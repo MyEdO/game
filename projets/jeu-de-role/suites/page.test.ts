@@ -11,6 +11,7 @@ import { brouillonComplet } from '../../../src/noyau/creation/engagement.testkit
 import { engagement } from '../../../src/noyau/creation/engagement';
 import { rosterExport } from '../../../src/noyau/persistance/roster';
 import { t } from '../../../src/i18n';
+import { quiComprime } from '../../../src/lib/stockage';
 
 /** La page neuve, et ce qu'un clic y presse ou y lit. */
 function ouvrir() {
@@ -42,6 +43,28 @@ describe('la page du jeu de rôle jouée au clic (MyEdO/game#5004)', () => {
     for (const geste of ['jetLancer', 'fenetreFermer']) if ($(`[data-jeu*='"${geste}","args":["cascade"]']:enabled`)) clic(`[data-jeu*='"${geste}","args":["cascade"]']:enabled`);
     clic('[data-geste="commencer"]:enabled');
     expect([$(titre)?.textContent, $('[role="alert"]')?.textContent]).toEqual([lieu, undefined]);
+  }, 120_000);
+
+  it('une règle maison réglée à l’écran titre vaut dans la partie que le joueur ouvre ensuite, et dans ce jeu seul (MyEdO/game#8053)', () => {
+    const REGLE = 'penurie-d-eau';
+    const aLAccueil = (campagne: string) => {
+      const vue = ouvrir();
+      vue.clic(`[data-geste="${campagne}"]`);
+      vue.clic('[data-id="reglages"]');
+      const presse = () => vue.$(`[data-jeu*='"regle","args":["${REGLE}",true]']`)!.getAttribute('aria-pressed');
+      return { ...vue, presse };
+    };
+    const { $, clic, presse } = aLAccueil('arene');
+    expect(presse(), 'la valeur du projet').toBe('false');
+    clic(`[data-jeu*='"regle","args":["${REGLE}",true]']`);
+    clic('[data-id="reglages"]');
+    expect(presse(), 'la règle réglée').toBe('true');
+    clic('[data-id="jouer"]');
+    clic('[data-id^="recruter/"]');
+    for (const geste of ['jetLancer', 'fenetreFermer']) if ($(`[data-jeu*='"${geste}","args":["cascade"]']:enabled`)) clic(`[data-jeu*='"${geste}","args":["cascade"]']:enabled`);
+    clic('[data-geste="commencer"]:enabled');
+    expect(quiComprime(localStorage)!.getItem('wfrp4.save.jeu-de-role-arene-joueur.auto'), 'la partie ouverte la joue').toContain(`"${REGLE}":true`);
+    expect(aLAccueil('barge-du-sel').presse(), 'l’autre campagne garde les siennes').toBe('false');
   }, 120_000);
 
   it('un personnage importé se garde pour toutes ses campagnes : recruté dans l’une, exporté puis retiré dans l’autre', async () => {

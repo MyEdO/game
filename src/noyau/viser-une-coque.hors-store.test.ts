@@ -2,6 +2,7 @@
  * VISER L'EMPLACEMENT D'UNE COQUE par la surface du noyau (`./index`) : la fenêtre d'attaque l'offre, le jet en porte le
  * malus, le Critique s'ouvre là. EDOC 047 l.5, l.23-38 ; MDG 68 l.7-20 ; LDB 14 l.73 ; #7491
  */
+import { personnagesDeScene } from './monde/acteurDeScene';
 import { afterEach, describe, expect, it } from 'vitest';
 import { creerPartie, etatInitialDuJeu, fenetreDAttaque, type EntreesDeLaPartie, type Partie } from './index';
 import { catalogueDuBanc } from './banc.testkit';
@@ -88,7 +89,7 @@ function face(vehicule: string, role: typeof SOLDAT | typeof CHASSEUR, cat = CAT
   const entreesDuJeu: EntreesDeLaPartie = { graine: 7, catalogue: cat, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
   const brigand = (y: number) => ({ creature: { id: 'humain' }, pos: { x: 15, y }, label: `Occupant ${y}` });
   const scene = avecRencontres(arena({ id: 'cour', label: 'Cour', w: 20, h: 14, heroStart: { x: 3, y: 6 } }), [
-    { id: 'enc', enemies: [{ vehicule: { id: vehicule }, pos: { x: 8, y: 6 }, label: 'Coque', crewIds: OCCUPANTS }, brigand(2), brigand(11)] as never },
+    { id: 'enc', enemies: [{ vehicule: { id: vehicule }, pos: { x: 8, y: 6 }, label: 'Coque', equipage: personnagesDeScene(...OCCUPANTS) }, brigand(2), brigand(11)] as never },
   ]);
   const ouverture = creerPartie(etatInitialDuJeu(), entreesDuJeu);
   ouverture.lancer({ party: role === SOLDAT ? groupeDeScenario(idsDeTest, SOLDAT) : [frondeur(idsDeTest)], scene, projet: null, combatDirect: 'enc' });

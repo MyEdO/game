@@ -152,7 +152,7 @@ describe('montures du groupe (bêtes possédées)', () => {
 });
 
 describe('lignesDesSequelles (EDOC 043 l.39 ; CRB 116 l.17-19)', () => {
-  const SANGLE = { famille: 'circonstance', ref: { category: 'incidentsMonture', id: 'sangle-cassee' } };
+  const SANGLE = { famille: 'circonstance', ref: { category: 'effectTableRows', id: 'sangle-cassee' } };
 
   it('seule la Sangle cassée pèse sur Chevaucher, −20 en 4e, le même malus en DR au cœur 5e', () => {
     const sanglee = blessee(['boiteux', 'sangle-cassee', 'perte-d-un-fer']);

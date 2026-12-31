@@ -365,7 +365,7 @@ export function pageSlices(abbr, page, lecteur = LECTEUR_DU_DISQUE) {
  * garde-fou (a) de la voie C : tant que le livre nomme l'entrée là où la donnée le dit, aucun titre
  * homonyme trouvé ailleurs ne peut la contredire. Mesuré à la pose : 10 des 25 accusations lointaines
  * portaient sur une page ainsi attestée (`naval-ports` ×8 au folio 138 de `15 - Longs voyages.md`,
- * `sea-events:debris-marins` au 132, `spells:enchevetrement` au 244).
+ * `tables:debris-marins` au 132, `spells:enchevetrement` au 244).
  * @param {string} book @param {number} page @param {string | undefined} label @param {LecteurDesFolios} [lecteur]
  * @returns {string | null} `<chapitre> folio N` si attesté, `null` sinon
  */
@@ -424,8 +424,8 @@ export function auditFolioByTitle({ book, page, label }, lecteur = LECTEUR_DU_DI
 }
 
 /** Entrées d'un dataset portant `source.book` + `source.page` + `desc`, à TOUTE profondeur : la moitié
- *  des datasets n'est pas un tableau racine (`criticals.json` groupe par localisation, `sea-events.json`
- *  par rubrique…) — s'arrêter au 1er niveau laissait 180 entrées citées hors de tout scan.
+ *  des datasets n'est pas un tableau racine (`criticals.json` groupe par localisation, `tables.json`
+ *  par table…) — s'arrêter au 1er niveau laissait 180 entrées citées hors de tout scan.
  *  Clé = `id` STABLE quand il existe (0 collision mesurée sur les 2082 entrées), sinon le chemin JSON
  *  des 16 entrées anonymes — jamais un libellé (doctrine 2026-07-09).
  *  Le `label` accompagne l'entrée (localisateur de secours, voie C) — jamais une clé de logique, et

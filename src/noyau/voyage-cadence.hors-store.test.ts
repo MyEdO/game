@@ -98,6 +98,18 @@ describe('jour SOUS ORDRES — d’un bloc en local ; en coop ou jour par jour, 
         expect(get().pendingCascade?.purpose ?? null).toBe(fenetre ? 'travelDay' : null);
       });
     }
+    it(`${route} : donnés à la première fenêtre, les ordres sont ceux du premier jour, au même dénouement (#4173)`, () => {
+      const jouer = (cadence: VoyageCadence) => {
+        depart(cadence)();
+        if (cadence === 'jourParJour') {
+          expect(get().pendingCascade, 'chemin : le premier jour attend').toMatchObject({ purpose: 'travelDay' });
+          get().fixerLaCadence('commande');
+        }
+        expect(get().pendingCascade?.purpose, 'le premier jour ne rouvre aucune fenêtre').not.toBe('travelDay');
+        return { gameTime: get().gameTime, fait: get().travelPlan?.kmDone ?? null };
+      };
+      expect(jouer('jourParJour')).toEqual(jouer('commande'));
+    });
   }
 });
 

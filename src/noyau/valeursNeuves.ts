@@ -225,6 +225,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'confisquer': return { op: 'confisquer' };
     case 'ecouler': return { op: 'ecouler', pct: 50 };
     case 'dette': return { op: 'dette', montant: 240 };
+    case 'refuserLePret': return { op: 'refuserLePret', refus: 'interet' };
     case 'identiteDEmprunt': return { op: 'identiteDEmprunt', pourLaProchaineAventure: 'pendant' };
     case 'delit': return { op: 'delit', gravite: 'mineur' };
     case 'delitSolde': return { op: 'delitSolde', issue: 'acquitte' };
@@ -274,6 +275,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     // l'op — et le Trait `protection` déclare son Indice sans valeur (`traits.json`, `indice.label`).
     // Aucune zone : elle vient de la ligne « Cible » du sort (ZdE), pas de l'op.
     case 'domeWard': return { op: 'domeWard', trait: { id: '', value: 1 } };
+    case 'inattaquable': return { op: 'inattaquable', groupes: [''] };
     case 'attackWardFM': return { op: 'attackWardFM', difficulty: 'accessible' };
     case 'plafondDActivites': return { op: 'plafondDActivites', n: 1 };
     case 'remiseEnPx': return { op: 'remiseEnPx', pct: 50, spells: true };
@@ -482,6 +484,9 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'shipCritical': return { op: 'shipCritical', localisation: 'aleatoire', count: 1 };
     case 'navireMod': return { op: 'navireMod', m: -1, jusqua: 'carenage' };
     case 'testEtenduDeChacun': return { op: 'testEtenduDeChacun', ...testNeuf({ characteristic: 'force' }), label: 'Test étendu', drCible: 10, stake: { key: { dataset: 'flux', kind: 'test-etendu' } }, maladresse: [{ op: 'wounds', amount: 1 }] };
+    case 'testEtenduEnRoute': return { op: 'testEtenduEnRoute', ...testNeuf({ characteristic: 'force' }), label: 'Test étendu', drCible: 10, stake: { key: { dataset: 'flux', kind: 'test-etendu' } }, reussite: { kind: 'sequence', etapes: [] } };
+    case 'enfoncerEnRoute': return { op: 'enfoncerEnRoute', label: 'Porte', doorBE: 3, doorB: 10, reussite: { kind: 'sequence', etapes: [] } };
+    case 'cederUneBete': return { op: 'cederUneBete', taille: 'moyenne', sinon: { kind: 'sequence', etapes: [] } };
     case 'meteoImposee': return { op: 'meteoImposee', jours: { dice: { n: 1, sides: 10 } }, meteo: { vent: { id: 'calme-plat' } } };
     case 'cargaison': return { op: 'cargaison', enc: { dice: { n: 1, sides: 100 } } };
     case 'provisions': {

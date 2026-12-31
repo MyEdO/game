@@ -58,7 +58,8 @@ import { refusDuChoix, reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { activiteDuVerbe } from './verdictsDInterlude/accueil';
 import { devisDeCloture } from './verdictsDInterlude/cloture';
 import { offreDe } from './verdictsDInterlude/offre';
-import { entrepriseDe, entrepriseDuHeros, interetDu, sourceDeGain, sourcesDeLEntreprise, TABLE_DES_IMPAYES } from './entreprises';
+import { entrepriseDe, entrepriseDuHeros, interetDu, sourceDeGain, sourcesDeLEntreprise } from './entreprises';
+import { TABLE_DES_IMPAYES } from './creances';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { payerLeTravail } from './travailDesCompagnies';
 import { apportsActifs, ravitaillementDuLieu, sourcesAtteintes } from '../engine/croissances';
@@ -406,7 +407,7 @@ describe('l’intérêt à la clôture de l’interlude (ADE3 07 l.19, l.23 ; AD
     const banc = monter({ meneur: 2400 });
     fonder(banc, [[MENEUR, N1.minimum]]);
     banc.actions.fenetreChoisir('interlude', 'refus', 'interet', MENEUR);
-    expect([entreprise(banc)?.refus, devisDeCloture({ ...banc.getState(), interlude: banc.getState().interlude! }).interets[0].debits]).toEqual(['interet', null]);
+    expect([entreprise(banc)?.dette?.refus, devisDeCloture({ ...banc.getState(), interlude: banc.getState().interlude! }).interets[0].debits]).toEqual(['interet', null]);
     clore(banc, auPalier('oui'));
     expect(entreprise(banc)).toEqual({ investi: { [MENEUR]: N1.minimum }, dette: { montant: N1.cout - N1.minimum, creancier: PRETEUR, impayes: 1, majoration: 3 } });
   });
@@ -724,7 +725,7 @@ describe('les Sources de revenu d’une Entreprise (ADE3 06 l.40, l.46 ; ADE3 09
     const g = banc.getState;
     travailler(banc);
     expect(g().journal.slice(-2).map((e) => (e.sorte === 'jet' && 'teste' in e.camp.sujet ? e.camp.sujet.teste : e.sorte === 'fait' ? e.fait : e))).toEqual([
-      { skill: { id: 'intimidation' } }, { genre: 'argent', cible: MENEUR, camp: 'groupe', valeur: 480 },
+      { skill: { id: 'intimidation' } }, { genre: 'argent', cible: MENEUR, camp: 'neutre', valeur: 480 },
     ]);
   });
 

@@ -13,14 +13,16 @@ import type { Combatant } from '../../engine/types';
 import { buildScene } from '../../noyau/mapSpec';
 import { avecRencontres, type AuthoredEnemy } from '../../noyau/monde/encounterAuthoring';
 import type { Scene } from '../../noyau/monde/scene';
+import { emplacementsDuGroupe, personnagesDeScene } from '../../noyau/monde/acteurDeScene';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { groupeDeScenario, idDuHerosDeScenario } from './_heros';
+import { groupeDeScenario } from './_heros';
 import { renforcerCompetence, type TestScenario } from './_shared';
 
 const ENC = 'bombardier';
 const BOMBARDIER = { x: 8, y: 4 };
 const GYROCOPTERE = { x: 34, y: 14 };
-const PILOTE = idDuHerosDeScenario('apothicaire');
+/** L'Apothicaire, aux commandes (`groupe`). */
+const PILOTE = emplacementsDuGroupe(4);
 /** De quoi mener l'appareil et servir chacune de ses pièces : le râtelier de bombes, le canon à vapeur, la crépiteuse. */
 const DU_PILOTE = [['voile', 'aeronef'], ['savoir', 'ingenierie'], ['projectiles', 'explosifs'], ['projectiles', 'ingenierie'], ['projectiles', 'poudre-noire']] as const;
 
@@ -45,9 +47,9 @@ function champ(cat: Catalogue): Scene {
     startMessage: { texte: 'Un gyrobombardier volé fonce sur vous, ses râteliers pleins. Écartez-vous : son souffle prend tout un groupe. Votre pilote est aux commandes d’un gyrocoptère, avec quatre bombes et un canon à vapeur. Une bombe tombe sous l’appareil, ou là où il est passé pendant ce Round.' },
   }, cat), [{
     id: ENC, enemies: [
-      { vehicule: { id: 'gyrobombardier' }, label: 'Gyrobombardier volé', pos: BOMBARDIER, facing: 'E', altitude: 90, crewIds: [`enemy-${ENC}-1`] },
+      { vehicule: { id: 'gyrobombardier' }, label: 'Gyrobombardier volé', pos: BOMBARDIER, facing: 'E', altitude: 90, equipage: personnagesDeScene(`enemy-${ENC}-1`) },
       { creature: { id: 'soldat' }, label: 'Pilote', pos: BOMBARDIER, station: { id: 'pont' }, skills: DU_PILOTE.map(([id, spec]) => ({ id, spec, value: 50 })) } as AuthoredEnemy,
-      { vehicule: { id: 'gyrocoptere' }, label: 'Gyrocoptère', pos: GYROCOPTERE, facing: 'O', altitude: 75, camp: 'groupe', crewIds: [PILOTE] },
+      { vehicule: { id: 'gyrocoptere' }, label: 'Gyrocoptère', pos: GYROCOPTERE, facing: 'O', altitude: 75, camp: 'groupe', equipage: PILOTE },
       { creature: { id: 'soldat' }, label: 'Pillard', pos: { x: 26, y: 22 } } as AuthoredEnemy,
       { creature: { id: 'soldat' }, label: 'Pillard', pos: { x: 27, y: 22 } } as AuthoredEnemy,
     ],

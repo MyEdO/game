@@ -1,4 +1,5 @@
 import type { Get, Set } from '../flowTypes';
+import { lancerLaBandeDeLaRoute } from './assaillants';
 import type { Compagnie, Jeu } from '../etat';
 import type { FabriqueDuNoyau } from '../machinerieDuNoyau';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
@@ -60,8 +61,7 @@ import {
   chefAdverse,
 } from './bataille';
 import { poserLesCompagniesDeDepart, CACHETTE, leverDesCompagnies, cachettes } from './levees';
-import { refusDOrdonner, marcheOrdonnee } from './ordres';
-import { marcheSurLeChamp } from './marche';
+import { refusDOrdonner, marcheOrdonnee, prendLeTour } from './ordres';
 import { avecLeTour, journaliserLesMorts, journaliser, direLeRapport } from './journal';
 import { refusDeResoudreLeTour } from './sieges';
 import { absorber } from './compagnies';
@@ -87,7 +87,7 @@ export function creerActionsDuTourDeCampagne(get: Get, set: Set) {
       const refus = refusDOrdonner(get(), compagnie, ordre);
       if (refus) return void refuserGeste(get, set, refus);
       const marche = marcheOrdonnee(get(), compagnie, ordre);
-      if (ordre.verbe === 'deplacer' && marche && marcheSurLeChamp(get(), compagnie, marche.route, ordre.vers.lieu)) return traverserLaVille(get, set, compagnie, ordre, marche);
+      if (ordre.verbe === 'deplacer' && marche && !prendLeTour(get(), compagnie, ordre)) return traverserLaVille(get, set, compagnie, ordre, marche);
       avecLeTour(set, (tour) => ({ ...tour, ordres: { ...tour.ordres, [compagnie]: ordre } }));
     },
     passerChezSoi: (compagnie, lieu) => {
@@ -229,6 +229,8 @@ export const TABLES = {
     [DEFIER]: (get, set, step, _hero, ctx) => jugerLeDefi(get, set, step, ctx.steps[ctx.index - 1], absorber(get, set)),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {
+    /** L'attaque d'une compagnie en marche, sa bande tirée (`lancerLaBandeDeLaRoute`). MyEdO/game#7134 */
+    lancerLesAssaillants: lancerLaBandeDeLaRoute,
     /** Le départ du tour (`lancerLeTour`) — verbe de CLÔTURE (#1508) : tant qu'une séquence attend, il s'y confie. MyEdO/game#5325 */
     lancerLeTour: (get, set, fin) => (sequenceEnAttente(get()) ? confierLaSuite(set, [fin]) : lancerLeTour(get, set)),
     /** Les rixes du tour, puis sa clôture (`cloreApresLesRixes`) — verbe de CLÔTURE (#1508). MyEdO/game#7194 */

@@ -74,7 +74,7 @@ export function mettreEnBatterie(scene: Scene, depart: Pt, hommes: readonly Comb
     const servants = [...libres].filter((id) => !reprouve.has(id)).sort((a, b) => Number(b === machine.ownerId) - Number(a === machine.ownerId)).slice(0, equipe);
     if (!serviePar(machine, servants.length, cat)) return [];
     const cote = coteDe(machine, cat);
-    const formation = (pos: Pt) => crewFormationSlots({ pos, footprint: cote }, { crewIds: servants }, { heading: cap });
+    const formation = (pos: Pt) => crewFormationSlots({ pos, footprint: cote }, {}, { heading: cap });
     const complete = Math.min(servants.length, formation(depart).length);
     const occupables = (pos: Pt) => formation(pos).filter((p) => tient(p.x, p.y));
     const pos = premiereCaseEnAnneaux(depart, 0, rayon, (x, y) => footprintTiles({ x, y }, cote).every((t) => tient(t.x, t.y)) && occupables({ x, y }).length >= complete);

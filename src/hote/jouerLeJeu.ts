@@ -40,7 +40,6 @@ import { ErreurDeGeste, valider, type PartieAuGroupe } from './partie';
 import type { EtatPourLaProjection } from './projection';
 import { choisirSansJoueur, jouerLesGestesAttendus } from './rencontre';
 import { jouerUnReglage } from './reglages';
-import { reglesDuStockage } from './reglesMaison';
 import { chargerLeRoster, engagerLeHeros, retirerDuRoster, type RosterDuJeu, type RosterTenu } from './roster';
 
 type Possessions = FicheDuPorteur['possessions'];
@@ -289,10 +288,10 @@ export function* resultatParReprise(o: PartieDeLHote, r: ResultatDeLAppel, panne
   return clore(panneau);
 }
 
-/** Joue sur la partie `o` le réglage `reglage` pressé aux options, persisté à `stockage` (`jouerUnReglage`), et la reprise
+/** Joue sur la partie `o` le réglage `reglage` pressé aux options, une préférence persistée à `stockage` (`jouerUnReglage`), et la reprise
  *  de sa cadence quand il la change : un jeton qu'elle programme et que nul ne reprend tient l'automate arrêté
  *  (`planifierLeTickAuto`) ; `null` quand rien ne se joue. */
 export function jouerLeReglage(o: PartieDeLHote, stockage: Stockage | null, reglage: Appel, panneau: PanneauDeLHote): CoupJoue | null {
-  const { reprise } = jouerUnReglage(stockage, reglesDuStockage(stockage), reglage, o.partie);
+  const reprise = jouerUnReglage(stockage, null, reglage, o.partie);
   return reprise && jouerLeResultat(o, reprise, panneau);
 }

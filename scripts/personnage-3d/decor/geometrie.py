@@ -774,9 +774,13 @@ def par_materiau(materiaux, emissif=None):
     return {NOEUD_EMISSIF if nom == emissif else nom: (nom,) for nom in materiaux}
 
 
+APLATIE = 1e-6
+"""L'épaisseur (m), volume sur aire, sous laquelle une coque ramenée tout entière sur une face de l'enveloppe est tenue pour aplatie."""
+
+
 def coques_vers_le_dehors(o):
-    """Retourne chaque coque de l'objet `o` au volume négatif : Blender oriente une coque sur sa face la plus lointaine, à
-    l'envers quand la pièce est creuse ou recourbée. Une coque se suit par les sommets de même position, soudés comme les
+    """Ôte chaque coque aplatie (`APLATIE`) de l'objet `o` et retourne chacune de volume négatif : Blender oriente une coque sur sa face
+    la plus lointaine, à l'envers quand la pièce est creuse ou recourbée. Une coque se suit par les sommets de même position, soudés comme les
     lit `glb.coques_en_defaut`."""
     bm = bmesh.new()
     bm.from_mesh(o.data)
@@ -784,17 +788,24 @@ def coques_vers_le_dehors(o):
     for face in bm.faces:
         for sommet in face.verts:
             faces_au_point.setdefault(tuple(sommet.co), []).append(face)
-    restantes, envers = set(bm.faces), []
+    restantes, envers, plates = set(bm.faces), [], []
     while restantes:
         composante = [restantes.pop()]
         for face in composante:
             voisines = {f for sommet in face.verts for f in faces_au_point[tuple(sommet.co)]} & restantes
             restantes -= voisines
             composante.extend(sorted(voisines, key=lambda f: f.index))
-        if sum(f.verts[0].co.dot(f.verts[1].co.cross(f.verts[2].co)) for f in composante) < 0:
+        pied = composante[0].verts[0].co
+        volume = sum((f.verts[0].co - pied).dot((f.verts[1].co - pied).cross(f.verts[2].co - pied)) for f in composante) / 6
+        if abs(volume) < APLATIE * sum(f.calc_area() for f in composante):
+            plates += composante
+        elif volume < 0:
             envers += composante
     if envers:
         bmesh.ops.reverse_faces(bm, faces=envers)
+    if plates:
+        bmesh.ops.delete(bm, geom=plates, context="FACES")
+    if envers or plates:
         bm.to_mesh(o.data)
     bm.free()
 

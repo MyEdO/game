@@ -125,7 +125,7 @@ describe('talisman : Clairvoyance', () => {
 describe('runes d’ingénierie : la pièce servie (DPG 34 l.363-389)', () => {
   /** Le chef de pièce d'une baliste gravée de `n` exemplaires de `rune`. */
   const chef = (rune: string, n: number): Combatant => {
-    const poste = hydratePoste({ engin: { id: 'baliste' }, side: 'tribord', crewIds: ['h'] }, 'poste', cat);
+    const poste = { ...hydratePoste({ engin: { id: 'baliste' }, side: 'tribord' }, 'poste', cat), crewIds: ['h'] };
     const c = heros([], { mannedPoste: { ...poste, item: { ...poste.item, qualities: [...poste.item.qualities, ...Array.from({ length: n }, () => ({ id: rune }))] } } });
     c.characteristics['capacite-de-tir'] = 10;
     return c;
@@ -156,7 +156,7 @@ describe.each(['4e', '5e'] as const)('runes d’ingénierie : les servants, cœu
   const sous = catalogueAvec({}, { regles: {}, coeur });
   /** Un chef nain, un servant nain et un servant humain à la baliste gravée de `n` runes ; un nain à côté, un ennemi au loin. */
   const equipage = (rune: string, n: number): Banc => {
-    const poste = hydratePoste({ engin: { id: 'baliste' }, side: 'tribord', crewIds: ['h', 'nain', 'humain'] }, 'poste', sous);
+    const poste = { ...hydratePoste({ engin: { id: 'baliste' }, side: 'tribord' }, 'poste', sous), crewIds: ['h', 'nain', 'humain'] };
     const mannedPoste = { ...poste, item: { ...poste.item, qualities: [...poste.item.qualities, ...Array.from({ length: n }, () => ({ id: rune }))] } };
     const de = (id: string, x: number, groupe: string, reste: Partial<Combatant> = {}) => heros([], { id, pos: { x, y: 0 }, groups: [groupe], ...reste });
     const banc = auCombat([de('h', 0, 'nain', { mannedPoste }), de('nain', 1, 'nain', { mannedPoste }), de('humain', 2, 'humain', { mannedPoste }), de('voisin', 1, 'nain'), ennemi({ pos: { x: 9, y: 0 } })], 50, sous);

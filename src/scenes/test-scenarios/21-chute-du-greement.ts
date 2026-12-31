@@ -19,6 +19,7 @@ import type { FabriqueDId } from '../../engine/fabriqueDId';
 import { heroDeFiche, type FicheDeHeros } from '../../engine/heroDeFiche';
 import type { Combatant } from '../../engine/types';
 import type { Scene, SceneEntity } from '../../noyau/monde/scene';
+import { emplacementsDuGroupe, personnagesDeScene } from '../../noyau/monde/acteurDeScene';
 import { buildScene } from '../../noyau/mapSpec';
 import { renforcerCompetence, type TestScenario } from './_shared';
 import { especeDApparence } from '../../engine/authoringAppearance';
@@ -85,14 +86,14 @@ function construireScene(cat: Catalogue): Scene {
   /** La coque des héros — déclarée à part pour que la rencontre la NOMME sans la recopier. */
   const cogueDEssai: SceneEntity = {
     id: 'cogue-test', kind: 'personnage', vehicule: { id: 'cogue' }, pos: { x: 8, y: 6 }, facing: 'E',
-    label: 'La cogue d’essai', crewIds: ['gabier', 'vigie'],
+    label: 'La cogue d’essai', equipage: emplacementsDuGroupe(1, 2),
     upgrades: [{ id: 'nid-de-pie' }],
   };
 
   /** La coque ADVERSE et son équipage. MDG 79 l.68 ; MDG 73 l.73. Valeur d'adaptation : deux pirates à bord. */
   const coguePirate: SceneEntity = {
     id: 'cogue-pirate', kind: 'personnage', vehicule: { id: 'cogue' }, pos: { x: 16, y: 6 }, facing: 'O',
-    label: 'La cogue pirate', crewIds: ['pirate-1', 'pirate-2'],
+    label: 'La cogue pirate', equipage: personnagesDeScene('pirate-1', 'pirate-2'),
   };
 
   const scene = buildScene({
@@ -107,7 +108,7 @@ function construireScene(cat: Catalogue): Scene {
       { texte: 'Deux matelots dans la mâture : Ott dans le gréement, Nissa au nid-de-pie. Un boulet dans le gréement, '
       + 'et il faudra tenir bon — sinon la hauteur se tire, puis les Dégâts.' },
     entities: [
-      // La coque des HÉROS : c'est elle que le Critique frappe, et ses `crewIds` sont les deux postés.
+      // La coque des HÉROS : c'est elle que le Critique frappe, et son équipage, les deux postés.
       cogueDEssai,
       // La coque adverse ouvre la rencontre. Le Critique se joue dans le combat naval, comme dans « Duel naval ».
       coguePirate,

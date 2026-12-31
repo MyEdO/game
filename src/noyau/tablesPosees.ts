@@ -39,6 +39,7 @@ import type * as gesteDArete from './gesteDArete';
 import type * as partyFlow from './partyFlow';
 import type * as usureDArmure from './usureDArmure';
 import type * as authorPerils from './authorPerils';
+import type * as prolongations from './combat/prolongations';
 import type * as roundHooks from './combat/roundHooks';
 import type * as initiativeDeCombat from './combat/initiativeDeCombat';
 import type * as triggeredTest from './combat/triggeredTest';
@@ -126,8 +127,12 @@ import type * as infraction from './infraction';
 import type * as integrite from './integrite';
 import type * as machineEnRoute from './machineEnRoute';
 import type * as travelFlow from './travelFlow';
+import type * as etapesDuJour from './etapesDuJour';
+import type * as meteoPrevue from './meteoPrevue';
+import type * as campDuTrajet from './campDuTrajet';
 import type * as journeeEnSelle from './journeeEnSelle';
 import type * as travelPostes from './travelPostes';
+import type * as planificationDuVoyage from './planificationDuVoyage';
 import type * as rencontresDeVoyage from './rencontresDeVoyage';
 import type * as chargeDeChoc from './combat/chargeDeChoc';
 import type * as contactDuSort from './contactDuSort';
@@ -166,6 +171,7 @@ export type GenreDEtape =
   | (typeof engendrer.GENRES_D_ETAPE)[number]
   | (typeof intrigueFlow.GENRES_D_ETAPE)[number]
   | (typeof authorPerils.GENRES_D_ETAPE)[number]
+  | (typeof prolongations.GENRES_D_ETAPE)[number]
   | (typeof roundHooks.GENRES_D_ETAPE)[number]
   | (typeof initiativeDeCombat.GENRES_D_ETAPE)[number]
   | (typeof triggeredTest.GENRES_D_ETAPE)[number]
@@ -251,6 +257,10 @@ export type GenreDEtape =
   | (typeof travelFlow.GENRES_D_ETAPE)[number]
   | (typeof journeeEnSelle.GENRES_D_ETAPE)[number]
   | (typeof travelPostes.GENRES_D_ETAPE)[number]
+  | (typeof campDuTrajet.GENRES_D_ETAPE)[number]
+  | (typeof etapesDuJour.GENRES_D_ETAPE)[number]
+  | (typeof meteoPrevue.GENRES_D_ETAPE)[number]
+  | (typeof planificationDuVoyage.GENRES_D_ETAPE)[number]
   | (typeof rencontresDeVoyage.GENRES_D_ETAPE)[number]
   | (typeof creationEnCours.GENRES_D_ETAPE)[number]
   | (typeof chargeDeChoc.GENRES_D_ETAPE)[number]

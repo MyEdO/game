@@ -15,6 +15,7 @@ export { lancementDuProjet, type EntreeEnScene, type LancementDeScenario } from 
 export { campagneDuJeu, campagneDuPaquet, campagneEnPartie, paquetDisqueDuJeu, paquetDuJeu, type BuiltinCampaign } from './campagneLivree';
 export { etatInitialDuJeu, initialNet, objectifEnTete, objectifsDeLaPartie, type EtatDeJeu, type Jeu } from './etat';
 export {
+  avecLaPosition,
   compagnieParId,
   compagniesQuiTiennent,
   effectifDeLaCompagnie,
@@ -448,7 +449,6 @@ export { distanceDeCombat } from './monde/lineOfSight';
 export {
   bonusDe,
   charModLines,
-  effectiveArmourAt,
   effectiveChar,
   effectiveMaxWounds,
   forceDuPorteur,
@@ -537,7 +537,9 @@ export {
   aAgiCeRound,
 } from './monde/combatants';
 export { chanceDisponible } from './reserveCommune';
-export { labelEmplacement, seatSlotsOf, type SeatOccupant } from './monde/seating';
+export { seatSlotsOf } from './monde/seating';
+export { acteursOfferts, memeActeur } from './monde/acteurDeScene';
+export type { ActeurDeScene } from '../data/schemas/defs-scenes/communs';
 export { assoirALaPlace } from './sceneEdit/entites';
 export { ECRITURES_DES_PORTEURS } from './sceneEdit/registres';
 export { retraitOffert, type PatchDeZone } from './sceneEdit/porteurs';
@@ -633,6 +635,7 @@ export {
   refusDeRetrait,
   refusDuPatch,
   refusDuRenommage,
+  copiesDeLaSelection,
   refusDuTirage,
   tirageOffert,
   idDeLaSceneEditee,
@@ -887,6 +890,7 @@ export {
   estEquipee,
   ficheDuCombattant,
   ficheDuPorteur,
+  paDeLaFiche,
   iconeDeLObjet,
   foiDe,
   mauxDe,
@@ -1001,9 +1005,11 @@ export {
   groupeDeLObjet,
   objetAuComptoir,
   preferencesDuBien,
+  uniteAuComptoir,
   type EssaiDeLArticle,
   type EssaiDUnMembre,
   type ObjetAuComptoir,
+  type UniteAuComptoir,
 } from './comptoirEnVue';
 export { ouvragesALEchoppe, pieceEnVue, type IssueDeLaPiece, type PieceEnVue } from './pieceAuComptoir';
 export { secoursDu } from './secours';
@@ -1015,7 +1021,7 @@ export { coutDeReparation, objetsAReparer, prixDAchat } from './merchantFlow';
 export { acheteurDeLEtal } from './preneurDeLEtal';
 export { bourseDeLaCompagnie, orDeLaPartie, refusDuMontant, totalDesBourses } from './bourseFlow';
 export { marcheEnVue, marcheSousLaSequence, partsDuGroupe, type MarcheEnVue, type PartDuGroupe } from './marcheEnVue';
-export { marcheursEnVue, type MarcheurEnVue } from './travelPostes';
+export { marcheursEnVue, type MarcheurEnVue } from './rolesDeMarche';
 export {
   avitaillementEnVue,
   escaleEnVue,
@@ -1234,6 +1240,7 @@ export { campDe } from './camps';
 export { estUnePersonneEnScene, etablissementTenu, metierEnVue } from './metiers';
 export { campEnVue, eclaireursEnVue, ouverturesAuGroupe, type CampEnVue, type EclaireurAuLieu, type LieuVuDuCamp } from './campEnVue';
 export { departVers } from './tourDeCampagne/gestes';
+export { prendLeTour } from './tourDeCampagne/ordres';
 export { gesteDeResoudreLeTour, ordresDuSiege, siegesEnAttente, tourADerouler } from './tourDeCampagne/sieges';
 export { joursDuTour, premierTour } from './tourDeCampagne/reglage';
 export { nomDuLieuDe } from './tourDeCampagne/croisements';
@@ -1296,6 +1303,7 @@ export {
   UNITES_DU_PLAN_DE_CARTE,
   documentDeProjet,
   lieuDuGroupe,
+  noeudsDuCadre,
   nomDeLaRoute,
   nomDuLieu,
   nomDuPoi,
@@ -1361,6 +1369,7 @@ export { scoreDuMoral } from '../engine/crewMorale';
 export { taverneEnVue } from './tavernFlow';
 export { enCourse, roleDansLaPoursuite } from './coureurs';
 export { pursuitOf } from './pursuitFlow';
+export { poursuiteEnVue } from './embuscade';
 export { courseEnPointsOf, ecartAuPlusProche, type CourseEnPoints } from './poursuiteComplexe';
 export { presencesRevelees, type PresenceRevelee } from './revelation';
 export { fenetreDeManoeuvre } from './combat/manoeuvreDuNavire';

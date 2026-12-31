@@ -10,7 +10,7 @@ import { lieuDeTest } from './lieuDeTest.testkit';
 const lot = (uid: string, cargoId: string, enc: number, basePriceGold = 1): CargoLot => ({ uid, cargoId, enc, basePriceGold });
 
 const mkCarrier = (over: Partial<CargoCarrier> = {}): CargoCarrier => ({
-  id: 'c1', label: 'Mule', hull: 'jambes', capacity: 14, discreteEnc: 0, cargo: [], location: { kind: 'au-lieu', ref: { lieu: lieuDeTest('grunburg') } }, ...over,
+  id: 'c1', label: 'Mule', capacity: 14, discreteEnc: 0, cargo: [], location: { kind: 'au-lieu', ref: { lieu: lieuDeTest('grunburg') } }, ...over,
 });
 
 describe('CargoCarrier — arithmétique d’Enc (#327 lot B)', () => {
@@ -66,7 +66,7 @@ describe('CargoCarrier — co-localisation (décision 5)', () => {
   });
 
   it('embarqué sur l’hôte, ou sur le même hôte → co-localisés', () => {
-    const barge = mkCarrier({ id: 'barge', hull: 'coque', location: { kind: 'avec', compagnie: 'groupe' } });
+    const barge = mkCarrier({ id: 'barge', location: { kind: 'avec', compagnie: 'groupe' } });
     const mule = mkCarrier({ id: 'mule', location: { kind: 'embarquee', hostUid: 'barge' } });
     const cart = mkCarrier({ id: 'cart', location: { kind: 'embarquee', hostUid: 'barge' } });
     expect(carriersColocated(mule, barge)).toBe(true);

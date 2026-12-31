@@ -117,7 +117,7 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
       });
       const { rapport } = rendreLaRencontreJouee(o, derivee);
       s = o.partie.etat();
-      expect(site, 'la rangée de la scène').toEqual({ lieu: RUINES, rangee: RANGEES.profanee, surPiste: false, closes: [FOUILLES.sansTest] });
+      expect(site, 'la rangée de la scène').toEqual({ rangee: RANGEES.profanee, surPiste: false, closes: [FOUILLES.sansTest] });
       expect('site' in rapport && rapport.site).toEqual(site);
       expect([s.sitesVisites[RUINES], compagnieParId(s, c)!.pilotage?.expedition?.visitee], 'finirLaVisite : la rangée au lieu, l’expédition visitée').toEqual([site, true]);
       expect(effectifDeLaCompagnie(s, c).map((h) => [h.id, objets(h).filter((x) => (Object.values(OBJETS) as (string | undefined)[]).includes(x))]), 'un seul butin, chez r1')
@@ -186,7 +186,7 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
       expect(avecSesReprises(o, o.partie.rendreLaRencontre(rapport)).issue).toBe('appliquee');
       draineCascade(() => o.partie.etat());
       const s = o.partie.etat();
-      expect([s.site, s.sitesVisites[RUINES], compagnieParId(s, c)!.pilotage?.expedition?.visitee]).toEqual([null, { lieu: RUINES, rangee: RANGEES.profanee, surPiste: false, closes: [FOUILLES.sansTest] }, true]);
+      expect([s.site, s.sitesVisites[RUINES], compagnieParId(s, c)!.pilotage?.expedition?.visitee]).toEqual([null, { rangee: RANGEES.profanee, surPiste: false, closes: [FOUILLES.sansTest] }, true]);
       expect([compagnieParId(s, c)!.flags, s.flags['vu-aux-ruines'], objets(placeDuHeros(s, 'r1')!.heros).includes(OBJETS.or)]).toEqual([{ 'vu-aux-ruines': true }, undefined, true]);
     } finally {
       o.partie.fermer();
@@ -214,7 +214,7 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
       expect(o.partie.etat().sitesVisites[RUINES], 'rien n’est écrit').toBeUndefined();
       jouer('quitterLeSite');
       expect(rendre()).toBeUndefined();
-      expect([o.partie.etat().site, o.partie.etat().sitesVisites[RUINES]]).toEqual([null, { lieu: RUINES, rangee: RANGEES.piste, surPiste: true, closes: [FOUILLES.dePiste] }]);
+      expect([o.partie.etat().site, o.partie.etat().sitesVisites[RUINES]]).toEqual([null, { rangee: RANGEES.piste, surPiste: true, closes: [FOUILLES.dePiste] }]);
       expect(bourseDeLaCompagnie(o.partie.etat(), bande)).toEqual(bourseDeLaCompagnie(chez.partie.etat(), bande));
     } finally {
       chez?.partie.fermer();
@@ -303,7 +303,7 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
       expect(envoyerAuSiege(o, 'ordonner', l, { verbe: 'tenir' }).issue).toBe('appliquee');
       resoudreLeTour(o);
       const s = o.partie.etat();
-      expect(s.sitesVisites[RUINES], 'la visite hors scène').toEqual({ lieu: RUINES, rangee: RANGEES.profanee, surPiste: false, closes: [FOUILLES.sansTest] });
+      expect(s.sitesVisites[RUINES], 'la visite hors scène').toEqual({ rangee: RANGEES.profanee, surPiste: false, closes: [FOUILLES.sansTest] });
       expect(objets(effectifDeLaCompagnie(s, c)[0]), 'le butin chez d1').toEqual(expect.arrayContaining([OBJETS.or, OBJETS.stele, OBJETS.plaque]));
       expect(leFait(o, 'issue').map(({ fait }) => fait.genre === 'issue' && fait.cause?.entite), 'la rencontre résumée').toEqual([{ kind: 'regle', id: 'escarmouche-hors-scene' }]);
     } finally {
@@ -470,7 +470,7 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
         const entree = envoyerAuSiege(d, 'entrerAuSite');
         expect(entree.issue).toBe('appliquee');
         const garde = siteEnVue(d.partie.etat())!.fouilles.find((f) => f.activite === FOUILLES.defense)!;
-        expect(garde.combat, 'les deux membres debout contre la garde (MyEdO/game#7560)').toEqual({ engages: 2, adversaires: [{ creature: BETE_DE_FIXTURE, nom: 'Bête de fixture', nombre: 2 }], rapport: expect.any(Number), geste: { verbe: 'affronterLaGarde', args: [FOUILLES.defense] }, refus: null });
+        expect(garde.combat, 'les deux membres debout contre la garde (MyEdO/game#7560)').toEqual({ engages: 2, adversaires: [{ creature: BETE_DE_FIXTURE, nom: 'Bête de fixture', nombre: 2 }], avis: 'largement', geste: { verbe: 'affronterLaGarde', args: [FOUILLES.defense] }, refus: null });
         const semaineApres = { ...d.partie.etat(), gameTime: d.partie.etat().gameTime + joursParSemaine(d.partie.etat().catalogue) * MINUTES_PER_DAY };
         expect(siteEnVue(semaineApres)!.fouilles.find((f) => f.activite === FOUILLES.defense)!.combat?.refus, 'la semaine passée (MyEdO/game#7024)').toEqual({ motif: 'semaineDeVisitePassee' });
         expect(d.partie.etat().party.map((h) => h.id).sort(), 'le membre et le détaché').toEqual(['d1', 'r1']);

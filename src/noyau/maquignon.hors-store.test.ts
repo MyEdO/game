@@ -41,8 +41,8 @@ describe('#619 Lot A — maquignon : achat d\'unité → possession', () => {
     expect(line!.qty).toBeGreaterThan(0);
   });
 
-  it('acheter une mule (panier) ouvre la répartition avec une entrée unité — aucune possession avant confirmation (#760)', () => {
-    banc.setState({ party: [hero('h', 'H')], scene: maquignonScene() });
+  it('acheter une mule (panier) à deux ouvre la répartition avec une entrée unité — aucune possession avant confirmation (#760)', () => {
+    banc.setState({ party: [hero('h', 'H'), hero('h2', 'H2')], scene: maquignonScene() });
     creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 50, silver: 0, brass: 0 });
     banc.getState().ouvrirLeMarchand('pnj');
     const before = toBrass(partyMoneyTotal(banc.getState));
@@ -75,8 +75,19 @@ describe('#619 Lot A — maquignon : achat d\'unité → possession', () => {
     expect(st.merchant!.pendingDistribution).toBeFalsy();
   });
 
-  it('acheter un trapping ordinaire (harnachement) chez le maquignon reste inchangé (aucune casse)', () => {
+  it('un seul membre reçoit d’emblée ce qu’il paie : la mule est à lui, aucune répartition (MyEdO/game#8024)', () => {
     banc.setState({ party: [hero('h', 'H')], scene: maquignonScene() });
+    creditBourse(banc.getState, banc.setState, 'h', { gold: 50, silver: 0, brass: 0 });
+    banc.getState().ouvrirLeMarchand('pnj');
+    banc.getState().fenetreChoisir('marchand', 'ajouterAuPanier', 'mule');
+    banc.getState().fenetreChoisir('marchand', 'payer', true);
+    const st = banc.getState();
+    expect(st.merchant!.pendingDistribution).toBeNull();
+    expect(st.possessions.map((p) => [p.nature, p.ownerId])).toEqual([['bete', 'h']]);
+  });
+
+  it('acheter un trapping ordinaire (harnachement) chez le maquignon passe par la même répartition', () => {
+    banc.setState({ party: [hero('h', 'H'), hero('h2', 'H2')], scene: maquignonScene() });
     creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 50, silver: 0, brass: 0 });
     banc.getState().ouvrirLeMarchand('pnj');
     const line = banc.getState().merchant!.stock.find((l) => l.id === 'selle-et-harnais');

@@ -1,7 +1,7 @@
 /** Le parcours passe par les mêmes boutons que l'hôte. MyEdO/game#6497, #6504, #6509. */
 import { expect, it } from 'vitest';
 import { jouerLeJeu, type PartieDeLHote } from '../../../src/hote/jouerLeJeu';
-import { reglerUneRegleMaison } from '../../../src/hote/reglesMaison';
+import { reglerUneRegleDeLaPartie } from '../../../src/hote/reglesMaison';
 import {
   domainesEnVue,
   effetDArgentDuGroupe,
@@ -49,7 +49,7 @@ it('sous « Argent à gaspiller » cochée dans les réglages, annonce la perte 
   const o = ouvrir(9);
   const { passer, agir } = pilote(o);
   try {
-    expect(reglerUneRegleMaison(null, {}, o.partie, 'argent-a-gaspiller', true)).not.toBeNull();
+    expect(reglerUneRegleDeLaPartie(o.partie, 'argent-a-gaspiller', true)).toBeNull();
     passer(() => o.partie.etat().interlude?.phase === 'activities');
     const bourses = toBrass(totalDesBourses(o.partie.etat().party));
     const vue = interludeEnVue(o.partie.etat())!;

@@ -42,6 +42,44 @@ def tenture(g, mat, a, b, haut, bas, creux, plis, e=.014, serre=None):
     g.nappe(mat, rangs, (-w * e, u * e, 0))
 
 
+def adossee(m, mat, faces, au, dos):
+    """La peau `faces`, chacune la suite directe de ses sommets vue du dehors, fermée dans la pierre qui la porte : `au(s)` le point du sommet `s`,
+    `dos(s)` celui qui lui répond au fond. Deux faces se tiennent par l'arête qu'elles parcourent en sens contraires ; chaque bord libre
+    descend au fond, où un éventail le bouche."""
+    aretes, coin = {}, {(f, k): (f, k) for f, face in enumerate(faces) for k in range(len(face))}
+    for f, face in enumerate(faces):
+        for k, s in enumerate(face):
+            aretes.setdefault((s, face[(k + 1) % len(face)]), []).append((f, k))
+
+    def tete(c):
+        while coin[c] != c:
+            c = coin[c]
+        return c
+    suivant = lambda c: (c[0], (c[1] + 1) % len(faces[c[0]]))
+    libres = []
+    for (s, t), cotes in aretes.items():
+        autres = aretes.get((t, s), [])
+        for c, d in zip(cotes, autres):
+            coin[tete(c)] = tete(suivant(d))
+            coin[tete(suivant(c))] = tete(d)
+        libres += cotes[len(autres):]
+    tetes = sorted({tete(c) for c in coin}); rang = {c: i for i, c in enumerate(tetes)}; sommet = lambda c: faces[c[0]][c[1]]
+    pts = [au(sommet(c)) for c in tetes]
+    peau = [[rang[tete((f, k))] for k in range(len(face))] for f, face in enumerate(faces)]
+    apres = {tete(c): tete(suivant(c)) for c in libres}
+    while apres:
+        premier, c = next(iter(apres.items())); bord = [premier]
+        del apres[premier]
+        while c != premier:
+            bord.append(c); c = apres.pop(c)
+        fond = [dos(sommet(c)) for c in bord]; base, n = len(pts), len(bord)
+        pts += fond + [sum(fond, Vector()) / n]
+        for i, c in enumerate(bord):
+            j = (i + 1) % n
+            peau += [[rang[bord[j]], rang[c], base + i, base + j], [base + j, base + i, base + n]]
+    m.ajouter([tuple(p) for p in pts], peau, mat)
+
+
 # Une feuille du dehors d'un chou, de sa côte à sa rive : l'éloignement de l'axe et la hauteur (parts du rayon), sa demi-largeur (radians).
 FEUILLE_DE_CHOU = ((.34, -.9, .3), (.9, -.62, .62), (1.08, -.1, .78), (1.14, .36, .74), (1.36, .66, .52), (1.5, .7, .2))
 

@@ -373,7 +373,7 @@ describe('#5693 — « Meurs un autre jour » sort du danger : LDB 17 l.31 ; LDB
       const W = s().battle!.combatants.find((c) => c.label === 'Saigne')!;
       const E = s().battle!.combatants.find((c) => c.camp === 'ennemis')!;
       W.fate = 3;
-      applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: E.id, spell: { id: sort.id }, targetId: W.id, mode: 'forcerLaReussite' }]);
+      applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', caster: { kind: 'entite', entityId: { id: E.id } }, spell: { id: sort.id }, target: { kind: 'entite', entityId: { id: W.id } }, mode: 'forcerLaReussite' }]);
       survivreAuDestin();
       const apres = s().battle!.combatants.find((c) => c.id === W.id)!;
       expect(apres.dead).toBeFalsy();

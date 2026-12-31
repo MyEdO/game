@@ -17,6 +17,7 @@ import {
 } from './grimoire';
 import { choixDeSorts } from './sortsDuPnj';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDeTest, livreDe, MAINS_NUES_DE_TEST } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { applyOps } from './ops';
@@ -289,6 +290,33 @@ describe('le contenu d’un grimoire (VDM 76 l.21-29 ; VDM 10 l.23, VDM 12 l.9-1
     const c = hero();
     opsAuxDes(c, [{ op: 'giveTrapping', objet: { id: 'livre-de-test' } as never }], { auteurId: null, idNeuf: idsDeTest, resolveTrapping: (id) => (id === fiche.id ? fiche : entreeDe('trappings', id, cat)), catalogue: cat }, makeRNG(1));
     expect(c.items![c.items!.length - 1].sortsEcrits).toEqual([RITUEL.id]);
+  });
+
+  it('un livre imprimé porte les Sorts de sa fiche, sans dé (Lustria 27 l.41)', () => {
+    const vivant = catalogueDuProcessus();
+    const naitre = () => itemFromGive({ trappingId: 'liber-bubonicus' }, idsDeTest, undefined, (id) => entreeDe('trappings', id, vivant), contexteDeNaissanceDObjet(hero(), vivant), vivant);
+    const sansDe = (): never => { throw new Error('aucun dé'); };
+    const imprimes = ecrireLeGrimoire(naitre(), sansDe, vivant).sortsEcrits;
+    expect(imprimes).toEqual(entreeDe('trappings', 'liber-bubonicus', vivant)!.sortsEcrits);
+    expect(imprimes).toContain('flot-de-corruption');
+    expect(ecrireLeGrimoire({ ...naitre(), sortsEcrits: ['cauteriser'] }, sansDe, vivant).sortsEcrits).toEqual(['cauteriser']);
+  });
+});
+
+describe('Miracles facultatifs d’un culte (PDTC 35 l.5)', () => {
+  const livre = livreDe(CAT);
+  const facultatif = { ...livre,
+    'gods.json': livre['gods.json']!.map((g) => (g.id === 'ulric' ? { ...g, miraclesFacultatifs: ['bondissant-comme-un-cerf' as const] } : g)),
+    'reglesOptionnelles.json': [...livre['reglesOptionnelles.json']!, { type: 'reglesOptionnelles' as const, id: 'miracles-facultatifs' as const, label: 'Miracles facultatifs', citation: 'PDTC 35 l.5', group: 'Prières', kind: 'flag' as const, default: false }],
+  };
+  const FERME = catalogueDeTest(facultatif);
+  const OUVERT = catalogueDeTest({ ...facultatif, regles: { ...FERME.composition.regles, 'miracles-facultatifs': true } });
+
+  it('la règle les ouvre au prêtre du culte, et à lui seul', () => {
+    const appris = (spec: string, cat: typeof CAT) => learnableSpells(hero({ talents: [{ talentId: 'invocation', spec, times: 1 }] }), cat).map((x) => x.spell.id);
+    expect(appris('ulric', FERME)).toEqual(['frisson-du-givre']);
+    expect(appris('ulric', OUVERT)).toEqual(['frisson-du-givre', 'bondissant-comme-un-cerf']);
+    expect(appris('sigmar', OUVERT)).not.toContain('bondissant-comme-un-cerf');
   });
 });
 

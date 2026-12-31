@@ -67,7 +67,7 @@ describe('partyCarriers — couture d’état des porteurs (#327 lot B)', () => 
     const h = hero('nel', [item('a', { enc: 2 }), item('b', { enc: 2 })], 40, 40);
     const carriers = partyCarriers(slice({ party: [h] }));
     const hc = carriers.find((c) => c.id === 'nel')!;
-    expect(hc).toMatchObject({ hull: 'jambes', capacity: 8 });
+    expect(hc).toMatchObject({ capacity: 8 });
     expect(carrierUsedEnc(hc)).toBe(4);
     expect(hc.cargo).toEqual([]); // le héros porte des objets DISCRETS, pas du vrac
   });
@@ -77,7 +77,7 @@ describe('partyCarriers — couture d’état des porteurs (#327 lot B)', () => 
     const mule = beastPossession('m1', 'nel', 'mule', [lot('vin-eau-de-vie', 6)]); // poney-ane-ou-mule → encPortee 14
     const carriers = partyCarriers(slice({ party: [h], possessions: [mule] }));
     const mc = carriers.find((c) => c.id === 'm1')!;
-    expect(mc).toMatchObject({ hull: 'jambes', capacity: 14 });
+    expect(mc).toMatchObject({ capacity: 14 });
     expect(mc.cargo).toBe(mule.cargo); // SOURCE UNIQUE : le carrier lit le stock réel de la Possession
     expect(carrierUsedEnc(mc)).toBe(6);
   });
@@ -86,14 +86,14 @@ describe('partyCarriers — couture d’état des porteurs (#327 lot B)', () => 
     const h = hero('nel');
     const cart = vehiclePossession('v1', 'nel', 'charrette'); // vehicles.json chargement 25
     const mc = partyCarriers(slice({ party: [h], possessions: [cart] })).find((c) => c.id === 'v1')!;
-    expect(mc).toMatchObject({ hull: 'jambes', capacity: 25 });
+    expect(mc).toMatchObject({ capacity: 25 });
   });
 
   it('le navire de campagne : Contenance navale + cale = vessel.cargo (source unique, verrou 1)', () => {
     const cargo = [lot('vin-eau-de-vie', 50)];
     const vessel = { uid: 'cormoran', vehicleId: 'barge-fluviale', label: 'Le Cormoran', cargo } as CarrierStateSlice['vessel'];
     const vc = carrierById(slice({ vessel }), 'cormoran')!;
-    expect(vc).toMatchObject({ hull: 'coque', capacity: 300, label: 'Le Cormoran' }); // barge ship.capacity 300
+    expect(vc).toMatchObject({ capacity: 300, label: 'Le Cormoran' }); // barge ship.capacity 300
     expect(vc.cargo).toBe(cargo); // pas de double stock
   });
 

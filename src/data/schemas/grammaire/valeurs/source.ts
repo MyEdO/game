@@ -37,7 +37,7 @@ export const sourceRefSchema = nommerChamps(z.strictObject({
 
 /** Vue TS de `sourceRefSchema` — SEULE forme à importer côté `src/data/index.ts` (jamais `{ book:
  *  string; page: number }` inline, F20). Réf de source UNIQUE du repo (#278) : posée par ENTRÉE sur
- *  les datasets d'extraction de table RAW (`sea-events`/`sea-navigation`/`sea-perils`/`weather`/
+ *  les datasets d'extraction de table RAW (`sea-navigation`/`sea-perils`/`weather`/
  *  `ship-construction`/`naval-progression`/`crew-morale`/`crew-test-types`/`mass-battle`/
  *  `land-cargo`/`sea-cargo`/`cargoes`/`river-navigation`/`river-perils`), à la racine quand le dataset est un
  *  objet de config unique plutôt qu'une liste. */

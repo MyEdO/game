@@ -2254,6 +2254,11 @@
         "voie": {
           "id": "maritime"
         }
+      },
+      {
+        "voie": {
+          "id": "fluvial"
+        }
       }
     ],
     "propulsions": [

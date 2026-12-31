@@ -47,8 +47,11 @@ export function tenanteDuLieu(s: Jeu, lieu: IdDeLieu): Partie | undefined {
  *  MyEdO/game#6501 ; MyEdO/game#7129 ; MyEdO/game#7191 */
 export function hostileAuLieu(s: Jeu & Partial<CatalogueDeLaPartie>, faction: Id<'faction'>, lieu: IdDeLieu): boolean {
   const tenante = tenanteDuLieu(s, lieu);
-  return (tenante !== undefined && ennemies(relationsDe(s), { faction }, tenante))
-    || s.compagnies.some((c) => c.position?.lieu === lieu && reclame(s)(faction, c.id));
+  if (tenante !== undefined && ennemies(relationsDe(s), { faction }, tenante)) return true;
+  const presentes = s.compagnies.filter((c) => c.position?.lieu === lieu);
+  if (!presentes.length) return false;
+  const reclamee = reclame(s);
+  return presentes.some((c) => reclamee(faction, c.id));
 }
 
 /** Le lieu `lieu` est-il en répit au monde `s` : pendant les premiers tours du jeu (`ReglageDuTour.repit`), la bande d'un joueur s'y tient, ou sa

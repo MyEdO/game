@@ -63,9 +63,10 @@ import { nombreDInscrits } from './registresDuBord';
 import { cloreLeTrajetPerdu } from './shipwreck';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees';
+import { quitterLeTrajet } from './finDuTrajet';
 import { maladiesAuDepart } from './voyageursDuTrajet';
 import { avancerLeTrajet, type TravelPlan, type TravelRecapDay } from './travelFlow';
-import { DEFAULT_VOYAGE_ORDERS, traverseeCommandee, type VoyageCadence } from './voyageCadence';
+import { DEFAULT_VOYAGE_ORDERS, type VoyageCadence } from './voyageCadence';
 import type { MapRoute } from './worldMap';
 import { contenanceDuNavire } from '../engine/navalTraits';
 
@@ -414,10 +415,10 @@ export function runAirDays(get: Get, set: Set): void {
   const plan = get().travelPlan;
   if (!plan?.air || plan.interrupted || get().pendingRest || get().pendingCascade) return;
   if (estEcrase(get())) return arreterLeVol(get, set);
-  if (!trajetDuPlan(get)) { set({ travelPlan: null }); return; }
+  if (!trajetDuPlan(get)) { quitterLeTrajet(get, set, 'groupe'); return; }
   const { applique, insert } = ouvrirLeJour(get, set);
   if (applique.length) get().ecrireAuJournal([...applique]);
-  if (insert.length) return void jouerLaJournee(get, set, insert, { title: t('air.titreDeLaJournee'), purpose: 'travelDay' }, traverseeCommandee(get()));
+  if (insert.length) return void jouerLaJournee(get, set, insert, { title: t('air.titreDeLaJournee'), purpose: 'travelDay' }, true);
   if (!checkPartyWiped(get, set)) continueAirDayAfterCascade(get, set);
 }
 
@@ -949,7 +950,7 @@ export function continueAirDayAfterCascade(get: Get, set: Set, done?: PendingCas
   };
   patchVol(get, set, { jour: undefined, pendingFinish: recap, jusqua: jour.heure });
   const sante = avancerLeTrajet(get, minutesDuJour(jour, gameTime, estArrive(plan) || estEcrase(get()), catalogue), 'air');
-  if (sante.length) return void jouerLaJournee(get, set, sante, { title: t('air.titreDeLaJournee'), purpose: 'airHealth' }, traverseeCommandee(get()));
+  if (sante.length) return void jouerLaJournee(get, set, sante, { title: t('air.titreDeLaJournee'), purpose: 'airHealth' }, true);
   continueAirDayAfterHealth(get, set);
 }
 
@@ -960,7 +961,7 @@ export function continueAirDayAfterHealth(get: Get, set: Set, done?: PendingCasc
   const fige = plan?.air?.pendingFinish;
   const trajet = trajetDuPlan(get);
   if (!plan?.air || !fige) return;
-  if (!trajet) { set({ travelPlan: null }); return; }
+  if (!trajet) { quitterLeTrajet(get, set, 'groupe'); return; }
   const jour: TravelRecapDay = { ...fige, lines: [...fige.lines, ...lignesDuJour(done)] };
   patchVol(get, set, { pendingFinish: undefined });
   if (estEcrase(get())) return arreterLeVol(get, set);
@@ -968,7 +969,7 @@ export function continueAirDayAfterHealth(get: Get, set: Set, done?: PendingCasc
   const choix = done?.participants.some((e) => e.kind === 'choixDeReparation') ? undefined : etapeDuChoixDeReparation(get);
   if (choix) {
     patchVol(get, set, { pendingFinish: jour });
-    return void jouerLaJournee(get, set, [choix], { title: t('step.reparation'), purpose: 'airHealth' }, traverseeCommandee(get()));
+    return void jouerLaJournee(get, set, [choix], { title: t('step.reparation'), purpose: 'airHealth' }, true);
   }
   if (plan.air.altitude > 0) return openSeaHalt(get, set, jour);
   ouvrirLeRepos(get, set, { places: { ...placesOfKind('camp'), bord: true }, lieu: routeLieu(plan), travelHalt: true, travelDay: jour });

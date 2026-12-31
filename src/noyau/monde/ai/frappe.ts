@@ -6,7 +6,7 @@ import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 import { Combatant, Weapon } from '../../../engine/types';
 import type { Scene } from '../scene';
 import { echelleDe, sceneMetresPerTile, type Echelle } from '../../../geometry/grid';
-import { positionPosee } from '../spawn';
+import { poseEn, positionPosee } from '../poseDuCorps';
 import { franchissementsDeLaScene } from '../../aretes';
 import { distancesDeMarcheVers, manhattan, Pt, tileKey, tileFromKey, type DistancesDeMarche, type MoveEnv } from '../path';
 import { distanceDeContact } from '../footprint';
@@ -114,7 +114,7 @@ export function routeAvecFranchissements(scene: Scene, buts: readonly Pt[], env:
  *  d'une cible de l'IA part de là. #3045 ; LDB 09 l.219 ; RM 48 l.257-259 ; VDM 57 l.197 */
 export function adversairesDe(input: Pick<EnemyTurnInput, 'enemy' | 'heroes' | 'ciblesDePulsion' | 'combatants' | 'catalogue'>): Combatant[] {
   return [...input.heroes, ...(input.ciblesDePulsion ?? []).filter((c) => c.pos && !input.heroes.some((h) => h.id === c.id))]
-    .filter((c) => !detourneDe(input.enemy, c, input.combatants ?? input.heroes, input.catalogue) && !inattaquable(c, input.catalogue) && apercoit(input.enemy, c, input.catalogue, 'adversaire'));
+    .filter((c) => !detourneDe(input.enemy, c, input.combatants ?? input.heroes, input.catalogue) && !inattaquable(c, input.enemy, input.catalogue) && apercoit(input.enemy, c, input.catalogue, 'adversaire'));
 }
 /** Les combattants que lit le Surnombre d'une décision (LDB 14 l.108) : ceux de la bataille, à défaut l'escouade et
  *  les adversaires. */
@@ -177,7 +177,7 @@ export const tirRetenu = (ctx: ContexteDeLaFrappe, tireur: Combatant, cible: Com
 export function frappeEsperee(input: EnemyTurnInput, action: EnemyAction, depuis?: Pt, gratuite?: true): number {
   if (action.kind !== 'melee' && action.kind !== 'tir') return 0;
   const cat = input.catalogue ?? catalogueDuProcessus();
-  const attaquant = depuis ? { ...input.enemy, pos: positionPosee(input.scene, depuis, cat, input.enemy.altitude) } : input.enemy;
+  const attaquant = depuis ? poseEn(input.scene, input.enemy, depuis, cat, input.enemy.altitude) : input.enemy;
   const cible = [...adversairesDe(input), ...(input.meleeDeStructure?.cibles ?? input.structures ?? [])].find((c) => c.id === action.targetId);
   const type = action.kind === 'tir' ? 'distance' : 'melee';
   const arme = attaquant.weapons.find((w) => (action.weaponUid ? w.uid === action.weaponUid : w.type === type)) ?? (type === 'melee' ? attaquant.weapons[0] : undefined);

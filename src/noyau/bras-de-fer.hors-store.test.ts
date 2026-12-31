@@ -25,6 +25,7 @@ import { heros } from './herosDeRencontre.testkit';
 import type { FaitDuTour } from '../engine/journal';
 import type { WorldMap } from './worldMap';
 import type { OrdreDeCampagne } from './tourDeCampagne/etat';
+import { forcesHostiles } from './tourDeCampagne/forces';
 import {
   A,
   B,
@@ -63,13 +64,13 @@ afterAll(() => remplacerLaBibliotheque(bibliotheque));
  *  une réussite à DR 0. */
 type DesDuBrasDeFer = { intimidation: number | 'cible'; calme: number | 'cible' };
 
-/** La partie lancée sur `carteDuTour` sous le jeu `jeuOuvert`, la cadence `cadence`, le cœur `coeur` et le groupe `party`,
+/** La partie lancée sur `carteDuTour`, sans péril du jour, sous le jeu `jeuOuvert`, la cadence `cadence`, le cœur `coeur` et le groupe `party`,
  *  le modulateur du jeu doublé de celui qui pose les dés `des` aux Tests d'Intimidation et de Calme, dont il relève
  *  chaque jet dans `jets`. */
 function partie(carteDuTour: WorldMap, des: DesDuBrasDeFer, options: { jeuOuvert?: JeuOuvert; cadence?: 'auto' | 'manuel'; coeur?: '4e' | '5e'; party?: Parameters<typeof lancementDuProjet>[1] } = {}) {
   const { jeuOuvert = JOUEES, cadence = 'manuel', coeur, party = [] } = options;
   const scenes = [...LIEUX, 'route'].map((l) => sceneDu(l));
-  const o = ouvrirLeLancement({ ...ENTREES, cadence, ...(coeur ? { coeur } : {}) }, jeuOuvert, () => lancementDuProjet({ scenes, worldMap: carteDuTour, narratif: emptyNarratif() }, party, scenes[0].id, null), () => {});
+  const o = ouvrirLeLancement({ ...ENTREES, cadence, ...(coeur ? { coeur } : {}) }, jeuOuvert, () => lancementDuProjet({ scenes, worldMap: { ...carteDuTour, params: { ...carteDuTour.params, perilDie: 0 } }, narratif: emptyNarratif() }, party, scenes[0].id, null), () => {});
   const jets: { competence: string; porteur: string | null }[] = [];
   const precedent: ModulateurDesJets | undefined = poserLeModulateurDesJets((jet, roll, cible, origine) => {
     const competence = 'skill' in jet.teste ? jet.teste.skill?.id : undefined;
@@ -350,9 +351,9 @@ describe('le bras de fer en ville (DSLF 060 l.49 ; LDB 09 l.273 ; MyEdO/game#719
 });
 
 describe('l’union d’une ville attaquée (Lustria 17 l.35 ; Lustria 18 l.25 ; MyEdO/game#7194)', () => {
-  /** La carte du tour en une ville à plan, B à la ligue, les autres à la guilde sauf E. */
-  const villeDeDeux = (): WorldMap => {
-    const c = enVilleSur(carte());
+  /** La carte du tour en une ville à plan, ses lieux `ids` (tous sans), B à la ligue, les autres à la guilde sauf E. */
+  const villeDeDeux = (ids?: readonly string[]): WorldMap => {
+    const c = enVilleSur(carte(), ids);
     return { ...c, regions: c.regions!.map((r) => ({ ...r, plan: { pos: { x: 0, y: 50 } } })), places: c.places.map((p) => (p.id === B ? { ...p, tenant: { faction: { id: LIGUE } } } : p)) } as WorldMap;
   };
   /** Une compagnie de la guilde, une de la ligue et une de la faction `venue` se tiennent en D, la ligue y arrivant de C. */
@@ -375,6 +376,24 @@ describe('l’union d’une ville attaquée (Lustria 17 l.35 ; Lustria 18 l.25 ;
 
   it('contre qui l’attaque du dehors, deux hostiles de la ville se battent du même côté, sans bras de fer', () => {
     expect(auMemeLieu(BELLIGERANTE)).toEqual({ rencontres: [[['guilde', 'ligue'], ['venue']]], brasDeFer: 0 });
+  });
+
+  it('du dehors, qui l’attaquerait compte d’avance toute la ville contre elle ; en paix avec elle, personne (MyEdO/game#8005)', () => {
+    const dehors = LIEUX[LIEUX.length - 1];
+    const { o, fermer } = partie(villeDeDeux(LIEUX.slice(0, -1)), { intimidation: 5, calme: 95 });
+    try {
+      const { catalogue } = o.partie.etat();
+      poserSous(o, 'Guilde', ['g1'], D, GUILDE, undefined, catalogue);
+      poserSous(o, 'Ligue', ['l1', 'l2'], D, LIGUE, undefined, catalogue);
+      const forces = ([['Belligérante', 'b1', BELLIGERANTE], ['Jalouse', 'j1', JALOUSE]] as const).map(([nom, membre, faction]) => {
+        const id = poserSous(o, nom, [membre], dehors, faction, undefined, catalogue);
+        const s = o.partie.etat();
+        return forcesHostiles(s, s.compagnies.find((c) => c.id === id)!).compagnies.get(D);
+      });
+      expect(forces).toEqual([3, undefined]);
+    } finally {
+      fermer();
+    }
   });
 
   it('sans guerre, chacun pour soi', () => {

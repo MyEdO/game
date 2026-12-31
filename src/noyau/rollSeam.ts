@@ -926,7 +926,7 @@ export function testeurDOffice(groupe: { membres: CampSansSiege } & OptionsDuGro
  *  clé de `CibleMesuree`, ni plus ni moins, sans quoi la liste ne compile pas. */
 const CHAMPS_DE_LA_LIGNE: readonly string[] = Object.keys({
   base: true, mods: true, modsDR: true, difficulty: true, support: true, aidants: true, itemUid: true, drSiRate: true,
-  target: true, clamped: true, drComptes: true, drDAvantage: true, drDeSequelle: true, drDeReussite: true, echecImpose: true, deNaturel: true, deEcarte: true, soldeDAvantage: true, combat: true, sources: true, plafondDR: true, forcee: true, secondeLecture: true, sansDe: true,
+  target: true, clamped: true, drComptes: true, drDAvantage: true, drDeSequelle: true, drDeReussite: true, echecImpose: true, deNaturel: true, deEcarte: true, soldeDAvantage: true, combat: true, sources: true, plafondDR: true, forcee: true, relance: true, secondeLecture: true, sansDe: true,
 } satisfies Record<keyof CibleMesuree | 'base' | 'mods' | 'modsDR' | 'difficulty' | 'support' | 'aidants' | 'itemUid' | 'drSiRate', true>);
 
 /** La ligne montée du jet `c` : base, lignes et cible mesurée, ses champs absents omis. */
@@ -1955,10 +1955,10 @@ export function displayStep(spec: DisplaySpec): BuiltCascadeStep {
   } as BuiltCascadeStep;
 }
 
-/** CONSTRUCTEUR d'étape de COUTURE : du monde, rien à lire, tirer ni choisir ; son applier insère la suite de la séquence,
+/** CONSTRUCTEUR d'étape de COUTURE : du monde, ou d'`actorId` dont elle clôt l'étape, rien à lire, tirer ni choisir ; son applier insère la suite de la séquence,
  *  et une étape qu'il ouvre peut prendre la main avant la suivante. MyEdO/game#7557 */
-export function coutureStep(spec: Pick<DisplayBase, 'id' | 'kind' | 'label' | 'icon' | 'meta'>): BuiltCascadeStep {
-  return { ...displayStep({ ...spec, worldOwner: true }), couture: true };
+export function coutureStep({ actorId, ...spec }: Pick<DisplayBase, 'id' | 'kind' | 'label' | 'icon' | 'meta'> & { actorId?: string }): BuiltCascadeStep {
+  return { ...displayStep({ ...spec, ...(actorId ? { actorId } : { worldOwner: true }) }), couture: true };
 }
 
 /** DÉCLARATION d'un dé à SEUIL en ÉTAPE (#1426) — le nombre visé, ce qui se joue, son possesseur. */
@@ -2139,10 +2139,11 @@ export interface IncantationSpec extends Pick<DisplayBase, 'id' | 'label' | 'ico
   groupOwner?: true;
 }
 
-/** CONSTRUCTEUR d'étape d'incantation : son jet vit sous sa charge (`etapeDIncantation.ts`), jamais dans l'étape. */
+/** CONSTRUCTEUR d'étape d'incantation : son jet vit sous sa charge (`etapeDIncantation.ts`), jamais dans l'étape ; ce qui l'a
+ *  ouverte attend sa fin (`differeLaSuite`). */
 export function incantationStep(spec: IncantationSpec): BuiltCascadeStep {
   return {
-    ...displayStep({ id: spec.id, kind: 'incantation', label: spec.label, icon: spec.icon, actorId: spec.actorId, meta: { incantation: spec.incantation } }),
+    ...displayStep({ id: spec.id, kind: 'incantation', label: spec.label, icon: spec.icon, actorId: spec.actorId, meta: { incantation: spec.incantation, differeLaSuite: true } }),
     ...(spec.groupOwner ? { groupOwner: true } : {}),
     ...champsDuJeuDeGroupe(spec),
   };

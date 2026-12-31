@@ -186,7 +186,7 @@ describe('le tour de campagne à zéro siège (MyEdO/game#5753, #5695)', () => {
 
   it('le groupe en scène : l’ordre se donne, `resoudreLeTour` est refusé ; à l’écran de son lieu, le tour se résout ; le groupe part par son ordre, l’écran du lieu fermé et hors scène, et arrive, l’écran du lieu ouvert (MyEdO/game#5221, plan du lot B § « Rencontre du groupe (G3) », test 7)', () => {
     const scenes = [...LIEUX, 'route'].map((l) => sceneDu(l));
-    const longue: WorldMap = { ...carte(), routes: carte().routes.map((r) => (r.id === 'route-0' ? { ...r, km: 80 } : r)) };
+    const longue: WorldMap = { ...carte(), params: { perilDie: 0 }, routes: carte().routes.map((r) => (r.id === 'route-0' ? { ...r, km: 80 } : r)) };
     const o = ouvrirLeLancement(ENTREES, JEU, () => lancementDuProjet({ scenes, worldMap: longue, narratif: emptyNarratif() }, [heros('meneur', 40, [])], scenes[0].id, null), () => {});
     try {
       const groupe = o.partie.etat().compagnieDuGroupe;
@@ -233,7 +233,7 @@ describe('le tour de campagne à zéro siège (MyEdO/game#5753, #5695)', () => {
     expect(() => ouvrir(REGLAGE, scenes.map((s, i) => (i === 2 ? sceneDu(C, false) : s)))).toThrow(t('refus.sceneSansRencontre', { lieu: 'Lieu 2', scene: `scene-${C}`, rencontre: REGLAGE.rencontre }));
     expect(() => ouvrir(REGLAGE, scenes, avecLeCombat())).toThrow(t('refus.routeSansPlateau', { route: 'route-1' }));
     const enMer = { ...carte(), routes: carte().routes.map((r) => (r.id === 'route-1' ? { ...r, ambush: undefined, voie: { id: 'maritime' as const } } : r)) };
-    ouvrir(REGLAGE, scenes, enMer).partie.fermer();
+    expect(() => ouvrir(REGLAGE, scenes, enMer), 'une route de mer se guette aussi (MyEdO/game#8024)').toThrow(t('refus.routeSansPlateau', { route: 'route-1' }));
     expect(() => ouvrir(REGLAGE, scenes, avecLeCombat({ scene: { id: 'scene-absente' }, encounter: 'rencontre' }))).toThrow(t('refus.plateauDeRouteAbsent', { route: 'route-1', scene: 'scene-absente' }));
     expect(() => ouvrir(REGLAGE, scenes, avecLeCombat({ scene: { id: 'scene-route' }, encounter: 'embuscade' }))).toThrow(t('refus.routeSansRencontre', { route: 'route-1', scene: 'scene-route', rencontre: 'embuscade' }));
     const lancer = (reglage: ReglageDuTour, carteDuTour = carte()) => ouvrirLeLancement(ENTREES, jeu(reglage), () => lancementDuProjet({ scenes, worldMap: carteDuTour, narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});

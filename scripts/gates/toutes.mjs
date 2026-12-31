@@ -300,6 +300,14 @@ export const ECRIT_LU = {
     lit: LIT_DES_AUDITS,
     raison: ERE_HORS_ARBRE + 'Les audits du dépôt réel joués sans concurrence lisent leurs corpus ; les mémos du périmètre (node_modules/.cache/perimetre) se lisent sans s’écrire, la dérivation pose son entrée et sa sortie sous un `mkdtempSync` d’os.tmpdir(), retiré en finally, et leurs stocks se lisent sans réécriture.',
   },
+  'villes:interieurs': {
+    ecrit: [],
+    ...lectureDesZones(['scenes', 'godot'], ['scripts/', 'Source/', 'tsconfig.json', 'package.json']),
+    raison: RETRAIT_WORKTREE_FERME +
+      '`interieurs-des-villes.mjs` (#5041) LIT src/scenes/villes/ par le module runner de Vite (`chargerAssets`, hotes/godot/asset/charger.mjs), ' +
+      'dont le greffon de prose LIT Source/, empaquette le jugement (src/scenes/villes/interieurs.ts) et le joue dans des fils ; le paquet et les ' +
+      'verdicts verts vont sous node_modules/.cache/interieurs-des-villes/, que git ignore et qu’aucune gate ne lit',
+  },
   'test:ops': {
     ecrit: [],
     lit: [...DOSSIERS_DES_ZONES, 'scripts/', 'oxlint.config.mjs', '.claude/workflows/', '.claude/agents/', '.claude/skills/harnais/', '.claude/settings.json', '.claude/credo.md', '.codex/hooks.json', '.github/workflows/', 'knip.json'],

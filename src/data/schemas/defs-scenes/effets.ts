@@ -15,6 +15,7 @@ import { libelleDeValeur, nommerChamps, nommerNoeud, nomDeNoeud } from '../gramm
  * celle de la famille `REGIMES_DE_SCENE`, que le handler `ops` du noyau joue. #5650 #5663
  */
 import { changerDeBlocSchema } from './alliance';
+import { moveEntitySchema, retirerGabaritSchema } from './entites';
 import { clearObjectiveSchema, poserAmbitionSchema, revelerLesObjectifsSchema } from './objectifs';
 import { champsDeCible, cibleDesigneeSchema, cibleUnique, CIBLE_UNIQUE, META_DE_CIBLE, type CibleDesignee } from '../grammaire/cibleDesignee';
 import { z } from 'zod';
@@ -61,7 +62,6 @@ import { effectOpDeSceneSchema, executeesDe, extendedTestSchema } from '../gramm
 import { testDeSceneSchema, PARTICIPANTS_HORS_DU_TEST } from '../grammaire/mecanique/tests';
 import { designerHerosSchema, documentSchema, poserEtatSchema, revealClueSchema } from '../grammaire/campagne';
 import {
-  idDActeur,
   idDe,
   raffinementDeCatalogue,
   recordDIds,
@@ -78,9 +78,10 @@ import { typeDePossessionSchema } from '../grammaire/reference';
 import { graviteSchema } from '../grammaire/justice';
 import { LIEUX_DU_PROJET } from '../grammaire/route';
 import {
+  acteurDeSceneSchema,
   customStatblockSchema,
   DIALOGUES_DE_LA_SCENE,
-  ENTITES_DE_LA_SCENE,
+  emplacementDuGroupeSchema,
   MARCHANDS_DE_LA_SCENE,
   offreDeTaverneSchema,
   PERSONNAGES_DE_LA_SCENE,
@@ -119,8 +120,8 @@ export const pursuitPolicySchema = nommerChamps(z.strictObject({
   ecartM: z.number().optional(),
   arret: z.enum(['le-plus-lent', 'aucun']).optional(),
   /** LDB 15 l.94. */
-  prioritaires: z.array(z.string()).optional(),
-}), { sacrifice: { label: "sacrifice"  }, ecartM: { label: "écart de Mouvement" }, arret: { label: "arrêt"  }, prioritaires: { label: "cibles prioritaires" , texte: { regime: "technique"} } });
+  prioritaires: z.array(emplacementDuGroupeSchema).optional(),
+}), { sacrifice: { label: "sacrifice"  }, ecartM: { label: "écart de Mouvement" }, arret: { label: "arrêt"  }, prioritaires: { label: "cibles prioritaires" } });
 /** ADE II 26-29. */
 const scenesDeBatailleSchema: z.ZodType<string[], string[]> = refs('sceneDeBataille');
 
@@ -552,16 +553,6 @@ export const setDoorSchema = nommerChamps(z.strictObject({
   }
 }), { type: { label: "type"  }, x: { label: "abscisse" }, y: { label: "ordonnée" }, side: { label: "côté"  }, z: { label: "étage" }, open: { label: "ouvert" }, revealed: { label: "révélé" }, attempted: { label: "tentative effectuée" } });
 
-/** Repositionne (ANIMÉ) ou RETIRE une entité de scène posée — mise en scène scriptée (#701 : fuite,
- *  entrée, disparition d'un figurant). `to` = case cible (repositionnement) ; `remove` = l'entité
- *  quitte la scène (après `to` si fourni = fuite-puis-disparition). Entité introuvable = no-op. */
-export const moveEntitySchema = nommerChamps(z.strictObject({
-  type: z.literal('moveEntity'),
-  id: ref(ENTITES_DE_LA_SCENE),
-  to: ptSchema.optional(),
-  remove: z.boolean().optional(),
-}), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, to: { label: "destination" }, remove: { label: "retirer" } });
-
 /** Le son joué, au registre audio : FORME DE SORTIE déclarée nue (patron `sortSchema`). */
 const sonJoueSchema: z.ZodType<string, string> = idDe('son');
 /** Son PONCTUEL (cloche de minuit, cri hors-champ…) — id du registre audio (#701). */
@@ -606,10 +597,10 @@ export const learnSpellSchema = nommerChamps(z.strictObject({
 }), { type: { label: "type"  }, spell: { label: "sort" }, heroId: { label: "héros" , texte: { regime: "technique"} } });
 
 /** Incantation SCRIPTÉE (#98) : rituel scénique, piège magique, PNJ qui lance à un beat précis (dialogue,
- *  trigger, effet différé). `casterId`/`targetId` = id STABLE d'un combattant (`idDActeur`, #5403) — un combattant EN COMBAT
- *  (`Combatant.id === SceneEntity.id`) ou un héros du GROUPE hors combat (`actorIn`, noyau/combatOrParty) ;
- *  `casterId` désigne aussi, hors rencontre, un personnage de la scène à fiche, hébergé le temps de son
- *  incantation (`EtatDeJeu.pnjsHeberges`), sans bataille ouverte. `targetId` absent = le lanceur (soi/zone). `mode:'jet'`
+ *  trigger, effet différé). `caster`/`target` = un acteur de la scène (`acteurDeSceneSchema`) : un personnage EN COMBAT
+ *  (`Combatant.id === SceneEntity.id`) ou un rang du GROUPE ; `caster` désigne aussi, hors rencontre, un personnage de la
+ *  scène à fiche, hébergé le temps de son incantation (`EtatDeJeu.pnjsHeberges`), sans bataille ouverte. `target` absent =
+ *  le lanceur (soi/zone). `mode:'jet'`
  *  (défaut) route par le flux d'incantation STANDARD (`castSpell`, cadence-aware ; modale influençable
  *  si le lanceur est piloté par un humain — jamais un jet silencieux). `mode:'forcerLaReussite'` = arbitrage
  *  D'AUTEUR explicite (rituel garanti, sans jet) : le sort réussit à DR = NI et son Flow se joue par le
@@ -617,11 +608,11 @@ export const learnSpellSchema = nommerChamps(z.strictObject({
  *  jamais un défaut. */
 export const castSpellSchema = nommerChamps(z.strictObject({
   type: z.literal('castSpell'),
-  casterId: idDActeur(PERSONNAGES_DE_LA_SCENE),
+  caster: acteurDeSceneSchema,
   spell: sortSchema,
-  targetId: idDActeur(PERSONNAGES_DE_LA_SCENE).optional(),
+  target: acteurDeSceneSchema.optional(),
   mode: z.enum(['jet', 'forcerLaReussite']).optional(),
-}), { type: { label: "type"  }, casterId: { label: "lanceur" , texte: { regime: "technique"} }, spell: { label: "sort" }, targetId: { label: "cible" , texte: { regime: "technique"} }, mode: { label: "mode"  } });
+}), { type: { label: "type"  }, caster: { label: "lanceur" }, spell: { label: "sort" }, target: { label: "cible" }, mode: { label: "mode"  } });
 
 /** LDB 06 l.475-523 ; LDB 17 l.81 */
 export const sessionEndSchema = nommerChamps(z.strictObject({ type: z.literal('sessionEnd') }), { type: { label: "type"  } });
@@ -942,6 +933,7 @@ export type Effect =
   | z.infer<typeof setLightSchema>
   | z.infer<typeof setDoorSchema>
   | z.infer<typeof moveEntitySchema>
+  | z.infer<typeof retirerGabaritSchema>
   | z.infer<typeof playSfxSchema>
   | z.infer<typeof giveSinSchema>
   | z.infer<typeof corruptionExposureSchema>
@@ -1027,6 +1019,7 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
     setLightSchema,
     setDoorSchema,
     moveEntitySchema,
+    retirerGabaritSchema,
     playSfxSchema,
     giveSinSchema,
     corruptionExposureSchema,
@@ -1124,6 +1117,7 @@ nommerEffet(poserAmbitionSchema, "Poser une Ambition");
 nommerEffet(setLightSchema, "Lumière de scène");
 nommerEffet(setDoorSchema, "Porte");
 nommerEffet(moveEntitySchema, "Déplacer une entité");
+nommerEffet(retirerGabaritSchema, "Retirer un gabarit de créature");
 nommerEffet(playSfxSchema, "Son ponctuel");
 nommerEffet(giveTrappingSchema, "Donner un objet");
 nommerEffet(givePossessionSchema, "Donner une possession");

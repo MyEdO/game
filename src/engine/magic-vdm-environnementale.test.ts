@@ -8,7 +8,8 @@
  */
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { environmentNIMods, environmentWidensCrit, lignesDuLieu, modDR } from './magicEnvironment';
+import { environmentNIMods, environmentWidensCrit, lignesDuLieu, modDR, saturationDeLaRegion } from './magicEnvironment';
+import { daysPerYear, MINUTES_PER_DAY } from './clock';
 import {
   findArcanePhenomenonById, findSaturationLevelById, type ArcaneData, type ArcanePhenomenon,
   type PhenomenonTest, type PhenomenonTestMod, type SaturationLevel,
@@ -33,6 +34,7 @@ import { CAT_DE_SORTS, sortDeTest } from './grimoireCatalogue.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
+import { MOIS_DE_FIXTURE } from './profilsDeVoyageDeTest.testkit';
 
 const RULE = 'magie-vdm-environnementale';
 const gatedByRule = { id: RULE } as const;
@@ -112,6 +114,21 @@ const TEMOIN: ArcaneData = {
 };
 const OFF = catalogueDeTest({ ...LIVRE_D_INCANTATION, 'arcane-phenomena.json': TEMOIN });
 const ON = catalogueDeTest({ ...LIVRE_D_INCANTATION, 'arcane-phenomena.json': TEMOIN, regles: { [RULE]: true } });
+
+/** Le lieu témoin, ses phénomènes à effet sur la Saturation d'une région. */
+const DE_REGION: ArcaneData = { ...TEMOIN, phenomena: [
+  ...TEMOIN.phenomena.filter((p) => p.id !== 'tempete-de-magie'),
+  phenomene('tempete-de-magie', 'tempete', [], { saturation: { niveaux: 1, source } }),
+  phenomene('montante', 'site', [], { saturation: { levelsPerYear: 1, saufAvec: ['retenue'] as never, source } }),
+  phenomene('drain', 'site', [], { saturation: { levelsPerYear: -3, source } }),
+  phenomene('mensuel', 'site', [], { saturation: { levelsPerMonth: 1, source } }),
+  phenomene('retenue', 'site', []),
+] };
+const catDeRegion = (regle: boolean): ReturnType<typeof catalogueDeTest> =>
+  catalogueDeTest({ ...LIVRE_D_INCANTATION, 'calendarMonths.json': MOIS_DE_FIXTURE, 'arcane-phenomena.json': DE_REGION, regles: { [RULE]: regle } });
+const REGION = catDeRegion(true);
+const REGION_SANS_REGLE = catDeRegion(false);
+const AN = daysPerYear(REGION) * MINUTES_PER_DAY;
 
 const spell = (domainId: string | null) => (domainId === null ? {} : { domain: { id: domainId } });
 const sorcier = (talents: { talentId: string; spec?: string }[] = []): Combatant =>
@@ -316,6 +333,16 @@ describe('Phénomènes arcaniques (folios 193-198)', () => {
       expect(environmentTestDR(spell('feu'), 'incantation', 'toujours', { phenomena: [{ id, dr: 4 }] }, undefined, ON)).toBe(4);
       expect(modDR(mod, 9)).toBe(5);
     }
+  });
+
+  it('une région gagne un niveau par an, ses phénomènes s’y ajoutent, bornée à Basse et Extrême (l.19, l.111, l.137)', () => {
+    const palier = (depart: string, ans: number, phenomenes: string[] = [], cat = REGION) => saturationDeLaRegion(depart, new Set(phenomenes), ans * AN, cat);
+    expect([0, 0.9, 1, 2, 9].map((ans) => palier('normale', ans))).toEqual(['normale', 'normale', 'elevee', 'extreme', 'extreme']);
+    expect([palier('normale', 1, ['montante']), palier('normale', 0, ['tempete-de-magie'])]).toEqual(['extreme', 'elevee']);
+    expect([palier('elevee', 5, ['grand-vortex']), palier('elevee', 5, ['grand-vortex', 'drain'])]).toEqual(['elevee', 'basse']);
+    expect(palier('basse', 0.25, ['mensuel'])).toBe('extreme');
+    expect(palier('normale', 1, ['montante', 'retenue'])).toBe('elevee');
+    expect([palier('corrompue', 5, ['drain']), palier('normale', 0, ['tempete-de-magie'], REGION_SANS_REGLE)]).toEqual(['corrompue', 'normale']);
   });
 
   it('Grand Vortex : aucun modificateur de Test — il agit sur la Saturation (−1 niveau/an)', () => {
