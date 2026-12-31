@@ -1,12 +1,13 @@
-/** Ce que les vivants d'une compagnie prennent à leurs morts (`prisesSurLesMorts`, MyEdO/game#7616), et ce que le vainqueur se partage du
+/** Ce que les vivants d'une compagnie prennent à leurs morts (`prisesSurLesMorts`, MyEdO/game#7616 ; `legsDesPossessions`, MyEdO/game#6407), et ce que le vainqueur se partage du
  *  butin (`repartirLeButin`, MyEdO/game#7875). */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
+import type { Possession } from '../engine/possession';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { fixtureText } from '../i18n/fixtureText';
-import { prisesSurLesMorts, repartirLeButin } from './affairesDesMorts';
+import { legsDesPossessions, prisesSurLesMorts, repartirLeButin } from './affairesDesMorts';
 import type { LootGear } from './pendings/butin';
 import type { Preparatif } from './preparatifs';
 
@@ -90,5 +91,32 @@ describe('repartirLeButin', () => {
     expect(repartir([don('d', 'Relique')], [lourd, plein])).toEqual({ d: expect.any(String) });
     expect(repartir([depouille('x', 'Enclume', { enc: 5 })], [lourd, plein])).toEqual({});
     expect(repartir([don('d', 'Relique')], [])).toEqual({});
+  });
+});
+
+describe('legsDesPossessions (MyEdO/game#6407)', () => {
+  const cheval = (uid: string, ownerId: string, reste: Partial<Possession> = {}): Possession =>
+    ({ uid, ownerId, nature: 'bete', ref: { id: 'cheval-de-monte' }, location: { kind: 'avec-son-proprietaire' }, items: [], ...reste } as Possession);
+  const belier = (uid: string, ownerId: string): Possession => ({ uid, ownerId, nature: 'engin', exemplaire: objet(`piece-${uid}`, { trappingId: 'belier-ade2' }), location: { kind: 'avec-son-proprietaire' }, items: [] });
+  const homme = (id: string, dead = false) => membre(id, [], { dead });
+  const legs = (membres: readonly Combatant[], possessions: Possession[]) =>
+    Object.fromEntries(legsDesPossessions({ catalogue, party: [], compagnies: [], detenus: [], compagnieDuGroupe: 'g' as never, possessions } as never, membres).map((p) => [p.uid, p.ownerId]));
+
+  it('le cheval d’un mort va au vivant qui marche, puis au premier vivant', () => {
+    expect(legs([homme('m', true), homme('a'), homme('b')], [cheval('cm', 'm'), cheval('ca', 'a')])).toEqual({ cm: 'b' });
+    expect(legs([homme('m', true), homme('a'), homme('b')], [cheval('cm', 'm'), cheval('ca', 'a'), cheval('cb', 'b')])).toEqual({ cm: 'a' });
+  });
+  it('le nouveau venu à pied reçoit la monture qu’un autre garde en plus de la sienne, jamais sa seule monture', () => {
+    expect(legs([homme('a'), homme('neuf')], [cheval('c1', 'a'), cheval('c2', 'a')])).toEqual({ c1: 'neuf' });
+    expect(legs([homme('a'), homme('neuf')], [cheval('c1', 'a')])).toEqual({});
+  });
+  it('la compagnie ne garde pas plus de bêtes dételées qu’elle n’a de membres', () => {
+    const deux = [homme('m', true), homme('a')];
+    expect(legs(deux, [cheval('c1', 'a'), cheval('cm', 'm')])).toEqual({ cm: 'a' });
+    expect(legs(deux, [cheval('c1', 'a'), cheval('c2', 'a'), cheval('cm', 'm')])).toEqual({});
+  });
+  it('l’engin du chef mort passe à son premier survivant ; tous morts, rien ne bouge', () => {
+    expect(legs([homme('chef', true), homme('a'), homme('b')], [belier('k', 'chef')])).toEqual({ k: 'a' });
+    expect(legs([homme('chef', true)], [belier('k', 'chef'), cheval('c', 'chef')])).toEqual({});
   });
 });

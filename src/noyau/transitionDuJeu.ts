@@ -36,6 +36,7 @@ import { positionPosee } from './monde/spawn';
 import { porteParLaScene } from './monde/footprint';
 import { isStructure } from '../engine/structures';
 import { passifsDesPassages } from './monde/passages';
+import { avecLesGensDuBord } from './voyageEnMer/bord';
 import { passifsDuSeulPorteur } from './tenebres';
 import { passifsDeLAlea } from './aleaDeBataille';
 import {
@@ -63,6 +64,7 @@ import {
   apresLeReport,
   ecrireActeur,
   inBattleId,
+  surLeTerrain,
 } from './monde/combatants';
 import { tablesPosees } from './tablesPosees';
 import { bandeDuCombattant, siegeDuHeros } from './sieges';
@@ -102,7 +104,7 @@ import type { Pt } from './monde/path';
 export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPartie>, dits: EntreeDuJournal[] = []): Partial<EtatDeJeu> | null {
   const objets = objetsSuivis(prev, s);
   Object.assign(objets, runesSuivies(prev, { ...s, ...objets }, dits));
-  const scene = solsRendus({ ...s, scene: zonesDuCombatRendues(prev, chaisesLevees(prev, s), s) ?? s.scene });
+  const scene = avecLesGensDuBord(solsRendus({ ...s, scene: zonesDuCombatRendues(prev, chaisesLevees(prev, s), s) ?? s.scene }), s, catalogueDu(s));
   const ecriture = { ...objets, ...blessuresSuivies(prev, { ...s, ...objets }), ...(scene !== s.scene ? { scene } : {}), ...meneurParti(prev, s), ...payeurParti(prev, s), ...prisesSansPorteur(prev, s) };
   Object.assign(ecriture, patronsTombes(prev, { ...s, ...ecriture }));
   Object.assign(ecriture, destinDesGrades(prev, { ...s, ...ecriture }));
@@ -244,7 +246,7 @@ function passifsProjetesSuivis(prev: EtatObserve & Partial<CatalogueDeLaPartie>,
   const lieu = faitsDuLieu(() => s);
   const tenu = (c: Combatant, { op, de }: PassiveMod): boolean => op.op === 'tantQue'
     && evalCondition(op.when, combatConditionCtx(c, { caster: inBattleId(battle, de) ?? c, now: s.gameTime, catalogue: cat }, lieu), cat);
-  const surPlace = battle?.combatants ?? s.party.map((h) => ({ ...h, pos: s.partyPos }));
+  const surPlace = surLeTerrain(s).map((c) => (battle ? c : { ...c, pos: s.partyPos }));
   const enJeu = zonesEnJeu(s), zones = sansLesSortis(enJeu, surPlace, s.scene, cat);
   const suivies = zones === enJeu ? {} : battle ? { battle: { ...battle, zones } } : s.scene ? { scene: avecLesZonesPosees(s.scene, zones) } : {};
   const desZones = passifsDesZones(s.scene, surPlace, zones, cat);

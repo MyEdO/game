@@ -289,7 +289,7 @@ export const estPeriodeDHorloge = (tousLes: unknown): tousLes is PeriodeDHorloge
   typeof tousLes === 'object' && tousLes !== null && ['minutes', 'jours', 'semaines', 'mois'].some((unite) => unite in tousLes);
 
 /** Les minutes de `]avant, apres]` où tombe une échéance de `periode`, dans l'ordre : en minutes, comptées depuis
- *  `repere` ; en jours, semaines ou mois, au minuit qui ouvre une période du calendrier. PUR. */
+ *  `repere` ; en jours, semaines ou mois, au minuit qui ouvre une période du calendrier, ou à l'`heure` dite de ce jour. PUR. */
 export function echeancesFranchies(avant: number, apres: number, periode: PeriodeDHorloge, repere = avant, cat: Catalogue = catalogueDuProcessus()): number[] {
   const echeances: number[] = [];
   if ('minutes' in periode) {
@@ -300,7 +300,8 @@ export function echeancesFranchies(avant: number, apres: number, periode: Period
   const rang = (jour: number): number => ('jours' in periode ? Math.floor(jour / periode.jours)
     : 'semaines' in periode ? Math.floor(semainesCompletes(jour, cat) / periode.semaines)
       : Math.floor(rangDuMois(jour * MINUTES_PER_DAY, cat) / periode.mois));
-  for (let jour = dayIndex(avant) + 1; jour <= dayIndex(apres); jour++) if (rang(jour) !== rang(jour - 1)) echeances.push(jour * MINUTES_PER_DAY);
+  const heure = 'jours' in periode ? (periode.heure ?? 0) * 60 : 0;
+  for (let jour = dayIndex(avant - heure) + 1; jour <= dayIndex(apres - heure); jour++) if (rang(jour) !== rang(jour - 1)) echeances.push(jour * MINUTES_PER_DAY + heure);
   return echeances;
 }
 

@@ -11,6 +11,7 @@ import { GUILDE } from '../engine/factionsDeTest.testkit';
 import { DESTRIER, X, XY, Y, avecLesMouvements, carteDuChemin, lancerSur, parXY, poserLaBibliothequeDuTour } from '../tourDeCampagneAuBanc.testkit';
 import { avecSesReprises, draineLeTour, resoudreAuSiege } from '../tourAuSiege.testkit';
 import type { PartieAuGroupe } from '../hote/partie';
+import { rouverteChangee } from '../hote/sauvegardes.testkit';
 import { apresLEmbuscade, partieDeLaRencontre, rapportDeLaRencontre } from './tourDeCampagne/rencontre';
 import type { RencontreDuTour } from './tourDeCampagne/etat';
 import { JEU_D_UN_JOUR, faitsDuTour, ordonnerAuSiege, poser } from './tourDeCampagne.testkit';
@@ -50,8 +51,8 @@ beforeAll(() => {
   } as never);
 });
 
-/** Une compagnie de la Guilde, et une `seconde` à sa suite, tenue par un joueur ou par l'IA, en marche de X à Y à 4 km/h sur 40 km de lande sous le profil `p`. */
-function enMarche(p: string, { horsPiste = true, pilotee = false, actif = true, seconde = false } = {}): { r: PartieAuGroupe; id: string } {
+/** Une compagnie de la Guilde, et une `seconde` à sa suite, tenues par un joueur ou par l'IA, elle seule à `'ia'`, en marche de X à Y à 4 km/h sur 40 km de lande sous le profil `p`. */
+function enMarche(p: string, { horsPiste = true, pilotee = false, actif = true, seconde = false }: { horsPiste?: boolean; pilotee?: boolean; actif?: boolean; seconde?: boolean | 'ia' } = {}): { r: PartieAuGroupe; id: string } {
   const chemin = carteDuChemin(40);
   const carte = {
     ...chemin, regions: [{ id: 'lande', label: 'Lande', profilDeVoyage: { id: p }, provenanceDuProfilDeVoyage: maison }],
@@ -59,10 +60,10 @@ function enMarche(p: string, { horsPiste = true, pilotee = false, actif = true, 
   } as never as WorldMap;
   const o = lancerSur(carte, JEU_D_UN_JOUR, { 'voyage-en-pleine-nature': actif });
   const id = poser(o, 'Guilde', 'ga', X, GUILDE, pilotee);
-  const ids = [id, ...(seconde ? [poser(o, 'Guilde 2', 'gb', X, GUILDE, pilotee)] : [])];
+  const ids = [id, ...(seconde ? [poser(o, 'Guilde 2', 'gb', X, GUILDE, pilotee || seconde === 'ia')] : [])];
   const r = avecLesMouvements(o, { ga: 4, gb: 4 }, {}, seconde ? ['ga', 'gb'] : ['ga'], JEU_D_UN_JOUR);
-  if (!pilotee) for (const c of ids) expect(ordonnerAuSiege(r, c, parXY(Y)).issue).toBe('appliquee');
-  return { r, id };
+  if (!pilotee) for (const c of seconde === 'ia' ? [id] : ids) expect(ordonnerAuSiege(r, c, parXY(Y)).issue).toBe('appliquee');
+  return { r: seconde === 'ia' ? rouverteChangee(r, (data) => ({ ...data, tourDeCampagne: { ...data.tourDeCampagne!, ordres: { ...data.tourDeCampagne!.ordres, [ids[1]]: parXY(Y) } } }), JEU_D_UN_JOUR) : r, id };
 }
 /** Chaque compagnie d'`ids` au siège d'un joueur présent, du premier au dernier. */
 function aLaTable(r: PartieAuGroupe, ids: readonly string[]): void {
@@ -112,8 +113,34 @@ describe('la bande qui attaque au tour', () => {
     try {
       resoudreAuSiege(r);
       const s = r.partie.etat();
-      expect(faitsDuTour(r)).toEqual(expect.arrayContaining([expect.objectContaining({ genre: 'rencontre', idDeRoute: XY, camps: [[expect.objectContaining({ id })], [expect.anything()]] }), expect.objectContaining({ genre: 'issue' })]));
+      expect(faitsDuTour(r)).toEqual(expect.arrayContaining([expect.objectContaining({ genre: 'rencontre', idDeRoute: XY, camps: [[expect.anything()], [expect.objectContaining({ id })]] }), expect.objectContaining({ genre: 'issue' })]));
       expect([s.compagnies.filter((c) => c.garde), s.tourDeCampagne!.rencontres]).toEqual([[], []]);
+    } finally { r.partie.fermer(); }
+  });
+
+  it.each([['de l’IA, sans bande à elle, la défend', 'ia', (un: string, deux: string) => [[[un, deux], [expect.any(String)]]]],
+    ['que sa propre bande attaque s’en défend seule', true, (un: string, deux: string) => [[[un], [expect.any(String)]], [[expect.any(String)], [deux]]]]] as const)('une compagnie de la faction de sa proie, au même pas, %s (MyEdO/game#5210)', (_cas, seconde, camps) => {
+    const { r, id } = enMarche(AUX_BETES, { seconde });
+    try {
+      const deux = Object.keys(r.partie.etat().tourDeCampagne!.ordres).find((c) => c !== id)!;
+      aLaTable(r, [id]);
+      resoudreAuSiege(r);
+      draineLeTour(r);
+      expect(r.partie.etat().tourDeCampagne!.rencontres.map((x) => ('camps' in x ? x.camps : []))).toEqual(camps(id, deux));
+    } finally { r.partie.fermer(); }
+  });
+
+  it('battue la première, elle reste nommée par sa rencontre que d’autres camps se disputent, et la sauvegarde se relit (MyEdO/game#5210)', () => {
+    const { r, id } = enMarche(AUX_BETES, { seconde: 'ia' });
+    try {
+      aLaTable(r, [id]);
+      resoudreAuSiege(r);
+      draineLeTour(r);
+      const s = r.partie.etat();
+      const [rencontre] = s.tourDeCampagne!.rencontres;
+      const [[un, deux], bande] = garanti('camps' in rencontre ? rencontre.camps : undefined, id, 'camps');
+      const relue = (reste: object) => typeof lireSave(JSON.stringify(snapshotSave({ ...s, tourDeCampagne: { ...s.tourDeCampagne!, rencontres: [{ ...rencontre, camps: [[un], [deux]], ...reste } as never] } }, '2026-12-30T00:00:00.000Z')), null, s.catalogue);
+      expect([relue({ vaincus: [bande], auxPrises: true }), relue({})]).toEqual(['object', 'string']);
     } finally { r.partie.fermer(); }
   });
 

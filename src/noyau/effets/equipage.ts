@@ -9,7 +9,16 @@ import type { OpsCtx } from '../../engine/ops/contexte';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Applique } from '../../engine/faits';
 import { constaterDeces } from '../../engine/fortune';
-import { noterLaBlessure, perdreUnMembreDuBord, porteursABord, blessureDuMembre, membreDuBord, membresSansFiche } from '../shipCrew';
+import { perdreUnMembreDuBord, porteursABord } from '../shipCrew';
+import {
+  noterLaBlessure,
+  blessureDuMembre,
+  gensDuBord,
+  membreDuBord,
+  type MembreEmbarque,
+} from '../registresDuBord';
+import { actorIn } from '../monde/combatants';
+import { comptePorteursDeSuite } from './suites';
 import type { PorteurABord } from '../shipCrew';
 import { suffocationTick } from '../../engine/suffocation';
 import { avecLesDus, bandeDeContraction, ouvrirLesEpreuves } from '../maladiesALaPorte';
@@ -22,33 +31,49 @@ import { openBand, sourceDeLaGraine } from '../rollSeam';
 import { causeDeLaMortLente, inDeathCondition, sortirDeLaRencontre } from '../../engine/conditions';
 import { garanti } from '../../lib/garanti';
 import { t } from '../../i18n';
-import { dataLabel } from '../../data/schemas/dataLabel';
-import { entreeDeNarration, entreeDeSansObjet } from '../../engine/journal';
+import { entreeDeNarration } from '../../engine/journal';
 import type { EffectEnv } from './environnement';
 import { estCibleDeScene } from './cibles';
+import { apresLeReport } from '../monde/combatants';
 
 /** L'équipage collectif à bord (`porteursABord`). */
 export const equipageABord = (get: Get, set: SetFn): PorteurABord =>
   garanti(porteursABord(get, set).find((p) => p.id === WORLD_STEP_OWNER), WORLD_STEP_OWNER, 'équipage collectif à bord');
 
-/** La feuille `e` tirée sur l'équipage collectif `equipage` : les maladies de ses ops `ops`, tables dépliées
- *  (`tablesDepliees`) ; toute autre op est écartée et dite. Hors combat seulement. MDG 79 l.65, l.69 ; LDB 20 l.25/51 */
-export function appliquerALEquipage(env: EffectEnv, equipage: PorteurABord, e: EffectOp, ops: readonly GameOp[]): void {
+/** Une op de maladie, que l'équipage collectif porte pour tous les gens du bord. */
+type OpDeMaladie = Extract<GameOp, { op: 'exposeDisease' | 'contractDisease' }>;
+
+/** L'équipage collectif porte-t-il l'op `o` pour le membre qu'elle vise (`rapporterLesMaladies`) ? */
+export const estOpDeMaladie = (o: GameOp): o is OpDeMaladie => o.op === 'exposeDisease' || o.op === 'contractDisease';
+
+/** Les maladies `ops` qu'un membre du bord rapporte à l'équipage collectif `equipage`. Hors combat seulement. MDG 79 l.65,
+ *  l.148 ; LDB 20 l.25/51 */
+export function rapporterLesMaladies(env: EffectEnv, equipage: PorteurABord, ops: readonly OpDeMaladie[]): void {
   let expositions: DiseaseExposure[] = [];
-  let ecartees = 0;
   for (const o of ops) {
-    if (o.op !== 'exposeDisease' && o.op !== 'contractDisease') { ecartees++; continue; }
-    if (env.get().battle) throw new Error(t('eff.maladieDeLEquipageEnCombat'));
+    if (env.get().battle && !apresLeReport(env.get())) throw new Error(t('eff.maladieDeLEquipageEnCombat'));
     if (o.op === 'exposeDisease') { expositions = exposerALaMaladie(expositions, o); continue; }
-    if (!o.disease) { ecartees++; continue; }
-    const { id: maladie } = o.disease;
+    const { id: maladie } = garanti(o.disease, equipage.id, 'maladie contractée à bord');
     avecLesDus(env.get, env.set, (ouvrir) => {
       contractDiseaseOnce(equipage.porteur, maladie, ouvrir, o, env.get().catalogue).forEach((l) => env.get().ecrireAuJournal(l, env.porteurId));
       equipage.ecrire();
     });
   }
-  if (ecartees) env.get().ecrireAuJournal(entreeDeSansObjet(dataLabel(e.label ?? env.label, t('eff.titreDeFlux')), { motif: 'marinSansFiche' }), env.porteurId);
   exposerLEquipage(env.get, env.set, equipage, expositions);
+}
+
+/** Joue `jouer` sur la fiche en jeu du `membre` du bord : le combattant qu'il est déjà, sinon sa fiche, que le jeu héberge
+ *  (`pnjsHeberges`) tant qu'un dé qu'elle doit l'attend, puis que son registre reprend (`rendreALEquipage`). Rend ses entrées. */
+export function jouerSurUnMembreDuBord(get: Get, set: SetFn, { id, poste }: MembreEmbarque, jouer: (membre: Combatant) => Applique): Applique {
+  const enJeu = actorIn(get(), id);
+  if (enJeu) return jouer(enJeu);
+  const membre = membreDuBord(get(), poste, id, sourceDeLaGraine);
+  set({ pnjsHeberges: [...get().pnjsHeberges, { poste, fiche: membre }] });
+  const avant = comptePorteursDeSuite(get());
+  const dit = jouer(membre);
+  if (comptePorteursDeSuite(get()) > avant) return dit;
+  set({ pnjsHeberges: get().pnjsHeberges.filter((h) => h.fiche !== membre) });
+  return [...dit, ...rendreALEquipage(get, set, membre, poste)];
 }
 
 /** La clé du dé qui désigne le membre du bord d'une feuille `on: 'membreAuHasard'`. */
@@ -103,19 +128,19 @@ export function rendreALEquipage(get: Get, set: SetFn, membre: Combatant, poste:
  *  0 Blessure en meurt, le registre ne tenant pas son décompte (maison). LDB 18 l.342-344 ; DPG 30 l.117 */
 export function eprouverLesSansFiche(get: Get, set: SetFn, ops: readonly GameOp[], source: OpsCtx['source']): Applique {
   const { catalogue: cat, forgerUnId, gameTime } = get();
-  const postes = membresSansFiche(get());
-  if (!postes.length) return [];
-  const rendus = postes.flatMap((poste) => {
-    const membre = membreDuBord(get(), poste, forgerUnId('membre-du-bord'), sourceDeLaGraine);
+  const gens = gensDuBord(get());
+  if (!gens.length) return [];
+  const rendus = gens.flatMap(({ id, poste }) => {
+    const membre = membreDuBord(get(), poste, id, sourceDeLaGraine);
     applyOps(membre, [...ops], { idNeuf: forgerUnId, auteurId: null, source, catalogue: cat, now: gameTime });
     if (blessureDuMembre(poste) === 0) membre.suffocationCountdown = 1;
     suffocationTick(membre, cat);
     return rendreALEquipage(get, set, membre, poste);
   });
-  return [entreeDeNarration(t('air.bordSuffoque', { n: postes.length })), ...rendus];
+  return [entreeDeNarration(t('air.bordSuffoque', { n: gens.length })), ...rendus];
 }
 
-/** Le genre de la bande de Contraction de l'équipage collectif (`appliquerALEquipage`). */
+/** Le genre de la bande de Contraction de l'équipage collectif (`contracterABord`). */
 export const MALADIE_DE_L_EQUIPAGE = 'maladieDeLEquipage';
 
 /** Le refus, dit UNE fois — même phrase à la validation d'une scène et à la levée du marcheur. */
