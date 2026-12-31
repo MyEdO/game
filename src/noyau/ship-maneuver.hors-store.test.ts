@@ -1,3 +1,4 @@
+import { propulsionsDuNavire } from '../engine/shipBuild';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect, vi } from 'vitest';
 import { rotateDir8 } from '../geometry/dir8';
@@ -41,7 +42,7 @@ import { manoeuvreEnCours, rangeeDe, totalDEquipage } from './equipageEnCombat.t
 import { fenetreDeManoeuvre } from './combat/manoeuvreDuNavire';
 import { setCadence } from '../engine/cadence';
 import { garanti } from '../lib/garanti';
-import { jeteursAuChoix, retenirLesParticipants } from './cascade.testkit';
+import { draineCascade, jeteursAuChoix, retenirLesParticipants } from './cascade.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -360,6 +361,40 @@ describe('avancerLeNavire (action store) — avance coque + équipage le long du
     expect(b.combatants.find((c) => c.id === 'ship')!.pos).toEqual({ x: 7, y: 5 }); // adjacent, PAS sur (8,5)
     expect(b.combatants.find((c) => c.id === 'other')!.wounds.current).toBeLessThan(30); // la victime encaisse
     expect(b.combatants.find((c) => c.id === 'ship')!.wounds.current).toBeLessThan(50); // le causeur aussi (MDG 66 l.25)
+  });
+
+  /** Les Blessures des deux coques au choc où la barre du percuteur suit `consigne`, son d100 posé à `de`. */
+  const auChoc = (consigne: 'limiter' | 'aggraver' | 'laisser', de = 1): { ship: number; other: number } => {
+    seedBattleRng(7);
+    const barreur = combattantDeTest({ id: 'helm', label: 'Timonier', camp: 'groupe', pos: { x: 5, y: 5 }, characteristics: { ...navHull('x', 0, 'cogue', 30, 1).characteristics, agilite: 60 }, skills: [{ id: 'voile', spec: 'cogue', characteristic: 'agilite', advances: 20 }] });
+    const ship = { ...navHull('ship', 5, 'cogue', 45, 50), crewIds: ['helm'] };
+    banc.setState({ battle: { combatants: [ship, navHull('other', 8, 'knarr', 40, 40), barreur], order: ['helm'], turn: 0, log: [] } as never, party: [barreur], facing: { ship: 'E', other: 'O' }, scene: null as never });
+    banc.getState().avancerLeNavire('ship', 5);
+    expect(banc.getState().battle!.combatants.find((c) => c.id === 'other')!.wounds.current, 'le choc attend la barre').toBe(40);
+    const kinds = draineCascade(banc.getState, 20, () => de, () => consigne);
+    expect(kinds).toEqual(consigne === 'laisser' ? ['choc-consigne'] : ['choc-consigne', 'choc-manoeuvre']);
+    const pb = (id: string): number => banc.getState().battle!.combatants.find((c) => c.id === id)!.wounds.current;
+    return { ship: pb('ship'), other: pb('other') };
+  };
+
+  // MDG 66 l.37-40
+  it('la barre du percuteur limite ou aggrave le choc des deux coques, à son DR ; un Test manqué n’y change rien', () => {
+    const [limite, nu, aggrave] = [auChoc('limiter'), auChoc('laisser'), auChoc('aggraver')];
+    expect(nu.other - aggrave.other).toBeGreaterThan(0);
+    expect([limite.ship - nu.ship, limite.other - nu.other]).toEqual([nu.ship - aggrave.ship, nu.other - aggrave.other]);
+    expect(auChoc('aggraver', 100)).toEqual(nu);
+  });
+
+  it('la victime qui tient le même cap s’éloigne : les deux coques perdent moins, de son M (MDG 66 l.34)', () => {
+    const pertes = (cap: 'E' | 'N') => {
+      banc.setState({ battle: { combatants: [navHull('ship', 5, 'cogue', 45, 50), navHull('other', 8, 'knarr', 40, 30)], order: ['ship'], turn: 0, log: [] } as never, facing: { ship: 'E', other: cap }, scene: null as never });
+      banc.getState().avancerLeNavire('ship', 5);
+      const pb = (id: string): number => banc.getState().battle!.combatants.find((c) => c.id === id)!.wounds.current;
+      return [50 - pb('ship'), 30 - pb('other')];
+    };
+    const [travers, fuite] = [pertes('N'), pertes('E')];
+    const m = propulsionsDuNavire('knarr', undefined, 'maritime', banc.getState().catalogue)[0].m;
+    expect(travers.map((perte, i) => perte - fuite[i])).toEqual(travers.map((perte) => Math.min(perte, m)));
   });
 
   it('tuile cible libre (aucune coque sur le chemin) → avance pleine, AUCUNE collision', () => {

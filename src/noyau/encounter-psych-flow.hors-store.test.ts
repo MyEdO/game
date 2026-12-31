@@ -414,6 +414,20 @@ describe('Terreur réussie : la Peur qui en découle est due à PLEIN Indice (LD
     // …et pendant l'immunité, c'est le marqueur qui protège (`isPsychImmune` → 0), pas un Indice nul.
     expect(psychDRAdjust(hero, spectre, CAT)).toBe(0);
   });
+
+  it('DÉTERMINATION au Test de Peur : elle masque la Peur deux Rounds, sans la vaincre (LDB 17 l.59)', () => {
+    const h = timoreux('H');
+    h.resolve = 1;
+    banc.setState({ party: [h], pendingCascade: null, battle: null });
+    openScriptedPsych(banc.getState, banc.setState, 'peur', 3, 'Un spectre hurlant', [h]);
+    banc.getState().depenserLaDetermination(h.id, 'immuniserALaPsychologie');
+    banc.getState().jetValider('cascade');
+    const hero = banc.getState().party[0];
+    expect(peurOf(hero)).toMatchObject({ indice: 3, calmeDR: 0, surmontee: false });
+    expect(hero.activeEffects?.find((e) => e.psychImmune)?.duration).toEqual({ scale: 'rounds', left: 2 });
+    expect(psychDRAdjust(hero, spectre, CAT)).toBe(0);
+    expect(psychDRAdjust({ ...hero, activeEffects: [] }, spectre, CAT), 'l’immunité expirée, la Peur mord').toBe(-1);
+  });
 });
 
 /**
@@ -679,5 +693,55 @@ describe('Rencontre sous le catalogue de la partie', () => {
     } finally {
       brancherLeCatalogue(() => banc.getState().catalogue);
     }
+  });
+
+  describe('la Peur de rencontre est le Test étendu du combat (LDB 21 l.25)', () => {
+    const SOURCE = 'scripted:Un spectre hurlant';
+    /** Le héros `h` après la bande de Peur d’Indice 3 qu’il joue au DR `dr`, et ce que le journal en dit. */
+    function affronter(h: Combatant, dr: number) {
+      banc.recomposer(a);
+      banc.setState({ party: [h], pendingCascade: null, battle: null, journal: [] });
+      openScriptedPsych(banc.getState, banc.setState, 'peur', 3, 'Un spectre hurlant', [h]);
+      const pc = banc.getState().pendingCascade!;
+      const rangee = pc.participants[0].participants![0];
+      banc.setState({ pendingCascade: { ...pc, participants: [{ ...pc.participants[0], participants: [{ ...rangee, result: { roll: 42, target: rangee.target, sl: drFixe(dr), success: verdictFixe(dr >= 0) } }] }] } });
+      banc.getState().jetValider('cascade');
+      return { rangee, hero: banc.getState().party[0], faits: faitsDe(banc.getState().journal).filter((f) => f.genre === 'psychologie') };
+    }
+    const heros = (over: Partial<Combatant> = {}) => combattantDeTest({ id: 'h', camp: 'groupe', ...over });
+    const peur = (over: object) => [expect.objectContaining({ type: 'peur', sourceId: SOURCE, indice: 3, ...over })];
+
+    it('réussi sous l’Indice, il laisse la Peur et son progrès ; la rangée porte l’Indice à atteindre', () => {
+      const { rangee, hero, faits } = affronter(heros(), 1);
+      expect(rangee).toMatchObject({ extendedDrTarget: 3, extendedDrDone: 0 });
+      expect(hero.psychState).toEqual(peur({ calmeDR: 1, surmontee: false }));
+      expect(faits).toEqual([expect.objectContaining({ id: 'peur', valeur: 1 })]);
+    });
+
+    it('réussi à l’Indice, il vainc la Peur', () => {
+      const { hero, faits } = affronter(heros(), 3);
+      expect(hero.psychState).toEqual(peur({ calmeDR: 3, surmontee: true }));
+      expect(faits).toEqual([]);
+    });
+
+    it('Sans Peur : la réussite suffit (LDB 10 l.1047)', () => {
+      banc.recomposer(a);
+      banc.setState({ party: [heros({ talents: [{ talentId: 'sans-peur', spec: groupe, times: 1 }], psychTraits: [{ type: 'phobie', cible, indice: 3 }] })], pendingCascade: null });
+      banc.getState().lancerLaScene(scene([ent({ id: 'source-a', statblock: ELFE })], a));
+      const pc = banc.getState().pendingCascade!;
+      const rangee = pc.participants[0].participants![0];
+      expect(rangee.meta?.sansPeur).toBe(true);
+      banc.setState({ pendingCascade: { ...pc, participants: [{ ...pc.participants[0], participants: [{ ...rangee, result: { roll: 42, target: rangee.target, sl: drFixe(0), success: verdictFixe(true) } }] }] } });
+      banc.getState().jetValider('cascade');
+      expect(banc.getState().party[0].psychState).toEqual([expect.objectContaining({ type: 'peur', sourceId: 'source-a', surmontee: true })]);
+    });
+
+    it('la scène suivante clôt la rencontre de chaque héros, et la sortie de la Peur active se dit au journal (LDB 21 l.9)', () => {
+      const { hero } = affronter(heros(), 1);
+      banc.setState({ party: [hero, { ...structuredClone(hero), id: 'h2', label: 'H2' }], journal: [] });
+      banc.getState().lancerLaScene(scene([], a));
+      expect(banc.getState().party.map((c) => c.psychState)).toEqual([[], []]);
+      expect(faitsDe(banc.getState().journal).filter((f) => f.genre === 'psychologie')).toEqual(['h', 'h2'].map((id) => expect.objectContaining({ cible: id, id: 'peur', valeur: -1 })));
+    });
   });
 });

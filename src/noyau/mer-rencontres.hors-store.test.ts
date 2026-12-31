@@ -598,13 +598,13 @@ describe('Cogue pirate (#327 A5.3) — l’op `navireHostile` PRÉSENTE les 3 ch
       : { journal: [ouverture], bord: [ouverture, cloture], abordage: true });
   });
 
-  it('la Poursuite se joue au M de conception du navire hostile (Cogue : voile M 5, MDG 54-58)', () => {
+  it('la Poursuite se joue au M de conception du navire hostile sous le vent du jour (Cogue : voile M 5, +10 % au vent arrière ; MDG 54-58, MDG 63 l.112-122)', () => {
     forceHail();
     const cur = get().pendingCascade!.participants[get().pendingCascade!.cursor];
     get().jetRegler('cascade', 'choix', 'fuir', cur.id);
     get().jetValider('cascade');
     const crise = get().travelPlan!.sea!.crisis;
-    expect(crise?.kind === 'poursuite' && crise.foeM).toBe(5);
+    expect(crise?.kind === 'poursuite' && crise.foeM).toBe(6);
   });
 
   it('runSeaDay ouvre la cascade de CHOIX (fuir/combattre/soumettre) — AUCUNE auto-résolution silencieuse', () => {
@@ -631,26 +631,30 @@ describe('Cogue pirate (#327 A5.3) — l’op `navireHostile` PRÉSENTE les 3 ch
   it.each([
     { equipage: 'compétent', sansCompetence: false },
     { equipage: 'SANS compétence navale (étape du monde, plancher de Manque de bras)', sansCompetence: true },
-  ])('après « fuir », équipage $equipage : la manche de Poursuite se joue le jour de la sommation, après elle', ({ sansCompetence }) => {
+  ])('après « fuir », équipage $equipage : la Poursuite se joue jusqu’à son issue le jour de la sommation, après elle', ({ sansCompetence }) => {
     if (sansCompetence) set({ party: get().party.map((h) => ({ ...h, skills: [] })) });
     forceHail();
     expect(get().suspendedCascades.map((c) => c.purpose), 'la sommation s’ouvre sous le jour en vol').toEqual(['travelDay']);
     const cur = get().pendingCascade!.participants[get().pendingCascade!.cursor];
     get().jetRegler('cascade', 'choix', 'fuir', cur.id);
     get().jetValider('cascade'); // ferme la sommation → `reprendreLaPile` rend le jour, sans `setTimeout`
-    draineCascade(get);
     const crise = get().travelPlan!.sea!.crisis;
     if (crise?.kind !== 'poursuite') throw new Error('la fuite pose la Poursuite');
+    const [depart, evasion] = [1000, 1400];
+    set({ travelPlan: { ...get().travelPlan!, sea: { ...get().travelPlan!.sea!, paceToday: 'reussite', forcePace: 12, crisis: { ...crise, distance: depart, escapeAt: evasion, foeM: 1, foeSkill: 1 } } } }); // semé en plusieurs manches : aucun abordage n'interrompt le jour
+    draineCascade(get);
     const journal = get().journal;
     const sommation = journal.findIndex((e) => e.sorte === 'jalon' && e.jalon.flux === 'poursuite');
-    expect(get().journal[sommation], 'la Poursuite s’ouvre à mi-Distance de l’évasion').toEqual(entreeDeJalon({ flux: 'poursuite', moment: 'ouverture', enMer: true, distance: crise.escapeAt / 2, evasion: crise.escapeAt }));
+    expect(get().journal[sommation], 'la Poursuite s’ouvre à mi-Distance de l’évasion').toEqual(entreeDeJalon({ flux: 'poursuite', moment: 'ouverture', enMer: true, distance: crise.distance, evasion: crise.escapeAt }));
     const manches = journal.flatMap((e, k) => (estMancheEnMer(e) ? [k] : []));
     expect(sommation, 'la sommation est au journal du jour').toBeGreaterThanOrEqual(0);
-    expect(manches, 'une manche de Poursuite, dans le jour de la sommation').toHaveLength(1);
-    expect(manches[0], 'la manche suit la sommation').toBeGreaterThan(sommation);
-    expect(journal[manches[0]], 'la manche dit la variation de la Distance de la crise depuis la sommation').toEqual({
-      sorte: 'compte', compte: { flux: 'poursuite', quoi: 'manche', enMer: true, ecart: crise.distance - crise.escapeAt / 2 },
-    });
+    expect(manches[0], 'les manches suivent la sommation').toBeGreaterThan(sommation);
+    const ecarts = manches.map((k) => { const e = journal[k]; return e.sorte === 'compte' && 'ecart' in e.compte ? Number(e.compte.ecart) : NaN; });
+    expect(ecarts.every((ecart) => ecart % 10 === 0), 'chaque manche vaut dix Rounds (MDG 65 l.5)').toBe(true);
+    const distance = ecarts.reduce((d, ecart) => d + ecart, depart);
+    expect(manches.length, 'plusieurs manches le même jour').toBeGreaterThan(1);
+    expect(distance, `les manches mènent la Distance à l’évasion (${ecarts.join(', ')})`).toBeGreaterThanOrEqual(evasion);
+    expect(get().travelPlan!.sea!.crisis, 'la Poursuite est close').toBeUndefined();
     expect(journal.filter(estLaMeteo), 'le jour n’est bâti qu’une fois').toHaveLength(1);
     expect(get().travelPlan!.sea!.daysAtSea).toBe(1);
     expect(get().pendingRest, 'le jour se dénoue sur la halte').toBeTruthy();

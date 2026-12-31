@@ -25,6 +25,7 @@ import { equipageApte } from '../monde/combatants';
 import type { GenreDEtape } from '../tablesPosees';
 import { careneDuNavire, drDeLaCarene } from './coque';
 import { drDuDetroit } from './detroit';
+import { drDeLEmpetrement } from './etatDePeril';
 
 // ── Test d'équipage de VOYAGE (MDG 72 l.34) ────────────────────────────────
 
@@ -61,6 +62,7 @@ export function etapeDeLEquipageDe(get: Get, ship: Combatant, testTypeId: string
   });
   const modsDR = [
     ...(opts.surLeDR ?? []),
+    ...(testType.steering ? drDeLEmpetrement(ship, catalogue) : []),
     ...(rows.some((p) => p.teste?.skill?.id === navigation.id) ? [...navigationSousSesEtats(ship, navigation, catalogue), ...drDuDetroit(get), ...(barre ? [] : drDeLaCarene(get))] : []),
     ...(opts.distanceVueM === undefined || titulaires.every((a) => vapeursPercees(a.crew, catalogue)) ? [] : lignesDeVisibilite(plan?.sea?.weather?.visibilite, opts.distanceVueM, catalogue)),
   ];

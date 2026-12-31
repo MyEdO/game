@@ -7,6 +7,9 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { sommeDesModificateursDR, type Combatant, type LigneDeSource, type Weapon } from '../../engine/types';
 import { forceDuPorteur } from '../../engine/characteristics';
 import {
+  attaqueDuTest,
+  porteeDuTir,
+  type PorteeDuCoup,
   attackTestOf,
   jetDAttaque,
   circonstancesDe,
@@ -34,7 +37,7 @@ import { drDeLExplosion, estATirer, incidentAChaqueTir, incidentDeTir, testMalad
 import { tablesDIncidentDeTir } from '../../data/schemas/catalogue/oups';
 import { brasDeLaMain } from '../../engine/localisations';
 import { hasActiveFlag } from '../../engine/activeFlags';
-import { talentDamageBonus } from '../../engine/combatFeatures/dispatch';
+import { reglesIgnorees, talentDamageBonus } from '../../engine/combatFeatures/dispatch';
 import { effectiveWeaponDamage } from '../../engine/weaponDamage';
 import { modulationDeLaFiche } from '../../engine/apportsDeLaFiche';
 import { vientDeMagie } from '../../engine/ops/passifs';
@@ -78,6 +81,10 @@ export const finite = (n: number, fallback = 0): number => (Number.isFinite(n) ?
  *  monture donne au porteur (`sourcesDeMonture`), l'Effort supplémentaire qu'il y met (`sourceDeLEffort`) ; `nue` : sans le mal des effets à la touche. */
 export type OptionsDeLaFrappe = AttackModOpts & { gratuite?: true; nue?: true; monture?: readonly LigneDeSource[]; effort?: LigneDeSource };
 
+/** La portée du coup attendu, à la distance de `opts`. */
+const porteeAttendue = (attacker: Combatant, target: Combatant, weapon: Weapon, opts: OptionsDeLaFrappe, cat: Catalogue): PorteeDuCoup =>
+  opts.kind === 'melee' ? 'melee' : opts.distanceTiles === undefined ? 'distance' : porteeDuTir(opts.distanceTiles, porteeDeTir(opts.resolveTrapping, attacker, weapon, cat), opts.metresPerTile, attacker, target, cat, reglesIgnorees(attacker, weapon, cat));
+
 /** La cible du Test d'attaque attendu, sources d'Avantage comprises, et ce que la fiche de l'attaquant y apporte
  *  (`modulationDeLaFiche`, `null` si elle l'impose raté) ; `null` sur une valeur indéfinie. */
 export function attaqueAttendue(attacker: Combatant, target: Combatant, weapon: Weapon, opts: OptionsDeLaFrappe, cat: Catalogue): { cible: Cible; modulation: ModulationDuJet | null; dOffice: boolean } | null {
@@ -86,7 +93,7 @@ export function attaqueAttendue(attacker: Combatant, target: Combatant, weapon: 
   const targetVal = finite(val + combineMods(m.mods, cat), NaN);
   if (!Number.isFinite(targetVal)) return null;
   const cible = [...m.sources, ...(opts.effort ? [opts.effort] : [])].reduce(avecSource, cibleDuJetDeCombat(targetVal, 'intermediaire', 0, getTestPolicy(cat), sommeDesModificateursDR(m.modsDR)));
-  return { cible, modulation: modulationDeLaFiche(attacker, { ...jetDAttaque(attacker, weapon, opts.kind, cat), attaque: { mode: opts.kind, contre: target.id, ...(opts.location ? { visee: opts.location } : {}) } }, cible, cat, { monture: opts.monture }), dOffice: opts.kind === 'melee' && toucheeDOffice(target, opts.emplacement, cat) };
+  return { cible, modulation: modulationDeLaFiche(attacker, { ...jetDAttaque(attacker, weapon, opts.kind, cat), attaque: attaqueDuTest(porteeAttendue(attacker, target, weapon, opts, cat), target, opts.location) }, cible, cat, { monture: opts.monture }), dOffice: opts.kind === 'melee' && toucheeDOffice(target, opts.emplacement, cat) };
 }
 
 export const chancesDeToucher = ({ cible, modulation, dOffice }: NonNullable<ReturnType<typeof attaqueAttendue>>, cat: Catalogue): number =>

@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { VARIABLE_PARTIE } from '../../scripts/test/partition.mjs';
+import { DELAI_DE_TEST_MS } from '../../scripts/test/partition.mjs';
 import { spawnBorne } from '../../scripts/guards/lib/processusBorne.mjs';
 import { detenteur, enCollecte } from './detenteur.testkit';
 
@@ -47,14 +47,13 @@ describe('destructeur du détenteur', () => {
     const config = fileURLToPath(new URL('../../scripts/test/fixtures/detenteur-afterall.config.ts', import.meta.url));
     const dossier = mkdtempSync(join(tmpdir(), 'detenteur-afterall-'));
     const fichier = join(dossier, 'rapport.json');
-    const env: NodeJS.ProcessEnv = { ...process.env, WFRP_TEST_COEURS: '4', WFRP_TEST_MEMOIRE_MO: '65536', WFRP_DETENTEUR_AFTERALL_RAPPORT: fichier };
-    delete env[VARIABLE_PARTIE];
+    const env: NodeJS.ProcessEnv = { ...process.env, WFRP_DETENTEUR_AFTERALL_RAPPORT: fichier };
     try {
       const execution = await spawnBorne({
         argv: [
-          fileURLToPath(new URL('../../scripts/test/run.mjs', import.meta.url)),
-          fixture, '--regime=lot', '--maxWorkers=1', '--config', config,
-        ], cwd: racine, env, fichier: join(dossier, 'sortie.log'), limiteMs: 60_000, fluxDistincts: true,
+          fileURLToPath(new URL('../../node_modules/vitest/vitest.mjs', import.meta.url)),
+          'run', fixture, '--maxWorkers=1', '--config', config,
+        ], cwd: racine, env, fichier: join(dossier, 'sortie.log'), limiteMs: DELAI_DE_TEST_MS / 2, fluxDistincts: true,
       });
       const diagnostic = `status=${execution.status}, signal=${execution.signal}, expiration=${execution.expiree}\n${execution.stdout}\n${execution.stderr}`;
       expect(execution.error, diagnostic).toBeNull();
@@ -102,7 +101,7 @@ describe('destructeur du détenteur', () => {
     } finally {
       rmSync(dossier, { recursive: true, force: true });
     }
-  }, 75_000);
+  });
 });
 
 describe('detenteur — lecteur paresseux, libéré au `afterAll` de la portée qui l’appelle (#1801)', () => {

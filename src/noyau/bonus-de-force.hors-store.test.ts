@@ -165,7 +165,7 @@ describe('Arme naturelle dont l’Indice inclut le BF : la part passive s’y aj
   const creature = (fr: boolean): { c: Combatant; arme: Weapon } => {
     const c = combattant(fr, { camp: 'ennemis', traits });
     c.weapons = weaponsFromTraits(traits, undefined);
-    return { c, arme: garanti(c.weapons.find((w) => w.label === 'Arme'), 'Arme', 'arme du trait') };
+    return { c, arme: garanti(c.weapons.find((w) => !w.natural), 'Arme', 'arme du trait') };
   };
   const gratuite = (kind: string): Weapon => freeAttackWeapon(garanti(creatureAttacks(traits).find((a) => a.kind === kind), kind, 'attaque'));
   const cible = (): Combatant => combattantDeTest({ id: 't', pos: { x: 1, y: 0 } });

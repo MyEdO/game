@@ -1269,9 +1269,18 @@ export function jouerLIssueChoisie(get: Get, set: SetFn, actorId: string, de: Co
 }
 
 /** ÉMETTEUR UNIQUE du délit que commet `c` (`commettre`, `noyau/justiceFlow.ts`), ou dont il répond : l'attaque d'un porteur d'État
- *  à `delitDeLeFrapper`, à son auteur et à celui de l'État (`appliquerLaTouche`). GF p.120 ; LDB 43 l.281 */
+ *  à `delitDeLeFrapper`, à son auteur et à celui de l'État (`jouerLesDelitsDuCoup`). GF p.120 ; LDB 43 l.281 */
 export const jouerLeDelit = (get: Get, set: SetFn, c: Combatant): EntreeDuJournal[] =>
   entreesDe(get, set, () => fireTriggers(get, c, 'onDelit', { set }));
+
+/** Les délits du coup de l'attaquant sur une cible que `vulnerable` (`auteursDeSaVulnerabilite`) livrait à lui : le sien, puis
+ *  celui de chaque auteur, `emettre` recevant ses lignes et qui l'a commis. LDB 43 l.281 */
+export function jouerLesDelitsDuCoup(get: Get, set: SetFn, attaquantId: string, vulnerable: readonly (string | null)[], emettre: (lignes: EntreeDuJournal[], id: string) => void): void {
+  for (const id of new Set(vulnerable.length ? [attaquantId, ...vulnerable] : [])) {
+    const delinquant = inBattleId(get().battle, id ?? undefined);
+    if (delinquant) emettre(jouerLeDelit(get, set, delinquant), delinquant.id);
+  }
+}
 
 /** Joue `emettre` sur le membre `heroId` relu de l'état, ses lignes au journal, et propage ce qu'il a changé. */
 export function accomplirLActe(get: Get, set: SetFn, heroId: string, emettre: (heros: Combatant) => EntreeDuJournal[]): void {

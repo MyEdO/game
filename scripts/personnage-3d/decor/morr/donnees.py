@@ -14,9 +14,9 @@ DECORS = {
     "corps-sous-linceul": ("bois brun ecru pourpre laiton cire flamme", 14000),
     "rosier-noir": ("granit terreau vegetal noir brun", 27000),
     "brouette-du-fossoyeur": ("bois fer terreau clair", 12000),
-    "stele-au-corbeau": ("granit terreau noir laque-noire vegetal", 9000),
+    "stele-au-corbeau": ("granit terreau noir laque-noire vegetal", 11500),
     "pleureuse-de-morr": ("granit noir laque-noire vegetal", 16000),
-    "tombe-au-portique": ("grise jute pourpre terreau granit", 3800),
+    "tombe-au-portique": ("grise jute pourpre terreau granit vegetal", 7000),
     "fosse-commune": ("terreau ecru jute sel bois fer", 7500),
 }
 MATERIAUX = {id_: {m: MATIERES[m] for m in mats.split()} for id_, (mats, _) in DECORS.items()}

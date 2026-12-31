@@ -56,9 +56,10 @@ describe('resolveCollision — chacun reçoit l’IC de l’AUTRE + le M du caus
     expect(stern.victim.damage).toBe(9 + 5); // PA s'applique à la résolution, pas aux Dégâts bruts
   });
 
-  it('la victime qui s’éloigne directement réduit ses Dégâts de son M (min 0)', () => {
-    const away = resolveCollision(causer, { ...victim, movingAway: true });
-    expect(away.victim.damage).toBe(9 + 5 - 2); // 12
+  it('la victime qui s’éloigne directement réduit tous les Dégâts de son M, min 0 (MDG 66 l.34)', () => {
+    const away = resolveCollision(causer, victim, { fuyante: true });
+    expect([away.victim.damage, away.causer.damage]).toEqual([9 + 5 - 2, 3 + 5 - 2]);
+    expect(resolveCollision({ ...causer, ic: 0, m: 1 }, victim, { fuyante: true }).victim.damage).toBe(0);
   });
 
   it('manœuvre : le DR (signé) s’ajoute/se soustrait à l’IC des DEUX navires', () => {

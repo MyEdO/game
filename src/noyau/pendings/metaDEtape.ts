@@ -1,5 +1,6 @@
 import type { Ciel } from '../../engine/ciel';
 import type { AttaqueDue } from './attaque';
+import type { ChocDeNavires } from '../../engine/collision';
 import type { IdDeLieu } from '../../lib/idDeLieu';
 import type { IdDeCompagnie } from '../designations';
 import type { ExposureLevel } from '../../engine/corruption';
@@ -135,6 +136,8 @@ export interface CascadeStepMeta {
   vortex?: EtapeDeVortex;
   /** La zone du tourbillon où est le navire `hullId`. MDG 67 l.55-78 */
   zoneId?: string;
+  /** Le choc de deux navires où une barre manœuvre. MDG 66 l.37-40 */
+  choc?: ChocDeNavires;
   /** CRB 021 l.195 */
   desarmement?: DesarmementEnSuspens;
   /** Le décor ou le bâtiment qui surgit ailleurs hors combat, les écarts en cases où il tient, celui d'Est en Ouest une fois retenu. VDM 51 l.165 */
@@ -786,6 +789,7 @@ export interface CascadeStepMeta {
   interruptId?: import('../tablesPosees').InterruptionDePeril;
   /** Le péril du fleuve (id), et sa chance en %. */
   perilId?: string;
+  chanceDuPeril?: number;
   chancePct?: number;
   /** Le barrage du fleuve : son id, son Endurance, ses Blessures. */
   idDuBarrage?: string;
@@ -807,6 +811,8 @@ export interface CascadeStepMeta {
   overspeedDamage?: number;
   /** Le DR de l'équipage à la manche de Poursuite, ou celui du palier rapide. */
   drDeLEquipage?: number;
+  /** L'équipage a raté sa manche de Poursuite. */
+  equipageRate?: boolean;
   crewDR?: number;
   /** Le modificateur (id) de la zone maritime que joue l'étape. */
   modificateurDeZone?: string;
@@ -869,6 +875,7 @@ export interface CascadeStepMeta {
   /** Le marchandage : qui négocie, le DR du vendeur, le jet de l'acheteur, l'issue figée en %, l'absence de Marchandeur. */
   merchantNegotiator?: boolean;
   drDuVendeur?: number;
+  drDeLAcheteur?: number;
   acheteur?: OpposedFreeze;
   pct?: number;
   sansMarchandeur?: boolean;

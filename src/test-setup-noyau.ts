@@ -9,8 +9,9 @@
  * (`src/noyau/banc.testkit.ts`) est encore branché ici. Après chaque FICHIER, le propriétaire qu'il a laissé ouvert se
  * suspend (`suspendreLeJeuBranche`) : sa plateforme retirée, ses écoutes coupées, son jeu débranché. Le graphe est
  * partagé par worker (`isolate: false`, `vitest.config.ts`), et un fichier dont les tests jouent une même partie
- * la tient jusqu'à son dernier test. Sous le lanceur, les workers se partagent les compositions de jeu déjà jugées
- * (`partageSurDisque`, #5041).
+ * la tient jusqu'à son dernier test. Un tour de boucle d'événements suit chaque test : V8 garde jusque-là la cible de tout
+ * `WeakRef` lue ou créée, jsdom et les `AbortSignal` s'en servent, et les pages des tests finis resteraient au tas (#8108).
+ * Sous le lanceur, les workers se partagent les compositions de jeu déjà jugées (`partageSurDisque`, #5041).
  */
 import { afterAll, afterEach, beforeEach } from 'vitest';
 import './data/overrides';
@@ -25,9 +26,14 @@ import { messagePartage, partagesDeLEtat } from './scenes/partage.testkit';
 const jugements = partageSurDisque('jugements');
 if (jugements) partagerLesJugements(jugementsDuPartage(jugements));
 
+/** Tenu ici : un test peut laisser `setImmediate` simulé. */
+const auTourSuivant = setImmediate;
+
 beforeEach(() => {
   resetIssueDuTest();
 });
+
+afterEach(() => new Promise<void>((suite) => { auTourSuivant(suite); }));
 
 afterEach(() => {
   const jeu = jeuBranche();

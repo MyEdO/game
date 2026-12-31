@@ -39,11 +39,11 @@ const bouclier: Weapon = { ...weaponFromItem(itemFromTrappingById('bouclier', id
 
 /** L'ennemi frappe le héros Porte-Bouclier qui pare au bouclier ; `avantage` dans la réserve des alliés, `projete`
  *  sur le héros (la même valeur hors de la fenêtre où une op a écrit la projection avant `reconcileAdvantageToPool`). */
-function ouvrirLaDefense(avantage: number, dejaUtilise = false, projete = avantage): void {
+function ouvrirLaDefense(avantage: number, dejaUtilise = false, projete = avantage, { times = 1, parade = 'sh' } = {}): void {
   seedBattleRng(7);
   const ennemi = mk('e', 'ennemis', { x: 1, y: 0 }, [epee]);
   const heros = mk('h', 'groupe', { x: 0, y: 0 }, [epee, bouclier], {
-    talents: [{ talentId: 'porte-bouclier', times: 1 }], advantage: elanFixe(projete), usedShieldReactionRound: dejaUtilise,
+    talents: [{ talentId: 'porte-bouclier', times }], advantage: elanFixe(projete), usedShieldReactionRound: dejaUtilise,
   } as Partial<Combatant>);
   const battle = {
     combatants: [ennemi, heros], order: [ennemi.id, heros.id], baseOrder: [ennemi.id, heros.id],
@@ -57,7 +57,7 @@ function ouvrirLaDefense(avantage: number, dejaUtilise = false, projete = avanta
   g().jetValider('cascade');
   expect(defenseEnCours(g()), 'chemin : la Défense du héros s’ouvre').toBeTruthy();
   g().jetRegler('cascade', 'reaction', 'parade', idDeLaDefense(g()));
-  g().jetRegler('cascade', 'armeDeParade', 'sh', idDeLaDefense(g()));
+  g().jetRegler('cascade', 'armeDeParade', parade, idDeLaDefense(g()));
 }
 
 const refus = () => Object.fromEntries(fenetreDeDefense(g())!.porteBouclier!.options.map((o) => [String(o.valeur), o.refus]));
@@ -87,6 +87,18 @@ describe('fenêtre de Défense — Porte-Bouclier (AA 86 l.79)', () => {
   it('une fois par Round : déjà jouée ce Round, elle se refuse', () => {
     ouvrirLaDefense(2, true);
     expect(refus()).toMatchObject({ degats: { motif: 'bouclierUtilise' }, repousser: { motif: 'bouclierUtilise' } });
+  });
+
+  it.each([['au bouclier', 'sh', 1], ['à l’épée', 'ep', 0]] as const)('la parade %s réussie compte %s : %i DR par niveau du Talent (LDB 10 l.34)', (_nom, parade, parNiveau) => {
+    const dr = (times: number): number => {
+      ouvrirLaDefense(0, false, 0, { times, parade });
+      g().jetLancer('cascade', idDeLaDefense(g()));
+      g().jetImposerLeResultat('cascade', 11, idDeLaDefense(g()));
+      const result = defenseEnCours(g())!.result!.defenderDetail!;
+      expect(result.success, 'prémisse : la parade est réussie').toBe(true);
+      return result.sl;
+    };
+    expect(dr(3) - dr(1)).toBe(2 * parNiveau);
   });
 
   it('après le jet : la poussée ne se règle plus, les Dégâts exigent une Défense gagnée', () => {

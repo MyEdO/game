@@ -73,7 +73,7 @@ import { applyVesselCrewLoss, effectifNominal, inscrireLesRecrues } from './ship
 import { t } from '../i18n';
 import { soldeDuRole, weeklyCrewWageBrass } from '../engine/crewMorale';
 import {
-  rollCargoAvailability, buySellerDR, rollRandomCargo,
+  rollCargoAvailability, drDesCampsALAchat, rollRandomCargo,
   sellChance, offerPricePct, dumpingPricePct,
   alterationsDuPort, profilDuMarche,
   type PortProfile, type AlterationDuMarche,
@@ -383,7 +383,7 @@ function issueDAchatAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeS
 
 /** L'étape de Marchandage d'achat sur la transaction et l'opposition `meta`. MDG 81 l.29-35 */
 const marchandageDAchatAuPort = (s: Jeu & Partial<CatalogueDeLaPartie>, meta: CascadeStepMeta) => etapeDeMarchandage(s, s.party, PORT_BUY_BARGAIN_KIND, t('port.actionBuy'),
-  combatStakeRef(PORT_BUY_BARGAIN_KIND, { values: { drDuVendeur: avecSigne(meta.drDuVendeur ?? 0) } }, catalogueDu(s)), meta, {}, catalogueDu(s));
+  combatStakeRef(PORT_BUY_BARGAIN_KIND, { values: { drDuVendeur: avecSigne(meta.drDuVendeur ?? 0), drDeLAcheteur: avecSigne(meta.drDeLAcheteur ?? 0) } }, catalogueDu(s)), meta, {}, catalogueDu(s));
 
 /** ACHAT d'une cargaison : refus du devis, puis Marchandage opposé contre le commerçant (MDG 81 l.13-43), son jet
  *  et son DR de camp figés à l'ouverture (MDG 81 l.29-35). Le marchandeur marchande ou achète au prix plein
@@ -410,10 +410,10 @@ function genererLAchatAuPort(s: EtatDeLEtal, { porteurId, cargoId, want, basePri
   if (!st || !offre) return null;
   const achat: AchatAuPort = { porteurId, cargoId, want, basePrice };
   const { label, jet, negociateur } = opposantMaritime(!!st.port.cosmopolite, t('cargo.leMarchand'), tirer, s.catalogue);
-  const drDuVendeur = buySellerDR(want < offre.enc, offre.surplus, s.catalogue);
+  const { drDuVendeur, drDeLAcheteur } = drDesCampsALAchat(want < offre.enc, offre.surplus, s.catalogue);
   return { poser: (get, set) => {
     const best = garanti(marchandeurDuGroupe(get().party, get().catalogue), cargoId, 'marchandeur de l’achat');
-    const meta = { ...achat, merchantNegotiator: negociateur, drDuVendeur, opposed: oppositionDuMarchand(bumpSL(jet, drDuVendeur), label) };
+    const meta = { ...achat, merchantNegotiator: negociateur, drDuVendeur, drDeLAcheteur, opposed: oppositionDuMarchand(bumpSL(jet, drDuVendeur), label, drDeLAcheteur) };
     const plein = decisionDAchatAuPort(get(), achat, sansMarchander(best));
     if (plein.refus) ouvrirLEtape(get, set, marchandageDAchatAuPort(get(), meta), t('port.actionBuy'));
     else ouvrirLeChoixDeNegoce(get, set, etapeDAchat(PORT_BUY_CHOICE_KIND, best, meta, plein), t('port.actionBuy'));

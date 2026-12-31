@@ -81,6 +81,7 @@ const MATRICE: Record<string, { brise: boolean; sonne: boolean }> = {
   visee: { brise: true, sonne: true },
   soins: { brise: true, sonne: true },
   aspersion: { brise: true, sonne: true },
+  achever: { brise: true, sonne: true },
   defensive: { brise: true, sonne: true },
   avantage: { brise: true, sonne: true },
   battement: { brise: true, sonne: true },

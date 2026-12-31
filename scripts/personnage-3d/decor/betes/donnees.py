@@ -17,6 +17,7 @@ au cap d'identité. Proportions d'adaptation : les positions en parts de
 - `oies-au-pre` : trois oies, l'une au guet, les autres le bec dans l'herbe ;
 - `mouton`, `moutons-au-pre` : une brebis à la toison bouclée ; et trois bêtes de laines différentes, deux qui broutent.
 - `poule`, `oie` : une poule rousse à crête rouge qui picore des yeux la rue, et une oie blanche au manteau gris, le cou haut.
+- `cage-a-poules` : deux poules, une rousse et une noire, dans une caisse d'osier à fond de planches, sur leur paille.
 - `ours` : un ours brun à quatre pattes, le garrot bossu, son poil en mèches, une muselière de cuir, un collier de fer au cou et sa chaîne."""
 
 import math
@@ -38,6 +39,7 @@ MATERIAUX = {
     "oies-au-pre": {"plume": ("corps", "pelage-blanc"), "corne": ("vet1", "terre-cuite"), "truffe": ("accent", "ombre")},
     "moutons-au-pre": {"toison": ("corps", "toison"), "robe": ("vet2", "toison"), "truffe": ("accent", "ombre")},
     "poule": {"plume": ("corps", "pelage-blanc"), "corne": ("vet1", "corne"), "crete": ("vet2", "toile-ecarlate"), "truffe": ("accent", "ombre")},
+    "cage-a-poules": {"plume": ("corps", "pelage-blanc"), "corne": ("vet1", "corne"), "crete": ("vet2", "toile-ecarlate"), "truffe": ("accent", "ombre"), "osier": ("vet1", "osier"), "bois": ("bois", "bois-chene"), "paille": ("vegetal", "paille")},
     "oie": {"plume": ("corps", "pelage-blanc"), "corne": ("vet1", "terre-cuite"), "truffe": ("accent", "ombre")},
     "ours": {"poil": ("corps", "pelage-blanc"), "museau": ("vet1", "peau-morte"), "truffe": ("accent", "ombre"),
              "collier": ("vet2", "fer-noirci"), "cuir": ("cuir", "cuir-use"), "griffe": ("accent", "corne")},
@@ -109,6 +111,7 @@ NOIR = {"maillon": 0.028, "fond": "#2b2523", "grain": 0.4, "taches": (
     ((0.1, 0.55, -0.95), (0.8, 0.8, 0.45), "#4e3b2e", 0.4))}
 PORCELET = {**PORC, "maillon": 0.045, "fond": "#dccbc0", "taches": PORC["taches"][1:3]}
 TACHETE = {**PORCELET, "taches": (((0.3, 0.3, 0.4), (0.22, 0.9, 0.5), "#3a2a26", 0.25), *PORCELET["taches"])}
+POULE_NOIRE = {**ROBES["poule"], "plume": {**ROBES["poule"]["plume"], "fond": "#241f1d"}}
 # Par décor qui n'est pas une bête seule : ses bêtes [(forme, robe, lieu (x, front) en m, cap en degrés, taille, couchée sur le flanc)].
 TROUPEAUX = {
     "cochon-qui-fouille": (("COCHON_QUI_FOUILLE", {"robe": PORC}, (0, 0), 0, 1.12, False),),
@@ -119,11 +122,14 @@ TROUPEAUX = {
                   ("COCHON_QUI_FOUILLE", {"robe": PORCELET}, (0.28, 0.3), 250, 0.38, False)),
     "moutons-au-pre": (("MOUTON_QUI_BROUTE", NOIRAUDE, (-0.55, 0.25), 20, 1, False), ("MOUTON", BREBIS, (0.5, -0.35), 200, 1.06, False), ("MOUTON_QUI_BROUTE", BISE, (0.55, 0.5), 105, 0.92, False)),
     "oies-au-pre": (("OIE_QUI_PICORE", ROBES["oie"], (-0.35, 0.3), 25, 1, False), ("OIE", ROBES["oie"], (0.42, -0.3), 205, 1.05, False), ("OIE_QUI_PICORE", ROBES["oie"], (0.3, 0.55), 130, 0.92, False)),
+    "cage-a-poules": (("POULE", ROBES["poule"], (-0.2, 0.05), 38, 1, False), ("POULE", POULE_NOIRE, (0.2, -0.06), 215, 0.94, False)),
     "paire-de-trait": (("CHEVAL_DE_TRAIT", ROBES["cheval"], (-0.52, 0), 90, 1.08, False), ("CHEVAL_DE_TRAIT", ROBES["cheval-de-selle"], (0.52, 0.04), 90, 1.1, False)),
 }
-BUDGET_TRIANGLES = {"moutons-au-pre": 150000, "oies-au-pre": 60000, **{id_: 20000 for id_ in ROBES}, "ours": 60000, "cochon-qui-fouille": 20000, "porc-noir": 20000, "truie-et-porcelets": 60000, "porcelets": 36000, "paire-de-trait": 110000, "cheval": 50000, "cheval-de-selle": 60000, "boeuf": 30000, "mouton": 50000}
+BUDGET_TRIANGLES = {"cage-a-poules": 60000, "moutons-au-pre": 150000, "oies-au-pre": 60000, **{id_: 20000 for id_ in ROBES}, "ours": 60000, "cochon-qui-fouille": 20000, "porc-noir": 20000, "truie-et-porcelets": 60000, "porcelets": 36000, "paire-de-trait": 110000, "cheval": 50000, "cheval-de-selle": 60000, "boeuf": 30000, "mouton": 50000}
 ANGLE_LISSE = {"poil": 75, "plume": 75, "corne": 60, "crete": 60, "truffe": 60, "peau": 75, "robe": 75, "crins": 70, "cornes": 75, "toison": 75, "museau": 75, "cuir": 60, "bois": 60, "tapis": 60,
-               "collier": 40, "griffe": 60}
+               "collier": 40, "griffe": 60, "osier": 50, "paille": 35}
+# La caisse d'osier (m) : `demi`, ses demi-côtés et sa hauteur ; `pas` des montants et `gros` de leur brin ; `rangs`, les hauteurs où deux brins les lient.
+CAISSE_D_OSIER = {"cage-a-poules": {"demi": (0.5, 0.31), "haut": 0.56, "pas": 0.062, "gros": 0.0065, "rangs": (0.09, 0.3, 0.52), "paille": 90}}
 RETRAIT = 0.0005
 
 # Bête (`geometrie.bete`) : `demi`, les demi-côtés de sa boîte (long, travers, haut) ; par matériau, ses `pieces`, des

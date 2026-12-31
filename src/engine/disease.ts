@@ -1220,7 +1220,8 @@ function vieDesMaladies(p: PorteurDeMaladies, fiche: CycleDeFiche | undefined, c
     // EDOC 052 l.75
     const mut = dz.phase === 'active' ? entreeDe('maladies', dz.id, cat)?.mutation : undefined;
     if (mut && dz.activeDaysElapsed > mut.afterDays) {
-      log.push(entreeDeMaladie(p, dz.id, { issue: 'muee', valeur: 1, vers: mut.into }));
+      const cause = contractionSansObjet(p, mut.into, cat, true)?.cause;
+      log.push(entreeDeMaladie(p, dz.id, cause && cause !== 'porteur' ? { issue: 'guerie', valeur: -1 } : { issue: 'muee', valeur: 1, vers: mut.into })); // EDOC 052 l.75 ; LDB 20 l.123
       contractOnce(mut.into, { incubation: 'instant' });
       return false;
     }

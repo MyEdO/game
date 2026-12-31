@@ -48,6 +48,9 @@ const CAT = catalogueDuProcessus();
 const CONTEXTE = { auteurId: null, idNeuf: idsDeTest, catalogue: CAT };
 const poser = (c: Combatant, ...ops: GameOp[]) => applyOps(c, ops, { ...CONTEXTE, label: 'Sort de fixture', defaultDurationRounds: 3 });
 
+/** Un Péché à chaque délit du porteur. */
+const PECHE_AU_DELIT = { op: 'effetsDeclenches', effects: [{ trigger: 'onDelit', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'sinMod', amount: 1 }] } } }] } as unknown as GameOp;
+
 describe('`reportDesBlessures` (DSLF 024 l.11)', () => {
   const EPEE = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [] } as unknown as Weapon;
   const touche = (woundsLost: number): AttackResult => (naitreLaTouche({
@@ -77,7 +80,7 @@ describe('`reportDesBlessures` (DSLF 024 l.11)', () => {
   });
 
   it('frapper un inconscient est un délit, de qui frappe et de qui l’a rendu inconscient (LDB 43 l.281)', () => {
-    poser(H, { op: 'effetsDeclenches', effects: [{ trigger: 'onDelit', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'sinMod', amount: 1 }] } } }] } as unknown as GameOp);
+    poser(H, PECHE_AU_DELIT);
     const allie = banc.getState().battle!.combatants.find((c) => c.id !== H.id && c.id !== E.id)!, peches = () => reluDans(banc.getState, H).sinPoints ?? 0;
     frapper(H, E, 1);
     const avant = peches();
@@ -86,6 +89,14 @@ describe('`reportDesBlessures` (DSLF 024 l.11)', () => {
     const siens = peches();
     frapper(allie, E, 1);
     expect([avant, siens, peches()]).toEqual([0, 1, 2]);
+  });
+
+  it('le tuer d’office l’est aussi (LDB 43 l.281)', () => {
+    poser(H, PECHE_AU_DELIT);
+    const lu = (c: Combatant) => reluDans(banc.getState, c);
+    applyOps(lu(E), [{ op: 'condition', id: { id: 'inconscient' } }], { ...CONTEXTE, auteurId: null, label: 'Sort de fixture', defaultDurationRounds: 9 });
+    applyAttackResult(banc.getState, banc.setState, lu(H), lu(E), EPEE, { ...touche(1), autoKill: true }, { suite: { passe: PASSE } });
+    expect([lu(E).dead, lu(H).sinPoints]).toEqual([true, 1]);
   });
 
   it('une perte d’après la reddition se garde à son tour', () => {

@@ -2,7 +2,7 @@
  *  sa surface. PUR. MyEdO/game#7949 */
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { DecorPose } from '../../data/schemas/grammaire/entiteDeScene';
-import { empriseLocaleM, encombrementDuProp } from '../../data/schemas/props.types';
+import { encombrementDuProp, SOUS_LA_RAMURE_M } from '../../data/schemas/props.types';
 import { aireOrientee, carreDeLaDistanceAuSegment, dansLeContour } from '../../geometry/contour';
 import { boiteDe, indexDeBoites } from '../../geometry/indexDeBoites';
 import { releverLeBati } from '../monde/bati/atelierDuMonde';
@@ -28,8 +28,6 @@ export interface Plantation {
 }
 /** Ce qu'il faut de vide (m) autour d'un pied : à une maison, à un autre décor, à une porte. */
 const A_UNE_MAISON_M = 0.3, A_UN_DECOR_M = 0.2, A_UNE_PORTE_M = 1.2;
-/** Ce qui est plus haut (m) passe au-dessus des têtes : une ramure. */
-const SOUS_LA_RAMURE_M = 2;
 /** L'angle (degrés) où le bord tourne : la plantation repart de là. */
 const COIN_DEG = 30;
 /** Le côté (cases) d'une cellule où se rangent les maisons et les décors. */
@@ -71,7 +69,7 @@ export function planterLeSol(
 ): DecorPose[] {
   if (!(pasM > 0) || !(ecartM >= 0) || (disposition === 'rangs' && !ecartM)) throw new Error('Le pas, et l’écart entre deux rangs, doivent être positifs.');
   const { enReleve, enScene } = reperesDuReleve(rep), donnee = entreeDe('props', prop, cat)!, corps = encombrementDuProp(donnee);
-  const pied = encombrementDuProp({ ...donnee, volume: { ...donnee.volume, primitives: donnee.volume.primitives.filter((p) => empriseLocaleM(p).bas < SOUS_LA_RAMURE_M) } });
+  const pied = encombrementDuProp(donnee, SOUS_LA_RAMURE_M);
   const contour = sol.contour.map(enReleve), dehors = disposition === 'dehors';
   const poses = (disposition === 'rangs' ? enRangs(contour, pasM, ecartM) : auBord(contour, pasM)).map(({ x, y, n }): PoseDeMeuble => {
     const recul = disposition === 'rangs' ? 0 : dehors ? -(ecartM + pied.y1) : ecartM - pied.y0;

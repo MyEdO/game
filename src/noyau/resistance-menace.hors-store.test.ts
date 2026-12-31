@@ -99,14 +99,14 @@ describe('Résistance (Corruption) — exposition ( LDB 19 l.23-75)', () => {
   // « Si le DR requis est important, utilisez votre Bonus d'Endurance comme DR pour le Test »
   // (LDB 10 l.1016) : le talent porte le DR à BE, y compris sur un Test RÉUSSI dont le DR ne suffit
   // pas — c'est le DR qui pilote le coût en Points d'une exposition (LDB 19 l.56).
-  it('APRÈS un Test RÉUSSI à DR insuffisant (exposition MAJEURE, 40/43 → DR 0 = 2 Points) : le DR passe à BE = 4 → 0 Point, usage consommé', () => {
-    seedBattleRng(18); // 1er d100 = 40 contre cible 43 → réussite à DR 0 (Succès Minime)
+  it('APRÈS un Test RÉUSSI à DR insuffisant (exposition MAJEURE, 40/43 → DR 0, +1 de Niveau = 2 Points) : le DR passe à BE = 4 → 0 Point, usage consommé', () => {
+    seedBattleRng(18); // 1er d100 = 40 contre cible 43 → réussite à DR 0, +1 du Niveau du Talent (Succès Minime). LDB 10 l.19
     const a = hero({ fortune: 0 });
     banc.setState({ party: [a] });
     applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', niveau: 'majeure', nature: 'physique', heroId: a.id }]);
     banc.getState().jetLancer('cascadeEnBande', corruptionDue(banc.getState())!.heroId);
     const jet = corruptionDue(banc.getState())!;
-    expect({ roll: jet.roll, target: jet.target, success: jet.success, sl: jet.sl }).toEqual({ roll: 40, target: 43, success: true, sl: 0 });
+    expect({ roll: jet.roll, target: jet.target, success: jet.success, sl: jet.sl }).toEqual({ roll: 40, target: 43, success: true, sl: 1 });
     banc.getState().jetDeciderLIssue('cascadeEnBande', 'reussite', corruptionDue(banc.getState())!.heroId);
     expect(corruptionDue(banc.getState())!.sl).toBe(bonus(43)); // DR = Bonus d'Endurance = 4
     expect(banc.getState().party[0].usagesDeSeance).toEqual({ 'resistance|corruption': 1 });
@@ -117,12 +117,12 @@ describe('Résistance (Corruption) — exposition ( LDB 19 l.23-75)', () => {
   });
 
   it('jet RÉUSSI dont le DR atteint déjà BE → resist NO-OP : l’auto-succès n’a rien à y porter, l’usage de séance reste ARMÉ', () => {
-    seedBattleRng(7); // 1er d100 = 2 contre cible 43 → réussite à DR 4 (= BE)
+    seedBattleRng(7); // 1er d100 = 2 contre cible 43 → réussite à DR 4 (= BE), +1 du Niveau du Talent. LDB 10 l.19
     const a = hero({ fortune: 0 });
     banc.setState({ party: [a] });
     applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', niveau: 'majeure', nature: 'physique', heroId: a.id }]);
     banc.getState().jetLancer('cascadeEnBande', corruptionDue(banc.getState())!.heroId);
-    expect(corruptionDue(banc.getState())!.sl).toBe(bonus(43));
+    expect(corruptionDue(banc.getState())!.sl).toBe(bonus(43) + 1);
     banc.getState().jetDeciderLIssue('cascadeEnBande', 'reussite', corruptionDue(banc.getState())!.heroId);
     expect(corruptionDue(banc.getState())!.roll).toBe(2); // le jet naturel tient
     expect(banc.getState().party[0].usagesDeSeance).toBeUndefined();
