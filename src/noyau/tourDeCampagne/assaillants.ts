@@ -8,7 +8,7 @@ import type { EffectifDuLieu } from '../../data/schemas/grammaire/effectif';
 import { listeEt } from '../../i18n';
 import { entreeDeSansObjet, type EntreeDuJournal } from '../../engine/journal';
 import { garanti } from '../../lib/garanti';
-import { flowALaSuite } from '../../engine/flowCore';
+import { flowALaSuite } from '../../engine/flowALaSuite';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import { dangersDeLaRoute, type Bande } from '../bandeDeRencontre';
 import { graineDuTirage } from '../battleRng';
