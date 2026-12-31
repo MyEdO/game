@@ -7,12 +7,13 @@
  * `poserLesCouches`, `poserLeDessin`, `poserLeDialogue` et `poserLImpression` posent le reste d'une page.
  */
 import { dialogue } from './dialogues';
-import { ajusterLaScene } from './ecran';
 import type { EcranMonte } from './gabarits';
 import { coins } from './kit';
 
-/** La hauteur de vue des maquettes. */
-const HAUTEUR = 720;
+/** L'événement du document à chaque écran posé, sa scène en place et avant que rien ne s'y mesure. */
+export const ECRAN_POSE = 'ecran-pose';
+/** Dit qu'un écran vient d'être posé. */
+export const direLEcranPose = (): void => void document.dispatchEvent(new Event(ECRAN_POSE));
 
 /** `forcer` : les zones à redessiner même si leur chaîne est la même (un champ dont la valeur a été refusée au `change`
  *  la montre encore), ou `true`, toutes ; `coin` : les ronds que la page pose au coin de la scène, sous les siens ;
@@ -54,27 +55,6 @@ function retenir(racine: HTMLElement, refaire: () => void, forcer?: OptionsDePos
   return true;
 }
 
-/** Ferme chaque menu ⋮ (`menuDeGestes`) que `cible` quitte ou dont elle joue un geste, hors un pas de réglage (`pasAPas`) ; son bouton reprend le focus qu'il tenait. */
-function fermerLesMenus(cible?: Element): void {
-  for (const menu of document.querySelectorAll<HTMLElement>('.menu-de-gestes[open]')) {
-    if (cible && menu.contains(cible) && !cible.closest('button:not(.pas)')) continue;
-    if (menu.contains(document.activeElement)) menu.querySelector('summary')!.focus({ preventScroll: true });
-    menu.removeAttribute('open');
-  }
-}
-
-/** Fait vivre les menus ⋮ de la page : le clic dehors, un geste joué et Échap les ferment. Une fois par document. */
-export function installerLesMenus(): void {
-  if (document.documentElement.hasAttribute('data-menus-de-gestes')) return;
-  document.documentElement.setAttribute('data-menus-de-gestes', '');
-  document.addEventListener('click', (ev) => fermerLesMenus(ev.target as Element), true);
-  document.addEventListener('keydown', (ev) => {
-    if (ev.key !== 'Escape' || !document.querySelector('.menu-de-gestes[open]')) return;
-    ev.stopPropagation();
-    fermerLesMenus();
-  }, true);
-}
-
 /** Le nom du bouton `cible` : ce qu'il dit, sinon ce qu'il montre. */
 const nomDuBouton = (cible: Element): string => {
   const bouton = cible.closest('button');
@@ -95,7 +75,6 @@ function retenirLeDoubleClic(): void {
 
 let installee = false;
 function installer(): void {
-  installerLesMenus();
   if (installee) return;
   installee = true;
   retenirLeDoubleClic();
@@ -110,8 +89,6 @@ function installer(): void {
   }, true);
   document.addEventListener('input', (ev) => { enFrappe = ev.target; }, true);
   for (const fin of ['change', 'focusout']) document.addEventListener(fin, (ev) => { if (ev.target === enFrappe) enFrappe = null; }, true);
-  // Vidée, une racine laisse son échelle à l'écran qui la remplace.
-  addEventListener('resize', () => { if (document.querySelector('[data-ecran-pose] > *')) ajusterLaScene(HAUTEUR); });
 }
 
 // ───────── retrouver après un redessin ce qui était là avant
@@ -121,7 +98,7 @@ const NOMS = ['a', 'k', 'champ', 'i', 'sorte', 'id', 'geste', 'filtreVolet'] as 
 const listeDe = (el: Element) => el.closest<HTMLElement>('.liste-a-choisir');
 
 /** La clé de ce qui tient le focus, qui le retrouve après un redessin : sa liste à choisir, son menu, ou son geste et sa place. */
-function cleDuFocus(el: Element): string | undefined {
+export function cleDuFocus(el: Element): string | undefined {
   if (!(el instanceof HTMLElement)) return undefined;
   const rang = el.closest<HTMLElement>('[data-rang]')?.dataset.rang ?? '';
   const liste = listeDe(el);
@@ -132,7 +109,7 @@ function cleDuFocus(el: Element): string | undefined {
 }
 
 /** Ce que `cle` nomme sous `racine` ; d'une liste à choisir, son champ. */
-function retrouver(racine: ParentNode, cle: string): HTMLElement | undefined {
+export function retrouver(racine: ParentNode, cle: string): HTMLElement | undefined {
   const el = [...racine.querySelectorAll<HTMLElement>('[data-filtre], summary, button, input, textarea, select, [tabindex]')].find((x) => cleDuFocus(x) === cle);
   return (el && listeDe(el)?.querySelector<HTMLElement>('[data-filtre]')) ?? el;
 }
@@ -154,7 +131,9 @@ function parRepere<E extends HTMLElement>(racine: ParentNode, selecteur: string)
 
 /** L'état où chaque `details` a été dessiné : s'il en diffère, l'utilisateur l'a changé. */
 const dessines = new WeakMap<HTMLDetailsElement, boolean>();
-const DEFILES = '.ecran-plein, .fond, .defile, .dialogue > .corps, .gs-corps[data-cle], .gs-lecture, .gs-page, .gs-rayons, .gs-ecran, .gs-galerie, .gs-toutes';
+/** Le corps d'un panneau qui dit ce qu'il montre (`panneauDeScene`) : la même clé garde son défilement d'un écran à l'autre. */
+const A_CLE = '.gs-corps[data-cle]';
+const DEFILES = `${A_CLE}, .ecran-plein, .fond, .defile, .dialogue > .corps, .gs-lecture, .gs-page, .gs-rayons, .gs-ecran, .gs-galerie, .gs-toutes`;
 
 // ───────── le remplacement
 
@@ -209,14 +188,6 @@ function remplacerAutour(el: HTMLElement, neuf: DocumentFragment, champ: ChampDe
   return true;
 }
 
-/** Joue `refaire`, qui redessine `el` hors de `poserLEcran`, et rend le focus au geste ou au champ qui le tenait. #7810 */
-export function garderLeFocus(el: HTMLElement, refaire: () => void): void {
-  const actif = el.contains(document.activeElement) ? document.activeElement : null;
-  const cle = actif ? cleDuFocus(actif) : undefined;
-  refaire();
-  if (cle !== undefined) retrouver(el, cle)?.focus({ preventScroll: true });
-}
-
 /** Joue la pose `faire` d'un bloc, puis celles qu'elle a retenues. */
 function dUnBloc(faire: () => void): void {
   enPose = true;
@@ -224,8 +195,19 @@ function dUnBloc(faire: () => void): void {
   relacher();
 }
 
+/** Le paysage peint au fond d'une scène ou d'une fenêtre, qui s'ouvre en fondu. */
+const PAYSAGE = '.gs-gravure';
+/** Tient ouvert dans `neuf` le paysage que montre déjà `el` : le même, ou celui du même écran en scène, dont seul le ciel change. */
+function tenirLePaysage(el: HTMLElement, neuf: DocumentFragment): void {
+  const poses = [...el.querySelectorAll(PAYSAGE)].map((p) => ({ trace: p.innerHTML, ecran: p.closest('.en-scene')?.classList[0] }));
+  for (const p of neuf.querySelectorAll<HTMLElement>(PAYSAGE)) {
+    const ecran = p.closest('.en-scene')?.classList[0];
+    if (poses.some((d) => d.trace === p.innerHTML || (ecran !== undefined && d.ecran === ecran))) p.style.animation = 'none';
+  }
+}
+
 /** Remplace le contenu de `el` par `html`. `memes` : il montre la même chose qu'avant, et garde ce que l'utilisateur y a
- *  déroulé et ouvert ; sinon il repart de son haut. L'appel d'une scène qui a changé d'objet passe le clavier au suivant de sa famille. */
+ *  déroulé et ouvert ; sinon il repart de son haut, hors un panneau à la même clé (`A_CLE`). L'appel d'une scène qui a changé d'objet passe le clavier au suivant de sa famille. */
 function remplacer(el: HTMLElement, html: string, memes: boolean, apres?: OptionsDePose['apres']): void {
   const neuf = fragment(html);
   const actif = el.contains(document.activeElement) ? document.activeElement : null;
@@ -233,8 +215,9 @@ function remplacer(el: HTMLElement, html: string, memes: boolean, apres?: Option
   const champ = estUnChamp(actif) ? actif : undefined;
   const frappe = champ && tientUneFrappe(champ) ? saisieDe(champ) : undefined;
   const changes = memes ? [...parRepere<HTMLDetailsElement>(el, 'details')].filter(([, d]) => d.open !== (dessines.get(d) ?? d.open)).map(([r, d]) => [r, d.open] as const) : [];
-  const defiles = memes ? [['', el] as const, ...parRepere(el, DEFILES)].map(([r, d]) => [r, d.scrollLeft, d.scrollTop] as const) : [];
+  const defiles = [...(memes ? [['', el] as const] : []), ...parRepere(el, memes ? DEFILES : A_CLE)].map(([r, d]) => [r, d.scrollLeft, d.scrollTop] as const);
 
+  tenirLePaysage(el, neuf);
   if (!champ || !remplacerAutour(el, neuf, champ)) el.replaceChildren(neuf);
 
   for (const d of el.querySelectorAll('details')) dessines.set(d, d.open);
@@ -275,16 +258,22 @@ function fragment(html: string): DocumentFragment {
 function avecLesRonds(ecran: string, coin: string): string {
   const modele = document.createElement('template');
   modele.innerHTML = ecran;
+  const tete = modele.content.querySelector('.gs-en-route > header');
+  if (tete) {
+    const droite = tete.querySelector(':scope > .gs-du-trajet');
+    (droite ?? tete).append(fragment(droite ? coin : `<div class="gs-du-trajet">${coin}</div>`));
+    return modele.innerHTML;
+  }
   const scene = modele.content.querySelector('.ecran-plein > .scene-fixe');
   const pile = scene?.querySelector(':scope > [data-primitive="coins"]');
   (pile ?? scene)?.append(fragment(pile ? coin : coins(coin, 'data-piece="coins"')));
   return modele.innerHTML;
 }
 
-/** Le décor de l'écran posé sous `racine`, à reprendre sous l'écran qui le remplace ; `undefined` s'il n'en a pas. */
-export function decorPose(racine: ParentNode): (() => string) | undefined {
-  const el = racine.querySelector('.decor-d-ecran, .surface-de-l-ecran');
-  return el ? () => el.innerHTML : undefined;
+/** Le fond de l'écran en scène posé sous `racine`, à reprendre sous la fenêtre qui le remplace ; `undefined` s'il n'en a pas. */
+export function decorPose(racine: ParentNode): string | undefined {
+  const el = racine.querySelector('.gs-route > :is(.gs-gravure, .gs-surface)');
+  return el?.outerHTML;
 }
 
 /** L'écran `ecran` en son squelette et ses zones. */
@@ -326,8 +315,7 @@ function poserLesZones(racine: HTMLElement, ecran: string, forcees: readonly str
   racine.dataset.ecranPose = '';
   const posee = avant && avant.premier === racine.firstElementChild ? avant : undefined;
   if (posee?.squelette === squelette && zones.size) {
-    // Un autre écran de la page a pu poser son échelle entre-temps.
-    ajusterLaScene(HAUTEUR);
+    direLEcranPose();
     for (const [nom, { html, cle }] of zones) {
       const ancienne = posee.zones.get(nom)!;
       const memes = ancienne.cle === cle;
@@ -340,7 +328,7 @@ function poserLesZones(racine: HTMLElement, ecran: string, forcees: readonly str
     const identiteAvant = identite(racine);
     const neuve = fragment(ecran);
     remplacer(racine, ecran, !repartir && !!posee && identiteAvant === identite(neuve), (r) => {
-      ajusterLaScene(HAUTEUR);
+      direLEcranPose();
       apres?.(r);
     });
   }

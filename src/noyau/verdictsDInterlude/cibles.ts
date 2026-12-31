@@ -34,7 +34,7 @@ import type { ApportsDEntreprise, IdDeSource } from '../entreprises';
 import type { RefDeLieu } from '../../data/schemas/grammaire/lieu';
 import { objetsAPrix } from '../../engine/items/inventaire';
 import type { RaisonDuRefus } from '../../engine/journal';
-import type { Combatant, Difficulty, ItemInstance } from '../../engine/types';
+import type { Combatant, Difficulty, EffectSourceKind, ItemInstance } from '../../engine/types';
 import { reussiteSansObjet } from '../../engine/ops/sansObjet';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { PsychTrait } from '../../engine/psychology';
@@ -124,8 +124,12 @@ export function traitsPsyChoisissables(h: Combatant): TraitPsyChoisissable[] {
   return [...vus].map(([cle, trait]) => ({ cle, trait, vise: { type: trait.type, ...(trait.cible !== undefined ? { cible: refDeCible(trait.cible) } : {}) } }));
 }
 
-/** `x`, un Trait psychologique porté par `h`, est-il acquis : ni de son espèce ni de son profil (`Combatant.traits` sans provenance) ? ADE II 30 l.5 */
+/** Ce qui donne un Trait à qui s'engage, avant toute aventure. */
+const DU_PROFIL: ReadonlySet<EffectSourceKind> = new Set(['planDeCarriere', 'talent', 'optionDeCreation']);
+
+/** `x`, un Trait psychologique porté par `h`, est-il acquis : ni de son espèce ni de son profil (`Combatant.traits` sans provenance, `DU_PROFIL`) ? ADE II 30 l.5 */
 function estAcquis(h: Combatant, { cle, trait }: TraitPsyChoisissable, cat: Catalogue): boolean {
+  if (trait.src && DU_PROFIL.has(trait.src.kind)) return false;
   const natifs = parsePsychTraits((h.traits ?? []).filter((x) => !x.src), cat).psychTraits ?? [];
   return trait.src !== undefined || !natifs.some((p) => identiteDeCiblage(p.type, p.cible) === cle);
 }

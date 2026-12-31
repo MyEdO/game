@@ -25,6 +25,7 @@ const plusLong = (noms: readonly string[]) => [...noms].sort((a, b) => b.length 
 /** Le plus long nom de faction, et les vingt plus longs noms de métier, sa race à la suite. */
 const NOM_DE_FACTION = plusLong([...FACTIONS.map((f) => f.nom), ...factionsDuCatalogue.map((f) => f.label)]);
 const METIERS = carrieres.flatMap((c) => [c.label, c.labelF ?? '']).sort((a, b) => b.length - a.length).slice(0, 20).map((m) => `${m} halfling`);
+const DECOR = ['ruine-corrompue'];
 const NOM = 'Abelheim Schultzmann Ren';
 const JOUEUR = 'Maximilienne';
 
@@ -42,7 +43,10 @@ function faction({ pressee, prises = {}, longue = false }: { pressee?: string; p
     return { ...f, nom: longue ? NOM_DE_FACTION : f.nom, elements: f.elements.map((e) => (joueur && e.type === 'bouton' ? { ...e, refus: joueur } : e)) };
   });
   const monde = FONDATION['fondation.monde'];
-  return monterLeGabarit('faction', { ...neuves, 'groupe.factions': factions, 'fondation.monde': Object.keys(prises).length ? [...monde, ligne('ligne', 'Partie en ligne, 4 joueurs')] : monde }, dessins, { decor, pressee: pressee && `faction/${pressee}` });
+  return monterLeGabarit('factionDeScene', {
+    zones: { ...neuves, 'groupe.factions': factions, 'fondation.monde': Object.keys(prises).length ? [...monde, ligne('ligne', 'Partie en ligne, 4 joueurs')] : monde },
+    decor: DECOR, regardee: pressee && `faction/${pressee}`, retour: { id: 'titre', libelle: 'Écran titre', refus: null }, refus: null,
+  }, dessins);
 }
 
 /** La bande de `n` membres aux noms les plus longs, devant `offres` métiers à recruter. */
@@ -81,23 +85,20 @@ function table({ quand }: { quand: keyof typeof SIEGES }) {
     'table.gestes': attente ? [geste('carte', 'Voir la carte'), geste('bande', 'Voir ma bande'), geste('confier', 'Confier Lise à l’ordinateur')]
       : [geste('retoucher', 'Retoucher ma bande'), geste('entrer', 'Entrer dans la cité', true, 'Marc fonde encore sa bande')],
   };
-  return monterLeGabarit('table', zones, dessins, { decor });
+  return monterLeGabarit('tableDeScene', { zones, decor: DECOR, retour: { id: 'quitter', libelle: t('ecran.table.quitter'), refus: null }, refus: null }, dessins);
 }
 
 const page = racineDeLaPage();
-page.dataset.theme = 'gestion';
 page.classList.add('page-de-campagne');
 page.innerHTML = '<section class="joueur-de-campagne"><div class="vue"></div></section>';
 const vue = page.querySelector<HTMLElement>('.vue')!;
 const poser = installerLaPage('malepierre');
 const dessins = dessinsDeLaPage(etat);
-const decor = dessins.paysage(['ruine-corrompue']);
 const ECRANS = { faction, bande, table };
-addEventListener('resize', () => poser(vue, 720));
 
 Object.assign(window, {
   montrer: <E extends keyof typeof ECRANS>(ecran: E, etatDeLEcran: Parameters<(typeof ECRANS)[E]>[0]) => {
     vue.innerHTML = (ECRANS[ecran] as (e: typeof etatDeLEcran) => string)(etatDeLEcran);
-    poser(vue, 720);
+    poser(vue);
   },
 });

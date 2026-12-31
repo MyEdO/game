@@ -2,21 +2,21 @@
 import { CORPS } from '../citeVivante';
 import { DEVANT_LA_SCENE, type Cadre, type SceneMontee } from './scene';
 
-/** La hauteur de vue des maquettes, la largeur en deçà de laquelle un écran étroit recule la vue, et l'échelle du plateau à
+/** La hauteur de vue logique, la largeur en deçà de laquelle un écran étroit recule la vue, et l'échelle du plateau à
  *  cette hauteur : à l'ouverture, au plus loin, au plus près. */
 const VUE = { hauteur: 1080, largeur: 720, ouverture: 2.1, loin: 0.9, pres: 3.4 };
 /** Le rapport d'un cran de molette. */
 const CRAN = 1.18;
 /** Où se tient le meneur dans la hauteur de l'écran : au milieu, remonté quand la conversation en prend le pied. */
 const HAUTEUR_DU_MENEUR = { libre: 0.54, parle: 0.33 };
-/** Ce qui reste, en cotes de la maquette, entre les pieds du meneur et ce qui se lit dessous. */
+/** Ce qui reste, en cotes d'un écran de 1920, entre les pieds du meneur et ce qui se lit dessous. */
 const SOUS_LES_PIEDS = 24;
 /** Ce que la vue, une fois tenue, met à se redessiner nette à son échelle (ms). */
 const NETTE_MS = 220;
-/** Ce que les sorties laissent libre, en cotes de la maquette : aux bords de l'écran, et d'elles à ce qui se lit devant la scène. */
+/** Ce que les sorties laissent libre, en cotes d'un écran de 1920 : aux bords de l'écran, et d'elles à ce qui se lit devant la scène. */
 const BORDS_DES_SORTIES = { bord: 60, cotes: 40, devant: 36 };
 /** Du milieu d'une sortie au sol (`.gs-seuil`) à son bord, en cotes du plateau, puis de ce bord au milieu de son nom, en
- *  cotes de la maquette. */
+ *  cotes d'un écran de 1920. */
 const SEUIL = { demi: 13.5, nom: 30 };
 /** La part de l'écran que la vue montre au plus hors de la carte, de chaque côté ; au pied, ce que la conversation couvre en plus. */
 const HORS_CARTE = { haut: 0.16, bas: 0.26, cotes: 0.12, parle: 0.3 };

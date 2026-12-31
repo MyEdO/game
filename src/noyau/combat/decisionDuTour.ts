@@ -14,6 +14,7 @@ import { moveEnv } from '../monde/combatGeometry';
 import { resoudreFlowTest } from '../../engine/decisionDuTest';
 import { combatConditionCtx } from './flowEval';
 import { chanceDuTest } from '../monde/chanceDuTest';
+import { estDUneMenace } from '../compagnies';
 import { inBattleId } from '../monde/combatants';
 import { empoignerParLeGeste, enJeu, etatDuGeste, jouerLeGesteVoulu, jouerSousLePiloteIA, rienNaBouge, tourEnJeu, tourPasse } from './tourPilote';
 import { combatAdvanceBlocked } from '../combatGate';
@@ -292,6 +293,7 @@ const ACTIONS_DU_TOUR: { readonly [K in GenreDAction]: (d: DecisionDuTour, actio
   incantationDeZone: siLAction((d, action) => armerLIncantation(d, action)),
   sortieDuCombat: (d) => {
     const { get, acteur } = d;
+    if (estDUneMenace(get(), acteur.id)) return passer(d);
     jouerSousLePiloteIA(get, acteur, (a) => a.quitterLeCombat());
     const battle = get().battle;
     if (!battle || inBattleId(battle, acteur.id)?.exitReason !== 'fuite') passer(d);

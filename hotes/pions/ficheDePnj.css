@@ -10,4 +10,3 @@
 .fiche-du-codex :is(.texte, .qualite) p { margin: 6px 0 0; font-size: 14px; line-height: 19px; }
 .fiche-du-codex .qualite { margin-top: 8px; font-size: 14px; }
 .fiche-du-codex .niveau .rub { margin-top: 8px; }
-.monnaies { display: inline-flex; gap: 4px; vertical-align: middle; }

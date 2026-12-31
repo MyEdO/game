@@ -8,7 +8,6 @@ import type { DessinsDeLHote } from './elements';
 import { esc } from './kit';
 import {
   appelDeScene,
-  bourseDeScene,
   chiffreDeScene,
   comptesDeScene,
   ligneDeScene,
@@ -17,7 +16,7 @@ import {
   outilDeScene,
   pageDeScene,
   panneauDeScene,
-  pastillesDeScene,
+  listeDeScene,
   vieDeScene,
   type OutilDeScene,
 } from './piecesDeScene';
@@ -48,16 +47,16 @@ export function bilanDeScene({ bilan, route, mots, journal, suite, refus }: VueD
   const { sous, meneurs, hommes, bande, quartiers, comptes, ailleurs, prets, membres } = bilan;
   const vide = !meneurs.length && !hommes.length && !bande.length && !route?.epreuves.length;
   return pageDeScene({
-    classe: 'gs-bilan', titre: route?.titre ?? dits.titre, sous: `<p>${esc([route?.sous, sous].filter(Boolean).join(' · '))}</p>${bourseDeScene({ argent: comptes.reste }, d)}`, outils: [journal], refus,
+    classe: 'gs-bilan', titre: route?.titre ?? dits.titre, sous: `<p>${esc([route?.sous, sous].filter(Boolean).join(' · '))}</p>`, outils: [journal], refus,
     corps: `<div class="gs-vecu" data-cle="bilan">${cartes(route ? MOTS.voyageurs : meneurs.some((c) => c.membres.some((m) => m.rang)) ? MOTS.lieutenants : MOTS.bande, meneurs.map((c) => carte(c, d)))}${cartes(([['hommes', false], ['betes', true]] as const).flatMap(([mot, bete]) => (hommes.some((c) => c.membres.some((m) => m.bete === bete)) ? [MOTS[mot]] : [])).join(' · '), hommes.map((c) => carte(c, d)))}${route ? cartes(MOTS.route, route.epreuves.map(({ nom, dit }) => ligneDeScene({ nom, precision: dit })), 'gs-suivi') : ''}${
-      cartes('Pour toute la bande', bande.length ? [pastillesDeScene(bande, d)] : [], 'gs-suivi')}${vide ? `<p>${MOTS.calme}</p>` : ''}</div>
+      cartes('Pour toute la bande', bande.length ? [listeDeScene({ lignes: bande }, d)] : [], 'gs-suivi')}${vide ? `<p>${MOTS.calme}</p>` : ''}</div>
     <div class="gs-cote">${panneauDeScene({ titre: MOTS.comptes, cle: 'comptes', corps: `${comptesDeScene([
       ...(comptes.depart ? [{ nom: route?.depart ?? dits.lundi, montant: comptes.depart }] : []),
       ...comptes.lignes.map(({ nom, montant, signe, depense }) => ({ nom, montant, signe, ton: depense ? 'depense' as const : 'recette' as const })),
       { nom: MOTS.reste, montant: comptes.reste, ton: 'reste' },
     ])}${
       quartiers.length ? `<h3>${MOTS.quartiers}</h3>${quartiers.map((q) => ligneDeScene({ nom: q.nom, precision: q.lignes.join(' · ') })).join('')}` : ''}${
-      ailleurs.length ? `<h3>${route ? MOTS.auLoin : dits.ailleurs}</h3>${pastillesDeScene(ailleurs, d)}` : ''}` }, d)}
+      ailleurs.length ? `<h3>${route ? MOTS.auLoin : dits.ailleurs}</h3>${listeDeScene({ lignes: ailleurs }, d)}` : ''}` }, d)}
       <div class="gs-pret">${pretsAuCombat(prets, membres) ? `<p>${esc(pretsAuCombat(prets, membres))}</p>` : ''}${appelDeScene(suite)}</div></div>`,
   });
 }

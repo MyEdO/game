@@ -2,9 +2,8 @@
  * les réserves et la tenue de la colonie vivent dans la sauvegarde du noyau. */
 import { jouerLeResultat, refusDesResultats, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { entreesDuJeu, ouvrirAuGroupe, rouvrirLaSauvegarde, type JeuOuvert, type PartieAuGroupe } from '../../src/hote/partie';
-import { AUTO_SLOT, ecrireLaSauvegarde, lireLaSauvegarde, type AnySlot, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
 import type { OptionsDUneNeuve } from '../../src/hote/partieDeCampagne';
-import type { Stockage } from '../../src/lib/stockage';
+import type { JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
 import { flowFromEffects, lancementDuProjet, paquetDuJeu, snapshotSave, type ResultatDeLAppel } from '../../src/noyau';
 import { colons } from './colons';
 import { COLONIE, COTE, LIVRE_DE_LUSTRIE } from './cote';
@@ -91,11 +90,7 @@ export function ouvrir(graine: number, { regles, coeur }: Pick<OptionsDUneNeuve,
   }
 }
 
-export function garder(o: PartieDeLHote, stockage: Stockage | null, date: string, slot: AnySlot = AUTO_SLOT): boolean {
-  return ecrireLaSauvegarde(stockage, JEU, slot, snapshotSave(o.partie.etat(), date));
-}
+type Sauvegarde = ReturnType<typeof snapshotSave>;
+export const sauver = (o: PartieDeLHote, date: string): Sauvegarde => snapshotSave(o.partie.etat(), date);
 
-export function reprendre(stockage: Stockage | null, slot: AnySlot = AUTO_SLOT): PartieDeLHote | null {
-  const save = lireLaSauvegarde(stockage, JEU, slot);
-  return save && tenue(rouvrirLaSauvegarde(save, JEU, sansPersistance));
-}
+export const recharger = (save: Sauvegarde): PartieDeLHote => tenue(rouvrirLaSauvegarde(save, JEU, sansPersistance));

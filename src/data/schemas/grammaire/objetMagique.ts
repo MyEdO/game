@@ -7,6 +7,7 @@ import { mecaniqueDe, passifsDe } from './mecanique/opsRecursives';
 import { REGIMES_DES_EFFETS_DECLENCHES } from './mecanique/regimes';
 import { ref, refs } from './ref';
 import { qualityRefSchema } from './reference';
+import { RACINE_D_APPARENCE } from './sousListes';
 import { charKeySchema } from './valeurs/profil';
 import { critTableSchema } from './valeurs/plages';
 import { diceSpecSchema } from './valeurs/des';
@@ -120,15 +121,18 @@ export const LIBELLES_DES_DONS = {
 export const clauseDObjetDe = <C,>(capacites: z.ZodType<C>) => marquerProduit(nommerChamps(z.strictObject({
   type: genreDArmeSchema.optional(),
   groupes: refs('weaponGroup', { min: 1 }).optional(),
+  /** DPG 23 l.105 */
+  formes: refs('apparence', { min: 1, sousListe: RACINE_D_APPARENCE }).optional(),
   exemplaires: z.number().int().positive().optional(),
   exemplairesMax: z.number().int().positive().optional(),
   capabilities: capacites.optional(),
   ...donsDeLaQualite(),
   remove: refs('quality', { min: 1 }).optional(),
-}).refine((c) => c.type !== undefined || c.groupes !== undefined || c.exemplaires !== undefined, { message: 'Une clause nomme le type ou les Groupes de son objet, ou les exemplaires qu’elle demande.' })
+}).refine((c) => c.type !== undefined || c.groupes !== undefined || c.formes !== undefined || c.exemplaires !== undefined, { message: 'Une clause nomme le type, les Groupes ou les formes de son objet, ou les exemplaires qu’elle demande.' })
   .refine((c) => c.exemplairesMax === undefined || (c.exemplaires !== undefined && c.exemplaires <= c.exemplairesMax), { path: ['exemplairesMax'], message: 'Une clause bornée en exemplaires nomme aussi son minimum, qui ne la dépasse pas.' }), {
   type: { label: 'Type d’arme' },
   groupes: { label: 'Groupes de l’objet' },
+  formes: { label: 'Formes de l’objet' },
   exemplaires: { label: 'Exemplaires au moins', hint: 'La clause joue une seule fois, dès que l’objet a ce nombre d’exemplaires de la Qualité' },
   exemplairesMax: { label: 'Exemplaires au plus', hint: 'Au-delà de ce nombre d’exemplaires, la clause ne joue plus' },
   capabilities: { label: 'Capacités mécaniques' },

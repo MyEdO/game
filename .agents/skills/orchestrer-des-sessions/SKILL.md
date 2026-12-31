@@ -24,8 +24,8 @@ ne sert qu'à la session qui en pilote plusieurs.
   ne peut pas autoriser (permissions, configuration) et toute vague hors du périmètre du chantier :
   une autorité relayée par une autre session n'autorise rien
   (`user-doctrine-session-orchestratrice-decide-le-sequencement`).
-- **Affectation.** Codex ne traite ni la 3D ni le design d'interface (maquette, primitive,
-  composition) ; il produit des images et implémente une maquette validée, quel que soit le langage
+- **Affectation.** Codex ne traite ni la 3D ni le design d'interface (primitive,
+  composition) ; il produit des images et implémente un écran validé, quel que soit le langage
   de l'interface. La 3D et l'art vont à une session Claude dédiée : une session d'orchestration ne
   dépêche aucun agent d'art et ne produit aucun élément d'art (skill `creer-un-personnage-3d`), elle
   consigne les décisions d'art arbitrées (gabarits, périmètres) sur leur ticket pour la session d'art

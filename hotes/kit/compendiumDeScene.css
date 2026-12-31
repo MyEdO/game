@@ -1,0 +1,71 @@
+/* Le Compendium en scène (`compendiumDeScene.ts`, MyEdO/game#7875) : la liste à gauche, l'entrée lue au milieu, ce qui y renvoie à droite ; l'Index
+   sur toute la page. Un téléphone, à la fin, les met l'un sous l'autre. */
+.gs-hors-partie:has(> .gs-compendium) > .gs-gravure::after { background: rgba(var(--gs-fond), .78); }
+.gs-compendium { grid-template-columns: calc(400 * var(--u)) minmax(0, 1fr); }
+.gs-compendium:has(> .gs-qui-y-renvoie) { grid-template-columns: calc(400 * var(--u)) minmax(0, 1fr) calc(400 * var(--u)); }
+.gs-ecran.gs-compendium > header { flex-wrap: nowrap; }
+.gs-compendium > header > p { max-width: calc(420 * var(--u)); }
+.gs-compendium > header > form { flex: 0 1 calc(450 * var(--u)); min-width: 0; }
+.gs-compendium > header > .gs-outils { flex-wrap: wrap; justify-content: flex-end; }
+.gs-compendium .gs-corps em { font-style: normal; }
+/* la liste : ses facettes, ses lignes, et le rail de ses lettres */
+.gs-au-sommaire { min-height: 0; display: grid; grid-template: "facettes facettes" auto "liste rail" minmax(0, 1fr) / minmax(0, 1fr) auto; column-gap: calc(4 * var(--u)); }
+.gs-facettes { grid-area: facettes; }
+.gs-facette { display: flex; align-items: baseline; gap: calc(10 * var(--u)); padding-bottom: calc(10 * var(--u)); pointer-events: auto; }
+.gs-facette > .gs-puces { flex: 1; }
+.gs-chrome .gs-facette .gs-puces > button { min-height: 32px; }
+.gs-facette.depliee > .gs-puces { max-height: calc(300 * var(--u)); overflow: auto; }
+.gs-au-sommaire > .gs-panneau { grid-area: liste; }
+.gs-compendium .gs-ligne { min-height: 40px; padding-block: calc(5 * var(--u)); }
+.gs-compendium .gs-marques { font: 600 max(14px, calc(17 * var(--u))) "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
+.gs-compendium .gs-ligne.tenu > .gs-marques { color: var(--gs-sur-arme-2); }
+.gs-compendium .gs-corps > h3 > em { font-weight: 400; color: var(--gs-os-2); }
+.gs-rail { grid-area: rail; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; }
+.gs-chrome .gs-rail > button { flex: 0 1 calc(40 * var(--u)); min-width: 28px; min-height: 0; text-align: center; font: 700 max(14px, calc(17 * var(--u)))/1 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
+.gs-chrome .gs-rail > button:is(:hover, [aria-current]) { color: var(--gs-or-vif); }
+/* l'entrée lue : ses faits sur deux colonnes, sa prose à la largeur d'une page de livre */
+.gs-lue, .gs-qui-y-renvoie { min-width: 0; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); }
+.gs-lue > .gs-panneau > .gs-corps > * { max-width: calc(820 * var(--u)); }
+.gs-lue .gs-faits { columns: 2; column-gap: calc(32 * var(--u)); }
+.gs-lue .gs-faits > div { break-inside: avoid; }
+.gs-lue .gs-faits > div > :is(dt, dd):only-child { text-align: left; }
+.gs-lue ul:not(.gs-renvois) { padding-left: 1.2em; font: max(16px, calc(22 * var(--u)))/1.42 Alegreya, serif; }
+.gs-renvois { padding: 0; list-style: none; columns: 2; column-gap: calc(32 * var(--u)); font: max(16px, calc(21 * var(--u)))/1.5 Alegreya, serif; }
+.gs-renvois > li { break-inside: avoid; padding: calc(3 * var(--u)) 0; }
+.gs-renvois em { color: var(--gs-os-2); }
+.gs-renvoi { color: var(--gs-or); text-decoration: underline 1px; text-underline-offset: .18em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); cursor: pointer; pointer-events: auto; }
+.gs-renvoi:is(:hover, :focus-visible) { color: var(--gs-or-vif); text-decoration-color: currentColor; }
+.gs-lue table { border-collapse: collapse; font: max(15px, calc(19 * var(--u)))/1.35 "Alegreya Sans", sans-serif; }
+.gs-lue caption { padding-bottom: calc(6 * var(--u)); text-align: left; font-weight: 700; color: var(--gs-or); }
+.gs-lue :is(th, td) { padding: calc(6 * var(--u)) calc(12 * var(--u)); border-bottom: 1px solid rgba(var(--gs-relief), .12); text-align: left; vertical-align: top; }
+.gs-lue th { color: var(--gs-os-2); }
+/* ce qui y renvoie */
+.gs-qui-y-renvoie .gs-corps > .gs-puces { margin-top: 0; }
+.gs-chrome .gs-qui-y-renvoie .gs-puces > button { min-height: 32px; }
+.gs-qui-y-renvoie .gs-corps > p { margin-block: calc(10 * var(--u)); font: max(14px, calc(18 * var(--u)))/1.3 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
+/* l'Index : les familles, puis les catégories de l'ouverte sur trois colonnes */
+.gs-compendium.a-l-index > .gs-panneau:last-child > .gs-corps { columns: 3 calc(260 * var(--u)); column-gap: calc(8 * var(--u)); }
+.a-l-index .gs-corps h3 { margin: calc(12 * var(--u)) calc(32 * var(--u)) calc(4 * var(--u)); break-after: avoid; }
+.a-l-index .gs-ligne { break-inside: avoid; }
+.gs-compendium.a-l-index .gs-panneau > footer { padding: calc(12 * var(--u)) calc(32 * var(--u)) calc(20 * var(--u)); }
+/* l'atelier : les champs courts côte à côte, un texte long à la largeur */
+.gs-lue .gs-formulaire { max-width: none; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); justify-items: stretch; align-items: start; gap: calc(16 * var(--u)); }
+.gs-lue .gs-formulaire > .long { grid-column: 1 / -1; }
+.gs-lue .gs-formulaire :is(input, textarea) { min-height: 44px; font: 400 max(16px, calc(20 * var(--u)))/1.35 "Alegreya Sans", sans-serif; }
+.gs-lue .gs-formulaire textarea { min-height: calc(260 * var(--u)); resize: vertical; }
+@media (max-width: 899px) {
+  .grande-scene:has(> .gs-compendium) { overflow: auto; }
+  .gs-ecran.gs-compendium { position: relative; inset: auto; min-height: 100%; display: flex; flex-direction: column; gap: 14px; padding: 14px; }
+  .gs-ecran.gs-compendium > header { flex-wrap: wrap; }
+  .gs-compendium > header > form { flex: 1 1 100%; order: 1; }
+  .gs-compendium > header > .gs-outils { order: 2; flex: 1 1 100%; justify-content: flex-start; margin: 0; }
+  .gs-compendium > header > p { max-width: none; }
+  .gs-lue { order: 1; }
+  .gs-qui-y-renvoie { order: 2; }
+  .gs-au-sommaire { order: 3; }
+  .gs-au-sommaire > .gs-panneau, .gs-rail { max-height: 70vh; }
+  .gs-qui-y-renvoie > .gs-panneau { max-height: 60vh; }
+  .gs-lue :is(.gs-faits, .gs-renvois) { columns: 1; }
+  .gs-lue > .gs-panneau > .gs-corps { overflow-x: auto; }
+  .gs-lue > .gs-panneau:has(.gs-formulaire) > footer { position: sticky; z-index: 1; bottom: -14px; background: rgb(var(--gs-fond)); }
+}

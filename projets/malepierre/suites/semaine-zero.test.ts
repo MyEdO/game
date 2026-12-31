@@ -9,13 +9,15 @@ import { changer } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import { garanti } from '../../../src/lib/garanti';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import type { Bouton, Jeu } from '../../../src/hote/elements';
+import { reglagesDuJeu } from '../../../src/hote/jeuDeCampagne';
 import { jouerLeJeu } from '../../../src/hote/jouerLeJeu';
 import { ouvrirLaPartieJoueur, type LancementDePartie } from '../../../src/hote/joueurDeCampagne';
-import { PRETES, PROFILS, REGLAGE_DU_TOUR } from '../contenu';
-import { GUIDE } from '../guide';
-import { IDS_DES_BANDES, type Bande } from '../livre';
+import { PROFILS, REGLAGES } from '../contenu';
+import { COMPOSITION, IDS_DES_BANDES, type Bande } from '../livre';
 import { JEU, partie } from '../partie';
 
+const GUIDE = partie.guide!;
+const { pretes: PRETES } = REGLAGES.semaineZero;
 const ouvertes: ReturnType<typeof ouvrirLaPartieJoueur>[] = [];
 afterEach(() => { for (const j of ouvertes.splice(0)) j.o.partie.fermer(); });
 const ouvrir = (campagne: typeof partie, lancement: LancementDePartie) => {
@@ -84,6 +86,16 @@ describe('la semaine 0 (MyEdO/game#5215)', () => {
   });
 });
 
+describe('les réglages du jeu (`reglages.json`, MyEdO/game#5215)', () => {
+  it.each([
+    ['un conseil vers un niveau absent', { guide: { ...REGLAGES.guide, conseils: { ...REGLAGES.guide.conseils, passee: { niveau: 'facile', dit: '…' } } } }, 'facile'],
+    ['une semaine 0 au scénario absent', { semaineZero: { ...REGLAGES.semaineZero, scenario: 'joute' } }, 'joute'],
+    ['un objet de scénario absent du catalogue', { tour: { ...REGLAGES.tour, scenarios: [{ ...REGLAGES.tour.scenarios![0], objets: { objet: 'graal', ou: 'sol', count: [1, 1] } }] } }, 'graal'],
+  ] as const)('refusent %s, en le nommant', (_, change, nomme) => {
+    expect(() => reglagesDuJeu({ ...REGLAGES, ...change }, 'reglages.json', COMPOSITION)).toThrow(nomme);
+  });
+});
+
 describe('les niveaux de difficulté (MyEdO/game#5215)', () => {
   sousLaCadence('auto');
 
@@ -111,7 +123,7 @@ describe('les niveaux de difficulté (MyEdO/game#5215)', () => {
     const reprise = partie.sauver(joueur.o, '2026-01-01T00:00:00.000Z');
     const reglage = (lancement: LancementDePartie) => ouvrir(partie, lancement).etat().reglageDuTour!;
     expect(reglage({ reprise }).lieutenants?.destin).toBe(1);
-    expect(reglage({ reprise, niveau: 'aventure' }).lieutenants).toEqual(REGLAGE_DU_TOUR.lieutenants);
+    expect(reglage({ reprise, niveau: 'aventure' }).lieutenants).toEqual(REGLAGES.tour.lieutenants);
   });
 
   it('à la Découverte, le lieu où se tient la bande est en répit trois semaines ; jamais à l’Aventure', () => {

@@ -22,12 +22,15 @@ import { listeEt, t } from '../i18n';
 import { batisConnus, batisDeLaScene, type BatiEnVue } from './batisEnVue';
 import { aretesConnues } from './aretesConnues';
 import { texteDeLaRevelation } from './journalDesRevelations';
+import { iconeDeLaPersonne } from './objectif';
 import { banniereDe, banniereDuCombattant, campDuPersonnage, campEnVue, type Banniere, type CampEnVue } from './campDuCombattant';
 import { versionDeLaBibliotheque } from '../data/versionDataset';
 import { avecSigne } from '../lib/avecSigne';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import {
   butsAuSol,
+  estLaPersonneDuScenario,
+  objetsDuScenarioPortes,
   casesDuDeploiement,
   combattantsAPlacer,
   activeCombatant,
@@ -95,6 +98,7 @@ import {
   fermeturesDeLaFenetre,
   combattantEnVue,
   formeInapercue,
+  type FormeInapercue,
   consigneDuCiblage,
   entiteConnue,
   nomEnVue,
@@ -231,6 +235,7 @@ import {
   creationDuSiege,
   fabriqueLocale,
   creatureMontree,
+  pnjDuRegistre,
   type RaisonDuRefus,
   lanceurDeLaCorde,
   presencesRevelees,
@@ -240,6 +245,8 @@ import {
   interlocuteursEnScene,
   estATousLesSieges,
   avanceDuTrait,
+  iconeDeLObjet,
+  type IconId,
 } from '../noyau/index';
 import { NOM_DE_VERBE } from './verbes.generated';
 
@@ -403,7 +410,7 @@ export interface CombattantProjete {
    *  être tombé. */
   sorti: boolean;
   /** Ce qui le cache à ses adversaires, que le groupe sait (`formeInapercue`) ; `null` : rien. */
-  inapercu: 'invisible' | 'leurre' | null;
+  inapercu: FormeInapercue | null;
   /** Ce qu'il porte (`porteeDuCombattant`) ; `null` : son espèce n'a aucune race de rendu. */
   portee: PorteeDeComposition | null;
   /** La forme de son corps (`formeDuCombattant`) ; `null` : son espèce n'a aucun plan de bestiaire, ou y est omise. */
@@ -425,7 +432,13 @@ export interface CombattantProjete {
   cavalier: string | null;
   /** Ligne de grappin, le combattant qui la tient (`lanceurDeLaCorde`) ; `null` : personne. MyEdO/game#7418 */
   lanceur: string | null;
+  /** Ce que le scénario de la bataille met en jeu en lui (`insigneDuScenario`) ; `null` : rien. */
+  insigne: InsigneDuScenario | null;
 }
+
+/** L'enseigne d'un combattant que le scénario met en jeu : l'icône de l'objet qu'il porte et leur nombre, ou celle de la personne, attachée ou non,
+ *  et le camp de qui la mène. MyEdO/game#5215 */
+export interface InsigneDuScenario { icone: string; nombre: number; meneur: CampEnVue | null }
 
 /** Une entité de la scène en exploration : id, genre, nom, case et couche (`SceneEntity.z`, absent : 0). */
 export interface EntiteProjetee {
@@ -577,8 +590,8 @@ export interface TerrainEnVue {
   zoneJouable: RectDeCases;
   /** Les buts au sol de l'objectif de la bataille (`butsAuSol`) : leurs cases, à la couche montrée ou à la plus basse d'une
    *  case inconnue, le camp qui en a l'avantage (celui d'une arrivée, celui qui tient un lieu, `null` à égalité), sa bannière
-   *  (`banniereDe`) et le nom d'un lieu. Vide sans but au sol. MyEdO/game#5215 */
-  buts: { cases: [x: number, y: number, z: number][]; camp: Exclude<CampEnVue, 'neutre'> | null; banniere: Banniere | null; nom: string | null }[];
+   *  (`banniereDe`), son nom, et ce qu'on y prend, l'icône de chaque objet ou de la fouille qui y reste à faire, à sa place, `auFond` de l'eau d'où l'on en sort plusieurs. Vide sans but au sol. MyEdO/game#5215 */
+  buts: { cases: [x: number, y: number, z: number][]; camp: Exclude<CampEnVue, 'neutre'> | null; banniere: Banniere | null; nom: string | null; objets: { icone: string; pos: [x: number, y: number, z: number]; auFond?: true }[] }[];
   /** L'état dont la scène est au déplacement libre (`Scene.deplacement`), que l'hôte bâtit en 3D : ce terrain n'a alors
    *  aucune case. MyEdO/game#7456 */
   libre?: Jeu & { readonly catalogue: Catalogue };
@@ -789,14 +802,14 @@ const CREATURE_MONTREE = 'creature/';
 export const idDeCreatureMontree = (ref: string): string => `${CREATURE_MONTREE}${ref}`;
 
 /** Le combattant `id` qu'une zone de l'écran peut montrer : un porteur de la partie (`porteurParId`), un candidat
- *  (`candidatsOfferts`) compris, sinon un PNJ de la scène en vue (`pnjDeSceneEnVue`), l'interlocuteur du dialogue (`ficheDeLInterlocuteur`) ou un porte-parole du lieu (`porteParoleAuLieu`), sinon, à l'id de son aperçu
+ *  (`candidatsOfferts`) compris, sinon un PNJ de la scène en vue (`pnjDeSceneEnVue`), l'interlocuteur du dialogue (`ficheDeLInterlocuteur`) ou d'une autre (`pnjDuRegistre`), un porte-parole du lieu (`porteParoleAuLieu`), sinon, à l'id de son aperçu
  *  (`ID_D_APERCU`), le héros que crée le siège, sa carrière choisie (`apercuDuHeros`), sinon qui s'offre au départ en préparation
  *  (`candidatsDuDepart`), sinon un pré-tiré du catalogue de la partie (`pretireDuCatalogue`) ou une de ses créatures (`idDeCreatureMontree`). MyEdO/game#5236, MyEdO/game#6916, MyEdO/game#7160 */
 export const combattantDeLEcran = (etat: EtatPourLaProjection, id: string): Combatant | undefined => {
   if (id.startsWith(CREATURE_MONTREE)) return creatureMontree(id.slice(CREATURE_MONTREE.length), id, catalogueDu(etat));
   const brouillon = id === ID_D_APERCU ? creationDuSiege(etat)?.brouillon : undefined;
   const interlocuteur = ficheDeLInterlocuteur(etat);
-  return porteurParId(etat, id) ?? pnjDeSceneEnVue(etat, id) ?? (interlocuteur?.id === id ? interlocuteur : undefined) ?? porteParoleAuLieu({ ...etat, catalogue: catalogueDu(etat) }).find((p) => p.heros.id === id)?.heros ?? (brouillon?.careerId ? apercuDuHeros(brouillon) : undefined)
+  return porteurParId(etat, id) ?? pnjDeSceneEnVue(etat, id) ?? (interlocuteur?.id === id ? interlocuteur : undefined) ?? pnjDuRegistre(etat, id) ?? porteParoleAuLieu({ ...etat, catalogue: catalogueDu(etat) }).find((p) => p.heros.id === id)?.heros ?? (brouillon?.careerId ? apercuDuHeros(brouillon) : undefined)
     ?? candidatsDuDepart({ ...etat, catalogue: catalogueDu(etat) }).find((c) => c.id === id)?.heros
     ?? pretireDuCatalogue(catalogueDu(etat), id);
 };
@@ -857,6 +870,17 @@ export function apparenceEnVue(etat: Parameters<typeof capEnCombat>[0] & { battl
   return { ...apparenceDuCombattant(c, cat, !!etat.battle), vue: vehicule && vueDuVehicule(vehicule, cat) };
 }
 
+
+/** L'enseigne de `c` au scénario de `battle` ; `null` d'un combattant que rien n'y met en jeu. */
+function insigneDuScenario(etat: EtatPourLaProjection, battle: NonNullable<Jeu['battle']>, c: Combatant, cat: Catalogue): InsigneDuScenario | null {
+  if (estLaPersonneDuScenario(battle, c)) {
+    const { escorte } = battle.scenario!.personne!, guide = escorte ? actorIn(etat, escorte) : undefined;
+    return { icone: iconeDeLaPersonne(battle), nombre: 1, meneur: guide ? campEnVue(etat, guide) : null };
+  }
+  const portes = objetsDuScenarioPortes(battle, c);
+  return portes.length ? { icone: iconeDeLObjet(portes[0], cat), nombre: portes.length, meneur: null } : null;
+}
+
 /** Le combattant `c` de la file, projeté : sa place et ses engagements y sont lus, son corps (Blessures, États, apparence) sur
  *  l'acteur que rend l'état (`actorIn`), qui n'est plus sa copie après le report de fin de rencontre ; `nom` : celui que le groupe lui connaît. #4860 ; #7465 */
 function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant | undefined, nom: string = garanti(nomEnVue(etat, c.id), c.id, 'nom du combattant projeté')): CombattantProjete {
@@ -891,6 +915,7 @@ function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant |
     creature: c.creatureId ?? null,
     cavalier: c.riderId ?? null,
     lanceur: (etat.battle && lanceurDeLaCorde(etat.battle, c.id)) ?? null,
+    insigne: etat.battle ? insigneDuScenario(etat, etat.battle, c, cat) : null,
   };
 }
 
@@ -1126,12 +1151,34 @@ const casesDesPions = (etat: EtatPourLaProjection): { groupe: Pt[]; autres: Pt[]
   ],
 });
 
+/** L'icône d'un lieu qui reste à fouiller. */
+const A_FOUILLER = 'interface/rechercher' satisfies IconId;
+
+/** Le milieu des cases `cases`, à la plus haute de leurs couches. */
+const milieuDes = (cases: readonly Pt[]): [x: number, y: number, z: number] =>
+  [cases.reduce((n, p) => n + p.x, 0) / cases.length, cases.reduce((n, p) => n + p.y, 0) / cases.length, Math.max(...cases.map((p) => p.z ?? 0))];
+
+/** Les lots d'objets qui restent au fond des cases `cases`, un par case où nul décor ne se dresse, étalés du bord au bord ; en sortir un laisse les autres
+ *  à leur place. */
+function auFondDe(etat: EtatPourLaProjection, cases: readonly Pt[], cat: Catalogue): TerrainEnVue['buts'][number]['objets'] {
+  const lots = etat.battle?.scenario?.fond?.lots ?? [];
+  const libres = cases.filter((p) => !etat.scene!.entities.some((e) => e.kind === 'prop' && e.pos.x === p.x && e.pos.y === p.y && (e.z ?? 0) === (p.z ?? 0)));
+  const places = [0, 1].flatMap((reste) => libres.filter((_, i) => i % 2 === reste));
+  return lots.slice(-places.length).map((lot, i, { length }) => {
+    const { x, y, z = 0 } = places[length - 1 - i];
+    return { icone: iconeDeLObjet(lot[0], cat), pos: [x, y, z], auFond: true };
+  });
+}
+
 /** Les buts au sol de la bataille de `etat` (`butsAuSol`), au bloc qui en a l'avantage (`blocEnTete`), lu de celui du groupe (`blocDuGroupe`). */
-const butsEnVue = (etat: EtatPourLaProjection, scene: Scene, cat: Catalogue): TerrainEnVue['buts'] => {
-  return (etat.battle ? butsAuSol(etat, etat.battle.victoryCondition, etat.battle, scene, cat) : []).map(({ cases, nom, debout, arrivee }) => {
-    const camp = arrivee?.camp ?? blocEnTete(debout);
+export const butsEnVue = (etat: EtatPourLaProjection): TerrainEnVue['buts'] => {
+  const cat = catalogueDu(etat);
+  return (etat.battle ? butsAuSol(etat, etat.battle.victoryCondition, etat.battle, etat.scene, cat) : []).map(({ cases, nom, debout, arrivee, objet, aFouiller, fond, personne }) => {
+    const camp = arrivee?.camp ?? blocEnTete(debout), auSol = objet && etat.objetsAuSol[objet.entityId]?.find((o) => o.uid === objet.key);
+    const icone = auSol ? iconeDeLObjet(auSol, cat) : aFouiller ? A_FOUILLER : null;
     return {
-      cases: cases.map((p) => [p.x, p.y, p.z ?? 0]), nom: nom ?? null,
+      objets: fond ? auFondDe(etat, cases, cat) : icone ? [{ icone, pos: milieuDes(cases) }] : [],
+      cases: cases.map((p) => [p.x, p.y, p.z ?? 0]), nom: personne ? null : nom ?? null,
       camp: camp ? (blocDuCamp(etat.battle!, camp) === blocDuGroupe(etat) ? 'groupe' : 'ennemis') : null, banniere: camp ? banniereDe(etat, camp) : null,
     };
   });
@@ -1171,7 +1218,7 @@ export function terrainEnVue(etat: EtatPourLaProjection): TerrainEnVue {
   const { masque } = visionDuMonde({ ...etat, scene });
   const connus = entitesConnues(etat).filter((e) => e.genre === 'prop');
   const palier = ambientScalar(scene, etat.gameTime, etat.lightLevel, cat);
-  const buts = butsEnVue(etat, scene, cat);
+  const buts = butsEnVue(etat);
   return terrainRetenu(scene, [regard, leves.join('|'), masque, JSON.stringify(connus), palier, JSON.stringify(buts), cat, versionDeLaBibliotheque()], () => terrainConnu(scene, depuisBase64(regard), new Set(leves), depuisBase64(masque), connus, palier, buts, cat));
 }
 

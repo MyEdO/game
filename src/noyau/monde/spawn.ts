@@ -76,13 +76,14 @@ import {
   estUneVraieArme,
   chargerLesArmesDuCombattant,
   objetsDeLInventaire,
+  panoplierChaqueArme,
   objetDeSlot,
   recomputeLoadout,
 } from '../../engine/items/armesDuPorteur';
 import { contexteDeNaissanceDObjet } from '../../engine/items/naissance';
 import { emptyArmour } from '../../engine/items/charge';
 import { hydraterLesPostes } from '../../engine/items/postes';
-import { loadoutSetActive, newLoadoutId } from '../../engine/items/lots';
+import { loadoutSetActive } from '../../engine/items/lots';
 import { resoudreLesDotations } from '../../engine/items/dotations';
 import { attacherLaMutation, rapprocherDesMutations } from '../../engine/items/usure';
 import { customTrapping } from '../../engine/items/don';
@@ -871,13 +872,6 @@ function equiperDeLInventaire(
     if (panoplie) loadoutSetActive(c, panoplie.id);
   }
   recomputeLoadout(c, cat);
-}
-
-/** Donne son set à chaque arme de `c` qu'aucun de ses sets ne tient. LDB 14 l.136 */
-function panoplierChaqueArme(c: Combatant, cat: Catalogue): void {
-  for (const { uid } of c.items ?? []) {
-    if (objetDeSlot(c, uid, cat) && !c.loadouts?.some((set) => set.main === uid || set.secondaire === uid)) c.loadouts = [...c.loadouts ?? [], { id: newLoadoutId(c), main: uid }];
-  }
 }
 
 /** Un objet hors catalogue d'un personnage de scène (`objetsLibresSchema`). */

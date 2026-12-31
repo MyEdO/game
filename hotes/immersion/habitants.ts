@@ -13,7 +13,8 @@ import { hash32 } from '../../src/lib/hash';
 import { dansLeGroupe, estPostureDebout, incompatibiliteDuModele, POSTURE_PAR_DEFAUT, type PostureDebout } from '../../src/lib/tenueDesHabitants';
 import { estObjet } from '../../src/lib/objet.mjs';
 import { dialogue } from '../kit/dialogues';
-import { esc, plaque } from '../kit/kit';
+import { esc } from '../kit/kit';
+import { ligneDeScene, outilDeScene } from '../kit/piecesDeScene';
 import type { AdresseDeVille } from './adresses';
 import { lireLeReleve } from './releve';
 
@@ -606,6 +607,7 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
 
   const invitation = document.createElement('div'), fenetre = document.createElement('div');
   Object.assign(invitation.style, { position: 'absolute', bottom: '10%', left: '50%', transform: 'translateX(-50%)', zIndex: '2', whiteSpace: 'nowrap' });
+  invitation.className = 'en-scene gs-commandes';
   racine.append(invitation, fenetre);
   let proche: Voisin | undefined, interlocuteur: Voisin | undefined;
   let service: ReturnType<ServiceDeVisite> | undefined;
@@ -613,7 +615,7 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
   function proposer(v?: Voisin) {
     if (proche === v) return;
     proche = v;
-    invitation.innerHTML = v ? plaque('Parler à ' + esc(v.fiche.nom) + ' · T', 'data-parler') : '';
+    invitation.innerHTML = v ? outilDeScene({ nom: 'Parler à ' + v.fiche.nom, touche: 'T', attrs: 'data-parler' }) : '';
   }
   function fermer() {
     if (!interlocuteur) return;
@@ -627,13 +629,11 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
     const { fiche } = v;
     const suite = page + 1 < fiche.repliques.length;
     const choix = !service ? '' : 'refus' in service ? '<p>' + esc(service.refus) + '</p>'
-      : service.offres.map(({ id, libelle, refus }) =>
-        '<div>' + plaque(esc(libelle), `data-offre="${esc(id)}"`, { fermee: refus !== null })
-        + (refus !== null ? '<p>' + esc(refus) + '</p>' : '') + '</div>').join('');
+      : service.offres.map(({ id, libelle, refus }) => ligneDeScene({ nom: libelle, attrs: `data-offre="${esc(id)}"`, fermee: refus })).join('');
     fenetre.innerHTML = dialogue({
       titre: fiche.nom, fermer: 'data-quitter',
       corps: '<p><em>' + esc(fiche.metier) + '</em></p><p>' + esc(fiche.repliques[page]) + '</p>' + choix,
-      pied: (suite ? plaque('Suite', 'data-suite') : '') + plaque('Quitter', 'data-quitter'),
+      pied: (suite ? outilDeScene({ nom: 'Suite', attrs: 'data-suite' }) : '') + outilDeScene({ nom: 'Quitter', attrs: 'data-quitter' }),
     });
     fenetre.querySelector<HTMLButtonElement>('.pied button')?.focus({ preventScroll: true });
   }

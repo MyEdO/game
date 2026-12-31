@@ -1,8 +1,7 @@
 import type { FamilleDeCouches } from '../types';
 
 /**
- * La table, le fond des écrans posés hors du jeu (#3935, maquette `propositions/sources/accueil-et-systeme`,
- * `systeme.css` `#lueur-table`, `gestes.css` `.bois`) : sur le bois de la table, l'ombre qui gagne vers le bas, puis
+ * La table, le fond des écrans posés hors du jeu (#3935) : sur le bois de la table, l'ombre qui gagne vers le bas, puis
  * la lueur d'une chandelle au milieu, éteinte au bord.
  */
 export const couches: FamilleDeCouches = [

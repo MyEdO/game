@@ -4,7 +4,7 @@ import { fixtureText } from '../../src/i18n/fixtureText';
 import { ligne } from '../../src/hote/elements';
 import { tableDuLivre } from '../../src/hote/texteDuLivre';
 import type { DessinsDeLHote } from './elements';
-import { aLaSuite } from './ficheDeScene';
+import { aLaSuite } from './elementsDeScene';
 import { personnageDeScene, type PersonnageEnScene, type VueDuPersonnage } from './personnageDeScene';
 
 const DESSINS = { icone: () => ({ trace: '' }), paysage: () => '', fond: () => '', portrait: () => '', figurine: (id: string) => `<svg data-qui="${id}"></svg>` } as unknown as DessinsDeLHote;
@@ -44,6 +44,6 @@ describe('les personnages en scène (MyEdO/game#7945)', () => {
 });
 
 it('une ligne du livre garde sa table et ses paragraphes au dossier (MyEdO/game#7801)', () => {
-  const page = Object.assign(document.createElement('div'), { innerHTML: aLaSuite([ligne('regle', fixtureText('Avant la table.\n\n| 1d10 | Effet |\n| --- | --- |\n| 1–5 | Rien |'))], tableDuLivre) });
+  const page = Object.assign(document.createElement('div'), { innerHTML: aLaSuite([ligne('regle', fixtureText('Avant la table.\n\n| 1d10 | Effet |\n| --- | --- |\n| 1–5 | Rien |'))], { ...DESSINS, table: tableDuLivre }) });
   expect([[...page.querySelectorAll('th, td')].map((c) => c.textContent), page.querySelector('p')!.textContent, page.textContent!.includes('|')]).toEqual([['1d10', 'Effet', '1–5', 'Rien'], 'Avant la table.', false]);
 });

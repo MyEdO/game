@@ -24,7 +24,7 @@ function ouverte(scenario: boolean) {
   get().lancerLaScene({ ...s, encounters: s.encounters.map((e) => ({ ...e, adversaire: { id: 'adverse' } })) });
   get().lancerLeCombat('duel', undefined, {
     camps: { groupe: [{ compagnie: get().compagnieDuGroupe, membres: GROUPE }], adverses: [[{ compagnie: candidats, membres: ADVERSES }]] },
-    ...(scenario ? { scenario: { label: 'Escarmouche', annonce: { groupe: 'Tenez.', ennemis: 'Tenez.' }, objets: [], aFouiller: [] } } : {}),
+    ...(scenario ? { scenario: { label: 'Escarmouche', annonce: { groupe: 'Tenez.', ennemis: 'Tenez.' }, objets: [], aFouiller: [], aguerris: [] } } : {}),
   });
   draineCascade(get);
   const de = (id: string) => get().battle!.combatants.find((c) => c.id === id)!;

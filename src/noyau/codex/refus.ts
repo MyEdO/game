@@ -130,6 +130,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'tirHorsArc': return { arme: r.arme, cote: t(`bord.${r.cote}`) };
     case 'gesteOffertFerme': return { quand: formatImperial(r.rouvre, cat) };
     case 'bourseInsuffisante': return { cout: argentEnMots(r.cout) };
+    case 'coffreInsuffisant': return { objet: refLabel('trappings', r.objet, undefined, cat), n: r.n, stock: r.stock };
     case 'charNeedsMentor': return { qui: r.qui, quoi: cibleDeProgression(r.quoi, cat) };
     case 'progressionRefusee': return { qui: r.qui, quoi: cibleDeProgression(r.quoi, cat), raison: humanizeRefus(r.raison, cat) };
     case 'careerRefused': case 'designateRefused': return { qui: r.qui, raison: humanizeRefus(r.raison, cat) };

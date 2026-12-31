@@ -104,7 +104,7 @@ export function fateSaveOptions(source: FateSaveSource, cat: Catalogue): readonl
 
 /** L'entité que la cause d'une mort désigne : la maladie nommée, ou la source de l'effet. */
 export const entiteDeLaCause = (cause: CauseDuDeces): EffectSource | undefined =>
-  (cause.genre === 'maladie' && cause.maladieId ? { kind: 'maladie', id: cause.maladieId } : cause.genre === 'effet' ? cause.source : undefined);
+  (cause.genre === 'maladie' && cause.maladieId ? { kind: 'maladie', id: cause.maladieId } : cause.genre === 'effet' || cause.genre === 'captivite' ? cause.source : undefined);
 
 /** LDB 18 l.34 ; CRB 038 l.92 ; `auteur` : celui qui met `c` hors de combat (`basculerHorsDeCombat`), #5347 ; le fait de la
  *  mort est émis dans `a`. */

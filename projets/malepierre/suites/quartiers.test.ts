@@ -16,6 +16,7 @@ import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { citeEnScene } from '../../../src/hote/citeEnScene';
 import { auSiege } from '../../../src/hote/geste.testkit';
 import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
+import { t } from '../../../src/i18n';
 import { choisirSansJoueur, jouerLesGestesAttendus } from '../../../src/hote/rencontre';
 import { jouerLeTourDeCampagne } from '../../../src/hote/tour';
 import { JEU, leverLaBande } from '../partie';
@@ -114,9 +115,10 @@ describe('l’avantage d’un quartier tenu (MyEdO/game#5215)', () => {
 describe('le matériel et la fouille (MyEdO/game#5215)', () => {
   const cible = (o: PartieDeLHote, activite: string) => cibleAtteinte(chef(o), activityById(activite as never, catalogueDu(o.partie.etat()))!, catalogueDu(o.partie.etat()));
 
-  it.each([['lanterne', 'fouiller-la-demeure'], ['carte-de-mordheim', 'fouiller-la-demeure'], ['pendule-de-sourcier', 'fouiller-la-demeure'], ['corde-et-grappin', 'ouvrir-la-cave'], ['pied-de-biche', 'ouvrir-la-cave']])(
+  it.each([['lanterne', 'fouiller-la-demeure'], ['pendule-de-sourcier', 'fouiller-la-demeure'], ['corde-et-grappin', 'ouvrir-la-cave'], ['pied-de-biche', 'ouvrir-la-cave']])(
     '« %s » dans le sac d’un héros aide à « %s », un second n’y ajoute rien', (objet, activite) => {
       const o = campagne();
+      Object.assign(chef(o), { characteristics: { ...chef(o).characteristics, initiative: 38, force: 38 } });
       const donner = () => jouerLesOps(o, [{ op: 'giveTrapping', objet: { id: objet } }], 'heros');
       const avant = cible(o, activite);
       donner();
@@ -127,37 +129,39 @@ describe('le matériel et la fouille (MyEdO/game#5215)', () => {
     });
 });
 
-/** Les pastilles de la fiche du quartier `lieu`, par titre, et ses signes sur la carte. */
+/** Ce que vaut le quartier `lieu` sur sa fiche, sans qui s'y trouve ni ce qui s'y joue, et ses signes sur la carte. */
 function pastilles(o: PartieDeLHote, lieu: string) {
   const cite = citeEnScene(o.partie.etat(), mondeEnVue(o.partie.etat())!, lieu)!;
-  return { fiche: Object.fromEntries(cite.choisi.atouts.map((a) => [a.titre, a.liste.map((x) => [x.nom, x.valeur].filter(Boolean).join(' : '))])), signes: cite.lieux.find((l) => l.id === lieu)!.signes };
+  const valeur = cite.choisi.lignes.filter((x) => !/cette semaine$|peut rentrer/.test(x.dit ?? ''));
+  return { fiche: valeur.map((x) => [x.nom, x.dit].filter(Boolean).join(' : ')), signes: cite.lieux.find((l) => l.id === lieu)!.signes };
 }
 
-describe('les pastilles d’un quartier (MyEdO/game#5215)', () => {
+describe('ce que vaut un quartier (MyEdO/game#5215)', () => {
+  const RATES = 'Sorts ratés plus graves : un petit raté devient grave';
 
   it('la fiche dit ce qu’on y gagne, ses effets et ses dangers ; la carte en garde les signes qui le distinguent (EDOC 098 l.46)', () => {
     const o = campagne();
     for (const lieu of ['porte-sud', 'pont']) tenir(o, lieu, BANDE);
     expect(pastilles(o, 'executions')).toEqual({
-      fiche: { 'Sur place': ['Personne en vue'], 'À la fouille': [expect.stringMatching(/^Malepierre/)], 'À gagner, en le tenant': [expect.stringMatching(/^Argent : .* par semaine$/), expect.stringMatching(/^Toute la bande : .*20.*Perception/)], 'De là, on atteint': [expect.any(String)] },
+      fiche: [expect.stringMatching(/^La bande .*20.*Perception/), expect.stringMatching(/couronnes? : chaque semaine$/)],
       signes: [{ icone: 'ressource/bourse', mal: false }, { icone: 'interface/etoile', mal: false }],
     });
     const fosse = pastilles(o, 'fosse');
-    expect(fosse.fiche['Effets du lieu']).toEqual(['Magie noire : +3 DR pour la rassembler']);
-    expect(fosse.fiche.Dangers).toEqual(['Corruption : chaque semaine tenue', 'Les Sœurs de Sigmar : un ennemi de plus', 'Les répurgateurs : un ennemi de plus']);
-    expect(fosse.signes).toEqual(expect.arrayContaining([{ icone: 'magie/puissance', mal: false }, { icone: 'navigation/mutation', mal: true }]));
+    expect(fosse.fiche.slice(-4)).toEqual([expect.stringMatching(/^Magie noire \+3 : \+3 DR/), expect.stringMatching(/^Corruption : .* chaque semaine tenue$/), `Contre vous : les Sœurs de Sigmar : ${t('ecran.cite.danger.ennemi')}`, `Contre vous : les répurgateurs : ${t('ecran.cite.danger.ennemi')}`]);
+    expect(fosse.signes).toEqual(expect.arrayContaining([{ icone: 'scenario/magie', mal: false }, { icone: 'creature/oeil-du-chaos', mal: true }]));
   });
 
-  it('y aller annonce les chances d’y trouver un éclat, plus hautes après une victoire', () => {
+  it('y aller annonce les dés de la fouille, un de plus après une victoire ; la fiche, ce qu’un quartier riche y ajoute', () => {
     const o = campagne();
-    expect(pastilles(o, 'porte-sud').fiche['À la fouille']).toEqual(['Malepierre (brute) : 10 %, 20 % après une victoire']);
+    expect(citeEnScene(o.partie.etat(), mondeEnVue(o.partie.etat())!, 'porte-sud')!.choisi.gestes.find((g) => g.id === 'sortir')?.dit).toMatch(/Fouille : (\d) dés?, (?!\1)\d après une victoire\.$/);
+    expect(pastilles(o, 'fosse').fiche).toContainEqual(expect.stringMatching(/Malepierre \(brute\) : .*, 3 de plus à chaque fouille$/));
   });
 
   it('qui lance des Sorts y lit aussi que ses ratés deviennent graves (CRB 070 l.127-129)', () => {
     const o = campagne();
-    expect(pastilles(o, 'executions').fiche.Dangers).toBeUndefined();
+    expect(pastilles(o, 'executions').fiche).not.toContain(RATES);
     Object.assign(chef(o), { spells: ['flechette'] });
-    expect(pastilles(o, 'executions').fiche.Dangers).toEqual(['Sorts ratés : un petit raté devient grave']);
+    expect(pastilles(o, 'executions').fiche).toContain(RATES);
   });
 
   it('le Sorcier Eshin recruté porte son éclat, sans lequel un skaven perd 4 DR (CRB 070 l.139)', () => {

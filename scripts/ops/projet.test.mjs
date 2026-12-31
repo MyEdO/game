@@ -64,10 +64,10 @@ test('le geste refuse un nom hors kebab-case, une épique qui n’est pas un num
 test('la ligne s’insère après la dernière ligne de projet, quels que soient les commentaires et les chaînes de COUCHES', async () => {
   const couches = readFileSync(join(DEPOT, CHEMIN_DES_COUCHES), 'utf8')
   const architecture = readFileSync(join(DEPOT, CHEMIN_DE_L_ARCHITECTURE), 'utf8')
-  const lignesDeJeuDeRole = "affichages: ['pions', 'godot'],\n"
+  const lignesDeJeuDeRole = "affichages: ['pions'],\n"
   assert.ok(couches.includes(lignesDeJeuDeRole))
   for (const commentaire of [" // l'affichage (du jeu", " /* (voir l'affichage */", " // 'x\\'y"]) {
-    const variante = couches.replace(lignesDeJeuDeRole, `affichages: ['pions', 'godot'],${commentaire}\n`)
+    const variante = couches.replace(lignesDeJeuDeRole, `affichages: ['pions'],${commentaire}\n`)
     const plan = planDUnProjet('temoin', EPIQUE, { couches: variante, architecture, zones: [], present: false })
     const { COUCHES, estLigneDeProjet } = await import(`data:text/javascript;base64,${Buffer.from(plan.couches).toString('base64')}`)
     assert.ok(estLigneDeProjet(COUCHES.temoin), commentaire)

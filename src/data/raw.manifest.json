@@ -86,12 +86,6 @@
     "ticket": "#1825"
   },
   {
-    "id": "5e/intrigue",
-    "type": "raw.manifest",
-    "label": "Atlas RAW — Larcins & Subterfuges (vol, discrétion, jeu, pièges)",
-    "ticket": "#1825"
-  },
-  {
     "id": "5e/social",
     "type": "raw.manifest",
     "label": "Atlas RAW — Interactions sociales (influence, beuverie, mensonge)",

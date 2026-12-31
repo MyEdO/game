@@ -317,19 +317,23 @@ const champsDeLOpposition = {
   attackerContexte: contexteDeTestSchema.optional(),
 };
 const metaDeLOpposition: MetaDesChamps<typeof champsDeLOpposition> = { attackerContexte: { label: "contexte du Test de l’attaquant" }, attacker: { label: "attaquant"  }, attackerSkill: { label: "Compétence de l’attaquant" , texte: { regime: "technique"} }, attackerLabel: { label: "nom de l’attaquant" , texte: { regime: "technique"} }, defenderMustWin: { label: "le défenseur doit l’emporter" }, value: { label: "valeur de l’attaquant", hint: "Absente : celle de sa fiche" } };
-const opposeSchema = nommerChamps(z.strictObject(champsDeLOpposition), metaDeLOpposition);
+/** Qui s'oppose au jeteur, au combat, à la place de l'auteur du Flow : le meilleur de ses adversaires encore debout. CRB 027 l.31 */
+const champsDeQuiSOppose = { face: enumNomme({ adversaires: 'Le meilleur de ses adversaires' }).optional() };
+const metaDeQuiSOppose: MetaDesChamps<typeof champsDeQuiSOppose> = { face: { label: "face à", hint: "Vide : l’auteur de l’effet" } };
+const opposeSchema = nommerChamps(z.strictObject({ ...champsDeLOpposition, ...champsDeQuiSOppose }), { ...metaDeLOpposition, ...metaDeQuiSOppose });
 
 /** Test OPPOSÉ d'un Sort : `drDeLAttaquant`, les DR que l'attaquant ajoute au sien ; `drCible`, le total de DR nets qu'un camp
  *  doit atteindre, l'opposition rejouée Round après Round ; `auMJ` : seul le siège MJ en lit les dés et les DR. LDB 49 l.72 ; LDB 12 l.160-174 ; PDTC 27 l.303 ; LDB 43 l.299 */
 const opposeDeSortSchema = nommerChamps(z.strictObject({
   ...champsDeLOpposition,
+  ...champsDeQuiSOppose,
   drDeLAttaquant: formuleAuDRSchema.optional(),
   drBonusDeLAttaquant: enumNomme({ choc: 'ceux du choc des Améliorations de son véhicule' }).optional(),
   auMJ: z.literal(true).optional(),
   ...cibleEtendueSchema.partial().shape,
 }).superRefine(({ drCible }, ctx) => {
   if (drCible !== undefined && (!Number.isInteger(drCible) || drCible < 1)) ctx.addIssue({ code: 'custom', path: ['drCible'], message: 'le DR à atteindre d’un Test opposé étendu est un entier d’au moins 1.' });
-}), { ...metaDeLOpposition, drDeLAttaquant: { label: "DR ajoutés à l’attaquant", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, drBonusDeLAttaquant: { label: "DR ajoutés au jet gardé de l’auteur" }, auMJ: { label: 'lu du seul MJ', hint: 'Les joueurs n’apprennent que l’issue' }, ...metaDesChamps(cibleEtendueSchema, { exigees: true }) });
+}), { ...metaDeLOpposition, ...metaDeQuiSOppose, drDeLAttaquant: { label: "DR ajoutés à l’attaquant", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, drBonusDeLAttaquant: { label: "DR ajoutés au jet gardé de l’auteur" }, auMJ: { label: 'lu du seul MJ', hint: 'Les joueurs n’apprennent que l’issue' }, ...metaDesChamps(cibleEtendueSchema, { exigees: true }) });
 
 /** Test OPPOSÉ hors combat : `adversaire`, la créature dont la fiche jette pour l'autre camp, sous ses `modificateurs`.
  *  DSLF 060 */

@@ -192,7 +192,7 @@ export const rouvrirLeMonde = (ligne: PartieEnLigne, { save, participant }: Mond
   const session = ligne.duGroupe.enLigne(ligne.nouvelleSection(), { reprise: mondeDuParticipant(ligne.campagne, save, participant) }, tableDeLHote(ligne));
   const { partie } = session.partie;
   partie.etat().poserLeReseau(reseauDuSalon);
-  ligne.coeur = coeurDuMonde(partie);
+  [ligne.coeur, ligne.niveau] = [coeurDuMonde(partie), partie.etat().niveau ?? niveauDeLaTable(ligne.campagne)];
   ligne.enCite = true;
   ligne.monde = session;
   suivreLeReseau(ligne, partie);
@@ -208,7 +208,7 @@ export const rouvrirLeMonde = (ligne: PartieEnLigne, { save, participant }: Mond
 const ouvrirLeMonde = (ligne: PartieEnLigne): void => {
   const { places } = garanti(ligne.table, 'table', 'table du salon');
   const reseauDuSalon = net(ligne);
-  const session = ligne.duGroupe.enLigne(ligne.nouvelleSection(), { graine: ligne.graine(), coeur: ligne.coeur, factions: places.map((p) => garanti(p.faction, p.nom, 'faction du joueur')) }, tableDeLHote(ligne));
+  const session = ligne.duGroupe.enLigne(ligne.nouvelleSection(), { graine: ligne.graine(), coeur: ligne.coeur, niveau: ligne.niveau ?? undefined, factions: places.map((p) => garanti(p.faction, p.nom, 'faction du joueur')) }, tableDeLHote(ligne));
   const { partie } = session.partie;
   partie.etat().poserLeReseau(reseauDuSalon);
   for (const { siege, faction } of places) ligne.bandes.set(faction!, donnerLaBande(partie, faction!, siege));
@@ -216,6 +216,25 @@ const ouvrirLeMonde = (ligne: PartieEnLigne): void => {
   suivreLeReseau(ligne, partie);
   montrerLaSession(ligne);
   suivreLeMonde(ligne);
+};
+
+/** Le niveau d'une table neuve : celui que le guide du jeu conseille d'abord ; `null` d'un jeu sans guide. */
+export const niveauDeLaTable = ({ guide }: PartieEnLigne['campagne']): string | null => guide?.conseiller(null).niveau ?? null;
+
+/** Ce joueur joue chez lui la semaine 0 de sa faction, dite à la table, et y revient ; la partie reçue entre-temps l'y attend. MyEdO/game#5215 */
+const vivreLaSemaineZero = (ligne: PartieEnLigne): void => {
+  const faction = factionDuSiege(ligne, net(ligne).mySeat);
+  ligne.sienne?.session.cacher();
+  ligne.ecran = 'session';
+  ligne.afficher({ type: 'repos', refus: null });
+  ligne.salle.hidden = true;
+  ligne.salon.direLaSemaineZero(true);
+  ligne.semaineZero = ligne.duGroupe.semaineZero(ligne.nouvelleSection(), faction, () => {
+    ligne.semaineZero?.fermer();
+    ligne.semaineZero = null;
+    ligne.salon.direLaSemaineZero(false);
+    montrerLaTable(ligne);
+  });
 };
 
 /** Quitte le salon ; oublie la table et ce qui s'y jouait. */
@@ -227,7 +246,8 @@ export const oublier = (ligne: PartieEnLigne): void => {
   ligne.reflet?.fermer();
   [ligne.bataille, ligne.reflet] = [null, null];
   (ligne.monde ?? ligne.sienne?.session)?.fermer();
-  [ligne.monde, ligne.sienne, ligne.table, ligne.courante, ligne.avis, ligne.enCite, ligne.ordonnee, ligne.resolue, ligne.coeur, ligne.regardee, ligne.chez, ligne.mondeDeLaSemaine] = [null, null, null, ligne.neutre, null, false, 0, 0, coeurDuMonde(ligne.neutre), undefined, null, null];
+  ligne.semaineZero?.fermer();
+  [ligne.semaineZero, ligne.niveau, ligne.monde, ligne.sienne, ligne.table, ligne.courante, ligne.avis, ligne.enCite, ligne.ordonnee, ligne.resolue, ligne.coeur, ligne.regardee, ligne.chez, ligne.mondeDeLaSemaine] = [null, niveauDeLaTable(ligne.campagne), null, null, null, ligne.neutre, null, false, 0, 0, coeurDuMonde(ligne.neutre), undefined, null, null];
   ligne.attendusEncore.clear();
   ligne.gardiens.clear();
   ligne.bandes.clear();
@@ -254,6 +274,7 @@ export const quitter = (ligne: PartieEnLigne): void => {
 export const aLaTable = (ligne: PartieEnLigne, { table: geste, siege }: Extract<Jeu, { table: unknown }>): void => {
   switch (geste) {
     case 'factions': ligne.ecran = 'factions'; return rendre(ligne);
+    case 'semaineZero': return vivreLaSemaineZero(ligne);
     case 'fonder': return ouvrirLeMonde(ligne);
     case 'reprendre':
       montrerLaSession(ligne);

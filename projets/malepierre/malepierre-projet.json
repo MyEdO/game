@@ -8,7 +8,50 @@
  "narratif": {
   "affaires": [],
   "indices": [],
-  "presetsPnj": [],
+  "presetsPnj": [
+   {
+    "id": "fils-de-marchand",
+    "base": {
+     "id": "jeune-citadin"
+    },
+    "profil": {
+     "label": "Leopold Krämer",
+     "traits": [],
+     "trappings": []
+    },
+    "appearance": {
+     "species": "humains-reiklander",
+     "sex": "M",
+     "tenue": "noble",
+     "couleurs": {
+      "vet1": {
+       "id": "tissu-creme"
+      }
+     }
+    }
+   },
+   {
+    "id": "promise-au-sacrifice",
+    "base": {
+     "id": "jeune-citadin"
+    },
+    "profil": {
+     "label": "Elsbeth Rohr",
+     "traits": [],
+     "trappings": []
+    },
+    "appearance": {
+     "species": "humains-reiklander",
+     "sex": "F",
+     "tenue": "oracle",
+     "couleurs": {
+      "vet1": {
+       "id": "tissu-ecru"
+      }
+     }
+    }
+   }
+  ],
   "objets": [],
   "etats": [],
   "ambitions": [
@@ -328,31 +371,6 @@
     }
    },
    {
-    "id": "bande-reduite",
-    "perdue": true,
-    "when": {
-     "kind": "all",
-     "of": [
-      {
-       "kind": "membresVivants",
-       "min": 1
-      },
-      {
-       "kind": "not",
-       "of": {
-        "kind": "membresVivants",
-        "min": 3
-       }
-      }
-     ]
-    },
-    "pendantJours": 16,
-    "titre": "La bande se défait",
-    "sousTitre": {
-     "texte": "Il faut être trois pour tenir une rue."
-    }
-   },
-   {
     "id": "cite-perdue",
     "perdue": true,
     "when": {
@@ -586,6 +604,115 @@
     }
    },
    {
+    "id": "reserve-adverse",
+    "perdue": true,
+    "when": {
+     "kind": "all",
+     "of": [
+      {
+       "kind": "not",
+       "of": {
+        "kind": "coffre",
+        "objet": {
+         "id": "malepierre-brute"
+        },
+        "min": 75
+       }
+      },
+      {
+       "kind": "any",
+       "of": [
+        {
+         "kind": "coffre",
+         "objet": {
+          "id": "malepierre-brute"
+         },
+         "faction": {
+          "id": "bande-de-mordheim"
+         },
+         "min": 75
+        },
+        {
+         "kind": "coffre",
+         "objet": {
+          "id": "malepierre-brute"
+         },
+         "faction": {
+          "id": "mercenaires-de-marienburg"
+         },
+         "min": 75
+        },
+        {
+         "kind": "coffre",
+         "objet": {
+          "id": "malepierre-brute"
+         },
+         "faction": {
+          "id": "soeurs-de-sigmar"
+         },
+         "min": 75
+        },
+        {
+         "kind": "coffre",
+         "objet": {
+          "id": "malepierre-brute"
+         },
+         "faction": {
+          "id": "repurgateurs"
+         },
+         "min": 75
+        },
+        {
+         "kind": "coffre",
+         "objet": {
+          "id": "malepierre-brute"
+         },
+         "faction": {
+          "id": "culte-des-possedes"
+         },
+         "min": 75
+        },
+        {
+         "kind": "coffre",
+         "objet": {
+          "id": "malepierre-brute"
+         },
+         "faction": {
+          "id": "clan-eshin"
+         },
+         "min": 75
+        },
+        {
+         "kind": "coffre",
+         "objet": {
+          "id": "malepierre-brute"
+         },
+         "faction": {
+          "id": "morts-vivants"
+         },
+         "min": 75
+        },
+        {
+         "kind": "coffre",
+         "objet": {
+          "id": "malepierre-brute"
+         },
+         "faction": {
+          "id": "peaux-vertes"
+         },
+         "min": 75
+        }
+       ]
+      }
+     ]
+    },
+    "pendantJours": 8,
+    "titre": "La malepierre est à d’autres",
+    "sousTitre": {
+     "texte": "Une autre bande en a plus que la cité ne peut lui en reprendre."
+    }
+   },
+   {
     "id": "mittherbst-perdu",
     "perdue": true,
     "when": {
@@ -635,6 +762,30 @@
     "titre": "Maîtres de Mordheim",
     "sousTitre": {
      "texte": "La Fosse est à vous, et la cité avec elle."
+    }
+   },
+   {
+    "id": "reserve-pleine",
+    "when": {
+     "kind": "all",
+     "of": [
+      {
+       "kind": "coffre",
+       "objet": {
+        "id": "malepierre-brute"
+       },
+       "min": 75
+      },
+      {
+       "kind": "membresVivants",
+       "min": 1
+      }
+     ]
+    },
+    "pendantJours": 8,
+    "titre": "La malepierre est à vous",
+    "sousTitre": {
+     "texte": "Votre réserve est pleine, et personne n’a su vous la prendre."
     }
    },
    {
@@ -23880,6 +24031,34 @@
      "pos": {
       "x": 14,
       "y": 15
+     }
+    },
+    {
+     "id": "leonhardt-vogelsang",
+     "kind": "personnage",
+     "pos": {
+      "x": 10,
+      "y": 9
+     },
+     "label": "Leonhardt Vogelsang",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "artiste": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-pourpre"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "recruteur"
      }
     }
    ],
@@ -86763,41 +86942,14 @@
       "dalle",
       "herbe-morte",
       "pave",
-      "pave",
-      "pave",
-      "herbe-morte",
-      "herbe-morte",
-      "dalle",
-      "dalle",
-      "herbe-morte",
-      "dalle",
+      "eau-peu-profonde",
+      "eau-peu-profonde",
+      "eau-peu-profonde",
       "herbe-morte",
       "dalle",
       "dalle",
       "herbe-morte",
-      "herbe-morte",
-      "herbe-morte",
-      "herbe-morte",
-      "herbe-morte",
-      "herbe-morte",
-      "herbe-morte",
-      "herbe-morte",
-      "herbe-morte",
-      "herbe-morte",
-      "herbe-morte",
-      "herbe-morte",
-      "herbe-morte",
-      "herbe-morte",
-      "herbe-morte",
-      "herbe-morte",
-      "herbe-morte",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "herbe-morte",
+      "dalle",
       "herbe-morte",
       "dalle",
       "dalle",
@@ -86818,18 +86970,45 @@
       "herbe-morte",
       "herbe-morte",
       "herbe-morte",
-      "herbe-morte",
-      "herbe-morte",
-      "herbe-morte",
-      "herbe-morte",
-      "herbe-morte",
-      "dalle",
-      "dalle",
-      "herbe-morte",
-      "herbe-morte",
       "pave",
+      "pave",
+      "pave",
+      "pave",
+      "eau-peu-profonde",
+      "eau-peu-profonde",
+      "eau-peu-profonde",
+      "herbe-morte",
+      "dalle",
+      "dalle",
       "herbe-morte",
       "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "dalle",
+      "dalle",
+      "herbe-morte",
+      "herbe-morte",
+      "eau-peu-profonde",
+      "eau-peu-profonde",
+      "eau-peu-profonde",
       "herbe-morte",
       "dalle",
       "dalle",
@@ -90649,7 +90828,7 @@
      },
      "pos": {
       "x": 13,
-      "y": 12
+      "y": 11
      }
     },
     {
@@ -91413,7 +91592,7 @@
      },
      "pos": {
       "x": 12,
-      "y": 12
+      "y": 10
      }
     },
     {
@@ -109605,6 +109784,9 @@
       "dalle",
       "dalle",
       "dalle",
+      "eau-peu-profonde",
+      "eau-peu-profonde",
+      "eau-peu-profonde",
       "dalle",
       "dalle",
       "dalle",
@@ -109634,12 +109816,9 @@
       "dalle",
       "dalle",
       "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
+      "eau-peu-profonde",
+      "eau-peu-profonde",
+      "eau-peu-profonde",
       "dalle",
       "terre-corrompue",
       "terre-corrompue",
@@ -109669,9 +109848,9 @@
       "dalle",
       "dalle",
       "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
+      "eau-peu-profonde",
+      "eau-peu-profonde",
+      "eau-peu-profonde",
       "terre-corrompue",
       "terre-corrompue",
       "terre-corrompue",
@@ -114659,7 +114838,7 @@
       "id": "gravats"
      },
      "pos": {
-      "x": 14,
+      "x": 13,
       "y": 16
      }
     },
@@ -119948,13 +120127,13 @@
       "herbe-morte",
       "herbe-morte",
       "herbe-morte",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
       "herbe-morte",
       "herbe-morte",
       "dalle",
@@ -119981,11 +120160,11 @@
       "herbe-morte",
       "herbe-morte",
       "pierre",
-      "pierre",
-      "pierre",
-      "pierre",
-      "pierre",
-      "pierre",
+      "eau-peu-profonde",
+      "eau-peu-profonde",
+      "eau-peu-profonde",
+      "eau-peu-profonde",
+      "eau-peu-profonde",
       "pierre",
       "dalle",
       "dalle",
@@ -120012,13 +120191,13 @@
       "dalle",
       "dalle",
       "herbe-morte",
-      "pierre",
       "eau-noire",
+      "eau-peu-profonde",
+      "eau-peu-profonde",
+      "eau-peu-profonde",
+      "eau-peu-profonde",
+      "eau-peu-profonde",
       "eau-noire",
-      "eau-noire",
-      "eau-noire",
-      "eau-noire",
-      "pierre",
       "dalle",
       "dalle",
       "dalle",
@@ -124472,6 +124651,34 @@
       "x": 12,
       "y": 11
      }
+    },
+    {
+     "id": "sire-morrsfried",
+     "kind": "personnage",
+     "pos": {
+      "x": 11,
+      "y": 7
+     },
+     "label": "Sire Morrsfried",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "garde": 3
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-noir"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "recruteur"
+     }
     }
    ],
    "dialogues": [],
@@ -124524,14 +124731,14 @@
    },
    "effectZones": [
     {
-     "id": "lieu-bord-du-bassin",
-     "label": "Le bord du bassin",
+     "id": "lieu-bassin",
+     "label": "Le bassin",
      "area": {
       "kind": "rect",
-      "x": 15,
-      "y": 6,
-      "w": 3,
-      "h": 3
+      "x": 14,
+      "y": 8,
+      "w": 5,
+      "h": 2
      }
     },
     {
@@ -173871,6 +174078,34 @@
       "x": 10,
       "y": 12
      }
+    },
+    {
+     "id": "klaus-spatenbruch",
+     "kind": "personnage",
+     "pos": {
+      "x": 10,
+      "y": 8
+     },
+     "label": "Klaus Spatenbruch",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "villageois": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-brun"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "recruteur"
+     }
     }
    ],
    "dialogues": [],
@@ -199330,41 +199565,41 @@
       "herbe-morte",
       "terre-corrompue",
       "terre-corrompue",
+      "eau-peu-profonde",
+      "eau-peu-profonde",
+      "eau-peu-profonde",
+      "herbe-morte",
+      "herbe-morte",
+      "plancher",
+      "plancher",
+      "plancher",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "plancher",
+      "plancher",
+      "plancher",
+      "herbe-morte",
+      "herbe-morte",
       "terre-corrompue",
-      "terre-corrompue",
-      "herbe-morte",
-      "herbe-morte",
-      "herbe-morte",
-      "plancher",
-      "plancher",
-      "plancher",
-      "herbe-morte",
-      "herbe-morte",
-      "herbe-morte",
-      "herbe-morte",
-      "herbe-morte",
-      "herbe-morte",
-      "herbe-morte",
-      "herbe-morte",
-      "herbe-morte",
-      "herbe-morte",
-      "herbe-morte",
-      "herbe-morte",
-      "herbe-morte",
-      "herbe-morte",
-      "herbe-morte",
-      "herbe-morte",
-      "herbe-morte",
-      "herbe-morte",
-      "plancher",
-      "plancher",
-      "plancher",
-      "herbe-morte",
-      "herbe-morte",
-      "terre-corrompue",
-      "herbe-morte",
-      "herbe-morte",
-      "herbe-morte",
+      "eau-peu-profonde",
+      "eau-peu-profonde",
+      "eau-peu-profonde",
       "herbe-morte",
       "cendre",
       "plancher",
@@ -199394,9 +199629,9 @@
       "herbe-morte",
       "herbe-morte",
       "herbe-morte",
-      "herbe-morte",
-      "herbe-morte",
-      "herbe-morte",
+      "eau-peu-profonde",
+      "eau-peu-profonde",
+      "eau-peu-profonde",
       "herbe-morte",
       "herbe-morte",
       "plancher",
@@ -209919,6 +210154,34 @@
      },
      "etablissement": {
       "id": "empoisonneuse"
+     }
+    },
+    {
+     "id": "maitre-krempe",
+     "kind": "personnage",
+     "pos": {
+      "x": 5,
+      "y": 8
+     },
+     "label": "Maître Krempe",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "marchand": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-ocre"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "curiosites"
      }
     },
     {
@@ -238924,6 +239187,34 @@
       "x": 13,
       "y": 16
      }
+    },
+    {
+     "id": "vico-l-as",
+     "kind": "personnage",
+     "pos": {
+      "x": 6,
+      "y": 7
+     },
+     "label": "Vico l’As",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "archer": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-vert-sombre"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "recruteur"
+     }
     }
    ],
    "dialogues": [],
@@ -252481,9 +252772,9 @@
       "sol",
       "sol",
       "pave",
-      "pave",
-      "terre-corrompue",
-      "terre-corrompue",
+      "eau-peu-profonde",
+      "eau-peu-profonde",
+      "eau-peu-profonde",
       "terre-corrompue",
       "terre-corrompue",
       "terre-corrompue",
@@ -252513,9 +252804,9 @@
       "sol",
       "sol",
       "pave",
-      "pave",
-      "terre-corrompue",
-      "terre-corrompue",
+      "eau-peu-profonde",
+      "eau-peu-profonde",
+      "eau-peu-profonde",
       "terre-corrompue",
       "terre-corrompue",
       "terre-corrompue",
@@ -252545,9 +252836,9 @@
       "pave",
       "pave",
       "pave",
-      "pave",
-      "terre-corrompue",
-      "terre-corrompue",
+      "eau-peu-profonde",
+      "eau-peu-profonde",
+      "eau-peu-profonde",
       "terre-corrompue",
       "terre-corrompue",
       "terre-corrompue",
@@ -256248,8 +256539,8 @@
       "id": "detritus"
      },
      "pos": {
-      "x": 23,
-      "y": 12
+      "x": 22,
+      "y": 11
      }
     },
     {
@@ -256388,7 +256679,7 @@
       "id": "fissure-de-malepierre"
      },
      "pos": {
-      "x": 21,
+      "x": 20,
       "y": 12
      }
     },
@@ -257354,7 +257645,7 @@
      }
     },
     {
-     "id": "lieu-fontaine",
+     "id": "lieu-fontaine-du-marche",
      "label": "La fontaine",
      "area": {
       "kind": "rect",
@@ -283311,6 +283602,2964 @@
       "y": 75.15
      }
     ]
+   },
+   {
+    "id": "zone-porte-sud",
+    "label": "La porte Sud",
+    "chefLieu": {
+     "id": "porte-sud"
+    },
+    "contour": [
+     {
+      "x": 66.02,
+      "y": 72.58
+     },
+     {
+      "x": 61.58,
+      "y": 72.28
+     },
+     {
+      "x": 56.96,
+      "y": 71.98
+     },
+     {
+      "x": 52.51,
+      "y": 71.68
+     },
+     {
+      "x": 50.32,
+      "y": 71.46
+     },
+     {
+      "x": 50.64,
+      "y": 70.17
+     },
+     {
+      "x": 51.43,
+      "y": 67.66
+     },
+     {
+      "x": 52.25,
+      "y": 65.05
+     },
+     {
+      "x": 53.03,
+      "y": 62.55
+     },
+     {
+      "x": 54.43,
+      "y": 61.14
+     },
+     {
+      "x": 56.56,
+      "y": 60.71
+     },
+     {
+      "x": 58.78,
+      "y": 60.26
+     },
+     {
+      "x": 60.91,
+      "y": 59.84
+     },
+     {
+      "x": 62.72,
+      "y": 60.63
+     },
+     {
+      "x": 64.38,
+      "y": 62.73
+     },
+     {
+      "x": 66.11,
+      "y": 64.9
+     },
+     {
+      "x": 67.76,
+      "y": 66.99
+     },
+     {
+      "x": 68.53,
+      "y": 68.53
+     },
+     {
+      "x": 68.48,
+      "y": 69.64
+     },
+     {
+      "x": 68.42,
+      "y": 70.8
+     },
+     {
+      "x": 68.36,
+      "y": 71.91
+     },
+     {
+      "x": 68.24,
+      "y": 72.58
+     }
+    ]
+   },
+   {
+    "id": "zone-statue",
+    "label": "La statue de Gotthard",
+    "chefLieu": {
+     "id": "statue"
+    },
+    "contour": [
+     {
+      "x": 36.32,
+      "y": 5.95
+     },
+     {
+      "x": 37.89,
+      "y": 5.67
+     },
+     {
+      "x": 39.51,
+      "y": 5.38
+     },
+     {
+      "x": 41.08,
+      "y": 5.1
+     },
+     {
+      "x": 42.47,
+      "y": 4.98
+     },
+     {
+      "x": 43.81,
+      "y": 5
+     },
+     {
+      "x": 45.21,
+      "y": 5.03
+     },
+     {
+      "x": 46.55,
+      "y": 5.05
+     },
+     {
+      "x": 47.63,
+      "y": 6.33
+     },
+     {
+      "x": 48.55,
+      "y": 8.97
+     },
+     {
+      "x": 49.5,
+      "y": 11.71
+     },
+     {
+      "x": 50.42,
+      "y": 14.34
+     },
+     {
+      "x": 50.51,
+      "y": 16.2
+     },
+     {
+      "x": 49.78,
+      "y": 17.42
+     },
+     {
+      "x": 49.01,
+      "y": 18.7
+     },
+     {
+      "x": 48.28,
+      "y": 19.93
+     },
+     {
+      "x": 46.56,
+      "y": 19.64
+     },
+     {
+      "x": 43.69,
+      "y": 17.8
+     },
+     {
+      "x": 40.71,
+      "y": 15.89
+     },
+     {
+      "x": 37.85,
+      "y": 14.06
+     },
+     {
+      "x": 36.37,
+      "y": 12.33
+     },
+     {
+      "x": 36.14,
+      "y": 10.55
+     },
+     {
+      "x": 35.9,
+      "y": 8.71
+     },
+     {
+      "x": 35.68,
+      "y": 6.93
+     }
+    ]
+   },
+   {
+    "id": "zone-palais",
+    "label": "Le Palais Steinhardt",
+    "chefLieu": {
+     "id": "palais"
+    },
+    "contour": [
+     {
+      "x": 45.66,
+      "y": 40.36
+     },
+     {
+      "x": 44.4,
+      "y": 40.35
+     },
+     {
+      "x": 43.08,
+      "y": 40.33
+     },
+     {
+      "x": 41.82,
+      "y": 40.32
+     },
+     {
+      "x": 40.59,
+      "y": 39.54
+     },
+     {
+      "x": 39.29,
+      "y": 37.93
+     },
+     {
+      "x": 37.94,
+      "y": 36.26
+     },
+     {
+      "x": 36.64,
+      "y": 34.65
+     },
+     {
+      "x": 36.34,
+      "y": 33.05
+     },
+     {
+      "x": 37.01,
+      "y": 31.32
+     },
+     {
+      "x": 37.71,
+      "y": 29.53
+     },
+     {
+      "x": 38.38,
+      "y": 27.8
+     },
+     {
+      "x": 39.79,
+      "y": 26.47
+     },
+     {
+      "x": 42.06,
+      "y": 25.42
+     },
+     {
+      "x": 44.41,
+      "y": 24.33
+     },
+     {
+      "x": 46.68,
+      "y": 23.28
+     },
+     {
+      "x": 48.33,
+      "y": 23.56
+     },
+     {
+      "x": 49.49,
+      "y": 25.18
+     },
+     {
+      "x": 50.7,
+      "y": 26.86
+     },
+     {
+      "x": 51.87,
+      "y": 28.47
+     },
+     {
+      "x": 51.69,
+      "y": 30.58
+     },
+     {
+      "x": 50.15,
+      "y": 33.36
+     },
+     {
+      "x": 48.55,
+      "y": 36.25
+     },
+     {
+      "x": 47.01,
+      "y": 39.03
+     }
+    ]
+   },
+   {
+    "id": "zone-petit-moot",
+    "label": "Le Petit Moot",
+    "chefLieu": {
+     "id": "petit-moot"
+    },
+    "contour": [
+     {
+      "x": 81.04,
+      "y": 7.71
+     },
+     {
+      "x": 82.14,
+      "y": 8.34
+     },
+     {
+      "x": 83.28,
+      "y": 8.99
+     },
+     {
+      "x": 84.37,
+      "y": 9.62
+     },
+     {
+      "x": 85.11,
+      "y": 10.11
+     },
+     {
+      "x": 85.55,
+      "y": 10.51
+     },
+     {
+      "x": 86.02,
+      "y": 10.92
+     },
+     {
+      "x": 86.46,
+      "y": 11.32
+     },
+     {
+      "x": 87.06,
+      "y": 11.86
+     },
+     {
+      "x": 87.88,
+      "y": 12.6
+     },
+     {
+      "x": 88.73,
+      "y": 13.37
+     },
+     {
+      "x": 89.55,
+      "y": 14.11
+     },
+     {
+      "x": 89.98,
+      "y": 15.36
+     },
+     {
+      "x": 90.07,
+      "y": 17.24
+     },
+     {
+      "x": 90.16,
+      "y": 19.19
+     },
+     {
+      "x": 90.24,
+      "y": 21.07
+     },
+     {
+      "x": 89.21,
+      "y": 22.09
+     },
+     {
+      "x": 86.96,
+      "y": 22.33
+     },
+     {
+      "x": 84.63,
+      "y": 22.59
+     },
+     {
+      "x": 82.39,
+      "y": 22.83
+     },
+     {
+      "x": 80.7,
+      "y": 22.08
+     },
+     {
+      "x": 79.42,
+      "y": 20.27
+     },
+     {
+      "x": 78.09,
+      "y": 18.39
+     },
+     {
+      "x": 76.81,
+      "y": 16.58
+     },
+     {
+      "x": 76.71,
+      "y": 14.71
+     },
+     {
+      "x": 77.79,
+      "y": 12.64
+     },
+     {
+      "x": 78.91,
+      "y": 10.48
+     },
+     {
+      "x": 79.99,
+      "y": 8.41
+     }
+    ]
+   },
+   {
+    "id": "zone-quartier-riche",
+    "label": "Le Quartier Riche",
+    "chefLieu": {
+     "id": "quartier-riche"
+    },
+    "contour": [
+     {
+      "x": 37.7,
+      "y": 14.44
+     },
+     {
+      "x": 40.57,
+      "y": 16.28
+     },
+     {
+      "x": 43.55,
+      "y": 18.18
+     },
+     {
+      "x": 46.41,
+      "y": 20.02
+     },
+     {
+      "x": 47.77,
+      "y": 21.08
+     },
+     {
+      "x": 47.63,
+      "y": 21.86
+     },
+     {
+      "x": 46.44,
+      "y": 22.95
+     },
+     {
+      "x": 44.21,
+      "y": 23.99
+     },
+     {
+      "x": 41.88,
+      "y": 25.06
+     },
+     {
+      "x": 39.64,
+      "y": 26.1
+     },
+     {
+      "x": 37.59,
+      "y": 25.86
+     },
+     {
+      "x": 35.54,
+      "y": 24.34
+     },
+     {
+      "x": 33.42,
+      "y": 22.76
+     },
+     {
+      "x": 31.37,
+      "y": 21.23
+     },
+     {
+      "x": 31.1,
+      "y": 19.67
+     },
+     {
+      "x": 32.59,
+      "y": 17.93
+     },
+     {
+      "x": 34.13,
+      "y": 16.13
+     },
+     {
+      "x": 35.61,
+      "y": 14.39
+     }
+    ]
+   },
+   {
+    "id": "zone-horloge",
+    "label": "La tour de l’Horloge",
+    "chefLieu": {
+     "id": "horloge"
+    },
+    "contour": [
+     {
+      "x": 86.64,
+      "y": 68.59
+     },
+     {
+      "x": 86.26,
+      "y": 69.32
+     },
+     {
+      "x": 85.86,
+      "y": 70.09
+     },
+     {
+      "x": 85.47,
+      "y": 70.83
+     },
+     {
+      "x": 84.54,
+      "y": 71.45
+     },
+     {
+      "x": 82.99,
+      "y": 72.02
+     },
+     {
+      "x": 81.38,
+      "y": 72.6
+     },
+     {
+      "x": 79.83,
+      "y": 73.17
+     },
+     {
+      "x": 77.86,
+      "y": 73.36
+     },
+     {
+      "x": 75.31,
+      "y": 73.19
+     },
+     {
+      "x": 72.67,
+      "y": 73.02
+     },
+     {
+      "x": 70.12,
+      "y": 72.85
+     },
+     {
+      "x": 68.81,
+      "y": 72.64
+     },
+     {
+      "x": 68.76,
+      "y": 71.98
+     },
+     {
+      "x": 68.82,
+      "y": 70.85
+     },
+     {
+      "x": 68.88,
+      "y": 69.68
+     },
+     {
+      "x": 68.93,
+      "y": 68.56
+     },
+     {
+      "x": 69.81,
+      "y": 67.16
+     },
+     {
+      "x": 71.57,
+      "y": 65.38
+     },
+     {
+      "x": 73.41,
+      "y": 63.54
+     },
+     {
+      "x": 75.17,
+      "y": 61.76
+     },
+     {
+      "x": 77.31,
+      "y": 61.78
+     },
+     {
+      "x": 80.02,
+      "y": 63.62
+     },
+     {
+      "x": 82.83,
+      "y": 65.52
+     },
+     {
+      "x": 85.53,
+      "y": 67.36
+     }
+    ]
+   },
+   {
+    "id": "zone-executions",
+    "label": "La place des Exécutions",
+    "chefLieu": {
+     "id": "executions"
+    },
+    "contour": [
+     {
+      "x": 47.63,
+      "y": 54.48
+     },
+     {
+      "x": 45.23,
+      "y": 54.8
+     },
+     {
+      "x": 42.74,
+      "y": 55.14
+     },
+     {
+      "x": 40.35,
+      "y": 55.46
+     },
+     {
+      "x": 38.6,
+      "y": 55.1
+     },
+     {
+      "x": 37.35,
+      "y": 54.03
+     },
+     {
+      "x": 36.05,
+      "y": 52.92
+     },
+     {
+      "x": 34.79,
+      "y": 51.85
+     },
+     {
+      "x": 34.1,
+      "y": 51.04
+     },
+     {
+      "x": 34.88,
+      "y": 49.54
+     },
+     {
+      "x": 36.68,
+      "y": 47.03
+     },
+     {
+      "x": 38.55,
+      "y": 44.42
+     },
+     {
+      "x": 40.35,
+      "y": 41.92
+     },
+     {
+      "x": 41.83,
+      "y": 40.72
+     },
+     {
+      "x": 43.09,
+      "y": 40.73
+     },
+     {
+      "x": 44.41,
+      "y": 40.75
+     },
+     {
+      "x": 45.68,
+      "y": 40.76
+     },
+     {
+      "x": 46.93,
+      "y": 41.52
+     },
+     {
+      "x": 48.25,
+      "y": 43.1
+     },
+     {
+      "x": 49.62,
+      "y": 44.74
+     },
+     {
+      "x": 50.95,
+      "y": 46.32
+     },
+     {
+      "x": 51.24,
+      "y": 47.94
+     },
+     {
+      "x": 50.54,
+      "y": 49.76
+     },
+     {
+      "x": 49.81,
+      "y": 51.64
+     },
+     {
+      "x": 49.11,
+      "y": 53.45
+     }
+    ]
+   },
+   {
+    "id": "zone-quartier-pauvre",
+    "label": "Le Quartier Pauvre",
+    "chefLieu": {
+     "id": "quartier-pauvre"
+    },
+    "contour": [
+     {
+      "x": 74.96,
+      "y": 61.4
+     },
+     {
+      "x": 73.2,
+      "y": 63.17
+     },
+     {
+      "x": 71.38,
+      "y": 65.01
+     },
+     {
+      "x": 69.62,
+      "y": 66.78
+     },
+     {
+      "x": 68,
+      "y": 66.64
+     },
+     {
+      "x": 66.36,
+      "y": 64.58
+     },
+     {
+      "x": 64.66,
+      "y": 62.43
+     },
+     {
+      "x": 63.02,
+      "y": 60.37
+     },
+     {
+      "x": 62.51,
+      "y": 58.68
+     },
+     {
+      "x": 63.08,
+      "y": 57.24
+     },
+     {
+      "x": 63.67,
+      "y": 55.74
+     },
+     {
+      "x": 64.24,
+      "y": 54.29
+     },
+     {
+      "x": 64.92,
+      "y": 53.44
+     },
+     {
+      "x": 65.77,
+      "y": 53.1
+     },
+     {
+      "x": 66.64,
+      "y": 52.75
+     },
+     {
+      "x": 67.49,
+      "y": 52.42
+     },
+     {
+      "x": 68.92,
+      "y": 52.4
+     },
+     {
+      "x": 71.07,
+      "y": 52.69
+     },
+     {
+      "x": 73.31,
+      "y": 53
+     },
+     {
+      "x": 75.46,
+      "y": 53.29
+     },
+     {
+      "x": 76.41,
+      "y": 54.29
+     },
+     {
+      "x": 76.23,
+      "y": 56.07
+     },
+     {
+      "x": 76.05,
+      "y": 57.92
+     },
+     {
+      "x": 75.88,
+      "y": 59.7
+     }
+    ]
+   },
+   {
+    "id": "zone-quais",
+    "label": "Les Quais",
+    "chefLieu": {
+     "id": "quais"
+    },
+    "contour": [
+     {
+      "x": 66.64,
+      "y": 18.6
+     },
+     {
+      "x": 66.53,
+      "y": 19.76
+     },
+     {
+      "x": 66.41,
+      "y": 20.97
+     },
+     {
+      "x": 66.3,
+      "y": 22.13
+     },
+     {
+      "x": 64.67,
+      "y": 23.46
+     },
+     {
+      "x": 61.39,
+      "y": 25.07
+     },
+     {
+      "x": 57.97,
+      "y": 26.75
+     },
+     {
+      "x": 54.68,
+      "y": 28.36
+     },
+     {
+      "x": 52.94,
+      "y": 29.09
+     },
+     {
+      "x": 52.23,
+      "y": 28.29
+     },
+     {
+      "x": 51.08,
+      "y": 26.7
+     },
+     {
+      "x": 49.88,
+      "y": 25.04
+     },
+     {
+      "x": 48.73,
+      "y": 23.44
+     },
+     {
+      "x": 48.13,
+      "y": 22.4
+     },
+     {
+      "x": 48.13,
+      "y": 21.49
+     },
+     {
+      "x": 48.55,
+      "y": 20.25
+     },
+     {
+      "x": 49.31,
+      "y": 18.99
+     },
+     {
+      "x": 50.09,
+      "y": 17.68
+     },
+     {
+      "x": 50.84,
+      "y": 16.41
+     },
+     {
+      "x": 52.54,
+      "y": 15.51
+     },
+     {
+      "x": 55.32,
+      "y": 14.88
+     },
+     {
+      "x": 58.22,
+      "y": 14.23
+     },
+     {
+      "x": 61,
+      "y": 13.61
+     },
+     {
+      "x": 62.86,
+      "y": 13.88
+     },
+     {
+      "x": 63.95,
+      "y": 15.06
+     },
+     {
+      "x": 65.08,
+      "y": 16.29
+     },
+     {
+      "x": 66.17,
+      "y": 17.47
+     }
+    ]
+   },
+   {
+    "id": "zone-manoir-des-sorciers",
+    "label": "Le Manoir des Sorciers",
+    "chefLieu": {
+     "id": "manoir-des-sorciers"
+    },
+    "contour": [
+     {
+      "x": 90.24,
+      "y": 54.87
+     },
+     {
+      "x": 90.16,
+      "y": 55.54
+     },
+     {
+      "x": 89.99,
+      "y": 56.88
+     },
+     {
+      "x": 89.81,
+      "y": 58.26
+     },
+     {
+      "x": 89.64,
+      "y": 59.6
+     },
+     {
+      "x": 89.4,
+      "y": 60.88
+     },
+     {
+      "x": 89.06,
+      "y": 62.23
+     },
+     {
+      "x": 88.7,
+      "y": 63.62
+     },
+     {
+      "x": 88.36,
+      "y": 64.97
+     },
+     {
+      "x": 88.06,
+      "y": 65.88
+     },
+     {
+      "x": 87.76,
+      "y": 66.45
+     },
+     {
+      "x": 87.45,
+      "y": 67.04
+     },
+     {
+      "x": 87.16,
+      "y": 67.61
+     },
+     {
+      "x": 85.72,
+      "y": 67
+     },
+     {
+      "x": 83.01,
+      "y": 65.17
+     },
+     {
+      "x": 80.2,
+      "y": 63.26
+     },
+     {
+      "x": 77.5,
+      "y": 61.43
+     },
+     {
+      "x": 76.29,
+      "y": 59.68
+     },
+     {
+      "x": 76.46,
+      "y": 57.89
+     },
+     {
+      "x": 76.64,
+      "y": 56.02
+     },
+     {
+      "x": 76.82,
+      "y": 54.23
+     },
+     {
+      "x": 77.44,
+      "y": 52.9
+     },
+     {
+      "x": 79.46,
+      "y": 52.73
+     },
+     {
+      "x": 82.52,
+      "y": 53.33
+     },
+     {
+      "x": 85.71,
+      "y": 53.95
+     },
+     {
+      "x": 88.78,
+      "y": 54.55
+     }
+    ]
+   },
+   {
+    "id": "zone-receleurs",
+    "label": "L’Allée des Receleurs",
+    "chefLieu": {
+     "id": "receleurs"
+    },
+    "contour": [
+     {
+      "x": 76.49,
+      "y": 16.82
+     },
+     {
+      "x": 77.76,
+      "y": 18.62
+     },
+     {
+      "x": 79.09,
+      "y": 20.5
+     },
+     {
+      "x": 80.37,
+      "y": 22.3
+     },
+     {
+      "x": 80.68,
+      "y": 23.68
+     },
+     {
+      "x": 80.04,
+      "y": 24.74
+     },
+     {
+      "x": 79.39,
+      "y": 25.85
+     },
+     {
+      "x": 78.75,
+      "y": 26.91
+     },
+     {
+      "x": 77.39,
+      "y": 27.46
+     },
+     {
+      "x": 75.17,
+      "y": 27.55
+     },
+     {
+      "x": 72.87,
+      "y": 27.64
+     },
+     {
+      "x": 70.66,
+      "y": 27.73
+     },
+     {
+      "x": 69.24,
+      "y": 27.17
+     },
+     {
+      "x": 68.5,
+      "y": 25.92
+     },
+     {
+      "x": 67.74,
+      "y": 24.62
+     },
+     {
+      "x": 67,
+      "y": 23.37
+     },
+     {
+      "x": 66.7,
+      "y": 22.21
+     },
+     {
+      "x": 66.81,
+      "y": 21.05
+     },
+     {
+      "x": 66.92,
+      "y": 19.85
+     },
+     {
+      "x": 67.03,
+      "y": 18.69
+     },
+     {
+      "x": 68.14,
+      "y": 17.87
+     },
+     {
+      "x": 70.34,
+      "y": 17.32
+     },
+     {
+      "x": 72.62,
+      "y": 16.76
+     },
+     {
+      "x": 74.82,
+      "y": 16.21
+     }
+    ]
+   },
+   {
+    "id": "zone-porte-riviere",
+    "label": "La porte de la Rivière",
+    "chefLieu": {
+     "id": "porte-riviere"
+    },
+    "contour": [
+     {
+      "x": 49.55,
+      "y": 5.1
+     },
+     {
+      "x": 53.58,
+      "y": 5.18
+     },
+     {
+      "x": 57.76,
+      "y": 5.25
+     },
+     {
+      "x": 61.79,
+      "y": 5.32
+     },
+     {
+      "x": 63.55,
+      "y": 6.26
+     },
+     {
+      "x": 63.17,
+      "y": 8.15
+     },
+     {
+      "x": 62.79,
+      "y": 10.12
+     },
+     {
+      "x": 62.41,
+      "y": 12.02
+     },
+     {
+      "x": 60.91,
+      "y": 13.22
+     },
+     {
+      "x": 58.16,
+      "y": 13.84
+     },
+     {
+      "x": 55.29,
+      "y": 14.48
+     },
+     {
+      "x": 52.53,
+      "y": 15.1
+     },
+     {
+      "x": 50.78,
+      "y": 14.16
+     },
+     {
+      "x": 49.88,
+      "y": 11.58
+     },
+     {
+      "x": 48.95,
+      "y": 8.89
+     },
+     {
+      "x": 48.05,
+      "y": 6.31
+     }
+    ]
+   },
+   {
+    "id": "zone-quartier-nain",
+    "label": "Le Quartier Nain",
+    "chefLieu": {
+     "id": "quartier-nain"
+    },
+    "contour": [
+     {
+      "x": 18.4,
+      "y": 32.44
+     },
+     {
+      "x": 18.67,
+      "y": 31.92
+     },
+     {
+      "x": 19.39,
+      "y": 31.67
+     },
+     {
+      "x": 20.51,
+      "y": 31.57
+     },
+     {
+      "x": 21.89,
+      "y": 31.99
+     },
+     {
+      "x": 23.43,
+      "y": 32.88
+     },
+     {
+      "x": 25.03,
+      "y": 33.8
+     },
+     {
+      "x": 26.56,
+      "y": 34.69
+     },
+     {
+      "x": 27.4,
+      "y": 36.56
+     },
+     {
+      "x": 27.61,
+      "y": 39.57
+     },
+     {
+      "x": 27.83,
+      "y": 42.7
+     },
+     {
+      "x": 28.04,
+      "y": 45.71
+     },
+     {
+      "x": 27.01,
+      "y": 47.31
+     },
+     {
+      "x": 24.66,
+      "y": 47.63
+     },
+     {
+      "x": 22.21,
+      "y": 47.96
+     },
+     {
+      "x": 19.86,
+      "y": 48.28
+     },
+     {
+      "x": 18.68,
+      "y": 46.56
+     },
+     {
+      "x": 18.59,
+      "y": 42.65
+     },
+     {
+      "x": 18.49,
+      "y": 38.59
+     },
+     {
+      "x": 18.4,
+      "y": 34.69
+     }
+    ]
+   },
+   {
+    "id": "zone-temple-de-morr",
+    "label": "Le Temple de Morr",
+    "chefLieu": {
+     "id": "temple-de-morr"
+    },
+    "contour": [
+     {
+      "x": 52.66,
+      "y": 62.41
+     },
+     {
+      "x": 51.87,
+      "y": 64.93
+     },
+     {
+      "x": 51.05,
+      "y": 67.55
+     },
+     {
+      "x": 50.26,
+      "y": 70.07
+     },
+     {
+      "x": 49.72,
+      "y": 71.38
+     },
+     {
+      "x": 48.35,
+      "y": 71.41
+     },
+     {
+      "x": 45.84,
+      "y": 71.24
+     },
+     {
+      "x": 43.23,
+      "y": 71.07
+     },
+     {
+      "x": 40.71,
+      "y": 70.9
+     },
+     {
+      "x": 38.99,
+      "y": 70.48
+     },
+     {
+      "x": 38.57,
+      "y": 68.43
+     },
+     {
+      "x": 38.79,
+      "y": 64.9
+     },
+     {
+      "x": 39.01,
+      "y": 61.23
+     },
+     {
+      "x": 39.23,
+      "y": 57.7
+     },
+     {
+      "x": 40.47,
+      "y": 55.85
+     },
+     {
+      "x": 42.84,
+      "y": 55.53
+     },
+     {
+      "x": 45.31,
+      "y": 55.19
+     },
+     {
+      "x": 47.68,
+      "y": 54.87
+     },
+     {
+      "x": 49.33,
+      "y": 55.5
+     },
+     {
+      "x": 50.38,
+      "y": 57.12
+     },
+     {
+      "x": 51.48,
+      "y": 58.8
+     },
+     {
+      "x": 52.53,
+      "y": 60.42
+     }
+    ]
+   },
+   {
+    "id": "zone-temple-de-sigmar",
+    "label": "Le Temple de Sigmar",
+    "chefLieu": {
+     "id": "temple-de-sigmar"
+    },
+    "contour": [
+     {
+      "x": 90.35,
+      "y": 23.48
+     },
+     {
+      "x": 90.46,
+      "y": 25.78
+     },
+     {
+      "x": 90.56,
+      "y": 28.17
+     },
+     {
+      "x": 90.67,
+      "y": 30.48
+     },
+     {
+      "x": 90.72,
+      "y": 31.99
+     },
+     {
+      "x": 90.71,
+      "y": 32.84
+     },
+     {
+      "x": 90.7,
+      "y": 33.73
+     },
+     {
+      "x": 90.69,
+      "y": 34.58
+     },
+     {
+      "x": 89.45,
+      "y": 34.67
+     },
+     {
+      "x": 86.87,
+      "y": 34
+     },
+     {
+      "x": 84.19,
+      "y": 33.31
+     },
+     {
+      "x": 81.61,
+      "y": 32.64
+     },
+     {
+      "x": 80.18,
+      "y": 31.75
+     },
+     {
+      "x": 79.78,
+      "y": 30.58
+     },
+     {
+      "x": 79.37,
+      "y": 29.37
+     },
+     {
+      "x": 78.97,
+      "y": 28.2
+     },
+     {
+      "x": 79.09,
+      "y": 27.12
+     },
+     {
+      "x": 79.73,
+      "y": 26.05
+     },
+     {
+      "x": 80.39,
+      "y": 24.94
+     },
+     {
+      "x": 81.03,
+      "y": 23.86
+     },
+     {
+      "x": 82.41,
+      "y": 23.23
+     },
+     {
+      "x": 84.65,
+      "y": 22.99
+     },
+     {
+      "x": 86.98,
+      "y": 22.73
+     },
+     {
+      "x": 89.23,
+      "y": 22.49
+     }
+    ]
+   },
+   {
+    "id": "zone-jardins",
+    "label": "Les Jardins du Souvenir",
+    "chefLieu": {
+     "id": "jardins"
+    },
+    "contour": [
+     {
+      "x": 31.17,
+      "y": 21.58
+     },
+     {
+      "x": 33.2,
+      "y": 23.09
+     },
+     {
+      "x": 35.3,
+      "y": 24.66
+     },
+     {
+      "x": 37.33,
+      "y": 26.17
+     },
+     {
+      "x": 37.99,
+      "y": 27.72
+     },
+     {
+      "x": 37.32,
+      "y": 29.42
+     },
+     {
+      "x": 36.63,
+      "y": 31.2
+     },
+     {
+      "x": 35.97,
+      "y": 32.91
+     },
+     {
+      "x": 34.67,
+      "y": 33.86
+     },
+     {
+      "x": 32.64,
+      "y": 34.12
+     },
+     {
+      "x": 30.53,
+      "y": 34.4
+     },
+     {
+      "x": 28.51,
+      "y": 34.66
+     },
+     {
+      "x": 26.81,
+      "y": 34.37
+     },
+     {
+      "x": 25.3,
+      "y": 33.5
+     },
+     {
+      "x": 23.74,
+      "y": 32.6
+     },
+     {
+      "x": 22.24,
+      "y": 31.73
+     },
+     {
+      "x": 22.55,
+      "y": 30.06
+     },
+     {
+      "x": 24.72,
+      "y": 27.44
+     },
+     {
+      "x": 26.98,
+      "y": 24.72
+     },
+     {
+      "x": 29.15,
+      "y": 22.11
+     }
+    ]
+   },
+   {
+    "id": "zone-artisans",
+    "label": "Le Quartier des Artisans",
+    "chefLieu": {
+     "id": "artisans"
+    },
+    "contour": [
+     {
+      "x": 36.32,
+      "y": 34.89
+     },
+     {
+      "x": 37.61,
+      "y": 36.49
+     },
+     {
+      "x": 38.96,
+      "y": 38.15
+     },
+     {
+      "x": 40.24,
+      "y": 39.75
+     },
+     {
+      "x": 40.01,
+      "y": 41.71
+     },
+     {
+      "x": 38.23,
+      "y": 44.19
+     },
+     {
+      "x": 36.37,
+      "y": 46.77
+     },
+     {
+      "x": 34.59,
+      "y": 49.24
+     },
+     {
+      "x": 33.12,
+      "y": 50.05
+     },
+     {
+      "x": 31.82,
+      "y": 49.24
+     },
+     {
+      "x": 30.47,
+      "y": 48.4
+     },
+     {
+      "x": 29.17,
+      "y": 47.59
+     },
+     {
+      "x": 28.45,
+      "y": 45.76
+     },
+     {
+      "x": 28.24,
+      "y": 42.75
+     },
+     {
+      "x": 28.02,
+      "y": 39.63
+     },
+     {
+      "x": 27.8,
+      "y": 36.62
+     },
+     {
+      "x": 28.66,
+      "y": 35.05
+     },
+     {
+      "x": 30.66,
+      "y": 34.78
+     },
+     {
+      "x": 32.74,
+      "y": 34.51
+     },
+     {
+      "x": 34.74,
+      "y": 34.25
+     }
+    ]
+   },
+   {
+    "id": "zone-baraquements",
+    "label": "Les Baraquements",
+    "chefLieu": {
+     "id": "baraquements"
+    },
+    "contour": [
+     {
+      "x": 22.77,
+      "y": 12.42
+     },
+     {
+      "x": 23.56,
+      "y": 11.12
+     },
+     {
+      "x": 24.38,
+      "y": 9.78
+     },
+     {
+      "x": 25.16,
+      "y": 8.48
+     },
+     {
+      "x": 26.7,
+      "y": 7.65
+     },
+     {
+      "x": 29.1,
+      "y": 7.23
+     },
+     {
+      "x": 31.61,
+      "y": 6.78
+     },
+     {
+      "x": 34.02,
+      "y": 6.36
+     },
+     {
+      "x": 35.28,
+      "y": 7
+     },
+     {
+      "x": 35.51,
+      "y": 8.77
+     },
+     {
+      "x": 35.74,
+      "y": 10.61
+     },
+     {
+      "x": 35.97,
+      "y": 12.38
+     },
+     {
+      "x": 35.37,
+      "y": 14.07
+     },
+     {
+      "x": 33.88,
+      "y": 15.81
+     },
+     {
+      "x": 32.33,
+      "y": 17.62
+     },
+     {
+      "x": 30.85,
+      "y": 19.35
+     },
+     {
+      "x": 29.2,
+      "y": 19.33
+     },
+     {
+      "x": 27.27,
+      "y": 17.54
+     },
+     {
+      "x": 25.26,
+      "y": 15.69
+     },
+     {
+      "x": 23.32,
+      "y": 13.9
+     }
+    ]
+   },
+   {
+    "id": "zone-geoles",
+    "label": "Les Geôles",
+    "chefLieu": {
+     "id": "geoles"
+    },
+    "contour": [
+     {
+      "x": 33.71,
+      "y": 51.12
+     },
+     {
+      "x": 32.69,
+      "y": 52.67
+     },
+     {
+      "x": 30.38,
+      "y": 55.29
+     },
+     {
+      "x": 27.98,
+      "y": 58.03
+     },
+     {
+      "x": 25.68,
+      "y": 60.65
+     },
+     {
+      "x": 24.5,
+      "y": 61.78
+     },
+     {
+      "x": 24.3,
+      "y": 61.4
+     },
+     {
+      "x": 24.02,
+      "y": 60.87
+     },
+     {
+      "x": 23.73,
+      "y": 60.32
+     },
+     {
+      "x": 23.45,
+      "y": 59.79
+     },
+     {
+      "x": 23.14,
+      "y": 59.2
+     },
+     {
+      "x": 22.78,
+      "y": 58.5
+     },
+     {
+      "x": 22.39,
+      "y": 57.78
+     },
+     {
+      "x": 22.03,
+      "y": 57.08
+     },
+     {
+      "x": 21.48,
+      "y": 55.87
+     },
+     {
+      "x": 20.7,
+      "y": 54.07
+     },
+     {
+      "x": 19.9,
+      "y": 52.19
+     },
+     {
+      "x": 19.12,
+      "y": 50.39
+     },
+     {
+      "x": 18.74,
+      "y": 49.18
+     },
+     {
+      "x": 19.88,
+      "y": 48.68
+     },
+     {
+      "x": 22.28,
+      "y": 48.35
+     },
+     {
+      "x": 24.77,
+      "y": 48.02
+     },
+     {
+      "x": 27.16,
+      "y": 47.69
+     },
+     {
+      "x": 28.95,
+      "y": 47.93
+     },
+     {
+      "x": 30.28,
+      "y": 48.75
+     },
+     {
+      "x": 31.66,
+      "y": 49.61
+     },
+     {
+      "x": 32.98,
+      "y": 50.44
+     }
+    ]
+   },
+   {
+    "id": "zone-marche",
+    "label": "La place du Marché",
+    "chefLieu": {
+     "id": "marche"
+    },
+    "contour": [
+     {
+      "x": 67.63,
+      "y": 36.43
+     },
+     {
+      "x": 68.21,
+      "y": 34.08
+     },
+     {
+      "x": 68.8,
+      "y": 31.64
+     },
+     {
+      "x": 69.37,
+      "y": 29.3
+     },
+     {
+      "x": 70.7,
+      "y": 28.13
+     },
+     {
+      "x": 72.89,
+      "y": 28.04
+     },
+     {
+      "x": 75.18,
+      "y": 27.95
+     },
+     {
+      "x": 77.37,
+      "y": 27.86
+     },
+     {
+      "x": 78.61,
+      "y": 28.38
+     },
+     {
+      "x": 79.01,
+      "y": 29.54
+     },
+     {
+      "x": 79.41,
+      "y": 30.74
+     },
+     {
+      "x": 79.81,
+      "y": 31.9
+     },
+     {
+      "x": 79.45,
+      "y": 33.34
+     },
+     {
+      "x": 78.3,
+      "y": 35.17
+     },
+     {
+      "x": 77.11,
+      "y": 37.08
+     },
+     {
+      "x": 75.96,
+      "y": 38.92
+     },
+     {
+      "x": 74.47,
+      "y": 39.55
+     },
+     {
+      "x": 72.51,
+      "y": 39.02
+     },
+     {
+      "x": 70.46,
+      "y": 38.48
+     },
+     {
+      "x": 68.5,
+      "y": 37.95
+     },
+     {
+      "x": 67.46,
+      "y": 37.63
+     }
+    ]
+   },
+   {
+    "id": "zone-roc",
+    "label": "Le Roc de Sigmar",
+    "chefLieu": {
+     "id": "roc"
+    },
+    "contour": [
+     {
+      "x": 60.84,
+      "y": 59.44
+     },
+     {
+      "x": 58.71,
+      "y": 59.87
+     },
+     {
+      "x": 56.5,
+      "y": 60.31
+     },
+     {
+      "x": 54.37,
+      "y": 60.74
+     },
+     {
+      "x": 52.85,
+      "y": 60.17
+     },
+     {
+      "x": 51.79,
+      "y": 58.56
+     },
+     {
+      "x": 50.7,
+      "y": 56.87
+     },
+     {
+      "x": 49.65,
+      "y": 55.26
+     },
+     {
+      "x": 49.48,
+      "y": 53.61
+     },
+     {
+      "x": 50.18,
+      "y": 51.79
+     },
+     {
+      "x": 50.91,
+      "y": 49.9
+     },
+     {
+      "x": 51.62,
+      "y": 48.09
+     },
+     {
+      "x": 52.51,
+      "y": 47.13
+     },
+     {
+      "x": 53.68,
+      "y": 46.94
+     },
+     {
+      "x": 54.9,
+      "y": 46.75
+     },
+     {
+      "x": 56.06,
+      "y": 46.57
+     },
+     {
+      "x": 57.53,
+      "y": 47.32
+     },
+     {
+      "x": 59.4,
+      "y": 49.08
+     },
+     {
+      "x": 61.35,
+      "y": 50.9
+     },
+     {
+      "x": 63.23,
+      "y": 52.66
+     },
+     {
+      "x": 63.86,
+      "y": 54.19
+     },
+     {
+      "x": 63.29,
+      "y": 55.62
+     },
+     {
+      "x": 62.7,
+      "y": 57.11
+     },
+     {
+      "x": 62.13,
+      "y": 58.55
+     }
+    ]
+   },
+   {
+    "id": "zone-marchands",
+    "label": "Le Quartier des Marchands",
+    "chefLieu": {
+     "id": "marchands"
+    },
+    "contour": [
+     {
+      "x": 55.03,
+      "y": 28.63
+     },
+     {
+      "x": 58.25,
+      "y": 27.05
+     },
+     {
+      "x": 61.6,
+      "y": 25.41
+     },
+     {
+      "x": 64.82,
+      "y": 23.83
+     },
+     {
+      "x": 66.71,
+      "y": 23.67
+     },
+     {
+      "x": 67.44,
+      "y": 24.9
+     },
+     {
+      "x": 68.19,
+      "y": 26.19
+     },
+     {
+      "x": 68.92,
+      "y": 27.42
+     },
+     {
+      "x": 69,
+      "y": 29.14
+     },
+     {
+      "x": 68.42,
+      "y": 31.5
+     },
+     {
+      "x": 67.82,
+      "y": 33.96
+     },
+     {
+      "x": 67.25,
+      "y": 36.31
+     },
+     {
+      "x": 66.51,
+      "y": 37.49
+     },
+     {
+      "x": 65.54,
+      "y": 37.58
+     },
+     {
+      "x": 64.53,
+      "y": 37.68
+     },
+     {
+      "x": 63.56,
+      "y": 37.77
+     },
+     {
+      "x": 61.94,
+      "y": 36.8
+     },
+     {
+      "x": 59.54,
+      "y": 34.7
+     },
+     {
+      "x": 57.04,
+      "y": 32.51
+     },
+     {
+      "x": 54.64,
+      "y": 30.4
+     }
+    ]
+   },
+   {
+    "id": "zone-cimetiere",
+    "label": "Saint-Voller",
+    "chefLieu": {
+     "id": "cimetiere"
+    },
+    "contour": [
+     {
+      "x": 36.89,
+      "y": 69.98
+     },
+     {
+      "x": 35.26,
+      "y": 69.21
+     },
+     {
+      "x": 33.57,
+      "y": 68.4
+     },
+     {
+      "x": 31.94,
+      "y": 67.63
+     },
+     {
+      "x": 30.49,
+      "y": 66.84
+     },
+     {
+      "x": 29.08,
+      "y": 65.96
+     },
+     {
+      "x": 27.62,
+      "y": 65.05
+     },
+     {
+      "x": 26.21,
+      "y": 64.17
+     },
+     {
+      "x": 25.45,
+      "y": 63.58
+     },
+     {
+      "x": 25.26,
+      "y": 63.21
+     },
+     {
+      "x": 25.05,
+      "y": 62.83
+     },
+     {
+      "x": 24.86,
+      "y": 62.47
+     },
+     {
+      "x": 25.88,
+      "y": 61.03
+     },
+     {
+      "x": 28.2,
+      "y": 58.39
+     },
+     {
+      "x": 30.61,
+      "y": 55.64
+     },
+     {
+      "x": 32.93,
+      "y": 53
+     },
+     {
+      "x": 34.63,
+      "y": 52.23
+     },
+     {
+      "x": 35.85,
+      "y": 53.28
+     },
+     {
+      "x": 37.12,
+      "y": 54.37
+     },
+     {
+      "x": 38.35,
+      "y": 55.41
+     },
+     {
+      "x": 38.83,
+      "y": 57.61
+     },
+     {
+      "x": 38.61,
+      "y": 61.15
+     },
+     {
+      "x": 38.39,
+      "y": 64.84
+     },
+     {
+      "x": 38.17,
+      "y": 68.38
+     },
+     {
+      "x": 37.87,
+      "y": 70.21
+     }
+    ]
+   },
+   {
+    "id": "zone-fosse",
+    "label": "La Fosse",
+    "chefLieu": {
+     "id": "fosse"
+    },
+    "contour": [
+     {
+      "x": 77.19,
+      "y": 52.59
+     },
+     {
+      "x": 75.62,
+      "y": 52.91
+     },
+     {
+      "x": 73.47,
+      "y": 52.62
+     },
+     {
+      "x": 71.24,
+      "y": 52.31
+     },
+     {
+      "x": 69.09,
+      "y": 52.02
+     },
+     {
+      "x": 68.02,
+      "y": 50.23
+     },
+     {
+      "x": 67.92,
+      "y": 46.8
+     },
+     {
+      "x": 67.82,
+      "y": 43.23
+     },
+     {
+      "x": 67.72,
+      "y": 39.79
+     },
+     {
+      "x": 68.6,
+      "y": 38.39
+     },
+     {
+      "x": 70.53,
+      "y": 38.91
+     },
+     {
+      "x": 72.53,
+      "y": 39.44
+     },
+     {
+      "x": 74.46,
+      "y": 39.96
+     },
+     {
+      "x": 75.72,
+      "y": 40.66
+     },
+     {
+      "x": 76.43,
+      "y": 41.62
+     },
+     {
+      "x": 77.17,
+      "y": 42.62
+     },
+     {
+      "x": 77.87,
+      "y": 43.57
+     },
+     {
+      "x": 78.16,
+      "y": 45.01
+     },
+     {
+      "x": 78.04,
+      "y": 47.03
+     },
+     {
+      "x": 77.91,
+      "y": 49.14
+     },
+     {
+      "x": 77.79,
+      "y": 51.16
+     }
+    ]
+   },
+   {
+    "id": "zone-porte-est",
+    "label": "La porte Est",
+    "chefLieu": {
+     "id": "porte-est"
+    },
+    "contour": [
+     {
+      "x": 90.63,
+      "y": 41.82
+     },
+     {
+      "x": 90.6,
+      "y": 44.88
+     },
+     {
+      "x": 90.57,
+      "y": 48.07
+     },
+     {
+      "x": 90.54,
+      "y": 51.14
+     },
+     {
+      "x": 90.5,
+      "y": 52.83
+     },
+     {
+      "x": 90.44,
+      "y": 53.29
+     },
+     {
+      "x": 90.38,
+      "y": 53.77
+     },
+     {
+      "x": 90.33,
+      "y": 54.22
+     },
+     {
+      "x": 88.84,
+      "y": 54.16
+     },
+     {
+      "x": 85.8,
+      "y": 53.56
+     },
+     {
+      "x": 82.64,
+      "y": 52.95
+     },
+     {
+      "x": 79.6,
+      "y": 52.35
+     },
+     {
+      "x": 78.2,
+      "y": 51.11
+     },
+     {
+      "x": 78.31,
+      "y": 49.13
+     },
+     {
+      "x": 78.43,
+      "y": 47.06
+     },
+     {
+      "x": 78.55,
+      "y": 45.08
+     },
+     {
+      "x": 80.05,
+      "y": 43.67
+     },
+     {
+      "x": 83.06,
+      "y": 42.72
+     },
+     {
+      "x": 86.19,
+      "y": 41.74
+     },
+     {
+      "x": 89.2,
+      "y": 40.8
+     }
+    ]
+   },
+   {
+    "id": "zone-porte-ouest",
+    "label": "La porte Ouest",
+    "chefLieu": {
+     "id": "porte-ouest"
+    },
+    "contour": [
+     {
+      "x": 18.72,
+      "y": 29.15
+     },
+     {
+      "x": 19.06,
+      "y": 25.74
+     },
+     {
+      "x": 19.41,
+      "y": 22.19
+     },
+     {
+      "x": 19.75,
+      "y": 18.78
+     },
+     {
+      "x": 20.18,
+      "y": 16.69
+     },
+     {
+      "x": 20.75,
+      "y": 15.75
+     },
+     {
+      "x": 21.34,
+      "y": 14.78
+     },
+     {
+      "x": 21.91,
+      "y": 13.84
+     },
+     {
+      "x": 23.11,
+      "y": 14.25
+     },
+     {
+      "x": 25.05,
+      "y": 16.04
+     },
+     {
+      "x": 27.06,
+      "y": 17.9
+     },
+     {
+      "x": 29,
+      "y": 19.69
+     },
+     {
+      "x": 28.87,
+      "y": 21.82
+     },
+     {
+      "x": 26.67,
+      "y": 24.47
+     },
+     {
+      "x": 24.38,
+      "y": 27.24
+     },
+     {
+      "x": 22.17,
+      "y": 29.89
+     },
+     {
+      "x": 20.52,
+      "y": 31.17
+     },
+     {
+      "x": 19.36,
+      "y": 31.06
+     },
+     {
+      "x": 18.67,
+      "y": 30.87
+     }
+    ]
+   },
+   {
+    "id": "zone-amphitheatre",
+    "label": "L’Amphithéâtre",
+    "chefLieu": {
+     "id": "amphitheatre"
+    },
+    "contour": [
+     {
+      "x": 67.27,
+      "y": 52.07
+     },
+     {
+      "x": 66.46,
+      "y": 52.4
+     },
+     {
+      "x": 65.61,
+      "y": 52.74
+     },
+     {
+      "x": 64.8,
+      "y": 53.06
+     },
+     {
+      "x": 63.51,
+      "y": 52.38
+     },
+     {
+      "x": 61.65,
+      "y": 50.64
+     },
+     {
+      "x": 59.72,
+      "y": 48.82
+     },
+     {
+      "x": 57.85,
+      "y": 47.08
+     },
+     {
+      "x": 57.7,
+      "y": 45.28
+     },
+     {
+      "x": 59.25,
+      "y": 43.27
+     },
+     {
+      "x": 60.85,
+      "y": 41.18
+     },
+     {
+      "x": 62.4,
+      "y": 39.17
+     },
+     {
+      "x": 63.61,
+      "y": 38.17
+     },
+     {
+      "x": 64.59,
+      "y": 38.07
+     },
+     {
+      "x": 65.62,
+      "y": 37.98
+     },
+     {
+      "x": 66.6,
+      "y": 37.88
+     },
+     {
+      "x": 67.17,
+      "y": 37.91
+     },
+     {
+      "x": 67.32,
+      "y": 39.66
+     },
+     {
+      "x": 67.42,
+      "y": 43.14
+     },
+     {
+      "x": 67.52,
+      "y": 46.76
+     },
+     {
+      "x": 67.62,
+      "y": 50.25
+     }
+    ]
+   },
+   {
+    "id": "zone-pont",
+    "label": "Le Pont du Milieu",
+    "chefLieu": {
+     "id": "pont"
+    },
+    "contour": [
+     {
+      "x": 51.26,
+      "y": 46.07
+     },
+     {
+      "x": 49.94,
+      "y": 44.5
+     },
+     {
+      "x": 48.57,
+      "y": 42.86
+     },
+     {
+      "x": 47.26,
+      "y": 41.29
+     },
+     {
+      "x": 47.36,
+      "y": 39.21
+     },
+     {
+      "x": 48.9,
+      "y": 36.44
+     },
+     {
+      "x": 50.5,
+      "y": 33.56
+     },
+     {
+      "x": 52.03,
+      "y": 30.79
+     },
+     {
+      "x": 52.9,
+      "y": 29.49
+     },
+     {
+      "x": 54.2,
+      "y": 30.55
+     },
+     {
+      "x": 56.63,
+      "y": 32.68
+     },
+     {
+      "x": 59.16,
+      "y": 34.89
+     },
+     {
+      "x": 61.59,
+      "y": 37.02
+     },
+     {
+      "x": 62.02,
+      "y": 39.01
+     },
+     {
+      "x": 60.47,
+      "y": 41.02
+     },
+     {
+      "x": 58.87,
+      "y": 43.11
+     },
+     {
+      "x": 57.32,
+      "y": 45.12
+     },
+     {
+      "x": 56.02,
+      "y": 46.17
+     },
+     {
+      "x": 54.85,
+      "y": 46.35
+     },
+     {
+      "x": 53.63,
+      "y": 46.55
+     },
+     {
+      "x": 52.45,
+      "y": 46.73
+     }
+    ]
+   },
+   {
+    "id": "zone-bibliotheque",
+    "label": "La grande bibliothèque",
+    "chefLieu": {
+     "id": "bibliotheque"
+    },
+    "contour": [
+     {
+      "x": 65.71,
+      "y": 5.39
+     },
+     {
+      "x": 69.01,
+      "y": 5.44
+     },
+     {
+      "x": 72.45,
+      "y": 5.5
+     },
+     {
+      "x": 75.75,
+      "y": 5.56
+     },
+     {
+      "x": 77.67,
+      "y": 5.78
+     },
+     {
+      "x": 78.38,
+      "y": 6.19
+     },
+     {
+      "x": 79.12,
+      "y": 6.61
+     },
+     {
+      "x": 79.82,
+      "y": 7.02
+     },
+     {
+      "x": 79.64,
+      "y": 8.21
+     },
+     {
+      "x": 78.56,
+      "y": 10.3
+     },
+     {
+      "x": 77.43,
+      "y": 12.46
+     },
+     {
+      "x": 76.34,
+      "y": 14.55
+     },
+     {
+      "x": 74.76,
+      "y": 15.81
+     },
+     {
+      "x": 72.54,
+      "y": 16.36
+     },
+     {
+      "x": 70.24,
+      "y": 16.93
+     },
+     {
+      "x": 68.03,
+      "y": 17.48
+     },
+     {
+      "x": 66.44,
+      "y": 17.18
+     },
+     {
+      "x": 65.36,
+      "y": 16
+     },
+     {
+      "x": 64.23,
+      "y": 14.78
+     },
+     {
+      "x": 63.14,
+      "y": 13.6
+     },
+     {
+      "x": 62.8,
+      "y": 12.11
+     },
+     {
+      "x": 63.18,
+      "y": 10.19
+     },
+     {
+      "x": 63.57,
+      "y": 8.2
+     },
+     {
+      "x": 63.95,
+      "y": 6.28
+     }
+    ]
+   },
+   {
+    "id": "zone-hotel-de-ville",
+    "label": "L’Hôtel de ville",
+    "chefLieu": {
+     "id": "hotel-de-ville"
+    },
+    "contour": [
+     {
+      "x": 90.68,
+      "y": 35.95
+     },
+     {
+      "x": 90.67,
+      "y": 37.08
+     },
+     {
+      "x": 90.66,
+      "y": 38.25
+     },
+     {
+      "x": 90.65,
+      "y": 39.38
+     },
+     {
+      "x": 89.19,
+      "y": 40.38
+     },
+     {
+      "x": 86.15,
+      "y": 41.34
+     },
+     {
+      "x": 82.99,
+      "y": 42.33
+     },
+     {
+      "x": 79.95,
+      "y": 43.28
+     },
+     {
+      "x": 78.16,
+      "y": 43.29
+     },
+     {
+      "x": 77.48,
+      "y": 42.36
+     },
+     {
+      "x": 76.76,
+      "y": 41.4
+     },
+     {
+      "x": 76.08,
+      "y": 40.47
+     },
+     {
+      "x": 76.29,
+      "y": 39.14
+     },
+     {
+      "x": 77.43,
+      "y": 37.32
+     },
+     {
+      "x": 78.62,
+      "y": 35.42
+     },
+     {
+      "x": 79.76,
+      "y": 33.59
+     },
+     {
+      "x": 81.55,
+      "y": 33.04
+     },
+     {
+      "x": 84.15,
+      "y": 33.71
+     },
+     {
+      "x": 86.85,
+      "y": 34.41
+     },
+     {
+      "x": 89.44,
+      "y": 35.08
+     }
+    ]
    }
   ],
   "places": [
@@ -283404,6 +286653,9 @@
      "table": {
       "id": "ruines-de-mordheim"
      }
+    },
+    "region": {
+     "id": "zone-porte-sud"
     }
    },
    {
@@ -283465,6 +286717,9 @@
      "table": {
       "id": "ruines-de-mordheim"
      }
+    },
+    "region": {
+     "id": "zone-statue"
     }
    },
    {
@@ -283573,7 +286828,10 @@
        "texte": "Ce quartier ne vous appartient pas."
       }
      }
-    ]
+    ],
+    "region": {
+     "id": "zone-palais"
+    }
    },
    {
     "id": "petit-moot",
@@ -283646,6 +286904,9 @@
      "table": {
       "id": "ruines-de-mordheim"
      }
+    },
+    "region": {
+     "id": "zone-petit-moot"
     }
    },
    {
@@ -283724,7 +286985,51 @@
      "table": {
       "id": "ruines-de-mordheim"
      }
-    }
+    },
+    "region": {
+     "id": "zone-quartier-riche"
+    },
+    "services": [
+     {
+      "id": "recruteur",
+      "kind": {
+       "id": "place"
+      },
+      "hostLine": "*Sous un lustre qui se balance au vent, un homme accorde son luth pour des fauteuils vides.*\n\n« Le public est mort, la salle est belle. Emmenez-moi, j’ai besoin d’un refrain qui finisse mal. »",
+      "label": "Le salon sans toit",
+      "offres": [
+       {
+        "id": "recruter",
+        "label": "« Chante pour nous, on te paiera. »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "offrirDesRecrues",
+          "profil": "recrues-du-quartier-riche",
+          "label": "Le barde du Quartier Riche"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ],
+      "when": {
+       "kind": "tenant",
+       "lieu": {
+        "lieu": {
+         "id": "quartier-riche"
+        }
+       },
+       "tenant": {
+        "factionDuGroupe": true
+       }
+      },
+      "refus": {
+       "texte": "Ce quartier ne vous appartient pas."
+      }
+     }
+    ]
    },
    {
     "id": "horloge",
@@ -283759,7 +287064,11 @@
     "site": {
      "table": {
       "id": "ruines-de-mordheim"
-     }
+     },
+     "richesse": 2
+    },
+    "region": {
+     "id": "zone-horloge"
     }
    },
    {
@@ -284029,6 +287338,95 @@
         "refus": {
          "texte": "Elle ne se bat qu’avec les Sœurs de Sigmar, ou votre bande a déjà interrogé Brigandsburg cette semaine."
         }
+       },
+       {
+        "id": "chercher-ulli-et-marquand",
+        "label": "« Deux lames sans scrupules. Ulli et Marquand, ils sont en ville ? »",
+        "flow": {
+         "kind": "sequence",
+         "etapes": [
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "setFlag",
+            "flag": "recherche-a-brigandsburg"
+           }
+          },
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "delayedEffect",
+            "afterDays": 8,
+            "flow": {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "recherche-a-brigandsburg",
+              "value": false
+             }
+            }
+           }
+          },
+          {
+           "kind": "test",
+           "test": {
+            "skill": {
+             "id": "ragot"
+            },
+            "difficulty": "intermediaire",
+            "label": "Trouver Ulli et Marquand",
+            "stake": {
+             "authored": "Marquand le bretteur et Ulli au grand marteau, une seule bataille : dix semaines de leurs gages en prime. L’échec coûte la journée, comme une recherche quand ils servent déjà une bande."
+            }
+           },
+           "reussite": {
+            "kind": "effet",
+            "effet": {
+             "type": "offrirDesRecrues",
+             "profil": "ulli-et-marquand",
+             "label": "Ulli et Marquand"
+            }
+           },
+           "echec": {
+            "kind": "sequence",
+            "etapes": []
+           }
+          }
+         ]
+        },
+        "temps": {
+         "minutes": 1440
+        },
+        "when": {
+         "kind": "all",
+         "of": [
+          {
+           "kind": "flag",
+           "expr": "!recherche-a-brigandsburg"
+          },
+          {
+           "kind": "not",
+           "of": {
+            "kind": "factionDuGroupe",
+            "faction": {
+             "id": "soeurs-de-sigmar"
+            }
+           }
+          },
+          {
+           "kind": "not",
+           "of": {
+            "kind": "factionDuGroupe",
+            "faction": {
+             "id": "repurgateurs"
+            }
+           }
+          }
+         ]
+        },
+        "refus": {
+         "texte": "Ils refusent de servir votre faction, ou votre bande a déjà interrogé Brigandsburg cette semaine."
+        }
        }
       ]
      }
@@ -284225,6 +287623,113 @@
             "kind": "factionDuGroupe",
             "faction": {
              "id": "peaux-vertes"
+            }
+           }
+          }
+         ]
+        },
+        "refus": {
+         "texte": "Il refuse de servir votre faction, ou votre bande a déjà interrogé le Havre cette semaine."
+        }
+       },
+       {
+        "id": "chercher-nicodemus",
+        "label": "« Un sorcier trop grand pour les portes, vous l’avez vu passer ? »",
+        "flow": {
+         "kind": "sequence",
+         "etapes": [
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "setFlag",
+            "flag": "recherche-au-havre"
+           }
+          },
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "delayedEffect",
+            "afterDays": 8,
+            "flow": {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "recherche-au-havre",
+              "value": false
+             }
+            }
+           }
+          },
+          {
+           "kind": "test",
+           "test": {
+            "skill": {
+             "id": "ragot"
+            },
+            "difficulty": "difficile",
+            "label": "Trouver Nicodemus",
+            "stake": {
+             "authored": "Nicodemus, l’éternel vagabond, et ses six sorts : chaque semaine, le prix d’un éclat de malepierre. L’échec coûte la journée, comme une recherche quand il sert déjà une bande."
+            }
+           },
+           "reussite": {
+            "kind": "effet",
+            "effet": {
+             "type": "offrirDesRecrues",
+             "profil": "nicodemus",
+             "label": "Nicodemus"
+            }
+           },
+           "echec": {
+            "kind": "sequence",
+            "etapes": []
+           }
+          }
+         ]
+        },
+        "temps": {
+         "minutes": 1440
+        },
+        "when": {
+         "kind": "all",
+         "of": [
+          {
+           "kind": "flag",
+           "expr": "!recherche-au-havre"
+          },
+          {
+           "kind": "not",
+           "of": {
+            "kind": "factionDuGroupe",
+            "faction": {
+             "id": "repurgateurs"
+            }
+           }
+          },
+          {
+           "kind": "not",
+           "of": {
+            "kind": "factionDuGroupe",
+            "faction": {
+             "id": "culte-des-possedes"
+            }
+           }
+          },
+          {
+           "kind": "not",
+           "of": {
+            "kind": "factionDuGroupe",
+            "faction": {
+             "id": "clan-eshin"
+            }
+           }
+          },
+          {
+           "kind": "not",
+           "of": {
+            "kind": "factionDuGroupe",
+            "faction": {
+             "id": "morts-vivants"
             }
            }
           }
@@ -284494,7 +287999,10 @@
      }
     ],
     "taille": 2,
-    "motif": "ville/gravats"
+    "motif": "ville/gravats",
+    "region": {
+     "id": "zone-executions"
+    }
    },
    {
     "id": "quartier-pauvre",
@@ -284727,7 +288235,8 @@
     "site": {
      "table": {
       "id": "ruines-de-mordheim"
-     }
+     },
+     "richesse": 1
     },
     "services": [
      {
@@ -284883,7 +288392,10 @@
      }
     ],
     "taille": 2,
-    "motif": "ville/gravats"
+    "motif": "ville/gravats",
+    "region": {
+     "id": "zone-quartier-pauvre"
+    }
    },
    {
     "id": "coupe-gorges",
@@ -285042,6 +288554,104 @@
         },
         "refus": {
          "texte": "Il ne sert que le clan Eshin, ou votre bande a déjà interrogé les Coupe-gorges cette semaine."
+        }
+       },
+       {
+        "id": "chercher-la-comtesse",
+        "label": "« On parle d’une comtesse qui ne sort que la nuit. »",
+        "flow": {
+         "kind": "sequence",
+         "etapes": [
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "setFlag",
+            "flag": "recherche-aux-coupe-gorges"
+           }
+          },
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "delayedEffect",
+            "afterDays": 8,
+            "flow": {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "recherche-aux-coupe-gorges",
+              "value": false
+             }
+            }
+           }
+          },
+          {
+           "kind": "test",
+           "test": {
+            "skill": {
+             "id": "ragot"
+            },
+            "difficulty": "difficile",
+            "label": "Trouver la comtesse Marianna",
+            "stake": {
+             "authored": "La comtesse Marianna Chevaux, assassin, une seule bataille : dix semaines de ses gages en prime. L’échec coûte la journée, comme une recherche quand elle sert déjà une bande."
+            }
+           },
+           "reussite": {
+            "kind": "effet",
+            "effet": {
+             "type": "offrirDesRecrues",
+             "profil": "comtesse-marianna",
+             "label": "la comtesse Marianna"
+            }
+           },
+           "echec": {
+            "kind": "sequence",
+            "etapes": []
+           }
+          }
+         ]
+        },
+        "temps": {
+         "minutes": 1440
+        },
+        "when": {
+         "kind": "all",
+         "of": [
+          {
+           "kind": "flag",
+           "expr": "!recherche-aux-coupe-gorges"
+          },
+          {
+           "kind": "not",
+           "of": {
+            "kind": "factionDuGroupe",
+            "faction": {
+             "id": "soeurs-de-sigmar"
+            }
+           }
+          },
+          {
+           "kind": "not",
+           "of": {
+            "kind": "factionDuGroupe",
+            "faction": {
+             "id": "repurgateurs"
+            }
+           }
+          },
+          {
+           "kind": "not",
+           "of": {
+            "kind": "factionDuGroupe",
+            "faction": {
+             "id": "morts-vivants"
+            }
+           }
+          }
+         ]
+        },
+        "refus": {
+         "texte": "Elle refuse de servir votre faction, ou votre bande a déjà interrogé les Coupe-gorges cette semaine."
         }
        }
       ]
@@ -285310,6 +288920,9 @@
      "table": {
       "id": "ruines-de-mordheim"
      }
+    },
+    "region": {
+     "id": "zone-quais"
     }
    },
    {
@@ -285580,10 +289193,14 @@
     "site": {
      "table": {
       "id": "ruines-de-mordheim"
-     }
+     },
+     "richesse": 1
     },
     "taille": 2,
-    "motif": "ville/gravats"
+    "motif": "ville/gravats",
+    "region": {
+     "id": "zone-manoir-des-sorciers"
+    }
    },
    {
     "id": "receleurs",
@@ -285631,6 +289248,21 @@
         "temps": {
          "minutes": 0
         }
+       },
+       {
+        "id": "recruter",
+        "label": "« Et celui qui vient de me rendre ma bourse, il travaille pour qui ? »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "offrirDesRecrues",
+          "profil": "recrues-des-receleurs",
+          "label": "Le voleur de l’Allée"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
        }
       ]
      },
@@ -285671,6 +289303,44 @@
         }
        }
       ]
+     },
+     {
+      "id": "curiosites",
+      "kind": {
+       "id": "cabinet-de-curiosites"
+      },
+      "label": "Le marchand de curiosités",
+      "when": {
+       "kind": "tenant",
+       "lieu": {
+        "lieu": {
+         "id": "receleurs"
+        }
+       },
+       "tenant": {
+        "factionDuGroupe": true
+       }
+      },
+      "refus": {
+       "texte": "Ce quartier ne vous appartient pas."
+      },
+      "hostLine": "« Ne touchez à rien. »\n\n*Il touche à tout, l’un après l’autre, et retire vite ses doigts.*\n\n« Celui-ci porte bonheur. Celui-là, je ne sais pas ce qu’il porte. »",
+      "offres": [
+       {
+        "id": "entrer",
+        "label": "« Qu’avez-vous de rare, cette semaine ? »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "ouvrirLEtablissement",
+          "ecran": "boutique"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ]
      }
     ],
     "taille": 2,
@@ -285694,6 +289364,9 @@
      "table": {
       "id": "ruines-de-mordheim"
      }
+    },
+    "region": {
+     "id": "zone-receleurs"
     }
    },
    {
@@ -285745,7 +289418,51 @@
      "table": {
       "id": "ruines-de-mordheim"
      }
-    }
+    },
+    "region": {
+     "id": "zone-porte-riviere"
+    },
+    "services": [
+     {
+      "id": "recruteur",
+      "kind": {
+       "id": "place"
+      },
+      "hostLine": "*Deux hommes comparent leurs pelles comme d’autres comparent leurs épées.*\n\n« L’un creuse pour la pierre, l’autre pour les morts. Ils ne se parlent pas, mais ils se prêtent la lanterne. »",
+      "label": "La cale aux fossoyeurs",
+      "offres": [
+       {
+        "id": "recruter",
+        "label": "« On cherche quelqu’un qui sache creuser. »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "offrirDesRecrues",
+          "profil": "recrues-de-la-porte-de-la-riviere",
+          "label": "Ceux qui creusent"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ],
+      "when": {
+       "kind": "tenant",
+       "lieu": {
+        "lieu": {
+         "id": "porte-riviere"
+        }
+       },
+       "tenant": {
+        "factionDuGroupe": true
+       }
+      },
+      "refus": {
+       "texte": "Ce quartier ne vous appartient pas."
+      }
+     }
+    ]
    },
    {
     "id": "quartier-nain",
@@ -285833,6 +289550,9 @@
      "table": {
       "id": "ruines-de-mordheim"
      }
+    },
+    "region": {
+     "id": "zone-quartier-nain"
     }
    },
    {
@@ -286125,6 +289845,9 @@
      "table": {
       "id": "ruines-de-mordheim"
      }
+    },
+    "region": {
+     "id": "zone-temple-de-morr"
     }
    },
    {
@@ -286239,6 +289962,9 @@
      "table": {
       "id": "ruines-de-mordheim"
      }
+    },
+    "region": {
+     "id": "zone-temple-de-sigmar"
     }
    },
    {
@@ -286311,7 +290037,51 @@
      "table": {
       "id": "ruines-de-mordheim"
      }
-    }
+    },
+    "region": {
+     "id": "zone-jardins"
+    },
+    "services": [
+     {
+      "id": "recruteur",
+      "kind": {
+       "id": "place"
+      },
+      "hostLine": "*Une armure noire se tient parmi les tombes. On jurerait une statue, jusqu’à ce qu’elle tourne la tête.*\n\n« Les morts d’ici dorment. Ceux de la cité, non. Montrez-les-moi. »",
+      "label": "La chapelle des roses noires",
+      "offres": [
+       {
+        "id": "recruter",
+        "label": "« Gardien, il y a des morts à recoucher. »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "offrirDesRecrues",
+          "profil": "recrues-des-jardins",
+          "label": "Le gardien des Jardins"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ],
+      "when": {
+       "kind": "tenant",
+       "lieu": {
+        "lieu": {
+         "id": "jardins"
+        }
+       },
+       "tenant": {
+        "factionDuGroupe": true
+       }
+      },
+      "refus": {
+       "texte": "Ce quartier ne vous appartient pas."
+      }
+     }
+    ]
    },
    {
     "id": "artisans",
@@ -286359,6 +290129,21 @@
         "temps": {
          "minutes": 0
         }
+       },
+       {
+        "id": "recruter",
+        "label": "« Qui a encore fait sauter le toit ? »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "offrirDesRecrues",
+          "profil": "recrues-des-artisans",
+          "label": "Le pyromane des ateliers"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
        }
       ]
      }
@@ -286384,6 +290169,9 @@
      "table": {
       "id": "ruines-de-mordheim"
      }
+    },
+    "region": {
+     "id": "zone-artisans"
     }
    },
    {
@@ -286595,6 +290383,9 @@
      "table": {
       "id": "ruines-de-mordheim"
      }
+    },
+    "region": {
+     "id": "zone-baraquements"
     }
    },
    {
@@ -286712,7 +290503,7 @@
        }
       },
       "refus": {
-       "texte": "Ce campement ne lève que la bande de Mordheim."
+       "texte": "Ce campement ne lève que les mercenaires de Mordheim."
       }
      }
     ],
@@ -286734,7 +290525,7 @@
     "motif": "ville/tour",
     "compagnies": [
      {
-      "label": "La bande de Mordheim",
+      "label": "Les mercenaires de Mordheim",
       "profil": "bande-de-mordheim",
       "faction": {
        "id": "bande-de-mordheim"
@@ -286834,6 +290625,9 @@
      "table": {
       "id": "ruines-de-mordheim"
      }
+    },
+    "region": {
+     "id": "zone-geoles"
     }
    },
    {
@@ -286921,6 +290715,9 @@
      "table": {
       "id": "ruines-de-mordheim"
      }
+    },
+    "region": {
+     "id": "zone-marche"
     }
    },
    {
@@ -287212,6 +291009,9 @@
      "table": {
       "id": "ruines-de-mordheim"
      }
+    },
+    "region": {
+     "id": "zone-roc"
     }
    },
    {
@@ -287338,6 +291138,9 @@
      "table": {
       "id": "ruines-de-mordheim"
      }
+    },
+    "region": {
+     "id": "zone-marchands"
     }
    },
    {
@@ -287405,6 +291208,9 @@
      "table": {
       "id": "ruines-de-mordheim"
      }
+    },
+    "region": {
+     "id": "zone-cimetiere"
     }
    },
    {
@@ -287628,7 +291434,11 @@
     "site": {
      "table": {
       "id": "ruines-de-mordheim"
-     }
+     },
+     "richesse": 3
+    },
+    "region": {
+     "id": "zone-fosse"
     }
    },
    {
@@ -287681,7 +291491,51 @@
      "table": {
       "id": "ruines-de-mordheim"
      }
-    }
+    },
+    "region": {
+     "id": "zone-porte-est"
+    },
+    "services": [
+     {
+      "id": "recruteur",
+      "kind": {
+       "id": "caserne"
+      },
+      "hostLine": "*Une carte à jouer est clouée sur la porte d’en face, à cent pas. Un carreau traverse l’as.*\n\n« En Tilée, on me payait pour viser à côté. Ici, on me paie mieux. »",
+      "label": "La tour des guetteurs",
+      "offres": [
+       {
+        "id": "recruter",
+        "label": "« C’est toi qui as cloué cette carte ? »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "offrirDesRecrues",
+          "profil": "recrues-de-la-porte-est",
+          "label": "Le Tiléen de la porte Est"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ],
+      "when": {
+       "kind": "tenant",
+       "lieu": {
+        "lieu": {
+         "id": "porte-est"
+        }
+       },
+       "tenant": {
+        "factionDuGroupe": true
+       }
+      },
+      "refus": {
+       "texte": "Ce quartier ne vous appartient pas."
+      }
+     }
+    ]
    },
    {
     "id": "porte-ouest",
@@ -287915,7 +291769,10 @@
      }
     ],
     "taille": 2,
-    "motif": "ville/gravats"
+    "motif": "ville/gravats",
+    "region": {
+     "id": "zone-porte-ouest"
+    }
    },
    {
     "id": "amphitheatre",
@@ -288020,6 +291877,9 @@
      "table": {
       "id": "ruines-de-mordheim"
      }
+    },
+    "region": {
+     "id": "zone-amphitheatre"
     }
    },
    {
@@ -288051,6 +291911,9 @@
      "table": {
       "id": "ruines-de-mordheim"
      }
+    },
+    "region": {
+     "id": "zone-pont"
     }
    },
    {
@@ -288251,6 +292114,9 @@
      "table": {
       "id": "ruines-de-mordheim"
      }
+    },
+    "region": {
+     "id": "zone-bibliotheque"
     }
    },
    {
@@ -288355,7 +292221,7 @@
         "ops": [
          {
           "op": "decalageDeSite",
-          "mod": 2
+          "mod": 1
          }
         ],
         "label": "Les plans de l’hôtel de ville",
@@ -288368,6 +292234,9 @@
      "table": {
       "id": "ruines-de-mordheim"
      }
+    },
+    "region": {
+     "id": "zone-hotel-de-ville"
     }
    }
   ],

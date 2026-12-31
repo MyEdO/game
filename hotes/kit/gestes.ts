@@ -7,8 +7,6 @@
  * (`hotes/pions/ecranDeLaCarte.ts`) écoute les gestes ; celui du combat (`hotes/pions/ecranDeCombat.ts`) les écoute et
  * zoome son champ.
  */
-import { reposerLesRondsDuZoom, rondsDuZoom } from './kit';
-
 /** Le déplacement du pointeur, en pixels, au-delà duquel un appui glisse au lieu de cliquer. */
 const SEUIL_DU_GLISSER = 5;
 /** Ce que la molette doit cumuler pour changer de cran. */
@@ -107,12 +105,11 @@ export function reconnaitreLesGestes(el: HTMLElement, { glisser, zoomer, boutons
  *  `cadrer(ouverture)` pose l'échelle d'ouverture fois le cran du joueur, entre les `bornes` (`loin` et `pres`), et le
  *  cran se rabat sur la borne atteinte. `zoomer(pas, point)` rapproche (`pas` 1) ou éloigne (-1) le cadre de
  *  `RAPPORT_D_UN_CRAN`, le point du cadre sous le point `point` de l'écran gardé sous lui ; sans point, celui du milieu
- *  du champ. Chaque pose remplace la pile des ronds du zoom sous le parent du champ (`.ronds-du-zoom`, retrouvée à chaque pose)
- *  par les ronds aux dessins `ronds`, chacun fermé à sa borne, à l'arrondi du cran près. */
-export function zoomDuChamp(champ: HTMLElement, { bornes, poser, ronds }: {
+ *  du champ. Chaque pose dit à `borner` ce qui reste à rapprocher et à éloigner, à l'arrondi du cran près. */
+export function zoomDuChamp(champ: HTMLElement, { bornes, poser, borner: dire }: {
   bornes: { readonly loin: number; readonly pres: number };
   poser: (k: number) => void;
-  ronds: Parameters<typeof rondsDuZoom>[0];
+  borner?: (champ: HTMLElement, reste: { rapprocher: boolean; eloigner: boolean }) => void;
 }) {
   let cran = 1;
   let ouverture = 1;
@@ -123,7 +120,7 @@ export function zoomDuChamp(champ: HTMLElement, { bornes, poser, ronds }: {
     k = borner(o * cran);
     cran = k / o;
     poser(k);
-    reposerLesRondsDuZoom(champ.parentElement!.querySelector('.ronds-du-zoom')!, rondsDuZoom(ronds, { rapprocher: k < bornes.pres * (1 - 1e-9), eloigner: k > bornes.loin * (1 + 1e-9) }));
+    dire?.(champ, { rapprocher: k < bornes.pres * (1 - 1e-9), eloigner: k > bornes.loin * (1 + 1e-9) });
     return k;
   };
   const zoomer = (pas: number, point?: { x: number; y: number }) => {

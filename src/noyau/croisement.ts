@@ -3,6 +3,8 @@
  * même lieu choisissent, en secret, d'attaquer, de laisser passer ou de proposer l'alliance le temps d'une bataille ; le siège de
  * la bande, ou le caractère de son chef. Le tour (`noyau/tourDeCampagne/`) en tire ses rencontres.
  */
+import type { z } from 'zod';
+import type { temperamentAuCroisementSchema } from '../data/schemas/defs-scenes/reglages';
 import type { CaractereDeChef } from '../data/schemas/grammaire/jauge';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { listeEt, t } from '../i18n';
@@ -23,10 +25,8 @@ import type { BuiltCascadeStep } from './stepBrand';
 import { effectifEnVue } from './vueDesBandes';
 import { designeLeLieu } from './worldMap';
 
-/** Ce que fait le chef d'une bande de l'IA devant des hostiles. Il attaque au-delà de `rapport`, ses hommes sur les leurs ; un lieu
- *  qu'il prendrait (`lieuAPrendre`) ; l'ennemie en guerre avec sa faction (`guerre`). Sinon il propose l'alliance contre une
- *  troisième bande plus forte que lui (`allie`), ou laisse passer. */
-export interface TemperamentAuCroisement { readonly rapport?: number; readonly lieuAPrendre?: true; readonly guerre?: true; readonly allie?: true }
+/** Ce que fait le chef d'une bande de l'IA devant des hostiles (`temperamentAuCroisementSchema`). */
+export type TemperamentAuCroisement = z.output<typeof temperamentAuCroisementSchema>;
 /** Le tempérament de chaque caractère de chef. */
 export type TemperamentsAuCroisement = Readonly<Record<CaractereDeChef, TemperamentAuCroisement>>;
 
@@ -40,7 +40,7 @@ type Battent = (a: Compagnie, b: Compagnie) => boolean;
 export interface Croisement { readonly lieu: IdDeLieu; readonly presentes: readonly Compagnie[]; readonly bandes: readonly Compagnie[]; readonly battent: Battent }
 
 /** La compagnie `c` garde-t-elle son lieu, sans choix : les hommes du lieu, ou une compagnie de l'IA dont le profil ne reçoit aucun ordre. */
-const gardeSonLieu = (s: Jeu, c: Compagnie): boolean => !!c.garde || (!!c.pilotage && !s.profilsDeCompagnie[c.pilotage.profil]?.ordres);
+export const gardeSonLieu = (s: Jeu, c: Compagnie): boolean => !!c.garde || (!!c.pilotage && !s.profilsDeCompagnie[c.pilotage.profil]?.ordres);
 
 /** Le croisement du lieu `lieu` du monde `s`, `parmi` les seules compagnies données si elles le sont : celles qui choisissent s'y
  *  battent avec une autre qui choisit ; `undefined` : aucune, ou une place assiégée. PUR. */
@@ -63,32 +63,42 @@ export const hostilesDe = ({ presentes, battent }: Croisement, c: Compagnie): Co
 export const alliablesDe = (x: Croisement, c: Compagnie): Compagnie[] =>
   hostilesDe(x, c).filter((d) => x.bandes.includes(d) && x.presentes.some((e) => e !== c && e !== d && x.battent(c, e) && x.battent(d, e)));
 
-/** L'ordre du tour de la bande `c` était-il déjà d'attaquer l'une des autres du croisement `x` : elle lui a tendu une embuscade ce
- *  tour-ci, ou l'IA l'a envoyée chasser à ce lieu. PUR. */
+/** La bande `id` est-elle rentrée ce tour-ci défendre le lieu `lieu` (fait `defense`). PUR. MyEdO/game#5215 */
+export const estRentreeDefendre = (s: Pick<Jeu, 'tourDeCampagne' | 'faitsDuTour'>, id: IdDeCompagnie, lieu: IdDeLieu): boolean =>
+  s.faitsDuTour.some(({ fait }) => fait.genre === 'defense' && fait.numero === s.tourDeCampagne?.numero && fait.lieu.id === lieu && fait.compagnie.id === id);
+
+/** La bande `c` s'est-elle déjà résolue à attaquer l'une des autres du croisement `x` : l'une des deux est rentrée défendre ce lieu
+ *  (`estRentreeDefendre`), elle lui a tendu une embuscade ce tour-ci, ou l'IA l'a envoyée chasser à ce lieu. PUR. */
 export function aDejaChoisi(s: Jeu, x: Croisement, c: Compagnie): boolean {
   const { numero } = s.tourDeCampagne!;
   const hostiles = new Set(hostilesDe(x, c).map((d) => d.id));
   const motif = c.pilotage?.motif;
-  return (motif?.but === 'chasser' && motif.cible.lieu === x.lieu)
+  return [c.id, ...hostiles].some((id) => estRentreeDefendre(s, id, x.lieu)) || (motif?.but === 'chasser' && motif.cible.lieu === x.lieu)
     || s.faitsDuTour.some(({ fait }) => fait.genre === 'embuscade' && fait.numero === numero && fait.bande.id === c.id && hostiles.has(fait.proie.id));
 }
 
 /** Le choix d'un chef de tempérament `temperament` : `rapport`, ses hommes sur ceux des hostiles ; `aPrendre`, le lieu l'est pour sa
- *  faction ; `enGuerre`, l'une l'est avec elle ; `allie`, à qui il proposerait l'alliance. PUR. */
-export function choixDuTemperament({ rapport, lieuAPrendre, guerre, allie }: TemperamentAuCroisement, devant: { rapport: number; aPrendre: boolean; enGuerre: boolean; allie?: IdDeCompagnie }): ChoixAuCroisement {
-  if ((rapport !== undefined && devant.rapport > rapport) || (lieuAPrendre && devant.aPrendre) || (guerre && devant.enGuerre)) return 'attaquer';
+ *  faction ; `sien`, elle le tient ; `enGuerre`, l'une l'est avec elle ; `allie`, à qui il proposerait l'alliance, `auFront`, à qui contre une compagnie qui garde son lieu. PUR. */
+export function choixDuTemperament({ rapport, lieuAPrendre, sien, guerre, allie, front }: TemperamentAuCroisement, devant: { rapport: number; aPrendre: boolean; sien: boolean; enGuerre: boolean; allie?: IdDeCompagnie; auFront?: IdDeCompagnie }): ChoixAuCroisement {
+  if (front && devant.auFront !== undefined) return { allie: devant.auFront };
+  if ((rapport !== undefined && devant.rapport > rapport) || (lieuAPrendre && (devant.aPrendre || devant.sien)) || (sien && devant.sien) || (guerre && devant.enGuerre)) return 'attaquer';
   return allie && devant.allie !== undefined ? { allie: devant.allie } : 'laisserPasser';
 }
 
 /** Le lieu `lieu` a-t-il un site à fouiller ? */
 const aFouiller = (s: Jeu, lieu: IdDeLieu): boolean => !!s.worldMap?.places.find((p) => p.id === lieu)?.site;
 
-/** Ce qu'une bande fait au lieu où une autre la croise : elle le garde, sa faction le tient, elle le fouille, ou elle passe ; `neutre` : elles ne se battent pas. */
-export type PresenceAuCroisement = 'garde' | 'tient' | 'fouille' | 'passe' | 'neutre';
-/** Une bande que croise celle qui choisit : ses hommes tels qu'elle les voit (`effectifEnVue`), son chef, ce qu'elle fait là, ou qu'elle ne se bat pas avec elle (`neutre`). */
-export interface BandeCroisee { readonly bande: Compagnie; readonly effectif: number; readonly chef: Designe | undefined; readonly presence: PresenceAuCroisement }
+/** Ce qu'une bande fait au lieu où une autre la croise : elle rentre le défendre, elle le garde, sa faction le tient, elle le fouille, ou elle passe ; elle y entre, celle qui le tient sortie ailleurs (`envahit`) ; `neutre` : elles ne se battent pas. */
+export type PresenceAuCroisement = 'defend' | 'envahit' | 'garde' | 'tient' | 'fouille' | 'passe' | 'neutre';
+/** Une bande que croise celle qui choisit : ses hommes tels qu'elle les voit (`effectifEnVue`), son chef, ce qu'elle fait au lieu de nom `lieu`, ou qu'elle ne se bat pas avec elle (`neutre`). */
+export interface BandeCroisee { readonly lieu: string; readonly bande: Compagnie; readonly effectif: number; readonly chef: Designe | undefined; readonly presence: PresenceAuCroisement }
 
-const designeLeMembre = (h: Combatant | undefined): Designe | undefined => h && { id: h.id, nom: nomDe(h) };
+/** Le membre `h` tel que le journal le nomme. */
+export const designeLeMembre = (h: Combatant | undefined): Designe | undefined => h && { id: h.id, nom: nomDe(h) };
+
+/** La bande `d` telle que la voit la bande `bande` au lieu `lieu`, où elle fait `presence`. PUR. */
+export const bandeCroisee = (s: Jeu, bande: Compagnie, d: Compagnie, lieu: IdDeLieu, presence: PresenceAuCroisement): BandeCroisee =>
+  ({ lieu: designeLeLieu(s.worldMap, lieu).nom, bande: d, effectif: effectifEnVue(s, bande, d), chef: designeLeMembre(chefDeBande(s, d.id)), presence });
 
 /** Les bandes que croise, les hostiles d'abord, au lieu de nom `lieu`, celle de l'étape `etape`, de genre `croisement`, et les hommes debout de celle-ci (`siens`) ;
  *  `undefined` : une autre étape. PUR. */
@@ -101,10 +111,9 @@ export function bandesCroisees(s: Jeu, etape: CascadeStep | null | undefined): {
   const hostiles = hostilesDe(x, bande);
   return {
     lieu: designeLeLieu(s.worldMap, x.lieu).nom, siens: hommesDebout(s, bande.id),
-    bandes: [...hostiles, ...x.presentes.filter((d) => d !== bande && !hostiles.includes(d))].map((d) => ({
-      bande: d, effectif: effectifEnVue(s, bande, d), chef: designeLeMembre(chefDeBande(s, d.id)),
-      presence: !hostiles.includes(d) ? 'neutre' : gardeSonLieu(s, d) ? 'garde' : tenant !== undefined && tenant === d.faction ? 'tient' : aFouiller(s, lieu) ? 'fouille' : 'passe',
-    })),
+    bandes: [...hostiles, ...x.presentes.filter((d) => d !== bande && !hostiles.includes(d))].map((d) => bandeCroisee(s, bande, d, x.lieu,
+      !hostiles.includes(d) ? 'neutre' : estRentreeDefendre(s, d.id, x.lieu) ? 'defend' : gardeSonLieu(s, d) ? 'garde' : tenant !== undefined && tenant === d.faction ? 'tient' : aFouiller(s, lieu) ? 'fouille' : 'passe',
+    )),
   };
 }
 

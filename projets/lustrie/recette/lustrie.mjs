@@ -22,47 +22,34 @@ await recette('lustrie', async (navigateur) => {
   const vues = new Set();
   const avancer = async (jusqua = '[data-commande]:visible') => {
     for (let i = 0; i < GESTES_AU_PLUS; i++) {
-      const scene = await p.locator('.escale').count() ? 'arrivee' : await p.locator('.trajet[data-voie]').evaluateAll(([el]) => (el?.querySelector('#evenement .ruban')?.textContent.trim() === 'Récit de voyage' ? 'recit' : el?.dataset.voie));
-      // Un Test qu'un seul jette n'a pas la bande que la capture « terre » suit.
-      const nom = scene === 'terre' && !await p.locator('#jet .lanceur').count() ? 'terre-seul' : scene ?? (await p.locator('.nuit').count() ? 'nuit' : '');
+      const ici = async (s) => await p.locator(s).count() > 0;
+      const nom = await ici('.gs-arrivee') ? 'arrivee' : await ici('.gs-route [data-id="fenetreFermer@recitDeVoyage"]') ? 'recit' : await ici('.gs-nuit') ? 'nuit'
+        : !await ici('.gs-route .gs-frise') ? '' : await ici('.gs-navire') ? 'mer' : await ici('.gs-fenetre.au-jet') ? 'terre' : 'terre-seule';
       if (nom && !vues.has(nom)) {
         if (nom === 'terre' || nom === 'nuit' || nom === 'arrivee') {
           assert.equal(await p.locator('svg.figurine').count(), 0, nom);
         }
         await capture(nom);
         if (nom === 'terre') {
-          // Le premier Test de la route tient la fenêtre ; à plusieurs, sa bande nomme chaque héros et suit celui qui joue.
-          const jet = p.locator('#jet'), testeurs = jet.locator('.lanceur');
-          assert.equal(await testeurs.count(), 4);
-          assert.equal(await jet.locator('.lanceur.courant').count(), 1);
-          const lancer = '#jet [data-id="jetLancer@cascadeEnBande"]';
-          await clic(lancer);
-          assert.equal(await jet.locator('.lanceur.courant').evaluate((el) => el.previousElementSibling !== null), true);
-          await capture('terre-jet');
           await p.setViewportSize({ width: 390, height: 844 });
-          await p.waitForFunction(() => document.querySelector('.scene-fixe')?.style.width === '');
           await capture('terre-mobile');
-          assert.ok(await p.locator(lancer).isVisible());
+          assert.ok(await p.locator('.gs-fenetre .gs-appel').isVisible());
           await p.setViewportSize({ width: 1280, height: 800 });
-          await p.waitForFunction(() => !!document.querySelector('.scene-fixe')?.style.width);
-          for (let j = 1; j < 4; j++) await clic(lancer);
-          assert.ok(await jet.locator('[data-id^="jetRelancer@cascadeEnBande"]').isVisible());
-          await capture('terre-relance');
         }
         vues.add(nom);
       }
       const alertes = await p.locator('[role=alert]:visible').allTextContents();
       assert.deepEqual(alertes, []);
       if (await p.locator(jusqua).count()) return;
-      const gestes = p.locator('.vue :is([data-zone="fenetre.gestes"] [data-jeu],[data-place$="/geste"] [data-jeu]:not(.cadence *),[data-zone="groupe.heros"] [data-jeu],#evenement [data-jeu]:not(.carte),[data-id^="fenetreValider@"],[data-piece="retour"]):visible:enabled:not([data-id^="fiche/"])');
-      const arme = gestes.and(p.locator('.armee'));
-      // En Déforestation, répondre au double quart et à la conduite des bûcherons avant de lancer les dés.
-      const options = p.locator('.vue :is([data-zone="fenetre.reglages"],#evenement .choix,[data-place^="fenetre/carte"],#jet .cartes) [data-jeu]:visible:enabled:not([aria-pressed=true])');
+      // L'appel de l'écran d'abord, ou la ligne qu'il tient prête ; sinon une réponse à sa fenêtre. L'étape du comptoir tient ses gestes à ses zones.
+      const libre = ':visible:enabled:not([aria-pressed=true], [data-id^="fiche/"], .cadence *)';
+      const gestes = p.locator('.vue :is([data-zone="fenetre.gestes"], [data-place$="/geste"], [data-zone="groupe.heros"]) [data-jeu]' + libre);
+      const arme = p.locator('.vue :is(.gs-appel, .gs-fenetre:not(:has(.gs-appel)) .gs-ligne.tenu)[data-jeu]:visible:not([data-jeu*="partirEnVoyage"], [data-jeu*="ouvrirLeMedecin"])').or(gestes.and(p.locator('.armee')));
+      const reponses = p.locator('.vue :is(:is(.gs-fenetre, .gs-a-deux) :is(.gs-ligne, .gs-outil, .gs-puces > button), [data-zone="fenetre.reglages"] *, #jet *)[data-jeu]' + libre);
+      const sortie = p.locator('.vue .gs-du-trajet .gs-outil[data-id^="fenetreFermer"]:visible');
       // La page se redessine après le geste : le suivant s'attend.
-      await gestes.or(options).first().waitFor().catch(async () => assert.fail((await vue()).slice(0, 380)));
-      // La carte armée du carton est celle que le pilote joue, la paie recommandée au Conseil de bord. MyEdO/game#7289
-      const recommandee = options.and(p.locator('#evenement .armee'));
-      const suivant = await arme.count() ? arme : await gestes.count() ? gestes : await recommandee.count() ? recommandee : options;
+      await arme.or(reponses).or(gestes).or(sortie).first().waitFor().catch(async () => assert.fail((await vue()).slice(0, 380)));
+      const suivant = await arme.count() ? arme : await gestes.count() ? gestes : await reponses.count() ? reponses : sortie;
       await suivant.first().click();
     }
     assert.fail(await vue());
@@ -91,8 +78,8 @@ await recette('lustrie', async (navigateur) => {
   };
   const recommencer = async (graine) => {
     await clic('[data-geste="menu"]');
-    await clic('.pause [data-id="quitter"]');
-    await clic('[data-piece="entrees"] [data-id="jouer"]');
+    await clic('.gs-pause [data-jeu*="quitter"]');
+    await clic('.gs-au-menu [data-id="jouer"]');
     await fonder(graine);
     await avancer(activites);
   };

@@ -23,9 +23,9 @@ import { nomALEcran } from './selection';
 export interface PionDuPlacement extends ReturnType<typeof apparenceDuCombattant> {
   id: string;
   nom: string;
-  /** Son camp par les yeux du groupe, et celui qu'écrit la rencontre. */
+  /** Son camp par les yeux du groupe, et celui qu'écrit la rencontre, absent d'un neutre. */
   camp: CampEnVue;
-  sien: CampDeLaRencontre;
+  sien?: CampDeLaRencontre;
   x: number;
   y: number;
   z: number;
@@ -44,14 +44,14 @@ export function pionsDuPlacement(s: SessionDEdition, combat: string | null): Pio
   const rencontre = scene.encounters.find((enc) => enc.id === combat);
   const camps = campsALEntree(rencontre?.camps ?? []);
   return (rencontre?.members ?? []).flatMap((m) => {
-    const sien = m.camp ?? 'ennemis';
+    const sien = m.camp ?? 'ennemis', bloc = blocDuCamp({ camps }, sien);
     const ent = scene.entities.find((e) => e.id === m.entityId.id);
     const figure = ent && figureDuPersonnage(ent, [narratif, s.catalogue], () => {
       const fiche = ficheEditee(ent, narratif, s.catalogue);
       return fiche && { ...apparenceDuCombattant(fiche, s.catalogue), empreinte: footprintN(fiche, s.catalogue) };
     });
     return figure ? [{
-      ...figure, id: ent.id, nom: nomALEcran(s, ent), camp: blocDuCamp({ camps }, sien) === 'groupe' ? 'groupe' : 'ennemis', sien,
+      ...figure, id: ent.id, nom: nomALEcran(s, ent), camp: bloc === 'groupe' || bloc === 'neutre' ? bloc : 'ennemis', ...(sien === 'neutre' ? {} : { sien }),
       x: ent.pos.x, y: ent.pos.y, z: ent.z ?? 0, choisi: s.sel?.type === 'entity' && s.sel.id === ent.id,
     }] : [];
   });

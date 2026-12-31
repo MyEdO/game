@@ -14,6 +14,8 @@ import { entreDansLaZone } from '../monde/combatGeometry';
 import { bordFranchi, partsDuRectangle, type CorpsDeZone } from '../monde/zones';
 import type { PorteurDuFlow } from '../pendings/dialogue';
 import { t } from '../../i18n';
+import { entreeDeJalon } from '../../engine/journal';
+import { journaliser } from '../combatLog';
 import { cleFeuilleRamassee } from '../monde/usable';
 import type { Drapeaux } from '../monde/usable';
 import { runFlow } from './effets';
@@ -58,12 +60,17 @@ export function jouerLesDeclencheursDuCombat(get: Get, set: SetFn, mobile: Comba
 }
 
 /** Joue les évènements de la rencontre dus à l'ouverture du Round `round` (`BattleState.auRound`), sous sa condition, chacun une
- *  fois ou à chaque Round (`chaqueRound`) ; sans Round, un évènement est dû quand elle tient. MyEdO/game#5211 ; MyEdO/game#5275 ; LRC 093 l.55 */
+ *  fois ou à chaque Round (`chaqueRound`), et annonce celui qui survient (`BattleState.evenement`, au journal) ; sans Round, un évènement est dû quand elle tient.
+ *  MyEdO/game#5211 ; MyEdO/game#5275 ; MyEdO/game#5215 ; LRC 093 l.55 */
 export function jouerLesEvenementsDuRound(get: Get, set: SetFn, round: number): void {
   const { battle, catalogue } = get();
-  const dus = battle?.auRound?.filter((e) => (e.round === undefined ? evalCondition(e.when!, conditionCtxDe(get()), catalogue) : e.round <= round)) ?? [];
+  const tient = (when: Condition | undefined): boolean => !when || evalCondition(when, conditionCtxDe(get()), catalogue);
+  const dus = battle?.auRound?.filter((e) => (e.round === undefined ? tient(e.when) : e.round <= round)) ?? [];
   if (!battle || !dus.length) return;
-  set({ battle: { ...battle, auRound: battle.auRound!.filter((e) => e.chaqueRound || !dus.includes(e)) } });
+  const annonces = dus.flatMap((e) => (e.annonce && tient(e.when) ? [e.annonce] : []));
+  const derniere = annonces[annonces.length - 1];
+  set({ battle: { ...battle, auRound: battle.auRound!.filter((e) => e.chaqueRound || !dus.includes(e)), ...(derniere && { evenement: { ...derniere, round } }) } });
+  if (annonces.length) journaliser(get, set, annonces.map(({ label, texte }) => entreeDeJalon({ flux: 'combat', moment: 'evenement', nom: label, texte })), 'information');
   jouerFlowEntier(runFlow(get, set, { kind: 'sequence', etapes: dus.map(({ round: r, when, flow }): Flow => (when && r !== undefined ? { kind: 'si', condition: when, alors: flow } : flow)) }));
 }
 

@@ -6,7 +6,6 @@
 import { catalogueDu } from '../engine/catalogueDu';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { regle } from '../data/schemas/catalogue/catalogue';
-import type { Id } from '../data/schemas/grammaire/ref';
 import type { Combatant, ItemInstance } from '../engine/types';
 import type { RaisonDuRefus } from '../engine/journal';
 import { francTireur } from '../engine/gages';
@@ -38,11 +37,6 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 
 type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;
 
-/** Les règles des lieutenants d'un jeu : combien au plus, combien dès la fondation, et les batailles à avoir survécu pour l'être ensuite ;
- *  `destin` : les Points de Destin que le chef et les lieutenants d'une bande de joueur gardent toujours (`destinDesGrades`) ;
- *  `talentDuChef` : le Talent que reçoit qui mène une bande (`talentDuChef`, `noyau/transitionDuJeu.ts`). */
-export interface ReglageDesLieutenants { readonly max: number; readonly fondation: number; readonly batailles: number; readonly destin?: number; readonly talentDuChef?: Id<'talent'> }
-
 /** Les lieutenants vivants de la compagnie `id`, dans l'ordre où elle les a nommés ; lié à un patron, un nommé n'en est plus un. PUR. */
 export function lieutenantsDe(s: EtatDesCompagnies, id: IdDeCompagnie): Combatant[] {
   const membres = effectifDeLaCompagnie(s, id);
@@ -69,10 +63,14 @@ export function rangsDeLaBande(s: EtatDesCompagnies & Partial<Pick<Jeu, 'reglage
   return (membre) => (membre === chef ? 'chef' : lieutenants.has(membre) ? 'lieutenant' : undefined);
 }
 
-/** `h` ne commande personne : un animal (`estUnAnimal`), une créature du Groupe `sans-raison`, ou un porteur du Trait Fabriqué ou Stupide.
- *  LDB 09 l.533 ; LDB 85 l.59, l.142, l.335 */
+/** `h` est-il sans raison : un animal (`estUnAnimal`), une créature du Groupe `sans-raison`, ou un porteur du Trait Fabriqué. PUR.
+ *  LDB 09 l.533 ; LDB 85 l.59, l.142 */
+export const sansRaison = (h: Combatant, cat: Catalogue): boolean =>
+  estUnAnimal(h, cat) || groupMatch('sans-raison', groupesDe(h, cat), cat) || isMindless(h.traits, cat);
+
+/** `h` ne commande personne : un franc-tireur, qui est sans raison (`sansRaison`), ou un porteur du Trait Stupide. LDB 85 l.335 */
 export const sansCommandement = (h: Combatant, cat: Catalogue): boolean =>
-  francTireur(h, cat) !== undefined || estUnAnimal(h, cat) || groupMatch('sans-raison', groupesDe(h, cat), cat) || isMindless(h.traits, cat) || isStupid(h.traits, cat);
+  francTireur(h, cat) !== undefined || sansRaison(h, cat) || isStupid(h.traits, cat);
 
 /** Ce qu'il faut de la partie pour savoir qui y a un rang et qui y tient sa bourse (`estHommeDeMain`, `tientSaBourse`). */
 export type EtatDesRangs = EtatDesCompagniesEtPlaces & Partial<Pick<Jeu, 'reglageDuTour'>> & Partial<CatalogueDeLaPartie>;

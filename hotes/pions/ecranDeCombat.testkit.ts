@@ -3,9 +3,8 @@
 import { expect, vi } from 'vitest';
 import type { Entete } from '../../src/hote/partieDeTest';
 
-/** Le geste qui ferme le récit de la fin du combat (`GABARITS.recit`) : le rond de la fin, ou la plaque sous la bannière
- *  d'issue. */
-export const GESTE_DU_RECIT = '.ecran-plein :is(#fin, [data-piece="issue"]) [data-jeu]';
+/** Le geste qui ferme le récit de la fin du combat : l'appel de sa scène ; en panneaux, le rond de la fin ou la plaque sous la bannière d'issue. */
+export const GESTE_DU_RECIT = ':is(.gs-recit .gs-appel, .ecran-plein :is(#fin, [data-piece="issue"]) *)[data-jeu]';
 /** Ce qu'une fenêtre ou un récit en scène met en avant, sinon les choix qu'elle laisse à trancher (`fenetreDeScene`, `recitDeScene`). */
 const EN_AVANT = ':is(.gs-devant .gs-appel, .gs-fenetre .gs-ligne.tenu, .gs-fenetre:not(:has(.gs-appel, .gs-ligne.tenu)) .gs-ligne)[data-jeu]';
 
@@ -151,12 +150,12 @@ export const presserLaFenetre = (racine: HTMLElement) => {
 export function ouvrirLesOptions(racine: Element) {
   cliquer(racine.querySelector('.combat-tete [data-geste="menu"]')!);
   const pause = racine.querySelector<HTMLElement>('.pause')!;
-  cliquer(pause.querySelector('[data-piece="entrees"] [data-id="reglages"]')!);
+  cliquer(pause.querySelector('.gs-menu [data-pause="options"]')!);
   return pause;
 }
 
-/** Referme par leur croix les options posées sur l'écran de combat. */
-export const fermerLesOptions = (racine: Element) => cliquer(racine.querySelector('.pause [data-piece="fermer"]')!);
+/** Referme les options posées sur l'écran de combat. */
+export const fermerLesOptions = (racine: Element) => cliquer(racine.querySelector('.gs-options [data-pause="fermer"]')!);
 
 /** « Passer », au rond de la fin du tour tant que le combat se déroule : au chrome d'une issue figée, à la barre
  *  d'attente d'une rencontre vivante. */

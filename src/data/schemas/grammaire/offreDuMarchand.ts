@@ -33,10 +33,21 @@ export const tarifSchema = nommerChamps(z.strictObject({
   objet: ref('trapping', undefined, INSTANCIABLE_PAR_ID),
   price: moneySchema,
   availability: availabilitySchema,
-}), { objet: { label: 'objet' }, price: { label: 'prix' }, availability: { label: 'disponibilité' } });
+  /** ADE II 21 l.43-52 */
+  nonIdentifie: z.literal(true).optional(),
+}), { objet: { label: 'objet' }, price: { label: 'prix' }, availability: { label: 'disponibilité' }, nonIdentifie: { label: 'vendu non identifié', hint: 'Le marchand annonce la magie de l’objet sans dire ce qu’elle fait' } });
 
 /** Les tarifs propres d'un marchand, un par objet. */
 export const tarifsSchema = listeCle(tarifSchema, { nom: 'objet', de: (x) => x.objet.id });
+
+/** Un tirage de raretés à chaque réassort : `count` objets distincts de `parmi`, un exemplaire de chacun. Valeur maison MyEdO/game#5215 */
+export const raretesSchema = listeSansCle(z.array(nommerChamps(z.strictObject({
+  count: z.number().int().positive(),
+  parmi: refs('trapping', { min: 1, sousListe: INSTANCIABLE_PAR_ID }),
+}).refine((r) => r.count <= r.parmi.length, { path: ['count'], message: 'Un tirage n’expose pas plus d’objets qu’il n’en compte.' }), {
+  count: { label: 'exposés à la fois' },
+  parmi: { label: 'parmi ces objets' },
+})).min(1));
 
 /** Objets que ce marchand ne vend jamais. HEPG 09 l.105 */
 export const exclusSchema = refs('trapping', { min: 1, sousListe: INSTANCIABLE_PAR_ID });

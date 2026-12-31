@@ -40,6 +40,7 @@ import {
   porteurDuFlow,
   type EtatDesCompagniesEtPlaces,
 } from './compagnies';
+import { auCoffre } from './coffre';
 import type { IdDeCompagnie } from './designations';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { etablissementsDesHeros } from '../engine/factions';
@@ -384,6 +385,7 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
     naturesIllicites: () => (compagnie === s.compagnieDuGroupe ? lotsIllicites(complet, cat).map(({ nature }) => nature) : []),
     cargaisonCouverte: () => compagnie === s.compagnieDuGroupe && cargaisonCouverte(complet, cat),
     membresVivants: (faction) => membresDeLaFaction(faction).filter((h) => !h.dead).length,
+    auCoffre: (objet, faction) => (faction === undefined ? auCoffre(compagnieParId(s, compagnie), objet) : s.compagnies.reduce((n, c) => (c.faction === faction ? n + auCoffre(c, objet) : n), 0)),
     valeurDeLaFaction: (faction) => valeurDeLaBande(membresDeLaFaction(faction), cat),
     ...(route === undefined ? {} : { trajet: trajetEnLecture(s.worldMap, route) }),
     savoirs: () => savoirsDuLieu(complet, compagnie),
@@ -585,7 +587,7 @@ function refusDesObjets(s: EtatDesObjets, porteurs: readonly Combatant[], objet:
 
 /** Prend `nombre` unités du trapping `objet` dans les inventaires de `porteurs`, dans leur ordre, chacun jusqu'à son stock,
  *  que `refusDesObjets` a laissé passer ; rend le fait de possession de chaque payeur, sous `source`. */
-function prendreLesObjets(get: Get, set: Set, porteurs: readonly Combatant[], objet: string, nombre: number, source: SourceDuFait | undefined): EntreeDuJournal[] {
+export function prendreLesObjets(get: Get, set: Set, porteurs: readonly Combatant[], objet: string, nombre: number, source: SourceDuFait | undefined): EntreeDuJournal[] {
   const prises = prisesDesObjets(porteurs, (i) => i.trappingId === objet, nombre);
   const cat = catalogueDu(get());
   const faits: EntreeDuJournal[] = [];

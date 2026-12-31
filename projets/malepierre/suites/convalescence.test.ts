@@ -7,8 +7,9 @@ import type { Appel, Choix } from '../../../src/hote/elements';
 import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import { choisirSansJoueur, jouerLesGestesAttendus } from '../../../src/hote/rencontre';
 import { preparerLaSemaine, type SemaineAPreparer, type SemaineEnVue } from '../../../src/hote/semaine';
-import { leverLaBande, partie } from '../partie';
-import { ouvrirLaCampagne } from './bandes.testkit';
+import type { Bande } from '../livre';
+import { partie } from '../partie';
+import { fonder, ouvrirLaCampagne, quitterLeLieu } from './bandes.testkit';
 
 const CONVALESCENCE = 'convalescence', PHOBIE = { type: 'phobie', cible: ciblePsy.groupe('mort-vivant') };
 const ouvertes: { o: PartieDeLHote; semaine: SemaineAPreparer }[] = [];
@@ -16,17 +17,18 @@ afterEach(() => {
   for (const { o, semaine } of ouvertes.splice(0)) { semaine.fermer(); o.partie.fermer(); }
 });
 
-/** La semaine d'une bande de Peaux-Vertes, et un membre que son profil dote d'une Animosité ; `trouble` : il a acquis une Phobie. */
-function semaineDOrc(trouble: boolean) {
-  const o = ouvrirLaCampagne(1, ['peaux-vertes']);
-  leverLaBande(o, 3);
+/** La semaine d'une bande de `faction`, et un membre que son profil dote du Trait `type` ; `trouble` : il a acquis une Phobie. */
+function semaineDe(faction: Bande, type: string, trouble: boolean) {
+  const o = ouvrirLaCampagne(1, [faction]);
+  fonder(o);
+  quitterLeLieu(o);
   jouerLesGestesAttendus(o, [], { choisir: choisirSansJoueur }, () => null);
-  const orc = o.partie.etat().party.find((h) => h.psychTraits?.some((p) => p.type === 'animosite'))!;
-  const natifs = orc.psychTraits!.map((p) => identiteDeCiblage(p.type, p.cible));
-  if (trouble) orc.psychTraits = [...orc.psychTraits!, PHOBIE];
+  const atteint = o.partie.etat().party.find((h) => h.psychTraits?.some((p) => p.type === type))!;
+  const natifs = atteint.psychTraits!.map((p) => identiteDeCiblage(p.type, p.cible));
+  if (trouble) atteint.psychTraits = [...atteint.psychTraits!, PHOBIE];
   const semaine = preparerLaSemaine(o, partie);
   ouvertes.push({ o, semaine });
-  return { id: orc.id, semaine, natifs, vue: () => semaine.enVue([orc.id]) };
+  return { id: atteint.id, semaine, natifs, vue: () => semaine.enVue([atteint.id]) };
 }
 const missionDe = (v: SemaineEnVue, id: string) => [...v.meneurs, ...v.groupes.flat()].find((m) => m.id === id)!.mission;
 /** Les boutons des Traits offerts à la Convalescence. */
@@ -37,8 +39,8 @@ const traits = (v: SemaineEnVue) => boutons(v).map((b) => [(b.jeu as Appel).args
 describe('la Convalescence de la semaine (ADE II 34 l.11)', () => {
   sousLaCadence('auto');
 
-  it('le Trait de son profil ne la donne jamais d’office ; choisie, elle attend le Trait à retirer', () => {
-    const { id, semaine, natifs, vue } = semaineDOrc(false);
+  it.each<[Bande, string]>([['peaux-vertes', 'animosite'], ['repurgateurs', 'haine']])('le Trait de son profil ne la donne jamais d’office (%s) ; choisie, elle attend le Trait à retirer', (faction, type) => {
+    const { id, semaine, natifs, vue } = semaineDe(faction, type, false);
     expect(missionDe(vue(), id)?.id).not.toBe(CONVALESCENCE);
     semaine.prendre(vue().choix.missions.find((m) => m.id === CONVALESCENCE)!.jeu, [id]);
     expect([missionDe(vue(), id)?.id, missionDe(vue(), id)?.manque, vue().refus]).toEqual([CONVALESCENCE, expect.any(String), expect.any(String)]);
@@ -46,7 +48,7 @@ describe('la Convalescence de la semaine (ADE II 34 l.11)', () => {
   }, 60_000);
 
   it('un Trait acquis la donne d’office, et la vise ; un autre Trait se choisit à sa place', () => {
-    const { id, semaine, natifs, vue } = semaineDOrc(true);
+    const { id, semaine, natifs, vue } = semaineDe('peaux-vertes', 'animosite', true);
     const acquis = identiteDeCiblage(PHOBIE.type, PHOBIE.cible);
     expect([missionDe(vue(), id)?.id, missionDe(vue(), id)?.manque]).toEqual([CONVALESCENCE, null]);
     expect(traits(vue())).toEqual([[acquis, true], ...natifs.map((x) => [x, false])]);

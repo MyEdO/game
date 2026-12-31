@@ -1,17 +1,12 @@
 // @vitest-environment jsdom
-import { texteDe } from '../../src/lib/insecables.testkit';
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as combat from '../../src/hote/combat';
 import type { Pas } from '../../src/hote/combat';
 import { sousLaCadence } from '../../src/hote/cadence.testkit';
-import type { Entete } from '../../src/hote/partieDeTest';
 import { gainDuSon, reglerUnePreference } from '../../src/hote/preferences';
-import type { RencontreClose } from '../../src/hote/rencontre';
 import { audioEnregistre } from '../kit/audioEnregistre.testkit';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
-import type { DessinsDeLHote } from '../kit/elements';
-import { installerLesListesAChoisir } from '../kit/saisies';
 import { combatOuvert } from './combatALEcran';
 import { ouvrirLeCombat } from './ecranDeCombat';
 import { RANGS_A_JOUER } from './mainDuJoueur';
@@ -21,7 +16,6 @@ import {
   basculer,
   cliquer,
   fermerLesOptions,
-  GESTE_DU_RECIT,
   jouerAuClic,
   mainPosee,
   passer,
@@ -35,49 +29,21 @@ import { catalogueDuProcessus } from '../../src/data/catalogueDuProcessus';
 import { t } from '../../src/i18n';
 import { apercuSurLaCible, chancesDeLaLigne } from '../../src/noyau';
 import { motsDuCombattant } from '../../src/hote/projection';
-import { retirerLaMain } from './mainDuJoueur';
 import { installerLaPage } from './page';
 import { TETE } from './plateau';
-import { partieDuScenario, type Variante } from './partie.testkit';
+import { partieDuScenario } from './partie.testkit';
+import { DESSINS, ouvrirLaRencontre } from './rencontreOuverte.testkit';
 import { VIE_DE_LA_PAGE } from './page';
-
-/** Les dessins de l'hôte de test : aucun tracé, un portrait par id. */
-const DESSINS: DessinsDeLHote = {
-  icone: () => ({ trace: '' }), fond: () => '', paysage: () => '', portrait: (id) => `<i data-combattant="${id}"></i>`,
-  motifs: { largeur: 100, hauteur: 100, dessins: {} }, decor: { largeur: 100, hauteur: 64 },
-};
-
-/** Le scénario `scenario` (« La salle et le réduit » sans lui) à la graine `graine`, en cadence `cadence`, sous la variante `variante`, ouverte à l'écran de combat en source vivante dans un écran
- *  du document ; `close`, lue à chaque appel, la rencontre close que l'écran de combat a rendue au projet (`fin`), `null` avant ;
- *  `poses`, les éléments posés dans l'écran depuis son ouverture, par classe. */
-function ouvrir(cadence: Entete['cadence'], graine = 3, variante: Variante = {}, scenario = 'salle-et-reduit') {
-  const ouverte = partieDuScenario(scenario, graine, cadence, variante);
-  const ecran = document.createElement('div');
-  document.body.replaceChildren(ecran);
-  let close: RencontreClose | null = null;
-  const ajoutes: Node[] = [];
-  const garder = (rs: MutationRecord[]) => rs.forEach((r) => ajoutes.push(...r.addedNodes));
-  const observateur = new MutationObserver(garder);
-  observateur.observe(ecran, { childList: true, subtree: true });
-  ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, partie: { ...ouverte, lignes: 0, jour: null }, recus: [ouverte.lancement], dessins: DESSINS, stockage: null, fin: (c) => { close = c; } });
-  const racine = ecran.firstElementChild as HTMLElement;
-  const poses = (classe: string) => {
-    garder(observateur.takeRecords());
-    return ajoutes.filter((n) => n instanceof Element && n.classList.contains(classe)).length;
-  };
-  return { ecran, racine, close: () => close, poses, etat: () => ouverte.partie.etat(), fermer: () => ouverte.partie.fermer() };
-}
 
 const echap = () => document.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'Escape' }));
 /** Les lignes que le journal de l'écran de combat montre. */
-const lignesDuJournal = (ecran: HTMLElement) => [...ecran.querySelectorAll('.chrome-du-combat #journal p')].map((p) => p.textContent!);
+const lignesDuJournal = (ecran: HTMLElement) => [...ecran.querySelectorAll('.chrome-du-combat [data-piece="journal"] p')].map((p) => p.textContent!);
 
 describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’écran de combat des pions (#5209, #6036)', () => {
   sousLaCadence();
   poserLEcranDeJsdom();
   let audio: ReturnType<typeof audioEnregistre>;
   beforeEach(() => {
-    installerLesListesAChoisir();
     vi.useFakeTimers();
     reglerUnePreference(null, 'son-coupe', false);
     audio = audioEnregistre();
@@ -89,7 +55,7 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
 
   for (const mode of ['manuel', 'rapide'] as const) {
     it(`en cadence ${mode}, chaque geste pressé dans la main (fenêtre, cible, case, fin du tour) mène la rencontre à son issue, effets et marques posés, rendue close au projet`, () => {
-      const t = ouvrir(mode);
+      const t = ouvrirLaRencontre(mode);
       try {
         const compte = jouerAuClic(t.ecran, () => !!t.close());
         expect(t.close()?.issue, JSON.stringify(compte)).toMatch(/^(victoire|defaite)$/);
@@ -105,22 +71,23 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
   }
 
   it('une cible se vise à son rang de l’ordre du tour comme à son pion ; un héros qui n’en est pas une ne désarme rien (#7160)', () => {
-    const t = ouvrir('manuel');
+    const t = ouvrirLaRencontre('manuel');
     const cibles = () => [...t.racine.querySelectorAll<HTMLElement>('.pion.ciblable')];
     try {
-      jouerAuClic(t.ecran, () => !!t.close() || cibles().some((c) => t.racine.querySelector(`#ordre [data-id="ordre/${c.dataset.id}"]`)));
-      const rangs = cibles().flatMap((c) => { const r = t.racine.querySelector<HTMLElement>(`#ordre [data-id="ordre/${c.dataset.id}"]`); return r ? [[r.dataset.jeu, c.dataset.jeu]] : []; });
+      jouerAuClic(t.ecran, () => !!t.close() || cibles().some((c) => t.racine.querySelector(`.gs-ordre [data-id="ordre/${c.dataset.id}"]`)));
+      const rangs = cibles().flatMap((c) => { const r = t.racine.querySelector<HTMLElement>(`.gs-ordre [data-id="ordre/${c.dataset.id}"]`); return r ? [[r.dataset.jeu, c.dataset.jeu]] : []; });
       expect(rangs.length, 'une cible au moins attend son tour').toBeGreaterThan(0);
       for (const [rang, pion] of rangs) expect(rang).toBe(pion);
       expect(t.racine.querySelectorAll('.pion.camp-groupe[data-jeu]:not(.ciblable)')).toHaveLength(0);
-      expect(t.racine.querySelectorAll('#ordre [data-jeu]')).toHaveLength(rangs.length);
+      const autres = [...t.racine.querySelectorAll<HTMLElement>('.gs-ordre [data-id^="ordre/"]')].filter((r) => !cibles().some((c) => r.dataset.id === `ordre/${c.dataset.id}`));
+      for (const r of autres) expect(JSON.parse(r.dataset.jeu!), 'qui n’est pas une cible ouvre sa fiche').toEqual({ fiche: { porteur: r.dataset.id!.slice('ordre/'.length) } });
     } finally {
       t.fermer();
     }
   });
 
   it('le survol d’une cible dit les chances du coup, celles de sa fenêtre, sources d’Avantage comprises (MyEdO/game#5215)', () => {
-    const t = ouvrir('manuel');
+    const t = ouvrirLaRencontre('manuel');
     const visee = () => t.racine.querySelector<HTMLElement>('.pion.ciblable[data-bulle*="% de réussir"]');
     try {
       jouerAuClic(t.ecran, () => !!t.close() || !!visee());
@@ -138,7 +105,7 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
   it('un geste armé sans cible dans le champ y amène la plus proche ; désarmé, il y ramène l’actif (MyEdO/game#7797)', () => {
     const CHAMP = 40;
     for (const cote of ['clientWidth', 'clientHeight'] as const) vi.spyOn(Element.prototype, cote, 'get').mockReturnValue(CHAMP);
-    const t = ouvrir('manuel');
+    const t = ouvrirLaRencontre('manuel');
     const cibles = () => [...t.racine.querySelectorAll('.pion.ciblable')];
     /** Le champ montre-t-il le milieu de la figurine `el` ? */
     const auChamp = (el: Element) => {
@@ -149,7 +116,7 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
     const enVue = () => [auChamp(t.racine.querySelector('.pion.actif')!), cibles().some(auChamp)];
     try {
       jouerAuClic(t.ecran, () => cibles().length > 0 || !!t.close());
-      const attaque = () => cliquer(t.racine.querySelector('.main #gestes [data-id="attaque"]')!);
+      const attaque = () => cliquer(t.racine.querySelector('.main .gs-attaque [data-id="attaque"]')!);
       for (const quand of ['rien d’armé', 'armé', 'désarmé']) {
         expect([cibles().length > 0, ...enVue()], quand).toEqual([true, quand !== 'armé', quand === 'armé']);
         attaque();
@@ -170,9 +137,9 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
     vi.spyOn(Element.prototype, 'scrollTo').mockImplementation((vers) => { arret = vers as unknown as typeof arret; });
     vi.spyOn(Element.prototype, 'scrollLeft', 'get').mockImplementation(() => arret.left);
     vi.spyOn(Element.prototype, 'scrollTop', 'get').mockImplementation(() => arret.top + RESTE);
-    const t = ouvrir('manuel');
+    const t = ouvrirLaRencontre('manuel');
     try {
-      jouerAuClic(t.ecran, () => !!t.racine.querySelector('.main #barre'));
+      jouerAuClic(t.ecran, () => !!t.racine.querySelector('.main [data-piece="socle"]'));
       const actif = t.racine.querySelector<HTMLElement>('.pion.actif')!;
       const milieu = piedAuChamp(t.racine, actif.dataset.id!)[1] + RESTE - TETE / 2 * Number(t.racine.querySelector<HTMLElement>('.plateau-cadre')!.style.getPropertyValue('--k'));
       expect(milieu).toBeGreaterThanOrEqual(0);
@@ -182,37 +149,17 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
     }
   });
 
-  it('au téléphone, seul ce que le chrome et la main dessinent prend le pointeur (MyEdO/game#7797)', () => {
-    const t = ouvrir('manuel');
-    const style = document.createElement('style');
-    style.textContent = readFileSync('hotes/pions/pions.css', 'utf8').replace(/@media \(max-width: 899px\)/g, '@media all');
-    document.head.append(style);
-    try {
-      jouerAuClic(t.ecran, () => !!t.racine.querySelector('.main #barre'));
-      const prend = (el: Element) => getComputedStyle(el).pointerEvents !== 'none';
-      const boites = [...t.racine.querySelectorAll('.chrome-du-combat, .main, .zoom-du-combat, :is(.chrome-du-combat, .main, .zoom-du-combat) > .scene-fixe, #ordre, #fin')];
-      expect(boites.length).toBeGreaterThan(6);
-      expect(boites.filter(prend).map((e) => e.id || e.className)).toEqual([]);
-      const pieces = [...t.racine.querySelectorAll('#round, #barre, #ordre [data-entite], .bouton-rond, #barre .plaque')];
-      expect(pieces.length).toBeGreaterThan(6);
-      expect(pieces.filter((e) => !prend(e)).map((e) => e.outerHTML.slice(0, 80))).toEqual([]);
-    } finally {
-      style.remove();
-      t.fermer();
-    }
-  });
-
   it('la Chronique ouverte est amenée en vue, lue de son pied (MyEdO/game#7797)', () => {
-    const t = ouvrir('manuel');
+    const t = ouvrirLaRencontre('manuel');
     const amenes: string[] = [];
-    Element.prototype.scrollIntoView = function (this: Element) { amenes.push(this.id); };
+    Element.prototype.scrollIntoView = function (this: Element) { amenes.push((this as HTMLElement).dataset.piece!); };
     vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockReturnValue(500);
     try {
       vi.runAllTimers();
       expect(amenes).toEqual([]);
       cliquer(t.racine.querySelector('.chrome-du-combat [data-id="journal"]')!);
       expect(amenes).toEqual(['journal-entier']);
-      expect(t.racine.querySelector('#journal-entier .defile')!.scrollTop).toBe(500);
+      expect(t.racine.querySelector('[data-piece="journal-entier"] .defile')!.scrollTop).toBe(500);
     } finally {
       delete (Element.prototype as Partial<Element>).scrollIntoView;
       t.fermer();
@@ -224,7 +171,7 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
     const ecran = document.createElement('div');
     document.body.replaceChildren(ecran);
     const fin = vi.fn(), quitter = vi.fn();
-    const entree = () => ecran.querySelector('.pause [data-id="quitter"]');
+    const entree = () => ecran.querySelector('.pause [data-jeu*="quitter"]');
     const demande = () => ecran.querySelector('.dialogues [role="dialog"]');
     const presser = (sel: string) => cliquer(ecran.querySelector(sel)!);
     try {
@@ -232,7 +179,7 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
       vi.runAllTimers();
       presser('.combat-tete [data-geste="menu"]');
       expect(entree()!.textContent).toContain(t('ecran.combat.quitter'));
-      for (const refermer of [echap, () => presser('.dialogues .plaque[data-geste="rester"]')]) {
+      for (const refermer of [echap, () => presser('.dialogues [data-geste="rester"]')]) {
         cliquer(entree()!);
         expect(demande()!.textContent).toContain(t('ecran.combat.quitter.titre'));
         refermer();
@@ -247,19 +194,19 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
   });
 
   it('une source qui ne se quitte pas n’offre pas de quitter', () => {
-    const t = ouvrir('manuel');
+    const t = ouvrirLaRencontre('manuel');
     try {
       vi.runAllTimers();
       cliquer(t.racine.querySelector('.combat-tete [data-geste="menu"]')!);
-      expect(t.racine.querySelectorAll('.pause [data-piece="entrees"] [data-id]').length).toBeGreaterThan(0);
-      expect(t.racine.querySelector('.pause [data-id="quitter"]')).toBeNull();
+      expect(t.racine.querySelectorAll('.pause .gs-menu button').length).toBeGreaterThan(0);
+      expect(t.racine.querySelector('.pause [data-jeu*="quitter"]')).toBeNull();
     } finally {
       t.fermer();
     }
   });
 
   it.each(['mouse', 'touch'] as const)('une case atteignable dit ce qu’il en coûte d’y aller ; un clic y marche, au doigt le second toucher (%s ; MyEdO/game#6888)', (pointerType) => {
-    const t = ouvrir('manuel');
+    const t = ouvrirLaRencontre('manuel');
     const cases = () => [...t.racine.querySelectorAll<SVGElement>('.plateau .case.jouable[data-jeu]')];
     try {
       jouerAuClic(t.ecran, () => !!t.close() || cases().length > 0);
@@ -284,70 +231,49 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
     }
   });
 
-  describe('les offres des entités du champ (#7930)', () => {
-    const COFFRE = 'coffre-de-cour', CHEVAL = 'enemy-enc-pastilles-1';
-    const offres = (t: ReturnType<typeof ouvrir>) => [...t.racine.querySelectorAll<HTMLElement>('.pastilles-entite')];
-    const offreDe = (t: ReturnType<typeof ouvrir>, id: string) => offres(t).find((e) => e.dataset.sur === id)!;
-    /** La main d'un tour qui offre de ramasser, de monter et de pousser. */
-    const auChamp = (jouer: (t: ReturnType<typeof ouvrir>) => void) => {
-      const t = ouvrir('manuel', 3, {}, 'pastilles-entite');
-      try {
-        jouerAuClic(t.ecran, () => !!t.close() || offres(t).length > 0);
-        expect(offres(t).map((e) => e.dataset.sur), 'témoin : une seule fois par entité').toEqual(expect.arrayContaining([COFFRE, CHEVAL]));
-        jouer(t);
-      } finally {
-        t.fermer();
-      }
-    };
-
-    it('chacune se pose dans le calque des pions, au-dessus de l’entité qui la porte', () => auChamp((t) => {
-      for (const el of offres(t)) expect(el.parentElement!.className).toBe('pions');
-      const pion = t.racine.querySelector<HTMLElement>(`.pion[data-id="${CHEVAL}"]`)!, cheval = offreDe(t, CHEVAL);
-      expect(parseFloat(cheval.style.left)).toBeCloseTo(Number(pion.dataset.px));
-      expect(parseFloat(cheval.style.top)).toBeLessThan(Number(pion.dataset.py) - TETE);
-      const { x, y } = t.etat().scene!.entities.find((e) => e.id === COFFRE)!.pos;
-      const boite = [...t.racine.querySelector(`.case[data-cle="${x},${y}"]`)!.getAttribute('d')!.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
-      const milieu = [0, 1].map((axe) => boite.reduce((s, p) => s + p[axe], 0) / boite.length), coffre = offreDe(t, COFFRE);
-      expect(parseFloat(coffre.style.left)).toBeCloseTo(milieu[0]);
-      expect(parseFloat(coffre.style.top)).toBeLessThan(milieu[1]);
-    }));
-
-    it('une main reposée les remplace, une main retirée les ôte', () => auChamp((t) => {
-      const avant = offres(t).map((e) => e.dataset.sur);
-      cliquer(t.racine.querySelector('#barre [data-a="onglet"]')!);
-      vi.runAllTimers();
-      expect(offres(t).map((e) => e.dataset.sur)).toEqual(avant);
-      retirerLaMain(...(['.plateau', '.chrome-du-combat', '.main'].map((sel) => t.racine.querySelector<HTMLElement>(sel)!) as [HTMLElement, HTMLElement, HTMLElement]));
-      expect(offres(t)).toEqual([]);
-    }));
-
-    it('un toucher parti avant que l’offre se voie ne la joue pas', () => auChamp((t) => {
-      const offre = offreDe(t, CHEVAL).querySelector('[data-jeu]')!, presses = vi.fn();
-      const toucher = () => offre.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
-      t.racine.addEventListener('click', presses);
-      toucher();
-      expect(presses, 'trop tôt').not.toHaveBeenCalled();
-      vi.advanceTimersByTime(400);
-      toucher();
-      expect(presses, 'vue, puis pressée').toHaveBeenCalledOnce();
-    }));
-
-    it('« Ramasser » ouvre au clic les objets de son coffre ; l’objet pressé passe au héros', () => auChamp((t) => {
-      cliquer(offreDe(t, COFFRE).querySelector('button')!);
-      const objets = [...t.racine.querySelectorAll<HTMLElement>('.main #liste [data-jeu]')];
-      expect(objets.map((e) => e.textContent)).toEqual(['Dague', expect.stringMatching(/^Fiole d’huile/)]);
+  it('un geste du champ se range parmi les autres : « Ramasser » ouvre les objets de son coffre, l’objet pressé passe au héros (#7930)', () => {
+    const t = ouvrirLaRencontre('manuel', 3, {}, 'pastilles-entite');
+    const liste = (nom: string) => [...t.racine.querySelectorAll<HTMLElement>('.main [data-piece="liste"] button')].find((b) => b.textContent!.startsWith(nom));
+    const autres = () => t.racine.querySelector('.main [data-id="autres-gestes"]');
+    const ramasser = () => { if (autres() && !liste('Ramasser')) cliquer(autres()!); return liste('Ramasser'); };
+    try {
+      jouerAuClic(t.ecran, () => !!t.close() || !!ramasser());
+      cliquer(ramasser()!);
+      const dague = liste('Dague')!;
       const portes = () => t.etat().battle!.combatants.filter((c) => c.camp === 'groupe').flatMap((c) => c.items ?? []).length;
       const avant = portes();
-      cliquer(objets[0]);
+      cliquer(dague);
       vi.runAllTimers();
       expect(portes()).toBe(avant + 1);
-    }));
+    } finally {
+      t.fermer();
+    }
+  });
+
+  it('au téléphone, seul ce que la tête et la console dessinent prend le pointeur (MyEdO/game#7797)', () => {
+    const t = ouvrirLaRencontre('manuel');
+    const style = document.createElement('style');
+    style.textContent = ['hotes/kit/piecesDeScene.css', 'hotes/pions/pions.css', 'hotes/kit/combatDeScene.css'].map((f) => readFileSync(f, 'utf8')).join('\n').replace(/@media \(max-width: 899px\)/g, '@media all');
+    document.head.append(style);
+    try {
+      jouerAuClic(t.ecran, () => !!t.racine.querySelector('.main [data-piece="socle"]'));
+      const prend = (el: Element) => getComputedStyle(el).pointerEvents !== 'none';
+      const boites = [...t.racine.querySelectorAll('.chrome-du-combat, :is(.chrome-du-combat, .main) > .gs-chrome')];
+      expect(boites.length).toBe(3);
+      expect(boites.filter(prend).map((e) => `${e.parentElement!.className} > ${e.className}`).join()).toBe('');
+      const pieces = [...t.racine.querySelectorAll('.gs-ordre .rang, .gs-journal > .gs-icone, .gs-console button')];
+      expect(pieces.length).toBeGreaterThan(6);
+      expect(pieces.filter((e) => !prend(e)).map((e) => e.outerHTML.slice(0, 80)).join()).toBe('');
+    } finally {
+      style.remove();
+      t.fermer();
+    }
   });
 
   it('un geste armé dit ce qu’il attend, « Échap » le désarme ; un portrait de l’ordre du tour amène son pion en vue', () => {
-    const t = ouvrir('manuel');
-    const attaque = () => t.racine.querySelector<HTMLElement>('.main #gestes [data-id="attaque"]');
-    const consigne = () => t.racine.querySelector('.main .avis-de-la-scene.consigne')?.textContent ?? null;
+    const t = ouvrirLaRencontre('manuel');
+    const attaque = () => t.racine.querySelector<HTMLElement>('.main .gs-attaque [data-id="attaque"]');
+    const consigne = () => t.racine.querySelector('.main .gs-dit')?.textContent ?? null;
     try {
       jouerAuClic(t.ecran, () => !!t.close() || !!attaque());
       cliquer(attaque()!);
@@ -367,7 +293,7 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
   });
 
   it('un second toucher trop rapide ne joue pas ce que la main vient de poser sous le doigt', () => {
-    const t = ouvrir('manuel');
+    const t = ouvrirLaRencontre('manuel');
     const fin = () => t.racine.querySelector<HTMLElement>('.main #fin [data-jeu]');
     const toucher = (el: Element) => el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
     try {
@@ -387,51 +313,19 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
     }
   });
 
-  it('un onglet de la barre s’ouvre au clic et le reste après un geste ; la liste d’une offre s’ouvre et se referme (#7448)', () => {
-    const t = ouvrir('manuel', 3, {}, 'dome');
-    const ouvert = () => t.racine.querySelector('#barre #gestes')!.className;
-    const onglet = (k: string) => t.racine.querySelector(`#barre [data-a="onglet"][data-k="${k}"]`);
-    const liste = () => t.racine.querySelectorAll('.main #liste [data-jeu]').length;
-    try {
-      jouerAuClic(t.ecran, () => !!t.close() || !!onglet('situation'));
-      expect(ouvert()).toBe('action');
-      cliquer(onglet('situation')!);
-      expect(ouvert()).toBe('situation');
-      expect(onglet('situation')).toBeNull();
-      cliquer(t.racine.querySelector('.plateau .case.jouable[data-jeu]')!);
-      vi.runAllTimers();
-      expect(ouvert(), 'le même héros joue encore').toBe('situation');
-      cliquer(onglet('gestes')!);
-      const sorts = () => t.racine.querySelector('#barre [data-id="offre/incantation"]')!;
-      const refus = () => t.racine.querySelector('.main .avis-de-la-scene:not(.consigne)');
-      const impossible = t.racine.querySelector<HTMLElement>('.main [data-jeu]')!;
-      impossible.dataset.jeu = JSON.stringify({ type: 'geste-inconnu', args: [] });
-      cliquer(impossible);
-      vi.runAllTimers();
-      expect(refus(), 'le geste refusé dit sa raison').not.toBeNull();
-      cliquer(sorts());
-      expect([ouvert(), liste() > 0]).toEqual(['gestes', true]);
-      expect(refus(), 'la liste ouverte n’est pas couverte par le refus').toBeNull();
-      cliquer(sorts());
-      expect([ouvert(), liste()]).toEqual(['gestes', 0]);
-    } finally {
-      t.fermer();
-    }
-  });
-
   it('le joueur garnit un emplacement libre, y déplace une case pleine et la vide ; la garniture se referme à chaque geste (MyEdO/game#7778)', () => {
-    const t = ouvrir('manuel', 3, {}, 'dome');
-    const noms = () => [...t.racine.querySelectorAll('.main #rapides .case-r > .rubrique')].map((c) => c.textContent);
-    const liste = () => t.racine.querySelector('.main #liste');
-    const libre = () => t.racine.querySelector('.main #rapides [data-a="garnir"]');
+    const t = ouvrirLaRencontre('manuel', 3, {}, 'dome');
+    const noms = () => [...t.racine.querySelectorAll('.main .gs-rapides .case-r')].map((c) => c.querySelector('span')?.textContent ?? '');
+    const liste = () => t.racine.querySelector('.main [data-piece="liste"]');
+    const libre = () => t.racine.querySelector('.main .gs-rapides [data-a="garnir"]');
     const ranger = (nom: string) => cliquer([...liste()!.querySelectorAll('[data-jeu]')].find((b) => b.textContent === nom)!);
-    const clicDroit = (rang: number) => t.racine.querySelectorAll('.main #rapides .case-r button')[rang].dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+    const clicDroit = (rang: number) => t.racine.querySelectorAll('.main .gs-rapides .case-r button')[rang].dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
     try {
       jouerAuClic(t.ecran, () => !!t.close() || !!libre());
       const depart = noms();
       const vide = depart.indexOf('');
       cliquer(libre()!);
-      expect(liste()?.querySelector('.rub')?.textContent).toBe(`Emplacement ${vide + 1}`);
+      expect(liste()?.querySelector('h2')?.textContent).toBe(`Emplacement ${vide + 1}`);
       cliquer(libre()!);
       expect(liste(), 'le même clic la referme').toBeNull();
       cliquer(libre()!);
@@ -447,7 +341,7 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
       expect([noms()[0], noms()[vide]], 'la première se vide, l’échangée reste').toEqual(['', echange]);
       const touche = (init: KeyboardEventInit) => document.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, ...init }));
       touche({ code: 'Digit1', key: '&' });
-      expect(liste()?.querySelector('.rub')?.textContent, 'la touche presse la case de son rang').toBe('Emplacement 1');
+      expect(liste()?.querySelector('h2')?.textContent, 'la touche presse la case de son rang').toBe('Emplacement 1');
       touche({ key: 'Escape' });
       expect(liste(), 'Échap la referme').toBeNull();
     } finally {
@@ -456,7 +350,7 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
   });
 
   it('basculée de manuel à auto au premier tour d’un héros, la rencontre pose ses pas un à un, la main absente, jusqu’à la fenêtre de fin, puis rend son issue', () => {
-    const t = ouvrir('manuel');
+    const t = ouvrirLaRencontre('manuel');
     try {
       vi.runAllTimers();
       for (let n = 0; n < 5 && !t.racine.querySelector('.pion.actif.camp-groupe'); n++) {
@@ -464,11 +358,10 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
         vi.runAllTimers();
       }
       expect(t.racine.querySelector('.main [data-id="fin-de-tour"]:not([disabled])'), 'le tour n’est pas celui d’un héros').toBeTruthy();
-      const tour = t.racine.querySelector('.main > .scene-fixe');
-      expect(tour?.querySelector('#actif-nom')?.textContent).toBeTruthy();
+      const tour = t.racine.querySelector('.main [data-piece="socle"]');
+      expect(tour?.querySelector('.gs-actif h2')?.textContent).toBeTruthy();
       expect(tour?.querySelectorAll('[data-id="fin-de-tour"]')).toHaveLength(1);
-      expect(tour?.querySelector('#barre [data-id="fin-de-tour"]')).toBeNull();
-      expect(tour?.querySelector('#barre [data-id="attaque"]')).not.toBeNull();
+      expect(tour?.querySelector('.gs-attaque [data-id="attaque"]')).not.toBeNull();
       expect(t.racine.querySelector(`${PASSER}, [data-id^="preference/"]`), 'en manuel, ni « Passer » ni réglage sur l’écran').toBeNull();
       basculer(t.racine, 'auto');
       expect(JSON.parse(t.racine.querySelector<HTMLElement>('.attente-du-tour #fin [data-jeu]')!.dataset.jeu!), '« Passer » à la place de la fin du tour tant que le combat se déroule').toEqual({ finDuCombat: true });
@@ -487,7 +380,7 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
   });
 
   it('en cadence auto choisie avant, la main ne revient qu’à la pause du premier Round et à la fenêtre de fin ; entre elles, les pas se posent un à un', () => {
-    const t = ouvrir('auto');
+    const t = ouvrirLaRencontre('auto');
     try {
       const montres: number[] = [];
       let mains = 0;
@@ -506,7 +399,7 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
   });
 
   it.each(['manuel', 'rapide'] as const)('la cadence %s choisie aux options d’un combat automatique vaut aussitôt : le round en cours rend la main au joueur (#7945)', (mode) => {
-    const t = ouvrir('auto');
+    const t = ouvrirLaRencontre('auto');
     const round = () => Number(/\d+/.exec(t.racine.querySelector('#round')!.textContent!)![0]);
     try {
       avancerJusquALaMain(t.ecran, t.racine);
@@ -517,54 +410,16 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
       cliquer(ouvrirLesOptions(t.racine).querySelector(`[data-id="preference/combat-cadence/${mode}"]`)!);
       fermerLesOptions(t.racine);
       avancerJusquALaMain(t.ecran, t.racine);
-      expect([mainPosee(t.racine), t.close(), t.racine.querySelector('.main .ecran-plein')], 'le combat se finit seul').toEqual([true, null, null]);
+      expect([mainPosee(t.racine), t.close(), t.racine.querySelector('.main .gs-recit')], 'le combat se finit seul').toEqual([true, null, null]);
       expect(round() - avant).toBeLessThanOrEqual(1);
     } finally {
       t.fermer();
     }
   });
 
-  it('la fenêtre de victoire se monte au récit du kit, ses trois places dans la fenêtre du bas ; choisir le destinataire d’un objet le joue et le coche ; « Reprendre » la ferme et rend l’issue au projet', () => {
+  it('le butin est déjà donné ; un clic sur un visage lui donne la ligne, et un seul appel, à Entrée aussi, reprend la partie (MyEdO/game#7875)', () => {
     installerLaPage();
-    const v = ouvrir('auto', 3, { butin: ['Hache', 'Arc'] });
-    try {
-      for (let n = 0; n < 5 && !v.racine.querySelector('.main .ecran-plein'); n++) {
-        avancerJusquALaMain(v.ecran, v.racine);
-        if (!v.racine.querySelector('.main .ecran-plein')) presserLaFenetre(v.racine);
-      }
-      const recit = v.racine.querySelector<HTMLElement>('.main .ecran-plein')!;
-      expect(recit, 'aucun récit posé').toBeTruthy();
-      expect([recit.querySelector('[data-piece="issue"] .banniere')!.textContent === t('fenetre.victoire'),
-        [...recit.querySelectorAll('#jet [data-place^="fenetre/pleine-"]')].map((p) => p.getAttribute('data-place'))],
-      'la bannière de la victoire, la fenêtre du bas et ses trois places').toEqual([true, ['fenetre/pleine-gauche', 'fenetre/pleine-centre', 'fenetre/pleine-droite']]);
-      expect(recit.querySelector('.scene-fixe')!.getAttribute('style'), 'la scène du récit posée à l’écran').toMatch(/scale\(/);
-      expect(v.racine.classList.contains('recit-pose'), 'l’écran dit le récit posé (`pions.css`)').toBe(true);
-      const listes = [...recit.querySelectorAll<HTMLElement>('[data-place="fenetre/pleine-droite"] .liste-a-choisir')];
-      expect(listes.map((l) => l.closest('.ligne-b')!.querySelector('span')!.textContent), 'un objet par ligne du butin').toEqual(['Hache', 'Arc']);
-      cliquer(listes[1].querySelector('[data-voir]')!);
-      const entree = listes[1].querySelectorAll<HTMLElement>('.deroulant button[data-k]')[1];
-      const jeu = JSON.parse(entree.dataset.jeu!) as { type: string; args: [string, string, string, string] };
-      expect([jeu.type, ...jeu.args.slice(0, 2)], 'le jeu de l’entrée').toEqual(['fenetreChoisir', 'victoire', 'ligne']);
-      cliquer(entree);
-      vi.runAllTimers();
-      const [, , ligne, membre] = jeu.args;
-      expect(v.etat().pendingVictory!.destinataires[ligne], 'le destinataire joué dans la partie').toBe(membre);
-      const choisie = v.racine.querySelectorAll<HTMLElement>('.main [data-place="fenetre/pleine-droite"] .liste-a-choisir')[1];
-      expect(choisie.dataset.la, 'la valeur cochée au récit reposé').toBe(entree.dataset.k);
-      const reprendre = v.racine.querySelector<HTMLElement>(`.main ${GESTE_DU_RECIT}`)!;
-      expect(JSON.parse(reprendre.dataset.jeu!), '« Reprendre » ferme la fenêtre de victoire').toEqual({ type: 'fenetreFermer', args: ['victoire'] });
-      cliquer(reprendre);
-      vi.runAllTimers();
-      expect([v.close()?.issue, v.ecran.hidden]).toEqual(['victoire', true]);
-    } finally {
-      v.fermer();
-    }
-  });
-
-  it('en scène, le butin est déjà donné ; un clic sur un visage lui donne la ligne, et un seul appel, à Entrée aussi, reprend la partie (MyEdO/game#7875)', () => {
-    installerLaPage();
-    const v = ouvrir('auto', 3, { butin: ['Hache', 'Arc'] });
-    v.racine.classList.add('en-scene');
+    const v = ouvrirLaRencontre('auto', 3, { butin: ['Hache', 'Arc'] });
     const recit = () => v.racine.querySelector<HTMLElement>('.main .gs-recit');
     try {
       for (let n = 0; n < 5 && !recit(); n++) {
@@ -590,10 +445,9 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
     }
   });
 
-  it('en scène, un clic sur le rang d’un adversaire ouvre sa fiche, ce que le livre dit de lui compris ; Échap rend la main (MyEdO/game#2206)', () => {
+  it('un clic sur le rang d’un adversaire ouvre sa fiche, ce que le livre dit de lui compris ; Échap rend la main (MyEdO/game#2206)', () => {
     installerLaPage();
-    const v = ouvrir('manuel', 3, { adverses: ['gobelin'] });
-    v.ecran.classList.add('en-scene');
+    const v = ouvrirLaRencontre('manuel', 3, { adverses: ['gobelin'] });
     const fiche = () => v.racine.querySelector<HTMLElement>('.main .gs-fiche');
     try {
       for (let n = 0; n < 5 && !v.racine.querySelector('.main [data-piece="socle"]'); n++) {
@@ -619,28 +473,8 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
     }
   });
 
-  it('une victoire qui coûte une perte, donne des PX et laisse un vaincu à dépecer se lit au récit : les PX en suite, la perte en ligne, « Dépecer » au bout du vaincu, qui joue son jeu', () => {
-    const v = ouvrir('auto', 21, { adverses: ['gobelin', 'grand-loup'], px: 20 });
-    try {
-      for (let n = 0; n < 5 && !v.racine.querySelector('.main .ecran-plein'); n++) {
-        avancerJusquALaMain(v.ecran, v.racine);
-        if (!v.racine.querySelector('.main .ecran-plein')) presserLaFenetre(v.racine);
-      }
-      const recit = v.racine.querySelector<HTMLElement>('.main .ecran-plein')!;
-      expect(recit, 'aucun récit posé').toBeTruthy();
-      expect(texteDe(recit.querySelector('[data-place="issue/suite"]')), 'les PX de la victoire').toBe(t('ecran.victoire.px.chacun', { px: 20 }));
-      expect(recit.querySelectorAll('[data-place="fenetre/pleine-gauche"] .ligne-b').length, 'la perte du membre touché').toBe(1);
-      const depecer = recit.querySelector<HTMLElement>('[data-place="fenetre/pleine-centre"] .options [data-jeu]')!;
-      const jeu = JSON.parse(depecer.dataset.jeu!) as { type: string; args: string[] };
-      expect([depecer.closest('.ligne-de-liste')!.querySelector('.n')!.textContent, jeu.type, ...jeu.args.slice(0, 2)], 'le dépeçage au bout du vaincu')
-        .toEqual(['Grand Loup', 'fenetreChoisir', 'victoire', 'depecer']);
-    } finally {
-      v.fermer();
-    }
-  });
-
   it('la coupure et le volume du son (#6000) se règlent dans l’en-tête en source vivante sans jouer dans la partie : la main reste telle quelle', () => {
-    const t = ouvrir('manuel');
+    const t = ouvrirLaRencontre('manuel');
     try {
       vi.runAllTimers();
       expect(mainPosee(t.racine), 'la main posée').toBe(true);
@@ -672,7 +506,7 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
   });
 
   it('« Passer » pose la file jusqu’à la main, « Échap » ouvre et ferme le menu, sans quitter la rencontre ouverte ; la fenêtre de fin pressée la rend au projet', () => {
-    const t = ouvrir('manuel');
+    const t = ouvrirLaRencontre('manuel');
     try {
       vi.runAllTimers();
       basculer(t.racine, 'auto');
@@ -710,7 +544,7 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
         return r;
       });
       reglerUnePreference(null, 'combat-cadence', 'manuel');
-      const t = ouvrir('manuel', graine);
+      const t = ouvrirLaRencontre('manuel', graine);
       const fusions: string[] = [];
       let queues = 0;
       let avant: { p: Pas; journal: number; effets: number; lignes: number; sons: number } | null = null;
@@ -770,7 +604,7 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
       vi.runAllTimers();
       const racine = ecran.firstElementChild as HTMLElement;
       expect(racine.querySelector('[data-id^="preference/"]')).toBeNull();
-      const presses = ['.main [data-jeu]', '.chrome-du-combat [data-id="journal"]', '.combat-tete [data-geste="menu"]', '.pause [data-id="reglages"]', '.pause [data-id="preference/son-coupe/true"]', '.pause .reglette', '.pause [data-piece="fermer"]'].map((sel) => {
+      const presses = ['.main [data-jeu]', '.chrome-du-combat [data-id="journal"]', '.combat-tete [data-geste="menu"]', '.pause [data-pause="options"]', '.pause [data-id="preference/son-coupe/true"]', '.pause .reglette', '.pause [data-pause="fermer"]'].map((sel) => {
         const el = racine.querySelector(sel);
         if (el) cliquer(el);
         vi.runAllTimers();

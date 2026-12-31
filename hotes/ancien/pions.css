@@ -1,0 +1,42 @@
+/* Le chrome du combat à l'ancien kit, sur le plateau des pions (`hotes/pions/pions.css`) : ses scènes fixes, ses ronds du zoom,
+   la fenêtre du bas, la carte figée d'une page et le jet qu'elle montre. */
+.combat-ecran #ordre .rangs .rang { cursor: pointer; }
+/* Le chrome du combat (`poserLeChrome`), les ronds du zoom et le tour de l'actif (`GABARITS.combat`), chacun dans sa
+   scène fixe (`ajusterLaScene`) au-dessus du plateau : seul ce qui s'y dessine (cadre, portrait, plaque, rond, rang) prend
+   le pointeur, le reste le laisse au plateau. */
+.zoom-du-combat { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.combat-ecran > :is(.main.main, .attente-du-tour):has(> .scene-fixe) { inset: 0; max-height: none; overflow: visible; }
+:is(.chrome-du-combat, .zoom-du-combat, .combat-ecran > .main, .attente-du-tour) > .scene-fixe { pointer-events: none; }
+.combat-ecran > .main.main:has(> .scene-fixe) { pointer-events: none; }
+:is(.chrome-du-combat, .zoom-du-combat, .main, .attente-du-tour) > .scene-fixe :is(.cadre, .apercu, .portrait, .plaque, .bouton-rond, button, [data-entite], [data-jeu], [data-bulle], [data-apercu]) { pointer-events: auto; }
+/* les ronds du zoom à leur place de la scène (`PLACE_DU_ZOOM`) */
+@media (min-width: 900px) { .zoom-du-combat > .scene-fixe > [data-rect] { position: absolute; } }
+@media (max-width: 899px) {
+  /* les scènes dans le flux (`ecran.css`) : le chrome en haut, le tour au pied, chacun défile */
+  :is(.chrome-du-combat, .zoom-du-combat) > .scene-fixe { padding-bottom: 0; }
+  /* les ronds du zoom en rangée au rang du menu, à sa gauche */
+  .zoom-du-combat { inset: 0 60px auto auto; }
+  .zoom-du-combat .ronds-du-zoom { flex-direction: row; }
+  .combat-ecran > :is(.main.main, .attente-du-tour):has(> .scene-fixe) { inset: auto 0 0; max-height: 52%; overflow-y: auto; }
+  /* l'arme de l'actif s'y lit entière : sa bulle ne dit rien de plus */
+  .combat-ecran #actif-nom [data-bulle] { pointer-events: none; }
+}
+/* le héros qui jette pendant le tour d'un autre, sa défense (`rattraper`) */
+.chrome-du-combat #ordre .au-jet .nom { color: var(--or-eclat); }
+.chrome-du-combat #ordre [data-jeu]:hover { filter: brightness(1.25); }
+@media (max-height: 540px) {
+  .combat-ecran > .main:has(#jet) { max-height: calc(100% - 66px); overscroll-behavior: contain; }
+}
+.combat-ecran.recit-pose > :not(.combat-tete, .champ-de-bataille, .main, .ecran-plein, .pause) { visibility: hidden; }
+.carte-du-monde .cartouche { stroke-width: 1; vector-effect: non-scaling-stroke; }
+.carte-du-monde .cartouche.ville { fill: var(--carte-parchemin); stroke: var(--carte-encre); }
+/* la carte figée d'une page (`carteDeLaPartie`, `colonie.ts`) : le plan à sa vue d'ensemble, aux proportions de sa `viewBox` */
+.carte-de-la-partie { position: relative; width: 100%; overflow: hidden; }
+.camp-du-jet { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 3px 8px; }
+.camp-du-jet .portrait { width: 74px; height: 92px; }
+.camp-du-jet .nom-propre { white-space: normal; }
+.camp-du-jet .lecture-du-jet:first-child, .camp-du-jet .issue-du-jet { grid-column: 1 / -1; }
+.camp-du-jet .lecture-du-jet > .rub { white-space: normal; }
+.camp-du-jet .des-du-jet { display: flex; gap: 4px; align-items: center; font-size: 18px; }
+.camp-du-jet .issue-du-jet { font-weight: bold; }
+.camp-du-jet[data-ton="echec"] .issue-du-jet { color: var(--encre-rouge); }

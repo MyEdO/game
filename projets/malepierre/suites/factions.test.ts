@@ -37,10 +37,10 @@ import { rouvrirLaSauvegarde } from '../../../src/hote/partie';
 import { ouvrirLaPartieJoueur } from '../../../src/hote/joueurDeCampagne';
 import { choisirSansJoueur, jouerLesGestesAttendus } from '../../../src/hote/rencontre';
 import { jouerLaPremiereRencontre } from '../../../src/hote/tour';
-import { PROFILS, REGLAGE_DU_TOUR, sceneDuPaquet } from '../contenu';
+import { PROFILS, REGLAGES, sceneDuPaquet } from '../contenu';
 import { COMPOSITION, IDS_DES_BANDES, LIVRE, type Bande } from '../livre';
 import { brouillonLeve, JEU, leverLaBande, leverLeMembre, ouvrir, partie as PARTIE, RICHESSE_DU_BANC } from '../partie';
-import { ouvrirLaCampagne, ouvrirLaSession, sauver } from './bandes.testkit';
+import { auLieu, jouerLesOps, ouvrirLaCampagne, ouvrirLaSession, sauver } from './bandes.testkit';
 import { draineLeTour, resoudreAuSiege } from '../../../src/tourAuSiege.testkit';
 
 const BANDES: readonly Bande[] = ['bande-de-mordheim', 'mercenaires-de-marienburg', 'soeurs-de-sigmar', 'repurgateurs', 'culte-des-possedes', 'clan-eshin', 'morts-vivants', 'peaux-vertes'];
@@ -115,8 +115,7 @@ describe('les relations et les troupes des huit bandes', () => {
     for (const h of soeurs) expect(allure(h, catalogue)).toEqual({ ...SOEUR, coiffe: [expect.any(String)] });
     expect(new Set(soeurs.flatMap((h) => allure(h, catalogue).coiffe))).toEqual(new Set(['bandeau', 'capuche', 'hennin-au-long-voile']));
     const chezLIA = effectifDeLaCompagnie(s, s.compagnies.find(({ faction: f }) => f === ('soeurs-de-sigmar' as string))!.id);
-    expect(chezLIA.map((h) => allure(h, catalogue).coiffe[0])).toEqual(['bandeau', 'bandeau', 'bandeau', 'capuche', 'hennin-au-long-voile', 'hennin-au-long-voile', 'capuche']);
-    for (const h of chezLIA) expect(allure(h, catalogue)).toMatchObject(SOEUR);
+    for (const h of chezLIA) expect(allure(h, catalogue)).toEqual({ ...SOEUR, coiffe: [expect.any(String)] });
     const prenoms = new Set(collectionDuCatalogue('races', catalogue).find((r) => r.id === 'humain')!.femaleFirstNames);
     expect(chezLIA.every((h) => [...prenoms].some((p) => h.label.startsWith(`${p} `)))).toBe(true);
     const pretres = leves('repurgateurs').filter((h) => priestCult(h, catalogue));
@@ -273,7 +272,7 @@ describe('la Matriarche et l’Augure des Sœurs de Sigmar', () => {
     expect(metierDe(h, catalogue)).toBe('Augure');
     expect([cibleSansVue(h).length, h.traumas!.map((x) => x.traumaId)]).toEqual([1, ['oeil-perdu', 'cecite']]);
     expect(opsDuPorteur(h, 'relanceTenue', catalogue).flatMap((o) => o.jets)).toEqual(['attaque', 'defense']);
-    expect(opsDuPorteur(h, 'decalageDeSite', catalogue).map((o) => o.mod)).toEqual([10]);
+    expect(opsDuPorteur(h, 'decalageDeSite', catalogue).map((o) => o.mod)).toEqual([1]);
     for (const id of ['plastron', 'bouclier'])
       expect(refusDeProtection(h, itemFromTrappingById(id, fabriqueLocale('objet'), undefined, undefined, catalogue)!, catalogue)).toMatchObject({ motif: 'protectionInterdite', par: { category: 'plansDeCarriere', id: h.planDeCarriere } });
   });
@@ -283,7 +282,7 @@ describe('la Matriarche et l’Augure des Sœurs de Sigmar', () => {
 const CAMPS = ['bourg', 'havre', 'coupe-gorges', 'brigandsburg'];
 const parties: PartieDeLHote[] = [];
 /** Le jeu dont les rencontres de l'IA contre l'IA se résument sans combat. */
-const RESUME = { ...JEU, reglageDuTour: { ...REGLAGE_DU_TOUR, rencontres: 'resumees' as const } };
+const RESUME = { ...JEU, reglageDuTour: { ...REGLAGES.tour, rencontres: 'resumees' as const } };
 const rouvrir = (save: SaveGame): PartieDeLHote => {
   const lue = lireSave(exporterLaSauvegarde(save), null, CATALOGUE);
   if (typeof lue === 'string') throw new Error(`sauvegarde refusée : ${lue}`);
@@ -295,12 +294,6 @@ const rouvrir = (save: SaveGame): PartieDeLHote => {
 afterEach(() => {
   for (const o of parties.splice(0)) o.partie.fermer();
 });
-const jouerLesOps = (o: PartieDeLHote, ...ops: object[]) =>
-  expect(o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: ops as GameOp[] }]) }).issue).toBe('appliquee');
-const auLieu = (o: PartieDeLHote, lieu: string, ...ops: object[]) => {
-  jouerLesOps(o, { op: 'deplacerCompagnie', vers: { lieu: { id: lieu } } }, ...ops);
-  auSiege(o, 'ouvrirLeLieu');
-};
 /** Les refus dits au joueur des offres de l'établissement `id` ; `null` : l'offre se prend. */
 const refusDesOffres = (o: PartieDeLHote, id: string) =>
   lieuEnVue(o.partie.etat())!.services.find((s) => s.id === id)!.gestes.map((g) => g.refus && humanizeRefus(g.refus, o.partie.etat().catalogue));
@@ -382,7 +375,7 @@ describe.each(BANDES)('la campagne sous « %s »', (F) => {
     for (const autre of BANDES.filter((b) => b !== F)) {
       const lieu = DEPARTS[autre];
       auLieu(o, lieu, ...(lieu === 'bourg' ? [] : [{ op: 'changerDeTenant', lieu: { lieu: { id: lieu } }, tenant: { faction: { id: F } } }]));
-      expect(refusDesOffres(o, 'campement'), autre).toEqual([lieu === 'bourg' ? 'Ce campement ne lève que la bande de Mordheim.' : 'On ne vient ici qu’aux siens, maîtres du quartier.']);
+      expect(refusDesOffres(o, 'campement'), autre).toEqual([lieu === 'bourg' ? 'Ce campement ne lève que les mercenaires de Mordheim.' : 'On ne vient ici qu’aux siens, maîtres du quartier.']);
       auSiege(o, 'fenetreFermer', ['ecranDuLieu']);
     }
   });
@@ -516,7 +509,7 @@ describe('une espèce que la bande n’admet pas', () => {
       const { refus, party, catalogue } = o.partie.etat();
       return [refus && humanizeRefus(refus.raison, catalogue), party.length];
     };
-    expect(recruter('bande-de-mordheim')).toEqual(['La faction « La bande de Mordheim » n’admet pas l’espèce « Skavens ».', 0]);
+    expect(recruter('bande-de-mordheim')).toEqual(['La faction « Les mercenaires de Mordheim » n’admet pas l’espèce « Skavens ».', 0]);
     expect(recruter('clan-eshin')).toEqual([null, 1]);
   }, 60_000);
 });

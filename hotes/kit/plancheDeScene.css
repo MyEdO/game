@@ -1,0 +1,16 @@
+/* La planche en scène (`plancheDeScene.ts`, MyEdO/game#7875) : ses sections l'une sous l'autre, leurs cartes en grille, dans une page qui défile. */
+body:has(> main > .gs-planche) { margin: 0; }
+.gs-chrome.gs-planche { position: static; box-sizing: border-box; min-height: 100vh; padding: 24px max(16px, calc(50vw - 920px)) 40px; display: flex; flex-direction: column; gap: 24px; pointer-events: auto; background: var(--gs-nuit); color: var(--gs-os); }
+.gs-planche > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px; }
+.gs-planche > header > h1 { font-size: max(32px, calc(54 * var(--u))); }
+.gs-planche > header > p { flex: 1 1 100%; font: max(16px, calc(21 * var(--u)))/1.4 Alegreya, serif; color: var(--gs-os-2); }
+.gs-planche > header > .gs-recherche { flex: 0 1 420px; align-self: center; margin-left: auto; }
+.gs-panneau:has(> .groupe) { display: block; padding: 24px 20px 20px; }
+.gs-panneau:has(> .groupe) > h2 { margin: 0; font-size: max(24px, calc(38 * var(--u))); }
+.groupe { margin-top: 14px; }
+.groupe > h3 { margin: 0; }
+.groupe > .cartes { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: flex-start; gap: 10px; margin-top: 8px; }
+.groupe figure { box-sizing: border-box; max-width: 100%; margin: 0; padding: 6px; display: flex; flex-direction: column; align-items: center; background: rgba(var(--gs-relief), .06); }
+.groupe figcaption { max-width: 340px; margin-top: 4px; font: 400 14px/1.35 "Alegreya Sans", sans-serif; text-align: center; }
+.groupe code { display: block; font: 14px/18px "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
+:is(.gs-planche, .gs-panneau, .groupe) [hidden], .gs-panneau[hidden]:has(> .groupe) { display: none; }

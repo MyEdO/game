@@ -1874,7 +1874,9 @@ export type CauseDuDeces =
   /** `source` : le sort qui bannit. LDB 85 l.98 ; LDB 48 l.339 */
   | { genre: 'bannissement'; source?: EffectSource }
   /** LDB 85 l.199 */
-  | { genre: 'dissolution' };
+  | { genre: 'dissolution' }
+  /** `source` : l'Activité qui finit sa captivité. MyEdO/game#5215 */
+  | { genre: 'captivite'; source: EffectSource };
 
 /** Une mort constatée : sa cause, et la minute de jeu où le balayage l'a notifiée (`constaterLesMisesHorsDeCombat`). VDM 39 l.29 */
 export type Deces = CauseDuDeces & { a?: number };

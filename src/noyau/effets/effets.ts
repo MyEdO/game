@@ -217,6 +217,7 @@ import {
 import { porteurDeLEnv, cibleJouable, messageCibleHorsScene } from './equipage';
 import { effectTargets, estCibleDeScene } from './cibles';
 import { resoudreLesOpsDuMonde } from './opsDuMonde';
+import { changerLeCoffre, direLeCoffre, refusDePuiserAuCoffre } from '../coffre';
 import { infligerLeTrauma } from './chute';
 import { openWaterExposure } from './exposition';
 import { ouvrirLaRecolte, openMedicalAidEffect } from './appliquer';
@@ -559,6 +560,13 @@ export function jouerLeFlowDeLaCompagnie(get: Get, set: SetFn, referent: Combata
   return { applique: refus ? [entreeDeRefus(refus)] : [] };
 }
 
+/** La compagnie où entre qui l'Effet `e` engage : la sienne, sinon celle du porteur `porteurId` du Flow ; `undefined` : celle du groupe. */
+const compagnieDeLEngage = (s: Jeu, e: Extract<Effect, { type: 'engagerAGages' }>, porteurId: string | undefined): IdDeCompagnie | undefined =>
+  e.compagnie?.id ?? porteurDuFlow(s, porteurId)?.compagnie;
+
+/** La compagnie du porteur `porteurId` du Flow, sinon celle du groupe. */
+const compagnieDuPorteur = (s: Jeu, porteurId: string | undefined): IdDeCompagnie => porteurDuFlow(s, porteurId)?.compagnie ?? s.compagnieDuGroupe;
+
 /**
  * REGISTRE des effets — source unique des fabriques, de leur application et de la validation des références.
  */
@@ -765,28 +773,28 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     tientLeFlow: true,
     refusDOuverture: (e, s, porteurId) => {
       const cat = catalogueDu(s);
-      const { personne } = e;
+      const { personne } = e, compagnie = compagnieDeLEngage(s, e, porteurId);
       if (personne !== 'expert' && 'entite' in personne) {
         const ent = s.scene?.entities.find((x) => x.id === personne.entite.id);
         const engagement = ent && engagementDuPersonnage(ent, cat);
-        return engagement ? refusDeRecruter(s, engagement, e.compagnie?.id, auxConditionsDe(personne)) : { motif: 'entiteAbsente', id: personne.entite.id };
+        return engagement ? refusDeRecruter(s, engagement, compagnie, auxConditionsDe(personne)) : { motif: 'entiteAbsente', id: personne.entite.id };
       }
-      if (personne !== 'expert') return refusDeRecruter(s, engagementDeLaPersonne(personne, cat), e.compagnie?.id, A_GAGES);
+      if (personne !== 'expert') return refusDeRecruter(s, engagementDeLaPersonne(personne, cat), compagnie, auxConditionsDe(personne));
       const preneur = porteurId === undefined ? undefined : membreParId(s, porteurId);
       if (!preneur) return { motif: 'aucuneCible' };
-      return preneur.expertConnu ? refusDeRecruter(s, engagementDeLExpert(preneur.expertConnu, cat), e.compagnie?.id, A_GAGES) : { motif: 'sansExpert', qui: nomDe(preneur) };
+      return preneur.expertConnu ? refusDeRecruter(s, engagementDeLExpert(preneur.expertConnu, cat), compagnie, A_GAGES) : { motif: 'sansExpert', qui: nomDe(preneur) };
     },
     apply: (e, env) => {
       const refus = EFFECT_HANDLERS.engagerAGages.refusDOuverture(e, env.get(), env.porteurId);
       if (refus) return void env.get().ecrireAuJournal(entreeDeRefus(refus));
-      const { catalogue } = env.get();
-      if (e.personne === 'expert') return engagerLExpert(env.get, env.set, garanti(env.porteurId, e.type, 'preneur'), e.compagnie?.id);
+      const { catalogue } = env.get(), compagnie = compagnieDeLEngage(env.get(), e, env.porteurId);
+      if (e.personne === 'expert') return engagerLExpert(env.get, env.set, garanti(env.porteurId, e.type, 'preneur'), compagnie);
       const { personne } = e;
       if ('entite' in personne) {
         const { id } = personne.entite;
         const engagement = engagementDuPersonnage(garanti(env.get().scene?.entities.find((x) => x.id === id), id, e.type), catalogue, personne.nom);
         const connus = new Set(env.get().party.map((h) => h.id));
-        if (!engagement || !recruterLeHeros(env.get, env.set, engagement, e.compagnie?.id, auxConditionsDe(personne))) return;
+        if (!engagement || !recruterLeHeros(env.get, env.set, engagement, compagnie, auxConditionsDe(personne))) return;
         removeEntity(env.get, env.set, id);
         // La personne engagée finit sa conversation sous l'identité du héros qu'elle est devenue.
         const [heros] = env.get().party.filter((h) => !connus.has(h.id));
@@ -794,7 +802,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
         if (heros && dialogue?.speakerId === id) env.set({ dialogue: { ...dialogue, speakerId: heros.id } });
         return;
       }
-      if (!recruterLeHeros(env.get, env.set, engagementDeLaPersonne(personne, catalogue), e.compagnie?.id, A_GAGES) || !e.lieu) return;
+      if (!recruterLeHeros(env.get, env.set, engagementDeLaPersonne(personne, catalogue), compagnie, auxConditionsDe(personne)) || !e.lieu) return;
       const { lieu, etablissement } = refDeLieuDe(e.lieu);
       ecrireLaCarte(env.get, env.set, (carte) => {
         const place = placeById(carte, lieu);
@@ -961,6 +969,19 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: () => ({ type: 'leverLeBlocus', lieu: { id: LIEU_NEUF } }),
     refusDOuverture: sansRefus,
     apply: (e, env) => { env.get().ecrireAuJournal(leverAuLieu(env.get, env.set, 'blocus', e.lieu.id), env.porteurId); },
+  },
+
+  changerLeCoffre: {
+    group: 'Récompenses', label: libelleEffet('changerLeCoffre'), icon: 'ressource/bourse',
+    make: (cat) => ({ type: 'changerLeCoffre', objet: { id: premierOffert(collectionDuCatalogue('trappings', cat), 'Objet semé par un effet neuf') }, count: 1 }),
+    refusDOuverture: (e, s, porteurId) => (e.count < 0 ? refusDePuiserAuCoffre(s, compagnieDuPorteur(s, porteurId), e.objet.id, -e.count) : null),
+    apply: (e, env) => {
+      const refus = EFFECT_HANDLERS.changerLeCoffre.refusDOuverture(e, env.get(), env.porteurId);
+      if (refus) return void env.get().ecrireAuJournal(entreeDeRefus(refus));
+      const compagnie = compagnieDuPorteur(env.get(), env.porteurId);
+      changerLeCoffre(env.set, compagnie, e.objet.id, e.count);
+      direLeCoffre(env.get, compagnie, e.objet.id, e.count);
+    },
   },
 
   franchirLaGarde: {

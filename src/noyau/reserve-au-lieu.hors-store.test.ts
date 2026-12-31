@@ -1084,6 +1084,19 @@ describe('la note d’un établissement payant (LDB 66 l.12-16, MyEdO/game#5906)
     expect(membre(banc, 'fauche')).toMatchObject({ lieu: null });
     expect(membre(banc, 'fauche').sejoursPasses).toBeUndefined();
   });
+
+  it.each([[12, [['chef', 'couchage', -8, false], ['second', 'couchage', 0, true]]], [16, [['chef', 'couchage', -8, false], ['second', 'couchage', -8, false]]]] as const)(
+    'deux porteurs d’un même pot de %i sous ne le dépensent pas deux fois : la note qu’il ne couvre plus clôt le séjour (MyEdO/game#7875)', (pot, notes) => {
+      const { composition } = CATALOGUE;
+      const banc = bancAuLieu([hero('temoin')], [], { ...CATALOGUE, composition: { ...composition, regles: { ...composition.regles, 'solde-des-hommes-de-main': true } } });
+      banc.setState({ worldMap: carteDeTest([AUBERGE]) });
+      compagnieDeLIA(banc, [aLaBourse('chef', pot), aLaBourse('second', 0)]);
+      installerLeReserviste(banc.getState, banc.setState, ['chef', 'second'], a('auberge'), 'toutes');
+      banc.getState().avancerLeTemps(aubeApresNuits(0, 1));
+      draineCascade(banc.getState);
+      expect(notesDe(banc).filter(([, prise]) => prise === 'couchage')).toEqual(notes);
+      expect(bourseDe(banc, 'chef')).toBe(pot - 8 * notes.filter(([,, valeur]) => valeur < 0).length);
+    });
 });
 
 /** La ville, lieu habité (`taille` 2) sans établissement. */

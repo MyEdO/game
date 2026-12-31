@@ -4,7 +4,8 @@ import { AUTO_SLOT, cleDEmplacement } from '../../../src/hote/sauvegardes';
 import { stockageEnMemoire, stockageQuiLeve } from '../../../src/lib/stockage.testkit';
 import { domainesEnVue, fenetreDuJeu, snapshotSave } from '../../../src/noyau';
 import { COLONIE } from '../cote';
-import { garder, JEU, ouvrir, reprendre } from '../partie';
+import { garder, reprendre } from '../garde.testkit';
+import { JEU, ouvrir } from '../partie';
 
 const DATE = '2026-12-12T12:00:00.000Z';
 

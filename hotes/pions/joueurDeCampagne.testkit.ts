@@ -9,7 +9,7 @@ import { quitterLAccueil } from './accueil.testkit';
 import { combatOuvert } from './combatALEcran';
 import { jouerAuClic } from './ecranDeCombat.testkit';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
-import { vecue } from './joueurDeCampagne/semaineZero';
+import { vecue } from './guide';
 import type { pageDeCampagne } from './pageDeCampagne';
 
 type Demarrer = ReturnType<typeof pageDeCampagne>;
@@ -66,7 +66,7 @@ export function partieJoueurA({ demarrer, partie }: PageDUnJeu, lieu: string, st
   demarrer(page, stockage, () => 1);
   clic('[data-id=observer]');
   clic('[data-panneau=lieux]');
-  Array.from(page.querySelectorAll<HTMLElement>('[data-resultats] .ligne-de-liste')).find((e) => e.textContent?.includes(lieu))!.querySelector('button')!.click();
+  Array.from(page.querySelectorAll<HTMLElement>('[data-resultats] .gs-ligne')).find((e) => e.textContent?.includes(lieu))!.click();
   clic('[data-jouer-ici]');
   return { page, $, clic };
 }
@@ -149,7 +149,7 @@ export function verifierLaPartieJoueur(jeu: PageDUnJeu, projet: string, lieu: st
       expect($(AU_LIEU)?.textContent).toBe(lieu);
       quitterParLeMenu(clic);
       expect($('.monde')?.hidden).toBe(false);
-      expect($('.cartouche .etiquette')?.textContent).toBe('Tour 1');
+      expect($('.monde .gs-lieu p > b')?.textContent).toBe('Tour 1');
       const avant = stockage.getItem(cle);
       clic('[data-jouer-ici]');
       clic('[data-nouvelle]');
@@ -251,7 +251,7 @@ export function pageDeLaFaction({ demarrer, jeu, partie }: PageDUnJeu & { jeu: J
     expect($('.joueur-de-campagne .refus')?.textContent ?? null, 'un refus s’affiche').toBeNull();
   };
   /** Regarde la faction par son écu. */
-  const regarder = (faction: string) => cliquer($(`.joueur-de-campagne .rang-des-ecus [data-id="faction/${faction}"]:enabled`));
+  const regarder = (faction: string) => cliquer($(`.joueur-de-campagne .gs-faction [data-regarde="faction/${faction}"]`));
   return {
     racine, stockage, $, tous, cliquer, regarder,
     clic: (sel: string) => cliquer($(sel)),
@@ -269,7 +269,7 @@ export function pageDeLaFaction({ demarrer, jeu, partie }: PageDUnJeu & { jeu: J
     /** Regarde la faction, puis fonde sa bande, au niveau conseillé d'un jeu qui en offre. */
     choisir(faction: string) {
       regarder(faction);
-      cliquer($(`.joueur-de-campagne .fonder [data-id="choisir/${faction}"]:enabled`));
+      cliquer($(`.joueur-de-campagne .gs-faction [data-id="choisir/${faction}"]:not([aria-disabled="true"])`));
       if ($('[data-geste="jouer-au-niveau"]')) cliquer($('[data-geste="jouer-au-niveau"]'));
     },
     /** Engage le premier chef prêt de la faction choisie. */

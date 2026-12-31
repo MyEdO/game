@@ -1,7 +1,7 @@
 /**
- * LA FENÊTRE QUI TIENT LA MAIN EN COMBAT, AUX PLACES DE SA MAQUETTE (#6896, #7160) : ce que `zonesDeLEcran` dit d'un jet, d'une
+ * LA FENÊTRE QUI TIENT LA MAIN EN COMBAT, AUX PLACES DE SON GABARIT (#6896, #7160) : ce que `zonesDeLEcran` dit d'un jet, d'une
  * réaction, d'un Coup Critique, d'un choix sans dé ou d'une fin de round, sous les ids que la table du gabarit
- * (`FENETRE_DE_COMBAT`, `hotes/kit/tour.ts`) place : qui jette et qui répond, sur quoi le jet porte, ses conséquences en
+ * (`FENETRE_DE_COMBAT`, `hotes/ancien/tour.ts`) place : qui jette et qui répond, sur quoi le jet porte, ses conséquences en
  * puces, la phrase de son issue. Lecteur PUR : aucune règle, aucun verbe de plus que ceux des zones reçues.
  */
 import {

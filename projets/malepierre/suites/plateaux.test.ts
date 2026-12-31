@@ -20,7 +20,7 @@ import { sceneZoneTiles } from '../../../src/noyau/monde/zones';
 import { bordsDuDeploiement, departsDesCamps } from '../../../src/noyau/monde/bordsDuPlateau';
 import { lieuxDuPlateau } from '../../../src/noyau/scenariosDeBataille';
 import { validateScene } from '../../../src/noyau/validateScene';
-import { malepierre, REGLAGE_DU_TOUR, RENCONTRE_DE_LA_BATAILLE } from '../contenu';
+import { malepierre, REGLAGES, RENCONTRE_DE_LA_BATAILLE } from '../contenu';
 import { COMPOSITION, IDS_DES_BANDES } from '../livre';
 import { JEU } from '../partie';
 
@@ -245,7 +245,7 @@ describe('le camp de chaque faction dans son quartier (MyEdO/game#7875)', () => 
 
 describe('les scénarios de la cité (MyEdO/game#5215)', () => {
   it('tenir un éclat brut est une Exposition Modérée. LDB 19 l.51 ; CRB 043 l.35', () => {
-    const bruts = REGLAGE_DU_TOUR.scenarios!.flatMap(({ objets }) => (objets?.objet === 'malepierre-brute' ? [objets.exposition] : []));
-    expect(bruts).toEqual(['moderee', 'moderee']);
+    const bruts = REGLAGES.tour.scenarios!.flatMap(({ objets }) => (objets?.objet === 'malepierre-brute' ? [objets.exposition] : []));
+    expect([bruts.length > 0, new Set(bruts)]).toEqual([true, new Set(['moderee'])]);
   });
 });

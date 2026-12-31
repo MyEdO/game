@@ -173,6 +173,7 @@ const FERMETURES = Object.keys(fr).filter((cle) => cle.startsWith('refus.jetFerm
 /** Un refus au moins par motif que `trousDuRefus` rédige par un `case`, un par branche des motifs qui en ont plusieurs. */
 const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'>, ...Omit<RefusDuMotif<M>, 'motif'>[]] } = {
   magieEndormie: [{ objet: MULE, raison: null }, { objet: MULE, raison: { category: 'qualities', id: 'mot-de-commande' } }],
+  coffreInsuffisant: [{ objet: { id: 'malepierre-brute' }, n: 3, stock: 1 }],
   objetAuDelaDuPlafond: [{ cout: toMoney({ gold: 21 }), plafond: toMoney({ gold: 20 }) }],
   armureInterditeLa: [{ qui: HILDA, lieux: ['tete', 'corps'], source: MULE }],
   attaqueInterdite: [{ qui: HILDA, portee: 'melee', source: MULE }],

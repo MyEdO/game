@@ -1,0 +1,7 @@
+/* L'avis de la scène fixe de l'ancien kit ; la bulle qu'il porte est au kit. */
+/* le refus d'un geste sur la scène, ou ce qu'elle attend du joueur (`avisDeLaScene`, `ecran.ts`) : au-dessus de ce qui tient le bas, sans pointe */
+.avis-de-la-scene{position:absolute;pointer-events:none!important}
+.avis-de-la-scene>.bulle-refus{font-size:15px;line-height:20px;max-width:520px;padding:6px 16px 7px;color:var(--encre-rouge)}
+.avis-de-la-scene.consigne>.bulle-refus{color:var(--encre)}
+.avis-de-la-scene>.bulle-refus::before{content:none}
+@media (max-width:899px){.avis-de-la-scene{order:-1}.avis-de-la-scene>.bulle-refus{position:static;display:block;width:auto;margin:6px auto;transform:none}}

@@ -138,6 +138,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'forceDuCamp': return cond.kind === kind ? cond : { kind, camp: 'ennemis', atOrBelowPercent: 50 };
     case 'lieuTenu': return cond.kind === kind ? cond : { kind, camp: 'groupe', zone: { id: '' }, rounds: 1 };
     case 'surLesEaux': return cond.kind === kind ? cond : { kind };
+    case 'nearestAlly': return cond.kind === 'nearestAlly' ? cond : { kind: 'nearestAlly', op: '>', value: 5 };
     case 'nearestFoe': return cond.kind === 'nearestFoe' ? cond : { kind: 'nearestFoe', op: '<=', value: 3 };
     case 'capability': return cond.kind === 'capability' ? cond : { kind: 'capability', who: ACTEUR, id: 'braveheart', op: '>=', value: 1 };
     case 'relation': return cond.kind === 'relation' ? cond : { kind: 'relation', who: ACTEUR, is: 'adversaire' };
@@ -245,6 +246,10 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
       if (cond.kind === kind) return cond;
       const id = factionSemee(cat);
       return id === undefined ? undefined : { kind, faction: { id }, min: 1 };
+    }
+    case 'coffre': {
+      if (cond.kind === kind) return cond;
+      return { kind, objet: { id: objetSeme(cat) as Id<'trapping'> }, min: 1 };
     }
     case 'regle': {
       if (cond.kind === kind) return cond;

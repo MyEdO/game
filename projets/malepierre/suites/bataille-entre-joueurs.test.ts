@@ -57,7 +57,7 @@ import type { CatalogueDeLaPartie } from '../../../src/noyau/machinerieDuNoyau';
 import { lignesDuJournal } from '../../../src/hote/ecran/ensemble';
 import { zonesDuTour } from '../../../src/hote/ecran/tour';
 import { fenetreADessiner } from '../../../src/hote/gestes';
-import { ligneDeLObjectif } from '../../../src/hote/objectif';
+import { lignesDeLObjectif } from '../../../src/hote/objectif';
 import { tenirLaBataille } from '../../../src/hote/bataillePartagee';
 import { campEnVue } from '../../../src/hote/campDuCombattant';
 import { terrainEnVue } from '../../../src/hote/projection';
@@ -68,7 +68,7 @@ import { rouvrirLaSauvegarde, type PartieAuGroupe } from '../../../src/hote/part
 import { jouerUnReglage } from '../../../src/hote/reglages';
 import { choisirSansJoueur, jouerLesGestesAttendus, temoinDeLaRencontre } from '../../../src/hote/rencontre';
 import { jouerLaPremiereRencontre, ouvrirLaRencontre, rendreLeRapport } from '../../../src/hote/tour';
-import { REGLAGE_DU_TOUR } from '../contenu';
+import { REGLAGES } from '../contenu';
 import { reglerLaPartie } from '../../../src/noyau/reglesDeLaPartie.testkit';
 import { COMPOSITION } from '../livre';
 import { JEU } from '../partie';
@@ -90,7 +90,7 @@ import { issueEnVue, pertesEnVue } from '../../../src/noyau/blocs';
 const QUAND = '2026-01-01T00:00:00.000Z';
 const CATALOGUE = composerLeJeu(COMPOSITION);
 const [MARC, ANNA, CARL, DORA, EMIL] = [0, 1, 2, 3, 4];
-const SCENARIOS = REGLAGE_DU_TOUR.scenarios!;
+const SCENARIOS = REGLAGES.tour.scenarios!;
 
 const parties: PartieAuGroupe[] = [];
 afterEach(() => { for (const o of parties.splice(0)) o.partie.fermer(); });
@@ -142,7 +142,7 @@ const aQuatre = (save: SaveGame): { monde: SaveGame; allies: [string, string] } 
  *  bande d'un joueur ailleurs. */
 function auCombat(id: string, sieges: readonly number[], monde: SaveGame = fondees, allies: readonly string[] = []) {
   const scenario = SCENARIOS.find((x) => x.id === id)!;
-  const jeu = { ...JEU, reglageDuTour: { ...REGLAGE_DU_TOUR, scenarios: [scenario], rencontres: 'resumees' as const } };
+  const jeu = { ...JEU, reglageDuTour: { ...REGLAGES.tour, scenarios: [scenario], rencontres: 'resumees' as const } };
   const o = rouvrir(monde, jeu);
   attabler(o);
   for (const siege of [ANNA, CARL]) o.partie.envoyer({ type: 'affecterLeParticipantAuSiege', args: [compagnieParId(etat(o), compagnieDe(etat(o), siege))!.participant!, siege] });
@@ -152,7 +152,7 @@ function auCombat(id: string, sieges: readonly number[], monde: SaveGame = fonde
   const route = s.worldMap!.routes.find((r) => [r.a.id, r.b.id].every((l) => lieux.find((p) => p.id === l)!.rapporte) && !r.when)!;
   const [ici, la] = [route.a.id, route.b.id];
   const ailleurs = lieux.filter((p) => p.id !== ici && p.id !== la);
-  const enChemin = !scenario.situations.some((x) => x !== 'chemin');
+  const enChemin = !scenario.situations.some((x) => x !== 'chemin' && x !== 'rentre');
   const [premier, second] = sieges.map((siege) => compagnieDe(s, siege));
   const deplacer = (compagnie: string, lieu: string) => ({ op: 'deplacerCompagnie', compagnie: { id: compagnie }, vers: { lieu: { id: lieu } } });
   const hors = [MARC, ANNA, CARL].map((siege) => compagnieDe(s, siege)).filter((c) => c !== premier && c !== second);
@@ -372,7 +372,7 @@ describe('la bataille entre deux joueurs', () => {
       expect(vue.battle!.scenario!.reserve, `la réserve, au siège ${siege}`).toEqual(sienne ? reserve : undefined);
       const recu = JSON.stringify({ ...vue.battle, scenario: vue.battle!.scenario!.reserve });
       expect(enReserve.map((id) => recu.includes(JSON.stringify(id)))).toEqual(enReserve.map(() => sienne));
-      expect(ligneDeLObjectif(vue).map((l) => l.detail).join()).toContain(phrases[rang]);
+      expect(lignesDeLObjectif(vue).map((l) => l.detail).join()).toContain(phrases[rang]);
       expect(phrases.map((phrase) => JSON.stringify([vue.journal, vue.pendingCascade, vue.suspendedCascades]).includes(phrase)), `l’introduction du siège ${siege}`).toEqual(phrases.map((_, k) => k === rang));
     }
     finirParLOrdinateur(d);
@@ -708,7 +708,7 @@ describe('la bataille entre deux joueurs', () => {
     const finis = jouer(d, [ANNA, CARL], () => menes.size === 2, [], (vue) => { menes.add(siegeDuCombattant(vue, vue.battle!.combatants.find((c) => c.id === vue.battle!.order[vue.battle!.turn])!)!); return null; });
     expect(finis.length).toBeGreaterThan(0);
     expect([...menes].sort()).toEqual([ANNA, CARL]);
-    expect(etat(d).battle!.combatants.filter((c) => aiDriven(etat(d), c))).toEqual([]);
+    expect(etat(d).battle!.combatants.filter((c) => c.camp !== 'neutre' && aiDriven(etat(d), c))).toEqual([]);
     const vc = etat(d).battle!.victoryCondition;
     const arrivees = vc?.type === 'reachZone' ? vc.arrivees.map((a) => a.camp) : [];
     const buts = (siege: number) => terrainEnVue(chez(d, siege))!.buts.map((b) => b.camp).filter((camp, i) => camp && i < arrivees.length);

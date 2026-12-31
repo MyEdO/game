@@ -8,9 +8,15 @@ import { AVAILABILITIES, type Availability, type LigneDeDR, type QualityInstance
 import { fromBrass, priceToMoney, toBrass, type Money } from '../money';
 import { groupMatch } from '../groups';
 
+/** La Qualité `id` est-elle celle d'une matière, dont le prix (`facteurDePrix`) compte déjà ce qu'elle confère. DPG 23 l.107 */
+const prixDUneMatiere = (id: string, cat: Catalogue): boolean => {
+  const q = entreeDe('qualities', id, cat);
+  return !!q?.matiere || q?.capabilities?.facteurDePrix !== undefined;
+};
+
 /** Les Qualités d'artisanat de `c`, sans celles que lui confère une matière, qui a son prix. LDB 60 l.11 ; ZI 48 l.63, l.101 */
 const craftDefs = (c: QualityCarrier | undefined, cat: Catalogue) =>
-  qualitesDeLObjet(c && { ...c, qualities: (c.qualities ?? []).filter((q) => !entreeDe('qualities', q.id, cat)?.matiere) }, cat).filter((r) => r.data?.subType === 'objet');
+  qualitesDeLObjet(c && { ...c, qualities: (c.qualities ?? []).filter((q) => !prixDUneMatiere(q.id, cat)) }, cat).filter((r) => r.data?.subType === 'objet');
 
 /** LDB 60 l.11, l.30-32 */
 export function craftAtoutCount(c: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number {

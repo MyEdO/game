@@ -59,8 +59,8 @@ afterAll(() => {
 
 const page = document.createElement('main');
 const $ = (sel: string) => page.querySelector<HTMLElement>(sel);
-const tour = () => $('.cartouche .etiquette')!.textContent!;
-const appel = () => page.querySelector<HTMLButtonElement>('[data-tour]')!;
+const tour = () => $('.gs-lieu p > b')!.textContent!;
+const appel = () => $('.gs-lieu > .gs-appel')!;
 
 describe('la page du projet ubersreik, sa partie jouée dans un fil de fond (MyEdO/game#6757)', () => {
   poserLEcranDeJsdom();
@@ -81,19 +81,19 @@ describe('la page du projet ubersreik, sa partie jouée dans un fil de fond (MyE
     expect(fil).not.toBe(premier);
     expect([new URL(fil.adresse).pathname.endsWith('/projets/ubersreik/page.ts'), fil.options.type], 'le fil, module de la page').toEqual([true, 'module']);
     expect(fil.demandes, 'ouvrir la partie sous le titre de la page').toEqual([{ ouvrir: 'Ubersreik', de: { graine: 1, regles: {} } }]);
-    expect($('.cartouche'), 'rien à montrer avant le rendu').toBeNull();
+    expect($('.gs-lieu'), 'rien à montrer avant le rendu').toBeNull();
     fil.servirUne();
-    expect([tour(), appel().disabled]).toEqual(['Tour 1', false]);
+    expect([tour(), appel().hasAttribute('aria-disabled')]).toEqual(['Tour 1', false]);
   }, 60_000);
 
   it('l’appel reste fermé tant que le tour se joue, un clic de plus n’en demande pas un second ; au rendu, le tour suivant', () => {
     const fil = FilDeTest.lance!;
     appel().click();
-    expect([fil.demandes, appel().disabled, tour()], 'le tour demandé, l’appel fermé').toEqual([['tour'], true, 'Tour 1']);
+    expect([fil.demandes, appel().hasAttribute('aria-disabled'), tour()], 'le tour demandé, l’appel fermé').toEqual([['tour'], true, 'Tour 1']);
     appel().click();
     expect(fil.demandes, 'un seul tour demandé').toEqual(['tour']);
     fil.servirUne();
-    expect([tour(), appel().disabled, $('.avertissement-de-la-carte')]).toEqual(['Tour 2', false, null]);
+    expect([tour(), appel().hasAttribute('aria-disabled'), $('.gs-refus')]).toEqual(['Tour 2', false, null]);
   }, 60_000);
 
   it('la rencontre jouée se revoit depuis son combat cloné, les deux camps au plateau de son premier pas', () => {
@@ -115,8 +115,7 @@ describe('la page du projet ubersreik, sa partie jouée dans un fil de fond (MyE
     fil.onmessageerror!();
     expect(fil.terminate).toHaveBeenCalledOnce();
     expect(tour()).toBe('Tour 2');
-    expect($('.avertissement-de-la-carte')?.textContent).toContain('dernière sauvegarde');
-    expect($('.appel-de-la-carte [data-accueil]')?.textContent).toBe('Revenir au titre');
-    expect(appel()).toBeNull();
+    expect($('.gs-refus')?.textContent).toContain('dernière sauvegarde');
+    expect([appel().querySelector('span')!.textContent, appel().hasAttribute('data-accueil'), $('[data-tour]')]).toEqual(['Revenir au titre', true, null]);
   });
 });

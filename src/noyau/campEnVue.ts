@@ -22,28 +22,31 @@ import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
 import { meilleurEclaireur } from './eclaireurs';
 import type { Compagnie, Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import { chefDeBande } from './lieutenants';
 import { logisDuCamp } from './lieuFlow';
 import { recruteAuService } from './metiers';
 import { expositionDesDecors } from './monde/footprint';
 import { sceneDuRegistre } from './monde/registreDesScenes';
-import { perilDeLaFouille, type PerilDeLaFouille } from './sites';
+import { idDuPnjDuRegistre } from './monde/sceneNpc';
+import { fouilleAVenir, type FouilleAVenir } from './sites';
+import { batailleDuLieu, chefsQuiOntDefendu, type BatailleDuLieu } from './scenariosDeBataille';
 import { gesteDeTenir, gestesDuCamp, type GesteDuCamp } from './tourDeCampagne/gestes';
 import { refusDEnvoyerUnEclaireur, refusDePasserChezSoi } from './tourDeCampagne/cloture';
 import { lieuxAEclairer } from './vueDesBandes';
-import { otherEnd, placeServices, routesConnues, type MapPlace } from './worldMap';
+import { placeServices, type MapPlace } from './worldMap';
 
-/** Une chose que rapporte un lieu à qui le tient : de l'argent, en sous ; `n` unités d'un objet ; l'un des objets d'une table ; une Exposition à la
+/** Une chose que rapporte un lieu à qui le tient : de l'argent, en sous ; `n` unités d'un objet, gardé à la réserve (`coffre`) si le jeu la tient ; l'un des objets d'une table ; une Exposition à la
  *  Corruption ; l'hostilité d'une faction ; ou l'avantage `nom` que ses `ops` valent à toute la bande. */
 export type ApportDuLieu =
   | { genre: 'bourse'; sous: number }
-  | { genre: 'objet'; objet: Id<'trapping'>; n: number }
+  | { genre: 'objet'; objet: Id<'trapping'>; n: number; coffre?: true }
   | { genre: 'tirage'; objets: { objet: Id<'trapping'>; n: number }[] }
   | { genre: 'exposition'; niveau: ExposureLevel }
   | { genre: 'hostilite'; faction: Id<'faction'> }
   | { genre: 'avantage'; nom: string; ops: readonly GameOp[] };
 
 /** Un établissement que le lieu ouvre à qui le tient ; `icone` : celle de sa sorte ; `vend` : ce qu'on y trouve (`desc` de sa sorte) ; `recrute` : on y engage ; `qui` : le personnage de sa scène qui le tient. */
-export interface OuvertureDuLieu { id: string; nom: string; icone?: string; vend: string | null; recrute: boolean; qui: string | null }
+export interface OuvertureDuLieu { id: string; nom: string; icone?: string; vend: string | null; recrute: boolean; qui: { id: string; nom: string } | null }
 
 /** Ce que la magie d'un lieu y change : les DR qu'il ajoute à la Focalisation de chaque Vent ; `rateGrave` : une Incantation imparfaite mineure
  *  des lanceurs de la bande y devient majeure. EDOC 098 l.46 ; CRB 070 l.127-129 */
@@ -52,8 +55,9 @@ export interface MagieDuQuartier { aides: { vents: readonly string[]; dr: number
 /** Ce qu'un lieu dit des éclaireurs du groupe ; `eclairer` : y envoyer `heros`, ses chances sur cent d'y bien voir, `null` à un lieu où nul ne s'envoie ; `eclaireur` : celui qui y est déjà parti. */
 export interface EclaireurAuLieu { eclairer: (GesteFermable & { heros: string; chances: number }) | null; eclaireur: string | null }
 
-/** Un lieu vu du camp ; `sien` : le groupe le tient, et y passe par `passer` ; `treve` : un camp où nul ne se bat (`enTreve`) ; `ferme` : ce camp n'accueille pas la bande (`accueille`), qui n'y va pas ; `perdu` : c'était son repaire (`estPerdu`) ; `peril` : ce que sa fouille cache de corrompu (`perilDeLaFouille`). */
-export interface LieuVuDuCamp extends EclaireurAuLieu { id: IdDeLieu; aPortee: boolean; sien: boolean; treve: boolean; ferme: boolean; perdu: boolean; apports: ApportDuLieu[]; peril: PerilDeLaFouille | null; magie: MagieDuQuartier; ouvertures: OuvertureDuLieu[]; mene: IdDeLieu[]; gestes: GesteDuCamp[]; passer: GesteFermable | null }
+/** Un lieu vu du camp ; `sien` : le groupe le tient, et y passe par `passer` ; `treve` : un camp où nul ne se bat (`enTreve`) ; `ferme` : ce camp n'accueille pas la bande (`accueille`), qui n'y va pas ; `perdu` : c'était son repaire (`estPerdu`) ; `peril` : ce que sa fouille cache de corrompu (`perilDeLaFouille`) ;
+ *  `bataille` : celle qui s'y livrerait ce tour-ci (`batailleDuLieu`), `aguerri` : le nom du chef de la bande s'il y a déjà défendu (`chefsQuiOntDefendu`). */
+export interface LieuVuDuCamp extends EclaireurAuLieu { id: IdDeLieu; aPortee: boolean; sien: boolean; treve: boolean; ferme: boolean; perdu: boolean; apports: ApportDuLieu[]; fouille: FouilleAVenir | null; magie: MagieDuQuartier; ouvertures: OuvertureDuLieu[]; bataille: BatailleDuLieu | null; aguerri: string | null; gestes: GesteDuCamp[]; passer: GesteFermable | null }
 
 /** La carte vue du camp `camp` ; `logis` : le nom de son logis (`logisDuCamp`), `null` : le lieu même ; `revenir` : le geste qui y ramène le groupe passé chez lui, `null` à son camp ; `rester` : l'ordre d'y passer le tour. */
 export interface CampEnVue { camp: IdDeLieu; logis: string | null; revenir: GesteFermable | null; rester: GesteFermable; lieux: LieuVuDuCamp[] }
@@ -89,10 +93,10 @@ function apportsDuLieu({ rapporte }: MapPlace, ctx: ConditionCtx, cat: Catalogue
 /** Les établissements du lieu `lieu` ouverts sous `ctx` (`refusDAcces`) à qui le tient. */
 function ouverturesDuLieu(lieu: MapPlace, ctx: ConditionCtx, cat: Catalogue): OuvertureDuLieu[] {
   const scene = sceneDuRegistre(lieu.scene.id);
-  return placeServices(lieu, scene, cat).filter((x) => !x.acces || refusDAcces(x.acces, ctx, cat) === null).map((x) => ({
-    id: x.id, nom: x.label, ...(x.icon && { icone: x.icon }), vend: x.desc ?? null, recrute: recruteAuService(x),
-    qui: scene?.entities.find((e) => e.kind === 'personnage' && e.etablissement?.id === x.id)?.label ?? null,
-  }));
+  return placeServices(lieu, scene, cat).filter((x) => !x.acces || refusDAcces(x.acces, ctx, cat) === null).map((x) => {
+    const tenancier = scene?.entities.find((e) => e.kind === 'personnage' && e.etablissement?.id === x.id);
+    return { id: x.id, nom: x.label, ...(x.icon && { icone: x.icon }), vend: x.desc ?? null, recrute: recruteAuService(x), qui: scene && tenancier?.label ? { id: idDuPnjDuRegistre(scene.id, tenancier.id), nom: tenancier.label } : null };
+  });
 }
 
 /** Les établissements que le lieu `lieu` ouvre au groupe. PUR. */
@@ -135,6 +139,7 @@ export function campEnVue(s: Jeu & CatalogueDeLaPartie): CampEnVue | null {
   const portee = new Set(lieuxAPortee(s, c, ctx).map((p) => p.id)), siens = new Set(lieuxTenus(s, c).map((p) => p.id));
   const gestes = gestesDuCamp(s, c.id), membres = effectifDeLaCompagnie(s, c.id);
   const passer = (lieu: IdDeLieu): GesteFermable => ({ geste: { verbe: 'passerChezSoi', args: [c.id, lieu] }, refus: refusDePasserChezSoi(s, c.id, lieu) });
+  const chef = chefDeBande(s, c.id);
   const eclaireurAu = eclaireursEnVue(s, c);
   return {
     camp, logis: logisDuCamp(s, c)?.label ?? null, revenir: c.position?.lieu === camp ? null : passer(camp), rester: gesteDeTenir(s, c.id),
@@ -143,8 +148,8 @@ export function campEnVue(s: Jeu & CatalogueDeLaPartie): CampEnVue | null {
       const sien = conditionCtxDe({ ...s, tenants: { ...s.tenants, [p.id]: c.faction ? { faction: { id: c.faction } } : { compagnie: { id: c.id } } } }, c.id);
       const treve = enTreve(s, p.id), ferme = treve && !accueille(p, c);
       return {
-        id: p.id, aPortee: portee.has(p.id) && !ferme, sien: siens.has(p.id), treve, ferme, perdu: estPerdu(s, c, p), apports: apportsDuLieu(p, sien, cat, c.faction), peril: perilDeLaFouille(s, p, c.id), magie: magieDuQuartier(p, membres, cat), ouvertures: ouverturesDuLieu(p, sien, cat),
-        mene: [...new Set(routesConnues(carte, p.id, ctx).map((r) => otherEnd(r, p.id)))].filter((l) => l !== camp),
+        id: p.id, aPortee: portee.has(p.id) && !ferme, sien: siens.has(p.id), treve, ferme, perdu: estPerdu(s, c, p), apports: apportsDuLieu(p, sien, cat, c.faction).map((a) => (a.genre === 'objet' && s.reglageDuTour?.coffre?.objets.includes(a.objet) ? { ...a, coffre: true } : a)), fouille: fouilleAVenir(s, p, c.id), magie: magieDuQuartier(p, membres, cat), ouvertures: ouverturesDuLieu(p, sien, cat),
+        bataille: treve ? null : batailleDuLieu(s, p.id, c), aguerri: chef && chefsQuiOntDefendu(s, p.id).has(chef.id) ? nomDe(chef) : null,
         gestes: gestes.filter((g) => g.lieu === p.id), passer: siens.has(p.id) ? passer(p.id) : null,
         ...eclaireurAu(p.id),
       };

@@ -249,3 +249,7 @@ export function consumeAmmo(c: Combatant, used: ItemInstance, a: Applique, sourc
   used.qty = (used.qty ?? 0) - unites;
   if (used.qty <= 0) poste.ammo = poste.ammo.filter((i) => i.uid !== used.uid);
 }
+
+/** Les artefacts (`TrappingData.artefact`) que porte `c`. */
+export const artefactsDe = (c: Pick<Combatant, 'items'>, cat: Catalogue): ItemInstance[] =>
+  (c.items ?? []).filter((i) => entreeDe('trappings', i.trappingId, cat)?.artefact);

@@ -27,9 +27,6 @@ export type VueDeLaRencontre =
     reglages: readonly ReglageDuCombat[]; appel: GesteDeScene & { precision?: string };
   };
 
-/** Le gabarit de la rencontre. */
-export const RENCONTRE_DE_SCENE = { cadres: [], socle: [], classe: 'grande-scene' } as const;
-
 const ligne = ({ id, nom, sousTitre, nombre, attrs, moins, plus, compte, tenue }: LigneDuCamp, d: DessinsDeLHote): string =>
   `<div class="gs-effectif">${membreDeScene({ id, nom, dits: sousTitre ? [sousTitre] : [], attrs, tenu: tenue }, d)}${
     moinsPlus(`<b class="chiffres"><input type="number" min="0" value="${nombre}" aria-label="Combien de ${esc(nom)}" ${compte}></b>`, { dessins: { moins: d.icone('interface/retirer'), plus: d.icone('interface/ajouter') }, taille: 'petit', attrsMoins: moins, attrsPlus: plus })}</div>`;

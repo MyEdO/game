@@ -119,6 +119,7 @@ export {
   entreeDeNarration,
   type CampDuJet,
   type ContexteDuJet,
+  type DeDeFouille,
   type Designe,
   type FaitRevele,
   type IntentionRevelee,
@@ -374,7 +375,7 @@ export { cleEntree, RANGS_RAPIDES } from './dispositionConsole';
 export { emplacementsRapides, garnituresDe } from './emplacementsRapides';
 export { ACTIONS } from '../data/index';
 export { DESSINS_DES_PARTS } from '../data/schemas/defs/combat/actions';
-export { ICON_DEFS, type IconId } from '../data/schemas/icons';
+export { type IconId } from '../data/schemas/icons';
 export { COUCHES_DE_PAYSAGE, type IdDeCouche } from '../data/schemas/paysages';
 export {
   CADRE_DES_MOTIFS,
@@ -760,7 +761,7 @@ export { allMusicDefs } from '../data/schemas/sons/musique';
 export { musiqueDeLaPartie } from './musiqueDeLaPartie';
 export { BORNES_D_OUVERTURE, DEFAUTS_D_OUVERTURE } from './sceneEdit/architecture';
 export { toitureEffective } from './sceneEdit/toitures';
-export { creatureMontree, ficheDEntite, ficheNommee, nomDEntite } from './monde/sceneNpc';
+export { creatureMontree, ficheDEntite, ficheNommee, nomDEntite, pnjDuRegistre } from './monde/sceneNpc';
 export { ambitionsDeLaPartie, objetDuNarratif, objetsInstanciablesDuProjet, presetDuNarratif } from './monde/resolveursDuNarratif';
 export {
   calquesAStocker,
@@ -840,6 +841,7 @@ export {
   pnjDeSceneEnVue,
   porteurEnVue,
   visionDuMonde,
+  type FormeInapercue,
 } from './visionDuGroupe';
 export { blocDuCamp, blocDuGroupe, blocsDe, campDesigne, campDuGroupe, campsALEntree, campsDuBloc, campsPresents, issueEnVue, pertesEnVue } from './blocs';
 export type { CampDesigne, IssueDUnCamp } from '../engine/journal';
@@ -1024,7 +1026,7 @@ export {
   tenusALInterieur,
   servicesDuLieu,
 } from './lieuFlow';
-export { refusDeLaBoutique } from './merchantFlow';
+export { estUneRarete, refusDeLaBoutique } from './merchantFlow';
 export { refusDuPort } from './portFlow';
 export { offresDuLot } from './etalLotFlow';
 export { refusDuMarche } from './landMarketFlow';
@@ -1044,6 +1046,10 @@ export {
   retenusDuGroupe,
   groupeSansBande,
 } from './compagnies';
+export { desEgaux } from './mainDeFouille';
+export { auCoffre } from './coffre';
+export { gesteDeVendreDuCoffre, gesteDUtiliserLeCoffre, usagesDuCoffre } from './affairesDuCoffre';
+export { prixDesExemplaires } from './coursDesBiens';
 export { fouilleAuJournal, poursuitesEnVue, siteEnVue, siteDuLieuEnVue, type FouilleEnVue, type SiteEnVue } from './sites';
 export { voyageEnVue, type VoyageEnVue } from './voyageEnVue';
 export { CADENCES_AU_CHOIX, DEFAULT_VOYAGE_ORDERS, cadenceAUnEffet } from './voyageCadence';
@@ -1218,7 +1224,7 @@ export {
   type RetraitsDElagage,
 } from './persistance/elagage';
 export { refusDuProfil, type ProfilsDeCompagnie, type RecrueDuProfil } from './profilsDeCompagnie';
-export { contratDeLEngage, coutDeLaSemaine, gagesAVenir, gagesDuGroupe, repasPayes } from './gages';
+export { contratDeLEngage, coutDeLaSemaine, fraisDeLaSemaine, gagesAVenir, gagesDuGroupe, repasPayes } from './gages';
 export { metierDeLaRecrue } from './besoinsDeCompagnie';
 export { engagementDeLaRecrue, type HommePrete } from './piloteDesCompagnies';
 export type { Livre } from '../data/schemas/catalogue/composition';
@@ -1248,7 +1254,18 @@ export {
   mondeOuvertPar,
 } from './partieDeLaBande';
 export { lotDeLObjet } from './monde/carrier';
-export { blocEnTete, butsAuSol, lieuxTenus, objetsDuScenarioPortes, type ButAuSol } from './objectifDeBataille';
+export {
+  blocEnTete,
+  butsAuSol,
+  estLaPersonneDuScenario,
+  lieuxTenus,
+  objetsDuScenarioPortes,
+  type ButAuSol,
+  objetsDuScenarioAuSol,
+  pertesDesBlocs,
+} from './objectifDeBataille';
+export { bandesQuiEnvahissent } from './tourDeCampagne/defense';
+export { DR_DU_CHEF_AGUERRI } from './entreeDesHeros';
 export { poseDuScenario, scenarioDeLaRencontre, sceneDuScenario } from './scenariosDeBataille';
 export { sceneAuteurDuRegistre, sceneDuLieu, sceneDuRegistre } from './monde/registreDesScenes';
 export { desFixes } from '../engine/fixedDie';
@@ -1264,7 +1281,7 @@ export {
   type PrefValue,
 } from './preferences';
 export {
-  snapshotSave, nomDeLaScene, lireSave, exporterLaSauvegarde, chargerLaSave, refusDeSauvegarde, estUnPointDeReprise, pointDeRepriseAGarder,
+  snapshotSave, lireSave, exporterLaSauvegarde, chargerLaSave, refusDeSauvegarde, estUnPointDeReprise, pointDeRepriseAGarder,
   type SaveGame, type ObsoleteCause, type RefusDeSauvegarde, CAUSES_DE_REFUS_DE_SAVE,
 } from './persistance/save';
 export { FORMAT_DES_CONTENUS_DE_PROJET, FORMAT_EXPORT_HEROS } from './persistance/formats.generated';
