@@ -449,7 +449,6 @@ export { distanceDeCombat } from './monde/lineOfSight';
 export {
   bonusDe,
   charModLines,
-  effectiveArmourAt,
   effectiveChar,
   effectiveMaxWounds,
   forceDuPorteur,
