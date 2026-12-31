@@ -18,7 +18,7 @@ import { psychDRAdjust } from '../engine/combat';
 import { refreshDefendedPsych, refreshAllDefendedPsych, fearSourceFor, targetCausedTrigger, psychBranchOps, sourceCombattant } from '../engine/psychology';
 import { applyOps } from '../engine/ops';
 import { createHero } from '../engine/character';
-import type { Combatant } from '../engine/types';
+import { sommeDesModificateursDR, type Combatant } from '../engine/types';
 import type { Scene, SceneEntity } from './monde/scene';
 import { opPsy } from '../engine/psych/opsPsy';
 import { ciblePsy } from '../engine/psych/ciblage';
@@ -92,11 +92,11 @@ describe('#1224 — BORNE DE RENCONTRE des afflictions psy (LDB 21 l.9)', () => 
     banc.getState().jetLancer('cascadeEnBande', id);
     banc.getState().jetValider('cascade');
     const arai = C({ id: 'arai', camp: 'ennemis', groups: ['bete'] });
-    expect(psychDRAdjust(banc.getState().party[0], arai), 'précondition : la Peur mord dans SA rencontre').toBe(-1);
+    expect(sommeDesModificateursDR(psychDRAdjust(banc.getState().party[0], arai)), 'précondition : la Peur mord dans SA rencontre').toBe(-1);
 
     banc.getState().lancerLaScene(scene('s5', [ent({ id: 'paysan', statblock: { label: 'Paysan', char: { B: 10 } } as never })]));
     expect(banc.getState().party[0].psychState, 'rencontre close : plus aucune affliction').toEqual([]);
-    expect(psychDRAdjust(banc.getState().party[0], arai)).toBe(0);
+    expect(sommeDesModificateursDR(psychDRAdjust(banc.getState().party[0], arai))).toBe(0);
   });
 
   it('dans la MÊME rencontre, la source déjà affrontée ne rouvre pas de bande', () => {
@@ -123,7 +123,7 @@ describe('#1224 — « tant que vous défendez les êtres aimés » (LDB 21 l.75
     const h = aimant();
     // Le verdict de présence est posé par le détenteur du roster, une fois — puis lu partout.
     refreshDefendedPsych(h, [h, C({ id: 'fam', groups: ['humain'] }), ogre()]);
-    expect(psychDRAdjust(h, ogre()), 'Peur annulée + 1 DR de défense').toBe(1);
+    expect(sommeDesModificateursDR(psychDRAdjust(h, ogre())), 'Peur annulée + 1 DR de défense').toBe(1);
   });
 
   /** Sonde du juge — le refresh ÉTEINT, il n'ALLUME jamais : la branche de RÉUSSITE du Test pose
@@ -137,7 +137,7 @@ describe('#1224 — « tant que vous défendez les êtres aimés » (LDB 21 l.75
     const aime = C({ id: 'fam', groups: ['humain'] });
     expect(refreshAllDefendedPsych([h, aime]), 'rien à éteindre : rien ne change').toBe(false);
     expect(h.psychState!.find((p) => p.type === 'amour')!.active, 'un Test gagné ne se ressuscite pas').toBe(false);
-    expect(psychDRAdjust(h, C({ id: 'o', camp: 'ennemis', groups: ['ogres'] })), 'aucun +1 DR non dû').toBe(0);
+    expect(sommeDesModificateursDR(psychDRAdjust(h, C({ id: 'o', camp: 'ennemis', groups: ['ogres'] }))), 'aucun +1 DR non dû').toBe(0);
   });
 
   /** Sonde de VIGILANCE du juge : le refresh hors combat n'a d'objet que sur ce qui SURVIT à la borne.
@@ -163,7 +163,7 @@ describe('#1224 — « tant que vous défendez les êtres aimés » (LDB 21 l.75
     const h = aimant();
     refreshDefendedPsych(h, [h, ogre()]);
     expect(h.psychState!.find((p) => p.type === 'amour')!.active).toBe(false);
-    expect(psychDRAdjust(h, ogre())).toBe(-1);
+    expect(sommeDesModificateursDR(psychDRAdjust(h, ogre()))).toBe(-1);
   });
 
   it('un aimé MORT ou HORS DE COMBAT ne se défend pas — l’immunité tombe', () => {
@@ -171,7 +171,7 @@ describe('#1224 — « tant que vous défendez les êtres aimés » (LDB 21 l.75
     const h1 = aimant();
     refreshDefendedPsych(h1, [h1, mort, ogre()]);
     expect(h1.psychState!.find((p) => p.type === 'amour')!.active, 'un cadavre n’immunise plus').toBe(false);
-    expect(psychDRAdjust(h1, ogre())).toBe(-1);
+    expect(sommeDesModificateursDR(psychDRAdjust(h1, ogre()))).toBe(-1);
 
     const ko = C({ id: 'fam', groups: ['humain'], conditions: [{ id: 'inconscient', value: 1 }] });
     const h2 = aimant();

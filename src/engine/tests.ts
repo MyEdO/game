@@ -151,7 +151,7 @@ export interface TestResult {
   /** Réussite d'office contre une menace : elle emporte le Test opposé quel que soit le DR adverse. CRB 021 l.514 */
   dOffice?: true;
   /** Réussite d'office, prise sans que le dé compte : celle d'un Trait (LDB 85 l.142 ; CRB 115 l.70) ou de Résistance
-   *  (Menace) (LDB 10 l.1016 ; CRB 021 l.514). Absent d'une réussite achetée ou d'un dé compté. */
+   *  (Menace) (LDB 10 l.1016 ; CRB 021 l.514), ou d'une arme dont l'échec réussit (DPG 34 l.109). Absent d'une réussite achetée ou d'un dé compté. */
   sansDe?: true;
   /** La seconde lecture d'un Test combiné, jugée sur le même d100 (`combinerLesTests`), absente d'un Test simple.
    *  LDB 12 l.206 */

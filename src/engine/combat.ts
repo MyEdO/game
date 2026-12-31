@@ -6,6 +6,7 @@
  *          3) Dégâts = Dégâts d'arme + DR
  *          4) Application = Dégâts − (Bonus d'Endurance + PA de la localisation)
  */
+import { avecLesDR, emporterLeResultatChoisi, horsDeLEchange, sansLesDR } from './drDeLEchange';
 import { lignesDuCiel } from './ciel';
 import { groupAdvantage } from './advantagePool';
 import { elanApresGain, elanDe, plafondDElan, type UniteDElan } from './elan';
@@ -194,7 +195,7 @@ import {
   qualityCritTriggered,
   parryDRAdjust,
   qualityDamageStep,
-  craftTestDRAdjust,
+  lignesDuTestRateALObjet,
   canFireWhileEngaged as qCanFireWhileEngaged,
   attackDRAdjust,
   vsDefenseDRAdjust,
@@ -546,7 +547,7 @@ function meilleureParade(c: Combatant, armes: readonly Weapon[], cat: Catalogue)
   if (armes.length < 2) return armes[0];
   return maxBy(armes, (w) => {
     const { mods, modsDR } = defenseModifiers(c, 'parade', undefined, w, cat);
-    return defenseValue(c, 'parade', w, undefined, cat) + combineMods(mods, cat) + 10 * (sommeDesModificateursDR(modsDR) + parryDRAdjust(w, undefined, cat));
+    return defenseValue(c, 'parade', w, undefined, cat) + combineMods(mods, cat) + 10 * sommeDesModificateursDR([...modsDR, ...parryDRAdjust(w, undefined, cat)]);
   })?.item;
 }
 
@@ -864,8 +865,7 @@ export function hydrateAttackTR(d: Parameters<typeof hydrateTR>[0] & Pick<RollBr
  *  `TestResult` décrit) : sans elle, tout jet réhydraté du détail (Chance, dé posé, ré-opposition)
  *  reprendrait `base` — la valeur TESTÉE — et rouvrirait le départage mixte (`LDB 12 l.160`). */
 const bd = (label: string, base: number, t: TestResult, c: AttackComposition, cat: Catalogue, mode?: DefenseMode): RollBreakdown => {
-  // La Difficulté n'est PAS recomposée ici : elle est POSÉE par qui a roulé le jet, avec les
-  // modificateurs qui ont fait la cible. `bd` la relaie — un détail d'affichage ne redécide rien.
+  // La Difficulté est celle qu'a posée qui a jeté, avec les modificateurs de sa cible.
   const compte = bumpSL(t, sommeDesDRComptes(t, c.modsDR), getTestPolicy(cat));
   return {
     label,
@@ -1001,7 +1001,7 @@ export function frozenDifficulty(d: RollBreakdown | undefined): AttackCompositio
     ...(d.difficultyCombined != null ? { difficultyCombined: d.difficultyCombined } : {}),
     ...(parts ? { difficultyParts: parts } : {}),
     mods: d.mods ?? [],
-    ...(d.modsDR ? { modsDR: d.modsDR } : {}),
+    ...horsDeLEchange(d),
     circCombined: (parts ?? []).reduce((s, m) => s + m.value, 0),
   };
 }
@@ -1036,19 +1036,20 @@ export function weaponReachPenalty(attackerWeapon: Weapon, targetMelee: Weapon |
 }
 
 /**
- * DR psychologique de l'attaquant contre `target`, porté par l'`attackDR` de chaque Psychologie active, nul sous
- * immunité (`isPsychImmune`) ; appliqué une fois à `atkSL` par résolution d'attaque. LDB 21 l.21, l.27, l.41, l.75,
+ * Les lignes de DR psychologiques de l'attaquant contre `target`, portées par l'`attackDR` de chaque Psychologie active, aucune sous
+ * immunité (`isPsychImmune`) ; comptées une fois par résolution d'attaque (`drDeLAttaque`). LDB 21 l.21, l.27, l.41, l.75,
  * l.81 ; LDB 17 l.59 ; CRB 041 l.39
  */
-export function psychDRAdjust(attacker: Combatant, target: Combatant | null, cat: Catalogue = catalogueDuProcessus()): number {
-  if (!target || isPsychImmune(attacker, undefined, cat)) return 0;
+export function psychDRAdjust(attacker: Combatant, target: Combatant | null, cat: Catalogue = catalogueDuProcessus()): LigneDeDR[] {
+  if (!target || isPsychImmune(attacker, undefined, cat)) return [];
   const psy = afflictionsDe(attacker, cat);
   // Siège unique de l'immunité de canal, partagé avec `fearSourceFor`. LDB 21 l.41, l.75
   const fearCancelled = psychImmuneToFrom(attacker, sourceCombattant(target), PSY.peur, cat);
-  let dr = 0;
+  const lignes: LigneDeDR[] = [];
+  const compter = ({ id, label }: EntreeDuDataset<'psychologies'>, dr: number) => lignes.push({ label, dr, famille: 'jet', ref: { category: 'psychologies', id } });
   // CRB 041 l.39
   const toujours = traitsToujoursEnvers(attacker, sourceCombattant(target), cat);
-  for (const d of toujours) if (d.attackDR?.vs === 'group') dr += d.attackDR.amount;
+  for (const d of toujours) if (d.attackDR?.vs === 'group') compter(d, d.attackDR.amount);
   // LDB 21 l.27
   const dejaComptees = new Set<string>();
   for (const p of psy) {
@@ -1062,9 +1063,9 @@ export function psychDRAdjust(attacker: Combatant, target: Combatant | null, cat
         : !!p.active; // 'any' : Amour/Camaraderie (défense), dès lors qu'actif
     if (!applies || (adr.amount < 0 && fearCancelled)) continue; // malus de Peur effacé par Haine/Amour
     if (adr.vs === 'source') dejaComptees.add(p.type);
-    dr += adr.amount;
+    compter(entree, adr.amount);
   }
-  return dr;
+  return lignes;
 }
 
 /** Lignes de mod des ÉTATS d'un combattant — SOURCE UNIQUE des trois producteurs (attaque, défense,
@@ -1700,20 +1701,30 @@ export function finishMelee(
   return combineOpposed(attacker, defender, weapon, atk, def, defenseMode, atkBd, derivation, { location, dmgProxy, parryWeapon, defenseEnv, withhold, sub, bouclierDuBinome, compoDefense }, cat);
 }
 
-/** Le départage du Test opposé d'un coup, ajustements de DR hors lignes compris.
- *  LDB 12 l.160 ; LDB 62 l.221, l.238, l.329 */
+/** Les lignes de DR que l'échange ajoute au Test de défense de `jeteur`, réussi ou non (`success`), contre l'arme `weapon` de
+ *  `attacker` qui vise `defender`. LDB 60 l.22, l.58 ; LDB 62 l.221, l.238, l.329 ; CRB 070 l.448 ; HEPG 42 l.69 */
+function drDeLaDefense(
+  { attacker, defender, jeteur, weapon, mode, parryWeapon, bouclierDuBinome }: { attacker: Combatant; defender: Combatant; jeteur: Combatant; weapon: Weapon; mode: DefenseMode; parryWeapon: Weapon | undefined; bouclierDuBinome: Weapon | undefined },
+  success: boolean, cat: Catalogue,
+): LigneDeDR[] {
+  const bouclierNul = assautFausse(defender, weapon.type, 'bouclierSansEffet', cat);
+  return [
+    ...vsDefenseDRAdjust(weapon, cat), ...drContreLeRalenti(attacker),
+    ...bonusDOpposition(bouclierNul ? sansBouclier(jeteur, cat) : jeteur, mode, bouclierNul ? undefined : bouclierDuBinome, weapon.type, cat),
+    ...(mode === 'parade' ? [...parryDRAdjust(parryWeapon, weapon, cat), ...lignesDuTestRateALObjet(parryWeapon, success, cat)] : []),
+  ];
+}
+
+/** Le départage du Test opposé d'un coup, et la ligne de chaque camp au DR qui le décide. LDB 12 l.160 */
 function departagerLeCoup(
   attacker: Combatant, defender: Combatant, weapon: Weapon,
   { atk, atkBd, def, defBd, jeteur, mode, parryWeapon, bouclierDuBinome }: { atk: TestResult; atkBd: RollBreakdown; def: TestResult; defBd: RollBreakdown; jeteur: Combatant; mode: DefenseMode; parryWeapon: Weapon | undefined; bouclierDuBinome: Weapon | undefined },
   cat: Catalogue,
-): OpposedResult {
-  const atkSL = attackTestDR(attacker, defender, weapon, atkBd, cat);
-  const bouclierNul = assautFausse(defender, weapon.type, 'bouclierSansEffet', cat); // HEPG 42 l.69
-  const defSL = defBd.sl + vsDefenseDRAdjust(weapon, cat) + drContreLeRalenti(attacker) + bonusDOpposition(bouclierNul ? sansBouclier(jeteur, cat) : jeteur, mode, bouclierNul ? undefined : bouclierDuBinome, weapon.type, cat)
-    + (mode === 'parade' ? parryDRAdjust(parryWeapon, weapon, cat) + craftTestDRAdjust(parryWeapon, defBd.success, cat) : 0);
-  const policy = getTestPolicy(cat);
-  const auDR = (t: TestResult, ligne: RollBreakdown, dr: number) => bumpSL(t, sommeDesDRComptes(t, ligne.modsDR) + dr - ligne.sl, policy);
-  return resolveOpposed(auDR(atk, atkBd, atkSL), auDR(def, defBd, defSL), policy);
+): { opp: OpposedResult; atkLine: RollBreakdown; defLine: RollBreakdown } {
+  const [[attaque, atkLine], [defense, defLine]] = emporterLeResultatChoisi(
+    avecLesDR(atk, atkBd, drDeLAttaque(attacker, defender, weapon, atkBd.success, cat), cat),
+    avecLesDR(def, defBd, drDeLaDefense({ attacker, defender, jeteur, weapon, mode, parryWeapon, bouclierDuBinome }, defBd.success, cat), cat), cat);
+  return { opp: resolveOpposed(attaque, defense, getTestPolicy(cat)), atkLine, defLine };
 }
 
 /** Le jet d'attaque de l'échange `res` rejoué sans la ligne `ligne` (`rejeuSansLaLigne`), s'il touche alors `defender`, sa
@@ -1721,22 +1732,24 @@ function departagerLeCoup(
 export function toucheSansLaLigne(
   attacker: Combatant, defender: Combatant, weapon: Weapon, res: AttackResult, ligne: Parameters<typeof rejeuSansLaLigne>[1], bouclierDuBinome: Weapon | undefined, cat: Catalogue,
 ): TestResult | null {
-  const { attackerDetail: ad, defenderDetail: defBd, parryWeapon } = res;
-  if (!ad) return null;
+  const { attackerDetail, defenderDetail, parryWeapon } = res;
+  if (!attackerDetail) return null;
+  const ad = sansLesDR(attackerDetail, cat);
   const pose = hydrateAttackTR(ad, cat);
   const atk = { ...rejeuSansLaLigne(pose, ligne, getTestPolicy(cat)), base: pose.base };
   const atkBd = bd(ad.label, ad.base, atk, frozenDifficulty(ad), cat);
   // LDB 14 l.13 ; CRB 024 l.81
-  if (!defBd) return atkBd.success ? atk : null;
-  return departagerLeCoup(attacker, defender, weapon, { atk, atkBd, def: hydrateAttackTR(defBd, cat), defBd, jeteur: defender, mode: defBd.mode!, parryWeapon, bouclierDuBinome }, cat).attackerWins ? atk : null;
+  if (!defenderDetail) return atkBd.success ? atk : null;
+  const mode = defenderDetail.mode!;
+  const defBd = sansLesDR(defenderDetail, cat);
+  return departagerLeCoup(attacker, defender, weapon, { atk, atkBd, def: hydrateAttackTR(defBd, cat), defBd, jeteur: defender, mode, parryWeapon, bouclierDuBinome }, cat).opp.attackerWins ? atk : null;
 }
 
 /**
  * Cœur PARTAGÉ du Test OPPOSÉ — à partir des jets d'attaque/défense DÉJÀ obtenus + du breakdown
  * d'attaque `atkBd` (libellé « Corps à corps » vs « Projectiles », construit par l'appelant avec SES
- * mods : la mêlée via `finishMelee`, le tir DÉFENDU via `resolveRanged`). Ajustements de DR hors lignes :
- * `vsDefenseDRAdjust`, `bonusDOpposition`, `parryDRAdjust`, `craftTestDRAdjust`, `attackTestDR` ;
- * `protectriceQuiCompte` et `bouclierQuiCompte` aux dégâts.
+ * mods : la mêlée via `finishMelee`, le tir DÉFENDU via `resolveRanged`). DR de l'échange : `drDeLAttaque`,
+ * `drDeLaDefense` ; `protectriceQuiCompte` et `bouclierQuiCompte` aux dégâts.
  * LDB 62 l.221, l.238, l.294, l.329 ; LDB 12 l.160 ; CRB 087 l.34
  */
 function combineOpposed(
@@ -1757,23 +1770,18 @@ function combineOpposed(
   if (weapon.type === 'melee') [atk, atkBd] = sansEchecDeLArme(weapon, attacker, atk, atkBd, cat);
   const defLabel = defenseMode === 'substituee' ? (opts.sub?.label ?? DEFENSE_LABEL.parade)
     : defenseMode === 'parade' ? t('step.sujetPrecision', { sujet: DEFENSE_LABEL.parade, precision: parryWeapon.label }) : DEFENSE_LABEL.esquive;
-  // Difficulté de la DÉFENSE : mêmes modificateurs que le jet réellement roulé (`defenseTargetMods`,
-  // Rapide compris) — sans lui, la ligne résolue annoncerait une Difficulté que la cible contredit. Son DR compté
-  // (`modsDR`) est celui qu'oppose la défense. CRB 024 l.58-75
+  // Les modificateurs que le jet de défense a comptés (`defenseTargetMods`), son DR compté (`modsDR`) en sus. CRB 024 l.58-75
   let defBd = { ...bd(defLabel, defenseValue(jeteur, defenseMode, parryWeapon, opts.sub, cat), def, opts.compoDefense ?? composeAttack(defenseTargetMods(jeteur, defenseMode, opts.defenseEnv, parryWeapon, weapon, cat, opts.sub), cat), cat, defenseMode), ...(opts.sub ? { competenceSubstituee: opts.sub.competence } : {}) };
   if (defenseMode === 'parade') [def, defBd] = sansEchecDeLArme(parryWeapon, jeteur, def, defBd, cat);
   const opposant = opts.sub?.par && { opposant: opts.sub.par.id };
-  const opp = departagerLeCoup(attacker, defender, weapon, { atk, atkBd, def, defBd, jeteur, mode: defenseMode, parryWeapon, bouclierDuBinome: opts.bouclierDuBinome }, cat);
+  const { opp, ...lignes } = departagerLeCoup(attacker, defender, weapon, { atk, atkBd, def, defBd, jeteur, mode: defenseMode, parryWeapon, bouclierDuBinome: opts.bouclierDuBinome }, cat);
   const usedParry = defenseMode === 'parade' ? parryWeapon : undefined; // arme de parade (Critiques opposés / Piège-lame)
-  // Z5c — la RAISON du départage (LDB 12 l.160) va sur la LIGNE du camp qu'elle explique : le
-  // résolveur la dit une fois, l'affichage n'a rien à déduire ni à recomparer.
-  // L'annotation exige aussi l'égalité des DR AFFICHÉS (`atkBd.sl`/`defBd.sl`) : les ajustements hors lignes
-  // (`atkSL`, `defSL`) n'y paraissent pas. #1152
-  const [atkWhy, defWhy] = atkBd.sl === defBd.sl ? opposedReasons(opp) : [undefined, undefined];
-  const atkLine = atkWhy ? { ...atkBd, decided: atkWhy } : atkBd;
+  // La raison du départage, sur la ligne du camp qu'elle explique. LDB 12 l.160
+  const [atkWhy, defWhy] = opposedReasons(opp);
+  const atkLine = atkWhy ? { ...lignes.atkLine, decided: atkWhy } : lignes.atkLine;
   // CRB 036 l.72-74 ; CRB 038 l.57-59
   const retenu = opts.withhold && jeuDeCritique(false, cat) === 'crb' && peutRetenirSesCoups(effectiveWeapon(weapon, undefined, cat), cat);
-  const defLine = defWhy ? { ...defBd, decided: defWhy } : defBd;
+  const defLine = defWhy ? { ...lignes.defLine, decided: defWhy } : lignes.defLine;
   if (opp.winner === 'defenseur') {
     return {
       hit: false,
@@ -1811,7 +1819,7 @@ function combineOpposed(
       issue: { genre: 'echangeNeutre', attaquant: nomDe(attacker), cible: nomDe(defender) },
     };
   }
-  const critical = atk.isDouble && atkBd.success;
+  const critical = atk.isDouble && atkLine.success;
   // LDB 62 l.294 ; CRB 087 l.34 ; ZI 44 l.55
   const bouclierNul = assautFausse(defender, weapon.type, 'bouclierSansEffet', cat); // HEPG 42 l.69
   const protectrice = defenseMode === 'parade' && !bouclierNul ? protectriceQuiCompte(parryWeapon, opts.bouclierDuBinome, weapon.type, cat) : undefined;
@@ -1846,10 +1854,10 @@ export function resolveMeleePassive(
   return passiveOutcome(attacker, defender, weapon, atk, atkBd, 'melee', derivation, location, dmgProxy, withhold);
 }
 
-/** DR du Test d'ATTAQUE, ajustements compris : SOURCE UNIQUE du Test opposé (`combineOpposed`) et de
- *  l'attaque passive (`passiveOutcome`). LDB 60 l.22/58 ; LDB 62 l.321/286 ; LDB 21 */
-function attackTestDR(attacker: Combatant, defender: Combatant, weapon: Weapon, atk: RollBreakdown, cat: Catalogue): number {
-  return atk.sl + craftTestDRAdjust(weapon, atk.success, cat) + attackDRAdjust(weapon, atk.success, cat) + psychDRAdjust(attacker, defender, cat);
+/** Les lignes de DR que l'échange ajoute au Test d'ATTAQUE, réussi ou non (`success`) : SOURCE UNIQUE du Test opposé
+ *  (`departagerLeCoup`) et de l'attaque passive (`passiveOutcome`). LDB 60 l.22/58 ; LDB 62 l.321/286 ; LDB 21 */
+function drDeLAttaque(attacker: Combatant, defender: Combatant, weapon: Weapon, success: boolean, cat: Catalogue): LigneDeDR[] {
+  return [...lignesDuTestRateALObjet(weapon, success, cat), ...attackDRAdjust(weapon, success, cat), ...psychDRAdjust(attacker, defender, cat)];
 }
 
 /** Ce jet d'attaque compte-t-il le DR d'un défenseur qui ne jette pas (`attackModifiers`) ? DPG 28 l.23 */
@@ -1871,13 +1879,14 @@ function passiveOutcome(
 ): AttackResult {
   const cat = catalogueDu(derivation);
   if (kind === 'melee') [atk, atkBd] = sansEchecDeLArme(weapon, attacker, atk, atkBd, cat);
-  const dOffice = !atkBd.success && kind === 'melee' && toucheeDOffice(defender, derivation.emplacement, cat);
-  const dr = Math.max(dOffice ? 0 : -Infinity, attackTestDR(attacker, defender, weapon, atkBd, cat));
+  const [, ligne] = avecLesDR(atk, atkBd, drDeLAttaque(attacker, defender, weapon, atkBd.success, cat), cat);
+  const dOffice = !ligne.success && kind === 'melee' && toucheeDOffice(defender, derivation.emplacement, cat);
+  const dr = Math.max(dOffice ? 0 : -Infinity, ligne.sl);
   // DPG 28 l.23 ; EW 19 l.116 ; LDB 13 l.125 ; LDB 15 l.63 ; arbitrage A6 du 2026-10-13 (#1765, commentaire 6142721431).
-  if (contreUnImmobile(atkBd) ? dr <= 0 : !atkBd.success && !dOffice) return {
+  if (contreUnImmobile(atkBd) ? dr <= 0 : !ligne.success && !dOffice) return {
     hit: false,
     attackerRoll: atk.roll,
-    attackerDetail: atkBd,
+    attackerDetail: ligne,
     netSL: dr,
     critical: false,
     advantageTo: null,
@@ -1885,7 +1894,7 @@ function passiveOutcome(
     ...(dmgProxy ? { dmgProxy } : {}),
     issue: { genre: 'manque', attaquant: nomDe(attacker), cible: nomDe(defender) },
   };
-  const res = applyHit(attacker, defender, weapon, atkBd, dr, atk.isDouble && atkBd.success, derivation, localisationDuCoup(attacker, weapon, location), dmgProxy, undefined, withhold);
+  const res = applyHit(attacker, defender, weapon, ligne, dr, atk.isDouble && ligne.success, derivation, localisationDuCoup(attacker, weapon, location), dmgProxy, undefined, withhold);
   if (kind === 'melee' && res.hit && frappeMortelleDeTaille({ size: dmgProxy?.size ?? attacker.size, swarm: attacker.swarm }, defender.size, cat)) res.cleave = true; // LDB 85 l.362/253 ; LDB 14 l.181
   return res;
 }
@@ -2560,8 +2569,8 @@ function degatsDesPAPortes(c: Combatant, w: Weapon, cat: Catalogue): number {
  *  le veut (`compteLEchecReussi`). DPG 34 l.109 */
 function sansEchecDeLArme<L extends RollBreakdown>(w: Weapon | undefined, c: Combatant, jet: TestResult, ligne: L, cat: Catalogue): [TestResult, L] {
   if (!w || ligne.success || !compteLEchecReussi(w, cat)) return [jet, ligne];
-  const { drComptes: _dr, ...reste } = ligne;
-  const reussi = reussiteForcee(jetDAttaque(c, w, 'melee', cat), jet.roll, cibleDe(jet), { impose: 0 }, jet.base, undefined, cat);
+  const { drComptes: _dr, modsDR: _mods, ...reste } = ligne;
+  const reussi: TestResult = { ...reussiteForcee(jetDAttaque(c, w, 'melee', cat), jet.roll, cibleDe(jet), { impose: 0 }, jet.base, undefined, cat), sansDe: true };
   return [reussi, { ...reste, ...cibleMesuree(reussi), success: reussi.success, sl: reussi.sl } as L];
 }
 

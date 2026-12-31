@@ -11,7 +11,6 @@ import {
   distributeCredit,
   soloPayer,
   perHead,
-  canDebitBourse,
   condCtx,
   drainGroup,
   faitsDuMouvement,
@@ -123,34 +122,9 @@ describe('bourseFlow — bourse PERSONNELLE par héros (#531 SOCLE POSSESSIONS �
       expect(bourseOf(get().party[0])).toEqual(M(0, 10, 0)); // A INTACT malgré sa solvabilité
       expect(bourseOf(get().party[1])).toEqual(M(0, 2, 0));
     });
-
-    it('consent refusé pour un siège (seam coop) : AUCUNE bourse débitée même solvable', () => {
-      const a = ensureBourse(makeHero('a'), idsDeTest, CAT); bourseInstanceOf(a)!.money = M(0, 10, 0);
-      const b = ensureBourse(makeHero('b'), idsDeTest, CAT); bourseInstanceOf(b)!.money = M(0, 10, 0);
-      const { get, set } = makeHarness([a, b]);
-      const ok = payWithAllocation(get, set, {
-        debits: { a: M(0, 5, 0), b: M(0, 5, 0) },
-        motif: 'achat',
-        consent: (id) => id !== 'b',
-      });
-      expect(ok).toBe(false);
-      expect(bourseOf(get().party[0])).toEqual(M(0, 10, 0)); // a INTACT malgré sa solvabilité
-      expect(bourseOf(get().party[1])).toEqual(M(0, 10, 0)); // b INTACT
-    });
-
-    it('sans `consent` : défaut `canDebitBourse` (toujours accordé en solo) laisse passer', () => {
-      const a = ensureBourse(makeHero('a'), idsDeTest, CAT); bourseInstanceOf(a)!.money = M(0, 10, 0);
-      const b = ensureBourse(makeHero('b'), idsDeTest, CAT); bourseInstanceOf(b)!.money = M(0, 10, 0);
-      const { get, set } = makeHarness([a, b]);
-      expect(canDebitBourse('b')).toBe(true);
-      const ok = payWithAllocation(get, set, { debits: { a: M(0, 5, 0), b: M(0, 5, 0) }, motif: 'achat' });
-      expect(ok).toBe(true);
-      expect(bourseOf(get().party[0])).toEqual(M(0, 5, 0));
-      expect(bourseOf(get().party[1])).toEqual(M(0, 5, 0));
-    });
   });
 
-  describe('payFromGroup — DÉPENSE DE GROUPE gloutonne (succès ssi le TOTAL suffit)', () => {
+  describe('payFromGroup — DÉPENSE DE GROUPE (succès ssi le TOTAL suffit)', () => {
     it('total suffisant réparti sur 3 bourses (dont une à 0) → son allocation, somme débitée = cost', () => {
       const a = ensureBourse(makeHero('a'), idsDeTest, CAT); bourseInstanceOf(a)!.money = M(0, 5, 0); // 60 sc
       const b = makeHero('b');                                                        // 0 sc (pas de bourse)
@@ -159,15 +133,23 @@ describe('bourseFlow — bourse PERSONNELLE par héros (#531 SOCLE POSSESSIONS �
       const before = partyMoneyTotal(get); // 96 sc = M(0,8,0)
       const cost = M(0, 6, 0);              // 72 sc
       const debits = payFromGroup(get, set, cost, { motif: 'passage' });
-      expect(debits, 'l’allocation débitée, payeur par payeur').toEqual({ a: M(0, 5, 0), c: M(0, 1, 0) });
-      // Glouton dans l'ordre : a vidé (60), b sauté (0), c ponctionné du reste (12 = 1 pistole).
-      expect(bourseOf(get().party[0])).toEqual(M(0, 0, 0)); // a
+      expect(debits, 'l’allocation débitée, payeur par payeur').toEqual({ a: M(0, 4, 0), c: M(0, 2, 0) });
+      // 24 sc par tête ; la part de b, sans le sou, est couverte par a.
+      expect(bourseOf(get().party[0])).toEqual(M(0, 1, 0)); // a : 60 − 48 = 12 sc
       expect(bourseOf(get().party[1])).toEqual(M(0, 0, 0)); // b (jamais de bourse créée)
       expect(bourseInstanceOf(get().party[1])).toBeUndefined();
-      expect(bourseOf(get().party[2])).toEqual(M(0, 2, 0)); // c : 36 − 12 = 24 sc
+      expect(bourseOf(get().party[2])).toEqual(M(0, 1, 0)); // c : 36 − 24 = 12 sc
       // Somme débitée = cost : total avant − total après.
       const after = partyMoneyTotal(get);
       expect(subtract(before, after)).toEqual(cost);
+    });
+
+    it.each([['au second', { b: M(0, 4, 0) }, { b: M(0, 4, 0) }], ['à chacun sa chambre', { a: M(0, 1, 0), b: M(0, 3, 0) }, { a: M(0, 1, 0), b: M(0, 3, 0) }],
+      ['au second, à court', { b: M(0, 7, 0) }, { a: M(0, 2, 0), b: M(0, 5, 0) }]] as const)('la dépense revient %s : son bénéficiaire paie d’abord (LDB 08 l.95)', (_nom, beneficiaires, paye) => {
+      const heros = ['a', 'b'].map((id) => { const h = ensureBourse(makeHero(id), idsDeTest, CAT); bourseInstanceOf(h)!.money = M(0, 5, 0); return h; });
+      const { get, set } = makeHarness(heros);
+      const cout = Object.values(beneficiaires).reduce((n, m) => n + m.silver, 0);
+      expect(payFromGroup(get, set, M(0, cout, 0), { motif: 'soins', beneficiaires })).toEqual(paye);
     });
 
     it('total insuffisant → null, AUCUNE bourse débitée', () => {
@@ -229,7 +211,7 @@ describe('bourseFlow — bourse PERSONNELLE par héros (#531 SOCLE POSSESSIONS �
     });
   });
 
-  describe('drainGroup — PERTE SCRIPTÉE gloutonne PLAFONNÉE (op `money` à `groupe` négative, ne s’esquive jamais)', () => {
+  describe('drainGroup — PERTE SCRIPTÉE PLAFONNÉE (op `money` à `groupe` négative, ne s’esquive jamais)', () => {
     it('perte > total du groupe : TOUTES les bourses tombent à 0 (jamais négatif)', () => {
       const a = ensureBourse(makeHero('a'), idsDeTest, CAT); bourseInstanceOf(a)!.money = M(0, 2, 0); // 24 sc
       const b = ensureBourse(makeHero('b'), idsDeTest, CAT); bourseInstanceOf(b)!.money = M(0, 1, 0); // 12 sc
@@ -239,13 +221,13 @@ describe('bourseFlow — bourse PERSONNELLE par héros (#531 SOCLE POSSESSIONS �
       expect(bourseOf(get().party[1])).toEqual(M(0, 0, 0));
     });
 
-    it('perte couverte par le total : débite gloutonnement dans l’ordre, reste intact au-delà', () => {
+    it('perte couverte par le total : par tête, 36 sc chacun', () => {
       const a = ensureBourse(makeHero('a'), idsDeTest, CAT); bourseInstanceOf(a)!.money = M(0, 5, 0); // 60 sc
       const b = ensureBourse(makeHero('b'), idsDeTest, CAT); bourseInstanceOf(b)!.money = M(0, 3, 0); // 36 sc
       const { get, set } = makeHarness([a, b]);
-      drainGroup(get, set, M(0, 6, 0)); // 72 sc : a vidé (60), b ponctionné de 12 (1 pistole)
-      expect(bourseOf(get().party[0])).toEqual(M(0, 0, 0));
-      expect(bourseOf(get().party[1])).toEqual(M(0, 2, 0)); // 36 − 12 = 24 sc
+      drainGroup(get, set, M(0, 6, 0)); // 72 sc
+      expect(bourseOf(get().party[0])).toEqual(M(0, 2, 0)); // 60 − 36 = 24 sc
+      expect(bourseOf(get().party[1])).toEqual(M(0, 0, 0));
     });
   });
 });

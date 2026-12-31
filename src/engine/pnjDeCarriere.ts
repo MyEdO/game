@@ -122,7 +122,7 @@ const cleDuFlux = (id: string, carriere: string, quoi: string): string => `carri
 
 /** Les choix de dotation `choisis` complétés sur `flux` : chaque emplacement de `dotations` non choisi reçoit une de
  *  ses valeurs pour le porteur `porteur` (`valeursDeLEmplacement`). */
-function choixCompletes(dotations: Parameters<typeof emplacementsDeDotation>[0], choisis: NonNullable<ParcoursDeCarriere['dotationsDeCarriere']>, porteur: PorteurDArme, flux: FluxDeDes, cat: Catalogue): ChoixDeDotation {
+export function choixCompletes(dotations: Parameters<typeof emplacementsDeDotation>[0], choisis: NonNullable<ParcoursDeCarriere['dotationsDeCarriere']>, porteur: PorteurDArme, flux: FluxDeDes, cat: Catalogue): ChoixDeDotation {
   const complets: ChoixDeDotation = {};
   for (const e of emplacementsDeDotation(dotations, cat)) {
     const v = choisis[e.adresse] ?? flux.parmi(valeursDeLEmplacement(e, porteur, cat), trappingRefLabel(e.ref, cat));

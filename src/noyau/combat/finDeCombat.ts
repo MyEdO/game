@@ -1057,6 +1057,7 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
   // #5347 : chaque mise hors de combat de la résolution, ses balayages compris, AVANT le calcul de victoire.
   constaterLesMisesHorsDeCombat(get, set);
   if (get().pendingFateSave) return true;
+  if (get().battle!.tirsRapides?.some((t) => typeof t.tir === 'object')) return false; // LDB 11 l.103 : les tirs du même rang portent d'abord
   // Le navire de campagne coule sous le groupe, passé par-dessus bord (`resolveShipUnits`) : AVANT le calcul de victoire, le combat se clôt
   // sans issue (`cloreLeCombatQuitte`), ses séquences avec lui, et le naufrage s'ouvre (`beginShipwreck`). MDG 70 l.23 ; #4119
   const vessel = get().vessel;
@@ -1146,7 +1147,7 @@ function deciderLIssue(get: Get, set: SetFn, issues: IssuesDesCamps, raison?: Fi
   openCombatEndCascade(get, set, issues);
 }
 
-/** La pause de début de Round d'un combat fini : un Tir rapide y abat le dernier adversaire. LDB 11 l.97-103 */
+/** La pause de début de Round d'un combat fini, dont une visée de Tir rapide reste armée. LDB 11 l.97-103 */
 const SANS_DEBUT_DE_ROUND = { pendingRoundStart: null, preemptAiming: null } as const;
 
 /** Pose les issues `issues` du combat, son jalon au journal du combat (`journaliser`), son bilan (adversaires, `pertes`) à

@@ -27,7 +27,7 @@ import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { inFiringBand, ouvrirLeTour } from './oups';
 import { jouerSousLePiloteIA } from './tourPilote';
 import { combatAdvanceBlocked } from '../combatGate';
-import { maxBy } from '../../engine/pick';
+import { programmer } from '../plateforme';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { horsDuTirEnSelle } from '../mount';
 import { motifDeSeparation } from '../monde/shipPostes';
@@ -39,6 +39,9 @@ import { sauterLeTour } from './tour';
 import { oublierLeTour } from './turnHooks';
 import { openRoundStartPsych } from './psychologie';
 import { maybeRunEnemyTurn } from './passageDuTour';
+import { appliquerLeTirRapide } from './coupAuJet';
+import type { TireurRapide } from '../etat';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 
 /** Ce que perd la Focalisation de `spell` par `lanceur`, à la Maladresse comme à l'interruption : le dé de la perte s'ouvre
@@ -130,29 +133,93 @@ function cibleDuTirRapide(get: Get, tireur: Combatant): Combatant | undefined {
     .find((c) => !refusDuTirRapide(get, tireur, c, voit) && !enfreint(tireur, atteintsDuCoup(get, tireur, c, arme(c)).map(agressionDe), gameTime, cat));
 }
 
+/** Le rang de tir de `c` : son niveau de Tir rapide, le plus élevé d'abord, sans égard au camp. LDB 11 l.103 */
+const rangDeTir = (c: Combatant, cat: Catalogue): number => garanti(tirRapideDe(c, cat), c.id, 'Tir rapide').level;
+
+/** `c` peut-il encore faire feu avant les tours, au début du Round ou de son rang ? LDB 11 l.103 */
+const peutFaireFeu = (c: Combatant, cat: Catalogue): boolean =>
+  !!c.pos && canPreemptRanged(c, cat) && canTakeAction(c, cat) && !c.loseNextAction && !isOutOfAction(c, cat);
+
+/** Les participants au Tir rapide deviennent `tirsRapides`. */
+const poserLesTirs = (set: SetFn, tirsRapides: TireurRapide[]): void => set((s) => ({ battle: { ...s.battle!, tirsRapides } }));
+
+/** Déclare le tireur `id` au Tir rapide du Round, ou l'en retire. LDB 11 l.97-103 */
+export function declarerLeTirRapide(get: Get, set: SetFn, id: string): void {
+  const tirs = garanti(get().battle, id, 'bataille de la pause').tirsRapides ?? [];
+  poserLesTirs(set, tirs.some((t) => t.id === id) ? tirs.filter((t) => t.id !== id) : [...tirs, { id }]);
+}
+
+/** Le tireur dont la visée est armée prend `cibleId` pour cible, ou renonce à son tir sans rien payer (`null`) ; la boucle
+ *  reprend. LDB 11 l.103 */
+export function viserAuRang(get: Get, set: SetFn, cibleId: string | null): void {
+  const { battle, preemptAiming } = get();
+  set({ preemptAiming: null, pendingRoundStart: null });
+  poserLesTirs(set, (battle!.tirsRapides ?? []).flatMap((t) => (t.id !== preemptAiming ? [t] : cibleId === null ? [] : [{ ...t, cible: cibleId }])));
+  jouerFlowEntier(poursuivreLesTirsRapides(get, set) ? MAIN_RENDUE : undefined);
+}
+
+/** Ouvre les Tirs rapides du Round : les tireurs que l'IA conduit se déclarent avec ceux de la pause, puis la boucle joue.
+ *  Rend `true` quand elle attend. LDB 11 l.97-103 */
+export function runPreemptShots(get: Get, set: SetFn): boolean {
+  const { battle, catalogue: cat } = get();
+  if (!battle || battle.over) return false;
+  const declares = battle.tirsRapides ?? [];
+  poserLesTirs(set, [...declares, ...battle.combatants.filter((c) => !declares.some((t) => t.id === c.id) && aiDriven(get(), c) && peutFaireFeu(c, cat)).map((c) => ({ id: c.id }))]);
+  return poursuivreLesTirsRapides(get, set);
+}
+
 /**
- * Les Tirs rapides des tireurs que l'IA conduit, au geste du joueur (`declencherLeTirPreventif`), le Talent le plus élevé
- * d'abord, puis l'ouverture du Round. Boucle reprenable (#997) : `faits`, les tireurs déjà passés, celui qui tire compris, au
- * combat (`tirsRapides`), que la reprise du combat relit (`reprendreLesTirsRapides`). Rend `true` quand un tir ou le Destin
+ * La boucle des Tirs rapides, humains et IA (`BattleState.tirsRapides`), qui se relit de l'état seul : le rang le plus haut
+ * de ceux qui peuvent faire feu ; ses cibles ; ses jets ; ses effets, en série ; le rang suivant ; puis l'ouverture du
+ * Round. Un tireur du rang fait feu, même tombé sous un tir de ce rang. Rend `true` quand une cible, un tir ou un effet
  * tient la main. LDB 11 l.97-103 ; LDB 17 l.29-32
  */
-export function runPreemptShots(get: Get, set: SetFn, faits: string[] = []): boolean {
-  if (faits.length && checkBattleOver(get, set)) return false;
+function poursuivreLesTirsRapides(get: Get, set: SetFn): boolean {
   const cat = get().catalogue;
-  const niveauDuTirRapide = (c: Combatant) => garanti(tirRapideDe(c, cat), c.id, 'Tir rapide').level;
   for (;;) {
-    const battle = get().battle;
-    if (!battle || battle.over) return false;
-    const tireur = maxBy(battle.combatants.filter((c) => !faits.includes(c.id) && aiDriven(get(), c) && !!c.pos && canPreemptRanged(c, cat)
-      && canTakeAction(c, cat) && !c.loseNextAction && !isOutOfAction(c, cat)), niveauDuTirRapide)?.item;
-    if (!tireur) break;
-    faits = [...faits, tireur.id];
-    const cible = cibleDuTirRapide(get, tireur);
-    if (!cible) continue;
-    set({ battle: { ...battle, tirsRapides: faits } });
-    jouerSousLePiloteIA(get, tireur, () => get().declencherLeTirPreventif(tireur.id, cible.id));
-    if (combatAdvanceBlocked(get())) return !get().battle?.over;
-    if (get().battle!.tirsRapides?.length !== faits.length) return false; // la clôture du tir a repris la boucle
+    const { battle } = get();
+    if (!battle?.tirsRapides || battle.over) return false;
+    const tirs = battle.tirsRapides;
+    const tireurDe = (t: TireurRapide): Combatant => garanti(inBattleId(battle, t.id), t.id, 'tireur');
+    const sans = (t: TireurRapide) => tirs.filter((x) => x !== t);
+    const devient = (t: TireurRapide, neuf: TireurRapide) => tirs.map((x) => (x === t ? neuf : x));
+    const rang = tirs.filter((t) => t.auRang);
+    if (!rang.length) {
+      const prets = tirs.filter((t) => peutFaireFeu(tireurDe(t), cat));
+      if (!prets.length) break;
+      const premier = Math.max(...prets.map((t) => rangDeTir(tireurDe(t), cat)));
+      poserLesTirs(set, prets.map((t) => (rangDeTir(tireurDe(t), cat) === premier ? { ...t, auRang: true } : t)));
+      continue;
+    }
+    const aViser = rang.find((t) => !t.cible);
+    if (aViser) {
+      const tireur = tireurDe(aViser);
+      if (!aiDriven(get(), tireur)) {
+        set({ pendingRoundStart: { round: battle.round }, preemptAiming: tireur.id });
+        return true;
+      }
+      const cible = cibleDuTirRapide(get, tireur);
+      poserLesTirs(set, cible ? devient(aViser, { ...aViser, cible: cible.id }) : sans(aViser));
+      continue;
+    }
+    const clos = rang.find((t) => t.tir === 'parti');
+    if (clos) {
+      poserLesTirs(set, sans(clos));
+      continue;
+    }
+    const aJeter = rang.find((t) => !t.tir);
+    if (aJeter) {
+      const tireur = tireurDe(aJeter), cible = garanti(aJeter.cible, aJeter.id, 'cible du Tir rapide');
+      poserLesTirs(set, devient(aJeter, { ...aJeter, tir: 'parti' }));
+      const tirer = () => get().declencherLeTirPreventif(tireur.id, cible);
+      if (aiDriven(get(), tireur)) jouerSousLePiloteIA(get, tireur, tirer);
+      else tirer();
+    } else {
+      const [du] = rang;
+      poserLesTirs(set, sans(du));
+      if (typeof du.tir === 'object') jouerFlowEntier(appliquerLeTirRapide(get, set, tireurDe(du), garanti(du.cible, du.id, 'cible du Tir rapide'), du.tir));
+    }
+    if (combatAdvanceBlocked(get())) return !!get().battle && !get().battle!.over;
   }
   const { tirsRapides: _finis, ...battle } = get().battle!;
   set({ battle });
@@ -160,12 +227,20 @@ export function runPreemptShots(get: Get, set: SetFn, faits: string[] = []): boo
   return false;
 }
 
-/** La boucle des Tirs rapides de l'IA reprend à ses tireurs déjà passés (`runPreemptShots`), une fois le combat débloqué ;
- *  rend `true` quand elle reprend. LDB 11 l.97-103 ; LDB 17 l.29-32 */
+/** La boucle des Tirs rapides reprend (`poursuivreLesTirsRapides`), le combat débloqué ; la visée armée d'un tireur que l'IA
+ *  conduit lui revient. Un tir `parti` sans dé attend peut-être son geste rejoué (`chainStep`) : la boucle passe après lui. Rend
+ *  `true` quand elle reprend. LDB 11 l.97-103 ; LDB 17 l.29-32 */
 export function reprendreLesTirsRapides(get: Get, set: SetFn): boolean {
-  const faits = get().battle!.tirsRapides;
-  if (!faits) return false;
-  jouerFlowEntier(runPreemptShots(get, set, faits) ? MAIN_RENDUE : undefined);
+  const { battle, pendingRoundStart, preemptAiming } = get();
+  if (!battle?.tirsRapides) return false;
+  if (pendingRoundStart) {
+    const tireur = preemptAiming === null ? undefined : inBattleId(battle, preemptAiming);
+    if (!tireur || !aiDriven(get(), tireur)) return false;
+    set({ pendingRoundStart: null, preemptAiming: null });
+  } else if (checkBattleOver(get, set)) return true;
+  const boucler = (): void => jouerFlowEntier(poursuivreLesTirsRapides(get, set) ? MAIN_RENDUE : undefined);
+  if (battle.tirsRapides.some((t) => t.tir === 'parti')) programmer(() => { if (!combatAdvanceBlocked(get())) boucler(); }, 0);
+  else boucler();
   return true;
 }
 

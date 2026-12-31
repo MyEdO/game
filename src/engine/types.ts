@@ -793,6 +793,8 @@ export interface OuvrageDeCoque { dr?: number; repere?: true; essaiLe?: number }
  *  sa valeur. CRB 024 l.58-75 */
 export interface LigneDeDR extends Omit<ModLine, 'value'> {
   dr: number;
+  /** Ajoutée au jet par l'échange de coups (`departagerLeCoup`), qu'une re-dérivation compte à neuf. LDB 12 l.160 */
+  echange?: true;
 }
 
 /** Ce que l'op `issueDuTest` fait de l'issue d'un dé. */

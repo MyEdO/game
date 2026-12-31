@@ -59,7 +59,7 @@ import { memoParIdentite } from '../../lib/memoParIdentite';
 import { sansEsquive } from '../../engine/jambes';
 import { sourceDuCoup } from '../../engine/typesDeDegats';
 import { incomingDamageNullified, traitsContre } from '../../engine/mitigation';
-import { attackDRAdjust, craftTestDRAdjust, parryDRAdjust, qualityDamageStep, vsDefenseDRAdjust } from '../../engine/qualities/dispatch';
+import { attackDRAdjust, lignesDuTestRateALObjet, parryDRAdjust, qualityDamageStep, vsDefenseDRAdjust } from '../../engine/qualities/dispatch';
 import { wardSaves } from '../../engine/traits/dispatch';
 import { toucheeDOffice } from '../../engine/structures';
 import { mesureDesFiches } from '../../engine/fichesFigees';
@@ -144,7 +144,7 @@ function issuesDuDe(cible: Cible, modulation: ModulationDuJet, cat: Catalogue): 
 
 /** Les `issues` d'un jet fait avec `arme`, ses Tests ratés au DR que ses Qualités leur donnent. LDB 60 l.58 */
 function issuesDeLArme(issues: readonly PartDuDe[], arme: Weapon | undefined, cat: Catalogue): readonly PartDuDe[] {
-  const dr = craftTestDRAdjust(arme, false, cat);
+  const dr = sommeDesModificateursDR(lignesDuTestRateALObjet(arme, false, cat));
   return dr ? issues.map(({ issue, part }) => ({ issue: issue.success ? issue : bumpSL(issue, dr, getTestPolicy(cat)), part })) : issues;
 }
 
@@ -158,7 +158,7 @@ function defensesAttendues(cible: Combatant, weapon: Weapon, cat: Catalogue): { 
     const valeur = seule + combineMods(m.mods, cat);
     if (!Number.isFinite(valeur)) return [];
     const duTest = (mode === 'parade' ? cibleDuJetDeCombat : cibleDuTest)(valeur, 'intermediaire', 0, getTestPolicy(cat), sommeDesModificateursDR(m.modsDR));
-    const visee = avecDR(m.sources.reduce(avecSource, duTest), vsDefenseDRAdjust(weapon, cat) + (mode === 'parade' ? parryDRAdjust(parante, weapon, cat) : 0));
+    const visee = avecDR(m.sources.reduce(avecSource, duTest), sommeDesModificateursDR([...vsDefenseDRAdjust(weapon, cat), ...(mode === 'parade' ? parryDRAdjust(parante, weapon, cat) : [])]));
     const modulation = modulationDeLaFiche(cible, { teste: mode === 'parade' ? attackTestOf(cible, parante, 'melee', { enOpposition: true, cat }) : { skill: ESQUIVE }, enDefense: true, ...(parante ? { arme: parante } : {}) }, visee, cat);
     return modulation ? [{ base, issues: issuesDeLArme(issuesDuDe(visee, modulation, cat), parante, cat) }] : [];
   });
@@ -171,7 +171,7 @@ export function chanceEnMelee(attacker: Combatant, target: Combatant, weapon: We
   if (isHelplessTarget(target, cat)) return 1;
   const policy = getTestPolicy(cat);
   const base = uneFoisParFiche(attacker, ['base', weapon], cat, () => combatBaseValue(attacker, 'melee', weapon, { cat }));
-  const coups = issuesDeLArme(issuesDuDe(avecDR(attaque.cible, psychDRAdjust(attacker, target, cat) + attackDRAdjust(weapon, false, cat)), attaque.modulation, cat), weapon, cat);
+  const coups = issuesDeLArme(issuesDuDe(avecDR(attaque.cible, sommeDesModificateursDR([...psychDRAdjust(attacker, target, cat), ...attackDRAdjust(weapon, false, cat)])), attaque.modulation, cat), weapon, cat);
   const contre = (defense: ReturnType<typeof defensesAttendues>[number]): number => coups.reduce((n, coup) => n + coup.part * defense.issues.reduce((k, d) =>
     k + (resolveOpposed({ ...coup.issue, base }, { ...d.issue, base: defense.base }, policy).attackerWins ? d.part : 0), 0), 0);
   const chances = uneFoisParFiche(target, ['defenses', weapon], cat, () => defensesAttendues(target, weapon, cat)).map(contre);
@@ -182,7 +182,7 @@ export function chanceEnMelee(attacker: Combatant, target: Combatant, weapon: We
  *  `gratuite` ou non, et au DR `drAccorde` que son jet reçoit sans s'opposer ; NaN sans Dégâts lisibles. */
 export function blessuresDUneTouche(attacker: Combatant, target: Combatant, weapon: Weapon, solde: number, cat: Catalogue, gratuite?: true, drAccorde = 0): number {
   const { bf, passif } = uneFoisParFiche(attacker, ['forceDuPorteur'], cat, () => forceDuPorteur(attacker, cat));
-  const dr = AVG_DR + drAccorde + psychDRAdjust(attacker, target, cat) + attackDRAdjust(weapon, true, cat);
+  const dr = AVG_DR + drAccorde + sommeDesModificateursDR([...psychDRAdjust(attacker, target, cat), ...attackDRAdjust(weapon, true, cat)]);
   const { dmgDR, bonus: deLArme } = qualityDamageStep(weapon, { effDR: dr, units: UNITES_MOYENNES, charged: !!attacker.chargedThisTurn, coup: { attaquant: attacker, cible: target } }, [], cat);
   const totalDamage = finite(effectiveWeaponDamage(weapon, { bf: Number.isFinite(bf) ? bf : 0, passif }, cat) + dmgDR + deLArme
     + talentDamageBonus(attacker, weapon, circonstancesDe(attacker, target, solde, weapon), cat), NaN);

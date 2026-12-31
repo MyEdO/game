@@ -2,7 +2,7 @@ import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { psychDRAdjust } from './combat';
 import { refreshDefendedPsych } from './psychology';
-import type { Combatant } from './types';
+import { sommeDesModificateursDR, type Combatant } from './types';
 import { ciblePsy } from './psych/ciblage';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -21,24 +21,24 @@ function mk(opts: Partial<Combatant>): Combatant {
 
 /**
  * Modificateur de DR psychologique (LDB 21) — RAW en DEGRÉ DE RÉUSSITE (±1 DR), PAS en valeur cible
- * (l'ancien ±10 sur la cible faussait probabilité ET DR). `psychDRAdjust` est ajouté à `atkSL` à la
+ * (l'ancien ±10 sur la cible faussait probabilité ET DR). `psychDRAdjust` est compté sur la ligne à la
  * résolution d'attaque (cf. combineOpposed/resolveMeleePassive/tir non opposé).
  */
 describe('psychDRAdjust — Traits psy modulent le DR de l’attaque (LDB 21)', () => {
   it('Animosité active vs un membre du groupe Cible → +1 DR', () => {
     const att = mk({ psychState: [{ type: 'animosite', cible: ciblePsy.groupe('elfe'), active: true }] });
     const tgt = mk({ id: 't', groups: ['elfe', 'soldat'] });
-    expect(psychDRAdjust(att, tgt, cat)).toBe(1);
+    expect(sommeDesModificateursDR(psychDRAdjust(att, tgt, cat))).toBe(1);
   });
 
   it('Animosité active vs un NON-membre → aucun bonus', () => {
     const att = mk({ psychState: [{ type: 'animosite', cible: ciblePsy.groupe('elfe'), active: true }] });
-    expect(psychDRAdjust(att, mk({ id: 't', groups: ['humain'] }), cat)).toBe(0);
+    expect(sommeDesModificateursDR(psychDRAdjust(att, mk({ id: 't', groups: ['humain'] }), cat))).toBe(0);
   });
 
   it('Animosité INACTIVE (résistée) → aucun bonus', () => {
     const att = mk({ psychState: [{ type: 'animosite', cible: ciblePsy.groupe('elfe'), active: false }] });
-    expect(psychDRAdjust(att, mk({ id: 't', groups: ['elfe'] }), cat)).toBe(0);
+    expect(sommeDesModificateursDR(psychDRAdjust(att, mk({ id: 't', groups: ['elfe'] }), cat))).toBe(0);
   });
 
   it('Haine active vs le groupe haï → immunité à la Peur de cette source (pas de −1) + bonus → +1 DR net', () => {
@@ -49,22 +49,22 @@ describe('psychDRAdjust — Traits psy modulent le DR de l’attaque (LDB 21)', 
         { type: 'haine', cible: ciblePsy.groupe('skaven'), active: true },
       ],
     });
-    expect(psychDRAdjust(att, tgt, cat)).toBe(1); // Peur annulée par Haine (l.41), +1 DR du groupe haï
+    expect(sommeDesModificateursDR(psychDRAdjust(att, tgt, cat))).toBe(1); // Peur annulée par Haine (l.41), +1 DR du groupe haï
   });
 
   it('Peur sans immunité → −1 DR', () => {
     const att = mk({ psychState: [{ type: 'peur', sourceId: 't', indice: 2, calmeDR: 0 }] });
-    expect(psychDRAdjust(att, mk({ id: 't', groups: [] }), cat)).toBe(-1);
+    expect(sommeDesModificateursDR(psychDRAdjust(att, mk({ id: 't', groups: [] }), cat))).toBe(-1);
   });
 
   it('deux Peurs d’une même source, celle d’un Trait et celle d’une Intimidation → −1 DR une fois (LDB 21 l.27)', () => {
     const att = mk({ psychState: [{ type: 'peur', sourceId: 't', indice: 2, calmeDR: 0 }, { type: 'peur', sourceId: 't', cause: 'intimider' as never, indice: 1, calmeDR: 0 }] });
-    expect(psychDRAdjust(att, mk({ id: 't', groups: [] }), cat)).toBe(-1);
+    expect(sommeDesModificateursDR(psychDRAdjust(att, mk({ id: 't', groups: [] }), cat))).toBe(-1);
   });
 
   it('Peur SURMONTÉE → aucun malus', () => {
     const att = mk({ psychState: [{ type: 'peur', sourceId: 't', indice: 2, calmeDR: 2, surmontee: true }] });
-    expect(psychDRAdjust(att, mk({ id: 't', groups: [] }), cat)).toBe(0);
+    expect(sommeDesModificateursDR(psychDRAdjust(att, mk({ id: 't', groups: [] }), cat))).toBe(0);
   });
 
   /** LDB 21 l.75 : « Vous êtes immunisé à la Peur […] tant que vous défendez les êtres aimés » — la
@@ -80,7 +80,7 @@ describe('psychDRAdjust — Traits psy modulent le DR de l’attaque (LDB 21)', 
       ],
     });
     refreshDefendedPsych(att, [att, aime]); // le détenteur du roster pose le verdict de présence
-    expect(psychDRAdjust(att, tgt, cat)).toBe(1); // Peur annulée par Amour, +1 DR défense
+    expect(sommeDesModificateursDR(psychDRAdjust(att, tgt, cat))).toBe(1); // Peur annulée par Amour, +1 DR défense
   });
 
   it('Amour actif mais AUCUN aimé présent → l’immunité s’éteint, la Peur mord seule : −1', () => {
@@ -92,6 +92,6 @@ describe('psychDRAdjust — Traits psy modulent le DR de l’attaque (LDB 21)', 
       ],
     });
     refreshDefendedPsych(att, [att]); // aucun aimé : l’immunité s’éteint
-    expect(psychDRAdjust(att, tgt, cat)).toBe(-1);
+    expect(sommeDesModificateursDR(psychDRAdjust(att, tgt, cat))).toBe(-1);
   });
 });

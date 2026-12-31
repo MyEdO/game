@@ -835,9 +835,10 @@ export const OUVERTS_DU_CHOIX = {
   debutDuRound: {
     promouvoir: reglage('debutDuRound', 'promouvoir', (s) => actFirstIds(s).map((id) => combattant(s, id))),
     viser: reglage('debutDuRound', 'viser', (s) => {
-      const tireurs = preemptShooterIds(() => s);
-      return tireurs.length || s.preemptAiming ? [ouverte(null, t('valeur.viser.aucun')), ...tireurs.map((id) => combattant(s, id))] : [];
-    }, (s) => s.preemptAiming),
+      if (s.preemptAiming) return [ouverte(null, t('valeur.viser.aucun', { nom: nomDuPorteur(s, s.preemptAiming) }))];
+      const declares = s.battle?.tirsRapides ?? [];
+      return preemptShooterIds(() => s).map((id) => ({ ...combattant(s, id), ...(declares.some((x) => x.id === id) ? { detail: t('valeur.viser.declare') } : {}) }));
+    }),
   },
   // LDB 23 l.5 : chaque héros compose son Activité, puis la pratique.
   interlude: {

@@ -1,4 +1,5 @@
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
+import { sansLesDR } from '../../engine/drDeLEchange';
 import { voileDuLieu } from '../meteoDuLieu';
 import { nomDe } from '../../engine/nom';
 import type { Jeu, BattleState, ShootingStanceKey } from '../etat';
@@ -246,7 +247,7 @@ export function ouvrirLaRelanceDuCoup(get: Get, set: SetFn, attacker: Combatant,
     mode: dd?.mode ?? 'parade', ...(res.parryWeapon?.uid ? { parryWeaponUid: res.parryWeapon.uid } : {}), ...(dd ? {} : { sansOpposition: true }),
     suite: { mode: 'machine', coup: suite },
   };
-  return ouvrirLaDefense(get, set, due, dd);
+  return ouvrirLaDefense(get, set, due, dd && sansLesDR(dd, cat));
 }
 
 /** Qui se défend à la fenêtre d'un coup de mêlée sur `cible`, et comment : `defenseur` à la place de son véhicule

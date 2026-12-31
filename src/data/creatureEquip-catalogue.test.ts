@@ -6,7 +6,7 @@ import { hydratePoste, mannedPosteWeapon } from '../engine/items/postes';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { formeResolue } from '../engine/items/apparence';
-import type { Combatant, ItemInstance, Weapon } from '../engine/types';
+import { sommeDesModificateursDR, type Combatant, type ItemInstance, type Weapon } from '../engine/types';
 import { armourPhysiqueAt } from '../engine/armourBypass';
 import { LOCALISATIONS_DE_COUP } from '../engine/types';
 import { tableTotale } from '../lib/tableTotale';
@@ -198,8 +198,8 @@ describe('statblocs armés au catalogue : Atouts/Allonge du catalogue, Dégâts 
     expect(resolveQualities(canon, catalogueDuProcessus()).map((q) => q.id)).toEqual([
       'a-poudre-noire', 'empaleuse', 'a-explosion', 'perforante', 'dangereuse', 'arme-d-equipe', 'devastatrice',
     ]);
-    expect(attackDRAdjust(canon, true, catalogueDuProcessus())).toBe(0);
-    expect(attackDRAdjust(weaponFromTrait(t({ id: 'a-distance', arg: 'canon-ratling', value: 11 }), undefined, undefined, catalogueDuProcessus())!, true, catalogueDuProcessus())).toBe(-1);
+    expect(sommeDesModificateursDR(attackDRAdjust(canon, true, catalogueDuProcessus()))).toBe(0);
+    expect(sommeDesModificateursDR(attackDRAdjust(weaponFromTrait(t({ id: 'a-distance', arg: 'canon-ratling', value: 11 }), undefined, undefined, catalogueDuProcessus())!, true, catalogueDuProcessus()))).toBe(-1);
 
     const poing = c.weapons.find((w) => w.type === 'melee')!;
     expect(poing).toMatchObject({ label: 'Poing à pistons', sizeless: true, damage: { plusBF: false, flat: 12, bfInclus: true } });

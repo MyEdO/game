@@ -54,8 +54,8 @@ export type AttaqueDue = {
    *  l'Atout Immobilisante, cf. `effectiveWeapon`). Proposé seulement si l'arme tirée porte la capacité
    *  `ItemCapabilities.ropeMode` (arbitrage user « mode de tir choisi », #476). */
   harpoonRopeCut?: boolean;
-  /** Tir rapide (talent, LDB 10) : cette attaque est une INTERRUPTION hors de l'ordre (déclarée à
-   *  `pendingRoundStart`, tireur NON-actif). La résolution du coup applique le tir mais ne fait PAS avancer le
+  /** Tir rapide (LDB 11 l.97-103) : cette attaque est une INTERRUPTION hors de l'ordre (jouée avant
+   *  les tours, tireur NON-actif). La résolution du coup applique le tir mais ne fait PAS avancer le
    *  tour ; il épuise le tour NORMAL du tireur (`loseNextAction` + `loseNextMovement`). */
   interrupt?: boolean;
   /** « Retenir ses coups » (AA 45 l.37-39) : déclaré AVANT le jet — maîtriser sans tuer. En

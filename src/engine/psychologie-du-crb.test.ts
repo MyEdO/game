@@ -35,7 +35,7 @@ import { opPsy } from './psych/opsPsy';
 import { idsDeTest } from './idsDeTest.testkit';
 import { issueDeMarge } from './issueDeTest';
 import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
-import type { Combatant, Weapon } from './types';
+import { sommeDesModificateursDR, type Combatant, type Weapon } from './types';
 import type { PsychAffliction } from './psychology';
 import { BLESSURES_DU_BANC } from './tailles.testkit';
 
@@ -139,7 +139,7 @@ describe('Fear (CRB 041 l.21-25 ; lectures A26, A28 de #6165)', () => {
   });
   it('témoin 4e : aucun Avantage à la source, −1 DR à l’attaque du porteur contre elle (LDB 21 l.29)', () => {
     const c = porteur({ psychState: [peurDe('monstre')] });
-    expect([lignes(c, 'melee', monstre(), LDB), psychDRAdjust(c, monstre(), LDB)]).toEqual([[], -1]);
+    expect([lignes(c, 'melee', monstre(), LDB), sommeDesModificateursDR(psychDRAdjust(c, monstre(), LDB))]).toEqual([[], -1]);
   });
 });
 
@@ -182,15 +182,15 @@ describe('Hatred (CRB 041 l.39 ; lecture A38 de #6165)', () => {
   });
   it('Test réussi, +1 DR contre le groupe et immunité à sa Peur restent au 5e ; le témoin 4e les perd', () => {
     const c = haineux();
-    expect([psychDRAdjust(c, skaven(), CRB), psychImmuneToFrom(c, sourceCombattant(skaven()), 'peur', CRB)]).toEqual([1, true]);
-    expect([psychDRAdjust(c, skaven(), LDB), psychImmuneToFrom(c, sourceCombattant(skaven()), 'peur', LDB)]).toEqual([0, false]);
+    expect([sommeDesModificateursDR(psychDRAdjust(c, skaven(), CRB)), psychImmuneToFrom(c, sourceCombattant(skaven()), 'peur', CRB)]).toEqual([1, true]);
+    expect([sommeDesModificateursDR(psychDRAdjust(c, skaven(), LDB)), psychImmuneToFrom(c, sourceCombattant(skaven()), 'peur', LDB)]).toEqual([0, false]);
   });
 });
 
 describe('Animosity (CRB 041 l.17 ; CRB 115 l.15)', () => {
   it('active, aucun DR d’attaque au 5e ; +1 DR contre le groupe au 4e (LDB 21 l.21)', () => {
     const c = porteur({ psychState: [{ type: 'animosite', cible: ciblePsy.groupe('skaven'), active: true }] });
-    expect([psychDRAdjust(c, skaven(), CRB), psychDRAdjust(c, skaven(), LDB)]).toEqual([0, 1]);
+    expect([sommeDesModificateursDR(psychDRAdjust(c, skaven(), CRB)), sommeDesModificateursDR(psychDRAdjust(c, skaven(), LDB))]).toEqual([0, 1]);
   });
 });
 

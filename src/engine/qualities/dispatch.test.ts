@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { weaponWithAmmo } from '../items/munitions';
-import type { ItemInstance, QualityInstance, Weapon } from '../types';
+import { sommeDesModificateursDR, type ItemInstance, type QualityInstance, type Weapon } from '../types';
 import {
   attackDRAdjust,
   craftEncDelta,
@@ -134,9 +134,9 @@ describe('dispatch des qualités par id', () => {
 
   it('Pointue ajoute +1 DR au Test réussi (LDB 62 l.286)', () => {
     const pointue = w([{ id: 'pointue' }]);
-    expect(attackDRAdjust(pointue, true, cat)).toBe(1);
-    expect(attackDRAdjust(pointue, false, cat)).toBe(0);
-    expect(attackDRAdjust(w([]), true, cat)).toBe(0);
+    expect(sommeDesModificateursDR(attackDRAdjust(pointue, true, cat))).toBe(1);
+    expect(sommeDesModificateursDR(attackDRAdjust(pointue, false, cat))).toBe(0);
+    expect(sommeDesModificateursDR(attackDRAdjust(w([]), true, cat))).toBe(0);
   });
 
   it('Empaleuse déclenche un Critique sur un multiple de 10 (LDB 62 l.246)', () => {
@@ -149,10 +149,10 @@ describe('dispatch des qualités par id', () => {
   it('Défensive et À Enroulement se cumulent (LDB 62 l.221, l.238)', () => {
     const defensive = w([{ id: 'defensive' }]);
     const enroulement = w([{ id: 'a-enroulement' }]);
-    expect(parryDRAdjust(defensive, w([]), cat)).toBe(1);
-    expect(parryDRAdjust(w([]), enroulement, cat)).toBe(-1);
-    expect(parryDRAdjust(defensive, enroulement, cat)).toBe(0);
-    expect(parryDRAdjust(undefined, w([]), cat)).toBe(0);
+    expect(sommeDesModificateursDR(parryDRAdjust(defensive, w([]), cat))).toBe(1);
+    expect(sommeDesModificateursDR(parryDRAdjust(w([]), enroulement, cat))).toBe(-1);
+    expect(sommeDesModificateursDR(parryDRAdjust(defensive, enroulement, cat))).toBe(0);
+    expect(sommeDesModificateursDR(parryDRAdjust(undefined, w([]), cat))).toBe(0);
   });
 
   it('Incassable marque l’arme (LDB 62 l.260)', () => {
@@ -162,16 +162,16 @@ describe('dispatch des qualités par id', () => {
 
   it('Déséquilibrée pénalise la parade du défenseur (AA 49 l.5)', () => {
     const desequilibree = w([{ id: 'desequilibree' }]);
-    expect(parryDRAdjust(desequilibree, w([]), cat)).toBe(-1);
-    expect(parryDRAdjust(w([{ id: 'defensive' }]), desequilibree, cat)).toBe(1);
+    expect(sommeDesModificateursDR(parryDRAdjust(desequilibree, w([]), cat))).toBe(-1);
+    expect(sommeDesModificateursDR(parryDRAdjust(w([{ id: 'defensive' }]), desequilibree, cat))).toBe(1);
   });
 });
 
 describe('qualités d’artillerie', () => {
   it('Arme d’équipe au service d’un seul servant (AA 79 l.3-29)', () => {
     const renfort = (value: number) => w([{ id: 'arme-d-equipe', value }]);
-    expect(attackDRAdjust(renfort(2), true, cat)).toBe(0);
-    expect(attackDRAdjust(renfort(3), true, cat)).toBe(-1);
+    expect(sommeDesModificateursDR(attackDRAdjust(renfort(2), true, cat))).toBe(0);
+    expect(sommeDesModificateursDR(attackDRAdjust(renfort(3), true, cat))).toBe(-1);
     expect(dangerousNine(renfort(4), 19, false, cat)).toBe(true);
     expect(dangerousNine(renfort(3), 19, false, cat)).toBe(false);
     expect(reloadDRTarget({ qualities: [{ id: 'recharge', value: 3 }], reload: 3 }, cat)).toBe(3);

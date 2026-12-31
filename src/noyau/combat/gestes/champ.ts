@@ -292,11 +292,10 @@ export function gestesDuChamp(get: Get, set: Set) {
     cliquerLeCombattant: (id: string, opts?: BattleClickOpts) => {
       const battle = get().battle;
       if (!battle || battle.over) return;
-      // Tir rapide ARMÉ (pause de début de Round, LDB 11 l.97-103) : cliquer un adversaire — token de carte OU portrait
-      // de frise, tous deux passent ICI — déclenche l'interruption hors du tour (le tireur n'est pas l'actif).
+      // Tir rapide ARMÉ (rang du tireur venu, LDB 11 l.97-103) : cliquer un adversaire — token de carte OU portrait
+      // de frise, tous deux passent ICI — donne sa cible au tireur, qui n'est pas l'actif ; un refus laisse la visée armée.
       const aiming = get().preemptAiming;
       if (aiming) {
-        set({ preemptAiming: null }); // désarme avant d'ouvrir la modale de tir
         get().declencherLeTirPreventif(aiming, id);
         return;
       }

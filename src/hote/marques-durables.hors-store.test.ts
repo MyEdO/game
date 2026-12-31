@@ -7,6 +7,7 @@
  * posées au catalogue de la partie ; la Frénésie, l'action `focalisation` et le sort focalisé, dont le code tient l'id,
  * y sont remplacés par leur fixture.
  */
+import { tirerEnPremier } from '../noyau/tirRapide.testkit';
 import { projeterLesEtats } from '../engine/conditions';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../noyau/banc.testkit';
@@ -132,7 +133,7 @@ describe('#5876 — les marques durables d’un combattant, sur ses cas canoniqu
     E.pos = { x: 3, y: 1 };
     franchirLeRound(banc, [E.id, H.id]);
     seedBattleRng(1);
-    g().declencherLeTirPreventif(H.id, E.id);
+    tirerEnPremier(g, H.id, E.id);
     lancerLAttaque(g());
     g().jetValider('cascade');
     expect(entites(H.id)).toContainEqual([{ kind: 'talent', id: TIR_RAPIDE }, 'tour']);

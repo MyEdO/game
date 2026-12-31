@@ -24,8 +24,8 @@ import {
 import { reglesIgnorees } from '../../engine/combatFeatures/dispatch';
 import { porteeDeTir } from '../../engine/items/munitions';
 import type { TestDesigne } from '../../engine/skills';
-import { bumpSL, estJete, sommeDesDRComptes, type TestResult } from '../../engine/tests';
-import { sommeDesModificateursDR, type Combatant, type Weapon } from '../../engine/types';
+import { estJete, sommeDesDRComptes, type TestResult } from '../../engine/tests';
+import type { Combatant, Weapon } from '../../engine/types';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { garanti } from '../../lib/garanti';
 import { defenseDuPilote } from '../airVoyageFlow';
@@ -65,7 +65,7 @@ export function defenseDeLEtape(s: Partie, step: CascadeStep): DefenseEnCours {
     ...(relanceImposee ? { relanceImposee } : {}), ...(rerolled ? { rerolled } : {}), ...(forcee ? { forcee } : {}), ...(fixed ? { fixed } : {}),
   };
   if (!attaquant || !jeteur) return en;
-  if (def) return { ...en, result: coupOppose(s, attaquant, jeteur, en, def, sommeDesDRComptes(def, step.modsDR)) };
+  if (def) return { ...en, result: coupOppose(s, attaquant, jeteur, en, def) };
   return due.sansOpposition ? { ...en, result: coupNonOppose(s, attaquant, jeteur, due) } : en;
 }
 
@@ -81,20 +81,18 @@ export function parryWeaponOf(defender: Combatant, p: Pick<DefenseDue, 'parryWea
   return defaultParryWeapon(defender, cat, p.parryWeaponUid);
 }
 
-/** Le coup de l'attaque figée de `p` contre `def`, le jet de `jeteur`, dont le DR compte `drDefense` de plus au Test opposé
- *  (`modsDR` de son étape). LDB 14 l.40, l.44 ; LDB 62 l.294 */
-function coupOppose(s: Partie, attacker: Combatant, jeteur: Combatant, p: DefenseEnCours, def: TestResult, drDefense: number): AttackResult {
+/** Le coup de l'attaque figée de `p` contre `def`, le jet de `jeteur`. LDB 14 l.40, l.44 ; LDB 62 l.294 */
+function coupOppose(s: Partie, attacker: Combatant, jeteur: Combatant, p: DefenseEnCours, def: TestResult): AttackResult {
   const cat = catalogueDu(s);
   const defender = cibleDeLaDefense(s, p) ?? jeteur;
   const binome = bouclierDuBinomeEnJeu(s, defender, cat);
   const sub = defenseSubOf(s, jeteur, p);
   const parry = parryWeaponOf(jeteur, p, cat);
-  const atk = attaqueEmportee(p, def.sl + drDefense);
   // LDB 18 l.53 ; AA 45 l.11 ; ADE3 27 l.15
   const tirage = { fige: p.critLocation, ...provenanceDuCoup(s, attacker, defender) };
   return p.weapon.type === 'distance'
-    ? finishRanged(objetDuNarratif(s.campaignNarratif, cat), attacker, defender, p.weapon, atk, def, p.mode, tirage, p.distanceTiles, p.location ?? undefined, p.env ?? [], parry, p.defenseEnv, sceneMetresPerTile(s.scene), p.atkCompo, !!p.withhold, binome, cat, p.defCompo)
-    : finishMelee(attacker, defender, p.weapon, atk, def, p.mode, tirage, p.location ?? undefined, p.env ?? [], p.defenseEnv, p.dmgProxy, parry, !!(p.withhold || s.battle?.coupsRetenus), sub, p.atkCompo, binome, cat, p.defCompo);
+    ? finishRanged(objetDuNarratif(s.campaignNarratif, cat), attacker, defender, p.weapon, p.atk, def, p.mode, tirage, p.distanceTiles, p.location ?? undefined, p.env ?? [], parry, p.defenseEnv, sceneMetresPerTile(s.scene), p.atkCompo, !!p.withhold, binome, cat, p.defCompo)
+    : finishMelee(attacker, defender, p.weapon, p.atk, def, p.mode, tirage, p.location ?? undefined, p.env ?? [], p.defenseEnv, p.dmgProxy, parry, !!(p.withhold || s.battle?.coupsRetenus), sub, p.atkCompo, binome, cat, p.defCompo);
 }
 
 /** Le coup de l'attaque figée de `p` contre `defender` qui renonce à s'opposer (`attaqueSansOpposition`), de bout portant
@@ -121,10 +119,6 @@ export const porteeDuCoup = (s: Pick<Jeu, 'scene' | 'campaignNarratif'>, attaqua
 /** L'attaquant a-t-il dépensé « Je ne faillirai pas ! » sur l'attaque figée de `p` ? Seule l'attaque pilotée le porte. LDB 17 l.68 */
 const attaquantForce = (p: Pick<DefenseDue, 'suite'>): boolean => p.suite.mode === 'pilotee' && !!p.suite.pa.forcee;
 
-/** Les deux camps ont-ils forcé le Test opposé de `p` : leurs garanties s'annulent, il se résout aux dés posés. LDB 17 l.68 ;
- *  arbitrage utilisateur 2026-07-31 [entériné 2026-08-03], verbatim au ticket #1000 */
-const forcagesAnnules = (p: DefenseEnCours): boolean => attaquantForce(p) && !!p.forcee;
-
 /** Plancher de DR du dé forcé en Test OPPOSÉ. Garantie ACTIVE (LDB 17 l.68 : « S'il s'agit d'un Test
  *  opposé, vous l'emportez avec au moins DR +1 ») → DR de l'opposant + 1, au minimum 1 : c'est la
  *  garantie elle-même qui fonde ce minimum. Garanties ANNULÉES (#1000) → plancher NUL : le dé posé
@@ -137,14 +131,6 @@ export function plancherOpposeForce(opponentSL: number, cancelled: boolean): num
  *  aussi (#1000). LDB 17 l.68 */
 export const plancherDeLaDefense = (p: DefenseDue): number =>
   plancherOpposeForce(p.atk.sl + sommeDesDRComptes(p.atk, p.atkCompo?.modsDR), attaquantForce(p));
-
-/** L'attaque figée de `p`, qui l'emporte sur une défense à `drDefense` quand son porteur l'a forcée et que la défense ne l'est
- *  pas (`forcagesAnnules`) ; sinon telle quelle. LDB 17 l.68 */
-function attaqueEmportee(p: DefenseEnCours, drDefense: number): TestResult {
-  if (!attaquantForce(p) || forcagesAnnules(p)) return p.atk;
-  const minimum = plancherOpposeForce(drDefense, false) - sommeDesModificateursDR(p.atkCompo?.modsDR);
-  return p.atk.sl >= minimum ? p.atk : bumpSL(p.atk, minimum - p.atk.sl);
-}
 
 /** Le jet d'attaque figé qui fait face à la défense `p` : son porteur, ce qui ferme déjà sa relance, et la défense due une fois ce
  *  jet rejeté (`rejeter`). LDB 48 l.195 ; LDB 12 l.40 */

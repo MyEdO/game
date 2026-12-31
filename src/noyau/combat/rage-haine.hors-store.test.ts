@@ -22,7 +22,7 @@ import { engage } from '../../engine/engagement';
 import { ciblePsy } from '../../engine/psych/ciblage';
 import { setRule, resetRule } from '../../engine/policy';
 import { mirrorPools } from '../../engine/advantagePool';
-import type { Combatant } from '../../engine/types';
+import { sommeDesModificateursDR, type Combatant } from '../../engine/types';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { defenseEnCours } from './oppositionDuCoup';
 
@@ -86,7 +86,7 @@ describe('Rage : la Haine (LDB 85 l.282, au moins 1 Avantage)', () => {
     expect(h.advantage, 'tous ses Avantages').toBe(0);
     expect(g().battle!.acted, 'l’Action du tour reste').toBe(false);
     expect(haines(h)).toEqual([expect.objectContaining({ cible: ciblePsy.groupe(GROUPE), active: true })]);
-    expect(psychDRAdjust(h, reluDans(g, E))).toBe(1);
+    expect(sommeDesModificateursDR(psychDRAdjust(h, reluDans(g, E)))).toBe(1);
   });
 
   it('F3 — déjà subie, elle n’est plus offerte au Round suivant, même payable', () => {

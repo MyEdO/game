@@ -225,23 +225,37 @@
             "value": 0
           },
           "alors": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "condition",
-                  "id": {
-                    "id": "empetre"
-                  },
-                  "grapple": true,
-                  "escapeStrength": {
-                    "charOf": "force"
+            "kind": "choix",
+            "invite": "Entamer une Empoignade",
+            "options": [
+              {
+                "id": "oui",
+                "label": "Oui",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "empetre"
+                        },
+                        "grapple": true,
+                        "escapeStrength": {
+                          "charOf": "force"
+                        }
+                      }
+                    ]
                   }
                 }
-              ]
-            }
+              },
+              {
+                "id": "non",
+                "label": "Non"
+              }
+            ]
           }
         }
       }
@@ -251,7 +265,7 @@
       "page": 343,
       "note": "LDB 85 l.403"
     },
-    "stake": "Une touche qui fait perdre des Points de Blessure pose l’État Empêtré, une empoignade dont la Force d’évasion est la Force de l’attaquant.",
+    "stake": "Une touche qui fait perdre des Points de Blessure peut, au choix de l’attaquant, poser l’État Empêtré : une empoignade dont la Force d’évasion est la Force de l’attaquant.",
     "stakeForm": "descripteur",
     "rendu": {
       "id": "tentacules"
@@ -568,7 +582,7 @@
       "page": 341,
       "note": "LDB 85 l.288"
     },
-    "stake": "Test opposé d’Initiative — vous l’emportez : le regard glisse. L’attaquant l’emporte de 6 DR ou plus : vous êtes changé en pierre, et mort ; de 2 DR ou plus : 1 État Sonné par tranche de 2 DR.",
+    "stake": "Test opposé d’Initiative, ou de Langue (Magick) si vous pouvez lancer un Contre-sort — vous l’emportez : le regard glisse. L’attaquant l’emporte de 6 DR ou plus : vous êtes changé en pierre, et mort ; de 2 DR ou plus : 1 État Sonné par tranche de 2 DR.",
     "stakeForm": "descripteur",
     "rendu": {
       "id": "regard-petrifiant"
@@ -653,7 +667,7 @@
             }
           }
         ],
-        "stake": "Test opposé d’Initiative — vous l’emportez : le regard glisse. L’attaquant l’emporte de 6 DR ou plus : vous êtes changé en pierre, et mort ; sinon : 1 État Sonné, plus 1 par DR au-delà du premier."
+        "stake": "Test opposé d’Initiative, ou de Langue (Magick) si vous pouvez lancer un Contre-sort — vous l’emportez : le regard glisse. L’attaquant l’emporte de 6 DR ou plus : vous êtes changé en pierre, et mort ; sinon : 1 État Sonné, plus 1 par DR au-delà du premier."
       }
     ]
   },
@@ -1331,7 +1345,6 @@
     "stat": "capacite-de-combat",
     "defense": "esquive",
     "ciblage": "melee",
-    "magic": true,
     "effects": [
       {
         "trigger": "onHit",
@@ -1516,7 +1529,7 @@
       "page": 116,
       "note": "MCLB 39 l.22"
     },
-    "stake": "Sur soi : la forme hybride prend — Capacité de Combat, Force, Endurance, Initiative et Agilité +10, Dextérité et Intelligence −10, Sociabilité −20, Mouvement +1, Blessures +4 au total, et les Traits Arme (BF +4), Armure 2, Morsure (BF +3), Peur 2, Pisteur, Vision nocturne — au prix de l’Action du tour.",
+    "stake": "Sur soi : la forme hybride prend — Capacité de Combat, Force, Endurance, Initiative et Agilité +10, Dextérité et Intelligence −10, Sociabilité −20, Mouvement +1, Blessures +4 au total, et les Traits Arme (BF +4), Armure 2, Morsure (BF +3), Peur 2, Pisteur, Vision nocturne — au prix de deux Actions : celle de ce tour et la suivante.",
     "stakeForm": "descripteur",
     "rendu": null
   },
@@ -1557,7 +1570,7 @@
       "page": 116,
       "note": "MCLB 39 l.22"
     },
-    "stake": "Sur soi : la forme hybride prend fin, au prix de l’Action du tour.",
+    "stake": "Sur soi : la forme hybride prend fin, au prix de deux Actions : celle de ce tour et la suivante.",
     "stakeForm": "descripteur",
     "rendu": null
   },
@@ -7594,11 +7607,6 @@
                 },
                 "durationRounds": 3,
                 "retourParPalier": true
-              },
-              {
-                "op": "loseTurn",
-                "what": "action",
-                "cause": "prise"
               }
             ]
           }

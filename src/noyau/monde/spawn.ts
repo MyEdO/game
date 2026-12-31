@@ -87,7 +87,8 @@ import { resoudreLesDotations } from '../../engine/items/dotations';
 import { attacherLaMutation, rapprocherDesMutations } from '../../engine/items/usure';
 import { customTrapping } from '../../engine/items/don';
 import { type TrappingResolver } from '../../data/schemas/trappings.types';
-import { argentDuPnj, porterAuParcours } from '../../engine/pnjDeCarriere';
+import { argentDuPnj, choixCompletes, porterAuParcours } from '../../engine/pnjDeCarriere';
+import { dotationsEcartees, resolveTrappingChoices } from '../../engine/trappingChoices';
 import {
   doterLePorteur,
   reunirLesBourses,
@@ -815,9 +816,11 @@ function equiperDeLInventaire(
   const contexte = contexteDeNaissanceDObjet(c, cat);
   const objetsDeLaFiche = trappings ?? [];
   const armureDecriteParLeTrait = new Set<string>(objetsDeLaFiche.flatMap((r) => 'decritLeTraitArmure' in r ? [r.id] : []));
-  const refs = objetsDeLaFiche.filter((r) => (estDotationDObjet(r) && !('decritLeTraitArmure' in r)) || estMention(r) || (!sansBourse && estDotationDArgent(r)));
   let n = 0;
   const flux = des(`dotations-de-fiche:${c.id}`);
+  const choix = choixCompletes(objetsDeLaFiche, {}, c, flux, cat);
+  const refs = resolveTrappingChoices(objetsDeLaFiche, choix, cat).map(({ ref }) => ref)
+    .filter((r) => (estDotationDObjet(r) && !('decritLeTraitArmure' in r)) || estMention(r) || (!sansBourse && estDotationDArgent(r)));
   const fiche = doterLePorteur(resoudreLesDotations(refs, (de, ref) => totalDuDe(de, flux(de, nomAuDeDeLaDotation(ref, cat)))), () => `${c.id}-fiche-${n++}`, contexte, resolveTrapping, cat);
   const choisies = apparencesObjetsDe(c.appearanceOverride, c.creatureId, cat);
   for (const o of fiche.items) {
@@ -825,6 +828,9 @@ function equiperDeLInventaire(
     const apparence = choisies[o.trappingId ?? '']?.id;
     if (apparence !== undefined) choisirApparenceDObjet(o, apparence, resolveTrapping, cat);
   }
+  // LDB 85 l.33
+  const objetsEcartes = dotationsEcartees(objetsDeLaFiche, choix, cat).flatMap((ref) => (estDotationDObjet(ref) ? [{ ref }] : []));
+  const ecartees = doterLePorteur({ objets: objetsEcartes, sommes: [], mentions: [] }, () => `${c.id}-ecartee-${n++}`, contexte, resolveTrapping, cat).items;
   if (fiche.mentions) c.mentions = [...c.mentions ?? [], ...fiche.mentions];
   const auteur = objetsDeLInventaire(inventaire, (t) => `${c.id}-objet-${t}`, choisies, resolveTrapping, contexte, cat)
     .filter((o) => !armureDecriteParLeTrait.has(o.trappingId ?? ''));
@@ -861,7 +867,7 @@ function equiperDeLInventaire(
   c.items = armuresSousLesRegles([...dotations, ...auteurSeul], cat);
   reunirLesBourses(c);
   const deLaFiche = new Set(duProfil.map((o) => o.uid));
-  ajusterTraitsDuProfil(c, c.items.filter((o) => deLaFiche.has(o.uid)), c.items.filter((o) => !deLaFiche.has(o.uid)), { armureDecriteParLeTrait: armureDecriteParLeTrait.size > 0, traitsImprimes, retires: fiche.items.filter(retire) }, cat);
+  ajusterTraitsDuProfil(c, c.items.filter((o) => deLaFiche.has(o.uid)), c.items.filter((o) => !deLaFiche.has(o.uid)), { armureDecriteParLeTrait: armureDecriteParLeTrait.size > 0, traitsImprimes, retires: [...fiche.items.filter(retire), ...ecartees] }, cat);
   const armeDEquipe = duProfil.find((o) => o.bouclierDEquipe && objetDeSlot(c, o.uid, cat));
   if (armeDEquipe) {
     ensureDefaultLoadout(c, cat);

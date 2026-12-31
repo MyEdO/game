@@ -429,7 +429,7 @@ export function enterRoundStartPause(get: Get, set: SetFn): void {
   set({ battle: { ...reset, turn: -1, handRaisedBy: [] }, pendingRoundStart: { round: b.round } });
 }
 
-/** Lance le Round que la pause tenait : la pause se ferme et toute visée Tir rapide armée retombe, puis les tirs
+/** Lance le Round que la pause tenait : la pause se ferme, ses participants au Tir rapide figés, puis les tirs
  *  d'interruption, et `ouvrirLeRound` au bout de leur boucle (LDB 11 l.97-103). Rien ne suit ici : la
  *  boucle qu'un tir suspend reprend au combat (`reprendreLesTirsRapides`). Corps de `fenetreValider('debutDuRound')`, joué
  *  aussi par l'enchaînement des Rounds sans pause. */
@@ -445,6 +445,7 @@ export function lancerLeRound(get: Get, set: SetFn): void {
  *  décidé que sa suite PARQUÉE ; resté sans suite hors du jeu de son geste (`tourEnJeu`), il se re-décide, borné. */
 export function maybeRunEnemyTurn(get: Get, set: SetFn) {
   if (!detientLAutoriteDuJeu(get())) return;
+  if (!combatAdvanceBlocked(get()) && reprendreLesTirsRapides(get, set)) return;
   if (combatAdvanceBlocked(get(), { roundStart: true })) return;
   const battle = get().battle!;
   const active = activeCombatant(battle);

@@ -238,7 +238,7 @@ export function ajusterTraitsDuProfil(
   const armes = new Set<string>();
   const retenus = new Map<TraitInstance, TraitInstance>();
   for (const t of traits) {
-    const lie = !t.src && imprime(t) ? lierArmeDuProfil(t, dotation, armes, cat) : undefined;
+    const lie = !t.src && imprime(t) ? lierArmeDuProfil(t, dotation, armes, traitsImprimes, cat) : undefined;
     if (lie && retires.some((i) => i.uid === uidDeLArmeDuTrait(lie))) continue;
     let reste = lie ?? (restent.has(t) ? t : undefined);
     if (estUnTraitDArmure(t, cat)) {
@@ -267,12 +267,15 @@ export function uidDeLArmeDuTrait(t: TraitInstance): string | undefined {
 export const indiceDuTrait = (t: TraitInstance): number =>
   uidDeLArmeDuTrait(t) !== undefined ? 0 : t.parLocalisation ? Math.max(...Object.values(t.parLocalisation)) : t.value ?? 0;
 
-function lierArmeDuProfil(t: TraitInstance, profil: readonly ItemInstance[], armes: Set<string>, cat: Catalogue): TraitInstance | undefined {
+/** L'arme de la dotation `profil` que le Trait `t` décrit, hors `armes` déjà liées ; sans arme nommée, la première du même genre
+ *  qu'aucun des `traitsImprimes` ne nomme. LDB 85 l.33 ; LRC 008 l.29-33 */
+function lierArmeDuProfil(t: TraitInstance, profil: readonly ItemInstance[], armes: Set<string>, traitsImprimes: TraitsDesignes, cat: Catalogue): TraitInstance | undefined {
   const w = weaponFromTrait(t, undefined, undefined, cat);
   if (!w || !estUneVraieArme(w)) return undefined;
   const objet = profil.find((i) => !armes.has(i.uid) && (
     (w.trappingId != null && i.trappingId === w.trappingId && peutEtreTenu(i, cat))
     || (t.arg != null && i.trappingId === t.arg && i.derivedWeapon?.type === w.type)
+    || (t.arg == null && i.kind === w.type && peutEtreTenu(i, cat) && !traitsImprimes.some((p) => p.arg === i.trappingId))
   ));
   if (!objet) return undefined;
   armes.add(objet.uid);

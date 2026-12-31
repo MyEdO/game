@@ -569,7 +569,7 @@ describe('Vaincre les impies au cœur 5e (CRB 067 l.358)', () => {
     const vert = { groups: ['peau-verte'] } as never;
     const b = ouvrir('5e', [mage(), pion('orc', 'ennemis', 6, { ...vert as object, wounds: blessuresDeBase(1) }), pion('gob', 'ennemis', 7, vert), pion('homme', 'ennemis', 8), loin()]);
     lancer(b, 'vaincre-les-impies', { sur: ['mage'] });
-    const dr = (id: string) => psychDRAdjust(lu(b, 'mage'), lu(b, id), cat(b)) + sommeDesModificateursDR(attackModifiers(lu(b, 'mage'), lu(b, id), armeDeTest('epee'), { kind: 'melee' }, cat(b)).modsDR);
+    const dr = (id: string) => sommeDesModificateursDR(psychDRAdjust(lu(b, 'mage'), lu(b, id), cat(b))) + sommeDesModificateursDR(attackModifiers(lu(b, 'mage'), lu(b, id), armeDeTest('epee'), { kind: 'melee' }, cat(b)).modsDR);
     const avant = [dr('gob'), dr('homme')];
     applyLeafOps(b.getState, b.setState, lu(b, 'orc'), { type: 'ops', ops: [{ op: 'kill' }] } as never, { catalogue: cat(b), auteurId: 'mage', idNeuf: b.getState().forgerUnId });
     constaterLesMisesHorsDeCombat(b.getState, b.setState);

@@ -355,6 +355,7 @@ describe('#1508 — angles morts du scan, mesurés (alias local, appel par objet
       'src/noyau/combat/apresLeCoup.ts jouerLaVolee',
       'src/noyau/combat/apresLeCoup.ts tirerDeLaVolee',
       'src/noyau/combat/bordee.ts lacherLaBordee',
+      'src/noyau/combat/coupAuJet.ts appliquerLeTirRapide',
       'src/noyau/combat/coupAuJet.ts resoudreLeCoup',
       'src/noyau/combat/impacts.ts guiderLImpact',
       'src/noyau/combat/impacts.ts porterLImpact',

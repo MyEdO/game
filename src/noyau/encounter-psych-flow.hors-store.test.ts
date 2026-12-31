@@ -6,7 +6,7 @@ import { modalOwnerOf } from './modalArbiter';
 import { seatOwns } from './sieges';
 import { psychDRAdjust } from '../engine/combat';
 import { stacks, projeterLesEtats } from '../engine/conditions';
-import type { Combatant } from '../engine/types';
+import { sommeDesModificateursDR, type Combatant } from '../engine/types';
 import { createHero } from '../engine/character';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { LIVRE_DE_LA_PSYCHOLOGIE } from '../engine/psychologieDeTest.testkit';
@@ -387,14 +387,14 @@ describe('Terreur réussie : la Peur qui en découle est due à PLEIN Indice (LD
     expect(peur?.indice).toBe(3); // plein Indice, jamais 0
     expect(peur?.surmontee, 'jamais testée EN TANT QUE Peur').toBe(false);
     // Elle MORD : Peur active non vaincue vs sa source (LDB 21 l.27) — la couture réelle, pas le champ.
-    expect(psychDRAdjust(hero, spectre, CAT)).toBe(-1);
+    expect(sommeDesModificateursDR(psychDRAdjust(hero, spectre, CAT))).toBe(-1);
   });
 
   it('ÉCHEC : États Brisé posés ET la MÊME Peur d’Indice 3 active', () => {
     const hero = terreurBand(timoreux('H'), { success: verdictFixe(false), sl: drFixe(-2) });
     expect(stacks(hero, 'brise', CAT)).toBeGreaterThan(0);
     expect(peurOf(hero)?.indice).toBe(3);
-    expect(psychDRAdjust(hero, spectre, CAT)).toBe(-1);
+    expect(sommeDesModificateursDR(psychDRAdjust(hero, spectre, CAT))).toBe(-1);
   });
 
   it('DÉTERMINATION (LDB 17 l.59) : le Test est ignoré, la Peur reste due à PLEIN Indice pour l’après', () => {
@@ -408,7 +408,7 @@ describe('Terreur réussie : la Peur qui en découle est due à PLEIN Indice (LD
     expect(stacks(hero, 'brise', CAT)).toBe(0); // le Test de Terreur n'a pas eu lieu
     expect(peurOf(hero)?.indice).toBe(3); // l'immunité est TEMPORAIRE, jamais une Peur vaincue à jamais
     // …et pendant l'immunité, c'est le marqueur qui protège (`isPsychImmune` → 0), pas un Indice nul.
-    expect(psychDRAdjust(hero, spectre, CAT)).toBe(0);
+    expect(sommeDesModificateursDR(psychDRAdjust(hero, spectre, CAT))).toBe(0);
   });
 
   it('DÉTERMINATION au Test de Peur : elle masque la Peur deux Rounds, sans la vaincre (LDB 17 l.59)', () => {
@@ -421,8 +421,8 @@ describe('Terreur réussie : la Peur qui en découle est due à PLEIN Indice (LD
     const hero = banc.getState().party[0];
     expect(peurOf(hero)).toMatchObject({ indice: 3, calmeDR: 0, surmontee: false });
     expect(hero.activeEffects?.find((e) => e.psychImmune)?.duration).toEqual({ scale: 'rounds', left: 2 });
-    expect(psychDRAdjust(hero, spectre, CAT)).toBe(0);
-    expect(psychDRAdjust({ ...hero, activeEffects: [] }, spectre, CAT), 'l’immunité expirée, la Peur mord').toBe(-1);
+    expect(sommeDesModificateursDR(psychDRAdjust(hero, spectre, CAT))).toBe(0);
+    expect(sommeDesModificateursDR(psychDRAdjust({ ...hero, activeEffects: [] }, spectre, CAT)), 'l’immunité expirée, la Peur mord').toBe(-1);
   });
 });
 
