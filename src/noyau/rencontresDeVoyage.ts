@@ -28,7 +28,7 @@ import { emitCombatEvent } from './combatEvents';
 import { noteEvent } from './evenementDuJour';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import { jouerLaRangee } from './rangeesDeTable';
 import { choiceStep, tableStep } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';

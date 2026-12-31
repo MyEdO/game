@@ -60,7 +60,7 @@ import type { Get, Set } from './flowTypes';
 import { designeGaranti, rollLine, type RollLineParts } from './ligneDeJet';
 import { actorIn } from './monde/combatants';
 import { distanceDeCombat } from './monde/lineOfSight';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import type { LancerRetenu, OpposedFreeze } from './pendings/gels';
 import { choiceStep, idDansLaSequence, pushBand, pushMono, type BandLigne, type BandRowsSpec, type MonoSpec } from './rollSeam';
 import { tenuParUnHumain } from './sieges';

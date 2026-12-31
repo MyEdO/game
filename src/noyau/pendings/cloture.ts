@@ -27,7 +27,7 @@ import type { ScheduledEffect, AvantLEcheance, PendingVictory, NaissanceAVenir, 
 import type { NaissanceEnCours, RituelEnCours } from './incantation';
 import type { FileDeFrappes } from './fuite';
 import type { IssueDuCoupDeFuite, FreeAttackFreeze, FrappesDeManoeuvre } from './gels';
-import type { CascadeStepMeta } from './etape';
+import type { CascadeStepMeta } from './metaDEtape';
 import type { PendingCascade, SequenceDuPilote, CascadeStep } from './cascade';
 import type { PendingMiscastStep } from './incident';
 import type { QueueDuCoup, ToucheDeManoeuvre } from './suiteDuCoup';

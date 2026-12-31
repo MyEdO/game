@@ -25,7 +25,7 @@ import type { Jeu } from './etat';
 import { meneurDuMonde, porteurParId } from './monde/combatants';
 import type { TirerAuLot } from './etalLotFlow';
 import type { CascadeStep } from './pendings/cascade';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import type { OpposantDeMarchandage } from './pendings/test';
 import type { OpposedFreeze } from './pendings/gels';
 import { recapDe } from './recapLine';

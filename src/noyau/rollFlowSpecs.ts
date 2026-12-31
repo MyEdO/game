@@ -1,5 +1,5 @@
 /**
- * Specs des flux de jet différé (cf. `rollFlow.ts` pour le cycle de vie générique).
+ * Specs des flux de jet différé (cycle de vie générique : `rollFlowFactory.ts`).
  *
  * Chaque entrée de `FLOWS` déclare la partie MÉTIER d'un flux (comment résoudre le jet, quand il
  * est relançable, comment la Chance « +1 DR » et la Résilience re-dérivent le résultat) ; le store
@@ -13,7 +13,7 @@ import type { SoinPret } from './pendings/soin';
 import type { DefenseDue } from './pendings/defense';
 import type { DeTombe } from './pendings/lotDeDes';
 import type { PendingCascade, CascadeRoll, CascadeStep, BatchParticipant } from './pendings/cascade';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import { cloturer, comptePorteursDeSuite } from './effets/suites';
 import { MAIN_RENDUE } from './effets/marche';
 import type { Combatant, ReverseQuery } from '../engine/types';

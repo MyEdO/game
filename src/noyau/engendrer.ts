@@ -31,7 +31,7 @@ import type { Get, Set } from './flowTypes';
 import { avecLePnj, desGardes, etablissementTire, etapesSansDe, tirageDeLEtape, auxDes } from './generateur';
 import { ecrireActeur, rencontreEngagee } from './monde/combatants';
 import { faireNaitre } from './naissances';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import type { PendingCascade } from './pendings/cascade';
 import { persisterLeHeros } from './plateforme';
 import { deEnSilence, idDansLaSequence, openSequence, tableStep } from './rollSeam';

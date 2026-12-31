@@ -79,8 +79,7 @@ const ecartsDe = (projet: ProjetDEdition): NonNullable<NarratifBlock['ecartes']>
 const avecLesEcarts = (projet: ProjetDEdition, ecartes: NonNullable<NarratifBlock['ecartes']>): ProjetDEdition =>
   ({ ...projet, narratif: { ...projet.narratif, ecartes: ecartes.length ? ecartes : undefined } });
 
-/** Les entrées `entrees` des fiches de dossier que l'hôte sert, qu'aucun écart du projet `projet` n'écarte encore
- *  (`NarratifEditor.tsx`, `EcartesForm`). */
+/** Les entrées `entrees` des fiches de dossier que l'hôte sert, qu'aucun écart du projet `projet` n'écarte encore. */
 const entreesLibres = (projet: ProjetDEdition, entrees: readonly EntreeNommee[]): readonly string[] =>
   entrees.map((e) => e.id).filter((e) => !ecartsDe(projet).some((x) => x.entree === e));
 

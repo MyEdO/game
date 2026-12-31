@@ -50,7 +50,7 @@ import { equipageApte, inBattleId } from './monde/combatants';
 import { poserLAltitude, shipOfCrew } from './monde/shipPostes';
 import { checkPartyWiped } from './partyWipe';
 import type { CascadeStep, PendingCascade } from './pendings/cascade';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import type { Suite } from './pendings/cloture';
 import { ouvrirLeRepos, placesOfKind, routeLieu } from './restFlow';
 import { accosterLeTrajet, lignesDuJour, trajetDuPlan } from './riverVoyageFlow';

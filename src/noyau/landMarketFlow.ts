@@ -69,7 +69,7 @@ import {
   type IssueDuNegoce,
 } from './negoceDeCargaison';
 import type { CascadeStep } from './pendings/cascade';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import { garanti } from '../lib/garanti';
 import { fromBrass, PA_PER_CO, toBrass, type Money } from '../engine/money';
 import {

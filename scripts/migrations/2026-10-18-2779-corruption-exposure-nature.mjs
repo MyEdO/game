@@ -2,7 +2,7 @@
  * Migration #2779 — `corruptionExposure` (op `GameOp` et effet de scène) : le champ `skill: { id }`
  * devient `nature`, la clé du Test de la fiche `influences-corruptrices` qu'il désignait (LDB 19 l.29).
  * `resistance` → `physique`, `calme` → `spirituelle` (`NATURES_D_INFLUENCE`,
- * `src/data/schemas/grammaire/valeurs.ts`).
+ * `src/data/schemas/grammaire/`).
  *
  * POSITION PRÉSERVÉE : `nature` prend la place exacte qu'occupait `skill` dans l'objet.
  *

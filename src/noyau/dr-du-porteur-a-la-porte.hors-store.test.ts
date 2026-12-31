@@ -33,7 +33,7 @@ import { JET_DE_TEST, jete } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import { fixtureText } from '../i18n/fixtureText';
 import type { CascadeRoll } from './pendings/cascade';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import { d100 } from '../engine/dice';
 import { manoeuvreEnCours, jeterLeRole, rangeeDe, rangeeDuRole, forcerLeRole } from './equipageEnCombat.testkit';
 

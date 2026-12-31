@@ -2,7 +2,7 @@
 
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { Combatant, HitLocation } from '../../engine/types';
-import type { CascadeStepMeta } from '../pendings/etape';
+import type { CascadeStepMeta } from '../pendings/metaDEtape';
 import { fermerLesGestes } from '../../engine/magic';
 import { reactionsALaPerte, runCombatFlow } from './triggeredTest';
 import { t as tr } from '../../i18n';

@@ -106,7 +106,7 @@ import type { ModLine } from '../engine/combat';
 import { partyWalkSpeed, vehicleTravel, type TravelMode } from '../engine/travel';
 import { partyMounts } from '../engine/mountTravel';
 import type { Possession } from '../engine/possession';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import type { BatchParticipant } from './pendings/cascade';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';

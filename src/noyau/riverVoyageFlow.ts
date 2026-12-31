@@ -113,7 +113,7 @@ import { memoParIdentite } from '../lib/memoParIdentite';
 import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
 import { traverseeCommandee, DEFAULT_VOYAGE_ORDERS, type VoyageCadence, type VoyageOrders } from './voyageCadence';
 import type { CascadeStep, PendingCascade } from './pendings/cascade';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import type { Get, Set } from './flowTypes';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { t } from '../i18n';

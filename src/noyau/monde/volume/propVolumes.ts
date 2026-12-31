@@ -1,7 +1,7 @@
 /**
  * COMPILATION VOLUMIQUE d'un décor — la recette locale d'un `PropData` (`volume.primitives`) devient
  * des `Face[]` du pivot, en espace MONDE. PUR au sens le plus strict du builder : ni scène, ni caméra,
- * ni React, ni store, ni `three` ne sont importés ici — l'appelant apporte le type de décor et son
+ * ni store, ni `three` ne sont importés ici — l'appelant apporte le type de décor et son
  * ANCRAGE (point monde, cap, altitude du pied), d'où qu'il vienne ; `facesDuDecor` le lit au catalogue par sa ref.
  *
  * REPÈRE ET UNITÉS : la recette est authorée dans le repère LOCAL du type, en MÈTRES sur les trois axes

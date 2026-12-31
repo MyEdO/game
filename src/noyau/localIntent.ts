@@ -95,7 +95,7 @@ export function courseArmee(intentionId: IdDIntention | null): boolean {
   return porteeDeLIntention(intentionId) === PORTEE_COURSE;
 }
 
-/** Les PORTÉES que le champ peint au tour du joueur (`gameIso/stage/highlightLayer.tsx`) et qu'un hôte lit, l'armée
+/** Les PORTÉES que le champ peint au tour du joueur et qu'un hôte lit, l'armée
  *  d'abord : celle de l'intention armée (`intentReach`), la zone de Course quand elle est armée (`computeRunReach`), puis
  *  la Marche (`displayedReach`). Vides hors de son tour. */
 export function porteesDuTour(get: Get<Jeu>, monTour: boolean): { intention: Map<string, number>; course: Map<string, number>; marche: Map<string, number> } {

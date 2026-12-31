@@ -6,8 +6,8 @@
  * Chaque entrée porte sa RÈGLE — les `visKeys` du ticket : les cases `"x,y,z"` dont dépend SA
  * visibilité, jamais l'ensemble `visible` entier. La résolution ne réalloue que les éléments dont la
  * vérité a CHANGÉ (les autres gardent leur IDENTITÉ), et rend le TABLEAU PRÉCÉDENT quand aucun n'a
- * bougé : `floorEls`/`wallEls`/`roofEls` survivent alors au pas, et les memos du stage qui en
- * dépendent avec eux (zéro re-projection, zéro re-tri, zéro réconciliation React).
+ * bougé : `floorEls`/`wallEls`/`roofEls` survivent alors au pas, et ce que l'hôte en dérive
+ * avec eux (zéro re-projection, zéro re-tri).
  *
  * AUCUNE invalidation manuelle : les seules clés sont l'IDENTITÉ de la scène observée, la version des datasets
  * (`versionDesDatasets`) et une clé de vue DÉRIVÉE de ses paramètres — une scène mutée (porte, décor, structure)

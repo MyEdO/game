@@ -19,7 +19,7 @@ import { navigationFluviale } from '../../engine/riverNavigation';
 import { toMoney, toBrass } from '../../engine/money';
 import { conditionCtxDe, faitsDuMouvement, payFromGroup, bourseDeLaCotisation } from '../bourseFlow';
 import type { CascadeStep } from '../pendings/cascade';
-import type { CascadeStepMeta } from '../pendings/etape';
+import type { CascadeStepMeta } from '../pendings/metaDEtape';
 import type { Get, Set } from '../flowTypes';
 import type { Jeu } from '../etat';
 import { coqueTenue, ecrireLeRegistre, soignerLaCoque, vehiculeAPortee, type PorteurDeCoque } from '../coqueTenue';

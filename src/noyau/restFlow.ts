@@ -100,7 +100,7 @@ import { calculerLesTestsDExposition, exposer, groupeAuMemeLieu, incubationPenda
 import { WORLD_STEP_OWNER } from './pendings/cascade';
 import { type BuiltCascadeStep } from './stepBrand';
 import type { CascadeStep, PendingCascade } from './pendings/cascade';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta, ChaineDuCamp } from './pendings/metaDEtape';
 import type { Cloture } from './pendings/cloture';
 import { isRation } from '../engine/items/inventaire';
 import {
@@ -412,7 +412,7 @@ function etapesDesDormeurs(get: Get, journee: Parameters<typeof nuitDuDormeur>[2
       pousseSi(etapes, monoStep({ id: `${spec.kind}-${h.id}`, kind: spec.kind, actor: h, label: dataLabel(spec.label), icon: garanti(UPKEEP_STEP_ICON[spec.kind], spec.kind, 'icône du Test du dormeur'),
         rollLabel: garanti(testSkillLabel(test, catalogue), spec.kind, 'compétence du Test du dormeur'), difficulty: garanti(spec.difficulty, spec.kind, 'Difficulté du Test du dormeur'),
         stake: stakeRef('nuit', spec.kind, undefined, catalogue),
-        ligne: { test }, meta: spec.meta as CascadeStepMeta }, catalogue));
+        ligne: { test }, meta: spec.meta }, catalogue));
     }, journee, catalogue));
   }
   return { etapes, journal };
@@ -601,10 +601,6 @@ function lendemainDeLInfection(hero: Combatant, jour: number, fin: number, cat: 
 
 const SURVIE = { skill: { id: 'survie-en-exterieur' } } as const;
 
-/** Ce que la chaîne du camp d'une compagnie porte d'étape en étape : l'aube `day`, la `difficulte` du Test, ses `campeurs`,
- *  les `pourvus` et les `testes` ; `milieux` : ceux où il se monte ; `expose` : sa nuit réglée joue ensuite leur Exposition (`expositionDuCamp`). */
-interface ChaineDuCamp { day: number; difficulte: Difficulty; milieux: string[]; expose?: true; campeurs: string[]; pourvus: string[]; testes: string[] }
-
 /** La Difficulté du Test du camp sous le temps du lieu du groupe (`meteoDuLieu`), à la rudesse de sa température ; la
  *  valeur maison `campement-difficulte` sans rudesse. LDB 09 l.552 */
 function difficulteDuCampDuGroupe(get: Get): Difficulty {
@@ -618,7 +614,7 @@ function difficulteDuCampDuGroupe(get: Get): Difficulty {
 function etapeDuCamp(candidats: Combatant[], chaine: ChaineDuCamp, cat: Catalogue): BuiltCascadeStep | undefined {
   return monoStep({ id: `campement-j${chaine.day}-${chaine.campeurs[0]}-${chaine.testes.length + 1}`, kind: 'campement', label: t('step.campement'), icon: 'repos/campement',
     difficulty: chaine.difficulte, stake: stakeRef('nuit', 'abri-de-fortune', undefined, cat),
-    groupe: { membres: candidats, sansSoutien: true }, test: SURVIE, cadreDuTest: { activite: { id: 'monter-camp', milieux: chaine.milieux } }, meta: { ...chaine } }, cat);
+    groupe: { membres: candidats, sansSoutien: true }, test: SURVIE, cadreDuTest: { activite: { id: 'monter-camp', milieux: chaine.milieux } }, meta: { chaineDuCamp: chaine } }, cat);
 }
 
 /** Les `campeurs` dans l'ordre où le DR d'un testeur les pourvoit : ceux qui ne peuvent pas tenter (`peutTenter`), puis
@@ -722,7 +718,7 @@ export function deferredUpkeepSteps(
     // MSRC 55 l.74 ; LDB 20 l.170
     if (t.tirage) {
       pousseSi(steps, tableStep({ id, kind: t.kind, label: dataLabel(t.label), icon: UPKEEP_STEP_ICON[t.kind],
-        actorId: h.id, table: { tableId: tableDeLocalisation(t.tirage.forme, cat) }, stake: stakeRef('nuit', t.kind, undefined, cat), meta: { ...t.meta, day: t.day } as CascadeStepMeta }));
+        actorId: h.id, table: { tableId: tableDeLocalisation(t.tirage.forme, cat) }, stake: stakeRef('nuit', t.kind, undefined, cat), meta: { ...t.meta, day: t.day } }));
       continue;
     }
     const st = monoStep({ id, kind: t.kind, actor: h, label: dataLabel(t.label),
@@ -731,14 +727,14 @@ export function deferredUpkeepSteps(
       icon: UPKEEP_STEP_ICON[t.kind] ?? 'navigation/des', rollLabel: testSkillLabel(t.test ?? {}, cat) ?? SKILL_RESISTANCE(cat),
       difficulty: t.difficulty, ...(t.contexte ? { contexte: t.contexte } : {}),
       // L'ENTRÉE JOUÉE (le symptôme dû ce jour) entre dans la clé : le renvoi descend à SA fiche.
-      stake: stakeRef('nuit', t.kind, { entryId: symptomOf(t.meta as CascadeStepMeta | undefined) }, cat),
+      stake: stakeRef('nuit', t.kind, { entryId: symptomOf(t.meta) }, cat),
       // Ligne montée par le wrapper d'entretien (`entretien/tests.ts`, `rollStep`) AU MOMENT du Test dû : la
       // remonter ici la calculerait sur un héros que l'entretien a changé entre-temps.
       montee: ligneReportee(t),
       teste: designeGaranti(t.test ?? {}, t.kind),
       // Le JOUR rejoint le `meta` : il entre dans la CLÉ de bande (`nightBands`) — trois jours
       // franchis font trois bandes de Dessoûlage, pas trois rangées de même id dans une seule.
-      meta: { ...t.meta, day: t.day } as CascadeStepMeta }, cat);
+      meta: { ...t.meta, day: t.day } }, cat);
     if (!st) continue;
     steps.push(st);
   }
@@ -1447,7 +1443,7 @@ export function continueRestNights(get: Get, set: Set, ctx: NonNullable<PendingC
   if (ctx.auCoucher) {
     const camp = etapes.filter((e) => e.kind === 'campement');
     const campAuCoucher = {
-      abrites: garanti(camp[camp.length - 1].meta?.pourvus, camp[camp.length - 1].id, 'campeurs pourvus'),
+      abrites: garanti(camp[camp.length - 1].meta?.chaineDuCamp, camp[camp.length - 1].id, 'chaîne du camp').pourvus,
       aResister: camp.flatMap((e) => (e.result?.success || e.actorId === undefined ? [] : [e.actorId])),
     };
     return openRestNight(get, set, { ...ctx.p, campAuCoucher }, ctx.nightsLeft, ctx.auCoucher);
@@ -1544,11 +1540,7 @@ export const TABLES = {
     campement: (get, set, step, hero) => {
       if (!step.result || !hero || attendSonDestin(get(), hero)) return;
       const { catalogue } = get();
-      const meta = garanti(step.meta, step.id, 'chaîne du camp');
-      const chaine: ChaineDuCamp = {
-        ...meta, day: garanti(meta.day, step.id, 'aube du camp'), difficulte: garanti(meta.difficulte, step.id, 'Difficulté du camp'), milieux: garanti(meta.milieux, step.id, 'milieux du camp'),
-        campeurs: garanti(meta.campeurs, step.id, 'campeurs'), pourvus: garanti(meta.pourvus, step.id, 'campeurs pourvus'), testes: garanti(meta.testes, step.id, 'testeurs du camp'),
-      };
+      const chaine = garanti(step.meta?.chaineDuCamp, step.id, 'chaîne du camp');
       const auCoucher = !!get().pendingCascade?.restNights?.auCoucher;
       const campeurs = campeursVivants(get, chaine.campeurs);
       const pourvus = [...chaine.pourvus];
@@ -1564,7 +1556,7 @@ export const TABLES = {
         }
       } else if (!auCoucher && !hero.dead) pousseSi(insert, etapeDeResistanceDuCamp(hero, chaine.day, catalogue));
       const suite = { ...chaine, pourvus, testes };
-      step.meta = { ...suite };
+      step.meta = { chaineDuCamp: suite };
       const suivant = etapeDuCamp(campeurs.filter((h) => !pourvus.includes(h.id) && !testes.includes(h.id)), suite, catalogue);
       if (suivant) insert.push(suivant);
       else if (chaine.expose) insert.push(...expositionDuCamp(get, chaine.campeurs, pourvus));

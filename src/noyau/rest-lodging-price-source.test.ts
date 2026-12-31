@@ -212,7 +212,7 @@ describe('La nuit d’auberge sous le Catalogue de la partie', () => {
     sousLeLivreDuRepos({
       'trappings.json': [tarif(commune, prix)],
       'calendarPhases.json': [{ id: 'aube', type: 'calendarPhases', label: 'Aube', seuil: aube, icon: 'temps/aube' }],
-      'lieux-services.json': [{ id: 'auberge', type: 'lieux-services', label: 'Auberge du banc', hebergement: true, couchages }],
+      'lieux-services.json': [{ id: 'auberge', type: 'lieux-services', label: 'Auberge du banc', profil: 'auberge', hebergement: true, couchages }],
     });
 
   it.each(['offre de nuit', 'établissement du lieu'] as const)('lit les services, la note et le réveil de A et B depuis une %s', (ouverture) => {

@@ -9,7 +9,7 @@ import { itemFromTrappingById } from '../engine/items/gabarit';
 const source = { book: 'livre-du-banc', page: 1 } as const;
 const catalogue = catalogueDeTest({
   'lieux-services.json': [{
-    id: 'auberge', type: 'lieux-services', label: 'Auberge du banc', hebergement: true,
+    id: 'auberge', type: 'lieux-services', label: 'Auberge du banc', profil: 'auberge', hebergement: true,
     couchages: [{ id: 'repas', source }],
   }],
   'trappings.json': [{

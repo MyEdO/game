@@ -1,7 +1,7 @@
 /**
  * Migration #2968 L19 (#1463) — l'enjeu d'un jet n'a qu'une identité, son `id` : la clé de consommation
  * `cle` de `stakes.json` disparaît, et chaque clé d'enjeu écrite en donnée (`{ key: { dataset, kind } }`
- * d'une cascade) nomme l'id de l'enjeu (`src/data/schemas/defs/stakes.ts`).
+ * d'une cascade) nomme l'id de l'enjeu (`src/data/schemas/defs/regles/stakes.ts`).
  *
  * GESTES :
  *  1. `stakes.json` : la clé `cle` de chaque entrée est retirée, les autres clés gardent leur rang ;

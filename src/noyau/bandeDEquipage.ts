@@ -15,7 +15,7 @@ import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import type { Get } from './flowTypes';
 import { estAuMonde, type BatchParticipant } from './pendings/cascade';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import { rangeeDuPorteur } from './rollSeam';
 import { drPlatsDEquipage, navigationDuNavire, shipUndercrew } from './shipCrew';
 import { conditionsTenues } from './soldeDuJet';

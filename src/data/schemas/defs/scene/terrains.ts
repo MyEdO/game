@@ -10,10 +10,6 @@
  *
  * PROVENANCE — chaque terrain porte le folio qui le décrit (`source`), ou sa raison `maison` : exactement l'une des deux
  * (`provenanceExclusive`).
- *
- * L'id du `<linearGradient>` SVG n'est PAS une donnée : il se dérive de l'id du terrain
- * (`terrainGradientId`, `src/gameIso/catalog/terrain.ts`) : deux terrains portant des `stops`
- * différents ne peuvent pas partager une rampe.
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';

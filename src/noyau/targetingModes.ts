@@ -10,7 +10,7 @@
  *
  * Importe combat/, qui l'atteint en retour par combatOrParty (`touchActors`…) : un cycle de modules
  * que seuls des appels de fonction traversent, jamais une valeur lue au chargement. Consommé par
- * targeting.ts, combat/gestes/champ.ts, combatCursor.ts, combatOrParty.ts.
+ * targeting.ts, combat/gestes/champ.ts, combatOrParty.ts.
  */
 import type { PlayerText } from '../i18n/playerText';
 import { traitsPortes } from '../engine/talentsPossedes';
@@ -507,7 +507,7 @@ function attackAffordance(get: Get, active: Combatant, target: Combatant): Hover
   const cat = catalogueDu(s);
   // Pièce de siège SERVABLE (poste, MDG 57 / AA 79 l.7) : un poste-porteur qu'on peut REJOINDRE (chef si non
   // servi, renfort sinon) → réticule « Servir » ; le clic rejoint l'équipe (jamais une attaque futile sur l'engin
-  // inerte). Prioritaire. SOURCE `serveTargetPoste` (= hotbar/IA). Le tooltip d'ÉQUIPE (IsoStage) montre le détail.
+  // inerte). Prioritaire. SOURCE `serveTargetPoste` (= hotbar/IA). Le tooltip d'ÉQUIPE montre le détail.
   if (target.postes?.length) {
     const p = serveTargetPoste(get().scene, active, target, battle.combatants, get().catalogue);
     if (!p) return { kind: 'none' };
@@ -1042,7 +1042,7 @@ export const TARGETING_MODES: readonly TargetingMode[] = Object.values(MODE_PAR_
 
 /**
  * Ennemis GRISÉS hors Ligne de Vue du héros actif (LDB 13 l.114 ; sort : LDB 46 l.124), la source unique
- * du grisage que lit le survol (`gameIso/stage/useHoverTargeting.ts`). Le mode incantation armé se lit au
+ * du grisage que lit le survol. Le mode incantation armé se lit au
  * REGISTRE (`CAST_MODE.id`), jamais à un id d'action recopié. Vide hors combat, combat fini, ou une fois
  * l'Action engagée (`acted`) ou un autre geste armé (`action`).
  */

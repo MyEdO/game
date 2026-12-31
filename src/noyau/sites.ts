@@ -52,7 +52,7 @@ import type { EtatDeJeu, Jeu, MemoireDeCompagnie } from './etat';
 import { journalAvec } from './journal';
 import { memoireDeLaCompagnie } from './partDesCles';
 import type { IdDeCompagnie } from './designations';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import {
   avecLaCompagnie,
   compagnieDeLaPlace,

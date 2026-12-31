@@ -1,10 +1,10 @@
 /**
  * Migration (train 2a du lot « ops à référence typées ») — la référence de Talent prend UNE graphie :
  *  - les ops `grantTalent` / `grantCareerTalent` passent de `{ op, talentId, spec? }` à
- *    `{ op, talent: { id, spec? } }` (`src/data/schemas/grammaire/mecanique.ts`, champ à choix `talent`),
+ *    `{ op, talent: { id, spec? } }` (`src/data/schemas/grammaire/`, champ à choix `talent`),
  *    par la primitive `graphieOpsDeTalentDeep` (`src/data/schemas/graphieOpsDeTalent.ts`) ;
  *  - `axes.json › talents[]` passe de `{ talentId, spec? }` à `{ id, spec? }` (`refOuSpec('talent')`,
- *    `src/data/schemas/defs/axes.ts`).
+ *    `src/data/schemas/defs/regles/axes.ts`).
  *
  * ENTRÉES : `src/data/*.json` ; `src/data/schemas/graphieOpsDeTalent.ts` (la primitive, chargée par Node nu).
  * FORMATAGE : `serializeDataset` (`src/data/schemas/serialize.ts`), vérifié AVANT toute écriture — un document

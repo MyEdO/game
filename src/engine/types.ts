@@ -2804,13 +2804,42 @@ export type TestIds = { contexte?: ContexteDeTest } & (
   | { skill: RefDesignee; characteristic?: CharKey }
   | { characteristic: CharKey; skill?: undefined });
 
+/** Ce qu'un Test d'entretien différé porte à l'applier de son genre : la maladie, son symptôme ou son temps ; la source et les
+ *  ops de son échec ; le Bonus d'Endurance et la Localisation d'une perte ; la fracture qui se consolide ; le recalcul d'une
+ *  jauge ; `kind` et `dernierJour`, l'aggravation d'une plaie ; la journée que joue la récupération ; les bêtes privées de
+ *  soins ; le patient, ses maladies et les présents du jour qu'un soignant approche. */
+export interface MetaDeLEntretien {
+  diseaseName?: string;
+  symptom?: string;
+  tempsDe?: import('./disease').TempsDu['sur'];
+  source?: EffectSource;
+  opsEchec?: import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp[];
+  be?: number;
+  localisation?: HitLocation;
+  severity?: string;
+  location?: string;
+  crb?: boolean;
+  jaugeRecalculee?: string;
+  facteurDeJauge?: string;
+  echeanceDuRecalcul?: number;
+  acquisDuRecalcul?: number;
+  kind?: 'plaie' | 'aggravation';
+  dernierJour?: number;
+  journee?: import('./rest').JourneeVecue;
+  betes?: string[];
+  patientId?: string;
+  maladies?: string[];
+  jour?: number;
+  presents?: string[];
+}
+
 /** Spec d'un Test de Résistance d'entretien DIFFÉRÉ (cascade de nuit influençable) : le moteur le
  *  COLLECTE au lieu de le rouler (`noyau/entretien/tests.ts` calcule la cible et en fait une étape de cascade,
  *  résolue par l'applicateur de `kind`), à la minute d'horloge `minute` où il est dû, sinon au jour que traite l'appelant.
  *  Garde l'invariante « si y'a un jet, y'a une étape ». */
 export type UpkeepDeferTest = (spec: {
   label: string;
-  meta?: Record<string, unknown>; // p.ex. { diseaseName, opsEchec: GameOp[] } — porté tel quel par l'étape de cascade
+  meta?: MetaDeLEntretien;
 } & (({ kind: NightStakeId & NightTestKind } & (({
   difficulty: Difficulty;
   /** Modificateurs NOMMÉS du Test : chacun voyage AVEC son étiquette et sa règle, depuis le producteur

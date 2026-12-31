@@ -5,15 +5,14 @@
 import {
   coiffuresDessineesPortees,
   dessinDuCorpsPorte,
-  objetPorteDessine,
   piecesDessineesPortees,
   svgDeLEmblemePorte,
   teteDessineePortee,
   type CombattantProjete,
-  type ObjetPorteDessine,
   type TeteDessinee,
   type VueDuVehicule,
 } from '../../src/hote/projection';
+import { objetPorteDessine, type ObjetPorteDessine } from '../../src/hote/objetPorte';
 import type { CampEnVue } from '../../src/hote/campDuCombattant';
 import { armePeinte } from './objetsPeints';
 import { cadreDuDessin } from './plateau';

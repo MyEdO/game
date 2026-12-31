@@ -1,6 +1,6 @@
 /**
  * Migration #1658 (#1463, L4) — la Caractéristique (`CharKey`) n'a qu'un nom de champ,
- * `characteristic`, la graphie de `sujetDuJetSchema` (`src/data/schemas/grammaire/mecanique.ts`).
+ * `characteristic`, la graphie de `sujetDuJetSchema` (`src/data/schemas/grammaire/`).
  * L'homonyme OBJET `char` (profil chiffré d'un statblock, `charStatsSchema`) est un autre concept :
  * il n'est jamais touché.
  *
@@ -32,7 +32,7 @@ const ROOT = fileURLToPath(new URL('../../', import.meta.url));
  *  `testMod` 46, `charDRBonus` 17, `charDamage` 6, `actGate` 2), octrois 5, Conditions 2. */
 const CARDINAL = 282;
 
-/** Les 10 Caractéristiques (`charKeySchema`, `src/data/schemas/grammaire/valeurs.ts`), figées à la date. */
+/** Les 10 Caractéristiques (`charKeySchema`, `src/data/schemas/grammaire/`), figées à la date. */
 const CARACTERISTIQUES = new Set([
   'capacite-de-combat', 'capacite-de-tir', 'force', 'endurance', 'initiative', 'agilite', 'dexterite',
   'intelligence', 'force-mentale', 'sociabilite',

@@ -2,7 +2,7 @@
  * CLIQUET UNITAIRE de l'UNION (#1548) — `inferFields` classe un champ-TABLEAU sur l'union de ses
  * éléments à travers TOUTES les entrées, jamais sur le premier échantillon non-null.
  *
- * Pourquoi un cliquet unitaire EN PLUS du scan générique (`editfields-listes-objets.test.ts`) :
+ * Pourquoi un cliquet unitaire EN PLUS du scan générique :
  * mesuré 2026-08-31, le scan générique reste VERT sous l'algorithme « premier échantillon », parce
  * qu'il filtre d'abord `dedicatedFieldKeys`/`refFieldCfg` — les champs que la donnée réelle ferait
  * basculer y sont tous couverts par un éditeur dédié. Il mesure la DONNÉE du dépôt ; celui-ci mesure

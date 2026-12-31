@@ -2,7 +2,7 @@ import { nomDe } from '../../engine/nom';
 import type { PlayerText } from '../../i18n/playerText';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { CascadeStep } from '../pendings/cascade';
-import type { CascadeStepMeta } from '../pendings/etape';
+import type { CascadeStepMeta } from '../pendings/metaDEtape';
 import type { Combatant, Difficulty, TestDAgir, TestIds } from '../../engine/types';
 import { entiteDAction, journaliser } from '../combatLog';
 import { t as tr } from '../../i18n';

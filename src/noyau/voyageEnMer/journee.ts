@@ -81,7 +81,7 @@ import { comptePorteursDeSuite, cloturer } from '../effets/suites';
 import { walkConditionLeaves } from '../../engine/flowCore';
 import { DIFFICULTE_PAR_DEFAUT } from '../../engine/types';
 import type { PendingCascade, CascadeStep } from '../pendings/cascade';
-import type { CascadeStepMeta } from '../pendings/etape';
+import type { CascadeStepMeta } from '../pendings/metaDEtape';
 import type { Get, Set } from '../flowTypes';
 import type { CampaignVessel, Jeu } from '../etat';
 import { ouvrirLEtape, coutureStep, tableStep, displayStep, buildBand, choiceStep, pousseSi, dieStep, participantsDuJet } from '../rollSeam';

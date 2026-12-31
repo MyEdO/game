@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { matieresDe } from './index';
 
 // Le couplage donnée → rendu (teintes par pan, liseré, rangs) est testé côté backend
-// (`authoring/roofsSvg.test.ts`) ; ici, la DONNÉE seule.
+// ; ici, la DONNÉE seule.
 describe('apparence de toit (JSON pur iso/plan)', () => {
   const matieres = matieresDe('roof');
   const couvrantes = matieres.filter((m) => m.couverture);

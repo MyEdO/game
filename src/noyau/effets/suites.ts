@@ -3,7 +3,7 @@ import type { Get, PatchDeFlux, Set as SetFn } from '../flowTypes';
 import { tablesPosees } from '../tablesPosees';
 import type { ClotureApplier } from '../tablesPosees';
 import type { PendingCascade } from '../pendings/cascade';
-import type { CascadeStepMeta } from '../pendings/etape';
+import type { CascadeStepMeta } from '../pendings/metaDEtape';
 import type { Cloture, Suite } from '../pendings/cloture';
 import { idDeLaDernierePoussee, etapesDeLaFenetre, annoterEtapeDeLaFenetre, confierALaSequenceDeLaFenetre, idDeLEtapeEnValidation } from '../cascade';
 import { garanti } from '../../lib/garanti';

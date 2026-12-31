@@ -154,7 +154,7 @@ import { tenirSiMieux } from './affairesDesMorts';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
 import type { CascadeRoll, CascadeStep } from './pendings/cascade';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import type { ContrepartieDeMarchandage, OpposantDeMarchandage } from './pendings/test';
 import type { LootGear } from './pendings/butin';
 import { ligneApprise, objetsDeLaLigne } from './effets/butin';

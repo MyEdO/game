@@ -591,7 +591,7 @@ describe('garde-fou commentaires — excuses non tracées (#136, AGENTS.md règl
   });
 
   it('site d’ORIGINE (#1732) : la phrase est vue À CHEVAL sur deux lignes d’un bloc enroulé', () => {
-    // VERBATIM des lignes 16-17 de `AreteOverlay.tsx` au commit 2a27b8b60 : le bloc
+    // VERBATIM d'un site du commit 2a27b8b60 : le bloc
     // s'enroule à ~100 colonnes, donc la phrase porte son marqueur sur la ligne SUIVANTE, derrière le
     // préfixe de continuation. C'est l'unité PHRASE qui la rend visible, pas la ligne.
     const bloc = [

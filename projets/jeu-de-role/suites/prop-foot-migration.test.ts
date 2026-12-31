@@ -54,7 +54,7 @@ const LEGACY_AUTHORED_FOOT_SITES: [string, string][] = [
 ];
 
 /** Empreinte EFFECTIVE d'une instance authorée : sa ref et les cases que le catalogue lui donne AU CAP ET À L'ÉCHELLE
- *  de sa scène (`empreinteDuProp`, #1509) ; le contrat du type : `src/scenes/opera/empreinte-du-type.test.ts`. */
+ *  de sa scène (`empreinteDuProp`, #1509). */
 function authoredPropFoot(scene: string, id: string): [string, number, number] {
   const ent = entitiesOf(scene).find((e) => e.id === id)!;
   const { w, h } = empreinteDuProp(findPropById(ent.decor?.id), ent, mptDe(scene));

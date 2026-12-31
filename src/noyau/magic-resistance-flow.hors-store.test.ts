@@ -11,14 +11,26 @@
  */
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { BattleState } from './etat';
 import { applyCast } from './combat/resolutionDuSort';
 import { evaluateMissile, type CastResult } from '../engine/magic';
 import { emptyScene } from './monde/scene';
 
+const source = { book: 'livre-de-base', page: 1 };
+/** Le Trait de LDB 85 l.302 et le Talent de LDB 10 l.1022, à la forme de leur donnée. */
+const TRAIT = { id: 'resistance-de-test', type: 'traits', label: 'Résistance', source, indice: { label: 'Indice' }, passive: [{ op: 'incomingSpellDRMod', amount: -1 }] };
+const TALENT = { id: 'resistance-de-test', type: 'talents', label: 'Résistance', source, max: { bonusOf: 'endurance' }, test: null, passive: [{ op: 'incomingSpellDRMod', amount: -2 }] };
+const base = livreDe(catalogueDuBanc());
+const CAT = catalogueDeTest({
+  ...base,
+  'traits.json': [...(base['traits.json'] ?? []), TRAIT] as never,
+  'talents.json': [...(base['talents.json'] ?? []), TALENT] as never,
+});
+
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT }); });
 /** Pions de l'État `id` portés par `c` (0 si absent) — lecture directe de l'instance. */
 const pions = (c: Combatant, id: string): number => c.conditions.find((x) => x.id === id)?.value ?? 0;
 import type { Combatant } from '../engine/types';
@@ -40,9 +52,9 @@ const mk = (camp: Combatant['camp'], id: string, over: Partial<Combatant> = {}):
     ...over,
   }) as unknown as Combatant);
 
-/** Résistance à la Magie 2 (trait de créature) / N (talent) — la DONNÉE porte l'op `incomingSpellDRMod`. */
-const RM_TRAIT = [{ id: 'resistance-a-la-magie', value: 2 }] as never;
-const rmTalent = (times: number) => [{ talentId: 'resistance-a-la-magie', times }] as never;
+/** Résistance 2 du Trait, `times` prises du Talent. */
+const RM_TRAIT = [{ id: TRAIT.id, value: 2 }] as never;
+const rmTalent = (times: number) => [{ talentId: TALENT.id, times }] as never;
 
 /** Projectile arcane MINIMAL (non curé → aucun Flow) : Dégâts 8 + DR + BFM 3. */
 const missileSpell = (): never =>
@@ -84,7 +96,7 @@ const orcSousLeNi = (sort: string): EntreeDuJournal[] => {
 /** Lance le Projectile par le VRAI chemin (`applyCast`) ; `ni` = NI requis figé au jet (gate par cible). */
 function castMissile(caster: Combatant, target: Combatant, sl: number, extraTargets: Combatant[] = [], ni?: number): void {
   const spell = missileSpell();
-  const mres = evaluateMissile(caster, target, spell, cr(sl, ni));
+  const mres = evaluateMissile(caster, target, spell, cr(sl, ni), undefined, 0, CAT);
   applyCast(banc.getState, banc.setState, PASSE, caster, [target, ...extraTargets], spell, mres, true);
 }
 

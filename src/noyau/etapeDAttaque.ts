@@ -8,7 +8,7 @@ import type { Jeu } from './etat';
 import { acteursEnJeu } from './monde/combatants';
 import type { AttaqueDue, AttaqueEnCours } from './pendings/attaque';
 import type { CascadeStep } from './pendings/cascade';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 
 /** L'attaque que joue l'étape `step`, avec ses influences ; `null` : elle n'en joue pas. PUR. */
 export const attaqueDeLEtape = (step: Parameters<typeof chargeDeLEtape>[0]): AttaqueEnCours | null => chargeDeLEtape(step, 'coup');

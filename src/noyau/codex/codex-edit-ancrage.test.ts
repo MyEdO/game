@@ -2,8 +2,8 @@
  * ANCRAGE de l'atelier Codex sur la voie TABLEAU (#1472 — ancrage par ID).
  *
  * CONTRAT POSITIF : tout item d'une catégorie Codex ÉDITABLE ouvre une entrée TROUVÉE et NON VIDE.
- * `CodexEdit` résout l'entrée par `arr.findIndex((e) => String(e.id ?? '') === id)` (`CodexEdit.tsx`, mémo
- * `src`), où `id` est l'identité STABLE de l'item du navigateur : un item que cette résolution rate
+ * `CodexEdit` résout l'entrée par `arr.findIndex((e) => String(e.id ?? '') === id)`,
+ * où `id` est l'identité STABLE de l'item du navigateur : un item que cette résolution rate
  * ouvre un formulaire VIDE en silence, et l'enregistrement APPEND un doublon au dataset. Le `label`
  * est de l'AFFICHAGE, jamais ce qu'on compare (doctrine utilisateur 2026-07-09).
  *

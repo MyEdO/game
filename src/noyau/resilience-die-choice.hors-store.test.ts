@@ -93,7 +93,7 @@ describe('jetImposerLeResultat — choisir la valeur du dé d’un succès forc�
 
   // Sans Résilience en cours, le MÊME verbe sert l'autre provenance du dé (option « Dés fixés », #939) :
   // il applique bien la valeur, mais ÉVALUÉE — aucune réussite forcée, aucun `forcee` posé. (L'affordance,
-  // elle, reste gatée par l'option + le contrôle du siège : `fixed-die.test.ts`.)
+  // elle, reste gatée par l'option + le contrôle du siège.)
   it('attaque non forcée → le dé s’applique au NATUREL, sans rien forcer', () => {
     seedBattleRng(7);
     banc.setState({

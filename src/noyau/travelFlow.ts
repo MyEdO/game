@@ -185,7 +185,7 @@ import {
   voyageursDuMeta,
 } from './voyageursDuTrajet';
 import type { CascadeStep, PendingCascade } from './pendings/cascade';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import { type Cloture, type Suite } from './pendings/cloture';
 import { type RecapLine, recapDe } from './recapLine';
 import { phaseOfKind } from './recapLine';

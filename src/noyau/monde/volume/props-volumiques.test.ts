@@ -173,8 +173,8 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
    * comparer à ce que le code dérive lui-même ne rougirait jamais. La liste est CLOSE, et c'est la
    * COUVERTURE qui la ferme (ses clés sont EXACTEMENT le catalogue).
    *
-   * COÛT D'UN MEUBLE N+1 : sa recette + sa vignette + sa pose en scène + UNE ligne d'attendu ici. Aucune
-   * ligne de CODE : `meuble-multicase-neuf.test.ts` le prouve sur une recette de fixture.
+   * COÛT D'UN MEUBLE N+1 : sa recette + sa vignette + sa pose en scène + UNE ligne d'attendu ici, aucune
+   * ligne de CODE.
    */
   const EMPREINTES_ATTENDUES: Readonly<Record<string, { ns: [number, number]; eo: [number, number] }>> = {
     // Les deux recettes MULTI-CASE du catalogue : leur plateau (3,80 m pour la table longue, 3,00 m
@@ -524,7 +524,7 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
  * CATALOGUE (`refEstVolumique`), donc un BILLBOARD au même cap reste licite à chaque étage :
  *   1. SCHÉMA (bloquant) : `sceneEntitySchema` refuse au parse, `parseProject` lève ;
  *   2. VALIDATEUR (signalant) : `validateScene` nomme l'entité à l'éditeur — il n'interdit rien, il
- *      montre (le panneau d'avertissements d'`Editor.tsx` est son seul consommateur) ;
+ *      montre (le panneau d'avertissements de l'éditeur est son seul consommateur) ;
  *   3. ÉDITEUR : le sélecteur d'orientation n'offre pas la diagonale (`Inspector.tsx`), et changer le
  *      type d'un décor fait retomber un cap refusé au cap d'identité (`changePropRef`) — testés chez eux ;
  *   4. ÉMETTEUR, chez l'hôte : `buildProps` est TOTAL — une donnée fautive arrivée quand même (autosave, scène déjà

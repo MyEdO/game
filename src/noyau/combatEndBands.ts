@@ -25,7 +25,7 @@ import { touchActors } from './combatOrParty';
 import type { Get, Set as SetState } from './flowTypes';
 import { porteurParId } from './monde/combatants';
 import type { CascadeStep, BatchParticipant } from './pendings/cascade';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import { bandRowOfStep, bandCommonMeta, bandStep, makeBandFactory } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 

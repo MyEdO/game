@@ -172,7 +172,7 @@ describe('ouvrirDialogue — une conversation naît avec sa SESSION', () => {
   it('DEUX ouvertures sans tour archivé rendent le même id — sans conséquence atteignable', () => {
     // Une conversation qu'on quitte sans répondre n'archive RIEN : aucun tour ne porte cet id, donc
     // la relecture ne peut pas confondre deux groupes — elle ne voit QUE l'archive
-    // (`groupConversations`, épinglé par `ui/DialogueHistoryScreen.test.tsx`).
+    // (`groupConversations`).
     const a = ouvrirDialogue({ ...initial, dialogueHistory: [] }, dlg);
     const b = ouvrirDialogue({ ...initial, dialogueHistory: [] }, dlg);
     expect(b.session).toBe(a.session);

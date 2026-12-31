@@ -25,7 +25,7 @@ import { comptePorteursDeSuite } from '../effets/suites';
 import { etapeDeRecuperation } from './recover';
 import { enginMene } from '../combatManeuvers';
 import { pushStep, accueilDuMonde } from '../cascade';
-import type { CascadeStepMeta } from '../pendings/etape';
+import type { CascadeStepMeta } from '../pendings/metaDEtape';
 import { coutureStep, idDansLaSequence } from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { entreeDeRefus } from '../../engine/journal';

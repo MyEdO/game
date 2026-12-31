@@ -151,7 +151,7 @@ import { combatConditionCtx, reponseDeLaCible, runPureFlowLines } from './flowEv
 import { crochetsDeBlessure } from './perteHorsCoup';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { FreeAttackFreeze, FrappesDeManoeuvre, BladeTrapFreeze, OpposedFreeze, CumulsOpposes } from '../pendings/gels';
-import type { CascadeStepMeta } from '../pendings/etape';
+import type { CascadeStepMeta } from '../pendings/metaDEtape';
 import type { BatchParticipant, CascadeStep } from '../pendings/cascade';
 import type { TestDeScene } from '../pendings/test';
 import type { Cloture } from '../pendings/cloture';

@@ -6,7 +6,7 @@ import { nommerChamps, nommerNoeud } from '../../grammaire/meta';
  * Schéma de `activities.json` — catalogue UNIQUE des Activités (LDB 23, EDOC 053, MDG 15,
  * ADE II 28 Bataille de masse), miroir strict de `ActivityDef` (`src/engine/activities.ts`)
  * + `OutcomeBand`/`BattleOutcome`/`BattleCond`
- * (`.../activities.ts`) : aucun champ de l'interface n'est ABSENT du JSON.
+ * : aucun champ de l'interface n'est ABSENT du JSON.
  *
  * Une entrée est l'UNION d'une entrée À RÉSOLVEUR (Tests, bandes d'issues, résolveur) et d'une entrée D'OFFRE (`flow`,
  * `temps.activites`, `price` : la forme de l'offre, `grammaire/offre.ts`), qui ne partagent que l'identité,

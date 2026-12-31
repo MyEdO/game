@@ -54,7 +54,8 @@ import type {
   CascadeTableResult,
   StepEvaluation,
 } from './pendings/cascade';
-import type { CascadeRollStep, CascadeTestStep, CascadeStepMeta } from './pendings/etape';
+import type { CascadeRollStep, CascadeTestStep } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import type { OpposedRowFreeze } from './pendings/gels';
 import type { Cloture, Suite } from './pendings/cloture';
 import type { ForcedPick, RollParticipant, PendingBase } from './fluxDeJet/contrat';

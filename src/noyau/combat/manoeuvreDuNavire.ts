@@ -29,7 +29,7 @@ import { libelleDuReglage } from '../libelles';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { inBattleId } from '../monde/combatants';
 import { estAuMonde, type CascadeStep } from '../pendings/cascade';
-import type { CascadeStepMeta } from '../pendings/etape';
+import type { CascadeStepMeta } from '../pendings/metaDEtape';
 import { gesteDuReglage, type ChoixNomme, type QuantiteNommee } from '../reglages';
 import { buildBand, displayStep, idDansLaSequence, monoStep, openSequence } from '../rollSeam';
 import { navigationDuNavire, titulairesDuTestDEquipage, propulsionEnJeu, ventSurLaCoque, withCrewActed } from '../shipCrew';

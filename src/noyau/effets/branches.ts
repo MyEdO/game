@@ -37,7 +37,7 @@ import { flowEffects, evalCondition, EMPTY_FLOW, optionDOffice } from '../../eng
 import { blessuresAttendues } from '../monde/aiSpellValue';
 import { rollStep, idDansLaSequence, monoStep, openBand, openChoice, openSequence, sourceAuxFaces, dieStep, jouerLaSequence, composerLeJet } from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
-import type { CascadeStepMeta } from '../pendings/etape';
+import type { CascadeStepMeta } from '../pendings/metaDEtape';
 import { testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { designeGaranti } from '../ligneDeJet';

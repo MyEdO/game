@@ -13,21 +13,43 @@
  */
 import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { BattleState } from '../etat';
 import { applyCast } from './resolutionDuSort';
 import { evaluateMissile, type CastResult } from '../../engine/magic';
 import { seedBattleRng } from '../battleRng';
 import { draineCascade } from '../cascade.testkit';
 import { emptyScene } from '../monde/scene';
-import { findSpellById } from '../../data';
 import type { Combatant } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../../engine/combattantDeTest.testkit';
 import { drFixe } from '../../engine/tests.testkit';
 import { PASSE } from '../laissezPasser.testkit';
 
+const source = { book: 'livre-de-base', page: 1 };
+const base = livreDe(catalogueDuBanc());
+/** LDB 47 l.338, à la forme de sa donnée. */
+const CHAINE = {
+  id: 'chaine-de-test', type: 'spells', label: 'Chaîne de test', famille: 'arcane', cn: 6, missile: true, damage: 4, desc: '', source,
+  range: { kind: 'distance', value: { charOf: 'force-mentale' }, unite: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' },
+  effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{
+    op: 'chain', maxBounces: { bonusOf: 'force-mentale' }, hopM: { bonusOf: 'force-mentale' }, dansLaPortee: true,
+    when: { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '<=', value: 0 },
+  }] } },
+};
+/** La sauvegarde de LDB 85 l.98, le Talent de LDB 10 l.1022. */
+const SAUVEGARDE = { id: 'sauvegarde-de-test', type: 'traits', label: 'Sauvegarde', source, indice: { label: 'Indice' }, capabilities: { wardSave: true } };
+const RESISTANCE = { id: 'resistance-de-test', type: 'talents', label: 'Résistance', source, max: { bonusOf: 'endurance' }, test: null, passive: [{ op: 'incomingSpellDRMod', amount: -2 }] };
+const CAT = catalogueDeTest({
+  ...base,
+  'spells.json': [...(base['spells.json'] ?? []), CHAINE] as never,
+  'traits.json': [...(base['traits.json'] ?? []), SAUVEGARDE] as never,
+  'talents.json': [...(base['talents.json'] ?? []), RESISTANCE] as never,
+});
+
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT }); });
 
 const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 40, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 30, sociabilite: 30 };
 
@@ -53,10 +75,10 @@ function setBattle(combatants: Combatant[]): void {
 const cr = (sl: number): CastResult =>
   ({ cast: true, roll: 44, target: 60, sl: drFixe(sl), isCritical: false, isFumble: false });
 
-/** Le Sort du catalogue (op `chain` authorée) lancé par le VRAI chemin, sur `cible`. */
+/** Le Sort `CHAINE` (op `chain`) lancé par le VRAI chemin, sur `cible`. */
 function lancerLaChaine(caster: Combatant, cible: Combatant, sl = 4): void {
-  const spell = findSpellById('attaques-en-chaine')!;
-  const res = evaluateMissile(caster, cible, spell, cr(sl));
+  const spell = entreeDe('spells', CHAINE.id, CAT)!;
+  const res = evaluateMissile(caster, cible, spell, cr(sl), undefined, 0, CAT);
   applyCast(banc.getState, banc.setState, PASSE, caster, [cible], spell, res, true);
 }
 
@@ -83,7 +105,7 @@ describe('LDB 47 l.338 — le rebond attend la fenêtre de SAUVEGARDE de la cibl
   /** Dard chaîné sur une cible qui SAUVE (`LDB 85 l.98`, Indice 6) ; la voisine est à 1 case. */
   function poser() {
     const mage = mk('groupe', 'mage', { pos: { x: 0, y: 0 } });
-    const c1 = mourant('c1', 2, { traits: [{ id: 'demoniaque', value: 6 }] as never });
+    const c1 = mourant('c1', 2, { traits: [{ id: SAUVEGARDE.id, value: 6 }] as never });
     const c2 = mk('ennemis', 'c2', { pos: { x: 3, y: 0 } });
     setBattle([mage, c1, c2]);
     lancerLaChaine(mage, c1);
@@ -154,7 +176,7 @@ describe('LDB 47 l.338 — la chaîne complète survit à une fenêtre en son mi
   it('(c) chaîne de 3 : la 2ᵉ cible suspend, résolue → la 3ᵉ est touchée, sans doublon', () => {
     const mage = mk('groupe', 'mage', { pos: { x: 0, y: 0 } });
     const c1 = mourant('c1', 2);
-    const c2 = mourant('c2', 3, { traits: [{ id: 'demoniaque', value: 6 }] as never });
+    const c2 = mourant('c2', 3, { traits: [{ id: SAUVEGARDE.id, value: 6 }] as never });
     const c3 = mk('ennemis', 'c3', { pos: { x: 4, y: 0 } });
     setBattle([mage, c1, c2, c3]);
     lancerLaChaine(mage, c1);
@@ -189,7 +211,7 @@ describe('LDB 85 l.302 / LDB 10 l.1022 — « infligeant de nouveau les MÊMES D
     const jouer = (resistante: boolean): number => {
       seedBattleRng(1);
       const mage = mk('groupe', 'mage', { pos: { x: 0, y: 0 } });
-      const c1 = mourant('c1', 2, resistante ? { talents: [{ talentId: 'resistance-a-la-magie', times: 1 }] as never } : {});
+      const c1 = mourant('c1', 2, resistante ? { talents: [{ talentId: RESISTANCE.id, times: 1 }] as never } : {});
       const c2 = mk('ennemis', 'c2', { pos: { x: 3, y: 0 } });
       setBattle([mage, c1, c2]);
       lancerLaChaine(mage, c1);
@@ -205,8 +227,8 @@ describe('LDB 85 l.302 / LDB 10 l.1022 — « infligeant de nouveau les MÊMES D
     const jouer = (resistante: boolean): number => {
       seedBattleRng(1);
       const mage = mk('groupe', 'mage', { pos: { x: 0, y: 0 } });
-      const c1 = mourant('c1', 2, { traits: [{ id: 'demoniaque', value: 6 }] as never,
-        ...(resistante ? { talents: [{ talentId: 'resistance-a-la-magie', times: 1 }] as never } : {}) });
+      const c1 = mourant('c1', 2, { traits: [{ id: SAUVEGARDE.id, value: 6 }] as never,
+        ...(resistante ? { talents: [{ talentId: RESISTANCE.id, times: 1 }] as never } : {}) });
       const c2 = mk('ennemis', 'c2', { pos: { x: 3, y: 0 } });
       setBattle([mage, c1, c2]); lancerLaChaine(mage, c1);
       poserLeDe('c1', 5); draineCascade(banc.getState);

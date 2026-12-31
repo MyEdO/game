@@ -70,7 +70,7 @@ export const fiche = {
   // théâtre et j'étais perplexe » — écart maquette/code documenté).
   'party.acts.title': "Les contrats d'engagement",
   'party.acts.subtitle': '{seats} sièges — {sealed} scellés',
-  // Accord singulier (0 ou 1 scellé) — call-site conditionnel (`PartyScreen.tsx`), pas de moteur
+  // Accord singulier (0 ou 1 scellé) — call-site conditionnel, pas de moteur
   // de pluriel i18n dans le projet (patron `plural(n)` local aux modales de navire).
   'party.acts.subtitle.one': '{seats} sièges — {sealed} scellé',
   'party.acts.badge': 'Contrat {n}',

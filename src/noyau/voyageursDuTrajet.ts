@@ -29,7 +29,7 @@ import type { EtatDeJeu, Jeu, EtatObserve } from './etat';
 import type { IdDeCompagnie } from './designations';
 import type { TrajetDuTour } from './tourDeCampagne/etat';
 import type { PatchDeFlux, Set } from './flowTypes';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 
 /** Ceux qui marchent du trajet des `voyageurs` : le groupe (`party`), ou les membres debout de l'effectif des voyageurs
  *  (`effectifDesVoyageurs`, `isOutOfAction`), qui portent ceux qui sont hors de combat (MyEdO/game#6081). */

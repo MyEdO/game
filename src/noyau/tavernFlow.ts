@@ -87,7 +87,7 @@ import {
 import { secondeLecture } from './testCombine';
 import { type BuiltCascadeStep } from './stepBrand';
 import type { CascadeSecondRead, CascadeStep, CascadeTableDecl } from './pendings/cascade';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import { advantageModLine, weaponSkillId, type ModLine } from '../engine/combat';
 import type { BatchParticipant } from './pendings/cascade';
 import { rangeeJetee, pushStep, tirageDeTable, traceDeLaRangee, type TableStepDef } from './cascade';

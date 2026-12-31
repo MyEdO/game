@@ -112,6 +112,11 @@ export function terrainDeCoque(cat: Catalogue = catalogueDuProcessus()): Terrain
   return coqueDuCatalogue(cat);
 }
 
+/** Ce terrain est-il la coque sous les ponts d'un navire (`terrainDeCoque`) ? */
+export function estDeLaCoque(id: string, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return terrainEntree(id, cat)?.coqueDeNavire === true;
+}
+
 /**
  * TERRAINS ÉLECTIFS (#1789) — ceux qu'un AUTEUR peut élire comme terrain de référence d'une op
  * (`offTerrainMod` : « la créature se meut dans un élément que le marcheur ne foule pas »). Un porteur

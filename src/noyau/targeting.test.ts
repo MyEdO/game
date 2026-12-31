@@ -1,5 +1,5 @@
 /**
- * hoverTargeting — source unique du tooltip/réticule de visée (IsoStage). Rejoue les MÊMES
+ * hoverTargeting — source unique du tooltip/réticule de visée. Rejoue les MÊMES
  * prédicats que le clic : ok ⇔ le clic aboutirait ; invalid porte la raison (⛔ LdV / portée).
  */
 import { spellAffinity } from '../engine/polariteDesOps';

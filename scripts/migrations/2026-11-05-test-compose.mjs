@@ -1,6 +1,6 @@
 /**
  * Migration #3012 (#1463, L4 « Test ») — le Test re-tapé à plat dans un porteur compose la forme unique
- * du jet en donnée, `flowTestSchema` (`src/data/schemas/grammaire/mecanique.ts`), sous la clé `test` du
+ * du jet en donnée, `flowTestSchema` (`src/data/schemas/grammaire/`), sous la clé `test` du
  * porteur ; les extensions du porteur (`onFail`, `totalDR`, `extendedDR`, `combatTest`, `fallM`…)
  * restent à côté.
  *

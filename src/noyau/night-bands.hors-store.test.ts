@@ -34,7 +34,7 @@ import { contractDisease } from '../engine/disease';
 import { enJours, MALADIES_DE_TEST } from '../engine/maladie.testkit';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty } from '../engine/types';
 import type { CascadeStep } from './pendings/cascade';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import { monoStep } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { nightStakeRef } from '../data';

@@ -848,7 +848,7 @@ describe('le camp d’une compagnie au monde (plan 2026-12-03-tour-de-campagne �
     banc.getState().avancerLeTemps(3 * MINUTES_PER_DAY);
     expect(dayIndex(banc.getState().gameTime), 'l’attente s’arrête à la première aube').toBe(0);
     const camps = draineEtapes(banc.getState, 60, () => 1).filter((e) => e.kind === 'campement');
-    expect(camps.map((e) => [e.meta?.day, jeteursDe(e)])).toEqual([[0, ['dehors']], [1, ['dehors']], [2, ['dehors']]]);
+    expect(camps.map((e) => [e.meta?.chaineDuCamp?.day, jeteursDe(e)])).toEqual([[0, ['dehors']], [1, ['dehors']], [2, ['dehors']]]);
     expect(rationsRecues(banc.getState().journal)).toEqual([['dehors', 1], ['dehors', 1], ['dehors', 1]]);
     expect([dayIndex(banc.getState().gameTime), herosDe(banc, 'dehors').hunger?.days ?? 0], 'trois jours, aucun de Faim').toEqual([3, 0]);
   });
@@ -994,8 +994,8 @@ describe('le camp d’une compagnie au monde (plan 2026-12-03-tour-de-campagne �
     runDailyUpkeep(banc.getState, banc.setState, { onDeferTest: () => {}, onContagion: (c) => recues.push(c), onCamp: () => {} });
     expect(recues, 'aucune Contraction remise à l’appelant').toEqual([]);
     expect(herosDe(banc, 'dormeur').diseases?.map((m) => m.id), 'contractée dans l’appel').toEqual(['courante-de-test']);
-    const traces = banc.getState().journal.flatMap((e) => (e.sorte === 'jet' ? [e.camp.nom] : []));
-    expect(traces, 'le Test de Contraction roulé sans fenêtre laisse sa ligne (MyEdO/game#5893)').toEqual(['dormeur']);
+    const traces = banc.getState().journal.flatMap((e) => (e.sorte === 'jet' ? [[e.camp.nom, e.camp.dr !== undefined]] : []));
+    expect(traces, 'le jet d’exposition, puis le Test de Contraction roulé sans fenêtre laissent leur ligne (MyEdO/game#5893)').toEqual([['dormeur', false], ['dormeur', true]]);
   });
 
   it('les deux Tests quotidiens du même jour d’un héros du groupe détaché à deux maladies sont deux étapes, jouées chacune (MyEdO/game#7218)', () => {

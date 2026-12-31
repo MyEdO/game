@@ -195,7 +195,7 @@ describe('validatePropCatalog — invariants de données du décor', () => {
    * case désigne : un abord qui dessert DEUX SIÈGES DISTINCTS ne dit plus où l'on s'assoit. Deux places
    * qui s'effondrent dans la MÊME case de siège sont légitimes — c'est l'état de TOUT meuble à N places
    * aux échelles grossières (10 m/case) — et `noyau/monde/seating.ts`
-   * les sert l'une après l'autre (contrat `seating-abord-effondre.test.ts`). La règle précédente, qui
+   * les sert l'une après l'autre. La règle précédente, qui
    * refusait tout abord RÉPÉTÉ, interdisait ces meubles-là dès qu'une scène les posait à 10 m/case.
    */
   it('l’abord n’est AMBIGU que s’il dessert deux sièges distincts — deux places d’une même case ne le sont pas', () => {

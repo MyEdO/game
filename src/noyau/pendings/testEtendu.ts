@@ -4,7 +4,7 @@ import type { PlayerText } from '../../i18n/playerText';
 import type { LigneMontee } from '../rollSeam';
 import type { IssueDeTestEtendu } from '../tablesPosees';
 import type { Suite } from './cloture';
-import type { CascadeStepMeta } from './etape';
+import type { CascadeStepMeta } from './metaDEtape';
 
 /** Un aidant d'un Test Étendu et la ligne de son propre Test. CRB 076 l.115 */
 export type AidantDuTestEtendu = { id: string; difficulty: Difficulty } & LigneMontee;

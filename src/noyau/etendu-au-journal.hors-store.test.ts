@@ -47,7 +47,7 @@ import { CARTE_DE_FIXTURE, LIVRE_DE_LA_CARTE } from '../engine/profilsDeVoyageDe
 import { documentDeCritiques } from '../engine/shipCritical.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import type { CascadeStep } from './pendings/cascade';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
 import { jetSeul, jouerLeRound, testEtendu } from './testEtendu.testkit';

@@ -21,7 +21,7 @@ export const jets = {
   // l'utilisateur le 2026-08-10. Même typographie que les crans ci-dessus (moins Unicode U+2212).
   'difficulty.combinee': 'Combinée ({mod})',
   // Test COMBINÉ (LDB 12 l.202-208) : la seconde valeur que le MÊME dé tranche, rendue sous la ligne
-  // du jet (`ui/RollLine.tsx`) — la cellule du dé y dit qu'aucun second tirage n'a lieu.
+  // du jet — la cellule du dé y dit qu'aucun second tirage n'a lieu.
   'roll.secondeLecture': '{label} · 2ᵉ lecture',
   'roll.memeDe': 'même dé',
   'roll.bonusDeDR': 'Bonus de DR',

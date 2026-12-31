@@ -216,15 +216,12 @@ import {
   dessinDeLaPiece,
   porteesDeLaTenueDeRace,
   silhouetteDeLaRace,
-  objetDessine,
-  armeRangeeAu,
   type DessinDuCorps,
   type DessinDeLaTete,
   type DessinDeLaCoiffure,
   type Humeur,
   type DessinDeLaPiece,
   type SilhouetteDeLaRace,
-  type ObjetDessine,
   COUCHES_DE_PAYSAGE,
   ID_D_APERCU,
   apercuDuHeros,
@@ -841,15 +838,6 @@ export function piecesDessineesPortees(portee: PorteeDeComposition | null | unde
   const portees = new Set(pieces.map(racine));
   const deRace = vetue ? [] : porteesDeLaTenueDeRace(tete.cle.id).filter((p) => !portees.has(racine(p)));
   return [...pieces, ...deRace].map(({ cle }) => dessinDeLaPiece(cle));
-}
-
-/** Une arme ou un bouclier porté, à peindre par l'hôte (`objetDessine`), et où il se dessine s'il est rangé (`armeRangeeAu`). */
-export type ObjetPorteDessine = ObjetDessine & { rangement?: NonNullable<ReturnType<typeof armeRangeeAu>> };
-
-/** L'objet que porte l'élément de portée, dessiné ; `undefined` sans silhouette. MyEdO/game#6063 */
-export function objetPorteDessine({ cle, point }: PorteeDeComposition['portees'][number]): ObjetPorteDessine | undefined {
-  const objet = cle.champ === 'apparence' ? objetDessine(cle) : undefined, rangement = point && armeRangeeAu(point);
-  return objet && { ...objet, ...(rangement && { rangement }) };
 }
 
 /** Les données d’apparence d’un combattant pour les hôtes, qui il est (`id`) compris, sous le catalogue `cat`, ses armes au poing (`auPoing`) ou rangées. */

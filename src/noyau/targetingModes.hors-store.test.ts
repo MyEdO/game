@@ -416,8 +416,8 @@ describe('porte de clic — elle laisse passer l’infaisable pour qu’il soit 
 describe('DISPEL_MODE — le clic-token élit le PORTEUR, il n’attaque jamais', () => {
   /** Marque un combattant PORTEUR de `n` Sorts permanents distincts (effets `ActiveEffect.spell`).
    *  Forme RÉELLE d'un effet actif (`bonus` et `duration` REQUIS, `engine/types.ts`) : un effet sans
-   *  durée n'existe nulle part dans le jeu et fait jeter le peintre de pastilles
-   *  (`gameIso/effectIcons.ts` lit `e.duration.scale`). Le type le GARDE ici. */
+   *  durée n'existe nulle part dans le jeu et fait jeter le peintre de pastilles,
+   *  qui lit `e.duration.scale`. Le type le GARDE ici. */
   function porteur(c: Combatant, n: number) {
     c.activeEffects = Array.from({ length: n }, (_, i): ActiveEffect => ({
       label: `Effet ${i + 1}`,

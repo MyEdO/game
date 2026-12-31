@@ -1,6 +1,7 @@
 /** Les Tests que doit l'entretien, montés au moment dû et remis à qui les ouvre. */
 import type { Ciel } from '../../engine/ciel';
-import type { Combatant, ContexteDeTest, Difficulty, TestIds, UpkeepDeferTest } from '../../engine/types';
+import { garanti } from '../../lib/garanti';
+import type { Combatant, ContexteDeTest, Difficulty, MetaDeLEntretien, TestIds, UpkeepDeferTest } from '../../engine/types';
 import { type LigneMontee, openSequence, rollStep } from '../rollSeam';
 import type { Jeu } from '../etat';
 import { trajetDEtape, voyageursDuHeros } from '../voyageursDuTrajet';
@@ -43,7 +44,7 @@ export type DeferredUpkeepTest = {
    *  entre dans la CLÉ de bande (`noyau/nightBands`) : sans lui, ces 3 jets seraient 3 rangées de
    *  même id dans une seule fenêtre — injoignables. */
   day: number;
-  meta?: Record<string, unknown>; // p.ex. { diseaseName, opsEchec: GameOp[] } — porté tel quel jusqu'à l'applier
+  meta?: MetaDeLEntretien;
   /** Contexte du Test (`CascadeStepCore.contexte`). */
   contexte?: ContexteDeTest;
 } & (LigneMontee & {
@@ -109,8 +110,8 @@ export function enfilerLEntretien(get: Get, set: Set, etapes: readonly BuiltCasc
  *  finit sans son Test (`finitHorsDeSaRegion`). MyEdO/game#5803 ; Lustria 79 l.126 */
 export function differe(get: Get, set: Set, h: Combatant, d: number, onDeferTest: (t: DeferredUpkeepTest) => void, cat: Catalogue): UpkeepDeferTest {
   return (spec, minute) => {
-    if ((spec.kind === 'epreuve-de-maladie' || spec.kind === 'maladie-fin-de-duree') && finitHorsDeSaRegion(get(), h.id, String(spec.meta?.diseaseName))) {
-      const lignes = lignesDEntretien(cureDiseases(h, 1, String(spec.meta?.diseaseName), undefined, cat), h.id);
+    if ((spec.kind === 'epreuve-de-maladie' || spec.kind === 'maladie-fin-de-duree') && finitHorsDeSaRegion(get(), h.id, garanti(spec.meta?.diseaseName, spec.kind, 'maladie'))) {
+      const lignes = lignesDEntretien(cureDiseases(h, 1, garanti(spec.meta?.diseaseName, spec.kind, 'maladie'), undefined, cat), h.id);
       set(touchActors(get()));
       ecrireLesLignes(get, lignes);
       garderPourLeBilan(set, lignes);

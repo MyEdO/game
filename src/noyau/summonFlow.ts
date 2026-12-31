@@ -158,7 +158,7 @@ export function prendrePart(battle: BattleState, corps: Combatant[]): void {
  *  L'invocation et l'outillage de recette l'appellent. */
 export function inscrireEnBataille(battle: BattleState, c: Combatant, apresId: string): void {
   // `baseOrder` peut être LE MÊME tableau que `order` en début de combat : dédoublé, sinon les deux insertions
-  // frapperaient le même tableau et l'id y serait DEUX fois (doublon dans l'initiative → clés React en double).
+  // frapperaient le même tableau et l'id y serait DEUX fois (doublon dans l'initiative).
   if (!battle.baseOrder || battle.baseOrder === battle.order) battle.baseOrder = [...battle.order];
   prendrePart(battle, [c]);
   insertAfter(battle.baseOrder, apresId, c.id);

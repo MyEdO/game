@@ -34,7 +34,7 @@ import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { appliquerOpDuNavire, coqueReprise } from './navireOps';
 import { tablesTirees } from './partyFlow';
 import type { CascadeStep } from './pendings/cascade';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import { choiceStep, dieStep, idDansLaSequence, monoStep, participantsDuJet, stepPrecision, tableStep } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import { tableDeLocalisationDeNavire } from './tablesDeLocalisation';

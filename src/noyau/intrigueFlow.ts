@@ -43,7 +43,7 @@ import { objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif'
 import { pnjAuPreset } from './monde/sceneNpc';
 import { ouvrirLesNaissancesPuis } from './naissances';
 import type { PendingCascade } from './pendings/cascade';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import type { Cloture } from './pendings/cloture';
 import { jouerLaRangee } from './rangeesDeTable';
 import { choiceStep, dieStep, idDansLaSequence, monoStep, openSequence, sourceAuxFaces, stepDetail, tableStep } from './rollSeam';

@@ -59,7 +59,7 @@ import { estLeNavireDeCampagne, perdreLesPieces, piecesABord } from './monde/coq
 import { brulerHorsDuRound, fixerLUsureDuMateriel } from './incendieDeCoque';
 import { appliquerOpDuNavire, navireVise, viderLaCaleHorsBataille } from './navireOps';
 import type { CascadeStep } from './pendings/cascade';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import type { DeviationCtx } from './pendings/critique';
 import { jouerLesVictimes, subirUnProbleme } from './problemeDeVehicule';
 import { anonymesDuNavire, membreDuBord, membresExposes, rangsTires } from './shipCrew';

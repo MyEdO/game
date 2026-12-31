@@ -3,7 +3,7 @@
  * d'enveloppe `maison: '<raison>'`.
  *
  * MOTIF MESURÉ : `source` est la réf de source `{book, page}` du dépôt (`sourceRefSchema`,
- * `src/data/schemas/grammaire/valeurs.ts`). `src/data/schemas/defs/axes.ts` y posait un `z.literal('maison')` —
+ * `src/data/schemas/grammaire/`). `src/data/schemas/defs/regles/axes.ts` y posait un `z.literal('maison')` —
  * même NOM de champ, type incompatible : les 9 entrées d'`axes.json` sont les SEULES du dépôt dont
  * `source` est une chaîne (mesuré à toute profondeur sur `src/data/*.json`, 9/9). Tout lecteur
  * générique de provenance (`citedEntriesOf`, `citedEntries`, `isCitedItem`) attend un objet : la
@@ -11,7 +11,7 @@
  * cette classe de provenance (`isCitedItem`, `citationCoverage.mjs`, la compte comme citation). `axes` reste
  * HORS `SANS_LIVRE` : chaque entrée y déclare sa provenance, elle n'en est pas dispensée.
  *
- * RAISON POSÉE — recopiée VERBATIM du def qui la portait déjà (`src/data/schemas/defs/axes.ts`,
+ * RAISON POSÉE — recopiée VERBATIM du def qui la portait déjà (`src/data/schemas/defs/regles/axes.ts`,
  * commentaire du champ `source`) ; aucune raison n'est rédigée ici.
  *
  * ENTRÉES : `src/data/axes.json` (la seule donnée lue et écrite).
@@ -30,7 +30,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const CIBLE = path.join(ROOT, 'src/data/axes.json');
 
-/** VERBATIM du commentaire du champ `source` de `src/data/schemas/defs/axes.ts`. */
+/** VERBATIM du commentaire du champ `source` de `src/data/schemas/defs/regles/axes.ts`. */
 const RAISON = 'Mécanique maison — aucune page RAW à citer (le RAW ne connaît pas cet axe). #409';
 
 const brut = fs.readFileSync(CIBLE, 'utf8');

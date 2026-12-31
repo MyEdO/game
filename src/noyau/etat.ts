@@ -83,7 +83,7 @@ import type { ChefsDuLieu, EffectifDuLieu } from '../data/schemas/grammaire/effe
 import type { HommeDuLieu, PosteDuLieu } from '../engine/effectifs';
 
 /** Source unique des écrans valides — `Ecran` en dérive (`typeof SCREENS[number]`) : un id absent
- *  ici échoue à la garde DEV `__wfrp.screen` (state/devtools.ts) au lieu de router silencieusement
+ *  ici échoue à la garde DEV `__wfrp.screen` au lieu de router silencieusement
  *  vers un écran blanc (#211). */
 export const SCREENS = ['menu', 'party', 'creator', 'campaign', 'editor', 'test', 'interlude', 'coop', 'compendium', 'massBattle', 'gallery', 'webglSpike'] as const;
 export type Ecran = typeof SCREENS[number];
@@ -744,7 +744,7 @@ export interface Compagnie {
    *  `avecLaPosition`. DSLF 104 l.7 ; MyEdO/game#7467 */
   readonly cachee?: true;
   /** Absent : la compagnie n'assiège pas la place de sa position. La minute où elle a mis le siège : posée à son entrée ou à la clôture du tour
-   *  (`noyau/siege.ts`), retirée par `avecLaPosition` ou à la clôture qui ne la trouve plus devant une garde à combattre. AA 21 l.261 ; MyEdO/game#7708 */
+   * , retirée par `avecLaPosition` ou à la clôture qui ne la trouve plus devant une garde à combattre. AA 21 l.261 ; MyEdO/game#7708 */
   readonly assiege?: number;
   /** Absent : aucune place approchée. La minute de sa dernière tentative de repérer ou d'infiltrer chaque lieu (`noyau/approches.ts`). ADE II 28 l.11 ;
    *  MyEdO/game#7710 */

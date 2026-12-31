@@ -361,7 +361,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
    *  de l'étape à SA fiche (Codex « Symptômes ») au lieu de l'intro du chapitre des maladies. */
   it('tickDisease(defer) : chaque Test différé porte le SYMPTÔME joué dans son meta', () => {
     const c = sick({ diseases: [contracter('infection-de-test', seq([]), { incubation: 'instant', duration: enJours(1) })!] });
-    const specs: { kind: string; meta?: Record<string, unknown> }[] = [];
+    const specs: Parameters<UpkeepDeferTest>[0][] = [];
     avancer(c, MINUTES_PER_DAY, seq([]), (spec) => specs.push(spec));
     const bySymptom = Object.fromEntries(specs.map((s) => [s.kind, s.meta?.symptom]));
     expect(bySymptom['maladie-test-quotidien'], 'le cycle quotidien nomme SON symptôme').toBe('blesse');
@@ -589,10 +589,10 @@ describe('MSRC 55 — Vers de carie : phase active PERSISTANTE (dégénérescenc
 
   it('rollTable du symptôme (échec + DR négatif) : Initiative rongée … jusqu’à la Mort', () => {
     const c = fullSick({ diseases: [contracter('vers-de-test', seq([]), { incubation: 'instant' })!] });
-    const steps: { meta?: Record<string, unknown> }[] = [];
-    const defer = (s: { meta?: Record<string, unknown> }) => steps.push(s);
+    const steps: Parameters<UpkeepDeferTest>[0][] = [];
+    const defer: UpkeepDeferTest = (s) => steps.push(s);
     for (let d = 0; d < 8; d++) avancer(c, MINUTES_PER_DAY, seq([]), defer);
-    const table = steps.map((s) => s.meta?.opsEchec).find((o): o is import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp[] => Array.isArray(o) && o[0]?.op === 'rollTable')!;
+    const table = steps.map((s) => s.meta?.opsEchec).find((o) => o?.[0]?.op === 'rollTable')!;
     const dead = fullSick();
     opsAuxDes(dead, table, { auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(-3), catalogue }, deFixe(10)); // d10=10 + |DR −3| = 13 → Mort
     expect(dead.dead).toBe(true);

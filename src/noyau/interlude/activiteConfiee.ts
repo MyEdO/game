@@ -10,7 +10,7 @@ import { runFlow } from '../effets/effets';
 import { tirerEnSecret } from '../testSansFenetre';
 import { designeGaranti, rollLine } from '../ligneDeJet';
 import type { CascadeStep } from '../pendings/cascade';
-import type { CascadeStepMeta } from '../pendings/etape';
+import type { CascadeStepMeta } from '../pendings/metaDEtape';
 import type { Cloture } from '../pendings/cloture';
 import { pnjSansCase } from '../monde/spawn';
 import { ouvrirLesNaissancesPuis } from '../naissances';

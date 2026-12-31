@@ -64,7 +64,7 @@ import { issueDeLEtape } from './combat/triggeredTest';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { CascadeRoll, CascadeSecondRead, CascadeStep } from './pendings/cascade';
 import { secondeLecture } from './testCombine';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import type { OpposedFreeze } from './pendings/gels';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { inanimateCombatant } from '../engine/inanimate';

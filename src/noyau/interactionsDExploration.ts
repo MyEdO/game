@@ -416,7 +416,7 @@ export function offresDeCommerceDeScene(s: JeuDExploration): { id: string; libel
 
 /**
  * Ce que joue un clic d'EXPLORATION sur la case `tuile`, où l'hôte a résolu l'entité `entiteId` sous son pointeur
- * (`stage/geste.ts:entiteDuGeste`) : l'homologue hors combat d'`intentionDuClicDeCase` (`combatOrParty.ts`). Chaque
+ * (`entiteDuGeste`, `hotes/immersion/geste.ts`) : l'homologue hors combat d'`intentionDuClicDeCase` (`combatOrParty.ts`). Chaque
  * variante nomme les verbes que l'hôte joue : `interagir` → `interagirAvecLEntite` ; `jouer` → `jouerAction` ; `rejoindre`
  * → `poserLInteraction(pending)` puis la marche du `plan` ; `marcher` → la marche du `plan` ; `refus` → `refuserGeste` :
  * le figurant qui n'a rien à dire, le décor sans usage, la case qu'aucun chemin n'atteint (et son étage dans une scène

@@ -33,7 +33,7 @@ import {
   sceneMetresPerTile,
 } from '../../geometry/grid';
 import { aretesA } from './wallIndex';
-import { terrainHorsGrille, terrainOpaque } from './terrain';
+import { estDeLaCoque, terrainHorsGrille, terrainOpaque } from './terrain';
 import { caseDansGrille, grilleDesMasses, grilleDesPlanchers, regardSurLaGrille, type Occ } from './opacite';
 import { etendueDeLArete } from './aretes';
 import { memoByRefDeps } from './sceneMemo';
@@ -152,6 +152,17 @@ function sommetDeLArete(scene: Scene, seg: WallSeg, { pied, hauteurM }: ReturnTy
   return sommet;
 }
 
+/** Le premier pont (m) au-dessus de la coque (`estDeLaCoque`) de la colonne (x, y), `-Infinity` sans coque. */
+function premierPontSurLaCoque(scene: Scene, x: number, y: number, cat: Catalogue): number {
+  let coque = false, pont = Infinity;
+  for (const { z } of scene.layers) {
+    if (!plancherPresent(scene, x, y, z, cat)) continue;
+    if (estDeLaCoque(tileAt(scene, x, y, z, cat), cat)) coque = true;
+    else pont = Math.min(pont, heightAt(scene, x, y, z));
+  }
+  return coque && pont < Infinity ? pont : -Infinity;
+}
+
 function compilerLOpacite(scene: Scene, cat: Catalogue): Occ {
   const walls = new Set<string>();
   const aretes: Occ['aretes'] = new Map();
@@ -164,12 +175,13 @@ function compilerLOpacite(scene: Scene, cat: Catalogue): Occ {
   }
   const masses = grilleDesMasses(scene, cat);
   const plusBasse = Math.min(...scene.layers.map((l) => l.z));
-  const sols = new Float64Array(masses.w * masses.h);
+  const sols = new Float64Array(masses.w * masses.h), pleins = new Float64Array(masses.w * masses.h);
   for (let i = 0; i < sols.length; i++) {
     const x = i % masses.w, y = Math.floor(i / masses.w);
     sols[i] = plancherPresent(scene, x, y, plusBasse, cat) ? heightAt(scene, x, y, plusBasse) : -Infinity;
+    pleins[i] = Math.max(sols[i], premierPontSurLaCoque(scene, x, y, cat));
   }
-  return { ...masses, walls, aretes, planchers: grilleDesPlanchers(scene, cat), sols };
+  return { ...masses, walls, aretes, planchers: grilleDesPlanchers(scene, cat), sols, pleins };
 }
 
 const opaciteRetenue = memoByRefDeps<Scene, Occ>();

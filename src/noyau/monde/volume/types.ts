@@ -66,7 +66,7 @@ export interface ElStates {
 }
 
 export interface ElBase {
-  /** Clé STABLE d'identité MONDE (`floor:x,y,z`…) — clé React/DOM, survit aux frames et rotations. */
+  /** Clé STABLE d'identité MONDE (`floor:x,y,z`…) — survit aux frames et rotations. */
   key: string;
   /** Case d'ancrage. `z` = INDEX DE COUCHE (tri de profondeur), découplé de la hauteur métrique. */
   cell: { x: number; y: number; z: number };

@@ -148,7 +148,7 @@ export const systeme = {
   'store.cargoRaidBroken': 'le convoi est enfoncé',
   'store.leConvoi': 'Le convoi',
   'store.forceDoorTitle': 'Enfoncer la porte',
-  // ── #1318 V8c₄ — COOP EN LIGNE (`state/netFlow.ts`, `coop.*` — le namespace du salon, déjà posé).
+  // ── #1318 V8c₄ — COOP EN LIGNE (`coop.*` — le namespace du salon, déjà posé).
   'coop.hote.lienPerdu': 'Connexion au service coop perdue — session terminée.',
   'coop.relais.refusee': 'Connexion refusée.',
   'coop.alreadyInSession': 'Déjà en session.',
@@ -168,7 +168,7 @@ export const systeme = {
   'coop.table.siegeFerme': 'Ce joueur n’est plus à la table.',
   'coop.participant.local': 'Joueur de la partie solo',
   'coop.participant.offre': 'Participant {id} · {nom}',
-  // ── #1318 V8c₅ — RACCOURCIS CLAVIER (`state/clavier/keybindings.ts`, `key.*`) : sections et libellés de
+  // ── #1318 V8c₅ — RACCOURCIS CLAVIER (`key.*`) : sections et libellés de
   // l'écran Options (remap), plus les noms de touches lisibles. Le registre porte des CLÉS
   // (`labelKey`), résolues à l'AFFICHAGE — le tableau est construit au chargement du module.
   'raccourci.section.subjectif': 'Vue subjective (POV)',

@@ -36,7 +36,7 @@ import type {
   SeuilVerdict,
   CascadeDeResult,
 } from './pendings/cascade';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import type { IncantationDue } from './pendings/incantation';
 import type { RevealEntry, PendingDeviation, PendingCritSeverity } from './pendings/critique';
 import type { PendingBladeTrap, PendingMiscastStep, PendingMutationStep, PendingDeuxJets } from './pendings/incident';

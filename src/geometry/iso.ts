@@ -66,13 +66,13 @@ export interface Dims {
    *  Présent ⇒ la projection tourne librement autour du CENTRE de la grille et `rot`/`edge` ne
    *  décident plus rien de l'écran ; absent ⇒ crans (`rot`/`edge`), la voie affine, inchangée.
    *  L'edge-on y est le losange à `+45` : `edge(d) = iso(R(45°)·d)` (EDGE_W/EDGE_H = TW/TH·√½), donc
-   *  les huit crans de production sont des lacets de cette MÊME famille — cf. `lacet-continu.test.ts`. */
+   *  les huit crans de production sont des lacets de cette MÊME famille. */
   yawDeg?: number;
 }
 
 /** Famille de projection : losange 2.5D, « de face » (edge-on, 3D conservée), dessus plat. Mêmes trois
  *  familles pour les trois voies qui la consomment : la géométrie, les caméras du monde volumique
- *  (`backends/webgl/cameras.ts`) et la pose de stage (`stage/projection.ts`) — UN type, aucun alias. */
+ *  et la pose de stage — UN type, aucun alias. */
 export type ProjKind = 'iso' | 'edge' | 'top';
 
 /** Pas écran (sx, sy) d'une tuile en projection AXIS-ALIGNÉE — carré 'top' (CELL) ou « de face » edge-on
@@ -90,7 +90,7 @@ function axisStep(dims: Dims): { sx: number; sy: number } | null {
 
 /** Rotation d'un offset de grille par un lacet en degrés. Un multiple de 90° emprunte le quart de tour
  *  ENTIER (aucun résidu de trigonométrie : les crans restent au pixel de la projection crantée) — même
- *  politique que `rightTiles` (`backends/webgl/cameras.ts`). */
+ *  politique que `rightTiles`. */
 export function rotOffset(yawDeg: number, d: { x: number; y: number }): { x: number; y: number } {
   const quarts = yawDeg / 90;
   if (Number.isInteger(quarts)) {
@@ -131,8 +131,7 @@ function freePivot(dims: Dims): { x: number; y: number } {
 }
 
 /** ANCRAGE ÉCRAN du pivot sous lacet libre : sa position CRANTÉE en losange, la même aux quatre crans
- *  (`originX` compense exactement le quart de tour : `cx = TW/4·(w+h)` — mesuré au cran par
- *  `lacet-continu.test.ts`). C'est ce qui fait tourner le monde AUTOUR de son centre au lieu de le
+ *  (`originX` compense exactement le quart de tour : `cx = TW/4·(w+h)`). C'est ce qui fait tourner le monde AUTOUR de son centre au lieu de le
  *  faire dériver avec la boîte englobante. */
 function freeOrigin(dims: Dims): { cx: number; cy: number } {
   const p = freePivot(dims);
@@ -277,7 +276,7 @@ export function screenToTileF(px: number, py: number, dims: Dims, z = 0): { x: n
 }
 
 /** Les 4 sommets (et le centre) d'une tuile — source unique de la géométrie, partagée par
- *  diamondPath et le raccord d'arêtes (ground.ts). Losange (TW/TH) en iso ; carré (CELL) en
+ *  diamondPath et le raccord d'arêtes. Losange (TW/TH) en iso ; carré (CELL) en
  *  vue du dessus, où top=NO, right=NE, bot=SE, left=SO (l'ordre compose avec groundTile/diamondPath).
  *  Sous lacet LIBRE les quatre sommets sont les COINS DE GRILLE (`±0.5`) projetés — ce qui rend
  *  exactement les demi-diagonales ci-dessous à chaque cran, et fait tourner le losange avec la vue. */

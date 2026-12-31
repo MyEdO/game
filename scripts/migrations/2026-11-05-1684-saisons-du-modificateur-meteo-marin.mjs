@@ -1,6 +1,6 @@
 /**
  * Migration #1684 (#1463) — le MODIFICATEUR SAISONNIER de la météo marine (MDG 13 l.164-166) compose la
- * valeur par saison de la grammaire (`parSaison`, `src/data/schemas/grammaire/valeurs.ts`) au lieu de
+ * valeur par saison de la grammaire (`parSaison`, `src/data/schemas/grammaire/`) au lieu de
  * redéclarer ses quatre colonnes :
  *
  *   `sea-weather.json › seasonMod.{printemps,ete,automne,hiver}`  →  `seasonMod.saisons.{…}`

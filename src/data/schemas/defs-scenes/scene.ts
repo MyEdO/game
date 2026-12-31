@@ -111,7 +111,7 @@ import { contourDuNiveau } from '../../../geometry/contour';
 import { sceneMetresPerTile } from '../../../geometry/grid';
 import { PARTS_RELIEF } from '../materials.types';
 
-/** Un terrain est un id de catalogue (cf. src/noyau/monde/terrain.ts). L'intersection vide garde l'alias
+/** Un terrain est un id de catalogue (cf. `src/noyau/monde/terrain/`). L'intersection vide garde l'alias
  *  VISIBLE au checker (type contextuel d'un littéral) sans rien refuser à `string` (#1789). */
 export type Terrain = string & {};
 

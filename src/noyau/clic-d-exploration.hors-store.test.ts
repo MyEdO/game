@@ -1,6 +1,6 @@
 /**
  * LE CLIC D'EXPLORATION au noyau (#3059) : `intentionDuClicDExploration` rend ce que joue un clic hors combat, branche par
- * branche, sur l'état du banc ; l'hôte n'en traduit que le pointeur et la marche (`stage/useStagePointer.ts:performClick`).
+ * branche, sur l'état du banc ; l'hôte n'en traduit que le pointeur et la marche.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';

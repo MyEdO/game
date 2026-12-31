@@ -54,7 +54,7 @@ import { actorIn, coqueParId, equipageApte } from './monde/combatants';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { navireVise } from './navireOps';
 import { WORLD_STEP_OWNER, type CascadeStep } from './pendings/cascade';
-import { type CascadeStepMeta } from './pendings/etape';
+import { type CascadeStepMeta } from './pendings/metaDEtape';
 import { type Suite } from './pendings/cloture';
 import { progresDeLEtape } from './progresEtendu';
 import { refusAQuai } from './portFlow';

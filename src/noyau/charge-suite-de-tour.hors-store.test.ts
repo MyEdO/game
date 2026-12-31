@@ -112,7 +112,7 @@ function fermerLaFenetreNeutre(): void {
   avanceEtapeCascade(g);
 }
 
-/** Le joueur remet l'Auto-combat (effet de la préférence de cadence, `state/preferences.ts`). */
+/** Le joueur remet l'Auto-combat (effet de la préférence de cadence, `src/hote/preferences.ts`). */
 function remettreLAutoCombat(): void {
   setCadence('auto');
   g().reprendreLaCadence();

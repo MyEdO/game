@@ -103,7 +103,7 @@ export function entiteQuiArrete(sc: Scene, tile: Pt, connue: (e: SceneEntity) =>
 }
 
 /** Case d'ARRIVÉE qu'un clic/survol sur `tile` enverrait au groupe en EXPLORATION — SOURCE UNIQUE
- *  partagée par l'aperçu de chemin (IsoStage `explorePath`) et le clic (`performClick`), pour qu'ils
+ *  partagée par l'aperçu de chemin et le clic de l'hôte, pour qu'ils
  *  ne divergent jamais (la divergence = le bug « le chemin ne s'affiche pas au survol d'un objet »).
  *
  *  `null` = aucune marche : interaction sur place (on est déjà à côté), badaud déjà adjacent, ou aucune

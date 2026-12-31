@@ -1,7 +1,8 @@
 /**
  * Les armes des pions, chacune dessinée debout : le poing qui la tient à l'origine, sa pointe vers le haut.
  */
-import type { ObjetPorteDessine, TeteDessinee } from '../../src/hote/projection';
+import type { ObjetPorteDessine } from '../../src/hote/objetPorte';
+import type { TeteDessinee } from '../../src/hote/projection';
 import { assombrir, BRONZE, C, cerne, ENCRE, p, rond, trait } from './trace';
 
 /** La facture des armes d'une race de rendu (`raceAppearance`), l'ordinaire sans elle. */

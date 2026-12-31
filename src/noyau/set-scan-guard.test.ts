@@ -4,7 +4,7 @@ import { runSetScan } from '../../scripts/guards/lib/setScan.mjs';
 
 /**
  * Garde-fou « set() bruts des flows » (#321 lentille 3, cliquet baseline patron `scripts/guards/lib/`) :
- * fige l'AGRÉGAT des `set({...})` de `src/state/*.ts` (hors `store.ts`) et de `src/noyau/**` (hors `stateFields.ts`),
+ * fige l'AGRÉGAT des `set({...})` de `src/noyau/**` (hors `stateFields.ts`),
  * et celui des `set()` qui réinitialisent un champ `STATE_FIELDS` (pending*) DIRECTEMENT, hors `...resetFields(...)`.
  * MESURE globale, PAS un verrou par fichier : la majorité de ces sites sont des fermetures de modale LÉGITIMES (chaque
  * flow ferme sa propre pending) ; ce cliquet borne la CROISSANCE non revue.
@@ -16,11 +16,11 @@ const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const BASELINE = { totalCalls: 953, totalAdHocResets: 255 };
 
 describe('garde-fou set() bruts des flows (agrégat)', () => {
-  it("le nombre total de set() littéraux détectés dans src/state/*.ts et src/noyau/** ne dépasse pas la baseline", () => {
+  it("le nombre total de set() littéraux détectés dans src/noyau/** ne dépasse pas la baseline", () => {
     const { totalCalls } = runSetScan(ROOT);
     expect(
       totalCalls,
-      `Croissance des set() de src/state/*.ts et src/noyau/** (${BASELINE.totalCalls} → ${totalCalls}) — revoir le nouveau flux puis AJUSTER la baseline de ce test si légitime`,
+      `Croissance des set() de src/noyau/** (${BASELINE.totalCalls} → ${totalCalls}) — revoir le nouveau flux puis AJUSTER la baseline de ce test si légitime`,
     ).toBeLessThanOrEqual(BASELINE.totalCalls);
   });
 

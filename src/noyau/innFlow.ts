@@ -18,7 +18,7 @@ import type { Compagnie, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import { hebergementsDuLieu, refusDuService, refusDuServiceFerme } from './lieuFlow';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import { refuserGeste } from './refusVisible';
 import { openPartyTest } from './rollSeam';
 import { aQuoiApprendre, entendreUneRumeur } from './rumeursFlow';

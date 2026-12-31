@@ -4,7 +4,7 @@ import type { Jeu } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { CoupDeTouche, ToucheSansJet, RebondDeChaine } from '../pendings/critique';
 import type { PendingMiscastStep } from '../pendings/incident';
-import type { CascadeStepMeta } from '../pendings/etape';
+import type { CascadeStepMeta } from '../pendings/metaDEtape';
 import type { EffetDuCoup } from '../pendings/suiteDuCoup';
 import type { SortSurLaCible, ToucheDeProjectile, LancerDuSort, SortJoue } from '../pendings/coup';
 import type { ContactDuSort } from '../pendings/incantation';

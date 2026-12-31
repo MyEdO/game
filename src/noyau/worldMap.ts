@@ -1212,7 +1212,7 @@ export function refusDeForme(cause: CauseDeRefus, chemin: readonly (string | num
   return new ProjetRefuse(cause, [{ chemin, lieu: lieuDe(projetSchema, undefined, chemin, cat), message: faute, code: cause }], `Projet invalide : ${faute}.`);
 }
 
-/** Une scène persistée HORS de son projet (filet de crash de l'éditeur, `editorAutosave.ts`), PROUVÉE
+/** Une scène persistée HORS de son projet (filet de crash de l'éditeur), PROUVÉE
  *  par la porte de `parseProject` (`validerFormeVivante`, sur `sceneSchema`), puis `normalizeScene`. Les
  *  FK intra-document de `projetSchema` (`entity.presetId` → `narratif.presetsPnj`, références narratives
  *  des Effects) restent à la porte du projet : une scène seule n'a pas de narratif. Ce qui suit la porte

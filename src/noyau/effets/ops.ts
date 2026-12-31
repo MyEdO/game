@@ -6,7 +6,7 @@ import { appliquerJusquAuSol, crochetDuSol } from '../objetsAuSol';
 import type { Get, Set as SetFn } from '../flowTypes';
 import { tablesPosees } from '../tablesPosees';
 import type { CascadeStep } from '../pendings/cascade';
-import type { CascadeStepMeta } from '../pendings/etape';
+import type { CascadeStepMeta } from '../pendings/metaDEtape';
 import type { ClotureALier, OpsCtxPorte, Suite } from '../pendings/cloture';
 import type { Combatant, ShipPoste } from '../../engine/types';
 import { gelerOpsCtx, type OpsCtx } from '../../engine/ops/contexte';

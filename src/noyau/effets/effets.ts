@@ -17,7 +17,7 @@ import { avecLeDepart } from '../generateur';
 import { etablissementEcrit, majLieu } from '../worldMapEdit';
 import { tableTotale } from '../../lib/tableTotale';
 import { tablesPosees } from '../tablesPosees';
-import type { CascadeStepMeta } from '../pendings/etape';
+import type { CascadeStepMeta } from '../pendings/metaDEtape';
 import type { Suite } from '../pendings/cloture';
 import type { ScheduledEffect } from '../pendings/echeances';
 import type { PorteurDuFlow } from '../pendings/dialogue';

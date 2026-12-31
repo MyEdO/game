@@ -61,7 +61,7 @@ export const etapeDuTemps = (id: string, porteurId: string, temps: Pick<DeDuTemp
 export const etapeDuDestinDeMaladie = (id: string, porteurId: string, offre: Pick<OffreDuDestin, 'label' | 'meta'>, meta: { day?: number; differeLaSuite?: true }, cat: Catalogue): BuiltCascadeStep | undefined =>
   etapeDuDestin({
     id, kind: 'destin-de-maladie', actorId: porteurId, icon: 'medical/infection', label: dataLabel(offre.label),
-    stakeRule: { category: 'maladies', id: String(offre.meta?.diseaseName) }, meta: { ...offre.meta, ...meta, horsOrdres: true },
+    stakeRule: { category: 'maladies', id: garanti(offre.meta?.diseaseName, id, 'maladie') }, meta: { ...offre.meta, ...meta, horsOrdres: true },
   }, cat);
 
 /** L'étape de ce que la maladie de `porteurId` attend (`OuvreurDeTemps`). */

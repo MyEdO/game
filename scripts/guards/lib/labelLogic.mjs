@@ -216,7 +216,7 @@ const DOM_VOCAB_FIELDS = new Set(['key', 'code', 'tagName']);
  *  registres et par `slugId`. Une MAJUSCULE INITIALE, un ACCENT ou une ESPACE ne peuvent donc pas
  *  appartenir à un id : c'est du libellé. Le critère est structurel (forme du texte), pas une liste.
  *  Deux formes de CODE échappent au critère, par leur forme aussi : le NOM d'un type d'erreur
- *  (`'AbortError'` de `DOMException.name`, `fsPersist.ts` — un identifiant en casse de chameau fini
+ *  (`'AbortError'` de `DOMException.name` — un identifiant en casse de chameau fini
  *  par `Error`, vocabulaire des normes ECMAScript/WebIDL), et un jeton de grammaire entre accolades
  *  (`'{clé}'`, segment de chemin de `src/data/schemas/grammaire/descente.ts`). Toute AUTRE casse de
  *  chameau reste un libellé candidat : `'InfMoyenne'` (`HarvestSize`) en est un.
@@ -727,7 +727,7 @@ export function collectIdParamFunctions(contenu) {
  *  `collectIdParamFunctions`, paramètre `id` ou pas) — sert à détecter le SHADOWING local d'un nom
  *  global court (`toggle`, `set`…) : un fichier qui déclare SA PROPRE fonction homonyme sans paramètre
  *  `id` masque, pour SES appels, l'entrée globale sans rapport d'un autre fichier (#142 LOT 5, faux
- *  positif constaté : `CharacterCreator.tsx` déclare sa PROPRE `toggle(label)` — son appel
+ *  positif constaté : un écran déclare sa PROPRE `toggle(label)` — son appel
  *  `toggle(s.label)` vise la locale, pas un homonyme à paramètre `id` d'un autre fichier).
  * @param {string} contenu @returns {Set<string>} */
 export function collectDeclaredNames(contenu) {
@@ -742,12 +742,9 @@ export function collectDeclaredNames(contenu) {
  *  `set` SEUL — désactiver toute la liste (blacklist vidée) produit 5 faux positifs sur le corpus réel,
  *  TOUS dus à `set` (`set((s) => …)` du store Zustand ×3, `teamOf.set(x.label, …)`/`m.set(all[i].label, …)`
  *  = Map ×2) ; aucun autre nom (`has`/`get`/`delete`/`add`/`push`/`toggle`…) n'en produit UN SEUL. Élargir
- *  au-delà de `set` AVEUGLE en retour de vraies déclarations à paramètre `id` (mesuré, LOT 6bis) :
- *  `crewedWeapon.ts has(#0)`, `devtools.ts find(#0)`, `validateScene.ts add(#2)`,
- *  `quadSkeleton.ts set(#0)`.
- *  `set` reste blacklisté malgré ce coût (`quadSkeleton.ts` aveuglé) car SANS information de TYPE, rien
- *  ne distingue structurellement `teamOf.set(x.label, …)` (Map, hors sujet) de `quadSkeleton.ts`
- *  `set(id)` (déclaration réelle) — même receveur inconnu. */
+ *  au-delà de `set` AVEUGLE en retour de vraies déclarations à paramètre `id`. `set` reste blacklisté malgré ce coût, car
+ *  SANS information de TYPE, rien ne distingue structurellement `teamOf.set(x.label, …)` (Map, hors sujet) d'une
+ *  déclaration `set(id)` : même receveur inconnu. */
 const COLLECTION_METHOD_NAMES = new Set(['set']);
 
 /** L'argument (déjà découpé) désigne-t-il un `.label`, MODULO les enrobages qui ne changent pas
@@ -1140,7 +1137,7 @@ export function scanLabelResolverCalls(relPath, contenu, resolverNames, sourceFi
 //     discriminant de `switch`, premier argument de `includes`/`indexOf`/`lastIndexOf`/`has`/`get`/
 //     `set`/`delete`, receveur de `includes`/`startsWith`/`endsWith`/`match`/`search`, argument de
 //     `RegExp#test`, première case d'une paire `[f(), …]` d'un `new Map(…)`/`Object.fromEntries(…)`.
-//     HORS DU VOLET : l'attribut JSX `key=` — identité de RENDU React (réconciliation d'une liste), pas
+//     HORS DU VOLET : l'attribut JSX `key=` — identité de RENDU d'une liste, pas
 //     logique métier : aucun comportement n'en dépend.
 // (c) Une fonction exportée de `src/data/**` qui lit `.label` et rend `string` — DÉCLARÉ, ou INFÉRÉ faute
 //     de type de retour — est refusée : la face d'affichage neuve naît `PlayerText`, donc visible de (b) ;

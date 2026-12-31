@@ -761,7 +761,7 @@ export function retenuParLaPeur(
     ligne: { test: { ...test, contexte: 'psych', psych: PSY.peur, psychGroups: groupesDesSources({ battle, sources }, craintes.map((s) => s.id), cat) } }, difficulty: test.difficulty,
     contexte: 'psych', // ADE II 34 l.11
     stake: stakeRef('flux', 'approche-test', undefined, cat),
-    meta: { source: { kind: 'psychologie', id: PSY.peur }, sourcePsy: feared.id, ...geste, ...(intent.intentionId ? { intentionId: intent.intentionId } : {}) },
+    meta: { source: { kind: 'psychologie', id: PSY.peur }, ...geste, ...(intent.intentionId ? { intentionId: intent.intentionId } : {}) },
     annulable: {},
   }, cat);
   set({ battle: { ...battle, preview: null } });

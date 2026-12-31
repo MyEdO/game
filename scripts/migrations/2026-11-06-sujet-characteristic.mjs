@@ -1,6 +1,6 @@
 /**
  * Migration #3012 (#1463, L4 « Test ») — le SUJET d'un Test se nomme `characteristic`, la graphie de
- * `sujetDuJetSchema` (`src/data/schemas/grammaire/mecanique.ts`), jamais `char`.
+ * `sujetDuJetSchema` (`src/data/schemas/grammaire/`), jamais `char`.
  *
  * GESTE, par porteur de `CIBLES` : la clé `char` devient `characteristic`, à son rang (les autres clés
  * gardent le leur). Porteurs : `talents.json › [].test.matches[]`, `spells.json › [].opposed`,

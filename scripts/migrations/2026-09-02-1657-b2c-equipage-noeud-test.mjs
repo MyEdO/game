@@ -11,7 +11,7 @@
  *    `{kind:'test', test:{skill|characteristic, difficulty}, success:{kind:'seq',steps:[]},
  *    fail:{kind:'do', effect:{type:'ops', ops:<onFail>, on:'target'}}}` ;
  *  · `char` devient `characteristic` : ce n'est pas un renommage de clé, c'est la clé que porte la
- *    forme canonique `flowTestSchema` (`grammaire/mecanique.ts`) que la rangée ADOPTE — les deux
+ *    forme canonique `flowTestSchema` (`src/data/schemas/grammaire/`) que la rangée ADOPTE — les deux
  *    fichiers en sortent avec ZÉRO `char` (aucun état mixte, cf. #1658) ;
  *  · une rangée SANS jet n'est pas une épreuve (MSRC 07 l.82, « les échardes infligent +5 Dégâts aux
  *    rameurs » — aucun Test appelé) : son `onFail` (nom menteur) devient `ops`, la liste de `GameOp`
