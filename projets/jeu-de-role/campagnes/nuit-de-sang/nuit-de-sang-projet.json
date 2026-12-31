@@ -5,7 +5,7 @@
  "icon": "scenario/voyage",
  "desc": "Une tempête surprend le groupe sur une route de forêt. Au bout, une auberge éclairée, dont les hôtes ne s’attendaient pas à recevoir.",
  "versionContenu": 1,
- "maison": "présentation rédigée pour le jeu, adaptée de NDS 03 l.7-9 · NDS 06 l.5-21",
+ "maison": "présentation rédigée pour le jeu",
  "narratif": {
   "affaires": [],
   "indices": [],
@@ -1032,8 +1032,7 @@
    "pitch": "La pluie tombe à torrents d'épais nuages noirs ronflants. Des éclairs fendent le ciel et, au loin, le cri strident d'une créature inconnue couvre le vacarme de l'orage. C'est l'une de ces nuits où il vaut mieux rester à l'intérieur. Qui sait ce qui se dissimule sous les arbres sombres des forêts de l'Empire ?",
    "source": {
     "book": "nuit-de-sang",
-    "page": 3,
-    "note": "NDS 03 l.9"
+    "page": 3
    }
   },
   "ecartes": [
@@ -3498,6 +3497,23 @@
               "page": 4,
               "note": "NDS 06 l.7"
              }
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "deplacerCompagnie",
+               "vers": {
+                "lieu": {
+                 "id": "homme-a-la-capuche"
+                }
+               }
+              }
+             ]
             }
            },
            {
@@ -11988,7 +12004,7 @@
           "kind": "effet",
           "effet": {
            "type": "journal",
-           "desc": "*Les pieux sont trop lisses, et l’eau coule dans les manches. Vous glissez, et vous recommencez.*",
+           "desc": "Les pieux sont trop lisses, et l’eau coule dans les manches. Vous glissez, et vous recommencez.",
            "adapteDe": {
             "book": "nuit-de-sang",
             "page": 5,
@@ -12130,7 +12146,7 @@
            "kind": "effet",
            "effet": {
             "type": "journal",
-            "desc": "*Dans le coffret du passeur, une bourse : douze pistoles et quarante-deux sous. Ceux qui sont venus ne cherchaient pas d’argent.*",
+            "desc": "Dans le coffret du passeur, une bourse : douze pistoles et quarante-deux sous. Ceux qui sont venus ne cherchaient pas d’argent.",
             "adapteDe": {
              "book": "nuit-de-sang",
              "page": 4,
@@ -12618,7 +12634,7 @@
          "kind": "effet",
          "effet": {
           "type": "journal",
-          "desc": "*Le plan de travail est à hauteur de genou d’homme. Celui qui cuisinait ici était un halfling. Son tablier pend au clou. Lui n’est pas là.*",
+          "desc": "Le plan de travail est à hauteur de genou d’homme. Celui qui cuisinait ici était un halfling. Son tablier pend au clou. Lui n’est pas là.",
           "adapteDe": {
            "book": "nuit-de-sang",
            "page": 7,
@@ -12653,7 +12669,7 @@
          "kind": "effet",
          "effet": {
           "type": "journal",
-          "desc": "*De l’eau rouge, une serpillière, une touffe de cheveux.*",
+          "desc": "De l’eau rouge, une serpillière, une touffe de cheveux.",
           "adapteDe": {
            "book": "nuit-de-sang",
            "page": 7,
@@ -13510,7 +13526,7 @@
          "kind": "effet",
          "effet": {
           "type": "journal",
-          "desc": "*Le matelas est percé de coups et raide de sang. Les draps ont volé aux quatre coins. Deux traînées vont jusqu’au seuil et s’arrêtent là, à l’endroit où quelqu’un a passé la serpillière.*",
+          "desc": "Le matelas est percé de coups et raide de sang. Les draps ont volé aux quatre coins. Deux traînées vont jusqu’au seuil et s’arrêtent là, à l’endroit où quelqu’un a passé la serpillière.",
           "adapteDe": {
            "book": "nuit-de-sang",
            "page": 7,
@@ -13680,7 +13696,7 @@
           "kind": "effet",
           "effet": {
            "type": "journal",
-           "desc": "*Ils vous laissent approcher à deux pas, puis à un, puis ils repartent.*",
+           "desc": "Ils vous laissent approcher à deux pas, puis à un, puis ils repartent.",
            "adapteDe": {
             "book": "nuit-de-sang",
             "page": 5,
@@ -13829,7 +13845,7 @@
           "kind": "effet",
           "effet": {
            "type": "journal",
-           "desc": "*Ils vous laissent approcher à deux pas, puis à un, puis ils repartent.*",
+           "desc": "Ils vous laissent approcher à deux pas, puis à un, puis ils repartent.",
            "adapteDe": {
             "book": "nuit-de-sang",
             "page": 5,
@@ -13975,7 +13991,7 @@
           "kind": "effet",
           "effet": {
            "type": "journal",
-           "desc": "*Ils vous laissent approcher à deux pas, puis à un, puis ils repartent.*",
+           "desc": "Ils vous laissent approcher à deux pas, puis à un, puis ils repartent.",
            "adapteDe": {
             "book": "nuit-de-sang",
             "page": 5,
@@ -14121,7 +14137,7 @@
           "kind": "effet",
           "effet": {
            "type": "journal",
-           "desc": "*Ils vous laissent approcher à deux pas, puis à un, puis ils repartent.*",
+           "desc": "Ils vous laissent approcher à deux pas, puis à un, puis ils repartent.",
            "adapteDe": {
             "book": "nuit-de-sang",
             "page": 5,
@@ -14267,7 +14283,7 @@
           "kind": "effet",
           "effet": {
            "type": "journal",
-           "desc": "*Ils vous laissent approcher à deux pas, puis à un, puis ils repartent.*",
+           "desc": "Ils vous laissent approcher à deux pas, puis à un, puis ils repartent.",
            "adapteDe": {
             "book": "nuit-de-sang",
             "page": 5,
@@ -14413,7 +14429,7 @@
           "kind": "effet",
           "effet": {
            "type": "journal",
-           "desc": "*Ils vous laissent approcher à deux pas, puis à un, puis ils repartent.*",
+           "desc": "Ils vous laissent approcher à deux pas, puis à un, puis ils repartent.",
            "adapteDe": {
             "book": "nuit-de-sang",
             "page": 5,
@@ -18734,7 +18750,7 @@
                    "kind": "effet",
                    "effet": {
                     "type": "journal",
-                    "desc": "*Les chants s’arrêtent. Quelqu’un hurle sous la maison, puis plusieurs. Puis plus personne.*",
+                    "desc": "Les chants s’arrêtent. Quelqu’un hurle sous la maison, puis plusieurs. Puis plus personne.",
                     "adapteDe": {
                      "book": "nuit-de-sang",
                      "page": 8,
@@ -20051,7 +20067,7 @@
         "kind": "effet",
         "effet": {
          "type": "journal",
-         "desc": "*Il se bat jusqu’au bout et retombe dans le foin, les pattes repliées. Voilà au moins un mutant qu’on pourra montrer.*",
+         "desc": "Il se bat jusqu’au bout et retombe dans le foin, les pattes repliées. Voilà au moins un mutant qu’on pourra montrer.",
          "adapteDe": {
           "book": "nuit-de-sang",
           "page": 6,
@@ -29348,7 +29364,7 @@
          "kind": "effet",
          "effet": {
           "type": "journal",
-          "desc": "*Un cocher, trois artisans aux mains calleuses, un halfling qui a encore de la farine sur les manches. On les a rangés là comme du bois.*",
+          "desc": "Un cocher, trois artisans aux mains calleuses, un halfling qui a encore de la farine sur les manches. On les a rangés là comme du bois.",
           "adapteDe": {
            "book": "nuit-de-sang",
            "page": 7,
@@ -29416,7 +29432,7 @@
            "kind": "effet",
            "effet": {
             "type": "journal",
-            "desc": "*De l’or, de l’argent, et des sous qu’on a pris dans des poches.*",
+            "desc": "De l’or, de l’argent, et des sous qu’on a pris dans des poches.",
             "adapteDe": {
              "book": "nuit-de-sang",
              "page": 8,
@@ -29495,7 +29511,7 @@
             "kind": "effet",
             "effet": {
              "type": "journal",
-             "desc": "*Une pierre vient sous les doigts. Derrière, une pochette de cuir, et dans la pochette une fiole d’un rouge épais.*",
+             "desc": "Une pierre vient sous les doigts. Derrière, une pochette de cuir, et dans la pochette une fiole d’un rouge épais.",
              "adapteDe": {
               "book": "nuit-de-sang",
               "page": 8,
@@ -29509,7 +29525,7 @@
           "kind": "effet",
           "effet": {
            "type": "journal",
-           "desc": "*Du mortier, du salpêtre, et des ongles cassés.*",
+           "desc": "Du mortier, du salpêtre, et des ongles cassés.",
            "adapteDe": {
             "book": "nuit-de-sang",
             "page": 8,

@@ -332,6 +332,8 @@ Express, L'Express impérial (Nuln), Diligences du Tunnel (Talabheim).
 
 **Test de Conduite d'attelage** sur une mauvaise route ou par mauvais temps. (LDB 09 l.140)
 
+**Dans une tempête**, sur une route qui s'embourbe : Tests répétés de Conduite d'attelage, de Chevaucher ou d'Orientation, Intermédiaires (+0). Raté : un accident, bêtes blessées ou véhicule embourbé. (NDS 05 l.5)
+
 #### Conduire › Échec Stupéfiant du conducteur
 
 | 1d10 | Ce qui arrive |
