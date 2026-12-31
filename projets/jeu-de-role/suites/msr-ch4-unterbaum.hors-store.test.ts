@@ -21,7 +21,6 @@ import {
   naviguer,
   objectifs,
   offertes,
-  passer,
   passerLaNuit,
   repondre,
   sonner,
@@ -74,7 +73,7 @@ describe('Kemperbad, au retour (MSR, pages 54 et 55)', () => {
 
 describe('le Stir (MSR, page 55)', () => {
   it('deux couronnes, ou quatre heures au cabestan', () => {
-    a(ECLUSE); const barre = get().scene!.entities.find((e) => e.kind === 'prop' && e.decor.id === 'barre-de-navire')!.id; contre(barre); get().jouerAction(barre, 'partir'); expect(get().worldMapOpen).toBe(true); get().fenetreFermer('carteDuMonde'); depuis(ECLUSE); get().partirEnVoyage('route-ecluse-ravin', 'barge-fluviale', { classeId: 'pont' }); expect([get().travelPlan, refus()]).toEqual([null, expect.stringContaining('fermée')]);
+    a(ECLUSE); const barre = get().scene!.entities.find((e) => e.kind === 'prop' && e.decor?.id === 'barre-de-navire')!.id; contre(barre); get().jouerAction(barre, 'partir'); expect(get().worldMapOpen).toBe(true); get().fenetreFermer('carteDuMonde'); depuis(ECLUSE); get().partirEnVoyage('route-ecluse-ravin', 'barge-fluviale', { classeId: 'pont' }); expect([get().travelPlan, refus()]).toEqual([null, expect.stringContaining('fermée')]);
     voir('eclusiere-du-stir'); suivre('pousser', 'faire', 'fin'); expect([dialogue(), su('ch4-ecluse-payee'), heureDuJour()]).toEqual(['msr-ecluse-ouvert', true, 16]);
   });
 
@@ -103,7 +102,7 @@ describe('les Chutes Jumelles (MSR, pages 56 et 57)', () => {
 
 describe('le bateau va et vient (MSR, pages 54, 55 et 62)', () => {
   it('de Grissenwald à Kemperbad, et des Chutes au Reik, sans condition', () => {
-    a(CHUTES, { 'msr-ch4-derniere-clef': true, 'msr-ch4-retour': true }); const barre = get().scene!.entities.find((e) => e.kind === 'prop' && e.decor.id === 'barre-de-navire')!.id; contre(barre); agir(barre, 'partir'); expect([su('ch4-clos'), get().worldMapOpen, objectifs()]).toEqual([true, true, expect.arrayContaining(['msr-ch4-sixieme-clef'])]); get().fenetreFermer('carteDuMonde');
+    a(CHUTES, { 'msr-ch4-derniere-clef': true, 'msr-ch4-retour': true }); const barre = get().scene!.entities.find((e) => e.kind === 'prop' && e.decor?.id === 'barre-de-navire')!.id; contre(barre); agir(barre, 'partir'); expect([su('ch4-clos'), get().worldMapOpen, objectifs()]).toEqual([true, true, expect.arrayContaining(['msr-ch4-sixieme-clef'])]); get().fenetreFermer('carteDuMonde');
     depuis(CHUTES); naviguer('route-chutes-ravin', RAVIN); lire(); naviguer('route-ravin-ecluse', ECLUSE); lire(); naviguer('route-ecluse-kemperbad', QUAIS);
     a('grissenwald'); depuis('grissenwald'); naviguer('route-wittgenstein-grissenwald-retour', 'le-reik-sous-wittgenstein'); lire(); naviguer('route-kemperbad-wittgenstein-retour', QUAIS); lire(); naviguer('route-tour-kemperbad-retour', 'chantier-de-la-tour');
   });

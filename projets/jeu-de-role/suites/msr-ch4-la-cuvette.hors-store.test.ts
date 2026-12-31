@@ -92,7 +92,7 @@ describe('les hommes-rats (MSR, pages 59 et 60)', () => {
 describe('les morts de Dagmar (MSR, pages 60 à 62)', () => {
   it('deux heures de pierres, quatre morts, dix couronnes et une clef', () => {
     a(GROTTES, SANS_RATS); toucher('l-eboulis', 'creuser'); repondre('suite'); expect([dialogue(), entite('l-eboulis')]).toEqual(['msr-grottes-le-premier', undefined]); repondre('armes'); abattre(...MORTS); expect(su('ch4-morts-couches')).toBe(true); lire();
-    const avant = sous(); toucher('les-sacs', 'fouiller'); expect([sous() - avant, portes('msr-flasque-d-argent')]).toEqual([2436, 1]); lire();
+    const avant = sous(); toucher('les-sacs', 'fouiller'); lire(); expect([sous() - avant, portes('msr-flasque-d-argent')]).toEqual([2436, 1]);
     const xp = px(); toucher('le-sac-de-dagmar', 'fouiller'); suivre('demander', 'ouvrir'); expect([dialogue(), gagnes(xp), portes('msr-clef-des-collines'), portes('msr-carte-du-sac'), su('ch4-derniere-clef')]).toEqual(['msr-grottes-la-clef-et-la-carte', tous(30), 1, 1, true]);
   });
 

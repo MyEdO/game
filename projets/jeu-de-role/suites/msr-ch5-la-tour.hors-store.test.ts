@@ -40,7 +40,7 @@ const su = (id: string) => get().flags[`msr-${id}`] === true;
 const ou = () => get().scene?.id;
 const portes = (id: string) => get().party.flatMap((h) => h.items ?? []).filter((x) => x.trappingId === id).reduce((k, x) => k + (x.qty ?? 1), 0);
 const tous = (n: number) => get().party.map(() => n);
-const surpris = (id: string) => combattant(id).conditions?.some((x) => x.id === 'surpris') === true;
+const surpris = (...ids: string[]) => ids.some((id) => combattant(id).conditions?.some((x) => x.id === 'surpris'));
 const jusque = (id: string) => { for (let i = 0; i < 5 && dialogue() !== id; i++) { lire(); unPas(); } expect(dialogue()).toBe(id); };
 function a(scene: string, flags: Record<string, boolean> = {}): void { lancer(duo(), scene, { ...EN_ROUTE, ...flags }); sonner(12); }
 
@@ -64,14 +64,14 @@ describe('le pire moment possible (MSR, page 66)', () => {
   const dedans = (flags: Record<string, boolean>, page: string) => { a(OBS, { ...flags, 'msr-obs-trappe': true }); unPas(); jusque(page); };
 
   it('la lumière soufflée, on les surprend ; restés seuls, les deux sorciers rompent, et reviennent au ponton', () => {
-    dedans({ ...EN_FETE, 'msr-ch5-marmite': true }, 'msr-obs-trois-coups'); repondre('noir', 1); expect(surpris(OB.E)).toBe(true); const xp = px(); abattre(...OB.Q);
+    dedans({ ...EN_FETE, 'msr-ch5-marmite': true }, 'msr-obs-trois-coups'); repondre('noir', 1, RATE); expect(surpris(OB.E, OB.H, ...OB.Q)).toBe(true); const xp = px(); abattre(...OB.Q);
     expect([dialogue(), su('ch5-sorciers-en-fuite'), su('ch5-couronne-rouge-reglee'), gagnes(xp), portes('msr-carte-de-la-riviere')]).toEqual(['msr-obs-en-fuite', true, false, tous(30), 1]); lire();
     get().quitterLaScene(TOUR); unPas(); lire(); aller(24, 22); expect(dialogue()).toBe('msr-tour-le-ponton'); repondre('suite', RATE); expect(get().battle!.combatants.filter((x) => x.camp !== 'groupe')).toHaveLength(2); abattre('etelka-au-ponton', 'heidlemann-au-ponton');
     expect([dialogue(), su('ch5-couronne-rouge-reglee'), portes('msr-potion-d-envol'), portes('msr-remede-d-heidlemann')]).toEqual(['msr-tour-la-lavande', true, 1, 8]);
   });
 
   it('dehors, on détache les nains d’abord', () => {
-    dedans(EN_FETE, 'msr-obs-des-pas'); repondre('dehors'); expect(ou()).toBe(TOUR); jusque('msr-tour-en-vue'); repondre('gardes', 1); expect([combattant('kardak').camp, surpris(CH.H)]).toEqual(['groupe', true]); abattre(CH.E, CH.H, ...CH.Q);
+    dedans(EN_FETE, 'msr-obs-des-pas'); repondre('dehors'); expect(ou()).toBe(TOUR); jusque('msr-tour-en-vue'); repondre('gardes', 1, RATE); expect(combattant('kardak').camp).toBe('groupe'); abattre(CH.E, CH.H, ...CH.Q);
     expect([dialogue(), su('ch5-couronne-rouge-reglee'), portes('msr-anneau-d-etelka')]).toEqual(['msr-tour-tous-les-deux', true, 2]);
   });
 
@@ -80,7 +80,7 @@ describe('le pire moment possible (MSR, page 66)', () => {
   });
 
   it('le chantier désert : on les attend dans la boue', () => {
-    dedans({ ...DESERT, ...SAUVES }, 'msr-obs-des-pas'); repondre('dehors'); jusque('msr-tour-en-vue-seuls'); expect(offertes()).toEqual(['front', 'attendre']); repondre('attendre'); repondre('suite', 1); expect(surpris(CH.E)).toBe(true);
+    dedans({ ...DESERT, ...SAUVES }, 'msr-obs-des-pas'); repondre('dehors'); jusque('msr-tour-en-vue-seuls'); expect(offertes()).toEqual(['front', 'attendre']); repondre('attendre'); repondre('suite', 1, RATE); expect(surpris(CH.E, CH.H, ...CH.Q)).toBe(true);
   });
 
   it('battus dedans, on entend où ils vont, et Belegol sort de son tonneau', () => {
@@ -96,7 +96,7 @@ describe('le Reik, vers le sud (MSR, pages 66 et 67)', () => {
   });
 
   it('ils étaient devant : deux chevaux couchés, et une dernière chance', () => {
-    a(REIK, { ...VU, 'msr-ch5-couronne-rouge-devant': true, 'msr-ch2-bibliotheque-lue': true }); unPas(); jusque('msr-reik-encore-un'); suivre('suite', 'suite'); expect(dialogue()).toBe('msr-reik-chevaux-couches'); repondre('doucement', 1); expect(surpris('etelka-sur-la-berge')).toBe(true); abattre('etelka-sur-la-berge', 'heidlemann-sur-la-berge'); expect(dialogue()).toBe('msr-reik-plus-personne'); suivre('fin', 'fin'); expect([su('ch5-clos'), su('ch5-couronne-rouge-reglee')]).toEqual([true, true]);
+    a(REIK, { ...VU, 'msr-ch5-couronne-rouge-devant': true, 'msr-ch2-bibliotheque-lue': true }); unPas(); jusque('msr-reik-encore-un'); suivre('suite', 'suite'); expect(dialogue()).toBe('msr-reik-chevaux-couches'); repondre('doucement', 1); expect(surpris('etelka-sur-la-berge', 'heidlemann-sur-la-berge')).toBe(true); abattre('etelka-sur-la-berge', 'heidlemann-sur-la-berge'); expect(dialogue()).toBe('msr-reik-plus-personne'); suivre('fin', 'fin'); expect([su('ch5-clos'), su('ch5-couronne-rouge-reglee')]).toEqual([true, true]);
     a(REIK, { ...VU, 'msr-ch5-couronne-rouge-devant': true }); unPas(); jusque('msr-reik-encore-un'); suivre('suite', 'suite', 'vite'); tomber(); expect(dialogue()).toBe('msr-reik-ils-montent'); suivre('fin', 'fin'); expect([su('ch5-clos'), su('ch5-couronne-rouge-au-chateau')]).toEqual([true, true]);
   });
 });

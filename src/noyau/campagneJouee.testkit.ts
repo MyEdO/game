@@ -4,11 +4,11 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { toBrass } from '../engine/money';
 import type { Combatant, Weapon } from '../engine/types';
 import { garanti } from '../lib/garanti';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { campsPresents } from './blocs';
 import { partyMoneyTotal } from './bourseFlow';
 import { poserLaCampagne } from './campagne.testkit';
-import { campagneDuJeu, paquetDuJeu } from './campagneLivree';
+import { campagneDuJeu } from './campagneLivree';
 import { avanceEtapeCascade, draineCascade, naitreDOffice } from './cascade.testkit';
 import { finishCombatEnd } from './combat/finDeCombat';
 import { MELEE } from './combatDeTest.testkit';
@@ -19,9 +19,10 @@ import { poserLeGroupe } from './marcheDuGroupe';
 import { createHero, idsDeTest } from './moteur.testkit';
 import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 
-let campagne: Parameters<typeof campagneDuJeu>[0];
+/** La campagne et le catalogue que chaque partie de la suite rejoue : la porte du lancement retient son verdict sur eux. */
+let lancee: ReturnType<typeof campagneDuJeu>, catalogue: ReturnType<typeof catalogueDuBanc>;
 /** Nomme la campagne que `lancer` ouvre, avant tout autre geste de la suite. */
-export const jouerLaCampagne = (livree: typeof campagne): void => { campagne = livree; };
+export const jouerLaCampagne = (livree: Parameters<typeof campagneDuJeu>[0]): void => { lancee = campagneDuJeu(livree); catalogue = catalogueDuBanc(); };
 export let banc: Banc;
 export const get = () => banc.getState();
 
@@ -34,10 +35,9 @@ export const duo = (carriere = 'voleur') => [heros('Un', 1, carriere), heros('De
 
 /** La campagne lancée avec `membres`, puis, si l'une est dite, la scène `scene` et les drapeaux `flags` d'une partie déjà avancée. */
 export function lancer(membres = duo(), scene?: string, flags: Record<string, boolean> = {}): void {
-  const [ouverture] = paquetDuJeu(campagne).scenes;
-  banc = ouvrirLeBanc({ desFixes: false });
+  banc = ouvrirLeBanc({ catalogue, desFixes: false });
   get().fixerLeGroupe(membres);
-  expect(poserLaCampagne(banc.getState, campagneDuJeu(campagne), ouverture.id)).toBeNull();
+  expect(poserLaCampagne(banc.getState, lancee)).toBeNull();
   get().fenetreValider('ouverture');
   banc.setState({ flags: { ...get().flags, ...flags } });
   if (scene) get().quitterLaScene(scene);

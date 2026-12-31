@@ -85,7 +85,7 @@ describe('la quatrième visite (MSR, pages 66 et 67)', () => {
   });
 
   it('battus, on part pour Altdorf avec des oignons, et l’on en revient', () => {
-    quatrieme(); suivre('rester', 'armes'); const avant = objets(); tomber(); expect([ou(), objets()]).toEqual([CALE, 0]); unPas(); expect(dialogue()).toBe('msr-cale-oignons'); repondre('frotter', 1); repondre('fin');
+    quatrieme(); suivre('rester', 'armes'); const avant = objets(); tomber(); expect([ou(), objets()]).toEqual([CALE, 0]); unPas(); expect(dialogue()).toBe('msr-cale-oignons'); repondre('frotter', 1); lire();
     contre('l-echelle-de-la-cale'); get().jouerAction('l-echelle-de-la-cale', 'monter'); expect(JSON.stringify(get().refus)).toContain('oignon');
     toucher('vos-affaires', 'reprendre'); expect(objets()).toBe(avant); lire(); toucher('l-echelle-de-la-cale', 'monter'); repondre('raison', 1); repondre('fin'); expect(ou()).toBe(QUAIS);
   });
