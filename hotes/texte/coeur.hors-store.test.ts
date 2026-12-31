@@ -62,7 +62,7 @@ describe('les erreurs d’un geste : catégorie, drapeau d’erreur, fichier int
     refuse(partie('dome', verbe('fenetreValider', 'debutDuRound')), geste, categorie, /./);
   });
   it('un verbe inconnu nomme les gestes de la fenêtre qui tient la main et ses voisins de nom', () => {
-    refuse(partie('dome'), verbe('fenetreValid'), 'validation', /verbe inconnu : fenetreValid ; gestes de la fenêtre debutDuRound : fenetreChoisir@debutDuRound#promouvoir, fenetreChoisir@debutDuRound#viser, cliquerLaCase, poserLeCombattant, fenetreValider@debutDuRound ; voisins : fenetreValider/);
+    refuse(partie('dome'), verbe('fenetreValid'), 'validation', /verbe inconnu : fenetreValid ; gestes de la fenêtre debutDuRound : fenetreChoisir@debutDuRound#promouvoir, fenetreChoisir@debutDuRound#agirApres, fenetreChoisir@debutDuRound#viser, cliquerLaCase, poserLeCombattant, fenetreValider@debutDuRound ; voisins : fenetreValider/);
   });
 });
 

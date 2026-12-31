@@ -282,6 +282,7 @@ export const journal = {
   'journal.geste.auContact.contact': '{name} entre au contact de {cible}.',
   'journal.geste.auContact.normal': '{name} tient {cible} à distance d’arme.',
   'journal.geste.auContact.aucun': '{name} et {cible} se neutralisent.',
+  'journal.geste.agirApres': '{name} choisit d’agir après {apres}.',
   'journal.geste.agirEnPremier': "{name} choisit d'agir en premier.",
   'journal.geste.agirEnDernier': '{name} agira en dernier ce Round.',
   'journal.geste.agirEnPremier.rapide': "{name} choisit d'agir en premier (arme Rapide).",

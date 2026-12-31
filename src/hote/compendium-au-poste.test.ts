@@ -166,7 +166,7 @@ describe('compendium', () => {
     const r = compendium(boutonDe(ecrit, 'enregistrer').jeu);
     expect([r.donnees!.fichier, r.donnees!.avant, r.donnees!.texte.includes('Libellé édité')]).toEqual(['talents.json', hash32(avant), true]);
     const fermee = compendium({ compendium: { geste: 'enregistrement', reussi: true } }).zones;
-    expect(fermee['compendium.atelier'].map((e) => e.id)).toEqual(['modifier', 'creer']);
+    expect(fermee['compendium.atelier'].map((e) => e.id)).toEqual(['modifier', 'creer', 'dupliquer']);
     expect(fermee['compendium.fiche'][0].nom).toBe('Libellé édité');
   });
 

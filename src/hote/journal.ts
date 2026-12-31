@@ -340,6 +340,7 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
       : t(`journal.geste.placerUnCritique.${g.circonstance}`, { name, cible: g.cible.nom });
     case 'auContact': return t(`journal.geste.auContact.${g.choix ?? 'aucun'}`, { name, cible: g.cible.nom });
     case 'agirEnDernier': return t('journal.geste.agirEnDernier', { name });
+    case 'agirApres': return t('journal.geste.agirApres', { name, apres: g.apres });
     case 'agirEnPremier': return t(g.rapide ? 'journal.geste.agirEnPremier.rapide' : 'journal.geste.agirEnPremier', { name });
     case 'franchir': return t(`journal.geste.franchir.${g.passage}`, { name });
     case 'grimper': return t(g.reste ? 'journal.geste.grimper' : 'journal.geste.grimper.fin', { name, metres: g.metres, reste: g.reste });

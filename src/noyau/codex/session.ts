@@ -154,6 +154,7 @@ export type GesteDuCompendium =
   | { geste: 'suivre'; categorie: string; id: string; instance?: string }
   | { geste: 'modifier' }
   | { geste: 'creer' }
+  | { geste: 'dupliquer' }
   | { geste: 'valeur'; chemin: Segment[]; valeur?: unknown }
   | { geste: 'monter'; chemin: Segment[] }
   | { geste: 'resceller'; chemin: Segment[] }
@@ -500,8 +501,8 @@ function consulter(s: SessionDuCompendium, g: Extract<GesteDuCompendium, { geste
 
 /** L'atelier ouvert sur la catégorie de `s` par le geste `g` : l'entrée montrée, BRUTE, de la bibliothèque de son
  *  catalogue, ou une entrée neuve, valeur neuve du nœud du premier cas de ses entrées (`noeudsDesEntrees`,
- *  `valeurNeuveDe`) ; refusé hors d'une catégorie éditable, ou d'une entrée montrée à modifier. */
-function ouvrir(s: SessionDuCompendium, g: { geste: 'modifier' | 'creer' }): SessionDuCompendium {
+ *  `valeurNeuveDe`), ou une copie de l'entrée montrée, son identifiant suivi du premier rang libre ; refusé hors d'une catégorie éditable, ou d'une entrée montrée à modifier ou à copier. */
+function ouvrir(s: SessionDuCompendium, g: { geste: 'modifier' | 'creer' | 'dupliquer' }): SessionDuCompendium {
   if (s.atelier) return refusee(s, tr('ecran.compendium.refus.atelierOuvert'));
   const categorie = s.categorie;
   if (categorie === null) return refusee(s, tr('ecran.compendium.refus.sansCategorie'));
@@ -509,13 +510,19 @@ function ouvrir(s: SessionDuCompendium, g: { geste: 'modifier' | 'creer' }): Ses
   const ds = editableDataset(categorie);
   const atelier = (entree: Entree, index: number, idDOrigine: string | null): SessionDuCompendium =>
     ({ ...s, atelier: { categorie, index, idDOrigine, entree: structuredClone(entree), enTete: [], enCours: null } });
-  if (g.geste === 'creer') return ds ? atelier(valeurNeuveDe(noeudsDesEntrees(ds)[0], s.catalogue) as Entree, -1, null) : refusee(s, tr('ecran.compendium.refus.creerConfiguration'));
+  if (g.geste !== 'modifier' && !ds) return refusee(s, tr('ecran.compendium.refus.creerConfiguration'));
+  if (g.geste === 'creer') return atelier(valeurNeuveDe(noeudsDesEntrees(ds!)[0], s.catalogue) as Entree, -1, null);
   const bib = bibliothequeDe(s.catalogue);
   if (!ds) return atelier(objetDeLaCategorie(categorie, bib) as Entree, -1, null);
   const entrees = entreesDeLaCategorie(categorie, bib);
   const id = s.montree?.id;
   const index = id === undefined ? -1 : entrees.findIndex((e) => e[CLE_D_IDENTITE] === id);
-  return index < 0 ? refusee(s, tr('ecran.compendium.refus.sansEntree')) : atelier(entrees[index], index, id!);
+  if (index < 0) return refusee(s, tr('ecran.compendium.refus.sansEntree'));
+  if (g.geste === 'modifier') return atelier(entrees[index], index, id!);
+  const pris = new Set(entrees.map((e) => e[CLE_D_IDENTITE]));
+  let n = 2;
+  while (pris.has(`${id}-${n}`)) n += 1;
+  return atelier({ ...entrees[index], [CLE_D_IDENTITE]: `${id}-${n}` }, -1, null);
 }
 
 /** La session `s` où l'identité `actuel` devient `brut`, rogné, écrite par `ecrire` ; refusée vide, déjà prise (le refus
@@ -634,6 +641,7 @@ function jouer(s: SessionDuCompendium, g: GesteDuCompendium): SessionDuCompendiu
       return consulter(s, g);
     case 'modifier':
     case 'creer':
+    case 'dupliquer':
       return ouvrir(s, g);
     case 'abandonner':
       return s.atelier ? { ...s, atelier: null } : refusee(s, tr('ecran.compendium.refus.sansAtelier'));

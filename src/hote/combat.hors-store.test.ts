@@ -2,6 +2,7 @@
  * LE COMBAT D'UNE RENCONTRE (#5200) : l'arène des camps décrits par un projet, jouée jusqu'à son issue en cadence
  * `auto`, et le relevé de chaque pas sur le plateau projeté (`plateauEnVue`).
  */
+import { actFirstIds } from '../noyau/turnEconomy';
 import { describe, expect, it, onTestFinished } from 'vitest';
 import {
   areneDuCombat,
@@ -277,6 +278,24 @@ describe('le combat joué en cadence manuel, par les gestes communs (#5209)', ()
       const ids = pas.flatMap((p) => p['journal.lignes'].map((l) => l.id));
       expect(ids.filter((id) => id.startsWith('journal/round/')).length, 'aucune ligne de round relevée').toBeGreaterThan(1);
       expect(new Set(ids).size, 'deux lignes relevées sous un même id').toBe(ids.length);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('l’ordre changé à la pause du round est celui du pas sans ligne qui reçoit le choix (LDB 17 l.25)', () => {
+    const o = salleEtReduit(1, 'manuel');
+    try {
+      jouerLeResultat(o, o.lancement, null);
+      const { relever, pas } = releveDesPas(o);
+      relever({ ...o.lancement, journal: [], evenements: [] });
+      expect(pas.map((p) => p['journal.lignes'].length), 'témoin : un pas sans ligne').toEqual([0]);
+      const promu = actFirstIds(o.partie.etat()).slice(-1)[0];
+      expect(pas[0].ordre[0], 'témoin : le promu n’ouvrait pas le round').not.toBe(promu);
+      jouerLeJeu(o, { type: 'fenetreChoisir', args: ['debutDuRound', 'promouvoir', promu] }, null, relever);
+      expect(pas).toHaveLength(1);
+      expect(pas[0].ordre[0]).toBe(promu);
+      expect(pas[0]['combat.ordre']).toEqual(zonesDeLEtat(o.partie.etat())['combat.ordre']);
     } finally {
       o.partie.fermer();
     }
