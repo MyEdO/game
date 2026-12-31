@@ -1945,6 +1945,9 @@
      },
      "nonne": {
       "id": "habit-de-nonne-de-sigmar"
+     },
+     "nonne-5e": {
+      "id": "habit-de-nonne-de-sigmar"
      }
     }
    },
@@ -5497,7 +5500,7 @@
      }
     },
     "coiffure": {
-     "id": "crane-rase"
+     "id": "cheveux-nattes"
     },
     "variantesPieces": {
      "bottes": {
@@ -5539,7 +5542,7 @@
      }
     },
     "coiffure": {
-     "id": "crane-rase"
+     "id": "cheveux-nattes"
     },
     "variantesPieces": {
      "bottes": {
