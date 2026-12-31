@@ -24,7 +24,15 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
-import { portalsForParty, portesBatiesAuContact, sceneAuxPortesOuvertes, voletsAuContact, type PorteBatie, type RoomPortal, type VoletsAuContact } from './monde/roomPortals';
+import {
+  portalsForParty,
+  portesBatiesAuContact,
+  sceneAuxPortesOuvertes,
+  voletsAuContact,
+  type PorteBatie,
+  type RoomPortal,
+  type VoletsAuContact,
+} from './monde/roomPortals';
 import { espaceDeLaScene, type CorpsEnPlace } from './monde/espaceDeLaScene';
 import { corpsEnPlace } from './monde/combatGeometry';
 import { rayonDeLEntite, rayonDuCorps } from './monde/footprint';
