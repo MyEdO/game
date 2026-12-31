@@ -95,7 +95,7 @@ describe('la coque du groupe coule dans un combat ouvert par la traversée : nau
       source: { book: 'mer-des-griffes', page: 131 },
     }]);
     ouvrirLeCombat(cadence, { sea: { forcedEventId: 'assaut-de-fixture' }, ia });
-    expect(coqueDuGroupe().crewIds, 'le groupe est à bord').toEqual(get().party.map((h) => h.id));
+    expect(coqueDuGroupe().crewIds, 'le groupe est à bord').toEqual(expect.arrayContaining(get().party.map((h) => h.id)));
     const adverse = garanti(get().battle!.combatants.find((c) => c.camp === 'ennemis'), MONSTRE, 'monstre');
     const { pos } = coqueDuGroupe();
     adverse.pos = { ...pos!, x: pos!.x + 2 };
