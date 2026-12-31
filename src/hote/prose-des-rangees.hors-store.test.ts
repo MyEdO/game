@@ -9,6 +9,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { combatStakeRef } from '../data';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
+import { plageNaturelle } from '../engine/dice';
 import { startCascade } from '../noyau/cascade';
 import { tableStepDef } from '../noyau/tableDEtape';
 import { rangeesAPoser } from '../noyau/naturelsDeTable';
@@ -25,13 +26,13 @@ const proseDuJet = (de: number) => findEffectTableById(table, cat).entries.find(
 const etape = () => ({ id: 't', kind: cleDeFixture('note'), label: fixtureText('Tirage'), actorId: 'h1', table: { tableId: table }, stake: combatStakeRef('structure-critique') } as const);
 
 let banc: Banc;
-/** Une table tirable dont la prose de chaque rangée vit à sa fiche seule. */
+/** Une table tirable dont la prose de chaque rangée vit à sa fiche seule, et que son dé nu atteint toutes. */
 let table: string;
 beforeEach(() => {
   banc = ouvrirLeBanc();
   table = garanti(collectionDuCatalogue('effectTables', cat).find(({ id }) => {
     const def = tableStepDef(id, cat);
-    return def?.entryCategory === 'effectTableRows' && def.rows.length > 2 && def.rows.every((r) => !def.lines(r.min).length);
+    return def?.entryCategory === 'effectTableRows' && def.rows.length > 2 && def.rows.every((r) => r.min <= plageNaturelle(def.die).max && !def.lines(r.min).length);
   }), 'effectTables', 'table tirable à prose').id;
   banc.setState({ battle: null, pendingCascade: null, party: [combattantDeTest({ id: 'h1', label: 'h1', camp: 'groupe' })] });
 });

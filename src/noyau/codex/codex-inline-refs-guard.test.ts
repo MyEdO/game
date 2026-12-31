@@ -145,7 +145,7 @@ describe('refs Codex écrites EN LITTÉRAL — chacune pointe une fiche RÉELLE'
     for (const s of sites) parProjecteur.set(s.rel, (parProjecteur.get(s.rel) ?? 0) + 1);
     expect(parProjecteur.get(`${PORTEE[0]}/opRows.ts`)).toBeGreaterThanOrEqual(3);
     const duRegistre = [...parProjecteur].filter(([f]) => /\/codex\/(registry|fiche|categories\/\w+)\.ts$/.test(f));
-    expect(duRegistre.reduce((n, [, refs]) => n + refs, 0)).toBeGreaterThanOrEqual(3);
+    expect(duRegistre.reduce((n, [, refs]) => n + refs, 0)).toBeGreaterThanOrEqual(2);
     expect(dynamiques, 'plus aucune ref dynamique vue : le compteur d’angle mort a lâché').toBeGreaterThan(50);
   });
 

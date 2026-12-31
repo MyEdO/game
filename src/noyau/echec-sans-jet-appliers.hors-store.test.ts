@@ -16,7 +16,7 @@ import { activityById, applyTravelActivityResult } from '../engine/activities';
 import { travelActivitySpec } from '../engine/equipageDEtape';
 import { activiteMer, avecActivite } from '../engine/activiteMer.testkit';
 import { refusNePeutTenter } from '../engine/skills';
-import { setDataset } from '../data/overrides';
+import { datasetArray, setDataset } from '../data/overrides';
 import { validateDataset } from '../data/schemas/validate';
 import { garanti } from '../lib/garanti';
 import { entreeDeRefus } from '../engine/journal';
@@ -140,7 +140,7 @@ describe('Activités en mer non tentables', () => {
   });
 
   // Porte de `CodexEdit.save` : la racine sérialisée du dataset, validée contre le schéma de son fichier.
-  const enregistrement = () => validateDataset('activities.json', versDisque(catalogueDuProcessus()['activities.json']), catalogueDuProcessus());
+  const enregistrement = () => validateDataset('activities.json', versDisque(datasetArray('activities')), catalogueDuProcessus());
 
   it('Compendium : l’enregistrement refuse une Activité de contexte mer à Compétence libre — `SeaActivityPick` ne porte aucune Compétence choisie (MDG 80 l.3-37)', () => {
     const { test: _test, difficulty: _difficulty, ...sansCompetence } = activiteMer();

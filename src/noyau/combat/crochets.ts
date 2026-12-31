@@ -54,7 +54,8 @@ import { isOutOfAction } from '../../engine/poseDesEtats';
 import { isActionLocked, removeActiveEffects } from '../../engine/conditions';
 import { souffleDuType } from '../../engine/creatureAttacks';
 import type { ManoeuvreComposee } from '../../engine/creatureAttacks';
-import { portesMagiquesPour, zoneTraversee, zoneCovers, zoneEpuisee } from '../monde/zones';
+import { passifsDesZones } from '../monde/auras';
+import { portesMagiquesPour, zoneTraversee, zoneCovers, zoneEpuisee, zonesEnJeu } from '../monde/zones';
 import type { Teleportation } from '../monde/zones';
 import { batimentDeLArete, batimentTientEn, casesDuBatiment, deplacerLeBatiment } from '../batimentDeplace';
 import { casesDuDecor, decorDeLaScene, decorTientEn, decorVise, deplacerLEntite, sansLeDecor } from '../monde/decorVise';
@@ -799,7 +800,10 @@ export function menerLeCouple(get: Get, set: SetFn, c: Combatant, chemin: Pt[], 
   if (fuiteForcee) lacherLeBouclierDuBinome(get, set, c); // ZI 44 l.55
   const corps = corpsEntraines(battle, c);
   placerLeCouple(battle, get().scene, c, chemin[chemin.length - 1], cat);
-  if (respirait && !fuiteForcee && manqueDAir(c, cat)) prepareBreathHold(c, cat);
+  if (respirait && !fuiteForcee) {
+    const passifsProjetes = passifsDesZones(get().scene, battle.combatants, zonesEnJeu({ battle }), cat).get(c.id);
+    if (manqueDAir({ ...c, passifsProjetes }, cat)) prepareBreathHold(c, cat);
+  }
   displaceSmaller(get, set, mountOf(battle, c) ?? c); // un grand « dégage » les plus petits sous son empreinte (LDB 85 l.374)
   apresLaMarche(get, c, chemin);
   for (const k of corps) get().orienterSelonLeChemin(k.id, chemin);

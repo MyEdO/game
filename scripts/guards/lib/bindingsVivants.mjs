@@ -445,6 +445,10 @@ function declarateurs(texte) {
   return out;
 }
 
+/** Le DÉFAUT D'UN PARAMÈTRE au catalogue du processus (`(c, cat: Catalogue = catalogueDuProcessus()) => …`) : il s'évalue à
+ *  chaque appel. Une déclaration de niveau module finit par `;`, jamais par la virgule ou la parenthèse d'une signature. */
+const DEFAUT_DE_PARAMETRE = /(:\s*Catalogue)\s*=\s*(?:[\w.]+\s*\?\?\s*)?catalogueDuProcessus\(\)(?=\s*[,)])/g;
+
 /** Les VALEURS FIGÉES d'un source : index (`new Map(traits.map(…))`) ET vues dérivées
  *  (`const armes = trappings.filter(…)`) bâtis au niveau module sur un dataset du seam OU sur le
  *  retour d'un ACCESSEUR VIVANT appelé là (`siegeEngines().filter(…)`), sans passer par les primitives
@@ -453,7 +457,8 @@ function declarateurs(texte) {
  *  vue (`new Map(armes.map(…))`) est nommé lui aussi. Rend des lignes `fichier:ligne — …`.
  *  Ce qu'il ne voit pas, mesuré par injection, avec un site témoin par angle : en-tête de
  *  `src/data/index-vivant-guard.test.ts`, rubrique « CE QUE CETTE GARDE NE VOIT PAS ». */
-export function indexFiges(chemin, src, parBinding, vivants = accesseursVivants(), sourceFile) {
+export function indexFiges(chemin, source, parBinding, vivants = accesseursVivants(), sourceFile) {
+  const src = source.replace(DEFAUT_DE_PARAMETRE, '$1');
   const noms = nomsVivantsDuFichier(chemin, src, parBinding);
   const espaces = espacesDeNomsDuFichier(src);
   const accesseurs = accesseursDuFichier(chemin, src, vivants, sourceFile);
@@ -606,6 +611,19 @@ function porteeDe(n) {
   return n.getSourceFile();
 }
 
+/** Le document du catalogue que lit une expression (`cat['criticals.json']`, un de ses membres, ou son repli `?? []`) :
+ *  le livre même, `null` sinon. */
+function documentDuCatalogue(expr) {
+  let n = expr;
+  while (n) {
+    if (ts.isElementAccessExpression(n) && ts.isStringLiteral(n.argumentExpression) && n.argumentExpression.text.endsWith('.json')) return n.argumentExpression.text;
+    if (ts.isBinaryExpression(n) && n.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken) n = n.left;
+    else if (ts.isPropertyAccessExpression(n) || ts.isElementAccessExpression(n) || ts.isParenthesizedExpression(n) || ts.isNonNullExpression(n) || ts.isAsExpression(n)) n = n.expression;
+    else return null;
+  }
+  return null;
+}
+
 /**
  * La CIBLE VIVANTE d'une expression, nommée — `null` si rien de vivant. Sa BASE tranche à elle seule :
  * un binding importé EST le dataset ; un appel de résolveur, une tireuse posée sur du vivant, ou une
@@ -613,6 +631,8 @@ function porteeDe(n) {
  * deux usages du détecteur : dire d'où sort une valeur, et dire ce qu'une écriture atteint.
  */
 function cibleVivante(expr, noms, resolveurs, resoudre) {
+  const document = documentDuCatalogue(expr);
+  if (document) return `le document « ${document} » du catalogue`;
   const b = baseDe(expr);
   if (ts.isIdentifier(b)) {
     if (noms.has(b.text)) return `le dataset « ${b.text} »`;

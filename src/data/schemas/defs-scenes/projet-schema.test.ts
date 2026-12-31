@@ -585,7 +585,7 @@ describe('références des bâtiments', () => {
       architecture: [{
         id: 'maison', masses: [],
         storeys: [{ id: 'rdc', z: 0, parts: [], roomZoneIds }],
-        facades: [{ id: 'face', z: 0, edges: [], appearance: 'crepi', roomZoneIds }],
+        facades: [{ id: 'face', z: 0, edges: [], appearance: 'mur-enduit', roomZoneIds }],
       }],
     })],
   });

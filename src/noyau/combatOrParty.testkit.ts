@@ -16,7 +16,7 @@ const arena = () => emptyScene('s', 16, 12);
 
 /** Pose le combat par `set`, le tour au premier héros, `over` fusionné au `battle`. */
 export function poserLeCombat(set: (patch: Partial<EtatDeJeu>) => void, over: Record<string, unknown> = {}) {
-  const hero = combattantDeTest({ id: 'h1', label: 'Héros', camp: 'groupe', pos: { x: 6, y: 6 }, weapons: [unarmedWeapon()] });
+  const hero = combattantDeTest({ id: 'h1', label: 'Héros', camp: 'groupe', pos: { x: 6, y: 6 }, weapons: [unarmedWeapon()], skills: [{ id: 'guerison', characteristic: 'intelligence', advances: 5 }] });
   const ally = combattantDeTest({ id: 'h2', label: 'Allié', camp: 'groupe', pos: { x: 5, y: 6 } });
   const enemy = spawnEnemy({ ref: 'humain' }, 'e1', { x: 7, y: 6 }, sourceDeLaGraine); // adjacent au héros
   const battle = {

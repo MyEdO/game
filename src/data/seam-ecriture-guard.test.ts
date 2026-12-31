@@ -100,8 +100,8 @@ import { entreeDe } from './schemas/catalogue/catalogue';\nconst ed = entreeDe('
   });
 
   it('CONTRÔLE POSITIF : un export de `src/data` qui REND du vivant est un résolveur, sans accesseur mémoïsé (#1667)', () => {
-    // `critiqueDoc` rend le document tiré de `CRITIQUE_DOCS` (alias du JSON) : son `die` est la donnée même.
-    const parDocument = `\nconst tableau = critiqueDoc('ldb', 'corps');\ntableau.die = '2d10';\n`;
+    // `critiqueDoc` rend un document de `cat['criticals.json']` : son `die` est la donnée même.
+    const parDocument = `\nconst tableau = critiqueDoc('ldb', 'corps', catalogueDuProcessus());\ntableau.die = '2d10';\n`;
     expect(ecrituresHorsSeam('copie.ts', parDocument, parBinding)).toHaveLength(1);
     const parChaine = `import { critiqueEntries } from '../data/criticals';\ncritiqueEntries('criticals-ldb-tete').push(ligne);\n`;
     expect(ecrituresHorsSeam('copie.ts', parChaine, parBinding)).toHaveLength(1);
@@ -114,7 +114,7 @@ import { entreeDe } from './schemas/catalogue/catalogue';\nconst ed = entreeDe('
     const parMotif = `\nconst { recover } = entreeDe('etats', 'empetre', catalogueDuProcessus())!;\nrecover.difficulty = 'difficile';\n`;
     expect(ecrituresHorsSeam('copie.ts', parMotif, parBinding)).toHaveLength(1);
     // (b) CHAÎNE DIRECTE : aucune variable ne nomme l'entrée, l'appel est la base de l'écriture.
-    const parChaine = `\nfindConditionById('brise')!.perStack = false;\n`;
+    const parChaine = `\nentreeDe('etats', 'brise', catalogueDuProcessus())!.perStack = false;\n`;
     expect(ecrituresHorsSeam('copie.ts', parChaine, parBinding)).toHaveLength(1);
     // (c) RÉAFFECTATION : le nom devient vivant dans la portée qui le déclare.
     const parReaffectation = `\nlet ed = null;\ned = entreeDe('etats', 'brise', catalogueDuProcessus());\ned.perStack = false;\n`;
@@ -126,7 +126,7 @@ import { entreeDe } from './schemas/catalogue/catalogue';\nconst ed = entreeDe('
     const ombre = `\nconst c = entreeDe('creatures', 'x', catalogueDuProcessus())!;\nfunction f(heroes) {\n  for (const c of heroes) { c.hunger = 1; }\n}\n`;
     expect(ecrituresHorsSeam('copie.ts', ombre, parBinding)).toEqual([]);
     // Et la COPIE d'une entrée n'est plus l'entrée : l'écrire ne touche aucune donnée vivante.
-    const copie = `\nconst c = { ...findCreatureById('x')! };\nc.label = 'X';\n`;
+    const copie = `\nconst c = { ...entreeDe('creatures', 'x', catalogueDuProcessus())! };\nc.label = 'X';\n`;
     expect(ecrituresHorsSeam('copie.ts', copie, parBinding)).toEqual([]);
   });
 });

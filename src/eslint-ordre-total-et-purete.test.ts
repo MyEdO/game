@@ -439,19 +439,19 @@ describe('murs de couche — la table `COUCHES`, mesurée sur la config RÉSOLUE
     expect(obtenus).toEqual([INSTR, 'passe', 'passe', REGLE, 'passe', REGLE, 'passe']);
   });
 
-  it('PARTAGE : un fichier d’une zone est sous la pureté de couche ou sous le mur des instruments, selon `estFichierVitest`, jamais sous les deux ni sous aucun', () => {
+  it('PARTAGE : un fichier d’une zone est sous la pureté de couche ou sous le mur des instruments, selon `estFichierVitest` et `estKitDeTest`, jamais sous les deux ni sous aucun', () => {
     const vers = () => "import { X } from 'three';\nexport const a = X;\n";
     const cas: [filePath: string, attendu: string][] = [
       ['src/noyau/zz-partage-0.test.ts', INSTR],
       ['src/noyau/zz-partage-1.bench.ts', INSTR],
       ['src/noyau/zz-partage-2.hors-store.test.ts', INSTR],
       ['src/noyau/zz-partage-3.test.aide.ts', REGLE],
-      ['src/noyau/zz-partage-4.testkit.ts', REGLE],
+      ['src/noyau/zz-partage-4.testkit.ts', INSTR],
       ['src/engine/zz-partage-5.bench.kit.ts', REGLE],
       ['src/noyau/zz-partage-6.ts', REGLE],
       ['hotes/godot/zz-partage-7.hors-store.test.ts', INSTR],
     ];
-    expect(cas.map(([f]) => estFichierVitest(f))).toEqual(cas.map(([, v]) => v === INSTR));
+    expect(cas.map(([f]) => estFichierVitest(f) || estKitDeTest(f))).toEqual(cas.map(([, v]) => v === INSTR));
     const obtenus = verdicts(cas.map(([filePath]) => ({ filePath, code: vers() })), [REGLE, INSTR]);
     expect(Object.fromEntries(cas.map(([f], i) => [f, obtenus[i]]))).toEqual(Object.fromEntries(cas.map(([f, v]) => [f, v])));
   });

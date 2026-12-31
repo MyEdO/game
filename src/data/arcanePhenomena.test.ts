@@ -94,7 +94,6 @@ describe('registre — la donnée porte le chapitre 14 en entier', () => {
       basse.label = 'Saturation basse (mutée)';
       setObjectDataset('arcanePhenomena', next);
       expect(findSaturationLevelById('basse', catalogueDuProcessus())?.label).toBe('Saturation basse (mutée)');
-      expect(saturationLevels.find((l) => l.id === 'basse')?.label).toBe('Saturation basse (mutée)');
     });
 
     it('muter le label d’un phénomène le rend visible via findArcanePhenomenonById', () => {

@@ -6,6 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { RACINES_VIVANTES } from './_racines-vivantes.generated';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { resetData } from './overrides';
 import { SCHEMA_DEFS } from './schemas/_registry.generated';
@@ -16,10 +17,9 @@ import { validateDataset } from './schemas/validate';
 describe('la forme disque d’un dataset', () => {
   it('chaque document chargé s’écrit à l’octet comme il a été lu', () => {
     resetData();
-    const cat = catalogueDuProcessus('bibliotheque');
-    const lus = SCHEMA_DEFS.filter((d) => Reflect.get(cat, d.file) !== undefined);
+    const lus = SCHEMA_DEFS.filter((d) => Reflect.get(RACINES_VIVANTES, d.file) !== undefined);
     expect(lus.length).toBeGreaterThan(0);
-    expect(lus.filter((d) => serializeDataset(versDisque(Reflect.get(cat, d.file))) !== readFileSync(join(__dirname, d.file), 'utf8')).map((d) => d.file)).toEqual([]);
+    expect(lus.filter((d) => serializeDataset(versDisque(Reflect.get(RACINES_VIVANTES, d.file))) !== readFileSync(join(__dirname, d.file), 'utf8')).map((d) => d.file)).toEqual([]);
   });
 
   it('le `desc` matérialisé d’une entrée adressée reste hors du disque, où le schéma le refuse', () => {

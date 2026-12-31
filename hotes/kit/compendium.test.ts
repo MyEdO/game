@@ -145,7 +145,7 @@ describe('le gabarit du Compendium', () => {
     expect(appelDuFormulaire(index.querySelector<HTMLElement>('form[data-a="ecrit"]')!)).toEqual({ type: 'index', args: ['tab'] });
     expect([...index.querySelectorAll<HTMLElement>('.familles .ligne-de-liste')].map((l) => [l.textContent, l.classList.contains('choisie')])).toEqual([['Compétences3', true], ['Tables63', false]]);
     expect(jeuDuClic(index.querySelector('.familles .ligne-de-liste:last-child'))).toEqual(geste({ geste: 'famille', famille: 'tables' }));
-    expect([...index.querySelectorAll<HTMLElement>('.categories > *')].map((l) => [l.textContent, l.getAttribute('aria-pressed')])).toEqual([['Compétences48', 'false'], ['Talents187', 'true'], ['Axes', null], ['Axes de forces9', 'false']]);
+    expect([...index.querySelectorAll<HTMLElement>('.categories > *')].map((l) => [l.textContent, l.getAttribute('aria-pressed')])).toEqual([['Compétences48', 'false'], ['Talents187', 'true']]);
     expect(jeuDuClic(index.querySelector('.categories .ligne-d-index'))).toEqual(geste({ geste: 'categorie', categorie: 'skills' }));
   });
 

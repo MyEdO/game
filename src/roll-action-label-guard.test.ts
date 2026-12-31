@@ -404,7 +404,7 @@ function concatOperand(src: string, from: number): string {
 
 /** Le Test de Navigation (MDG 60 l.8-9) : nom de famille du Test de Voile/Ramer, qu'une parenthèse
  *  écrite en dur substitue à la Compétence réellement lancée. */
-const TEST_DE_NAVIGATION = norm((fr as Record<string, string>)['sv.navigation']);
+const TEST_DE_NAVIGATION = norm(fr['step.navigation']);
 
 /** Les parenthèses ÉCRITES EN DUR dans une valeur du catalogue (`cle → texte`) dont le contenu est un libellé
  *  de Compétence/Caractéristique, ou le Test de Navigation (exporté pour la preuve fail-closed). */

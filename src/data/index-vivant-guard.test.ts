@@ -183,6 +183,10 @@ describe('#1692 — aucun index figé à l’import sur un dataset mutable', () 
     expect(indexFiges('copie.ts', parEspaceDeNoms, parBinding)).toHaveLength(1);
     const parLaCle = `import { catalogueDuProcessus } from '../data/catalogueDuProcessus';\nconst IDS = new Set(collectionDuCatalogue('traits', catalogueDuProcessus()).map((t) => t.id));\n`;
     expect(indexFiges('copie.ts', parLaCle, parBinding)).toHaveLength(1);
+    // Le défaut d'un paramètre s'évalue à chaque appel ; la même lecture tenue par un `const` de module est figée.
+    const parDefaut = `const f = (id: string, cat: Catalogue = catalogueDuProcessus()) => lire(id, cat);\nfunction g(\n  n = 1,\n  cat: Catalogue = catalogueDuProcessus(),\n) { return n; }\n`;
+    expect(indexFiges('copie.ts', parDefaut, parBinding)).toEqual([]);
+    expect(indexFiges('copie.ts', `const CAT: Catalogue = catalogueDuProcessus();\n`, parBinding)).toHaveLength(1);
   });
 
   it('CONTRÔLE POSITIF : les dérivations qui prennent le dataset EN ARGUMENT (enveloppes) et les méthodes à COPIE', () => {
@@ -200,7 +204,7 @@ describe('#1692 — aucun index figé à l’import sur un dataset mutable', () 
       `import { traits } from '../data';\nconst T = traits.concat([]);\n`,
       // L'enveloppe voit aussi le MEMBRE d'un espace de noms et l'accès par la CLÉ.
       `import * as D from '../data';\nconst T = Array.from(D.traits);\n`,
-      `import { datasetArray } from '../data/overrides';\nconst IDS = new Set(datasetArray('traits'));\n`,
+      `import { catalogueDuProcessus } from '../data/catalogueDuProcessus';\nconst IDS = new Set(collectionDuCatalogue('traits', catalogueDuProcessus()));\n`,
     ]) expect(indexFiges('copie.ts', cas, parBinding), cas).toHaveLength(1);
     // `.includes(…)` rend un BOOLÉEN, pas une structure : rien n'est figé. Et une enveloppe dans un
     // corps de fonction se refait à chaque appel.

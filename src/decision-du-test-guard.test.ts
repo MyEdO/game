@@ -96,7 +96,7 @@ export type JetFixe = Omit<FlowTest, 'when' | 'difficultyBy' | 'easierIf'>;
       'src/engine/decisionDuTest.ts': `import type { FlowTest } from '../data/schemas/grammaire/mecanique/tests';
 export const resoudre = (ft: FlowTest) => ft.when !== false && ft.difficulty;
 `,
-      'src/ouvreur.ts': `import type { FlowTest, JetFixe } from './engine/flowCore';
+      'src/ouvreur.ts': `import type { FlowTest, JetFixe } from './data/schemas/grammaire/mecanique/tests';
 export const aCru = (ft: FlowTest) => ft.difficulty;
 export const fixe = (j: JetFixe) => j.difficulty;
 // lecture déclarée : l’éditeur montre la valeur authorée
