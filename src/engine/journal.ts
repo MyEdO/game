@@ -1489,6 +1489,7 @@ export type GesteJoue =
   | { verbe: 'placerUnCritique'; cible: Designe; circonstance: 'enDefense' | 'malgreLaDefaite'; piege?: { parade: ObjetTenu; lame: ObjetTenu } }
   | { verbe: 'auContact'; cible: Designe; choix: 'contact' | 'normal' | null }
   | { verbe: 'agirEnPremier'; rapide?: true }
+  | { verbe: 'agirApres'; apres: string }
   | { verbe: 'agirEnDernier' }
   /** Le déplacement qu'un effet impose (op `tourImpose`). VDM 51 l.107 */
   | { verbe: 'subirLeMouvement'; source: NomDeDonnee }

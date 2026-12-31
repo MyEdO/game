@@ -413,10 +413,10 @@ const reglagesDIncantation = reglagesDuJet('incantation');
 const REGLAGE_DE_DEFENSE = REGLAGE('defense');
 
 /** Les choix d'une fenêtre, chacun en cartes : l'issue du Destin, la cible d'un cavalier,
- *  qui agit en premier et la visée préemptée au début du round, l'alternative qu'une étape pose, l'usage de la Détermination, la voie du désengagement, du
+ *  qui agit en premier, après qui, et la visée préemptée au début du round, l'alternative qu'une étape pose, l'usage de la Détermination, la voie du désengagement, du
  *  Contre-sort, le Sort à dissiper, l'effet d'une Incantation Critique. */
 const CHOIX_EN_CARTES = [
-  'fenetreChoisir@destin#issue', 'fenetreChoisir@cibleDeMonture#cible', 'fenetreChoisir@debutDuRound#promouvoir',
+  'fenetreChoisir@destin#issue', 'fenetreChoisir@cibleDeMonture#cible', 'fenetreChoisir@debutDuRound#promouvoir', 'fenetreChoisir@debutDuRound#agirApres',
   'fenetreChoisir@debutDuRound#viser', 'fenetreChoisir@determination#usage', 'fenetreChoisir@desengagement#voie', 'fenetreChoisir@contreSort#voie',
   'fenetreChoisir@dissipation#sort', ...reglagesDIncantation('effetCritique'), 'jetRegler@cascade#choix',
 ];

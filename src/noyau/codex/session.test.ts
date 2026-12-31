@@ -121,7 +121,7 @@ describe('atelier', () => {
   it('refuse une catégorie en lecture, une modification sans entrée montrée, une configuration à créer', () => {
     const action = categoryByKey('actions')!.items[0].id;
     expect(jouer(ouvert('actions', action), { geste: 'modifier' }).refus).toBe('La catégorie « actions » se lit, elle ne s’édite pas.');
-    expect(jouer(ouvert(), { geste: 'categorie', categorie: 'talents' }, { geste: 'modifier' }).refus).toBe('Montrez d’abord l’entrée à modifier.');
+    expect(jouer(ouvert(), { geste: 'categorie', categorie: 'talents' }, { geste: 'modifier' }).refus).toBe('Montrez d’abord une entrée.');
     expect(jouer(ouvert(), { geste: 'categorie', categorie: 'details' }, { geste: 'creer' }).refus).toBe('Cette catégorie est une configuration unique : modifiez-la, elle ne reçoit pas d’entrée neuve.');
     expect(jouer(ouvert(), { geste: 'valeur', chemin: ['label'], valeur: 'x' }).refus).toBe('Aucune entrée n’est ouverte à l’atelier.');
   });
@@ -201,6 +201,14 @@ describe('atelier', () => {
     expect(compendium(talent, { geste: 'identifier', id: TALENT_CITE }).refus).toBeNull();
     const neuf = jouer(ouvert(), { geste: 'categorie', categorie: 'talents' }, { geste: 'creer' }, { geste: 'identifier', id: ' talent-neuf ' });
     expect([neuf.refus, neuf.atelier!.entree.id]).toEqual([null, 'talent-neuf']);
+  });
+
+  it('dupliquer ouvre un projet neuf sur la copie de l’entrée montrée, son identifiant libre ; refusé sans entrée et pour une configuration', () => {
+    const talent = ouvert('talents', TALENT_CITE);
+    const copie = jouer(talent, { geste: 'dupliquer' }).atelier!;
+    expect([copie.index, copie.idDOrigine, copie.entree]).toEqual([-1, null, { ...datasetArray('talents').find((x) => x.id === TALENT_CITE), id: `${TALENT_CITE}-2` }]);
+    expect(jouer(ouvert(), { geste: 'categorie', categorie: 'talents' }, { geste: 'dupliquer' }).refus).toBe('Montrez d’abord une entrée.');
+    expect(jouer(ouvert(), { geste: 'categorie', categorie: 'seaPerils' }, { geste: 'dupliquer' }).refus).toBe('Cette catégorie est une configuration unique : modifiez-la, elle ne reçoit pas d’entrée neuve.');
   });
 
   it('identifier un élément de liste à clé : refusé vide, pris par un autre élément, désigné hors de lui, figé par le code ; accepté sinon, au seul brouillon', () => {

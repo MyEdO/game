@@ -184,6 +184,8 @@ function corpsDeFiche(els: readonly Element[]): string {
 type Atelier = NonNullable<ZonesDeLEcran['compendium.atelier']>;
 /** Les gestes de l'atelier ouvert, hors de son formulaire : au pied de la fiche, ou à la bascule. */
 const GESTES_DE_L_ATELIER = ['enregistrer', 'abandonner', 'supprimer'];
+/** Ceux de l'atelier fermé, au pied de la fiche lue. */
+const GESTES_SUR_LA_FICHE = ['creer', 'dupliquer'];
 
 /** Le formulaire de l'atelier ouvert `els`, sous son titre : ses champs courts par paires, l'identifiant après le premier ;
  *  un champ sur plusieurs lignes à sa largeur, sur la hauteur qui reste ; l'aide d'un champ, sa `page`, dessous ; tout
@@ -254,6 +256,7 @@ export function compendiumDuKit(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o:
   const epingler = (z['compendium.gestes'] ?? []).find((b) => b.id === 'epingler');
   const atelier: Atelier = z['compendium.atelier'] ?? [];
   const gesteDeLAtelier = (id: string) => atelier.find((e): e is Bouton => e.type === 'bouton' && e.id === id);
+  const auPied = (ids: readonly string[]) => ids.flatMap((id) => { const b = gesteDeLAtelier(id); return b ? [gesteAuPied(b, d)] : []; }).join('');
   const enTeteDeLAtelier = atelier.find((e) => e.type === 'ligne' && e.id === 'titre');
   const titreDeLAtelier = enTeteDeLAtelier?.type === 'ligne' ? enTeteDeLAtelier.texte : undefined;
   const bascule = gesteDeLAtelier(titreDeLAtelier === undefined ? 'modifier' : 'abandonner');
@@ -319,8 +322,8 @@ export function compendiumDuKit(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o:
     nom: esc(tete.nom), genre: titreDeLAtelier === undefined ? esc(texteDe(tete, 'genre')) : entrees ? `${MOTS.atelier}${separateur()}${esc(entrees.libelle)}` : esc(titreDeLAtelier), source: esc(texteDe(tete, 'source')),
     ...(epingler ? { epingle: `<span class="epingle rubrique" ${gesteDuBouton(epingler)}>${picto(d.icone('outil-de-carte/epingle'), 15, '', 1.8)}${esc(epingler.libelle)}</span>` } : {}),
     ...(titreDeLAtelier === undefined
-      ? { gauche: defile(`${refus}${corpsDeFiche(tete.elements.filter((x) => x.id !== 'genre' && x.id !== 'source'))}${corps}`) }
-      : { atelier: true, gauche: `${refus}${formulaireDeLAtelier(atelier, d, !!o.enSaisie)}`, pied: GESTES_DE_L_ATELIER.flatMap((id) => { const b = gesteDeLAtelier(id); return b ? [gesteAuPied(b, d)] : []; }).join('') }),
+      ? { gauche: defile(`${refus}${corpsDeFiche(tete.elements.filter((x) => x.id !== 'genre' && x.id !== 'source'))}${corps}`), pied: auPied(GESTES_SUR_LA_FICHE) }
+      : { atelier: true, gauche: `${refus}${formulaireDeLAtelier(atelier, d, !!o.enSaisie)}`, pied: auPied(GESTES_DE_L_ATELIER) }),
     ...(ouvert ? { renvois: renvoisDeFiche({
       groupes: renvois.map((e) => ({ cle: e.id, rubrique: esc(e.nom), compte: renvoisDe(e).length, attrs: `data-a="renvois" data-k="${esc(e.id)}" aria-pressed="${e === ouvert}"` })),
       ouvert: ouvert.id, legende: titreDeLAtelier !== undefined && gesteDeLAtelier('supprimer')?.refus ? MOTS.designee : note ? `${esc(note)}${separateur()}${MOTS.toutes}` : MOTS.toutes,

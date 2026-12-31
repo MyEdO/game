@@ -128,6 +128,8 @@ export interface PorteurEnScene { id: string; nom: string; role: string | null; 
 export interface EnScene {
   /** Le lieu et la date. */
   lieu: string | null;
+  /** L'étage où se tient le groupe, dans une scène qui en a plusieurs. */
+  etage: string | null;
   /** Ce lieu est l'un des quartiers d'une ville (`enVille`). */
   enVille: boolean;
   quand: string;
@@ -645,6 +647,9 @@ function nuitEnScene(s: Partie, cat: Catalogue): EnScene['conversation'] {
   };
 }
 
+/** Le nom de l'étage `z`. */
+const etageEnVue = (z: number): string => (z === 0 ? t('ecran.enScene.etage.rez') : t(z > 0 ? 'ecran.enScene.etage.haut' : 'ecran.enScene.etage.bas', { n: Math.abs(z) }));
+
 /** Le groupe dans sa scène, face à `aborde` quand il a abordé une compagnie de passage ou un établissement ; `null` hors de
  *  toute scène ou en combat. */
 export function enScene(s: Partie, aborde: string | null = null): EnScene | null {
@@ -681,6 +686,7 @@ export function enScene(s: Partie, aborde: string | null = null): EnScene | null
   const moment = dayPhase(s.gameTime, cat);
   return {
     lieu: ici ? (aLInterieur(s) ? s.scene.label : ici.label) : null,
+    etage: s.scene.layers.length > 1 ? etageEnVue(s.partyPos.z ?? 0) : null,
     enVille: !!ici && enVille(s.worldMap, { lieu: ici.id }, cat),
     quand: quandDuMonde(s.gameTime),
     moment: moment.id, sommeil: moment.isNight || libres.some((h) => h.wounds.current < h.wounds.max),

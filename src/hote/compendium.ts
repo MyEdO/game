@@ -104,7 +104,7 @@ export interface ZonesDuCompendium {
    */
   'compendium.fiche': Entite[];
   /**
-   * l'atelier : « Modifier » et « Nouvelle entrée » hors de lui ; ouvert, son formulaire tiré du schéma, l'identifiant
+   * l'atelier : « Modifier », « Nouvelle entrée » et « Dupliquer » hors de lui ; ouvert, son formulaire tiré du schéma, l'identifiant
    * de chaque élément d'une liste à clé, `{ type: 'identifier', args: [chemin, id] }`, son identifiant,
    * `{ type: 'identifier', args: [id] }`, le dé de sa table, « Abandonner », « Enregistrer », « Supprimer »
    */
@@ -236,7 +236,7 @@ const formulaireDeTexte = (id: string, libelle: string, verbe: string, nom: stri
   champs: [...fixes, { type: 'saisieTexte', id: nom, ton: 'neutre', nom, optionnel: true, libelle, valeur }],
 });
 
-/** Les éléments de l'atelier de `s`, sa zone `compendium.atelier` : fermé, « Modifier » et « Nouvelle entrée » ;
+/** Les éléments de l'atelier de `s`, sa zone `compendium.atelier` : fermé, « Modifier », « Nouvelle entrée » et « Dupliquer » ;
  *  ouvert, son formulaire tiré du schéma (`formulaireDeLAtelier`, `elementsDuFormulaireTire`), le formulaire de son
  *  identifiant, celui du dé de sa table s'il en porte un, et ses trois boutons, chacun sous les préfixes d'id
  *  `branches` (`dessine`). */
@@ -244,7 +244,7 @@ export function atelierDuCompendium(s: SessionDuCompendium, branches?: readonly 
   const a = s.atelier;
   if (!a) {
     if (s.categorie === null || !isEditableCategory(s.categorie)) return [];
-    return [boutonDuGeste(s, 'modifier', t('ecran.compendium.modifier'), { geste: 'modifier' }), boutonDuGeste(s, 'creer', t('ecran.compendium.creer'), { geste: 'creer' })];
+    return [boutonDuGeste(s, 'modifier', t('ecran.compendium.modifier'), { geste: 'modifier' }), boutonDuGeste(s, 'creer', t('ecran.compendium.creer'), { geste: 'creer' }), boutonDuGeste(s, 'dupliquer', t('ecran.compendium.dupliquer'), { geste: 'dupliquer' })];
   }
   const f = formulaireDeLAtelier(s)!;
   const elements: ElementDuFormulaire[] = elementsDuFormulaireTire(ecrivainDe(a.categorie, branches), f.champs, f.donnee, f.retire, f.retraits);

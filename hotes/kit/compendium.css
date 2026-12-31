@@ -35,14 +35,14 @@
 :where(#liste-du-compendium) .rail b{font-weight:400;line-height:12px}
 :where(#liste-du-compendium) .rail b.la{color:var(--or-eclat)}
 /* la fiche : la tête sur toute la largeur ; le corps à gauche, les renvois à droite, leurs onglets à la ligne quand un
-   rang ne les tient pas ; le pied de l'atelier sous le corps */
+   rang ne les tient pas ; le pied des gestes sous le corps */
 #fiche-du-compendium .fond{box-sizing:border-box}
 #fiche-du-compendium>.fond>.tete{position:absolute;left:22px;right:22px;top:14px;display:flex;align-items:baseline;gap:14px;white-space:nowrap}
 #fiche-du-compendium>.fond>.tete .source{font-size:13px;padding:1px 8px 2px;border:1px solid rgba(60,40,20,.55);border-radius:2px;color:var(--encre)}
 #fiche-du-compendium>.fond>.tete .epingle{margin-left:auto;display:flex;align-items:center;gap:5px;font-size:13px;color:var(--encre-rouge-3)}
 #fiche-du-compendium>.fond>.filet{position:absolute;left:22px;right:22px;top:56px}
 :where(#fiche-du-compendium) .corps-de-fiche>.gauche{position:absolute;left:22px;top:78px;width:572px;bottom:14px;display:flex;flex-direction:column}
-:where(#fiche-du-compendium) .corps-de-fiche.atelier>.gauche{bottom:58px}
+:where(#fiche-du-compendium) .corps-de-fiche:has(+.pied)>.gauche{bottom:58px}
 /* sans renvois, le corps prend la largeur de la fiche ; il défile, ses sections sous leur intertitre */
 :where(#fiche-du-compendium) .corps-de-fiche.sans-renvois>.gauche{width:auto;right:22px}
 :where(#fiche-du-compendium) .corps-de-fiche>.gauche>.defile{flex:1;min-height:0;margin:-1px;padding:1px}
