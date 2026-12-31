@@ -117,7 +117,8 @@ function rendu() {
     return m[1]
   }
 
-  /** Schéma zod dont l'alias `nom` de `src/noyau/monde/scene.ts` est inféré (`z.infer<typeof xSchema>`), ou undefined. */
+  /** Schéma zod dont l'alias `nom` de `src/noyau/monde/scene.ts` est inféré (`z.infer<typeof xSchema>`, l'import nommé ou en espace), ou undefined. */
+  const INFERE = /^z\.infer<\s*typeof\s+(?:[A-Za-z0-9_$]+\.)?([A-Za-z0-9_$]+)\s*>$/
   function schemaInfere(sfScene, nom) {
     const acces = nom.match(/^([A-Za-z0-9_$]+)\[['"]([^'"]+)['"]\]$/)
     if (acces) {
@@ -125,10 +126,10 @@ function rendu() {
       const membre = owner?.members?.find(m => m.name?.getText(sfScene).replace(/^['"]|['"]$/g, '') === acces[2])
       return membre?.type && schemaInfere(sfScene, membre.type.getText(sfScene))
     }
-    const direct = nom.match(/^z\.infer<\s*typeof\s+([A-Za-z0-9_$]+)\s*>$/)
+    const direct = nom.match(INFERE)
     if (direct) return direct[1]
     const alias = aliasDe(sfScene, nom)
-    return alias && (alias.type.getText(sfScene).match(/^z\.infer<\s*typeof\s+([A-Za-z0-9_$]+)\s*>$/) ?? [])[1]
+    return alias && (alias.type.getText(sfScene).match(INFERE) ?? [])[1]
   }
 
   /** Constantes des schémas lus : les schémas de scène et la grammaire qu'ils importent (valeurs, arêtes). */

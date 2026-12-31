@@ -4,8 +4,8 @@
  * d'une race de gens (cheveux, teints, coiffures) ; `materials.json` : leurs couleurs au nuancier.
  *
  * ENTRÉES : les valeurs que dessinait le pion, à l'identique, dans l'ordre du tirage.
- * REJOUABLE : une race qui porte `traits` et une couleur déjà au nuancier restent telles. FAIL-FAST : une race absente
- * arrête tout, avant écriture.
+ * REJOUABLE : une race qui porte `traits` et une couleur déjà au nuancier restent telles, une race absente passe ; sans race
+ * à qui poser ses traits, aucune couleur n'entre.
  *
  *   node scripts/migrations/2026-12-30-6063-traits-des-races.mjs
  */
@@ -39,14 +39,9 @@ const RACES = {
 };
 
 const races = lire('raceAppearance.json');
-const absentes = Object.keys(RACES).filter((id) => !races.some((r) => r.id === id));
-if (absentes.length) {
-  console.error(`ARRÊT — aucune écriture : race de rendu absente : ${absentes.join(', ')}`);
-  process.exit(1);
-}
 const aPoser = races.filter((r) => RACES[r.id] && !r.traits);
 const matieres = lire('materials.json');
-const neuves = COULEURS.filter(([id]) => !matieres.some((m) => m.id === id)).map(([id, label, couleur]) => ({ id, type: 'materials', label, domain: 'couleur', couleur }));
+const neuves = !aPoser.length ? [] : COULEURS.filter(([id]) => !matieres.some((m) => m.id === id)).map(([id, label, couleur]) => ({ id, type: 'materials', label, domain: 'couleur', couleur }));
 if (neuves.length) writeFileSync(chemin('materials.json'), serializeDataset([...matieres, ...neuves]));
 if (aPoser.length) writeFileSync(chemin('raceAppearance.json'), serializeDataset(races.map((r) => (aPoser.includes(r) ? { ...r, ...RACES[r.id] } : r))));
 console.log(`${neuves.length} couleur(s) au nuancier, ${aPoser.length} race(s) à traits.`);

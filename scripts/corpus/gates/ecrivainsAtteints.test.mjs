@@ -691,9 +691,13 @@ const ATTENDU = {
     // d'os.tmpdir(), retiré par `rmSync` ; l'arbre n'est jamais écrit.
     'scripts/web/communs.mjs',
     'scripts/web/communs.test.mjs',
+    // +1 le 2026-12-31 (#5750) : le banc du relevé des maquettes forge son module de capture et ses relevés sous un
+    // `mkdtempSync` d'os.tmpdir(), retiré par `rmSync` en finally ; l'arbre n'est jamais écrit.
+    'scripts/maquettes/pixels.test.mjs',
   ],
   typecheck: [],
   lint: [],
+  'lint:types': [],
   // La purge des captures périmées du lanceur efface dans `node_modules/.cache`, jamais dans l'arbre versionné.
   test: [
     'scripts/guards/lib/purgerPerimes.mjs',

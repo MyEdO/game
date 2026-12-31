@@ -17,6 +17,8 @@ est de l'affichage multilangue — AGENTS.md, encadré « id STABLE ») ; **pers
   (`src/noyau/validateScene.ts`) et `projets/jeu-de-role/suites/bundled-projects.test.ts` (tout `*-projet.json` au glob)
   confrontent le contenu. Un changement de forme réécrit les paquets commités dans le MÊME commit, par
   un script one-shot non commité (#2404).
+- **Scénario de test** : un groupe et une scène composée d'un `MapSpec` par `buildScene()` (`src/noyau/mapSpec.ts`), où une
+  mécanique se vérifie hors de la campagne ; leur catalogue est `docs/test-scenarios.md`.
 
 ## 2. Navire de campagne (`state.vessel`)
 

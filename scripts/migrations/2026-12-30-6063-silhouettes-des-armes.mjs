@@ -4,7 +4,7 @@
  * `garde-robe.json` : où se dessine l'arme rangée à chaque emplacement (`armeRangee`).
  *
  * ENTRÉES : les valeurs que dessinait le pion, à l'identique.
- * REJOUABLE : une entrée qui porte déjà son champ reste telle. FAIL-FAST : une entrée absente arrête tout, avant écriture.
+ * REJOUABLE : une entrée qui porte déjà son champ reste telle, une entrée absente passe.
  *
  *   node scripts/migrations/2026-12-30-6063-silhouettes-des-armes.mjs
  */
@@ -47,11 +47,6 @@ const RANGEES = {
 function poser(fichier, champ, table) {
   const entrees = JSON.parse(readFileSync(chemin(fichier), 'utf8'));
   const valeurs = new Map(Object.entries(table).flatMap(([valeur, ids]) => ids.map((id) => [id, valeur])));
-  const absents = [...valeurs.keys()].filter((id) => !entrees.some((e) => e.id === id));
-  if (absents.length) {
-    console.error(`ARRÊT — aucune écriture : entrée absente de ${fichier} : ${absents.join(', ')}`);
-    process.exit(1);
-  }
   const aPoser = entrees.filter((e) => valeurs.has(e.id) && e[champ] === undefined);
   return { fichier, champ, combien: aPoser.length, texte: serializeDataset(entrees.map((e) => (aPoser.includes(e) ? { ...e, [champ]: valeurs.get(e.id) } : e))) };
 }

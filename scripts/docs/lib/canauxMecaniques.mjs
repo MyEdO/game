@@ -8,7 +8,7 @@
  * d'armes est une étiquette. C'est le schéma qui tranche, pas le nom.
  */
 import * as ts from 'typescript/ast'
-import { descendre } from '../../../src/data/schemas/grammaire/descente.ts'
+import { descendre, enfantsDe } from '../../../src/data/schemas/grammaire/descente.ts'
 
 /** Les trois canaux, dans l'ordre de rendu : les noms acceptés, et ce qu'un objet admis par le champ doit porter pour que le
  *  champ compte. */
@@ -20,12 +20,15 @@ const CANAUX = [
 
 const plat = (s) => s.replace(/\s+/g, ' ').trim()
 
+/** Les champs de l'objet zod `noeud`, chacun à son schéma. */
+const champsDe = (noeud) => Object.fromEntries(enfantsDe(noeud).flatMap((e) => (e.cle === undefined ? [] : [[e.cle, e.noeud]])))
+
 /** Les formes d'objet qu'admet `noeud`, au premier objet de chaque branche. */
 function formesDe(noeud) {
   const formes = []
-  descendre([noeud], ({ def }) => {
+  descendre([noeud], ({ noeud: objet, def }) => {
     if (def.type !== 'object') return undefined
-    formes.push(def.shape)
+    formes.push(champsDe(objet))
     return 'elaguer'
   })
   return formes
@@ -40,12 +43,13 @@ function formesDe(noeud) {
 export function mesurerCanaux(defs) {
   return defs.flatMap(({ file, schema }) => {
     const porteurs = []
-    descendre([schema], ({ def, path }) => {
+    descendre([schema], ({ noeud, def, path }) => {
       if (def.type !== 'object') return undefined
-      if ('op' in def.shape) return 'elaguer'
+      const forme = champsDe(noeud)
+      if ('op' in forme) return 'elaguer'
       const canaux = {}
       for (const { id, champs, porte } of CANAUX) for (const champ of champs) {
-        const formes = champ in def.shape ? formesDe(def.shape[champ]).filter(porte) : []
+        const formes = champ in forme ? formesDe(forme[champ]).filter(porte) : []
         if (formes.length) canaux[id] = { champ, cles: [...new Set(formes.flatMap(Object.keys))] }
       }
       if (Object.keys(canaux).length) porteurs.push({ file, chemin: path, canaux })
