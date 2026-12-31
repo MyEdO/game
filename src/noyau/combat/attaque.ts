@@ -1,4 +1,5 @@
 import type { PlayerText } from '../../i18n/playerText';
+import { dataLabel } from '../../data/schemas/dataLabel';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 import type { IconId } from '../../data/schemas/icons';
 import type { Jeu, BattleState } from '../etat';
@@ -215,20 +216,22 @@ export const armeDuCoupInstantane = (get: Get, attaquant: Combatant, cible: Comb
 /** La cible de la série d'attaques subies : un héros du groupe, ou le `membre` du bord tiré. */
 export type CibleDeLaSerie = { heros: Combatant } | { membre: MembreEmbarque };
 
-/** OUVRE à la porte le dé `nombre` de l'op `attaquesSubies` sur la `cible` (patron `ouvrirChute`) : l'op voyage dans le
- *  `meta` de l'étape ; le héros est son `actorId`, le membre du bord est porté par le monde
+/** OUVRE à la porte le dé `nombre` de l'op `attaquesSubies` sur la `cible` (patron `ouvrirChute`), ou l'étape sans dé d'une
+ *  attaque seule : l'op voyage dans le `meta` de l'étape ; le héros est son `actorId`, le membre du bord est porté par le monde
  *  (`worldOwner`) et voyage dans le `meta`. L'applier `nombreDAttaquesSubies` ouvre la série au dé tombé.
  *  MDG 79 l.65, l.69 */
 export function ouvrirLeNombreDAttaquesSubies(set: SetFn, op: Extract<GameOp, { op: 'attaquesSubies' }>, cible: CibleDeLaSerie): void {
-  pushDie(set, {
+  const attaquesSubies: [typeof op] = [op];
+  const etape = {
     id: `nombreDAttaquesSubies-${'heros' in cible ? cible.heros.id : 'equipage'}`,
-    kind: 'nombreDAttaquesSubies',
-    label: tr('step.nombreDAttaquesSubies'),
-    icon: 'action/attaquer',
-    spec: op.count.dice,
-    ...('heros' in cible ? { actorId: cible.heros.id } : { worldOwner: true }),
-    meta: { differeLaSuite: true, attaquesSubies: [op], ...('membre' in cible ? { membreDuBord: cible.membre } : {}) },
-  }, revealPurpose('sequence', false));
+    kind: 'nombreDAttaquesSubies' as const,
+    icon: 'action/attaquer' as const,
+    ...('heros' in cible ? { actorId: cible.heros.id } : { worldOwner: true as const }),
+    meta: { differeLaSuite: true as const, attaquesSubies, ...('membre' in cible ? { membreDuBord: cible.membre } : {}) },
+  };
+  const purpose = revealPurpose('sequence', false);
+  if (op.count) pushDie(set, { ...etape, label: tr('step.nombreDAttaquesSubies'), spec: op.count.dice }, purpose);
+  else pushStep(set, displayStep({ ...etape, label: tr('step.attaqueSubie', { assaillant: dataLabel(op.assaillant.statblock.label) }) }), purpose);
 }
 
 /** Ouvre la SÉRIE D'ATTAQUES SUBIES de `op` sur la `cible`, hors bataille : l'assaillant naît de son statbloc

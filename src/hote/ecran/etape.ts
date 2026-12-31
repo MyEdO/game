@@ -136,6 +136,7 @@ export function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, to
     case 'mortSuspendue': return puce(`${cle}/mortSuspendue/${i}`, t('ecran.mortSuspendue'), null, null, ton);
     case 'presence': return puce(`${cle}/presence/${f.raison}/${i}`, t(`ecran.presence.${f.raison}`), null, null, ton);
     case 'reserve': return puce(`${cle}/reserve/${f.champ}/${i}`, t(RESERVES[f.champ].libelle), avecSigne(f.valeur), null, ton);
+    case 'teinte': return puce(`${cle}/teinte/${i}`, t('ecran.teinte'), refLabel('materials', f.couleur), null, ton);
     case 'peche': return puce(`${cle}/peche/${i}`, t('ecran.fiche.pointsDePeche'), avecSigne(f.valeur), null, ton);
     case 'px': return puce(`${cle}/px/${i}`, t('ecran.experience'), avecSigne(f.valeur), null, ton);
     case 'activites': return puce(`${cle}/activites/${i}`, t('ecran.activites'), avecSigne(f.valeur), null, ton);

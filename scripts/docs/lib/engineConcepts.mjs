@@ -173,6 +173,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/items/rangement.ts', "Objets : rangement dans un contenant"],
   ['src/engine/items/reception.ts', "Objets : réception d'un objet, prise en main"],
   ['src/engine/items/retenue.ts', "Objets : gantelet verrouillé et retenue"],
+  ['src/engine/items/saisie.ts', "Objets : biens saisis et leur restitution"],
   ['src/engine/items/usure.ts', "Objets : usure et dégâts des pièces"],
   ['src/engine/objetsDuSort.ts', "Magie : objets qu'un sort vise sur une cible"],
   ['src/engine/fauxEtMorts.ts', 'Ce que reconnaît qui démasque le faux, et ce que coûte dépouiller les morts'],

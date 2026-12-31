@@ -15,7 +15,7 @@
  */
 import { t } from '../i18n';
 import type { IconId } from '../data/schemas/icons';
-import type { Effect } from '../data/schemas/defs-scenes/effets';
+import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import type { PlayerText } from '../i18n/playerText';
 import type { Get, Set } from './flowTypes';
 import { Combatant } from '../engine/types';
@@ -98,8 +98,9 @@ const duGroupe = (get: Get, c: Combatant): boolean => get().party.some((h) => h.
 
 /** RANGÉE d'une bande : le Test de CE porteur, `psychTest` (mêmes données que le combat), monté par le
  *  monteur canonique (`rollStep`) : base nue, pénalité d'États nommée (LDB 16 l.90, l.125), cible bornée. */
-function psychRow({ porteur, decl: { kind, indice }, groupes, sansPeur = false }: PsychDue, cat: Catalogue): BatchParticipant {
-  const { skill, difficulty } = psychTest(kind, sansPeur, cat);
+function psychRow({ porteur, decl: { kind, indice, difficulty: dite }, groupes, sansPeur = false }: PsychDue, cat: Catalogue): BatchParticipant {
+  const { skill, difficulty: deLaRegle } = psychTest(kind, sansPeur, cat);
+  const difficulty = dite ?? deLaRegle;
   const label = refLabel('skills', skill, undefined, cat);
   const etendu = psychResolution(kind, cat).mode === 'etendu'; // LDB 21 l.25 ; LDB 12 l.174
   return {
@@ -136,9 +137,13 @@ const psychBands = (get: Get, cat: Catalogue) => makeBandFactory<PsychDue>({
     stake: combatStakeRef('rencontre-psychologie', { entryId: d.kind, values: { indice: d.indice } }, cat),
     // Les deux issues annoncent les ops du catalogue d’ouverture. La validation dérive la
     // branche réalisée avec le catalogue alors courant de la partie (#1117).
-    meta: { onSuccess: psychBranchFlow(d, true, cat), onFail: psychBranchFlow(d, false, cat) },
+    meta: { onSuccess: psychBranchFlow(d, true, cat), onFail: enPlus(psychBranchFlow(d, false, cat), d.echec) },
   }),
 });
+
+/** La branche `flow`, puis les ops `ops`. */
+const enPlus = (flow: Flow, ops: PsychBandDecl['echec']): Flow =>
+  ops?.length ? { kind: 'sequence', etapes: [flow, { kind: 'effet', effet: { type: 'ops', on: 'target', ops } }] } : flow;
 
 /** Le groupe est-il au lieu où il vit (`campDe`) : ses gens ne s'y rencontrent pas à chaque retour. LDB 21 l.19 ; MyEdO/game#7875 */
 const aSonCamp = (s: Jeu): boolean => { const c = compagnieParId(s, s.compagnieDuGroupe); return !!c?.position && campDe(s, c) === c.position.lieu; };
@@ -259,13 +264,14 @@ export const exposesALaPsychologie = (heroes: readonly Combatant[], cat: Catalog
  *  `inflictPsychology` — apparition, présage, vision d'horreur), sur la MÊME machinerie que
  *  `openEncounterPsych` (applier `'psychologieDeRencontre'` partagé) — `sceneFearSources`/`psychologieDeRencontre` restent
  *  réservés aux PNJ de la scène (Peur/Terreur EXCLUES hors combat par design, cf. `engine/encounterPsych` :
- *  cet Effet est le seul déclencheur volontaire de l'auteur, pas une ré-activation automatique). No-op en
+ *  cet Effet est le seul déclencheur volontaire de l'auteur, pas une ré-activation automatique). `propre` : la Difficulté
+ *  que dit l'auteur, et ce qu'il ajoute à l'échec. No-op en
  *  combat ou si une cascade est déjà ouverte. */
-export function openScriptedPsych(get: Get, set: Set, kind: Extract<Effect, { type: 'inflictPsychology' }>['kind'], indice: number, label: string, heroes: Combatant[]): void {
+export function openScriptedPsych(get: Get, set: Set, kind: Extract<Effect, { type: 'inflictPsychology' }>['kind'], indice: number, label: string, heroes: Combatant[], propre: Pick<PsychBandDecl, 'difficulty' | 'echec'> = {}): void {
   const s = get();
   if (s.battle || s.pendingCascade) return;
   const sourceId = `scripted:${label}`;
-  const decl: PsychBandDecl = { kind, sourceId, sourceName: dataLabel(label), indice };
+  const decl: PsychBandDecl = { kind, sourceId, sourceName: dataLabel(label), indice, ...propre };
   const dues: PsychDue[] = [];
   for (const hero of exposesALaPsychologie(heroes, s.catalogue)) {
     dues.push({
@@ -321,7 +327,8 @@ function resolvePsychRow(get: Get, set: Set, hero: Combatant, ep: PsychBandDecl,
   const pas = mode === 'etendu' ? pasDePeur(0, { ...r, isDouble: r.roll != null && isDoubleRoll(r.roll) }, ep.indice, sansPeur, cat) : undefined;
   const applique = appliquerLaBrancheDePsychologie(get, hero, ep, { success: r.success, calmeDR: pas?.calmeDR, surmontee: pas?.surmontee, sansPeur }, issueDeTest(r, { requis: 0 }, cat), ep.sourceName);
   const phobie = mode === 'terreur' ? subirLaTerreur(get, set, hero, applique, sceneFearSources(get(), null).find((n) => n.id === ep.sourceId)) : null;
-  return [...applique, ...(phobie ? [phobie] : []), ...gesteDAccueil(get, hero, ep, r.success)];
+  const propre = !r.success && ep.echec ? applyOps(hero, ep.echec, { idNeuf: get().forgerUnId, auteurId: null, issue: issueDeTest(r, { requis: 0 }, cat), label: ep.sourceName, catalogue: cat }) : [];
+  return [...applique, ...propre, ...(phobie ? [phobie] : []), ...gesteDAccueil(get, hero, ep, r.success)];
 }
 
 /** Ce que fait au visiteur un personnage du lieu, son Calme `contenu` ou non : il le toise et se tait, ou l'insulte ; rien

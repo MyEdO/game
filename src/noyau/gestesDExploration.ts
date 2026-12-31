@@ -58,7 +58,7 @@ export interface GesteDExploration {
   refus?: RaisonDuRefus;
   /** La porte du bâti qu'il actionne. */
   porte?: PorteDuBati;
-  /** L'arête de la grille qu'il franchit ou actionne au Tour : la case du mobile, et celle d'en face. */
+  /** L'arête de la grille qu'il franchit ou actionne : la case du mobile, et celle d'en face. */
   arete?: { de: Pt; vers: Pt };
 }
 
@@ -113,21 +113,22 @@ function gesteDesVolets(s: Jeu & Partial<CatalogueDeLaPartie>, { id, kind }: Vol
   return { libelle: t(kind === 'volets-clos' ? 'arete.ouvrirLesVolets' : 'arete.fermerLesVolets'), gestes: [gesteDeLaPorte(id)], ...(refus ? { refus } : {}) };
 }
 
-/** Les gestes d'arête du mobile du tour : ses dénivelés (`denivelesDuTour`), et les portes qu'il actionne
- *  (`portesDuMobile`, `refusDeLaPorte`) ; aucun hors combat. */
-export function gestesDuMobileDuTour(s: Jeu & Partial<CatalogueDeLaPartie>): GesteDExploration[] {
-  if (s.mode !== 'battle') return [];
-  const portes = s.dialogue || refusDeLaPorte(s) ? [] : portesDuMobile(s).filter((p) => porteActionnable(s.mode, p));
-  return [
-    ...denivelesDuTour(s),
-    ...portes.flatMap((p): GesteDExploration[] => {
-      if ('volets' in p) return [{ ...gesteDesVolets(s, p), arete: { de: p.from, vers: p.to } }];
-      const cote = 'edge' in p ? { arete: { de: p.from, vers: p.to } } : { porte: p.porte };
-      return p.verrous ? gestesDuVerrou(s, p).map((g) => ({ ...g, ...cote }))
-        : [{ libelle: t(p.kind === 'door-open' ? 'arete.porteOuverte' : 'arete.porteFermee'), gestes: [gesteDeLaPorte(p.id)], ...cote }];
-    }),
-  ];
+/** Les gestes des portes et des volets que le mobile du monde actionne (`portesDuMobile`, `porteActionnable`), chacun à son
+ *  arête ou à sa porte du bâti ; aucun en dialogue, ni quand la porte lui est refusée (`refusDeLaPorte`). */
+export function gestesDesPortes(s: Jeu & Partial<CatalogueDeLaPartie>): GesteDExploration[] {
+  if (s.dialogue || refusDeLaPorte(s)) return [];
+  return portesDuMobile(s).filter((p) => porteActionnable(s.mode, p)).flatMap((p): GesteDExploration[] => {
+    if ('volets' in p) return [{ ...gesteDesVolets(s, p), arete: { de: p.from, vers: p.to } }];
+    const cote = 'edge' in p ? { arete: { de: p.from, vers: p.to } } : { porte: p.porte };
+    return p.verrous ? gestesDuVerrou(s, p).map((g) => ({ ...g, ...cote }))
+      : [{ libelle: t(p.kind === 'door-open' ? 'arete.porteOuverte' : 'arete.porteFermee'), gestes: [gesteDeLaPorte(p.id)], ...cote }];
+  });
 }
+
+/** Les gestes d'arête du mobile du tour : ses dénivelés (`denivelesDuTour`), et les portes qu'il actionne
+ *  (`gestesDesPortes`) ; aucun hors combat. */
+export const gestesDuMobileDuTour = (s: Jeu & Partial<CatalogueDeLaPartie>): GesteDExploration[] =>
+  (s.mode === 'battle' ? [...denivelesDuTour(s), ...gestesDesPortes(s)] : []);
 
 const estTransition = (e: Effect): e is Extract<Effect, { type: 'transition' }> => e.type === 'transition';
 

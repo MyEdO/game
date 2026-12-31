@@ -301,7 +301,7 @@ export type ZoneArea = z.infer<typeof zoneAreaSchema>;
 /** ZONE D'EFFET authorée (piège/hasard/aura environnementale). Payload = `GameOp[]` partagé avec les
  *  zones de Sort (vocabulaire unique, appliqué par `applyOps`). `onCross` se déclenche à la TRAVERSÉE
  *  (une case du chemin est dans l'aire), `perRound` au franchissement de Round pour qui STATIONNE dedans.
- *  Tous les champs mécaniques (`onCross`/`perRound`/`crossTest`/`barriere`/`blocksLoS`) sont OPTIONNELS —
+ *  Tous les champs mécaniques (`onCross`/`perRound`/`crossTest`/`roundTest`/`barriere`/`blocksLoS`) sont OPTIONNELS —
  *  une zone `{id,label,area}` sans aucun d'eux est DESCRIPTIVE (nom de pièce, #782) : inerte au combat,
  *  affichée seulement (`isDescriptiveZone`).
  *  RESTE MANUSCRIT : `tiles` NOMME `Pt` (`noyau/monde/path`), là où le schéma compose `ptSchema` — divergence NOMINALE seule,
@@ -322,10 +322,14 @@ export interface SceneEffectZone {
   perRound?: z.output<typeof sceneEffectZoneSchema.shape.perRound>;
   /** Le Test de traversée, dont l'échec joue `onCross` (`sceneZonesToBattle`). */
   crossTest?: z.output<typeof sceneEffectZoneSchema.shape.crossTest>;
+  /** Le Test de chaque Round, dont l'échec joue `perRound` (`sceneZonesToBattle`). EDO 32 l.89 */
+  roundTest?: z.output<typeof sceneEffectZoneSchema.shape.roundTest>;
   /** Le seul sens où `onCross` prend (cf. `BattleZone.franchit`). LDB 49 l.31 */
   franchit?: z.output<typeof sceneEffectZoneSchema.shape.franchit>;
   /** Son bord arrête qui veut entrer, et sortir sous `deuxSens` ; sous `test`, le Test franchit (cf. `BattleZone.barriere`). */
   barriere?: z.output<typeof sceneEffectZoneSchema.shape.barriere>;
+  /** L'État d'où viennent ses effets (cf. `BattleZone.source`). */
+  etat?: z.output<typeof sceneEffectZoneSchema.shape.etat>;
   /** Les seuls que la zone concerne (cf. `BattleZone.qui`). */
   who?: z.output<typeof sceneEffectZoneSchema.shape.who>;
   /** Étage de la zone — défaut 0 (plan de combat). Les zones DESCRIPTIVES de pièce portent le z de leur
@@ -1014,6 +1018,14 @@ export function defaireLesVerrous<S extends Pick<Scene, 'flags'>>(scene: S, p: P
   return mis.length ? { ...scene, flags: { ...scene.flags, ...Object.fromEntries(mis.map(({ rang }) => [verrouKey(p.cle, rang), false])) } } : scene;
 }
 
+/** Ferme la porte de cette arête et remet ses verrous : une NOUVELLE Scène, la même sans porte. PUR. */
+export function verrouillerLaPorte<S extends Pick<Scene, 'walls' | 'flags'>>(scene: S, x: number, y: number, side: WallSide, z: number): S {
+  const seg = doorAt(scene, x, y, side, z);
+  if (!seg) return scene;
+  const { cle, verrous } = verrousDeLArete(seg);
+  return { ...scene, flags: { ...scene.flags, [doorKey(x, y, side, z)]: false, ...Object.fromEntries(verrous.map((_, rang) => [verrouKey(cle, rang), true])) } };
+}
+
 /** La découverte de cette porte secrète a-t-elle été TENTÉE ? Flag runtime (`secretTenteKey`) ; absent =
  *  jamais tentée (false). */
 export function porteTentee(scene: Pick<Scene, 'flags'>, seg: WallSeg): boolean {
@@ -1220,9 +1232,15 @@ export const aDesVolets = (seg: WallSeg): boolean => !!seg.window && !!seg.shutt
 export const croiseeOuverte = ({ flags }: Pick<Scene, 'flags'>, seg: WallSeg): boolean =>
   !!seg.window && (!seg.shuttered || flags?.[voletsKey(seg.x, seg.y, seg.side, seg.z)] === true);
 
+/** Pose l'état des volets de l'arête (`aDesVolets`) : une NOUVELLE Scène, la même sans volets. PUR. */
+export function poserLesVolets<S extends Pick<Scene, 'walls' | 'flags'>>(scene: S, x: number, y: number, side: WallSide, z: number, ouverts: boolean): S {
+  const seg = aretesA(scene, x, y, side, z).find(aDesVolets);
+  return seg ? { ...scene, flags: { ...scene.flags, [voletsKey(seg.x, seg.y, seg.side, seg.z)]: ouverts } } : scene;
+}
+
 /** Ouvre ou ferme les volets de l'arête `seg` (`aDesVolets`). PUR (nouvelle Scène). MDG 56 l.168 */
-export const basculerLesVolets = <S extends Pick<Scene, 'flags'>>(scene: S, seg: WallSeg): S =>
-  ({ ...scene, flags: { ...scene.flags, [voletsKey(seg.x, seg.y, seg.side, seg.z)]: !croiseeOuverte(scene, seg) } });
+export const basculerLesVolets = <S extends Pick<Scene, 'walls' | 'flags'>>(scene: S, seg: WallSeg): S =>
+  poserLesVolets(scene, seg.x, seg.y, seg.side, seg.z ?? 0, !croiseeOuverte(scene, seg));
 
 /** Arête (case, side N/E/S/O) → forme CANONIQUE de stockage (case, N|E) : le `S` de (x,y) est le `N` de (x,y+1), le `O`
  *  de (x,y) le `E` de (x-1,y). */

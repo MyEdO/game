@@ -161,6 +161,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   corruption: 'Points de Corruption',
   retirerLIvresse: 'Retirer l’ivresse',
   sinMod: 'Points de Péché (±)',
+  teinter: 'Changer une couleur de l’apparence',
   penitenceAchevee: 'Pénitence achevée',
   augmentationsPerdues: 'Augmentations d’une Compétence perdues',
   difficulteEnversLesFideles: 'Difficulté envers les fidèles de son dieu',

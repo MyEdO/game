@@ -80,7 +80,7 @@ export function tenirLaPanoplie(get: Get, set: SetFn, passe: LaissezPasser, c: C
 }
 
 /** Le set d'armes que l'IA veut en main (`prendreLaPanoplie`), s'il n'y est pas, sous le plafond du Tour (`refusSetDejaChange`), hors ceux que son dieu réprouve (`enfreint`) : le
- *  meilleur de son genre, celui en main à valeur égale ; le genre est celui de la première arme que le set donne, les mains nues
+ *  meilleur de son genre, à valeur égale une arme avant les mains nues, puis celui en main ; le genre est celui de la première arme que le set donne, les mains nues
  *  comprises, et sa valeur, le coup espéré sur l'adversaire le plus proche moins celui qu'il laisse recevoir. Entre un set de tir et
  *  un set de mêlée, la mêlée au contact, en Frénésie ou quand la porte du joueur refuse l'arme de tir pour une raison que recharger
  *  ne lève pas (`refusDeLArmeSansCible`), ou quand il retient son tir sur tous ceux qu'il a en vue (`tirRetenu`), le tir sinon.
@@ -97,11 +97,12 @@ export function panoplieDeLIA(get: Get, enemy: Combatant, battle: BattleState): 
     recomputeLoadout(clone, cat);
     return clone;
   };
+  const estDesarme = (porteur: Combatant): boolean => porteur.weapons.every(isUnarmed);
   const tenus = new Set(enemy.weapons.map((w) => w.uid));
   const port = (id: string) => [portDe(objetsPrisEnMain(enemy, id, tenus))];
   const prises = sets.filter((lo) => setCompatibleAvecSangle(enemy, lo, cat) && !enfreint(enemy, port(lo.id), gameTime, cat))
-    .sort((a, b) => Number(b.id === enemy.activeLoadoutId) - Number(a.id === enemy.activeLoadoutId))
-    .map((lo) => ({ id: lo.id, porteur: enMain(lo) }));
+    .map((lo) => ({ id: lo.id, porteur: enMain(lo) }))
+    .sort((a, b) => Number(estDesarme(a.porteur)) - Number(estDesarme(b.porteur)) || Number(b.id === enemy.activeLoadoutId) - Number(a.id === enemy.activeLoadoutId));
   const meilleure = (genre: Weapon['type']) => maxBy(prises.filter(({ porteur }) => porteur.weapons[0]?.type === genre), ({ porteur }) =>
     bestAttackEV(porteur, proche, cat) - bestAttackEV(proche, porteur, cat))?.item;
   const [tir, melee] = [meilleure('distance'), meilleure('melee')];

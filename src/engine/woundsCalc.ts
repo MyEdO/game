@@ -54,7 +54,7 @@ export function mitigationDuCoup(weapon: Weapon | undefined, target: Combatant, 
  * Siège AVANT le Bonus d'Endurance (RAW « le double des dégâts »), et le plancher passe à 0 (un coup trop
  * faible ne raye pas la structure — comme une coque). Sans PA, l'`effectiveArmour` d'une structure vaut 0.
  *
- * `dr` : le DR du coup, tout ce qu'en laisse une atténuation de mode `drSeul` ; un coup sans Test n'en a pas.
+ * `dr` : le DR du coup, tout ce qu'en laisse une atténuation de mode `drSeul`, ce qu'en ôte une de mode `sansDR` ; un coup sans Test n'en a pas.
  * `attaquant` : sa Taille compte le Bonus d'Endurance d'une STRUCTURE (`structureEnduranceMult`, `AA 77 l.7`), ses
  * Groupes ce qu'un objet de la cible divise (`blessuresInfligeesPar`, ADE II 21 l.466). REQUIS (jamais omis à l'appel) :
  * `undefined` est une valeur qui se PASSE, et `effectiveSize` la rabat alors sur Moyenne (`LDB 14 l.126`).
@@ -74,6 +74,7 @@ export function woundsFromHit(
     minWounds = 0;
   }
   if (attenuationsSubies(target, 'drSeul', cat).some(({ op }) => joueContre(op.contre, source, cat))) return blessuresInfligeesPar(attaquant, target, Math.max(0, dr), cat); // VDM 27 l.242
+  if (attenuationsSubies(target, 'sansDR', cat).some(({ op }) => joueContre(op.contre, source, cat))) totalDamage -= Math.max(0, dr); // EDO 44 l.21
   // LDB 62 l.325 ; CRB 086 l.304
   const passifs = weaponPassiveOps(weapon, cat, { attaquant, cible: target });
   const dommages = passifs.filter((op): op is Extract<GameOp, { op: 'weaponDamageMod' }> => op.op === 'weaponDamageMod');

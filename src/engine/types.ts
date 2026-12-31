@@ -1328,7 +1328,8 @@ export interface ActiveEffect {
    *  LDB 72 l.28) et `suppressTalents` (LDB 40 l.77, l.79), fenêtre de Détermination (LDB 17 l.61). Sans `id`, toutes les
    *  sources de la catégorie (`suppressTalents` de `tous`, LDB 51 l.49). */
   suppressedSource?: Omit<CodexTarget, 'id'> & Partial<Pick<CodexTarget, 'id'>>;
-  /** Les objets magiques que retient l'effet (op `confisquer`), rendus un par un à chaque Pénitence achevée. LDB 40 l.78 */
+  /** Les objets que retient l'effet (op `confisquer`), rendus un par un à chaque Pénitence achevée, tous quand l'op
+   *  `leverLEffetDurable` le lève. LDB 40 l.78 */
   objetsRetenus?: ItemInstance[];
   /** RESTREINT la suspension ci-dessus au SEUL État nommé (#1695) : « Retirez un État » (LDB 17 l.61)
    *  n'écarte qu'UN pion, même quand la source en porte plusieurs (Transmutation de Chamon : Aveuglé,
@@ -2696,6 +2697,12 @@ export const DIFFICULTES: Record<Difficulty, Readonly<Record<PolitiqueDuCoeur['e
   presqueImpossible: { valeur: -40, dr: -4 },
   impossible: { valeur: -50, dr: -5 },
 };
+
+/** La Difficulté `id` durcie de `crans` rangs, au plus Impossible. LDB 12 l.92-94 */
+export function durcir(id: Difficulty, crans: number): Difficulty {
+  const rangs = Object.keys(DIFFICULTES) as Difficulty[];
+  return rangs[Math.min(rangs.length - 1, rangs.indexOf(id) + crans)];
+}
 
 /** Le modificateur de la Difficulté `id` dans la colonne de la politique du cœur `coeur`. LDB 12 l.92-94 ; CRB 024 l.67-75 */
 export function modificateurDeDifficulte(id: Difficulty, coeur: Coeur): number {

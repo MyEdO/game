@@ -87,8 +87,8 @@ export const OPS_DE_LA_TRAVERSEE = {
   attaquesSubies: nommerChamps(z.strictObject({
     op: z.literal('attaquesSubies'),
     assaillant: nommerChamps(z.strictObject({ statblock: customStatblockSchema }), { statblock: { label: "profil personnalisé" } }),
-    count: tirageSchema,
-  }), { op: { label: "opération"  }, assaillant: { label: "assaillant" }, count: { label: "nombre d’attaques" , texte: { regime: "technique"} } }),
+    count: tirageSchema.optional(),
+  }), { op: { label: "opération"  }, assaillant: { label: "assaillant" }, count: { label: "nombre d’attaques", hint: "Absent : une seule", texte: { regime: "technique"} } }),
   /** `commission` — MDG 79 l.179 */
   commission: nommerChamps(z.strictObject({
     op: z.literal('commission'),

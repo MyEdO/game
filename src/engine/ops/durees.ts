@@ -46,6 +46,7 @@ import { competencesDeLaForme, formeDeLaMetamorphose, polymorphOps } from '../po
 import { applyActiveEffect } from '../effetsActifs';
 import { traitsPsyAuChoix } from '../psych/opsPsy';
 import { exemplaireSansEffet, leverDeLExemplaire } from '../items/don';
+import { rendreLesRetenus } from '../items/saisie';
 import { itemCapability } from '../capabilities';
 import { remettreEnEtat } from '../repair';
 import { estLEffet } from '../cibleDesignee';
@@ -326,7 +327,7 @@ export const OPS_DE_LA_DUREE = {
     appliquer(posee, duration.scale === 'permanent' ? undefined : duration);
   },
   // CRB 047 l.89 ; ZI 47 l.85
-  leverLEffetDurable: (o, { target, ctx, cat, sortie, sur, absorber, appliquer, auMoinsUnObjetEnJeu }) => {
+  leverLEffetDurable: (o, { target, ctx, cat, sortie, emettre, sur, absorber, appliquer, auMoinsUnObjetEnJeu }) => {
     if (o.effet && o.objetVise) {
       const { effet } = o;
       for (const it of auMoinsUnObjetEnJeu(o.op).filter((i) => leverDeLExemplaire(i, effet))) appliquer(o, undefined, objetTenu(it));
@@ -340,6 +341,7 @@ export const OPS_DE_LA_DUREE = {
     for (const e of leves) sortie.push(o.effet
       ? entreeDeFait(target, { genre: 'effet', ...sur(target), op: { op: 'effetDurable', effet: o.effet, ...(o.surLeSort ? { surLeSort: o.surLeSort } : {}), ...(o.groupe ? { groupe: o.groupe } : {}) }, valeur: -1 }, { libelle: dataLabel(e.label) })
       : finDEffet(target, e));
+    rendreLesRetenus(target, leves.flatMap((e) => e.objetsRetenus ?? []), ctx.idNeuf, cat, emettre);
     const contrecoups = (target.castPenalties ?? []).filter(contrecoupVise(o, cat));
     if (contrecoups.length) {
       target.castPenalties = target.castPenalties!.filter((p) => !contrecoups.includes(p));

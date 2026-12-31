@@ -578,10 +578,11 @@ export function sansLesSortis(zones: BattleZone[], presents: readonly Combatant[
 /** Le Flow des ops `ops` d'une zone de scène, sur qui elle prend. */
 const surLOccupant = (ops: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops } });
 
-/** Le Flow de traversée d'une zone de scène : ses ops, à l'échec de son Test quand elle en a un. LDB 48 l.745 */
-const traverseeDeScene = ({ onCross, crossTest }: SceneEffectZone): Flow | undefined => {
-  const effet = onCross && surLOccupant(onCross);
-  return crossTest ? { kind: 'test', test: crossTest, reussite: EMPTY_FLOW, echec: effet ?? EMPTY_FLOW } : effet;
+/** Le Flow d'une prise de zone de scène, à la traversée ou au Round : ses ops, à l'échec de son Test quand elle en a un. LDB 48 l.745 ;
+ *  EDO 32 l.89 */
+const priseDeScene = (ops: GameOp[] | undefined, test: SceneEffectZone['crossTest']): Flow | undefined => {
+  const effet = ops && surLOccupant(ops);
+  return test ? { kind: 'test', test, reussite: EMPTY_FLOW, echec: effet ?? EMPTY_FLOW } : effet;
 };
 
 /** La barrière d'une zone de scène, ses ops de réussite et d'échec en Flows. VDM 27 l.122-129 */
@@ -604,11 +605,12 @@ export function sceneZonesToBattle(zones: SceneEffectZone[] | undefined, dims?: 
     tiles: clampZoneTiles(sceneZoneTiles(z), dims),
     duration: { scale: 'permanent' as const },
     blocksLoS: z.blocksLoS,
-    onCross: traverseeDeScene(z),
+    onCross: priseDeScene(z.onCross, z.crossTest),
     franchit: z.franchit,
-    perRound: z.perRound && surLOccupant(z.perRound),
+    perRound: priseDeScene(z.perRound, z.roundTest),
     barriere: barriereDeLaScene(z),
     qui: z.who,
+    ...(z.etat ? { source: { kind: 'etat' as const, id: z.etat.id } } : {}),
     rendu: z.rendu,
   }));
 }
