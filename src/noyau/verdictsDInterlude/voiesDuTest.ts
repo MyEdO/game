@@ -185,7 +185,7 @@ function voiesDeLOuvrage(s: EtatDInterlude, h: Combatant, def: ActivityDef, chan
 }
 
 /** Les voies d'un Test que la composition nomme (`aComposer`), leurs modificateurs communs et leur contexte. */
-export interface VoiesComposees { voies: Pick<VoieDActivite, 'test' | 'difficulty'>[]; mods?: readonly { label: string; value: number }[]; contexte?: ContexteDeTest }
+export interface VoiesComposees { voies: Pick<VoieDActivite, 'test' | 'difficulty'>[]; mods?: ModLine[]; contexte?: ContexteDeTest }
 
 /** Les voies que nomment les cibles `cibles` pour le Test à composer de `def` pris par `h` : aucune voie, il se réussit d'office
  *  (`dOffice`) ; `undefined` sans Test à composer, ou quand la cible ou la Compétence qu'il lit manque. LDB 08 l.110 ;
@@ -234,7 +234,7 @@ export function voiesDuTest(s: EtatDInterlude, h: Combatant, def: ActivityDef, c
       const tentatives = h.echecsDApprentissage?.[cle] ?? 0;
       return {
         voies: (termes.length ? termes : [{ bonusOf: 'intelligence' as const }]).map(({ bonusOf }) => ({ test: { characteristic: bonusOf } })),
-        ...(tentatives ? { mods: [{ label: t('if.acharnement'), value: bonusDesEchecs(tentatives) }] } : {}),
+        ...(tentatives ? { mods: [{ label: t('if.acharnement'), value: bonusDesEchecs(tentatives), famille: 'jet', ref: RULE_REF['apprentissage-particulier'] }] } : {}),
       };
     }
     case 'arme': {

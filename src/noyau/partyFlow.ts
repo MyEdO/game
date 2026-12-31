@@ -1551,8 +1551,7 @@ export function changerDeCarriere(get: Get, set: Set, heroId: string, newCareer:
   const h = herosDeLInterlude(etat).find((x) => x.id === heroId);
   const activite = h && etat.interlude?.perHero[heroId] ? activiteDuChangement(h, newCareer, newLevel, etat.catalogue) : undefined;
   if (!h || !activite) return entrerDansLaCarriere(get, set, heroId, newCareer, newLevel, alternatif);
-  const achat = resoudreChangementDeCarriere(etat, h, newCareer, newLevel, alternatif);
-  const refus = refusDepensePx(etat) ?? ('refus' in achat ? achat.refus : null);
+  const refus = refusDepensePx(etat) ?? simulerAchatsDeProgression(etat, h, [{ verbe: 'changerDeCarriere', args: [heroId, newCareer, newLevel, alternatif] }]).refus;
   if (refus) return void refuserGeste(get, set, refus);
   conclureLaPratique(get, set, heroId, { ...brouillonDe(undefined, activite.id), carriere: { career: newCareer, level: newLevel, ...(alternatif === undefined ? {} : { alternatif }) } });
 }

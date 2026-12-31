@@ -27,6 +27,7 @@ import { betesDeChasse } from '../recolte';
 import { activityById } from '../../engine/activities';
 import { modDeLAtelier } from '../entreprises';
 import { seFaitALAtelier } from '../verdictsDInterlude/ouvrages';
+import { voiesDuTest } from '../verdictsDInterlude/voiesDuTest';
 import { chasseAvecDesBetes } from '../../engine/postesDEtape';
 import { lignesDuJeteur, withDerivedStake } from '../combat/triggeredTest';
 import { ccDuTesteur } from '../bourseFlow';
@@ -176,20 +177,24 @@ export const desDuTestSocial = (spec: FlowTest, cat: Catalogue): { [Cle in keyof
 });
 
 /** La préparation (`preparerLeTestDeScene`) du Test que porte le Flow de `porteur`, jeté par `impose` ou l'un de `parmi` ; le Test d'une
- *  Activité d'interlude se jette seul, sauf prise en commun, au modificateur de l'atelier où elle se fait. LDB 23 l.5 ; ADE3 11 l.19 */
+ *  Activité d'interlude se jette seul, sauf prise en commun, aux modificateurs de sa composition (`voiesDuTest`) et de l'atelier où elle
+ *  se fait. LDB 23 l.5 ; ADE3 11 l.19 */
 export function preparerLeTestDuPorteur(
   s: Jeu, spec: FlowTest, cc: ConditionCtx, { parmi, porteur }: { parmi?: readonly string[]; porteur?: PorteurDuFlow } = {}, cat: Catalogue,
   { impose, reaction, capricieux }: { impose: Combatant | undefined; reaction?: IssueDeReaction; capricieux?: number },
 ) {
-  const { heroId, activiteDuTest } = porteur ?? {};
+  const { heroId, activiteDuTest, composition } = porteur ?? {};
   const activite = activiteDuTest && activityById(activiteDuTest.id, cat);
   const dresses = activite && chasseAvecDesBetes(activite, activiteDuTest.gibier, cat)
     ? betesDeChasse(s, porteurDuFlow(s, heroId) ?? 'groupe').map((b) => b.id) : [];
-  const pratiquee = porteur?.composition && activityById(porteur.composition.activite, cat);
+  const pratiquee = composition && activityById(composition.activite, cat);
   const pratiquant = pratiquee && !pratiquee.enCommun ? impose : undefined;
   return preparerLeTestDeScene(s, spec, cc, parmi, cat, {
     impose, reaction, capricieux, dresses, groupe: pratiquant ? [pratiquant] : effectifDuFlow(s, heroId),
-    ...(pratiquant && pratiquee && porteur?.composition && seFaitALAtelier(pratiquee, porteur.composition) ? { surLaVoie: ({ skill }) => [modDeLAtelier(s, pratiquant.id, { skill }) ?? []].flat() } : {}),
+    ...(composition && pratiquant && pratiquee ? { surLaVoie: ({ skill }) => [
+      ...(voiesDuTest(s, pratiquant, pratiquee, composition.cibles)?.mods ?? []),
+      ...(seFaitALAtelier(pratiquee, composition) ? [modDeLAtelier(s, pratiquant.id, { skill }) ?? []].flat() : []),
+    ] } : {}),
   });
 }
 

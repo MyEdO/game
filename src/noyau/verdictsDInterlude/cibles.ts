@@ -197,16 +197,15 @@ const avecLeContactChoisi = <T>(v: T, contact: IdDeSorteDeContact): T => {
   return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, avecLeContactChoisi(x, contact)])) as T;
 };
 
-/** Le Test à composer `test` à ses voies composées : la première, les autres au choix (`ou`), chacune à sa Difficulté, leurs
- *  modificateurs et leur contexte ; `undefined` sans voie : il se réussit d'office. LDB 23 l.5 ; ADE3 70 l.5 */
-function avecSesVoies({ aComposer: _, ...test }: TestDeScene, { voies: [premiere, ...autres], mods = [], contexte }: VoiesComposees): TestDeScene | undefined {
+/** Le Test à composer `test` à ses voies composées : la première, les autres au choix (`ou`), chacune à sa Difficulté, et
+ *  leur contexte ; `undefined` sans voie : il se réussit d'office. LDB 23 l.5 ; ADE3 70 l.5 */
+function avecSesVoies({ aComposer: _, ...test }: TestDeScene, { voies: [premiere, ...autres], contexte }: VoiesComposees): TestDeScene | undefined {
   if (!premiere) return undefined;
   const { difficulty } = test; // lecture déclarée : chaque voie composée reprend la Difficulté que la donnée écrit
-  const modificateurs = [...(test.modificateurs ?? []), ...mods.map(({ label, value }) => ({ label, mod: value }))];
   return {
     ...test, ...premiere.test, ...(premiere.difficulty ? { difficulty: premiere.difficulty } : {}),
     ...(autres.length ? { ou: autres.map((v) => ({ ...v.test, difficulty: v.difficulty ?? difficulty })) } : {}),
-    ...(modificateurs.length ? { modificateurs } : {}), ...(contexte ? { contexte } : {}),
+    ...(contexte ? { contexte } : {}),
   };
 }
 

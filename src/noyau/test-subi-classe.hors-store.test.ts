@@ -42,6 +42,7 @@ import { valeurAuxDes } from '../engine/formule';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { estOpDeLaBourseDuGroupe, estOpDePretDeTalent, estOpDIntermede } from '../engine/famillesDOps';
+import { avecLaTestee } from '../engine/brancheDuTest';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from '../engine/ops/contexte';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
@@ -108,6 +109,8 @@ const lignesDeJournal = (): number => get().journal.length;
 /** DR injecté à la résolution du jet, par issue — le MÊME pour la porte, le témoin et l'oracle ; l'échec tient contre un
  *  opposant au pire de ses dés. */
 const slDe = (issue: boolean): number => (issue ? 2 : -14);
+/** Le dé injecté avec lui, ni Critique ni Maladresse : l'oracle n'a pas de dé. */
+const deDe = (issue: boolean): number => (issue ? 1 : 98);
 
 /** Un Talent se prête au nom de l'Activité qui porte le nœud (`preterUnTalent`). */
 const preteUnTalent = (n: Noeud): boolean => opsDesBranches(n.node).some(estOpDePretDeTalent);
@@ -323,7 +326,7 @@ function imposerLIssue(issue: boolean): void {
   const etape = p?.participants.find((s) => s.kind === 'testDeclenche' && s.actorId === 'h3' && !s.result);
   if (!p || !etape) throw new Error(`porte sans étape \`testDeclenche\` : l’issue n’a pas pu être imposée (Test de scène : ${testOuvert(get()) ? 'ouvert' : 'aucun'})`);
   set({ pendingCascade: { ...p, participants: p.participants.map((s) => (s === etape
-    ? { ...s, result: { roll: issue ? 1 : 99, target: s.target!, success: verdictFixe(issue), sl: drFixe(slDe(issue)) } } : s)) } });
+    ? { ...s, result: { roll: deDe(issue), target: s.target!, success: verdictFixe(issue), sl: drFixe(slDe(issue)) } } : s)) } });
   draineCascade(get);
 }
 
@@ -355,7 +358,7 @@ function jouerParSaPorte(n: Noeud, issue: boolean, branchesVides: boolean): Joue
       pushCombatStep(set, {
         ...etape,
         participants: etape.participants!.map((p) => ({
-          ...p, result: { roll: issue ? 1 : 99, target: p.target!, success: verdictFixe(issue), sl: drFixe(slDe(issue)), crit: false, fumble: false },
+          ...p, result: { roll: deDe(issue), target: p.target!, success: verdictFixe(issue), sl: drFixe(slDe(issue)), crit: false, fumble: false },
         })),
       });
       draineCascade(get);
@@ -462,6 +465,12 @@ const figerLeGroupeAdverse = (n: Noeud): Noeud => ({ ...n, node: reecrireFlow(n.
 const nommerLAuteurOublie = (n: Noeud): Noeud => ({ ...n, node: reecrireFlow(n.node, (f) => (f.kind !== 'effet' || f.effet.type !== 'ops' ? f
   : { ...f, effet: { ...f.effet, ops: f.effet.ops.map((o): GameOp => (o.op === 'detourneDeLAuteur' && o.connu === undefined ? { ...o, connu: 'h1' } : o)) } })) as Noeud['node'] });
 
+/** Les branches nomment ce que le Test a jeté (`avecLaTestee`) avant de passer à la porte. LDB 23 l.203-207 */
+const nommerLaTestee = (n: Noeud): Noeud => {
+  const { skill } = n.node.test;
+  return skill ? { ...n, node: { ...n.node, reussite: avecLaTestee(n.node.reussite, { skill }), echec: avecLaTestee(n.node.echec, { skill }) } } : n;
+};
+
 /** Ce qu'un site produit quand on le joue d'un bout à l'autre. `branchesVides` rejoue le MÊME site
  *  avec des branches neutralisées : c'est le TÉMOIN auquel la course réelle se compare. */
 function jouerUnSite(n: Noeud, issue: boolean, opts?: { branchesVides?: boolean }):
@@ -476,7 +485,7 @@ function jouerUnSite(n: Noeud, issue: boolean, opts?: { branchesVides?: boolean 
   if (!jouee) return { jouee: false, autresAvant, autres: autresAvant, etat: etatAvant, lignes: 0, file: false };
   tomberLesDes(get, poseLeMaximum);
   if (testOuvert(get())) {
-    set({ pendingCascade: testAvec(get(), { roll: issue ? 1 : 99, success: verdictFixe(issue), sl: drFixe(slDe(issue)) },
+    set({ pendingCascade: testAvec(get(), { roll: deDe(issue), success: verdictFixe(issue), sl: drFixe(slDe(issue)) },
       opts?.branchesVides ? { branches: { onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW } } : {}) });
     get().jetValider('cascade');
     tomberLesDes(get, poseLeMaximum);
@@ -513,7 +522,7 @@ describe('#1874 C0 — CLASSE : aucun nœud `test` de la donnée ne déborde sur
       for (const issue of [true, false]) {
         const site = `${brut.fichier} ${brut.entryId}${brut.chemin} [${issue ? 'reussite' : 'echec'}]`;
         try {
-          const n = noeudDeLaPrise(nommerLAuteurOublie(figerLeGroupeAdverse(designerLaCible(composerLAdhesion(preparerNoeudDAmputation(brut, combattantDeTest({ id: 'h3' })))))));
+          const n = noeudDeLaPrise(nommerLaTestee(nommerLAuteurOublie(figerLeGroupeAdverse(designerLaCible(composerLAdhesion(preparerNoeudDAmputation(brut, combattantDeTest({ id: 'h3' }))))))));
           const reel = jouerUnSite(n, issue);
           if (!reel.jouee) { gatesFermees.push(site); continue; }
           ouvertsParFichier.set(n.fichier, (ouvertsParFichier.get(n.fichier) ?? 0) + 1);

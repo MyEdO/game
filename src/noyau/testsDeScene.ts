@@ -50,7 +50,7 @@ import { campGain } from './combat/advantagePool';
 import { gravir } from './combat/paroi';
 import { markActed } from './combat/tourPilote';
 import { reprendreTestSubi } from './combat/triggeredTest';
-import { avecLesParticipants, avecLaTestee } from '../engine/flowCore';
+import { avecLesParticipants, avecLaTestee } from '../engine/brancheDuTest';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { garanti } from '../lib/garanti';
 import { diviseurDeReparation } from '../engine/repair';
