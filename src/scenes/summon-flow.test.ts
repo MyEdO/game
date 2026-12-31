@@ -18,6 +18,7 @@ import { LIVRE_DU_PERSONNAGE, terrainDeTest } from '../noyau/monde/sceneCatalogu
 import { nomDe } from '../engine/nom';
 import { garanti } from '../lib/garanti';
 import { issueDeMarge } from '../engine/issueDeTest';
+import type { Compagnie } from '../noyau/etat';
 
 const sol = 'sol-de-l-invocation';
 const passage = 'passage-de-l-invocation';
@@ -86,7 +87,7 @@ function battle(combatants: BattleState['combatants'], round = 1): BattleState {
 }
 
 function harness(b: BattleState, cat = catalogue, sc = scene(cat)) {
-  let state = { battle: b, scene: sc, catalogue: cat, compagnies: [] };
+  let state = { battle: b, scene: sc, catalogue: cat, compagnies: [] as Compagnie[] };
   const get: Get = () => state as ReturnType<Get>;
   const set: SetFn = (patch) => {
     const ecrit = typeof patch === 'function' ? patch(get()) : patch;
@@ -120,7 +121,7 @@ describe('applySummon', () => {
   it('sans scène, rien n’est posé et l’entrée le dit (#6387)', () => {
     const c = caster();
     const h = harness(battle([c]));
-    const horsRencontre: Get = () => ({ ...h.get(), battle: null, scene: null });
+    const horsRencontre: Get = () => ({ ...h.get(), battle: null, scene: null, party: [], compagnies: [], detenus: [] });
     expect(applySummon(horsRencontre, h.set, c, { creature: { id: zombie }, count: 2 }, {}))
       .toEqual([{ sorte: 'sansObjet', nom: nomDe(c), raison: { motif: 'invocationHorsRencontre' } }]);
     expect(h.state().battle.combatants).toEqual([c]);

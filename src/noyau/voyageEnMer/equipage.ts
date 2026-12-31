@@ -73,7 +73,7 @@ export function etapeDeLEquipageDe(get: Get, ship: Combatant, testTypeId: string
     ...(opts.contexte ? { contexte: opts.contexte } : {}),
     meta: { ...meta, ...(modsDR.length ? { aggregateDRMods: modsDR } : {}) },
   }, rows.map((r) => ({ ...r, interactive: true })));
-  return st && opts.extendedDrTarget != null ? { ...st, extendedDrTarget: opts.extendedDrTarget } : st;
+  return st && opts.extendedDrTarget != null ? { ...st, extendedDrTarget: opts.extendedDrTarget, extendedDrDone: opts.extendedDrDone } : st;
 }
 
 /** Le DR qu'un Test d'équipage d'Entretien perd à remplacer un Métier. MDG 73 l.67 */
@@ -89,7 +89,7 @@ export function titulairesDuTest(get: Get, testTypeId: string, sense?: PairedSen
 }
 
 /** Options d'une étape de Test d'équipage (`etapeDEquipage`). */
-export type CrewStepOpts = { sense?: PairedSense; distanceVueM?: number; surLeDR?: readonly LigneDeDR[]; difficulty?: Difficulty; icon?: IconId; contexte?: ContexteDeTest; extendedDrTarget?: number };
+export type CrewStepOpts = { sense?: PairedSense; distanceVueM?: number; surLeDR?: readonly LigneDeDR[]; difficulty?: Difficulty; icon?: IconId; contexte?: ContexteDeTest; extendedDrTarget?: number; extendedDrDone?: number };
 
 /** Test d'équipage d'une étape de voyage dont le `kind` est l'id de son enjeu : ce que CE jet change, jamais
  *  la règle-cadre du remplacement par un Test d'équipage (MDG 73 l.9). */

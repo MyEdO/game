@@ -14,6 +14,7 @@ import type { Get, Set } from './flowTypes';
 import type { Compagnie, Jeu } from './etat';
 import type { IdDeCompagnie } from './designations';
 import type { DevisDeTrajet } from './travelFlow';
+import { kmDeLaRoute } from './mesureDesRoutes';
 import { cleDeBillet, lieuDuGroupe, otherEnd, type MapRoute, type RouteBillet, type WorldMap } from './worldMap';
 import { billetImplicite, type TarifDePassage, type TravelMode } from '../engine/travel';
 import type { BargainOutcome } from '../engine/bargain';
@@ -69,7 +70,7 @@ function parcours(map: WorldMap, departId: IdDeLieu, routeIds: readonly string[]
   for (const id of routeIds) {
     const r = map.routes.find((x) => x.id === id);
     if (!r) break;
-    km += r.km;
+    km += kmDeLaRoute(map, r);
     ici = otherEnd(r, ici);
   }
   return { arriveeId: ici, km };
@@ -114,7 +115,7 @@ export function offreDePassage(
 ): OffreDePassage | null {
   if (couvre(billet, route.id, mode)) return { couvert: true, arriveeId: parcours(map, departId, billet.routesRestantes).arriveeId, classeId: billet.classeId };
   const auteur = billetDAuteur(route, mode, departId);
-  const tarif: TarifDePassage | null = auteur ? { price: auteur.price, paliers: auteur.marchandage?.paliers } : billetImplicite(route.km, mode);
+  const tarif: TarifDePassage | null = auteur ? { price: auteur.price, paliers: auteur.marchandage?.paliers } : billetImplicite(kmDeLaRoute(map, route), mode);
   if (!tarif) return null;
   const suite = [...(auteur?.suite ?? [])]; // copie : le billet en main ne partage rien avec la carte (#2097)
   const cle = cleDeBillet(route.id, mode, departId);

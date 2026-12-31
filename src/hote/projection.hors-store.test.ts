@@ -1,3 +1,4 @@
+import { kmDeLaRoute } from '../noyau/mesureDesRoutes';
 import { garanti } from '../lib/garanti';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
@@ -307,7 +308,7 @@ describe('projection du temps, du voyage et de la carte', () => {
 
   it('en route : le voyage du lecteur, et aucune carte', () => {
     const { banc, route } = surLaCarte(8 * 60);
-    banc.setState({ travelPlan: { routeId: route.id, fromPlaceId: route.a.id, toPlaceId: route.b.id, mode: 'pied', departAt: 0, hoursPerDay: 6, km: route.km, kmDone: 3.5, diseasesAtStart: [], interrupted: false } });
+    banc.setState({ travelPlan: { routeId: route.id, fromPlaceId: route.a.id, toPlaceId: route.b.id, mode: 'pied', departAt: 0, hoursPerDay: 6, km: kmDeLaRoute(null, route), kmDone: 3.5, diseasesAtStart: [], interrupted: false } });
     const vue = projeter(banc.getState(), 0, 0, bornes);
     expect(vue.voyage).not.toBeNull();
     expect(vue.voyage).toEqual(voyageEnVue(banc.getState()));
@@ -331,7 +332,7 @@ describe('projection du temps, du voyage et de la carte', () => {
     const jour = { kmFrom: 0, kmTo: 4, hours: 2, lines: [], events: [evenement] };
     const plan = {
       routeId: route.id, fromPlaceId: route.a.id, toPlaceId: route.b.id, mode: 'pied', departAt: 0,
-      hoursPerDay: 6, km: route.km, kmDone: 4, diseasesAtStart: [], interrupted: false,
+      hoursPerDay: 6, km: kmDeLaRoute(null, route), kmDone: 4, diseasesAtStart: [], interrupted: false,
     } as const;
     const a = { n: 1, sides: 6 };
     const b = { n: 2, sides: 4 };
@@ -348,7 +349,7 @@ describe('projection du temps, du voyage et de la carte', () => {
       expect(projeter(banc.getState(), 0, 0, bornes).voyage?.journees[0].evenements).toEqual([{ ...evenement, de }]);
       banc.setState({ travelPlan: null, travelRecap: {
         depart: route.a.id, arrivee: route.b.id, route: route.id, mode: 'pied', status: 'interrupted',
-        km: route.km, kmDone: 4, days: [jour],
+        km: kmDeLaRoute(null, route), kmDone: 4, days: [jour],
       } });
       expect(projeter(banc.getState(), 0, 0, bornes).recit?.journees[0].evenements).toEqual([{ ...evenement, de }]);
     }
@@ -374,9 +375,9 @@ describe('projection du temps, du voyage et de la carte', () => {
 
   it('le récit d’un trajet qui tient la main : le récit du lecteur, en données', () => {
     const { banc, route } = surLaCarte(8 * 60);
-    banc.setState({ travelRecap: { depart: route.a.id, arrivee: route.b.id, route: route.id, mode: 'pied', status: 'interrupted', km: route.km, kmDone: 3.5, days: [] } });
+    banc.setState({ travelRecap: { depart: route.a.id, arrivee: route.b.id, route: route.id, mode: 'pied', status: 'interrupted', km: kmDeLaRoute(null, route), kmDone: 3.5, days: [] } });
     const vue = projeter(banc.getState(), 0, 0, bornes);
-    expect(vue.recit).toMatchObject({ issue: 'interruption', depart: route.a.id, route: route.id, reste: { valeur: route.km - 3.5, unite: 'km' } });
+    expect(vue.recit).toMatchObject({ issue: 'interruption', depart: route.a.id, route: route.id, reste: { valeur: kmDeLaRoute(null, route) - 3.5, unite: 'km' } });
     expect(vue.recit).toEqual(recitEnVue(banc.getState()));
   });
 

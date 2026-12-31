@@ -15,7 +15,7 @@ import { cleNichee, libelleDeLElement, lireCleDEspace, pasParId, suivreLeChemin 
 import type { Avancement } from '../grammaire/avancement';
 import type { RefASpecialisation } from '../grammaire/ref';
 import type { ClasseDeQualite, DotationDePossession, Somme } from '../grammaire/reference';
-import { LIBELLE_AU_LABEL, SOURCES_DE_SPECS, sourceAuCatalogue, type SourceDeCatalogue } from '../grammaire/sourcesDeSpecs';
+import { LIBELLE_AU_LABEL, REGION_DU_PORTEUR, SOURCES_DE_SPECS, sourceAuCatalogue, type SourceDeCatalogue } from '../grammaire/sourcesDeSpecs';
 import { libelleDeValeur } from '../grammaire/meta';
 import { castingKindSchema, type CountSpec } from '../grammaire/valeurs/incantation';
 import type { Sexe } from '../grammaire/valeurs/apparence';
@@ -193,7 +193,7 @@ export function entreeDeSpecSource(source: SpecsSource, id: string, cat: Catalog
 /** Libellé d'un id de la source de spécialisation : dans son univers au catalogue, ou, pour une source de lieux, le nom
  *  que le nommeur de lieu lui donne (`nomDeLieu`) ; l'id quand rien ne le nomme, comme une précision imprimée. */
 export function libelleDeSpecSource(source: SpecsSource, specId: string, cat: Catalogue): string {
-  if (!sourceAuCatalogue(source)) return nomDeLieu(specId) ?? specId;
+  if (!sourceAuCatalogue(source)) return specId === REGION_DU_PORTEUR ? t('ref.regionDuPorteur') : nomDeLieu(specId) ?? specId;
   return libelleDeSource(SOURCES_DE_SPECS[source], (id) => entreeDeSpecSource(source, id, cat))(specId);
 }
 

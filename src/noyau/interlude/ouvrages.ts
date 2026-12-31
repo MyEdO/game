@@ -1,4 +1,6 @@
 import { herosDeLInterlude } from '../compagnies';
+import { activitesDuBrassage, brassageDe, type Cuvee, ingredientsUtilisables, prixDesIngredients, voieDeBrassage } from '../../engine/brassage';
+import { brassageCompose } from '../verdictsDInterlude/brassage';
 import type { ModLine } from '../../engine/combat';
 import { touchActors } from '../combatOrParty';
 import { ecrireActeur, porteurParId } from '../monde/combatants';
@@ -9,7 +11,7 @@ import { garanti } from '../../lib/garanti';
 import type { SourceDeDes } from '../../engine/dice';
 import { ECHEC_SANS_JET } from '../../engine/tests';
 import { engagerLUsage } from '../usagesDeSeanceDuJet';
-import { aggregateBatchRolls } from '../cascade';
+import { aggregateBatchRolls } from '../agregatDeBande';
 import { jouerFlowEntier } from '../effets/marche';
 import { runFlow } from '../effets/effets';
 import {
@@ -56,7 +58,7 @@ import { soutienDInterlude } from '../verdictsDInterlude/voiesDuTest';
 import type { Chantier } from '../verdictsDInterlude/ouvrages';
 import type { CompositionDActivite } from '../verdictsDInterlude/composition';
 import type { RolesDArtefact } from '../verdictsDInterlude/artefact';
-import { dosesEnPlusDeLOuvrage } from '../../engine/combatFeatures/dispatch';
+import { concoctionsDe, dosesEnPlusDeLOuvrage } from '../../engine/combatFeatures/dispatch';
 import {
   objetDeLOuvrage,
   craftSpecOf,
@@ -140,6 +142,48 @@ export function engagerLOuvrage(get: Get, set: Set, heroId: string, def: Activit
   viserLOuvrageEngage(set, heroId, c, uid);
   if (parTalent !== undefined) offrirLaConcoction(get, set, heroId, def, parTalent);
   for (const e of [...verses, ...faitsDuMouvement(get(), debits, -1, source), ouvrageInstalle(h2, { id }, dr, lu.metier, source)]) get().ecrireAuJournal(e);
+}
+
+/** Engage le brassage que compose `c`, que le choix `pratiquer` a jugé (`refusDeBrasser`) : ses ingrédients payés ou versés, les Activités
+ *  qu'il prend en plus dépensées, celle que son Talent lui offre (`offrirLaConcoction`) ; rend l'ouvrage, qu'un seul Test tranche.
+ *  VDM 75 l.234-284, l.312 */
+export function commencerLeBrassage(get: Get, set: Set, h: Combatant, def: ActivityDef, c: CompositionDActivite): OuvrageEnCours {
+  const source = { entite: { kind: 'activite', id: def.id } } as const;
+  const cat = get().catalogue;
+  const id = garanti(idDObjet(c.ouvrage, cat), h.id, 'potion composée');
+  const { voie, origine } = brassageCompose(get(), h, def, c);
+  const { parTalent } = c.cibles;
+  const faits: Applique = [];
+  if (origine === 'siens') {
+    const verse = structuredClone(h);
+    retirerLesUnites(verse, { [garanti(ingredientsUtilisables(verse, id, voie, get().gameTime, cat)[0], id, 'ingrédients de la potion').uid]: 1 }, faits, source, cat);
+    set((s) => ecrireActeur(s, h.id, () => verse));
+  } else faits.push(...faitsDuMouvement(get(), payerLesMateriaux(get, set, h.id, prixDesIngredients(id, voie, cat)), -1, source));
+  const enPlus = activitesDuBrassage(id, cat) - 1;
+  if (enPlus) depenserDesActivites(get, set, h.id, enPlus);
+  const ouvrage: OuvrageEnCours = {
+    uid: get().forgerUnId('it'), activite: def.id, fait: 0, cible: 0,
+    objet: { id, atouts: [], defauts: [], difficulty: voie.difficulties[garanti(brassageDe(id, cat), id, 'potion à brasser').instabilite], brassage: { voie: voie.id }, ...(parTalent === undefined ? {} : { concoction: parTalent }) },
+  };
+  const h2 = garanti(herosDeLInterlude(get()).find((x) => x.id === h.id), h.id, 'héros du brassage');
+  ecrireLOuvrage(h2, ouvrage.uid, ouvrage);
+  set(touchActors(get()));
+  viserLOuvrageEngage(set, h.id, c, ouvrage.uid);
+  if (parTalent !== undefined) offrirLaConcoction(get, set, h.id, def, parTalent);
+  for (const e of faits) get().ecrireAuJournal(e);
+  return ouvrage;
+}
+
+/** La cuvée que tranche au DR `dr` le Test du brassage `ouvrage` de `h`, testé par `teste`. VDM 75 l.280 ; CRB 021 l.149, l.482 */
+function cuveeDe(get: Get, h: Combatant, { objet }: OuvrageEnCours, dr: number, teste: ActiviteJetee['teste']): Cuvee | undefined {
+  if (!objet?.brassage) return undefined;
+  const cat = get().catalogue;
+  const talent = concoctionsDe(h, cat).find((x) => x.talent === objet.concoction);
+  const enPlus = 'skill' in teste && teste.skill ? dosesEnPlusDeLOuvrage(h, teste.skill, garanti(entreeDe('trappings', objet.id, cat), objet.id, 'potion'), cat) : 0;
+  return {
+    potion: objet.id, preparee: { le: get().gameTime, dr, voie: objet.brassage.voie }, ...(enPlus ? { dosesEnPlus: enPlus } : {}),
+    ...(voieDeBrassage(objet.brassage.voie, cat).atelier ? {} : { sansAtelier: true as const }), ...(talent?.ouvrages.dureUnInterlude ? { concoction: talent.talent } : {}),
+  };
 }
 
 /** L'interlude de `s` où le héros `heroId` compose `composition`. */
@@ -226,8 +270,9 @@ function offrirLaConcoction(get: Get, set: Set, heroId: string, def: ActivityDef
  *  qui le dit. Mute `h`. CRB 021 l.149 */
 export function perdreLesConcoctions(h: Combatant, cat: Catalogue): Applique {
   const faits: Applique = [];
+  const passagers = new Set(concoctionsDe(h, cat).flatMap(({ talent, ouvrages }) => (ouvrages.dureUnInterlude ? [talent] : [])));
   for (const { uid, objet } of [...(h.ouvrages ?? [])]) {
-    if (objet?.concoction === undefined) continue;
+    if (objet?.concoction === undefined || !passagers.has(objet.concoction)) continue;
     ecrireLOuvrage(h, uid, undefined);
     faits.push(entreeDeFait(h, { genre: 'ouvrage', cible: h.id, camp: campOf(h), ouvrage: { id: objet.id }, etape: 'perdu', valeur: -1 }, { entite: { kind: 'talent', id: objet.concoction } }));
   }
@@ -350,10 +395,15 @@ export function acheverLOuvrageFixe(get: Get, { proprietaire: h, ouvrage }: Chan
 /** Le Test de `h` avance ou achève l'ouvrage que vise `pa`, engagé par `def` : rend ce qui se dit, puis ce que joue son
  *  achèvement. D'une équipe, `h` compte parmi ceux qui le poursuivent, et tient seul le Test qu'un seul tente
  *  (`equipe.voie`) s'il l'a passé. Un ouvrage qui se joue d'un seul Test (`seJoueDUnTest`) attend sa réussite.
- *  LDB 23 l.76, l.100 ; LDB 12 l.174 ; LSS 42 l.17 ; DPG 33 l.9 ; VDM 21 l.42-58, l.113 ; #897 */
-export function seanceDeLOuvrage(get: Get, set: Set, pa: ActiviteJetee, h: Combatant, def: ActivityDef): { lines: EntreeDuJournal[]; flows: Flow[] } {
+ *  Celui d'une potion rend sa cuvée et s'éteint (`cuveeDe`). LDB 23 l.76, l.100 ; LDB 12 l.174 ; LSS 42 l.17 ; DPG 33 l.9 ; VDM 75 l.280 ; VDM 21 l.42-58, l.113 ; #897 */
+export function seanceDeLOuvrage(get: Get, set: Set, pa: ActiviteJetee, h: Combatant, def: ActivityDef): { lines: EntreeDuJournal[]; flows: Flow[]; cuvee?: Cuvee } {
   const cat = get().catalogue;
   const { proprietaire, ouvrage } = chantierDe(get, garanti(pa.chantier, h.id, 'ouvrage du Test'));
+  const cuvee = cuveeDe(get, h, ouvrage, pa.sl, pa.teste);
+  if (cuvee) {
+    ecrireLOuvrage(proprietaire, ouvrage.uid, undefined);
+    return { lines: [], flows: [], cuvee };
+  }
   const fixe = ouvrageFixeDe(def);
   if (fixe && seJoueDUnTest(ouvrage)) {
     if (!pa.success) return { lines: [], flows: [] };

@@ -63,6 +63,7 @@ import type {
   IdDeFaveur,
   IdDActivite,
   IdDApparence,
+  IdDEmplacementDuCorps,
   IdDeTalent,
   IdDeTrait,
   IdDeCarriere,
@@ -426,6 +427,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   repartirLaCharge: () => void;
   /** Choisit un id du catalogue d’apparences admis par l’objet ; le défaut retire la clé (#2113). */
   poserLApparence: (uid: IdDObjet, apparence: IdDApparence) => void;
+  /** Choisit l'emplacement où une arme se range hors des mains (`emplacementsDeLArme`) ; celui du catalogue retire la clé. #3441 */
+  poserLeRangement: (uid: IdDObjet, emplacement: IdDEmplacementDuCorps) => void;
   /** Achète une Augmentation de Caractéristique (coût in/hors-carrière auto, recalc Blessures). */
   acheterLaCaracteristique: (acheteurId: IdDePorteurDAvancement, char: CharKey) => void;
   /** Achète une Augmentation de Compétence (identité skillId+spec) ; acquiert la Compétence de

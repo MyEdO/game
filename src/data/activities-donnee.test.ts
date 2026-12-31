@@ -7,7 +7,12 @@
  * `activitiesFor` retire de tous les catalogues jouables (#735).
  */
 import { describe, it, expect } from 'vitest';
-import { activitiesFor, type ActivityContext, type ActivityDef } from '../engine/activities';
+import {
+  activitiesFor,
+  type ActivityContext,
+  type ActivityDef,
+  voiesDeclarees,
+} from '../engine/activities';
 import { STAGE_OUTCOME_AGG } from '../engine/postesDEtape';
 import { walkFlow } from '../engine/flowCore';
 import type { SLTier } from '../engine/tests';
@@ -64,7 +69,7 @@ describe('catalogue d’Activités livré', () => {
 
   it('toute compétence référencée (`tests[].skill.id`) résout dans le catalogue de Compétences', () => {
     for (const a of ACTIVITIES) {
-      for (const o of a.tests ?? []) if (o.skill) expect(byId('skill', o.skill.id), `${a.id} → ${o.skill.id}`).toBeTruthy();
+      for (const o of voiesDeclarees(a).map((v) => v.test)) if (o.skill) expect(byId('skill', o.skill.id), `${a.id} → ${o.skill.id}`).toBeTruthy();
     }
   });
 
@@ -72,7 +77,7 @@ describe('catalogue d’Activités livré', () => {
     const paliers = ['minime', 'normal', 'impressionnant', 'stupefiant'] satisfies SLTier[];
     const horsDesRoutes = new Set<string>(profilsDeVoyage.flatMap((p) => [...(p.enPleineNature?.activites?.route ?? []), ...(p.enPleineNature?.activites?.camp ?? [])]));
     for (const a of activitiesFor('voyage').filter(({ id }) => !horsDesRoutes.has(id))) {
-      const hasTest = (a.tests?.length ?? 0) > 0 || (a.freeSkill?.length ?? 0) > 0;
+      const hasTest = !!a.test || (a.freeSkill?.length ?? 0) > 0;
       if (!hasTest) expect(a.failExtenue, a.id).toBeUndefined();
       else if (!a.failExtenue) expect(paliers.filter((p) => !a.issues?.some((o) => o.on === 'echec' && o.palier === p && o.ops?.some((op) => op.op === 'condition'))), a.id).toEqual([]);
     }

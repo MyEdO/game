@@ -94,12 +94,12 @@ function lanceur(id: string, camp: 'groupe' | 'ennemis', intelligence: number, a
 
 /** Le combat de `combattants` où `lanceurId` a incanté le Sort de fixture sur `cibleId`, son Test d'Incantation figé
  *  (`roll` sur `target`, DR `sl`), l'étape-hôte de l'incantation au curseur. */
-function incantationFigee(combattants: Combatant[], lanceurId: string, cibleId: string, jet: { roll: number; target: number; sl: number }): void {
+function incantationFigee(combattants: Combatant[], lanceurId: string, cibleId: string, jet: { roll: number; target: number; sl: number }, sort: ReturnType<typeof sortDeTest> = SORT): void {
   const ids = combattants.map((c) => c.id);
   const battle = { combatants: combattants, order: ids, baseOrder: ids, turn: 0, round: 1, action: null, selectedSpellId: null,
     reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState;
   banc.setState({ party: combattants.filter((c) => c.camp === 'groupe'), battle, mode: 'battle', scene: testScene(), pendingCascade: null, });
-  ouvrirLIncantation(g, banc.setState, combattants.find((c) => c.id === lanceurId)!, { casterId: lanceurId, targetId: cibleId, spellId: SORT.id, missile: false, result: null });
+  ouvrirLIncantation(g, banc.setState, combattants.find((c) => c.id === lanceurId)!, { casterId: lanceurId, targetId: cibleId, spellId: sort.id, missile: !!sort.missile, result: null });
   reglerLIncantation(banc.setState, { result: { cast: true, roll: jet.roll, target: jet.target, sl: drFixe(jet.sl), isCritical: false, isFumble: false } });
 }
 

@@ -47,7 +47,6 @@ import {
   journeeDesMaladies,
   maladieDeclaree,
   poserLeTemps,
-  regagnerLesCaracteristiques,
   dureJusquALaMort,
   rejouerLAttente,
   repondreParLeDestin,
@@ -58,6 +57,7 @@ import {
   type OuvreurDeTemps,
   type TempsDu,
 } from './disease';
+import { regagnerLesCaracteristiques } from './pertesDeCaracteristique';
 import { dawnMinute, MINUTES_PER_DAY } from './clock';
 import { isDeprived } from './provisions';
 import { momentDeLaRecuperation } from './regimeDesBlessures';

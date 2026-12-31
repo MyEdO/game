@@ -27,8 +27,10 @@ import { creditBourse, totalDesBourses } from './bourseFlow';
 import { avanceEtapeCascade, draineCascade, type PoseDe } from './cascade.testkit';
 import { positionDuGroupe } from './compagnies';
 import { poserSurLaCoqueDuTrajet } from './coqueDuTrajet.testkit';
+import { franchirLesEtapesSansSiege } from './cascade';
 import { coqueTenue } from './coqueTenue';
 import { subirLesCritiques } from './critiqueDeNavire.testkit';
+import { programmerUnDocument } from './documentProgramme.testkit';
 import { purgeAdventureEffects } from './entretien/horloge';
 import { emptyScene } from './monde/scene';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
@@ -181,6 +183,18 @@ describe('un véhicule brisé en route', () => {
     const debut = g().gameTime;
     reparer('avarie/essieu-brise/0', RATE);
     expect([char().criticals, roule(), g().gameTime - debut]).toEqual([['essieu-brise'], false, 60]);
+  });
+
+  it('le document que l’heure de travail ouvre retient la réparation jusqu’à sa fermeture (#4987)', () => {
+    arriverAbime({ ville: true, critiques: ['roues'] });
+    programmerUnDocument(banc, 30);
+    g().reparerEnRoute('char');
+    avanceEtapeCascade(g, undefined, () => 'avarie/essieu-brise/0');
+    avanceEtapeCascade(g, () => REUSSI);
+    expect([!!g().document, char().criticals]).toEqual([true, ['essieu-brise']]);
+    g().fenetreFermer('document');
+    franchirLesEtapesSansSiege(g, banc.setState);
+    expect([char().criticals, roule()]).toEqual([undefined, true]);
   });
 
   it('l’artisan de la ville s’en charge à une couronne l’heure ; sans l’argent, il refuse', () => {

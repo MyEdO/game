@@ -298,7 +298,7 @@ describe('Elves and Yenlui : un elfe 5e doit un Endeavour, sans la règle option
 describe('Invent! : le Plan, puis la Construction par l’Artisanat ou la Commission (CRB 048 l.159-172)', () => {
   const INVENTER = entree5e((a) => !!a.recettes);
   const [[RESULTAT, COMPOSANTS]] = Object.entries(INVENTER.recettes!);
-  const PLAN = INVENTER.tests![0].difficulty;
+  const PLAN = INVENTER.test!.difficulty;
   const CONSTRUCTION = INVENTER.difficulteDeConstruction!;
   const ARTISANAT = entree5e(fabriqueDuCatalogue);
   const composants = COMPOSANTS!.reduce((n, c) => n + toBrass(prixDeLaFiche(findTrappingById(c)!)!), 0);

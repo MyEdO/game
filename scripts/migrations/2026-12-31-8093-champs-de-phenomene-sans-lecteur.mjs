@@ -13,7 +13,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
 
 const CHEMIN = new URL('../../src/data/arcane-phenomena.json', import.meta.url);
-const CHAMPS = ['singleWind', 'refractedWindsOnly', 'stonePropertySlots'];
+const CHAMPS = ['singleWind', 'refractedWindsOnly'];
 
 const doc = JSON.parse(readFileSync(CHEMIN, 'utf8'));
 let gestes = 0;

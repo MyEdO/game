@@ -1,7 +1,6 @@
 /**
  * Règles de déplacement étendu — Livre de base, ch.15 « Déplacement ».
  */
-import { effectiveChar } from './characteristics';
 import type { MitigationDesBlessures } from './faits';
 import type { Combatant, Difficulty, EffectSource } from './types';
 import { easeDifficulty, cibleMesuree, type CibleMesuree, type JetPose } from './tests';
@@ -13,7 +12,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import { issueDeTest } from './issueDeTest';
 import { slBonus } from './formule';
-import { blessuresInfligeesPar, degatsReduits, incomingDamageNullified, type SourceDeDegats } from './mitigation';
+import { blessuresInfligeesPar, bonusContreLesDegats, degatsReduits, incomingDamageNullified, type SourceDeDegats } from './mitigation';
 import { hasLeap } from './traits/dispatch';
 import { sizeGap, type SizeCategory } from './size';
 
@@ -138,7 +137,7 @@ export function applyFall(
 ): ReturnType<typeof degatsDeChute>['auDelaDuBE'] | null {
   const { parMetre, auDelaDuBE, typeDeDegats } = degatsDeChute(cat);
   const source: SourceDeDegats = { types: [typeDeDegats.id], magique: false, provenance: 'autre' };
-  const be = Math.floor(effectiveChar(c, 'endurance', cat) / 10) + ajoutAuBE;
+  const be = bonusContreLesDegats(c, cat, source) + ajoutAuBE;
   const { degats, sansBlessure } = degatsReduits(c, parMetre * Math.floor(Math.max(0, metres) + EPSILON_M) + de, source, cat, true);
   const blessures = sansBlessure || incomingDamageNullified(c, source, cat) ? 0 : Math.max(0, degats - be);
   perdre(blessuresInfligeesPar(undefined, c, blessures, cat), { pa: 'ignores', be: 'deduit' });

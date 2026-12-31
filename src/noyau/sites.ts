@@ -81,6 +81,7 @@ import { refuserGeste } from './refusVisible';
 import { candidatsDuTest, choiceStep, composeRollLabel, groupeDUnSeul, libelleDuTeste, monoStep, openSequence, tableStep, type GroupeDuTest } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
+import { entrepris } from './gardesDuTest';
 
 /** Ce qu'un site garde de toute visite, celle du groupe comme celle d'une compagnie : sa rangée d'une table de sites, la piste
  *  d'une autre expédition déclarée à l'entrée (Lustria 84 l.44) et les fouilles non répétables déjà soldées. MyEdO/game#7203 */
@@ -921,13 +922,13 @@ export const TABLES = {
       return { applique: [] };
     },
     /** Lustria 84 l.44-51 */
-    [ETAPE_DE_FOUILLE]: (get, set, step, hero) => {
+    [ETAPE_DE_FOUILLE]: entrepris((get, set, step, hero) => {
       if (!step.result || !hero) return;
       const def = step.meta?.activityId !== undefined ? activityById(step.meta.activityId, get().catalogue) : undefined;
       const spec = def ? travelActivitySpec(hero, def, { teste: step.teste }, get().catalogue) : null;
       if (!def || !spec) return;
       return resoudreLaFouille(get, set, hero, def, spec, step.result, step.meta?.visite);
-    },
+    }),
     /** Qui joue l'Activité que la question désigne, ou la fouille close sans elle, et le jour suivant de la visite. MyEdO/game#7875 */
     [ETAPE_DU_RAMASSAGE]: (get, set, step) => {
       const compagnie = garanti(step.meta?.compagnies, step.id, 'compagnie de la question')[0];

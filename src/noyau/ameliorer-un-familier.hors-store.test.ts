@@ -17,7 +17,7 @@ import { buyTalent } from '../engine/advancement';
 import { ecrireLeCorpsDeLaBete, type Possession } from '../engine/possession';
 import { applyTalentAcquisition, maximaDesReserves, reporterLaHausseDesMaxima } from '../engine/talentEffects';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
-import { activityById, cleDEntrainement, entrainementOptions, learnableTalents } from '../engine/activities';
+import { activityById, cleDEntrainement, entrainementOptions, learnableTalents, type ActivityDef } from '../engine/activities';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { objetInconnu } from '../engine/items/objetInconnu.testkit';
 import { toBrass } from '../engine/money';
@@ -198,8 +198,8 @@ describe('le Soutien du familier (VDM 13 l.19 ; VDM 83 l.169 ; LDB 12 l.195)', (
     banc.setState({ party: [{ ...g().party[0], skills: [...maitre.skills, survie] }] });
     const value = testValue(g().party[0], { skill: { id: 'recherche' } });
     expect(testValue(g().party[0], { skill: { id: 'survie-en-exterieur' } })).toBe(value + 5);
-    const voies = ['recherche', 'survie-en-exterieur'].map((id) => ({ skill: { id }, difficulty: 'intermediaire' as const }));
-    const def = { ...activityById(OBJETS, cat())!, where: undefined, tests: voies };
+    const test = { skill: { id: 'recherche' }, difficulty: 'intermediaire' as const, ou: [{ skill: { id: 'survie-en-exterieur' } }] };
+    const def = { ...activityById(OBJETS, cat())!, where: undefined, test } as ActivityDef;
     expect(preJetPropose(g(), maitre.id, def)).toMatchObject({ test: { skill: { id: 'recherche' } }, value, mods: [{ value: 10 }], target: value + 10 });
   });
 

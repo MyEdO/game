@@ -30,7 +30,7 @@ export type SignalDeSuite = typeof MAIN_RENDUE | undefined;
  * - la suite d'une étape passée (`cascade.passerLEtapeCourante`,
  *   #5636) : un coup suspendu sur une ÉTAPE (sauvegarde, Déviation) l'a poussée dans sa fenêtre d'insertion, et le
  *   curseur avance DESSUS.
- * - l'applier du dernier dé d'une Maladresse (`combat/registre.appliquerLeDeDeLaCasse`) : l'après-coup qui tient
+ * - l'applier du dernier dé d'une Maladresse (`combat/etapesDeLaCasse.appliquerLeDeDeLaCasse`) : l'après-coup qui tient
  *   la main a poussé ses étapes DERRIÈRE la sienne, et le curseur avance dessus.
  *
  * Ce qui suit AILLEURS (horloge, dialogue, retrait de décor, seam de Test raté) n'est PAS exempté :

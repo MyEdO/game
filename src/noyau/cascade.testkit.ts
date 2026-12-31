@@ -251,15 +251,15 @@ export function appliquerEnChaine(get: Get, set: Set, step: CascadeStep, rng: RN
 }
 
 /** DRAINE la cascade active jusqu'à sa clôture (ou `max` étapes — garde d'emballement), en jouant
- *  chaque étape par `avanceEtapeCascade`. Rend les étapes jouées, telles que la fenêtre les OFFRAIT, dans
+ *  chaque étape par `avanceEtapeCascade` (`auDeTombe` compris). Rend les étapes jouées, telles que la fenêtre les OFFRAIT, dans
  *  l'ordre. */
-export function draineEtapes(get: () => Jeu, max = 200, poser?: PoseDe, choisir?: ChoisitCle): CascadeStep[] {
+export function draineEtapes(get: () => Jeu, max = 200, poser?: PoseDe, choisir?: ChoisitCle, auDeTombe?: () => void): CascadeStep[] {
   const etapes: CascadeStep[] = [];
   for (let i = 0; i < max && get().pendingCascade; i++) {
     const p = get().pendingCascade!;
     const cur = p.participants[p.cursor];
     if (cur) etapes.push(cur);
-    avanceEtapeCascade(get, poser, choisir);
+    avanceEtapeCascade(get, poser, choisir, auDeTombe);
   }
   return etapes;
 }

@@ -1104,6 +1104,7 @@
         ]
       },
       "visibiliteM": 25,
+      "brume": true,
       "attaque": {
         "id": "tirer-dans-les-vapeurs"
       },
@@ -1219,7 +1220,8 @@
               "entryId": "pluie-torrentielle",
               "entryCategory": "weatherConditions"
             }
-          }
+          },
+          "subi": true
         },
         "reussite": {
           "kind": "sequence",
@@ -1406,7 +1408,8 @@
                   "entryId": "tempete-tropicale",
                   "entryCategory": "weatherConditions"
                 }
-              }
+              },
+              "subi": true
             },
             "reussite": {
               "kind": "sequence",
@@ -1644,7 +1647,8 @@
               "entryId": "tunnel-delabre",
               "entryCategory": "weatherConditions"
             }
-          }
+          },
+          "subi": true
         },
         "reussite": {
           "kind": "sequence",

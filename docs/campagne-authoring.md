@@ -55,7 +55,13 @@ persistance — chaque combat spawn une coque fraîche.
 
 ## 3. Routes et voyage (`worldMap.routes`, `MapRoute`)
 
-- `a`/`b` bidirectionnels, `km` (MILLES si `sea`), `modes`, `perils` (péripéties d'auteur `chance`),
+- `points` : les points par où passe la route, au cadre où ses deux lieux se séparent. À l'éditeur, l'outil Chemin
+  en pose un sur la route touchée et le glisse ; la sélection le glisse ; glissé sur un bout ou un point voisin, il
+  se retire.
+- `km` : absent, il se mesure le long du tracé à l'`echelle` de la carte (`WorldMap.echelle`, kilomètres par
+  centième de sa largeur) ; posé, il l'emporte (`kmDeLaRoute`). Une route de mer, une route du plan d'une ville et
+  une carte sans échelle l'exigent.
+- `a`/`b` bidirectionnels, `km` (MILLES par la mer), `modes`, `perils` (péripéties d'auteur `chance`),
   `perilDie` (seuil d10 RAW). `a`, `b`, `from` et le `depuis` d'un billet désignent un lieu de
   `worldMap.places` par `{ id }`, la `suite` d'un billet des routes par leurs ids (`ref(portee)`, portée
   ouverte par `worldMapSchema`). DEUX routes entre les mêmes lieux sont OK (seul `id` est une clé) ;
@@ -482,6 +488,14 @@ inconnu, ou posé deux fois, est refusé au parse. À l'éditeur, il se règle �
 `magieDuLieu` (`src/noyau/magieDuLieu.ts`) rend cet état tant que le groupe se tient dans la scène : ni la route, ni
 l'écran d'un lieu, ni l'intermède ne portent la magie de la scène quittée. Un palier ou un phénomène que sa donnée
 soumet à une règle optionnelle (`gatedByRule`) ne joue que sous elle.
+
+Sous cette règle, le palier déclaré vaut au début de la campagne, puis `palierDuLieu` le fait avancer avec le temps, selon la
+`saturation` des phénomènes du lieu : déclarez-les ensemble (une ligne de force naturelle le monte, une
+artificielle le baisse ; un phénomène retient celle d'un autre par `saufAvec`, une pierre gardienne tait une faille du Warp). Le
+temps ne mène jamais un lieu sous le palier Normale (valeur maison, VDM 85 l.9, VDM 87 l.9), sauf s'il est déclaré Basse et n'a
+pas monté, ni au palier Corrompue. Une région déclare aussi sa `magie` (`magieDeLaRegion`) : le même calcul la fait
+monter d'un niveau par an de plus (VDM 85 l.9), selon ses phénomènes et ceux des scènes de ses lieux ; elle vaut pour la scène qui ne
+déclare pas l'axe.
 
 ## 10. Objectifs courants (`setObjective` / `clearObjective` / `engendrer`)
 

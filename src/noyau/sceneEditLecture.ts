@@ -1199,8 +1199,8 @@ const champsDuLieu = (lieu: MapPlace, { catalogue }: CadreDuPorteur): CheminsOff
 ];
 
 /** Les champs qu'offre le formulaire d'une route : chacun de son schéma, hors de son identifiant, de ses extrémités et
- *  de son sens, que pose sa liaison (`lierLieux`). #3606 */
-const CHAMPS_DE_LA_ROUTE = champsSauf(mapRouteSchema, ['id', 'a', 'b', 'from']);
+ *  de son sens, que pose sa liaison (`lierLieux`), et de ses points, posés au pointeur, que retire son retrait déclaré. #3606 ; MyEdO/game#5629 */
+const CHAMPS_DE_LA_ROUTE = champsSauf(mapRouteSchema, ['id', 'a', 'b', 'from', 'points']);
 
 /** Les champs d'une région que pose un geste au pointeur, son contour (donnée spatiale, tracé au pointeur) et son plan
  *  (donné par « Donner un plan », son symbole glissé au pointeur) : hors de son formulaire, chacun se retire par son
@@ -1577,13 +1577,13 @@ function choixDesRecits(narratif: NarratifBlock, chemin: readonly Segment[], { c
  *  choix de son contexte (`choixDuLieu`) ; d'une route, les siens (`CHAMPS_DE_LA_ROUTE`), aux choix de son contexte
  *  (`choixDeLaRoute`) ; d'une pose, d'une zone et d'un tracé de chaque décor de la carte, le sien et celui du plan de chaque ville, porteurs que le plan désigne et que la zone Logique liste, leur motif et leur
  *  lieu, la densité d'une zone semée, le milieu d'une zone et la largeur d'un tracé ; d'une région, les siens (`CHAMPS_DE_LA_REGION`) et, à plan, le motif de son symbole et le terrain nu de son décor (`champsDuTerrainNu`), aux
- *  choix de son contexte (`choixDeLaRegion`), son contour retiré par son retrait déclaré ; de la carte, porteur singulier de son document, son libellé, ses réglages, son lieu de départ et le terrain nu de son décor ; de ses
+ *  choix de son contexte (`choixDeLaRegion`), son contour retiré par son retrait déclaré ; de la carte, porteur singulier de son document, son libellé, ses réglages, son échelle, son lieu de départ et le terrain nu de son décor ; de ses
  *  réglages, porteur singulier de leur document, ses axes actifs ; d'une entrée de chaque registre créable du narratif,
  *  le sien (`formulairesDesRegistres`) ; d'un écart, son motif, son entrée se changeant par le renommage ; du narratif,
  *  porteur singulier de son document, son ouverture. Chacun déclare la portée des avertissements qui le
  *  désignent ; ceux de la carte, la portée `worldMap` ; ceux du narratif, la portée `narratif`. */
 export const FORMULAIRES: { readonly [S in SorteDePorteur]: FormulaireDuPorteur<DonneeDuPorteur[S]> } = {
-  zone: { acces: { document: 'scene', collection: 'effectZones' }, sel: 'effectZone', schema: sceneEffectZoneSchema, champs: (zone) => [['crossTest'], ['onCross'], ...(zone.onCross ? [['franchit']] : []), ['perRound'], ['rendu'], ['who'], ...(zone.barriere ? [['barriere', 'deuxSens'], ['barriere', 'test'], ['barriere', 'reussite']] : [])] },
+  zone: { acces: { document: 'scene', collection: 'effectZones' }, sel: 'effectZone', schema: sceneEffectZoneSchema, champs: (zone) => [['crossTest'], ['onCross'], ...(zone.onCross ? [['franchit']] : []), ['perRound'], ['rendu'], ['who'], ...(zone.barriere ? [['barriere', 'deuxSens'], ['barriere', 'test'], ['barriere', 'reussite'], ['barriere', 'echec']] : [])] },
   declencheur: { acces: { document: 'scene', collection: 'triggers' }, sel: 'trigger', schema: triggerSchema, portee: 'trigger', logique: true, champs: () => [['camp'], ['when'], ['flow']] },
   entite: {
     acces: { document: 'scene', collection: 'entities' },
@@ -1601,7 +1601,7 @@ export const FORMULAIRES: { readonly [S in SorteDePorteur]: FormulaireDuPorteur<
     acces: { document: 'carte', collection: 'places' }, sel: 'place', schema: mapPlaceSchema, portee: 'worldMap', logique: true, nom: leLibelle, champs: champsDuLieu, choix: choixDuLieu,
     exclus: (chemin, valeur) => (chemin.length === 1 && chemin[0] === 'amarrage' && (valeur === undefined || valeur === 'simple') ? CHAMPS_DE_LA_CALE_SECHE.map((champ) => [champ]) : []),
   },
-  route: { acces: { document: 'carte', collection: 'routes' }, sel: 'route', schema: mapRouteSchema, portee: 'worldMap', logique: true, nom: nomDeLaRoute, champs: () => CHAMPS_DE_LA_ROUTE, choix: choixDeLaRoute },
+  route: { acces: { document: 'carte', collection: 'routes' }, sel: 'route', schema: mapRouteSchema, portee: 'worldMap', logique: true, nom: nomDeLaRoute, champs: () => CHAMPS_DE_LA_ROUTE, choix: choixDeLaRoute, retraits: (route) => (route.points ? [['points']] : []) },
   pose: { acces: { document: 'carte', collection: ['decor.poses', 'regions.plan.decor.poses'] }, sel: 'pose', schema: poseDeDecorSchema, portee: 'worldMap', logique: true, nom: nomDuMotifPose, champs: () => [['motif'], ['lieu']] },
   etendue: { acces: { document: 'carte', collection: ['decor.zones', 'regions.plan.decor.zones'] }, sel: 'etendue', schema: zoneDeDecorSchema, portee: 'worldMap', logique: true, nom: nomDuMotifPose, champs: (zone) => [['motif'], ...(NATURE_DES_MOTIFS[zone.motif] === 'seme' ? [['densite']] : []), ['milieu'], ['provenanceDuMilieu'], ['lieu']] },
   trace: { acces: { document: 'carte', collection: ['decor.traces', 'regions.plan.decor.traces'] }, sel: 'trace', schema: traceDeDecorSchema, portee: 'worldMap', logique: true, nom: nomDuMotifPose, champs: () => [['motif'], ['largeur'], ['lieu']] },
@@ -1611,7 +1611,7 @@ export const FORMULAIRES: { readonly [S in SorteDePorteur]: FormulaireDuPorteur<
     retraits: (region) => CHAMPS_POSES_DE_LA_REGION.filter((champ) => region[champ]).map((champ) => [champ]),
     exclus: exclusDeLaRegion,
   },
-  carte: { acces: { document: 'carte' }, schema: worldMapSchema, portee: 'worldMap', champs: (carte) => [['label'], ['params'], ['depart'], ['enceinteBatie'], ...(carte.decor ? champsDuTerrainNu('decor') : [])] },
+  carte: { acces: { document: 'carte' }, schema: worldMapSchema, portee: 'worldMap', champs: (carte) => [['label'], ['params'], ['echelle'], ['depart'], ['enceinteBatie'], ...(carte.decor ? champsDuTerrainNu('decor') : [])] },
   projet: { acces: { document: 'projet' }, schema: projetSchema, champs: () => [['activeAxes']] },
   ...formulairesDesRegistres as { readonly [R in RegistreCreable]: FormulaireDuPorteur<DonneeDuPorteur[R]> },
   ecart: { acces: { document: 'narratif', collection: 'ecartes' }, sel: 'ecart', schema: ecartSchema, portee: 'narratif', logique: true, champs: () => [['motif']] },

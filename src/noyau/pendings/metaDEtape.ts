@@ -175,6 +175,8 @@ export interface CascadeStepMeta {
   incendie?: import('../incendieDeCoque').Incendie;
   /** Ce que répare le Test de l'étape. EER 014 l.115 ; DPG 28 l.25 */
   reparation?: import('../reparationEnRoute').GesteDeReparation;
+  /** L'ouvrage que cette étape finit, ses heures passées. #4987 */
+  ouvrageAFinir?: import('../reparationEnRoute').OuvrageAFinir;
   /** La Structure que répare l'étape, par l'id de son arête ; `reussie` : son Test l'est. AA 77 l.39 */
   structureAReparer?: string;
   reussie?: true;
@@ -235,6 +237,11 @@ export interface CascadeStepMeta {
   jetDeDotation?: import('../../engine/adresseDeCreation').AdresseDeCreation;
   /** La dotation du héros engagé dont l'étape jette un dé (`partyFlow.ts`). LDB 06 l.236, l.258 */
   dotationDeLEngage?: [import('../../data/schemas/grammaire/reference').TrappingRef];
+  /** La somme de `dotationDeLEngage` se prend à un compagnon. EDOC 145 l.1296 */
+  dotationVolee?: true;
+  /** Le prétiré dont l'étape offre un secret, et ceux déjà pris. EDOC 145 l.510 */
+  secretDuPretire?: import('../designations').IdDePretire;
+  secretsPris?: string[];
   /** La levée dont l'étape tire le lieu où elle se cache (`tourDeCampagne/levees.ts`). MyEdO/game#7467 */
   leveeCachee?: [Extract<Cloture, { verbe: 'leverDesCompagnies' }>];
   /** Le plan de carrière que l'étape reprend à la chute de son dé, dont `opsDeCle` est la clé (`delegationDuPlan.ts`).
@@ -290,6 +297,12 @@ export interface CascadeStepMeta {
   travail?: Extract<Effect, { type: 'confierUneActivite' | 'seFaireAider' }>;
   /** Ce que joue le Test de scène de l'étape (`openSkillTest`), une fois validé. */
   testDeScene?: import('./test').TestDeScene;
+  /** Le Test réussi que l'étape, une garde, retient (`gardesDuTest.entrepris`). VDM 75 l.211 */
+  retenu?: import('./test').TestRetenu;
+  /** Le Test de l'étape répond à celui d'un autre, ou se défend du danger (`FlowTest.subi`) : nulle garde devant lui (`gardesDuTest.entrepris`). VDM 75 l.211 */
+  subi?: true;
+  /** Les gardes du Test se sont jetées : elles ne se rejettent pas ; `manquees`, plus personne n'y reste. VDM 75 l.211 */
+  gardes?: 'passees' | 'manquees';
   /** Le Test étendu dont l'étape `testEtendu` joue un Round (`testsDeScene.ts`). LDB 12 l.170-185 */
   testEtendu?: import('./testEtendu').TestEtendu;
   /** Le Test étendu de chacun dont l'issue `testDeChacun` joue la suite. LRC 093 l.61 */
@@ -380,6 +393,9 @@ export interface CascadeStepMeta {
   /** La compagnie qui cotise pour l'op du monde dont l'étape `operationsDuMondeDe` tire le dé (`ContexteDuMonde.cotisation`).
    *  MyEdO/game#5251 */
   mondeCompagnie?: IdDeCompagnie;
+  /** L'objet et la cuvée en jeu de cette op (`ContexteDuMonde.objet`, `cuvee`). VDM 75 l.280-282 */
+  mondeObjet?: import('./dialogue').ObjetEnJeu;
+  mondeCuvee?: import('../../engine/brassage').Cuvee;
   /** L'effet de scène que l'étape `effetDe` rejoue, son dé tombé (`effets/feuille.ouvrirLeDeDeLEffet`). MDG 79 l.65, l.84 ; LDB 25 l.22 */
   effetATirer?: [import('../effets/equipage').EffetATirer];
   /** L'op `attaquesSubies` dont l'étape `nombreDAttaquesSubies` tire le dé `nombre` (`combat/attaque.ouvrirLeNombreDAttaquesSubies`),

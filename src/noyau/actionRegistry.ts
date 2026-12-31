@@ -131,7 +131,8 @@ import { placingZoneOf, runesAPortee, sortsDissipables } from './combat/incantat
 import { STANCE_BLOCK } from './combat/defense';
 import { voileDuLieu } from './meteoDuLieu';
 import type { VoileDeVue } from './monde/lineOfSight';
-import { placeAPrendre, sautEnMarche, stationsAPrendre, type StationAPrendre } from './stationABord';
+import { placeVisee } from './placeVisee';
+import { sautEnMarche, stationsAPrendre, type StationAPrendre } from './stationABord';
 import {
   corpsQuiPorte,
   mountablesNear,
@@ -169,7 +170,6 @@ import { refusDeSaut, sautsDuTour } from './saut';
 import { actionDePlusOfferte, refusDAcheterUneAction } from './endTurnGuard';
 import {
   servablePostes,
-  posteDeLaBataille,
   crewPosteOf,
   shipOfCrew,
   stationTenue,
@@ -357,16 +357,6 @@ const et =
     }
     return ok;
   };
-
-/** La place que vise la case de `ctx`, station d'un véhicule ou pièce qui nomme la sienne (`placeAPrendre`). EW 16 l.11-15, l.31 */
-function placeVisee(ctx: ActionCtx): ReturnType<typeof placeAPrendre> | undefined {
-  const cat = catalogueDu(ctx);
-  const { posteUid, shipId, stationId } = ctx.args ?? {};
-  const piece = posteUid === undefined ? undefined : posteDeLaBataille(posteUid, ctx.battle.combatants);
-  const vehicule = piece?.porteur ?? inBattleId(ctx.battle, shipId);
-  const station = entreeDe('stations', piece ? piece.poste.station?.id : stationId, cat);
-  return vehicule && station && placeAPrendre({ possessions: ctx.state?.possessions ?? [] }, ctx.battle, ctx.scene, ctx.active, { vehicule, station }, cat, piece?.poste);
-}
 
 /** Les PRÉDICATS d'offre du registre, par id (`gate` de `actions.json`). */
 export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> = {

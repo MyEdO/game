@@ -208,7 +208,7 @@ export function franchirLeTour(get: Get, set: SetFn): void {
       battle = get().battle;
       if (!battle || battle.over) return;
       const round = battle.round + 1;
-      get().avancerLeTemps(TIME_COST.combatRound); // « tout est horodaté » : 1 Round franchi = +combatRound min
+      jouerFlowEntier(get().avancerLeTemps(TIME_COST.combatRound));
       battle = get().battle;
       if (!battle || battle.over) return;
       journaliser(get, set, [entreeDeJalon({ flux: 'combat', moment: 'round', round })], 'round');

@@ -20,6 +20,7 @@ import {
   compagnieParId,
   compagnieQuiTientLeNoeud,
   compagnieTenante,
+  effectifDeLaCompagnie,
   employeurDuGroupe,
   porteurDuFlow,
   positionDuGroupe,
@@ -29,6 +30,7 @@ import {
   refusEnRoute,
   seJoueAilleurs,
 } from './compagnies';
+import { refusDesEvites } from './accueil';
 import { ecrireAuLieu, lieuAffame } from './etatsDesLieux';
 import type { IdDeCompagnie } from './designations';
 import { laisserLesBateauxAQuai } from './bateauDuVoyage';
@@ -120,6 +122,7 @@ import { idDEtablissementSchema, refDeLieuDe } from '../data/schemas/grammaire/l
 import type { OpDeDeplacement } from '../engine/famillesDOps';
 import { niveauxEffectifs } from './entreprises';
 import { lieuxDesMandats, offresDesMandats, type EtatDesMandats } from './mandats';
+import { entrepris } from './gardesDuTest';
 
 /** Le groupe arrive au lieu `to` au bout d'un trajet ou d'un naufrage : l'état après l'op `deplacerCompagnie` qui l'y
  *  pose (`apresLeDeplacement`), son écran tient la main, hors de la scène d'où il vient, il éprouve la région
@@ -206,8 +209,8 @@ export function servicesDuLieu(s: EtatDesServices & Partial<Pick<Jeu, 'entrepris
  *  (`lieuAffame`) ; établissement
  *  vacant (`enFonction`), échoppe (`merchantArchetype`) tenue par une faction (`tenantDe`) sans compagnie qui la tienne
  *  au lieu (`compagnieQuiTientLeNoeud`), puis son accès réservé (`refusDAcces`), sous la `conditionCtxDe` de la
- *  compagnie ; `null` : il lui est ouvert. MyEdO/game#7708 ; MyEdO/game#5214 ; Lustria 86 l.30 ; MyEdO/game#7129 */
-export function refusDuService(s: Jeu, svc: ResolvedPlaceService, compagnie?: IdDeCompagnie): RaisonDuRefus | null {
+ *  compagnie, puis, d'une sorte que tient quelqu'un (`metier`), ses membres que tous évitent (`refusDesEvites`, VDM 78 l.117) ; `null` : il lui est ouvert. MyEdO/game#7708 ; MyEdO/game#5214 ; Lustria 86 l.30 ; MyEdO/game#7129 */
+export function refusDuService(s: Jeu & Partial<CatalogueDeLaPartie>, svc: ResolvedPlaceService, compagnie?: IdDeCompagnie): RaisonDuRefus | null {
   const occupe = refusDuLieuOccupe(s, compagnie ?? s.compagnieDuGroupe);
   if (occupe) return occupe;
   const ctx = conditionCtxDe(s, compagnie);
@@ -222,7 +225,9 @@ export function refusDuService(s: Jeu, svc: ResolvedPlaceService, compagnie?: Id
   if (noeud && svc.merchantArchetype !== undefined && tenant !== null && 'faction' in tenant && compagnieQuiTientLeNoeud(s, noeud) === undefined) {
     return { motif: 'echoppeFermee', qui: dataLabel(svc.label) };
   }
-  return svc.acces ? refusDAcces(svc.acces, ctx) : null;
+  const cat = catalogueDu(s);
+  return (svc.acces ? refusDAcces(svc.acces, ctx) : null)
+    ?? (entreeDe('lieuxServices', svc.kind, cat)?.metier !== undefined ? refusDesEvites(effectifDeLaCompagnie(s, compagnie ?? s.compagnieDuGroupe), dataLabel(svc.label), cat) : null);
 }
 
 /** Les établissements du lieu où se tient le groupe que quelqu'un tient dans l'intérieur d'un autre (`PlaceService.scene`), et
@@ -717,9 +722,9 @@ const annonceDuMarchandage = (s: Jeu, step: CascadeStep, sens: SensDuPrix) => de
 export const TABLES = {
   appliers: {
     [OFFRE_ACHAT_CHOIX]: (get, set, step) => appliqueDuChoix(get, set, step, 'achat', 'acheter'),
-    [OFFRE_ACHAT_MARCHANDAGE]: (get, set, step) => appliqueDuMarchandage(get, set, step, 'achat'),
+    [OFFRE_ACHAT_MARCHANDAGE]: entrepris((get, set, step) => appliqueDuMarchandage(get, set, step, 'achat')),
     [OFFRE_VENTE_CHOIX]: (get, set, step) => appliqueDuChoix(get, set, step, 'vente', 'conclure'),
-    [OFFRE_VENTE_MARCHANDAGE]: (get, set, step) => appliqueDuMarchandage(get, set, step, 'vente'),
+    [OFFRE_VENTE_MARCHANDAGE]: entrepris((get, set, step) => appliqueDuMarchandage(get, set, step, 'vente')),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   annonces: {
     [OFFRE_ACHAT_MARCHANDAGE]: (s, step) => annonceDuMarchandage(s, step, 'achat'),

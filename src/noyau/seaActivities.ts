@@ -60,6 +60,7 @@ import {
 } from '../engine/journal';
 import { recapDe } from './recapLine';
 import { encLibreNominale, type CarrierStateSlice } from './carriers';
+import { entrepris } from './gardesDuTest';
 
 /** Choix d'un héros pour la semaine : une Activité du catalogue 'mer' (+ mise du Commerce d'opportunité). */
 export interface SeaActivityPick {
@@ -115,7 +116,7 @@ export function seaActivityBlocked(s: CarrierStateSlice & Partial<CatalogueDeLaP
 /** Test d'une Activité en mer à compétence FIXE (MDG 80 l.11-27) ; le chemin générique dérive la
  *  sienne du héros (`travelActivitySpec`). Spec par ID (#1341). */
 function seaActivityTest(def: ActivityDef, cat: Catalogue): { skill: RefDesignee } | undefined {
-  if (def.resolver === 'seaChart') { const sk = def.tests?.[0]?.skill; return sk && { skill: sk }; }
+  if (def.resolver === 'seaChart') { const sk = def.test?.skill; return sk && { skill: sk }; }
   if (def.resolver === 'opportunityTrade') return { skill: commerceDOpportunite(cat).test.skill };
   return undefined;
 }
@@ -149,7 +150,7 @@ function eligibleSeaActivityPicks(get: Get, picks: Record<string, SeaActivityPic
 function buildSeaChartStep(hero: Combatant, def: ActivityDef, pick: SeaActivityPick, cat: Catalogue): BuiltCascadeStep | undefined {
   const chart = seaActivityTest(def, cat)!;
   const test: RollRequest['test'] = chart;
-  const difficulty = def.tests?.[0]?.difficulty ?? 'complexe';
+  const difficulty = garanti(def.test, def.id, 'Test de l’Activité').difficulty;
   return monoStep({
     id: `merActiviteCarte-${hero.id}`, kind: 'merActiviteCarte', actor: hero,
     label: composeRollLabel(hero, dataLabel(def.label), test, cat), difficulty, rollLabel: libelleDeRef('skills', chart.skill, undefined, cat),
@@ -633,12 +634,12 @@ export const ISSUES_DE_TEST_ETENDU = ['merActiviteOpportunite'] as const;
 export const TABLES = {
   appliers: {
     merEntretienChoix: appliquerEntretien,
-    merEntretienUsure: appliquerEntretien,
+    merEntretienUsure: entrepris(appliquerEntretien),
     merEntretienBlessures: appliquerEntretien,
     merEntretienMateriaux: appliquerEntretien,
-    merEntretienCritique: appliquerEntretien,
+    merEntretienCritique: entrepris(appliquerEntretien),
     /** MDG 80 l.25-29 */
-    'merActiviteCarte': (get, set, step, hero) => {
+    'merActiviteCarte': entrepris((get, set, step, hero) => {
       if (!step.result || !hero) return;
       const stashGold = step.meta?.stashGold ?? 0;
       const applique: Applique = [];
@@ -659,11 +660,11 @@ export const TABLES = {
       }
       set({ party: [...get().party] });
       return { applique };
-    },
+    }),
     /** Chemin GÉNÉRIQUE data-driven (`merActiviteGenerique`) : recompose `travelActivitySpec` (déterministe,
      *  pas de RNG) depuis `meta.activityId` et applique l'issue de l'Activité au jet DÉJÀ résolu
      *  (`appliquerIssueActivite`, source unique terre et mer). */
-    'merActiviteGenerique': (get, set, step, hero) => {
+    'merActiviteGenerique': entrepris((get, set, step, hero) => {
       if (!step.result || !hero) return;
       const def = step.meta?.activityId !== undefined ? activityById(step.meta.activityId, get().catalogue) : undefined;
       const spec = def ? travelActivitySpec(hero, def, { teste: step.teste }, get().catalogue) : null;
@@ -671,7 +672,7 @@ export const TABLES = {
       const { applique } = appliquerIssueActivite(get, set, hero, def, spec, step.result);
       set({ party: [...get().party] });
       return { applique };
-    },
+    }),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   issuesDeTestEtendu: {
     /** Issue de DOMAINE du Commerce d'opportunité (#273 Étape 1, Test étendu 3 tentatives max) : % récupéré

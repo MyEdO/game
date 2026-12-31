@@ -196,7 +196,7 @@ it('lit les scènes de la situation et les postes proposés dans le catalogue de
   const epreuve: NonNullable<LivreDeTest['activities.json']>[number] = {
     id, label: 'Épreuve du premier livre', type: 'activities', icon: 'navigation/activite',
     contexts: ['bataille-round'], sceneKind: 'test', source: { book: 'archives-de-l-empire-2', page: 149 },
-    tests: [{ characteristic: 'endurance', difficulty: 'intermediaire' }],
+    test: { characteristic: 'endurance', difficulty: 'intermediaire' },
   };
   const combat = { ...epreuve, label: 'Combat du second livre', sceneKind: 'combat' } as const;
   const massBattle: MassBattleState = {
@@ -249,7 +249,7 @@ it('compose et confirme l’activité locale de l’interlude sous le catalogue 
   const id = 'activite-interlude-locale';
   const activite: NonNullable<LivreDeTest['activities.json']>[number] = {
     id, label: 'Activité du premier livre', type: 'activities', contexts: ['interlude'], icon: 'navigation/activite',
-    tests: [{ characteristic: 'endurance', difficulty: 'intermediaire' }], endeavours: 1,
+    test: { characteristic: 'endurance', difficulty: 'intermediaire' }, endeavours: 1,
     source: { book: 'livre-de-base', page: 195 },
   };
   const autre = { ...activite, label: 'Activité du second livre', endeavours: 2 };

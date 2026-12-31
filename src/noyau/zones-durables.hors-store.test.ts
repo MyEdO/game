@@ -192,6 +192,21 @@ describe('la barrière à Test', () => {
     expect([rate.pos, hasCondition(rate, 'sonne')]).toEqual([{ x: 4, y: 5 }, false]);
     expect([passe.pos, hasCondition(passe, 'sonne')]).toEqual([{ x: 9, y: 5 }, true]);
   });
+  it.each(['groupe', 'ennemis'] as const)('%s : raté, `echec` se joue à ses −DR sur qui la barrière retient, l’immunité ne l’arrête pas, et elle épargne qui n’est pas des siens', (camp) => {
+    const echec = surLOccupant({ op: 'condition', id: { id: 'assourdi' }, value: { times: { of: { dr: true }, facteur: -1 } }, malgreLImmunite: true });
+    const gardeDesBetes = { ...garde, qui: { kind: 'has', who: 'target', what: 'trait', ref: { id: 'demoniaque' } } satisfies Condition, barriere: { test: AGILITE, echec } };
+    const immunise = [{ label: 'Sourd', bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'conditionWard', etats: ['assourdi'] }] }] as never;
+    const passe = (...traits: string[]) => {
+      const c = pion('c', camp, 3, { traits: traits.map((id) => ({ id })), activeEffects: immunise });
+      c.characteristics = { ...c.characteristics, agilite: -200 };
+      const banc = combat([gardeDesBetes, fosse], c);
+      suivre(banc, 'c', 3, 4, 5, 6, 7, 8, 9);
+      draineCascade(banc.getState, 10, () => 99);
+      const lu = qui(banc, 'c');
+      return [lu.pos?.x, (lu.conditions.find((x) => x.id === 'assourdi')?.value ?? 0) > 1];
+    };
+    expect([passe('demoniaque'), passe('mort-vivant')]).toEqual([[4, true], [9, false]]);
+  });
   it('un Test que son porteur ne doit pas laisse passer et la suite se joue', () => {
     const banc = combat([{ ...garde, barriere: { test: { ...AGILITE, when: MORT_VIVANT } } }, fosse], pion('c', 'groupe', 3));
     suivre(banc, 'c', 3, 4, 5, 6, 7, 8, 9);

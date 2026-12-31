@@ -16,10 +16,15 @@ import { enTexte } from '../lib/enTexte';
  */
 const DATA = __dirname;
 
-/** Le champ porteur → sa racine. L'ordre compte : le plus spécifique d'abord. */
-const RACINE_PAR_CHAMP: readonly { racine: RacineDeCatalogue; champ: RegExp; fichier?: string }[] = [
+/** Les tables de Marques des Domaines (`tables.arcaneMark`) : `rollTable` impose le Test de leur rangée (`onTestImpose`). VDM 25 l.29 */
+const TABLES_DE_MARQUES = new Set<unknown>((JSON.parse(readFileSync(join(DATA, 'domains.json'), 'utf8')) as { tables?: { arcaneMark?: string } }[]).map((d) => d.tables?.arcaneMark));
+
+/** Le champ porteur, et l'entrée quand elle en décide (`selon`) → sa racine. L'ordre compte : le plus spécifique d'abord. */
+const RACINE_PAR_CHAMP: readonly { racine: RacineDeCatalogue; champ: RegExp; fichier?: string; selon?: (entree: { id?: unknown; nature?: unknown }) => boolean }[] = [
+  { racine: 'consommable', champ: /^\.entries\[\d+\]\.consequence[.[]/, fichier: 'tables.json', selon: (e) => e.nature === 'deterioration' },
+  { racine: 'declenche', champ: /^\.entries\[\d+\]\.consequence[.[]/, fichier: 'tables.json', selon: (e) => TABLES_DE_MARQUES.has(e.id) },
   { racine: 'declenche', champ: /\.(ops|passive)\[\d+\]\.effects\[\d+\]\.flow[.[]/ },
-  { racine: 'declenche', champ: /\.ops\[\d+\]\.(retour|siLanceurMort)[.[]/ },
+  { racine: 'declenche', champ: /\.ops\[\d+\]\.(retour|siLanceurMort|puis)[.[]/ },
   { racine: 'critiqueDeCoque', champ: /\.(crewHit|aLaMontee\.coup|victimes\[\d+\])\.test[.[]/ },
   { racine: 'maladie', champ: /\.((onTick|dailyTest)\.test|aLaFin|persistance|perteLocalisee\.(aLaPerte|aLaLocalisation))[.[]/ },
   { racine: 'consommable', champ: /^(\.variants\[\d+\])?(\.preparations\[\d+\])?\.consumable[.[]/ },
@@ -27,7 +32,7 @@ const RACINE_PAR_CHAMP: readonly { racine: RacineDeCatalogue; champ: RegExp; fic
   { racine: 'declenche', champ: /^(\.variants\[\d+\])?\.incidentDeTir\.table\.entries\[\d+\]\.souffles\[\d+\]\.flow[.[]/, fichier: 'trappings.json' },
   { racine: 'consommable', champ: /^\.lecture\.effects[.[]/, fichier: 'trappings.json' },
   { racine: 'consommable', champ: /^\.repas[.[]/, fichier: 'etats-d-objet.json' },
-  { racine: 'sort', champ: /^(\.variants\[\d+\])?(\.surincantation\[\d+\]\.options\[\d+\](\.epreuve)?)?\.((voisins\.)?effects|echec|(valeursDuSort\.)?target\.(structures|enChemin\.etapes\[\d+\](\.echec)?)|ritual\.sacrifice)[.[]/, fichier: 'spells.json' },
+  { racine: 'sort', champ: /^(\.variants\[\d+\])?(\.surincantation\[\d+\]\.options\[\d+\](\.epreuve)?)?\.((voisins\.)?effects|echec|(valeursDuSort\.)?target\.(structures|enChemin\.etapes\[\d+\](\.echec)?)|ritual\.(sacrifice|chaqueRound|sortes\[\d+\]\.effects))[.[]/, fichier: 'spells.json' },
   { racine: 'declenche', champ: /^(\.variants\[\d+\])?\.target\.entreLesCibles\.flow[.[]/, fichier: 'spells.json' },
   { racine: 'critique', champ: /^\.entries\[\d+\]\.(test|amputation\.flow|escalation\.(onNextCritWhileCondition\.test|perRound\.testAuCumul))[.[]/, fichier: 'criticals.json' },
   { racine: 'declenche', champ: /^(\.(variants|selonLObjet)\[\d+\]|\.(faveurDuPacte|pression))?\.(effects|declenches|onHitEffects)\[\d+\]\.flow[.[]/ },
@@ -68,19 +73,19 @@ type Feuille = { site: string; racine?: RacineDeCatalogue; on?: string; blocs: {
 /** Toutes les feuilles `ops` d'un document de donnée, avec la racine que leur champ porteur désigne. */
 function feuillesDeCatalogue(fichier: string, json: unknown): Feuille[] {
   const out: Feuille[] = [];
-  const walk = (n: unknown, id: string, chemin: string, blocs: Feuille['blocs']): void => {
-    if (Array.isArray(n)) { n.forEach((v, i) => walk(v, id, `${chemin}[${i}]`, blocs)); return; }
+  const walk = (n: unknown, entree: { id?: unknown; nature?: unknown }, chemin: string, blocs: Feuille['blocs']): void => {
+    if (Array.isArray(n)) { n.forEach((v, i) => walk(v, entree, `${chemin}[${i}]`, blocs)); return; }
     if (!n || typeof n !== 'object') return;
     const o = n as Record<string, unknown>;
     if (o.type === 'ops' && Array.isArray(o.ops)) {
-      const racine = RACINE_PAR_CHAMP.find((r) => (!r.fichier || r.fichier === fichier) && r.champ.test(chemin))?.racine;
-      out.push({ site: `${fichier} ${id}${chemin}`, ...(racine ? { racine } : {}), ...(o.on !== undefined ? { on: genreDeCible(o.on as EffectOp['on']) } : {}), blocs });
+      const racine = RACINE_PAR_CHAMP.find((r) => (!r.fichier || r.fichier === fichier) && r.champ.test(chemin) && (!r.selon || r.selon(entree)))?.racine;
+      out.push({ site: `${fichier} ${enTexte(entree.id ?? '?')}${chemin}`, ...(racine ? { racine } : {}), ...(o.on !== undefined ? { on: genreDeCible(o.on as EffectOp['on']) } : {}), blocs });
     }
     const sous = typeof o.kind === 'string' ? [...blocs, { kind: o.kind, chemin }] : blocs;
-    for (const [k, v] of Object.entries(o)) walk(v, id, `${chemin}.${k}`, sous);
+    for (const [k, v] of Object.entries(o)) walk(v, entree, `${chemin}.${k}`, sous);
   };
   for (const entree of Array.isArray(json) ? json : [json]) {
-    walk(entree, enTexte((entree as { id?: unknown })?.id ?? '?'), '', []);
+    walk(entree, (entree ?? {}) as { id?: unknown }, '', []);
   }
   return out;
 }

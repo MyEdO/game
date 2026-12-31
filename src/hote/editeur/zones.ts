@@ -128,9 +128,10 @@ export interface ZonesDeLEditeur {
    * son plan (`OUTILS_DE_LA_CARTE`) : `outil/select`, l'appui sur un lieu le sélectionne et son glissé le déplace
    * (`majLieu`, borné, un cran pour le glissé), sur une route la sélectionne ; `outil/lieu`, l'appui sur le fond pose
    * un lieu neuf au point (`ajouterLieu`), sélectionné ; `outil/chemin`, l'appui sur un lieu tire une route que le
-   * relâché sur un autre lieu pose (`lierLieux`), sélectionnée ; à la sélection encore, l'appui sur une pose du décor,
-   * un sommet du contour d'une zone ou d'une région ou un point d'un tracé le sélectionne et son glissé le déplace
-   * (`deplacerPose`, `deplacerSommet`, `deplacerSommetDeRegion`, `deplacerPoint`, un cran pour le glissé), sur un tracé,
+   * relâché sur un autre lieu pose (`lierLieux`), sélectionnée, et sur une route y pose un point qu'il glisse
+   * (`ajouterPassage`, `deplacerPassage`), retiré sur un bout ou un point voisin (`retirerPassage`) ; à la sélection encore, l'appui sur une pose du décor,
+   * un sommet du contour d'une zone ou d'une région ou un point d'un tracé ou d'une route le sélectionne et son glissé le déplace
+   * (`deplacerPose`, `deplacerSommet`, `deplacerSommetDeRegion`, `deplacerPoint`, `deplacerPassage`, un cran pour le glissé), sur un tracé,
    * dans une zone ou dans le contour d'une région la sélectionne ;
    * `outil/motif`, l'appui pose une pose neuve du motif de l'outil (`ajouterPose`), sélectionnée ; `outil/etendue`,
    * chaque appui ajoute un sommet au contour esquissé, l'appui sur son premier sommet le ferme en zone neuve
@@ -425,7 +426,7 @@ export interface ZonesDeLEditeur {
    * d'une zone d'effet encore, le formulaire tiré du schéma de son Test de traversée (`crossTest`), de ses effets à
    * la traversée (`onCross`), du sens où elle les joue (`franchit`), à chaque Round (`perRound`), de qui elle concerne (`qui`)
    * et, quand elle barre le passage, du sens où elle le fait (`barriere.deuxSens`), du Test qui la franchit et de ce que
-   * joue sa réussite (`barriere.test`, `barriere.reussite`), d'un déclencheur, celui de sa condition d'entrée (`when`)
+   * joue sa réussite ou son échec (`barriere.test`, `barriere.reussite`, `barriere.echec`), d'un déclencheur, celui de sa condition d'entrée (`when`)
    * et de son flux (`flow`), chaque élément d'id `valeur/<chemin>`, un élément de liste sous le rang de son chemin : un objet
    * présent, sa ligne titre, ses champs, puis « Retirer » si son absence est admise ; absent, « Ajouter », qui pose sa
    * valeur neuve (ses seuls champs requis), ou le choix de l'objet parmi ceux que son contexte pose, absent s'il n'en

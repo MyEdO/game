@@ -10,7 +10,8 @@
  * reproductibles). Les magnitudes de dés sont des MOYENNES (`formulaExpectation`), jamais tirées.
  */
 import { foisDeLInvocation } from '../../engine/magicEnvironment';
-import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { entreeDe, ouvertParSaRegle, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { findArcanePhenomenonById } from '../../data/schemas/catalogue/arcanePhenomena';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { fabriqueLocale } from '../../engine/fabriqueDId';
@@ -23,7 +24,7 @@ import {
   type EffectSource,
   DIFFICULTE_PAR_DEFAUT,
 } from '../../engine/types';
-import { bonus, effectiveChar } from '../../engine/characteristics';
+import { effectiveChar } from '../../engine/characteristics';
 import { armourPhysiqueAt, bypassedAP, type ArmourBypass } from '../../engine/armourBypass';
 import { avantagesGardes, couvreLeDesengagement, transmetLElanAuRang } from '../../engine/combatFeatures/dispatch';
 import { metHorsDeCombat } from '../../engine/etatsHorsDeCombat';
@@ -38,9 +39,10 @@ import {
   missileDamage,
   sortDesVoisins,
   sortDuProjectile,
+  sourceDesDegatsDuSort,
   toucheParLIncantation,
 } from '../../engine/magic';
-import { bonusDeMiracle, estUnMiracle } from '../../engine/mitigation';
+import { bonusContreLesDegats, bonusDeMiracle, estUnMiracle, type SourceDeDegats } from '../../engine/mitigation';
 import { garanti } from '../../lib/garanti';
 import { groupAdvantage } from '../../engine/advantagePool';
 import { maxBy } from '../../engine/pick';
@@ -49,7 +51,7 @@ import { formulaExpectation, type Formula, type PerSL } from '../../engine/ops/f
 import { opSansObjet } from '../../engine/ops/sansObjet';
 import type { GameOp, OpPassive } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from '../../engine/ops/contexte';
-import { demandesDeDes } from '../../engine/faitsDOp';
+import { demandesDeDes, joueLObjetVise } from '../../engine/faitsDOp';
 import {
   applyOps,
 } from '../../engine/ops';
@@ -82,10 +84,8 @@ import {
   type NoeudDeRepartition,
   spellEffectOps,
   issuesDuFlow,
-  lierLesTirages,
   optionDOffice,
   repartitionHorsDuLancer,
-  passagesDuFlow,
   walkFlow,
   type BrancheOuverte,
   type NoeudABranches,
@@ -94,6 +94,7 @@ import {
   type FlowTest,
   type TriggeredEffect,
 } from '../../engine/flowCore';
+import { lierLesTirages, passagesDuFlow } from '../../engine/tiragesDeFlow';
 import { dieuDuLancement } from '../../engine/grimoire';
 import type { ManoeuvreComposee } from '../../engine/creatureAttacks';
 import {
@@ -128,7 +129,7 @@ import { deSaReserve, type CoutDuChoix } from '../../data/schemas/grammaire/meca
 import { prixSurLElan } from '../../engine/creatureAttacks';
 import { adversairesEngages } from '../combat/surnombre';
 import { aPorteeDeMelee } from './footprint';
-import { adversairesADesigner, moveEnv } from './combatGeometry';
+import { adversairesADesigner, combatantsWithinRadius, moveEnv } from './combatGeometry';
 import { SANS_VOILE } from './lineOfSight';
 import { poserLesSols, type Scene, type SceneDeLaPartie } from './scene';
 import { solPose, type PartDeZone } from './zones';
@@ -136,7 +137,6 @@ import { climbTraverseFor, distancesDeMarcheVers, placesAPortee, tileKey, type P
 import { meleeReachTiles } from '../../engine/engagement';
 import { echelleDe } from '../../geometry/grid';
 import { distanceEntre, porteeEnCases } from '../../engine/grid';
-import { joueLObjetVise } from '../../engine/faitsDOp';
 import { mutationKindFor, mutationTableIdFor } from '../../engine/corruption';
 import { mutationById, mutationSubTableFor, mutationTableDie, mutationTableRows, natureDeMutationDe } from '../../data/schemas/catalogue/mutations';
 import { autourDuVehicule, bordDe, vehiculeDeBord } from './shipPostes';
@@ -386,7 +386,7 @@ function frappeDuProjectile(caster: Combatant, target: Combatant | null, spell: 
   const md = toucheParLIncantation(spell) ? missileDamage(spell, caster, cat, target ?? undefined) : null;
   if (!md || (target && !projectileFrappe(caster, spell, target, undefined, cat))) return 0;
   let dmg = degatsMoyensDuSort(caster, spell, md.damage, cat) + slBonus(drs, spell.damageParDR);
-  if (target) dmg -= (md.ignoreBE ? 0 : finite(bonus(effectiveChar(target, 'endurance', cat)), 0)) + mitigationDuCorps(target, md.bypass, cat);
+  if (target) dmg -= (md.ignoreBE ? 0 : finite(bonusContreLesDegats(target, cat, sourceDesDegatsDuSort(caster, spell, cat)), 0)) + mitigationDuCorps(target, md.bypass, cat);
   return Math.max(1, dmg) + plusDeMiracle(caster, target, spell, 'blessuresDeMiracle', cat);
 }
 
@@ -420,8 +420,9 @@ function damageOpOutput(op: GameOp, caster: Combatant, target: Combatant | null,
     if (op.projectile) return sort ? frappeDuProjectile(caster, target, sortDuProjectile(sort, op, dmg), cat, drs) : 0;
     const deMiracle = dmg > 0 && !miracleCompte;
     if (deMiracle) dmg += plusDeMiracle(caster, target, sort, 'degatsDeMiracle', cat);
+    const source: SourceDeDegats = sort ? sourceDesDegatsDuSort(caster, sort, cat) : { types: [], magique: false, provenance: 'autre' };
     // `wounds` d'`applyOps` (`engine/ops/blessures.ts`) IGNORE BE+PA par DÉFAUT — on ne déduit que si explicitement `false`.
-    if (target) dmg -= (op.ignoreTB === false ? finite(bonus(effectiveChar(target, 'endurance', cat)), 0) : 0) + (op.ignoreAP === false || op.bypassArmour ? mitigationDuCorps(target, op.bypassArmour, cat) : 0);
+    if (target) dmg -= (op.ignoreTB === false ? finite(bonusContreLesDegats(target, cat, { ...source, types: [...source.types, ...(op.typeDeDegats ? [op.typeDeDegats.id] : [])] }), 0) : 0) + (op.ignoreAP === false || op.bypassArmour ? mitigationDuCorps(target, op.bypassArmour, cat) : 0);
     dmg = Math.max(op.min ?? 0, dmg);
     return dmg > 0 && deMiracle ? dmg + plusDeMiracle(caster, target, sort, 'blessuresDeMiracle', cat) : dmg;
   }
@@ -970,7 +971,7 @@ function bienfaitDesOps(auteur: Combatant, sujet: Combatant, ops: readonly GameO
   const cat = catalogueDu(ctx);
   const drs = drsAttendus(ctx);
   const surFiche: OpEnJeu[] = [], prises: OpEnJeu[] = [];
-  const auxInvoques = ops.flatMap((o) => (o.op === 'effetsDeclenches' ? o.effects.filter((e) => e.on === 'invocation' && e.trigger === 'onCastResolved') : []));
+  const auxInvoques = ops.flatMap((o) => (o.op === 'effetsDeclenches' ? o.effects.filter((e) => e.on === 'invocation' && e.trigger === 'onInvocation') : []));
   const unSeulOrdre = ops.some(ordreUnique);
   const { liberations, retire } = liberationsPosees(ops);
   let total = 0;
@@ -1137,7 +1138,9 @@ function summonValue(op: Extract<GameOp, { op: 'summon' }>, caster: Combatant, c
   const caracteristiquesFixees = Object.fromEntries(Object.entries(op.characteristics ?? {}).map(([k, f]) => [k, valeurSansTirage(f, caster, cat)]));
   try {
     const c = spawnEnemy({ ref: op.creature.id }, '__ai-eval__', { x: 0, y: 0 }, sourceSansDe, { caracteristiquesFixees }, cat);
-    return count * foisDeLInvocation(ctx.lieu?.duCorps(caster).phenomenes() ?? [], c.traits, cat) * valeurDeLInvoque(op, c, caster, ctx, cat);
+    const lieu = ctx.lieu?.duCorps(caster), poses = lieu?.phenomenes(undefined, true) ?? [];
+    const ouverts = (lieu?.phenomenes() ?? []).filter((id) => poses.includes(id) || ouvertParSaRegle(garanti(findArcanePhenomenonById(id, cat), id, 'phénomène du lieu'), cat));
+    return count * foisDeLInvocation(ouverts, c.traits, cat) * valeurDeLInvoque(op, c, caster, ctx, cat);
   } catch (e) {
     if (e instanceof RefIrresoluble) return venu(op) * count * 6;
     throw e;
@@ -1271,10 +1274,15 @@ function valeurDesFrappes(op: Extract<GameOp, { op: 'grantFreeAttack' }>, auteur
 /** Le plateau où l'IA cherche les adversaires d'un nœud `pourChaque`, et les faits que lisent les Conditions. */
 type PlateauDeLIA = Pick<OpEvalCtx, 'combatants' | 'scene' | 'lieu' | 'touche'>;
 
+/** Les vivants à `metres` au plus de l'un des `centres`, eux compris, chacun une fois. VDM 96 l.110 */
+const dansLAire = (centres: readonly Combatant[], metres: number, combatants: readonly Combatant[], scene: PlateauDeLIA['scene'] = null): Combatant[] =>
+  [...new Set(centres.flatMap((centre) => (centre.pos ? combatantsWithinRadius(scene, centre.pos, centre.altitude, porteeEnCases(metres, echelleDe(scene)), combatants, (c) => !c.dead) : [centre])))];
+
 /** Les adversaires que le nœud `pourChaque` `n` d'`auteur` atteint : les Engagés, à portée d'arme sous `aPortee`, ou les meilleurs que son choix désigne
  *  (`parValeurAttendue`), au DR médian. HEPG 30 */
 function visesParLeNoeud(n: Extract<Flow, { kind: 'pourChaque' }>, auteur: Combatant, cible: Combatant, { combatants = [], scene = null, lieu }: PlateauDeLIA, cat: Catalogue): Combatant[] {
   if (typeof n.who !== 'object') return adversairesEngages({ active: auteur, battle: { combatants } }, cat).filter((c) => !isOutOfAction(c, cat) && (!n.aPortee || aPorteeDeMelee(scene, auteur, c, cat)));
+  if ('autourDe' in n.who) return dansLAire({ auteur: [auteur], cible: [cible], lesDeux: [cible, auteur] }[n.who.autourDe], n.who.radiusM, combatants, scene);
   if ('near' in n.who) return autourDuVehicule(scene, combatants, auteur, n.who, cat);
   const { count: nombre, range: portee, ...qui } = n.who.auChoix;
   const quantite = (f: Formula): number => Math.max(0, Math.round(valeurAuxDes(f, auteur, deMoyen, cat, undefined, undefined, undefined, undefined, drsMedians(cat))));

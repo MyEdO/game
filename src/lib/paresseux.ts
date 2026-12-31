@@ -1,12 +1,12 @@
 /** Pose le champ `cle` de `objet`, CONSTRUIT par `calcul` au premier accès, puis figé à sa valeur ; il se copie à plat
- *  (`{...objet}`) comme les autres. */
+ *  (`{...objet}`) comme les autres, et une copie de ses descripteurs le construit et le fige chez elle. */
 export function champParesseux<T extends object, K extends keyof T>(objet: T, cle: K, calcul: () => T[K]): void {
   Object.defineProperty(objet, cle, {
     enumerable: true,
     configurable: true,
-    get() {
+    get(this: T) {
       const valeur = calcul();
-      Object.defineProperty(objet, cle, { value: valeur, enumerable: true, configurable: false, writable: false });
+      Object.defineProperty(this, cle, { value: valeur, enumerable: true, configurable: false, writable: false });
       return valeur;
     },
   });

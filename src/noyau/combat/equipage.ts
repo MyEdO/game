@@ -21,7 +21,7 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { vehiculeDeBord } from '../monde/shipPostes';
 import { prixDeLAllure, traceVers } from '../conduiteDeCoque';
 import { auPasEnCombat } from '../problemeDeVehicule';
-import { comptePorteursDeSuite } from '../effets/suites';
+import { MAIN_RENDUE } from '../effets/marche';
 import { etapeDeRecuperation } from './recover';
 import { enginMene } from '../combatManeuvers';
 import { pushStep, accueilDuMonde } from '../cascade';
@@ -83,10 +83,10 @@ export const coutureDeLEquipage = (get: Get, meta: CascadeStepMeta): BuiltCascad
  *  MDG 67 l.27, MDG 68 l.24, MDG 70 l.21-25 ; MSRC 29 l.59 ; MDG 56 l.117-158 ; MSRC 39 l.248-258 */
 export function mancheDeLEquipage(get: Get, set: SetFn, coque: Combatant, meta: CascadeStepMeta): { stopSequence?: true; insert?: BuiltCascadeStep[]; applique?: EntreeDuJournal[] } {
   const { rounds, etat, ...suite } = meta;
-  const reprise = coutureDeLEquipage(get, { ...suite, ...(etat === undefined ? {} : { etat }) });
-  const avant = comptePorteursDeSuite(get());
-  if (rounds) get().avancerLeTemps(rounds * TIME_COST.combatRound);
-  if (comptePorteursDeSuite(get()) > avant) return { insert: [reprise] };
+  if (rounds && get().avancerLeTemps(rounds * TIME_COST.combatRound) === MAIN_RENDUE) {
+    pushStep(set, coutureDeLEquipage(get, { ...suite, ...(etat === undefined ? {} : { etat }) }), accueilDuMonde);
+    return {};
+  }
   const { catalogue, party, gameTime, travelPlan } = get();
   if (isOutOfAction(coque, catalogue)) return { stopSequence: true };
   const equipage = { membres: equipageApte(party), ciel: (h: Combatant) => cielSubiPar(get(), h.id) };

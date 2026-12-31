@@ -13,7 +13,7 @@ import {
   palierDuJetSchema,
   factureSchema,
 } from '../valeurs/enums';
-import { favorLevelSchema, statutSchema } from '../valeurs/recolte';
+import { echelonDeStatutSchema, favorLevelSchema, statutSchema } from '../valeurs/recolte';
 import { objetDonneSchema } from '../valeurs/objets';
 import { armeAdverseSchema, marqueurDeGroupeSchema, hitLocationSchema } from '../valeurs/armure';
 import { charKeySchema } from '../valeurs/profil';
@@ -26,7 +26,7 @@ import { graviteSchema } from '../justice';
 import { refuserLePalierInconnu } from '../jauge';
 import { relationDuContactSchema, serviceDuContactSchema } from '../contacts';
 import { relationSchema } from '../faction';
-import { refDeLieuSchema } from '../lieu';
+import { idDeLieuSchema, refDeLieuSchema, tailleDuLieuSchema } from '../lieu';
 import { listeSansCle } from '../liste-sans-cle';
 import { marquerProduit } from '../interne/produits';
 import { idDe, raffinementDeCatalogue, ref, refs, refOuSpec } from '../ref';
@@ -113,7 +113,7 @@ export const relationOrCampSchema = enumNomme({
 
 /** Donnée FIXE d'un acteur, comparable par la Condition `compare` (`ActorField`, `engine/flowCore`).
  *  UNE instance pour les deux côtés de la comparaison (sujet et valeur). */
-export const actorFieldSchema = enumNomme({ woundsCurrent: 'PB courants', woundsMax: 'PB max', altitude: 'Hauteur au-dessus du sol (m)', size: 'Taille', cranDeTaille: 'Cran de Taille', advantage: 'Avantage', blessuresRecues: 'Blessures reçues de la touche', armureDuCorps: 'Armure portée au corps', armureDeMetal: 'Armure de métal portée', enCourse: 'En train de courir', meilleureArme: 'Dégâts de la meilleure arme', armesAPoudre: 'Armes à poudre portées', armesADistance: 'Armes à distance portées', sortsConnus: 'Sorts connus', piecesEnEtat: 'Pièces en état', allonge: 'Allonge de l’arme de mêlée : 0 Personnelle, 3 Moyenne, 4 Longue, 6 Considérable', joursSansManger: 'Jours sans manger', initiativeDeCombat: 'Initiative de combat', age: 'Âge', blessuresCritiques: 'Blessures critiques portées', destin: 'Points de Destin', mouvement: 'Mouvement', altitudeEnPieds: 'Altitude en pieds, négative sous la surface', mats: 'Mâts du navire', excesDeProfondeur: 'Pieds sous la profondeur sûre', chance: 'Points de Chance', focalisation: 'DR de Focalisation en cours', minutesDepuisCorruption: 'Minutes depuis son dernier gain de Corruption', heuresDepuisLaMort: 'Heures depuis sa mort', corruption: 'Points de Corruption', peche: 'Points de Péché', echelonDeStatut: 'Échelon de Statut : 0 Bronze, 1 Argent, 2 Or' });
+export const actorFieldSchema = enumNomme({ woundsCurrent: 'PB courants', woundsMax: 'PB max', altitude: 'Hauteur au-dessus du sol (m)', size: 'Taille', cranDeTaille: 'Cran de Taille', advantage: 'Avantage', blessuresRecues: 'Blessures reçues de la touche', armureDuCorps: 'Armure portée au corps', armureDeLaTete: 'Armure portée à la tête', armureTouchee: 'Armure portée à la Localisation touchée', armureDeLObjet: 'Armure de l’objet d’où vient l’effet, à la Localisation touchée', armureDeMetal: 'Armure de métal portée', enCourse: 'En train de courir', meilleureArme: 'Dégâts de la meilleure arme', armesAPoudre: 'Armes à poudre portées', armesADistance: 'Armes à distance portées', sortsConnus: 'Sorts connus', piecesEnEtat: 'Pièces en état', allonge: 'Allonge de l’arme de mêlée : 0 Personnelle, 3 Moyenne, 4 Longue, 6 Considérable', joursSansManger: 'Jours sans manger', initiativeDeCombat: 'Initiative de combat', age: 'Âge', blessuresCritiques: 'Blessures critiques portées', destin: 'Points de Destin', mouvement: 'Mouvement', altitudeEnPieds: 'Altitude en pieds, négative sous la surface', mats: 'Mâts du navire', excesDeProfondeur: 'Pieds sous la profondeur sûre', chance: 'Points de Chance', focalisation: 'DR de Focalisation en cours', minutesDepuisCorruption: 'Minutes depuis son dernier gain de Corruption', heuresDepuisLaMort: 'Heures depuis sa mort', corruption: 'Points de Corruption', peche: 'Points de Péché', echelonDeStatut: 'Échelon de Statut : 0 Bronze, 1 Argent, 2 Or' });
 
 /** QUANTIFICATEUR sur le groupe des héros (`partyDead`/`skill`/`career`/`species`/`status`) — déclaré
  *  au module : sous le `lazy` de `conditionSchema`, ses cinq sites rendaient 1 475 nœuds jumeaux. */
@@ -133,7 +133,7 @@ export const abimeDuBateauSchema = enumNomme({ coque: 'à la coque abîmée', av
 export const startleCauseSchema = enumNomme({ noise: 'Bruits forts', magic: 'Magie' });
 
 /** Nature de l'appartenance testée par la Condition `has`. */
-export const hasWhatSchema = enumNomme({ group: 'le Groupe', talent: 'le Talent', trait: 'le Trait', psych: 'l’état psy', immunity: 'l’Immunité', skill: 'la Compétence', possession: 'l’objet possédé', arme: 'l’arme tenue', objet: 'l’effet de l’objet', effet: 'l’effet durable', sequelle: 'la séquelle', sort: 'le Sort connu' });
+export const hasWhatSchema = enumNomme({ group: 'le Groupe', talent: 'le Talent', trait: 'le Trait', psych: 'l’état psy', immunity: 'l’Immunité', skill: 'la Compétence', possession: 'l’objet possédé', arme: 'l’arme tenue', objet: 'l’effet de l’objet', effet: 'l’effet durable', sequelle: 'la séquelle', maladie: 'la maladie', sort: 'le Sort connu' });
 
 /** Le `what` d'une branche de la Condition `has`, NOMMÉ par `hasWhatSchema`. */
 const whatDeHas = <W extends z.output<typeof hasWhatSchema>>(what: W) =>
@@ -151,12 +151,14 @@ const variantesDeHas = {
   arme: marquerProduit(nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('arme'), ref: ref('trapping') }), metaDeHas), 'hasConditionDe', 'has.arme'),
   /** La Spécialisation nommée, sinon une au moins, possédée (`ActorView.possede`). ADE II 21 l.162 ; EW 18 l.9 */
   skill: marquerProduit(nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('skill'), ref: refOuSpec('skill') }), metaDeHas), 'hasConditionDe', 'has.skill'),
-  /** Un objet possédé, porté ou rangé (`ActorView.possessions`). HEPG 40 l.5 */
-  possession: marquerProduit(nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('possession'), ref: ref('trapping') }), metaDeHas), 'hasConditionDe', 'has.possession'),
+  /** Un objet possédé, porté ou rangé (`ActorView.possessions`). HEPG 40 l.5 ; VDM 78 l.62 */
+  possession: marquerProduit(nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('possession'), ref: ref('trapping'), porte: z.literal(true).optional() }), { ...metaDeHas, porte: { label: 'porté ou tenu' } }), 'hasConditionDe', 'has.possession'),
   objet: marquerProduit(nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('objet'), ref: ref('trapping') }), metaDeHas), 'hasConditionDe', 'has.objet'),
   sort: marquerProduit(nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('sort'), ref: ref('spell') }), metaDeHas), 'hasConditionDe', 'has.sort'),
   /** Une séquelle durable de l'acteur (`ActorView.sequelles`). HEPG 45 l.55 */
   sequelle: marquerProduit(nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('sequelle'), ref: ref('trauma') }), metaDeHas), 'hasConditionDe', 'has.sequelle'),
+  /** Une maladie que l'acteur porte (`ActorView.maladies`). VDM 75 l.431 */
+  maladie: marquerProduit(nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('maladie'), ref: ref('maladie') }), metaDeHas), 'hasConditionDe', 'has.maladie'),
   /** Un effet durable qui agit sur l'acteur (`ActorView.effetsDurables`), celui qui désigne `surLeSort`, `localisation` ou `groupe` quand ils sont dits.
    *  HEPG 45 l.55 ; HEPG 47 l.59 ; CRB 072 l.114-120 ; ADE II 08 l.168 */
   effet: marquerProduit(nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('effet'), effet: effetDurableSchema, surLeSort: ref('spell').optional(), localisation: hitLocationSchema.optional(), groupe: groupeDeLEffetSchema.optional() }), { kind: metaDeHas.kind, who: metaDeHas.who, what: metaDeHas.what, effet: { label: 'effet durable' }, surLeSort: { label: 'Sort que l’effet désigne', texte: { regime: 'technique' } }, localisation: { label: 'Localisation que l’effet désigne' }, groupe: META_DU_GROUPE_DE_L_EFFET }), 'hasConditionDe', 'has.effet'),
@@ -176,6 +178,7 @@ const hasConditionDe = (regimeDuTalent: RegimeDePorteur) => z.discriminatedUnion
   variantesDeHas.objet,
   variantesDeHas.sort,
   variantesDeHas.sequelle,
+  variantesDeHas.maladie,
   variantesDeHas.effet,
 ]);
 export const hasConditionSchema = hasConditionDe('specSeule');
@@ -227,6 +230,8 @@ const conditionDeTalentSchema = refOuSpec('talent', {
   kind: nommerNoeud(z.literal('talent'), { nom: 'type' }),
   /** AA 85 l.42 ; HEPG 45 l.71 */
   rang: nommerNoeud(z.number().int().min(2).optional(), { nom: 'rang au moins' }),
+  /** VDM 12 l.181 */
+  count: nommerNoeud(z.number().int().min(1).optional(), { nom: 'membres valides au moins, sans le lanceur' }),
   who: nommerNoeud(partySelectorSchema.optional(), { nom: 'acteur' }),
   portee: nommerNoeud(porteeDeCotisationSchema.optional(), { nom: 'Cotisation de la compagnie' }),
 });
@@ -309,13 +314,15 @@ export const conditionUnAdversaireSchema = marquerProduit(nommerChamps(z.strictO
 }), { kind: { label: 'type' }, tel: { label: 'tel que' } }, { typeNomme: 'ConditionUnAdversaire' }), 'conditionDe', 'condition.unAdversaire');
 export type ConditionUnAdversaire = Extract<Condition, { kind: 'unAdversaire' }>;
 
-/** Un créneau de la journée : depuis une heure, jusqu'à une autre, chacune facultative (`dansLeCreneau`, `engine/clock.ts`). */
+/** Un créneau de la journée : depuis une heure, jusqu'à une autre, chacune facultative, et les mois où il court
+ *  (`dansLeCreneau`, `engine/clock.ts`). */
 export const creneauHoraireSchema = () => marquerProduit(nommerChamps(z.strictObject({
   afterHour: z.number().optional(),
   afterMinute: z.number().optional(),
   beforeHour: z.number().optional(),
   beforeMinute: z.number().optional(),
-}), { afterHour: { label: "après cette heure" }, afterMinute: { label: "après cette minute" }, beforeHour: { label: "avant cette heure" }, beforeMinute: { label: "avant cette minute" } }), 'creneauHoraireSchema', 'creneau');
+  mois: refs('mois', { min: 1 }).optional(),
+}), { mois: { label: "en ces mois", texte: { regime: 'technique' } }, afterHour: { label: "après cette heure" }, afterMinute: { label: "après cette minute" }, beforeHour: { label: "avant cette heure" }, beforeMinute: { label: "avant cette minute" } }), 'creneauHoraireSchema', 'creneau');
 /** Condition `astreVisible` : l'astre, ou celui de l'argument de la Qualité, est dans le ciel et le porteur en plein air. ADE II 21 l.167 */
 export const conditionAstreVisibleSchema = marquerProduit(nommerChamps(z.strictObject({
   kind: z.literal('astreVisible'),
@@ -395,6 +402,8 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     }), { kind: { label: "type"  }, subject: { label: "sujet" }, op: { label: "opération"  }, value: { label: "valeur" } }), 'conditionDe', 'condition.compare')),
     variante('Marge (DR)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('slThreshold'), op: compareOpSchema, value: z.union([nommerNoeud(z.number(), { label: 'nombre' }), valeurDeCaracteristiqueSchema, variante('Palier', palierDuJetSchema)]), de: drLuSchema.optional() }), { kind: { label: "type"  }, op: { label: "opération"  }, value: { label: "valeur" }, de: { label: "DR lu" } }), 'conditionDe', 'condition.slThreshold')),
     variante('Maladresse du Test', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('maladresse') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.maladresse')),
+    // VDM 49 l.29
+    variante('Le Test est un double', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('double') }), { kind: { label: "type" } }), 'conditionDe', 'condition.double')),
     variante('Incantation Critique', reservee('incantationCritique', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('incantationCritique') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.incantationCritique'))),
     // ADE3 64 l.21
     variante('Cibles atteintes par le Sort', reservee('touches', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('touches'), op: compareOpSchema, value: z.number().int().min(0) }), { kind: { label: "type" }, op: { label: "opération" }, value: { label: "valeur" } }), 'conditionDe', 'condition.touches'))),
@@ -416,14 +425,19 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Terrain sous le corps', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('terrain'), who: actorRefSchema, est: refs('terrain', { min: 1 }) }), { kind: { label: "type" }, who: { label: "acteur" }, est: { label: "terrains", texte: { regime: "technique" } } }), 'conditionDe', 'condition.terrain')),
     // LDB 43 l.115
     variante('En plein air', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('pleinAir') }), { kind: { label: "type" } }), 'conditionDe', 'condition.pleinAir')),
+    // VDM 49 l.22
+    variante('Dans la brume, le brouillard, la fumée ou une vapeur', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('dansLaBrume') }), { kind: { label: "type" } }), 'conditionDe', 'condition.dansLaBrume')),
     // LDB 19 l.155 ; EDOC 084 l.174-176
     variante('Seul', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('seul') }), { kind: { label: "type" } }), 'conditionDe', 'condition.seul')),
     // MDG 50 l.55
     variante('Le navire calcule l’Humeur de Manann', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('calculDHumeur') }), { kind: { label: "type" } }), 'conditionDe', 'condition.calculDHumeur')),
     // VDM 97 l.101-105 ; VDM 75 l.40
     variante('Milieu du site', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('milieu'), est: refs('milieu', { min: 1 }) }), { kind: { label: "type" }, est: { label: "milieux", texte: { regime: "technique" } } }), 'conditionDe', 'condition.milieu')),
-    // HEPG 47 l.228 ; Lustria 53 l.136
-    variante('Phénomène de la magie du lieu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('phenomene'), est: refs('phenomeneArcanique', { min: 1 }), kmALaRonde: formuleSansTirageSchema.optional() }), { kind: { label: "type" }, kmALaRonde: { label: "à la ronde (km)", hint: "Vide : au lieu même", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, est: { label: "phénomènes", texte: { regime: "technique" } } }), 'conditionDe', 'condition.phenomene')),
+    // HEPG 47 l.228 ; Lustria 53 l.136 ; VDM 12 l.284
+    variante('Phénomène de la magie du lieu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('phenomene'), est: refs('phenomeneArcanique', { min: 1 }).optional(), saturation: refs('palierDeSaturation', { min: 1 }).optional(), kmALaRonde: formuleSansTirageSchema.optional(), /** LSS 55 l.56 */ enJeu: z.literal(true).optional() })
+      .refine((c) => !!c.est || !!c.saturation, { path: ['est'], message: 'Condition « phenomene » : un phénomène (« est »), un palier de Saturation (« saturation »), ou les deux, dont un suffit.' })
+      .refine((c) => !c.kmALaRonde || !!c.est, { path: ['kmALaRonde'], message: '« kmALaRonde » cherche un phénomène alentour : écrire « est ».' })
+      .refine((c) => !c.enJeu || (!!c.est && c.kmALaRonde === undefined), { path: ['enJeu'], message: '« enJeu » lit les phénomènes que le jeu a posés au lieu même : écrire « est », sans « kmALaRonde ».' }), { enJeu: { label: "posé en cours de partie", hint: "Vide : tout phénomène du lieu" }, saturation: { label: "paliers de Saturation", hint: "Avec des phénomènes, l’un ou l’autre suffit", texte: { regime: "technique" } }, kind: { label: "type" }, kmALaRonde: { label: "à la ronde (km)", hint: "Vide : au lieu même", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, est: { label: "phénomènes", texte: { regime: "technique" } } }), 'conditionDe', 'condition.phenomene')),
     // LDB 48 l.333-363 ; LDB 42 l.157-163 ; VDM 63 l.164
     variante('Regarde dans la direction', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('regarde'), vers: enumNomme({ caster: LIBELLES_D_ACTEUR.caster, point: 'le point visé', feu: 'un feu qui brûle', decor: 'un décor' }), /** EDOC 084 l.173 */ decors: refs('prop', { min: 1 }).optional(), feuMaxM: z.number().positive().optional(), /** VDM 63 l.63 ; VDM 45 l.64 */ auContact: z.literal(true).optional(), who: enumNomme({ adversaire: 'un adversaire du lanceur' }).optional() })
       .refine((c) => c.feuMaxM === undefined || c.vers === 'feu', { path: ['feuMaxM'], message: '« feuMaxM » borne un feu : écrire « vers: feu ».' })
@@ -488,9 +502,11 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
       kind: z.literal('interlocuteur'), groupes: refs('groupe', { min: 1, sousListe: CIBLE_D_APPARTENANCE }).optional(),
       /** La cible du Sort, dont l'id se fige à la pose (`figerLaCible`, `engine/ops/passifs.ts`). VDM 51 l.310 */
       cibleDuSort: z.union([variante('La cible du Sort', z.literal(true)), variante('Son id', z.string())]).optional(),
+      /** L'Échelon de son Statut (`vsStatus`). VDM 67 l.25 */
+      echelon: echelonDeStatutSchema.optional(),
     }).superRefine((c, ctx) => {
-      if ((c.groupes === undefined) === (c.cibleDuSort === undefined)) ctx.addIssue({ code: 'custom', path: ['groupes'], message: 'interlocuteur : exactement l’un de `groupes` et `cibleDuSort`.' });
-    }), { kind: { label: "type" }, groupes: { label: "groupes", texte: { regime: "technique" } }, cibleDuSort: { label: "celui que le Sort vise", texte: { regime: "technique" } } }), 'conditionDe', 'condition.interlocuteur'))),
+      if ([c.groupes, c.cibleDuSort, c.echelon].filter((x) => x !== undefined).length !== 1) ctx.addIssue({ code: 'custom', path: ['groupes'], message: 'interlocuteur : exactement l’un de `groupes`, `cibleDuSort` et `echelon`.' });
+    }), { kind: { label: "type" }, echelon: { label: "d’Échelon" }, groupes: { label: "groupes", texte: { regime: "technique" } }, cibleDuSort: { label: "celui que le Sort vise", texte: { regime: "technique" } } }), 'conditionDe', 'condition.interlocuteur'))),
     variante('Écart de Statut avec l’interlocuteur', reservee('ecartAvecLInterlocuteur', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('ecartAvecLInterlocuteur'), ecart: ecartDeStatutSchema, op: compareOpSchema, value: z.number().int() }), { kind: { label: "type" }, ecart: { label: "écart du testeur" }, op: { label: "opération" }, value: { label: "valeur" } }), 'conditionDe', 'condition.ecartAvecLInterlocuteur'))),
     variante('Cible de l’affliction ou du Sort en vue', reservee('cibleEnVue', conditionCibleEnVueSchema)),
     variante('Environnement de la scène', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('environnement'), est: environnementDeSceneSchema }), { kind: { label: "type" }, est: { label: "environnement" } }), 'conditionDe', 'condition.environnement')),
@@ -555,6 +571,7 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Le héros doit un devoir cet intermède', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('devoirDIntermede') }), { kind: { label: "type" } }), 'conditionDe', 'condition.devoirDIntermede')),
     // DPG 33 l.49
     variante('L’ouvrage du héros est inachevé et sans défaut', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('ouvrageSansDefaut') }), { kind: { label: "type" } }), 'conditionDe', 'condition.ouvrageSansDefaut')),
+    variante('La potion se brasse sans laboratoire', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('brassageSansAtelier') }), { kind: { label: "type" } }), 'conditionDe', 'condition.brassageSansAtelier')),
     // Lustria 87 l.75
     variante('Blocus d’un lieu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('blocus'), lieu: refDeLieuSchema.optional() }), { kind: { label: "type" }, lieu: { label: "lieu" } }), 'conditionDe', 'condition.blocus')),
     // ADE3 17 l.49-53
@@ -563,7 +580,8 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Le Guet veille au lieu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('presenceDuGuet'), lieu: refDeLieuSchema.optional() }), { kind: { label: "type" }, lieu: { label: "lieu" } }), 'conditionDe', 'condition.presenceDuGuet')),
     // Salzenmund 69 l.35-46 ; Salzenmund 71 l.49 ; MyEdO/game#7473
     variante('Le groupe transporte une cargaison illicite', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('lotsIllicites'), nature: ref('natureDeContrebande').optional(), couverts: z.literal(true).optional() }), { kind: { label: "type" }, nature: { label: "de cette nature ou pire" }, couverts: { label: "cachée sous autant de marchandises licites" } }), 'conditionDe', 'condition.lotsIllicites')),
-    variante('Un lieu habité', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('agglomeration'), lieu: refDeLieuSchema.optional() }), { kind: { label: "type" }, lieu: { label: "lieu" } }), 'conditionDe', 'condition.agglomeration')),
+    // VDM 67 l.21
+    variante('Un lieu habité', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('agglomeration'), lieu: refDeLieuSchema.optional(), tailleMin: tailleDuLieuSchema.optional(), saufLieux: z.array(idDeLieuSchema).min(1).optional() }), { kind: { label: "type" }, lieu: { label: "lieu" }, tailleMin: { label: "de Taille au moins" }, saufLieux: { label: "sauf ces lieux", texte: { regime: "technique" } } }), 'conditionDe', 'condition.agglomeration')),
     // Lustria 87 l.91
     variante('La jungle avance sur un lieu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('jungle'), lieu: refDeLieuSchema.optional() }), { kind: { label: "type" }, lieu: { label: "lieu" } }), 'conditionDe', 'condition.jungle')),
     // Lustria 84 l.29 ; Lustria 85 l.23 ; MyEdO/game#7115

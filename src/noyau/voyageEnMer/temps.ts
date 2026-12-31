@@ -12,7 +12,7 @@ import { momentDeLaRecuperation } from '../../engine/regimeDesBlessures';
 import { MINUTES_PER_DAY, minutesUntilNext, dayIndex } from '../../engine/clock';
 import { traverseeCommandee } from '../voyageCadence';
 import { comptePorteursDeSuite, confierLaSuite } from '../effets/suites';
-import { MAIN_RENDUE } from '../effets/marche';
+import { jouerFlowEntier, MAIN_RENDUE } from '../effets/marche';
 import { fireScheduledEffects } from '../effets/effets';
 import { diseaseDefs, diseaseHasCapability, maladieDeclaree } from '../../engine/disease';
 import { cadenceDeContagion } from '../../engine/expositionDeMaladie';
@@ -98,7 +98,7 @@ export function jouerLePasEnMer(get: Get, set: Set, borneDuPas: number, minutes:
   }
   if (reste !== 'entretien') {
     const avant = comptePorteursDeSuite(get());
-    if (minutes > 0) get().avancerLHorloge(minutes);
+    if (minutes > 0) jouerFlowEntier(get().avancerLHorloge(minutes));
     else fireScheduledEffects(get, set);
     if (comptePorteursDeSuite(get()) > avant) {
       suspendreLePasEnMer(get, set, borneDuPas, minutes, 'entretien');

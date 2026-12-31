@@ -123,15 +123,15 @@ describe('armement — la projection catalogue → arme est UNE, quel que soit l
     expect(crochet.derivedWeapon?.qualities).toEqual([]);
   });
 
-  it('arme de catalogue à `onHitEffects` (Arc d’empathie sanglante) : la possession (héros ou inventaire de PNJ) et le trait de statbloc la portent', () => {
+  it('arme de catalogue à `onHitEffects` (Jezail à malepierre) : la possession (héros ou inventaire de PNJ) et le trait de statbloc la portent', () => {
     const canaux = [
-      parPossession('arc-d-empathie-sanglante')!,
-      weaponFromTrait(t({ id: 'a-distance', arg: 'arc-d-empathie-sanglante', value: 9 }), undefined, undefined, catalogueDuProcessus())!,
+      parPossession('jezail-a-malepierre')!,
+      weaponFromTrait(t({ id: 'a-distance', arg: 'jezail-a-malepierre', value: 9 }), undefined, undefined, catalogueDuProcessus())!,
     ];
     for (const w of canaux) {
       expect(w.onHitEffects).toHaveLength(1);
-      expect(w.trappingId).toBe('arc-d-empathie-sanglante'); // identité STABLE (weaponIdentity) → source des onHitEffects
-      expect(w.subType).toBe('arc');
+      expect(w.trappingId).toBe('jezail-a-malepierre'); // identité STABLE (weaponIdentity) → source des onHitEffects
+      expect(w.subType).toBe('poudre-noire');
       expect(w.hands).toBe(2);
     }
   });

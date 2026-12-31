@@ -13,6 +13,7 @@
 import { Combatant, estLigneDeDR, ItemInstance, UpkeepDeferTest, type TestIds } from './types';
 import type { DiceSpec } from './dice';
 import { bonus, effectiveChar } from './characteristics';
+import { bonusContreLesDegats } from './mitigation';
 import { hasActiveFlag } from './activeFlags';
 import { effetsAgissants, traitsAgissants } from './suspension';
 import { itemCapability } from './capabilities';
@@ -249,7 +250,7 @@ export function appliquerLeTestDePrivation(
 ): { log: Applique; perdLEndurance?: true } {
   const log: Applique = [];
   if (c.dead) return { log };
-  const be = bonus(effectiveChar(c, 'endurance', cat));
+  const be = bonus(effectiveChar(c, 'endurance', cat)), beContreLesDegats = bonusContreLesDegats(c, cat);
   const etat = c[besoin === 'faim' ? 'hunger' : 'thirst'] ??= { days: 0, tests: 0, failures: 0 };
   if (issue === 'impose') etat.days++;
   // Une journée écoulée est une épreuve de soif, même dans un lot différé.
@@ -264,7 +265,7 @@ export function appliquerLeTestDePrivation(
     return { log };
   }
   etat.failures++;
-  const degats = deDePrivation(etat.failures) ? degatsDePrivation(martyr ? bonus(effectiveChar(martyr.pretre, 'endurance', cat)) + martyr.ajoutAuBE : be, garanti(de, besoin, 'dé de la privation')) : 0;
+  const degats = deDePrivation(etat.failures) ? degatsDePrivation(martyr ? bonusContreLesDegats(martyr.pretre, cat) + martyr.ajoutAuBE : beContreLesDegats, garanti(de, besoin, 'dé de la privation')) : 0;
   const consequences: Applique = [];
   reconcilierLesBlessures(c, consequences, cat);
   const fait = faitDePrivation(c, besoin, degats ? { valeur: 1, aggrave: true } : { valeur: 1 });
@@ -580,6 +581,11 @@ export function vivrePerissable(vivre: Id<'trapping'>, cat: Catalogue = catalogu
 export function lotPerime(lot: LotDeVivres, now: number, cat: Catalogue = catalogueDuProcessus()): boolean {
   return vivrePerissable(lot.vivre, cat) && dayIndex(now) - dayIndex(lot.entre) >= regle('mer-vivres-frais-peremption-jours', cat);
 }
+
+/** Les lots de `lots` restés `minutes` près d'une aura qui multiplie leur garde par `facteur` (op `facteurDeTemps`) : les
+ *  périssables en vieillissent d'autant. VDM 37 l.27 */
+export const lotsHates = (lots: readonly LotDeVivres[], minutes: number, facteur: number, now: number, cat: Catalogue): LotDeVivres[] =>
+  lots.map((l) => (vivrePerissable(l.vivre, cat) ? { ...l, entre: Math.round(l.entre - Math.max(0, Math.min(minutes, now - l.entre)) * (1 / facteur - 1)) } : l));
 
 /** Embarque `rations` jours-homme de `vivre` à la minute `now` : le lot rejoint celui du même vivre embarqué le même jour. */
 export function embarquerDesVivres(lots: readonly LotDeVivres[], vivre: Id<'trapping'>, rations: number, now: number): LotDeVivres[] {

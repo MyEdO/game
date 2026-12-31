@@ -1,3 +1,5 @@
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import { applyOps } from '../engine/ops';
 import { flowFromEffects } from './monde/flow';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
@@ -148,6 +150,18 @@ describe.each(FALAISES)('franchirLArete, chute — exploration, un tombant, $are
     expect(jeter(H, 10), 'dix sous la cible : DR +1').toBe(1);
     g().jetValider('cascade');
     expect(drainerChutes()).toEqual([[H, 3, 'test']]);
+  });
+
+  /** MUTATION : `entrepris` ôté de `[CHUTE_VOLONTAIRE_KIND]` (`gesteDArete.ts`) : rouge. */
+  it.each([[5, 3], [97, 4]] as const)('aux Vapeurs, un Calme au dé %i précède le Test à DR 1 : chute de %i m (VDM 75 l.211)', (calme, metres) => {
+    applyOps(g().party[0], [{ op: 'testDAgir', test: { skill: { id: 'calme' }, difficulty: 'accessible' }, avantUnTest: { sauf: ['calme'] } } as unknown as GameOp], { idNeuf: idsDeTest, auteurId: null });
+    g().franchirLArete(foot, 'chute');
+    declarer('tenter');
+    expect(jeter(H, 10)).toBe(1);
+    g().jetValider('cascade');
+    expect(courante().teste).toEqual({ skill: { id: 'calme' } });
+    avanceEtapeCascade(g, () => calme);
+    expect(drainerChutes()).toEqual([[H, metres, 'test']]);
   });
 
   it('Test réduit à 0 m ou moins → AUCUN Dégât, ni 1d10', () => {

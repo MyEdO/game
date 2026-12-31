@@ -63,6 +63,13 @@ describe('NI effectif — lois du calcul', () => {
     expect(effectiveCastingNumber(7, { kind: 'sort' }, [mod({ divide: 2 })])).toBe(7);
   });
 
+  it('le NI s’arrondit une fois, après toutes ses multiplications et divisions', () => {
+    const moitie = mod({ divide: 2, round: 'superieur' });
+    expect(effectiveCastingNumber(7, { kind: 'rituel' }, [moitie, mod({ multiply: 4 })])).toBe(14);
+    expect(effectiveCastingNumber(9, { kind: 'rituel' }, [moitie, moitie])).toBe(3);
+    expect(effectiveCastingNumber(9, { kind: 'rituel' }, [mod({ divide: 2, round: 'inferieur' }), moitie])).toBe(3);
+  });
+
   it('ordre FIXE : facteur, puis delta, puis plancher du modificateur', () => {
     expect(effectiveCastingNumber(9, { kind: 'sort' }, [mod({ multiply: 2, delta: -1 })])).toBe(17);
     expect(effectiveCastingNumber(1, { kind: 'sort' }, [mod({ divide: 2, round: 'inferieur', delta: -3, min: 0 })])).toBe(0);

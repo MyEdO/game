@@ -7,8 +7,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
-import { spyApplier } from './cascade.testkit';
+import { draineCascade, spyApplier } from './cascade.testkit';
 import { rollBatchParticipant, startCascade } from './cascade';
+import { applyEffects } from './effets/effets';
 import { emptyScene } from './monde/scene';
 import { bandRowOfStep, monoStep } from './rollSeam';
 import { tablesDuJeu } from './tablesDuJeu';
@@ -190,7 +191,7 @@ it('au 5e, un DR nommé de l’attaque, à terre, compte à l’opposition comme
   expect([aTerre.sl - nu.sl, aTerre.netSL - nu.netSL]).toEqual([aTerre.nomme - nu.nomme, aTerre.nomme - nu.nomme]);
 });
 
-it.each([23, 78])('le Tonifiant de lucidité compte à l’Incantation, Intelligence ou Force Mentale, au dé %i', (de) => {
+it.each([23, 78])('le Tonifiant de lucidité, une heure bu (VDM 75 l.505), compte à l’Incantation, Intelligence ou Force Mentale, au dé %i', (de) => {
   banc = ouvrirLeBanc();
   const cat = g().catalogue;
   const { consumable } = entreeDe('trappings', 'tonifiant-de-lucidite', cat)!;
@@ -198,7 +199,10 @@ it.each([23, 78])('le Tonifiant de lucidité compte à l’Incantation, Intellig
   const dr = (bu: boolean) => {
     const mage = combattantDeTest({ id: 'M', label: 'M', camp: 'groupe', characteristics: { intelligence: 40 }, skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 }] });
     banc.setState({ party: [mage] });
-    if (bu) applyOps(g().party[0], ops, { idNeuf: idsDeTest, auteurId: null });
+    if (bu) applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: 'M', ops }], undefined, undefined, { heroId: 'M' });
+    draineCascade(g);
+    g().avancerLeTemps(60);
+    draineCascade(g);
     return resolveCasting(g().party[0], entreeDe('spells', 'flechette', cat)!, d100(deFixe(de)), 'intermediaire', 0, {}, undefined, {}, undefined, cat).sl;
   };
   expect(dr(true) - dr(false)).toBe(1);

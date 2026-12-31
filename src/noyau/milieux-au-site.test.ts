@@ -93,6 +93,11 @@ describe('les milieux d’une route (`milieuxAuSite`)', () => {
     expect([surLaRoute('traversee', carte(NUE)), surLaRoute('sous-bois', carte(NUE))]).toEqual([[CONIFERES, FORET, PRAIRIE], [CONIFERES, FORET]]);
   });
 
+  it('une route passe par ses points : son détour quitte les zones que son trait droit traverse (MyEdO/game#5629)', () => {
+    const detour = { ...carte(), routes: [route('traversee', 'nu', 'plaine', { points: [{ x: 5, y: 60 }, { x: 50, y: 60 }] })] };
+    expect(surLaRoute('traversee', carteEcrite(detour))).toEqual([]);
+  });
+
   it('une route qui sort de la ville part du symbole de celle-ci', () => {
     expect(surLaRoute('sortie')).toEqual([CONIFERES]);
   });

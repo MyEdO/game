@@ -9,12 +9,12 @@ import { deDuTirage } from '../../engine/faitsDOp';
 import { findEffectTableById } from '../../data/schemas/catalogue/effectTables';
 import { recoitLaCorruption } from '../../engine/corruption';
 import { blessuresDExposition } from '../../engine/passifsDePrivation';
-import { bonus, effectiveChar } from '../../engine/characteristics';
 import { apercoit } from '../../engine/perception';
 import { manqueDAir } from '../../engine/suffocation';
 import { hasTrait } from '../../engine/traits/dispatch';
 import { effectiveMovement } from '../../engine/encumbrance';
 import { METRES_PAR_POINT } from '../../engine/movement';
+import { bonusContreLesDegats } from '../../engine/mitigation';
 import { COND, hasCondition } from '../../engine/conditions';
 import { estPeriodeDHorloge } from '../../engine/clock';
 import { weaponSkillId } from '../../engine/combat';
@@ -37,6 +37,7 @@ import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps'
 import { opIsBeneficial, type NomDOpDuCombattant } from '../../engine/polariteDesOps';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty } from '../../engine/types';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
+import { voiesDuTestAuChoix } from '../../engine/voiesDuTest';
 
 /** Un point de Mouvement gagné ou perdu pendant un Round : une cible atteinte un Round plus tôt tous les quelques points. */
 export const POIDS_DU_MOUVEMENT = 0.25;
@@ -278,6 +279,7 @@ function coupsAttenues(op: OpDe<'mitigateIncoming'>, m: Mesurage): number {
     : op.mode === 'plafond' ? Math.max(0, recu - op.blessures) : op.mode === 'blessures' ? Math.min(recu, m.attendu({ dice: op.dice }))
       : op.mode === 'sauvegarde' ? recu * Math.max(0, Math.min(1, (11 - m.attendu(op.trait.value as Formula)) / 10))
         : op.mode === 'drSeul' ? recu * PART_DUNE_TOUCHE
+        : op.mode === 'sansPlancher' ? Math.min(recu, 1)
           : Math.min(recu, m.attendu(op.amount) * PART_DUNE_TOUCHE * (op.test ? m.reussite(op.test, m.sujet, op.test.difficulty) : 1));
   const ciblee = op.mode === 'diviser' ? !viseUnDesGroupes(m.adverse, [op.groupe.id], m.cat) : 'contre' in op && !!op.contre;
   return m.rounds * ote * (ciblee ? PART_DUNE_GARDE : 1);
@@ -349,7 +351,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   sentinelle: 'horsCombat', retirerLIvresse: 'horsCombat', consacrerLeCorps: 'horsCombat', preventInfection: 'horsCombat',
   convalescenceAbregee: 'horsCombat', guerisonDuJour: 'horsCombat', aideMedicale: 'horsCombat', nourrir: 'horsCombat', noHunger: 'horsCombat', subsisterAvecPeu: 'horsCombat',
   nourriParLeFourrage: 'horsCombat', nourrirLesSiens: 'horsCombat', issueDeSeance: 'horsCombat', statutDouble: 'horsCombat', disponibilite: 'horsCombat', statutAuxTests: 'horsCombat',
-  piecesMaintenues: 'horsCombat', deplacerLaZone: 'horsCombat', fermerLeGesteOffert: 'horsCombat', dissipeParForceMentale: 'horsCombat',
+  piecesMaintenues: 'horsCombat', deplacerLaZone: 'horsCombat', detournerLeSort: 'horsCombat', fermerLeGesteOffert: 'horsCombat', dissipeParForceMentale: 'horsCombat',
   dissipationSansPortee: 'horsCombat', decalageDeMeteo: 'horsCombat', decalageDeSite: 'horsCombat', determinationAuTestEtendu: 'horsCombat', difficulteEnversLesFideles: 'horsCombat', donnerUnOrdre: 'horsCombat',
   agrandirLeDecor: 'horsCombat', bruit: 'horsCombat', fuiteDeCargaison: 'horsCombat', partagerLesTraitsPsy: 'horsCombat', plafondDeVol: 'horsCombat', porteDuDecor: 'horsCombat',
   poserLEtatDuLieu: 'horsCombat', meteoImposee: 'horsCombat', poserLEtatDeLObjet: 'horsCombat', prendreEnMain: 'horsCombat', ouvrageEnCours: 'horsCombat', penitenceAchevee: 'horsCombat', prolongerLEffet: 'horsCombat', sensDeLaMagie: 'horsCombat', reduceDiseaseDays: 'horsCombat', remedeDeMaladie: 'horsCombat',
@@ -418,7 +420,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   castWard: (op, m) => m.rounds * magie(m, m.adverse, Math.abs(op.mod) / 100),
   echecDuSortHostile: (op, m) => m.rounds * magie(m, m.adverse, op.chance / 100),
   incomingSpellDRMod: (op, m) => -m.rounds * magie(m, m.adverse, Math.max(-1, Math.min(1, m.attendu(op.amount) / 10))),
-  premierCoupAmorti: (_op, m) => Math.min(m.coup(m.adverse, m.sujet), bonus(effectiveChar(m.sujet, 'endurance', m.cat))),
+  premierCoupAmorti: (_op, m) => Math.min(m.coup(m.adverse, m.sujet), bonusContreLesDegats(m.sujet, m.cat)),
   briseALaPlaceDeLArmure: () => PART_DUNE_GARDE * POIDS_DUN_CONTRETEMPS,
   // La fiche ne montre que l'usure du corps : ailleurs, une touche sur quatre la trouve.
   damageArmour: (op, m) => Math.min(m.surLaFiche(op), op.matiere || op.objet ? -PART_DUNE_GARDE * PART_DUNE_TOUCHE * m.rounds : 0),
@@ -467,9 +469,12 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   deityBan: (_op, m) => -m.rounds * magie(m, m.sujet, 1),
   sansVoix: (_op, m) => -m.rounds * magie(m, m.sujet, 1),
   // Les ordres qu'il ne reçoit plus, ou ne donne plus.
+  facteurDeTemps: () => 0,
   sonEtouffe: (op, m) => (op.sens === 'interieur' ? -m.rounds * magie(m, m.sujet, 1) : -VALEUR_DUN_TEST),
   // Les ordres qu'il donne plus loin.
   porteeDeVoix: () => VALEUR_DUN_TEST,
+  amplifieLesLumieres: () => 0,
+  defenseParCaracteristique: () => 0,
   // Les Talents qu'il tient de son familier au loin.
   porteeDuLien: () => VALEUR_DUN_TEST,
   ventsSurLesSorts: (_op, m) => -m.rounds * magie(m, m.sujet, PART_DUNE_GARDE),
@@ -486,7 +491,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   prayerForAction: { tour: tourSansAction },
   // Attaquer n'importe qui rend son Action à ses adversaires ; attaquer les siens ne coûte qu'à qui ferait mieux d'autre chose.
   tourImpose: { tour: (op, m) => ({ action: op.geste !== 'attaquer' ? 0 : op.parmi === 'tous' ? -m.action() : m.action('melee') }) },
-  testDAgir: { tour: (op, m) => ({ action: m.action() * Math.max(0, ...op.tests.map((t) => m.reussite(t, m.sujet, t.difficulty ?? DIFFICULTE_PAR_DEFAUT))) }) },
+  testDAgir: { tour: (op, m) => ({ action: m.action() * Math.max(0, ...voiesDuTestAuChoix(op.test).map(({ test, difficulty }) => m.reussite(test, m.sujet, difficulty))) }) },
   actionSupplementaire: (op, m) => (op.quoi === 'mouvement' ? valeurDuDeplacement(m, op.metres ?? Infinity) : actionDuSujet(m)),
   allegeance: { tour: (_op, m) => ({ action: effectivelyHostile(m.auteur, m.sujet) ? -m.action() : m.action() }) },
   detourneDeLAuteur: { tour: (_op, m) => ({ action: (1 - PART_DUN_TOUR_DETOURNE) * m.action() }) },
@@ -531,7 +536,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   perRound: (op, m) => m.rounds * m.desOps(op.ops, m.sujet, Math.max(1, m.rounds)),
   // Une échéance d'horloge tombe après le combat ; ce que rend une prière se partage entre les Actions qu'elle prend. LDB 43 l.97
   delayed: (op, m) => (op.afterRounds === undefined ? 0 : m.desOps(op.ops) / (op.interruptible === 'priere' ? Math.max(1, m.attendu(op.afterRounds)) : 1)),
-  atExpiry: (op, m) => (op.surDissipation || (op.durationRounds === undefined ? !m.acheveAuCombat : m.attendu(op.durationRounds) > m.rounds) ? 0 : m.duFlow(op.flow, 'soi', m.sujet)),
+  atExpiry: (op, m) => (op.surDissipation || op.durationHours !== undefined || (op.durationRounds === undefined ? !m.acheveAuCombat : m.attendu(op.durationRounds) > m.rounds) ? 0 : m.duFlow(op.flow, 'soi', m.sujet)),
   gesteOffert: (op, m) => Math.max(0, m.duFlow(op.flow, op.viseUnAdversaire ? 'victime' : 'soi', op.viseUnAdversaire ? m.adverse : m.sujet) - (op.cout === 'gratuit' ? 0 : actionDuSujet(m))),
   rollTable: rangeesTirees,
   rollThreshold: (op, m) => op.seuils.reduce((n, { atLeast, ops }) => n + ((op.sides - m.attendu(atLeast) + 1) / op.sides) * m.desOps(ops), 0),

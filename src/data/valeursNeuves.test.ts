@@ -25,7 +25,7 @@ const CAT = catalogueDeTest({
   }],
   'activities.json': [{
     id: 'garde-de-l-atelier', type: 'activities', label: 'Garde de l’atelier', icon: 'navigation/activite', contexts: [],
-    tests: [{ skill: { id: 'athletisme' }, difficulty: 'intermediaire' }], source,
+    test: { skill: { id: 'athletisme' }, difficulty: 'intermediaire' }, source,
   }],
   'contacts.json': [{
     id: 'contact-de-l-atelier', type: 'contacts', label: 'Contact de l’atelier', statut: { tier: 'bronze', standing: 1 },

@@ -35,6 +35,7 @@ import {
 } from '../engine/items/armesDuPorteur';
 import { avecObjet } from '../engine/items/reception';
 import { choisirApparenceDObjet } from '../engine/items/apparence';
+import { emplacementsDeLArme, rangementDeLObjet } from './apparence/composition';
 import { contexteDeNaissanceDObjet, ficheDObjetPorte } from '../engine/items/naissance';
 import { itemFromTrappingById, itemFromTrappingRef, objetTenu, domaineDeLObjet, estLieAUnDomaine } from '../engine/items/gabarit';
 import { type TrappingResolver } from '../data/schemas/trappings.types';
@@ -47,6 +48,7 @@ import { estUnGanteletVerrouille } from '../engine/items/retenue';
 import { isWearable, armuresSansLeurDoublure, manqueDeDoublure } from '../engine/items/port';
 import { canStow } from '../engine/items/rangement';
 import { itemLabel } from '../engine/items/don';
+import { detruireLObjetVise } from '../engine/items/usure';
 import { isOffHandEligible, setADeuxMains, mainsDuPorteur } from '../engine/items/maniement';
 import { objetEtContenu } from '../engine/items/lacher';
 import { attendUnPoison, estUnPoison } from '../engine/consumables';
@@ -75,6 +77,7 @@ import {
   ecrireLesPorteurs,
   patchDuTransfert,
 } from './monde/carrier';
+import { libererLesEspritsDesObjetsBrises } from './espritsDesObjets';
 import { faitsDesGriefs } from './griefs';
 import { carriersColocated } from '../engine/cargo';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
@@ -276,6 +279,9 @@ import { competencesDuTalent } from '../engine/skills';
 import { gainCorruption, ouvrirLaMutationDEntreeDeNiveau, type MutationDEntreeDeNiveau } from './corruptionFlow';
 import { touchActors } from './combatOrParty';
 import { applyEffects, runFlow } from './effets/effets';
+import { runCombatFlow } from './combat/triggeredTest';
+import { visePersonneChoisie } from './personneChoisie';
+import { offrirUnSecret, SECRET_DU_PRETIRE, volerUnCompagnon } from './secretsDuPretire';
 import { cloturer } from './effets/suites';
 import { jouerFlowEntier, nePeutPasDifferer } from './effets/marche';
 import { desDeLaGrappe } from './effets/ops';
@@ -760,6 +766,21 @@ export function poserLApparence(get: Get, set: Set, uid: string, apparence: stri
   }
   mutLoadout(set, heroId, (c) => {
     choisirApparenceDObjet(c.items!.find((i) => i.uid === uid)!, apparence, resolveTrapping, cat);
+  });
+}
+
+/** Range l'arme `uid` hors des mains à l'emplacement `emplacement` (`emplacementsDeLArme`) ; celui de son trapping retire le
+ *  choix. MyEdO/game#3441 */
+export function poserLeRangement(get: Get, set: Set, uid: string, emplacement: string): void {
+  const heroId = herosPorteur(get, set, uid);
+  if (!heroId) return;
+  const cat = catalogueDu(get());
+  const it = membreParId(get(), heroId)!.items!.find((i) => i.uid === uid)!;
+  if (!emplacementsDeLArme(it, cat).includes(emplacement)) return void refuserGeste(get, set, { motif: 'rangementNonAdmis', objet: dataLabel(it.label) });
+  mutLoadout(set, heroId, (c) => {
+    const objet = c.items!.find((i) => i.uid === uid)!;
+    delete objet.rangement;
+    if (rangementDeLObjet(objet, cat) !== emplacement) objet.rangement = emplacement;
   });
 }
 
@@ -1306,7 +1327,7 @@ export function nourrirLObjet(get: Get, set: Set, uid: string, nourrir: boolean)
   });
 }
 
-/** Le héros qui a l'objet `uid` libère son occupant (`occupantDeLObjet`) : la Qualité qui le retient quitte l'objet, et sa
+/** Le héros qui a l'objet `uid` libère son occupant (`occupantDeLObjet`), en brisant celui qu'un esprit habite (`libererLesEspritsDesObjetsBrises`) : la Qualité qui le retient quitte l'objet, et sa
  *  table se tire pour lui. ADE II 21 l.177 */
 export function libererLOccupant(get: Get, set: Set, uid: string): void {
   if (refuseSi(get, set, refusDInventaire)) return;
@@ -1318,6 +1339,12 @@ export function libererLOccupant(get: Get, set: Set, uid: string): void {
   if (refuseSi(get, set, () => refusHorsDEtatDAgir(hero, cat))) return;
   const occupant = occupantDeLObjet(objet, cat);
   if (!occupant) return void refuseSi(get, set, () => ({ motif: 'objetSansOccupant', objet: dataLabel(objet.label) }));
+  if ('esprit' in occupant) {
+    get().ecrireAuJournal(entreeDeGeste({ id: hero.id, nom: nomDe(hero) }, { verbe: 'liberer', objet: objetTenu(objet) }));
+    mutLoadout(set, heroId, (c) => { detruireLObjetVise(c, uid, cat); });
+    libererLesEspritsDesObjetsBrises(get, set);
+    return;
+  }
   mutLoadout(set, heroId, (c) => {
     const it = c.items!.find((i) => i.uid === uid)!;
     it.qualities = it.qualities.filter((q) => q.id !== occupant.qualite);
@@ -1823,6 +1850,7 @@ export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagni
   const dotation = richesseDeLEngagement(heros, s.catalogue);
   if (!('monnaie' in dotation)) get().ecrireAuJournal(verserLaRichesse(get, set, recrute, dotation));
   ouvrirLesDesDeLEngage(get, set, recrute, [...possessionsDeLEngagement(heros, s.catalogue), ...('monnaie' in dotation ? [dotation] : [])]);
+  if ('pretire' in heros) offrirUnSecret(get, set, recrute, heros.pretire);
   const richesse = richesseDeLaCompagnie(s, compagnieDeLEntree(s, entree));
   seedStartingPossessions(get, set, [recrute]);
   if (richesse) {
@@ -1850,7 +1878,7 @@ const DOTATION_DE_L_ENGAGE = 'dotationDeLEngage';
 const ALLIE_PERDU = 'allieADesigner';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = [ESSAYAGE, DOTATION_DE_L_ENGAGE, ALLIE_PERDU] as const;
+export const GENRES_D_ETAPE = [ESSAYAGE, DOTATION_DE_L_ENGAGE, ALLIE_PERDU, SECRET_DU_PRETIRE] as const;
 
 /** Les jets de la dotation `ref`, dans l'ordre où `resoudreLesDotations` les lit : une somme se jette dé par dé, comme la
  *  bourse de la création (`facesDeLaBourse`), un nombre d'objets d'un seul jet ; aucun d'une dotation fixe. LDB 06 l.258-264 */
@@ -1861,8 +1889,9 @@ function jetsDeLaDotation(ref: TrappingRef): DiceSpec[] {
 }
 
 /** Donne à `heros` la dotation `ref`, ses jets tombés à `faces` (`jetsDeLaDotation`) : ses objets, nés pour lui, ses
- *  armures fondues (`armuresSousLesRegles`), ou sa somme versée (`verserLaRichesse`), dont il rend le fait. LDB 06 l.236, l.258 */
-function donnerLaDotation(get: Get, set: Set, heros: Combatant, ref: TrappingRef, faces: readonly number[]): EntreeDuJournal[] {
+ *  armures fondues (`armuresSousLesRegles`), ou sa somme versée (`verserLaRichesse`), prise à un compagnon si `volee` (`volerUnCompagnon`), dont il
+ *  rend le fait. LDB 06 l.236, l.258 */
+function donnerLaDotation(get: Get, set: Set, heros: Combatant, ref: TrappingRef, faces: readonly number[], volee = false): EntreeDuJournal[] {
   const { catalogue: cat, forgerUnId } = get();
   const restantes = [...faces];
   const { objets, sommes } = resoudreLesDotations([ref], (de) =>
@@ -1873,24 +1902,24 @@ function donnerLaDotation(get: Get, set: Set, heros: Combatant, ref: TrappingRef
     recomputeLoadout(porteur, cat);
     return porteur;
   }));
-  return sommes.map((montant) => verserLaRichesse(get, set, heros, montant));
+  return sommes.flatMap((montant) => [...(volee ? volerUnCompagnon(get, set, heros, montant) : []), verserLaRichesse(get, set, heros, montant)]);
 }
 
-/** Ouvre à `heros`, entré, une étape par jet de ses `dotations` (`jetsDeLaDotation`), dans leur ordre ; une dotation sans
- *  dé se donne aussitôt. LDB 06 l.236, l.258 ; #7589 */
-function ouvrirLesDesDeLEngage(get: Get, set: Set, heros: Combatant, dotations: readonly TrappingRef[]): void {
+/** Ouvre à `heros`, entré, une étape par jet de ses `dotations` (`jetsDeLaDotation`), dans leur ordre, dont la somme se prend
+ *  à un compagnon si `volee` (`volerUnCompagnon`) ; une dotation sans dé se donne aussitôt. LDB 06 l.236, l.258 ; #7589 */
+function ouvrirLesDesDeLEngage(get: Get, set: Set, heros: Combatant, dotations: readonly TrappingRef[], volee = false): void {
   const cat = get().catalogue;
   const steps = dotations.flatMap((ref, d) => {
     const jets = jetsDeLaDotation(ref);
     if (!jets.length) {
-      get().ecrireAuJournal(donnerLaDotation(get, set, heros, ref, []));
+      get().ecrireAuJournal(donnerLaDotation(get, set, heros, ref, [], volee));
       return [];
     }
     const grappe = idDansLaSequence(get, `${DOTATION_DE_L_ENGAGE}-${heros.id}-${d + 1}`, 'test');
     return jets.flatMap((spec, i) => dieStep({
       id: `${grappe}-${i + 1}`, kind: DOTATION_DE_L_ENGAGE, actorId: heros.id, spec,
       label: estDotationDArgent(ref) ? t('crea.etape.bourse', { rang: i + 1, n: jets.length }) : nomAuDeDeLaDotation(ref, cat),
-      meta: { dotationDeLEngage: [structuredClone(ref)], opsDeGroupe: grappe, opsDeCle: String(i + 1) },
+      meta: { dotationDeLEngage: [structuredClone(ref)], ...(volee && { dotationVolee: true as const }), opsDeGroupe: grappe, opsDeCle: String(i + 1) },
     }) ?? []);
   });
   openSequence(get, set, { title: nomDe(heros), purpose: 'test', steps });
@@ -1922,7 +1951,21 @@ export const TABLES = {
       const [ref] = garanti(step.meta?.dotationDeLEngage, step.id, 'dotation à dés');
       const faces = [...desDeLaGrappe(step, ctx).values()];
       if (!heros || faces.length < jetsDeLaDotation(ref).length) return;
-      return { applique: donnerLaDotation(get, set, heros, ref, faces) };
+      return { applique: donnerLaDotation(get, set, heros, ref, faces, step.meta?.dotationVolee) };
+    },
+    /** Le secret pris donne sa somme et joue ses effets, puis le suivant s'offre (`offrirUnSecret`). EDOC 145 l.508-518 */
+    [SECRET_DU_PRETIRE]: (get, set, step) => {
+      const pretire = garanti(step.meta?.secretDuPretire, step.id, 'prétiré dont on choisit un secret');
+      const secrets = entreeDe('pregens', pretire, get().catalogue)?.secrets;
+      const secret = secrets?.auChoix.find((x) => x.id === step.chosen);
+      const heros = placeDuHeros(get(), garanti(step.actorId, step.id, 'héros au secret'))?.heros;
+      if (!secrets || !secret || !heros) return;
+      ouvrirLesDesDeLEngage(get, set, heros, [secrets.somme], secrets.volee === secret.id);
+      offrirUnSecret(get, set, heros, pretire, [...(step.meta?.secretsPris ?? []), secret.id]);
+      const [envers, siennes] = [true, false].map((v) => (secret.ops ?? []).filter((o) => visePersonneChoisie(o) === v));
+      if (envers.length) runCombatFlow({ get, set, target: heros, caster: heros, label: dataLabel(secret.label), opsCtx: { label: dataLabel(secret.label), source: { kind: 'pretire', id: pretire } } }, { kind: 'effet', effet: { type: 'ops', on: 'target', ops: envers } });
+      if (siennes.length) jouerFlowEntier(runFlow(get, set, { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: heros.id, ops: siennes, label: secret.label } }, secret.label, { heroId: heros.id }));
+      return { applique: [{ sorte: 'secret', nom: nomDe(heros), secret: dataLabel(secret.label) }] };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {
@@ -2440,6 +2483,7 @@ export function remplacerLeHeros(get: Get, set: Set, heroId: string, heros: Remp
   poserLesContactsDeDepart(get, set, remplace.id);
   poserLEntrepriseDeDepart(get, set, remplace);
   ouvrirLesDesDeLEngage(get, set, remplace, [...possessionsDeLEngagement(heros, s.catalogue), ...('monnaie' in richesse ? [richesse] : [])]);
+  if ('pretire' in heros) offrirUnSecret(get, set, remplace, heros.pretire);
   if ('brouillon' in heros) ouvrirLesMutationsDeNaissance(get, set, remplace.id);
   return true;
 }
@@ -2504,6 +2548,7 @@ export function creerActionsDuGroupe(get: Get, set: Set) {
     transmettreLObjet: (uid, destinataireId, unites) => transmettreLObjet(get, set, uid, destinataireId, unites),
     poserLObjet: (uid, unites) => poserLObjet(get, set, uid, unites),
     poserLApparence: (uid, apparence) => poserLApparence(get, set, uid, apparence),
+    poserLeRangement: (uid, emplacement) => poserLeRangement(get, set, uid, emplacement),
     acheterLaCaracteristique: (heroId, char) => acheterLaCaracteristique(get, set, heroId, char),
     acheterLaCompetence: (heroId, skill) => acheterLaCompetence(get, set, heroId, skill),
     acheterLeTalent: (heroId, talent) => acheterLeTalent(get, set, heroId, talent),

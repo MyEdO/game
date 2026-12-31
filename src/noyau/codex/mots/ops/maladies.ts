@@ -26,7 +26,7 @@ export const MOTS_DES_MALADIES = {
     if (o.parLAuteur) return t('codex.op.maladieContractee.parLAuteur');
     const nom = o.disease && refLabel('maladies', { id: o.disease.id }, undefined, cat);
     const dit = tempsDeLaMaladieDite(o);
-    if (o.contraction !== false && nom) return t('codex.op.maladieContractee', { nom, temps: dit ? ` (${dit})` : '' });
+    if (o.contraction !== false && nom) return t('codex.op.maladieContractee', { nom, temps: dit ? ` (${dit})` : '' }) + (o.apresUnTest ? t('codex.op.maladieContractee.apresUnTest', { nom: refLabel('characteristics', o.apresUnTest, undefined, cat) }) : '');
     const temps = dit ? t('dz.deTemps', { n: dit }) : '';
     return nom ? t('codex.op.maladieProlonge', { nom, temps }) : t('codex.op.duSymptomeProlonge', { temps });
   },

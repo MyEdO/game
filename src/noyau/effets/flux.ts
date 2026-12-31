@@ -13,7 +13,8 @@ import { talentQuiDispense } from '../../engine/talentsPossedes';
 import { condCtx, ccDuTesteur, conditionCtxDe } from '../bourseFlow';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { FlowTest, ConditionCtx } from '../../engine/flowCore';
-import { optionDOffice, passagesDuFlow, tiragesDuFlow } from '../../engine/flowCore';
+import { optionDOffice } from '../../engine/flowCore';
+import { passagesDuFlow, tiragesDuFlow } from '../../engine/tiragesDeFlow';
 import { resolveFormula } from '../../engine/formule';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { choiceStep, idDansLaSequence, openSequence, stepPrecision } from '../rollSeam';
@@ -43,7 +44,8 @@ export function ccDuPorteurDuFlow(get: Get, porteur: PorteurDuFlow | undefined):
   const place = porteur !== undefined ? placeDuHeros(s, porteur.heroId) : undefined;
   const cc = !place ? condCtx(get) : porteur?.pourSaCompagnie ? conditionCtxDe(s, compagnieDeLaPlace(s, place)) : ccDuHeros(s, place);
   const rune = porteur?.ouvrage === undefined ? undefined : membreParId(s, porteur.heroId)?.ouvrages?.find((o) => o.uid === porteur.ouvrage)?.rune;
-  return rune ? { ...cc, ouvrage: rune } : cc;
+  const cuvee = porteur?.cuvee;
+  return { ...cc, ...(rune ? { ouvrage: rune } : {}), ...(cuvee ? { cuvee } : {}) };
 }
 
 /** Ce que le journal dit du premier de `heros` qu'un Talent dispense du Test `test` (`talentQuiDispense`) ; `undefined` : il se jette. CRB 021 l.93 */

@@ -92,8 +92,8 @@ describe('`jetsEnVue` annonce le verdict du résolveur', () => {
 
 describe('Magie : le Test d’Incantation figé du Contre-sort (LDB 46 l.159)', () => {
   it('97 contre 99 est un échec, 03 contre 1 une réussite', () => {
-    expect(castTestOf({ roll: 97, target: 99, sl: drFixe(-1) }).success).toBe(false);
-    expect(castTestOf({ roll: 3, target: 1, sl: drFixe(1) }).success).toBe(true);
+    expect(castTestOf({ roll: 97, target: 99, sl: drFixe(-1), cast: false }).success).toBe(false);
+    expect(castTestOf({ roll: 3, target: 1, sl: drFixe(1), cast: true }).success).toBe(true);
   });
 });
 

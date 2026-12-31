@@ -6,6 +6,7 @@ import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { MINUTES_PER_DAY } from '../../engine/clock';
 import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
+import { lancerDe } from '../../engine/dispel';
 import { aucunDe, deDeLaPartie, desEnSuite } from '../../engine/dice.testkit';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../../engine/items/gabarit';
@@ -15,7 +16,7 @@ import type { Combatant, ItemInstance } from '../../engine/types';
 import { testScene } from '../../scenes/test-fixture';
 import { ditParLeGeste, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { poserBattleRng } from '../battleRng';
-import { draineCascade } from '../cascade.testkit';
+import { draineCascade, draineEtapes } from '../cascade.testkit';
 import { texteRedige } from '../../hote/journal.testkit';
 import { humanizeOp } from '../codex/humanize';
 import { runCombatHooks } from '../combatHooks';
@@ -167,6 +168,13 @@ describe('la main prise, il essaie un Sort par Round', () => {
     expect(porte(loin)!.emprise!.sorts).toBe(3);
     const passee = enCombat(FARFADET, { jusquA: MINUTES_PER_DAY + 600, sorts: 3 });
     expect(finDeRound(passee)).toEqual([]);
+  });
+  it.each([[3, ['voleur']], [8, ['h', 'voleur']], [1, []]] as const)('un adversaire siphonne son Sort, %i au dé : pris, partagé, perdu (VDM 96 l.101)', (d10, lanceurs) => {
+    const b = enCombat(FARFADET, { ...VIVANTE }, [{ id: 'voleur', pos: { x: 2, y: 1 }, wounds: blessuresDeBase(10), traits: [{ id: 'siphonnage-de-sort' }], characteristics: { 'force-mentale': 95 } } as Partial<Combatant>]);
+    finDeRound(b, 12);
+    expect(sous(b, 'ecorce'), 'rien n’agit avant que l’adversaire n’ait éprouvé le Sort').toEqual([]);
+    draineEtapes(b.getState, 20, (e) => (e.kind === 'operationsDe' ? d10 : e.target != null ? (e.actorId === 'h' ? 100 : 1) : undefined));
+    expect([...new Set(b.getState().battle!.combatants.flatMap((c) => (c.activeEffects ?? []).filter((e) => e.sourceSpellId === 'ecorce').map((e) => lancerDe(e)?.casterId)))].sort()).toEqual(lanceurs);
   });
   it('un autre occupant, sa liste et sa valeur', () => {
     const b = enCombat(LUTIN, { ...VIVANTE, sorts: 1 });

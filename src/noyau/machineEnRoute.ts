@@ -27,6 +27,7 @@ import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { hoursTravelledToday, travelDayBudget } from './routeDuJour';
 import { finirLaChaine, vitesseDuTrajet } from './travelFlow';
+import { entrepris } from './gardesDuTest';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = ['rythmeForceATerreMachine', 'rythmeForceATerreRattrapage'] as const;
@@ -125,13 +126,13 @@ export function prendreLesStations(s: Jeu & CatalogueDeLaPartie, p: VehiculePoss
 export const TABLES = {
   appliers: {
     /** EW 16 l.35-39 */
-    rythmeForceATerreMachine: (get, set, step) => {
+    rythmeForceATerreMachine: entrepris((get, set, step) => {
       if (!step.result) return;
       const marche = marcheDeLEtape(step);
       if (step.result.success) return suivre(get, set, marche);
       const applique = ouvrirLesCritiques(get, set, { coqueId: garanti(get().travelPlan?.vehicle, step.id, 'véhicule du trajet').id, file: ['aTirer'] });
       return { applique, suite: [{ verbe: 'poursuivreLaMarche', marche }, ...(step.meta?.apresSuite ?? [])] };
-    },
+    }),
     /** EW 17 l.20 */
     rythmeForceATerreRattrapage: (get, set, step) => {
       if (!step.result) return;

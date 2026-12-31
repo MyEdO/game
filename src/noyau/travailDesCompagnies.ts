@@ -36,6 +36,7 @@ import { fromBrass } from '../engine/money';
 import { sourceDeGain, sourceDuHeros, type IdDeSource } from './entreprises';
 import { semaineCourante } from '../engine/gages';
 import { garanti } from '../lib/garanti';
+import { entrepris } from './gardesDuTest';
 
 const REVENUS_DU_TRAVAIL = 'revenusDuTravail';
 
@@ -148,7 +149,7 @@ export const TABLES = {
     /** Le gain des Revenus du membre à la part de la bande d'issue de l'Activité (`payoutPct`, `prendreLeGain`), au
      *  Statut de la Source de son Entreprise qu'il a prise quand il passe le sien, crédité à sa bourse. LDB 08 l.110-118 ;
      *  CRB 048 l.145-153 ; ADE3 06 l.40 ; ADE3 18 l.31 */
-    [REVENUS_DU_TRAVAIL]: (get, set, step, hero) => {
+    [REVENUS_DU_TRAVAIL]: entrepris((get, set, step, hero) => {
       if (!hero || !step.result) return {};
       const cat = get().catalogue;
       const def = garanti(activityById(garanti(step.meta?.activite, step.id, 'Activité'), cat), step.meta?.activite, 'Activité de Revenus');
@@ -159,7 +160,7 @@ export const TABLES = {
       const insert: BuiltCascadeStep[] = [];
       const pris = prendreLeGain(get, set, hero, revenus, 'bourse', (etape) => insert.push(etape));
       return { applique: source ? [...pris, ...jouerLesSuitesDuGain(get, set, hero, source.id)] : pris, insert };
-    },
+    }),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {
     /** La paie d'une compagnie au travail après les Tests de sa semaine — verbe de CLÔTURE (#1508). MyEdO/game#7147 */

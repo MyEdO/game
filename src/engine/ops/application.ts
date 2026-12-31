@@ -82,7 +82,7 @@ export function ouvrirLApplication(target: Combatant, opsRecues: GameOp[], ctx: 
     const magique = blesseParMagie();
     if (o.weaponHit && ctx.weapon) return { ...sourceDuCoup(ctx.weapon, ctx.caster, cat), magique };
     const types = typesDeLaPerte(o, ctx, cat);
-    if (ctx.source?.kind === 'etat') return { types, magique: pionsQuiBlessent(target, ctx.source.id, cat) > 0, provenance: 'autre' };
+    if (ctx.source?.kind === 'etat') return { types, magique: pionsQuiBlessent(target, ctx.source.id, cat) > 0, provenance: 'autre', etat: ctx.source.id };
     const provenance = !ctx.sourceSpellId ? 'autre' : vientDUnSort(ctx.sourceSpellId, cat) ? 'sort' : 'priere';
     return { types, magique, provenance, ...(ctx.caster ? { attaquant: ctx.caster } : {}) };
   };

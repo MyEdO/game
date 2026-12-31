@@ -33,7 +33,7 @@ const EXEMPTES = new Map<string, string>([
   ['src/hote/editeur/pion.ts|enc.camps?.find((c) => c.camp === camp)?.label ?? t(`ecran.editeur.rencontre.${camp}`)', AUTHORE],
   ['src/noyau/cascade.ts|etapes[0].label ?? t(\'fenetre.consequences\')', AUTHORE],
   ['src/noyau/combat/triggeredTest.ts|step.label ?? \'Réaction\'', AUTHORE],
-  ['src/noyau/combat/registre.ts|parade?.label ?? \'arme\'', SANS_ARME],
+  ['src/noyau/combat/etapesDeLaCasse.ts|parade?.label ?? \'arme\'', SANS_ARME],
   ['src/noyau/triggeredEffects.ts|eff.flow.test.label ?? \'Réaction\'', AUTHORE],
   ['src/noyau/jetsEnVue.ts|step.label ?? \'\'', AUTHORE],
   ['src/noyau/creation/brouillon.ts|hero.label ?? \'\'', CHOIX_OUVERT],

@@ -219,11 +219,14 @@ function corpsDeLIncantation(etat: Jeu & { readonly catalogue?: Catalogue }, f: 
   const avantLeJet = l?.etat === 'aJouer';
   const revele = l ? l.etat === 'revele' : f.jete;
   const s = revele ? f.surincantation : null;
+  const issue = revele ? f.issue : null;
+  // Un échec sans ligne de Test : sa garde l'a fait manquer. VDM 75 l.211
+  const retenu = !f.ligne && issue?.genre === 'echec';
   const elements: (Element | null)[] = [
     f.ni === null ? null : ligne('ni', t('ecran.incantation.ni', { ni: f.ni })),
     ligne('sort', f.zone?.aPoser ? f.sort : t('ecran.incantation.sort', { sort: f.sort, cible })),
     f.zone && (avantLeJet || revele) ? puce('zone', t('ecran.incantation.zone'), dimensionsDeLaZone(f.zone.forme, echelleDe(etat.scene)), null, f.zone.aPoser ? 'alerte' : 'neutre') : null,
-    f.ligne ? null : ligne('sansTest', t('cf.libelleSansTest')),
+    f.ligne || retenu ? null : ligne('sansTest', t('cf.libelleSansTest')),
     l && l.genre !== 'test' ? jetDeLaLigne(etat, 'jet', l) : null,
     l?.genre === 'test' ? {
       ...jetDeLaLigne(etat, 'jet', l),
@@ -233,7 +236,7 @@ function corpsDeLIncantation(etat: Jeu & { readonly catalogue?: Catalogue }, f: 
     s && (s.option || s.budget > 0) ? puce('surincantation', t('ecran.incantation.surincantation'), s.option ? t('ecran.incantation.dr', s.option) : t('ecran.incantation.pas', { restant: s.restant, budget: s.budget })) : null,
     s && s.surmenage !== null ? puce('surmenage', t('ecran.incantation.surmenage'), t('ecran.incantation.risque', { chance: s.surmenage }), null, s.surmenage > 0 ? 'alerte' : 'neutre') : null,
     s?.cibles?.surLaCarte ? ligne('cibles', t('ecran.incantation.cibles', { designees: s.cibles.designees, capacite: s.cibles.capacite })) : null,
-    revele && f.issue ? ligne('issue', texteDuLancer(f.issue)) : null,
+    issue ? ligne('issue', retenu ? t('incantation.issue.retenue') : texteDuLancer(issue)) : null,
   ];
   return elements.filter((e): e is Element => e !== null);
 }
