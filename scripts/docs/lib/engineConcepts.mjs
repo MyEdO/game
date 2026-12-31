@@ -116,6 +116,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/faitsDOp.ts', 'Dés déclarés des opérations'],
   ['src/engine/famillesDOps.ts', 'Familles des opérations, par ce qui les joue'],
   ['src/engine/flowCore.ts', 'Flux authorés : Condition, Flow, déclencheurs, ciblage'],
+  ['src/engine/brancheDuTest.ts', "Branche d'un Test cuite de son jet : ses participants, ce qu'il a testé"],
   ['src/engine/flowALaSuite.ts', 'Flux authorés : Condition, Flow, déclencheurs, ciblage'],
   ['src/engine/formule.ts', 'Formules : évaluation, échelle par DR'],
   ['src/engine/fortune.ts', 'Points de Chance et de Destin'],
