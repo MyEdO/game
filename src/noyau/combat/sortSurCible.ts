@@ -28,6 +28,7 @@ import {
 import { type IssueDeTest, issueDeMarge } from '../../engine/issueDeTest';
 import { markAttacked } from '../../engine/engagement';
 import type { LancerDuSort, SortSurLaCible, ToucheDeProjectile } from '../pendings/coup';
+import type { RebondDeChaine } from '../pendings/critique';
 import { dansUnEvenement } from './triggeredTest';
 import {
   type PasseDuLancer,
@@ -39,7 +40,9 @@ import {
   effetsDuDomaineEtDuCoeur,
   jetSubi,
   jouerLeFlowDuSort,
+  mesuresDuRebond,
   nouvelleLocalisationDuProjectile,
+  opDeChaine,
   prochainRebond,
   runCastFlow,
   toucheDuLancer,
@@ -87,7 +90,7 @@ import { evalCondition } from '../../engine/conditionsDuFlux';
 import { spellFlowFor } from '../../engine/flowCore';
 import { auteurDeLaCause } from '../../engine/fortune';
 import { combatConditionCtx } from './flowEval';
-import { valeurSansTirage } from '../../engine/formule';
+import { slBonus, valeurSansTirage } from '../../engine/formule';
 import { SANS_DECISION } from './coup';
 import type { ContactDuSort } from '../pendings/incantation';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
@@ -354,11 +357,27 @@ export function jouerLeRebond(get: Get, set: SetFn, touche: ToucheDeProjectile, 
   return lignes;
 }
 
-/** Le Projectile `lancer` sur `cible` hors de la touche initiale : le même jet, évalué contre elle. LDB 47 l.28-31 */
-function toucherParLeLancer(get: Get, set: SetFn, caster: Combatant, cible: Combatant, lancer: LancerDuSort, portee: PorteeDuSort, objetVise: PasseDuLancer['objetVise']): EntreeDuJournal[] {
+/** Le rebond que déclare le Projectile en chaîne `lancer` sur `cibles`, parti de `premiere` ; aucun hors du combat. LDB 47 l.338 ; CRB 070 l.467 */
+export function rebondDeclare(get: Get, caster: Combatant, { spell, res, drDOption }: LancerDuSort, cibles: readonly Combatant[], premiere: Combatant): RebondDeChaine | undefined {
+  const { battle, catalogue: cat } = get();
+  const op = opDeChaine(spell);
+  if (!op || !res.cast || !battle || !caster.pos) return undefined;
+  return {
+    hitIds: cibles.map((t) => t.id), bounce: 0,
+    maxBounces: Math.max(0, valeurSansTirage(op.maxBounces, caster, cat)) + slBonus({ issue: issueDeMarge(res.sl), drDOption }, op.ciblesParDR),
+    when: structuredClone(op.when), ...(op.degatsParSaut ? { degatsParSaut: op.degatsParSaut } : {}),
+    ...mesuresDuRebond(get, caster, spell, op, premiere), res,
+  };
+}
+
+/** Le Projectile `lancer` sur `cible` hors du Test d'un lancement : le même jet, évalué contre elle, puis le `rebond` qu'il y déclare ;
+ *  suspendue, la touche rebondit à sa reprise. LDB 47 l.28-30, l.338 */
+function toucherParLeLancer(get: Get, set: SetFn, caster: Combatant, cible: Combatant, lancer: LancerDuSort, portee: PorteeDuSort, objetVise: PasseDuLancer['objetVise'], rebond: RebondDeChaine | undefined): EntreeDuJournal[] {
   const cat = get().catalogue;
   const mres = evaluateMissile(caster, cible, lancer.spell, lancer.res, undefined, lancer.overcastDamageSteps, cat);
-  return appliquerTouchePourCible(get, set, cible, { ...toucheDuLancer(lancer, cible, mres, modDeZoneContre(portee, cible, cat)), ...(objetVise ? { objetVise } : {}) }).lignes;
+  const touche: ToucheDeProjectile = { ...toucheDuLancer(lancer, cible, mres, modDeZoneContre(portee, cible, cat)), ...(objetVise ? { objetVise } : {}), ...(rebond ? { rebond } : {}) };
+  const rendu = appliquerTouchePourCible(get, set, cible, touche);
+  return rebond && rendu.issue === 'appliquee' ? [...rendu.lignes, ...jouerLeRebond(get, set, touche, rendu.blessures)] : rendu.lignes;
 }
 
 /** Le Sort non Projectile `lancer` sur `cible`. L'opposition résolue dans la modale : la cible qui l'a emportée résiste ; sinon
@@ -394,7 +413,7 @@ export function toucherLesCouverts(get: Get, set: SetFn, caster: Combatant, lanc
     if (projectile) markAttacked(caster, c);
     const objetVise = objetEnJeu(spell, objetsQueViseLeSort(get(), caster, c, spell, { issue: issueDeMarge(res.sl), drDIncantation: res.sl, drDOption: lancer.drDOption }));
     const touche: LancerDuSort = { ...lancer, res, ...(coeur?.cibles.includes(c) ? { coeur: structuredClone(coeur.effets) } : {}) }; // #2097
-    lignes.push(...(projectile ? toucherParLeLancer(get, set, caster, c, touche, portee, objetVise) : appliquerLeLancerSurCible(get, set, caster, c, touche, portee, { objetVise })));
+    lignes.push(...(projectile ? toucherParLeLancer(get, set, caster, c, touche, portee, objetVise, c === cibles[0] ? rebondDeclare(get, caster, touche, cibles, c) : undefined) : appliquerLeLancerSurCible(get, set, caster, c, touche, portee, { objetVise })));
     if (projectile && !isOutOfAction(c, cat)) emitCombatEvent('onStartled', { get, set, battle: get().battle, self: c, sink: (e) => lignes.push(e), triggerCtx: { startleCause: 'magic' } });
   }
   if (coeur) for (const c of coeur.cibles.filter((x) => !cibles.includes(x))) {

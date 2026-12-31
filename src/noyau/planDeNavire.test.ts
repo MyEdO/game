@@ -33,14 +33,15 @@ import { removeEntities } from './combatPlacement';
 import { casesMontrees, trianglesDuVolume } from './monde/volume/volume.testkit';
 import { ficheDEntite } from './monde/sceneNpc';
 import { placeCombatant } from './monde/spawn';
-import { casesTenues, combatantAtTile } from './monde/combatGeometry';
+import { casesTenues, combatantAtTile, moveEnv } from './monde/combatGeometry';
 import { footprintN } from './monde/footprint';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { registerScene, resetSceneRegistry, sceneDuRegistre } from './monde/registreDesScenes';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { instantaneDeLaCoop, appliquerLInstantane } from './coop';
 import { lireSave, chargerLaSave } from './persistance/save';
 import { sauverLeBanc } from './persistance/save.testkit';
-import { reachable, walkNeighbors } from './monde/path';
+import { coteTenu, reachable, walkNeighbors } from './monde/path';
 import { garanti } from '../lib/garanti';
 import { dimensionsDesPonts } from '../data/schemas/grammaire/carte-ascii';
 import { validateScene } from './validateScene';
@@ -529,5 +530,14 @@ describe('la coque d’un navire posé, sous ses ponts (#4106)', () => {
     expect(Object.fromEntries([...atteintes].filter(([k]) => k.split(',').length === 2))).toEqual(cale);
     const plusBasQueLHumain = Object.keys(cale).map((k) => k.split(',').map(Number)).filter(([x, y]) => vide(s, { x, y, z: 0 }) < 1.75); // LDB 06 l.408
     expect(plusBasQueLHumain).toHaveLength(Object.keys(cale).length);
+  });
+
+  it('a-bord-de-la-barge : un ogre se tient dans la cale et la parcourt, serré où elle est trop étroite pour ses quatre cases (#5855, ADE II 11 l.29)', () => {
+    const s = sceneDeScenarioPosee('a-bord-de-la-barge', CAT), ogre = combattantDeTest({ id: 'ogre', size: 'grande' });
+    placeCombatant(ogre, s, { x: 7, y: 3, z: 0 }, CAT);
+    const env = moveEnv(s, { combatants: [ogre], zones: [] }, ogre, CAT);
+    const cale = [...reachable(s, { x: 7, y: 3, z: 0 }, 2, env, CAT).keys()].filter((k) => k.split(',').length === 2);
+    expect(cale.sort()).toEqual(['6,2', '6,4', '7,2', '7,3', '7,4', '8,3', '9,3']);
+    expect(coteTenu(s, { x: 6, y: 2, z: 0 }, env, CAT)).toBe(1);
   });
 });

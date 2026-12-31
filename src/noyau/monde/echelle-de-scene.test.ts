@@ -42,6 +42,8 @@ const SITES: readonly { fichier: string; texte: string; role: string }[] = [
   { fichier: 'noyau/monde/vision.ts', texte: 'export const rayonEnCases = (radiusM: number, mpt: number): number => radiusM / mpt;', role: 'RAYON d’une source de lumière → cases (RÉEL : le dégradé le lit comme une longueur)' },
   { fichier: 'data/schemas/props.types.ts', texte: 'const enCases = (metres: number): number => Math.max(1, Math.ceil(metres / mpt - 1e-9));', role: 'EMPRISE du corps tourné d’un décor → cases de son empreinte (#1509, arrondi haut, plancher 1)' },
 
+  { fichier: 'noyau/monde/footprint.ts', texte: 'return c.footprint !== undefined || rayon === undefined ? entier : Math.min(entier, Math.ceil(2 * rayon / mpt));', role: 'DIAMÈTRE du corps qui se serre (m) → côté de ses cases (#5855, arrondi haut)' },
+
   // ── LES PORTÉES de règle chiffrées en mètres
   { fichier: 'engine/grid.ts', texte: 'estContinue(echelle) ? Math.max(0, metres) / echelle.metresParUnite : enCases(metres / echelle);', role: 'PORTÉE et SEUIL de règle, escalade, dispersion, poussée → cases arrondies par la conversion qui l’appelle, exacts sur une scène au déplacement libre' },
   { fichier: 'noyau/combat/environnement.ts', texte: 'if (seLargue(weapon, cat)) return hauteurDeLargage(attacker) / sceneMetresPerTile(scene);', role: 'HAUTEUR d’un largage (m, DPG 27 l.115-117) → cases' },

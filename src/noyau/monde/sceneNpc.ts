@@ -30,6 +30,7 @@ import { poserLAccueil, type AccueilDuGroupe } from './accueil';
 import { actorIn, inBattleId, rencontreEngagee } from './combatants';
 import { ficheSousLaGardee } from '../../engine/persistence';
 import { typeNonNomme } from '../../data/schemas/defs-scenes/scene';
+import { idsDesActeurs } from './acteurDeScene';
 import { isNamed, profilsStandardDe } from '../../data/schemas/catalogue/porteurs';
 import { sexeDuPorteur } from '../../data/schemas/catalogue/libelles';
 import type { Sexe } from '../../data/schemas/grammaire/valeurs/apparence';
@@ -143,7 +144,6 @@ function fiche(
     optionals: ent.combat?.optionals, spells: ent.combat?.spells, randomChars: ent.combat?.randomChars, graineDuTirage: ent.combat?.graineDuTirage, // LDB 76/78
     skills: ent.combat?.skills, // AA 78 l.9-13
     talents: ent.combat?.talents, charAdvances: ent.combat?.charAdvances, // LDB 10 l.9 ; LDB 06 l.147
-    crewIds: ent.crewIds, // MDG 71-77
     postes: ent.postes, // MDG 54-70
     upgrades: ent.upgrades, // MDG 54-58
     mutations: ent.mutations, // #5704
@@ -229,8 +229,8 @@ export function sceneNpc(
   return ent && ficheDuPersonnage(ent, presetDe, des, resolveTrapping, cat);
 }
 
-/** Ce que lit la fiche d'un PNJ de scène : la scène, son narratif, les PNJ hébergés et le registre des fiches. */
-export type EtatDesFichesDePnj = Pick<Jeu, 'campaignNarratif' | 'pnjsHeberges' | 'fichesDesPnj'>
+/** Ce que lit la fiche d'un PNJ de scène : le groupe, la scène, son narratif, les PNJ hébergés et le registre des fiches. */
+export type EtatDesFichesDePnj = Pick<Jeu, 'party' | 'campaignNarratif' | 'pnjsHeberges' | 'fichesDesPnj'>
   & EtatDuBord
   & { scene: Pick<Scene, 'id' | 'entities'> | null }
   & Partial<CatalogueDeLaPartie>;
@@ -269,19 +269,29 @@ function ficheDeLEmbarque(s: EtatDesFichesDePnj, id: string): Combatant | undefi
   return fiche && { ...fiche, ...(ent ? { pos: ent.z ? { ...ent.pos, z: ent.z } : { ...ent.pos } } : {}) };
 }
 
+/** Pose sur `coque`, la fiche de l'entité `ent`, gardée ou non, les ids en jeu de son équipage et des servants de chacun de ses postes, les
+ *  emplacements de `groupe` que nul ne tient laissés. Mute `coque`. MDG 71-77 ; #5403 */
+function embarquer(coque: Combatant, ent: SceneEntity, groupe: readonly Combatant[]): Combatant {
+  if (ent.equipage) coque.crewIds = idsDesActeurs(groupe, ent.equipage);
+  ent.postes?.forEach(({ servants }, i) => { if (servants) coque.postes![i].crewIds = idsDesActeurs(groupe, servants); });
+  return coque;
+}
+
 /**
  * LA FICHE DU PNJ DE SCÈNE `id`, partout où la partie le lit : la fiche dérivée de son entité (`ficheDuPersonnage`) sous
- * sa fiche gardée (`ficheGardee`, `ficheSousLaGardee`), sa place sur la grille restant celle de l'entité. Une copie à
- * chaque lecture. `undefined` quand l'id ne désigne aucun `personnage` de la scène, ou un personnage sans fiche : chaque
+ * sa fiche gardée (`ficheGardee`, `ficheSousLaGardee`), sa place sur la grille restant celle de l'entité, son équipage
+ * et ses servants ceux du groupe du moment (`embarquer`). Une copie à chaque lecture. `undefined` quand l'id ne désigne aucun `personnage` de la scène, ou un personnage sans fiche : chaque
  * lecteur le DIT. Un membre du bord se lit de son poste (`ficheDeLEmbarque`). Ses Traits d'accueil sont ceux de l'`accueil` du moment (`poserLAccueil`) : `null`, aucun. #2333 ; #7489
  */
 export function ficheDuPnjDeScene(s: EtatDesFichesDePnj, id: string, accueil: AccueilDuGroupe | null): Combatant | undefined {
   const cat = catalogueDu(s);
   if (estDuBord(id)) return ficheDeLEmbarque(s, id);
-  const derivee = sceneNpc(s.scene, id, presetDuNarratif(s.campaignNarratif), sourceDeLaGraine, objetDuNarratif(s.campaignNarratif, cat), cat);
-  const gardee = derivee && s.scene && ficheGardee(s, s.scene.id, id);
-  const fiche = gardee ? ficheSousLaGardee(derivee, gardee, cat) : derivee;
-  if (fiche) poserLAccueil(fiche, accueil, cat);
+  const ent = s.scene?.entities.find((e) => e.id === id);
+  const derivee = ent && ficheDuPersonnage(ent, presetDuNarratif(s.campaignNarratif), sourceDeLaGraine, objetDuNarratif(s.campaignNarratif, cat), cat);
+  if (!derivee) return undefined;
+  const gardee = s.scene && ficheGardee(s, s.scene.id, id);
+  const fiche = embarquer(gardee ? ficheSousLaGardee(derivee, gardee, cat) : derivee, ent, s.party);
+  poserLAccueil(fiche, accueil, cat);
   return fiche;
 }
 
@@ -291,7 +301,7 @@ export function ficheExigeeDuPnjDeScene(s: EtatDesFichesDePnj, ent: SceneEntity,
   const dejaResolue = ficheDuPnjDeScene(s, ent.id, accueil);
   if (dejaResolue) return dejaResolue;
   const cat = catalogueDu(s);
-  return ficheDEntite(ent, presetDuNarratif(s.campaignNarratif), sourceDeLaGraine, objetDuNarratif(s.campaignNarratif, cat), cat);
+  return embarquer(ficheDEntite(ent, presetDuNarratif(s.campaignNarratif), sourceDeLaGraine, objetDuNarratif(s.campaignNarratif, cat), cat), ent, s.party);
 }
 
 /** Le PNJ de scène `id` hors rencontre (`rencontreEngagee`), à sa fiche (`ficheDuPnjDeScene`). */

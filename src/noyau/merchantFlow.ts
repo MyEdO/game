@@ -61,7 +61,7 @@ import {
   debitBourse,
 } from './bourseFlow';
 import { receveurDuLot, refusDEquiperLHomme, refusDePrendreALHomme, tientSaBourse } from './lieutenants';
-import { MINUTES_PER_DAY } from '../engine/clock';
+import { MINUTES_PER_DAY, dayIndex } from '../engine/clock';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -132,6 +132,7 @@ import {
   sousLOffre,
   tailleDeLArticle,
   vendLeTrapping,
+  porteursDeLaVisite,
 } from './etalDuMarchand';
 import { MERCHANT_RAGOT_KIND } from './genresDuMarchand';
 
@@ -209,7 +210,7 @@ export function genererLeReassort(s: EtatDeLEtal, r: ReassortATirer, tirer: Tire
     if (tested.length && get().net.gmSeat == null && !desDuMJMontres(get())) get().ecrireAuJournal(tested.map(entreeDeDisponibilite));
     set(({ merchant, merchantStocks }) => ({
       merchantStocks: { ...merchantStocks, [entityId]: {
-        stock, rolledAt: now, echecs, bargainLocked: false, rechercheLe: merchantStocks[entityId]?.rechercheLe,
+        stock, rolledAt: now, echecs, bargainLocked: false, recherche: merchantStocks[entityId]?.recherche,
         ...(r.recherche ? { arrivages: arrivagesDe(merchantStocks[entityId]?.stock ?? [], stock) } : {}),
       } },
       merchant: merchant?.entityId === entityId
@@ -393,48 +394,54 @@ export function selectionDuLieu(s: EtatDeLEtal, heroId: string): SelectionDuJeu 
     : achat.genre !== 'objet' || (offres ??= lignesDuLieu(s, heroId).filter((l) => l.refus === null).map((l) => l.id)).includes(achat.ref.id);
 }
 
-/** Continuation PARTAGÉE (jet réussi/raté OU absence de candidat au Ragot) : avance la journée (« journée
- *  entière », LDB 59 l.50), puis le réassort (`reassortir`). */
+/** Continuation PARTAGÉE (jet réussi/raté OU absence de candidat au Ragot) : la journée passée (LDB 59 l.50), dont l'horloge
+ *  suit celle du groupe seul, puis le réassort (`reassortir`). MyEdO/game#5685 */
 export function finalizeSearchAvailability(get: Get, set: Set, entityId: string, restockPeriod: number, gossipDay: boolean): void {
-  const rechercheLe = semaineCourante(get());
-  get().avancerLeTemps(MINUTES_PER_DAY); // « journée entière » — l'horloge cascade normalement (#T3)
+  const recherche = { heure: get().gameTime, compagnie: garanti(get().merchant, entityId, 'échoppe ouverte').compagnie };
+  if (recherche.compagnie === get().compagnieDuGroupe) get().avancerLeTemps(MINUTES_PER_DAY); // l'horloge cascade normalement (#T3)
   const { gameTime: now, merchant: m } = get();
   if (!m || m.entityId !== entityId) return;
   const { compagnie, archetype, settlement, resaleRate, buyMarkup = 1, backdrop } = m;
-  set((s) => ({ merchantStocks: { ...s.merchantStocks, [entityId]: { ...s.merchantStocks[entityId], rechercheLe } } }));
+  set((s) => ({ merchantStocks: { ...s.merchantStocks, [entityId]: { ...s.merchantStocks[entityId], recherche } } }));
   reassortir(get, set, { entityId, compagnie, archetype, settlement, resaleRate, buyMarkup, backdrop, now, restockPeriod, recherche: true, gossipDay });
 }
 
 /** Recherche active de Disponibilité (LDB 59 l.50) : « passe une journée entière à effectuer des achats et
- *  des Tests de Ragot ». Le groupe consacre UNE JOURNÉE (avance l'horloge) et jette un Test de Ragot ; sur
+ *  des Tests de Ragot ». La compagnie de la visite consacre UNE JOURNÉE et jette, par
+ *  ses porteurs (`porteursDeLaVisite`), un Test de Ragot ; sur
  *  un succès, un RÉASSORT FRAIS est tiré avec +10 % (cumulable avec la Carrière cohérente jusqu'au plafond
  *  +20 % du RAW). Sur un échec, la journée est perdue (réassort normal, sans le bonus de recherche). */
 export function chercherLaDisponibilite(get: Get, set: Set): void {
-  const { party, catalogue: cat } = get();
+  const cat = get().catalogue;
   const m = garanti(get().merchant, 'marchand', 'échoppe ouverte');
+  const membres = porteursDeLaVisite(get(), m);
   const ent = get().scene?.entities.find((e) => e.id === m.entityId);
   const arch = garanti(entreeDe('merchants', m.archetype, cat), m.archetype, 'recherche de Disponibilité');
   const restockPeriod = (ent?.merchant?.restockDays ?? arch.restockDays ?? 1) * MINUTES_PER_DAY;
-  // Test de Ragot du groupe (Soutien LDB 12) — Intermédiaire (+0), le RAW ne chiffre pas la difficulté.
-  if (!party.some((h) => peutTenter(h, RAGOT_AU_MARCHE, cat))) {
+  // Test de Ragot de la compagnie (Soutien LDB 12) — Intermédiaire (+0), le RAW ne chiffre pas la difficulté.
+  if (!membres.some((h) => peutTenter(h, RAGOT_AU_MARCHE, cat))) {
     get().ecrireAuJournal(entreeDeRefus(refusPersonneNePeutTenter({ skill: { id: 'ragot' } })));
     finalizeSearchAvailability(get, set, m.entityId, restockPeriod, false);
     return;
   }
   openPartyTest(get, set, {
-    ...RAGOT_AU_MARCHE,
+    ...RAGOT_AU_MARCHE, membres,
     actionLabel: t('mf.rechercheActive'),
     difficulty: 'intermediaire',
     stake: combatStakeRef(MERCHANT_RAGOT_KIND, undefined, cat),
   }, MERCHANT_RAGOT_KIND, { entityId: m.entityId, restockPeriod });
 }
 
-/** Ce qui refuse la recherche active de Disponibilité dans l'échoppe `m` : une compagnie hors du groupe, dont le Test
- *  de Ragot (`openPartyTest`) ne se jette pas, une recherche déjà faite dans la semaine d'un tour de campagne, ou un marché sans
- *  Test de Disponibilité (`refusDuRagotAuMarche`) ; `null` : elle se tente. MyEdO/game#5214 ; MyEdO/game#7875 */
+/** Ce qui refuse la recherche active de Disponibilité dans l'échoppe `m` : au tour de campagne, une recherche déjà faite à
+ *  cette échoppe dans la semaine ; hors du tour, la journée qu'une compagnie hors du groupe a déjà passée à chercher ; ou un
+ *  marché sans Test de Disponibilité (`refusDuRagotAuMarche`) ; `null` : elle se tente. LDB 59 l.50 ; MyEdO/game#5685 ; MyEdO/game#7875 */
 export function refusDeRecherche(s: Pick<Jeu, 'scene' | 'compagnieDuGroupe' | 'tourDeCampagne' | 'merchantStocks' | 'gameTime'>, m: MerchantState, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
-  if (m.compagnie !== s.compagnieDuGroupe) return { motif: 'rechercheHorsDuGroupe' };
-  return s.tourDeCampagne && s.merchantStocks[m.entityId]?.rechercheLe === semaineCourante(s) ? { motif: 'rechercheDejaFaite' } : refusDuRagotAuMarche(s, m, cat);
+  if (s.tourDeCampagne) {
+    const faite = s.merchantStocks[m.entityId]?.recherche;
+    if (faite && semaineCourante({ gameTime: faite.heure, catalogue: cat }) === semaineCourante({ gameTime: s.gameTime, catalogue: cat })) return { motif: 'rechercheDejaFaite' };
+  } else if (m.compagnie !== s.compagnieDuGroupe && Object.values(s.merchantStocks).some(({ recherche }) =>
+    recherche?.compagnie === m.compagnie && dayIndex(recherche.heure) === dayIndex(s.gameTime))) return { motif: 'journeeDeRecherchePassee' };
+  return refusDuRagotAuMarche(s, m, cat);
 }
 
 /** Qui marchande à l'échoppe `m` : le groupe (`null`), ou la compagnie de la visite. */

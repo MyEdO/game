@@ -27,14 +27,18 @@ import {
   Pt,
   pushAway,
   sensDepuis,
+  coteTenu,
   footFits,
   pointDeCase,
+  tientEn,
 } from './monde/path';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import { casesDansLaPorteeSansPlancher, chebyshev, distanceEntre } from '../engine/grid';
 import {
+  coteEntier,
+  coteSerre,
   footprintTiles,
-  footprintN,
+  occupiesTile,
   rayonDuCorps,
 } from './monde/footprint';
 import { acteursEnJeu, actorIn, corpsDuCouple, corpsEntraines, estSuspendu, inBattleId } from './monde/combatants';
@@ -77,7 +81,8 @@ import { franchirLesAuras } from './combat/entreeDansLAura';
 import { signalerLesMatieres } from './metauxEtGemmes';
 import { toucherQuiEntre } from './combat/vortex';
 import { normaliserLesAppuis } from './monde/poseDuDecor';
-import { placeCombatant, placerLeCouple, positionPosee, terrainSousLeCorps } from './monde/spawn';
+import { poseEn, serreEn } from './monde/poseDuCorps';
+import { placeCombatant, placerLeCouple, terrainSousLeCorps } from './monde/spawn';
 import { casesParcourues, combatGeomOf, corpsQuiPorte, corpsQuiRecule, mountMovement, mountOf } from './mount';
 import { vehiculeDeBord } from './monde/shipPostes';
 import { registreAvecLesFiches } from './monde/sceneNpc';
@@ -144,8 +149,8 @@ export function caseLibreAutourDe(scene: Scene, battle: BattleState, c: Combatan
   if (scene.deplacement === 'libre') return placesEnCercles(scene, centre, [rayonDe(scene, c, cat)], corpsEnPlace(scene, battle.combatants, c.altitude, (o) => o.id !== c.id && o.id !== c.riderId, cat), cat)[0];
   const blocked = occupied(scene, battle, c.id, cat); // Taille de `c` non prise en compte ici ⇒ TOUTES les empreintes bloquent (placement)
   const z = centre.z ?? 0;
-  const foot = footprintN(c, cat);
-  const tient = (x: number, y: number) => footFits(scene, x, y, z, { blocked, foot }, cat);
+  const foot = coteEntier(c, cat), footSerre = coteSerre(c, sceneMetresPerTile(scene), cat);
+  const tient = (x: number, y: number) => footFits(scene, x, y, z, { blocked, foot, footSerre }, cat);
   const pied = heightAt(scene, centre.x, centre.y, z);
   const p = premiereCaseEnAnneaux(centre, 1, 6, (x, y) => gradeBetween(pied, heightAt(scene, x, y, z)) !== 'cliff' && tient(x, y))
     ?? premiereCaseEnAnneaux(centre, 1, 6, tient);
@@ -154,14 +159,15 @@ export function caseLibreAutourDe(scene: Scene, battle: BattleState, c: Combatan
 
 /** Ceux que `c` et ce qu'il emmène trouveraient sous eux en arrivant en `pt`. */
 export function occupantsDeLArrivee(scene: Scene, battle: BattleState, c: Combatant, pt: Pt, cat: Catalogue): Combatant[] {
-  const couple = corpsEntraines(battle, c), pose = { ...(mountOf(battle, c) ?? c), pos: positionPosee(scene, pt, cat) };
+  const couple = corpsEntraines(battle, c), pose = poseEn(scene, mountOf(battle, c) ?? c, pt, cat);
   return battle.combatants.filter((o) => o.pos && !couple.includes(o) && !estSuspendu(o) && !isOutOfAction(o, cat) && seChevauchent(scene, pose, o, cat));
 }
-/** Où `c` se pose en arrivant en `pt` : là, ou à la case libre la plus proche quand s'y tient un corps qu'il ne dégage pas de son
- *  chemin. LDB 85 l.373-374 */
+/** Où `c` se pose en arrivant en `pt` : là, ou à la case libre la plus proche quand le sol n'y porte pas son corps, ou que s'y
+ *  tient un autre qu'il ne dégage pas de son chemin. LDB 85 l.374 ; LDB 15 l.12 */
 export function placeDArrivee(scene: Scene, battle: BattleState, c: Combatant, pt: Pt, cat: Catalogue): Pt {
   const geom = mountOf(battle, c) ?? c;
-  return (occupantsDeLArrivee(scene, battle, c, pt, cat).some((o) => !degageDeSonChemin(geom, o, cat)) && caseLibreAutourDe(scene, battle, geom, pt, cat)) || pt;
+  const auSol = tientEn(scene, pt, { ...moveEnv(scene, battle, geom, cat), blocked: new Set(), noStop: undefined, corps: undefined, corpsTraverses: undefined }, cat);
+  return ((!auSol || occupantsDeLArrivee(scene, battle, c, pt, cat).some((o) => !degageDeSonChemin(geom, o, cat))) && caseLibreAutourDe(scene, battle, geom, pt, cat)) || pt;
 }
 
 /** Attire au-dessus de lui (`ActiveEffect.suspendu`) chaque combattant que l'un de `battle` retient depuis le Round précédent.
@@ -187,7 +193,7 @@ export function reposerLeSuspendu(battle: BattleState, scene: Scene, c: Combatan
   placerLeCouple(battle, scene, c, caseLibreAutourDe(scene, battle, c, centre, cat) ?? c.pos ?? centre, cat);
 }
 
-/** L'ancre (coin NO) la plus proche de `corps` d'où son empreinte entière tient (`footFits`, sous `moveEnv`) en couvrant
+/** L'ancre (coin NO) la plus proche de `corps` d'où il tient (`footFits`, sous `moveEnv`) en couvrant
  *  la case `libere`, au déplacement libre `placesEnCercles` ; `undefined` si aucune : un grand corps ne sort pas du plateau en prenant la case d'une cible tuée.
  *  LDB 14 l.9 ; LDB 15 l.12 */
 export function ancreSurLaCaseLiberee(scene: Scene, battle: BattleState, corps: Combatant, libere: Pt, cat: Catalogue): Pt | undefined {
@@ -199,7 +205,7 @@ export function ancreSurLaCaseLiberee(scene: Scene, battle: BattleState, corps: 
   const ecart = (p: Pt) => chebyshev(p, depart);
   return footprintTiles({ x: 0, y: 0 }, foot)
     .map((d) => pointDeCase(libere.x - d.x, libere.y - d.y, z))
-    .filter((p) => footFits(scene, p.x, p.y, z, env, cat))
+    .filter((p) => footFits(scene, p.x, p.y, z, env, cat) && occupiesTile(p, coteTenu(scene, p, env, cat)!, libere.x, libere.y))
     .reduce<Pt | undefined>((proche, p) => (proche && ecart(proche) <= ecart(p) ? proche : p), undefined);
 }
 
@@ -344,9 +350,10 @@ function passePlusDeLaMoitie({ battle, scene, catalogue }: Jeu & { catalogue: Ca
  *  (`poursuivreLeFranchissement`). Les auras où il fait entrer, et les matières qu'une rune cherche (`signalerLesMatieres`), se jouent ensuite (`franchirLesAuras`),
  *  et, en combat, les déclencheurs de la scène que son camp y déclenche (`jouerLesDeclencheursDuCombat`).
  *  Rend si une barrière l'attend ou l'a jugé, ou si un déclencheur a joué. LDB 47 ; LDB 48 l.745 ; VDM 27 l.122-129 ; DPG 34 l.277 ; #211 */
-export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, depart: Pt, path: Pt[], eprouvees: readonly string[] = []): boolean {
+export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, depart: Pt, parcours: readonly Pt[], eprouvees: readonly string[] = []): boolean {
   const { battle, scene, catalogue: cat } = get();
-  const couple = enMarche(get(), mover), trajet = [depart, ...path];
+  const couple = enMarche(get(), mover), porteur = (battle && mountOf(battle, mover)) ?? mover;
+  const trajet = [depart, ...parcours].map((p) => ({ ...p, ...serreEn(scene, p, porteur, cat) })), path = trajet.slice(1);
   const corpsDe = (c: Combatant): Pick<Combatant, 'pos' | 'size' | 'footprint'> => (battle ? combatGeomOf(battle, c) : { ...c, pos: get().partyPos });
   const [garde] = couple.flatMap((c) => zonesEnJeu(get()).flatMap((z) => {
     const cle = `${z.id}:${c.id}`;

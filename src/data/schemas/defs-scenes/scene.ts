@@ -35,6 +35,7 @@ import {
   traitInstanceSchema,
 } from '../grammaire/reference';
 import {
+  acteurDeSceneSchema,
   competenceChiffreeSchema,
   couvreSchema,
   customStatblockSchema,
@@ -50,7 +51,14 @@ import { entityKindSchema, kindDEntite, lumiereDePoseSchema, META_DE_PLACE, META
 import { batimentSchema, empriseEnDeuxBatiments, PORTEES_DES_BATIMENTS } from '../grammaire/batiment';
 import { champsDuTerrain, LIBELLES_DU_TERRAIN, refusDesCourbes } from '../grammaire/terrain';
 import { offreSchema } from '../grammaire/offre';
-import { idDActeur, idDe, type PorteeLocale, recordDIds, ref, refOuSpec, refs } from '../grammaire/ref';
+import {
+  idDe,
+  type PorteeLocale,
+  recordDIds,
+  ref,
+  refOuSpec,
+  refs,
+} from '../grammaire/ref';
 import { affinerAvecCatalogues } from '../grammaire/raffinement';
 import { idDEtablissementSchema } from '../grammaire/lieu';
 import { empriseSchema, fleuveSchema, origineDuReleveSchema, pontonLibreSchema, quaiSchema } from '../grammaire/bati';
@@ -108,8 +116,8 @@ export const restPlacesSchema = nommerChamps(z.strictObject({ auberge: z.boolean
 export const authoredShipPosteSchema = nommerChamps(z.strictObject({
   ...pieceMonteeSchema.shape,
   cover: deckCoverSchema.optional(),
-  /** `crewIds[0]` : le chef de pièce ; un personnage de la scène ou un héros du groupe (`idDActeur`, #5403). */
-  crewIds: z.array(idDActeur(PERSONNAGES_DE_LA_SCENE)).optional(),
+  /** Le premier est le chef de pièce. #5403 */
+  servants: z.array(acteurDeSceneSchema).optional(),
   /** LDB 62 l.227/229 */
   chambered: z.number().optional(),
   /** MDG 54-58 / LDB 62 l.331 */
@@ -118,12 +126,7 @@ export const authoredShipPosteSchema = nommerChamps(z.strictObject({
   reloadProgress: z.number().optional(),
   /** L'une des munitions du coffre. MDG 57 l.45-59 */
   selectedAmmo: ref('trapping', undefined, 'ammunition').optional(),
-}), { ...metaDesChamps(pieceMonteeSchema, { exigees: true }), cover: { label: "couvert" }, crewIds: { label: "servants", texte: { regime: "technique" } }, chambered: { label: "munitions chambrées" }, loaded: { label: "chargée" }, reloadProgress: { label: "progression de la recharge" }, selectedAmmo: { label: "munition choisie" } });
-/** `SeatOccupant` (`noyau/monde/seating.ts`) — un RANG du groupe (jamais un id de héros) ou un PNJ de la scène. */
-export const seatOccupantSchema = z.discriminatedUnion('kind', [
-  nommerChamps(z.strictObject({ kind: z.literal('groupe'), rang: z.number() }), { kind: { label: "type"  }, rang: { label: "rang" } }),
-  nommerChamps(z.strictObject({ kind: z.literal('entite'), entityId: ref(PERSONNAGES_DE_LA_SCENE) }), { kind: { label: "type"  }, entityId: { label: "entité" , texte: { regime: "technique"} } }),
-]);
+}), { ...metaDesChamps(pieceMonteeSchema, { exigees: true }), cover: { label: "couvert" }, servants: { label: "servants" }, chambered: { label: "munitions chambrées" }, loaded: { label: "chargée" }, reloadProgress: { label: "progression de la recharge" }, selectedAmmo: { label: "munition choisie" } });
 
 // ── Entité de scène ─────────────────────────────────────────────────────────────────────────────
 
@@ -245,8 +248,8 @@ const baseDEntiteSchema = nommerChamps(z.strictObject({
   statblock: customStatblockSchema.optional(),
   /** Id d'un preset de `narratif.presetsPnj` — FK intra-document (vérifiée par `projetSchema`). */
   presetId: z.string().optional(),
-  /** L'équipage exposé : des personnages de la scène ou des héros du groupe (`idDActeur`, #5403). */
-  crewIds: z.array(idDActeur(PERSONNAGES_DE_LA_SCENE)).optional(),
+  /** L'équipage exposé. #5403 */
+  equipage: z.array(acteurDeSceneSchema).optional(),
   postes: z.array(authoredShipPosteSchema).optional(),
   upgrades: listeSansCle(z.array(navalTraitRefSchema)).optional(),
   dialogueId: ref(DIALOGUES_DE_LA_SCENE).optional(),
@@ -314,7 +317,7 @@ const baseDEntiteSchema = nommerChamps(z.strictObject({
     }), { optionals: { label: "options" }, spells: { label: "sorts" , texte: { regime: "technique"} }, randomChars: { label: "caractéristiques aléatoires" }, graineDuTirage: { label: "graine du tirage" }, skills: { label: "Compétences" }, talents: { label: "Talents" }, charAdvances: { label: "Augmentations de Caractéristiques" }, gabarits: { label: "gabarits de créature" }, barre: { label: "raccourcis de combat" }, hiddenUntilCombat: { label: "caché jusqu’au combat ou à son entrée en scène" } })
     .optional(),
   couvre: couvreSchema.optional(),
-}), { ...META_DE_PLACE, label: { label: "libellé" , texte: { regime: "designation"} }, statblock: { label: "profil" }, presetId: { label: "profil précomposé" , texte: { regime: "technique"} }, crewIds: { label: "membres d’équipage" , texte: { regime: "technique"} }, postes: { label: "postes" }, upgrades: { label: "améliorations" }, dialogueId: { label: "dialogue" , texte: { regime: "technique"} }, amateur: { label: "amateur des arts", hint: "arbitrage maison (ACE 93 l.60-62) : contrepartie d’un Test de Sociabilité, lue par les jetons de Mécénat" }, appearance: { label: "apparence" }, anim: { label: "animation" , texte: { regime: "technique"} }, inventaire: { label: "inventaire" , texte: { regime: "technique"} }, objetsLibres: { label: "objets hors catalogue" }, carrieres: { label: "carrières", texte: { regime: "technique" } }, talentsDeCarriere: { label: "Talents de carrière", texte: { regime: "technique" } }, competencesDeCarriere: { label: "Compétences de carrière", texte: { regime: "technique" } }, dotationsDeCarriere: { label: "dotations de carrière", texte: { regime: "technique" } }, tirage: { label: "tirage du générateur" }, individu: { label: "identité des tirages" , texte: { regime: "technique"} }, light: { label: "lumière" }, merchant: { label: "marchand" }, etablissement: { label: "établissement tenu", texte: { regime: "technique"} }, tavernGame: { label: "jeu de taverne" }, usable: { label: "utilisable" }, combat: { label: "rôle au combat" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} } });
+}), { ...META_DE_PLACE, label: { label: "libellé" , texte: { regime: "designation"} }, statblock: { label: "profil" }, presetId: { label: "profil précomposé" , texte: { regime: "technique"} }, equipage: { label: "membres d’équipage" }, postes: { label: "postes" }, upgrades: { label: "améliorations" }, dialogueId: { label: "dialogue" , texte: { regime: "technique"} }, amateur: { label: "amateur des arts", hint: "arbitrage maison (ACE 93 l.60-62) : contrepartie d’un Test de Sociabilité, lue par les jetons de Mécénat" }, appearance: { label: "apparence" }, anim: { label: "animation" , texte: { regime: "technique"} }, inventaire: { label: "inventaire" , texte: { regime: "technique"} }, objetsLibres: { label: "objets hors catalogue" }, carrieres: { label: "carrières", texte: { regime: "technique" } }, talentsDeCarriere: { label: "Talents de carrière", texte: { regime: "technique" } }, competencesDeCarriere: { label: "Compétences de carrière", texte: { regime: "technique" } }, dotationsDeCarriere: { label: "dotations de carrière", texte: { regime: "technique" } }, tirage: { label: "tirage du générateur" }, individu: { label: "identité des tirages" , texte: { regime: "technique"} }, light: { label: "lumière" }, merchant: { label: "marchand" }, etablissement: { label: "établissement tenu", texte: { regime: "technique"} }, tavernGame: { label: "jeu de taverne" }, usable: { label: "utilisable" }, combat: { label: "rôle au combat" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} } });
 
 /** Branche d'une entité de scène : les champs partagés, son `kind` (`kindDEntite`) et son corps. */
 const brancheDEntite = <C extends z.ZodRawShape>(kind: EntityKindId, corps: C, metaDuCorps: MetaDesChamps<C>) =>
@@ -767,7 +770,7 @@ export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.st
   walls: listeCle(wallSegSchema, cleDArete).optional(),
   entities: listeCle(sceneEntitySchema, 'id').optional(),
   /** `SeatAssignments` (`noyau/monde/seating.ts`) — `propId → slotId → occupant` (rang du groupe ou entité). */
-  seatAssignments: z.record(z.string(), z.record(z.string(), seatOccupantSchema)).optional(),
+  seatAssignments: z.record(z.string(), z.record(z.string(), acteurDeSceneSchema)).optional(),
   architecture: listeCle(architectureBodySchema, 'id').optional(),
   /** Les emprises bâties de la scène (`empriseSchema`), voisines des corps de l'architecture. */
   emprises: listeCle(empriseSchema, 'id').optional(),

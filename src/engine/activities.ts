@@ -5,7 +5,6 @@
  *  - Opérations bancaires : LDB 23 l.162-174
  *  - Revenus : LDB 08 l.105-120 (`gainDeStatut`, `engine/money`)
  */
-import { degreDuCiel } from './ciel';
 import { totalDuDe, type LancerUnDe } from './dice';
 import { Money, fromBrass, toBrass, priceToMoney, gainDeStatut, enPieces, type StatusTier } from './money';
 import type { Combatant, Difficulty, ItemInstance, Availability, OuvrageEnCours } from './types';
@@ -18,7 +17,7 @@ import type { ModLine } from './combat';
 import type { TestDesigne } from './skills';
 import type { Equipe } from './relations';
 import { refCouvre } from '../data/schemas/grammaire/ref';
-import { easeDifficulty, estJete, ECHEC_SANS_JET, type EchecSansJet, type JetPose, DIFFICULTY_LADDER } from './tests';
+import { easeDifficulty, estJete, ECHEC_SANS_JET, type EchecSansJet, type JetPose, DIFFICULTY_LADDER, isDoubleRoll } from './tests';
 import { palierDuJet } from './paliersDeTest';
 import { issueDeTest, type IssueDeTest } from './issueDeTest';
 import { estDansLaBande } from './tables';
@@ -38,7 +37,6 @@ import {
 import { parseRefKey } from './careerSlots';
 import { DIFFICULTE_PAR_DEFAUT } from './types';
 import { isTradable } from './disponibilite';
-import { type ProfilDeVoyage, type Weather } from './travelStages';
 import { sortDeLaFiche } from './lecture';
 import { conservationSchema } from '../data/schemas/grammaire/valeurs/recolte';
 import { type PreparationId } from '../data/schemas/grammaire/valeurs/enums';
@@ -56,21 +54,12 @@ import type { TestDOption } from '../data/schemas/defs/regles/activities';
 import { garanti } from '../lib/garanti';
 import { parLibelle } from '../lib/ordre.mjs';
 import {
-  activiteTenue,
   type ActivityDef,
   type ActivityResolver,
-  bouchesNourries,
-  CIBLE_A_TENTER,
-  cibleAtteinte,
   classGatedDifficulty,
-  defaultTravelRole,
   designeDe,
-  meilleureActivite,
-  refusCandidatActivite,
-  type StagePosting,
   type TravelActivityResult,
   type TravelActivitySpec,
-  viseUnGibier,
   type VoieDActivite,
 } from './equipageDEtape';
 
@@ -86,7 +75,7 @@ import {
  *  Ligne de mire/Survol/Duel/Tenez votre position/… + Rassemblement ADE II 29 l.13) ; `auberge` = Activité jouée
  *  HORS voyage, au comptoir d'une auberge du hub de ville (#352 : `recueillir-informations` s'y ouvre
  *  à la demande, un jet indépendant d'une Étape). */
-export type ActivityContext = 'interlude' | 'voyage' | 'mer' | 'bataille' | 'bataille-round' | 'auberge' | 'convoi';
+export type ActivityContext = 'interlude' | 'voyage' | 'depart' | 'mer' | 'bataille' | 'bataille-round' | 'auberge' | 'convoi';
 
 /** Cible d'une issue d'Activité/Scène de bataille (ADE II 26-29) qui porte sur l'ARMÉE, non sur le héros
  *  acteur : `might` = delta de Puissance COURANTE (heal/wounds sur le Combattant-armée, plafonné au
@@ -159,7 +148,7 @@ export type BattleCond =
   | 'generalDown' | 'intervention' | 'noIntervention' | 'combatWon' | 'combatLost';
 
 /** Bandes d'issue applicables à un jet résolu : sur Maladresse, les seules bandes `on:'maladresse'` quand l'Activité en
- *  déclare, sinon celles de l'échec. ACE 93 l.15. Une bande sans `on`
+ *  déclare, sinon celles de l'échec. ACE 93 l.15. Une réussite sur un double ouvre aussi les bandes `on:'critique'`. LDB 12 l.127. Une bande sans `on`
  *  matche par DR seul. Une bande `palier` matche le palier du jet (`palierDuJet`), une bande `jet` son d100 exact ;
  *  `roll` `null` : une issue sans dé (`EchecSansJet`, Scène de combat), qu'aucune bande `jet` ne matche. PUR. */
 export function matchOutcomes(
@@ -171,7 +160,8 @@ export function matchOutcomes(
     if (fb.length) return fb;
   }
   const palier = palierDuJet(issue.sl, roll, cat);
-  return bands.filter((b) => estDansLaBande(b, issue)
+  const critique = issue.reussi && roll !== null && isDoubleRoll(roll);
+  return bands.filter((b) => (b.on === 'critique' ? critique && estDansLaBande({ ...b, on: 'reussite' }, issue) : estDansLaBande(b, issue))
     && (b.palier == null || b.palier === palier) && (b.jet == null || b.jet === roll));
 }
 
@@ -309,15 +299,6 @@ export function activitiesFor(context: ActivityContext, cat: Catalogue = catalog
   return collectionDuCatalogue('activities', cat).filter((a) => a.contexts.includes(context) && !a.blocked && ouvertParSaRegle(a, cat));
 }
 
-/** Les Activités de voyage (`activitiesFor`) qu'offre l'un des `profils` : celles qu'il nomme, toutes s'il n'en nomme aucune ;
- *  hors celles que le temps `temps` de l'Étape ferme, ou les seules qu'il admet. PUR. EDOC 053 l.5 ; LSS 36 l.7, l.39 ;
- *  Lustria 83 l.60, l.68 */
-export function activitesDeVoyage(profils: readonly Pick<ProfilDeVoyage, 'activites'>[], cat: Catalogue, temps?: Weather): ActivityDef[] {
-  const { activitesFermees: fermees = [], activitesSeules: seules } = temps === undefined ? {} : degreDuCiel('temps', temps, cat);
-  const nommee = (ids: readonly string[], id: string): boolean => ids.includes(id);
-  return activitiesFor('voyage', cat).filter(({ id }) => profils.some(({ activites }) => !activites || nommee(activites, id)) && !nommee(fermees, id) && (!seules || nommee(seules, id)));
-}
-
 /** La spec d'une Activité à Test. */
 export type SpecAuTest = Extract<TravelActivitySpec, { test: TestDesigne }>;
 
@@ -336,7 +317,7 @@ export function voiesDuGibier(def: Pick<ActivityDef, 'tests'>, gibier: string | 
 
 /** Issue d'une Activité de voyage à partir d'un JET DÉJÀ résolu par la cascade : `success`/`sl` viennent
  *  de l'étape. `roll==null` (Activité sans Test) → issue directe (Récupérer), sauf spec FERMÉE (`refus`).
- *  Les ops des bandes `issues` que `matchOutcomes` retient pour le jet suivent celles d'`reussite`.
+ *  Les ops des bandes `issues` que `matchOutcomes` retient pour le jet suivent celles d'`reussite` ; leurs conséquences sont rendues.
  *  Un Test que le héros ne peut pas tenter (`EchecSansJet`) est un échec : ni dé ni cible, conséquence
  *  d'échec (LDB 09 l.30 ; #2588 Q1). PUR. */
 export function applyTravelActivityResult(
@@ -362,67 +343,10 @@ export function applyTravelActivityResult(
   out.success = issue.reussi;
   const bandes = matchOutcomes(def, { issue, roll: jet.roll ?? null }, cat);
   out.ops = [...(issue.reussi ? (def.reussite ?? []) : []), ...bandes.flatMap((o) => o.ops ?? [])];
+  const consequences = bandes.flatMap((o) => o.consequence ?? []);
+  if (consequences.length) out.consequences = consequences;
   out.stageOutcome = bandes.find((o) => o.stageOutcome)?.stageOutcome ?? def.stageOutcome;
   out.extenue = !issue.reussi && !!def.failExtenue;
-  return out;
-}
-
-/** Le fourrage inféré de ceux de `heros` qui partent chercher à manger : du mieux placé au moins bien, sa meilleure
- *  Activité de fourrage (`meilleureActivite`, la plus nourrissante à valeur égale) à `CIBLE_A_TENTER` au moins,
- *  jusqu'à nourrir `bouches` (`bouchesNourries`). Valeur maison MyEdO/game#7616. PUR. */
-function fourrageursInferes(heros: readonly Combatant[], activites: readonly ActivityDef[], bouches: number, cat: Catalogue): Map<string, string> {
-  if (bouches <= 0) return new Map();
-  const fourrages = activites.filter((d) => d.fourrage).sort((a, b) => bouchesNourries(b, cat) - bouchesNourries(a, cat));
-  const candidats = heros.flatMap((h) => {
-    const m = meilleureActivite(h, fourrages, cat);
-    const cible = m ? cibleAtteinte(h, m.option, cat) : 0;
-    return m && cible >= CIBLE_A_TENTER ? [{ id: h.id, option: m.option, cible }] : [];
-  }).sort((a, b) => b.cible - a.cible);
-  const partent = new Map<string, string>();
-  let reste = bouches;
-  for (const { id, option } of candidats) {
-    if (reste <= 0) break;
-    partent.set(id, option.id);
-    reste -= bouchesNourries(option, cat);
-  }
-  return partent;
-}
-
-/** Un poste est TENU s'il nomme une Activité connue, tenue (`activiteTenue`), et, s'il vise un gibier, une chasse
- *  (`viseUnGibier`) et un objet qui en est un. PUR. */
-export function postingTenu(posting: StagePosting, cat: Catalogue = catalogueDuProcessus()): boolean {
-  const def = activityById(posting.activityId, cat);
-  return !!def && activiteTenue(def, posting.freeSkill)
-    && (posting.gibier === undefined || (viseUnGibier(def) && !!entreeDe('trappings', posting.gibier, cat)?.gibier));
-}
-
-/** Poste ÉPINGLÉ d'un héros (`Combatant.travelRole`) s'il est tenu (`postingTenu`), parmi les `activites` offertes
- *  (`activitesDeVoyage`) et ouvert au héros (`refusCandidatActivite`) : un épinglage non tenu, non offert ou à l'accès fermé
- *  n'en est pas un, ni au roster ni à l'Étape. PUR. */
-export function posteEpingle(hero: Combatant, activites: readonly ActivityDef[], cat: Catalogue): StagePosting | undefined {
-  const poste = hero.travelRole;
-  const def = poste && postingTenu(poste, cat) ? activites.find((a) => a.id === poste.activityId) : undefined;
-  return def && refusCandidatActivite(hero, def, cat)?.motif !== 'accesReserve' ? poste : undefined;
-}
-
-/** Assignation d'Étape initialisée depuis les RÔLES persistants, parmi les `activites` offertes : chaque héros tient son `travelRole`,
- *  ou son rôle inféré : un fourrage tant que `bouches` restent à nourrir, celles que nourrissent les rôles tenus déduites
- *  (`fourrageursInferes`), sinon le sien au mieux (`defaultTravelRole`). C'est la copie de départ d'un trajet (surchargeable par
- *  poste/par Étape) — un voyage normal = 0 clic d'assignation. PUR. */
-export function stageAssignmentFromRoles(party: Combatant[], activites: readonly ActivityDef[], cat: Catalogue, bouches = 0): Record<string, StagePosting> {
-  const out: Record<string, StagePosting> = {};
-  const epingles = new Map(party.flatMap((h) => {
-    const poste = posteEpingle(h, activites, cat);
-    return poste ? [[h.id, poste] as const] : [];
-  }));
-  const tenues = bouches && [...epingles.values()].reduce((n, p) => n + bouchesNourries(activityById(p.activityId, cat), cat), 0);
-  const fourrageurs = fourrageursInferes(party.filter((h) => !epingles.has(h.id)), activites, bouches - tenues, cat);
-  for (const hero of party) {
-    const pin = epingles.get(hero.id);
-    const inferred = pin ? null : fourrageurs.get(hero.id) ?? defaultTravelRole(hero, activites, cat);
-    const posting = pin ?? (inferred ? { activityId: inferred } : null);
-    if (posting && postingTenu(posting, cat)) out[hero.id] = posting;
-  }
   return out;
 }
 

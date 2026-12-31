@@ -354,3 +354,10 @@ const pose = (max: number, current: number, ecart: number, perduesSousZero: numb
 const maximumDe = (n: number): MaximumDesBlessures =>
   // eslint-disable-next-line murs/marques -- #1463 : l'unique cast de ce module — forger la marque EST le corps de métier de `blessuresPosees` et `blessuresReconciliees`.
   n as MaximumDesBlessures;
+
+/** Donne à `c` les acquis propres de `modele`, sans ses effets portés : Caractéristiques, Mouvement, Blessures, Compétences,
+ *  Talents et Sorts (`summon.acquis`). ADE3 56 l.65-79 */
+export function prendreLesAcquis(c: Combatant, modele: Combatant): void {
+  const { characteristics, movement, wounds, skills, talents, spells } = modele;
+  Object.assign(c, structuredClone({ characteristics, movement, wounds, skills, talents, spells }));
+}

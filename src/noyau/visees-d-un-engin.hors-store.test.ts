@@ -3,6 +3,7 @@
  * que le coup cause. Joué par les gestes du noyau, sur un engin à vapeur et un second engin, tous deux de fixture.
  * EW 17 l.7-40 ; EW 19 l.124-131 ; #7491
  */
+import { personnagesDeScene } from './monde/acteurDeScene';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -90,7 +91,7 @@ function lancer(type = 'tank-de-test'): void {
     id, kind: 'personnage', label: id, pos: { x: 5, y: 10 }, station: { id: station },
     statblock: { type: 'statblock', label: 'Homme', char: { M: 4, B: 90, initiative: 30, endurance: 10, force: 30, agilite: 30, 'capacite-de-tir': 40 }, skills: [{ id: 'projectiles', spec: 'poudre-noire', value: 60 }] },
   });
-  const char: SceneEntity = { id: 'char', kind: 'personnage', vehicule: { id: type }, pos: { x: 5, y: 10 }, facing: 'E', crewIds: EQUIPAGE.map(([id]) => id),
+  const char: SceneEntity = { id: 'char', kind: 'personnage', vehicule: { id: type }, pos: { x: 5, y: 10 }, facing: 'E', equipage: personnagesDeScene(...(EQUIPAGE.map(([id]) => id))),
     postes: ['canon-de-test', 'tourelle-de-test'].map((id) => ({ engin: { id }, loaded: true, munitions: { [MUNITION]: 9 }, station: { id: 'tir' } })) };
   const gens = EQUIPAGE.map(([id, station]) => homme(id, station));
   g().lancerLaScene(buildScene({

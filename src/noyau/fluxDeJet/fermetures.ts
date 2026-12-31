@@ -94,11 +94,11 @@ export function relanceDuJet(actor: Combatant, jet: JetLuParLaRelance | null | u
   return undefined;
 }
 
-/** Ce que la relance du porteur `id` lit du cadre de `jet` : un Test d'Activité de voyage, et les compagnons qui l'y aident. */
+/** Ce que la relance du porteur `id` lit du cadre de `jet` : un Test d'Activité de voyage ou d'avant le départ, et les compagnons qui l'y aident. DSLF 079 l.69 */
 export function voyageDuJet(s: JeuLu, id: string | null | undefined, jet: Pick<JetDeTest, 'cadre'> | null | undefined): Pick<JetLuParLaRelance, 'enVoyage' | 'compagnons'> {
   const activite = jet?.cadre?.activite && entreeDe('activities', jet.cadre.activite.id, catalogueDu(s));
   const place = id == null ? undefined : placeDuHeros(s, id);
-  if (!place || !activite?.contexts?.includes('voyage')) return {};
+  if (!place || !activite?.contexts?.some((c) => c === 'voyage' || c === 'depart')) return {};
   return { enVoyage: true, compagnons: effectifDeLaCompagnie(s, compagnieDeLaPlace(s, place)).filter((h) => h.id !== id && !h.dead) };
 }
 

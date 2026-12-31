@@ -1,4 +1,5 @@
 /** L’altitude d’un aéronef en bataille : ce qu’il perd, ce qu’il reprend, et la défense de son pilote. */
+import { quitterLeTrajet } from './finDuTrajet';
 import type { RiverWindDirId } from '../data/schemas/defs/voyage/river-navigation';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -179,7 +180,7 @@ export function runAirDays(get: Get, set: Set): void {
   const plan = get().travelPlan;
   if (!plan?.air || plan.interrupted || get().pendingRest || get().pendingCascade) return;
   if (estEcrase(get())) return arreterLeVol(get, set);
-  if (!trajetDuPlan(get)) { set({ travelPlan: null }); return; }
+  if (!trajetDuPlan(get)) { quitterLeTrajet(get, set, 'groupe'); return; }
   const { applique, insert } = ouvrirLeJour(get, set);
   if (applique.length) get().ecrireAuJournal([...applique]);
   if (insert.length) return void jouerLaJournee(get, set, insert, { title: t('air.titreDeLaJournee'), purpose: 'travelDay' }, traverseeCommandee(get()));
@@ -384,7 +385,7 @@ export function continueAirDayAfterHealth(get: Get, set: Set, done?: PendingCasc
   const fige = plan?.air?.pendingFinish;
   const trajet = trajetDuPlan(get);
   if (!plan?.air || !fige) return;
-  if (!trajet) { set({ travelPlan: null }); return; }
+  if (!trajet) { quitterLeTrajet(get, set, 'groupe'); return; }
   const jour: TravelRecapDay = { ...fige, lines: [...fige.lines, ...lignesDuJour(done)] };
   patchVol(get, set, { pendingFinish: undefined });
   if (estEcrase(get())) return arreterLeVol(get, set);

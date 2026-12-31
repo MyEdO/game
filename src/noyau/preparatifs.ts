@@ -5,8 +5,8 @@
  * LDB 18 l.324-336 ; EDOC 050 l.9, EDOC 052 l.9-43, EDOC 053 l.5, l.37 ; CRB 100 l.46 ; Lustria 83 l.17
  */
 import { degreDuCiel } from '../engine/ciel';
-import { activitesDeVoyage } from '../engine/activities';
 import { refusCandidatActivite } from '../engine/equipageDEtape';
+import { activitesDeVoyage } from '../engine/postesDEtape';
 import { itemCapability, type CapaciteDObjet } from '../engine/capabilities';
 import { catalogueDu } from '../engine/catalogueDu';
 import { objetsQuiCouvrent } from '../engine/conditionsDuFlux';
@@ -21,13 +21,18 @@ import type { Combatant, Difficulty } from '../engine/types';
 import { collectionDuCatalogue, ouvertParSaRegle, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Jeu } from './etat';
-import { joursANourrir, marcheursDe } from './voyageursDuTrajet';
+import { joursANourrir, marcheursDe, profilDuTrajet } from './voyageursDuTrajet';
 import type { VoyageursDuTrajet } from './compagnies';
-import { lignee, profilDeVoyageDeLaRoute, regionDe, routeSansEtape, type MapRoute } from './worldMap';
+import {
+  lignee,
+  regionDe,
+  routeSansEtape,
+  type MapRoute,
+} from './worldMap';
 import { saisonDeLaRoute } from './meteoDeLaRoute';
 
 /** Un tronçon du trajet : sa route, les jours qu'elle prend et ses Étapes. */
-export interface Troncon { route: MapRoute; jours: number; etapes?: number }
+export interface Troncon { route: MapRoute; jours: number; etapes?: number; contourne?: boolean }
 
 /** Ce qu'un préparatif sert : la faim, les plaies à panser, un vêtement contre les intempéries, l'abri et le couchage du camp, la carte du
  *  trajet, l'objet qui aide à s'orienter, celui qu'une Activité de la route exige. */
@@ -73,7 +78,7 @@ function voiesDeLaCondition(cond: Condition): ObjetDuPreparatif[][] {
   switch (cond.kind) {
     case 'any': return cond.of.flatMap(voiesDeLaCondition);
     case 'all': return cond.of.map(voiesDeLaCondition).reduce<ObjetDuPreparatif[][]>((a, b) => a.flatMap((x) => b.map((y) => [...x, ...y])), [[]]);
-    case 'hasItem': return cond.objet ? [[{ id: cond.objet.id }]] : [[]];
+    case 'hasItem': return cond.objet && cond.natureDObjet !== 'sauvage' && cond.natureDObjet !== 'cru' ? [[{ id: cond.objet.id }]] : [[]];
     default: return [[]];
   }
 }
@@ -208,7 +213,7 @@ export function preparatifsDuTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyag
   const jours = dehors.reduce((n, troncon) => n + troncon.jours, 0);
   const survie = jours > 0 ? [...vivres(membres, joursANourrir(s, membres, dehors), cat), ...pansements(membres, jours, cat)] : [];
   if (!regle('voyage-etapes', cat)) return survie;
-  const profilDe = ({ route }: Troncon) => profilDeVoyageDeLaRoute(s.worldMap, route.id, cat);
+  const profilDe = ({ route, contourne }: Troncon) => profilDuTrajet(s.worldMap, route.id, contourne, cat);
   const parEtapes = trajet.filter(({ route }) => !routeSansEtape(s.worldMap, route.id));
   const tous = [...new Set(parEtapes.map(profilDe))];
   const parEtapesDehors = parEtapes.filter(({ route }) => !route.inns);

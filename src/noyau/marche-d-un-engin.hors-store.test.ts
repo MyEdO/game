@@ -3,6 +3,7 @@
  * emballé, l'IA et l'écran. Joué par les gestes du noyau, sur deux engins de fixture à deux jauges.
  * EW 16 l.17-31 ; EW 17 l.20 ; EW 18 l.31-35 ; EW 19 l.5-9 ; #7491
  */
+import { emplacementsDuGroupe, personnagesDeScene } from './monde/acteurDeScene';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -83,7 +84,7 @@ function lancer(n: number, { type = 'tank-de-test', heros = ['locomotion'], gens
     skills: [...heroDuDuel().skills, { id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 20 }, { id: 'metier', spec: 'ingenieur', characteristic: 'intelligence', advances: 40 }, { id: 'conduite-d-attelage', characteristic: 'agilite', advances: 20 }] }));
   banc.setState({ party });
   const cote = camp === 'groupe' ? { camp: 'groupe' as const } : {};
-  const char: SceneEntity = { id: 'char', kind: 'personnage', vehicule: { id: type }, pos: { x: 5, y: 10 }, facing: 'E', crewIds: [...(camp === 'groupe' ? party.map((h) => h.id) : []), ...gens.filter((x) => 'station' in x).map((x) => x.id)],
+  const char: SceneEntity = { id: 'char', kind: 'personnage', vehicule: { id: type }, pos: { x: 5, y: 10 }, facing: 'E', equipage: [...(camp === 'groupe' ? emplacementsDuGroupe(...party.map((_, i) => i + 1)) : []), ...personnagesDeScene(...gens.filter((x) => 'station' in x).map((x) => x.id))],
     postes: pieces.map(({ engin, prix }) => ({ engin: { id: engin }, loaded: true, munitions: { [MUNITION]: 9 }, station: { id: 'tir' }, unParRound: true, cout: { en: { id: VAPEUR }, points: prix } })) };
   g().lancerLaScene(buildScene({
     id: 's', label: 'S', size: [40, 24], metresPerTile: 2, terrain: 'herbe', heroStart: { x: 3, y: 20 }, entities: [char, homme('adversaire', ...adversaire), ...gens],

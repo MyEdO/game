@@ -13,7 +13,7 @@ import { document } from '../../grammaire/document';
 import {
   cadenceDeRencontreSchema,
   modificateurDEtapesSchema,
-  rencontresEnPleineNatureSchema,
+  enPleineNatureSchema,
   tableDuJourSchema,
 } from '../../grammaire/profilDeVoyage';
 import { ref, refs } from '../../grammaire/ref';
@@ -80,9 +80,9 @@ const doc = document(
     /** Les tables que tire chaque jour, au lieu du dé de péril du modèle : la première dont le lieu est celui du jour.
      *  SYL 09 l.51-55, l.130 ; SYL 10 l.25 ; SYL 11 l.29 */
     tablesDuJour: z.array(tableDuJourSchema).min(1).optional(),
-    /** Ce que tire un jour hors des routes, au lieu du dé de péril du modèle, sous la règle optionnelle
-     *  `voyage-en-pleine-nature` (`deEnPleineNature`, `src/noyau/rencontresDeVoyage.ts`). DSLF 113 */
-    enPleineNature: rencontresEnPleineNatureSchema.optional(),
+    /** Le voyage hors des routes, sous la règle optionnelle `voyage-en-pleine-nature` (`profilDuTrajet`, `src/noyau/voyageursDuTrajet.ts`).
+     *  DSLF 108 ; DSLF 113 ; DSLF 118 */
+    enPleineNature: enPleineNatureSchema.optional(),
     /** Le Groupe de ceux qui attaquent un groupe en route (`dangersDeLaRoute`). LDB 51 l.221 ; EDOC 054 l.48 ;
      *  MyEdO/game#7502 */
     agresseurs: ref('groupe', undefined, CIBLE_D_APPARTENANCE),
@@ -108,7 +108,7 @@ const doc = document(
     cadence: { label: 'Dé de rencontre de l’Étape', hint: 'Le dé qui décide si l’Étape tire une rencontre, à la place du dé de rencontre du jour ; absent, chaque Étape en tire une' },
     tablesDEtape: { label: 'Tables de rencontre d’Étape', hint: 'Les tables de rencontre que tire chaque Étape : celles du lieu de l’Étape, à la catégorie que tirent ses Activités quand elles en portent une' },
     tablesDuJour: { label: 'Tables de rencontre du jour', hint: 'Les tables que tire chaque jour de trajet, au lieu du dé de péril : la première dont le lieu est celui du jour' },
-    enPleineNature: { label: 'Rencontres hors des routes', hint: 'Le dé et les tables d’un jour à travers champs, au lieu du dé de péril ; absentes, celles de la route' },
+    enPleineNature: { label: 'Hors des routes', hint: 'L’Étape, les Activités, le dé et les tables d’un jour à travers champs ; absent, ceux de la route' },
     agresseurs: { label: 'Agresseurs', hint: 'Le Groupe de ceux qui attaquent un groupe en route, là où l’embuscade de la route ne nomme pas ses participants' },
     milieuxDesRoutes: { label: 'Milieux des routes', hint: 'Les milieux de toute route, où ses agresseurs se trouvent en plus de ceux du site qu’elle traverse' },
   },

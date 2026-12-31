@@ -11,6 +11,7 @@
  * saison, sous « Attraper froid » ; la table d'Étape du mal, dont la rangée unique tire une fois sur la table des maux,
  * qui donne la maladie de fixture à chaque porteur ; le tour d'une demi-heure, que la marche d'une heure traverse.
  */
+import { etapesDuJour } from './etapesDuJour';
 import type { SaisonDeMeteo } from '../engine/travelStages';
 import { describe, expect, it, onTestFinished } from 'vitest';
 import type { Combatant } from '../engine/types';
@@ -33,7 +34,6 @@ import { conditionCtxDe } from './bourseFlow';
 import { draineCascade } from './cascade.testkit';
 import { fenetreDuJeu } from './combatAuto';
 import { surfaceDesEtapes } from './surfaceDesJets';
-import { etapesDuJour } from './meteoDuTrajet';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { epreuvesDeFaimDeLEtape } from './travelPostes';
 import { rationCount } from '../engine/provisions';

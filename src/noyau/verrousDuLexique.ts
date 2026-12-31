@@ -1,4 +1,5 @@
 /** Les verrous du lexique : chaque nom du noyau s'y prend, à la compilation. */
+import type { ActeurDeScene } from '../data/schemas/defs-scenes/communs';
 import type { ClesDeLUnion, MotDuLexique, Mots, Segments, Verrou, VerrouDeLaMachinerie, VerrouDuLexique } from './lexique';
 import type { ActionsDuNoyau, PasRelatif } from './actionsDuNoyau';
 import type { MachinerieDuNoyau } from './machinerieDuNoyau';
@@ -64,7 +65,6 @@ import type { CourseDObstacles } from './poursuiteParObstacles';
 import type { CibleDEffetDeScene } from './effets/cibles';
 import type { Carrier } from './monde/carrier';
 import type { EnchainementDuCoup } from './pendings/coup';
-import type { SeatOccupant } from './monde/seating';
 import type { Tool } from './sceneEditLecture';
 import type { ActionDArchitecture, OutilDeLEditeur } from './edition/session';
 import type { ContexteDuPointeur } from './edition/pointeur';
@@ -141,7 +141,7 @@ const verrousDuLexique: [
   Verrou<Mots<Exclude<ItemKind, 'armor' | 'ammo' | 'misc'> | Exclude<TrappingTypeId, 'ammunition' | 'armor' | 'trapping'> | Exclude<PorteeDAssaut, 'all'>>, MotDuLexique>, // #3977
   Verrou<Mots<'camp' | Exclude<Camp, `camp-${number}`> | Relation | SpellAffinity>, MotDuLexique>,
   Verrou<Mots<PursuitPayload['phase'] | CourseEnPoints['phase'] | CourseDObstacles['phase'] >, MotDuLexique>,
-  Verrou<Mots<CibleDEffetDeScene | (typeof effectTargetSchema)['options'][number] | Carrier['nature'] | EnchainementDuCoup['mode'] | SeatOccupant['kind']>, MotDuLexique>, // #3977
+  Verrou<Mots<CibleDEffetDeScene | (typeof effectTargetSchema)['options'][number] | Carrier['nature'] | EnchainementDuCoup['mode'] | ActeurDeScene['kind']>, MotDuLexique>, // #3977
   Verrou<Mots<NonNullable<NonNullable<TraitData['aura']>['affects']> | Extract<EffectTargeting, string> | Extract<EffectTargeting, { near: string }>['near']
     | Extract<EffectTargeting, { pick: string }>['pick'] | NonNullable<Extract<EffectTargeting, { pick: string }>['sizeAtMost']>>, MotDuLexique>, // #3977
   Verrou<Mots<NonNullable<ManeuverDef['modeDAvantage']> | ManeuverDef['ciblage']>, MotDuLexique>, // #3977

@@ -19358,6 +19358,112 @@
     }
   },
   {
+    "id": "arpenteur-de-taal",
+    "type": "careerLevels",
+    "label": "Arpenteur de Taal",
+    "labelF": "Arpenteuse de Taal",
+    "alternatifA": [
+      "eclaireur-3"
+    ],
+    "skills": [
+      {
+        "id": "soin-aux-animaux"
+      },
+      {
+        "id": "emprise-sur-les-animaux"
+      },
+      {
+        "id": "escalade"
+      },
+      {
+        "id": "resistance"
+      },
+      {
+        "id": "ragot"
+      },
+      {
+        "id": "savoir",
+        "spec": "region"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "survie-en-exterieur"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "projectiles",
+        "spec": "arc"
+      }
+    ],
+    "talents": [
+      {
+        "id": "bonnes-jambes"
+      },
+      {
+        "id": "sens-aiguise",
+        "spec": "vue"
+      },
+      {
+        "id": "sixieme-sens"
+      },
+      {
+        "id": "tres-resistant"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "carte"
+      },
+      {
+        "id": "cheval-de-monte",
+        "type": "creature"
+      },
+      {
+        "id": "selle-et-harnais"
+      },
+      {
+        "id": "fontes-de-selle"
+      },
+      {
+        "id": "ration",
+        "count": {
+          "fixed": 16
+        }
+      },
+      {
+        "id": "tente"
+      }
+    ],
+    "statut": {
+      "tier": "argent",
+      "standing": 1
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 89,
+      "note": "DSLF 080 l.43-49 ; LDB 08 l.3605"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "080",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "longshanks",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "6f65da88604b5d45"
+        }
+      ]
+    }
+  },
+  {
     "id": "gardien-de-troupeaux-de-rhinox-1",
     "type": "careerLevels",
     "label": "Voleur de rhinox",
@@ -20564,7 +20670,58 @@
       "book": "livre-de-base",
       "page": 115,
       "note": "LDB 08 l.3804"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "sorcellerie-de-village-ade3",
+          "equals": true
+        },
+        "skills": [
+          {
+            "id": "focalisation"
+          },
+          {
+            "id": "intuition"
+          },
+          {
+            "id": "langue",
+            "spec": "belthani"
+          },
+          {
+            "id": "langue",
+            "spec": "magick"
+          },
+          {
+            "id": "perception"
+          },
+          {
+            "id": "resistance"
+          },
+          {
+            "id": "savoir",
+            "spec": "folklore"
+          },
+          {
+            "id": "savoir",
+            "spec": "herbes"
+          },
+          {
+            "id": "signes-secrets",
+            "spec": "rebouteux"
+          },
+          {
+            "id": "survie-en-exterieur"
+          }
+        ],
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 62,
+          "note": "ADE3 56 l.13"
+        }
+      }
+    ]
   },
   {
     "id": "sorcier-de-village-2",
@@ -20763,6 +20920,295 @@
       "book": "livre-de-base",
       "page": 115,
       "note": "LDB 08 l.3834"
+    }
+  },
+  {
+    "id": "guerisseur-d-animaux-1",
+    "type": "careerLevels",
+    "label": "Apprenti Sorcier de Village",
+    "labelF": "Apprentie Sorcière de Village",
+    "carriere": {
+      "id": "guerisseur-d-animaux"
+    },
+    "niveau": 1,
+    "skills": [
+      {
+        "id": "focalisation"
+      },
+      {
+        "id": "intuition"
+      },
+      {
+        "id": "langue",
+        "spec": "belthani"
+      },
+      {
+        "id": "langue",
+        "spec": "magick"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "resistance"
+      },
+      {
+        "id": "savoir",
+        "spec": "folklore"
+      },
+      {
+        "id": "soin-aux-animaux"
+      },
+      {
+        "id": "signes-secrets",
+        "spec": "rebouteux"
+      },
+      {
+        "id": "survie-en-exterieur"
+      }
+    ],
+    "gain": {
+      "id": "intuition"
+    },
+    "talents": [
+      {
+        "id": "bon-marcheur",
+        "spec": "regions-boisees"
+      },
+      {
+        "id": "magie-mineure"
+      },
+      {
+        "id": "mains-agiles"
+      },
+      {
+        "id": "nomade"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "porte-bonheur",
+        "count": {
+          "roll": {
+            "n": 1,
+            "sides": 10
+          }
+        }
+      },
+      {
+        "id": "baton-de-combat"
+      },
+      {
+        "id": "sac-a-dos"
+      }
+    ],
+    "characteristics": [
+      "endurance",
+      "initiative",
+      "dexterite"
+    ],
+    "statut": {
+      "tier": "bronze",
+      "standing": 1
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 62,
+      "note": "ADE3 56 l.9-13 ; LDB 08 l.3804"
+    }
+  },
+  {
+    "id": "guerisseur-d-animaux-2",
+    "type": "careerLevels",
+    "label": "Sorcier de village",
+    "labelF": "Sorcière de village",
+    "carriere": {
+      "id": "guerisseur-d-animaux"
+    },
+    "niveau": 2,
+    "skills": [
+      {
+        "id": "calme"
+      },
+      {
+        "id": "guerison"
+      },
+      {
+        "id": "emprise-sur-les-animaux"
+      },
+      {
+        "id": "dressage",
+        "choix": true
+      },
+      {
+        "id": "ragot"
+      },
+      {
+        "id": "savoir",
+        "spec": "region"
+      }
+    ],
+    "talents": [
+      {
+        "id": "affinite-avec-les-animaux"
+      },
+      {
+        "id": "harmonisation-aethyrique"
+      },
+      {
+        "id": "magie-des-arcanes",
+        "spec": "magie-naturelle"
+      },
+      {
+        "id": "sixieme-sens"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "cataplasme-de-guerison"
+      },
+      {
+        "id": "necessaire-antipoison"
+      },
+      {
+        "id": "outils-professionnels-herboriste"
+      }
+    ],
+    "characteristics": [
+      "intelligence"
+    ],
+    "statut": {
+      "tier": "bronze",
+      "standing": 2
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 62,
+      "note": "ADE3 56 l.9 ; LDB 08 l.3816"
+    }
+  },
+  {
+    "id": "guerisseur-d-animaux-3",
+    "type": "careerLevels",
+    "label": "Maître Sorcier de village",
+    "labelF": "Maîtresse Sorcière de village",
+    "carriere": {
+      "id": "guerisseur-d-animaux"
+    },
+    "niveau": 3,
+    "skills": [
+      {
+        "id": "marchandage"
+      },
+      {
+        "id": "savoir",
+        "spec": "esprits"
+      },
+      {
+        "id": "savoir",
+        "spec": "genealogie"
+      },
+      {
+        "id": "savoir",
+        "spec": "magie"
+      }
+    ],
+    "talents": [
+      {
+        "id": "ame-pure"
+      },
+      {
+        "id": "dur-a-cuire"
+      },
+      {
+        "id": "perception-de-la-magie"
+      },
+      {
+        "id": "resistance",
+        "spec": "maladie"
+      }
+    ],
+    "trappings": [
+      {
+        "label": "Apprenti",
+        "nature": "personne"
+      },
+      {
+        "label": "Cabane isolée",
+        "nature": "immeuble",
+        "sorte": {
+          "id": "demeure"
+        }
+      }
+    ],
+    "characteristics": [
+      "sociabilite"
+    ],
+    "statut": {
+      "tier": "bronze",
+      "standing": 3
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 62,
+      "note": "ADE3 56 l.9 ; LDB 08 l.3826"
+    }
+  },
+  {
+    "id": "guerisseur-d-animaux-4",
+    "type": "careerLevels",
+    "label": "Sage de village",
+    "carriere": {
+      "id": "guerisseur-d-animaux"
+    },
+    "niveau": 4,
+    "skills": [
+      {
+        "id": "intimidation"
+      },
+      {
+        "id": "priere"
+      }
+    ],
+    "talents": [
+      {
+        "id": "obstine"
+      },
+      {
+        "id": "sens-aiguise",
+        "choix": true
+      },
+      {
+        "id": "robuste"
+      },
+      {
+        "id": "vision-nocturne"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "crane",
+        "spec": "assortiment de crânes d'animaux"
+      },
+      {
+        "id": "cape",
+        "spec": "de cérémonie"
+      },
+      {
+        "id": "couronne-de-fleurs"
+      }
+    ],
+    "characteristics": [
+      "force-mentale"
+    ],
+    "statut": {
+      "tier": "bronze",
+      "standing": 5
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 62,
+      "note": "ADE3 56 l.9 ; LDB 08 l.3834"
     }
   },
   {
@@ -52449,6 +52895,293 @@
     }
   },
   {
+    "id": "pretre-de-ranald-1",
+    "type": "careerLevels",
+    "label": "Initié",
+    "labelF": "Initiée",
+    "carriere": {
+      "id": "pretre-de-ranald"
+    },
+    "niveau": 1,
+    "skills": [
+      {
+        "id": "athletisme"
+      },
+      {
+        "id": "subornation"
+      },
+      {
+        "id": "calme"
+      },
+      {
+        "id": "resistance"
+      },
+      {
+        "id": "pari"
+      },
+      {
+        "id": "intuition"
+      },
+      {
+        "id": "savoir",
+        "spec": "theologie"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "priere"
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine"
+      }
+    ],
+    "gain": {
+      "id": "priere"
+    },
+    "talents": [
+      {
+        "id": "affable"
+      },
+      {
+        "id": "beni",
+        "spec": "ranald"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "visions-sacrees"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "symbole-religieux"
+      },
+      {
+        "id": "robes"
+      }
+    ],
+    "characteristics": [
+      "endurance",
+      "agilite",
+      "force-mentale"
+    ],
+    "statut": {
+      "tier": "bronze",
+      "standing": 2
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 13,
+      "note": "DSLF 013 l.9 ; LDB 08 l.2417"
+    }
+  },
+  {
+    "id": "pretre-de-ranald-2",
+    "type": "careerLevels",
+    "label": "Prêtre",
+    "labelF": "Prêtresse",
+    "carriere": {
+      "id": "pretre-de-ranald"
+    },
+    "niveau": 2,
+    "skills": [
+      {
+        "id": "charme"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "divertissement",
+        "spec": "narration"
+      },
+      {
+        "id": "guerison"
+      },
+      {
+        "id": "intimidation"
+      },
+      {
+        "id": "ragot"
+      }
+    ],
+    "talents": [
+      {
+        "id": "baratiner"
+      },
+      {
+        "id": "invocation",
+        "spec": "ranald"
+      },
+      {
+        "id": "studieux"
+      },
+      {
+        "id": "savoir-vivre",
+        "spec": "fideles"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "livre-religion"
+      },
+      {
+        "id": "robes",
+        "spec": "de cérémonie"
+      }
+    ],
+    "characteristics": [
+      "sociabilite"
+    ],
+    "statut": {
+      "tier": "argent",
+      "standing": 1
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 13,
+      "note": "DSLF 013 l.5-9 ; LDB 08 l.2427"
+    }
+  },
+  {
+    "id": "pretre-de-ranald-3",
+    "type": "careerLevels",
+    "label": "Grand Prêtre",
+    "labelF": "Grande Prêtresse",
+    "carriere": {
+      "id": "pretre-de-ranald"
+    },
+    "niveau": 3,
+    "skills": [
+      {
+        "id": "art",
+        "spec": "ecriture"
+      },
+      {
+        "id": "commandement"
+      },
+      {
+        "id": "divertissement",
+        "spec": "discours"
+      },
+      {
+        "id": "savoir",
+        "spec": "heraldique"
+      }
+    ],
+    "talents": [
+      {
+        "id": "obstine"
+      },
+      {
+        "id": "ferveur-ardente"
+      },
+      {
+        "id": "haine",
+        "choix": true
+      },
+      {
+        "id": "sens-aiguise",
+        "choix": true
+      }
+    ],
+    "trappings": [
+      {
+        "id": "robes",
+        "qualityChoice": "qualite"
+      },
+      {
+        "id": "relique",
+        "spec": "religieuse"
+      },
+      {
+        "label": "Prêtres subordonnés",
+        "nature": "personne"
+      },
+      {
+        "label": "Temple",
+        "nature": "immeuble",
+        "sorte": {
+          "id": "temple"
+        }
+      }
+    ],
+    "characteristics": [
+      "intelligence"
+    ],
+    "statut": {
+      "tier": "or",
+      "standing": 1
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 13,
+      "note": "DSLF 013 l.5-9 ; LDB 08 l.2437"
+    }
+  },
+  {
+    "id": "pretre-de-ranald-4",
+    "type": "careerLevels",
+    "label": "Lecteur",
+    "labelF": "Lectrice",
+    "carriere": {
+      "id": "pretre-de-ranald"
+    },
+    "niveau": 4,
+    "skills": [
+      {
+        "id": "langue",
+        "choix": true
+      },
+      {
+        "id": "savoir",
+        "spec": "politique"
+      }
+    ],
+    "talents": [
+      {
+        "id": "ame-pure"
+      },
+      {
+        "id": "grand-orateur"
+      },
+      {
+        "id": "resistance",
+        "choix": true
+      },
+      {
+        "id": "savant",
+        "spec": "theologie"
+      }
+    ],
+    "trappings": [
+      {
+        "label": "Bibliothèque (Théologie)",
+        "nature": "immeuble"
+      },
+      {
+        "label": "Grands Prêtres subordonnés",
+        "nature": "personne"
+      }
+    ],
+    "characteristics": [
+      "initiative"
+    ],
+    "statut": {
+      "tier": "or",
+      "standing": 2
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 13,
+      "note": "DSLF 013 l.5-9 ; LDB 08 l.2445"
+    }
+  },
+  {
     "id": "faussaire-1",
     "type": "careerLevels",
     "label": "Fraudeur",
@@ -52738,6 +53471,874 @@
     }
   },
   {
+    "id": "vide-gousset-1",
+    "type": "careerLevels",
+    "label": "Rôdeur",
+    "labelF": "Rôdeuse",
+    "carriere": {
+      "id": "vide-gousset"
+    },
+    "niveau": 1,
+    "skills": [
+      {
+        "id": "athletisme"
+      },
+      {
+        "id": "escalade"
+      },
+      {
+        "id": "calme"
+      },
+      {
+        "id": "esquive"
+      },
+      {
+        "id": "resistance"
+      },
+      {
+        "id": "intuition"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "representation",
+        "spec": "pitreries"
+      },
+      {
+        "id": "escamotage"
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine"
+      }
+    ],
+    "gain": {
+      "id": "escamotage"
+    },
+    "talents": [
+      {
+        "id": "chat-de-gouttiere"
+      },
+      {
+        "id": "criminel"
+      },
+      {
+        "id": "mains-agiles"
+      },
+      {
+        "id": "fuite"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "pied-de-biche"
+      },
+      {
+        "id": "veste-de-cuir"
+      },
+      {
+        "id": "sac"
+      }
+    ],
+    "characteristics": [
+      "initiative",
+      "agilite",
+      "force-mentale"
+    ],
+    "statut": {
+      "tier": "bronze",
+      "standing": 1
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 27,
+      "note": "DSLF 027 l.11-13 ; LDB 08 l.3416"
+    }
+  },
+  {
+    "id": "vide-gousset-2",
+    "type": "careerLevels",
+    "label": "Voleur",
+    "labelF": "Voleuse",
+    "carriere": {
+      "id": "vide-gousset"
+    },
+    "niveau": 2,
+    "skills": [
+      {
+        "id": "crochetage"
+      },
+      {
+        "id": "escamotage"
+      },
+      {
+        "id": "evaluation"
+      },
+      {
+        "id": "ragot"
+      },
+      {
+        "id": "savoir",
+        "spec": "region"
+      },
+      {
+        "id": "signes-secrets",
+        "spec": "voleur"
+      }
+    ],
+    "talents": [
+      {
+        "id": "discret"
+      },
+      {
+        "id": "effraction"
+      },
+      {
+        "id": "mains-agiles"
+      },
+      {
+        "id": "savoir-vivre",
+        "spec": "criminels"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "outils-professionnels-voleur"
+      },
+      {
+        "id": "corde"
+      }
+    ],
+    "characteristics": [
+      "dexterite"
+    ],
+    "statut": {
+      "tier": "bronze",
+      "standing": 3
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 27,
+      "note": "DSLF 027 l.5 ; LDB 08 l.3428"
+    }
+  },
+  {
+    "id": "vide-gousset-3",
+    "type": "careerLevels",
+    "label": "Maître voleur",
+    "labelF": "Maîtresse voleuse",
+    "carriere": {
+      "id": "vide-gousset"
+    },
+    "niveau": 3,
+    "skills": [
+      {
+        "id": "intimidation"
+      },
+      {
+        "id": "pari"
+      },
+      {
+        "id": "projectiles",
+        "spec": "arbalete"
+      },
+      {
+        "id": "subornation"
+      }
+    ],
+    "talents": [
+      {
+        "id": "doigts-de-fee"
+      },
+      {
+        "id": "pas-de-cote"
+      },
+      {
+        "id": "trappeur"
+      },
+      {
+        "id": "vision-nocturne"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "arbalete-de-poing"
+      },
+      {
+        "id": "carreau",
+        "count": {
+          "fixed": 10
+        }
+      }
+    ],
+    "characteristics": [
+      "force"
+    ],
+    "statut": {
+      "tier": "bronze",
+      "standing": 5
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 27,
+      "note": "DSLF 027 l.5 ; LDB 08 l.3436"
+    }
+  },
+  {
+    "id": "vide-gousset-4",
+    "type": "careerLevels",
+    "label": "Cambrioleur",
+    "labelF": "Cambrioleuse",
+    "carriere": {
+      "id": "vide-gousset"
+    },
+    "niveau": 4,
+    "skills": [
+      {
+        "id": "charme"
+      },
+      {
+        "id": "piegeage"
+      }
+    ],
+    "talents": [
+      {
+        "id": "bonnes-jambes"
+      },
+      {
+        "id": "grimpeur"
+      },
+      {
+        "id": "nanti"
+      },
+      {
+        "id": "souplesse-feline"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "vetements",
+        "spec": "sombres"
+      },
+      {
+        "id": "grappin"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "masque"
+          },
+          {
+            "id": "echarpe",
+            "count": {
+              "fixed": 2
+            }
+          }
+        ]
+      }
+    ],
+    "characteristics": [
+      "sociabilite"
+    ],
+    "statut": {
+      "tier": "argent",
+      "standing": 3
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 27,
+      "note": "DSLF 027 l.5 ; LDB 08 l.3442"
+    }
+  },
+  {
+    "id": "monte-en-l-air-1",
+    "type": "careerLevels",
+    "label": "Rôdeur",
+    "labelF": "Rôdeuse",
+    "carriere": {
+      "id": "monte-en-l-air"
+    },
+    "niveau": 1,
+    "skills": [
+      {
+        "id": "athletisme"
+      },
+      {
+        "id": "escalade"
+      },
+      {
+        "id": "calme"
+      },
+      {
+        "id": "esquive"
+      },
+      {
+        "id": "resistance"
+      },
+      {
+        "id": "intuition"
+      },
+      {
+        "id": "savoir",
+        "spec": "region"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "bagarre"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine"
+      }
+    ],
+    "gain": {
+      "id": "discretion",
+      "spec": "urbaine"
+    },
+    "talents": [
+      {
+        "id": "chat-de-gouttiere"
+      },
+      {
+        "id": "criminel"
+      },
+      {
+        "id": "frappe-assommante"
+      },
+      {
+        "id": "fuite"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "pied-de-biche"
+      },
+      {
+        "id": "veste-de-cuir"
+      },
+      {
+        "id": "sac"
+      }
+    ],
+    "characteristics": [
+      "initiative",
+      "agilite",
+      "force-mentale"
+    ],
+    "statut": {
+      "tier": "bronze",
+      "standing": 1
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 30,
+      "note": "DSLF 028 l.17 ; LDB 08 l.3416"
+    }
+  },
+  {
+    "id": "monte-en-l-air-2",
+    "type": "careerLevels",
+    "label": "Voleur",
+    "labelF": "Voleuse",
+    "carriere": {
+      "id": "monte-en-l-air"
+    },
+    "niveau": 2,
+    "skills": [
+      {
+        "id": "crochetage"
+      },
+      {
+        "id": "escamotage"
+      },
+      {
+        "id": "evaluation"
+      },
+      {
+        "id": "ragot"
+      },
+      {
+        "id": "savoir",
+        "spec": "region"
+      },
+      {
+        "id": "signes-secrets",
+        "spec": "voleur"
+      }
+    ],
+    "talents": [
+      {
+        "id": "discret"
+      },
+      {
+        "id": "effraction"
+      },
+      {
+        "id": "mains-agiles"
+      },
+      {
+        "id": "savoir-vivre",
+        "spec": "criminels"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "outils-professionnels-voleur"
+      },
+      {
+        "id": "corde"
+      }
+    ],
+    "characteristics": [
+      "dexterite"
+    ],
+    "statut": {
+      "tier": "bronze",
+      "standing": 3
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 30,
+      "note": "DSLF 028 l.13-15 ; LDB 08 l.3428"
+    }
+  },
+  {
+    "id": "monte-en-l-air-3",
+    "type": "careerLevels",
+    "label": "Maître voleur",
+    "labelF": "Maîtresse voleuse",
+    "carriere": {
+      "id": "monte-en-l-air"
+    },
+    "niveau": 3,
+    "skills": [
+      {
+        "id": "intimidation"
+      },
+      {
+        "id": "pari"
+      },
+      {
+        "id": "projectiles",
+        "spec": "arbalete"
+      },
+      {
+        "id": "subornation"
+      }
+    ],
+    "talents": [
+      {
+        "id": "doigts-de-fee"
+      },
+      {
+        "id": "pas-de-cote"
+      },
+      {
+        "id": "identite-secrete",
+        "choix": "toutes"
+      },
+      {
+        "id": "vision-nocturne"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "arbalete-de-poing"
+      },
+      {
+        "id": "carreau",
+        "count": {
+          "fixed": 10
+        }
+      }
+    ],
+    "characteristics": [
+      "force"
+    ],
+    "statut": {
+      "tier": "bronze",
+      "standing": 5
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 30,
+      "note": "DSLF 028 l.19 ; LDB 08 l.3436"
+    }
+  },
+  {
+    "id": "monte-en-l-air-4",
+    "type": "careerLevels",
+    "label": "Cambrioleur",
+    "labelF": "Cambrioleuse",
+    "carriere": {
+      "id": "monte-en-l-air"
+    },
+    "niveau": 4,
+    "skills": [
+      {
+        "id": "charme"
+      },
+      {
+        "id": "piegeage"
+      }
+    ],
+    "talents": [
+      {
+        "id": "bonnes-jambes"
+      },
+      {
+        "id": "grimpeur"
+      },
+      {
+        "id": "nanti"
+      },
+      {
+        "id": "souplesse-feline"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "vetements",
+        "spec": "sombres"
+      },
+      {
+        "id": "grappin"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "masque"
+          },
+          {
+            "id": "echarpe",
+            "count": {
+              "fixed": 2
+            }
+          }
+        ]
+      }
+    ],
+    "characteristics": [
+      "sociabilite"
+    ],
+    "statut": {
+      "tier": "argent",
+      "standing": 3
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 30,
+      "note": "DSLF 028 l.13-15 ; LDB 08 l.3442"
+    }
+  },
+  {
+    "id": "detourneur-de-fonds-1",
+    "type": "careerLevels",
+    "label": "Rôdeur",
+    "labelF": "Rôdeuse",
+    "carriere": {
+      "id": "detourneur-de-fonds"
+    },
+    "niveau": 1,
+    "skills": [
+      {
+        "id": "subornation"
+      },
+      {
+        "id": "charme"
+      },
+      {
+        "id": "calme"
+      },
+      {
+        "id": "esquive"
+      },
+      {
+        "id": "resistance"
+      },
+      {
+        "id": "ragot"
+      },
+      {
+        "id": "marchandage"
+      },
+      {
+        "id": "intuition"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine"
+      }
+    ],
+    "gain": {
+      "id": "discretion",
+      "spec": "urbaine"
+    },
+    "talents": [
+      {
+        "id": "suborneur"
+      },
+      {
+        "id": "escroquer"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "fuite"
+      }
+    ],
+    "trappings": [
+      {
+        "pick": 1,
+        "of": [
+          {
+            "lot": [
+              {
+                "id": "pied-de-biche"
+              },
+              {
+                "id": "veste-de-cuir"
+              },
+              {
+                "id": "sac"
+              }
+            ]
+          },
+          {
+            "lot": [
+              {
+                "id": "necessaire-d-ecriture"
+              },
+              {
+                "id": "boulier"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "characteristics": [
+      "initiative",
+      "intelligence",
+      "force-mentale"
+    ],
+    "statut": {
+      "tier": "bronze",
+      "standing": 1
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 42,
+      "note": "DSLF 039 l.15-19, l.27 ; LDB 08 l.3416"
+    }
+  },
+  {
+    "id": "detourneur-de-fonds-2",
+    "type": "careerLevels",
+    "label": "Voleur",
+    "labelF": "Voleuse",
+    "carriere": {
+      "id": "detourneur-de-fonds"
+    },
+    "niveau": 2,
+    "skills": [
+      {
+        "id": "crochetage"
+      },
+      {
+        "id": "escamotage"
+      },
+      {
+        "id": "evaluation"
+      },
+      {
+        "id": "ragot"
+      },
+      {
+        "id": "savoir",
+        "spec": "region"
+      },
+      {
+        "id": "signes-secrets",
+        "spec": "voleur"
+      }
+    ],
+    "talents": [
+      {
+        "id": "baratiner"
+      },
+      {
+        "id": "numismate"
+      },
+      {
+        "id": "mains-agiles"
+      },
+      {
+        "id": "savoir-vivre",
+        "spec": "guildes"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "outils-professionnels-voleur"
+      },
+      {
+        "id": "corde"
+      }
+    ],
+    "characteristics": [
+      "dexterite"
+    ],
+    "statut": {
+      "tier": "bronze",
+      "standing": 3
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 42,
+      "note": "DSLF 039 l.21 ; LDB 08 l.3428"
+    }
+  },
+  {
+    "id": "detourneur-de-fonds-3",
+    "type": "careerLevels",
+    "label": "Maître voleur",
+    "labelF": "Maîtresse voleuse",
+    "carriere": {
+      "id": "detourneur-de-fonds"
+    },
+    "niveau": 3,
+    "skills": [
+      {
+        "id": "intimidation"
+      },
+      {
+        "id": "pari"
+      },
+      {
+        "id": "projectiles",
+        "spec": "arbalete"
+      },
+      {
+        "id": "subornation"
+      }
+    ],
+    "talents": [
+      {
+        "id": "doigts-de-fee"
+      },
+      {
+        "id": "perspicace"
+      },
+      {
+        "id": "doue-en-calcul"
+      },
+      {
+        "id": "negociateur"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "arbalete-de-poing"
+      },
+      {
+        "id": "carreau",
+        "count": {
+          "fixed": 10
+        }
+      }
+    ],
+    "characteristics": [
+      "force"
+    ],
+    "statut": {
+      "tier": "bronze",
+      "standing": 5
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 42,
+      "note": "DSLF 039 l.23 ; LDB 08 l.3436"
+    }
+  },
+  {
+    "id": "detourneur-de-fonds-4",
+    "type": "careerLevels",
+    "label": "Cambrioleur",
+    "labelF": "Cambrioleuse",
+    "carriere": {
+      "id": "detourneur-de-fonds"
+    },
+    "niveau": 4,
+    "skills": [
+      {
+        "id": "charme"
+      },
+      {
+        "id": "piegeage"
+      }
+    ],
+    "talents": [
+      {
+        "id": "chanceux"
+      },
+      {
+        "id": "menteur"
+      },
+      {
+        "id": "nanti"
+      },
+      {
+        "id": "intrigant"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "vetements",
+        "spec": "sombres"
+      },
+      {
+        "id": "grappin"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "masque"
+          },
+          {
+            "id": "echarpe",
+            "count": {
+              "fixed": 2
+            }
+          }
+        ]
+      }
+    ],
+    "characteristics": [
+      "sociabilite"
+    ],
+    "statut": {
+      "tier": "argent",
+      "standing": 3
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 42,
+      "note": "DSLF 039 l.25 ; LDB 08 l.3442"
+    }
+  },
+  {
     "id": "pretre-rodeur-1",
     "type": "careerLevels",
     "label": "Initié",
@@ -53017,6 +54618,567 @@
       "book": "deft-steps-light-fingers",
       "page": 86,
       "note": "DSLF 078 l.47"
+    }
+  },
+  {
+    "id": "pretre-de-taal-1",
+    "type": "careerLevels",
+    "label": "Initié",
+    "labelF": "Initiée",
+    "carriere": {
+      "id": "pretre-de-taal"
+    },
+    "niveau": 1,
+    "skills": [
+      {
+        "id": "athletisme"
+      },
+      {
+        "id": "emprise-sur-les-animaux"
+      },
+      {
+        "id": "calme"
+      },
+      {
+        "id": "resistance"
+      },
+      {
+        "id": "intuition"
+      },
+      {
+        "id": "savoir",
+        "spec": "theologie"
+      },
+      {
+        "id": "survie-en-exterieur"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "priere"
+      },
+      {
+        "id": "recherche"
+      }
+    ],
+    "gain": {
+      "id": "priere"
+    },
+    "talents": [
+      {
+        "id": "affable"
+      },
+      {
+        "id": "beni",
+        "spec": "taal"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "visions-sacrees"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "symbole-religieux"
+      },
+      {
+        "id": "robes"
+      }
+    ],
+    "characteristics": [
+      "endurance",
+      "agilite",
+      "force-mentale"
+    ],
+    "statut": {
+      "tier": "bronze",
+      "standing": 2
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 89,
+      "note": "DSLF 080 l.19 ; LDB 08 l.2417"
+    }
+  },
+  {
+    "id": "pretre-de-taal-2",
+    "type": "careerLevels",
+    "label": "Prêtre",
+    "labelF": "Prêtresse",
+    "carriere": {
+      "id": "pretre-de-taal"
+    },
+    "niveau": 2,
+    "skills": [
+      {
+        "id": "charme"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "divertissement",
+        "spec": "narration"
+      },
+      {
+        "id": "guerison"
+      },
+      {
+        "id": "intimidation"
+      },
+      {
+        "id": "ragot"
+      }
+    ],
+    "talents": [
+      {
+        "id": "baratiner"
+      },
+      {
+        "id": "invocation",
+        "spec": "taal"
+      },
+      {
+        "id": "studieux"
+      },
+      {
+        "id": "savoir-vivre",
+        "spec": "fideles"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "livre-religion"
+      },
+      {
+        "id": "robes",
+        "spec": "de cérémonie"
+      }
+    ],
+    "characteristics": [
+      "sociabilite"
+    ],
+    "statut": {
+      "tier": "argent",
+      "standing": 1
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 89,
+      "note": "DSLF 080 l.17-19 ; LDB 08 l.2427"
+    }
+  },
+  {
+    "id": "pretre-de-taal-3",
+    "type": "careerLevels",
+    "label": "Grand Prêtre",
+    "labelF": "Grande Prêtresse",
+    "carriere": {
+      "id": "pretre-de-taal"
+    },
+    "niveau": 3,
+    "skills": [
+      {
+        "id": "art",
+        "spec": "ecriture"
+      },
+      {
+        "id": "commandement"
+      },
+      {
+        "id": "divertissement",
+        "spec": "discours"
+      },
+      {
+        "id": "savoir",
+        "spec": "heraldique"
+      }
+    ],
+    "talents": [
+      {
+        "id": "obstine"
+      },
+      {
+        "id": "ferveur-ardente"
+      },
+      {
+        "id": "haine",
+        "choix": true
+      },
+      {
+        "id": "sens-aiguise",
+        "choix": true
+      }
+    ],
+    "trappings": [
+      {
+        "id": "robes",
+        "qualityChoice": "qualite"
+      },
+      {
+        "id": "relique",
+        "spec": "religieuse"
+      },
+      {
+        "label": "Prêtres subordonnés",
+        "nature": "personne"
+      },
+      {
+        "label": "Temple",
+        "nature": "immeuble",
+        "sorte": {
+          "id": "temple"
+        }
+      }
+    ],
+    "characteristics": [
+      "intelligence"
+    ],
+    "statut": {
+      "tier": "or",
+      "standing": 1
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 89,
+      "note": "DSLF 080 l.17-19 ; LDB 08 l.2437"
+    }
+  },
+  {
+    "id": "pretre-de-taal-4",
+    "type": "careerLevels",
+    "label": "Lecteur",
+    "labelF": "Lectrice",
+    "carriere": {
+      "id": "pretre-de-taal"
+    },
+    "niveau": 4,
+    "skills": [
+      {
+        "id": "langue",
+        "choix": true
+      },
+      {
+        "id": "savoir",
+        "spec": "politique"
+      }
+    ],
+    "talents": [
+      {
+        "id": "ame-pure"
+      },
+      {
+        "id": "grand-orateur"
+      },
+      {
+        "id": "resistance",
+        "choix": true
+      },
+      {
+        "id": "savant",
+        "spec": "theologie"
+      }
+    ],
+    "trappings": [
+      {
+        "label": "Bibliothèque (Théologie)",
+        "nature": "immeuble"
+      },
+      {
+        "label": "Grands Prêtres subordonnés",
+        "nature": "personne"
+      }
+    ],
+    "characteristics": [
+      "initiative"
+    ],
+    "statut": {
+      "tier": "or",
+      "standing": 2
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 89,
+      "note": "DSLF 080 l.17-19 ; LDB 08 l.2445"
+    }
+  },
+  {
+    "id": "nonne-du-cerf-blanc-1",
+    "type": "careerLevels",
+    "label": "Novice (Nonne)",
+    "carriere": {
+      "id": "nonne-du-cerf-blanc"
+    },
+    "niveau": 1,
+    "skills": [
+      {
+        "id": "art",
+        "spec": "calligraphie"
+      },
+      {
+        "id": "emprise-sur-les-animaux"
+      },
+      {
+        "id": "calme"
+      },
+      {
+        "id": "resistance"
+      },
+      {
+        "id": "divertissement",
+        "spec": "narration"
+      },
+      {
+        "id": "ragot"
+      },
+      {
+        "id": "guerison"
+      },
+      {
+        "id": "savoir",
+        "spec": "theologie"
+      },
+      {
+        "id": "survie-en-exterieur"
+      },
+      {
+        "id": "priere"
+      }
+    ],
+    "gain": {
+      "id": "savoir",
+      "spec": "theologie"
+    },
+    "talents": [
+      {
+        "id": "brouet"
+      },
+      {
+        "id": "beni",
+        "spec": "taal"
+      },
+      {
+        "id": "faire-la-manche"
+      },
+      {
+        "id": "lire-ecrire"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "robes"
+      },
+      {
+        "id": "symbole-religieux"
+      }
+    ],
+    "characteristics": [
+      "dexterite",
+      "intelligence",
+      "sociabilite"
+    ],
+    "statut": {
+      "tier": "bronze",
+      "standing": 1
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 89,
+      "note": "DSLF 080 l.41 ; LDB 08 l.2350"
+    }
+  },
+  {
+    "id": "nonne-du-cerf-blanc-2",
+    "type": "careerLevels",
+    "label": "Nonne",
+    "carriere": {
+      "id": "nonne-du-cerf-blanc"
+    },
+    "niveau": 2,
+    "skills": [
+      {
+        "id": "charme"
+      },
+      {
+        "id": "corps-a-corps",
+        "choix": true
+      },
+      {
+        "id": "metier",
+        "spec": "brasseur"
+      },
+      {
+        "id": "metier",
+        "spec": "herboriste"
+      },
+      {
+        "id": "metier",
+        "spec": "vigneron"
+      },
+      {
+        "id": "recherche"
+      }
+    ],
+    "talents": [
+      {
+        "id": "invocation",
+        "spec": "taal"
+      },
+      {
+        "id": "pansement-de-fortune"
+      },
+      {
+        "id": "savoir-vivre",
+        "spec": "fideles"
+      },
+      {
+        "id": "visions-sacrees"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "livre-religion"
+      },
+      {
+        "id": "relique"
+      },
+      {
+        "id": "outils-professionnels",
+        "spec": "au choix"
+      }
+    ],
+    "characteristics": [
+      "force-mentale"
+    ],
+    "statut": {
+      "tier": "bronze",
+      "standing": 4
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 89,
+      "note": "DSLF 080 l.35-39 ; LDB 08 l.2360"
+    }
+  },
+  {
+    "id": "nonne-du-cerf-blanc-3",
+    "type": "careerLevels",
+    "label": "Abbesse",
+    "carriere": {
+      "id": "nonne-du-cerf-blanc"
+    },
+    "niveau": 3,
+    "skills": [
+      {
+        "id": "commandement"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "savoir",
+        "spec": "politique"
+      },
+      {
+        "id": "savoir",
+        "spec": "region"
+      }
+    ],
+    "talents": [
+      {
+        "id": "coeur-vaillant"
+      },
+      {
+        "id": "resistance",
+        "choix": true
+      },
+      {
+        "id": "robuste"
+      },
+      {
+        "id": "savant",
+        "spec": "theologie"
+      }
+    ],
+    "trappings": [
+      {
+        "label": "Abbaye",
+        "nature": "immeuble",
+        "sorte": {
+          "id": "temple"
+        }
+      },
+      {
+        "label": "Bibliothèque (Théologie)",
+        "nature": "immeuble"
+      }
+    ],
+    "characteristics": [
+      "initiative"
+    ],
+    "statut": {
+      "tier": "argent",
+      "standing": 2
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 89,
+      "note": "DSLF 080 l.35-39 ; LDB 08 l.2368"
+    }
+  },
+  {
+    "id": "nonne-du-cerf-blanc-4",
+    "type": "careerLevels",
+    "label": "Prieure Générale",
+    "carriere": {
+      "id": "nonne-du-cerf-blanc"
+    },
+    "niveau": 4,
+    "skills": [
+      {
+        "id": "langue",
+        "choix": true
+      },
+      {
+        "id": "savoir",
+        "choix": true
+      }
+    ],
+    "talents": [
+      {
+        "id": "ame-pure"
+      },
+      {
+        "id": "obstine"
+      },
+      {
+        "id": "presence-imposante"
+      },
+      {
+        "id": "volonte-de-fer"
+      }
+    ],
+    "trappings": [
+      {
+        "label": "Ordre religieux",
+        "nature": "personne"
+      }
+    ],
+    "characteristics": [
+      "endurance"
+    ],
+    "statut": {
+      "tier": "argent",
+      "standing": 5
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 89,
+      "note": "DSLF 080 l.35-39 ; LDB 08 l.2380"
     }
   },
   {

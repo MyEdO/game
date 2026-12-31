@@ -90,8 +90,8 @@ export const preparationDObjetSchema = nommerChamps(z.strictObject({
 const effetsDeLaLectureSchema = flowDeConsommableSchema.optional();
 const metaDesEffetsDeLaLecture = { effects: { label: 'Effets à l’usage réussi' } };
 /** Le Sort que lance un objet : lu par un Test de Langue (parchemin), ou lancé `sansTest` (anneau de sort), celui de sa fiche
- *  (`spell`) ou de sa spécialisation ; ou les runes d'une famille, frappées sur l'objet posé. ADE II 21 l.416-420, l.457-465 ;
- *  VDM 74 l.9-15 ; SHP 06 l.23 ; DPG 34 l.441-443 */
+ *  (`spell`, ou l'un de ses `spells`) ou de sa spécialisation, d'un seul `domain` s'il en nomme un ; ou les runes d'une famille, frappées sur l'objet posé. ADE II 21 l.416-420, l.457-465 ;
+ *  VDM 74 l.9-15 ; SHP 06 l.23 ; DPG 34 l.441-443 ; LRCC 21 l.334, l.342 */
 export const lectureDeSortSchema = z.union([variante('Lu par un Test', nommerChamps(z.strictObject({
   talent: ref('talent'),
   langue: specDe('skill', 'langue'),
@@ -107,12 +107,16 @@ export const lectureDeSortSchema = z.union([variante('Lu par un Test', nommerCha
 })), variante('Lancé sans Test', nommerChamps(z.strictObject({
   sansTest: z.literal(true),
   spell: ref('spell').optional(),
+  spells: refs('spell', { min: 1 }).optional(),
+  domain: ref('domain').optional(),
   when: conditionDeLectureSchema.optional(),
   imparfaite: enumNomme({ mineure: 'Mineure' }).optional(),
   effects: effetsDeLaLectureSchema,
 }), {
   sansTest: { label: 'Sans Test', hint: 'Le Sort part à +0 DR' },
   spell: { label: 'Sort de l’objet', hint: 'Sans lui, le Sort est la spécialisation de l’exemplaire' },
+  spells: { label: 'Sorts de l’objet', hint: 'Le lecteur choisit l’un d’eux, et la recharge de l’objet se compte pour chacun' },
+  domain: { label: 'Domaine', hint: 'Le seul dont l’exemplaire porte un Sort' },
   when: { label: 'Condition de l’usage', hint: 'Hors d’elle, l’objet ne lance rien' },
   imparfaite: { label: 'Incantation Imparfaite à chaque usage' },
   ...metaDesEffetsDeLaLecture,

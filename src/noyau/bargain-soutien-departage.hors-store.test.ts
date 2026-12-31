@@ -278,7 +278,7 @@ describe('C1 — les joueurs retiennent les marchandeurs du billet : le plus for
     tuneSkill(greta, 'marchandage', 30);
     expect(greta.skills.find((x) => x.id === 'marchandage')!.advances).toBeGreaterThan(0);
     set({ party: [aldric, greta], scene, battle: null, journal: [], pendingCascade: null } as never);
-    ouvrirMarchandage(get, set, { kind: 'billet', routeId: 'r', vehicule: 'diligence', depuis: 'A', titre: fixtureText('Billet') }, { label: fixtureText('Vendeur'), valeur: 40 }, get().party);
+    ouvrirMarchandage(get, set, { kind: 'billet', compagnie: get().compagnieDuGroupe, routeId: 'r', vehicule: 'diligence', depuis: 'A', titre: fixtureText('Billet') }, { label: fixtureText('Vendeur'), valeur: 40 }, get().party);
     return { aldric, greta, etape: () => etapeCourante(get) };
   }
 
@@ -294,7 +294,7 @@ describe('C1 — les joueurs retiennent les marchandeurs du billet : le plus for
     get().jetRegler('cascade', 'issue', 'refuser', etape().id);
     banc.reprendreLesEnAttente();
     expect(get().pendingCascade).toBeNull();
-    expect(get().marchandagesDeBillet[cleDeBillet('r', 'diligence', 'A')]).toEqual({ won: false, drNet: 0, negotiator: false });
+    expect(get().compagnies.find((c) => c.id === get().compagnieDuGroupe)?.marchandagesDeBillet?.[cleDeBillet('r', 'diligence', 'A')]).toEqual({ won: false, drNet: 0, negotiator: false });
   });
 
   it('Greta retenue seule : elle jette, sans Soutien', () => {

@@ -30,6 +30,8 @@ import { emptyScene } from './monde/sceneNeuve';
 
 const [DEPART, ARRIVEE, REGION] = [lieuDeTest('depart'), lieuDeTest('arrivee'), regionDeTest('pays')];
 const BOURSE = 5000;
+/** Les Rounds au bout desquels le groupe renonce à ce qui lui résiste. */
+const ESSAIS = 20;
 /** Une table de rencontre de fixture que nul profil ne tire. */
 const [RENVOI, AU_CHOIX] = ['renvoi-de-fixture', 'choix-de-fixture'].map((id) => idDeFixtureSousCatalogue('table', id, undefined, catalogueDeTest({})));
 let banc: Banc;
@@ -71,7 +73,7 @@ function catalogueALaRencontre(consequence: Flow, { arrivee, etapes = true, finD
 
 /** `puis` : le catalogue du trajet dès sa deuxième Étape ouverte. */
 interface Trajet { catalogue: Catalogue; puis?: Catalogue; groupe?: Combatant[]; km?: number; etapes?: number; bourg?: boolean; option?: 'premiere' | 'derniere'; de?: number }
-/** Joue le trajet du départ au lieu d'arrivée, chaque Test au dé `de`, chaque choix à sa `option` ; rend les options des choix
+/** Joue le trajet du départ au lieu d'arrivée, chaque Test au dé `de`, chaque choix à sa `option`, ce qui résiste à `ESSAIS` Rounds abandonné ; rend les options des choix
  *  offerts. */
 function voyager({ catalogue, puis, groupe = [heros('anna'), heros('bert')], km = 20, etapes = 1, bourg, option = 'premiere', de = 5 }: Trajet): string[] {
   banc.recomposer(catalogue);
@@ -93,7 +95,9 @@ function voyager({ catalogue, puis, groupe = [heros('anna'), heros('bert')], km 
   get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
   for (let i = 0; i < 300 && (get().travelPlan || get().pendingCascade); i++) {
     if (puis && (get().travelPlan?.etapesOuvertes ?? 0) > 1 && get().catalogue !== puis) banc.recomposer(puis);
-    if (get().pendingCascade) {
+    const etape = get().pendingCascade?.participants[get().pendingCascade!.cursor];
+    if (etape?.annulable && Number(/-(\d+)$/.exec(etape.id)?.[1]) > ESSAIS) get().jetAnnuler('cascade');
+    else if (get().pendingCascade) {
       avanceEtapeCascade(get, (e) => (e.table || e.de ? undefined : de), (e) => {
         const cles = (e.options ?? []).map((o) => o.key);
         choix.push(cles.join('|'));

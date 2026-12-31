@@ -2,6 +2,7 @@
  * Les bombes larguées d'un appareil en vol : les cases admises, la Portée en hauteur, la Dispersion d'un raté, le rebond
  * d'une bombe vengeresse, le stock, l'IA. DPG 27 l.109-117 ; DPG 29 l.54, l.56, l.66 ; #7421
  */
+import { personnagesDeScene } from './monde/acteurDeScene';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { engage } from '../engine/engagement';
@@ -58,7 +59,7 @@ function lancer({ vehicule = 'gyrocoptere', altitude = 60, camp = 'groupe', post
   SIENS = siens.map((_, i) => `enemy-e-${premier + cibles.length + i}`);
   const scene = avecRencontres(arena({ id: 'champ', label: 'Champ', w: 80, h: 30, heroStart: dehors }), [{
     id: 'e', enemies: [
-      { vehicule: { id: vehicule }, label: 'Appareil', pos: { x: 40, y: 10 }, facing: 'E', camp, crewIds: equipage, ...(altitude ? { altitude } : {}), ...(postes ? { postes } : {}) },
+      { vehicule: { id: vehicule }, label: 'Appareil', pos: { x: 40, y: 10 }, facing: 'E', camp, equipage: personnagesDeScene(...equipage), ...(altitude ? { altitude } : {}), ...(postes ? { postes } : {}) },
       ...equipage.map(() => corps({ x: 40, y: 10 }, camp, { station: { id: 'pont' } })),
       ...cibles.map((p) => corps(p, autre)), ...siens.map((p) => corps(p, camp)),
     ] as never,
@@ -70,7 +71,7 @@ function lancer({ vehicule = 'gyrocoptere', altitude = 60, camp = 'groupe', post
   banc.abandonner();
 }
 const aLui = (id: string): void => donnerUnTourNeuf(banc, id, { movedPreAction: false });
-const seul = (engin: string, ammo: object, chef = PILOTE): object[] => [{ engin: { id: engin }, crewIds: [chef], munitions: ammo }];
+const seul = (engin: string, ammo: object, chef = PILOTE): object[] => [{ engin: { id: engin }, servants: personnagesDeScene(chef), munitions: ammo }];
 const VENGE = { vehicule: 'gyrobombardier', postes: seul(VENGERESSES, { 'bombe-vengeresse': 8 }) };
 const ratelierEventuel = () => lu(COQUE).postes?.find((p) => p.item.trappingId === AERIENNES || p.item.trappingId === VENGERESSES);
 const ratelier = () => ratelierEventuel()!;
@@ -309,7 +310,7 @@ describe('l’IA largue (DPG 27 l.115 ; DPG 29 l.56)', () => {
   });
 
   it('les bombes épuisées, elle revient à sa pièce', () => {
-    lancer({ camp: 'ennemis', altitude: 15, postes: [...seul(AERIENNES, {}), { engin: { id: 'crepiteuse' }, crewIds: [PILOTE] }], cibles: [{ x: 50, y: 10 }] });
+    lancer({ camp: 'ennemis', altitude: 15, postes: [...seul(AERIENNES, {}), { engin: { id: 'crepiteuse' }, servants: personnagesDeScene(PILOTE) }], cibles: [{ x: 50, y: 10 }] });
     aLui(PILOTE);
     tour();
     expect([stock(), lu(COQUE).postes![1].loaded]).toEqual([0, false]);
@@ -328,7 +329,7 @@ const repondre = (cle: 'renoncer' | 'persister'): void => {
 const piecesDe = (id: string) => availableAttacks(g().scene, lu(id), g().battle!, g().catalogue);
 
 describe('les commandements d’un dieu à bord (LDB 40 l.25-31)', () => {
-  const CREPITEUSE = { postes: [{ engin: { id: 'crepiteuse' }, crewIds: [PILOTE] }, ...seul(AERIENNES, { 'bombe-aerienne': 4 })] };
+  const CREPITEUSE = { postes: [{ engin: { id: 'crepiteuse' }, servants: personnagesDeScene(PILOTE) }, ...seul(AERIENNES, { 'bombe-aerienne': 4 })] };
   const tenue = () => lu(PILOTE).mannedPoste?.item.trappingId;
 
   it('le largage : qui la bombe prendrait passe la porte ; renoncer garde le placeur, persister l’ouvre', () => {
@@ -375,7 +376,7 @@ describe('les commandements d’un dieu à bord (LDB 40 l.25-31)', () => {
   });
 
   it.each([['sigmar', 'crepiteuse'], ['shallya', AERIENNES]])('l’IA d’un prêtre de %s, ses bombes épuisées, tient : %s', (dieu, piece) => {
-    lancer({ camp: 'ennemis', altitude: 15, postes: [{ engin: { id: 'crepiteuse' }, crewIds: [PILOTE] }, ...seul(AERIENNES, {})], cibles: [{ x: 50, y: 10 }] });
+    lancer({ camp: 'ennemis', altitude: 15, postes: [{ engin: { id: 'crepiteuse' }, servants: personnagesDeScene(PILOTE) }, ...seul(AERIENNES, {})], cibles: [{ x: 50, y: 10 }] });
     consacrer(PILOTE, dieu);
     aLui(PILOTE);
     tourDeLIA();

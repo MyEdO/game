@@ -1,6 +1,7 @@
 /** L'artillerie naine au combat : le pointage du canon Tonnerre, le tir surchargé du canon à flammes, la table des
  *  Incidents de Tir ; la portée d'une pièce et l'Incident de Tir d'une bordée. DPG 24 l.9, l.19 ; DPG 27 l.11-18, l.38, l.42,
  *  l.54, l.133 ; LDB 62 l.196-204 ; MDG 57 l.45-59, MDG 58 l.29 ; MDG 72 l.34, MDG 73 l.73 */
+import { idsDesActeurs, personnagesDeScene } from './monde/acteurDeScene';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { findTrappingById } from '../data';
 import { resolveVolley } from '../engine/volley';
@@ -52,7 +53,7 @@ let banc: Banc;
 function servir(engin: string, catalogue: Catalogue = catalogueDuBanc(), distance = 10) {
   banc = ouvrirLeBanc({ catalogue });
   const servants = ['chef', 's1', 's2', 's3', 's4'];
-  const poste = hydratePoste({ engin: { id: engin }, crewIds: servants, munitions: { 'boulet-et-poudre': 5 }, selectedAmmo: { id: 'boulet-et-poudre' } }, 'piece', catalogue);
+  const poste = { ...hydratePoste({ engin: { id: engin }, munitions: { 'boulet-et-poudre': 5 }, selectedAmmo: { id: 'boulet-et-poudre' } }, 'piece', catalogue), crewIds: servants };
   const equipe = servants.map((id, i) => membre(id, i === 0 ? 'groupe' : 'neutre', 5 - i));
   const affut = combattantDeTest({ id: 'affut', label: 'Affût', camp: 'neutre', pos: { x: 5, y: 6 }, conditions: [], weapons: [], inert: true, wounds: blessuresDeBase(0), advantage: elanFixe(0), postes: [poste] });
   const cible = membre('cible', 'ennemis', 5 + distance);
@@ -289,7 +290,7 @@ const marin = (id: string, camp: Combatant['camp'], x: number): Combatant => mem
 const coque = (id: string, over: Partial<Combatant>): Combatant => combattantDeTest({
   id, label: id, bodyShape: 'vehicule', creatureId: 'cogue', wounds: blessuresDeBase(400), characteristics: { endurance: 40 }, ...over });
 const briseur = (over: Partial<AuthoredShipPoste> = {}): AuthoredShipPoste => ({
-  engin: { id: 'canon-briseur' }, side: 'tribord', crewIds: ['chef', 'aide'], munitions: { 'boulet-et-poudre': 5, 'mitraille-et-poudre': 5 }, ...over } as AuthoredShipPoste);
+  engin: { id: 'canon-briseur' }, side: 'tribord', servants: personnagesDeScene('chef', 'aide'), munitions: { 'boulet-et-poudre': 5, 'mitraille-et-poudre': 5 }, ...over } as AuthoredShipPoste);
 
 interface Monture { postes: AuthoredShipPoste[]; cases: number; metres?: number; camp?: 'groupe' | 'ennemis' }
 /** La nef et ses pièces au travers d'une cible à `cases` cases de `metres` mètres. */
@@ -297,7 +298,7 @@ function monter({ postes, cases, metres = 2, camp = 'groupe' }: Monture): void {
   const cat = g().catalogue;
   const equipage = ['chef', 'aide', 'mousse'];
   const marins = equipage.map((id) => marin(id, camp, 5));
-  const nef = coque('nef', { camp, crewIds: equipage, pos: { x: 5, y: 5 }, postes: postes.map((p, i) => hydratePoste(p, `nef-poste-${i}`, cat)) });
+  const nef = coque('nef', { camp, crewIds: equipage, pos: { x: 5, y: 5 }, postes: postes.map((p, i) => ({ ...hydratePoste(p, `nef-poste-${i}`, cat), crewIds: idsDesActeurs([], p.servants) })) });
   const cible = coque('cible', { camp: camp === 'groupe' ? 'ennemis' : 'groupe', pos: { x: 5 + cases, y: 5 }, crewIds: ['vigie'] });
   for (const poste of nef.postes!) { const chef = marins.find((m) => m.id === poste.crewIds?.[0]); if (chef) serveChef(chef, poste, cat); }
   banc.setState({
@@ -314,7 +315,7 @@ describe('portée d’une pièce : celle de la munition qu’elle porte (LDB 62 
 
   it.each([
     ['servie', servie, 2],
-    ['à l’équipage abstrait', servie.map((p) => ({ ...p, crewIds: [] })), 4],
+    ['à l’équipage abstrait', servie.map((p) => ({ ...p, servants: [] })), 4],
   ])('mitraille, pièce %s : 44 m portent, 48 m se refusent à l’offre, au geste et à l’IA', (_cas, postes, metres) => {
     monter({ postes, metres, cases: 44 / metres });
     expect([survolRefuse(), refusDuGeste()]).toEqual([expect.objectContaining({ kind: 'ok' }), null]);
@@ -338,7 +339,7 @@ describe('portée d’une pièce : celle de la munition qu’elle porte (LDB 62 
   });
 
   it('dans la volée, la pièce hors de sa bande ne tire pas et ne se décharge pas', () => {
-    monter({ postes: [briseur(), briseur({ crewIds: ['mousse'], selectedAmmo: { id: 'mitraille-et-poudre' } })], cases: 30 });
+    monter({ postes: [briseur(), briseur({ servants: personnagesDeScene('mousse'), selectedAmmo: { id: 'mitraille-et-poudre' } })], cases: 30 });
     expect(bordeeDeLIA(banc, de('nef'), 'cible')).toBe(true);
     expect(pieces().map((p) => p.loaded)).toEqual([false, true]);
   });
@@ -365,7 +366,7 @@ describe('bordée ratée : chaque pièce lit son Incident sur son d100 (MDG 73 l
   }
 
   it('deux pièces, 33 et 34 : la première seule s’enraye', () => {
-    monter({ postes: [briseur(), briseur({ crewIds: ['mousse'] })], cases: 30 });
+    monter({ postes: [briseur(), briseur({ servants: personnagesDeScene('mousse') })], cases: 30 });
     volee([33, 34]); joues(incident(1, 2));
     expect(pieces().map((p: WeaponLoadState) => p.degagement)).toEqual([2, undefined]);
   });
@@ -377,7 +378,7 @@ describe('bordée ratée : chaque pièce lit son Incident sur son d100 (MDG 73 l
   });
 
   it('équipage abstrait : l’explosion touche l’équipage exposé jusqu’à l’effectif de la pièce, et la détruit', () => {
-    monter({ postes: [briseur({ crewIds: [] })], cases: 15, metres: 4 });
+    monter({ postes: [briseur({ servants: [] })], cases: 15, metres: 4 });
     volee([33], { merScale: true }); joues(incident(100));
     expect([perdues('chef'), perdues('aide'), perdues('mousse'), !!pieces()[0].item.destroyed], '12 + 9 − BE 3').toEqual([18, 18, 0, true]);
   });
@@ -394,7 +395,7 @@ describe('bordée ratée : chaque pièce lit son Incident sur son d100 (MDG 73 l
   });
 
   it('deux pièces ratées : l’une après l’autre, la partie rechargée au milieu de la première grappe', () => {
-    monter({ postes: [briseur(), briseur({ crewIds: ['mousse'] })], cases: 30 });
+    monter({ postes: [briseur(), briseur({ servants: personnagesDeScene('mousse') })], cases: 30 });
     expect(volee([33, 55])).toBe(true);
     draineEtapes(banc.getState, 1, incident(1, 3));
     const texte = sauverLeBanc(banc);

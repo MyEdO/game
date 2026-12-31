@@ -40,6 +40,7 @@ import { createHero } from '../engine/character';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import { testOuvert } from './testDeScene.testkit';
+import { viseLaClasse } from './verdictsDInterlude/tirage';
 
 const CATALOGUE = catalogueDuBanc();
 const entree = (op: Parameters<typeof offreALOp>[1], forme: (a: ActivityDef) => boolean = () => true): ActivityDef => {
@@ -225,6 +226,15 @@ describe('l’identité d’emprunt', () => {
     const h = { ...de(ouvert()), careerLevel: 2, talents: [{ talentId: TALENT, spec: carriere, times: 1 }] };
     const attendu = levelsForCareer(carriere, CATALOGUE).find((l) => l.niveau === 2)!.statut;
     expect([identitesDEmprunt(h, [], CATALOGUE), identitesDEmprunt({ ...h, talents: [] }, [], CATALOGUE)]).toEqual([[attendu], []]);
+  });
+
+  it('la couverture de sa Carrière prête son Statut partout, et sa Classe aux Événements tant qu’il ne fréquente pas les criminels (DSLF 039 l.29, l.39)', () => {
+    const couvert = garanti(collectionDuCatalogue('careers', CATALOGUE).find((c) => c.couverture), 'couverture', 'carrière');
+    const { statut: honnete, class: classe, sauf } = couvert.couverture!;
+    const h = { ...de(ouvert({ carriere: couvert.id })), talents: [] };
+    const vus = (qui: Combatant) => [couvert.class.id, classe.id].map((id) => viseLaClasse({ classes: [id] }, qui, CATALOGUE));
+    expect(identitesDEmprunt(h, [], CATALOGUE)).toEqual([honnete]);
+    expect([vus(h), ...sauf.map((t) => vus({ ...h, talents: [{ talentId: t.id, spec: t.spec, times: 1 }] }))]).toEqual([[false, true], ...sauf.map(() => [true, false])]);
   });
 
   it('établie, elle vaut dans les sous-régions de la sienne', () => {

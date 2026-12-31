@@ -18,11 +18,10 @@ import type { RangeeDeTirage } from './faitsDOp';
 import { slBonus } from './formule';
 import { itemLabel } from './items/don';
 import { weaponFromItem } from './items/lots';
-import { deLaNatureVisee } from './items/usure';
 import { estMagique, hasQuality, isUnbreakable } from './qualities/dispatch';
 import type { Combatant } from './types';
 import { groupeAPoudre } from './weaponGroup';
-import { enMetal } from './items/inventaire';
+import { deLaNatureVisee, enMetal } from './items/inventaire';
 
 /** Une entrée proposée. */
 export interface Entree { id: string; label: string }

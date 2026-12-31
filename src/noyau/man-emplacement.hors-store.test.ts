@@ -86,7 +86,7 @@ const mkEmplacement = (poste: ShipPoste, pos = { x: 5, y: 5 }): Combatant =>
     bodyShape: 'engin', characteristics: { ...CHARS(0), endurance: 50 }, inert: true, wounds: blessuresDeBase(35), advantage: elanFixe(0), postes: [poste] });
 
 const mkPoste = (engineId: string, crewIds: string[] = [], side?: FireArc): ShipPoste =>
-  hydratePoste({ engin: { id: engineId }, crewIds, side }, idsDeTest('it'));
+  ({ ...hydratePoste({ engin: { id: engineId }, side }, idsDeTest('it')), crewIds });
 
 const groundScene = (): Scene =>
   ({ id: 's', name: 's', dimensions: { w: 40, h: 40 }, ambiance: 'jour', metresPerTile: 2,

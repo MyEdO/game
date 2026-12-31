@@ -207,6 +207,8 @@ export type RaisonSansObjet =
   | { op: 'jauge'; jauge: string; cause: 'nonTenue' }
   /** La route n'a aucune rencontre d'embuscade. */
   | { op: 'embuscadeDeRoute' }
+  /** L'embuscade qui n'a pas eu lieu ne laisse aucune victoire. */
+  | { op: 'aLaVictoireEnRoute' }
   /** Le navire n'est à quai dans aucun port, ou la carte n'en montre aucun autre. MDG 79 l.171-181 */
   | { op: 'marcheDuPort'; cause: 'horsPort' | 'sansAutrePort' }
   /** Le péril `peril` évité par le modificateur du navire `evitePar` (sans id, `engine/seaVoyage.ts`). MDG 79 l.92 */
@@ -542,7 +544,7 @@ export function passifPose<O extends GameOp>(op: O, c: Combatant, cat: Catalogue
 export function ecritsOublies(c: Combatant, o: Oubli, ctx: Pick<OpsCtx, 'sortDuContrecoup' | 'catalogue' | 'resolveTrapping'>): ItemInstance[] {
   const sort = o.spell?.id ?? ctx.sortDuContrecoup;
   const cat = catalogueDu(ctx);
-  return o.ecrits ? parcheminsDe(c, ctx.resolveTrapping ?? ((id) => entreeDe('trappings', id, cat))).flatMap((p) => (p.sort === sort ? [p.item] : [])) : [];
+  return o.ecrits ? parcheminsDe(c, ctx.resolveTrapping ?? ((id) => entreeDe('trappings', id, cat))).flatMap((p) => (p.sort === sort && !p.recueil ? [p.item] : [])) : [];
 }
 
 /** Le Talent de `c` qui ouvre le Sort du contrecoup (`OpsCtx.sortDuContrecoup`). CRB 070 l.193 */

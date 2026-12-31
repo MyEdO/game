@@ -257,7 +257,7 @@ describe('dissiper par la Résistance à la Magie (DPG 21 l.139 ; DPG 34 l.219-2
 describe('runes d’ingénierie à usage compté (DPG 34 l.383, l.437)', () => {
   /** Le chef de pièce d'une baliste gravée des `runes`, sa cible à quatre cases. */
   const piece = (...runes: string[]): { chef: Combatant; cible: Combatant; arme: Weapon; objet: ItemInstance } => {
-    const poste = hydratePoste({ engin: { id: 'baliste' }, side: 'tribord', crewIds: ['h'] }, 'poste', catalogueDuBanc());
+    const poste = { ...hydratePoste({ engin: { id: 'baliste' }, side: 'tribord' }, 'poste', catalogueDuBanc()), crewIds: ['h'] };
     const objet = { ...poste.item, qualities: [...poste.item.qualities, ...runes.map((id) => ({ id }))] };
     const chef = combattantDeTest({ id: 'h', camp: 'groupe', pos: { x: 0, y: 0 }, characteristics: { 'capacite-de-tir': 30 }, wounds: blessuresDeBase(20), mannedPoste: { ...poste, item: objet } });
     recomputeLoadout(chef);

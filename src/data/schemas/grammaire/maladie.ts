@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { metaDesChamps, nommerChamps, nommerNoeud } from './meta';
 import { delaiDeMaladieSchema } from './valeurs/des';
 import { ecartsDuDeDeLaTable, plageSchema, critTableSchema } from './valeurs/plages';
-import { enumNomme, symptomSeveritySchema } from './valeurs/enums';
+import { enumNomme, organeSchema, symptomSeveritySchema } from './valeurs/enums';
 import { difficultySchema } from './valeurs/difficulte';
 import { tableTiree } from './document';
 import { idDe, ref, refs } from './ref';
@@ -62,6 +62,7 @@ export const diseaseSymptomSchema = nommerChamps(z.strictObject({
   gravite: symptomSeveritySchema.optional(),
   difficulty: difficultySchema.optional(),
   spec: z.string().optional(),
+  organe: organeSchema.optional(),
   /** Lustria 79 l.105 */
   localisation: critTableSchema.optional(),
   /** LSS 61 l.109 */
@@ -71,6 +72,7 @@ export const diseaseSymptomSchema = nommerChamps(z.strictObject({
   gravite: { label: 'gravité' },
   difficulty: { label: 'difficulté' },
   spec: { label: 'spécialisation' },
+  organe: { label: 'organe atteint' },
   localisation: { label: 'Localisation imposée' },
   epargne: { label: 'Épargne', hint: 'Le porteur qui répond à cette Condition ne subit pas ce symptôme' },
 });

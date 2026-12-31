@@ -696,9 +696,9 @@ export function milieuxDe(carte: Pick<WorldMap, 'regions'> | null | undefined, r
 }
 
 /** La valeur des rencontres de la région `region` : celle de la région la plus interne de sa lignée qui en déclare,
- *  `undefined` sans. MyEdO/game#7502 */
-export function valeurDesRencontresDe(carte: Pick<WorldMap, 'regions'> | null | undefined, region: Region | undefined): number | undefined {
-  return lignee(carte, region).find((r) => r.valeurDesRencontres !== undefined)?.valeurDesRencontres;
+ *  sinon celle de la carte (`WorldMapParams`), `undefined` sans. MyEdO/game#7502 ; MyEdO/game#7134 */
+export function valeurDesRencontresDe(carte: Pick<WorldMap, 'regions' | 'params'> | null | undefined, region: Region | undefined): number | undefined {
+  return lignee(carte, region).find((r) => r.valeurDesRencontres !== undefined)?.valeurDesRencontres ?? carte?.params?.valeurDesRencontres;
 }
 
 /** `ou` est-il en ville sur la carte `carte` : les milieux de sa région (`regionDe`, `milieuxDe`) sont tous la ville ou

@@ -3,6 +3,7 @@
  * l'atteint. Joué par les gestes du noyau, sur deux engins et deux pièces de fixture.
  * EW 16 l.11-31 ; EW 19 l.3-16 ; #7491
  */
+import { emplacementsDuGroupe, personnagesDeScene } from './monde/acteurDeScene';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { poserLEtat } from '../engine/poseDesEtats';
@@ -91,8 +92,8 @@ interface Mise { heros?: (string | undefined)[]; pieces?: Piece[]; type?: string
 function lancer(n: number, { heros = [undefined], pieces = [{ prix: 4 }], type = 'blinde-de-test', camp = 'groupe', gens = [], adversaire = [16, 10] }: Mise = {}): void {
   const party = heros.map((station, i) => ({ ...heroDuDuel(), id: `h${i}` as never, label: `H${i}`, skills: [...heroDuDuel().skills, { id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 20 }], ...(station ? { station } : {}) })) as Combatant[];
   banc.setState({ party });
-  const aBord = [...(camp === 'groupe' ? party.filter((h) => h.station).map((h) => h.id as string) : []), ...gens.filter((x) => 'station' in x).map((x) => x.id)];
-  const char = { id: 'char', kind: 'personnage', vehicule: { id: type }, pos: { x: 5, y: 10 }, facing: 'E', crewIds: aBord, postes: pieces.map(arme) } as unknown as SceneEntity;
+  const aBord = [...(camp === 'groupe' ? emplacementsDuGroupe(...party.flatMap((h, i) => (h.station ? [i + 1] : []))) : []), ...personnagesDeScene(...gens.filter((x) => 'station' in x).map((x) => x.id))];
+  const char = { id: 'char', kind: 'personnage', vehicule: { id: type }, pos: { x: 5, y: 10 }, facing: 'E', equipage: aBord, postes: pieces.map(arme) } as unknown as SceneEntity;
   const cote = camp === 'groupe' ? { camp: 'groupe' as const } : {};
   g().lancerLaScene(buildScene({
     id: 's', label: 'S', size: [40, 24], terrain: 'herbe', heroStart: { x: 3, y: 10 }, entities: [char, homme('adversaire', ...adversaire), ...gens],

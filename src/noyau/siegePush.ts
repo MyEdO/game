@@ -10,6 +10,7 @@ import { exposedCrew } from '../engine/shipCritical';
 import { distanceDeContact, footprintN, footprintTiles } from './monde/footprint';
 import { corpsEnPlace, moveEnv } from './monde/combatGeometry';
 import {
+  footFits,
   reachable,
   tileKey,
   tileFromKey,
@@ -17,7 +18,7 @@ import {
   walkComponentsFrom,
   porteeFiltree,
 } from './monde/path';
-import { isWalkable, type Scene } from './monde/scene';
+import type { Scene } from './monde/scene';
 import { planifierTranslationFormation, posteDeLaBataille } from './monde/shipPostes';
 import { decalage } from './translationDeLaScene';
 import { campOf } from '../engine/relations';
@@ -80,16 +81,6 @@ export function pushSlot(active: Combatant, combatants: Combatant[], cat: Catalo
   return { show, undercrew: show && !pushCrewOk(poste!, w!, combatants, cat) };
 }
 
-/** L'empreinte N×N de `hull` ancrée en (x,y) tient-elle (praticable, hors `blocked`) ? Réplique locale de
- *  `footFits` (path.ts, non exportée) — même convention de clé (`tileKey`). PUR. */
-function hullFootFits(scene: Scene, x: number, y: number, n: number, blocked: Set<string>): boolean {
-  for (let dy = 0; dy < n; dy++)
-    for (let dx = 0; dx < n; dx++) {
-      if (!isWalkable(scene, x + dx, y + dy) || blocked.has(tileKey(x + dx, y + dy, 0))) return false;
-    }
-  return true;
-}
-
 /**
  * Cases de POUSSÉE atteignables (#210 : formation à empreinte RÉELLE, ≥1 sur le bélier ADE II) — le CHEF se
  * déplace en 1×1 (lui-même), mais une destination n'est retenue que si l'EMPREINTE DE L'ENGIN
@@ -117,12 +108,11 @@ export function pushReachable(battle: BattleState, scene: Scene, active: Combata
     for (const t of footprintTiles(c.pos, footprintN(c))) blocked.delete(tileKey(t.x, t.y, c.pos.z ?? 0));
   }
   const delta = { x: hull.pos.x - active.pos.x, y: hull.pos.y - active.pos.y };
-  const n = footprintN(hull);
-  const raw = reachable(scene, active.pos, pushMovement(cat), { blocked, foot: 1 });
+  const raw = reachable(scene, active.pos, pushMovement(cat), { blocked, foot: 1 }, cat);
   const out = new Map<string, number>();
   for (const [k, d] of raw) {
     const { x, y } = tileFromKey(k);
-    if (d > 0 && hullFootFits(scene, x + delta.x, y + delta.y, n, blocked)
+    if (d > 0 && footFits(scene, x + delta.x, y + delta.y, 0, { blocked, foot: footprintN(hull) }, cat)
       && planifier(decalage(x - origin.x, y - origin.y))) out.set(k, d);
   }
   return out;

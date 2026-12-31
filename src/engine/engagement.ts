@@ -11,6 +11,7 @@ import { REACH_IDS, reachRankOf } from './items/arme';
 import { casesDansLaPortee, porteeEnCases } from './grid';
 import type { Echelle } from '../geometry/grid';
 import { isOutOfAction } from './poseDesEtats';
+import { groupesDe, groupMatch } from './groups';
 import { sizeGap } from './size';
 import { direLElan, perdreLElanDePoste } from './elan';
 import type { Applique } from './faits';
@@ -18,6 +19,8 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { effetsAgissants } from './suspension';
 import { estLEffet } from './cibleDesignee';
+import { hasTrait } from './traits/dispatch';
+import { opsDuPorteur } from './trauma';
 
 /** Portée d'ENGAGEMENT / d'attaque d'une arme de MÊLÉE, en CASES à l'échelle de la scène (`echelle`), plancher
  *  d'une case (`casesDansLaPortee`). LDB 62 l.161-162 ; CRB 086 l.42-43 ; LDB 15 l.12 */
@@ -91,13 +94,20 @@ export function cibleDeMeleeOuverte(a: Combatant, cible: Combatant, roster: read
   return !engages.length || engages.some((f) => f.id === cible.id) || departSansDesengagement(a, engages, cat);
 }
 
+/** `cible` est-elle de celles qu'une `restriction` de `a` n'excepte pas de ses attaques interdites (`sauf`) ? ADE3 56 l.75 */
+const horsDeSonPlan = (a: Combatant, cible: Combatant, cat: Catalogue): boolean => opsDuPorteur(a, 'restriction', cat).some(({ sauf }) => sauf !== undefined
+  && !sauf.groupes.some((g) => groupMatch(g, groupesDe(cible, cat), cat)) && !sauf.traits.some((id) => hasTrait(cible.traits, id, cat))
+  && !(sauf.invisible && opsDuPorteur(cible, 'inapercu', cat).some((o) => o.forme === 'invisible' && !o.objet)));
+
 /** `a` est-il détourné de `cible` : aucune attaque de sa part ne la vise, tant que l'effet dure et que tient, dans `roster`,
  *  l'adversaire sur qui il s'est reporté (`ActiveEffect.detournement`). Prédicat UNIQUE de l'interdit, joueur comme IA.
  *  Un invoqué à `ciblesDistinctes` l'est de celle qu'un autre de son Sort a attaquée ce Round. `manoeuvre` : celle qu'il jouerait, un
- *  détournement qui n'en nomme qu'une laissant les autres. LDB 09 l.219 ; RM 48 l.257-259 ; VDM 63 l.151 ; ZI 47 l.225 */
+ *  détournement qui n'en nomme qu'une laissant les autres. Hors de l'atteinte d'un corps immatériel (`horsDeSonPlan`), il l'est aussi.
+ *  LDB 09 l.219 ; RM 48 l.257-259 ; VDM 63 l.151 ; ZI 47 l.225 */
 export function detourneDe(a: Combatant, cible: Combatant, roster: readonly Combatant[], cat: Catalogue = catalogueDuProcessus(), manoeuvre?: string): boolean {
   const s = a.summon;
   if (s?.ciblesDistinctes && roster.some((c) => c.id !== a.id && c.summon?.byId === s.byId && c.summon.spellId === s.spellId && c.attackedThisRound?.includes(cible.id))) return true;
+  if (horsDeSonPlan(a, cible, cat)) return true;
   return effetsAgissants(a).some(({ detournement: d }) => d?.de === cible.id && !d.averti && !d.permises && (d.manoeuvre === undefined || d.manoeuvre === manoeuvre)
     && (d.vers === undefined || roster.some((c) => c.id === d.vers && !isOutOfAction(c, cat))));
 }

@@ -421,8 +421,14 @@ export const OPS_DES_ETATS_ET_DES_TRAITS = {
    *  (`noyau/relanceImposee.ts`) ; sous `jusqua`, la relance est d'office. LDB 48 l.195 ; CRB 072 l.128 */
   relanceImposee: nommerChamps(z.strictObject({ op: z.literal('relanceImposee'), jusqua: z.int().min(1).optional() }), { op: { label: 'opération' }, jusqua: { label: 'dé le plus haut relancé', hint: 'Présent : tout dé jusqu’à lui se relance sans payeur, tant que le porteur est sans Chance' } }),
   /** `restriction` — passif : ce que l'effet ôte à son porteur (`conditionGating`, `engine/porteeDUnTest.ts`). LDB 48 l.35 ;
-   *  LDB 51 l.49 ; VDM 27 l.242 ; LRCC 23 l.279 */
-  restriction: nommerChamps(z.strictObject({ op: z.literal('restriction'), gating: gatingDeStatutSchema }), { op: { label: 'opération' }, gating: { label: 'ce qui est interdit' } }),
+   *  LDB 51 l.49 ; VDM 27 l.242 ; LRCC 23 l.279 ; `sauf` : ceux que l'attaque interdite atteint encore (`detourneDe`, `engine/engagement.ts`). ADE3 56 l.75 */
+  restriction: nommerChamps(z.strictObject({
+    op: z.literal('restriction'),
+    gating: gatingDeStatutSchema,
+    sauf: nommerChamps(z.strictObject({ groupes: refs('groupe', { min: 1, sousListe: CIBLE_D_APPARTENANCE }), traits: refs('trait', { min: 1 }), invisible: z.literal(true).optional() }), {
+      groupes: { label: 'ces Groupes', texte: { regime: 'technique' } }, traits: { label: 'les porteurs de ces Traits', texte: { regime: 'technique' } }, invisible: { label: 'qui est invisible' },
+    }).optional(),
+  }).refine((o) => !o.sauf || !!o.gating.interdit?.includes('all'), { path: ['sauf'], message: '« sauf » excepte des cibles de l’attaque interdite (`gating.interdit` à « all »).' }), { op: { label: 'opération' }, gating: { label: 'ce qui est interdit' }, sauf: { label: 'attaques permises contre' } }),
   /** `allegeance` — le porteur passe au camp du lanceur (`campOf`) tant que l'effet dure ; `conduite` : le lanceur joue son
    *  tour, ou il agit de lui-même (`aiDriven`, `siegeDe`) ; `prudent` : l'ordre qu'il refuse (`refusDuPrudent`) ; `portage` : une bête à la fois, qu'il
    *  emmène au sortir de la rencontre jusqu'au terme du voyage (`emmenerLesBetesDeCharge`, `noyau/lienDeLaBete.ts`). VDM 51 l.310 ; DSLF 022 l.13 ; LDB 47 l.61 ; LDB 48 l.68 ; ADE3 34 l.29 */

@@ -609,12 +609,13 @@ async function enLigne() {
     await hote.attendre(`Semaine ${semaine + 1}`)
     await hote.ecran('reprise-table')
     // Une bande défaite depuis n'a plus de siège à reprendre : la table le dit à son joueur, et la semaine se joue sans lui.
-    const attendu = await hote.page.locator(`${JOUEUR} .siege`).filter({ hasText: 'Marc' }).count() > 0
+    const tient = async (joueur) => await hote.page.locator(`${JOUEUR} .siege`).filter({ hasText: joueur }).count() > 0
+    const attendu = await tient('Marc')
     await invite.salon('salon')
     await invite.rejoindre(nouveau)
     if (attendu) await invite.choisir('repurgateurs')
     else await invite.seVoirRefuser('repurgateurs', 'Une partie commencée ne s’ouvre qu’à une bande que son joueur a quittée')
-    await hote.presser(confier)
+    if (await tient('Carl')) await hote.presser(confier)
     await hote.presser('Jouer ma semaine')
     await hote.ordonner()
     if (attendu) await invite.ordonner()

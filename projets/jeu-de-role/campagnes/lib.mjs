@@ -227,15 +227,37 @@ export function hero(x, y) {
   return { id: 'start', kind: 'heroStart', pos: { x, y } };
 }
 
-/** Poste d'artillerie MONTÉ (#222) : émet la forme AUTHORÉE de référence `{ engin: { id }, side, crewIds }`, l'uid
+/** Poste d'artillerie MONTÉ (#222) : émet la forme AUTHORÉE de référence `{ engin: { id }, side }`, l'uid
  *  d'instance dérivé de sa place au spawn (#2907)
  *  — la base (Dégâts/Qualités/Enc/Portée) N'est PAS matérialisée, elle est HYDRATÉE au spawn depuis
  *  `engin.id` (`hydratePoste`, `src/engine/items/postes.ts`). Cette référence désigne le catalogue des engins.
- *  `crewIds`
- *  vide par défaut : aucun id de héros n'est connu à l'authoring, le poste est servable en jeu (`serveAtPoste`). */
-export function poste(trappingId, side, crewIds = []) {
+ *  Sans `servants` : le poste est servable en jeu (`serveAtPoste`). */
+export function poste(trappingId, side) {
   if (!entreeDe('siegeEngines', trappingId, CATALOGUE())) throw new Error(`campagne : poste « ${trappingId} » — attendu un engin du catalogue (Compendium → Engins de siège).`);
-  return { engin: { id: trappingId }, side, crewIds };
+  return { engin: { id: trappingId }, side };
+}
+
+/** Poste d'artillerie ARMÉ (#241) : le `poste()` doté de son coffre (`coffre`, chaque munition du catalogue par son id, sa
+ *  quantité) et de sa munition choisie, la première. MDG 57 l.45-59 */
+export function armedPoste(trappingId, side, coffre) {
+  return { ...poste(trappingId, side), munitions: coffre, selectedAmmo: { id: Object.keys(coffre)[0] } };
+}
+
+/** Une coque armée : la fiche `ref` de `vehicles.json`, l'`equipage` exposé des personnages de la scène de ces ids, ses `postes` et ses
+ *  `upgrades` (`NavalTraitRef[]`). Elle s'enrôle par `encounters[].members`. MDG 71-77 */
+export function hull(id, ref, x, y, facing, label, equipage, postes, upgrades) {
+  return { id, kind: 'personnage', vehicule: { id: ref }, pos: { x, y }, facing, label, equipage: equipage.map((entite) => ({ kind: 'entite', entityId: { id: entite } })), postes, ...(upgrades ? { upgrades } : {}) };
+}
+
+/** Les rangées d'une scène de mer : `w`×`h` cases d'eau (`.`), les empreintes `footprints` en pont (`=`). */
+export function seaRows(w, h, footprints) {
+  const rows = [];
+  for (let y = 0; y < h; y++) {
+    const chars = new Array(w).fill('.');
+    for (const f of footprints) if (y >= f.y && y < f.y + f.h) for (let x = f.x; x < f.x + f.w; x++) chars[x] = '=';
+    rows.push(chars.join(''));
+  }
+  return rows;
 }
 
 /** Flow PLAT (séquence de `effet`) à partir d'une liste d'Effets — forme attendue par `Trigger.flow`. */

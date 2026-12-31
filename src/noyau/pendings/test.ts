@@ -1,4 +1,5 @@
 import type { Difficulty, EffectSource, LigneDeDR } from '../../engine/types';
+import type { IdDeCompagnie } from '../designations';
 import type { EscaladeEnAttente } from '../monde/climbMove';
 import type { ModeDeMarche } from '../etalDuMarchand';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
@@ -71,10 +72,10 @@ export interface TestDeScene {
 export type ReactionDeBouclier = 'degats' | 'repousser';
 
 /** Ce que le Marchandage négocie : les prix d'un marchand (achat ou vente, LDB 59 l.43), ou un billet de passage
- *  (EDO 09 l.67), avec le titre de son étape (`ouvrirMarchandage`), où son application fige l'issue ; `vendeur` : le preset de qui le vend. */
+ *  (EDO 09 l.67), avec le titre de son étape (`ouvrirMarchandage`), où son application fige l'issue ; `compagnie` : celle qui prend le billet, `vendeur` : le preset de qui le vend. */
 export type ContrepartieDeMarchandage = { titre: PlayerText } & (
   | { kind: 'marchand'; mode: ModeDeMarche }
-  | { kind: 'billet'; routeId: string; vehicule: string; depuis: string; vendeur?: string }
+  | { kind: 'billet'; compagnie: IdDeCompagnie; routeId: string; vehicule: string; depuis: string; vendeur?: string }
 );
 
 /** L'opposant d'un Marchandage, résolu à l'ouverture : son nom et sa valeur de Marchandage NUE (grandeur du départage,

@@ -492,7 +492,7 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
     const { sortTire } = o;
     if (!sortTire) {
       const fiche = o.objet && (ctx.resolveTrapping?.(o.objet.id) ?? entreeDe('trappings', o.objet.id, cat));
-      if (fiche) ecrireLeGrimoire({ capabilities: fiche.capabilities }, (champ, spec) => {
+      if (fiche) ecrireLeGrimoire({ capabilities: fiche.capabilities, trappingId: fiche.id }, (champ, spec) => {
         des.push({ champ, spec, libelle: t('op.grimoire.de') });
         return ctx.des?.get(cleDeDe(rang, champ));
       }, cat);

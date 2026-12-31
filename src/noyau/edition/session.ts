@@ -7,6 +7,7 @@
  * (`../stairFlight`), au calque (`./calque`) et à la pose d'un navire (`../planDeNavire`) ; aucun n'écrit de règle de
  * scène. Ce qu'elle montre est la vue de la scène éditée, ses navires posés par leurs ponts (`vueDeLaScene`).
  */
+import type { ActeurDeScene } from '../../data/schemas/defs-scenes/communs';
 import type { Id } from '../../data/schemas/grammaire/ref';
 import type {
   ArchitectureBody,
@@ -26,7 +27,6 @@ import type { Dir4, Dir8 } from '../../geometry/dir8';
 import type { FireArc } from '../../engine/types';
 import type { CampDeLaRencontre } from '../../engine/relations';
 import type { ParcoursDeCarriere } from '../../engine/pnjDeCarriere';
-import type { SeatOccupant } from '../monde/seating';
 import { type ScalairesDeScene } from '../sceneEdit/racine';
 import { avecLaValeurDuPorteur, type EcritureDuPorteur, type PatchDeZone } from '../sceneEdit/porteurs';
 import { type ProjectScenes } from '../sceneEdit/projet';
@@ -213,7 +213,7 @@ export interface PatchDEntite {
   objet?: IntentionDObjet;
   /** Le parcours de carrière entier ; sans carrière, il est retiré. */
   parcours?: ParcoursDeCarriere;
-  crewIds?: string[];
+  equipage?: ActeurDeScene[];
   couvre?: string[] | null;
 }
 
@@ -222,7 +222,7 @@ export interface PatchDEntite {
 export interface PatchDePoste {
   engin?: string;
   arc?: FireArc | null;
-  servants?: string[];
+  servants?: ActeurDeScene[];
 }
 
 /** Ce que l'inspecteur écrit sur l'appartenance du personnage sélectionné à la rencontre `rencontre` (`null` : une
@@ -355,7 +355,7 @@ export type GesteDEdition =
   | { geste: 'arete'; patch?: PatchDArete; brouillon?: BrouillonDArete | null }
   | { geste: 'entite'; patch: PatchDEntite }
   | { geste: 'poste'; patch: PatchDePoste }
-  | { geste: 'place'; place: string; occupant: SeatOccupant | null }
+  | { geste: 'place'; place: string; occupant: ActeurDeScene | null }
   | { geste: 'membre'; patch: PatchDeMembre }
   | { geste: 'zone'; patch: PatchDeZone }
   | { geste: 'selectionner'; porteur: { sorte: SorteDePorteur; id: string } }

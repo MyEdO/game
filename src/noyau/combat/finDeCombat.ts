@@ -1,3 +1,4 @@
+import { herosALEmplacement } from '../monde/acteurDeScene';
 import { balayerLesNavires } from './renforts';
 import { retirerLePoste } from '../../engine/items/lacher';
 import { isEngin } from '../../engine/structures';
@@ -426,7 +427,7 @@ export function releaseSeatsOfDowned(get: Get, set: SetFn): void {
   const combattants = get().battle?.combatants;
   const next = releaseUnavailableSeats(scene, (o) => {
     if (o.kind === 'groupe') {
-      const hero = party[o.rang - 1];
+      const hero = herosALEmplacement(party, o);
       return !!hero && !hero.dead && !isOutOfAction(hero, get().catalogue);
     }
     const c = combattants?.find((x) => x.id === o.entityId.id);

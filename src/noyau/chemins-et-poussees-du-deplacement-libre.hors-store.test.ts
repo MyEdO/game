@@ -30,7 +30,7 @@ import { auContact, distanceDeContact } from './monde/footprint';
 import { enCourant, estUnEspaceClos, marcheLibre, porteeFiltree, pullToward, pushAway, reachable, sensDepuis, tileKey, type Pt } from './monde/path';
 import { basculerLaPorteBatie } from './monde/gestesDePorte';
 import { type Scene } from './monde/scene';
-import { positionPosee } from './monde/spawn';
+import { positionPosee } from './monde/poseDuCorps';
 import { dismount } from './mount';
 import { pushReachable } from './siegePush';
 import { freeTilesNear } from './summonFlow';

@@ -73,7 +73,7 @@ function incanter(banc: Banc, s: EntreeVivante<SpellData>): void {
 }
 /** Un lancer garanti : son DR est le NI du Sort. */
 const forcer = (banc: Banc, s: EntreeVivante<SpellData>): void => {
-  jouerFlowEntier(runFlow(banc.getState, banc.setState, { kind: 'effet', effet: { type: 'castSpell', casterId: 'lanceur', spell: { id: s.id }, targetId: 'cible', mode: 'forcerLaReussite' } } as never));
+  jouerFlowEntier(runFlow(banc.getState, banc.setState, { kind: 'effet', effet: { type: 'castSpell', caster: { kind: 'entite', entityId: { id: 'lanceur' } }, spell: { id: s.id }, target: { kind: 'entite', entityId: { id: 'cible' } }, mode: 'forcerLaReussite' } } as never));
 };
 const vivant = (banc: Banc, id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
 const cible = (banc: Banc) => vivant(banc, 'cible');

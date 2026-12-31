@@ -12,6 +12,7 @@
  * porteur `entite`, #3606 M1a) ce qu'il offre, ses options au contexte de sa fiche, et ses fautes croisées sont celles
  * de `refusDeLEntite`.
  */
+import { personnagesDeScene } from '../monde/acteurDeScene';
 import { describe, expect, it } from 'vitest';
 import { heightAt, type Scene, type SceneEntity } from '../monde/scene';
 import { buildScene, type MapSpec } from '../mapSpec';
@@ -314,13 +315,13 @@ describe('session d’édition', () => {
     const reglee = jouer(pose,
       { geste: 'poste', patch: { engin: 'catapulte-petite' } },
       { geste: 'poste', patch: { arc: 'tribord' } },
-      { geste: 'poste', patch: { servants: [a, b] } },
-      { geste: 'poste', patch: { servants: [b, a] } });
-    expect(ent(reglee)).toMatchObject({ engin: { id: 'catapulte-petite' }, postes: [{ engin: { id: 'catapulte-petite' }, side: 'tribord', crewIds: [b, a] }] });
+      { geste: 'poste', patch: { servants: personnagesDeScene(a, b) } },
+      { geste: 'poste', patch: { servants: personnagesDeScene(b, a) } });
+    expect(ent(reglee)).toMatchObject({ engin: { id: 'catapulte-petite' }, postes: [{ engin: { id: 'catapulte-petite' }, side: 'tribord', servants: personnagesDeScene(b, a) }] });
     expect(ent(jouer(reglee, { geste: 'poste', patch: { arc: null } }))?.postes?.[0].side, 'omni').toBeUndefined();
-    const equipage = jouer(pose, { geste: 'entite', patch: { crewIds: [a] } });
-    expect(ent(equipage)?.crewIds).toEqual([a]);
-    expect(ent(jouer(equipage, { geste: 'entite', patch: { crewIds: [] } }))?.crewIds).toBeUndefined();
+    const equipage = jouer(pose, { geste: 'entite', patch: { equipage: personnagesDeScene(a) } });
+    expect(ent(equipage)?.equipage).toEqual(personnagesDeScene(a));
+    expect(ent(jouer(equipage, { geste: 'entite', patch: { equipage: [] } }))?.equipage).toBeUndefined();
     expect(jouer(pnjs, { geste: 'poste', patch: { arc: 'proue' } }), 'un personnage sans poste').toBe(pnjs);
   });
 

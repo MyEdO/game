@@ -17,6 +17,10 @@
  * Une péripétie qui déclenche un combat/une transition INTERROMPT le voyage : `travelPlan` mémorise
  * la progression (`kmDone`) et la carte propose « Reprendre le voyage » (`reprendreLeVoyage`).
  */
+import type { Flow } from '../data/schemas/defs-scenes/effets';
+import { finirLeJourAuCamp, passerLeJourAuCamp } from './campDuTrajet';
+import { quitterLeTrajet } from './finDuTrajet';
+import { etapesDuJour, etapeDuCampDuSoir } from './etapesDuJour';
 import { embarquer } from './voyageEnMer/bord';
 import { pasDeLaReserve, reserveEpuisee } from './clockHooks';
 import { cielSubiPar } from './meteoDuLieu';
@@ -54,10 +58,10 @@ import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { laBeteEnJeu, meneurDuMonde, porteurParId, possessionEnJeu } from './monde/combatants';
 import { emettreLeDeplacement } from './combatPlacement';
 import { touchActors } from './combatOrParty';
-import { addTravelHoursToday, fatigueDeLaRoute, hoursTravelledToday, travelDayBudget } from './routeDuJour';
+import { addTravelHoursToday, fatigueDeLaRoute, hoursTravelledToday, travelDayBudget, heuresDeRoute } from './routeDuJour';
 import { accosteEnToutLieu, estBateauFluvial, lieuDuGroupe, routeEnMer, placeById, type MapPlace, type MapRoute, designeLeLieu, nomDuLieu } from './worldMap';
 import { otherEnd, routesConnues } from './routesDuPlan';
-import { billetApresDepart } from './billetFlow';
+import { prendreLePassage } from './billetFlow';
 import { TravelMode, distanceDeRoute } from '../engine/travel';
 import { partyFullyMounted, partyMounts, profilDeRoute } from '../engine/mountTravel';
 import { possessionLabel } from '../engine/possession';
@@ -66,7 +70,7 @@ import { vehicleCombatant, DIFFICULTE_DE_L_ALLURE_FORCEE, DIFFICULTE_DE_LA_BETE,
 import { MAIN_RENDUE } from './effets/marche';
 import { applyLeafOps } from './effets/ops';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue, regle } from '../data/schemas/catalogue/catalogue';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
 import { peutTenter, testValue } from '../engine/skills';
 import { fromBrass } from '../engine/money';
@@ -75,7 +79,7 @@ import { refuseSi } from './verrousDeFiche';
 import { surfaceTientLaMain } from './modalArbiter';
 import { refuserGeste } from './refusVisible';
 import { isTravelDaylight, minutesUntilNext, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
-import { dispenseParLePleinAir, groupeAuxAguets } from './travelPostes';
+import { dispenseParLePleinAir, groupeAuxAguets, campDu, campeAuSoir } from './travelPostes';
 import { rangerLesEvenements } from './evenementDuJour';
 import { jouerLaJournee } from './piloteDeCascade';
 import { choiceStep, monoStep } from './rollSeam';
@@ -110,7 +114,7 @@ import type { Get, Set } from './flowTypes';
 import { DEFAULT_VOYAGE_ORDERS, traverseeCommandee } from './voyageCadence';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
-import { refusDAcces } from '../engine/flowCore';
+import { refusDAcces, flowALaSuite } from '../engine/flowCore';
 import { CONDUITE_D_ATTELAGE, infligerLeProbleme, vehiculeAuPas, finirAPied } from './problemeDeVehicule';
 import { nomDe } from '../engine/nom';
 import { entreeDeGeste, entreeDeJalon, entreeDeRefus, entreeDeSansObjet, type EntreeDuJournal } from '../engine/journal';
@@ -133,7 +137,7 @@ import {
   type TravelRecapDay,
   type TravelThen,
 } from './devisDeTrajet';
-import { dansLaScene, etapesDuJour, meteoQuiTient, vitesseDuTrajet } from './meteoDuTrajet';
+import { dansLaScene, meteoQuiTient, vitesseDuTrajet } from './meteoDuTrajet';
 import { PERIL_DIFFERE } from './genresDuTrajet';
 
 /** Le trajet `routeId` au départ du lieu courant, ou la raison de son absence. */
@@ -208,12 +212,14 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
     return;
   }
   laisserLesSedentaires(get, set, 'groupe');
+  if (devis.peages) payerLesPeages(get, set, devis.peages);
+  prendreLePassage(get, set, 'groupe', mode, devis.passage);
 
   // Route MARITIME (MDG 59-81) : se voyage sur le NAVIRE DE CAMPAGNE — mode 'mer', distance en
   // MILLES, résolution du jour déléguée à `voyageEnMer/` (météo/vent, Tests d'équipage, événements).
   if (mode === 'mer') {
     const seaOpts = { pace: opts.rythme, cadence: opts.cadence };
-    const billetEnMain = billetApresDepart(get().billetEnMain, routeId, mode);
+
     // Le navire appareille : il n'est plus à quai (`escale`, posé à l'accostage), le constructeur de navires, les
     // rations et les altérations du marché de l'escale sont levés. MDG 79 l.171, l.173, l.174, l.180, l.181
     const vessel = get().vessel;
@@ -223,12 +229,9 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
     }
     // Traversée RAPIDE (MDG 78 l.21-37) : un seul Test de Rude épreuve résout tout le trajet, hors d'une zone de mer au
     // Test quotidien (SWC 02 l.49) et d'un Détroit que le navire ne remonte pas (MDG 67 l.43).
-    if (opts.fast && !zoneDuTrajet(get, from.id, to.id, route.km) && startFastVoyage(get, set, routeId, from.id, to.id, route, seaOpts)) {
-      set({ billetEnMain });
-      return;
-    }
+    if (opts.fast && !zoneDuTrajet(get, from.id, to.id, route.km) && startFastVoyage(get, set, routeId, from.id, to.id, route, seaOpts)) return;
     const seaPlan = garanti(buildSeaPlan(get, routeId, from.id, to.id, route, seaOpts), routeId, 'plan de traversée (`refusDuDepartEnMer`)');
-    set({ travelPlan: seaPlan, worldMapOpen: false, travelRecap: null, billetEnMain, ...quitterLeLieu(get()) });
+    set({ travelPlan: seaPlan, worldMapOpen: false, travelRecap: null, ...quitterLeLieu(get()) });
     log(get, set, [entreeDeJalon({
       flux: 'voyage', moment: 'depart', vers: designeLeLieu(get().worldMap, to.id), distance: distanceDeRoute(route.km, routeEnMer(route, get().catalogue)),
       moyen: { navire: { id: seaPlan.vehicle!.id, nom: nomDe(seaPlan.vehicle!) }, eaux: 'mer' },
@@ -237,7 +240,6 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
     return;
   }
 
-  if (devis.peages) payerLesPeages(get, set, devis.peages);
 
   // Route FLUVIALE JOUÉE (MSRC 26 « Navigation fluviale ») : sur une embarcation (barge…), la descente
   // se JOUE jour par jour (Test de Navigation, table des vents, périls, chavirage) au lieu d'un transport
@@ -247,42 +249,19 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
     const eaux = devis.coqueAerienne ? 'air' : 'fleuve';
     const navirePlan = garanti((eaux === 'air' ? buildAirPlan : buildRiverPlan)(get, routeId, from.id, to.id, route, mode, { cadence: opts.cadence }),
       routeId, 'plan de descente ou de vol');
-    const { vessel, billetEnMain } = get();
+    const { vessel } = get();
     const appareillage: Partial<Pick<Jeu, 'vessel'>> = {};
     if (vessel?.escale !== undefined && accosteEnToutLieu(vessel, get().catalogue) && estLeNavireDeCampagne(navirePlan.vehicle, vessel)) {
       const { escale: _quai, ...enNavigation } = vessel;
       appareillage.vessel = enNavigation;
     }
-    set({
-      travelPlan: navirePlan, worldMapOpen: false, travelRecap: null,
-      billetEnMain: billetApresDepart(billetEnMain, routeId, mode), ...quitterLeLieu(get()), ...appareillage,
-    });
+    set({ travelPlan: navirePlan, worldMapOpen: false, travelRecap: null, ...quitterLeLieu(get()), ...appareillage });
     log(get, set, [entreeDeJalon({
       flux: 'voyage', moment: 'depart', vers: designeLeLieu(get().worldMap, to.id), distance: distanceDeRoute(route.km, routeEnMer(route, get().catalogue)),
       moyen: { navire: { id: navirePlan.vehicle!.id, nom: nomDe(navirePlan.vehicle!) }, eaux },
     })]);
     cloturer(get, set, embarquer(get, set), [{ verbe: 'poursuivreLaTraversee' }]);
     return;
-  }
-
-  // Transport payant : le billet (EDO 09 l.67 ; implicite, LDB 51 l.178), payé d'avance au départ de
-  // sa première route ; ses routes suivantes partent sans débit.
-  let billet = billetApresDepart(get().billetEnMain, routeId, mode);
-  const offre = devis.passage?.offre;
-  if (offre) {
-    if (offre.couvert) log(get, set, [entreeDeGeste(null, { verbe: 'presenterLeBillet', mode })]);
-    else {
-      const { classeId } = devis.passage!;
-      const cost = garanti(devis.passage!.cost, routeId, 'prix du passage');
-      // Dépense de GROUPE (LDB 51 l.178) : passage sans bénéficiaire unique → cotisation gloutonne des bourses.
-      const paye = payFromGroup(get, set, cost, { motif: 'passage', source: { libelle: t('tour.journal.passage') } });
-      if (!paye) {
-        log(get, set, [entreeDeRefus({ motif: 'bourseInsuffisante', cout: cost })]);
-        return;
-      }
-      log(get, set, paye.faits);
-      billet = offre.suite.length ? { routeId, vehicule: mode, classeId, routesRestantes: offre.suite } : null;
-    }
   }
 
   // Coque transitoire du véhicule du trajet (`Combatant` à PV depuis `vehicles.json` hull) — encaisse les
@@ -300,11 +279,11 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
     ...(allure ? { allure } : {}),
     ...(devis.possede && opts.rythme ? { rythme: opts.rythme } : {}),
     ...(devis.contourne ? { contourne: true as const } : {}),
-    ...(devis.etapes === undefined ? {} : etatInitialDEtape(get(), 'groupe', routeId, devis.etapes, garanti(devis.plan, routeId, 'plan du voyage').days)),
+    ...etatInitialDEtape(get(), 'groupe', routeId, devis),
     ...(vehicle ? { vehicle } : {}),
     ...(attelage.length ? { attelage } : {}),
   };
-  set({ travelPlan: plan, worldMapOpen: false, travelRecap: null, billetEnMain: billet, ...(devis.possede ? { party: prendreLesStations(get(), devis.possede) } : {}), ...quitterLeLieu(get()) });
+  set({ travelPlan: plan, worldMapOpen: false, travelRecap: null, ...(devis.possede ? { party: prendreLesStations(get(), devis.possede) } : {}), ...quitterLeLieu(get()) });
   log(get, set, [entreeDeJalon({
     flux: 'voyage', moment: 'depart', vers: designeLeLieu(get().worldMap, to.id), distance: distanceDeRoute(route.km, routeEnMer(route, get().catalogue)),
     moyen: allure ? { mode, allure } : { mode },
@@ -312,7 +291,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
   const meneur = meneurDuMonde(get());
   if (meneur) emettreLeDeplacement(get, set, meneur);
   if (enPassager) {
-    set({ travelPlan: { ...plan, diseasesAtStart: maladiesAuDepart(get(), 'groupe') } });
+
     cloturer(get, set, undefined, [{ verbe: 'avancerHorloge', minutes: garanti(devis.plan, routeId, 'plan du voyage').days * MINUTES_PER_DAY }, { verbe: 'debarquer' }]);
     return;
   }
@@ -399,7 +378,20 @@ export function runTravelDays(get: Get, set: Set): void {
     if (!plan || plan.interrupted) return;
     const route = worldMap.routes.find((r) => r.id === plan.routeId);
     const to = placeById(worldMap, plan.toPlaceId);
-    if (!route || !to) { set({ travelPlan: null }); return; }
+    if (!route || !to) { quitterLeTrajet(get, set, 'groupe'); return; }
+    // Le camp qu'une interruption a coupé. DSLF 116 l.5
+    if (campDu(get(), 'groupe')) {
+      set({ travelPlan: { ...plan, land: { marchHeroes: [] } } });
+      jouerLaJournee(get, set, [etapeDuCampDuSoir('groupe')], { title: t('step.campDuSoir'), purpose: 'travelDay' }, traverseeCommandee(get()));
+      return;
+    }
+    if (plan.stage?.reposAuCamp === 'du') {
+      // Le soir du camp, la nuit d'abord : le jour de repos est celui du matin qui vient. DSLF 119 l.39
+      if (heuresDeRoute(hoursTravelledToday(get())) > 0) openRouteHalt(get, set, route, []);
+      else resterAuCamp(get, set, recap);
+      return;
+    }
+    if (plan.stage?.reposAuCamp === 'pris') { finirLeJourAuCamp(get, set); continue; }
     const party = get().party;
     const possede = vehiculeDuGroupeEnRoute(get());
     const remis = vehiculeDeNouveauEnRoute(get());
@@ -529,6 +521,17 @@ export function runTravelDays(get: Get, set: Set): void {
   }
 }
 
+/** Le jour que le groupe passe au camp sans marcher (`passerLeJourAuCamp`) : les heures d'une journée de route, puis sa halte. DSLF 119 l.39-41 */
+function resterAuCamp(get: Get, set: Set, recap: TravelRecap | null): void {
+  const lignes = passerLeJourAuCamp(get, set);
+  log(get, set, lignes);
+  const plan = garanti(get().travelPlan, 'reposAuCamp', 'trajet en cours');
+  recap?.days.push({ kmFrom: plan.kmDone, kmTo: plan.kmDone, hours: 0, lines: recapDe(lignes), entries: [], ...meteoQuiTient(plan) });
+  const journee = avancerLeTrajet(get, Math.round(plan.hoursPerDay * 60));
+  set({ travelPlan: { ...garanti(get().travelPlan, 'reposAuCamp', 'trajet en cours'), land: { marchHeroes: [] }, ...(recap ? { recap } : {}) } });
+  jouerLaJournee(get, set, journee, { title: t('step.jourDeRepos'), purpose: 'travelDay' }, traverseeCommandee(get()));
+}
+
 /** Reprise au MATIN après la halte de nuit, à la sortie du bilan de la fenêtre `repos` ; un combat né de la nuit interrompt le
  *  voyage. MyEdO/game#6190 */
 export function continueTravelAfterNight(get: Get, set: Set): void {
@@ -559,7 +562,9 @@ function buildTravelDayCascade(
   // Les péripéties d'AUTEUR (une étape de MONDE par péril), puis les rencontres du jour (`rencontresDuJour`) :
   // un dé de MONDE à table, que le siège qui possède l'environnement POSE ou voit passer. LDB 51 l.208 ; CRB 076 l.183
   steps.push(...buildAuthorPerilSteps(get, route, PERIL_DIFFERE));
-  steps.push(...dansLaScene(get, rencontresDuJour(get, route, 'route-peripetie')));
+  steps.push(...dansLaScene(get, rencontresDuJour(get, 'groupe', route, 'route-peripetie')));
+  const trajet = garanti(get().travelPlan, 'travelPlan', 'trajet en cours');
+  if (trajet.etapes !== undefined && regle('voyage-etapes', get().catalogue) && campeAuSoir(get(), trajet)) steps.push(etapeDuCampDuSoir('groupe'));
 
   // Contexte du jour relu par la clôture (arrivée/halte, recalculée depuis `plan.kmDone` — posé avant
   // le build sur le chemin synchrone, ou par la chaîne `rythmeForceATerre` sur le chemin différé).
@@ -611,7 +616,8 @@ export function continueTravelDayAfterCascade(get: Get, set: Set, done?: Pending
   if (recapDay) recapDay.kmTo = get().travelPlan!.kmDone;
   // Arrivée recalculée depuis `plan.kmDone` À JOUR (posé au build sur le chemin synchrone, ci-dessus
   // sur le chemin différé) — source UNIQUE, sans champ `LandDayContext.arrived` figé au build.
-  const arrived = (get().travelPlan?.km ?? 0) - (get().travelPlan?.kmDone ?? 0) < 1e-9;
+  // Le jour de repos dû ou pris au dernier camp se vit avant l'arrivée, qui suit son matin. DSLF 119 l.39
+  const arrived = !get().travelPlan?.stage?.reposAuCamp && (get().travelPlan?.km ?? 0) - (get().travelPlan?.kmDone ?? 0) < 1e-9;
   const interrompu = get().travelPlan!.interrupted;
   // Sans halte, le Test de marche forcée suit la journée, et sa clôture la finit. LDB 51 l.195 ; MyEdO/game#5859
   const marche = interrompu || arrived ? etapesDeLaMarche(get, ctx?.marchHeroes ?? []) : [];
@@ -622,9 +628,10 @@ export function continueTravelDayAfterCascade(get: Get, set: Set, done?: Pending
   }
   // Chaque sortie du jour (interruption, arrivée, halte) part avec ses événements rangés (#4005).
   if (recapDay) rangerLesEvenements(get, set, recapDay);
-  // Le Plein air réussi de l'Étape en cours dispense chacune de ses nuits. EDOC 053 l.15
-  const etape = get().travelPlan!.stage;
-  if (recapDay && etape && dispenseParLePleinAir(etape)) recapDay.pleinAir = true;
+  // Le Plein air ou le camp réussi de l'Étape en cours dispense chacune de ses nuits. EDOC 053 l.15 ; DSLF 119 l.33
+  const { stage: etape, log: joursClos } = get().travelPlan!;
+  const jourClos = recapDay ?? joursClos?.slice(-1)[0];
+  if (jourClos && etape && dispenseParLePleinAir(etape)) jourClos.pleinAir = true;
 
   // Efface le contexte transitoire du jour (l'Étape en cours, elle, tient jusqu'à la suivante) ; le `recap` d'un jour
   // INTERROMPU reste jusqu'à `reprendreLeVoyage`, qui le clôt au log (#2533, 2026-10-09 01:51).
@@ -635,7 +642,7 @@ export function continueTravelDayAfterCascade(get: Get, set: Set, done?: Pending
     finishRecap(get, set, recap, 'interrupted', plan.interrupt);
     return true;
   }
-  if (!route || !ctx) { set({ travelPlan: null }); return true; }
+  if (!route || !ctx) { quitterLeTrajet(get, set, 'groupe'); return true; }
 
   if (arrived) {
     // Durée RÉELLE du voyage — CAPTURÉE avant que `travelPlan` ne soit remis à `null`.
@@ -656,13 +663,25 @@ export function continueTravelDayAfterCascade(get: Get, set: Set, done?: Pending
   return true;
 }
 
+/** L'embuscade `suivante` jointe à celle qui attend : leurs bandes ensemble, sous la surprise la plus lourde. */
+function embuscadeJointe(attendue: EmbuscadeDeRoute, suivante: EmbuscadeDeRoute): EmbuscadeDeRoute {
+  const surprises = [false, 'groupe', true] as const;
+  const bande = [...attendue.bande ?? [], ...suivante.bande ?? []];
+  const victoires = [attendue.victoire, suivante.victoire].filter((v) => v !== undefined);
+  return {
+    ...suivante, ...attendue, noSurprise: garanti(surprises.find((s) => s === attendue.noSurprise || s === suivante.noSurprise), attendue.encounter, 'surprise de l’embuscade'),
+    ...(bande.length ? { bande } : {}), ...(victoires.length ? { victoire: victoires.reduce<Flow | undefined>(flowALaSuite, undefined) } : {}),
+  };
+}
+
 /** Pose l'INTERRUPTION du jour de route ou de fleuve (relue par `continueTravelDayAfterCascade` et
- *  `continueRiverDayAfterCascade`), et son jalon. */
+ *  `continueRiverDayAfterCascade`), et son jalon ; deux embuscades n'en font qu'une (`embuscadeJointe`). */
 export function interrompreLeTrajet(get: Get, set: Set, then: TravelThen): EntreeDuJournal[] {
   const plan = garanti(get().travelPlan, 'interrompreLeTrajet', 'trajet interrompu');
   // EDOC 053 l.31.
-  const interrupt: TravelThen = then.kind === 'ambush' && !then.noSurprise && groupeAuxAguets(plan.stage)
+  const gardee: TravelThen = then.kind === 'ambush' && !then.noSurprise && groupeAuxAguets(plan.stage)
     ? { ...then, noSurprise: 'groupe' } : then;
+  const interrupt = gardee.kind === 'ambush' && plan.interrupt?.kind === 'ambush' ? embuscadeJointe(plan.interrupt, gardee) : gardee;
   set({ travelPlan: { ...plan, interrupted: true, interrupt } });
   return [entreeDeJalon({ flux: 'voyage', moment: 'interruption', vers: designeLeLieu(get().worldMap, plan.toPlaceId) })];
 }
@@ -679,10 +698,37 @@ export function tomberDansLEmbuscade(get: Get, set: Set, route: MapRoute, surpri
   const bande = attendUnAdversaire && rencontre?.bande.length ? rencontre.bande : undefined;
   const enDanger = attendUnAdversaire && !rencontre && !!worldMap && !!dangersDeLaRoute(worldMap, route, catalogue)?.candidats.length;
   if (!ambush || (attendUnAdversaire && !bande && !enDanger)) {
+    noterSansEmbuscade(get, set, rangDeLaRencontre(get()));
     return [entreeDeSansObjet(nomDuLieu(get().worldMap, garanti(get().travelPlan, route.id, 'trajet de l’embuscade').toPlaceId), { op: 'embuscadeDeRoute' })];
   }
   return interrompreLeTrajet(get, set, { kind: 'ambush', scene: ambush.scene.id, entry: ambush.entry, encounter: ambush.encounter, noSurprise: !surpris, ...(enDanger && { route: route.id }), ...(bande && { bande }), ...(rencontre?.verdict && { poursuite: rencontre.verdict }) });
 }
+
+/** Le rang au jour de la rencontre en cours : le nombre d'événements qu'il a comptés (`noteEvent`). */
+const rangDeLaRencontre = (s: Pick<Jeu, 'travelPlan'>): number => s.travelPlan?.evenements?.length ?? 0;
+
+/** Écrit au jour de route en cours le rang de la rencontre sans adversaire, ou l'efface (`LandDayContext.sansEmbuscade`). */
+const noterSansEmbuscade = (get: Get, set: Set, sansEmbuscade: number | undefined): void => {
+  const plan = get().travelPlan;
+  if (plan?.land) set({ travelPlan: { ...plan, land: { ...plan.land, sansEmbuscade } } });
+};
+
+/** Le jour de route en cours garde `flow` pour la victoire sur l'embuscade qui attend : `gardee` ; `sansObjet` quand la route
+ *  n'en a tenu aucune, `libre` quand rien ne l'appelait. DSLF 114 l.7-75 */
+export function garderPourLaVictoire(get: Get, set: Set, flow: Flow): 'gardee' | 'sansObjet' | 'libre' {
+  const plan = get().travelPlan;
+  if (plan?.interrupt?.kind === 'ambush') {
+    set({ travelPlan: { ...plan, interrupt: { ...plan.interrupt, victoire: flowALaSuite(plan.interrupt.victoire, flow) } } });
+    return 'gardee';
+  }
+  if (plan?.land?.sansEmbuscade !== rangDeLaRencontre(get())) return 'libre';
+  noterSansEmbuscade(get, set, undefined);
+  return 'sansObjet';
+}
+
+/** Ce que joue la victoire sur l'embuscade `then` : la suite de la rencontre d'auteur `onVictory`, puis la sienne. */
+export const victoireDeLEmbuscade = (then: EmbuscadeDeRoute, onVictory: Flow | undefined): Flow | undefined =>
+  then.victoire && flowALaSuite(onVictory, then.victoire);
 
 /** Le groupe entre dans une copie neuve de la scène de l'embuscade `then`, sans ses déclencheurs ni ses dialogues, où la
  *  `bande` tient la place de l'adversaire (`sceneAuxAdversaires`), et le
@@ -694,7 +740,7 @@ export function entrerDansLEmbuscade(get: Get, then: EmbuscadeDeRoute, bande: Ba
   const { adversaire: _, members: __, ...rencontre } = attendue;
   const scene = sceneAuxAdversaires({ ...plateau, id: get().forgerUnId('scene'), triggers: [], dialogues: [] }, place,
     [{ ...rencontre, surprise: 'groupe', adversaires: adversairesDeLaBande(bande) }], get().catalogue);
-  get().entrerDansLaScene(scene, [then.encounter, undefined, { noSurprise: then.noSurprise, convoi: true, ...(then.poursuite && { poursuite: then.poursuite }) }], then.entry);
+  get().entrerDansLaScene(scene, [then.encounter, victoireDeLEmbuscade(then, rencontre.onVictory), { noSurprise: then.noSurprise, convoi: true, ...(then.poursuite && { poursuite: then.poursuite }) }], then.entry);
 }
 
 /** Le Test de Résistance de chaque bête de l'attelage repassé au pas : celle d'un héros au siège de son propriétaire, celle du

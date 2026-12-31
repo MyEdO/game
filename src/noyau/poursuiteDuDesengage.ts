@@ -28,7 +28,7 @@ import { moveEnv } from './monde/combatGeometry';
 import { auContact } from './monde/footprint';
 import { distanceDeCombat } from './monde/lineOfSight';
 import { moveReachFor, porteeFiltree, tileFromKey, type Pt } from './monde/path';
-import { positionPosee } from './monde/spawn';
+import { poseEn } from './monde/poseDuCorps';
 import { combatGeomOf, desengagerLeCouple, mountMovement, testDuCavalier } from './mount';
 import { refusSansMouvement } from './refusDuTour';
 import { CONTEXTE_DE_LA_COURSE } from './coureurs';
@@ -53,7 +53,7 @@ function cheminDePoursuite(get: Get, c: Combatant, parti: Combatant): Pt[] | nul
   if (auContact(scene, corps, cible, cat)) return null;
   const reach = porteeFiltree(moveReachFor(corps, scene, c.pos, mountMovement(battle, c, echelleDe(scene), cat), moveEnv(scene, battle, corps, cat), cat),
     (k) => !fearedSourcesTowards(get, battle, c, tileFromKey(k)).length && !eloigneDeSaCibleImposee(get, c, tileFromKey(k)));
-  const distance = (p: Pt) => distanceDeCombat(scene, { ...corps, pos: positionPosee(scene, p) }, cible, cat);
+  const distance = (p: Pt) => distanceDeCombat(scene, poseEn(scene, corps, p, cat), cible, cat);
   const auPlusPres = () => {
     const [case_] = [...reach].map(([k, cases]) => ({ p: tileFromKey(k), cases })).map((x) => ({ ...x, reste: distance(x.p) })).sort((a, b) => a.reste - b.reste || a.cases - b.cases);
     return case_ && case_.reste < distance(corps.pos!) ? case_.p : null;

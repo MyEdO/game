@@ -47,8 +47,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     lieuOuvert: false,
     enSceneDepuis: null,
     travelPlan: null,
-    billetEnMain: null,
-    marchandagesDeBillet: {},
+
     travelRecap: null,
     party: [],
     participantsDeCampagne: [],

@@ -4,7 +4,7 @@ import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { flowFromEffects } from './flow';
 import { EMPTY_FLOW, testFlow } from '../../engine/flowCore';
-import { atterrissagesDeSaut, footFits, pointDeCase, type Pt } from './path';
+import { atterrissagesDeSaut, coteEn, coteTenu, footFits, pointDeCase, type MoveEnv, type Pt } from './path';
 import { difficulteDuSaut, drDuSaut, porteesDuSaut } from '../../engine/movement';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
@@ -20,18 +20,16 @@ export type JumpPlan =
 
 /** Qui saute, quand ce n'est pas le groupe : l'empreinte du corps, ceux qui tombent à l'échec, et les appuis où il peut
  *  tomber. */
-export interface SauteurDuCombat {
-  foot: number;
+export interface SauteurDuCombat extends Pick<MoveEnv, 'foot' | 'footSerre'> {
   tombants: readonly string[];
   appuiAdmissible: (appui: Pt) => boolean;
 }
 
 /** Où tombe qui manque son saut `takeoff`→`landing` : sous la première case du gouffre (`surfaceDAtterrissage`), l'empreinte
- *  du sauteur ancrée à la première case du saut où elle y tient entière. */
+ *  du sauteur ancrée à la première case du saut où elle y tient (`coteTenu`). */
 function receptionDuSaut(scene: Scene, takeoff: Pt, landing: Pt, sauteur: SauteurDuCombat | undefined, cat: Catalogue): Atterrissage {
   const dx = Math.sign(landing.x - takeoff.x), dy = Math.sign(landing.y - takeoff.y);
-  const foot = sauteur?.foot ?? 1;
-  const z = takeoff.z ?? 0;
+  const corps = sauteur ?? {}, z = takeoff.z ?? 0, foot = coteEn(scene, { ...takeoff, z }, corps, cat);
   const admis = sauteur?.appuiAdmissible;
   for (let k = 1; k < chebyshev(landing, takeoff); k++) {
     const ancre = { x: takeoff.x + dx * k, y: takeoff.y + dy * k };
@@ -41,7 +39,8 @@ function receptionDuSaut(scene: Scene, takeoff: Pt, landing: Pt, sauteur: Sauteu
     const sol = surfaceDAtterrissage(scene, vide.x, vide.y, heightAt(scene, takeoff.x, takeoff.y, z), undefined, admis, cat);
     if (sol.kind === 'aucune-surface') return sol;
     const zSol = sol.to.z ?? 0;
-    if (cases.every((c) => isWalkable(scene, c.x, c.y, zSol, undefined, cat) && (!admis || admis({ ...c, z: zSol })))) return { ...sol, to: { ...ancre, z: zSol } };
+    const cote = coteTenu(scene, { ...ancre, z: zSol }, corps, cat);
+    if (cote !== null && footprintTiles(ancre, cote).every((c) => !admis || admis({ ...c, z: zSol }))) return { ...sol, to: { ...ancre, z: zSol } };
   }
   return { kind: 'aucune-surface' };
 }
@@ -82,24 +81,24 @@ export interface SautDeLaScene {
 const sautsParScene = memoByRefDeps<Scene, Map<string, readonly SautDeLaScene[]>>();
 
 /** Les sauts de `scene` que la réussite du Test couvre (`porteesDuSaut`) pour un corps de Mouvement de saut `movement` et
- *  d'empreinte `foot`, de toute case où il se tient, occupants à part. Calculés une fois par scène et par corps. PUR.
+ *  d'empreinte `corps`, de toute case où il se tient, occupants à part. Calculés une fois par scène et par corps. PUR.
  *  LDB 15 l.76 ; CRB 032 l.39 */
-export function sautsDeLaScene(scene: Scene, movement: number, foot: number, cat: Catalogue): readonly SautDeLaScene[] {
+export function sautsDeLaScene(scene: Scene, movement: number, corps: Pick<MoveEnv, 'foot' | 'footSerre'>, cat: Catalogue): readonly SautDeLaScene[] {
   const jump = porteesDuSaut(movement, echelleDe(scene), cat).reussi;
   if (jump < 2) return [];
   const parCorps = sautsParScene(scene, [cat], () => new Map());
-  const cle = `${movement}|${foot}`;
+  const cle = `${movement}|${corps.foot}|${corps.footSerre}`;
   const connus = parCorps.get(cle);
   if (connus) return connus;
-  const blocked = new Set<string>();
-  const sauteur: SauteurDuCombat = { foot, tombants: [], appuiAdmissible: () => true };
+  const env = { ...corps, blocked: new Set<string>() };
+  const sauteur: SauteurDuCombat = { ...corps, tombants: [], appuiAdmissible: () => true };
   const trouves: SautDeLaScene[] = [];
   for (const { z } of scene.layers)
     for (let y = 0; y < scene.dimensions.h; y++)
       for (let x = 0; x < scene.dimensions.w; x++) {
-        if (!footFits(scene, x, y, z, { blocked, foot }, cat)) continue;
+        if (!footFits(scene, x, y, z, env, cat)) continue;
         const de = pointDeCase(x, y, z);
-        for (const arrivee of atterrissagesDeSaut(scene, de, { blocked, foot, jump }, cat))
+        for (const arrivee of atterrissagesDeSaut(scene, de, { ...env, jump }, cat))
           if (planJump(scene, de, arrivee, movement, 0, cat, sauteur).kind !== 'none') trouves.push({ de, arrivee, cases: chebyshev(arrivee, de) });
       }
   parCorps.set(cle, trouves);

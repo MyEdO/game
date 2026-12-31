@@ -20,7 +20,6 @@ import { t } from '../i18n';
 import type { Combatant } from '../engine/types';
 import type { WorldMap } from './worldMap';
 import { ordresDuSiege, siegesEnAttente } from './tourDeCampagne/sieges';
-import { refusDuReglageDuTour } from './tourDeCampagne/rencontre';
 import { rencontresDuMonde } from './tourDeCampagne/croisements';
 import type { OrdreDeCampagne } from './tourDeCampagne/etat';
 import { B, C, D, ENTREES, JEU, JEU_D_UN_JOUR, REGLAGE, ordonnerAuSiege, poser, poserSous, sceneDu } from './tourDeCampagne.testkit';
@@ -40,6 +39,7 @@ import {
   carteDuChemin,
   X,
   Y,
+  P,
   parXY,
   XY,
   partieDuTour,
@@ -344,7 +344,7 @@ describe('les modes de voyage des compagnies (MyEdO/game#5894 ; plan § 3.18 ; L
 
   it('T4 : en selle (`voyage-allures`, chaque membre debout monté), M × 1,5 km/h au pas, et le Test de marche dû au-delà de 6 h comme à pied (LDB 51 l.195) ; règle éteinte, ou un membre sans bête, la selle hors de l’offre (EDOC 043 l.5-7)', () => {
     const enSelle = { 'voyage-allures': true };
-    const carte = { ...carteAuxModes(168, ['pied']), params: {} };
+    const carte = { ...carteAuxModes(168, ['pied']), params: { perilDie: 0 } };
     const o = lancerSur(carte, JEU_D_UN_JOUR, enSelle);
     const c = poserSous(o, 'Cavaliers', ['ca', 'cb'], X, GUILDE, undefined);
     const r = rouvertAvecLesBetes(o, ['ca', 'cb'], JEU_D_UN_JOUR);
@@ -420,17 +420,40 @@ describe('les modes de voyage des compagnies (MyEdO/game#5894 ; plan § 3.18 ; L
     }
   });
 
-  it('T7 : le réglage du tour refuse une route à billet d’auteur à suite, en la nommant, et admet un billet sans suite', () => {
-    const scenes = [...carteDuChemin(12).places.map((p) => p.id), 'route'].map((l) => sceneDu(l));
-    const sceneDe = (id: string) => scenes.find((x) => x.id === id);
-    const avecLeBillet = (suite: readonly string[]): WorldMap => {
-      const carte = carteAuxModes(12, ['pied', COCHE]);
-      const billet = { price: { [`place-de-${COCHE}`]: 10 }, ...(suite.length ? { suite } : {}), maison: 'fixture' };
-      return { ...carte, routes: carte.routes.map((r) => ({ ...r, billets: { [COCHE]: billet } as never })) };
+  it('T7 : une compagnie paie un billet d’auteur à suite une fois, et en parcourt la suite tour après tour ; une autre route, ou un autre mode, l’abandonne ; il passe la sauvegarde (EDO 09 l.67 ; MyEdO/game#6406)', () => {
+    const YP = 'route-yp';
+    const carte = carteAuxModes(12, ['pied', COCHE]);
+    const [xy] = carte.routes;
+    const aSuite: WorldMap = {
+      ...carte,
+      places: [...carte.places, { id: P, label: 'Lieu P', pos: { x: 20, y: 0 }, scene: { id: `scene-${P}` }, tenant: { faction: { id: GUILDE } } }],
+      routes: [
+        { ...xy, billets: { [COCHE]: { price: { [`place-de-${COCHE}`]: 10 }, suite: [YP], depuis: { id: X }, maison: 'fixture' } } },
+        { ...xy, id: YP, a: { id: Y }, b: { id: P } },
+      ],
     };
-    expect(refusDuReglageDuTour(REGLAGE, { worldMap: avecLeBillet(['route-suivante']), profilsDeCompagnie: {} }, sceneDe), 'billet à suite')
-      .toEqual({ motif: 'billetASuite', route: XY });
-    expect(refusDuReglageDuTour(REGLAGE, { worldMap: avecLeBillet([]), profilsDeCompagnie: {} }, sceneDe), 'billet sans suite').toBeNull();
+    const parYP = (vers: typeof P, mode: string): OrdreDeCampagne => ({ verbe: 'deplacer', route: YP, vers: { lieu: vers }, mode: mode as never });
+    const o = lancerSur({ ...aSuite, places: aSuite.places.map((p) => ({ ...p, tenant: { faction: { id: GUILDE } } })) });
+    const c = poser(o, 'Guilde', 'ga', X, GUILDE, false);
+    const r = rouvertAvec(o, aSous(100));
+    const billet = (p: PartieAuGroupe) => p.partie.etat().compagnies.find((x) => x.id === c)!.billet;
+    const cout = (p: PartieAuGroupe) => devisDeTrajet(p.partie.etat(), { compagnie: c as never }, p.partie.etat().worldMap!.routes[1], Y, COCHE).passage?.cost ?? null;
+    expect(ordonnerAuSiege(r, c, parXY(Y, undefined, COCHE)).issue).toBe('appliquee');
+    resoudreAuSiege(r);
+    expect([logementDe(r, 'ga').bourse, ou(r, c)], 'le forfait, une fois').toEqual([90, Y]);
+    expect(billet(r)).toEqual({ routeId: XY, vehicule: COCHE, classeId: `place-de-${COCHE}`, routesRestantes: [YP] });
+    expect(cout(r), 'la suite est payée').toBeNull();
+    const apied = rouverteChangee(r, (data) => data, JEU);
+    try {
+      expect(billet(apied), 'le billet passe la sauvegarde').toEqual({ routeId: XY, vehicule: COCHE, classeId: `place-de-${COCHE}`, routesRestantes: [YP] });
+      expect(ordonnerAuSiege(apied, c, parYP(P, COCHE)).issue).toBe('appliquee');
+      const avant = logementDe(apied, 'ga').bourse;
+      resoudreAuSiege(apied);
+      expect([logementDe(apied, 'ga').bourse, ou(apied, c), billet(apied)], 'rien à payer, le dernier tronçon consommé').toEqual([avant, P, undefined]);
+      expect(apied.partie.etat().journal.filter((e) => e.sorte === 'geste' && e.geste.verbe === 'presenterLeBillet').map((e) => redigerLEntree(e))).toHaveLength(1);
+    } finally {
+      apied.partie.fermer();
+    }
   });
 
   it('T10 : passage contre travail, passager par passager : quatre qui savent la Voile, gratuit ; un seul à Ramer, sa part (0, ou 50 % réglée), les trois autres le plein tarif ; personne, le plein tarif ; règle éteinte, le plein tarif ; le groupe sans coque suit la même loi (LDB 51 l.172 ; LDB 09 l.440, l.567-569)', () => {

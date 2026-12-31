@@ -1,10 +1,8 @@
 /** L’avancée d’un trajet : pas de course, retard, reprise et tables de ses étapes. */
-import { tablesDuCiel } from './tirageDuCiel';
-import { refDuDegre } from '../engine/ciel';
+import { etapesDuJour } from './etapesDuJour';
 import { reserveEpuisee } from './clockHooks';
 import { checkPartyWiped } from './partyWipe';
 import { cielSubiPar } from './meteoDuLieu';
-import { quitterLAbriDeLEtape } from '../engine/exposure';
 import { attelageDuTrajet, tractionDe, vehiculeDuGroupeEnRoute, vitesseEnRoute } from './attelage';
 import { bandeDeLaRoute, ouvrirLesNaissancesPuis } from './naissances';
 import { graineDuTirage } from './battleRng';
@@ -15,15 +13,12 @@ import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { etapesDeContagion } from './contagion';
 import { calculerLesTestsDExposition, groupeAuMemeLieu, incubationPendantLeVoyage } from './expositionAMaladie';
 import type { Jeu } from './etat';
-import { porteurParId } from './monde/combatants';
-import { touchActors } from './combatOrParty';
 import { addTravelHoursToday, fatigueDeLaRoute, hoursTravelledToday, travelDayBudget } from './routeDuJour';
-import { cadreDuGroupe, etapeResumee } from './worldMap';
+import { cadreDuGroupe } from './worldMap';
 import { vehicleTravel } from '../engine/travel';
 import { profilDeRoute, vitesseDeLAttelage } from '../engine/mountTravel';
 import { poursuivisRejoints } from '../engine/pursuit';
 import { epreuveDeLaBete, blessuresDeLaBete } from '../engine/vehicle';
-import { entamerLesVivresAssures } from '../engine/provisions';
 import { jouerFlowEntier, MAIN_RENDUE } from './effets/marche';
 import { applyEffectsLoot } from './effets/effets';
 import { revealPurpose } from './effets/journal';
@@ -32,16 +27,13 @@ import { getTestPolicy } from '../engine/testPolicy';
 import { refusPersonneNePeutTenter } from '../engine/skills';
 import type { Applique } from '../engine/faits';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
-import { type Weather } from '../engine/travelStages';
-import { buildExposureSteps, buildStageSteps, etapeDeLEpreuve, dispenseParLePleinAir, epreuvesDeFaimDeLEtape } from './travelPostes';
 import { pushStep } from './cascade';
 import { purposeDeLaCascadeEnCours } from './sequenceOuverte';
 import { monoStep, sourceAuxFaces, idDansLaSequence } from './rollSeam';
 import { dieStep } from './etapesSansTest';
 import { tableStep } from './etapesATable';
 import { t } from '../i18n';
-import { effectifDesVoyageurs, positionDuGroupe } from './compagnies';
-import { ecrireLEtatDEtape, etapeSuivanteAtteinte, finDEtapeAtteinte, trajetDEtape, voyageursDuMeta } from './voyageursDuTrajet';
+import { positionDuGroupe } from './compagnies';
 import type { CascadeStep } from './pendings/cascade';
 import { type Cloture } from './pendings/cloture';
 import type { BuiltCascadeStep } from './stepBrand';
@@ -53,7 +45,7 @@ import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { nomDe } from '../engine/nom';
-import { entreeDeDonnee, entreeDeGeste, entreeDeJalon, entreeDeRefus, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeGeste, entreeDeJalon, entreeDeRefus, type EntreeDuJournal } from '../engine/journal';
 import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import {
   auxRenes,
@@ -74,10 +66,11 @@ import {
   TRAJETS,
   vehiculeDuTrajet,
   continueTravelAfterNight,
+  victoireDeLEmbuscade,
 } from './travelFlow';
 import { attendreLAube, joursParEtapeDe, type LandDayContext } from './devisDeTrajet';
-import { dansLaScene, etapeDeFinDEtape, etapeDeMeteo, etapesDuJour, kmAuSoir } from './meteoDuTrajet';
-import { ETAPE_FIN_KIND, METEO_PREVUE_KIND, STAGE_WEATHER_KIND, PERIL_DIFFERE } from './genresDuTrajet';
+import { dansLaScene } from './meteoDuTrajet';
+import { PERIL_DIFFERE } from './genresDuTrajet';
 import { COND } from '../engine/etatsNommes';
 
 /** Clôt la chaîne de Conduite du jour une fois tombés les dés d'un Problème de véhicule : ses étapes suivent celle qui les
@@ -124,11 +117,11 @@ export function prendreDuRetard(get: Get, set: Set, heures = MINUTES_PER_DAY / 6
 }
 
 /** Les `n` Étapes que le trajet terrestre en cours gagne en route lui coûtent chacune un jour (`prendreDuRetard`), sauf
- *  là où les Étapes en font la durée (`joursParEtapeDe`) ; rien quand il en perd. Lustria 83 l.60, l.122, l.127 */
+ *  là où les Étapes en font la durée (`joursParEtapeDe`, `TravelPlan.etapesDeMarche`) ; rien quand il en perd. Lustria 83 l.60, l.122, l.127 */
 export function prendreLeRetardDesEtapes(get: Get, set: Set, n: number): EntreeDuJournal[] {
   const { travelPlan, worldMap, catalogue } = get();
   const route = travelPlan?.land && worldMap?.routes.find((r) => r.id === travelPlan.routeId);
-  if (!route || joursParEtapeDe(worldMap, route, catalogue) !== undefined) return [];
+  if (!route || travelPlan.etapesDeMarche !== undefined || joursParEtapeDe(worldMap, route, catalogue) !== undefined) return [];
   return Array.from({ length: Math.max(0, n) }).flatMap(() => prendreDuRetard(get, set));
 }
 
@@ -174,13 +167,14 @@ export function sortiesDuVoyage(get: Get, set: Set) {
         jouerFlowEntier(applyEffectsLoot(get, set, then.effects, t('eff.titreDeDecouverte'))); // trouvaille d'étape de voyage → fenêtre aussi
       } else {
         const { route, bande } = then;
-        if (bande) entrerDansLEmbuscade(get, then, bande);
+        if (bande && route === undefined) entrerDansLEmbuscade(get, then, bande);
         else if (route !== undefined) {
           const flux = [graineDuTirage(), 'embuscade', route, get().gameTime].join(':');
           ouvrirLesNaissancesPuis(get, set, { route, flux }, { verbe: 'entrerDansLEmbuscade', then: { ...then, route }, flux });
         } else {
           get().quitterLaScene(then.scene, then.entry);
-          get().lancerLeCombat(then.encounter, undefined, { noSurprise: then.noSurprise, convoi: true, ...(then.poursuite && { poursuite: then.poursuite }) });
+          const rencontre = get().scene?.encounters.find((e) => e.id === then.encounter);
+          get().lancerLeCombat(then.encounter, victoireDeLEmbuscade(then, rencontre?.onVictory), { noSurprise: then.noSurprise, convoi: true, ...(then.poursuite && { poursuite: then.poursuite }) });
         }
       }
     },
@@ -189,7 +183,7 @@ export function sortiesDuVoyage(get: Get, set: Set) {
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
-  STAGE_WEATHER_KIND, METEO_PREVUE_KIND, ETAPE_FIN_KIND, 'suiteDuTrajet', 'rythmeForceATerre', 'rythmeForceATerreBete', 'rythmeForceATerreBeteBlessures', 'rythmeForceATerreVehicule', 'rythmeForceATerreControle',
+  'suiteDuTrajet', 'rythmeForceATerre', 'rythmeForceATerreBete', 'rythmeForceATerreBeteBlessures', 'rythmeForceATerreVehicule', 'rythmeForceATerreControle',
 ] as const;
 /** Les interruptions de péril que ce module déclare (table `interruptionsDePeril`). */
 export const INTERRUPTIONS_DE_PERIL = [PERIL_DIFFERE] as const;
@@ -216,65 +210,7 @@ export const TABLES = {
         }
         default: return reserveEpuisee(get()) && checkPartyWiped(get, set) ? undefined : { insert: avancerLeTrajet(get, minutes, trajet) };
       }
-    },
-    [METEO_PREVUE_KIND]: (get, set, step) => {
-      const table = step.table, tiree = table?.result, plan = get().travelPlan;
-      if (!table || !tiree || !plan) return {};
-      const { tableId, mod, clamp } = table;
-      set({ travelPlan: { ...plan, meteosPrevues: { ...plan.meteosPrevues, [String(step.meta?.etape)]: { tableId, ...(mod === undefined ? {} : { mod }), ...(clamp === 'plage' ? { clamp } : {}), roll: tiree.roll } } } });
-      const lanceur = porteurParId(get(), garanti(step.actorId, step.id, 'lanceur'));
-      return { applique: [{ sorte: 'revelation', revele: { quoi: 'meteo', etape: Number(step.meta?.rang), temps: tiree.id as Weather }, ...(lanceur?.camp === 'groupe' ? { auSiegeDe: lanceur.id } : { auMJ: true as const }) }] };
-    },
-    [STAGE_WEATHER_KIND]: (get, set, step) => {
-      const tiree = step.table?.result;
-      if (!tiree) return {};
-      const index = Number(step.meta?.etape);
-      const kmFin = kmAuSoir(get, step);
-      const w = tiree.id as Weather;
-      const season = garanti(step.meta?.saison, step.id, 'saison d’Étape');
-      const voyageurs = voyageursDuMeta(step.meta);
-      // La Météo tirée ouvre son Étape et sert le `mod` du prochain jet.
-      ecrireLEtatDEtape(set, voyageurs, (e) => ({ ...e, etapesOuvertes: index + 1 }));
-      const plan = get().travelPlan;
-      if (plan?.prochaineMeteo) {
-        const { prochaineMeteo: _servie, ...reste } = plan;
-        set({ travelPlan: reste });
-      }
-      // CONTEXTE DU JOUR : il vit dans l'état (`plan.recap.days[dernier]`, poussé avant le build) — une
-      // fenêtre de pose peut s'intercaler entre le dé et la suite, donc la pile ne peut pas le porter.
-      const jours = get().travelPlan?.recap?.days ?? [];
-      const recapDay = jours.length ? jours[jours.length - 1] : undefined;
-      if (recapDay) recapDay.weather = { id: w, roll: tiree.roll };
-      // Les étapes qui DÉPENDENT du temps qu'il fait : elles n'existaient pas avant que le dé tombe. #3534 ; #5790
-      const postes = buildStageSteps(get, set, voyageurs, w, season, index);
-      const stage = garanti(trajetDEtape(get(), voyageurs)?.stage, step.id, 'Étape ouverte');
-      const { bande, applique } = buildExposureSteps(get(), voyageurs, stage, 'ouverture');
-      return {
-        applique: [entreeDeDonnee(refDuDegre('temps', w)), ...applique],
-        insert: [
-          ...etapeDeLEpreuve(get(), voyageurs, w, index), ...bande, ...postes,
-          ...(finDEtapeAtteinte(garanti(trajetDEtape(get(), voyageurs), step.id, 'trajet en cours'), index, kmFin) ? [etapeDeFinDEtape(get, voyageurs, index, kmFin)] : []),
-        ],
-      };
-    },
-    /** EDOC 048 l.9, EDOC 052 l.43, EDOC 053 l.15 ; Lustria 83 l.72 */
-    [ETAPE_FIN_KIND]: (get, set, step) => {
-      const voyageurs = voyageursDuMeta(step.meta);
-      const plan = garanti(trajetDEtape(get(), voyageurs), step.id, 'trajet en cours');
-      const stage = garanti(plan.stage, step.id, 'Étape terrestre en cours');
-      const kmFin = kmAuSoir(get, step);
-      const { bande, applique } = dispenseParLePleinAir(stage) ? { bande: [], applique: [] } : buildExposureSteps(get(), voyageurs, stage, 'fin');
-      const { worldMap, catalogue } = get();
-      const effectif = effectifDesVoyageurs(get(), voyageurs);
-      for (const h of effectif) quitterLAbriDeLEtape(h);
-      if (etapeResumee(worldMap, plan.routeId, catalogue)) entamerLesVivresAssures(effectif, applique, catalogue);
-      ecrireLEtatDEtape(set, voyageurs, (e) => ({ ...e, stage: { ...stage, close: true } }));
-      set(touchActors(get()));
-      return { applique, insert: [
-        ...bande,
-        ...epreuvesDeFaimDeLEtape(get, voyageurs),
-        ...(etapeSuivanteAtteinte(plan, stage.index, kmFin) ? etapeDeMeteo(get, voyageurs, stage.index + 1, kmFin) : []),
-      ] };
+
     },
     /** ÉTAPE-JET de Conduite d'attelage au km (#270) : succès → chaîne le km SUIVANT (`insert`, tant que le
      *  budget du jour reste) ; échec → les bêtes repassent au pas et testent leur Résistance (`rythmeForceATerreBete`), puis, sur un Échec
@@ -355,7 +291,7 @@ export const TABLES = {
         : subirLeProbleme(get, set, String(garanti(step.meta?.nonMaitrise, step.id, 'rangée subie')), journee, [], step.meta?.apresSuite ?? [], hero);
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
-  famillesTirables: [tablesDuCiel],
+
   clotures: {
     cloreLePasDeCourse,
     poursuivreLaTraversee: continueTravelAfterNight,
@@ -366,7 +302,7 @@ export const TABLES = {
       runTravelDays(get, set);
     },
     entrerDansLEmbuscade: (get, _set, { then, flux, faces }) =>
-      entrerDansLEmbuscade(get, then, bandeDeLaRoute(get, { route: then.route, flux }, sourceAuxFaces(new Map(Object.entries(faces))).des)),
+      entrerDansLEmbuscade(get, then, [...bandeDeLaRoute(get, { route: then.route, flux }, sourceAuxFaces(new Map(Object.entries(faces))).des), ...then.bande ?? []]),
     rejoindreLEmbuscade: (get, set, { route, bande, verdict }) => {
       if (!poursuivisRejoints(verdict).length) return;
       get().ecrireAuJournal(tomberDansLEmbuscade(get, set, garanti(get().worldMap?.routes.find((r) => r.id === route), route, 'route du trajet'), false, { verdict, bande }));

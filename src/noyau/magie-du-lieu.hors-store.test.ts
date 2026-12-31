@@ -309,7 +309,7 @@ describe('le NI du lieu est le même partout (VDM 89 l.29)', () => {
     const dits: unknown[] = [];
     const { ecrireAuJournal } = g();
     banc.setState({ ecrireAuJournal: ((e, ...reste) => { dits.push(e); return ecrireAuJournal(e, ...reste); }) as typeof ecrireAuJournal });
-    applyEffects(g, banc.setState, [{ type: 'castSpell', casterId: 'm', spell: { id: BETE.id }, targetId: 'm', mode: 'forcerLaReussite' }]);
+    applyEffects(g, banc.setState, [{ type: 'castSpell', caster: { kind: 'entite', entityId: { id: 'm' } }, spell: { id: BETE.id }, target: { kind: 'entite', entityId: { id: 'm' } }, mode: 'forcerLaReussite' }]);
     expect(dits).toContainEqual(expect.objectContaining({ sorte: 'incantation', issue: { genre: 'lance', dr: ni, garanti: true } }));
     expect(vivant('m').activeEffects?.map((e) => e.spell?.ni)).toEqual([ni]);
   });

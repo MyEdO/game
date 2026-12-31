@@ -2,6 +2,7 @@
  * Un Critique de navire se répare par la ligne de sa rangée, en route, à la halte et en bataille, et joue ce qu'il décrit : la barre
  * se brise, le mât cède, l'ancre se prend, la cargaison part. MDG 70 l.3-112 ; MDG 73 l.55-67 ; MSRC 29 l.27-61, MSRC 30 l.3-13
  */
+import { emplacementsDuGroupe } from './monde/acteurDeScene';
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avecLeCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
@@ -75,12 +76,12 @@ const artisan = (h: Combatant, spec: string, outille = true): Combatant => ({
 });
 const CHARPENTIERS = [artisan(HEROS[0], 'charpentier'), ...HEROS.slice(1)];
 
-const scene = (vehicule: string, crewIds: string[]): Scene => ({
+const scene = (vehicule: string, party: readonly Combatant[]): Scene => ({
   type: 'scene', id: 's', label: 'Rencontre', metresPerTile: 4, dimensions: { w: 24, h: 24 }, ...reliefEtToitureDeTest(),
   layers: [{ z: 0, tiles: new Array(576).fill('eau') }],
   entities: [
-    { id: COQUE, kind: 'personnage', vehicule: { id: vehicule }, pos: { x: 6, y: 6 }, facing: 'E', crewIds },
-    { id: 'coque-adverse', kind: 'personnage', vehicule: { id: 'cogue' }, pos: { x: 18, y: 18 }, facing: 'E', crewIds: [] },
+    { id: COQUE, kind: 'personnage', vehicule: { id: vehicule }, pos: { x: 6, y: 6 }, facing: 'E', equipage: emplacementsDuGroupe(...party.map((_, i) => i + 1)) },
+    { id: 'coque-adverse', kind: 'personnage', vehicule: { id: 'cogue' }, pos: { x: 18, y: 18 }, facing: 'E' },
     { id: 'gabier', kind: 'personnage', pos: { x: 22, y: 2 }, statblock: { type: 'statblock', label: 'Gabier', char: { 'capacite-de-combat': 30, force: 30, endurance: 30, agilite: 30, B: 12, M: 4 } } },
   ],
   dialogues: [], triggers: [], flags: {},
@@ -97,7 +98,7 @@ const ouvrir = (lieu: Lieu, navire: Navire = {}, party: Combatant[] = HEROS, cat
   banc = ouvrirLeBanc({ catalogue, desFixes: true });
   const heros = structuredClone(party);
   const { vehicleId = 'cogue', ...reste } = navire;
-  get().lancerLaScene(scene(vehicleId, heros.map((h) => h.id)));
+  get().lancerLaScene(scene(vehicleId, heros));
   banc.setState({
     party: heros, battle: null, travelPlan: null, worldMap: CARTE, ...avecLaPosition(get(), { lieu: lieuDeTest('A') }), gameTime: 480, lastUpkeepDay: 0,
     vessel: { uid: 'bord-1', vehicleId, jauges: moralDeTest(), ...(lieu === 'escale' ? { escale: lieuDeTest('A') } : {}), ...reste },

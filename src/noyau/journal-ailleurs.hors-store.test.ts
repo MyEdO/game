@@ -7,6 +7,9 @@
 import { describe, expect, it } from 'vitest';
 import { defricheurs, detacher, jeuAccompagne, lancer, poserLeBancDeLExpedition, resoudreLeTour } from '../bancDeLExpedition.testkit';
 import type { PartieAuGroupe } from '../hote/partie';
+import { createHero } from '../engine/character';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { ouvrirLeBanc } from './banc.testkit';
 import { entreeDeFait, faitDArgent } from '../engine/faits';
 import { entreeDeGeste, type EntreeDuJournal } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -14,7 +17,9 @@ import { garanti } from '../lib/garanti';
 import { noyauDe } from './banc.testkit';
 import { newDraft } from './creation/tiragesDuBrouillon';
 import { engage } from './creation/engagement.testkit';
+import { vueParLaCompagnie } from './journal';
 import { porteurParId } from './monde/combatants';
+import { recompenserLaCompagnie } from './piloteDesCompagnies';
 import { RANGEES, carteAuSite } from './sites.testkit';
 
 poserLeBancDeLExpedition();
@@ -26,6 +31,8 @@ function dansLaPartie(jouer: (o: PartieAuGroupe) => void): void {
   const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), JEU);
   try { jouer(o); } finally { o.partie.fermer(); }
 }
+
+const heros = (id: string) => ({ ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: id, seed: 3 }), id });
 
 /** L'entrée d'un dé de porteur inconnu du texte, et le fait d'argent du héros `id`. */
 const de: EntreeDuJournal = { sorte: 'de', nom: null, roll: 5, total: 5 };
@@ -60,6 +67,21 @@ describe('le puits du journal marque ce qui arrive loin du groupe (MyEdO/game#75
     o.partie.etat().recruterLeHeros(engage('r1'));
     expect(marque(o, argent(o, 'd1'), 'r1')).toBe(false);
   }));
+
+  it('le camp d’un fait est celui du groupe pour les siens seuls : la récompense d’une compagnie de l’IA y est neutre, et la sienne à son point de vue (MyEdO/game#5690)', () => {
+    const b = ouvrirLeBanc({ etat: { party: [heros('h1')], flags: {} } });
+    b.setState((s) => ({ compagnies: [...s.compagnies, { ...s.compagnies[0]!, id: 'c-ia', reserve: [{ heros: heros('d1'), lieu: null }] }] as never }));
+    const camps = (entrees: readonly EntreeDuJournal[]) => [...new Set(entrees.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'px' ? [e.fait.camp] : [])))];
+    const recompense = (compagnie: string) => {
+      const avant = b.getState().lignesAuJournal;
+      recompenserLaCompagnie(b.getState, b.setState as never, compagnie, 10 as never);
+      const { journal, lignesAuJournal } = b.getState();
+      return journal.slice(avant - lignesAuJournal);
+    };
+    const delIA = recompense('c-ia');
+    expect([camps(delIA), camps(recompense(b.getState().compagnieDuGroupe))]).toEqual([['neutre'], ['groupe']]);
+    expect(camps(delIA.map((e) => vueParLaCompagnie(b.getState(), e, 'c-ia')))).toEqual(['groupe']);
+  });
 
   it('un tour joué : les nouvelles du tour sans marque, tout le reste marqué', () => dansLaPartie((o) => {
     defricheurs(o, false);

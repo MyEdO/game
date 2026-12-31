@@ -78,8 +78,7 @@ export interface SpawnExtras {
   /** LDB 23 l.128 ; LDB 85 l.100-118 */
   learnedTraits?: string[];
   valeursDesTraitsAppris?: Record<string, number>;
-  /** Coque/navire : `id`s des Combattants d'ÉQUIPAGE exposés (MDG 71-77) — posés sur le `Combatant`. */
-  crewIds?: string[];
+
   /** Coque/navire : pièces d'artillerie MONTÉES (postes AUTHORÉS, MDG 54-70) — HYDRATÉES (`hydratePoste`)
    *  et posées sur le Combattant-coque au spawn. Réf catalogue → base résolue, jamais une base copiée (#222). */
   postes?: AuthoredShipPoste[];

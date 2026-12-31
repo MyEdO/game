@@ -36,7 +36,7 @@ import { windDirectionSchema } from '../defs-scenes/worldmap';
 
 /** Un vocabulaire migré : son nœud, et la table FR ATTENDUE — dans l'ordre de ses options. */
 const MIGRES: readonly [string, unknown, Record<string, string>][] = [
-  ['activities.issues[].on', outcomeOnSchema, { reussite: 'Succès', echec: 'Échec', maladresse: 'Maladresse' }],
+  ['activities.issues[].on', outcomeOnSchema, { reussite: 'Succès', critique: 'Réussite critique', echec: 'Échec', maladresse: 'Maladresse' }],
   ['activities.issues[].when', battleCondSchema, {
     generalDown: 'Général ennemi tombé', intervention: 'Un autre PJ a frappé',
     noIntervention: 'Aucune intervention', combatWon: 'Combat gagné', combatLost: 'Combat perdu',

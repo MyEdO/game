@@ -211,7 +211,7 @@ describe('recette du projet malepierre', () => {
       expect(o.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon: brouillonLeve(o, brouillonDeLaPartie(13, i)) }] }).issue, `recrue ${i}`).toBe('appliquee');
     }
     expect(o.partie.envoyer({ type: 'entrerAuSite', args: [undefined, 0, false, TABLE_DES_RUINES] }).issue).toBe('appliquee');
-    expect(o.partie.etat(), 'le dé du site tombe sans fenêtre').toMatchObject({ pendingCascade: null, site: { surPiste: false, closes: [] } });
+    expect(o.partie.etat(), 'le dé du site tombe sans fenêtre').toMatchObject({ pendingCascade: null, site: { horsCarte: { surPiste: false, closes: [] } } });
 
     expect(o.partie.envoyer({ type: 'entrerAuSite', args: [RANGEES.profanee] }).issue).toBe('appliquee');
     const [heros] = o.partie.etat().party;
@@ -219,7 +219,7 @@ describe('recette du projet malepierre', () => {
     const recus = o.partie.etat().journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'possession' && e.fait.valeur > 0 && e.fait.cible === heros.id);
     expect(recus.length, 'la fouille ne rapporte aucun objet').toBeGreaterThan(0);
     const site = o.partie.etat().site;
-    expect(site?.closes).toEqual([FOUILLES.sansTest]);
+    expect(site?.horsCarte?.closes).toEqual([FOUILLES.sansTest]);
     expect(recharger(relue(sauver(o, DATE))).partie.etat().site).toEqual(site);
   });
   it(`graine ${GRAINE_DE_LA_BOUCLE} : la bande créée par la porte livre deux batailles contre une bande adverse à son effectif, ses morts et la bande adverse renvoyés, la première suivie d’une nuit, la seconde d’un interlude clos par ses fenêtres, et revient deux fois de la sauvegarde`, () => {

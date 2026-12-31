@@ -41,18 +41,28 @@ export function sizeFootprint(size: SizeCategory | undefined = undefined, cat: C
   return cat['sizes.json']?.footprintSide[effectiveSize(size)] ?? 1;
 }
 
-/** Côté N de l'empreinte d'une ENTITÉ — accesseur UNIQUE qui DÉCOUPLE l'empreinte de grille de la Taille
- *  créature : `footprint` explicite (objet à empreinte propre — un NAVIRE, MDG 54-58, qui occupe N cases sans
+/** Côté de l'empreinte ENTIÈRE d'une ENTITÉ, là où rien ne la serre — accesseur UNIQUE qui DÉCOUPLE l'empreinte de grille
+ *  de la Taille créature : `footprint` explicite (objet à empreinte propre — un NAVIRE, MDG 54-58, qui occupe N cases sans
  *  être une créature) prime ; sinon dérivée de la Taille créature (`size`). Un navire n'a donc PAS de `size`
  *  (→ aucune Peur de Taille / Piétinement / ×Dégâts) tout en occupant ses cases. */
-export function footprintN(c: { size?: SizeCategory; footprint?: number }, cat: Catalogue = catalogueDuProcessus()): number {
-  return c.footprint ?? sizeFootprint(c.size, cat);
-}
+export const coteEntier = (c: { size?: SizeCategory; footprint?: number }, cat: Catalogue = catalogueDuProcessus()): number =>
+  c.footprint ?? sizeFootprint(c.size, cat);
+
+/** Côté N des cases que l'entité occupe où elle est posée : `coteEntier`, au plus celui où l'on s'y serre (`Combatant.pos.cote`). */
+export const footprintN = (c: { size?: SizeCategory; footprint?: number; pos?: { cote?: number } }, cat: Catalogue = catalogueDuProcessus()): number =>
+  Math.min(coteEntier(c, cat), c.pos?.cote ?? Infinity);
 
 /** Rayon en mètres du corps sur une scène au déplacement libre, `mpt` mètres par unité : la moitié du côté d'une empreinte
  *  explicite, sinon celui de la Taille (`sizes.json::rayonM`). LDB 15 l.12 */
 export function rayonDuCorps(c: { size?: SizeCategory; footprint?: number }, mpt: number, cat: Catalogue = catalogueDuProcessus()): number {
   return c.footprint !== undefined ? (c.footprint * mpt) / 2 : garanti(cat['sizes.json']?.radiusM?.[effectiveSize(c.size)], 'sizes.json', 'rayon du corps');
+}
+
+/** Le plus petit côté, en cases de `mpt` mètres, où passe le corps : celui de son diamètre (`rayonDuCorps`), au plus le sien ;
+ *  une empreinte explicite et un catalogue sans rayon ne se serrent pas. ADE II 11 l.29 ; LRCC 80 l.53 */
+export function coteSerre(c: { size?: SizeCategory; footprint?: number }, mpt: number, cat: Catalogue = catalogueDuProcessus()): number {
+  const entier = coteEntier(c, cat), rayon = cat['sizes.json']?.radiusM?.[effectiveSize(c.size)];
+  return c.footprint !== undefined || rayon === undefined ? entier : Math.min(entier, Math.ceil(2 * rayon / mpt));
 }
 
 /** Le rayon (m) du corps d'un personnage de scène, celui de son combattant (`rayonDuCorps`). */

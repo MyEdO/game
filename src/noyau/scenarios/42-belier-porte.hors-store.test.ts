@@ -12,6 +12,7 @@ import { combatValue } from '../../engine/modeDeCombat';
 import { effectiveChar, poserLesBlessures } from '../../engine/characteristics';
 import { pushMovement, pushReachable, pushSlot } from '../../noyau/siegePush';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { bibliothequeDe } from '../../data/schemas/catalogue/catalogue';
 import { hoverTargeting } from '../../noyau/targeting';
 import type { Combatant } from '../../engine/types';
 import { chebyshev } from '../../engine/grid';
@@ -199,12 +200,7 @@ describe('Bélier — porte (belier-porte) : engin de siège CREWÉ, jamais une 
   it('la même formation atteint une case à deux pas selon le plafond du catalogue', () => {
     const { soldat, ram } = startBelier();
     const id = 'engin-de-siege-vitesse-de-poussee';
-    const registre = [{
-      id, type: 'reglesOptionnelles', label: 'Vitesse de poussée', kind: 'param',
-      citation: 'ADE II 29 l.149', maison: 'Vitesse de poussée du banc', group: 'Combat', default: 2, min: 1, max: 6,
-    }] as const;
-    const a = catalogueDeTest({ 'reglesOptionnelles.json': registre, regles: { [id]: 1 } });
-    const b = catalogueDeTest({ 'reglesOptionnelles.json': registre, regles: { [id]: 2 } });
+    const [a, b] = [1, 2].map((vitesse) => catalogueDeTest({ ...bibliothequeDe(CAT), regles: { ...CAT.composition.regles, [id]: vitesse } }));
     const position = soldat.pos!;
     const cible = `${position.x},${position.y - 2}`;
     const bataille = banc.getState().battle!;

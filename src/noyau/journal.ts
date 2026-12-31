@@ -6,7 +6,9 @@ import { bus, EVT } from './bus';
 import type { EntreeDuJournal, FaitDuTour } from '../engine/journal';
 import type { Jeu } from './etat';
 import { conditionCtxDe } from './bourseFlow';
-import { compagnieTenante, herosDuGroupeEmployes, placeDuHeros } from './compagnies';
+import { compagnieDeLaPlace, compagnieTenante, herosDuGroupeEmployes, placeDuHeros } from './compagnies';
+import type { IdDeCompagnie } from './designations';
+import { inBattleId } from './monde/combatants';
 import { horsDeSaVue } from './vueDesBandes';
 import { visiblePlaces } from './routesDuPlan';
 
@@ -27,6 +29,15 @@ function arriveAilleurs(s: Jeu, entree: EntreeDuJournal, porteur: string | undef
   const sujet = entree.sorte === 'fait' ? entree.fait.cible : entree.sorte === 'geste' ? entree.acteur?.id : undefined;
   const places = [porteur, sujet].map((id) => id === undefined ? undefined : placePourLeGroupe(s, id));
   return places.includes('loin') && !places.includes('aupres');
+}
+
+/** L'entrée `entree` au point de vue de la compagnie `compagnie` : le camp de son fait est `groupe` pour l'un des siens, et `neutre`, à défaut
+ *  d'un camp de bataille, pour le héros d'une autre compagnie. PUR. MyEdO/game#5690 */
+export function vueParLaCompagnie(s: Jeu, entree: EntreeDuJournal, compagnie: IdDeCompagnie): EntreeDuJournal {
+  const place = entree.sorte === 'fait' ? placeDuHeros(s, entree.fait.cible) : undefined;
+  if (entree.sorte !== 'fait' || !place) return entree;
+  const camp = compagnieDeLaPlace(s, place) === compagnie ? 'groupe' : entree.fait.camp === 'groupe' ? 'neutre' : entree.fait.camp;
+  return { ...entree, fait: { ...entree.fait, camp } };
 }
 
 /** Le fait du tour `fait` est-il un secret pour le groupe : la rumeur qu'apprend une compagnie loin de lui
@@ -81,12 +92,12 @@ export function creerActionsDuJournal(get: Get, set: SetDesClesReservees) {
     // PUITS UNIQUE du journal : c'est ici — et nulle part ailleurs — qu'un jet dont le joueur a SAISI la
     // valeur laisse sa provenance (arbitrage #939 : marqué PARTOUT, rangée ET journal), et qu'un fait du tour entre à
     // l'archive (`faitsDuTour`) au rang de son entrée (MyEdO/game#7008), et que ce qui arrive loin du groupe se marque
-    // (`arriveAilleurs`). Une entrée écrite pendant une levée se range à elle (`Jeu.levee`), qui en écrit une seule à sa
+    // (`arriveAilleurs`), le camp d'un fait dit du groupe, hors de la bataille (`vueParLaCompagnie`). Une entrée écrite pendant une levée se range à elle (`Jeu.levee`), qui en écrit une seule à sa
     // clôture (`sousLaLevee`). MyEdO/game#7529
     ecrireAuJournal: (msg, porteur) => {
       const deFixe = fixedJetOpen(get());
       const entrees = (Array.isArray(msg) ? msg : [msg])
-        .map((entree) => ({ ...entree, ...(deFixe ? { deFixe } : {}), ...(arriveAilleurs(get(), entree, porteur) ? { ailleurs: true as const } : {}) }));
+        .map((entree) => ({ ...(entree.sorte === 'fait' && inBattleId(get().battle, entree.fait.cible) ? entree : vueParLaCompagnie(get(), entree, get().compagnieDuGroupe)), ...(deFixe ? { deFixe } : {}), ...(arriveAilleurs(get(), entree, porteur) ? { ailleurs: true as const } : {}) }));
       const { lignesAuJournal: rang, levee } = get();
       if (levee) {
         set({ levee: { ...levee, entrees: [...levee.entrees, ...entrees] } });

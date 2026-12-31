@@ -6,9 +6,11 @@
  * d'offre — dépense donc ce créneau contre rien : ou l'entrée porte son issue, ou elle porte sa dette `blocked`, que
  * `activitiesFor` retire de tous les catalogues jouables (#735).
  */
+import { profilsDeVoyage } from './collections';
+import { STAGE_OUTCOME_AGG } from '../engine/postesDEtape';
 import { describe, it, expect } from 'vitest';
 import { activitiesFor, type ActivityContext } from '../engine/activities';
-import { STAGE_OUTCOME_AGG, type ActivityDef } from '../engine/equipageDEtape';
+import { type ActivityDef } from '../engine/equipageDEtape';
 import { walkFlow } from '../engine/flowCore';
 import type { SLTier } from '../engine/tests';
 import {
@@ -67,9 +69,10 @@ describe('catalogue d’Activités livré', () => {
     }
   });
 
-  it('chaque Activité de voyage à Test inflige un État à chaque palier d’échec, par `failExtenue` ou par ses bandes ; une Activité sans Test, aucun ; EDOC 053 l.7 ; Lustria 83 l.66, l.76', () => {
+  it('chaque Activité de voyage à Test inflige un État à chaque palier d’échec, par `failExtenue` ou par ses bandes, hors celles de la pleine nature ; une Activité sans Test, aucun ; EDOC 053 l.7 ; Lustria 83 l.66, l.76', () => {
     const paliers = ['minime', 'normal', 'impressionnant', 'stupefiant'] satisfies SLTier[];
-    for (const a of activitiesFor('voyage')) {
+    const horsDesRoutes = new Set<string>(profilsDeVoyage.flatMap((p) => [...(p.enPleineNature?.activites?.route ?? []), ...(p.enPleineNature?.activites?.camp ?? [])]));
+    for (const a of activitiesFor('voyage').filter(({ id }) => !horsDesRoutes.has(id))) {
       const hasTest = (a.tests?.length ?? 0) > 0 || (a.freeSkill?.length ?? 0) > 0;
       if (!hasTest) expect(a.failExtenue, a.id).toBeUndefined();
       else if (!a.failExtenue) expect(paliers.filter((p) => !a.issues?.some((o) => o.on === 'echec' && o.palier === p && o.ops?.some((op) => op.op === 'condition'))), a.id).toEqual([]);

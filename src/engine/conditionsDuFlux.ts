@@ -1,4 +1,5 @@
 /** Les conditions d’un flux : comparer, compter, juger. */
+import { factureDe } from './qualities/craftEconomy';
 import { casierPorte, rangDeGravite } from './justice';
 import { contactPorte, contactPresent, memeContact, type Contact } from './contacts';
 import { ARG_TEMPLATE } from './indiceDeLInstance';
@@ -23,7 +24,7 @@ import type { CibleEnVue } from './psychology';
 import type { GroupeEnRoute, SaisonDeMeteo } from './travelStages';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { actorStatus, ecartDeStatuts, statusMeets, statutTenu } from './social';
-import { unitesDuTrapping } from './items/inventaire';
+import { unitesDuTrapping, deLaNatureVisee } from './items/inventaire';
 import { domainSpellsKnown } from './grimoire';
 import { rangAcheve } from './advancement';
 import {
@@ -240,9 +241,9 @@ export interface MagieEnLecture {
   /** Les jours pleins de respect des exigences du dieu `dieu`. */
   joursDeRespect: (dieu: string) => number;
 }
-/** L'Activité dont un Test est celui, le gibier qu'il vise, un id d'objet, petit gibier sans, et les milieux du site où elle
- *  se joue. DSLF 118 l.17 ; DSLF 121 l.13-15 */
-export interface ActiviteDuTest { id: string; gibier?: string; milieux: readonly string[] }
+/** L'Activité dont un Test est celui, le gibier qu'il vise, un id d'objet, petit gibier sans, les milieux du site où elle
+ *  se joue, et si son auteur la mène de front avec une autre (`StagePosting.jumeau`). DSLF 116 l.13 ; DSLF 118 l.17 ; DSLF 121 l.13-15 */
+export interface ActiviteDuTest { id: string; gibier?: string; milieux: readonly string[]; jumelee?: true }
 
 /** Ce qu'un corps trouve là où il se tient, lu par les Conditions du lieu et de l'arène, chacune son fait. */
 export interface FaitsDuLieu {
@@ -447,6 +448,10 @@ export function objetsQuiCouvrent<I extends { spec?: string }>(
   return porteurs.map((p) => ({ items: (p.items ?? []).filter((i) => i.spec !== undefined && sujets.includes(i.spec)) }));
 }
 
+/** Ce qui vise l'Activité `visee` vaut-il pour l'Activité `jouee` : elle-même, ou celle dont elle tient lieu (`tientLieuDe`) ? DSLF 116 l.5 */
+const vautPourLActivite = (jouee: string, visee: string, cat: Catalogue): boolean =>
+  jouee === visee || entreeDe('activities', jouee, cat)?.tientLieuDe?.id === visee;
+
 /** Les `porteurs`, chacun réduit aux objets qui couvrent le trajet `trajet` (`objetsQuiCouvrent`) ; aucun hors trajet.
  *  EDOC 053 l.37 ; MDG 80 l.27 */
 function objetsDuTrajet<I extends { spec?: string }>(porteurs: readonly { items?: readonly I[] }[], trajet: TrajetEnLecture | undefined): { items: I[] }[] {
@@ -510,7 +515,11 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const { target, caster } = ctx;
       const porteurs = cond.provenance ? (target ? [{ items: caster?.objets?.filter((i) => i.provenance === target.id) }] : [])
         : cond.portee === 'compagnie' ? ctx.compagnie?.porteurs : ctx.party;
-      return unitesDuTrapping(cond.duTrajet ? objetsDuTrajet(porteurs ?? [], ctx.monde?.trajet) : porteurs ?? [], id) >= need;
+      const couvrants = cond.duTrajet ? objetsDuTrajet(porteurs ?? [], ctx.monde?.trajet) : porteurs ?? [];
+      const { facture, natureDObjet: nature } = cond;
+      const retenus = facture === undefined && nature === undefined ? couvrants
+        : couvrants.map((p) => ({ items: p.items?.filter((i) => (facture === undefined || factureDe(i, cat) === facture) && (nature === undefined || deLaNatureVisee(i, nature, cat))) }));
+      return unitesDuTrapping(retenus, id) >= need;
     }
     case 'money': {
       const bourse = cond.portee === 'compagnie' ? ctx.compagnie?.bourse : ctx.money;
@@ -746,13 +755,14 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     }
     case 'issueDEtape': return ctx.enRoute?.etape?.issues.includes(cond.issue) === true;
     case 'derniereEtape': return ctx.enRoute?.etape?.derniere === true;
-    case 'activiteDEtape': return ctx.enRoute?.etape?.activites.includes(cond.activite.id) === true;
+    case 'activiteDEtape': return ctx.enRoute?.etape?.activites.some((id) => vautPourLActivite(id, cond.activite.id, cat)) === true;
     case 'allieAuContact': {
       if (!ctx.alliesAuContact) throw new Error('Condition « allieAuContact » : aucun relevé des alliés au contact dans le contexte — seul le dispatcher de combat (`applyTriggeredEffects`) la résout.');
       return ctx.alliesAuContact.some((allie) => evalCondition(cond.tel, { ...ctx, target: allie }, cat));
     }
     case 'testDAction': return ctx.actionDuTest === cond.action.id;
-    case 'testDActivite': return ctx.activiteDuTest?.id === cond.activite.id
+    case 'testDActivite': return ctx.activiteDuTest !== undefined
+      && (cond.activite === undefined ? !!cond.jumelee && !!ctx.activiteDuTest.jumelee : vautPourLActivite(ctx.activiteDuTest.id, cond.activite.id, cat))
       && (cond.gibier === undefined || ctx.activiteDuTest.gibier === cond.gibier?.id)
       && (cond.milieux === undefined || trouveDans(ctx.activiteDuTest.milieux, cond.milieux, cat));
     case 'roundDeCombat': return !!ctx.roundDeCombat;
@@ -802,7 +812,8 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'profane': return ctx[cond.who]?.profane === true;
     case 'skill':
       return matchParty(ctx, cond.who ?? 'any', (m) => (m.skills ?? []).some((s) =>
-        competenceCouverte({ id: cond.id, spec: cond.spec }, s, cat) && (s.advances ?? 0) >= (cond.advances ?? 0)));
+        competenceCouverte({ id: cond.id, spec: cond.spec }, s, cat) && (s.advances ?? 0) >= (cond.advances ?? 0)
+        && (!cond.duTrajet || (s.spec !== undefined && !!ctx.monde?.savoirs().includes(s.spec)))));
     case 'career': return matchParty(ctx, cond.who ?? 'any', (m) => (cond.acheve === undefined ? m.career === cond.id : rangAcheve(m, cond.id, cond.acheve, cat)));
     case 'classeDeCarriere': return matchParty(ctx, 'any', (m) => {
       const siennes = classesDeCarriere(m, cond.depuis, cat);

@@ -2,6 +2,7 @@
  * L'état d'une coque au combat, à l'écran et chez l'hôte texte : sa hauteur, ses États, ses Critiques par emplacement, sa
  * marque de vol. EER 014 l.45-103 ; MDG 70 l.5-51 ; EDOC 047 l.23-38 ; #7421
  */
+import { personnagesDeScene } from '../noyau/monde/acteurDeScene';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { poserLEtat } from '../engine/poseDesEtats';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
@@ -33,7 +34,7 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE
 function lancer(vehicule: string, { altitude, critiques = [] }: { altitude?: number; critiques?: [emplacement: string, des?: DesDuCritiqueDeNavire][] } = {}): void {
   const scene = avecRencontres(arena({ id: 'champ', label: 'Champ', w: 60, h: 20, heroStart: { x: 26, y: 8 } }), [{
     id: 'e', enemies: [
-      { vehicule: { id: vehicule }, label: 'Appareil', pos: { x: 20, y: 8 }, facing: 'E', crewIds: [MARIN], ...(altitude ? { altitude } : {}) },
+      { vehicule: { id: vehicule }, label: 'Appareil', pos: { x: 20, y: 8 }, facing: 'E', equipage: personnagesDeScene(MARIN), ...(altitude ? { altitude } : {}) },
       { statblock: { type: 'statblock', label: 'Marin', char: { initiative: 30, endurance: 30, force: 30, agilite: 30, 'capacite-de-tir': 40, 'capacite-de-combat': 40 } }, pos: { x: 20, y: 8 } },
     ] as never,
   }]);

@@ -36,6 +36,15 @@ it.each([
   },
 );
 
+it('un choix de plus de réponses que de cartes, même donné en liste, se pagine au large et garde sa consigne', () => {
+  const page = document.createElement('div');
+  page.innerHTML = decisionEnScene({ 'fenetre.titre': [ligne('titre', 'Journée de route')], 'fenetre.etape': [ligne('etape', 'Mira')],
+    'fenetre.reglages': [{ type: 'liste', id: 'choix', libelle: 'Choisir', ton: 'neutre', focus: false, refus: null,
+      valeurs: ['Naviguer', 'Camper', 'Cuisiner', 'Chasser', 'Récupérer'].map((n) => bouton(n, n, { type: 'fenetreChoisir', args: ['cascade', 'choix', n] })) }] }, dessins);
+  expect(page.querySelector('#jet [data-place="fenetre/gauche"]')?.textContent).toBe('Mira');
+  expect([...page.querySelectorAll('#jet [data-place="fenetre/large"] .paginee > .carte:not([hidden])')].map((c) => c.textContent)).toEqual(['Naviguer', 'Camper', 'Cuisiner']);
+});
+
 const jet = { type: 'jet' as const, id: 'jet', ton: 'reussite' as const, qui: 'Mira', combattant: null, libelle: 'Résistance',
   cible: '≤ 45', resultat: '32', dr: 'DR +1', verdict: 'Réussite', modificateurs: [], detail: null };
 

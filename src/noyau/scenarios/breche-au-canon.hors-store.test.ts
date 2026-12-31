@@ -1,3 +1,4 @@
+import { idDeLActeur } from '../monde/acteurDeScene';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc } from '../banc.testkit';
@@ -79,8 +80,8 @@ describe('Brèche au canon (breche-au-canon)', () => {
     for (const affut of affuts) {
       const poste = affut.postes![0];
       const requis = equipeDe(poste.engin.id);
-      expect(poste.crewIds?.length, `${affut.id} : équipe déclarée`).toBe(requis);
-      const chef = b.combatants.find((c) => c.id === poste.crewIds![0])!;
+      expect(poste.servants?.length, `${affut.id} : équipe déclarée`).toBe(requis);
+      const chef = b.combatants.find((c) => c.id === idDeLActeur(banc.getState().party, poste.servants![0]))!;
       expect(chef.mannedPoste?.item.trappingId, `${chef.id} sert la pièce`).toBe(poste.engin.id);
       expect(servingCrewPresent(chef, b.combatants), `${affut.id} : servants qualifiés présents`).toBe(requis);
     }

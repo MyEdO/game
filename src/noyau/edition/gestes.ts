@@ -432,7 +432,7 @@ const zonesDe = (sc: Scene) => [sc.triggers, sc.restZones, sc.effectZones];
  *  sans action, un parcours sans carrière, et un inventaire, un équipage ou des entrées couvertes vides (`sansVide`) ;
  *  l'inventaire après l'intention sur un objet (`inventaireApres`). */
 function enPatchDEntite(ent: SceneEntity, patch: PatchDEntite, resolveTrapping: TrappingResolver, cat: Catalogue): Partial<SceneEntity> {
-  const { ref, z, light, assise, objet, parcours, crewIds, couvre, ...reste } = patch;
+  const { ref, z, light, assise, objet, parcours, equipage, couvre, ...reste } = patch;
   const avecCarrieres = parcours && Object.keys(parcours.carrieres).length ? parcours : undefined;
   const usable = { ...ent.usable, assise: assise || undefined };
   return {
@@ -448,7 +448,7 @@ function enPatchDEntite(ent: SceneEntity, patch: PatchDEntite, resolveTrapping: 
       dotationsDeCarriere: avecCarrieres?.dotationsDeCarriere,
     }),
     ...(objet === undefined ? {} : { inventaire: sansVide(inventaireApres(ent.inventaire ?? {}, objet, resolveTrapping, cat)) }),
-    ...(crewIds === undefined ? {} : { crewIds: sansVide(crewIds) }),
+    ...(equipage === undefined ? {} : { equipage: sansVide(equipage) }),
     ...(couvre === undefined ? {} : { couvre: sansVide(couvre) }),
   };
 }

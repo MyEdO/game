@@ -5,7 +5,7 @@ import { testScenarios } from '../../scenes/test-scenarios';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { distanceDeContact, footprintChebyshev } from '../monde/footprint';
 import { distanceDeCombat } from '../monde/lineOfSight';
-import { positionPosee } from '../monde/spawn';
+import { positionPosee } from '../monde/poseDuCorps';
 import { STEP_MAX_M } from '../monde/relief';
 import { heightAt, plafondDe, setTileCollapsed, tileAt, type Scene } from '../monde/scene';
 import { addLayer, paintTiles } from '../sceneEdit/terrain';

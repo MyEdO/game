@@ -25,7 +25,7 @@ export interface DonDeSac { uid: string; vers: string }
 /** Les dons entre `membres` de ce que `garde` retient : chaque objet d'un mort au vivant qui en porte le moins, puis, tant
  *  que l'un des vivants n'avait plus rien, du mieux pourvu au plus démuni jusqu'à un d'écart. PUR. MyEdO/game#7616 */
 function donsDe(membres: readonly Combatant[], garde: (it: ItemInstance) => boolean): DonDeSac[] {
-  const sacDe = (h: Combatant) => ({ id: h.id, uids: (h.items ?? []).filter(garde).map((i) => i.uid) });
+  const sacDe = (h: Combatant) => ({ id: h.id, uids: (h.items ?? []).filter((it) => garde(it)).map((i) => i.uid) });
   const sacs = membres.filter((h) => !h.dead).map(sacDe);
   if (!sacs.length) return [];
   const demuni = () => sacs.reduce((a, b) => (b.uids.length < a.uids.length ? b : a));

@@ -283,7 +283,7 @@ export function deplierLeProfil(
     const duLivre = livre.find((s) => meme(s, d)) ?? livre.find((s) => refCouvre(s, d));
     return duLivre ? duLivre.value - baseDuLivre[ch] : 0;
   };
-  for (const g of gabarits) {
+  for (const [rang, g] of gabarits.entries()) {
     const def = gabaritDe(g.id, cat);
     for (const [k, n] of Object.entries(def.characteristics)) charAdvances[k as CharKey] = (charAdvances[k as CharKey] ?? 0) + n!;
     Object.assign(caracteristiquesFixees, def.caracteristiquesFixees);
@@ -315,7 +315,8 @@ export function deplierLeProfil(
       }
     }
     const poses = traitsPosesPar(def, g);
-    const reposes = (id: string) => poses.some((p) => p.id === id);
+    const reposesEnsuite = gabarits.slice(rang + 1).flatMap((suivant) => traitsPosesPar(gabaritDe(suivant.id, cat), suivant));
+    const reposes = (id: string) => [...poses, ...reposesEnsuite].some((p) => p.id === id);
     const retires = (def.retireTraits ?? []).filter((id) => !reposes(id));
     traitsRemplaces.push(...(def.retireTraits ?? []).filter(reposes));
     if (retires.length) optionals.push({ note: 'swap', label: def.label, remove: retires, grant: [] });

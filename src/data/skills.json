@@ -1689,6 +1689,15 @@
           "note": "SYL 40 l.31"
         },
         "pool": false
+      },
+      {
+        "id": "belthani",
+        "label": "Belthani",
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 62,
+          "note": "ADE3 56 l.13"
+        }
       }
     ],
     "descRef": {
@@ -3985,6 +3994,16 @@
           "page": 147,
           "note": "LDB 11 l.206"
         }
+      },
+      {
+        "id": "poignarder",
+        "label": "Poignarder",
+        "source": {
+          "book": "rat-cornu",
+          "page": 74,
+          "note": "LRC 055 l.35"
+        },
+        "pool": false
       }
     ],
     "groupesDeSpecs": [

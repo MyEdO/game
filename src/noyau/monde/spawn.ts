@@ -2,6 +2,7 @@
  * Construction de Combattants depuis le bestiaire (réf.) ou un statblock
  * personnalisé d'une scène. Sert au combat tactique.
  */
+import { positionPosee, serreEn } from './poseDuCorps';
 import { reachTiles } from '../../engine/engagement';
 import { distanceEntre } from '../../engine/grid';
 import { echelleDe } from '../../geometry/grid';
@@ -37,9 +38,8 @@ import { estNavire } from '../../engine/coque';
 import { inanimateCombatant } from '../../engine/inanimate';
 import { fichePossedee, hullArmourBonus, hullNavalTraits } from '../../engine/navalTraits';
 import { requiredTerrains } from '../../engine/ops/passifs';
-import { type Scene, hauteurDe, layerTiles, tileAt } from './scene';
+import { type Scene, layerTiles, tileAt } from './scene';
 import { competencesDesignees, skillsFromBook, specialisees, talentsDesignes } from './designationsDuProfil';
-import { espaceDeLaScene } from './espaceDeLaScene';
 import { porteParLaScene } from './footprint';
 import { corpsEntraines } from './combatants';
 import type { BattleState } from '../etatDeBataille';
@@ -134,13 +134,6 @@ import {
   traitsDeLIndividu,
 } from './variantesDuProfil';
 
-/** La position d'un corps posé en `p` : `h` = sol de sa case d'ancrage (`hauteurDe`), au déplacement libre celui de
- *  l'espace (`Espace.coteDe`), plus son `altitude` (m). `z` omis quand nul, `h` à 0 m et sans scène. PUR. */
-export function positionPosee(scene: Scene | null | undefined, p: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus(), altitude = 0): NonNullable<Combatant['pos']> {
-  const z = p.z ?? 0;
-  const h = altitude + (!scene ? 0 : scene.deplacement === 'libre' ? espaceDeLaScene(scene, cat).coteDe(p) ?? 0 : hauteurDe(scene, p));
-  return { x: p.x, y: p.y, ...(z ? { z } : {}), ...(h ? { h } : {}) };
-}
 
 /**
  * Pose la position d'un combattant (`positionPosee`) et re-dérive ses drapeaux positionnels — SOURCE UNIQUE de la
@@ -155,7 +148,7 @@ export function placeCombatant(c: Combatant, scene: Scene | null | undefined, p:
   const pose = ancre ?? p;
   const z = pose.z ?? 0;
   if (c.escalade && (c.pos?.x !== pose.x || c.pos.y !== pose.y || (c.pos.z ?? 0) !== z)) c.escalade = undefined;
-  c.pos = positionPosee(scene, pose, cat, altitudeDe(c, cat));
+  c.pos = { ...positionPosee(scene, pose, cat, altitudeDe(c, cat)), ...serreEn(scene, pose, c, cat) };
   // HEPG 40 l.15
   if (c.activeEffects?.some((e) => e.aPorteeDeBras)) {
     const echelle = echelleDe(scene);
@@ -418,11 +411,13 @@ export function creatureToCombatant(creature: CreatureData, id: string, des: Sou
  *  `creatureToCombatant` rend `c` sous cet `id` (#5762, #5766) : son profil imprimé (« – » gardé) ramené au profil de
  *  base, ôté de ce que le spawn du statbloc réapplique (`traitPassiveMods`, `apportsDesTalents`, `CONSTRUCTION_DE_NUEE`), les
  *  Blessures d'une Nuée à celles d'une créature type (`blessuresDUneCreatureType`), ses Compétences et Talents
- *  désignés pour `id` (`imprimesDesignes`), les premières à leur valeur sur ce profil ; ses Traits, sorts et sa dotation, par id. */
+ *  désignés pour `id` (`imprimesDesignes`), les premières à leur valeur sur ce profil ; ses Traits, sorts et sa dotation, par id ;
+ *  ses Groupes et ceux de son genre (`groupsFor`). */
 export function statblockDeLaCreature(c: CreatureData, id: string, des: SourceDeDes, cat: Catalogue = catalogueDuProcessus()): CustomStatblock {
   const { skills, talents } = imprimesDesignes(c, id, undefined, des, cat);
   const retire = modsDuProfilImprime(c.traits, talents, cat);
   const nuee = isSwarm(c.traits, cat);
+  const groupes = groupsFor({ creature: c }, cat);
   const char: CustomStatblock['char'] = {};
   const imprimee = (k: CharKey) => typeof c.char[k] === 'number';
   for (const k of CHAR_KEYS) char[k] = imprimee(k) ? c.char[k]! - (retire[k] ?? 0) : null;
@@ -438,6 +433,7 @@ export function statblockDeLaCreature(c: CreatureData, id: string, des: SourceDe
     ...(talents.length ? { talents } : {}),
     ...(c.spells.length ? { spells: c.spells } : {}),
     ...(c.trappings.length ? { trappings: c.trappings } : {}),
+    ...(groupes.length ? { groupes } : {}),
     ...(c.followsCharacterRules ? { followsCharacterRules: true } : {}),
     ...(isNamed(c) ? { named: true } : {}),
   };
@@ -678,7 +674,7 @@ export function spawnEnemy(
   const desGabarits = sortsConnusDesGabarits(gabarits, cat); // TT 10 l.227 ; MyEdO/game#6016
   const sorts = desGabarits.length ? [...new Set([...c.spells ?? [], ...desGabarits])] : sortsDuPnj(c, opts?.spells ?? [], des, cat, quotasDesGabarits(gabarits, cat));
   if (sorts.length) c.spells = sorts;
-  if (opts?.crewIds) c.crewIds = opts.crewIds;
+
   const vehicule = porteur.vehicule === undefined ? undefined : fichePossedee({ vehicleId: porteur.vehicule, upgrades: opts?.upgrades }, cat);
   const pieces = postesDeLaCoque(opts?.postes, vehicule);
   if (pieces) c.postes = hydraterLesPostes(pieces, id, cat); // #222 — réf catalogue → base HYDRATÉE (couture unique)

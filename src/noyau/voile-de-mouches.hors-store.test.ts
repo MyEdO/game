@@ -47,7 +47,7 @@ function terrain() {
   F.pos = { x: 10 - cases(4) - 3, y: 10 };
   banc.setState({ net: { ...banc.getState().net, ...NET_SOLO }, pendingCascade: null, pendingLogQueue: [] });
   donnerUnTourNeuf(banc, W.id, { movedPreAction: false });
-  applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: W.id, spell: { id: 'nuee-de-mouches' }, targetId: W.id, mode: 'forcerLaReussite' }]);
+  applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', caster: { kind: 'entite', entityId: { id: W.id } }, spell: { id: 'nuee-de-mouches' }, target: { kind: 'entite', entityId: { id: W.id } }, mode: 'forcerLaReussite' }]);
   return { W: W.id, A: A.id, E: E.id, F: F.id, caseM };
 }
 

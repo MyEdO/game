@@ -2,6 +2,7 @@
  * L'armement des appareils : la pièce de série, plusieurs pièces à un servant, les servants manquants, le tir en vol, l'IA qui
  * approche et tire, la peinture qui cache, l'armement d'une bataille à l'autre, la bordée. DPG 27 l.7 ; DPG 29 l.40, l.52-58, l.66 ; #7421
  */
+import { personnagesDeScene } from './monde/acteurDeScene';
 import { describe, expect, it } from 'vitest';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -67,7 +68,7 @@ function lancer({ vehicule = 'gyrocoptere', altitude = 60, camp = 'groupe', post
   const equipage = competents.map((_, i) => `enemy-e-${i + 2}`);
   const scene = avecRencontres(arena({ id: 'champ', label: 'Champ', w: W, h: 20, heroStart: { x: camp === 'ennemis' ? X + distance : 70, y: camp === 'ennemis' ? 8 : 18 } }), [{
     id: 'e', enemies: [
-      { vehicule: { id: vehicule }, label: 'Appareil', pos: { x: X, y: 8 }, facing: 'E', camp, crewIds: equipage, ...(altitude ? { altitude } : {}), ...(postes ? { postes } : {}), ...(vessel ? { navireDeCampagne: true } : {}) },
+      { vehicule: { id: vehicule }, label: 'Appareil', pos: { x: X, y: 8 }, facing: 'E', camp, equipage: personnagesDeScene(...equipage), ...(altitude ? { altitude } : {}), ...(postes ? { postes } : {}), ...(vessel ? { navireDeCampagne: true } : {}) },
       corps([], camp === 'ennemis' ? 78 : X + distance, autre),
       ...competents.map((sait) => corps([{ id: 'voile', spec: 'aeronef', value: 60 }, { id: 'savoir', spec: 'ingenierie', value: 40 }, ...(sait ? TIREUR : [])], X, camp, { station: { id: 'pont' } }, arme)),
     ] as never,
@@ -103,7 +104,7 @@ describe('l’armement de série (DPG 29 l.40, l.52-56)', () => {
     commencer({ postes: [] });
     aLui(PILOTE);
     expect([pieces(), lu(COQUE).postes]).toEqual([[], []]);
-    commencer({ postes: [{ engin: { id: 'canon-a-soufre' }, crewIds: [PILOTE] }] });
+    commencer({ postes: [{ engin: { id: 'canon-a-soufre' }, servants: personnagesDeScene(PILOTE) }] });
     expect(lu(COQUE).postes!.map((p) => p.item.trappingId)).toEqual(['canon-a-soufre']);
   });
 
@@ -159,7 +160,7 @@ describe('plusieurs pièces, un servant (DPG 29 l.40)', () => {
   });
 
   it('un autre prend la pièce que le premier a laissée : celui-ci n’y compte plus', () => {
-    commencer({ vehicule: 'dirigeable-petit', competents: [true, true], postes: [0, 1].map(() => ({ engin: { id: BRISEUR }, side: 'proue', crewIds: [PILOTE] })) });
+    commencer({ vehicule: 'dirigeable-petit', competents: [true, true], postes: [0, 1].map(() => ({ engin: { id: BRISEUR }, side: 'proue', servants: personnagesDeScene(PILOTE) })) });
     const libre = lu(COQUE).postes!.find((p) => p !== lu(PILOTE).mannedPoste)!;
     aLui(SERVANT);
     g().servirLePoste(libre.item.uid);
@@ -172,7 +173,7 @@ describe('plusieurs pièces, un servant (DPG 29 l.40)', () => {
 describe('servants manquants (DPG 27 l.7)', () => {
   /** La pénalité des servants manquants au tir de `engin`, servi par `competents`. */
   const malus = (engin: string, competents: boolean[], catalogue?: Catalogue, vehicule = 'dirigeable-moyen') => {
-    commencer({ vehicule, altitude: 0, competents, catalogue, postes: [{ engin: { id: engin }, crewIds: competents.map((_, i) => `enemy-e-${i + 2}`) }] });
+    commencer({ vehicule, altitude: 0, competents, catalogue, postes: [{ engin: { id: engin }, servants: personnagesDeScene(...(competents.map((_, i) => `enemy-e-${i + 2}`))) }] });
     const { scene, battle, campaignNarratif, catalogue: cat } = g();
     const arme = firedWeapon(objetDuNarratif(campaignNarratif, cat), scene, lu(PILOTE), lu(CIBLE), lu(COQUE).postes![0].item.uid, battle!.combatants, undefined, undefined, cat);
     const { mods, drMods } = attackModifiers(lu(PILOTE), lu(CIBLE), arme, { kind: 'distance' } as never, cat) as { mods: { value?: number; ref?: object }[]; drMods?: { dr?: number; value?: number; ref?: object }[] };
@@ -194,7 +195,7 @@ describe('servants manquants (DPG 27 l.7)', () => {
 describe('tir en vol (LDB 85 l.439 ; CRB 115 l.110 ; DPG 29 l.58)', () => {
   /** La ligne du tir en vol, à l'arbalète du passager et au canon du pilote. */
   const enVol = (mise: Mise) => {
-    commencer({ arme: true, competents: [true, true], postes: [{ engin: { id: VAPEUR }, crewIds: [PILOTE] }], ...mise });
+    commencer({ arme: true, competents: [true, true], postes: [{ engin: { id: VAPEUR }, servants: personnagesDeScene(PILOTE) }], ...mise });
     const ligne = (id: string, arme: (c: Combatant) => Combatant['weapons'][number]) => {
       aLui(id);
       const l = attackEnv(banc.getState, lu(id), lu(CIBLE), arme(lu(id)), { tirImmobile: true }).env.find((x) => JSON.stringify(x.ref) === JSON.stringify(refDeRegle('tir-en-vol'))) as { value?: number; dr?: number } | undefined;
@@ -218,7 +219,7 @@ describe('l’IA et la pièce sans bord (DPG 29 l.52)', () => {
   /** Le tour du pilote, ses d100 à 11, jusqu'à `cond`. */
   const tourDeLIA = (cond: () => boolean): void => lesDesA(1, 11, () => { runEnemyAI(banc.getState, banc.setState, PILOTE); banc.jusquA(() => { draineCascade(banc.getState); return cond(); }); draineCascade(banc.getState); });
   it('le gyrocoptère ennemi vient à portée de vapeur et tire, puis recharge', () => {
-    commencer({ camp: 'ennemis', distance: 10, postes: [{ engin: { id: VAPEUR }, crewIds: [PILOTE] }] });
+    commencer({ camp: 'ennemis', distance: 10, postes: [{ engin: { id: VAPEUR }, servants: personnagesDeScene(PILOTE) }] });
     const piece = () => lu(COQUE).postes![0];
     const heros = g().battle!.combatants.find((c) => c.id === g().party[0].id)!;
     aLui(PILOTE);
@@ -236,7 +237,7 @@ describe('l’IA et la pièce sans bord (DPG 29 l.52)', () => {
   });
 
   it('premier servant de deux pièces, il tire l’autre quand la sienne est vide', () => {
-    commencer({ camp: 'ennemis', vehicule: 'dirigeable-petit', distance: 15, postes: [0, 1].map(() => ({ engin: { id: BRISEUR }, crewIds: [PILOTE] })) });
+    commencer({ camp: 'ennemis', vehicule: 'dirigeable-petit', distance: 15, postes: [0, 1].map(() => ({ engin: { id: BRISEUR }, servants: personnagesDeScene(PILOTE) })) });
     lu(PILOTE).mannedPoste!.loaded = false;
     const autre = lu(COQUE).postes!.find((p) => p !== lu(PILOTE).mannedPoste)!;
     aLui(PILOTE);
@@ -298,7 +299,7 @@ describe('l’armement d’une bataille à l’autre (MDG 57 l.45-59 ; AA 79 l.4
   });
 
   it('la pièce que pose une scène garde son coffre d’une bataille à l’autre', () => {
-    const postes = [{ engin: { id: 'canon-moyen' }, side: 'proue', munitions: { [BOULET]: 5 }, crewIds: [PILOTE] }];
+    const postes = [{ engin: { id: 'canon-moyen' }, side: 'proue', munitions: { [BOULET]: 5 }, servants: personnagesDeScene(PILOTE) }];
     const { entree, vessel } = bataille({}, unTir, { postes });
     expect(entree).toEqual([['canon-moyen', 5]]);
     expect(bataille(vessel, undefined, { postes }).entree).toEqual([['canon-moyen', 4]]);
@@ -306,7 +307,7 @@ describe('l’armement d’une bataille à l’autre (MDG 57 l.45-59 ; AA 79 l.4
   });
 
   it('perdue, la pièce que pose une scène se rachète au port comme celle de la fiche', () => {
-    const postes = [{ engin: { id: ORGUE }, side: 'proue', crewIds: [PILOTE] }];
+    const postes = [{ engin: { id: ORGUE }, side: 'proue', servants: personnagesDeScene(PILOTE) }];
     const { sortie, vessel } = bataille({}, exploser, { postes, ...QUI_EXPLOSE });
     expect([sortie, enVente(vessel)]).toEqual([[null], [[ORGUE, 1]]]);
   });
@@ -317,7 +318,7 @@ describe('la bordée (MDG 73 l.73)', () => {
   /** Les pièces `engin`, toutes en proue, `servants` d'entre l'équipage à chacune, devant la cible. */
   const ranger = (engin: string, servants: string[], mise: Mise = {}, combien = 1) => commencer({
     vehicule: 'ballon-de-guerre', distance: 10, competents: [true, true, true, true],
-    postes: Array.from({ length: combien }, () => ({ engin: { id: engin }, side: 'proue', crewIds: servants, ...(engin === BRISEUR ? { munitions: { [BOULET]: 10 } } : {}) })), ...mise,
+    postes: Array.from({ length: combien }, () => ({ engin: { id: engin }, side: 'proue', servants: personnagesDeScene(...servants), ...(engin === BRISEUR ? { munitions: { [BOULET]: 10 } } : {}) })), ...mise,
   });
 
   it('en vol, le Test d’équipage perd 2 DR ; au sol, rien', () => {

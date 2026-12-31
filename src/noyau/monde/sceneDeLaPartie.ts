@@ -1,4 +1,5 @@
 /** La Scène telle que la partie la déplace : sols posés, bâtiments déplacés, repos. */
+import { sansLesAbsents } from './acteurDeScene';
 import type { QualiteDeRepos } from '../../data/schemas/grammaire/valeurs/enums';
 import type { couchagesDAubergeSchema } from '../../data/schemas/grammaire/hebergement';
 import type { z } from 'zod';
@@ -61,7 +62,7 @@ interface ReposDeLaScene {
 
 /** La scène sans les entités `ids` ni les références de ses rencontres à leurs membres : chacune perd son membre, le
  *  membre qui la chevauchait sa monture (`ridesEntityId`), et la rencontre dont elle était la cible de l'objectif
- *  (`victoryCondition.targetId`) cet objectif. PURE. MyEdO/game#5632 */
+ *  (`victoryCondition.targetId`) cet objectif ; une coque et un poste, les leurs (`sansLesAbsents`). PURE. MyEdO/game#5632 */
 export function sansLesEntites<S extends Scene>(scene: S, ids: ReadonlySet<string>): S {
   const encounters = scene.encounters.map((e) => {
     const members = (e.members ?? []).filter((m) => !ids.has(m.entityId.id));
@@ -74,7 +75,7 @@ export function sansLesEntites<S extends Scene>(scene: S, ids: ReadonlySet<strin
       members: members.map((m) => (m.ridesEntityId && ids.has(m.ridesEntityId.id) ? { ...m, ridesEntityId: undefined } : m)),
     };
   });
-  return { ...scene, entities: scene.entities.filter((e) => !ids.has(e.id)), encounters };
+  return { ...scene, entities: scene.entities.filter((e) => !ids.has(e.id)).map((e) => sansLesAbsents(e, (id) => ids.has(id))), encounters };
 }
 
 /** `scene` aux sols `poses`, la dernière pose d'une case l'emportant pour son terrain, les élévations s'ajoutant ; sans pose, ses

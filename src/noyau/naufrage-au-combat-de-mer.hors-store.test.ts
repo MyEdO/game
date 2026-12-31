@@ -1,4 +1,5 @@
 /** La coque du groupe coulée dans un combat qu'ouvre le voyage en mer. MDG 70 l.5, l.23 ; #4119 */
+import { personnagesDeScene } from './monde/acteurDeScene';
 import { poserLesBlessures } from '../engine/characteristics';
 import { describe, it, expect } from 'vitest';
 import { runSeaDay } from './voyageEnMer/journee';
@@ -113,7 +114,7 @@ describe('la coque du groupe coule dans un combat ouvert par la traversée : nau
     freshState();
     const canonnier = 'enemy-enc-abordage-1';
     const ennemis: AuthoredEnemy[] = [
-      { vehicule: { id: 'cogue' }, pos: { x: 15, y: 5 }, crewIds: [canonnier], postes: [{ side: 'babord', engin: { id: 'baliste' }, munitions: { 'carreau-de-baliste': 10 }, selectedAmmo: { id: 'carreau-de-baliste' }, crewIds: [canonnier] }] },
+      { vehicule: { id: 'cogue' }, pos: { x: 15, y: 5 }, equipage: personnagesDeScene(canonnier), postes: [{ side: 'babord', engin: { id: 'baliste' }, munitions: { 'carreau-de-baliste': 10 }, selectedAmmo: { id: 'carreau-de-baliste' }, servants: personnagesDeScene(canonnier) }] },
       { statblock: { type: 'statblock', label: 'Canonnier', char: { 'capacite-de-combat': 30, 'capacite-de-tir': 60, force: 30, endurance: 30, initiative: 30, agilite: 30, B: 8 } }, pos: { x: 15, y: 4 } },
       { vehicule: { id: 'cogue' }, camp: 'groupe', navireDeCampagne: true, pos: { x: 3, y: 5 } },
     ];

@@ -267,7 +267,7 @@ describe('les runes d’ingénierie', () => {
   const NAIN: Partial<Combatant> = { groups: ['nain'] };
   /** Une baliste gravée des `runes`, servie par `h` et `h2`. */
   const batterie = (runes: string[], servants: Partial<Combatant> = NAIN, qualites: ItemInstance['qualities'] = []) => {
-    const poste = hydratePoste({ engin: { id: 'baliste' }, side: 'tribord', crewIds: ['h', 'h2'] }, 'piece', catalogueDuBanc());
+    const poste = { ...hydratePoste({ engin: { id: 'baliste' }, side: 'tribord' }, 'piece', catalogueDuBanc()), crewIds: ['h', 'h2'] };
     poste.item = { ...poste.item, qualities: [...poste.item.qualities, ...qualites, ...runes.map((id) => ({ id }))] };
     const affut = combattantDeTest({ id: 'affut', camp: 'neutre', pos: { x: 10, y: 0 }, inert: true, wounds: blessuresDeBase(0), postes: [poste] });
     const chef = corps('h', 9, [], { ...servants, mannedPoste: poste });

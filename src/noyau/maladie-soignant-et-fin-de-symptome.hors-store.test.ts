@@ -80,7 +80,7 @@ const livre: Livre = {
     { type: 'symptoms', id: CRACHATS, label: 'Crachats du banc', source, capabilities: { contagious: true } },
     {
       type: 'symptoms', id: PUSTULES, label: 'Pustules du banc', source, aLaFin: fin('calme'),
-      variants: [{ when: { coeur: '5e' }, source: source5e, passive: null, passiveBySeverity: null, effects: null, onTick: null, aLaFin: fin('resistance'), perteLocalisee: null, persistance: null, visiblePassive: null, visibleLocations: null, capabilities: null, groupeDeRemede: null, incision: null, grantsManeuvers: null }],
+      variants: [{ when: { coeur: '5e' }, source: source5e, passive: null, passiveBySeverity: null, passiveParOrgane: null, effects: null, onTick: null, aLaFin: fin('resistance'), perteLocalisee: null, persistance: null, visiblePassive: null, visibleLocations: null, capabilities: null, groupeDeRemede: null, incision: null, grantsManeuvers: null }],
     },
   ],
   'maladies.json': [

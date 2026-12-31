@@ -13,16 +13,17 @@ import type { Combatant } from '../../engine/types';
 import { buildScene } from '../../noyau/mapSpec';
 import { avecRencontres, type AuthoredEnemy } from '../../noyau/monde/encounterAuthoring';
 import type { Scene } from '../../noyau/monde/scene';
+import { emplacementsDuGroupe, personnagesDeScene } from '../../noyau/monde/acteurDeScene';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { groupeDeScenario, idDuHerosDeScenario } from './_heros';
+import { groupeDeScenario } from './_heros';
 import { renforcerCompetence, type TestScenario } from './_shared';
 import { poserLInventaire } from '../../engine/items/pose';
 
 const ENC = 'dirigeable';
 const APPAREIL = { x: 12, y: 4 };
 const BALISTE = { x: 13, y: 18 };
-/** Le chef de pièce, puis son servant. */
-const SERVANTS = [idDuHerosDeScenario('soldat'), idDuHerosDeScenario('tueur')];
+/** Le Soldat, chef de pièce, puis le Tueur, son servant (`tireurs`). */
+const SERVANTS = emplacementsDuGroupe(1, 2);
 
 /** Deux servants de baliste, une archère et un arquebusier, les armes chargées. */
 function tireurs(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
@@ -46,10 +47,10 @@ function champ(cat: Catalogue): Scene {
     startMessage: { texte: 'Un dirigeable volé passe à trente mètres au-dessus du champ. Ses tireurs arment leurs arbalètes. Servez la baliste, tirez à l’arc et à l’arquebuse : chaque Coup Critique le fait descendre. Trop bas, il s’écrase.' },
   }, cat), [{
     id: ENC, enemies: [
-      { vehicule: { id: 'dirigeable-moyen' }, label: 'Dirigeable volé', pos: APPAREIL, facing: 'E', altitude: 90, crewIds: [1, 2, 3].map((i) => `enemy-${ENC}-${i}`) },
+      { vehicule: { id: 'dirigeable-moyen' }, label: 'Dirigeable volé', pos: APPAREIL, facing: 'E', altitude: 90, equipage: personnagesDeScene(...[1, 2, 3].map((i) => `enemy-${ENC}-${i}`)) },
       aBord('Pilote', { skills: [{ id: 'voile', spec: 'aeronef', value: 50 }, { id: 'savoir', spec: 'ingenierie', value: 40 }] }),
       aBord('Tireur'), aBord('Tireur'),
-      { engin: { id: 'baliste' }, pos: BALISTE, facing: 'N', camp: 'groupe', postes: [{ engin: { id: 'baliste' }, crewIds: SERVANTS, munitions: { 'carreau-de-baliste': 6 } }] },
+      { engin: { id: 'baliste' }, pos: BALISTE, facing: 'N', camp: 'groupe', postes: [{ engin: { id: 'baliste' }, servants: SERVANTS, munitions: { 'carreau-de-baliste': 6 } }] },
     ],
   }]);
 }

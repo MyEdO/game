@@ -155,7 +155,7 @@ describe('la compagnie de l’IA fouille après sa bataille (MyEdO/game#5274)', 
 
   it('la fouille repart de zéro : la visite passée effacée, une rangée tirée neuve à chaque camp', () => {
     const { o, g } = face(undefined, {});
-    avec(rouverte(o, conquete(), (data) => ({ ...data, sitesVisites: { [RUINES]: { lieu: RUINES, rangee: RANGEES.profanee, surPiste: false, closes: [FOUILLES.sansTest] } } })), (relue) => {
+    avec(rouverte(o, conquete(), (data) => ({ ...data, sitesVisites: { [RUINES]: { rangee: RANGEES.profanee, surPiste: false, closes: [FOUILLES.sansTest] } } })), (relue) => {
       gagner(relue, g);
       expect([tirees(relue).length, etat(relue).sitesVisites]).toEqual([2, {}]);
     });

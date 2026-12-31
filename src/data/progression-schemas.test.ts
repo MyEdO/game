@@ -120,7 +120,11 @@ describe('schémas de progression (Source/ -> careerLevels.json)', () => {
   it('toutes les Carrières de la donnée sont couvertes — tout angle mort est NOMMÉ', () => {
     // Le jour où un livre à Carrières entre sans table lisible, ce test le nomme au lieu de le taire.
     expect(audit.nonCouvertes).toEqual({});
-    expect(audit.couvertes).toBe(audit.totalCarrieres);
+    expect(audit.couvertes + audit.adaptees).toBe(audit.totalCarrieres);
+  });
+
+  it('une Carrière adaptée suit la table de celle qu’elle remplace, aux ajustements que son livre écrit près (DSLF 039 l.17)', () => {
+    expect(audit.ajustements).toEqual([{ career: 'detourneur-de-fonds', base: 'voleur', level: 1, ote: ['agilite'], mis: ['intelligence'] }]);
   });
 
   it('une table du Source/ que la donnée ne réclame pas est NOMMÉE à sa place, pas tue', () => {
@@ -256,13 +260,14 @@ describe('schémas de progression (Source/ -> careerLevels.json)', () => {
   it('une prose qu’aucun titre au nom de la Carrière ne porte est NOMMÉE à sa section', () => {
     const { careers: [career], careerLevels } = donneeDeFixture();
     const ch = CHAPITRE_FORGE.slice(0, 2);
-    const sansTitre = (titre: string) => {
+    const sansTitre = (titre: string, carriere: object = career, autres: object[] = []) => {
       const section = forge.lecteur.lire(LIVRE, ch)!.sections.find((s) => s.title === titre)!;
       const descRef = { book: LIVRE, ch, parts: [{ kind: 'blocs', sec: section.slug, secOcc: section.occ, b0: 0, b1: 0, sum: '' }] };
-      return auditProgressionSchemas({ schemas: duForge.schemas, careers: [{ ...career, descRef }], careerLevels, lecteur: forge.lecteur }).sansTitre;
+      return auditProgressionSchemas({ schemas: duForge.schemas, careers: [...autres, { ...carriere, descRef }], careerLevels, lecteur: forge.lecteur }).sansTitre;
     };
     expect(sansTitre('ARPENTEUR')).toEqual([]);
     expect(sansTitre('EXEMPLE')).toEqual([{ career: career.id, book: LIVRE, ch, ligne: 1, titres: ['EXEMPLE', ''] }]);
+    expect(sansTitre('EXEMPLE', { ...career, id: 'adaptee', label: 'Adaptée', aLaPlaceDe: { id: career.id } }, [career])).toEqual([]);
   });
 
   it('une prose sous le titre de niveau de la Carrière précédente est sans titre ; sous un titre qui enferme son seul schéma, non', () => {

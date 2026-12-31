@@ -618,7 +618,7 @@ export const TABLES = {
       const insert: BuiltCascadeStep[] = [];
       if (step.result.success && !hero.dead) {
         const autres = ordreDuPourvoi(campeurs.filter((h) => h.id !== hero.id && !pourvus.includes(h.id)), catalogue);
-        for (const h of [hero, ...autres].slice(0, forageYield(step.result, 'recherche', catalogue))) {
+        for (const h of [hero, ...autres].slice(0, forageYield(step.result, { fourrage: 'recherche' }, catalogue))) {
           pourvus.push(h.id);
           applique.push(...donnerLesRations([h], 1, get().forgerUnId, catalogue, { libelle: t('step.campement') }));
           if (auCoucher) applique.push(...mettreALAbri(h, catalogue));

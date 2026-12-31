@@ -1,16 +1,19 @@
 /**
  * Sorts des Vents de Magie joués de l'incantation à leur effet : Ghyran, Azyr, Ulgu, Shyish. VDM 34-39 ; VDM 07 ; VDM 08 ; VDM 09 ; #6255
  */
+import { emptyScene } from './monde/sceneNeuve';
 import { describe, expect, it } from 'vitest';
 import { absentDuMonde } from '../engine/conditions';
 import { stacks } from '../engine/pionsDEtat';
 import { conditionGating, drDesEffets, issuesDuTest, jetteDeuxFois, tenuSansDefense } from '../engine/porteeDUnTest';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { setCadence } from '../engine/cadence';
 import { engage } from '../engine/engagement';
 import { skillDRBonus } from '../engine/drDuPorteur.testkit';
 import { echecsDExpositionPoses } from '../engine/exposure';
 import { apercoit } from '../engine/perception';
 import { psychImmuneToFrom } from '../engine/psychology';
+import { chebyshev } from '../engine/grid';
 import { campOf } from '../engine/relations';
 import { effectiveMovement } from '../engine/encumbrance';
 import { choixDuLancement } from '../engine/spellRange';
@@ -32,6 +35,7 @@ import { faitsDuLieu } from './faitsDuLieu';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { invoque } from './sortJoue.testkit';
 import { leFeuBrule, type Scene } from './monde/scene';
+import { tileFromKey, tileKey } from './monde/path';
 import { barrierePassee, casesCouvrent, zonesEnJeu } from './monde/zones';
 import { auCombat, CAT, incanter, MORT_VIVANT, sort } from './optionsDeSurincantation.testkit';
 import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
@@ -311,9 +315,65 @@ describe('Ulgu, le Domaine des Ombres', () => {
     expect(!!combat.qui('c').items!.find((i) => i.uid === 'o')?.horsDuMonde).toBe(range);
   });
 
-  it('Pont des ombres : les volontaires quittent le plateau, et arrivent au Round suivant (VDM 51 l.258-260)', () => {
-    const c = lancer(auCombat(E('a', 5, {}, 'groupe'), E('e', 6)), 'pont-des-ombres', { en: { x: 5, y: 4 } });
-    expect(c.banc.getState().battle!.teleportes?.map((t) => t.id)).toEqual(['a']);
+  describe('Pont des ombres (VDM 51 l.258-260)', () => {
+    const jeter = (combat: Combat) => lancer(combat, 'pont-des-ombres', { en: { x: 5, y: 4 } });
+    const attendus = (c: Combat) => c.banc.getState().battle!.teleportes?.map((t) => t.id);
+    const places = (c: Combat, ...ids: string[]) => ids.map((id) => c.qui(id).pos);
+    const deux = (plus: Partial<Scene> = {}) => {
+      const combat = auCombat(E('a', 5, {}, 'groupe'), E('b', 6, {}, 'groupe'), E('e', 5, { pos: { x: 5, y: 5 } }));
+      scene(combat, { ...emptyScene('pont', 45, 9), metresPerTile: 1, ...plus });
+      return combat;
+    };
+
+    it('les volontaires de la Zone partent ensemble pour la case du lanceur, et y arrivent au Round suivant ; le réticent reste', () => {
+      const c = jeter(deux());
+      expect(attendus(c)).toEqual(['a', 'b']);
+      c.banc.getState().cliquerLaCase({ x: 12, y: 4 });
+      expect([attendus(c), places(c, 'a', 'b', 'e')]).toEqual([undefined, [undefined, undefined, { x: 5, y: 5 }]]);
+      passerLeRound(c);
+      const [a, b, e] = places(c, 'a', 'b', 'e');
+      expect([a, chebyshev(a!, b!), e]).toMatchObject([{ x: 12, y: 4 }, 1, { x: 5, y: 5 }]);
+    });
+
+    it('la distance se compte du centre de la Zone, et le lanceur voit la case', () => {
+      const c = jeter(deux());
+      const offertes = () => c.banc.getState().battle!.reachable;
+      expect([offertes().has(tileKey(35, 4)), offertes().has(tileKey(36, 4))]).toEqual([true, false]);
+      const mure = jeter(deux({ walls: Array.from({ length: 9 }, (_, y) => ({ x: 9, y, side: 'E' })) }));
+      const vues = [...mure.banc.getState().battle!.reachable.keys()].map((k) => tileFromKey(k).x);
+      expect(Math.max(...vues)).toBe(9);
+    });
+
+    it('le centre de la Zone n’est offert que s’il porte le corps ; un compagnon Grand se pose à côté de la case qui ne le porte pas', () => {
+      const parois = Array.from({ length: 9 }, (_, y) => ({ x: 12, y, side: 'E' as const }));
+      const combat = deux({ walls: parois });
+      Object.assign(combat.qui('a'), { pos: { x: 5, y: 3 } });
+      Object.assign(combat.qui('b'), { size: 'grande' });
+      combat.banc.setState((s) => ({ scene: { ...s.scene!, layers: s.scene!.layers.map((l) => ({ ...l, tiles: l.tiles.map((t, i) => (i % 45 >= 13 ? 'mur' : i === 45 * 4 + 5 ? 'eau' : t)) })) } }) as never);
+      const c = jeter(combat);
+      expect(c.banc.getState().battle!.reachable.has(tileKey(5, 4))).toBe(false);
+      c.banc.getState().cliquerLaCase({ x: 12, y: 4 });
+      passerLeRound(c);
+      const [a, b] = places(c, 'a', 'b');
+      expect([a, b!.x <= 11, chebyshev(a!, b!) <= 2]).toMatchObject([{ x: 12, y: 4 }, true, true]);
+    });
+
+    it('le lanceur dans la Zone vole avec le groupe, ou reste', () => {
+      for (const [choix, partis] of [['voler', ['a', 'b', 'l']], ['rester', ['a', 'b']]] as const) {
+        const combat = deux();
+        Object.assign(combat.qui('l'), { pos: { x: 4, y: 4 } });
+        expect(attendus(lancer(combat, 'pont-des-ombres', { en: { x: 5, y: 4 }, choix }))?.sort()).toEqual(partis);
+      }
+    });
+
+    it('un lanceur du moteur mène aussi tout le groupe à une seule case', () => {
+      const combat = deux();
+      const c = lancer(combat, 'pont-des-ombres', { en: { x: 5, y: 4 }, avant: () => setCadence('auto') });
+      setCadence('manuel');
+      expect([attendus(c), places(c, 'a', 'b')]).toEqual([undefined, [undefined, undefined]]);
+      const [za, zb] = c.banc.getState().battle!.zones!.filter((z) => z.arrivee);
+      expect(za.tiles).toEqual(zb.tiles);
+    });
   });
 
   it('Substance de l’Ombre : invisible et Éthéré dans la pénombre, jusqu’à ce qu’il en sorte (VDM 51 l.292-296)', () => {

@@ -2,6 +2,7 @@
  * L'appareil de la voie aérienne en bataille : décoller, se poser, manœuvrer, rester au sol, encaisser au contact, tenir la
  * portée. DPG 28 l.19, l.23 ; DPG 29 l.21, l.52-58 ; #7421
  */
+import { personnagesDeScene } from './monde/acteurDeScene';
 import { sourceDeLaGraine } from './rollSeam';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
@@ -69,7 +70,7 @@ function lancer({ vehicule = 'dirigeable-moyen', altitude, camp = 'ennemis', x =
   });
   const scene = avecRencontres(arena({ id: 'champ', label: 'Champ', w: 60, h: 20, heroStart: { x: 40, y: 8 } }), [{
     id: 'e', enemies: [
-      { vehicule: { id: vehicule }, label: 'Appareil', pos: { x, y: 8 }, facing: 'E', camp, crewIds: [PILOTE, SERVANT], ...(altitude ? { altitude } : {}) },
+      { vehicule: { id: vehicule }, label: 'Appareil', pos: { x, y: 8 }, facing: 'E', camp, equipage: personnagesDeScene(PILOTE, SERVANT), ...(altitude ? { altitude } : {}) },
       marin([{ id: 'voile', spec: 'aeronef', value: PILOTAGE }, { id: 'savoir', spec: 'ingenierie', value: 40 }], { x, y: 8 }, { station: { id: 'pont' } }),
       marin([], { x, y: 8 }, { station: { id: 'pont' } }),
       marin([], { x: 34, y: 14 }),
@@ -481,7 +482,7 @@ describe('les distances d’une grande coque se prennent de bord à bord', () =>
   it('l’embuscade en mer emmène l’équipage de l’assaillant avec sa coque', () => {
     const coque = (x: number, camp: AuthoredEnemy['camp'], plus: object = {}) => ({ vehicule: { id: 'cogue' }, label: 'Coque', pos: { x, y: 8 }, facing: 'N', camp, ...plus });
     const marin = { statblock: { type: 'statblock', label: 'Marin', char: { initiative: 30 } }, pos: { x: 41, y: 9 }, camp: 'ennemis' };
-    const scene = avecRencontres(arena({ id: 'mer', label: 'Mer', w: 60, h: 20, heroStart: { x: 50, y: 18 } }), [{ id: 'e', surprise: 'groupe', enemies: [coque(40, 'ennemis', { crewIds: [PILOTE] }), marin, coque(5, 'groupe')] as never }]);
+    const scene = avecRencontres(arena({ id: 'mer', label: 'Mer', w: 60, h: 20, heroStart: { x: 50, y: 18 } }), [{ id: 'e', surprise: 'groupe', enemies: [coque(40, 'ennemis', { equipage: personnagesDeScene(PILOTE) }), marin, coque(5, 'groupe')] as never }]);
     scene.metresPerTile = 10;
     banc.setState({ party: groupeDeScenario(idsDeTest, 'soldat') });
     recomputeLoadout(g().party[0]);

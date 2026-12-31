@@ -41,7 +41,7 @@ import { delivrerLesCaptifsDe, verserLesRanconsDe } from '../prisonniers';
 import { lieuxDuGrief } from './conduite';
 import { idsDesMembres } from './rencontre';
 import { avecLeTour, journaliser } from './journal';
-import { sansLaCompagnie } from './deroule';
+import { quitterLeTrajet } from '../finDuTrajet';
 import type { OuDeLaRencontre } from './etat';
 import { designeOu } from './croisements';
 
@@ -116,6 +116,7 @@ function retirerDeLEtat(get: Get, set: Set, c: Compagnie, heritiere: Parameters<
   delivrerLesCaptifsDe(get, set, [c.id]);
   verserLesRanconsDe(get, set, c);
   const { id } = c;
+  quitterLeTrajet(get, set, { compagnie: id });
   const membres = new Set(idsDesMembres(c));
   solderCeQuiSEnVa(get, set, membres, id);
   const s = get();
@@ -127,7 +128,7 @@ function retirerDeLEtat(get: Get, set: Set, c: Compagnie, heritiere: Parameters<
     ...traceDesPartis(s, effectifDeLaCompagnie(s, id), id),
   }));
   avecLeTour(set, (tour) => ({
-    ...tour, trajets: sansLaCompagnie(tour.trajets, id),
+    ...tour,
     ordres: Object.fromEntries(Object.entries(tour.ordres).filter(([c2, o]) => c2 !== id && !(o?.verbe === 'pister' && o.proie === id))),
   }));
   reprendreLesDetenus(set, heritiere);

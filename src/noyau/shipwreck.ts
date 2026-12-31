@@ -22,6 +22,7 @@ import { appliquerAuNavire, navireVise } from './navireOps';
 import { coqueDuNavireDeCampagne } from './voyageEnMer/coque';
 import { ecrireLePorteur } from './monde/combatants';
 import { estUneJourneeDeMer } from './voyageEnMer/etat';
+import { quitterLeTrajet } from './finDuTrajet';
 import type { Get, Set } from './flowTypes';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -99,7 +100,7 @@ export function shorePlace(get: Get): MapPlace | undefined {
  *  plus proche (`shorePlace`). EER 014 l.109 */
 export function cloreLeTrajetPerdu(get: Get, set: Set, jalon: (lieu: Designe | null) => JalonDeFlux): void {
   const lieu = shorePlace(get);
-  set({ travelPlan: null });
+  quitterLeTrajet(get, set, 'groupe');
   if (checkPartyWiped(get, set)) return;
   get().ecrireAuJournal([entreeDeJalon(jalon(lieu ? designeLeLieu(get().worldMap, lieu.id) : null))]);
   if (lieu) arriverAuLieu(get, set, lieu);
@@ -162,7 +163,8 @@ export function beginShipwreck(get: Get, set: Set, opts: { aboardIds?: string[] 
   if (vessel) opening.push(...perdreLeNavireDeCampagne(get, set, vessel, source));
   opening.push(...coulerLesPossessions(get, set, get().party.filter((h) => isAboard(h) && !swimmerIds.includes(h.id)).map((h) => h.id)));
   // La journée en vol et la carte d'entrée du pont tombent avec la traversée. #4119
-  set((s) => ({ party, travelPlan: null, travelRecap: null, worldMapOpen: false, suspendedCascades: s.suspendedCascades.filter((c) => !estUneJourneeDeMer(c)) }));
+  set((s) => ({ party, travelRecap: null, worldMapOpen: false, suspendedCascades: s.suspendedCascades.filter((c) => !estUneJourneeDeMer(c)) }));
+  quitterLeTrajet(get, set, 'groupe');
   dropSceneEntrySteps(get, set);
   get().ecrireAuJournal([entreeDeJalon({ flux: 'naufrage', moment: 'ouverture' }), ...opening, ...noyades]);
 

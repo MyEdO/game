@@ -4,10 +4,11 @@
  * de combat. Le pendant `kind:'entity'` (PNJ authoré) vit dans `combat-entity-reconcile.hors-store.test.ts` ; le
  * volet persistance (save/reload, élagage au chargement) dans `seating-persistence`/`sceneInstance`.
  */
+import type { ActeurDeScene } from '../data/schemas/defs-scenes/communs';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { type Scene, type SceneEntity } from './monde/scene';
-import { seatPoseOf, type SeatOccupant } from './monde/seating';
+import { seatPoseOf } from './monde/seating';
 import { constaterLesMisesHorsDeCombat, releaseSeatsOfDowned } from './combat/finDeCombat';
 import { TIME_COST } from '../engine/timeCost';
 import { catalogueDeTest, REGLES_DE_GUERISON, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -48,7 +49,7 @@ const ABORD_NORD = { x: 5, y: 4 };
 const hero = (id: string): Combatant =>
   combattantDeTest({ id, label: id.toUpperCase(), camp: 'groupe', xp: 0, wounds: blessuresDeBase(12), conditions: [], movement: 4 });
 
-const place = (rang: number): SeatOccupant => ({ kind: 'groupe', rang });
+const place = (rang: number): ActeurDeScene => ({ kind: 'groupe', rang });
 const poseDe = (rang: number) => seatPoseOf(banc.getState().scene!, place(rang), CAT);
 
 function scèneDeTaverne(id: string): Scene {
@@ -175,7 +176,7 @@ describe('mort / indisponibilité d’un occupant', () => {
     const sc = banc.getState().scene!;
     const badaud: SceneEntity = { id: 'badaud', kind: 'personnage', creature: { id: PERSONNAGE_DE_SCENE }, pos: { x: 5, y: 4 } };
     const entities: SceneEntity[] = [...sc.entities, { id: PROP, kind: 'prop', pos: { x: 5, y: 5 }, decor: { id: TABLE }, facing: 'N', usable: { assise: true } }, badaud];
-    const occupant: SeatOccupant = { kind: 'entite', entityId: { id: 'badaud' } };
+    const occupant: ActeurDeScene = { kind: 'entite', entityId: { id: 'badaud' } };
     banc.setState({ scene: { ...sc, entities, seatAssignments: { [PROP]: { 'place-1': occupant } } } });
     expect(seatPoseOf(banc.getState().scene!, occupant, CAT)).not.toBeNull();
 

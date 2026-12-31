@@ -70,9 +70,9 @@ import { COND } from './etatsNommes';
 
 /** Le Test de récupération de la nuit, tel que le jet d'office, l'étape de cascade et le Test différé d'un PNJ gardé le
  *  lisent : son enjeu de nuit, son libellé, la compétence testée et sa Difficulté, que le remède de la journée `jour` de `c`
- *  remplace (`Combatant.guerisonDuJour`). LDB 18 l.294 ; MSRC 10 l.177 */
-export function testDeRecuperation(c: Combatant, jour: number): { kind: 'recuperation'; label: PlayerText; test: TestDesigne; difficulty: Difficulty } {
-  return { kind: 'recuperation', label: t('step.recuperation'), test: { skill: { id: 'resistance' } }, difficulty: (c.guerisonDuJour?.jour === jour ? c.guerisonDuJour.difficulty : undefined) ?? 'accessible' };
+ *  remplace (`Combatant.guerisonDuJour`) ; `nuit`, celle que donne le couchage. LDB 18 l.294 ; MSRC 10 l.177 ; DSLF 119 l.33 */
+export function testDeRecuperation(c: Combatant, jour: number, nuit: Difficulty = 'accessible'): { kind: 'recuperation'; label: PlayerText; test: TestDesigne; difficulty: Difficulty } {
+  return { kind: 'recuperation', label: t('step.recuperation'), test: { skill: { id: 'resistance' } }, difficulty: (c.guerisonDuJour?.jour === jour ? c.guerisonDuJour.difficulty : undefined) ?? nuit };
 }
 
 /** États qui empêchent un repos réparateur. LDB 16 l.105 */
@@ -353,13 +353,13 @@ export function applyRecoveryDay(
 /** La nuit d'un dormeur vivant dont les Tests sont des étapes : la récupération (Résistance Accessible, LDB 18 l.294)
  *  et les cauchemars (Calme Facile, LDB 21 l.95) partent par `jet` ; sans Test utile, la récupération s'applique ici, et
  *  la nuit dit pourquoi le dormeur ne récupère pas (`entreeSansRecuperation`). `journee` : la journée qui finit, dont la
- *  résolution lit ce qu'elle vaut de repos (`journeesDeRepos`). Rend les lignes de ce qu'elle applique. Partagé par la nuit du groupe
+ *  résolution lit ce qu'elle vaut de repos (`journeesDeRepos`) ; `nuit` : la Difficulté que son couchage donne à la récupération. Rend les lignes de ce qu'elle applique. Partagé par la nuit du groupe
  *  (`buildNightCascade`) et celle d'un membre de la réserve (`runDailyUpkeep`). */
-export function nuitDuDormeur(c: Combatant, jet: UpkeepDeferTest, journee: JourneeVecue, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
+export function nuitDuDormeur(c: Combatant, jet: UpkeepDeferTest, journee: JourneeVecue, cat: Catalogue = catalogueDuProcessus(), nuit?: Difficulty): EntreeDuJournal[] {
   if (tempsSuspendu(c)) return []; // ADE3 47 l.57
   const lignes: EntreeDuJournal[] = [];
   if (momentDeLaRecuperation(cat) === 'apresLeSommeil' && needsRecoveryRoll(c, cat)) {
-    jet({ ...testDeRecuperation(c, journee.jour), meta: { journee } });
+    jet({ ...testDeRecuperation(c, journee.jour, nuit), meta: { journee } });
   } else {
     const sans = entreeSansRecuperation(c, cat);
     applyRecoveryDay(c, null, lignes, cat, { journeesDeRepos: journeesDeRepos(c, journee, cat) });

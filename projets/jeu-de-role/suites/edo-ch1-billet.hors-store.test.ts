@@ -4,6 +4,7 @@
  * EDO 09 l.67, LDB 51 l.178, LDB 10 l.814
  * Arbitrage #2547 (2026-10-09).
  */
+import { devisDeTrajet } from '../../../src/noyau/devisDeTrajet';
 import {
   idsDeTest,
   prixParPassager,
@@ -32,7 +33,8 @@ import { draineCascade } from '../../../src/noyau/cascade.testkit';
 import { etapeDuGenre } from '../../../src/noyau/cargaison.testkit';
 import { presetDuNarratif } from '../../../src/noyau/monde/resolveursDuNarratif';
 import { lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
-import { positionDuGroupe } from '../../../src/noyau/compagnies';
+import { nomDe } from '../../../src/engine/nom';
+import { membreParId, positionDuGroupe } from '../../../src/noyau/compagnies';
 import { sourceSansDe } from '../../../src/noyau/rollSeam';
 
 let banc: Banc;
@@ -89,9 +91,12 @@ function formerLeConvoi(): void {
   banc.setState({ flags: { ...get().flags, 'edo-ch2-convoi': true } });
 }
 
+/** La compagnie du groupe, qui tient son billet et ses Marchandages. */
+const maCompagnie = () => get().compagnies.find((c) => c.id === get().compagnieDuGroupe)!;
+
 /** Le tarif d'auteur du billet, tel que l'offre de départ le lit. */
 function tarifDuBillet(): TarifDePassage {
-  const offre = offreDePassage(map, map.routes.find((r) => r.id === T1)!, 'diligence', lieuDeTest('la-diligence'), null, {});
+  const offre = offreDePassage(map, map.routes.find((r) => r.id === T1)!, 'diligence', lieuDeTest('la-diligence'));
   if (!offre || offre.couvert) throw new Error('aucune offre d’achat au départ de La Diligence');
   return offre.tarif;
 }
@@ -117,7 +122,7 @@ function marchander(joueur: (cible: number) => number, vendeur: number): Bargain
   get().jetLancer('cascade', etape.id);
   vi.restoreAllMocks();
   get().jetValider('cascade');
-  return get().marchandagesDeBillet[cleDeBillet(T1, 'diligence', 'la-diligence')];
+  return maCompagnie().marchandagesDeBillet![cleDeBillet(T1, 'diligence', 'la-diligence')];
 }
 /** Victoire nette de 1 à 5 DR : le joueur réussit d'un Degré (cible − 10), le vendeur fait 27 sur 27 (DR 0). */
 const gagneDeUnPeu = (): BargainOutcome => marchander((cible) => cible - 10, 27);
@@ -133,7 +138,7 @@ describe('(a) le billet La Diligence → Sept Rayons se paie UNE fois, au dépar
     get().partirEnVoyage(T1, 'diligence', { classeId: 'exterieur' });
     expect(bourse(), '4 × 48 = 192 sous > 160 : passage refusé, rien débité').toBe(avant);
     expect(get().travelPlan).toBeNull();
-    expect(get().billetEnMain).toBeNull();
+    expect(maCompagnie().billet).toBeUndefined();
   });
 
   it('marchandé à 3/- : 4 × 36 = 144 débités au départ, le tronçon 2 ne débite rien, le billet s’efface aux Sept Rayons', () => {
@@ -143,14 +148,14 @@ describe('(a) le billet La Diligence → Sept Rayons se paie UNE fois, au dépar
     const avant = bourse();
     get().partirEnVoyage(T1, 'diligence', { classeId: 'exterieur' });
     expect(avant - bourse()).toBe(4 * 36);
-    expect(get().billetEnMain).toEqual({ routeId: T1, vehicule: 'diligence', classeId: 'exterieur', routesRestantes: [T1B, T2] });
+    expect(maCompagnie().billet).toEqual({ routeId: T1, vehicule: 'diligence', classeId: 'exterieur', routesRestantes: [T1B, T2] });
     repartirDeLaCroisee();
     formerLeConvoi();
     const auVirage = bourse();
     get().partirEnVoyage(T2, 'diligence', { classeId: 'exterieur' });
     expect(bourse(), 'le billet couvre le tronçon 2 : aucun débit').toBe(auVirage);
     arriver('auberge-des-sept-rayons');
-    expect(get().billetEnMain).toBeNull();
+    expect(maCompagnie().billet).toBeUndefined();
   });
 });
 
@@ -200,7 +205,7 @@ describe('(c) un seul Test de Marchandage par billet', () => {
     vi.restoreAllMocks();
     get().jetValider('cascade');
     expect(etapeDuMarchandage()).toBeUndefined();
-    expect(get().marchandagesDeBillet[cleDeBillet(T1, 'diligence', 'la-diligence')]?.won).toBe(false);
+    expect(maCompagnie().marchandagesDeBillet?.[cleDeBillet(T1, 'diligence', 'la-diligence')]?.won).toBe(false);
     get().marchanderLeBillet(T1, 'diligence');
     expect(etapeDuMarchandage(), 'le billet est déjà marchandé').toBeUndefined();
   });
@@ -215,6 +220,32 @@ describe('(c) un seul Test de Marchandage par billet', () => {
   });
 });
 
+describe('le billet d’une autre compagnie (MyEdO/game#6406)', () => {
+  it('elle marchande au lieu où elle se tient, par un des siens : son issue et son prix sont à elle, le groupe garde les siens', () => {
+    aBord();
+    const [premier, second, ...autres] = get().party;
+    banc.setState((s) => ({
+      party: autres,
+      compagnies: [...s.compagnies, { id: 'bande', label: 'Bande', position: { lieu: lieuDeTest('la-diligence') }, reserve: [premier, second].map((heros) => ({ heros, lieu: null })) }],
+    }));
+    const bande = () => get().compagnies.find((c) => c.id === 'bande')!;
+    const prix = (voyageurs: 'groupe' | { compagnie: string }) => toBrass(devisDeTrajet(get(), voyageurs, map.routes.find((r) => r.id === T1)!, lieuDeTest('la-diligence'), 'diligence').passage!.cost!);
+    expect(prix({ compagnie: 'bande' }), 'deux places au toit').toBe(2 * 48);
+    imposerLesD100(99, 1);
+    get().marchanderLeBillet(T1, 'diligence', 'bande');
+    vi.restoreAllMocks();
+    const jet = get().journal.find((e) => e.sorte === 'opposition');
+    expect([premier.id, second.id].map((id) => nomDe(membreParId(get(), id)!)), 'un des siens').toContain(jet?.sorte === 'opposition' && jet.defenseur.nom);
+    const cle = cleDeBillet(T1, 'diligence', 'la-diligence');
+    expect(bande().marchandagesDeBillet?.[cle]?.won).toBe(true);
+    expect(maCompagnie().marchandagesDeBillet).toBeUndefined();
+    expect([prix({ compagnie: 'bande' }) < 2 * 48, prix('groupe')], 'le groupe paie le plein prix').toEqual([true, autres.length * 48]);
+    const { lignesAuJournal } = get();
+    get().marchanderLeBillet(T1, 'diligence', 'bande');
+    expect(get().lignesAuJournal, 'un Test par billet').toBe(lignesAuJournal);
+  });
+});
+
 describe('(d) billet abandonné quand le groupe quitte la diligence', () => {
   it('à pied sur la route couverte : rien n’est débité et le billet en main s’efface', () => {
     aBord();
@@ -222,24 +253,25 @@ describe('(d) billet abandonné quand le groupe quitte la diligence', () => {
     get().partirEnVoyage(T1, 'diligence', { classeId: 'exterieur' });
     repartirDeLaCroisee();
     formerLeConvoi();
-    expect(get().billetEnMain?.routesRestantes).toEqual([T2]);
+    expect(maCompagnie().billet?.routesRestantes).toEqual([T2]);
     const avant = bourse();
     get().partirEnVoyage(T2, 'pied');
     expect(bourse()).toBe(avant);
-    expect(get().billetEnMain).toBeNull();
+    expect(maCompagnie().billet).toBeUndefined();
   });
 
   it('sur une autre route, ou la même dans un autre mode, le billet est abandonné ; sur sa route en tête, il avance', () => {
     const enMain = { routeId: T1, vehicule: 'diligence', classeId: 'exterieur', routesRestantes: [T2, T3] };
-    expect(billetApresDepart(enMain, T3, 'diligence')).toBeNull();
-    expect(billetApresDepart(enMain, T2, 'pied')).toBeNull();
-    expect(billetApresDepart(enMain, T2, 'diligence')).toEqual({ ...enMain, routesRestantes: [T3] });
+    const apres = (route: string, mode: string, depuis: string) => billetApresDepart(enMain, offreDePassage(map, map.routes.find((r) => r.id === route)!, mode, lieuDeTest(depuis), { billet: enMain }), route, mode, 'exterieur');
+    expect(apres(T3, 'diligence', 'auberge-des-sept-rayons')).toBeUndefined();
+    expect(apres(T2, 'pied', 'route-principale')).toBeUndefined();
+    expect(apres(T2, 'diligence', 'route-principale')).toEqual({ ...enMain, routesRestantes: [T3] });
   });
 });
 
 describe('(e) tronçon sans billet d’auteur : tarif au km (LDB 51 l.178)', () => {
   it('Sept Rayons → Altdorf : 115 km × 1 sou au toit, × 2 en intérieur, par passager', () => {
-    const offre = offreDePassage(map, map.routes.find((r) => r.id === T3)!, 'diligence', lieuDeTest('auberge-des-sept-rayons'), null, {});
+    const offre = offreDePassage(map, map.routes.find((r) => r.id === T3)!, 'diligence', lieuDeTest('auberge-des-sept-rayons'));
     if (!offre || offre.couvert) throw new Error('aucune offre au départ des Sept Rayons');
     expect(offre.vendeurPresetId).toBeUndefined();
     expect(offre.suite).toEqual([]);

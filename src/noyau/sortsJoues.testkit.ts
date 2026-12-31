@@ -29,8 +29,8 @@ export const erudit = (sort: string, plus: Partial<Combatant> = {}) => mage({
 /** Un adversaire hors de cause : le combat ne finit pas sans lui. */
 export const loin = () => pion('loin', 'ennemis', 29);
 
-export function ouvrir(coeur: Coeur, tous: Combatant[], enCombat = true, scene: Partial<Scene> = {}): Banc {
-  const catalogue = coeur === '5e' ? catalogueDuJeu5e() : catalogueDuBanc(SANS_DEROUTE);
+export function ouvrir(coeur: Coeur, tous: Combatant[], enCombat = true, scene: Partial<Scene> = {}, regles: Record<string, boolean> = {}): Banc {
+  const catalogue = coeur === '5e' ? catalogueDuJeu5e() : catalogueDuBanc({ ...SANS_DEROUTE, ...regles });
   const banc = ouvrirLeBanc({ catalogue, ...(coeur === '5e' ? { jeu: JEU_DE_TEST_5E } : {}), desFixes: true });
   const order = tous.map((c) => c.id);
   banc.setState({

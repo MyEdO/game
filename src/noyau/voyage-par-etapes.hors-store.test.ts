@@ -33,7 +33,7 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import { effetsAgissants } from '../engine/suspension';
 import { passiveMods } from '../engine/trauma';
 import { meteoDuLieu } from './meteoDuLieu';
-import { marcheursEnVue } from './travelPostes';
+import { marcheursEnVue } from './rolesDeMarche';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';

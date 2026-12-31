@@ -170,7 +170,7 @@ it('billet : les prix par voyageur des deux classes et leurs paliers, sans total
       } } }],
     },
   });
-  lesDesA(1, 100, () => ouvrirMarchandage(get, banc.setState, { kind: 'billet', routeId: 'r', vehicule: 'diligence', depuis: a, titre: t('out.bargainTitreBillet') }, { label: t('fenetre.marchandage'), valeur: 40 }, [h]));
+  lesDesA(1, 100, () => ouvrirMarchandage(get, banc.setState, { kind: 'billet', compagnie: get().compagnieDuGroupe, routeId: 'r', vehicule: 'diligence', depuis: a, titre: t('out.bargainTitreBillet') }, { label: t('fenetre.marchandage'), valeur: 40 }, [h]));
   expect(lire(get()).lignes.filter(l => l.id.includes('/billet/'))).toHaveLength(2);
   poserLeDeDuMarchandeur(get, 1);
   const prix = (n: number) => formatMoney(fromBrass(n));

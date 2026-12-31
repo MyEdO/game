@@ -3,11 +3,12 @@
  * `sit`/`seat`, aucun second pending). Ce que ces tests tiennent : la BASCULE, la condition d'abord
  * EXACT, l'unicité de l'occupant sur la dernière place, et les libérations de la marche.
  */
+import type { ActeurDeScene } from '../data/schemas/defs-scenes/communs';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { capDuGroupe, poserCapDuGroupe } from './monde/combatants';
 import { type Scene } from './monde/scene';
-import { assignSeat, seatPoseOf, seatSlotsOf, type SeatOccupant } from './monde/seating';
+import { assignSeat, seatPoseOf, seatSlotsOf } from './monde/seating';
 import { effetDArgentDuGroupe, flowFromEffects } from './monde/flow';
 import type { Combatant } from '../engine/types';
 import { poserLeGroupe } from './marcheDuGroupe';
@@ -30,7 +31,7 @@ const TABLE = 'table-ronde-4-tabourets';
 const PROP = 'table-1';
 /** Table en (5,5) au cap N : abords déclarés nord (5,4), est (6,5), sud (5,6), ouest (4,5). */
 const ABORD_NORD = { x: 5, y: 4 };
-const MENEUR: SeatOccupant = { kind: 'groupe', rang: 1 };
+const MENEUR: ActeurDeScene = { kind: 'groupe', rang: 1 };
 
 const hero = (id = 'h'): Combatant =>
   combattantDeTest({ id, label: id.toUpperCase(), camp: 'groupe', xp: 0, wounds: blessuresDeBase(12), conditions: [], movement: 4 });
@@ -126,7 +127,7 @@ describe('interagirAvecLEntite sur un meuble à places — bascule s’asseoir /
   });
 
   it('toutes les places prises → refus explicite, aucune écriture', () => {
-    const pris = (id: string): SeatOccupant => ({ kind: 'entite', entityId: { id: id } });
+    const pris = (id: string): ActeurDeScene => ({ kind: 'entite', entityId: { id: id } });
     poser(ABORD_NORD, { [PROP]: { 'place-1': pris('pnj-1'), 'place-2': pris('pnj-2'), 'place-3': pris('pnj-3'), 'place-4': pris('pnj-4') } });
     const avant = banc.getState().scene!;
     banc.getState().interagirAvecLEntite(PROP);
@@ -197,7 +198,7 @@ describe('meuble à places ET fouillable — les deux affordances restent atteig
   });
 
   it('TABLE PLEINE : la fouille reste atteignable (elle n’est jamais avalée par l’assise)', () => {
-    const pris = (id: string): SeatOccupant => ({ kind: 'entite', entityId: { id: id } });
+    const pris = (id: string): ActeurDeScene => ({ kind: 'entite', entityId: { id: id } });
     posrFouillable(ABORD_NORD, { [PROP]: { 'place-1': pris('a'), 'place-2': pris('b'), 'place-3': pris('c'), 'place-4': pris('d') } });
     banc.getState().interagirAvecLEntite(PROP);
     expect(banc.getState().journal, 'le journal NOMME le geste joué').toContainEqual(FOUILLE_PRISE);

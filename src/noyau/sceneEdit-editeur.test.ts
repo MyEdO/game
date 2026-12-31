@@ -1,3 +1,4 @@
+import { personnagesDeScene } from './monde/acteurDeScene';
 import { HORS_PROJET } from './monde/idsDEntites';
 import { describe, it, expect } from 'vitest';
 import { isDescriptiveZone, Scene } from './monde/scene';
@@ -555,7 +556,7 @@ describe('édition de scène — emplacement de siège (postes authorés à l’
     expect(ent.appearance).toBeUndefined();
     expect(ent.postes).toHaveLength(1);
     expect(ent.postes![0].engin.id).toBe(BALISTE); // #222 — réf catalogue authorée (base hydratée au spawn), plus d'`item` matérialisé
-    expect(ent.postes![0].crewIds).toEqual([]); // pas d'équipage tant que non assigné
+    expect(ent.postes![0].servants).toBeUndefined(); // pas d'équipage tant que non assigné
     expect(ent.postes![0].side).toBeUndefined(); // par défaut tir omni
     expect(ent.statblock).toBeUndefined(); // affût INERTE : pas de profil à PV (RAW-pur), spawn s'en charge
   });
@@ -573,13 +574,13 @@ describe('édition de scène — emplacement de siège (postes authorés à l’
     expect(up.scene.entities.find((e) => e.id === up.id)!.z).toBe(2);
   });
 
-  it('setPosteCrew : peuple crewIds DANS L’ORDRE (chef = crewIds[0]) ; réordonner change le chef', () => {
+  it('setPosteCrew : écrit les servants DANS L’ORDRE, le chef de pièce d’abord ; réordonner change le chef', () => {
     let s = placeEmplacement(emptyScene('scene-test', 10, 10, CAT), HORS_PROJET, BALISTE, { x: 3, y: 3 }, undefined, undefined, CAT)!.scene;
     const id = s.entities[0].id;
-    s = setPosteCrew(s, id, ['g1', 'g2'], CAT);
-    expect(s.entities[0].postes![0].crewIds).toEqual(['g1', 'g2']);
-    s = setPosteCrew(s, id, ['g2', 'g1'], CAT); // réordonner → chef devient g2
-    expect(s.entities[0].postes![0].crewIds![0]).toBe('g2');
+    s = setPosteCrew(s, id, personnagesDeScene('g1', 'g2'), CAT);
+    expect(s.entities[0].postes![0].servants).toEqual(personnagesDeScene('g1', 'g2'));
+    s = setPosteCrew(s, id, personnagesDeScene('g2', 'g1'), CAT); // réordonner → chef devient g2
+    expect(s.entities[0].postes![0].servants![0]).toEqual(personnagesDeScene('g2')[0]);
   });
 
   it('setPosteSide : pose puis RETIRE `side` (directionnel ↔ omni — clé absente, pas juste undefined)', () => {
@@ -595,14 +596,14 @@ describe('édition de scène — emplacement de siège (postes authorés à l’
   it('setPosteEngine : change l’engin (trappingId + libellé + ref), équipage conservé', () => {
     let s = placeEmplacement(emptyScene('scene-test', 10, 10, CAT), HORS_PROJET, BALISTE, { x: 3, y: 3 }, undefined, undefined, CAT)!.scene;
     const id = s.entities[0].id;
-    s = setPosteCrew(s, id, ['g1'], CAT);
+    s = setPosteCrew(s, id, personnagesDeScene('g1'), CAT);
     s = setPosteEngine(s, id, MORTIER, CAT);
     expect(s.entities[0].postes![0].engin.id).toBe(MORTIER); // #222 — la réf change, jamais une base copiée
     expect('item' in s.entities[0].postes![0]).toBe(false); // base HYDRATÉE au spawn, pas matérialisée à l'authoring
     expect(s.entities[0].label).toBe('Mortier du banc');
     expect(s.entities[0].engin?.id).toBe(MORTIER); // ref restampée → spawn construit le BON affût
     expect(s.entities[0].appearance).toBeUndefined();
-    expect(s.entities[0].postes![0].crewIds).toEqual(['g1']); // équipage inchangé
+    expect(s.entities[0].postes![0].servants).toEqual(personnagesDeScene('g1')); // équipage inchangé
     expect(setPosteEngine(s, id, DAGUE, CAT)).toBe(s); // sous-type hors armes-de-siege
     expect(setPosteEngine(s, id, 'engin-inexistant', CAT)).toBe(s); // engin inconnu → no-op
   });
@@ -610,7 +611,7 @@ describe('édition de scène — emplacement de siège (postes authorés à l’
   it('les mutations de poste sont des no-op sur une entité SANS poste', () => {
     const s = placeEntity(emptyScene('scene-test', 10, 10, CAT), HORS_PROJET, { mode: 'entite', kind: 'personnage', ref: PERSONNAGE_DE_SCENE }, { x: 1, y: 1 }, undefined, undefined, CAT).scene;
     const id = s.entities[0].id;
-    expect(setPosteCrew(s, id, ['x'], CAT).entities[0].postes).toBeUndefined();
+    expect(setPosteCrew(s, id, personnagesDeScene('x'), CAT).entities[0].postes).toBeUndefined();
     expect(setPosteSide(s, id, 'proue', CAT).entities[0].postes).toBeUndefined();
   });
 });

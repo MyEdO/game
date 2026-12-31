@@ -26,7 +26,7 @@ function marchandageForce(deDuVendeur: number): number {
   h.skills = [...h.skills.filter((s) => s.id !== 'marchandage'), { id: 'marchandage', advances: 0 } as SkillInstance];
   h.skills[h.skills.length - 1].advances = 45 - testValue(h, { skill: { id: 'marchandage' } });
   banc.setState({ party: [h], battle: null, journal: [], pendingCascade: null } as never);
-  lesDesA(1, deDuVendeur, () => ouvrirMarchandage(get, banc.setState, { kind: 'billet', routeId: 'r', vehicule: 'diligence', depuis: 'A', titre: fixtureText('Billet') }, { label: fixtureText('Vendeur'), valeur: 50 }, get().party));
+  lesDesA(1, deDuVendeur, () => ouvrirMarchandage(get, banc.setState, { kind: 'billet', compagnie: get().compagnieDuGroupe, routeId: 'r', vehicule: 'diligence', depuis: 'A', titre: fixtureText('Billet') }, { label: fixtureText('Vendeur'), valeur: 50 }, get().party));
   const id = etapeCourante(get).id;
   get().jetForcerLaReussite('cascade', id);
   get().jetImposerLeResultat('cascade', 41, id); // dé CHOISI 41 sur cible 45 → DR NATUREL 0 : seul le plancher parle

@@ -40,7 +40,7 @@ const mkEmplacement = (poste: ShipPoste, pos = { x: 5, y: 7 }): Combatant =>
     inert: true, wounds: { current: 0, max: 0 }, advantage: elanFixe(0), postes: [poste] }) as unknown as Combatant;
 
 const mkPoste = (engineId: string, crewIds: string[]): ShipPoste =>
-  hydratePoste({ engin: { id: engineId }, crewIds }, idsDeTest('it'));
+  ({ ...hydratePoste({ engin: { id: engineId } }, idsDeTest('it')), crewIds });
 
 const groundScene = (): Scene =>
   ({ id: 's', name: 's', dimensions: { w: 20, h: 20 }, ambiance: 'jour', metresPerTile: 2,

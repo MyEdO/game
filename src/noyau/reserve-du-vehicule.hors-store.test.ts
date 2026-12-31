@@ -3,6 +3,7 @@
  * hors de sa plage sûre. Joué par les gestes du noyau, sur deux engins et une table d'incident de fixture.
  * EW 16 l.17-31 ; EW 18 l.7-27 ; #7491
  */
+import { emplacementsDuGroupe, personnagesDeScene } from './monde/acteurDeScene';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -86,7 +87,7 @@ const homme = (id: string, x: number, y: number, station?: string): SceneEntity 
 function engager({ heros = [ingenieur(25)(heroDuDuel())], stations = ['chaudiere'], type = 'engin-de-test', ennemi = false }: Mise = {}): void {
   const party = heros.map((h, i) => ({ ...h, id: `h${i}` as never, label: `H${i}`, station: stations[i] })) as Combatant[];
   banc.setState({ party });
-  const char = { id: 'char', kind: 'personnage', vehicule: { id: type }, pos: { x: 5, y: 10 }, facing: 'E', crewIds: ennemi ? ['chauffeur'] : party.map((h) => h.id) } as SceneEntity;
+  const char = { id: 'char', kind: 'personnage', vehicule: { id: type }, pos: { x: 5, y: 10 }, facing: 'E', equipage: ennemi ? personnagesDeScene('chauffeur') : emplacementsDuGroupe(...party.map((_, i) => i + 1)) } as SceneEntity;
   const chauffeur = ennemi ? [homme('chauffeur', 5, 10, 'chaudiere')] : [];
   g().lancerLaScene(buildScene({
     id: 's', label: 'S', size: [40, 24], terrain: 'herbe', heroStart: { x: 3, y: 20 }, entities: [char, homme('adversaire', 38, 22), ...chauffeur],

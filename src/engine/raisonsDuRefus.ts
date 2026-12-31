@@ -71,7 +71,7 @@ type RefusPourLAuteur =
   | { motif: 'scenarioPoidsNonEntier'; scenario: string; poids: number }
   | { motif: 'reponseActiviteInconnue'; activite: string }
   | { motif: 'reponseProfilInconnu'; activite: string; profil: string }
-  | { motif: 'routeSansPlateau' | 'billetASuite'; route: string }
+  | { motif: 'routeSansPlateau'; route: string }
   | { motif: 'plateauDeRouteAbsent'; route: string; scene: string }
   | { motif: 'routeSansRencontre'; route: string; scene: string; rencontre: string }
   | { motif: 'sceneDeLieuAbsente'; lieu: NomDeDonnee; scene: string }
@@ -288,7 +288,7 @@ export type RaisonDuRefus =
   | { motif: 'ciblePleine'; porteur: NomDeDonnee }
   | { motif: 'paiementEnObjetsRefuse'; objet: NomDeDonnee; n: number; stock: number }
   | { motif: 'horsDesAchatsDInterlude' | 'absentDesEtals' | 'panierVide' | 'panierFige' | 'rienAVendre' | 'repartitionSansMembre' | 'trocSansPrix'
-      | 'trocSansStock' | 'rechercheSansDisponibilite' | 'rechercheHorsDuGroupe' | 'rechercheDejaFaite' | 'commandeSansNom' | 'aucunMarcheARefuser' | 'marchandageOte'
+      | 'trocSansStock' | 'rechercheSansDisponibilite' | 'journeeDeRecherchePassee' | 'rechercheDejaFaite' | 'commandeSansNom' | 'aucunMarcheARefuser' | 'marchandageOte'
       | 'marchandMefiant' | 'marchandageVerrouille' | 'dejaMarchande' | 'sansNegociateur' }
   | { motif: 'stockEpuise' | 'sansPrix' | 'preneurSansInteret' | 'irreparable' | 'bourseInsuffisantePourLaReparation' | 'bourseInsuffisantePourLAjustement' | 'detectionDejaTentee'; objet: NomDeDonnee }
   | { motif: 'evaluationARetenter'; objet: NomDeDonnee; jours: number }

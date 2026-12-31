@@ -1,4 +1,5 @@
 /** Les Rencontres d’Étape d’un trajet à terre. */
+import { prevoirLaMeteo } from './meteoPrevue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { MALADIE_DE_TEST, TEMPERATURES_DE_TEST, TEMPS_DE_TEST } from './meteoDuLieu.testkit';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -8,7 +9,6 @@ import { describe, it, expect, beforeEach, afterEach, vi, onTestFinished } from 
 import { saisonsDuCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
 import { battleRng, seedBattleRng } from './battleRng';
 import type { BatchParticipant } from './pendings/cascade';
-import { prevoirLaMeteo } from './meteoDuTrajet';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
 import { LIVRE_DES_PROFILS, PERIPETIE_ATTAQUE, PERIPETIE_EREINTANTE, avecLesTablesDEtape, type RangeeDEtape } from '../engine/profilsDeVoyageDeTest.testkit';

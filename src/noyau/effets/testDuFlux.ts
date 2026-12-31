@@ -1,3 +1,4 @@
+import { chasseAvecDesBetes } from '../../engine/postesDEtape';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { SujetDuJet } from '../../data/schemas/grammaire/mecanique/valeursDOp';
@@ -25,7 +26,6 @@ import { cielSubiPar } from '../meteoDuLieu';
 import { ouSeTient } from '../worldMap';
 import { betesDeChasse } from '../recolte';
 import { activityById } from '../../engine/activities';
-import { chasseAvecDesBetes } from '../../engine/equipageDEtape';
 import { lignesDuJeteur, withDerivedStake } from '../combat/jetDuTestDeclenche';
 import { ccDuTesteur } from '../bourseFlow';
 import { caseDuRegard, eclairagePourLePorteur } from '../visionState';

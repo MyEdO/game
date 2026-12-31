@@ -46,11 +46,11 @@ export const surLaCarte = (seance: Seance, monde: EcranDeLaCarte['monde'], suivi
   const ou = monde.compagnies.find((c) => c.id === suivie)?.ou;
   const nomDe = (id: string) => monde.lieux.find((l) => l.id === id)?.nom ?? '';
   const lieuEnVue = ou && 'lieu' in ou ? nomDe(ou.lieu) : undefined;
-  const voyage = auJourLeJour(seance) && ou && 'marche' in ou ? ou.marche : null;
+  const marche = ou && 'marche' in ou ? ou.marche : null, voyage = auJourLeJour(seance) ? marche : null;
   const { employeur } = groupeALaTable(seance.o), numero = etat(seance).tourDeCampagne?.numero;
   return {
     titre: {
-      nom: lieuEnVue ?? (voyage ? t('ecran.enScene.enRoute', { lieu: nomDe(voyage.vers) }) : 'En route'),
+      nom: lieuEnVue ?? (marche ? t('ecran.enScene.enRoute', { lieu: nomDe(marche.vers) }) : 'En route'),
       sous: quandDuMonde(etat(seance).gameTime), marque: voyage ? jourDeRoute(etat(seance), voyage) : numero !== undefined ? `${aLaSemaine(seance) ? 'Semaine' : 'Jour'} ${numero}` : undefined, icone: dessinDeLIcone('expedition/cartographie'),
     },
     monde: voyage ? { ...monde, compagnies: monde.compagnies.filter((c) => 'marche' in c.ou) } : monde, motifs: motifsDesPlans(), rencontres: [], socle: cartesDesHeros(heros, seance.dessins),

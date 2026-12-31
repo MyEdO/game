@@ -71,7 +71,7 @@ describe('paquets de campagne bundlés — se relisent tous dans le modèle COUR
     const muettes = Object.entries({
       'amélioration navale d’instance': entites.some((e) => e.upgrades?.length),
       'coffre à munitions de poste': entites.some((e) => (e.postes ?? []).some((p) => p.munitions)),
-      'équipage exposé (crewIds)': entites.some((e) => e.crewIds?.length),
+      'équipage exposé': entites.some((e) => e.equipage?.length),
       'marchand à archétype': entites.some((e) => e.merchant?.merchantArchetype),
       'CustomStatblock d’auteur': entites.some((e) => e.statblock),
       'victoire par seuil de Blessures': rencontres.some((enc) => enc.victoryCondition?.type === 'woundsThreshold'),
@@ -128,23 +128,6 @@ describe('paquets de campagne bundlés — se relisent tous dans le modèle COUR
   it.each(bundledFiles.map((f) => [f] as const))('%s : validateScene ne rend AUCUNE erreur', (file) => {
     const doc = parseProject(lireProjetLivre(file), catalogueDuPaquet(file));
     expect(erreursDe(doc, catalogueDuPaquet(file))).toEqual([]);
-  });
-
-  /**
-   * ÉQUIPAGE D'UNE COQUE, relu PAR GLOB : un équipage exposé (`crewIds`) nomme des entités de SA scène. Le coffre d'un
-   * poste et sa munition choisie se jugent au parse (`authoredShipPosteSchema`, `refusDeLEntite`).
-   */
-  it.each(bundledFiles.map((f) => [f] as const))('%s : coques — équipage exposé résoluble', (file) => {
-    const doc = parseProject(lireProjetLivre(file), catalogueDuPaquet(file));
-    const fautifs: string[] = [];
-    for (const sc of doc.scenes) {
-      const ids = new Set(sc.entities.map((e) => e.id));
-      for (const e of sc.entities) {
-        for (const id of e.crewIds ?? [])
-          if (!ids.has(id)) fautifs.push(`${sc.id}:${e.id} équipage exposé « ${id} » : aucune entité de cette scène`);
-      }
-    }
-    expect(fautifs).toEqual([]);
   });
 
   /**

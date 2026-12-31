@@ -26,7 +26,8 @@ import { basculerLaPorteBatie } from './monde/gestesDePorte';
 import { type Scene, type SceneEntity } from './monde/scene';
 import { applyMutation, captureMutation } from './monde/sceneInstance';
 import type { Pt } from './monde/path';
-import { positionPosee, terrainSousLeCorps } from './monde/spawn';
+import { positionPosee } from './monde/poseDuCorps';
+import { terrainSousLeCorps } from './monde/spawn';
 
 const cat = catalogueDuProcessus();
 const M = 2;

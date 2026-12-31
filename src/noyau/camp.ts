@@ -1,4 +1,5 @@
 /** Le camp : campeurs, exposition, privations, marche forcée et pourvoi. */
+import { aCampeParActivite } from './campDuTrajet';
 import { severiteDExposition, type Ciel } from '../engine/ciel';
 import type { IconId } from '../data/schemas/icons';
 import type { Combatant, Difficulty, EffectSource } from '../engine/types';
@@ -179,10 +180,12 @@ export function ordreDuPourvoi(campeurs: readonly Combatant[], cat: Catalogue): 
   return campeurs.map((h, i) => ({ h, i, k: cle(h) })).sort((a, b) => a.k - b.k || a.i - b.i).map(({ h }) => h);
 }
 
-/** Le camp des `campeurs` d'une compagnie, à l'aube du jour `day` : l'étape de son premier testeur (`etapeDuCamp`) parmi ceux
+/** Le camp des `presents` d'une compagnie, à l'aube du jour `day` : l'étape de son premier testeur (`etapeDuCamp`) parmi ceux
  *  que le Test aurait à pourvoir ; sous une tente (`partyHasTent`), qui a ses vivres
- *  (`aCourtDeVivres`) est déjà pourvu, valeur maison. LDB 09 l.552 ; LDB 12 l.189 ; MyEdO/game#6112 ; MyEdO/game#7616 */
-export function etapesDuCamp(campeurs: Combatant[], camp: Pick<ChaineDuCamp, 'day' | 'difficulte' | 'expose'>, s: Parameters<typeof milieuxDuTest>[0], cat: Catalogue): BuiltCascadeStep[] {
+ *  (`aCourtDeVivres`) est déjà pourvu, valeur maison ; sans ceux dont une Activité a joué ce camp (`aCampeParActivite`). DSLF 119 l.33 ; LDB 09 l.552 ; LDB 12 l.189 ; MyEdO/game#6112 ; MyEdO/game#7616 */
+export function etapesDuCamp(presents: Combatant[], camp: Pick<ChaineDuCamp, 'day' | 'difficulte' | 'expose'>, s: Parameters<typeof milieuxDuTest>[0] & Parameters<typeof aCampeParActivite>[0], cat: Catalogue): BuiltCascadeStep[] {
+  const campeurs = presents.filter((h) => !aCampeParActivite(s, h.id, camp.day));
+  if (!campeurs.length) return [];
   const demunis = partyHasTent(campeurs) ? aCourtDeVivres(campeurs, vivresAssuresParmi(campeurs) ? 0 : 1, cat) : campeurs;
   const pourvus = campeurs.filter((h) => !demunis.includes(h)).map((h) => h.id);
   const st = etapeDuCamp(demunis, { ...camp, milieux: [...milieuxDuTest(s, campeurs[0].id, SURVIE)], campeurs: campeurs.map((h) => h.id), pourvus, testes: [] }, cat);

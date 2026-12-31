@@ -140,12 +140,25 @@ describe("l'arme lancée quitte la main et tombe au sol (#4330)", () => {
     expect(dehors.every(({ arrivee, sol }) => sol.x === arrivee.x && sol.y === arrivee.y && !isWalkable(banc.getState().scene!, sol.x, sol.y))).toBe(true);
   });
 
-  it.each(['bombe', 'bombe-fumigene'])('%s : quitte la main, détruite, rien au sol', (id) => {
+  it.each(['bombe', 'bombe-fumigene', 'bombe-fumigene-dslf'])('%s : quitte la main, détruite, rien au sol', (id) => {
     poserLaBataille([heros(id), cible()]);
     const [a, e] = banc.getState().battle!.combatants;
     lancer(a, e, tenue(a, id), false);
     expect(a.items ?? []).toEqual([]);
     expect(auSol()).toEqual([]);
+  });
+
+  it('la bombe fumigène de Deft Steps emplit 5 m d’une fumée qui étouffe, deux fois plus longue sous un toit (DSLF 030 l.68-70)', () => {
+    const nuage = (ambiance: 'exterieur' | 'interieur') => {
+      poserLaBataille([heros('bombe-fumigene-dslf'), cible()]);
+      banc.setState({ scene: { ...banc.getState().scene!, ambiance } });
+      const [a, e] = banc.getState().battle!.combatants;
+      lancer(a, e, tenue(a, 'bombe-fumigene-dslf'), true, () => 7);
+      return garanti(banc.getState().battle!.zones?.[0], 'nuage', 'zone');
+    };
+    const [dehors, dedans] = [nuage('exterieur'), nuage('interieur')];
+    expect(dehors).toMatchObject({ blocksLoS: true, vueMaxM: 1, vapeur: true });
+    expect([dehors, dedans].map((z) => z.duration)).toEqual([7, 14].map((left) => ({ scale: 'rounds', left })));
   });
 
   it('le couteau porté du tueur à gages garde son identité au sol et disparaît de sa panoplie', () => {

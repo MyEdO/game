@@ -9,6 +9,7 @@ import { exposeeParSaSource, exposerALaMaladie } from '../expositionDeMaladie';
 import { desDeclaresDe } from '../faitsDOp';
 import { abregerLaConvalescence, lesionAAbreger } from '../trauma';
 import { dayIndex } from '../clock';
+import { DIFFICULTY_LADDER } from '../tests';
 import { garanti } from '../../lib/garanti';
 import { infectionsDePlaie, panserLaPlaie, traiterUneInfectionDePlaie } from '../plaiesOuvertes';
 import { mangerUnePortion } from '../provisions';
@@ -46,7 +47,9 @@ export const OPS_DES_MALADIES = {
   guerisonDuJour: (o, { target, ctx, appliquer }) => {
     const { op: _op, ...gain } = o;
     const jour = dayIndex(garanti(ctx.now, 'guerisonDuJour', 'horloge du contexte'));
-    target.guerisonDuJour = { ...(target.guerisonDuJour?.jour === jour ? target.guerisonDuJour : {}), jour, ...gain };
+    const deja = target.guerisonDuJour?.jour === jour ? target.guerisonDuJour : undefined;
+    const difficulty = DIFFICULTY_LADDER.find((d) => d === deja?.difficulty || d === gain.difficulty);
+    target.guerisonDuJour = { ...deja, jour, ...gain, ...(difficulty ? { difficulty } : {}) };
     appliquer(o);
   },
   preventInfection: (o, { target, appliquer, absorber }) => {

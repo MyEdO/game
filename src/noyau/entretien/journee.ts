@@ -101,15 +101,15 @@ export function nourrisDuJour(s: Jeu & CatalogueDeLaPartie, compagnie: IdDeCompa
 export const AUCUNS_VIVRES: GardeManger = () => null;
 
 /** Le sac du voyageur `h`, puis ce que chacun de sa table (`table`) a de trop, sa part du jour (`due`) gardée, ou le fourrage qui l'a ravitaillé dans une Étape
- *  qui résume ses journées. LDB 66 l.20 ; Lustria 83 l.76 ; MyEdO/game#7827 */
-export const vivresDuVoyageur = (get: Get, h: Combatant, table: readonly { autre: Combatant; due: number }[], cat: Catalogue): GardeManger => {
+ *  qui résume ses journées ; `auCru` : ce que fait un repas cru (`rationsDuSac`). LDB 66 l.20 ; Lustria 83 l.76 ; MyEdO/game#7827 */
+export const vivresDuVoyageur = (get: Get, h: Combatant, table: readonly { autre: Combatant; due: number }[], cat: Catalogue, auCru?: () => void): GardeManger => {
   const fourrage = etapeResumeePour(get(), h.id)?.ravitailles[h.id];
   if (fourrage) return fourrageDeLEtape(h, fourrage, cat);
   return (besoin, a) => {
-    const repas = rationsDuSac(h, cat)(besoin, a);
+    const repas = rationsDuSac(h, cat, undefined, auCru)(besoin, a);
     if (repas !== null) return repas;
     const garni = table.find(({ autre, due }) => rationCount(autre) - due >= besoin);
-    return garni ? rationsDuSac(garni.autre, cat)(besoin, a) : null;
+    return garni ? rationsDuSac(garni.autre, cat, undefined, auCru)(besoin, a) : null;
   };
 };
 

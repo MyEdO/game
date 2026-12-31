@@ -1,3 +1,4 @@
+import { idsDesActeurs } from '../monde/acteurDeScene';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
@@ -60,7 +61,7 @@ function auLarge(scene: Scene, decalages: Readonly<Record<string, number>>): Sce
   const portePar = new Map<string, number>();
   for (const [id, dx] of Object.entries(decalages)) {
     const navire = scene.entities.find((e) => e.id === id)!;
-    for (const porte of [id, ...(navire.crewIds ?? []), ...(id === BARGE ? ['heroStart'] : [])]) portePar.set(porte, dx);
+    for (const porte of [id, ...idsDesActeurs([], navire.equipage), ...(id === BARGE ? ['heroStart'] : [])]) portePar.set(porte, dx);
   }
   const decale = (e: Scene['entities'][number]) => ({ ...e, pos: { x: e.pos.x + (portePar.get(e.kind === 'heroStart' ? 'heroStart' : e.id) ?? 0), y: e.pos.y } });
   const depart = decale(scene.entities.find((e) => e.kind === 'heroStart')!);

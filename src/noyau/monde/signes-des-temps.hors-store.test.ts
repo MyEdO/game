@@ -119,8 +119,9 @@ describe.each(['4e', '5e'] as const)('Les signes des temps, %s', (coeur) => {
   });
 
   it('le Fanatique du clan Jabo’fou frappe au Boulet et chaîne : Longue, BF+6 et ses quatre Atouts (EER 079 l.307, l.325)', () => {
-    const c = naitre('fanatique-du-clan-jabo-fou');
-    const arme = c.weapons.find((w) => w.label === 'Boulet et chaîne')!;
+    const cat = composerLeJeu({ coeur, regles: { 'profils-empire-en-ruine': true } });
+    const c = spawnEnemy({ presetCreature: entreeDe('creatures', 'fanatique-du-clan-jabo-fou', cat)!, presetId: 'fanatique-du-clan-jabo-fou' }, 'e', undefined, sourceDeLaGraine, {}, cat);
+    const arme = c.weapons.find((w) => w.trappingId === 'boulet')!;
     expect(arme.reach).toBe('Longue');
     expect(arme.qualities.map((q) => q.id).sort()).toEqual(['a-enroulement', 'assommante', 'devastatrice', 'percutante']);
     expect(effectiveWeaponDamage(arme, forceDuPorteur(c, cat), cat)).toBe(bonusDeForce(c, cat) + 6);

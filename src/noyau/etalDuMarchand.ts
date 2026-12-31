@@ -182,8 +182,8 @@ interface StockPersiste {
   bargainLocked?: boolean;
   /** Le jugement porté sur chaque bête du rayon : son dressage reconnu, ou le jour du Test manqué. AA 68 l.5 */
   dressages?: Partial<Record<IdDArticle, 'reconnu' | number>>;
-  /** La semaine de la dernière recherche active (`marchand.chercher`). MyEdO/game#7875 */
-  rechercheLe?: number;
+  /** La dernière recherche active (`marchand.chercher`) : son heure et la compagnie qui y a passé sa journée. MyEdO/game#7875 ; MyEdO/game#5685 */
+  recherche?: { heure: number; compagnie: IdDeCompagnie };
   /** Ce que cette recherche a mis en rayon et qui n'y était pas. MyEdO/game#7875 */
   arrivages?: IdDArticle[];
 }

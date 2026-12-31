@@ -86,7 +86,7 @@ export const REPORT_DE_COMBATTANT = {
   spells: PERSISTE, sortsParDomaine: PERSISTE, sinPoints: PERSISTE, dernierPeche: PERSISTE, masteredWeapons: PERSISTE, echecsDApprentissage: PERSISTE, expertConnu: PERSISTE, casier: PERSISTE, revenusInterditsAux: PERSISTE, enfants: PERSISTE, contacts: PERSISTE, // CRB 048 l.88 ; DSLF 085 l.11 ; Salzenmund 71 l.96 ; DSLF 050 l.5
   castPenalties: PERSISTE,
   activeEffects: PERSISTE, // LDB 46 l.96, CRB 070 l.27
-  focus: rencontre('Focalisation en cours d’une incantation de la rencontre'),
+  focus: PERSISTE, // LDB 46 l.133 ; VDM 10 l.131-139 ; CRB 070 l.59
   traitement: rencontre('estampille au Round de la rencontre'), // LDB 67 l.13 ; CRB 091 l.9
   dispel: rencontre('cumul du Test étendu de Dissipation mené pendant la rencontre'), // LDB 46 l.161-165
   ouvrages: PERSISTE, movement: PERSISTE,

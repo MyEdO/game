@@ -1,4 +1,5 @@
 /** Les zones en vue qui font du mal à l'acteur : ce que lui coûte de les traverser et d'y finir son Round. LDB 48 l.147-149, l.284, l.745 */
+import { poseEn } from '../poseDuCorps';
 import { opIsDamage } from '../../../engine/polariteDesOps';
 import { spellOpsVisees } from '../../../engine/flowCore';
 import type { Pt } from '../path';
@@ -25,7 +26,7 @@ export function malDuTrajet(ia: Tour, zones: readonly BattleZone[], chemin: read
   const [depart, ...pas] = chemin;
   const poseur = (id: string) => ia.combattants.find((c) => c.id === id);
   const passage = mal(pas.length ? zones.map((z) => priseDeLaTraversee(z, ia.enemy, pas, poseur, ia.scene, ia.cat, ia.corps, depart)) : []);
-  const moi = { ...ia.enemy, pos: to };
+  const moi = poseEn(ia.scene, ia.enemy, to, ia.cat, ia.enemy.altitude);
   const arrivee = [...ia.combattants.filter((c) => c.id !== ia.enemy.id && zones.some((z) => z.casterId === c.id)), moi];
   const sejour = mal(zones.flatMap((z) => prisesDuRound(z, arrivee, ia.scene, ia.cat).filter(({ cible, flow }) => cible.id === ia.enemy.id && flow === z.perRound)));
   const chute = zones.reduce((n, z) => (z.impact && occupants(ia.scene, [moi], { centre: { ...z.impact.centre, altitude: z.altitude }, cases: z.tiles }, ia.cat).length

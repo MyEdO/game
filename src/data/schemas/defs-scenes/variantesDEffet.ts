@@ -35,7 +35,7 @@ import {
   porteeDeCotisationSchema,
   refuserLeVivreDuNavire,
 } from '../grammaire/mecanique/valeursDOp';
-import { idDActeur, idDe, recordDIds, ref, refOuSpec, refs, refTypee, specDe } from '../grammaire/ref';
+import { idDe, recordDIds, ref, refOuSpec, refs, refTypee, specDe } from '../grammaire/ref';
 import { affinerAvecCatalogues, raffinementDeCatalogue } from '../grammaire/raffinement';
 import { entreeDe } from '../catalogue/catalogue';
 import { fautesDesDesImposes } from '../catalogue/effectTables';
@@ -52,6 +52,8 @@ import {
   ptSchema,
   RENCONTRES_DE_LA_SCENE,
   SCENES_DU_PROJET,
+  emplacementDuGroupeSchema,
+  acteurDeSceneSchema,
 } from './communs';
 import { wallSideSchema } from '../grammaire/arete';
 import { idDEtablissementSchema, refDeLieuSchema } from '../grammaire/lieu';
@@ -79,8 +81,8 @@ export const pursuitPolicySchema = nommerChamps(z.strictObject({
   ecartM: z.number().optional(),
   arret: z.enum(['le-plus-lent', 'aucun']).optional(),
   /** LDB 15 l.94. */
-  prioritaires: z.array(z.string()).optional(),
-}), { sacrifice: { label: "sacrifice"  }, ecartM: { label: "écart de Mouvement" }, arret: { label: "arrêt"  }, prioritaires: { label: "cibles prioritaires" , texte: { regime: "technique"} } });
+  prioritaires: z.array(emplacementDuGroupeSchema).optional(),
+}), { sacrifice: { label: "sacrifice"  }, ecartM: { label: "écart de Mouvement" }, arret: { label: "arrêt"  }, prioritaires: { label: "cibles prioritaires" } });
 /** ADE II 26-29. */
 const scenesDeBatailleSchema: z.ZodType<string[], string[]> = refs('sceneDeBataille');
 
@@ -566,10 +568,10 @@ export const learnSpellSchema = nommerChamps(z.strictObject({
 }), { type: { label: "type"  }, spell: { label: "sort" }, heroId: { label: "héros" , texte: { regime: "technique"} } });
 
 /** Incantation SCRIPTÉE (#98) : rituel scénique, piège magique, PNJ qui lance à un beat précis (dialogue,
- *  trigger, effet différé). `casterId`/`targetId` = id STABLE d'un combattant (`idDActeur`, #5403) — un combattant EN COMBAT
- *  (`Combatant.id === SceneEntity.id`) ou un héros du GROUPE hors combat (`actorIn`, noyau/combatOrParty) ;
- *  `casterId` désigne aussi, hors rencontre, un personnage de la scène à fiche, hébergé le temps de son
- *  incantation (`EtatDeJeu.pnjsHeberges`), sans bataille ouverte. `targetId` absent = le lanceur (soi/zone). `mode:'jet'`
+ *  trigger, effet différé). `caster`/`target` = un acteur de la scène (`acteurDeSceneSchema`) : un personnage EN COMBAT
+ *  (`Combatant.id === SceneEntity.id`) ou un rang du GROUPE ; `caster` désigne aussi, hors rencontre, un personnage de la
+ *  scène à fiche, hébergé le temps de son incantation (`EtatDeJeu.pnjsHeberges`), sans bataille ouverte. `target` absent =
+ *  le lanceur (soi/zone). `mode:'jet'`
  *  (défaut) route par le flux d'incantation STANDARD (`castSpell`, cadence-aware ; modale influençable
  *  si le lanceur est piloté par un humain — jamais un jet silencieux). `mode:'forcerLaReussite'` = arbitrage
  *  D'AUTEUR explicite (rituel garanti, sans jet) : le sort réussit à DR = NI et son Flow se joue par le
@@ -577,11 +579,11 @@ export const learnSpellSchema = nommerChamps(z.strictObject({
  *  jamais un défaut. */
 export const castSpellSchema = nommerChamps(z.strictObject({
   type: z.literal('castSpell'),
-  casterId: idDActeur(PERSONNAGES_DE_LA_SCENE),
+  caster: acteurDeSceneSchema,
   spell: sortSchema,
-  targetId: idDActeur(PERSONNAGES_DE_LA_SCENE).optional(),
+  target: acteurDeSceneSchema.optional(),
   mode: z.enum(['jet', 'forcerLaReussite']).optional(),
-}), { type: { label: "type"  }, casterId: { label: "lanceur" , texte: { regime: "technique"} }, spell: { label: "sort" }, targetId: { label: "cible" , texte: { regime: "technique"} }, mode: { label: "mode"  } });
+}), { type: { label: "type"  }, caster: { label: "lanceur" }, spell: { label: "sort" }, target: { label: "cible" }, mode: { label: "mode"  } });
 
 /** LDB 06 l.475-523 ; LDB 17 l.81 */
 export const sessionEndSchema = nommerChamps(z.strictObject({ type: z.literal('sessionEnd') }), { type: { label: "type"  } });

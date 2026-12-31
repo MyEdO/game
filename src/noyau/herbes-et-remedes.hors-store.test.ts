@@ -204,6 +204,11 @@ describe('guerisonDuJour (MSRC 10 l.177, l.201)', () => {
     expect([3, 4].map((jour) => testDeRecuperation(c, jour).difficulty)).toEqual(['tresFacile', 'accessible']);
   });
 
+  it('de deux Difficultés le même jour, la plus facile vaut', () => {
+    const [remede, camp] = (['tresFacile', 'complexe'] as const).map((difficulty): GameOp => ({ op: 'guerisonDuJour', difficulty }));
+    expect([blesse(remede, camp), blesse(camp, remede)].map((c) => testDeRecuperation(c, 3).difficulty)).toEqual(['tresFacile', 'tresFacile']);
+  });
+
   it('vaut une journée de repos, deux si le porteur se repose, aucune un autre jour', () => {
     const rendues = (c: Combatant, jour: number, reposDepuis?: number) => {
       applyRecoveryDay(c, { sl: -4, success: false }, [], CAT, { journeesDeRepos: journeesDeRepos(c, { jour, ...(reposDepuis === undefined ? {} : { reposDepuis }) }, CAT) });

@@ -7,6 +7,7 @@
  * après. La garde décide de ce qu'une écriture crédite (`scripts/guards/lib/editabiliteDesChamps.mjs`) ; `garderLesRacines`
  * en pilote l'audit, les trois racines dans une même partie (`src/scene-field-editability-guard.test.ts`).
  */
+import { idsDesActeurs } from './noyau/monde/acteurDeScene';
 import { fileURLToPath } from 'node:url';
 import { it, expect } from 'vitest';
 import { campagneDeTest } from './scenes/fixtures/contenuDuCommun';
@@ -209,7 +210,7 @@ function membreDeLaCoque(): SessionDEdition {
   const coque = coqueChoisie();
   const bouton = premierBouton(coque, 'equipage/');
   const id = bouton.slice('equipage/'.length);
-  const aBord = sceneEditee(coque).entities.some((e) => e.id === selectionne(coque) && e.crewIds?.includes(id)) ? coque : presser(coque, bouton);
+  const aBord = sceneEditee(coque).entities.some((e) => e.id === selectionne(coque) && idsDesActeurs([], e.equipage).includes(id)) ? coque : presser(coque, bouton);
   return jouer(aBord, { geste: 'selectionner', porteur: { sorte: 'entite', id } });
 }
 

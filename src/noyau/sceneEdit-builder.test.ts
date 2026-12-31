@@ -1,3 +1,4 @@
+import { personnagesDeScene } from './monde/acteurDeScene';
 import { describe, it, expect } from 'vitest';
 import { offresRenommees } from './monde/usable';
 import { isDescriptiveZone, layerTiles, type Scene } from './monde/scene';
@@ -178,9 +179,9 @@ describe('édition de scène — patch d’entité', () => {
   };
 
   it('editEntity fusionne les champs de haut niveau (crewIds/upgrades/facing)', () => {
-    const out = editEntity(base(), 'e0', { crewIds: ['c1'], upgrades: [{ id: 'blindage-fer' }], facing: 'N' }, CAT);
+    const out = editEntity(base(), 'e0', { equipage: personnagesDeScene('c1'), upgrades: [{ id: 'blindage-fer' }], facing: 'N' }, CAT);
     const e = out.entities[0];
-    expect(e.crewIds).toEqual(['c1']);
+    expect(e.equipage).toEqual(personnagesDeScene('c1'));
     expect(e.upgrades).toEqual([{ id: 'blindage-fer' }]);
     expect(e.facing).toBe('N');
   });

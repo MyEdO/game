@@ -1,6 +1,7 @@
 /**
  * CE QU'UN SORT RÉVÈLE — l'op `reveler` : un fait vrai de l'état, dit au seul siège du lanceur, que rien d'autre ne change. #6255
  */
+import { prevoirLaMeteo } from './meteoPrevue';
 import { findArcanePhenomenonById } from '../data/schemas/catalogue/arcanePhenomena';
 import { entreeDe, libelleDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -20,7 +21,6 @@ import { estUnMalefice, lancerDe, sortsActifs } from '../engine/dispel';
 import { entreeDeFait, faitDeConnaissance } from '../engine/faits';
 import { auteurDeLaCause, entiteDeLaCause } from '../engine/fortune';
 import { rangDuMois } from '../engine/clock';
-import { prevoirLaMeteo } from './meteoDuTrajet';
 import { tempeteDuLieu } from './meteoDuLieu';
 import { garanti } from '../lib/garanti';
 import { EMPTY_FLOW, opsRetenues, type EffectTrigger } from '../engine/flowCore';

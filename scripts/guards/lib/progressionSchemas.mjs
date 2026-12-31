@@ -34,6 +34,10 @@
 // réclament (`ambigus`) ; une Carrière que deux tables réclament (`doublons`) ; une Carrière qu'aucune table
 // ne couvre, par livre (`nonCouvertes`).
 //
+// CARRIÈRE ADAPTÉE : un livre qui dit « uses the Thief Career with the following adjustments » (DSLF 027 l.9) n'imprime
+// aucun schéma. Une Carrière sans table qui se prend à la place d'une Carrière couverte (`aLaPlaceDe`) suit la table de
+// celle-ci ; ce qui s'en écarte est l'ajustement du livre, rendu niveau par niveau (`ajustements`).
+//
 // ANGLE MORT : l'ORDRE des Caractéristiques à l'intérieur d'un niveau — le schéma imprimé est un jeu de
 // cases cochées, la comparaison porte sur des ENSEMBLES.
 
@@ -353,13 +357,17 @@ export function auditProgressionSchemas(sources = {}) {
     }
   }
 
+  /** Le schéma de la Carrière que `c`, sans schéma à elle, adapte (`aLaPlaceDe`). @param {any} c */
+  const schemaAdapte = (c) => (tablesDe.has(c.id) ? undefined : tablesDe.get(c.aLaPlaceDe?.id)?.[0])
+
   // La prose d'une Carrière vit sous un titre à elle : il la nomme, il porte le nom que lui donne la légende de son
   // schéma, ou sa section enferme ce schéma et lui seul (« OWLER » enferme l'« Overland Smuggler », Salzenmund 72 l.3).
-  // Un titre de niveau n'est le titre d'aucune Carrière.
+  // Un titre de niveau n'est le titre d'aucune Carrière. Une Carrière adaptée vit au paragraphe qui l'adapte, sous le titre
+  // que son livre lui donne (« Nuns and Monks », DSLF 080 l.35).
   const sansTitre = []
   for (const c of careers) {
     const lignee = ligneeDeLaProse(c, lecteur)
-    if (!lignee.length) continue
+    if (!lignee.length || schemaAdapte(c)) continue
     const { book, ch } = c.descRef
     const table = tablesDe.get(c.id)?.find((s) => s.book === book && basename(s.fichier).startsWith(`${ch} - `))
     const noms = new Set([...nomsImprimes(c, emplacementAu(c, book)), ...(table?.legendes ?? [])].map(normTitle))
@@ -377,8 +385,21 @@ export function auditProgressionSchemas(sources = {}) {
 
   /** @type {Record<string, string[]>} */
   const nonCouvertes = {}
+  const ajustements = []
+  let adaptees = 0
   for (const c of careers) {
     if (tablesDe.has(c.id)) continue
+    const base = schemaAdapte(c)
+    if (base) {
+      adaptees++
+      for (const n of /** @type {const} */ ([1, 2, 3, 4, 5])) {
+        const source = base.lv[n].map((m) => m.characteristic)
+        const json = levelOf.get(`${c.id}::${n}`)?.characteristics ?? []
+        const [ote, mis] = [source.filter((x) => !json.includes(x)), json.filter((/** @type {string} */ x) => !source.includes(x))]
+        if (ote.length || mis.length) ajustements.push({ career: c.id, base: c.aLaPlaceDe.id, level: n, ote, mis })
+      }
+      continue
+    }
     const book = livreDesNiveaux.get(c.id) ?? c.source?.book ?? '(sans source)'
     ;(nonCouvertes[book] ??= []).push(c.id)
   }
@@ -392,6 +413,8 @@ export function auditProgressionSchemas(sources = {}) {
     folioEcarts,
     sansTitre,
     nonCouvertes,
+    adaptees,
+    ajustements,
     parLivre,
     totalTables: schemas.length,
     totalCarrieres: careers.length,

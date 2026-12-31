@@ -1,6 +1,6 @@
 /** Le poste d'étape qu'une étape ou une rangée porte à son meta, écrit puis relu. */
+import type { StagePosting } from '../engine/postesDEtape';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
-import type { StagePosting } from '../engine/equipageDEtape';
 import type { CascadeStepMeta } from './pendings/etape';
 
 /** Reconstruit une réf de compétence libre depuis le meta sérialisé d'une étape. */

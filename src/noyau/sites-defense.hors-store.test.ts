@@ -77,10 +77,10 @@ describe('un butin dont le nombre se tire', () => {
     b.actions.fouillerLeSite(h.id, FOUILLES.defense);
     draineCascade(b.getState, 10, () => 1);
     b.actions.fouillerLeSite(h.id, FOUILLES.sansTest);
-    expect(b.getState().site?.closes).toEqual([]);
+    expect(b.getState().site?.horsCarte?.closes).toEqual([]);
     draineCascade(b.getState, 10, () => 2);
     expect(griefsDuMonde(b.getState()).map((g) => [g.objet.trappingId, g.grief.poursuite])).toEqual([[OBJETS.or, FOUILLES.poursuite], [OBJETS.or, FOUILLES.poursuite]]);
-    expect(b.getState().site?.closes).toEqual([FOUILLES.sansTest]);
+    expect(b.getState().site?.horsCarte?.closes).toEqual([FOUILLES.sansTest]);
     expect(poursuitesEnVue(b.getState()).map((p) => p.activite)).toEqual([FOUILLES.poursuite]);
     expect(b.getState().journal.filter((e) => e.sorte === 'donnee' && e.cible.id === CONSEQUENCES.or)).toHaveLength(1);
   });

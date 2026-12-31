@@ -60,7 +60,7 @@ import { caractereDeChefSchema, constatDeJaugeSchema } from '../../../data/schem
 import { conduiteDeChefSchema } from '../../../data/schemas/grammaire/palierDeJauge';
 import { formatDiseaseTime, sujetDeContraction, TEST_RESISTANCE } from '../../../engine/disease';
 import { HEAL_SKILL } from '../../../engine/healing';
-import { attackKindSchema, symptomSeveritySchema } from '../../../data/schemas/grammaire/valeurs/enums';
+import { attackKindSchema, organeSchema, symptomSeveritySchema } from '../../../data/schemas/grammaire/valeurs/enums';
 import { dureeEnJours } from '../../../engine/clock';
 import { file as fichierMutations } from '../../../data/schemas/defs/sante/mutations';
 import { rangeesNommees } from '../../../data/schemas/catalogue/effectTables';
@@ -367,7 +367,7 @@ export const CATEGORIES_EFFETS = {
         title: titre, layout: 'list' as const,
         rows: symptoms.map((s) => ({
           // `spec` = localisation/précision imprimée de l'instance (« Gonflement (Visage et tête) », EDO 81 l.19).
-          t: 'kv', k: `${refLabelAuCatalogue('symptoms', { id: s.symptom }, undefined, cat)}${s.spec ? ` (${s.spec})` : ''}`,
+          t: 'kv', k: `${refLabelAuCatalogue('symptoms', { id: s.symptom }, undefined, cat)}${s.organe ? ` (${libelleDeValeur(organeSchema, s.organe)})` : s.spec ? ` (${s.spec})` : ''}`,
           v: [s.gravite ? libelleDeValeur(symptomSeveritySchema, s.gravite) : null, s.difficulty ? tr('codex.fiche.test2', { v: libelleDeDifficulte(s.difficulty, coeurDeLaPartie(cat)) }) : null, s.epargne ? tr('codex.fiche.epargneDe', { v: humanizeCondition(s.epargne, [], false, cat) }) : null].filter(Boolean).join(' · ') || '—',
         } as CodexRow)),
       })), ...sectionsDesFlows(fichierMaladies, m, ['dailyTest', 'aLaMort'], cat)),
@@ -380,6 +380,7 @@ export const CATEGORIES_EFFETS = {
         remedeDuSymptomeSection(s.id, cat),
         passiveSection(s.passive, undefined, cat),
         ...symptomSeveritySchema.options.map((cle) => passiveSection(s.passiveBySeverity?.[cle], tr('codex.fiche.modificateurs2', { v: libelleDeValeur(symptomSeveritySchema, cle) }), cat)),
+        ...organeSchema.options.map((cle) => passiveSection(s.passiveParOrgane?.[cle], tr('codex.fiche.modificateurs2', { v: libelleDeValeur(organeSchema, cle) }), cat)),
         s.onTick
           ? {
               title: tr('codex.fiche.cycleQuotidien'), layout: 'list',

@@ -2,6 +2,7 @@
  * Au déplacement libre (#7456), la Ligne de Vue, le couvert, les zones, la Dispersion et ce que le groupe voit se lisent au
  * bâti, en formes exactes. LDB 13 l.114 ; LDB 14 l.72-86, l.140-149 ; LDB 48 l.284 ; LDB 85 l.331
  */
+import { positionPosee } from './monde/poseDuCorps';
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -34,7 +35,6 @@ import {
 import { baieDeLaPorte, cat, en, M, maison, villeDe } from '../scenes/fixtures/villeDEssai.testkit';
 import { basculerLaPorteBatie } from './monde/gestesDePorte';
 import { type Scene, type SceneEntity } from './monde/scene';
-import { positionPosee } from './monde/spawn';
 import { casesCouvrent, casesDeLaZdE, clampZoneTiles, discTiles, wallTiles, zoneTraversee, type BattleZone } from './monde/zones';
 import { connaissanceDuGroupe, corpsEnVue } from './visionDuGroupe';
 import { surLOccupant, traverseeGardee } from './monde/zones.testkit';

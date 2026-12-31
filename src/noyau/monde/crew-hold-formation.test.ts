@@ -35,7 +35,7 @@ const mkHull = (poste: ShipPoste, pos = { x: 5, y: 10 }): Combatant =>
   }) as unknown as Combatant;
 
 const mkPoste = (crewIds: string[] = []): ShipPoste =>
-  hydratePoste({ engin: { id: 'belier-ade2' }, crewIds }, idsDeTest('it'));
+  ({ ...hydratePoste({ engin: { id: 'belier-ade2' } }, idsDeTest('it')), crewIds });
 
 const mkEnemyHero = (id: string, x: number, y: number): Combatant =>
   (blessuresSurLeProfil({

@@ -33,7 +33,7 @@ import type { IdDeCompagnie } from './designations';
 import { sceneDuRegistre } from './monde/registreDesScenes';
 import { wallApp } from './monde/volume/structures';
 import type { RecitEnVue } from './recitEnVue';
-import { marcheursEnVue, type MarcheurEnVue } from './travelPostes';
+import { marcheursEnVue, type MarcheurEnVue } from './rolesDeMarche';
 import { expeditionsDepuis, type ExpeditionEnVue } from './preparerLeDepart';
 import { ECRAN_DU_PLAN_DU_LIEU, type PlanMisEnPage } from './miseEnPageDuPlan';
 import { planDepuis, trajetsDepuis, type TrajetEnVue } from './carteEnVue';

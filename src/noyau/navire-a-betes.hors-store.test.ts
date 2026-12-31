@@ -2,6 +2,7 @@
  * Un navire que mènent des bêtes : il va sans voile ni rames, au Dressage, à tout vent ; ses bêtes perdues, il s'arrête en mer,
  * au fleuve et en bataille, et la forteresse sombre. TOS 24 l.9-47 ; MDG 60 l.7-14, MDG 63 l.110-134 ; MSRC 27 l.5-11, MSRC 28 l.22
  */
+import { personnagesDeScene } from './monde/acteurDeScene';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -306,7 +307,7 @@ describe('la bête en bataille (TOS 24 l.9-31)', () => {
     const s = scene(navire);
     const [campagne, ennemie, corsaire] = s.entities;
     const entities: SceneEntity[] = [
-      campagne, { ...ennemie, vehicule: { id: NEF }, facing: 'S', crewIds: ['corsaire', 'leviathan'], ...adverse }, corsaire,
+      campagne, { ...ennemie, vehicule: { id: NEF }, facing: 'S', equipage: personnagesDeScene('corsaire', 'leviathan'), ...adverse }, corsaire,
       { id: 'leviathan', kind: 'personnage', creature: { id: 'jeune-drake-infernal' }, pos: ennemie.pos, station: { id: 'attelage' }, ...(adverse.pos ? { pos: adverse.pos } : {}) },
     ];
     get().lancerLaScene({ ...s, ...corps, entities, encounters: [{ ...s.encounters![0], members: [{ entityId: { id: 'leviathan' }, camp: 'ennemis' }, ...s.encounters![0].members!] }] });
@@ -468,7 +469,7 @@ describe('la bête en bataille (TOS 24 l.9-31)', () => {
   const bordees = () => gestes().flatMap((g) => (g.verbe === 'lacherLaBordee' ? [g.cible.id] : []));
 
   it.each([['b1', 1, 0], ['coque-campagne', 0, 1]])('l’IA d’un navire tire sur %s, celle dont la bordée emporte le plus', (visee, bete1, coque1) => {
-    get().lancerLaScene({ ...scene(NEF), entities: scene(NEF).entities.map((e) => (e.id === 'coque-ennemie' ? { ...e, pos: { x: 1, y: 6 }, facing: 'S', postes: CANONS, crewIds: ['corsaire'] } : e)) });
+    get().lancerLaScene({ ...scene(NEF), entities: scene(NEF).entities.map((e) => (e.id === 'coque-ennemie' ? { ...e, pos: { x: 1, y: 6 }, facing: 'S', postes: CANONS, equipage: personnagesDeScene('corsaire') } : e)) });
     armer(NEF, [jeune()]);
     combattre();
     en('corsaire').shipRole = 'artilleur';

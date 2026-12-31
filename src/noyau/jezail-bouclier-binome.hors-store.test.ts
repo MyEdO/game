@@ -139,8 +139,9 @@ describe.each([
     const servant = combattantDeTest({ id: 'servant', camp, pos: { x: 5, y: 5 } });
     const P = porteur('partenaire', camp, { x: 6, y: 5 }, [BOUCLIER]);
     const affut = spawnEnemy({ engin: 'baliste' }, 'affut', { x: 5, y: 4 }, sourceDeLaGraine, {
-      postes: [{ engin: { id: 'baliste' }, crewIds: [servant.id] }],
+      postes: [{ engin: { id: 'baliste' } }],
     });
+    affut.postes![0].crewIds = [servant.id];
     const tous = [affut, servant, P];
     applyShipPostes(tous);
     expect(tenu(servant, 'baliste')).toBeDefined();

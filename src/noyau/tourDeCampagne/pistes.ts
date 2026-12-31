@@ -1,3 +1,4 @@
+import { etapesDuJour } from '../etapesDuJour';
 import type { Get, Set } from '../flowTypes';
 import type { Jeu } from '../etat';
 import type { IdDeCompagnie } from '../designations';
@@ -6,7 +7,6 @@ import { dayIndex } from '../../engine/clock';
 import { compagnieParId, avecLaRouteFinie } from '../compagnies';
 import { estTenueParUnSiege } from '../sieges';
 import { otherEnd } from '../routesDuPlan';
-import { etapesDuJour } from '../meteoDuTrajet';
 import { vitesseAPied } from '../devisDeTrajet';
 import { jouerLArrivee, soignerALArrivee } from '../arriveeDuVoyage';
 import { heuresDuJour, minuteDeMarche, trajetDEtape } from '../voyageursDuTrajet';

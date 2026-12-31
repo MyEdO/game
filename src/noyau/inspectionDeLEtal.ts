@@ -297,7 +297,7 @@ function difficulteDuMarchandage(s: EtatDeLEtal, mode: ModeDeMarche | undefined)
   return acheteur ? difficulteAuDessusDuStatut(acheteur, Math.max(0, ...prix), cat) : DIFFICULTE_PAR_DEFAUT;
 }
 
-/** Le jet de l'opposant, puis l'étape de Marchandage (`etapeDeMarchandage`) des négociateurs, soutenus par le groupe, porte
+/** Le jet de l'opposant, puis l'étape de Marchandage (`etapeDeMarchandage`) des négociateurs, soutenus par le groupe, ou entre eux ailleurs que chez lui, porte
  *  UNIQUE des deux contreparties (marchand, billet). La fiche du marchand ou du vendeur lui vaut ses Psychologies envers celui qui marchande
  *  (`OpposedFreeze.selonLeJeteur`). LDB 59 l.43 ; LDB 12 l.187-200 ; EDO 09 l.67 ; LDB 21 l.19, l.39 */
 function genererLeMarchandage(s: EtatDeLEtal, { contrepartie, opposant, negociateurs }: ContextesDeLot['marchandage'], tirer: TirerAuLot): RenduDuLot {
@@ -311,12 +311,13 @@ function genererLeMarchandage(s: EtatDeLEtal, { contrepartie, opposant, negociat
   const jet = jetDeLOpposant(opposant, tirer, cat, pnj && marchandeur && envers(pnj, marchandeur));
   const selonLeJeteur = pnj && Object.fromEntries(membres.map((h) => [h.id, h === marchandeur ? jet : oppositionEnvers(jet, opposant.valeur, envers(pnj, h), cat)]));
   const meta = {
-    ...(c.kind === 'marchand' ? { mode: c.mode } : { routeId: c.routeId, vehicule: c.vehicule, depuis: c.depuis }),
+    ...(c.kind === 'marchand' ? { mode: c.mode } : { compagnie: c.compagnie, routeId: c.routeId, vehicule: c.vehicule, depuis: c.depuis }),
     opposed: { ...oppositionDuMarchand(jet, opposant.label), ...(selonLeJeteur ? { selonLeJeteur } : {}) },
   };
   return { poser: (get, set) => {
     const la = get();
-    ouvrirLEtape(get, set, etapeDeMarchandage(la, membresDe(la), MERCHANT_BARGAIN_KIND, titre, combatStakeRef(MERCHANT_BARGAIN_KIND, undefined, la.catalogue), meta, {}, la.catalogue, sansLesHais(la, pnj, la.party), difficulteDuMarchandage(la, c.kind === 'marchand' ? c.mode : undefined), pnj), titre);
+    const soutiens = (c.kind === 'billet' ? c.compagnie : la.merchant?.compagnie) === la.compagnieDuGroupe ? sansLesHais(la, pnj, la.party) : membresDe(la);
+    ouvrirLEtape(get, set, etapeDeMarchandage(la, membresDe(la), MERCHANT_BARGAIN_KIND, titre, combatStakeRef(MERCHANT_BARGAIN_KIND, undefined, la.catalogue), meta, {}, la.catalogue, soutiens, difficulteDuMarchandage(la, c.kind === 'marchand' ? c.mode : undefined), pnj), titre);
   } };
 }
 
@@ -366,7 +367,7 @@ export function prixDuMarchandage(s: Jeu, step: CascadeStep, cat: Catalogue = ca
 }
 
 /** L'application du Marchandage jeté `step` : son issue figée sur sa contrepartie, les prix de la visite du marchand et
- *  sa méfiance, ou le billet (`marchandagesDeBillet`, EDO 09 l.67), et ce que `prixDuMarchandage` écrit. « Refuser le
+ *  sa méfiance, ou le billet de sa compagnie (`Compagnie.marchandagesDeBillet`, EDO 09 l.67), et ce que `prixDuMarchandage` écrit. « Refuser le
  *  marché » (`step.chosen`) consomme le Marchandage : le billet garde son prix sans rabais, l'échoppe refuse le marché
  *  de ce côté (`refuserLeMarche`). LDB 59 l.43 ; CRB 028 l.182 */
 function acquitterLeMarchandage(get: Get, set: Set, step: CascadeStep): Applique {
@@ -375,7 +376,7 @@ function acquitterLeMarchandage(get: Get, set: Set, step: CascadeStep): Applique
   const refuse = step.chosen === 'refuser';
   if (meta.routeId !== undefined) {
     const cle = cleDeBillet(String(meta.routeId), String(meta.vehicule), String(meta.depuis));
-    set((s) => ({ marchandagesDeBillet: { ...s.marchandagesDeBillet, [cle]: refuse ? issueDuMarchandage(null, false) : issue } }));
+    set((s) => ({ compagnies: avecLaCompagnie(s.compagnies, String(meta.compagnie), (c) => ({ ...c, marchandagesDeBillet: { ...c.marchandagesDeBillet, [cle]: refuse ? issueDuMarchandage(null, false) : issue } })) }));
     return refuse ? [] : applique;
   }
   const mode: ModeDeMarche = meta.mode === 'vente' ? 'vente' : 'achat';

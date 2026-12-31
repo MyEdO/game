@@ -18,6 +18,7 @@ import { casesDansLaPortee } from '../../engine/grid';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { moveEnv, caseDansLeTerrain } from '../monde/combatGeometry';
 import { pullToward, pushAway, sensDepuis, tileKey } from '../monde/path';
+import { poseEn } from '../monde/poseDuCorps';
 import { DIR8_DELTA } from '../../geometry/dir8';
 import { jouerFlowEntier } from '../effets/marche';
 import { doAttack } from './porterLeCoup';
@@ -79,9 +80,9 @@ export function crochetDePoussee(get: Get, set: SetFn): Required<Pick<OpsCtx, 'o
       if (!battle || decor) return pousserLeDecor(get, set, corps, r);
       const bouge = r.pushed > 0 && poserLeRecul(get, set, cible, r).bouge;
       if (r.heurte === 'occupant' && (op.impact?.attaque || op.renverse)) {
-        const enFace = { ...corps.pos, x: corps.pos.x + sens.gx, y: corps.pos.y + sens.gy };
+        const enFace = poseEn(scene, corps, { ...corps.pos, x: corps.pos.x + sens.gx, y: corps.pos.y + sens.gy }, get().catalogue);
         const heurtee = battle.combatants.find((x) => x.id !== cible.id && x.id !== corps.id && !!x.pos && !estSuspendu(x) && !isOutOfAction(x, get().catalogue)
-          && footprintsOverlap(enFace, footprintN(corps, get().catalogue), x.pos, footprintN(x, get().catalogue)));
+          && footprintsOverlap(enFace.pos, footprintN(enFace, get().catalogue), x.pos, footprintN(x, get().catalogue)));
         if (heurtee && op.impact?.attaque) jouerFlowEntier(doAttack(get, set, sansChoix('attaqueSubie'), cible, heurtee));
         // CRB 070 l.559
         if (heurtee && op.renverse && sizeGap(heurtee.size, corps.size, get().catalogue) <= 0) {

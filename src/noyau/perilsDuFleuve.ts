@@ -1,4 +1,5 @@
 /** Les périls du fleuve : coque percée, échouage, écluse et barrage. */
+import { quitterLeTrajet } from './finDuTrajet';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { PlayerText } from '../i18n/playerText';
 import { minutesUntilNext, duskMinute, MINUTES_PER_DAY } from '../engine/clock';
@@ -84,7 +85,7 @@ export function continueRiverDayAfterExposure(get: Get, set: Set, done?: Pending
   const fin = river?.pendingFinish;
   if (!plan || !river || !fin) return;
   const trajet = trajetDuPlan(get);
-  if (!trajet) { set({ travelPlan: null }); return; }
+  if (!trajet) { quitterLeTrajet(get, set, 'groupe'); return; }
   const { route, to } = trajet;
   const jour: TravelRecapDay = { ...fin.jour, lines: [...fin.jour.lines, ...lignesDuJour(done)] };
   if (fin.etape === 'exposition') {
