@@ -2608,6 +2608,18 @@
      "label": "Votre cheval"
     },
     {
+     "id": "nds-falot",
+     "kind": "prop",
+     "decor": {
+      "id": "fanal"
+     },
+     "pos": {
+      "x": 16,
+      "y": 8
+     },
+     "label": "Le falot de la charrette"
+    },
+    {
      "id": "nds-souche",
      "kind": "prop",
      "decor": {
@@ -11847,6 +11859,86 @@
      "pos": {
       "x": 34,
       "y": 34
+     }
+    },
+    {
+     "id": "nds-falot-cour",
+     "kind": "prop",
+     "decor": {
+      "id": "fanal"
+     },
+     "pos": {
+      "x": 19,
+      "y": 26
+     }
+    },
+    {
+     "id": "nds-falot-bac",
+     "kind": "prop",
+     "decor": {
+      "id": "fanal"
+     },
+     "pos": {
+      "x": 38,
+      "y": 28
+     }
+    },
+    {
+     "id": "nds-lanterne-ecurie",
+     "kind": "prop",
+     "decor": {
+      "id": "lanterne-fermee"
+     },
+     "pos": {
+      "x": 23,
+      "y": 20
+     }
+    },
+    {
+     "id": "nds-lanterne-fenil",
+     "kind": "prop",
+     "decor": {
+      "id": "lanterne-fermee"
+     },
+     "pos": {
+      "x": 29,
+      "y": 22
+     },
+     "z": 1
+    },
+    {
+     "id": "nds-chandelle-couloir",
+     "kind": "prop",
+     "decor": {
+      "id": "chandelle-au-clou"
+     },
+     "pos": {
+      "x": 7,
+      "y": 11
+     },
+     "z": 1
+    },
+    {
+     "id": "nds-chandelle-chambre",
+     "kind": "prop",
+     "decor": {
+      "id": "chandelle-au-clou"
+     },
+     "pos": {
+      "x": 13,
+      "y": 13
+     },
+     "z": 1
+    },
+    {
+     "id": "nds-chandelle-passeur",
+     "kind": "prop",
+     "decor": {
+      "id": "chandelle-au-clou"
+     },
+     "pos": {
+      "x": 37,
+      "y": 24
      }
     },
     {
