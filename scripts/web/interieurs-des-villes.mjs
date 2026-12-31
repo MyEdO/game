@@ -8,6 +8,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { chargerAssets } from '../../hotes/godot/asset/charger.mjs'
+import { tableTotale } from '../../src/lib/tableTotale.ts'
 import { repartir } from './fils.mjs'
 import { avecLePaquet, filsDeLaMachine, oublierLesAnciens } from './paquet-du-noyau.mjs'
 
@@ -33,7 +34,7 @@ async function secteursAJuger() {
       return { nom: `${fichier}, ${secteur.id}`, taille: taille(secteur), grand: secteur === plusGrand, interieurs: { scene, autour: autourDuSecteur(ville, secteur.id, cat) } }
     })
   })
-  return { secteurs, donnees: Object.fromEntries(DONNEES.map((f) => [f, cat[f]])) }
+  return { secteurs, donnees: tableTotale(DONNEES, (f) => cat[f]) }
 }
 
 const { secteurs, donnees } = await secteursAJuger()
