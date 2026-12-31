@@ -476,10 +476,12 @@ function attendreLAube(get: Get, set: Set): void {
 }
 
 /** Halte de NUIT sur la route (fenêtre `repos`, voyage suspendu jusqu'au matin). `travelDay` = le
- *  jour qu'elle clôt. */
+ *  jour qu'elle clôt. Qui voyage sur l'eau peut dormir à bord (MDG 15 l.9). */
 function openRouteHalt(get: Get, set: Set, route: MapRoute, travelMarch: string[], travelDay?: TravelRecapDay): void {
+  const { travelPlan, catalogue } = get();
+  const aFlot = ['fleuve', 'mer'].includes(procedureDeLaVoie(premiereVoie(travelPlan!.mode, catalogue), catalogue));
   ouvrirLeRepos(get, set, {
-    places: placesOfKind(route.inns ? 'auberge' : 'camp'), lieu: routeLieu(get().travelPlan!),
+    places: { ...placesOfKind(route.inns ? 'auberge' : 'camp'), ...(aFlot ? { bord: true } : {}) }, lieu: routeLieu(travelPlan!),
     travelHalt: true, travelMarch, travelDay,
   });
 }
@@ -606,18 +608,18 @@ export function devisDeTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageur
   const dus = routeEnMer(route, cat) ? { postes: 0, octrois: 0 } : peagesDuTrajet(s, route, fromId, mode, {
     voyageurs: passagers, coque: coqueFluviale, passage: passagePayant, faction: compagnieParId(s, groupe ? s.compagnieDuGroupe : voyageurs.compagnie)?.faction,
   });
-  const aSec = !passagePayant && !coqueFluviale && refusDuMontant(s, fromBrass(dus.postes + dus.octrois), cotisation) !== null;
+  const offre = !passagePayant ? undefined
+    : groupe ? offreDePassage(map, route, mode, fromId, s.billetEnMain, s.marchandagesDeBillet) : offreDePassage(map, route, mode, fromId, null, {});
+  const achat = offre && !offre.couvert ? offre : null;
+  const classeId = achat ? classeRetenue(achat.tarif, opts.classeId ?? '') : '';
+  const cost = achat ? transportCost(achat.tarif, classeId, partsDuPassage(passagers, mode, cat), achat.issue) : null;
+  const aSec = (!cost || !toBrass(cost)) && !coqueFluviale && refusDuMontant(s, fromBrass(dus.postes + dus.octrois), cotisation) !== null;
   const attele = aSec && partyLandPossessions(groupe ? s : vueDeLaCompagnie(s, voyageurs.compagnie)).some((p) => p.nature === 'vehicule'); // EDOC 059 l.7
   const contourne = aSec && !attele && dus.postes > 0;
   const kmh = vol ? vol.kmh : enPassager ? millesDeCroisiere(enPassager.movement, regle('mer-voguer-de-nuit', cat), cat) / hours : coqueFluviale ? vitesseDeDescente(route, mode, coqueFluviale, cat)
     : vitesseSurLaRoute(map, solDeLaRoute(map, route, contourne, possede, cat), marcheurs, s.possessions, mode, allure, cat, mene, etapes === undefined ? undefined : { nombre: etapes, heures: hours }, aPied);
   const premierJour = enPassager ? hours : travelDayBudget(hours, prior);
   const plan = travelPlanCalc(route.km, kmh, hours, premierJour);
-  const offre = !passagePayant ? undefined
-    : groupe ? offreDePassage(map, route, mode, fromId, s.billetEnMain, s.marchandagesDeBillet) : offreDePassage(map, route, mode, fromId, null, {});
-  const achat = offre && !offre.couvert ? offre : null;
-  const classeId = achat ? classeRetenue(achat.tarif, opts.classeId ?? '') : '';
-  const cost = achat ? transportCost(achat.tarif, classeId, partsDuPassage(passagers, mode, cat), achat.issue) : null;
   const peages = aSec && (contourne || !dus.postes) ? Math.min(dus.octrois, toBrass(bourseDeLaCotisation(s, cotisation))) : dus.postes + dus.octrois;
   return {
     hours, allure, kmh, possede, coqueFluviale, coqueAerienne: vol?.coque ?? null, premierJour, aLAube: !enPassager && routeDuJourFaite(hours, prior), plan, voyageurs: passagers.length, ...(etapes === undefined ? {} : { etapes }),

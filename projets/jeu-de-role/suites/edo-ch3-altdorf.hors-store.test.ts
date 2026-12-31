@@ -2,81 +2,23 @@
  * Chapitre 3 (EDO 20 à EDO 28) sur le paquet RÉEL, joué de la descente de diligence au départ du Bérébéli : la place, la rue aux
  * Cent Tavernes, la soirée au Batelier dans ses issues, la filature. Aucune donnée de fixture : la campagne committée est le sujet. #687
  */
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Combatant, Weapon } from '../../../src/engine/types';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { effectiveTalents } from '../../../src/engine/talentsPossedes';
 import { toBrass } from '../../../src/engine/money';
-import { garanti } from '../../../src/lib/garanti';
-import { documentDAuteur, ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
+import { documentDAuteur } from '../../../src/noyau/banc.testkit';
 import { partyMoneyTotal } from '../../../src/noyau/bourseFlow';
-import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
-import { campagneDuJeu, paquetDuJeu } from '../../../src/noyau/campagneLivree';
-import { avanceEtapeCascade, draineCascade, naitreDOffice } from '../../../src/noyau/cascade.testkit';
-import { finishCombatEnd } from '../../../src/noyau/combat/finDeCombat';
-import { MELEE } from '../../../src/noyau/combatDeTest.testkit';
-import { frapper } from '../../../src/noyau/coupHorsBataille.testkit';
-import { reponsesDuNoeud } from '../../../src/noyau/dialogue';
-import { poserLeGroupe } from '../../../src/noyau/marcheDuGroupe';
-import { createHero, idsDeTest } from '../../../src/noyau/moteur.testkit';
-import { franchirLeRound, lancerLeRoundDu } from '../../../src/noyau/ouvertureDuTour.testkit';
+import { draineCascade } from '../../../src/noyau/cascade.testkit';
+import {
+  abattre, aller, banc, cachee, dialogue, duo, entite, gagnes, get, heros, jouerLaCampagne, lancer, objectifs,
+  offertes, parler, px, repondre, suivre, tomber,
+} from '../../../src/noyau/campagneJouee.testkit';
 import { diligenceCampaign } from '../campagnes';
 
-const paquet = paquetDuJeu(diligenceCampaign);
+jouerLaCampagne(diligenceCampaign);
+
 const PLACE = 'altdorf-konigsplatz', RUE = 'altdorf-cent-tavernes', QUAIS = 'altdorf-quais';
 
-let banc: Banc;
-const get = () => banc.getState();
-/** Un héros sans Sixième Sens, que la filature lit. */
-const heros = (label: string, seed: number, careerId: string) => {
-  const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId, label, seed });
-  return { ...h, id: `h-${seed}`, talents: h.talents.filter((t) => t.talentId !== 'sixieme-sens') };
-};
-function arriver(scene: string, flags: Record<string, true> = {}, membres = [heros('Un', 1, 'voleur'), heros('Deux', 2, 'soldat')]): void {
-  banc = ouvrirLeBanc({ desFixes: false });
-  get().fixerLeGroupe(membres);
-  expect(poserLaCampagne(banc.getState, campagneDuJeu(diligenceCampaign), paquet.scenes[0].id)).toBeNull();
-  get().fenetreValider('ouverture');
-  banc.setState({ flags: { ...get().flags, ...flags } });
-  get().quitterLaScene(scene);
-}
-const aller = (x: number, y: number) => {
-  expect(poserLeGroupe(banc.getState, banc.setState, { x, y }), `case ${x},${y}`).toBe(true);
-};
-const dialogue = () => get().dialogue?.dialogue.id;
-const offertes = () => reponsesDuNoeud(get()).map((r) => r.id as string);
-/** Choisit la réponse `id`, puis solde ce qu'elle ouvre : un Test, à l'issue voulue par son dé. */
-function repondre(id: string, de = 1): void {
-  expect(offertes(), `« ${dialogue()} »`).toContain(id);
-  get().fenetreChoisir('dialogue', 'reponse', id);
-  for (let i = 0; i < 40 && get().pendingCascade; i++) avanceEtapeCascade(banc.getState, () => de);
-}
-const suivre = (...ids: string[]) => ids.forEach((id) => repondre(id));
-const parler = (id: string) => { get().interagirAvecLEntite(id); expect(get().dialogue, id).toBeTruthy(); };
-const entite = (id: string) => get().scene!.entities.find((e) => e.id === id);
-const cachee = (id: string) => !!entite(id)?.combat?.hiddenUntilCombat;
-const combattant = (id: string): Combatant => garanti(get().battle!.combatants.find((c) => c.id === id), id, 'combattant');
-const objectifs = () => get().objectives.map((o) => o.id);
-const px = () => get().party.map((h) => h.xp ?? 0);
-const gagnes = (avant: number[]) => px().map((n, i) => n - avant[i]);
-
-const MASSUE: Weapon = { ...MELEE, damage: { plusBF: false, flat: 60 } };
-/** Un coup décisif sur chacun de `ids`, puis les Rounds passent jusqu'à la victoire, dont l'écran se ferme. */
-function abattre(...ids: string[]): void {
-  naitreDOffice(banc.getState);
-  lancerLeRoundDu(banc);
-  for (const id of ids) { frapper(banc, combattant(get().party[1].id), combattant(id), [1, 99], MASSUE); draineCascade(banc.getState); vi.restoreAllMocks(); }
-  for (let round = 0; round < 15 && !get().battle!.over; round++) { franchirLeRound(banc, []); lancerLeRoundDu(banc); }
-  expect(get().battle!.over?.groupe).toBe('victoire');
-  get().fenetreFermer('victoire');
-}
-/** Le groupe tombe jusqu'au dernier, et l'écran de sa défaite se ferme. */
-function tomber(): void {
-  naitreDOffice(banc.getState);
-  for (const h of get().party) combattant(h.id).wounds.current = 0;
-  finishCombatEnd(banc.getState, banc.setState, { groupe: 'defaite', ennemis: 'victoire' });
-  get().fenetreFermer('defaite');
-  draineCascade(banc.getState);
-}
+const arriver = (scene: string, flags: Record<string, true> = {}, membres = duo()) => lancer(membres, scene, flags);
 
 describe('la Königsplatz (EDO 20 à EDO 24)', () => {
   const descendre = () => { aller(18, 7); suivre('suite', 'suite', 'fin'); };

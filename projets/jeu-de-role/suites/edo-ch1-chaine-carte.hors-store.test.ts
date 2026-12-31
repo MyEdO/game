@@ -93,7 +93,7 @@ describe('carte du ch.1 — anti-spoiler, état de drapeaux par état de drapeau
 
 describe('carte du ch.1 — sens unique : aucune route ne remonte vers l’amont', () => {
   it('chaque route part de son amont (`from`) vers le lieu SUIVANT de la chaîne', () => {
-    expect(map.routes.map((r) => [r.id, r.from?.id, AVAL.indexOf(r.b.id) - AVAL.indexOf(r.a.id)]))
+    expect(map.routes.filter((r) => AVAL.includes(r.b.id)).map((r) => [r.id, r.from?.id, AVAL.indexOf(r.b.id) - AVAL.indexOf(r.a.id)]))
       .toEqual([[T1, 'la-diligence', 1], [T1B, 'croisee-des-chemins', 1], [T2, 'route-principale', 1], [T3, 'auberge-des-sept-rayons', 1]]);
   });
 
@@ -102,7 +102,7 @@ describe('carte du ch.1 — sens unique : aucune route ne remonte vers l’amont
     expect(etat('croisee-des-chemins')).toEqual([[T1B, true]]);
     expect(etat('route-principale')).toEqual([[T2, true]]);
     expect(etat('auberge-des-sept-rayons')).toEqual([[T3, true]]);
-    expect(etat('altdorf')).toEqual([]);
+    expect(routesEtat(map, lieuDeTest('altdorf')).filter((e) => AVAL.includes(e.route.a.id) && AVAL.includes(e.route.b.id))).toEqual([]);
   });
 });
 

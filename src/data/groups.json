@@ -1948,5 +1948,15 @@
       "page": 42,
       "note": "EDO 28 l.127"
     }
+  },
+  {
+    "id": "gens-riches",
+    "type": "groups",
+    "label": "Gens riches",
+    "source": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 50,
+      "note": "EDO 36 l.35"
+    }
   }
 ]

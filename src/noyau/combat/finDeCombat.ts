@@ -942,14 +942,14 @@ export function finalizeBattle(get: Get, set: SetFn): void {
  *  même mécanisme que la coque PRISE de `resolveShipUnits` — aucun 2e flag de sortie de combat) : un
  *  navire amène son pavillon, une créature est repoussée. Idempotent (`outOfRencontre` déjà posé → no-op) ;
  *  muet sur une cible déjà hors d'action (mort/coulée) — `isOutOfAction` couvre alors seule la fin de
- *  rencontre. MDG 79 l.58, l.66 */
+ *  rencontre — et sur une créature sans Blessures, tombée à terre avant d'avoir pu fuir. MDG 79 l.58, l.66 ; EDO 33 l.20 */
 function resolveSurrenderThreshold(battle: BattleState, vc: VictoryCondition | undefined, cat: Catalogue): Applique {
   if (vc?.type !== 'woundsThreshold') return [];
   const cibles = vc.targetId === undefined
     ? battle.combatants.filter((c) => adverseAuGroupe(campOf(c)) && !c.inert)
     : [inBattleId(battle, vc.targetId.id)].filter((c): c is Combatant => !!c);
   const a: Applique = [];
-  for (const c of cibles.filter((x) => !isOutOfAction(x, cat) && auSeuilDeBlessures(x, vc.atOrBelowPercent))) {
+  for (const c of cibles.filter((x) => !isOutOfAction(x, cat) && (estNavire(x, cat) || x.wounds.current > 0) && auSeuilDeBlessures(x, vc.atOrBelowPercent))) {
     sortirDeLaRencontre(c, estNavire(c, cat) ? 'reddition' : 'repousse', null, a, cat);
   }
   return a;

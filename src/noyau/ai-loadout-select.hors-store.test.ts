@@ -10,7 +10,8 @@ import { scenario as embuscade } from '../scenes/test-scenarios/embuscade';
 import { runEnemyAI } from './combat/tourDeLIA';
 import { applyOps } from '../engine/ops';
 import { itemFromTrappingById } from '../engine/items/gabarit';
-import { loadoutSetSlot } from '../engine/items/lots';
+import { isUnarmed } from '../engine/items/arme';
+import { loadoutSetActive, loadoutSetSlot } from '../engine/items/lots';
 import { lacherLaTenue } from '../engine/items/lacher';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { draineEtapes } from './cascade.testkit';
@@ -63,6 +64,21 @@ describe('IA — sélection de loadout tir/mêlée (Chasseur fronde)', () => {
     const w = banc.getState().battle!.combatants.find((c) => c.id === id)!.weapons!;
     expect(w.some((x) => x.type === 'melee')).toBe(true); // arme de mêlée disponible au contact
     expect(w.find((x) => x.type === 'distance')).toBeUndefined(); // pas la fronde au corps à corps
+  });
+
+  it('son arme de jet lancée, reprend son arme plutôt que ses mains nues contre qui ne craint ni l’une ni les autres', () => {
+    const id = setup();
+    const ael = banc.getState().battle!.combatants.find((c) => c.id === id)!;
+    const foe = banc.getState().battle!.combatants.find((c) => c.camp === 'ennemis' && !c.dead)!;
+    foe.pos = { x: ael.pos!.x + 1, y: ael.pos!.y };
+    foe.armour = { tete: 40, brasG: 40, brasD: 40, corps: 40, jambeG: 40, jambeD: 40 };
+    const setDeJet = ael.loadouts!.find((lo) => lo.id !== ael.activeLoadoutId)!;
+    delete setDeJet.main;
+    loadoutSetActive(ael, setDeJet.id);
+    recomputeLoadout(ael, CAT);
+    expect(ael.weapons.every(isUnarmed), 'prémisse : mains nues').toBe(true);
+    runEnemyAI(banc.getState, banc.setState, id);
+    expect(banc.getState().battle!.combatants.find((c) => c.id === id)!.weapons.some(isUnarmed)).toBe(false);
   });
 
   it('hors contact, son compagnon au corps à corps avec le seul adversaire → garde sa mêlée quand son tir risque surtout le compagnon, dégaine sinon (MyEdO/game#4906)', () => {

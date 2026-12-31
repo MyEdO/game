@@ -608,6 +608,7 @@ export function sceneZonesToBattle(zones: SceneEffectZone[] | undefined, dims?: 
     perRound: priseDeScene(z.perRound, z.roundTest),
     barriere: barriereDeLaScene(z),
     qui: z.who,
+    ...(z.etat ? { source: { kind: 'etat' as const, id: z.etat.id } } : {}),
     rendu: z.rendu,
   }));
 }
