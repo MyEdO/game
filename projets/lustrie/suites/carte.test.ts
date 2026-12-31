@@ -77,15 +77,15 @@ it('au clavier, Entrée choisit un lieu du plan, Entrée sur le symbole de la r�
   expect(choisi(), 'Espace choisit le lieu').toBe(sites[1]);
 });
 
-it('chaque route se dessine par son tracé, une route de mer par la mer en plus de deux sommets ; un clic sur la sortie de mer d’un lieu que la piste rejoint aussi choisit ce lieu (MyEdO/game#7300)', () => {
+it('une route de mer se dessine par la mer en plus de deux sommets, une piste qu’aucune carte des livres ne montre n’a pas de trait ; un clic sur la sortie de mer d’un lieu que la piste rejoint aussi choisit ce lieu (MyEdO/game#7300, MyEdO/game#5629)', () => {
   const { carte } = ouvrirLaCarte();
   const { plan } = cadres(carte);
   const sommets = new Map([...document.querySelectorAll<SVGPolylineElement>('.carte-de-la-partie .sol-de-la-carte polyline.route')]
     .map((p) => [p.dataset.route!, p.getAttribute('points')!.split(' ').length]));
   const deMer = carte.routes.filter((r) => r.voie?.id === 'maritime' && sommets.has(r.id)).map((r) => r.id);
   expect(deMer.filter((id) => sommets.get(id)! > 2), 'des routes de mer tracées par la mer').not.toEqual([]);
-  const pistes = carte.routes.filter((r) => r.voie?.id !== 'maritime' && sommets.has(r.id)).map((r) => sommets.get(r.id));
-  expect([pistes.length > 0, pistes.filter((n) => n !== 2)], 'chaque piste, ses deux bouts').toEqual([true, []]);
+  const pistes = carte.routes.filter((r) => r.voie?.id !== 'maritime');
+  expect([pistes.length > 0, pistes.filter((r) => r.points || sommets.has(r.id)).map((r) => r.id)], 'aucun trait de piste').toEqual([true, []]);
   const parMer = plan.find((id) => id.endsWith('/mer'))!;
   const lieu = parMer.slice(0, -'/mer'.length);
   presser(`.carte-de-la-partie .lieux [data-lieu="${parMer}"]`);

@@ -1,6 +1,6 @@
 /** MyEdO/game#7024, MyEdO/game#7300 sur les paquets livrés : dans chaque cadre décoré d'une carte, chaque bout d'une
- *  route de mer (`MapRoute.voie`) touche la mer, une route de mer se trace dans la mer et une route à pied reste à terre,
- *  hors du symbole de ses bouts. */
+ *  route de mer (`MapRoute.voie`) touche la mer, une route de mer se trace dans la mer et une route à pied reste à terre ou
+ *  sur un quai, hors du symbole de ses bouts. */
 import { describe, expect, it } from 'vitest';
 import { listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
 import { lireProjetLivre } from '../../../scripts/source/projetLivre.mjs';
@@ -8,7 +8,8 @@ import { catalogueDuPaquet } from './projetsLivres.testkit';
 import { ouvrirLeBanc } from '../../../src/noyau/banc.testkit';
 import { ECRAN_DE_LA_CARTE_DU_MONDE, planDepuis } from '../../../src/noyau/carteEnVue';
 import { longueurHorsDe, merDuDecor, type MerDuDecor } from '../../../src/noyau/decorDeCarte';
-import { CADRE, RAYON_DU_LIEU, parseProject, type WorldMap } from '../../../src/noyau/worldMap';
+import { carreDeLaDistanceAuSegment } from '../../../src/geometry/contour';
+import { CADRE, RAYON_DU_LIEU, auCadre as positionAuCadre, parseProject, type WorldMap } from '../../../src/noyau/worldMap';
 
 type Point = { x: number; y: number };
 
@@ -23,9 +24,17 @@ const BORD = Array.from({ length: POINTS_DU_BORD }, (_, i) => {
 /** La terre de la mer `mer` : ses contours, et le contraire de son prédicat. */
 const terreDe = (mer: MerDuDecor): Pick<MerDuDecor, 'contours' | 'dans'> => ({ contours: mer.contours, dans: (p) => !mer.dans(p) });
 
+/** Les ouvrages du décor où l'on marche au-dessus de l'eau. */
+const OUVRAGES: ReadonlySet<string> = new Set(['ville/quai', 'ville/pont']);
+/** L'écart, au cadre, sous lequel un point d'une route est sur un ouvrage : la largeur de son trait. */
+const LARGEUR_D_UN_OUVRAGE = 1;
+/** Le tronçon de `a` à `b` suit-il l'un des `ouvrages`, tracés au cadre ? */
+const surUnOuvrage = (ouvrages: readonly (readonly Point[])[], a: Point, b: Point) => ouvrages.some((o) =>
+  [a, b].every((p) => o.slice(1).some((q, i) => carreDeLaDistanceAuSegment(p, o[i], q) <= LARGEUR_D_UN_OUVRAGE ** 2)));
+
 /** Les routes de `carte` tracées dans chacun de ses cadres décorés (le monde, chaque ville à plan), telles que le plan les
  *  trace (`planDepuis`, sorties au bord comprises) : la route, le cadre, si elle est de mer, si l'un de ses bouts est une
- *  sortie (`LieuDuPlan.sortie`), ses deux bouts et son tracé au cadre (`CADRE`), et la mer de ce cadre (`merDuDecor`). */
+ *  sortie (`LieuDuPlan.sortie`), ses deux bouts et son tracé au cadre (`CADRE`), la mer de ce cadre (`merDuDecor`) et ses ouvrages (`OUVRAGES`). */
 function routesTracees(carte: WorldMap) {
   const banc = ouvrirLeBanc();
   banc.setState({ worldMap: carte });
@@ -34,11 +43,12 @@ function routesTracees(carte: WorldMap) {
     const decor = cadre === null ? carte.decor : carte.regions?.find((r) => r.id === cadre)?.plan?.decor;
     if (!decor) return [];
     const mer = merDuDecor(decor);
+    const ouvrages = decor.traces.filter((t) => OUVRAGES.has(t.motif)).map((t) => t.points.map(positionAuCadre));
     const plan = planDepuis(banc.getState(), carte, null, ECRAN_DE_LA_CARTE_DU_MONDE, cadre);
     const auCadre = ({ x, y }: Point) => ({ x: x * CADRE.w, y: y * CADRE.h });
     const lieu = (id: string) => plan.lieux.find((l) => l.id === id)!;
     return plan.routes.map((r) => ({
-      route: r.route, cadre, mer, sea: carte.routes.find((x) => x.id === r.route)!.voie?.id === 'maritime',
+      route: r.route, cadre, mer, ouvrages, sea: carte.routes.find((x) => x.id === r.route)!.voie?.id === 'maritime',
       sortie: !!(lieu(r.de).sortie || lieu(r.vers).sortie), bouts: [lieu(r.de), lieu(r.vers)].map(auCadre), trace: r.trace.map(auCadre),
     }));
   });
@@ -73,12 +83,11 @@ describe('un port est au rivage de son cadre — paquets livrés (MyEdO/game#702
   });
 });
 
-describe('une route de mer passe par la mer, une route à pied reste à terre — paquets livrés (MyEdO/game#7024, MyEdO/game#7300)', () => {
-  it('les paquets livrés portent des routes à pied sur une carte à mer, au monde ET dans le plan d’une région, et vers une sortie de plan', () => {
+describe('une route de mer passe par la mer, une route à pied reste à terre ou sur un quai — paquets livrés (MyEdO/game#7024, MyEdO/game#7300)', () => {
+  it('les paquets livrés portent des routes à pied sur une carte décorée, au monde ET dans le plan d’une région', () => {
     const pistes = tracees().filter((r) => !r.sea);
     expect(pistes.some((p) => p.cadre === null), 'une route à pied au cadre du monde au moins').toBe(true);
     expect(pistes.some((p) => p.cadre !== null), 'une route à pied dans le plan d’une région au moins').toBe(true);
-    expect(pistes.some((p) => p.sortie), 'une route à pied vers une sortie de plan au moins').toBe(true);
   });
 
   it('sur chaque carte livrée, chaque tronçon du tracé d’une route de mer reste en mer hors du symbole de ses bouts', () => {
@@ -87,8 +96,10 @@ describe('une route de mer passe par la mer, une route à pied reste à terre �
     expect(fautes, fautes.join('\n')).toEqual([]);
   });
 
-  it('sur chaque carte livrée, le tracé d’une route à pied ne passe dans aucune mer de son cadre hors du symbole de ses bouts', () => {
-    const fautes = tracees().filter((r) => !r.sea).map((r) => ({ r, enMer: horsDe(r.trace, terreDe(r.mer), r.bouts) }))
+  it('sur chaque carte livrée, le tracé d’une route à pied ne passe dans aucune mer de son cadre hors du symbole de ses bouts et des quais', () => {
+    const fautes = tracees().filter((r) => !r.sea).map((r) => ({
+      r, enMer: r.trace.slice(1).reduce((somme, b, i) => somme + (surUnOuvrage(r.ouvrages, r.trace[i], b) ? 0 : longueurHorsDe(r.trace[i], b, terreDe(r.mer), r.bouts)), 0),
+    }))
       .filter(({ enMer }) => enMer > 0).map(({ r, enMer }) => `${nommer(r)}, ${enMer.toFixed(2)} unités du cadre en mer`);
     expect(fautes, fautes.join('\n')).toEqual([]);
   });

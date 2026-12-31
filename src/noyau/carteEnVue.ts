@@ -182,6 +182,13 @@ export interface PlanMisEnPage extends PlanDeLaCarte {
   echelleSansNom: number;
 }
 
+/** Les procédures de voie qu'aucun chemin ne porte : leur trait est celui du voyage lui-même. MyEdO/game#5629 */
+const SANS_CHEMIN: ReadonlySet<ProcedureDeVoie> = new Set(['mer', 'air']);
+
+/** La route projetée `r` a-t-elle son trait à la carte : le chemin qu'elle suit (`MapRoute.points`), ou une voie sans chemin
+ *  (`SANS_CHEMIN`). Les deux bouts seuls n'en font pas un. PUR. MyEdO/game#5629 */
+const aSonTrait = ({ trace, voie }: Pick<RouteDuPlan, 'trace' | 'voie'>): boolean => trace.length > 2 || (voie !== undefined && SANS_CHEMIN.has(voie));
+
 /** La marche d'une compagnie sur le plan (`TourDeCampagne.trajets`) : sa route, le lieu du plan qu'elle quitte (`de`) et
  *  celui qu'elle vise (`vers`), chacun l'id d'un lieu ou du symbole de sa ville (`LieuDuPlan.ville`), ses minutes de jeu de départ et d'arrivée, et la part de la route faite à l'heure de la
  *  partie (0..1). */
@@ -490,7 +497,8 @@ export function boiteDeLaMarque(cote: number, { embleme, tenant }: { embleme: bo
  *  de même dès le premier niveau, sa flèche fût-elle contre une autre. Avant ce niveau, le lieu se montre en symbole réduit (`ECHELLE_DU_LIEU_SANS_NOM`) ou en point, et son symbole n'y
  *  arrête rien.
  *  Symboles et noms gardent leur taille à l'écran, leur taille au plan divisée par le zoom. Un nom en cartouche se pose dans son ruban, rembourré de `RUBAN` corps, et le
- *  coin se prend sur le bord du ruban. Masqué (`null`) quand aucun coin ne tient au niveau le plus fort. Le rang d'un
+ *  coin se prend sur le bord du ruban. Quand aucun coin ne tient au niveau le plus fort,
+ *  la pose se rejoue, ce nom posé d'abord à ce seul niveau ; masqué (`null`) quand la reprise n'en nomme pas plus. Le rang d'un
  *  lieu se lit de l'état : le lieu du plan où se tient le groupe (`groupe`), les bouts des routes ouvertes depuis lui
  *  (`bouts`), le rang du cartouche (`ORDRE_DU_RANG`), la Taille décroissante, sans Taille, l'ordre des lieux. Le décor
  *  n'arrête aucun nom.
@@ -505,63 +513,74 @@ function placerLesEtiquettes(lieux: readonly NoeudDuPlan[], groupe: string | und
   };
   const rangs = lieux.map(rang);
   const ordre = lieux.map((_, i) => i).sort((a, b) => rangs[a].reduce((d, v, k) => d || v - rangs[b][k], 0) || a - b);
-  const posees: Boite[][] = niveaux.map(() => []);
-  const marques: Boite[][] = niveaux.map(() => []);
-  const places: { etiquette: Etiquette | null; apparition: number | null }[] = lieux.map(() => ({ etiquette: null, apparition: null }));
-  for (const i of ordre) {
-    const { l } = lieux[i];
-    const c = centres[i];
-    const marque = boites[i];
-    const mesure = MESURE_DU_NOM[l.bandeau ?? 'sans'];
-    const corpsDuNom = mesure.corps * corpsDesLignes * CADRE.w;
-    const lNom = l.nom.length * mesure.chasse * corpsDuNom;
-    const r = l.bandeau ? RUBAN * corpsDuNom : 0;
-    const hNom = corpsDuNom * INTERLIGNE + 2 * r;
-    const larg = lNom + 2 * r;
-    const m = HALO * corpsDuNom;
-    const coins = (e: number): { gauche: number; haut: number; ancre: NomPose['ancre']; x: number }[] => {
-      const [droite, gauche, dessous, dessus] = [marque.x + marque.l + e, marque.x - e, marque.y + marque.h + e, marque.y - e - hNom];
-      return [
-        { gauche: -larg / 2, haut: dessous, ancre: 'milieu', x: 0 },
-        { gauche: droite, haut: -hNom / 2, ancre: 'debut', x: droite + r },
-        { gauche: gauche - larg, haut: -hNom / 2, ancre: 'fin', x: gauche - r },
-        { gauche: -larg / 2, haut: dessus, ancre: 'milieu', x: 0 },
-        ...[dessous, dessus].flatMap((h) => [larg / 2, -larg / 2].map((f) => ({ gauche: -larg / 2 + f, haut: h, ancre: 'milieu' as const, x: f }))),
-        ...[dessus, dessous].flatMap((h) => [
-          { gauche: droite, haut: h, ancre: 'debut' as const, x: droite + r },
-          { gauche: gauche - larg, haut: h, ancre: 'fin' as const, x: gauche - r },
-        ]),
-      ];
-    };
-    const sansNom = (b: Boite, n: number) => !posees[n].some((o) => coupe(o, b));
-    const libre = (b: Boite, n: number) => sansNom(b, n) && !marques[n].some((o) => coupe(o, b));
-    const tient = (b: Boite, n: number, egard: boolean, surLesRoutes: boolean) => {
-      const ici = aLEchelle(c, b, niveaux[n]);
-      const surUnSymbole = (egard || n === niveaux.length - 1) && symboles[n].some((o, j) => j !== i && coupe(o, ici));
-      return (n === 0 || dansLeCadre(ici)) && libre(ici, n) && !surUnSymbole && (l.sortie ? sansNom : libre)(symboles[n][i], n) && (surLesRoutes || !traits.some((t) => coupeLeTrait(ici, t)));
-    };
-    const enDernier = l.sortie ? 0 : niveaux.length - 1;
-    const essais = (ecart: number, surLesRoutes: boolean, depuis: number) => niveaux.flatMap((_, k) => (k < depuis ? [] : [true, false].flatMap((egard) => coins(ecart).map((coin) => ({ k, egard, surLesRoutes, coin, b: { x: coin.gauche - m, y: coin.haut - m, l: larg + 2 * m, h: hNom + 2 * m } })))));
-    const ecartes = Array.from({ length: LIGNES_D_ECART }, (_, j) => essais(m + (j + 1) * hNom, false, enDernier)).flat();
-    const candidats = [...essais(m, false, 0), ...ecartes, ...essais(m, true, enDernier)];
-    const pris = (l.sortie ? candidats.sort((a, b) => a.k - b.k) : candidats)
-      .find(({ k, egard, surLesRoutes, b }) => niveaux.every((_, n) => n < k || tient(b, n, egard, surLesRoutes)));
-    if (!pris) continue;
-    niveaux.forEach((z, n) => {
-      if (n < pris.k) return;
-      posees[n].push(aLEchelle(c, pris.b, z));
-      marques[n].push(symboles[n][i]);
-    });
-    const { coin } = pris;
-    const dy = (coin.haut + r) / CADRE.h;
-    const pivot = coin.ancre === 'milieu' ? { dx: 0, dy: coin.haut < 0 ? marque.y / CADRE.h : dy } : { dx: coin.x / CADRE.w, dy };
-    const nom: NomPose = { dx: coin.x / CADRE.w, dy, ancre: coin.ancre, corps: corpsDuNom / CADRE.w, largeur: lNom / CADRE.w, pivot };
-    const etiquette: Etiquette = l.bandeau
-      ? { ...nom, cartouche: { dx: coin.gauche / CADRE.w, dy: coin.haut / CADRE.h, largeur: (lNom + 2 * r) / CADRE.w, hauteur: hNom / CADRE.h } }
-      : nom;
-    places[i] = { etiquette, apparition: pris.k };
+  /** Les noms posés dans l'ordre des lieux, ceux des `reserves` d'abord, au seul niveau le plus fort. */
+  const poser = (reserves: readonly number[]) => {
+    const posees: Boite[][] = niveaux.map(() => []);
+    const marques: Boite[][] = niveaux.map(() => []);
+    const places: { etiquette: Etiquette | null; apparition: number | null }[] = lieux.map(() => ({ etiquette: null, apparition: null }));
+    for (const i of [...reserves, ...ordre.filter((k) => !reserves.includes(k))]) {
+      const { l } = lieux[i];
+      const c = centres[i];
+      const marque = boites[i];
+      const mesure = MESURE_DU_NOM[l.bandeau ?? 'sans'];
+      const corpsDuNom = mesure.corps * corpsDesLignes * CADRE.w;
+      const lNom = l.nom.length * mesure.chasse * corpsDuNom;
+      const r = l.bandeau ? RUBAN * corpsDuNom : 0;
+      const hNom = corpsDuNom * INTERLIGNE + 2 * r;
+      const larg = lNom + 2 * r;
+      const m = HALO * corpsDuNom;
+      const coins = (e: number): { gauche: number; haut: number; ancre: NomPose['ancre']; x: number }[] => {
+        const [droite, gauche, dessous, dessus] = [marque.x + marque.l + e, marque.x - e, marque.y + marque.h + e, marque.y - e - hNom];
+        return [
+          { gauche: -larg / 2, haut: dessous, ancre: 'milieu', x: 0 },
+          { gauche: droite, haut: -hNom / 2, ancre: 'debut', x: droite + r },
+          { gauche: gauche - larg, haut: -hNom / 2, ancre: 'fin', x: gauche - r },
+          { gauche: -larg / 2, haut: dessus, ancre: 'milieu', x: 0 },
+          ...[dessous, dessus].flatMap((h) => [larg / 2, -larg / 2].map((f) => ({ gauche: -larg / 2 + f, haut: h, ancre: 'milieu' as const, x: f }))),
+          ...[dessus, dessous].flatMap((h) => [
+            { gauche: droite, haut: h, ancre: 'debut' as const, x: droite + r },
+            { gauche: gauche - larg, haut: h, ancre: 'fin' as const, x: gauche - r },
+          ]),
+        ];
+      };
+      const sansNom = (b: Boite, n: number) => !posees[n].some((o) => coupe(o, b));
+      const libre = (b: Boite, n: number) => sansNom(b, n) && !marques[n].some((o) => coupe(o, b));
+      const tient = (b: Boite, n: number, egard: boolean, surLesRoutes: boolean) => {
+        const ici = aLEchelle(c, b, niveaux[n]);
+        const surUnSymbole = (egard || n === niveaux.length - 1) && symboles[n].some((o, j) => j !== i && coupe(o, ici));
+        return (n === 0 || dansLeCadre(ici)) && libre(ici, n) && !surUnSymbole && (l.sortie ? sansNom : libre)(symboles[n][i], n) && (surLesRoutes || !traits.some((t) => coupeLeTrait(ici, t)));
+      };
+      const enDernier = l.sortie ? 0 : niveaux.length - 1;
+      const essais = (ecart: number, surLesRoutes: boolean, depuis: number) => niveaux.flatMap((_, k) => (k < (reserves.includes(i) ? niveaux.length - 1 : depuis) ? [] : [true, false].flatMap((egard) => coins(ecart).map((coin) => ({ k, egard, surLesRoutes, coin, b: { x: coin.gauche - m, y: coin.haut - m, l: larg + 2 * m, h: hNom + 2 * m } })))));
+      const ecartes = Array.from({ length: LIGNES_D_ECART }, (_, j) => essais(m + (j + 1) * hNom, false, enDernier)).flat();
+      const candidats = [...essais(m, false, 0), ...ecartes, ...essais(m, true, enDernier)];
+      const pris = (l.sortie ? candidats.sort((a, b) => a.k - b.k) : candidats)
+        .find(({ k, egard, surLesRoutes, b }) => niveaux.every((_, n) => n < k || tient(b, n, egard, surLesRoutes)));
+      if (!pris) continue;
+      niveaux.forEach((z, n) => {
+        if (n < pris.k) return;
+        posees[n].push(aLEchelle(c, pris.b, z));
+        marques[n].push(symboles[n][i]);
+      });
+      const { coin } = pris;
+      const dy = (coin.haut + r) / CADRE.h;
+      const pivot = coin.ancre === 'milieu' ? { dx: 0, dy: coin.haut < 0 ? marque.y / CADRE.h : dy } : { dx: coin.x / CADRE.w, dy };
+      const nom: NomPose = { dx: coin.x / CADRE.w, dy, ancre: coin.ancre, corps: corpsDuNom / CADRE.w, largeur: lNom / CADRE.w, pivot };
+      const etiquette: Etiquette = l.bandeau
+        ? { ...nom, cartouche: { dx: coin.gauche / CADRE.w, dy: coin.haut / CADRE.h, largeur: (lNom + 2 * r) / CADRE.w, hauteur: hNom / CADRE.h } }
+        : nom;
+      places[i] = { etiquette, apparition: pris.k };
+    }
+    return { places, posees, manquent: lieux.flatMap((_, i) => (places[i].etiquette ? [] : [i])) };
+  };
+  let pose = poser([]);
+  for (let reserves = pose.manquent; pose.manquent.length;) {
+    const essai = poser(reserves);
+    if (essai.manquent.length >= pose.manquent.length) break;
+    pose = essai;
+    reserves = [...reserves, ...essai.manquent];
   }
-  return { places, emprise: emprise([...symboles.flat(), ...posees.flat(), ...decor], auxProportions) };
+  return { places: pose.places, emprise: emprise([...symboles.flat(), ...pose.posees.flat(), ...decor], auxProportions) };
 }
 
 /** Les boîtes du décor de la carte `map` au cadre : chaque pose (`decor`) à la largeur d'un symbole à son échelle,
@@ -864,7 +883,8 @@ export function planDepuis(s: Jeu & Partial<CatalogueDeLaPartie>, map: WorldMap,
     places: montres ? visibles.filter((p) => montres.includes(p.id)) : visibles,
     routes: map.routes.filter((r) => !r.horsPiste),
   }, (p) => tailleDuLieu(p, ctx), cat, (lieu) => factionQuiTient(s, lieu));
-  const { routes, auPlan, decor } = projete;
+  const { auPlan, decor } = projete;
+  const routes = projete.routes.filter(aSonTrait);
   const iciAuPlan = ici ? auPlan(ici.id) : undefined;
   const lieux = projete.noeuds.map(({ porteur, ...n }): NoeudDuPlan => ({
     ...n,
