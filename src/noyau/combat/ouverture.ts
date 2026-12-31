@@ -1,6 +1,7 @@
 /** L'ouverture d'un combat : ses camps formés, ses corps posés, sa bataille à l'écran, puis la phase d'Initiative. */
 import type { Get, Set } from '../flowTypes';
 import { estNavire, isVehicle } from '../../engine/coque';
+import { flowALaSuite } from '../../engine/flowALaSuite';
 import { adverseAuGroupe, campOf, bandeDe, CAMPS_ADVERSES, seCombattent, type CampDeLaRencontre } from '../../engine/relations';
 import { assautDuCamp, blocDuCamp, campsALEntree, projeterLesBlocs } from '../blocs';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
@@ -265,12 +266,6 @@ export function ouvrirUnCombat(get: Get, set: Set, encounterId: string, onVictor
   bus.emit(EVT.SCENE_DIRTY);
 }
 
-/** Les suites `flows` d'une bataille en une seule, dans l'ordre. */
-const enchainer = (...flows: (Flow | undefined)[]): Flow | undefined => {
-  const etapes = flows.filter((f) => f !== undefined);
-  return etapes.length > 1 ? { kind: 'sequence', etapes } : etapes[0];
-};
-
 /** Fait entrer en renfort, dans la bataille en cours, les membres de la rencontre `encounterId` qu'elle attend encore (`membresAttendus`) :
  *  enrôlés et posés comme à l'ouverture, inscrits (`prendrePart`), puis accueillis (`accueillirLesRenforts`). Ses `onVictory`,
  *  `onDefeat` et `auRound` s'ajoutent à ceux de la bataille. MSR 21 l.39 ; MyEdO/game#5211 */
@@ -296,7 +291,7 @@ export function faireEntrerLaRencontre(get: Get, set: Set, encounterId: string):
     flags: ouverteUneFois(get().flags, garanti(rencontreDeLaScene(get(), encounterId), encounterId, 'rencontre de la scène')),
     battle: {
       ...battle, auRound: [...battle.auRound ?? [], ...auRound],
-      onVictory: enchainer(battle.onVictory, onVictory), onDefeat: enchainer(battle.onDefeat, onDefeat),
+      ...(onVictory ? { onVictory: flowALaSuite(battle.onVictory, onVictory) } : {}), ...(onDefeat ? { onDefeat: flowALaSuite(battle.onDefeat, onDefeat) } : {}),
       log: prolonger(get(), battle.log, evLines([...corps.map((c) => entreeEnPresence(c, 'renfort')), ...o.sortie, ...loges], 'etat')),
     },
     scene: releaseSeatsOfCombatants(get().scene, corps, get().party),
@@ -401,9 +396,9 @@ function formerLesCamps({ get, scene, cat, party, enc, opts, camps: allies, depa
 function machinesEnBatterie({ get, cat, resolveTrapping }: OuvertureDuCombat, batteries: readonly Batterie[]): Combatant[] {
   return batteries.map(({ camp, facing, mise: { machine, pos, servants } }): Combatant => {
     const engin = garanti(machine.exemplaire.trappingId, machine.uid, 'fiche de la machine');
-    const emplacement = garanti(siegeEmplacementEntity(machine.uid, engin, pos, { crewIds: servants, facing }, cat), engin, 'emplacement de la machine');
+    const emplacement = garanti(siegeEmplacementEntity(machine.uid, engin, pos, { facing }, cat), engin, 'emplacement de la machine');
     const affut = ficheDEntite(emplacement, presetDuNarratif(get().campaignNarratif), sourceSansDe, resolveTrapping, cat);
-    return { ...affut, postes: affut.postes?.map((poste) => ({ ...poste, item: structuredClone(machine.exemplaire) })), camp, pos };
+    return { ...affut, postes: affut.postes?.map((poste) => ({ ...poste, crewIds: [...servants], item: structuredClone(machine.exemplaire) })), camp, pos };
   });
 }
 

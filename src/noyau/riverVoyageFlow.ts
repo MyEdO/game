@@ -42,6 +42,7 @@ import {
   poserLaReparationTemporaire,
 } from './voyageEnMer/reparationTemporaire';
 import { estUnAeronef } from '../engine/airNavigation';
+import { quitterLeTrajet } from './finDuTrajet';
 import { buildAuthorPerilSteps } from './authorPerils';
 import { maladiesAuDepart } from './voyageursDuTrajet';
 import {
@@ -294,7 +295,7 @@ export function runRiverDays(get: Get, set: Set): void {
   const plan = get().travelPlan;
   if (!plan?.river || plan.interrupted || get().pendingRest || get().pendingCascade) return;
   const trajet = trajetDuPlan(get);
-  if (!trajet) { set({ travelPlan: null }); return; }
+  if (!trajet) { quitterLeTrajet(get, set, 'groupe'); return; }
   const { route, to } = trajet;
   if (plan.river.pendingFinish) { finirLaJournee(get, set, route); return; }
   if (plan.km - plan.kmDone < 1e-9) { accosterLeTrajet(get, set, to, [], 'fleuve'); return; }
@@ -619,7 +620,7 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
 
 /** Les péripéties d'auteur de la route, puis les rencontres du jour, comme à terre. LDB 51 l.208 ; CRB 076 l.183 */
 const rencontresDuFleuve = (get: Get, route: MapRoute): BuiltCascadeStep[] =>
-  [...buildAuthorPerilSteps(get, route, PERIL_DIFFERE), ...rencontresDuJour(get, route, 'fleuve-rencontre')];
+  [...buildAuthorPerilSteps(get, route, PERIL_DIFFERE), ...rencontresDuJour(get, 'groupe', route, 'fleuve-rencontre')];
 
 /** Les rangs des écluses de `route` que le trajet `plan` atteint `km` plus loin sans les avoir franchies : elles
  *  jalonnent la route à intervalles égaux. Valeur maison, le livre laisse leur place libre. MSRC 23 l.9 */
@@ -663,7 +664,7 @@ export function continueRiverDayAfterCascade(get: Get, set: Set, done?: PendingC
   const river = plan.river;
   const ctx = river.day;
   const trajet = trajetDuPlan(get);
-  if (!trajet) { set({ travelPlan: null }); return; }
+  if (!trajet) { quitterLeTrajet(get, set, 'groupe'); return; }
   const { route } = trajet;
 
   const sunk = aCoule(get());
@@ -706,7 +707,7 @@ export function continueRiverDayAfterExposure(get: Get, set: Set, done?: Pending
   const fin = river?.pendingFinish;
   if (!plan || !river || !fin) return;
   const trajet = trajetDuPlan(get);
-  if (!trajet) { set({ travelPlan: null }); return; }
+  if (!trajet) { quitterLeTrajet(get, set, 'groupe'); return; }
   const { route, to } = trajet;
   const jour: TravelRecapDay = { ...fin.jour, lines: [...fin.jour.lines, ...lignesDuJour(done)] };
   if (fin.etape === 'exposition') {

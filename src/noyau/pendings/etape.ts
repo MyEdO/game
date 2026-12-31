@@ -121,7 +121,7 @@ export interface CascadeStepMeta {
     | EtapeDeVortex
     | EperonnageEnRoute
     | import('../recolte').EtatDeRecolte
-    | Pick<import('../sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'>
+    | import('../sites').VisiteDuSite
     | Extract<Effect, { type: 'confierUneActivite' | 'seFaireAider' }>
     | Extract<Effect, { type: 'engendrer' }>
     | import('../critiqueDeNavire').FileDeCritiques
@@ -458,9 +458,9 @@ export interface CascadeStepMeta {
   recolte?: import('../recolte').EtatDeRecolte;
   /** La chasse dont l'étape choisit le gibier du prochain Test. DSLF 121 l.17 */
   chasse?: import('../recolte').Chasse;
-  /** La visite d'une compagnie de l'IA que l'étape de sa fouille porte d'un jour au suivant ; `sitesVisites` ne la
-   *  reçoit qu'à sa fin (`sites.finirLaVisite`). Lustria 84 l.50 ; MyEdO/game#7129 */
-  visite?: Pick<import('../sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'>;
+  /** La visite d'une compagnie de l'IA que l'étape de sa fouille porte d'un jour au suivant ; ce que le site
+   *  en garde est à `sitesVisites` (`sites.ecrireLeSite`). Lustria 84 l.50 ; MyEdO/game#7129 */
+  visite?: import('../sites').VisiteDuSite;
   /** Les candidats au Contre-sort de l'incantation figée, déclarés ou non, que la chaîne des déclarations transmet
    *  jusqu'à la bande des jeteurs. LDB 46 l.159, l.165 */
   contreSort?: readonly DeclarationDeContreSort[];
@@ -548,6 +548,8 @@ export interface CascadeStepMeta {
   issue?: IssueDeTest;
   /** Le porteur du Flow que l'étape reprend. */
   flowPorteur?: PorteurDuFlow;
+  /** L'échec d'une étape `testDeChacun` est porté par le premier qui échoue. DSLF 114 l.73 */
+  echecAuPremier?: true;
   /** Le vote d'une série `volontaireDeFlux` est unanime : sa dernière étape joue l'option que tous ont prise, sinon la
    *  dernière ; absent, la feuille de la première option se joue sur chacun de ceux qui l'ont prise. ADE3 09 l.139 */
   flowUnanime?: true;

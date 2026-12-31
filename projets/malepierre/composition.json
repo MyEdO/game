@@ -832,7 +832,7 @@
     },
     "horsCommerce": true
    },
-   "boulet-et-chaine": {
+   "boulet": {
     "price": {
      "gold": 3,
      "silver": 0,
@@ -21902,7 +21902,7 @@
      "massue",
      "arme-simple",
      "lance",
-     "boulet-et-chaine",
+     "boulet",
      "arc-court",
      "arc",
      "fleche",

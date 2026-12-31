@@ -20,6 +20,8 @@ export const op = {
   'op.posteDeNavire.de': 'Pièce touchée',
   'op.embuscadeDeRoute.deLaBande': 'Combien sont-ils ?',
   'op.maladieDeBete.de': 'Bête malade',
+  'op.cederUneBete.choix': 'Quelle bête céder ?',
+  'op.cederUneBete.aucune': 'N’en céder aucune',
   'op.montureEnFuite.de': 'Monture en fuite',
   'op.tirageDeDivinite': '{dieu} est tiré ; ses dévots : {devots}.',
   'op.occupantEnMain': '{objet} : {bruit} se fait entendre',

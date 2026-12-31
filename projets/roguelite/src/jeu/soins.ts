@@ -48,11 +48,11 @@ function soinVendu(e: PartieDuRoguelite, soigneur: Soigneur): SoinVendu {
   };
 }
 
-/** L'hospice où la sœur soigne et, pour le héros `pour`, prie les Larmes de Shallya, que la compagnie paie avant la
+/** L'hospice où la sœur soigne et, pour le héros de rang `pour`, prie les Larmes de Shallya, que la compagnie paie avant la
  *  prière (le `prix` de l'action), et où le chirurgien opère aux paliers qui pratiquent l'opération. */
-function hospice(e: PartieDuRoguelite, pour?: string): Place {
+function hospice(e: PartieDuRoguelite, pour?: number): Place {
   const prix = prixDesLarmes(e);
-  const larmes: FlowDeScene | null = pour ? { kind: 'effet', effet: { type: 'castSpell', casterId: ID_DE_LA_SOEUR, spell: { id: MIRACLE_DE_L_HOSPICE }, targetId: pour, mode: 'jet' } } : null;
+  const larmes: FlowDeScene | null = pour ? { kind: 'effet', effet: { type: 'castSpell', caster: { kind: 'entite', entityId: { id: ID_DE_LA_SOEUR } }, spell: { id: MIRACLE_DE_L_HOSPICE }, target: { kind: 'groupe', rang: pour }, mode: 'jet' } } : null;
   return {
     label: 'Hospice',
     entites: [soeurDeShallya(SOEUR_DE_L_HOSPICE, [
@@ -98,7 +98,7 @@ export function prierLesLarmes(e: PartieDuRoguelite, id: string): string | null 
   if (!h) return 'Héros introuvable.';
   const refus = refusDesLarmes(e, h);
   if (refus) return refus;
-  const r = prierParUnPnj(e.session, hospice(e, id), ID_DE_LA_SOEUR, 'larmes', id);
+  const r = prierParUnPnj(e.session, hospice(e, e.etat.party.length + 1), ID_DE_LA_SOEUR, 'larmes', id);
   if (r.journal.length) noter(e, r.journal.join(' '));
   return r.refus ?? installerLesResidents(e);
 }

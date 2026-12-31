@@ -14,7 +14,7 @@
   /* en voyage : la carte reste en vue sous ce qui s'y joue, qui tient le bas de l'écran */
   [data-theme-du-kit] .en-scene.joueur-de-campagne:has(> .carte-du-tour:not([hidden])) > .vue:not(:empty) { background: linear-gradient(rgba(var(--gs-fond), 0) 34%, rgba(var(--gs-fond), .702) 72%); }
   [data-theme-du-kit] .en-scene:has(> .carte-du-tour:not([hidden])):has(> .vue:not(:empty)) .ecran-de-la-carte :is(.mini-carte, .ronds-du-zoom, .ronds-de-la-carte, .socle-compagnie) { visibility: hidden; }
-  [data-theme-du-kit] .en-scene:has(> .vue:not(:empty)) .ecran-de-la-carte .fond-de-carte { transform: translateY(-16vh); }
+  [data-theme-du-kit] .en-scene:has(> .vue:not(:empty)) .ecran-de-la-carte .fond-de-carte { transform: translateY(calc(-1 * clamp(0px, var(--pied-suivi, 50vh) - 34vh, 16vh))); }
   /* le cadre : la feuille et son liseré */
   [data-theme-du-kit] .en-scene .cadre { border-radius: 0; background: rgba(var(--gs-fond), .93); box-shadow: 0 12px 34px #0008; }
   [data-theme-du-kit] .en-scene .cadre:not(.de-titre, .cadre .cadre)::before { content: ""; position: absolute; z-index: 3; left: 0; right: 0; top: var(--gs-lisere-haut); height: var(--gs-lisere-epais); background: var(--gs-lisere); pointer-events: none; }

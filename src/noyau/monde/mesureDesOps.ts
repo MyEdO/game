@@ -479,7 +479,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   chanceInterdite: () => -PART_DUNE_GARDE * POIDS_DUNE_RESSOURCE,
   maladresseIgnoree: () => PART_DUNE_GARDE * POIDS_DUN_CONTRETEMPS,
   maladresseEvitable: () => PART_DUNE_GARDE * POIDS_DUN_CONTRETEMPS,
-  gainMultiplie: (op, m) => PART_DUNE_GARDE * (op.etat ? -menaceDeLEtat(op.etat.id, m) : op.soin ? manqueDe(m.sujet) : 0),
+  gainMultiplie: (op, m) => PART_DUNE_GARDE * (op.etat ?? op.blessuresDe ? -menaceDeLEtat((op.etat ?? op.blessuresDe)!.id, m) : op.soin ? manqueDe(m.sujet) : 0),
   // Tour, camp et Actions.
   loseTurn: { tour: (op, m) => ({ action: op.what === 'movement' ? m.action() : 0, immobile: op.what !== 'action' }) },
   prayerForAction: { tour: tourSansAction },

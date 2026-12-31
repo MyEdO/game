@@ -9,7 +9,13 @@ import { bandeDeDR } from './valeurs/plages';
 import { REGIMES_DES_HEROS_VISES, REGIMES_DU_MONDE } from './mecanique/regimes';
 import { executeesDe, mecaniqueDe } from './mecanique/opsRecursives';
 import { stageOutcomeSchema } from './mecanique/valeursDOp';
-import { refs } from './ref';
+import { testFixeSchema } from './mecanique/tests';
+import { ref, refs } from './ref';
+
+/** Le Test que passe d'abord, pour tenir une Activité, qui souffre de l'État `etat`. DSLF 119 l.55 */
+export const epreuveSousLEtatSchema = nommerChamps(z.strictObject({ etat: ref('etat'), test: testFixeSchema }), {
+  etat: { label: 'État' }, test: { label: 'Test' },
+});
 
 export const battleOutcomeTargetSchema = enumNomme({
   might: 'Puissance courante',
@@ -61,7 +67,7 @@ export const activityResolverSchema = z.enum([
 ]);
 
 /** Issue du Test qui ouvre une bande (absente = toute issue). */
-export const outcomeOnSchema = enumNomme({ reussite: 'Succès', echec: 'Échec', maladresse: 'Maladresse' });
+export const outcomeOnSchema = enumNomme({ reussite: 'Succès', critique: 'Réussite critique', echec: 'Échec', maladresse: 'Maladresse' });
 
 export const outcomeBandSchema = nommerChamps(z.strictObject({
   on: outcomeOnSchema.optional(),

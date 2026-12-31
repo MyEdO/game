@@ -2,7 +2,7 @@ import type { Combatant, ItemInstance } from '../types';
 import { passifsPosesSur } from '../suspension';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
-import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import type { Catalogue, EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import type { TrappingData } from '../../data/schemas/trappings.types';
 import { matieresEmployees, prixDeLaFiche } from '../qualities/craftEconomy';
 import { facteurDePrixDeLObjet } from '../size';
@@ -46,6 +46,16 @@ export const unitesDeLObjet = (it: Pick<ItemInstance, 'qty'>): number => it.qty 
 /** Unités intactes du trapping `trappingId` dans les inventaires de `porteurs`. */
 export function unitesDuTrapping(porteurs: readonly { items?: readonly Pick<ItemInstance, 'trappingId' | 'qty' | 'destroyed' | 'horsDuMonde'>[] }[], trappingId: string | undefined): number {
   return porteurs.reduce((n, c) => n + objetsAuMonde(c).filter((i) => (trappingId === undefined || i.trappingId === trappingId) && !i.destroyed).reduce((u, i) => u + unitesDeLObjet(i), 0), 0);
+}
+
+/** L'objet `it` est-il de la nature `visee` : ce que dit sa fiche, `sauvage`, un aliment cueilli ou chassé (`ItemInstance.sauvage`), `cru`,
+ *  celui-là que nul état n'assainit ni n'altère (`etatsDObjet`), ou `alimentOuVetement` ? DSLF 079 l.25 ; DSLF 119 l.9 ; LRCC 23 l.399 */
+export function deLaNatureVisee(it: Pick<ItemInstance, 'trappingId' | 'sauvage' | 'etat' | 'subType'>, visee: NonNullable<NonNullable<EntreeDuDataset<'spells'>['cibleObjet']>['nature']>, cat: Catalogue): boolean {
+  const fiche = entreeDe('trappings', it.trappingId, cat);
+  if (visee === 'alimentOuVetement') return !!fiche?.aliment || it.subType === 'vetements-et-accessoires';
+  if (visee !== 'sauvage' && visee !== 'cru') return !!fiche?.[visee];
+  const etat = visee === 'cru' && it.etat ? entreeDe('etatsDObjet', it.etat.id, cat) : undefined;
+  return !!fiche?.aliment && !!it.sauvage && !etat?.sansMaladie && !etat?.repas;
 }
 
 /** Unités prises à chaque porteur, par uid d'objet. */

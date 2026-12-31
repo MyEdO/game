@@ -66,7 +66,7 @@ const sansLesAbsents = (net: Jeu['net']): Jeu['net'] =>
 
 /** Ouvre dans sa partie dérivée (`partieDeLAffaire`) la première affaire qui attend au monde `o`, du jeu `jeu`, et
  *  l'y fait entrer sur son plateau (`plateauDeLaRencontre`) : une rencontre, ses camps engagés de tous leurs membres debout
- *  (`engagees`), son plateau au scénario tiré (`scenarioDeLaRencontre`, `sceneDuScenario`, `poseDuScenario`, MyEdO/game#5215) ;
+ *  (`engagees`), son plateau au scénario tiré (`scenarioDeLaRencontre`, `sceneDuScenario`, `poseDuScenario`, MyEdO/game#5215), le premier camp dans l'embuscade de l'autre s'il y tombe (`RencontreDuTour.surpris`) ;
  *  une visite, à la scène de son lieu, sans combat (MyEdO/game#7015) : la partie dérivée, branchée, et le résultat de cette
  *  entrée (`PartieOuverte.lancement`). Elle porte le réseau du monde, sièges et compagnies attribuées compris, et se joue en `auto` aux dés du monde, sans
  *  siège d'absent (`sansLesAbsents`), quand `rencontreAuxDesDuMonde`, sinon à la cadence de la table. Lève une erreur de règle quand la rencontre attend un siège
@@ -114,8 +114,10 @@ function entrerDansLAffaire(jeu: JeuOuvert<Livre>, { partie, net }: BatailleAuLo
     const scene = sceneAuteurDuRegistre(plateau.scene);
     valider(scene, `aucune scène ${plateau.scene}`);
     const tire = 'visite' in rencontre ? null : scenarioDeLaRencontre(s, rencontre, scene!);
+    const jouee = tire ? sceneDuScenario(scene!, plateau.rencontre!, tire) : scene!;
+    const surprise = 'surpris' in rencontre && { encounters: jouee.encounters.map((e) => (e.id === plateau.rencontre ? { ...e, surprise: 'groupe' as const } : e)) };
     const lancement = derivee.partie.entrer('visite' in rencontre ? { scene: scene! } : {
-      scene: sansSesTenanciers(tire ? sceneDuScenario(scene!, plateau.rencontre!, tire) : scene!),
+      scene: sansSesTenanciers({ ...jouee, ...surprise }),
       combat: { rencontre: garanti(plateau.rencontre, plateau.scene, 'rencontre du plateau'), camps: { groupe: engagees(s, rencontre.camps[0]), adverses: rencontre.camps.slice(1).map((camp) => engagees(s, camp)) }, ...(tire ? { scenario: poseDuScenario(tire) } : {}) },
     });
     return { ...derivee, lancement };

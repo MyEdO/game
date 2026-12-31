@@ -31,6 +31,7 @@ const ADVERSAIRE = { kind: 'relation', who: 'target', is: 'adversaire' };
 const RETICENT = 'Cible réticente (récalcitrante) = cible adversaire du lanceur (Condition `relation`) : le lanceur et ses alliés consentent. Valeur maison révisable, design #6035.';
 const opsSur = (on, ops) => ({ kind: 'effet', effet: { type: 'ops', on, ops } });
 const OPPOSITION_GARDEE = { characteristic: 'force-mentale', garde: ADVERSAIRE };
+const VOL_DU_GROUPE = opsSur('target', [{ op: 'teleport', metres: { charOf: 'force-mentale' }, auRoundSuivant: true, ensemble: true, survolM: { charOf: 'force-mentale' } }]);
 
 /** Champs que la migration réécrit, par Sort : la forme d'APRÈS. Tout autre champ reste tel quel. */
 const APRES = {
@@ -107,11 +108,23 @@ const APRES = {
     },
   },
   'pont-des-ombres': {
-    maison: 'Cible volontaire = cible non adversaire du lanceur (Condition `relation`) : le lanceur et ses alliés consentent. Valeur maison révisable, design #6035.',
+    maison: 'Cible volontaire = cible non adversaire du lanceur (Condition `relation`) : le lanceur et ses alliés consentent. Point de départ = centre de la Zone d’Effet, commun au groupe. Valeurs maison révisables, design #6035, #5726.',
     effects: {
       kind: 'si',
       condition: { kind: 'not', of: ADVERSAIRE },
-      alors: opsSur('target', [{ op: 'teleport', metres: { charOf: 'force-mentale' }, auRoundSuivant: true, survolM: { charOf: 'force-mentale' } }]),
+      alors: {
+        kind: 'si',
+        condition: { kind: 'relation', who: 'target', is: 'soi' },
+        alors: {
+          kind: 'choix',
+          invite: 'Voler avec le groupe ?',
+          options: [
+            { id: 'voler', label: 'Voler avec le groupe', flow: VOL_DU_GROUPE },
+            { id: 'rester', label: 'Rester sur place', flow: { kind: 'sequence', etapes: [] } },
+          ],
+        },
+        sinon: VOL_DU_GROUPE,
+      },
     },
   },
 };

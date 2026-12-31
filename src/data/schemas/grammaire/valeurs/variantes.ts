@@ -13,17 +13,20 @@ import { coeurSchema, enumNomme } from './enums';
 export const ruleValueSchema = z.union([z.boolean(), z.number(), z.string()]);
 
 /** Garde d'une variante RÉGLÉE : le cœur de règles de la partie (`coeurSchema`), la règle optionnelle visée
- *  (`OPTIONAL_RULES`, `src/engine/policy.ts`) et sa valeur attendue (`equals`, défaut `true`) ; chaque champ présent est
+ *  (`OPTIONAL_RULES`, `src/engine/policy.ts`) et sa valeur attendue (`equals`, défaut `true`), et la règle qui, activée,
+ *  l'emporte sur celle-là (`sauf`) ; chaque champ présent est
  *  une condition, et la garde en porte au moins une. #563 #1816 */
 export const variantWhenSchema = nommerChamps(z.strictObject({
   coeur: coeurSchema.optional(),
   blessures: enumNomme({ coeur: 'Livre de base du cœur', aa: 'Aux Armes' }).optional(),
   rule: idDe('regleOptionnelle').optional(),
   equals: ruleValueSchema.optional(),
+  sauf: idDe('regleOptionnelle').optional(),
 }).superRefine((w, ctx) => {
   if (w.coeur === undefined && w.rule === undefined && w.blessures === undefined) ctx.addIssue({ code: 'custom', message: 'condition vide : nommer un cœur (`coeur`), un régime (`blessures`) ou une règle (`rule`)' });
+  if (w.sauf !== undefined && w.rule === undefined) ctx.addIssue({ code: 'custom', path: ['sauf'], message: '`sauf` sans `rule` : la règle qui l’emporte nomme celle qu’elle écarte' });
   if (w.equals !== undefined && w.rule === undefined) ctx.addIssue({ code: 'custom', path: ['equals'], message: '`equals` sans `rule` : la valeur attendue nomme sa règle' });
-}), { coeur: { label: 'cœur' }, blessures: { label: 'règles de blessures en vigueur' }, rule: { label: "règle" }, equals: { label: "égalité" } });
+}), { coeur: { label: 'cœur' }, blessures: { label: 'règles de blessures en vigueur' }, rule: { label: "règle" }, equals: { label: "égalité" }, sauf: { label: 'sauf sous la règle' } });
 
 /**
  * Fabrique de VARIANTE d'un dataset (#563/#564, #1816). Une variante est un PATCH PARTIEL de l'entrée, TYPÉ PAR SON

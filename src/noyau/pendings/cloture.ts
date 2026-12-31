@@ -157,6 +157,9 @@ export type Cloture =
   /** L'entrée du groupe dans l'embuscade `then`, sa bande tirée au flux `flux` et aux faces `faces` (`travelFlow.ts`).
    *  MyEdO/game#7502 ; #7589 */
   | { verbe: 'entrerDansLEmbuscade'; then: import('../travelFlow').EmbuscadeDeRoute & { route: string }; flux: string; faces: FacesDeNaissance }
+  /** L'attaque de la compagnie `compagnie` en marche au tour sur la route `route`, `surpris` ou non, sa bande tirée au flux `flux` et aux faces
+   *  `faces` (`tourDeCampagne/assaillants.ts`). MyEdO/game#7134 */
+  | { verbe: 'lancerLesAssaillants'; compagnie: IdDeCompagnie; route: string; flux: string; surpris: boolean; faces: FacesDeNaissance }
   /** L'entrée du héros `id` né de la fiche de créature `fiche` aux faces `faces`, recruté par le siège `siege`
    *  (`partyFlow.recruterLeHeros`). #7589 */
   | { verbe: 'accueillirLaRecrue'; id: string; fiche: import('../creation/engagement').FicheDeCreature; compagnie?: IdDeCompagnie; options: import('../partyFlow').OptionsDeRecrutement; siege: number; faces: FacesDeNaissance }

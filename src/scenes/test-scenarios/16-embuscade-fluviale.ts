@@ -1,17 +1,18 @@
 import type { FabriqueDId } from '../../engine/fabriqueDId';
-import { groupeVitrineDeScenario, idDuHerosDeScenario } from './_heros';
+import { groupeVitrineDeScenario } from './_heros';
 import type { Combatant } from '../../engine/types';
 import { buildScene } from '../../noyau/mapSpec';
 import type { TestScenario } from './_shared';
 import type { Scene, SceneEntity } from '../../noyau/monde/scene';
+import { emplacementsDuGroupe, personnagesDeScene } from '../../noyau/monde/acteurDeScene';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 // MSRC 29 l.35
-const CREW = [idDuHerosDeScenario('soldat'), idDuHerosDeScenario('chasseur')] as const;
+const RANGS_DE_L_EQUIPAGE = [1, 4];
 
-/** Le groupe de la vitrine, ses deux membres d'équipage postés sur le pont. MSRC 29 l.35 */
+/** Le groupe de la vitrine, son Soldat et son Chasseur, l'équipage, postés sur le pont. MSRC 29 l.35 */
 const groupe = (idNeuf: FabriqueDId): Combatant[] =>
-  groupeVitrineDeScenario(idNeuf).map((h) => (CREW.includes(h.id as (typeof CREW)[number]) ? { ...h, station: 'pont' } : h));
+  groupeVitrineDeScenario(idNeuf).map((h, i) => (RANGS_DE_L_EQUIPAGE.includes(i + 1) ? { ...h, station: 'pont' } : h));
 
 /** Le pont principal des barges. */
 const PONT = 1;
@@ -38,8 +39,8 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
       + 'Les cordes mordent votre bordage et les pirates halent leur barge vers la vôtre. Coupez les lignes avant qu’ils ne vous abordent !',
   },
   entities: [
-    { id: 'barge-pirate', kind: 'personnage', vehicule: { id: 'barge-fluviale' }, pos: { x: 4, y: 2 }, facing: 'E', label: 'Barge des pirates', crewIds: [...LANCEURS, ...TIREURS] },
-    { id: 'barge-du-groupe', kind: 'personnage', vehicule: { id: 'barge-fluviale' }, pos: { x: 4, y: 9 }, facing: 'E', label: 'Barge des aventuriers', crewIds: [...CREW] },
+    { id: 'barge-pirate', kind: 'personnage', vehicule: { id: 'barge-fluviale' }, pos: { x: 4, y: 2 }, facing: 'E', label: 'Barge des pirates', equipage: personnagesDeScene(...LANCEURS, ...TIREURS) },
+    { id: 'barge-du-groupe', kind: 'personnage', vehicule: { id: 'barge-fluviale' }, pos: { x: 4, y: 9 }, facing: 'E', label: 'Barge des aventuriers', equipage: emplacementsDuGroupe(...RANGS_DE_L_EQUIPAGE) },
     pirate('vieth', 2, 3, { creature: { id: 'reginhard-vieth' } }),
     pirate('pirate-1', 2, 2, { creature: { id: 'boris-landsmaan' }, label: 'Pirate' }),
     pirate('pirate-2', 6, 3, { creature: { id: 'boris-landsmaan' }, label: 'Pirate' }),
