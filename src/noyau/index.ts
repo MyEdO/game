@@ -1032,7 +1032,7 @@ export {
   tenusALInterieur,
   servicesDuLieu,
 } from './lieuFlow';
-export { estUneRarete, refusDeLaBoutique } from './merchantFlow';
+export { destinatairesDesAchats, estUneRarete, refusDeLaBoutique } from './merchantFlow';
 export { refusDuPort } from './portFlow';
 export { offresDuLot } from './etalLotFlow';
 export { refusDuMarche } from './landMarketFlow';
@@ -1045,6 +1045,7 @@ export {
   peutCommander,
   porteursDuPot,
   rangsDeLaBande,
+  refusDEquiperLHomme,
   sansCommandement,
   tientSaBourse,
   type RangDuMembre,
@@ -1053,7 +1054,8 @@ export { bandesCroisees, litLaReponse, type PresenceAuCroisement } from './crois
 export { refusDeNommer, refusDeRevoquer } from './lieutenantsFlow';
 export { casesDuDeploiement, combattantsAPlacer } from './deploiement';
 export { planEnVue, type EtapeEnVue } from './planEnVue';
-export { achatsEnVue, besoinsDeLaBande, type AchatsDuRang, type BesoinDeLaBande, type VenteEnVue } from './achatsEnVue';
+export { pretAPasserDeNiveau } from './verdictsDInterlude/carriere';
+export { achatsEnVue, besoinsDeLaBande, quiVeutQuoi, type AchatsDuRang, type BesoinDeLaBande, type VenteEnVue } from './achatsEnVue';
 export { refusDeFixerLaProgression, suitDOffice } from './progressionDOffice';
 export { objetQuiExpose } from './clockHooks';
 export {

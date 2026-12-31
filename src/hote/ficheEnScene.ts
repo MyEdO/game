@@ -32,11 +32,15 @@ import type { Apercu, Entite, FicheOuverte } from './elements';
 import { achatsDuHeros, objetDeLaFiche, voletDuTerme, zonesDeLaFiche, type ZonesDeLaFiche } from './fiche';
 import { apercuDuRenvoyable, termeDuCodex } from './ficheDePnj';
 import type { Pastille } from './pastille';
+import { achatsEnScene, progressionEnScene, suitUnPlan, type AchatsEnScene, type ProgressionEnScene } from './planEnScene';
 
 /** Un texte du livre, verbatim (Markdown), et ce qu'il décrit quand ce n'est pas la chose ouverte. */
 export interface TexteDuLivre { nom: string | null; texte: string }
 /** Une part d'un calcul : ce qu'elle est, ce qu'elle vaut. */
 export interface PartDuCalcul { nom: string; valeur: string }
+
+/** Les onglets de la fiche. */
+export type OngletDeFiche = 'combat' | 'possessions' | 'sorts' | 'progression' | 'achats';
 
 export interface FicheEnScene {
   bande: MembreDeLaBande[];
@@ -53,6 +57,8 @@ export interface FicheEnScene {
   test: PartDuCalcul[];
   /** Les Traits que disent déjà ses armes, et ceux que dit une armure qu'il porte, à leur puce. */
   dits: Record<'armes' | 'armure', string[]>;
+  /** Ce que son plan lui conseille, de qui en suit un : l'onglet ouvert seul se lit. */
+  plan: { progression: ProgressionEnScene | null; achats: AchatsEnScene | null } | null;
 }
 
 type Partie = Jeu & Partial<CatalogueDeLaPartie>;
@@ -74,8 +80,8 @@ function testDeLArme(f: FicheDuPorteur, a: Arme): PartDuCalcul[] {
   ];
 }
 
-/** Ce que la fiche `ouverte` montre en scène, à côté de ses zones ; `null` sans son porteur, ou hors de vue. */
-export function ficheEnScene(etat: Partie, ouverte: FicheOuverte): FicheEnScene | null {
+/** Ce que la fiche `ouverte` montre en scène, à côté de ses zones, son plan à l'`onglet` ouvert, tu sans lui ; `null` sans son porteur, ou hors de vue. */
+export function ficheEnScene(etat: Partie, ouverte: FicheOuverte, onglet?: OngletDeFiche): FicheEnScene | null {
   const f = porteurEnVue(etat, ouverte.porteur) && ficheDuPorteur(etat, ouverte.porteur);
   if (!f) return null;
   const cat = catalogueDu(etat);
@@ -105,6 +111,7 @@ export function ficheEnScene(etat: Partie, ouverte: FicheOuverte): FicheEnScene 
     textes: textes.length || !dite ? textes : texteDe(dite, null),
     test: arme ? testDeLArme(f, arme) : [],
     dits: { armes: traitsDits(f, D_ARMES), armure: traitsDits(f, D_ARMURE) },
+    plan: onglet !== undefined && suitUnPlan(etat, f.id) ? { progression: onglet === 'progression' ? progressionEnScene(etat, f.id) : null, achats: onglet === 'achats' ? achatsEnScene(etat, f.id, ouverte.objet) : null } : null,
   };
 }
 

@@ -33,8 +33,8 @@ import { presenceAuPoste } from '../../../src/hote/domaines';
 import { laSemaineEnVue } from './compagnie';
 import { type SujetDeConversation, choixAborde, offresDuLieu } from '../../../src/hote/enScene';
 import { passagesDuMeneur } from '../../../src/hote/metierEnScene';
-import type { RegardAuComptoir } from '../../../src/hote/comptoirEnScene';
-import type { OngletDeFiche } from '../../kit/ficheDeScene';
+import { RECOMMANDE, REGARD_NEUF, type RegardAuComptoir } from '../../../src/hote/comptoirEnScene';
+import type { OngletDeFiche } from '../../../src/hote/ficheEnScene';
 import type { ChoixDuPersonnage } from '../../../src/hote/herosPrets';
 import { presserDevant } from '../touches';
 
@@ -265,6 +265,8 @@ const cliquerLeLieu = (seance: Seance, cible: Element): boolean => {
   const aOuvrir = cible.closest<HTMLElement>('[data-ouvrir]')?.dataset.ouvrir;
   const choisi = cible.closest<HTMLElement>('[data-membre-en-scene]')?.dataset.membreEnScene;
   if (choisi) { tenter(seance, () => { seance.membre = choisi; seance.troupe = null; seance.renvoyer = false; }); return true; }
+  const besoins = cible.closest<HTMLElement>('[data-besoins]')?.dataset.besoins;
+  if (besoins !== undefined) { tenter(seance, () => { seance.besoins = besoins || null; }); return true; }
   const versLaTroupe = cible.closest<HTMLElement>('[data-troupe-en-scene]')?.dataset.troupeEnScene;
   if (versLaTroupe) { tenter(seance, () => { seance.troupe = versLaTroupe; seance.renvoyer = false; }); return true; }
   if (cible.closest('[data-renvoyer]')) { tenter(seance, () => { seance.renvoyer = !seance.renvoyer; }); return true; }
@@ -368,6 +370,11 @@ export function brancherLaSeance(seance: Seance) {
   addEventListener('keydown', (e) => {
     if (!section.hidden && !combatOuvert()) presserDevant(section, e);
   }, { signal: vie });
+  // L'échoppe s'ouvre à la chose que la bande veut, avant que le même clic n'y mène.
+  section.addEventListener('click', (e) => {
+    const voulu = (e.target as Element).closest<HTMLElement>('[data-voulu]')?.dataset.voulu;
+    if (voulu) seance.regard = { ...REGARD_NEUF, onglet: RECOMMANDE, choisi: voulu };
+  }, { capture: true });
   section.addEventListener('click', (e) => { seance.regarde = (e.target as Element).closest<HTMLElement>('[data-detail]')?.dataset.detail ?? seance.regarde; }, { capture: true });
   const clics = [cliquerLaPage, cliquerLaSemaine, cliquerLeRecit, cliquerLeLieu, cliquerLOrigine, cliquerLaRoute];
   section.addEventListener('click', (e) => { clics.some((cliquer) => cliquer(seance, e.target as Element)); });

@@ -1,0 +1,55 @@
+/**
+ * CE DONT LA BANDE A BESOIN (MyEdO/game#5215) : ceux qui sont prêts à passer de rang, puis ce que chacun attend, sous le lieu qui le
+ * vend ; à droite la chose ouverte, qui la veut et qui peut la payer, où elle se trouve, et le geste qui y mène. Chaînes HTML que
+ * dessinent `comptoirDeScene.css` et `grandeScene.css`.
+ */
+import type { BesoinsEnScene } from '../../src/hote/planEnScene';
+import { argentEnPieces } from './argent';
+import { joue, type DessinsDeLHote } from './elements';
+import { esc } from './kit';
+import { semainesDeScene, ventesDeScene } from './planDeScene';
+import {
+  appelDeScene, chevronsDuRangDeScene, membreDeScene, modesDeScene, pageDeScene, panneauDeScene, peinture, prixDeScene, visagesDeScene, vouluDeScene, type OutilDeScene,
+} from './piecesDeScene';
+
+export interface VueDesBesoins {
+  /** Le nom de la bande, `null` sans nom. */
+  nom: string | null;
+  besoins: BesoinsEnScene;
+  outils: readonly OutilDeScene[];
+  refus: string | null;
+}
+
+/** L'id qui ouvre la page des besoins sans y ouvrir une chose. */
+export const TOUS_LES_BESOINS = 'tous';
+const MOTS = { titre: 'Votre compagnie', bande: 'La bande', besoins: 'Leurs besoins', prets: 'Prêts à passer de rang', qui: 'Qui en veut', rien: 'Rien ne leur manque pour le moment.' };
+const ouvre = (cle: string): string => `data-besoins="${esc(cle)}"`;
+
+/** La bande, ou ses besoins (`auxBesoins`). */
+export const modesDeLaBande = (auxBesoins: boolean): string =>
+  modesDeScene([{ nom: MOTS.bande, attrs: ouvre(''), tenue: !auxBesoins }, { nom: MOTS.besoins, attrs: ouvre(TOUS_LES_BESOINS), tenue: auxBesoins }]);
+
+export function besoinsDeScene({ nom, besoins: { prets, lieux, choisi }, outils, refus }: VueDesBesoins, d: DessinsDeLHote): string {
+  const rayon = (titre: string, tuiles: string[]): string => (tuiles.length ? `<section class="voulus"><h3>${esc(titre)}</h3>${tuiles.join('')}</section>` : '');
+  const attendent = rayon(MOTS.prets, prets.map((p) => vouluDeScene({
+    tete: chevronsDuRangDeScene(p.niveau, 'prendre'), nom: p.nom, sous: semainesDeScene(p.semaines, d), fin: visagesDeScene([p.id], d), attrs: `data-a-progresser="${esc(p.id)}"`, tenue: false,
+  })));
+  const veulent = lieux.map((l) => rayon(l.nom, l.besoins.map((b) => vouluDeScene({
+    tete: peinture(b.icone, d), nom: b.nom, sous: visagesDeScene(b.qui, d), fin: b.ou ? prixDeScene(b.ou, d) : '', attrs: ouvre(b.cle), tenue: b.cle === choisi?.cle,
+  }))));
+  const aller = choisi?.aller;
+  return pageDeScene({
+    classe: 'gs-comptoir gs-besoins', titre: nom ?? MOTS.titre, sous: modesDeLaBande(true), outils, refus,
+    corps: `<div class="gs-etal"><div class="gs-rayons" data-cle="besoins">${attendent || veulent.length ? `<div class="gs-travees">${attendent}${veulent.join('')}</div>` : `<p>${MOTS.rien}</p>`}</div></div>
+    <div class="gs-vis-a-vis">${choisi ? panneauDeScene({
+      titre: choisi.nom, cle: choisi.cle,
+      corps: `<h3>${MOTS.qui}</h3>${choisi.qui.map((q) => membreDeScene({
+        id: q.id, rang: q.rang, nom: q.nom, dits: [q.dit],
+        fin: `<span class="gs-sa-bourse${q.manque ? ' manque' : ''}">${argentEnPieces(q.bourse)}</span>`,
+      }, d)).join('')}${ventesDeScene(choisi.ventes, d)}`,
+      pied: choisi.dit ? `<p class="gs-dit-du-plan">${esc(choisi.dit)}</p>` : '',
+    }, d) : ''}${aller ? `<div class="gs-conclure">${appelDeScene({
+      nom: aller.nom, touche: 'Entrée', fermee: aller.refus, attrs: aller.jeu ? `data-voulu="${esc(choisi!.cle)}" ${joue(aller.jeu)}` : `data-ouvrir="carte" data-quartier="${esc(aller.quartier!)}"`,
+    })}</div>` : ''}</div>`,
+  });
+}

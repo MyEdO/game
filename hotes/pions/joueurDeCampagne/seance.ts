@@ -17,7 +17,7 @@ import { musique } from '../musique';
 import type { dessinsDeLaPage, installerLaPage } from '../page';
 import type { MotsDesCommandes } from '../../kit/commandes';
 import type { SujetDeConversation, marcheEnScene } from '../../../src/hote/enScene';
-import type { OngletDeFiche } from '../../kit/ficheDeScene';
+import type { OngletDeFiche } from '../../../src/hote/ficheEnScene';
 import { REGARD_NEUF, type RegardAuComptoir } from '../../../src/hote/comptoirEnScene';
 import type { VueDeLaSemaine } from '../../kit/semaineDeScene';
 import type { RoutePrise } from '../../../src/hote/bilanDeLaRoute';
@@ -151,6 +151,8 @@ export interface EtatDeSeance {
   domaine: { page: PageDuDomaine; tenue: TenueAuCommerce } | null;
   /** Le membre du groupe que montre la page de sa compagnie. */
   membre: string | null;
+  /** La chose ouverte à la page de leurs besoins (`TOUS_LES_BESOINS` : aucune en particulier), `null` à celle de la bande. */
+  besoins: string | null;
   /** La troupe que le joueur y a choisie à sa place, et s'il a demandé de renvoyer ce membre. */
   troupe: string | null;
   renvoyer: boolean;
@@ -249,7 +251,7 @@ export function etatDeDepart(jeu: Campagne, lancement: LancementDePartie, retour
   const bilanDu = !!reprise && tableEnLigne?.sorte === 'semaine' && etat.tourDeCampagne!.numero > 1;
   return {
     depart, reprise, retour, sortie, tableEnLigne, semaineZero: null, niveauTenu: null, joueur, o, visite: null, bandeDeLaSemaine: new Map(), chemin: [], aborde: null, parole: null, sujet: null,
-    ouvert: null, domaine: null, membre: null, troupe: null, renvoyer: false, gesteDeReserve: null, onglet: 'combat', deroule: '', regard: REGARD_NEUF,
+    ouvert: null, domaine: null, membre: null, besoins: null, troupe: null, renvoyer: false, gesteDeReserve: null, onglet: 'combat', deroule: '', regard: REGARD_NEUF,
     enPlace: reprise && etat.scene ? joueur.lieu() : undefined, origine: null, origineDite: false, pret: null, enComposition: null,
     semaine: null, semainePassee: null, bilanDu, vecue: semaineAuJournal(etat, bilanDu), tourVecu: null, momentsLus: 0, auQuartierPris: false, depuis: 0, voyageDepuis: 0, routeDepuis: null,
     quartier: null, panneau: null, refus: null, journal: reprise ? journalRelu(o) : [], enVisite: [],

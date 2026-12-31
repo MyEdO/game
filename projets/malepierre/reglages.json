@@ -2006,9 +2006,15 @@
     "texte": "Les **repas** sortent de votre bourse chaque semaine, et la solde des **francs-tireurs** : impayés, ils s’en vont."
    },
    {
+    "id": "monter",
+    "quand": "ensuite",
+    "cible": ".gs-chevrons.a-prendre",
+    "texte": "Ses **chevrons verts** le disent : il est prêt à **passer de rang**. Il lui faut une semaine au camp."
+   },
+   {
     "id": "progresser",
     "quand": "ensuite",
-    "cible": "[data-a-progresser]",
+    "cible": "[data-a-progresser]:not(.gs-voulu)",
     "texte": "Il a assez vu pour **progresser** : choisissez ce qu’il apprend."
    },
    {

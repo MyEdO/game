@@ -3,24 +3,26 @@
  * (`planEnVue`), et ce que l'argent lui achètera, rang par rang, avec le quartier qui le vend (`achatsEnVue`). Lecteurs PURS.
  */
 import {
-  achatsEnVue, bourseDeLaCompagnie, catalogueDu, compagnieParId, essaiDUnMembre, humanizeRefus, iconeDeLObjet, membreParId, niveauxDeLaCarriere, nomDuMembre, objetDuCatalogue, planDe, planEnVue,
-  refusDeLaBoutique, tientSaBourse, toBrass, fromBrass, argentEnMots, bourseOf, type AchatsDuRang, type Catalogue, type Combatant, type Jeu, type Money, type VenteEnVue,
+  achatsEnVue, besoinsDeLaBande, bourseDeLaCompagnie, catalogueDu, compagnieParId, echoppesDuLieu, essaiDUnMembre, humanizeRefus, iconeDeLObjet, membreParId, niveauxDeLaCarriere, nomDuMembre, objetDuCatalogue, planDe, planEnVue, pretAPasserDeNiveau,
+  refusDeLaBoutique, refusDEquiperLHomme, tientSaBourse, toBrass, fromBrass, argentEnMots, bourseOf, type AchatsDuRang, type Catalogue, type Combatant, type Jeu, type Money, type VenteEnVue,
 } from '../noyau/index';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { t } from '../i18n';
+import type { PlayerText } from '../i18n/playerText';
 import { ecuDe } from './citeEnScene';
 import { aLaReserve, choix, enDetail, membre, type ChiffreDuMembre, type GesteAuComptoir, type PrisALaReserve } from './comptoirEnScene';
 import type { Blason, Jeu as JeuDeLHote } from './elements';
 import { achatsDuHeros, choseDeLEtape } from './fiche';
 import type { Pastille } from './pastille';
+import type { MembreDeLaBande } from './enScene';
 import { NOM_DE_VERBE } from './verbes.generated';
 
 type Partie = Jeu & { readonly catalogue?: Catalogue };
 
 /** Un rang de carrière : son niveau et le nom qu'il donne. */
 export interface RangDeCarriere { niveau: number; nom: string }
-/** Une étape : la chose qu'elle ouvre à la fiche, son nom, ses PX ; `loin` : ceux qu'il a ne vont pas jusque-là. */
-export interface EtapeEnScene { cle: string; nom: string; px: number; loin: boolean }
+/** Une étape : la chose qu'elle ouvre à la fiche, son nom, ses PX, ce que dit le bouton qui la prend ; `loin` : les PX qu'il a ne vont pas jusque-là. */
+export interface EtapeEnScene { cle: string; nom: string; px: number; appel: string; loin: boolean }
 export interface ProgressionEnScene {
   xp: number;
   rang: RangDeCarriere;
@@ -51,8 +53,9 @@ const SEMAINES_AU_CAMP = 1;
 /** Le nom du rang `niveau` de `c`. */
 const nomDuRang = (c: Combatant, niveau: number, cat: Catalogue): string => niveauxDeLaCarriere(c, c.career ?? '', cat).find((n) => n.level === niveau && !n.alternatif)?.label ?? '';
 
-/** Le membre `id` suit-il un plan de carrière. */
-export const suitUnPlan = (s: Partie, id: string): boolean => { const c = membreParId(s, id); return !!c && planDe(c, catalogueDu(s)) !== undefined; };
+/** Le membre `id` suit-il un plan de carrière, dans un jeu qui range ses bandes (`ReglageDuTour.lieutenants`). MyEdO/game#5215 */
+export const suitUnPlan = (s: Partie, id: string): boolean => { const c = s.reglageDuTour?.lieutenants ? membreParId(s, id) : null; return !!c && planDe(c, catalogueDu(s)) !== undefined; };
+const appelDe = (geste: PlayerText, px: number): string => t('ecran.achats.etape', { geste, px });
 
 /** Ce qui reste au membre `id` jusqu'à son rang suivant ; `null` sans plan, ou sans rien à y faire. */
 export function progressionEnScene(s: Partie, id: string): ProgressionEnScene | null {
@@ -60,12 +63,12 @@ export function progressionEnScene(s: Partie, id: string): ProgressionEnScene | 
   if (!achats || !plan) return null;
   const { vue, suivant, conditions } = achats;
   let reste = vue.xp;
-  const lue = (e: (typeof plan.etapes)[number]): EtapeEnScene => { reste -= e.cout; return { cle: choseDeLEtape(achats, e), nom: dataLabel(e.label), px: e.cout, loin: reste < 0 }; };
+  const lue = (e: (typeof plan.etapes)[number]): EtapeEnScene => { reste -= e.cout; return { cle: choseDeLEtape(achats, e), nom: dataLabel(e.label), px: e.cout, appel: appelDe(t(e.genre === 'carac' || e.genre === 'competence' ? 'ecran.progression.augmenter' : 'ecran.progression.apprendre'), e.cout), loin: reste < 0 }; };
   const etapes = plan.etapes.filter((e) => e.genre !== 'niveau').map(lue);
   const faites = conditions.reduce((n, c) => n + Math.min(c.n, c.sur), 0);
   return {
     xp: vue.xp, rang: { niveau: vue.careerLevel, nom: vue.levelLabel }, faites, toutes: faites + etapes.length, etapes,
-    passage: suivant ? { cle: 'carriere', nom: suivant.label, niveau: suivant.niveau, px: suivant.cost, loin: (reste -= suivant.cost) < 0, semaines: s.reglageDuTour?.depuisLeCamp ? SEMAINES_AU_CAMP : 0 } : null,
+    passage: suivant ? { cle: 'carriere', nom: suivant.label, niveau: suivant.niveau, px: suivant.cost, appel: appelDe(t('ecran.progression.passer', { niveau: suivant.label }), suivant.cost), loin: (reste -= suivant.cost) < 0, semaines: s.reglageDuTour?.depuisLeCamp ? SEMAINES_AU_CAMP : 0 } : null,
   };
 }
 
@@ -107,10 +110,61 @@ export function achatsEnScene(s: Partie, id: string, objet?: string): AchatsEnSc
       })),
     })),
     choisi: vise ? {
-      cle: `${ACHAT}${vise.id}`, nom: vise.nom, sous: chose?.groupe?.nom ?? null, chiffres: essai ? membre(essai, chose, cat).chiffres : [], mesures: chose ? enDetail(chose, cat) : [],
+      cle: `${ACHAT}${vise.id}`, nom: vise.nom, sous: chose?.sorte === 'armure' ? chose.groupe?.nom ?? null : null, chiffres: essai ? membre(essai, chose, cat).chiffres : [], mesures: chose ? enDetail(chose, cat) : [],
       ventes: vise.ventes.map((v) => venteEnScene(v, cat)),
       geste: aLui || !vise.ventes[0] ? null : acheterIci(s, c, vise.id, vise.ventes[0], bourse, cat),
       dit: aLui && achetable ? t('ecran.achats.saSemaine', { nom: nomDuMembre(s, c) }) : vise.ventes.length ? null : t('ecran.achats.nullePart'),
+    } : null,
+  };
+}
+
+/** Un membre qui veut une chose : sa bourse, ou celle de la bande, et ce qui y manque pour la payer (`dit`). */
+export interface QuiLaVeut extends Pick<MembreDeLaBande, 'id' | 'nom' | 'rang'> { bourse: Money; manque: boolean; dit: string }
+export interface BesoinsEnScene {
+  /** Ceux à qui il reste leur semaine au camp pour prendre le rang `niveau`. */
+  prets: { id: string; nom: string; niveau: number; semaines: number }[];
+  /** Ce que veut la bande, sous le lieu où chaque chose se vend d'abord. */
+  lieux: { nom: string; besoins: { cle: string; nom: string; icone: string; qui: string[]; ou: VenteEnScene | null }[] }[];
+  /** La chose ouverte : qui la veut, où elle se trouve, et le geste qui y mène, au comptoir du lieu où la bande se tient (`jeu`) ou sur la carte (`quartier`). */
+  choisi: { cle: string; nom: string; qui: QuiLaVeut[]; ventes: VenteEnScene[]; aller: { nom: string; refus: string | null; jeu?: JeuDeLHote; quartier?: string } | null; /** Ce qui s'en dit sans geste : nul de ceux qui la veulent ne la reçoit de la bande. */ dit: string | null } | null;
+}
+
+/** Le membre `c` n'attend-il que de passer au rang suivant (`pretAPasserDeNiveau`), dans un jeu qui range ses bandes. MyEdO/game#5215 */
+export const pretPourSonRang = (s: Partie, c: Combatant): boolean => !!s.reglageDuTour?.lieutenants && pretAPasserDeNiveau(s, c);
+
+/** Ce dont la bande du groupe a besoin, ses `membres` dans leur ordre, la chose `objet` ouverte, sinon la première ; `null` hors d'un jeu qui range ses bandes. */
+export function besoinsEnScene(s: Partie, membres: readonly Pick<MembreDeLaBande, 'id' | 'nom' | 'rang'>[], objet: string | null): BesoinsEnScene | null {
+  if (!s.reglageDuTour?.lieutenants) return null;
+  const cat = catalogueDu(s), corps = new Map(membres.flatMap((m) => { const c = membreParId(s, m.id); return c ? [[m.id, c] as const] : []; }));
+  const voulus = besoinsDeLaBande(s, s.compagnieDuGroupe);
+  const rangs = [...new Set(voulus.map((b) => b.ventes[0]?.lieu))];
+  const camp = voulus.flatMap((b) => b.ventes).find((v) => v.camp)?.lieu;
+  const ordre = [...rangs.filter((l) => l !== undefined && l === camp), ...rangs.filter((l) => l !== undefined && l !== camp), ...rangs.filter((l) => l === undefined)];
+  const lieux = ordre.map((lieu) => {
+    const siens = voulus.filter((b) => b.ventes[0]?.lieu === lieu), v = siens[0].ventes[0];
+    return {
+      nom: v ? venteEnScene(v, cat).nom : t('ecran.besoins.nullePart'),
+      besoins: siens.map((b) => ({ cle: b.id, nom: b.nom, icone: iconeDeLObjet({ trappingId: b.id }, cat), qui: b.qui, ou: b.ventes[0] ? venteEnScene(b.ventes[0], cat) : null })),
+    };
+  });
+  const cle = (voulus.find((b) => b.id === objet) ? objet : lieux[0]?.besoins[0].cle) ?? null, vise = voulus.find((b) => b.id === cle);
+  const [vente] = vise?.ventes ?? [];
+  const surPlace = vente && vente.ouverte && vente.lieu === compagnieParId(s, s.compagnieDuGroupe)?.position?.lieu;
+  const echoppe = surPlace && echoppesDuLieu(s).find((e) => e.id === vente.echoppe);
+  const dansLaBande = bourseDeLaCompagnie(s, s.compagnieDuGroupe);
+  const seuls = !!vise && !vente?.coffre && vise.qui.every((id) => refusDEquiperLHomme(s, corps.get(id)!));
+  return {
+    prets: membres.flatMap(({ id, nom }) => { const c = corps.get(id); return c && pretPourSonRang(s, c) ? [{ id, nom, niveau: (c.careerLevel ?? 1) + 1, semaines: s.reglageDuTour?.depuisLeCamp ? SEMAINES_AU_CAMP : 0 }] : []; }),
+    lieux,
+    choisi: vise ? {
+      cle: vise.id, nom: vise.nom, ventes: vise.ventes.map((v) => venteEnScene(v, cat)),
+      qui: membres.filter((m) => vise.qui.includes(m.id)).map(({ id, nom, rang }) => {
+        const c = corps.get(id)!, bourse = tientSaBourse({ ...s, catalogue: cat }, c) ? bourseOf(c) : dansLaBande, manque = vente ? toBrass(vente.prix) - toBrass(bourse) : 0;
+        return { id, nom, rang, bourse, manque: manque > 0, dit: manque > 0 ? t('ecran.besoins.manque', { somme: argentEnMots(fromBrass(manque)) }) : t('ecran.besoins.peutPayer') };
+      }),
+      dit: vise.ventes.length === 0 ? t('ecran.achats.nullePart') : seuls ? t('ecran.besoins.seuls', { n: vise.qui.length }) : null,
+      aller: seuls ? null : echoppe ? { nom: t('ecran.besoins.aller', { nom: echoppe.label }), refus: humanizeRefus(refusDeLaBoutique(s, echoppe.id), cat), jeu: { type: NOM_DE_VERBE.ouvrirLaBoutique, args: [echoppe.id] } }
+        : vente ? { nom: t('ecran.besoins.surLaCarte'), refus: null, quartier: vente.lieu } : null,
     } : null,
   };
 }

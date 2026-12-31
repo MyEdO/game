@@ -5,6 +5,7 @@
 import type { DessinsDeLHote } from './elements';
 import { accueilDeScene, annonceDeScene, pageHorsScene } from './accueilDeScene';
 import { barreDeLaVisite } from './barres';
+import { besoinsDeScene } from './besoinsDeScene';
 import { bilanDeScene } from './bilanDeScene';
 import { carnetDeScene } from './carnetDeScene';
 import { carteDuMondeDeScene } from './carteDuMondeDeScene';
@@ -65,6 +66,7 @@ const GABARITS = {
   creationDeScene,
   carnetDeScene,
   compagnieDeScene,
+  besoinsDeScene,
   reserveDeScene,
   recrutementDeScene,
   departDeScene,

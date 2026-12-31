@@ -79,13 +79,19 @@ export function achatsEnVue(s: Etat, heroId: string): AchatsDuRang[] {
   return rangs.map(({ niveau, ids }) => ({ niveau, objets: ids.map((id) => ({ id, nom: garanti(entreeDe('trappings', id, cat), id, 'objet du plan').label, ventes: ventes.get(id)! })) }));
 }
 
-/** Un objet que veulent des membres de la compagnie, au rang où ils en sont. */
+/** Un objet que veulent des membres de la compagnie (`quiVeutQuoi`). */
 export interface BesoinDeLaBande extends ObjetVoulu { qui: string[] }
 
-/** Ce que veulent, à leur rang, les vivants de la compagnie `compagnie`, chaque objet une fois avec ceux qui le veulent, et où il se vend. PUR. */
-export function besoinsDeLaBande(s: Etat, compagnie: IdDeCompagnie): BesoinDeLaBande[] {
+/** Les vivants de la compagnie `compagnie` qui veulent chaque objet : ce que leur plan attend au premier rang où il leur en manque (`voulusParRang`). PUR. */
+export function quiVeutQuoi(s: Etat, compagnie: IdDeCompagnie): ReadonlyMap<string, string[]> {
   const cat = catalogueDu(s), qui = new Map<string, string[]>();
-  for (const h of vivantsDe(s, compagnie)) for (const id of new Set(equipementManquant(h, cat).map(({ ref }) => ref.id))) qui.set(id, [...qui.get(id) ?? [], h.id]);
+  for (const h of vivantsDe(s, compagnie)) for (const id of voulusParRang(h, cat)[0]?.ids ?? []) qui.set(id, [...qui.get(id) ?? [], h.id]);
+  return qui;
+}
+
+/** Ce que veulent les vivants de la compagnie `compagnie` (`quiVeutQuoi`), chaque objet une fois avec ceux qui le veulent, et où il se vend. PUR. */
+export function besoinsDeLaBande(s: Etat, compagnie: IdDeCompagnie): BesoinDeLaBande[] {
+  const cat = catalogueDu(s), qui = quiVeutQuoi(s, compagnie);
   const ventes = ventesDesObjets(s, compagnie, new Set(qui.keys()));
   return [...qui].map(([id, eux]) => ({ id, nom: garanti(entreeDe('trappings', id, cat), id, 'objet du plan').label, ventes: ventes.get(id)!, qui: eux }));
 }

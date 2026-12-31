@@ -14,6 +14,7 @@ import {
   armesAuPoing,
 } from '../../src/hote/projection';
 import { banniereDuCombattant, campEnVue, chevronsDuCombattant, type Banniere, type CampEnVue } from '../../src/hote/campDuCombattant';
+import { pretPourSonRang } from '../../src/hote/planEnScene';
 import { motifsDesPlans } from '../../src/hote/elements';
 import { dessinDeLIcone } from '../../src/hote/icones';
 import { chargerLesPreferences } from '../../src/hote/preferences';
@@ -70,6 +71,7 @@ export const dessinsDeLaPage = (etat: () => Parameters<typeof combattantDeLEcran
     return figurine({ ...apparenceEnVue(etat(), c), deFace: versLaGauche !== undefined }, versLaGauche ?? campEnVue(etat(), c) !== 'groupe' ? 'ennemis' : 'groupe');
   },
   chevrons: (id) => chevronsDuCombattant(etat(), garanti(horsPartie(id) ?? combattantDeLEcran(etat(), id), id, 'combattant aux chevrons')),
+  pret: (id) => { const c = horsPartie(id) ? undefined : combattantDeLEcran(etat(), id); return !!c && pretPourSonRang(etat(), c); },
   objet: objetPeint,
   arme: (id) => {
     const c = combattantDeLEcran(etat(), id);
@@ -93,7 +95,7 @@ export function dessinsAuxFigures(figures: readonly FigureDAtelier[], dessins: D
     ...dessins,
     portrait: (id, taille) => { const f = parId.get(id); return f ? portrait(buste(f, f.camp), f.camp, { taille, sien: f.sien }) : ''; },
     figurine: (id, versLaGauche) => { const f = parId.get(id); return f ? figurine(f, versLaGauche ? 'ennemis' : 'groupe') : ''; },
-    chevrons: () => undefined,
+    chevrons: () => undefined, pret: () => false,
   };
 }
 

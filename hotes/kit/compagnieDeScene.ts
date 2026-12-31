@@ -9,6 +9,7 @@ import type { Choix, Puce } from '../../src/hote/elements';
 import type { MarcheurEnScene } from '../../src/hote/enScene';
 import type { CommunDesMembres } from '../../src/hote/ficheEnScene';
 import { enLettres } from './enLettres';
+import { modesDeLaBande } from './besoinsDeScene';
 import { designe, joue, type DessinsDeLHote } from './elements';
 import { apercuDe, esc } from './kit';
 import {
@@ -38,6 +39,8 @@ export interface VueDeLaCompagnie {
   /** Ses places de lieutenant ; `null` sans lieutenants, ou en route. */
   lieutenants?: { tenues: number; max: number } | null;
   bourse: Parameters<typeof bourseDeScene>[0];
+  /** Leurs besoins ont une page à eux (`besoinsDeScene`). */
+  besoins?: boolean;
   /** Les gestes de la page. */
   outils: readonly OutilDeScene[];
   /** Les gestes du membre choisi. */
@@ -162,7 +165,7 @@ export function compagnieDeScene(v: VueDeLaCompagnie, d: DessinsDeLHote): string
   const choisi = v.membres.find((m) => m.id === v.choisi);
   const debout = rangDeCompagnons(meneurs.map((m) => membre(m, !troupe && m.id === v.choisi, d)).join(''), meneurs.length, 6);
   return pageDeScene({
-    classe: 'gs-compagnie', titre: v.route ? MOTS.route : v.nom ?? MOTS.titre, sous: `<p>${v.faits.map(esc).join(' · ')}${v.lieutenants ? placesDeLieutenantDeScene(v.lieutenants, d) : ''}</p>${bourseDeScene(v.bourse, d)}`, outils: v.outils, refus: v.refus, dit: v.dit,
+    classe: 'gs-compagnie', titre: v.route ? MOTS.route : v.nom ?? MOTS.titre, sous: `<p>${v.faits.map(esc).join(' · ')}${v.lieutenants ? placesDeLieutenantDeScene(v.lieutenants, d) : ''}</p>${v.besoins ? modesDeLaBande(false) : ''}${bourseDeScene(v.bourse, d)}`, outils: v.outils, refus: v.refus, dit: v.dit,
     corps: (troupes.length ? `<div class="gs-bande"><div class="gs-troupes">${troupes.map((t) => troupeDebout(t, t === troupe || (!troupe && t.some((m) => m.id === v.choisi)), d)).join('')}</div>${debout}</div>` : debout)
       + (troupe ? panneauDeLaTroupe(troupe, v, d) : choisi ? panneauDuMembre(choisi, v, d) : ''),
   });

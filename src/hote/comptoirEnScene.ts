@@ -11,6 +11,7 @@ import {
   chercheurAuComptoir,
   coutDeReparation,
   damageString,
+  destinatairesDesAchats,
   dayIndex,
   dossierDuBien,
   enseigneDuComptoir,
@@ -38,6 +39,7 @@ import {
   objetAuComptoir,
   objetDuNarratif,
   objetsAReparer,
+  parseRefKey,
   passifsDeLaFiche,
   preferencesDuBien,
   prixAuCoffre,
@@ -56,6 +58,7 @@ import {
   type PrixAuCoffre,
   type SensDuPrix,
   qualitesSues,
+  quiVeutQuoi,
 } from '../noyau/index';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
@@ -74,20 +77,21 @@ type Marchand = NonNullable<Jeu['merchant']>;
 type Objet = ObjetAuComptoir['objet'];
 
 export type ModeDuComptoir = 'acheter' | 'vendre' | 'reparer' | 'troquer';
-/** Ce que le joueur regarde : sa page, son onglet, la chose choisie, et s'il voit aussi ce que nul de sa bande ne manie. */
-export interface RegardAuComptoir { mode: ModeDuComptoir; onglet: string | null; choisi: string | null; tout: boolean }
-export const REGARD_NEUF: RegardAuComptoir = { mode: 'acheter', onglet: null, choisi: null, tout: false };
+/** Ce que le joueur regarde : sa page, son onglet, la chose choisie, s'il voit aussi ce que nul de sa bande ne manie, et à qui il offre ce qui lui est recommandé (`offerts`, de l'article à son stock `de`). */
+export interface RegardAuComptoir { mode: ModeDuComptoir; onglet: string | null; choisi: string | null; tout: boolean; offerts: { de: string; ids: string[] } | null }
+export const REGARD_NEUF: RegardAuComptoir = { mode: 'acheter', onglet: null, choisi: null, tout: false, offerts: null };
 
-/** Une valeur qui change le regard. */
-export interface VueAuComptoir { nom: string; tenue: boolean; regard: Partial<RegardAuComptoir> }
+/** Une valeur qui change le regard ; `icone` à son signe, `combien` y attendent. */
+export interface VueAuComptoir { nom: string; tenue: boolean; icone?: string; combien?: number; regard: Partial<RegardAuComptoir> }
 /** Ce que la réserve de la bande donne : son image, son nom et combien. */
 export interface PrisALaReserve { icone: ReturnType<typeof iconeDeLObjet>; nom: string; n: number }
-/** Une chose au rayon ; `reserve` : ce qu'elle coûte à la réserve de la bande ; `apercu` : ce qu'en dit le livre ; `mention` : ce qui la distingue de ce qui se prend en rayon ; `pale` : elle n'est pas à prendre. */
-export interface TuileAuComptoir { id: string; nom: string; precision: string | null; prix: Money | null; reserve?: PrisALaReserve[]; mention: string | null; tenue: boolean; pale: boolean; apercu?: Apercu; jeu?: JeuDeLHote }
-export interface RayonAuComptoir { nom: string; tuiles: TuileAuComptoir[] }
+/** Une chose au rayon ; `reserve` : ce qu'elle coûte à la réserve de la bande ; `apercu` : ce qu'en dit le livre ; `mention` : ce qui la distingue de ce qui se prend en rayon ; `pale` : elle n'est pas à prendre ; `voulue` : son image et les membres qui la veulent. */
+export interface TuileAuComptoir { id: string; nom: string; voulue?: { icone: string; qui: string[] }; precision: string | null; prix: Money | null; reserve?: PrisALaReserve[]; mention: string | null; tenue: boolean; pale: boolean; apercu?: Apercu; jeu?: JeuDeLHote }
+export interface RayonAuComptoir { nom: string | null; tuiles: TuileAuComptoir[] }
 /** Un chiffre d'un membre, l'objet en main ; `ecart` : ce qu'il y gagne ou y perd sur ce qu'il a, « 0 » quand rien ne change, `null` sans rien à comparer. */
 export interface ChiffreDuMembre { valeur: string; nom: string; ecart: string | null; ton: 'mieux' | 'mal' | null }
-export interface MembreAuComptoir { id: string; nom: string; porte: string | null; charge: ChargeDuMembre; chiffres: ChiffreDuMembre[]; tenu: boolean; combien: number; jeu: JeuDeLHote | null; refus: string | null }
+/** `coche` : il se coche ou se décoche, par `regard`. */
+export interface MembreAuComptoir { coche?: boolean; regard?: Partial<RegardAuComptoir>; id: string; nom: string; porte: string | null; charge: ChargeDuMembre; chiffres: ChiffreDuMembre[]; tenu: boolean; combien: number; jeu: JeuDeLHote | null; refus: string | null }
 /** Un geste d'un mot, ce qui s'en dit ou ce qui l'empêche, et le `prix` qu'il paie ou rapporte ; `regard` : il change seulement ce que la page montre. */
 export interface GesteAuComptoir { touche?: string; nom: string; precision: string | null; prix?: Money | null; reserve?: PrisALaReserve[]; jeu?: JeuDeLHote; regard?: Partial<RegardAuComptoir>; refus: string | null; tenu?: boolean }
 export interface LigneAuComptoir { nom: string; precision: string; montant: Money | null; reserve?: PrisALaReserve[]; gestes: { nom: string; signe: string; jeu: JeuDeLHote }[] }
@@ -124,9 +128,9 @@ export interface ComptoirEnScene {
 export const choix = (axe: string, valeur: unknown, qui?: string): Appel => ({ type: NOM_DE_VERBE.fenetreChoisir, args: ['marchand', axe, valeur, ...(qui === undefined ? [] : [qui])] });
 export const minuscule = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
-interface Rayon { cle: string; nom: string }
+interface Rayon { cle: string; nom: string | null }
 /** Les tuiles des choses `choses`, au rayon de chacune, les rayons `dabord` en tête et même vides. */
-function enRayons<T>(choses: readonly T[], rayonDe: (x: T) => Rayon, tuileDe: (x: T) => TuileAuComptoir, dabord: readonly Rayon[] = []): { nom: string; tuiles: TuileAuComptoir[] }[] {
+function enRayons<T>(choses: readonly T[], rayonDe: (x: T) => Rayon, tuileDe: (x: T) => TuileAuComptoir, dabord: readonly Rayon[] = []): { nom: string | null; tuiles: TuileAuComptoir[] }[] {
   const rayons = new Map(dabord.map(({ cle, nom }) => [cle, { nom, tuiles: [] as TuileAuComptoir[] }]));
   for (const x of choses) {
     const { cle, nom } = rayonDe(x);
@@ -271,6 +275,8 @@ function aDonner(s: Partie, m: Marchand, cat: Catalogue): Pick<Page, 'lignes' | 
   };
 }
 
+/** L'onglet de ce que la bande veut (`quiVeutQuoi`). MyEdO/game#5215 */
+export const RECOMMANDE = 'recommande';
 /** Au-delà, les trouvailles d'une recherche se comptent. */
 const TROUVAILLES_DITES = 3;
 function acheter(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogue): Page {
@@ -279,12 +285,22 @@ function acheter(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogu
   type Article = (typeof parFamille)[number]['articles'][number];
   const montre = (a: Article) => regard.tout || a.chose?.manie !== false;
   const inconnu = (a: Article) => a.chose?.objet.identified === false;
-  const famille = parFamille.find((f) => f.id === regard.onglet) ?? parFamille.find((f) => f.articles.some(montre)) ?? parFamille[0];
-  const articles = (famille?.articles ?? []).filter((a) => montre(a) || a.auPanier > 0).sort((a, b) => toBrass(a.prix ?? fromBrass(0)) - toBrass(b.prix ?? fromBrass(0)) || a.nom.localeCompare(b.nom));
-  const choisi = articles.find((a) => a.id === regard.choisi) ?? articles.find((a) => !a.surCommande && !a.recoursDeGuilde) ?? articles[0];
-  const parZone = articles.length > 0 && articles.every((a) => a.chose?.sorte === 'armure');
+  const voulus = s.reglageDuTour?.lieutenants ? quiVeutQuoi(s, m.compagnie ?? s.compagnieDuGroupe) : new Map<string, string[]>();
+  const veut = (a: Article): string[] => {
+    const eux = a.recoursDeGuilde ? undefined : voulus.get(parseRefKey(a.id).id);
+    return eux ? destinatairesDesAchats(s, m, cat, a.id).flatMap((h) => (eux.includes(h.id) ? [h.id] : [])) : [];
+  };
+  const demandes = new Map(parFamille.flatMap((f) => f.articles).map((a) => [a, veut(a)]));
+  const quiVeut = (a: Article): string[] => demandes.get(a)!;
+  const recommandes = [...demandes.keys()].filter((a) => quiVeut(a).length);
+  const recommande = recommandes.length > 0 && (regard.onglet ?? RECOMMANDE) === RECOMMANDE;
+  const famille = recommande ? undefined : parFamille.find((f) => f.id === regard.onglet) ?? parFamille.find((f) => f.articles.some(montre)) ?? parFamille[0];
+  const articles = (famille ? famille.articles.filter((a) => montre(a) || a.auPanier > 0) : recommandes).sort((a, b) => toBrass(a.prix ?? fromBrass(0)) - toBrass(b.prix ?? fromBrass(0)) || a.nom.localeCompare(b.nom));
+  const choisi = articles.find((a) => a.id === regard.choisi || (recommande && parseRefKey(a.id).id === regard.choisi)) ?? articles.find((a) => !a.surCommande && !a.recoursDeGuilde) ?? articles[0];
+  const parZone = !recommande && articles.length > 0 && articles.every((a) => a.chose?.sorte === 'armure');
   const duRayon = (z: (typeof ZONES)[number]): Rayon => ({ cle: z, nom: t(`ecran.comptoir.zone.${z}`) });
   const rayonDe = (a: (typeof articles)[number]): Rayon => {
+    if (recommande) return { cle: RECOMMANDE, nom: null };
     if (parZone) return duRayon(zoneDe(a.chose!.objet));
     const { id, nom } = (a.chose?.sorte !== 'autre' && a.chose?.groupe) || famille!;
     return a.surCommande === 'jamaisEnRayon' ? { cle: `${id}/surCommande`, nom: t('ecran.comptoir.rayonSurCommande', { nom }) } : { cle: id, nom };
@@ -292,20 +308,29 @@ function acheter(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogu
   const recherche = refusDe(s, 'chercher', true, cat);
   const arrivages = recherche ? s.merchantStocks[m.entityId]?.arrivages : undefined;
   const rayons = enRayons(articles, rayonDe, (a) => ({
-      id: a.id, nom: a.nom, precision: a.chose ? enBref(a.chose) || null : null, prix: a.prix, ...aLaReserve(a.coffre ? [a.coffre] : [], cat), tenue: a.id === choisi?.id, pale: false,
+      id: a.id, nom: a.nom, ...(recommande ? { voulue: { icone: iconeDeLObjet({ trappingId: parseRefKey(a.id).id }, cat), qui: quiVeut(a) } } : {}), precision: a.chose ? enBref(a.chose) || null : null, prix: a.prix, ...aLaReserve(a.coffre ? [a.coffre] : [], cat), tenue: a.id === choisi?.id, pale: false,
       mention: a.surCommande ? t(a.surCommande === 'epuise' ? 'ecran.comptoir.epuise' : 'ecran.comptoir.surCommande') : a.recoursDeGuilde ? t('ecran.comptoir.parLaGuilde')
         : inconnu(a) ? t('ecran.comptoir.magiqueInconnue') : estUneRarete(m, a.id, cat) ? t('ecran.comptoir.rarete') : arrivages?.includes(a.id) ? t('ecran.comptoir.trouve') : null,
   }), parZone ? ZONES.map(duRayon) : []);
   const plein = m.cart.length > 0;
   const essais = choisi ? essaisDeLArticle(s, m, choisi.id, cat) : [];
+  const veulent = recommande && choisi ? quiVeut(choisi) : [], offre = veulent.length > 0 && !plein;
   const servi = premierServi(essais, cat);
   const pour = (e: EssaiDeLArticle): Appel[] => [choix('destinataire', e.id), choix('ajouterAuPanier', choisi!.id)];
   const devis = vue.panier, conclu = [prixConvenu(m, 'achat') ?? []].flat();
   const commandants = m.cart.flatMap((c) => (c.commande ? (c.pour ?? []) : []));
   const semaineDe = (ids: readonly string[]) => ids.flatMap((id) => { const h = membreParId(s, id); return h ? [t('ecran.comptoir.passeSaSemaine', { nom: nomDuMembre(s, h) })] : []; });
-  const auPanier: Appel[] = servi ? pour(servi) : choisi ? [choix('destinataire', null), choix('ajouterAuPanier', choisi.id)] : [];
-  const refusDuChoisi = humanizeRefus((servi ? servi.refus : choisi?.ajouter.refus) ?? null, cat);
-  const prixDuChoisi = servi?.prix ?? choisi?.prix ?? null;
+  const de = choisi ? `${choisi.id}/${choisi.stock}` : '', auPlus = choisi?.surCommande ? 1 : choisi?.stock ?? 0;
+  const argent = toBrass(bourseDeLaCompagnie(s, s.compagnieDuGroupe));
+  const enVeulent = essais.filter((e) => veulent.includes(e.id));
+  const elus = !offre ? (servi ? [servi] : []) : regard.offerts?.de === de ? essais.filter((e) => regard.offerts!.ids.includes(e.id))
+    : enVeulent.filter((e) => !e.refus).slice(0, Math.min(auPlus, Math.max(1, Math.floor(argent / Math.max(1, toBrass(choisi!.prix ?? fromBrass(0)))))));
+  const auPanier: Appel[] = elus.length ? elus.flatMap(pour) : choisi ? [choix('destinataire', null), choix('ajouterAuPanier', choisi.id)] : [];
+  const somme = elus.reduce((n, e) => n + toBrass(e.prix ?? choisi?.prix ?? fromBrass(0)), 0);
+  const refusDuChoisi = offre ? humanizeRefus((elus.length ? elus : enVeulent).find((e) => e.refus)?.refus ?? null, cat)
+      ?? (!elus.length ? t('ecran.comptoir.aQui') : somme > argent ? t('ecran.achats.manque', { somme: argentEnMots(fromBrass(somme - argent)) }) : null)
+    : humanizeRefus((servi ? servi.refus : choisi?.ajouter.refus) ?? null, cat);
+  const prixDuChoisi = offre && elus.length ? fromBrass(somme) : servi?.prix ?? choisi?.prix ?? null;
   const donner = aDonner(s, m, cat);
   const chercheur = chercheurAuComptoir(s, cat);
   const trouves = parFamille.flatMap((f) => f.articles).filter((a) => arrivages?.includes(a.id)).map((a) => a.nom);
@@ -315,15 +340,27 @@ function acheter(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogu
       ? [{ nom: t(`verbe.marchand.${axe}`), valeurs: valeurs.map((v) => ({ nom: v.nom, precision: null, jeu: choix(axe, v.valeur), refus: v.refus, tenu: v.valeur === courant })) }] : [];
   });
   return {
-    onglets: parFamille.map((f) => ({ nom: f.nomCourt ?? f.nom, tenue: f.id === famille?.id, regard: { onglet: f.id, choisi: null } })),
+    onglets: [
+      ...(recommandes.length ? [{ nom: t('ecran.comptoir.recommande'), icone: 'marchand/panier', combien: recommandes.length, tenue: recommande, regard: { onglet: RECOMMANDE, choisi: null } }] : []),
+      ...parFamille.map((f) => ({ nom: f.nomCourt ?? f.nom, tenue: f.id === famille?.id, regard: { onglet: f.id, choisi: null } })),
+    ],
     rayons: { liste: rayons, cote: parZone },
     vide: articles.length ? null : t(famille ? 'ecran.comptoir.rienAManier' : 'ecran.comptoir.etalVide'),
     choisi: choisi ? {
       cle: choisi.id, nom: choisi.nom,
       faits: choisi.surCommande ? t('ecran.comptoir.delai') : inconnu(choisi) ? t('ecran.comptoir.magiqueSansGarantie') : null,
-      mesures: choisi.bete ? enSelle(choisi.bete, cat) : choisi.chose && !inconnu(choisi) ? enDetail(choisi.chose, cat) : [],
+      mesures: offre ? [] : choisi.bete ? enSelle(choisi.bete, cat) : choisi.chose && !inconnu(choisi) ? enDetail(choisi.chose, cat) : [],
       ...(choisi.chose?.sorte === 'autre' && choisi.chose.objet.trappingId && !inconnu(choisi) ? { texte: entreeDe('trappings', choisi.chose.objet.trappingId, cat)?.desc } : {}),
-      membres: essais.length ? {
+      membres: offre ? {
+        titre: t('ecran.comptoir.offrir'),
+        liste: [...enVeulent, ...essais.filter((e) => !veulent.includes(e.id))].map((e) => {
+          const coche = elus.includes(e), autres = elus.filter((x) => x !== e).map((x) => x.id);
+          return {
+            ...membre(e, choisi.chose!, cat), tenu: coche, coche, combien: 0, jeu: null, regard: { offerts: { de, ids: coche ? autres : [...autres, e.id] } },
+            refus: coche ? null : humanizeRefus(e.refus, cat) ?? (elus.length >= auPlus ? t('ecran.comptoir.plusAucun') : null),
+          };
+        }),
+      } : essais.length ? {
         titre: t('ecran.comptoir.pourQui'),
         liste: essais.map((e) => ({
           ...membre(e, choisi.chose!, cat), tenu: e.auPanier > 0 || (!plein && e === servi), combien: e.auPanier,
@@ -351,17 +388,18 @@ function acheter(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogu
       ...(plein ? [marchander(s, m, 'achat', [], null, cat)] : choisi && !choisi.recoursDeGuilde ? [marchander(s, m, 'achat', auPanier, refusDuChoisi, cat)] : []),
       ...(recherche === undefined ? [] : [{ touche: 'C', nom: t('ecran.comptoir.chercher'), precision: chercheur && t(s.tourDeCampagne ? 'ecran.comptoir.chercheurParSemaine' : 'ecran.comptoir.chercheur', { ...chercheur }), jeu: choix('chercher', true),
         refus: arrivages ? t(trouves.length ? 'ecran.comptoir.trouvailles' : 'ecran.comptoir.sansTrouvaille', { noms: listeEt(trouves.length > TROUVAILLES_DITES ? [...trouves.slice(0, TROUVAILLES_DITES), t('ecran.comptoir.autresTrouvailles', { n: trouves.length - TROUVAILLES_DITES })] : trouves) }) : recherche }]),
-      voirToutLEtal(regard, famille?.id ?? null),
+      ...(recommande ? [] : [voirToutLEtal(regard, famille?.id ?? null)]),
     ],
     ...(donner ?? (plein ? {
       annonce: [...conclu, ...semaineDe(commandants), ...(toBrass(devis.total) && resteApres(s, devis.total) ? [resteApres(s, devis.total)!] : [])].join(' ') || null,
       suite: { touche: 'Entrée', nom: t('ecran.comptoir.payer'), precision: null, prix: devis.total, ...aLaReserve(devis.coffre, cat), jeu: choix('payer', true), refus: humanizeRefus(devis.payer.refus, cat) },
     } : choisi ? {
-      annonce: [...conclu, ...(choisi.surCommande && servi && !servi.refus ? semaineDe([servi.id]) : []), ...(prixDuChoisi && toBrass(prixDuChoisi) && resteApres(s, prixDuChoisi) ? [resteApres(s, prixDuChoisi)!] : [])].join(' ') || null,
+      annonce: [...conclu, ...(choisi.surCommande ? semaineDe(elus.filter((e) => !e.refus).map((e) => e.id)) : []), ...(prixDuChoisi && toBrass(prixDuChoisi) && !(offre && !elus.length) && resteApres(s, prixDuChoisi) ? [resteApres(s, prixDuChoisi)!] : [])].join(' ') || null,
       suite: choisi.recoursDeGuilde
         ? { touche: 'Entrée', nom: t('ecran.comptoir.demanderALaGuilde'), precision: null, jeu: choix('ajouterAuPanier', choisi.id), refus: humanizeRefus(choisi.ajouter.refus, cat) }
         : {
-          touche: 'Entrée', precision: null, nom: t(choisi.surCommande ? 'ecran.comptoir.commander' : 'ecran.comptoir.acheter'), prix: prixDuChoisi, ...aLaReserve(choisi.coffre ? [choisi.coffre] : [], cat),
+          touche: 'Entrée', precision: null, prix: prixDuChoisi, ...aLaReserve(choisi.coffre ? [{ ...choisi.coffre, count: choisi.coffre.count * Math.max(1, elus.length) }] : [], cat),
+          nom: elus.length > 1 ? t('ecran.comptoir.acheterPlusieurs', { n: elus.length }) : t(choisi.surCommande ? 'ecran.comptoir.commander' : 'ecran.comptoir.acheter'),
           jeu: { suite: [...auPanier, choix('payer', true)] }, refus: refusDuChoisi,
         },
     } : { annonce: null, suite: null })),
