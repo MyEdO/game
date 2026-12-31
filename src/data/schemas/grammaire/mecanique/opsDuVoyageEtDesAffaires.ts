@@ -1,4 +1,5 @@
 /** Les ops de l’Activité, de la route, de l’entreprise et du navire. */
+import { opJaugeDe } from './opJauge';
 import { DECLARATIONS_DE_LA_DETTE } from './opsDeLaDette';
 import { opModificateurDActiviteSchema, opVivresGatesSchema } from './opsDActivite';
 import { nommerChamps, nommerNoeud, variante } from '../meta';
@@ -35,7 +36,6 @@ import {
   sourceNommeeSchema,
   refuserLaRangeeInconnue,
   refuserLeCritiqueDeCoqueInconnu,
-  opJaugeDe,
   nomDOpCargaison,
   nomDOpEquipage,
   nomDOpPerilDeMer,

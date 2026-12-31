@@ -1,6 +1,14 @@
 /** Le Test de magie : ses lignes, son issue et la focalisation. */
 import { cibleEnVue } from '../data/schemas/catalogue/libelles';
-import { blessuresInfligeesPar, bonusDeMiracle, incomingDamageNullified, degatsReduits, vientDUnSort, type SourceDeDegats, bonusContreLesDegats } from './mitigation';
+import {
+  blessuresInfligeesPar,
+  bonusDeMiracle,
+  incomingDamageNullified,
+  degatsReduits,
+  vientDUnSort,
+  type SourceDeDegats,
+  bonusContreLesDegats,
+} from './mitigation';
 import { maxBy } from './pick';
 import {
   jeterLeDe,

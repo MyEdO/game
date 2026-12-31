@@ -1,5 +1,4 @@
 /** Le rédacteur commun du journal du noyau : la phrase qu'un hôte affiche pour une entrée (#4574). */
-import { voiesDuTestAuChoix } from '../engine/voiesDuTest';
 import { texteDeLaRevelation } from './journalDesRevelations';
 import {
   compteEnLettres,
@@ -34,6 +33,7 @@ import {
   seuilDePerteBancaire,
   tauxDInteretBancaire,
   activiteDeMecenat,
+  voiesDuTestAuChoix,
   toDate,
   type Designe,
   type EntreeDuCoup,

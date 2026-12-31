@@ -1,4 +1,5 @@
 /** Les ops dont la charge porte d’autres ops. */
+import { opJaugeDe } from './opJauge';
 import { declarationsDOpsEnRoute } from './opsEnRoute';
 import { ARG_TEMPLATE } from '../../../../engine/indiceDeLInstance';
 import { nommerChamps, nommerNoeud, metaDesChamps, variante } from '../meta';
@@ -78,7 +79,6 @@ import {
   ChampAChoixDeclare,
   ChampReserveDeclare,
   jetSchema,
-  opJaugeDe,
   cleRefuseeDuModPassif,
   suspensionDeTalentsPassiveSchema,
   coutDuChoixSchema,

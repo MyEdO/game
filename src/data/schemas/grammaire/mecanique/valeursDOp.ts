@@ -11,12 +11,10 @@ import { sexeSchema } from '../valeurs/apparence';
 import { charKeySchema } from '../valeurs/profil';
 import { momentDeLUsageSchema } from '../valeurs/carriere';
 import { difficultySchema } from '../valeurs/difficulte';
-import { effetSigneSchema } from '../valeurs/des';
 import { sinPointsSchema, formulaSchema, formuleNommee, formuleLieeSchema, formuleAuDRSchema, formuleSansTirageSchema } from '../valeurs/formules';
 import { ouReserve, drLuSchema, perSLSchema } from '../valeurs/plages';
 import type { TableDeCibles } from '../valeurs/enums';
 import { tenantDeFactionSchema } from '../faction';
-import { facteurDeLaJaugeSchema, controleDuFacteurDeJauge } from '../jauge';
 import { listeSansCle } from '../liste-sans-cle';
 import { marquerProduit } from '../interne/produits';
 import { collectionDuCatalogue, entreeDe } from '../../catalogue/catalogue';
@@ -31,7 +29,7 @@ import { opsRetenues } from '../../../../engine/flowCore';
 import type { lireLesCiblesPsy } from '../reference';
 import { idDe, ref, refOuSpec, refs, type RegimeDePorteur, type TypeEntite } from '../ref';
 import { affinerAvecCatalogues, raffinementDeCatalogue } from '../raffinement';
-import { messageDeFormes, tirageSurTable } from '../formes';
+import { tirageSurTable } from '../formes';
 import { CHAMPS_D_ECHEANCE, ECHEANCE_UNIQUE, META_D_ECHEANCE, metaDuModDeMouvement, uneSeuleEcheance } from '../modsDuPorteur';
 import { CIBLE_D_APPARTENANCE } from '../sousListes';
 import { PERSONNAGES_DE_LA_SCENE } from '../../defs-scenes/communs';
@@ -925,7 +923,6 @@ export type PartDeLEntreprise = z.output<typeof montantDeLEntrepriseSchema>['deL
 /** Un prix, lié ou non (`FormuleLiee` ⊇ `FormuleSansTirage`), à montant en sous de cuivre. */
 export type Prix = Omit<PrixDuChoix, 'montant'> & { montant: Extract<MontantDuChoix, { brass: unknown }> };
 
-const nomDOpJauge = { op: z.literal('jauge') };
 export const nomDOpCargaison = { op: z.literal('cargaison') };
 export const nomDOpEquipage = { op: z.literal('equipage') };
 export const nomDOpPerilDeMer = { op: z.literal('perilDeMer') };
@@ -971,28 +968,6 @@ export const formuleOuIndice = ouReserve(formuleNommee, nommerNoeud(enumNomme({ 
 
 /** Un nombre, ou les Points de Péché du lanceur, liés à son lancer (`lierLePeche`, `engine/miscast.ts`). MDG 50 l.55 ; MDG 53 l.19 */
 export const nombreOuPecheSchema = z.union([nommerNoeud(z.number().int(), { label: 'nombre' }), sinPointsSchema]);
-
-/** La variation de l'op `jauge` : signée, ou `versZero`, contre le signe du score ; `moins` s'en retranche.
- *  MDG 50 l.55 ; MDG 53 l.26 */
-const variationDeJaugeSchema = nommerChamps(z.strictObject({
-  sign: z.union([...effetSigneSchema.shape.sign.options, enumNomme({ versZero: 'contre le signe du score' })]),
-  dice: effetSigneSchema.shape.dice,
-  moins: nombreOuPecheSchema.optional(),
-}), { sign: { label: 'signe' }, dice: { label: 'dés' }, moins: { label: 'retranché' } });
-
-/** L'op `jauge`, d'une jauge que tient `porteur`, de toute jauge sans lui. MDG 74 l.13-48 ; MDG 79 l.19-46 ; HEPG 09 l.143-150 */
-export const opJaugeDe = <P extends 'personnage' | undefined = undefined>(porteur?: P) => z.union([
-  marquerProduit(nommerChamps(z.strictObject({ ...nomDOpJauge, jauge: ref('jauge', undefined, porteur), delta: z.union([variante('Dés signés', variationDeJaugeSchema), formuleNommee]) }), { op: { label: "opération"  }, jauge: { label: "jauge" }, delta: { label: "variation" } }), 'opJaugeDe', 'variation'),
-  marquerProduit(nommerChamps(z.strictObject({ ...nomDOpJauge, jauge: ref('jauge', undefined, porteur), score: z.number().int(), tenue: z.literal(true).optional() }), { op: { label: "opération"  }, jauge: { label: "jauge" }, score: { label: "score atteint" }, tenue: { label: "tenu le temps de la feuille" } }), 'opJaugeDe', 'score'),
-  marquerProduit(nommerChamps(z.strictObject({ ...nomDOpJauge, jauge: ref('jauge', undefined, porteur), facteur: facteurDeLaJaugeSchema }).check(controleDuFacteurDeJauge), { op: { label: "opération"  }, jauge: { label: "jauge" }, facteur: { label: "facteur" , texte: { regime: "technique"} } }), 'opJaugeDe', 'facteur'),
-], {
-  error: (iss) => {
-    const v = (iss.input ?? {}) as { delta?: unknown; facteur?: unknown; score?: unknown };
-    return [v.delta, v.facteur, v.score].filter((x) => x !== undefined).length !== 1
-      ? 'Jauge EXCLUSIVE : « delta » (variation tirée), « facteur » (facteur de la jauge) OU « score » (score atteint) — exactement un des trois.'
-      : messageDeFormes(iss);
-  },
-});
 
 /** Ce que l'op `corruptionExposure` abrite : chaque gain de Corruption lié à `align` (tout gain sans elle) appelle ce Test, dont
  *  la réussite l'annule ; `aggravee`, son échec y ajoute ses DR d'échec. HEPG 48 l.33 */

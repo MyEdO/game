@@ -1,3 +1,4 @@
+import { opJaugeDe } from './opJauge';
 import { PASSAGES_AU_PLUS } from '../../../../engine/tiragesDeFlow';
 import { PARTICIPANTS_HORS_DU_TEST } from './tests';
 import { nommerChamps, nommerNoeud, variante } from '../meta';
@@ -47,7 +48,7 @@ import type { RegimeDuChamp, SchemaDuPayload, GameOp, GameOpAuteur, GameOpDeScen
 import type { OPS_AU_REGIME_DU_NAVIRE, DeclarationsDOps, construire } from './declarationsRecursives';
 import type { PayloadDeclare, CleRefusee, CoutDuChoix } from './valeursDOp';
 import type { Regimes, ClasseRestreinte, SortieDesOps, CHOIX_DE_LA_CIBLE, PAR_ADVERSAIRE_ENGAGE, REPETITIONS, REPARTITIONS } from './regimes';
-import { cibleObjetSchema, opJaugeDe, diagnosticsDeCharge, prixDuChoixSchema, deSaReserve, formuleParDRSchema } from './valeursDOp';
+import { cibleObjetSchema, diagnosticsDeCharge, prixDuChoixSchema, deSaReserve, formuleParDRSchema } from './valeursDOp';
 import {
   OPS_A_CHEMIN_RESTREINT,
   CLASSES_RESTREINTES,

@@ -9,7 +9,16 @@ import { Combatant, DIFFICULTE_PAR_DEFAUT, ItemInstance, type Difficulty, type T
 import { essaiPour } from '../engine/items/charge';
 import { ficheDObjetPorte } from '../engine/items/naissance';
 import { objetTenu } from '../engine/items/gabarit';
-import { detecterLObjet, exclureLaMagie, jaugerLObjet, porteUneAura, resteAApprendre, telQueSu, reconnueParLeTalent, toutApprendre } from '../engine/items/connaissance';
+import {
+  detecterLObjet,
+  exclureLaMagie,
+  jaugerLObjet,
+  porteUneAura,
+  resteAApprendre,
+  telQueSu,
+  reconnueParLeTalent,
+  toutApprendre,
+} from '../engine/items/connaissance';
 import { objetsPris, enMetal } from '../engine/items/inventaire';
 import { type TrappingResolver } from '../data/schemas/trappings.types';
 import { itemLabel } from '../engine/items/don';

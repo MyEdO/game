@@ -1,3 +1,4 @@
+import type { opJaugeDe } from './opJauge';
 import type { z } from 'zod';
 import type { EffectOp, Flow } from '../../../../engine/flowCore';
 import type { modDesActivitesSchema, modDesBlessuresPassifSchema, modDeMouvementPassifSchema } from '../modsDuPorteur';
@@ -8,7 +9,6 @@ import type {
   PayloadDeclare,
   ciblePsyExecutee,
   posePsyExecutee,
-  opJaugeDe,
   suspensionDeTalentsPassiveSchema,
   CoutDuChoix,
 } from './valeursDOp';
