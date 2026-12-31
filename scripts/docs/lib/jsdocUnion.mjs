@@ -347,11 +347,15 @@ export function proprietesZod(node, entree) {
   const final = memeSource ? entree.formesFinales?.get(`${node.pos}:${node.end}`) : undefined
   const retrouver = n => n.pos === final?.base.pos && n.end === final?.base.end ? n : n.forEachChild(retrouver)
   let base = noyauZod(final ? retrouver(node.getSourceFile()) : node, entree)
-  // Un membre de famille peut être construit par une fabrique locale à retour unique.
+  // Un membre de famille peut être construit par une fabrique à retour unique, de son fichier ou d'un voisin importé.
   if (entree?.checker && ts.isCallExpression(base) && ts.isIdentifier(base.expression)) {
-    const fabrique = entree.checker.getSymbolAtLocation(base.expression)?.valueDeclaration?.resolve()
-    if (fabrique && ts.isFunctionDeclaration(fabrique) && fabrique.getSourceFile().fileName === base.getSourceFile().fileName && fabrique.body?.statements.length === 1) {
+    let symbole = entree.checker.getSymbolAtLocation(base.expression)
+    while (symbole?.flags & SymbolFlags.Alias) symbole = entree.checker.getAliasedSymbol(symbole)
+    const fabrique = symbole?.valueDeclaration?.resolve()
+    if (fabrique && ts.isFunctionDeclaration(fabrique) && fabrique.body?.statements.length === 1) {
+      const source = fabrique.getSourceFile()
       const [retour] = fabrique.body.statements
+      if (source.fileName !== base.getSourceFile().fileName) entree = { ...entree, decorateursZod: decorateursDuFichier(path.relative(VIRTUAL_ROOT, source.fileName).replaceAll('\\', '/'), source.text) }
       if (ts.isReturnStatement(retour) && retour.expression) base = noyauZod(retour.expression, entree)
     }
   }
