@@ -546,6 +546,8 @@ export interface CascadeStepMeta {
   issue?: IssueDeTest;
   /** Le porteur du Flow que l'étape reprend. */
   flowPorteur?: PorteurDuFlow;
+  /** L'échec d'une étape `testDeChacun` est porté par le premier qui échoue. DSLF 114 l.73 */
+  echecAuPremier?: true;
   /** Le vote d'une série `volontaireDeFlux` est unanime : sa dernière étape joue l'option que tous ont prise, sinon la
    *  dernière ; absent, la feuille de la première option se joue sur chacun de ceux qui l'ont prise. ADE3 09 l.139 */
   flowUnanime?: true;

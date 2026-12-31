@@ -28,7 +28,7 @@ import type { EffetDurableId, PreparationId } from '../data/schemas/grammaire/va
 import type { NatureDeMention } from '../data/schemas/grammaire/valeurs/monnaie';
 import type { GenreDeDeuxJets } from './combatFeatures/types';
 import type { DotationDeMention } from '../data/schemas/grammaire/reference';
-import type { StagePosting } from './activities';
+import type { StagePosting } from './postesDEtape';
 import type { ChoixDeDotation } from './trappingChoices';
 import type { RegimeDeBord } from './disease';
 import type { ActionId, NightStakeId } from '../data/index';
@@ -1151,7 +1151,7 @@ export interface ActiveEffect {
   /** La relance gratuite (`freeReroll`) garde le pire de deux dés, sans que rien ne le montre. LDB 23 l.116 ; CRB 048 l.90 */
   relanceTrompeuse?: true;
   /** Ce qui borne la relance gratuite (`freeReroll`) aux attaques, la rouvre au lieu de l'éteindre et la fait payer ; `tables` : elle vaut
-   *  pour ces tirages (`relanceDeTable`), DSLF 022 l.11 ; `restantes` : celles de sa réserve, DSLF 079 l.69 ;
+   *  pour ces tirages (`relanceDeTable`), DSLF 022 l.11 ; `restantes` : celles de sa réserve, DSLF 079 l.69, DSLF 115 l.32 ;
    *  `jouee` : elle l'est à ce Round, jusqu'à sa frontière (`tickDurations`). PDTC 35 l.13 ; EDOC 104 l.90 */
   regimeDeRelance?: Pick<Extract<import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp, { op: 'freeReroll' }>, 'attaque' | 'cadence' | 'cout' | 'tables' | 'enVoyage'> & { jouee?: true; restantes?: number };
   /** Les dés que le porteur lance deux fois pour garder l'un tant que l'effet dure (op `critTwice`), lus par
@@ -2361,9 +2361,9 @@ export interface Combatant {
   /** CRB 038 l.13. Blessures encore dues à chaque clôture dont le Test de récupération attend sa résolution. */
   recuperationsEnAttente?: { jour: number; manque: number }[];
   /** Les jours (`dayIndex`) que l'Étape de voyage où il a pris soin de lui compte pour lui en repos : `du` son ouverture,
-   *  `au` son dernier jour, absent tant qu'elle dure (`journeesDeRepos`). EDOC 053 l.50 */
+   *  `au` son dernier jour, absent tant qu'elle dure (`journeesDeRepos`). EDOC 053 l.50 ; DSLF 119 l.39-41 */
   etapeDeRepos?: { du: number; au?: number };
-  /** Ce qu'un remède change à la guérison de la journée `jour` (op `guerisonDuJour`) : la Difficulté du Test de récupération,
+  /** Ce qu'un remède ou un camp change à la guérison de la journée `jour` (op `guerisonDuJour`) : la Difficulté du Test de récupération,
    *  et une journée de repos de plus (`journeesDeRepos`). MSRC 10 l.177, l.201 */
   guerisonDuJour?: { jour: number; difficulty?: Difficulty; repos?: true };
   /** Blessures relevées à chaque défaillance d'Exposition, par genre ; se lit borné (`blessuresDExposition`). MSRC 10 l.115 */

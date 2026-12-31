@@ -12,6 +12,7 @@ import { poserLEtat } from '../engine/conditions';
 import { toBrass, toMoney } from '../engine/money';
 import { testDeRecuperation } from '../engine/rest';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { fourrageDe } from '../engine/postesDEtape';
 import { forageYield } from '../engine/travelStages';
 import type { Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';
@@ -27,7 +28,7 @@ const activite = (id: string) => garanti(entreeDe('activities', id, DSLF), id, '
 /** Les personnes que nourrit l'Activité `id` à 0, 1 et 3 DR. */
 const rendement = (id: string) => {
   const def = activite(id);
-  return [0, 1, 3].map((sl) => forageYield({ success: true, sl }, garanti(def.fourrage, id, 'méthode'), DSLF, def.rule?.id));
+  return [0, 1, 3].map((sl) => forageYield({ success: true, sl }, fourrageDe(def), DSLF));
 };
 /** L'issue de l'Activité `id`, tenue sur un jet posé. */
 const issue = (id: string, { roll, sl, success }: { roll: number; sl: number; success: boolean }): TravelActivityResult => {
@@ -43,7 +44,7 @@ describe('le fourrage par DR (DSLF 118 l.7, l.17 ; DSLF 119 l.47)', () => {
 
   it('la jungle de Lustrie et le campement gardent le rendement du livre de base (Lustria 83 l.76 ; LDB 09 l.552)', () => {
     expect(['fourrager-en-jungle', 'pieger-en-jungle', 'chasser-en-jungle'].map(rendement)).toEqual([[1, 2, 4], [2, 4, 8], [2, 4, 8]]);
-    expect([0, 1, 3].map((sl) => forageYield({ success: true, sl }, 'recherche', DSLF))).toEqual([1, 2, 4]);
+    expect([0, 1, 3].map((sl) => forageYield({ success: true, sl }, { fourrage: 'recherche' }, DSLF))).toEqual([1, 2, 4]);
   });
 
   it('la cueillette manquée sur une Maladresse empoisonne, un simple échec non, et nul n’est Exténué', () => {
@@ -72,7 +73,7 @@ describe('la carte (DSLF 118 l.57)', () => {
     banc.setState({
       party: [combattantDeTest({ id: 'h', label: 'Hilda', camp: 'groupe', skills: [{ id: 'metier', spec: 'cartographe', characteristic: 'dexterite', advances: 20 }] })],
       worldMap: { places: [], routes: [{ id: 'r', a: { id: 'pa' }, b: { id: 'pb' } }] } as never,
-      travelPlan: { routeId: 'r', km: 24, etapes, postes: { h: { activityId: 'etablir-cartes' } }, ...(etapes > 1 ? { extendedProgress: etapes - 1 } : {}) } as never,
+      travelPlan: { routeId: 'r', km: 24, etapes, postes: { h: { activityId: 'etablir-cartes' } }, ...(etapes > 1 ? { extendedProgress: { 'etablir-cartes': etapes - 1 }, moindreDR: { 'etablir-cartes': 1 } } : {}) } as never,
     });
     const steps = buildStageSteps(banc.getState, banc.setState, 'groupe', 'beau', 'ete', 0);
     const batch = garanti(steps.find((s) => s.kind === 'etapePosteEnBande'), 'etapePosteEnBande', 'étape');
@@ -86,7 +87,7 @@ describe('la carte (DSLF 118 l.57)', () => {
   };
   const troisPistoles = toBrass(toMoney({ silver: 3 }));
 
-  it('vaut 3 pistoles par Étape à 0 DR, le double à 1 DR ou plus', () => {
+  it('vaut 3 pistoles par Étape, le double si chaque Test donne 1 DR ou plus', () => {
     expect([prix(0, 1), prix(2, 1), prix(0, 3), prix(1, 3)]).toEqual([1, 2, 3, 6].map((n) => n * troisPistoles));
   });
 });

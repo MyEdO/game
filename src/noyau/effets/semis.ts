@@ -19,7 +19,7 @@ import { acteurOuPnjDeScene } from '../monde/sceneNpc';
 import { herosALEmplacement, labelEmplacement } from '../monde/acteurDeScene';
 import { peutTenter, refusNePeutTenter } from '../../engine/skills';
 import type { IdDeCompagnie } from '../designations';
-import { viseUnGibier } from '../../engine/activities';
+import { viseUnGibier } from '../../engine/postesDEtape';
 import { combatantsWithinRadius } from '../monde/combatGeometry';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { premierOffert } from '../../data/schemas/catalogue/semences';

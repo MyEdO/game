@@ -77,7 +77,7 @@ interface DayPhaseDef {
 }
 
 const DAY_PHASE_CATALOG: DayPhaseDef[] = [
-  { key: 'activites', match: (k) => k.startsWith('etapePoste') || k.startsWith('etapeBilan') || k === 'choixDActiviteSupplementaire' || k === 'etapeFinDEtape' || k === 'etapeExposition' },
+  { key: 'activites', match: (k) => k.startsWith('etapePoste') || k.startsWith('etapeBilan') || k.startsWith('etapeCamp') || k === 'choixDActiviteSupplementaire' || k === 'etapeFinDEtape' || k === 'etapeExposition' },
   { key: 'rencontre', match: (k) => k.startsWith('rencontreDeVoyage') },
   { key: 'route', match: (k) => k.startsWith('rythmeForceATerre') || k.startsWith('rythmeEnSelle') || k === 'marche-forcee' },
 ];

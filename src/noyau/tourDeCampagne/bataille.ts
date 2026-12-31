@@ -30,6 +30,8 @@ import { metaDesVoyageurs } from '../voyageursDuTrajet';
 import { libelleDuTeste, monoStep, openSequence } from '../rollSeam';
 import { touchActors } from '../combatOrParty';
 import { garanti } from '../../lib/garanti';
+import { jouerLeFlowDeLaCompagnie } from '../effets/effets';
+import { referentDesVoyageurs } from '../rencontresDeVoyage';
 import { cloturer, comptePorteursDeSuite, confierLaSuite, sequenceEnAttente } from '../effets/suites';
 import { MAIN_RENDUE } from '../effets/marche';
 import { partagerLesSacs } from '../partageDesSacs';
@@ -132,6 +134,11 @@ export function reprendreLeTour(get: Get, set: Set, morts: ReadonlySet<string> =
   const suite = (): void => confierLaSuite(set, [{ verbe: 'reprendreLeTour', morts: [...morts] }]);
   for (;;) {
     if (get().pendingCascade || get().suspendedCascades.length) return suite();
+    // Une rencontre attend encore, derrière la séquence qu'a ouverte l'issue de la précédente. DSLF 114 l.7-75
+    if (get().tourDeCampagne!.rencontres.length) {
+      journaliserLesMorts(get, morts);
+      return resumerLaRencontre(get, set);
+    }
     const pisteuse = prochainePisteuse(get());
     if (pisteuse) {
       prendreLaPiste(get, set, pisteuse);
@@ -332,7 +339,7 @@ function payerLeCombat(get: Get, set: Set, { camps }: Extract<RencontreDuTour, {
  *  Plusieurs camps sont encore en lice (`campsEncoreEnLice`) : les vaincus quittent la place (`vaincreAuLieu`), et la rencontre reste en tête, entre ces seuls camps (`disputerEncore`).
  *  Un seul, ou aucun : la restitution des objets réclamés (`restituer`), avant toute dissolution, la détrousse d'une embuscade (`apresLEmbuscade`), les vaincus pris (`capturerLesVaincus`), la rencontre retirée, la prise du lieu d'une rencontre de lieu et
  *  le repli de ses vaincus (`apresLaRencontreDeLieu` ; aucune prise sur une route), les fouilles qu'elle ouvre à
- *  ses camps (`ouvrirLaFouille`), le choix de celles que seule l'alliance a mises du même camp vainqueur (`ouvrirLesCroisements`, MyEdO/game#7875). Puis la suivante résumée si elle peut l'être (`resumerLaRencontre`), et quand aucune
+ *  ses camps (`ouvrirLaFouille`), le choix de celles que seule l'alliance a mises du même camp vainqueur (`ouvrirLesCroisements`, MyEdO/game#7875). Puis la suivante résumée si elle peut l'être (`resumerLaRencontre`), ce que sa victoire vaut à la compagnie assaillie (`RencontreDuTour.victoire`), et quand aucune
  *  n'attend plus, la reprise du pas après une rencontre en chemin (`reprendreLeTour`), celle du tour après une
  *  rencontre de lieu (`apresLaDerniereAffaire`). MyEdO/game#5221, MyEdO/game#7010, MyEdO/game#7430, MyEdO/game#5274, MyEdO/game#5210 */
 export function suivreLIssue(get: Get, set: Set, rencontre: Extract<RencontreDuTour, { camps: unknown }>, issues: IssuesDuTour, avant: MondeDAvant, enfuis: readonly string[], cause?: typeof REGLE_DE_L_ESCARMOUCHE): void {
@@ -387,6 +394,13 @@ export function suivreLIssue(get: Get, set: Set, rencontre: Extract<RencontreDuT
     if (fouilles) ouvrirLaFouille(get, set, rencontre.lieu, fouilles, fait);
   }
   if ('lieu' in rencontre && alaFin && get().reglageDuTour!.croisement && croisementAuLieu(get(), rencontre.lieu.lieu, alaFin.vainqueurs)) return ouvrirLesCroisements(get, set, [rencontre.lieu.lieu], alaFin.vainqueurs);
+  if ('route' in rencontre && rencontre.victoire && alaFin?.vainqueurs.includes(rencontre.victoire.compagnie)) {
+    const { compagnie, flow } = rencontre.victoire;
+    const depuis = comptePorteursDeSuite(get());
+    const { applique } = jouerLeFlowDeLaCompagnie(get, set, referentDesVoyageurs(get(), { compagnie }), flow, t('tour.victoireEnRoute'));
+    if (applique.length) get().ecrireAuJournal(applique);
+    if (comptePorteursDeSuite(get()) > depuis) return cloturer(get, set, MAIN_RENDUE, [{ verbe: 'reprendreLeTour', morts: [...mortsDesCompagnies(get())] }]);
+  }
   if (get().tourDeCampagne!.rencontres.length) resumerLaRencontre(get, set);
   else ('lieu' in rencontre ? apresLaDerniereAffaire : reprendreLeTour)(get, set);
 }

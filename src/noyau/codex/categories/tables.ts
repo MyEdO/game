@@ -111,10 +111,13 @@ const equipementDeTemperature = (t: EntreeDuDataset<'weatherTemperatures'>): str
 
 /** Les DR du Test étendu de l'Activité `a`, `null` sans Test étendu. EDOC 053 l.35 ; LDB 23 l.74-93 ; LSS 42 l.17, l.50 ; DSLF 118 l.57 */
 function valeurDuTestEtendu(a: EntreeDuDataset<'activities'>, cat: Catalogue): string | null {
+  if (a.extended?.parTrajet) return tr('codex.fiche.unTestParTrajet');
   if (a.extended) {
-    const { drPerStage, prixParEtape } = a.extended;
+    const { drPerStage, valeurParEtape, soin } = a.extended;
     const dr = drPerStage === undefined ? tr('codex.fiche.reussiteParEtape') : tr('codex.fiche.drEtape', { drPerStage });
-    return prixParEtape ? tr('codex.fiche.prixParEtape', { dr, prix: formatMoney(toMoney(prixParEtape)) }) : dr;
+    if (!valeurParEtape) return dr;
+    const valeur = { dr, prix: formatMoney(toMoney(valeurParEtape)) };
+    return soin?.facteur ? tr('codex.fiche.valeurParEtapeSoignee', { ...valeur, facteur: soin.facteur, drMin: soin.drMin }) : tr('codex.fiche.valeurParEtape', valeur);
   }
   if (fabriqueDuCatalogue(a)) return tr('codex.fiche.drDuCatalogue');
   const o = ouvrageFixeDe(a);

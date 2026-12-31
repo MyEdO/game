@@ -11,10 +11,11 @@ import { cranEntre, estAllieDe, relationsDe } from '../../engine/factions';
 import type { Attitude } from '../../data/schemas/grammaire/faction';
 import { reclame } from '../griefs';
 import { compagnieParId, enLice, hommesDebout, membresDebout } from '../compagnies';
-import { estTenueParUnSiege, tenuParUnHumain } from '../sieges';
-import { rencontresDuJour } from '../rencontresDeVoyage';
+import { estTenueParUnSiege } from '../sieges';
+import { joueSesRencontresDuJour, rencontresDuJour } from '../rencontresDeVoyage';
 import { designeLaRoute, designeLeLieu, enVille, type MapRoute } from '../worldMap';
-import { baseHoursPerDay, etapesDuJour } from '../travelFlow';
+import { baseHoursPerDay } from '../travelFlow';
+import { etapesDuJour } from '../etapesDuJour';
 import { fatigueSesVoyageurs, marcheursDe, minuteDeMarche, seuilDEtape, seuilPasse, trajetDEtape, tranchesFinissantEntre } from '../voyageursDuTrajet';
 import type { TrancheDeMarche } from '../voyageursDuTrajet';
 import { garanti } from '../../lib/garanti';
@@ -266,16 +267,12 @@ function croisement(a: TrajetDuTour, b: TrajetDuTour, fin: number): number | nul
 /** La fin du tour de `s` : son début et la durée du réglage (`dureeDuTour`) au catalogue de la partie. */
 export const finDuTour = (s: Jeu & Partial<CatalogueDeLaPartie>): number => s.tourDeCampagne!.debut + dureeDuTour(s.reglageDuTour!, catalogueDu(s));
 
-/** Les jours de marche de la compagnie `id` ont-ils leurs rencontres (`rencontresDuJour`) : un joueur la commande ou la tient
- *  (`tenuParUnHumain`) ; aucune pour une compagnie que l'IA pilote seule (`Compagnie.pilotage`), valeur maison du tour. PUR.
- *  LDB 51 l.208 ; DSLF 113 l.5 ; MyEdO/game#7135 */
-const joueSesRencontresDuJour = (s: Jeu, id: IdDeCompagnie): boolean => !compagnieParId(s, id)?.pilotage || tenuParUnHumain(s, id);
 
 /** Les tranches non jugées (rang au moins `tranchesJugees`) du trajet de la compagnie `id` au tour de `s`, dans un
  *  mode qui fatigue (`fatigueSesVoyageurs`) ou à rencontres du jour (`joueSesRencontresDuJour`), qui finissent dans ]`debut`, `fin`] ; aucune sans trajet. PUR. */
 function tranchesAJuger(s: Jeu & Partial<CatalogueDeLaPartie>, id: IdDeCompagnie, debut: number, fin: number): TrancheDeMarche[] {
   const tr = s.tourDeCampagne!.trajets[id];
-  if (!tr || (!fatigueSesVoyageurs(tr.mode, catalogueDu(s)) && !joueSesRencontresDuJour(s, id))) return [];
+  if (!tr || (!fatigueSesVoyageurs(tr.mode, catalogueDu(s)) && !joueSesRencontresDuJour(s, { compagnie: id }))) return [];
   return tranchesFinissantEntre(tr, debut, fin).filter((x) => x.rang >= tr.tranchesJugees);
 }
 
@@ -291,7 +288,7 @@ export function jugerLaMarche(get: Get, set: Set, id: IdDeCompagnie): void {
   if (!tranches.length) return;
   const base = baseHoursPerDay(s.worldMap);
   const trajet = s.tourDeCampagne!.trajets[id]!;
-  const route = joueSesRencontresDuJour(s, id) ? s.worldMap?.routes.find((r) => r.id === trajet.route) : undefined;
+  const route = joueSesRencontresDuJour(s, { compagnie: id }) ? s.worldMap?.routes.find((r) => r.id === trajet.route) : undefined;
   for (const { heures } of tranches) {
     const rencontres = route ? rencontresDuJour(get, { compagnie: id }, route, idDansLaSequence(get, 'route-peripetie', 'test')) : [];
     if (rencontres.length) openSequence(get, set, { title: t('tf.titreDuJour'), purpose: 'test', steps: rencontres });
