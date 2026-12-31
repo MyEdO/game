@@ -131,6 +131,13 @@ export function sequencePotRow(params: SequenceParams, total: number): SequenceP
   return rows?.length ? findTableEntry([...rows], total) : undefined;
 }
 
+/** Ce qui se garde des dés `faces` : `n` d'entre eux, une entrée par total, du plus petit au plus grand. NADJ 55 l.9 */
+export function gardesDuTour(faces: readonly number[], n: number): { des: number[]; total: number }[] {
+  const mains = (reste: readonly number[], k: number): number[][] => (k === 0 ? [[]] : reste.flatMap((f, i) => mains(reste.slice(i + 1), k - 1).map((m) => [f, ...m])));
+  const parTotal = new Map(mains(faces, n).map((des) => [des.reduce((a, b) => a + b, 0), des] as const));
+  return [...parTotal].map(([total, des]) => ({ des, total })).sort((a, b) => a.total - b.total);
+}
+
 /** CONSÉQUENCES d'un tour : la plage trouvée, puis son effet DÉCLARÉ, appelé avec le PARAMÈTRE de
  *  cette plage (`mises`, défaut 1) — l'appelant ne le lit pas, la donnée le porte. Plage ou effet
  *  inconnus : aucune conséquence (jamais un repli qui invente une sortie ou un gain). */

@@ -52,7 +52,6 @@ import { entrepris } from './gardesDuTest';
 import { ecrireActeur, porteurParId } from './monde/combatants';
 import { spawnEnemy } from './monde/spawn';
 import type { CascadeStep } from './pendings/cascade';
-import type { CascadeStepMeta } from './pendings/metaDEtape';
 import type { Cloture, Suite } from './pendings/cloture';
 import {
   CONDUITE_D_ATTELAGE,
@@ -365,7 +364,7 @@ export function ouvrirLaPoursuiteComplexe(get: Get, set: Set, camps: CampsDePour
 // ── LES FENÊTRES D'UN ROUND ──────────────────────────────────────────────────────────────────────
 
 /** La carte que tient une étape : son id, unique dans la séquence, l'icône des courses, et `subi` pour qui fuit. VDM 75 l.211 */
-const carte = (get: Get, kind: (typeof GENRES_D_ETAPE)[number], id: string, meta: CascadeStepMeta = {}) =>
+const carte = (get: Get, kind: (typeof GENRES_D_ETAPE)[number], id: string, meta: NonNullable<CascadeStep['meta']> = {}) =>
   ({ id: idDansLaSequence(get, `${kind}-${id}`), kind, icon: 'voyage/a-pied' as const, meta: { coureur: id, ...(laCourse(get).fuyards.some((c) => c.id === id) ? { subi: true as const } : {}), ...meta } });
 
 /** L'enjeu d'un Test que la règle de la poursuite exige. */

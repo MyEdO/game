@@ -1139,30 +1139,44 @@
      "page": 208
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "test": {
-     "skill": {
-      "id": "perception"
+    "resolution": {
+     "kind": "test",
+     "test": {
+      "skill": {
+       "id": "perception"
+      },
+      "difficulty": "difficile"
      },
-     "difficulty": "difficile"
-    },
-    "reussite": [
-     {
-      "op": "money",
-      "montant": {
-       "brass": {
-        "times": {
-         "of": {
-          "dice": {
-           "n": 1,
-           "sides": 10
+     "reussite": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "heros",
+       "ops": [
+        {
+         "op": "money",
+         "montant": {
+          "brass": {
+           "times": {
+            "of": {
+             "dice": {
+              "n": 1,
+              "sides": 10
+             }
+            },
+            "facteur": 12
+           }
           }
-         },
-         "facteur": 12
+         }
         }
-       }
+       ]
       }
+     },
+     "echec": {
+      "kind": "sequence",
+      "etapes": []
      }
-    ],
+    },
     "stake": [
      {
       "genre": "reussite",
@@ -1183,141 +1197,155 @@
      "page": 208
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "test": {
-     "skill": {
-      "id": "perception"
+    "resolution": {
+     "kind": "test",
+     "test": {
+      "skill": {
+       "id": "perception"
+      },
+      "difficulty": "intermediaire"
      },
-     "difficulty": "intermediaire"
-    },
-    "reussite": [
-     {
-      "op": "money",
-      "montant": {
-       "brass": {
-        "times": {
-         "of": {
-          "dice": {
-           "n": 3,
-           "sides": 10
+     "reussite": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "heros",
+       "ops": [
+        {
+         "op": "money",
+         "montant": {
+          "brass": {
+           "times": {
+            "of": {
+             "dice": {
+              "n": 3,
+              "sides": 10
+             }
+            },
+            "facteur": 12
+           }
           }
+         }
+        },
+        {
+         "op": "rollTable",
+         "die": {
+          "n": 1,
+          "sides": 8
          },
-         "facteur": 12
+         "entries": [
+          {
+           "min": 1,
+           "max": 1,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "epee"
+             }
+            }
+           ]
+          },
+          {
+           "min": 2,
+           "max": 2,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "dague"
+             }
+            }
+           ]
+          },
+          {
+           "min": 3,
+           "max": 3,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "arc"
+             }
+            },
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "fleche"
+             }
+            }
+           ]
+          },
+          {
+           "min": 4,
+           "max": 4,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "veste-de-cuir"
+             }
+            }
+           ]
+          },
+          {
+           "min": 5,
+           "max": 5,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "bouclier"
+             }
+            }
+           ]
+          },
+          {
+           "min": 6,
+           "max": 6,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "potion-de-guerison"
+             }
+            }
+           ]
+          },
+          {
+           "min": 7,
+           "max": 7,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "lanterne"
+             }
+            }
+           ]
+          },
+          {
+           "min": 8,
+           "max": 8,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "cordes-d-ail"
+             }
+            }
+           ]
+          }
+         ]
         }
-       }
+       ]
       }
      },
-     {
-      "op": "rollTable",
-      "die": {
-       "n": 1,
-       "sides": 8
-      },
-      "entries": [
-       {
-        "min": 1,
-        "max": 1,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "epee"
-          }
-         }
-        ]
-       },
-       {
-        "min": 2,
-        "max": 2,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "dague"
-          }
-         }
-        ]
-       },
-       {
-        "min": 3,
-        "max": 3,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "arc"
-          }
-         },
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "fleche"
-          }
-         }
-        ]
-       },
-       {
-        "min": 4,
-        "max": 4,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "veste-de-cuir"
-          }
-         }
-        ]
-       },
-       {
-        "min": 5,
-        "max": 5,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "bouclier"
-          }
-         }
-        ]
-       },
-       {
-        "min": 6,
-        "max": 6,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "potion-de-guerison"
-          }
-         }
-        ]
-       },
-       {
-        "min": 7,
-        "max": 7,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "lanterne"
-          }
-         }
-        ]
-       },
-       {
-        "min": 8,
-        "max": 8,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "cordes-d-ail"
-          }
-         }
-        ]
-       }
-      ]
+     "echec": {
+      "kind": "sequence",
+      "etapes": []
      }
-    ],
+    },
     "stake": [
      {
       "genre": "reussite",
@@ -1338,148 +1366,162 @@
      "page": 208
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "test": {
-     "skill": {
-      "id": "perception"
+    "resolution": {
+     "kind": "test",
+     "test": {
+      "skill": {
+       "id": "perception"
+      },
+      "difficulty": "intermediaire"
      },
-     "difficulty": "intermediaire"
-    },
-    "reussite": [
-     {
-      "op": "money",
-      "montant": {
-       "brass": {
-        "times": {
-         "of": {
-          "dice": {
-           "n": 5,
-           "sides": 10
+     "reussite": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "heros",
+       "ops": [
+        {
+         "op": "money",
+         "montant": {
+          "brass": {
+           "times": {
+            "of": {
+             "dice": {
+              "n": 5,
+              "sides": 10
+             }
+            },
+            "facteur": 12
+           }
           }
+         }
+        },
+        {
+         "op": "rollTable",
+         "die": {
+          "n": 1,
+          "sides": 8
          },
-         "facteur": 12
+         "entries": [
+          {
+           "min": 1,
+           "max": 1,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "arbalete"
+             }
+            },
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "carreau"
+             }
+            }
+           ]
+          },
+          {
+           "min": 2,
+           "max": 2,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "grande-hache"
+             }
+            }
+           ]
+          },
+          {
+           "min": 3,
+           "max": 3,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "chemise-de-mailles"
+             }
+            }
+           ]
+          },
+          {
+           "min": 4,
+           "max": 4,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "heaume-ouvert"
+             }
+            }
+           ]
+          },
+          {
+           "min": 5,
+           "max": 5,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "arquebuse"
+             }
+            },
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "balle-et-poudre"
+             }
+            }
+           ]
+          },
+          {
+           "min": 6,
+           "max": 6,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "potion-de-guerison"
+             },
+             "count": 3
+            }
+           ]
+          },
+          {
+           "min": 7,
+           "max": 7,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "corde-et-grappin"
+             }
+            }
+           ]
+          },
+          {
+           "min": 8,
+           "max": 8,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "pied-de-biche"
+             }
+            }
+           ]
+          }
+         ]
         }
-       }
+       ]
       }
      },
-     {
-      "op": "rollTable",
-      "die": {
-       "n": 1,
-       "sides": 8
-      },
-      "entries": [
-       {
-        "min": 1,
-        "max": 1,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "arbalete"
-          }
-         },
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "carreau"
-          }
-         }
-        ]
-       },
-       {
-        "min": 2,
-        "max": 2,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "grande-hache"
-          }
-         }
-        ]
-       },
-       {
-        "min": 3,
-        "max": 3,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "chemise-de-mailles"
-          }
-         }
-        ]
-       },
-       {
-        "min": 4,
-        "max": 4,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "heaume-ouvert"
-          }
-         }
-        ]
-       },
-       {
-        "min": 5,
-        "max": 5,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "arquebuse"
-          }
-         },
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "balle-et-poudre"
-          }
-         }
-        ]
-       },
-       {
-        "min": 6,
-        "max": 6,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "potion-de-guerison"
-          },
-          "count": 3
-         }
-        ]
-       },
-       {
-        "min": 7,
-        "max": 7,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "corde-et-grappin"
-          }
-         }
-        ]
-       },
-       {
-        "min": 8,
-        "max": 8,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "pied-de-biche"
-          }
-         }
-        ]
-       }
-      ]
+     "echec": {
+      "kind": "sequence",
+      "etapes": []
      }
-    ],
+    },
     "stake": [
      {
       "genre": "reussite",
@@ -1500,37 +1542,51 @@
      "page": 208
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "test": {
-     "skill": {
-      "id": "athletisme"
+    "resolution": {
+     "kind": "test",
+     "test": {
+      "skill": {
+       "id": "athletisme"
+      },
+      "difficulty": "intermediaire"
      },
-     "difficulty": "intermediaire"
-    },
-    "reussite": [
-     {
-      "op": "money",
-      "montant": {
-       "brass": {
-        "times": {
-         "of": {
-          "dice": {
-           "n": 5,
-           "sides": 10
+     "reussite": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "heros",
+       "ops": [
+        {
+         "op": "money",
+         "montant": {
+          "brass": {
+           "times": {
+            "of": {
+             "dice": {
+              "n": 5,
+              "sides": 10
+             }
+            },
+            "facteur": 12
+           }
           }
+         }
+        },
+        {
+         "op": "giveTrapping",
+         "objet": {
+          "id": "ration"
          },
-         "facteur": 12
+         "count": 10
         }
-       }
+       ]
       }
      },
-     {
-      "op": "giveTrapping",
-      "objet": {
-       "id": "ration"
-      },
-      "count": 10
+     "echec": {
+      "kind": "sequence",
+      "etapes": []
      }
-    ],
+    },
     "stake": [
      {
       "genre": "reussite",
@@ -1551,131 +1607,145 @@
      "page": 208
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "test": {
-     "skill": {
-      "id": "perception"
+    "resolution": {
+     "kind": "test",
+     "test": {
+      "skill": {
+       "id": "perception"
+      },
+      "difficulty": "intermediaire"
      },
-     "difficulty": "intermediaire"
-    },
-    "reussite": [
-     {
-      "op": "giveTrapping",
-      "objet": {
-       "id": "joyau"
+     "reussite": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "heros",
+       "ops": [
+        {
+         "op": "giveTrapping",
+         "objet": {
+          "id": "joyau"
+         }
+        },
+        {
+         "op": "rollTable",
+         "die": {
+          "n": 1,
+          "sides": 8
+         },
+         "entries": [
+          {
+           "min": 1,
+           "max": 1,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "rapiere"
+             }
+            }
+           ]
+          },
+          {
+           "min": 2,
+           "max": 2,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "epee-batarde"
+             }
+            }
+           ]
+          },
+          {
+           "min": 3,
+           "max": 3,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "pistolet"
+             }
+            },
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "balle-et-poudre"
+             }
+            }
+           ]
+          },
+          {
+           "min": 4,
+           "max": 4,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "heaume"
+             }
+            }
+           ]
+          },
+          {
+           "min": 5,
+           "max": 5,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "brassards"
+             }
+            }
+           ]
+          },
+          {
+           "min": 6,
+           "max": 6,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "plastron"
+             }
+            }
+           ]
+          },
+          {
+           "min": 7,
+           "max": 7,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "carte-de-mordheim"
+             }
+            }
+           ]
+          },
+          {
+           "min": 8,
+           "max": 8,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "patte-de-lapin"
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
       }
      },
-     {
-      "op": "rollTable",
-      "die": {
-       "n": 1,
-       "sides": 8
-      },
-      "entries": [
-       {
-        "min": 1,
-        "max": 1,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "rapiere"
-          }
-         }
-        ]
-       },
-       {
-        "min": 2,
-        "max": 2,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "epee-batarde"
-          }
-         }
-        ]
-       },
-       {
-        "min": 3,
-        "max": 3,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "pistolet"
-          }
-         },
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "balle-et-poudre"
-          }
-         }
-        ]
-       },
-       {
-        "min": 4,
-        "max": 4,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "heaume"
-          }
-         }
-        ]
-       },
-       {
-        "min": 5,
-        "max": 5,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "brassards"
-          }
-         }
-        ]
-       },
-       {
-        "min": 6,
-        "max": 6,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "plastron"
-          }
-         }
-        ]
-       },
-       {
-        "min": 7,
-        "max": 7,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "carte-de-mordheim"
-          }
-         }
-        ]
-       },
-       {
-        "min": 8,
-        "max": 8,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "patte-de-lapin"
-          }
-         }
-        ]
-       }
-      ]
+     "echec": {
+      "kind": "sequence",
+      "etapes": []
      }
-    ],
+    },
     "stake": [
      {
       "genre": "reussite",
@@ -1696,19 +1766,26 @@
      "page": 28
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "reussite": [
-     {
-      "op": "giveTrapping",
-      "objet": {
-       "id": "malepierre-brute"
-      }
-     },
-     {
-      "op": "corruptionExposure",
-      "niveau": "moderee",
-      "nature": "physique"
+    "resolution": {
+     "kind": "effet",
+     "effet": {
+      "type": "ops",
+      "on": "heros",
+      "ops": [
+       {
+        "op": "giveTrapping",
+        "objet": {
+         "id": "malepierre-brute"
+        }
+       },
+       {
+        "op": "corruptionExposure",
+        "niveau": "moderee",
+        "nature": "physique"
+       }
+      ]
      }
-    ],
+    },
     "stake": [
      {
       "genre": "reussite",
@@ -1729,20 +1806,27 @@
      "page": 28
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "reussite": [
-     {
-      "op": "giveTrapping",
-      "objet": {
-       "id": "malepierre-brute"
-      },
-      "count": 3
-     },
-     {
-      "op": "corruptionExposure",
-      "niveau": "moderee",
-      "nature": "physique"
+    "resolution": {
+     "kind": "effet",
+     "effet": {
+      "type": "ops",
+      "on": "heros",
+      "ops": [
+       {
+        "op": "giveTrapping",
+        "objet": {
+         "id": "malepierre-brute"
+        },
+        "count": 3
+       },
+       {
+        "op": "corruptionExposure",
+        "niveau": "moderee",
+        "nature": "physique"
+       }
+      ]
      }
-    ],
+    },
     "stake": [
      {
       "genre": "reussite",

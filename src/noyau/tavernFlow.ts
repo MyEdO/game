@@ -109,6 +109,7 @@ import {
   sequencePhaseOf,
   sequenceScoreOf,
   sequenceTableRow,
+  gardesDuTour,
   resolveSequencePotTurn,
   resolveSequenceThrow,
   sequenceThrowGain,
@@ -1453,8 +1454,7 @@ function potCibleDeLaSalle({ die: { n, sides }, targetRange }: NonNullable<Taver
 function potTotalOf(step: BuiltCascadeStep | CascadeStep): number | null {
   const pose = step.table?.result?.roll;
   if (pose != null) return pose;
-  const rapporte = step.meta?.potRoll;
-  return rapporte ?? null;
+  return step.meta?.potRoll ?? null;
 }
 
 /** Les dés que lance `joueur` à son tour : ceux du jeu, et ceux que ses Spéciaux ajoutent par niveau de leur Talent. NADJ 55 l.9 */
@@ -1462,13 +1462,6 @@ function desDuTour(get: Get, game: TavernGame, joueur: TavernSeat): number {
   const cat = get().catalogue;
   const acteur = tavernActor(get, joueur.id);
   return specialsApplicables(game, acteur, cat).reduce((n, s) => n + (s.effet === 'des' ? s.parNiveau * niveauDuTalent(acteur!, s.hasTalent, cat) : 0), game.pot!.die.n);
-}
-
-/** Ce qui se garde des dés `faces` : `n` d'entre eux, une entrée par total, du plus petit au plus grand. NADJ 55 l.9 */
-function gardesDuTour(faces: readonly number[], n: number): { des: number[]; total: number }[] {
-  const mains = (reste: readonly number[], k: number): number[][] => (k === 0 ? [[]] : reste.flatMap((f, i) => mains(reste.slice(i + 1), k - 1).map((m) => [f, ...m])));
-  const parTotal = new Map(mains(faces, n).map((des) => [des.reduce((a, b) => a + b, 0), des] as const));
-  return [...parTotal].map(([total, des]) => ({ des, total })).sort((a, b) => a.total - b.total);
 }
 
 /** Le total que joue le joueur qu'aucun siège ne tient : celui qui remporte la manche, sinon le plus grand. */

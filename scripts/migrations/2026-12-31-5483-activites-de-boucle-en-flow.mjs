@@ -3,16 +3,22 @@
  * en UN Flow, `resolution` : `test`, `combined`, `freeSkill`, `difficulty`, `reussite`, `failExtenue`, `stageOutcome`, `issues`, `resolver` et
  * `prixParMarin` les quittent, leurs variantes comprises.
  *
- * ENTRÉES : `src/data/activities.json` (le SEUL écrit). IDEMPOTENT ; FAIL-FAST avant toute écriture.
+ * ENTRÉES : `src/data/activities.json` et les Activités du livre de Malepierre (`projets/malepierre/composition.json`), les SEULS
+ * écrits. IDEMPOTENT ; FAIL-FAST avant toute écriture.
  */
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
 
-const CHEMIN = fileURLToPath(new URL('../../src/data/activities.json', import.meta.url));
-const texte = fs.readFileSync(CHEMIN, 'utf8');
-const activites = JSON.parse(texte);
-if (serializeDataset(activites) !== texte) throw new Error('activities.json : formatage non canonique');
+const lire = (rel, ecrire) => {
+  const chemin = fileURLToPath(new URL(`../../${rel}`, import.meta.url));
+  const texte = fs.readFileSync(chemin, 'utf8');
+  const doc = JSON.parse(texte);
+  if (ecrire(doc) !== texte) throw new Error(`${rel} : formatage non canonique`);
+  return { chemin, texte, doc, ecrire };
+};
+const commun = lire('src/data/activities.json', serializeDataset);
+const malepierre = lire('projets/malepierre/composition.json', (doc) => `${JSON.stringify(doc, null, 1)}\n`);
 
 const RETIRES = ['test', 'combined', 'freeSkill', 'difficulty', 'reussite', 'failExtenue', 'stageOutcome', 'issues', 'resolver', 'prixParMarin'];
 const PALIERS = ['minime', 'normal', 'impressionnant', 'stupefiant'];
@@ -127,7 +133,7 @@ const resoudre = (a) => {
 
 const aEcrire = (a) => RETIRES.some((cle) => cle in a);
 let migrees = 0;
-const neuves = activites.map((a) => {
+const migrer = (activites) => activites.map((a) => {
   if (a.flow || !(aEcrire(a) || a.variants?.some(aEcrire))) return a;
   migrees++;
   const place = (e, resolution) => {
@@ -140,6 +146,9 @@ const neuves = activites.map((a) => {
   return { ...base, ...(variants ? { variants: variants.map((v) => (aEcrire(v) ? place(v, resoudre({ ...a, ...v })) : v)) } : {}) };
 });
 
-const neuf = serializeDataset(neuves);
-if (neuf !== texte) fs.writeFileSync(CHEMIN, neuf);
+const { livre } = malepierre.doc;
+for (const { chemin, texte, neuf } of [
+  { ...commun, neuf: migrer(commun.doc) },
+  { ...malepierre, neuf: { ...malepierre.doc, livre: { ...livre, 'activities.json': migrer(livre['activities.json']) } } },
+].map((d) => ({ ...d, neuf: d.ecrire(d.neuf) }))) if (neuf !== texte) fs.writeFileSync(chemin, neuf);
 console.log(migrees ? `${migrees} Activité(s) de boucle en Flow` : 'RIEN À FAIRE — aucune Activité de boucle hors de sa résolution.');

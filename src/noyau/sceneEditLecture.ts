@@ -57,7 +57,7 @@ import {
   type TraceDeCarte,
   type ZoneDeCarte,
 } from '../data/schemas/grammaire/decor';
-import { NATURE_DES_MOTIFS, libellesDesMotifs } from '../data/schemas/motifs';
+import { NATURE_DES_MOTIFS } from '../data/schemas/motifs';
 import { couchageDAubergeSchema } from '../data/schemas/grammaire/hebergement';
 import { ambitionSchema, clotureSchema, etapeDAmbitionSchema, repereDIdentiteSchema, valeurDIdentiteSchema } from '../data/schemas/grammaire/campagne';
 import { origineSchema } from '../data/schemas/defs-scenes/origine';
@@ -157,6 +157,7 @@ import {
   lieuDeLaScene,
   resolvePortRef,
   type MapPlace,
+  nomDeLaRoute,
   type MapRoute,
   type PlaceService,
   type ProjectDoc,
@@ -193,6 +194,7 @@ import type { Pt } from './sceneEdit/toitures';
 import type { EffectZoneSeed } from './sceneEdit/zonesDEffet';
 import { champsDuFormulaire, type CheminsOfferts, type FormeDuFormulaire, type Segment } from './edition/formulaire';
 import { choixDuBatiment } from './edition/formulaireDeBatiment';
+import { leLibelle, leTitre, nomDuMotifPose } from './edition/nomsDesPorteurs';
 import { tableTotale } from '../lib/tableTotale';
 import { collectionDuCatalogue, entreeDe, libelleDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
@@ -1512,22 +1514,6 @@ function choixDuPreset(preset: PresetPnj, chemin: readonly Segment[], { projet: 
  *  (`PresetPnj.profil.appearance.apparencesObjets`). */
 const APPARENCES_DU_PRESET = [['appearance', 'apparencesObjets'], ['profil', 'appearance', 'apparencesObjets']] as const;
 
-const leTitre = ({ titre }: { titre: string }): string => titre;
-const leLibelle = ({ label }: { label: string }): string => label;
-
-/** Une route se nomme de ses deux lieux. */
-function nomDeLaRoute(route: MapRoute, { projet: { worldMap } }: CadreDuPorteur): string {
-  const [de, vers] = [route.a, route.b].map(({ id }) => worldMap?.places.find((p) => p.id === id)?.label ?? id);
-  return t('ecran.editeur.logique.route.nom', { de, vers });
-}
-
-const LIBELLE_DES_MOTIFS = libellesDesMotifs('seme', 'symbole', 'aplat', 'trace');
-/** Un élément du décor se nomme de son motif et du lieu qu'il montre. */
-function nomDuMotifPose({ motif, lieu }: PoseDeCarte | ZoneDeCarte | TraceDeCarte, { catalogue }: CadreDuPorteur): string {
-  const nom = LIBELLE_DES_MOTIFS[motif], du = entreeDe('locations', lieu?.id, catalogue)?.label;
-  return du ? t('ecran.editeur.logique.motifDuLieu', { motif: nom, lieu: du }) : nom;
-}
-
 /** Ce que déclare le formulaire d'une entrée de chaque registre créable du narratif (`RegistreCreable`) : son schéma,
  *  ses champs, chacun hors de son identifiant, que le renommage propage (`renommeAuProjet`), et les choix de son
  *  contexte ; d'un indice, ses champs (`champsDeLIndice`) aux choix de son contexte (`choixDeLIndice`) ; d'un PNJ, les
@@ -1619,7 +1605,7 @@ export const FORMULAIRES: { readonly [S in SorteDePorteur]: FormulaireDuPorteur<
     acces: { document: 'carte', collection: 'places' }, sel: 'place', schema: mapPlaceSchema, portee: 'worldMap', logique: true, nom: leLibelle, champs: champsDuLieu, choix: choixDuLieu,
     exclus: (chemin, valeur) => (chemin.length === 1 && chemin[0] === 'amarrage' && (valeur === undefined || valeur === 'simple') ? CHAMPS_DE_LA_CALE_SECHE.map((champ) => [champ]) : []),
   },
-  route: { acces: { document: 'carte', collection: 'routes' }, sel: 'route', schema: mapRouteSchema, portee: 'worldMap', logique: true, nom: nomDeLaRoute, champs: () => CHAMPS_DE_LA_ROUTE, choix: choixDeLaRoute, retraits: (route) => (route.points ? [['points']] : []) },
+  route: { acces: { document: 'carte', collection: 'routes' }, sel: 'route', schema: mapRouteSchema, portee: 'worldMap', logique: true, nom: (route, { projet }) => nomDeLaRoute(projet.worldMap, route), champs: () => CHAMPS_DE_LA_ROUTE, choix: choixDeLaRoute, retraits: (route) => (route.points ? [['points']] : []) },
   pose: { acces: { document: 'carte', collection: ['decor.poses', 'regions.plan.decor.poses'] }, sel: 'pose', schema: poseDeDecorSchema, portee: 'worldMap', logique: true, nom: nomDuMotifPose, champs: () => [['motif'], ['lieu']] },
   etendue: { acces: { document: 'carte', collection: ['decor.zones', 'regions.plan.decor.zones'] }, sel: 'etendue', schema: zoneDeDecorSchema, portee: 'worldMap', logique: true, nom: nomDuMotifPose, champs: (zone) => [['motif'], ...(NATURE_DES_MOTIFS[zone.motif] === 'seme' ? [['densite']] : []), ['milieu'], ['provenanceDuMilieu'], ['lieu']] },
   trace: { acces: { document: 'carte', collection: ['decor.traces', 'regions.plan.decor.traces'] }, sel: 'trace', schema: traceDeDecorSchema, portee: 'worldMap', logique: true, nom: nomDuMotifPose, champs: () => [['motif'], ['largeur'], ['lieu']] },

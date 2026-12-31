@@ -21,7 +21,7 @@ import { estMagieDuChaos } from './combatFeatures/dispatch';
 import { isPrayerFamily } from './combatFeatures/types';
 import { auDomaineDuLancement } from './grimoire';
 import { conditionLockCtx } from './actorView';
-import { evalCondition } from './flowCore';
+import { evalCondition, type FaitsDuLieu } from './flowCore';
 import { findSaturationLevelById, findArcanePhenomenonById, findArcaneTableById } from '../data/schemas/catalogue/arcanePhenomena';
 import type { CastingNumberMod } from './castingNumber';
 import type { PorteurDeChiffres } from './contrecoup';
@@ -36,6 +36,7 @@ import type {
 import { campaignStart, daysPerYear, enPleineLune, MINUTES_PER_DAY } from './clock';
 import { findTableEntry } from './tables';
 import { t } from '../i18n';
+import { garanti } from '../lib/garanti';
 
 export type { PhenomenonTest };
 
@@ -122,6 +123,13 @@ export const foisDeLInvocation = (ids: readonly string[], traits: readonly { id:
     const double = findArcanePhenomenonById(id, cat)?.doubleLesInvocationsDe;
     return double && traits?.some((x) => x.id === double.id);
   }) ? 2 : 1);
+
+/** `foisDeLInvocation` aux faits `lieu` du corps qui appelle : ses phénomènes posés en jeu, et ceux que leur règle ouvre. */
+export function foisDeLInvocationAuLieu(lieu: FaitsDuLieu | undefined, traits: readonly { id: string }[] | undefined, cat: Catalogue): number {
+  const poses = lieu?.phenomenes(undefined, true) ?? [];
+  const ouvert = (id: string): boolean => poses.includes(id) || ouvertParSaRegle(garanti(findArcanePhenomenonById(id, cat), id, 'phénomène du lieu'), cat);
+  return foisDeLInvocation((lieu?.phenomenes() ?? []).filter(ouvert), traits, cat);
+}
 
 /** Un phénomène du lieu est-il une Influence malveillante pour qui y incante ? VDM 87 l.18, l.63, l.75 ; LDB 46 l.92 */
 export const influenceMalveillanteDuLieu = (env: MagicEnvironment, cat: Catalogue): boolean =>

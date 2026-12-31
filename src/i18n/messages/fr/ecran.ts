@@ -1365,7 +1365,6 @@ export const ecran = {
   'ecran.editeur.logique.lieu': 'Lieux ({n})',
   'ecran.editeur.logique.lieu.choisir': 'Lieu',
   'ecran.editeur.logique.lieu.ajouter': 'Ajouter un lieu',
-  'ecran.editeur.logique.route.nom': '{de} – {vers}',
   'ecran.editeur.logique.route': 'Routes ({n})',
   'ecran.editeur.logique.route.choisir': 'Route',
   'ecran.editeur.logique.route.avec': 'Relier à {avec}',
