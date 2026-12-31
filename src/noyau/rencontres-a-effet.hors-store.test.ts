@@ -24,14 +24,14 @@ import { garanti } from '../lib/garanti';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { creditBourse } from './bourseFlow';
-import { avanceEtapeCascade } from './cascade.testkit';
+import { avanceEtapeCascade, renonceApres } from './cascade.testkit';
 import { emptyScene } from './monde/scene';
 import type { WorldMap } from './worldMap';
 
 const [DEPART, ARRIVEE, REGION] = [lieuDeTest('depart'), lieuDeTest('arrivee'), regionDeTest('pays')];
 const BOURSE = 5000;
 /** Les Rounds au bout desquels le groupe renonce à ce qui lui résiste. */
-const ESSAIS = 20;
+const ESSAIS = 5;
 /** Une table de rencontre de fixture que nul profil ne tire. */
 const [RENVOI, AU_CHOIX] = ['renvoi-de-fixture', 'choix-de-fixture'].map((id) => idDeFixtureSousCatalogue('table', id, undefined, catalogueDeTest({})));
 let banc: Banc;
@@ -95,9 +95,8 @@ function voyager({ catalogue, puis, groupe = [heros('anna'), heros('bert')], km 
   get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
   for (let i = 0; i < 300 && (get().travelPlan || get().pendingCascade); i++) {
     if (puis && (get().travelPlan?.etapesOuvertes ?? 0) > 1 && get().catalogue !== puis) banc.recomposer(puis);
-    const etape = get().pendingCascade?.participants[get().pendingCascade!.cursor];
-    if (etape?.annulable && Number(/-(\d+)$/.exec(etape.id)?.[1]) > ESSAIS) get().jetAnnuler('cascade');
-    else if (get().pendingCascade) {
+    if (renonceApres(get, ESSAIS)) continue;
+    if (get().pendingCascade) {
       avanceEtapeCascade(get, (e) => (e.table || e.de ? undefined : de), (e) => {
         const cles = (e.options ?? []).map((o) => o.key);
         choix.push(cles.join('|'));

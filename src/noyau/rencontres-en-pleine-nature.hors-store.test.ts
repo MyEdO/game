@@ -4,7 +4,7 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { avanceEtapeCascade, naitreDOffice, type ChoisitCle, type PoseDe } from './cascade.testkit';
+import { avanceEtapeCascade, naitreDOffice, renonceApres, type ChoisitCle, type PoseDe } from './cascade.testkit';
 import { BETE_DE_FIXTURE, livreDeLaBete } from './betesDeFixture.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -34,6 +34,8 @@ import { carteEcrite, type WorldMap } from './worldMap';
 const TERRAINS = { 'rencontres-en-pays-decouvert': 'prairie', 'rencontres-en-montagne': 'montagne', 'rencontres-en-foret-profonde': 'foret', 'rencontres-en-marais': 'marais' } as const;
 type TableDuLivre = keyof typeof TERRAINS;
 const maison = { maison: 'Banc de la pleine nature.' };
+/** Les Rounds au bout desquels le groupe renonce à ce qui lui résiste. */
+const ESSAIS = 10;
 
 let banc: Banc;
 let cat: Catalogue;
@@ -73,7 +75,7 @@ let seule: Possession | undefined;
 /** Un jour de marche sur le terrain de la table `table`, dont le dé du jour tombe à `duJour` et la table à `rangeeDuJour` ; chaque
  *  dé du monde à la suite de `nus`, ceux des `tables` nommées à leur suite, chaque Test au d100 `d100` (par héros s'il en est
  *  une liste), chaque choix à la première des `cle` qu'il offre, ou à celle qu'elle rend, jusqu'à l'étape
- *  qu'`arret` retient. Rend les tables tirées. */
+ *  qu'`arret` retient, ce qui résiste à `ESSAIS` Rounds abandonné. Rend les tables tirées. */
 function jouerLeJour(table: TableDuLivre, rangeeDuJour: number, { duJour = 8, d100 = 100, cle = 'non', nus = [], tables = {}, arret = () => false }: { duJour?: number; d100?: number | Record<string, number>; cle?: string | string[] | ChoisitCle; nus?: number[]; tables?: Record<string, number | number[]>; arret?: (etape: CascadeStep) => boolean } = {}) {
   banc.setState({ party: groupe(sansMetal ? 'baton-de-combat' : 'dague'), possessions: [], gameTime: campaignStart(), travelPlan: null, pendingCascade: null, journal: [] });
   get().chargerLeProjet({
@@ -94,7 +96,7 @@ function jouerLeJour(table: TableDuLivre, rangeeDuJour: number, { duJour = 8, d1
   };
   const enCours = () => get().pendingCascade?.participants[get().pendingCascade!.cursor];
   const choisir: ChoisitCle = typeof cle === 'function' ? cle : (etape) => [cle].flat().find((c) => etape.options?.some((o) => o.key === c));
-  for (let i = 0; i < 400 && enCours() && !arret(enCours()!); i++) avanceEtapeCascade(get, poser, choisir);
+  for (let i = 0; i < 400 && enCours() && !arret(enCours()!); i++) if (!renonceApres(get, ESSAIS)) avanceEtapeCascade(get, poser, choisir);
   return tirees;
 }
 /** Les rangées tirées, dans l'ordre du journal. */
