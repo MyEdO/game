@@ -6,12 +6,6 @@ import { dossierDe, estProjet, zoneDe } from '../guards/lib/couches.mjs'
 import { TETE_DE_LA_SUITE } from './partition.mjs'
 import { TOOLCHAIN } from './perimetreDerivation.mjs'
 
-/** Ce qui bâtit une maison et la juge. */
-const BATI = ['src/noyau/monde/', 'src/geometry/', 'src/scenes/villes/', 'src/data/buildings.json', 'src/data/props.json', 'src/data/structures.json']
-
-/** Les villes elles-mêmes : ce qui bâtit une maison se juge à la seule première part des secteurs. */
-const VILLES = ['src/scenes/villes/']
-
 /** Ce qui décide des champs d'un formulaire d'édition et de leur écriture. */
 const FORMULAIRE = ['src/data/schemas/', 'src/noyau/codex/', 'src/noyau/edition/', 'src/hote/elements', 'src/hote/formulaire', 'src/formulaireJoue', 'scripts/guards/lib/editabilite']
 
@@ -28,14 +22,6 @@ export const SUJETS = Object.freeze({
   'hotes/godot/asset/tenue.hors-store.test.ts': ['hotes/godot/asset/', 'src/data/presets-de-personnage', 'src/data/schemas/', 'scripts/personnage-3d/'],
   'hotes/texte/serveur.hors-store.test.ts': ['hotes/texte/', 'scripts/hote-texte'],
   'scripts/personnage-3d/base/sources.test.ts': ['scripts/personnage-3d/', 'hotes/godot/asset/'],
-  'src/scenes/villes/interieurs-1.test.ts': BATI,
-  'src/scenes/villes/interieurs-2.test.ts': VILLES,
-  'src/scenes/villes/interieurs-3.test.ts': VILLES,
-  'src/scenes/villes/interieurs-4.test.ts': VILLES,
-  'src/scenes/villes/interieurs-5.test.ts': VILLES,
-  'src/scenes/villes/interieurs-6.test.ts': VILLES,
-  'src/scenes/villes/interieurs-7.test.ts': VILLES,
-  'src/scenes/villes/interieurs-8.test.ts': VILLES,
   'projets/ubersreik/suites/visite.test.ts': ['projets/ubersreik/', 'hotes/immersion/', 'hotes/pions/immersion'],
 })
 

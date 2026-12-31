@@ -7,7 +7,8 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refKey } from './careerSlots';
 import type { OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
-import { donsRetenus, lecteurDePassifsDeQualite, qualitesQuiServent, type PorteurDObjets } from './pieceDArmure';
+import { lecteurDePassifsDeQualite } from './lecteursDeQualites';
+import { donsRetenus, qualitesQuiServent, type PorteurDObjets } from './pieceDArmure';
 import {
   passifsDeLaFiche,
   passifsDeLInstance,

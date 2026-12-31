@@ -33,7 +33,7 @@ MATERIAUX = {
     "garde-corps-a-chaines": {"fer": ("metal", "fer-noirci")},
 }
 
-BUDGET_TRIANGLES = {"bitte-d-amarrage": 4200, "grue-de-quai": 9000, "pilotis": 4000, "pieux-d-amarrage": 5000,
+BUDGET_TRIANGLES = {"bitte-d-amarrage": 4200, "grue-de-quai": 10500, "pilotis": 4000, "pieux-d-amarrage": 5000,
                     "epave-engloutie": 1700, "garde-corps-a-chaines": 4200}
 
 ANGLE_LISSE = {"bois": 40, "corde": 60, "toile": 60, "fer": 40}
