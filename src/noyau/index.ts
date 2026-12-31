@@ -1033,7 +1033,18 @@ export { refusDuPort } from './portFlow';
 export { offresDuLot } from './etalLotFlow';
 export { refusDuMarche } from './landMarketFlow';
 export { activitesDeLaBete } from '../engine/traits/dispatch';
-export { arriveLieutenant, chefDeBande, horsDesRangs, lieutenantsDe, peutCommander, porteursDuPot, rangsDeLaBande, sansCommandement, tientSaBourse, type RangDuMembre } from './lieutenants';
+export {
+  arriveLieutenant,
+  chefDeBande,
+  horsDesRangs,
+  lieutenantsDe,
+  peutCommander,
+  porteursDuPot,
+  rangsDeLaBande,
+  sansCommandement,
+  tientSaBourse,
+  type RangDuMembre,
+} from './lieutenants';
 export { bandesCroisees, litLaReponse, type PresenceAuCroisement } from './croisement';
 export { refusDeNommer, refusDeRevoquer } from './lieutenantsFlow';
 export { casesDuDeploiement, combattantsAPlacer } from './deploiement';

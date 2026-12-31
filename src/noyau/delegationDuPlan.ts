@@ -13,7 +13,16 @@ import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { IdDeMembre } from './designations';
-import { niveauxAEquiper, objetsManquants, offreDAchat, planDe, suivreLePlan, type CanalDAchat, type RepriseDuPlan, type SelectionDuJeu } from './monde/planDuNiveau';
+import {
+  niveauxAEquiper,
+  objetsManquants,
+  offreDAchat,
+  planDe,
+  suivreLePlan,
+  type CanalDAchat,
+  type RepriseDuPlan,
+  type SelectionDuJeu,
+} from './monde/planDuNiveau';
 import type { Cloture } from './pendings/cloture';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { gabaritDObjet } from '../engine/items/gabarit';

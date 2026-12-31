@@ -27,7 +27,7 @@ Tout le travail est dans cette branche ; rien d'utile n'est resté sur une machi
 
 ## 2. Coder le plan, version 2 (maquette acceptée : elle fait foi)
 
-Images : `maquettes/1-progression.jpg`, `2-achats.jpg`, `3-besoins-de-la-bande.jpg`, `4-telephone.jpg`. Leur code (HTML et CSS, classes `.q-*`, `.pl-*` à reprendre en `gs-*`) : `maquettes/maq-plan-page.js`.
+Images : `maquettes/1-progression.jpg`, `2-achats.jpg`, `3-besoins-de-la-bande.jpg`, `4-telephone.jpg`. Leur code (HTML et CSS, classes `.q-*`, `.pl-*` à reprendre en `gs-*`) : `maquettes/maq-plan-page.js.txt`.
 Accord de Clément, 31/12 9 h 34 UTC : « Pourquoi pas, au pire on reviendra dessus plus tard ». Ses deux reproches à la version 1 : ne pas mélanger argent et expérience, et nommer le quartier plutôt que l'échoppe.
 
 1. **Onglet Progression : l'expérience seule.** En tête, chevrons et nom du rang, barre segmentée (une case par augmentation du rang, faites en or), chevrons et nom du rang suivant en pâle. Dessous, les PX à gauche, « Conseillé / Tout » à droite. Deux colonnes d'étapes numérotées dans l'ordre conseillé, nom et coût, pâles quand les PX ne suffisent plus ; dernière case : le rang suivant, son coût, sablier « 1 ». Panneau de droite : la chose, sa nature, son texte, « Apprendre, 100 PX ». « Tout » garde la liste complète actuelle.
@@ -89,7 +89,7 @@ Où brancher :
 
 ## 6. Outils
 
-`sondes/` : scripts `npx tsx`, écrits pour un arbre posé en `/tmp/wt-r` (chemins à remplacer).
+`sondes/` : scripts `npx tsx` (retirer le `.txt`), écrits pour un arbre posé en `/tmp/wt-r` (chemins à remplacer).
 `duels.mts <graine> <sortie.jsonl> [factions]` (25 à 50 s par duel), lu par `lire-duels.py` et `stat.py` ; `camp.sh <graine> <semaines>` joue une campagne entière, lue par `lire-camp.py` et `morts.py` ; `ang.mts <semaines>` montre les ordres et montées de l'IA ; `vend.mts [faction]` les besoins et prix ; `so2.mts` les soigneurs ; `verifr.mts` relit composition, projet et jeu.
 
 Pièges : `npm run gen` échoue (code 79) si une source change pendant qu'il tourne ; typecheck (6 Go) et vitest jamais ensemble sur 16 Go ; après `faireRapporter` dans un essai, jouer les fenêtres de dé par `jouerLesGestesAttendus`.

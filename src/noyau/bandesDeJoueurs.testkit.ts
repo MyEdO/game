@@ -8,7 +8,7 @@ import type { Set } from './flowTypes';
 import type { Partie } from './partie';
 import { bandesDesJoueurs } from './sieges';
 import { rapporterLeLieu } from './tourDeCampagne/deroule';
-import type { IdDeLieu } from '../lib/idDeLieu';
+import { idDeLieuSchema } from '../data/schemas/grammaire/lieu';
 
 type EtatLu = Pick<Partie, 'etat'>;
 const TUER: Flow = { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'kill' }] } };
@@ -23,7 +23,7 @@ function brancher({ etat }: EtatLu) {
 /** Change à la partie `partie` ce que rend `changer`, que son prochain geste relit. */
 export const changer = (partie: EtatLu, patch: Parameters<Set>[0]): void => brancher(partie).set(patch);
 /** Joue ce que le lieu `lieu` rapporte à qui le tient (`rapporterLeLieu`) à la partie `partie`. */
-export const faireRapporter = (partie: EtatLu, lieu: string): void => { const { get, set } = brancher(partie); rapporterLeLieu(get, set, lieu as IdDeLieu); };
+export const faireRapporter = (partie: EtatLu, lieu: string): void => { const { get, set } = brancher(partie); rapporterLeLieu(get, set, idDeLieuSchema.parse(lieu)); };
 /** Réduit les compagnies de la partie `partie` à celle du groupe, celles qui recrutent, celles des factions `factions` et la garde du lieu `garde`,
  *  la faction `rivale` hors de la carte, et retire du tour les ordres et trajets des autres : chaque semaine y jouerait sinon les batailles de toutes les bandes de l'IA. */
 export const neGarderQue = (partie: EtatLu, { factions, garde, rivale }: { factions: readonly string[]; garde: string; rivale: string }): void => changer(partie, (s) => {

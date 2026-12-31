@@ -22,11 +22,19 @@ import { mutationFranchitLesLimites } from './corruptionFlow';
 import { candidatsOfferts, type HerosEngage } from './creation/engagement';
 import type { IdDeProfil } from './designations';
 import type { Jeu } from './etat';
-import type { Get, Set } from './flowTypes';
+import type { Get, Set as Poser } from './flowTypes';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import { ecrireActeur } from './monde/combatants';
 import { decidingSeat } from './netOwnership';
-import { changerDeCompagnie, compositionRefusee, creerLaCompagnie, laisserPartirLeHeros, refusComposition, refusDeComposerLeHeros, renvoyerLeHeros } from './partyFlow';
+import {
+  changerDeCompagnie,
+  compositionRefusee,
+  creerLaCompagnie,
+  laisserPartirLeHeros,
+  refusComposition,
+  refusDeComposerLeHeros,
+  renvoyerLeHeros,
+} from './partyFlow';
 import { WORLD_STEP_OWNER } from './pendings/cascade';
 import { engagerLEffectifDeDepart, engagerLaRecrue } from './piloteDesCompagnies';
 import { refusDeLaRecrue, type PlacesDuProfil, type ProfilDeCompagnie, type RecrueDuProfil } from './profilsDeCompagnie';
@@ -79,7 +87,7 @@ function recruesPourLeGroupe(s: EtatDesPlacesPrises & Pick<Jeu, 'personnagesTenu
   const cat = catalogueDu(s);
   const admise = (r: RecrueDuProfil<Livre>) => refusDeLaRecrue(r, cat, compagnieParId(s, s.compagnieDuGroupe)?.faction) === null;
   if (!p.recrues.some(admise)) return { refus: { motif: 'recruesNonAdmises' } };
-  const pris = new globalThis.Set<string>([...nommesPlaces(herosPlaces(s), cat), ...s.personnagesTenus]);
+  const pris = new Set<string>([...nommesPlaces(herosPlaces(s), cat), ...s.personnagesTenus]);
   const prise = (r: RecrueDuProfil<Livre>) => 'fiche' in r && pris.has(r.fiche.ref);
   const offertes = p.places ? recruesOuvertes(s, p, cat).flatMap((o) => (o.archetypes.length ? o.recrue : []))
     : recruesDeRenfort(s, s.compagnieDuGroupe, p, vivantsDe(s, s.compagnieDuGroupe).filter((h) => h.gages), cat).filter((r) => admise(r) && !prise(r));
@@ -110,7 +118,7 @@ export function refusDOffrirDesRecrues(s: EtatDeLOffre, profil: IdDeProfil): Rai
  *  `engagerLEffectifDeDepart`) : des candidats
  *  (`Compagnie.candidats`) réunis sous le nom `label`, sans faction, pilotage ni richesse de départ, que le groupe engage à
  *  gages (`candidatsOfferts`) ; rien sous `refusDOffrirDesRecrues`. L'Effet `offrirDesRecrues`. MyEdO/game#5215 */
-export function offrirDesRecrues(get: Get, set: Set, profil: IdDeProfil, label: string): void {
+export function offrirDesRecrues(get: Get, set: Poser, profil: IdDeProfil, label: string): void {
   const offre = offreDeRecrues(get(), profil);
   if ('refus' in offre) return;
   creerLaCompagnie(get, set, label, undefined, { sansRichesseDeDepart: true });
@@ -125,7 +133,7 @@ export function offrirDesRecrues(get: Get, set: Set, profil: IdDeProfil, label: 
 /** Complète l'offre d'une bande libre au lieu du groupe (`Compagnie.offre`) : de chaque métier, un inconnu sous chaque archétype qui a une place
  *  (`recruesOuvertes`), la même personne sous l'arme de chacun, aux mêmes dés (`seedBattleRng`) ; quand l'un s'est engagé, le suivant se présente, et d'un métier complet tous s'en
  *  vont, ceux qui ont déjà servi (`OptionsDeRecrutement.aServi`) compris. MyEdO/game#5215 */
-function completerLOffre(get: Get, set: Set): void {
+function completerLOffre(get: Get, set: Poser): void {
   const lieu = positionDuGroupe(get())?.lieu;
   const c = get().compagnies.find((x) => x.offre !== undefined && lieu !== undefined && x.position?.lieu === lieu);
   if (!c) return;
@@ -147,7 +155,7 @@ export interface HommePrete { recrue: RecrueDuProfil<Livre>; engagement: HerosEn
 
 /** Parmi les candidats présentés au groupe à son lieu (`offrirDesRecrues`), rend à chacun des `pretes` la place de la recrue de son profil : le
  *  vivant s'y présente, dans une liste close à la place de l'inconnu, sans prime à payer (`OptionsDeRecrutement.aServi`), le mort n'y laisse personne ; rien sans candidats. MyEdO/game#5215 */
-export function rappelerLesPretes(get: Get, set: Set, pretes: readonly HommePrete[]): void {
+export function rappelerLesPretes(get: Get, set: Poser, pretes: readonly HommePrete[]): void {
   const lieu = positionDuGroupe(get())?.lieu;
   const candidats = get().compagnies.find((c) => c.candidats && lieu !== undefined && c.position?.lieu === lieu);
   if (!candidats) return;
@@ -172,7 +180,7 @@ export function refusDeLaMutation(s: Parameters<typeof candidatsOfferts>[0] & Pa
 }
 
 /** Donne à la recrue `herosId` la mutation `id`, ou la lui reprend, sous `refusDeLaMutation`. MyEdO/game#5215 */
-function changerLaMutation(get: Get, set: Set, herosId: string, id: string): void {
+function changerLaMutation(get: Get, set: Poser, herosId: string, id: string): void {
   if (compositionRefusee(get, set, refusDeLaMutation(get(), herosId, id))) return;
   const { catalogue: cat } = get();
   set((s) => ecrireActeur(s, [herosId], (avant) => {
@@ -184,7 +192,7 @@ function changerLaMutation(get: Get, set: Set, herosId: string, id: string): voi
 }
 
 /** Les gestes qui font ou défont une place dans la bande du groupe, l'offre complétée derrière eux. MyEdO/game#5215 */
-export function creerActionsDeLOffre(get: Get, set: Set) {
+export function creerActionsDeLOffre(get: Get, set: Poser) {
   return {
     changerLaMutation: (herosPlaceId, mutation) => changerLaMutation(get, set, herosPlaceId, mutation),
     changerDeCompagnie: (herosPlaceId, compagnie, options) => { changerDeCompagnie(get, set, herosPlaceId, compagnie, options); completerLOffre(get, set); },

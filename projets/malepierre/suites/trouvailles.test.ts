@@ -16,7 +16,20 @@ import { composerLeJeu } from '../../../src/hote/catalogue';
 import { auSiege } from '../../../src/hote/geste.testkit';
 import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import { choisirSansJoueur, jouerLesGestesAttendus } from '../../../src/hote/rencontre';
-import { auCoffre, candidatsOfferts, compagnieParId, contratDeLEngage, entreeDe, flowFromEffects, lieuEnVue, membresDeLaCompagnieDuGroupe, placeDuHeros, toBrass, type Combatant, type Jeu } from '../../../src/noyau';
+import {
+  auCoffre,
+  candidatsOfferts,
+  compagnieParId,
+  contratDeLEngage,
+  entreeDe,
+  flowFromEffects,
+  lieuEnVue,
+  membresDeLaCompagnieDuGroupe,
+  placeDuHeros,
+  toBrass,
+  type Combatant,
+  type Jeu,
+} from '../../../src/noyau';
 import { changer } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import { ouvrirLaMutationDEntreeDeNiveau } from '../../../src/noyau/corruptionFlow';
 import { prendreUneMonture } from '../../../src/noyau/delegationDuPlan';

@@ -7,7 +7,18 @@ import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
 import { fromBrass } from '../../../src/engine/money';
 import { rationCount } from '../../../src/engine/provisions';
 import { augmentationsDe, testValue } from '../../../src/engine/skills';
-import { campEnVue, catalogueDu, entreeDe, exporterLaSauvegarde, flowFromEffects, lireSave, mondeEnVue, toBrass, totalDesBourses, type SaveGame } from '../../../src/noyau';
+import {
+  campEnVue,
+  catalogueDu,
+  entreeDe,
+  exporterLaSauvegarde,
+  flowFromEffects,
+  lireSave,
+  mondeEnVue,
+  toBrass,
+  totalDesBourses,
+  type SaveGame,
+} from '../../../src/noyau';
 import { changer, faireRapporter } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import { prixDesExemplaires } from '../../../src/noyau/coursDesBiens';
 import { coutDeLaSemaine } from '../../../src/noyau/gages';
