@@ -467,7 +467,8 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
 
 /** Ce que dure à l'écran ce que la visite annonce. */
 const ANNONCE_MS = 6000;
-function explorer(page: HTMLElement, visite: Visite, retour: () => void) {
+/** Ouvre `visite` dans `page` ; `retour` dit qu'elle s'est refermée. */
+export function explorer(page: HTMLElement, visite: Visite, retour: () => void) {
   const dessins = dessinsSansPartie();
   const retourVers = visite.groupe ? 'au groupe' : 'à la carte';
   const section = document.createElement('section');
@@ -499,7 +500,7 @@ function explorer(page: HTMLElement, visite: Visite, retour: () => void) {
   barre.addEventListener('click', (e) => { if ((e.target as Element).closest('[data-retour-carte]')) fermer(); }, { signal });
   barre.querySelector<HTMLElement>('[data-retour-carte]')!.focus();
   addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || e.repeat || section.hidden) return;
+    if (e.key !== 'Escape' || e.repeat || e.defaultPrevented || section.hidden) return;
     if (document.pointerLockElement) document.exitPointerLock();
     else fermer();
   }, { signal });
