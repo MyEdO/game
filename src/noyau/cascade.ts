@@ -1299,12 +1299,14 @@ export function annoterEtapeDeLaFenetre(id: string, meta: CascadeStepMeta): bool
 }
 
 /** CONFIE `suite` à la séquence dont une étape est en cours de validation, si c'est celle du slot, ou si le slot est
- *  libre et qu'aucune séquence n'a été parquée depuis (#5904) : elle entre aux bornes de la fenêtre (`apresSequence`), que le pilote fusionne à SON écriture du slot
+ *  libre et qu'aucune AUTRE séquence n'a été parquée depuis (#5904) : elle entre aux bornes de la fenêtre (`apresSequence`), que le pilote fusionne à SON écriture du slot
  *  — une écriture au store serait écrasée par lui. Rend `false` hors fenêtre, ou quand une autre
  *  séquence tient la main, au slot ou parquée pendant cette application, auquel cas l'appelant passe par le store. */
 export function confierALaSequenceDeLaFenetre({ pendingCascade: slot, suspendedCascades }: Pick<Jeu, 'pendingCascade' | 'suspendedCascades'>, suite: Suite): boolean {
   const f = fenetreInsertion;
-  if (!f || (slot ? fenetrePour(slot, slot.purpose) !== f : suspendedCascades.length > f.pile)) return false;
+  if (!f) return false;
+  const parquee = suspendedCascades.slice(f.pile).pop();
+  if (slot ? fenetrePour(slot, slot.purpose) !== f : parquee && !parquee.participants.some((x) => x.id === f.apres)) return false;
   f.bornes = fusionnerLesBornes(f.bornes ?? {}, { apresSequence: suite });
   return true;
 }

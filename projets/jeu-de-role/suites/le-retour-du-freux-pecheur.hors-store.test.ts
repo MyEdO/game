@@ -174,7 +174,7 @@ describe('le Griffon et le Marteau (AU2 12 l.62 à l.124)', () => {
     toucher('fp-lierre');
     p.repondre('attendre');
     expect(p.dialogue()).toBe('fp-une-dame-arrive');
-    p.suivre('sortir', 'masque', 'suite', 'fin', 'poser', 'prix', 'aider', 'fin', 'famille', 'oui');
+    p.suivre('sortir', 'nommer', 'suite', 'fin', 'poser', 'prix', 'aider', 'fin', 'famille', 'oui');
     expect(p.dialogue()).toBe('fp-kisaiya');
     p.suivre('deference', 'fin', 'fin');
     expect(fins()).toEqual(['fp-fin-famille']);
