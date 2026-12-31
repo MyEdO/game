@@ -994,6 +994,9 @@ const ATTENDU = {
     "scripts/test/perimetre.mjs",
     "scripts/test/verrou.mjs",
   ],
+  // #5041, ECRIT_LU (`scripts/gates/toutes.mjs`) : les verdicts verts et le paquet du jugement vont sous
+  // `node_modules/.cache/interieurs-des-villes/` ; `protectionWorktree.mjs` vient du greffon de prose, comme ci-dessous.
+  'villes:interieurs': ['scripts/guards/lib/protectionWorktree.mjs', 'scripts/web/interieurs-des-villes.mjs', 'scripts/web/paquet-du-noyau.mjs'],
   // #4929, ECRIT_LU (`scripts/gates/toutes.mjs`) : `construire-une-page.mjs` (#5582) écrit la page et ses feuilles sous `dist/roguelite/`
   // (`ecritFerme`), que git ignore et qu'aucune gate ne lit.
   // +1 le 2026-12-16 (#7000) : `protectionWorktree.mjs` est acquis par le greffon `proseSource` de `construire-une-page.mjs`

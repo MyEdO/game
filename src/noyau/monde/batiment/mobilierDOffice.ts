@@ -3,6 +3,7 @@ import { type Catalogue, entreeDe } from '../../../data/schemas/catalogue/catalo
 import { encombrementDuProp } from '../../../data/schemas/props.types';
 import { type BoiteDuPlan, boiteDe } from '../../../geometry/indexDeBoites';
 import { memoParIdentite } from '../../../lib/memoParIdentite';
+import { tableTotale } from '../../../lib/tableTotale';
 import { combleHabitable } from '../bati/combleHabitable';
 import type { BatiDUnMorceau } from '../bati/atelierDuMonde';
 import type { Scene } from '../scene';
@@ -13,7 +14,7 @@ import { MEUBLES_D_OFFICE, trainDOffice } from './trainsDeVie';
 /** Jusqu'où (m), de part et d'autre d'une porte de la rue, aucun meuble ne se pose. */
 const DEVANT_LA_PORTE_M = 0.6;
 
-const gabaritsDe = (ids: readonly string[], cat: Catalogue): Gabarits => Object.fromEntries(ids.map((id) => [id, encombrementDuProp(entreeDe('props', id, cat)!)]));
+const gabaritsDe = (ids: readonly string[], cat: Catalogue): Gabarits => tableTotale(ids, (id) => encombrementDuProp(entreeDe('props', id, cat)!));
 /** Les gabarits de `MEUBLES_D_OFFICE`. */
 export const gabaritsDOffice = memoParIdentite((cat: Catalogue): Gabarits => gabaritsDe([...MEUBLES_D_OFFICE], cat));
 /** Ceux des meubles sans conduit : une maison que personne n'a décrite a déjà son âtre et sa cheminée. */

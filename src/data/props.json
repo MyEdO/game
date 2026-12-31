@@ -45239,7 +45239,7 @@
             "hM": 0.8
           },
           "size": {
-            "xM": 0.56,
+            "xM": 0.64,
             "yM": 2.1,
             "hM": 1.6
           },
@@ -45253,7 +45253,7 @@
             "hM": 0.8
           },
           "size": {
-            "xM": 0.56,
+            "xM": 0.64,
             "yM": 2.1,
             "hM": 1.6
           },
@@ -61368,6 +61368,12 @@
     "label": "Autel du Seigneur de la Peste",
     "searchable": true,
     "solid": true,
+    "light": {
+      "radiusM": 10,
+      "tone": {
+        "id": "chandelle"
+      }
+    },
     "volume": {
       "capIdentite": "S",
       "primitives": [
@@ -61384,8 +61390,29 @@
             "hM": 1.56
           },
           "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.06,
+            "hM": 0.87
+          },
+          "size": {
+            "xM": 0.76,
+            "yM": 0.24,
+            "hM": 0.22
+          },
+          "material": "braises",
+          "emet": true
         }
       ]
+    },
+    "maison": "rayon maison : l’autel PORTE des bougies — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m), le canon ne chiffrant pas le nombre de mèches",
+    "source": {
+      "book": "livre-de-base",
+      "page": 308,
+      "note": "LDB 74 l.43 « Bougie »"
     }
   },
   {
@@ -61442,6 +61469,12 @@
     "type": "props",
     "label": "Autel de Katya",
     "solid": true,
+    "light": {
+      "radiusM": 10,
+      "tone": {
+        "id": "chandelle"
+      }
+    },
     "volume": {
       "capIdentite": "S",
       "primitives": [
@@ -61458,8 +61491,29 @@
             "hM": 2.28
           },
           "material": "albatre"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.07,
+            "yM": 0.33,
+            "hM": 1.09
+          },
+          "size": {
+            "xM": 0.9,
+            "yM": 0.14,
+            "hM": 0.14
+          },
+          "material": "braises",
+          "emet": true
         }
       ]
+    },
+    "maison": "rayon maison : l’autel PORTE des bougies — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m), le canon ne chiffrant pas le nombre de mèches",
+    "source": {
+      "book": "livre-de-base",
+      "page": 308,
+      "note": "LDB 74 l.43 « Bougie »"
     }
   },
   {
@@ -61541,6 +61595,12 @@
     "type": "props",
     "label": "Console de l’accueil",
     "solid": true,
+    "light": {
+      "radiusM": 10,
+      "tone": {
+        "id": "chandelle"
+      }
+    },
     "volume": {
       "capIdentite": "S",
       "primitives": [
@@ -61557,8 +61617,29 @@
             "hM": 1.36
           },
           "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.15,
+            "yM": 0.08,
+            "hM": 1.19
+          },
+          "size": {
+            "xM": 1.26,
+            "yM": 0.12,
+            "hM": 0.1
+          },
+          "material": "braises",
+          "emet": true
         }
       ]
+    },
+    "maison": "rayon maison : la console PORTE des bougies — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m), le canon ne chiffrant pas le nombre de mèches",
+    "source": {
+      "book": "livre-de-base",
+      "page": 308,
+      "note": "LDB 74 l.43 « Bougie »"
     }
   },
   {
@@ -61789,6 +61870,12 @@
     "type": "props",
     "label": "Autel de Morr",
     "solid": true,
+    "light": {
+      "radiusM": 10,
+      "tone": {
+        "id": "chandelle"
+      }
+    },
     "volume": {
       "capIdentite": "S",
       "primitives": [
@@ -61805,8 +61892,29 @@
             "hM": 2.36
           },
           "material": "pierre-atre"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.01,
+            "yM": 0.11,
+            "hM": 1.14
+          },
+          "size": {
+            "xM": 1.26,
+            "yM": 0.26,
+            "hM": 0.16
+          },
+          "material": "braises",
+          "emet": true
         }
       ]
+    },
+    "maison": "rayon maison : l’autel PORTE des bougies — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m), le canon ne chiffrant pas le nombre de mèches",
+    "source": {
+      "book": "livre-de-base",
+      "page": 308,
+      "note": "LDB 74 l.43 « Bougie »"
     }
   },
   {
@@ -61838,6 +61946,12 @@
     "type": "props",
     "label": "Corps sous son linceul",
     "solid": true,
+    "light": {
+      "radiusM": 10,
+      "tone": {
+        "id": "chandelle"
+      }
+    },
     "volume": {
       "capIdentite": "S",
       "primitives": [
@@ -61854,8 +61968,29 @@
             "hM": 1.1
           },
           "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.96,
+            "yM": 0,
+            "hM": 0.97
+          },
+          "size": {
+            "xM": 0.04,
+            "yM": 0.04,
+            "hM": 0.06
+          },
+          "material": "braises",
+          "emet": true
         }
       ]
+    },
+    "maison": "rayon maison : des bougies veillent le corps — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m), le canon ne chiffrant pas le nombre de mèches",
+    "source": {
+      "book": "livre-de-base",
+      "page": 308,
+      "note": "LDB 74 l.43 « Bougie »"
     }
   },
   {
@@ -63173,6 +63308,13 @@
     "type": "props",
     "label": "Four de potier",
     "solid": true,
+    "light": {
+      "radiusM": 10,
+      "tone": {
+        "id": "flamme"
+      },
+      "feu": true
+    },
     "volume": {
       "capIdentite": "S",
       "primitives": [
@@ -63189,8 +63331,29 @@
             "hM": 1.64
           },
           "material": "brique"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.01,
+            "yM": 0.62,
+            "hM": 0.53
+          },
+          "size": {
+            "xM": 0.26,
+            "yM": 0.08,
+            "hM": 0.18
+          },
+          "material": "braises",
+          "emet": true
         }
       ]
+    },
+    "maison": "rayon maison : aucun folio ne chiffre un four — même étalon que la cheminée intérieure (bougie, LDB 74 l.43 : 10 m), c’est le même foyer",
+    "source": {
+      "book": "livre-de-base",
+      "page": 308,
+      "note": "LDB 74 l.43 « Bougie »"
     }
   },
   {
@@ -63198,6 +63361,13 @@
     "type": "props",
     "label": "Cuve de teinturier",
     "solid": true,
+    "light": {
+      "radiusM": 10,
+      "tone": {
+        "id": "flamme"
+      },
+      "feu": true
+    },
     "volume": {
       "capIdentite": "S",
       "primitives": [
@@ -63214,8 +63384,29 @@
             "hM": 1.94
           },
           "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.56,
+            "hM": 0.1
+          },
+          "size": {
+            "xM": 0.2,
+            "yM": 0.08,
+            "hM": 0.12
+          },
+          "material": "braises",
+          "emet": true
         }
       ]
+    },
+    "maison": "rayon maison : aucun folio ne chiffre le foyer d’une cuve — même étalon que la cheminée intérieure (bougie, LDB 74 l.43 : 10 m), c’est le même foyer",
+    "source": {
+      "book": "livre-de-base",
+      "page": 308,
+      "note": "LDB 74 l.43 « Bougie »"
     }
   },
   {
