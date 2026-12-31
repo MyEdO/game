@@ -382,6 +382,12 @@ export const TAS_UTILISE = /(\d+) MB heap used/
 /** Le fichier dont Vitest rend le verdict et sa durée en ms, sur la ligne de module du même reporter. */
 export const FICHIER_RENDU = new RegExp(String.raw`[✓❯×↓] (\S+${SUFFIXE_SUITE}) \([^)]*\) (\d+)ms(?: |$)`)
 
+/** La même ligne, d'un fichier sans test en échec. */
+export const FICHIER_VERT = new RegExp(String.raw`^ [✓↓] (\S+${SUFFIXE_SUITE}) \([^)]*\) \d+ms(?: |$)`)
+
+/** Le compte des erreurs qu'aucun test ne porte, au bilan de Vitest : rejet non rattrapé, worker perdu. */
+export const ERREURS_HORS_D_UN_TEST = /^\s*Errors\s+\d+ error/
+
 /** Silence de Vitest, en ms, au-delà duquel une partie de la suite s'arrête en nommant ses fichiers sans verdict : le
  *  double du fichier le plus long de `TETE_DE_LA_SUITE`. Paramètre maison (#5041). */
 export const SILENCE_MAX_MS = 600_000
@@ -487,8 +493,8 @@ export function partieDuFichier(chemin, k) {
 
 const parUniteDeCode = (a, b) => (a < b ? -1 : a > b ? 1 : 0)
 
-/** Empreinte d'une liste de chemins TRIÉE : 12 hex de son SHA-1. */
-const empreinteDe = (chemins) => createHash('sha1').update(chemins.join('\n')).digest('hex').slice(0, 12)
+/** Empreinte d'une liste, dans son ordre : 12 hex de son SHA-1. */
+export const empreinteDe = (chemins) => createHash('sha1').update(chemins.join('\n')).digest('hex').slice(0, 12)
 
 /** Tête de la suite : chemin → durée en ms des fichiers mesurés à 3 s ou plus, lignes de module du reporter Vitest des
  *  jobs `suite` de la PR #8114, chacune divisée par la lenteur de sa machine (`jugerLeTravail`).
@@ -553,20 +559,24 @@ const LENTEUR_MAX = 1.75
 
 const enMinutes = (ms) => `${(ms / 60_000).toFixed(1).replace('.', ',')} min`
 
-/** Travail de la suite entière par budget (`budgetDuFichier`), projeté d'une seule partie de `k` : ses fichiers à leur durée
- *  `normales`, ceux de `suite` joués ailleurs à leur durée de `tete`, et les autres, trop courts pour elle, comptés `k` fois. PURE. */
-function travailParBudget(normales, k, suite, tete) {
+/** Travail de la suite entière par budget (`budgetDuFichier`), projeté d'une seule partie : ses fichiers à leur durée
+ *  `normales`, ceux de `suite` joués ailleurs à leur durée de `tete`, et les autres, trop courts pour elle, à la durée moyenne
+ *  des courts que la partie a joués dans toute la suite. PURE. */
+function travailParBudget(normales, suite, tete) {
   const mesures = new Map(normales)
+  const courts = normales.filter(([chemin]) => !tete[chemin])
+  const courtMoyen = courts.reduce((total, [, ms]) => total + ms, 0) / (courts.length || 1)
   const travail = {}
-  const ajouter = (chemin, ms) => { const b = budgetDuFichier(chemin); travail[b] = (travail[b] ?? 0) + ms }
-  for (const [chemin, ms] of mesures) ajouter(chemin, tete[chemin] ? ms : ms * k)
-  for (const chemin of suite) if (tete[chemin] && !mesures.has(chemin)) ajouter(chemin, tete[chemin])
+  for (const chemin of new Set([...suite, ...mesures.keys()])) {
+    const budget = budgetDuFichier(chemin)
+    travail[budget] = (travail[budget] ?? 0) + (mesures.get(chemin) ?? tete[chemin] ?? courtMoyen)
+  }
   return travail
 }
 
-/** Travail d'une partie de `k` de la `suite` : `durees` (chemin → ms) ramenées à la machine de référence par la médiane de
+/** Travail d'une partie de la `suite` : `durees` (chemin → ms) ramenées à la machine de référence par la médiane de
  *  leurs rapports à la tête. `refus` nomme ce qui dépasse et ce qui s'allège. PURE. */
-export function jugerLeTravail(durees, k, suite, tete = TETE_DE_LA_SUITE, budgets = BUDGETS_DE_LA_SUITE) {
+export function jugerLeTravail(durees, suite, tete = TETE_DE_LA_SUITE, budgets = BUDGETS_DE_LA_SUITE) {
   const rapports = Object.entries(durees).filter(([c]) => tete[c]).map(([c, ms]) => ms / tete[c]).sort((a, b) => a - b)
   const lenteur = Math.min(rapports[rapports.length >> 1] ?? LENTEUR_MAX, LENTEUR_MAX)
   const normales = Object.entries(durees).map(([c, ms]) => [c, ms / lenteur]).sort(([a, x], [b, y]) => y - x || parUniteDeCode(a, b))
@@ -575,7 +585,7 @@ export function jugerLeTravail(durees, k, suite, tete = TETE_DE_LA_SUITE, budget
     .map(([c, ms]) => [c, ms, Math.max((tete[c] ?? 0) * DERIVE_MAX, FICHIER_MAX_MS)])
     .filter(([, ms, max]) => ms > max)
     .map(([c, ms, max]) => `${c} : ${enMinutes(ms)}, ${enMinutes(max)} admises. L’alléger ou le découper`)
-  for (const [budget, ms] of Object.entries(travailParBudget(normales, k, suite, tete))) {
+  for (const [budget, ms] of Object.entries(travailParBudget(normales, suite, tete))) {
     const max = (budgets[budget] ?? 0) * 60_000
     const siens = normales.filter(([c]) => budgetDuFichier(c) === budget)
     if (ms > max && siens.length)
