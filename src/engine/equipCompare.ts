@@ -19,13 +19,16 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { qualityRefLabel } from '../data/schemas/catalogue/libelles';
 import { ZONES_D_ARMURE } from './classementDeTrait';
 
+/** Le sens d'un écart entre l'objet porté et l'objet comparé. */
 export type Trend = 'up' | 'down' | 'same';
+/** Une ligne de la comparaison de deux équipements. */
 export interface CompareRow {
   label: string;
   current: string;
   next: string;
   trend: Trend;
 }
+/** La comparaison d'un objet avec ce que le héros porte au même emplacement. */
 export interface EquipComparison {
   slot: 'melee' | 'distance' | 'armor' | 'shield' | 'other';
   /** Nom de l'objet du même emplacement déjà équipé par le héros (null = rien / mains nues). */
@@ -41,6 +44,7 @@ function protection(w: Parameters<typeof resolveQualities>[0], cat: Catalogue): 
   return p && { indice: p.indice, libelle: qualityRefLabel(p.qualite.instance, cat) };
 }
 
+/** Compare `item` à ce que `hero` porte au même emplacement. */
 export function compareEquip(
   item: GabaritDObjet, hero: Combatant, cat: Catalogue = catalogueDuProcessus(),
 ): EquipComparison {

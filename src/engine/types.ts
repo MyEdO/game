@@ -45,10 +45,12 @@ export * from './objetPossede';
 export * from './effetActif';
 export * from './destinDuCombattant';
 
+/** La valeur de chaque Caractéristique. */
 export type Characteristics = Record<CharKey, number>;
 
 export { LOCALISATIONS_DE_COUP, type HitLocation } from './localisations';
 
+/** Le libellé de chaque Localisation. */
 export const HIT_LOCATION_LABELS: Record<HitLocation, PlayerText> = {
   tete: t('hitloc.tete'),
   brasG: t('hitloc.brasG'),
@@ -170,6 +172,7 @@ export type VehicleData = EntreeDe<typeof vehiclesDef>;
  */
 export type StructureData = EntreeDe<typeof structuresDef>;
 
+/** Un Talent d'un personnage, avec ses niveaux et sa spécialisation. */
 export interface TalentInstance {
   /** id STABLE du Talent (langue-indépendant) ; la spec est séparée (plus de libellé concret stocké). */
   talentId: string;
@@ -179,13 +182,16 @@ export interface TalentInstance {
   sortsOfferts?: number;
 }
 
+/** Une couleur désignée par son id et la colonne du tableau où elle se lit. */
 export interface ReferenceDeCouleur {
   id: string;
   colonne: string;
 }
 
+/** Une couleur d'un personnage : prise au tableau, ou écrite librement. */
 export type CouleurDePersonnage = ReferenceDeCouleur | { label: string };
 
+/** La couleur des yeux d'un personnage : une seule, ou deux prises au tableau. */
 export type CouleursDesYeux = readonly [CouleurDePersonnage] | readonly [ReferenceDeCouleur, ReferenceDeCouleur];
 
 /** Détails supplémentaires d'un héros (LDB 05 étape 6 — cosmétique, aucune règle). */
@@ -241,6 +247,7 @@ export interface DispositionConsole {
   connues: string[];
 }
 
+/** Un personnage, une créature, un véhicule ou une structure en jeu. */
 export interface Combatant {
   id: string;
   /** L'id de l'entrée de roster du héros, quand son `id` n'en est pas un (un pré-tiré, un héros de save ou de scénario

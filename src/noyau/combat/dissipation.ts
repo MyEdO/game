@@ -7,7 +7,7 @@ import type { Combatant } from '../../engine/types';
 import { sommeDesModificateursDR } from '../../engine/types';
 import type { ModLine } from '../../engine/combat';
 import { advantageModLine } from '../../engine/modificateursDAttaque';
-import { castPenaltyLine } from '../../engine/canauxDeMagie';
+import { castPenaltyLines } from '../../engine/canauxDeMagie';
 import {
   DIFFICULTE_DU_CONTRE_SORT,
   isDispellableSpell,
@@ -60,7 +60,7 @@ export function isDispellableCast(pc: IncantationEnCours, spell: SpellLike, cat:
 /** Ce que la valeur du Contre-sort de `c` fond hors du Test (`castingValue`) : ses contrecoups à Langue (Magick) et son
  *  Avantage. LDB 46 l.128 */
 const lignesDuContreSort = (cat: Catalogue, voie: VoieDeDissipation) => (c: Combatant): ModLine[] =>
-  [voie(c).skill ? castPenaltyLine(c, 'langue', undefined, cat) : null, advantageModLine(c, cat)].filter((l): l is ModLine => l !== null);
+  [...(voie(c).skill ? castPenaltyLines(c, 'langue', undefined, cat) : []), ...[advantageModLine(c, cat)].filter((l) => l !== null)];
 
 /** Ce que le Sort contré ajoute à la ligne des jeteurs : son Domaine et leurs lignes au DR. */
 export type LigneDuContreSort = Pick<LigneDuGroupe, 'domaine' | 'surLeDR'>;

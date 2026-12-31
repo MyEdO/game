@@ -15,7 +15,9 @@ import { classesDeCarriere } from '../groups';
 import type { GabaritDObjet } from './gabarit';
 import { choisirApparenceDObjet } from './apparence';
 
+/** Le résolveur d'objets par id, sur les entrées effectives de `cat`. */
 export const trappingDuCatalogue = (cat: Catalogue): TrappingResolver => (id) => entreeDe('trappings', id, cat);
+/** Le résolveur d'objets par id, sur les entrées du cœur de règles de `cat`. */
 export const trappingDuCoeurDuCatalogue = (cat: Catalogue): TrappingResolver => (id) => entreeDuCoeurDe('trappings', id, cat);
 
 /** Fiche d'un objet déjà né pour les règles qui la consultent à l'usage. #2967 */

@@ -33,6 +33,7 @@ function unitWord(f: Formula, unit: 'm' | 'km'): string {
   return unit === 'km' ? (sing ? t('spellFmt.km') : t('spellFmt.kms')) : (sing ? t('spellFmt.m') : t('spellFmt.ms'));
 }
 
+/** La portée d'un sort, en texte. */
 export function formatSpellRange(r: SpellRange): string {
   switch (r.kind) {
     case 'self': return t('spellFmt.self');
@@ -51,6 +52,7 @@ function formatZdE(zde: Extract<SpellTarget, { kind: 'area' }>): string {
   }
 }
 
+/** La cible d'un sort, en texte. */
 export function formatSpellTarget(t2: SpellTarget): string {
   switch (t2.kind) {
     case 'self': return t('spellFmt.self');
@@ -85,6 +87,7 @@ function mesureDeLaDuree({ value, de }: Extract<SpellDuration, { kind: 'clock' }
   return value === 1 ? formatDice(de) : t('spellFmt.parPoint', { n: fmtMeasure(value), de: formatDice(de) });
 }
 
+/** La durée d'un sort, en texte. */
 export function formatSpellDuration(d: SpellDuration, cat: Catalogue = catalogueDuProcessus()): string {
   switch (d.kind) {
     case 'instant': return t('spellFmt.instant');

@@ -248,6 +248,7 @@ export function actionsDeRecharge(porteur: Combatant, arme: Weapon, present: num
 export function runMovementBonus(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   return featuresOf(c, cat).some(({ def }) => def.runBonus) ? 1 : 0;
 }
+/** Le bonus de Mouvement à la fuite que donnent les capacités de combat de `c`. */
 export function fleeMovementBonus(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   return featuresOf(c, cat).some(({ def }) => def.fleeBonus) ? 1 : 0;
 }

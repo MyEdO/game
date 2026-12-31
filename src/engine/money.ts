@@ -8,13 +8,18 @@
  */
 import { t } from '../i18n';
 import { formatDice, type DiceSpec } from './dice';
+/** Une somme en couronnes d'or, pistoles d'argent et sous de cuivre. */
 export interface Money { gold: number; silver: number; brass: number; }
+/** Le nombre de sous de cuivre d'une pistole d'argent. */
 export const PA_PER_SC = 12;
+/** Le nombre de sous de cuivre d'une couronne d'or. */
 export const PA_PER_CO = 240; // 20 × 12
 
+/** La somme `m` en sous de cuivre. */
 export function toBrass(m: Money): number {
   return m.gold * PA_PER_CO + m.silver * PA_PER_SC + m.brass;
 }
+/** La somme de `pa` sous de cuivre, au plus gros des pièces, jamais négative. */
 export function fromBrass(pa: number): Money {
   let r = Math.max(0, Math.round(pa));
   const gold = Math.floor(r / PA_PER_CO);
@@ -33,6 +38,7 @@ export function fromBrassParCle(montants: Readonly<Record<string, number>>): Rec
 export function montantAuPct(brass: number, pct: number): number {
   return Math.max(0, Math.round(brass * (1 + pct / 100)));
 }
+/** La somme de `a` et de `b`. */
 export function add(a: Money, b: Money): Money {
   return fromBrass(toBrass(a) + toBrass(b));
 }
@@ -41,6 +47,7 @@ export function subtract(a: Money, b: Money): Money | null {
   const d = toBrass(a) - toBrass(b);
   return d < 0 ? null : fromBrass(d);
 }
+/** La bourse `purse` couvre-t-elle le prix `cost` ? */
 export function canAfford(purse: Money, cost: Money): boolean {
   return toBrass(purse) >= toBrass(cost);
 }

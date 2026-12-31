@@ -45,6 +45,7 @@ import { t } from '../i18n';
 /** Transports payants RAW (LDB 51 l.180-189) = véhicules dotés d'une facette `travel` (passage payant). */
 const transportsPayants = memoParIdentite((cat: Catalogue): VehicleData[] =>
   collectionDuCatalogue('vehicles', cat).filter((v) => v.travel));
+/** Les véhicules payants qu'un voyage peut prendre. */
 export const travelVehicles = (cat: Catalogue = catalogueDuProcessus()): VehicleData[] => transportsPayants(cat);
 
 /** Mode d'une route (`travelModeSchema`). */
@@ -64,6 +65,7 @@ const libellesDesModesDeVoyage = memoParIdentite((cat: Catalogue): Record<string
   const catalogue = collectionDuCatalogue('vehicles', cat).filter(({ id }) => !idsReserves.has(id));
   return Object.fromEntries([...reserves, ...catalogue.map(({ id, label }) => [id, label])]);
 });
+/** Le libellé de chaque mode de voyage, par id. */
 export const travelModeLabels = (cat: Catalogue = catalogueDuProcessus()): Record<string, string> => libellesDesModesDeVoyage(cat);
 
 /** Une distance exacte et son unité. */
@@ -132,6 +134,7 @@ export function travelSpeed(
   return movementOverride ?? vehicleTravel(mode, cat)?.movement ?? 0; // sans facette `travel` (coque de descente jouée, MSRC 26-32) : pas de km/h
 }
 
+/** Le découpage d'un trajet en journées de route. */
 export interface TravelPlanCalc {
   /** Journées de voyage entamées. */
   days: number;

@@ -12,7 +12,7 @@ import { skillDRBonus } from '../engine/drDuPorteur.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { objetsAPrix } from '../engine/items/inventaire';
-import { castInfo, castPenaltyLine, castPenaltyMod, castingValue, focalisationValue } from '../engine/canauxDeMagie';
+import { castInfo, castPenaltyLines, castPenaltyMod, castingValue, focalisationValue } from '../engine/canauxDeMagie';
 import { priereFeraitPecher, type CastResult } from '../engine/magic';
 import { liveMorphRef } from '../engine/formeDEmprunt';
 import { tailleCourante } from '../engine/size';
@@ -141,7 +141,8 @@ describe('Chaque prise joue la clause', () => {
     jeter({ banc, qui }, 'couronne-de-flammes');
     valider(banc);
     expect(valeurs().map((v, i) => v - avant[i])).toEqual([10, 0, 10, 0]);
-    expect([castPenaltyMod(qui('l'), 'langue', undefined, CAT), castPenaltyLine(qui('l'), 'langue', undefined, CAT)]).toEqual([0, null]);
+    expect([castPenaltyMod(qui('l'), 'langue', undefined, CAT), castPenaltyLines(qui('l'), 'langue', undefined, CAT)]).toEqual([0, []]);
+    expect(castPenaltyLines(qui('l'), 'focalisation', undefined, CAT, 'feu')).toMatchObject([{ value: 10, ref: { category: 'spells', id: 'couronne-de-flammes' } }]);
     qui('l').talents = [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }];
     expect(castPenaltyMod(qui('l'), 'langue', 'carreau', CAT), 'un Sort commun se lance avec le Vent du lanceur').toBe(10);
   });

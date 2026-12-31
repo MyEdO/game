@@ -106,6 +106,7 @@ export type Main = (typeof MAINS)[number];
 /** Une main gatée (op `handGate`) et l'État dont la sortie lève le gate. AA 46 l.49 */
 export interface GateDeMain { main: Main; tantQue: string }
 
+/** Le profil d'arme en jeu, dérivé d'un objet porté ou d'une attaque naturelle. */
 export interface Weapon extends ProprietesIntrinsequesDArme, Omit<WeaponLoadState, 'minuterie'> {
   label: string;
   /** Celui de l'artefact dont elle se projette (`ItemInstance.nomTu`). */
@@ -301,6 +302,7 @@ export interface WeaponEnchant {
   origine?: Pick<ItemInstance, import('./items/usure').ChampDeLaMatiere>;
 }
 
+/** La sorte d'un objet porté. */
 export type ItemKind = 'melee' | 'distance' | 'armor' | 'ammo' | 'misc';
 
 /** Le grief d'un objet pris à un site : la puissance lésée (`lese`, absente : aucune, le monde ne répond pas), l'activité de

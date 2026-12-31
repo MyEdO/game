@@ -13,6 +13,7 @@ export const PREMIER_ECHEC: Record<ExposureKind | 'faim' | 'soif', CharKey[]> = 
   soif: ['intelligence', 'force-mentale', 'sociabilite'],
 };
 
+/** L'id de l'effet que pose chaque volet d'Exposition. */
 export const EFFET_D_EXPOSITION: Record<ExposureKind, string> = { froid: 'exposition-froid', chaleur: 'exposition-chaleur' };
 
 /** Ce qu'inflige un Test échoué de la privation que règle `regle`. LDB 18 l.327-340 ; CRB 037 l.57-67 */

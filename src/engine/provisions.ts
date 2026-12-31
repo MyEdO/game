@@ -211,6 +211,7 @@ export function nourrisParLesSiens(membres: readonly Combatant[], bouches: reado
   return nourris;
 }
 
+/** Ce qu'un jour de nourriture fait à un personnage. */
 export interface FoodUpkeepResult {
   /** A mangé aujourd'hui (ration consommée, ou jour « gratuit » de Brouet). */
   ate: boolean;
@@ -222,6 +223,7 @@ export interface FoodUpkeepResult {
   vivres: Applique;
 }
 
+/** Un besoin quotidien qu'une privation touche. */
 export type Besoin = 'faim' | 'soif';
 
 /** L'état de privation que `c` porte pour `besoin`. */
@@ -496,6 +498,7 @@ export function dailyFoodUpkeep(
   return res;
 }
 
+/** Ce qu'un jour d'eau fait à un personnage. */
 export interface WaterUpkeepResult {
   /** A bu aujourd'hui (accès à l'eau). */
   drank: boolean;

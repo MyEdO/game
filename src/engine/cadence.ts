@@ -10,7 +10,9 @@
  * `cadenceAuto()` ou `cadenceAutoCombat()`.
  */
 export const CADENCE_MODES = ['manuel', 'rapide', 'auto'] as const;
+/** Un mode d'automatisation des jets, parmi `CADENCE_MODES`. */
 export type Cadence = (typeof CADENCE_MODES)[number];
+/** Le mode d'automatisation d'une partie qui n'en a pas choisi. */
 export const CADENCE_DEFAULT: Cadence = 'manuel';
 
 let current: Cadence = CADENCE_DEFAULT;

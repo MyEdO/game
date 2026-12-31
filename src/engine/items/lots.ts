@@ -146,6 +146,7 @@ export function profilsAjoutes(w: Weapon, cat: Catalogue): Weapon[] {
   });
 }
 
+/** Le préfixe des ids de set d'équipement. */
 export const PREFIXE_DE_SET = 'lo';
 
 /** Id d'un set d'armes neuf de `c` : libre parmi les ids de SES sets (`nextEntityId`). PUR. */
@@ -176,6 +177,7 @@ export function loadoutDelete(c: Combatant, id: string): void {
   if (c.activeLoadoutId === id) c.activeLoadoutId = c.loadouts[0]?.id;
 }
 
+/** Rend actif le set d'équipement `id` de `c`, s'il le porte. */
 export function loadoutSetActive(c: Combatant, id: string): void {
   if (c.loadouts?.some((l) => l.id === id)) c.activeLoadoutId = id;
 }

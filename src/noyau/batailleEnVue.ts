@@ -24,7 +24,7 @@ import {
   dernierRoundJoue,
   effetDeLIssue,
   heroDuRassemblement,
-  massBattleThreatPenalty,
+  lignesDeMenace,
   type ChocDUneArmee,
   type MassBattleState,
 } from './chocDeBataille';
@@ -153,7 +153,7 @@ export function batailleEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): BatailleEn
     round: mb.phase === 'over' ? null : { n: mb.round, total: mb.plannedRounds },
     armees: [armee('allie'), armee('ennemi')],
     terrain: enRound ? mb.terrain ?? null : null,
-    menace: enRound ? massBattleThreatPenalty(mb, cat) : 0,
+    menace: enRound ? lignesDeMenace(mb, cat).reduce((n, l) => n + l.value, 0) : 0,
     scenes: enRound ? scenesDuRound(s, mb, cat) : [],
     alea: alea ? { libelle: alea.label, desc: garanti(alea.desc, alea.id, 'texte de l’aléa matérialisé') } : null,
     tirerAlea: deAlea ? gesteDeBataille(s, t('mbf.tirerAlea', { die: formatDice(deAlea) }), { verbe: 'fenetreChoisir', args: ['batailleDeMasse', 'alea', null] }) : null,

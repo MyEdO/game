@@ -139,6 +139,7 @@ export function propulsionsDuNavire(
   return [...apportees, ...conception];
 }
 
+/** Les choix de conception d'un navire. */
 export interface ShipBuildSpec {
   size: ShipSize;
   /** Id de la propulsion PRINCIPALE (MDG 55 l.28) ; les autres sont réduites de 2, min 3. */
@@ -153,6 +154,7 @@ export interface ShipBuildSpec {
   traits?: { id: string; level: number }[];
 }
 
+/** Le navire conçu : son profil et son prix. */
 export interface ShipBuildResult {
   size: ShipSize;
   /** La principale en tête. */

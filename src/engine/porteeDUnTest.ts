@@ -581,6 +581,7 @@ export function incomingAdvantage(target: Combatant, attaque: Weapon['type'], ca
  *  qui ferme en plus la Course (`refusDeCourse`). `sauf` : les États que le lecteur écarte. */
 export type MouvementDuStatut = 'normal' | NonNullable<GatingDeStatut['movement']>;
 const RANG_DU_MOUVEMENT: Record<MouvementDuStatut, number> = { normal: 0, half: 1, crawl: 2, none: 3 };
+/** Ce que les statuts et les restrictions portés ôtent à `c` en une seule agrégation. */
 export function conditionGating(c: Combatant, cat: Catalogue, sauf?: (etat: ConditionInstance) => boolean): {
   noAction: NomDeDonnee | undefined; cannotDefend: boolean | readonly RefDesignee[]; sansCouvertDeStructure: boolean; movement: MouvementDuStatut; rampe: boolean;
   interdit: ReadonlyMap<Exclude<PorteeDAssaut, 'all'>, NomDeDonnee>; competences: readonly { skill: RefDesignee; source: NomDeDonnee }[];

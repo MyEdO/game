@@ -29,6 +29,7 @@ const OUTCOME_BRAND: unique symbol = Symbol('TestOutcome.brand');
  *  opposition), son DR, et si un échec imposé l'a jugée (`TestResult.echecImpose`). */
 export interface IssueAScellere { readonly roll: number; readonly target: number; readonly success: boolean; readonly sl: number; readonly echecImpose?: boolean }
 
+/** L'issue scellée d'un Test : seul `TestOutcome.seal` la forge. */
 export class TestOutcome {
   readonly won: boolean;
   readonly sl: number;

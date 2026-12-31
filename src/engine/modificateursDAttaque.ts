@@ -121,6 +121,7 @@ export const bd = (label: string, base: number, t: TestResult, c: AttackComposit
     sl: compte.sl,
   };
 };
+/** Le libellé de chaque défense active. */
 export const DEFENSE_LABEL: Record<'parade' | 'esquive', string> = { parade: t('valeur.parade'), esquive: t('valeur.esquive') };
 
 /**
@@ -202,6 +203,7 @@ export function composeDifficulty(declared: Difficulty, surLaCible: ModLine[], c
  *  composent avec les modificateurs qui ont RÉELLEMENT fait la cible, une fois. */
 export type AttackComposition = DifficultyComposition & { modsDR?: LigneDeDR[] };
 
+/** La Difficulté d'une attaque, composée des modificateurs `mods` et des modificateurs de DR. */
 export function composeAttack({ mods, modsDR }: ModificateursDuTest, cat: Catalogue = catalogueDuProcessus()): AttackComposition {
   return { ...composeDifficulty('intermediaire', mods, cat), ...(modsDR.length ? { modsDR } : {}) };
 }

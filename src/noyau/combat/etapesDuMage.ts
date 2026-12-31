@@ -4,7 +4,7 @@ import type { RituelEnCours } from '../pendings/incantation';
 import type { JetDuGroupe } from '../pendings/test';
 import type { Combatant } from '../../engine/types';
 import { entiteDAction } from '../combatLog';
-import { castPenaltyLine, canauxOuverts, focalisationValue, castingCharKey, duChaos } from '../../engine/canauxDeMagie';
+import { castPenaltyLines, canauxOuverts, focalisationValue, castingCharKey, duChaos } from '../../engine/canauxDeMagie';
 import { soutenuPartners, lignesDuTestDeMagie, RESISTANCE_A_LA_MAGIE, peutDissiper, voieDuContreSort } from '../../engine/testDeMagie';
 import { niSansFocalisation, auDomaineDeFocalisation, focalisationTestee } from '../../engine/magic';
 import type { SpellLike } from '../../engine/canauxDeMagie';
@@ -88,12 +88,12 @@ export function etapeDeFocalisation(get: Get, lanceur: Combatant, sort: SpellDat
   const { sea, env, mods, sources } = jetNaturelDeFocalisation(s, lanceur, spell, cat, true, rituel);
   const ni = garanti(niSansFocalisation(spell, lanceur, env, cat, rituel?.niMods), spell.id, 'NI du Sort focalisé');
   const ctx = { spell, sea, env };
-  const contrecoups = castPenaltyLine(lanceur, 'focalisation', undefined, cat, skill.spec);
+  const contrecoups = castPenaltyLines(lanceur, 'focalisation', undefined, cat, skill.spec);
   return monoStep({
     id, kind: FOCALISATION_KIND, label: dataLabel(spell.label), difficulty: 'intermediaire',
     test: [{ test: { skill, characteristic: castingCharKey(lanceur, { skill }, cat) }, valeur: focalisationValue(lanceur, skill, cat) }],
     groupe: {
-      membres: [lanceur], impose: lanceur, dansLaValeur: () => (contrecoups ? [contrecoups] : []),
+      membres: [lanceur], impose: lanceur, dansLaValeur: () => contrecoups,
       soutiens: (jeteur, sujet) => assistantsLibres(s, jeteur, sujet),
     },
     ligne: { ...(sources.length ? { sources: () => sources } : {}), surLaCible: mods, surLeDR: () => lignesDuTestDeMagie(lanceur, 'focalisation', 'toujours', ctx, cat) },

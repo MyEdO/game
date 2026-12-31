@@ -9,6 +9,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { pluriel, t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 
+/** Un jeu de taverne du catalogue. */
 export type TavernGame = EntreeDuDataset<'tavernGames'>;
 /** NADJ 60 l.19 */
 export type TavernSpecial = NonNullable<TavernGame['specials']>[number];
@@ -16,6 +17,7 @@ export type TavernSpecial = NonNullable<TavernGame['specials']>[number];
 /** NADJ 54 l.9-11 */
 export const TAVERN_FAST_RULE = 'jeux-de-taverne-rapides';
 
+/** La règle optionnelle des jeux de taverne rapides est-elle active ? */
 export function tavernFastRegime(cat: Catalogue = catalogueDuProcessus()): boolean {
   return regle(TAVERN_FAST_RULE, cat) === true;
 }
@@ -35,6 +37,7 @@ export function fastTavernGame(g: TavernGame): TavernGame {
   };
 }
 
+/** Le jeu de taverne `id` du catalogue `cat`, dans sa forme rapide quand la règle est active. */
 export function findTavernGameById(id: string, cat: Catalogue = catalogueDuProcessus()): TavernGame | undefined {
   const g = entreeDe('tavernGames', id, cat);
   return g && tavernFastRegime(cat) ? fastTavernGame(g) : g;
@@ -52,6 +55,7 @@ export type CampDeTaverne = 'joueur' | 'adversaire';
 /** L'issue d'une partie ou d'une manche de taverne. */
 export type VainqueurDeTaverne = CampDeTaverne | 'egalite';
 
+/** L'issue d'une partie de jeu de taverne. */
 export interface TavernGameResult {
   winner: VainqueurDeTaverne;
   /** Score de chaque camp (DR de la manche, ou DR cumulés en mode étendu). */

@@ -71,6 +71,7 @@ export function axisScore(hero: Combatant, axis: AxisData, cat: Catalogue = cata
   return Math.max(0, Math.min(1, skillPart + talentPart * TALENT_BONUS_WEIGHT));
 }
 
+/** La valeur d'un personnage sur un axe de la rose, de 0 à 1. */
 export interface AxisValue {
   id: string;
   label: string;

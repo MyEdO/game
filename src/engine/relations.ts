@@ -9,6 +9,7 @@ import { effetAgissant } from './suspension';
 /** Les camps qu'une bataille oppose, dans leur ordre : le groupe, les ennemis, puis les camps tiers, que la rencontre nomme
  *  (`EncounterDef.camps`). MyEdO/game#5210 */
 export const CAMPS_ADVERSES = ['groupe', 'ennemis', 'camp-3', 'camp-4', 'camp-5', 'camp-6'] as const;
+/** Un camp d'une rencontre, parmi `CAMPS_ADVERSES`. */
 export type CampDeLaRencontre = (typeof CAMPS_ADVERSES)[number];
 /** Un camp, dans tout le jeu : ceux d'une bataille, et les neutres. `Combatant.camp` est le camp de NATURE : le butin, les
  *  pertes et le relevé de fin le lisent. */
@@ -38,6 +39,7 @@ export type Equipe = 'allie' | 'ennemi';
  *  Structurel (id + camp) pour être consommable par les vues d'acteur (`ActorView`) comme par les
  *  `Combatant` (via `campOf`). */
 export type Relation = 'soi' | 'allie' | 'adversaire';
+/** La `Relation` de `a` envers `b`. */
 export const relationBetween = (a: { id: string; camp: Camp }, b: { id: string; camp: Camp }): Relation =>
   a.id === b.id ? 'soi' : a.camp === b.camp ? 'allie' : 'adversaire';
 

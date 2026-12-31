@@ -43,6 +43,7 @@ import { tailleDuProfil } from '../data/schemas/catalogue/porteurs';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { COND } from './etatsNommes';
 
+/** Où se trouve une possession : avec son propriétaire, à un lieu, ou embarquée. */
 export type PossessionLocation =
   | { kind: 'avec-son-proprietaire' }
   | { kind: 'au-lieu'; ref: RefDeLieu }

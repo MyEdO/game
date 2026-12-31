@@ -197,6 +197,7 @@ export function hauteurDeChute(o: Extract<GameOp, { op: 'fall' }>, target: Comba
 }
 
 type OpDeTirage = Extract<GameOp, { op: 'rollTable' }>;
+/** Ce qu'un tirage sur table lit du contexte de son lot d'ops. */
 export type ContexteDuTirage = Pick<OpsCtx, 'issue' | 'overcastDurationSteps' | 'chosenTableRolls' | 'catalogue'>;
 
 /** Nombre de tirages de l’op, tirage de base et suppléments selon les étapes retenues. */

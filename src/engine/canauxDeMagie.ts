@@ -25,13 +25,16 @@ import { wornArmourPoints } from './items/armure';
 import { LOCALISATIONS_DE_COUP } from './localisations';
 import type { LectureDeSort } from './lecture';
 import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs/armure';
-import { ALL_MAGIC, Combatant, HitLocation, Difficulty, CharKey, CastPenalty, type ItemInstance } from './types';
+import { ALL_MAGIC, effectRef, Combatant, HitLocation, Difficulty, CharKey, CastPenalty, type ItemInstance } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { effectiveTalents } from './talentEffects';
 import { domaineDuLancement, domainesPratiques, focalisationDuDomaine, type RitualReduced, casterTalents, domaineDeLaFamille, talentOuvre } from './grimoire';
 import { type Condition } from './flowCore';
 import { garanti } from '../lib/garanti';
+import { ficheDeSequelle } from './sequellesDuTest';
+import { cibleEnVue } from '../data/schemas/catalogue/libelles';
+import type { CodexTarget } from './ruleRefs';
 import { armureOtee, effetsAgissants, passifsRecus } from './suspension';
 import { sansVoix } from './voix';
 
@@ -189,23 +192,26 @@ function penaltyMatches(p: { skill: string }, skill: string): boolean {
   return p.skill === ALL_MAGIC || p.skill === skill;
 }
 
+/** Une pénalité d'incantation et la fiche de ce qui la donne. */
+type PenaliteNommee = CastPenalty & Pick<ModLine, 'ref'>;
+
 /** Les `castPenalty` passifs d'un Trait, d'une mutation, d'une séquelle ou d'un effet actif. MDG 34 l.56 ; VDM 69 l.229 */
-function passiveCastPenalties(c: Combatant, cat: Catalogue): CastPenalty[] {
-  const sources: { label: string; ops: import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp[] }[] = [
+function passiveCastPenalties(c: Combatant, cat: Catalogue): PenaliteNommee[] {
+  const sources: { label: string; ref?: CodexTarget; ops: import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp[] }[] = [
     ...(c.traits ?? []).map((t) => {
       const trait = garanti(entreeDe('traits', t.id, cat), t.id, 'Trait du lanceur');
-      return { label: trait.label, ops: trait.passive ?? [] };
+      return { label: trait.label, ref: { category: 'traits', id: t.id }, ops: trait.passive ?? [] };
     }),
-    ...(c.mutations ?? []).map((m) => ({ label: m.label, ops: m.passive ?? [] })),
-    ...(c.traumas ?? []).map((s) => ({ label: s.label, ops: s.ops ?? [] })),
-    ...effetsAgissants(c).map((e) => ({ label: e.label, ops: e.passive ?? [] })),
-    ...passifsRecus(c).map((m) => ({ label: srcLabel(m.src, t('cond.natureAura'), cat), ops: [m.op] })), // DPG 34 l.301
+    ...(c.mutations ?? []).map((m) => ({ label: m.label, ref: entreeDe('mutations', m.id, cat) && { category: 'mutations', id: m.id }, ops: m.passive ?? [] })),
+    ...(c.traumas ?? []).map((s) => ({ label: s.label, ref: ficheDeSequelle(s), ops: s.ops ?? [] })),
+    ...effetsAgissants(c).map((e) => ({ label: e.label, ref: effectRef(e), ops: e.passive ?? [] })),
+    ...passifsRecus(c).map((m) => ({ label: srcLabel(m.src, t('cond.natureAura'), cat), ref: m.src, ops: [m.op] })), // DPG 34 l.301
   ];
-  const out: CastPenalty[] = [];
-  for (const { label, ops } of sources) {
+  const out: PenaliteNommee[] = [];
+  for (const { label, ref, ops } of sources) {
     for (const op of ops) {
       if (op.op !== 'castPenalty') continue;
-      out.push({ label, skill: op.skill?.id ?? ALL_MAGIC, ...(op.mod != null ? { mod: op.mod } : {}), ...(op.blocked ? { blocked: true } : {}), ...(op.maxZeroDR ? { maxZeroDR: true } : {}), ...(op.dissipation ? { dissipation: true } : {}), ...(op.spell === 'ouvert' ? { sort: op.spell } : {}), ...(op.spells ? { sorts: op.spells } : {}), ...(op.domain ? { domaine: op.domain.id } : {}) });
+      out.push({ label, ref: cibleEnVue(ref), skill: op.skill?.id ?? ALL_MAGIC, ...(op.mod != null ? { mod: op.mod } : {}), ...(op.blocked ? { blocked: true } : {}), ...(op.maxZeroDR ? { maxZeroDR: true } : {}), ...(op.dissipation ? { dissipation: true } : {}), ...(op.spell === 'ouvert' ? { sort: op.spell } : {}), ...(op.spells ? { sorts: op.spells } : {}), ...(op.domain ? { domaine: op.domain.id } : {}) });
     }
   }
   return out;
@@ -214,8 +220,8 @@ function passiveCastPenalties(c: Combatant, cat: Catalogue): CastPenalty[] {
 /** TOUTES les pénalités d'incantation actives : temporisées (`c.castPenalties`, contrecoups `applyOps`)
  *  + PASSIVES (Traits/mutations/séquelles/effets actifs, `passiveCastPenalties`). SOURCE UNIQUE lue par
  *  `castPenaltyMod`/`castBlockedBy`/`plafondDeDR`. */
-function allCastPenalties(c: Combatant, cat: Catalogue): CastPenalty[] {
-  return [...(c.castPenalties ?? []), ...passiveCastPenalties(c, cat)];
+function allCastPenalties(c: Combatant, cat: Catalogue): PenaliteNommee[] {
+  return [...(c.castPenalties ?? []).map((p) => ({ ...p, ref: cibleEnVue(p.source && effectRef({ source: p.source })) })), ...passiveCastPenalties(c, cat)];
 }
 
 /** Le contrecoup `p` de `c` vaut-il pour le sort `sort` : tout sort, l'un des `sorts` nommés (DPG 34 l.301), le seul sort dissipé qu'il nomme (DPG 34 l.225), ou un sort
@@ -223,18 +229,22 @@ function allCastPenalties(c: Combatant, cat: Catalogue): CastPenalty[] {
 const contrecoupVise = (c: Combatant, cat: Catalogue, p: CastPenalty, sort: string | undefined): boolean =>
   (!p.sorts || (sort !== undefined && p.sorts.includes(sort))) && (p.sort === undefined || (p.sort === 'ouvert' ? sortsOuverts(c, cat).some((o) => o.spell === sort) : p.sort.id === sort));
 
-/** Somme des modificateurs d'incantation actifs au Test de `skill` qui lance le sort `sort` : contrecoups (« Langue
+/** Les modificateurs d'incantation actifs au Test de `skill` qui lance le sort `sort`, une ligne par source : contrecoups (« Langue
  *  maladroite −10 »…), ceux qui ne visent qu'un sort ouvert (`sort: 'ouvert'`, Lustria 87 l.143) quand un effet
  *  `sortOuvert` l'ouvre, ceux d'un Domaine (LDB 48 l.195) quand `vent`, la Spécialisation du Test de Focalisation, ou le Domaine où
  *  se lance le sort (`domaineDuLancement`) est le leur, et le modificateur de cet effet quand le porteur le connaît hors de lui (Lustria 86 l.82). */
-export function castPenaltyMod(c: Combatant, skill: string, sort?: string, cat: Catalogue = catalogueDuProcessus(), vent?: string): number {
-  const ouverts = sort === undefined ? [] : sortsOuverts(c, cat).filter((o) => o.spell === sort);
-  let m = 0;
+export function castPenaltyLines(c: Combatant, skill: string, sort?: string, cat: Catalogue = catalogueDuProcessus(), vent?: string): ModLine[] {
   const duDomaine = (domaine: string): boolean => domaine === (sort === undefined ? vent : domaineDuLancement(c, entreeDe('spells', sort, cat) ?? {}, cat));
-  for (const p of allCastPenalties(c, cat)) if (penaltyMatches(p, skill) && p.mod != null && contrecoupVise(c, cat, p, sort) && (!p.domaine || duDomaine(p.domaine))) m += p.mod;
-  if (sort !== undefined && ouverts.length && sortsConnus(c, cat).includes(sort)) for (const o of ouverts) m += o.mod ?? 0;
-  return m;
+  const ligne = ({ label, ref, mod }: Pick<PenaliteNommee, 'label' | 'ref' | 'mod'>): ModLine[] => (mod ? [{ label, value: mod, famille: 'jet', ref }] : []);
+  const ouverts = sort === undefined ? [] : sortsOuverts(c, cat).filter((o) => o.spell === sort);
+  return [
+    ...allCastPenalties(c, cat).filter((p) => p.mod && penaltyMatches(p, skill) && contrecoupVise(c, cat, p, sort) && (!p.domaine || duDomaine(p.domaine))).flatMap(ligne),
+    ...(sort !== undefined && ouverts.length && sortsConnus(c, cat).includes(sort) ? ouverts.flatMap(ligne) : []),
+  ];
 }
+
+/** Ce que les modificateurs d'incantation de `c` (`castPenaltyLines`) ajoutent à la valeur de ce Test. */
+export const castPenaltyMod = (...test: Parameters<typeof castPenaltyLines>): number => castPenaltyLines(...test).reduce((n, l) => n + l.value, 0);
 
 /** Libellé du contrecoup/de la capacité qui INTERDIT les Tests de `skill`, ceux du sort `sort` s'il est donné, ou, à `dissipation`, le Contre-sort et la
  *  dissipation (`CastPenalty.dissipation`), ou null si rien ne bloque. ADE3 56 l.137 ; MDG 34 l.56
@@ -382,12 +392,6 @@ export function castingValue(c: Combatant, test: Pick<CastInfo, 'skill' | 'sort'
 /** Valeur TESTÉE d'une Focalisation : celle du Test de magie, sans l'Avantage. LDB 46 l.128 */
 export function focalisationValue(c: Combatant, skill: { id: 'focalisation'; spec?: string }, cat: Catalogue = catalogueDuProcessus()): number {
   return valeurDuTestDeMagie(c, { skill }, cat);
-}
-
-/** La ligne des contrecoups (`castPenaltyMod`) au Test de `skill` qui lance `sort` ou focalise `vent`, `null` sans contrecoup. */
-export function castPenaltyLine(c: Combatant, skill: string, sort?: string, cat: Catalogue = catalogueDuProcessus(), vent?: string): ModLine | null {
-  const value = castPenaltyMod(c, skill, sort, cat, vent);
-  return value ? { label: t('op.nature.contrecoup'), value, famille: 'jet' } : null;
 }
 
 /** Un lanceur de sorts à la Magie du Chaos, ou du Groupe Chaos autrement que par une mutation. VDM 10 l.169 ; CRB 070 l.145 ; WBM 13 l.5 ; WBM 14 l.5 */

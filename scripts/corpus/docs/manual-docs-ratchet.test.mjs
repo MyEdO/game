@@ -159,7 +159,7 @@ async function texteDuDoc(doc) {
  * hausse de ce chiffre modifie CE fichier de test, jamais `manualDocsStock.mjs` seul. Il ne
  * DESCEND qu'en soldant des docs (génération ou suppression), jamais en ajoutant une entrée.
  */
-const MANUAL_DOCS_MAX = 8
+const MANUAL_DOCS_MAX = 4
 
 const ecarts = ecartsDeStock({
   observe: manualDocs(),

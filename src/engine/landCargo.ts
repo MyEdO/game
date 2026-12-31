@@ -33,9 +33,11 @@ export const VOIE_TERRESTRE: Voie = 'terre';
 /** Les tables de rumeurs commerciales, chacune à son document : celle du commerce (MSRC 40 l.273-295), celle du milieu
  *  (Salzenmund 71 l.98-113). */
 export const TABLES_DE_RUMEURS = ['land-cargo.json', 'contrebande.json'] as const;
+/** L'id d'une table de rumeurs commerciales, parmi `TABLES_DE_RUMEURS`. */
 export type TableDeRumeurs = (typeof TABLES_DE_RUMEURS)[number];
 /** Ce qu'une rumeur annonce de ses biens : on les y demande, ou on les y offre. */
 export const SENS_DE_RUMEUR = ['demande', 'offre'] as const;
+/** Le sens d'une rumeur commerciale, parmi `SENS_DE_RUMEUR`. */
 export type SensDeRumeur = (typeof SENS_DE_RUMEUR)[number];
 
 /** Une rangée d'une table de rumeurs. */
@@ -182,6 +184,7 @@ export function wineEvalReveal({ rang, libelles }: QualiteSecreteDuVin, success:
 /** Surcoût d'un LOT PARTIEL à l'achat (MSRC 40 l.128) : « le prix de base par 10 Points d'Encombrement doit être
  *  augmenté de 10 % ». Les marchands ne vendent pas moins de `encMin` (MSRC 40 l.128). */
 export const partialSurchargePct = (cat: Catalogue = catalogueDuProcessus()): number => cat['land-cargo.json'].achat.pctSurcoutPartiel;
+/** L'Encombrement minimal d'un achat de cargaison terrestre. */
 export const minCargoEnc = (cat: Catalogue = catalogueDuProcessus()): number => cat['land-cargo.json'].achat.encMin;
 
 /** Compétence Marchandage d'un petit marchand pris au hasard (MSRC 40 l.126) : 2d10 + 30 (≈ 32-50). PUR. */

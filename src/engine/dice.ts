@@ -46,8 +46,11 @@ export function makeRNG(seed: number): RNGAGraine {
   };
 }
 
+/** Un dé à dix faces, de 1 à 10. */
 export const d10 = (rng: RNG) => rng.int(1, 10);
+/** Un dé de pourcentage, de 1 à 100. */
 export const d100 = (rng: RNG) => rng.int(1, 100);
+/** La somme de `n` dés à `sides` faces, tirés sur `rng`. */
 export const roll = (n: number, sides: number, rng: RNG) => {
   let total = 0;
   for (let i = 0; i < n; i++) total += rng.int(1, sides);

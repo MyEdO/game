@@ -30,6 +30,7 @@ import { t } from '../i18n';
 import { objetSourceDeLArme, type WeaponLoadState } from './weaponLoad';
 import { weaponIdentity } from './items/arme';
 
+/** La Maladresse résolue : sa rangée et ce qu'elle applique. */
 export interface OupsResolved {
   /** Sa rangée, dans la catégorie Codex `oups`, ou `issuesDIncidentDeTir` sous une table de l'Incident de Tir. */
   id: string;
@@ -61,6 +62,7 @@ export type TableauDeMaladresse = 'oups' | TableDIncident;
 export interface MaladresseATirer { tableau: TableauDeMaladresse; jetDuTest: number }
 /** Ce que joue une Maladresse : une table à tirer, ou son Incident de Tir déjà résolu (`incidentDeTir`). */
 export type Maladresse = MaladresseATirer | OupsResolved;
+/** La Maladresse attend-elle encore son tirage sur un tableau ? */
 export const estATirer = (m: Maladresse | null): m is MaladresseATirer => !!m && 'tableau' in m;
 
 /** Une Maladresse = jet d100 raté ET (double (11,22,…,99,00), OU — Doigts amputés, LDB 18 l.249 — chiffre

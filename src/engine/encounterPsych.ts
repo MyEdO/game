@@ -20,6 +20,7 @@ import type { CiblePsy } from './psych/ciblage';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
+/** Un Test de Psychologie dû hors combat : son régime, sa source, son Indice et ce qu'il vise. */
 export interface EncounterPsychTrigger {
   kind: string;
   sourceId: string;

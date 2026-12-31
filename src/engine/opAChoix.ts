@@ -51,6 +51,7 @@ export type OpSurUnObjet = Extract<GameOp, { op: (typeof OPS_SUR_UN_OBJET)[numbe
 const OPS_SUR_UN_OBJET = ['poserLEtatDeLObjet', 'transformerLObjet', 'prendreEnMain', 'inapercu'] as const satisfies readonly GameOp['op'][];
 const estOpSurUnObjet = (o: GameOp): o is OpSurUnObjet => (OPS_SUR_UN_OBJET as readonly string[]).includes(o.op);
 
+/** Une option qu'une op laisse au choix de la cible ou de l'auteur. */
 export interface ChoixDOp {
   key: string;
   label: PlayerText;

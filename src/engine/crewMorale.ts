@@ -129,6 +129,7 @@ export const UNDERCREW_DR = -2;
  *  Succès Minime ») : le plafond est le HAUT de la bande, 1 DR (arbitrage utilisateur [entériné 2026-08-03], #1019).
  *  SOURCE UNIQUE : aucun `total > 0 ? 0` en dur ailleurs. PUR. */
 export const SUCCES_MINIME_CAP = 1;
+/** Le total de DR `total`, ramené au plafond `SUCCES_MINIME_CAP`. */
 export function capToSuccesMinime(total: number): number { return Math.min(SUCCES_MINIME_CAP, total); }
 
 /**

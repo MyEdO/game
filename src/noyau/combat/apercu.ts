@@ -15,7 +15,7 @@ import { reglesIgnorees } from '../../engine/combatFeatures/dispatch';
 import {
   castInfo,
   castingValue,
-  castPenaltyLine,
+  castPenaltyLines,
   sujetDIncantation,
   castInfoIsPrayer,
   estUneRune,
@@ -212,7 +212,7 @@ export function previewCast(
   const { base, mods, difficulty, target, clamped, sources } = rollLine({
     actor: lanceur, test: sujetDIncantation(lanceur, { ...ci, ...test }, cat), difficulty: jet.difficulty,
     valeur: castingValue(lanceur, { ...ci, ...test }, cat) + (jet.soutien?.bonus ?? 0), ...(jet.soutien ? { soutien: jet.soutien } : {}),
-    dansLaValeur: [advantageModLine(lanceur, cat), castPenaltyLine(lanceur, ci.skill.id, ci.sort, cat)].filter((l): l is ModLine => l !== null),
+    dansLaValeur: [...[advantageModLine(lanceur, cat)].filter((l) => l !== null), ...castPenaltyLines(lanceur, ci.skill.id, ci.sort, cat)],
     surLaCible: jet.mods, surLeDR: lignes('toujours'),
   }, cat);
   const surReussite = !jete ? lignes('reussite').map((l) => ({ ...l, label: tr('incantation.dr.surReussite', { ligne: l.label }) }))

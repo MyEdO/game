@@ -610,6 +610,7 @@ type Bouclier = QualityCarrier & Pick<ItemInstance, 'shield'>;
 const sangleDe = (objet: Bouclier, cat: Catalogue) =>
   objet.shield ? qualiteACapacite(objet, 'paDeBouclier', cat)?.qualite.caps?.sangle : undefined;
 
+/** Le bouclier porte-t-il une sangle ? */
 export const peutSeSangler = (objet: Bouclier, cat: Catalogue): boolean => !!sangleDe(objet, cat);
 
 /** CRB 087 l.38 */
@@ -701,6 +702,7 @@ export function estUnObjetMagique(w: QualityCarrier | undefined, cat: Catalogue 
   return resolveQualities(w, cat).some((r) => r.caps?.objetMagique);
 }
 
+/** Ce que les Qualités lisent d'un coup pour en régler les Dégâts. */
 export interface DamageStepCtx {
   /** DR-pour-dégâts de base (DR du Test d'attaque, Atouts de DR compris). */
   effDR: number;
@@ -711,6 +713,7 @@ export interface DamageStepCtx {
   /** Le coup porté, que jugent les Dégâts qui visent une cible (`envers`). DPG 34 l.53, l.59 */
   coup?: CoupPorte;
 }
+/** Les Dégâts d'un coup, une fois ses Qualités jouées. */
 export interface DamageStep {
   /** DR-dégâts effectif (Dévastatrice : max(DR, unités)). */
   dmgDR: number;

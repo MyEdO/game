@@ -503,6 +503,7 @@ function faitLu<K extends keyof FaitsDuLieu>(ctx: ConditionCtx, kind: Condition[
   return faits?.[fait];
 }
 
+/** La condition `cond` d'un flux est-elle vraie dans le contexte `ctx` ? */
 export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue = catalogueDuProcessus()): boolean {
   switch (cond.kind) {
     case 'always': return true;

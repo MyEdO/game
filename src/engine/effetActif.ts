@@ -13,6 +13,7 @@ import type { CharKey, ContexteDeTest, Difficulty, JetonDInversion } from './dif
 import type { ItemInstance, Main, Weapon } from './objetPossede';
 import { CATEGORY_BY_SOURCE_KIND, type EffectSource } from './lignesDeModificateur';
 
+/** Une Compétence d'un personnage, avec ses Avances. */
 export interface SkillInstance {
   /** id STABLE de la Compétence (langue-indépendant) ; l'affichage résout en libellé via `skillInstanceLabel`. */
   id: string;
@@ -41,6 +42,7 @@ export interface Entrave {
   struggleDamage?: number;
 }
 
+/** Un État porté, avec ses pions et ce qui les lie. */
 export interface ConditionInstance {
   /** Le dernier saignement retient seul ce pion Inconscient. CRB 042 l.55+135 */
   reveilALArretDuSaignement?: true;

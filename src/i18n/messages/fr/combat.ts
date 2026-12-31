@@ -278,7 +278,6 @@ export const combat = {
   'mbf.allyDefault': 'Armée des Personnages',
   'mbf.enemyDefault': 'Armée ennemie',
   'mbf.modPrep': 'Préparation',
-  'mbf.modThreat': 'Menace',
   'mbf.modTenue': 'Rounds tenus',
   'mbf.configurationDuTerrain': 'Configuration du terrain',
   'mbf.facteurEnvironnemental': 'Facteur environnemental',

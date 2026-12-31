@@ -62,11 +62,13 @@ export const CHAR_KEYS = [
   'force-mentale',
   'sociabilite',
 ] as const satisfies readonly IdsParEspace['characteristics.json'][];
+/** L'id d'une Caractéristique, parmi `CHAR_KEYS`. */
 export type CharKey = (typeof CHAR_KEYS)[number];
 /** `k` est-il l'une des 10 Caractéristiques (`CHAR_KEYS`) ? */
 export const estCharKey = (k: string): k is CharKey => (CHAR_KEYS as readonly string[]).includes(k);
 
 // Libellés FR dérivés du catalogue i18n (source unique des textes — plan évacué → #320).
+/** Le libellé de chaque Caractéristique. */
 export const CHAR_LABELS: Record<CharKey, string> = {
   'capacite-de-combat': t('char.capacite-de-combat'),
   'capacite-de-tir': t('char.capacite-de-tir'),
@@ -90,6 +92,7 @@ export const CHAR_LABELS: Record<CharKey, string> = {
 export const FORMES_DE_PERSONNAGE = ['humanoide', 'quadrupede', 'oiseau', 'serpent', 'araignee', 'centaure', 'tentacules', 'bipede', 'apode'] as const;
 /** La table de Localisation d'une espèce, que son plan de bestiaire déclare (`planDeBestiaire.localisations`). LDB 76 l.15-29 */
 export type FormeDePersonnage = (typeof FORMES_DE_PERSONNAGE)[number];
+/** La forme d'un corps en jeu : celle d'un personnage, ou celle d'une chose qui combat ou se vise. */
 export type BodyShape = FormeDePersonnage | 'vehicule' | 'structure' | 'engin' | 'objet' | 'army';
 
 /**
@@ -164,6 +167,7 @@ export type Difficulty =
  *  (`AA 76 l.19-42`), dans l'ordre croissant de protection. Canon UNIQUE : `couvertDifficultySchema`
  *  (`schemas/grammaire/valeurs/difficulte.ts`) en dérive, `CoverClass` leur répond un pour un (`engine/cover.ts`). */
 export const COUVERT_DIFFICULTES = ['intermediaire', 'complexe', 'difficile', 'tresDifficile'] as const satisfies readonly Difficulty[];
+/** Une Difficulté qu'un couvert donne au tir, parmi `COUVERT_DIFFICULTES`. */
 export type CouvertDifficulty = (typeof COUVERT_DIFFICULTES)[number];
 
 /** La Difficulté d'un Test pour lequel aucune n'est indiquée (`LDB 12 l.166`). */

@@ -74,6 +74,7 @@ export function extendedTestSteps(
   });
   return { total: cur.total, done: cur.done, echoue: cur.echoue, ...(cloture === undefined ? {} : { cloture }) };
 }
+/** Le palier du Tableau des Résultats qu'atteint le DR `sl`, réussite ou échec confondus. */
 export function slTier(sl: number, seuils: SeuilsDesPaliers): SLTier {
   const m = Math.abs(sl);
   if (m >= seuils.stupefiant) return 'stupefiant';

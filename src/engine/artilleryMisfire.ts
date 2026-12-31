@@ -5,6 +5,7 @@ import { collectionDuCatalogue, type Catalogue, type EntreeDuDataset } from '../
  *  UNIQUE, lue par la déclaration comme par la demande de dé de la grappe d'Oups ! (`desDOups`). */
 export const TABLE_SALVE_MISFIRE = 'artillerie-salve-incident';
 
+/** L'incident de tir d'une salve, résolu : sa rangée et ce qu'elle applique. */
 export interface ArtillerySalveMisfireResolved {
   entry: EntreeDuDataset<'artilleryMisfire'>;
   /** id STABLE de l'entrée (slug) — pour toute logique/réf ; `label` reste l'affichage. */

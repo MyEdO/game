@@ -48,6 +48,7 @@ import { groupesDe } from './groups';
 import { libelleDeLaCible } from '../data/schemas/catalogue/libelles';
 import type { ParadeDeCorruption } from '../data/schemas/grammaire/mecanique/valeursDOp';
 
+/** Le degré d'une exposition à la Corruption. LDB 19 */
 export type ExposureLevel = 'mineure' | 'moderee' | 'majeure';
 
 /** Échelle ORDONNÉE des Expositions (LDB 19 l.23-75), du plus léger au plus lourd — SOURCE UNIQUE du

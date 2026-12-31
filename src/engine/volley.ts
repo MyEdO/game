@@ -18,6 +18,7 @@ import { exposedCrew, occupantsExposes } from './shipCritical';
 import { sommeDesModificateursDR } from './types';
 import type { Combatant, ShipPoste, Weapon, ItemInstance } from './types';
 
+/** Le tir d'une pièce dans une salve : son tireur, son arme et son issue. */
 export interface VolleyShot {
   /** Chef de pièce, ou représentant de l'équipage abstrait (MDG 72 l.32) : l'attaquant du coup. */
   tireur: Combatant;

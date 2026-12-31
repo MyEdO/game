@@ -96,13 +96,17 @@ export interface Cible {
   readonly [MARQUE_CIBLE]: true;
 }
 
+/** Frappe la marque `DR` sur un nombre. */
 // eslint-disable-next-line murs/marques -- #6162 : l'unique cast de `DR` — les portes de ce module (cf. JSDoc de `DR`) le frappent ici.
 export const enDR = (n: number): DR => n as DR;
+/** Frappe la marque `Verdict` sur un booléen. */
 // eslint-disable-next-line murs/marques -- #6162 : l'unique cast de `Verdict`, frappé par les mêmes portes.
 export const enVerdict = (b: boolean): Verdict => b as Verdict;
+/** Frappe une `Cible`, son DR et sa réussite d'office marqués. */
 // eslint-disable-next-line murs/marques -- #6162 : l'unique cast de `Cible` — ses constructeurs (cf. JSDoc de `Cible`) la frappent ici.
 export const fabriquerCible = (c: Pick<Cible, 'valeur' | 'combat' | 'sources' | 'plafondDR'> & { dr: number; reussite?: number }): Cible => ({ ...c, dr: enDR(c.dr), reussite: enDR(c.reussite ?? 0) }) as Cible;
 
+/** L'issue d'un Test : son dé, sa cible, son verdict et son DR. */
 export interface TestResult {
   roll: number;
   target: number; // valeur effective après difficulté
@@ -172,6 +176,7 @@ export interface EchecSansJet {
   readonly roll?: undefined;
   readonly target?: undefined;
 }
+/** L'échec d'un Test qui ne se lance pas. */
 export const ECHEC_SANS_JET: EchecSansJet = Object.freeze({ sansJet: true, success: false, sl: 0 } as EchecSansJet);
 
 /** L'issue que porte un jet en attente avant que son dé ne tombe (`roll: null`) : aucune réussite, aucun DR. */
@@ -316,6 +321,7 @@ export function avecLeDeImpose<T>(porteur: string, de: number, fn: () => T): T {
   try { return fn(); } finally { deImpose = avant; }
 }
 
+/** Montre le Test `r` du jet `jet` à l'observateur en place, s'il en est un, et rend `r`. */
 export function observer(jet: JetDeTest, r: TestResult): TestResult {
   observateur?.(jet, r, { ...(enRelance ? { relance: true as const } : {}), ...(r.forcee ? { forcee: true as const } : {}) });
   return r;

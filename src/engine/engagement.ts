@@ -72,6 +72,7 @@ export function engagesDe(c: Combatant, roster: readonly Combatant[], cat: Catal
   return ids.length ? roster.filter((o) => ids.includes(o.id) && !isOutOfAction(o, cat)) : [];
 }
 
+/** `c` est-il Engagé avec au moins un combattant de `roster` ? */
 export function isEngaged(c: Combatant, roster: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): boolean {
   return engagesDe(c, roster, cat).length > 0;
 }

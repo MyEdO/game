@@ -602,6 +602,7 @@ export function soutenuPartners(c: Combatant, candidates: readonly Combatant[], 
   return candidates.filter((o) => o.id !== c.id && domainesDeDissipation(o, cat).some((d) => domaines.includes(d)) && !effectivelyHostile(c, o));
 }
 
+/** L'issue d'un Projectile magique : l'Incantation, et le coup qu'elle porte. */
 export interface MissileResult extends CastResult, Pick<AttackResult, 'emplacement'> {
   hit: boolean;
   location?: HitLocation;
@@ -840,6 +841,7 @@ export function rederiveCastSL(
   return { ...res, ...(malepierreConsumed ? { malepierreConsumed } : {}), ...(drDeLaCible ? { drDeLaCible } : {}) };
 }
 
+/** L'issue d'un Test de Focalisation. */
 export interface FocusResult extends Partial<CibleMesuree> {
   /** DR qu'une réussite verse au cumul, négatif compris (0 si échec). LDB 12 l.174 ; LDB 46 l.153 */
   dr: number;

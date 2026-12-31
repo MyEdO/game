@@ -102,6 +102,7 @@ export interface CritiqueDeCoque {
  *  (MDG 68 l.20). */
 export type CritiqueDuNavire = CritiqueDeCoque | { localisation: string; marin: PlayerText; rangee?: never };
 
+/** Un Critique de coque tiré, avec ce que sa rangée applique au navire et à son bord. */
 export interface ShipCriticalResolved {
   /** Sans `eclats` : l'Indice ne se dit que sur l'entrée du Critique dont les Éclats s'appliquent (`appliquerCritiqueDeNavire`). */
   critique: Pick<CritiqueDeCoque, 'localisation' | 'rangee'>;
@@ -131,6 +132,7 @@ export interface ShipCriticalResolved {
   pieceVisee?: string;
 }
 
+/** La note d'un Critique de navire désigné par sa clé, sinon son libellé. */
 export function noteDuCritiqueDeNavire(cle: string, cat: Catalogue = catalogueDuProcessus()): string {
   const { note, label } = entreeDuCritiqueDeNavire(cle, cat).entree;
   return note ?? label;
@@ -329,8 +331,10 @@ export function lireCritiqueDeNavire(
 /** Les clés des dés qu'une rangée demande hors de ses ops : le poste dont l'équipage encaisse, l'occupant touché au hasard,
  *  le nombre de Critiques de Coque en plus, ceux que les Éclats atteignent. MDG 70 l.17, l.51, l.109 ; EDOC 047 l.38 */
 const DE_DU_POSTE = 'equipage.poste';
+/** La clé du dé des occupants que les Éclats atteignent. MDG 70 */
 export const DE_DES_ECLATS = 'equipage.eclats';
 const DE_DE_L_OCCUPANT = 'equipage.occupant';
+/** La clé du dé des Critiques de coque en plus. MDG 70 */
 export const DE_DES_CRITIQUES_DE_COQUE = 'coque.critiques';
 
 /** Les dés tombés d'une rangée, par clé (`DemandeDe.cle`). */

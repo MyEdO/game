@@ -40,6 +40,7 @@ const inscrire = (c: Inscriptible, n: number): void => {
 export type ElanEnSelle = 'prive' | { partage: true; autre?: Combatant };
 /** Le lecteur de la selle, posé par le noyau (`brancherLeJeu`) ; sans lui, chacun a son élan. */
 let elanEnSelle: (c: Combatant) => ElanEnSelle | undefined = () => undefined;
+/** Pose le lecteur de `ElanEnSelle` ; `undefined` rend à chacun son élan. */
 export function poserLeLecteurDElanEnSelle(lire: ((c: Combatant) => ElanEnSelle | undefined) | undefined): void {
   elanEnSelle = lire ?? (() => undefined);
 }
@@ -66,10 +67,12 @@ const inscrireAuCouple = (c: Combatant, n: number): void => {
 /** Ce que `c` garde de l'élan que `auteur` lui fait perdre : le noyau le lit de ses voisins (`poserLeLecteurDElanGarde`) ;
  *  sans lui, rien. LDB 10 l.277 */
 let elanGarde: (c: Combatant, auteur: string) => number = () => 0;
+/** Pose le lecteur de l'élan gardé ; `undefined` n'en garde aucun. */
 export function poserLeLecteurDElanGarde(lire: ((c: Combatant, auteur: string) => number) | undefined): void {
   elanGarde = lire ?? (() => 0);
 }
 
+/** L'élan de valeur zéro. */
 export const ELAN_NUL: Elan = enElan(0);
 
 /** L'élan que porte `c`. */

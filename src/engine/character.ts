@@ -408,6 +408,7 @@ export function resolveSpeciesTalentsDetail(
   return { talents, aTirer };
 }
 
+/** Les choix dont `createHero` fait un héros. */
 export interface CreateHeroOptions extends ChoixDeCreation {
   /** La variante d'espèce du héros, déjà tirée (`poseDeLaVariante`). LDB 76 l.45 ; #6003 */
   variante?: ReferenceDeVariante;

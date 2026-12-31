@@ -39,6 +39,7 @@ export const MOTIFS_DE_DEPENSE = {
   amende: false,
 } as const satisfies Record<string, boolean>;
 
+/** Un motif de dépense du train de vie, parmi `MOTIFS_DE_DEPENSE`. */
 export type MotifDeDepense = keyof typeof MOTIFS_DE_DEPENSE;
 
 /** Une semaine jugée : `manque` (en sous de cuivre) si elle est restée sous le seuil, absent si elle est tenue. */

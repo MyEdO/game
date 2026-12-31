@@ -15,7 +15,9 @@ import { auQuantificateur, evalCondition, type ActorView } from './conditionsDuF
 /** ADE II 29 l.202-213 */
 export type HazardRow = EntreeDuDataset<'massBattleHazards'>;
 
+/** Le plancher de la Puissance d'une armée. */
 export const MIGHT_MIN = 0;
+/** Le plafond de la Puissance d'une armée. */
 export const MIGHT_MAX = 100;
 
 /** ADE II 27 l.10 */

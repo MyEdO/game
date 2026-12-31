@@ -46,6 +46,7 @@ export function mirrorPools(pools: AdvantagePools, combatants: Combatant[]): voi
 export type ThreatTier = 'dangereuse' | 'tresDangereuse' | 'extreme';
 const THREAT_ADVANTAGE: Record<ThreatTier, number> = { dangereuse: 1, tresDangereuse: 3, extreme: 5 };
 
+/** Les circonstances qui donnent une réserve d'Avantage au début d'un combat. AA 84 */
 export interface InitialAdvantageCircumstances {
   /** Manœuvrabilité (monté, araignées dans les arbres…) : +2 au camp (AA 84 l.54). */
   maneuverability?: CampDeLaRencontre;

@@ -30,6 +30,7 @@ export type OvercastAxis = 'range' | 'zone' | 'duration' | 'targets' | 'damage' 
 
 /** Les pas alloués à chaque axe. */
 export type AllocationDeSurincantation = Record<OvercastAxis, number>;
+/** L'allocation qui ne dépense aucun pas. */
 export const SANS_SURINCANTATION: AllocationDeSurincantation = { range: 0, zone: 0, duration: 0, targets: 0, damage: 0, option: 0 };
 
 /** +6 m / +6 Rounds : l'incrément FIXE des Bénédictions (LDB 41 l.23-25). */

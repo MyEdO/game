@@ -278,6 +278,7 @@ export function libelleDeLActe(mode: HealMode, cat: Catalogue): string {
   return estActeDuCorps(mode) ? t(`valeur.${mode}`) : garanti(retraitParSoins(mode, cat), mode, 'acte de soin d’un État').label;
 }
 
+/** Les actes de soin offerts sous les règles optionnelles que porte `cat`. */
 export function actesDeSoinOfferts(cat: Catalogue): readonly HealMode[] {
   const actes = actesDeSoin(cat);
   return plaiesOuvertesActives(cat) ? actes : actes.filter((mode) => mode !== 'infection');
@@ -360,6 +361,7 @@ export function healDifficulty(mode: HealMode, cat: Catalogue = catalogueDuProce
 /** Actes IMMÉDIATS (un jet, une Action) : seuls offerts en combat et pendant une opération armée ; `traumatisme`,
  *  `chirurgie`, `reeducation`, `maladie` et `incision` sont des actes au long cours. SOURCE UNIQUE du partage. */
 const ACTES_IMMEDIATS: readonly ActeDuCorps[] = ['infection', 'blessures', 'aideMedicale', 'bandage', 'remede'];
+/** L'acte `mode` est-il immédiat : un de `ACTES_IMMEDIATS`, ou celui que déclare un État ? */
 export const estActeImmediat = (mode: HealMode): boolean => !estActeDuCorps(mode) || ACTES_IMMEDIATS.includes(mode);
 
 /** `raisonDeModeDeSoin` en combat : un mode hors-combat y est fermé. Verdict UNIQUE des gestes de soin en

@@ -301,6 +301,7 @@ export type EffectTrigger = z.output<typeof effectTriggerSchema>;
 /** Les déclencheurs où `resolveFreeAttacks`, `jouerLesAttaquesDuDebutDeRound` au début du Round, ou `jouerLesAttaquesDeFin` à la fin du combat (`noyau/combat/finDeCombat.ts`), joue
  *  l'attaque gratuite d'un effet déclenché, dont le `trigger` les lit : à tout autre, le bus (`applyTriggeredEffects`) saute le Flow qui en porte une. #5676 */
 export const DECLENCHEURS_D_ATTAQUE_GRATUITE = ['onHit', 'onCharged', 'onGainCondition', 'onRoundStart', 'onCombatEnd'] as const satisfies readonly EffectTrigger[];
+/** Un déclencheur d'attaque gratuite, parmi `DECLENCHEURS_D_ATTAQUE_GRATUITE`. */
 export type DeclencheurDAttaqueGratuite = (typeof DECLENCHEURS_D_ATTAQUE_GRATUITE)[number];
 
 /** Les déclencheurs de l'issue d'un Test du porteur (`jouerLIssueDuTest`), les seuls à porter le Test joué. */
@@ -404,6 +405,7 @@ export const refuseLAdversaire = (c: Condition): boolean =>
     : c.kind === 'not' ? c.of.kind === 'relation' && c.of.who === 'target' && c.of.is === 'adversaire'
       : c.kind === 'all' && c.of.some(refuseLAdversaire);
 
+/** Les ops du flux d'un sort qui s'appliquent à `on` ; `visees` ne suit que l'échec d'un Test de la cible, et joint aux ops de la cible celles du navire. */
 export function opsDuSort<E>(flow: Flow<E> | undefined, on: 'target' | 'caster' | 'navire', visees: boolean): GameOp[] {
   const out: GameOp[] = [];
   const visiter = (f: Flow<E>): void => {
@@ -556,6 +558,7 @@ export function flowPorteUneOp<E = EffectOp>(flow: Flow<E>, pred: (o: GameOp) =>
     case 'quantite': return flowPorteUneOp(flow.puis, pred);
   }
 }
+/** L'op `o`, ou l'une de celles d'une rangée de son `rollTable`, se joue-t-elle par un crochet du combat (`estNomDOpACrochet`) ? */
 export const joueUneOpACrochet = (o: GameOp): boolean =>
   estNomDOpACrochet(o.op) || (o.op === 'rollTable' && !!o.entries?.some((r) => r.ops.some(joueUneOpACrochet)));
 

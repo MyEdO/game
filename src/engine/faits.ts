@@ -655,6 +655,7 @@ export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDe
   | FaitDeSequelle | FaitDePrivation | FaitDeMaladie | FaitDeMutation | FaitDeMonture | FaitDeDureeDeMaladie | FaitDAideMedicale | FaitDIvresse | FaitDObjet
   | FaitDeJauge | FaitDEquipage | FaitDeChargement | FaitDAmelioration | FaitDeDesignation | FaitDeChute | FaitDeMartyr | FaitDAcquis | FaitDActivites;
 
+/** Un fait appliqué par le moteur, qu'il se dise au journal ou se lise en données seulement. */
 export type FaitApplique = FaitAvecLigne | FaitDeLocalisation | FaitDePrix;
 
 /** Un bien entré ou sorti : un objet ou de l'argent. */
@@ -770,6 +771,7 @@ export const faitDeLogement = (cible: Pick<Combatant, 'id' | 'camp'>, prise: Fai
 export const faitDePrivation = (cible: Pick<Combatant, 'id' | 'camp'>, besoin: 'faim' | 'soif', issue: IssueDePrivation): Extract<FaitDePrivation, { besoin: 'faim' | 'soif' }> =>
   ({ genre: 'privation', cible: cible.id, camp: campOf(cible), besoin, ...issue });
 
+/** La nature d'un effet dont la source n'a pas de libellé, dite par `nomDeSource`. */
 export type NatureDEffet = 'effet' | 'metamorphose' | 'mutation' | 'contrecoup' | 'lumiere' | 'sequelle';
 
 /** Le nom de la SOURCE d'un lot d'ops (`ActiveEffect.label`, journal) : son libellé, sinon la NATURE de

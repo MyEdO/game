@@ -133,6 +133,7 @@ export interface MortRevelee { cause?: { genre: CauseDuDeces['genre']; auteur?: 
  *  contre sa Chance (`reveil`). DPG 33 l.51-60 */
 export type MomentDuDefaut = { moment: 'revele'; jet?: number } | { moment: 'usure'; brise?: true } | { moment: 'fin' | 'reveil' };
 
+/** Le rôle d'un détail tiré des données dans une entrée du journal. */
 export type DetailDeDonnee =
   | { nature: 'prose' }
   /** Ce que `nom` porte, qu'un Sort fait connaître. HEPG 36 l.43 ; HEPG 42 l.35 */

@@ -21,6 +21,7 @@ import { estObjet } from '../lib/objet.mjs';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 
+/** Une ligne de profil décomposée : son nom de base, son compte, son bonus et son Indice. */
 export interface StatEntry {
   /** Nom canonique (base), sans compte/bonus/indice/parenthèse : « Tentacules », « Arme »,
    *  « À distance », « Chevaucher », « Magie des Arcanes ». Clé de lookup registre/données. */

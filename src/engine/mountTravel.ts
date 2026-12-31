@@ -19,6 +19,7 @@ import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue, type 
 import { memoParIdentite } from '../lib/memoParIdentite';
 import type { Id } from '../data/schemas/grammaire/ref';
 
+/** Une allure de monture. */
 export type Allure = 'pas' | 'trot' | 'galop';
 const ALLURE_KEY: Record<Allure, MsgKey> = { pas: 'mt.allurePas', trot: 'mt.allureTrot', galop: 'mt.allureGalop' };
 /** Libellé JOUEUR d'une allure. */
@@ -34,9 +35,11 @@ const montureParCreature = memoParIdentite((cat: Catalogue) =>
   new Map<string, MountProfile>(collectionDuCatalogue('montures', cat).flatMap((p) => p.creatureIds.map((c) => [c, p] as const))),
 );
 
+/** Le profil de voyage de la monture `id`. */
 export function mountProfileById(id: string, cat: Catalogue = catalogueDuProcessus()): MountProfile | undefined {
   return entreeDe('montures', id, cat);
 }
+/** Le profil de voyage de la monture que fournit la créature `creatureId`. */
 export function mountProfileForCreature(creatureId: string, cat: Catalogue = catalogueDuProcessus()): MountProfile | undefined {
   return montureParCreature(cat).get(creatureId);
 }

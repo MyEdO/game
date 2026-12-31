@@ -20,6 +20,7 @@ import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/
 /** Un cœur de règles : celui d'une partie (`coeurDeLaPartie`), ou l'édition d'un héros (`cleDeProgression`). #6161 */
 export type Coeur = z.output<typeof coeurSchema>;
 
+/** La clé d'un modèle de progression : l'édition d'un héros. */
 export type CleDeProgression = Coeur;
 
 /** Le lieu d'un jour de trajet : la route, ou la rivière sur une route fluviale. CRB 076 l.183 */
@@ -88,6 +89,7 @@ export interface TermeDeBareme { bareme: PosteDeRecompense; value?: number }
  *  même id (`especeDuModele`), ses langues à `pointsDesLangues`. */
 export type EspecesDuModele = { type: 'ldb' } | { type: 'crb'; pointsDesLangues: number };
 
+/** La progression d'un personnage sous une édition : espèces, tirages, coûts et barèmes. */
 export interface ModeleDeProgression {
   especes: EspecesDuModele;
   /** Un profil à 5 ou moins a-t-il sa propre variation (`variationAleatoire`). LDB 77 l.107 ; CRB 102 l.19 */
@@ -132,6 +134,7 @@ export interface ModeleDeProgression {
   motivation: boolean;
 }
 
+/** Le modèle de progression de chaque édition. */
 export const MODELES_DE_PROGRESSION: Readonly<Record<CleDeProgression, ModeleDeProgression>> = {
   '4e': {
     especes: { type: 'ldb' }, // LDB 04 l.91 ; LDB 06 l.21

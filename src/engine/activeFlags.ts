@@ -16,6 +16,7 @@ import type { RelanceOfferte } from './tests';
 import type { ActiveEffect, Combatant, ContexteDeTest } from './types';
 import { effetsAgissants } from './suspension';
 
+/** Un drapeau qu'un effet actif pose sur son porteur, lu par `hasActiveFlag`. */
 export type ActiveFlag = 'freeReroll' | 'ignoreStatePenalties' | 'sansEffetDEtat' | 'suffocates' | 'noBreath' | 'noHunger' | 'maladresseIgnoree' | 'premierCoupAmorti' | 'mortSuspendue' | 'vivresAssures' | 'eauAssuree' | 'penalitesDeStatutIgnorees' | 'critiqueFatal' | 'deuxJetsUneFois';
 
 /** Le combattant porte-t-il un effet actif avec ce drapeau ? */

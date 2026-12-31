@@ -581,6 +581,7 @@ export function durationClockMinutes(duration: SpellDuration | null | undefined,
 /** Les trois effets supplémentaires d'une Incantation Critique (LDB 46 l.30-32, `VDM 10 l.54-56`). */
 export type CritChoice = 'critique' | 'puissance' | 'ineluctable';
 
+/** L'issue d'une Incantation. */
 export interface CastResult extends CibleMesuree {
   /** Le sort est-il effectivement lancé ? */
   cast: boolean;

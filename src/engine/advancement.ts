@@ -148,6 +148,7 @@ export function talentSlotsAchetables(hero: Combatant, levels: readonly Emplacem
   return PORTEE_DES_TALENTS[modeleDe(hero).porteeDesTalents](levels, level, cat);
 }
 
+/** Le verdict d'une Avance : son coût en PX, et la raison quand elle est refusée. */
 export type AdvanceResult = { ok: true; cost: number } | { ok: false; cost: number; reason: RaisonDuRefus };
 
 /** Paie et applique UNE Augmentation de `cible` si elle est chiffrée et les PX suffisent : `pas` points ajoutés à la
@@ -353,6 +354,7 @@ export function coutDuChangement(hero: Combatant, completed: boolean, sameClass 
   return (completed ? c.complete : c.incomplet) + (sameClass ? 0 : c.autreClasse);
 }
 
+/** Ce que lit un changement de Carrière de la situation du personnage. */
 export interface CareerChangeContext {
   /** Le Niveau de Carrière COURANT est-il validé (`niveauAcheve`) ? */
   completed: boolean;

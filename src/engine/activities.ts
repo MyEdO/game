@@ -95,6 +95,7 @@ export type PrerequisDeBataille = NonNullable<ActivityDef['requires']>[number];
  *  `armyMight` = Puissance courante des deux armées (ADE II 28 l.15). Une mesure de plus s'ajoute ici et
  *  dans son résolveur, jamais un mot-clef par Activité. */
 export type BattleMeasure = 'armyMight';
+/** Une conséquence de Bataille de masse que porte une bande d'issue d'Activité. */
 export type BattleOutcome = NonNullable<OutcomeBand['battle']>[number];
 
 /** Familles de flux qui POSSÈDENT des résolveurs — un propriétaire = un dispatch, un seul. Un
@@ -245,12 +246,12 @@ export function activityRolls(def: Pick<ActivityDef, 'tests' | 'freeSkill' | 're
   return !!r && SKILL_DERIVING_RESOLVERS.has(r) && def.difficulty !== undefined;
 }
 
-/** Ligne de mod du modificateur de SITUATION d'un Test d'Activité (Menace `ADE II 29 l.110`,
+/** Ligne de mod du modificateur de SITUATION d'un Test d'Activité, à la fiche `ref` de ce qui le donne (Menace `ADE II 29 l.110`,
  *  Planification ADE II 28 l.19) — SOURCE UNIQUE, partagée par le CALCUL de la cible (`massBattleFlow`,
  *  `rollFlowSpecs`) et par son RENDU : trois littéraux du même fait
  *  divergeaient sinon. Aucun mod ⇒ aucune ligne (jamais un « Modificateur +0 » inventé). PURE. */
-export function activityModLines(mod: number | undefined, modLabel: string | undefined): ModLine[] {
-  return mod ? [{ label: modLabel ?? 'Modificateur', value: mod, famille: 'jet' as const }] : [];
+export function activityModLines(value: number, label: string, ref: ModLine['ref']): ModLine[] {
+  return value ? [{ label, value, famille: 'jet', ref }] : [];
 }
 
 /** L'entrée `d` de `difficultyBy` durcit-elle le Test pour la seule Classe de l'acteur ? */
@@ -554,6 +555,7 @@ export function ouvrageDArtisanat(
   };
 }
 
+/** Un ouvrage que l'Artisanat propose, coté en prix, en matériaux et en Test. */
 export interface CraftOption {
   /** `id` du trapping (`TrappingData.id`) — réf passée à `engagerLOuvrage`/`orderItem`. */
   id: string;

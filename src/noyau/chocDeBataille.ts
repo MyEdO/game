@@ -30,6 +30,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import type { Applique } from '../engine/faits';
 import {
   activityById,
+  type BattleTestModPool,
   activityModLines,
   matchBattleOutcomes,
   battleOutcomeAmount,
@@ -273,9 +274,26 @@ export function configurerLeTerrain(get: Get, set: Set): void {
   }), BATTLE_SITUATION_KIND, 'dé des Scènes du Round'), label);
 }
 
-/** ADE II 29 l.110-112 */
-export function massBattleThreatPenalty(mb: MassBattleState, cat: Catalogue = catalogueDuProcessus()): number {
-  return mb.activeThreats.reduce((sum, id) => sum + (battleSceneById(id, cat)?.threat?.penalty ?? 0), 0);
+/** Ce que chaque menace active ôte aux Tests des autres Scènes, une ligne par menace. ADE II 29 l.110-112 */
+export const lignesDeMenace = (mb: MassBattleState, cat: Catalogue): ModLine[] => mb.activeThreats.flatMap((id) => {
+  const scene = battleSceneById(id, cat);
+  return scene?.threat ? activityModLines(scene.threat.penalty, scene.label, { category: 'activities', id }) : [];
+});
+
+/** Valeur COURANTE d'un réservoir de modificateur de Test d'armée, lu par l'Activité qui le DÉCLARE
+ *  (`testModFrom`) : Planification dépense le crédit de Repérage/Infiltration (ADE II 28 l.19/44). PUR. */
+function battleTestModPool(mb: MassBattleState, pool: BattleTestModPool): number {
+  switch (pool) {
+    case 'allyTestMod': return mb.modificateurAllie;
+    case 'firstRoundBonus': return mb.firstRoundBonus;
+    case 'planningBonus': return mb.planningBonus;
+  }
+}
+
+/** La ligne du réservoir `pool`, à la fiche de l'Activité qui l'a alimenté quand une seule des Activités menées le pouvait. */
+export function lignesDePreparation(mb: MassBattleState, pool: BattleTestModPool, cat: Catalogue): ModLine[] {
+  const [source, ...autres] = mb.activitiesDone.filter((id) => activityById(id, cat)?.issues?.some((bande) => bande.battle?.some((o) => o.target === pool)));
+  return activityModLines(battleTestModPool(mb, pool), t('mbf.modPrep'), source !== undefined && !autres.length ? { category: 'activities', id: source } : undefined);
 }
 
 // ── Les Tests de la bataille : des étapes de la cascade (ADE II 28 l.9-54, ADE II 29 l.3-13 ; LDB 12 l.187-206) ─────────
@@ -351,7 +369,7 @@ function openMassBattleScene(get: Get, set: Set, sceneId: string): void {
   const scene = battleSceneById(sceneId, cat)!;
   if (estUneSceneDeCombat(scene)) { startBattleCombat(get, set, scene); return; }
   ouvrirLEtape(get, set, etapeDeBataille(get, mb, scene.sceneKind === 'hold' ? BATTLE_HOLD_KIND : BATTLE_SCENE_KIND, scene,
-    activityModLines(massBattleThreatPenalty(mb, cat), t('mbf.modThreat')), {}, { membres: assignedHeroesFor(mb, get().party, scene.id) }), dataLabel(scene.label));
+    lignesDeMenace(mb, cat), {}, { membres: assignedHeroesFor(mb, get().party, scene.id) }), dataLabel(scene.label));
 }
 
 // ── Rassemblement (ADE II 29 l.13) ──────────────────────────────────────────────────────────────
@@ -566,8 +584,8 @@ export function choixDeLaBataille(get: Get, set: Set) {
 function lignesDuChoc(mb: MassBattleState, camp: Equipe, cat: Catalogue): ModLine[] {
   const rangee = camp === 'allie' ? aleaQuiPese({ massBattle: mb, catalogue: cat })?.rangee : undefined;
   return [
-    ...(camp === 'allie' ? activityModLines(mb.modificateurAllie + (mb.round === 1 ? mb.firstRoundBonus : 0), t('mbf.modPrep')) : []),
-    ...(rangee?.puissance ? activityModLines(rangee.puissance, dataLabel(rangee.label)) : []),
+    ...(camp === 'allie' ? [...lignesDePreparation(mb, 'allyTestMod', cat), ...(mb.round === 1 ? lignesDePreparation(mb, 'firstRoundBonus', cat) : [])] : []),
+    ...(rangee?.puissance ? activityModLines(rangee.puissance, dataLabel(rangee.label), { category: 'massBattleHazards', id: rangee.id }) : []),
     ...(mb.lignes?.[camp] ?? []),
   ];
 }

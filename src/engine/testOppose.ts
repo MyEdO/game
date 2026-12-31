@@ -9,6 +9,7 @@ import { enVerdict, type JetDeTest, rollTest, type TestResult, type Verdict } fr
 /** Vainqueur d'un Test opposé (LDB 12 l.160 ; CRB 024 l.81-83) : `egalite` = statu quo, aucun vainqueur. */
 export type VainqueurOppose = 'attaquant' | 'defenseur' | 'egalite';
 
+/** L'issue d'un Test opposé : le Test de chaque camp et le vainqueur. */
 export interface OpposedResult {
   attacker: TestResult;
   defender: TestResult;

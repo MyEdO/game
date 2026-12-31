@@ -59,7 +59,6 @@ import {
   matchBattleOutcomes,
   battleOutcomeAmount,
   type BattleResolution,
-  type BattleTestModPool,
 } from '../engine/activities';
 import { testsDeLActivite, type ActivityDef } from '../engine/equipageDEtape';
 import { depenserDesActivites } from './opsDIntermede';
@@ -105,7 +104,8 @@ import {
   type LignesDesArmees,
   type MassBattleArmy,
   type MassBattleState,
-  massBattleThreatPenalty,
+  lignesDeMenace,
+  lignesDePreparation,
   poserLAlea,
   poserLaSituation,
   sceneDeFin,
@@ -242,16 +242,6 @@ function budgetedParty(s: EtatDInterlude): Combatant[] {
   return s.party.filter((h) => refusDActivite(s, h.id) === null);
 }
 
-/** Valeur COURANTE d'un réservoir de modificateur de Test d'armée, lu par l'Activité qui le DÉCLARE
- *  (`testModFrom`) : Planification dépense le crédit de Repérage/Infiltration (ADE II 28 l.19/44). PUR. */
-export function battleTestModPool(mb: MassBattleState, pool: BattleTestModPool): number {
-  switch (pool) {
-    case 'allyTestMod': return mb.modificateurAllie;
-    case 'firstRoundBonus': return mb.firstRoundBonus;
-    case 'planningBonus': return mb.planningBonus;
-  }
-}
-
 /** Entrée d'Activité de préparation pour le menu d'interlude : la définition + son état de blocage
  *  (`done` = déjà réalisée ; `blocked` = raison d'indisponibilité — prérequis non satisfait). Toutes les
  *  Activités de préparation sont RETOURNÉES (jamais filtrées) pour être affichées désactivées avec la raison,
@@ -330,8 +320,7 @@ function preJetDePreparation(get: Get, mb: MassBattleState, hero: Combatant, def
   const s = get();
   const cat = catalogueDu(s);
   // ADE II 28 l.15, l.19, l.44
-  const mod = def.testModFrom ? battleTestModPool(mb, def.testModFrom) : 0;
-  const surLaCible = activityModLines(mod, mod ? t('mbf.modPrep') : undefined);
+  const surLaCible = def.testModFrom ? lignesDePreparation(mb, def.testModFrom, cat) : [];
   const tests = testsDeLActivite(def);
   const etape = (groupe: GroupeDuTest, ...voies: [tests?: TestDesigne[], second?: CascadeSecondRead]) => etapeDeBataille(get, mb, BATTLE_PREP_KIND, def, surLaCible, { heroId: hero.id }, groupe, ...voies);
   if (def.combined) {
@@ -369,7 +358,7 @@ export const herosLibres = (mb: MassBattleState, party: readonly Combatant[]): C
 export function testDuPoste(mb: MassBattleState, hero: Combatant, def: ActivityDef, cat: Catalogue): { test: string; cible: number } | null {
   const tests = testsDeLActivite(def), choisi = meilleurTestDe(hero, tests, undefined, cat);
   if (!choisi) return null;
-  const ligne = rollStep({ actor: hero, test: choisi.test, difficulty: battleActivityDifficulty(def, mb, choisi.test), surLaCible: activityModLines(massBattleThreatPenalty(mb, cat), t('mbf.modThreat')) }, cat);
+  const ligne = rollStep({ actor: hero, test: choisi.test, difficulty: battleActivityDifficulty(def, mb, choisi.test), surLaCible: lignesDeMenace(mb, cat) }, cat);
   return { test: libelleDuTeste(choisi.test, cat), cible: ligne.target };
 }
 
@@ -512,7 +501,7 @@ function opposerLArmee(get: Get, step: CascadeStep & { result: CascadeRoll }): B
     aT: hydrateTR({ ...step.result, base: step.base }, cat), attackerId: jeteur.id, attackerName: nomDe(jeteur), test: step.teste, defenderMustWin: true,
   };
   const bonusDesRounds = holdEnemyBonus(garanti(scene.hold, scene.id, 'tenue de la Scène'), (mb.sceneState[scene.id] ?? initHoldState()).held);
-  return etapeDePuissance(get, BATTLE_ENEMY_HOLD_KIND, mb.ennemi, activityModLines(bonusDesRounds, t('mbf.modTenue')),
+  return etapeDePuissance(get, BATTLE_ENEMY_HOLD_KIND, mb.ennemi, activityModLines(bonusDesRounds, t('mbf.modTenue'), { category: 'activities', id: scene.id }),
     combatStakeRef(BATTLE_HOLD_KIND, { entryId: scene.id }, cat), { activite, opposed });
 }
 

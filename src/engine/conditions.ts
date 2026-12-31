@@ -138,6 +138,7 @@ export function projeterLesEtats(c: PorteurDEtats, etats: readonly ConditionInst
   inscriptible(c).conditions = [...etats];
 }
 
+/** `c` porte-t-il au moins un pion de l'État `name` ? */
 export function hasCondition(c: PorteurDEtats, name: string, cat: Catalogue = catalogueDuProcessus()): boolean {
   exigerUnEtatCompte(name, cat);
   return porteEtat(c, name);

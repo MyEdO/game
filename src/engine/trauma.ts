@@ -75,7 +75,9 @@ import { campOf } from './relations';
 import { garanti } from '../lib/garanti';
 import { isPsychAfflictionActive, psychologiesMuettes } from './psychology';
 
+/** La nature d'un traumatisme. */
 export type TraumaKind = NonNullable<TraumaFiche['kind']>;
+/** La gravité d'un traumatisme. */
 export type TraumaSeverity = NonNullable<TraumaFiche['gravite']>;
 
 /** Les deux localisations des membres inférieurs, dans l’ordre gauche puis droite. */
@@ -868,7 +870,7 @@ export function passiveGlobalTestParts(c: Combatant, cat: Catalogue = catalogueD
  *  - le LIEN Codex vient du CATALOGUE, qui peut ne pas l'avoir (id absent du
  *    catalogue) : `ref` n'est posée que si l'id RÉSOUT, pour ne jamais offrir une chip morte. Elle
  *    est TOUJOURS déclarée (`undefined` sinon) : le producteur affirme avoir cherché le lien, il ne
- *    l'omet pas en silence (cliquet #1078, `rule-refs.test.ts`).
+ *    l'omet pas en silence (garde #1078, `rule-refs.test.ts`).
  * `amount` : la magnitude de l'op, que le lecteur connaît (les op-types la nomment différemment —
  * `mod` pour `skillMod`/`charMod`, `amount` pour `testMod`). Libellé VIDE = l'émetteur n'a ni entité
  * ni id.

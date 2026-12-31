@@ -54,6 +54,7 @@ export function findCargoById(id: string, cat: Catalogue = catalogueDuProcessus(
   return entree && isEchangeable(entree) ? entree : undefined;
 }
 
+/** Le libellé de la cargaison `id` au catalogue `cat`. */
 export const nomDeLaCargaison = (id: string, cat: Catalogue): string => garanti(findCargoEntryById(id, cat), id, 'cargaison au catalogue').label;
 
 /** L'entrée désigne-t-elle une PLAQUE TOURNANTE du commerce ? Lit le CHAMP `tradeHub` du marqueur

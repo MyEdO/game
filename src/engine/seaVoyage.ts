@@ -87,6 +87,7 @@ const evenementsMaritimes = (cat: Catalogue): SeaEventsData => {
 
 /** MDG 79 l.11-50/52-181 */
 const tableDesEvenementsDeBord = memoParIdentite((cat: Catalogue) => tableOuverte(evenementsMaritimes(cat).boardEvents.entries));
+/** Les rangées de la table des événements à bord. MDG 79 l.11-50/52-181 */
 export const evenementsDeBord = (cat: Catalogue = catalogueDuProcessus()) => tableDesEvenementsDeBord(cat);
 
 /** MDG 79 l.11/52-94 */
@@ -103,6 +104,7 @@ export const paliersDeVoyageRapide = memoParIdentite((cat: Catalogue) => tableOu
 
 /** MDG 78 l.21-37 */
 export const deDuVoyageRapide = (cat: Catalogue = catalogueDuProcessus()): DeDeTable => deDeLaTableTiree(evenementsMaritimes(cat).fastVoyage);
+/** Le commerce d'opportunité des cargaisons maritimes. */
 export const commerceDOpportunite = (cat: Catalogue): SeaCargoData['opportunite'] => cargaisonsMaritimes(cat).opportunite;
 /** La table du Prix d'offre telle que `findTableEntry` la lit (`tableOuverte`, tronc commun — sa
  *  dernière bande est OUVERTE, MDG 81 l.76 « 4 ou plus »). */
@@ -286,12 +288,14 @@ export function buySellerDR(partial: boolean, surplus: boolean, cat: Catalogue =
 
 /** Relation d'un port à une cargaison à la VENTE (MDG 81 l.54-66). PUR. */
 export type SellRelation = 'sansProduction' | 'production' | 'surplus';
+/** La `SellRelation` du port `port` à la cargaison `cargoId`. */
 export function sellRelation(port: PortProfile, cargoId: string, cat: Catalogue = catalogueDuProcessus()): SellRelation {
   if ((port.surplus?.[cargoId] ?? 0) > 0) return 'surplus';
   if (port.production.includes(cargoId) && !isTradeHubColumn(port.production, cat)) return 'production';
   return 'sansProduction';
 }
 
+/** Les Tests qu'une vente de cargaison demande dans un port. */
 export interface SellChance {
   /** Test de Ragot PRÉALABLE requis (ports qui produisent le bien) — `null` = pas de Test. */
   ragot: { difficulty: Difficulty } | null;

@@ -738,6 +738,7 @@ const critiqueSubi = (attacker: Combatant, defender: Combatant, roll: number, ca
   [...passiveMods(defender, cat), ...(defender.passifsProjetes ?? [])].some(({ op }) => op.op === 'critOnRoll' && !!op.subi && roll % op.mod === op.equals
     && op.subi.some((g) => groupMatch(g, groupesDe(attacker, cat), cat)));
 
+/** Le coup de `weapon` que `attacker` porte à `defender`, touché : ses Dégâts, sa Localisation, son Critique et ce que ses Atouts ajoutent. */
 export function applyHit(
   attacker: Combatant,
   defender: Combatant,

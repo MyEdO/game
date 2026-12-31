@@ -81,6 +81,7 @@ export {
   symptomSuppressed,
 } from './passifsDeMaladie';
 
+/** Le nom affiché de la maladie `id`. */
 export const diseaseLabel = (id: string, cat: Catalogue): PlayerText => refLabel('maladies', { id }, undefined, cat);
 
 /** Unité d'un temps de maladie (incubation/durée). La base de calcul/stockage reste la MINUTE (`clock.ts`). */
@@ -136,7 +137,9 @@ export const tempsALEntretien = (defer: UpkeepDeferTest, cat: Catalogue): Ouvreu
 /** Un pas daté d'une maladie, en minutes d'horloge : le temps de `depuis` à `jusqua`, dont `auFrais` minutes mangées au frais ;
  *  ou le cycle du jour, à `minuit`, et le soin de ce jour. */
 export type TempsVecu = { depuis: number; jusqua: number; auFrais: number };
+/** Le cycle d'une maladie joué à `minuit`, sous les soins de ce jour (`soigne`) ou sans eux. */
 export type CycleDuJour = { minuit: number; soigne?: true };
+/** Un pas d'avancée d'une maladie : du temps vécu, ou le cycle d'un jour. */
 export type PasDeMaladie = TempsVecu | CycleDuJour;
 
 /** Instance de maladie portée par un personnage. */
@@ -232,6 +235,7 @@ export const dureJusquALaMort = (id: string, cat: Catalogue = catalogueDuProcess
 export const aUnDestinContre = (p: PorteurDeMaladies, id: string, cat: Catalogue): boolean =>
   !!entreeDe('maladies', id, cat)?.destin && 'fate' in p && estUnHeros(p as Combatant) && valeurDeLaReserve(p as Combatant, 'fate') > 0;
 
+/** Les maladies du catalogue `cat`, par id. */
 export function diseaseDefs(cat: Catalogue = catalogueDuProcessus()): Record<string, EntreeDuDataset<'maladies'>> {
   return indexDesMaladies(cat);
 }
@@ -288,6 +292,7 @@ export const difficulteDePersistance = (id: string, symptoms: readonly DiseaseSy
 /** Ce que l'op `contractDisease` dit de la maladie qu'elle donne : son incubation et sa Durée, absentes celles de la
  *  maladie, et si elle la contracte. LDB 20 l.27, l.194 ; EDOC 052 l.45 */
 type Contraction = Pick<Extract<GameOp, { op: 'contractDisease' }>, 'incubation' | 'duration' | 'contraction'>;
+/** Les temps qu'une op `contractDisease` peut imposer à la maladie contractée : incubation et durée. */
 export type TempsDeLaContraction = Pick<Contraction, 'incubation' | 'duration'>;
 
 /** Les symptômes que la maladie `id` donne à `porteur`, hors ceux dont la Condition `epargne` lui répond. LSS 61 l.109 ;
@@ -476,6 +481,7 @@ export function idsDuNoeud(node: FlowTestNode, cat: Catalogue): TestIds {
   return { ...idsDuSujet(node.test), ...(contexte ? { contexte } : {}) };
 }
 
+/** Les ids de Compétence et de Caractéristique que nomme le sujet d'un jet ; lève sans aucun des deux. */
 export function idsDuSujet({ skill, characteristic }: SujetDuJet): TestIds {
   if (skill) return { skill, ...(characteristic ? { characteristic } : {}) };
   if (characteristic) return { characteristic };

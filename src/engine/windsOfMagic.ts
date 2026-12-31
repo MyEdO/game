@@ -11,6 +11,7 @@ export function windsModFromRoll(roll: number, cat: Catalogue = catalogueDuProce
   return findTableEntry(collectionDuCatalogue('ventsTourbillonnants', cat), roll).mod;
 }
 
+/** Le jet des Vents de magie et le modificateur qu'il donne. */
 export interface WindsRoll { roll: number; mod: number }
 
 /** LIGNE DE JET des Vents — MAISON UNIQUE des deux couches (aperçu d'Incantation `previewCast`,

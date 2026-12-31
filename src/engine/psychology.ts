@@ -654,6 +654,7 @@ export function difficulteDEntreeEnFrenesie(cat: Catalogue = catalogueDuProcessu
   return regle('frenesie-difficulte', cat);
 }
 
+/** Le Test de Calme, sans circonstance. */
 export const CALME: TestDesigne = { skill: { id: 'calme' } };
 
 /** Valeur de Test de Calme (`testValue`, États compris, LDB 16 l.125). */

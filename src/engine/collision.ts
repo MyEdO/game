@@ -35,6 +35,7 @@ export interface CollisionShip {
   belier?: { ic: number; ap: number };
 }
 
+/** Les Dégâts qu'un navire encaisse d'une collision. */
 export interface CollisionDamage {
   /** Dégâts BRUTS (avant Bonus d'Endurance + PA de la coque, appliqués ensuite par applyOps sur la Coque). */
   damage: number;
@@ -42,6 +43,7 @@ export interface CollisionDamage {
   armorBonus: number;
 }
 
+/** Une collision résolue : les Dégâts de celui qui la cause et de celui qui la subit, et si elle est frontale. */
 export interface CollisionResolved {
   causer: CollisionDamage;
   victim: CollisionDamage;

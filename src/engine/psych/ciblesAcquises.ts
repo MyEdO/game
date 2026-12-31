@@ -75,6 +75,7 @@ export type TypeAcquis = typeof PSY.animosite | typeof PSY.haine | typeof PSY.ph
 export const TRAITS_DE_TRAUMA = [PSY.haine, PSY.animosite, PSY.phobie] as const satisfies readonly TypeAcquis[];
 
 // LDB 21 l.93
+/** Les Groupes qu'un Trait psychologique acquis par traumatisme peut viser. LDB 21 l.93 */
 export const ciblesDeTrauma = (cat: Catalogue): CiblesAcquises =>
   ({ candidats: idsDeLaSousListe('groupe', CIBLE_D_APPARTENANCE, cat).map((id) => ciblePsy.groupe(id)) });
 

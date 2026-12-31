@@ -15,6 +15,7 @@ import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { garanti } from '../lib/garanti';
 
+/** Un palier d'Encombrement et ses malus. */
 export type EncumbrancePenalties = EntreeDe<typeof encumbranceTiersDef>;
 
 /** Profil de pénalité du palier `tier` au catalogue `cat` (`encumbranceTiers.json`) ; le palier immobilisé porte

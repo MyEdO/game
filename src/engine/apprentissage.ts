@@ -42,6 +42,7 @@ export function prixDuTuteur(hero: Combatant, demande: DemandeAuTuteur): Prix {
 /** Tranches de `parTranche` PX d'un Talent à `xpCost` PX (`null` : une seule). LDB 23 l.70 ; CRB 048 l.226 */
 const tranchesDuTuteur = (parTranche: number | null, xpCost: number): number => (parTranche === null ? 1 : Math.max(1, Math.ceil(xpCost / parTranche)));
 
+/** Une Avance que l'Activité d'Entraînement propose : une Caractéristique ou une Compétence. */
 export type EntrainementOption = EntrainementCommun & (
   | { kind: 'caracteristique'; id: CharKey; spec?: undefined }
   | { kind: 'competence'; id: string; spec?: string }
@@ -139,6 +140,7 @@ export function metiersAppris(c: Combatant, def: Pick<ActivityDef, 'tests'>): Sk
   return c.skills.filter((s) => (s.advances ?? 0) > 0 && testsDeLActivite(def).some((t) => !!t.skill && refCouvre(t.skill, s)));
 }
 
+/** Un Talent que l'Activité d'Apprentissage propose, avec son coût en PX et le prix de son tuteur. */
 export interface LearnOption {
   /** `id` STABLE du Talent, et sa spécialisation, que porte `cleDuTalentAApprendre`. */
   id: string;

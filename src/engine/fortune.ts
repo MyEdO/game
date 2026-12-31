@@ -79,6 +79,7 @@ export type FateSaveSource = z.output<typeof momentDuDestinSchema>;
 
 /** Options du sacrifice, dont le geste est codé : `survivre` LDB 17 l.31, `eviter` LDB 17 l.32. */
 const OPTIONS_DU_DESTIN = ['survivre', 'eviter'] as const;
+/** Une façon de dépenser un point de Destin, parmi `OPTIONS_DU_DESTIN`. */
 export type FateSaveOption = (typeof OPTIONS_DU_DESTIN)[number];
 
 /** L'option de la donnée qui déclare un moment est l'une de celles dont le geste est codé : sinon la donnée est fausse. */

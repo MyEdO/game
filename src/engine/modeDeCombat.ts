@@ -481,6 +481,7 @@ export const paExterneA = (termes: readonly PaExterne[] | undefined, loc: HitLoc
 export const paMagiqueExterneA = (termes: readonly PaExterne[] | undefined, loc: HitLocation | undefined): number =>
   paExterneA(termes?.filter((t) => t.magique), loc);
 
+/** L'issue d'une attaque. */
 export interface AttackResult {
   hit: boolean;
   attackerRoll: number;
@@ -604,6 +605,7 @@ export function penaliteDeParadeSecondaire(defender: Combatant, cat: Catalogue):
   return penaliteDeMainSecondaire(defender, cat, 'parade');
 }
 
+/** Les choix et circonstances sous lesquels une attaque se résout. */
 export interface AttackOptions {
   defense?: DefenseMode | 'aucune';
   /** La Compétence substituée à la défense, et qui la jette. LDB 09 l.207 ; CRB 021 l.262 ; DPG 28 l.23 */

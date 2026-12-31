@@ -27,6 +27,7 @@ import { cibleDeLArg, libelleDeCible, type NomDIndividu } from '../psych/ciblage
 type TraitData = EntreeDuDataset<'traits'>;
 type SpecsSource = NonNullable<TraitData['specsSource']>;
 
+/** Le libellé du Trait `id` au catalogue `cat`. */
 export const traitLabelById = (id: string, cat: Catalogue = catalogueDuProcessus()): string => libelleDe('traits', id, cat);
 
 /** Résout l'ARGUMENT `arg` d'une instance de trait en LIBELLÉ d'affichage via le catalogue partagé

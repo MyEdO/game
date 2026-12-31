@@ -65,6 +65,7 @@ export interface SlotOption {
   toutes?: true;
 }
 
+/** Un emplacement d'acquis d'un Niveau de Carrière, avec les options qui le remplissent. */
 export interface CareerSlot {
   /** Clé stable de désignation : `${niveau}:${kind}:${index}:${résumé}`, le niveau dit par son rang, un alternatif par son
    *  id, le résumé fait des ids des options (`resumeDesOptions`). */
@@ -287,6 +288,7 @@ export function prisParLesAutres(slot: CareerSlot, allSlots: CareerSlot[], desig
   return takenRefs(autres, Object.fromEntries(Object.entries(designations).filter(([k]) => cles.has(k))));
 }
 
+/** Ce qui fait d'un acquis un acquis de Carrière, `null` hors Carrière. */
 export type InCareerStatus = 'explicit' | 'designated' | 'free' | null;
 
 /**

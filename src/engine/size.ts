@@ -18,6 +18,7 @@ import type { Coeur } from './modeleDeProgression';
 import { replier } from '../lib/ordre.mjs';
 import { maxBy } from './pick';
 
+/** Une catégorie de Taille. */
 export type SizeCategory =
   | 'minuscule'
   | 'tresPetite'
@@ -27,6 +28,7 @@ export type SizeCategory =
   | 'enorme'
   | 'monstrueuse';
 
+/** Le rang de chaque Taille, de la plus petite à la plus grande. */
 export const SIZE_ORDER: Record<SizeCategory, number> = {
   minuscule: 0,
   tresPetite: 1,

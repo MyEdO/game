@@ -72,6 +72,7 @@ export interface OuvrageDeCoque { dr?: number; repere?: true; essaiLe?: number }
 /** Un modificateur de Test, de valeur, de DR ou de source selon la rangée qui l'émet. */
 export type LigneDeModificateur = ModLine | LigneDeDR | LigneDeSource;
 
+/** La ligne porte-t-elle un modificateur de DR plutôt que de cible ? */
 export const estLigneDeDR = (l: LigneDeModificateur): l is LigneDeDR => 'dr' in l;
 
 /** Le nombre que porte une ligne, dans sa colonne ; une source n'en porte aucun, et LÈVE. */

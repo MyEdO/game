@@ -202,6 +202,7 @@ export function difficulteDeLEtat(inst: ConditionInstance, cat: Catalogue): Diff
   return rang(pire) > rang(defaut) ? pire : undefined;
 }
 
+/** Ce qu'une pose d'État dit de ses pions, au-delà de leur nombre. */
 export type PoseDEtat = Pick<ConditionInstance, 'derivedFrom'> & Omit<Entrave, 'sourceId'> & Pick<PionLie, 'armeQuiEntrave' | 'difficulty' | 'blesse' | 'emplacement'> & ConditionLocks & {
   critiqueId?: string;
   regenerable?: string;

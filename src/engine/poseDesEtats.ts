@@ -540,6 +540,7 @@ type PorteeDuRetrait = 'natifs' | 'parLeRepos' | 'parLeReposEprouve' | 'verrouCo
 
 const auRepos = (portee: PorteeDuRetrait): boolean => portee === 'parLeRepos' || portee === 'parLeReposEprouve';
 
+/** Retire à `c` au plus `value` pions de l'État `name` que sa `portee` libère, et porte à `a` ce qui a changé. */
 export function retireEtat(c: Combatant, name: string, value: number, portee: PorteeDuRetrait, a: Applique, cat: Catalogue): void {
   const existing = inscriptible(c).conditions.find((x) => x.id === name);
   const libres = Math.min(value, pionsRetirables(c, name, portee === 'parSaSource', cat, auRepos(portee), portee === 'parLeReposEprouve'));
@@ -642,6 +643,7 @@ export function poserLEtat<N extends string>(
   c: Combatant, id: N, n: number, cat: Catalogue,
   ...[m]: [N] extends [EtatSansAuteur<N>] ? [m?: ModalitesDePose] : [m: ModalitesDePose & { auteur: string | null }]
 ): Applique;
+/** Pose `n` pions de l'État `id` sur `c`, ou rend l'entrée sans objet de son immunité. */
 export function poserLEtat(c: Combatant, id: string, n: number, cat: Catalogue, m: ModalitesDePose & { auteur?: string | null } = {}): Applique {
   if (n > 0 && immuniseALEtat(c, id, cat)) return [entreeDeSansObjet(nomDe(c), { op: 'condition', etat: id })];
   const suites: Applique = [];
@@ -694,6 +696,7 @@ export function amorcerLaMortParCritiques(c: Combatant, cat: Catalogue): void {
   if ((c.criticalWounds ?? 0) > be) c.roundsAvantMortParCritiques = be;
 }
 
+/** Le nombre de pions d'Hémorragique qui, avec deux autres faits, ouvre la mort immédiate (`hemorragieImmediate`). */
 export const seuilHemorragique = 10;
 
 /** CRB 042 l.55. Le dernier des trois faits déclenche la mort, quel que soit leur ordre. */

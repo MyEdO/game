@@ -17,15 +17,20 @@ import type { TestDesigne } from './skills';
 import { hasTraitKey } from './traits/dispatch';
 import type { Combatant, Difficulty, ItemInstance } from './types';
 
+/** La rareté d'une ressource récoltable. */
 export type Rarity = z.infer<typeof harvestRaritySchema>;
+/** La dangerosité d'une récolte. */
 export type Dangerosite = z.infer<typeof harvestDangerSchema>;
 /** Ce que vaut la récolte d'une créature. ZI 46 l.30-48 */
 export interface HarvestProfile {
   readonly rarity: Rarity;
   readonly danger: Dangerosite;
 }
+/** La façon dont une pièce récoltée se conserve. */
 export type Conservation = z.infer<typeof conservationSchema>;
+/** L'état dans lequel une pièce se récolte. */
 export type EtatDeRecolte = z.infer<typeof etatDeRecolteSchema>;
+/** La Taille d'une carcasse, au tableau des récoltes. */
 export type HarvestSize = z.infer<typeof harvestSizeSchema>;
 
 const SIZE_LADDER = harvestSizeSchema.options;
@@ -101,6 +106,7 @@ export function costPerEnc(p: HarvestProfile, cat: Catalogue = catalogueDuProces
   return fromBrass(sousParEnc(p, cat));
 }
 
+/** Ce qu'une récolte rapporte. */
 export interface HarvestResult {
   /** Encombrement de pièces récoltées (après réduction au Savoir). */
   enc: number;
