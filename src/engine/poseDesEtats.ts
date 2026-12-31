@@ -66,7 +66,7 @@ import {
 import { COND } from './etatsNommes';
 
 /** Ce que dit une pose au-delà de son État et de son compte. */
-export type ModalitesDePose = { pose?: Omit<PoseDEtat, 'derivedFrom' | 'source'>; duree?: DureeDeLaPose; source?: SourceDuFait };
+export type ModalitesDePose = { pose?: Omit<PoseDEtat, 'derivedFrom' | 'source'>; duree?: DureeDeLaPose; source?: SourceDuFait; malgreLImmunite?: true };
 
 /** La durée `d` d'une pose, telle que son fait la dit. */
 const dureeDuFait = (d: DureeDeLaPose): DureeDuFait =>
@@ -390,7 +390,7 @@ export function pionsQuiBlessent(c: Combatant, id: string, cat: Catalogue): numb
   if (!inst || degatsDeLEtatIgnores(c.traits, id, cat)) return 0;
   const epargne = !!exceptionDeLEtat(c, id, cat);
   const type = entreeDe('etats', id, cat)?.typeDeDegats?.id;
-  const [nullifie, nullifieLaMagie] = [false, true].map((magique) => incomingDamageNullified(c, { types: type ? [type] : [], magique, provenance: 'autre' }, cat));
+  const [nullifie, nullifieLaMagie] = [false, true].map((magique) => incomingDamageNullified(c, { types: type ? [type] : [], magique, provenance: 'autre', etat: id }, cat));
   if (nullifie && nullifieLaMagie) return 0;
   return epargne || nullifie ? inst.pionsLies?.filter((p) => (!epargne || p.blesse) && (!nullifie || p.magique)).length ?? 0 : inst.value ?? 1;
 }
@@ -636,7 +636,7 @@ export function immuniseALEtat(c: Combatant, id: string, cat: Catalogue): boolea
 }
 
 /** La pose de `n` pions de `id` sur `c` : son fait, l'élan que la pose fait perdre, puis ses suites, à la `source` de
- *  `m` ; sur un porteur immunisé (`immuniseALEtat`) ou qui réserve l'État à la magie (`etatReserveALaMagie`), rien que la
+ *  `m` ; sur un porteur immunisé (`immuniseALEtat`), sauf `malgreLImmunite`, ou qui réserve l'État à la magie (`etatReserveALaMagie`), rien que la
  *  raison du refus (`entreeDeSansObjet`). Un État qui peut mettre hors de combat (`ETATS_A_AUTEUR`), ou lu d'une donnée,
  *  nomme son auteur. #5347 ; LDB 16 l.7 ; CRB 042 l.55 ; VDM 83 l.155 ; #7465 */
 export function poserLEtat<N extends string>(
@@ -645,7 +645,7 @@ export function poserLEtat<N extends string>(
 ): Applique;
 /** Pose `n` pions de l'État `id` sur `c`, ou rend l'entrée sans objet de son immunité. */
 export function poserLEtat(c: Combatant, id: string, n: number, cat: Catalogue, m: ModalitesDePose & { auteur?: string | null } = {}): Applique {
-  if (n > 0 && immuniseALEtat(c, id, cat)) return [entreeDeSansObjet(nomDe(c), { op: 'condition', etat: id })];
+  if (n > 0 && !m.malgreLImmunite && immuniseALEtat(c, id, cat)) return [entreeDeSansObjet(nomDe(c), { op: 'condition', etat: id })];
   const suites: Applique = [];
   let perte: FaitDAvantage | null = null;
   const entite = m.source?.entite;

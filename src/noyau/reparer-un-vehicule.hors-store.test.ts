@@ -3,6 +3,7 @@
  * l'artisan, puis repartir. Joué sur une patache attelée et un char à vapeur de fixture, abîmés en voyage. EDOC 044 l.72-105,
  * l.334-355 ; EW 17 l.24-36 ; EW 19 l.135-139 ; DPG 28 l.25 ; #7491
  */
+import { franchirLesEtapesSansSiege } from './piloteDeCascade';
 import { verserEnBourse } from './bourse.testkit';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { idDeFixture } from '../data/idDeFixture.testkit';
@@ -30,6 +31,7 @@ import { positionDuGroupe } from './compagnies';
 import { poserSurLaCoqueDuTrajet } from './coqueDuTrajet.testkit';
 import { coqueTenue } from './coqueTenue';
 import { subirLesCritiques } from './critiqueDeNavire.testkit';
+import { programmerUnDocument } from './documentProgramme.testkit';
 import { purgeAdventureEffects } from './entretien/horloge';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { dossierDuBien } from './possessionsEnVue';
@@ -182,6 +184,18 @@ describe('un véhicule brisé en route', () => {
     const debut = g().gameTime;
     reparer('avarie/essieu-brise/0', RATE);
     expect([char().criticals, roule(), g().gameTime - debut]).toEqual([['essieu-brise'], false, 60]);
+  });
+
+  it('le document que l’heure de travail ouvre retient la réparation jusqu’à sa fermeture (#4987)', () => {
+    arriverAbime({ ville: true, critiques: ['roues'] });
+    programmerUnDocument(banc, 30);
+    g().reparerEnRoute('char');
+    avanceEtapeCascade(g, undefined, () => 'avarie/essieu-brise/0');
+    avanceEtapeCascade(g, () => REUSSI);
+    expect([!!g().document, char().criticals]).toEqual([true, ['essieu-brise']]);
+    g().fenetreFermer('document');
+    franchirLesEtapesSansSiege(g, banc.setState);
+    expect([char().criticals, roule()]).toEqual([undefined, true]);
   });
 
   it('l’artisan de la ville s’en charge à une couronne l’heure ; sans l’argent, il refuse', () => {

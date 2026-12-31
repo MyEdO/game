@@ -420,7 +420,7 @@ describe('Scènes cinématiques — les PJ postés y participent (ADE II 29 l.7-
       'activities.json': [
         ...livre['activities.json']!,
         scene(id, 'Survol du banc', 'test', {
-          tests: [{ characteristic: 'initiative', difficulty: 'intermediaire' }], generalDownOn: 'stupefying',
+          test: { characteristic: 'initiative', difficulty: 'intermediaire' }, generalDownOn: 'stupefying',
           issues: [{ ...reussite(effet('might', -15, 'ennemi')), when: 'generalDown' }],
         }),
       ],

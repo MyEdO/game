@@ -4,6 +4,7 @@
  * est un lecteur du noyau, ou un champ de l'état lu tel quel (provenance : `scripts/docs/build-hote-texte.mjs`). Doc
  * généré : `npm run docs:hote-texte`.
  */
+import { libelleDAltitude } from '../../src/hote/etatsEnPuces';
 import {
   CHAR_KEYS,
   effectiveChar,
@@ -79,7 +80,6 @@ import { elementsDeLaFoi } from '../../src/hote/pagesDeLaFiche';
 import { libelleDuMode } from '../../src/hote/ecran/carte';
 import { detailDeLAccueil } from '../../src/hote/ecran/lieu';
 import { avecCout } from '../../src/hote/elements';
-import { libelleDAltitude } from '../../src/hote/enTeteDeLaFiche';
 import { apercuDe, projeter as projeterAuxBornes, type CaseAtteignable } from '../../src/hote/projection';
 import { combattantsTries } from '../../src/hote/figurinesEnVue';
 import {

@@ -271,6 +271,8 @@ export interface WorldMap {
    *  scène d'aucun lieu (`poserLeDepart`). MyEdO/game#5490, MyEdO/game#7148 */
   depart?: { id: IdDeLieu };
   decor?: DecorDeCarte;
+  /** Les kilomètres que vaut un centième de sa largeur, une unité du cadre (`CADRE`). MyEdO/game#5629 */
+  echelle?: number;
   /** La scène de l'enceinte qu'on bâtit à un lieu ouvert (`enceinteDuLieu`, `noyau/constructionsDuLieu.ts`). MyEdO/game#6075 */
   enceinteBatie?: z.output<typeof mapPlaceSchema>['assaut'];
 }

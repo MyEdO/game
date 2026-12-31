@@ -98,7 +98,7 @@ const journaliser = (get: Get, { bande, proie, route }: Embuscade, issue: Extrac
 /** Ce qui nomme l'étape `rang` de l'acte `acte`, au nom de la compagnie `qui`. */
 const etapeNommee = (s: Jeu, acte: ActeDEmbuscade, rang: 0 | 1, qui: IdDeCompagnie) => ({
   id: `embuscade-${acte.bande}-${acte.proie}-${acte.acte}${acte.acte === 'poursuite' ? `-${acte.manche}` : ''}-${rang}`, kind: 'embuscade' as const,
-  label: dataLabel(designeLaCompagnie(s, qui).nom), meta: { embuscade: acte, differeLaSuite: true as const },
+  label: dataLabel(designeLaCompagnie(s, qui).nom), meta: { embuscade: acte, differeLaSuite: true as const, ...(qui === acte.bande ? {} : { subi: true as const }) },
 });
 
 /** Le Test nommé `cle` de la règle `regle`, étape `rang` de l'acte `acte`, jeté par `groupe` au nom de la compagnie `qui`. */

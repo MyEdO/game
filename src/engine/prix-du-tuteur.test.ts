@@ -2,11 +2,11 @@
  * Le prix du tuteur (`prixDuTuteur`) : une valeur liée que son dé définit, en sous de cuivre, payée par le héros, lue sur
  * son modèle de progression. LDB 23 l.70, l.134 ; CRB 048 l.216, l.226
  */
+import { lierLesTirages } from './tiragesDeFlow';
 import { describe, expect, it } from 'vitest';
 import { prixDuTuteur } from './apprentissage';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { totalDuDe, type DiceSpec } from './dice';
-import { lierLesTirages } from './marcheDuFlux';
 import { valeurAuxDes, valeurLiee } from './formule';
 import type { Combatant } from './types';
 import type { CleDeProgression } from './modeleDeProgression';

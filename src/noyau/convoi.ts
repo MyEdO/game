@@ -5,8 +5,10 @@
  */
 import { nombreDInscrits } from './registresDuBord';
 import { hasSkillAdvance } from '../engine/skills';
-import { activitiesFor } from '../engine/activities';
-import { type ActivityDef } from '../engine/equipageDEtape';
+import {
+  activitiesFor,
+} from '../engine/activities';
+import { type ActivityDef, testsDeLActivite } from '../engine/equipageDEtape';
 import { catalogueDu } from '../engine/catalogueDu';
 import { encDeLObjet } from '../engine/qualities/dispatch';
 import { maxEncumbrance, totalEncumbrance } from '../engine/items/charge';
@@ -134,7 +136,7 @@ export const besoinsDeLaCargaison = (c: Cargaison, membres: readonly Combatant[]
     if (!def.convoi) return [];
     const { mesure, part } = def.convoi;
     const requis = REQUIS[mesure](c, part);
-    const qui = mesure === 'excedent' ? [] : aFlot && mesure === 'valeur' ? [...membres] : membres.filter((h) => (def.tests ?? []).some((o) => 'skill' in o && o.skill && hasSkillAdvance(h, o.skill, cat)));
+    const qui = mesure === 'excedent' ? [] : aFlot && mesure === 'valeur' ? [...membres] : membres.filter((h) => testsDeLActivite(def).some(({ skill }) => skill && hasSkillAdvance(h, skill, cat)));
     return requis > 0 ? [{ def, requis, qui }] : [];
   });
 

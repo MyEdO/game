@@ -1,4 +1,5 @@
 /** L’altitude d’un aéronef en bataille : ce qu’il perd, ce qu’il reprend, et la défense de son pilote. */
+import { entrepris } from './gardesDuTest';
 import { quitterLeTrajet } from './finDuTrajet';
 import type { RiverWindDirId } from '../data/schemas/defs/voyage/river-navigation';
 import type { Id } from '../data/schemas/grammaire/ref';
@@ -421,11 +422,11 @@ export const TABLES = {
         return direPuis(direLeVent(get), ouvrirLaTranche(get, set));
       },
       /** EER 014 l.13 */
-      volGuet: (get, set, step) => {
+      volGuet: entrepris((get, set, step) => {
         if (!step.result) return;
         patchJour(get, set, { guet: step.result.success });
         return suspendre(etapeDeRevue(get, 'volRevueDuVent'));
-      },
+      }),
       volRevueDuVent: (get, set, step) => {
         const tiree = step.table?.result;
         if (!tiree) return;
@@ -435,8 +436,8 @@ export const TABLES = {
       },
       volSensDuVent: (get, set, step) => (step.table?.result ? apresLaRevue(get, set, findTableEntry(rangeesDeRevue(get().catalogue).sens, step.table.result.die).forcit) : undefined),
       volTempeteAvant: (get, set, step) => (step.chosen === 'sePoser' ? sePoser(get, set, 'enRoute') : tenirLaTranche(get, set)),
-      volDecollage: (get, set, step) => (step.result ? apresLeDecollage(get, set, step) : undefined),
-      volAtterrissage: (get, set, step) => (step.result ? apresLAtterrissage(get, set, garanti(motifDe(step), step.id, 'motif d’atterrissage'), step) : undefined),
+      volDecollage: entrepris((get, set, step) => (step.result ? apresLeDecollage(get, set, step) : undefined)),
+      volAtterrissage: entrepris((get, set, step) => (step.result ? apresLAtterrissage(get, set, garanti(motifDe(step), step.id, 'motif d’atterrissage'), step) : undefined)),
       /** DPG 29 l.21 */
       volDegats: (get, set, step) => {
         const degats = step.de?.result?.total;
@@ -453,13 +454,13 @@ export const TABLES = {
       },
       volPropulsion: (get, set, step) => (step.chosen ? louvoyer(get, set, step.chosen as Id<'propulsion'>) : undefined),
       /** EER 014 l.28 */
-      volVirementDeBord: (get, set, step) => {
+      volVirementDeBord: entrepris((get, set, step) => {
         if (!step.result) return;
         const { reussi } = issueDuPilote(get, step);
         const pourcentage = reussi ? effetDuVent(get).pourcentage ?? 0 : 0;
         patchJour(get, set, { allure: { pourcentage } });
         return voler(get, set);
-      },
+      }),
       volTempete: (get, set, step) => (step.chosen === 'fuir' ? fuir(get, set) : step.chosen === 'tenir' ? tenirLAir(get, set) : sePoser(get, set, 'dansLaTempete')),
       volTenirLAir: (get, set, step) => (step.result ? apresAvoirTenu(get, set, step) : undefined),
     }),

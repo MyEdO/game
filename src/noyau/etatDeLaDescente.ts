@@ -1,4 +1,5 @@
 /** La descente d’un fleuve : son plan, son bateau et sa vitesse. */
+import { kmDeLaRoute } from './mesureDesRoutes';
 import { etapesDuTrajet } from './etapesDuTrajet';
 import { entreeDe, type Catalogue, regle } from '../data/schemas/catalogue/catalogue';
 import { avecLaRouteFinie, navireAmarreAilleurs } from './compagnies';
@@ -153,11 +154,12 @@ export function buildRiverPlan(get: Get, routeId: string, fromPlaceId: IdDeLieu,
   const coque = coqueDeDescente(etat, route, mode, etat.catalogue);
   if (!coque) return null;
   const orders: VoyageOrders = { cadence: opts.cadence ?? DEFAULT_VOYAGE_ORDERS.cadence };
+  const km = kmDeLaRoute(etat.worldMap, route);
   // Lustria 83 l.15-16, l.131
   const etapes = regle('voyage-etapes', etat.catalogue)
-    ? etapesDuTrajet(etat, { routeId, km: route.km, mode }, marcheursDe(etat, 'groupe'), undefined, riverPropulsion(coque, etat.catalogue).m) : undefined;
+    ? etapesDuTrajet(etat, { routeId, km, mode }, marcheursDe(etat, 'groupe'), undefined, riverPropulsion(coque, etat.catalogue).m) : undefined;
   return {
-    routeId, fromPlaceId, toPlaceId, mode, hoursPerDay: 24, km: route.km, kmDone: 0, interrupted: false, diseasesAtStart: maladiesAuDepart(etat, 'groupe'),
+    routeId, fromPlaceId, toPlaceId, mode, hoursPerDay: 24, km, kmDone: 0, interrupted: false, diseasesAtStart: maladiesAuDepart(etat, 'groupe'),
     ...(etapes === undefined ? {} : { etapes }),
     orders,
     vehicle: coque,

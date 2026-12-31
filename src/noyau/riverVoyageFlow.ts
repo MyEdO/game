@@ -19,6 +19,7 @@
  * Test d'Exposition par la couture de l'Effet de scène (`effets/exposition.openWaterExposure`), sous le `kind`
  * propre à la descente (`fleuveExposition`) ; tables hydriques : `engine/waterExposure.ts`.
  */
+import { entrepris } from './gardesDuTest';
 import { quitterLeTrajet } from './finDuTrajet';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { IconId } from '../data/schemas/icons';
@@ -689,21 +690,21 @@ const APPLIERS = {
     return { insert: etapesDExpositionHydrique(get, effectTargets(get(), 'groupe'), { mode, source }, 'fleuveExposition') };
   },
   /** Le Test réussi rend les commandes, les rames à la godille (`apresLaReparation`). MSRC 29 l.35-43, MSRC 30 l.11 */
-  fleuveReparationDeCommande: (get, set, step) => {
+  fleuveReparationDeCommande: entrepris((get, set, step) => {
     if (!step.result?.success) return;
     const source = { libelle: t('step.riverRepair') };
     const rendus = aReparerEnRoute(get);
     oublierLesCritiques(get, set, critiquesQuiPosent(get, rendus));
     return { applique: etatDuBateau(get, set, (c, cat) => rendus.flatMap((id) => retirerLEtat(c, id, 'tous', cat, source))) };
-  },
+  }),
   /** MSRC 27 l.9 */
-  fleuveNavigation: (get, set, step) => {
+  fleuveNavigation: entrepris((get, set, step) => {
     patchDay(get, set, { timonier: step.actorId, ...(step.result && !step.result.success ? { forceDrift: true } : {}) });
-  },
+  }),
   /** MSRC 28 l.23 */
-  fleuveVirementDeBord: (get, set, step) => {
+  fleuveVirementDeBord: entrepris((get, set, step) => {
     if (step.result && !step.result.success) patchDay(get, set, { pourcentageDuVent: 0 });
-  },
+  }),
   /** Chavirage (note 4, MSRC 28 l.24) : voile retirée à temps → dérive ; sinon le redressement s'ouvre Round par
    *  Round (une étape INFLUENÇABLE par Round, jusqu'à BE Rounds) ou le bateau coule. Le bateau ne fait au
    *  mieux que DÉRIVER ce jour → `forceDrift`. */
@@ -717,7 +718,7 @@ const APPLIERS = {
   },
   /** Redressement d'un bateau renversé, UN Round = UNE étape (note 4, MSRC 28 l.24) : réussi → le bateau est
    *  redressé ; échoué → le Round suivant s'insère tant qu'il en reste (BE), sinon le bateau coule. */
-  fleuveRedressement: (get, set, step) => {
+  fleuveRedressement: entrepris((get, set, step) => {
     if (!step.result) return;
     const round = Number(step.meta?.rightRound ?? 0);
     const be = Number(step.meta?.rightRounds ?? 1);
@@ -725,7 +726,7 @@ const APPLIERS = {
       return { applique: etatDuBateau(get, set, (coque, cat) => retirerLEtat(coque, CHAVIRE, 'tous', cat, { libelle: t('step.fleuveRedressement') })) };
     }
     return redresserOuCouler(get, set, { ...step, id: step.id.replace(/-right-\d+$/, '') }, round + 1, be, []);
-  },
+  }),
   /** Gréement en péril : sans barreur, l'étape n'a aucun Test. MSRC 28 l.25 ; LDB 09 l.30 */
   fleuveGreement: (get, set, step) => {
     if (step.result?.success) return;
@@ -811,7 +812,7 @@ const APPLIERS = {
   },
   /** La réussite fait entrer le bateau ; l'échec le heurte (`heurterLEcluse`), d'un choc au sort quand son palier en a
    *  plusieurs. MSRC 24 l.23-36 */
-  fleuveManoeuvreDEcluse: (get, set, step) => {
+  fleuveManoeuvreDEcluse: entrepris((get, set, step) => {
     if (!step.result) return;
     if (step.result.success) return { insert: entreeDansLEcluse(get, set, step.id) };
     const { sl } = step.result;
@@ -820,7 +821,7 @@ const APPLIERS = {
     return { insert: [garanti(dieStep({
       id: `${step.id}-choc`, kind: CHOC_A_L_ECLUSE, worldOwner: true, icon: 'nautique/coque', label: t('fleuve.chocALEcluse'), spec: { n: 1, sides: chocs.length }, meta: { dr: sl },
     }), step.id, 'dé du choc à l’écluse')] };
-  },
+  }),
   /** MSRC 24 l.36 */
   [CHOC_A_L_ECLUSE]: (get, set, step) => (step.de?.result ? heurterLEcluse(get, set, step.id, Number(step.meta?.dr), step.de.result.total - 1) : undefined),
   /** MSRC 24 l.25 */
@@ -877,7 +878,7 @@ const APPLIERS = {
     return resolveRiverPerilConsequence(get, set, peril, step);
   },
   /** Le calfatage d'une coque percée : colmatée, puis ses Blessures rendues au dé. MSRC 29 l.59, MSRC 30 l.9-13 */
-  fleuveReparationDeBreche: (get, set, step) => {
+  fleuveReparationDeBreche: entrepris((get, set, step) => {
     if (!step.result) return;
     if (!step.result.success) return { applique: sinkBoat(get, set, { libelle: t('fleuve.naufrageParVoieDEau') }) };
     const { wounds } = get().travelPlan!.vehicle!;
@@ -892,7 +893,7 @@ const APPLIERS = {
       id: `${step.id}-blessures`, kind: BLESSURES_DU_CALFATAGE, worldOwner: true, icon: 'voyage/reparer', label: t('step.fleuveReparationDeBreche'),
       spec: { ...navigationFluviale(get().catalogue).temporaryRepair.woundsPerRepair.dice }, unite: 'Blessure(s)',
     }), step.id, 'dé du calfatage')] };
-  },
+  }),
   [BLESSURES_DU_CALFATAGE]: (get, set, step) => {
     if (!step.de?.result) return;
     const coque = get().travelPlan!.vehicle!;
@@ -919,11 +920,11 @@ const APPLIERS = {
     return { applique: j, insert: insert.length ? insert : undefined };
   },
   /** Renflouage (Force) : la réussite remet le bateau à flot. MSRC 29 l.55 */
-  fleuveEchouageForce: (get, set, step) => {
+  fleuveEchouageForce: entrepris((get, set, step) => {
     if (!step.result?.success) return;
     return { applique: etatDuBateau(get, set, (coque, cat) => retirerLEtat(coque, ECHOUE, 'tous', cat, { libelle: t('step.riverEchouage') })) };
-  },
-  'fleuve-reparation-temporaire': (get, _set, step) => appliquerLaReparationTemporaire(step, navigationFluviale(get().catalogue).temporaryRepair.failDamage),
+  }),
+  'fleuve-reparation-temporaire': entrepris((get, _set, step) => appliquerLaReparationTemporaire(step, navigationFluviale(get().catalogue).temporaryRepair.failDamage)),
 } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */

@@ -1,4 +1,6 @@
 /** Le déclenchement des effets : le dé du ciblage, les effets joués, et l’issue d’un Test, d’un acte ou d’un État. */
+import { lancerLesDureesEnAttente } from '../engine/disease';
+import { hebergerLesCibles } from './combatPlacement';
 import { posteDeLaBataille } from './monde/shipPostes';
 import type { SpellData } from '../data';
 import { nomDe } from '../engine/nom';
@@ -85,7 +87,7 @@ export function utiliserLObjetPorte(get: Get, set: SetFn, porteur: Combatant, it
   const fiche = sourceDeFiche(porteur, it, true, objetDuNarratif(etat.campaignNarratif, cat), cat);
   const toutes = qualitesEnVigueur(porteur, it, cat);
   const payee = depense?.src.kind === 'qualite' ? toutes.find((q) => q.id === depense.src.id) : undefined;
-  const qualites = toutes.filter((q) => q === payee || !q.data?.recharge).map((q) => sourceDeQualite(q, q.effects, cat));
+  const qualites = toutes.filter((q) => q === payee || !q.data?.recharge).map((q) => sourceDeQualite(q, q.effects, it.uid, cat));
   const effets = [...(fiche ? [fiche] : []), ...qualites].flatMap((s) => s.effects);
   const engin = posteDeLaBataille(it.uid, etat.battle?.combatants ?? [])?.porteur;
   const lignes = applyTriggeredEffects(get, porteur, effets, 'onObjetUtilise', { set, victim: engin, objetUtilise: it.uid });
@@ -171,7 +173,7 @@ export function applyTriggeredEffects(
       const tourDeLAuteur = flowPorteUneOp(eff.flow, (o) => 'jusquALaFinDuProchainTour' in o && !!o.jusquALaFinDuProchainTour) && tientLeTour(battle, auteurId);
       const hull = battle && eff.on === 'sonVehicule' ? vehiculeDeLActeur(battle.combatants, actor, cat) : undefined;
       const horsDuTour = trigger === 'onCombatStart' || trigger === 'onRoundStart' || trigger === 'onRoundEnd';
-      return { catalogue: cat, idNeuf: get().forgerUnId, resolveTrapping, caster: ctx.lanceur ?? actor, ...(hull ? { hull } : {}), ...(horsDuTour ? { horsDuTour } : {}), ...(ctx.victim ? { victime: ctx.victim } : {}), auteurId, round: ctx.round ?? battle?.round, now: ctx.now ?? get().gameTime, tourDeLAuteur, ...(trigger === 'onTurnStart' ? { tourQuiSOuvre: true } : {}), issue: ctx.issue, source: eff.source, causeDeLEvenement: ctx.cause, woundsDealt: ctx.woundsDealt, blessuresRecues: ctx.blessuresRecues, indice: ctx.indice, stacks: ctx.stacks, pertesDeFinDeRound: ctx.pertesDeFinDeRound, engagedAdvantageGap: gap, engagedAdvantageLead: lead, affliction: ctx.affliction, cibleEnVue: cibleEnVueDeLInstance(), location: ctx.location, emplacement: ctx.emplacement, ...(ctx.drDIncantation !== undefined ? { drDIncantation: ctx.drDIncantation } : {}), jet: ctx.jet, attackKind: ctx.attackKind, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, groupeAdverse: ctx.groupeAdverse, mainAdverse: ctx.mainAdverse, weapon: ctx.weapon, startleCause: ctx.startleCause, aBougeOuAgi, elanEnJeu: ctx.elanEnJeu, typesDesDegats: ctx.typesDesDegats, armeVisee: ctx.armeVisee, ...(ctx.objetUtilise === undefined ? {} : { objetUtilise: ctx.objetUtilise, crew: battle?.combatants }), sortDissipe: ctx.sortDissipe, ...(ctx.onLacher ? { onLacher: ctx.onLacher } : {}), alliesAuContact, ...campAdvantageHooks(get),
+      return { catalogue: cat, idNeuf: get().forgerUnId, resolveTrapping, caster: ctx.lanceur ?? actor, ...(hull ? { hull } : {}), ...(horsDuTour ? { horsDuTour } : {}), ...(ctx.victim ? { victime: ctx.victim } : {}), auteurId, round: ctx.round ?? battle?.round, now: ctx.now ?? get().gameTime, ...(ctx.auFeuDuCamp ? { auFeuDuCamp: true } : {}), tourDeLAuteur, ...(trigger === 'onTurnStart' ? { tourQuiSOuvre: true } : {}), issue: ctx.issue, source: eff.source, causeDeLEvenement: ctx.cause, woundsDealt: ctx.woundsDealt, blessuresRecues: ctx.blessuresRecues, indice: ctx.indice, stacks: ctx.stacks, pertesDeFinDeRound: ctx.pertesDeFinDeRound, engagedAdvantageGap: gap, engagedAdvantageLead: lead, affliction: ctx.affliction, cibleEnVue: cibleEnVueDeLInstance(), location: ctx.location, emplacement: ctx.emplacement, ...(ctx.drDIncantation !== undefined ? { drDIncantation: ctx.drDIncantation } : {}), jet: ctx.jet, attackKind: ctx.attackKind, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, groupeAdverse: ctx.groupeAdverse, mainAdverse: ctx.mainAdverse, weapon: ctx.weapon, startleCause: ctx.startleCause, aBougeOuAgi, elanEnJeu: ctx.elanEnJeu, typesDesDegats: ctx.typesDesDegats, armeVisee: ctx.armeVisee, ...(ctx.objetUtilise === undefined ? {} : { objetUtilise: ctx.objetUtilise, crew: battle?.combatants }), sortDissipe: ctx.sortDissipe, ...(ctx.onLacher ? { onLacher: ctx.onLacher } : {}), alliesAuContact, ...campAdvantageHooks(get),
         ...(ctx.defenses ? { defenses: ctx.defenses } : {}),
         ...(ctx.actif ? sortDeLEffet(ctx.actif) : {}),
         ...(ctx.sort && flowLitLaCondition(eff.flow, 'sortEnJeu') ? ctx.sort() : {}),
@@ -188,7 +190,7 @@ export function applyTriggeredEffects(
       ouvrirLeDeDuCiblage(garanti(ctx.set, actor.id, 'store où ouvrir le dé du ciblage'), actor, eff, contexte(), ciblage, ctx.victim?.id);
       continue;
     }
-    for (const t of ciblage.cibles) {
+    for (const t of ctx.set ? hebergerLesCibles(get, ctx.set, ciblage.cibles) : ciblage.cibles) {
       if (ctx.exercices) ctx.exercices.n++;
       if (eff.acte && !estOffert(eff)) payerLActe(etat, actor, eff.acte, cat);
       if (frappes && ctx.set) {
@@ -313,9 +315,12 @@ export function jouerLIssueDuTest(
   const chant = opts.oppose === 'perdu' ? endShanty(get, a) : [];
   const colere = opts.set && viseLeTest(TEST_DE_PRIERE, opts.jet.teste, catalogueDu(get()))
     ? tablesPosees().jouerLaColereDuTest(get, opts.set, a, { de: opts.de, maladresse: opts.de !== null && isFumble(opts.de, opts.issue.reussi), peche: opts.peche }) : [];
-  if (issueEnCours || opts.tue || opts.statuQuo) return [...chant, ...colere];
+
   const etat = get();
   const cat = catalogueDu(etat);
+  const { teste } = opts.jet;
+  lancerLesDureesEnAttente(a, teste.characteristic ?? entreeDe('skills', teste.skill?.id, cat)?.characteristic);
+  if (issueEnCours || opts.tue || opts.statuQuo) return colere;
   const trigger = opts.issue.reussi ? 'onOwnTestPassed' : 'onOwnTestFailed';
   if (!effectSourcesOf(a, objetDuNarratif(etat.campaignNarratif, cat), undefined, cat).some((s) => s.effects.some((e) => e.trigger === trigger))) return [...chant, ...colere];
   issueEnCours = true;

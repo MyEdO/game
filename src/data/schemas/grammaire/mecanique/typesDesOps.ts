@@ -19,7 +19,7 @@ import type { LienRecursif, conditionSchema } from './conditions';
 import type { Regimes, NomsDesClasses, OpsRefusees, REGIMES_DE_SCENE, REGIMES_DE_MANOEUVRE, REGIMES_DES_EFFETS_DECLENCHES } from './regimes';
 import type { OpAQuantiteFigee, QUANTITES_FIGEES, ArbreDeFlow, NoeudsCommuns, DeclarationAuRegime, NoeudsDe, effetDeclencheSur } from './fabrique';
 import type { inversionPassiveSchema, flowTestAJeteurSchema, flowTestAVoiesSchema, flowTestDeSceneSchema, Opposition } from './tests';
-import type { AuPeche } from './familles';
+import type { AuPeche, REGIMES_DU_WALKER } from './familles';
 
 type CleDUnChamp<O extends string, C> = `${O}.${C & string}`;
 export type RegimeDuChamp<R, K> = K extends keyof R ? R[K] : undefined;
@@ -117,8 +117,8 @@ export const REGIMES_DE_L_AURA = { 'grantPsychTrait.envers': 'admis', 'grantPsyc
 export type PassifAuteur = AQuantiteFigee<Exclude<GameOpAuteur, ChargesAScission | { op: OpsRefusees<Record<never, never>> | 'grantPsychTrait' }>> | FermerOp<SortiesDOps<typeof REGIMES_DE_L_AURA>['grantPsychTrait'], true> | ChargePassiveDesBlessures | ModDeMouvementPassif | z.output<typeof inversionPassiveSchema>;
 type SchemaDeFeuilleAuteur = ReturnType<typeof effetDOperations<z.ZodType<GameOpAuteur>>>;
 type FeuilleAuteur = z.output<SchemaDeFeuilleAuteur>;
-/** Le Flow d'auteur hors des familles de scène, au Test le plus large qu'une op y porte : celui que son auteur jette (`DU_WALKER`). LDB 43 l.289 */
-export type FlowAuteur = ArbreDeFlow<FeuilleAuteur, z.output<typeof flowTestAJeteurSchema>, CoutDuChoix, z.output<typeof conditionSchema>, NoeudsCommuns>;
+/** Le Flow d'auteur hors des familles de scène, au Test et aux nœuds les plus larges qu'une op y porte : ceux du walker de combat (`DU_WALKER`). LDB 43 l.289 */
+export type FlowAuteur = ArbreDeFlow<FeuilleAuteur, z.output<typeof flowTestAJeteurSchema>, CoutDuChoix, z.output<typeof conditionSchema>, NoeudsDe<typeof REGIMES_DU_WALKER>>;
 type OpDiffereeAuteur = Extract<GameOpDeToutesLesCharges, { op: 'delayed' }>;
 type FeuilleDeConsommableAuteur = z.output<ReturnType<typeof effetDOperations<z.ZodType<GameOpDesHerosVisesAuteur | OpDiffereeAuteur>>>>;
 type OpDeManoeuvreAuteur = GameOpAuteur | Extract<GameOpDeToutesLesCharges, { op: 'teleport' | 'oups' | 'shipCritical' }> | z.output<SchemaDuPayload<'grantFreeAttack', DeclarationsDOps['grantFreeAttack'], typeof REGIMES_DE_MANOEUVRE>> | z.output<DeclarationAuRegime<'rollTable', DeclarationsDOps['rollTable'], typeof REGIMES_DE_MANOEUVRE>>

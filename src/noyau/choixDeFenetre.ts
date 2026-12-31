@@ -5,6 +5,9 @@
  * ouvre vivent dans la table totale `OUVERTS_DU_CHOIX`, que lisent le refus du verbe (`refusDuChoix`) et les hôtes du
  * noyau (`reglagesDesChoix`) ; son corps vit dans la table totale `CorpsDesChoix`, assemblée par `fabriquesDuNoyau.ts`.
  */
+import { refusDuChoixDeBrassage } from './verdictsDInterlude/brassage';
+import { travailAOptions, brasse } from '../engine/brassage';
+import { betesDuRayon, refusDeJugerLeDressage } from './dressageAuMarche';
 import type { CibleNommee } from '../data/schemas/grammaire/cibleDesignee';
 import { cleDeLaCible } from '../engine/cibleDesignee';
 import { surFichesFigees } from '../engine/fichesFigees';
@@ -112,7 +115,7 @@ import {
   refusDuPayeur,
   destinatairesDesAchats,
 } from './etalDuMarchand';
-import { betesDuRayon, refusDeJugerLeDressage, coutDeReparation, objetsAReparer, refusDeMarchandage } from './inspectionDeLEtal';
+import { coutDeReparation, objetsAReparer, refusDeMarchandage } from './inspectionDeLEtal';
 import { ouvragesALEchoppe, pieceEnCours, refusDeLaPiece } from './pieceAuComptoir';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
@@ -159,7 +162,9 @@ import {
   activiteChoisie,
   activitesComposables,
   aDicter,
+  aBrasser,
   aEngager,
+  POTION,
   aGraver,
   aLEchoppe,
   aLier,
@@ -365,13 +370,14 @@ const qualitesDeLOuvrage = (axe: 'ajouterLaQualite' | 'retirerLaQualite', lire: 
 /** Un ouvrage en cours, nommé, à ses DR. */
 const nomDuChantier = (o: OuvrageEnCours, cat: Catalogue): string =>
   (seJoueDUnTest(o) ? nomDeLOuvrage(o, cat) : t('valeur.chantier', { objet: nomDeLOuvrage(o, cat), fait: o.fait, cible: o.cible }));
-/** Les options (`lire`) de l'ouvrage à DR fixe que commence la composition du héros, chacune à ce qu'elle demande, sous le total
+/** Les options (`lire`) de l'ouvrage à DR fixe, ou du brassage, que commence la composition du héros, chacune à ce qu'elle demande, sous le total
  *  à réunir. LSS 42 l.17-41, l.50-73 ; VDM 21 l.62-84 */
 const optionsDeLOuvrage = (axe: 'ajouterLOption' | 'retirerLOption', lire: (o: ReturnType<typeof optionsOffertes>) => readonly OptionOfferte[]) =>
   (s: Jeu, pid: IdDeHeros | undefined, cat: Catalogue): Reglage => {
-    const lu = composee(s, pid, (d, h, _cat, c) => ouvrageFixeDe(d) !== undefined && !chantierDe(s, d, h, cat, c), cat);
-    const o = lu && ouvrageFixeDe(lu.def);
-    const offertes = lu && o ? optionsOffertes({ ...s, catalogue: cat }, lu.h, o, lu.c) : undefined;
+    const lu = composee(s, pid, (d, h, _cat, c) => travailAOptions(d, cat) !== undefined && !chantierDe(s, d, h, cat, c), cat);
+    const o = lu && travailAOptions(lu.def, cat);
+    const etat = { ...s, catalogue: cat };
+    const offertes = lu && o ? optionsOffertes(etat, lu.h, o, lu.c, brasse(lu.def) ? (v) => refusDuChoixDeBrassage(etat, lu.h, lu.def, lu.c, v.id) : undefined) : undefined;
     const valeurs = lu && o && offertes ? lire(offertes).map(({ cle, groupe, valeur, refus }) => ({
       ...ouverte(cle, t('valeur.optionDOuvrage', { groupe: dataLabel(groupe.label), option: dataLabel(nomDeLOption(o, valeur, cat)) }), refus), detail: texteDeLOption(valeur, cat),
     })) : [];
@@ -529,9 +535,9 @@ export const OUVERTS_DU_CHOIX = {
     chercher: aLEchoppe('chercher', (s, m, cat) => [ouverte(true, libelleDuChoix('marchand', 'chercher'), refusDeRecherche(s, m, cat))]),
     reparer: aLEchoppe('reparer', (s, m, cat) => {
       const resolveTrapping = objetDuNarratif(s.campaignNarratif, cat);
-      return objetsAReparer(s, m, resolveTrapping, cat).map(({ cle, item, hero, pour, refus }) => ouverte(cle, t(
-        pour ? 'mf.ajuster' : refus?.motif === 'irreparable' ? 'mf.irreparable' : 'mf.reparer',
-        { objet: item.label, qui: nomDuMembre(s, hero), prix: formatMoney(coutDeReparation(s, item, resolveTrapping, cat, pour)) },
+      return objetsAReparer(s, m, resolveTrapping, cat).map(({ cle, item, hero, pour, aRabais, refus }) => ouverte(cle, t(
+        pour ? 'mf.ajuster' : aRabais ? 'mf.rafistoler' : refus?.motif === 'irreparable' ? 'mf.irreparable' : 'mf.reparer',
+        { objet: item.label, qui: nomDuMembre(s, hero), prix: formatMoney(coutDeReparation(s, item, resolveTrapping, cat, pour, aRabais)) },
       ), refus));
     }),
     // LDB 59 l.64-76
@@ -617,9 +623,9 @@ export const OUVERTS_DU_CHOIX = {
     // LDB 23 l.72-76 ; CRB 048 l.163 ; VDM 75 l.255 ; AA 85 l.52
     ouvrage: reglage('interlude', 'ouvrage', (s, pid, cat) => [
       ...valeursDeLaCible('ouvrage', OUVRAGE)(s, pid, cat), ...valeursDeLaCible('ouvrage', COMMANDE)(s, pid, cat), ...valeursDeLaCible('ouvrage', INVENTION)(s, pid, cat), ...valeursDeLaCible('ouvrage', SPECIALISATION)(s, pid, cat),
-      ...valeursDeLaCible('ouvrage', OBJET_COMPOSE)(s, pid, cat), ...valeursDeLaCible('ouvrage', OBJET_AU_NOIR)(s, pid, cat),
+      ...valeursDeLaCible('ouvrage', OBJET_COMPOSE)(s, pid, cat), ...valeursDeLaCible('ouvrage', OBJET_AU_NOIR)(s, pid, cat), ...valeursDeLaCible('ouvrage', POTION)(s, pid, cat),
     ],
-      (s, pid, cat) => composee(s, pid, (...lu) => [aEngager, aCommander, aPlanifier, aSpecialiser, aComposer].some((lue) => lue(...lu)), cat)?.c.ouvrage ?? null),
+      (s, pid, cat) => composee(s, pid, (...lu) => [aEngager, aBrasser, aCommander, aPlanifier, aSpecialiser, aComposer].some((lue) => lue(...lu)), cat)?.c.ouvrage ?? null),
     ajouterLaQualite: qualitesDeLOuvrage('ajouterLaQualite', (visees, offertes, cat, refusDe) =>
       offertes.filter((q) => !visees.includes(q) || entreeDe('qualities', q, cat)?.capabilities?.repetable).map((q) => qualite(q, cat, refusDe(q)))),
     retirerLaQualite: qualitesDeLOuvrage('retirerLaQualite', (visees, _offertes, cat) => [...new Set(visees)].map((q) => {
@@ -888,7 +894,7 @@ const coutDeLaPratique = (s: Jeu & Partial<CatalogueDeLaPartie>, pid: IdDeHeros)
 
 /** Ce que coûte chaque valeur des choix de l'interlude qui coûtent, par sa valeur, au héros `pid` (`OUVERTS_DU_CHOIX`). */
 export const COUTS_DE_L_INTERLUDE: Partial<Record<AxeDe<'interlude'>, (s: Jeu, pid: IdDeHeros) => ReadonlyMap<string, CoutDeLaValeur>>> = {
-  activite: coutsDesActivites, talent: coutsDe(TALENT), entrainement: coutsDe(ENTRAINEMENT), ouvrage: (s, pid) => new Map([...coutsDe(OUVRAGE)(s, pid), ...coutsDe(COMMANDE)(s, pid), ...coutsDe(OBJET_COMPOSE)(s, pid), ...coutsDe(OBJET_AU_NOIR)(s, pid)]), contact: coutsDe(CONTACT), identite: coutsDe(IDENTITE), sort: coutsDe(SORT), pratiquer: coutDeLaPratique,
+  activite: coutsDesActivites, talent: coutsDe(TALENT), entrainement: coutsDe(ENTRAINEMENT), ouvrage: (s, pid) => new Map([...coutsDe(OUVRAGE)(s, pid), ...coutsDe(COMMANDE)(s, pid), ...coutsDe(OBJET_COMPOSE)(s, pid), ...coutsDe(OBJET_AU_NOIR)(s, pid), ...coutsDe(POTION)(s, pid)]), contact: coutsDe(CONTACT), identite: coutsDe(IDENTITE), sort: coutsDe(SORT), pratiquer: coutDeLaPratique,
 };
 
 /** Le réglage du choix `axe` de la fenêtre `fenetre` dans l'état `s`, sur le héros `pid` d'un choix de rangée

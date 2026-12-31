@@ -112,6 +112,7 @@ import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import { nomDe } from '../engine/nom';
 import { COND } from '../engine/etatsNommes';
+import { entrepris } from './gardesDuTest';
 
 /** Refus d'ouvrir l'infirmerie, tenue par le PNJ `npc` s'il y en a un : la raison affichée, ou `null`. En combat, les
  *  soins passent par la console. Sur un patient DEMANDÉ (`heroId`), son refus (`refusDuPatient`) ; sinon, il faut un
@@ -630,7 +631,7 @@ const reprendreLeSoin: CascadeApplier = (get, set, step) => {
 export const GENRES_D_ETAPE = [SOIN_KIND, 'maladresseDeSoin', 'blessuresDeChirurgie', 'soinDuRound'] as const;
 export const TABLES = {
   appliers: {
-    [SOIN_KIND]: appliquerLEtapeDuSoin,
+    [SOIN_KIND]: entrepris(appliquerLEtapeDuSoin),
     maladresseDeSoin: reprendreLeSoin,
     blessuresDeChirurgie: reprendreLeSoin,
     soinDuRound: () => undefined,

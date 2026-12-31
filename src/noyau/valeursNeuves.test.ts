@@ -47,13 +47,17 @@ const CAT = catalogueDeTest({
   ...LIVRE_DU_PERSONNAGE,
   ...LIVRE_DES_SERVICES_DE_CARTE,
   ...AUX_ARMES_DE_TEST,
+  'arcane-phenomena.json': {
+    id: 'phenomenes-de-l-atelier', type: 'arcane-phenomena', label: 'Phénomènes de l’atelier', saturationLevels: [], windSaturationEffects: [], tables: [],
+    phenomena: [{ id: 'phenomene-de-l-atelier', label: 'Phénomène de l’atelier', kind: 'site', source }],
+  },
   'activities.json': [{
     id: 'garde-de-l-atelier', type: 'activities', label: 'Garde de l’atelier', icon: 'navigation/activite', contexts: [],
-    tests: [{ skill: { id: 'athletisme' }, difficulty: 'intermediaire' }],
+    test: { skill: { id: 'athletisme' }, difficulty: 'intermediaire' },
     poursuite: { prises: [VIVRE] }, adversaires: [{ id: PROFIL, count: 1 }], source,
   }, {
     id: 'chasse-de-l-atelier', type: 'activities', label: 'Chasse de l’atelier', icon: 'navigation/activite', contexts: ['voyage'],
-    tests: [{ skill: { id: 'athletisme' }, difficulty: 'intermediaire' }], resolver: 'forage', fourrage: 'chasse', source,
+    test: { skill: { id: 'athletisme' }, difficulty: 'intermediaire' }, resolver: 'forage', fourrage: 'chasse', source,
   }],
   'stations.json': [{ id: 'station-de-l-atelier', type: 'stations', label: 'Station de l’atelier', desc: 'Station de test.', source }],
   'classes.json': [CLASSE_DE_L_ATELIER],

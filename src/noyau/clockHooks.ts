@@ -43,8 +43,9 @@ type ExpositionALaCorruption = NonNullable<OpsCtx['onCorruptionExposure']>;
 /** Une Influence corruptrice retenue jusqu'à la dernière échéance d'une même minute : sa cible, puis ce qu'en lit son Test. */
 export interface ExpositionRetenue { cible: string; source: SourceDExposition; nature: NatureDInfluence; difficulty?: Difficulty }
 
-/** Une échéance d'effet `onHorloge` : l'effet de rang `rang` de la source `cle` du porteur `porteur`, due à `minute`. */
-export interface EcheanceDHorloge { minute: number; porteur: string; cle: string; rang: number }
+/** Une échéance d'effet `onHorloge` : l'effet de rang `rang` de la source `cle` du porteur `porteur`, due à `minute` ;
+ *  `auFeuDuCamp`, son porteur est alors au feu d'un camp. VDM 61 l.22 */
+export interface EcheanceDHorloge { minute: number; porteur: string; cle: string; rang: number; auFeuDuCamp?: true }
 
 /** Les `sources` par clé propre à chaque instance : un effet actif se reconnaît à son id, à sa
  *  provenance, à son échéance et à son repère, deux instances d'une même clé à leur ordre. */
@@ -165,9 +166,9 @@ function echeancesDuPorteur(get: Get, { h, sources }: ReturnType<typeof porteurs
 }
 
 /** Les échéances que franchit un pas de `minutes` depuis l'heure courante, par date, puis dans l'ordre des porteurs et de
- *  leurs sources. Se lit avant que l'horloge avance. */
-export function echeancesDuPas(get: Get, minutes: number): EcheanceDHorloge[] {
-  return releverLesCadences(get).filter(({ h }) => !h.dead && !attendSonDestin(get(), h)).flatMap((p) => echeancesDuPorteur(get, p, minutes)).sort((a, b) => a.minute - b.minute);
+ *  leurs sources. Se lit avant que l'horloge avance. Les `campeurs` sont au feu de leur camp. */
+export function echeancesDuPas(get: Get, minutes: number, campeurs: readonly string[] = []): EcheanceDHorloge[] {
+  return releverLesCadences(get).filter(({ h }) => !h.dead && !attendSonDestin(get(), h)).flatMap((p) => echeancesDuPorteur(get, p, minutes).map((e): EcheanceDHorloge => (campeurs.includes(p.h.id) ? { ...e, auFeuDuCamp: true } : e))).sort((a, b) => a.minute - b.minute);
 }
 
 type JeuAuCatalogue = Jeu & Partial<CatalogueDeLaPartie>;
@@ -231,7 +232,7 @@ export function reposSansReserve(get: Get, minutes: number): number | undefined 
 /** Joue l'échéance sur `h`, sa source relue : disparue, l'échéance tombe. Un Test ou un choix ouvre sa fenêtre. Celle d'une coque joue
  *  aussi ses gens sans fiche (`eprouverLesSansFiche`). Ses Influences
  *  corruptrices se retiennent dans `retenues`, au pire degré de chaque cible (`EXPOSURE_LADDER`). ADE II 21 l.166, l.181 */
-export function jouerLEcheance(get: Get, set: SetFn, h: Combatant, { minute, cle, rang }: EcheanceDHorloge, retenues: ExpositionRetenue[]): EntreeDuJournal[] {
+export function jouerLEcheance(get: Get, set: SetFn, h: Combatant, { minute, cle, rang, auFeuDuCamp }: EcheanceDHorloge, retenues: ExpositionRetenue[]): EntreeDuJournal[] {
   const source = sourcesACadence(get(), h).get(cle);
   if (!source) return [];
   const { stacks, affliction, actif } = source;
@@ -241,7 +242,7 @@ export function jouerLEcheance(get: Get, set: SetFn, h: Combatant, { minute, cle
     else if (EXPOSURE_LADDER.indexOf(source.niveau) > EXPOSURE_LADDER.indexOf(retenues[i].source.niveau)) retenues[i] = { cible: cible.id, source, nature, difficulty };
   };
   const effet = source.effects[rang], { vessel, catalogue } = get();
-  const lignes = applyTriggeredEffects(get, h, [effet], 'onHorloge', { set, now: minute, stacks, affliction, actif, onCorruptionExposure });
+  const lignes = applyTriggeredEffects(get, h, [effet], 'onHorloge', { set, now: minute, auFeuDuCamp, stacks, affliction, actif, onCorruptionExposure });
   if (effet.on !== 'aBord' || !estLeNavireDeCampagne(h, vessel)) return lignes;
   const ops = flattenFlow(effet.flow, combatConditionCtx(h, { caster: h, catalogue }), catalogue).flatMap((e) => (isEffectOp(e) ? e.ops : []));
   return ops.length ? [...lignes, ...eprouverLesSansFiche(get, set, ops, effet.source)] : lignes; // DPG 30 l.117

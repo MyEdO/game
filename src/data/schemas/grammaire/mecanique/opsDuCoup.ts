@@ -1,5 +1,5 @@
 /** Les ops du coup, de l’arme et de la Blessure. */
-import { ARG_TEMPLATE } from '../../../../engine/indiceDeLInstance';
+import { ARG_TEMPLATE, INDICE_TEMPLATE } from '../../../../engine/indiceDeLInstance';
 import { nommerChamps, variante } from '../meta';
 import { z } from 'zod';
 import { blessureNommeeSchema } from '../valeurs/combat';
@@ -168,8 +168,8 @@ export const OPS_DU_COUP = {
     pensees: z.literal(true).optional(),
     /** Tous les effets des États et des Maladies, et non les seules pénalités des États. TT 11 l.310 */
     toutEffet: z.literal(true).optional(),
-    /** Les Tests où ces États sont ignorés, d'une Compétence ou d'un contexte ; absents : partout. HEPG 46 l.72 */
-    skills: refs('skill', { min: 1 }).optional(),
+    /** Les Tests où ces États sont ignorés, d'une Compétence ou d'un contexte ; absents : partout. HEPG 46 l.72 ; VDM 55 l.23 */
+    skills: listeSansCle(z.array(refOuSpec('skill')).min(1)).optional(),
     contexte: contexteDeTestSchema.optional(),
     /** Les jauges dont les paliers sont ignorés. HEPG 47 l.75 */
     jauges: refs('jauge', { min: 1 }).optional(),
@@ -250,6 +250,7 @@ export const OPS_DU_COUP = {
   }), { op: { label: "opération" }, gravite: { label: "gravité" } }),
   /** Les Sorts permanents et les Prières que la cible porte. `domaines` : les seuls Sorts lancés
    *  dans l'un de ces Domaines, et ceux du Chaos sous `chaos`. `essai` : l'auteur tente la dissipation de chacun, hors Action.
+   *  `sort` : celui que la cible a lancé, qu'elle congédie avec ses invoqués ; `service` : la cible, seule créature que son Sort perd. VDM 12 l.299, l.364 ;
    *  RM 48 l.49-51 ; HEPG 42 l.93, l.95, l.151 ; VDM 10 l.196 */
   dissiper: nommerChamps(z.strictObject({
     op: z.literal('dissiper'),
@@ -258,9 +259,11 @@ export const OPS_DU_COUP = {
     domains: refs('domain', { min: 1 }).optional(),
     chaos: z.literal(true).optional(),
     essai: z.literal(true).optional(),
+    spell: ref('spell').optional(),
+    service: z.literal(true).optional(),
   }).refine((o) => o.spells || !(o.domains || o.chaos || o.essai), { path: ['spells'], message: '« domains », « chaos » et « essai » précisent les « spells » dissipés.' })
-    .refine((o) => o.spells || o.prieres, { message: 'une dissipation nomme ce qu’elle ôte : « spells » ou « prieres ».' }),
-  { op: { label: "opération" }, spells: { label: 'Sorts' }, prieres: { label: 'Bénédictions et Miracles' }, domains: { label: 'Domaines des Sorts', texte: { regime: "technique" } }, chaos: { label: 'Sorts du Chaos' }, essai: { label: 'par une tentative gratuite de l’auteur' } }),
+    .refine((o) => o.spells || o.prieres || o.spell || o.service, { message: 'une dissipation nomme ce qu’elle ôte : « spells », « prieres », « spell » ou « service ».' }),
+  { op: { label: "opération" }, spells: { label: 'Sorts' }, prieres: { label: 'Bénédictions et Miracles' }, domains: { label: 'Domaines des Sorts', texte: { regime: "technique" } }, chaos: { label: 'Sorts du Chaos' }, essai: { label: 'par une tentative gratuite de l’auteur' }, service: { label: 'la cible invoquée s’en va' }, spell: { label: 'Sort que la cible a lancé', hint: 'Il prend fin avec ce qu’il a posé et les créatures qu’il a invoquées', texte: { regime: 'technique' } } }),
   /** `severite` : ce que le jet du Tableau des Critiques ajoute, ou le prix en CO de l'objet que la composition de l'Activité
    *  a choisi (`giveTrapping.aComposer`), figé par `flowDeLActivite`. `entree` : la Blessure que la règle nomme, sans jet.
    *  CRB 037 l.45 ; AA 85 l.56 ; ZI 47 l.55 ; AA 83 l.89 */
@@ -542,7 +545,8 @@ export const OPS_DU_COUP = {
     /** DPG 34 l.109 */
     reussiteANul: z.literal(true).optional(),
     drMod: z.number().optional(),
-    flatMod: z.number().optional(),
+    /** VDM 78 l.23, l.60, l.89 */
+    flatMod: ouReserve(z.number(), INDICE_TEMPLATE).optional(),
     /** ADE II 21 l.168 */
     presence: nommerChamps(z.strictObject({
       seul: z.boolean(),

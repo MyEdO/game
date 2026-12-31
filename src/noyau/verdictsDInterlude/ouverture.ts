@@ -63,7 +63,7 @@ const OUVERTURE: Record<ResolverOf<'interlude'>, Exclude<OuvertureDActivite, 'sa
 /** L'ouverture de `def` : sans résolveur, sa meilleure compétence, ou sans Test s'il n'en déclare pas ; un résolveur hors
  *  interlude ne s'y ouvre pas. */
 export function ouvertureDe(def: ActivityDef): OuvertureDActivite {
-  if (!def.resolver) return def.tests?.length || def.freeSkill ? 'voie' : 'sansTest';
+  if (!def.resolver) return def.test || def.freeSkill ? 'voie' : 'sansTest';
   return RESOLVER_OWNER[def.resolver] === 'interlude' ? OUVERTURE[def.resolver as ResolverOf<'interlude'>] : 'horsCatalogue';
 }
 

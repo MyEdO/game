@@ -25,6 +25,7 @@ import {
   rangerLObjet,
   supprimerLaPanoplie,
   transmettreLObjet,
+  poserLeRangement,
 } from './progressionDuHeros';
 import {
   acheterLaComposante,
@@ -70,6 +71,7 @@ export function creerActionsDuGroupe(get: Get, set: Set) {
     transmettreLObjet: (uid, destinataireId, unites) => transmettreLObjet(get, set, uid, destinataireId, unites),
     poserLObjet: (uid, unites) => poserLObjet(get, set, uid, unites),
     poserLApparence: (uid, apparence) => poserLApparence(get, set, uid, apparence),
+    poserLeRangement: (uid, emplacement) => poserLeRangement(get, set, uid, emplacement),
     acheterLaCaracteristique: (heroId, char) => acheterLaCaracteristique(get, set, heroId, char),
     acheterLaCompetence: (heroId, skill) => acheterLaCompetence(get, set, heroId, skill),
     acheterLeTalent: (heroId, talent) => acheterLeTalent(get, set, heroId, talent),

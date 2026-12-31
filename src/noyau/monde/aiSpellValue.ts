@@ -9,6 +9,7 @@
  * ZÉRO `battleRng()`/`rollTest`/entropie : le planning doit rester déterministe (coop/tests
  * reproductibles). Les magnitudes de dés sont des MOYENNES (`formulaExpectation`), jamais tirées.
  */
+import { lierLesTirages, passagesDuFlow } from '../../engine/tiragesDeFlow';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { catalogueDu } from '../../engine/catalogueDu';
@@ -27,7 +28,7 @@ import type { GameOp, OpPassive } from '../../data/schemas/grammaire/mecanique/t
 import { slBonus, valeurAuDR, valeurAuxDes, valeurSansTirage } from '../../engine/formule';
 import { issueDeMarge } from '../../engine/issueDeTest';
 import { evalCondition, type ConditionCtx } from '../../engine/conditionsDuFlux';
-import { flowHasFreeAttack, reecrireFlow, reecrireLesOps, lierLesTirages, passagesDuFlow } from '../../engine/marcheDuFlux';
+import { flowHasFreeAttack, reecrireFlow, reecrireLesOps } from '../../engine/marcheDuFlux';
 import {
   flowPorteUneOp,
   type Flow,
@@ -59,13 +60,13 @@ import { elanDe, poserLElan } from '../../engine/elan';
 import { deSaReserve, type CoutDuChoix } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import { adversairesEngages } from '../combat/surnombre';
 import { aPorteeDeMelee } from './footprint';
-import { adversairesADesigner } from './combatGeometry';
+import { adversairesADesigner, combatantsWithinRadius } from './combatGeometry';
 import { SANS_VOILE } from './lineOfSight';
 import { poserLesSols, type SceneDeLaPartie } from './sceneDeLaPartie';
 import { solPose } from './zones';
 import { type Pt } from './path';
 import { echelleDe } from '../../geometry/grid';
-import { distanceEntre } from '../../engine/grid';
+import { distanceEntre, porteeEnCases } from '../../engine/grid';
 import { joueLObjetVise } from '../../engine/faitsDOp';
 import { mutationKindFor, mutationTableIdFor } from '../../engine/corruption';
 import { mutationById, mutationSubTableFor, mutationTableDie, mutationTableRows, natureDeMutationDe } from '../../data/schemas/catalogue/mutations';
@@ -533,7 +534,7 @@ export function bienfaitDesOps(auteur: Combatant, sujet: Combatant, ops: readonl
   const cat = catalogueDu(ctx);
   const drs = drsAttendus(ctx);
   const surFiche: OpEnJeu[] = [], prises: OpEnJeu[] = [];
-  const auxInvoques = ops.flatMap((o) => (o.op === 'effetsDeclenches' ? o.effects.filter((e) => e.on === 'invocation' && e.trigger === 'onCastResolved') : []));
+  const auxInvoques = ops.flatMap((o) => (o.op === 'effetsDeclenches' ? o.effects.filter((e) => e.on === 'invocation' && e.trigger === 'onInvocation') : []));
   const unSeulOrdre = ops.some(ordreUnique);
   const { liberations, retire } = liberationsPosees(ops);
   let total = 0;
@@ -834,10 +835,15 @@ function valeurDesFrappes(op: Extract<GameOp, { op: 'grantFreeAttack' }>, auteur
 /** Le plateau où l'IA cherche les adversaires d'un nœud `pourChaque`, et les faits que lisent les Conditions. */
 type PlateauDeLIA = Pick<OpEvalCtx, 'combatants' | 'scene' | 'lieu' | 'touche'>;
 
+/** Les vivants à `metres` au plus de l'un des `centres`, eux compris, chacun une fois. VDM 96 l.110 */
+const dansLAire = (centres: readonly Combatant[], metres: number, combatants: readonly Combatant[], scene: PlateauDeLIA['scene'] = null): Combatant[] =>
+  [...new Set(centres.flatMap((centre) => (centre.pos ? combatantsWithinRadius(scene, centre.pos, centre.altitude, porteeEnCases(metres, echelleDe(scene)), combatants, (c) => !c.dead) : [centre])))];
+
 /** Les adversaires que le nœud `pourChaque` `n` d'`auteur` atteint : les Engagés, à portée d'arme sous `aPortee`, ou les meilleurs que son choix désigne
  *  (`parValeurAttendue`), au DR médian. HEPG 30 */
 function visesParLeNoeud(n: Extract<Flow, { kind: 'pourChaque' }>, auteur: Combatant, cible: Combatant, { combatants = [], scene = null, lieu }: PlateauDeLIA, cat: Catalogue): Combatant[] {
   if (typeof n.who !== 'object') return adversairesEngages({ active: auteur, battle: { combatants } }, cat).filter((c) => !isOutOfAction(c, cat) && (!n.aPortee || aPorteeDeMelee(scene, auteur, c, cat)));
+  if ('autourDe' in n.who) return dansLAire({ auteur: [auteur], cible: [cible], lesDeux: [cible, auteur] }[n.who.autourDe], n.who.radiusM, combatants, scene);
   if ('near' in n.who) return autourDuVehicule(scene, combatants, auteur, n.who, cat);
   const { count: nombre, range: portee, ...qui } = n.who.auChoix;
   const quantite = (f: Formula): number => Math.max(0, Math.round(valeurAuxDes(f, auteur, deMoyen, cat, undefined, undefined, undefined, undefined, drsMedians(cat))));

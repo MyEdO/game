@@ -8,11 +8,14 @@
  * Le moteur garde son contrat (`engine/conditions.ts`, « Absent ⇒ aucune réaction ») : c'est le noyau
  * qui garantit la pose, ici.
  */
+import { bonusAuChoixDuJet } from '../engine/lecture';
+import { consumerLObjet } from '../engine/items/usure';
+import { handleConditionGained, jouerLEtatPsychologique } from './combat/etatGagne';
 import { sousEffort } from './combat/effort';
 import type { Get, Set } from './flowTypes';
 import { poserLaReactionPsychologique, setConditionGainedHook, setWoundsLostHook } from '../engine/pionsDEtat';
 import { finDEffet, removeActiveEffects } from '../engine/conditions';
-import { modificateurAuChoix, prochainesAttaquesConsommees } from '../engine/porteeDUnTest';
+import { prochainesAttaquesConsommees } from '../engine/porteeDUnTest';
 import { consommerLesProchains, prochainsConsommes } from '../engine/prochainsModificateurs';
 import type { Applique } from '../engine/faits';
 import { prochainTestDOffice } from '../engine/issueDeSeance';
@@ -57,7 +60,7 @@ import { relanceAuDe } from './fluxDeJet/depenses';
 import { marquerLeChefDeGuerre } from './cascade';
 import { setClotureDeCascade } from './tableDEtape';
 import { dispatchCascadeDone } from './combat/clotureDeLaCascade';
-import { handleConditionGained, jouerLEtatPsychologique, handleWoundsLost } from './combat/testsSubis';
+import { handleWoundsLost } from './combat/testsSubis';
 import { interrompreParUnePerte } from './combat/focalisation';
 import { rateSurDouble } from '../engine/canauxDeMagie';
 import { apportsDuPorteur, lireLePorteur, porteurDuJet } from './soldeDuJet';
@@ -165,16 +168,28 @@ function eteindreLesEffets(get: Get, set: Set, id: string, choisir: (porteur: Co
   get().ecrireAuJournal(dit);
 }
 
-/** Le bonus laissé au choix de son porteur (`modificateurAuChoix`) que joue le jet neuf `jet`, son effet éteint : celui que
+/** Une unité de l'objet `uid` quitte `id`, dite au journal ; habité, il se brise. VDM 77 l.26, l.29 */
+function consommerLObjet(get: Get, set: Set, id: string, uid: string): void {
+  const dit: Applique = [];
+  set(ecrireActeur(get(), id, (x) => {
+    const porteur = structuredClone(x);
+    consumerLObjet(porteur, uid, dit, undefined, get().catalogue);
+    return porteur;
+  }));
+  get().ecrireAuJournal(dit);
+}
+
+/** Le bonus laissé au choix de son porteur (`bonusAuChoixDuJet`) que joue le jet neuf `jet`, son effet éteint ou son objet consommé (VDM 77 l.26) : celui que
  *  porte déjà sa cible (`jouerLeModificateur`), ou, d'un porteur qu'aucun siège humain ne tient, celui de tout jet de sa
  *  portée, politique maison. PDTC 27 l.363 */
 function bonusAuChoix(get: Get, set: Set, jet: JetDeTest, cible: Cible, { forcee }: OrigineDuJet): LigneDeSource | null {
   const s = get();
   const c = porteurDuJet(s, jet);
-  const offert = c && modificateurAuChoix(c, jet, s.catalogue);
+  const offert = c && bonusAuChoixDuJet(c, jet, !!s.battle, s.catalogue);
   const dejaJoue = !!offert && cible.sources.some((x) => x.cause === offert.source.cause);
   if (!offert || !(dejaJoue || (!forcee && !tenuParUnHumain(s, c.id)))) return null;
-  eteindreLesEffets(get, set, c.id, (porteur) => { const a = modificateurAuChoix(porteur, jet, s.catalogue); return a ? [a.effet] : []; });
+  if ('objet' in offert) consommerLObjet(get, set, c.id, offert.objet);
+  else eteindreLesEffets(get, set, c.id, (porteur) => { const a = bonusAuChoixDuJet(porteur, jet, !!s.battle, s.catalogue); return a && 'effet' in a ? [a.effet] : []; });
   return dejaJoue ? null : offert.source;
 }
 

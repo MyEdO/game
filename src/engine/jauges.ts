@@ -72,10 +72,12 @@ export const jaugesDuPorteur = (porteur: Jauge['porteur'], cat: Catalogue): read
 /** Ce qui dit les jauges d'un combattant : ses Groupes, et le véhicule qu'il est (`vehicles.json`). */
 type TenantDeJauge = PorteurDeGroupes & Pick<Combatant, 'creatureId'>;
 
-/** Le combattant `c` tient-il `jauge` : celle d'un véhicule, s'il la déclare (`reserve`) ; une autre, si sa règle l'ouvre et que nul
+/** Le combattant `c` tient-il `jauge` : celle d'un véhicule, s'il la déclare (`reserve`) ; une autre, hors celle d'un personnage pour un véhicule, si sa règle l'ouvre et que nul
  *  Groupe ou l'un des siens se la réserve. EW 18 l.7-15 */
 export const tientLaJauge = (c: TenantDeJauge, jauge: Jauge, cat: Catalogue): boolean => {
-  if (jauge.porteur === 'vehicule') return entreeDe('vehicles', c.creatureId, cat)?.reserve?.id === jauge.id;
+  const vehicule = entreeDe('vehicles', c.creatureId, cat);
+  if (jauge.porteur === 'vehicule') return vehicule?.reserve?.id === jauge.id;
+  if (vehicule && jauge.porteur === 'personnage') return false;
   if (!ouvertParSaRegle(jauge, cat)) return false;
   if (!jauge.onlyGroups) return true;
   const siens = groupesDe(c, cat);

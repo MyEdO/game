@@ -11,14 +11,12 @@
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 34
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "survie-en-exterieur"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "survie-en-exterieur"
+      },
+      "difficulty": "intermediaire"
+    },
     "failExtenue": true,
     "weatherMod": {
       "beau": 0,
@@ -84,14 +82,12 @@
     "contexts": [
       "voyage"
     ],
-    "tests": [
-      {
-        "skill": {
-          "id": "survie-en-exterieur"
-        },
-        "difficulty": "complexe"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "survie-en-exterieur"
+      },
+      "difficulty": "complexe"
+    },
     "failExtenue": true,
     "weatherMod": {
       "pluie-torrentielle": -10,
@@ -139,14 +135,12 @@
     "contexts": [
       "voyage"
     ],
-    "tests": [
-      {
-        "skill": {
-          "id": "survie-en-exterieur"
-        },
-        "difficulty": "complexe"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "survie-en-exterieur"
+      },
+      "difficulty": "complexe"
+    },
     "issues": [
       {
         "on": "echec",
@@ -277,14 +271,12 @@
     "contexts": [
       "voyage"
     ],
-    "tests": [
-      {
-        "skill": {
-          "id": "survie-en-exterieur"
-        },
-        "difficulty": "complexe"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "survie-en-exterieur"
+      },
+      "difficulty": "complexe"
+    },
     "issues": [
       {
         "on": "echec",
@@ -493,14 +485,12 @@
     "contexts": [
       "voyage"
     ],
-    "tests": [
-      {
-        "skill": {
-          "id": "survie-en-exterieur"
-        },
-        "difficulty": "complexe"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "survie-en-exterieur"
+      },
+      "difficulty": "complexe"
+    },
     "issues": [
       {
         "on": "echec",
@@ -644,14 +634,12 @@
     "contexts": [
       "voyage"
     ],
-    "tests": [
-      {
-        "skill": {
-          "id": "perception"
-        },
-        "difficulty": "complexe"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "perception"
+      },
+      "difficulty": "complexe"
+    },
     "failExtenue": true,
     "issues": [
       {
@@ -713,22 +701,21 @@
     "contexts": [
       "voyage"
     ],
-    "tests": [
-      {
-        "skill": {
-          "id": "metier",
-          "spec": "cartographe"
-        },
-        "difficulty": "intermediaire"
+    "test": {
+      "skill": {
+        "id": "metier",
+        "spec": "cartographe"
       },
-      {
-        "skill": {
-          "id": "art",
-          "spec": "dessin"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+      "difficulty": "intermediaire",
+      "ou": [
+        {
+          "skill": {
+            "id": "art",
+            "spec": "dessin"
+          }
+        }
+      ]
+    },
     "extended": {
       "drPerStage": 2,
       "acheve": [
@@ -832,14 +819,12 @@
     "contexts": [
       "voyage"
     ],
-    "tests": [
-      {
-        "skill": {
-          "id": "survie-en-exterieur"
-        },
-        "difficulty": "complexe"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "survie-en-exterieur"
+      },
+      "difficulty": "complexe"
+    },
     "failExtenue": true,
     "stageOutcome": "campCare",
     "stake": [
@@ -883,14 +868,12 @@
     "contexts": [
       "voyage"
     ],
-    "tests": [
-      {
-        "skill": {
-          "id": "guerison"
-        },
-        "difficulty": "complexe"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "guerison"
+      },
+      "difficulty": "complexe"
+    },
     "failExtenue": true,
     "stageOutcome": "campCare",
     "stake": [
@@ -1032,36 +1015,33 @@
     "contexts": [
       "voyage"
     ],
-    "tests": [
-      {
-        "skill": {
-          "id": "metier",
-          "spec": "construction-de-bateaux"
-        },
-        "difficulty": "complexe"
+    "test": {
+      "skill": {
+        "id": "metier",
+        "spec": "construction-de-bateaux"
       },
-      {
-        "skill": {
-          "id": "metier",
-          "spec": "constructeur-de-navires"
+      "difficulty": "complexe",
+      "ou": [
+        {
+          "skill": {
+            "id": "metier",
+            "spec": "constructeur-de-navires"
+          }
         },
-        "difficulty": "complexe"
-      },
-      {
-        "skill": {
-          "id": "metier",
-          "spec": "charpentier-naval"
+        {
+          "skill": {
+            "id": "metier",
+            "spec": "charpentier-naval"
+          }
         },
-        "difficulty": "complexe"
-      },
-      {
-        "skill": {
-          "id": "metier",
-          "spec": "charpentier"
-        },
-        "difficulty": "complexe"
-      }
-    ],
+        {
+          "skill": {
+            "id": "metier",
+            "spec": "charpentier"
+          }
+        }
+      ]
+    },
     "failExtenue": true,
     "repare": "coque",
     "reussite": [
@@ -1137,36 +1117,33 @@
     "contexts": [
       "voyage"
     ],
-    "tests": [
-      {
-        "skill": {
-          "id": "metier",
-          "spec": "construction-de-bateaux"
-        },
-        "difficulty": "complexe"
+    "test": {
+      "skill": {
+        "id": "metier",
+        "spec": "construction-de-bateaux"
       },
-      {
-        "skill": {
-          "id": "metier",
-          "spec": "constructeur-de-navires"
+      "difficulty": "complexe",
+      "ou": [
+        {
+          "skill": {
+            "id": "metier",
+            "spec": "constructeur-de-navires"
+          }
         },
-        "difficulty": "complexe"
-      },
-      {
-        "skill": {
-          "id": "metier",
-          "spec": "charpentier-naval"
+        {
+          "skill": {
+            "id": "metier",
+            "spec": "charpentier-naval"
+          }
         },
-        "difficulty": "complexe"
-      },
-      {
-        "skill": {
-          "id": "metier",
-          "spec": "charpentier"
-        },
-        "difficulty": "complexe"
-      }
-    ],
+        {
+          "skill": {
+            "id": "metier",
+            "spec": "charpentier"
+          }
+        }
+      ]
+    },
     "failExtenue": true,
     "repare": "avaries",
     "reussite": [
@@ -1244,14 +1221,12 @@
     "contexts": [
       "voyage"
     ],
-    "tests": [
-      {
-        "skill": {
-          "id": "survie-en-exterieur"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "survie-en-exterieur"
+      },
+      "difficulty": "intermediaire"
+    },
     "failExtenue": true,
     "weatherMod": {
       "sec": -10
@@ -1378,14 +1353,12 @@
           "page": 152,
           "note": "CRB 030 l.23-27"
         },
-        "tests": [
-          {
-            "skill": {
-              "id": "survie-en-exterieur"
-            },
-            "difficulty": "accessible"
-          }
-        ],
+        "test": {
+          "skill": {
+            "id": "survie-en-exterieur"
+          },
+          "difficulty": "accessible"
+        },
         "stake": [
           {
             "genre": "reussite",
@@ -1513,14 +1486,12 @@
     "contexts": [
       "voyage"
     ],
-    "tests": [
-      {
-        "skill": {
-          "id": "piegeage"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "piegeage"
+      },
+      "difficulty": "intermediaire"
+    },
     "failExtenue": true,
     "weatherMod": {
       "sec": -10
@@ -1663,14 +1634,12 @@
       "page": 34,
       "note": "EDOC 053 l.19 ; EDOC 052 l.23, EDOC 053 l.7"
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "survie-en-exterieur"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "survie-en-exterieur"
+      },
+      "difficulty": "intermediaire"
+    },
     "failExtenue": true,
     "weatherMod": {
       "sec": -10
@@ -1766,21 +1735,20 @@
           "page": 125,
           "note": "DSLF 118 l.5-7"
         },
-        "tests": [
-          {
-            "skill": {
-              "id": "survie-en-exterieur"
-            },
-            "difficulty": "intermediaire"
+        "test": {
+          "skill": {
+            "id": "survie-en-exterieur"
           },
-          {
-            "skill": {
-              "id": "savoir",
-              "spec": "herbes"
-            },
-            "difficulty": "intermediaire"
-          }
-        ],
+          "difficulty": "intermediaire",
+          "ou": [
+            {
+              "skill": {
+                "id": "savoir",
+                "spec": "herbes"
+              }
+            }
+          ]
+        },
         "failExtenue": false,
         "issues": [
           {
@@ -1838,14 +1806,12 @@
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 34
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "ragot"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "ragot"
+      },
+      "difficulty": "intermediaire"
+    },
     "failExtenue": true,
     "stageOutcome": "gatherInfo",
     "descRef": {
@@ -1888,14 +1854,12 @@
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 34
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "perception"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "perception"
+      },
+      "difficulty": "intermediaire"
+    },
     "failExtenue": true,
     "stageOutcome": "noSurprise",
     "descRef": {
@@ -1951,12 +1915,10 @@
           "page": 127,
           "note": "DSLF 119 l.53-55"
         },
-        "tests": [
-          {
-            "characteristic": "force-mentale",
-            "difficulty": "accessible"
-          }
-        ],
+        "test": {
+          "characteristic": "force-mentale",
+          "difficulty": "accessible"
+        },
         "testSiEtat": {
           "id": "extenue"
         },
@@ -1989,14 +1951,12 @@
       "page": 309,
       "note": "LDB 75 l.17-23"
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "resistance"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "resistance"
+      },
+      "difficulty": "intermediaire"
+    },
     "convoi": {
       "mesure": "excedent",
       "part": 10
@@ -2028,14 +1988,12 @@
       "page": 309,
       "note": "LDB 75 l.17-23"
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "conduite-d-attelage"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "conduite-d-attelage"
+      },
+      "difficulty": "intermediaire"
+    },
     "convoi": {
       "mesure": "vehicules",
       "part": 1
@@ -2067,20 +2025,19 @@
       "page": 309,
       "note": "LDB 75 l.17-23"
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "ramer"
-        },
-        "difficulty": "intermediaire"
+    "test": {
+      "skill": {
+        "id": "ramer"
       },
-      {
-        "skill": {
-          "id": "voile"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+      "difficulty": "intermediaire",
+      "ou": [
+        {
+          "skill": {
+            "id": "voile"
+          }
+        }
+      ]
+    },
     "convoi": {
       "mesure": "equipage",
       "part": 1
@@ -2112,15 +2069,13 @@
       "page": 309,
       "note": "LDB 75 l.17-23"
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "corps-a-corps",
-          "spec": "base"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      "difficulty": "intermediaire"
+    },
     "convoi": {
       "mesure": "valeur",
       "part": 480
@@ -2151,22 +2106,21 @@
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 34
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "metier",
-          "spec": "cartographe"
-        },
-        "difficulty": "intermediaire"
+    "test": {
+      "skill": {
+        "id": "metier",
+        "spec": "cartographe"
       },
-      {
-        "skill": {
-          "id": "art",
-          "spec": "dessin"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+      "difficulty": "intermediaire",
+      "ou": [
+        {
+          "skill": {
+            "id": "art",
+            "spec": "dessin"
+          }
+        }
+      ]
+    },
     "extended": {
       "drPerStage": 2,
       "acheve": [
@@ -2233,22 +2187,22 @@
           "page": 126,
           "note": "DSLF 118 l.55-57"
         },
-        "tests": [
-          {
-            "skill": {
-              "id": "metier",
-              "spec": "cartographe"
-            },
-            "difficulty": "accessible"
+        "test": {
+          "skill": {
+            "id": "metier",
+            "spec": "cartographe"
           },
-          {
-            "skill": {
-              "id": "art",
-              "spec": "dessin"
-            },
-            "difficulty": "intermediaire"
-          }
-        ],
+          "difficulty": "accessible",
+          "ou": [
+            {
+              "skill": {
+                "id": "art",
+                "spec": "dessin"
+              },
+              "difficulty": "intermediaire"
+            }
+          ]
+        },
         "extended": {
           "reussiteParEtape": true,
           "acheve": [
@@ -2514,20 +2468,19 @@
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 35
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "survie-en-exterieur"
-        },
-        "difficulty": "intermediaire"
+    "test": {
+      "skill": {
+        "id": "survie-en-exterieur"
       },
-      {
-        "skill": {
-          "id": "guerison"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+      "difficulty": "intermediaire",
+      "ou": [
+        {
+          "skill": {
+            "id": "guerison"
+          }
+        }
+      ]
+    },
     "failExtenue": true,
     "stageOutcome": "campCare",
     "descRef": {
@@ -2583,14 +2536,12 @@
           "page": 127,
           "note": "DSLF 119 l.31-35"
         },
-        "tests": [
-          {
-            "skill": {
-              "id": "survie-en-exterieur"
-            },
-            "difficulty": "intermediaire"
-          }
-        ],
+        "test": {
+          "skill": {
+            "id": "survie-en-exterieur"
+          },
+          "difficulty": "intermediaire"
+        },
         "stageOutcome": "suppressExposure",
         "issues": [
           {
@@ -2861,14 +2812,12 @@
       "book": "livre-de-base",
       "page": 196
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "metier"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "metier"
+      },
+      "difficulty": "intermediaire"
+    },
     "descRef": {
       "book": "livre-de-base",
       "ch": "23",
@@ -2933,14 +2882,12 @@
     "service": {
       "id": "forgeron"
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "metier"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "metier"
+      },
+      "difficulty": "intermediaire"
+    },
     "stake": [
       {
         "genre": "etendu",
@@ -3124,15 +3071,13 @@
       "note": "ADE II 21 l.41"
     },
     "maison": "Au Succès Impressionnant, le livre laisse au MJ de taire les détails d’une Particularité (ADE II 21 l.46) : ils sont tous donnés. Le livre ne dit pas quelles Particularités se voient (l.47-52) : est évidente celle dont la description montre un signe à tous ou à qui a le Talent qu’elle nomme, cachée toute autre. Valeurs maison révisables.",
-    "tests": [
-      {
-        "skill": {
-          "id": "savoir",
-          "spec": "magie"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "savoir",
+        "spec": "magie"
+      },
+      "difficulty": "intermediaire"
+    },
     "resolver": "identify",
     "desc": "La plupart des Personnages ne savent rien des capacités d'un artefact avant de procéder à des recherches ou des expérimentations. Pour les Personnages dotés du Talent Détection d'artefact, c'est plutôt simple : en touchant l'objet, ils peuvent effectuer un Test d'**Intuition** et étudier l'artefact. Pour d'autres sorciers, la tâche est plus ardue et nécessite généralement une semaine par tentative, souvent dans un laboratoire, une bibliothèque bien fournie ou un autre espace approprié. C'est un processus décourageant, car les objets magiques sont dangereux lorsqu'ils sont manipulés dans l'ignorance. Pour identifier un artefact magique, un Personnage doit effectuer un Test de **Savoir (Magie) Intermédiaire (+0)** et consulter le tableau suivant.",
     "stake": [
@@ -3272,14 +3217,12 @@
       "book": "altdorf-couronne-de-l-empire",
       "page": 219
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "priere"
-        },
-        "difficulty": "accessible"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "priere"
+      },
+      "difficulty": "accessible"
+    },
     "descRef": {
       "book": "altdorf-couronne-de-l-empire",
       "ch": "93",
@@ -3406,20 +3349,19 @@
       "book": "altdorf-couronne-de-l-empire",
       "page": 219
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "corps-a-corps"
-        },
-        "difficulty": "complexe"
+    "test": {
+      "skill": {
+        "id": "corps-a-corps"
       },
-      {
-        "skill": {
-          "id": "projectiles"
-        },
-        "difficulty": "complexe"
-      }
-    ],
+      "difficulty": "complexe",
+      "ou": [
+        {
+          "skill": {
+            "id": "projectiles"
+          }
+        }
+      ]
+    },
     "resolver": "masterWeapon",
     "descRef": {
       "book": "altdorf-couronne-de-l-empire",
@@ -3478,14 +3420,12 @@
       "book": "altdorf-couronne-de-l-empire",
       "page": 219
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "recherche"
-        },
-        "difficulty": "complexe"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "recherche"
+      },
+      "difficulty": "complexe"
+    },
     "resolver": "identifyByResearch",
     "descRef": {
       "book": "altdorf-couronne-de-l-empire",
@@ -3598,14 +3538,12 @@
       "book": "altdorf-couronne-de-l-empire",
       "page": 220
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "evaluation"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "evaluation"
+      },
+      "difficulty": "intermediaire"
+    },
     "resolver": "mecenat",
     "descRef": {
       "book": "altdorf-couronne-de-l-empire",
@@ -3729,14 +3667,12 @@
       "book": "altdorf-couronne-de-l-empire",
       "page": 220
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "recherche"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "recherche"
+      },
+      "difficulty": "intermediaire"
+    },
     "resolver": "memorizeDiscount",
     "descRef": {
       "book": "altdorf-couronne-de-l-empire",
@@ -3783,14 +3719,12 @@
       "book": "mer-des-griffes",
       "page": 134
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "marchandage"
-        },
-        "difficulty": "complexe"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "marchandage"
+      },
+      "difficulty": "complexe"
+    },
     "resolver": "opportunityTrade",
     "descRef": {
       "book": "mer-des-griffes",
@@ -3827,15 +3761,13 @@
       "book": "mer-des-griffes",
       "page": 134
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "metier",
-          "spec": "cartographe"
-        },
-        "difficulty": "complexe"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "metier",
+        "spec": "cartographe"
+      },
+      "difficulty": "complexe"
+    },
     "resolver": "seaChart",
     "descRef": {
       "book": "mer-des-griffes",
@@ -3877,14 +3809,12 @@
       "book": "mer-des-griffes",
       "page": 134
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "commandement"
-        },
-        "difficulty": "difficile"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "commandement"
+      },
+      "difficulty": "difficile"
+    },
     "resolver": "crewTraining",
     "difficulty": "difficile",
     "prixParMarin": {
@@ -3940,22 +3870,21 @@
     "contexts": [
       "mer"
     ],
-    "tests": [
-      {
-        "skill": {
-          "id": "metier",
-          "spec": "charpentier"
-        },
-        "difficulty": "intermediaire"
+    "test": {
+      "skill": {
+        "id": "metier",
+        "spec": "charpentier"
       },
-      {
-        "skill": {
-          "id": "metier",
-          "spec": "constructeur-de-navires"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+      "difficulty": "intermediaire",
+      "ou": [
+        {
+          "skill": {
+            "id": "metier",
+            "spec": "constructeur-de-navires"
+          }
+        }
+      ]
+    },
     "resolver": "shipMaintenance",
     "stake": [
       {
@@ -3981,14 +3910,12 @@
       "book": "archives-de-l-empire-2",
       "page": 84
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "commandement"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "commandement"
+      },
+      "difficulty": "intermediaire"
+    },
     "difficultyFrom": {
       "gap": "armyMight",
       "roundTo": 10
@@ -4043,15 +3970,13 @@
       "book": "archives-de-l-empire-2",
       "page": 84
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "savoir",
-          "spec": "guerre"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "savoir",
+        "spec": "guerre"
+      },
+      "difficulty": "intermediaire"
+    },
     "assisted": true,
     "grantsFlag": "planned",
     "testModFrom": "planningBonus",
@@ -4148,28 +4073,25 @@
       "book": "archives-de-l-empire-2",
       "page": 84
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "discretion"
-        },
-        "difficulty": "intermediaire"
+    "test": {
+      "skill": {
+        "id": "discretion"
       },
-      {
-        "skill": {
-          "id": "divertissement",
-          "spec": "interpretation"
-        },
-        "difficulty": "intermediaire"
-      },
-      {
-        "skill": {
-          "id": "perception"
-        },
-        "difficulty": "intermediaire"
+      "difficulty": "intermediaire",
+      "ou": [
+        {
+          "skill": {
+            "id": "divertissement",
+            "spec": "interpretation"
+          }
+        }
+      ]
+    },
+    "combined": {
+      "skill": {
+        "id": "perception"
       }
-    ],
-    "combined": true,
+    },
     "requires": [
       "planned"
     ],
@@ -4228,26 +4150,24 @@
       "book": "archives-de-l-empire-2",
       "page": 85
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "commandement"
-        },
-        "difficulty": "intermediaire"
+    "test": {
+      "skill": {
+        "id": "commandement"
       },
-      {
-        "skill": {
-          "id": "charme"
+      "difficulty": "intermediaire",
+      "ou": [
+        {
+          "skill": {
+            "id": "charme"
+          }
         },
-        "difficulty": "intermediaire"
-      },
-      {
-        "skill": {
-          "id": "intimidation"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+        {
+          "skill": {
+            "id": "intimidation"
+          }
+        }
+      ]
+    },
     "descRef": {
       "book": "archives-de-l-empire-2",
       "ch": "28",
@@ -4358,21 +4278,17 @@
       "book": "archives-de-l-empire-2",
       "page": 85
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "chevaucher"
-        },
-        "difficulty": "intermediaire"
+    "test": {
+      "skill": {
+        "id": "chevaucher"
       },
-      {
-        "skill": {
-          "id": "perception"
-        },
-        "difficulty": "intermediaire"
+      "difficulty": "intermediaire"
+    },
+    "combined": {
+      "skill": {
+        "id": "perception"
       }
-    ],
-    "combined": true,
+    },
     "grantsFlag": "scouted",
     "descRef": {
       "book": "archives-de-l-empire-2",
@@ -4429,21 +4345,20 @@
       "book": "archives-de-l-empire-2",
       "page": 85
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "discretion"
-        },
-        "difficulty": "intermediaire"
+    "test": {
+      "skill": {
+        "id": "discretion"
       },
-      {
-        "skill": {
-          "id": "divertissement",
-          "spec": "interpretation"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+      "difficulty": "intermediaire",
+      "ou": [
+        {
+          "skill": {
+            "id": "divertissement",
+            "spec": "interpretation"
+          }
+        }
+      ]
+    },
     "requires": [
       "scouted"
     ],
@@ -4537,26 +4452,24 @@
       "page": 86
     },
     "sceneKind": "test",
-    "tests": [
-      {
-        "skill": {
-          "id": "commandement"
-        },
-        "difficulty": "intermediaire"
+    "test": {
+      "skill": {
+        "id": "commandement"
       },
-      {
-        "skill": {
-          "id": "intimidation"
+      "difficulty": "intermediaire",
+      "ou": [
+        {
+          "skill": {
+            "id": "intimidation"
+          }
         },
-        "difficulty": "intermediaire"
-      },
-      {
-        "skill": {
-          "id": "charme"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+        {
+          "skill": {
+            "id": "charme"
+          }
+        }
+      ]
+    },
     "descRef": {
       "book": "archives-de-l-empire-2",
       "ch": "29",
@@ -4699,20 +4612,19 @@
     },
     "sceneKind": "hold",
     "rounds": 5,
-    "tests": [
-      {
-        "skill": {
-          "id": "corps-a-corps"
-        },
-        "difficulty": "intermediaire"
+    "test": {
+      "skill": {
+        "id": "corps-a-corps"
       },
-      {
-        "skill": {
-          "id": "athletisme"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+      "difficulty": "intermediaire",
+      "ou": [
+        {
+          "skill": {
+            "id": "athletisme"
+          }
+        }
+      ]
+    },
     "hold": {
       "breakpoint": 10,
       "maxRounds": 5,
@@ -4773,20 +4685,19 @@
     },
     "sceneKind": "test",
     "rounds": 3,
-    "tests": [
-      {
-        "skill": {
-          "id": "corps-a-corps"
-        },
-        "difficulty": "intermediaire"
+    "test": {
+      "skill": {
+        "id": "corps-a-corps"
       },
-      {
-        "skill": {
-          "id": "athletisme"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+      "difficulty": "intermediaire",
+      "ou": [
+        {
+          "skill": {
+            "id": "athletisme"
+          }
+        }
+      ]
+    },
     "descRef": {
       "book": "archives-de-l-empire-2",
       "ch": "29",
@@ -4899,20 +4810,19 @@
       "page": 87
     },
     "sceneKind": "test",
-    "tests": [
-      {
-        "skill": {
-          "id": "corps-a-corps"
-        },
-        "difficulty": "intermediaire"
+    "test": {
+      "skill": {
+        "id": "corps-a-corps"
       },
-      {
-        "skill": {
-          "id": "projectiles"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+      "difficulty": "intermediaire",
+      "ou": [
+        {
+          "skill": {
+            "id": "projectiles"
+          }
+        }
+      ]
+    },
     "descRef": {
       "book": "archives-de-l-empire-2",
       "ch": "29",
@@ -5017,14 +4927,12 @@
       "page": 88
     },
     "sceneKind": "test",
-    "tests": [
-      {
-        "skill": {
-          "id": "chevaucher"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "chevaucher"
+      },
+      "difficulty": "intermediaire"
+    },
     "descRef": {
       "book": "archives-de-l-empire-2",
       "ch": "29",
@@ -5251,20 +5159,19 @@
       "note": "ADE II 29 l.205"
     },
     "sceneKind": "test",
-    "tests": [
-      {
-        "skill": {
-          "id": "discretion"
-        },
-        "difficulty": "intermediaire"
+    "test": {
+      "skill": {
+        "id": "discretion"
       },
-      {
-        "skill": {
-          "id": "corps-a-corps"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+      "difficulty": "intermediaire",
+      "ou": [
+        {
+          "skill": {
+            "id": "corps-a-corps"
+          }
+        }
+      ]
+    },
     "descRef": {
       "book": "archives-de-l-empire-2",
       "ch": "29",
@@ -5304,20 +5211,19 @@
       "note": "ADE II 29 l.206"
     },
     "sceneKind": "test",
-    "tests": [
-      {
-        "skill": {
-          "id": "corps-a-corps"
-        },
-        "difficulty": "intermediaire"
+    "test": {
+      "skill": {
+        "id": "corps-a-corps"
       },
-      {
-        "skill": {
-          "id": "projectiles"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+      "difficulty": "intermediaire",
+      "ou": [
+        {
+          "skill": {
+            "id": "projectiles"
+          }
+        }
+      ]
+    },
     "descRef": {
       "book": "archives-de-l-empire-2",
       "ch": "29",
@@ -5370,14 +5276,12 @@
     },
     "sceneKind": "test",
     "lame": true,
-    "tests": [
-      {
-        "skill": {
-          "id": "corps-a-corps"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "corps-a-corps"
+      },
+      "difficulty": "intermediaire"
+    },
     "descRef": {
       "book": "archives-de-l-empire-2",
       "ch": "29",
@@ -5416,20 +5320,19 @@
       "note": "ADE II 29 l.210"
     },
     "sceneKind": "test",
-    "tests": [
-      {
-        "skill": {
-          "id": "corps-a-corps"
-        },
-        "difficulty": "intermediaire"
+    "test": {
+      "skill": {
+        "id": "corps-a-corps"
       },
-      {
-        "skill": {
-          "id": "athletisme"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+      "difficulty": "intermediaire",
+      "ou": [
+        {
+          "skill": {
+            "id": "athletisme"
+          }
+        }
+      ]
+    },
     "descRef": {
       "book": "archives-de-l-empire-2",
       "ch": "29",
@@ -5469,20 +5372,19 @@
       "note": "ADE II 29 l.211"
     },
     "sceneKind": "test",
-    "tests": [
-      {
-        "skill": {
-          "id": "perception"
-        },
-        "difficulty": "intermediaire"
+    "test": {
+      "skill": {
+        "id": "perception"
       },
-      {
-        "skill": {
-          "id": "corps-a-corps"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+      "difficulty": "intermediaire",
+      "ou": [
+        {
+          "skill": {
+            "id": "corps-a-corps"
+          }
+        }
+      ]
+    },
     "descRef": {
       "book": "archives-de-l-empire-2",
       "ch": "29",
@@ -5522,20 +5424,19 @@
       "note": "ADE II 29 l.212"
     },
     "sceneKind": "test",
-    "tests": [
-      {
-        "skill": {
-          "id": "corps-a-corps"
-        },
-        "difficulty": "intermediaire"
+    "test": {
+      "skill": {
+        "id": "corps-a-corps"
       },
-      {
-        "skill": {
-          "id": "projectiles"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+      "difficulty": "intermediaire",
+      "ou": [
+        {
+          "skill": {
+            "id": "projectiles"
+          }
+        }
+      ]
+    },
     "descRef": {
       "book": "archives-de-l-empire-2",
       "ch": "29",
@@ -5575,20 +5476,19 @@
       "note": "ADE II 29 l.213"
     },
     "sceneKind": "test",
-    "tests": [
-      {
-        "skill": {
-          "id": "corps-a-corps"
-        },
-        "difficulty": "intermediaire"
+    "test": {
+      "skill": {
+        "id": "corps-a-corps"
       },
-      {
-        "skill": {
-          "id": "athletisme"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+      "difficulty": "intermediaire",
+      "ou": [
+        {
+          "skill": {
+            "id": "athletisme"
+          }
+        }
+      ]
+    },
     "descRef": {
       "book": "archives-de-l-empire-2",
       "ch": "29",
@@ -5627,14 +5527,12 @@
       "page": 85
     },
     "sceneKind": "rally",
-    "tests": [
-      {
-        "skill": {
-          "id": "resistance"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "resistance"
+      },
+      "difficulty": "intermediaire"
+    },
     "descRef": {
       "book": "archives-de-l-empire-2",
       "ch": "29",
@@ -5674,14 +5572,12 @@
       "book": "livre-de-base",
       "page": 197
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "dressage"
-        },
-        "difficulty": "accessible"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "dressage"
+      },
+      "difficulty": "accessible"
+    },
     "descRef": {
       "book": "livre-de-base",
       "ch": "23",
@@ -6019,20 +5915,19 @@
       "book": "livre-de-base",
       "page": 200
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "corps-a-corps"
-        },
-        "difficulty": "intermediaire"
+    "test": {
+      "skill": {
+        "id": "corps-a-corps"
       },
-      {
-        "skill": {
-          "id": "projectiles"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+      "difficulty": "intermediaire",
+      "ou": [
+        {
+          "skill": {
+            "id": "projectiles"
+          }
+        }
+      ]
+    },
     "classGate": {
       "classes": [
         "guerriers",
@@ -7276,15 +7171,13 @@
     "service": {
       "id": "forgeron"
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "metier",
-          "spec": "ingenieur"
-        },
-        "difficulty": "difficile"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "metier",
+        "spec": "ingenieur"
+      },
+      "difficulty": "difficile"
+    },
     "resolver": "invention",
     "recettes": {
       "pistolet-a-repetition": [
@@ -7340,15 +7233,13 @@
     "service": {
       "id": "forgeron"
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "metier",
-          "spec": "ingenieur"
-        },
-        "difficulty": "difficile"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "metier",
+        "spec": "ingenieur"
+      },
+      "difficulty": "difficile"
+    },
     "resolver": "invention",
     "recettes": {
       "pistolet-a-repetition": [
@@ -7404,14 +7295,12 @@
     "service": {
       "id": "ferme"
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "dressage"
-        },
-        "difficulty": "accessible"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "dressage"
+      },
+      "difficulty": "accessible"
+    },
     "resolver": "dressageAnimal",
     "voiesParGroupe": [
       {
@@ -7923,14 +7812,12 @@
       "book": "livre-de-base",
       "page": 201
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "savoir"
-        },
-        "difficulty": "accessible"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "savoir"
+      },
+      "difficulty": "accessible"
+    },
     "classGate": {
       "classes": [
         "lettres"
@@ -8173,14 +8060,12 @@
       "book": "livre-de-base",
       "page": 201
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "ragot"
-        },
-        "difficulty": "accessible"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "ragot"
+      },
+      "difficulty": "accessible"
+    },
     "classGate": {
       "classes": [
         "citadins",
@@ -8247,14 +8132,12 @@
     "service": {
       "id": "taverne"
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "ragot"
-        },
-        "difficulty": "accessible"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "ragot"
+      },
+      "difficulty": "accessible"
+    },
     "resolver": "dissensionScout",
     "endeavours": 2,
     "compteCommeRevenus": [
@@ -8295,14 +8178,12 @@
       "book": "livre-de-base",
       "page": 201
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "charme"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "charme"
+      },
+      "difficulty": "intermediaire"
+    },
     "classGate": {
       "classes": [
         "citadins",
@@ -8380,14 +8261,12 @@
     "service": {
       "id": "taverne"
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "charme"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "charme"
+      },
+      "difficulty": "intermediaire"
+    },
     "resolver": "dissensionEmeute",
     "endeavours": 0,
     "compteCommeRevenus": [
@@ -8725,21 +8604,21 @@
       "book": "aux-armes",
       "page": 138
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "charme"
-        },
-        "difficulty": "complexe"
+    "test": {
+      "skill": {
+        "id": "charme"
       },
-      {
-        "skill": {
-          "id": "divertissement",
-          "spec": "narration"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+      "difficulty": "complexe",
+      "ou": [
+        {
+          "skill": {
+            "id": "divertissement",
+            "spec": "narration"
+          },
+          "difficulty": "intermediaire"
+        }
+      ]
+    },
     "classGate": {
       "classes": [
         "guerriers"
@@ -8997,7 +8876,48 @@
         }
       ]
     },
-    "maison": "Valeurs maison (#6925) : l’Activité et les composants se dépensent au début du Rituel, avec son sacrifice ; à chaque tour, le lanceur choisit de focaliser, d’incanter ou de renoncer ; renoncer, manquer l’Incantation ou tomber hors d’état fait échouer le Rituel et joue ses conséquences ; la Focalisation se vide au début et à la fin du Rituel. Le site de Saturation magique que MJ et Joueur conviendraient n’est pas offert."
+    "maison": "Valeurs maison (#6925) : l’Activité et les composants se dépensent au début du Rituel, avec son sacrifice ; à chaque tour, le lanceur choisit de focaliser, d’incanter ou de renoncer ; renoncer, manquer l’Incantation ou tomber hors d’état fait échouer le Rituel et joue ses conséquences ; la Focalisation se vide au début et à la fin du Rituel. Le site que MJ et Joueur conviendraient s’offre au lanceur, quand il remplit la condition du Rituel ou change son NI.",
+    "sites": [
+      {
+        "id": "saturation-elevee",
+        "label": "Lieu de Saturation Élevée",
+        "etatMagique": {
+          "saturationLevelId": "elevee"
+        }
+      },
+      {
+        "id": "saturation-extreme",
+        "label": "Lieu de Saturation Extrême",
+        "etatMagique": {
+          "saturationLevelId": "extreme"
+        }
+      },
+      {
+        "id": "jonction",
+        "label": "Jonction tellurique",
+        "etatMagique": {
+          "phenomena": [
+            {
+              "id": "jonction-tellurique"
+            }
+          ]
+        }
+      },
+      {
+        "id": "pierre-gardienne",
+        "label": "Pierre gardienne",
+        "etatMagique": {
+          "phenomena": [
+            {
+              "id": "pierre-gardienne-attraction"
+            },
+            {
+              "id": "ligne-de-force-artificielle"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "ameliorer-un-familier",
@@ -9082,125 +9002,6 @@
       "book": "vents-de-la-magie",
       "page": 34
     },
-    "flow": {
-      "kind": "choix",
-      "invite": "Brasser par ton Métier plutôt que par la Focalisation ?",
-      "options": [
-        {
-          "id": "oui",
-          "label": "Oui",
-          "flow": {
-            "kind": "test",
-            "test": {
-              "skill": {
-                "id": "metier"
-              },
-              "difficulty": "intermediaire"
-            },
-            "reussite": {
-              "kind": "sequence",
-              "etapes": []
-            },
-            "echec": {
-              "kind": "si",
-              "condition": {
-                "kind": "maladresse"
-              },
-              "alors": {
-                "kind": "sequence",
-                "etapes": [
-                  {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "journal",
-                      "desc": "Le brassage tourne à la catastrophe : tu tires sur le Tableau des Catastrophes de brassage, aggravé de tes degrés d’échec.",
-                      "adapteDe": {
-                        "book": "vents-de-la-magie",
-                        "page": 34
-                      }
-                    }
-                  },
-                  {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "heros",
-                      "ops": [
-                        {
-                          "op": "rollTable",
-                          "table": {
-                            "id": "vdm-catastrophes-de-brassage"
-                          },
-                          "drAjoute": "negatif"
-                        }
-                      ]
-                    }
-                  }
-                ]
-              }
-            }
-          }
-        },
-        {
-          "id": "non",
-          "label": "Non",
-          "flow": {
-            "kind": "test",
-            "test": {
-              "skill": {
-                "id": "focalisation"
-              },
-              "difficulty": "intermediaire"
-            },
-            "reussite": {
-              "kind": "sequence",
-              "etapes": []
-            },
-            "echec": {
-              "kind": "si",
-              "condition": {
-                "kind": "maladresse"
-              },
-              "alors": {
-                "kind": "sequence",
-                "etapes": [
-                  {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "journal",
-                      "desc": "Le brassage tourne à la catastrophe : tu tires sur le Tableau des Catastrophes de brassage, aggravé de tes degrés d’échec.",
-                      "adapteDe": {
-                        "book": "vents-de-la-magie",
-                        "page": 34
-                      }
-                    }
-                  },
-                  {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "heros",
-                      "ops": [
-                        {
-                          "op": "rollTable",
-                          "table": {
-                            "id": "vdm-catastrophes-de-brassage"
-                          },
-                          "drAjoute": "negatif"
-                        }
-                      ]
-                    }
-                  }
-                ]
-              }
-            }
-          }
-        }
-      ]
-    },
-    "temps": {
-      "activites": 1
-    },
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "13",
@@ -9215,12 +9016,121 @@
         }
       ]
     },
-    "maison": "Le Test de brassage a quatre approches (Métier (Alchimiste)/(Apothicaire)/(Herboriste) ou Focalisation) et sa Difficulté croise l'Instabilité de la potion (VDM 75 folio 160) ; l'Instabilité et la Difficulté de création ne sont pas des champs de la potion — Métier (au choix) + Focalisation, Intermédiaire (+0) par défaut.",
-    "blocked": {
-      "ticket": "#2999",
-      "raison": "Les 14 potions VDM portent en champs leur Emplacement et leur Difficulté des ingrédients, mais Instabilité, Difficulté et coût de création, cuvée restent en PROSE, la table Conditions/Test de brassage (folio 160) manque, et le brassage ne consomme ni ne périme les ingrédients réunis (VDM 75 l.259) ; le gate de laboratoire ou Talent Concocter (VDM 75 l.242-245, l.312) n'a pas de champ sur ActivityDef."
+    "test": {
+      "skill": {
+        "id": "focalisation"
+      },
+      "difficulty": "intermediaire",
+      "ou": [
+        {
+          "skill": {
+            "id": "metier",
+            "spec": "alchimiste"
+          }
+        },
+        {
+          "skill": {
+            "id": "metier",
+            "spec": "herboriste"
+          }
+        },
+        {
+          "skill": {
+            "id": "metier",
+            "spec": "apothicaire"
+          }
+        }
+      ]
     },
+    "ouvrage": {
+      "cote": "brassage"
+    },
+    "issues": [
+      {
+        "on": "reussite",
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "double"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "giveTrapping",
+                  "cuvee": true,
+                  "count": {
+                    "times": {
+                      "of": {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      },
+                      "facteur": 2
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "giveTrapping",
+                  "cuvee": true,
+                  "count": {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "on": "maladresse",
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "tirageCommun",
+                "table": {
+                  "id": "vdm-catastrophes-de-brassage"
+                },
+                "target": "heros",
+                "drAjoute": "negatif"
+              }
+            ]
+          }
+        },
+        "note": "Une Maladresse tire sur le Tableau des Catastrophes de brassage, aggravé des degrés d’échec."
+      }
+    ],
     "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "1d10 doses de la potion, le double sur un Critique."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "la cuvée est perdue."
+      },
       {
         "genre": "echecCritique",
         "titre": "Maladresse",
@@ -9259,7 +9169,8 @@
               "op": "giveTrapping",
               "objet": {
                 "id": "ingredients-de-potion"
-              }
+              },
+              "provenance": "nature"
             }
           ]
         }
@@ -9554,15 +9465,13 @@
       }
     ],
     "stakeForm": "descripteur",
-    "tests": [
-      {
-        "skill": {
-          "id": "metier",
-          "spec": "alchimiste"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "metier",
+        "spec": "alchimiste"
+      },
+      "difficulty": "intermediaire"
+    },
     "ouvrage": {
       "cote": "fixe",
       "rendement": {
@@ -9785,15 +9694,23 @@
     "issues": [
       {
         "on": "maladresse",
-        "ops": [
-          {
-            "op": "rollTable",
-            "table": {
-              "id": "vdm-catastrophes-de-brassage"
-            },
-            "drAjoute": "negatif"
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "tirageCommun",
+                "table": {
+                  "id": "vdm-catastrophes-de-brassage"
+                },
+                "target": "heros",
+                "drAjoute": "negatif"
+              }
+            ]
           }
-        ],
+        },
         "note": "Une Maladresse tire sur le Tableau des Catastrophes de brassage, aggravé des degrés d’échec."
       }
     ],
@@ -9869,15 +9786,13 @@
       }
     ],
     "stakeForm": "descripteur",
-    "tests": [
-      {
-        "skill": {
-          "id": "metier",
-          "spec": "alchimiste"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "metier",
+        "spec": "alchimiste"
+      },
+      "difficulty": "intermediaire"
+    },
     "ouvrage": {
       "cote": "fixe",
       "dr": 20,
@@ -9955,16 +9870,24 @@
     "issues": [
       {
         "on": "maladresse",
-        "ops": [
-          {
-            "op": "rollTable",
-            "table": {
-              "id": "vdm-catastrophes-de-brassage"
-            },
-            "mod": 3,
-            "drAjoute": "negatif"
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "tirageCommun",
+                "table": {
+                  "id": "vdm-catastrophes-de-brassage"
+                },
+                "target": "heros",
+                "mod": 3,
+                "drAjoute": "negatif"
+              }
+            ]
           }
-        ],
+        },
         "note": "Une Maladresse tire sur le Tableau des Catastrophes de brassage avec 3 de plus, aggravé des degrés d’échec."
       }
     ],
@@ -10847,14 +10770,12 @@
       "page": 208,
       "note": "Lustria 84 l.44"
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "perception"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "perception"
+      },
+      "difficulty": "intermediaire"
+    },
     "reussite": [
       {
         "op": "money",
@@ -10899,20 +10820,19 @@
       "page": 208,
       "note": "Lustria 84 l.45"
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "resistance"
-        },
-        "difficulty": "tresDifficile"
+    "test": {
+      "skill": {
+        "id": "resistance"
       },
-      {
-        "skill": {
-          "id": "survie-en-exterieur"
-        },
-        "difficulty": "tresDifficile"
-      }
-    ],
+      "difficulty": "tresDifficile",
+      "ou": [
+        {
+          "skill": {
+            "id": "survie-en-exterieur"
+          }
+        }
+      ]
+    },
     "reussite": [
       {
         "op": "giveTrapping",
@@ -10977,14 +10897,12 @@
       "page": 208,
       "note": "Lustria 84 l.46"
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "natation"
-        },
-        "difficulty": "difficile"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "natation"
+      },
+      "difficulty": "difficile"
+    },
     "reussite": [
       {
         "op": "giveTrapping",
@@ -11089,14 +11007,12 @@
       "page": 208,
       "note": "Lustria 84 l.48"
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "perception"
-        },
-        "difficulty": "difficile"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "perception"
+      },
+      "difficulty": "difficile"
+    },
     "reussite": [
       {
         "op": "giveTrapping",
@@ -11160,14 +11076,12 @@
       "page": 208,
       "note": "Lustria 84 l.49"
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "perception"
-        },
-        "difficulty": "complexe"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "perception"
+      },
+      "difficulty": "complexe"
+    },
     "reussite": [
       {
         "op": "giveTrapping",
@@ -11202,14 +11116,12 @@
       "page": 208,
       "note": "Lustria 84 l.49"
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "resistance"
-        },
-        "difficulty": "difficile"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "resistance"
+      },
+      "difficulty": "difficile"
+    },
     "reussite": [
       {
         "op": "giveTrapping",
@@ -11264,14 +11176,12 @@
       "page": 208,
       "note": "Lustria 84 l.50"
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "perception"
-        },
-        "difficulty": "complexe"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "perception"
+      },
+      "difficulty": "complexe"
+    },
     "reussite": [
       {
         "op": "giveTrapping",
@@ -11396,26 +11306,24 @@
       "page": 208,
       "note": "Lustria 84 l.51"
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "evaluation"
-        },
-        "difficulty": "intermediaire"
+    "test": {
+      "skill": {
+        "id": "evaluation"
       },
-      {
-        "skill": {
-          "id": "perception"
+      "difficulty": "intermediaire",
+      "ou": [
+        {
+          "skill": {
+            "id": "perception"
+          }
         },
-        "difficulty": "intermediaire"
-      },
-      {
-        "skill": {
-          "id": "escamotage"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+        {
+          "skill": {
+            "id": "escamotage"
+          }
+        }
+      ]
+    },
     "reussite": [
       {
         "op": "giveTrapping",
@@ -12436,20 +12344,19 @@
     "service": {
       "id": "prison"
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "discretion"
-        },
-        "difficulty": "intermediaire"
+    "test": {
+      "skill": {
+        "id": "discretion"
       },
-      {
-        "skill": {
-          "id": "escamotage"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+      "difficulty": "intermediaire",
+      "ou": [
+        {
+          "skill": {
+            "id": "escamotage"
+          }
+        }
+      ]
+    },
     "resolver": "evasion",
     "enGeole": {
       "seulement": true
@@ -13483,14 +13390,12 @@
     "contexts": [
       "voyage"
     ],
-    "tests": [
-      {
-        "skill": {
-          "id": "resistance"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "resistance"
+      },
+      "difficulty": "intermediaire"
+    },
     "stake": [
       {
         "genre": "regle",
@@ -13557,14 +13462,12 @@
     "contexts": [
       "voyage"
     ],
-    "tests": [
-      {
-        "skill": {
-          "id": "orientation"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "orientation"
+      },
+      "difficulty": "intermediaire"
+    },
     "jumelage": "route",
     "stake": [
       {
@@ -13778,14 +13681,12 @@
     "contexts": [
       "voyage"
     ],
-    "tests": [
-      {
-        "skill": {
-          "id": "perception"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "perception"
+      },
+      "difficulty": "intermediaire"
+    },
     "jumelage": "alentours",
     "stake": [
       {
@@ -13870,21 +13771,20 @@
     "tientLieuDe": {
       "id": "approvisionnement"
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "survie-en-exterieur"
-        },
-        "difficulty": "intermediaire"
+    "test": {
+      "skill": {
+        "id": "survie-en-exterieur"
       },
-      {
-        "skill": {
-          "id": "savoir",
-          "spec": "herbes"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+      "difficulty": "intermediaire",
+      "ou": [
+        {
+          "skill": {
+            "id": "savoir",
+            "spec": "herbes"
+          }
+        }
+      ]
+    },
     "issues": [
       {
         "on": "maladresse",
@@ -13962,14 +13862,12 @@
     "tientLieuDe": {
       "id": "chasser-et-pecher"
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "survie-en-exterieur"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "survie-en-exterieur"
+      },
+      "difficulty": "intermediaire"
+    },
     "weatherMod": {
       "sec": -10
     },
@@ -14106,22 +14004,22 @@
     "tientLieuDe": {
       "id": "etablir-cartes"
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "metier",
-          "spec": "cartographe"
-        },
-        "difficulty": "accessible"
+    "test": {
+      "skill": {
+        "id": "metier",
+        "spec": "cartographe"
       },
-      {
-        "skill": {
-          "id": "art",
-          "spec": "dessin"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+      "difficulty": "accessible",
+      "ou": [
+        {
+          "skill": {
+            "id": "art",
+            "spec": "dessin"
+          },
+          "difficulty": "intermediaire"
+        }
+      ]
+    },
     "jumelage": "route",
     "issues": [
       {
@@ -14251,14 +14149,12 @@
     "tientLieuDe": {
       "id": "monter-camp"
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "survie-en-exterieur"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "survie-en-exterieur"
+      },
+      "difficulty": "intermediaire"
+    },
     "difficulteSousUneTente": "accessible",
     "stageOutcome": "campMonte",
     "issues": [
@@ -14412,14 +14308,12 @@
     "tientLieuDe": {
       "id": "rester-aux-aguets"
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "perception"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "perception"
+      },
+      "difficulty": "intermediaire"
+    },
     "epreuveSousLEtat": {
       "etat": {
         "id": "extenue"
@@ -14507,14 +14401,12 @@
     "contexts": [
       "voyage"
     ],
-    "tests": [
-      {
-        "skill": {
-          "id": "survie-en-exterieur"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "survie-en-exterieur"
+      },
+      "difficulty": "intermediaire"
+    },
     "jumelage": "alentours",
     "weatherMod": {
       "sec": -10
@@ -14612,21 +14504,21 @@
     "contexts": [
       "voyage"
     ],
-    "tests": [
-      {
-        "skill": {
-          "id": "metier",
-          "spec": "cuisinier"
-        },
-        "difficulty": "accessible"
+    "test": {
+      "skill": {
+        "id": "metier",
+        "spec": "cuisinier"
       },
-      {
-        "skill": {
-          "id": "survie-en-exterieur"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+      "difficulty": "accessible",
+      "ou": [
+        {
+          "skill": {
+            "id": "survie-en-exterieur"
+          },
+          "difficulty": "intermediaire"
+        }
+      ]
+    },
     "stageOutcome": "repasCuit",
     "issues": [
       {
@@ -14775,21 +14667,21 @@
     "contexts": [
       "voyage"
     ],
-    "tests": [
-      {
-        "skill": {
-          "id": "art",
-          "spec": "ecriture"
-        },
-        "difficulty": "accessible"
+    "test": {
+      "skill": {
+        "id": "art",
+        "spec": "ecriture"
       },
-      {
-        "skill": {
-          "id": "langue"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+      "difficulty": "accessible",
+      "ou": [
+        {
+          "skill": {
+            "id": "langue"
+          },
+          "difficulty": "intermediaire"
+        }
+      ]
+    },
     "extended": {
       "parTrajet": true,
       "acheve": [
@@ -14876,14 +14768,12 @@
     "tientLieuDe": {
       "id": "pieger"
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "piegeage"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "piegeage"
+      },
+      "difficulty": "intermediaire"
+    },
     "issues": [
       {
         "on": "maladresse",
@@ -15271,26 +15161,24 @@
       "page": 217,
       "note": "Lustria 88 l.43-52"
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "divertissement"
-        },
-        "difficulty": "accessible"
+    "test": {
+      "skill": {
+        "id": "divertissement"
       },
-      {
-        "skill": {
-          "id": "representation"
+      "difficulty": "accessible",
+      "ou": [
+        {
+          "skill": {
+            "id": "representation"
+          }
         },
-        "difficulty": "accessible"
-      },
-      {
-        "skill": {
-          "id": "musicien"
-        },
-        "difficulty": "accessible"
-      }
-    ],
+        {
+          "skill": {
+            "id": "musicien"
+          }
+        }
+      ]
+    },
     "resolver": "income",
     "statut": {
       "tier": "argent",
@@ -18774,14 +18662,12 @@
       "note": "Lustria 85 l.27-33"
     },
     "maison": "Lustria 85 l.27-33 — Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
-    "tests": [
-      {
-        "skill": {
-          "id": "athletisme"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "athletisme"
+      },
+      "difficulty": "intermediaire"
+    },
     "failExtenue": true,
     "stake": [
       {
@@ -18832,14 +18718,12 @@
       "note": "Lustria 85 l.39"
     },
     "maison": "Lustria 85 l.39 — La poursuite commence dès la sortie du site. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
-    "tests": [
-      {
-        "skill": {
-          "id": "survie-en-exterieur"
-        },
-        "difficulty": "difficile"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "survie-en-exterieur"
+      },
+      "difficulty": "difficile"
+    },
     "failExtenue": true,
     "stake": [
       {
@@ -18882,14 +18766,12 @@
       "note": "Lustria 85 l.45"
     },
     "maison": "Lustria 85 l.45 — La couvée déclenche la traque à la prochaine expédition, un crâne ordinaire ne la déclenche pas. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu. L’effectif de la cohorte est un arbitrage de jeu.",
-    "tests": [
-      {
-        "skill": {
-          "id": "athletisme"
-        },
-        "difficulty": "complexe"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "athletisme"
+      },
+      "difficulty": "complexe"
+    },
     "failExtenue": true,
     "stake": [
       {
@@ -18937,14 +18819,12 @@
       "note": "Lustria 85 l.51"
     },
     "maison": "Lustria 85 l.51 — L’assaut tombe sur la première colonie rejointe. Un héros organise la défense et couvre au besoin la retraite des colons. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu. Une armée entière ne s’affronte pas sur la scène d’un lieu : pas d’adversaires à combattre.",
-    "tests": [
-      {
-        "skill": {
-          "id": "commandement"
-        },
-        "difficulty": "difficile"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "commandement"
+      },
+      "difficulty": "difficile"
+    },
     "failExtenue": true,
     "stake": [
       {
@@ -18985,14 +18865,12 @@
       "note": "Lustria 85 l.51"
     },
     "maison": "Lustria 85 l.51 — Les poursuivants retrouvent la compagnie au prochain site, sans limite de distance. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu. Une armée entière ne s’affronte pas sur la scène d’un lieu : pas d’adversaires à combattre.",
-    "tests": [
-      {
-        "skill": {
-          "id": "commandement"
-        },
-        "difficulty": "tresDifficile"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "commandement"
+      },
+      "difficulty": "tresDifficile"
+    },
     "failExtenue": true,
     "stake": [
       {
@@ -19031,14 +18909,12 @@
       "note": "Lustria 84 l.46"
     },
     "maison": "Lustria 84 l.46 — Le Test, sa difficulté, l’épuisement et la journée perdue en cas d’échec sont des arbitrages de jeu. Attaquée, la patrouille a déjà ses renforts à ses côtés.",
-    "tests": [
-      {
-        "skill": {
-          "id": "discretion"
-        },
-        "difficulty": "complexe"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "discretion"
+      },
+      "difficulty": "complexe"
+    },
     "failExtenue": true,
     "stake": [
       {
@@ -19081,14 +18957,12 @@
       "note": "Lustria 84 l.47"
     },
     "maison": "Lustria 84 l.47 — La garnison est un nid de Skavens. Le Test, sa difficulté, l’épuisement et la journée perdue en cas d’échec sont des arbitrages de jeu. L’effectif de la garnison est un arbitrage de jeu.",
-    "tests": [
-      {
-        "skill": {
-          "id": "discretion"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "discretion"
+      },
+      "difficulty": "intermediaire"
+    },
     "failExtenue": true,
     "stake": [
       {
@@ -19131,14 +19005,12 @@
       "note": "Lustria 84 l.48"
     },
     "maison": "Lustria 84 l.48 — Le Test, sa difficulté, l’épuisement et la journée perdue en cas d’échec sont des arbitrages de jeu. Le nombre des tirailleurs est un arbitrage de jeu.",
-    "tests": [
-      {
-        "skill": {
-          "id": "charme"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "charme"
+      },
+      "difficulty": "intermediaire"
+    },
     "failExtenue": true,
     "stake": [
       {
@@ -19181,14 +19053,12 @@
       "note": "Lustria 84 l.49"
     },
     "maison": "Lustria 84 l.49 — Le site est le repaire d’une meute, que le héros éloigne pour permettre la fouille. Le Test, sa difficulté, l’épuisement et la journée perdue en cas d’échec sont des arbitrages de jeu. La meute est la première de la section des Monstres (Lustria 78 l.176), son effectif est un arbitrage de jeu.",
-    "tests": [
-      {
-        "skill": {
-          "id": "survie-en-exterieur"
-        },
-        "difficulty": "complexe"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "survie-en-exterieur"
+      },
+      "difficulty": "complexe"
+    },
     "failExtenue": true,
     "stake": [
       {
@@ -19227,14 +19097,12 @@
       "note": "Lustria 84 l.50"
     },
     "maison": "Lustria 84 l.50 — Chaque journée de fouille attire la vague suivante, les stégadons restent ensuite sur place. Le Test, sa difficulté, l’épuisement et la journée perdue en cas d’échec sont des arbitrages de jeu.",
-    "tests": [
-      {
-        "skill": {
-          "id": "discretion"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "discretion"
+      },
+      "difficulty": "intermediaire"
+    },
     "failExtenue": true,
     "stake": [
       {
@@ -19273,14 +19141,12 @@
       "note": "Lustria 84 l.50"
     },
     "maison": "Lustria 84 l.50 — Chaque journée de fouille attire la vague suivante, les stégadons restent ensuite sur place. Le Test, sa difficulté, l’épuisement et la journée perdue en cas d’échec sont des arbitrages de jeu. L’effectif de la vague est un arbitrage de jeu.",
-    "tests": [
-      {
-        "skill": {
-          "id": "discretion"
-        },
-        "difficulty": "complexe"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "discretion"
+      },
+      "difficulty": "complexe"
+    },
     "failExtenue": true,
     "stake": [
       {
@@ -19319,14 +19185,12 @@
       "note": "Lustria 84 l.50"
     },
     "maison": "Lustria 84 l.50 — Chaque journée de fouille attire la vague suivante, les stégadons restent ensuite sur place. Le Test, sa difficulté, l’épuisement et la journée perdue en cas d’échec sont des arbitrages de jeu. L’effectif de la vague est un arbitrage de jeu.",
-    "tests": [
-      {
-        "skill": {
-          "id": "discretion"
-        },
-        "difficulty": "difficile"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "discretion"
+      },
+      "difficulty": "difficile"
+    },
     "failExtenue": true,
     "stake": [
       {
@@ -19365,14 +19229,12 @@
       "note": "Lustria 84 l.50"
     },
     "maison": "Lustria 84 l.50 — Chaque journée de fouille attire la vague suivante, les stégadons restent ensuite sur place. Le Test, sa difficulté, l’épuisement et la journée perdue en cas d’échec sont des arbitrages de jeu. L’effectif de la vague est un arbitrage de jeu.",
-    "tests": [
-      {
-        "skill": {
-          "id": "discretion"
-        },
-        "difficulty": "tresDifficile"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "discretion"
+      },
+      "difficulty": "tresDifficile"
+    },
     "failExtenue": true,
     "stake": [
       {
@@ -19411,14 +19273,12 @@
       "note": "Lustria 84 l.51"
     },
     "maison": "Lustria 84 l.51 — Une nouvelle infiltration est requise pour chaque prise. Le Test, sa difficulté, l’épuisement et la journée perdue en cas d’échec sont des arbitrages de jeu. La ville ne se prend pas par la force (Lustria 84 l.32) : pas d’adversaires à combattre.",
-    "tests": [
-      {
-        "skill": {
-          "id": "discretion"
-        },
-        "difficulty": "difficile"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "discretion"
+      },
+      "difficulty": "difficile"
+    },
     "failExtenue": true,
     "stake": [
       {
@@ -19793,14 +19653,12 @@
       "page": 55,
       "note": "LSS 36 l.11-15"
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "survie-en-exterieur"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "survie-en-exterieur"
+      },
+      "difficulty": "intermediaire"
+    },
     "failExtenue": true,
     "reussite": [
       {
@@ -19858,20 +19716,19 @@
       "page": 55,
       "note": "LSS 36 l.23-27"
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "guerison"
-        },
-        "difficulty": "intermediaire"
+    "test": {
+      "skill": {
+        "id": "guerison"
       },
-      {
-        "skill": {
-          "id": "survie-en-exterieur"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+      "difficulty": "intermediaire",
+      "ou": [
+        {
+          "skill": {
+            "id": "survie-en-exterieur"
+          }
+        }
+      ]
+    },
     "failExtenue": true,
     "weatherMod": {
       "tunnel-patrouille": 10
@@ -19924,22 +19781,22 @@
       "page": 55,
       "note": "LSS 36 l.29-33"
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "metier",
-          "spec": "cartographe"
-        },
-        "difficulty": "intermediaire"
+    "test": {
+      "skill": {
+        "id": "metier",
+        "spec": "cartographe"
       },
-      {
-        "skill": {
-          "id": "art",
-          "spec": "dessin"
-        },
-        "difficulty": "complexe"
-      }
-    ],
+      "difficulty": "intermediaire",
+      "ou": [
+        {
+          "skill": {
+            "id": "art",
+            "spec": "dessin"
+          },
+          "difficulty": "complexe"
+        }
+      ]
+    },
     "extended": {
       "reussiteParEtape": true,
       "acheve": [
@@ -20085,20 +19942,19 @@
       "page": 61,
       "note": "LSS 41 l.9"
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "corps-a-corps"
-        },
-        "difficulty": "accessible"
+    "test": {
+      "skill": {
+        "id": "corps-a-corps"
       },
-      {
-        "skill": {
-          "id": "projectiles"
-        },
-        "difficulty": "accessible"
-      }
-    ],
+      "difficulty": "accessible",
+      "ou": [
+        {
+          "skill": {
+            "id": "projectiles"
+          }
+        }
+      ]
+    },
     "resolver": "income",
     "statut": {
       "tier": "argent",
@@ -20183,20 +20039,19 @@
       "page": 62,
       "note": "LSS 41 l.53"
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "corps-a-corps"
-        },
-        "difficulty": "intermediaire"
+    "test": {
+      "skill": {
+        "id": "corps-a-corps"
       },
-      {
-        "skill": {
-          "id": "projectiles"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+      "difficulty": "intermediaire",
+      "ou": [
+        {
+          "skill": {
+            "id": "projectiles"
+          }
+        }
+      ]
+    },
     "resolver": "income",
     "compteCommeRevenus": "toutes",
     "issues": [
@@ -20293,21 +20148,20 @@
       "page": 61,
       "note": "LSS 41 l.13"
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "resistance"
-        },
-        "difficulty": "difficile"
+    "test": {
+      "skill": {
+        "id": "resistance"
       },
-      {
-        "skill": {
-          "id": "savoir",
-          "spec": "geologie"
-        },
-        "difficulty": "difficile"
-      }
-    ],
+      "difficulty": "difficile",
+      "ou": [
+        {
+          "skill": {
+            "id": "savoir",
+            "spec": "geologie"
+          }
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "reussite",
@@ -22190,14 +22044,12 @@
       "page": 125,
       "note": "DPG 33 l.7-9, l.49"
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "forgeage-de-runes"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "forgeage-de-runes"
+      },
+      "difficulty": "intermediaire"
+    },
     "ouvrage": {
       "cote": "rune",
       "difficulties": {
@@ -22861,15 +22713,13 @@
     "service": {
       "id": "taverne"
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "metier",
-          "spec": "brasseur"
-        },
-        "difficulty": "accessible"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "metier",
+        "spec": "brasseur"
+      },
+      "difficulty": "accessible"
+    },
     "ouvrage": {
       "cote": "fixe",
       "dr": 5,
@@ -23026,14 +22876,12 @@
     "contexts": [
       "interlude"
     ],
-    "tests": [
-      {
-        "skill": {
-          "id": "resistance"
-        },
-        "difficulty": "accessible"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "resistance"
+      },
+      "difficulty": "accessible"
+    },
     "ouvrage": {
       "cote": "fixe",
       "dr": 0,
@@ -23400,14 +23248,12 @@
     "contexts": [
       "interlude"
     ],
-    "tests": [
-      {
-        "skill": {
-          "id": "resistance"
-        },
-        "difficulty": "accessible"
-      }
-    ],
+    "test": {
+      "skill": {
+        "id": "resistance"
+      },
+      "difficulty": "accessible"
+    },
     "ouvrage": {
       "cote": "fixe",
       "dr": 0,

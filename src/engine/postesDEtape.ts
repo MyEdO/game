@@ -168,7 +168,7 @@ export const abriTrouve = (results: TravelActivityResult[]): boolean => aggregat
  *  `hero` peut TENTER (`bestSkilledOption`, first-max) et dont l'accès lui est ouvert (`refusCandidatActivite`), avec sa
  *  valeur ; `null` si aucune n'est tentable. LDB 09 l.30. PUR. */
 export const meilleureActivite = (hero: Combatant, activites: readonly ActivityDef[], cat: Catalogue) =>
-  bestSkilledOption(hero, activites.filter((d) => !d.freeSkill && !issueDuBilan(d) && d.tests?.length && refusCandidatActivite(hero, d, cat)?.motif !== 'accesReserve'), testsDeLActivite, cat);
+  bestSkilledOption(hero, activites.filter((d) => !d.freeSkill && !issueDuBilan(d) && d.test && refusCandidatActivite(hero, d, cat)?.motif !== 'accesReserve'), testsDeLActivite, cat);
 
 /** La cible qu'atteint `hero` au Test de l'Activité `def` : le plus haut dé qui la réussit (`seuilModule`), les modificateurs
  *  de DR de ses effets, de ses États et de ses passifs comptés (`drDesEffets`, `drDuPorteur`) ; 0 quand il ne peut pas la

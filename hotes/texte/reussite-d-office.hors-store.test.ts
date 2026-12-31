@@ -188,7 +188,7 @@ describe('Un jet forcé dont le dé compte, ou acheté, ne le dit pas', () => {
 
   it('l’incantation que la Résilience a achetée, figée en face d’une rangée qui n’en garde pas le créneau', () => {
     const teste = { characteristic: 'force-mentale' } as const;
-    const fige = castTestOf(jetPose(forcedTR({ porteur: 'm', teste }, 11, cibleDuTest(50), { impose: 4 })));
+    const fige = castTestOf({ ...jetPose(forcedTR({ porteur: 'm', teste }, 11, cibleDuTest(50), { impose: 4 })), cast: true });
     expect(fige.forcee).toBe(true);
     const banc = ouvrirLaBande('4e', [fiche('h'), fiche('m')], [rangee('h')], { meta: { opposed: { aT: fige, attackerId: 'm', attackerName: fixtureText('Mage'), test: teste } } });
     imposerLesD100(20);

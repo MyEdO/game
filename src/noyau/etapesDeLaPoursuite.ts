@@ -128,9 +128,9 @@ export const testDe = <L extends object>(get: Get, actor: Combatant, ligne?: L) 
 
 // ── LES FENÊTRES D'UN ROUND ──────────────────────────────────────────────────────────────────────
 
-/** La carte que tient une étape : son id, unique dans la séquence, et l'icône des courses. */
+/** La carte que tient une étape : son id, unique dans la séquence, l'icône des courses, et `subi` pour qui fuit. VDM 75 l.211 */
 export const carte = (get: Get, kind: (typeof GENRES_D_ETAPE)[number], id: string, meta: Record<string, string | number | boolean | string[]> = {}) =>
-  ({ id: idDansLaSequence(get, `${kind}-${id}`), kind, icon: 'voyage/a-pied' as const, meta: { coureur: id, ...meta } });
+  ({ id: idDansLaSequence(get, `${kind}-${id}`), kind, icon: 'voyage/a-pied' as const, meta: { coureur: id, ...(laCourse(get).fuyards.some((c) => c.id === id) ? { subi: true as const } : {}), ...meta } });
 
 /** L'enjeu d'un Test que la règle de la poursuite exige. */
 export const enjeu = (cat: Catalogue) => derivedStake(REGLE, cat);
@@ -273,7 +273,7 @@ export function etapesDEpuisement(get: Get, p: CourseEnPoints): (BuiltCascadeSte
   return essouffles(s, p).map(({ c, corps, epreuve }) => {
     const pire: ModLine[] = epreuve.mod ? [{ label: t('ecran.jet.longueCourse'), value: epreuve.mod, famille: 'circonstance', ref: { category: 'regles', id: 'poursuite' } }] : [];
     return monoStep({
-      ...carte(get, 'courseEpuisement', c.h.id, corps === c.h ? {} : { beteLiee: corps.id }), ...(c.betes.length > 1 ? { id: idDansLaSequence(get, `courseEpuisement-${corps.id}`) } : {}),
+      ...carte(get, 'courseEpuisement', c.h.id, { subi: true, ...(corps === c.h ? {} : { beteLiee: corps.id }) }), ...(c.betes.length > 1 ? { id: idDansLaSequence(get, `courseEpuisement-${corps.id}`) } : {}),
       label: t('step.course.epuisement', { nom: nomDe(corps) }), ...testDe(get, corps, { surLaCible: pire }),
       test: { skill: { id: 'resistance' } }, difficulty: epreuve.difficulty, stake: enjeu(cat),
     }, cat);

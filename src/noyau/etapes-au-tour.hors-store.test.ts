@@ -11,6 +11,7 @@
  * saison, sous « Attraper froid » ; la table d'Étape du mal, dont la rangée unique tire une fois sur la table des maux,
  * qui donne la maladie de fixture à chaque porteur ; le tour d'une demi-heure, que la marche d'une heure traverse.
  */
+import { kmDeLaRoute } from './mesureDesRoutes';
 import { etapesDuJour } from './etapesDuJour';
 import type { SaisonDeMeteo } from '../engine/travelStages';
 import { describe, expect, it, onTestFinished } from 'vitest';
@@ -290,7 +291,7 @@ describe('une compagnie, tenue ou non, joue la même chaîne d’Étape ; sans s
     try {
       resoudreLeTour(o);
       const get = () => noyauDe(o.partie);
-      const km = get().worldMap!.routes.find((r) => r.id === trajetDe(o, c)!.route)!.km;
+      const km = kmDeLaRoute(get().worldMap, get().worldMap!.routes.find((r) => r.id === trajetDe(o, c)!.route)!);
       const etapes = etapesDuJour(get, { compagnie: c }, km);
       expect(etapes.length, 'prémisse : une Étape à ouvrir').toBeGreaterThan(0);
       expect(surfaceDesEtapes(get, etapes)).toBe(TENUE[porteur][0] ? 'M' : 'I');

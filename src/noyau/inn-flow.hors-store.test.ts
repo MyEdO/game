@@ -145,7 +145,7 @@ function catalogueAuberge(offre: OffreDAubergeDuBanc, avecEnjeu = true): Catalog
     }],
     'activities.json': [{
       id: activite, type: 'activities', label: offre.label, contexts: ['auberge'], icon: 'expedition/rumeurs', source,
-      tests: [{ skill: { id: idDeFixtureSousCatalogue('skill', competence, undefined, refs) }, difficulty: offre.difficulty }],
+      test: { skill: { id: idDeFixtureSousCatalogue('skill', competence, undefined, refs) }, difficulty: offre.difficulty },
       failExtenue: offre.failExtenue,
       ...(avecEnjeu ? { stake: `Enjeu de ${offre.label}`, stakeForm: 'descripteur' as const } : {}),
     }],

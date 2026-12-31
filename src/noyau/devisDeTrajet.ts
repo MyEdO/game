@@ -1,4 +1,5 @@
 /** Le plan d’un trajet et son devis : vitesse, passage, vivres et refus. */
+import { kmDeLaRoute } from './mesureDesRoutes';
 import { bateauDeLaRoute, mouvementDuBateau, bateauVogueDeNuit, refusDeNaviguer } from './bateauDuVoyage';
 import type { BateauPossede } from './bateauDuVoyage';
 import { etapesDuTrajet } from './etapesDuTrajet';
@@ -302,7 +303,7 @@ export function vitesseSurLaRoute(
 ): number {
   const kmh = travelSpeed(party, possessions, mode, marche ?? route.speed?.[mode] ?? (mode === 'pied' ? aPied : undefined), allure, cat, attelage);
   const jours = joursParEtapeDe(map, route, cat);
-  if (kmh > 0 && etapes && etapes.deMarche === undefined && etapes.nombre > 0 && jours !== undefined) return route.km / (etapes.nombre * jours * etapes.heures);
+  if (kmh > 0 && etapes && etapes.deMarche === undefined && etapes.nombre > 0 && jours !== undefined) return kmDeLaRoute(map, route) / (etapes.nombre * jours * etapes.heures);
   const auSol = route.horsPiste ? kmh * vitesseDuTerrain(map, route.id, map?.params?.offRoadSpeedFactor ?? TRAVEL_DEFAULTS.offRoadSpeedFactor, cat) : kmh;
   return etapes?.deMarche === undefined ? auSol : (auSol * etapes.deMarche) / dureeEnEtapes({ etapes: etapes.nombre, etapesDeMarche: etapes.deMarche });
 }
@@ -450,6 +451,7 @@ export function devisDeTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageur
   const marcheurs = marcheursDe(s, voyageurs);
   const prior = groupe ? hoursTravelledToday(s) : AUCUNE_MARCHE;
   const map = garanti(s.worldMap, route.id, 'carte du monde du trajet');
+  const km = kmDeLaRoute(map, route);
   const base = baseHoursPerDay(map);
   const cat = catalogueDu(s);
   const vol = groupe ? devisDeVol(s, route, mode) : null;
@@ -469,7 +471,7 @@ export function devisDeTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageur
     ? (opts.allure ?? 'pas')
     : allures.length ? allures.find((a) => a === opts.allure) ?? 'pas' : undefined;
   const coqueFluviale = groupe ? coqueDeDescente(s, route, mode, cat) : null;
-  const duProfil = !enMer && regle('voyage-etapes', cat) ? etapesDuTrajet({ worldMap: map, possessions: s.possessions, catalogue: cat }, { routeId: route.id, km: route.km, mode }, marcheurs, aPied, possede ? tractionDe(s, possede, cat).marche : menes, bateau ?? undefined) : undefined;
+  const duProfil = !enMer && regle('voyage-etapes', cat) ? etapesDuTrajet({ worldMap: map, possessions: s.possessions, catalogue: cat }, { routeId: route.id, km, mode }, marcheurs, aPied, possede ? tractionDe(s, possede, cat).marche : menes, bateau ?? undefined) : undefined;
   const cotisation = groupe ? undefined : { compagnie: voyageurs.compagnie };
   const compagnie = compagnieParId(s, groupe ? s.compagnieDuGroupe : voyageurs.compagnie);
   const passagers = passagersDuTrajet(s, voyageurs);
@@ -485,10 +487,10 @@ export function devisDeTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageur
   // DSLF 108 l.5
   const marche = duProfil === undefined ? undefined : enPleineNature(map, route.id, contourne, cat)?.joursParEtape;
   const kmh = alAller(marche === undefined ? duProfil : undefined);
-  const etapesDeMarche = marche === undefined || kmh <= 0 ? undefined : route.km / (kmh * hours * marche);
+  const etapesDeMarche = marche === undefined || kmh <= 0 ? undefined : km / (kmh * hours * marche);
   const etapes = etapesDeMarche === undefined ? duProfil : etapesEntamees(etapesDeMarche);
   const premierJour = enMer ? hours : travelDayBudget(hours, prior);
-  const plan = travelPlanCalc(route.km, kmh, hours, premierJour);
+  const plan = travelPlanCalc(km, kmh, hours, premierJour);
   const offre = passagePayant ? offreDePassage(map, route, mode, fromId, compagnie) : undefined;
   const achat = offre && !offre.couvert ? offre : null;
   const classeId = achat ? classeRetenue(achat.tarif, opts.classeId ?? '') : '';

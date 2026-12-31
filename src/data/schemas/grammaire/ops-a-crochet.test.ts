@@ -373,7 +373,11 @@ describe('#5698 — l’op d’un crochet du walker de combat ne se joue pas d�
     expect(fautes(effets, declenche([op], trigger))).toEqual([]);
   });
 
-  it.each(cas(['onHorloge', 'onWake', 'onOwnTestFailed']))('%s à %s : refusée à son déclencheur', (_nom, trigger, op) => {
+  it('l’invocation se joue du Test raté de son porteur, hors du combat aussi : admise (VDM 67 l.27)', () => {
+    expect(fautes(effets, declenche([INVOCATION], 'onOwnTestFailed'))).toEqual([]);
+  });
+
+  it.each([...cas(['onHorloge', 'onWake']), ['push', 'onOwnTestFailed', POUSSEE] as const])('%s à %s : refusée à son déclencheur', (_nom, trigger, op) => {
     expect(fautes(effets, declenche([op], trigger))).toEqual([
       `0.trigger op à crochet au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun crochet ne la joue.`,
     ]);

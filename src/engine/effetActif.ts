@@ -150,11 +150,12 @@ export function effectRef(e: Pick<ActiveEffect, 'source' | 'sourceSpellId'>): Co
   return e.sourceSpellId ? { category: 'spells', id: e.sourceSpellId } : undefined;
 }
 
-/** Les Tests au choix que l'op `testDAgir` exige, leur échec, et l'auteur contre qui (`contre`), que `reciproque` y soumet aussi. */
+/** Le Test que l'op `testDAgir` exige, son échec, et l'auteur contre qui (`contre`), que `reciproque` y soumet aussi. */
 export interface TestDAgir {
-  tests: Extract<import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp, { op: 'testDAgir' }>['tests'];
+  test: import('../data/schemas/grammaire/mecanique/tests').TestAuChoix;
   contre?: string;
   reciproque?: true;
+  avantUnTest?: Extract<import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp, { op: 'testDAgir' }>['avantUnTest'];
   echec?: import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp[];
 }
 
@@ -335,8 +336,8 @@ export interface ActiveEffect {
   cibleDesignee?: string;
   /** L'allégeance que cet effet impose au porteur (op `allegeance`, `effectId` `allegeance`) : le camp du lanceur, figé à la
    *  pose (`bandeDe`), son `bloc` quand il porte un autre nom (`projeterLesBlocs`), et l'id de celui qui conduit le porteur, absent quand il agit de lui-même (`aiDriven`, `siegeDe`).
-   *  La dernière posée est en tête de `activeEffects`. `portage` : l'Encombrement que porte une bête emmenée (`encDePortage`). ADE3 34 l.29 */
-  allegeance?: { camp: import('./relations').Camp; bloc?: import('./relations').Camp; conducteur?: string; prudent?: 'danger' | 'blessure'; portage?: number };
+   *  La dernière posée est en tête de `activeEffects`. `portage` : l'Encombrement que porte une bête emmenée (`encDePortage`) ; `contre` : le porteur attaque le lanceur. ADE3 34 l.29 ; VDM 12 l.360 */
+  allegeance?: { camp: import('./relations').Camp; bloc?: import('./relations').Camp; conducteur?: string; prudent?: 'danger' | 'blessure'; portage?: number; contre?: true };
   /** Forme de REMPLACEMENT le temps de l'effet (op `polymorph`/`transform`) : id de créature, lu par
    *  `liveMorphRef` ; auto-restitué à l'expiration (effet retiré → plus de morphRef). */
   morphRef?: string;
@@ -369,9 +370,9 @@ export interface ActiveEffect {
    *  POSSESSION `effectiveTalents` (via `effectGrantedTalents`). JAMAIS posé dans `c.talents` :
    *  l'acquisition et l'avancement restent hors de portée d'un octroi qui expire. Un octroi SANS
    *  échéance ne passe pas par ici — il est structurel (`engine/ops/fiche.ts`, op `grantTalent`) —, sauf `enPlus`, les
-   *  niveaux gagnés, sans échéance ou non. LDB 42 l.136 ; LSS 50 l.47. Rendu à
+   *  niveaux gagnés, et `contexte`, le seul où il sert, sans échéance ou non. LDB 42 l.136 ; LSS 50 l.47 ; VDM 31 l.27. Rendu à
    *  l'affichage par `talentConcrete`. */
-  grantedTalent?: { talentId: string; spec?: string; enPlus?: number };
+  grantedTalent?: { talentId: string; spec?: string; enPlus?: number; contexte?: ContexteDeTest };
   /** Instance de symptôme OCTROYÉE sans maladie par cet effet (op `grantSymptom` sans `disease`), lue tant que l'effet
    *  dure par la porte des symptômes actifs `activeSymptoms`, comme `grantedTalent` par `effectiveTalents`. CRB 040 l.7 ;
    *  CRB 031 l.92-94 */

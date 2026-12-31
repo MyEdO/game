@@ -3,6 +3,7 @@
  * Contacts (`OPS_DES_CONTACTS`, `engine/famillesDOps.ts`) sur ceux de chaque héros (`Combatant.contacts`, `engine/contacts.ts`),
  * et ce que coûte d'en établir un. DSLF 050 ; DSLF 052 ; DSLF 053
  */
+import { lieuxParDistance } from './mesureDesRoutes';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Jeu } from './etat';
@@ -27,7 +28,6 @@ import { conditionCtxDe } from './bourseFlow';
 import { compagnieDeLaPlace, placeDuHeros } from './compagnies';
 import { lieuDuHeros } from './justiceFlow';
 import { ecrireActeur } from './monde/combatants';
-import { lieuxParDistance } from './routesDuPlan';
 import { nomDuLieu } from './worldMap';
 
 /** Les Contacts des `sortes` que le héros `hero` a dans la ville du lieu `lieu`, présents ou non. */

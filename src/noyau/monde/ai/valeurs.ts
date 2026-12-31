@@ -23,7 +23,7 @@ import { spellOps } from '../../../engine/flowCore';
 import { isOutOfAction } from '../../../engine/poseDesEtats';
 import { isEngaged } from '../../../engine/engagement';
 import { isFlankOrRear } from '../combatGeometry';
-import { sourceCombattant, vise } from '../../../engine/psychology';
+import { estSaProie, sourceCombattant, vise } from '../../../engine/psychology';
 import { pechesDeLaPriereRepetee, priereFeraitPecher, type FormeDeZdE } from '../../../engine/magic';
 import { casesCouvrent, casesDeLaZdE, type PoseDeZone } from '../zones';
 import { meilleurePose } from '../vortex';
@@ -56,8 +56,9 @@ import { type CastableSpell, type LancerAbouti, focalisable, suitesDe } from './
 
 const hatedOf = (ia: Moyens, pool: Combatant[]) =>
   ia.hatedCibles.length ? pool.filter((h) => ia.hatedCibles.some((cb) => vise(cb, sourceCombattant(h), 'appartenance', ia.enemy, ia.cat))) : []; // #3045
-/** Restreint un vivier au groupe haï s'il y en a un présent, sinon le vivier brut. */
-export const restrict = (ia: Moyens, pool: Combatant[]): Combatant[] => { const hp = hatedOf(ia, pool); return hp.length ? hp : pool; };
+/** Restreint un vivier au groupe haï s'il y en a un présent, sinon à ses proies (`estSaProie`), sinon le vivier brut. LSS 55 l.45 */
+export const restrict = (ia: Moyens, pool: Combatant[]): Combatant[] =>
+  [hatedOf(ia, pool), pool.filter((c) => estSaProie(ia.enemy, c, ia.cat))].find((l) => l.length) ?? pool;
 /** Sous l'attaque imposée, la cible est celle que la porte du joueur impose (`cibleImposee`, LDB 21 l.33) — on contraint le
  *  vivier d'énumération à ce seul héros (le scoring ne peut donc choisir personne d'autre). */
 export const frenzyPick = (ia: Arsenal): Combatant | null => (ia.frenzied ? ia.heroes.find((h) => h.id === ia.input.cibleImposee?.id) ?? null : null);
@@ -153,7 +154,7 @@ export const approcheDe = (ia: Choix, target: Combatant, atk: (place?: Pt) => nu
   const enRoute = Math.min(atk(), ...pas.flatMap(({ frappe }) => frappe ?? []));
   return pas.map(({ action, arrivee, mouvement, vaut, frappe }) => ({ action, kind: 'deplacement', utility: (frappe ?? enRoute) + vaut, targetId: target.id, coord: arrivee, mouvement }));
 };
-export const tourDesInvocations = (ia: Choix, auteur: Combatant): number => (ia.invocations.length ? effectSourcesOf(auteur, ia.resolveTrapping, undefined, ia.cat) : []).flatMap(({ effects }) => effects.filter((e) => e.on === 'invocation'))
+export const tourDesInvocations = (ia: Choix, auteur: Combatant): number => (ia.invocations.length ? effectSourcesOf(auteur, ia.resolveTrapping, undefined, ia.cat) : []).flatMap(({ effects }) => effects.filter((e) => e.on === 'invocation' && e.trigger !== 'onInvocation'))
   .reduce((n, { flow }) => n + ia.invocations.reduce((m, c) => m + valeurDeLaManoeuvre({ coutEnAvantage: 0, effects: [{ on: 'victime', flow }] }, auteur, [c], ia.evaluationDuGeste), 0), 0);
 // === SORTS : un seul calcul du meilleur lancer, pour toute forme et toute polarité, lues des OPS (`spellActionValue`). Un
 // sort se mesure abouti, une fois par décision et par cible (`MemoDeLaDecision.lancers`) ; sa chance s'y applique, celle de son

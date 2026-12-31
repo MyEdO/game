@@ -260,7 +260,10 @@ export function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: F
       })),
     ],
     parcours: elementsDuParcours(etat, f, achats, cat),
-    enfants: (f.enfants ?? []).map((e) => ligne(`enfant/${e.concuLe}/${e.avec.id}`, t(e.sexe ? `ecran.enfant.${e.sexe}` : 'ecran.enfant.terme', { avec: e.avec.nom, date: formatImperial(e.neLe ?? e.terme, cat) }))),
+    enfants: (f.enfants ?? []).map((e) => {
+      const ne = t(e.sexe ? `ecran.enfant.${e.sexe}` : 'ecran.enfant.terme', { avec: e.avec.nom, date: formatImperial(e.neLe ?? e.terme, cat) });
+      return ligne(`enfant/${e.concuLe}/${e.avec.id}`, e.longevite === undefined ? ne : t('ecran.enfant.longevite', { ne, part: Math.round(e.longevite * 100) }));
+    }),
     desc: f.desc === null ? [] : [ligne('desc', f.desc)],
     caractere: [
       ...(f.caractere?.rangees ?? []).map(({ id, etape, avec, rangee }) =>

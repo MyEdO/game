@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { listeCle } from './collection-cle';
 import { nommerChamps } from './meta';
 import { flowSchema } from './mecanique/declarationsRecursives';
-import { testFixeSchema } from './mecanique/tests';
+import { testAuChoixSchema } from './mecanique/tests';
 import { ref, refs } from './ref';
 import { acteDeRisqueSchema, cibleEtendueSchema, palierSchema } from './valeurs/plages';
 import { enumNomme } from './valeurs/enums';
@@ -49,8 +49,8 @@ const eboulementSchema = nommerChamps(z.strictObject({ radiusM: z.number().posit
 });
 
 /** L’unique Test commun qui dégage les ensevelis. */
-const degagementSchema = nommerChamps(z.strictObject({ voies: z.array(testFixeSchema).min(1), ...cibleEtendueSchema.shape }), {
-  voies: { label: 'Tests au choix', hint: 'Chacun fait le sien, sur sa meilleure voie' },
+const degagementSchema = nommerChamps(z.strictObject({ test: testAuChoixSchema, ...cibleEtendueSchema.shape }), {
+  test: { label: 'Test', hint: 'Chacun fait le sien, sur sa meilleure voie' },
   drCible: { label: 'DR à atteindre', hint: 'La somme des DR de tous' },
 });
 

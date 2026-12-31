@@ -38,7 +38,7 @@ import type { EtatDialogue } from './pendings/dialogue';
 import { condCtx, conditionCtxDe, prixHorsChoix, refusDuPrix, type EtatDesConditions, type PrixResolu } from './bourseFlow';
 import { refusDOuvrirLeFlow } from './effets/effets';
 import { avisDeLaRencontreDeScene, type AvisDeCombat } from './prevision';
-import { voiesDuTestDeFlux } from './effets/testDuFlux';
+import { voiesDuTestDeFlux } from '../engine/voiesDuTest';
 import { engagementDuPersonnage, gagesDeLEngagement } from './creation/engagement';
 import { facteurDuPrixDesAliments, refusDuPrixDesAliments } from './opsDIntermede';
 import { refusDeLOffreDuService, servicesDuLieu } from './lieuFlow';

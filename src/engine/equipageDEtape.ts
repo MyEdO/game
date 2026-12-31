@@ -1,4 +1,5 @@
 /** Les rôles d’une étape de voyage : qui les tient, et ce que donne l’ensemble. */
+import { voiesDuTestAuChoix, voieLaPlusSure } from './voiesDuTest';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { stacks } from './pionsDEtat';
 import type { IssueDeTest } from './issueDeTest';
@@ -10,11 +11,10 @@ import { classesDeCarriere } from './groups';
 import type { ModLine } from './combat';
 import { cleDuTeste, peutTenter, refusNePeutTenter, testValue } from './skills';
 import type { TestDesigne, VoieDuTest } from './skills';
-import { maxBy } from './pick';
 import type { RefusNonTentable } from './raisonsDuRefus';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
-import { easeDifficulty, clampTarget, cibleDuTest, type CeQueTeste, type CibleMesuree } from './tests';
+import { easeDifficulty, clampTarget, cibleDuTest, type CeQueTeste, type CibleMesuree, cibleDe } from './tests';
 import { getTestPolicy } from './testPolicy';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -22,7 +22,7 @@ import { poolDeSpecs } from '../data/schemas/catalogue/ids';
 import { DIFFICULTE_PAR_DEFAUT } from './types';
 import type { EntreeDe, EntreeVivante } from '../data/schemas/datasets';
 import type * as activitiesDef from '../data/schemas/defs/regles/activities';
-import type { TestDOption } from '../data/schemas/defs/regles/activities';
+
 
 /** Issue de portée Étape d'une Activité de voyage, interprétée par la boucle de voyage :
  *  `suppressExposure` EDOC 053 l.15, `gatherInfo` l.27, `noSurprise` l.31, `mapMade` l.35,
@@ -56,26 +56,25 @@ export type ActivityResolver =
   // Voyage (EDOC 048-054) · Mer (MDG)
   | 'forage' | 'seaChart' | 'opportunityTrade' | 'crewTraining' | 'shipMaintenance';
 
-/** Ce que désigne le Test d'une option : sa Compétence, sinon sa Caractéristique. PUR. */
-export function designeDe(test: TestDOption): TestDesigne {
-  return test.skill ? { skill: test.skill } : { characteristic: test.characteristic };
-}
 
-/** Difficulté que `def` déclare pour le Test `test` : celle de l'option qui le couvre (`refCouvre` — une
- *  option sans Spécialisation couvre toutes les siennes), sinon celle de l'Activité. Sert la voie qu'un
+
+/** Les voies que `def` déclare à son Test, dans l'ordre de la donnée ; aucune sans Test. PUR. */
+export const voiesDeclarees = (def: Pick<ActivityDef, 'test'>) => (def.test ? voiesDuTestAuChoix(def.test) : []);
+
+/** Difficulté que `def` déclare pour le Test `test` : celle de la voie qui le couvre (`refCouvre` — une
+ *  voie sans Spécialisation couvre toutes les siennes), sinon celle de l'Activité. Sert la voie qu'un
  *  résolveur DÉRIVE du héros (Savoir de la recherche, arme de l'entraînement). PUR. */
-export function difficulteDeclaree(def: Pick<ActivityDef, 'tests' | 'difficulty'>, test: TestDesigne): Difficulty | undefined {
-  const option = def.tests?.find((o) => (test.skill ? !!o.skill && refCouvre(o.skill, test.skill) : o.characteristic === test.characteristic));
-  return option ? option.difficulty : def.difficulty;
+function difficulteDeclaree(def: Pick<ActivityDef, 'test' | 'difficulty'>, test: TestDesigne): Difficulty | undefined {
+  return voiesDeclarees(def).find(({ test: v }) => (test.skill ? !!v.skill && refCouvre(v.skill, test.skill) : v.characteristic === test.characteristic))?.difficulty ?? def.difficulty;
 }
 
 /** Les Tests au choix d'une Activité, désignés, dans l'ordre de la donnée. PUR. */
-export function testsDeLActivite(def: Pick<ActivityDef, 'tests'>): TestDesigne[] {
-  return (def.tests ?? []).map(designeDe);
+export function testsDeLActivite(def: Pick<ActivityDef, 'test'>): TestDesigne[] {
+  return voiesDeclarees(def).map(({ test }) => test);
 }
 
 /**
- * Définition d'une Activité (donnée éditable). Un Test au choix (`tests`, chacun avec sa Difficulté,
+ * Définition d'une Activité (donnée éditable). Un Test au choix (`test`, chaque voie à sa Difficulté,
  * éventuellement ÉTENDU) dont l'issue s'exprime, par ordre de préférence, en vocabulaire EXISTANT :
  *  - `reussite: GameOp[]` pour tout effet mécanique sur les Personnages (heal/removeCondition/giveTrapping…) ;
  *  - `issues: OutcomeBand[]` pour les tables « DR → résultat » (bandes, Maladresse, verbatim) ;
@@ -137,7 +136,7 @@ export interface TravelActivityResult {
 }
 
 /** VOIE d'un Test d'Activité : ce que le Test désigne (Compétence ou Caractéristique), sa Difficulté
- *  PROPRE (`tests[].difficulty`, AA 85 l.44-48), les modificateurs que son sujet seul reçoit (`surLaCible`), et sa valeur
+ *  PROPRE (`voiesDeclarees`, AA 85 l.44-48), les modificateurs que son sujet seul reçoit (`surLaCible`), et sa valeur
  *  quand le Test la pose hors `testValue` (valeur de combat de l'arme visée, ACE 93 l.21 ; Focalisation,
  *  VDM 10 l.129) — même contrat que la `valeur` posée d'une ligne de jet (`rollLine`). */
 export interface VoieDActivite extends Pick<VoieDuTest, 'valeur' | 'surLaCible'> { test: TestDesigne; difficulty?: Difficulty }
@@ -178,8 +177,8 @@ interface OptionsDActivite {
   mods?: readonly ModLine[] | ((test: TestDesigne) => readonly ModLine[]); contexte?: ContexteDeTest;
 }
 
-/** La spec de l'Activité `def` tenue par `actor` sur chacune des voies qu'il peut tenter, celle de la meilleure CIBLE d'abord
- *  (premier maximum), les autres dans l'ordre de la donnée ; la première voie et son refus nommé quand il n'en tente aucune
+/** La spec de l'Activité `def` tenue par `actor` sur chacune des voies qu'il peut tenter, la plus sûre d'abord
+ *  (`voieLaPlusSure`), les autres dans l'ordre de la donnée ; la première voie et son refus nommé quand il n'en tente aucune
  *  (LDB 09 l.30 ; LDB 16 l.113). Vide : une Activité à compétence LIBRE sans
  *  compétence choisie n'est PAS TENUE, ni Test, ni issue, ni Exténué (EDOC 053 l.7). PUR. LDB 12 l.195 */
 export function travelActivitySpecs(actor: Combatant, def: ActivityDef, opts: OptionsDActivite = {}, cat: Catalogue = catalogueDuProcessus()): TravelActivitySpec[] {
@@ -187,7 +186,7 @@ export function travelActivitySpecs(actor: Combatant, def: ActivityDef, opts: Op
   if (!activiteTenue(def, opts.freeSkill)) return [];
   const skillMod = opts.skillMod ?? 0;
   const voies: readonly VoieDActivite[] = opts.voies
-    ?? (def.freeSkill ? [{ test: { skill: opts.freeSkill! } }] : (def.tests ?? []).map((o: TestDOption) => ({ test: designeDe(o), difficulty: o.difficulty })));
+    ?? (def.freeSkill ? [{ test: { skill: opts.freeSkill! } }] : voiesDeclarees(def));
   // Activité SANS Test (Récupérer) : pas d'étape-jet. DSLF 119 l.55
   if (!voies.length || (def.testSiEtat && !stacks(actor, def.testSiEtat.id))) return [{ activityId: def.id, actorId: actor.id, value: 0, target: null, skillMod, drTarget }];
   const policy = getTestPolicy(cat);
@@ -197,13 +196,13 @@ export function travelActivitySpecs(actor: Combatant, def: ActivityDef, opts: Op
     const difficulty = classGatedDifficulty({ difficulty: voie.difficulty ?? difficulteDeclaree(def, test), classGate: def.classGate }, actor, cat);
     const mods = [...(typeof opts.mods === 'function' ? opts.mods(test) : opts.mods ?? []), ...(voie.surLaCible ?? [])];
     const brute = cibleDuTest(value, difficulty, skillMod + mods.reduce((s, m) => s + m.value, 0), policy);
-    return { cible: brute.valeur, spec: {
+    return { chance: brute.valeur, spec: {
       activityId: def.id, actorId: actor.id, test, value, ...(voie.valeur === undefined ? {} : { valeurPosee: true as const }), difficulty, mods,
       ...clampTarget(brute, policy, cat), skillMod, drTarget, ...(refus ? { refus } : {}),
     } };
   };
   const lues = voies.filter(({ test }) => peutTenter(actor, { ...test, contexte: opts.contexte }, cat)).map((voie) => lire(voie));
-  const meilleure = maxBy(lues, (l) => l.cible)?.item;
+  const meilleure = voieLaPlusSure(lues, ({ chance, spec }) => ({ acteur: actor, chance, cible: cibleDe(spec), jet: { teste: spec.test, contexte: opts.contexte } }), cat);
   if (!meilleure) return [lire(voies[0], refusNePeutTenter(actor, voies[0].test)).spec];
   return [meilleure, ...lues.filter((l) => l !== meilleure)].map(({ spec }) => spec);
 }
@@ -217,8 +216,8 @@ export function travelActivitySpec(actor: Combatant, def: ActivityDef, { teste, 
 }
 
 /** Les voies du Test de l'Activité `def` pour des voyageurs sous une tente (`difficulteSousUneTente`) ; `undefined`, celles de la donnée. PUR. DSLF 111 l.33 */
-export const voiesSousUneTente = ({ tests = [], difficulteSousUneTente: difficulty }: Pick<ActivityDef, 'tests' | 'difficulteSousUneTente'>, sousTente: boolean): VoieDActivite[] | undefined =>
-  (difficulty && sousTente ? tests.map((o: TestDOption) => ({ test: designeDe(o), difficulty })) : undefined);
+export const voiesSousUneTente = (def: Pick<ActivityDef, 'test' | 'difficulteSousUneTente'>, sousTente: boolean): VoieDActivite[] | undefined =>
+  (def.difficulteSousUneTente && sousTente ? testsDeLActivite(def).map((test) => ({ test, difficulty: def.difficulteSousUneTente })) : undefined);
 
 /** La Compétence `ref` est-elle offerte par la liste `freeSkill` de l'Activité (EDOC 053 l.46) ? PUR. */
 function competenceOfferte(def: Pick<ActivityDef, 'freeSkill'>, ref: RefDesignee): boolean {

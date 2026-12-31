@@ -2,6 +2,7 @@
  * CE QUI SE DIT, S'OUBLIE ET S'ENTEND PAR UN SORT, joué : parler aux bêtes, aux morts et aux absents, faire oublier. LDB 48 ; VDM 44 ; EDOC 13 ;
  * CRB 071 ; CRB 072 ; #6255
  */
+import { attaqueImposee } from '../engine/tourImpose';
 import { issueDeMarge } from '../engine/issueDeTest';
 import { describe, expect, it } from 'vitest';
 import { PASSE } from './laissezPasser.testkit';
@@ -56,7 +57,7 @@ import { draineCascade } from './cascade.testkit';
 import { castBlockedBy } from '../engine/canauxDeMagie';
 import { testValue } from '../engine/skills';
 import { passiveMods } from '../engine/trauma';
-import { attaqueImposee, drDesEffets, testStatePenalty } from '../engine/porteeDUnTest';
+import { drDesEffets, testStatePenalty } from '../engine/porteeDUnTest';
 import { hasCondition } from '../engine/conditions';
 import { ouvrirDialogue } from './dialogue';
 import { pnjsAReveler } from './revelation';

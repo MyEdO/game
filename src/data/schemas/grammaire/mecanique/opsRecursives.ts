@@ -19,8 +19,9 @@ export const barriereDeSceneSchema = nommerChamps(z.strictObject({
   deuxSens: z.literal(true).optional(),
   test: z.lazy(() => testDeSceneSansVoiesSchema).optional(),
   reussite: z.lazy(() => executeesDe()).optional(),
-}).refine((b) => b.reussite === undefined || b.test !== undefined, { path: ['reussite'], message: '« reussite » est la branche du Test de la barrière : écrire « test ».' }), {
-  deuxSens: { label: "retient aussi qui veut sortir" }, test: { label: "Test pour la franchir", hint: "Vide : infranchissable" }, reussite: { label: "si le Test réussit" },
+  echec: z.lazy(() => executeesDe()).optional(),
+}).refine((b) => (b.reussite === undefined && b.echec === undefined) || b.test !== undefined, { path: ['test'], message: '« reussite » et « echec » sont les branches du Test de la barrière : écrire « test ».' }), {
+  deuxSens: { label: "retient aussi qui veut sortir" }, test: { label: "Test pour la franchir", hint: "Vide : infranchissable" }, reussite: { label: "si le Test réussit" }, echec: { label: "si le Test échoue", hint: "Il n’est pas passé" },
 });
 
 /** LDB 12 l.172-174. L’effet compose le jet et `decisionDuTestSchema`. Le drapeau ouvre la suite à la réussite ; `reussite` :

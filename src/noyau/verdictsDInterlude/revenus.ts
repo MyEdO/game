@@ -199,10 +199,10 @@ export type VoieDesRevenus = Pick<CiblesChoisies, 'sourceId' | 'identite'>;
  *  compétence de gain, Source ouverte (`sourcesOuvertes`) ni identité d'emprunt (`identitesDuTalent`). Leur coût est celui de `def` (`coutDeLActivite`, l'offre
  *  comprise), une Activité sans elle. Verdict UNIQUE du geste, de l'entrée et du volet. LDB 22, LDB 23 l.5 ;
  *  Lustria 88 l.49-51 ; ADE3 06 l.40 ; ADE3 09 l.47, l.119 ; DPG 20 l.25 */
-export function refusDeRevenus(s: EtatDInterlude, heroId: string, def?: Pick<ActivityDef, 'id' | 'tests' | 'endeavours' | 'consultationLibre' | 'temps'>, { sourceId, identite }: VoieDesRevenus = {}): RaisonDuRefus | null {
+export function refusDeRevenus(s: EtatDInterlude, heroId: string, def?: Pick<ActivityDef, 'id' | 'test' | 'endeavours' | 'consultationLibre' | 'temps'>, { sourceId, identite }: VoieDesRevenus = {}): RaisonDuRefus | null {
   const h = herosDe(s, heroId);
   const refus = refusDeLaGeole(s, heroId) ?? refusDActivite(s, heroId, def?.id, def ? coutDeLActivite(s, heroId, def, { sourceId }) : 1, true) ?? blocageDeRevenus(s, heroId, def?.id, identite);
-  if (refus || !h || def?.tests?.length) return refus;
+  if (refus || !h || def?.test) return refus;
   if (sourceId !== undefined) return refusDeLaSource(s, h, sourceId);
   const requises = possessionRequiseManquante(h, catalogueDu(s));
   if (requises) return { motif: 'possessionRequiseManquante', qui: nomDe(h), objets: requises.map((id) => ({ id })) };

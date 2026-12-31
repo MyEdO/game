@@ -1,10 +1,12 @@
 /** Les jeux à pot : la mise, le pli, la manche, le règlement. */
+import { etapeDeGarde } from '../gardesDuTest';
+import { gardesDe } from '../gardesDuTest';
 import { type Combatant } from '../../engine/types';
 import { nomDe } from '../../engine/nom';
 import type { Get, Set } from '../flowTypes';
 import { findTavernGameById, type TavernGame, type TavernGameResult } from '../../engine/tavernGame';
 import { deDeLaTableTiree, findTableEntry } from '../../engine/tables';
-import { type CeQueTeste } from '../../engine/tests';
+import { type CeQueTeste, estJete } from '../../engine/tests';
 import { toBrass, fromBrass, formatMoney } from '../../engine/money';
 import { collectionDuCatalogue, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { bourseOf } from '../../engine/bourse';
@@ -132,25 +134,34 @@ export function offrirLaRemise(get: Get, set: Set, step: CascadeStep): void {
 const testeDeLaManche = (step: CascadeStep, porteurId: string): CeQueTeste | undefined =>
   step.participants?.find((r) => r.id === porteurId)?.teste;
 
-/** Relance le jet du vis-à-vis de `porteurId` dans la manche `step`, et le dit au nom du Talent qui le permet. CRB 021 l.97 */
-export function relancerLAdverse(get: Get, set: Set, step: CascadeStep, porteurId: string): void {
+/** Relance le jet du vis-à-vis de `porteurId` dans la manche `step`, et le dit au nom du Talent qui le permet. Vrai quand ses
+ *  gardes, qu'un jet manqué n'avait pas appelées, attendent. CRB 021 l.97 ; VDM 75 l.211 */
+export function relancerLAdverse(get: Get, set: Set, step: CascadeStep, porteurId: string): boolean {
   const cat = get().catalogue;
   const p = garanti(activeSequence<TavernPayload>(get), step.id, 'partie en cours').chargeUtile;
   const porteur = garanti(tavernActor(get, porteurId), porteurId, 'porteur de la relance');
   const camp = porteurId === p.challengerId ? CAMP_OPPONENT : CAMP_PLAYER;
   const rangee = garanti(step.participants?.find((r) => r.id !== porteurId), step.id, 'rangée adverse');
   const adversaire = tavernActor(get, rangee.id);
-  const jet = asTest(rangeeJetee(rangee, undefined, cat), rangee.base);
+  const result = rangeeJetee(rangee, undefined, cat);
+  const jet = asTest(result, rangee.base);
   const talent = garanti(capaciteSurLaCompetence(porteur, 'relanceAdverseSurDouble', testeDeLaManche(step, porteurId)?.skill, cat), porteurId, 'Talent de la relance');
   const manche = garanti(step.meta?.round, step.id, 'manche');
   setSequenceChargeUtile(get, set, { ...p, relances: { manche, jets: { ...(p.relances?.manche === manche ? p.relances.jets : {}), [camp]: jet } } });
   const libelle = t('tavern.relanceAdverse', { talent: refLabel('talents', { id: talent.id }, undefined, cat) });
   get().ecrireAuJournal({ sorte: 'jet', camp: campDuJet(adversaire ? nomDe(adversaire) : p.opponentName, { teste: rangee.teste, difficulte: rangee.difficulty, precision: { libelle } }, jet), reussi: jet.success });
+  if (estJete(rangee.result) && rangee.result.success) return false;
+  const relancee = { ...rangee, result };
+  const { gardes: _passees, ...meta } = step.meta ?? {};
+  const gardes = gardesDe(get, { ...step, meta, participants: [relancee] });
+  if (!gardes.length) return false;
+  pushStep(set, etapeDeGarde(get, { etape: { ...step, participants: step.participants?.map((r) => (r === rangee ? relancee : r)) }, gardes }), SEQUENCE_PURPOSE);
+  return true;
 }
 
 /** Donne à chaque porteur de `relanceAdverseSurDouble` dont le jet de la manche `step` est un double la relance du jet
  *  adverse, `apres` et ceux d'avant lui servis : un choix pour celui qu'un siège tient, sinon la relance quand il ne
- *  l'emporte pas. Vrai quand un choix attend. CRB 021 l.97 */
+ *  l'emporte pas. Vrai quand un choix, ou la garde d'un jet relancé, attend. CRB 021 l.97 ; VDM 75 l.211 */
 export function relancerLesAdverses(get: Get, set: Set, step: CascadeStep, apres?: string): boolean {
   const cat = get().catalogue;
   const seq = activeSequence<TavernPayload>(get);
@@ -163,7 +174,7 @@ export function relancerLesAdverses(get: Get, set: Set, step: CascadeStep, apres
     const { chargeUtile } = garanti(activeSequence<TavernPayload>(get), step.id, 'partie en cours');
     const jets = jetsDesCamps(get, chargeUtile, step);
     const camp = porteur.id === chargeUtile.challengerId ? CAMP_PLAYER : CAMP_OPPONENT;
-    if (!jets?.[camp].isDouble) continue;
+    if (!jets?.[camp].isDouble || step.participants?.some((r) => r.id !== porteur.id && r.decidee?.issue === 'echec')) continue;
     const gagne = issueDeLaManche(game, seq, jets).gagnant === camp;
     const etape = surfaceDuChoix(get, porteur.id) ? choiceStep({
       id: `${TAVERN_REROLL_KIND}-${step.id}-${porteur.id}`,
@@ -179,7 +190,7 @@ export function relancerLesAdverses(get: Get, set: Set, step: CascadeStep, apres
       pushStep(set, etape, SEQUENCE_PURPOSE);
       return true;
     }
-    if (!gagne) relancerLAdverse(get, set, step, porteur.id);
+    if (!gagne && relancerLAdverse(get, set, step, porteur.id)) return true;
   }
   return false;
 }

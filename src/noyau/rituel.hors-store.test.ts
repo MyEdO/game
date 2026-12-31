@@ -2,16 +2,16 @@
  * RITUEL hors combat (`noyau/rituelFlow.ts`) — joué par l'Activité `accomplir-un-rituel` et par les verbes de magie : ses
  * composants, son sacrifice, sa boucle, ses effets ou ses conséquences. VDM 10 l.129-141, VDM 12 l.3-35, VDM 13 l.13
  */
-import { describe, it, expect } from 'vitest';
+import { poserLInventaire } from '../engine/items/pose';
+import { poserLEtat } from '../engine/poseDesEtats';
+import { COND } from '../engine/etatsNommes';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
-import { avanceEtapeCascade, draineCascade, poseSansEffet, naitreDOffice } from './cascade.testkit';
-import { createHero } from '../engine/character';
-import { itemFromTrappingById } from '../engine/items/gabarit';
-import { poserLEtat } from '../engine/poseDesEtats';
+import { avanceEtapeCascade, draineCascade, draineEtapes } from './cascade.testkit';
 import { resetCadence, setCadence } from '../engine/cadence';
-import { testScene } from '../scenes/test-fixture';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
@@ -19,105 +19,52 @@ import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { pratiquer } from './interlude.testkit';
 import { refusDuChoix } from './choixDeFenetre';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
-import { initialNet } from './etat';
 import { intentAllowedFor, withActingSeat } from './netOwnership';
-import type { CascadeStep } from './pendings/cascade';
 import { applyOps } from '../engine/ops';
 import { TIME_COST } from '../engine/timeCost';
 import { effectiveSpellOf } from './combat/surincantation';
 import { resoudreLeSortDeZone } from './combat/lancement';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { jetsEnVue } from './jetsEnVue';
+import { domainesEnAttente } from './reglagesDIncantation';
 import { refusDeLaValidation } from './validationDeFenetre';
 import { PASSE } from './laissezPasser.testkit';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
-import { poserLInventaire } from '../engine/items/pose';
-import { COND } from '../engine/etatsNommes';
+import { initialNet } from './etat';
+import { refusDuRituel } from './rituelFlow';
+import {
+  RITUEL,
+  ACTIVITE,
+  NI_PLEIN,
+  NI_ACTIVITE,
+  REUSSI,
+  DR,
+  ROUNDS_ACTIVITE,
+  ROUNDS_PLEINS,
+  MANQUE,
+  ouvrir,
+  heros,
+  objets,
+  etape,
+  activites,
+  rituelAuJournal,
+  jouer,
+  surLeTour,
+  payer,
+  focaliser,
+  focaliserN,
+  incanter,
+  HORS_D_ETAT,
+  focaliserEnPerdantLesMots,
+  offre,
+  sortDe,
+  relire,
+} from './rituel.testkit';
 
-const RITUEL = 'impregner-un-baton';
-const ACTIVITE = 'accomplir-un-rituel';
-const REGLE = 'magie-vdm-incantation';
-const NI_PLEIN = 35;
-const NI_ACTIVITE = 18;
-/** Un d100 réussi, sans double, et le DR qu'il donne à la Focalisation du lanceur. */
-const REUSSI = 5;
-const DR = 7;
-/** Les Rounds de Focalisation qui atteignent chaque NI. */
-const ROUNDS_ACTIVITE = Math.ceil(NI_ACTIVITE / DR);
-const ROUNDS_PLEINS = Math.ceil(NI_PLEIN / DR);
-const MANQUE = 97;
-
-/** Un sorcier des Domaines `domaines`, le Rituel appris et son composant porté, au groupe d'un banc aux dés posés. */
-function ouvrir(o: { vdm?: boolean; interlude?: boolean; domaines?: string[]; sorts?: string[]; objets?: string[] } = {}): { banc: Banc; id: string } {
-  const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Mage', seed: 1 });
-  h.characteristics = { ...h.characteristics, intelligence: 60, 'force-mentale': 60 };
-  h.skills = [
-    ...h.skills.filter((s) => s.id !== 'focalisation' && s.id !== 'langue'),
-    ...(o.domaines ?? ['feu']).map((spec) => ({ id: 'focalisation', spec, characteristic: 'force-mentale' as const, advances: 35 })),
-    { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 35 },
-  ];
-  h.talents = [...h.talents, ...(o.domaines ?? ['feu']).map((spec) => ({ talentId: 'magie-des-arcanes', spec, times: 1 }))];
-  h.spells = o.sorts ?? [RITUEL];
-  poserLInventaire(h, [...h.items ?? [], ...(o.objets ?? ['baton-de-combat']).map((x) => ({ ...garanti(itemFromTrappingById(x, idsDeTest), x, 'objet'), ...(x === 'grimoire' ? { sortsEcrits: [RITUEL] } : {}) }))]);
-  const banc = ouvrirLeBanc({ graine: 13, desFixes: true, etat: { party: [h] } });
-  reglerLaPartie(REGLE, o.vdm === true);
-  banc.actions.lancerLaScene(testScene());
-  naitreDOffice(banc.getState);
-  if (o.interlude !== false) {
-    banc.actions.ouvrirLInterlude(3);
-    draineCascade(banc.getState, 200, poseSansEffet);
-  }
-  banc.setState((s) => ({ party: s.party.map((c) => ({ ...c, fortune: 2, resolve: 1 })) }));
-  return { banc, id: h.id };
-}
-
-const heros = (b: Banc) => b.getState().party[0]!;
-const objets = (b: Banc, id: string) => heros(b).items!.filter((i) => i.trappingId === id);
-const etape = (b: Banc): CascadeStep | undefined => { const p = b.getState().pendingCascade; return p?.participants[p.cursor]; };
-const activites = (b: Banc) => b.getState().interlude!.perHero[heros(b).id]!.left;
-const rituelAuJournal = (b: Banc) => b.getState().journal.filter((e) => e.sorte === 'incantation' && e.issue.genre === 'rituelEchoue').length;
-
-/** Joue l'étape courante : `choix` si elle est à choix, le d100 `de` si elle est un jet. */
-const jouer = (b: Banc, choix?: string, de = REUSSI) => avanceEtapeCascade(b.getState, (e) => (e.target != null ? de : undefined), () => choix);
-const surLeTour = (b: Banc) => expect(etape(b)?.kind).toBe('tourDuRituel');
-
-/** Paie le sacrifice en Chance : la boucle s'ouvre. */
-const payer = (b: Banc, choix = 'chance') => { expect(etape(b)?.kind).toBe('choixDeclenche'); jouer(b, choix); };
-/** Focalise un Round au d100 `de`, jusqu'au tour suivant. */
-const focaliser = (b: Banc, de = REUSSI) => { surLeTour(b); jouer(b, 'focaliser'); expect(etape(b)?.kind).toBe('focalisation'); jouer(b, undefined, de); };
-const focaliserN = (b: Banc, rounds: number) => { for (let i = 0; i < rounds; i++) focaliser(b); };
-/** Incante au d100 `de`, puis draine ce que l'Incantation ouvre. */
-const incanter = (b: Banc, de = REUSSI) => {
-  surLeTour(b);
-  jouer(b, 'incanter');
-  expect(incantationEnCours(b.getState())?.spellId).toBe(RITUEL);
-  jeterLIncantation(b.getState());
-  b.actions.jetImposerLeResultat('cascade', de, idDeLIncantation(b.getState()));
-  b.actions.jetValider('cascade');
-};
-
-/** Ce qui met le lanceur hors d'état, et le motif dont l'interlude lui refuse alors l'Activité. */
-const HORS_D_ETAT: [string, (b: Banc) => void, string][] = [
-  ['Inconscient', (b) => { poserLEtat(heros(b), COND.inconscient, 1, b.getState().catalogue, { auteur: null }); }, 'unableToAct'],
-  ['mort', (b) => { heros(b).dead = true; }, 'choixFerme'],
-];
-
-/** Focalise un Round en Critique, l'Incantation Imparfaite de ce Round tirée à « Propos ésotériques » : l'Incantation est
- *  bloquée 1d10 Rounds. LDB 46 l.56-57, l.139 */
-const focaliserEnPerdantLesMots = (b: Banc, mineure: number, majeure: number) => {
-  focaliser(b, 11);
-  const tables: string[] = [];
-  while (etape(b) && etape(b)!.kind !== 'tourDuRituel') {
-    const { kind } = etape(b)!;
-    const de = kind !== 'tableDIncantationImparfaite' ? undefined : tables.includes(kind) ? majeure : mineure;
-    tables.push(kind);
-    avanceEtapeCascade(b.getState, () => de);
-  }
-  surLeTour(b);
-  return tables;
-};
-const offre = (b: Banc, cle: string) => etape(b)!.options!.find((x) => x.key === cle)!;
+/** Le même Rituel sans composant : rien n'y absorbe une Incantation Imparfaite. VDM 12 l.27 */
+const NU = 'baton-sans-composant';
+poserLeDataset('spells', (livre) => { const s = livre.find((x) => x.id === RITUEL)!, { composants: _paye, ...ritual } = s.ritual!; return [...livre, { ...s, id: NU, ritual }]; });
 
 describe.each([false, true])('Imprégner un bâton en Activité, sous `magie-vdm-incantation` à %s (VDM 12 l.248-254, VDM 13 l.13)', (vdm) => {
   it('dépense l’Activité, le bâton de combat et la Chance, focalise la moitié du NI, incante, et reçoit le bâton enchanté', () => {
@@ -149,6 +96,34 @@ describe.each([false, true])('Imprégner un bâton en Activité, sous `magie-vdm
     expect([objets(banc, 'baton-de-combat').length, objets(banc, 'baton-enchante').length]).toEqual([0, 0]);
     expect(heros(banc).focus).toBeUndefined();
     expect(rituelAuJournal(banc)).toBe(1);
+  });
+
+  /** MUTATION : `entrepris` ôté de `[FOCALISATION_KIND]` (`combat/registre.ts`) : rouge. */
+  it.each([[REUSSI, DR], [MANQUE, 0]] as const)('aux Vapeurs, un Calme au dé %i précède la Focalisation, qui en garde %s DR (VDM 75 l.211)', (calme, dr) => {
+    const { banc, id } = ouvrir({ vdm });
+    pratiquer(banc.getState, id, ACTIVITE, { spellId: RITUEL });
+    payer(banc);
+    applyOps(heros(banc), [{ op: 'testDAgir', test: { skill: { id: 'calme' }, difficulty: 'accessible' }, avantUnTest: { sauf: ['calme'] } } as unknown as GameOp], { idNeuf: idsDeTest, auteurId: null });
+    jouer(banc, 'focaliser');
+    jouer(banc);
+    expect(etape(banc)?.teste).toEqual({ skill: { id: 'calme' } });
+    jouer(banc, undefined, calme);
+    surLeTour(banc);
+    expect(heros(banc).focus?.dr).toBe(dr);
+  });
+
+  /** MUTATION : la branche de l'incantation ôtée de `testsDeLEtape` (`gardesDuTest.ts`) : rouge. */
+  it.each([[REUSSI, 1, 0], [MANQUE, 0, 1]] as const)('aux Vapeurs, un Calme au dé %i précède l’Incantation du Rituel : %i bâton reçu (VDM 75 l.211)', (calme, batons, echecs) => {
+    const { banc, id } = ouvrir({ vdm });
+    pratiquer(banc.getState, id, ACTIVITE, { spellId: RITUEL });
+    payer(banc);
+    focaliserN(banc, ROUNDS_ACTIVITE);
+    applyOps(heros(banc), [{ op: 'testDAgir', test: { skill: { id: 'calme' }, difficulty: 'accessible' }, avantUnTest: { sauf: ['calme'] } } as unknown as GameOp], { idNeuf: idsDeTest, auteurId: null });
+    incanter(banc);
+    expect(etape(banc)?.teste).toEqual({ skill: { id: 'calme' } });
+    jouer(banc, undefined, calme);
+    const etapes = draineEtapes(banc.getState).map((e) => e.kind);
+    expect([objets(banc, 'baton-enchante').length, rituelAuJournal(banc), etapes.filter((k) => k.toLowerCase().includes('imparfaite'))]).toEqual([batons, echecs, []]);
   });
 
   it('réussit son Test d’Incantation sans le NI : le Rituel échoue comme un autre (VDM 12 l.33)', () => {
@@ -193,13 +168,13 @@ describe('la période module le Rituel accompli comme Activité (DSLF 060 l.35)'
 describe('Le tour du Rituel lit l’état d’après ce qui le précède (VDM 10 l.129-141, VDM 12 l.33)', () => {
   const commencer = (o: Parameters<typeof ouvrir>[0] = {}) => {
     const ouvert = ouvrir(o);
-    pratiquer(ouvert.banc.getState, ouvert.id, ACTIVITE, { spellId: RITUEL });
+    pratiquer(ouvert.banc.getState, ouvert.id, ACTIVITE, { spellId: o.sorts?.[0] ?? RITUEL });
     payer(ouvert.banc);
     return ouvert;
   };
 
   it.each([[false, 33], [true, 28]])('sous la règle à %s, il s’ouvre après toutes les tables de l’Imparfaite, « Incanter » fermé par celle-ci, puis rouvert quand ses Rounds sont passés', (vdm, majeure) => {
-    const { banc } = commencer({ vdm });
+    const { banc } = commencer({ vdm, sorts: [NU] });
     expect(focaliserEnPerdantLesMots(banc, 98, majeure)).toEqual(['tableDIncantationImparfaite', 'tableDIncantationImparfaite', 'incantationImparfaite', 'operationsDe']);
     expect(offre(banc, 'incanter').refus).toMatchObject({ motif: 'incantationBloquee' });
     expect(banc.getState().pendingCascade!.participants.filter((e) => e.kind === 'tourDuRituel')).toHaveLength(2);
@@ -216,7 +191,7 @@ describe('Le tour du Rituel lit l’état d’après ce qui le précède (VDM 10
   });
 
   it('une Imparfaite à deux lancers ne le rouvre qu’après le second (LDB 46 l.56)', () => {
-    const { banc } = commencer();
+    const { banc } = commencer({ sorts: [NU] });
     focaliser(banc, 11);
     const suite: string[] = [];
     while (etape(banc)!.kind !== 'tourDuRituel') {
@@ -265,9 +240,9 @@ describe('Le tour du Rituel lit l’état d’après ce qui le précède (VDM 10
   });
 
   it('l’échec d’une Incantation manquée vient après son Imparfaite', () => {
-    const { banc } = commencer();
+    const { banc } = commencer({ sorts: [NU] });
     focaliserN(banc, ROUNDS_ACTIVITE);
-    incanter(banc, MANQUE);
+    incanter(banc, MANQUE, NU);
     expect([etape(banc)?.kind, rituelAuJournal(banc)]).toEqual(['tableDIncantationImparfaite', 0]);
     draineCascade(banc.getState, 200, () => 5);
     expect(rituelAuJournal(banc)).toBe(1);
@@ -309,7 +284,7 @@ describe('Le tour du Rituel lit l’état d’après ce qui le précède (VDM 10
 describe('La boucle du Rituel (VDM 10 l.129-141, VDM 12 l.3-35)', () => {
   const commencer = (o: Parameters<typeof ouvrir>[0] = {}) => {
     const ouvert = ouvrir(o);
-    pratiquer(ouvert.banc.getState, ouvert.id, ACTIVITE, { spellId: RITUEL });
+    pratiquer(ouvert.banc.getState, ouvert.id, ACTIVITE, { spellId: o.sorts?.[0] ?? RITUEL });
     return ouvert;
   };
 
@@ -330,7 +305,7 @@ describe('La boucle du Rituel (VDM 10 l.129-141, VDM 12 l.3-35)', () => {
   });
 
   it('un « Incanter » devenu refusé n’en sort pas non plus', () => {
-    const { banc } = commencer();
+    const { banc } = commencer({ sorts: [NU] });
     payer(banc);
     focaliserEnPerdantLesMots(banc, 98, 33);
     const tour = etape(banc)!.id;
@@ -400,10 +375,10 @@ describe('La boucle du Rituel (VDM 10 l.129-141, VDM 12 l.3-35)', () => {
   });
 
   it.each([[ROUNDS_ACTIVITE - 1, false], [ROUNDS_ACTIVITE, true]])('manquer l’Incantation après %i Rounds de Focalisation est une Incantation imparfaite : %s, la réserve aboutie se jugeant à la moitié du NI (LDB 46 l.135)', (rounds, imparfaite) => {
-    const { banc } = commencer();
+    const { banc } = commencer({ sorts: [NU] });
     payer(banc);
     focaliserN(banc, rounds);
-    incanter(banc, MANQUE);
+    incanter(banc, MANQUE, NU);
     expect(draineCascade(banc.getState).includes('incantationImparfaite')).toBe(imparfaite);
     expect(rituelAuJournal(banc)).toBe(1);
   });
@@ -423,6 +398,71 @@ describe('La boucle du Rituel (VDM 10 l.129-141, VDM 12 l.3-35)', () => {
     incanter(repris);
     draineCascade(repris.getState);
     expect(objets(repris, 'baton-enchante')).toHaveLength(1);
+  });
+
+  it.each([['Focalisation', 11, REUSSI], ['Incantation', REUSSI, MANQUE]])('ses composants payés absorbent l’Imparfaite mineure de sa %s, sans en consumer un autre (VDM 12 l.27 ; LDB 46 l.114)', (_test, deFocalisation, dIncantation) => {
+    const imparfaites = (sort: string) => {
+      const { banc } = commencer({ sorts: [sort], objets: ['baton-de-combat', 'baton-de-combat'] });
+      payer(banc);
+      const vues: string[] = [];
+      const passer = () => { while (etape(banc) && etape(banc)!.kind !== 'tourDuRituel') { vues.push(etape(banc)!.kind); avanceEtapeCascade(banc.getState, () => 5); } };
+      for (let n = 0; n < ROUNDS_ACTIVITE; n++) { focaliser(banc, n ? REUSSI : deFocalisation); passer(); }
+      incanter(banc, dIncantation, sort);
+      passer();
+      return [vues.filter((k) => k === 'tableDIncantationImparfaite').length > 0, objets(banc, 'baton-de-combat').length];
+    };
+    expect([imparfaites(RITUEL), imparfaites(NU)]).toEqual([[false, 1], [true, 2]]);
+  });
+
+  it.each([true, false])('sauvegardé et relu à chacune de ses étapes, il va à son terme, en Activité à %s', (activite) => {
+    const ouvert = ouvrir({ interlude: activite });
+    if (activite) pratiquer(ouvert.banc.getState, ouvert.id, ACTIVITE, { spellId: RITUEL });
+    else ouvert.banc.actions.incanterLeSort(ouvert.id, RITUEL);
+    let banc = relire(ouvert.banc);
+    const ni = activite ? NI_ACTIVITE : NI_PLEIN, vues: string[] = [];
+    payer(banc);
+    for (let n = 0; n < 40 && etape(banc); n++) {
+      const avant = etape(banc)!, dr = heros(banc).focus?.dr ?? 0;
+      banc = relire(banc);
+      expect(etape(banc)).toEqual(avant);
+      vues.push(avant.kind);
+      if (avant.kind === 'tourDuRituel' && dr < ni) jouer(banc, 'focaliser');
+      else if (avant.kind === 'tourDuRituel') { incanter(banc); draineCascade(banc.getState); }
+      else jouer(banc);
+    }
+    expect([new Set(vues), objets(banc, 'baton-enchante').length, objets(banc, 'baton-de-combat').length]).toEqual([new Set(['tourDuRituel', 'focalisation']), 1, 0]);
+  });
+
+  it('focalisé par un autre Vent qu’un effet ouvre, il garde son NI d’Activité et reprend à son tour (EDOC 104 l.25)', () => {
+    const { banc } = commencer({ domaines: ['feu', 'cieux'] });
+    jouer(banc, 'feu');
+    payer(banc);
+    const { catalogue, forgerUnId } = banc.getState();
+    applyOps(heros(banc), ['feu', 'cieux'].map((id) => ({ op: 'sortOuvert', spell: { id: RITUEL }, canal: { id }, durationRounds: 9 })) as never, { catalogue, auteurId: null, idNeuf: forgerUnId, label: 'Vent ouvert' });
+    jouer(banc, 'focaliser');
+    const { id } = etape(banc)!;
+    expect(domainesEnAttente(banc.getState()).map((d) => d.id)).toEqual(['feu', 'cieux']);
+    banc.actions.jetRegler('cascade', 'domaine', 'cieux', id);
+    expect(etape(banc)).toMatchObject({ id, extendedDrTarget: NI_ACTIVITE, meta: { canal: 'cieux' } });
+    jouer(banc);
+    surLeTour(banc);
+  });
+
+  it('relu sur son Incantation ouverte, dés jetés ou non, il se conclut', () => {
+    for (const jete of [false, true]) {
+      const { banc: premier } = commencer();
+      payer(premier);
+      focaliserN(premier, ROUNDS_ACTIVITE);
+      jouer(premier, 'incanter');
+      if (jete) jeterLIncantation(premier.getState());
+      const banc = relire(premier);
+      expect(incantationEnCours(banc.getState())?.spellId).toBe(RITUEL);
+      if (!jete) jeterLIncantation(banc.getState());
+      banc.actions.jetImposerLeResultat('cascade', REUSSI, idDeLIncantation(banc.getState()));
+      banc.actions.jetValider('cascade');
+      draineCascade(banc.getState);
+      expect([objets(banc, 'baton-enchante').length, rituelAuJournal(banc), heros(banc).focus]).toEqual([1, 0, undefined]);
+    }
   });
 
   it('à deux sièges, seul celui du lanceur tranche son sacrifice et son tour', () => {
@@ -481,6 +521,29 @@ describe('Le Rituel lu d’un grimoire (LDB 47 l.21 ; VDM 76 l.22-23)', () => {
     jouer(banc, 'focaliser');
     expect(etape(banc)?.extendedDrTarget).toBe((NI_PLEIN * 4) / 2);
   });
+
+  it('un bras paralysé le refuse à qui le lit, pas à qui le sait (VDM 12 l.11)', () => {
+    const refus = (sorts: string[]) => {
+      const { banc } = ouvrir({ sorts, objets: ['baton-de-combat', 'grimoire'] });
+      heros(banc).activeEffects = [{ label: 'Bras paralysé', bonus: 0, duration: { scale: 'clock', until: 1e9 }, membreInutilisable: { partie: 'bras', main: 'secondaire' } }];
+      return refusDuRituel(banc.getState(), heros(banc), sortDe(banc, RITUEL))?.motif ?? null;
+    };
+    expect([refus([]), refus([RITUEL])]).toEqual(['grimoireMainsPrises', null]);
+  });
+
+  it('focalisé par un autre Vent qu’un effet ouvre, il garde le NI de sa lecture (VDM 12 l.11 ; EDOC 104 l.25)', () => {
+    const { banc, id } = ouvrir({ sorts: [], objets: ['baton-de-combat', 'grimoire'], domaines: ['feu', 'cieux'] });
+    pratiquer(banc.getState, id, ACTIVITE, { spellId: RITUEL });
+    jouer(banc, 'feu');
+    payer(banc);
+    const { catalogue, forgerUnId } = banc.getState();
+    applyOps(heros(banc), ['feu', 'cieux'].map((vent) => ({ op: 'sortOuvert', spell: { id: RITUEL }, canal: { id: vent }, durationRounds: 9 })) as never, { catalogue, auteurId: null, idNeuf: forgerUnId, label: 'Vent ouvert' });
+    jouer(banc, 'focaliser');
+    const avant = etape(banc)!;
+    expect(avant.extendedDrTarget).toBe((NI_PLEIN * 4) / 2);
+    banc.actions.jetRegler('cascade', 'domaine', 'cieux', avant.id);
+    expect(etape(banc)).toMatchObject({ id: avant.id, extendedDrTarget: (NI_PLEIN * 4) / 2, meta: { canal: 'cieux' } });
+  });
 });
 
 describe('Les refus du Rituel, avant toute dépense', () => {
@@ -503,11 +566,6 @@ describe('Les refus du Rituel, avant toute dépense', () => {
     expect(tenter(banc, id, RITUEL)).toMatchObject({ motif: 'paiementEnObjetsRefuse' });
   });
 
-  it('un Rituel dont le NI est une formule', () => {
-    const { banc, id } = ouvrir({ sorts: ['les-faux-croisees'] });
-    expect(tenter(banc, id, 'les-faux-croisees')).toEqual({ motif: 'rituelNoFormula', sort: { id: 'les-faux-croisees' } });
-  });
-
   it.each(HORS_D_ETAT)('un lanceur %s', (_, mettre, motif) => {
     const { banc, id } = ouvrir();
     mettre(banc);
@@ -522,8 +580,10 @@ describe('Les refus du Rituel, avant toute dépense', () => {
     }
   });
 
-  it('un Rituel appris que le jeu ne joue pas encore se montre, refusé avec sa raison', () => {
-    const nonJoue = 'creer-une-pierre-de-pouvoir';
+  const SANS_EFFET = 'rituel-sans-effet-d-essai';
+  poserLeDataset('spells', (livre) => [...livre, { ...livre.find((r) => r.id === RITUEL)!, id: SANS_EFFET, label: 'Rituel sans effet', effects: undefined }] as never);
+  it('un Rituel appris dont la fiche ne déclare aucun effet se montre, refusé avec sa raison', () => {
+    const nonJoue = SANS_EFFET;
     const { banc, id } = ouvrir({ sorts: [nonJoue] });
     expect(garanti(entreeDe('spells', nonJoue, catalogueDuProcessus()), nonJoue, 'Rituel').isRitual).toBe(true);
     expect(tenter(banc, id, nonJoue)).toEqual({ motif: 'rituelNonJouable', sort: { id: nonJoue } });
@@ -598,5 +658,71 @@ describe('Le Rituel rompu déclenche l’attribut du Domaine de son lanceur (TOS
       return [(heros(banc).corruption ?? 0) - avant, objets(banc, 'baton-enchante').length];
     };
     expect([jouerJusquAu(MANQUE, 1), jouerJusquAu(REUSSI, ROUNDS_ACTIVITE)]).toEqual([[1, 0], [0, 1]]);
+  });
+});
+
+describe('Le lieu qu’un Rituel exige (VDM 12 l.80, l.288, VDM 13 l.11)', () => {
+  const CORROMPRE = 'corrompre-une-pierre-gardienne';
+  const SATURE = 'art-de-la-malediction';
+  const rien = { kind: 'sequence' as const, etapes: [] };
+  const effects = { kind: 'effet' as const, effet: { type: 'ops' as const, on: 'caster' as const, ops: [{ op: 'giveTrapping' as const, objet: { id: 'baton-de-combat' } }] } };
+  poserLeDataset('spells', (livre) => livre.map((s) => (s.id === CORROMPRE ? { ...s, effects, echec: rien }
+    : s.id === SATURE ? { ...s, effects, echec: rien, cibleObjet: undefined, ritual: { ...s.ritual!, sacrifice: undefined }, conditionDeLancement: { kind: 'phenomene', saturation: ['elevee', 'extreme'] } } : s)) as never);
+  const sorcier = (sort: string, interlude: boolean) => {
+    const ouvert = ouvrir({ sorts: [sort], interlude });
+    const domaine = sortDe(ouvert.banc, sort).ritual!.domains![0]!;
+    heros(ouvert.banc).talents = [...heros(ouvert.banc).talents, { talentId: 'magie-des-arcanes', spec: domaine, times: 1 }];
+    heros(ouvert.banc).skills = [...heros(ouvert.banc).skills, { id: 'focalisation', spec: domaine, characteristic: 'force-mentale', advances: 35 }];
+    return ouvert;
+  };
+  const motifIci = (sort: string, magie: object) => {
+    const { banc, id } = sorcier(sort, false);
+    reglerLaPartie('magie-vdm-environnementale', false);
+    banc.setState((s) => ({ scene: { ...s.scene!, magie } }) as never);
+    banc.actions.focaliserLeSort(id, sort);
+    return banc.getState().refus?.raison.motif ?? etape(banc)?.kind;
+  };
+
+  it('Corrompre une pierre gardienne ne s’accomplit qu’à une pierre gardienne', () => {
+    expect([{}, { phenomena: [{ id: 'cercle-d-oghams' }] }, { phenomena: [{ id: 'pierre-gardienne-isolation' }] }].map((m) => motifIci(CORROMPRE, m)))
+      .toEqual(['conditionDeLancement', 'conditionDeLancement', 'tourDuRituel']);
+  });
+
+  it('en Activité, le seul site qui la remplit se prend sans se poser', () => {
+    const { banc, id } = sorcier(CORROMPRE, true);
+    pratiquer(banc.getState, id, ACTIVITE, { spellId: CORROMPRE });
+    expect(etape(banc)?.label).toBe('Corrompre une pierre gardienne, Pierre gardienne : 0 DR focalisés pour un NI de 30');
+    const site = () => banc.getState().interlude!.perHero[id]!.site;
+    expect(site()).toEqual({ activite: ACTIVITE, id: 'pierre-gardienne' });
+    jouer(banc, 'renoncer');
+    draineCascade(banc.getState);
+    expect([rituelAuJournal(banc), site()], 'échoué, il quitte son site').toEqual([1, undefined]);
+  });
+
+  it('abouti, le Rituel quitte son site', () => {
+    const { banc, id } = sorcier(CORROMPRE, true);
+    pratiquer(banc.getState, id, ACTIVITE, { spellId: CORROMPRE });
+    while (etape(banc)!.defaultChoice === 'focaliser') { jouer(banc, 'focaliser'); while (etape(banc)!.kind !== 'tourDuRituel') jouer(banc); }
+    expect(banc.getState().interlude!.perHero[id]!.site).toBeDefined();
+    incanter(banc, REUSSI, CORROMPRE);
+    draineCascade(banc.getState);
+    expect([objets(banc, 'baton-de-combat').length, banc.getState().interlude!.perHero[id]!.site]).toEqual([2, undefined]);
+  });
+
+  it('une Saturation se juge sur ce que le lieu déclare, la règle environnementale éteinte', () => {
+    expect([{}, { saturationLevelId: 'normale' }, { saturationLevelId: 'elevee' }].map((m) => motifIci(SATURE, m)))
+      .toEqual(['conditionDeLancement', 'conditionDeLancement', 'tourDuRituel']);
+  });
+
+  it('en Activité, deux sites qui la remplissent se choisissent, sans rien coûter à qui renonce', () => {
+    const { banc, id } = sorcier(SATURE, true);
+    const avant = activites(banc);
+    const ouvrirLeChoix = () => { pratiquer(banc.getState, id, ACTIVITE, { spellId: SATURE }); expect([etape(banc)?.kind, etape(banc)?.options?.map((x) => x.key)]).toEqual(['siteDuRituel', ['saturation-elevee', 'saturation-extreme', 'renoncer']]); };
+    ouvrirLeChoix();
+    jouer(banc, 'renoncer');
+    expect([etape(banc), activites(banc)]).toEqual([undefined, avant]);
+    ouvrirLeChoix();
+    jouer(banc, 'saturation-extreme');
+    expect([etape(banc)?.kind, activites(banc), banc.getState().interlude!.perHero[id]!.site?.id]).toEqual(['tourDuRituel', avant - 1, 'saturation-extreme']);
   });
 });

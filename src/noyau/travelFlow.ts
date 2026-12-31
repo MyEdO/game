@@ -17,6 +17,9 @@
  * Une péripétie qui déclenche un combat/une transition INTERROMPT le voyage : `travelPlan` mémorise
  * la progression (`kmDone`) et la carte propose « Reprendre le voyage » (`reprendreLeVoyage`).
  */
+import { kmDeLaRoute } from './mesureDesRoutes';
+import { refusDEntrer, franchirLEntree } from './entree';
+import { vaSurLeFleuve } from '../engine/coque';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { finirLeJourAuCamp, passerLeJourAuCamp } from './campDuTrajet';
 import { quitterLeTrajet } from './finDuTrajet';
@@ -152,6 +155,10 @@ function trajetDIci(s: Jeu, routeId: string): { from: MapPlace; route: MapRoute;
   return { from, route, to };
 }
 
+/** Le trajet se fait-il par les eaux, sur un bateau : en mer, ou en `mode` qui va sur un fleuve ? VDM 61 l.21 */
+export const parLesEaux = (route: MapRoute, mode: TravelMode, cat: Catalogue): boolean =>
+  routeEnMer(route, cat) || vaSurLeFleuve(mode, cat);
+
 /** Refus de partir sur `routeId` en `mode` (`null` : `partirEnVoyage` part, ou diffère à l'aube). Lu en tête
  *  par `partirEnVoyage` et par le bouton de départ de la carte du monde (#3059). La nuit (`departureGated`)
  *  et la route du jour faite (`routeDuJourFaite`) DIFFÈRENT le départ, ils ne le refusent pas. */
@@ -170,7 +177,7 @@ export function refusDeDepart(s: Jeu & Partial<CatalogueDeLaPartie>, routeId: st
   if (ferme !== null) return ferme;
   // MyEdO/game#7023
   if (!routesConnues(s.worldMap!, from.id, ctx).some((r) => r.id === route.id)) return { motif: 'destinationInconnue' };
-  const refus = refusDuTrajet(s, 'groupe', route, from.id, mode, opts);
+  const refus = refusDuTrajet(s, 'groupe', route, from.id, mode, opts) ?? (parLesEaux(route, mode, catalogueDu(s)) ? refusDEntrer(s, 'eaux') : null);
   if (refus !== null || !routeEnMer(route, catalogueDu(s))) return refus;
   // Lustria 87 l.75
   if (s.blocus[from.id]) return { motif: 'portBloque' };
@@ -213,6 +220,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
     differerALAube(get, set, { mode, cause: 'budget' });
     return;
   }
+  if (parLesEaux(route, mode, catalogue) && !franchirLEntree(get, set, 'eaux', { verbe: 'partirEnVoyage', args: [routeId, mode, { ...opts }] })) return;
   laisserLesSedentaires(get, set, 'groupe');
   if (devis.peages) payerLesPeages(get, set, devis.peages);
   prendreLePassage(get, set, 'groupe', mode, devis.passage);
@@ -231,11 +239,11 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
     }
     // Traversée RAPIDE (MDG 78 l.21-37) : un seul Test de Rude épreuve résout tout le trajet, hors d'une zone de mer au
     // Test quotidien (SWC 02 l.49) et d'un Détroit que le navire ne remonte pas (MDG 67 l.43).
-    if (opts.fast && !zoneDuTrajet(get, from.id, to.id, route.km) && startFastVoyage(get, set, routeId, from.id, to.id, route, seaOpts)) return;
+    if (opts.fast && !zoneDuTrajet(get, from.id, to.id, kmDeLaRoute(get().worldMap, route)) && startFastVoyage(get, set, routeId, from.id, to.id, route, seaOpts)) return;
     const seaPlan = garanti(buildSeaPlan(get, routeId, from.id, to.id, route, seaOpts), routeId, 'plan de traversée (`refusDuDepartEnMer`)');
     set({ travelPlan: seaPlan, worldMapOpen: false, travelRecap: null, ...quitterLeLieu(get()) });
     log(get, set, [entreeDeJalon({
-      flux: 'voyage', moment: 'depart', vers: designeLeLieu(get().worldMap, to.id), distance: distanceDeRoute(route.km, routeEnMer(route, get().catalogue)),
+      flux: 'voyage', moment: 'depart', vers: designeLeLieu(get().worldMap, to.id), distance: distanceDeRoute(kmDeLaRoute(get().worldMap, route), routeEnMer(route, get().catalogue)),
       moyen: { navire: { id: seaPlan.vehicle!.id, nom: nomDe(seaPlan.vehicle!) }, eaux: 'mer' },
     })]);
     cloturer(get, set, embarquer(get, set), [{ verbe: 'poursuivreLaTraversee' }]);
@@ -259,7 +267,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
     }
     set({ travelPlan: navirePlan, worldMapOpen: false, travelRecap: null, ...quitterLeLieu(get()), ...appareillage });
     log(get, set, [entreeDeJalon({
-      flux: 'voyage', moment: 'depart', vers: designeLeLieu(get().worldMap, to.id), distance: distanceDeRoute(route.km, routeEnMer(route, get().catalogue)),
+      flux: 'voyage', moment: 'depart', vers: designeLeLieu(get().worldMap, to.id), distance: distanceDeRoute(kmDeLaRoute(get().worldMap, route), routeEnMer(route, get().catalogue)),
       moyen: { navire: { id: navirePlan.vehicle!.id, nom: nomDe(navirePlan.vehicle!) }, eaux },
     })]);
     cloturer(get, set, embarquer(get, set), [{ verbe: 'poursuivreLaTraversee' }]);
@@ -276,7 +284,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
   const attelage = devis.possede ? [] : naitreLAttelageLoue(mode, catalogue);
   const plan: TravelPlan = {
     routeId, fromPlaceId: from.id, toPlaceId: to.id, mode, departAt: get().gameTime, diseasesAtStart: maladiesAuDepart(get(), 'groupe'),
-    hoursPerDay: hours, km: route.km, kmDone: 0, interrupted: false,
+    hoursPerDay: hours, km: kmDeLaRoute(get().worldMap, route), kmDone: 0, interrupted: false,
     orders: { cadence: opts.cadence },
     ...(allure ? { allure } : {}),
     ...(devis.possede && opts.rythme ? { rythme: opts.rythme } : {}),
@@ -287,7 +295,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
   };
   set({ travelPlan: plan, worldMapOpen: false, travelRecap: null, ...(devis.possede ? { party: prendreLesStations(get(), devis.possede) } : {}), ...quitterLeLieu(get()) });
   log(get, set, [entreeDeJalon({
-    flux: 'voyage', moment: 'depart', vers: designeLeLieu(get().worldMap, to.id), distance: distanceDeRoute(route.km, routeEnMer(route, get().catalogue)),
+    flux: 'voyage', moment: 'depart', vers: designeLeLieu(get().worldMap, to.id), distance: distanceDeRoute(kmDeLaRoute(get().worldMap, route), routeEnMer(route, get().catalogue)),
     moyen: allure ? { mode, allure } : { mode },
   })]);
   const meneur = meneurDuMonde(get());

@@ -9,9 +9,10 @@
  */
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
-import { carteAvecLeNoeud, refusDuNoeud, type WorldMap } from './worldMap';
+import { carteAvecLeNoeud, lieuDuHeros, lignee, refusDuNoeud, regionDe, type WorldMap } from './worldMap';
 import type { OpDeLaTenue } from '../engine/famillesDOps';
 import { cleDuNoeud, refDeLieuDe, type RefDeLieu } from '../data/schemas/grammaire/lieu';
+import { REGION_DU_PORTEUR } from '../data/schemas/grammaire/sourcesDeSpecs';
 import type { Tenant } from '../data/schemas/grammaire/faction';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -103,11 +104,16 @@ export function jouerLOpDeLaTenue(get: Get, set: Set, o: OpDeLaTenue): [] {
 /** Pose les biens du héros `heros` sur la carte de l'état : chaque mention qui désigne une sorte d'établissement
  *  (`MentionDuPorteur.sorte`) tient, par bien qu'elle compte (`nombre`), un établissement de cette sorte que la carte réserve au bien d'un héros
  *  (`PlaceService.bienDeHeros`), le premier sans tenant (`tenantDe`) dans l'ordre des lieux ; ceux qu'il tient déjà
- *  comptent pour autant de ses mentions. Sans établissement libre, la mention reste une mention. LDB 06 l.256 ;
- *  MyEdO/game#5484 */
+ *  comptent pour autant de ses mentions. Sans établissement libre, la mention reste une mention. Sa carte de la région
+ *  (`REGION_DU_PORTEUR`) prend pour sujet la région où il entre en jeu, hors d'une ville (`Region.plan`) si elle en a une ; hors de
+ *  toute région, elle l'attend jusqu'à la pose suivante. LDB 06 l.256 ; ADE I 40 l.98 (maison) ; MyEdO/game#5484 */
 export function poserLesBiensDuHeros(get: Get, set: Set, heros: Pick<Combatant, 'id' | 'mentions'>): void {
   const { worldMap } = get();
   if (!worldMap) return;
+  const lieu = lieuDuHeros(get(), heros.id)?.id;
+  const regions = lieu ? lignee(worldMap, regionDe(worldMap, { lieu })) : [];
+  const region = regions.find((r) => !r.plan) ?? regions[0];
+  if (region) set(ecrireActeur(get(), heros.id, (h) => ({ ...h, items: h.items?.map((i) => (i.spec === REGION_DU_PORTEUR ? { ...i, spec: region.id } : i)) })));
   const sortes = (heros.mentions ?? []).flatMap((m) => (m.sorte ? Array<string>(m.nombre).fill(m.sorte.id) : []));
   const lui: Tenant = { heros: { id: heros.id } };
   let { tenants } = get();

@@ -765,7 +765,7 @@ describe('reprise du pilote immédiat : le contexte de lancement voyage avec la 
     g().ensemencerLeTirage(5);
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Brawn', seed: 1 });
     s({ party: [h], vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest() } });
-    s({ travelPlan: planEnMer(g, 'r1', lieuDeTest('A'), lieuDeTest('B'), { km: 550, seaHeading: 'est' }, { cadence: 'commande' })! });
+    s({ travelPlan: planEnMer(g, 'r1', lieuDeTest('A'), lieuDeTest('B'), { id: 'mer', km: 550, seaHeading: 'est' }, { cadence: 'commande' })! });
     return h;
   };
   const bande = (h: Combatant, label: string) => buildBand(g, { stake: { authored: 'Le Test.' }, id: `bande-${label}`, kind: cleDeFixture('repriseNeutre'), label: fixtureText(label), difficulty: 'intermediaire', porteurs: [{ actor: h, ligne }] })!;

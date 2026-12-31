@@ -12,6 +12,7 @@ import { toBrass } from '../engine/money';
 import type { Combatant } from '../engine/types';
 import { draineCascade } from './cascade.testkit';
 import { trajetsDepuis } from './carteEnVue';
+import { jouerDesOps } from './effets/ops';
 import { bourseDeLaCompagnie, } from './bourseFlow';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { type Scene } from './monde/scene';
@@ -91,6 +92,27 @@ describe('le passage payé en mer', () => {
     auPort(10);
     banc.setState({ blocus: { [lieuDeTest('pa')]: true } });
     expect(refusDeDepart(get(), 'mer', MARCHAND)).toEqual({ motif: 'portBloque' });
+  });
+
+  it('l’Aquaphobe n’embarque qu’au Test de Calme réussi : raté, le départ se ferme jusqu’au lendemain (VDM 61 l.21)', () => {
+    const embarquer = (de: number) => {
+      auPort(10);
+      const { catalogue, forgerUnId } = get();
+      const rangee = catalogue['tables.json'].flatMap((x) => ('entries' in x ? x.entries : [])).find((r) => r.id === 'marque-feu-aquaphobe')!;
+      jouerDesOps(get, banc.setState, get().party[0], rangee.ops as never, { idNeuf: forgerUnId, auteurId: null, catalogue, now: 0, label: 'Marque', source: { kind: 'rangee', id: 'marque-feu-aquaphobe' } });
+      get().partirEnVoyage('mer', MARCHAND);
+      expect([get().travelPlan, get().pendingCascade?.participants[0]?.actorId]).toEqual([null, 'h1']);
+      draineCascade(get, 1, () => de);
+      banc.reprendreLesEnAttente();
+      draineCascade(get);
+    };
+    embarquer(1);
+    expect(lieuDuGroupe(get())?.id).toBe(lieuDeTest('pb'));
+    embarquer(100);
+    expect(refusDeDepart(get(), 'mer', MARCHAND)).toMatchObject({ motif: 'nEntrePas', entree: 'eaux' });
+    expect(lieuDuGroupe(get())?.id).toBe(lieuDeTest('pa'));
+    banc.setState({ gameTime: get().gameTime + MINUTES_PER_DAY });
+    expect(refusDeDepart(get(), 'mer', MARCHAND)).toBeNull();
   });
 
   it('le navire du groupe reste à son port, sa cale et son eau intactes', () => {

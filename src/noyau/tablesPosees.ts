@@ -50,7 +50,6 @@ import type * as vortex from './combat/vortex';
 import type * as agonie from './combat/agonie';
 import type * as cibleAcquise from './cibleAcquise';
 import type * as effets from './effets/etapes';
-import type * as registre from './combat/registre';
 import type * as etapesDuDuel from './combat/etapesDuDuel';
 import type * as etapesDesSuites from './combat/etapesDesSuites';
 import type * as critiqueDeNavire from './critiqueDeNavire';
@@ -276,7 +275,6 @@ export type GenreDEtape =
 /** Les genres d'étape SANS applier, que l'hôte ou le jet traite : l'union des `GENRES_HOTES` des
  *  modules, et les genres de révélation (`RevealEntry['kind']`, minteur `revealToStep`). */
 export type GenreHote =
-  | (typeof registre.GENRES_HOTES)[number]
   | (typeof travelPostes.GENRES_HOTES)[number]
   | RevealEntry['kind'];
 
@@ -286,7 +284,7 @@ type UnionDisjointe<A extends string, B extends string & ([A & B] extends [never
 /** Le genre d'une étape de cascade : à table (`GenreDEtape`), ou à l'hôte (`GenreHote`), jamais les deux. */
 export type GenreDeCascade = UnionDisjointe<GenreDEtape, GenreHote>;
 export type RegleDeSucces = (typeof voyageEnMer.REGLES_DE_SUCCES)[number];
-export type IssueDeTestEtendu = (typeof seaActivities.ISSUES_DE_TEST_ETENDU)[number] | (typeof chantier.ISSUES_DE_TEST_ETENDU)[number] | (typeof reparationFlow.ISSUES_DE_TEST_ETENDU)[number] | (typeof ecritureDeParchemin.ISSUES_DE_TEST_ETENDU)[number] | (typeof prismeDePouvoir.ISSUES_DE_TEST_ETENDU)[number] | (typeof evasionFlow.ISSUES_DE_TEST_ETENDU)[number] | (typeof effets.ISSUES_DE_TEST_ETENDU)[number] | (typeof verrous.ISSUES_DE_TEST_ETENDU)[number];
+export type IssueDeTestEtendu = (typeof seaActivities.ISSUES_DE_TEST_ETENDU)[number] | (typeof chantier.ISSUES_DE_TEST_ETENDU)[number] | (typeof reparationFlow.ISSUES_DE_TEST_ETENDU)[number] | (typeof ecritureDeParchemin.ISSUES_DE_TEST_ETENDU)[number] | (typeof prismeDePouvoir.ISSUES_DE_TEST_ETENDU)[number] | (typeof evasionFlow.ISSUES_DE_TEST_ETENDU)[number] | (typeof effets.ISSUES_DE_TEST_ETENDU)[number] | (typeof verrous.ISSUES_DE_TEST_ETENDU)[number] | (typeof rituelFlow.ISSUES_DE_TEST_ETENDU)[number];
 export type InterruptionDePeril =
   | (typeof voyageEnMer.INTERRUPTIONS_DE_PERIL)[number]
   | (typeof avanceeDuTrajet.INTERRUPTIONS_DE_PERIL)[number];

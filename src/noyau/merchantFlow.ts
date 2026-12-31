@@ -3,6 +3,11 @@
  * `(get, set)` que combat/ : ouverture/réassort, panier, achat/vente/réparation, Marchandage
  * (Test opposé), Évaluation.
  */
+import type { FragmentDeTables } from './tablesPosees';
+import type { Cloture } from './pendings/cloture';
+import { jouerLesClotures } from './effets/suites';
+import { catalogueDu } from '../engine/catalogueDu';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { objetsAuMonde } from '../engine/capabilities';
 import { nomDe } from '../engine/nom';
 import type { Jeu } from './etat';
@@ -26,7 +31,7 @@ import { entreeDeFait, faitDePossession, type Applique } from '../engine/faits';
 import { matieresEmployees, prixDeLaFiche, shiftAvailability } from '../engine/qualities/craftEconomy';
 import type { SceneEntity } from './monde/scene';
 import { peutTenter, refusPersonneNePeutTenter } from '../engine/skills';
-import { accueilDuGroupe, refusDInteragir } from './accueil';
+import { accueilDuGroupe, refusDInteragir, refusDesEvites } from './accueil';
 import { ficheDuPnjDeScene } from './monde/sceneNpc';
 import { enfreint } from './infraction';
 import {
@@ -81,7 +86,7 @@ import { tableTotale } from '../lib/tableTotale';
 import { ecrireLeGrimoire, jetsDeLIdentite } from '../engine/grimoire';
 import { desDuMJMontres, ouvrirLeLot, tirerALaGraine, type EtatDeLEtal, type RenduDuLot, type TirerAuLot } from './etalLotFlow';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
-import { colonneDeDisponibiliteDuMarchand, lieuDeLaScene, lieuDuGroupe, placeServiceMerchantId, tailleDuLieu, type MapPlace } from './worldMap';
+import { colonneDeDisponibiliteDuMarchand, lieuDeLaScene, lieuDuGroupe, placeServiceMerchantId, tailleDuLieu, type MapPlace, regionsDe } from './worldMap';
 import { echoppesAchetables, echoppesDuLieu, refusDeLOffreDuService, refusDuService, type Echoppe, type EchoppeAchetable } from './lieuFlow';
 import { facteurDuPrixDesAliments, modificateursDuMarche, refusDuPrixDesAliments } from './opsDIntermede';
 import { livrerLUnite, refusDeLUniteAuLieu, unitesAVendre, type UniteAVendre } from './commerceDesUnites';
@@ -157,13 +162,15 @@ function tirerLeReassort(s: EtatDeLEtal, r: ReassortATirer, tirer: TirerAuLot): 
   const exclus = ent?.merchant?.exclus ?? arch.exclus;
   const offre = offreDuMarchand(ent, arch);
   const saison = currentSeason(now, cat);
+  const lieu = lieuDuGroupe(s, compagnie)?.id;
+  const regions = lieu ? regionsDe(s.worldMap, { lieu }) : [];
   const articles: CatalogItem[] = trappingsEnVente(cat)
     .filter((t) => vendLeTrapping(arch, { rayon, exclus }, t))
     .flatMap((t): CatalogItem[] => {
       const { availability } = sousLOffre(t.id, t, { tarifs: offre.tarifs }, cat);
       const base: CatalogItem['availability'] = isTradable(availability) && !t.horsCommerce ? disponibiliteEnSaison(availability, t.saisons, saison) : null;
       const av = guild && base ? shiftAvailability(base, { qualities: t.qualities }, { guild: true }, cat) : base;
-      return clesDeLObjet(t, cat).map((cle) => {
+      return clesDeLObjet(t, cat, regions).map((cle) => {
         const article = garanti(catalogEntryOf(cle, cat), cle, 'article du rayon');
         // Sans prix, aucun tirage au rayon.
         return { id: cle, label: article.label, availability: article.price ? av : null, deRoute: t.capabilities?.isRations === true || t.id === BANDAGES };
@@ -298,11 +305,11 @@ export function ouvrirLaBoutique(get: Get, set: Set, echoppeId: string, compagni
 }
 
 /** Refus de `ouvrirLaBoutique` : la compagnie `compagnie` à aucun lieu, l'échoppe `echoppeId` absente de son lieu
- *  (`echoppesDuLieu`) ou fermée (`refusDuService`) ; `null` : la boutique s'ouvre. PUR. MyEdO/game#5214 */
-export function refusDeLaBoutique(s: Jeu, echoppeId: string, compagnie: IdDeCompagnie = s.compagnieDuGroupe): RaisonDuRefus | null {
+ *  (`echoppesDuLieu`) ou fermée (`refusDuService`), ou ses membres que tous évitent (`refusDesEvites`, VDM 78 l.117) ; `null` : la boutique s'ouvre. PUR. MyEdO/game#5214 */
+export function refusDeLaBoutique(s: Jeu & Partial<CatalogueDeLaPartie>, echoppeId: string, compagnie: IdDeCompagnie = s.compagnieDuGroupe): RaisonDuRefus | null {
   if (!lieuDuGroupe(s, compagnie)) return { motif: 'horsDesLieux' };
   const svc = echoppesDuLieu(s, compagnie).find((x) => x.id === echoppeId);
-  return svc ? refusDuService(s, svc, compagnie) : { motif: 'etablissementInconnu', id: echoppeId };
+  return svc ? refusDuService(s, svc, compagnie) ?? refusDesEvites(effectifDeLaCompagnie(s, compagnie), dataLabel(svc.label), catalogueDu(s)) : { motif: 'etablissementInconnu', id: echoppeId };
 }
 
 /** Les lignes d'achat en stock (`lignesDAchat`, quantité non nulle) de chaque échoppe ouverte et achetable (`echoppesAchetables`)
@@ -409,13 +416,25 @@ export function selectionDuLieu(s: EtatDeLEtal, heroId: string): SelectionDuJeu 
  *  suit celle du groupe seul, puis le réassort (`reassortir`). MyEdO/game#5685 */
 export function finalizeSearchAvailability(get: Get, set: Set, entityId: string, restockPeriod: number, gossipDay: boolean): void {
   const recherche = { heure: get().gameTime, compagnie: garanti(get().merchant, entityId, 'échoppe ouverte').compagnie };
-  if (recherche.compagnie === get().compagnieDuGroupe) get().avancerLeTemps(MINUTES_PER_DAY); // l'horloge cascade normalement (#T3)
+  jouerLesClotures(get, set, [
+    ...(recherche.compagnie === get().compagnieDuGroupe ? [{ verbe: 'avancerHorloge', minutes: MINUTES_PER_DAY } as const] : []),
+    { verbe: 'reassortirApresLaRecherche', entityId, restockPeriod, gossipDay, recherche },
+  ]);
+}
+
+/** Le réassort d'une échoppe, la journée de `recherche` passée ; rien si la visite s'est fermée. LDB 59 l.50 */
+function reassortirApresLaRecherche(get: Get, set: Set, { entityId, restockPeriod, gossipDay, recherche }: Extract<Cloture, { verbe: 'reassortirApresLaRecherche' }>): void {
   const { gameTime: now, merchant: m } = get();
   if (!m || m.entityId !== entityId) return;
   const { compagnie, archetype, settlement, resaleRate, buyMarkup = 1, backdrop } = m;
   set((s) => ({ merchantStocks: { ...s.merchantStocks, [entityId]: { ...s.merchantStocks[entityId], recherche } } }));
   reassortir(get, set, { entityId, compagnie, archetype, settlement, resaleRate, buyMarkup, backdrop, now, restockPeriod, recherche: true, gossipDay });
 }
+
+/** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
+export const TABLES = {
+  clotures: { reassortirApresLaRecherche },
+} satisfies FragmentDeTables;
 
 /** Recherche active de Disponibilité (LDB 59 l.50) : « passe une journée entière à effectuer des achats et
  *  des Tests de Ragot ». La compagnie de la visite consacre UNE JOURNÉE et jette, par

@@ -27,6 +27,7 @@ import {
   roleDansLaPoursuite, tenuParUnSiege, type CampsDePoursuite, type CoureurDePoursuite, type CoureurEnCourse, type JeuLu,
 } from './coureurs';
 import type { Get, Set } from './flowTypes';
+import { entrepris, sansLesGardes } from './gardesDuTest';
 import type { CascadeStep } from './pendings/cascade';
 import { bandStep } from './bandes';
 import { choiceStep, idDansLaSequence, monoStep } from './rollSeam';
@@ -247,23 +248,25 @@ function tempsDeReste({ steps, index }: Parameters<CascadeApplier>[4]): LigneDeS
 export const TABLES = {
   appliers: {
     // Les rangées et le choix sont lus par le réducteur de clôture (`clore`).
-    poursuiteOppose: () => ({}),
-    poursuiteFranchir: () => ({}),
+    poursuiteOppose: entrepris(() => ({})),
+    poursuiteFranchir: entrepris(() => ({})),
     poursuiteDepart: () => ({}),
     /** L'Obstacle tiré ouvre le Test qui le franchit. CRB 032 l.108-114 */
-    poursuiteObstacle: (get, _set, step, h, ctx) => {
+    poursuiteObstacle: (get, _set, step, h, encours) => {
       const s = get();
       const p = courseDObstaclesOf(s);
       const tiree = step.table?.result;
       if (!p || !tiree || !h) return;
       const cat = catalogueDu(s);
-      const surLeDR = drDePoursuite(s, h, roleDansLaPoursuite(s, p), p.skill);
+      const ctx = sansLesGardes(encours, cat);
+      const role = roleDansLaPoursuite(s, p);
+      const surLeDR = drDePoursuite(s, h, role, p.skill);
       const franchis = ctx.steps.filter((e) => e.kind === 'poursuiteFranchir' && e.result?.success).length;
       const franchir = monoStep({
         id: `${step.id}-franchir`, kind: 'poursuiteFranchir', icon: 'voyage/a-pied', label: dataLabel(refLabel('effectTableRows', { id: tiree.id }, undefined, cat)),
-        groupe: groupeDUnSeul(h), test: voiesDe(s, h, p, tiree.id), difficulty: DIFFICULTE_DE_LA_COURSE, contexte: CONTEXTE_DE_LA_COURSE[roleDansLaPoursuite(s, p)],
+        groupe: groupeDUnSeul(h), test: voiesDe(s, h, p, tiree.id), difficulty: DIFFICULTE_DE_LA_COURSE, contexte: CONTEXTE_DE_LA_COURSE[role], ...(role === 'fleeing' ? { meta: { subi: true } } : {}),
         ligne: { surLeDR: () => surLeDR, sources: () => tempsDeReste(ctx) },
-        stake: combatStakeRef('poursuite-franchir', { values: { franchis, ...objectif(s, p), sinon: t(`pursuit.sinon.${roleDansLaPoursuite(s, p)}`) } }, cat),
+        stake: combatStakeRef('poursuite-franchir', { values: { franchis, ...objectif(s, p), sinon: t(`pursuit.sinon.${role}`) } }, cat),
       }, cat);
       return franchir && { insert: [franchir] };
     },

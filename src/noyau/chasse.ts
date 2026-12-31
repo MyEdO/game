@@ -16,6 +16,7 @@ import type { CascadeApplier } from './cascade';
 import type { Combatant, EffectSource } from '../engine/types';
 import type { FaitDuTour } from '../engine/journal';
 import { effetAgit } from '../engine/suspension';
+import { qualitesQuiServent } from '../engine/pieceDArmure';
 import type { TestDe } from '../engine/ruleRefs';
 import { avecLeDelit, rangDeGravite, sansMandat } from '../engine/justice';
 import { testDeRegle } from '../engine/reglesChiffrees';
@@ -114,7 +115,7 @@ function paireDeLaChasse(s: Jeu & CatalogueDeLaPartie, { objectif, vise }: Chass
     const test = testDeRegle('chasse-a-l-homme', cle, cat);
     return garanti(monoStep({
       id: `${objectif.id}-${chasseur}-${acte}-${seul === undefined ? '' : `${seul}-`}${i}`, kind: 'traque', label: dataLabel(nom), difficulty: test.difficulty, stake: derivedStake(REGLE_DE_LA_CHASSE, cat),
-      test: { skill: test.skill }, groupe: { membres: [...membres] }, meta: { traque: { chasseur, objectif: objectif.id, acte, ...(encore.length ? { encore } : {}) }, differeLaSuite: true },
+      test: { skill: test.skill }, groupe: { membres: [...membres] }, meta: { traque: { chasseur, objectif: objectif.id, acte, ...(encore.length ? { encore } : {}) }, differeLaSuite: true, ...(i ? { subi: true } : {}) },
     }, cat), objectif.id, 'Test de la chasse');
   });
 }
@@ -175,7 +176,7 @@ export function avancerLaPiste(get: Get, set: SetFn, heroId: string): void {
   if (!chasse) return;
   const sienne = compagnieParId(s, chasse.vise.compagnie)!;
   if (!sienne.cachee || !sienne.position) return;
-  if (effectifDeLaCompagnie(s, sienne.id).some((h) => effetAgit(h, 'sans-trace'))) return journaliser(get, chasse, chasseur, { issue: 'sansTrace' }); // VDM 39 l.275
+  if (effectifDeLaCompagnie(s, sienne.id).some((h) => effetAgit(h, 'sans-trace') || h.items?.some((it) => qualitesQuiServent(h, it, s.catalogue).some(({ caps }) => caps?.sansTrace)))) return journaliser(get, chasse, chasseur, { issue: 'sansTrace' }); // VDM 39 l.275 ; VDM 78 l.35
   const { objectif } = chasse;
   if (objectif.mandat.piste) {
     set({ compagnies: avecLaCompagnie(s.compagnies, sienne.id, ({ cachee: _cachee, ...c }) => c) });

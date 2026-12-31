@@ -6,6 +6,7 @@ import { boitesAuNiveau, carteEnVue, factionQuiTient, lieuDuPlan, mondeEnVue, mo
 import { boutonsDuVerbe } from '../hote/ecran.testkit';
 import { initialNet, type Jeu } from './etat';
 import { type Detenu } from './etatDesCompagnies';
+import { kmDeLaRoute } from './mesureDesRoutes';
 import { placeById, type MapPlace, type WorldMap } from './worldMap';
 import { scenario as maritime } from '../scenes/test-scenarios/14-voyage-maritime';
 import { scenario as fluvial } from '../scenes/test-scenarios/15-commerce-fluvial';
@@ -100,7 +101,7 @@ describe('la reprise d’un voyage interrompu, à l’écran : refusée au sièg
     banc.setState({
       worldMap: carte, ...quitterLeLieu(banc.getState()), mode: 'exploration', battle: null,
       net: { ...initialNet(), mode: mySeat === 0 ? 'hote' : 'invite', mySeat, gmSeat: 1, seatNames: { 0: 'Hôte', 1: 'Meneuse' }, roomCode: 'ABCDEF' },
-      travelPlan: { routeId: route.id, fromPlaceId: route.a.id, toPlaceId: route.b.id, mode: 'pied', departAt: 0, hoursPerDay: 6, km: route.km, kmDone: 1, diseasesAtStart: [], interrupted: true },
+      travelPlan: { routeId: route.id, fromPlaceId: route.a.id, toPlaceId: route.b.id, mode: 'pied', departAt: 0, hoursPerDay: 6, km: kmDeLaRoute(carte, route), kmDone: 1, diseasesAtStart: [], interrupted: true },
     });
     banc.getState().ouvrirLaCarte();
     const s = banc.getState();

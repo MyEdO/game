@@ -15,7 +15,8 @@ import type { HitModifier } from './combat/hitModifiers';
 import type { ClotureApplier, TablesDuJeu } from './tablesPosees';
 import { TABLES as authorPerils } from './authorPerils';
 import { laBeteHorsRencontre } from './monde/spawn';
-import { TABLES as merchantFlow } from './inspectionDeLEtal';
+import { TABLES as inspectionDeLEtal } from './inspectionDeLEtal';
+import { TABLES as merchantFlow } from './merchantFlow';
 import { TABLES as massBattleFlow } from './massBattleFlow';
 import { TABLES as travelPostes } from './travelPostes';
 import { TABLES as triggeredTest } from './combat/testsSubis';
@@ -219,7 +220,7 @@ function assembler() {
     massBattleFlow.appliers,
     medicFlow.appliers,
     etalLotFlow.appliers,
-    merchantFlow.appliers,
+    inspectionDeLEtal.appliers,
     naissances.appliers,
     paieDesAmbitions.appliers,
     partyFlow.appliers,
@@ -295,6 +296,7 @@ function assembler() {
     landMarketFlow.clotures,
     lienDeLaBete.clotures,
     medicFlow.clotures,
+    merchantFlow.clotures,
     partyFlow.clotures,
     poursuiteComplexe.clotures,
     poursuiteDuCombat.clotures,
@@ -314,16 +316,16 @@ function assembler() {
     travailDesCompagnies.clotures,
     travelFlow.clotures,
   ) satisfies { readonly [K in Cloture['verbe']]: ClotureApplier<K> };
-  const generateursDEtal = disjointes('generateursDEtal', portFlow.generateursDEtal, landMarketFlow.generateursDEtal, merchantFlow.generateursDEtal, lieuFlow.generateursDEtal, possessionsFlow.generateursDEtal) satisfies TablesDuJeu['generateursDEtal'];
+  const generateursDEtal = disjointes('generateursDEtal', portFlow.generateursDEtal, landMarketFlow.generateursDEtal, inspectionDeLEtal.generateursDEtal, lieuFlow.generateursDEtal, possessionsFlow.generateursDEtal) satisfies TablesDuJeu['generateursDEtal'];
   return {
     appliers,
-    annonces: disjointes('annonces', combatFlow.annonces, interlude.annonces, merchantFlow.annonces, portFlow.annonces, landMarketFlow.annonces, lieuFlow.annonces),
+    annonces: disjointes('annonces', combatFlow.annonces, interlude.annonces, inspectionDeLEtal.annonces, portFlow.annonces, landMarketFlow.annonces, lieuFlow.annonces),
     plis: disjointes('plis', combatFlow.plis),
     critiques: disjointes('critiques', combatFlow.critiques),
     tempsForts: disjointes('tempsForts', combatFlow.tempsForts),
     politiquesDeGarde: disjointes('politiquesDeGarde', combatFlow.politiquesDeGarde, corruptionFlow.politiquesDeGarde),
     reglesDeSucces: disjointes('reglesDeSucces', voyageEnMer.reglesDeSucces),
-    issuesDeTestEtendu: disjointes('issuesDeTestEtendu', seaActivities.issuesDeTestEtendu, voyageEnMer.issuesDeTestEtendu, reparationFlow.issuesDeTestEtendu, ecritureDeParchemin.issuesDeTestEtendu, prismeDePouvoir.issuesDeTestEtendu, evasionFlow.issuesDeTestEtendu, effets.issuesDeTestEtendu, verrous.issuesDeTestEtendu),
+    issuesDeTestEtendu: disjointes('issuesDeTestEtendu', seaActivities.issuesDeTestEtendu, voyageEnMer.issuesDeTestEtendu, reparationFlow.issuesDeTestEtendu, ecritureDeParchemin.issuesDeTestEtendu, prismeDePouvoir.issuesDeTestEtendu, evasionFlow.issuesDeTestEtendu, effets.issuesDeTestEtendu, verrous.issuesDeTestEtendu, rituelFlow.issuesDeTestEtendu),
     tablesTirables: disjointes('tablesTirables', combatFlow.tablesTirables),
     famillesTirables: [
       ...airVoyageFlow.famillesTirables,

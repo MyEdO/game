@@ -1,3 +1,6 @@
+import { crochetDuPhenomene } from '../magieDuLieu';
+import { crochetDuSortDetourne } from '../combat/sortDetourne';
+import { lierLesTirages } from '../../engine/tiragesDeFlow';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Effect } from '../../data/schemas/defs-scenes/effets';
 import type { Jeu } from '../etat';
@@ -41,7 +44,6 @@ import { jouerLesOpsDuMonde } from '../opsDuMonde';
 import type { ContexteDuMonde } from '../opsDuMonde';
 import type { EffectOp } from '../../engine/flowCore';
 import { leafOpsCtx } from '../../engine/flowCore';
-import { lierLesTirages } from '../../engine/marcheDuFlux';
 import { pushStep } from '../cascade';
 import { accueilDuMonde } from '../sequenceOuverte';
 import { ouvrirAuSlotLibre } from '../piloteDeCascade';
@@ -99,7 +101,7 @@ export function applyLeafOps(get: Get, set: SetFn, visee: Combatant, feuille: Ef
   const ctx = leafOpsCtx({
     ...base, ...(base.drDIncantation === undefined && lancer ? { drDIncantation: lancer.dr, drDOption: lancer.drDOption ?? 0 } : {}), ...(lanceur ? { caster: lanceur } : {}), now, catalogue, resolveTrapping: objetDuNarratif(etat.campaignNarratif, catalogue),
     ...crochetsDeCorruption(get, set), ...crochetsDeBlessure(get, set), ...crochetDeZone(get, set), ...crochetsDInvocation(get, set), ...crochetDImparfaite(get, set), ...crochetDeLOups(get, set), ...crochetDeLaFrayeur(get, set), ...crochetDeLOccupant(get, set), ...crochetDePoussee(get, set),
-    ...crochetDeTeleportation(get, set), ...crochetDeZoneDeplacee(get, set), ...crochetDuRetraitDuJeu(get, set), ...crochetDuLien(get, set), ...crochetDuCavalier(get, set), ...crochetDuCiel(get, set), ...crochetDeRevelation(get, set), ...crochetDeLEtatDuLieu(get, set), ...crochetDeLaConception(get, set), ...crochetDuBruit(get, set), ...crochetDuFeu(get, set), ...crochetDuDecorAgrandi(get, set), ...crochetDeLaPorte(get, set),
+    ...crochetDeTeleportation(get, set), ...crochetDeZoneDeplacee(get, set), ...crochetDuRetraitDuJeu(get, set), ...crochetDuSortDetourne(get, set), ...crochetDuLien(get, set), ...crochetDuCavalier(get, set), ...crochetDuCiel(get, set), ...crochetDeRevelation(get, set), ...crochetDeLEtatDuLieu(get, set), ...crochetDuPhenomene(get, set), ...crochetDeLaConception(get, set), ...crochetDuBruit(get, set), ...crochetDuFeu(get, set), ...crochetDuDecorAgrandi(get, set), ...crochetDeLaPorte(get, set),
     onChoixDOp: crochetDuChoixDOp(get, set),
     ...(base.onTempsDeMaladie ? { onTempsDeMaladie: base.onTempsDeMaladie } : {}),
   }, e);
@@ -200,7 +202,7 @@ function inviteDuChoixDOp(o: OpAChoix, cat: Catalogue): Pick<Parameters<typeof c
   if (o.op === 'ecouler') return { label: t('step.choixDOp.vente'), icon: 'objet/divers' };
   if (o.op === 'damageArmour') return { label: t('step.choixDOp.localisation'), icon: 'objet/divers' };
   if (o.op !== 'poserDesQualites') return { label: t('step.choixDOp.objet'), icon: 'objet/divers' };
-  return { label: t(o.auChoix === 'atout' ? 'step.choixDOp.atout' : 'step.choixDOp.defaut'), icon: 'objet/divers' };
+  return { label: t(`step.choixDOp.${o.auChoix}`), icon: 'objet/divers' };
 }
 
 /** Le crochet d'`applyOps` qui joue les ops de l'occupant des objets de la cible (`OpsCtx.onOccupant`), sous la Qualité qui les
@@ -318,7 +320,7 @@ export function pousserUnDeDuMonde(get: Get, set: SetFn, kind: 'operationsDuMond
  * enchaîne le dé suivant de la grappe, ou rejoue l'op par `jouerLesOpsDuMonde` avec les dés tombés. Le contexte du
  * monde (libellé, héros visés, porteur, rangée source, issue du Test, compagnie qui cotise) est porté en ids, sous la tenue du porteur, sinon du premier héros visé. CRB 046 l.9 ; MyEdO/game#7138
  */
-export function ouvrirLeDeDuMonde(get: Get, set: SetFn, o: GameOp, ctx: Pick<ContexteDuMonde, 'label' | 'heros' | 'porteur' | 'source' | 'cotisation' | 'issue'>, demande: DemandeDe, groupe?: string): void {
+export function ouvrirLeDeDuMonde(get: Get, set: SetFn, o: GameOp, ctx: Pick<ContexteDuMonde, 'label' | 'heros' | 'porteur' | 'source' | 'cotisation' | 'objet' | 'cuvee' | 'issue'>, demande: DemandeDe, groupe?: string): void {
   const heros = ctx.heros();
   pousserUnDeDuMonde(get, set, 'operationsDuMondeDe', demande, ctx.porteur ?? heros[0], {
     operationsDe: [o],
@@ -326,6 +328,8 @@ export function ouvrirLeDeDuMonde(get: Get, set: SetFn, o: GameOp, ctx: Pick<Con
     ...(ctx.label !== undefined ? { mondeLabel: ctx.label } : {}),
     ...(ctx.porteur !== undefined ? { mondePorteur: ctx.porteur } : {}),
     ...(ctx.source !== undefined ? { mondeSource: ctx.source } : {}),
+    ...(ctx.objet !== undefined ? { mondeObjet: ctx.objet } : {}),
+    ...(ctx.cuvee !== undefined ? { mondeCuvee: ctx.cuvee } : {}),
     ...(ctx.issue !== undefined ? { issue: ctx.issue } : {}),
     ...(ctx.cotisation !== undefined ? { mondeCompagnie: ctx.cotisation.compagnie } : {}),
   }, groupe);
@@ -491,8 +495,8 @@ export function ctxRepris(get: Get, set: SetFn, porte: OpsCtxPorte): OpsCtx | nu
     ...crochetDeLOccupant(get, set),
     ...crochetDePoussee(get, set),
     ...crochetDeTeleportation(get, set),
-    ...crochetDeZoneDeplacee(get, set), ...crochetDuRetraitDuJeu(get, set),
-    ...crochetDuLien(get, set), ...crochetDuCavalier(get, set), ...crochetDuCiel(get, set), ...crochetDeRevelation(get, set), ...crochetDeLEtatDuLieu(get, set), ...crochetDeLaConception(get, set), ...crochetDuBruit(get, set), ...crochetDuFeu(get, set), ...crochetDuDecorAgrandi(get, set), ...crochetDeLaPorte(get, set),
+    ...crochetDeZoneDeplacee(get, set), ...crochetDuRetraitDuJeu(get, set), ...crochetDuSortDetourne(get, set),
+    ...crochetDuLien(get, set), ...crochetDuCavalier(get, set), ...crochetDuCiel(get, set), ...crochetDeRevelation(get, set), ...crochetDeLEtatDuLieu(get, set), ...crochetDuPhenomene(get, set), ...crochetDeLaConception(get, set), ...crochetDuBruit(get, set), ...crochetDuFeu(get, set), ...crochetDuDecorAgrandi(get, set), ...crochetDeLaPorte(get, set),
     ...crochetDuTourPerdu(get, set),
     onChoixDOp: crochetDuChoixDOp(get, set),
     ...(hull ? { hull } : {}),

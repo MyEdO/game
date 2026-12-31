@@ -1,4 +1,5 @@
 /** Le voyage en aéronef : le navire de campagne, sur une route de la voie de procédure `air`. EER 014 l.7-45 ; DPG 21 l.31-33 ; DPG 29 l.21-66 */
+import { kmDeLaRoute } from './mesureDesRoutes';
 import { nombreDInscrits } from './registresDuBord';
 import type { RiverWindDirId } from '../data/schemas/defs/voyage/river-navigation';
 import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
@@ -234,7 +235,8 @@ export function refusDePrendreLAir(s: EtatDuVol, route: MapRoute, fromId: IdDeLi
   const pretes = propulsionsPretes(s, AU_DEPART);
   if (!pretes.length) return { motif: 'immobile' };
   const portee = Math.max(...pretes.map((p) => (p.minutes / 60) * p.m));
-  return portee >= route.km ? null : { motif: 'autonomieTropCourte', distance: route.km, autonomie: Math.floor(portee) };
+  const distance = kmDeLaRoute(s.worldMap, route);
+  return portee >= distance ? null : { motif: 'autonomieTropCourte', distance, autonomie: Math.floor(portee) };
 }
 
 /** L'aéronef de campagne sur sa route, sa vitesse et ses heures de vol par jour, hors de tout refus. EER 014 l.35, l.41-43 ; PUR. */
@@ -256,7 +258,7 @@ export function buildAirPlan(get: Get, routeId: string, fromPlaceId: IdDeLieu, t
   if (!devis) return null;
   const { windForces, windDirections } = navigationFluviale(etat.catalogue);
   return {
-    routeId, fromPlaceId, toPlaceId, mode, hoursPerDay: devis.heures, km: route.km, kmDone: 0, interrupted: false, diseasesAtStart: maladiesAuDepart(etat, 'groupe'),
+    routeId, fromPlaceId, toPlaceId, mode, hoursPerDay: devis.heures, km: kmDeLaRoute(etat.worldMap, route), kmDone: 0, interrupted: false, diseasesAtStart: maladiesAuDepart(etat, 'groupe'),
     orders: { cadence: opts.cadence ?? DEFAULT_VOYAGE_ORDERS.cadence },
     vehicle: devis.coque,
     air: { windForce: windForces.entries[0].id, windDir: windDirections.entries[0].id, altitude: 0, minutesDeMarche: 0 },

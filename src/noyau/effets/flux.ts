@@ -1,4 +1,4 @@
-import { passagesDuFlow, tiragesDuFlow } from '../../engine/marcheDuFlux';
+import { passagesDuFlow, tiragesDuFlow } from '../../engine/tiragesDeFlow';
 import type { IconId } from '../../data/schemas/icons';
 import type { EtatDeJeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
@@ -46,7 +46,8 @@ export function ccDuPorteurDuFlow(get: Get, porteur: PorteurDuFlow | undefined):
   const place = porteur !== undefined ? placeDuHeros(s, porteur.heroId) : undefined;
   const cc = !place ? condCtx(get) : porteur?.pourSaCompagnie ? conditionCtxDe(s, compagnieDeLaPlace(s, place)) : ccDuHeros(s, place);
   const rune = porteur?.ouvrage === undefined ? undefined : membreParId(s, porteur.heroId)?.ouvrages?.find((o) => o.uid === porteur.ouvrage)?.rune;
-  return rune ? { ...cc, ouvrage: rune } : cc;
+  const cuvee = porteur?.cuvee;
+  return { ...cc, ...(rune ? { ouvrage: rune } : {}), ...(cuvee ? { cuvee } : {}) };
 }
 
 /** Ce que le journal dit du premier de `heros` qu'un Talent dispense du Test `test` (`talentQuiDispense`) ; `undefined` : il se jette. CRB 021 l.93 */

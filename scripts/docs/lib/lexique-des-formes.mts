@@ -79,6 +79,8 @@ export function conceptDuLitteral(cles: readonly string[], champ: string): strin
 /** Le concept de chaque pose de la grammaire : celui du lexique, ou le sien quand ses clés seules ne le disent pas. */
 export const CONCEPT_DE_LA_POSE: Readonly<Record<IdConceptPose, string>> = {
   'palette-d-objet': 'palette-d-objet',
+  'test-au-choix': 'test',
+  'sujet-au-choix': 'test',
   monnaie: 'monnaie',
   'monnaie-partielle': 'monnaie',
   'profil-de-propulsion': 'profil-de-propulsion',

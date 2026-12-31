@@ -89,7 +89,7 @@ const CATALOGUE = catalogueAvec({
   'tables.json': TABLES,
   'activities.json': [
     { type: 'activities', id: CHASSE_DE_VOYAGE, label: 'Chasse de voyage', contexts: ['voyage'], source, failExtenue: true, resolver: 'forage', fourrage: 'chasse',
-      when: { kind: 'hasItem', objet: { id: ARC } }, refus: { texte: 'Il faut un arc.' }, tests: [{ skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire' }] },
+      when: { kind: 'hasItem', objet: { id: ARC } }, refus: { texte: 'Il faut un arc.' }, test: { skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire' } },
     interludeDe(CHASSER, {}),
     interludeDe(BRACONNER, { when: { kind: 'presenceDuGuet' }, refus: { texte: REFUS } }, { terresGardees: { crans: 1, delit: 'mineur', delitNoble: 'grave', ronde: { id: RONDE } } }),
   ],

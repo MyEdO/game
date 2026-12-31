@@ -12,6 +12,7 @@
  * (`chercherLaContrebande`) et le lot illicite au lieu (`natureAuLieu`) passent par les mêmes devis, décisions et étapes.
  * Salzenmund 71 ; MyEdO/game#7473
  */
+import { entrepris } from './gardesDuTest';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { commerceDuLieu, lieuDuGroupe, marcheDuLieu, marcheEcrit } from './worldMap';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -353,23 +354,23 @@ export const GENRES_D_ETAPE = [
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    [LAND_GOSSIP_KIND]: (get, set, step, hero) => {
+    [LAND_GOSSIP_KIND]: entrepris((get, set, step, hero) => {
       if (!step.result?.success || !hero) return {};
       return { applique: entendreUneRumeurDePrix(get, set, { auteur: hero, porteur: vueDuMarche(get()).compagnieDuGroupe }, garanti(step.meta?.lieu, step.id, 'Lieu de la rumeur commerciale')) };
-    },
-    [MILIEU_SEARCH_KIND]: (get, set, step) => {
+    }),
+    [MILIEU_SEARCH_KIND]: entrepris((get, set, step) => {
       if (!step.result) return {};
       const lieu: IdDeLieu = garanti(step.meta?.lieu, step.id, 'lieu de la recherche');
       ecrireAuLieu(get, set, 'recherchesDuMilieu', lieu, () => dayIndex(get().gameTime));
       const st = get().landMarket;
       if (step.result.success && st) chainStep(get, () => ouvrirLeLot(get, set, { cible: 'milieu' }, t('lm.etalDuMilieu', { lieu: st.label })));
       return {};
-    },
-    [MILIEU_GOSSIP_KIND]: (get, set, step, hero) => {
+    }),
+    [MILIEU_GOSSIP_KIND]: entrepris((get, set, step, hero) => {
       if (!step.result?.success || !hero) return {};
       return { applique: entendreUneRumeurDePrix(get, set, { auteur: hero, porteur: vueDuMarche(get()).compagnieDuGroupe }, garanti(step.meta?.lieu, step.id, 'Lieu de la rumeur du milieu'), 'contrebande.json') };
-    },
-    [LAND_WINE_EVAL_KIND]: (get, set, step, actor) => {
+    }),
+    [LAND_WINE_EVAL_KIND]: entrepris((get, set, step, actor) => {
       if (!step.result) return {};
       const offreId = String(step.meta?.offreId ?? '');
       const offer = get().landMarket?.offers.find((o) => o.id === offreId);
@@ -377,7 +378,7 @@ export const TABLES = {
       const { success, sl } = step.result;
       const rang = wineEvalReveal(garanti(offer.qualiteSecreteDuVin, offreId, 'qualité secrète du vin'), success, sl);
       return { applique: jugerLeVin(get, set, offreId, garanti(actor, step.actorId, 'évaluation du vin'), rang, success) };
-    },
+    }),
     [LAND_SELL_BUYER_KIND]: (get, set, step) => {
       if (!step.result) return {};
       const lotId = String(step.meta?.lotId ?? '');
@@ -405,7 +406,7 @@ export const TABLES = {
     [LAND_BUY_CHOICE_KIND]: (get, set, step) => appliqueDuChoixDeNegoce(step, 'acheter',
       () => conclureLAchatALaHalle(get, set, achatDeLEtape(step), sansMarchander(porteurDuChoix(get(), step))),
       (meta) => marchandageDAchatALaHalle(get(), meta, get().catalogue)),
-    [LAND_BUY_BARGAIN_KIND]: (get, set, step) => {
+    [LAND_BUY_BARGAIN_KIND]: entrepris((get, set, step) => {
       if (!estJete(step.result)) return {};
       const a = achatDeLEtape(step);
       const issue = issueDAchatALaHalle(get(), step, get().catalogue);
@@ -413,8 +414,8 @@ export const TABLES = {
       const st = get().landMarket;
       if (st) set({ landMarket: { ...st, offers: st.offers.map((o) => (o.id === a.offreId ? { ...o, marchandage: { pct: issue.pct } } : o)) } });
       return { applique };
-    },
-    [LAND_SELL_BARGAIN_KIND]: (get, set, step) => {
+    }),
+    [LAND_SELL_BARGAIN_KIND]: entrepris((get, set, step) => {
       if (!estJete(step.result)) return {};
       if (step.chosen !== 'conclure') {
         poserLeRefus(get, set, venteDeLEtape(step).lotId);
@@ -424,7 +425,7 @@ export const TABLES = {
       const { issue, prixAu } = negoceDeVenteALaHalle(s, step, s.catalogue);
       const prix = appliqueDuMarchandageDeVente(issue, prixAu);
       return { applique: [...prix, ...conclureLaVenteALaHalle(get, set, venteDeLEtape(step), issue)] };
-    },
+    }),
     [LAND_SELL_CONCLUSION_KIND]: (get, set, step) => {
       if (step.chosen === 'renoncer') poserLeRefus(get, set, venteDeLEtape(step).lotId);
       return appliqueDuChoixDeNegoce(step, 'conclure',
@@ -432,7 +433,7 @@ export const TABLES = {
         (meta) => marchandageDeVenteALaHalle(get(), meta, porteurDuChoix(get(), step), get().catalogue),
         (meta) => charmeDeVenteALaHalle(get(), meta, get().catalogue));
     },
-    [LAND_SELL_CHARM_KIND]: (get, _set, step) => {
+    [LAND_SELL_CHARM_KIND]: entrepris((get, _set, step) => {
       if (!step.result) return {};
       const s = get();
       const { dr } = s.catalogue['contrebande.json'].charme;
@@ -440,7 +441,7 @@ export const TABLES = {
       const { aT, attackerName } = garanti(acheteur as OpposedFreeze | undefined, step.id, 'opposition figée de l’acheteur');
       const marchandeur = garanti(marchandeurDuGroupe(vueDuMarche(s).party, s.catalogue), step.id, 'marchandeur de la vente');
       return { insert: [marchandageDeVenteALaHalle(s, { ...transaction, opposed: oppositionDuMarchand(aT, attackerName, step.result.success ? dr : -dr) }, marchandeur, s.catalogue)] };
-    },
+    }),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   annonces: {
     [LAND_BUY_BARGAIN_KIND]: (s, step, cat: Catalogue) => decisionDAchatALaHalle(s, achatDeLEtape(step), issueDAchatALaHalle(s, step, cat), cat).applique,

@@ -371,7 +371,7 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
  *  l'objet du catalogue qu'elle instancie ; sa page, son dessin, sa nature (`sous`) et ses faits (`fait/<k>`), ceux
  *  de sa fiche au Compendium (`codexLookupById`) ; comment l'armure faite pour un autre lui va (`essaiPour`) ; puis, dans une partie, chacun de ses gestes
  *  (`gestesDeLObjet`), refusé avec sa raison : la porter ou l'ôter (et ce qui s'ôte avec elle), en ouvrir la visière, la tenir dans une main, l'utiliser, lancer le Sort qu'on y lit, y écrire un Sort, y verser une dose de poison, la nourrir chaque matin, libérer ce qu'elle retient, la ranger dans un
- *  contenant ou l'en sortir, la donner à un porteur à ses côtés, la poser au sol, à plusieurs exemplaires autant à la fois que `combien` le dit, l'évaluer, la détecter. */
+ *  contenant ou l'en sortir, choisir où l'arme se range hors des mains, la donner à un porteur à ses côtés, la poser au sol, à plusieurs exemplaires autant à la fois que `combien` le dit, l'évaluer, la détecter. */
 export function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur, ouverte: FicheOuverte, volets: ReadonlyMap<string, () => Entite>): Entite[] {
   if (ouverte.objet === undefined) return [];
   if (ouverte.objet.startsWith('bien/')) return dossierDeLaFiche(etat, f, ouverte.objet);
@@ -433,6 +433,7 @@ export function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: Fich
       g.lire && listeDObjet('lire', t('ecran.objet.lire'), g.lire, cat),
       g.ecrire && listeDObjet('ecrire', t('ecran.objet.ecrire'), g.ecrire, cat),
       g.ranger && listeDObjet('ranger', t('ecran.objet.ranger'), g.ranger, cat),
+      g.placer && listeDObjet('placer', t('ecran.objet.placer', { ou: g.placer.ou }), g.placer, cat),
       g.verser && listeDObjet('verser', t('ecran.objet.verser'), g.verser, cat),
       g.lier && listeDObjet('lier', t('ecran.objet.lier'), g.lier, cat),
       g.nourrir && boutonDeGeste('nourrir', t('ecran.objet.nourrir'), g.nourrir.geste, humanizeRefus(g.nourrir.refus, cat), g.nourrir.nourri),

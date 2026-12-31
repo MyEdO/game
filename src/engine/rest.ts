@@ -34,7 +34,6 @@ import {
   guerison,
   idsDuNoeud,
   maladieDeclaree,
-  regagnerLesCaracteristiques,
   dureJusquALaMort,
   sansEcheance,
   type Disease,
@@ -52,6 +51,7 @@ import {
   vivreLesMaladies,
   type CycleDeFiche,
 } from './cycleDesMaladies';
+import { regagnerLesCaracteristiques } from './pertesDeCaracteristique';
 import { dawnMinute, MINUTES_PER_DAY } from './clock';
 import { isDeprived } from './provisions';
 import { momentDeLaRecuperation } from './regimeDesBlessures';

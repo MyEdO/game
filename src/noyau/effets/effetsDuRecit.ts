@@ -1,4 +1,5 @@
 /** Les Effets du récit, du décor et des biens. */
+import { jouerFlowEntier } from './marche';
 import { retirerLeGabarit } from '../gabaritRetire';
 import { cleDeLaCible } from '../../engine/cibleDesignee';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -145,8 +146,9 @@ export const EFFETS_DU_RECIT: Pick<EffectHandlerMap, 'journal' | 'document' | 'r
     make: () => ({ type: 'endDialogue' }),
     refusDOuverture: (_e, s) => (s.dialogue ? null : { motif: 'aucunDialogue' }),
     apply: (_e, env) => {
-      if (env.get().dialogue) env.get().avancerLeTemps(TIME_COST.dialogue); // clôture d'une conversation ≈ dialogue min
+      if (!env.get().dialogue) return;
       env.set({ dialogue: null });
+      jouerFlowEntier(env.get().avancerLeTemps(TIME_COST.dialogue));
     },
   },
   setFlag: {

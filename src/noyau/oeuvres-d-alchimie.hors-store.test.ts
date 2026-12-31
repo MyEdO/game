@@ -110,6 +110,10 @@ describe('le prisme de pouvoir (VDM 21 l.148-166)', () => {
     for (let i = 0; i < 20 && testEtendu(banc.getState()); i++) tester(1);
     expect(ventsDominants(magieDuLieu(banc.getState(), banc.getState().party[0]))).toEqual(dominants);
     expect(poses(uid)).toHaveLength(2);
+    banc.getState().entrerDansLaScene(emptyScene('ailleurs', 6, 6));
+    expect(ventsDominants(magieDuLieu(banc.getState(), banc.getState().party[0]))).toBeUndefined();
+    banc.getState().quitterLaScene('lieu');
+    expect(ventsDominants(magieDuLieu(banc.getState(), banc.getState().party[0])), 'parti puis revenu').toEqual(dominants);
   });
 
   it('en mer, Kristine échange Feu contre Vie : sa Focalisation double au lieu de perdre 1 DR (l.796)', () => {

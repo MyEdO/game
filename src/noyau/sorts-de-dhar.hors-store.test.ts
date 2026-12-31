@@ -22,10 +22,10 @@ const CALME = { id: 'calme' };
 const INSTANT = { duration: { kind: 'instant' } };
 const surLaCible = (...ops: object[]) => feuilleDOps('target', ...ops);
 
-const CHARME = sortEnCombat('charme', surLaCible({ op: 'testDAgir', tests: [{ skill: CALME, difficulty: 'difficile' }], contre: 'auteur', echec: [{ op: 'condition', id: { id: 'surpris' } }] }));
-const LIEN = sortEnCombat('lien', surLaCible({ op: 'testDAgir', tests: [{ skill: CALME, difficulty: 'complexe' }], contre: 'lunLAutre', echec: [{ op: 'condition', id: { id: 'surpris' } }] }));
+const CHARME = sortEnCombat('charme', surLaCible({ op: 'testDAgir', test: { skill: CALME, difficulty: 'difficile' }, contre: 'auteur', echec: [{ op: 'condition', id: { id: 'surpris' } }] }));
+const LIEN = sortEnCombat('lien', surLaCible({ op: 'testDAgir', test: { skill: CALME, difficulty: 'complexe' }, contre: 'lunLAutre', echec: [{ op: 'condition', id: { id: 'surpris' } }] }));
 const TRAIT = sortEnCombat('trait', RIEN, { missile: true, damage: 6, ...INSTANT });
-const SOUS_LE_JOUG = { op: 'testDAgir', tests: [{ skill: CALME, difficulty: 'tresDifficile' }], echec: [{ op: 'loseTurn' }] };
+const SOUS_LE_JOUG = { op: 'testDAgir', test: { skill: CALME, difficulty: 'tresDifficile' }, echec: [{ op: 'loseTurn' }] };
 const JOUG = sortEnCombat('joug', surLaCible(SOUS_LE_JOUG));
 const DOMAINE_DU_JOUG = sortEnCombat('domaine-du-joug', feuilleDOps('caster', { op: 'zone', shape: 'disc', who: { kind: 'relation', who: 'target', is: 'adversaire' }, perRound: feuilleDOps('target', { ...SOUS_LE_JOUG, durationRounds: 1 }) }),
   { target: { kind: 'area', span: 'diameter', metres: 12 } });
@@ -84,7 +84,7 @@ describe('Le Test avant un acte hostile (TOS 28 l.13, l.190)', () => {
   it('contre l’auteur : son porteur seul se teste, contre lui seul', () => {
     const { banc, acteur } = ouvrir({}, [combattantDeTest({ id: 'tiers', label: 'Tiers', camp: 'groupe', pos: { x: 6, y: 9 } })]);
     incanterEnCombat(banc, CHARME);
-    const contre = (de: string, vers: string) => testAvantLHostilite(acteur(de), acteur(vers))?.tests[0].difficulty;
+    const contre = (de: string, vers: string) => testAvantLHostilite(acteur(de), acteur(vers))?.test.difficulty;
     expect([contre('cible', 'lanceur'), contre('cible', 'tiers'), contre('lanceur', 'cible')]).toEqual(['difficile', undefined, undefined]);
     expect(nuire(banc, 99)).toEqual([[], true]);
   });

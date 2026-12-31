@@ -71,12 +71,11 @@ import { boireLEauDuBord } from '../../engine/provisions';
 import { aUneDuree } from '../../engine/dureeDesEtats';
 import { conditionCtxDe } from '../bourseFlow';
 import { obeitALaBarre } from '../../engine/shipCritical';
-import { jouerFlowEntier, MAIN_RENDUE } from '../effets/marche';
-import { runFlow } from '../effets/effets';
-import { comptePorteursDeSuite, cloturer } from '../effets/suites';
+import { cloturer, confierLaSuite, jouerLesClotures } from '../effets/suites';
 import { walkConditionLeaves } from '../../engine/flowCore';
 import { DIFFICULTE_PAR_DEFAUT } from '../../engine/types';
-import type { PendingCascade, CascadeStep } from '../pendings/cascade';
+import type { CascadeStep } from '../pendings/cascade';
+import type { Cloture } from '../pendings/cloture';
 import type { CascadeStepMeta } from '../pendings/etape';
 import type { Get, Set } from '../flowTypes';
 import type { CampaignVessel, Jeu } from '../etat';
@@ -248,7 +247,7 @@ export function construireLaProgressionDuJour(get: Get, set: Set, proposerLeTrav
  *  = aucun navire en état, ou un Détroit qu'il ne remonte pas (`JOURS_DE_MER_INESTIMABLES`) : l'appelant le joue au jour le jour. */
 export function startFastVoyage(
   get: Get, set: Set, routeId: string, fromPlaceId: IdDeLieu, toPlaceId: IdDeLieu,
-  route: Pick<MapRoute, 'km' | 'seaHeading' | 'voie'>, opts: { pace?: number; cadence?: VoyageCadence } = {},
+  route: Pick<MapRoute, 'id' | 'km' | 'seaHeading' | 'voie'>, opts: { pace?: number; cadence?: VoyageCadence } = {},
 ): boolean {
   const plan = buildSeaPlan(get, routeId, fromPlaceId, toPlaceId, route, opts);
   if (!plan) return false;
@@ -556,16 +555,17 @@ export function continueSeaDayAfterCascade(get: Get, set: Set): void {
   if (aCoule(get())) return beginShipwreck(get, set);
 
   // MDG 79 l.65, l.69
-  const avant = comptePorteursDeSuite(get());
   const vesselDuSoir = get().vessel;
   const infestation = vesselDuSoir?.infestation;
   if (vesselDuSoir && infestation?.assaillie) {
     const { assaillie: _jouee, ...sansMarqueur } = infestation;
     set({ vessel: { ...vesselDuSoir, infestation: sansMarqueur } });
-    if (infestation.surDRNegatif) jouerFlowEntier(runFlow(get, set, infestation.surDRNegatif, infestation.label));
   }
-  if (infestation) jouerFlowEntier(runFlow(get, set, infestation.chaqueNuit, infestation.label));
-  cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'passerLaNuitEnMer' }]);
+  const nuitDeLInfestation = infestation && [...(infestation.assaillie && infestation.surDRNegatif ? [infestation.surDRNegatif] : []), infestation.chaqueNuit];
+  jouerLesClotures(get, set, [
+    ...(nuitDeLInfestation ?? []).map((flow) => ({ verbe: 'reprendreFlow', flow, label: infestation?.label }) as const),
+    { verbe: 'passerLaNuitEnMer' },
+  ]);
 }
 
 /** La nuit en mer, une fois l'infestation repue : l'eau et les vivres du bord, puis les maladies embarquées. MDG 75 l.8-33, MDG 76 l.3-16 */
@@ -776,10 +776,8 @@ export function trancherLaRelache(get: Get, set: Set, allow: boolean): void {
       id: 'merDesertion', kind: 'merDesertion', worldOwner: true, label: t('sv.desertionSous', { seuil: des.chacunSous }), unite: t('sv.deserteurs'), ...des,
     }), 'merDesertion', 'dés de la désertion'), t('sv.desertion'));
     if (resolue) { finalizePortArrivalTo(get, set, p.to, true, p.route); return; } // résolue sur place (I) : l'applier a joué la désertion → accoster maintenant
-    // Fenêtre ouverte (M/V), ou pilote arrêté sur un choix : la clôture du slot finalise l'accostage
-    // (`dispatchCascadeDone` → `finalizePortArrival`). Interrompu par la défaite : aucun slot, rien à enchaîner.
-    const casc = get().pendingCascade;
-    if (casc) set({ pendingCascade: { ...casc, portArrival: { toPlaceId: p.to.id, allow: true, ...(p.route === undefined ? {} : { route: p.route }) } } });
+    // Interrompu par la défaite : aucun slot, rien à enchaîner.
+    if (get().pendingCascade) confierLaSuite(set, [{ verbe: 'finirLAccostage', toPlaceId: p.to.id, allow: true, ...(p.route === undefined ? {} : { route: p.route }) }]);
     return;
   }
   finalizePortArrivalTo(get, set, p.to, allow, p.route);
@@ -793,8 +791,10 @@ export function finalizePortArrivalTo(get: Get, set: Set, to: MapPlace, allow: b
   if (accostage.length) log(get, set, accostage);
   if (get().vessel && portDuLieu(to, conditionCtxDe(get()))) {
     const resolue = ouvrirLEtape(get, set, calculDeLHumeur(get, EVENEMENT_DE_PORT, { relache: allow }), t('step.seaPortEvent'));
-    const casc = get().pendingCascade;
-    if (!resolue && casc) { set({ pendingCascade: { ...casc, portArrival: { toPlaceId: to.id, allow, evenementTire: true, ...(route === undefined ? {} : { route }) } } }); return; }
+    if (!resolue && get().pendingCascade) {
+      confierLaSuite(set, [{ verbe: 'finirLAccostage', toPlaceId: to.id, allow, evenementTire: true, ...(route === undefined ? {} : { route }) }]);
+      return;
+    }
   }
   arriverAuPort(get, set, to, route);
 }
@@ -804,9 +804,8 @@ export function finalizePortArrivalTo(get: Get, set: Set, to: MapPlace, allow: b
 const arriverAuPort = (get: Get, set: Set, to: MapPlace, route: string | undefined): void =>
   (route === undefined ? arriverAuLieu(get, set, to) : arriverAuTerme(get, set, to, route));
 
-/** Clôture d'une cascade `portArrival` (désertion à la relâche surfacée, #387) : résout le lieu par id
- *  puis finalise l'accostage. Appelée par `dispatchCascadeDone` — `pendingCascade` est DÉJÀ null. */
-export function finalizePortArrival(get: Get, set: Set, arrival: NonNullable<PendingCascade['portArrival']>): void {
+/** La fin de l'accostage confiée à la séquence qui l'a fait attendre : la désertion à la relâche, ou le tirage de l'événement de port. MDG 79 l.50, l.164 */
+export function finirLAccostage(get: Get, set: Set, arrival: Extract<Cloture, { verbe: 'finirLAccostage' }>): void {
   const to = placeById(get().worldMap as WorldMap, arrival.toPlaceId);
   if (!to) return;
   if (arrival.evenementTire) arriverAuPort(get, set, to, arrival.route);

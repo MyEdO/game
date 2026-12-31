@@ -1,4 +1,5 @@
 /** Les gestes que l’actif peut offrir et ce qui les retient. */
+import { placeVisee } from './placeVisee';
 import { regleDElanJoue } from '../engine/elan';
 import { campOf } from '../engine/relations';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -82,9 +83,7 @@ import { combatAdvantageSkills, elanAuPlafond } from '../engine/skillCombatApps'
 import { STANCE_BLOCK } from './combat/defense';
 import { voileDuLieu } from './meteoDuLieu';
 import type { VoileDeVue } from './monde/lineOfSight';
-import { placeAPrendre } from './stationABord';
 import { corpsQuiPorte, segmentJoue, dirigeLibrement, mountOf } from './mount';
-import { inBattleId } from './monde/combatants';
 import {
   cibleImposee,
   refusActionDepensee,
@@ -106,7 +105,7 @@ import {
 } from './refusDuTour';
 import { refusDeSaut, sautsDuTour } from './saut';
 import { actionDePlusOfferte, refusDAcheterUneAction } from './endTurnGuard';
-import { posteDeLaBataille, shipOfCrew, stationTenue, pieceADesamorcer, rechargeDuTour, objetsUtilisables } from './monde/shipPostes';
+import { shipOfCrew, stationTenue, pieceADesamorcer, rechargeDuTour, objetsUtilisables } from './monde/shipPostes';
 import { chanteurDuNavire, quartChante } from './shipCrew';
 import { type Weapon } from '../engine/types';
 import { pushSlot } from './siegePush';
@@ -274,16 +273,6 @@ export const et =
     }
     return ok;
   };
-
-/** La place que vise la case de `ctx`, station d'un véhicule ou pièce qui nomme la sienne (`placeAPrendre`). EW 16 l.11-15, l.31 */
-export function placeVisee(ctx: ActionCtx): ReturnType<typeof placeAPrendre> | undefined {
-  const cat = catalogueDu(ctx);
-  const { posteUid, shipId, stationId } = ctx.args ?? {};
-  const piece = posteUid === undefined ? undefined : posteDeLaBataille(posteUid, ctx.battle.combatants);
-  const vehicule = piece?.porteur ?? inBattleId(ctx.battle, shipId);
-  const station = entreeDe('stations', piece ? piece.poste.station?.id : stationId, cat);
-  return vehicule && station && placeAPrendre({ possessions: ctx.state?.possessions ?? [] }, ctx.battle, ctx.scene, ctx.active, { vehicule, station }, cat, piece?.poste);
-}
 
 /** Les PRÉDICATS d'offre du registre, par id (`gate` de `actions.json`). */
 export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> = {

@@ -1,4 +1,6 @@
 /** Les conditions d’un flux : comparer, compter, juger. */
+import { isOutOfAction } from './poseDesEtats';
+import type { Cuvee } from './brassage';
 import { factureDe } from './qualities/craftEconomy';
 import { casierPorte, rangDeGravite } from './justice';
 import { contactPorte, contactPresent, memeContact, type Contact } from './contacts';
@@ -61,7 +63,7 @@ import {
   niveauPour,
   ravitaillementDuLieu,
   structuresVacantes,
-  estUneAgglomeration,
+  tailleEcrite,
 } from './croissances';
 import { faveursDe } from './favor';
 import { intrigueRepond } from './intrigues';
@@ -91,7 +93,7 @@ export type ActorRef = 'target' | 'caster' | 'victime';
 /** Donnée numérique d'un acteur (`size` = ordinal de Taille SIZE_ORDER, lu contre un littéral ; `cranDeTaille` = cran
  *  de Taille sur l'échelle du cœur, lu contre le cran d'un autre acteur ; `advantage` = Avantage ; `blessuresRecues` =
  *  les Blessures qu'il reçoit de la touche courante, LDB 51 l.17). */
-export type ActorField = 'woundsCurrent' | 'woundsMax' | 'altitude' | 'size' | 'cranDeTaille' | 'advantage' | 'blessuresRecues' | 'armureDuCorps' | 'armureDeMetal' | 'enCourse' | 'meilleureArme' | 'armesAPoudre' | 'piecesEnEtat' | 'allonge' | 'joursSansManger' | 'initiativeDeCombat' | 'age' | 'blessuresCritiques' | 'destin' | 'mouvement' | 'altitudeEnPieds' | 'excesDeProfondeur' | 'mats' | 'chance' | 'focalisation' | 'minutesDepuisCorruption' | 'heuresDepuisLaMort' | 'corruption' | 'peche' | 'echelonDeStatut';
+export type ActorField = 'woundsCurrent' | 'woundsMax' | 'altitude' | 'size' | 'cranDeTaille' | 'advantage' | 'blessuresRecues' | 'armureDuCorps' | 'armureDeLaTete' | 'armureTouchee' | 'armureDeLObjet' | 'armureDeMetal' | 'enCourse' | 'meilleureArme' | 'armesAPoudre' | 'piecesEnEtat' | 'allonge' | 'joursSansManger' | 'initiativeDeCombat' | 'age' | 'blessuresCritiques' | 'destin' | 'mouvement' | 'altitudeEnPieds' | 'excesDeProfondeur' | 'mats' | 'chance' | 'focalisation' | 'minutesDepuisCorruption' | 'heuresDepuisLaMort' | 'corruption' | 'peche' | 'echelonDeStatut';
 /** Référence à UNE Caractéristique EFFECTIVE d'un acteur (`bonus:true` → son Bonus). Toutes les
  *  Caractéristiques sont exposées (pas de champ ad hoc) — lues par les seuils relatifs, ex. Voie d'eau
  *  « coule à Endurance » ⇔ `{who:'target', characteristic:'endurance'}` (MDG 59-70). */
@@ -116,6 +118,8 @@ export interface ActorView {
   armes?: string[];
   /** Les objets de l'acteur (`Combatant.items`), lus par `has what:'possession'` et par `hasItem` sous `provenance`. HEPG 40 l.5 ; EDOC 104 l.102 */
   objets?: Combatant['items'];
+  /** Ceux qu'il porte ou tient (`isHeld`), lus par `has what:'possession'` sous `porte`. VDM 37 l.22 */
+  objetsPortes?: Combatant['items'];
   /** Objets dont un effet agit sur l'acteur (`effetsAgissants`), lus par `has what:'objet'`. Absent : aucun. ZI 47 l.237 */
   objetsAgissants?: string[];
   /** Les Sorts connus (`sortsConnus`), lus par `has`. VDM 39 l.150 ; EDOC 104 l.102 */
@@ -124,6 +128,8 @@ export interface ActorView {
   effetsDurables?: { effet: string; surLeSort?: string; localisation?: HitLocation; groupe?: string }[];
   /** Séquelles durables de l'acteur (`Combatant.traumas`), lues par `has what:'sequelle'`. HEPG 45 l.55 */
   sequelles?: string[];
+  /** Maladies que porte l'acteur, incubation comprise, guéries exclues, lues par `has what:'maladie'`. VDM 75 l.431 */
+  maladies?: string[];
   conditions: Record<string, number>;
   /** États PSYCHOLOGIQUES actifs portés (`psychState` — types dont l'affliction n'est pas résistée) —
    *  lus par `has what:'psych'` (gate « porteur en Frénésie » du Contrôle de la Frénésie, LDB 10). */
@@ -167,6 +173,10 @@ export interface ActorView {
   possede?: (ref: RefDesignee) => boolean;
   /** Points d'Armure PORTÉE au corps (`sourcesDArmureA`, hors Armure de Trait). LDB 63 l.13 */
   armureDuCorps?: number;
+  /** Points d'Armure PORTÉE à la tête. VDM 78 l.62 */
+  armureDeLaTete?: number;
+  /** Points d'Armure PORTÉE à la Localisation `loc`, ou de la seule pièce `uid`, lus aux champs `armureTouchee` et `armureDeLObjet`. VDM 78 l.44, l.76 */
+  armureA?: (loc: HitLocation, uid?: string) => number;
   /** Points d'Armure PORTÉE de métal, toutes Localisations (`sourcesDArmureA`). VDM 33 l.165 */
   armureDeMetal?: number;
   /** 1 si l'acteur court encore de son dernier Tour (`Combatant.aCouru`), 0 sinon. LDB 49 l.45 */
@@ -254,14 +264,18 @@ export interface FaitsDuLieu {
   readonly eclairagesDuDecor: (id: string) => readonly NonNullable<FaitsDuLieu['eclairage']>[];
   /** Aucun intérieur ne l'abrite du ciel. */
   readonly pleinAir: boolean;
+  /** Une vapeur baigne sa case, ou la brume le lieu. VDM 49 l.22 */
+  readonly dansLaBrume: boolean;
   /** Aucun des siens n'est avec lui : debout dans la rencontre en combat, vivant à sa place hors combat. LDB 19 l.155 ; EDOC 084 l.174-176 */
   readonly seul: boolean;
   /** Le navire de campagne calcule l'Humeur de Manann. MDG 50 l.55 */
   readonly calculDHumeur: boolean;
   /** Les milieux du site (`milieux.json`). */
   readonly milieux: readonly string[];
-  /** Les phénomènes de la magie du lieu (`arcane-phenomena.json`), et ceux des lieux à `kmALaRonde` de lui. HEPG 47 l.228 ; Lustria 53 l.136 */
-  readonly phenomenes: (kmALaRonde?: Extract<Condition, { kind: 'phenomene' }>['kmALaRonde']) => readonly string[];
+  /** Les phénomènes de la magie du lieu (`arcane-phenomena.json`), et ceux des lieux à `kmALaRonde` de lui ; `enJeu` : les seuls que le jeu y a posés. HEPG 47 l.228 ; Lustria 53 l.136 */
+  readonly phenomenes: (kmALaRonde?: Extract<Condition, { kind: 'phenomene' }>['kmALaRonde'], enJeu?: true) => readonly string[];
+  /** Le palier de Saturation que déclare le lieu (`arcane-phenomena.json`). VDM 12 l.284 */
+  readonly saturation: string | undefined;
   readonly enEspaceClos: boolean;
   /** Un adversaire vivant est dans sa Ligne de Vue ; aucun ne le voit, d'un au moins ; il est Engagé. */
   readonly foeInLoS: boolean;
@@ -291,6 +305,8 @@ export interface ConditionCtx {
   devoirs?: Readonly<Record<string, true>>;
   /** La gravure inachevée du Flow, lue par la Condition `ouvrageSansDefaut`. DPG 33 l.49 */
   ouvrage?: { defaut?: true };
+  /** La cuvée que brasse le Flow, lue par la Condition `brassageSansAtelier`. VDM 75 l.282 */
+  cuvee?: Pick<Cuvee, 'sansAtelier'>;
   /** La compagnie pour les Conditions qui la déclarent (MyEdO/game#5251), et les lieux que ses rumeurs lui font connaître,
    *  lus par son brouillard (`visiblePlaces`). MyEdO/game#7128 */
   compagnie?: { porteurs: NonNullable<ConditionCtx['party']>; bourse: Purse; lieuxDits: readonly IdDeLieu[] };
@@ -483,6 +499,8 @@ function lireLeSujet(sel: CompareSubject, ctx: ConditionCtx): number | undefined
     const autre = sel.who === 'caster' ? ctx.target : ctx.caster;
     return a.statut && autre?.statut && ecartDeStatuts(sel.ecart, a.statut(autre.groups), autre.statut(a.groups));
   }
+  if (sel.field === 'armureTouchee') return ctx.location && a.armureA?.(ctx.location);
+  if (sel.field === 'armureDeLObjet') return ctx.location && ctx.source?.exemplaire !== undefined ? a.armureA?.(ctx.location, ctx.source.exemplaire) : undefined;
   if (sel.field === 'minutesDepuisCorruption') return a.derniereCorruption === undefined ? undefined : ctx.gameTime - a.derniereCorruption;
   if (sel.field === 'heuresDepuisLaMort') return a.mortA === undefined ? undefined : Math.max(0, ctx.gameTime - a.mortA) / 60;
   return a[sel.field];
@@ -512,7 +530,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'always': return true;
     case 'flag':
       return flagTerms(cond.expr).every((t) => (t.negated ? !ctx.flags[t.flag] : !!ctx.flags[t.flag]));
-    case 'time': return dansLeCreneau(ctx.gameTime, cond.window);
+    case 'time': return dansLeCreneau(ctx.gameTime, cond.window, cat);
     case 'hasItem': {
       const need = Math.max(1, cond.count ?? 1);
       const id = cond.objet?.id;
@@ -523,7 +541,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const { facture, natureDObjet: nature } = cond;
       const retenus = facture === undefined && nature === undefined ? couvrants
         : couvrants.map((p) => ({ items: p.items?.filter((i) => (facture === undefined || factureDe(i, cat) === facture) && (nature === undefined || deLaNatureVisee(i, nature, cat))) }));
-      return unitesDuTrapping(retenus, id) >= need;
+      return unitesDuTrapping(retenus, id, cat) >= need;
     }
     case 'money': {
       const bourse = cond.portee === 'compagnie' ? ctx.compagnie?.bourse : ctx.money;
@@ -630,6 +648,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'penitenceAFaire': return matchParty(ctx, 'any', (m) => penitenceAFaire(m, ctx.gameTime, cat));
     case 'intrigue': return !!ctx.monde && intrigueRepond(ctx.monde.intrigues, cond, { maintenant: ctx.gameTime, contexte: ctx.monde.enInterlude ? 'interlude' : 'jeu' }, ctx.monde.cat);
     case 'devoirDIntermede': return (ctx.party ?? []).some((m) => m.id !== undefined && !m.dead && ctx.devoirs?.[m.id] === true);
+    case 'brassageSansAtelier': return ctx.cuvee?.sansAtelier === true;
     case 'ouvrageSansDefaut': return ctx.ouvrage !== undefined && !ctx.ouvrage.defaut;
     case 'blocus': {
       const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);
@@ -652,7 +671,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     }
     case 'agglomeration': {
       const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);
-      return !!lieu && estUneAgglomeration(lieu);
+      return !!lieu && (tailleEcrite(lieu) ?? 0) >= (cond.tailleMin ?? 1) && !cond.saufLieux?.includes(lieu.id);
     }
     case 'grief': {
       const detenteurs = ctx.monde?.detenteursDuGrief(cond.lese.id) ?? [];
@@ -683,7 +702,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       if (lhs == null || rhs == null) return false; // acteur absent → false
       return applyCompareOp(lhs, cond.op, rhs);
     }
-    case 'interlocuteur': return cond.cibleDuSort !== undefined ? cond.cibleDuSort === ctx.interlocuteur?.id : !!ctx.interlocuteur && (cond.groupes ?? []).some((g) => groupMatch(g, ctx.interlocuteur!.groups, cat));
+    case 'interlocuteur': return cond.echelon !== undefined ? cond.echelon === ctx.interlocuteur?.statut?.tier : cond.cibleDuSort !== undefined ? cond.cibleDuSort === ctx.interlocuteur?.id : !!ctx.interlocuteur && (cond.groupes ?? []).some((g) => groupMatch(g, ctx.interlocuteur!.groups, cat));
     case 'ecartAvecLInterlocuteur': {
       const testeur = ctx.target?.statut;
       const autre = ctx.interlocuteur?.statut;
@@ -701,6 +720,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       return seuil != null && applyCompareOp(dr, cond.op, seuil);
     }
     case 'maladresse': return ctx.issue?.maladresse === true;
+    case 'double': return ctx.issue?.double === true;
     case 'incantationCritique': return ctx.incantationCritique === true;
     case 'touches': return applyCompareOp(ctx.touches ?? 0, cond.op, cond.value);
     case 'location': return ctx.location != null && ctx.location === cond.is;
@@ -731,10 +751,14 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       return cond.est.some((t) => t === terrain);
     }
     case 'pleinAir': return !!faitLu(ctx, cond.kind, 'pleinAir');
+    case 'dansLaBrume': return !!faitLu(ctx, cond.kind, 'dansLaBrume');
     case 'seul': return !!faitLu(ctx, cond.kind, 'seul');
     case 'calculDHumeur': return !!faitLu(ctx, cond.kind, 'calculDHumeur');
     case 'milieu': return trouveDans(faitLu(ctx, cond.kind, 'milieux') ?? [], cond.est, cat);
-    case 'phenomene': return cond.est.some((id) => faitLu(ctx, cond.kind, 'phenomenes')?.(cond.kmALaRonde).includes(id));
+    case 'phenomene': {
+      const palier = faitLu(ctx, cond.kind, 'saturation');
+      return !!cond.saturation?.some((id) => id === palier) || !!cond.est?.some((id) => faitLu(ctx, cond.kind, 'phenomenes')?.(cond.kmALaRonde, cond.enJeu).includes(id));
+    }
     case 'aBougeOuAgi': return !!ctx.aBougeOuAgi;
     case 'elanEnJeu': return !!ctx.elanEnJeu;
     case 'parCeSort': {
@@ -796,12 +820,13 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       if (cond.what === 'talent') return a.talents.some((t) => refCouvre(cond.ref, t));
       if (cond.what === 'psych') return (a.psych ?? []).includes(cond.ref.id);
       if (cond.what === 'immunity') return (a.immunities ?? []).includes(cond.ref.id);
-      if (cond.what === 'possession') return (a.objets ?? []).some((i) => i.trappingId === cond.ref.id && !i.destroyed);
+      if (cond.what === 'possession') return ((cond.porte ? a.objetsPortes : a.objets) ?? []).some((i) => i.trappingId === cond.ref.id && !i.destroyed);
       if (cond.what === 'arme') return (a.armes ?? []).includes(cond.ref.id);
       if (cond.what === 'skill') return a.possede?.(cond.ref) === true;
       if (cond.what === 'sort') return (a.sorts ?? []).includes(cond.ref.id);
       if (cond.what === 'objet') return (a.objetsAgissants ?? []).includes(cond.ref.id);
       if (cond.what === 'sequelle') return (a.sequelles ?? []).includes(cond.ref.id);
+      if (cond.what === 'maladie') return (a.maladies ?? []).includes(cond.ref.id);
       if (cond.what === 'effet') return (a.effetsDurables ?? []).some((e) => e.effet === cond.effet && (!cond.surLeSort || e.surLeSort === cond.surLeSort.id) && (!cond.localisation || e.localisation === cond.localisation) && (!cond.groupe || e.groupe === cond.groupe.id));
       return a.traits.includes(cond.ref.id);
     }
@@ -849,7 +874,12 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       if (who) return !!pnj && (sort ? isSpellActive(sort.id, undefined, [pnj], [], cat) : id !== undefined && effetAgit(pnj, id, surLeSort?.id));
       return matchParty(ctx, 'any', (m) => (sort ? isSpellActive(sort.id, undefined, [m], [], cat) : id !== undefined && effetAgit(m, id, surLeSort?.id)));
     }
-    case 'talent': return matchParty(cond.portee === 'compagnie' ? { ...ctx, party: ctx.compagnie?.porteurs } : ctx, cond.who ?? 'any', (m) => (m.talents ?? []).some((t) => refCouvre({ id: cond.id, spec: cond.spec }, { id: t.talentId, spec: t.spec }) && (t.times ?? 1) >= (cond.rang ?? 1)));
+    case 'talent': {
+      const cadre = cond.portee === 'compagnie' ? { ...ctx, party: ctx.compagnie?.porteurs } : ctx;
+      const porte = (m: MembreDuGroupe): boolean => (m.talents ?? []).some((t) => refCouvre({ id: cond.id, spec: cond.spec }, { id: t.talentId, spec: t.spec }) && (t.times ?? 1) >= (cond.rang ?? 1));
+      if (cond.count === undefined) return matchParty(cadre, cond.who ?? 'any', porte);
+      return (cadre.party ?? []).filter((m) => m.id !== ctx.caster?.id && !m.dead && !isOutOfAction(m, cat) && porte(m)).length >= cond.count;
+    }
     case 'sorts': return matchParty(ctx, cond.who ?? 'any', (m) => (cond.domain ? domainSpellsKnown({ ...m, spells: m.spells?.filter((id) => !cond.hors?.some((x) => x === id)) }, cond.domain.id, cat) : (m.spells ?? []).filter((id) => cond.spells?.some((x) => x === id)).length) >= cond.min);
     case 'species': return matchParty(ctx, cond.who ?? 'any', (m) => m.species === cond.id);
     case 'race': return matchParty(ctx, cond.who ?? 'any', (m) => entreeDe('species', m.species, cat)?.refChar.id === cond.id);

@@ -124,6 +124,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import type { PlayerText } from '../i18n/playerText';
 import { entreeDeCompte, entreeDeDonnee, entreeDeRefus, entreeDeSansObjet, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
 import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
+import { entrepris } from './gardesDuTest';
 
 /** Une offre d'achat générée à l'escale (MDG 81 l.14-26) — Enc disponible + prix de base NOTÉ (le Vin fige son 3d10). */
 export interface PortOffer {
@@ -907,7 +908,7 @@ export const TABLES = {
     [PORT_BUY_CHOICE_KIND]: (get, set, step) => appliqueDuChoixDeNegoce(step, 'acheter',
       () => conclureLAchatAuPort(get, set, achatDeLEtape(step), sansMarchander(porteurDuChoix(get(), step))),
       (meta) => marchandageDAchatAuPort(get(), meta)),
-    [PORT_BUY_BARGAIN_KIND]: (get, set, step) => {
+    [PORT_BUY_BARGAIN_KIND]: entrepris((get, set, step) => {
       if (!estJete(step.result)) return {};
       const a = achatDeLEtape(step);
       const issue = issueDAchatAuPort(get(), step);
@@ -915,13 +916,13 @@ export const TABLES = {
       const st = get().port;
       if (st) set({ port: { ...st, offers: st.offers.map((o) => (o.cargoId === a.cargoId ? { ...o, marchandage: { pct: issue.pct } } : o)) } });
       return { applique };
-    },
-    [PORT_SELL_BARGAIN_KIND]: (get, set, step) => {
+    }),
+    [PORT_SELL_BARGAIN_KIND]: entrepris((get, set, step) => {
       if (!estJete(step.result) || step.chosen !== 'conclure') return {};
       const issue = issueDeVenteAuPort(get(), step);
       const prix = appliqueDuMarchandageDeVente(issue, prixDuMarchandageDeVenteAuPort(get(), step));
       return { applique: [...prix, ...conclureLaVenteAuPort(get, set, venteDeLEtape(step), issue)] };
-    },
+    }),
     [PORT_SELL_CONCLUSION_KIND]: (get, set, step) => appliqueDuChoixDeNegoce(step, 'conclure',
       () => conclureLaVenteAuPort(get, set, venteDeLEtape(step), issueFigee(step)),
       (meta) => marchandageDeVenteAuPort(get(), meta, porteurDuChoix(get(), step))),
@@ -948,14 +949,14 @@ export const TABLES = {
       }
       return {};
     },
-    [PORT_SELL_GOSSIP_KIND]: (get, set, step) => {
+    [PORT_SELL_GOSSIP_KIND]: entrepris((get, set, step) => {
       if (!step.result) return {};
       const lotId = String(step.meta?.lotId ?? '');
       const cale = lotALaCale(get(), lotId);
       if (!cale) return {};
       if (step.result.success) chainStep(get, () => openPortSellBuyerStep(get, set, lotId, cale.lot.enc, false, 1));
       return {};
-    },
+    }),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   annonces: {
     [PORT_BUY_BARGAIN_KIND]: (s, step) => decisionDAchatAuPort(s, achatDeLEtape(step), issueDAchatAuPort(s, step)).applique,

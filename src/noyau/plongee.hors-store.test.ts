@@ -2,6 +2,9 @@
  * Un véhicule sous la surface, sans code qui le nomme : plonger, avancer, remonter, qui l'atteint, sa coque sous la pression, sa
  * traversée par pas de dix minutes. DPG 30 l.107-119 ; MDG 69 l.15 ; MDG 82 l.17 ; #7491
  */
+import { libelleDAltitude } from '../hote/etatsEnPuces';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import { applyOps } from '../engine/ops';
 import { personnagesDeScene } from './monde/acteurDeScene';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -18,7 +21,6 @@ import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { avecLeCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import { bord } from '../hote/bord';
-import { libelleDAltitude } from '../hote/enTeteDeLaFiche';
 import { fixtureText } from '../i18n/fixtureText';
 import { garanti } from '../lib/garanti';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -26,7 +28,7 @@ import { offresDeLActif } from './verbesDeLaBarre';
 import { planEnMer } from './aubeDeVoyage.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
-import { avanceEtapeCascade, avanceJusquAuGenre, draineCascade } from './cascade.testkit';
+import { avanceEtapeCascade, avanceJusquAuGenre, draineCascade, draineEtapes } from './cascade.testkit';
 import { humanizeRefus } from './codex/refus';
 import { applyLeafOps } from './effets/ops';
 import { attackPlan } from './combat/resolution';
@@ -352,6 +354,18 @@ describe('en mer, par pas de dix minutes (DPG 30 l.107-119)', () => {
     appareiller();
     plongerEnMer(['plonger', 'plonger', 'remonter'], 96);
     expect([heure(), trajet().wounds.current, get().vessel!.wounds?.current]).toEqual([20, 270, 270]);
+  });
+
+  /** MUTATION : `entrepris` ôté de `limiteALaBarre` ou de `limiteALaMachine` (`plongee.ts`) : rouge. */
+  it.each([[[1, 1], 1], [[98, 1], 0], [[1, 98], 0]] as const)('aux Vapeurs, chaque Test de l’équipage passe son Calme, aux dés %j : %i offre de remonter (VDM 75 l.211)', (calmes, offres) => {
+    appareiller();
+    for (const h of get().party) applyOps(h, [{ op: 'testDAgir', test: { skill: { id: 'calme' }, difficulty: 'accessible' }, avantUnTest: { sauf: ['calme'] } } as unknown as GameOp], { idNeuf: idsDeTest, auteurId: null });
+    get().plongerEnMer();
+    const choix = ['plonger', 'plonger'];
+    const des = [...calmes];
+    const jouees = draineEtapes(get, 60, (e) => (e.target == null ? undefined : e.teste?.skill?.id === 'calme' ? des.shift() ?? 1 : 1), (e) => (e.kind === 'plongeeEnMer' ? choix.shift() ?? 'remonter' : e.kind === 'choixDeRemonter' ? 'rester' : undefined));
+    expect(jouees.filter((e) => e.teste?.skill?.id === 'calme').length).toBe(calmes[0] === 98 ? 1 : 2);
+    expect(jouees.filter((e) => e.kind === 'choixDeRemonter')).toHaveLength(offres);
   });
 
   it('relue au milieu, la plongée reprend où elle en était', () => {

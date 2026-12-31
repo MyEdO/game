@@ -1,4 +1,8 @@
 /** Les conditions du Codex en mots. */
+import { findSaturationLevelById } from '../../../data/schemas/catalogue/arcanePhenomena';
+import { LIBELLES_DE_TAILLE } from '../../../data/schemas/defs-scenes/worldmap';
+import { dataLabel } from '../../../data/schemas/dataLabel';
+import type { CreneauHoraire } from '../../../engine/clock';
 import { type Echelle, estContinue, sceneMetresPerTile } from '../../../geometry/grid';
 import type { PlayerText } from '../../../i18n/playerText';
 import { pluriel, t } from '../../../i18n';
@@ -26,7 +30,7 @@ import type { RefDeLieuEcrite } from '../../../data/schemas/grammaire/lieu';
 import type { EtatDeclare } from '../../../data/schemas/defs-scenes/formes-d-etat';
 import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 import { libelleDEtat } from '../libellesNarratifs';
-import { formatMoney, fromBrass, libelleDuStatut } from '../../../engine/money';
+import { formatMoney, fromBrass, libelleDuStatut, libelleDEchelon } from '../../../engine/money';
 import { seuilDuPalier } from '../../../engine/paliersDeTest';
 import { getTestPolicy } from '../../../engine/testPolicy';
 import { assertNever, humanizeFormula, nombreEtParDR, plural } from './nombres';
@@ -99,11 +103,13 @@ function comparePhrase(c: Extract<Condition, { kind: 'compare' }>, neg: boolean,
 }
 
 /** Fenêtre horaire lisible (« entre 06:00 et 18:00 »). */
-export function timePhrase(w: { afterHour?: number; afterMinute?: number; beforeHour?: number; beforeMinute?: number }): string {
+export function timePhrase(w: { afterHour?: number; afterMinute?: number; beforeHour?: number; beforeMinute?: number; mois?: CreneauHoraire['mois'] }, cat: Catalogue): string {
   const pad = (n?: number) => String(n ?? 0).padStart(2, '0');
   const a = w.afterHour != null ? `${pad(w.afterHour)}:${pad(w.afterMinute)}` : null;
   const b = w.beforeHour != null ? `${pad(w.beforeHour)}:${pad(w.beforeMinute)}` : null;
-  return a && b ? t('codex.heure.entre', { a, b }) : a ? t('codex.heure.apres', { a }) : b ? t('codex.heure.avant', { b }) : t('codex.heure.toute');
+  const heure = a && b ? t('codex.heure.entre', { a, b }) : a ? t('codex.heure.apres', { a }) : b ? t('codex.heure.avant', { b }) : null;
+  const mois = w.mois ? t('codex.heure.enMois', { mois: w.mois.map((id) => dataLabel(garanti(entreeDe('calendarMonths', id, cat), id, 'mois').label)).join(t('codex.ou')) }) : null;
+  return heure && mois ? `${heure}, ${mois}` : heure ?? mois ?? t('codex.heure.toute');
 }
 
 /** Sujets d'acteur (`whoLabel`) susceptibles de se répéter en tête de clauses conjointes. */
@@ -142,7 +148,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
   switch (c.kind) {
     case 'always': return t(neg ? 'codex.c.jamais' : 'codex.c.toujours');
     case 'flag': return t(neg ? 'codex.c.flag.non' : 'codex.c.flag', { expr: c.expr });
-    case 'time': return neg ? t('codex.c.time.non', { creneau: timePhrase(c.window) }) : timePhrase(c.window);
+    case 'time': return neg ? t('codex.c.time.non', { creneau: timePhrase(c.window, cat) }) : timePhrase(c.window, cat);
     case 'hasItem': {
       const label = c.objet ? refLabel('trappings', c.objet, undefined, cat) : '';
       if (!c.objet) return t(neg ? 'codex.c.hasItem.deLaCible.non' : 'codex.c.hasItem.deLaCible');
@@ -172,6 +178,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
       const valeur = typeof v === 'number' ? v : typeof v === 'string' ? `${c.op.startsWith('<') ? '−' : ''}${seuilDuPalier(v, getTestPolicy(cat).paliers)}` : `${v.facteur !== undefined && v.facteur !== 1 ? `${v.facteur} × ` : ''}${subjectNoun(v, cat, auteur)}`;
       return t(c.de ? `codex.c.slThreshold.${c.de}` : 'codex.c.slThreshold', { op: opWord(c.op, neg), valeur });
     }
+    case 'double': return t(neg ? 'codex.c.double.non' : 'codex.c.double');
     case 'maladresse': return t(neg ? 'codex.c.maladresse.non' : 'codex.c.maladresse');
     case 'touches': return t('codex.c.touches', { op: opWord(c.op, neg), valeur: c.value });
     case 'incantationCritique': return t(neg ? 'codex.c.incantationCritique.non' : 'codex.c.incantationCritique');
@@ -195,11 +202,15 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     case 'hiddenFromFoes': return t(neg ? 'codex.c.hiddenFromFoes.non' : 'codex.c.hiddenFromFoes');
     case 'eclairage': return t(neg ? 'codex.c.eclairage.non' : 'codex.c.eclairage', { qui: c.objet === undefined ? who(c.who) : t('codex.c.eclairage.objet'), est: c.est.map((e) => t(`codex.c.eclairage.${e}`)).join(t('codex.ou')) });
     case 'terrain': return t(neg ? 'codex.c.terrain.non' : 'codex.c.terrain', { qui: who(c.who), est: c.est.map((id) => refLabel('terrains', { id }, undefined, cat)).join(t('codex.ou')) });
+    case 'dansLaBrume': return t(neg ? 'codex.c.dansLaBrume.non' : 'codex.c.dansLaBrume');
     case 'pleinAir': return t(neg ? 'codex.c.pleinAir.non' : 'codex.c.pleinAir');
     case 'seul': return t(neg ? 'codex.c.seul.non' : 'codex.c.seul');
     case 'calculDHumeur': return t(neg ? 'codex.c.calculDHumeur.non' : 'codex.c.calculDHumeur');
     case 'milieu': return t(neg ? 'codex.c.milieu.non' : 'codex.c.milieu', { est: c.est.map((id) => refLabel('milieux', { id }, undefined, cat)).join(t('codex.ou')) });
-    case 'phenomene': return t(neg ? 'codex.c.phenomene.non' : 'codex.c.phenomene', { est: c.est.map((id) => refLabel('arcanePhenomena', { id }, undefined, cat)).join(t('codex.ou')) }) + (c.kmALaRonde === undefined ? '' : t('codex.c.phenomene.aLaRonde', { km: humanizeFormula(c.kmALaRonde, cat) }));
+    case 'phenomene': return [
+      ...(c.saturation ? [t(neg ? 'codex.c.saturation.non' : 'codex.c.saturation', { paliers: c.saturation.map((id) => dataLabel(garanti(findSaturationLevelById(id, cat), id, 'palier de Saturation').label)).join(t('codex.ou')) })] : []),
+      ...(c.est ? [t(neg ? 'codex.c.phenomene.non' : 'codex.c.phenomene', { est: c.est.map((id) => refLabel('arcanePhenomena', { id }, undefined, cat)).join(t('codex.ou')) })] : []),
+    ].join(t(neg ? 'codex.et' : 'codex.ou')) + (c.enJeu ? t('codex.c.phenomene.enJeu') : '') + (c.kmALaRonde === undefined ? '' : t('codex.c.phenomene.aLaRonde', { km: humanizeFormula(c.kmALaRonde, cat) }));
     case 'enEspaceClos': return t(neg ? 'codex.c.enEspaceClos.non' : 'codex.c.enEspaceClos');
     case 'engaged':
       if (c.auDebutDuTour) return t(neg ? 'codex.c.engaged.auDebutDuTour.non' : 'codex.c.engaged.auDebutDuTour', { qui: auteur ?? t('codex.c.engaged.auDebutDuTour.sujet') });
@@ -219,7 +230,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     case 'respectDesExigences': return designeLArgument(c.dieu)
       ? t(neg ? 'codex.c.respectDesExigences.argument.non' : 'codex.c.respectDesExigences.argument', { n: c.jours })
       : t(neg ? 'codex.c.respectDesExigences.non' : 'codex.c.respectDesExigences', { dieu: refLabel('gods', c.dieu, undefined, cat), n: c.jours });
-    case 'interlocuteur': return c.cibleDuSort !== undefined ? t(neg ? 'codex.c.interlocuteur.cibleDuSort.non' : 'codex.c.interlocuteur.cibleDuSort') : t(`codex.c.interlocuteur${c.groupes?.length === 1 ? '.un' : ''}${neg ? '.non' : ''}`, { groupes: groupesLabel(c.groupes ?? [], cat) });
+    case 'interlocuteur': return c.echelon !== undefined ? t(neg ? 'codex.c.interlocuteur.echelon.non' : 'codex.c.interlocuteur.echelon', { echelon: libelleDEchelon(c.echelon) }) : c.cibleDuSort !== undefined ? t(neg ? 'codex.c.interlocuteur.cibleDuSort.non' : 'codex.c.interlocuteur.cibleDuSort') : t(`codex.c.interlocuteur${c.groupes?.length === 1 ? '.un' : ''}${neg ? '.non' : ''}`, { groupes: groupesLabel(c.groupes ?? [], cat) });
     case 'ecartAvecLInterlocuteur': return t('codex.c.ecartAvecLInterlocuteur', { ecart: libelleDeLEcart(c.ecart), op: opWord(c.op, neg), valeur: c.value });
     case 'environnement': return t(neg ? 'codex.c.environnement.non' : 'codex.c.environnement', { est: libelleDeValeur(environnementDeSceneSchema, c.est) });
     case 'horsDeSonTerrain': return t(neg ? 'codex.c.horsDeSonTerrain.non' : 'codex.c.horsDeSonTerrain');
@@ -251,12 +262,13 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
       if (c.what === 'trait') return t(neg ? 'codex.c.has.trait.non' : 'codex.c.has.trait', { qui, nom: refLabel('traits', { id: c.ref.id }, undefined, cat) });
       if (c.what === 'psych') return t(neg ? 'codex.c.has.psych.non' : 'codex.c.has.psych', { qui, nom: refLabel('psychologies', { id: c.ref.id }, undefined, cat) });
       if (c.what === 'immunity') return t(neg ? 'codex.c.has.immunity.non' : 'codex.c.has.immunity', { qui, nom: refLabel('damageTypes', c.ref, undefined, cat) });
-      if (c.what === 'possession') return t(neg ? 'codex.c.has.possession.non' : 'codex.c.has.possession', { qui, nom: refLabel('trappings', c.ref, undefined, cat) });
+      if (c.what === 'possession') return t(c.porte ? (neg ? 'codex.c.has.possession.porte.non' : 'codex.c.has.possession.porte') : neg ? 'codex.c.has.possession.non' : 'codex.c.has.possession', { qui, nom: refLabel('trappings', c.ref, undefined, cat) });
       if (c.what === 'arme') return t(neg ? 'codex.c.has.arme.non' : 'codex.c.has.arme', { qui, nom: refLabel('trappings', c.ref, undefined, cat) });
       if (c.what === 'skill') return t(neg ? 'codex.c.has.skill.non' : 'codex.c.has.skill', { qui, nom: refLabel('skills', c.ref, undefined, cat) });
       if (c.what === 'sort') return t(neg ? 'codex.c.has.sort.non' : 'codex.c.has.sort', { qui, nom: refLabel('spells', c.ref, undefined, cat) });
       if (c.what === 'objet') return t(neg ? 'codex.c.has.objet.non' : 'codex.c.has.objet', { qui, nom: refLabel('trappings', c.ref, undefined, cat) });
       if (c.what === 'sequelle') return t(neg ? 'codex.c.has.sequelle.non' : 'codex.c.has.sequelle', { qui, nom: refLabel('traumas', c.ref, undefined, cat) });
+      if (c.what === 'maladie') return t(neg ? 'codex.c.has.maladie.non' : 'codex.c.has.maladie', { qui, nom: refLabel('maladies', c.ref, undefined, cat) });
       if (c.what === 'effet') return t(neg ? 'codex.c.has.effet.non' : 'codex.c.has.effet', { qui, effet: effetDesigne(c, cat) });
       return t(neg ? 'codex.c.has.group.non' : 'codex.c.has.group', { qui, nom: refLabel('groups', { id: c.ref.id }, undefined, cat) });
     }
@@ -273,7 +285,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
       const sujet = sujetDuGroupe(c.who);
       return `${t(neg ? 'codex.c.skill.non' : 'codex.c.skill', { sujet, nom: refLabel('skills', { id: c.id, spec: c.spec }, undefined, cat) })}${c.duTrajet ? t('codex.c.skill.duTrajet') : ''}${c.advances ? ` (≥${c.advances})` : ''}`;
     }
-    case 'talent': return t(neg ? 'codex.c.talent.non' : 'codex.c.talent', { sujet: sujetDuGroupe(c.who), nom: c.rang === undefined ? refLabel('talents', { id: c.id, spec: c.spec }, undefined, cat) : t('codex.c.talent.rang', { nom: refLabel('talents', { id: c.id, spec: c.spec }, undefined, cat), rang: c.rang }) });
+    case 'talent': return c.count !== undefined ? t(neg ? 'codex.c.talent.nombre.non' : 'codex.c.talent.nombre', { nombre: c.count, nom: refLabel('talents', { id: c.id, spec: c.spec }, undefined, cat) }) : t(neg ? 'codex.c.talent.non' : 'codex.c.talent', { sujet: sujetDuGroupe(c.who), nom: c.rang === undefined ? refLabel('talents', { id: c.id, spec: c.spec }, undefined, cat) : t('codex.c.talent.rang', { nom: refLabel('talents', { id: c.id, spec: c.spec }, undefined, cat), rang: c.rang }) });
     case 'sorts':
       if (c.domain) return t(neg ? 'codex.c.sorts.domaine.non' : 'codex.c.sorts.domaine', { sujet: sujetDuGroupe(c.who), min: c.min, domaine: refLabel('domains', c.domain, undefined, cat) })
         + (c.hors ? t('codex.c.sorts.hors', { sorts: c.hors.map((id) => refLabel('spells', { id }, undefined, cat)).join(', ') }) : '');
@@ -374,6 +386,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     }
     case 'devoirDIntermede': return t(neg ? 'codex.c.devoirDIntermede.non' : 'codex.c.devoirDIntermede');
     case 'ouvrageSansDefaut': return t(neg ? 'codex.c.ouvrageSansDefaut.non' : 'codex.c.ouvrageSansDefaut');
+    case 'brassageSansAtelier': return t(neg ? 'codex.c.brassageSansAtelier.non' : 'codex.c.brassageSansAtelier');
     case 'terreTenue': return t(neg ? 'codex.c.terreTenue.non' : 'codex.c.terreTenue', { lieu: lieuDeLaConditionEcrit(c.lieu) });
     case 'blocus': return t(neg ? 'codex.c.blocus.non' : 'codex.c.blocus', { lieu: lieuDeLaConditionEcrit(c.lieu) });
     case 'jungle': return t(neg ? 'codex.c.jungle.non' : 'codex.c.jungle', { lieu: lieuDeLaConditionEcrit(c.lieu) });
@@ -382,7 +395,8 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
       ? t(neg ? 'codex.c.lotsIllicites.non' : 'codex.c.lotsIllicites')
       : t(neg ? 'codex.c.lotsIllicites.nature.non' : 'codex.c.lotsIllicites.nature', { nature: natureEcrite(c.nature.id, cat) }))
       + (c.couverts ? t('codex.c.lotsIllicites.couverts') : '');
-    case 'agglomeration': return t(neg ? 'codex.c.agglomeration.non' : 'codex.c.agglomeration', { lieu: lieuDeLaConditionEcrit(c.lieu) });
+    case 'agglomeration': return t(neg ? 'codex.c.agglomeration.non' : 'codex.c.agglomeration', { lieu: lieuDeLaConditionEcrit(c.lieu) })
+      + (c.tailleMin ? t('codex.c.agglomeration.taille', { taille: LIBELLES_DE_TAILLE[c.tailleMin] }) : '') + (c.saufLieux ? t('codex.c.agglomeration.sauf', { lieux: c.saufLieux.join(', ') }) : '');
     case 'grief': return c.detenu
       ? t(neg ? 'codex.c.grief.detenu.non' : 'codex.c.grief.detenu', { faction: factionEcrite(c.lese, cat) })
       : t(neg ? 'codex.c.grief.non' : 'codex.c.grief', { faction: factionEcrite(c.lese, cat) });

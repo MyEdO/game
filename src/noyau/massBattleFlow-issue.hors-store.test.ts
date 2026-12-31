@@ -204,7 +204,7 @@ describe('Le facteur environnemental pèse sur la bataille (ADE II 29 l.200-213)
     const facteur: Facteur = { id: EVENT.id, min: 1, max: 10, label: 'Facteur du banc', desc: 'Il pèse.', source, ...autres, ...(fin ? { fin: { scene: { id: sceneId('lever-le-facteur') }, ...fin } } : {}) };
     banc.recomposer(catalogueDeTest({
       ...livre,
-      'activities.json': [...livre['activities.json']!, scene('lever-le-facteur', 'Lever le facteur', 'test', { tests: [testDe('corps-a-corps')], ...champs })],
+      'activities.json': [...livre['activities.json']!, scene('lever-le-facteur', 'Lever le facteur', 'test', { test: testDe('corps-a-corps'), ...champs })],
       'mass-battle.json': { ...table, hazards: { die: { n: 1, sides: 10 }, entries: [facteur] } },
       'stakes.json': [...livre['stakes.json']!, ...['bataille-fin-de-round', 'bataille-troupe'].map((id) => ({
         id, type: 'stakes' as const, label: id, cascade: 'combat' as const, template: 'Subir le facteur du banc.', form: 'descripteur' as const, source, entryCategory: 'massBattleHazards' as const,

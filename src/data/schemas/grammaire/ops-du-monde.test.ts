@@ -143,7 +143,7 @@ describe('#5650 — `rollTable` ne vise qu’une table dont il joue toutes les r
     const r = parserSousCatalogue(gameOpSchema, { op: 'rollTable', table: { id } }, CAT);
     return r.success ? [] : r.error.issues.map((i) => `${i.path.join('.')} ${i.message}`);
   };
-  const REFUS = 'table.id GameOp « rollTable » : « rollTable » ne joue que les opérations de ses rangées : cette table porte une op du monde ou une conséquence.';
+  const REFUS = 'table.id GameOp « rollTable » : « rollTable » ne joue que les opérations de ses rangées : cette table porte une op du monde ou une conséquence autre que le Test d’une Marque.';
 
   it('une table aux seules ops que `applyOps` joue se tire', () => {
     expect(refus('fixture-table-jouee')).toEqual([]);

@@ -6,6 +6,8 @@
  * l'intermède (`noyau/interlude/`), par les tables de la nuit (`noyau/restFlow.ts`) et par les rencontres de voyage
  * (`noyau/rencontresDeVoyage.ts`). LDB 22 l.5 ; LDB 66 l.26 ; CRB 046 l.5 ; CRB 047 l.5 ; AA 66 l.9 ; EDOC 054 l.3-54 ; LDB 51 l.208
  */
+import { comptePorteursDeSuite, cloturer } from './effets/suites';
+import type { PorteurDuFlow } from './pendings/dialogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
@@ -18,8 +20,8 @@ import { sourceDeRangee, type Combatant } from '../engine/types';
 import type { IssueDeTest } from '../engine/issueDeTest';
 import { garanti } from '../lib/garanti';
 import { touchActors } from './combatOrParty';
-import { MAIN_RENDUE, jouerFlowEntier } from './effets/marche';
-import { applyEffects, runFlow } from './effets/effets';
+import { MAIN_RENDUE } from './effets/marche';
+import { runFlow } from './effets/effets';
 import { applyLeafOps } from './effets/ops';
 import type { Get, Set } from './flowTypes';
 import { porteurParId } from './monde/combatants';
@@ -56,11 +58,12 @@ export type PorteurDeLaRangee = 'chaqueHeros' | { referent: string; issue?: Issu
 
 /** Joue la rangée `ev` pour les héros `heros` : ses ops du MONDE une fois sous la rangée source et la bête liée `bete`
  *  (`ContexteDuMonde.bete`), le reste sur la bête liée (`applyLeafOps`) ou, sans elle, par la feuille de scène `ops` sur
- *  chaque héros, puis sa conséquence (`consequence`, Test et choix compris) sous `porteur` (`runFlow`). Rend les lignes
+ *  chaque héros, puis sa conséquence (`consequence`, Test et choix compris) sous `porteur` (`runFlow`), sur ce que met en jeu qui l'a tirée (`enJeu`). Rend les lignes
  *  de journal des ops du monde et de la bête. */
-export function jouerLaRangee(get: Get, set: Set, ev: Rangee, heros: readonly Combatant[], porteur: PorteurDeLaRangee, bete?: string): Applique {
+export function jouerLaRangee(get: Get, set: Set, ev: Rangee, heros: readonly Combatant[], porteur: PorteurDeLaRangee, bete?: string, enJeu: Pick<PorteurDuFlow, 'objet' | 'cuvee'> = {}): Applique {
   if (!heros.length) return [];
   const source = ev.id ? { source: sourceDeRangee(ev.id) } : {};
+  const avant = comptePorteursDeSuite(get());
   const { reste, lignes } = jouerLesOpsDuMonde(get, set, ev.ops, {
     label: ev.label, referent: () => heros[0], heros: () => heros.map((h) => h.id), ...source, ...(bete ? { bete } : {}),
   });
@@ -71,10 +74,15 @@ export function jouerLaRangee(get: Get, set: Set, ev: Rangee, heros: readonly Co
     if (issue !== MAIN_RENDUE) sortie.push(...issue);
     set(touchActors(get()));
   }
-  for (const h of heros) {
-    if (bete === undefined && reste.length) jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: h.id, ops: [...reste], ...(ev.label ? { label: ev.label } : {}) }], undefined, undefined, { heroId: h.id, ...source }));
-    if (porteur === 'chaqueHeros') jouerFlowEntier(ouvrirLaConsequence(get, set, ev, { heroId: h.id, ...source }));
-  }
-  if (porteur !== 'chaqueHeros') jouerFlowEntier(ouvrirLaConsequence(get, set, ev, { heroId: porteur.referent, ...source, pourSaCompagnie: true }, porteur.issue));
+  const consequence = consequenceDeLaRangee(ev, get().catalogue);
+  const label = ev.label ? { label: ev.label } : {};
+  const jouer = (flow: Flow, duFlow: PorteurDuFlow) => ({ verbe: 'reprendreFlow' as const, flow, porteur: { ...duFlow, ...source }, ...label });
+  cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [
+    ...heros.flatMap(({ id: heroId }) => [
+      ...(bete === undefined && reste.length ? [jouer({ kind: 'effet', effet: { type: 'ops', on: 'heros', heroId, ops: [...reste], ...label } }, { heroId })] : []),
+      ...(consequence && porteur === 'chaqueHeros' ? [jouer(consequence, { heroId, ...enJeu })] : []),
+    ]),
+    ...(consequence && porteur !== 'chaqueHeros' ? [{ ...jouer(consequence, { heroId: porteur.referent, pourSaCompagnie: true }), ...(porteur.issue === undefined ? {} : { issue: porteur.issue }) }] : []),
+  ]);
   return sortie;
 }

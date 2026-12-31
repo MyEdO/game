@@ -1,4 +1,5 @@
 /** Ce qui suit un lancer : la touche rendue, la zone posée, les groupes désignés. */
+import { acteursPlaces } from '../revelation';
 import { detruireLesHordes } from './vortex';
 import { spellIsOffensive } from '../../engine/polariteDesOps';
 import { drainPendingLog } from '../effets/journal';
@@ -42,7 +43,7 @@ import { poseDirecte, aireDuSort, dureeDeLaZone, poserLesVortex, poserLImpact, c
 import type { ToucheAppliquee } from './lancer';
 import { sourceDuLancer } from './critique';
 import { placeZoneFromOp } from './coup';
-import { acteursPlaces, domaineDe, occupantsVises, zonesDuLancer } from './incantation';
+import { domaineDe, occupantsVises, zonesDuLancer } from './incantation';
 
 /** Ids que les répartitions du Sort laissent désigner (`OpsCtx.ciblesDesignables`) : `atteintes`, celles qu'il touche, pour un
  *  Sort à zone ou à nombre de cibles ; sinon tout combattant en jeu à sa portée, étendue de `pasDePortee` pas de Surincantation. VDM 39 l.186 ; VDM 57 l.103 ; Lustria 78 l.77, l.105 */

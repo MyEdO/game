@@ -1,4 +1,5 @@
 /** Les périls, les navires hostiles, le voyage rapide et la bourse du bord. */
+import { lierLesTirages, tiragesDuFlow } from '../engine/tiragesDeFlow';
 import { livreALaTable, rangeesDeVoyage } from '../engine/travelTables.testkit';
 import { nombreDInscrits, shipboardSouls } from './registresDuBord';
 import { sortirDeLaRencontre } from '../engine/conditions';
@@ -19,7 +20,6 @@ import { verserEnBourse } from './bourse.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { scoreDHumeur } from '../engine/seaVoyage';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { lierLesTirages, tiragesDuFlow } from '../engine/marcheDuFlux';
 import { type Flow } from '../engine/flowCore';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { Difficulty } from '../engine/types';

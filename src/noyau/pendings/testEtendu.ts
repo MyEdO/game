@@ -47,8 +47,9 @@ export interface TestEtendu {
   tentativesMax?: number;
   /** Drapeau de scène posé à la réussite. */
   flag?: string;
-  /** L'issue de domaine (table `issuesDeTestEtendu`) jouée à la clôture du Test, réussi ou non ; ses paramètres sérialisables. */
-  outcome?: { kind: IssueDeTestEtendu; meta?: CascadeStepMeta };
+  /** L'issue de domaine (table `issuesDeTestEtendu`) jouée à la clôture du Test, réussi ou non ; ses paramètres sérialisables. `aLArret` : jouée aussi quand la
+   *  fenêtre se ferme sans dé. VDM 12 l.234 */
+  outcome?: { kind: IssueDeTestEtendu; meta?: CascadeStepMeta; aLArret?: true };
   /** Ce que subit le meneur sur une Maladresse, et si elle remet le cumul à zéro. DSLF 113 l.54 ; DSLF 114 l.72-75 */
   maladresse?: { readonly ops: readonly GameOp[]; readonly remetAZero?: true };
   /** Le temps que prend chaque Round, en minutes, compté à la clôture ; l'arrêt en joue alors l'issue et le temps. ADE3 24 l.17 */

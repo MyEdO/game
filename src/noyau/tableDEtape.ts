@@ -29,9 +29,9 @@ import { faitsDe } from '../engine/faits';
 export type AnnonceDEtape = (s: Jeu, step: CascadeStep, cat: Catalogue) => Applique;
 
 /** Les faits que l'annonce d'une étape prévoit (`AnnonceDEtape`) : une étape d'affichage, ou une étape dont le jet ou la
- *  table est tiré ; aucun pour une autre étape. */
+ *  table est tiré ; aucun pour une autre étape, ni pour la garde d'un Test. */
 export function faitsAnnonces(s: Jeu, step: CascadeStep, cat: Catalogue = catalogueDuProcessus()): FaitApplique[] {
-  const lisible = stepInteraction(step) === 'affichage' || estJete(step.result) || !!step.table?.result;
+  const lisible = !step.meta?.retenu && (stepInteraction(step) === 'affichage' || estJete(step.result) || !!step.table?.result);
   return lisible ? faitsDe(tablesPosees().annonces[step.kind]?.(s, step, cat) ?? []) : [];
 }
 

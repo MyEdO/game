@@ -5,6 +5,7 @@
  *  - Opérations bancaires : LDB 23 l.162-174
  *  - Revenus : LDB 08 l.105-120 (`gainDeStatut`, `engine/money`)
  */
+import { voiesDuTestAuChoix } from './voiesDuTest';
 import { totalDuDe, type LancerUnDe } from './dice';
 import { Money, fromBrass, toBrass, priceToMoney, gainDeStatut, enPieces, type StatusTier } from './money';
 import type { Combatant, Difficulty, ItemInstance, Availability, OuvrageEnCours } from './types';
@@ -50,17 +51,17 @@ import { baremeDArtisanat, coteDeLOuvrage, drDeLaGamme } from './ouvrages';
 import { craftAtoutCount, matieresEmployees, prixDeLaFiche, type OrigineDeLaMatiere } from './qualities/craftEconomy';
 import { catalogEntryOf, clesDeLObjet, unitIdsOfKind } from './articles';
 import { facteurDePrixALaNaissance, type SizeCategory } from './size';
-import type { TestDOption } from '../data/schemas/defs/regles/activities';
+
 import { garanti } from '../lib/garanti';
 import { parLibelle } from '../lib/ordre.mjs';
 import {
   type ActivityDef,
   type ActivityResolver,
   classGatedDifficulty,
-  designeDe,
   type TravelActivityResult,
   type TravelActivitySpec,
   type VoieDActivite,
+  voiesDeclarees,
 } from './equipageDEtape';
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -223,25 +224,23 @@ export function activityAvailableAt(def: ActivityDef, placeId: string | null): b
   return !def.where?.length || def.where.some((lieu) => lieu === placeId);
 }
 
-/** Les voies d'une Activité au Test combiné (`ActivityDef.combined`) : chacun de ses Tests au choix `tests`, avec le dernier, que toutes lisent. PUR. ADE II 28 l.19 ; LDB 12 l.202-206 */
-export function voiesCombinees<T>(tests: readonly T[]): (readonly [T, T])[] {
-  const commun = tests[tests.length - 1];
-  return commun === undefined ? [] : tests.slice(0, -1).map((test) => [test, commun] as const);
-}
+/** Le Test que le jet de l'Activité confronte aussi (`combined`), à sa Difficulté ou à celle du Test ; `undefined` : il n'est pas combiné. PUR.
+ *  ADE II 28 l.19 ; LDB 12 l.202-206 */
+export const testCombine = ({ test, combined }: Pick<ActivityDef, 'test' | 'combined'>) => (test && combined ? voiesDuTestAuChoix({ ...combined, difficulty: combined.difficulty ?? test.difficulty })[0] : undefined);
 
 /** Résolveurs qui DÉRIVENT leur compétence du héros au moment d'ouvrir le jet (`openCatalogActivity`,
- *  `src/noyau/interlude/catalogue.ts`) : leurs `tests` en donnée, s'il y en a, ne fixent pas la voie ; elle LANCE quand elle déclare la
+ *  `src/noyau/interlude/catalogue.ts`) : leur `test` en donnée, s'il y en a un, ne fixe pas la voie ; elle LANCE quand elle déclare la
  *  Difficulté du Test (`difficulty`). SOURCE UNIQUE consommée par
  *  `activityRolls` — une Activité de plus dans ce cas = une ligne ici. */
 const SKILL_DERIVING_RESOLVERS = new Set<ActivityResolver>(['income', 'learnTalent', 'reputation', 'reparationDArmure']);
 
-/** L'Activité LANCE-t-elle un Test ? Entrée d'offre : un nœud `test` dans son Flow, ou l'Effet `chasser` qui les enchaîne ; entrée à résolveur : `tests`/`freeSkill`
+/** L'Activité LANCE-t-elle un Test ? Entrée d'offre : un nœud `test` dans son Flow, ou l'Effet `chasser` qui les enchaîne ; entrée à résolveur : `test`/`freeSkill`
  *  déclarés, ou résolveur qui dérive sa compétence du héros sous une Difficulté déclarée. Une Activité sans Test (Récupérer,
  *  Entraînement, Raise Reputation CRB 048 l.188, Scènes de COMBAT tactique d'une bataille) n'a rien à mettre en jeu — pas de
  *  zone d'enjeu muette. PURE. */
-export function activityRolls(def: Pick<ActivityDef, 'tests' | 'freeSkill' | 'resolver' | 'difficulty' | 'flow'>): boolean {
+export function activityRolls(def: Pick<ActivityDef, 'test' | 'freeSkill' | 'resolver' | 'difficulty' | 'flow'>): boolean {
   if (def.flow) return !walkFlow(def.flow, (n) => (n.kind === 'test' || (n.kind === 'effet' && n.effet.type === 'chasser') ? 'stop' : undefined));
-  if (def.tests?.length || def.freeSkill) return true;
+  if (def.test || def.freeSkill) return true;
   const r = def.resolver;
   return !!r && SKILL_DERIVING_RESOLVERS.has(r) && def.difficulty !== undefined;
 }
@@ -309,11 +308,11 @@ export const specsAuTest = (specs: readonly TravelActivitySpec[]): SpecAuTest[] 
 /** Les voies du Test de l'Activité `def` qui vise le gibier `gibier` : les siennes, leur Difficulté décalée des crans qui
  *  séparent `DIFFICULTE_PAR_DEFAUT` de celle du gibier, `facilite` crans plus facile ; `undefined`, celles de la donnée, sans gibier. PUR.
  *  DSLF 121 l.15 ; DSLF 124 l.30-39 */
-export function voiesDuGibier(def: Pick<ActivityDef, 'tests'>, gibier: string | undefined, cat: Catalogue, facilite = 0): VoieDActivite[] | undefined {
+export function voiesDuGibier(def: Pick<ActivityDef, 'test'>, gibier: string | undefined, cat: Catalogue, facilite = 0): VoieDActivite[] | undefined {
   if (gibier === undefined) return undefined;
   const { difficulty } = garanti(entreeDe('trappings', gibier, cat)?.gibier, gibier, 'gibier');
   const crans = DIFFICULTY_LADDER.indexOf(DIFFICULTE_PAR_DEFAUT) - DIFFICULTY_LADDER.indexOf(difficulty) + facilite;
-  return (def.tests ?? []).map((o: TestDOption) => ({ test: designeDe(o), difficulty: easeDifficulty(o.difficulty ?? DIFFICULTE_PAR_DEFAUT, crans) }));
+  return voiesDeclarees(def).map(({ test, difficulty }) => ({ test, difficulty: easeDifficulty(difficulty, crans) }));
 }
 
 /** Issue d'une Activité de voyage à partir d'un JET DÉJÀ résolu par la cascade : `success`/`sl` viennent
@@ -613,7 +612,7 @@ export function orderBlockOf(t: Pick<TrappingData, 'price' | 'availability' | 'v
 export function articleACommander(cle: string, cat: Catalogue = catalogueDuProcessus()): Pick<TrappingData, 'label' | 'price' | 'availability' | 'fabrication' | 'preparation' | 'horsCommerce' | 'qualities'> | undefined {
   const objet = findTrappingEnVente(parseRefKey(cle).id, cat);
   const entree = catalogEntryOf(cle, cat);
-  if (objet && entree) return clesDeLObjet(objet, cat).includes(cle) ? { ...objet, label: entree.label } : undefined;
+  if (objet && entree) return clesDeLObjet(objet, cat).includes(cle) ? { ...objet, label: entree.label, price: objet.price ?? (entree.price && priceToMoney(entree.price)) } : undefined;
   return entree?.unit && { label: entree.label, price: priceToMoney(entree.price), availability: entree.availability, qualities: [] };
 }
 

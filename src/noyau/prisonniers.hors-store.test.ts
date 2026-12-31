@@ -13,6 +13,7 @@ import { nombreDHommes } from '../engine/effectifs';
 import { fromBrass, toBrass } from '../engine/money';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { nourri } from '../engine/privation.testkit';
 import type { Combatant } from '../engine/types';
 import {
   SEMAINE,
@@ -339,6 +340,27 @@ describe('ce qu’un joueur décide d’un captif', () => {
       dire(p, 'justice', 'l');
       draineCascade(() => etat(p));
       expect([orDe(etat(p).party[0]) - avant, sorts(p)[0], captifs(p)]).toEqual([1000, ['livres', 'Héros l'], []]);
+    });
+  });
+
+  it.each([['mineur', 'd’une correction qui le tue', 10, 100, 0], ['odieux', 'au bûcher, sa peine purgée', 3, 97, 8]] as const)('livré pour un délit %s, il finit %s : mort, nul ne le dit relâché (DSLF 085)', (gravite, _, d10, d100, tours) => {
+    const o = seigneurDeA(GUILDE, { veilleurs: 2, party: [nourri(heros('meneur', 40, []))] });
+    const ligue = poserSous(o, 'Ligue', ['l', 'm'], D, LIGUE, 'conquerants');
+    const p = rouverteAuLieu(o, (s) => {
+      const avec = pris(s, ligue, 'l', A, { gardien: groupeDe(o) });
+      return { ...avec, detenus: avec.detenus.map((d) => ({ ...d, heros: { ...d.heros, fate: 0, casier: { mandats: [{ lieu: A, gravite, vivant: 1000, mort: 500 }] } as never } })) };
+    });
+    fermer(p, () => {
+      const vivant = () => [...etat(p).detenus.filter((d) => 'heros' in d).map((d) => d.heros), ...etat(p).compagnies.flatMap((c) => c.reserve.map((m) => m.heros))].some((h) => h.id === 'l' && !h.dead);
+      lesDesA(d10, d100, () => {
+        dire(p, 'justice', 'l');
+        draineCascade(() => etat(p), 200, (e) => (e.target != null ? d100 : d10));
+        tour(p, groupeDe(p));
+      });
+      expect(vivant(), 'le condamné attend son exécution').toBe(gravite === 'odieux');
+      for (let i = 0; i < tours; i++) tour(p, groupeDe(p));
+      expect(etat(p).partyWiped, 'prémisse : le groupe tient jusque-là').toBeFalsy();
+      expect([vivant(), captifs(p), etat(p).detenus.some((d) => d.heros.id === 'l'), sorts(p)]).toEqual([false, [], false, [['livres', 'Héros l']]]);
     });
   });
 

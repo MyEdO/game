@@ -18,6 +18,9 @@
  * résolu directement.
  * Une Scène `combat`/`threat` réutilise le combat tactique existant (`lancerLeCombat`).
  */
+import { candidatsDuTest } from './jetDeGroupe';
+import { entrepris, sansLesGardes } from './gardesDuTest';
+import { DIFFICULTE_PAR_DEFAUT } from '../engine/difficultes';
 import { entreeDeCompte, entreeDeRefus, type DetailDeDonnee, type EffetDeBataille, type EntreeDuJournal, entreeDeDonnee } from '../engine/journal';
 import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { FabriqueDId } from '../engine/fabriqueDId';
@@ -26,10 +29,9 @@ import type { Jeu } from './etat';
 import { type Combatant } from '../engine/types';
 import { ecrireActeur } from './monde/combatants';
 import { isOutOfAction } from '../engine/poseDesEtats';
-import { meilleurTestDe, peutTenter, type TestDesigne } from '../engine/skills';
+import { peutTenter, type TestDesigne } from '../engine/skills';
 import { libelleDuTeste, ouvrirLEtape } from './rollSeam';
 import { groupeDUnSeul, participantsDuJet, type GroupeDuTest } from './jetDeGroupe';
-import { rollStep } from './jetMonte';
 import { oppositionDeLEtape } from './jetDeLEtape';
 import { issueDeLEtape } from './combat/jetDuTestDeclenche';
 import type { BuiltCascadeStep } from './stepBrand';
@@ -55,10 +57,10 @@ import {
   activityById,
   activitiesFor,
   activityModLines,
-  voiesCombinees,
   matchBattleOutcomes,
   battleOutcomeAmount,
   type BattleResolution,
+  testCombine,
 } from '../engine/activities';
 import { testsDeLActivite, type ActivityDef } from '../engine/equipageDEtape';
 import { depenserDesActivites } from './opsDIntermede';
@@ -111,6 +113,7 @@ import {
   sceneDeFin,
   type SuiteDeBataille,
   uniq,
+  voiesDeBataille,
 } from './chocDeBataille';
 import {
   BATTLE_CLASH_KIND,
@@ -294,8 +297,8 @@ export const herosQuiSePostent = (mb: MassBattleState, party: readonly Combatant
 export function peutTenterAction(c: Combatant, def: ActivityDef, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (def.lame && !c.items?.some((it) => it.bladed && !it.destroyed)) return false;
   const tentable = (test: TestDesigne): boolean => peutTenter(c, test, cat);
-  const tests = testsDeLActivite(def);
-  if (def.combined) return voiesCombinees(tests).some((voie) => voie.every(tentable));
+  const tests = testsDeLActivite(def), combine = testCombine(def);
+  if (combine && !tentable(combine.test)) return false;
   return tests.length ? tests.some(tentable) : peutTenter(c, undefined, cat);
 }
 
@@ -322,14 +325,9 @@ function preJetDePreparation(get: Get, mb: MassBattleState, hero: Combatant, def
   // ADE II 28 l.15, l.19, l.44
   const surLaCible = def.testModFrom ? lignesDePreparation(mb, def.testModFrom, cat) : [];
   const tests = testsDeLActivite(def);
-  const etape = (groupe: GroupeDuTest, ...voies: [tests?: TestDesigne[], second?: CascadeSecondRead]) => etapeDeBataille(get, mb, BATTLE_PREP_KIND, def, surLaCible, { heroId: hero.id }, groupe, ...voies);
-  if (def.combined) {
-    const voies = voiesCombinees(tests).filter((v) => v.every((test) => peutTenter(hero, test, cat)));
-    if (!voies.length) return null;
-    const [[, commun]] = voies;
-    const difficulty = battleActivityDifficulty(def, mb, commun);
-    return etape(groupeDUnSeul(hero), voies.map(([test]) => test), secondeLecture({ actor: hero, teste: commun, difficulty, surLaCible }, cat));
-  }
+  const etape = (groupe: GroupeDuTest, second?: CascadeSecondRead) => etapeDeBataille(get, mb, BATTLE_PREP_KIND, def, surLaCible, { heroId: hero.id }, groupe, second);
+  const combine = testCombine(def);
+  if (combine) return peutTenterAction(hero, def, cat) ? etape(groupeDUnSeul(hero), secondeLecture({ actor: hero, teste: combine.test, difficulty: battleActivityDifficulty(def, mb, combine.difficulty), surLaCible }, cat)) : null;
   if (def.assisted) return etape({ membres: [hero, ...assignedHeroesFor(mb, budgetedParty(s), def.id).filter((h) => h.id !== hero.id)] });
   // ADE II 28 l.19, l.46, l.50
   return tests.some((test) => peutTenter(hero, test, cat)) ? etape(groupeDUnSeul(hero)) : null;
@@ -356,10 +354,9 @@ export const herosLibres = (mb: MassBattleState, party: readonly Combatant[]): C
 /** Le Test que `hero` ferait posté à la Scène `def` : celle de ses voies qu'il réussit le mieux et la cible de son dé, la
  *  Menace comptée ; `null` : il n'en tente aucune. ADE II 29 l.7-9, l.110 */
 export function testDuPoste(mb: MassBattleState, hero: Combatant, def: ActivityDef, cat: Catalogue): { test: string; cible: number } | null {
-  const tests = testsDeLActivite(def), choisi = meilleurTestDe(hero, tests, undefined, cat);
-  if (!choisi) return null;
-  const ligne = rollStep({ actor: hero, test: choisi.test, difficulty: battleActivityDifficulty(def, mb, choisi.test), surLaCible: lignesDeMenace(mb, cat) }, cat);
-  return { test: libelleDuTeste(choisi.test, cat), cible: ligne.target };
+  const propose = peutTenterAction(hero, def, cat)
+    ? candidatsDuTest(groupeDUnSeul(hero), voiesDeBataille(def, mb), { difficulty: DIFFICULTE_PAR_DEFAUT, surLaCible: lignesDeMenace(mb, cat) }, cat)?.propose : undefined;
+  return propose?.teste ? { test: libelleDuTeste(propose.teste, cat), cible: propose.target } : null;
 }
 
 /** Raison du refus d'engager la Scène `sceneId`, ou `null` — verdict UNIQUE du choix `batailleDeMasse.scene` et
@@ -568,10 +565,11 @@ export const TABLES = {
       const premiere = garanti(step.de?.result, step.id, 'dé des Scènes du Round jeté').total - 1;
       poserLaSituation(get, set, Array.from({ length: situationSize }, (_, i) => pool[(premiere + i) % pool.length]));
     },
-    [BATTLE_PREP_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaPreparation(get, set, { ...step, result: step.result }) } : {}),
-    [BATTLE_SCENE_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaScene(get, set, { ...step, result: step.result }) } : {}),
-    [BATTLE_HOLD_KIND]: (get, _set, step) => (estJete(step.result) ? { insert: [opposerLArmee(get, { ...step, result: step.result })] } : {}),
-    [BATTLE_ENEMY_HOLD_KIND]: (get, set, step, _hero, { steps, index }) => {
+    [BATTLE_PREP_KIND]: entrepris((get, set, step) => (estJete(step.result) ? { applique: appliquerLaPreparation(get, set, { ...step, result: step.result }) } : {})),
+    [BATTLE_SCENE_KIND]: entrepris((get, set, step) => (estJete(step.result) ? { applique: appliquerLaScene(get, set, { ...step, result: step.result }) } : {})),
+    [BATTLE_HOLD_KIND]: entrepris((get, _set, step) => (estJete(step.result) ? { insert: [opposerLArmee(get, { ...step, result: step.result })] } : {})),
+    [BATTLE_ENEMY_HOLD_KIND]: (get, set, step, _hero, ctx) => {
+      const { steps, index } = sansLesGardes(ctx, get().catalogue);
       const tenue = steps[index - 1];
       if (tenue?.kind !== BATTLE_HOLD_KIND || !estJete(tenue.result) || !estJete(step.result)) return {};
       return { applique: appliquerLaTenue(get, set, { ...step, result: step.result }, { ...tenue, result: tenue.result }) };
@@ -595,7 +593,7 @@ export const TABLES = {
     [BATTLE_HAZARD_KIND]: (get, set, step) => {
       poserLAlea(get, set, battleHazard(garanti(step.table?.result, step.id, 'facteur environnemental tiré').die, get().catalogue));
     },
-    [BATTLE_RALLY_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLeRassemblement(get, set, { ...step, result: step.result }) } : {}),
+    [BATTLE_RALLY_KIND]: entrepris((get, set, step) => (estJete(step.result) ? { applique: appliquerLeRassemblement(get, set, { ...step, result: step.result }) } : {})),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   famillesTirables: [tablesDeBataille],
 } satisfies FragmentDeTables;

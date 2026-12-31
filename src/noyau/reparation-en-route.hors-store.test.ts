@@ -1,5 +1,8 @@
 /** Réparer un appareil, en route (EER 014 l.115 ; DPG 28 l.25) et au chantier d'une ville (EDOC 047 l.42-46), joué par le geste du groupe,
  *  dés posés à la fenêtre. */
+import { etatsEnPuces } from '../hote/etatsEnPuces';
+import { franchirLesEtapesSansSiege } from './piloteDeCascade';
+import { programmerUnDocument } from './documentProgramme.testkit';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { createHero, skillCharacteristicById } from '../engine/character';
@@ -13,7 +16,6 @@ import type { Combatant, SkillInstance } from '../engine/types';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { stacks } from '../engine/pionsDEtat';
-import { etatsEnPuces } from '../hote/enTeteDeLaFiche';
 import { garanti } from '../lib/garanti';
 import { mettreLeMJ, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, avanceJusquAuGenre, draineCascade, type PoseDe } from './cascade.testkit';
@@ -108,6 +110,17 @@ describe('réparer un Critique avec les matériaux du bord (EER 014 l.115)', () 
     const debut = get().gameTime;
     repare(`critique/${cle()}`, RATE);
     expect([get().vessel!.criticals!.length, restants(), get().gameTime - debut, etape().kind]).toEqual([1, 3, 15, 'choixDeReparation']);
+  });
+
+  it('le document que ses quinze minutes ouvrent retient la réparation jusqu’à sa fermeture (#4987)', () => {
+    abimer('ballon');
+    programmerUnDocument(banc, 10);
+    const [debut, critique] = [get().gameTime, cle()];
+    repare(`critique/${critique}`, REUSSI);
+    expect([!!get().document, get().vessel!.criticals, restants(), get().gameTime - debut]).toEqual([true, [critique], 3, 15]);
+    get().fenetreFermer('document');
+    franchirLesEtapesSansSiege(get, banc.setState);
+    expect([get().vessel!.criticals, restants(), get().gameTime - debut, get().pendingCascade]).toEqual([[], 2, 15, null]);
   });
 
   it('les trois lots usés, le geste se refuse ; un lot se rachète là où l’on commerce', () => {

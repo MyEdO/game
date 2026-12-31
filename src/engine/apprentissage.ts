@@ -134,10 +134,13 @@ export function bankPayout(kind: DepotRetirable, amountBrass: number, rate: numb
 // ── Catalogues des Activités (pour des sélecteurs UI alimentés par la DONNÉE — fini la saisie
 //    du libellé exact). Tout reste cité ; les arbitrages « jeu sans MJ » sont documentés. ──────
 
-/** Les Compétences (≥ 1 avance) du héros `c` que couvre un Test de l'Activité `def` (`tests`), dans l'ordre de sa fiche.
+/** Les Compétences (≥ 1 avance) du héros `c` que couvre une voie du Test de l'Activité `def`, dans l'ordre de sa fiche.
  *  LDB 23 l.74 ; CRB 048 l.100 */
-export function metiersAppris(c: Combatant, def: Pick<ActivityDef, 'tests'>): SkillInstance[] {
-  return c.skills.filter((s) => (s.advances ?? 0) > 0 && testsDeLActivite(def).some((t) => !!t.skill && refCouvre(t.skill, s)));
+export const metiersAppris = (c: Combatant, def: Pick<ActivityDef, 'test'>): SkillInstance[] => competencesApprises(c, testsDeLActivite(def));
+
+/** Les Compétences (≥ 1 avance) du héros `c` que couvre l'une des `voies`, dans l'ordre de sa fiche. LDB 23 l.74 ; VDM 75 l.238-247 */
+export function competencesApprises(c: Combatant, voies: readonly { skill?: Parameters<typeof refCouvre>[0] }[]): SkillInstance[] {
+  return c.skills.filter((s) => (s.advances ?? 0) > 0 && voies.some((t) => !!t.skill && refCouvre(t.skill, s)));
 }
 
 /** Un Talent que l'Activité d'Apprentissage propose, avec son coût en PX et le prix de son tuteur. */

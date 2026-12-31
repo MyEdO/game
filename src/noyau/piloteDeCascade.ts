@@ -268,7 +268,7 @@ export function franchirLeTirageDOuverture(get: Get, set: Set): void {
 function franchirLesCoutures(get: Get, set: Set): void {
   const surUneCouture = () => {
     const p = get().pendingCascade;
-    return !!p?.participants[p.cursor]?.couture;
+    return !!p?.participants[p.cursor]?.couture && !gesteOuvert(get());
   };
   while (surUneCouture()) franchirLEtape(get, set);
 }
@@ -289,6 +289,12 @@ function avancerDepuis(get: Get, set: Set, suiteDeLaCloture: SuiteDeLaCloture | 
     if (rendu !== ENCORE) return rendu;
   }
 }
+
+/** Le dé nu ou de table de l'étape `st`, parmi `steps`, est-il tombé sans qu'aucune fenêtre le montre ? Le jet gardé de deux est déjà dit par
+ *  l'étape qui l'a fait garder. MSRC 61 l.181 ; #6925 */
+const deTombeSansTemoin = (get: Get, steps: readonly CascadeStep[], st: CascadeStep): boolean =>
+  !!(st.de?.result ?? st.table?.result) && (deNuDOffice(get(), st) || !surfaceDeLEtapeA(get, st, porteurDe(st)))
+  && !steps.some((x) => x.deuxJets?.etape.id === st.id);
 
 /** Sentinelle « le socle a franchi l'étape lui-même, il reste du chemin » — distincte de `null` (on
  *  rend la main à la fenêtre) et d'une cascade finalisée. */
@@ -316,7 +322,7 @@ function avanceUnPas(get: Get, set: Set, suiteDeLaCloture: SuiteDeLaCloture | un
   // (`surfaceOf(porteurDe)`), jamais d'un champ d'étape : rien n'entre dans la sauvegarde.
   // Un DÉ NU (#1508) posé d'office se lit à la MÊME condition, mais pas à la même interaction : une
   // fois tiré il n'est plus `'de'` (son `result` est là), donc c'est le PORTEUR DE DÉ qui le dit.
-  const dOffice = !!cur && (stepInteraction(cur) === 'jet' || !!cur.de?.result) && (deNuDOffice(get(), cur) || !surfaceDeLEtapeA(get, cur, porteurDe(cur)));
+  const dOffice = !!cur && (deTombeSansTemoin(get, steps, cur) || (stepInteraction(cur) === 'jet' && !surfaceDeLEtapeA(get, cur, porteurDe(cur))));
   if (cur) {
     // Une séquence que le pilote immédiat a parquée garde la surface de rangées DÉCLARÉE à son lancement.
     const r = commitStep(get, set, steps, p.cursor, { seq, purpose: p.purpose, liveMerge: true, unwitnessed: dOffice, rowSurface: p.piloteImmediat?.rowSurface, suiteDeLaCloture }); // liveMerge : préserve les appends d'une conséquence foldée
@@ -630,8 +636,8 @@ function piloteImmediat(
     }
     // Jet POSÉ PAR CE PILOTE : aucune fenêtre ne s'ouvrira dessus — le goulot (`commitStep`) en dérive
     // sa ligne de dé. Une étape qui ARRIVE déjà résolue (jet montré ailleurs) n'en reçoit pas, sauf une bande : ses rangées
-    // nées roulées (`surfaceRow`) n'ont que la fenêtre de leur bande.
-    let unwitnessed = !!st.participants;
+    // nées roulées (`surfaceRow`) n'ont que la fenêtre de leur bande, et un dé posé d'office n'en a eu aucune.
+    let unwitnessed = !!st.participants || deTombeSansTemoin(get, cur, st);
     if (st.target != null && !st.result) {
       const result = etapeJetee(st);
       cur = cur.map((x, k) => (k === i ? { ...x, result } : x));
@@ -643,6 +649,7 @@ function piloteImmediat(
       const table = liveTableDecl(get(), cur[i]); // même composition de déclaration que la modale
       const rolled = tirageDeTable(table, get);
       cur = cur.map((x, k) => (k === i ? tableStepResolved(x, table, rolled, get) : x));
+      unwitnessed = true;
     }
     // DÉ NU posé PAR CE PILOTE (#1508) : aucune fenêtre ne s'ouvrira dessus — comme pour un jet, le
     // goulot (`commitStep`) en dérive sa ligne de dé.
@@ -736,10 +743,12 @@ export function jouerPourLIA(get: Get, acteurId: string, geste: (actions: Action
  * L'ÉTAPE RÉSOLUE QU'AUCUN SIÈGE NE TIENT, à la fin de chaque appel de la partie (`Partie`) : le curseur l'a tirée ou
  * tranchée d'office (`poserLeCurseur`) à l'ouverture de sa séquence, et sa validation, celle de la fenêtre, la franchit
  * hors combat jusqu'à l'étape qu'un siège tient (`surfaceDesEtapes`), les étapes de couture avec elle
- * (`franchirLesCoutures`). Une révélation garde la loi de `pushReveal`. #7452 ; MyEdO/game#5215
+ * (`franchirLesCoutures`). Une révélation garde la loi de `pushReveal` ; rien sous un geste hors cascade ouvert, dont la
+ * fermeture finit un autre appel. #7452 ; MyEdO/game#5215 ; #4987
  */
 export function franchirLesEtapesSansSiege(get: Get, set: Set): void {
   jouerTantQueCaBouge(() => {
+    if (gesteOuvert(get())) return false;
     franchirLesCoutures(get, set);
     const avant = get();
     const pc = !avant.battle && modaleActive(avant)?.key === 'cascade' ? avant.pendingCascade : null;

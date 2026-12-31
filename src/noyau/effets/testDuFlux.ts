@@ -1,7 +1,7 @@
+import { voiesDuTestDeFlux } from '../../engine/voiesDuTest';
 import { chasseAvecDesBetes } from '../../engine/postesDEtape';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
-import type { SujetDuJet } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import type { EtatDeJeu, Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { Get, Set as SetFn } from '../flowTypes';
@@ -55,19 +55,6 @@ import { lignesDuStatut, reactionAuStatutActive } from './feuille';
 import { soutiensPossibles } from './testEtendu';
 import { adjacentAuMeneur, effectifDuFlow } from './environnement';
 import { comptePorteursDeSuite, confierLaSuite } from './suites';
-
-/** Une voie d'un Test de flux : le sujet complet de son jet, et sa Difficulté propre s'il en a une. */
-export type VoieDeFlux = SujetDuJet & Pick<FlowTest, 'difficulty'>;
-
-/** Les voies du Test `test` : sa Compétence ou sa Caractéristique, puis chacune de ses voies au choix (`ou`), le Savoir
- *  du lieu (`duLieu`) déplié en un Savoir par spécialisation `savoirs` du lieu ou de la route (`MondeEnLecture.savoirs`),
- *  chacune le sujet complet de son jet, à sa Difficulté quand elle en déclare une. LDB 08 l.140 ; EDOC 050 l.9, EDOC 053 l.37 ; CRB 040 l.5 ; Lustria 83 l.117 */
-export function voiesDuTestDeFlux(test: Pick<FlowTest, 'skill' | 'characteristic' | 'ou' | 'duLieu'>, savoirs: readonly string[]): VoieDeFlux[] {
-  const { skill, characteristic, duLieu } = test;
-  return [{ skill, characteristic, duLieu, difficulty: undefined }, ...(test.ou ?? [])].flatMap(({ duLieu: ici, difficulty, ...voie }) => (ici
-    ? savoirs.map((spec): VoieDeFlux => ({ skill: { id: garanti(voie.skill, 'duLieu', 'Compétence de la voie du lieu').id, spec }, characteristic: undefined }))
-    : [{ skill: voie.skill, characteristic: voie.characteristic }]).map((v) => (difficulty ? { ...v, difficulty } : v)));
-}
 
 /** Les lignes du Test à la vue des cases `regarde` pour `acteur`, qui les regarde de sa case (`caseDuRegard`) : aucune
  *  case éclairée pour lui (`eclairagePourLePorteur`), la cible est dans le noir, à la rangée en vigueur. CRB 024 l.31 ; LSS 38 l.43 */
@@ -250,6 +237,7 @@ export function openSkillTest(
     meta: {
       differeLaSuite: true,
       ...(opts?.issueTue ? { issueTue: true } : {}), ...(opts?.flowLabel === undefined ? {} : { flowLabel: opts.flowLabel }),
+      ...(spec.subi ? { subi: true } : {}),
       testDeScene: structuredClone({ onSuccess, onFailure, ...(porteur ? { porteur } : {}), ...(subi ? { subi } : {}), ...(combatAdvantage ? { combatAdvantage } : {}), ...(escalade ? { escalade } : {}) }), // #2097
     },
   }, jeu, cat);

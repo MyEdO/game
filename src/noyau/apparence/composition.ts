@@ -7,7 +7,7 @@
  */
 import { garanti } from '../../lib/garanti';
 import { z } from 'zod';
-import type { HitLocation } from '../../engine/types';
+import type { HitLocation, ItemInstance } from '../../engine/types';
 import { type FormesDeTete } from '../../data/schemas/grammaire/valeurs/objets';
 import { candidatsDApparenceDObjet } from '../../data/schemas/catalogue/apparences';
 import { racineDesCandidats } from '../../engine/items/apparence';
@@ -306,6 +306,20 @@ export const emplacementsDeRangement = (apparence: string, cat: Catalogue = cata
     ),
   ]),
 ];
+
+/** Les emplacements où le joueur range l'arme `it` hors des mains : ceux où le catalogue range une arme d'autant de mains ;
+ *  aucun d'un objet qui n'en est pas une. MyEdO/game#3441 */
+export function emplacementsDeLArme(it: Pick<ItemInstance, 'trappingId'>, cat: Catalogue): string[] {
+  const estArme = (t: Pick<TrappingData, 'categorie'>) => t.categorie === 'melee' || t.categorie === 'distance';
+  const arme = entreeDe('trappings', it.trappingId, cat);
+  if (!arme?.rangement || !estArme(arme)) return [];
+  return [...new Set(collectionDuCatalogue('trappings', cat).flatMap((t) =>
+    (estArme(t) && (t.hands ?? 1) === (arme.hands ?? 1) ? rangementDuTrapping(t) ?? [] : [])))];
+}
+
+/** L'emplacement où se range l'objet `it` : le choix de son porteur, à défaut celui de son trapping. MyEdO/game#3441 */
+export const rangementDeLObjet = (it: Pick<ItemInstance, 'trappingId' | 'rangement'>, cat: Catalogue): string | undefined =>
+  it.rangement ?? rangementDuTrapping(entreeDe('trappings', it.trappingId, cat));
 
 /** Un choix d'un catalogue : l'id stocké, le libellé affiché. */
 export interface Choix {

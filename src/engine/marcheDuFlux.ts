@@ -10,8 +10,6 @@ import { type Difficulty } from './types';
 import { ciblePsy } from './psych/ciblage';
 import { estNomDAttaqueGratuite } from './famillesDOps';
 import { estAuDR, type DrsDuCtx } from './formule';
-import { t } from '../i18n';
-import type { Formula } from './ops/formules';
 import { type Id } from '../data/schemas/grammaire/ref';
 import { estObjet } from '../lib/objet.mjs';
 import {
@@ -23,7 +21,6 @@ import {
   flowPorteUneOp,
   type FlowTest,
   isEffectOp,
-  isFlowNode,
   joueUneOpACrochet,
   opsDuSort,
   parOption,
@@ -308,6 +305,7 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
   if (op.op === 'suppressSymptom' && designeLArgument(op.symptom)) {
     return arg === undefined ? null : { ...op, symptom: { id: arg } };
   }
+  if (op.op === 'summon' && designeLArgument(op.creature)) return arg === undefined ? null : { ...op, creature: { id: arg as Id<'creature'> } }; // VDM 12 l.260
   if ((op.op === 'effetDurable' || (op.op === 'leverLEffetDurable' && op.effet)) && op.groupe && designeLArgument(op.groupe)) {
     return arg === undefined ? null : { ...op, groupe: { id: arg } };
   }
@@ -332,6 +330,7 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
   if (op.op === 'aura' && op.passive.some((p) => p.op === 'sentinelle' && p.metalOuGemme === ARG_TEMPLATE)) {
     return arg === undefined ? null : { ...op, passive: op.passive.map((p) => (p.op === 'sentinelle' ? opAvecLArgument(p, instance) as typeof p : p)) };
   }
+  if (op.op === 'phenomene' && op.pose?.ventsDeMagie?.includes(ARG_TEMPLATE)) return arg === undefined ? null : { ...op, pose: { ...op.pose, ventsDeMagie: remplir(op.pose.ventsDeMagie) } };
   if (op.op === 'freeReroll' && op.skills?.includes(ARG_TEMPLATE)) return arg === undefined ? null : { ...op, skills: remplir(op.skills) };
   if (op.op === 'deplacerCompagnie' && op.vers === ARG_TEMPLATE) return arg === undefined ? op : { ...op, vers: { lieu: { id: idDeLieuSchema.parse(arg) } } };
   if (op.op === 'aura' && op.objet === ARG_TEMPLATE && arg !== undefined) {
@@ -339,7 +338,8 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
   }
   if (op.op === 'rollTable' && op.table && op.rangee === ARG_TEMPLATE) return arg === undefined ? op : { ...op, rangee: arg };
   if ('objet' in op && op.objet === ARG_TEMPLATE) return arg === undefined ? op : { ...op, objet: arg } as GameOp;
-  if (op.op === 'effetsDeclenches' && arg !== undefined) return { ...op, effects: op.effects.map((e) => ({ ...e, flow: avecLArgument(e.flow, instance) })) } as GameOp;
+  if (op.op === 'poserLEtatDeLObjet' && op.esprit && designeLArgument(op.esprit)) return arg === undefined ? null : { ...op, esprit: { id: arg } } as GameOp;
+  if (op.op === 'effetsDeclenches' && (arg !== undefined || instance.domaine !== undefined)) return { ...op, effects: op.effects.map((e) => ({ ...e, flow: avecLArgument(e.flow, instance) })) } as GameOp;
   if (op.op === 'giveTrapping' && op.aChoisir && arg !== undefined) {
     const { aChoisir: _choisi, ...don } = op;
     return { ...don, objet: { id: arg } };
@@ -355,6 +355,9 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
   if (op.op === 'grantTalent' && op.talent.choix === true && arg !== undefined) {
     const { envers, ...octroi } = op;
     return { ...octroi, talent: { id: op.talent.id, spec: envers ? ciblePsy.individu(arg) : arg } };
+  }
+  if (op.op === 'weaponRollMod' && op.flatMod === INDICE_TEMPLATE) {
+    return valeur === undefined ? null : { ...op, flatMod: valeur };
   }
   if (op.op === 'topUpAdvantage' && Object.is(op.amount, INDICE_TEMPLATE)) {
     return valeur === undefined ? null : { ...op, amount: valeur };
@@ -426,91 +429,7 @@ export function avecLArgument<E = EffectOp>(flow: Flow<E>, instance: ArgumentDIn
     return f;
   };
   return reecrireLesOps(reecrireFlow(flow, visit), (op) => opAvecLArgument(op, instance));
-}
 
-/** `v` est-il un nœud `quantite`, dont `tire` nomme la valeur choisie ? */
-const estUneQuantite = (v: object): v is Extract<Flow, { kind: 'quantite' }> => 'kind' in v && v.kind === 'quantite' && isFlowNode(v);
-
-/** Le corps d'un nœud `repeter`, qui tire ses valeurs liées à chaque passage (`passagesDuFlow`) ; `undefined` ailleurs. */
-const corpsRepete = (o: unknown): unknown => (isFlowNode(o) && o.kind === 'repeter' ? o.faire : undefined);
-
-/** Les valeurs LIÉES d'un Flow (`TermeLie`, `engine/ops/formules.ts`) : leurs définitions `{tire, de}` par nom, et les
- *  noms relus `{tire}` sans définition ; un nœud `quantite` définit son nom dans son `puis`, lié quand le Flow l'atteint. Une
- *  définition en double lève ; celles du corps d'un `repeter` sont à ses passages. PUR. */
-export function tiragesDuFlow(flow: unknown): { definitions: Map<string, Formula>; nonLies: string[] } {
-  const definitions = new Map<string, Formula>();
-  const lus = new Set<string>();
-  const desPassages = new Set<string>();
-  const enDouble = (nom: string): never => { throw new Error(`#1652 — valeur liée « ${nom} » définie deux fois dans le même Flow.`); };
-  const visiter = (v: unknown, choisies: readonly string[]): void => {
-    if (Array.isArray(v)) { v.forEach((x) => visiter(x, choisies)); return; }
-    if (!v || typeof v !== 'object') return;
-    if (estUneQuantite(v)) {
-      if (choisies.includes(v.tire)) enDouble(v.tire);
-      [v.min, v.max, v.defaut].forEach((x) => visiter(x, choisies));
-      visiter(v.puis, [...choisies, v.tire]);
-      return;
-    }
-    const o = v as Record<string, unknown>;
-    if (typeof o.tire === 'string') {
-      if (o.de === undefined) { if (!choisies.includes(o.tire)) lus.add(o.tire); return; }
-      if (definitions.has(o.tire) || choisies.includes(o.tire)) enDouble(o.tire);
-      definitions.set(o.tire, o.de as Formula);
-      return;
-    }
-    const corps = corpsRepete(o);
-    if (corps !== undefined) {
-      const passage = tiragesDuFlow(corps);
-      passage.nonLies.forEach((n) => lus.add(n));
-      passage.definitions.forEach((_de, n) => desPassages.add(n));
-      return;
-    }
-    Object.values(o).forEach((x) => visiter(x, choisies));
-  };
-  visiter(flow, []);
-  for (const n of desPassages) if (definitions.has(n)) throw new Error(`#1652 — valeur liée « ${n} » définie deux fois dans le même Flow.`);
-  return { definitions, nonLies: [...lus].filter((n) => !definitions.has(n)) };
-}
-
-/** LIE les valeurs tirées d'un Flow : chaque définition `{tire, de}` vaut `valeurDe(de, nom)`, demandée UNE fois et
- *  dans l'ordre du document, puis chaque `{tire}` (définition ou relecture) devient sa valeur.
- *  Un Flow sans valeur liée ressort tel quel ; une relecture sans définition lève. Immuable. MDG 79 l.164 */
-export function lierLesTirages<F>(flow: F, valeurDe: (de: Formula, nom: string) => Formula): F {
-  const { definitions, nonLies } = tiragesDuFlow(flow);
-  if (nonLies.length) throw new Error(`#1652 — valeur(s) liée(s) relue(s) sans définition dans le Flow : ${nonLies.join(', ')}.`);
-  if (!definitions.size) return flow;
-  const valeurs = new Map([...definitions].map(([nom, de]) => [nom, valeurDe(de, nom)]));
-  const lier = (v: unknown): unknown => {
-    if (Array.isArray(v)) return v.map(lier);
-    if (!v || typeof v !== 'object') return v;
-    const o = v as Record<string, unknown>;
-    if (typeof o.tire === 'string' && !estUneQuantite(v)) {
-      const valeur = valeurs.get(o.tire);
-      return typeof valeur === 'number' ? valeur * (typeof o.facteur === 'number' ? o.facteur : 1) : valeur ?? v;
-    }
-    return Object.fromEntries(Object.entries(o).map(([k, x]) => [k, lier(x)]));
-  };
-  return lier(flow) as F;
-}
-
-/** Les passages d'un nœud `repeter`, au plus : ceux qu'il écrit en nombre comme ceux que sa formule rend. #6231 */
-export const PASSAGES_AU_PLUS = 20;
-
-/** Les `fois` passages du nœud `repeter`, en Flows ordinaires joués l'un après l'autre : chacun tire ses valeurs liées sous
- *  un nom à lui, et l'invite de ses choix dit son rang. PURE. #6231 */
-export function passagesDuFlow<E, T, C, D, N extends FormesDeFlow>({ faire }: { faire: ArbreDeFlow<E, T, C, D, N> }, fois: number): ArbreDeFlow<E, T, C, D, N>[] {
-  const total = Math.min(PASSAGES_AU_PLUS, Math.max(0, Math.trunc(fois)));
-  const { definitions } = tiragesDuFlow(faire);
-  return Array.from({ length: total }, (_, i) => {
-    const renommer = (v: unknown): unknown => {
-      if (Array.isArray(v)) return v.map(renommer);
-      if (!v || typeof v !== 'object') return v;
-      const o = v as Record<string, unknown>;
-      return Object.fromEntries(Object.entries(o).map(([k, x]) => [k, k === 'tire' && typeof x === 'string' && definitions.has(x) ? `${x}#${i + 1}` : renommer(x)]));
-    };
-    const passage = renommer(faire) as ArbreDeFlow<E, T, C, D, N>;
-    return total === 1 ? passage : reecrireFlow(passage, (n) => (n.kind === 'choix' ? { ...n, invite: t('flow.passage', { invite: (n as unknown as { invite: string }).invite, n: i + 1, total }) } : n));
-  });
 }
 
 /** Le DR qui bat un Test d'Incantation à `dr` DR. CRB 071 l.527, l.565-571 */

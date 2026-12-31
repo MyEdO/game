@@ -1,4 +1,5 @@
 /** Le jet d’un Test déclenché : lignes, opposition figée et bande. */
+import { voiesDuTestDeFlux } from '../../engine/voiesDuTest';
 import { garanti } from '../../lib/garanti';
 import { nomDe } from '../../engine/nom';
 import { issueAgregee, jeterLeTest, cibleDe, contexteDuJet, type CeQueTeste, type TestResult, estJete, hydrateTR } from '../../engine/tests';
@@ -37,7 +38,6 @@ import type { Get, Set as SetFn } from '../flowTypes';
 import type { FreeAttackFreeze, FrappesDeManoeuvre, BladeTrapFreeze, OpposedFreeze } from '../pendings/gels';
 import type { BatchParticipant, CascadeStep } from '../pendings/cascade';
 import { battleRng } from '../battleRng';
-import { voiesDuTestDeFlux } from '../effets/testDuFlux';
 import { ancreDeLaCascade } from '../sequenceOuverte';
 import { resoudreOppositionDeCascade, secondReadOf, stepOpposedFreeze, issueEntiere } from '../jetDeLEtape';
 import type { Jeu } from '../etat';
@@ -235,7 +235,7 @@ type WhenHolds = NonNullable<RollLineSpec['whenHolds']>;
 function jetAuxVoies(c: Combatant, ft: FlowTest, cc: ConditionCtx, whenHolds: WhenHolds, battle: BattleState | null, cat: Catalogue, autres: readonly Combatant[] = []) {
   return {
     groupe: autres.length ? { membres: [c, ...autres], sansSoutien: true as const } : groupeDUnSeul(c),
-    test: voiesDuTestDeFlux(ft, []).map((voie) => {
+    test: voiesDuTestDeFlux(ft).map((voie) => {
       const test = { ...ft, ...voie };
       return { test, difficulty: () => resoudreFlowTest(test, { cc, sujet: c, catalogue: cat }).difficulty, surLaCible: elanDuTestDeCombat(c, test, cat) };
     }),

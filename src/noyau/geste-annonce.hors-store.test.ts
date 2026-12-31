@@ -274,6 +274,8 @@ describe('un Critique placé en défense se dit avant son entrée (C7 ; LDB 13 l
     const i = journal.findIndex((e) => e.sorte === 'geste');
     expect(journal.slice(i)).toEqual([
       { sorte: 'geste', acteur: A(h), geste: { verbe: 'placerUnCritique', cible: A(f), circonstance: 'enDefense' } },
+      { sorte: 'de', nom: 'Fritz', libelle: 'Localisation', roll: 63, total: 63 },
+      { sorte: 'de', nom: 'Fritz', libelle: 'Blessure critique (Corps)', roll: 1, total: 1 },
       { sorte: 'critique', critique: { localisation: 'corps', rangee: { category: 'criticalsCorps', id: 'atteinte-corps' }, mortelle: false } },
     ]);
   });

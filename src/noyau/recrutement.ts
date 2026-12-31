@@ -4,7 +4,7 @@
  * (`suivreLesAffiches`), que la compagnie engage à gages (`engagerLeCandidat`). Le joueur et l'IA y passent par les mêmes
  * portes. EDO 09 l.127-141 ; LDB 75 l.5
  */
-import { travelActivitySpec, type ActivityDef } from '../engine/equipageDEtape';
+import { travelActivitySpec, type ActivityDef, testsDeLActivite } from '../engine/equipageDEtape';
 import { catalogueDu } from '../engine/catalogueDu';
 import { dayIndex, joursParSemaine, semainesCompletes } from '../engine/clock';
 import { hashSeed } from '../engine/dice';
@@ -75,7 +75,7 @@ const ATTENTE_DE_L_AFFICHE = 3;
 /** Les métiers qui tiennent le poste `def`, du moins au plus payé : chaque niveau de chaque carrière offerte à la création
  *  dont la compétence de gain est une des Compétences de l'Activité, hors un Statut sans revenu. LDB 07 l.82 ; CRB 018 l.65 ; LDB 75 l.5 */
 export const metiersDuPoste = memoParIdentite((cat: Catalogue) => memoParIdentite((def: ActivityDef): readonly MetierDuPoste[] => {
-  const cherchees = (def.tests ?? []).flatMap((o) => ('skill' in o && o.skill ? [o.skill] : []));
+  const cherchees = testsDeLActivite(def).flatMap(({ skill }) => skill ?? []);
   const vierge = newDraft(0, cat);
   return collectionDuCatalogue('careers', cat).flatMap(({ id }): MetierDuPoste[] => {
     const gain = premierNiveau(id, cat)?.gain;

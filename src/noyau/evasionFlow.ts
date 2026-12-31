@@ -8,9 +8,8 @@ import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { ActivityDef } from '../engine/equipageDEtape';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import type { TestDOption } from '../data/schemas/defs/regles/activities';
 import { activityById } from '../engine/activities';
-import { designeDe } from '../engine/equipageDEtape';
+import { voiesDeclarees } from '../engine/equipageDEtape';
 import type { VoieDuTest } from '../engine/skills';
 import { isImpressiveFailure } from '../engine/paliersDeTest';
 import { getTestPolicy } from '../engine/testPolicy';
@@ -30,10 +29,7 @@ const detenuDe = (s: Jeu, heroId: string) => garanti(detentionDe(s, heroId), her
 /** Ceux qui peuvent jeter l'évasion du détenu `heroId` par l'Activité `def` (`evadeursPossibles`), le plus sûr proposé. PUR. DSLF 095 l.5-15 */
 export function jeteursDeLEvasion(s: Jeu & CatalogueDeLaPartie, heroId: string, def: ActivityDef): NonNullable<ReturnType<typeof candidatsDuTest>> {
   const { surLaCible, surLeDR } = ligneDeLaPeriode(s, heroId, def.id);
-  const voies = garanti(activiteALaPeriode(s, heroId, def).tests, def.id, 'Tests de l’évasion').map((o: TestDOption): VoieDuTest => {
-    const difficulty = garanti(o.difficulty, def.id, 'Difficulté de l’évasion');
-    return { test: designeDe(o), difficulty, surLaCible };
-  });
+  const voies = voiesDeclarees(activiteALaPeriode(s, heroId, def)).map((voie): VoieDuTest => ({ ...voie, surLaCible }));
   return garanti(candidatsDuTest(
     { membres: evadeursPossibles(s, heroId, def), sansAidantPropose: true, etendu: true }, voies, { difficulty: 'intermediaire', surLeDR: () => surLeDR }, s.catalogue,
   ), heroId, 'jeteur de l’évasion');

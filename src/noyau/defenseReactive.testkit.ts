@@ -1,3 +1,4 @@
+import { testeSubstitue } from '../engine/modeDeCombat';
 import { t } from '../i18n';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { Combatant, Weapon } from '../engine/types';
@@ -32,7 +33,7 @@ const dueDeTest = (due: DueDeTest): DefenseDue => ({ defenseEnv: { parade: [], e
 export function etapeDeDefense(due: DueDeTest, def: CascadeRoll | null = null, id = 'defense-jet'): CascadeStep {
   const cible = def?.target ?? 40;
   return {
-    id, kind: 'jetDeDefense', actorId: due.defenderId, rollLabel: 'Défense', difficulty: 'intermediaire', teste: due.mode === 'substituee' ? { skill: garanti(due.competenceSubstituee, due.defenderId, 'Compétence substituée') } : { skill: { id: due.mode === 'parade' ? 'corps-a-corps' : 'esquive' } }, base: cible, target: cible, result: def,
+    id, kind: 'jetDeDefense', actorId: due.defenderId, rollLabel: 'Défense', difficulty: 'intermediaire', teste: due.mode === 'substituee' ? testeSubstitue(garanti(due.competenceSubstituee, due.defenderId, 'Compétence substituée')) : { skill: { id: due.mode === 'parade' ? 'corps-a-corps' : 'esquive' } }, base: cible, target: cible, result: def,
     meta: { defense: dueDeTest(due), jetAuCoup: true, differeLaSuite: true },
   };
 }

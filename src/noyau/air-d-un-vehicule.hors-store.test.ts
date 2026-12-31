@@ -24,12 +24,14 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { avanceJusquAuGenre, draineCascade } from './cascade.testkit';
 import { finalizeBattle } from './combat/victoire';
+import { programmerUnDocument } from './documentProgramme.testkit';
 import { avecLaPosition } from './compagnies';
 import { type Scene } from './monde/scene';
 import { poserLAltitude } from './monde/shipPostes';
 import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
+import { sleepParty } from './restFlow';
 import { buildRiverDayCascade, continueRiverDayAfterCascade } from './riverVoyageFlow';
 import { continuerLeTempsEnMer } from './voyageEnMer/journee';
 import { persistHullWounds } from './voyageEnMer/coque';
@@ -144,6 +146,17 @@ describe('l’air d’une coque suit l’horloge (DPG 30 l.115-117)', () => {
     immerger(0);
     passer(3);
     expect([air(trajet().jauges), ...pertes(), get().party.some((h) => h.activeEffects?.some((e) => e.suffocates))]).toEqual([1, 3, 3, false]);
+  });
+
+  it('le repos que l’épuisement écourte ne rend sa suite qu’une fois fermé le document que ces minutes ouvrent (#4987)', () => {
+    appareiller();
+    immerger();
+    programmerUnDocument(banc, 30);
+    sleepParty(get, set, 1, { suite: [{ verbe: 'reprendreFlow', flow: { kind: 'effet', effet: { type: 'setFlag', flag: 'repose' } }, porteur: { heroId: get().party[0].id } }] });
+    expect([!!get().document, get().flags.repose]).toEqual([true, undefined]);
+    get().fenetreFermer('document');
+    draineCascade(get);
+    expect([heure(), get().flags.repose]).toEqual([60, true]);
   });
 
   it.each([[180, 60], [179, 59], [90, 30], [600, 60]])('%i minutes de surface depuis zéro : %i', (minutes, rendu) => {

@@ -56,8 +56,11 @@ import { COND } from '../../engine/etatsNommes';
 const estFeuilleDArgent = (e: Effect): boolean =>
   e.type === 'ops' && e.ops.length > 0 && e.ops.every((o) => estOpDeLaBourseDuGroupe(o) && typeof o.montant.brass === 'number');
 
-/** Le don que porte la feuille `e` : ses unités (`count`) sont celles de l'objet qui en naît (`ItemInstance.qty`). */
-const donDeLEffet = (e: Extract<Effect, { type: 'giveTrapping' }>) => ({ ...e, qty: e.count });
+/** Le don que porte la feuille `e` : ses unités (`count`) sont celles de l'objet qui en naît (`ItemInstance.qty`), sa
+ *  spécialisation celle de l'objet, ou le sujet de la carte (`sujetDeCarteSchema`). EDOC 053 l.37 */
+const donDeLEffet = ({ sujet, ...e }: Extract<Effect, { type: 'giveTrapping' }>) => ({
+  ...e, qty: e.count, ...(e.objet && sujet && { objet: { ...e.objet, spec: ('region' in sujet ? sujet.region : sujet.route).id } }),
+});
 
 /** Items ramassables d'un décor : l'objet posé au sol qu'il montre (`objetDuSol`, clé = son uid), puis un par feuille
  *  `effet` « donneuse » de CHAQUE action authorée encore jouable (`actionsAuthorees`). `key` =
@@ -273,8 +276,9 @@ export function creaturesADepecer(s: Jeu, cat: Catalogue = catalogueDuProcessus(
 function objetDuDon(s: Pick<Jeu, 'campaignNarratif'> & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'giveTrapping' }>, idNeuf: FabriqueDId, destinataire: Combatant | undefined): ItemInstance {
   const cat = catalogueDu(s);
   const price = e.price && { gold: e.price.gold ?? 0, silver: e.price.silver ?? 0, brass: e.price.brass ?? 0 };
+  const don = donDeLEffet(e);
   return itemFromGive(
-    { ...donDeLEffet(e), trappingId: e.objet?.id, spec: e.objet?.spec, price }, idNeuf, undefined, objetDuNarratif(s.campaignNarratif, cat),
+    { ...don, trappingId: don.objet?.id, spec: don.objet?.spec, price }, idNeuf, undefined, objetDuNarratif(s.campaignNarratif, cat),
     destinataire ? contexteDeNaissanceDObjet(destinataire, cat) : undefined, cat,
   );
 }

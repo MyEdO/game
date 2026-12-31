@@ -147,6 +147,7 @@ import {
   type SubstitutionJetee,
   testDeDefenseArmee,
   type ToucheDuCoup,
+  testeSubstitue,
 } from './modeDeCombat';
 import {
   type AttackComposition,
@@ -318,7 +319,7 @@ export function testDuDefenseur(
   cat: Catalogue = catalogueDuProcessus(),
 ): { jet: JetDeTest; cible: Cible; base: number; modsDR: readonly LigneDeDR[] } {
   const defVal = defenseValue(defender, mode, parryWeapon, sub, cat);
-  const teste = mode !== 'substituee' ? testDeDefenseArmee(defender, mode, parryWeapon, cat) : sub && { skill: sub.competence };
+  const teste = mode !== 'substituee' ? testDeDefenseArmee(defender, mode, parryWeapon, cat) : sub && testeSubstitue(sub.competence);
   if (!teste) throw new Error('testDuDefenseur : défense substituée sans Compétence');
   const m = defenseTargetMods(defender, mode, defenseEnv, parryWeapon, vsWeapon, cat, sub);
   const mods = combineMods(m.mods, cat);

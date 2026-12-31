@@ -44,6 +44,7 @@ import { tableStep } from './etapesATable';
 import type { CascadeStep } from './pendings/cascade';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { refusDInventaire } from './verrousDeFiche';
+import { entrepris } from './gardesDuTest';
 
 type EtatDuMecanisme = Jeu & Partial<CatalogueDeLaPartie>;
 
@@ -171,14 +172,14 @@ export const TABLES = {
       return suites.length ? { ...joue, applique: [...(joue?.applique ?? []), ...suites] } : joue;
     },
     /** L'heure de travail, à l'allure de l'artisan, passe quel que soit le résultat. ADE3 27 l.28 ; CRB 021 l.688 */
-    deblocageDuMecanisme: (get, set, step, hero) => {
+    deblocageDuMecanisme: entrepris((get, set, step, hero) => {
       const uid = String(step.meta?.itemUid);
       const porte = objetPorte(get(), uid);
       if (hero) cloturer(get, set, MAIN_RENDUE, [{ verbe: 'avancerHorloge', minutes: MINUTES_PAR_TEST / diviseurDeReparation(hero, step.teste?.skill, get().catalogue) }]);
       if (!step.result?.success || !hero || !porte) return;
       ecrireLaPiece(get, set, porte.porteurId, uid, (it) => { delete it.mecanismeBloque; });
       return { applique: [entreeDeFait(hero, faitDObjet(hero, objetTenu(porte.item), 'debloquee'))] };
-    },
+    }),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   famillesTirables: [
     (cat: Catalogue): ReadonlyMap<string, TableStepDef> =>

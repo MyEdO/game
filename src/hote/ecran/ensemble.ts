@@ -9,6 +9,7 @@
  * Chaque texte vient du catalogue (`t()`) et des lecteurs du noyau ; l'hôte n'écrit aucun libellé, et le joueur ne lit
  * aucun id.
  */
+import { etatsEnPuces } from '../etatsEnPuces';
 import {
   lieuDuGroupe,
   facesDuDe,
@@ -62,7 +63,7 @@ import { bord } from '../bord';
 import { zonesDuChapitre } from '../chapitre';
 import { zonesDeLaCreation } from '../creation';
 import { sensDeLaDate } from '../ficheDePnj';
-import { boutonDeFiche, etatsEnPuces, reservesDuPorteur } from '../enTeteDeLaFiche';
+import { boutonDeFiche, reservesDuPorteur } from '../enTeteDeLaFiche';
 import { zonesDeLaFiche } from '../fiche';
 import type { ContenuDUnJeu } from '../contenu';
 import { zonesDeLaPartie } from '../groupe';

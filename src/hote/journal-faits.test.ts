@@ -405,7 +405,7 @@ describe('le journal rédige l’ouvrage par son étape, le dépôt par son issu
     const cat = catalogueDeTest({
       ...livre,
       'skills.json': [...(livre['skills.json'] ?? []), { id: 'competence-du-mecene', type: 'skills', label: 'Compétence du mécène', characteristic: 'intelligence', acces: 'base', specs: [], source }],
-      'activities.json': [{ id: 'mecenat-de-fixture', type: 'activities', label: 'Mécénat de fixture', icon: 'scenario/opera', contexts: ['interlude'], tests: [{ skill: { id: 'competence-du-mecene' }, difficulty: 'difficile' }], resolver: 'mecenat', source }],
+      'activities.json': [{ id: 'mecenat-de-fixture', type: 'activities', label: 'Mécénat de fixture', icon: 'scenario/opera', contexts: ['interlude'], test: { skill: { id: 'competence-du-mecene' }, difficulty: 'difficile' }, resolver: 'mecenat', source }],
     });
     const ambiant = catalogueBranche();
     brancherLeCatalogue(() => cat);

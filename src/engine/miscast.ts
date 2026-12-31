@@ -211,10 +211,10 @@ function domainRowTable(row: Row, domainId: string | undefined, cat: Catalogue) 
 }
 
 /** Ops d'une rangée : ses ops IMMÉDIATS, puis — quand le Domaine du lanceur déclare la table de la
- *  clé de la rangée — un `rollTable` sur cette table. */
+ *  clé de la rangée — un `rollTable` sur cette table, dont le lanceur garde la rangée. */
 function rowOps(row: Row, sin: number, tableId: ReturnType<typeof domainRowTable>, cat: Catalogue): GameOp[] {
   const ops = lierLesOps(row.ops ?? [], sin, cat);
-  return tableId ? [...ops, { op: 'rollTable', table: { id: tableId } }] : ops;
+  return tableId ? [...ops, { op: 'rollTable', table: { id: tableId }, memoriser: 'marque' }] : ops;
 }
 
 /**

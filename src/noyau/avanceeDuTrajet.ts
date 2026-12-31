@@ -1,4 +1,5 @@
 /** L’avancée d’un trajet : pas de course, retard, reprise et tables de ses étapes. */
+import { entrepris } from './gardesDuTest';
 import { enjeuDuTirage } from './rangeesDeTable';
 import { TABLES_DE_VOYAGE } from '../engine/travelTables';
 import { reprendreLePilote } from './piloteDeCascade';
@@ -92,7 +93,7 @@ const journeeDuPasDeCourse = (step: CascadeStep) => ({
 function avancerAvecExposition(get: Get, set: Set, duree: number, trajet: Trajet): BuiltCascadeStep[] {
   const voyageurs = trajet === 'naufrage' ? [] : [groupeAuMemeLieu(get, set)];
   const dus = calculerLesTestsDExposition(get, set, duree, voyageurs, incubationPendantLeVoyage(get));
-  get().avancerLHorloge(duree);
+  jouerFlowEntier(get().avancerLHorloge(duree));
   return etapesDeContagion(get, set, dus);
 }
 
@@ -232,7 +233,7 @@ export const TABLES = {
     /** ÉTAPE-JET de Conduite d'attelage au km (#270) : succès → chaîne le km SUIVANT (`insert`, tant que le
      *  budget du jour reste) ; échec → les bêtes repassent au pas et testent leur Résistance (`rythmeForceATerreBete`), puis, sur un Échec
      *  Stupéfiant, le tirage des Problèmes de véhicule (`rythmeForceATerreVehicule`). EDOC 044 l.48, l.72 */
-    rythmeForceATerre: (get, set, step, hero) => {
+    rythmeForceATerre: entrepris((get, set, step, hero) => {
       if (!step.result) return;
       const m = step.meta!;
       const kmLeft = Number(m.kmLeft), galloped = Number(m.galloped);
@@ -267,7 +268,7 @@ export const TABLES = {
       if (probleme) return { applique: j, insert: [...betes, probleme] };
       const fin = finirLaChaine(get, set, { km: finalKm, hours: finalHours }, j);
       return { ...fin, insert: [...betes, ...(fin.insert ?? [])] };
-    },
+    }),
     /** EDOC 044 l.48, l.72 */
     rythmeForceATerreBete: (get, set, step) => {
       if (!step.result) return;

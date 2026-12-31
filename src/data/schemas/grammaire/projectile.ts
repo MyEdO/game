@@ -9,7 +9,7 @@ import { armourBypassSchema } from './mecanique/valeursDOp';
 import { conditionSurLaVue } from './mecanique/conditions';
 import { flowSchema } from './mecanique/declarationsRecursives';
 import { SUJETS_DU_REGARD } from './mecanique/regimes';
-import { voieDuTestSchema } from './mecanique/tests';
+import { testAuChoixSchema } from './mecanique/tests';
 import { ref, refs } from './ref';
 
 /** Le Type de Souffle que donne le Domaine qui sert au lancer. CRB 070 l.445-453 */
@@ -45,13 +45,13 @@ export const souffleDuSortSchema = nommerChamps(z.strictObject({
 /** L'impact différé d'un Projectile magique. LDB 48 l.147-149 ; CRB 071 l.237-239 */
 export const impactDiffereSchema = nommerChamps(z.strictObject({
   rounds: z.number().int().min(1),
-  tests: z.array(voieDuTestSchema).min(1),
+  test: testAuChoixSchema,
   metresParDR: formuleSansTirageSchema,
   metresParDRNegatif: z.union([deDeTirageSchema, formuleSansTirageSchema]),
   maison: maisonSchema,
 }), {
   rounds: { label: 'Rounds d’attente', hint: 'L’impact tombe à la fin de ce Round, compté après celui du lancer' },
-  tests: { label: 'Tests au choix' },
+  test: { label: 'Test' },
   metresParDR: { label: 'Mètres par DR', hint: 'Ce que chaque DR d’une réussite laisse déplacer l’impact, au choix du lanceur' },
   metresParDRNegatif: { label: 'Mètres par DR négatif', hint: 'Ce que chaque DR négatif déplace l’impact, au hasard' },
   maison: { label: 'Arbitrage maison' },

@@ -71,8 +71,7 @@ export const PLIS = ['deviation'] as const satisfies readonly (typeof GENRES_DES
 /** Les genres d'étape que ce module déclare à la table `critiques` (le jet peut être critique) et à la table `tempsForts` (la conséquence en est un). */
 export const CRITIQUES = [FOCALISATION_KIND] as const satisfies readonly (typeof GENRES_DU_DUEL)[number][];
 export const TEMPS_FORTS = [FOCALISATION_KIND, FRENESIE_KIND] as const satisfies readonly (typeof GENRES_DU_DUEL)[number][];
-/** Les genres d'étape que ce module produit SANS applier : l'hôte ou le jet les traite (`GenreHote`). */
-export const GENRES_HOTES = ['incantation'] as const;
+
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {

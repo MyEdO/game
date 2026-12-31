@@ -17,7 +17,7 @@ import { acquerirTalent, refKey } from '../careerSlots';
 import { entreeSansObjet, passifPose, talentDuContrecoup } from './sansObjet';
 import { suspendSource } from '../suspension';
 import { jouerLOpDeJauge } from '../faitsDeJauge';
-import { perdreDeLaCaracteristique } from '../disease';
+import { perdreDeLaCaracteristique } from '../pertesDeCaracteristique';
 import { acquisAPerdre, acquisDesigne, acquisTires, choixDesAcquis, designation, oterLAcquis, recevoirLAcquis } from '../acquisPerdus';
 import { garanti } from '../../lib/garanti';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
@@ -130,14 +130,14 @@ export const OPS_DE_LA_FICHE = {
     if (enPlus !== undefined && enPlus <= 0) return;
     const accordee = enPlus === undefined ? octroi : { ...octroi, enPlus };
     const cible = o.talent.spec === undefined ? undefined : ciblePsyLue(o.talent.spec, cat);
-    if (dur.scale === 'permanent' && !enPlus) {
+    if (dur.scale === 'permanent' && !enPlus && !o.contexte) {
       const acquis = acquerirTalent(target, o.talent, cat);
       if (acquis) appliquer(sansDuree(accordee));
       else sortie.push(entreeSansObjet(target, { op: 'grantTalent', talent: o.talent }));
       if (acquis && talentAltereLesArmes(o.talent.id, cat)) recomputeLoadout(target, cat);
       return;
     }
-    const accorde = { talentId: o.talent.id, ...(o.talent.spec ? { spec: o.talent.spec } : {}), ...(enPlus ? { enPlus } : {}) };
+    const accorde = { talentId: o.talent.id, ...(o.talent.spec ? { spec: o.talent.spec } : {}), ...(enPlus ? { enPlus } : {}), ...(o.contexte ? { contexte: o.contexte } : {}) };
     target.activeEffects = target.activeEffects ?? [];
     if (dur.scale === 'permanent' && !ctx.lancement && target.activeEffects.some((e) => e.duration.scale === 'permanent' && e.grantedTalent && refKey(e.grantedTalent.talentId, e.grantedTalent.spec) === refKey(accorde.talentId, accorde.spec) && (e.grantedTalent.enPlus ?? 0) >= (accorde.enPlus ?? 0))) {
       sortie.push(entreeSansObjet(target, { op: 'grantTalent', talent: o.talent }));

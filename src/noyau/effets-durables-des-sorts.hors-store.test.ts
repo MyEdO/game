@@ -46,7 +46,7 @@ const { variants: _v, ...BASE } = findSpellById('alerte')! as SpellData & { vari
 const sort = (id: string, plus: object): SpellData => ({ ...BASE, id, label: `Sort ${id}`, duration: { kind: 'rounds', value: 5 }, effects: effet('target', { op: 'testMod', amount: 10 } as GameOp), ...plus }) as unknown as SpellData;
 const EPREUVE: Flow = { kind: 'si', condition: { kind: 'maladresse' }, alors: effet('caster', { op: 'condition', id: { id: COND.assourdi } } as GameOp) } as Flow;
 const S = 'essai-durable';
-const SORTS = [sort(S, {}), sort('essai-rituel', { ritual: { heures: 1 }, echec: EPREUVE })];
+const SORTS = [sort(S, {}), sort('essai-rituel', { famille: 'arcane', ritual: { type: 'Feu', domains: ['feu'], xp: 0 }, echec: EPREUVE })];
 const CAT = catalogueAvec({ 'spells.json': SORTS }, catalogueDuBanc(SANS_DEROUTE).composition);
 const CAT_5E = catalogueAvec({ 'spells.json': SORTS }, { regles: SANS_DEROUTE, coeur: '5e' });
 
@@ -264,6 +264,7 @@ describe('un Rituel passe la porte de l’incantation (VDM 12 l.33)', () => {
   const RITUEL = SORTS[1];
   it('déjà actif, il se refuse à son lanceur', () => {
     H.spells = [RITUEL.id];
+    H.talents = [...H.talents, { talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }];
     const motif = () => refusDuRituel({ ...banc.getState(), battle: null, party: [H] }, H, RITUEL)?.motif ?? null;
     const avant = motif();
     applyOps(H, [{ op: 'testMod', amount: 10 } as GameOp], ctx({ sourceSpellId: RITUEL.id, sourceSpell: { spellId: RITUEL.id, ni: 1, casterId: H.id, label: 'R' }, source: { kind: 'sort', id: RITUEL.id } }));

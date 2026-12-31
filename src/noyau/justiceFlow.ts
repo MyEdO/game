@@ -4,6 +4,7 @@
  * (`EtatDeJeu.detenus`) des héros. La procédure (patrouille, arrestation, procès, peines) est écrite dans les tables que ces
  * ops enchaînent. DSLF 084 ; DSLF 085 ; DSLF 088 ; DSLF 090
  */
+import { lieuxParDistance } from './mesureDesRoutes';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Compagnie, Jeu } from './etat';
@@ -48,7 +49,6 @@ import { toucherLaRancon } from './captifs';
 import { payeursDeLAmende, payFromGroup } from './bourseFlow';
 import { ecrireActeur } from './monde/combatants';
 import { designeLeLieu, placeById } from './worldMap';
-import { lieuxParDistance } from './routesDuPlan';
 
 /** Où se tient le héros de la place `place` : la geôle d'un détenu, le lieu de sa compagnie, ou, en marche au tour de
  *  campagne, celui d'où elle est partie ; `undefined` hors de la carte. */

@@ -1,4 +1,8 @@
 /** Les critiques d’un coup, planifiés puis joués un à un. */
+import { hitLocationByShape } from '../../engine/localisationDuCoup';
+import { provenanceDuCoup } from '../planDeNavire';
+import { issueAgregee, reverseRoll } from '../../engine/tests';
+import type { SauvegardeSuite } from '../pendings/coup';
 import type { Jeu } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type {
@@ -18,7 +22,7 @@ import type { Combatant, HitLocation, Weapon } from '../../engine/types';
 import { t as tr } from '../../i18n';
 import type { FaitApplique, FaitDObjet } from '../../engine/faits';
 import { locationLabel, profilDuCoup, jugerLaLocalisation, toucheATrancher, toucheAvecPrise, localisationATirer } from '../../engine/combat';
-import { compteDuCoup, apresDeviations, coupAApplique } from '../../engine/toucheResolue';
+import { compteDuCoup, apresDeviations, coupAApplique, toucheAuJetPose } from '../../engine/toucheResolue';
 import type { CompteDuCoup } from '../../engine/combat';
 import type { AttackResult } from '../../engine/modeDeCombat';
 import { avantageDuCoup, avantagesAuJet, etatDAvantage } from './advantagePool';
@@ -177,6 +181,16 @@ export const coupDeLAmorti = (suite: PendingAmorti['suite']): { attackerId: stri
 /** La `suite` d'un Test d'amorti, sa touche devenue `res`. VDM 69 l.50 */
 export const avecLaTouche = (suite: PendingAmorti['suite'], res: AttackResult): PendingAmorti['suite'] =>
   (suite.mode === 'sansJet' ? { ...suite, sansJet: { ...suite.sansJet, res } } : { ...suite, res });
+
+/** Le coup manqué de `suite`, fait touche à `dr` DR par le même jet, à la Localisation du jet et sans Coup Critique. VDM 78 l.89 */
+export function rattraperLeCoup(s: Jeu & Partial<CatalogueDeLaPartie>, suite: Extract<SauvegardeSuite, { mode: 'melee' }>, dr: number): typeof suite {
+  const cat = catalogueDu(s);
+  const [attaquant, cible] = [porteurParId(s, suite.attackerId), porteurParId(s, suite.targetId)];
+  const jet = suite.res.attackerDetail;
+  if (!attaquant || !cible || !jet) return suite;
+  const res = toucheAuJetPose(attaquant, cible, suite.weapon, { ...jet, ...issueAgregee(dr, true) }, dr, { ...provenanceDuCoup(s, attaquant, cible), catalogue: cat }, !!suite.res.retenu, suite.res.dmgProxy, hitLocationByShape(reverseRoll(jet.roll), cible.bodyShape, cat));
+  return { ...suite, res: { ...res, rattrape: true } };
+}
 
 /** Le rayon où se renvoie un tir, en mètres. VDM 69 l.50 */
 const RAYON_DU_RENVOI_M = 2;

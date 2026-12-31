@@ -51,7 +51,9 @@ import type { PartDeTable } from '../tablesPosees';
 import { entreeDeConsequencePerdue, entreeDeGeste } from '../../engine/journal';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { INCIDENT_EVITE_KIND } from './oups';
-import { appliquerLeDeDeLaCasse, appliquerLIncidentEvite } from './repriseDeLaCasse';
+import { appliquerLeDeDeLaCasse, appliquerLIncidentEvite } from './etapesDeLaCasse';
+import { appliquerLaCibleDuSortDetourne, CIBLE_DU_SORT_DETOURNE_KIND } from './sortDetourne';
+import { entrepris } from '../gardesDuTest';
 import { appliquerLaFocalisation } from './tourDeLIA';
 import { appliquerLaPerte } from './tirsPreventifs';
 import { jouerLeDesarmer, faireTomber } from './desarmement';
@@ -100,15 +102,15 @@ import { SUITES_DE_LA_LANGUE, jouerLaSuiteDeLaLangue } from './gratuites';
 import type { SuiteDeLaLangue } from './gratuites';
 import { coupEnCours } from './defense';
 import { refusDuDetourne } from './arme';
-import { avecLaTouche, corpsDuRenvoi, coupDeLAmorti } from './deroulementDesCritiques';
+import { avecLaTouche, corpsDuRenvoi, coupDeLAmorti, rattraperLeCoup } from './deroulementDesCritiques';
 import { METRES_PAR_UNITE } from './zoneDuSort';
 import { reglerLIncantation } from '../etapeDIncantation';
 import { COND } from '../../engine/etatsNommes';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
-  'mouvementDeFuite', 'sauvegarde', 'absorption', 'amortiDuCoup', 'cibleDuRenvoi', 'casseDArme', 'jetDeMaladresse', 'toucheDeMaladresse',
-  INCIDENT_EVITE_KIND, 'deDuSort', 'sortAuHasard', 'epreuveDOption', 'dispersionDe', 'souffleDeSort', VISEE_KIND, RECHARGE_KIND, DISSIPATION_KIND,
+  'incantation', 'mouvementDeFuite', 'sauvegarde', 'absorption', 'amortiDuCoup', 'cibleDuRenvoi', 'casseDArme', 'jetDeMaladresse', 'toucheDeMaladresse',
+  INCIDENT_EVITE_KIND, 'deDuSort', 'sortAuHasard', CIBLE_DU_SORT_DETOURNE_KIND, 'epreuveDOption', 'dispersionDe', 'souffleDeSort', VISEE_KIND, RECHARGE_KIND, DISSIPATION_KIND,
   FRENESIE_KIND, CHANSON_KIND, FOCALISATION_KIND, PERTE_DE_FOCALISATION_KIND, APPROCHE_KIND, COURSE_KIND, 'liberation', 'distraire', 'intimider',
   'desarmer', 'battement', 'protection', 'mainEnsanglantee', 'pointage', 'manoeuvre', 'auContact', 'issueDAuContact', 'suiteDeLaLangue',
   CORPS_A_FRAPPER_KIND, 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
@@ -116,16 +118,22 @@ export const GENRES_D_ETAPE = [
 
 /** Les étapes d’un duel : canalisation, contact, empoignade, parade et munitions. */
 export const APPLIERS_DU_DUEL = {
+  // Le jet jugé par ses gardes revient à l'incantation qui les attend. VDM 75 l.211
+  incantation: entrepris((_get, set, step) => {
+    if (step.committed) return undefined;
+    set(({ pendingCascade: pc }) => ({ pendingCascade: pc && { ...pc, participants: pc.participants.map((st) => (st.id === step.id ? step : st)) } }));
+    return { suite: [] };
+  }),
   [RECHARGE_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaRecharge(get, set, { ...step, result: step.result }) } : {}),
   // CRB 036 l.175
   [VISEE_KIND]: (get, set, step, tireur) => {
     const cible = tireur && step.chosen !== undefined ? inBattleId(get().battle, String(step.chosen)) : undefined;
     if (tireur && cible) viser(get, set, tireur, cible);
   },
-  [DISSIPATION_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaDissipation(get, set, { ...step, result: step.result }) } : {}),
+  [DISSIPATION_KIND]: entrepris((get, set, step) => (estJete(step.result) ? { applique: appliquerLaDissipation(get, set, { ...step, result: step.result }) } : {})),
   [FRENESIE_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaFrenesie(get, set, { ...step, result: step.result }) } : {}),
   [CHANSON_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaChanson(get, set, { ...step, result: step.result }) } : {}),
-  [FOCALISATION_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaFocalisation(get, set, { ...step, result: step.result }) } : {}),
+  [FOCALISATION_KIND]: entrepris((get, set, step) => (estJete(step.result) ? { applique: appliquerLaFocalisation(get, set, { ...step, result: step.result }) } : {})),
   [PERTE_DE_FOCALISATION_KIND]: (get, set, step) => (step.de?.result ? { applique: appliquerLaPerte(get, set, step, step.de.result.total) } : {}),
   [APPROCHE_KIND]: (get, set, step) => {
     if (estJete(step.result)) appliquerLApproche(get, set, { ...step, result: step.result });
@@ -176,13 +184,13 @@ export const APPLIERS_DU_DUEL = {
     const issue = arme ? jouerLeDesarmer(get, set, mover, foe, arme, marge) : { applique: [] };
     return { applique: [...elan, ...issue.applique, ...payerLesActions(get, set, [mover.id, ...participantsDuJet(step)], step.meta?.source)], ...(issue.insert ? { insert: issue.insert } : {}) };
   },
-  epreuveDOption: (_get, set, step) => {
+  epreuveDOption: entrepris((_get, set, step) => {
     const cle = step.meta?.optionDuSort;
     const { result } = step;
     if (!cle || !estJete(result)) return;
     reglerLIncantation(set, (pc) => ({ epreuvesDesOptions: { ...pc.epreuvesDesOptions, [cle]: result.success } }));
     return { applique: [] };
-  },
+  }),
   // Un dé d'un Sort (`pousserLeDeDuSort`) : l'incantation figée le retient, le lancer garanti reprend. VDM 33 l.72 ; HEPG 42 l.163
   deDuSort: (get, set, step) => {
     const de = step.de?.result?.total;
@@ -190,13 +198,14 @@ export const APPLIERS_DU_DUEL = {
     if (de === undefined || cle === undefined) return;
     const lancer = step.meta?.sortGaranti;
     if (!lancer) {
-      reglerLIncantation(set, (pc) => ({ desDuSort: { ...pc.desDuSort, [cle]: de } }));
+      reglerLIncantation(set, (pc) => ({ desDuSort: { ...pc.desDuSort, [cle]: de }, ...(cle === 'localisation' && pc.result ? { result: { ...pc.result, roll: de } } : {}) }));
       return { applique: [] };
     }
     const caster = garanti(porteurParId(get(), lancer.casterId), step.id, 'lanceur du Sort garanti');
     const target = garanti(porteurParId(get(), lancer.targetId), step.id, 'cible du Sort garanti');
     return { applique: lancerLeSortGaranti(get, set, caster, target, lancer.spellId, { ...lancer.des, [cle]: de }) };
   },
+  [CIBLE_DU_SORT_DETOURNE_KIND]: (get, set, step) => { appliquerLaCibleDuSortDetourne(get, set, step); },
   // TT 11 l.70
   sortAuHasard: (get, set, step, caster) => {
     const de = step.de?.result?.total;
@@ -447,6 +456,10 @@ export const APPLIERS_DU_DUEL = {
     // Porteur introuvable = conséquence PERDUE : elle se DIT (patron `operationsDe`/`chuteDe`).
     if (!porteur) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
     const sauve = seuilAtteint(ws.seuils[0], step.de.result.total);
+    if (ws.rattrape && ws.suite.mode === 'melee') {
+      const suite = sauve ? rattraperLeCoup(get(), ws.suite, step.de.result.total - ws.seuils[0].indice + 1) : { ...ws.suite, res: { ...ws.suite.res, rattrape: true as const } };
+      return rendreLaTouche(step, () => ({ applique: reprendreApresSauvegarde(get, set, suite, {}) }));
+    }
     const reste = ws.seuils.slice(1);
     if (!sauve && reste.length) {
       pousserSauvegarde(set, porteur.id, reste, ws.suite);

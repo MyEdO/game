@@ -1,4 +1,5 @@
 /** Ouvrir un repos, en régler les choix et en enchaîner les nuits. */
+import { entrepris } from './gardesDuTest';
 import { traverseeCommandee } from './voyageCadence';
 import { nuitRetenue, nuitParDefaut, type NuitRetenue } from './nuitProposee';
 import type { PasDeNuit } from './pendings/repos';
@@ -51,7 +52,7 @@ import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs/enums';
 import { aubeApresNuits, dayIndex } from '../engine/clock';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { comptePorteursDeSuite, confierLaSuite } from './effets/suites';
-import { MAIN_RENDUE } from './effets/marche';
+import { MAIN_RENDUE, jouerFlowEntier } from './effets/marche';
 import { attendSonDestin } from './combat/hitModifiers';
 import { checkPartyWiped } from './partyWipe';
 import { appliquerLeDeDePrivation } from './echecDePrivation';
@@ -396,7 +397,7 @@ export function openRestNight(
   if (court !== undefined) {
     const { travelPlan } = get();
     if (travelPlan) set({ travelPlan: { ...travelPlan, interrupted: true } });
-    return get().avancerLeTemps(court);
+    return jouerFlowEntier(get().avancerLeTemps(court));
   }
   if (!apresLesRounds && jouerLEntretienDesRoundsEcoules(get, set, pas.fin - pas.debut, pas.fin) === MAIN_RENDUE) {
     confierLaSuite(set, [{ verbe: 'reprendreLaNuit', p, nightsLeft, extraContagion }]);
@@ -444,10 +445,9 @@ function preparerLaNuitReglee(
   const confierLaNuit = (suite: RepriseDeLaNuitReglee): void =>
     confierLaSuite(set, [{ verbe: 'reprendreLaNuit', p, nightsLeft, extraContagion, reprise: suite }]);
   if (!reprise) {
-    const avant = comptePorteursDeSuite(get());
-    const contagion = avancerLaNuitReglee(get, set, p, pas);
+    const { contagion, signal } = avancerLaNuitReglee(get, set, p, pas);
     reprise = { phase: 'entretien', contagion, pas };
-    if (comptePorteursDeSuite(get()) > avant) {
+    if (signal === MAIN_RENDUE) {
       confierLaNuit(reprise);
       return;
     }
@@ -593,7 +593,7 @@ export const TABLES = {
       return { ...sortie, insert: suitesPuisVague(get, band, []) };
     },
     // LDB 09 l.552 ; CRB 030 l.25 ; MyEdO/game#6112
-    campement: (get, set, step, hero) => {
+    campement: entrepris((get, set, step, hero) => {
       if (!step.result || !hero || attendSonDestin(get(), hero)) return;
       const { catalogue } = get();
       const chaine = step.meta as unknown as ChaineDuCamp;
@@ -618,7 +618,7 @@ export const TABLES = {
       else if (chaine.expose) insert.push(...expositionDuCamp(get, chaine.campeurs, pourvus));
       set(touchActors(get(), chaine.campeurs));
       return { applique, insert: nightBands(insert, get) };
-    },
+    }),
     'campement-resistance': extenueSurEchec,
     // AA 66 l.9 ; EDOC 043 l.11
     'animal-neglige': bandeDeNuit((get, _set, band, row, bete) => {
@@ -644,7 +644,7 @@ export const TABLES = {
       return { applique: jouerLaRangee(get, set, ev, [porteur], 'chaqueHeros', step.meta?.beteLiee) };
     },
     // AA 66 l.7, l.9
-    'soin-des-animaux': bandeDeNuit((get, _set, band, row) => {
+    'soin-des-animaux': entrepris(bandeDeNuit((get, _set, band, row) => {
       if (row.result!.success) return {};
       const { catalogue } = get();
       const test = testDeLaBeteNegligee();
@@ -660,7 +660,7 @@ export const TABLES = {
             ligne: { test: test.test }, ...(band.meta?.day !== undefined ? { meta: { day: band.meta.day } } : {}) }, catalogue) ?? [];
         }),
       };
-    }),
+    })),
     'marche-forcee': bandeDeNuit((get, _set, _band, row, hero) => ({ applique: applyForcedMarch(hero, row.result!.success, get().catalogue) })), // LDB 51 l.195
     faim: appliquerLaPrivationDeLaNuit('faim'),
     soif: appliquerLaPrivationDeLaNuit('soif'),

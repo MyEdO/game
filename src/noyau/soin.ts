@@ -4,6 +4,7 @@
  * (`cascade.soigneur`, `cascade.acte`, `cascade.test`, `cascade.fourniture`), sa validation et la fenêtre
  * (`fenetreDuSoin`). PUR.
  */
+import { voieLaPlusSure } from '../engine/voiesDuTest';
 import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Combatant, Trauma } from '../engine/types';
 import type { SupportDetail } from '../engine/skills';
@@ -28,8 +29,6 @@ import {
 import { t } from '../i18n';
 import { bonusDe } from '../engine/characteristics';
 import { cibleDe } from '../engine/tests';
-import { probabiliteDeReussite } from '../engine/probabilitesDeTest';
-import { maxBy } from '../engine/pick';
 import { itemLabel } from '../engine/items/don';
 import { objetDuTrapping } from '../engine/items/gabarit';
 import type { Flow } from '../engine/flowCore';
@@ -83,11 +82,14 @@ export function jetDuSoigneur(soigneur: Combatant, test: TestDeSoin, mode: HealM
   return { skillValue, difficulty, ligne: rollLine({ actor: soigneur, test: ids, difficulty, valeur: skillValue, soutien, whenHolds }, cat) };
 }
 
-/** La voie d'un Test de soin que `soigneur` prend pour administrer `remede` à `patient` : la plus sûre (`probabiliteDeReussite`) ; `null` :
+/** La voie d'un Test de soin que `soigneur` prend pour administrer `remede` à `patient` : la plus sûre (`voieLaPlusSure`) ; `null` :
  *  aucune. */
 function voieDuRemede(soigneur: Combatant, remede: Remede, patient: Combatant, whenHolds: RollLineSpec['whenHolds'], cat: CatalogueDeLaPartie['catalogue']): TestDeSoin | null {
   const voies = TESTS_DE_SOIN.filter((test) => refusDuTestDeSoin(soigneur, 'remede', { test, bandages: false, remede: remede.flow }, patient, cat) === null);
-  return maxBy(voies, (test) => probabiliteDeReussite(cibleDe(jetDuSoigneur(soigneur, test, 'remede', patient, whenHolds, cat, undefined, remede.flow).ligne), undefined, cat))?.item ?? null;
+  return voieLaPlusSure(voies, (test) => {
+    const cible = cibleDe(jetDuSoigneur(soigneur, test, 'remede', patient, whenHolds, cat, undefined, remede.flow).ligne);
+    return { acteur: soigneur, jet: { teste: IDS_DU_TEST_DE_SOIN[test] }, cible, chance: cible.valeur, partie: { whenHolds } };
+  }, cat) ?? null;
 }
 
 /** Ce qu'un soigneur combattant déclare à l'ouverture d'un soin : l'acte, son Test et l'objet engagé. Son siège n'engage que

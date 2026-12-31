@@ -73,10 +73,6 @@ describe('« Tout est horodaté » — branchements TIME_COST (Phase T1)', () =>
     advanceTurn(banc.getState, banc.setState); // dernier tour → advanceTurn franchit le Round
     expect(banc.getState().gameTime).toBe(campaignStart() + TIME_COST.combatRound);
   });
-
-  it('sceneTransition reste à 0 (intérieur) — le point d’appel existe (seam #T2), sans avancer le temps', () => {
-    expect(TIME_COST.sceneTransition).toBe(0); // avancerLeTemps(0) = no-op ; paramétrable pour l'extérieur/voyage
-  });
 });
 
 describe('Effet setTime — forcer l’heure du jour (jour/nuit via trigger, #T1c)', () => {

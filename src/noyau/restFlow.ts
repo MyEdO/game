@@ -75,7 +75,7 @@ import { aubeApresNuits, MINUTES_PER_DAY, dayIndex } from '../engine/clock';
 import { etapesDuTrainDeVie, offrirLeTrainDeVie } from './trainDeVie';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { comptePorteursDeSuite, confierLaSuite, jouerLesClotures } from './effets/suites';
-import { MAIN_RENDUE } from './effets/marche';
+import { MAIN_RENDUE, jouerFlowEntier, type SignalDeSuite } from './effets/marche';
 import { attendSonDestin } from './combat/hitModifiers';
 import { expositionDeLaNuit } from './combat/meteo';
 import { tableDeLocalisation } from './tablesDeLocalisation';
@@ -209,8 +209,8 @@ export function reprendreLeRepos(get: Get, set: Set, reprise: RepriseDuRepos): v
       const pas = pasDeNuit(get());
       const court = reposSansReserve(get, pas.fin - pas.debut);
       if (court !== undefined) {
-        get().avancerLeTemps(court);
-        break;
+        jouerLesClotures(get, set, [{ verbe: 'avancerHorloge', minutes: court }, { verbe: 'reprendreLeRepos', reprise: { ...reprise, rang: n } }]);
+        return;
       }
       phase = { genre: 'horloge', pas };
       if (jouerLEntretienDesRoundsEcoules(get, set, pas.fin - pas.debut, pas.fin) === MAIN_RENDUE) {
@@ -222,10 +222,9 @@ export function reprendreLeRepos(get: Get, set: Set, reprise: RepriseDuRepos): v
       const { pas } = phase;
       const minutes = pas.fin - pas.debut;
       const contagion = calculerLesTestsDExposition(get, set, minutes, [groupeAuMemeLieu(get, set)]);
-      const avant = comptePorteursDeSuite(get());
-      get().avancerLHorloge(minutes);
+      const signal = get().avancerLHorloge(minutes);
       phase = { genre: 'entretien', contagion, pas };
-      if (comptePorteursDeSuite(get()) > avant) {
+      if (signal === MAIN_RENDUE) {
         confierLeRepos(rang, phase);
         return;
       }
@@ -430,7 +429,8 @@ export function buildNightCascade(get: Get, set: Set, p: PendingRest, opts: { fe
   const from = get().gameTime;
   protegerAuCoucher(get, p);
   const pas = { debut: from, fin: aubeApresNuits(from, 1, get().catalogue), minuit: false };
-  const contagion = avancerLaNuitReglee(get, set, p, pas);
+  const { contagion, signal } = avancerLaNuitReglee(get, set, p, pas);
+  jouerFlowEntier(signal);
   const entretien = effectuerLEntretienDeLaNuitReglee(get, set, p, pas, contagion, opts.extraContagion ?? [], { fedDaily: opts.fedDaily });
   reveillerLeGroupe(get, set);
   const steps = construireLesEtapesDeLaNuitReglee(get, set, p, pas, entretien);
@@ -455,13 +455,12 @@ export function protegerAuCoucher(get: Get, p: PendingRest): void {
   }
 }
 
-export function avancerLaNuitReglee(get: Get, set: Set, p: PendingRest, pas: PasDeNuit): ContagionSpec[] {
+export function avancerLaNuitReglee(get: Get, set: Set, p: PendingRest, pas: PasDeNuit): { contagion: ContagionSpec[]; signal: SignalDeSuite } {
   const minutes = pas.fin - pas.debut;
   const contagion = calculerLesTestsDExposition(
     get, set, minutes, groupesDeLaNuit(get, set, p), p.travelHalt ? incubationPendantLeVoyage(get) : undefined,
   );
-  get().avancerLHorloge(minutes);
-  return contagion;
+  return { contagion, signal: get().avancerLHorloge(minutes, campeursDeLaNuit(get, p, pas.fin).map((h) => h.id)) };
 }
 
 /** LDB 18 l.200, l.340 ; LDB 20 l.106, l.129, l.157 ; LDB 66 l.14 */

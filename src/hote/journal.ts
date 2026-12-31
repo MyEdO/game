@@ -1,4 +1,5 @@
 /** Le rédacteur commun du journal du noyau : la phrase qu'un hôte affiche pour une entrée (#4574). */
+import { voiesDuTestAuChoix } from '../engine/voiesDuTest';
 import { texteDeLaRevelation } from './journalDesRevelations';
 import {
   compteEnLettres,
@@ -33,8 +34,6 @@ import {
   seuilDePerteBancaire,
   tauxDInteretBancaire,
   activiteDeMecenat,
-  designeDe,
-  DIFFICULTE_PAR_DEFAUT,
   toDate,
   type Designe,
   type EntreeDuCoup,
@@ -216,6 +215,7 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
     case 'recolteVide': return t('recolte.rien', { name: e.preneur });
     case 'repasDuTalent': return t(!e.siens.length ? 'journal.repasDuTalent' : e.nourri ? 'journal.repasDuTalent.siens' : 'journal.repasDuTalent.autres', { name: e.porteur, noms: listeEt(e.siens) });
     case 'alliePerdu': return t('journal.alliePerdu', { name: e.nom, allie: e.allie });
+    case 'secret': return t('journal.secret', { name: e.nom, secret: e.secret });
     case 'ravitaillementEchange': return t(e.n > 0 ? 'eff.ravitaillementImporte' : 'eff.ravitaillementVendu', { lieu: e.lieu, n: Math.abs(e.n) });
     case 'etatDuLieu': return t(`eff.etatDuLieu.${e.etat}`, { lieu: e.lieu, n: e.n ?? 0 });
     case 'enfant': return t(e.sexe ? `journal.enfant.${e.sexe}` : 'journal.enfant.concu', { mere: e.mere, pere: e.pere });
@@ -889,8 +889,8 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
       if (f.depot === 'investir') return t(`journal.depot.${issue}.investir`, { name, montant, indice: f.indice, pct: tauxDInteretBancaire('investir', f.indice), seuil: seuilDePerteBancaire('investir', f.indice) });
       if (f.depot === 'planque') return t(`journal.depot.${issue}.planque`, { name, montant, seuil: f.decouverte ?? seuilDePerteBancaire('planque', 0) });
       if (issue === 'perdu') return t('journal.depot.perdu.mecenat', { name, montant });
-      const essai = garanti(activiteDeMecenat(catalogueDu({}))?.tests?.[0], f.depot, 'Test de retrait du Mécénat');
-      return t('journal.depot.pose.mecenat', { name, montant, test: libelleDuSujet({ teste: designeDe(essai), difficulte: essai.difficulty ?? DIFFICULTE_PAR_DEFAUT }) });
+      const [{ test, difficulty }] = voiesDuTestAuChoix(garanti(activiteDeMecenat(catalogueDu({}))?.test, f.depot, 'Test de retrait du Mécénat'));
+      return t('journal.depot.pose.mecenat', { name, montant, test: libelleDuSujet({ teste: test, difficulte: difficulty }) });
     }
     case 'effet': {
       const duree = fragmentPendant(f.duree);

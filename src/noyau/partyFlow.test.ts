@@ -1,7 +1,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { poserLApparence, transmettreLObjet, equiperLObjet, rangerLObjet, garnirLaPanoplie } from './progressionDuHeros';
+import { poserLApparence, transmettreLObjet, equiperLObjet, rangerLObjet, garnirLaPanoplie, poserLeRangement } from './progressionDuHeros';
 import { itemFromTrappingById, weaponItem } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { totalEncumbrance } from '../engine/items/charge';
@@ -65,6 +65,34 @@ function heroWithArmeSimple(cat = CAT): Combatant {
 }
 
 const activeWeapon = (h: Combatant, uid: string) => (h.weapons ?? []).find((w) => w.uid === uid);
+
+describe('poserLeRangement — où se range une arme hors des mains (#3441)', () => {
+  const arme = (id: string, hands: 1 | 2, rangement: string) => ({ ...objetParId('arme-simple')!, id, hands, rangement: { id: rangement } }) as EntreeDuDataset<'trappings'>;
+  const cat = catalogueDeTest({ ...LIVRE, 'trappings.json': [...collectionDuCatalogue('trappings', CAT).filter((t) => !t.rangement),
+    arme('courte', 1, 'ceinture_g'), arme('longue', 1, 'dos'), arme('grande', 2, 'dos')] });
+  const partie = (id: string) => {
+    const it = itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!;
+    const hero = { ...heroWithArmeSimple(), items: [it] };
+    recomputeLoadout(hero, cat);
+    return { ...makeHarness([hero], [], cat), uid: it.uid };
+  };
+  const range = ({ get }: { get: Get }) => get().party[0].items![0].rangement;
+
+  it('l’emplacement d’une arme d’autant de mains s’écrit sur l’objet, celui du catalogue retire la clé', () => {
+    const p = partie('courte');
+    poserLeRangement(p.get, p.set, p.uid, 'dos');
+    expect(range(p)).toBe('dos');
+    poserLeRangement(p.get, p.set, p.uid, 'ceinture_g');
+    expect(p.get().party[0].items![0]).not.toHaveProperty('rangement');
+  });
+
+  it.each([['grande', 'ceinture_g'], ['courte', 'ceinture_d'], ['courte', 'inconnu']])('%s à « %s » : refusé, rien ne s’écrit', (id, emplacement) => {
+    const p = partie(id);
+    poserLeRangement(p.get, p.set, p.uid, emplacement);
+    expect(range(p)).toBeUndefined();
+    expect(p.get().refus?.raison).toMatchObject({ motif: 'rangementNonAdmis' });
+  });
+});
 
 describe('poserLApparence — apparence d’un objet', () => {
   const catalogueAvecArmeSimple = (patch: Pick<EntreeDuDataset<'trappings'>, 'shape' | 'formChoices'>): Catalogue =>

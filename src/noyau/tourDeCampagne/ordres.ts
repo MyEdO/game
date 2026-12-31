@@ -7,6 +7,7 @@ import type { WorldMap, MapRoute } from '../worldMap';
 import { noeudDe } from '../../engine/factions';
 import { compagnieParId, effectifDeLaCompagnie } from '../compagnies';
 import { arcsDesRoutes, distancesDepuis, otherEnd, routesCliquables, routesConnues } from '../routesDuPlan';
+import { kmDeLaRoute } from '../mesureDesRoutes';
 import { enVille, lieuDuGroupe, placeById, routeEnMer, estHabite } from '../worldMap';
 import { retenueAuTravail, travailOffert } from '../travailDesCompagnies';
 import { conditionCtxDe } from '../bourseFlow';
@@ -201,6 +202,6 @@ function jugerLOrdre(s: Jeu & Partial<CatalogueDeLaPartie>, compagnie: IdDeCompa
 export function refusDeSortir(s: Jeu, id: IdDeCompagnie, depuis: IdDeLieu, vers: IdDeLieu): RaisonDuRefus | null {
   if (cheminVers(s, id, depuis, vers, undefined).length) return null;
   const ctx = conditionCtxDe(s, id);
-  const pas = distancesDepuis(depuis, (l) => arcsDesRoutes(routesConnues(s.worldMap!, l, ctx), l, (r) => r.km)).premierPas.get(vers);
+  const pas = distancesDepuis(depuis, (l) => arcsDesRoutes(routesConnues(s.worldMap!, l, ctx), l, (r) => kmDeLaRoute(s.worldMap, r))).premierPas.get(vers);
   return (pas && refusDeLaMarche(s, id, pas, depuis, pas.modes[0])) ?? { motif: 'ordreNonOffert' };
 }

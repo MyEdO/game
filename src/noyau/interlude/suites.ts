@@ -1,3 +1,4 @@
+import { lierLesTirages } from '../../engine/tiragesDeFlow';
 import { qualitesSues } from '../../engine/items/connaissance';
 import { touchActors } from '../combatOrParty';
 import type { Applique } from '../../engine/faits';
@@ -15,7 +16,6 @@ import {
   porteurDuPalier,
 } from '../entreprises';
 import { visitesDesGriefs } from '../griefs';
-import { lierLesTirages } from '../../engine/marcheDuFlux';
 import { itemLabel } from '../../engine/items/don';
 import { evenementDuJet } from '../verdictsDInterlude/tirage';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';

@@ -192,11 +192,14 @@ export function appliquerLaRecuperation(get: Get, set: Set, porteur: Combatant, 
   }) : [];
 }
 
+/** Le DR déjà cumulé contre l'État `etat` de `porteur`. MDG 67 l.27 */
+const drCumuleDe = (porteur: Combatant, etat: string): number => porteur.conditions.find((x) => x.id === etat)?.drCumule ?? 0;
+
 /** Le Test étendu qui retire l'État `etat` de `porteur`, au jet `step` : le total atteint l'ôte tout entier, sinon l'État en
  *  porte le cumul (`drCumule`). MDG 67 l.27 ; LDB 12 l.170-185 ; CRB 076 l.111-113 */
 function reunirLesDR(get: Get, set: Set, porteur: Combatant, etat: string, step: CascadeStep & { result: CascadeRoll }, cible: number): Applique {
   const { catalogue, forgerUnId } = get();
-  const avant = porteur.conditions.find((x) => x.id === etat)?.drCumule ?? 0;
+  const avant = drCumuleDe(porteur, etat);
   const { total, done, echoue } = progresDeLEtape(step.result, avant, cible, catalogue);
   if (done) {
     return retirerParLeTest(get, set, porteur, etat, [{ op: 'removeCondition', id: { id: etat }, value: pionsSansLigne(porteur, etat, catalogue) }], {
@@ -224,7 +227,7 @@ export function etapeDeRecuperation(
   const cat = get().catalogue;
   const rt = garanti(resolveRecoverTest(porteur, etat, battle ?? undefined, cat, autrement), etat, 'Test de récupération admis');
   const cible = autrement ? undefined : entreeDe('etats', etat, cat)?.recover?.drCible;
-  const etendu = cible === undefined ? {} : { extendedDrTarget: cible };
+  const etendu = cible === undefined ? {} : { extendedDrTarget: cible, extendedDrDone: drCumuleDe(porteur, etat) };
   if (equipage) {
     const testeurs = equipage.membres.filter((c) => peutTenter(c, rt.teste, cat));
     const { ciel } = equipage;

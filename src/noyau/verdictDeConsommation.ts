@@ -151,7 +151,7 @@ function refusDeLaForme(s: EtatDeConsommation, item: ItemInstance, vise: UsageVi
   const forme = visee && formeDePreparation(visee, cat) ? visee : fiche?.preparation;
   const regle = forme && fiche?.fabrication?.composant ? formeDePreparation(forme, cat) : undefined;
   if (!forme || !regle) return null;
-  const garde = item.preparee ? (regle.jours[item.preparee.etat] ?? 0) * MINUTES_PER_DAY > s.gameTime - item.preparee.le : regle.voies !== undefined;
+  const garde = item.preparee?.etat ? (regle.jours[item.preparee.etat] ?? 0) * MINUTES_PER_DAY > s.gameTime - item.preparee.le : regle.voies !== undefined;
   return garde ? null : { motif: 'preparationPerimee', objet: dataLabel(item.label), preparation: forme };
 }
 

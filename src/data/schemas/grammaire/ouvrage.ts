@@ -177,9 +177,13 @@ const ouvrageDeRuneSchema = nommerChamps(z.strictObject({
   faveur: { label: 'Faveur due', hint: 'Une par ouvrage engagé dans l’atelier d’autrui' },
 });
 
+const ouvrageDeBrassageSchema = nommerChamps(z.strictObject({
+  cote: z.literal('brassage'),
+}), { cote: { label: 'Cote', hint: 'La potion du catalogue que choisit le héros, brassée d’un Test par une voie de la fiche `brassage-de-potion`' } });
+
 /** L'ouvrage que mène une Activité : ce qui en fixe les DR (`cote`). */
 export const ouvrageDActiviteSchema = z.discriminatedUnion('cote', [
-  variante('Objet du catalogue', ouvrageDuCatalogueSchema), variante('Travail à DR fixe', ouvrageFixeSchema), variante('Rune sur un objet possédé', ouvrageDeRuneSchema),
+  variante('Objet du catalogue', ouvrageDuCatalogueSchema), variante('Travail à DR fixe', ouvrageFixeSchema), variante('Rune sur un objet possédé', ouvrageDeRuneSchema), variante('Potion à brasser', ouvrageDeBrassageSchema),
 ]);
 
 /** Un ouvrage à DR fixe (`ouvrageFixeSchema`). */

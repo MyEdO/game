@@ -2,6 +2,7 @@
  * LES SORTS DE LA MAGIE NATURELLE, DE LA SORCELLERIE, DU CHAOS ET DES SKAVENS, joués par la porte du jeu : chacun fait ce que son livre annonce.
  * RM 48 ; EDOC 085-106 ; LRCC 23 ; HEPG 37
  */
+import { toursImposes } from '../engine/tourImpose';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
@@ -28,7 +29,7 @@ import { carteEcrite } from './worldMap';
 import { effectiveChar, poserLesBlessures } from '../engine/characteristics';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { absentDuMonde, projeterLesEtats, removeActiveEffects } from '../engine/conditions';
-import { canTakeAction, toursImposes } from '../engine/porteeDUnTest';
+import { canTakeAction } from '../engine/porteeDUnTest';
 import { stacks } from '../engine/pionsDEtat';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';

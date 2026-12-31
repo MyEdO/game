@@ -18,6 +18,7 @@
  *
  * Réservé aux tables qui activent l'option `jeux-de-taverne`.
  */
+import { sansLesGardes, entrepris } from './gardesDuTest';
 import { accueilDuGroupe } from './accueil';
 import { libelleDeDifficulte, type Combatant, type Difficulty } from '../engine/types';
 import { nomDe } from '../engine/nom';
@@ -540,8 +541,8 @@ function tavernRound(get: Get, seq: SequenceState<TavernPayload>): SequenceRound
     return figurantRow(get, idAdverse(p), p.opponentName, p.opponentValue, { test: { ...test, difficulty }, combatTest }, p.advantage?.[CAMP_OPPONENT] ?? ELAN_NUL);
   };
   // LDB 12 l.174
-  const etendu = seq.parametres.target != null ? { extendedDrTarget: seq.parametres.target } : {};
-  const rows = [{ ...tavernRow(get, p, challenger, game, choix), ...etendu }, { ...adverse(), ...etendu }];
+  const etendu = (camp: string) => (seq.parametres.target != null ? { extendedDrTarget: seq.parametres.target, extendedDrDone: seq.cumuls[camp] ?? 0 } : {});
+  const rows = [{ ...tavernRow(get, p, challenger, game, choix), ...etendu(CAMP_PLAYER) }, { ...adverse(), ...etendu(CAMP_OPPONENT) }];
   const band = bandStep({
     id: idDansLaSequence(get, TAVERN_ROUND_KIND), // id = ADRESSE ; la MANCHE voyage sur `meta.round` (#1852)
     kind: TAVERN_ROUND_KIND,
@@ -566,7 +567,8 @@ export function mancheOpposeeDeTaverneEnVue(s: Jeu, etape: CascadeStep, cat: Cat
   const p = seq.chargeUtile;
   const jeu = findTavernGameById(p.gameId, cat);
   if (!jeu || !seJoueEnOpposition(jeu) || jeu.sides?.length) return null;
-  const jets = jetsDesCamps(get, p, etape);
+  const jugee = sansLesGardes({ steps: s.pendingCascade?.participants ?? [], index: -1 }, cat).steps.find((x) => x.id === etape.id) ?? etape;
+  const jets = jetsDesCamps(get, p, jugee);
   const issue = jets ? issueDeLaManche(jeu, seq, jets) : null;
   return { joueurId: p.challengerId, adversaireId: idAdverse(p), issue };
 }
@@ -765,11 +767,15 @@ export const GENRES_D_ETAPE = [
 export const TABLES = {
   appliers: {
     /** Applier de la manche : l'issue est GLOBALE, la clôture la décide (réducteur du socle) ; chaque dé est dit par
-     *  sa rangée. Il ne dit que le torchon raté d'une bande, et offre la remise d'une égalité (`offrirLaRemise`). */
-    [TAVERN_ROUND_KIND]: (get, set, step) => {
-      if (!relancerLesAdverses(get, set, step)) offrirLaRemise(get, set, step);
+     *  sa rangée. Il ne dit que le torchon raté d'une bande, et offre la remise d'une égalité (`offrirLaRemise`), après la
+     *  dernière relance adverse servie, dont la garde le rappelle. */
+    [TAVERN_ROUND_KIND]: entrepris((get, set, step) => {
+      const p = activeSequence<TavernPayload>(get)?.chargeUtile;
+      const relances = p?.relances?.manche === step.meta?.round ? p?.relances?.jets : undefined;
+      const servi = relances?.joueur ? p?.opponentId : relances?.adversaire && p?.challengerId;
+      if (!relancerLesAdverses(get, set, step, servi)) offrirLaRemise(get, set, step);
       return step.participants ? { applique: torchonRate(get, set, step.participants) } : {};
-    },
+    }),
     /** APPLIER du CHOIX d'option : le dernier choix committé APPEND la bande du tour à la MÊME fenêtre —
      *  les rangées ne peuvent être montées qu'une fois toutes les options connues (la Difficulté et la
      *  Compétence de chaque rangée en dépendent). « Déclaration AVANT jets » : personne ne lance avant que
@@ -791,10 +797,10 @@ export const TABLES = {
       }
       return {};
     },
-    [TAVERN_REROLL_KIND]: (get, set, step) => {
-      const manche = garanti(get().pendingCascade?.participants.find((x) => x.id === step.meta?.etape), step.id, 'manche relancée');
+    [TAVERN_REROLL_KIND]: (get, set, step, _hero, ctx) => {
+      const manche = garanti(sansLesGardes(ctx, get().catalogue).steps.find((x) => x.id === step.meta?.etape), step.id, 'manche relancée');
       const porteur = garanti(step.actorId, step.id, 'porteur de la relance');
-      if (step.chosen === 'relancer') relancerLAdverse(get, set, manche, porteur);
+      if (step.chosen === 'relancer' && relancerLAdverse(get, set, manche, porteur)) return {};
       if (!relancerLesAdverses(get, set, manche, porteur)) offrirLaRemise(get, set, manche);
       return {};
     },
@@ -837,7 +843,7 @@ export const TABLES = {
      *  NADJ 62 l.7) et une SAISIE dans une plage (« autant de points que vous le souhaitez, entre 1 et 100 »,
      *  NADJ 62 l.7 — interaction `'quantite'` de la coquille). La décision, elle, est appliquée par la clôture,
      *  seul juge du tour. */
-    [TAVERN_THROW_KIND]: (get, set, step) => {
+    [TAVERN_THROW_KIND]: entrepris((get, set, step) => {
       const seq = activeSequence<TavernPayload>(get);
       if (!seq) return {};
       const lu = volleyTurnOf(get, seq, step);
@@ -868,7 +874,7 @@ export const TABLES = {
         if (etape) pushStep(set, etape, SEQUENCE_PURPOSE);
       }
       return {};
-    },
+    }),
     /** APPLIERS des CHOIX d'une volée (ligne visée, gain) et du camp mené : ils n'appliquent rien — le
      *  choix committé est LU par la clôture, seul juge (patron du réducteur unique). */
     [TAVERN_AIM_KIND]: () => ({}),

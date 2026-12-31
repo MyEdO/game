@@ -51,7 +51,7 @@ const CAT = catalogueAvec({
       eboulement: { radiusM: 2, flow: { kind: 'test', test: { skill: { id: 'esquive' }, difficulty: 'intermediaire' }, reussite: { kind: 'sequence', etapes: [] }, echec: coup(5) } },
       effondrement: {
         flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 7, ignoreTB: true, ignoreAP: true }, { op: 'condition', id: { id: A_TERRE }, value: 1 }] } },
-        degagement: { voies: [{ skill: { id: 'resistance' }, difficulty: 'accessible' }, { skill: { id: 'savoir', spec: 'geologie' }, difficulty: 'accessible' }], drCible: 6 },
+        degagement: { test: { skill: { id: 'resistance' }, difficulty: 'accessible', ou: [{ skill: { id: 'savoir', spec: 'geologie' } }] }, drCible: 6 },
       },
     },
   }],

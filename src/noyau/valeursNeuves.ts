@@ -262,6 +262,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'agrandirLeDecor': return { op: 'agrandirLeDecor', facteur: 2 };
     case 'porteDuDecor': return { op: 'porteDuDecor', geste: 'deverrouiller' };
     case 'retirerDuJeu': return { op: 'retirerDuJeu', jusqua: 'finDuTour' };
+    case 'detournerLeSort': return { op: 'detournerLeSort', par: 'auteur' };
     case 'deplacerLaZone': return { op: 'deplacerLaZone' };
     case 'reveler': return { op: 'reveler', quoi: 'personne', champs: ['corruption'] };
     case 'prixFeint': return { op: 'prixFeint', facteur: 2 };
@@ -322,7 +323,10 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'muerLaMaladie': return { op: 'muerLaMaladie', disease: { id: '' }, into: { id: '' } };
     case 'suspendreLObjet': return { op: 'suspendreLObjet', origine: { id: '' } };
     case 'piecesMaintenues': return { op: 'piecesMaintenues', enc: 1 };
+    case 'facteurDeTemps': return { op: 'facteurDeTemps', de: 'vivres', facteur: 2 };
     case 'sonEtouffe': return { op: 'sonEtouffe', sens: 'interieur' };
+    case 'defenseParCaracteristique': return { op: 'defenseParCaracteristique', characteristic: 'force-mentale', contre: [{ id: '' }] };
+    case 'amplifieLesLumieres': return { op: 'amplifieLesLumieres', radiusM: 10, plusM: 2 };
     case 'porteeDeVoix': return { op: 'porteeDeVoix', facteur: 2 };
     case 'porteeDuLien': return { op: 'porteeDuLien', metres: 10 };
     case 'sansVoix': return { op: 'sansVoix' };
@@ -335,7 +339,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'aggravateSymptom': return { op: 'aggravateSymptom', symptom: { id: '' }, gravite: 'grave' };
     case 'attenuateSymptom': return { op: 'attenuateSymptom', disease: { id: '' }, symptom: { id: '' } };
     case 'grantSymptom': return { op: 'grantSymptom', symptom: { id: '' } };
-    case 'testDAgir': return { op: 'testDAgir', tests: [testANommer()] };
+    case 'testDAgir': return { op: 'testDAgir', test: testANommer() };
     case 'delayed': return { op: 'delayed', afterHours: 1, ops: [] };
     case 'preventInfection': return { op: 'preventInfection' };
     case 'convalescenceAbregee': return { op: 'convalescenceAbregee', lesions: ['fracture'], jours: 1 };

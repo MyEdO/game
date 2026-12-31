@@ -74,7 +74,11 @@ export function aurasDeLActeur(c: Combatant, cat: Catalogue): AuraEmise[] {
       const aura = entreeDe('talents', talentId, cat)?.aura;
       return aura ? [de({ ...aura, passive: aura.passive.map((op) => auNiveau(op, times ?? 1)) }, { category: 'talents', id: talentId })] : [];
     }),
-    ...effetsAgissants(c).flatMap((e) => (e.aura ? [de(e.aura, effectRef(e))] : [])),
+    ...effetsAgissants(c).flatMap((e) => {
+      const src = effectRef(e);
+      const desPassifs = src?.category === 'qualities' ? (e.passive ?? []).flatMap((op) => (op.op === 'aura' ? [de(op, src)] : [])) : []; // VDM 78 l.95
+      return [...(e.aura ? [de(e.aura, src)] : []), ...desPassifs];
+    }),
     ...passiveMods(c, cat).flatMap(({ op, src }) => (op.op === 'aura' && src?.category !== 'qualities' ? [de(op, src, 'intrinseque')] : [])),
   ];
   return subitUnEtat(c, cat) ? auras.filter(({ aura }) => !aura.horsDesEtats) : auras;

@@ -257,6 +257,7 @@ export const fiche = {
   'pf.fragSpellDiscount': ', remise de {n} PX — Recherche universitaire',
   'pf.spellGranted': '{name} reçoit {spell} (inclus au Talent).',
   'pf.richesseDeDepart': 'Richesse de départ',
+  'pf.pochesFaites': 'Poches faites par un compagnon',
   'plan.titre': 'Le plan de carrière',
   'statut.echelon.bronze': 'Bronze',
   'statut.echelon.argent': 'Argent',
@@ -318,6 +319,7 @@ export const fiche = {
   'ref.argument.symptome': 'que la fiche précise',
   // Le Savoir du lieu où l'on se tient, à un Test (`duLieu`). EDOC 050 l.9
   'ref.duLieu': '{base} du lieu',
+  'ref.regionDuPorteur': 'de la région',
   // Tête de « n parmi », partagée par le texte (`advancementLabel`) et les chips (`EntityChoice`).
   'ref.parmi': '{n} parmi :',
   'ref.talentAleatoire': 'Talent aléatoire',

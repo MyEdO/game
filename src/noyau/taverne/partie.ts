@@ -217,8 +217,8 @@ export function equipiers(get: Get): Combatant[] {
   return get().party.filter((h) => !h.dead && !h.outOfRencontre);
 }
 
-/** Les DEUX jets d'une manche close, une rangée par camp, un jet relancé (`TavernPayload.relances`) à la place du premier :
- *  SOURCE UNIQUE de lecture du réducteur. */
+/** Les DEUX jets d'une manche close, une rangée par camp, un jet relancé (`TavernPayload.relances`) à la place du premier,
+ *  sauf où une garde l'a fait manquer : SOURCE UNIQUE de lecture du réducteur. VDM 75 l.211 */
 export function jetsDesCamps(get: Get<Jeu>, p: TavernPayload, step: CascadeStep): {
   joueur: TestResult; adversaire: TestResult; acteurDuJoueur?: Combatant; acteurDeLAdversaire?: Combatant;
 } | undefined {
@@ -227,7 +227,7 @@ export function jetsDesCamps(get: Get<Jeu>, p: TavernPayload, step: CascadeStep)
   const sien = step.participants?.find((r) => r.id === idAdverse(p));
   if (!mien || !sien || !estJete(mien.result) || !estJete(sien.result)) return undefined;
   return {
-    joueur: relances?.joueur ?? asTest(mien.result, mien.base), adversaire: relances?.adversaire ?? asTest(sien.result, sien.base),
+    joueur: (mien.decidee?.issue !== 'echec' && relances?.joueur) || asTest(mien.result, mien.base), adversaire: (sien.decidee?.issue !== 'echec' && relances?.adversaire) || asTest(sien.result, sien.base),
     acteurDuJoueur: tavernActor(get, p.challengerId),
     acteurDeLAdversaire: p.ficheAdverseDeLaPartie ?? tavernActor(get, p.opponentId),
   };

@@ -177,7 +177,8 @@ export function faireReparer(actions: ActionsDuNoyau, get: Get, compagnie: IdDeC
     const { merchant, campaignNarratif, catalogue } = get();
     if (!merchant) return undefined;
     const resoudre = objetDuNarratif(campaignNarratif, catalogue);
-    for (const { item, hero } of objetsAReparer(get(), merchant, resoudre, catalogue)) {
+    for (const { item, hero, aRabais } of objetsAReparer(get(), merchant, resoudre, catalogue)) {
+      if (aRabais) continue;
       if (homme === undefined ? tientSaBourse(get(), hero) : hero.id !== homme) continue;
       const s = get();
       const cout = toBrass(coutDeReparation(s, item, resoudre, catalogue));

@@ -175,7 +175,7 @@ export function apaiserLeCourant(get: Get, set: Set): boolean {
 
 /** `minutes` de travaux passent au chantier, et le journal les compte. */
 export function passerLesTravaux(get: Get, minutes: number): EntreeDuJournal {
-  get().avancerLeTemps(minutes);
+  jouerFlowEntier(get().avancerLeTemps(minutes));
   return entreeDeCompte({ flux: 'voyage', quoi: 'travaux', minutes });
 }
 

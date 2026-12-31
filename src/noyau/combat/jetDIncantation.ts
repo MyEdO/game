@@ -28,7 +28,7 @@ import type { TestResult } from '../../engine/tests';
 import { bestForcedRoll, bumpSL, cibleDe, cibleMesuree, clampTarget, evaluateTest, forcedTR, verdictNaturel } from '../../engine/tests';
 import { actorIn, porteurParId } from '../monde/combatants';
 import { aiDriven } from '../netOwnership';
-import { avecLIncantation, incantationDeLEtape, incantationEnCours, reglerLIncantation } from '../etapeDIncantation';
+import { avecLIncantation, incantationCourante, incantationDeLEtape, incantationEnCours, reglerLIncantation } from '../etapeDIncantation';
 import { blessuresContreDREnAttente } from '../reglagesDIncantation';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { crochetsDeBlessure } from './perteHorsCoup';
@@ -53,7 +53,7 @@ import { nomOuAbsence } from '../../engine/nom';
 const nomDuPorteurOuAbsence = (s: Jeu, id: string): NomDeDonnee => (actorIn(s, id) ? garanti(nomEnVue(s, id), id, 'acteur du jet') : nomOuAbsence(undefined, 'combattant', id));
 
 /** Le Sort est parti sans rien à jeter : ni Test, ni Localisation d'un Projectile. ADE II 21 l.457, l.463 */
-const sortSansJet = (p: IncantationEnCours): boolean => !!p.result?.sansTest && !p.missile;
+const sortSansJet = (p: IncantationEnCours): boolean => !!p.result?.sansTest && !p.missile && (!p.garanti || !!p.occupant);
 
 /** Le Sort que lance le jet de `p`, avant toute Surincantation : un jet refait la remet à zéro (`overcastReset`). */
 const sortDuJet = (s: Jeu & Partial<CatalogueDeLaPartie>, p: IncantationEnCours) => effectiveSpellOf({ ...p, ...overcastReset() }, porteurParId(s, p.casterId), catalogueDu(s));
@@ -245,13 +245,14 @@ const FLUX = paresseux({
  *  (`lancerLIncantation`), sa clôture celle de l'étape (`incantation`, `fenetres.ts`). */
 export const fluxDIncantation = (): RollFlowHandlers => FLUX.incantation;
 
-/** L'étape d'incantation courante est jouée : `suite` d'abord, puis l'issue de son Test (`issuesDesTests`), confiée à ce qui attend
+/** L'étape d'incantation courante est jouée : `suite` d'abord, puis l'issue de son Test (`issuesDesTests`) et ce qui l'attend (`apresLeSort`), confiés à ce qui attend
  *  encore. MSRC 56 l.9 ; LDB 17 l.81 */
 export function finirLIncantation(get: Get, set: Set, suite?: Parameters<typeof passerLEtapeCourante>[2]): void {
   const issues = FLUX.incantation.issuesDesTests(get).filter((c) => c.verbe === 'issueDuTest');
+  const apres = incantationCourante(get())?.apresLeSort ?? [];
   set((s) => {
     const seq = garanti(s.pendingCascade, 'incantation', 'séquence de l’incantation jouée');
-    return { pendingCascade: { ...seq, participants: seq.participants.map((st, i) => (i === seq.cursor ? { ...st, meta: { ...st.meta, apresSuite: [...issues, ...(st.meta?.apresSuite ?? [])] } } : st)) } };
+    return { pendingCascade: { ...seq, participants: seq.participants.map((st, i) => (i === seq.cursor ? { ...st, meta: { ...st.meta, apresSuite: [...issues, ...apres, ...(st.meta?.apresSuite ?? [])] } } : st)) } };
   });
   passerLEtapeCourante(get, set, suite);
 }

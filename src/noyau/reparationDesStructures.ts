@@ -2,6 +2,7 @@
  * RÉPARER UNE STRUCTURE au calme : le Test du Métier de sa matière, ses heures de travail, réussi ou non, puis les Blessures que la réussite
  * lui rend, chaque dé à la porte. Dans le feu du combat, le geste qu'elle offre (`gesteDeReparation`). AA 77 l.38-41
  */
+import { jouerFlowEntier } from './effets/marche';
 import { groupeDUnSeul } from './jetDeGroupe';
 import { dieStep } from './etapesSansTest';
 import { accueilDuMonde } from './sequenceOuverte';
@@ -58,7 +59,7 @@ export const TABLES = {
     heuresDeReparation: (get, set, etape) => {
       const { structure, travaux: { blessures } } = chantierDe(get, etape);
       const minutes = garanti(etape.de?.result, etape.id, 'dé des heures de travail').total * 60;
-      get().avancerLeTemps(minutes);
+      jouerFlowEntier(get().avancerLeTemps(minutes));
       const de = etape.meta?.reussie && dieStep({
         id: idDansLaSequence(get, 'blessures-de-structure'), kind: 'blessuresDeStructure', icon: 'voyage/reparer', actorId: etape.actorId, label: t('step.blessuresDeStructure', { structure: nomDe(structure) }),
         spec: blessures.dice, meta: { structureAReparer: structure.id },

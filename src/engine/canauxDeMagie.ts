@@ -1,4 +1,5 @@
 /** Les sorts et leurs canaux : genre, pénalités, focalisation. */
+import { ancreDeLaZdE } from './spellRange';
 import { sortInfligeDesDegats } from './testDeMagie';
 import { groupesDe, groupMatch, GROUPE_DES_MUTANTS } from './groups';
 import { type JetDeTest, contexteTenu } from './tests';
@@ -35,7 +36,7 @@ import { garanti } from '../lib/garanti';
 import { ficheDeSequelle } from './sequellesDuTest';
 import { cibleEnVue } from '../data/schemas/catalogue/libelles';
 import type { CodexTarget } from './ruleRefs';
-import { armureOtee, effetsAgissants, passifsRecus } from './suspension';
+import { armureOtee, effetsAgissants, passifsRecus, sequellesAgissantes } from './suspension';
 import { sansVoix } from './voix';
 
 /** Sous-ensemble des champs de sort nécessaires au moteur (cf. src/data/spells.json). */
@@ -146,19 +147,20 @@ export const duChaos = (spell: Pick<SpellLike, 'famille'>, cat: Catalogue): Pick
   (estMagieDuChaos(spell, undefined, cat) ? { chaosMagic: true } : {});
 
 /** Le Test de lancement de `spell` par `caster` : ce qu'il teste et, pour un Sort, son contexte et son Domaine
- *  (`domaineDuLancement`), hors Prière et rune, qui n'en portent que s'ils blessent. SOURCE UNIQUE du jet, de ses relectures, de son estimation et de sa
- *  fenêtre. LDB 46 l.22-24 ; LDB 40 l.13 ; HEPG 16 l.42 ; LDB 19 l.163 */
-export function testDuLancement(caster: Combatant, spell: SpellLike, cat: Catalogue): Pick<JetDeTest, 'contexte' | 'domaine' | 'chaosMagic'> & { teste: { skill: CastInfo['skill']; characteristic: CharKey }; composeSonDR: true } {
+ *  (`domaineDuLancement`), hors Prière et rune, qui n'en portent que s'ils blessent ; à la portée de Contact, il exige de toucher. SOURCE UNIQUE du jet, de ses relectures, de son estimation et de sa fenêtre. LDB 46 l.22-24 ;
+ *  LDB 40 l.13 ; HEPG 16 l.42 ; LDB 19 l.163 ; VDM 55 l.19 */
+export function testDuLancement(caster: Combatant, spell: SpellLike & Parameters<typeof ancreDeLaZdE>[0], cat: Catalogue): Pick<JetDeTest, 'contexte' | 'domaine' | 'chaosMagic' | 'sort' | 'auToucher'> & { teste: { skill: CastInfo['skill']; characteristic: CharKey }; composeSonDR: true } {
   const info = castInfo(spell);
   const teste = { skill: info.skill, characteristic: castingCharKey(caster, info, cat) };
-  if (castInfoIsPrayer(spell) || estUneRune(spell)) return { teste, composeSonDR: true, ...(sortInfligeDesDegats(spell) ? { contexte: 'blesser' } : {}) };
+  const contact = spell.range?.kind === 'touch' && !ancreDeLaZdE(spell) ? { auToucher: true as const } : {};
+  if (castInfoIsPrayer(spell) || estUneRune(spell)) return { teste, composeSonDR: true, ...(sortInfligeDesDegats(spell) ? { contexte: 'blesser' } : {}), ...contact };
   const domaine = domaineDuLancement(caster, spell, cat);
-  return { teste, contexte: sortInfligeDesDegats(spell) ? 'incantationBlessante' : 'incantation', composeSonDR: true, ...(domaine ? { domaine } : {}), ...duChaos(spell, cat) };
+  return { teste, contexte: sortInfligeDesDegats(spell) ? 'incantationBlessante' : 'incantation', composeSonDR: true, ...(spell.id === undefined ? {} : { sort: spell.id }), ...(domaine ? { domaine } : {}), ...duChaos(spell, cat), ...contact };
 }
 
 /** Le Test de lancement `test` de `c` tel que le lisent les effets et les passifs qui le bornent. LDB 46 l.122 ; HEPG 16 l.42 */
-export const etatsDuLancement = (c: Combatant, { teste, contexte, domaine }: ReturnType<typeof testDuLancement>, cat: Catalogue): EtatTestCtx =>
-  ({ skill: teste.skill, characteristic: effectiveSkillCharKey(c, teste, undefined, cat), contexte, domaine });
+export const etatsDuLancement = (c: Combatant, { teste, contexte, domaine, auToucher }: ReturnType<typeof testDuLancement>, cat: Catalogue): EtatTestCtx =>
+  ({ skill: teste.skill, characteristic: effectiveSkillCharKey(c, teste, undefined, cat), contexte, domaine, auToucher });
 
 /** Vrai pour les Sorts d'Arcane/Domaine pouvant être alimentés par Focalisation. */
 export function isArcaneSpell(spell: SpellLike): boolean {
@@ -203,7 +205,7 @@ function passiveCastPenalties(c: Combatant, cat: Catalogue): PenaliteNommee[] {
       return { label: trait.label, ref: { category: 'traits', id: t.id }, ops: trait.passive ?? [] };
     }),
     ...(c.mutations ?? []).map((m) => ({ label: m.label, ref: entreeDe('mutations', m.id, cat) && { category: 'mutations', id: m.id }, ops: m.passive ?? [] })),
-    ...(c.traumas ?? []).map((s) => ({ label: s.label, ref: ficheDeSequelle(s), ops: s.ops ?? [] })),
+    ...sequellesAgissantes(c).map((s) => ({ label: s.label, ref: ficheDeSequelle(s), ops: s.ops ?? [] })),
     ...effetsAgissants(c).map((e) => ({ label: e.label, ref: effectRef(e), ops: e.passive ?? [] })),
     ...passifsRecus(c).map((m) => ({ label: srcLabel(m.src, t('cond.natureAura'), cat), ref: m.src, ops: [m.op] })), // DPG 34 l.301
   ];
@@ -356,12 +358,12 @@ export function castingCharKey(c: Combatant, test: TestDIncantation, cat: Catalo
 }
 
 /** Le contexte et le Domaine d'un lancement (`testDuLancement`), que lisent les modificateurs de son Test. HEPG 16 l.42 */
-type PorteeDuLancement = Pick<JetDeTest, 'contexte' | 'domaine'>;
+type PorteeDuLancement = Pick<JetDeTest, 'contexte' | 'domaine' | 'auToucher'>;
 
 /** Ce que jette le Test d'incantation `test` de `c` : sa Compétence sur sa Caractéristique d'incantation, sous sa portée.
  *  ADE II 13 l.15 */
 export const sujetDIncantation = (c: Combatant, test: TestDIncantation & PorteeDuLancement, cat: Catalogue = catalogueDuProcessus()): SujetDuJet & PorteeDuLancement =>
-  ({ skill: test.skill, characteristic: castingCharKey(c, test, cat), contexte: test.contexte, domaine: test.domaine });
+  ({ skill: test.skill, characteristic: castingCharKey(c, test, cat), contexte: test.contexte, domaine: test.domaine, auToucher: test.auToucher });
 
 /**
  * NIVEAU DE COMPÉTENCE d'incantation — SOURCE UNIQUE de la valeur NUE, au sens de

@@ -1,4 +1,6 @@
 /** Les étapes de cascade d'une dissipation et d'une focalisation. */
+import { sortsActifs } from '../../engine/dispel';
+import { cumulDeDissipation, reserveDeFocalisation } from '../progresEtendu';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { RituelEnCours } from '../pendings/incantation';
 import type { JetDuGroupe } from '../pendings/test';
@@ -35,7 +37,7 @@ export const aidesAdmises = (participants: readonly string[], aides: readonly st
 /** L'étape de la dissipation du Sort `cible` par `lanceur` : tentée par le lanceur et les lanceurs du même Domaine qui ne
  *  lui sont pas hostiles (`soutenuPartners`) et ont encore leur Action, chacun sur sa Caractéristique d'incantation, un
  *  aidant adjacent au jeteur en combat ; ou par la Résistance à la Magie du lanceur que rien ne borne (`resisteSansPortee`),
- *  au dé `impose` ; `seul` : le lanceur sans autre lanceur, `gratuite` sans dépenser d'Action. Qui assiste le jeteur (`assistantsLibres`) le soutient sans être lanceur, et le jet proposé le compte.
+ *  au dé `impose` ; subie, celle d'un Sort que le lanceur porte (VDM 75 l.211) ; `seul` : le lanceur sans autre lanceur, `gratuite` sans dépenser d'Action. Qui assiste le jeteur (`assistantsLibres`) le soutient sans être lanceur, et le jet proposé le compte.
  *  LDB 46 l.161-165 ; VDM 10 l.182-184 ; LDB 12 l.187-200 ; ADE3 71 l.11 ; HEPG 42 l.151 ; DPG 34 l.219, l.361 */
 export function etapeDeDissipation(get: Get, lanceur: Combatant, cible: Omit<DispellableSpell, 'carriers'>, seul?: { impose: number } | { gratuite: true }): BuiltCascadeStep | undefined {
   const s = get();
@@ -60,8 +62,9 @@ export function etapeDeDissipation(get: Get, lanceur: Combatant, cible: Omit<Dis
     },
     test: voie,
     ligne: { surLeDR: (jeteur) => lignesDuTestDeMagie(jeteur, 'dissipation', 'toujours', { env: magieDuLieu(s, jeteur) }, cat) },
-    extendedDrTarget: cible.ni,
-    meta: { lanceur: lanceur.id, sort: cible.spellId, lanceurDuSort: cible.casterId, libelle: cible.label, source: entiteDAction('dissipation-sort'), ...(gratuite ? { sansAction: true } : {}) },
+    extendedDrTarget: cible.ni, extendedDrDone: cumulDeDissipation({ spellId: cible.spellId, spellCasterId: cible.casterId }, [lanceur]),
+    meta: { lanceur: lanceur.id, sort: cible.spellId, lanceurDuSort: cible.casterId, libelle: cible.label, source: entiteDAction('dissipation-sort'), ...(gratuite ? { sansAction: true } : {}),
+      ...(sortsActifs([lanceur], [], cat).some((a) => a.spellId === cible.spellId && a.casterId === cible.casterId) ? { subi: true } : {}) },
     ...(gratuite ? {} : { annulable: {} }),
   }, cat);
   const etape = montee && impose !== undefined ? { ...montee, deImpose: impose } : montee;
@@ -99,8 +102,8 @@ export function etapeDeFocalisation(get: Get, lanceur: Combatant, sort: SpellDat
     ligne: { ...(sources.length ? { sources: () => sources } : {}), surLaCible: mods, surLeDR: () => lignesDuTestDeMagie(lanceur, 'focalisation', 'toujours', ctx, cat) },
     stake: stakeRef('flux', 'focalisation-test', { values: { ni } }, cat),
     domaine: domaineDuLancement(lanceur, spell, cat), ...duChaos(spell, cat),
-    extendedDrTarget: ni,
-    meta: { sort: spell.id, ...domaineDe(spell), ...(sort.canal ? { canal: sort.canal } : {}), source: entiteDAction('focalisation'), ...(rituel ? { apresSuite: [{ verbe: 'avancerHorloge', minutes: TIME_COST.combatRound }, { verbe: 'poursuivreLeRituel', rituel, etape: 'tour' }] } : {}) },
+    extendedDrTarget: ni, extendedDrDone: reserveDeFocalisation(spell, lanceur, cat),
+    meta: { sort: spell.id, ...domaineDe(spell), ...(sort.canal ? { canal: sort.canal } : {}), source: entiteDAction('focalisation'), ...(rituel ? { rituel, apresSuite: [{ verbe: 'avancerHorloge', minutes: TIME_COST.combatRound }, { verbe: 'poursuivreLeRituel', rituel, etape: 'tour' }] } : {}) },
     ...(rituel ? {} : { annulable: {} }),
   }, cat);
 }
@@ -114,6 +117,6 @@ export function poserLeDomaineDeFocalisation(get: Get, set: SetFn, domaine: stri
   if (!pc || !etape || !lanceur) return;
   const { canal: _canal, ...meta } = etape.meta ?? {};
   const choix = canauxOuverts(lanceur, { id: String(meta.sort) }).includes(domaine) ? { canal: domaine } : { domaine };
-  const refaite = etapeDeFocalisation(get, lanceur, sortDeLaFocalisation({ meta: { ...meta, ...choix } }, get().catalogue), { id: etape.id });
+  const refaite = etapeDeFocalisation(get, lanceur, sortDeLaFocalisation({ meta: { ...meta, ...choix } }, lanceur, get().catalogue), { id: etape.id, rituel: etape.meta?.rituel });
   if (refaite) poserLaCourante(get, set, refaite);
 }

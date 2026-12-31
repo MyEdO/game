@@ -3,6 +3,8 @@
  * `(get, set)` que combat/ : équipement (équiper/transférer), avancement PX
  * (caractéristiques/compétences/talents/carrière, prothèses), consommables de fiche, butin.
  */
+import { libererLesEspritsDesObjetsBrises } from './espritsDesObjets';
+import { detruireLObjetVise } from '../engine/items/usure';
 import { entreeDeGeste, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
 import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { Combatant, ItemInstance } from '../engine/types';
@@ -231,7 +233,7 @@ export function nourrirLObjet(get: Get, set: Set, uid: string, nourrir: boolean)
   });
 }
 
-/** Le héros qui a l'objet `uid` libère son occupant (`occupantDeLObjet`) : la Qualité qui le retient quitte l'objet, et sa
+/** Le héros qui a l'objet `uid` libère son occupant (`occupantDeLObjet`), en brisant celui qu'un esprit habite (`libererLesEspritsDesObjetsBrises`) : la Qualité qui le retient quitte l'objet, et sa
  *  table se tire pour lui. ADE II 21 l.177 */
 export function libererLOccupant(get: Get, set: Set, uid: string): void {
   if (refuseSi(get, set, refusDInventaire)) return;
@@ -243,6 +245,12 @@ export function libererLOccupant(get: Get, set: Set, uid: string): void {
   if (refuseSi(get, set, () => refusHorsDEtatDAgir(hero, cat))) return;
   const occupant = occupantDeLObjet(objet, cat);
   if (!occupant) return void refuseSi(get, set, () => ({ motif: 'objetSansOccupant', objet: dataLabel(objet.label) }));
+  if ('esprit' in occupant) {
+    get().ecrireAuJournal(entreeDeGeste({ id: hero.id, nom: nomDe(hero) }, { verbe: 'liberer', objet: objetTenu(objet) }));
+    mutLoadout(set, heroId, (c) => { detruireLObjetVise(c, uid, cat); });
+    libererLesEspritsDesObjetsBrises(get, set);
+    return;
+  }
   mutLoadout(set, heroId, (c) => {
     const it = c.items!.find((i) => i.uid === uid)!;
     it.qualities = it.qualities.filter((q) => q.id !== occupant.qualite);

@@ -94,7 +94,7 @@ import { dataLabel } from '../../data/schemas/dataLabel';
 import { nomDe } from '../../engine/nom';
 import { regimeDuSort, useSpellComponent } from './gratuites';
 import { payerLUsage, runConsumable } from '../consumableFlow';
-import { effetsDeLaLecture } from '../../engine/lecture';
+import { effetsDeLaLecture, objetAuLieuDuComposant } from '../../engine/lecture';
 import { depenserLaChance } from '../corruptionFlow';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { cibleBrute, evaluateTest } from '../../engine/tests';
@@ -113,6 +113,8 @@ import { emitCombatEvent } from '../combatEvents';
 import { inBattleId } from '../monde/combatants';
 import { collapseStructure } from './critiqueDeStructure';
 import { EVT, bus } from '../bus';
+import { touchActors } from '../combatOrParty';
+import { drainPendingLog } from '../effets/journal';
 import { souffleDuSort } from './crochets';
 import { entiteDAction, journaliser } from '../combatLog';
 import { finishPlayerAction, pousserLeSouffle } from './finDeCombat';
@@ -130,6 +132,7 @@ import { payerLesActions } from './etapes';
 import { noterLaMagieDuTour } from './tourPilote';
 import { MAIN_RENDUE } from '../effets/marche';
 import { minutesDePriere, rompreSesPrieres } from '../effets/soins';
+import { accueillirLesInvoques } from '../summonFlow';
 import { hebergerLesCibles } from '../combatPlacement';
 
 
@@ -153,6 +156,8 @@ export interface ReglagesDuLancement {
   pose?: PoseCouverte | null;
   rituel?: RituelEnCours;
   libre?: true;
+  /** Lancé sans jet ni coût (`IncantationDue.garanti`). VDM 96 l.108 */
+  garanti?: true;
   /** Ceux qui ont soutenu le Test, chacun pour son Action (`payerLesActions`). ADE3 71 l.11 */
   aidants?: readonly string[];
   /** Les DR dépensés en Surincantation (`drDeSurincantation`). HEPG 39 l.13 */
@@ -185,7 +190,7 @@ export function applyCast(
   subirLesContrecoups(l, test);
   jouerLEchec(l);
   if (!conclureLInscriptionLancee(l, test)) agirSurLeLanceur(l);
-  if (castInfoIsPrayer(l.spell)) prier(l, test);
+  if (castInfoIsPrayer(l.spell) && !reglages.garanti) prier(l, test);
   provoquerLesCibles(l);
   cloreLeLancement(l, suitesAvant);
 }
@@ -199,7 +204,7 @@ function ouvrirLeLancement(
   get: Get, set: SetFn, passe: LaissezPasser, caster: Combatant, ciblesDuLancer: readonly Combatant[], sort: SortJoue, jete: ResultatDuJet, missile: boolean, critChoice: CritChoice | undefined, reglages: ReglagesDuLancement,
 ) {
   const cat = get().catalogue;
-  const { rituel, pose } = reglages;
+  const { rituel, pose, garanti: offert } = reglages;
   const drDOption = reglages.drDOption ?? 0;
   const degatsDOption = slBonus({ drDOption }, sort.damageParDR); // LDB 51 l.17
   const spell: SortJoue = {
@@ -217,11 +222,11 @@ function ouvrirLeLancement(
     leverParLaTrahison(get, set, caster, cible);
   }
   const armesTenues = new Set(caster.weapons.map((w) => w.uid));
-  const reserveServie = reserveDeFocalisation(caster, spell, magieDuLieu(get(), caster), cat, rituel?.niMods) > 0;
+  const reserveServie = !offert && reserveDeFocalisation(caster, spell, magieDuLieu(get(), caster), cat, rituel?.niMods) > 0;
   const composantEngage = reserveServie && caster.focus?.spell === spell.id && !!caster.focus.composant; // LDB 46 l.114-116
   const contrecoups = contrecoupsDuSort(caster, spell, 'incantation', cat); // avant que la réserve ne se vide
   // La réserve est consommée au lancement, avant toute touche ; celle d'un Rituel finit avec lui. LDB 46 l.135 ; VDM 10 l.133 ; CRB 070 l.59
-  if (rituel || lancerVideLaReserve(caster, spell, magieDuLieu(get(), caster), cat)) caster.focus = undefined;
+  if (!offert && (rituel || lancerVideLaReserve(caster, spell, magieDuLieu(get(), caster), cat))) caster.focus = undefined;
   const uni = partsDuSort(spell, cat).length > 0;
   const autre = autrePart(get(), caster, spell, cat);
   const targets = uni && !autre ? [] : ciblesDuSort({ get, caster, spell, ciblesDuLancer, jete, pose });
@@ -262,7 +267,7 @@ function ouvrirLeLancement(
   // LDB 46 l.28-32
   const entree = res.dispelled || (res.issue && (!effetCritique || effetCritique === 'critique'))
     ? null
-    : entreeDIncantation(caster, spell, puissanceTotale ? { genre: 'puissanceTotale' } : issueDuJetDIncantation(spell, res, effetCritique, cat));
+    : entreeDIncantation(caster, spell, puissanceTotale ? { genre: 'puissanceTotale' } : offert ? { genre: 'lance', dr: res.sl, garanti: true } : issueDuJetDIncantation(spell, res, effetCritique, cat));
   const lignes: EntreeDuJournal[] = [...resistance.lignes, ...(entree ? [entree] : [])];
   const aire = aireDuSort(get, caster, spell, pose?.centre ?? centreDirect, zoneSteps);
   const sourceSpell = sourceDuSort(get(), spell, caster, zoneSteps, cat);
@@ -332,10 +337,11 @@ function payerLesOptions({ get, set, cat, caster, spell, res, targets, renonce, 
   }
 }
 
-/** Le lanceur emploie son composant, la malepierre qu'il porte, le parchemin qu'il lit et la Chance que coûte un Sort sans Test ; rend `true` quand un composant a servi.
- *  EDOC 084 l.36 ; LDB 46 l.114, l.116, l.176 ; ADE II 21 l.416-422, l.463 ; VDM 10 l.163-165 ; VDM 74 l.9-17 */
-function employerLesComposants({ get, set, cat, caster, spell, res, isSort, composantEngage, lignes }: Lancement): boolean {
-  const composant = isSort && (spell.lecture !== undefined || composantEngage || useSpellComponent(caster, spell.id, lignes, cat, get()));
+/** Le lanceur emploie son composant, la malepierre qu'il porte, le parchemin qu'il lit et la Chance que coûte un Sort sans Test ; rend `true` quand un composant a servi, dont
+ *  ceux qu'a payés un Rituel. EDOC 084 l.36 ; LDB 46 l.114, l.116, l.176 ; ADE II 21 l.416-422, l.463 ; VDM 10 l.163-165, VDM 12 l.27 ; VDM 74 l.9-17, VDM 77 l.26 */
+function employerLesComposants({ get, set, cat, caster, spell, res, isSort, composantEngage, reglages, lignes }: Lancement): boolean {
+  if (reglages.garanti) return false;
+  const composant = reglages.rituel ? !!spell.ritual?.composants?.length : isSort && (spell.lecture !== undefined || composantEngage || (!objetAuLieuDuComposant(caster, res.sources, !!get().battle, cat) && useSpellComponent(caster, spell.id, lignes, cat, get())));
   if (isSort) faimALIncantation(get, set, caster, spell, composant, lignes);
   const malepierre = res.malepierreConsumed ? malepierreItemOf(caster) : undefined;
   consumeMalepierre(caster, res.malepierreConsumed, cat);
@@ -359,7 +365,7 @@ function jugerLeTest({ get, set, cat, caster, spell, res, critique, isSort, rese
   const absorbee = critique ? sourceDeLaCapacite(caster, 'castNoMiscastOnDouble', cat) : undefined;
   if (absorbee) lignes.push(entreeDeSansObjet(nomDe(caster), { motif: 'imparfaiteAbsorbee', par: absorbee }));
   // LDB 46 l.28, l.88, l.135 ; SHP 06 l.23
-  const echecApresFocalisation = reserveServie && incantationFocaliseeEchouee(res, cat);
+  const echecApresFocalisation = reserveServie && !res.sansTest && incantationFocaliseeEchouee(res, cat);
   const propre = isSort && (imposee || (critique && !absorbee) || res.isFumble || echecApresFocalisation) ? 'mineure' : null;
   const divinite = diviniteDeLaPriere(caster, spell.id, cat);
   const inscription = spell.inscription === undefined ? undefined : { uid: spell.inscription, sort: { id: spell.id } };
@@ -397,7 +403,7 @@ function signerLeDomaine({ get, cat, caster, spell, res, battle, isSort, ancre, 
 /** Pose la zone d'un Sort lancé, ou ce qu'il laisse derrière lui quand il agit après sa pose. */
 function poserSaZone({ get, set, caster, spell, res, porte, renonce, reglages, ancre, centreDirect, slFor, drDOption, lancer, lignes }: Lancement): void {
   if (!porte || renonce) return;
-  const { pose, overcastZoneSteps: paliers = 0, overcastRangeSteps = 0 } = reglages;
+  const { pose = reglages.rituel?.portail?.seuil, overcastZoneSteps: paliers = 0, overcastRangeSteps = 0 } = reglages;
   if (agitApresSaPose(spell)) {
     poserApresLeLancer(get, set, caster, lancer(), { zone: paliers, range: overcastRangeSteps }, pose?.centre ?? (ancre?.pos && { ...ancre.pos, altitude: ancre.altitude }), lignes);
     return;
@@ -503,7 +509,7 @@ function subirLesContrecoups({ get, set, cat, caster, spell, res, isSort, groupe
     .flatMap((g) => g.options.flatMap((o) => (o.epargne && reglages.optionsDeSurincantation?.includes(o.cle) ? [o.epargne] : [])));
   let epargne = jouerLesOpsDuDe(get, set, caster, suites.ops, epargnes.reduce<number>((n, e) => n + (e === 'tout' ? Infinity : e), 0));
   for (const { severite, zone, sansRemede } of epargnes.includes('tout') ? [] : suites.tirages) {
-    lignes.push(...contrecoup(severite, { ...optionsDuSort, ...sujetsDuTirage(get, caster, zone), sansRemede, ...(spell.imparfaite ? { sortSubi: spell.imparfaite } : {}), ...(epargne ? { epargneDeCorruption: epargne } : {}) }));
+    lignes.push(...contrecoup(severite, { ...optionsDuSort, ...sujetsDuTirage(get, set, caster, zone), sansRemede, ...(spell.imparfaite ? { sortSubi: spell.imparfaite } : {}), ...(epargne ? { epargneDeCorruption: epargne } : {}) }));
     epargne = 0;
   }
   if (!isSort || res.sansTest || reussi) return;
@@ -548,6 +554,7 @@ function agirSurLeLanceur(l: Lancement): void {
   const atteintes = () => targets.filter((t) => atteinteDuSort(get, caster, spell, t, { mres: res, zoneTalentMod: l.zoneMod(t), resiste: reglages.opposedOutcome?.[t.id]?.reussi }).atteint);
   const ctx = ctxDuLancer(get, set, caster, spell, {
     sl: l.slFor(caster), duree: dureeAllongee(), overcastDurationSteps, drDOption, chosenTableRolls: reglages.chosenTableRolls, sourceSpell, critique, formeChoisie: reglages.formeChoisie, centreDeZone: reglages.pose?.centre, casesDeZone: reglages.pose?.cases,
+    ...(spell.ritual || targets.some((t) => t.id === caster.id) ? { objetVise: objetEnJeu(spell, objetsQueViseLeSort(get(), caster, caster, spell, { issue: issueDeMarge(marge), drDIncantation: res.sl, drDOption }), reglages.objetsVises?.[caster.id] ?? reglages.rituel?.objet) } : {}),
   });
   lignes.push(...runCastFlow(get, set, caster, caster, spellFlowFor(spell.effects, 'caster'), {
     ...ctx, ...(targets[0] ? { victime: targets[0] } : {}), ciblesDuSort: atteintes().map((t) => t.id), ciblesDesignables: ciblesDesignables(get, caster, spell, reglages.overcastRangeSteps ?? 0, atteintes),
@@ -575,20 +582,27 @@ function provoquerLesCibles({ get, set, passe, cat, caster, spell, porte, reglag
 }
 
 /** Les événements du lancement résolu, réussi ou non, ce qu'il a coûté au lanceur et à ses aidants, puis sa sortie : l'Action et le
- *  journal, et la reprise d'un Rituel échoué. LDB 46 ; TOS 27 l.19 ; TT 11 l.108 ; VDM 12 l.33 */
+ *  journal, et la suite de son Rituel. LDB 46 ; TOS 27 l.19 ; TT 11 l.108 ; VDM 12 l.33 */
 function cloreLeLancement({ get, set, cat, caster, ciblesDuLancer, spell, res, battle, porte, ancre, reglages, perdu, lignes }: Lancement, suitesAvant: number): void {
-  const { rituel, libre, aidants } = reglages;
+  const { rituel, libre, aidants, garanti: offert } = reglages;
   const sink = (entree: EntreeDuJournal): void => { lignes.push(entree); };
-  if (res.dispelled && !rituel) emitCombatEvent('onSonSortDissipe', { get, set, battle, self: caster, attributs: effetsDesAttributs(caster, spell, cat), sink });
+  if (res.dispelled && !res.detourne && !rituel) emitCombatEvent('onSonSortDissipe', { get, set, battle, self: caster, attributs: effetsDesAttributs(caster, spell, cat), sink });
   if (porte && !castInfoIsPrayer(spell)) for (const cible of ciblesDuLancer) emitCombatEvent('onSortSubi', { get, set, battle, self: cible, sink, triggerCtx: { victim: caster } });
   emitCombatEvent('onCastResolved', { get, set, battle, self: caster, ...(porte ? { targets: ciblesDuLancer, sort: spell } : {}), sink, triggerCtx: { ...(ancre ? { victim: ancre } : {}), ...(porte ? { sortLance: spell } : {}) } });
+  accueillirLesInvoques(get, set, caster.id, sink);
   if (porte) risquerLeSurmenage(set, caster, spell, reglages.drDeSurincantation ?? 0, cat);
   if (aidants?.length) lignes.push(...payerLesActions(get, set, aidants, entiteDAction('incantation')));
+  if (offert) {
+    set(touchActors(get()));
+    journaliser(get, set, lignes, 'sort', { actorId: caster.id, extra: drainPendingLog(get, set) });
+    bus.emit(EVT.SCENE_DIRTY);
+    return;
+  }
   if (!castInfoIsPrayer(spell)) noterLaMagieDuTour(get, set, caster, libre);
   if (perdu) lignes.push(entreeDeFait(caster, perdu, { entite: { kind: 'action', id: 'incantation-gratuite' } }));
   finishPlayerAction(get, set, { auteur: caster.id, ...(libre ? { action: 'incantation-gratuite' } : {}) }, lignes, 'sort', libre);
-  if (rituel && !porte) {
-    cloturer(get, set, comptePorteursDeSuite(get()) > suitesAvant ? MAIN_RENDUE : undefined, [{ verbe: 'poursuivreLeRituel', rituel, etape: 'echec', issue: issueDeMarge(res.sl, res.isFumble) }]);
+  if (rituel) {
+    cloturer(get, set, comptePorteursDeSuite(get()) > suitesAvant ? MAIN_RENDUE : undefined, [porte ? { verbe: 'poursuivreLeRituel', rituel, etape: 'fin' } : { verbe: 'poursuivreLeRituel', rituel, etape: 'echec', issue: issueDeMarge(res.sl, res.isFumble) }]);
   }
   const minutes = battle ? 0 : minutesDePriere(get(), caster.id); // LDB 43 l.97
   if (minutes) cloturer(get, set, comptePorteursDeSuite(get()) > suitesAvant ? MAIN_RENDUE : undefined, [{ verbe: 'avancerHorloge', minutes }]);

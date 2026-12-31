@@ -59,7 +59,7 @@ function jouerUnJourDUsure(current: number) {
       wounds: { current, max: 50 },
     },
   });
-  const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), { km: 550, seaHeading: 'est' }, { cadence: 'jourParJour' })!;
+  const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), { id: 'mer', km: 550, seaHeading: 'est' }, { cadence: 'jourParJour' })!;
   set({ travelPlan: { ...plan, sea: { ...plan.sea!, forcedEventId: USURE.id } } });
   runSeaDay(get, set);
   avanceJusquAuGenre(get, 'operationsDe');

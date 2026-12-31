@@ -474,12 +474,12 @@ export function objetsVisables(c: Combatant, vise: FiltreDObjet, cat: Catalogue,
   const duGroupe = (it: { subType?: string }): boolean => vise.groupe === undefined || it.subType === vise.groupe.id;
   const admis = (it: ItemInstance): boolean => duGroupe(it) && (brises || !it.destroyed) && (it.money === undefined || (!!vise.deValeur && toBrass(it.money) > 0)) && !it.horsDuMonde
     && deLaMatiereVisee(it, vise.matiere, cat) && (vise.nature === undefined || deLaNatureVisee(it, vise.nature, cat))
-    && (!vise.deValeur || it.money !== undefined || valeurDeLObjet(it, cat) > 0) && (vise.magique === undefined || estMagique(it, cat) === vise.magique)
+    && (!vise.deValeur || it.money !== undefined || valeurDeLObjet(it, cat) > 0) && (vise.magique === undefined || estMagique(it, cat) === vise.magique) && (vise.enEtat === undefined || it.etat?.id === vise.enEtat.id) && (vise.sousEffet === undefined || !!it.effetsDurables?.includes(vise.sousEffet))
     && (!vise.unePartie || parties(it) <= 1) && encDeLObjet(it, cat) <= encMax;
   const tenus = c.weapons.filter((w) => {
     if (!estUneVraieArme(w) || w.uid === undefined || w.derivedFromItem != null) return false;
     const it = objetSourceDeLArme(c, w);
-    return it ? admis(it) : vise.nature === undefined && duGroupe(w) && !vise.deValeur && deLaMatiereVisee({ matiere: w.matiere }, vise.matiere, cat) && (vise.magique === undefined || estMagique(w, cat) === vise.magique);
+    return it ? admis(it) : vise.nature === undefined && vise.enEtat === undefined && vise.sousEffet === undefined && duGroupe(w) && !vise.deValeur && deLaMatiereVisee({ matiere: w.matiere }, vise.matiere, cat) && (vise.magique === undefined || estMagique(w, cat) === vise.magique);
   }).map((w): ObjetVise => ({ uid: w.uid!, label: dataLabel(w.label), lieu: 'tenu' }));
   const vus = new Set(tenus.map((o) => o.uid));
   const dOu = (lieu: 'surLui' | 'sac') => (it: ItemInstance): ObjetVise => ({ uid: it.uid, label: dataLabel(it.label), lieu });
@@ -505,6 +505,13 @@ export function detruireLObjetVise(c: Combatant, uid: string, cat: Catalogue = c
   if (arme) lacherLArme(c, arme, cat);
   else recomputeLoadout(c, cat);
   return faitDObjet(c, objet, 'brisee');
+}
+
+/** Une unité de l'objet `uid` de `c` se consume ou se détruit, dite dans `a` sous `source` : elle sort (`retirerLesUnites`) ; habitée, elle reste, brisée. VDM 77 l.26, l.29 */
+export function consumerLObjet(c: Combatant, uid: string, a: Applique, source: SourceDuFait | undefined, cat: Catalogue): void {
+  const brise = c.items?.some((i) => i.uid === uid && i.etat?.esprit !== undefined) ? detruireLObjetVise(c, uid, cat) : null;
+  if (brise) a.push(entreeDeFait(c, brise, source));
+  else retirerLesUnites(c, { [uid]: 1 }, a, source, cat);
 }
 
 /** Les uids de tous les objets de `c` que retient `vise`, hors l'armure portée. VDM 69 l.269 */

@@ -8,7 +8,6 @@ import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty, type ModLine } from '../engine/types';
 import { compteursDeRencontreRemis } from '../engine/persistence';
-import { type TestDesigne } from '../engine/skills';
 import { isStructure } from '../engine/structures';
 import { choiceStep, idDansLaSequence, libelleDuTeste, monoStep, openSequence, ouvrirLEtape } from './rollSeam';
 import { coutureStep, dieStep } from './etapesSansTest';
@@ -39,7 +38,7 @@ import {
   type BattleOutcome,
   type BattleMeasure,
 } from '../engine/activities';
-import { difficulteDeclaree, testsDeLActivite, type ActivityDef } from '../engine/equipageDEtape';
+import { type ActivityDef, voiesDeclarees } from '../engine/equipageDEtape';
 import {
   estUneSceneDeCombat,
   gapDifficulty,
@@ -309,18 +308,20 @@ export function etapeDePuissance(
   }, cat), armee.combatant.id, 'Test de Puissance de l’armée');
 }
 
+/** Les voies du Test de l'Activité ou de la Scène `def` à la bataille `mb`, chacune à sa Difficulté (`battleActivityDifficulty`). PUR. */
+export const voiesDeBataille = (def: ActivityDef, mb: MassBattleState) => voiesDeclarees(def).map(({ test, difficulty }) => ({ test, difficulty: battleActivityDifficulty(def, mb, difficulty) }));
+
 /** L'étape du Test de bataille de genre `kind` que pose l'Activité ou la Scène `def`, sous le modificateur de situation
- *  `surLaCible`, avec sa conséquence `meta` : tentée par le `groupe`, sur l'une des `tests` de `def` au choix, chacun à sa
- *  Difficulté ; `second`, la seconde lecture du même dé d'un Test combiné. LDB 12 l.187-206 ; ADE II 28 l.19, l.25,
+ *  `surLaCible`, avec sa conséquence `meta` : tentée par le `groupe`, sur l'une des voies de `def` au choix (`voiesDeBataille`) ; `second`, la seconde lecture du même dé d'un Test combiné. LDB 12 l.187-206 ; ADE II 28 l.19, l.25,
  *  ADE II 28 l.46, ADE II 29 l.7-9, l.13 */
 export function etapeDeBataille(
   get: Get, mb: MassBattleState, kind: typeof BATTLE_PREP_KIND | typeof BATTLE_SCENE_KIND | typeof BATTLE_HOLD_KIND | typeof BATTLE_RALLY_KIND, def: ActivityDef, surLaCible: ModLine[], meta: CascadeStepMeta,
-  groupe: GroupeDuTest, tests: readonly TestDesigne[] = testsDeLActivite(def), second?: CascadeSecondRead,
+  groupe: GroupeDuTest, second?: CascadeSecondRead,
 ): BuiltCascadeStep {
   const cat = get().catalogue;
   const step = monoStep({
     id: idDansLaSequence(get, kind, 'test'), kind, label: dataLabel(def.label), stake: combatStakeRef(kind, { entryId: def.id }, cat), meta: { activite: def.id, ...meta },
-    groupe, test: tests.map((test) => ({ test, difficulty: battleActivityDifficulty(def, mb, test) })), difficulty: DIFFICULTE_PAR_DEFAUT, ligne: { surLaCible }, ...(second ? { second } : {}),
+    groupe, test: voiesDeBataille(def, mb), difficulty: DIFFICULTE_PAR_DEFAUT, ligne: { surLaCible }, ...(second ? { second } : {}),
   }, cat);
   return garanti(step, def.id, 'étape de la bataille');
 }
@@ -334,12 +335,12 @@ function battleMeasureGap(mb: MassBattleState, measure: BattleMeasure): number {
   }
 }
 
-/** Difficulté du Test `test` d'une Activité/Scène de bataille : DÉRIVÉE de
+/** Difficulté d'une voie du Test d'une Activité/Scène de bataille : DÉRIVÉE de
  *  l'écart d'armées quand l'entrée le DÉCLARE (`difficultyFrom` — Discours inspirant, ADE II 28 l.15),
- *  sinon la sienne (`difficulteDeclaree`). PUR. */
-export function battleActivityDifficulty(def: ActivityDef, mb: MassBattleState, test: TestDesigne): Difficulty {
+ *  sinon la sienne, `declaree`. PUR. */
+export function battleActivityDifficulty(def: ActivityDef, mb: MassBattleState, declaree: Difficulty): Difficulty {
   const d = def.difficultyFrom;
-  return d ? gapDifficulty(battleMeasureGap(mb, d.gap), d.roundTo ?? 1) : difficulteDeclaree(def, test) ?? DIFFICULTE_PAR_DEFAUT;
+  return d ? gapDifficulty(battleMeasureGap(mb, d.gap), d.roundTo ?? 1) : declaree;
 }
 
 /** Résout l'AFFECTATION explicite d'une action (`assignment[actionId]`) en la LISTE des PJ effectivement

@@ -1,4 +1,5 @@
 /** La progression d’un héros : achats d’avances, de Talents et de sorts. */
+import { emplacementsDeLArme, rangementDeLObjet } from './apparence/composition';
 import { entreeDeDonnee, entreeDeGeste, type Designe, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
 import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { impossibleHorsDeSaTaille } from '../engine/size';
@@ -545,6 +546,21 @@ export function poserLApparence(get: Get, set: Set, uid: string, apparence: stri
   }
   mutLoadout(set, heroId, (c) => {
     choisirApparenceDObjet(c.items!.find((i) => i.uid === uid)!, apparence, resolveTrapping, cat);
+  });
+}
+
+/** Range l'arme `uid` hors des mains à l'emplacement `emplacement` (`emplacementsDeLArme`) ; celui de son trapping retire le
+ *  choix. MyEdO/game#3441 */
+export function poserLeRangement(get: Get, set: Set, uid: string, emplacement: string): void {
+  const heroId = herosPorteur(get, set, uid);
+  if (!heroId) return;
+  const cat = catalogueDu(get());
+  const it = membreParId(get(), heroId)!.items!.find((i) => i.uid === uid)!;
+  if (!emplacementsDeLArme(it, cat).includes(emplacement)) return void refuserGeste(get, set, { motif: 'rangementNonAdmis', objet: dataLabel(it.label) });
+  mutLoadout(set, heroId, (c) => {
+    const objet = c.items!.find((i) => i.uid === uid)!;
+    delete objet.rangement;
+    if (rangementDeLObjet(objet, cat) !== emplacement) objet.rangement = emplacement;
   });
 }
 

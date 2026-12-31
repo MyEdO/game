@@ -54,6 +54,7 @@ import { monoStep, openSequence } from './rollSeam';
 import { semaineDesEpees, soldeDuJour } from './soldeDesTroupes';
 import { avecLeTenant, jouerLOpDeLaTenue } from './tenueFlow';
 import { designeLeLieu, placeById } from './worldMap';
+import { entrepris } from './gardesDuTest';
 
 type EnJeu = Jeu & CatalogueDeLaPartie;
 
@@ -607,6 +608,6 @@ export const GENRES_D_ETAPE = ['negociation'] as const;
 export const TABLES = {
   appliers: {
     /** Un accord que propose une compagnie. MyEdO/game#7712 */
-    negociation: (get, set, step) => jugerLaNegociation(get, set, step),
+    negociation: entrepris((get, set, step) => jugerLaNegociation(get, set, step)),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;

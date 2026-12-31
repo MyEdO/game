@@ -20,6 +20,8 @@
  * coop) ; l'applier `testDeclenche` les rejoue (branche PUIS `after`) — l'`ExecCtx` est RECONSTRUIT
  * depuis `get()`/`hero`, jamais capturé (zéro closure dans le pending).
  */
+import { autourDe } from './imparfaite';
+import { tiragesDuFlow, passagesDuFlow } from '../../engine/tiragesDeFlow';
 import { garanti } from '../../lib/garanti';
 import { nomDe } from '../../engine/nom';
 import { bumpSL, cibleDuTest, jeterLeDe, jeterLeTest, type JetDeTest, type TestResult } from '../../engine/tests';
@@ -56,7 +58,7 @@ import {
   type ActeReconnu,
   avecLeContexteDEtat,
 } from '../../engine/flowCore';
-import { flowHasFreeAttack, tiragesDuFlow, contreLIncantation, passagesDuFlow } from '../../engine/marcheDuFlux';
+import { flowHasFreeAttack, contreLIncantation } from '../../engine/marcheDuFlux';
 import { issuesSelonLaTaille } from '../../engine/combat';
 import { mountOf } from '../mount';
 import { TEST_DE_PRIERE } from '../../engine/testDeMagie';
@@ -83,7 +85,7 @@ import { MAIN_RENDUE } from '../effets/marche';
 import { apaiserUnTourbillon } from './tourbillon';
 import { journaliser } from '../combatLog';
 import { alliesDuHeros } from '../compagnies';
-import { poursuivreLeFranchissement } from '../combatPlacement';
+import { poursuivreLeFranchissement, hebergerLesCibles } from '../combatPlacement';
 import { agressionDe, choixAverti, enfreint, franchirLaConscience } from '../infraction';
 import { resoudreOppositionDeCascade } from '../jetDeLEtape';
 import { pushStep } from '../cascade';
@@ -479,7 +481,8 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
         designerLesAdversaires(vivant, garanti(auteur, node.kind, 'auteur qui désigne'), node.who.auChoix, node.faire, oc, { kind: 'sequence', etapes: [...seuils, ...reste().etapes] });
         return FIN_DU_FLOW;
       }
-      const engages = typeof node.who === 'object' ? autourDuVehicule(ctx.get().scene, battle?.combatants ?? [], garanti(auteur, node.kind, 'servant du véhicule'), node.who, catalogue) : battle && auteur ? adversairesEngages({ active: auteur, battle }, catalogue).filter((c) => !isOutOfAction(c, catalogue)) : [];
+      const engages = typeof node.who === 'object' && 'autourDe' in node.who ? dansLesAires(ctx.get, ctx.set, { auteur: [auteur], cible: [vivant.target], lesDeux: [vivant.target, auteur] }[node.who.autourDe].map((c) => garanti(c, node.kind, 'centre de l’aire')), node.who.radiusM)
+        : typeof node.who === 'object' ? autourDuVehicule(ctx.get().scene, battle?.combatants ?? [], garanti(auteur, node.kind, 'servant du véhicule'), node.who, catalogue) : battle && auteur ? adversairesEngages({ active: auteur, battle }, catalogue).filter((c) => !isOutOfAction(c, catalogue)) : [];
       const vises = node.aPortee && auteur ? engages.filter((c) => aPorteeDeMelee(ctx.get().scene, auteur, c, catalogue)) : engages;
       const etapes = [...seuils, ...reste().etapes];
       jouerLesClotures(ctx.get, ctx.set, [
@@ -499,6 +502,12 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
     },
     fin: () => undefined,
   }, catalogue));
+}
+
+/** Les vivants à `metres` au plus de l'un des `centres`, eux compris, chacun une fois. VDM 96 l.110 */
+function dansLesAires(get: Get, set: SetFn, centres: readonly Combatant[], metres: number): readonly Combatant[] {
+  const couverts = centres.flatMap((centre) => autourDe(get, centre, metres, (c) => !c.dead).vises);
+  return hebergerLesCibles(get, set, [...new Map(couverts.map((c) => [c.id, c])).values()]);
 }
 
 /** Arrêt d'un Flow de combat : ce qui reste de la pile a été confié à une étape, une modale ou une reprise. */

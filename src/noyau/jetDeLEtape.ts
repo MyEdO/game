@@ -9,7 +9,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { sommeDesModificateursDR, type Difficulty } from '../engine/types';
+import { type Difficulty } from '../engine/types';
 import { d100, plageNaturelle, type RNG, type DiceSpec } from '../engine/dice';
 import type {
   CascadeStep,
@@ -17,7 +17,6 @@ import type {
   RowSurface,
   CascadeRoll,
   BatchParticipant,
-  CascadeAggregate,
   CascadeSecondRead,
   CascadeDeDecl,
   CascadeDeTirage,
@@ -48,7 +47,6 @@ import {
   cibleBrute,
   cibleDe,
   lireLeSeuil,
-  issueAgregee,
   evaluateTest,
   combinerLesTests,
   bestForcedRoll,
@@ -74,7 +72,6 @@ import { resolveOpposed, opposedBranchSuccess } from '../engine/testOppose';
 import { deciderLeTest, type IssueDecidee } from '../engine/paliersDeTest';
 import { trancherParLaTaille } from '../engine/size';
 import { battleRng } from './battleRng';
-import { tablesPosees } from './tablesPosees';
 import { TOUT_RESOUDRE } from './combatAuto';
 import { deNuJete, liveTableDecl, plageDuDeNu, tableDuTirage, tableSpec, tableStepResolved, tirageDeTable } from './tableDEtape';
 
@@ -191,7 +188,7 @@ export function resoudreOppositionDeCascade(def: TestResult, opp: OpposedRowFree
  *  `undefined` pour une étape non opposée. LDB 12 l.160 */
 export function oppositionDeLEtape(step: CascadeStep, jet: CascadeRoll) {
   const fige = stepOpposedFreeze(step);
-  return fige && resoudreOppositionDeCascade(hydrateTR({ ...jet, base: step.base }), fige, step.base);
+  return fige && resoudreOppositionDeCascade(jetDeLOpposition(step, jet, catalogueDuProcessus()), fige, step.base);
 }
 
 export function opposedCascadeRoll(def: TestResult, opp: OpposedRowFreeze, target: number, defBase?: number): CascadeRoll {
@@ -275,8 +272,8 @@ export function avecLaSecondeInversee(t: TestResult, avant: JetPose): TestResult
 /** Le jet d'une étape ou d'une rangée `p` à l'issue décidée d'office, sans ré-opposition : la réussite prend le DR de
  *  l'étape (`drDuJetDeCascade`) ; un Test combiné suit la décision à ses deux lectures. LDB 10 l.1012-1016 ; CRB 021 l.514 ; HEPG 17 l.21 */
 export function deciderLEtape(jet: JetDeTest, p: Parameters<typeof drDuJetDeCascade>[0] & CibleMesuree & { second?: CascadeSecondRead }, decidee: IssueDecidee): CascadeRoll {
-  const t = deciderLeTest(jet, cibleDe(p), decidee);
-  if (p.second) deciderLeTest(jetDuSecond(jet, p.second), cibleDe(p.second), decidee);
+  const premier = deciderLeTest(jet, cibleDe(p), decidee);
+  const t = p.second ? combinerLesTests(premier, deciderLeTest(jetDuSecond(jet, p.second), cibleDe(p.second), decidee)) : premier;
   return t.success ? drDuJetDeCascade(p, t) : { ...jetPose(t), target: p.target };
 }
 
@@ -340,64 +337,7 @@ export function drDuJetDeCascade(
 export function forceBatchParticipant(p: BatchParticipant, plancher: number): CascadeRoll {
   const die = bestForcedRoll(Math.min(p.target, p.second?.target ?? p.target));
   return drDuJetDeCascade(p, jeterLEtape(jetDeLaRangee(p), p, die, { plancher }));
-}
 
-/** Agrège les jets d'une étape À PARTICIPANTS PRÊTE en un `CascadeRoll` scalaire — GÉNÉRIQUE (aucun
- *  concept de domaine) : `best` = le meilleur DR l'emporte ; `tous` = réussi si chaque participant réussit, au
- *  pire DR ; `compter` = réussi si chaque participant réussit, au nombre de réussites ; `unSuffit` = réussi si l'un d'eux réussit, au meilleur DR ; `summed-dr` (défaut) = Σ des DR (les
- *  participants `essential` comptent DOUBLE, MDG 72 l.15) + `flatDR` (modificateur plat versé par le
- *  flux), plafonné à `capTo` s'il est fourni (plafond CHIFFRÉ par le flux — Manque de bras MDG 72 l.50) ;
- *  `opposed` = ce total net d'`opposeSl`. Le SEUIL de succès du total sommé est `successOf`, injecté par
- *  le flux propriétaire (naval : `crewTestSuccess`) ; absent = ≥ 1. PUR, aucun concept de domaine.
- */
-export function aggregateBatchRolls(
-  parts: BatchParticipant[],
-  aggregate: CascadeAggregate = 'summed-dr',
-  opts: { flatDR?: number; capTo?: number; opposeSl?: number; successOf?: (sl: number) => boolean } = {},
-): { sl: number; success: boolean } {
-  if (aggregate === 'best') {
-    const sl = parts.reduce((m, p) => (p.result && p.result.sl > m ? p.result.sl : m), -Infinity);
-    const best = Number.isFinite(sl) ? sl : 0;
-    return { sl: best, success: best > 0 };
-  }
-  if (aggregate === 'tous') {
-    const sl = parts.reduce((m, p) => Math.min(m, p.result?.sl ?? 0), Infinity);
-    return { sl, success: parts.every((p) => p.result?.success === true) };
-  }
-  if (aggregate === 'compter') {
-    const reussites = parts.filter((p) => p.result?.success === true).length;
-    return { sl: reussites, success: reussites === parts.length };
-  }
-  if (aggregate === 'unSuffit') {
-    const sl = parts.reduce((m, p) => Math.max(m, p.result?.sl ?? 0), -Infinity);
-    return { sl, success: parts.some((p) => p.result?.success === true) };
-  }
-  let total = opts.flatDR ?? 0;
-  for (const p of parts) if (p.result) total += p.essential ? p.result.sl * 2 : p.result.sl;
-  if (opts.capTo != null && total > opts.capTo) total = opts.capTo;
-  if (aggregate === 'opposed') { const sl = total - (opts.opposeSl ?? 0); return { sl, success: sl > 0 }; }
-  return { sl: total, success: (opts.successOf ?? ((n: number) => n >= 1))(total) };
-}
-
-/** Agrège une étape « batch » PRÊTE (`stepReady`) en un `CascadeRoll` scalaire — même vocabulaire
- *  `result` qu'une étape mono, pour que l'applier `applierDe(kind)` reste kind-agnostique du
- *  nombre de contributeurs (seam de jet #275 Décision 4 cran 1). Les paramètres de formule vivent en
- *  `meta` NEUTRE (`aggregateFlatDR`/`aggregateDRMods`/`aggregateCapTo`/`aggregateOpposeSl`/`aggregateSuccessRule`), versés
- *  à la construction. L'étape porte l'ID du prédicat (`TablesDuJeu.reglesDeSucces`), jamais la
- *  fonction : un pending est snapshoté en JSON (sauvegarde, coop). Un id de règle de succès INCONNU
- *  jette (fail-closed) : retomber en silence sur le seuil générique appliquerait à un domaine un seuil
- *  qui n'est pas le sien. */
-export function aggregateBatchStep(step: CascadeStep, cat: Catalogue): CascadeRoll {
-  const meta = step.meta;
-  const flatDR = (typeof meta?.aggregateFlatDR === 'number' ? meta.aggregateFlatDR : 0) + sommeDesModificateursDR(meta?.aggregateDRMods);
-  const capTo = typeof meta?.aggregateCapTo === 'number' ? meta.aggregateCapTo : undefined;
-  const opposeSl = typeof meta?.aggregateOpposeSl === 'number' ? meta.aggregateOpposeSl : 0;
-  const ruleId = typeof meta?.aggregateSuccessRule === 'string' ? meta.aggregateSuccessRule : undefined;
-  const regleDeSucces = ruleId ? tablesPosees().reglesDeSucces[ruleId] : undefined;
-  if (ruleId && !regleDeSucces) throw new Error(`aggregateBatchStep : règle de succès « ${ruleId} » absente des tables (\`reglesDeSucces\`).`);
-  const successOf = regleDeSucces ? (sl: number) => regleDeSucces(sl, cat) : undefined;
-  const { sl, success } = aggregateBatchRolls(step.participants!, step.aggregate ?? 'summed-dr', { flatDR, capTo, opposeSl, successOf });
-  return { roll: 0, target: 0, ...issueAgregee(sl, success) };
 }
 
 /**
@@ -488,7 +428,7 @@ function nomDuPorteurDeTrace(s: Jeu, id: string): PlayerText | null {
 type TraceDeJet = { entree: EntreeDuJournal; porteur?: string };
 
 /** L'entrée du dé nu `result` de l'étape `step`, porté par `nom`. */
-function entreeDuDeNu(step: CascadeStep, { roll, total }: NonNullable<CascadeDeDecl['result']>, { unite, seuil, auMJ }: CascadeDeDecl, nom: PlayerText | null): EntreeDuJournal {
+function entreeDuDeNu(step: CascadeStep, { roll, total }: NonNullable<CascadeDeDecl['result']>, { unite, seuil, auMJ }: Pick<CascadeDeDecl, 'unite' | 'seuil' | 'auMJ'>, nom: PlayerText | null): EntreeDuJournal {
   return { sorte: 'de', nom, ...(step.label ? { libelle: step.label } : {}), roll, total, ...(unite ? { unite } : {}), ...(seuil ? { seuil } : {}), ...(auMJ ? { auMJ } : {}) };
 }
 
@@ -524,7 +464,7 @@ export function ecrireLesTirages(get: Get, steps: readonly CascadeStep[]): void 
 export function unwitnessedTraceLines(get: Get, step: CascadeStep, unwitnessed: boolean, rowSurface?: RowSurface): TraceDeJet[] {
   if (rowSurface === 'tirages') return [];
   const s = get();
-  if (!step.participants) return unwitnessed ? tracesDuPas(s, step) : [];
+  if (!step.participants) return unwitnessed ? [...tracesDuPas(s, step), ...tracesDeLaTable(s, step)] : [];
   if (rowSurface) return [];
   return tracesDesRangees(s, step, (row) => !!row.meta?.autoResolved || (unwitnessed && row.interactive === false && nomDuPorteurDeTrace(s, row.id) != null));
 }
@@ -545,6 +485,12 @@ function tracesDuPas(s: Jeu & CatalogueDeLaPartie, step: CascadeStep): TraceDeJe
     ...(step.target != null && !step.meta?.jetAuCoup && estJete(step.result) ? [{ entree: entreeDuJetMono(step, nom, step.result, s.catalogue) }] : []),
     ...(step.de?.result ? [{ entree: entreeDuDeNu(step, step.de.result, step.de, nom) }] : []),
   ];
+}
+
+/** La trace du dé de table de `step` : le dé naturel, puis le total que ses modificateurs en font. #6925 */
+function tracesDeLaTable(s: Jeu, step: CascadeStep): TraceDeJet[] {
+  const tombe = step.table?.result;
+  return tombe ? [{ entree: entreeDuDeNu(step, { roll: tombe.roll, total: tombe.die }, step.table!, step.actorId ? nomDuPorteurDeTrace(s, step.actorId) : null) }] : [];
 }
 
 /** Les jets de la séquence `p` que sa fenêtre montre, étape résolue par étape résolue jusqu'à son curseur, en entrées que l'hôte rédige : ce

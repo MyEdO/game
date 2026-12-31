@@ -1,4 +1,5 @@
 /** Ce qu’un nœud de flux demande au joueur : refus, coût, quantité et désignation. */
+import { lierLesTirages } from '../../engine/tiragesDeFlow';
 import { garanti } from '../../lib/garanti';
 import { tableTotale } from '../../lib/tableTotale';
 import { nomDe } from '../../engine/nom';
@@ -20,7 +21,6 @@ import { deSaReserve, type CoutChiffre } from '../../data/schemas/grammaire/meca
 import type { AuChoixDeLAuteur } from '../../data/schemas/grammaire/mecanique/fabrique';
 import { evalCondition } from '../../engine/conditionsDuFlux';
 import { type Flow as FlowDuMoteur, issuesDuFlow, repartitionHorsDuLancer, spellEffectOps, type NoeudDeRepartition } from '../../engine/flowCore';
-import { lierLesTirages } from '../../engine/marcheDuFlux';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { CumulsOpposes } from '../pendings/gels';
 import type { CascadeStepMeta } from '../pendings/etape';

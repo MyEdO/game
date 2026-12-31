@@ -710,7 +710,7 @@ describe('ce que le temps d’une Étape change à ses Activités, ses voyageurs
   const MOITEUR = idDeFixture('temperature', 'moiteur-de-fixture');
   const abri = (champs: Partial<ActiviteDeTest> = {}): ActiviteDeTest => ({
     id: ABRI, type: 'activities', label: 'Abri de fixture', icon: 'navigation/activite', contexts: ['voyage'], failExtenue: true, source: SOURCE,
-    tests: [{ skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire' }], stageOutcome: 'abri', ...champs,
+    test: { skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire' }, stageOutcome: 'abri', ...champs,
   } as ActiviteDeTest);
   /** Une température qui fait tenter son Exposition à l'ouverture de l'Étape. */
   const moiteur = { id: MOITEUR, label: 'Moiteur de fixture', difficulty: 'intermediaire', exposure: 'chaleur', aLOuverture: true, source: SOURCE } as const;

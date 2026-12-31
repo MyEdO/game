@@ -121,6 +121,6 @@ describe('les dés d’un tirage d’op', () => {
     const depliees = (des: [string, number][]) => tablesDepliees([op], { catalogue: cat }, new Map(des));
     expect(depliees([]).manque?.cle).toBe('#0.tirage0');
     expect(depliees([['#0.tirage0', aucune.min]]).manque?.cle).toBe('#0.relance0');
-    expect(depliees([['#0.tirage0', aucune.min], ['#0.relance0', 50]])).toEqual({ ops: seconde.ops });
+    expect(depliees([['#0.tirage0', aucune.min], ['#0.relance0', 50]])).toEqual({ ops: seconde.ops, rangees: [seconde] });
   });
 });

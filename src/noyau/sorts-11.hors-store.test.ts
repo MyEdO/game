@@ -2,6 +2,7 @@
  * LES SORTS DES HAUTS ELFES, DES PEAUX-VERTES, DE LUSTRIE, DE MYRMIDIA ET DE LA GUEULE, joués par la porte du jeu : chacun fait ce que son livre annonce.
  * HEPG 36-37 ; HCVM p. 120, 456-503 ; Lustria 35, 53 ; AA 26-41 ; ADE2 02 ; AU2 05 ; MSRC 17 ; CRB 072
  */
+import { toursImposes } from '../engine/tourImpose';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
@@ -28,7 +29,6 @@ import { effectiveChar, poserLesBlessures } from '../engine/characteristics';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { projeterLesEtats, removeActiveEffects } from '../engine/conditions';
 import { stacks } from '../engine/pionsDEtat';
-import { toursImposes } from '../engine/porteeDUnTest';
 import { EMPTY_FLOW, type Condition, type Flow } from '../engine/flowCore';
 import { evalCondition } from '../engine/conditionsDuFlux';
 import { idsDeTest } from '../engine/idsDeTest.testkit';

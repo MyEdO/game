@@ -70,7 +70,7 @@ const profil = (id: string, tableDuFleuve: string, activites: readonly string[] 
 });
 
 const reparation = (id: string, repare: 'coque' | 'avaries', ...reussite: object[]) => ({
-  id, type: 'activities', label: id, icon: 'voyage/reparer', contexts: ['voyage'], source, tests: [{ characteristic: 'force', difficulty: 'intermediaire' }], repare, reussite,
+  id, type: 'activities', label: id, icon: 'voyage/reparer', contexts: ['voyage'], source, test: { characteristic: 'force', difficulty: 'intermediaire' }, repare, reussite,
 });
 
 const COUP = { op: 'wounds', amount: 40, ignoreTB: true, ignoreAP: true, min: 1 };

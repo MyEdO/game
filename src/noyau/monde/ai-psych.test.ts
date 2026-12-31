@@ -4,6 +4,8 @@ import { chooseEnemyAction } from './ai';
 import { EnemyTurnInput } from './ai/contrat';
 import type { Combatant, Weapon } from '../../engine/types';
 import { psychologies, traits } from '../../data';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { poserLeDataset } from '../../data/datasetDeTest.testkit';
 import { ciblePsy } from '../../engine/psych/ciblage';
 import { blessuresDeBase, blessuresSurLeProfil } from '../../engine/combattantDeTest.testkit';
 import { emptyScene } from './sceneNeuve';
@@ -65,5 +67,24 @@ describe('Frénésie/Haine IA — contrainte de cible (LDB 21, P3)', () => {
     const membre = mk('membre', 'groupe', { x: 5, y: 6 }, { traits: [{ id: traitAGroupe!.id }] });
     const faible = mk('faible', 'groupe', { x: 5, y: 4 }, { wounds: blessuresDeBase(10, 1) });
     expect(cible(chooseEnemyAction(input(e, [membre, faible])))).toBe('faible');
+  });
+});
+
+describe('Les proies qu’une fiche préfère (LSS 55 l.45)', () => {
+  poserLeDataset('creatures', (livre) => livre.map((c) => (c.id === 'ours' ? { ...c, proies: ['elfe'] } : c)) as never);
+  const visee = (creatureId: string, ...heroes: Combatant[]) => {
+    const a = chooseEnemyAction(input(mk('e', 'ennemis', { x: 5, y: 5 }, { creatureId }), heroes, { catalogue: catalogueDuProcessus() })) as { targetId?: string; thenTargetId?: string };
+    return a.targetId ?? a.thenTargetId;
+  };
+  const faible = mk('faible', 'groupe', { x: 5, y: 4 }, { wounds: blessuresDeBase(10, 1), groups: ['humain'] });
+  const elfe = mk('elfe', 'groupe', { x: 5, y: 6 }, { groups: ['elfe'] });
+
+  it('une créature choisit sa proie par sa seule fiche, et attaque les autres quand elle n’en a pas', () => {
+    expect([visee('ours', faible, elfe), visee('loup', faible, elfe), visee('ours', faible)]).toEqual(['elfe', 'faible', 'faible']);
+  });
+
+  it('la Haine passe avant elles', () => {
+    const e = mk('e', 'ennemis', { x: 5, y: 5 }, { creatureId: 'ours', psychState: [{ type: 'haine', cible: ciblePsy.groupe('humain'), active: true }] });
+    expect(chooseEnemyAction(input(e, [faible, elfe], { catalogue: catalogueDuProcessus() }))).toMatchObject({ targetId: 'faible' });
   });
 });

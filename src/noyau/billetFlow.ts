@@ -8,6 +8,7 @@
  * comprise, jusqu'à son dernier tronçon ; l'issue de son Marchandage aussi (`Compagnie.marchandagesDeBillet`, un Test par
  * billet et par compagnie). MyEdO/game#6406
  */
+import { kmDeLaRoute } from './mesureDesRoutes';
 import type { DevisDeTrajet } from './devisDeTrajet';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { nomDe } from '../engine/nom';
@@ -70,7 +71,7 @@ function parcours(map: WorldMap, departId: IdDeLieu, routeIds: readonly string[]
   for (const id of routeIds) {
     const r = map.routes.find((x) => x.id === id);
     if (!r) break;
-    km += r.km;
+    km += kmDeLaRoute(map, r);
     ici = otherEnd(r, ici);
   }
   return { arriveeId: ici, km };
@@ -115,7 +116,7 @@ export function offreDePassage(
 ): OffreDePassage | null {
   if (couvre(billet, route.id, mode)) return { couvert: true, arriveeId: parcours(map, departId, billet.routesRestantes).arriveeId, classeId: billet.classeId };
   const auteur = billetDAuteur(route, mode, departId);
-  const tarif: TarifDePassage | null = auteur ? { price: auteur.price, paliers: auteur.marchandage?.paliers } : billetImplicite(route.km, mode);
+  const tarif: TarifDePassage | null = auteur ? { price: auteur.price, paliers: auteur.marchandage?.paliers } : billetImplicite(kmDeLaRoute(map, route), mode);
   if (!tarif) return null;
   const suite = [...(auteur?.suite ?? [])]; // copie : le billet en main ne partage rien avec la carte (#2097)
   const cle = cleDeBillet(route.id, mode, departId);

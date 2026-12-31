@@ -380,6 +380,8 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet, Omit<WeaponL
   derivedWeapon?: Weapon;
   /** #2967 */
   apparence?: string;
+  /** L'emplacement de la garde-robe où son porteur le range hors des mains ; absent, celui de son trapping. #3441 */
+  rangement?: string;
   /** Composant d'incantation (`isSpellComponent`) : id du Sort qu'il favorise ; absent, le composant reste à lier. LDB 46 l.116 */
   sortLie?: string;
   /** Grimoire (`isGrimoire`) : ids des Sorts, ou du Rituel, qu'il contient ; absent, le contenu reste à écrire. VDM 76 l.21-29 */
@@ -391,7 +393,7 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet, Omit<WeaponL
   chanceDonnee?: boolean;
   /** Les doses prises sur l'unité entamée de CET exemplaire (`TrappingData.doses`). HEPG 09 l.152 */
   dosesPrises?: number;
-  /** Les effets durables que porte CET exemplaire (`effetDurable.objet`). TOS 20 l.9 */
+  /** Les effets durables que porte CET exemplaire (`effetDurable.objet`, `objetVise`). TOS 20 l.9 ; VDM 12 l.340 */
   effetsDurables?: EffetDurableId[];
   /** Le grief que porte CET objet pris à un site (`GriefDeLObjet`) : posé à la fouille (`resoudreLaFouille`), effacé par le
    *  transfert qui le rend à sa puissance lésée (`patchDuTransfert`). Lustria 85 l.23-51 ; MyEdO/game#6501 */
@@ -491,8 +493,8 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet, Omit<WeaponL
   /** Une pièce récoltée sur une dépouille : la minute de sa récolte, si elle fut conservée ou se maintient à jamais (`maintenirLesPieces`), et son état, écrit par le seul
    *  `synchroniserLesPiecesRecoltees`. ZI 46 l.123-135 */
   recolte?: { le: number; conservee?: true; maintenue?: true; etat: EtatDeRecolte };
-  /** Une préparation faite d'un composant : la minute de sa préparation et l'état qu'il avait. ZI 47 l.15-33 */
-  preparee?: { le: number; etat: Conservation };
+  /** Une préparation : sa minute, l'état qu'avait son composant (ZI 47 l.15-33), et d'une cuvée brassée ses DR et sa voie (VDM 75 l.48-94) ; des ingrédients de potion, la minute où ils furent réunis (VDM 75 l.259) */
+  preparee?: { le: number; etat?: Conservation; dr?: number; voie?: string };
   /** Valeur de marché PRÉ-CALCULÉE (butin récolté : pièces de monstre, Précieuses Entrailles ZI) —
    *  rareté × dangerosité × Taille, que l'état de la pièce module à la lecture (`valeurDInstance`). Revendu en DIRECT (sans le taux de
    *  revente catalogue), cf. `merchantFlow.sellGain`. Absent pour un objet ordinaire (prix = catalogue). */
@@ -507,8 +509,12 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet, Omit<WeaponL
   horsDuMonde?: { sort: string; jusquA?: number; rendu?: true; parLeSort?: true };
   /** Nul ne perçoit l'objet, jusqu'à la minute `jusquA` ou à demeure (`inapercu.cibleObjet`). LDB 42 l.201 */
   inapercu?: { jusquA?: number };
-  /** L'état d'un vivre ou d'un objet (`etats-d-objet.json`), jusqu'à la minute `jusquA` ou à demeure (`poserLEtatDeLObjet`). `esprit` : la créature qui y est liée. LDB 47 l.97 ; RM 48 l.179 ; VDM 63 l.214 ; HEPG 37 l.13 */
-  etat?: { id: string; jusquA?: number; esprit?: string };
+  /** L'état d'un vivre ou d'un objet (`etats-d-objet.json`), jusqu'à la minute `jusquA` ou à demeure (`poserLEtatDeLObjet`). `esprit` : la créature qui y est liée ; `vieDeLEsprit` : ce qu'il lui restait à vivre quand on l'a liée. LDB 47 l.97 ; RM 48 l.179 ; VDM 63 l.214 ; HEPG 37 l.13 ; VDM 12 l.105 */
+  etat?: { id: string; jusquA?: number; esprit?: string; vieDeLEsprit?: { minutes: number; dureeDouble?: import('./flowCore').Condition } };
+  /** Qui a lié à l'objet l'esprit de son `etat`. VDM 77 l.29 */
+  lieurDeLEsprit?: string;
+  /** Le Sort que retient l'esprit de l'objet, jusqu'à ce qu'il se libère. VDM 77 l.28 */
+  sortRetenu?: string;
   /** Le combattant (`Combatant.id`) de qui vient l'objet : pris à son corps, volé, reçu de lui (`patchDuTransfert`), lâché par lui (`laisserTomber`). EDOC 103 l.102, EDOC 104 l.102 */
   provenance?: string;
   /** Un vivre cueilli ou chassé dans la nature. DSLF 079 l.25 */

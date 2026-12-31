@@ -1,4 +1,5 @@
 /** L’arme et le mode d’une attaque ou d’une défense. */
+import { CHAR_LABELS } from './difficultes';
 import { type UniteDElan } from './elan';
 import type { PlayerText } from '../i18n/playerText';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -271,20 +272,27 @@ export type ModeDeDefenseArmee = Exclude<DefenseMode, 'substituee'>;
  *  `defenseModifiers` pour le mode choisi. `sansAllonge` : l'attaquant ignore la règle de l'arme plus longue ;
  *  `autrePartie` : l'attaquant. LDB 14 l.79, l.182 ; LDB 43 l.204 ; CRB 024 l.31 ; CRB 021 l.336 */
 export type LignesDeDefense = Record<ModeDeDefenseArmee, LigneDeModificateur[]> & { sansAllonge?: true } & Pick<EtatTestCtx, 'autrePartie'>;
+/** Ce qu'une défense `substituee` jette : une Compétence, ou une Caractéristique seule (op `defenseParCaracteristique`). LDB 09 l.207 ; VDM 67 l.19 */
+export type SujetSubstitue = RefDesignee | { readonly characteristic: CharKey; readonly id?: undefined };
+
+/** Le Test que désigne `sujet`. */
+export const testeSubstitue = (sujet: SujetSubstitue): TestDesigne => (sujet.id === undefined ? { characteristic: sujet.characteristic } : { skill: sujet });
+
 /** Une défense par Compétence substituée : la valeur nue, le nom et la référence de `competence`, celui qui la jette à la
  *  place de la cible (`par`, absent quand elle se défend elle-même) et les lignes de DR de son Test.
  *  LDB 09 l.207, l.287 ; CRB 021 l.262 ; DPG 28 l.23 ; EW 19 l.116 */
 export interface SubstitutionJetee {
   readonly base: number;
   readonly label: string;
-  readonly competence: RefDesignee;
+  readonly competence: SujetSubstitue;
   readonly par?: Combatant;
   readonly modsDR?: readonly LigneDeDR[];
 }
 
 /** La défense de `defender` substituée par `competence` : sa valeur nue (`skillBaseValue`) et son nom.
  *  LDB 09 l.207, l.287 ; CRB 021 l.262 */
-export function substitutionJetee(defender: Combatant, competence: RefDesignee, cat: Catalogue = catalogueDuProcessus()): SubstitutionJetee {
+export function substitutionJetee(defender: Combatant, competence: SujetSubstitue, cat: Catalogue = catalogueDuProcessus()): SubstitutionJetee {
+  if (competence.id === undefined) return { base: skillBaseValue(defender, competence, cat), label: CHAR_LABELS[competence.characteristic], competence };
   const employe = sujetEmploye(defender, { skill: competence }, cat);
   return { base: skillBaseValue(defender, employe, cat), label: refLabel('skills', garanti(employe.skill, competence.id, 'Compétence substituée'), undefined, cat), competence: { ...competence } }; // #2097
 }
@@ -329,11 +337,11 @@ export function defenseValueModParts(c: Combatant, mode: DefenseMode, weapon: We
   if (mode === 'parade') return combatValueModParts(c, 'melee', weapon ?? defaultParryWeapon(c, cat), cat);
   const competence = mode === 'esquive' ? ESQUIVE : sub?.competence;
   if (!competence) return [];
-  const carac = mode === 'esquive' ? 'agilite' : effectiveSkillCharKey(c, sujetEmploye(c, { skill: competence }, cat), undefined, cat);
+  const carac = mode === 'esquive' ? 'agilite' : competence.id === undefined ? competence.characteristic : effectiveSkillCharKey(c, sujetEmploye(c, { skill: competence }, cat), undefined, cat);
   return [
-    ...skillModParts(c, competence, undefined, cat),
+    ...(competence.id === undefined ? [] : skillModParts(c, competence, undefined, cat)),
     ...passiveTestModParts(c, carac, {}, cat).map((m) => passivePartLine(m, montantDuTestMod(m), cat)),
-    ...activeCharTestModParts(c, carac, { movement: isMovementSkill(competence.id, cat) }, cat),
+    ...activeCharTestModParts(c, carac, { movement: competence.id !== undefined && isMovementSkill(competence.id, cat) }, cat),
   ].filter((l) => l.value !== 0);
 }
 
@@ -346,8 +354,8 @@ export function defenseValue(c: Combatant, mode: DefenseMode, weapon: Weapon | u
  * Sujet du Test de défense projeté avec la rangée (LDB 13 l.161-167). En Parade, la même arme
  * que dans `defenseBaseValue` désigne le Test de mêlée et sa spécialité.
  */
-export function defenseTestOf(c: Combatant, mode: DefenseMode, weapon: Weapon | undefined = undefined, competence: RefDesignee | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): SujetDuJet {
-  if (mode === 'substituee') return { skill: competence };
+export function defenseTestOf(c: Combatant, mode: DefenseMode, weapon: Weapon | undefined = undefined, competence: SujetSubstitue | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): SujetDuJet {
+  if (mode === 'substituee') return competence ? testeSubstitue(competence) : {};
   return testDeDefenseArmee(c, mode, weapon, cat);
 }
 
@@ -414,7 +422,7 @@ export interface RollBreakdown extends JetPose {
    *  le moteur branche sur la nature de la défense (Esquive = Test de Déplacement) sans matcher le texte. */
   mode?: DefenseMode;
   /** La Compétence d'une défense `substituee` (`SubstitutionJetee.competence`). LDB 09 l.207, l.287 ; CRB 021 l.262 */
-  competenceSubstituee?: RefDesignee;
+  competenceSubstituee?: SujetSubstitue;
   /** Valeur de Compétence/Caractéristique de base (avant modificateurs) — la valeur TESTÉE dont la
    *  ligne rend « base + modificateurs = cible ». En COMBAT elle porte encore les modificateurs de la
    *  VALEUR (`combatValueMods`/`defenseValueMods`) : elle n'est donc pas le Niveau de Compétence nu. */
@@ -530,6 +538,8 @@ export interface AttackResult {
    *  de touche APPLIQUE l'issue au lieu d'en redemander un, et un coup qui repasse par le registre après
    *  une autre fenêtre (Déviation) ne rejoue pas la sauvegarde. */
   sauvegarde?: { sauve: boolean };
+  /** Le dé qui rattrape ce coup manqué est tombé (`coupManqueRattrape`), la touche refaite ou non. VDM 78 l.89 */
+  rattrape?: true;
   /** Le Destin dépensé ou gardé par la cible avant les Dégâts de CE coup, DÉCIDÉ à sa fenêtre (`pendingFateSave`), jamais
    *  par le moteur : jumeau de `sauvegarde`, le registre de touche applique l'issue à la ré-entrée. CRB 025 l.25 ; #6166 */
   destin?: { nie: boolean };

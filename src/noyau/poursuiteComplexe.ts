@@ -4,6 +4,8 @@
  * semer un adversaire, en jeter un sur la route des siens, et s'épuiser. Les règles pures vivent chez
  * `engine/courseComplexe.ts`. AA 83 l.3-48, AA 83 l.50-123 ; MyEdO/game#451
  */
+import { voiesDuTestAuChoix } from '../engine/voiesDuTest';
+import { entrepris } from './gardesDuTest';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -501,7 +503,7 @@ function subirLeProbleme(get: Get, set: Set, step: CascadeStep, id: string, tire
   const { h } = coureur(get, id);
   const { subie, aMaitriser, dites } = suiteDuProbleme(get, garanti(s.travelPlan?.vehicle, step.id, 'véhicule du trajet'), tiree, lent);
   const reprise = aMaitriser ? monoStep({
-    ...carte(get, 'courseControle', id, { subie }), id: `${step.id}-reprise`, label: t('step.reprendreControle'), ...testDe(get, h), test: CONDUITE_D_ATTELAGE, difficulty: DIFFICULTE_DE_REPRISE, stake: enjeu(cat),
+    ...carte(get, 'courseControle', id, { subi: true, subie }), id: `${step.id}-reprise`, label: t('step.reprendreControle'), ...testDe(get, h), test: CONDUITE_D_ATTELAGE, difficulty: DIFFICULTE_DE_REPRISE, stake: enjeu(cat),
   }, cat) : undefined;
   return reprise ? { applique: [...avant, ...dites], insert: [reprise] } : briserLeVehicule(get, set, id, subie, [...avant, ...dites], step.meta?.apresSuite ?? []);
 }
@@ -548,7 +550,7 @@ function etapeDEpreuve(get: Get, set: Set, step: CascadeStep, id: string, o: Obs
     qui = spawnEnemy({ ref: passant.id }, `passant-${step.id}`, undefined, sourceSansDe, undefined, cat);
     changer(get, set, (p) => ({ fiches: [...(p.fiches ?? []), qui], figurants: [...p.figurants, qui.id] }));
   }
-  return monoStep({ ...carte(get, 'courseEpreuve', id, { rangee: o.id }), id: `${step.id}-epreuve`, label: dataLabel(o.label), ...testDe(get, qui), test: sujet, difficulty, stake: enjeu(cat) }, cat);
+  return monoStep({ ...carte(get, 'courseEpreuve', id, { subi: true, rangee: o.id }), id: `${step.id}-epreuve`, label: dataLabel(o.label), ...testDe(get, qui), test: sujet, difficulty, stake: enjeu(cat) }, cat);
 }
 
 /** Ce que l'échec de `c` fait de l'Obstacle `pose` : il devient autre chose devant lui, en laisse un autre derrière lui, le
@@ -572,9 +574,9 @@ function etapeQuiDeploie(get: Get, step: CascadeStep, id: string, rangee: string
   }, cat);
 }
 
-/** Les appliers d'une étape à Test : son résultat jeté et le coureur qu'elle porte. */
+/** Les appliers d'une étape à Test : son résultat jeté et le coureur qu'elle porte, ses gardes passées. */
 const auTest = (jouer: (get: Get, set: Set, step: CascadeStep, r: JetPose, id: string) => ReturnType<CascadeApplier>): CascadeApplier =>
-  (get, set, step) => (estJete(step.result) && courseEnPointsOf(get()) ? jouer(get, set, step, step.result, idDuCoureur(step)) : {});
+  entrepris((get, set, step) => (estJete(step.result) && courseEnPointsOf(get()) ? jouer(get, set, step, step.result, idDuCoureur(step)) : {}));
 
 /** Le porteur de l'Empêtré que l'étape libère. */
 const prisDe = (get: Get, step: CascadeStep): Combatant => garanti(porteurParId(get(), step.actorId ?? ''), step.id, 'coureur empêtré');
@@ -607,7 +609,7 @@ export const TABLES = {
     courseObstacle: () => ({}),
     courseDistance: () => ({}),
     /** AA 83 l.29-42 */
-    courseRound: (get, set, step) => {
+    courseRound: entrepris((get, set, step) => {
       const applique: EntreeDuJournal[] = [];
       const insert: BuiltCascadeStep[] = [];
       for (const { id, result } of step.participants ?? []) {
@@ -633,7 +635,7 @@ export const TABLES = {
       // Le véhicule que son allure forcée brise n'a plus rien à tirer. EDOC 044 l.99
       const brise = subirLeProbleme(get, set, step, cocher, probleme, lent, [...applique, ...journal]);
       return { ...brise, insert: [...insert.filter((e) => e.kind !== 'courseVehicule'), ...(brise?.insert ?? [])] };
-    },
+    }),
     /** AA 83 l.47-49 ; un pion par Round de l'État qui se cumule (Sonné, #6156) */
     courseRelevement: (get, set, step) => {
       const cat = catalogueDu(get());
@@ -672,7 +674,7 @@ export const TABLES = {
         return { applique: [...applique, ...noyade] };
       }
       const { difficulty, ...sujet } = enlisement.epreuve;
-      return { applique, insert: inserer(monoStep({ ...carte(get, 'courseCalme', id, { rangee: o.id }), id: `${step.id}-calme`, label: t('step.course.calme', { nom: nomDe(pris) }), ...testDe(get, pris), test: sujet, difficulty, stake: enjeu(cat) }, cat)) };
+      return { applique, insert: inserer(monoStep({ ...carte(get, 'courseCalme', id, { subi: true, rangee: o.id }), id: `${step.id}-calme`, label: t('step.course.calme', { nom: nomDe(pris) }), ...testDe(get, pris), test: sujet, difficulty, stake: enjeu(cat) }, cat)) };
     }),
     /** AA 83 l.90 */
     courseEtreinte: (get, set, step) => {
@@ -686,7 +688,7 @@ export const TABLES = {
       const o = obstacleDe(get(), String(step.meta?.rangee));
       const { difficulty, ...sujet } = garanti(o.enlisement, o.id, 'enlisement').noyade.test;
       const pris = prisDe(get, step);
-      return { insert: inserer(monoStep({ ...carte(get, 'courseNoyade', String(step.meta?.coureur), { rangee: o.id }), id: `${step.id}-noyade`, label: t('step.course.noyade', { nom: nomDe(pris) }), ...testDe(get, pris), test: sujet, difficulty, stake: enjeu(cat) }, cat)) };
+      return { insert: inserer(monoStep({ ...carte(get, 'courseNoyade', String(step.meta?.coureur), { subi: true, rangee: o.id }), id: `${step.id}-noyade`, label: t('step.course.noyade', { nom: nomDe(pris) }), ...testDe(get, pris), test: sujet, difficulty, stake: enjeu(cat) }, cat)) };
     }),
     /** AA 83 l.90 */
     courseNoyade: auTest((get, set, step, r) => {
@@ -833,7 +835,7 @@ export const TABLES = {
       const autre = competenceDe(s, allure === 'enSelle' ? 'a-l-attelage' : 'en-selle');
       const persuader = monoStep({
         ...carte(get, 'courseRelancer', id), id: `${step.id}-relancer`, label: t('step.course.relancer', { nom: nomDe(corps) }), ...testDe(get, coureur(get, id).h),
-        test: relancer.filter((v) => v.skill.id === skill || v.skill.id !== autre).map((v) => ({ test: { skill: v.skill }, difficulty: v.difficulty })), difficulty: relancer[0].difficulty, stake: enjeu(cat),
+        test: voiesDuTestAuChoix(relancer).filter(({ test }) => test.skill?.id === skill || test.skill?.id !== autre), difficulty: relancer.difficulty, stake: enjeu(cat),
       }, cat);
       return { applique, insert: inserer(persuader) };
     }),

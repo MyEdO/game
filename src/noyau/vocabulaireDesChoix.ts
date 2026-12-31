@@ -1,4 +1,6 @@
 /** Les mots d’un choix de fenêtre : ce qu’une valeur nomme, coûte et borne. */
+import { prixDuBrassage } from './verdictsDInterlude/brassage';
+import { brasse, potionsABrasser } from '../engine/brassage';
 import { creanceDuHeros } from './creances';
 import { coutDesMateriaux } from './opsDIntermede';
 import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
@@ -210,6 +212,8 @@ export const chantierDe = (s: Jeu, d: ActivityDef, h: Combatant, cat: Catalogue,
 export function aEngager(d: ActivityDef, h: Combatant, cat: Catalogue, c: CompositionDActivite, s: Jeu): boolean {
   return fabriqueDuCatalogue(d) && !chantierDe(s, d, h, cat, c);
 }
+/** La potion à brasser, la composition n'en poursuivant aucune. VDM 75 l.234 */
+export const aBrasser: LueDeLaComposition = (d, h, cat, c, s) => brasse(d) && !chantierDe(s, d, h, cat, c);
 /** La gravure à engager. DPG 33 l.7 */
 export function aGraver(d: ActivityDef, h: Combatant, cat: Catalogue, c: CompositionDActivite, s: Jeu): boolean {
   return !!ouvrageDeRuneDe(d) && !chantierDe(s, d, h, cat, c);
@@ -302,6 +306,11 @@ export const OBJET_AU_NOIR = aCout({
 export const OBJET_COMPOSE = aCout({
   lue: sousPlafond, liste: (h, _activite, _s, c, cat) => craftCatalog(cat, h.size).flatMap((o) => { const compose = objetCompose(h, o.id, c.atouts, cat); return compose ? [{ ...o, compose }] : []; }),
   valeur: (o) => o.id, libelle: (o) => o.label, cout: (o) => ({ prix: { gold: o.compose.prix, silver: 0, brass: 0 } }),
+});
+/** Les potions qui se brassent, au prix de leurs ingrédients. VDM 75 l.253, l.288 */
+export const POTION = aCout({
+  lue: aBrasser, liste: (h, def, s, c, cat) => potionsABrasser(cat).map(({ id, label }) => ({ id, label, prix: prixDuBrassage({ ...s, catalogue: cat }, h, def, c, id) })),
+  valeur: (o) => o.id, libelle: (o) => o.label, cout: (o) => (o.prix ? { prix: fromBrass(o.prix) } : null),
 });
 
 /** Le héros `pid` qui compose une Activité qui finance un niveau à crédit (`niveauAFinancer`), et ce niveau. ADE3 06 l.24 ;

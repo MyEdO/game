@@ -141,12 +141,12 @@ const cat = catalogueDeTest({
     objet('objet-sans-prix', 'ND', 'ND'),
   ],
   'activities.json': [
-    { id: 'guet', type: 'activities', label: 'Guet', icon: 'navigation/activite', contexts: ['voyage'], tests: [{ skill: { id: 'perception' }, difficulty: 'intermediaire' }], failExtenue: true, stageOutcome: 'noSurprise', source },
-    { id: 'fourrage', type: 'activities', label: 'Fourrage', icon: 'navigation/activite', contexts: ['voyage'], tests: [{ skill: { id: 'survie' }, difficulty: 'intermediaire' }], failExtenue: true, resolver: 'forage', fourrage: 'recherche', source },
+    { id: 'guet', type: 'activities', label: 'Guet', icon: 'navigation/activite', contexts: ['voyage'], test: { skill: { id: 'perception' }, difficulty: 'intermediaire' }, failExtenue: true, stageOutcome: 'noSurprise', source },
+    { id: 'fourrage', type: 'activities', label: 'Fourrage', icon: 'navigation/activite', contexts: ['voyage'], test: { skill: { id: 'survie' }, difficulty: 'intermediaire' }, failExtenue: true, resolver: 'forage', fourrage: 'recherche', source },
     { id: 'repos', type: 'activities', label: 'Repos', icon: 'navigation/activite', contexts: ['voyage'], stageOutcome: 'countsAsRest', source },
     { id: 'pratique', type: 'activities', label: 'Pratique', icon: 'navigation/activite', contexts: ['voyage'], freeSkill: [{ id: 'perception' }], failExtenue: true, source },
-    { id: 'artisanat', type: 'activities', label: 'Artisanat', icon: 'navigation/activite', contexts: ['interlude'], tests: [{ skill: { id: 'metier' }, difficulty: 'intermediaire' }], ouvrage: { cote: 'bareme' }, source },
-    { id: 'artisanat-de-survie', type: 'activities', label: 'Artisanat de survie', icon: 'navigation/activite', contexts: ['interlude'], tests: [{ skill: { id: 'survie' }, difficulty: 'intermediaire' }], ouvrage: { cote: 'bareme' }, source },
+    { id: 'artisanat', type: 'activities', label: 'Artisanat', icon: 'navigation/activite', contexts: ['interlude'], test: { skill: { id: 'metier' }, difficulty: 'intermediaire' }, ouvrage: { cote: 'bareme' }, source },
+    { id: 'artisanat-de-survie', type: 'activities', label: 'Artisanat de survie', icon: 'navigation/activite', contexts: ['interlude'], test: { skill: { id: 'survie' }, difficulty: 'intermediaire' }, ouvrage: { cote: 'bareme' }, source },
   ],
 });
 
@@ -576,11 +576,11 @@ describe('schéma des Activités de fourrage et de l’accès d’une Activité 
   const enjeu = [{ genre: 'reussite' as const, titre: 'Réussite', effet: 'de quoi manger.' }];
   const survie = { skill: { id: 'survie' }, difficulty: 'intermediaire' as const };
   const chasse = {
-    id: 'chasse', type: 'activities', label: 'Chasse', icon: 'navigation/activite', contexts: ['voyage'], tests: [survie],
+    id: 'chasse', type: 'activities', label: 'Chasse', icon: 'navigation/activite', contexts: ['voyage'], test: survie,
     resolver: 'forage', fourrage: 'chasse', stake: enjeu, stakeForm: 'descripteur', source,
     when: { kind: 'any', of: [{ kind: 'hasItem', objet: { id: 'objet-commun' } }, { kind: 'not', of: { kind: 'all', of: [{ kind: 'hasItem', objet: { id: 'objet-exotique' } }] } }] },
     refus: { texte: 'Il faut un objet commun.' },
-    variants: [{ when: { coeur: '5e' }, tests: [{ ...survie, difficulty: 'accessible' }], stake: enjeu }],
+    variants: [{ when: { coeur: '5e' }, test: { ...survie, difficulty: 'accessible' }, stake: enjeu }],
   };
   /** Les chemins refusés de l'Activité `chasse` portée à `ecart` ; `undefined` retire le champ. */
   const refuses = (ecart: Record<string, unknown>): string[] => {
@@ -611,10 +611,10 @@ describe('schéma des Activités de fourrage et de l’accès d’une Activité 
 
   it('les affinages du Test et de l’enjeu couvrent les variantes', () => {
     const variante = (champs: Record<string, unknown>) => ({ variants: [{ when: { coeur: '5e' }, ...champs }] });
-    expect(refuses(variante({ tests: [{ ...survie, characteristic: 'force' }] }))).toEqual(['variants.0.tests.0.characteristic']);
-    expect(refuses(variante({ tests: [{ difficulty: 'accessible' }] }))).toEqual(['variants.0.tests.0.skill']);
+    expect(refuses(variante({ test: { ...survie, characteristic: 'force' } }))).toEqual(['variants.0.test.characteristic']);
+    expect(refuses(variante({ test: { ...survie, ou: [{ difficulty: 'accessible' }] } }))).toEqual(['variants.0.test.ou.0.skill']);
     expect(refuses({ stake: undefined, stakeForm: undefined })).toEqual(['']);
-    expect(refuses({ tests: undefined, difficulty: 'intermediaire' })).toEqual(['difficulty']);
+    expect(refuses({ test: undefined, difficulty: 'intermediaire' })).toEqual(['difficulty']);
     expect(refuses(variante({ fourrage: 'recherche' })), 'une variante ne republie pas la méthode').toEqual(['variants.0']);
   });
 });
@@ -623,7 +623,7 @@ describe('l’accès réservé d’une Activité de voyage, lu sur le héros, ou
   const ferme = catalogueDeTest({
     ...livreDe(cat),
     'activities.json': [
-      { id: 'chasse', type: 'activities', label: 'Chasse', icon: 'navigation/activite', contexts: ['voyage'], tests: [{ skill: { id: 'survie' }, difficulty: 'intermediaire' }], failExtenue: true, resolver: 'forage', fourrage: 'chasse',
+      { id: 'chasse', type: 'activities', label: 'Chasse', icon: 'navigation/activite', contexts: ['voyage'], test: { skill: { id: 'survie' }, difficulty: 'intermediaire' }, failExtenue: true, resolver: 'forage', fourrage: 'chasse',
         when: { kind: 'hasItem', objet: { id: 'objet-commun' } }, refus: { texte: 'Il faut un objet commun.' }, source },
       ...cat['activities.json'].filter((a) => a.contexts.includes('voyage')),
     ],

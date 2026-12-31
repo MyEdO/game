@@ -1,35 +1,17 @@
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import type { Combatant } from '../../engine/types';
-import { coeurDeLaPartie, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { blessuresPosees, poserLesBlessures } from '../../engine/characteristics';
-import { heroDeFiche } from '../../engine/heroDeFiche';
-import { acquerirTalent } from '../../engine/careerSlots';
+import { type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { t } from '../../i18n';
 import { buildScene } from '../../noyau/mapSpec';
 import { flowFromEffects } from '../../noyau/monde/flow';
 import type { Scene } from '../../noyau/monde/scene';
-import { addTalents, boostSkill, setChars } from './_casters';
-import { HEROS_DE_SCENARIO } from './_heros';
+import { addTalents, boostSkill, lanceuse } from './_casters';
 import type { TestScenario } from './_shared';
 
 /**
  * « Les familiers » (VDM 12 l.137-173, VDM 13 l.15-26 ; ADE3 68-70). Aucune bête n'est posée d'avance : le dialogue donne le
  * chat, l'intermède et le combat ; les Rituels font naître les familiers.
  */
-function lanceuse(idNeuf: FabriqueDId, id: string, label: string, domaine: string, sorts: string[], cat: Catalogue): Combatant {
-  const { skills, ...sorciere } = HEROS_DE_SCENARIO.sorcier;
-  const h = heroDeFiche({ ...sorciere, id, label, skills: skills.map((s) => (s.id === 'focalisation' ? { ...s, spec: domaine } : s)) }, idNeuf, cat);
-  Object.assign(h, { spells: [...(h.spells ?? []), ...sorts], fate: 4, resilience: 3, ...(coeurDeLaPartie(cat) === '5e' && { progression: '5e' }) });
-  h.xp = 2000;
-  setChars(h, { intelligence: 80, 'force-mentale': 80, initiative: 50, endurance: 45 });
-  poserLesBlessures(h, blessuresPosees(h, undefined, undefined, cat));
-  boostSkill(h, { id: 'focalisation', spec: domaine }, 'force-mentale', 80, cat);
-  boostSkill(h, { id: 'langue', spec: 'magick' }, 'intelligence', 40, cat);
-  addTalents(h, [{ id: 'magie-des-arcanes', spec: domaine }], cat);
-  // Cinq fois Harmonisation aethyrique, son maximum : deux ou trois Focalisations suffisent à un Rituel.
-  for (let n = 0; n < 5; n++) acquerirTalent(h, { id: 'harmonisation-aethyrique' }, cat);
-  return h;
-}
 
 function groupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   const creatrice = lanceuse(idNeuf, 'liese', 'Liese (Feu)', 'feu', ['creer-un-familier'], cat);

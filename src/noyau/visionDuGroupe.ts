@@ -48,6 +48,9 @@ import { estDuBord } from './registresDuBord';
 /** La tranche d'état que lisent les lecteurs : les entrées de la vue du groupe et la mémoire de carte. */
 export type EntreesDeLaConnaissance = VisionInput & Pick<EtatDeJeu, 'explored'>;
 
+/** Ce qui dit les présents d'une scène : la vue du groupe, les fiches de ses PNJ et l'accueil qu'elle fait. */
+type EtatDesPresents = EntreesDeLaConnaissance & Parameters<typeof pnjDeSceneHorsRencontre>[0] & Parameters<typeof accueilDuGroupe>[0];
+
 /** L'état d'une case (clé `x,y,z`) pour le groupe. */
 type Connaissance = (cle: string) => Visibility;
 
@@ -182,17 +185,21 @@ export function nomObserve(c: Combatant): NomDeDonnee {
 }
 
 /** L'entité `id` de la scène que le groupe connaît (`entiteConnue`). */
-const entiteEnVue = (etat: Jeu, id: string): SceneEntity | undefined =>
+const entiteEnVue = (etat: EntreesDeLaConnaissance, id: string): SceneEntity | undefined =>
   etat.scene?.entities.find((e) => e.id === id && entiteConnue(etat, e));
 
 /** Le PNJ de la scène `id` hors rencontre (`pnjDeSceneHorsRencontre`) que le groupe connaît (`entiteEnVue`), sous l'accueil fait au groupe. */
-export function pnjDeSceneEnVue(etat: Jeu, id: string): Combatant | undefined {
+export function pnjDeSceneEnVue(etat: EtatDesPresents, id: string): Combatant | undefined {
   return entiteEnVue(etat, id) && pnjDeSceneHorsRencontre(etat, id, accueilDuGroupe(etat));
 }
 
 /** Les PNJ de la scène hors rencontre que le groupe connaît (`pnjDeSceneEnVue`). */
-export const pnjsEnVue = (etat: Jeu): Combatant[] =>
+export const pnjsEnVue = (etat: EtatDesPresents): Combatant[] =>
   (etat.scene?.entities ?? []).flatMap((e) => (e.kind === 'personnage' && pnjDeSceneEnVue(etat, e.id)) || []);
+
+/** Les présents que le groupe connaît : les combattants au combat, sinon le groupe et les PNJ en vue de la scène (`pnjsEnVue`). */
+export const presentsConnus = (etat: EtatDesPresents): readonly Combatant[] =>
+  (etat.battle ? etat.battle.combatants : [...etat.party, ...pnjsEnVue(etat).filter((c) => !etat.party.some((h) => h.id === c.id))]);
 
 /** Le nom du porteur `id` tel que le groupe le connaît : son `label` s'il est en vue (`porteurEnVue`), sinon le nom
  *  neutre `vision.horsDeVue` ; sans porteur, celui de l'employé d'une Entreprise (`nomDeLAidant`) ou de l'entité de la scène qu'il connaît (`nomDEntite`), sinon `null`.

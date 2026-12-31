@@ -1,3 +1,4 @@
+import { lieuxParDistance } from '../mesureDesRoutes';
 import { possessionNeuve } from '../../engine/possessionGrants';
 import type { Get, Set } from '../flowTypes';
 import type { Jeu } from '../etat';
@@ -15,7 +16,6 @@ import { patchDesGriefs } from '../monde/carrier';
 import { dureeEnJours, MINUTES_PER_DAY } from '../../engine/clock';
 import { avecLaCompagnie, designeLaCompagnie, effectifDeLaCompagnie, enLice, membresDebout, compagniesAuComplet, leveeAuPlafond } from '../compagnies';
 import { designeLeLieu, regionDe } from '../worldMap';
-import { lieuxParDistance } from '../routesDuPlan';
 import { logerLaCompagnieASonLieu } from '../lieuDeLaReserve';
 import { dieStep } from '../etapesSansTest';
 import { idDansLaSequence, sourceDeLaGraine } from '../rollSeam';

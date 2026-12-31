@@ -1,5 +1,6 @@
 /** Les Talents du Guide du joueur nain, par la donnée du dépôt : ce que chacun change au jet, à la touche, aux États, au
  *  verre et au tour. DPG 21 l.47-205 */
+import { handleConditionGained } from './combat/etatGagne';
 import { afterEach, describe, expect, it } from 'vitest';
 import { findTrappingById } from '../data';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -28,7 +29,6 @@ import { avanceEtapeCascade } from './cascade.testkit';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { openAttackCascade } from './combat/attaque';
 import { previewAttack } from './combat/apercu';
-import { handleConditionGained } from './combat/testsSubis';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { aurasDuCombat } from './monde/auras';
 import { faitsDeLArmeAdverse } from './triggeredEffects';

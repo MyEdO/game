@@ -116,7 +116,8 @@ export function volleyTurnOf(get: Get, seq: SequenceState<TavernPayload>, step: 
     ...(jet.base != null ? { base: jet.base } : {}),
   };
   const turn: SequenceThrowTurn = {
-    roll: tr.roll,
+    // Un échec décidé n'a pas de dé : aucun chiffre à lire. NADJ 62 l.7
+    roll: jet.decidee?.issue === 'echec' ? 0 : tr.roll,
     // Le DR du lancer, plafond de manche et Bonus de Caractéristique compris (NADJ 58 l.9 : « ajoutez votre
     // Bonus de Capacité de Tir au nombre de DR obtenus ») — l'effet ne voit que ce total.
     sl: roundSL(tr, seq.parametres.drCap) + sequenceDrBonus(seq.parametres, acteur, p.opponentValue),

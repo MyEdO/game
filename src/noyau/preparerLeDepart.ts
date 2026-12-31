@@ -26,7 +26,7 @@ import { emplettesDesPreparatifs, faireLesEmplettes, type EmpletteALEtal } from 
 import { conditionCtxDe, cotisationDeLaCompagnie, bourseDeLaCotisation } from './bourseFlow';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import { VERBE_DE_CHOIX, type AxeDe, type ChoixDesFenetres, type CorpsDesChoix } from './choixDesFenetres';
-import { voiesDuTestDeFlux } from './effets/testDuFlux';
+import { voiesDuTestDeFlux } from '../engine/voiesDuTest';
 import { avecLaCompagnie, avecLaPosition, compagnieParId, type VoyageursDuTrajet } from './compagnies';
 import { transmettreLObjet } from './progressionDuHeros';
 import { besoinsDuConvoi, cargaisonDe, donsDeLaCargaison } from './convoi';
@@ -44,7 +44,8 @@ import {
   type Preparatif,
   type SorteDePreparatif,
 } from './preparatifs';
-import { previsionsDeTrajet, sePrepare, vaSurLEau, type PrevisionsDeTrajet, type TronconPaye } from './previsionsDeTrajet';
+import { vaSurLEau } from '../engine/coque';
+import { previsionsDeTrajet, sePrepare, type PrevisionsDeTrajet, type TronconPaye } from './previsionsDeTrajet';
 import {
   afficheDe,
   afficheEnVue,

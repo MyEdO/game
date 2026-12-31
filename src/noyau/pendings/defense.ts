@@ -1,8 +1,7 @@
 import type { HitLocation, Weapon, LigneDeModificateur } from '../../engine/types';
 import type { TestResult } from '../../engine/tests';
 import type { AttackComposition } from '../../engine/modificateursDAttaque';
-import type { AttackResult, DefenseMode, LignesDeDefense, NouvelleLocalisation, AttackOptions } from '../../engine/modeDeCombat';
-import type { RefDesignee } from '../../data/schemas/grammaire/ref';
+import type { AttackResult, DefenseMode, LignesDeDefense, NouvelleLocalisation, AttackOptions, SujetSubstitue } from '../../engine/modeDeCombat';
 import type { ReactionDeBouclier } from './test';
 import type { SuiteDeDefense } from './coup';
 import type { PendingBase } from '../fluxDeJet/contrat';
@@ -23,7 +22,7 @@ export interface DefenseDue {
   parryWeaponUid?: string;
   /** La Compétence substituée à Corps à corps (`mode: 'substituee'`), figée à l'ouverture ou au choix de l'option ; sa valeur
    *  se relit au jet (`defenseSubOf`). LDB 09 l.105, l.207, l.287 ; CRB 021 l.262 ; DPG 28 l.23 */
-  competenceSubstituee?: RefDesignee;
+  competenceSubstituee?: SujetSubstitue;
   /** Modes de réaction OFFERTS : contre un tir (LDB 14 l.40/44, 62 l.305 :
    *  Esquive seule à Bout Portant, Parade seule avec bouclier Protectrice 2+), ou en mêlée pour un défenseur battu
    *  (CRB 021 l.63 : Esquive seule). Absent = Parade/Esquive libres. `distanceTiles` sert au breakdown Projectiles

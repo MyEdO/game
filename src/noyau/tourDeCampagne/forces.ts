@@ -7,6 +7,7 @@ import type { ButDeCampagne } from '../../engine/journal';
 import { cranEntre, memeVille, relationsDe } from '../../engine/factions';
 import { compagnieParId, effectifDeLaCompagnie, enLice, herosPlaces, estUnLieuDeSaFaction, hommesDebout, membresARefaire } from '../compagnies';
 import { arcsDesRoutes, distancesDepuis, otherEnd } from '../routesDuPlan';
+import { kmDeLaRoute } from '../mesureDesRoutes';
 import { placeById, villeDuLieu } from '../worldMap';
 import type { MapRoute } from '../worldMap';
 import { nourrieAuLieu, retenueAuTravail, sansLeSou } from '../travailDesCompagnies';
@@ -269,7 +270,7 @@ function choisirLOrdre(monde: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, quit
   const visitee = expedition?.visitee === true;
   const aPied = vitesseAPied(s, { compagnie: id });
   const ouvertes = routesOuvertes(s, id, aPied);
-  const arcs = (l: IdDeLieu) => arcsDesRoutes(ouvertes(l), l, (r) => r.km);
+  const arcs = (l: IdDeLieu) => arcsDesRoutes(ouvertes(l), l, (r) => kmDeLaRoute(s.worldMap, r));
   const attache = attacheDeLEquipe(s, c!);
   const villes = { villeDuLieu: (l: IdDeLieu) => villeDuLieu(s.worldMap, l) };
   const portee = campDe(s, c!) === undefined ? undefined : new Set([depart, ...lieuxAPortee(s, c!, conditionCtxDe(s, id)).filter(seParcourt).map((p) => p.id)]);

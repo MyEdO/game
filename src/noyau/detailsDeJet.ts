@@ -615,6 +615,9 @@ export interface ConsequenceEnVue {
   detail?: DetailDeConsequence;
 }
 
+/** Le DR réuni par un Test étendu, et celui qu'il doit réunir. LDB 12 l.174 */
+export interface CumulEnVue { total: number; cible: number }
+
 /** L'identité de rangée est locale au jet. Un résultat masqué ne porte aucune valeur du dé. */
 export type LigneDeJet = DonneesDeLigne & {
   id: string;
@@ -625,13 +628,15 @@ export type LigneDeJet = DonneesDeLigne & {
   etat: EtatDeLigneDeJet;
   reference: ReferenceDeJet | null;
   porteurHorsDeVue?: true;
+  /** Le DR réuni avant ce jet d'un Test étendu, vers sa cible ; celui d'un cumul partagé se lit sur la première ligne. LDB 12 l.174 */
+  cumul?: CumulEnVue;
   /** Les conséquences de ce jet : prévues tant que sa fenêtre attend sa validation, appliquées ensuite ; un seul
    *  résolveur les donne. Absentes s'il n'en publie aucune. */
   consequences?: ConsequenceEnVue[];
 };
 /** Une ligne telle que son lecteur la pose, avant ce que le groupe en voit : une ligne masquée garde son Test jeté
  *  (`jete`), que le groupe ne voit pas encore. */
-export type LigneLue = DonneesDeLigne & { id?: string; objet?: string; porteur?: string; masque?: boolean; reference?: ReferenceDeJet | null; faits?: FaitApplique[]; jete?: TestJete;
+export type LigneLue = DonneesDeLigne & { id?: string; objet?: string; porteur?: string; masque?: boolean; reference?: ReferenceDeJet | null; faits?: FaitApplique[]; jete?: TestJete; cumul?: CumulEnVue;
   /** L'étape dont elle est le jet, quand `id` ne la nomme pas (`lireEtape`). */
   slot?: string;
   /** La valeur bornée et les modificateurs de DR dont `cible` est le seuil, avant le jet. */

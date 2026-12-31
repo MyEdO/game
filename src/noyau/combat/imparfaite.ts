@@ -1,3 +1,5 @@
+import { acteursPlaces } from '../revelation';
+import { lierLesTirages } from '../../engine/tiragesDeFlow';
 import { libelleDeLEntite } from '../codex/mots/noms';
 import { groupesDe, groupMatch } from '../../engine/groups';
 import type { Get, Set as SetFn } from '../flowTypes';
@@ -13,7 +15,7 @@ import { traitALaCapacite } from '../../engine/traits/dispatch';
 import { doublesImparfaits, prendUnComposant, contrecoupsDuSort } from '../../engine/canauxDeMagie';
 import type { CastResult } from '../../engine/magic';
 import { valeurSansTirage } from '../../engine/formule';
-import { aUnePasseDuLanceur, lierLesTirages } from '../../engine/marcheDuFlux';
+import { aUnePasseDuLanceur } from '../../engine/marcheDuFlux';
 import { evalCondition } from '../../engine/conditionsDuFlux';
 import { spellFlowFor } from '../../engine/flowCore';
 import { combatConditionCtx } from './flowEval';
@@ -89,15 +91,15 @@ export function suitesDuTest(
 }
 
 /** Ceux que touche la zone `zone` du contrecoup de `caster`, lui compris. EDOC 100 l.7 */
-function dansLaZoneDuContrecoup(get: Get, caster: Combatant, { radiusM: rayon, onlyGroups }: ZoneDuContrecoup): Combatant[] {
+function dansLaZoneDuContrecoup(get: Get, set: SetFn, caster: Combatant, { radiusM: rayon, onlyGroups }: ZoneDuContrecoup): readonly Combatant[] {
   const cat = get().catalogue;
-  return autourDe(get, caster, valeurSansTirage(rayon, caster, cat), (c) =>
-    !c.dead && (!onlyGroups || onlyGroups.some((g) => groupMatch(g, groupesDe(c, cat), cat)))).vises;
+  return hebergerLesCibles(get, set, autourDe(get, caster, valeurSansTirage(rayon, caster, cat), (c) =>
+    !c.dead && (!onlyGroups || onlyGroups.some((g) => groupMatch(g, groupesDe(c, cat), cat)))).vises);
 }
 
 /** Les options d'`applyMiscast` propres au tirage dû par le dé : ceux qui le subissent avec `caster`. EDOC 100 l.7 */
-export const sujetsDuTirage = (get: Get, caster: Combatant, zone: ZoneDuContrecoup | undefined): Pick<OptionsDeLImparfaite, 'sujets'> =>
-  (zone ? { sujets: dansLaZoneDuContrecoup(get, caster, zone).map((c) => c.id) } : {});
+export const sujetsDuTirage = (get: Get, set: SetFn, caster: Combatant, zone: ZoneDuContrecoup | undefined): Pick<OptionsDeLImparfaite, 'sujets'> =>
+  (zone ? { sujets: dansLaZoneDuContrecoup(get, set, caster, zone).map((c) => c.id) } : {});
 
 /** Joue ce que le dé du Test coûte à `caster` ou à ceux de leur zone, moins `epargne` Points de Corruption pour `caster`,
  *  et rend ce qu'il en reste. EDOC 100 l.5-7, EDOC 101 l.13 ; TOS 27 l.13, l.33 */
@@ -105,7 +107,7 @@ export function jouerLesOpsDuDe(get: Get, set: SetFn, caster: Combatant, suites:
   let reste = epargne;
   for (const { ops, zone, source } of suites) {
     const label = libelleDeLEntite(source, get().catalogue);
-    for (const cible of zone ? dansLaZoneDuContrecoup(get, caster, zone) : [caster]) {
+    for (const cible of zone ? dansLaZoneDuContrecoup(get, set, caster, zone) : [caster]) {
       const dus = cible.id === caster.id ? epargnerLaCorruption(ops, reste) : undefined;
       if (dus) reste = dus.reste;
       runCombatFlow({ get, set, target: cible, caster, label, opsCtx: { auteurId: null, label, source } }, { kind: 'effet', effet: { type: 'ops', on: 'target', ops: dus?.ops ?? ops } });
@@ -194,13 +196,17 @@ export function corruptionDuTirage(get: Get, set: SetFn, caster: Combatant, ctx:
   return due && recoitLaCorruption(caster, get().catalogue, true) ? gainCorruption(get, set, caster, due) : [];
 }
 
-/** Ceux que `compte` retient à `metres` de `centre`, et cette aire : les combattants du champ de bataille, ou le groupe
- *  hors de lui. CRB 070 l.173, l.196, l.207, l.209 ; EDOC 100 l.7 */
+/** Ceux que `compte` retient à `metres` de `centre`, et cette aire : les combattants du champ de bataille ; hors de lui, ceux de la
+ *  scène autour de sa case (`acteursPlaces`), à défaut le groupe et lui. CRB 070 l.173, l.196, l.207, l.209 ; EDOC 100 l.7 */
 export function autourDe(get: Get, centre: Combatant, metres: number, compte: (c: Combatant) => boolean): { vises: Combatant[]; aire?: AireDEffet } {
-  const { battle, scene, party } = get();
-  if (!battle || !centre.pos) return { vises: party.filter(compte) };
-  const aire: AireDEffet = { ...centre.pos, ...(centre.altitude ? { altitude: centre.altitude } : {}), rayon: porteeEnCases(metres, echelleDe(scene)) };
-  return { vises: combatantsWithinRadius(scene, aire, aire.altitude, aire.rayon, battle.combatants, (c) => compte(c) && !bordQuiSepare(battle.combatants, centre, c, get().catalogue)), aire };
+  const s = get(), { battle, scene, party } = s;
+  const places = battle ? battle.combatants.map((c) => ({ acteur: c, place: c })) : scene ? acteursPlaces(s) : [];
+  const pos = battle ? centre.pos : places.find(({ acteur }) => acteur.id === centre.id)?.place.pos;
+  if (!pos) return { vises: (party.some((c) => c.id === centre.id) ? party : [...party, centre]).filter(compte) };
+  const aire: AireDEffet = { ...pos, ...(centre.altitude ? { altitude: centre.altitude } : {}), rayon: porteeEnCases(metres, echelleDe(scene)) };
+  const pool = places.map(({ place }) => place);
+  const couverts = combatantsWithinRadius(scene, aire, aire.altitude, aire.rayon, pool, (c) => compte(c) && !bordQuiSepare(pool, centre, c, s.catalogue));
+  return { vises: couverts.map((c) => places[pool.indexOf(c)].acteur), aire };
 }
 
 /** `spell` lancé par `caster`, les présents que lisent ses formules comptés à l'instant du lancer. DSLF 024 l.43 */

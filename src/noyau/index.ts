@@ -72,7 +72,7 @@ export { chancesDuJet } from './soldeDuJet';
 export { actesDuSoinPayant } from './effets/soinPayant';
 export { lignesPareilles, objetsDeLaLigne } from './effets/butin';
 export { previsualiserLeTest } from './effets/branches';
-export { voiesDuTestDeFlux } from './effets/testDuFlux';
+export { voiesDuTestAuChoix, voiesDuTestDeFlux } from '../engine/voiesDuTest';
 export { butinDuSac, refusDeRepartir } from './repartitionDeLaCharge';
 export { arena, buildScene, type MapSpec } from './mapSpec';
 export { avecRencontres, type AuthoredEnemy, type EnnemiSansPosition } from './monde/encounterAuthoring';
@@ -906,6 +906,7 @@ export {
   type SavedProject,
 } from './persistance/bibliotheque';
 export { CADRE, LARGEUR_DU_SYMBOLE, UNITES_DU_PLAN_DE_CARTE } from './routesDuPlan';
+export { kmDuTrace } from './mesureDesRoutes';
 export {
   carteEcrite,
   dansLaRegion,

@@ -4,6 +4,7 @@
  * compagnie de défense (`Compagnie.garde`), que son issue rend au lieu. Une levée ou une recrue de la faction tenante prend
  * un homme à la garnison (`MembreDeLaReserve.homme`), qui y rentre quand sa compagnie se dissout.
  */
+import { lieuxParDistance } from './mesureDesRoutes';
 import type { Combatant } from '../engine/types';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ChefDePoste, LotDePrisonniers, MembreDeLaReserve } from './etatDesCompagnies';
@@ -63,7 +64,6 @@ import { ecrireActeur } from './monde/combatants';
 import { spawnEnemy } from './monde/spawn';
 import { sourceDeLaGraine } from './rollSeam';
 import { designeLeLieu, ecrireLaCarte, placeById, type MapPlace } from './worldMap';
-import { lieuxParDistance } from './routesDuPlan';
 import { ecrireAuLieu, estEnferme } from './etatsDesLieux';
 import { applyVesselCrewLoss } from './shipCrew';
 import { postesRecrutables } from './carriers';

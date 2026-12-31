@@ -1,6 +1,7 @@
 /** Les contrecoups d'un lancement : Incantation Imparfaite, énergie étrangère, Colère des dieux. */
 
 import type { Get, Set as SetFn } from '../flowTypes';
+import { hebergerLesCibles } from '../combatPlacement';
 import type { Combatant } from '../../engine/types';
 import { LIBELLE_DE_GRAVITE, type MiscastResult, type MiscastSeverity, cadrerLeContrecoup, componentDowngrade, miscastRowSource } from '../../engine/miscast';
 import { type OptionsDeLImparfaite, autourDe, autresSujets, corruptionDuTirage, emitMiscastTriggered, etapeDImparfaite, miscastTableSpec } from './imparfaite';
@@ -217,8 +218,9 @@ function finishMiscast(get: Get, set: SetFn, caster: Combatant, ctx: PendingMisc
     const { vises, aire } = autourDe(get, porteur, metres, (c) => !c.dead && !isInanimate(c) && (!!autour.centreCompris || c.id !== porteur.id)
       && (!autour.onlyGroups || autour.onlyGroups.some((g) => groupMatch(g, groupesDe(c, cat), cat)))
       && (!autour.parmi || evalCondition(autour.parmi, combatConditionCtx(c, { caster: porteur, catalogue: cat }), cat)));
-    if (!vises.length && autour.siPersonne) jouer(porteur, autour.siPersonne, opsCtx);
-    return vises.map((cible) => ({ cible, ctx: { ...opsCtx, caster: porteur, auteurId: porteur.id, ...(aire ? { aire } : {}) } }));
+    const presents = hebergerLesCibles(get, set, vises);
+    if (!presents.length && autour.siPersonne) jouer(porteur, autour.siPersonne, opsCtx);
+    return presents.map((cible) => ({ cible, ctx: { ...opsCtx, caster: porteur, auteurId: porteur.id, ...(aire ? { aire } : {}) } }));
   });
   const epargnees = epargnerLaCorruption(m.ops, Math.max(0, (ctx.epargneDeCorruption ?? 0) - (ctx.corruptionParTirage ?? 0))).ops;
   for (const e of eprouves) jouer(e.cible, e.cible.id === caster.id ? epargnees : m.ops, e.ctx);

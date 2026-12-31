@@ -17,7 +17,6 @@ import {
   continueSeaDayAfterExposure,
   continueSeaDayAfterScorbut,
   continuerLeTempsEnMer,
-  finalizePortArrival,
 } from '../voyageEnMer/journee';
 import * as travelFlow from '../travelFlow';
 import { closeSequenceRound } from '../sequenceCore';
@@ -88,11 +87,6 @@ export function dispatchCascadeDone(get: Get, set: Set, done: ReturnType<typeof 
   else if (done?.purpose === 'seaHealth') { continuerLeTempsEnMer(get, set, done.participants); handled = true; }
   else if (done?.purpose === 'seaActivities') { continueSeaActivitiesAfterCascade(get, set); handled = true; } // Activités en mer (#273 Étape 2) → Commerce d'opportunité séquencé puis halte
   // ── Étage 2 : BORNES portées par la séquence — plus une chaîne EXCLUSIVE (#942 L1) ──
-  // Accostage à FINALISER à la clôture (désertion à la relâche surfacée, #387) : `travelPlan` est déjà nul
-  // ici (l'arrivée l'a annulé) — la séquence porte sa continuation dans `portArrival`. Couture GÉNÉRALE
-  // (la CLASSE « séquence dont la fermeture finalise une transition ») : `pendingCascade` est DÉJÀ null.
-  // INDÉPENDANTE des trois bornes de combat ci-dessous : elle se joue TOUJOURS si présente.
-  if (done?.portArrival) { finalizePortArrival(get, set, done.portArrival); handled = true; }
   // HALTE DE VOYAGE : la route reprend au matin, quel que soit le `purpose` de la séquence qui porte la borne — la nuit
   // elle-même, ou la séquence qui tenait la main quand la nuit sans jet s'est close. Une séquence qui tient encore le
   // slot la reçoit à son tour (`confierLaBorne`). #5167

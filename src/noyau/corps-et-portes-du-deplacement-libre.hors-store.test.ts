@@ -15,6 +15,7 @@ import { PASSE } from './laissezPasser.testkit';
 import { ouvrirLeBanc } from './banc.testkit';
 import { applyCast } from './combat/resolutionDuSort';
 import type { BattleState } from './etatDeBataille';
+import { applyEffects } from './effets/effets';
 import { portesDuMobile } from './marcheDuGroupe';
 import { chooseEnemyAction } from './monde/ai';
 import { combatantAtTile, combatantsWithinRadius, moveEnv } from './monde/combatGeometry';
@@ -141,6 +142,17 @@ describe('une porte de la ville s’actionne au contact', () => {
     expect(espaceDeLaScene({ ...p.g().scene!, flags: { ...p.g().scene!.flags, autre: true } }, cat)).toBe(ouvert);
     expect(ouvert).not.toBe(depart);
     expect([p.actionner(), p.etat(), passe()]).toEqual([true, 'door-closed', false]);
+  });
+
+  it.each(['exploration', 'battle'] as const)('fracassée par qui la touche, elle s’ouvre ; hors d’atteinte, rien ne se brise (%s, LSS 55 l.45)', (mode) => {
+    const briser = (vers: number) => {
+      const p = auMonde(mode, auMur(0, vers));
+      const avant = p.etat();
+      applyEffects(p.g, p.banc.setState, [{ type: 'ops', on: 'heros', heroId: heros.id, ops: [{ op: 'porteDuDecor', geste: 'briser', renverse: ['porte'] }] }] as never);
+      return [avant, p.etat()];
+    };
+    expect(briser(1.5)).toEqual(['door-closed', 'door-open']);
+    expect(briser(3)).not.toContain('door-open');
   });
 
   it.each(['exploration', 'battle'] as const)('refusée hors du contact (%s)', (mode) => {

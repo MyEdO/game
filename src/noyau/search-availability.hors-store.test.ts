@@ -4,6 +4,7 @@
  * et jette un Test de Ragot du groupe ; sur un succès, un réassort FRAIS est tiré avec +10 % de
  * Disponibilité (LDB 59 l.50) — cumulable avec la Carrière cohérente jusqu'au plafond +20 %.
  */
+import { programmerUnDocument } from './documentProgramme.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -68,6 +69,17 @@ describe('#57 — recherche active de Disponibilité (LDB 59 l.50)', () => {
     banc.getState().fenetreChoisir('marchand', 'chercher', true);
     expect(banc.getState().gameTime).toBe(t0 + MINUTES_PER_DAY);
     expect(banc.getState().merchant).not.toBeNull(); // le marchand reste ouvert, stock rafraîchi
+  });
+
+  it('le document que cette journée ouvre retient le réassort jusqu’à sa fermeture (#4987)', () => {
+    banc.setState({ party: [gossiper(90)], scene: merchantScene(), merchantStocks: {}, gameTime: 8 * 60 });
+    banc.getState().ouvrirLeMarchand('pnj');
+    const avant = banc.getState().merchant!.stock;
+    programmerUnDocument(banc, 60);
+    banc.getState().fenetreChoisir('marchand', 'chercher', true);
+    expect([!!banc.getState().document, banc.getState().merchant!.stock]).toEqual([true, avant]);
+    banc.getState().fenetreFermer('document');
+    expect(banc.getState().merchant!.stock).not.toEqual(avant);
   });
 
   // Journal : l'entrée du jet (posée par le socle de cascade), puis la conséquence, qui ne redit pas le dé — jamais

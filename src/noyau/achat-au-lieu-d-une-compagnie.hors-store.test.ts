@@ -46,6 +46,7 @@ import type { ModificateurDuMarcheDIntermede } from './opsDIntermede';
 import { marchandEnVue } from './marchandEnVue';
 import { jouerPourLIA } from './piloteDeCascade';
 import { emptyScene } from './monde/sceneNeuve';
+import { premierTour } from './tourDeCampagne/reglage';
 import { MINUTES_PER_DAY } from '../engine/clock';
 
 const ARCHETYPE = 'marchand-de-test';
@@ -89,6 +90,7 @@ const CATALOGUE = catalogueAvec({
       { id: 'test-garde', label: 'Test gardé', temps: { minutes: 0 }, flow: { kind: 'test', test: { skill: { id: 'calme' }, difficulty: 'facile', when: { kind: 'flag', expr: 'cle' } }, reussite: poser('joue'), echec: poser('joue') } },
       { id: 'chacun', label: 'Chacun', temps: { minutes: 0 }, flow: { kind: 'test', test: { skill: { id: 'calme' }, difficulty: 'facile', chacun: 'tous' }, reussite: poser('joue'), echec: poser('joue') } },
       { id: 'volontaires', label: 'Volontaires', temps: { minutes: 0 }, flow: { kind: 'effet', effet: { type: 'ops', on: { volontaires: 'Qui donne ?' }, ops: [{ op: 'giveTrapping', objet: { id: ARTICLE } }] } } },
+      { id: 'verbe-du-lieu', label: 'Verbe du lieu', prendLeTour: true, flow: poser('joue') },
       { id: 'effacer', label: 'Effacer', temps: { minutes: 0 }, flow: { kind: 'effet', effet: { type: 'clearObjective', id: 'x' } } },
       { id: 'tout-effacer', label: 'Tout effacer', temps: { minutes: 0 }, flow: { kind: 'effet', effet: { type: 'clearObjective' } } },
     ],
@@ -474,6 +476,15 @@ describe('un Flow porté par une compagnie hors du groupe paie, encaisse et se j
     B = ouvrir();
     g().prendreLOffre(GUICHET, 'volontaires', B);
     expect([g().pendingCascade, g().journal[g().journal.length - 1]], 'volontaires : le membre de l’IA renonce').toEqual([null, expect.objectContaining({ sorte: 'sansObjet', raison: { motif: 'sansVolontaire' } })]);
+  });
+
+  it('une offre déclarée en ordre de tour (`prendLeTour`) prend celui de la compagnie, l’horloge en place, une seule fois ; hors d’un tour, elle se refuse (MyEdO/game#5755)', () => {
+    expect(refusDeLOffreDuService(g(), GUICHET, 'verbe-du-lieu', B), 'hors d’un tour').toMatchObject({ motif: 'aucunTour' });
+    banc.setState((s) => ({ reglageDuTour: { duree: 480, rencontre: 'rencontre', rencontres: 'jouees' }, tourDeCampagne: premierTour(s.gameTime, 1) }));
+    const { gameTime } = g();
+    expect(prendre(B, 'verbe-du-lieu')).toBeNull();
+    expect([g().tourDeCampagne!.ordres[B], drapeauxDe(B).joue, g().gameTime]).toEqual([{ verbe: 'tenir', occupee: true }, true, gameTime]);
+    expect(refusDeLOffreDuService(g(), GUICHET, 'verbe-du-lieu', B), 'une prise par tour').toMatchObject({ motif: 'compagnieOccupee' });
   });
 
   it('`clearObjective` du Flow de la compagnie solde ses objectifs, jamais ceux de la partie', () => {

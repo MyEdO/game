@@ -82,7 +82,7 @@ export function champsDuLieu(lieu: MapPlace, { catalogue }: CadreDuPorteur): Che
 
 /** Les champs qu'offre le formulaire d'une route : chacun de son schéma, hors de son identifiant, de ses extrémités et
  *  de son sens, que pose sa liaison (`lierLieux`). #3606 */
-export const CHAMPS_DE_LA_ROUTE = champsSauf(mapRouteSchema, ['id', 'a', 'b', 'from']);
+export const CHAMPS_DE_LA_ROUTE = champsSauf(mapRouteSchema, ['id', 'a', 'b', 'from', 'points']);
 
 /** Les champs d'une région que pose un geste au pointeur, son contour (donnée spatiale, tracé au pointeur) et son plan
  *  (donné par « Donner un plan », son symbole glissé au pointeur) : hors de son formulaire, chacun se retire par son

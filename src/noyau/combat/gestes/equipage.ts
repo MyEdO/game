@@ -2,6 +2,7 @@
 import type { Get, Set } from '../../flowTypes';
 import type { FabriqueDuNoyau } from '../../machinerieDuNoyau';
 import { barreDuGeste, franchirLEchange, lierAuChef, refuseParSonEntree, sauterEnMarche } from './porte';
+import { ceuxQuiEntendent } from '../voixDansLeBruit';
 import { refuserGesteDuSiege } from '../../refusVisible';
 import { garanti } from '../../../lib/garanti';
 import { actionDuVerbe, entreeDe } from '../../../data/schemas/catalogue/catalogue';
@@ -137,7 +138,7 @@ export function gestesDEquipage(get: Get, set: Set) {
     // « Diriger l'équipe » (Commandant d'équipe, AA 86 l.29-35) : le Personnage doté du Talent aide une équipe
     // servant une Arme d'équipe à portée de voix — Test de Commandement Intermédiaire (+0) RÉUTILISÉ (openSkillTest,
     // LANCEUR restreint à l'acteur actif ; Soutien laissé au régime général du § Soutien,
-    // LDB 12 l.187-198). Sur réussite, chaque chef dirigé est lié au commandant (op
+    // LDB 12 l.187-198). Sur réussite, chaque chef dirigé qui l'entend (`ceuxQuiEntendent`, VDM 43 l.23) est lié au commandant (op
     // `teamCommander`) → son équipe tire ensuite au score de Projectiles du commandant (substitution `attackEnv`).
     aiderLEquipe: () => {
       const battle = get().battle;
@@ -146,7 +147,7 @@ export function gestesDEquipage(get: Get, set: Set) {
       if (!active || isOutOfAction(active, get().catalogue) || !canTakeAction(active, get().catalogue) || !hasCommandTeam(active, get().catalogue)) return;
       const chiefs = teamCommandTargets(get().scene, active, battle.combatants, get().catalogue);
       if (!chiefs.length) return;
-      const onSuccess: Flow = { kind: 'sequence', etapes: chiefs.map((c) => lierAuChef(c, active)) };
+      const onSuccess: Flow = { kind: 'sequence', etapes: ceuxQuiEntendent(get, active, chiefs).map((c) => lierAuChef(c, active)) };
       const b = markActed(get, set);
       set({ battle: { ...b, action: null, log: prolonger(get(), b.log, [evDuGeste('information', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'direction-equipe' } })]) } }); // le Test EST l'Action (réussite ou non)
       openSkillTest(get, set,

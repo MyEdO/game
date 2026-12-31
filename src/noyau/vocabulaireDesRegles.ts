@@ -34,7 +34,6 @@ export {
 export { actorStatus } from '../engine/social';
 export { joursALaTable, rationCount, vivresAssuresParmi } from '../engine/provisions';
 export { isPrayerFamily } from '../engine/combatFeatures/types';
-export { designeDe } from '../engine/equipageDEtape';
 export { seuilDePerteBancaire, tauxDInteretBancaire } from '../engine/apprentissage';
 export { nomDeLObjetOuvre } from '../engine/ouvrages';
 export { uniteDeScore } from '../engine/tavernGame';

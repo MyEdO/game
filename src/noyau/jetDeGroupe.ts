@@ -1,10 +1,10 @@
 /** Le JET DE GROUPE et ses voies : ses candidats, son testeur, son soutien et les rangées de son Test étendu. */
+import { voieLaPlusSure } from '../engine/voiesDuTest';
 import type { Ciel } from '../engine/ciel';
 import { difficulteEnversLesFideles } from '../engine/magic';
 import { nomOuAbsence } from '../engine/nom';
 import type { Jeu } from './etat';
 import type { Combatant, Difficulty, ContexteDeTest, LigneDeDR, LigneDeSource } from '../engine/types';
-import { modulationDeLaFiche } from '../engine/apportsDeLaFiche';
 import type { PairedSense } from '../engine/ops/contexte';
 import type { CascadeStep, BatchParticipant } from './pendings/cascade';
 import type { CascadeStepMeta } from './pendings/etape';
@@ -36,7 +36,6 @@ import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp'
 import { tenuParUnHumain } from './sieges';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { probabiliteDeReussite } from '../engine/probabilitesDeTest';
 import type { MenaceId } from '../engine/menace';
 import { type LigneMontee, rollStep } from './jetMonte';
 import type { BandRowsSpec } from './bandes';
@@ -86,8 +85,7 @@ export interface LigneDuGroupe {
  *  Soutien, et le proposé (`acteur`, sa fiche) ; `null` si personne ne peut tenter. Toute désignation du jeteur d'un
  *  Test du groupe en part. Un Test à plusieurs voies se jette sur une seule : les candidats de chaque voie qu'au moins
  *  un membre peut tenter (`voies`, par `cleDuTeste`), celles que l'imposé peut tenter s'il en est, et la voie retenue
- *  (`voie`), la plus sûre pour son proposé (`probabiliteDeReussite`, chaque voie à sa Difficulté), puis celle de plus
- *  forte chance, dont sont le proposé et les candidats ; l'imposé qui n'en peut tenter
+ *  (`voie`), la plus sûre pour son proposé (`voieLaPlusSure`, chaque voie à sa Difficulté), dont sont le proposé et les candidats ; l'imposé qui n'en peut tenter
  *  aucune subit le Test sur la seule voie retenue.
  *  LDB 12 l.187-200 ; LDB 12 l.195 ; EDOC 050 l.9 */
 export function candidatsDuTest(
@@ -104,16 +102,10 @@ export function candidatsDuTest(
       const cle = jeu && cleDuTeste(garanti(jeu.propose.teste, 'voie', 'sujet de la voie du Test'));
       if (jeu && cle !== null && !parVoie.has(cle)) parVoie.set(cle, jeu);
     }
-    const chanceDuPropose = (jeu: NonNullable<ReturnType<typeof candidatsDuTest>>): number =>
-      garanti(jeu.candidats.find((c) => c.id === jeu.acteur.id), jeu.acteur.id, 'proposé du Test').chance;
-    const reussiteDuPropose = ({ propose, acteur }: NonNullable<ReturnType<typeof candidatsDuTest>>): number => {
-      const cible = cibleDe(propose);
-      const jet = { teste: garanti(propose.teste, 'voie', 'sujet de la voie du Test'), ...contexteDuSujet(ligne, cat) };
-      const modulation = modulationDeLaFiche(acteur, jet, cible, cat, { whenHolds: ligne.whenHolds });
-      return modulation ? probabiliteDeReussite(cible, undefined, cat, modulation) : 0;
-    };
-    const parChance = [...parVoie].sort(([, a], [, b]) => chanceDuPropose(b) - chanceDuPropose(a));
-    const retenue = maxBy(parChance, ([, jeu]) => reussiteDuPropose(jeu))?.item;
+    const retenue = voieLaPlusSure([...parVoie], ([, { propose, acteur, candidats }]) => ({
+      acteur, cible: cibleDe(propose), chance: garanti(candidats.find((c) => c.id === acteur.id), acteur.id, 'proposé du Test').chance,
+      jet: { teste: garanti(propose.teste, 'voie', 'sujet de la voie du Test'), ...contexteDuSujet(ligne, cat) }, partie: { whenHolds: ligne.whenHolds },
+    }), cat);
     if (!retenue) return null;
     const [voie, jeu] = retenue;
     const voiesDuJeu = Object.fromEntries([...parVoie].map(([cle, j]) => [cle, { candidats: j.candidats, equipe: [j.propose.id, ...(j.propose.support?.ids ?? [])] }]));

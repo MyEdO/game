@@ -14,13 +14,22 @@ import type { CollectionDuDecor, DecorDeCarte, PoseDeCarte, ZoneDeCarte } from '
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { n } from '../data/schemas/paysages/formes';
 import type { Id } from '../data/schemas/grammaire/ref';
-import type { IdDeLieu } from '../lib/idDeLieu';
+import type { IdDeLieu, IdDeRegion } from '../lib/idDeLieu';
 import { cerne } from '../data/schemas/motifs/formes';
 import { croisement, dansLeContour, enveloppeConvexe } from '../geometry/contour';
 import { hash32, seedStream } from '../lib/hash';
 import { memoByRef } from './monde/sceneMemo';
-import { CADRE, RAYON_DU_LIEU, auCadre, distancesDepuis } from './routesDuPlan';
-import { dansLaRegion, lignee, type MapPlace, type Region, type WorldMap } from './worldMap';
+import { CADRE, RAYON_DU_LIEU, auCadre, distancesDepuis, enPosition } from './routesDuPlan';
+import { pointsPosesDeLaRoute } from './mesureDesRoutes';
+import {
+  dansLaRegion,
+  lignee,
+  type MapPlace,
+  type Region,
+  type WorldMap,
+  routeEnMer,
+  type MapRoute,
+} from './worldMap';
 
 /** Une pose du décor sur le plan : sa position dans le cadre (0..1 sur chaque axe), son symbole (clé `<motif>/<n>` de
  *  `DESSINS_DES_MOTIFS`), son échelle (en largeurs de symbole, `LARGEUR_DU_SYMBOLE`) et si elle se dessine en miroir. */
@@ -221,6 +230,14 @@ const poseDuPlan = (pose: PoseDeCarte): PoseDuPlan => {
 const milieu = (a: Point, b: Point) => `${n((a.x + b.x) / 2)} ${n((a.y + b.y) / 2)}`;
 const pt = (a: Point) => `${n(a.x)} ${n(a.y)}`;
 
+/** Les points où passe, entre ses `bouts`, la route `route` au cadre `cadre` de la carte `carte`, de décor `decor`, en unités de `MapPlace.pos` : les
+ *  siens (`pointsPosesDeLaRoute`), sinon, d'une route de mer, ceux de son chemin dans la mer du décor (`traceDansLaMer`). PUR. MyEdO/game#5629 */
+export function pointsDuTrace(carte: WorldMap, route: MapRoute, cadre: IdDeRegion | null, decor: DecorDeCarte | undefined, bouts: readonly [Point, Point], cat: Catalogue): readonly Point[] {
+  const poses = pointsPosesDeLaRoute(carte, route, cadre);
+  if (poses.length || !decor || !routeEnMer(route, cat)) return poses;
+  return traceDansLaMer(decor, auCadre(bouts[0]), auCadre(bouts[1])).slice(1, -1).map(enPosition);
+}
+
 /** Le chemin SVG lissé par les `points` du plan, au cadre de la carte : chaque sommet en point de contrôle d'une
  *  quadratique entre les milieux de ses côtés ; `ferme`, un contour, sinon un tracé de son premier à son dernier
  *  point. */
@@ -316,26 +333,30 @@ export function decorDuPlan(carte: Pick<WorldMap, 'decor' | 'regions'> & { place
   };
 }
 
-/** Le trait qui surligne l'élément du décor sélectionné, au ton de la sélection de la carte (`--or-eclat`,
+/** Le trait qui surligne l'élément sélectionné, au ton de la sélection de la carte (`--or-eclat`,
  *  `hotes/pions/pions.css` `.lieu.ici`), en unités du cadre. */
 const STYLE_DU_SURLIGNE = 'fill="none" stroke="var(--or-eclat)" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"';
 
-/** Le chemin qui cerne un élément de chaque collection du décor, au cadre : une pose, le cercle où le pointeur la
- *  touche (`RAYON_DU_LIEU`) ; une zone, son contour lissé ; un tracé, son trait lissé (`cheminLisse`). */
-const CERNES: { readonly [C in CollectionDuDecor]: (e: DecorDeCarte[C][number]) => string } = {
+/** Le chemin qui cerne un élément de chaque collection du décor, ou une route, au cadre : une pose, le cercle où le pointeur la
+ *  touche (`RAYON_DU_LIEU`) ; une zone, son contour lissé ; un tracé, son trait lissé (`cheminLisse`) ; une route, chacun de ses points
+ *  (`MapRoute.points`) comme une pose. */
+type Cernee = Pick<DecorDeCarte, CollectionDuDecor> & Pick<WorldMap, 'routes'>;
+const CERNES: { readonly [C in keyof Cernee]: (e: Cernee[C][number]) => string } = {
   poses: (p) => cercle(auCadre(p.pos), RAYON_DU_LIEU),
   zones: (z) => cheminLisse(z.contour, true),
   traces: (t) => cheminLisse(t.points, false),
+  routes: (r) => (r.points ?? []).map((p) => cercle(auCadre(p), RAYON_DU_LIEU)).join(''),
 };
 
 /** Le fragment SVG `<path>` qui surligne l'élément `element` d'une carte, à son chemin `chemin` dans la carte, au cadre
- *  de la carte (`CADRE`) : celui de sa collection de décor, la clé qui précède son rang, quel que soit le décor qui le
- *  porte (`CERNES`) ; `undefined` hors d'une collection de décor. PUR. MyEdO/game#4277 */
+ *  de la carte (`CADRE`) : celui de sa collection, la clé qui précède son rang, quel que soit le décor qui le
+ *  porte (`CERNES`) ; `undefined` hors d'elles ou sans trait. PUR. MyEdO/game#4277 */
 export function surligneDuDecor(chemin: readonly (string | number)[], element: unknown): string | undefined {
   const collection = chemin[chemin.length - 2];
   if (typeof collection !== 'string' || !Object.prototype.hasOwnProperty.call(CERNES, collection)) return undefined;
-  const cerne = CERNES[collection as CollectionDuDecor] as (e: unknown) => string;
-  return `<path d="${cerne(element)}" ${STYLE_DU_SURLIGNE}/>`;
+  const cerne = CERNES[collection as keyof Cernee] as (e: unknown) => string;
+  const d = cerne(element);
+  return d ? `<path d="${d}" ${STYLE_DU_SURLIGNE}/>` : undefined;
 }
 
 /** Le surlignage de la zone de la région `id` de la carte `carte` (`zoneDeLaRegion`), au style du surlignage du décor ;

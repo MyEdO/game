@@ -4,6 +4,7 @@
  * `engine/ops.ts`) s'y résolvent ici, les autres passent par `applyLeafOps` sur cette coque, puis ses
  * Blessures sont persistées sur `vessel.wounds`. MDG 79 l.5-46, l.52-181
  */
+import { tiragesDuFlow } from '../engine/tiragesDeFlow';
 import { deDesPostesPerdus, postesPerdus, nombreDInscrits, shipboardSouls } from './registresDuBord';
 import {
   entreeDeConsequencePerdue,
@@ -44,7 +45,7 @@ import { voyageursDuHeros } from './voyageursDuTrajet';
 import { detruireLaPossession } from './possessionsFlow';
 import type { IdDeCompagnie } from './designations';
 import { flowFromEffects, type EffectOp } from '../engine/flowCore';
-import { reecrireLesOps, tiragesDuFlow } from '../engine/marcheDuFlux';
+import { reecrireLesOps } from '../engine/marcheDuFlux';
 import type { Combatant } from '../engine/types';
 import { surLeDRDuJeteur } from './combat/jetDuTestDeclenche';
 import { caracDuCombattant, type Referent, resolveFormula } from '../engine/formule';

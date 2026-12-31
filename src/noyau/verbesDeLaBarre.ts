@@ -1,4 +1,5 @@
 /** Les verbes de la barre : ce qu’un geste désigne, ses refus et ses offres. */
+import { placeVisee } from './placeVisee';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { IconId } from '../data/schemas/icons';
 import type { Combatant } from '../engine/types';
@@ -44,7 +45,6 @@ import {
   type ContexteDOffre,
   etatDeclare,
   GATES_DE_PERTINENCE,
-  placeVisee,
 } from './gestesOfferts';
 import {
   ACTION_CANDIDATES,

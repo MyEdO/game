@@ -10,7 +10,6 @@ import { recevoirLesObjets } from '../engine/items/reception';
 import { retirerLesUnites } from '../engine/items/inventaire';
 import { entreeDeConsequencePerdue, type EntreeDuJournal } from '../engine/journal';
 import { garanti } from '../lib/garanti';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { idDObjet } from '../data/schemas/catalogue/objets';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -30,10 +29,10 @@ function ecrireLeParchemin(get: Get, set: Set, uid: string, spellId: string): vo
   const hero = garanti(membreParId(get(), garanti(porteurDeLObjet(get(), uid), uid, 'porteur du support')), uid, 'héros du support');
   const vierge = ecritureSur(garanti(hero.items?.find((i) => i.uid === uid), uid, 'support'), cat);
   if (!vierge || refuseSi(get, set, () => refusDEcrire(hero, vierge.ecriture, spellId, cat))) return;
-  const { ecrit, ecriture: { test, drCible } } = vierge;
+  const { ecrit, ecriture: { test, drCible, minutesParTest } } = vierge;
   const stake = derivedStake({ kind: 'objet', id: ecrit.id }, cat);
   ouvrirLeTestEtendu({
-    jet: jetDuPorteurSeul(hero, test, cat), label: refLabel('trappings', { id: ecrit.id, spec: spellId }, undefined, cat), drCible,
+    jet: jetDuPorteurSeul(hero, test, cat), label: refLabel('trappings', { id: ecrit.id, spec: spellId }, undefined, cat), drCible, minutesParRound: minutesParTest,
     outcome: { kind: 'ecritureDeParchemin', meta: { heroId: hero.id, uid, spellId, ecrit: ecrit.id } },
     ...(stake ? { stake } : {}),
   });
@@ -48,7 +47,6 @@ export const TABLES = {
     ecritureDeParchemin: (get, set, p, done) => {
       const cat = get().catalogue;
       const [heroId, uid, spec, ecrit] = (['heroId', 'uid', 'spellId', 'ecrit'] as const).map((k) => String(p.outcome?.meta?.[k]));
-      get().avancerLeTemps(p.round * garanti(entreeDe('trappings', ecrit, cat)?.ecriture, ecrit, 'écriture').minutesParTest);
       if (!done) return;
       const hero = garanti(membreParId(get(), heroId), heroId, 'héros du support');
       const source = { entite: { kind: 'objet', id: ecrit } } as const;

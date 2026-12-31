@@ -1,5 +1,6 @@
 /** L'objet qui lance son Sort sans Test, anneau, livre ou parchemin impie : son issue à +0 DR, sa recharge, ses Expositions.
  *  ADE II 21 l.416, l.457-465 ; LDB 46 l.104, l.159 ; SHP 06 l.23 ; LRCC 21 l.334, l.342 ; MyEdO/game#742, #5934 */
+import { draineEtapes } from './cascade.testkit';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -216,6 +217,21 @@ describe('l’anneau à trois usages, au Sort de sa fiche', () => {
     etat().jetValider('cascade');
     const apres = etat().battle!.combatants.find((c) => c.id === e.id)!;
     expect(apres.wounds.current).toBeLessThan(e.wounds.max);
+  });
+
+  it('son Projectile se siphonne comme un Sort incanté (VDM 96 l.101)', () => {
+    const a = objet(RUBIS);
+    const h = porteur(a);
+    const e = auCombat(h);
+    e.traits = [...(e.traits ?? []), { id: 'siphonnage-de-sort' }];
+    e.characteristics = { ...e.characteristics, 'force-mentale': 95 };
+    viseLEnnemi(a, e);
+    jeterLIncantation(etat());
+    etat().jetValider('cascade');
+    draineEtapes(etat, 20, (st) => (st.kind === 'operationsDe' ? 3 : st.target != null ? 100 : undefined), (st) => st.options?.find((o) => o.label === 'Oui')?.key);
+    const de = (id: string) => etat().battle!.combatants.find((c) => c.id === id)!;
+    expect(de(e.id).wounds.current).toBe(e.wounds.max);
+    expect(de(h.id).wounds.current).toBeLessThan(h.wounds.max);
   });
 
   it('sert trois fois par vingt-quatre heures (ADE II 21 l.465)', () => {

@@ -54,8 +54,13 @@ import { voisinsDeLaZone, detruireLesHordesVoisines } from './apresLeLancer';
 import type { PoseCouverte, PoseDeZone } from '../monde/zones';
 import { choixDuLanceur, drDeSurincantation, effectiveSpellOf, epreuveDue } from './surincantation';
 import { ancreDeLaZdE } from '../../engine/spellRange';
-import { type CastResult, niSansFocalisation, porteeDeLaVisee } from '../../engine/magic';
-import { type MissileResult, castAfterCrit, entreeDIncantation, evaluateMissile } from '../../engine/testDeMagie';
+import {
+  type CastResult,
+  niSansFocalisation,
+  porteeDeLaVisee,
+  toucheParLIncantation,
+} from '../../engine/magic';
+import { type MissileResult, castAfterCrit, entreeDIncantation, evaluateMissile, lancementSansTest } from '../../engine/testDeMagie';
 import { castInfoIsPrayer } from '../../engine/canauxDeMagie';
 import { agitApresSaPose, centreDirectDeLaZone, deDuSortDu, dureeDuLancer, pousserLeDeDuSort, sourceDuSort, toucheSansJet } from './lancer';
 import { echelleDe, echelleDuFait } from '../../geometry/grid';
@@ -82,6 +87,8 @@ import { applyCast } from './resolutionDuSort';
 import type { SortJoue } from '../pendings/coup';
 import { magieDuLieu } from '../magieDuLieu';
 import { autourDe, jouerLeSortLance } from './imparfaite';
+import { jouerLeLancer } from '../contactDuSort';
+import { testDuContact } from '../../engine/sortDeContact';
 import { toucherLesCouverts } from './sortSurCible';
 import type { PendingMiscastStep } from '../pendings/incident';
 import { isInanimate } from '../../engine/structures';
@@ -178,7 +185,7 @@ export function castCommitZone(get: Get, set: SetFn, pt: PoseDeZone['centre']): 
   const res = pc.result;
   if (ancrage === 'target' || !castAfterCrit(res, pc.critChoice)) return;
   // Un Test ou un dé dû passe avant la pose, qu'il peut changer. HEPG 42 l.95, l.163
-  if (epreuveDue(pc, caster, get().catalogue) || deDuSortDu(spell, caster, get().catalogue)) {
+  if (epreuveDue(pc, caster, get().catalogue) || deDuSortDu(spell, caster, get().catalogue, pc.garanti)) {
     poser();
     get().jetValider('cascade');
     return;
@@ -266,6 +273,7 @@ export function resoudreLeSortDeZone(
     pose,
     rituel: pc.rituel,
     libre: pc.libre,
+    garanti: pc.garanti,
     aidants: pc.soutien?.ids,
     drDeSurincantation: drDeSurincantation(caster, pc, spell, get().catalogue),
   }), true));
@@ -274,11 +282,13 @@ export function resoudreLeSortDeZone(
 /** Lancer GARANTI de l'Effet d'auteur `castSpell` `mode:'forcerLaReussite'` (#98) et du Sort qu'une Imparfaite détourne
  *  (`pousserLeSortAuHasard`) : aucun jet, DR = NI, sur `target` et, en combat, sur les autres occupants de sa ZdE. Un Projectile
  *  magique les touche (`appliquerTouchePourCible`), un autre Sort se joue par `jouerLeSortLance`, puis l'incantation
- *  garantie se dit. Les dés dus par le Sort tombent d'abord (`pousserLeDeDuSort`), qui reprennent le lancer. LDB 46 l.104 */
+ *  garantie se dit. Les dés dus par le Sort tombent d'abord (`pousserLeDeDuSort`), qui reprennent le lancer. Celui que
+ *  sa cible oppose ou que son lanceur doit toucher passe par ces Tests (`jouerLeLancer`). LDB 46 l.104, l.108 ; LDB 12 l.160 */
 export function lancerLeSortGaranti(get: Get, set: SetFn, caster: Combatant, target: Combatant, spellId: string, des?: SortJoue['desDuSort']): EntreeDuJournal[] {
   const spell = resolveSpell(spellId, get().catalogue);
   if (!spell) return [];
-  const joue: SortJoue = { ...choixDuLanceur(spell, optionDeDepart(get(), caster, target, spell)), ...(des ? { desDuSort: des } : {}) };
+  const option = optionDeDepart(get(), caster, target, spell);
+  const joue: SortJoue = { ...choixDuLanceur(spell, option), ...(des ? { desDuSort: des } : {}) };
   const ni = niSansFocalisation(joue, caster, magieDuLieu(get(), caster), get().catalogue);
   if (ni === undefined && !castInfoIsPrayer(spell)) {
     castRefused(get, set, caster, { motif: 'rituelNoFormula', sort: { id: spell.id } });
@@ -289,6 +299,13 @@ export function lancerLeSortGaranti(get: Get, set: SetFn, caster: Combatant, tar
     return [];
   }
   const sl = ni ?? 0;
+  if (get().battle && target.id !== caster.id && (joue.opposed || testDuContact(caster, target, joue, get().catalogue))) {
+    const passe = franchirLaPorte(get, set, caster, [], { mode: 'incantation' }, { enchaine: true });
+    if (passe !== 'attend' && passe !== 'perdu') {
+      jouerLeLancer(get, set, { casterId: caster.id, targetId: target.id, spellId, missile: toucheParLIncantation(joue), result: resultatGaranti(sl, ni, des?.localisation), garanti: true, passe, ...option, ...(des ? { desDuSort: des } : {}) });
+    }
+    return [];
+  }
   const centre = centreDirectDeLaZone(get, joue, caster, target) ?? target.pos;
   const voisins = voisinsDeLaZone(get, caster, joue, centre, [target], 0);
   return [...(joue.voisins ? detruireLesHordesVoisines(get, set, caster, joue, centre, 0) : []), ...(toucheSansJet(joue)
@@ -296,11 +313,15 @@ export function lancerLeSortGaranti(get: Get, set: SetFn, caster: Combatant, tar
     : jouerLeSortLance(get, set, caster, target, spell, sl, des, voisins)), entreeDIncantation(caster, spell, { genre: 'lance', dr: sl, garanti: true })];
 }
 
+/** Le résultat d'un Sort lancé sans jet au DR `sl`, son surplus compté du NI `ni` ; `localisation` : le dé d'un Projectile. LDB 46 l.104 ; LDB 47 l.17 */
+export const resultatGaranti = (sl: number, ni?: number, localisation = 0): CastResult =>
+  ({ ...lancementSansTest(localisation), sl: issueAgregee(sl, true).sl, ...(ni === undefined ? {} : { niRequired: ni }) });
+
 /** Touche `cibles` du Projectile magique `spell` lancé sans jet au DR `sl`, à une seule Localisation (`desDuSort.localisation`). LDB 46 l.104 */
 function toucherDuSortGaranti(get: Get, set: SetFn, caster: Combatant, cibles: readonly Combatant[], spell: SortJoue, sl: number): EntreeDuJournal[] {
   const cat = get().catalogue;
   const roll = spell.localisation ? 0 : garanti(spell.desDuSort?.localisation, spell.id, 'dé de Localisation du Projectile garanti');
-  const res: CastResult = { cast: true, sansTest: true, roll, target: 0, base: 0, sl: issueAgregee(sl, true).sl, isCritical: false, isFumble: false };
+  const res = resultatGaranti(sl, undefined, roll);
   const sourceSpell = sourceDuSort(get(), spell, caster, 0, cat);
   return toucherLesCouverts(get, set, caster, {
     casterId: caster.id, spell, res, margeSurLeNi: 0, critWound: false, duree: dureeDuLancer(get, caster, spell, sl), overcastDamageSteps: 0, overcastDurationSteps: 0, drDOption: 0, ...(sourceSpell ? { sourceSpell } : {}),
@@ -312,7 +333,7 @@ function toucherDuSortGaranti(get: Get, set: SetFn, caster: Combatant, cibles: r
 export function pousserLeSortAuHasard(get: Get, set: SetFn, caster: Combatant, ctx: PendingMiscastStep, metres: number): EntreeDuJournal[] {
   const cat = get().catalogue;
   const sort = garanti(ctx.sort, caster.id, 'Sort du contrecoup');
-  const candidats = autourDe(get, caster, metres, (c) => !c.dead && !isInanimate(c)).vises;
+  const candidats = hebergerLesCibles(get, set, autourDe(get, caster, metres, (c) => !c.dead && !isInanimate(c)).vises);
   if (candidats.length < 2) return lancerLeSortGaranti(get, set, caster, caster, sort);
   pushDie(set, {
     id: `sortAuHasard-${caster.id}`, kind: 'sortAuHasard', actorId: caster.id, icon: 'feu/explosif', spec: { n: 1, sides: candidats.length },

@@ -71,7 +71,7 @@ const LIVRE = {
   'activities.json': [
     {
       type: 'activities', id: SPECTACLE, label: 'Spectacle de fixture', contexts: ['interlude'], source, resolver: 'income',
-      tests: [{ skill: { id: 'divertissement' }, difficulty: 'accessible' }], statut: { tier: 'argent', standing: 3 },
+      test: { skill: { id: 'divertissement' }, difficulty: 'accessible' }, statut: { tier: 'argent', standing: 3 },
       when: ici(SALLE), refus: { texte: REFUS_DE_LA_SALLE },
     },
     {

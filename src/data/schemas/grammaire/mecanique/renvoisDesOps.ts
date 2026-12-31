@@ -62,8 +62,8 @@ export const tableDeTirageReferencee = nommerChamps(affinerAvecCatalogues(z.stri
   mod: z.number().optional(),
   drAjoute: drAjouteSchema.optional(),
   extraRollsPerStep: z.number().optional(),
-  table: ref('table', undefined, 'tiree'),
-  memoriser: enumNomme({ destinee: 'Destinée' }).optional(),
+  table: ref('table'),
+  memoriser: enumNomme({ destinee: 'Destinée', marque: 'Marque arcanique' }).optional(),
   /** Le dé tombé se divise, arrondi au supérieur, avant le modificateur. ADE II 21 l.291 */
   diviseur: z.number().int().min(2).optional(),
   sansMunitions: z.literal(true).optional(),
@@ -73,6 +73,8 @@ export const tableDeTirageReferencee = nommerChamps(affinerAvecCatalogues(z.stri
   rangee: z.string().min(1).optional(),
   /** Les modificateurs de Test de la rangée `rangee` au signe contraire, à la place de ceux qu'elle a posés. VDM 19 l.22 */
   inverse: z.literal(true).optional(),
+  /** VDM 75 l.190 */
+  differentes: z.number().int().min(2).optional(),
   /** Un tirage tombé sur l'une des `rangees` se rejoue une fois, son modificateur augmenté de `mod`, ADE II 21 l.112 ; ou
    *  `auChoix` : qui le subit peut rejouer tout tirage une fois, le second tient, DSLF 022 l.5 */
   relance: z.union([
@@ -84,15 +86,21 @@ export const tableDeTirageReferencee = nommerChamps(affinerAvecCatalogues(z.stri
   return (o, ctx) => {
     const table = entreeDe('effectTables', o.table.id, catalogue());
     if (!table) return;
+    if (table.kind !== 'tiree' && o.rangee === undefined) ctx.addIssue({
+      code: 'custom', path: ['table', 'id'], message: '« rollTable » ne tire que d’une table au dé : une table lue par une valeur veut sa rangée (`rangee`).',
+    });
     // #5650
-    if (table.entries.some((r) => r.consequence !== undefined || r.ops.some(estOpDuMonde))) ctx.addIssue({
-      code: 'custom', path: ['table', 'id'], message: '« rollTable » ne joue que les opérations de ses rangées : cette table porte une op du monde ou une conséquence.',
+    if (table.nature !== 'deterioration' && table.entries.some((r) => (r.consequence !== undefined && !(o.memoriser === 'marque' && r.consequence.kind === 'test')) || r.ops.some(estOpDuMonde))) ctx.addIssue({
+      code: 'custom', path: ['table', 'id'], message: '« rollTable » ne joue que les opérations de ses rangées : cette table porte une op du monde ou une conséquence autre que le Test d’une Marque.',
     });
     if (neFinitPas(o.table.id, catalogue())) ctx.addIssue({
       code: 'custom', path: ['table', 'id'], message: '« rollTable » renvoie à une table dont aucune rangée n’arrête les renvois : le tirage ne finirait pas.',
     });
-    if (o.memoriser && !issueDeTable(table)) ctx.addIssue({
+    if (o.memoriser === 'destinee' && !issueDeTable(table)) ctx.addIssue({
       code: 'custom', path: ['table', 'id'], message: 'La mémorisation exige une table avec un enjeu et des rangées identifiées.',
+    });
+    if (o.memoriser === 'marque' && table.entries.some((r) => r.id === undefined || !r.label)) ctx.addIssue({
+      code: 'custom', path: ['table', 'id'], message: 'Une Marque se retient d’une table aux rangées identifiées et nommées.',
     });
     if (o.rangee !== undefined && o.rangee !== ARG_TEMPLATE) refuserLaRangeeInconnue(o.rangee, catalogue(), ctx);
     if (o.inverse && o.rangee === undefined) ctx.addIssue({ code: 'custom', path: ['inverse'], message: '« inverse » se joue sur la rangée choisie (`rangee`).' });
@@ -113,7 +121,7 @@ export const tableDeTirageReferencee = nommerChamps(affinerAvecCatalogues(z.stri
   diviseur: { label: 'diviseur du dé' },
   sansMunitions: { label: 'Sans les munitions' },
   nonIdentifie: { label: 'objets non identifiés' },
-  rangee: { label: 'rangée choisie', texte: { regime: 'technique' } },
+  differentes: { label: 'rangées différentes', hint: 'Le nombre de tirages, chacun sur une autre rangée' }, rangee: { label: 'rangée choisie', texte: { regime: 'technique' } },
   inverse: { label: 'au signe contraire' },
   relance: { label: 'relance' },
 });

@@ -3,6 +3,7 @@
  * ops émises par les tables, pénalités/blocages d'incantation temporisés, plafond
  * de DR de Prière, Tests imbriqués à palier (« Purifier la chair »).
  */
+import { lierLesTirages } from './tiragesDeFlow';
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
@@ -11,7 +12,6 @@ import { makeRNG } from './dice';
 import { cadrerLeContrecoup, contrecoupALier, miscastTables, rollMiscast, type MiscastResult, type MiscastSeverity } from './miscast';
 import { tirerAuDe } from './miscast.testkit';
 import { setRule, resetRule } from './policy';
-import { lierLesTirages } from './marcheDuFlux';
 import { valeurAuxDes } from './formule';
 import { applyOps } from './ops';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';

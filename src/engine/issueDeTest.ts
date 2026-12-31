@@ -5,7 +5,17 @@
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { isFumble } from './oups';
 import { getTestPolicy } from './testPolicy';
-import { auDRRequis, estJete, issueAgregee, verdictNaturel, type DR, type EchecSansJet, type JetPose, type Verdict } from './tests';
+import {
+  auDRRequis,
+  estJete,
+  issueAgregee,
+  verdictNaturel,
+  type DR,
+  type EchecSansJet,
+  type JetPose,
+  type Verdict,
+  isDoubleRoll,
+} from './tests';
 import { verdictStupefiantAuDouble, type VerdictDuJet } from './paliersDeTest';
 
 declare const MARQUE_ISSUE: unique symbol;
@@ -17,6 +27,8 @@ export interface IssueDeTest {
   readonly sl: DR;
   /** Échec sur un double. LDB 12 l.127 ; CRB 024 l.43-46 */
   readonly maladresse: boolean;
+  /** Le jet est un double ; absent, il n'en est pas un ou n'en a pas. VDM 49 l.29 */
+  readonly double?: true;
   /** Le verdict que le double du jet rend Stupéfiant (`verdictStupefiantAuDouble`) ; absent d'un Test de groupe. LDB 12 l.127 */
   readonly stupefiant?: VerdictDuJet;
   readonly [MARQUE_ISSUE]: true;
@@ -37,19 +49,20 @@ type LectureDuTest =
   | { readonly gagne: boolean; readonly net: number; readonly maladroit?: boolean };
 
 // eslint-disable-next-line murs/marques -- #6204 : l'unique cast d'`IssueDeTest`, frappé par les deux fabriques de ce module.
-const fabriquer = (reussi: Verdict, sl: DR, maladresse: boolean, stupefiant?: VerdictDuJet): IssueDeTest => ({ reussi, sl, maladresse, ...(stupefiant ? { stupefiant } : {}) }) as IssueDeTest;
+const fabriquer = (reussi: Verdict, sl: DR, maladresse: boolean, stupefiant?: VerdictDuJet, double = false): IssueDeTest => ({ reussi, sl, maladresse, ...(stupefiant ? { stupefiant } : {}), ...(double ? { double } : {}) }) as IssueDeTest;
 
 /** L'issue du Test que `jet` résout, lue par `lecture`. Un Test sans jet échoue, sans Maladresse. LDB 12 l.92-94, l.127 */
 export function issueDeTest(jet: JetPose | EchecSansJet, lecture: LectureDuTest, cat: Catalogue): IssueDeTest {
   const stupefiant = estJete(jet) && !('rangees' in lecture) ? verdictStupefiantAuDouble(jet, cat) : undefined;
+  const double = estJete(jet) && !('rangees' in lecture) && isDoubleRoll(jet.roll);
   if ('requis' in lecture) {
     const maladresse = lecture.lectures
       ? lecture.lectures.every((l) => isFumble(l.roll, l.success))
       : (lecture.rangees ?? [jet]).some((r) => estJete(r) && isFumble(r.roll, r.success));
-    return fabriquer(auDRRequis(jet, lecture.requis), jet.sl, maladresse, stupefiant);
+    return fabriquer(auDRRequis(jet, lecture.requis), jet.sl, maladresse, stupefiant, double);
   }
   const { sl, success } = issueAgregee(lecture.net, lecture.gagne);
-  return fabriquer(success, sl, lecture.maladroit || (estJete(jet) && isFumble(jet.roll, verdictNaturel(jet, getTestPolicy(cat)))), stupefiant);
+  return fabriquer(success, sl, lecture.maladroit || (estJete(jet) && isFumble(jet.roll, verdictNaturel(jet, getTestPolicy(cat)))), stupefiant, double);
 }
 
 /** L'issue d'une cible qui oppose son `jet` au Test d'un lanceur : `resiste` et la Maladresse sont les siens, le DR est la

@@ -1,4 +1,5 @@
 /** Le cours d’une maladie dans le temps : son cycle quotidien, sa mue, sa fin et les infections d’une plaie. */
+import { perdreDeLaCaracteristique } from './pertesDeCaracteristique';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { Combatant, UpkeepDeferTest, type EffectSource } from './types';
 import { MINUTES_PER_DAY, dayIndex } from './clock';
@@ -67,7 +68,6 @@ import {
   type OuvreurDeTemps,
   ouvrirLeTempsDu,
   type PasDeMaladie,
-  perdreDeLaCaracteristique,
   persistanceDe,
   perteDe,
   type PorteurDeMaladies,
@@ -340,7 +340,7 @@ export function poserLeTemps(
     ouvrirLeTempsDu(p, dz, ouvrir);
     return [];
   }
-  const jours = compterLeTemps(dz, du, total, cat) / MINUTES_PER_DAY;
+  const jours = compterLeTemps(dz, du, total, p, cat) / MINUTES_PER_DAY;
   const log = sur === 'allonge' ? [entreeDeDureeDeMaladie(p, dz.id, jours)] : [];
   if (restent.length) {
     dz.tempsDus = restent;
@@ -484,7 +484,7 @@ function vieDesMaladies(p: PorteurDeMaladies, fiche: CycleDeFiche | undefined, c
       dz.symptoms = phase.symptoms.map((symptom) => ({ symptom }));
       dz.persistDifficulty = difficulteDePersistance(dz.id, dz.symptoms, cat);
       dz.durationMinutes = 0;
-      inscrireLeTemps(dz, { sur: 'duree', temps: phase.duration }, cat);
+      inscrireLeTemps(dz, { sur: 'duree', temps: phase.duration }, p, cat);
       enPhaseNeuve.push(dz);
       return enSuspens(dz) || dz.minutesLeft > 0 || aboutir(dz);
     }

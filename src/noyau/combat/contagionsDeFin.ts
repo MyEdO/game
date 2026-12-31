@@ -1,4 +1,6 @@
 /** Les contagions qu’un combat laisse à ses vivants. */
+import { magieDuLieu } from '../magieDuLieu';
+import { influenceMalveillanteDuLieu } from '../../engine/magicEnvironment';
 import { garanti } from '../../lib/garanti';
 import type { PlayerText } from '../../i18n/playerText';
 import type { BattleState } from '../etatDeBataille';
@@ -53,6 +55,7 @@ import { effacerLesTelegraphes } from './tour';
 /** `lanceur` est-il « à proximité d'une Influence corruptrice » (LDB 46 l.92 / page 182) ? Data-driven :
  *  soit le lieu est marqué corrompu (flag de scène/campagne `corruption`, posé par un Effet setFlag de
  *  l'éditeur — décision D1), soit la scène porte un décor à Degré d'Exposition (`expositionDesDecors`, LDB 19 l.40),
+ *  soit un phénomène du lieu est une Influence malveillante (`influenceMalveillanteDuLieu`),
  *  soit un combattant présent rayonne la Corruption (Trait `corruption`, réutilise
  *  `worstCorruptionExposure`), soit un combattant présent PORTE une malepierre (« Se trouver à proximité
  *  d'une malepierre », `data/trappings.json`, reconnue par sa DONNÉE via `malepierreItemOf` — jamais par
@@ -62,7 +65,7 @@ import { effacerLesTelegraphes } from './tour';
  *  Consommé par `suitesDuTest` et par la table relevée (`applyMiscast`). */
 export function castNearCorruption(get: Get, lanceur: Combatant): boolean {
   const { flags, scene, battle, catalogue: cat } = get();
-  if (flags['corruption'] || (scene && expositionDesDecors(scene, null, cat))) return true;
+  if (flags['corruption'] || (scene && expositionDesDecors(scene, null, cat)) || influenceMalveillanteDuLieu(magieDuLieu(get(), lanceur), cat)) return true;
   const horsDeCause = !politiqueDIncantation('influenceCorruptrice', cat).lanceurCompris;
   if (battle && worstCorruptionExposure(battle.combatants, horsDeCause ? lanceur : null, cat)) return true;
   const combatants = battle ? battle.combatants : get().party;

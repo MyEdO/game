@@ -22,6 +22,7 @@ import { recomputeLoadout } from './armesDuPorteur';
 import { armuresSansLeurDoublure } from './port';
 import { poserLInventaire } from './pose';
 import { rangerLesObjets } from './reception';
+import { enEtatDeServir } from './etat';
 import { matiereDuGroupe } from '../../data/schemas/catalogue/objets';
 
 /** La part qui reste au lot `i`, son unité entamée comptée à ses doses restantes (`TrappingData.doses`). HEPG 09 l.152 */
@@ -43,9 +44,9 @@ export function prixListeDeLObjet(i: Pick<ItemInstance, 'valeurDeMarche' | 'reco
 /** Unités que compte l'objet `it` : la quantité d'un paquet, sinon une. */
 export const unitesDeLObjet = (it: Pick<ItemInstance, 'qty'>): number => it.qty ?? 1;
 
-/** Unités intactes du trapping `trappingId` dans les inventaires de `porteurs`. */
-export function unitesDuTrapping(porteurs: readonly { items?: readonly Pick<ItemInstance, 'trappingId' | 'qty' | 'destroyed' | 'horsDuMonde'>[] }[], trappingId: string | undefined): number {
-  return porteurs.reduce((n, c) => n + objetsAuMonde(c).filter((i) => (trappingId === undefined || i.trappingId === trappingId) && !i.destroyed).reduce((u, i) => u + unitesDeLObjet(i), 0), 0);
+/** Unités en état de servir du trapping `trappingId` dans les inventaires de `porteurs`. */
+export function unitesDuTrapping(porteurs: readonly { items?: readonly Pick<ItemInstance, 'trappingId' | 'qty' | 'destroyed' | 'horsDuMonde' | 'etat'>[] }[], trappingId: string | undefined, cat: Catalogue = catalogueDuProcessus()): number {
+  return porteurs.reduce((n, c) => n + objetsAuMonde(c).filter((i) => (trappingId === undefined || i.trappingId === trappingId) && enEtatDeServir(i, cat)).reduce((u, i) => u + unitesDeLObjet(i), 0), 0);
 }
 
 /** L'objet `it` est-il de la nature `visee` : ce que dit sa fiche, `sauvage`, un aliment cueilli ou chassé (`ItemInstance.sauvage`), `cru`,

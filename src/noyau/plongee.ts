@@ -30,6 +30,7 @@ import { touchActors } from './combatOrParty';
 import type { BattleState } from './etatDeBataille';
 import type { Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
+import { entrepris } from './gardesDuTest';
 import { refuserGeste } from './refusVisible';
 import { estAmarree } from './grappins';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -293,18 +294,18 @@ function faireUnPas(get: Get, set: SetFn, coque: Combatant): BuiltCascadeStep[] 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    limiteALaBarre: (get, _set, step) => {
+    limiteALaBarre: entrepris((get, _set, step) => {
       const coque = coqueDeLEtape(get, step);
       if (!step.result?.success || !coque) return;
       const suite = etapeDeLaLimite(get, coque, 'limiteALaMachine');
       return suite && { insert: [suite] };
-    },
-    limiteALaMachine: (get, _set, step) => {
+    }),
+    limiteALaMachine: entrepris((get, _set, step) => {
       const coque = coqueDeLEtape(get, step);
       if (!step.result?.success || !coque) return;
       const suite = choixDeRemonter(get, coque, step.actorId ?? get().party[0].id);
       return suite && { insert: [suite] };
-    },
+    }),
     choixDeRemonter: (get, set, step) => {
       const coque = coqueDeLEtape(get, step);
       return step.chosen === 'remonter' && coque ? { applique: forcerLaRemontee(get, set, coque) } : undefined;

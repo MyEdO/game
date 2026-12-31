@@ -7827,26 +7827,26 @@
               ]
             }
           },
-          "relancer": [
-            {
-              "skill": {
-                "id": "emprise-sur-les-animaux"
-              },
-              "difficulty": "intermediaire"
+          "relancer": {
+            "skill": {
+              "id": "emprise-sur-les-animaux"
             },
-            {
-              "skill": {
-                "id": "chevaucher"
+            "difficulty": "intermediaire",
+            "ou": [
+              {
+                "skill": {
+                  "id": "chevaucher"
+                },
+                "difficulty": "complexe"
               },
-              "difficulty": "complexe"
-            },
-            {
-              "skill": {
-                "id": "conduite-d-attelage"
-              },
-              "difficulty": "difficile"
-            }
-          ],
+              {
+                "skill": {
+                  "id": "conduite-d-attelage"
+                },
+                "difficulty": "difficile"
+              }
+            ]
+          },
           "obstacles": [
             {
               "id": "gros-rondin",
@@ -14159,6 +14159,386 @@
     }
   },
   {
+    "id": "brassage-de-potion",
+    "type": "regles",
+    "label": "Brasser une potion",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "brasser-une-potion",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "b70976bc527a232f"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 155,
+      "note": "VDM 75 l.38-94, l.234-284"
+    },
+    "maison": "Le temps de création se compte en Activités : une par semaine de 8 jours entamée, trois au plus, celles d’un interlude (LDB 23 l.5). Une potion achetée ou trouvée se juge à +1 DR, une saison, brassée par la Magie. L’herboriste emploie une marmite pour chaudron. Un laboratoire de bonne ou de piètre qualité (VDM 75 l.247) est un laboratoire à un Atout ou à un Défaut d’objet. Valeurs maison révisables (#6925).",
+    "brassage": {
+      "voies": [
+        {
+          "id": "magie",
+          "label": "Magie",
+          "skill": {
+            "id": "focalisation"
+          },
+          "difficulties": {
+            "mineure": "facile",
+            "moderee": "accessible",
+            "majeure": "intermediaire",
+            "extreme": "complexe"
+          },
+          "atelier": {
+            "id": "metier",
+            "spec": "alchimiste"
+          },
+          "facteurDesIngredients": 1,
+          "joursDesIngredients": 33,
+          "modDuRisque": 0
+        },
+        {
+          "id": "alchimie",
+          "label": "Alchimie",
+          "skill": {
+            "id": "metier",
+            "spec": "alchimiste"
+          },
+          "difficulties": {
+            "mineure": "intermediaire",
+            "moderee": "intermediaire",
+            "majeure": "complexe",
+            "extreme": "complexe"
+          },
+          "atelier": {
+            "id": "metier",
+            "spec": "alchimiste"
+          },
+          "facteurDesIngredients": 2,
+          "joursDesIngredients": 400,
+          "recoltePar": {
+            "id": "metier",
+            "spec": "herboriste"
+          },
+          "modDuRisque": 10
+        },
+        {
+          "id": "herboristerie",
+          "label": "Herboristerie",
+          "skill": {
+            "id": "metier",
+            "spec": "herboriste"
+          },
+          "difficulties": {
+            "mineure": "intermediaire",
+            "moderee": "complexe",
+            "majeure": "difficile",
+            "extreme": "tresDifficile"
+          },
+          "objets": [
+            "pilon-et-mortier",
+            "marmite"
+          ],
+          "perduAuFeu": {
+            "id": "marmite"
+          },
+          "facteurDesIngredients": 2,
+          "joursDesIngredients": 33,
+          "modDuRisque": -10
+        },
+        {
+          "id": "apothicaire",
+          "label": "Apothicaire",
+          "skill": {
+            "id": "metier",
+            "spec": "apothicaire"
+          },
+          "difficulties": {
+            "mineure": "accessible",
+            "moderee": "intermediaire",
+            "majeure": "complexe",
+            "extreme": "difficile"
+          },
+          "atelier": {
+            "id": "metier",
+            "spec": "alchimiste"
+          },
+          "facteurDesIngredients": 2,
+          "joursDesIngredients": 33,
+          "modDuRisque": 0
+        }
+      ],
+      "activites": {
+        "jours": 8,
+        "auPlus": 3
+      },
+      "ingredients": {
+        "id": "ingredients-de-potion"
+      },
+      "recette": {
+        "id": "recette-de-potion"
+      },
+      "lieuDesIngredients": {
+        "taille": 3,
+        "richesse": 3
+      },
+      "drDuTalent": {
+        "talent": {
+          "id": "seconde-vue"
+        },
+        "dr": 1
+      },
+      "drDuLaboratoire": 1,
+      "risque": {
+        "joursParSaison": 100,
+        "saisons": [
+          1,
+          2,
+          4,
+          8,
+          16
+        ],
+        "parDR": [
+          {
+            "dr": 0,
+            "seuils": [
+              {
+                "perdu": 11,
+                "altere": 22
+              },
+              {
+                "perdu": 22,
+                "altere": 44
+              },
+              {
+                "perdu": 33,
+                "altere": 66
+              },
+              {
+                "perdu": 45,
+                "altere": 88
+              },
+              {
+                "perdu": 50,
+                "altere": 95
+              },
+              {
+                "perdu": 65,
+                "altere": 95
+              }
+            ]
+          },
+          {
+            "dr": 1,
+            "seuils": [
+              {
+                "perdu": 10,
+                "altere": 20
+              },
+              {
+                "perdu": 20,
+                "altere": 40
+              },
+              {
+                "perdu": 30,
+                "altere": 60
+              },
+              {
+                "perdu": 40,
+                "altere": 80
+              },
+              {
+                "perdu": 50,
+                "altere": 95
+              },
+              {
+                "perdu": 50,
+                "altere": 95
+              }
+            ]
+          },
+          {
+            "dr": 2,
+            "seuils": [
+              {
+                "perdu": 9,
+                "altere": 18
+              },
+              {
+                "perdu": 18,
+                "altere": 36
+              },
+              {
+                "perdu": 27,
+                "altere": 54
+              },
+              {
+                "perdu": 36,
+                "altere": 72
+              },
+              {
+                "perdu": 45,
+                "altere": 90
+              },
+              {
+                "perdu": 50,
+                "altere": 95
+              }
+            ]
+          },
+          {
+            "dr": 3,
+            "seuils": [
+              {
+                "perdu": 8,
+                "altere": 16
+              },
+              {
+                "perdu": 16,
+                "altere": 32
+              },
+              {
+                "perdu": 24,
+                "altere": 48
+              },
+              {
+                "perdu": 32,
+                "altere": 64
+              },
+              {
+                "perdu": 40,
+                "altere": 80
+              },
+              {
+                "perdu": 50,
+                "altere": 95
+              }
+            ]
+          },
+          {
+            "dr": 4,
+            "seuils": [
+              {
+                "perdu": 7,
+                "altere": 14
+              },
+              {
+                "perdu": 13,
+                "altere": 28
+              },
+              {
+                "perdu": 21,
+                "altere": 42
+              },
+              {
+                "perdu": 28,
+                "altere": 56
+              },
+              {
+                "perdu": 35,
+                "altere": 70
+              },
+              {
+                "perdu": 42,
+                "altere": 84
+              }
+            ]
+          },
+          {
+            "dr": 5,
+            "seuils": [
+              {
+                "perdu": 6,
+                "altere": 12
+              },
+              {
+                "perdu": 13,
+                "altere": 24
+              },
+              {
+                "perdu": 18,
+                "altere": 36
+              },
+              {
+                "perdu": 24,
+                "altere": 48
+              },
+              {
+                "perdu": 30,
+                "altere": 60
+              },
+              {
+                "perdu": 36,
+                "altere": 72
+              }
+            ]
+          },
+          {
+            "dr": 6,
+            "seuils": [
+              {
+                "perdu": 5,
+                "altere": 10
+              },
+              {
+                "perdu": 10,
+                "altere": 20
+              },
+              {
+                "perdu": 15,
+                "altere": 30
+              },
+              {
+                "perdu": 20,
+                "altere": 40
+              },
+              {
+                "perdu": 25,
+                "altere": 50
+              },
+              {
+                "perdu": 30,
+                "altere": 60
+              }
+            ]
+          }
+        ]
+      },
+      "sansCuvee": {
+        "dr": 1,
+        "saisons": 1,
+        "voie": "magie"
+      },
+      "deterioration": {
+        "mineure": {
+          "id": "vdm-deterioration-mineure"
+        },
+        "moderee": {
+          "id": "vdm-deterioration-moderee"
+        },
+        "majeure": {
+          "id": "vdm-deterioration-majeure"
+        },
+        "extreme": {
+          "id": "vdm-deterioration-extreme"
+        }
+      },
+      "appliquees": [
+        "cataplasme",
+        "onguent",
+        "onguent-partiel",
+        "enduit"
+      ]
+    }
+  },
+  {
     "id": "recuperation-de-munition-magique",
     "type": "regles",
     "label": "Récupérer une munition magique",
@@ -15376,21 +15756,20 @@
           }
         },
         "degagement": {
-          "voies": [
-            {
-              "skill": {
-                "id": "resistance"
-              },
-              "difficulty": "accessible"
+          "test": {
+            "skill": {
+              "id": "resistance"
             },
-            {
-              "skill": {
-                "id": "savoir",
-                "spec": "geologie"
-              },
-              "difficulty": "accessible"
-            }
-          ],
+            "difficulty": "accessible",
+            "ou": [
+              {
+                "skill": {
+                  "id": "savoir",
+                  "spec": "geologie"
+                }
+              }
+            ]
+          },
           "drCible": 10
         }
       }

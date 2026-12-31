@@ -3,6 +3,8 @@
  * hommes et parfois son lieu, ou déserte ; et ce qu'une compagnie fait d'un chef là où elle se tient : lui parler, lui faire un présent, lui demander
  * des hommes, le débaucher, le promouvoir, le relever. AA 19 l.11 ; AA 09 l.11 ; ADE II 27 l.42
  */
+import { entrepris } from './gardesDuTest';
+import { lieuxParDistance } from './mesureDesRoutes';
 import type { Compagnie, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { IdDeChef, IdDeCompagnie } from './designations';
@@ -85,7 +87,6 @@ import {
 } from './viesDesChefs';
 import { noterLEntente, partiesDe } from './ententes';
 import { designeLeLieu, placeById } from './worldMap';
-import { lieuxParDistance } from './routesDuPlan';
 import { t } from '../i18n';
 
 type EnJeu = Jeu & CatalogueDeLaPartie;
@@ -415,6 +416,6 @@ export const GENRES_D_ETAPE = ['paroleAuChef'] as const;
 export const TABLES = {
   appliers: {
     /** La parole d'une compagnie à un chef. MyEdO/game#7711 */
-    paroleAuChef: (get, set, step) => jugerLaParole(get, set, step),
+    paroleAuChef: entrepris((get, set, step) => jugerLaParole(get, set, step)),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;

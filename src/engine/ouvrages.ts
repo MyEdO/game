@@ -56,7 +56,7 @@ export function coteDeLaRune(o: OuvrageDeRune, id: string, cat: Catalogue): { dr
 /** Les ouvrages de `h` que `def` poursuit : ceux qu'elle a engagés ; de l'Artisanat, tout objet du catalogue dont le Plan
  *  n'est plus en cours. LDB 23 l.100 ; CRB 048 l.169 */
 export const ouvragesPoursuivis = (h: { ouvrages?: readonly OuvrageEnCours[] }, def: Pick<ActivityDef, 'id' | 'ouvrage'>): OuvrageEnCours[] =>
-  (h.ouvrages ?? []).filter((o) => (fabriqueDuCatalogue(def) ? o.objet !== undefined : o.activite === def.id));
+  (h.ouvrages ?? []).filter((o) => (fabriqueDuCatalogue(def) ? o.objet !== undefined && !o.objet.brassage : o.activite === def.id));
 
 /** Les options `choix` d'un ouvrage `o`, par groupe, dans l'ordre de la donnée ; un groupe à choix unique que rien ne choisit
  *  prend sa première valeur `ouverte`. */

@@ -39210,6 +39210,7 @@
             "spec": "bagarre"
            },
            "noSupport": true,
+           "subi": true,
            "opposed": {
             "attacker": "capacite-de-combat",
             "attackerSkill": {

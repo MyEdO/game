@@ -216,7 +216,7 @@ describe('lecture au grimoire — NI doublé dans le flux', () => {
   });
   const RUBRIQUES: NonNullable<Sort['ritual']> = { type: 'Domaine de la Nécromancie', domains: ['necromancie'], xp: 200, components: '', conditions: '', sacrifices: '', consequences: '' };
   const RITUEL_REDUIT = rituel('rituel-reduit-de-test', { cn: 50, ritual: { ...RUBRIQUES, reduced: { cn: 25, xp: 100, domains: ['necromancie'] } } });
-  const RITUEL_SANS_NI = rituel('rituel-sans-ni-de-test', { cn: null, ritual: { ...RUBRIQUES, cnFrom: 'Force Mentale du cobaye' } });
+  const RITUEL_SANS_NI = rituel('rituel-sans-ni-de-test', { cn: null, ritual: RUBRIQUES });
   /** Le catalogue du banc et les deux Rituels de fixture. */
   const avecDesRituels = (): Catalogue => {
     const livre = livreDe(banc.getState().catalogue);

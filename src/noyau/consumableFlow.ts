@@ -37,6 +37,7 @@ import {
   type UsageVise,
   usagePermanent,
 } from '../engine/consumables';
+import { deteriorationDe } from '../engine/deterioration';
 import type { OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { decharger } from '../engine/recharge';
 import type { Applique } from '../engine/faits';
@@ -62,6 +63,7 @@ import type { IssueDeTest } from '../engine/issueDeTest';
 import { doseDe, drinkerCtx, sourceDeLUsage, type EtatDeConsommation } from './verdictDeConsommation';
 import type { Cloture } from './pendings/cloture';
 import type { FragmentDeTables } from './tablesPosees';
+import { deSansFenetre } from './testSansFenetre';
 import { garanti } from '../lib/garanti';
 import { valeurLiee } from '../engine/formule';
 import { porteurParId } from './monde/combatants';
@@ -172,6 +174,10 @@ const payerLeCaprice = (get: Get, set: SetFn, porteur: Combatant): void =>
  *  consigne, puis ce que son usage déclenche joue (`utiliserLObjetPorte`). Rend ce que le porteur perd et les suites de
  *  l'usage. LDB 72 l.22-30 ; ADE II 21 l.162, l.463-466 ; ZI 47 l.27-30 */
 export function payerLUsage(get: Get, set: SetFn, hero: Combatant, item: ItemInstance, vise?: UsageVise, sort?: string): { perdu: Applique; suites: EntreeDuJournal[] } {
+  if (item.sortRetenu) { // VDM 77 l.28
+    delete item.sortRetenu;
+    return { perdu: [], suites: [] };
+  }
   const s = get();
   const resoudre = objetDuNarratif(s.campaignNarratif, catalogueDu(s));
   const perdu: Applique = [];
@@ -211,15 +217,18 @@ export function runConsumable(
   const test = soin && usage && testDeSoinDe(usage);
   const flow = test ? (soin.reussi ? test.reussite : test.echec) : usage;
   if (!flow) return;
+  const source = sourceDeLUsage(item, vise, get().catalogue);
+  const gatee = impose ? undefined : deteriorationDe(item, vise, { buveur: hero, maintenant: get().gameTime, lancer: deSansFenetre, cat: get().catalogue });
+  const suites = gatee?.suites.length ? { suites: gatee.suites } : {};
+  if (gatee?.effetVoulu === 'perdu') { jouerLesSuites(get, set, { heroId: hero.id, ...suites, ...(source ? { source } : {}) }); return; }
   // DPG 21 l.127
   if (estUnVerre(spellEffectOps(flow))) for (const l of fireBoisson(get, hero)) get().ecrireAuJournal(l);
   const vu = usageDeLObjet(item, objetDuNarratif(get().campaignNarratif, get().catalogue), get().catalogue, vise);
   const compte = usageCompteDe(get(), item, vise);
   const duree = compte && usagePermanent(hero, compte.cle, compte.fiche) ? undefined : dureeDeLUsage(vu?.usage ?? item);
-  const source = sourceDeLUsage(item, vise, get().catalogue);
   const lie = lierLaSuite(get, set, {
     verbe: 'jouerLUsage', heroId: hero.id, flow, ...(duree === undefined ? {} : { duree: { tire: DUREE_DE_L_USAGE, de: duree } }), label: item.label,
-    ...(source ? { source } : {}), ...(soin ? { issue: soin } : {}),
+    ...(source ? { source } : {}), ...(soin ? { issue: soin } : {}), ...suites,
   });
   if (lie !== MAIN_RENDUE) jouerLUsage(get, set, lie);
 }
@@ -229,12 +238,24 @@ const DUREE_DE_L_USAGE = 'duree-de-l-usage';
 
 /** Joue l'usage `c` une fois sa durée liée : elle court de cet instant ; l'objet dont il use l'affronte ensuite
  *  (`affronterLObjetUtilise`). LDB 71 l.20-35 ; LDB 72 l.22-30 ; ADE II 08 l.168 */
-function jouerLUsage(get: Get, set: SetFn, { heroId, flow, duree, label, source, issue }: Extract<Cloture, { verbe: 'jouerLUsage' }>): void {
+function jouerLUsage(get: Get, set: SetFn, { heroId, flow, duree, label, source, issue, suites }: Extract<Cloture, { verbe: 'jouerLUsage' }>): void {
   const porteur = garanti(porteurParId(get(), heroId), heroId, 'porteur de l’usage');
   const avant = comptePorteursDeSuite(get());
   jouerSurSonPorteur(get, set, porteur, flow, { untilTime: duree === undefined ? undefined : get().gameTime + valeurLiee(duree, porteur), label, source, ...(issue ? { issue } : {}) });
-  if (source?.kind !== 'objet') return;
-  cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'affronterLObjetUtilise', heroId, objet: source.id }]);
+  jouerLesSuites(get, set, { heroId, ...(suites ? { suites } : {}), ...(source ? { source } : {}) }, avant);
+}
+
+/** Joue ce que la potion détériorée fait de plus à `heroId` : une suite après l'autre, une fois rendue la main qu'un Test ouvert
+ *  depuis `avant` tient (`comptePorteursDeSuite`) ; celle à venir se programme, et l'objet s'affronte à la fin (`affronterLObjetUtilise`). VDM 75 l.60, l.84 ; ADE II 08 l.168 */
+function jouerLesSuites(get: Get, set: SetFn, { heroId, suites = [], source }: Pick<Extract<Cloture, { verbe: 'jouerLUsage' }>, 'heroId' | 'suites' | 'source'>, avant = comptePorteursDeSuite(get())): void {
+  const [suite, ...reste] = suites.filter((x) => x.apres === undefined);
+  const { gameTime } = get();
+  const plusTard = suites.flatMap(({ apres, flow, label }) => (apres === undefined ? [] : [{ executeAt: gameTime + apres, flow: bakeConsumableFlow(flow, heroId, undefined, label, source) }]));
+  if (plusTard.length) set((s) => ({ scheduledEffects: [...s.scheduledEffects, ...plusTard] }));
+  const apres: Cloture[] = suite
+    ? [{ verbe: 'jouerLUsage', heroId, flow: suite.flow, label: suite.label, ...(source ? { source } : {}), ...(reste.length ? { suites: reste } : {}) }]
+    : source?.kind === 'objet' ? [{ verbe: 'affronterLObjetUtilise', heroId, objet: source.id }] : [];
+  if (apres.length) cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, apres);
 }
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */

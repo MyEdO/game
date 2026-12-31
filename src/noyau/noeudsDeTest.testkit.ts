@@ -1,3 +1,4 @@
+import { lierLesTirages, tiragesDuFlow } from '../engine/tiragesDeFlow';
 import { auxDes, maladieAuxDes, tickDisease } from '../engine/maladie.testkit';
 /**
  * TOUS les nœuds Flow `kind:'test'` de la base app-owned (`src/data/*.json`), scannés sur la DONNÉE
@@ -28,7 +29,6 @@ import type { Combatant, EffectSource, EffectSourceKind } from '../engine/types'
 import { dayIndex, dureeEnJours, MINUTES_PER_DAY } from '../engine/clock';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { isFlowNode, type FlowTest } from '../engine/flowCore';
-import { lierLesTirages, tiragesDuFlow } from '../engine/marcheDuFlux';
 import type { Get } from './flowTypes';
 import type { Jeu } from './etat';
 import { avecLaPosition } from './compagnies';

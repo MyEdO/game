@@ -583,11 +583,11 @@ const traverseeDeScene = ({ onCross, crossTest }: SceneEffectZone): Flow | undef
   return crossTest ? { kind: 'test', test: crossTest, reussite: EMPTY_FLOW, echec: effet ?? EMPTY_FLOW } : effet;
 };
 
-/** La barrière d'une zone de scène, ses ops de réussite en Flow. VDM 27 l.122-129 */
+/** La barrière d'une zone de scène, ses ops de réussite et d'échec en Flows. VDM 27 l.122-129 */
 const barriereDeLaScene = ({ barriere }: SceneEffectZone): BattleZone['barriere'] => {
   if (!barriere) return undefined;
-  const { reussite, ...bord } = barriere;
-  return { ...bord, ...(reussite ? { reussite: surLOccupant(reussite) } : {}) };
+  const { reussite, echec, ...bord } = barriere;
+  return { ...bord, ...(reussite ? { reussite: surLOccupant(reussite) } : {}), ...(echec ? { echec: surLOccupant(echec) } : {}) };
 };
 
 /** Convertit les zones d'effet AUTHORÉES d'une scène en `BattleZone` PERMANENTES (semées dans
@@ -683,8 +683,8 @@ export function bordFranchi(z: Pick<BattleZone, 'tiles'>, corps: CorpsDeZone, tr
   return i < 0 ? undefined : i;
 }
 
-/** Le Test qu'un pas de `trajet` (départ compris) doit à la barrière de `z` : son Flow, à la réussite `barriere.reussite`, et
- *  l'indice du point où l'échec arrête `mover`, le dernier avant le bord. VDM 27 l.122-129 ; LDB 42 l.116 ; VDM 33 l.63 */
+/** Le Test qu'un pas de `trajet` (départ compris) doit à la barrière de `z` : son Flow, à la réussite `barriere.reussite` et à l'échec `barriere.echec`, et
+ *  l'indice du point où l'échec arrête `mover`, le dernier avant le bord. VDM 27 l.122-129 ; LDB 42 l.116 ; VDM 33 l.63 ; VDM 12 l.219-223 */
 export function barriereFranchie(
   z: BattleZone, mover: Combatant, trajet: readonly Pt[], caster: Combatant | undefined, scene: Scene | null, cat: Catalogue, corps: CorpsDeZone = mover,
 ): { prise: PriseDeZone; arret: number } | null {
@@ -692,7 +692,7 @@ export function barriereFranchie(
   if (!barriere?.test || mover.dead || isOutOfAction(mover, cat) || zoneSansEffetSur(z, mover, cat) || !barriereConcerne(z, mover, caster, cat)) return null;
   const pas = bordFranchi(z, corps, trajet, barriere.deuxSens ? undefined : 'entree', scene, cat);
   if (pas === undefined) return null;
-  const flow: Flow = { kind: 'test', test: barriere.test, reussite: barriere.reussite ?? EMPTY_FLOW, echec: EMPTY_FLOW };
+  const flow: Flow = { kind: 'test', test: barriere.test, reussite: barriere.reussite ?? EMPTY_FLOW, echec: barriere.echec ?? EMPTY_FLOW };
   return { arret: pas - 1, prise: { zone: z, cible: mover, ...(caster ? { caster } : {}), flow, ctx: ctxDuPoseur(z, mover, [mover], cat) } };
 }
 

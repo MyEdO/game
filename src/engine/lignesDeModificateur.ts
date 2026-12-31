@@ -48,6 +48,8 @@ export type EffectSourceKind =
   | 'aleaDeBataille' | 'chansonDeMarin'
   // Ce qu'un plan de carrière donne à l'engagement (`aLEngagement`). MyEdO/game#5215
   | 'planDeCarriere'
+  // Une rangée à `id` d'une table d'effets, gardée par son porteur (`rollTable.memoriser`). VDM 10 l.239
+  | 'rangee'
   // Une RANGÉE tirée d'une table d'Incantation Imparfaite ou de Colère des dieux (`miscastRowSource`). LDB 46 ; LDB 40
   | 'imparfaite'
   // Une RANGÉE tirée d'une table d'effets (`sourceDeRangee`). MyEdO/game#6851

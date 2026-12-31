@@ -1,4 +1,5 @@
 /** Ce que la fenêtre d'un flux offre ou ferme sur un slot. */
+import { bonusAuChoixDuJet } from '../../engine/lecture';
 import type { JetARejeter, JeuLu, PendingBase, RollFlowSpec } from './contrat';
 import type { Jeu } from '../etat';
 import type { FermetureDuJet } from '../../engine/raisonsDuRefus';
@@ -55,7 +56,6 @@ import { chanceInterdite } from '../../engine/skills';
 import { chanceDisponible } from '../reserveCommune';
 import { acteursEnJeu } from '../monde/combatants';
 import { levierSansMalus, subitUnMalus } from '../usagesDeSeanceDuJet';
-import { modificateurAuChoix } from '../../engine/porteeDUnTest';
 import { type SourceDUsage, changeLIssue, issuesOffertes } from '../../engine/issueDeSeance';
 import { tableTotale } from '../../lib/tableTotale';
 import { VERBES_DE_JET } from '../flowVerbs';
@@ -161,7 +161,7 @@ export const fermetureDuModificateur = <P extends PendingBase, Slot extends Pend
   if (!actor) return 'sansActeur';
   if (slot.modificateurJoue) return 'dejaPris';
   const jet = jetDuDe(spec, s, slot, actor, p);
-  if (!jet || !modificateurAuChoix(actor, jet, catalogueDu(s))) return 'nonOffert';
+  if (!jet || !bonusAuChoixDuJet(actor, jet, !!s.battle, catalogueDu(s))) return 'nonOffert';
   if (spec.jetImpose?.(slot)) return 'jetImpose';
   return spec.rolled(slot, s) ? 'jetLance' : null;
 };

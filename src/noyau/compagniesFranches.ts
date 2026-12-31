@@ -2,6 +2,7 @@
  * LOUER UNE COMPAGNIE FRANCHE, ET LA MENER (MyEdO/game#7860) : la compagnie d'un joueur l'engage avec son capitaine et ses hommes ; le groupe qu'elle emploie en prend
  * la tête, son capitaine mort ou défié ; et ce que ses contrats deviennent à la clôture du tour, l'ordinateur engageant à son tour. AA 19 l.11, AA 21 l.5 ; AU2 55 l.83
  */
+import { lieuxParDistance } from './mesureDesRoutes';
 import type { Compagnie, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { IdDeCompagnie } from './designations';
@@ -46,7 +47,6 @@ import {
 import { refuserGeste } from './refusVisible';
 import { monoStep, openSequence } from './rollSeam';
 import { chefDeLaCompagnie, factionDuPoste } from './viesDesChefs';
-import { lieuxParDistance } from './routesDuPlan';
 import { t } from '../i18n';
 
 type EnJeu = Jeu & CatalogueDeLaPartie;
@@ -126,7 +126,7 @@ export function epreuveDuDefi(s: EnJeu, id: IdDeCompagnie) {
   const capitaine = garanti(chefDeLaCompagnie(compagnieParId(s, id)!), id, 'capitaine défié');
   return [siensDebout(s, id), [capitaine]].map((membres, i) => garanti(monoStep({
     id: `defi-${id}-${i}`, kind: DEFIER, label: dataLabel(i === 0 ? compagnieParId(s, s.compagnieDuGroupe)!.label : nomDe(capitaine)), difficulty,
-    stake: derivedStake(REGLE_DES_FRANCHES, s.catalogue), test: { skill }, groupe: { membres }, meta: { compagnies: [id], ...(i === 0 ? { differeLaSuite: true } : {}) },
+    stake: derivedStake(REGLE_DES_FRANCHES, s.catalogue), test: { skill }, groupe: { membres }, meta: { compagnies: [id], ...(i === 0 ? { differeLaSuite: true } : { subi: true }) },
   }, s.catalogue), id, 'Test du défi'));
 }
 

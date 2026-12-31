@@ -2,7 +2,15 @@ import { describe, it, expect } from 'vitest';
 import activitesDuCatalogue from '../data/activities.json';
 import { schema as activitesSchema } from '../data/schemas/defs/regles/activities';
 import { versDisque } from '../data/schemas/grammaire/prose';
-import { activityById, activitiesFor, matchBattleOutcomes, battleOutcomeAmount, battleCondMet, voiesCombinees, type BattleResolution } from './activities';
+import {
+  activityById,
+  activitiesFor,
+  matchBattleOutcomes,
+  battleOutcomeAmount,
+  battleCondMet,
+  type BattleResolution,
+  testCombine,
+} from './activities';
 import { testsDeLActivite, type ActivityDef } from './equipageDEtape';
 import { issueDeTest } from './issueDeTest';
 import { issue } from './tests.testkit';
@@ -59,8 +67,8 @@ describe('Activités de préparation de bataille (ADE II 28 l.23-54) — donnée
 
   it('Infiltration (ADE II 28 l.19) : combiné Discrétion+Perception, ou Divertissement (Interprétation)+Perception, requiert la Planification ; Succès = +20 à la Planification', () => {
     const inf = activityById('infiltration')!;
-    expect(inf.combined).toBe(true);
-    expect(voiesCombinees(testsDeLActivite(inf)).map((voie) => voie.map(({ skill }) => skill))).toEqual([[{ id: 'discretion' }, { id: 'perception' }], [{ id: 'divertissement', spec: 'interpretation' }, { id: 'perception' }]]);
+    expect(testsDeLActivite(inf)).toEqual([{ skill: { id: 'discretion' } }, { skill: { id: 'divertissement', spec: 'interpretation' } }]);
+    expect(testCombine(inf)).toEqual({ test: { skill: { id: 'perception' } }, difficulty: 'intermediaire' });
     expect(inf.requires).toEqual(['planned']);
     // RAW ADE II 28 l.19 : « En cas de Succès, le Personnage obtient un bonus de +20 à l'Activité Planification. »
     expect(matchBattleOutcomes(inf, testRes(true, 1)).flatMap((b) => b.battle!)).toEqual([{ target: 'planningBonus', echelle: 'fixed', amount: 20 }]);
@@ -68,8 +76,7 @@ describe('Activités de préparation de bataille (ADE II 28 l.23-54) — donnée
 
   it('Repérage (ADE II 28 l.44-46) : combiné Chevaucher+Perception, octroie scouted ; Succès +10 à la Planification', () => {
     const rep = activityById('reperage')!;
-    expect(rep.combined).toBe(true);
-    expect(testsDeLActivite(rep)).toEqual([{ skill: { id: 'chevaucher' } }, { skill: { id: 'perception' } }]);
+    expect([testsDeLActivite(rep), testCombine(rep)?.test]).toEqual([[{ skill: { id: 'chevaucher' } }], { skill: { id: 'perception' } }]);
     expect(rep.grantsFlag).toBe('scouted');
     expect(matchBattleOutcomes(rep, testRes(true, 1)).flatMap((b) => b.battle!)).toEqual([{ target: 'planningBonus', echelle: 'fixed', amount: 10 }]);
   });
@@ -83,7 +90,7 @@ describe('Activités de préparation de bataille (ADE II 28 l.23-54) — donnée
 
   it('Rassembler des forces (ADE II 28 l.38-40) : +5 (Succès) / +10 (Stupéfiant) / −10 (Éch. Stupéfiant) de départ allié', () => {
     const ras = activityById('rassembler-des-forces')!;
-    expect(ras.tests!.map((o) => o.skill?.id)).toEqual(['commandement', 'charme', 'intimidation']);
+    expect(testsDeLActivite(ras).map(({ skill }) => skill?.id)).toEqual(['commandement', 'charme', 'intimidation']);
     expect(matchBattleOutcomes(ras, testRes(true, 2)).flatMap((b) => b.battle!)).toEqual([{ side: 'allie', target: 'startMight', echelle: 'fixed', amount: 5 }]);
     expect(matchBattleOutcomes(ras, testRes(true, 6)).flatMap((b) => b.battle!)).toEqual([{ side: 'allie', target: 'startMight', echelle: 'fixed', amount: 10 }]);
     // Échec Stupéfiant (DR ≤ −6) : −10 (mutinerie/désertion, ADE II 28 l.40).
@@ -196,7 +203,7 @@ describe('Scènes cinématiques de bataille (ADE II 29 l.28-116) — données RA
   it('Rassemblement (ADE II 29 l.13) : sceneKind rally, Test de Résistance — sa résolution passe par le genre de Scène', () => {
     const r = activityById('rassemblement')!;
     expect(r.sceneKind).toBe('rally');
-    expect(r.tests).toEqual([{ skill: { id: 'resistance' }, difficulty: 'intermediaire' }]);
+    expect(r.test).toEqual({ skill: { id: 'resistance' }, difficulty: 'intermediaire' });
     // Son étape `bataille-rassemblement` (`massBattleFlow.TABLES`) le résout : aucune bande d'issue, aucun résolveur.
     expect(r.issues ?? []).toEqual([]);
     expect(r.resolver).toBeUndefined();

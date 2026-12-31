@@ -130,7 +130,7 @@ export function lignesDeContractionDuTemps(w: Weather | undefined, cat: Catalogu
 /** Le temps `w` pénalise-t-il à la minute `gameTime` (`creneau`) ? Lustria 83 l.48 */
 export function tempsPenalise(w: Weather, gameTime: number, cat: Catalogue): boolean {
   const { creneau } = degreDuCiel('temps', w, cat);
-  return !creneau || dansLeCreneau(gameTime, creneau);
+  return !creneau || dansLeCreneau(gameTime, creneau, cat);
 }
 
 /** EDOC 052 l.35 */

@@ -1,16 +1,16 @@
 /** Ce que l’automate mesure sans juger : mitigation, issues, durées. */
+import { lierLesTirages, passagesDuFlow } from '../../engine/tiragesDeFlow';
 import { isEngin } from '../../engine/structures';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { fabriqueLocale } from '../../engine/fabriqueDId';
 import { Combatant, Weapon, sommeDesModificateursDR, type HitLocation, type EffectSource, DIFFICULTE_PAR_DEFAUT } from '../../engine/types';
-import { bonus, effectiveChar } from '../../engine/characteristics';
 import { armourPhysiqueAt, bypassedAP, type ArmourBypass } from '../../engine/armourBypass';
 import { castInfo } from '../../engine/canauxDeMagie';
-import { castLandProbability, degatsDuProjectile, sortDuProjectile } from '../../engine/testDeMagie';
+import { castLandProbability, degatsDuProjectile, sortDuProjectile, sourceDesDegatsDuSort } from '../../engine/testDeMagie';
 import { focalisationTestee, missileDamage, toucheParLIncantation } from '../../engine/magic';
-import { bonusDeMiracle, estUnMiracle } from '../../engine/mitigation';
+import { bonusDeMiracle, estUnMiracle, bonusContreLesDegats, type SourceDeDegats } from '../../engine/mitigation';
 import { overcastSourceOf } from '../../engine/overcast';
 import { formulaExpectation, type Formula } from '../../engine/ops/formules';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
@@ -23,7 +23,7 @@ import { totalDuDe, type DiceSpec } from '../../engine/dice';
 import { groupMatch, groupesDe } from '../../engine/groups';
 import { EMPTY_FLOW, flowPorteUneOp, spellOps, type Flow, walkFlow, type TriggeredEffect } from '../../engine/flowCore';
 import { evalCondition, type ConditionCtx } from '../../engine/conditionsDuFlux';
-import { reecrireFlow, lierLesTirages, passagesDuFlow } from '../../engine/marcheDuFlux';
+import { reecrireFlow } from '../../engine/marcheDuFlux';
 import { GENERIC_DUMMY } from '../../engine/polariteDesOps';
 import { combatConditionCtx, projectileFrappe } from '../combat/flowEval';
 import type { faitsDuLieu } from '../faitsDuLieu';
@@ -172,7 +172,7 @@ function frappeDuProjectile(caster: Combatant, target: Combatant | null, spell: 
   const md = toucheParLIncantation(spell) ? missileDamage(spell, caster, cat, target ?? undefined) : null;
   if (!md || (target && !projectileFrappe(caster, spell, target, undefined, cat))) return 0;
   let dmg = degatsMoyensDuSort(caster, spell, md.damage, cat) + slBonus(drs, spell.damageParDR);
-  if (target) dmg -= (md.ignoreBE ? 0 : finite(bonus(effectiveChar(target, 'endurance', cat)), 0)) + mitigationDuCorps(target, md.bypass, cat);
+  if (target) dmg -= (md.ignoreBE ? 0 : finite(bonusContreLesDegats(target, cat, sourceDesDegatsDuSort(caster, spell, cat)), 0)) + mitigationDuCorps(target, md.bypass, cat);
   return Math.max(1, dmg) + plusDeMiracle(caster, target, spell, 'blessuresDeMiracle', cat);
 }
 
@@ -196,8 +196,9 @@ export function damageOpOutput(op: GameOp, caster: Combatant, target: Combatant 
     if (op.projectile) return sort ? frappeDuProjectile(caster, target, sortDuProjectile(sort, op, dmg), cat, drs) : 0;
     const deMiracle = dmg > 0 && !miracleCompte;
     if (deMiracle) dmg += plusDeMiracle(caster, target, sort, 'degatsDeMiracle', cat);
+    const source: SourceDeDegats = sort ? sourceDesDegatsDuSort(caster, sort, cat) : { types: [], magique: false, provenance: 'autre' };
     // `wounds` d'`applyOps` (`engine/ops/blessures.ts`) IGNORE BE+PA par DÉFAUT — on ne déduit que si explicitement `false`.
-    if (target) dmg -= (op.ignoreTB === false ? finite(bonus(effectiveChar(target, 'endurance', cat)), 0) : 0) + (op.ignoreAP === false || op.bypassArmour ? mitigationDuCorps(target, op.bypassArmour, cat) : 0);
+    if (target) dmg -= (op.ignoreTB === false ? finite(bonusContreLesDegats(target, cat, { ...source, types: [...source.types, ...(op.typeDeDegats ? [op.typeDeDegats.id] : [])] }), 0) : 0) + (op.ignoreAP === false || op.bypassArmour ? mitigationDuCorps(target, op.bypassArmour, cat) : 0);
     dmg = Math.max(op.min ?? 0, dmg);
     return dmg > 0 && deMiracle ? dmg + plusDeMiracle(caster, target, sort, 'blessuresDeMiracle', cat) : dmg;
   }

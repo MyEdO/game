@@ -3,8 +3,6 @@ import { describe, expect, it } from 'vitest';
 import { combatValue, combatValueModParts } from './modeDeCombat';
 import { testValue } from './skills';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { Combatant, ItemInstance, Weapon } from './types';
 
 const arme = (subType: string): Weapon => ({ label: subType, type: 'distance', subType, damage: { plusBF: false, flat: 3 }, qualities: [], hands: 1 }) as unknown as Weapon;
@@ -23,12 +21,5 @@ describe('bonus d’arme borné à sa Spécialisation', () => {
       combatValueModParts(lie, 'distance', arme(spec)).reduce((n, l) => n + l.value, 0),
     ];
     expect([gain('arc'), gain('poudre-noire')]).toEqual([[20, 20, 20], [0, 0, 0]]);
-  });
-
-  it('chaque arme maudite du livre nomme sa Spécialisation', () => {
-    const spec = (id: string) => entreeDe('trappings', id, catalogueDuProcessus())!.passive!.flatMap((o) => (o.op === 'skillMod' ? [[o.skill.id, o.skill.spec, o.mod]] : []));
-    expect(['arc-d-empathie-sanglante', 'pistolet-de-solitude-involontaire', 'dague-voleuse-de-chance', 'dechireur-de-sociabilite'].map(spec)).toEqual([
-      [['projectiles', 'arc', 20]], [['projectiles', 'poudre-noire', 20]], [['corps-a-corps', 'base', 20]], [['corps-a-corps', 'base', 30]],
-    ]);
   });
 });

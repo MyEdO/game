@@ -396,7 +396,8 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
   const forme = pc.zone ? formeDuLancer(s, pc, sort, lanceur, cat) : null;
   const zoneAPoser = zoneNonPosee(pc) && ancreDeLaZdE(sort) === 'point';
   const jet = res ? { roll: res.roll, target: res.target, sl: res.sl, success: evaluateTest(res.roll, cibleBrute(res)).success } : null;
-  const apercu = castInfo(sort).sansTest ? null : previewCast(s, pc, lanceur, cible, sort, jet, cat);
+  // Un jet que sa garde fait manquer ne se lit plus (`gardesDuTest.manqueePar`). VDM 75 l.211
+  const apercu = castInfo(sort).sansTest || res?.sansTest ? null : previewCast(s, pc, lanceur, cible, sort, jet, cat);
   const auLancement = choixDuLancement(sortARegler(pc, cat)?.effects);
   const formes = formesEnAttente(s);
   const optionsDeCibles = choixDeCiblesEnAttente(s);

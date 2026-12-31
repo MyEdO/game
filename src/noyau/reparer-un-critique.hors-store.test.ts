@@ -2,6 +2,7 @@
  * Un Critique de navire se répare par la ligne de sa rangée, en route, à la halte et en bataille, et joue ce qu'il décrit : la barre
  * se brise, le mât cède, l'ancre se prend, la cargaison part. MDG 70 l.3-112 ; MDG 73 l.55-67 ; MSRC 29 l.27-61, MSRC 30 l.3-13
  */
+import { franchirLesEtapesSansSiege } from './piloteDeCascade';
 import { emplacementsDuGroupe } from './monde/acteurDeScene';
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -46,6 +47,7 @@ import { navireVise } from './navireOps';
 import { avitaillerLeNavire } from './portFlow';
 import { ouvrirLEtape } from './rollSeam';
 import { applyShipManeuver } from './shipManeuver';
+import { programmerUnDocument } from './documentProgramme.testkit';
 import type { CampaignVessel } from './etat';
 import type { Scene } from './monde/scene';
 import type { MapRoute, WorldMap } from './worldMap';
@@ -164,6 +166,16 @@ describe('réparer à l’heure (MDG 70 l.41 ; MDG 73 l.61)', () => {
     expect(reparer('vergue-brisee')).toBe(heures('vergue-brisee') * 60);
     expect([heures('vergue-brisee'), criticals(), refusDuDepartEnMer(get, 'maritime')]).toEqual([9, [], null]);
     expect(journal().some((e) => e.sorte === 'geste' && e.geste.verbe === 'remettreEnEtat')).toBe(true);
+  });
+
+  it('le document que ces heures ouvrent retient la réparation jusqu’à sa fermeture (#4987)', () => {
+    ouvrir('escale', { criticals: ['vergue-brisee'] }, CHARPENTIERS);
+    programmerUnDocument(banc, 60);
+    expect(reparer('vergue-brisee')).toBe(heures('vergue-brisee') * 60);
+    expect([!!get().document, criticals()]).toEqual([true, ['vergue-brisee']]);
+    get().fenetreFermer('document');
+    franchirLesEtapesSansSiege(get, banc.setState);
+    expect([criticals(), get().pendingCascade]).toEqual([[], null]);
   });
 
   it.each<[string, Combatant[], string]>([

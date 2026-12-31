@@ -183,7 +183,7 @@ describe('la mort héroïque', () => {
     expect(parserSousCatalogue(triggeredEffectSchema, declenche, CAT).success).toBe(true);
     for (const effet of [declenche, nomme]) expect(parserSousCatalogue(effetDeclencheHorsSourcesSchema, effet, CAT).success).toBe(false);
     for (const trigger of DECLENCHEURS_HORS_COMBAT) {
-      const periode = trigger === 'onHorloge' ? { tousLes: { jours: 1 } } : {};
+      const periode = trigger === 'onHorloge' ? { tousLes: { jours: 1 } } : trigger === 'onAvantDEntrer' ? { entree: 'batiment' } : {};
       expect(parserSousCatalogue(triggeredEffectSchema, { ...nomme, trigger, ...periode }, CAT).success, trigger).toBe(false);
       expect(parserSousCatalogue(triggeredEffectSchema, { ...nomme, trigger, ...periode, flow: { kind: 'effet', effet: { ...nomme.flow.effet, on: 'target' } } }, CAT).success, trigger).toBe(true);
     }

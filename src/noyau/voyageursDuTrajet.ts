@@ -29,6 +29,7 @@ import { compagnieDeLaPlace, compagnieDeLaPossession, effectifDesVoyageurs, plac
 import { testConcerneLaCible } from './cibleDesignee';
 import { cleDeMaladieDeVoyage } from './expositionAMaladie';
 import { ouEnChemin, terrainDuSite, dureeEnEtapes } from './milieuxDeLaCarte';
+import { kmDeLaRoute } from './mesureDesRoutes';
 import {
   etapeResumee,
   profilDeVoyageDeLaRoute,
@@ -62,7 +63,7 @@ export function trajetDEtape(s: Pick<EtatObserve, 'travelPlan' | 'tourDeCampagne
   if (voyageurs === 'groupe') return s.travelPlan ?? undefined;
   const tr = s.tourDeCampagne?.trajets[voyageurs.compagnie];
   const route = tr && s.worldMap?.routes.find((r) => r.id === tr.route);
-  return tr && route ? { ...tr, routeId: tr.route, km: route.km } : undefined;
+  return tr && route ? { ...tr, routeId: tr.route, km: kmDeLaRoute(s.worldMap, route) } : undefined;
 }
 
 /** La Difficulté du Test de récupération de qui dort dehors, après les issues `results` de l'Étape : celle d'une Activité qui

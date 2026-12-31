@@ -1,5 +1,6 @@
 /** Ce qui tombe du ciel : l'impact d'un tir indirect ou d'un objet lâché. */
 
+import { voiesDuTestAuChoix } from '../../engine/voiesDuTest';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { Pt } from '../monde/path';
 import type { FaitAccompli, LaissezPasser } from '../../engine/actesReconnus';
@@ -37,7 +38,7 @@ import type { BuiltCascadeStep } from '../stepBrand';
 import { garanti } from '../../lib/garanti';
 import { isOutOfAction } from '../../engine/poseDesEtats';
 import { choiceStep, idDansLaSequence, monoStep } from '../rollSeam';
-import { type Combatant, DIFFICULTE_PAR_DEFAUT } from '../../engine/types';
+import { type Combatant } from '../../engine/types';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import type { CascadeStep } from '../pendings/cascade';
 import type { Suite } from '../pendings/cloture';
@@ -102,7 +103,7 @@ export function impactsDus(get: Get, set: SetFn): BuiltCascadeStep[] {
     const step = caster && !isOutOfAction(caster, cat) ? monoStep({
       id: `guidageDeLImpact-${zone.id}`, kind: 'guidageDeLImpact', label: dataLabel(spell.label),
       groupe: { membres: [caster] },
-      test: attente.tests.map(({ difficulty = DIFFICULTE_PAR_DEFAUT, duLieu: _, ...test }) => ({ test, difficulty })), difficulty: DIFFICULTE_PAR_DEFAUT,
+      test: voiesDuTestAuChoix(attente.test), difficulty: attente.test.difficulty,
       stake: stakeRef('flux', 'impact-differe-test', undefined, cat),
       meta: { source: { kind: 'sort', id: spell.id }, zoneDImpact: zone.id },
     }, cat) : undefined;

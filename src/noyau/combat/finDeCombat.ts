@@ -1,3 +1,4 @@
+import { sortsDesEtatsDe } from '../../engine/actorView';
 import { herosALEmplacement } from '../monde/acteurDeScene';
 import { balayerLesNavires } from './renforts';
 import { retirerLePoste } from '../../engine/items/lacher';
@@ -47,7 +48,7 @@ import { rangeeADistance, rangeeDeDispersion } from '../../engine/scatter';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { derivedStake } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { perdreUnHomme } from '../marques';
-import type { Scene, VictoryCondition } from '../monde/scene';
+import type { VictoryCondition } from '../monde/scene';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { mouvementDonne, mountOf, reserveDeCourse, movementRemaining, desengagerLeCouple } from '../mount';
 import { distanceDeCombat } from '../monde/lineOfSight';
@@ -62,7 +63,7 @@ import { peserLesBandes } from '../deroute';
 import { offrirLaPoursuite, poursuivreLesFuyards } from '../poursuiteDuCombat';
 import { balayerLesGrappins } from '../grappins';
 import { moveEnv } from '../monde/combatGeometry';
-import { releaseSeat, releaseUnavailableSeats } from '../monde/seating';
+import { releaseUnavailableSeats } from '../monde/seating';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { drainPendingLog } from '../effets/journal';
 import { jetSurfaced } from '../sieges';
@@ -74,7 +75,7 @@ import { avantLeCoupEnSuspens, destinEnAttente, ouvrirLaFenetreDuDestin } from '
 import { testDeCombatBrut } from '../battement';
 import { resolveManeuver } from '../combatManeuvers';
 import { bornerLaSequenceOuverte } from '../sequenceOuverte';
-import { dropBattleSequences } from '../cascade';
+import { dropBattleSequences, libererLesPnjsHeberges } from '../cascade';
 import { pushMono } from '../rollSeam';
 import { rappelerLesOrphelins } from '../retraitDuJeu';
 import { entreeDeConsequencePerdue } from '../../engine/journal';
@@ -240,10 +241,22 @@ function notifySlain(get: Get, set: SetFn, c: Combatant): { actorId: string; lin
     const tueur = c.deces ? auteurDeLaCause(c.deces) : null;
     if (tueur !== c.misHorsDeCombatPar) crediterLAuteur(get, set, 'mort', c, tueur, parActeur);
     emitCombatEvent('onDeath', { get, set, battle: get().battle, self: c, sink, triggerCtx: { ...auteurEnVictime(get, tueur), cause: sortDeLaCause(c.deces) } });
+    parActeur.push(...rendreAuxAuteurs(get, set, c));
     if (c.summon?.poste) lines.push(...perdreUnHomme(get, set, c.summon.poste.bien, c.summon.poste.id));
     parActeur.push(...eprouverLeLien(get, set, c));
   }
   return parActeur;
+}
+
+/** La mort de `c` vécue par chaque lanceur vivant dont un Sort tient un de ses États (`onMortDUnAffecte`), une fois par État. VDM 55 l.25 */
+function rendreAuxAuteurs(get: Get, set: SetFn, c: Combatant): { actorId: string; lines: EntreeDuJournal[] }[] {
+  return sortsDesEtatsDe(c).flatMap(([conditionName, sorts]) => [...new Set(sorts.map((s) => s.lancer!.parId))].flatMap((id) => {
+    const auteur = porteurParId(get(), id);
+    if (!auteur || auteur.dead || auteur.id === c.id) return [];
+    const lines: EntreeDuJournal[] = [];
+    emitCombatEvent('onMortDUnAffecte', { get, set, battle: get().battle, self: auteur, sink: (entree) => lines.push(entree), triggerCtx: { victim: c, conditionName } });
+    return lines.length ? [{ actorId: auteur.id, lines }] : [];
+  }));
 }
 
 /** Le BALAYAGE UNIQUE des mises hors de combat et des morts (#5347) : `notifySlain` sur chaque acteur en jeu
@@ -301,6 +314,7 @@ export function constaterLesMisesHorsDeCombat(get: Get, set: SetFn): void {
     if (c.dead && gardes[2] !== c.mortNotifiee) mortes.push(c);
   }
   if (touche) set(touchActors(get()));
+  if (mortes.length && !get().battle) libererLesPnjsHeberges(get, set); // LSS 55 l.49
   tenirLesBetesDuNavire(get, set, mortes);
   rappelerLesOrphelins(get, set);
   tenirLesObjetsDuScenario(get, set);
@@ -442,31 +456,7 @@ export function releaseSeatsOfDowned(get: Get, set: SetFn): void {
     return !c || !isOutOfAction(c, get().catalogue);
   });
   if (next !== scene) set({ scene: next });
-}
 
-/**
- * Un combat MET DEBOUT ceux qu'il enrôle : chaque corps devenu combattant quitte la place assise
- * qu'il tenait — le PNJ attablé comme un HÉROS, dont le combattant porte l'id du membre de `party` :
- * son EMPLACEMENT (rang) se déduit de `party`, puisqu'une place de groupe désigne un rang, pas un id
- * (les deux formes d'occupant se lèvent donc pour un même combattant, et il n'y a pas deux coutures).
- * PURE — rend la scène à écrire, que l'appelant fond dans SA propre écriture (l'ouverture de combat
- * en a déjà une), donc AVANT toute capture de mutation ; la SUPPRESSION des corps hors d'action
- * passe, elle, par `removeEntities`, qui renormalise à son tour.
- * Rend la scène d'entrée, même référence, si personne n'était assis.
- */
-export function releaseSeatsOfCombatants<S extends Scene | null>(
-  scene: S,
-  combatants: readonly Pick<Combatant, 'id'>[],
-  party: readonly Pick<Combatant, 'id'>[],
-): S {
-  if (!scene?.seatAssignments) return scene;
-  let next: Scene = scene;
-  for (const c of combatants) {
-    next = releaseSeat(next, { kind: 'entite', entityId: { id: c.id } });
-    const rang = party.findIndex((h) => h.id === c.id) + 1;
-    if (rang) next = releaseSeat(next, { kind: 'groupe', rang });
-  }
-  return next as S;
 }
 
 /** SORTIE À SEUIL (#215) — sweep de `checkBattleOver` pour un objectif `woundsThreshold` : dès qu'une

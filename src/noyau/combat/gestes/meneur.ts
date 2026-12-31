@@ -1,4 +1,5 @@
 /** Les gestes du meneur. */
+import { ceuxQuiEntendent } from '../voixDansLeBruit';
 import type { Get, Set } from '../../flowTypes';
 import type { FabriqueDuNoyau } from '../../machinerieDuNoyau';
 import { activeCombatant } from '../arme';
@@ -54,7 +55,7 @@ export function gestesDuMeneur(get: Get, set: Set) {
       if (duLDB && (battle.acted || !canTakeAction(active, cat))) return;
       const allie = alliesAPorteeDeVoix(get().scene, active, battle.combatants).find((c) => c.id === allieId);
       if (!allie) return;
-      const onSuccess: Flow = duLDB ? cederLeMomentum(get, set, active, [allie], 'transmettre-le-momentum', true) : { kind: 'sequence', etapes: [cederLeMomentum(get, set, active, [allie], 'transmettre-le-momentum'), lierAuChef(allie, active)] };
+      const onSuccess: Flow = !ceuxQuiEntendent(get, active, [allie]).length ? EMPTY_FLOW : duLDB ? cederLeMomentum(get, set, active, [allie], 'transmettre-le-momentum', true) : { kind: 'sequence', etapes: [cederLeMomentum(get, set, active, [allie], 'transmettre-le-momentum'), lierAuChef(allie, active)] };
       if (duLDB) set({ battle: { ...markActed(get, set), action: null } }); // le Test EST l'Action
       journaliser(get, set, [], 'information', { extra: [evDuGeste('information', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'transmettre-le-momentum' } })] });
       openSkillTest(get, set, { skill: { id: 'commandement' }, ...contexteDeBord(battle.combatants, active.id, allie.id, 'equipage'), difficulty: DIFFICULTE_PAR_DEFAUT, label: garanti(entreeDe('actions', 'transmettre-le-momentum', cat), 'transmettre-le-momentum', 'action').label, stake: combatStakeRef('momentum-transmis', undefined, cat) },
@@ -80,7 +81,7 @@ export function gestesDuMeneur(get: Get, set: Set) {
         const libelle = garanti(entreeDe('actions', 'encourager', cat), 'encourager', 'action').label;
         onSuccess = {
           kind: 'sequence',
-          etapes: ordre.map((c, i): Flow => {
+          etapes: ceuxQuiEntendent(get, active, ordre).map((c, i): Flow => {
             const bonus: Flow = { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: c.id, label: libelle, ops: [{ op: 'testMod', amount: BONUS_DE_LENCOURAGEMENT, contexte: 'psych', durationRounds: 2 }] } };
             return i < bsoc ? bonus : { kind: 'si', condition: { kind: 'slThreshold', op: '>=', value: i - bsoc + 1 }, alors: bonus };
           }),
@@ -96,7 +97,7 @@ export function gestesDuMeneur(get: Get, set: Set) {
         // A53 de #6165
         onSuccess = {
           kind: 'sequence',
-          etapes: [allie, ...proches].flatMap((c): Flow[] => {
+          etapes: ceuxQuiEntendent(get, active, [allie, ...proches]).flatMap((c): Flow[] => {
             const value = 1 - retiresAvant;
             const lien = retiresAvant ? { kind: 'si' as const, condition: { kind: 'slThreshold' as const, op: '>=' as const, value: retiresAvant + 1 }, alors: lierAuChef(c, active) } : lierAuChef(c, active);
             retiresAvant += Math.max(1, stacks(c, etat, cat)); // EER 084 l.77-85

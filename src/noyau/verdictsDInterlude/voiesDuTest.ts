@@ -45,6 +45,8 @@ import { activiteDeLEdition } from './accueil';
 import { chantierVise, optionsDuChantier, voieALAtelier } from './ouvrages';
 import type { Chantier } from './ouvrages';
 import { metierDeLOuvrage, modDuSupportVoisin, concoctionEnCours } from './metier';
+import { voiesDuBrassage } from './brassage';
+import { brasse } from '../../engine/brassage';
 import { savoirDeLaMagie } from './specialisations';
 import { contexteDuTravail } from './ouverture';
 import { herosDe } from './etat';
@@ -57,7 +59,7 @@ export function cibleAChoisir(s: EtatDInterlude, h: Combatant, def: ActivityDef,
     || ((armes.length > 0 || artefacts.length > 0 || aEcouler.length > 0 || armures.length > 0) && opts.itemUid === undefined)
     || (sorts.length > 0 && opts.spellId === undefined)
     || (traitsPsy.length > 0 && opts.traitPsy === undefined)
-    || (def.resolver === 'income' && !def.tests?.length && opts.sourceId === undefined && opts.identite === undefined && !voiesDeGain(h, catalogueDu(s)).length);
+    || (def.resolver === 'income' && !def.test && opts.sourceId === undefined && opts.identite === undefined && !voiesDeGain(h, catalogueDu(s)).length);
 }
 
 /** Les voies du Test de gain du héros : la Compétence de gain de sa carrière (`competenceDeGain`) que désigne son
@@ -85,11 +87,11 @@ const voiesSousLIdentite = (h: Combatant, niveau: Pick<NiveauDeCarriere, 'carrie
   [{ skill: { id: 'divertissement', spec: 'interpretation' } }, ...voiesDeGain({ ...h, career: niveau.carriere.id }, cat)].map((test) => ({ test, difficulty: 'intermediaire' }));
 
 /** Les Talents auxquels `h` peut recourir pour l'Activité `def` aux cibles qu'il compose : ses Revenus par une autre Compétence
- *  (`voiesDeGainParTalent`), ou l'ouvrage à engager sans atelier (`concoctionsDe`). CRB 021 l.149, l.236, l.576 */
+ *  (`voiesDeGainParTalent`), ou l'ouvrage à engager sans atelier (`concoctionsDe`). CRB 021 l.149, l.236, l.576 ; VDM 75 l.312 */
 export function talentsAuRecours(s: EtatDInterlude, h: Combatant, def: ActivityDef, { cibles }: Pick<CompositionDActivite, 'cibles'>): string[] {
   const cat = catalogueDu(s);
   if (def.id === activiteDeLEdition(h, 'income', cat).id) return voiesDeGainParTalent(h, cat).map((v) => v.talent);
-  return fabriqueDuCatalogue(def) && !chantierVise(s, h, def, cibles) ? concoctionsDe(h, cat).map((x) => x.talent) : [];
+  return (fabriqueDuCatalogue(def) || brasse(def)) && !chantierVise(s, h, def, cibles) ? concoctionsDe(h, cat).map((x) => x.talent) : [];
 }
 
 /** La Carrière dont `h` tire ses Revenus : celle de l'identité d'emprunt `identite`, sinon la sienne. CRB 021 l.576 */
@@ -193,6 +195,10 @@ function voiesDuTest(
   s: EtatDInterlude, h: Combatant, def: ActivityDef, cibles: CiblesChoisies,
 ): { voies?: VoieDActivite[]; mods?: ModLine[]; surLeDR?: LigneDeDR[]; contexte?: ContexteDeTest } | undefined {
   const cat = catalogueDu(s);
+  if (brasse(def)) {
+    const c = s.interlude?.perHero[h.id]?.composition;
+    return voiesDuBrassage(s, h, def, chantierVise(s, h, def, cibles), c?.activite === def.id ? c : { cibles: {} });
+  }
   if (def.ouvrage) return voiesDeLOuvrage(s, h, def, chantierVise(s, h, def, cibles));
   switch (def.resolver) {
     case 'dressageAnimal': {
@@ -203,7 +209,7 @@ function voiesDuTest(
       const sauvage = animal.disciplines.some((d) => d.id === animal.voie?.discipline.id) ? animal.voie : undefined;
       const duGroupe = cibles.disciplineId === undefined || cibles.disciplineId === sauvage?.discipline.id ? sauvage : undefined;
       // DSLF 126 l.45 ; DSLF 127 l.33
-      const apprentissage = animal.disciplines.find((d) => d.id === cibles.disciplineId)?.disciplineDeChasse?.difficulty ?? def.tests?.[0]?.difficulty ?? DIFFICULTE_PAR_DEFAUT;
+      const apprentissage = animal.disciplines.find((d) => d.id === cibles.disciplineId)?.disciplineDeChasse?.difficulty ?? def.test?.difficulty ?? DIFFICULTE_PAR_DEFAUT;
       const difficulty = sauvage && !bete.jeune ? maxBy([apprentissage, sauvage.mature], (d) => DIFFICULTY_LADDER.indexOf(d))?.item : apprentissage;
       return { voies: [
         ...(spec === undefined ? [] : [{ test: { skill: { id: 'dressage', spec } }, difficulty }]),
@@ -212,7 +218,7 @@ function voiesDuTest(
     }
     case 'income':
     case 'reputation': {
-      if (def.tests?.length) return {};
+      if (def.test) return {};
       if (cibles.identite !== undefined) {
         const niveau = identitesDuTalent(h, cat, true).find((n) => n.id === cibles.identite);
         return niveau && { voies: voiesParTalent(h, cibles.parTalent, 'intermediaire', cat) ?? voiesSousLIdentite(h, niveau, cat), ...contexteDuGain(niveau.carriere.id, cat) };

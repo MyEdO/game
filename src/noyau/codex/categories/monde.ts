@@ -53,7 +53,7 @@ import {
 } from '../fiche';
 import { traitLisible } from '../../../engine/traits/dispatch';
 import { libelleDeLOption } from '../../../engine/gabaritsDeCreature';
-import { CHAR_KEYS, CHAR_LABELS, COUVERT_DIFFICULTES, type CharKey, DIFFICULTE_PAR_DEFAUT, libelleDeDifficulte, montantAffiche } from '../../../engine/types';
+import { CHAR_KEYS, CHAR_LABELS, COUVERT_DIFFICULTES, type CharKey, libelleDeDifficulte, montantAffiche } from '../../../engine/types';
 import { woundsForSize } from '../../../engine/size';
 import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 import { isNamed, tailleDuProfil } from '../../../data/schemas/catalogue/porteurs';
@@ -92,6 +92,7 @@ import type { CleCodex } from '../../../data/schemas/_cles-de-dataset.generated'
 import type { Passage } from '../../../data/schemas/grammaire/passage';
 import { opRows } from '../opRows';
 import { type Integrite, issueDuRisqueSchema } from '../../../data/schemas/grammaire/integrite';
+import { voiesDuTestAuChoix } from '../../../engine/voiesDuTest';
 
 
 /** Les noms des Compétences `ids`. */
@@ -746,7 +747,7 @@ function sectionsDuPassage({ debout, rampant, occupants }: Passage, cat: Catalog
  *  LSS 38 l.80-118 */
 function sectionsDeLIntegrite({ paliers, colonnes, risques, eboulement, effondrement }: Integrite, cat: Catalogue): CodexSection[] {
   const colonne = (i: number) => fourchette(i === 0 ? 1 : colonnes[i - 1] + 1, colonnes[i] ?? null);
-  const { voies, drCible } = effondrement.degagement;
+  const { test, drCible } = effondrement.degagement;
   return [
     { title: tr('codex.fiche.integrite'), layout: 'list', rows: paliers.map((p) => ({ t: 'kv', k: p.label, v: tr('codex.fiche.integriteScore', { score: p.seuil }) })) },
     {
@@ -761,7 +762,7 @@ function sectionsDeLIntegrite({ paliers, colonnes, risques, eboulement, effondre
       title: libelleDeValeur(issueDuRisqueSchema, 'effondrement'), layout: 'list',
       rows: [
         { t: 'kv', k: tr('codex.fiche.passageTous'), v: humanizeFlowSentence(effondrement.flow, [], cat) },
-        { t: 'kv', k: tr('codex.fiche.degagement', { dr: drCible }), v: voies.map((v) => epreuveDite(v, v.difficulty ?? DIFFICULTE_PAR_DEFAUT, cat)).join(' · ') },
+        { t: 'kv', k: tr('codex.fiche.degagement', { dr: drCible }), v: voiesDuTestAuChoix(test).map((v) => epreuveDite(v.test, v.difficulty, cat)).join(' · ') },
       ],
     },
   ];

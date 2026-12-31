@@ -605,6 +605,8 @@ export interface CastResult extends CibleMesuree {
   isFumble: boolean;
   /** DISSIPÉ par un Contre-sort (LDB 46 l.159) — une « Puissance totale » ne le repêche pas. */
   dispelled?: boolean;
+  /** Perdu par détournement (op `detournerLeSort`), `dispelled` sans qu'on l'ait dissipé. VDM 96 l.101-112 */
+  detourne?: true;
   /** DR bonus consommé CE Test sur la réserve de NI d'une malepierre PORTÉE (`LDB 46 l.176`) —
    *  absent/0 si aucun doublement (aucun objet, ou réserve épuisée). Écriture de la réserve
    *  (`consumeMalepierre`) déférée au site de résolution (state layer). */
@@ -666,12 +668,12 @@ export function castingNumberOf(
 
 /** NI de `spell` tel que `caster` le lance, sans sa réserve de Focalisation : cible de la Focalisation
  *  (LDB 46 l.133, l.135) et NI à dissiper (LDB 46 l.161). Lu au grimoire quand seul le grimoire le
- *  lui ouvre (LDB 47 l.21), depuis l'entrée du catalogue : `spell` peut déjà porter ce NI doublé. Un Sort lu sur un
+ *  lui ouvre (LDB 47 l.21), depuis l'entrée du catalogue : `spell` peut déjà porter ce NI doublé ; il porte seul celui qu'elle n'imprime pas (VDM 12 l.207). Un Sort lu sur un
  *  parchemin garde le sien (LDB 46 l.161). Les `niMods` du lancement (Activité, VDM 13 l.13) s'appliquent en
  *  dernier. Le grimoire y passe avant le lieu, comme à l'Incantation, qui reçoit de l'appelant un sort au NI déjà doublé. */
 export function niSansFocalisation(spell: SpellLike, caster: Combatant, env: MagicEnvironment, cat: Catalogue = catalogueDuProcessus(), niMods: readonly CastingNumberMod[] = []): number | undefined {
   const catalogue = spell.id === undefined || spell.lecture ? undefined : entreeDe('spells', spell.id, cat);
-  return catalogue && canCastFromGrimoire(caster, catalogue, cat)
+  return catalogue && catalogue.cn !== null && canCastFromGrimoire(caster, catalogue, cat)
     ? niDuSort(catalogue, env, niMods, caster, cat, politiqueDIncantation('niDuGrimoire', cat))
     : niDuSort(spell, env, niMods, caster, cat);
 }
@@ -698,9 +700,11 @@ function niDuSort(spell: SpellLike, env: MagicEnvironment, niMods: readonly Cast
   const printed = (caster ? ritualReduction(caster, spell, cat)?.cn : undefined) ?? spell.cn;
   if (printed === null) return undefined;
   const lieu = castInfoIsPrayer(spell) ? [] : environmentNIMods(env, cat);
-  const auLieu = Math.max(...(spell.ventsDeMagie ?? [subject.domain]).map((domainId) =>
-    effectiveCastingNumber(printed, { ...subject, domain: domainId }, [...support, ...lieu])));
-  return effectiveCastingNumber(auLieu, subject, [...niMods, ...(caster ? niModsDuPorteur(caster, spell, subject, cat) : [])]);
+  const ensuite = [...niMods, ...(caster ? niModsDuPorteur(caster, spell, subject, cat) : [])];
+  return Math.max(...(spell.ventsDeMagie ?? [subject.domain]).map((domain) => effectiveCastingNumber(printed, subject, [
+    ...[...support, ...lieu].filter((m) => castingNumberScopeMatches(m.scope, { ...subject, domain })).map((m) => ({ ...m, scope: undefined })),
+    ...ensuite,
+  ])));
 }
 
 /** Les modificateurs de NI que porte `c` (op passive `castingNumberMod`), les Domaines de leur portée étendus à ceux que

@@ -1,4 +1,5 @@
 /** Les Effets du corps : ops, chutes, maladies, exposition, Corruption et repos. */
+import { jouerFlowEntier } from './marche';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
 import { libelleEffet } from '../../data/schemas/defs-scenes/effets';
@@ -332,7 +333,7 @@ export const EFFETS_DU_CORPS: Pick<EffectHandlerMap, 'ops' | 'zoneBlast' | 'fall
       const target = e.phase !== undefined
         ? ancreDePhase(collectionDuCatalogue('calendarPhases', s.catalogue), e.phase)
         : (e.heure ?? 0) * 60 + (e.minute ?? 0);
-      s.avancerLeTemps(minutesUntilNext(s.gameTime, target));
+      jouerFlowEntier(s.avancerLeTemps(minutesUntilNext(s.gameTime, target)));
     },
   },
   delayedEffect: {

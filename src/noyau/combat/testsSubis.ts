@@ -5,7 +5,7 @@ import { nomDe } from '../../engine/nom';
 import { estJete, hydrateTR } from '../../engine/tests';
 import { issueDeTest, type IssueDeTest } from '../../engine/issueDeTest';
 import { removeActiveEffects } from '../../engine/conditions';
-import { type FaitsDeLaPose, stacks } from '../../engine/pionsDEtat';
+import { stacks } from '../../engine/pionsDEtat';
 import { isOutOfAction } from '../../engine/poseDesEtats';
 import { auteurDeLEffet, type ContexteDOps, type OpsCtx } from '../../engine/ops/contexte';
 import { requiredTerrains } from '../../engine/ops/passifs';
@@ -27,13 +27,12 @@ import { porterOpsCtx, ctxRepris, desDeLaGrappe, groupeDe } from '../effets/ops'
 import { drainPendingLog, enfilerAuJournal } from '../effets/journal';
 import { brancheDeLEtape } from '../effets/branches';
 import { MAIN_RENDUE } from '../effets/marche';
-import { perdreLesSoins } from '../effets/soins';
 import { openWaterExposure } from '../effets/exposition';
 import { placeCombatant, terrainSousLeCorps } from '../monde/spawn';
 import { terrainEntree } from '../monde/terrain';
 import { ev, journaliser, type CombatEvent } from '../combatLog';
 import { alliesDuHeros } from '../compagnies';
-import { poursuivreLeFranchissement, reposerLeSuspendu } from '../combatPlacement';
+import { poursuivreLeFranchissement, reposerLeSuspendu, hebergerLesCibles } from '../combatPlacement';
 import type { PriseDeZone } from '../monde/zones';
 import { refuserGeste } from '../refusVisible';
 import { agressionDe, consentir } from '../infraction';
@@ -65,12 +64,8 @@ import { payerLePrix, prixDeLEtape } from '../bourseFlow';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { confierLaSuiteDeLEtape } from './attaque';
 import { coupEnCours } from './defense';
-import { adversaireAuContact, resolveFreeAttacks } from './gratuites';
-import { interrompreParUnEtat } from './focalisation';
 import { confierALaPerte } from './effetsDuCoup';
 import { endShanty } from '../finDuChant';
-import { subirEnSelle } from './desarconnement';
-import { lacherPrise } from './paroi';
 import { entreeDeConsequencePerdue, entreeDeSansObjet, type EntreeDuJournal } from '../../engine/journal';
 import {
   applyTriggeredTestBranch,
@@ -343,40 +338,6 @@ export function eprouverUneFois(id: string): boolean {
   return true;
 }
 
-const etatsEnNotification = new WeakMap<Combatant, Set<string>>();
-
-/** ÉMETTEUR UNIQUE du trigger `onEtatPsychologique` : l'état psychologique `type` vient d'emporter `c`, tel que l'état le tient (jamais
- *  une copie de prévision). HEPG 49 l.45 */
-export function jouerLEtatPsychologique(get: Get, set: SetFn, c: Combatant, type: string): void {
-  const s = get();
-  if (porteurParId(s, c.id) !== c) return;
-  const lines: EntreeDuJournal[] = [];
-  emitCombatEvent('onEtatPsychologique', { get, set, battle: inBattleId(s.battle, c.id) ? s.battle : null, self: c, sink: (entree) => lines.push(entree), triggerCtx: { etatPsychologique: type } });
-  enfilerAuJournal(get, set, lines, c.id);
-}
-
-export function handleConditionGained(get: Get, set: SetFn, c: Combatant, name: string, faits: FaitsDeLaPose): void {
-  const s = get();
-  if (porteurParId(s, c.id) !== c) return;
-  const enCours = etatsEnNotification.get(c) ?? new Set<string>();
-  if (enCours.has(name)) return;
-  enCours.add(name);
-  etatsEnNotification.set(c, enCours);
-  try {
-    const lines: EntreeDuJournal[] = [];
-    const battle = inBattleId(s.battle, c.id) ? s.battle : null;
-    emitCombatEvent('onGainCondition', { get, set, battle, self: c, etat: name, sink: (entree) => lines.push(entree), triggerCtx: { conditionName: name, elanEnJeu: faits.elanEnJeu } });
-    enfilerAuJournal(get, set, lines, c.id);
-    if (battle) resolveFreeAttacks(get, set, c, 'onGainCondition', adversaireAuContact(get, c), { conditionName: name });
-    if (battle) interrompreParUnEtat(get, set, c, name);
-    perdreLesSoins(get, set); // LDB 43 l.97
-    subirEnSelle(get, set, c, name, faits.source);
-    lacherPrise(get, set, c, name);
-  } finally {
-    enCours.delete(name);
-    if (!enCours.size) etatsEnNotification.delete(c);
-  }
-}
 
 /** Joue les effets `onWoundLoss` de `c`, qui vient de perdre `woundsDealt` Blessures de ces Types de Dégâts, et rend leurs lignes :
  *  à la perte hors d'un coup (`setWoundsLostHook`), et au coup encaissé, après ses Blessures critiques (`encaisserLeCoup`,
@@ -463,7 +424,7 @@ export const TABLES = {
       };
       // Le Test de l'auteur joue ses branches et sa suite sur la cible que porte l'étape (`choiceTargetId`). #7491
       const cibleId = step.meta?.choiceTargetId;
-      const cible = typeof cibleId === 'string' ? porteurParId(get(), cibleId) ?? coqueParId(get(), cibleId) : hero;
+      const cible = typeof cibleId === 'string' ? porteurParId(get(), cibleId) ?? coqueParId(get(), cibleId) ?? decorVise(get().scene, cibleId, get().catalogue) : hero;
       if (!cible || (cible !== hero && cible.dead)) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       const defenseOuverte = coupEnCours(get());
       const fige = step.meta?.opposed;
@@ -616,7 +577,7 @@ export const TABLES = {
         des: desDeLaGrappe(step, sctx), candidats: step.meta?.candidats,
       });
       if ('demande' in ciblage) { ouvrirLeDeDuCiblage(set, porteur, eff, oc, ciblage, victimeId, groupeDe(step)); return; }
-      const lignes = ciblage.cibles.flatMap((cible) => exercerSurLaCible(get, set, cible, porteur, ciblage.eff, oc));
+      const lignes = hebergerLesCibles(get, set, ciblage.cibles).flatMap((cible) => exercerSurLaCible(get, set, cible, porteur, ciblage.eff, oc));
       set(touchActors(get()));
       return { applique: [...lignes, ...drainPendingLog(get, set).map((e) => e.entree)] };
     },

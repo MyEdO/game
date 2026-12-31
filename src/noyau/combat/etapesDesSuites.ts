@@ -1,9 +1,9 @@
 /** Les étapes des suites d’un coup ou d’un sort : maladresse, localisation, volée, structure. */
+import { appliquerLePiegeALame } from './etapesDeLaCasse';
 import { libelleDeLEntite } from '../codex/mots/noms';
 import { bandeDeFinDeCombat } from '../combatEndBands';
 import { avecSigne } from '../../lib/avecSigne';
 import { nomDe } from '../../engine/nom';
-import type { BladeTrapFreeze } from '../pendings/gels';
 import type { PendingMiscastStep } from '../pendings/incident';
 import { journaliser } from '../combatLog';
 import { t as tr } from '../../i18n';
@@ -12,9 +12,7 @@ import { DELTA_DIR8 } from '../../geometry/dir8';
 import { toucheATrancher } from '../../engine/combat';
 import { spendableAdvantage } from './advantagePool';
 import { dir8Schema } from '../../data/schemas/grammaire/valeurs/enums';
-import { hasBladeTrap } from '../../engine/qualities/dispatch';
 import { consentir } from '../infraction';
-import { EMPTY_FLOW, testFlow } from '../../engine/flowCore';
 import { payerLaCharge } from '../consumableFlow';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { surmenageEncouru } from '../../engine/surmenage';
@@ -30,7 +28,6 @@ import { detruireLaPossession } from '../possessionsFlow';
 import { garanti } from '../../lib/garanti';
 import { touchActors } from '../combatOrParty';
 import { lacherAuSol } from '../objetsAuSol';
-import { isOutOfAction } from '../../engine/poseDesEtats';
 import { sortirDeLaRencontre, finDEffet } from '../../engine/conditions';
 import { relanceTenueDe } from '../../engine/relanceTenue';
 import { consommerLaRelance, relanceGratuite } from '../../engine/activeFlags';
@@ -39,28 +36,24 @@ import { varierLIndice } from '../../engine/talentEffects';
 import { applyContraction } from '../../engine/disease';
 import { rangeeDeDispersion } from '../../engine/scatter';
 import { dayIndex } from '../../engine/clock';
-import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { localisationTiree } from '../tablesDeLocalisation';
 import { objetChargeDe } from '../../engine/consumables';
 import { bus, EVT } from '../bus';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { lierLaSuite } from '../effets/ops';
-import { nePeutPasDifferer, jouerFlowEntier, MAIN_RENDUE } from '../effets/marche';
-import { runCombatFlow } from './triggeredTest';
-import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
+import { jouerFlowEntier, MAIN_RENDUE } from '../effets/marche';
 import { denouerLaRangee } from '../cascade';
 import { idDansLaSequence, choiceStep } from '../rollSeam';
 import { tableStep } from '../etapesATable';
 import { avecLesDus } from '../maladiesALaPorte';
 import type { BuiltCascadeStep } from '../stepBrand';
 import type { PartDeTable } from '../tablesPosees';
-import { entreeDeConsequencePerdue, entreeDEtapeDuSort, entreeDeGeste, entreeDeSansObjet } from '../../engine/journal';
+import { entreeDeConsequencePerdue, entreeDEtapeDuSort, entreeDeSansObjet } from '../../engine/journal';
 import type { EntreeDuJournal } from '../../engine/journal';
-import { applyBladeTrap } from './piege';
 import { jouerLApresCoup, tirerDeLaVolee } from './apresLeCoup';
 import { saisirEnLAir, desarmer } from './desarmement';
 import { lancerLeSortGaranti } from './lancement';
-import { solderLeCoup, infligerLeCritiqueSansTouche, imposerLeCritique, apresLeCritiqueDe, applyCoupCritiqueSec } from './critiquesDuCoup';
+import { solderLeCoup, infligerLeCritiqueSansTouche, imposerLeCritique, apresLeCritiqueDe } from './critiquesDuCoup';
 import { reprendreLeCoup, jouerLesTirsDeBordee, resolveDeviation } from './suiteDuCoup';
 import { guiderLImpact, porterLImpact } from './impacts';
 import { denouerLeContrecoup } from './contrecoupDuSort';
@@ -73,7 +66,7 @@ import { poserLIncantationRetenue } from './incantation';
 import { rendreLaTouche } from './apresLeLancer';
 import { etapeDeDissipation } from './etapesDuMage';
 import { annulationDeMaladresse } from './passive';
-import { checkBattleOver, cloreLaReprise } from './finDeCombat';
+import { cloreLaReprise } from './finDeCombat';
 import { remplirLeChargeurTire } from './chargeur';
 import { toucheLocalisee } from './deroulementDesCritiques';
 import { reprendreLeCritiqueSuspendu, instantaneAvantLeCoup, recueillirLaReprise } from './critique';
@@ -461,51 +454,7 @@ export const APPLIERS_DES_SUITES = {
   /** Applier muet de l'étape d'affichage du Piège-lame : `applyBladeTrap` a appliqué et journalisé la conséquence,
    *  que l'étape montre. */
   issueDuPiegeALame: () => {},
-  /** Applier de l'étape de CHOIX « piège-lame ». « Coup Critique » inflige le critique normal sur sa défense. Piéger
-   *  sous `opposeDeForce` route un Test opposé de Force (le défenseur jette, l'attaquant oppose sa Force, le DR de la
-   *  défense `defSL` s'ajoute au jet du défenseur), dont la victoire porte l'op `breakBlade`. Piéger sous `arrachement`
-   *  arrache la lame sans Test (`applyBladeTrap`), saisie au vol si l'option le dit ; l'option qui tente la brisure route
-   *  d'abord un Test de Force Très difficile, `defSL` en bonus de DR, dont les deux branches portent `breakBlade` et
-   *  dont l'issue fait la brisure. Les Tests sont CADENCE-AWARE (`runCombatFlow`). LDB 62 l.276-278 ; LDB 14 l.3 ;
-   *  CRB 086 l.270-272 */
-  piegeALame: (get, set, step) => {
-    const pbt = step.piegeLame;
-    if (!pbt) return;
-    const avantLeCoup = reprendreLeCritiqueSuspendu(get, set, step.id);
-    const defender = porteurParId(get(), pbt.defenderId);
-    const attacker = porteurParId(get(), pbt.attackerId);
-    if (!defender || !attacker) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
-    const parade = defender.weapons.find((w) => w.uid === pbt.parryWeaponUid);
-    if (step.chosen === 'critique') {
-      const lines = [entreeDeGeste({ id: defender.id, nom: nomDe(defender) }, { verbe: 'placerUnCritique', cible: { id: attacker.id, nom: nomDe(attacker) }, circonstance: 'enDefense' })];
-      applyCoupCritiqueSec(get, set, attacker, pbt.roll, 'double', { attackerId: defender.id, weapon: parade?.label ?? 'arme', weaponObj: parade }, lines, defender, avantLeCoup);
-      journaliser(get, set, lines, 'information', { actorId: defender.id, targetId: attacker.id });
-      set(touchActors(get()));
-      bus.emit(EVT.SCENE_DIRTY);
-      checkBattleOver(get, set);
-      return;
-    }
-    if (isOutOfAction(attacker, get().catalogue)) return;
-    const cat = get().catalogue;
-    const stake = combatStakeRef('piege-lame-force', undefined, cat);
-    const drDuPiege = pbt.defSL ? { drAjoutes: [{ dr: pbt.defSL }] } : {};
-    const breakBlade: Flow = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'breakBlade' }] } };
-    if (hasBladeTrap(parade, cat) === 'arrachement') {
-      const saisie = step.chosen === 'saisir' || step.chosen === 'saisirEtBriser';
-      const bt: BladeTrapFreeze = { attackerId: attacker.id, weaponUid: pbt.weapon.uid!, mode: { regime: 'arrachement', saisie, brisure: false } };
-      if (step.chosen === 'briser' || step.chosen === 'saisirEtBriser') {
-        runCombatFlow({ get, set, target: defender, caster: attacker, label: 'Piège-lame', piegeALame: bt },
-          testFlow<Effect>({ characteristic: 'force', difficulty: 'tresDifficile', label: 'Piège-lame', stake, ...drDuPiege }, breakBlade, breakBlade));
-        return;
-      }
-      nePeutPasDifferer(applyBladeTrap(get, set, defender, bt, 0), 'Piège-lame sans Test de brisure');
-      return;
-    }
-    const bt: BladeTrapFreeze = { attackerId: attacker.id, weaponUid: pbt.weapon.uid!, mode: { regime: 'opposeDeForce' } };
-    // `defenderMustWin` : le piégeur est le jeteur de ce Test, la lame ne s'arrache qu'à SA victoire. LDB 62 l.278
-    runCombatFlow({ get, set, target: defender, caster: attacker, label: 'Piège-lame', piegeALame: bt },
-      testFlow<Effect>({ characteristic: 'force', label: 'Piège-lame', stake, ...drDuPiege, opposed: { attacker: 'force', defenderMustWin: true } }, breakBlade, EMPTY_FLOW));
-  },
+  piegeALame: appliquerLePiegeALame,
   /** Applier de BANDE de Psychologie de combat : la déclaration de règle est celle de l'ÉTAPE, la
    *  conséquence se joue RANGÉE PAR RANGÉE (résultat, charge utile et Détermination du porteur), et
    *  chaque verdict reste SUR SA rangée (le portrait attribue) — jamais un agrégat (`aggregate:'none'`). */

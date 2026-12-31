@@ -93,7 +93,7 @@ import {
   talentSuspenduDuSort,
   domainesDuLancement,
 } from '../../engine/grimoire';
-import { frappeDe, lectureDe, refusDeLier, runesAFrapper } from '../../engine/lecture';
+import { frappeDe, lectureDe, refusDeLier, runesAFrapper, retientLeSort, refusDeTenir, refusDeMain } from '../../engine/lecture';
 import type { ParcheminPorte } from '../../engine/lecture';
 import { refusDInventaire } from '../verrousDeFiche';
 import { sortsDisponibles, sortSansTest } from '../../engine/sortsDuPnj';
@@ -161,7 +161,7 @@ import { idDansLaSequence, openSequence, ouvrirLEtape } from '../rollSeam';
 import { tableStep } from '../etapesATable';
 import { candidatsDuTest } from '../jetDeGroupe';
 import { incantationStep } from '../etapesSansTest';
-import { libelleDuDecor, personnesHorsJeu } from '../revelation';
+import { acteursPlaces, libelleDuDecor } from '../revelation';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { zoneNonPosee } from '../targetingHolder';
 import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
@@ -180,7 +180,7 @@ import {
   viseAutrui,
   type SpellSight,
 } from './ciblesDeSurincantation';
-import { effectiveSpellOf, choixDuLanceur, castOvercastAxes, formeDuMoteur, surincantationFermee, optionsEnTrop } from './surincantation';
+import { effectiveSpellOf, choixDuLanceur, castOvercastAxes, formeDuMoteur, surincantationFermee, optionsEnTrop, rituelAuxChoix } from './surincantation';
 import { etapeDeProtection } from './protection';
 import { aUneActionADonner } from './etapes';
 import { zonesDuSort } from './zoneDuSort';
@@ -249,13 +249,17 @@ export const autrePart = (s: Parameters<typeof acteursEnJeu>[0] & Pick<Jeu, 'gam
   return acteursEnJeu(s).find(({ id, partDeSort: part }) => id !== caster.id && part?.sort === spell.id && part.domaine !== domaine && part.minute === s.gameTime);
 };
 
+/** La Condition `condition` tient-elle pour `caster`, sa `cible` et le lieu où ils se tiennent ? */
+export const conditionTenue = (s: JeuAvecCatalogue, caster: Combatant, condition: Condition, cible: Combatant = caster): boolean =>
+  evalCondition(condition, combatConditionCtx(cible, { caster, now: s.gameTime, catalogue: catalogueDu(s) }, faitsDuLieu(() => s)), catalogueDu(s));
+
 /** Le refus de lancer `spell` de `caster` sur `cible`, ou sur la case où `cible` se tient quand il vise un point : sa Condition de
  *  lancement fermée, ou son usage unique déjà dépensé sur elle. LDB 43 l.91, l.115 ; LDB 42 l.86 ; EDOC 103 l.109 */
 export function refusSelonLaCible(s: JeuAvecCatalogue, caster: Combatant, spell: SortJoue, cible: Combatant): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   const { conditionDeLancement: condition, once: uneFois } = spell;
   if (cible.id !== caster.id && partsDuSort(spell, cat).length && autrePart(s, caster, spell, cat)?.id !== cible.id) return { motif: 'sortDeDeuxLanceurs', sort: { id: spell.id } };
-  if (condition && !evalCondition(condition, combatConditionCtx(cible, { caster, now: s.gameTime, catalogue: cat }, faitsDuLieu(() => s)), cat)) {
+  if (condition && !conditionTenue(s, caster, condition, cible)) {
     return { motif: 'conditionDeLancement', sort: { id: spell.id }, condition };
   }
   const subis = uneFois && cible.sortsSubis?.[spell.id];
@@ -477,7 +481,7 @@ export const runesAPortee = (s: Pick<Jeu, 'scene' | 'objetsAuSol'> & Partial<Cat
   posesAPortee(s, c).flatMap(({ objet, pos }) => runesAFrapper(c, objet, catalogueDu(s)).map((sort) => ({ item: objet, sort, pos })));
 
 /** L'objet `uid` où `lanceur` lit `spell`, ou ce qui l'en empêche : l'objet posé où il frappe une rune (`frappeDe`,
- *  DPG 34 l.441-443), un parchemin (`lectureDe`, ADE II 21 l.418), ou l'écrit à achever où il l'inscrit (VDM 74 l.23-27). */
+ *  DPG 34 l.441-443), un parchemin (`lectureDe`, ADE II 21 l.418), l'écrit à achever où il l'inscrit (VDM 74 l.23-27), ou l'objet dont l'esprit le retiendra (VDM 77 l.28). */
 export function supportDuSort(s: JeuAvecCatalogue & Pick<Jeu, 'campaignNarratif' | 'gameTime' | 'scene' | 'objetsAuSol'>, lanceur: Combatant, spell: SpellData, uid: string): { support: SupportDuSort } | { refus: RaisonDuRefus } {
   const cat = catalogueDu(s);
   const pose = estUneRune(spell) ? posesAPortee(s, lanceur).find((p) => p.objet.uid === uid) : undefined;
@@ -491,6 +495,12 @@ export function supportDuSort(s: JeuAvecCatalogue & Pick<Jeu, 'campaignNarratif'
     const refus = refusDInventaire(s) ?? refusDeLier(lanceur, spell.id, cat);
     return refus ? { refus } : { support: { uid, grimoire: canCastFromGrimoire(lanceur, spell, cat), inscription: true } };
   }
+  if (retientLeSort(item, spell, cat)) {
+    const refus = refusDeTenir(lanceur, item) ?? refusDeMain(lanceur, item, !!s.battle, cat) ?? refusDeLier(lanceur, spell.id, cat);
+    return refus ? { refus } : { support: { uid, grimoire: canCastFromGrimoire(lanceur, spell, cat), inscription: true } };
+  }
+  const main = item.sortRetenu ? refusDeMain(lanceur, item, !!s.battle, cat) : null;
+  if (main) return { refus: main };
   const tient = (condition: Condition): boolean => sousSaMagie(condition, lanceur, item, circonstancesDuGroupe(s), cat);
   const lue = lectureDe(lanceur, item, spell.id, s.gameTime, tient, objetDuNarratif(s.campaignNarratif, cat), cat);
   return 'refus' in lue ? lue : { support: lue.lecture };
@@ -595,7 +605,8 @@ export function castSpell(
   libre?: true,
   gardeFranchie = false,
 ) {
-  const spell = resolveSpell(spellId, get().catalogue);
+  const imprime = resolveSpell(spellId, get().catalogue);
+  const spell = imprime && rituelAuxChoix(imprime, rituel);
   if (!spell) {
     castRefused(get, set, caster, { motif: 'sortAbsent', id: spellId });
     return;
@@ -613,7 +624,7 @@ export function castSpell(
   const option = optionDeDepart(get(), caster, target, sortARegler({ spellId: spell.id, ...support, ...domaineDuMoteur }, get().catalogue) ?? spell);
   ouvrirLIncantation(get, set, caster, {
     casterId: caster.id, targetId: target.id, spellId: spell.id, missile: toucheParLIncantation(sortAuSupport(get(), caster, spell, supportUid)),
-    result: null, ...domaineDuMoteur, ...option, ...support, ...formeParDefaut(caster, spellEffectOps(spell.effects), get().catalogue), ...(rituel ? { rituel } : {}), ...(libre ? { libre } : {}),
+    result: null, ...domaineDuMoteur, ...option, ...support, ...formeParDefaut(caster, spellEffectOps(spell.effects), get().catalogue), ...(rituel ? { rituel, ...(rituel.objet !== undefined ? { objetsVises: { [target.id]: rituel.objet } } : {}) } : {}), ...(libre ? { libre } : {}),
   });
   // Le moteur jette pour le lanceur qu'il conduit ; sa validation, comme celle de tout lanceur, laisse passer le Contre-sort devant.
   // Une étape tenue (ennemi `groupOwner`, héros en Auto-combat) montre alors son jet ; non tenue, elle se joue d'office
@@ -661,11 +672,11 @@ function porteeAvecSesOptions(caster: Combatant, spell: SortJoue, echelle: Echel
   return portees.some((p) => p === null) ? null : Math.max(...portees.map(Number));
 }
 
-/** Les objets que vise `spell` de `caster` sur `cible` (`objetsDuSort`), et ceux du sol et les décors à sa portée quand le lanceur se
+/** Les objets que vise `spell` de `caster` sur `cible` (`objetsDuSort`), ou sur `caster` lui-même pour un Rituel (VDM 12 l.370), et ceux du sol et les décors à sa portée quand le lanceur se
  *  prend pour cible (`cibleObjet.sol`, `cibleObjet.decor`). MyEdO/game#6255 */
 export function objetsQueViseLeSort(s: JeuAvecCatalogue, caster: Combatant, cible: Combatant, spell: SortJoue, drs: DrsDuCtx | undefined): ObjetVise[] {
   const cat = catalogueDu(s);
-  const surLaCible = objetsDuSort(caster, cible, spell, drs, cat);
+  const surLaCible = objetsDuSort(caster, spell.ritual ? caster : cible, spell, drs, cat);
   const { scene, objetsAuSol } = s;
   const depuis = caseDuRegard(s, caster);
   if (!spell.cibleObjet?.sol || caster.id !== cible.id || !scene || !depuis) return surLaCible;
@@ -718,7 +729,7 @@ export function castZoneSpell(get: Get, set: SetFn, caster: Combatant, label: st
 
 /** L'étape où `caster` joue l'incantation `pc`, avec les candidats de son Test de groupe (`groupeDeLIncantation`) et le Soutien qui lui
  *  est proposé. Celle d'un ennemi en combat qui n'agit pas en héros (`agitEnHeros`) est à tous les sièges (`groupOwner`). */
-function etapeDIncantation(get: Get, caster: Combatant, pc: IncantationDue): BuiltCascadeStep {
+export function etapeDIncantation(get: Get, caster: Combatant, pc: IncantationDue): BuiltCascadeStep {
   const { catalogue, battle } = get();
   const sort = pc.result ? undefined : effectiveSpellOf(pc, caster, catalogue);
   const groupe = sort ? groupeDeLIncantation(get(), caster, sort, catalogue) : null;
@@ -795,11 +806,6 @@ export function viseParLeSort(
   return affects == null || evalCondition(affects, combatConditionCtx(c, { caster, now: ctx.now, centreDeZone: ctx.centreDeZone, issue: issueDeMarge(spellSLFor(sousLaResistance(ctx, [c], spell, cat).res.sl, c, undefined, cat, auDomaineDuLancement(caster, spell, cat))), catalogue: cat }, lieu), cat);
 }
 
-/** Ceux sur qui un Sort peut tenir et, hors combat, les personnes de la scène, chacun à la case où il se tient (`caseDuCorps`) ; la coque du trajet, à celle
- *  du groupe qu'elle porte. */
-export const acteursPlaces = (s: JeuAvecCatalogue): { acteur: Combatant; place: Combatant }[] =>
-  [...porteursDeSorts(s), ...(s.battle ? [] : personnesHorsJeu({ ...s, catalogue: catalogueDu(s) }))].flatMap((acteur) => { const pos = !s.battle && acteur.id === s.travelPlan?.vehicle?.id ? s.partyPos : caseDuCorps(s, acteur); return pos ? [{ acteur, place: { ...acteur, pos } }] : []; });
-
 /** Hors combat, ceux que vise la Zone d'Effet de `spell` autour de la place du groupe, sans placeur (`occupantsVises`) ; `undefined` en combat, et
  *  pour un Sort sans Zone chiffrée, ancré à sa cible ou qui agit après sa pose. LDB 47 l.28 */
 export function couvertsHorsCombat(s: JeuAvecCatalogue, caster: Combatant, spell: SortJoue, paliers: number, ctx: { sl: number; resistance?: number }, choixDeCibles?: string): Combatant[] | undefined {
@@ -808,7 +814,7 @@ export function couvertsHorsCombat(s: JeuAvecCatalogue, caster: Combatant, spell
   const cat = catalogueDu(s), centre = { ...s.partyPos }, echelle = echelleDe(s.scene);
   const forme = formeDeLaZdE(spell, caster, { zone: paliers, range: 0 }, echelle, cat);
   if (!forme) return undefined;
-  const places = acteursPlaces(s), lanceur = { ...caster, pos: caseDuCorps(s, caster) ?? centre };
+  const places = acteursPlaces({ ...s, catalogue: cat }), lanceur = { ...caster, pos: caseDuCorps(s, caster) ?? centre };
   const vises = occupantsVises(s.scene, places.map((p) => p.place), lanceur, spell, forme, { centre, cases: casesDeLaZdE(forme, lanceur.pos, centre, centre.z, s.scene) }, choixDeCibles, { ...ctx, now: s.gameTime }, cat, faitsDuLieu(() => s));
   return places.filter((p) => vises.includes(p.place)).map((p) => p.acteur);
 }

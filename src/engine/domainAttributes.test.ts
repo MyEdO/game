@@ -1,6 +1,7 @@
 /**
  * Attributs de Domaine (LDB 48, intros des 8 Couleurs — L14). Citations dans domainAttributes.ts.
  */
+import { lierLesTirages } from './tiragesDeFlow';
 import { elanFixe } from './elan.testkit';
 import { BLESSURES_DU_BANC } from './tailles.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
@@ -35,7 +36,6 @@ import { aucunDe, desEnSuite } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { charDRBonusOf } from './ops/passifs';
 import { opsAuxDes } from './opsAuxDes.testkit';
-import { lierLesTirages } from './marcheDuFlux';
 import { valeurAuxDes } from './formule';
 import type { Applique } from './faits';
 import { d100 } from './dice';

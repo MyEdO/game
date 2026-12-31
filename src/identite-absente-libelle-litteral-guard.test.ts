@@ -35,7 +35,7 @@ const EXEMPTES = new Map<string, string>([
   ['src/hote/coop/relay.ts|env.name ?? \'\'', OUTILLAGE],
   ['src/noyau/cascade.ts|etapes[0].label ?? t(\'fenetre.consequences\')', AUTHORE],
   ['src/noyau/combat/testsSubis.ts|step.label ?? \'Réaction\'', AUTHORE],
-  ['src/noyau/combat/etapesDesSuites.ts|parade?.label ?? \'arme\'', SANS_ARME],
+  ['src/noyau/combat/etapesDeLaCasse.ts|parade?.label ?? \'arme\'', SANS_ARME],
   ['src/noyau/triggeredEffects.ts|eff.flow.test.label ?? \'Réaction\'', AUTHORE],
   ['src/noyau/jetsEnVue.ts|s.label ?? \'\'', AUTHORE],
   ['src/noyau/creation/tiragesDuBrouillon.ts|hero.label ?? \'\'', CHOIX_OUVERT],
