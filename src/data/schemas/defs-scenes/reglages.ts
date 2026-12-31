@@ -143,7 +143,7 @@ export const bandeDeDeserteursSchema = nommerChamps(z.strictObject({ faction: id
 export const politiqueDeFactionSchema = z.array(nommerChamps(z.strictObject({
   valeur: texte, urgent: oui.optional(), siMenacee: oui.optional(), when: conditionSchema.optional(),
   buts: z.record(texte, z.partialRecord(conduiteSchema.shape.but, z.number().min(0))).optional(),
-}), { valeur: { label: 'valeur de l’état', texte: { regime: 'technique' } }, urgent: { label: 'sans attendre le mois' }, siMenacee: { label: 'sous une menace' }, when: { label: 'quand' }, buts: { label: 'buts par profil' } })).readonly();
+}), { valeur: { label: 'valeur de l’état', texte: { regime: 'technique' } }, urgent: { label: 'sans attendre le mois' }, siMenacee: { label: 'sous une menace' }, when: { label: 'quand' }, buts: { label: 'buts par profil', texte: { regime: 'technique' } } })).readonly();
 
 /** Ce que le jeu déclare du tour : sa durée, en minutes ou en semaines du calendrier (`dureeDuTour`), l'id de la
  *  rencontre, à ancre `adversaire`, que porte la scène de chaque lieu de la carte (`MapPlace.scene`) ; l'assaut d'un lieu
