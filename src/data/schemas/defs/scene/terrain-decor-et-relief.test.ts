@@ -57,6 +57,7 @@ const PORTEURS = [
   { porteur: 'defauts-de-compilation.json › cheminDeRonde', schema: schemaDefauts, doc: (v: unknown) => ({ ...defautsJson, cheminDeRonde: v }), connue: 'pave', refus: 'est absent du catalogue des terrains' },
   { porteur: 'defauts-de-compilation.json › masse', schema: schemaDefauts, doc: (v: unknown) => ({ ...defautsJson, masse: v }), connue: 'roche', refus: 'est absent du catalogue des terrains' },
   { porteur: 'defauts-de-compilation.json › pont', schema: schemaDefauts, doc: (v: unknown) => ({ ...defautsJson, pont: v }), connue: 'plancher', refus: 'est absent du catalogue des terrains' },
+  { porteur: 'defauts-de-compilation.json › large', schema: schemaDefauts, doc: (v: unknown) => ({ ...defautsJson, large: v }), connue: 'eau', refus: 'est absent du catalogue des terrains' },
   { porteur: 'defauts-de-compilation.json › plancherDEmprise', schema: schemaDefauts, doc: (v: unknown) => ({ ...defautsJson, plancherDEmprise: v }), connue: 'dalle', refus: 'est absent du catalogue des terrains' },
   { porteur: 'defauts-de-compilation.json › enversDEmprise', schema: schemaDefauts, doc: (v: unknown) => ({ ...defautsJson, enversDEmprise: v }), connue: 'bois-chene', refus: 'est hors de la sous-liste « prop » du catalogue des matières' },
   { porteur: 'semences-de-scene.json › terrain', schema: schemaSemences, doc: (v: unknown) => ({ ...semencesJson, terrain: v }), connue: 'terre', refus: 'est absent du catalogue des terrains' },

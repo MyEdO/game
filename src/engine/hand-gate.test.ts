@@ -27,30 +27,30 @@ function hero(p: Partial<Combatant> = {}): Combatant {
 describe("op:'handGate' — marqueur PAR-MAIN keyé par la Localisation du coup (convention DROITIER)", () => {
   it('brasD → main, brasG → off (comme `disarm`)', () => {
     const cd = hero();
-    applyOps(cd, [{ op: 'handGate' }], { auteurId: null, idNeuf: idsDeTest, location: 'brasD' });
-    expect(cd.handGates).toEqual(['main']);
+    applyOps(cd, [{ op: 'handGate', tantQue: { id: 'hemorragique' } }], { auteurId: null, idNeuf: idsDeTest, location: 'brasD' });
+    expect(cd.handGates).toEqual([{ main: 'main', tantQue: 'hemorragique' }]);
     const cg = hero();
-    applyOps(cg, [{ op: 'handGate' }], { auteurId: null, idNeuf: idsDeTest, location: 'brasG' });
-    expect(cg.handGates).toEqual(['secondaire']);
+    applyOps(cg, [{ op: 'handGate', tantQue: { id: 'hemorragique' } }], { auteurId: null, idNeuf: idsDeTest, location: 'brasG' });
+    expect(cg.handGates).toEqual([{ main: 'secondaire', tantQue: 'hemorragique' }]);
   });
 
   it('idempotent : un 2ᵉ Critique sur la MÊME main ne duplique pas le marqueur', () => {
     const c = hero();
-    applyOps(c, [{ op: 'handGate' }], { auteurId: null, idNeuf: idsDeTest, location: 'brasD' });
-    applyOps(c, [{ op: 'handGate' }], { auteurId: null, idNeuf: idsDeTest, location: 'brasD' });
-    expect(c.handGates).toEqual(['main']);
+    applyOps(c, [{ op: 'handGate', tantQue: { id: 'hemorragique' } }], { auteurId: null, idNeuf: idsDeTest, location: 'brasD' });
+    applyOps(c, [{ op: 'handGate', tantQue: { id: 'hemorragique' } }], { auteurId: null, idNeuf: idsDeTest, location: 'brasD' });
+    expect(c.handGates).toEqual([{ main: 'main', tantQue: 'hemorragique' }]);
   });
 
   it('les deux mains peuvent être gatées (deux Critiques distincts)', () => {
     const c = hero();
-    applyOps(c, [{ op: 'handGate' }], { auteurId: null, idNeuf: idsDeTest, location: 'brasD' });
-    applyOps(c, [{ op: 'handGate' }], { auteurId: null, idNeuf: idsDeTest, location: 'brasG' });
-    expect(new Set(c.handGates)).toEqual(new Set(['main', 'secondaire']));
+    applyOps(c, [{ op: 'handGate', tantQue: { id: 'hemorragique' } }], { auteurId: null, idNeuf: idsDeTest, location: 'brasD' });
+    applyOps(c, [{ op: 'handGate', tantQue: { id: 'hemorragique' } }], { auteurId: null, idNeuf: idsDeTest, location: 'brasG' });
+    expect(new Set(c.handGates?.map((g) => g.main))).toEqual(new Set(['main', 'secondaire']));
   });
 });
 
 describe('attackHandGate — gate actif = marqueur présent (durée purgée par retirerLEtat), main depuis l\'arme', () => {
-  const gated = (hands: Main[] = ['main']) => hero({ handGates: hands, conditions: [{ id: 'hemorragique', value: 2 }] });
+  const gated = (hands: Main[] = ['main']) => hero({ handGates: hands.map((main) => ({ main, tantQue: 'hemorragique' })), conditions: [{ id: 'hemorragique', value: 2 }] });
 
   it('arme de la main gatée → cette main ; arme de l\'autre main → null', () => {
     const c = gated(['main']);
@@ -75,11 +75,23 @@ describe('attackHandGate — gate actif = marqueur présent (durée purgée par 
 
 describe('retirerLEtat — l\'Hémorragique tombé à 0 PURGE les marqueurs de main (le gate suit l\'État)', () => {
   it('tant qu\'il reste des pions Hémorragique, le marqueur tient ; à 0, il est purgé', () => {
-    const c = hero({ handGates: ['main', 'secondaire'] });
+    const c = hero({ handGates: [{ main: 'main', tantQue: 'hemorragique' }, { main: 'secondaire', tantQue: 'hemorragique' }] });
     poserLEtat(c, 'hemorragique', 2, catalogueDuProcessus(), { auteur: null });
     retirerLEtat(c, 'hemorragique', 1, catalogueDuProcessus()); // reste 1 pion
-    expect(c.handGates).toEqual(['main', 'secondaire']);
+    expect(c.handGates).toEqual([{ main: 'main', tantQue: 'hemorragique' }, { main: 'secondaire', tantQue: 'hemorragique' }]);
     retirerLEtat(c, 'hemorragique', 1, catalogueDuProcessus()); // 0 → purge
+    expect(c.handGates).toBeUndefined();
+  });
+
+  it('le gate suit l’État que son op déclare : une main tenue par un autre État survit à la fin de l’Hémorragique (MyEdO/game#5055)', () => {
+    const c = hero();
+    poserLEtat(c, 'hemorragique', 1, catalogueDuProcessus(), { auteur: null });
+    poserLEtat(c, 'sonne', 1, catalogueDuProcessus());
+    for (const [etat, location] of [['hemorragique', 'brasD'], ['sonne', 'brasG']] as const)
+      applyOps(c, [{ op: 'handGate', tantQue: { id: etat } }], { auteurId: null, idNeuf: idsDeTest, location });
+    retirerLEtat(c, 'hemorragique', 1, catalogueDuProcessus());
+    expect(c.handGates).toEqual([{ main: 'secondaire', tantQue: 'sonne' }]);
+    retirerLEtat(c, 'sonne', 1, catalogueDuProcessus());
     expect(c.handGates).toBeUndefined();
   });
 });

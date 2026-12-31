@@ -78,41 +78,43 @@ const ARGUMENTS: Readonly<Record<string, number>> = { M: 2, L: 2, H: 1, V: 1, C:
 /** La courbe entière que chaque commande de courbe abrège, `S` et `T` ayant pour premier point de contrôle le reflet du dernier. */
 const COURBES: Readonly<Record<string, 'C' | 'Q'>> = { C: 'C', S: 'C', Q: 'Q', T: 'Q' };
 
+/** Un segment d'un tracé, en absolu : ses points, le dernier où il finit, et d'un arc son ellipse et ses drapeaux. */
+export interface Segment { de: 'M' | 'L' | 'C' | 'Q' | 'A' | 'Z'; points: Point[]; arc?: readonly number[] }
+
+/** Les segments du tracé `d`, en absolu, ses courbes abrégées écrites entières ; `Z` revient au dernier point de départ. */
+export function segmentsDe(d: string): Segment[] {
+  const jetons = d.match(/[a-zA-Z]|-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g) ?? [], segments: Segment[] = [];
+  let ici: Point = [0, 0], debut: Point = ici, i = 0, commande = '', controle: { de: 'C' | 'Q'; p: Point } | null = null;
+  while (i < jetons.length) {
+    if (/[a-zA-Z]/.test(jetons[i])) commande = jetons[i++];
+    const C = commande.toUpperCase(), relatif = commande !== C, v = jetons.slice(i, i + ARGUMENTS[C]).map(Number), avant: typeof controle = controle;
+    i += ARGUMENTS[C];
+    controle = null;
+    const [ox, oy] = relatif ? ici : [0, 0], courbe = COURBES[C];
+    const points: Point[] = C === 'Z' ? [debut] : C === 'H' ? [[v[0] + ox, ici[1]]] : C === 'V' ? [[ici[0], v[0] + oy]] : C === 'A' ? [[v[5] + ox, v[6] + oy]]
+      : v.flatMap((x, k) => (k % 2 ? [] : [[x + ox, v[k + 1] + oy] as const]));
+    if (courbe && courbe !== C) points.unshift(avant?.de === courbe ? [2 * ici[0] - avant.p[0], 2 * ici[1] - avant.p[1]] : ici);
+    if (courbe) controle = { de: courbe, p: points[points.length - 2] };
+    segments.push({ de: courbe ?? (C === 'H' || C === 'V' ? 'L' : C as Segment['de']), points, ...(C === 'A' ? { arc: v.slice(0, 5) } : {}) });
+    ici = points[points.length - 1];
+    if (C === 'M') { debut = ici; commande = relatif ? 'l' : 'L'; }
+  }
+  return segments;
+}
+
 /** Le tracé `d` passé par `f`, en absolu ; un segment droit de plus de 3 unités devient la courbe qui passe par
  *  l'image de son milieu. */
 function traceDeforme(d: string, f: Deformation): string {
-  const jetons = d.match(/[a-zA-Z]|-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g) ?? [];
-  let s = '', x = 0, y = 0, x0 = 0, y0 = 0, i = 0, commande = '', controle: { de: 'C' | 'Q'; x: number; y: number } | null = null;
-  const image = (px: number, py: number) => { const [a, b] = f(px, py); return `${n(a)},${n(b)}`; };
-  const ligne = (px: number, py: number) => {
-    if (Math.hypot(px - x, py - y) > 3) {
-      const [ax, ay] = f(x, y), [bx, by] = f(px, py), [mx, my] = f((x + px) / 2, (y + py) / 2);
-      s += `Q${n(2 * mx - (ax + bx) / 2)},${n(2 * my - (ay + by) / 2)} ${n(bx)},${n(by)}`;
-    } else s += `L${image(px, py)}`;
-    [x, y] = [px, py];
-  };
-  while (i < jetons.length) {
-    if (/[a-zA-Z]/.test(jetons[i])) commande = jetons[i++];
-    const C = commande.toUpperCase(), relatif = commande !== C, v = jetons.slice(i, i + ARGUMENTS[C]).map(Number);
-    i += ARGUMENTS[C];
-    const [ox, oy] = relatif ? [x, y] : [0, 0];
-    const avant: typeof controle = controle;
-    controle = null;
-    if (C === 'Z') { if (Math.hypot(x0 - x, y0 - y) > 3) ligne(x0, y0); s += 'Z'; [x, y] = [x0, y0]; }
-    else if (C === 'M') { [x, y] = [x0, y0] = [v[0] + ox, v[1] + oy]; s += `M${image(x, y)}`; commande = relatif ? 'l' : 'L'; }
-    else if (C === 'L') ligne(v[0] + ox, v[1] + oy);
-    else if (C === 'H') ligne(v[0] + ox, y);
-    else if (C === 'V') ligne(x, v[0] + oy);
-    else if (C === 'A') { [x, y] = [v[5] + ox, v[6] + oy]; s += `A${v.slice(0, 5).join(' ')} ${image(x, y)}`; }
-    else {
-      const courbe = COURBES[C], points = v.map((w, k) => w + (k % 2 ? oy : ox));
-      if (courbe !== C) points.unshift(...(avant?.de === courbe ? [2 * x - avant.x, 2 * y - avant.y] : [x, y]));
-      s += courbe + points.flatMap((w, k) => (k % 2 ? [] : [image(w, points[k + 1])])).join(' ');
-      controle = { de: courbe, x: points[points.length - 4], y: points[points.length - 3] };
-      [x, y] = points.slice(-2);
+  let ici: Point = [0, 0];
+  const image = ([x, y]: Point) => { const [a, b] = f(x, y); return `${n(a)},${n(b)}`; };
+  return segmentsDe(d).map(({ de, points, arc }) => {
+    const p = ici, q = ici = points[points.length - 1], droit = de === 'L' || de === 'Z', loin = droit && Math.hypot(q[0] - p[0], q[1] - p[1]) > 3;
+    if (loin) {
+      const [ax, ay] = f(...p), [bx, by] = f(...q), [mx, my] = f((p[0] + q[0]) / 2, (p[1] + q[1]) / 2);
+      return `Q${n(2 * mx - (ax + bx) / 2)},${n(2 * my - (ay + by) / 2)} ${n(bx)},${n(by)}${de === 'Z' ? 'Z' : ''}`;
     }
-  }
-  return s;
+    return de === 'Z' ? 'Z' : `${de}${arc ? `${arc.join(' ')} ` : ''}${points.map(image).join(' ')}`;
+  }).join('');
 }
 
 const attribut = (balise: string, nom: string) => Number(new RegExp(` ${nom}="([^"]*)"`).exec(balise)?.[1] ?? 0);

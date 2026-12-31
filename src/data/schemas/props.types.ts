@@ -42,6 +42,7 @@
  * le repère est dans la donnée, pas dans la tête de l'auteur. Matérialisé par
  * `noyau/monde/volume/propVolumes.test.ts`.
  */
+import { dansLeContour } from '../../geometry/contour';
 import { DIR8_ORDER, estCardinal, type Dir4, type Dir8 } from '../../geometry/dir8';
 import type { z } from 'zod';
 import type { EntreeDe } from './datasets';
@@ -527,23 +528,12 @@ export function calageDuDecalage(prop: PropData | undefined, orientation: Orient
   return { x: axe(decalage.x, jeu.x), y: axe(decalage.y, jeu.y) };
 }
 
-/** Point du plan dans un polygone (règle pair-impair). */
-function dansLePolygone(x: number, y: number, poly: readonly (readonly [number, number])[]): boolean {
-  let dedans = false;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const [xi, yi] = poly[i];
-    const [xj, yj] = poly[j];
-    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) dedans = !dedans;
-  }
-  return dedans;
-}
-
 /** La hauteur, en mètres depuis son pied, du DESSUS d'un décor tourné à `orientation` à l'aplomb du point `(xM, yM)` (mètres
  *  depuis son ancre, repère du monde) : le sommet de sa primitive la plus haute à cet aplomb, quand ce sommet y est une face
  *  horizontale (`polygonesDePrimitive`), celle d'une caisse ou d'un cylindre debout. `undefined` sous un sommet qui n'est
  *  pas plat (couvercle bombé, faîte) ou hors du décor. PURE. */
 export function dessusSous(prop: PropData | undefined, orientation: OrientationDeDecor, xM: number, yM: number): number | undefined {
-  const contient = (poly: readonly PropPoint3[]) => dansLePolygone(xM, yM, poly.map((s) => rotatePropLocal(s.xM, s.yM, orientation)));
+  const contient = (poly: readonly PropPoint3[]) => dansLeContour({ x: xM, y: yM }, poly.map((s) => { const [x, y] = rotatePropLocal(s.xM, s.yM, orientation); return { x, y }; }));
   let haut: { h: number; plat: boolean } | undefined;
   for (const primitive of prop?.volume.primitives ?? []) {
     const faces = polygonesDePrimitive(primitive);

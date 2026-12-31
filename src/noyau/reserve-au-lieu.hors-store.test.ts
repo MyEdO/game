@@ -52,7 +52,8 @@ import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { faitsDe } from '../engine/faits';
 import { runDailyUpkeep } from './upkeep';
-import { coutDUnJour } from '../engine/trainDeVie';
+import { coutDUnJour, effetsApresLaSemaine, pointsPerdus } from '../engine/trainDeVie';
+import { carriereAuStatut } from './carriereAuStatut.testkit';
 import type { ContagionSpec } from './contagion';
 import type { RaisonDuRefus } from '../engine/journal';
 import { ciblesAuxDes } from '../engine/mutationsDeTest.testkit';
@@ -80,7 +81,7 @@ function maladieATestQuotidien(id: string, difficulty: 'difficile' | 'tresDiffic
     source: SOURCE,
   };
 }
-const CATALOGUE = catalogueAvec({
+const catalogueDuLieu = (composition?: Parameters<typeof catalogueAvec>[1]) => catalogueAvec({
   'lieux-services.json': [
     { id: HEBERGEMENT, type: 'lieux-services', label: 'Hébergement de test', hebergement: true },
     {
@@ -91,7 +92,8 @@ const CATALOGUE = catalogueAvec({
     { id: CASERNE, type: 'lieux-services', label: 'Caserne de test', nourritLesSiens: true },
   ],
   'maladies.json': [maladieATestQuotidien('maladie-difficile-de-test', 'difficile'), maladieATestQuotidien('maladie-tres-difficile-de-test', 'tresDifficile')],
-});
+}, composition);
+const CATALOGUE = catalogueDuLieu();
 const ENTREES = { ...ENTREES_DU_BANC, catalogue: CATALOGUE };
 const sorte = (id: string) => ({ id: idDeFixtureSousCatalogue('serviceDeLieu', id, undefined, CATALOGUE) });
 
@@ -1014,6 +1016,21 @@ describe('le camp d’une compagnie au monde (plan 2026-12-03-tour-de-campagne �
     expect(herosDe(banc, 'dormeur').diseases?.map((m) => m.id), 'contractée dans l’appel').toEqual(['courante-galopante']);
   });
 
+  it('un héros du groupe détaché dont le couchage et le repas exposent à la même maladie le même jour a deux risques, joués chacun (MyEdO/game#7219)', () => {
+    const risque = { disease: { id: 'courante-galopante' }, pct: 100 } as const;
+    const asile = etablissement('asile', { couchages: [couchage('commune', 0, risque), couchage('repas', 0, risque)] });
+    const banc = bancAuLieu([hero('temoin')], []);
+    banc.setState({ worldMap: carteDeTest([asile]) });
+    const gages = { payeeJusqua: 10 * MINUTES_PER_DAY, detacheDe: banc.getState().compagnieDuGroupe };
+    compagnieDeLIA(banc, [hero('dormeur', { gages })]);
+    installerLeReserviste(banc.getState, banc.setState, ['dormeur'], a('asile'), 'toutes');
+    banc.getState().laisserPasserLeTemps(MINUTES_PER_DAY + aubeApresNuits(0, 1));
+    const ids = banc.getState().pendingCascade?.participants.flatMap((e) => (e.kind === 'risque-de-contagion' ? [e.id] : [])) ?? [];
+    expect(ids.length).toBeGreaterThan(1);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(draineCascade(banc.getState, 200, () => 100).filter((k) => k === 'risque-de-contagion')).toHaveLength(ids.length);
+  });
+
   it('les deux Tests quotidiens du même jour d’un héros du groupe détaché à deux maladies sont deux étapes, jouées chacune (MyEdO/game#7218)', () => {
     const banc = bancAuLieu([hero('temoin')], []);
     seedBattleRng(3);
@@ -1108,6 +1125,55 @@ describe('le gîte et le couvert d’un lieu habité sans établissement (LDB 57
     expect(bourseDe(banc, 'loge')).toBe(100 - coutDUnJour(loge));
     expect(membre(banc, 'loge').heros.hunger?.days ?? 0, 'nourri sans ration').toBe(0);
     expect(membre(banc, 'loge').lieu?.noeud).toEqual({ lieu: VILLE });
+  });
+
+  describe('conserver les apparences en réserve (LDB 57 l.36, EDO 84 l.13-22, MyEdO/game#7182)', () => {
+    const catalogue = catalogueDuLieu({ regles: { 'conserver-les-apparences': true } });
+    /** La réserve tient `loge` (Argent 4, un Point de Standing perdu), au jour 0 d'une semaine ; `installe` le loge en ville. */
+    function semaineEnReserve(installe: boolean) {
+      const loge = aLaBourse('loge', 5000, { ...carriereAuStatut('argent', 4), items: Array.from({ length: 30 }, (_, i) => ({ ...itemFromTrappingById('ration', idsDeTest)!, uid: `v${i}`, enc: 0 })) });
+      const activeEffects = effetsApresLaSemaine(loge, false, catalogue)!;
+      const banc = bancAuLieu([hero('temoin')], [{ ...loge, activeEffects }], catalogue);
+      banc.setState({ worldMap: carteALaVille() });
+      if (installe) installerLeReserviste(banc.getState, banc.setState, ['loge'], { lieu: VILLE }, 'toutes');
+      const offertes: string[] = [];
+      const cout = coutDUnJour(membre(banc, 'loge').heros, catalogue);
+      banc.getState().avancerLeTemps(8 * MINUTES_PER_DAY);
+      draineEtapes(banc.getState, 60, undefined, (e) => {
+        if (e.kind !== 'reglementDuTrainDeVie') return undefined;
+        if (e.actorId !== 'loge') return 'renoncer';
+        offertes.push(e.actorId);
+        return 'completer';
+      });
+      return { banc, offertes, cout, loge: membre(banc, 'loge').heros };
+    }
+
+    it('logé en ville huit jours, il paie son train de vie : la semaine est tenue et rend le Point perdu', () => {
+      const { offertes, loge } = semaineEnReserve(true);
+      expect([offertes, pointsPerdus(loge), loge.trainDeVie?.semaine]).toEqual([[], 0, 1]);
+    });
+
+    it('ses notes d’auberge comptent chacune à son jour, d’un trait ou pas à pas de minuit à l’aube', () => {
+      const notes = (pas: number[]) => {
+        const banc = bancAuLieu([hero('temoin')], [aLaBourse('loge', 5000, carriereAuStatut('argent', 4))], catalogue);
+        banc.setState({ worldMap: carteDeTest([AUBERGE]) });
+        banc.getState().installerLeMembre('loge', a('auberge'));
+        for (const minutes of pas) { banc.getState().avancerLeTemps(minutes); draineEtapes(banc.getState, 60); }
+        return [membre(banc, 'loge').heros.trainDeVie, 5000 - bourseDe(banc, 'loge')];
+      };
+      const aube = aubeApresNuits(0, 1), minuits = [aube, MINUTES_PER_DAY - aube, aube, MINUTES_PER_DAY - aube, aube];
+      const attendu = [{ semaine: 0, jours: 2, depense: 2 * 3 + 3 * 8 }, 2 * 3 + 3 * 8];
+      expect(notes(minuits)).toEqual(attendu);
+      expect(notes([2 * MINUTES_PER_DAY + aube])).toEqual(attendu);
+    });
+
+    it('sans logement ni dépense, sa semaine lui est offerte à régler, et sa seule bourse la complète', () => {
+      const { banc, offertes, cout, loge } = semaineEnReserve(false);
+      expect([offertes, pointsPerdus(loge)]).toEqual([['loge'], 0]);
+      expect(cout).toBeGreaterThan(0);
+      expect((5000 - bourseDe(banc, 'loge')) % cout, 'des jours entiers de son Statut').toBe(0);
+      expect(bourseDe(banc, 'loge')).toBeLessThan(5000);
+    });
   });
 
   it('la bourse vide, le membre d’une compagnie de l’IA quitte la ville à minuit et campe à l’aube suivante', () => {

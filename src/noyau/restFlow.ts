@@ -103,6 +103,7 @@ import { type BuiltCascadeStep } from './stepBrand';
 import type { CascadeStep, PendingCascade } from './pendings/cascade';
 import type { CascadeStepMeta } from './pendings/etape';
 import type { Cloture } from './pendings/cloture';
+import type { CampDeLAube, PasDeNuit, RepriseDuRepos } from './pendings/repos';
 import { isRation } from '../engine/items/inventaire';
 import {
   aCourtDeVivres,
@@ -262,9 +263,6 @@ import { type FragmentDeTables, type PartDeTable } from './tablesPosees';
 /** Libellé de la Compétence lancée, lu à la DONNÉE par id STABLE — jamais un littéral au call-site (#1341). */
 const SKILL_RESISTANCE = (cat: Catalogue): string => refLabel('skills', { id: 'resistance' }, undefined, cat);
 
-/** LDB 18 l.294 ; MSRC 55 l.38 ; CRB 021 l.203 */
-interface PasDeNuit { debut: number; fin: number; minuit: boolean }
-
 /** CRB 038 l.13. Récupération en fin de jour : résoudre la journée avant les heures qui restent jusqu’à l’aube. */
 function pasDeNuit(s: ReturnType<Get>): PasDeNuit {
   const { gameTime: debut, catalogue } = s;
@@ -279,19 +277,6 @@ function reveillerLeGroupe(get: Get, set: Set): void {
   if (momentDeLaRecuperation(get().catalogue) !== 'finDuJour') return;
   const lignes = fireWakeTriggers(get, set, get().party);
   if (lignes.length) get().ecrireAuJournal(lignes.map(({ entree }) => entree));
-}
-
-/** L’étape du repos à reprendre après l’effet, le Round ou le Test qui a pris la main. */
-export interface RepriseDuRepos {
-  /** La minute où le repos a commencé. */
-  debut: number;
-  nuits: number;
-  rang: number;
-  fedDaily?: CouvertDuJour;
-  suite: Cloture[];
-  travail?: boolean;
-  phase: { genre: 'aube' } | { genre: 'horloge'; pas: PasDeNuit } | { genre: 'entretien'; contagion: ContagionSpec[]; pas: PasDeNuit }
-    | { genre: 'tests'; etapes: BuiltCascadeStep[]; pas: PasDeNuit } | { genre: 'sommeil' };
 }
 
 /** Les nuits du groupe, l'une après l'autre : l'horloge, l'entretien et ses Tests, puis le sommeil des dormeurs, chaque
@@ -362,14 +347,19 @@ function reprendreLeRepos(get: Get, set: Set, reprise: RepriseDuRepos): void {
       const contagion = [...phase.contagion];
       const deferred: DeferredUpkeepTest[] = [];
       const camps: BuiltCascadeStep[] = [];
+      let camp: CampDeLAube | undefined;
+      const { pas } = phase;
       const avant = comptePorteursDeSuite(get());
       set({ lastNightDay: dayIndex(get().gameTime) });
       runDailyUpkeep(get, set, {
         fedDaily: reprise.fedDaily, reposDepuis, onDeferTest: (d) => deferred.push(d), onContagion: (c) => contagion.push(c),
-        onCamp: (campeurs, day) => camps.push(...etapesDuCampDuGroupe(get, campeurs, day)),
+        onCamp: (campeurs, day) => {
+          if (day === dayIndex(pas.fin)) camp = { campeurs: campeurs.map((h) => h.id), jour: day };
+          else camps.push(...etapesDuCampDuGroupe(get, campeurs, day));
+        },
       });
       const s = get();
-      phase = { genre: 'tests', pas: phase.pas, etapes: [...nightBands([...deferredUpkeepSteps(s, deferred, 0, s.catalogue), ...camps]), ...etapesDeContagion(get, set, contagion)] };
+      phase = { genre: 'tests', pas, camp, etapes: [...nightBands([...deferredUpkeepSteps(s, deferred, 0, s.catalogue), ...camps]), ...etapesDeContagion(get, set, contagion)] };
       if (comptePorteursDeSuite(get()) > avant) {
         confierLeRepos(rang, phase);
         return;
@@ -377,16 +367,18 @@ function reprendreLeRepos(get: Get, set: Set, reprise: RepriseDuRepos): void {
     }
 
     if (phase.genre === 'tests') {
-      const { etapes, pas } = phase;
-      phase = pas.minuit ? { genre: 'aube' } : { genre: 'sommeil' };
+      const { etapes, pas, camp } = phase;
+      phase = pas.minuit ? { genre: 'aube' } : { genre: 'sommeil', camp };
       if (!jouerLesTestsDuRepos(etapes, rang, phase)) return;
       if (phase.genre === 'aube') continue;
     }
+    const { camp } = phase;
     if (quotidien) reveillerLeGroupe(get, set);
     const { catalogue } = get();
     const { etapes, journal } = etapesDesDormeurs(get, { jour: dayIndex(get().gameTime) - 1, reposDepuis }, rang > 0 ? (h) => epuiserLesRoundsHorsCombat(h, catalogue) : undefined);
     set(touchActors(get()));
     if (journal.length) get().ecrireAuJournal(journal);
+    if (camp) etapes.push(...etapesDuCampDuGroupe(get, campeursVivants(get, camp.campeurs), camp.jour));
     bus.emit(EVT.SCENE_DIRTY);
     rang++;
     phase = { genre: 'aube' };
@@ -802,7 +794,7 @@ function effectuerLEntretienDeLaNuitReglee(
   runDailyUpkeep(get, set, { ...couvert, jeuneurs, reposDepuis: pas.debut,
     maitresALAuberge: nuitOuverte ? [] : get().party.filter((h) => p.perHero[h.id] && toitDuCouchage(p.perHero[h.id].lodging) === 'auberge').map((h) => h.id),
     onDeferTest: (t) => deferred.push(t), onContagion: (c) => contagion.push(c),
-    // Le camp de cette aube se joue après le sommeil (`construireLesEtapesDeLaNuitReglee`).
+    // Le camp de cette aube se joue après le sommeil (`etapesDuSommeil`).
     onCamp: (campeurs, day) => { if (day !== dayIndex(pas.fin)) camps.push(...etapesDuCampDuGroupe(get, campeurs, day)); } });
   const s = get();
   const { catalogue } = s;
@@ -843,14 +835,23 @@ function voleursDeLaChambreCommune(get: Get, p: PendingRest): BuiltCascadeStep[]
   return steps;
 }
 
+/** Les Tests de la nuit réglée, puis la couture d'où part le sommeil (`etapesDuSommeil`), à l'état qu'ils laissent ; sans
+ *  eux, le sommeil seul. LDB 16 l.92 ; LDB 51 l.195 ; LDB 18 l.294 */
 function construireLesEtapesDeLaNuitReglee(
   get: Get, set: Set, p: PendingRest, pas: PasDeNuit, entretien: readonly BuiltCascadeStep[],
 ): BuiltCascadeStep[] {
+  get().ecrireAuJournal([entreeDeJalon({ flux: 'repos', moment: 'ouverture', jours: 1 })]);
+  const tests = [...entretien, ...etapesDuTrainDeVie(get)]; // LDB 08 l.97-99
+  if (!tests.length) return etapesDuSommeil(get, set, p, pas);
+  return [...nightBands(tests, get), coutureStep({ id: 'sommeil', kind: 'suiteDuRepos', label: t('rf.nuit'), meta: { sommeil: { p, pas } } })];
+}
+
+/** Le sommeil de la nuit réglée : ce qui s'y applique sans Test, les Tests des dormeurs, puis le camp et les voleurs. */
+function etapesDuSommeil(get: Get, set: Set, p: PendingRest, pas: PasDeNuit): BuiltCascadeStep[] {
   const log: EntreeDuJournal[] = [];
   const { catalogue } = get();
-  const steps = [...entretien, ...etapesDuTrainDeVie(get)]; // LDB 08 l.97-99
   const dormeurs = etapesDesDormeurs(get, { jour: dayIndex(pas.fin) - 1, reposDepuis: pas.debut });
-  steps.push(...dormeurs.etapes);
+  const steps = [...dormeurs.etapes];
   log.push(...dormeurs.journal);
 
   const campeurs = campeursDeLaNuit(get, p, pas.fin);
@@ -870,10 +871,8 @@ function construireLesEtapesDeLaNuitReglee(
   // fenêtre, une rangée par héros appelé — 1er des TROIS bâtisseurs à passer par la fabrique.
   const banded = nightBands(steps, get);
 
-  // Journal : le titre de nuit + tout ce qui s'est ajouté APRÈS l'entretien (tente, récupération sans
-  // jet…) — l'entretien lui-même est déjà dans le journal (`runDailyUpkeep`, écriture unique, #216).
   set(touchActors(get()));
-  get().ecrireAuJournal([entreeDeJalon({ flux: 'repos', moment: 'ouverture', jours: 1 }), ...log]);
+  if (log.length) get().ecrireAuJournal(log);
   bus.emit(EVT.SCENE_DIRTY);
   return banded;
 }
@@ -1500,7 +1499,10 @@ export const TABLES = {
   },
   appliers: {
     suiteDuRepos: (get, set, step) => {
-      if (step.couture) return;
+      if (step.couture) {
+        const nuit = step.meta?.sommeil;
+        return nuit && { insert: etapesDuSommeil(get, set, nuit.p, nuit.pas) };
+      }
       const reprise = garanti(step.meta?.repriseDuRepos, step.id, 'suite du repos');
       if (!checkPartyWiped(get, set)) reprendreLeRepos(get, set, reprise);
     },

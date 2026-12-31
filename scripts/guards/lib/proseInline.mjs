@@ -29,7 +29,7 @@ import { REGISTRE_LIVRES, estLivreExtrait } from '../../raw/_lib.mjs';
 import { fileURLToPath } from 'node:url';
 
 /** Racine du dépôt, déduite de l'emplacement de ce module (`scripts/guards/lib`). */
-export const RACINE_DEPOT = path.resolve(fileURLToPath(new URL('../../..', import.meta.url)));
+export const RACINE_DEPOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 
 /** Les données du commun, en DESCRIPTEUR ENTIER (dossier + motif de fichier + récursivité). Une racine se donne
  *  entière à `mesurerProseInline`, jamais par une CLÉ à résoudre : un identifiant de racine à résoudre serait un

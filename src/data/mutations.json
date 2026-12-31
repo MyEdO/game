@@ -4680,10 +4680,104 @@
       ]
     },
     "kind": "physique",
+    "passive": [
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "vomi-de-saumure"
+        }
+      }
+    ],
+    "effects": [
+      {
+        "trigger": "onHorloge",
+        "tousLes": {
+          "jours": 1,
+          "heure": 8
+        },
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "milieu",
+            "est": [
+              "mer",
+              "regions-cotieres"
+            ]
+          },
+          "alors": {
+            "kind": "si",
+            "condition": {
+              "kind": "has",
+              "who": "target",
+              "what": "possession",
+              "ref": {
+                "id": "outre-a-eau"
+              }
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "effetDurable",
+                    "effet": "reserve-d-eau-de-mer",
+                    "durationHours": 192
+                  }
+                ]
+              }
+            }
+          },
+          "sinon": {
+            "kind": "si",
+            "condition": {
+              "kind": "not",
+              "of": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "possession",
+                    "ref": {
+                      "id": "outre-a-eau"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "effet",
+                    "effet": "reserve-d-eau-de-mer"
+                  }
+                ]
+              }
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "extenue"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ],
     "source": {
       "book": "mer-des-griffes",
       "page": 55
-    }
+    },
+    "maison": "Le porteur boit sa pinte chaque matin à huit heures, en mer ou sur une côte, et y remplit l’outre à eau qu’il possède : ses 4 litres en tiennent huit, une par jour. Privé de sa pinte, il devient Exténué, et porte l’État toute la journée. Valeurs maison révisables (MDG 34 l.13 ; LDB 64 l.33)."
   },
   {
     "id": "bosse-d-os",

@@ -196,16 +196,17 @@ export const journeesDesGardes = (ent: Entretien) => {
   for (const { gardee, sceneId, depuis } of gardes) {
     const fiche = inBattleId(ent.bataille, gardee.id) ?? gardee;
     if (fiche.dead) continue;
-    const dusDuPnj: { d: number; du: Parameters<UpkeepDeferTest> }[] = [];
+    const dusDuPnj: ((fiche: Combatant) => void)[] = [];
     for (let d = Math.max(ent.last, depuis) + 1; d <= ent.today; d++) {
-      const defer: UpkeepDeferTest = sceneId === undefined ? differe(ent.get, ent.set, fiche, d, ent.opts.onDeferTest, ent.cat) : (...du) => { dusDuPnj.push({ d, du }); };
+      const defer: UpkeepDeferTest = sceneId === undefined ? differe(ent.get, ent.set, fiche, d, ent.opts.onDeferTest, ent.cat) : (...du) => { dusDuPnj.push((enJeu) => differe(ent.get, ent.set, enJeu, d, ent.opts.onDeferTest, ent.cat)(...du)); };
       entretienDesPlaies(ent, fiche, d, defer);
       reposDesGardes.push(...journeeDuCorps(fiche, d, ent.gameTime, defer, false, undefined, ent.cat, ent.perdre));
       if (ent.quotidien) recuperer(ent, fiche, d, defer, undefined);
       else if (horsBataille && needsRecoveryRoll(fiche, ent.cat)) defer({ ...testDeRecuperation(fiche, d - 1), meta: { journee: { jour: d - 1 } } });
+      else if (dusDuPnj.length) dusDuPnj.push((enJeu) => applyRecoveryDay(enJeu, null, reposDesGardes, ent.cat));
       else applyRecoveryDay(fiche, null, reposDesGardes, ent.cat);
     }
-    for (const { d, du } of dusDuPnj) differe(ent.get, ent.set, hebergerLePnjGarde(ent.get, ent.set, sceneId, fiche), d, ent.opts.onDeferTest, ent.cat)(...du);
+    for (const jouer of dusDuPnj) jouer(hebergerLePnjGarde(ent.get, ent.set, sceneId, fiche));
   }
   return { gardees, detenus, reposDesGardes };
 };

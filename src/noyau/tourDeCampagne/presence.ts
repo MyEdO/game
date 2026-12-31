@@ -6,7 +6,7 @@ import type { Id } from '../../data/schemas/grammaire/ref';
 import { noeudsDuLieu, relationsDe, tenantDe, ennemies } from '../../engine/factions';
 import type { Partie } from '../../engine/factions';
 import { reclame } from '../griefs';
-import { estDUnJoueur, estUnePlaceDeLaCompagnie, effectifDeLaCompagnie, enLice, membresDebout } from '../compagnies';
+import { estDUnJoueur, estUnePlaceDeLaCompagnie, tenantDeLaCompagnie, effectifDeLaCompagnie, enLice, membresDebout } from '../compagnies';
 import { placeById } from '../worldMap';
 import { garanti } from '../../lib/garanti';
 import { gardeDuLieu, tenantEnPersonne } from '../garde';
@@ -21,6 +21,14 @@ export const aUnMembreDebout = (s: Jeu, id: IdDeCompagnie): boolean => membresDe
  *  `estUnePlaceDeLaCompagnie`). Lu par le but `defendre` (`CANDIDATS`). PUR. MyEdO/game#7129 */
 export const aSaPlaceAuLieu = (s: Jeu, c: Compagnie, lieu: IdDeLieu): boolean =>
   noeudsDuLieu(garanti(placeById(s.worldMap!, lieu), lieu, 'lieu candidat')).some((ref) => estUnePlaceDeLaCompagnie(s, c, ref));
+
+/** Le rang, parmi les camps `camps`, de celui qui tient le lieu `lieu` : le camp de sa garde (`Compagnie.garde`), sinon celui de son tenant (`tenantDeLaCompagnie`), sinon le seul
+ *  dont une compagnie y a sa place (`aSaPlaceAuLieu`) ; `undefined` : personne ne le tient contre tous les autres. PUR. MyEdO/game#7566 ; MyEdO/game#5210 */
+export function campDeLaPlace(s: Jeu, camps: readonly (readonly Compagnie[])[], lieu: IdDeLieu): number | undefined {
+  const tenant = tenantDe(s, { lieu });
+  const criteres = [(c: Compagnie) => c.garde === true, (c: Compagnie) => tenantDeLaCompagnie(s, tenant, c), (c: Compagnie) => aSaPlaceAuLieu(s, c, lieu)];
+  return criteres.map((tient) => camps.flatMap((camp, i) => (camp.some(tient) ? [i] : []))).find((rangs) => rangs.length === 1)?.[0];
+}
 
 /** Les compagnies qui se tiennent au lieu `lieu` pour le prendre : en lice (`enLice`), hors celle qui y mène une
  *  expédition (`Compagnie.pilotage.expedition`). MyEdO/game#7014 */

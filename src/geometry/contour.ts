@@ -187,6 +187,10 @@ export function carreDeLaDistanceAuSegment(p: Sommet, a: Sommet, b: Sommet): num
   return ex * ex + ey * ey;
 }
 
+/** `p` est-il dans le polygone `sommets`, ou à `tolerance` au plus de son bord. PUR. */
+export const dansLeContourOuSonBord = (p: Sommet, sommets: readonly Sommet[], tolerance: number): boolean =>
+  sommets.some((a, i) => carreDeLaDistanceAuSegment(p, a, sommets[(i + 1) % sommets.length]) <= tolerance ** 2) || dansLeContour(p, sommets);
+
 /** Les segments fermés [`a`, `b`] et [`c`, `d`] ont-ils un point commun, contact et recouvrement compris. PUR. */
 export function seCoupent(a: Sommet, b: Sommet, c: Sommet, d: Sommet): boolean {
   const s1 = sens(a, b, c), s2 = sens(a, b, d);

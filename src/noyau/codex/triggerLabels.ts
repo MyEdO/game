@@ -31,6 +31,7 @@ export const onLabel = (on: TriggeredEffect['on'], cat: Catalogue): string =>
 export const libelleDePeriode = (tousLes: PeriodeDHorloge): string => {
   if ('minutes' in tousLes && tousLes.minutes > MINUTES_PER_DAY && tousLes.minutes % MINUTES_PER_DAY === 0) return t('codex.periode.jours', { n: tousLes.minutes / MINUTES_PER_DAY });
   if ('minutes' in tousLes) return tousLes.minutes === 1 ? t('codex.periode.minute') : t('codex.periode.minutes', { n: tousLes.minutes });
+  if ('jours' in tousLes && tousLes.heure !== undefined) return tousLes.jours === 1 ? t('codex.periode.jourA', { h: tousLes.heure }) : t('codex.periode.joursA', { n: tousLes.jours, h: tousLes.heure });
   if ('jours' in tousLes) return tousLes.jours === 1 ? t('codex.periode.jour') : t('codex.periode.jours', { n: tousLes.jours });
   if ('semaines' in tousLes) return tousLes.semaines === 1 ? t('codex.periode.semaine') : t('codex.periode.semaines', { n: tousLes.semaines });
   return tousLes.mois === 1 ? t('codex.periode.unMois') : t('codex.periode.mois', { n: tousLes.mois });

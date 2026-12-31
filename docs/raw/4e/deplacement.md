@@ -969,8 +969,8 @@ symbole à 8 pointes du Chaos). Certains MJ préfèrent 1 événement par voyage
 | 9 | **Même la nature vous déteste !** : danger naturel (animaux, orages, maladies, insectes). |
 | 10 | **Attaqués !** : attaque pendant le voyage. Test **Perception Accessible (+20)** raté → embuscade. |
 
-Le livre laisse au MJ ce que valent les rangées 3 et 5 à 9 (LDB 51 l.214, l.216-220) **[au MJ]**. Arbitrage : la suite
-de chaque rangée, valeur `maison` de `src/data/tables.json › peripeties` ; la rangée 2 (LDB 51 l.213) reste une ambiance.
+Le livre laisse au MJ ce que valent les rangées 2, 3 et 5 à 9 (LDB 51 l.213-214, l.216-220) **[au MJ]**. Arbitrage : la suite
+de chaque rangée, valeur `maison` de `src/data/tables.json › peripeties`.
 
 **Implémente :** [État calculé](../implemente.generated.md#4edeplacementperipeties-ldb)
 
@@ -4355,6 +4355,10 @@ Mécanique et état du code, règle par règle : [`submersible.md`](submersible.
 (SYL 09 l.37-47)
 
 ### Preuves
+
+Le livre laisse au MJ ce que valent les rangées sans chiffre ni Test (SYL 09 l.67, l.72-74, l.76, l.141-142 ; SYL 10 l.31-33,
+l.35, l.37-40 ; SYL 11 l.35, l.38, l.40, l.43-44) **[au MJ]**. Arbitrage : la suite de chaque rangée, valeur `maison` des tables
+de rencontres de Sylvanie de `src/data/tables.json`.
 
 | Item | Cost | Enc | Availability | SYL 09 l.35 |
 |---|---|---|---|---|
