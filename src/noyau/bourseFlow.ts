@@ -11,7 +11,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { francTireur } from '../engine/gages';
-import { estHommeDeMain, porteursDuPot, tientSaBourse, type EtatDesRangs } from './lieutenants';
+import { estALaSolde, estHommeDeMain, porteursDuPot, tientSaBourse, type EtatDesRangs } from './lieutenants';
 import { giveTrappingLabel } from '../engine/items/don';
 import { prisesDesObjets, retirerLesUnites, unitesDuTrapping } from '../engine/items/inventaire';
 import { add as moneyAdd, subtract as moneySub, canAfford, toBrass, toMoney, fromBrass, type Money } from '../engine/money';
@@ -513,10 +513,10 @@ export function payerUnHerosDeLaCompagnie(get: Get, set: Set, compagnie: IdDeCom
   return debits;
 }
 
-/** `heroId`, à gages, porte-t-il lui-même le pot de la compagnie `compagnie` (`porteursDuPot`) : ce que les autres porteurs ne lui
+/** `heroId`, à la solde de la bande (`estALaSolde`), porte-t-il lui-même le pot de la compagnie `compagnie` (`porteursDuPot`) : ce que les autres porteurs ne lui
  *  paient pas est déjà dans sa bourse. MyEdO/game#7875 */
 const porteLePotQuiLePaie = (s: EtatDesRangs, compagnie: IdDeCompagnie, heroId: string | undefined): boolean =>
-  porteursDeLaCotisation(s, cotisationDeLaCompagnie(s, compagnie)).some((h) => h.id === heroId && tientSaBourse(s, h));
+  porteursDeLaCotisation(s, cotisationDeLaCompagnie(s, compagnie)).some((h) => h.id === heroId && estALaSolde(s, h));
 
 /** Pourquoi la compagnie `compagnie` ne paie pas `montant` de gages à `heroId` (`payerLesGagesDuHeros`) ; `null` si elle les paie. */
 export const refusDesGages = (s: EtatDesRangs, compagnie: IdDeCompagnie, heroId: string | undefined, montant: Money): RaisonDuRefus | null =>

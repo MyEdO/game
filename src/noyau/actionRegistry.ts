@@ -66,9 +66,7 @@ import { desengagementSansAction, refusDEsquiveDeDesengagement } from './combat/
 import { adversairesEngages } from './combat/surnombre';
 import { plateauAQuitter, refusDeQuitterLeCombat } from './combat/sortieDuCombat';
 import { isFrenzied, isFrenzyCapable } from '../engine/psychology';
-import { isVehicle, estNavire, seDeplace } from '../engine/coque';
-import { pionsSansLigne, tireLaCoque } from '../engine/shipCritical';
-import { critiquesReparables } from '../engine/critiquesAuRegistre';
+import { isVehicle, seDeplace } from '../engine/coque';
 import { nomDuCritique, peutAvancerLOuvrage } from './reparationEnRoute';
 import { gestesDExtinction } from '../engine/feuDeCoque';
 import { compatibleAmmo, munitionQuiManque } from '../engine/items/munitions';
@@ -128,6 +126,7 @@ import { parcheminsSus, type ParcheminPorte } from '../engine/lecture';
 import { nomDuSort, refusDeLireAuGrimoire, sortsDuGrimoire } from '../engine/grimoire';
 import { combatAdvantageSkills, elanAuPlafond } from '../engine/skillCombatApps';
 import { activeCombatant } from './combat/arme';
+import { secoursALaCoque, type SecoursALaCoque } from './combat/secoursALaCoque';
 import { placingZoneOf, runesAPortee, sortsDissipables } from './combat/incantation';
 import { STANCE_BLOCK } from './combat/defense';
 import { voileDuLieu } from './meteoDuLieu';
@@ -270,24 +269,6 @@ function etatDeclare(def?: ActionDef): string {
 /** L'instance de l'État que l'entrée traite, si le porteur l'a. */
 const instanceDeLEtat = ({ active, def }: ActionCtx) =>
   active.conditions?.find((c) => c.id === etatDeclare(def));
-
-/** Un État récupérable (`EtatData.recover`) du véhicule `coque`, ou l'un de ses Critiques, par sa clé, et le membre d'équipage `marin`
- *  qui le combattrait. */
-interface SecoursALaCoque { marin: Combatant; coque: Combatant; affliction: string }
-
-/** Les secours que l'actif offre à son véhicule : les siens, s'il est de l'équipage (`shipOfCrew`) ; ceux de son équipage sans
- *  tour propre, s'il est le véhicule. Qui n'est pas en état d'agir n'en offre aucun, ni qui ne tient pas la
- *  station que l'État exige (`recover.stations`). EDOC 044 l.103 ; EW 17 l.20 ; MDG 67 l.27, MDG 68 l.24, MDG 70 l.25, l.41 ; MDG 72 l.34 */
-function secoursALaCoque({ active, battle, catalogue }: Pick<ActionCtx, 'active' | 'battle' | 'catalogue'>): SecoursALaCoque[] {
-  const cat = catalogueDu({ catalogue });
-  const coque = isVehicle(active) ? active : shipOfCrew(battle.combatants, active.id);
-  if (!coque) return [];
-  const marins = coque === active ? battle.combatants.filter((c) => coque.crewIds?.includes(c.id) && !battle.order.includes(c.id)) : [active];
-  const etats = coque.conditions.flatMap(({ id }) => { const recover = entreeDe('etats', id, cat)?.recover; return recover && pionsSansLigne(coque, id, cat) > 0 ? [{ id, stations: recover.stations }] : []; });
-  const critiques = critiquesReparables(coque, cat).map((id) => ({ id, stations: undefined }));
-  return marins.filter((m) => !(estNavire(coque, cat) && tireLaCoque(m, cat)) && !refusHorsDEtatDAgir(m, cat)).flatMap((marin) =>
-    [...etats, ...critiques].filter(({ stations }) => !stations || stations.some((id) => id === marin.station)).map(({ id }) => ({ marin, coque, affliction: id })));
-}
 
 /** Le porteur est-il libre de tout État qui VERROUILLE son Action et son Mouvement (`restrictsAction`,
  *  `refusVerrouDAction`) ? `LDB 16 l.52`. Ce qui sert la fuite ne le compose pas (course,

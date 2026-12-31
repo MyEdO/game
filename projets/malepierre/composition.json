@@ -20406,6 +20406,114 @@
     }
    },
    {
+    "id": "pilleur-de-tombes",
+    "type": "plans-de-carriere",
+    "label": "Pilleur de tombes",
+    "maison": "Plan de la recrue pilleur-de-tombes de la campagne de Mordheim, MyEdO/game#5215",
+    "carriere": {
+     "id": "pilleur-de-tombes"
+    },
+    "talents": {
+     "1": [
+      {
+       "id": "infatigable"
+      }
+     ],
+     "2": [
+      {
+       "id": "tres-fort"
+      }
+     ],
+     "3": [
+      {
+       "id": "coup-puissant"
+      }
+     ],
+     "4": [
+      {
+       "id": "obstine"
+      }
+     ]
+    },
+    "skills": {
+     "1": [
+      {
+       "id": "esquive"
+      },
+      {
+       "id": "resistance"
+      }
+     ],
+     "2": [
+      {
+       "id": "corps-a-corps",
+       "spec": "base"
+      },
+      {
+       "id": "esquive"
+      }
+     ],
+     "3": [
+      {
+       "id": "corps-a-corps",
+       "spec": "base"
+      },
+      {
+       "id": "resistance"
+      }
+     ],
+     "4": [
+      {
+       "id": "corps-a-corps",
+       "spec": "base"
+      },
+      {
+       "id": "esquive"
+      }
+     ]
+    },
+    "characteristics": {
+     "1": [
+      "force",
+      "force-mentale"
+     ],
+     "2": [
+      "capacite-de-combat",
+      "force"
+     ],
+     "3": [
+      "capacite-de-combat",
+      "force"
+     ],
+     "4": [
+      "capacite-de-combat",
+      "initiative"
+     ]
+    },
+    "equipement": {
+     "1": [
+      {
+       "id": "dague"
+      }
+     ],
+     "2": [
+      {
+       "id": "pelle"
+      }
+     ],
+     "3": [
+      {
+       "id": "plastron-de-cuir"
+      }
+     ],
+     "4": [
+      {
+       "id": "heaume"
+      }
+     ]
+    }
+   },
+   {
     "id": "capitaine-mercenaire",
     "type": "plans-de-carriere",
     "label": "Capitaine mercenaire",

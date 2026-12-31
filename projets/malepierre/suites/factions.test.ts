@@ -406,7 +406,8 @@ describe.each(BANDES)('la campagne sous « %s »', (F) => {
       if (lieu === 'bourg' || lieu === 'coupe-gorges') {
         const [lesGens, ...questions] = refusDesOffres(o, 'recruteur');
         expect(lesGens, lieu).toBe(REFUSES[F]?.includes(lieu) ? humanizeRefus({ motif: 'recruesNonAdmises' }) : null);
-        expect(questions.map((x) => x === null), `${lieu} : seul le clan Eshin y cherche Veskit`).toEqual(lieu === 'coupe-gorges' ? [F === 'clan-eshin'] : []);
+        expect(questions.map((x) => x === null), `${lieu} : seul le clan Eshin y cherche Veskit, qui la comtesse sert l’y demande`)
+          .toEqual(lieu === 'coupe-gorges' ? [F === 'clan-eshin', !['soeurs-de-sigmar', 'repurgateurs', 'morts-vivants'].includes(F)] : []);
       }
       if (lieu !== 'havre') auSiege(o, 'fenetreFermer', ['ecranDuLieu']);
     }
