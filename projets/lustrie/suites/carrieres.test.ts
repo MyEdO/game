@@ -29,7 +29,7 @@ import { actorStatus } from '../../../src/engine/social';
 import { t } from '../../../src/i18n';
 import { detenteur } from '../../../src/lib/detenteur.testkit';
 import { tableTotale } from '../../../src/lib/tableTotale';
-import { RATION, verserAuGroupe } from './skeggi.testkit';
+import { RATION, verserALaCompagnie, verserAuGroupe } from './skeggi.testkit';
 
 /** La graine de la partie, et celle des brouillons de ses héros. */
 const GRAINE = 5;
@@ -215,10 +215,13 @@ function fouillesDuSite(x: Partie, heros: string) {
   }
 }
 
-/** L'expédition de l'employeur suivie par `AU_SITE` jusqu'à la visite d'un site qui a ses défenses, ses `fouilles` lues du Pilleur. */
+/** L'expédition de l'employeur, muni de quoi payer ses gens jusqu'au site, suivie par `AU_SITE` jusqu'à la visite d'un site qui a ses
+ *  défenses, ses `fouilles` lues du Pilleur. LDB 75 l.5 */
 function suivreAuSite(graine: number) {
-  const { x, heros, ids, cie } = embaucher(graine, AU_SITE);
-  unTourAuxGages(x, ids, cie);
+  const { x: embauchee, heros, ids, cie } = embaucher(graine, AU_SITE);
+  unTourAuxGages(embauchee, ids, cie);
+  const x = verserALaCompagnie(embauchee, cie, 100);
+  ouvertes.splice(ouvertes.indexOf(embauchee), 1, x);
   suivreLEmployeur(x, ids, cie, () => x.partie.etat().tourDeCampagne!.rencontres.length > 0);
   const [visite] = x.partie.etat().tourDeCampagne!.rencontres;
   if (!visite || !('visite' in visite)) throw new Error(`aucune visite en attente : ${JSON.stringify(visite)}`);
