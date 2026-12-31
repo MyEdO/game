@@ -9,7 +9,8 @@ import type { Get, Set } from '../../flowTypes';
 import { controlsCombatant } from '../../netOwnership';
 import { refuserGesteDuSiege } from '../../refusVisible';
 import type { GesteRetenu } from '../../pendings/cloture';
-import { type PieceEchangee, piecesDeLEchange, type sautEnMarche } from '../../stationABord';
+import { embarqueSurLEau, type PieceEchangee, piecesDeLEchange, type sautEnMarche } from '../../stationABord';
+import { franchirLEntree, refusDEntrer } from '../../entree';
 import { type LaissezPasser, portDe } from '../../../engine/actesReconnus';
 import { franchirLaConscience, franchirLaPorte, refuseParSonDieu } from '../../infraction';
 import type { Pt } from '../../monde/path';
@@ -51,8 +52,14 @@ export function refuseParSonEntree(get: Get, set: Set, entree: string, active: C
 }
 
 /** Les pièces qu'une prise de place à bord de `vehicule` met en main, chacune admise : à `c`, celles de `postes` et celle de l'allié
- *  `avec` ; à l'allié, celle de `c` (`piecesDeLEchange`). `null` si l'un d'eux est retenu. EW 16 l.31 ; LDB 40 l.25-31 ; LDB 41 l.76 */
+ *  `avec` ; à l'allié, celle de `c` (`piecesDeLEchange`). `null` si l'un d'eux est retenu, ou si `c` n'ose embarquer.
+ *  EW 16 l.31 ; LDB 40 l.25-31 ; LDB 41 l.76 ; VDM 61 l.21 */
 export function franchirLEchange(get: Get, set: Set, c: Combatant, vehicule: Combatant, avec: Combatant | undefined, postes: readonly ShipPoste[], reprise: GesteRetenu): { pieces: (PieceEchangee & { passe: LaissezPasser })[] } | null {
+  if (embarqueSurLEau(c, vehicule, get().catalogue)) {
+    const refus = refusDEntrer(get(), 'eaux', [c]);
+    if (refus) refuserGesteDuSiege(get, set, refus);
+    if (refus || !franchirLEntree(get, set, 'eaux', reprise, [c])) return null;
+  }
   const echange = avec ? piecesDeLEchange(vehicule, c, avec) : [];
   const siennes = [...new Set([...postes, ...echange.flatMap((p) => (p.servant === c ? [p.poste] : []))])];
   const cedees = echange.filter((p) => p.servant !== c);

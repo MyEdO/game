@@ -509,10 +509,13 @@ Partout où il se rend, il trouve un emploi, mais ses petits boulots tournent to
 
 Commencez avec 1d10 sous de cuivre supplémentaires par secret choisi.
 
-- Harbull n'aime pas cuisiner car c'est le seul travail que sa mère a pu trouver, malgré son talent d'artiste. Il suppose que la plupart des cuisiniers halflings ont abandonné leurs rêves. Gagnez le Trait psychologique Préjugé (Cuisinier
-- halfling). Harbull a du mal à distinguer les humains, même s'ils ont l'air très différents les
-- uns des autres. • Harbull a quitté la maison (et a changé son nom de clan de Cœursolide en Piedvelu) parce qu'il a accidentellement mutilé son père au cours d'une dispute
-- sur sa future carrière. Si d'autres halflings le découvraient, Harbull serait rejeté. Harbull considère Malmir comme une âme sœur, tous deux des voyageurs en terre étrangère. Harbull le suit constamment, lui offrant des conseils à tout bout de champ, persuadé que Malmir apprécie cette contribution et en tire un énorme bénéfice.
+- Harbull n'aime pas cuisiner car c'est le seul travail que sa mère a pu trouver, malgré son talent d'artiste. Il suppose que la plupart des cuisiniers halflings ont abandonné leurs rêves. Gagnez le Trait psychologique Préjugé (Cuisinier halfling).
+
+- Harbull a du mal à distinguer les humains, même s'ils ont l'air très différents les uns des autres.
+
+- Harbull a quitté la maison (et a changé son nom de clan de Cœursolide en Piedvelu) parce qu'il a accidentellement mutilé son père au cours d'une dispute sur sa future carrière. Si d'autres halflings le découvraient, Harbull serait rejeté.
+
+- Harbull considère Malmir comme une âme sœur, tous deux des voyageurs en terre étrangère. Harbull le suit constamment, lui offrant des conseils à tout bout de champ, persuadé que Malmir apprécie cette contribution et en tire un énorme bénéfice.
 
 #### CORRUPTION ET MUTATION
 
@@ -654,10 +657,13 @@ Depuis que ses parents ont les moyens de se faire aider à la gestion de l'auber
 
 Commencez avec 1d10 sous de cuivre supplémentaires par secret choisi.
 
-- Werner est amoureux de l'un de ses compagnons de voyage et a décidé de le suivre où qu'il aille. Vous devriez discuter de ce secret avec le MJ, et peut-être aussi avec
-- le sujet de votre adoration. Les parents de Werner étaient autoritaires et ne lui ont jamais permis de partir. Alors il s'est éclipsé dans la nuit avec ses nouveaux amis. Une prime a depuis été offerte pour la capture de ses supposés « ravisseurs ». Werner rêve d'acquérir une
-- fortune suffisante pour échapper à l'emprise de ses parents. La vie de Werner a été plutôt protégée, et il a une peur terrible de ce qui se cache
-- dans les forêts de l'Empire. Obtenez le Trait psychologique Peur (Forêts pro- fondes) (les forêts profondes causent une peur de 0 à Werner). Werner a eu trop peur de rendre visite au Prophète le jour de son dixième an- niversaire et s'est enfui, ce qui signifie qu'il n'a pas reçu de Destinée : il n'est pas un adulte légalement parlant. C'est un important tabou dans l'Empire, et cela causerait d'innombrables problèmes si cela venait à être découvert. Retirez le Talent Destinée.
+- Werner est amoureux de l'un de ses compagnons de voyage et a décidé de le suivre où qu'il aille. Vous devriez discuter de ce secret avec le MJ, et peut-être aussi avec le sujet de votre adoration.
+
+- Les parents de Werner étaient autoritaires et ne lui ont jamais permis de partir. Alors il s'est éclipsé dans la nuit avec ses nouveaux amis. Une prime a depuis été offerte pour la capture de ses supposés « ravisseurs ». Werner rêve d'acquérir une fortune suffisante pour échapper à l'emprise de ses parents.
+
+- La vie de Werner a été plutôt protégée, et il a une peur terrible de ce qui se cache dans les forêts de l'Empire. Obtenez le Trait psychologique Peur (Forêts profondes) (les forêts profondes causent une peur de 0 à Werner).
+
+- Werner a eu trop peur de rendre visite au Prophète le jour de son dixième anniversaire et s'est enfui, ce qui signifie qu'il n'a pas reçu de Destinée : il n'est pas un adulte légalement parlant. C'est un important tabou dans l'Empire, et cela causerait d'innombrables problèmes si cela venait à être découvert. Retirez le Talent Destinée.
 
 #### CORRUPTION ET MUTATION
 
@@ -803,8 +809,11 @@ Wanda est née dans une famille de classe moyenne dans la ville de Delberz, dans
 Commencez avec 1d10 sous de cuivre supplémentaires par secret choisi.
 
 - Wanda n'a pas reçu la permission légale de son maître de voyager seule. En effet, ses mots exacts étaient : « Wanda, ne sois pas ridicule ! Un apprenti met au moins dix ans à maîtriser la focalisation d'Azyr ! » Elle n'en démordait pas !
+
 - Wanda entretient une fascination secrète pour le Chaos, et veut en apprendre plus afin de le combattre. Concevoir un Trait de psychologie Fascination (Chaos) avec le MJ et l'attribuer à Wanda.
+
 - Wanda trouve la plupart des humains infiniment ennuyeux. Les elfes, par contre, avec leurs secrets, et leur magie, sont tout simplement fascinants.
+
 - Wanda trouve qu'il est particulièrement difficile de traiter avec les personnes qu'elle considère comme un peu ennuyeuses et stupides, considérées comme en dessous de ses standards quelque peu élevés. Obtient le Trait psychologique Préjugé (Gens stupides).
 
 #### CORRUPTION ET MUTATION
@@ -955,8 +964,11 @@ Ses possibilités de gagner de l'argent sont limitées, et comme Johann n'a jama
 Commencez avec 1d10 sous de cuivre supplémentaires par secret choisi.
 
 - Johann a accidentellement tué son ancien employeur et a brûlé le bateau pour couvrir ses traces. Il est maintenant en fuite, recherché pour meurtre à Delberz, Middenland.
+
 - Johann est profondément superstitieux en ce qui concerne les sorcières. Il tient Wanda et Malmir à l'œil. Obtient le Trait Psychologique Préjugé (Lanceurs de Sorts).
+
 - Johann admire la confiance en soi de Harbull. Il l'observe de près pour apprendre ses méthodes. Gagne le Trait Psychologique Camaraderie (Harbull).
+
 - Johann se souvient de Kirsten : il y a quelques années, elle a quitté son bateau sans payer. Elle ne semble pas se souvenir de lui mais il a l'intention de se venger d'elle, et de réclamer au moins 2 pistoles pour les ennuis qu'elle lui a causés avec son ancien patron, Travis Binckel.
 
 #### CORRUPTION ET MUTATION
@@ -1120,8 +1132,11 @@ Il a décidé d'aller voir Altdorf, la Cité d'or. C'est pourquoi il se trouve a
 Commencez avec 1d10 sous de cuivre supplémentaires par secret choisi.
 
 - Malmir ne veut pas seulement quitter son foyer pour voir le vaste monde. Mais lorsque Morrsleib croît, ce n'est pas son visage qu'il voir dans le reflet mais celui de quelqu'un d'autre. Il a décidé de trouver cette personne, et voyage à présent en direction d'Altdorf.
+
 - Malmir a volé un memento à son peuple avant de partir. Et les elfes veulent le récupérer et sont activement à sa recherche. Discuter avec le MJ de ce que peut être ce memento.
+
 - Malmir hait les elfes sylvains de la Laurelorn, qui, pense-t-il, ont échoué en tant que gardiens du Vieux Monde. Gagnez le Trait Psychologique Haineux (Éonir).
+
 - Malmir n'est pas un Éonir, comme il le prétend, mais en fait un haut elfe qui a fui ses devoirs à Altdorf. L'historique de Milmir et son nom sont falsifiés. Avec l'aide du MJ, imaginez un passé alternatif qui justifie ses compétences.
 
 #### CORRUPTION ET MUTATION
@@ -1277,11 +1292,10 @@ Après cela, et la chasse au voleur qui en a résulté, Kirsten a compris que la
 Commencez avec 1d10 sous de cuivre supplémentaires par secret choisi.
 
 - Kirsten a découvert que son vrai père est le graf Ardez de Delbren, qui s'est mis, il y a peu, à sa recherche. Kirsten déteste tant l'autorité qu'elle a refusé d'accepter ses nobles origines et s'est enfuie. Gagnez le Trait Psychologique Préjugé (Nobles)
+
 - Kirsten a fait les poches de l'un de ses compagnons, avant qu'ils acceptent de voyager avec elle, et demandez au MJ lequel. La première fois que ce Personnage tente de payer quelque chose, le MJ devrait l'informer qu'il lui manque autant de sous que Kirsten a gagné en prenant ce secret.
 
-- Kirsten est terrifiée à l'idée de se retrouver seule, et invente toujours des excuses pour rester près des gens. Gagnez le Trait Psychologique Peur (être seule) : être
-
-seule provoque Peur 0 chez Kirsten.
+- Kirsten est terrifiée à l'idée de se retrouver seule, et invente toujours des excuses pour rester près des gens. Gagnez le Trait Psychologique Peur (être seule) : être seule provoque Peur 0 chez Kirsten.
 
 - Après avoir rencontré beaucoup de prêtres corrompus dans sa jeunesse, Kirsten est une athée convaincue. Elle croit qu'aucun des dieux n'est réel, à part les dieux du Chaos. Elle pense que les rares prêtres bénis ne sont que des sorciers en plein déni.
 

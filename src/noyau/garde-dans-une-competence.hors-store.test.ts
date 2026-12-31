@@ -7,7 +7,7 @@ import type { Combatant } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { offresDeLActif } from './actionRegistry';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { contreSortUni } from './combat/incantation';
+import { contreSortUni } from './combat/contreSort';
 import { reactionDe } from './combatManeuvers';
 import { combatDeLElan, DUEL_4E, DUEL_5E, herosDeLElan } from './elanDuDuel.testkit';
 

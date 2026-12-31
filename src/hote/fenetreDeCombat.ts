@@ -223,6 +223,12 @@ function jetFige(etat: Partie, e: Jet): Jet {
   return oppose ? { ...e, qui: e.qui ?? oppose.attackerName, libelle: opposedAttackerLabel(oppose, catalogueDu(etat)) ?? '' } : e;
 }
 
+/** Le DR déjà réuni de chaque cumul d'un Test étendu, nommé quand ils sont plusieurs. LDB 12 l.174 */
+function cumuls(etat: Partie, lignes: readonly LigneDeJet[]): Puce[] {
+  const portees = lignes.flatMap((l) => (l.cumul ? [{ cumul: l.cumul, qui: l.porteur ?? (l.qui === null ? null : nomEnVue(etat, l.qui)) ?? (l.genre === 'test' ? l.test : '') }] : []));
+  return portees.map(({ cumul, qui }, k) => puce(`cumul/${k}`, portees.length > 1 ? t('ecran.jet.cumulDe', { qui }) : t('ecran.jet.cumul'), t('ecran.jet.cumulSur', { ...cumul })));
+}
+
 /** Les jets d'une étape : le premier à gauche, celui qui lui répond ou les autres de la bande à droite ; ce que l'étape
  *  annonce en phrase avant le dé, son issue après lui ; `titre` : celui de la fenêtre. */
 function jets(etat: Partie, p: Projection, corps: readonly Element[], titre: string): Element[] {
@@ -252,6 +258,7 @@ function jets(etat: Partie, p: Projection, corps: readonly Element[], titre: str
     jetSous(premier, 'jet', masque(premier)),
     ...autres.map((e, k) => jetSous(marche && e.cible === null && !masque(e) ? { ...e, cible: t('ecran.jet.cibleTue') } : e, duel ? 'defense' : `rangee/${k}`, masque(e))),
     ...(marche ? marchandage(marche, corps, tombe) : []),
+    ...cumuls(etat, lues),
     ...corps.filter((e) => e.type === 'puce' && e.id.startsWith('jets/')).map((e, k) => ({ ...e, id: `modificateur/${k}` })),
     ...(enjeux.length ? [entite('enjeu', premier.poste!.nom, enjeux.map(({ genre, titre, effet }, k) => puce(`enjeu/${k}`, titre || t(`ecran.jet.${genre === 'reussite' ? 'reussite' : 'echec'}`), effet)))] : []),
     ...corps.filter((e) => e.type === 'entite' && sous('enjeu')(e)),

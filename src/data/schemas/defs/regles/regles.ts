@@ -46,7 +46,7 @@ import { REGLE_DU_STATUT } from '../../../../engine/ruleRefs';
 import { ref, refs } from '../../grammaire/ref';
 import { listeCle } from '../../grammaire/collection-cle';
 import { creationDArtefactSchema } from '../../grammaire/creationDArtefact';
-import { preparationsSchema, runesNainesSchema } from '../../grammaire/fabrication';
+import { brassageDePotionSchema, preparationsSchema, runesNainesSchema } from '../../grammaire/fabrication';
 import { baremeDArtisanatSchema } from '../../grammaire/ouvrage';
 import { reparationParUnHerosSchema, travauxSurStructureSchema } from '../../grammaire/reparation';
 import { recuperationDeMunitionSchema } from '../../grammaire/objetMagique';
@@ -226,6 +226,8 @@ const doc = document(
     /** LDB 23 l.74-93 ; CRB 048 l.100-127 */
     artisanat: baremeDArtisanatSchema.optional(),
     preparations: preparationsSchema.optional(),
+    /** VDM 75 l.38-94, l.234-284 */
+    brassage: brassageDePotionSchema.optional(),
     /** ADE II 21 l.276 */
     recuperationDeMunition: recuperationDeMunitionSchema.optional(),
     /** `null` : une variante qui n'en admet pas. LDB 08 l.46, l.59 */
@@ -352,6 +354,7 @@ const doc = document(
     creationDArtefact: { label: 'Création d’un artefact', hint: 'Les DR du Test étendu, le Talent exigé, les capacités magiques au plus d’un objet et les issues du produit fini' },
     runesNaines: { label: 'Règles des runes', hint: 'Les runes naines, et parmi elles les runes maîtresses, qu’un même objet tient au plus, et l’écart où deux objets runiques se jugent' },
     artisanat: { label: 'Barème d’Artisanat', hint: 'Les DR par gamme de prix, les Difficultés par Disponibilité, les DR par Atout et la part du prix que coûtent les matériaux' },
+    brassage: { label: 'Brassage des potions', hint: 'Les voies, le prix et l’âge des ingrédients, les DR ajoutés et le risque de la potion bue' },
     preparations: { label: 'Métiers des préparations', hint: 'Par forme de préparation, les Métiers qui la fabriquent et le modificateur de leur Test' },
     recuperationDeMunition: { label: 'Récupération d’une munition magique', hint: 'La chance de retrouver intacte celle qui a manqué sa cible, selon le sol' },
     obstaclesDePoursuite: { label: 'Obstacles d’une poursuite', hint: 'La table où chaque personnage tire son Obstacle, après un seul Test opposé des deux camps ; absente : la poursuite court par manches de Distance' },

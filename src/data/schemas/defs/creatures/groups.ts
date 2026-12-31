@@ -8,7 +8,8 @@ import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { refs } from '../../grammaire/ref';
 import { CIBLE_D_APPARTENANCE } from '../../grammaire/sousListes';
-import { enumNomme } from '../../grammaire/valeurs/enums';
+import { listeSansCle } from '../../grammaire/liste-sans-cle';
+import { effetDurableSchema, enumNomme } from '../../grammaire/valeurs/enums';
 import { maisonSchema } from '../../grammaire/valeurs/source';
 import { MOTIF_D_ID_DE_GROUPE } from '../../../../engine/psych/ciblage';
 
@@ -53,6 +54,8 @@ const doc = document(
     pettySpells: refs('spell', { min: 1 }).optional(),
     /** La raison pour laquelle ses membres ne se récoltent pas (`rareteDeLaCreature`). MyEdO/game#738 */
     sansRecolte: maisonSchema.optional(),
+    /** Les effets durables dont le porteur passe pour un membre du Groupe (`groupesPercus`). VDM 75 l.96, l.170 */
+    passePour: listeSansCle(z.array(effetDurableSchema).min(1)).optional(),
   },
   {
     matchesAll: { label: 'Groupe joker', hint: 'Vise tout combattant, hormis les porteurs d’un Groupe exclu' },
@@ -64,6 +67,7 @@ const doc = document(
     vice: { label: 'Vice', hint: 'Ce Groupe est ce à quoi un Vice s’adonne' },
     pettySpells: { label: 'Magie mineure propre', hint: 'Sorts de Magie mineure que seuls les membres du Groupe apprennent', inverseCodex: { detail: 'Magie mineure propre' } },
     sansRecolte: { label: 'Ne se récolte pas', hint: 'La raison pour laquelle les restes de ses membres ne se vendent pas', texte: { regime: 'technique' } },
+    passePour: { label: 'On les prend pour des membres', hint: 'Les effets durables dont le porteur passe à tort pour un membre de ce Groupe' },
   },
   {
     codex: { keys: ['groups'] },

@@ -35,7 +35,8 @@ import { ciblePsy, ciblePsyLue, estCibleType, identiteDeCiblage, selonCible, typ
 import { opPsy, traitsPsyProjetes } from './psych/opsPsy';
 import { SizeCategory, sizeGap } from './size';
 import { isInanimate } from './structures';
-import { attaqueImposee, COND, hasCondition, isOutOfAction, removeActiveEffects } from './conditions';
+import { COND, hasCondition, isOutOfAction, removeActiveEffects } from './conditions';
+import { attaqueImposee } from './tourImpose';
 import { groupMatch, groupesDe, groupesPercus, racesDe, selonLOrdreDesGroupes, type PorteurDeGroupes } from './groups';
 import { campOf, relationBetween } from './relations';
 import { bellicosePsychImmune, immunitesPsyAvecElan, traitCapability } from './traits/dispatch';
@@ -411,9 +412,20 @@ export function ciblesAPulsion(porteur: Combatant, cat: Catalogue = catalogueDuP
  *  s'étend à eux, alliés compris. LDB 21 l.21, l.41 ; PDTC 27 l.383 ; #3045 */
 export function ciblesDePulsion(porteur: Combatant, combattants: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): Combatant[] {
   const cibles = ciblesAPulsion(porteur, cat);
-  const tous = attaqueImposee(porteur, cat)?.parmi === 'tous';
+  const tous = attaqueImposee(porteur, cat, combattants)?.parmi === 'tous';
   if (!cibles.length && !tous) return [];
   return combattants.filter((c) => c.id !== porteur.id && !c.dead && !isOutOfAction(c, cat) && (tous || cibles.some((cb) => vise(cb, sourceCombattant(c), 'appartenance', porteur, cat))));
+}
+
+/** `c` est-il d'un Groupe que la créature `porteur` attaque de préférence (`CreatureData.proies`) ? LSS 55 l.45 */
+export const estSaProie = (porteur: Combatant, c: Combatant, cat: Catalogue): boolean =>
+  !!entreeDe('creatures', porteur.creatureId, cat)?.proies?.some((id) => vise(ciblePsy.groupe(id), sourceCombattant(c), 'appartenance', porteur, cat));
+
+/** Ceux de `combattants` que `porteur` attaque sans trêve (op `tourImpose`, `acharne`), ses adversaires tombés : les êtres conscients,
+ *  alliés compris. VDM 78 l.109 */
+export function ciblesDeLAcharne(porteur: Combatant, combattants: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): Combatant[] {
+  const imposee = attaqueImposee(porteur, cat, combattants);
+  return imposee?.acharne && imposee.parmi === 'tous' ? ciblesDePulsion(porteur, combattants, cat).filter((c) => !isInanimate(c)) : [];
 }
 
 /** `refreshDefendedPsych` pour TOUT un roster (chacun mesuré contre l'ensemble) — forme appelée par les

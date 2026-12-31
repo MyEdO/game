@@ -719,6 +719,9 @@ export interface ConsequenceEnVue {
   detail?: DetailDeConsequence;
 }
 
+/** Le DR réuni par un Test étendu, et celui qu'il doit réunir. LDB 12 l.174 */
+export interface CumulEnVue { total: number; cible: number }
+
 /** L'identité de rangée est locale au jet. Un résultat masqué ne porte aucune valeur du dé. */
 export type LigneDeJet = DonneesDeLigne & {
   id: string;
@@ -729,13 +732,15 @@ export type LigneDeJet = DonneesDeLigne & {
   etat: EtatDeLigneDeJet;
   reference: ReferenceDeJet | null;
   porteurHorsDeVue?: true;
+  /** Le DR réuni avant ce jet d'un Test étendu, vers sa cible ; celui d'un cumul partagé se lit sur la première ligne. LDB 12 l.174 */
+  cumul?: CumulEnVue;
   /** Les conséquences de ce jet : prévues tant que sa fenêtre attend sa validation, appliquées ensuite ; un seul
    *  résolveur les donne. Absentes s'il n'en publie aucune. */
   consequences?: ConsequenceEnVue[];
 };
 /** Une ligne telle que son lecteur la pose, avant ce que le groupe en voit : une ligne masquée garde son Test jeté
  *  (`jete`), que le groupe ne voit pas encore. */
-type LigneLue = DonneesDeLigne & { id?: string; objet?: string; porteur?: string; masque?: boolean; reference?: ReferenceDeJet | null; faits?: FaitApplique[]; jete?: TestJete;
+type LigneLue = DonneesDeLigne & { id?: string; objet?: string; porteur?: string; masque?: boolean; reference?: ReferenceDeJet | null; faits?: FaitApplique[]; jete?: TestJete; cumul?: CumulEnVue;
   /** L'étape dont elle est le jet, quand `id` ne la nomme pas (`lireEtape`). */
   slot?: string;
   /** La valeur bornée et les modificateurs de DR dont `cible` est le seuil, avant le jet. */
@@ -933,6 +938,9 @@ const ligneDuDetail = (id: 'attaquant' | 'defenseur', qui: string, d: RollBreakd
     modsDR: d.modsDR, composition: compositionDuJet(d), seuil: d.seuil }, cat);
 
 const jete = <T extends object>(r: T | EchecSansJet | null | undefined): T | null => (estJete(r) ? r : null);
+
+/** Le cumul que porte l'étape ou la rangée `x` d'un Test étendu, avant son jet. LDB 12 l.174 */
+const cumulDe = ({ extendedDrTarget: cible, extendedDrDone: total = 0 }: Pick<CascadeStep, 'extendedDrTarget' | 'extendedDrDone'>): { cumul?: CumulEnVue } => (cible ? { cumul: { total, cible } } : {});
 
 /** Une étape est un Test étendu quand elle, ou l'une de ses rangées, porte sa valeur cible. LDB 12 l.174 */
 const estEtendue = (step: CascadeStep): boolean => step.extendedDrTarget != null || !!step.participants?.some((p) => p.extendedDrTarget != null);
@@ -1166,7 +1174,11 @@ function lireEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, cou
   if (step.participants) {
     if (step.meta?.opposed) return step.participants.filter((p) => p.refus == null).map((p) => opposeDEtape(s, step,
       ligneDeBande(s, step, { ...p, result: jetPropre(jete(p.result), true, p.forcee, cat) }, cat), jete(p.result), p.base, cat));
-    const lignes = rangees(step.participants, (p) => ligneDeBande(s, step, p, cat));
+    const tete = step.participants.find((p) => p.refus == null);
+    const lignes = rangees(step.participants, (p) => {
+      const [sienne, ...seconde] = ligneDeBande(s, step, p, cat);
+      return [{ ...sienne, ...(p === tete && step.extendedDrTarget != null ? cumulDe(step) : p === tete || !p.extendedDrPartage ? cumulDe(p) : {}) }, ...seconde];
+    });
     const taverne = mancheOpposeeDeTaverneEnVue(s, step, cat);
     const issue = taverne?.issue;
     const gagnant = issue?.gagnant === 'joueur' ? taverne?.joueurId : issue?.gagnant === 'adversaire' ? taverne?.adversaireId : null;
@@ -1181,7 +1193,7 @@ function lireEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, cou
     const reussi = r && { ...r, success: auDRRequis(r, step.requireSL ?? 0) };
     const annoncee = etapeAnnoncee(s, step, cat);
     const poste = step.actorId && porteurEnVue(s, step.actorId) ? posteDeLEtape(step.stake, cat) : undefined;
-    const reponse = [{ slot: step.id, ...(poste ? { poste } : {}), ...(step.porteurDuMonde ? { porteur: step.porteurDuMonde } : {}), ...ligne(step.actorId, libelleDuTest(step), jetPropre(reussi, !!step.meta?.opposed, step.forcee, cat), annoncee, { reference: referenceDuSujet(step.teste), ...(step.evaluation === 'seuil' ? { seuil: step.verdict } : {}), mods: annoncee.mods, modsDR: surLeDR(s, step.actorId, step, r, cat), sources: cibleMesuree(step).sources, support: step.support, forcee: step.forcee, ...(annoncee.difficultyParts ? { composition: compositionDuJet({ ...annoncee, base: annoncee.base ?? null }) } : {}), critique: !!r && tablesPosees().critiques[step.kind]?.(s, step, cat) }, cat), ...faitsPublies(s, step, faitsDeLEtape(s, step)) },
+    const reponse = [{ slot: step.id, ...(poste ? { poste } : {}), ...(step.porteurDuMonde ? { porteur: step.porteurDuMonde } : {}), ...ligne(step.actorId, libelleDuTest(step), jetPropre(reussi, !!step.meta?.opposed, step.forcee, cat), annoncee, { reference: referenceDuSujet(step.teste), ...(step.evaluation === 'seuil' ? { seuil: step.verdict } : {}), mods: annoncee.mods, modsDR: surLeDR(s, step.actorId, step, r, cat), sources: cibleMesuree(step).sources, support: step.support, forcee: step.forcee, ...(annoncee.difficultyParts ? { composition: compositionDuJet({ ...annoncee, base: annoncee.base ?? null }) } : {}), critique: !!r && tablesPosees().critiques[step.kind]?.(s, step, cat) }, cat), ...cumulDe(step), ...faitsPublies(s, step, faitsDeLEtape(s, step)) },
       ...(step.second ? [ligne(step.actorId, step.second.label, secondReadOf(step.second, r) ?? null, step.second, { reference: referenceDuSujet(step.second.teste), forcee: step.forcee }, cat)] : [])];
     const { jetSubi } = step.meta ?? {};
     if (jetSubi) reponse.push(ligneDuDetail('attaquant', jetSubi.qui, jetSubi.detail, null, cat));

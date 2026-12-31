@@ -8,8 +8,7 @@
  */
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { environmentNIMods, environmentWidensCrit, lignesDuLieu, modDR, saturationDeLaRegion } from './magicEnvironment';
-import { daysPerYear, MINUTES_PER_DAY } from './clock';
+import { environmentNIMods, environmentWidensCrit, lieuChange, lignesDuLieu, modDR, palierDuLieu, phenomeneEnCours } from './magicEnvironment';
 import {
   findArcanePhenomenonById, findSaturationLevelById, type ArcaneData, type ArcanePhenomenon,
   type PhenomenonTest, type PhenomenonTestMod, type SaturationLevel,
@@ -32,6 +31,8 @@ import { politiqueDIncantation } from './politiqueDIncantation';
 import { effectiveCastingNumber } from './castingNumber';
 import { CAT_DE_SORTS, sortDeTest } from './grimoireCatalogue.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { campaignStart, daysPerYear, MINUTES_PER_DAY } from './clock';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
 import { MOIS_DE_FIXTURE } from './profilsDeVoyageDeTest.testkit';
@@ -128,7 +129,7 @@ const catDeRegion = (regle: boolean): ReturnType<typeof catalogueDeTest> =>
   catalogueDeTest({ ...LIVRE_D_INCANTATION, 'calendarMonths.json': MOIS_DE_FIXTURE, 'arcane-phenomena.json': DE_REGION, regles: { [RULE]: regle } });
 const REGION = catDeRegion(true);
 const REGION_SANS_REGLE = catDeRegion(false);
-const AN = daysPerYear(REGION) * MINUTES_PER_DAY;
+const AN = daysPerYear(REGION) * MINUTES_PER_DAY, DEBUT = campaignStart(REGION);
 
 const spell = (domainId: string | null) => (domainId === null ? {} : { domain: { id: domainId } });
 const sorcier = (talents: { talentId: string; spec?: string }[] = []): Combatant =>
@@ -335,11 +336,11 @@ describe('Phénomènes arcaniques (folios 193-198)', () => {
     }
   });
 
-  it('une région gagne un niveau par an, ses phénomènes s’y ajoutent, bornée à Basse et Extrême (l.19, l.111, l.137)', () => {
-    const palier = (depart: string, ans: number, phenomenes: string[] = [], cat = REGION) => saturationDeLaRegion(depart, new Set(phenomenes), ans * AN, cat);
+  it('une région gagne un niveau par an, ses phénomènes s’y ajoutent, bornée au palier sans effet et à Extrême (l.19, l.111, l.137)', () => {
+    const palier = (depart: string, ans: number, phenomenes: string[] = [], cat = REGION) => palierDuLieu({ saturationLevelId: depart, phenomena: phenomenes.map((id) => ({ id, des: DEBUT })) }, DEBUT + ans * AN, cat, 1);
     expect([0, 0.9, 1, 2, 9].map((ans) => palier('normale', ans))).toEqual(['normale', 'normale', 'elevee', 'extreme', 'extreme']);
     expect([palier('normale', 1, ['montante']), palier('normale', 0, ['tempete-de-magie'])]).toEqual(['extreme', 'elevee']);
-    expect([palier('elevee', 5, ['grand-vortex']), palier('elevee', 5, ['grand-vortex', 'drain'])]).toEqual(['elevee', 'basse']);
+    expect([palier('elevee', 5, ['grand-vortex']), palier('elevee', 5, ['grand-vortex', 'drain'])]).toEqual(['elevee', 'normale']);
     expect(palier('basse', 0.25, ['mensuel'])).toBe('extreme');
     expect(palier('normale', 1, ['montante', 'retenue'])).toBe('elevee');
     expect([palier('corrompue', 5, ['drain']), palier('normale', 0, ['tempete-de-magie'], REGION_SANS_REGLE)]).toEqual(['corrompue', 'normale']);
@@ -530,5 +531,93 @@ describe('câblage — l’Incantation, son estimation et la Focalisation lisent
     expect(rederive(23, -4, env)).toMatchObject({ sl: -2, cast: false });
     expect(rederive(53, 2, env)).toMatchObject({ sl: 2, cast: true });
     expect(rederive(53, 2, {})).toMatchObject({ sl: 1, cast: true });
+  });
+});
+
+describe('le lieu changé à demeure (VDM 86 l.41-89, VDM 87 l.3-26)', () => {
+  const cat = catalogueDuProcessus();
+  const [ATTRACTION, REFRACTION, RESERVE] = ['pierre-gardienne-attraction', 'pierre-gardienne-refraction', 'reserve-de-dhar'];
+  const change = (presents: Parameters<typeof lieuChange>[0], c: Parameters<typeof lieuChange>[1], des = 100) => lieuChange(presents, c, 100, des, cat);
+
+  it('ce qui cesse à l’échéance y reste jusque-là ; ce qui naît alors n’y est pas encore', () => {
+    const apres = change([{ id: ATTRACTION }], { remove: [ATTRACTION], pose: { id: RESERVE } }, 200);
+    const ids = (minute: number) => apres.filter((o) => phenomeneEnCours(o, minute)).map((o) => o.id);
+    expect([ids(199), ids(200)]).toEqual([[ATTRACTION], [RESERVE]]);
+  });
+
+  it('reposé, un phénomène garde la naissance la plus proche et réunit ses Vents, tous dès qu’il n’en restreint aucun', () => {
+    expect(change([{ id: RESERVE, pose: true, des: 150 }], { pose: { id: RESERVE } }, 200)).toEqual([{ id: RESERVE, pose: true, des: 150 }]);
+    expect(change([{ id: RESERVE }], { pose: { id: RESERVE } }, 200)).toEqual([{ id: RESERVE, pose: true }]);
+    expect(change([{ id: REFRACTION, ventsDeMagie: ['feu'] }], { pose: { id: REFRACTION, ventsDeMagie: ['mort'] } })[0].ventsDeMagie).toEqual(['feu', 'mort']);
+    expect(change([{ id: REFRACTION }], { pose: { id: REFRACTION, ventsDeMagie: ['mort'] } })[0].ventsDeMagie).toBeUndefined();
+  });
+
+  it('revenu, un phénomène reprend le temps qu’il a déjà passé au lieu (VDM 86 l.64)', () => {
+    const AMPLIFICATION = 'pierre-gardienne-amplification';
+    const otee = change([{ id: AMPLIFICATION, des: 40 }], { remove: [AMPLIFICATION] });
+    expect(otee).toEqual([{ id: AMPLIFICATION, des: 40, jusquA: 100 }]);
+    expect(lieuChange(otee, { pose: { id: AMPLIFICATION } }, 500, 500, cat)).toEqual([{ id: AMPLIFICATION, pose: true, des: 440 }]);
+  });
+
+  it('une pierre gardienne ôtée reste écrite, finie, pour le temps où elle a tenu une faille ; elle ne borne plus les propriétés (VDM 87 l.63)', () => {
+    const otee = change([{ id: 'cercle-d-oghams' }, { id: ATTRACTION }], { remove: ['cercle-d-oghams'] });
+    expect(otee).toEqual([{ id: 'cercle-d-oghams', jusquA: 100 }, { id: ATTRACTION }]);
+    expect(change(otee, { pose: { id: REFRACTION } }).filter((o) => phenomeneEnCours(o, 100)).map((o) => o.id)).toEqual([ATTRACTION, REFRACTION]);
+  });
+
+  it('un phénomène posé joue sans la règle optionnelle de son entrée, un phénomène d’auteur non ; ses couleurs bornent l’Amplification', () => {
+    const sort = (domaine: string) => ({ id: 's', domain: { id: domaine } });
+    const dr = (domaine: string, occ: object) => lignesDuLieu(sort(domaine), 'incantation', 'toujours', { phenomena: [{ id: 'pierre-gardienne-amplification', ...occ }] }, undefined, cat).map((l) => l.dr);
+    expect([dr('feu', {}), dr('feu', { pose: true }), dr('feu', { pose: true, ventsDeMagie: ['mort'] }), dr('mort', { pose: true, ventsDeMagie: ['mort'] })]).toEqual([[], [2], [], [2]]);
+  });
+});
+
+describe('le palier de Saturation avance avec le temps (VDM 85 l.9, VDM 86 l.22, l.64, l.82, VDM 87 l.9, l.55-69)', () => {
+  const livre = livreDe(catalogueDuProcessus());
+  const cat = catalogueDeTest({ ...livre, regles: { ...catalogueDuProcessus().composition.regles, [RULE]: true } });
+  const AN = daysPerYear(cat) * MINUTES_PER_DAY, MOIS = AN / 12, DEBUT = campaignStart(cat);
+  type Occ = NonNullable<Parameters<typeof palierDuLieu>[0]['phenomena']>[number];
+  const palier = (saturationLevelId: string | undefined, phenomena: Occ[], apres: number, c = cat) => palierDuLieu({ saturationLevelId, phenomena }, DEBUT + apres, c);
+  const [NATURELLE, ARTIFICIELLE, AMPLI, JONCTION, TEMPETE, FAILLE, PORTAIL, ATTRACTION, ATTENUATION] = ['ligne-de-force-naturelle', 'ligne-de-force-artificielle', 'pierre-gardienne-amplification', 'jonction-saturee', 'tempete-de-magie', 'faille-du-warp', 'portail-magique', 'pierre-gardienne-attraction', 'pierre-gardienne-attenuation'].map((id) => ({ id }));
+
+  it.each<[string, string | undefined, Occ[], number, string | undefined]>([
+    ['une ligne naturelle, presque un an', 'normale', [NATURELLE], AN - 1, 'normale'],
+    ['une ligne naturelle, un an', 'normale', [NATURELLE], AN, 'elevee'],
+    ['un lieu sans palier déclaré part du palier sans effet', undefined, [NATURELLE], AN, 'elevee'],
+    ['une ligne naturelle, vingt ans : le plus haut palier qui ne corrompt pas', 'normale', [NATURELLE], 20 * AN, 'extreme'],
+    ['une ligne artificielle va au Vortex', 'extreme', [ARTIFICIELLE], AN, 'elevee'],
+    ['le Vortex n’évacue qu’une fois', 'extreme', [ARTIFICIELLE, { id: 'grand-vortex' }], AN, 'elevee'],
+    ['les deux lignes s’annulent', 'normale', [NATURELLE, ARTIFICIELLE], 5 * AN, 'normale'],
+    ['l’Amplification hors ligne', 'normale', [AMPLI], AN, 'elevee'],
+    ['l’Amplification sur une ligne', 'normale', [AMPLI, NATURELLE], AN, 'elevee'],
+    ['la ligne coupée au bout d’un an, l’Amplification part de là', 'normale', [AMPLI, { ...ARTIFICIELLE, jusquA: DEBUT + AN }], 2 * AN - 1, 'normale'],
+    ['la ligne coupée au bout d’un an, l’Amplification compte un an plus tard', 'normale', [AMPLI, { ...ARTIFICIELLE, jusquA: DEBUT + AN }], 2 * AN, 'elevee'],
+    ['la jonction saturée, un mois, la ligne artificielle bouchée', 'normale', [JONCTION, ARTIFICIELLE], MOIS, 'elevee'],
+    ['le plancher tient : dix ans de Vortex, puis deux mois de jonction', 'normale', [{ ...ARTIFICIELLE, jusquA: DEBUT + 10 * AN }, { ...JONCTION, des: DEBUT + 10 * AN }], 10 * AN + 2 * MOIS, 'extreme'],
+    ['le Vortex ne mène pas un lieu Normal à Basse', 'normale', [ARTIFICIELLE], 20 * AN, 'normale'],
+    ['le Vortex ramène un lieu Extrême à Normale, sans plus', 'extreme', [ARTIFICIELLE], 20 * AN, 'normale'],
+    ['un lieu déclaré Basse y reste', 'basse', [ARTIFICIELLE], 20 * AN, 'basse'],
+    ['un lieu Basse monté, puis évacué, s’arrête à Normale', 'basse', [{ ...NATURELLE, jusquA: DEBUT + 2 * AN }, { ...ARTIFICIELLE, des: DEBUT + 2 * AN }], 20 * AN, 'normale'],
+    ['ce palier borne à chaque instant : vingt ans de ligne, puis un an de Vortex', 'normale', [{ ...NATURELLE, jusquA: DEBUT + 20 * AN }, { ...ARTIFICIELLE, des: DEBUT + 20 * AN }], 21 * AN, 'elevee'],
+    ['une faille du Warp seule', 'normale', [FAILLE], MOIS, 'elevee'],
+    ['un portail magique seul', 'normale', [PORTAIL], MOIS, 'elevee'],
+    ['une faille du Warp près d’une pierre gardienne', 'normale', [FAILLE, ATTRACTION], AN, 'normale'],
+    ['un portail magique près d’une pierre gardienne', 'normale', [PORTAIL, ATTRACTION], AN, 'normale'],
+    ['une faille du Warp sur une ligne artificielle, que le Vortex évacue', 'extreme', [FAILLE, ARTIFICIELLE], AN, 'elevee'],
+    ['une faille du Warp sur une ligne naturelle, que rien ne contrôle', 'normale', [FAILLE, NATURELLE], MOIS, 'elevee'],
+    ['la pierre gardienne ôtée au bout d’un an, la faille déborde de là', 'normale', [FAILLE, { ...ATTRACTION, jusquA: DEBUT + AN }], AN + MOIS, 'elevee'],
+    ['une ligne naturelle à la pierre d’Atténuation (VDM 86 l.82)', 'normale', [NATURELLE, ATTENUATION], 5 * AN, 'normale'],
+    ['une ligne naturelle à la pierre d’Attraction', 'normale', [NATURELLE, ATTRACTION], AN, 'elevee'],
+    ['ce qui a cessé laisse la Saturation acquise', 'normale', [{ ...JONCTION, des: DEBUT, jusquA: DEBUT + MOIS }], AN, 'elevee'],
+    ['une Tempête survenue, aussitôt', 'normale', [{ ...TEMPETE, des: DEBUT + 5 }], 5, 'elevee'],
+    ['une Tempête que la scène déclare, dont elle a dit le palier', 'normale', [TEMPETE], AN, 'normale'],
+    ['un phénomène à venir', 'normale', [{ ...NATURELLE, des: DEBUT + 2 * AN }], AN, 'normale'],
+  ])('%s', (_cas, depart, phenomenes, apres, attendu) => {
+    expect(palier(depart, phenomenes, apres)).toBe(attendu);
+  });
+
+  it('sans la règle optionnelle, le palier déclaré ne bouge pas, phénomène posé compris', () => {
+    const sans = catalogueDeTest({ ...livre, regles: { ...catalogueDuProcessus().composition.regles, [RULE]: false } });
+    expect(palier('normale', [{ ...NATURELLE, pose: true }], 5 * AN, sans)).toBe('normale');
   });
 });

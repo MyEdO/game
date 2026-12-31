@@ -9,8 +9,14 @@ function commencerAvec(heros: string) {
   const joueur = ouvrirLaPartieJoueur(jeu.partie as never, { graine: 1, depart: 'la-diligence' });
   const { partie } = joueur.o;
   const envoyer = (type: string, ...args: unknown[]) => partie.envoyer({ type, args } as never);
-  /** Joue les séquences ouvertes jusqu'à la dernière. */
-  const clore = () => { for (let i = 0; i < 9 && partie.etat().pendingCascade; i++) for (const geste of ['jetLancer', 'jetValider', 'fenetreFermer']) envoyer(geste, 'cascade'); };
+  /** Joue les séquences ouvertes jusqu'à la dernière, sans prendre de secret (`offrirUnSecret`). */
+  const clore = () => {
+    for (let i = 0; i < 20 && partie.etat().pendingCascade; i++) {
+      const { participants, cursor } = partie.etat().pendingCascade!;
+      if (participants[cursor]?.options) envoyer('jetRegler', 'cascade', 'choix', 'aucun', participants[cursor].id);
+      for (const geste of ['jetLancer', 'jetValider', 'fenetreFermer']) envoyer(geste, 'cascade');
+    }
+  };
   envoyer('recruterLeHeros', { pretire: heros });
   clore();
   joueur.commencer(() => {});
