@@ -9,7 +9,12 @@ import { texteRedige } from '../hote/journal.testkit';
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
-import { incantationEnCours } from './etapeDIncantation';
+import { incantationCourante, incantationEnCours } from './etapeDIncantation';
+import type { CascadeStep } from './pendings/cascade';
+import { zonesDeLEcran } from '../hote/ecran/ensemble';
+import { fenetreADessiner } from '../hote/gestes';
+import { projeter } from '../hote/projection';
+import { t } from '../i18n';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -121,11 +126,19 @@ describe('Incantation hors combat (couture D)', () => {
         banc.getState().jetRegler('cascade', 'effetCritique', 'ineluctable', idDeLIncantation(banc.getState()));
         banc.getState().jetRegler('cascade', 'effetAuChoix', 'torche', idDeLIncantation(banc.getState()));
       }
-      const jouees = draineEtapes(banc.getState, 20, (e) => (e.teste?.skill?.id === 'calme' ? calme : 1), (e) => (e.meta?.incantation ? undefined : e.options?.[0].key));
+      const montrees: string[][] = [];
+      const jouees: CascadeStep[] = [];
+      for (let i = 0; i < 20 && banc.getState().pendingCascade; i++) {
+        const etat = banc.getState();
+        if (incantationCourante(etat)) montrees.push(zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, [])['fenetre.corps'].map((e) => ('texte' in e ? String(e.texte) : e.type)));
+        jouees.push(...draineEtapes(banc.getState, 1, (e) => (e.teste?.skill?.id === 'calme' ? calme : 1), (e) => (e.meta?.incantation ? undefined : e.options?.[0].key)));
+      }
       const genres = jouees.map((e) => e.teste?.skill?.id ?? e.kind);
       expect(genres.filter((g) => g === 'calme')).toHaveLength(1);
       const apres = banc.getState().party[0];
       expect(sort === 'lumiere' ? !!apres.activeEffects?.some((e) => e.sourceSpellId === sort || e.light) : apres.wounds.current === h.wounds.max - 2).toBe(parti);
+      expect(montrees[montrees.length - 1]!.includes(t('incantation.issue.retenue')), 'la fenêtre dit le Sort retenu').toBe(!parti);
+      expect(montrees[montrees.length - 1]!.includes('jet'), 'elle ne montre plus son jet').toBe(parti);
       if (!parti) expect(genres.slice(genres.indexOf('calme'))).toEqual(['calme', 'incantation']);
       expect(banc.getState().pendingCascade).toBeNull();
     });

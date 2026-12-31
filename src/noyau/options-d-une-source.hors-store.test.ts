@@ -275,6 +275,7 @@ describe('La grammaire et l’IA', () => {
   it('le Codex dit la source « au choix », jamais son gabarit', () => {
     for (const s of collectionDuCatalogue('spells', CAT)) expect(JSON.stringify(spellFlowSection(s.effects as Flow, [])) ?? '', s.id).not.toContain('$arg');
     expect(JSON.stringify(spellFlowSection(sort('traversee-rapide').effects as Flow, []))).toContain('Terrain : au choix');
+    expect(JSON.stringify(spellFlowSection(sort('lier-un-esprit-a-une-pierre-de-pouvoir').effects as Flow, []))).toContain('par un esprit au choix');
   });
 
   it('une feuille de scène sans `on` vise le groupe, et le refus nomme les cibles du vocabulaire', () => {

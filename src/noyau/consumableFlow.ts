@@ -245,7 +245,7 @@ function jouerLUsage(get: Get, set: SetFn, { heroId, flow, duree, label, source,
 }
 
 /** Joue ce que la potion détériorée fait de plus à `heroId` : une suite après l'autre, une fois rendue la main qu'un Test ouvert
- *  depuis `avant` tient (`comptePorteursDeSuite`) ; celle à venir se programme, et l'objet s'affronte à la fin (`affronterLObjetUtilise`). VDM 75 l.60, l.82 ; ADE II 08 l.168 */
+ *  depuis `avant` tient (`comptePorteursDeSuite`) ; celle à venir se programme, et l'objet s'affronte à la fin (`affronterLObjetUtilise`). VDM 75 l.60, l.84 ; ADE II 08 l.168 */
 function jouerLesSuites(get: Get, set: SetFn, { heroId, suites = [], source }: Pick<Extract<Cloture, { verbe: 'jouerLUsage' }>, 'heroId' | 'suites' | 'source'>, avant = comptePorteursDeSuite(get())): void {
   const [suite, ...reste] = suites.filter((x) => x.apres === undefined);
   const { gameTime } = get();

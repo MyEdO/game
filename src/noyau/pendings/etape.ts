@@ -414,7 +414,7 @@ export interface CascadeStepMeta {
   testDeScene?: import('./test').TestDeScene;
   /** Le Test réussi que l'étape, une garde, retient (`gardesDuTest.entrepris`). VDM 75 l.211 */
   retenu?: import('./test').TestRetenu;
-  /** Le Test de l'étape répond à celui d'un autre : nulle garde devant lui (`gardesDuTest.entrepris`). VDM 75 l.211 */
+  /** Le Test de l'étape répond à celui d'un autre, ou se défend du danger (`FlowTest.subi`) : nulle garde devant lui (`gardesDuTest.entrepris`). VDM 75 l.211 */
   subi?: true;
   /** Les gardes du Test se sont jetées : elles ne se rejettent pas ; `manquees`, plus personne n'y reste. VDM 75 l.211 */
   gardes?: 'passees' | 'manquees';

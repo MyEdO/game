@@ -427,8 +427,12 @@ function testDeDonnee<E extends z.ZodType, A extends z.core.$ZodShape, O extends
 }
 
 /** Les modificateurs de situation que portent le Test de flux et le Test de scène. */
-const champsDeSituation = { modificateurs: z.array(modificateurDuTestSchema).min(1).optional() };
-const metaDeSituation: MetaDesChamps<typeof champsDeSituation> = { modificateurs: { label: "modificateurs de situation" } };
+const champsDeSituation = {
+  modificateurs: z.array(modificateurDuTestSchema).min(1).optional(),
+  /** Le jeteur se défend du danger, il n'entreprend pas : nulle garde devant lui (`gardesDuTest.entrepris`). VDM 75 l.211 */
+  subi: z.literal(true).optional(),
+};
+const metaDeSituation: MetaDesChamps<typeof champsDeSituation> = { modificateurs: { label: "modificateurs de situation" }, subi: { label: "subi", hint: "Le héros se défend d’un danger ; vide : il l’entreprend" } };
 
 /** Un sujet qui nomme sa Compétence OU sa Caractéristique, jamais les deux : la voie que le jeteur prend se désigne
  *  sans perte (`TestDesigne`, `engine/skills.ts`). */

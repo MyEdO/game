@@ -1929,6 +1929,7 @@ export const codex = {
   'codex.op.prendreEnMain.cible': 'prend en main un objet de sa cible',
   'codex.op.poserLEtatDeLObjet': 'l’objet devient : {etat}',
   'codex.op.poserLEtatDeLObjet.esprit': ' par {esprit}',
+  'codex.op.poserLEtatDeLObjet.esprit.auChoix': ' par un esprit au choix',
   'codex.op.poserLEtatDeLObjet.nombre': ' (unités : {n})',
   'codex.op.transformerLObjet.objet': 'change l’objet en « {objet} »',
   'codex.op.transformerLObjet.matierePremiere': 'fond l’objet en « {objet} », à son poids et à son prix',
