@@ -57,7 +57,7 @@ const pion = (id: string, camp: Combatant['camp'], x: number, items: ItemInstanc
 };
 /** Le banc du cœur 5e, `tous` au groupe, ou en combat, la main au premier. */
 function ouvrir(tous: Combatant[], enCombat = false): Banc {
-  const banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e(), ...{ jeu: JEU_DE_TEST_5E }, desFixes: true });
+  const banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e(), jeu: JEU_DE_TEST_5E, desFixes: true });
   const order = tous.map((c) => c.id);
   banc.setState({
     mode: enCombat ? 'battle' : 'exploration', scene: { ...emptyScene('scene-test', 40, 11), metresPerTile: 1 }, gameTime: 720, journal: [], pendingCascade: null, partyPos: { x: 0, y: 5 },
@@ -482,6 +482,14 @@ describe('la magie des objets éteinte, le Contre-sort armé', () => {
     const jouer = (de: number) => { lancer(banc, 'mage', 'rigidite-de-l-acier', { vise: 'calotte-de-cuir' }); deDeCombat(de); avancer(banc, JOUR); draineCascade(banc.getState); return [calotte().etat?.id, calotte().destroyed]; };
     expect(jouer(3)).toEqual(['degrade', undefined]);
     expect(jouer(10)).toEqual(['degrade', true]);
+  });
+  it('une lanterne reçue puis prise en main éclaire ; une ration prise en main ne s’emploie pas : LDB 74 l.43', () => {
+    const banc = ouvrir([pion('mage', 'groupe', 0)]);
+    const tenir = (id: string) => {
+      applyOps(lu(banc, 'mage'), [{ op: 'giveTrapping', objet: { id } }, { op: 'prendreEnMain' }] as GameOp[], { auteurId: null, catalogue: banc.getState().catalogue, idNeuf: idsDeTest });
+      return biens(banc, 'mage').find((i) => i.trappingId === id)?.equipped;
+    };
+    expect([tenir('lanterne'), !!tenir('ration')]).toEqual([true, false]);
   });
   it('« Appât » attire à chaque Round qui rate son Calme vers celui qui tient l’objet, où qu’il soit passé : PDTC 27 l.15', () => {
     const jouer = (de: number, passe = false) => {

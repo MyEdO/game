@@ -286,7 +286,7 @@ describe('l’attaque du Bérébéli (EDO 32 l.87-105, EDO 33)', () => {
     expect(dialogue()).toBe('edo-ch4-largue');
   });
 
-  it('un gaillard pris dit le nom de Kuftsos ; au matin, le chapitre se clôt et la route de Bögenhafen reste à prendre (36 l.27 ; 34 l.5-13)', () => {
+  it('un gaillard pris dit le nom de Kuftsos ; au matin, le chapitre se clôt et le Bérébéli remonte la Bögen jusqu’au soir (36 l.27 ; 34 l.5-13 ; EDOC, page 49)', () => {
     accoster({ 'edo-ch3-tatouage-vu': true }); repondre('fin'); josef(); suivre('dormir', 'sortir');
     jouerLesRounds(30, 'trancher');
     get().fenetreFermer('victoire'); draineCascade(banc.getState);
@@ -295,7 +295,7 @@ describe('l’attaque du Bérébéli (EDO 32 l.87-105, EDO 33)', () => {
     expect([get().flags['edo-ch4-aveux'], entite('homme-de-main-a-weissbruck')]).toEqual([true, undefined]);
     josef();
     suivre('fugitif', 'retour', 'demi-tour', 'retour', 'main', 'retour', 'partir');
-    passerLaNuit();
-    expect([get().flags['edo-ch4-clos'], get().worldMapOpen, heureDuJour() < 9, objectifs()]).toEqual([true, true, true, ['edo-ch4-bogenhafen']]);
+    passerLaNuit(); expect(heureDuJour()).toBeLessThan(9); repondre('soir');
+    expect([get().flags['edo-ch4-clos'], get().scene?.id, heureDuJour(), objectifs()]).toEqual([true, 'la-bogen-au-soir', 21, ['edo-ch4-bogenhafen']]);
   });
 });

@@ -7613,5 +7613,106 @@
     "stake": "Sur soi : les États Aveuglé de l’Écoulement oculaire cessent trois Rounds, puis reviennent un par Round, au prix de l’Action du tour.",
     "stakeForm": "descripteur",
     "rendu": null
+  },
+  {
+    "id": "forme-de-grand-felin",
+    "type": "maneuvers",
+    "label": "Prendre la forme du grand félin",
+    "kind": "technique",
+    "activation": "action",
+    "coutEnAvantage": 0,
+    "ciblage": "soi",
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "transform",
+                "tag": "felin-garou",
+                "creature": {
+                  "id": "grand-felin"
+                },
+                "ops": [
+                  {
+                    "op": "polymorph",
+                    "creatures": [
+                      "grand-felin"
+                    ],
+                    "remplace": [
+                      "capacite-de-combat",
+                      "capacite-de-tir",
+                      "force",
+                      "endurance",
+                      "initiative",
+                      "agilite",
+                      "dexterite"
+                    ],
+                    "movement": true
+                  }
+                ]
+              },
+              {
+                "op": "loseTurn",
+                "what": "action",
+                "cause": "prise"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 87
+    },
+    "stake": "Sur soi : le profil devient celui du grand félin, sauf l’Intelligence, la Force Mentale et la Sociabilité, au prix de l’Action du tour.",
+    "stakeForm": "descripteur",
+    "rendu": null
+  },
+  {
+    "id": "forme-humaine-du-felin",
+    "type": "maneuvers",
+    "label": "Reprendre forme humaine",
+    "kind": "technique",
+    "activation": "action",
+    "coutEnAvantage": 0,
+    "ciblage": "soi",
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "endTransform",
+                "tag": "felin-garou"
+              },
+              {
+                "op": "loseTurn",
+                "what": "action",
+                "cause": "prise"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 87
+    },
+    "stake": "Sur soi : la forme du grand félin prend fin, au prix de l’Action du tour.",
+    "stakeForm": "descripteur",
+    "rendu": null
   }
 ]

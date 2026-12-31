@@ -62,6 +62,7 @@ import { armeADetruire, ciblesTombees, desDeclaresDe, munitionDesQualites } from
 import { reprendreLObjet } from '../repair';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { casesDeMain } from '../items/lots';
+import { isWearable, seMetEnUsage } from '../items/port';
 import { objetSourceDeLArme } from '../weaponLoad';
 import { giveTrappingLabel, itemFromGive, itemLabel, leverDeLExemplaire } from '../items/don';
 import { contexteDeNaissanceDObjet, fixeeALaMain } from '../items/naissance';
@@ -200,7 +201,7 @@ export const OPS_DES_OBJETS = {
       appliquer({ op: o.op, etat: o.etat }, jusquA === undefined ? undefined : { scale: 'clock', until: jusquA }, objetTenu(objet));
     }
   },
-  prendreEnMain: (o, { target, ctx, cat, sujets, sortie, appliquer, proprietaireDe, uidsRetenus }) => {
+  prendreEnMain: (o, { target, ctx, cat, sujets, resoudreTrapping, sortie, appliquer, proprietaireDe, uidsRetenus }) => {
     if (o.de === 'sol') {
       const duree = durationFromCtx(ctx);
       poserUnPorteur(target, { passive: [o] }, ctx, duree);
@@ -215,6 +216,7 @@ export const OPS_DES_OBJETS = {
       objet.inside = undefined;
       const arme = objet.kind === 'melee' || objet.kind === 'distance';
       prendreEnMain(target, objet, arme ? mainLibrePour(target, objet, cat) ?? (casesDeMain(target, cat).main ? 'main' : undefined) : undefined, cat);
+      if (!isWearable(objet, cat) && seMetEnUsage(objet, resoudreTrapping, cat)) objet.equipped = true;
       recomputeLoadout(target, cat);
       appliquer({ op: o.op, ...(o.de ? { de: o.de } : {}) }, undefined, objetTenu(objet));
     }

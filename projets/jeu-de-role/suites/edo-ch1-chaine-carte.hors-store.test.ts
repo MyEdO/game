@@ -99,10 +99,8 @@ describe('carte du ch.1 — sens unique : aucune route ne remonte vers l’amont
 
   it('depuis chaque lieu aval, la vue n’offre (même fermée) que la route vers l’aval', () => {
     // `ctx` absent : AUCUN gating, toutes les routes reliées et initiables sont rendues — seul le sens filtre.
-    expect(etat('croisee-des-chemins')).toEqual([[T1B, true]]);
-    expect(etat('route-principale')).toEqual([[T2, true]]);
-    expect(etat('auberge-des-sept-rayons')).toEqual([[T3, true]]);
-    expect(routesEtat(map, lieuDeTest('altdorf')).filter((e) => AVAL.includes(e.route.a.id) && AVAL.includes(e.route.b.id))).toEqual([]);
+    const deLaChaine = (lieu: string) => routesEtat(map, lieuDeTest(lieu)).filter((e) => AVAL.includes(e.route.a.id) && AVAL.includes(e.route.b.id)).map((e) => [e.route.id, e.ouverte]);
+    expect(AVAL.slice(1).map(deLaChaine)).toEqual([[[T1B, true]], [[T2, true]], [[T3, true]], []]);
   });
 });
 

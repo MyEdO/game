@@ -1707,6 +1707,15 @@
           "page": 62,
           "note": "ADE3 56 l.13"
         }
+      },
+      {
+        "id": "terres-du-sud",
+        "label": "Terres du Sud",
+        "source": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "page": 61
+        },
+        "pool": false
       }
     ],
     "descRef": {
@@ -2448,6 +2457,15 @@
           "book": "mort-sur-le-reik-compagnon",
           "page": 55,
           "note": "MSRC 37 l.171"
+        },
+        "pool": false
+      },
+      {
+        "id": "orgue",
+        "label": "Orgue",
+        "source": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "page": 96
         },
         "pool": false
       }

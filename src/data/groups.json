@@ -2078,5 +2078,75 @@
       "page": 112,
       "note": "EDO 71 l.50"
     }
+  },
+  {
+    "id": "les-trop-curieux",
+    "type": "groups",
+    "label": "Les trop curieux",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 52,
+      "note": "EDOC 068 l.24"
+    }
+  },
+  {
+    "id": "saltimbanques",
+    "type": "groups",
+    "label": "Saltimbanques",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 57,
+      "note": "EDOC 073 l.21"
+    }
+  },
+  {
+    "id": "gangs-rivaux",
+    "type": "groups",
+    "label": "Gangs rivaux",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 58,
+      "note": "EDOC 074 l.22"
+    }
+  },
+  {
+    "id": "dame-kirstin-gottlieb",
+    "type": "groups",
+    "label": "Dame Kirstin Gottlieb",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 62,
+      "note": "EDOC 078 l.31"
+    }
+  },
+  {
+    "id": "gens-malhonnetes",
+    "type": "groups",
+    "label": "Gens malhonnêtes",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 86,
+      "note": "EDOC 108 l.20"
+    }
+  },
+  {
+    "id": "ceux-qui-posent-des-questions",
+    "type": "groups",
+    "label": "Ceux qui posent des questions",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 94,
+      "note": "EDOC 115 l.38"
+    }
+  },
+  {
+    "id": "gardiens-de-menagerie",
+    "type": "groups",
+    "label": "Gardiens",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 107,
+      "note": "EDOC 137 l.14"
+    }
   }
 ]

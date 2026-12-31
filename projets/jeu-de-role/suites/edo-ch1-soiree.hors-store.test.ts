@@ -257,6 +257,7 @@ describe('la croisée des chemins (EDO 10 l.64-94)', () => {
   it('rester sur le toit mène à l’éclaircie, puis à la borne et au Gîte des Cinq Frères', () => {
     expect(dialogue()).toBe('edo-ch1-au-pas');
     suivre('presser', 'laisser', 'toit', 'suite', 'fin');
+    expect(dialogue()).toBe('edoc-emmaretta-apercue'); repondre('fin');
     expect(dialogue()).toBeUndefined();
     aller(25, 11);
     agir('borne', 'lire');

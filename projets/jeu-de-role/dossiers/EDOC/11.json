@@ -1,0 +1,2205 @@
+{
+  "lecture": {
+    "date": "2026-12-31",
+    "commit": "f19ecab2ee2e37eefcc3bcece7031c90dc8e7fe2"
+  },
+  "imperatifs": [
+    {
+      "id": "imp1",
+      "texte": "Les Personnages devraient être à la recherche d'un travail ou d'argent facile.",
+      "ref": [
+        "EDOC 110 l.7"
+      ]
+    },
+    {
+      "id": "imp2",
+      "texte": "Faire en sorte que les Personnages voient les deux avis : la prime sur la « Flèche noire » et l'appel à héros de Wolfgang Kellerman.",
+      "ref": [
+        "EDOC 112 l.5",
+        "EDOC 112 l.11",
+        "EDOC 112 l.24"
+      ]
+    },
+    {
+      "id": "imp3",
+      "texte": "Tous les personnages sont des stéréotypes : c'est le but du mélodrame.",
+      "ref": [
+        "EDOC 112 l.19"
+      ]
+    },
+    {
+      "id": "imp4",
+      "texte": "Sur la route de l'auberge, ne pas ajouter de bandits humains : les PJ pourraient les prendre pour des Flèches noires et s'égarer.",
+      "ref": [
+        "EDOC 113 l.5"
+      ]
+    },
+    {
+      "id": "imp5",
+      "texte": "Modifier le plan de la bombe de Lauengram si un feu brûle dans la cheminée de la chambre des PJ.",
+      "ref": [
+        "EDOC 118 l.5"
+      ]
+    },
+    {
+      "id": "imp6",
+      "texte": "En cas d'explosion, rappeler qu'un Point de Destin permet d'en réchapper indemne ; si tous les PJ du rayon en utilisent, la bombe n'explose pas.",
+      "ref": [
+        "EDOC 118 l.11"
+      ]
+    },
+    {
+      "id": "imp7",
+      "texte": "L'auberge ne devrait pas brûler : l'effet principal de l'explosion est le saccage de la chambre des PJ.",
+      "ref": [
+        "EDOC 118 l.13"
+      ]
+    },
+    {
+      "id": "imp8",
+      "texte": "Si les PJ capturés semblent coincés, Manchettes les libère.",
+      "ref": [
+        "EDOC 120 l.9"
+      ]
+    },
+    {
+      "id": "imp9",
+      "texte": "Si les PJ décident de s'emparer de la Flamme bleue, le MJ devra décider de son emplacement ; les hommes du Comte seront sur leurs traces au premier signe de trahison.",
+      "ref": [
+        "EDOC 124 l.28"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "Rumeurs d'insécurité et avis placardés sur la route",
+      "statut": "obligatoire",
+      "preuveDuStatut": "« Vous devriez faire en sorte que les Personnages voient les deux avis ci-dessous » (EDOC 112 l.5).",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "EDOC 111 l.5",
+        "EDOC 112 l.5",
+        "EDOC 112 l.11",
+        "EDOC 112 l.24"
+      ]
+    },
+    {
+      "id": "b2",
+      "titre": "Voyage vers l'auberge des Lances croisées",
+      "statut": "obligatoire",
+      "preuveDuStatut": "« Si les Personnages souhaitent se rendre à l'auberge des Lances croisées (et ils le devraient) » (EDOC 113 l.5).",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDOC 113 l.5"
+      ]
+    },
+    {
+      "id": "b3",
+      "titre": "Arrivée dans la salle du bar : clientèle, hommes d'armes et rumeurs sur le « gentilhomme du dessus »",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "La description sert à planter le décor ; aucun passage ne qualifie la scène d'obligatoire ou d'optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "EDOC 113 l.7",
+        "EDOC 113 l.9"
+      ]
+    },
+    {
+      "id": "b4",
+      "titre": "Entretien avec Wolfgang Kellerman : le travail et l'histoire de la Flamme bleue",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Scène conditionnée à la demande des PJ (« Si les Personnages demandent Wolfgang Kellerman ») ; aucun statut.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "EDOC 114 l.5",
+        "EDOC 114 l.9",
+        "EDOC 114 l.11",
+        "EDOC 114 l.14",
+        "EDOC 114 l.22",
+        "EDOC 114 l.24"
+      ]
+    },
+    {
+      "id": "b5",
+      "titre": "Manies nocturnes de Lauengram avant l'attentat",
+      "statut": "optionnel",
+      "preuveDuStatut": "« il peut se livrer, si cela vous convient, à certaines de ses manies » (EDOC 115 l.7).",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "coupe"
+      ],
+      "ref": [
+        "EDOC 115 l.7"
+      ]
+    },
+    {
+      "id": "b6",
+      "titre": "Convocation chez le comte von Drakensberg : la prime et le plateau d'argent",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène ; elle est conditionnée à l'acceptation des PJ (« En supposant qu'ils acceptent »).",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "EDOC 116 l.17",
+        "EDOC 116 l.19",
+        "EDOC 116 l.21",
+        "EDOC 116 l.37"
+      ]
+    },
+    {
+      "id": "b7",
+      "titre": "La bombe dans la cheminée au petit matin",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène d'obligatoire ou d'optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude"
+      ],
+      "ref": [
+        "EDOC 118 l.5",
+        "EDOC 118 l.7",
+        "EDOC 118 l.9",
+        "EDOC 118 l.11"
+      ]
+    },
+    {
+      "id": "b8",
+      "titre": "Route vers le château à travers bois, avec ou sans poursuite de Lauengram",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« D'une manière ou d'une autre, les Personnages vont maintenant se diriger vers le château » : aucun statut.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "EDOC 119 l.5",
+        "EDOC 119 l.7"
+      ]
+    },
+    {
+      "id": "b9",
+      "titre": "Le gouffre et le vieux pont de pierre",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Obstacle décrit avec ses jets ; aucun passage ne le qualifie.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude"
+      ],
+      "ref": [
+        "EDOC 119 l.7",
+        "EDOC 119 l.9",
+        "EDOC 119 l.11",
+        "EDOC 119 l.14"
+      ]
+    },
+    {
+      "id": "b10",
+      "titre": "Au château : infiltration, passage secret et éventuelle embuscade",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« ils finissent par atteindre le château » et « Ils essaieront vraisemblablement d'y entrer » : aucun statut.",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "EDOC 120 l.5",
+        "EDOC 120 l.7",
+        "EDOC 123 l.5",
+        "EDOC 123 l.61"
+      ]
+    },
+    {
+      "id": "b11",
+      "titre": "Capture, cachots et évasion avec Manchettes",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Scène conditionnelle (« Si les Personnages sont pris ») sans statut.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "EDOC 120 l.9",
+        "EDOC 123 l.25",
+        "EDOC 123 l.44"
+      ]
+    },
+    {
+      "id": "b12",
+      "titre": "Face à face avec Annalisa Kessler, la Flèche noire",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Scène conditionnelle (« Si les Personnages parviennent à s'emparer d'Annalisa ») sans statut.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "EDOC 120 l.11",
+        "EDOC 123 l.98",
+        "EDOC 123 l.104"
+      ]
+    },
+    {
+      "id": "b13",
+      "titre": "Départ du château, poursuite des Flèches noires",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Les Flèches Noires les poursuivent si nécessaire » : aucun statut.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDOC 121 l.5"
+      ]
+    },
+    {
+      "id": "b14",
+      "titre": "Retour à l'auberge : remise de la tête au Comte ou découverte du cadavre de Kellerman",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène ; ses branches dépendent des actes des PJ.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "EDOC 122 l.5",
+        "EDOC 122 l.7"
+      ]
+    },
+    {
+      "id": "b15",
+      "titre": "Recherche de la Flamme bleue et irruption théâtrale du Comte",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Scène conditionnelle (« Si les Personnages tentent d'aller chercher la gemme pour eux ») sans statut.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude"
+      ],
+      "ref": [
+        "EDOC 122 l.10",
+        "EDOC 124 l.28"
+      ]
+    }
+  ],
+  "pointsAuMJ": [
+    {
+      "id": "mj1",
+      "texte": "L'affaire se joue à n'importe quel moment d'un long voyage routier, en interlude de quelques jours dans une auberge ou en une seule nuit.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "EDOC 110 l.5"
+      ]
+    },
+    {
+      "id": "mj2",
+      "texte": "Support de découverte des avis au choix : arbres, panneau pour aventuriers, vent, ou homme qui tombe mort avec les papiers cloués au dos.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "EDOC 112 l.5"
+      ]
+    },
+    {
+      "id": "mj3",
+      "texte": "Rencontres ajoutées en route (hommes-bêtes ou gobelins) si les choses deviennent trop calmes.",
+      "type": "encart-optionnel",
+      "ref": [
+        "EDOC 113 l.5"
+      ]
+    },
+    {
+      "id": "mj4",
+      "texte": "Pickpocket dans la salle du bar selon l'humeur du MJ ; ce peut être Glimbrin Drol'detype pour un groupe ayant joué Nuits Agitées & Dures Journées.",
+      "type": "encart-optionnel",
+      "ref": [
+        "EDOC 113 l.7"
+      ]
+    },
+    {
+      "id": "mj5",
+      "texte": "Manies de Lauengram jouées ou non la nuit précédant l'attentat.",
+      "type": "encart-optionnel",
+      "ref": [
+        "EDOC 115 l.7"
+      ]
+    },
+    {
+      "id": "mj6",
+      "texte": "Rappeler la prime du Comte aux PJ quand ils découvrent qu'Annalisa ignore où est la gemme.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "EDOC 116 l.13"
+      ]
+    },
+    {
+      "id": "mj7",
+      "texte": "Lauengram peut être un homme ordinaire et respectueux des lois, serveur et videur à l'auberge.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDOC 116 l.27"
+      ]
+    },
+    {
+      "id": "mj8",
+      "texte": "Kellerman peut être un chasseur de primes qui se sert des PJ comme diversion, pour une rançon ou pour le compte des parents d'Annalisa.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDOC 116 l.29"
+      ]
+    },
+    {
+      "id": "mj9",
+      "texte": "Dans la variante, il n'existe ni Flamme bleue ni tatouage : toute l'histoire de Kellerman est inventée.",
+      "type": "veracite-rumeur",
+      "ref": [
+        "EDOC 116 l.29"
+      ]
+    },
+    {
+      "id": "mj10",
+      "texte": "Variante du Comte : avis et récit mensongers, il veut Annalisa pour une rançon ou pour contrecarrer un mariage.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDOC 116 l.31"
+      ]
+    },
+    {
+      "id": "mj11",
+      "texte": "La demande de la tête peut être de l'esbroufe (il se venge alors si elle est tuée) ou une vengeance de sang-froid.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDOC 116 l.33"
+      ]
+    },
+    {
+      "id": "mj12",
+      "texte": "La bombe peut être lancée par une fenêtre ouverte ou posée dans un plat couvert devant la chambre.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDOC 118 l.5"
+      ]
+    },
+    {
+      "id": "mj13",
+      "texte": "Destruction d'équipement si le MJ le souhaite ; les PJ devront peut-être payer les dégâts s'ils reviennent à l'auberge.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "EDOC 118 l.13"
+      ]
+    },
+    {
+      "id": "mj14",
+      "texte": "Libération par Manchettes déclenchée seulement si le groupe semble coincé dans les cachots.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "EDOC 120 l.9"
+      ]
+    },
+    {
+      "id": "mj15",
+      "texte": "Le jeu des Flèches noires (joyeux lurons, brutes coupe-gorge ou professionnels) dépend de la façon dont Annalisa est jouée.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDOC 123 l.13"
+      ]
+    },
+    {
+      "id": "mj16",
+      "texte": "Annalisa peut être une ennemie, une simple cheffe hors-la-loi ou une « Robin des Bois », et même tomber amoureuse d'un PJ.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDOC 123 l.104"
+      ]
+    },
+    {
+      "id": "mj17",
+      "texte": "Emplacement de la Flamme bleue à décider par le MJ si les PJ la cherchent, alors qu'un autre passage la place dans la cave des Lances croisées.",
+      "type": "veracite-rumeur",
+      "ref": [
+        "EDOC 122 l.10",
+        "EDOC 124 l.28",
+        "EDOC 116 l.9"
+      ]
+    },
+    {
+      "id": "mj18",
+      "texte": "Un joueur confiant peut partir aussitôt pour le château, ou capturer Lauengram, Kellerman, Bruno ou les trois : le livre envisage ces écarts sans en donner l'issue.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "EDOC 116 l.25"
+      ]
+    },
+    {
+      "id": "mj19",
+      "texte": "Encart « Une intrigue complexe » : variantes facultatives destinées à dérouter les joueurs qui connaissent déjà l'aventure ou se croient intelligents (avec un clin d'œil à Kastor Lieberung).",
+      "type": "encart-optionnel",
+      "ref": [
+        "EDOC 116 l.25",
+        "EDOC 116 l.35"
+      ]
+    },
+    {
+      "id": "mj20",
+      "texte": "Trouver un receleur prêt à acheter la Flamme bleue « pourrait constituer une aventure en soi » : prolongement que le livre ne développe pas.",
+      "type": "encart-optionnel",
+      "ref": [
+        "EDOC 124 l.28"
+      ]
+    }
+  ],
+  "indices": [
+    {
+      "id": "ind1",
+      "texte": "Test de Savoir (Empire) : les Flèches noires sévissent depuis quelques années et tirent leur nom de leurs flèches noires ; avec plus qu'un succès marginal (ou tout succès pour un noble), les possessions du Comte sont loin de leur zone de prédation.",
+      "ref": [
+        "EDOC 112 l.13"
+      ]
+    },
+    {
+      "id": "ind2",
+      "texte": "Tests de Ragot : les attaques des Flèches noires sont plus actives dans cette région qu'ailleurs.",
+      "ref": [
+        "EDOC 112 l.26"
+      ]
+    },
+    {
+      "id": "ind3",
+      "texte": "Au bar, les hommes d'armes passent pour des mercenaires dont le capitaine est le « gentilhomme du dessus ».",
+      "ref": [
+        "EDOC 113 l.9"
+      ]
+    },
+    {
+      "id": "ind4",
+      "texte": "Récit de Kellerman : Otto Kessler a volé la Flamme bleue, sa fille Annalisa est la Flèche noire et connaîtrait la cachette.",
+      "ref": [
+        "EDOC 114 l.14",
+        "EDOC 114 l.16"
+      ]
+    },
+    {
+      "id": "ind5",
+      "texte": "Kellerman révèle qu'il dirigeait les Flèches noires, l'emplacement du château et le chêne creux menant aux oubliettes.",
+      "ref": [
+        "EDOC 114 l.18",
+        "EDOC 114 l.20",
+        "EDOC 114 l.22"
+      ]
+    },
+    {
+      "id": "ind6",
+      "texte": "Les hommes du Comte portent un surcot aux armes des Drakensberg (dragon rouge sur fond jaune).",
+      "ref": [
+        "EDOC 117 l.36"
+      ]
+    },
+    {
+      "id": "ind7",
+      "texte": "Suivre Lauengram de près ou vérifier qui a quitté l'auberge permet d'identifier le poseur de bombe.",
+      "ref": [
+        "EDOC 119 l.5"
+      ]
+    },
+    {
+      "id": "ind8",
+      "texte": "Le cheval de Lauengram se trouve dans les écuries du château s'il est arrivé.",
+      "ref": [
+        "EDOC 123 l.21"
+      ]
+    },
+    {
+      "id": "ind9",
+      "texte": "Annalisa ne sait de son père qu'une phrase : elle trouverait la Flamme bleue en utilisant sa tête.",
+      "ref": [
+        "EDOC 120 l.11"
+      ]
+    },
+    {
+      "id": "ind10",
+      "texte": "Une dalle amovible de la fosse du happeur carnivore révèle le tunnel secret.",
+      "ref": [
+        "EDOC 123 l.61"
+      ]
+    },
+    {
+      "id": "ind11",
+      "texte": "Le Comte rase la tête apportée par les PJ et cherche des indications tatouées avant de les recevoir et de payer.",
+      "ref": [
+        "EDOC 122 l.7"
+      ]
+    },
+    {
+      "id": "ind12",
+      "texte": "L'avis de recherche précise que « Sa Grâce a les moyens de détecter les impostures » : le Comte sait vérifier la tête, ce qui annonce le tatouage du cuir chevelu.",
+      "ref": [
+        "EDOC 112 l.11"
+      ]
+    },
+    {
+      "id": "ind13",
+      "texte": "Les manies visibles de Lauengram (rôder, regarder avec méfiance, glousser, se cacher), qu'il peut montrer la nuit de l'attentat, trahissent le poseur de bombes.",
+      "ref": [
+        "EDOC 115 l.7"
+      ]
+    },
+    {
+      "id": "ind14",
+      "texte": "Au retour, la porte de Kellerman est déverrouillée et son cadavre étendu sur le sol ; le Comte surgit quelques instants plus tard, ce qui le désigne comme commanditaire.",
+      "ref": [
+        "EDOC 122 l.7"
+      ]
+    }
+  ],
+  "secrets": [
+    {
+      "id": "sec1",
+      "texte": "Bruno n'a pas trahi le Comte : il a été envoyé en mission auprès de Kellerman.",
+      "ref": [
+        "EDOC 116 l.5"
+      ]
+    },
+    {
+      "id": "sec2",
+      "texte": "La localisation de la Flamme bleue est tatouée sur le cuir chevelu d'Annalisa depuis sa petite enfance, à son insu.",
+      "ref": [
+        "EDOC 116 l.5"
+      ]
+    },
+    {
+      "id": "sec3",
+      "texte": "Otto Kessler a caché le bijou dans la cave des Lances croisées ; personne ne le sait.",
+      "ref": [
+        "EDOC 116 l.9"
+      ]
+    },
+    {
+      "id": "sec4",
+      "texte": "Le Comte, incapable de trouver la Flèche noire, a mis sa tête à prix et laisse Kellerman croire qu'elle sait où est la gemme.",
+      "ref": [
+        "EDOC 116 l.11",
+        "EDOC 116 l.13"
+      ]
+    },
+    {
+      "id": "sec5",
+      "texte": "Le Comte von Drakensberg séjourne incognito à l'auberge.",
+      "ref": [
+        "EDOC 113 l.9",
+        "EDOC 116 l.19"
+      ]
+    },
+    {
+      "id": "sec6",
+      "texte": "Lauengram, garde du corps de Kellerman, est l'agent des Flèches noires (surveillance de Kellerman, horaires des diligences) ; le résumé le dit aussi agent du Comte.",
+      "ref": [
+        "EDOC 117 l.17",
+        "EDOC 117 l.21",
+        "EDOC 111 l.7"
+      ]
+    },
+    {
+      "id": "sec7",
+      "texte": "Sous son air austère, Lauengram est un poseur de bombes fou.",
+      "ref": [
+        "EDOC 115 l.7"
+      ]
+    },
+    {
+      "id": "sec8",
+      "texte": "Kellerman, ancien chef des Flèches noires, s'est retiré après avoir perdu son pied et a acheté les Lances croisées ; Annalisa a repris la bande.",
+      "ref": [
+        "EDOC 117 l.19",
+        "EDOC 114 l.18"
+      ]
+    },
+    {
+      "id": "sec9",
+      "texte": "Les Flèches noires ne connaissent pas le passage secret menant de l'extérieur au donjon.",
+      "ref": [
+        "EDOC 114 l.20"
+      ]
+    },
+    {
+      "id": "sec10",
+      "texte": "Annalisa n'a aucune idée de l'endroit où se trouve la Flamme bleue.",
+      "ref": [
+        "EDOC 120 l.11"
+      ]
+    },
+    {
+      "id": "sec11",
+      "texte": "Au retour des PJ, le Comte a fait tuer Kellerman par Bruno ; le personnel l'ignore encore.",
+      "ref": [
+        "EDOC 122 l.5"
+      ]
+    },
+    {
+      "id": "sec12",
+      "texte": "Dans l'appartement d'Annalisa, un puits caché par un rideau mène à la grande salle ; la corde qui soutient le lustre central lui sert d'issue de secours.",
+      "ref": [
+        "EDOC 123 l.100"
+      ]
+    }
+  ],
+  "declencheurs": [
+    {
+      "id": "d1",
+      "evenement": "Un homme titube jusqu'aux PJ et tombe raide mort, les avis fixés dans son dos par une dague.",
+      "condition": "« L'auteur préférerait » : variante de découverte des avis, au choix du MJ",
+      "ref": [
+        "EDOC 112 l.5"
+      ]
+    },
+    {
+      "id": "d2",
+      "evenement": "Bruno fait son rapport au Comte, qui décide de laisser les PJ poursuivre leur route.",
+      "condition": "« peu après que les Personnages ont quitté la pièce »",
+      "ref": [
+        "EDOC 116 l.13"
+      ]
+    },
+    {
+      "id": "d3",
+      "evenement": "Un « mercenaire » aborde les PJ : son maître veut leur parler dans sa chambre.",
+      "condition": "« Une heure environ après leur entretien avec Kellerman »",
+      "ref": [
+        "EDOC 116 l.17"
+      ]
+    },
+    {
+      "id": "d4",
+      "evenement": "Lauengram part prévenir les Flèches noires, après avoir décidé d'éliminer ou de ralentir les PJ.",
+      "condition": "« partira deux heures avant le lever du soleil »",
+      "ref": [
+        "EDOC 117 l.21"
+      ]
+    },
+    {
+      "id": "d5",
+      "evenement": "Lauengram laisse tomber une bombe allumée dans la cheminée des PJ en criant, puis s'enfuit au galop.",
+      "condition": "« Très tôt le lendemain matin » ; la bombe explose 1 Round après son arrivée dans la cheminée",
+      "ref": [
+        "EDOC 118 l.5",
+        "EDOC 118 l.7"
+      ]
+    },
+    {
+      "id": "d6",
+      "evenement": "Lauengram, en alerte, lance d'autres bombes contre ses poursuivants.",
+      "condition": "Si la bombe de l'auberge n'a pas explosé",
+      "ref": [
+        "EDOC 119 l.5"
+      ]
+    },
+    {
+      "id": "d7",
+      "evenement": "Lauengram contourne le gouffre (environ 10 kilomètres de plus).",
+      "condition": "« à moins que les Personnages ne soient à sa poursuite »",
+      "ref": [
+        "EDOC 119 l.14"
+      ]
+    },
+    {
+      "id": "d8",
+      "evenement": "Lauengram galope sur le pont et y lâche une bombe qui le détruit.",
+      "condition": "« S'ils le poursuivent » ; sauf si la bombe fonctionne mal",
+      "ref": [
+        "EDOC 119 l.14"
+      ]
+    },
+    {
+      "id": "d9",
+      "evenement": "Les Flèches noires, averties du passage secret, préparent une embuscade dans les oubliettes.",
+      "condition": "« Si Lauengram a atteint le château avant eux »",
+      "ref": [
+        "EDOC 120 l.7"
+      ]
+    },
+    {
+      "id": "d10",
+      "evenement": "Manchettes distrait les gardes et libère les PJ.",
+      "condition": "Si les PJ sont pris et que le groupe semble coincé",
+      "ref": [
+        "EDOC 120 l.9"
+      ]
+    },
+    {
+      "id": "d11",
+      "evenement": "L'alarme est donnée au château.",
+      "condition": "« dès que les gardes parleront à Annalisa »",
+      "ref": [
+        "EDOC 120 l.9"
+      ]
+    },
+    {
+      "id": "d12",
+      "evenement": "Les Flèches noires poursuivent les PJ puis abandonnent.",
+      "condition": "« si nécessaire » ; abandon « à quelques kilomètres de l'auberge »",
+      "ref": [
+        "EDOC 121 l.5"
+      ]
+    },
+    {
+      "id": "d13",
+      "evenement": "Le Comte fait tuer Kellerman par Bruno, puis guette le retour des PJ de sa fenêtre.",
+      "condition": "Pendant l'absence des PJ ; il les voit arriver « À moins qu'ils ne reviennent furtivement »",
+      "ref": [
+        "EDOC 122 l.5"
+      ]
+    },
+    {
+      "id": "d14",
+      "evenement": "Le Comte et ses gros bras apparaissent et accusent les PJ du meurtre.",
+      "condition": "Si les PJ se rendent dans la chambre de Kellerman, « Quelques instants plus tard »",
+      "ref": [
+        "EDOC 122 l.7"
+      ]
+    },
+    {
+      "id": "d15",
+      "evenement": "Le Comte et ses hommes sortent de l'ombre sur un commentaire théâtral.",
+      "condition": "« au moment où les Personnages découvrent le trésor »",
+      "ref": [
+        "EDOC 122 l.10"
+      ]
+    },
+    {
+      "id": "d16",
+      "evenement": "Les hommes du Comte se lancent sur les traces des PJ.",
+      "condition": "« au premier signe de trahison »",
+      "ref": [
+        "EDOC 124 l.28"
+      ]
+    },
+    {
+      "id": "d17",
+      "evenement": "Annalisa s'échappe en glissant le long de la corde du puits caché, de son appartement à la grande salle.",
+      "condition": "« si elle a besoin de s'échapper »",
+      "ref": [
+        "EDOC 123 l.100"
+      ]
+    },
+    {
+      "id": "d18",
+      "evenement": "Annalisa comprend le sens de la phrase de son père et fait inspecter son cuir chevelu par un sous-fifre.",
+      "condition": "« Si les Personnages souhaitent inspecter la tête d'Annalisa » ; elle le demande « plus tard »",
+      "ref": [
+        "EDOC 120 l.11"
+      ]
+    },
+    {
+      "id": "d19",
+      "evenement": "Des archers occupent les tourelles de guet du château.",
+      "condition": "« en cas d'attaque »",
+      "ref": [
+        "EDOC 123 l.92"
+      ]
+    },
+    {
+      "id": "d20",
+      "evenement": "Variante : Kellerman, chasseur de primes, débarque au château avec ses propres hommes de main.",
+      "condition": "« pendant que les PJ distraient les Flèches Noires », si le MJ retient cette variante",
+      "ref": [
+        "EDOC 116 l.29"
+      ]
+    }
+  ],
+  "pnj": [
+    {
+      "id": "pnj1",
+      "nom": "Kasper (ou « Kaspar ») Lauengram",
+      "role": "Garde du corps balafré de Kellerman et agent des Flèches Noires : il ouvre la porte, raccompagne les PJ à leur chambre, les bombarde de nuit puis galope prévenir la bande. Présenté comme agent du Comte dans le résumé. Le livre écrit « Kasper » au profil et « Kaspar » dans le texte.",
+      "motivation": "Poseur de bombes fou qui aime la poudre. Infiltré chez Kellerman pour le surveiller et renseigner la bande sur les horaires des diligences. Après avoir entendu les instructions, veut rejoindre les Flèches au plus vite et d'abord éliminer ou ralentir les PJ. Variante MJ : un serveur-videur honnête qui gagne quelques pistoles en gardant la porte.",
+      "ref": [
+        "EDOC 115 l.7",
+        "EDOC 115 l.9",
+        "EDOC 117 l.17",
+        "EDOC 117 l.21",
+        "EDOC 111 l.7",
+        "EDOC 116 l.27"
+      ]
+    },
+    {
+      "id": "pnj2",
+      "nom": "Wolfgang Kellerman",
+      "role": "Propriétaire des Lances croisées, ancien chef des Flèches Noires, unijambiste ; commanditaire de la recherche de la Flamme bleue (20 couronnes chacun). Tué par Bruno sur ordre du Comte avant le retour des PJ.",
+      "motivation": "Récupérer le diamant volé par Otto Kessler, dans le secret. Sombre et colérique, peu patient. Variante MJ : chasseur de primes qui se sert des PJ comme diversion, ou mandaté par la famille d'Annalisa.",
+      "ref": [
+        "EDOC 114 l.9",
+        "EDOC 114 l.11",
+        "EDOC 114 l.18",
+        "EDOC 115 l.25",
+        "EDOC 117 l.19",
+        "EDOC 116 l.29",
+        "EDOC 122 l.5"
+      ]
+    },
+    {
+      "id": "pnj3",
+      "nom": "Bruno",
+      "role": "Gros homme barbu, tortionnaire du comte von Drakensberg, agent double placé auprès de Kellerman ; fait son rapport au Comte puis reçoit l'ordre de tuer Kellerman.",
+      "motivation": "N'a pas trahi son maître : il est en mission. Austère, taciturne, méfiant ; prend toute tentative d'amitié pour une ruse.",
+      "ref": [
+        "EDOC 114 l.14",
+        "EDOC 115 l.29",
+        "EDOC 116 l.5",
+        "EDOC 116 l.13",
+        "EDOC 122 l.5"
+      ]
+    },
+    {
+      "id": "pnj4",
+      "nom": "Comte Amadeus von Drakensberg",
+      "role": "Noble voyageant incognito à l'auberge ; offre la prime (portée à 25 couronnes) pour la tête de la Flèche Noire, manipule Kellerman et guette le retour des PJ.",
+      "motivation": "Obtenir la Flamme bleue, dont l'emplacement est tatoué sur le cuir chevelu d'Annalisa : il veut sa tête et laisse Kellerman croire qu'elle sait où est la gemme. Méchant de mélodrame, affable et cruel, amateur de plans astucieux. Variante MJ : rançon, ruine d'un mariage ou vengeance contre la famille d'Annalisa.",
+      "ref": [
+        "EDOC 116 l.11",
+        "EDOC 116 l.13",
+        "EDOC 116 l.19",
+        "EDOC 116 l.21",
+        "EDOC 117 l.7",
+        "EDOC 116 l.31",
+        "EDOC 116 l.33"
+      ]
+    },
+    {
+      "id": "pnj5",
+      "nom": "Les hommes d'armes du Comte (porte-lances, « mercenaires »)",
+      "role": "Serviteurs assis à l'écart dans la salle ; l'un convie les PJ, quatre gardent la chambre, une douzaine sont toujours à portée du Comte.",
+      "motivation": "Gros bras hargneux au service du Comte.",
+      "ref": [
+        "EDOC 113 l.9",
+        "EDOC 116 l.17",
+        "EDOC 116 l.19",
+        "EDOC 117 l.13"
+      ]
+    },
+    {
+      "id": "pnj6",
+      "nom": "Annalisa Kessler, « la Flèche Noire »",
+      "role": "Fille d'Otto Kessler, cheffe de la bande depuis la retraite de Kellerman ; cible de la prime et porteuse du tatouage.",
+      "motivation": "Diriger et protéger sa bande (surveiller Kellerman). Ignore où est la gemme : son père lui disait d'utiliser sa tête. Capturée, elle est plus amusée que furieuse et ne montre pas son cuir chevelu. Jouable en ennemie, hors-la-loi pure ou « Robin des Bois », voire amoureuse d'un PJ. Préjugé contre les riches.",
+      "ref": [
+        "EDOC 114 l.16",
+        "EDOC 117 l.19",
+        "EDOC 120 l.11",
+        "EDOC 123 l.104",
+        "EDOC 124 l.22"
+      ]
+    },
+    {
+      "id": "pnj7",
+      "nom": "Manchettes",
+      "role": "Cuisinier halfling de près de 90 ans, captif des Flèches Noires, qui dort dans la cuisine ; libère les PJ emprisonnés.",
+      "motivation": "En a assez d'être à la merci des Flèches Noires ; vision négative de la vie, mais majordome poli à l'accent raffiné.",
+      "ref": [
+        "EDOC 120 l.9",
+        "EDOC 123 l.25",
+        "EDOC 123 l.29"
+      ]
+    },
+    {
+      "id": "pnj8",
+      "nom": "Les Flèches Noires (hors-la-loi)",
+      "role": "Bande qui tient le château : gardes, dormeurs, buveurs, sentinelles et patrouilles ; tend une embuscade si Lauengram l'a prévenue et poursuit les PJ.",
+      "motivation": "Ne se laissent pas faire ; en surnombre, assomment et capturent plutôt que tuer. Ton selon Annalisa (joyeux lurons, coupe-gorge ou professionnels). Évitent les autorités près de l'auberge.",
+      "ref": [
+        "EDOC 123 l.13",
+        "EDOC 120 l.7",
+        "EDOC 121 l.5",
+        "EDOC 112 l.13"
+      ]
+    },
+    {
+      "id": "pnj9",
+      "nom": "Le happeur carnivore",
+      "role": "Reptile bipède affamé gardé dans une fosse à grille des oubliettes, au-dessus du tunnel secret.",
+      "motivation": "Affamé ; la bande le garde comme animal de compagnie pour effrayer les prisonniers.",
+      "ref": [
+        "EDOC 123 l.61",
+        "EDOC 123 l.77",
+        "EDOC 123 l.79"
+      ]
+    },
+    {
+      "id": "pnj10",
+      "nom": "Otto Kessler (mort)",
+      "role": "Voleur de la Flamme bleue, père d'Annalisa ; n'apparaît que dans les récits.",
+      "motivation": "A caché le bijou dans la cave des Lances croisées et en a tatoué l'emplacement sur le cuir chevelu de sa fille bébé sans le lui dire.",
+      "ref": [
+        "EDOC 114 l.14",
+        "EDOC 116 l.5",
+        "EDOC 116 l.9"
+      ]
+    },
+    {
+      "id": "pnj11",
+      "nom": "L'ancien compagnon d'Otto Kessler (non nommé)",
+      "role": "Capturé par les hommes du Comte et interrogé par Bruno ; source des informations (hors scène).",
+      "motivation": "Aucune donnée par le livre ; il a livré sous interrogatoire ce qu'il savait.",
+      "ref": [
+        "EDOC 114 l.16",
+        "EDOC 116 l.9"
+      ]
+    },
+    {
+      "id": "pnj12",
+      "nom": "Le personnel du bar des Lances croisées",
+      "role": "Indique que Kellerman est le propriétaire et conduit les PJ à sa chambre ; ignore encore le meurtre au retour.",
+      "motivation": "Aucune donnée par le livre.",
+      "ref": [
+        "EDOC 114 l.5",
+        "EDOC 122 l.5"
+      ]
+    },
+    {
+      "id": "pnj13",
+      "nom": "La clientèle de l'auberge (voyageurs, cochers, charretiers, patrouilleurs routiers, parieur, pickpocket facultatif)",
+      "role": "Ambiance de la salle du bar ; le pickpocket peut être Glimbrin Drol'detype (reprise de Nuits Agitées & Dures Journées).",
+      "motivation": "Glimbrin : probablement à la poursuite de rumeurs de vol d'un joyau. Rien pour les autres.",
+      "ref": [
+        "EDOC 113 l.7",
+        "EDOC 116 l.27"
+      ]
+    },
+    {
+      "id": "pnj14",
+      "nom": "L'homme qui tombe raide mort (chasseur de primes, non nommé)",
+      "role": "Variante de découverte des avis : il titube jusqu'aux PJ et meurt, les papiers fixés dans son dos par une dague.",
+      "motivation": "Aucune donnée par le livre, qui le dit seulement chasseur de primes.",
+      "ref": [
+        "EDOC 112 l.5",
+        "EDOC 116 l.11"
+      ]
+    },
+    {
+      "id": "pnj15",
+      "nom": "Les parents d'Annalisa (variante, non nommés)",
+      "role": "Riches marchands ou petits nobles, hors scène ; commanditaires possibles de Kellerman et cibles de la rançon ou de la vengeance du Comte.",
+      "motivation": "Récupérer leur fille, enfuie il y a un peu plus d'un an, pour un mariage arrangé ou simplement pour la mater.",
+      "ref": [
+        "EDOC 116 l.29",
+        "EDOC 116 l.31",
+        "EDOC 116 l.33"
+      ]
+    }
+  ],
+  "lieux": [
+    {
+      "id": "lieu1",
+      "texte": "La route vers l'auberge (et ses villages) : affiches clouées aux arbres, rumeurs d'insécurité, rencontres facultatives d'hommes-bêtes ou de gobelins.",
+      "ref": [
+        "EDOC 111 l.5",
+        "EDOC 112 l.5",
+        "EDOC 113 l.5"
+      ]
+    },
+    {
+      "id": "lieu2",
+      "texte": "Auberge Les Lances croisées : salle du bar de l'auberge relais.",
+      "ref": [
+        "EDOC 113 l.7",
+        "EDOC 113 l.9"
+      ]
+    },
+    {
+      "id": "lieu3",
+      "texte": "Auberge : la chambre de Kellerman (table au centre, volets clos et verrouillés), puis la scène de son cadavre au retour.",
+      "ref": [
+        "EDOC 114 l.7",
+        "EDOC 122 l.7"
+      ]
+    },
+    {
+      "id": "lieu4",
+      "texte": "Auberge : la chambre du Comte à l'étage, avec sa fenêtre d'où il guette.",
+      "ref": [
+        "EDOC 116 l.19",
+        "EDOC 122 l.5",
+        "EDOC 122 l.7"
+      ]
+    },
+    {
+      "id": "lieu5",
+      "texte": "Auberge : la chambre des PJ (cheminée, fenêtre, palier), lieu de l'attentat à la bombe.",
+      "ref": [
+        "EDOC 114 l.24",
+        "EDOC 118 l.5",
+        "EDOC 118 l.13"
+      ]
+    },
+    {
+      "id": "lieu6",
+      "texte": "Auberge : les écuries, le toit et le devant du bâtiment avec son enseigne.",
+      "ref": [
+        "EDOC 118 l.5",
+        "EDOC 118 l.11"
+      ]
+    },
+    {
+      "id": "lieu7",
+      "texte": "Auberge : la cave, où Otto Kessler a caché la Flamme bleue (le MJ peut décider d'un autre emplacement).",
+      "ref": [
+        "EDOC 116 l.9",
+        "EDOC 122 l.10",
+        "EDOC 124 l.28"
+      ]
+    },
+    {
+      "id": "lieu8",
+      "texte": "La forêt au nord de l'auberge, impraticable aux véhicules à roues (couverts derrière les arbres).",
+      "ref": [
+        "EDOC 119 l.7"
+      ]
+    },
+    {
+      "id": "lieu9",
+      "texte": "Le gouffre à 48 km : rivière 50 m en contrebas, vieux pont de pierre à arche unique, saut à cheval, détour d'environ 10 km.",
+      "ref": [
+        "EDOC 119 l.7",
+        "EDOC 119 l.9",
+        "EDOC 119 l.11",
+        "EDOC 119 l.14"
+      ]
+    },
+    {
+      "id": "lieu10",
+      "texte": "La vieille route pavée menant au château (environ 55 km au nord de l'auberge).",
+      "ref": [
+        "EDOC 119 l.7",
+        "EDOC 114 l.22"
+      ]
+    },
+    {
+      "id": "lieu11",
+      "texte": "La clairière du château (environ 100 m de diamètre, surveillée) et la route des portes.",
+      "ref": [
+        "EDOC 123 l.5"
+      ]
+    },
+    {
+      "id": "lieu12",
+      "texte": "Le chêne creux à 100 m des portes et le tunnel secret qui débouche sous la fosse des oubliettes.",
+      "ref": [
+        "EDOC 114 l.22",
+        "EDOC 123 l.5",
+        "EDOC 123 l.61"
+      ]
+    },
+    {
+      "id": "lieu13",
+      "texte": "Château, 1 : la guérite (deux salles de garde, salle du treuil de herse et meurtrière au-dessus des portes).",
+      "ref": [
+        "EDOC 123 l.17"
+      ]
+    },
+    {
+      "id": "lieu14",
+      "texte": "Château, 2 : les écuries et leur grenier à fourrage.",
+      "ref": [
+        "EDOC 123 l.21"
+      ]
+    },
+    {
+      "id": "lieu15",
+      "texte": "Château, 3 : garde-manger, cuisine et puits, où dort Manchettes.",
+      "ref": [
+        "EDOC 123 l.25"
+      ]
+    },
+    {
+      "id": "lieu16",
+      "texte": "Château, 4 : les oubliettes (six cellules, table des gardes, fosse grillée du happeur).",
+      "ref": [
+        "EDOC 120 l.9",
+        "EDOC 123 l.44",
+        "EDOC 123 l.61"
+      ]
+    },
+    {
+      "id": "lieu17",
+      "texte": "Château, 5 : les escaliers à tapis rouges.",
+      "ref": [
+        "EDOC 123 l.65"
+      ]
+    },
+    {
+      "id": "lieu18",
+      "texte": "Château, 6 : les dortoirs (baraquements de six lits).",
+      "ref": [
+        "EDOC 123 l.69"
+      ]
+    },
+    {
+      "id": "lieu19",
+      "texte": "Château, 7 : la grande salle (longue table, lustres, piliers, galerie).",
+      "ref": [
+        "EDOC 123 l.73"
+      ]
+    },
+    {
+      "id": "lieu20",
+      "texte": "Château, 8 : les tourelles de guet.",
+      "ref": [
+        "EDOC 123 l.92"
+      ]
+    },
+    {
+      "id": "lieu21",
+      "texte": "Château, 9 : la tour des Flèches, son escalier en spirale et l'appartement d'Annalisa (coffre, puits à corde vers la grande salle).",
+      "ref": [
+        "EDOC 123 l.96",
+        "EDOC 123 l.98",
+        "EDOC 123 l.100"
+      ]
+    },
+    {
+      "id": "lieu22",
+      "texte": "Château, 10 : les remparts et leurs itinéraires de patrouille.",
+      "ref": [
+        "EDOC 123 l.108"
+      ]
+    }
+  ],
+  "textes": [
+    {
+      "id": "txt1",
+      "texte": "Premier avis placardé : titre « RECHERCHÉ ! » et prime de vingt couronnes pour la tête de la Flèche noire.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDOC 112 l.9",
+        "EDOC 112 l.11"
+      ]
+    },
+    {
+      "id": "txt2",
+      "texte": "Deuxième avis : recherche de héros pour un trésor caché, contacter Wolfgang Kellerman aux Lances croisées.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDOC 112 l.24"
+      ]
+    },
+    {
+      "id": "txt3",
+      "texte": "Comment les PJ découvrent les affiches (arbre, panneau, vent, ou messager mort avec les papiers fixés par une dague) et rumeurs d'insécurité sur la route.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 112 l.5",
+        "EDOC 111 l.5"
+      ]
+    },
+    {
+      "id": "txt4",
+      "texte": "Ce que l'on sait des Flèches Noires (Savoir (Empire)) et des terres du Comte, puis ce que le Ragot apprend sur leurs attaques.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 112 l.13",
+        "EDOC 112 l.26"
+      ]
+    },
+    {
+      "id": "txt5",
+      "texte": "La salle du bar à l'arrivée, le groupe d'hommes d'armes et la rumeur sur le « gentilhomme du dessus ».",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 113 l.7",
+        "EDOC 113 l.9"
+      ]
+    },
+    {
+      "id": "txt6",
+      "texte": "Réponse du personnel quand on demande Kellerman.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDOC 114 l.5"
+      ]
+    },
+    {
+      "id": "txt7",
+      "texte": "« Ouais ? » : Lauengram à la porte, épée à la main.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDOC 114 l.5"
+      ]
+    },
+    {
+      "id": "txt8",
+      "texte": "La chambre de Kellerman et ses trois occupants.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 114 l.7"
+      ]
+    },
+    {
+      "id": "txt9",
+      "texte": "Discours de Kellerman : faire entrer les PJ, se présenter, exiger le secret.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDOC 114 l.7",
+        "EDOC 114 l.9"
+      ]
+    },
+    {
+      "id": "txt10",
+      "texte": "Kellerman expose le travail : la Flamme bleue et la paie.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDOC 114 l.11"
+      ]
+    },
+    {
+      "id": "txt11",
+      "texte": "Kellerman raconte Otto Kessler, Bruno, Annalisa et son passé de chef de bande.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDOC 114 l.14",
+        "EDOC 114 l.16",
+        "EDOC 114 l.18"
+      ]
+    },
+    {
+      "id": "txt12",
+      "texte": "Kellerman décrit le château, le passage du chêne creux, la route, et offre la chambre.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDOC 114 l.20",
+        "EDOC 114 l.22"
+      ]
+    },
+    {
+      "id": "txt13",
+      "texte": "Portraits de Lauengram, Kellerman et Bruno.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 115 l.7",
+        "EDOC 115 l.25",
+        "EDOC 115 l.29"
+      ]
+    },
+    {
+      "id": "txt14",
+      "texte": "Manies nocturnes de Lauengram avant l'attentat (rôder, regarder, glousser), au choix.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 115 l.7"
+      ]
+    },
+    {
+      "id": "txt15",
+      "texte": "L'homme d'armes convie les PJ à la chambre du Comte.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDOC 116 l.17"
+      ]
+    },
+    {
+      "id": "txt16",
+      "texte": "Le Comte se présente, incognito.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDOC 116 l.19"
+      ]
+    },
+    {
+      "id": "txt17",
+      "texte": "Le Comte offre la prime majorée, lance le plateau d'argent et exige la tête.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDOC 116 l.21"
+      ]
+    },
+    {
+      "id": "txt18",
+      "texte": "Rappel de la prime aux PJ quand ils découvrent qu'Annalisa ne sait rien.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDOC 116 l.13"
+      ]
+    },
+    {
+      "id": "txt19",
+      "texte": "Portrait du Comte (moustache, rapière, menaces onctueuses) et de ses gros bras.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 117 l.7",
+        "EDOC 117 l.9",
+        "EDOC 117 l.13"
+      ]
+    },
+    {
+      "id": "txt20",
+      "texte": "Cri de Lauengram en lâchant la bombe : « Ha ha, mes amis, votre heure est venue ! »",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDOC 118 l.5"
+      ]
+    },
+    {
+      "id": "txt21",
+      "texte": "La bombe : départ de Lauengram, réveil, pièce noire et lueur rouge de la mèche, puis suites de l'explosion (décombres, enseigne, dégâts).",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 118 l.5",
+        "EDOC 118 l.9",
+        "EDOC 118 l.11",
+        "EDOC 118 l.13"
+      ]
+    },
+    {
+      "id": "txt22",
+      "texte": "La poursuite en forêt, le gouffre, le vieux pont et sa destruction par la bombe de Lauengram.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 119 l.7",
+        "EDOC 119 l.9",
+        "EDOC 119 l.14"
+      ]
+    },
+    {
+      "id": "txt23",
+      "texte": "Embuscade et capture dans les oubliettes.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 120 l.7",
+        "EDOC 120 l.9"
+      ]
+    },
+    {
+      "id": "txt24",
+      "texte": "Manchettes abuse les gardes (la Flèche noire veut leur parler) et fait évader les PJ.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDOC 120 l.9"
+      ]
+    },
+    {
+      "id": "txt25",
+      "texte": "Annalisa capturée avoue ignorer l'emplacement : son père lui disait d'utiliser sa tête.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDOC 120 l.11",
+        "EDOC 116 l.5"
+      ]
+    },
+    {
+      "id": "txt26",
+      "texte": "Les Flèches Noires abandonnent la poursuite près de l'auberge.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 121 l.5"
+      ]
+    },
+    {
+      "id": "txt27",
+      "texte": "Au retour, le Comte fait attendre les PJ, inspecte la tête (rasage, tatouage), les paie et les renvoie.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDOC 122 l.7"
+      ]
+    },
+    {
+      "id": "txt28",
+      "texte": "Découverte du cadavre de Kellerman, arrivée du Comte et de ses gros bras.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 122 l.7"
+      ]
+    },
+    {
+      "id": "txt29",
+      "texte": "Le Comte accuse les PJ du meurtre.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDOC 122 l.7"
+      ]
+    },
+    {
+      "id": "txt30",
+      "texte": "Commentaire théâtral du Comte sortant de l'ombre quand les PJ découvrent la gemme.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDOC 122 l.10"
+      ]
+    },
+    {
+      "id": "txt31",
+      "texte": "La clairière, le chêne creux, les murs, portes et chandeliers du château.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 123 l.5",
+        "EDOC 123 l.7",
+        "EDOC 123 l.9"
+      ]
+    },
+    {
+      "id": "txt32",
+      "texte": "Descriptions de la guérite, des écuries et du coin cuisine.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 123 l.17",
+        "EDOC 123 l.21",
+        "EDOC 123 l.25"
+      ]
+    },
+    {
+      "id": "txt33",
+      "texte": "Portrait de Manchettes.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 123 l.29"
+      ]
+    },
+    {
+      "id": "txt34",
+      "texte": "Les oubliettes, la fosse et le happeur carnivore.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 123 l.44",
+        "EDOC 123 l.61",
+        "EDOC 123 l.77",
+        "EDOC 123 l.79"
+      ]
+    },
+    {
+      "id": "txt35",
+      "texte": "Les escaliers, les dortoirs, la grande salle, les tourelles, la tour des Flèches et les remparts.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 123 l.65",
+        "EDOC 123 l.69",
+        "EDOC 123 l.73",
+        "EDOC 123 l.92",
+        "EDOC 123 l.96",
+        "EDOC 123 l.98",
+        "EDOC 123 l.100",
+        "EDOC 123 l.108"
+      ]
+    },
+    {
+      "id": "txt36",
+      "texte": "Portrait d'Annalisa.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 123 l.104"
+      ]
+    },
+    {
+      "id": "txt37",
+      "texte": "Épilogue si les PJ gardent la Flamme bleue : poursuite par les hommes du Comte, difficulté de la revente.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 124 l.28"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "test1",
+      "texte": "Se souvenir que les Flèches Noires sont des hors-la-loi actifs depuis quelques années, nommés d'après leurs flèches noires, et que « La Flèche Noire » est leur chef. Au-delà d'un succès marginal (tout succès pour un noble), le Personnage se rappelle aussi que les terres du comte sont assez loin de leur zone de prédation.",
+      "competence": "Savoir (Empire)",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "EDOC 112 l.13"
+      ]
+    },
+    {
+      "id": "test2",
+      "texte": "Quelques Tests réussis apprennent que les attaques des Flèches Noires sont plus actives dans cette région qu'ailleurs.",
+      "competence": "Ragot",
+      "difficulte": "non précisée (« Quelques Tests de Ragot réussis »)",
+      "ref": [
+        "EDOC 112 l.26"
+      ]
+    },
+    {
+      "id": "test3",
+      "texte": "Chaque Personnage endormi peut être réveillé par le cri de Lauengram avant l'explosion.",
+      "competence": "Perception (Ouïe)",
+      "difficulte": "Facile (+40)",
+      "ref": [
+        "EDOC 118 l.7"
+      ]
+    },
+    {
+      "id": "test4",
+      "texte": "Jet de Lauengram pour placer la bombe. En cas d'échec, Tableau de dispersion normale (WFJDR p.163) ; si la bombe traverserait un mur, elle reste dans la cheminée.",
+      "competence": "CT (Lauengram)",
+      "difficulte": "non précisée",
+      "ref": [
+        "EDOC 118 l.7"
+      ]
+    },
+    {
+      "id": "test5",
+      "texte": "Atteindre la bombe avant qu'elle n'explose (1 Round après son arrivée) ; +20 si le Personnage n'était pas endormi.",
+      "competence": "Athlétisme",
+      "difficulte": "Intermédiaire (+0) (+20 si le Personnage n'était pas endormi)",
+      "ref": [
+        "EDOC 118 l.9",
+        "EDOC 118 l.7"
+      ]
+    },
+    {
+      "id": "test6",
+      "texte": "Extraire la mèche de la bombe, une fois celle-ci atteinte.",
+      "competence": "Dextérité ou Projectiles (Explosifs)",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "EDOC 118 l.9"
+      ]
+    },
+    {
+      "id": "test7",
+      "texte": "Courir dans les bois sur la route du château.",
+      "competence": "Athlétisme",
+      "difficulte": "non précisée",
+      "ref": [
+        "EDOC 119 l.7"
+      ]
+    },
+    {
+      "id": "test8",
+      "texte": "S'en sortir à temps quand le pont de pierre commence à s'effondrer (1 Round) ; traverser à toute vitesse le permet aussi.",
+      "competence": "Agilité",
+      "difficulte": "non précisée",
+      "ref": [
+        "EDOC 119 l.9"
+      ]
+    },
+    {
+      "id": "test9",
+      "texte": "Sauter le gouffre à cheval ; un échec fait tomber dans la rivière.",
+      "competence": "Chevaucher (Cheval)",
+      "difficulte": "Spectaculaire",
+      "ref": [
+        "EDOC 119 l.11"
+      ]
+    },
+    {
+      "id": "test10",
+      "texte": "Ouvrir une porte standard verrouillée du château (BE 5, 12 B).",
+      "competence": "Crochetage",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDOC 123 l.7"
+      ]
+    },
+    {
+      "id": "test11",
+      "texte": "Ouvrir une porte renforcée, toujours verrouillée (BE 8, 22 B).",
+      "competence": "Crochetage",
+      "difficulte": "Complexe (-10)",
+      "ref": [
+        "EDOC 123 l.7"
+      ]
+    },
+    {
+      "id": "test12",
+      "texte": "Plier les barreaux d'une cellule des oubliettes.",
+      "competence": "Force",
+      "difficulte": "Très Difficile (-30)",
+      "ref": [
+        "EDOC 123 l.44"
+      ]
+    },
+    {
+      "id": "test13",
+      "texte": "Crocheter la serrure d'une cellule des oubliettes.",
+      "competence": "Crochetage",
+      "difficulte": "Complexe (-10)",
+      "ref": [
+        "EDOC 123 l.44"
+      ]
+    },
+    {
+      "id": "test14",
+      "texte": "Tirer les tapis rouges des escaliers pour faire trébucher les ennemis, avec -10 supplémentaire par personne sur le tapis.",
+      "competence": "Force",
+      "difficulte": "Complexe (-10), -10 par personne sur le tapis",
+      "ref": [
+        "EDOC 123 l.65"
+      ]
+    },
+    {
+      "id": "test15",
+      "texte": "Ceux qui sont sur le tapis tiré doivent résister, sinon ils sont projetés au sol (États Sonné et À Terre).",
+      "competence": "Athlétisme",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDOC 123 l.65"
+      ]
+    },
+    {
+      "id": "test16",
+      "texte": "Effondrement du pont de pierre : il supporte trois personnes à pied ; à chaque passage d'un poids plus lourd (un cheval et son cavalier), il risque de s'effondrer, en 1 Round.",
+      "competence": "aucune (jet de chance)",
+      "difficulte": "50% de chances de s'effondrer",
+      "ref": [
+        "EDOC 119 l.9"
+      ]
+    },
+    {
+      "id": "test17",
+      "texte": "Lancer la bombe au loin (par une fenêtre, par exemple), une fois atteinte ; les incidents de tir sont ignorés.",
+      "competence": "non précisée (lancer normal)",
+      "difficulte": "non précisée (« se fait normalement »)",
+      "ref": [
+        "EDOC 118 l.9"
+      ]
+    },
+    {
+      "id": "test18",
+      "texte": "Tirs de projectiles en forêt : Couverture imparfaite à presque toute distance ; un Personnage peut à tout moment utiliser son Mouvement pour se cacher derrière un arbre et obtenir une Couverture totale.",
+      "competence": "tir de projectiles (toucher)",
+      "difficulte": "Couverture imparfaite (-10 au toucher) ; Couverture totale (-30 au toucher)",
+      "ref": [
+        "EDOC 119 l.7"
+      ]
+    }
+  ],
+  "rencontres": [
+    {
+      "id": "renc1",
+      "texte": "Sur la route de l'auberge, opposition facultative au choix du MJ : troupeau d'hommes-bêtes ou bande de gobelins, sans effectif. Pas de bandits humains.",
+      "ref": [
+        "EDOC 113 l.5"
+      ]
+    },
+    {
+      "id": "renc2",
+      "texte": "Bombe lancée par Lauengram dans la cheminée de la chambre des Personnages (ou par une fenêtre, ou dans un plat couvert) ; Lauengram fuit en rappel puis à cheval.",
+      "ref": [
+        "EDOC 118 l.5",
+        "EDOC 118 l.7"
+      ]
+    },
+    {
+      "id": "renc3",
+      "texte": "Kasper Lauengram, Bandit humain (Bronze 1), poseur de bombes : M4 CC27 CT35 F29 E30 I26 Ag29 Dex30 Int31 FM25 Soc31 B10 ; Bombe (2) +12, Épée +6, 1d10 bombes.",
+      "ref": [
+        "EDOC 115 l.9",
+        "EDOC 115 l.12",
+        "EDOC 115 l.16",
+        "EDOC 115 l.20"
+      ]
+    },
+    {
+      "id": "renc4",
+      "texte": "Wolfgang Kellerman, Chef de bande humain (Bronze 4), PNJ à profil : B17, Tromblon (20) +8, Coup-de-poing +6, Armure 1.",
+      "ref": [
+        "EDOC 115 l.34",
+        "EDOC 115 l.38"
+      ]
+    },
+    {
+      "id": "renc5",
+      "texte": "Bruno, Roi des bandits humain (Argent 2), PNJ à profil : B12, gourdin et dague +8, Armure 1.",
+      "ref": [
+        "EDOC 115 l.45",
+        "EDOC 115 l.49"
+      ]
+    },
+    {
+      "id": "renc6",
+      "texte": "Comte Amadeus von Drakensberg, Magnat humain (Or 5) : M4 CC49 ... B9 ; Rapière et Main gauche +7.",
+      "ref": [
+        "EDOC 116 l.43",
+        "EDOC 116 l.47"
+      ]
+    },
+    {
+      "id": "renc7",
+      "texte": "Entrevue dans la chambre du Comte : quatre hommes d'armes postés près des murs.",
+      "ref": [
+        "EDOC 116 l.19"
+      ]
+    },
+    {
+      "id": "renc8",
+      "texte": "Porte-lances du Comte : une douzaine toujours à portée. Profil « Gardes du corps à gogo », Sentinelle humaine (Argent 1) : B12, lance courte et bouclier +7, Armure 3, Coude-à-coude.",
+      "ref": [
+        "EDOC 117 l.13",
+        "EDOC 117 l.28",
+        "EDOC 117 l.32"
+      ]
+    },
+    {
+      "id": "renc9",
+      "texte": "Poursuite de Lauengram : s'il est en alerte (bombe non explosée), il lance d'autres bombes sur les poursuivants ; poursuivi, il galope sur le pont et y lâche une bombe qui le détruit sauf dysfonctionnement.",
+      "ref": [
+        "EDOC 119 l.5",
+        "EDOC 119 l.14"
+      ]
+    },
+    {
+      "id": "renc10",
+      "texte": "Flèches Noires, Hors-la-loi (Bronze 2) : M4 CC35 CT40 F35 E35 I30 B12 ; Arc +6 (60), Hache +7, Armure 1, Frappe assommante. Plus nombreux que les PJ, ils cherchent à assommer et capturer.",
+      "ref": [
+        "EDOC 123 l.51",
+        "EDOC 123 l.55",
+        "EDOC 123 l.13"
+      ]
+    },
+    {
+      "id": "renc11",
+      "texte": "Embuscade des Flèches Noires dans les oubliettes si Lauengram est arrivé avant les PJ (effectif non précisé).",
+      "ref": [
+        "EDOC 120 l.7"
+      ]
+    },
+    {
+      "id": "renc12",
+      "texte": "Guérite : deux salles de garde avec deux gardes chacune ; meurtrière au-dessus des portes et 1d10 produits incendiaires.",
+      "ref": [
+        "EDOC 123 l.17"
+      ]
+    },
+    {
+      "id": "renc13",
+      "texte": "Oubliettes, PJ captifs : deux gardes à une table devant les cellules.",
+      "ref": [
+        "EDOC 123 l.44",
+        "EDOC 123 l.73"
+      ]
+    },
+    {
+      "id": "renc14",
+      "texte": "Happeur carnivore affamé dans une fosse à grille (qui couvre le tunnel secret) : M7 CC33 F40 E50 B32 ; Griffes +4, Morsure +9, Attaque caudale +5, Armure 2 (tête et corps), Endurant 3, À sang-froid, Affamé, Taille (Grande).",
+      "ref": [
+        "EDOC 123 l.61",
+        "EDOC 123 l.85",
+        "EDOC 123 l.87"
+      ]
+    },
+    {
+      "id": "renc15",
+      "texte": "Dortoirs : une douzaine de hors-la-loi endormis, armes à portée de main, répartis entre des baraquements de six lits.",
+      "ref": [
+        "EDOC 123 l.69"
+      ]
+    },
+    {
+      "id": "renc16",
+      "texte": "Grande salle : généralement 12 hors-la-loi au repos à boire, dont deux peuvent être affectés à la garde des captifs.",
+      "ref": [
+        "EDOC 123 l.73"
+      ]
+    },
+    {
+      "id": "renc17",
+      "texte": "Tourelles de guet : archers en cas d'attaque ; les quatre tours supérieures ont chacune une sentinelle en permanence.",
+      "ref": [
+        "EDOC 123 l.92"
+      ]
+    },
+    {
+      "id": "renc18",
+      "texte": "Tour des Flèches : deux gardes au bas de l'escalier en spirale (-10 CC au droitier contre plus haut que lui, et au gaucher qui combat en descendant).",
+      "ref": [
+        "EDOC 123 l.96"
+      ]
+    },
+    {
+      "id": "renc19",
+      "texte": "Remparts : un seul hors-la-loi par zone de patrouille indiquée ; circuit d'un tour et un round.",
+      "ref": [
+        "EDOC 123 l.108"
+      ]
+    },
+    {
+      "id": "renc20",
+      "texte": "Annalisa Kessler, la Flèche Noire, Chef de bande (Bronze 4) : M4 CC49 CT58 F45 E46 B15 ; Arc +7 (60), Épée +8, Armure 1.",
+      "ref": [
+        "EDOC 124 l.18",
+        "EDOC 124 l.22"
+      ]
+    },
+    {
+      "id": "renc21",
+      "texte": "Au départ du château, les Flèches Noires poursuivent les PJ si nécessaire et abandonnent à quelques kilomètres de l'auberge.",
+      "ref": [
+        "EDOC 121 l.5"
+      ]
+    },
+    {
+      "id": "renc22",
+      "texte": "À l'auberge, le Comte et ses gros bras surgissent près du cadavre de Kellerman et accusent les PJ, ou apparaissent quand les PJ découvrent la gemme pour leur compte.",
+      "ref": [
+        "EDOC 122 l.7",
+        "EDOC 122 l.10"
+      ]
+    },
+    {
+      "id": "renc23",
+      "texte": "Les hommes du Comte poursuivent les PJ qui veulent garder la Flamme bleue, au premier signe de trahison (effectif non précisé).",
+      "ref": [
+        "EDOC 124 l.28"
+      ]
+    }
+  ],
+  "recompenses": [
+    {
+      "id": "rec1",
+      "texte": "PX : en plus des récompenses habituelles (interprétation, brillantes idées), 20 points à tout Personnage empêchant la bombe d'exploser.",
+      "ref": [
+        "EDOC 124 l.5",
+        "EDOC 124 l.7"
+      ]
+    },
+    {
+      "id": "rec2",
+      "texte": "PX : 20 points à chaque Personnage qui empêche Lauengram d'atteindre le château.",
+      "ref": [
+        "EDOC 124 l.8"
+      ]
+    },
+    {
+      "id": "rec3",
+      "texte": "PX : 40 points chacun pour la capture d'Annalisa vivante.",
+      "ref": [
+        "EDOC 124 l.9"
+      ]
+    },
+    {
+      "id": "rec4",
+      "texte": "PX : 20 points chacun pour découvrir l'emplacement de la Flamme bleue.",
+      "ref": [
+        "EDOC 124 l.10"
+      ]
+    },
+    {
+      "id": "rec5",
+      "texte": "PX : 20 points chacun pour obtenir la prime du Comte.",
+      "ref": [
+        "EDOC 124 l.11"
+      ]
+    },
+    {
+      "id": "rec6",
+      "texte": "PX : si les Personnages sont capturés par les Flèches Noires et doivent être libérés, somme réduite d'environ un quart.",
+      "ref": [
+        "EDOC 124 l.12"
+      ]
+    },
+    {
+      "id": "rec7",
+      "texte": "Avis de recherche : vingt couronnes pour la tête de la Flèche noire.",
+      "ref": [
+        "EDOC 112 l.11"
+      ]
+    },
+    {
+      "id": "rec8",
+      "texte": "Kellerman promet 20 couronnes chacun pour la récupération de la Flamme bleue, plus une chambre pour la nuit.",
+      "ref": [
+        "EDOC 114 l.11",
+        "EDOC 114 l.22"
+      ]
+    },
+    {
+      "id": "rec9",
+      "texte": "Le Comte porte la prime à 25 couronnes pour la tête de la Flèche Noire ; il paie au retour si la tête porte des indications tatouées.",
+      "ref": [
+        "EDOC 116 l.21",
+        "EDOC 122 l.7"
+      ]
+    },
+    {
+      "id": "rec10",
+      "texte": "Plateau d'argent massif remis par le Comte : 2 couronnes, encombrement 1.",
+      "ref": [
+        "EDOC 116 l.37"
+      ]
+    },
+    {
+      "id": "rec11",
+      "texte": "Coffre verrouillé dans l'appartement d'Annalisa : pièces et bijoux pour 15 couronnes d'or.",
+      "ref": [
+        "EDOC 123 l.98"
+      ]
+    },
+    {
+      "id": "rec12",
+      "texte": "Flamme bleue gardée par les PJ : environ 50 couronnes d'or par survivant, dont probablement pas plus d'un tiers obtenu ; objet connu et volé, à revendre à un receleur.",
+      "ref": [
+        "EDOC 124 l.28"
+      ]
+    },
+    {
+      "id": "rec13",
+      "texte": "Ressources du château : 10 jours de rations, 2d10 couteaux (dont 1d10 équivalents poignards), 1d10 fendoirs ; dans les écuries, normalement quatre chevaux de selle chacune et de la sellerie.",
+      "ref": [
+        "EDOC 123 l.25",
+        "EDOC 123 l.21"
+      ]
+    },
+    {
+      "id": "rec14",
+      "texte": "Relation possible : Annalisa pourrait tomber amoureuse d'un PJ.",
+      "ref": [
+        "EDOC 123 l.104"
+      ]
+    },
+    {
+      "id": "rec15",
+      "texte": "Possessions des adversaires : Comte 200 couronnes d'or, rapière et vêtements de qualité ; Kellerman 17 pistoles d'argent et tromblon (derrière le bar) ; Bruno 4 pistoles et 19 sous ; Lauengram 1d10 bombes et 2d10 sous ; garde du Comte 1d10 pistoles ; Flèche Noire arc, 2d10 flèches noires et 2d10 sous ; Annalisa arc, 20 flèches noires, épée et 8d10 sous.",
+      "ref": [
+        "EDOC 116 l.51",
+        "EDOC 115 l.40",
+        "EDOC 115 l.53",
+        "EDOC 115 l.20",
+        "EDOC 117 l.36",
+        "EDOC 123 l.59",
+        "EDOC 124 l.26"
+      ]
+    },
+    {
+      "id": "rec16",
+      "texte": "Dans la salle du treuil de la guérite, 1d10 produits incendiaires prêts à l'emploi.",
+      "ref": [
+        "EDOC 123 l.17"
+      ]
+    }
+  ],
+  "etats": [
+    {
+      "id": "etat1",
+      "texte": "Rumeurs d'insécurité croissante sur les routes de l'Empire, renvoyées à L'Ennemi dans l'Ombre, page 15.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "EDOC 111 l.5"
+      ]
+    },
+    {
+      "id": "etat2",
+      "texte": "Si les Personnages ont joué tout ou partie de Nuits Agitées & Dures Journées, le pickpocket de l'auberge peut être Glimbrin Drol'detype, sur la piste d'un vol de joyau.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "EDOC 113 l.7"
+      ]
+    },
+    {
+      "id": "etat3",
+      "texte": "Les PJ acceptent ou non le travail de Kellerman, qui exige le secret et leur révèle le passage secret par le chêne creux.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDOC 114 l.9",
+        "EDOC 114 l.14",
+        "EDOC 114 l.22"
+      ]
+    },
+    {
+      "id": "etat4",
+      "texte": "Les PJ acceptent ou non de voir le Comte et sa prime sur la tête de la Flèche Noire.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDOC 116 l.17",
+        "EDOC 116 l.21"
+      ]
+    },
+    {
+      "id": "etat5",
+      "texte": "Variante de montage au choix : Lauengram innocent, Kellerman chasseur de primes ou engagé par la famille d'Annalisa (ni Flamme bleue ni tatouage), Comte au mobile différent.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDOC 116 l.27",
+        "EDOC 116 l.29",
+        "EDOC 116 l.31"
+      ]
+    },
+    {
+      "id": "etat6",
+      "texte": "Sort de la bombe : désamorcée, jetée ou explosée ; après explosion, chambre saccagée, équipement éventuellement détruit, dégâts à payer si les PJ reviennent.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDOC 118 l.9",
+        "EDOC 118 l.13"
+      ]
+    },
+    {
+      "id": "etat7",
+      "texte": "Les PJ identifient ou non Lauengram comme le poseur de bombe (ils évitent alors le passage).",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDOC 119 l.5",
+        "EDOC 120 l.7"
+      ]
+    },
+    {
+      "id": "etat8",
+      "texte": "Lauengram en alerte si la bombe n'a pas explosé.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDOC 119 l.5"
+      ]
+    },
+    {
+      "id": "etat9",
+      "texte": "Pont du gouffre détruit (par le poids ou par la bombe de Lauengram).",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDOC 119 l.9",
+        "EDOC 119 l.14"
+      ]
+    },
+    {
+      "id": "etat10",
+      "texte": "Lauengram a atteint le château avant les PJ : Flèches Noires averties du passage secret, embuscade dans les oubliettes.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDOC 120 l.7",
+        "EDOC 124 l.8"
+      ]
+    },
+    {
+      "id": "etat11",
+      "texte": "PJ capturés et jetés aux cachots, puis évadés (au besoin grâce à Manchettes) ; l'alarme est donnée ensuite.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDOC 120 l.9",
+        "EDOC 124 l.12"
+      ]
+    },
+    {
+      "id": "etat12",
+      "texte": "Annalisa capturée vivante ou non ; elle ignore où est la Flamme bleue et fait inspecter son cuir chevelu sans le montrer aux PJ.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDOC 120 l.11",
+        "EDOC 124 l.9"
+      ]
+    },
+    {
+      "id": "etat13",
+      "texte": "Fin au retour : tête apportée au Comte et, si elle porte des indications tatouées, PJ payés et renvoyés.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDOC 122 l.7"
+      ]
+    },
+    {
+      "id": "etat14",
+      "texte": "Kellerman tué par Bruno sur ordre du Comte pendant l'absence des PJ, qui en sont accusés s'ils vont dans sa chambre.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDOC 122 l.5",
+        "EDOC 122 l.7"
+      ]
+    },
+    {
+      "id": "etat15",
+      "texte": "Emplacement de la Flamme bleue découvert ou non, et PJ la cherchant pour leur compte (trahison : hommes du Comte sur leurs traces) ; l'emplacement est alors fixé par le MJ (l'intrigue de base la dit cachée dans la cave des Lances croisées).",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDOC 124 l.10",
+        "EDOC 124 l.28",
+        "EDOC 122 l.10",
+        "EDOC 116 l.9"
+      ]
+    }
+  ],
+  "dureeEtDifficulte": [
+    {
+      "id": "dur1",
+      "texte": "Jouable à n'importe quel moment d'un long voyage routier : interlude de quelques jours dans une auberge, ou action entière en une seule nuit mouvementée. Hors campagne, sur toute longue route forestière de l'Empire.",
+      "ref": [
+        "EDOC 110 l.5",
+        "EDOC 110 l.7"
+      ]
+    },
+    {
+      "id": "dur2",
+      "texte": "Pour meubler un jour ou deux de libre, par exemple le temps de réparer une diligence.",
+      "ref": [
+        "EDOC 112 l.15"
+      ]
+    },
+    {
+      "id": "dur3",
+      "texte": "Danger annoncé par l'avis de Kellerman (affiche dans la fiction) : « Un peu de danger, beaucoup de récompenses ».",
+      "ref": [
+        "EDOC 112 l.24"
+      ]
+    },
+    {
+      "id": "dur4",
+      "texte": "Distances et délais : château à environ 55 km au nord de l'auberge ; gouffre à 48 km ; contournement d'environ 10 km supplémentaires ; Lauengram part deux heures avant le lever du soleil.",
+      "ref": [
+        "EDOC 114 l.22",
+        "EDOC 119 l.7",
+        "EDOC 119 l.14",
+        "EDOC 117 l.21"
+      ]
+    },
+    {
+      "id": "dur5",
+      "texte": "Létalité de la bombe amortie par le Destin : un Point de Destin permet d'en réchapper indemne ; si tous les Personnages dans le rayon en dépensent, elle n'explose pas.",
+      "ref": [
+        "EDOC 118 l.11"
+      ]
+    },
+    {
+      "id": "dur6",
+      "texte": "La capture n'est pas une impasse : le cuisinier Manchettes libère un groupe coincé dans les cachots.",
+      "ref": [
+        "EDOC 120 l.9"
+      ]
+    },
+    {
+      "id": "dur7",
+      "texte": "Chronologie de la nuit : arrivée probable à l'auberge dans la soirée, convocation du Comte une heure environ après l'entretien avec Kellerman, bombe très tôt le lendemain matin.",
+      "ref": [
+        "EDOC 113 l.5",
+        "EDOC 116 l.17",
+        "EDOC 118 l.5"
+      ]
+    },
+    {
+      "id": "dur8",
+      "texte": "Rapport de force : le Comte a toujours une douzaine de gros bras à portée, qui ont traditionnellement l'avantage du nombre, mais que le livre espère voir abattus par les héros.",
+      "ref": [
+        "EDOC 117 l.13"
+      ]
+    }
+  ],
+  "matiereCompagnons": []
+}

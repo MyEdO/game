@@ -91,6 +91,10 @@ export function tomber(): void {
 export const unPas = () => aller(get().partyPos.x, get().partyPos.y);
 /** Ferme la page ouverte, et celles que sa fin ouvre. */
 export const ferme = () => { for (let i = 0; i < 6 && get().dialogue; i++) repondre('fin'); };
+/** La dernière réponse de la page ouverte. */
+export const derniere = () => repondre(offertes().slice(-1)[0]);
+/** Les pages ouvertes se referment, chacune par sa dernière réponse. */
+export const lire = () => { for (let i = 0; i < 16 && get().dialogue; i++) derniere(); };
 /** Le groupe contre `id`, sur la première case libre qui le touche ; les pages que le chemin ouvre se referment. */
 export function contre(id: string): void {
   const { x, y } = garanti(entite(id), id, 'entité').pos, autour = [[0, 1], [1, 0], [-1, 0], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1], [-2, 0], [2, 0], [0, 2]];

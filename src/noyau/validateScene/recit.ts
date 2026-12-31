@@ -47,13 +47,12 @@ export function validerLaMusique({ s, signaler }: SceneValidee): void {
     if (typeof id === 'string' && !allMusicDefs().some((d) => d.id === id)) signaler('warn', 'scene', undefined, `Musique (${moment === 'ambient' ? 'ambiance' : 'combat'}) inconnue au registre « ${id} »`);
 }
 
-/** Valide un effet, et inscrit à `ouverts` le dialogue qu'il ouvre dans la scène. */
+/** Valide un effet, et inscrit à `ouverts` les dialogues qu'il ouvre dans la scène. */
 function validerLEffet({ p, refs, signaler }: SceneValidee, effet: Effect, refId: string, scope: Portee, ouverts: Set<string>): void {
   const handler = EFFECT_HANDLERS[effet.type] as EffectHandler;
   for (const faute of handler.refs?.(effet, refs) ?? []) signaler(faute.level, scope, refId, faute.message);
   for (const message of new Set(refusDesFigurants(effet, p.cat))) signaler('error', scope, refId, message);
-  const ouvert = handler.ouvreDialogue?.(effet);
-  if (ouvert) ouverts.add(ouvert);
+  for (const ouvert of handler.ouvreDialogues?.(effet) ?? []) ouverts.add(ouvert);
 }
 
 /** Les effets qui ouvrent un contexte de la scène, et ceux qui la quittent. */
