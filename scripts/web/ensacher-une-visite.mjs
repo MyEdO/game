@@ -91,11 +91,8 @@ function rangerLesFichiers(page, chemins, scenario) {
       return Math.hypot(...[['x', x], ['z', z]].map(([a, v]) => Math.max(Math.min(...axe(a)) - v, 0, v - Math.max(...axe(a)))))
     }
     const proches = dessins.map((d, i) => [d, loin(morceaux[i])]).sort((a, b) => a[1] - b[1]).map(([d]) => d)
-    for (const [part, groupe] of [['horizon', suite[0]], ['ebauche', suite[0]], ['detail', suite[1]], ['dedans', suite[1]]]) {
-      for (const d of proches) {
-        const chemin = `${dossier}dessins/${d[part]}`
-        if (reste.delete(chemin)) groupe.push(chemin)
-      }
+    for (const [parts, groupe] of [[['horizon'], suite[0]], [['ebauche'], suite[0]], [['detail', 'dedans'], suite[1]]]) {
+      for (const chemin of proches.flatMap((d) => parts.map((part) => `${dossier}dessins/${d[part]}`))) if (reste.delete(chemin)) groupe.push(chemin)
     }
     for (const chemin of chemins) {
       const decor = /^modeles\/decor--(.+)\.glb$/.exec(chemin)?.[1]
