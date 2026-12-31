@@ -43,7 +43,8 @@ import { trouveDans } from '../engine/milieux';
 import { effectifDesVoyageurs, type VoyageursDuTrajet } from './compagnies';
 import { jetSurfaced } from './sieges';
 import { aCoule } from './voyageEnMer/coque';
-import { metaDesVoyageurs, trajetDEtape, voyageursDuMeta } from './voyageursDuTrajet';
+import { metaDesVoyageurs, seuilDEtape, seuilPasse, trajetDEtape, voyageursDuMeta } from './voyageursDuTrajet';
+import { suffixeDEtape } from './etapesDuTrajet';
 import type { Combatant } from '../engine/types';
 
 /** Une table de rencontre de voyage. */
@@ -236,6 +237,26 @@ export function rencontresDuJour(get: Get, route: MapRoute, id: string): BuiltCa
   }
   const peril = perilDuJour(voyage, worldMap, route, catalogue);
   return deDuJour(peril, peril?.tables ?? [], id, catalogue);
+}
+
+/** Les rencontres du jour de descente sur `route`, `kmFin` km parcourus au soir : celle de chaque Étape qu'il ouvre, aux
+ *  tables que le profil de voyage de la route tire à chaque Étape, sinon celles du jour (`rencontresDuJour`). Note au
+ *  trajet les Étapes ouvertes. LDB 51 l.208 ; CRB 076 l.183 ; Lustria 83 l.108, l.131 */
+export function rencontresDeDescente(get: Get, set: Set, route: MapRoute, kmFin: number, id: string): BuiltCascadeStep[] {
+  const { catalogue, worldMap } = get();
+  const plan = get().travelPlan!;
+  if (!plan.etapes) return rencontresDuJour(get, route, id);
+  const profil = profilDeVoyageDeLaRoute(worldMap, route.id, catalogue);
+  const tables = tablesDEtape(profil.tablesDEtape ?? [], lieuDeLaRoute(route, catalogue, plan.mode), null, catalogue);
+  if (!tables.length) return rencontresDuJour(get, route, id);
+  const steps: BuiltCascadeStep[] = [];
+  let ouvertes = plan.etapesOuvertes ?? 0;
+  for (; ouvertes < plan.etapes && (ouvertes === 0 || seuilPasse(seuilDEtape(plan, ouvertes), kmFin)); ouvertes += 1) {
+    const rencontre = rencontreDeLEtape(get, 'groupe', profil, tables, `${id}${suffixeDEtape(ouvertes)}`);
+    if (rencontre) steps.push(rencontre);
+  }
+  set({ travelPlan: { ...plan, etapesOuvertes: ouvertes } });
+  return steps;
 }
 
 /** Le dé du jour `jour`, qui fait tirer l'une des `tables` à l'adresse `id` ; aucun sans lui. LDB 51 l.208 */

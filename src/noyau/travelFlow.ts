@@ -131,9 +131,10 @@ import { refuserGeste } from './refusVisible';
 import { isTravelDaylight, dawnMinute, minutesUntilNext, dayIndex, dureeEnJours, MINUTES_PER_DAY } from '../engine/clock';
 import { type Weather } from '../engine/travelStages';
 import { type StagePosting } from '../engine/activities';
+import { etapesDuTrajet, suffixeDEtape } from './etapesDuTrajet';
 import {
-  buildExposureSteps, buildStageSteps, etapeDeLEpreuve, dispenseParLePleinAir, epreuvesDeFaimDeLEtape, etapesDuTrajet, groupeAuxAguets,
-  suffixeDEtape, type StageContext,
+  buildExposureSteps, buildStageSteps, etapeDeLEpreuve, dispenseParLePleinAir, epreuvesDeFaimDeLEtape, groupeAuxAguets,
+  type StageContext,
 } from './travelPostes';
 import { rangerLesEvenements } from './evenementDuJour';
 import { jouerLaJournee, lireEnTable, pushStep, purposeDeLaCascadeEnCours } from './cascade';
