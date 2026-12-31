@@ -38,16 +38,15 @@ export function setPosteSide(scene: Scene, entityId: string, side: FireArc | und
   return patchPoste0(scene, entityId, (p) => champ(p, 'side', side || undefined), cat);
 }
 
-/** Change l'engin du poste : référence catalogue, libellé et `engin` de l'entité, équipage conservé.
- *  L’engin est résolu dans son catalogue. */
+/** Change l'engin du poste, équipage conservé, et celui de l'entité, son libellé compris, quand elle EST cet engin (une coque
+ *  garde les siens). L’engin est résolu dans son catalogue. */
 export function setPosteEngine(scene: Scene, entityId: string, trappingId: string, cat: Catalogue = catalogueDuProcessus()): Scene {
   const t = entreeDe('siegeEngines', trappingId, cat);
   if (!t) return scene;
   const ent = scene.entities.find((e) => e.id === entityId && e.postes?.length);
   if (!ent) return scene;
   return editEntity(scene, entityId, {
-    label: t.label,
-    engin: { id: trappingId },
+    ...(ent.engin && { label: t.label, engin: { id: trappingId } }),
     postes: ent.postes!.map((p, i) => (i === 0 ? { ...p, engin: { id: trappingId } } : p)),
   }, cat);
 }

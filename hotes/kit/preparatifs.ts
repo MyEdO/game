@@ -28,7 +28,7 @@ const MOTS = { necessaire: 'Nécessaire', utile: 'Utile', postes: 'Qui fait quoi
 function preparatif(e: Entite, d: DessinsDeLHote): string {
   const achat = elementDe(e.elements, 'bouton', 'acheter');
   const etat = elementDe(e.elements, 'ligne', 'etat');
-  const fin = achat ? bouton(achat, d, 'petite') : e.ton === 'reussite' ? sousTitre({ texte: esc(etat?.texte ?? '') }) : plaque(esc(etat?.texte ?? ''), 'disabled', { fermee: true, taille: 'petite' });
+  const fin = achat ? bouton(achat, d, 'petite') : e.ton === 'reussite' ? sousTitre({ texte: esc(etat?.texte ?? '') }) : plaque(esc(etat?.texte ?? ''), 'disabled', { fermee: true, taille: 'petite', aLaLigne: true });
   return `<div class="preparatif" ${designe('entite', e.id, e.ton)}>${medaillon(d.icone(e.icone ?? ''), { taille: 'petit', inerte: true })}<div class="qui">${
     nom({ texte: esc(e.nom), taille: 'petit' })}${sousTitre({ texte: esc(elementDe(e.elements, 'ligne', 'usage')?.texte ?? '') })}</div><b class="compte">${esc(elementDe(e.elements, 'puce', 'compte')?.valeur ?? '')}</b><div class="achat">${fin}</div></div>`;
 }

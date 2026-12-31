@@ -41,7 +41,7 @@ const EN_PROPRE: Partial<Record<Bande, readonly string[]>> = {
   repurgateurs: ['fer-a-braise', 'marteau-des-sorcieres'],
   'clan-eshin': ['griffes-de-poing', 'lame-suintante', 'etoile-de-malepierre', 'pistolet-a-malepierre', 'poudre-et-balles-en-malepierre'],
   'morts-vivants': ['livre-des-morts'],
-  'peaux-vertes': ['boulet-et-chaine', 'champignons-de-folie'],
+  'peaux-vertes': ['boulet', 'champignons-de-folie'],
 };
 const AVEC_FORGE: readonly Bande[] = ['mercenaires-de-marienburg', 'soeurs-de-sigmar', 'repurgateurs', 'culte-des-possedes', 'clan-eshin', 'morts-vivants', 'peaux-vertes'];
 

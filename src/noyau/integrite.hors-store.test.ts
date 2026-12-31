@@ -206,7 +206,7 @@ describe('l’effondrement (LSS 38 l.102-106)', () => {
   });
 
   it('ne se risque pas lui-même, que ses victimes soient déjà À Terre ou tombent à 0 Blessure', () => {
-    const { banc, risquer, de } = ouvrir(10, mk('h', 1), mk('v', 9), mk('m', 5, { wounds: { ...blessuresDeBase(30), current: 3 } }));
+    const { banc, risquer, de } = ouvrir(10, mk('h', 1), mk('v', 9), mk('m', 5, { wounds: { ...blessuresDeBase(30), current: 3 } }), mk('e', 11, { camp: 'ennemis', aiControlled: true }));
     poserLEtat(de('v'), A_TERRE, 1, CAT, { source: { entite: { kind: 'regle', id: ORDINAIRE.id } } });
     draineCascade(banc.getState, 20);
     risquer('secousse', 100);

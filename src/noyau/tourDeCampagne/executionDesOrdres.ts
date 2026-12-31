@@ -288,7 +288,8 @@ export function* revelerEtPartir(get: Get, set: Set, ids: readonly IdDeCompagnie
 
 /** La compagnie `id`, ses sédentaires laissés, prend le passage et paie les péages du devis `devis`, et quitte son lieu par la marche `marche`,
  *  l'état de ses Étapes lu une fois partie : fait `depart` à l'origine `origine`. */
-export function prendreLaRoute(get: Get, set: Set, id: IdDeCompagnie, { passage, peages, etapes, plan }: DevisDeTrajet, marche: MarcheDuTour, origine: number): void {
+export function prendreLaRoute(get: Get, set: Set, id: IdDeCompagnie, devis: DevisDeTrajet, marche: MarcheDuTour, origine: number): void {
+  const { passage, peages } = devis;
   const { mode, arrivee, route } = marche;
   laisserLesSedentaires(get, set, { compagnie: id });
   prendreLePassage(get, set, { compagnie: id }, mode, passage);
@@ -298,7 +299,7 @@ export function prendreLaRoute(get: Get, set: Set, id: IdDeCompagnie, { passage,
   const designeLeMode = { id: mode, nom: travelModeLabels(catalogueDu(get()))[mode] };
   const { worldMap, tourDeCampagne } = get();
   const faitDuDepart = journaliser(get, { genre: 'depart', numero: tourDeCampagne!.numero, compagnie: designeLaCompagnie(get(), id), vers: designeLeLieu(worldMap, marche.vers.lieu), mode: designeLeMode, arrivee, origine });
-  const etat = etapes === undefined ? {} : etatInitialDEtape(get(), { compagnie: id }, route, etapes, garanti(plan, route, 'plan du trajet ordonné').days);
+  const etat = etatInitialDEtape(get(), { compagnie: id }, route, devis);
   avecLeTour(set, (tour) => ({ ...tour, trajets: { ...tour.trajets, [id]: { ...marche, faitDuDepart, diseasesAtStart: maladiesAuDepart(get(), { compagnie: id }), ...etat } } }));
 }
 

@@ -63,6 +63,13 @@
     "label": "Voyage terrestre",
     "modules": [
       "src/noyau/travelFlow.ts",
+      "src/noyau/etapesDuJour.ts",
+      "src/noyau/meteoPrevue.ts",
+      "src/noyau/travelPostes.ts",
+      "src/noyau/rolesDeMarche.ts",
+      "src/noyau/campDuTrajet.ts",
+      "src/noyau/finDuTrajet.ts",
+      "src/engine/postesDEtape.ts",
       "src/noyau/journeeEnSelle.ts",
       "src/engine/travel.ts",
       "src/engine/travelStages.ts",

@@ -23,12 +23,14 @@ import { activityById } from '../../engine/activities';
 import { issueDeLEtape } from '../combat/triggeredTest';
 import { echeanceTombee } from '../../engine/trauma';
 import { dayIndex } from '../../engine/clock';
+import { participantsDuJet } from '../rollSeam';
 import { payerLePrix, prixDeLEtape, porteursDeLaCotisation } from '../bourseFlow';
 import { jouerLesOpsDuMonde } from '../opsDuMonde';
+import { appliquerLaBeteCedee, BETE_CEDEE } from '../opsDuTrajet';
 import type { ContexteDuMonde } from '../opsDuMonde';
 import { refuserGeste } from '../refusVisible';
 import type { CibleDeVolontaires } from '../../engine/flowCore';
-import { EMPTY_FLOW, optionDOffice, reecrireFlow } from '../../engine/flowCore';
+import { avecLesParticipants, EMPTY_FLOW, optionDOffice, reecrireFlow } from '../../engine/flowCore';
 import type { TableStepDef } from '../cascade';
 import { touchActors } from '../combatOrParty';
 import { ecrireActeur, porteurParId } from '../monde/combatants';
@@ -70,7 +72,7 @@ import { ouvrirLaRecolte } from './appliquer';
 import { ouvrirLeTestDeChacun } from './testEtendu';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, MALADIE_DE_L_EAU, RECOLTE, CHASSE, 'operationsDe', 'operationsDuMondeDe', 'valeurLieeDe', 'possessionDe', 'effetDe', DE_DU_TEST_SOCIAL, 'choixDOp', 'chuteDe', CHUTE_RATTRAPEE, 'echeanceDe', 'choixDeFlux', 'testDeChacun', 'testOppose', 'volontaireDeFlux', MALADIE_DE_L_EQUIPAGE] as const;
+export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, MALADIE_DE_L_EAU, RECOLTE, CHASSE, 'operationsDe', 'operationsDuMondeDe', 'valeurLieeDe', 'possessionDe', 'effetDe', DE_DU_TEST_SOCIAL, 'choixDOp', 'chuteDe', CHUTE_RATTRAPEE, 'echeanceDe', 'choixDeFlux', 'testDeChacun', 'testOppose', 'volontaireDeFlux', MALADIE_DE_L_EQUIPAGE, BETE_CEDEE] as const;
 
 /** Les tables tirées du catalogue, sauf celles d'intermède, que `interlude/` déclare (`tablesDIntermedeDe`). */
 function tablesDeLOperation(cat: Catalogue): ReadonlyMap<string, TableStepDef> {
@@ -96,7 +98,7 @@ function tablesDeLOperation(cat: Catalogue): ReadonlyMap<string, TableStepDef> {
 }
 
 /** Les issues de Test étendu que ce module déclare (table `issuesDeTestEtendu`). */
-export const ISSUES_DE_TEST_ETENDU = ['opsDuPorteur', 'testDeChacun'] as const;
+export const ISSUES_DE_TEST_ETENDU = ['opsDuPorteur', 'suiteDuMeneur', 'testDeChacun'] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
@@ -104,6 +106,11 @@ export const TABLES = {
     /** Les ops de `extendedTest.reussite`, sur celui qui l'a mené. HEPG 47 l.59 */
     opsDuPorteur: (get, set, p, done) => {
       if (done) jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: String(p.outcome?.meta?.heroId), ops: p.outcome?.meta?.operationsDe as GameOp[] }], undefined, p.label));
+    },
+    /** La `reussite` d'un Test étendu en chemin, sous celui qui l'a mené. DSLF 114 l.33-75 */
+    suiteDuMeneur: (get, set, p, done) => {
+      const { onSuccess, flowPorteur } = p.outcome?.meta ?? {};
+      if (done && onSuccess) jouerFlowEntier(runFlow(get, set, onSuccess, p.label, { ...flowPorteur, heroId: p.meneur }));
     },
     /** Le héros suivant jette le sien ; au dernier, l'échec de l'un d'eux joue celui de l'op (`echec`), sur lui. LRC 093 l.61 */
     testDeChacun: (get, set, p, done) => {
@@ -165,6 +172,7 @@ export const TABLES = {
         ...(label !== undefined ? { label } : {}),
         ...(porteur !== undefined ? { porteur } : {}),
         ...(source !== undefined ? { source } : {}),
+        ...(step.meta?.issue !== undefined ? { issue: step.meta.issue } : {}),
         ...(cotisation ? { cotisation } : {}),
       };
       const reste = demandesDeDesDuMonde([o]).filter((d) => !des.has(d.cle));
@@ -237,7 +245,7 @@ export const TABLES = {
       return { applique: [] };
     },
     /** Verdict du Test que chaque héros fait (`ouvrirLeTestDeChacun`) : sa branche ; chacun pour soi, celle de
-     *  chaque héros, portée par lui sous l'issue de son jet, l'une après l'autre. La continuation est la
+     *  chaque héros, portée par lui sous l'issue de son jet, l'une après l'autre ; ou l'échec du premier qui échoue (`echecAuPremier`), porté par lui. La continuation est la
      *  suite confiée à l'étape. EDOC 054 l.48 ; Lustria 83 l.114-127 */
     testDeChacun: (get, set, step) => {
       const { meta } = step;
@@ -251,13 +259,17 @@ export const TABLES = {
         return { applique: [] };
       }
       if (!step.result) return;
-      jouerLaBranche(get, set, step.meta, issueDeLEtape(step, step.result, get().catalogue));
+      const premier = meta?.echecAuPremier && !step.result.success ? (step.participants ?? []).find((r) => r.result && !r.result.success) : undefined;
+      if (premier) jouerLaBranche(get, set, { ...meta, flowPorteur: { ...(meta?.flowPorteur?.source !== undefined ? { source: meta.flowPorteur.source } : {}), heroId: premier.id } }, issueDeLEtape(step, garanti(premier.result, step.id, 'jet du premier qui échoue'), get().catalogue, premier));
+      else jouerLaBranche(get, set, meta, issueDeLEtape(step, step.result, get().catalogue));
       return { applique: [] };
     },
-    /** Verdict du Test opposé hors combat (`ouvrirLeTestOppose`) : la branche, au DR net de l'opposition. LDB 12 l.160 */
+    /** Verdict du Test opposé hors combat (`ouvrirLeTestOppose`) : la branche, au DR net de l'opposition, cuite sur ses
+     *  participants (`avecLesParticipants`). LDB 12 l.160 */
     testOppose: (get, set, step) => {
       if (!step.result) return;
-      jouerLaBranche(get, set, step.meta, issueDeLEtape(step, step.result, get().catalogue));
+      const cuite = (flow?: Flow) => (flow ? avecLesParticipants(flow, participantsDuJet(step)) : undefined);
+      jouerLaBranche(get, set, { ...step.meta, onSuccess: cuite(step.meta?.onSuccess), onFail: cuite(step.meta?.onFail) }, issueDeLEtape(step, step.result, get().catalogue));
       return { applique: [] };
     },
     /** Réponse d'un votant à la question de `demanderLesVolontaires` : la dernière étape de la série joue la feuille
@@ -288,10 +300,11 @@ export const TABLES = {
       jouerFlowEntier(runFlow(get, set, branche ?? EMPTY_FLOW, meta.flowLabel, porteur, meta.issue));
       return { applique: [] };
     },
-    /** Contraction de l'équipage collectif (`appliquerALEquipage`) : le verdict de sa rangée. LDB 20 l.25 ; MDG 79 l.65 */
+    /** Contraction de l'équipage collectif (`contracterABord`) : le verdict de sa rangée. LDB 20 l.25 ; MDG 79 l.65 */
     [MALADIE_DE_L_EQUIPAGE]: (get, set, step) => ({
       applique: (step.participants ?? []).flatMap((row) => contracterABord(get, set, row, String(step.meta?.disease ?? ''), dayIndex(get().gameTime), { instant: !!step.meta?.instant })),
     }),
+    [BETE_CEDEE]: appliquerLaBeteCedee,
     /** Le choix de la récolte : une dose de l'herbe choisie (`giveTrapping`), puis le choix du reste ; « Terminer » perd
      *  le DR qui reste. MSRC 08 l.13 */
     [RECOLTE]: (get, set, step) => {

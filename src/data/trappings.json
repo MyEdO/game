@@ -4413,6 +4413,49 @@
     ]
   },
   {
+    "id": "sarbacane",
+    "type": "trappings",
+    "label": "Sarbacane",
+    "accord": "feminin",
+    "categorie": "distance",
+    "subType": {
+      "id": "sarbacane"
+    },
+    "enc": 1,
+    "availability": "exotique",
+    "reach": null,
+    "range": 20,
+    "localisation": null,
+    "pa": null,
+    "damage": {
+      "plusBF": false,
+      "flat": 0
+    },
+    "qualities": [
+      {
+        "id": "recharge",
+        "value": 1
+      }
+    ],
+    "price": {
+      "gold": 3,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "lustria",
+      "page": 163,
+      "note": "Lustria 67 l.152"
+    },
+    "shape": {
+      "id": "flechette"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "organicProjectile": true
+  },
+  {
     "id": "bolas",
     "type": "trappings",
     "label": "Bolas",
@@ -6256,6 +6299,37 @@
         }
       }
     ]
+  },
+  {
+    "id": "flechette-de-sarbacane",
+    "type": "trappings",
+    "label": "Fléchette de sarbacane",
+    "accord": "feminin",
+    "packSize": 12,
+    "categorie": "ammunition",
+    "subType": {
+      "id": "sarbacane"
+    },
+    "enc": 0,
+    "availability": "exotique",
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": {
+      "plusBF": false,
+      "flat": 1
+    },
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 10,
+      "brass": 0
+    },
+    "source": {
+      "book": "lustria",
+      "page": 163,
+      "note": "Lustria 67 l.158"
+    }
   },
   {
     "id": "balle-et-poudre",
@@ -14000,7 +14074,8 @@
       "book": "livre-de-base",
       "page": 56,
       "note": "LDB 08 l.362"
-    }
+    },
+    "specsSource": "lieuxDeLaCarte"
   },
   {
     "id": "lettre-de-recommandation",
@@ -27050,6 +27125,140 @@
     }
   },
   {
+    "id": "bombe-fumigene-dslf",
+    "type": "trappings",
+    "label": "Bombe fumigène",
+    "accord": "feminin",
+    "categorie": "distance",
+    "subType": {
+      "id": "explosifs"
+    },
+    "enc": 0,
+    "availability": "exotique",
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "reach": null,
+    "range": {
+      "bf": 1
+    },
+    "localisation": null,
+    "pa": null,
+    "damage": {
+      "aucun": true
+    },
+    "qualities": [
+      {
+        "id": "dangereuse"
+      }
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "030",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "smoke-bomb",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "38636a54bc0c31fb"
+        }
+      ]
+    },
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "pleinAir"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "zone",
+                  "shape": "disc",
+                  "radiusM": 5,
+                  "blocksLoS": true,
+                  "vueMaxM": 1,
+                  "passive": [
+                    {
+                      "op": "suffocate"
+                    }
+                  ],
+                  "durationRounds": {
+                    "dice": {
+                      "n": 2,
+                      "sides": 10
+                    }
+                  },
+                  "rendu": {
+                    "id": "souffle-de-fumee"
+                  },
+                  "vapeur": true
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "zone",
+                  "shape": "disc",
+                  "radiusM": 5,
+                  "blocksLoS": true,
+                  "vueMaxM": 1,
+                  "passive": [
+                    {
+                      "op": "suffocate"
+                    }
+                  ],
+                  "durationRounds": {
+                    "dice": {
+                      "n": 2,
+                      "sides": 10,
+                      "fois": 2
+                    }
+                  },
+                  "rendu": {
+                    "id": "souffle-de-fumee"
+                  },
+                  "vapeur": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 33,
+      "note": "DSLF 030 l.66-70, l.24 ; portée, Groupe et Atout : LDB 62"
+    },
+    "shape": {
+      "id": "bombe"
+    },
+    "rangement": {
+      "id": "ceinture_d"
+    },
+    "capabilities": {
+      "detruitAuLancer": true
+    }
+  },
+  {
     "id": "griffes-de-poing",
     "type": "trappings",
     "label": "Griffes de rat",
@@ -27287,69 +27496,52 @@
     "matiere": "metal",
     "typesDeDegats": [
       "contondant"
-    ]
-  },
-  {
-    "id": "boulet-et-chaine",
-    "type": "trappings",
-    "label": "Boulet et chaîne",
-    "accord": "masculin",
-    "hands": 2,
-    "categorie": "melee",
-    "subType": {
-      "id": "deux-mains"
-    },
-    "availability": null,
-    "price": null,
-    "reach": "Longue",
-    "localisation": null,
-    "pa": null,
-    "damage": {
-      "plusBF": true,
-      "flat": 6
-    },
-    "qualities": [
-      {
-        "id": "a-enroulement"
-      },
-      {
-        "id": "assommante"
-      },
-      {
-        "id": "devastatrice"
-      },
-      {
-        "id": "percutante"
-      }
     ],
-    "descRef": {
-      "book": "empire-en-ruine",
-      "ch": "079",
-      "parts": [
-        {
-          "kind": "blocs",
-          "sec": "boulet-et-chaine",
-          "secOcc": 1,
-          "b0": 0,
-          "b1": 0,
-          "sum": "af306843d4c083e0"
+    "variants": [
+      {
+        "when": {
+          "rule": "profils-empire-en-ruine",
+          "equals": true
+        },
+        "reach": "Longue",
+        "damage": {
+          "plusBF": true,
+          "flat": 6
+        },
+        "qualities": [
+          {
+            "id": "a-enroulement"
+          },
+          {
+            "id": "assommante"
+          },
+          {
+            "id": "devastatrice"
+          },
+          {
+            "id": "percutante"
+          }
+        ],
+        "descRef": {
+          "book": "empire-en-ruine",
+          "ch": "079",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "boulet-et-chaine",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "af306843d4c083e0"
+            }
+          ]
+        },
+        "source": {
+          "book": "empire-en-ruine",
+          "page": 143,
+          "note": "EER 079 l.307"
         }
-      ]
-    },
-    "source": {
-      "book": "empire-en-ruine",
-      "page": 143,
-      "note": "EER 079 l.307"
-    },
-    "shape": {
-      "id": "fleau"
-    },
-    "rangement": {
-      "id": "dos"
-    },
-    "matiere": "metal",
-    "typesDeDegats": [
-      "contondant"
+      }
     ]
   },
   {
@@ -28950,7 +29142,8 @@
                       "id": "resistance"
                     },
                     "difficulty": "difficile",
-                    "label": "Feu de Carroburg"
+                    "label": "Feu de Carroburg",
+                    "contexte": "enFlammes"
                   },
                   "reussite": {
                     "kind": "sequence",
@@ -39398,7 +39591,8 @@
             "skill": {
               "id": "resistance"
             },
-            "difficulty": "intermediaire"
+            "difficulty": "intermediaire",
+            "contexte": "enFlammes"
           },
           "reussite": {
             "kind": "sequence",
@@ -40158,7 +40352,83 @@
     },
     "shape": {
       "id": "livre"
-    }
+    },
+    "capabilities": {
+      "isGrimoire": true
+    },
+    "lecture": {
+      "sansTest": true,
+      "spells": [
+        "arme-souillee",
+        "nuee-de-mouches",
+        "haleine-fetide",
+        "fletrissement",
+        "nuage-de-corruption",
+        "pustule-toxique",
+        "plaie-suintante",
+        "pluie-toxique",
+        "putrefaction-skaven",
+        "voile-de-contagion"
+      ],
+      "when": {
+        "kind": "has",
+        "who": "caster",
+        "what": "talent",
+        "ref": {
+          "id": "magie-des-arcanes",
+          "spec": "peste"
+        }
+      }
+    },
+    "recharge": {
+      "heures": 24
+    },
+    "sortsEcrits": [
+      "arme-souillee",
+      "nuee-de-mouches",
+      "haleine-fetide",
+      "fletrissement",
+      "nuage-de-corruption",
+      "pustule-toxique",
+      "plaie-suintante",
+      "pluie-toxique",
+      "putrefaction-skaven",
+      "voile-de-contagion",
+      "flot-de-corruption"
+    ],
+    "effects": [
+      {
+        "trigger": "onHorloge",
+        "tousLes": {
+          "minutes": 11520
+        },
+        "on": "soi",
+        "memeRange": true,
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "corruptionExposure",
+                "niveau": "majeure",
+                "nature": "spirituelle"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "alsoIn": [
+      {
+        "book": "lustria",
+        "page": 62,
+        "note": "Lustria 27 l.41",
+        "quote": "The book counts as a Major Corrupting Influence to anyone handling it."
+      }
+    ],
+    "maison": "L’Exposition majeure revient au rythme de celle de la malepierre brute, tous les huit jours : « anyone handling it » ne dit pas de durée (Lustria 27 l.41). Le livre contient le Domaine de Nurgle de la 4e, un seul Sort (LDB 51 l.11). « Un prêtre ou un Seigneur de la Peste » (LRCC 21 l.334) se lit au Talent qui ouvre ce Domaine, Magie des Arcanes (Peste)."
   },
   {
     "id": "masque-a-gaz",
@@ -40239,6 +40509,13 @@
     },
     "shape": {
       "id": "parchemin"
+    },
+    "specsSource": "sorts",
+    "lecture": {
+      "sansTest": true,
+      "domain": {
+        "id": "peste"
+      }
     }
   },
   {
@@ -40420,6 +40697,28 @@
           "sum": "fdf458ed5d68d8ce"
         }
       ]
+    },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "suppressSymptom",
+            "symptom": {
+              "id": "defaillance-d-un-organe"
+            }
+          }
+        ]
+      }
+    },
+    "consumableDuration": {
+      "heures": {
+        "dice": {
+          "n": 1,
+          "sides": 10
+        }
+      }
     }
   },
   {
@@ -40788,6 +41087,83 @@
         }
       ]
     },
+    "shape": {
+      "id": "epee"
+    },
+    "rangement": {
+      "id": "ceinture_g"
+    },
+    "bladed": true,
+    "matiere": "metal"
+  },
+  {
+    "id": "lame-de-corruption-du-champion",
+    "type": "trappings",
+    "label": "Lame de Corruption",
+    "accord": "feminin",
+    "categorie": "melee",
+    "subType": {
+      "id": "base"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": "Moyenne",
+    "localisation": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 4
+    },
+    "qualities": [],
+    "price": null,
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "woundsDealt",
+            "op": ">",
+            "value": 0
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "corruptionExposure",
+                  "niveau": "moderee",
+                  "nature": "physique"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 53,
+      "note": "EERC 068 l.29"
+    },
+    "descRef": {
+      "book": "empire-en-ruine-compagnon",
+      "ch": "068",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "wolfgang-holswig-abenauer-le-champion-des-ombres",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "b6c3fb354ec4d0d0"
+        }
+      ]
+    },
+    "maison": "Le livre n’en imprime que l’effet : elle a le profil d’une Épée, la Compétence Base du champion et le Bonus qu’il lui donne (EERC 068 l.25).",
     "shape": {
       "id": "epee"
     },

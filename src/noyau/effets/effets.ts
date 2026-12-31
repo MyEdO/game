@@ -156,7 +156,7 @@ import { seuilDeLaPetitePriere, ouvrirLeDeDeLEffet, messageOpHorsDeSaCible, joue
 import { ouvrirEtConfier, jouerLeTestSecret } from './testDuFlux';
 import { voiesDuTestDeFlux } from '../../engine/voiesDuTest';
 import { ccDuPorteurDuFlow, demanderLesVolontaires, dispenseDuFlow } from './flux';
-import { makeEffectEnv, ecrireLeDrapeau, choisirHeros } from './environnement';
+import { makeEffectEnv, ecrireLeDrapeau, choisirHeros, ciblesDuFlow } from './environnement';
 import {
   metaDeBranche,
   ouvrirLeTestDeLInterlocuteur,
@@ -217,7 +217,7 @@ import {
   enjeuDuTestEtendu,
 } from './semis';
 import { porteurDeLEnv, cibleJouable, messageCibleHorsScene } from './equipage';
-import { effectTargets, estCibleDeScene } from './cibles';
+import { estCibleDeScene } from './cibles';
 import { resoudreLesOpsDuMonde } from './opsDuMonde';
 import { infligerLeTrauma } from './chute';
 import { openWaterExposure } from './exposition';
@@ -545,12 +545,12 @@ export function refusDOuvrirLeFlow(s: Jeu & Partial<CatalogueDeLaPartie>, flow: 
   return flow.kind === 'effet' ? (EFFECT_HANDLERS[flow.effet.type] as EffectHandler).refusDOuverture(flow.effet, s, porteurId) : null;
 }
 
-/** Joue `flow` sous le héros `referent`, pour toute sa compagnie, dans la séquence en cours ; le refus d'ouvrir s'écrit à
+/** Joue `flow` sous le héros `referent`, pour toute sa compagnie, dans la séquence en cours, `plus` : l'Activité qui le joue et l'issue du Test dont il est la suite ; le refus d'ouvrir s'écrit à
  *  l'étape. Sans `referent`, rien ne se joue. EDOC 050 l.9, EDOC 052 l.39 ; ADE II 29 l.206-207 */
-export function jouerLeFlowDeLaCompagnie(get: Get, set: SetFn, referent: Combatant | undefined, flow: Flow, label: string): { applique: Applique } {
+export function jouerLeFlowDeLaCompagnie(get: Get, set: SetFn, referent: Combatant | undefined, flow: Flow, label: string, { issue, ...plus }: Pick<PorteurDuFlow, 'activite' | 'activiteDuTest'> & { issue?: IssueDeTest } = {}): { applique: Applique } {
   if (!referent) return { applique: [] };
   const refus = refusDOuvrirLeFlow(get(), flow, referent.id);
-  if (!refus) jouerFlowEntier(runFlow(get, set, flow, label, { heroId: referent.id, pourSaCompagnie: true }));
+  if (!refus) jouerFlowEntier(runFlow(get, set, flow, label, { heroId: referent.id, pourSaCompagnie: true, ...plus }, issue));
   return { applique: refus ? [entreeDeRefus(refus)] : [] };
 }
 
@@ -936,7 +936,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   grantFavor: {
     group: 'Récompenses', label: libelleEffet('grantFavor'), icon: 'interface/balance',
     make: () => ({ type: 'grantFavor', niveau: 'mineure', owedTo: '', desc: '' }),
-    refusDOuverture: (e, s) => refusSansCible(effectTargets(s, 'heros', e.heroId)),
+    refusDOuverture: (e, s, porteurId) => refusSansCible(ciblesDuFlow(s, porteurId, 'heros', e.heroId)),
     apply: (e, env) => {
       // Faveur de départ de campagne ou octroi narratif (#509) — cible : héros désigné, sinon le
       // premier héros vivant (`env.targets` : même défaut que les autres Effets `heros`).
@@ -1075,19 +1075,19 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   inflictHunger: {
     group: 'Afflictions', label: libelleEffet('inflictHunger'), icon: 'drapeau/affame',
     make: () => ({ type: 'inflictHunger', jours: 1, target: 'groupe' }),
-    refusDOuverture: (e, s) => refusSansCible(effectTargets(s, e.target ?? 'groupe', e.heroId)),
+    refusDOuverture: (e, s, porteurId) => refusSansCible(ciblesDuFlow(s, porteurId, e.target ?? 'groupe', e.heroId)),
     apply: infligerLaPrivation('faim'),
   },
   inflictThirst: {
     group: 'Afflictions', label: libelleEffet('inflictThirst'), icon: 'drapeau/affame',
     make: () => ({ type: 'inflictThirst', jours: 1, target: 'groupe' }),
-    refusDOuverture: (e, s) => refusSansCible(effectTargets(s, e.target ?? 'groupe', e.heroId)),
+    refusDOuverture: (e, s, porteurId) => refusSansCible(ciblesDuFlow(s, porteurId, e.target ?? 'groupe', e.heroId)),
     apply: infligerLaPrivation('soif'),
   },
   exposureNight: {
     group: 'Afflictions', label: libelleEffet('exposureNight'), icon: 'repos/froid',
     make: () => ({ type: 'exposureNight', kind: 'froid', count: 2, target: 'groupe' }),
-    refusDOuverture: (e, s) => refusSansCible(effectTargets(s, e.target ?? 'groupe', e.heroId)),
+    refusDOuverture: (e, s, porteurId) => refusSansCible(ciblesDuFlow(s, porteurId, e.target ?? 'groupe', e.heroId)),
     apply: (e, env) => {
       // LDB 18 l.324-332
       const kind = e.kind;
@@ -1139,7 +1139,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   inflictPsychology: {
     group: 'Afflictions', label: libelleEffet('inflictPsychology'), icon: 'drapeau/peur',
     make: () => ({ type: 'inflictPsychology', kind: 'peur', indice: 1, label: t('eff.defaut.vision'), target: 'groupe' }),
-    refusDOuverture: (e, s) => refusSansCible(exposesALaPsychologie(effectTargets(s, e.target ?? 'groupe', e.heroId), catalogueDu(s))),
+    refusDOuverture: (e, s, porteurId) => refusSansCible(exposesALaPsychologie(ciblesDuFlow(s, porteurId, e.target ?? 'groupe', e.heroId), catalogueDu(s))),
     apply: (e, env) => {
       // Source de Peur/Terreur SCÉNIQUE (apparition, présage) : MÊME cascade de Tests de Calme que la
       // Psychologie de rencontre (`openScriptedPsych`, applier 'psychologieDeRencontre' partagé) — jamais un jet
@@ -1187,7 +1187,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   waterExposure: {
     group: 'Afflictions', label: libelleEffet('waterExposure'), icon: 'voyage/vague',
     make: () => ({ type: 'waterExposure', mode: 'ingestion', target: 'heros' }),
-    refusDOuverture: (e, s) => refusSansCible(effectTargets(s, e.target ?? 'heros', e.heroId)),
+    refusDOuverture: (e, s, porteurId) => refusSansCible(ciblesDuFlow(s, porteurId, e.target ?? 'heros', e.heroId)),
     apply: (e, env) => openWaterExposure(env.get, env.set, env.targets(e.target ?? 'heros', e.heroId), e),
   },
 

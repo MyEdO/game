@@ -35,6 +35,7 @@ import {
   verser,
   type ConditionLocks,
   type Difficulty,
+  type GateDeMain,
   type Main,
   type ConditionId,
   type RaisonDuRetrait,
@@ -806,9 +807,9 @@ function nombreProtege(inst: ConditionInstance, c: Combatant, cat: Catalogue, pa
   return inst.pionsLies?.filter((p) => protege(p, c, cat, parLeRepos)).length ?? 0;
 }
 
-/** Associe la main au dernier saignement natif. CRB 038 l.132 */
-export function lierMainAuSaignement(c: Combatant, main: NonNullable<PionLie['main']>): boolean {
-  const inst = inscriptible(c).conditions.find((x) => x.id === COND.hemorragique);
+/** Associe la main au dernier pion natif de l'État `etat`. CRB 038 l.132 */
+export function lierLaMainAuPion(c: Combatant, etat: string, main: NonNullable<PionLie['main']>): boolean {
+  const inst = inscriptible(c).conditions.find((x) => x.id === etat);
   if (!inst || natifs(inst) <= 0) return false;
   const rang = natifs(inst);
   const lien = inst.pionsLies?.find((p) => p.rang === rang);
@@ -833,10 +834,7 @@ function retirerPionsLies(c: Combatant, inst: ConditionInstance, n: number, cat:
   }
   if (restants.length) inst.pionsLies = restants;
   else delete inst.pionsLies;
-  if (c.handGates && avant.some((p) => p.main)) {
-    c.handGates = c.handGates.filter((main) => !avant.some((p) => p.main === main) || restants.some((p) => p.main === main));
-    if (!c.handGates.length) delete c.handGates;
-  }
+  if (avant.some((p) => p.main)) garderLesGatesDeMain(c, ({ main }) => !avant.some((p) => p.main === main) || restants.some((p) => p.main === main));
 }
 
 /** Les pions liés de l'État `id` de `c` que `vise` désigne passent aux premiers rangs natifs, d'où un retrait part. LDB 16 l.66 */
@@ -934,18 +932,21 @@ function opsDeSortie(id: string, portes: ReadonlySet<string>, cat: Catalogue): G
 /** Aucun objet ne naît d'une sortie d'État : le schéma d'`EtatData.aLaSortie` refuse l'op qui en forge un (`estOpQuiForge`). #5101 */
 const SANS_FABRIQUE: FabriqueDId = () => { throw new Error('sortie d’État : aucune op n’y crée d’objet'); };
 
+/** Ne garde des gates de main de `c` (op `handGate`) que ceux que `tient` retient. AA 46 l.49 ; CRB 038 l.132 */
+function garderLesGatesDeMain(c: Combatant, tient: (g: GateDeMain) => boolean): void {
+  if (!c.handGates) return;
+  c.handGates = c.handGates.filter(tient);
+  if (!c.handGates.length) delete c.handGates;
+}
+
 /** LA SORTIE des États `ids`, dont la dernière instance vient de quitter `c`, qui portait `portesAvant` : la
  *  conséquence que chacun déclare (`opsDeSortie`) est jouée (`applyOps`), ses faits émis dans `a`, hors la pose que `garde`
  *  refuse au porteur ; la durée d'horloge d'une pose attend la prochaine avance (`daterLesDurees`).
  *  LDB 16 l.58, l.78, l.109, l.119, l.129 ; AA 42 l.11 ; TT 04 l.221. */
 function sortirEtats(c: Combatant, ids: readonly string[], portesAvant: ReadonlySet<string>, garde: (x: ConditionInstance) => boolean, a: Applique, cat: Catalogue): void {
   for (const id of ids) {
-    // Main ensanglantée (AA 46 l.49) : les gates de main (op `handGate`) durent « tant que vous êtes sous
-    // l'effet de cet État ».
-    if (id === COND.hemorragique) {
-      delete c.handGates;
-      if (c.conditions.some((x) => x.reveilALArretDuSaignement)) reprendreConnaissance(c, a, undefined, cat);
-    }
+    garderLesGatesDeMain(c, (g) => g.tantQue !== id);
+    if (id === COND.hemorragique && c.conditions.some((x) => x.reveilALArretDuSaignement)) reprendreConnaissance(c, a, undefined, cat);
     if (id === COND.inconscient) delete c.roundsAvantMortParCritiques; // CRB 038 l.92
     for (const op of opsDeSortie(id, portesAvant, cat)) {
       if (op.op === 'condition' && !garde({ id: op.id.id, value: 1 })) continue;
@@ -1774,7 +1775,7 @@ export function incomingAdvantage(target: Combatant, attaque: Weapon['type'], ca
  *  en DONNÉES (`gatingDeStatutSchema`), jamais par-nom, une affliction seulement active (`isPsychAfflictionActive`). Seule lecture. Agrégation : `sansCouvertDeStructure`, `rampe`,
  *  `augmentations`, `vol`, `gratuites`, les `ambitions` et les portées `interdit` sont des OU ; `cannotDefend` : `true` d'un seul l'emporte, sinon les
  *  Compétences de chacun s'ajoutent ; `noAction`, `interdit`, `competences`, `elan`, `armure` et `determination` nomment qui les
- *  impose ; le Mouvement prend le PIRE
+ *  impose, une attaque interdite à quelques cibles près (`restriction.sauf`) relevant de `detourneDe` ; le Mouvement prend le PIRE
  *  (`none` > `crawl` > `half` > normal). `crawl` (LDB 16 l.35) est une moitié de Mouvement (`effectiveMovement`)
  *  qui ferme en plus la Course (`refusDeCourse`). `sauf` : les États que le lecteur écarte. */
 export type MouvementDuStatut = 'normal' | NonNullable<GatingDeStatut['movement']>;
@@ -1813,7 +1814,7 @@ export function conditionGating(c: Combatant, cat: Catalogue, sauf?: (etat: Cond
   };
   for (const cond of etatsQuiAgissent(c)) if (!sauf?.(cond)) apply(entreeDe('etats', cond.id, cat)?.gating, () => libelleDeRef('etats', { id: cond.id }, undefined, cat));
   for (const p of afflictionsDe(c, cat)) if (isPsychAfflictionActive(p, cat)) apply(entreeDe('psychologies', p.type, cat)?.gating, () => libelleDeRef('psychologies', { id: p.type }, undefined, cat));
-  for (const m of passifsSubis(c, cat)) if (m.op.op === 'restriction') apply(m.op.gating, () => passivePartLine(m, 0, cat).label);
+  for (const m of passifsSubis(c, cat)) if (m.op.op === 'restriction') apply(m.op.sauf ? { ...m.op.gating, interdit: undefined } : m.op.gating, () => passivePartLine(m, 0, cat).label);
   return { noAction, cannotDefend, sansCouvertDeStructure, movement, rampe, interdit, competences, augmentationsIgnorees, determination, volInterdit, ambitions, elanIntransmissible, gratuitesPerdues, armuresInterdites, indesarmable };
 }
 

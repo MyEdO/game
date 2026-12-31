@@ -33,6 +33,11 @@ describe('le dessin du véhicule entier (`vehicles.json › vues`)', () => {
     expect(cadreDeLEmpreinte(3)).toEqual({ x: -270, y: -600, largeur: 540, hauteur: 660 });
   });
 
+  it('refuse un dessin dont une coordonnée n’est pas un nombre', () => {
+    const bon = dessin('-90 -200 180 220');
+    expect(juge({ vues: { S: bon, N: bon.replace('M0,0', 'MNaN,NaN') }, sommetDesVues: -120 })).toThrow(/cap N porte « NaN » pour coordonnée/);
+  });
+
   it('accepte les dessins S et N au cadre de son empreinte avec leur sommet, refuse un dessin hors de ce cadre, un cap ou un sommet manquant', () => {
     const [une, deux] = [dessin('-90 -200 180 220'), dessin('-180 -400 360 440')];
     expect(juge({ vues: { S: une, N: une }, sommetDesVues: -120 }), 'sans empreinte déclarée, une case').not.toThrow();

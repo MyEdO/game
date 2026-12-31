@@ -16,7 +16,7 @@ export type VarianteReglee = { when: z.output<typeof variantWhenSchema> };
 type Blessures = NonNullable<VarianteReglee['when']['blessures']>;
 
 /** Première variante dont chaque condition présente de `when` est satisfaite : son cœur `when.coeur` est `coeur`, et sa
- *  règle `when.rule` est à l'état `when.equals` (défaut `true`, règle `kind:'flag'` activée) sous `lire`. `undefined`
+ *  règle `when.rule` est à l'état `when.equals` (défaut `true`, règle `kind:'flag'` activée) sous `lire`, sa règle `when.sauf` éteinte. `undefined`
  *  si aucune variante n'est active (forme de base). Deux variantes simultanément actives sur une même entrée sont un
  *  défaut de DONNÉE que ce `find` ne peut pas départager, gardé par `src/data/variants-integrity.test.ts`. */
 export function varianteActive<V extends VarianteReglee>(variants: readonly V[] | undefined, lire: LectureDeRegle, coeur: Coeur, blessures: Blessures = 'coeur'): V | undefined {
@@ -24,7 +24,8 @@ export function varianteActive<V extends VarianteReglee>(variants: readonly V[] 
   return variants.find(({ when }) =>
     (when.coeur === undefined || when.coeur === coeur)
     && (when.blessures === undefined || when.blessures === blessures)
-    && (when.rule === undefined || lire(when.rule) === (when.equals ?? true)));
+    && (when.rule === undefined || lire(when.rule) === (when.equals ?? true))
+    && (when.sauf === undefined || lire(when.sauf) !== true));
 }
 
 /**

@@ -8,7 +8,6 @@ import { ptSchema } from '../../defs-scenes/communs';
 import { listeSansCle } from '../liste-sans-cle';
 import { marquerProduit } from '../interne/produits';
 import { categorieAPool, trousDeLEnjeu } from '../../catalogue/enjeux';
-import { participantsHorsDeLeurTest } from '../../../../engine/flowCore';
 import type { Flow, FlowTestNode } from '../../../../engine/flowCore';
 import { charKeySchema } from '../valeurs/profil';
 import { cibleEtendueSchema, ouReserve } from '../valeurs/plages';
@@ -580,9 +579,9 @@ export const flowTestAJeteurSchema = testDeDonnee(
 );
 
 /** Le Test que chaque héros fait (`chacun`), et qui il tranche : tous réussissent, un seul suffit, chacun pour soi, sa
- *  branche portée par lui, ou tous encore, la branche jouée au DR du nombre de réussites. EDOC 054 l.48 ;
- *  Lustria 83 l.114-127 ; LSS 35 l.77 */
-const chacunSchema = enumNomme({ tous: 'réussi si tous réussissent', unSuffit: 'réussi si un seul réussit', pourSoi: 'chacun pour soi', compter: 'réussi si tous réussissent, la suite au nombre de réussites' });
+ *  branche portée par lui, tous encore, la branche jouée au DR du nombre de réussites, ou l'échec porté par le premier qui échoue. EDOC 054 l.48 ;
+ *  Lustria 83 l.114-127 ; LSS 35 l.77 ; DSLF 114 l.73 */
+const chacunSchema = enumNomme({ tous: 'réussi si tous réussissent', unSuffit: 'réussi si un seul réussit', pourSoi: 'chacun pour soi', compter: 'réussi si tous réussissent, la suite au nombre de réussites', premierEchec: 'réussi si tous réussissent, l’échec au premier qui échoue' });
 const champsDuTestDeChacun = { chacun: chacunSchema.optional() };
 const metaDuTestDeChacun: MetaDesChamps<typeof champsDuTestDeChacun> = { chacun: { label: 'chaque héros fait le Test' } };
 /** Les champs qu'un Test que chaque héros fait (`chacun`) exclut : le jeteur choisi et ce que lui seul regarde. */
@@ -780,18 +779,9 @@ export function noeudTestFixe<B extends z.ZodType>(branche: B, options: Pick<Opt
 
 export const PARTICIPANTS_HORS_DU_TEST = 'cible « participants » hors de la branche d’un Test : elle vise les héros qui ont participé au Test dont elle est la réussite ou l’échec (pas un Test d’équipage ni un Test que chaque héros fait).';
 
-/** Refuse toute feuille `on:'participants'` des branches d'un Test que chaque héros fait (`chacun`) : aucun jet unique ne
- *  la porte (`participantsHorsDeLeurTest`). */
-function refuserLesParticipantsSousChacun(valeur: unknown, ctx: z.RefinementCtx): void {
-  // La branche est GÉNÉRIQUE : seule la FORME du nœud de Flow est inspectée, celle que `flowCore.ts` déclare.
-  const v = valeur as FlowTestNode<unknown, { crewTestType?: unknown; chacun?: unknown }, unknown, unknown>;
-  if (!v.test.chacun) return;
-  for (const chemin of participantsHorsDeLeurTest(v)) ctx.addIssue({ code: 'custom', path: [...chemin, 'effet', 'on'], message: PARTICIPANTS_HORS_DU_TEST });
-}
-
 /** Le nœud `test` de `noeudTest`, sur le Test `test` : de flux, fixe, ou de scène. */
 export function noeudDeTest<T extends z.ZodType, B extends z.ZodType>(test: T, branche: B, options: OptionsNoeudTest) {
-  const marque = marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('test'), test, reussite: branche, echec: branche }).superRefine(refuserLesParticipantsSousChacun), { kind: { label: "type"  }, test: { label: "Test", texte: { regime: "technique", usage: "Test paramétré par son schéma" } }, reussite: { label: "réussite" , texte: { regime: "technique",usage: "branche de Flow paramétrée par son schéma"} }, echec: { label: "échec" , texte: { regime: "technique",usage: "branche de Flow paramétrée par son schéma"} } }), 'noeudTest', 'test');
+  const marque = marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('test'), test, reussite: branche, echec: branche }), { kind: { label: "type"  }, test: { label: "Test", texte: { regime: "technique", usage: "Test paramétré par son schéma" } }, reussite: { label: "réussite" , texte: { regime: "technique",usage: "branche de Flow paramétrée par son schéma"} }, echec: { label: "échec" , texte: { regime: "technique",usage: "branche de Flow paramétrée par son schéma"} } }), 'noeudTest', 'test');
   const noeud = options.difficulteRequise ? marque.superRefine(exigerDuTest('difficulty')) : marque;
   if (!options.echecSeulServi) return noeud;
   return noeud.superRefine((valeur, ctx) => {

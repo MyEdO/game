@@ -633,6 +633,7 @@ export {
   refusDOuvrage,
   refusDeLaValeur,
   refusDeRetrait,
+  refusDuPatch,
   refusDuRenommage,
   refusDuTirage,
   tirageOffert,
@@ -1007,7 +1008,7 @@ export { coutDeReparation, objetsAReparer, prixDAchat } from './merchantFlow';
 export { acheteurDeLEtal } from './preneurDeLEtal';
 export { bourseDeLaCompagnie, orDeLaPartie, refusDuMontant, totalDesBourses } from './bourseFlow';
 export { marcheEnVue, marcheSousLaSequence, partsDuGroupe, type MarcheEnVue, type PartDuGroupe } from './marcheEnVue';
-export { marcheursEnVue, type MarcheurEnVue } from './travelPostes';
+export { marcheursEnVue, type MarcheurEnVue } from './rolesDeMarche';
 export {
   avitaillementEnVue,
   escaleEnVue,

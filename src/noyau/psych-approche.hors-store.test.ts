@@ -16,6 +16,7 @@ import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { nomDe } from '../engine/nom';
 import { attaqueEnCours } from './combat/attaqueEnCours';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -93,6 +94,18 @@ describe('Approche sous Peur (store)', () => {
     banc.getState().cliquerLaCase({ x: 11, y: 10 }, undefined, { confirm: true });
     expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)?.pos).toEqual({ x: 10, y: 10 });
     expect(banc.getState().refus?.raison).toEqual({ motif: 'fearNoApproach', qui: nomDe(H), source: sceau.label });
+  });
+
+  it('sans la règle maison `peur-une-approche-par-tour`, l’Approche ratée se retente dans le même Tour (LDB 21 l.27)', () => {
+    const livre = livreDe(CAT);
+    banc = ouvrirLeBanc({ catalogue: catalogueDeTest({ ...livre, regles: { ...livre.regles, 'peur-une-approche-par-tour': false } }) });
+    setupObjetDePeur();
+    banc.getState().cliquerLaCase({ x: 11, y: 10 }, undefined, { confirm: true });
+    jeter(95);
+    banc.reprendreLesEnAttente();
+    expect([approche(), banc.getState().battle!.fearGate]).toEqual([undefined, 'failed']);
+    banc.getState().cliquerLaCase({ x: 11, y: 10 }, undefined, { confirm: true });
+    expect(approche()).toBeDefined();
   });
 
   it('le déplacement du porteur ouvre une seule bande et cesse d’en ouvrir le symbole rangé', () => {

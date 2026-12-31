@@ -14,7 +14,7 @@ import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue'
 import { redigerLEntree } from '../hote/journal';
 import { ouvrirLaRencontre, rendreLaRencontreJouee } from '../hote/tour';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
-import { BELLIGERANTE, FACTIONS_DES_CRANS, GUILDE, JALOUSE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
+import { BELLIGERANTE, FACTIONS_DES_CRANS, factionDeTest, GUILDE, JALOUSE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
 import { poserLeModulateurDesJets, type ModulateurDesJets } from '../engine/tests';
 import { tenantDe } from '../engine/factions';
 import { lancementDuProjet } from './lancementDeScenario';
@@ -48,10 +48,14 @@ import { resoudreAuSiege } from '../tourAuSiege.testkit';
 const RESUMEES = jeu({ ...REGLAGE, rencontres: 'resumees' });
 const JOUEES = jeu(REGLAGE);
 
+/** Une faction hostile à la guilde et à la ligue. */
+const TIERCE = factionDeTest('tierce-de-fixture');
+const LA_TIERCE = { type: 'factions', id: TIERCE, label: 'La tierce', source: { book: 'livre-de-base', page: 1 }, relations: [GUILDE, LIGUE].map((id) => ({ faction: { id }, attitude: 'hostile' })) } as const;
+
 let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
 beforeAll(() => {
   bibliotheque = bibliothequeDeLHote();
-  remplacerLaBibliotheque({ ...BIBLIOTHEQUE, 'factions.json': [...LIVRE_DES_FACTIONS['factions.json'], ...FACTIONS_DES_CRANS], 'mass-battle.json': BATAILLE_DE_FIXTURE } as never);
+  remplacerLaBibliotheque({ ...BIBLIOTHEQUE, 'factions.json': [...LIVRE_DES_FACTIONS['factions.json'], ...FACTIONS_DES_CRANS, LA_TIERCE], 'mass-battle.json': BATAILLE_DE_FIXTURE } as never);
 });
 afterAll(() => remplacerLaBibliotheque(bibliotheque));
 
@@ -129,6 +133,46 @@ describe('le bras de fer en ville (DSLF 060 l.49 ; LDB 09 l.273 ; MyEdO/game#719
       expect(morts(o, [tient, arrive])).toEqual([]);
     } finally {
       fermer();
+    }
+  });
+
+  /** Une bande de la guilde de `tenantes` membres et une de la jalouse tiennent D, où la ligue arrive avec `arrivantes`, toutes hostiles ou rivales. */
+  const aTrois = (des: DesDuBrasDeFer, [guilde, jalouse, ligue]: readonly [number, number, number] = [1, 1, 1]) => {
+    const p = partie(enVilleSur(carte()), des);
+    const bande = (nom: string, n: number, lieu: string, faction: string) => poserSous(p.o, nom, Array.from({ length: n }, (_, i) => `${nom}${i}`), lieu, faction, undefined, p.o.partie.etat().catalogue);
+    const ids = { g: bande('guilde', guilde, D, GUILDE), j: bande('tierce', jalouse, D, TIERCE), l: bande('ligue', ligue, C, LIGUE) };
+    ordonner(p.o, ids.g, { verbe: 'tenir' });
+    ordonner(p.o, ids.j, { verbe: 'tenir' });
+    ordonner(p.o, ids.l, vers(C, D));
+    resoudreAuSiege(p.o);
+    return { ...p, ...ids };
+  };
+
+  it('à trois camps, l’arrivante initie contre chacun : l’emportant, elle seule reste ; battue par les deux, elle seule cède, et le plus nombreux de ceux d’en face compte (MyEdO/game#5210)', () => {
+    const gagne = aTrois({ intimidation: 5, calme: 95 });
+    try {
+      const { o, g, j, l, jets } = gagne;
+      expect(jets.map((x) => x.competence)).toEqual(['intimidation', 'calme', 'calme']);
+      expect(genre(o, 'bras-de-fer')).toMatchObject([{ camps: [[{ id: l }], [{ id: g }], [{ id: j }]], vainqueurs: [{ id: l }] }]);
+      expect([g, j, l].map((id) => vaincue(o, id))).toEqual([true, true, false]);
+      const entree = o.partie.etat().journal.find((e) => e.sorte === 'tour' && e.fait.genre === 'bras-de-fer')!;
+      expect(redigerLEntree(entree)).toMatch(/^À .*, ligue toise guilde et tierce \(DR \d+ contre DR -\d+ et -\d+\) : guilde et tierce cèdent la place\.$/);
+    } finally {
+      gagne.fermer();
+    }
+    const perd = aTrois({ intimidation: 95, calme: 'cible' });
+    try {
+      const { o, g, j, l } = perd;
+      expect(genre(o, 'bras-de-fer'), 'les deux autres, à égalité entière, restent').toMatchObject([{ vainqueurs: [{ id: g }, { id: j }] }]);
+      expect([g, j, l].map((id) => vaincue(o, id))).toEqual([false, false, true]);
+    } finally {
+      perd.fermer();
+    }
+    const nombreux = aTrois({ intimidation: 'cible', calme: 'cible' }, [3, 1, 2]);
+    try {
+      expect(genre(nombreux.o, 'bras-de-fer')[0].dr, 'la ligue à deux, la guilde à trois, la tierce seule').toEqual([0, 1, 0]);
+    } finally {
+      nombreux.fermer();
     }
   });
 
@@ -237,18 +281,19 @@ describe('le bras de fer en ville (DSLF 060 l.49 ; LDB 09 l.273 ; MyEdO/game#719
   });
 
   /** Le groupe, sous la ligue, arrive en B où la guilde tient tête, à DR égal ; le tour résolu, les Tests jetés. */
-  const enRixe = (jeuOuvert: JeuOuvert, f: (o: PartieAuGroupe, groupe: string, g: string) => void) => {
+  const enRixe = (jeuOuvert: JeuOuvert, f: (o: PartieAuGroupe, groupe: string, g: string, t?: string) => void, tierce = false) => {
     const { o, fermer } = partie(enVilleSur(carte()), { intimidation: 'cible', calme: 'cible' }, { jeuOuvert, party: [heros('meneur', 40, [])] });
     try {
       const groupe = o.partie.etat().compagnieDuGroupe;
       jouerLesOps(o, { op: 'changerDeFaction', compagnie: { id: groupe }, faction: { id: LIGUE } } as never);
       const g = poserSous(o, 'Guilde', ['g1'], B, GUILDE, undefined);
-      ordonner(o, g, { verbe: 'tenir' });
+      const troisieme = tierce ? poserSous(o, 'Tierce', ['t1'], B, TIERCE, undefined) : undefined;
+      for (const id of [g, ...(troisieme ? [troisieme] : [])]) ordonner(o, id, { verbe: 'tenir' });
       ordonner(o, groupe, vers(A, B));
       o.partie.etat().ouvrirLeLieu();
       resoudreAuSiege(o);
       draineCascade(() => o.partie.etat());
-      f(o, groupe, g);
+      f(o, groupe, g, troisieme);
     } finally {
       fermer();
     }
@@ -265,6 +310,17 @@ describe('le bras de fer en ville (DSLF 060 l.49 ; LDB 09 l.273 ; MyEdO/game#719
       expect([vaincue(o, g), vaincue(o, groupe), genre(o, 'prise'), o.partie.etat().tourDeCampagne!.numero]).toEqual([true, false, [], 2]);
       expect(genre(o, 'bras-de-fer'), 'un seul bras de fer').toHaveLength(1);
     });
+  });
+
+  it('à trois camps au même DR, la rixe les oppose tous, résumée ou jouée : un joueur en est (MyEdO/game#5210)', () => {
+    for (const j of [JOUEES, RESUMEES]) enRixe(j, (o, groupe, g, t) => {
+      expect(o.partie.etat().tourDeCampagne!.rencontres).toMatchObject([{ rixe: true, camps: [[groupe], [g], [t]] }]);
+      const derivee = ouvrirLaRencontre(o, j as never);
+      expect(derivee.partie.etat().battle).toMatchObject({ coupsRetenus: true });
+      expect(new Set(derivee.partie.etat().battle!.combatants.map((c) => c.camp))).toEqual(new Set(['groupe', 'ennemis', 'camp-3']));
+      rendreLaRencontreJouee(o, derivee, 'defaite');
+      expect(vaincue(o, groupe)).toBe(true);
+    }, true);
   });
 
   it('résumée, la rixe ne tue personne', () => {

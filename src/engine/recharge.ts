@@ -19,9 +19,9 @@ export interface RechargeDAventure {
 
 export type Recharge = RechargeHoraire | RechargeDAventure;
 
-/** Le pouvoir d'un exemplaire : la source qui le déclare, et sa recharge. */
+/** Le pouvoir d'un exemplaire : la source qui le déclare, ou le Sort qu'on lit d'un objet qui en porte plusieurs, et sa recharge. */
 export interface PouvoirRechargeable {
-  src: EffectSource & { kind: 'objet' | 'qualite' };
+  src: EffectSource & { kind: 'objet' | 'qualite' | 'sort' };
   recharge: Recharge;
 }
 

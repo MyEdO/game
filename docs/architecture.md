@@ -561,6 +561,10 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
   partyFlow.ts                équipement, avancement PX, consommables de fiche, butin
   merchantFlow.ts             marchand : réassort, panier, achat/vente/réparation, Marchandage, Évaluation
   travelFlow.ts               voyage jour par jour (temps, fatigue, péripéties d10+auteur, interruption/reprise)
+  etapesDuJour.ts             les Étapes qu'un jour ouvre ou clôt : Météo, postes, camp, fin ; meteoPrevue.ts, le temps tombé d'avance
+  travelPostes.ts             postes d'une Étape, bande et bilan ; rolesDeMarche.ts, les postes offerts et le rôle de chacun
+  campDuTrajet.ts             Activité de plus et camp du soir : la fenêtre du convenu, le choix de chacun, la nuit
+  finDuTrajet.ts              porte unique d'un trajet qui se retire (`quitterLeTrajet`, `onFinDuVoyage`)
   evenementDuJour.ts          l'événement raconté du jour d'un trajet, tous milieux : `noteEvent`, seul écrivain de
                               `TravelPlan.evenements`, et `rangerLesEvenements`, appelé par chaque sortie de jour
   billetFlow.ts               billet d'un passage payant : offre de départ (estimation = débit), billet en main d'une compagnie, Marchandage du billet

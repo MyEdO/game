@@ -107,6 +107,8 @@ const prefixees = (prefixe: string, table: Record<string, number[]>): Record<str
 
 /** Le nombre de plaques que tient un rang des gestes de la fenêtre. */
 const PLAQUES_PAR_RANG = 6;
+/** Le rect de la plaque de rang `k` (dès 0) des gestes de la fenêtre, six par rang, les rangs l'un sous l'autre. */
+const placeDeLaPlaque = (k: number): Rect => [246 + 114 * (k % PLAQUES_PAR_RANG), 141 + 46 * Math.floor(k / PLAQUES_PAR_RANG), 105, 40];
 
 /** La table place → rect (x, y, largeur, hauteur) dans le fond de son cadre (`<cadre>/<place>`), la même dans tous les
  *  états et sur tous les écrans : ce qui manque à un état laisse sa place vide, rien ne glisse (fiche
@@ -137,12 +139,14 @@ export const PLACES: Readonly<Record<string, Rect>> = {
   'fenetre/pleine-gauche': [16, 14, 272, 172], 'fenetre/pleine-centre': [300, 14, 342, 172], 'fenetre/pleine-droite': [654, 14, 272, 172], 'fenetre/pleine-large': [300, 14, 626, 172],
   'fenetre/rubrique-1': [300, 14, 200, 16], 'fenetre/rubrique-2': [513, 14, 200, 16], 'fenetre/rubrique-3': [726, 14, 200, 16],
   'fenetre/carte-1': [300, 32, 200, 92], 'fenetre/carte-2': [513, 32, 200, 92], 'fenetre/carte-3': [726, 32, 200, 92],
+  /* le menu des autres moyens au bout de la tête d'une bande, au-dessus de ses cases */
+  'fenetre/autres-moyens': [880, 2, 46, 46],
   'fenetre/cible': [726, 14, 200, 112],
   /* ce que le choix vise, à la place du troisième emplacement : le portrait au rect de celui du camp de droite,
      l'identité et sa rangée à sa gauche */
   'fenetre/cible-portrait': [852, 14, 74, 92], 'fenetre/cible-identite': [726, 14, 116, 64], 'fenetre/cible-des': [726, 78, 116, 50], 'fenetre/cible-issue': [726, 112, 200, 14],
   'fenetre/gestes': [20, 141, 902, 40], 'fenetre/reserve': [20, 140, 214, 42], 'fenetre/testeurs': [702, 141, 219, 40], 'fenetre/saisie': [702, 141, 219, 40],
-  ...Object.fromEntries(Array.from({ length: 12 }, (_, k) => [`fenetre/plaque-${k + 1}`, [246 + 114 * (k % PLAQUES_PAR_RANG), 141 + 46 * Math.floor(k / PLAQUES_PAR_RANG), 105, 40] as Rect])),
+  ...Object.fromEntries(Array.from({ length: 12 }, (_, k) => [`fenetre/plaque-${k + 1}`, placeDeLaPlaque(k)])),
   'issue/suite': [0, 168, 560, 26], 'issue/geste': [153, 214, 254, 52],
   'carton/vignette': [20, 24, 140, 140], 'carton/tete': [184, 22, 734, 34], 'carton/texte': [184, 60, 654, 154], 'carton/texte-plein': [184, 60, 734, 154], 'carton/texte-du-choix': [184, 60, 654, 70],
   'identite-du-heros/portrait': [19, 15, 136, 168], 'identite-du-heros/reserves': [165, 15, 98, 168], 'identite-du-heros/nom': [19, 189, 244, 76],
@@ -218,9 +222,10 @@ export const cartoucheAuTitre = (o: { icone: DessinDIcone; nom: string; sous: st
 /** Ce qu'un cadre porte à ses places, par nom de place ; une place sans contenu n'est pas posée. */
 export type AuxPlaces = Readonly<Record<string, string | false | null | undefined>>;
 
-/** Le rect de la place `nom` (`PLACES`). */
+/** Le rect de la place `nom` (`PLACES`) ; les plaques de la fenêtre au-delà de la table défilent sur des rangs de plus. */
 function rectDeLaPlace(nom: string): Rect {
-  const rect = PLACES[nom];
+  const [, rang] = /^fenetre\/plaque-(\d+)$/.exec(nom) ?? [];
+  const rect = PLACES[nom] ?? (rang && placeDeLaPlaque(Number(rang) - 1));
   if (!rect) throw new Error(`place ${nom} : hors de la table des places`);
   return rect;
 }

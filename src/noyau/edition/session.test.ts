@@ -80,7 +80,7 @@ import { emptyStatblock } from '../../data/valeursNeuves';
 import { statblockDeLaCreature } from '../monde/spawn';
 import { valeurNeuveDe } from '../valeursNeuves';
 import { refusDAccesSchema } from '../../data/schemas/grammaire/acces';
-import { refusDeLaValeur, refusDeRetrait, refusDuRenommage } from './session';
+import { refusDeLaValeur, refusDeRetrait, refusDuPatch, refusDuRenommage } from './session';
 import { identiteNeuve } from '../../data/schemas/defs-scenes/ecritures-du-narratif';
 import { projetSchema } from '../../data/schemas/defs-scenes/projet';
 import { objetDeCampagne } from '../../scenes/fixtures/objetDeCampagne.testkit';
@@ -116,6 +116,7 @@ import { boutonDeLEdition, gesteDuFormulaire } from '../../hote/editeur/gestes';
 import { inspecteurDeLaSession } from '../../hote/editeur/scene';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { catalogueDuBanc } from '../banc.testkit';
+import { FICHE_DE_HEROS_DE_TEST } from '../../data/schemas/grammaire/ficheDeHeros.testkit';
 import { prixSchema } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import { etablissementDeTest, lieuDeTest } from '../../engine/lieuDeTest.testkit';
 import { sourceDeLaGraine } from '../rollSeam';
@@ -1420,6 +1421,25 @@ describe('les postes d’une coque au formulaire tiré du schéma (#3606 M1f)', 
     expect(coque(choisie).postes![0].selectedAmmo).toEqual({ id: 'mitraille-et-poudre' });
     expect(refusDeLaValeur(choisie, valeur(['postes', 0, 'munitions', 'mitraille-et-poudre'], undefined)), 'la munition choisie quitte le coffre')
       .toEqual({ regle: expect.stringContaining('hors du coffre') });
+  });
+
+  it('le patch de l’inspecteur passe par le juge du schéma : ni créature sur une coque ou une fiche de héros, ni pièce qui ne charge pas son coffre (MyEdO/game#5723)', () => {
+    const { vehicule: _coque, postes: _postes, ...nu } = coque(cogue);
+    const scene = sceneEditee(cogue);
+    const heros = editer(ouverteSur({ ...scene, entities: scene.entities.map((e) => (e.id === nu.id ? { ...nu, heros: FICHE_DE_HEROS_DE_TEST } : e)) }), { geste: 'selectionner', porteur: { sorte: 'entite', id: nu.id } });
+    const creature = { geste: 'entite', patch: { ref: 'humain' } } as const;
+    for (const [s, regle] of [[cogue, 'corps EXCLUSIFS'], [heros, 'fiche de héros EXCLUSIVE']] as const) {
+      expect(refusDuPatch(s, creature)).toEqual({ regle: expect.stringContaining(regle) });
+      expect(editer(s, creature)).toBe(s);
+    }
+    const dote = jouer(cogue, valeur(['postes', 0, 'munitions', 'mitraille-et-poudre'], 3));
+    const baliste = { geste: 'poste', patch: { engin: 'baliste' } } as const;
+    expect(refusDuPatch(dote, baliste)).toEqual({ regle: expect.stringContaining('ne charge pas') });
+    expect(editer(dote, baliste)).toBe(dote);
+    const [poste, ...autres] = coque(cogue).postes!;
+    const videe = jouer(cogue, valeur(['postes'], [{ ...poste, munitions: undefined, selectedAmmo: undefined }, ...autres]));
+    expect(coque(jouer(videe, baliste)), 'la pièce change, la coque reste la même').toEqual({ ...coque(videe), postes: [{ ...coque(videe).postes![0], engin: { id: 'baliste' } }, ...autres] });
+    expect(refusDuPatch(cogue, { geste: 'entite', patch: { facing: 'E' } })).toBeNull();
   });
 
   it('seule une coque offre ses postes', () => {

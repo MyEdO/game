@@ -491,7 +491,7 @@ describe('C3-d — le bilan de carte dit son cumul, son achèvement sauf quand u
     banc.setState({
       party: [cartographe('h'), cartographe('o')],
       worldMap: { places: [], routes: [{ id: 'r', a: { id: 'pa' }, b: { id: 'pb' } }] } as never,
-      travelPlan: { routeId: 'r', km: 24, etapes: 2, postes: { h: { activityId: CARTES }, o: { activityId: CARTES } }, extendedProgress: 0 } as never,
+      travelPlan: { routeId: 'r', km: 24, etapes: 2, postes: { h: { activityId: CARTES }, o: { activityId: CARTES } } } as never,
     });
   }
   /** Joue une Étape, chaque cartographe à DR 1 ; rend ce que son bilan applique. */

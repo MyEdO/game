@@ -26,7 +26,7 @@ import { tableTotale } from '../lib/tableTotale';
 export type SituationDeBataille = 'tenu' | 'libre' | 'chemin';
 
 /** La fin d'un scénario, en plus de l'élimination et de la déroute : `bords`, un camp gagne quand `nombre` de ses membres
- *  debout sont au bord adverse (`bordsDuDeploiement`), l'attaquant seul ou les deux (`pour`), dans une rencontre à deux camps ; `lieux`, à la fin du Round
+ *  debout sont au bord à atteindre (`bordsDuDeploiement`) : chaque attaquant à celui du défenseur, ou chaque camp à celui d'en face (`pour`) ; `lieux`, à la fin du Round
  *  `auRound`, gagne le camp qui tient le plus de lieux du plateau (`lieuxDuPlateau`), un seul tiré au sort ou tous
  *  (`combien`), le défenseur à égalité ; `rapporter`, le camp dont un porteur d'un objet du scénario est à son propre bord. */
 export type FinDeScenario =
@@ -68,7 +68,7 @@ export interface ObjetTire { objet: string; contenu: string[]; ou: { case: Pt } 
 
 /** Le scénario d'une rencontre, ses camps, le rang de celui qui défend (`RencontreDuTour.camps`), les autres attaquant, les lieux du plateau qu'il
  *  dispute ou fait fouiller, ses objets, les membres de la réserve du défenseur, et pour une fin aux bords le nombre
- *  d'arrivées que dit la phrase de chaque camp (`nombreDArrivees`) : celui de l'attaquant, ou quand les deux y visent le sien. */
+ *  d'arrivées que dit la phrase de chaque camp (`nombreDArrivees`) : le sien s'il vise un bord, sinon le plus petit des attaquants. */
 export interface ScenarioTire { scenario: ScenarioDeBataille; camps: readonly CampDeLaRencontre[]; defenseur: number; lieux: SceneEffectZone[]; objets: ObjetTire[]; reserve: string[]; nombres?: number[] }
 
 /** Le scénario qu'ouvre le combat (`lancerLeCombat`) : son nom, la phrase de chaque camp, ses objets, l'exposition de
@@ -91,7 +91,7 @@ export const lieuxDuPlateau = (scene: Scene): SceneEffectZone[] =>
 function casesEntreLesBords(scene: Scene, enc: EncounterDef): Pt[] {
   const depart = garanti(startOf(scene), scene.id, 'départ du groupe');
   const zone = rectJouable(scene);
-  const [bord] = bordsDuDeploiement(scene, enc);
+  const [{ bord }] = bordsDuDeploiement(scene, enc, 1);
   const milieu = bord.w < zone.w
     ? { ...zone, x: zone.x + Math.floor(zone.w / 4), w: Math.ceil(zone.w / 2) }
     : { ...zone, y: zone.y + Math.floor(zone.h / 4), h: Math.ceil(zone.h / 2) };
@@ -129,7 +129,7 @@ function situationDe(s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }>): {
 }
 
 /** Le scénario de la rencontre `r` du monde `s` sur son plateau `scene`, tiré au poids parmi ceux du réglage que sa
- *  situation admet, que le plateau peut jouer et que ses camps peuvent se disputer (une fin aux `bords` en veut deux) ; `null` sans aucun. La suite (`seedStream`) est dérivée du tour à clé propre : le défenseur
+ *  situation admet et que le plateau peut jouer ; `null` sans aucun. La suite (`seedStream`) est dérivée du tour à clé propre : le défenseur
  *  que rien ne départage, puis le scénario, puis son lieu, ses objets et sa réserve. Les lieux à fouiller sont ceux du
  *  plateau, ses objets au sol se posent sur le plateau de sa rencontre (`plateauDeLaRencontre`). PUR. */
 export function scenarioDeLaRencontre(s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }>, scene: Scene): ScenarioTire | null {
@@ -141,10 +141,14 @@ export function scenarioDeLaRencontre(s: Jeu, r: Extract<RencontreDuTour, { camp
   const membres = (camp: number): string[] => r.camps[camp].flatMap((id) => membresDebout(s, id).map((h) => h.id));
   const lieux = lieuxDuPlateau(scene);
   const jouables = (s.reglageDuTour?.scenarios ?? []).filter((x) => x.situations.includes(situation) && ((x.fin?.genre !== 'lieux' && x.objets?.ou !== 'cache') || lieux.length > 0)
-    && (!x.reserve || membres(defend).length > 1) && (x.fin?.genre !== 'bords' || r.camps.length === 2));
+    && (!x.reserve || membres(defend).length > 1));
   if (!jouables.length) return null;
   const scenario = tirerAuPoids(jouables, tirage);
   const { fin, objets, reserve } = scenario;
+  const nombresAuxBords = ({ pour, nombre }: Extract<FinDeScenario, { genre: 'bords' }>): number[] => {
+    const siens = r.camps.map((_, camp) => nombreDArrivees(nombre, membres(camp).length));
+    return siens.map((n, camp) => (pour === 'tous' || camp !== defend ? n : Math.min(...siens.filter((_, autre) => autre !== defend))));
+  };
   const disputes = fin?.genre === 'lieux' ? (fin.combien === 'tous' ? lieux : tirerDistincts(lieux, 1, tirage)) : objets?.ou === 'cache' ? lieux : [];
   const places = (o: ObjetsDeScenario): ObjetTire['ou'][] => {
     if (o.ou === 'porteurs') return r.camps.flatMap((_, camp) => tirerDistincts(membres(camp), nombreTire(o.nombre, tirage), tirage).map((porteur) => ({ porteur })));
@@ -159,7 +163,7 @@ export function scenarioDeLaRencontre(s: Jeu, r: Extract<RencontreDuTour, { camp
       objet: objets.objet, ou,
       contenu: (objets.contenu ?? []).flatMap((c) => Array.from({ length: nombreTire(c.nombre, tirage) }, () => c.objet)),
     })) : [],
-    ...(fin?.genre === 'bords' ? { nombres: r.camps.map((_, camp) => nombreDArrivees(fin.nombre, membres(fin.pour === 'tous' ? camp : 1 - defend).length)) } : {}),
+    ...(fin?.genre === 'bords' ? { nombres: nombresAuxBords(fin) } : {}),
     reserve: reserve ? tirerDistincts(membres(defend), Math.floor(membres(defend).length / 2), tirage) : [],
   };
 }
@@ -168,11 +172,12 @@ export function scenarioDeLaRencontre(s: Jeu, r: Extract<RencontreDuTour, { camp
 function objectifDuScenario({ scenario: { fin }, camps, defenseur, lieux }: ScenarioTire, scene: Scene, enc: EncounterDef): VictoryCondition | undefined {
   if (!fin) return enc.victoryCondition;
   if (fin.genre === 'lieux') return { type: 'tenirLesZones', zones: lieux.map(({ id }) => id), auRound: fin.auRound, egalite: camps[defenseur] };
-  const bords = bordsDuDeploiement(scene, enc);
-  if (fin.genre === 'rapporter') return { type: 'reachZone', arrivees: camps.map((camp, rang) => ({ camp, rect: bords[rang], count: 1, avecLObjet: true })) };
+  const bords = bordsDuDeploiement(scene, enc, camps.length);
+  if (fin.genre === 'rapporter') return { type: 'reachZone', arrivees: camps.map((camp, rang) => ({ camp, rect: bords[rang].bord, count: 1, avecLObjet: true })) };
   return {
     type: 'reachZone',
-    arrivees: camps.flatMap((camp, rang) => (fin.pour === 'tous' || rang !== defenseur ? [{ camp, rect: bords[1 - rang], count: fin.nombre }] : [])),
+    arrivees: camps.flatMap((camp, rang) => (fin.pour === 'tous' ? [{ camp, rect: bords[rang].enFace, count: fin.nombre }]
+      : rang === defenseur ? [] : [{ camp, rect: bords[defenseur].bord, count: fin.nombre }])),
   };
 }
 

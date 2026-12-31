@@ -148,7 +148,7 @@ import type { BuiltCascadeStep } from './stepBrand';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { designeGaranti } from './ligneDeJet';
 import { tenuParUnHumain } from './sieges';
-import { ecrireActeur, porteurParId } from './monde/combatants';
+import { actorIn, ecrireActeur, porteurParId } from './monde/combatants';
 import { articleACommander, composantsACommander, orderBlockOf } from '../engine/activities';
 import { poserDansLeBrouillon, type CompositionDActivite } from './verdictsDInterlude/composition';
 import { prixDeLaCommande } from './verdictsDInterlude/inventions';
@@ -440,13 +440,14 @@ export function titulairesDuRabaisDIntermede(s: Jeu, m: MerchantState): Combatan
  *  dans `recueil`. */
 export function sansRabaisDIntermede(s: Jeu, ids: readonly string[], recueil: Applique, cat: Catalogue = catalogueDuProcessus()): PatchDeFlux {
   if (!ids.length) return {};
-  return ecrireActeur(s, ids, (h) => {
+  const sansLeDroit = (h: Combatant): { heros: Combatant; dit: Applique } => {
     const heros = structuredClone(h);
     const portes: Applique = [];
     const echus = removeActiveEffects(heros, (e) => e.effectId === EFFET_DU_RABAIS_D_INTERMEDE, portes, cat);
-    recueil.push(...echus.map((e) => finDEffet(heros, e)), ...portes);
-    return heros;
-  });
+    return { heros, dit: [...echus.map((e) => finDEffet(heros, e)), ...portes] };
+  };
+  for (const id of ids) recueil.push(...sansLeDroit(garanti(actorIn(s, id), id, 'titulaire du rabais')).dit);
+  return ecrireActeur(s, ids, (h) => sansLeDroit(h).heros);
 }
 
 function beneficiaireDuRabais(s: Jeu, m: MerchantState): Combatant | undefined {

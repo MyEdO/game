@@ -228,6 +228,9 @@ export interface BattleState {
   baseOrder?: string[];
   turn: number;
   round: number;
+  /** Les gens du bord sans fiche gardée qui se battent, chacun à son poste tel qu'il y est entré (`gensDuBord`) ; la fin de la
+   *  rencontre les rend à leur registre (`rendreALEquipage`). MDG 77 l.11-20 */
+  gensDuBord?: Readonly<Record<string, PosteDuBord>>;
   /** Marins ayant déjà contribué à un Test d'équipage CE ROUND, par navire (`shipId → crewId[]`). Réinitialisé au début de
    *  chaque Round (`enterRoundStartPause`) ; un marin déjà listé cumule (MDG 72 l.48). Un aéronef s'y inscrit lui-même une fois sa manœuvre du Round
    *  faite (`appareilAManoeuvre`). DPG 28 l.19 */
@@ -1351,6 +1354,9 @@ export interface EtatDeJeu {
   /** Le dernier jour de campagne (`dayIndex`) où le groupe a cherché la contrebande, par id de lieu
    *  (`chercherLaContrebande`). MyEdO/game#7473 */
   recherchesDuMilieu: Record<import('../lib/idDeLieu').IdDeLieu, number>;
+  /** Le dernier Marchandage fait à chaque établissement d'un lieu : son jour, et la variation de prix qu'il donne à l'achat et à
+   *  la vente (`variationConsignee`). CRB 028 l.182 */
+  marchandagesDesLieux: Record<import('../lib/idDeLieu').IdDeLieu, Record<string, { jour: number; achat: number; vente: number }>>;
   /** La jungle qui avance sur les colonies, par id de lieu : les Déforestations encore dues avant toute Construction,
    *  posées par l'op `jungleQuiAvance`, décomptées par l'op `defricher`, lues par la Condition `jungle`. Lustria 87 l.91 ;
    *  MyEdO/game#5480 */
@@ -1464,6 +1470,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     villes: {},
     tresors: {},
     recherchesDuMilieu: {},
+    marchandagesDesLieux: {},
     etatsPosesDesLieux: {},
     jungle: {},
     worldMapOpen: false,

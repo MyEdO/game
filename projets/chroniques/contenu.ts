@@ -20,18 +20,18 @@ const RATIONS = Array.from({ length: 3 }, () => ({ id: 'ration' }) as const);
 const SORTS_MINEURS = [{ id: 'flechette' }, { id: 'choc' }, { id: 'eblouissant' }] as const;
 
 /** Le livre du projet : les plans des carrières de recrue sans plan dans la base, chacun ses vivres et la première
- *  Caractéristique de son niveau 1 ; ceux des lanceurs des cultes, les Talents clés de chaque niveau, au niveau 1 dans
+ *  Caractéristique de son niveau 1, le patrouilleur routier la Compétence qui soigne son cheval (LDB 08 l.1874 ; AA 66 l.7) ; ceux des lanceurs des cultes, les Talents clés de chaque niveau, au niveau 1 dans
  *  l'ordre où le Talent de carrière les vise (`talentDuPlan`), les sorts qu'ils ouvrent, puis les Compétences et Caractéristiques de la carrière (careerLevels.json `magus-du-culte-de-tzeentch-1` à
- *  `-4`, `guerrier-de-tzeentch-1` à `-4`). Valeur d'adaptation MyEdO/game#5906, MyEdO/game#5958, MyEdO/game#6002 */
+ *  `-4`, `guerrier-de-tzeentch-1` à `-4`). Valeur d'adaptation MyEdO/game#5906, MyEdO/game#5958, MyEdO/game#6002, MyEdO/game#6407 */
 const LIVRE = {
   'plans-de-carriere.json': [
     ...([
       ['garde', 'Garde', 'capacite-de-combat'], ['eclaireur', 'Éclaireur', 'endurance'],
-      ['patrouilleur-routier', 'Patrouilleur routier', 'capacite-de-tir'], ['patrouilleur-fluvial', 'Patrouilleur fluvial', 'capacite-de-tir'],
+      ['patrouilleur-routier', 'Patrouilleur routier', 'capacite-de-tir', { 2: [{ id: 'soin-aux-animaux' }] }], ['patrouilleur-fluvial', 'Patrouilleur fluvial', 'capacite-de-tir'],
       ['hors-la-loi', 'Hors-la-loi', 'capacite-de-combat'], ['contrebandier', 'Contrebandier', 'agilite'],
-    ] as const).map(([id, label, carac]) => ({
+    ] as const).map(([id, label, carac, skills = {}]) => ({
       id, type: 'plans-de-carriere', label, maison: `plan de la recrue ${id} des compagnies de Chroniques, MyEdO/game#5906`, carriere: { id },
-      talents: {}, skills: {}, characteristics: { 1: [carac] }, equipement: { 1: RATIONS },
+      talents: {}, skills, characteristics: { 1: [carac] }, equipement: { 1: RATIONS },
     } as const)),
     {
       id: 'magus-du-culte-de-tzeentch', type: 'plans-de-carriere', label: 'Magus du culte de Tzeentch',
@@ -242,7 +242,7 @@ export const contenu: ContenuDUnJeu<typeof LIVRE> = {
   offreLesPretires: true,
   richesseDeDepartDeCompagnie: null,
   profilsDeCompagnie: PROFILS, reglageDuTour: REGLAGE_DU_TOUR,
-  composition: { regles: { 'cout-de-la-guerre': true, 'regie-des-lieux': true, 'voyage-en-pleine-nature': true, 'voyage-allures': true }, modifications: MODIFICATIONS, livre: LIVRE },
+  composition: { proseVO: 'enClair', regles: { 'cout-de-la-guerre': true, 'regie-des-lieux': true, 'voyage-en-pleine-nature': true, 'voyage-allures': true }, modifications: MODIFICATIONS, livre: LIVRE },
   tailleDuGroupe: 4,
   campagnes: [chroniques],
   scenarios: [],

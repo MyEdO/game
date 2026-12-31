@@ -138,7 +138,7 @@ const CLES: Record<string, string> = {
   "precipitations": '7ec365878940bd8f',
   "vents": 'c36032d40e3c6576',
   "visibilites": '7ec365878940bd8f',
-  "weatherConditions": 'de6ae6078edd292d',
+  "weatherConditions": 'fb222087b22be32a',
   "weatherTemperatures": 'c36032d40e3c6576',
   "raceAppearance": '42a66dc2ab19b49c',
   "pregens": '75ef39049b87be63',
