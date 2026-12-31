@@ -81,7 +81,7 @@ describe('combat-sur-la-defensive — Action « Sur la Défensive » (LDB 13 l.1
     setBattle([h, enemy({})]);
     banc.getState().prendreLaDefensive();
     const st = banc.getState().battle!;
-    expect(st.combatants.find((c) => c.id === 'h1')!.defensiveStance).toBeFalsy();
+    expect(st.combatants.find((c) => c.id === 'h1')!.defensiveStance).toBeUndefined();
     expect(st.acted).toBe(false); // Action non consommée
   });
 });

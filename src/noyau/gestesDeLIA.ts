@@ -2,7 +2,7 @@
  * LES GESTES DE L'IA (#5042) — chaque offre que la barre du joueur ouvre à l'actif (`offresDeLActif`), classée par une table
  * totale (`CLASSEMENT`), notée à l'échelle de la décision (`DecisionDeLIA.peser`), et la meilleure jouée (`gesteVoulu`).
  */
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ActionId } from '../data';
 import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs/combat';
 import { localisationTouchee } from '../engine/localisationDuCoup';
@@ -15,7 +15,7 @@ import { armeADesarmer, armeDeLaParadeOuDeLaMain, combatValue, coupSansJet } fro
 import { armeLeModeDeTouche, distraireDe } from '../engine/combatFeatures/dispatch';
 import {
   COND, hasCondition, isActionLocked, pionsQuiBlessent, poseDeterminationCanceller, recoveredStacks,
-  regleDeLaPose, retirerLEtat, retirerLesPions, stacks, releaseConditionLocks,
+  regleDeLaPose, retirerLEtat, retirerLesPions, stacks, releaseConditionLocks, estTue,
 } from '../engine/conditions';
 import { consommableDe, usageConsommeLObjet } from '../engine/consumables';
 import { attaqueDeCle, selfManeuversOf, type ManoeuvreComposee } from '../engine/creatureAttacks';
@@ -123,45 +123,20 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { echelleDe } from '../geometry/grid';
 import { tileFromKey } from './monde/path';
 import { chevaucher, DIRIGER, dismount, montureNonDressee, mountOf, mouvementDonne, prendreToutLeMouvement } from './mount';
+import { agressionDe, enfreint } from './infraction';
 import { cibleImposee } from './refusDuTour';
 import { parametresDuSoin, remedeDuSoin, soinAEngager } from './acteDeSoin';
 import { porteurDeLObjet } from './monde/carrier';
 import { aiDriven } from './netOwnership';
 import type { SoinPret } from './pendings/soin';
-import {
-  estSoignable,
-  estUneOuverture,
-  objetsAEngager,
-  ouvertureDuSoin,
-  refusDuModeDuSoin,
-  soinOuvert,
-  soinSousLActe,
-  soinSousLaFourniture,
-} from './soin';
+import { estSoignable, estUneOuverture, objetsAEngager, ouvertureDuSoin, refusDuModeDuSoin, soinOuvert, soinSousLActe, soinSousLaFourniture } from './soin';
 import { chancesDuJet } from './soldeDuJet';
+import type { Classement, Evaluation, MomentDeLIA, Plateau, ValeurDuGeste } from './noteDeLIA';
 import { effectSourcesOf, maneuverEffects } from './triggeredEffects';
 import { opsDeLUsage, sourceDeLUsage } from './verdictDeConsommation';
 import { ciblesDeLaVisee } from './visee';
-import {
-  CALME,
-  type MomentDeLIA,
-  type Plateau,
-  type Evaluation,
-  type ValeurDuGeste,
-  gainDuClone,
-  chanceDuSien,
-  armeDeMelee,
-  sansElan,
-  siens,
-  unDesSiensAgit,
-  gainDUnPas,
-  sansLArme,
-  plateauDe,
-} from './plateauDeLIA';
+import { CALME, gainDuClone, chanceDuSien, armeDeMelee, sansElan, siens, unDesSiensAgit, gainDUnPas, sansLArme, plateauDe } from './plateauDeLIA';
 import { intimider, dresser, influencerLesAnimaux, charmer, ordonner } from './influenceDeLIA';
-
-/** `decision` : la lecture qui la joue déjà ; `horsDeLIA` : pourquoi l'IA ne la joue pas. */
-type Classement = ValeurDuGeste | { decision: string } | { horsDeLIA: string };
 
 /** Le geste retenu : sa clé (`TourEnCours.gestesJoues`), ce qu'il prend, son jeu par les verbes du joueur. */
 export interface GesteRetenu { cle: string; actionId: string; economie: Offre['economie']; cibleId?: string; jouer: (a: ActionsDuNoyau) => void }
@@ -612,6 +587,16 @@ const prendreLaPosture: ValeurDuGeste = (x, { def: { stance } }) => {
   return [{ cible, valeur: tir({ [stance]: true }) - tir() }];
 };
 
+/** L'Inconscient adverse, hors ceux que la Mort subite a sortis (`estTue`), que la règle `ia-acheve` lui laisse tuer : jamais, dès que possible, ou quand la décision ne prend pas
+ *  l'Action. LDB 18 l.36 ; LDB 40 l.25-31 */
+const achever: ValeurDuGeste = (x, { args: { targetId } }) => {
+  const mode = regle('ia-acheve', x.cat);
+  const cible = inBattleId(x.battle, targetId);
+  if (!cible || mode === 'jamais' || estTue(cible, x.cat) || !effectivelyHostile(x.moi, cible) || enfreint(x.moi, [agressionDe(cible)], x.s.gameTime, x.cat)) return [];
+  if (mode === 'ignore-tant-que-debout' && priseDeLaDecision(x).action) return [];
+  return [{ cible, valeur: Number.EPSILON, urgent: true }];
+};
+
 /** Un sursis : les coups de ses engagés le feraient tomber ce Round, et un autre des siens s'en sert ; la garde vaut les
  *  Blessures et la chute qu'elle écarte (`pertesDe`), sur la Compétence de l'offre. LDB 13 l.108-110 ; CRB 034 l.43-45 */
 const prendreLaDefensive: ValeurDuGeste = (x, { args: { competenceDeDefense } }) => {
@@ -810,6 +795,7 @@ export const CLASSEMENT: Readonly<Record<ActionId, Classement>> = {
   'sauvetage-d-un-noye': secourir,
   'rester-en-vol': { decision: 'deciderDuVol' },
   'fin-de-vol': { horsDeLIA: 'le Mouvement qui finit sans rester en vol pose le volant' },
+  achever,
   'usage-objet': utiliserLObjet,
   defensive: prendreLaDefensive,
   'action-de-plus': { decision: 'poursuivreLeTour' },

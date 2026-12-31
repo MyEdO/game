@@ -532,7 +532,7 @@ it('le balayage de l’IA saute qui son dieu protège, sans y perdre un enchaîn
   const h = tenuPar('sigmar', 'pretre', { camp: 'ennemis' });
   const [touche, n, humain] = [combattant({ id: 'touche', pos: { x: 2, y: 3 } }), combattant({ id: 'nain', pos: { x: 3, y: 2 }, groups: ['nain'] } as never), combattant({ id: 'humain', pos: { x: 1, y: 2 } })];
   bataille(h, touche, n, humain);
-  resumeCleaveChain(banc.getState, banc.setState, vif(), vif('touche'), { hitIds: ['touche'], n: 0, bcc: 1, fm: false }, true);
+  resumeCleaveChain(banc.getState, banc.setState, vif(), vif('touche'), { hitIds: ['touche'], n: 0, bcc: 1, fm: false }, { hit: true });
   expect([defenseEnCours(g())?.defenderId, vif('nain').wounds.current, vif().sinPoints ?? 0]).toEqual(['humain', 30, 0]);
 });
 

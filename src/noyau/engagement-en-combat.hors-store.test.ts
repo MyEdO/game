@@ -254,11 +254,11 @@ describe('Frappe Mortelle de Taille : une chaîne par Tour, nouée de touche en 
     get().ensemencerLeTirage(2);
     const { heros: [h1, h2, h3], ennemi } = geant();
     const chaine = { hitIds: [h1.id, h2.id], n: 1, bcc: 8, fm: false };
-    resumeCleaveChain(get, banc.setState, reluDans(get, ennemi), reluDans(get, h2), chaine, false);
+    resumeCleaveChain(get, banc.setState, reluDans(get, ennemi), reluDans(get, h2), chaine, { hit: false });
     draineCascade(get);
     expect(reluDans(get, h3).wounds.current).toBe(60);
     const avant = get().battle!.log.length;
-    resumeCleaveChain(get, banc.setState, reluDans(get, ennemi), reluDans(get, h2), chaine, true);
+    resumeCleaveChain(get, banc.setState, reluDans(get, ennemi), reluDans(get, h2), chaine, { hit: true });
     draineCascade(get);
     expect(get().battle!.log.slice(avant).some((l) => l.kind === 'attaque' && l.targetId === h3.id)).toBe(true);
   });

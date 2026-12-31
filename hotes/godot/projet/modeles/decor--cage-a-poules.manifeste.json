@@ -1,0 +1,51 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "cage-a-poules"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "plume",
+      "palette": "corps",
+      "matiere": "prop--pelage-blanc"
+    },
+    {
+      "nom": "corne",
+      "palette": "vet1",
+      "matiere": "prop--corne"
+    },
+    {
+      "nom": "crete",
+      "palette": "vet2",
+      "matiere": "prop--toile-ecarlate"
+    },
+    {
+      "nom": "truffe",
+      "palette": "accent",
+      "matiere": "prop--ombre"
+    },
+    {
+      "nom": "osier",
+      "palette": "vet1",
+      "matiere": "prop--osier"
+    },
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "paille",
+      "palette": "vegetal",
+      "matiere": "prop--paille"
+    }
+  ],
+  "glb": {
+    "sha256": "3f9fd398d220926db7dddf828510181f63f67b6e0c3d43fea74cb1bea3b8f0dd",
+    "octets": 503720
+  }
+}

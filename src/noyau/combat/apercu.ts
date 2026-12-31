@@ -6,6 +6,8 @@ import type { Combatant, HitLocation, Weapon, Difficulty, LigneDeDR, LigneDeSour
 import { t as tr } from '../../i18n';
 import type { SubstitutionJetee, ModLine, DifficultyShown, DefenseMode, ContexteDeDefense, ModeDeDefenseArmee, DerivationDeTouche } from '../../engine/combat';
 import {
+  attaqueDuTest,
+  porteeDuTir,
   combatValue,
   attackModifiers,
   defenseTargetMods,
@@ -124,7 +126,7 @@ export function previewAttack(
       surLaCible: m.mods, plafond: 'difficultes', sources: m.sources,
     }, catalogueDu(get())) };
   };
-  const solde = soldeAttendu(s, { ...jetDAttaque(attacker, weapon, kind, catalogueDu(get())), attaque: { mode: kind, contre: target.id, ...(location ? { visee: location } : {}) } }, cibleDe(cibleMesuree(monter().line)));
+  const solde = soldeAttendu(s, { ...jetDAttaque(attacker, weapon, kind, catalogueDu(get())), attaque: attaqueDuTest(kind === 'melee' ? 'melee' : porteeDuTir(dist, rangeM, mpt, attacker, target, catalogueDu(get()), reglesIgnorees(attacker, weapon, catalogueDu(get()))), target, location) }, cibleDe(cibleMesuree(monter().line)));
   const { m, line } = monter({ location, emplacement: opts?.emplacement }, solde);
   const modsDR = [...m.modsDR, ...visibiliteDeLAttaque(get, attacker, weapon, dist * mpt, opts?.tirIndirect)];
   return {

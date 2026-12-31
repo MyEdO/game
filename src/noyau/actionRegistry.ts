@@ -31,7 +31,7 @@ import {
   type ManoeuvreSurSoi,
   type SecoursALaCoque,
   type UsageOffert,
-} from './porteursDesActions';
+} from './porteursDAction';
 import type { ActionsDuNoyau, GesteDuNoyau, VerbesDeLaBarre } from './actionsDuNoyau';
 import type {
   IdDAffliction,
@@ -146,6 +146,7 @@ import { combatAdvantageSkills, elanAuPlafond } from '../engine/skillCombatApps'
 import { activeCombatant } from './combat/arme';
 import { refusDeChangerDeVol } from './combat/vol';
 import { noyesASecourir } from './nage';
+import { armeDuCoupDeGrace } from './combat/resolution';
 import { placingZoneOf, runesAPortee, sortsDissipables } from './combat/incantation';
 import { STANCE_BLOCK } from './combat/defense';
 import { voileDuLieu } from './meteoDuLieu';
@@ -914,6 +915,13 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
   'cibles-noyees': (ctx) => noyesASecourir(ctx.scene, ctx.battle, ctx.active, catalogueDuSelecteur(ctx)),
   'cibles-aspersion': (ctx) =>
     ciblesAAsperger(ctx, catalogueDuSelecteur(ctx)),
+  /** Les Inconscients que l'actif peut tuer sans jet (`armeDuCoupDeGrace`). LDB 18 l.36 ; AA 46 l.9 ; CRB 036 l.185 */
+  'inconscients-a-achever': (ctx) => {
+    const { state, battle, active } = ctx;
+    if (!state) return [];
+    const s = { ...state, battle, catalogue: catalogueDuSelecteur(ctx) };
+    return battle.combatants.filter((c) => armeDuCoupDeGrace(() => s, active, c));
+  },
   'allies-a-portee-de-voix': ({ active, battle, scene }) => alliesAPorteeDeVoix(scene, active, battle.combatants),
   'allies-sans-bouclier-adjacents': (ctx) => alliesSansBouclier(ctx.scene, ctx.battle, ctx.active, catalogueDuSelecteur(ctx)),
   /** Les adversaires que sa monture frappe (`ciblesDirigees`). AA 67 l.33-38 */
@@ -1152,6 +1160,7 @@ const ARGUMENTS_DE_LA_BARRE: { readonly [V in keyof VerbesDeLaBarre]: LectureDuV
   basculerLeModeDeTouche: { args: [{ entree: (def) => def.modeDeTouche }] },
   basculerLaPosture: { args: [{ entree: (def) => def.stance }] },
   aspergerDEau: { args: [{ cle: 'targetId', defaut: (ctx) => ciblesAAsperger(ctx, catalogueDuSelecteur(ctx))[0]?.id, omissible: true }] },
+  achever: { args: [{ cle: 'targetId' }], requis: ['targetId'] },
   prendreLaDefensive: { args: [{ cle: 'competenceDeDefense', defaut: (ctx) => cleDeLaMeilleureDefense(ctx.active, catalogueDuSelecteur(ctx)), omissible: true }] },
   prendreLActionDePlus: {},
   acheterUneAction: {},

@@ -1,5 +1,4 @@
 /** Le plateau que lisent les notes des gestes de l’IA (`gestesDeLIA.ts`), et les mesures qu’elles partagent. #5042 */
-import { type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { surFichesFigees } from '../engine/fichesFigees';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { canTakeAction, isOutOfAction } from '../engine/conditions';
@@ -9,68 +8,16 @@ import { campOf, effectivelyHostile } from '../engine/relations';
 import { type TestDesigne } from '../engine/skills';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty } from '../engine/types';
 import { garanti } from '../lib/garanti';
-import { type Offre } from './actionRegistry';
-import type { GesteDuNoyau } from './actionsDuNoyau';
 import { adversairesEngages } from './combat/surnombre';
 import { spendableAdvantage } from './combat/advantagePool';
-import { type BattleState } from './etat';
-import type { Get } from './flowTypes';
 import { adversairesDe } from './monde/ai/frappe';
-import { type CauseDeLaDecision, type DecisionDeLIA, type EnemyTurnInput } from './monde/ai/contrat';
-import { bestAttackEV, HORIZON_DE_BENEFICE, valeurDUnAvantage, type OpEvalCtx } from './monde/aiSpellValue';
+import type { MomentDeLIA, Plateau } from './noteDeLIA';
+import { bestAttackEV, HORIZON_DE_BENEFICE, valeurDUnAvantage } from './monde/aiSpellValue';
 import { chanceDuTest } from './monde/chanceDuTest';
 import { inBattleId } from './monde/combatants';
-import type { SoinPret } from './pendings/soin';
-
-type Etat = ReturnType<Get>;
 
 export const CALME: TestDesigne = { skill: { id: 'calme' } };
 
-/** Le moment du tour de l'IA qu'une note regarde : l'acteur, l'entrée de sa décision, et cette décision. */
-export interface MomentDeLIA { get: Get; moi: Combatant; input: EnemyTurnInput; decision: DecisionDeLIA }
-
-export interface Plateau extends MomentDeLIA {
-  s: Etat;
-  battle: BattleState;
-  cat: Catalogue;
-  /** L'adversaire de référence : celui que vise la décision, sinon le premier. */
-  foe: Combatant | null;
-  ops: OpEvalCtx & { elan: number };
-  /** Le meilleur coup attendu d'un combattant sur un autre (`bestAttackEV`), mesuré une fois. */
-  coup(c: Combatant, foe: Combatant | null): number;
-}
-
-/** Une façon de jouer l'offre, et ce qu'elle vaut. */
-export interface Evaluation {
-  /** Ce qu'elle rapporte en Blessures-équivalent, l'unité d'`opValue`, que `DecisionDeLIA.peser` pèse. */
-  valeur?: number;
-  /** Ce que la décision y gagne ou y perd, déjà pesé, à l'échelle de `DecisionDeLIA.utilite`. */
-  utilite?: number;
-  /** Les seules Blessures que l'adverse `cible` y perd (`DecisionDeLIA.peser`) ; absentes : aucune. */
-  blessures?: () => number;
-  /** Celui qui reçoit l'effet, l'acteur à défaut. */
-  cible?: Combatant;
-  /** Le geste, celui de l'offre à défaut. */
-  geste?: GesteDuNoyau;
-  /** Le combattant à cliquer, l'offre armée. */
-  clic?: Combatant;
-  /** Le soin à ouvrir d'un trait au clic. */
-  soin?: SoinPret;
-  /** Le choix à prendre dans l'étape que le geste ouvre. */
-  choix?: string;
-  /** Ce que le geste prend, le coût de l'offre à défaut. */
-  economie?: Offre['economie'];
-  /** Ce que le geste lève de ce qui impose la décision. */
-  leve?: CauseDeLaDecision;
-  /** Le geste marche, puis prend l'Action. */
-  marche?: true;
-  /** Chaque Round sans lui coûte des Blessures, ou il tient le cap d'un véhicule lancé : il passe avant toute décision qui n'est pas imposée. */
-  urgent?: true;
-  /** L'Action mène elle-même le véhicule : retenue, elle remplace le cap à tenir. */
-  mene?: true;
-}
-
-export type ValeurDuGeste = (x: Plateau, offre: Offre) => readonly Evaluation[];
 /** Ce que gagne `sujet` à être changé par `changer` pendant `rounds` Rounds : ses coups espérés en plus, ceux de ses
  *  engagés, à défaut de son adversaire de référence, en moins, et l'Avantage que la réserve de son camp y prend (`valeurDUnAvantage`). */
 export function gainDuClone(x: Plateau, sujet: Combatant, rounds: number, changer: (clone: Combatant) => Combatant | void): number {

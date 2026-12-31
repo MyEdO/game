@@ -12,7 +12,7 @@ import { parseRefKey, refKey } from '../engine/careerSlots';
 import { garanti } from '../lib/garanti';
 import { competencesDeDefense } from './combat/choixDeDefense';
 import { offreArmee, offreDeId, offresDeLActif, type Offre } from './actionRegistry';
-import { ACTION_PORTEURS } from './porteursDesActions';
+import { ACTION_PORTEURS } from './porteursDAction';
 import {
   cleEntree,
   CLE_D_ATTAQUE,

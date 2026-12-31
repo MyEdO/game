@@ -18,6 +18,7 @@ import type { Possession } from '../engine/possession';
 import { vehicleCombatant } from '../engine/vehicle';
 import { entreeDe, regle } from '../data/schemas/catalogue/catalogue';
 import { voileSansProfil } from '../engine/seaNavigation';
+import { effectiveSeaM } from './voyageEnMer/perils';
 import { t } from '../i18n';
 import { entreeDeNarration } from '../engine/journal';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
@@ -238,12 +239,26 @@ describe('Cogue pirate — se soumettre : pillage + tribut (#327 A5.3)', () => {
     expect(get().journal).toContainEqual(entreeDeNarration(t('sv.boardingStart', { ship: 'Cogue pirate' })));
   });
 
-  it('fuir → la poursuite porte le navire hostile posé par `openPirateHail`, à son M de conception (Cogue : M 5, MDG 54-58)', () => {
+  it('fuir → la poursuite porte le navire hostile posé par `openPirateHail`, à son M de conception sous le vent du jour (Cogue : M 5, MDG 54-58)', () => {
     set({ travelPlan: { interrupted: true, vehicle: coque('cogue'), sea: { lines: [], heading: 'est', weather: { vent: 'brise-fraiche', visibilite: 'degage' }, windFrom: 'ouest', boarding: { shipRef: 'cogue', crewRef: 'humain', count: 25, label: 'La Dent de Manann' } } } as never } as never);
     startCascade(get, set, { title: fixtureText('Cogue pirate'), purpose: 'test', steps: [hailStep()] });
     get().jetRegler('cascade', 'choix', 'fuir', 'merPiratesSommation');
     get().jetValider('cascade');
-    expect(get().travelPlan!.sea!.crisis).toMatchObject({ kind: 'poursuite', label: 'La Dent de Manann', foeM: 5 });
+    expect(get().travelPlan!.sea!.crisis).toMatchObject({ kind: 'poursuite', label: 'La Dent de Manann', foeM: 6 });
+  });
+
+  it('fuir : le vent du jour porte le poursuivant comme sa proie, un même navire garde un même M (MDG 65 l.64 ; MDG 63 l.112-122)', () => {
+    const m = [];
+    for (const [windFrom, vent] of [['ouest', 'brise-fraiche'], ['est', 'brise-fraiche'], ['nord', 'calme-plat']] as const) {
+      set({ travelPlan: { interrupted: true, vehicle: coque('cogue'), sea: { lines: [], heading: 'est', weather: { vent, visibilite: 'degage' }, windFrom, boarding: { shipRef: 'cogue', crewRef: 'humain', count: 25, label: 'La Dent de Manann' } } } as never } as never);
+      startCascade(get, set, { title: fixtureText('Cogue pirate'), purpose: 'test', steps: [hailStep()] });
+      get().jetRegler('cascade', 'choix', 'fuir', 'merPiratesSommation');
+      get().jetValider('cascade');
+      const crise = get().travelPlan!.sea!.crisis;
+      m.push(crise?.kind === 'poursuite' ? crise.foeM : undefined);
+      expect(m[m.length - 1], `${vent} de l’${windFrom}`).toBe(effectiveSeaM(get).m ?? 1);
+    }
+    expect(m[0]).toBeGreaterThan(m[1]!);
   });
 
   it('fuir → le poursuivant navigue à la meilleure Voile de son chef et de son équipage, à défaut à la Voile maison (MDG 65 l.25)', () => {

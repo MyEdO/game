@@ -83,7 +83,7 @@ import { EVT, bus } from '../bus';
 import { compterLaSurchauffe, creatureAttackKind, servirLeTir } from './gratuites';
 import { markActed } from './tourPilote';
 import { attackerFumbled, checkFocusInterruption, emettreLaTouche, encaisserLAire, issuesDuCoup } from './focalisation';
-import { faitsDeLArmeAdverse, jouerLAgression, jouerLIssueDuTest, jouerLeDelit } from '../triggeredEffects';
+import { faitsDeLArmeAdverse, jouerLAgression, jouerLIssueDuTest, jouerLesDelitsDuCoup } from '../triggeredEffects';
 import { checkBattleOver } from './finDeCombat';
 import { incidentDuCoup } from './passive';
 import { laisserTomber } from '../../engine/items/lacher';
@@ -101,7 +101,6 @@ import { refusDeLaPiece } from '../combatManeuvers';
 import { bestDefenseMode, contexteEnMelee } from './choixDeDefense';
 import { horsDuTirEnSelle, mountOf } from '../mount';
 import { emitCombatEvent } from '../combatEvents';
-import { inBattleId } from '../monde/combatants';
 import { drainPendingLog, enfilerAuJournal } from '../effets/journal';
 import { issueDeTest } from '../../engine/issueDeTest';
 import { hasActiveFlag } from '../../engine/activeFlags';
@@ -214,10 +213,11 @@ function engagerParLeCoup(attacker: Combatant, target: Combatant, weapon: Weapon
   markAttacked(attacker, target);
 }
 
-/** La touche tue sa cible sans Blessure à compter (`AttackResult.autoKill`). LDB 16 l.113 ; LDB 17 l.29 */
+/** La touche tue sa cible sans Blessure à compter (`AttackResult.autoKill`). LDB 16 l.113 ; LDB 17 l.29 ; LDB 43 l.281 */
 function tuerDOffice(get: Get, set: SetFn, attacker: Combatant, target: Combatant, weapon: Weapon, res: AttackResult, suite: SuiteDeCoup, degatsDuTir: AttackResult['damage']): void {
   gacherLaVisee(get().battle, attacker, 'action', get().catalogue);
   attacker.pointage = undefined;
+  const vulnerable = auteursDeSaVulnerabilite(target, get().catalogue);
   engagerParLeCoup(attacker, target, weapon, suite);
   const surpris = retirerLEtat(target, COND.surpris, 1, get().catalogue); // LDB 16 l.139 ; LDB 85 l.43
   const avantLeCoup = instantaneAvantLeCoup(target);
@@ -226,7 +226,7 @@ function tuerDOffice(get: Get, set: SetFn, attacker: Combatant, target: Combatan
   marquerLeCoup(target, attacker, weapon);
   viderLesBlessures(target, attacker.id, mort, get().catalogue);
   finalizeHeroDeath(get, set, target, avantLeCoup, mort, attacker);
-  delierLeHorsDeCombat(get, target);
+  const delies = delierLeHorsDeCombat(get, target);
   if (attacker.pos && target.pos) {
     set((s: Jeu) => avecLesCapsDuGeste(s, [[attacker, target], [target, attacker]]));
   }
@@ -234,10 +234,11 @@ function tuerDOffice(get: Get, set: SetFn, attacker: Combatant, target: Combatan
   const b = get().battle ? markActed(get, set) : null; // scellé AVANT la copie du journal (le déclencheur y pousse ses lignes)
   const log = [
     ev('attaque', coup, attacker.id, target.id),
-    ...evLines(surpris, 'information', target.id), ...evLines(mort, 'mort', target.id),
+    ...evLines(surpris, 'information', target.id), ...evLines(mort, 'mort', target.id), ...evLines(delies, 'information', target.id),
     ...evLines(encaisserLAire(get, set, suite.passe, attacker, target, weapon, { ...res, damage: degatsDuTir }, suite.depense), 'tir', attacker.id, target.id),
     ...evLines(jouerLAgression(get, set, suite.passe, attacker, target), 'etat', attacker.id),
   ];
+  jouerLesDelitsDuCoup(get, set, attacker.id, vulnerable, (lignes, id) => log.push(...evLines(lignes, 'etat', id)));
   journaliserLeCoup(get, set, b, log, true);
   if (suite.secondeFrappe) gagnerParLesDeuxArmes(get, set, attacker, weapon, res, avantLeCoup);
   bus.emit(EVT.SCENE_DIRTY);
@@ -334,10 +335,7 @@ function signalerLeCoup(get: Get, set: SetFn, coup: {
   if (res.advantageTo === 'defenseur') emitCombatEvent('onAttaquePerdue', deLAttaquant());
   log.push(...evLines(jouerLAgression(get, set, suite.passe, attacker, viseeDuCoup(battle, target, res)), 'etat', attacker.id));
   emitCombatEvent('onAttacked', { get, set, battle, self: target, audience: [target], sink: auJournal(attacker.id), triggerCtx: { victim: attacker, woundsDealt: res.woundsLost, issue: issues.vise, location: res.location, ...faitsDeLArmeAdverse(weapon, cat), ...(suite.grapple ? { attackKind: 'empoignade' } : {}) } });
-  for (const id of new Set(vulnerable.length ? [attacker.id, ...vulnerable] : [])) {
-    const delinquant = inBattleId(battle, id ?? undefined);
-    if (delinquant) enfilerAuJournal(get, set, jouerLeDelit(get, set, delinquant), delinquant.id);
-  }
+  jouerLesDelitsDuCoup(get, set, attacker.id, vulnerable, (lignes, id) => enfilerAuJournal(get, set, lignes, id));
   const { attackerDetail: attaque, defenderDetail: defense, hit } = echangeDevie(res) ?? res;
   if (attaque) log.push(...evLines(jouerLIssueDuTest(get, attacker, { issue: issueDeTest(hasActiveFlag(attacker, 'maladresseIgnoree') ? ECHEC_SANS_JET : attaque, { gagne: attaque.success, net: attaque.sl, maladroit }, cat), de: attaque.roll, jet: { porteur: attacker.id, teste: attackTestOf(attacker, weapon, weapon.type, { cat }) }, ...(defense?.mode ? { oppose: hit ? 'gagne' as const : 'perdu' as const } : {}), set }), 'etat', attacker.id));
   log.push(...evLines(issueDeLaDefense(get, set, opposant, res), 'etat', opposant.id));

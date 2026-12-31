@@ -57,6 +57,8 @@ const circonstanceDuTestSchema = enumNomme({
   armeDEquipe: 'avec une arme d’équipe',
   enSelle: 'en selle',
   testEtendu: 'pour un Test étendu',
+  pareAuBouclier: 'en se défendant avec un bouclier',
+  porteeLointaine: 'à Portée Longue ou Extrême',
 } satisfies Record<CirconstanceDuTest, string>);
 
 /** Ce qu'une ligne « Tests » lit du Test, hors de ce qu'il teste : une ligne narrative (`manual`) n'en porte aucun. MyEdO/game#6817 */

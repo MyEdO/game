@@ -2,23 +2,21 @@
  *  qui se tient devant la porte. PUR. MyEdO/game#7949 */
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { MetierDeMaison } from '../../data/schemas/grammaire/bati';
-import { encombrementDHabillage, estHabillageDeMur, type HabillageDeMur, seRecouvrent } from '../../data/schemas/grammaire/encombrementDesAjouts';
+import { encombrementDHabillage, estHabillageDeMur } from '../../data/schemas/grammaire/encombrementDesAjouts';
 import type { DecorPose } from '../../data/schemas/grammaire/entiteDeScene';
 import { carreDeLaDistanceAuSegment, dansLeContour } from '../../geometry/contour';
 import { boiteDe, indexDeBoites } from '../../geometry/indexDeBoites';
 import { hash32, seedStream } from '../../lib/hash';
-import { releverLeBati } from '../monde/bati/atelierDuMonde';
 import type { RepereTrace } from '../monde/bati/tracerEmprise';
 import { cotesDe, type Point } from '../monde/batiment/plan';
 import { type Metier, METIERS } from '../monde/batiment/metiers';
 import { reperesDuReleve } from '../monde/reperesDuReleve';
-import { emptyScene, type Emprise } from '../monde/scene';
-import { decorsDuBati } from '../monde/volume/passagesDuCorps';
-import { contourDuMeuble, facadesDuTrace, hauteurDuDecor, poseAdossee, poserLeMeuble } from './meublesDuTrace';
+import type { Emprise } from '../monde/scene';
+import { contourDuMeuble, hauteurDuDecor, poseAdossee, poserLeMeuble } from './meublesDuTrace';
+import { CELLULE, type MaisonMarchande, mursDuTrace, PAS_M } from './mursDuTrace';
 import { seGenent } from '../monde/batiment/mobilier';
 
 type IdDeDecor = NonNullable<DecorPose['decor']>['id'];
-type MaisonMarchande = Extract<NonNullable<Emprise['batisseur']>, { type: 'maisonMarchande' }>;
 /** Ce qu'un logis tient devant sa porte, selon le genre de sa maison ; les taudis et les maisons naines ont leur propre train. */
 const DEVANT_UN_LOGIS: Readonly<Partial<Record<MaisonMarchande['genre'], readonly string[]>>> = {
   quais: ['banc-de-rondin', 'tonneau', 'tas-de-bois', 'rouleau-de-cordage', 'seaux-et-balai'],
@@ -26,9 +24,11 @@ const DEVANT_UN_LOGIS: Readonly<Partial<Record<MaisonMarchande['genre'], readonl
   place: ['banc-a-dossier', 'jardiniere-de-simples', 'plante-pot', 'tonneau'],
   marchand: ['banc-a-dossier', 'jardiniere-de-simples', 'caisse', 'plante-pot'],
   bastion: ['banc', 'tonneau', 'tas-de-bois', 'seaux-et-balai'],
-  villas: ['banc-a-dossier', 'jardiniere-de-simples', 'plante-pot'],
+  villas: ['banc-de-pierre', 'jardiniere-de-simples', 'plante-pot'],
   roc: ['banc-de-pierre', 'tonneau', 'jardiniere-de-simples'],
 };
+/** Ce qu'une riche maison tient de part et d'autre de sa porte, et son écart au tableau (m). */
+const PAIRE_A_LA_PORTE: Readonly<Partial<Record<MaisonMarchande['genre'], IdDeDecor>>> = { villas: 'buis-en-pot' }, ECART_DE_LA_PAIRE_M = 0.75;
 /** Le métier que dit le nom `nom` d'une maison, ou logis. */
 export const metierDuNom = (nom = ''): MetierDeMaison => (Object.keys(METIERS) as (keyof typeof METIERS)[]).find((id) => METIERS[id].dits.test(nom)) ?? 'logis';
 
@@ -37,10 +37,11 @@ const auCentieme = (v: number) => Math.round(v * 100) / 100;
 const PART_DES_LANTERNES = 0.5, OBJETS_DEVANT = [1, 2, 2, 3] as const;
 /** L'enseigne pendue sous l'étage, ou sous l'égout d'une maison d'un seul niveau : son côté (m), l'écart de sa potence ou, dans une ruelle, de son applique, et le bas (m) sous lequel elle gênerait. */
 const ENSEIGNE = { sousLEtage: 0.95, sousLEgout: 0.72, attache: 0.72, contreLeMur: 0.12, passage: 2.15 };
-/** Ce qu'il faut de vide (m) : devant l'enseigne en potence, devant un objet, devant une porte habillée, entre deux objets, d'un objet à une porte ; et le pas (m) dont se cherche une place. */
-const RUE_SOUS_L_ENSEIGNE_M = 2.6, RUE_DEVANT_UN_OBJET_M = 1.2, RUE_D_UNE_PORTE_M = 0.9, ENTRE_OBJETS_M = 0.35, DEVANT_UNE_PORTE_M = 0.4, PAS_M = 0.3;
-/** Le côté (cases) d'une cellule où se rangent les maisons, les décors et les portes. */
-const CELLULE = 8;
+/** Ce qu'il faut de vide (m) : devant l'enseigne en potence, devant un objet, devant une porte habillée, entre deux objets, d'un objet à une porte. */
+const RUE_SOUS_L_ENSEIGNE_M = 2.6, RUE_DEVANT_UN_OBJET_M = 1.2, RUE_D_UNE_PORTE_M = 0.9, ENTRE_OBJETS_M = 0.35, DEVANT_UNE_PORTE_M = 0.4;
+
+/** Une place au pied d'un mur : son côté et son abscisse (m). */
+interface Place { cote: number; x: number }
 
 /** Un secteur dont les maisons s'habillent. */
 export interface SecteurHabille { emprises: readonly Emprise[]; decors: readonly DecorPose[] }
@@ -55,7 +56,7 @@ export function habillerLesMaisons<S extends SecteurHabille>(
 }
 
 /** Les décors que l'habillage pose devant les maisons. */
-const DEVANTS: ReadonlySet<string> = new Set([...Object.values(METIERS).flatMap((m) => m.devant), ...Object.values(DEVANT_UN_LOGIS).flat()]);
+const DEVANTS: ReadonlySet<string> = new Set([...Object.values(METIERS).flatMap((m) => m.devant), ...Object.values(DEVANT_UN_LOGIS).flat(), ...Object.values(PAIRE_A_LA_PORTE)]);
 /** Le nombre d'objets d'un devant refait. */
 const OBJETS_REFAITS = 2;
 const alAir = (d: DecorPose) => 'pos' in d && !d.z;
@@ -76,43 +77,17 @@ function garnir<S extends SecteurHabille>(
   secteur: S, ville: SecteurHabille, aHabiller: ReadonlySet<Emprise>, refait: boolean, rep: RepereTrace, cat: Catalogue, idLibre: (emprise: string, prop: string) => string,
 ): S {
   if (!aHabiller.size) return secteur;
-  const { enScene } = reperesDuReleve(rep);
-  const scene = { ...emptyScene('trace', 1, 1, cat), ...rep, emprises: [...secteur.emprises] };
-  const { portes, vitres } = releverLeBati(scene, decorsDuBati(scene, cat), new Set());
-  const maisons = indexDeBoites([...ville.emprises, ...secteur.emprises].map((e) => [boiteDe(e.contour), e] as const), CELLULE);
+  const { enScene } = reperesDuReleve(rep), { portes, degage, de } = mursDuTrace(secteur.emprises, ville.emprises, rep, cat);
   const seuils = indexDeBoites(portes.map((p) => [boiteDe([enScene({ x: p.x, y: p.z })]), p] as const), CELLULE);
   const voisins = indexDeBoites([...ville.decors, ...secteur.decors].filter(alAir).map((d) => [boiteDe([d.pos], 1), d] as const), CELLULE);
   const contours = new Map<DecorPose, Point[]>(), contourDe = (d: DecorPose) => contours.get(d) ?? contours.set(d, contourDuMeuble(d, rep, cat)).get(d)!;
   const poses: DecorPose[] = [];
 
-  /** Vrai si rien de bâti hors de `e` ne tient à moins de `loin` mètres devant l'abscisse `x` du mur `mur`. */
-  const degage = (e: Emprise, mur: ReturnType<typeof facadesDuTrace>[number], x: number, loin: number) => {
-    for (let d = PAS_M; d <= loin + 1e-6; d += PAS_M) {
-      const p = enScene({ x: mur.x + mur.nz * x + mur.nx * d, y: mur.z - mur.nx * x + mur.nz * d });
-      if (maisons(p, p, (v) => v.id !== e.id && dansLeContour(p, v.contour))) return false;
-    }
-    return true;
-  };
-
   function habiller(e: Emprise, maison: MaisonMarchande): Emprise {
-    const metier = refait ? maison.metier! : metierDuNom(e.label), alea = seedStream(hash32('habillage', e.id)), murs = facadesDuTrace(e, rep, 0), ajouts = [...e.ajouts ?? []];
+    const metier = refait ? maison.metier! : metierDuNom(e.label), alea = seedStream(hash32('habillage', e.id)), { murs, ajouts, abscisse, jours, portes: siennes, accrocher } = de(e, maison);
     const { enseigne, devant = [] }: Partial<Metier> = metier === 'logis' ? {} : METIERS[metier];
     const melange = <T,>(liste: readonly T[]) => liste.map((v) => [alea(), v] as const).sort(([a], [b]) => a - b).map(([, v]) => v);
-    /** L'abscisse du point `p` du relevé sur le côté `cote`. */
-    const abscisse = (cote: number, p: Point) => (p.x - murs[cote].x) * murs[cote].nz - (p.y - murs[cote].z) * murs[cote].nx;
-    const surLaRue = portes.filter((p) => p.emprise === e.id && murs[p.cote]?.longueur).map((p) => ({ ...p, a: abscisse(p.cote, { x: p.x, y: p.z }) }))
-      .filter((p) => degage(e, murs[p.cote], p.a, RUE_D_UNE_PORTE_M)).sort((p, q) => murs[q.cote].longueur - murs[p.cote].longueur);
-    const jours = (vitres.get(e.id) ?? []).flatMap(({ a, b, bas, haut }) => murs.flatMap((m, cote) => (
-      Math.abs((a.x - m.x) * m.nx + (a.y - m.z) * m.nz) < PAS_M && Math.abs((b.x - m.x) * m.nx + (b.y - m.z) * m.nz) < PAS_M && m.longueur
-        ? [{ cote, de: Math.min(abscisse(cote, a), abscisse(cote, b)), a: Math.max(abscisse(cote, a), abscisse(cote, b)), bas, haut }] : [])));
-    /** Pose l'habillage `a` s'il tient sur son mur sans rien recouvrir. */
-    const accrocher = (a: HabillageDeMur) => {
-      const { bas, haut, demi, decalage = 0 } = encombrementDHabillage(a, maison), x = a.x + decalage;
-      if (Math.abs(x) + demi > murs[a.cote!].longueur / 2 || bas < 0 || haut > maison.h || ajouts.some((b) => estHabillageDeMur(b) && seRecouvrent(a, b, maison))
-        || jours.some((j) => j.cote === a.cote && j.de < x + demi && j.a > x - demi && j.bas < haut && j.haut > bas)) return false;
-      ajouts.push(a);
-      return true;
-    };
+    const surLaRue = siennes.filter((p) => degage(e, murs[p.cote], p.a, RUE_D_UNE_PORTE_M)).sort((p, q) => murs[q.cote].longueur - murs[p.cote].longueur);
     const deuxCotes = (p: typeof surLaRue[number], ecart: number) => melange([-1, 1]).map((s) => p.a + s * (p.largeur / 2 + ecart));
 
     if (!refait && enseigne && !ajouts.some((a) => a.type === 'enseigneSuspendue' || a.type === 'enseignePeinte')) {
@@ -128,12 +103,9 @@ function garnir<S extends SecteurHabille>(
     }
 
     const combien = refait ? OBJETS_REFAITS : maison.metier ? 0 : OBJETS_DEVANT[Math.floor(alea() * OBJETS_DEVANT.length)], cotes = [...new Set(surLaRue.map((p) => p.cote))];
-    let dehors = 0;
-    for (const prop of [...(refait ? devant : melange(devant)), ...melange(DEVANT_UN_LOGIS[maison.genre]!)] as IdDeDecor[]) {
-      if (dehors >= combien) break;
+    const poserDevant = (prop: IdDeDecor, places: readonly Place[]) => {
       const haut = hauteurDuDecor(prop, cat);
-      const places = cotes.flatMap((cote) => { const l = murs[cote].longueur; return melange(Array.from({ length: Math.floor(l / PAS_M) }, (_, i) => ({ cote, x: -l / 2 + (i + 0.5) * PAS_M }))); });
-      const tient = ({ cote, x }: typeof places[number]) => {
+      const essayer = ({ cote, x }: Place) => {
         const mur = murs[cote], pied = { x: mur.x + mur.nz * x + mur.nx * PAS_M, z: mur.z - mur.nx * x + mur.nz * PAS_M };
         const [d] = poserLeMeuble([], 'essai', prop, poseAdossee(prop, pied, 0, mur, Infinity, cat), rep, cat), q = contourDuMeuble(d, rep, cat);
         const xs = q.map((p) => abscisse(cote, p)), g = Math.min(...xs), r = Math.max(...xs), loin = Math.max(...q.map((p) => (p.x - mur.x) * mur.nx + (p.y - mur.z) * mur.nz));
@@ -147,9 +119,16 @@ function garnir<S extends SecteurHabille>(
         return d;
       };
       let d: DecorPose | undefined;
-      if (!places.some((p) => (d = tient(p)))) continue;
-      poses.push({ ...d!, id: idLibre(e.id, prop) });
-      dehors++;
+      if (places.some((p) => (d = essayer(p)))) poses.push({ ...d!, id: idLibre(e.id, prop) });
+      return !!d;
+    };
+    const paire = PAIRE_A_LA_PORTE[maison.genre];
+    if (combien && paire) for (const p of surLaRue) for (const s of [-1, 1]) poserDevant(paire, [{ cote: p.cote, x: p.a + s * (p.largeur / 2 + ECART_DE_LA_PAIRE_M) }]);
+    let dehors = 0;
+    for (const prop of [...(refait ? devant : melange(devant)), ...melange(DEVANT_UN_LOGIS[maison.genre]!)] as IdDeDecor[]) {
+      if (dehors >= combien) break;
+      const places = cotes.flatMap((cote) => { const l = murs[cote].longueur; return melange(Array.from({ length: Math.floor(l / PAS_M) }, (_, i) => ({ cote, x: -l / 2 + (i + 0.5) * PAS_M }))); });
+      if (poserDevant(prop, places)) dehors++;
     }
     return { ...e, batisseur: { ...maison, metier }, ...(ajouts.length && { ajouts }) };
   }

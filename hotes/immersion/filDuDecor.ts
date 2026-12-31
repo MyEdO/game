@@ -62,9 +62,15 @@ function pieces(p: ArrayLike<number>, index: ArrayLike<number>): Uint32Array {
 /** L'index `rangs` de `sommets` sommets, sur seize bits quand ils y tiennent. */
 export const indexSerre = (rangs: Uint32Array, sommets: number) => new BufferAttribute(sommets <= 0xffff ? Uint16Array.from(rangs) : rangs, 1);
 
+/** Vrai quand le modèle ne dit rien de son motif : sans UV, ou toutes au même point. */
+export function estSansMotif(geometrie: BufferGeometry): boolean {
+  const uv = geometrie.attributes.uv;
+  return !uv || Array.from({ length: uv.count }, (_, i) => i).every((i) => uv.getX(i) === uv.getX(0) && uv.getY(i) === uv.getY(0));
+}
+
 const faites = new WeakMap<BufferGeometry, BufferGeometry>();
 
-/** `geometrie`, sans UV, avec celles de son fil et les teintes de ses sommets : par pièce, les deux axes du repère que sa face regarde le moins, en
+/** `geometrie`, sans motif, avec les UV de son fil et les teintes de ses sommets : par pièce, les deux axes du repère que sa face regarde le moins, en
  *  motifs ; un sommet que partagent deux faces d'axes différents se dédouble. */
 export function geometrieAuFil(geometrie: BufferGeometry): BufferGeometry {
   const deja = faites.get(geometrie);

@@ -43,6 +43,7 @@ export const step = {
   'step.issueDuDesarmer.distance': '{n} × 30 cm',
   'step.directionDuDesarmer': 'Dans quelle direction projeter l’arme ({item}) ?',
   'step.errance.direction': 'Errance : direction',
+  'step.choc.consigne': '{navire} : la barre au moment du choc',
   'step.tourbillon.evasion': '{navire} : s’arracher au centre du tourbillon',
   'step.tourbillon.manoeuvre': '{navire} : tenir sa route dans le tourbillon',
   'step.vortex.cap': '{sort} : direction du vortex',
@@ -61,6 +62,8 @@ export const step = {
   // Les trois premiers sont les GABARITS que les fabriques du seam (`noyau/rollSeam.ts`) rendent.
   'step.sujetDetail': '{sujet} — {detail}',
   'step.sujetPrecision': '{sujet} ({precision})',
+  'step.auDR': 'à {n} DR ou plus',
+  'step.situationAuDR': '{situation}, à {n} DR ou plus',
   'step.cibleChoisie': '{src} : désigner un adversaire ({n} restant)',
   'step.cibleChoisie.personne': 'Personne d’autre',
   'step.repartition': '{src} : désigner une cible ({n} sur {total})',
@@ -289,6 +292,7 @@ export const step = {
   // Voyage fluvial
   'step.navigation': 'Navigation',
   'step.riverRepair': 'Réparation du gréement',
+  'step.fleuveBarreurSansVoile': 'Barrer sans savoir tenir la voile',
   'step.fleuveVirementDeBord': 'Louvoyage',
   'step.fleuveChavirage': 'Retirer la voile (chavirage)',
   'step.fleuveGreement': 'Préserver le gréement',

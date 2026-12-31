@@ -11,6 +11,7 @@ import type { Applique, FaitDObjet } from '../faits';
 import { objetTenu, itemFromTrappingById } from './gabarit';
 import { estUneVraieArme, recomputeLoadout, mainsNuesSiDesarme } from './armesDuPorteur';
 import type { TraitInstance } from '../statEntry';
+import { activeLoadout, deuxMainsUtilisables } from './lots';
 import { mannedPosteWeapon } from './postes';
 import { contexteDeNaissanceDObjet, trappingDuCatalogue } from './naissance';
 import { apparencesObjetsDe, choisirApparenceDObjet } from './apparence';
@@ -33,15 +34,25 @@ export function lacherLaTenue(
 /** RE-DÉRIVE l'arme TENUE depuis son OBJET SOURCE (`objetSourceDeLArme`) après une mutation de cet objet —
  *  chemin UNIQUE : objet détruit → `lacherLArme` ; objet de l'inventaire → `recomputeLoadout` ; pièce du
  *  poste servi → `mannedPosteWeapon` remplace la SEULE arme de la pièce, jamais un recalcul qui écraserait
- *  les armes d'un statbloc. Arme sans objet : rien à re-dériver. */
+ *  les armes d'un statbloc. Arme sans objet : lâchée si elle demande deux mains à qui ne les a plus
+ *  (`deuxMainsUtilisables`), sinon rien à re-dériver. LDB 18 l.261 */
 export function rederiverLArmeTenue(c: Combatant, weapon: Weapon, cat: Catalogue = catalogueDuProcessus()): void {
   const it = objetSourceDeLArme(c, weapon);
-  if (!it) return;
+  if (!it) {
+    if (estUneVraieArme(weapon) && weapon.hands === 2 && !deuxMainsUtilisables(c, cat)) lacherLArme(c, weapon, cat);
+    return;
+  }
   if (it.destroyed) { lacherLArme(c, weapon, cat); return; }
   if ((c.items ?? []).includes(it)) { recomputeLoadout(c, cat); return; }
   const w = c.mannedPoste ? mannedPosteWeapon(c, c.mannedPoste, cat) : undefined;
   if (!w) { lacherLArme(c, weapon, cat); return; }
   c.weapons = c.weapons.map((x) => (x.uid === w.uid ? w : x));
+}
+
+/** `c`, qui vient de perdre une main ou un bras, garde ce qu'il peut encore tenir. LDB 18 l.115, l.261 */
+export function rederiverSesArmes(c: Combatant, cat: Catalogue): void {
+  if (c.items?.length) recomputeLoadout(c, cat);
+  for (const w of (c.weapons ?? []).filter((x) => x.hands === 2)) rederiverLArmeTenue(c, w, cat);
 }
 
 /** L'objet `it` de `c`, et chaque objet qu'il contient. */
@@ -75,11 +86,14 @@ export function retirerLePoste(coque: Combatant, poste: ShipPoste, equipage: rea
   if (coque.inert && !coque.postes?.length) coque.dead = true;
 }
 
-/** LDB 60 l.50 ; LDB 14 l.34 ; LDB 62 l.278 ; AA 79 l.48-50 */
+/** `c` ne tient plus `weapon` ; tenue à deux mains, elle quitte le set actif avec sa case secondaire, comme elle y entre
+ *  (`loadoutSetSlot`). LDB 60 l.50 ; LDB 14 l.34 ; LDB 62 l.278 ; AA 79 l.48-50 ; #2064 */
 export function lacherLArme(c: Combatant, weapon: Weapon, cat: Catalogue = catalogueDuProcessus()): void {
   if (weapon.natural) return;
   const it = objetSourceDeLArme(c, weapon);
   if (it && (c.items ?? []).includes(it)) {
+    const actif = activeLoadout(c);
+    if (weapon.hands === 2 && actif?.main === it.uid) actif.secondaire = undefined;
     for (const lo of c.loadouts ?? []) {
       if (lo.main === it.uid) lo.main = undefined;
       if (lo.secondaire === it.uid) lo.secondaire = undefined;

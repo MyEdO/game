@@ -7,18 +7,19 @@ import type { Combatant } from '../engine/types';
 import type { CombatantEnVoie } from '../engine/vehicle';
 import { garanti } from '../lib/garanti';
 import { avarieDeLaPropulsion, malusDeBarreDesEtats, propulsionAvarieeDuNavire, type PropulsionEnVigueur } from '../engine/shipCritical';
+import { COQUE_PERCEE } from './voyageEnMer/coque';
 
 /** Propulsion en vigueur de la coque `hull` sur sa voie, que le schéma de véhicule garantit. MSRC 39 l.248 ; MDG 70 l.63-66, l.97-102. PUR. */
 export function riverPropulsion(hull: CombatantEnVoie | undefined, cat: Catalogue): PropulsionEnVigueur {
   return garanti(propulsionAvarieeDuNavire(hull?.creatureId, hull?.upgrades, hull?.voie, hull, undefined, cat), hull?.creatureId, 'propulsion de l’embarcation');
 }
 
-/** Les États de `coque` qui bloquent à eux seuls sa propulsion en vigueur ou gênent sa barre (`malusDeBarreDesEtats`), sans échéance ni Test propre, hors ceux du
+/** Les États de `coque` qui bloquent à eux seuls sa propulsion en vigueur ou gênent sa barre (`malusDeBarreDesEtats`), sans échéance ni Test propre, hors la brèche et ceux du
  *  harnachement de ses bêtes (`propulsions.json › station`), qu'aucune réparation ne rend. MSRC 28 l.22, MSRC 29 l.35-43 ; MSRC 39 l.253-257 */
 export function etatsAReparer(coque: Combatant, cat: Catalogue): string[] {
   const { propulsion } = riverPropulsion(coque, cat);
   const tientAuxBetes = ({ id }: { id: string }): boolean => propulsion.station !== undefined && propulsion.localisations.some((l) => l === entreeDe('etats', id, cat)?.localisation?.id);
-  return coque.conditions.filter((etat) => !tientAuxBetes(etat) && !aUneDuree(etat) && !entreeDe('etats', etat.id, cat)?.recover
+  return coque.conditions.filter((etat) => !tientAuxBetes(etat) && !aUneDuree(etat) && etat.id !== COQUE_PERCEE && !entreeDe('etats', etat.id, cat)?.recover
     && (avarieDeLaPropulsion(propulsion, { conditions: [etat] }, cat).bloque || malusDeBarreDesEtats({ conditions: [etat] }, cat).length > 0)).map(({ id }) => id);
 }
 

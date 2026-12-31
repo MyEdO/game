@@ -447,7 +447,7 @@ const NOMMES = [
   // `allureSchema` (#6432) : l'allure d'un corps humanoïde d'une race de rendu (`raceAppearance.json`).
   'debout|voute|brute|os',
   // `circonstanceDuTestSchema` (#6817) : la circonstance du Test que nomme la ligne « Tests » d'un Talent.
-  'defense|charge|auContact|attaqueSupplementaire|tirRapide|viseLaTete|armeDEquipe|enSelle|testEtendu',
+  'defense|charge|auContact|attaqueSupplementaire|tirRapide|viseLaTete|armeDEquipe|enSelle|testEtendu|pareAuBouclier|porteeLointaine',
   'voiles|autres',
   'voile|avirons',
   // `autreAllureSchema` (#6485) : l'allure autre que debout d'une coupe de pièce de la garde-robe (`allures`).
@@ -540,7 +540,7 @@ const NOMMES = [
   'presenceDuGuet|taille',
   // `sort` de l'op `lotsIllicites` (#7473) : ce qu'il advient des lots illicites du groupe. Salzenmund 69 l.46
   'saisis|enRegle',
-  'psych|tenirSaPlace|etatBrise|perilDesEaux|enFlammes|bandages|course|saut|chute|premierJourEnMer|tempeteEnMer|dechiffrage|detailsPrecis|objetsEloignes|lieuxMagiques|equipage|apaiserLEquipage|endormissement|incantation|incantationBlessante|blesser|amateurDArt|amateurDeTheatre|tourbillonADeuxArmes|dissipation|malediction|poison|toxineAmbiante|toxineSoporifique|contraction|document|intrigue|contact|oppositionDeMelee|desDeuxArmes|etat|froid|conduite|chaleur|rencontreDExpedition|oppose|jeuDEsprit|mendicite|influence|localiser|empetre|frenesie|aLOuie|auToucher|objetEnMetal|secondeVue|pisteDeBlesse|veracite|mensonge|foule|potDeVin|reparation|pointeDeVitesse|coutDeRelance|briserUnObjet|faim|soif|marcheForcee|poursuite|fuite|sorcier|artefactMagique|frappeReactive|assommer|jeuDeCartes',
+  'psych|tenirSaPlace|etatBrise|perilDesEaux|enFlammes|bandages|course|saut|chute|premierJourEnMer|tempeteEnMer|dechiffrage|detailsPrecis|objetsEloignes|lieuxMagiques|equipage|apaiserLEquipage|endormissement|incantation|incantationBlessante|blesser|amateurDArt|amateurDeTheatre|tourbillonADeuxArmes|dissipation|malediction|poison|toxineAmbiante|toxineSoporifique|contraction|document|intrigue|contact|oppositionDeMelee|desDeuxArmes|etat|froid|conduite|chaleur|rencontreDExpedition|oppose|jeuDEsprit|mendicite|influence|localiser|empetre|frenesie|aLOuie|auToucher|objetEnMetal|secondeVue|pisteDeBlesse|veracite|mensonge|foule|potDeVin|reparation|pointeDeVitesse|coutDeRelance|briserUnObjet|faim|soif|marcheForcee|poursuite|fuite|sorcier|artefactMagique|frappeReactive|assommer|jeuDeCartes|embuscade',
   // `methodes-d-intrigue` (#7489) : la précision d'un levier, la réponse devinée, les contextes d'un acte. HEPG 51 l.151-160, l.212-219
   'indice|raison|degre',
   // Ce que presse ou retarde un facteur de temps. VDM 37 l.27 ; VDM 55 l.20
@@ -892,7 +892,7 @@ const NOMMES = [
   'legere|forte',
   'machicoulis|hourd|poivriere|parapet',
   'lisse|taille|dalles',
-  'logis|boutonnier|gantier|vitrier|tuilier|chaudronnier|relieur|ecrivain|potier|teinturier|sabotier|cordonnier|bourrelier|ramoneur|tanneur|vannier|tisserand|tailleur|ravaudeur|macon|armurier|blanchisseur|menuisier|charron|fondeur|chapelier|orfevre|serrurier|chandelier|forgeron|brossier|savonnier|herboriste|fleuriste|coutelier|tonnelier|batelier|cordier|poissonnier|voilier|calfat|debardeur|marin|logeur|traiteur|charcutier|fromager|boulanger|epicier|luthier|horloger|barbier|tambourineur|veilleur|negociant|garde|bureau|ecurie|remise',
+  'logis|boutonnier|gantier|vitrier|tuilier|chaudronnier|relieur|ecrivain|potier|teinturier|sabotier|cordonnier|bourrelier|ramoneur|tanneur|vannier|tisserand|tailleur|ravaudeur|macon|armurier|blanchisseur|menuisier|charron|fondeur|chapelier|orfevre|serrurier|chandelier|forgeron|brossier|savonnier|herboriste|fleuriste|coutelier|tonnelier|batelier|cordier|poissonnier|voilier|calfat|debardeur|marin|logeur|traiteur|charcutier|fromager|boulanger|epicier|luthier|horloger|barbier|tambourineur|veilleur|negociant|garde|bureau|ecurie|remise|dispensaire|tribunal|bains|chenil|musee|grenier',
   'nain|bois', 'gauche|droite',
   // `batimentSchema` (#7260) : la matière d'une cloison, et le battant d'une porte au départ.
   'mortar|worn|planchesClaires|stone|ashlar|pierreNaine|platre|lambris',
@@ -908,7 +908,7 @@ const NOMMES = [
   'ouverts|clos',
   'lancette|rose|roseDeMorr',
   'comedie|tragedie|ancetre',
-  'ancre|crane|toile|cordage|barreaux|planches|porteCondamnee|vitreBrisee|lierre|breche|clayonnage|trou|fissure|levage|feuillage|lys|tronc|guirlande|contrefort|pinacle|colonne|arcature|arcade|fronton|comete|medaillon|pignonNain|ailes|voile|corne|echauguette|tourelle|meurtriere',
+  'ancre|crane|toile|cordage|barreaux|planches|porteCondamnee|vitreBrisee|lierre|breche|clayonnage|trou|fissure|levage|feuillage|lys|tronc|guirlande|chaine|soubassement|contrefort|pinacle|colonne|arcature|arcade|fronton|frontonAuBlason|comete|medaillon|pignonNain|ailes|voile|corne|echauguette|tourelle|meurtriere',
   'poutre|corde|linge',
   'potence|applique',
   'ronde|cage|fleuron|falot',

@@ -368,9 +368,11 @@ export function empriseLocaleM(p: PropPrimitive): { x0: number; x1: number; y0: 
   return { x0, x1, y0, y1, bas, haut };
 }
 
-/** L'encombrement (m) du corps entier d'un décor, dans son repère : les murs qu'il touche, le sol qu'il couvre, son dessous et sa cime. */
-export function encombrementDuProp({ volume }: PropData): { x0: number; x1: number; y0: number; y1: number; bas: number; haut: number } {
-  const corps = volume.primitives.map(empriseLocaleM);
+/** Ce qui est plus haut (m) passe au-dessus des têtes : une ramure. */
+export const SOUS_LA_RAMURE_M = 2;
+/** L'encombrement (m) du corps d'un décor, de ce qui en commence plus bas que `sousM`, dans son repère : les murs qu'il touche, le sol qu'il couvre, son dessous et sa cime. */
+export function encombrementDuProp({ volume }: PropData, sousM = Infinity): { x0: number; x1: number; y0: number; y1: number; bas: number; haut: number } {
+  const corps = volume.primitives.map(empriseLocaleM).filter((p) => p.bas < sousM);
   return {
     x0: Math.min(...corps.map((p) => p.x0)), x1: Math.max(...corps.map((p) => p.x1)),
     y0: Math.min(...corps.map((p) => p.y0)), y1: Math.max(...corps.map((p) => p.y1)),
@@ -531,14 +533,15 @@ export function calageDuDecalage(prop: PropData | undefined, orientation: Orient
 /** La hauteur, en mètres depuis son pied, du DESSUS d'un décor tourné à `orientation` à l'aplomb du point `(xM, yM)` (mètres
  *  depuis son ancre, repère du monde) : le sommet de sa primitive la plus haute à cet aplomb, quand ce sommet y est une face
  *  horizontale (`polygonesDePrimitive`), celle d'une caisse ou d'un cylindre debout. `undefined` sous un sommet qui n'est
- *  pas plat (couvercle bombé, faîte) ou hors du décor. PURE. */
+ *  pas plat (couvercle bombé, faîte) ou hors du décor. Ce qui passe au-dessus des têtes (`AU_DESSUS_DES_TETES_M`) couvre et ne
+ *  porte pas. PURE. */
 export function dessusSous(prop: PropData | undefined, orientation: OrientationDeDecor, xM: number, yM: number): number | undefined {
   const contient = (poly: readonly PropPoint3[]) => dansLeContour({ x: xM, y: yM }, poly.map((s) => { const [x, y] = rotatePropLocal(s.xM, s.yM, orientation); return { x, y }; }));
   let haut: { h: number; plat: boolean } | undefined;
   for (const primitive of prop?.volume.primitives ?? []) {
     const faces = polygonesDePrimitive(primitive);
-    if (!faces.some(contient)) continue;
-    const sommet = empriseLocaleM(primitive).haut;
+    const { bas, haut: sommet } = empriseLocaleM(primitive);
+    if (bas >= AU_DESSUS_DES_TETES_M || !faces.some(contient)) continue;
     const plat = faces.some((poly) => poly.every((s) => Math.abs(s.hM - sommet) < 1e-9) && contient(poly));
     if (!haut || sommet > haut.h + 1e-9) haut = { h: sommet, plat };
     else if (Math.abs(sommet - haut.h) <= 1e-9) haut.plat ||= plat;

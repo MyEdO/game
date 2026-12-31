@@ -22,13 +22,7 @@ import { spellOps, type Condition } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
 import type { SpellData } from '../data';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
-import {
-  collectionDuCatalogue,
-  composer,
-  entreeDe,
-  type Catalogue,
-  type EntreeDuDataset,
-} from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, composer, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { drFixe } from '../engine/tests.testkit';
 import { avecSequelles } from '../engine/trauma';
 import { traumaAuxDes } from '../engine/trauma.testkit';
@@ -465,12 +459,12 @@ function gestesPeses(banc: Banc, porteur: string, offres: readonly Offre[], cont
 }
 
 /** Ce qu'un tour relevé a de propre : son lieu (`scene`), la fin de sa mise en place par les verbes du jeu (`preparer`), la
- *  graine de ses dés. */
-interface MiseEnPlace { scene?: Partial<Scene>; preparer?: () => void; graine?: number }
+ *  graine de ses dés, et le contenu cherché, qui l'arrête dès qu'il est servi (`cherche`). */
+interface MiseEnPlace { scene?: Partial<Scene>; preparer?: () => void; graine?: number; cherche?: string }
 
 /** Joue en cadence automatique le tour du porteur et le relève : parmi `ouverture`, `PORTEUR`, ou dans le combat qu'elle ouvre,
  *  celui qu'elle nomme. L'état du banc revient à celui d'avant. */
-function releverLeTour(banc: Banc, ouverture: readonly Combatant[] | (() => string), { preparer, scene, graine = GRAINES[0] }: MiseEnPlace = {}): TourReleve {
+function releverLeTour(banc: Banc, ouverture: readonly Combatant[] | (() => string), { preparer, scene, graine = GRAINES[0], cherche }: MiseEnPlace = {}): TourReleve {
   const g = banc.getState;
   const releve: TourReleve = { servi: new Set(), offert: new Set() };
   const depart = { ...g() };
@@ -520,7 +514,9 @@ function releverLeTour(banc: Banc, ouverture: readonly Combatant[] | (() => stri
     for (const o of offres()) if (o.gate.ok) contenu(o).forEach((x) => releve.offert.add(x));
     gestesPeses(banc, porteur, offres(), contenu).forEach((x) => releve.servi.add(x));
   }
-  banc.jusquA((s) => !tientLeTour(s.battle, porteur), 200);
+  const trouve = () => cherche !== undefined && releve.servi.has(cherche);
+  if (trouve()) return finir();
+  banc.jusquA((s) => !tientLeTour(s.battle, porteur) || trouve(), 200);
   for (const { id, action } of aiTurnLog()) {
     const geste = id === porteur && GESTE_DE_LA_DECISION[action.split(/[ @→]/)[0] as EnemyAction['kind']];
     if (geste) releve.servi.add(`actions/${geste}`);
@@ -541,11 +537,11 @@ function portesParLaCondition(c: Condition | undefined, nature: 'arme' | 'trait'
   return c?.kind === 'has' && c.what === nature && c.ref ? [c.ref.id] : [];
 }
 
-/** Joue un tour dans chaque situation jusqu'à celle où l'IA joue `cle` ; rend l'entrée `id` si aucune ne l'a servie. */
-function chercher(id: string, cle: string, tours: readonly (() => TourReleve)[]): NonServie[] {
+/** Joue un tour dans chaque situation jusqu'à celle où l'IA joue `cle`, que chaque tour cherche ; rend l'entrée `id` si aucune ne l'a servie. */
+function chercher(id: string, cle: string, tours: readonly ((cherche: string) => TourReleve)[]): NonServie[] {
   let offerte = false;
   const servie = tours.some((jouer) => {
-    const { servi, offert } = jouer();
+    const { servi, offert } = jouer(cle);
     offerte ||= offert.has(cle);
     return servi.has(cle);
   });
@@ -571,7 +567,7 @@ export function manoeuvresNonServies(banc: Banc, manoeuvres: readonly EntreeDuDa
     const poses: Pick<Pose, 'nom' | 'situation' | 'scene'>[] = !trait && !symptome ? [] : [...(['contact', 'groupeADistance', 'visesAuContact', 'allieAuContact', 'enFile', 'porteurBlesse', 'sousLesTirs', 'encercle', 'lanceursAuContact'] as const).map((nom) => ({ nom, situation: situations[nom] })), ...Object.entries(faceA).map(([nom, situation]) => ({ nom, situation })), ...(trait ? servantsDUnEngin(trait.id, cat) : []).map(({ nom, station, adversaires, engin, scene }) => ({ nom, scene, situation: (e: Exigences) => [porteur(e, { station, skills: [...competences, ...METIERS_DE_L_ENGIN] }), ...adversaires.map(([x, y], n) => adversaire(n + 1, x, y)), engin(PORTEUR)] }))];
     // L'élan plein, puis celui du seul prix.
     const elans = [...new Set([5, m.coutEnAvantage])];
-    return chercher(m.id, `maneuvers/${m.id}`, GRAINES.flatMap((graine) => poses.flatMap(({ situation, scene }) => elans.map((elan) => () => {
+    return chercher(m.id, `maneuvers/${m.id}`, GRAINES.flatMap((graine) => poses.flatMap(({ situation, scene }) => elans.map((elan) => (cherche) => {
       const [moi, ...autres] = situation({ ...SANS_EXIGENCE, skills: exigees.map((k) => ({ ...k, characteristic: 'capacite-de-combat', advances: 40 })) });
       moi.traits = [...(trait ? [{ id: trait.id, value: 40, ...(m.ecartDeTailleMin ? { arg: 'enorme' } : {}) }] : []), ...(m.ciblage === 'surLeTrajet' ? [{ id: 'vol', value: 40 }] : []), ...portesParLaCondition(m.ouverte, 'trait').map((id) => ({ id }))];
       if (symptome) moi.diseases = [{ ...garanti(contractDisease(garanti(collectionDuCatalogue('maladies', cat).find((x) => x.symptoms?.some((y) => y.symptom === symptome.id)), symptome.id, 'maladie').id, undefined, cat), symptome.id, 'maladie'), phase: 'active' }];
@@ -584,7 +580,7 @@ export function manoeuvresNonServies(banc: Banc, manoeuvres: readonly EntreeDuDa
         recomputeLoadout(moi, cat);
       }
       poserLElan(moi, elan);
-      return releverLeTour(banc, [moi, ...autres], { graine, scene });
+      return releverLeTour(banc, [moi, ...autres], { graine, scene, cherche });
     }))));
   });
 }
@@ -729,6 +725,11 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
     aMainsNues: { combattants: () => { const c = expert(); c.items = []; recomputeLoadout(c, cat); return auContact(c, adversaire(1, 4, 5)); } },
     aMainsNuesFaceAuFort: { combattants: () => { const c = expert(); c.items = []; recomputeLoadout(c, cat); return auContact(c, blesse(adversaire(1, 4, 5, FORT), 14)); } },
     encercle: { combattants: () => auContact(blesse(expert(), 3), adversaire(1, 4, 5), adversaire(2, 4, 4), adversaire(3, 4, 6)) },
+    // Un Inconscient au contact, personne debout à portée, sous l'option 5e qui le laisse tuer. LDB 18 l.36 ; CRB 036 l.185
+    devantLInconscient: {
+      combattants: () => [ordinaire({ movement: 0 }), blesse(adversaire(1, 4, 5), 0, COND.aTerre, COND.inconscient), adversaire(2, 11, 9, { movement: 0 })],
+      preparer: () => reglerLaPartie('combat-cible-sans-defense-letale', true),
+    },
     aDistance: { combattants: () => [expert(), allie(2, 7), adversaire(1, 9, 5)] },
     archer: { combattants: () => [expert({}, ['arc']), adversaire(1, 9, 5)] },
     arbaletrier: { combattants: () => [expert({}, ['arbalete']), adversaire(1, 9, 5)] },
@@ -934,13 +935,13 @@ export function gestesOffertsNonServis(banc: Banc, sources: readonly SourceDeGes
     const aSaVictime = spellIsOffensive(sort, cat) && spellOps(sort.effects, 'target').some((op) => op.op === 'gesteOffert');
     // Un tirage à une table se rejoue à sa plus haute face.
     const des = valeursDuChamp(sort.effects, 'op').includes('rollTable') ? [undefined, 10] : [undefined];
-    return chercher(sort.id, `gestes/spells/${sort.id}`, poses.flatMap(({ situation, mise }) => des.map((de) => () =>
-      releverLeTour(banc, situation(SANS_EXIGENCE), { ...mise, preparer: () => subirLeSort(banc, sort, de, aSaVictime) }))));
+    return chercher(sort.id, `gestes/spells/${sort.id}`, poses.flatMap(({ situation, mise }) => des.map((de) => (cherche: string) =>
+      releverLeTour(banc, situation(SANS_EXIGENCE), { ...mise, cherche, preparer: () => subirLeSort(banc, sort, de, aSaVictime) }))));
   };
-  const parLObjet = (objet: EntreeDuDataset<'trappings'>): NonServie[] => chercher(objet.id, `gestes/trappings/${objet.id}`, poses.map(({ situation, mise }) => () => {
+  const parLObjet = (objet: EntreeDuDataset<'trappings'>): NonServie[] => chercher(objet.id, `gestes/trappings/${objet.id}`, poses.map(({ situation, mise }) => (cherche) => {
     const [moi, ...autres] = situation(SANS_EXIGENCE);
     moi.items = [...moi.items!, { ...garanti(itemFromTrappingById(objet.id, idsDeTest, undefined, undefined, cat), objet.id, 'objet'), uid: objet.id, equipped: true }];
-    return releverLeTour(banc, [moi, ...autres], { ...mise, preparer: () => {
+    return releverLeTour(banc, [moi, ...autres], { ...mise, cherche, preparer: () => {
       const { int } = battleRng();
       const elan = elanDe(enJeu(banc, PORTEUR));
       deDeCombat(100);
@@ -952,8 +953,8 @@ export function gestesOffertsNonServis(banc: Banc, sources: readonly SourceDeGes
       battleRng().int = int;
     } });
   }));
-  const parCeQuIlPorte = (id: string, porte: 'traits' | 'talents'): NonServie[] => chercher(id, `gestes/${porte}/${id}`, poses.map(({ situation, mise }) => () => releverLeTour(banc,
-    situation(SANS_EXIGENCE).map((c, i) => (i ? c : { ...c, ...(porte === 'traits' ? { traits: [...c.traits ?? [], { id }] } : { talents: [...c.talents, { talentId: id, times: 1 }] }) })), mise)));
+  const parCeQuIlPorte = (id: string, porte: 'traits' | 'talents'): NonServie[] => chercher(id, `gestes/${porte}/${id}`, poses.map(({ situation, mise }) => (cherche) => releverLeTour(banc,
+    situation(SANS_EXIGENCE).map((c, i) => (i ? c : { ...c, ...(porte === 'traits' ? { traits: [...c.traits ?? [], { id }] } : { talents: [...c.talents, { talentId: id, times: 1 }] }) })), { ...mise, cherche })));
   return sources.flatMap((x) => ('sort' in x ? parLeSort(x.sort) : 'objet' in x ? parLObjet(x.objet) : parCeQuIlPorte(x.id, x.porte)));
 }
 

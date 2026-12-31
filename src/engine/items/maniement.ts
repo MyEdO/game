@@ -6,6 +6,7 @@ import { entreeDuCoeurDe, entreeDe } from '../../data/schemas/catalogue/catalogu
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { groupeDeLArme } from '../../data/schemas/catalogue/objets';
 import { porteLeMarqueur } from '../../data/schemas/catalogue/marqueurs';
+import type { Maniement } from '../../data/schemas/grammaire/valeurs/enums';
 import { secondaireAvecSangle, qualiteACapacite } from '../qualities/dispatch';
 import { maniementDuProfil } from './profilEffectif';
 
@@ -62,4 +63,11 @@ export function isOffHandEligible(it: ItemInstance, cat: Catalogue = catalogueDu
   if (sangle) return secondaireAvecSangle(sangle, it, cat);
   if (it.kind === 'melee' || frappeAuContact(it, cat)) return true;
   return qualiteACapacite(it, 'canFireWhileEngaged', cat) !== undefined;
+}
+
+/** Le maniement que déclare la racine de la forme `forme` (`apparences.json`), elle-même ou celle dont elle est une
+ *  variante (`forme`), aucun sans déclaration. */
+export function maniementDeLaForme(forme: string, cat: Catalogue = catalogueDuProcessus()): Maniement | undefined {
+  const apparence = entreeDe('apparences', forme, cat);
+  return (apparence?.shape ? entreeDe('apparences', apparence.shape.id, cat) : apparence)?.maniement;
 }

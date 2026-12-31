@@ -86,6 +86,12 @@ NIVEAUX = [
     ("lisse", 2.30, 0.0, 1.0, 0.76, 0.0),
 ]
 
+# Virures du bordé, de part et d'autre de la préceinte : (z du bas, z du haut) ; épaisseur au bas et au haut du clin.
+VIRURES = {"bords": [(-0.38, -0.14), (-0.16, 0.08), (0.06, 0.3), (0.28, 0.52), (0.5, 0.74), (0.72, 0.94)]
+           + [(1.1 + 0.22 * i, 1.34 + 0.22 * i) for i in range(9)], "epaisseur": (0.045, 0.018)}
+# Couvre-joints verticaux des murs du rouf : pas, largeur, épaisseur.
+COUVRE_JOINTS = (0.32, 0.055, 0.022)
+
 # Hauteur du plat-bord selon f : l'étrave montée sous la plate-forme de proue, 0.55 m au-dessus du pont au milieu
 # (1.28 m au-dessus de l'eau, profil), relevée à la poupe sous sa plate-forme.
 LISSE = [(0.0, 2.95), (0.05, 2.2), (0.1, 1.7), (0.17, 1.42), (0.3, 1.33), (0.75, 1.33), (0.86, 1.6), (0.93, 2.15),

@@ -114,13 +114,6 @@
     "ticket": "#1816"
   },
   {
-    "id": "4e/deplacement#navigation-fluviale-tests-de-navigation-msrc",
-    "type": "raw.manifest",
-    "label": "Navigation fluviale — Tests de Navigation (MSRC)",
-    "ticket": "#2589",
-    "bloque": "Test d'Agilité du jour (MSRC 27 l.11) sans mécanique : le barreur-poste et le barreur sans Voile se modélisent au système de voyage sur l'eau unique (#2588 Q2/Q3). #2589 réécrit l'étape du jour et son applier `riverAgility` (facteur posé sur `river.dayAgilityFactor`), les facteurs d'échec et d'Échec spectaculaire, leur donnée `river-navigation.json › rowingAgility` et son schéma, l'enjeu `stakes.json › river-agility`, la fiche `regles.json › navigation-agilite-de-rame` et la section Codex de la Navigation fluviale"
-  },
-  {
     "id": "4e/deplacement#degats-infliges-aux-vehicules-edoc",
     "type": "raw.manifest",
     "label": "Dégâts infligés aux véhicules (EDOC)",

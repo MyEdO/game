@@ -52,6 +52,9 @@ export function cielPoseEnMer(ecrit: CielEcrit): Partial<CielDeMer> {
   return enMer;
 }
 
+/** `ciel` est-il au degré que dit `ecrit`, sur chacun des axes qu'il dit ? */
+export const estSousLeCiel = (ciel: Ciel, ecrit: CielEcrit): boolean => AXES_DU_CIEL.every((axe) => ecrit[axe] === undefined || ciel[axe] === ecrit[axe].id);
+
 /** Les degrés que dit `ciel`, chacun avec son axe. */
 const degresDu = (ciel: Ciel, cat: Catalogue): { axe: AxeDuCiel; id: string; degre: DegreCommun }[] =>
   AXES_DU_CIEL.flatMap((axe) => (ciel[axe] === undefined ? [] : [{ axe, id: ciel[axe], degre: degreDuCiel(axe, ciel[axe], cat) as DegreCommun }]));

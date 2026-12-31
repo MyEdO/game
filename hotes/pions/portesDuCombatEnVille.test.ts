@@ -81,12 +81,12 @@ describe('les portes d’un combat en ville', () => {
     const greffe = espaceDeLaScene(etat().scene!, etat().catalogue).bati.portes.find((p) => p.id.startsWith('emprise|greffe-sud|'))!;
     return { ouverteAuNoyau: () => porteBatieOuverte(etat().scene!, greffe) };
   }
-  /** La pose de chaque battant sculpté de la ville, les animations finies. */
+  /** Les poses des décors de la ville, ses battants compris, les animations finies. */
   function battants() {
     for (let i = 0; i < 40; i++) page.image(instant += 100);
-    const poses: number[][] = [];
-    montees[0].scene.traverse((o) => { if (!o.matrixAutoUpdate) poses.push([...o.matrix.elements]); });
-    return poses;
+    const tables = new Set<ArrayLike<number>>();
+    montees[0].scene.traverse((o) => { if ('_matricesTexture' in o) tables.add((o._matricesTexture as { image: { data: Float32Array } }).image.data); });
+    return [...tables].map((table) => Array.from(table));
   }
 
   it('au contact, elle s’ouvre et se referme au clic, dans la partie et dans la ville, sans remonter celle-ci', async () => {

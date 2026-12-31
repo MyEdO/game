@@ -10,6 +10,7 @@ import { lignesDuCiel } from './ciel';
 import { groupAdvantage } from './advantagePool';
 import { elanApresGain, elanDe, plafondDElan, type UniteDElan } from './elan';
 import { DE_CENT, type DiceSpec } from './dice';
+import { maxBy } from './pick';
 import { critiqueDie, critTableKeyFor } from '../data/schemas/catalogue/criticals';
 import { t } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
@@ -95,6 +96,7 @@ import {
   RangeBandId,
   modificateurDeDifficulte,
   avecDR,
+  sommeDesModificateursDR,
   estLigneDeDR,
   montantDe,
   verser,
@@ -541,11 +543,23 @@ export function substitutionJetee(defender: Combatant, competence: SujetSubstitu
 /** Contexte d'une Parade : l'arme oppose une attaque. LDB 62 l.149 */
 const EN_OPPOSITION = { enOpposition: true } as const;
 
-/** Arme de parade du défenseur : la déclarée (`uid`) qu'il tient, sinon sa première arme de mêlée, sinon ses Mains nues,
- *  sous la conséquence de son maniement (`combatSkillPick`). LDB 13 l.123 ; LDB 62 l.28, l.137 ; CRB 086 l.19, l.69 */
+/** Arme de parade du défenseur : la déclarée (`uid`) qu'il tient, sinon celle qui pare le mieux (`meilleureParade`), sinon ses
+ *  Mains nues, sous la conséquence de son maniement (`combatSkillPick`). LDB 13 l.123 ; LDB 62 l.28, l.137 ; CRB 086 l.19, l.69 */
 export function defaultParryWeapon(c: Combatant, cat: Catalogue = catalogueDuProcessus(), uid: string | undefined = undefined): Weapon {
-  const w = (uid ? c.weapons.find((x) => x.uid === uid) : undefined) ?? c.weapons.find((x) => x.type === 'melee') ?? mainsNuesDe(c, cat);
-  return armeSousLaConsequence(w, combatSkillPick(c, 'melee', w, { ...EN_OPPOSITION, cat }).consequence);
+  const maniee = (w: Weapon) => armeSousLaConsequence(w, combatSkillPick(c, 'melee', w, { ...EN_OPPOSITION, cat }).consequence);
+  const declaree = uid ? c.weapons.find((x) => x.uid === uid) : undefined;
+  const melee = c.weapons.filter((x) => x.type === 'melee'), armes = melee.filter((x) => !isUnarmed(x));
+  return meilleureParade(c, (declaree ? [declaree] : armes.length ? armes : melee).map(maniee), cat) ?? maniee(mainsNuesDe(c, cat));
+}
+
+/** Celle de `armes` dont la Parade de `c` vaut le plus, la première à valeur égale : sa valeur modifiée, dix points par DR.
+ *  Le bonus de `bonusDOpposition` n'y compte pas : il vaut pour toute arme tenue. Lecture maison (#2755). LDB 12 l.94 ; LDB 62 l.149 */
+function meilleureParade(c: Combatant, armes: readonly Weapon[], cat: Catalogue): Weapon | undefined {
+  if (armes.length < 2) return armes[0];
+  return maxBy(armes, (w) => {
+    const { mods, modsDR } = defenseModifiers(c, 'parade', undefined, w, cat);
+    return defenseValue(c, 'parade', w, undefined, cat) + combineMods(mods, cat) + 10 * (sommeDesModificateursDR(modsDR) + parryDRAdjust(w, undefined, cat));
+  })?.item;
 }
 
 /**
@@ -1526,13 +1540,17 @@ export const jetDAttaque = (c: Combatant, w: Weapon, kind: 'melee' | 'distance',
   ({ porteur: c.id, teste: attackTestOf(c, w, kind, { cat }), arme: w, ...(w.desDeuxArmes ? { contexte: 'desDeuxArmes' } : {}) });
 
 /** La portée d'un coup contre une cible sans défense : le tir à bout portant s'y distingue. CRB 036 l.183 */
-export type PorteeDuCoup = 'melee' | 'distance' | 'bout-portant';
+export type PorteeDuCoup = 'melee' | 'distance' | 'bout-portant' | 'lointaine';
+
+/** L'attaque de portée `portee` que porte un Test contre `cible`, à la Localisation `visee` s'il y en a une. LDB 10 l.477 ; LDB 11 l.81 */
+export const attaqueDuTest = (portee: PorteeDuCoup, cible: Pick<Combatant, 'id'>, visee?: HitLocation | null): NonNullable<JetDeTest['attaque']> =>
+  ({ mode: portee === 'melee' ? 'melee' : 'distance', contre: cible.id, ...(visee ? { visee } : {}), ...(portee === 'lointaine' ? { auLoin: true } : {}) });
 
 /** Le d100 `de` de l'attaque `jetDuPorteur` contre `cible`, de valeur nue `base`, observé une fois, la cible portant les
  *  sources `sources` de ses modificateurs (`attackModifiers`) ; contre une cible `isHelplessTarget`, selon la règle
  *  `cible-sans-defense` (`auResultatChoisi`), à la Localisation `visee` s'il y en a une. LDB 12 l.160, LDB 16 l.113 ; CRB 024 l.50-54 ; CRB 036 l.183 */
 export function jeterLAttaque(jetDuPorteur: JetDeTest, de: De, cibleNue: Cible, base: number, defender: Combatant, portee: PorteeDuCoup, sources: readonly LigneDeSource[], cat: Catalogue = catalogueDuProcessus(), visee: HitLocation | undefined = undefined): TestResult {
-  const jet: JetDeTest = { ...jetDuPorteur, attaque: { mode: portee === 'melee' ? 'melee' : 'distance', contre: defender.id, ...(visee ? { visee } : {}) } };
+  const jet: JetDeTest = { ...jetDuPorteur, attaque: attaqueDuTest(portee, defender, visee) };
   const cible = sources.reduce(avecSource, cibleNue);
   const tire = deTombe(de, jet, cible);
   if (!isHelplessTarget(defender, cat)) return { ...jeterLeDe(jet, tire, cible), base };
@@ -1747,7 +1765,8 @@ function combineOpposed(
   const jeteur = opts.sub?.par ?? defender;
   const parryWeapon = opts.parryWeapon ?? defaultParryWeapon(defender, cat);
   if (weapon.type === 'melee') [atk, atkBd] = sansEchecDeLArme(weapon, attacker, atk, atkBd, cat);
-  const defLabel = defenseMode === 'substituee' ? (opts.sub?.label ?? DEFENSE_LABEL.parade) : DEFENSE_LABEL[defenseMode];
+  const defLabel = defenseMode === 'substituee' ? (opts.sub?.label ?? DEFENSE_LABEL.parade)
+    : defenseMode === 'parade' ? t('step.sujetPrecision', { sujet: DEFENSE_LABEL.parade, precision: parryWeapon.label }) : DEFENSE_LABEL.esquive;
   // Difficulté de la DÉFENSE : mêmes modificateurs que le jet réellement roulé (`defenseTargetMods`,
   // Rapide compris) — sans lui, la ligne résolue annoncerait une Difficulté que la cible contredit. Son DR compté
   // (`modsDR`) est celui qu'oppose la défense. CRB 024 l.58-75
@@ -1888,10 +1907,13 @@ export const isHelplessTarget = (c: Combatant, cat: Catalogue = catalogueDuProce
  *  `cat`. LDB 16 l.113 ; CRB 036 l.183 */
 const auResultatChoisi = (cat: Catalogue): boolean => entreeDe('regles', 'cible-sans-defense', cat)?.resultatChoisi === true;
 
+/** Le coup part-il de corps à corps ou à bout portant ? CRB 036 l.183 */
+const dePres = (portee: PorteeDuCoup): boolean => portee === 'melee' || portee === 'bout-portant';
+
 /** Le dé d'une attaque de portée `portee` contre `defender` est-il au choix de l'attaquant : cible sans défense, de corps à
  *  corps ou à bout portant, sous la règle `cible-sans-defense` au résultat choisi. CRB 036 l.183 */
 export const deAuChoixContre = (defender: Combatant, portee: PorteeDuCoup, cat: Catalogue = catalogueDuProcessus()): boolean =>
-  portee !== 'distance' && isHelplessTarget(defender, cat) && auResultatChoisi(cat);
+  dePres(portee) && isHelplessTarget(defender, cat) && auResultatChoisi(cat);
 
 /** `defender` peut-il renoncer à s'opposer à l'attaque, et compter sans défense : règle `cible-sans-defense`. CRB 036 l.187 */
 export const defenseRenoncable = (cat: Catalogue): boolean => entreeDe('regles', 'cible-sans-defense', cat)?.defenseRenoncable === true;
@@ -1900,7 +1922,7 @@ export const defenseRenoncable = (cat: Catalogue): boolean => entreeDe('regles',
  *  portant sous la règle `cible-sans-defense` au résultat choisi, sinon règle `combat-cible-inconsciente` de corps à corps.
  *  `sansDefense` : la cible est sans défense, un renoncement compris. LDB 16 l.113 ; CRB 036 l.185, l.187 */
 export function tueDOffice(defender: Combatant, portee: PorteeDuCoup, cat: Catalogue = catalogueDuProcessus(), sansDefense = isHelplessTarget(defender, cat)): boolean {
-  if (!sansDefense || portee === 'distance') return false;
+  if (!sansDefense || !dePres(portee)) return false;
   return auResultatChoisi(cat) ? regleActive('combat-cible-sans-defense-letale', cat) === true : portee === 'melee' && regleActive('combat-cible-inconsciente', cat) === 'mort-auto';
 }
 
@@ -2106,12 +2128,14 @@ export function resolveRanged(
   return res;
 }
 
-/** La portée d'un tir à `distanceTiles` cases d'une arme de Portée `rangeM` : bout portant dans sa première bande. */
+/** La portée d'un tir à `distanceTiles` cases d'une arme de Portée `rangeM` : bout portant dans sa première bande, lointaine
+ *  à Portée Longue ou Extrême. LDB 11 l.81 */
 export function porteeDuTir(
   distanceTiles: number | undefined, rangeM: number | null | undefined, metresPerTile: number, tireur: Pick<Combatant, 'altitude'>, cible: Pick<Combatant, 'altitude'>,
   cat: Catalogue, ignorees: ReturnType<typeof reglesIgnorees>,
 ): PorteeDuCoup {
-  return distanceTiles != null && rangeM != null && rangeBandId(distanceTiles, rangeM, metresPerTile, tireur, cible, cat, ignorees) === 'bout-portant' ? 'bout-portant' : 'distance';
+  const bande = distanceTiles != null && rangeM != null ? rangeBandId(distanceTiles, rangeM, metresPerTile, tireur, cible, cat, ignorees) : null;
+  return bande === 'bout-portant' ? 'bout-portant' : bande === 'longue' || bande === 'extreme' ? 'lointaine' : 'distance';
 }
 
 /** `arme` au tir `tir`, ses Dégâts ajustés de l'Indice de son Tir de zone : plus à Bout portant, moins à Portée Extrême ; une
@@ -2748,7 +2772,7 @@ export function attaqueSansOpposition(
   const kind = weapon.type === 'distance' ? 'distance' : 'melee';
   const cible = cibleDe(atk);
   const test: JetDeTest = jetDAttaque(attacker, weapon, kind, cat);
-  const jet = portee !== 'distance' && auResultatChoisi(cat)
+  const jet = dePres(portee) && auResultatChoisi(cat)
     ? { ...evaluerLeDeChoisi(test, resultatChoisi(test, cible, defender, localisationDuCoup(attacker, weapon, location), cat), cible, atk.base, undefined, cat), ...(atk.soldeDAvantage ? { soldeDAvantage: atk.soldeDAvantage } : {}) } : atk;
   const res = rederivePassiveAttack(attacker, defender, weapon, jet, kind, derivation, location, withhold, compo, dmgProxy);
   return res.hit && tueDOffice(defender, portee, cat, true) ? { ...res, autoKill: true } : res;

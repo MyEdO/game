@@ -27,7 +27,8 @@ import { harmOfOps, HORIZON_DE_BENEFICE } from './monde/aiSpellValue';
 import { chanceDeLOppose, chanceDuTest, drsMedians } from './monde/chanceDuTest';
 import { auContact } from './monde/footprint';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
-import { CALME, type Plateau, type Evaluation, type ValeurDuGeste, gainDuClone, unDesSiensAgit, gainDUnPas, sansLArme } from './plateauDeLIA';
+import type { Evaluation, Plateau, ValeurDuGeste } from './noteDeLIA';
+import { CALME, gainDuClone, unDesSiensAgit, gainDUnPas, sansLArme } from './plateauDeLIA';
 
 /** Les Rounds de l'horizon où la Peur tient `c`, un Test de Calme à la fin de chacun. LDB 21 l.25 */
 function roundsDePeur(c: Combatant, cat: Catalogue): number {

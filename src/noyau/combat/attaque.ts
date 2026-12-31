@@ -33,7 +33,7 @@ import { garanti } from '../../lib/garanti';
 import { isWeaponActive } from '../../engine/weaponLoad';
 import { auService } from '../../engine/items/postes';
 import { crochetDuSol } from '../objetsAuSol';
-import { isOutOfAction, peutPrendrePourCible } from '../../engine/conditions';
+import { estTue, isOutOfAction, peutPrendrePourCible } from '../../engine/conditions';
 import { sortieDeRencontre } from '../../engine/persistence';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { regle } from '../../data/schemas/catalogue/catalogue';
@@ -357,17 +357,17 @@ export function maybeHeroCleave(get: Get, set: SetFn, attacker: Combatant, targe
   if (enAction && !pc && !tenuParUnHumain(get(), attacker.id)) return false;
   const sizeCleave = !!res.cleave; // Taille : enchaîne sur une simple TOUCHE (LDB 85 l.362)
   // Démarrage Frappe Mortelle (option, hors Taille) : la cible doit être TUÉE en un coup (LDB 14 l.9).
-  const fmStart = !pc && !sizeCleave && !!regle('combat-frappe-mortelle', get().catalogue) && isOutOfAction(target, get().catalogue);
+  const fmStart = !pc && !sizeCleave && !!regle('combat-frappe-mortelle', get().catalogue) && estTue(target, get().catalogue, res);
   if (!pc && ((!sizeCleave && !fmStart) || ouvrirLeBalayageDuTour(get, attacker))) return false; // ni balayage en cours, ni déclenché par cette touche
   const fm = pc ? !!pc.fm : fmStart; // mode porté par le pending (Taille vs Frappe Mortelle)
   const count = wasChain ? (pc?.count ?? 0) + 1 : pc?.count ?? 0; // un enchaînement résolu consomme une attaque
   const hitIds = pc ? [...new Set([...pc.hitIds, target.id])] : [target.id];
-  if (enAction && isOutOfAction(target, get().catalogue) && target.pos) placerSurLaCaseLiberee(get, set, attacker, target.pos);
+  if (enAction && estTue(target, get().catalogue, res) && target.pos) placerSurLaCaseLiberee(get, set, attacker, target.pos);
   const battle = get().battle!;
   const bcc = bonusDe(attacker, 'capacite-de-combat', undefined, get().catalogue);
   const remaining = cleaveTargets({ ...get(), battle }, attacker, hitIds);
   // Frappe Mortelle : la poursuite EXIGE d'avoir tué la cible enchaînée (LDB 14 l.9) ; la Taille enchaîne sur une touche.
-  const fmStop = wasChain && !(fm ? isOutOfAction(target, get().catalogue) : res.hit);
+  const fmStop = wasChain && !(fm ? estTue(target, get().catalogue, res) : res.hit);
   if (enAction && !battle.over && count < bcc && remaining.length && !fmStop) {
     // La chaîne garde la restitution du coup qui l'a ouverte : une gratuite qui la rejoint en cours
     // (Assaut féroce sur la cible primaire) ne la remplace pas.

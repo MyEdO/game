@@ -512,6 +512,10 @@ export function severiteEnPlus(c: Combatant, arme: Weapon, cat: Catalogue): numb
 export const etatsSansEffetSurLAttaque = (c: Combatant, cat: Catalogue): ReadonlySet<string> =>
   new Set(featuresOf(c, cat).flatMap(({ def }) => def.etatsSansEffetSurLAttaque ?? []));
 
+/** Ce qui évite la Surprise à `c`, chaque entrée à l'entité qui la donne (`contreLaSurprise`). LDB 10 l.471 ; LDB 11 l.17, l.168 */
+export const recoursContreLaSurprise = (c: Combatant, cat: Catalogue): (NonNullable<CombatFeature['contreLaSurprise']> & { source: EffectSource })[] =>
+  featuresOf(c, cat).flatMap(({ def, ctx }) => (def.contreLaSurprise ? [{ ...def.contreLaSurprise, source: ctx.source }] : []));
+
 /** Les attaques d'en dessous que `c` surprend, chacune à l'entité qui la donne (`surprendreDEnDessous`). DPG 21 l.195 */
 export const surprisesDEnDessous = (c: Combatant, cat: Catalogue): (NonNullable<CombatFeature['surprendreDEnDessous']> & { source: EffectSource })[] =>
   featuresOf(c, cat).flatMap(({ def, ctx }) => (def.surprendreDEnDessous ? [{ ...def.surprendreDEnDessous, source: ctx.source }] : []));

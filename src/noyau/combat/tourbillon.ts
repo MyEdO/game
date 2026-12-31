@@ -6,7 +6,7 @@
 import { type Combatant, type LigneDeDR } from '../../engine/types';
 import { isOutOfAction } from '../../engine/conditions';
 import { EMPTY_FLOW, type Flow } from '../../engine/flowCore';
-import { estNavire, voieEnVigueur } from '../../engine/coque';
+import { estNavire } from '../../engine/coque';
 import { casesDansLaPortee } from '../../engine/grid';
 import { METRES_PAR_POINT } from '../../engine/movement';
 import { findWhirlpool, type WhirlpoolDef } from '../../engine/seaPerils';
@@ -34,8 +34,8 @@ import { damageHull } from '../monde/shipDamage';
 import { terrainsElectifs } from '../monde/terrain';
 import { shipOfCrew } from '../monde/shipPostes';
 import { zoneCovers, type BattleZone } from '../monde/zones';
-import { drPlatsDEquipage, navigationDuNavire, ventSurLaCoque } from '../shipCrew';
-import { aLaBarre, shipManeuverParams } from '../shipManeuver';
+import { navigationDuNavire } from '../shipCrew';
+import { aLaBarre, drDuNavireALaManoeuvre } from '../shipManeuver';
 import { idDansLaSequence, jouerLaSequence, monoStep } from '../rollSeam';
 import { inBattleId } from '../monde/combatants';
 import { changerLaZone } from './vortex';
@@ -96,16 +96,14 @@ function subirLeTourbillon(get: Get, set: SetFn, zone: ZoneTourbillon, hull: Com
     journaliser(get, set, damageHull(hull, w.ic, { label: w.label, idNeuf: get().forgerUnId }), 'degats', { actorId: hull.id });
     retenir(get, set, zone.id, hull.id, zone.retenus?.[hull.id] ?? 0);
   }
-  const { catalogue: cat, travelPlan } = get();
+  const { catalogue: cat } = get();
   const skill = navigationDuNavire(get, hull);
   const kind = centre ? EVASION : MANOEUVRE;
   const meta = { hullId: hull.id, zoneId: zone.id };
   const difficulty = centre ? w.evasion.difficulty : 'intermediaire';
-  const p = shipManeuverParams(hull, voieEnVigueur(hull, travelPlan, cat), cat, undefined, ventSurLaCoque(get(), hull));
   const surLeDR: LigneDeDR[] = [
-    { label: dataLabel(w.label), famille: 'jet' as const, dr: w.manDR, ref: RULE_REF['echouer-en-mer'] },
-    { label: nomDe(hull), famille: 'jet' as const, dr: p.manoeuvre + p.extraDR + drPlatsDEquipage(get, hull, 'manoeuvre'), ref: { category: 'vehicles' as const, id: garanti(hull.creatureId, hull.id, 'modèle du navire') } },
-  ].filter(({ dr }) => dr);
+    ...(w.manDR ? [{ label: dataLabel(w.label), famille: 'jet' as const, dr: w.manDR, ref: RULE_REF['echouer-en-mer'] }] : []), ...drDuNavireALaManoeuvre(get, hull),
+  ];
   const icon = 'voyage/navire-a-voile', label = t(centre ? 'step.tourbillon.evasion' : 'step.tourbillon.manoeuvre', { navire: nomDe(hull) });
   const etape = monoStep({
     id: idDansLaSequence(get, `${kind}-${hull.id}`, 'combat'), kind, icon, label,

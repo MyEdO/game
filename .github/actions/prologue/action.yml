@@ -14,7 +14,7 @@ outputs:
     description: >-
       Gates sautées du push (scripts/gates/sauteesDuPush.mjs), sous la forme ` <nom> <nom> … ` : celles qui ne lisent
       rien du diff, et, sur un commit de file dont l'arbre est celui de la tête de la PR, celles que cette tête et son
-      essai ont jouées (#5041) ; un output vide ne saute rien (fail-closed).
+      essai ont jouées, et, à l'essai, celles du push de la même tête (#5041) ; un output vide ne saute rien (fail-closed).
     value: ${{ steps.sautees.outputs.sautees }}
   zone:
     description: >-

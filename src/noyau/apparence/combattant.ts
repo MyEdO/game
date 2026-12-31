@@ -25,7 +25,7 @@ import type { CorpsId } from '../../data/schemas/defs/apparence/garde-robe';
 import { couleurTiree } from '../../data/schemas/catalogue/creation';
 import type { Couleurs } from '../../data/schemas/grammaire/valeurs/objets';
 import { planDeLEspece } from '../../data/schemas/catalogue/planDeBestiaire';
-import { maniementDeLaForme } from '../animation';
+import { maniementDeLaForme } from '../../engine/items/maniement';
 import type { Maniement } from '../../data/schemas/grammaire/valeurs/enums';
 import { armesDuCombattant, emblemeDe } from '../equipementDessine';
 import { definitionDeVehicule } from './cleDElement';

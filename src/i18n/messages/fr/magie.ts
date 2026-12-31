@@ -101,7 +101,7 @@ export const magie = {
   // LDB 47). Ce module EST la source unique de cette prose (`spells.json` ne la stocke pas) : elle
   // s'affiche au Compendium et sur la fiche, pas au journal.
   'spellFmt.mesure': '({mesure})',
-  'spellFmt.bonusOf': 'Bonus de {char}',
+  'spellFmt.bonusOf': 'Bonus {deChar}',
   'spellFmt.dr': 'DR',
   'spellFmt.parPoint': '{n} × {de}',
   'spellFmt.m': 'mètre',

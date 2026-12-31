@@ -9,6 +9,7 @@ import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import { relanceContre } from '../../engine/activeFlags';
 import { catalogueDu } from '../../engine/catalogueDu';
 import {
+  attaqueDuTest,
   REDERIVATIONS,
   jetDAttaque,
   deAuChoixContre,
@@ -97,7 +98,7 @@ export const fluxDAttaque = (): RollFlowHandlers => makeRollFlow<AttaqueEnCours>
     auChoix: (s, p) => {
       const [attaquant, cible, cat] = [porteurParId(s, p.attackerId), actorIn(s, p.targetId), catalogueDu(s)];
       if (!attaquant || !cible || !p.weapon) return false;
-      const portee = p.weapon.type === 'distance' ? porteeDuCoup(s, attaquant, cible, p, p.weapon, cat) : 'melee';
+      const portee = porteeDuCoup(s, attaquant, cible, p, p.weapon, cat);
       return deAuChoixContre(cible, portee, cat);
     },
   },
@@ -262,8 +263,8 @@ export function rederiveAttack(resolveTrapping: TrappingResolver, s: Jeu & Parti
  *  basculer mêlée/distance. Spécialisation comprise, LDB 23 l.207 */
 function jetDeLAttaque(s: Jeu & Partial<CatalogueDeLaPartie>, p: AttaqueDue, actor: Combatant, target: Combatant): ReturnType<typeof jetDAttaque> & Pick<JetDeTest, 'attaque'> {
   const weapon = armeDuJet(s, p, actor, target);
-  const mode = weapon.type === 'distance' ? 'distance' : 'melee';
-  return { ...jetDAttaque(actor, weapon, mode, catalogueDu(s)), attaque: { mode, contre: target.id, ...(p.location ? { visee: p.location } : {}) } };
+  const cat = catalogueDu(s);
+  return { ...jetDAttaque(actor, weapon, weapon.type === 'distance' ? 'distance' : 'melee', cat), attaque: attaqueDuTest(porteeDuCoup(s, actor, target, p, weapon, cat), target, p.location) };
 }
 
 /** L'arme du jet d'attaque `p` : celle qu'il a figée, sinon celle qu'il emploiera. */

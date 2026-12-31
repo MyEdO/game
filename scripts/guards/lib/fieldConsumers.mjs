@@ -47,6 +47,7 @@
 //   - un accès par clé DYNAMIQUE (`ref[k]`, `Object.entries(ref)`) n'a pas de symbole de propriété
 //     et ne crédite rien.
 import * as ts from 'typescript/ast'
+import { readFileSync } from 'node:fs'
 import { SymbolFlags } from 'typescript/sync'
 import { join, relative, resolve, sep } from 'node:path'
 import { estModule } from './importGraph.mjs'
@@ -199,9 +200,10 @@ function declarationDeType(sf, nom) {
  * par l'APPELANT — patron de `closureOf`/`importGraph.mjs` : il naît et meurt avec son appel, rien
  * n'est retenu par le module. Un rapport complet mesure toutes ses cibles sur le MÊME corpus : le
  * Program et l'index des accès sont donc bâtis UNE fois pour toutes, et libérés au retour de
- * l'appelant.
+ * l'appelant. `seuls` : les champs que lira l'appel d'un cache à lui ; un fichier du disque dont le texte n'en nomme
+ * aucun ne s'indexe pas.
  */
-function contexteDe(cache, files, rootDir, programme = null) {
+function contexteDe(cache, files, rootDir, programme = null, seuls = null) {
   // CLÉ = le Program lui-même quand il est INJECTÉ (fixtures de `virtualProgram`) : deux Programs
   // qui partagent un `cache` sont deux contextes, et le second n'obtient jamais l'index du premier.
   // Sans injection, le Program est bâti sur `files` et le contexte est unique par cache — un
@@ -213,7 +215,8 @@ function contexteDe(cache, files, rootDir, programme = null) {
   const session = programme ?? programmeDesChamps(rootDir, racines)
   try {
     const { program, checker } = session
-    const retenus = new Set(racines.map(norm))
+    const nomme = (abs) => { const texte = readFileSync(abs, 'utf8'); return seuls.some((nom) => texte.includes(nom)) }
+    const retenus = new Set((programme || !seuls ? racines : racines.filter(nomme)).map(norm))
     // Index des accès CANDIDATS par nom de champ — un seul parcours d'AST pour tous les types.
     const index = new Map()
     const poser = (nom, sf, node) => {
@@ -222,8 +225,10 @@ function contexteDe(cache, files, rootDir, programme = null) {
       if (!a) index.set(nom, (a = []))
       a.push({ sf, node })
     }
-    for (const sf of program.getSourceFileNames().map((file) => program.getSourceFile(file))) {
-      if (sf.isDeclarationFile || !retenus.has(norm(sf.fileName))) continue
+    for (const fichier of program.getSourceFileNames()) {
+      if (!retenus.has(norm(fichier))) continue
+      const sf = program.getSourceFile(fichier)
+      if (sf.isDeclarationFile) continue
       const visit = (n) => {
         if (ts.isPropertyAccessExpression(n)) poser(n.name.text, sf, n)
         else if (ts.isElementAccessExpression(n) && n.argumentExpression && ts.isStringLiteralLikeNode(n.argumentExpression)) poser(n.argumentExpression.text, sf, n)
@@ -386,15 +391,15 @@ function champsDuPorteur(ctx, site, fields, toutes) {
  * d'un rapport, et le laisser mourir avec l'appel. `programme` INJECTE le Program (fixtures en
  * mémoire de `virtualProgram`) — absent, il est bâti sur `files`.
  */
-export function scanFieldReads(cibleVisee, fields, files, rootDir, cache, programme = null) {
+export function scanFieldReads(cibleVisee, fields, files, rootDir, cache, programme = null, seuls = null) {
   if (!cache) {
     const local = new Map()
     const erreurs = []
-    try { return scanFieldReads(cibleVisee, fields, files, rootDir, local, programme) }
+    try { return scanFieldReads(cibleVisee, fields, files, rootDir, local, programme, fields) }
     catch (erreur) { erreurs.push(erreur) }
     finally { libererCache(local, erreurs) }
   }
-  const ctx = contexteDe(cache, files, rootDir, programme)
+  const ctx = contexteDe(cache, files, rootDir, programme, seuls)
   const { toutes, propres, decl } = cibleDe(ctx, cibleVisee.type, cibleVisee.home, fields)
   const hits = []
   for (const field of fields) {

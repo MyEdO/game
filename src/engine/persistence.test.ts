@@ -51,7 +51,7 @@ describe('persistence — classement RAW des États', () => {
     const declares = collectionDuCatalogue('etats', cat).filter((e) => e.persistsAfterCombat).map((e) => e.id).sort();
     expect(declares).toEqual([
       'besmirched', 'brise', 'carreau-de-harponneur', 'empoisonne', 'en-flammes', 'extenue', 'harpon-barbele', 'hemorragique', 'inconscient', 'munition-logee', 'panique',
-      'en-flammes-navire', 'voie-d-eau', 'inondation', 'alourdi', 'naufrage', 'derive', 'gouvernail-brise', 'mat-fissure', 'barre-brisee', 'ancre-a-la-traine', 'ancre-prise', 'echoue', 'empetre-navire', 'hors-de-controle', 'chavire', 'reparation-temporaire', 'greement-arrache', 'rame-brisee',
+      'en-flammes-navire', 'voie-d-eau', 'coque-percee', 'inondation', 'alourdi', 'naufrage', 'derive', 'gouvernail-brise', 'mat-fissure', 'barre-brisee', 'ancre-a-la-traine', 'ancre-prise', 'echoue', 'empetre-navire', 'hors-de-controle', 'chavire', 'reparation-temporaire', 'greement-arrache', 'rame-brisee',
       'charbon-humide', 'foyer-noye', 'moteur-a-reparer', 'moteur-a-reparer-fluvial', 'moteur-qui-broute', 'moteur-qui-broute-fluvial', 'moteur-qui-refroidit', 'pression-perdue', 'pression-qui-remonte', 'reservoir-rompu', 'reservoir-rompu-fluvial',
       'betes-perdues',
       'vehicule-endommage', 'vehicule-force',

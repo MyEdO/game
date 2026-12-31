@@ -9,7 +9,7 @@ from mathutils import Vector
 import geometrie
 from geometrie import HAUT, X, Y, autour, coque, fil, fuselee, pave, planche, rond, tournee
 
-DECORS = ("haie-de-buis", "if-taille", "massif-de-fleurs")
+DECORS = ("haie-de-buis", "if-taille", "buis-en-pot", "massif-de-fleurs")
 
 
 def rangee(m, a, b, travers, large, haut, nombre, joint):
@@ -43,6 +43,26 @@ def if_taille(D, G, pieces, a):
     haut, k = I["haut"], I["cotes"]
     anneaux = [[autour(X, Y, 2 * math.pi * j / k) * (r * a.uniform(*I["taille"])) + HAUT * (haut * t) for j in range(k)] for t, r in I["profil"]]
     coque(pieces["aiguilles"], anneaux, "aiguilles", HAUT * haut)
+
+
+def buis(D, G, pieces, a):
+    """Le buis en pot d'après `BUIS`."""
+    B = D["BUIS"]
+    pot, rayon, haut = rond(G.primitives[B["pot"]])
+    pied, bord = pot - HAUT * (haut / 2), pot + HAUT * (haut / 2)
+    tournee(pieces["pot"], pied, bord, X, Y, rayon, B["profil"], B["cotes"], "pot")
+    terre = bord - HAUT * B["creux"]
+    tournee(pieces["terre"], terre - HAUT * 0.02, terre, X, Y, rayon * 0.81, ((0.0, 1.0), (1.0, 0.98)), B["cotes"], "terre")
+    tronc, large, long = rond(G.primitives[B["tronc"]])
+    fil(pieces["tronc"], terre, tronc + HAUT * (long / 2), large, 7, "tronc")
+    k, n = B["cotes"], B["anneaux"]
+    for rang in B["boules"]:
+        c, r, h = rond(G.primitives[rang])
+        anneaux = []
+        for i in range(1, n + 1):
+            t = math.pi * i / (n + 1)
+            anneaux.append([c - HAUT * (h / 2 * math.cos(t)) + autour(X, Y, 2 * math.pi * (j + 0.5 * (i % 2)) / k) * (r * math.sin(t) * a.uniform(*B["taille"])) for j in range(k)])
+        coque(pieces["feuillage"], anneaux, "feuillage", c + HAUT * (h / 2))
 
 
 def massif(D, G, pieces, a):
@@ -83,7 +103,7 @@ def massif(D, G, pieces, a):
             tournee(pieces["orange"], fleur, fleur + HAUT * (r * 0.3), X, Y, r * 0.26, ((0.0, 0.8), (0.6, 1.0), (1.0, 0.5)), 6, "orange")
 
 
-BATIR = {"haie-de-buis": haie, "if-taille": if_taille, "massif-de-fleurs": massif}
+BATIR = {"haie-de-buis": haie, "if-taille": if_taille, "buis-en-pot": buis, "massif-de-fleurs": massif}
 
 
 def construire(D, id_):

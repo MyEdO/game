@@ -80,7 +80,8 @@ import { deDesPostesPerdus, nombreDInscrits, postesPerdus, shipboardSouls } from
 import { REGISTRES_DU_BORD, type CampaignVessel, type EtatObserve, type Jeu, type RegistreDuBord } from './etat';
 import { combattreEnMer } from './voyageEnMer/abordage';
 import { coqueDuNavireDeCampagne, ecrireLesEffetsDuNavire, peserLaCoque, persistHullWounds, voyageShip } from './voyageEnMer/coque';
-import { apaiserLeCourant, entrerDansLeTourbillon, heurterLePeril } from './voyageEnMer/perils';
+import { croiserLePeril } from './voyageEnMer/gestionDesPerils';
+import { apaiserLeCourant, entrerDansLeTourbillon } from './voyageEnMer/perils';
 import { etapeDEquipage } from './voyageEnMer/equipage';
 import { navireHostileEnVue } from './voyageEnMer/poursuite';
 import { noteSeaLine } from './voyageEnMer/journal';
@@ -329,7 +330,7 @@ export function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpA
       return changerLEquipage(get, set, coque, variationDEquipage(get(), coque, o, cat), 'role' in o ? o.role?.id : undefined, 'sansSolde' in o ? o.sansSolde : undefined, faceDuPoste, sourceDuLot(ctx), cat);
     case 'perilDeMer':
       if (o.apaise) return apaiserLeCourant(get, set) ? poser(o) : [entreeDeSansObjet(dataLabel(nomDeSource(ctx)), { motif: 'zoneSansCible' })];
-      return o.collision !== undefined ? heurterLePeril(get, set, coque, o.collision.id) : entrerDansLeTourbillon(get, set, o.tourbillon.id, nomDeSource(ctx));
+      return o.collision !== undefined ? croiserLePeril(get, set, coque, o.collision.id) : entrerDansLeTourbillon(get, set, o.tourbillon.id, nomDeSource(ctx));
     case 'navireHostile':
       return navireHostileEnVue(get, set, coque, o, nomDeSource(ctx));
     case 'combatEnMer':

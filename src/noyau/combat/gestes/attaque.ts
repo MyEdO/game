@@ -22,7 +22,15 @@ import { portDe } from '../../../engine/actesReconnus';
 import { changerDePiece } from '../pieces';
 import { garanti } from '../../../lib/garanti';
 import { refuserGeste, refuserGesteDuSiege } from '../../refusVisible';
-import { atteintsDeLAttaque, siegeBlastRadiusTiles } from '../critique';
+import { atteintsDeLAttaque, finalizeHeroDeath, instantaneAvantLeCoup, marquerLeCoup, siegeBlastRadiusTiles } from '../critique';
+import { delierLeHorsDeCombat } from '../coup';
+import { finishPlayerAction } from '../finDeCombat';
+import { servirLeTir } from '../gratuites';
+import { armeDuCoupDeGrace } from '../resolution';
+import { jouerLAgression, jouerLesDelitsDuCoup } from '../../triggeredEffects';
+import { gacherLaVisee } from '../../visee';
+import { markAttacked } from '../../../engine/engagement';
+import type { Applique } from '../../../engine/faits';
 import { objetDuNarratif } from '../../monde/resolveursDuNarratif';
 import { voileDuLieu } from '../../meteoDuLieu';
 import { lancerLaManoeuvre } from '../../targetingModes';
@@ -30,7 +38,15 @@ import { selfManeuversOf } from '../../../engine/creatureAttacks';
 import { routeDuTrace } from '../../conduiteDeCoque';
 import { EVT, bus } from '../../bus';
 import { jouerLaManoeuvre } from '../passive';
-import { canTakeAction, isOutOfAction, peutEntrerEnFrenesie, peutPrendrePourCible, retirerLesPions } from '../../../engine/conditions';
+import {
+  auteursDeSaVulnerabilite,
+  canTakeAction,
+  isOutOfAction,
+  peutEntrerEnFrenesie,
+  peutPrendrePourCible,
+  retirerLesPions,
+  viderLesBlessures,
+} from '../../../engine/conditions';
 import { attaqueAvantLeRoundDe, frenesieMaitrisee, hasBattement, hasDesarmer } from '../../../engine/combatFeatures/dispatch';
 import { attaqueEnCours, declarerSurLOffre } from '../attaqueEnCours';
 import { tireursAppeles } from '../../targeting';
@@ -43,7 +59,7 @@ import { ciblesDuBalayage, frapperDeLaSeconde, openAttackCascade } from '../atta
 import { entrerEnFrenesieSansTest, etapeDeFrenesie, startVisee } from '../etapes';
 import type { ModeDeTouche } from '../../../data/schemas/grammaire/valeurs/combat';
 import type { ShootingStanceKey } from '../../etat';
-import type { EntreeDuJournal } from '../../../engine/journal';
+import { entreeDeGeste, type EntreeDuJournal } from '../../../engine/journal';
 import { touchActors } from '../../combatOrParty';
 import { entiteDAction, evLines, prolonger } from '../../combatLog';
 import type { Pt } from '../../monde/path';
@@ -140,6 +156,29 @@ export function gestesDAttaque(get: Get, set: Set) {
       if (engin) engin.coque.conduite = { allure: 0, ...engin.coque.conduite, trace };
       set({ battle: { ...battle, action: null, preview: null } }); // referme le menu
       jouerLaManoeuvre(get, set, passe, active, { def, indice: 0 }, null, garanti(avantageDebite(battle, active, def), maneuverId, 'prix de la manœuvre admise'), active);
+    },
+    // LDB 18 l.36 ; AA 46 l.9 ; CRB 036 l.185 ; LDB 17 l.29 ; LDB 43 l.281
+    achever: (cibleId: string) => {
+      const battle = get().battle!;
+      const cat = get().catalogue;
+      const active = activeCombatant(battle)!;
+      const cible = garanti(inBattleId(battle, cibleId), cibleId, 'Inconscient admis');
+      const arme = garanti(armeDuCoupDeGrace(get, active, cible), cibleId, 'arme du coup de grâce admis');
+      const passe = franchirLaPorte(get, set, active, [agressionDe(cible)], { verbe: 'achever', args: [cibleId] });
+      if (!passe) return;
+      const vulnerable = auteursDeSaVulnerabilite(cible, cat);
+      const avantLeCoup = instantaneAvantLeCoup(cible);
+      const lignes: Applique = [];
+      gacherLaVisee(battle, active, 'action', cat);
+      markAttacked(active, cible);
+      marquerLeCoup(cible, active, arme);
+      if (arme.type === 'distance') servirLeTir(get, set, active, arme, lignes);
+      viderLesBlessures(cible, active.id, lignes, cat);
+      finalizeHeroDeath(get, set, cible, avantLeCoup, lignes, active);
+      const suites = [...delierLeHorsDeCombat(get, cible), ...jouerLAgression(get, set, passe, active, cible)];
+      jouerLesDelitsDuCoup(get, set, active.id, vulnerable, (lignes) => suites.push(...lignes));
+      finishPlayerAction(get, set, { auteur: active.id, action: 'achever' },
+        [entreeDeGeste({ id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'achever' }, cible: { id: cible.id, nom: nomDe(cible) } }), ...lignes, ...suites], 'mort');
     },
     // LDB 10 l.103 ; AA 86 l.17
     faireUnBattement: (foeId?: string) => {

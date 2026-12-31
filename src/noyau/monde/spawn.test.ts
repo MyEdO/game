@@ -61,7 +61,7 @@ const paDuCombattant = (c: Combatant) => tableTotale(LOCALISATIONS_DE_COUP, (loc
 /** Traits d'arme FR vérifiés dans L'ennemi dans l'Ombre ch.2 (Knud Cratinx & co). */
 describe('weaponFromTrait — armement des monstres dans les Traits (FR)', () => {
   it('Arme +7 (sans type) → mêlée générique', () => {
-    expect(weaponFromTrait({ id: 'arme', value: 7 }, undefined, undefined, cat)).toMatchObject({ label: 'Arme', type: 'melee', damage: { plusBF: false, flat: 7 } });
+    expect(weaponFromTrait({ id: 'arme', value: 7 }, undefined, undefined, cat)).toMatchObject({ label: 'Arme / griffes', type: 'melee', damage: { plusBF: false, flat: 7 } });
   });
   it('Arme (Épée) +7 → arme tenue « Épée »', () => {
     const w = weaponFromTrait({ id: 'arme', value: 7, arg: 'Épée' }, undefined, undefined, cat)!;

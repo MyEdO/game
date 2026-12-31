@@ -87,15 +87,19 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
 
   const live = (id: string): Combatant => banc.getState().battle!.combatants.find((x) => x.id === id)!;
 
+  let graineDeLaMarque: number | undefined;
   /** Graine de `battleRng` qui, sur une Imparfaite Mineure d'un lanceur de Hysh, tire « Marqué par la
-   *  Magie » PUIS la rangée 10 de la table des Marques (celle qui porte l'op `grantTalent`). */
+   *  Magie » PUIS la rangée 10 de la table des Marques (celle qui porte l'op `grantTalent`), chacune jouée sur le même combat. */
   function seedYieldingMark(): number {
+    if (graineDeLaMarque !== undefined) return graineDeLaMarque;
+    const { id } = setup();
+    const depart = structuredClone(banc.getState().battle!);
     for (let s = 0; s < 600; s++) {
-      const H = setup();
+      banc.setState({ battle: structuredClone(depart), pendingCascade: null, pendingLogQueue: [] });
       seedBattleRng(s);
-      applyMiscast(banc.getState, banc.setState, H, 'mineure', { suppressReveal: true, sort: SORT });
+      applyMiscast(banc.getState, banc.setState, live(id), 'mineure', { suppressReveal: true, sort: SORT });
       draineCascade(banc.getState); // le dé du Tableau tombe à SON étape : la Marque n'existe qu'après
-      if (effectiveTalents(live(H.id)).some((t) => t.talentId === TALENT)) return s;
+      if (effectiveTalents(live(id)).some((t) => t.talentId === TALENT)) return (graineDeLaMarque = s);
     }
     throw new Error('aucune graine ne produit la Marque du Vent');
   }

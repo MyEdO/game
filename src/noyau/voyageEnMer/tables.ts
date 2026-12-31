@@ -64,6 +64,8 @@ import {
   DUREE_AVANT_L_EVENEMENT_DE_PORT,
   CHANGEMENT_DE_CAP,
   DIRECTION_DE_LA_DERIVE,
+  REPERAGE_DU_PERIL,
+  EVITEMENT_DU_PERIL,
   CHANCE_D_EMPETREMENT,
   CHANCE_D_ECHOUAGE,
   BLESSURES_DE_L_ENTRETIEN,
@@ -106,9 +108,11 @@ import {
   seaDecider,
   startSeaPursuit,
 } from './poursuite';
-import { ETATS_DU_JOUR, phaseDeProgressionDuJour, resteDuJour, etatsDuJour, faitRoute, buildPostProgressionSteps } from './jour';
+import { ETATS_DU_JOUR, etapesDeLaCrise, phaseDeProgressionDuJour, resteDuJour, etatsDuJour, faitRoute, buildPostProgressionSteps } from './jour';
 import { CREW_TEST_SUCCESS_RULE, SEA_PERIL_INTERRUPT } from './etat';
-import { cloreLesTravaux, compterLUsure, resolveBoardEvent, subirLePeril, EMPETRE_NAVIRE, ECHOUE, passerLesTravaux } from './perils';
+import { cloreLesTravaux, compterLUsure, resolveBoardEvent, subirLePeril, passerLesTravaux } from './perils';
+import { ECHOUE, EMPETRE_NAVIRE } from './etatDePeril';
+import { jouerLeReperage, jouerLEvitement } from './gestionDesPerils';
 import { jouerLEvenementDePort } from './escale';
 import {
   acheverLeVoyageRapide,
@@ -141,7 +145,7 @@ import { entrepris } from '../gardesDuTest';
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
   METEO_EN_MER, METEO_QUI_EMPIRE, DIRECTION_DU_VENT, FACTEUR_DU_BORD, CALCUL_DE_L_HUMEUR, SEA_BOARD_EVENT_KIND, PROCHAIN_EVENEMENT, PALIER_RAPIDE, EVENEMENT_DE_PORT, DUREE_AVANT_L_EVENEMENT_DE_PORT, CHANGEMENT_DE_CAP,
-  DIRECTION_DE_LA_DERIVE, CHANCE_D_EMPETREMENT, CHANCE_D_ECHOUAGE, BLESSURES_DE_L_ENTRETIEN, 'equipage-extermination-duree', 'mer-forcer-le-rythme', 'mer-scorbut', 'mer-mal-de-mer',
+  DIRECTION_DE_LA_DERIVE, REPERAGE_DU_PERIL, EVITEMENT_DU_PERIL, CHANCE_D_EMPETREMENT, CHANCE_D_ECHOUAGE, BLESSURES_DE_L_ENTRETIEN, 'equipage-extermination-duree', 'mer-forcer-le-rythme', 'mer-scorbut', 'mer-mal-de-mer',
   TEST_DE_REPARATION_PERMANENTE, DEGATS_DE_REPARATION_PERMANENTE, DUREE_DE_REPARATION_PERMANENTE,
   'mer-tonneau-expose', 'mer-tonneau-contamine', 'mer-epuisement', 'equipage-progression', 'mer-survitesse',
   'mer-salissures', REPARATION_AU_PORT, BLESSURES_REPAREES_AU_PORT, DUREE_DE_LA_REPARATION_AU_PORT, 'mer-reparation-du-groupe', 'mer-reparation-du-groupe-blessures', 'mer-reparation-du-groupe-duree', 'mer-reparation-temporaire', 'reparation-temporaire-degats', 'equipage-affaler', 'testDEquipage', 'equipage-orientation', TEST_DE_LA_ZONE, PREALABLE_DE_LA_ZONE, ATTENTE_DANS_LA_ZONE, ECART_DE_LA_ZONE, 'equipage-phare', 'equipage-embuscade',
@@ -258,6 +262,8 @@ export const TABLES = {
       const evenementDePort = { id: String(step.meta?.evenementId), placeId: vessel.escale, relache: step.meta?.relache === true };
       set({ scheduledEffects: [...scheduledEffects.filter((e) => !e.evenementDePort), { executeAt: gameTime + step.de.result.total * 60, evenementDePort }] });
     },
+    [REPERAGE_DU_PERIL]: jouerLeReperage,
+    [EVITEMENT_DU_PERIL]: jouerLEvitement,
     [CHANCE_D_EMPETREMENT]: (get, set, step) => subirLePeril(get, set, step, EMPETRE_NAVIRE),
     [CHANCE_D_ECHOUAGE]: (get, set, step) => subirLePeril(get, set, step, ECHOUE),
     /** Forcer le rythme (MDG 61 l.58-68) : pose `paceToday`, le +M du jour se lit ensuite par
@@ -600,13 +606,13 @@ export const TABLES = {
       applySeaProgress(get, set, step.result.sl);
       return resteDuJour(get, step);
     }),
-    /** Manche de Poursuite (MDG 65 l.4-20) : l'équipage, puis le navire hostile. */
+    /** Manche de Poursuite : l'équipage, puis le navire hostile, puis la manche suivante jusqu'à l'issue. MDG 65 l.5-50 */
     'equipage-poursuite': (get, _set, step) => {
-      const voile = voileDuPoursuivantDeLaManche(get, issueDeCrise(step).sl);
+      const voile = voileDuPoursuivantDeLaManche(get, issueDeCrise(step));
       return voile && { insert: [voile] };
     },
     [VOILE_ADVERSE]: (get, set, step) => (step.result
-      ? { applique: jouerLaMancheDePoursuite(get, set, { equipage: Number(step.meta?.drDeLEquipage), poursuivant: step.result.sl }) } : undefined),
+      ? { applique: jouerLaMancheDePoursuite(get, set, { equipage: { dr: Number(step.meta?.drDeLEquipage), rate: step.meta?.equipageRate === true }, poursuivant: { dr: step.result.sl, rate: !step.result.success } }), insert: etapesDeLaCrise(get) } : undefined),
     /** Manche d'Évasion du Tourbillon (MDG 67 l.57-71) : chaque manche coûte des Dégâts de collision. */
     'equipage-tourbillon': (get, set, step) => ({ applique: [...rompreEnMer(get, set, step), ...jouerLaMancheDeTourbillon(get, set, issueDeCrise(step))] }),
     /** Extermination des nuisibles : MDG 73 l.43-49 ; MDG 79 l.65, l.69 */

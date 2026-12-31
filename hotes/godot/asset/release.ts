@@ -178,7 +178,7 @@ export function verdictsDuDossier(dossier: string, cache: string = CACHE_DES_MOD
   const baseDe = (brut: unknown): ReadonlyMap<string, BaseLivree> => {
     const nom = nomDeBase(brut);
     const base = estBase(brut) || nom === undefined ? undefined : basesLivrees.get(nom);
-    if (nom !== undefined && base) bases.set(nom, { brut: base.brut, octets: lire(base.id) });
+    if (nom !== undefined && base && !bases.has(nom)) bases.set(nom, { brut: base.brut, octets: lire(base.id) });
     return bases;
   };
   let valides = 0;

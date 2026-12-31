@@ -138,13 +138,14 @@ function contactDu(get: Get, pc: LancerRetenu, lanceur: Combatant, cible: Combat
   const contre = contexteEnMelee(get(), cible, lanceur, arme ?? unarmedWeapon(undefined, cat));
   const { mode, sub } = defenseChoisie(cible, cat, contre, get().battle?.combatants); // EDOC 047 l.5
   const defense = designeGaranti(defenseTestOf(cible, mode, contre.parryWeapon, sub?.competence, cat), 'défense contre le contact');
+  const deLaDefense = { enDefense: true, ...(mode === 'parade' ? { arme: contre.parryWeapon } : {}) } as const;
   const enDefense = ligneDeDefense(cible, { ...contre, mode, sub }, cat);
   if (tenuParUnHumain(get(), lanceur.id) || !tenuParUnHumain(get(), cible.id)) return duLanceur({
-    aT: figerLeJet(cible, { ...defense, enDefense: true }, enDefense, cat), attackerId: cible.id, attackerName: nomDe(cible), test: defense, difficulty, defenderMustWin: true,
+    aT: figerLeJet(cible, { ...defense, ...deLaDefense }, enDefense, cat), attackerId: cible.id, attackerName: nomDe(cible), test: defense, difficulty, defenderMustWin: true,
   });
   const aT = figerLeJet(lanceur, sujet, montee, cat);
   return (index) => ({
-    ...etape(index, { actor: cible }, defense, { aT, attackerId: lanceur.id, attackerName: nomDe(lanceur), test: teste, difficulty }), montee: enDefense, enDefense: true,
+    ...etape(index, { actor: cible }, defense, { aT, attackerId: lanceur.id, attackerName: nomDe(lanceur), test: teste, difficulty }), ...deLaDefense, montee: enDefense,
   });
 }
 

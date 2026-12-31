@@ -11732,10 +11732,6 @@
     },
     "traits": [
       {
-        "id": "animosite",
-        "arg": "khorne"
-      },
-      {
         "id": "arme",
         "value": 9,
         "natural": true
@@ -12413,10 +12409,6 @@
     },
     "traits": [
       {
-        "id": "animosite",
-        "arg": "khorne"
-      },
-      {
         "id": "arme",
         "value": 16,
         "natural": true,
@@ -12504,10 +12496,6 @@
       "B": 108
     },
     "traits": [
-      {
-        "id": "animosite",
-        "arg": "tzeentch"
-      },
       {
         "id": "arme",
         "value": 15,

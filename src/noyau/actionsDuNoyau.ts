@@ -151,6 +151,8 @@ export interface VerbesDeLaBarre {
   /** « Asperger d'eau » (MDG 82 l.19, #497) — Action DIRECTE (aucune modale) : cible explicite ou
    *  1ᵉʳ candidat éligible adjacent (patron `servirLePoste`). */
   aspergerDEau: (cibleId?: IdDeCombattant) => void;
+  /** Tue sans jet l'Inconscient `cibleId` (`armeDuCoupDeGrace`), pour l'Action. LDB 18 l.36 ; AA 46 l.9 ; CRB 036 l.185 */
+  achever: (cibleId: IdDeCombattant) => void;
   /** Secourir un allié au contact qui se noie (`secourirLeNoye`). CRB 032 l.49 */
   secourirUnNoye: (cibleId: IdDeCombattant) => void;
   /** « Sur la défensive » sur la Compétence `competence` (`competencesDeDefense`), sans elle celle de la meilleure défense.

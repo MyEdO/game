@@ -20,7 +20,7 @@ import { girouette } from './girouette';
 import { couronner, piedDeFleche, taluter } from './couronnes';
 import { piedEnRuine } from './piedEnRuine';
 import { rapiecer } from './toitRapiece';
-import { appareilDe, couleur, F, lotDe, type NiveauDeFacade, type Plan, W } from './lot';
+import { appareilDe, couleur, lotDe, type NiveauDeFacade, type Plan, W } from './lot';
 import { baieDePignon, profilVuDehors } from './menuiserie';
 import { poseDesPignons } from './pignonsEnRuine';
 import { croisements, type Toiture } from './toiture';
@@ -233,9 +233,9 @@ export function merchantHouse(emprise: Emprise, scene: Pick<Scene, 'metresPerTil
     face(mat, c,
       [[u, h, v], [U, h, V], [U, y1, V], [u, y0, v]], Math.hypot(U - u, V - v) / 3.6, rise / 3.7, 0, 0, [[s0, 0], [s1, 0], [s1, (y1 - h) / 3.7], [s0, (y0 - h) / 3.7]]);
   };
-  const sided = (o: Plan, debut: Point, fin: Point, thick: number, c: number) => {
+  const sided = (o: Plan, debut: Point, fin: Point, thick: number) => {
     const { p: [u, v], y: y0 } = debut, { p: [U, V], y: y1 } = fin;
-    panneau(o, debut, fin, appareil ?? (hovel || store ? 'oak' : 'lime'), appareil ? rock : hovel || store ? 0x947357 : c);
+    panneau(o, debut, fin, appareil ?? (hovel || store ? 'oak' : 'torchis'), appareil ? rock : hovel || store ? 0x947357 : plaster);
     face('oak', W, [[u, y0 - thick, v], [U, y1 - thick, V], [U, y1 + 0.067, V], [u, y0 + 0.067, v]], Math.hypot(U - u, V - v) / 2, 0.12);
   };
   const boutsDeFaitage = lignes.filter((l) => l.sorte === 'faitage').flatMap((l) => [l.a, l.b]);
@@ -349,14 +349,14 @@ export function merchantHouse(emprise: Emprise, scene: Pick<Scene, 'metresPerTil
         }
       } else if (span <= 4.5 && !small && !appareil) {
         strip('fieldstone', rock, 0, story + 0.23, 0, 1, 0, span / 3, story / 3);
-        strip('mortar', plaster, story + 0.23, h, 0, 1, 0, span / 3, (h - story) / 3);
+        strip('torchis', plaster, story + 0.23, h, 0, 1, 0, span / 3, (h - story) / 3);
         if (span > 1.52 && fenetresGenerees) for (let f = 1; f < floors; f++) {
           const half = Math.min(0.403, span * 0.166) / span;
           strip('ash', W, story * f + 1.04, story * f + 2.35, 0.5 - half, 0.5 + half, 0.029);
           strip('baie', W, story * f + 1.13, story * f + 2.04, 0.5 - half + 0.068 / span, 0.5 + half - 0.068 / span, 0.041);
         }
       } else if (span < 2.87 || small) {
-        strip(appareil ?? 'lime', appareil ? rock : plaster, 0, h, 0, 1, 0, span / 3, h / 3);
+        strip(appareil ?? 'torchis', appareil ? rock : plaster, 0, h, 0, 1, 0, span / 3, h / 3);
         if (!entreeTracee && span >= 2.41 && j === 0) strip('door', 0xad957f, 0, 2.4, 0.5 - 0.76 / span, 0.5 + 0.76 / span, 0.038);
       } else if (appareil) {
         strip(appareil, rock, 0, h, 0, 1, 0, span / 3.5, h / 3.5);
@@ -369,8 +369,8 @@ export function merchantHouse(emprise: Emprise, scene: Pick<Scene, 'metresPerTil
         }
       } else {
         strip('fieldstone', rock, 0, SOCLE_M, 0, 1, 0, span / 2.63, SOCLE_M / 2.63);
-        strip('mortar', plaster, SOCLE_M, story, 0, 1, 0, span / 3, (story - SOCLE_M) / 3);
-        strip('lime', plaster, story, h, 0, 1, 0, span / 3, (h - story) / 3);
+        strip('torchis', plaster, SOCLE_M, story, 0, 1, 0, span / 3, (story - SOCLE_M) / 3);
+        strip('torchis', plaster, story, h, 0, 1, 0, span / 3, (h - story) / 3);
         if (fenetresGenerees) for (const { g, d, bas, haut } of baiesDeLaTravee(maison, span)) strip('baie', W, bas, haut, g / span, d / span, 0);
       }
     }
@@ -411,7 +411,7 @@ export function merchantHouse(emprise: Emprise, scene: Pick<Scene, 'metresPerTil
       atelier.base(x, z, a);
     }
     if (profil.length > 2) {
-      if (!maison.ossatureBois && !planches) for (let j = 1; j < profil.length; j++) sided(p, profil[j - 1], profil[j], 0.18, F);
+      if (!maison.ossatureBois && !planches) for (let j = 1; j < profil.length; j++) sided(p, profil[j - 1], profil[j], 0.18);
       // décor de pignon au bout de chaque faîtage, de la hauteur du toit à ce bout
       if (!aile && !aveugle && len > 3.7) for (let j = 1; j < profil.length - 1; j++) {
         const { p: [cu, cv], y: yc } = profil[j];
@@ -426,7 +426,7 @@ export function merchantHouse(emprise: Emprise, scene: Pick<Scene, 'metresPerTil
         atelier.panel('baie', W, 0, baie.bas, 0.115, baie.largeur, baie.hauteur);
         atelier.base(x, z, a);
       }
-    } else if (!maison.ossatureBois && !planches) sided(p, profil[0], profil[1], 0.17, 0xe9ceae);
+    } else if (!maison.ossatureBois && !planches) sided(p, profil[0], profil[1], 0.17);
   }
   // La crête de la doublure traverse les pans à l'aplomb du mur intérieur, décalée de celle du pignon.
   const dedans = contourRecule(ring.map(([u, v]) => ({ x: u, y: v })), RETOUR_DE_POSE_M);

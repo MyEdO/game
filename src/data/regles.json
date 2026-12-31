@@ -17071,6 +17071,54 @@
     }
   },
   {
+    "id": "gestion-des-perils-en-mer",
+    "type": "regles",
+    "label": "Navigation maritime — Gestion des périls",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "66",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "collisions",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 3,
+          "sum": "33947041a57f76a2"
+        }
+      ]
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 111,
+      "note": "MDG 66 l.7-19"
+    }
+  },
+  {
+    "id": "navigation-sans-voile",
+    "type": "regles",
+    "label": "Navigation — Barrer sans Voile",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "regles-de-navigation",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "8948606c975c88a5"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 28,
+      "note": "MSRC 27 l.11"
+    }
+  },
+  {
     "id": "navigation-rochers",
     "type": "regles",
     "label": "Navigation — Rochers et eaux peu profondes",

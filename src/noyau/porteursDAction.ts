@@ -1,36 +1,31 @@
-/**
- * LES PORTEURS DES ACTIONS : qui porte chaque candidat d'un sélecteur (`candidates`, `actions.json`), et les paramètres
- * que son geste attend. Lus par le registre des actions (`actionRegistry`) et les emplacements rapides.
- */
+/** LES PORTEURS DES CANDIDATS : qui porte chaque candidat d'une action, et les arguments de son geste (`ACTION_PORTEURS`). */
 import type { SelecteurDAction } from '../data/schemas/defs/combat/actions';
+import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { UsageVise } from '../engine/consumables';
 import type { DispellableSpell } from '../engine/dispel';
 import type { GesteOffertPorte } from '../engine/gesteOffert';
-import type { ParcheminPorte } from '../engine/lecture';
-import type { Combatant, ItemInstance, ShipPoste, Weapon, WeaponLoadout } from '../engine/types';
-import type { ContexteDOffre } from './actionRegistry';
-import type { AttackOption } from './combatManeuvers';
-import type { IdDeCompetence, IdDeCondition } from './designations';
-import type { StationAPrendre } from './stationABord';
-import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { refLabel } from '../data/schemas/catalogue/libelles';
 import { itemLabel } from '../engine/items/don';
+import type { ParcheminPorte } from '../engine/lecture';
 import { nomDe } from '../engine/nom';
 import { SANS_TEST } from '../engine/sortsDuPnj';
+import type { Combatant, ItemInstance, ShipPoste, Weapon, WeaponLoadout } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
+import type { ContexteDOffre } from './actionRegistry';
+import type { AttackOption } from './combatManeuvers';
 import { offreDeDefense } from './combat/choixDeDefense';
-import { runesDormantesDe } from './defautsDeRune';
+import type { runesDormantesDe } from './defautsDeRune';
+import type { IdDeCompetence, IdDeCondition } from './designations';
 import { nomDuCritique } from './reparationEnRoute';
+import type { StationAPrendre } from './stationABord';
 import { libelleDeLUsage } from './verdictDeConsommation';
 
 /** Un État récupérable (`EtatData.recover`) du véhicule `coque`, ou l'un de ses Critiques, par sa clé, et le membre d'équipage `marin`
  *  qui le combattrait. */
 export interface SecoursALaCoque { marin: Combatant; coque: Combatant; affliction: string }
-
 /** Une manœuvre sur soi à offrir, ou celle qui mène un engin sur le tracé `trace` (`tracesAOffrir`). */
 export type ManoeuvreSurSoi = EntreeDuDataset<'maneuvers'> & { trace?: string };
-
 /** Un geste offert à l'actif, sur la cible qu'il désigne. */
 export interface GesteAuChoix { offert: GesteOffertPorte; cible: Combatant | undefined }
 
@@ -51,10 +46,10 @@ export interface ActionPorteur {
 
 /** Un PORTEUR déclaré : la fonction qui traduit un candidat en identité + arguments, et les CLÉS de case que ces
  *  arguments portent (`cles`), que le registre lit sans candidat (verrou de chargement `verifierLesClesDesignables`). */
-export type PorteurDeclare = ((candidat: unknown, cat: Catalogue) => ActionPorteur | null) & { readonly cles: readonly (keyof ContexteDOffre)[] };
+type PorteurDeclare = ((candidat: unknown, cat: Catalogue) => ActionPorteur | null) & { readonly cles: readonly (keyof ContexteDOffre)[] };
 
 /** Déclare un porteur sur ses clés `cles` : ses arguments n'en portent pas d'autre (vérifié à la compilation). */
-export function declarerPorteur<K extends keyof ContexteDOffre>(
+function declarerPorteur<K extends keyof ContexteDOffre>(
   cles: readonly K[], porter: (candidat: unknown, cat: Catalogue) => (Omit<ActionPorteur, 'args'> & { args: Pick<ContexteDOffre, K> }) | null,
 ): PorteurDeclare {
   return Object.assign((c: unknown, cat: Catalogue) => porter(c, cat), { cles });
@@ -63,6 +58,12 @@ export function declarerPorteur<K extends keyof ContexteDOffre>(
 const porteurDArme = declarerPorteur(['weaponUid'], (c) => {
   const w = c as { uid: string; label?: string };
   return { porteurId: w.uid, args: { weaponUid: w.uid }, label: w.label };
+});
+
+/** Une attaque de trait ou de zone, par son id. */
+const porteurDAttaque = declarerPorteur(['attackId'], (c) => {
+  const { id, label } = c as AttackOption;
+  return { porteurId: id, args: { attackId: id }, label };
 });
 
 /** Le porteur d'un Sort du héros : son id. */
@@ -91,8 +92,17 @@ const porteurDeGesteOffert = declarerPorteur(['gesteOffertId', 'targetId'], (c) 
     : { porteurId: id, args: { gesteOffertId: id }, label: effet.label };
 });
 
-/** Un corps du champ de bataille, que le geste désigne par son id. */
-const porteurDuCorps = declarerPorteur(['targetId'], (c) => ({ porteurId: (c as Combatant).id, args: { targetId: (c as Combatant).id } }));
+/** Un combattant du champ, par son id. */
+const porteurDeCombattant = declarerPorteur(['targetId'], (c) => {
+  const { id } = c as Combatant;
+  return { porteurId: id, args: { targetId: id } };
+});
+
+/** Une Compétence de l'actif, par son id. */
+const porteurDeCompetence = declarerPorteur(['skillId'], (c, cat) => {
+  const { skillId } = c as { skillId: IdDeCompetence };
+  return { porteurId: skillId, args: { skillId }, label: entreeDe('skills', skillId, cat)?.label };
+});
 
 /** Les PORTEURS, par id de SÉLECTEUR (`candidates`) : une enveloppe NOMMÉE par sélecteur, qui traduit
  *  SON candidat en identité + arguments de son geste. Même patron qu'`ENTREES_PAR_RUN` (une entrée = une
@@ -101,7 +111,7 @@ const porteurDuCorps = declarerPorteur(['targetId'], (c) => ({ porteurId: (c as 
  *  des candidats (pastilles du champ, gestes secondaires de la console) la LISENT. Toute action dont
  *  la surface offre par candidat doit avoir la sienne — garde `action-atteignabilite`. */
 export const ACTION_PORTEURS: Partial<Record<SelecteurDAction, PorteurDeclare>> = {
-  'montures-adjacentes': porteurDuCorps,
+  'montures-adjacentes': porteurDeCombattant,
   'stations-a-prendre': declarerPorteur(['shipId', 'stationId'], (c) => {
     const { vehicule, station } = c as StationAPrendre;
     return { porteurId: vehicule.id, args: { shipId: vehicule.id, stationId: station.id }, label: station.label };
@@ -143,30 +153,26 @@ export const ACTION_PORTEURS: Partial<Record<SelecteurDAction, PorteurDeclare>> 
     return { porteurId: `${item.uid}/${rune}`, args: { itemUid: item.uid, qualityId: rune }, label: garanti(entreeDe('qualities', rune, cat), rune, 'rune').label };
   }),
   /** Une ATTAQUE de trait : son id porte le candidat, et c'est lui que `armerLAttaque` arme. */
-  'attaques-de-trait': declarerPorteur(['attackId'], (c) => {
-    const a = c as AttackOption;
-    return { porteurId: a.id, args: { attackId: a.id }, label: a.label };
-  }),
+  'attaques-de-trait': porteurDAttaque,
   /** Une MUNITION d'une arme à distance : la paire que `approvisionnerLArme` reçoit. */
   'munitions-compatibles': declarerPorteur(['ammoUid', 'weaponUid'], (c) => {
     const { arme, munition } = c as { arme: Weapon; munition: ItemInstance };
     return { porteurId: munition.uid, args: { ammoUid: munition.uid, weaponUid: arme.uid }, label: munition.label };
   }),
-  /** Un allié qui se noie (`secourirUnNoye`). CRB 032 l.49 */
-  'cibles-noyees': porteurDuCorps,
   /** Un allié à asperger (`aspergerDEau`) : une entité du champ. */
-  'cibles-aspersion': porteurDuCorps,
+  'cibles-aspersion': porteurDeCombattant,
+  /** Un allié qui se noie (`secourirUnNoye`). CRB 032 l.49 */
+  'cibles-noyees': porteurDeCombattant,
+  /** Un Inconscient à tuer (`achever`). */
+  'inconscients-a-achever': porteurDeCombattant,
   /** Un allié à qui transmettre le Momentum (`transmettreLeMomentum`). CRB 037 l.29 */
-  'allies-a-portee-de-voix': porteurDuCorps,
+  'allies-a-portee-de-voix': porteurDeCombattant,
   /** Un allié adjacent sans bouclier à qui prêter les PA du sien (`transmettreLaProtection`). CRB 021 l.592 */
-  'allies-sans-bouclier-adjacents': porteurDuCorps,
+  'allies-sans-bouclier-adjacents': porteurDeCombattant,
   /** L'adversaire que la monture attaque (`dirigerLaMonture`). AA 67 l.33-38 */
-  'cibles-de-la-monture': porteurDuCorps,
+  'cibles-de-la-monture': porteurDeCombattant,
   /** Une méthode d'Avantage : sa Compétence (`gagnerLAvantage`). */
-  'competences-avantage': declarerPorteur(['skillId'], (c, cat) => {
-    const { skillId } = c as { skillId: IdDeCompetence };
-    return { porteurId: skillId, args: { skillId }, label: entreeDe('skills', skillId, cat)?.label };
-  }),
+  'competences-avantage': porteurDeCompetence,
   'competences-de-defense': declarerPorteur(['competenceDeDefense'], offreDeDefense),
   /** Une manœuvre sur soi (`manoeuvrerSurSoi`). */
   'manoeuvres-sur-soi': porteurDeManoeuvreSurSoi,
@@ -213,8 +219,5 @@ export const ACTION_PORTEURS: Partial<Record<SelecteurDAction, PorteurDeclare>> 
     };
   }),
   /** Une attaque de ZONE : `lancerLAttaqueDeZone` la résout par son `id`. */
-  'attaques-de-zone': declarerPorteur(['attackId'], (c) => {
-    const a = c as AttackOption;
-    return { porteurId: a.id, args: { attackId: a.id }, label: a.label };
-  }),
+  'attaques-de-zone': porteurDAttaque,
 };
