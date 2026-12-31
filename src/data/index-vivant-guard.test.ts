@@ -87,6 +87,7 @@ import {
   bindingsVivants,
   clesDuSeam,
   indexFiges,
+  litLeCatalogue,
   nomsVivantsDuFichier,
   fichiersSources,
   fichiersDuSeam,
@@ -139,7 +140,9 @@ describe('#1692 — aucun index figé à l’import sur un dataset mutable', () 
     const fichiers = fichiersSources()
       .filter((f) => !estFichierVitest(f) && !estKitDeTest(f) && !seam.has(f))
       .map((rel) => ({ rel, text: readFileSync(join(RACINE, rel), 'utf8') }));
-    const fautifs = [...analyserCorpus(fichiers)].flatMap(({ fichier: { rel, text }, sourceFile }) => indexFiges(rel, text, parBinding, undefined, sourceFile!));
+    // `indexFiges` ne lit l'arbre que d'un source qui lit le catalogue du processus.
+    const arbres = new Map([...analyserCorpus(fichiers.filter(({ text }) => litLeCatalogue(text)))].map(({ fichier, sourceFile }) => [fichier.rel, sourceFile!]));
+    const fautifs = fichiers.flatMap(({ rel, text }) => indexFiges(rel, text, parBinding, undefined, arbres.get(rel)));
     expect(fautifs, 'ces index servent l’ancien monde après une édition au Codex — passer par `indexParId`/`indexParChamp` (src/data/versionDataset.ts)').toEqual([]);
   });
 

@@ -25,7 +25,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { bindingsVivants, ecrituresHorsSeam, fichiersSources, fichiersDuSeam, RACINE } from '../../scripts/guards/lib/bindingsVivants.mjs';
+import { bindingsVivants, ecrituresHorsSeam, fichiersSources, fichiersDuSeam, peutToucherLeVivant, RACINE } from '../../scripts/guards/lib/bindingsVivants.mjs';
 import { analyserCorpus } from '../../scripts/guards/lib/dialecte.mjs';
 
 describe('#1692 — aucune écriture de dataset hors du seam `overrides.ts`', () => {
@@ -33,7 +33,8 @@ describe('#1692 — aucune écriture de dataset hors du seam `overrides.ts`', ()
   const seam = fichiersDuSeam();
 
   it('aucun `push`/`splice`/`sort`… ni écriture PAR INDEX, ni mutation d’une ENTRÉE vivante, tests compris', { timeout: 480_000 }, () => {
-    const fichiers = fichiersSources().filter((f) => !seam.has(f)).map((rel) => ({ rel, text: readFileSync(join(RACINE, rel), 'utf8') }));
+    const fichiers = fichiersSources().filter((f) => !seam.has(f)).map((rel) => ({ rel, text: readFileSync(join(RACINE, rel), 'utf8') }))
+      .filter(({ rel, text }) => peutToucherLeVivant(rel, text, parBinding));
     const fautifs = [...analyserCorpus(fichiers)].flatMap(({ fichier: { rel, text }, sourceFile }) => ecrituresHorsSeam(rel, text, parBinding, undefined, sourceFile!));
     expect(fautifs, 'passer par `setDataset(clé, …)` : elle seule versionne l’écriture (les index mémoïsés ne verraient rien)').toEqual([]);
   });

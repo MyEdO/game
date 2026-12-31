@@ -150,6 +150,7 @@ export type { CritiqueDuNavire } from '../engine/shipCritical';
 export type { CritiqueDeStructure } from '../engine/structureCritical';
 export { SIZE_LABEL, sizeGap } from '../engine/size';
 export type { IncidentDuCoup, IssueDuCamp, IssuesDesCamps, ToucheDuCoup } from '../engine/combat';
+export { surFichesFigees } from '../engine/fichesFigees';
 export { strandingPenalty } from '../engine/seaPerils';
 export {
   libelleDuTeste,

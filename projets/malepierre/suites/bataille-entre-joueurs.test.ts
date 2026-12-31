@@ -23,8 +23,10 @@ import { TOUCHE_DE_TEST } from '../../../src/engine/journal.testkit';
 import type { GameOp } from '../../../src/data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from '../../../src/engine/ops/contexte';
 import { garanti } from '../../../src/lib/garanti';
+import { memoParIdentite } from '../../../src/lib/memoParIdentite';
 import { chebyshev } from '../../../src/engine/grid';
 import type { Pt } from '../../../src/engine/scatter';
+import { changer as changerLaPartie, neGarderQue } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import { bus, EVT } from '../../../src/noyau/bus';
 import { objetsDeLaLigne } from '../../../src/noyau/effets/butin';
 import { runFlow } from '../../../src/noyau/effets/effets';
@@ -72,7 +74,7 @@ import { REGLAGE_DU_TOUR } from '../contenu';
 import { reglerLaPartie } from '../../../src/noyau/reglesDeLaPartie.testkit';
 import { COMPOSITION } from '../livre';
 import { JEU } from '../partie';
-import { attabler, compagnieDe, secretDe, troisBandesFondees, TROIS_FACTIONS } from './bandes.testkit';
+import { attabler, compagnieDe, sauver, secretDe, troisBandesFondees, TROIS_FACTIONS } from './bandes.testkit';
 import { attaquerAuCroisement, draineLeTour, resoudreAuSiege } from '../../../src/tourAuSiege.testkit';
 import { etapeTenue } from '../../../src/noyau/rompreLeContact.testkit';
 import { reniementAPoser, reniementDu } from '../../../src/noyau/corruptionDue.testkit';
@@ -111,11 +113,11 @@ const auRepos = (o: PartieAuGroupe) => {
 
 /** Le monde des trois bandes fondées, chacune chez son joueur, et son secret. */
 let fondees: SaveGame;
-beforeAll(() => { fondees = troisBandesFondees(QUAND); }, 240_000);
+beforeAll(() => { fondees = troisBandesFondees(QUAND, neGarderQue); }, 240_000);
 
 /** `save`, où nulle bande de joueur ne rompt au Test de déroute, où chacun tient vingt Blessures de plus, et où le premier de chacune connaît un Sort et sait le lancer ; à la première
  *  graine de tour où chaque vaincu laisse un mort. */
-const avecUnSorcier = (save: SaveGame): SaveGame => {
+const avecUnSorcier = memoParIdentite((save: SaveGame): SaveGame => {
   const { party, compagnies, tourDeCampagne } = save.data;
   const tenace = (h: Combatant): Combatant => {
     const porteur = { ...h, characteristics: { ...h.characteristics, sociabilite: 99 } };
@@ -126,11 +128,11 @@ const avecUnSorcier = (save: SaveGame): SaveGame => {
     skills: [...h.skills, { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 }],
   } as Combatant);
   return { ...save, data: { ...save.data,
-    tourDeCampagne: { ...tourDeCampagne!, graine: 2 },
+    tourDeCampagne: { ...tourDeCampagne!, graine: 1 },
     party: party.map((h, i) => (i ? tenace : sorcier)(h)),
     compagnies: compagnies.map((c) => (c.participant ? { ...c, reserve: c.reserve.map((m, i) => ({ ...m, heros: (i ? tenace : sorcier)(m.heros) })) } : c)),
   } };
-};
+});
 
 /** `save`, où deux compagnies de l'IA, réduites à deux membres, sont les bandes de Dora et d'Emil, alliées d'Anna et de Carl. */
 const aQuatre = (save: SaveGame): { monde: SaveGame; allies: [string, string] } => {
@@ -140,15 +142,28 @@ const aQuatre = (save: SaveGame): { monde: SaveGame; allies: [string, string] } 
   return { monde: { ...save, data: { ...save.data, compagnies, participantsDeCampagne: [...save.data.participantsDeCampagne, { id: DORA, nom: 'Dora' }, { id: EMIL, nom: 'Emil' }] } } as SaveGame, allies: [dora, emil] };
 };
 
-/** Le monde où les bandes des sièges `sieges`, et de leurs alliées `allies`, se rencontrent à la situation du scénario `id`, l'autre
- *  bande d'un joueur ailleurs. */
-function auCombat(id: string, sieges: readonly number[], monde: SaveGame = fondees, allies: readonly string[] = []) {
-  const scenario = SCENARIOS.find((x) => x.id === id)!;
-  const jeu = { ...JEU, reglageDuTour: { ...REGLAGE_DU_TOUR, scenarios: [scenario], rencontres: 'resumees' as const } };
+/** Le monde `monde` à la table, chaque bande de joueur et chacune de `allies` à son siège. */
+function aTable(monde: SaveGame, jeu: typeof JEU, allies: readonly string[]): PartieDeLHote {
   const o = rouvrir(monde, jeu);
   attabler(o);
   for (const siege of [ANNA, CARL]) o.partie.envoyer({ type: 'affecterLeParticipantAuSiege', args: [compagnieParId(etat(o), compagnieDe(etat(o), siege))!.participant!, siege] });
   for (const [i, c] of allies.entries()) o.partie.envoyer({ type: 'affecterLeParticipantAuSiege', args: [compagnieParId(etat(o), c)!.participant!, DORA + i] });
+  return o;
+}
+
+/** Les rencontres déjà menées de chaque monde (`auCombat`). */
+const rencontres = memoParIdentite((_monde: SaveGame) => new Map<string, { save: SaveGame; bandes: readonly string[] }>());
+/** Le monde où les bandes des sièges `sieges`, et de leurs alliées `allies`, se rencontrent à la situation du scénario `id`, l'autre
+ *  bande d'un joueur ailleurs ; une rencontre déjà menée se relit. */
+function auCombat(id: string, sieges: readonly number[], monde: SaveGame = fondees, allies: readonly string[] = []) {
+  const scenario = SCENARIOS.find((x) => x.id === id)!;
+  const jeu = { ...JEU, reglageDuTour: { ...REGLAGE_DU_TOUR, scenarios: [scenario], rencontres: 'resumees' as const } };
+  const menees = rencontres(monde), cle = [id, ...sieges].join();
+  const { save, bandes } = menees.get(cle) ?? menees.set(cle, menerAuCombat(scenario, jeu, sieges, monde, allies)).get(cle)!;
+  return { o: aTable(save, jeu, allies), jeu, bandes };
+}
+function menerAuCombat(scenario: (typeof SCENARIOS)[number], jeu: typeof JEU, sieges: readonly number[], monde: SaveGame, allies: readonly string[]) {
+  const o = aTable(monde, jeu, allies);
   const s = etat(o);
   const lieux = s.worldMap!.places;
   const route = s.worldMap!.routes.find((r) => [r.a.id, r.b.id].every((l) => lieux.find((p) => p.id === l)!.rapporte) && !r.when)!;
@@ -173,7 +188,7 @@ function auCombat(id: string, sieges: readonly number[], monde: SaveGame = fonde
   auRepos(o);
   const [rencontre] = etat(o).tourDeCampagne!.rencontres;
   expect('camps' in rencontre && rencontre.camps.map((l) => [...l].sort()), 'prémisse : les bandes se battent').toEqual([premier, second].map((c, i) => [c, ...allies.slice(i, i + 1)].sort()));
-  return { o, jeu, bandes: [premier, second, ...allies] as const };
+  return { save: sauver(o, QUAND), bandes: [premier, second, ...allies] };
 }
 
 /** Ce que reçoit le siège `siege` de la bataille `d`, appliqué chez lui. */
@@ -307,8 +322,9 @@ const emportes = (s: Jeu & CatalogueDeLaPartie): Set<string> => {
 };
 /** La table passe la bataille `d` en Auto, à ses réglages. */
 const passerEnAuto = (d: PartieAuGroupe): ResultatDeLAppel => jouerUnReglage(null, null, { type: 'preference', args: ['combat-cadence', 'auto'] }, d.partie)!;
-/** Laisse à l'ordinateur la fin de la bataille `d` : l'hôte en Auto, qui répond aux fenêtres du monde, chaque siège d'un autre joueur fermé. */
-const finirParLOrdinateur = (d: PartieAuGroupe): void => {
+/** Laisse à l'ordinateur la fin de la bataille `d`, où chacun du camp `vaincu` est à une Blessure : l'hôte en Auto, qui répond aux fenêtres du monde, chaque siège d'un autre joueur fermé. */
+const finirParLOrdinateur = (d: PartieAuGroupe, vaincu: 'groupe' | 'ennemis' = 'ennemis'): void => {
+  changerLaPartie(d.partie, ({ battle }) => ({ battle: { ...battle!, combatants: battle!.combatants.map((c) => (campOf(c) === vaincu ? { ...c, wounds: { ...c.wounds, current: Math.min(1, c.wounds.current) } } : c)) } }));
   etat(d).poserLeReseau(Object.keys(etat(d).net.seatNames).map(Number).filter((k) => k !== MARC).reduce(fermerLeSiege, etat(d).net));
   jouer(d, [MARC], () => etat(d).battle!.over !== null, [passerEnAuto(d)]);
 };
@@ -453,7 +469,7 @@ describe('la bataille entre deux joueurs', () => {
     etat(d).poserLeReseau(net);
     if (!finie()) jouer(d, sieges, () => finie() || etat(d).battle!.round > battle!.round + 1, [], attaquer, faits);
 
-    if (!finie()) finirParLOrdinateur(d);
+    if (!finie()) finirParLOrdinateur(d, premier === MARC ? 'groupe' : 'ennemis');
     etat(d).poserLeReseau(net);
     jouer(d, sieges, () => fenetreDuJeu(etat(d))?.cle !== 'cascade');
     const issue = garanti(etat(d).battle!.over, 'over', 'issue de la bataille').groupe;

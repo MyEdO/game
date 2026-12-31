@@ -62,7 +62,7 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
   if (!c) return undefined;
   const chaosDomain = chaosDomainOf(c, cat);
   const sortsDesEtats = sortsDesEtatsDe(c);
-  const vue: ActorView = {
+  const immediats: Omit<ActorView, 'chars'> = {
     id: c.id, woundsCurrent: c.wounds.current, woundsMax: c.wounds.max, size: SIZE_ORDER[effectiveSize(c.size)],
     cranDeTaille: cranDeTaille(c.size, cat),
     advantage: elanDe(c), camp: campOf(c),
@@ -74,7 +74,6 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
     ...(chaosDomain ? { chaosDomain } : {}),
     // États psy ACTIFS : ni un trait ciblé RÉSISTÉ (`active:false`), ni une Peur surmontée. LDB 21 l.25
     psych: afflictionsDe(c, cat).filter((p) => (p.type === PSY.peur ? sousPeur(p) : p.active !== false)).map((p) => p.type),
-    chars: caracteristiquesEffectives(c, cat),
     navire: estNavire(c, cat),
     voiles: estAVoiles(c, cat),
     structure: isStructure(c),
@@ -83,6 +82,8 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
     ...(c.bodyShape ? { forme: c.bodyShape } : {}),
     ...(c.dosesDuJour ? { dosesDuJour: c.dosesDuJour } : {}),
   };
+  const vue = immediats as ActorView;
+  champParesseux(vue, 'chars', () => caracteristiquesEffectives(c, cat));
   champParesseux(vue, 'objetsPortes', () => (c.items ?? []).filter((it) => isHeld(c, it)));
   champParesseux(vue, 'sorts', () => sortsConnus(c, cat));
   champParesseux(vue, 'objetsAgissants', () => effetsAgissants(c).flatMap((e) => (e.source?.kind === 'objet' ? [e.source.id] : [])));

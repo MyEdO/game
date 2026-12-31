@@ -216,8 +216,10 @@ export const approcheVers = (ia: Marche, target: Combatant): Approche | null => 
 export const gesteVersLaPorte = (ia: Marche, { vers }: Approche, target: Combatant): Extract<EnemyAction, { kind: 'ouvrirLaPorte' | 'deplacement' }> | null => {
   const reste = (p: Pt) => vers(tileKey(p.x, p.y, p.z ?? 0)) ?? Infinity;
   const utiles = portesAOuvrir(ia.scene, ia.pos, ia.envDeMarche.rayonM ?? rayonDuCorps(ia.enemy, ia.mpt, ia.cat), ia.movement, ia.cat).flatMap(({ id, depuis, audela }) => {
+    const aPortee = depuis.filter((place) => ia.reach.has(tileKey(place.x, place.y, place.z ?? 0)));
+    if (!aPortee.length) return [];
     const apres = Math.min(...audela.map(reste));
-    return depuis.flatMap((place) => (ia.reach.has(tileKey(place.x, place.y, place.z ?? 0)) && apres < reste(place) ? [{ id, place, reste: reste(place) }] : []));
+    return aPortee.flatMap((place) => (apres < reste(place) ? [{ id, place, reste: reste(place) }] : []));
   });
   const dIci = utiles.find(({ place }) => tileKey(place.x, place.y, place.z ?? 0) === ia.hereKey);
   if (dIci) return { kind: 'ouvrirLaPorte', porte: dIci.id, thenTargetId: target.id };

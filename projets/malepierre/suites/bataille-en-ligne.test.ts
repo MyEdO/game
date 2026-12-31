@@ -3,6 +3,7 @@
  *  même lieu ; chacun la joue au clic sur sa page (`pagesEnLigne`), ou la quitte et y revient. */
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flowFromEffects, type SaveGame } from '../../../src/noyau';
+import { neGarderQue } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import type { Effect } from '../../../src/data/schemas/defs-scenes/effets';
 import type { GameOp } from '../../../src/data/schemas/grammaire/mecanique/typesDesOps';
 import { parseMessage, PROTOCOL_VERSION, serializeMessage, type NetMessage } from '../../../src/hote/coop/protocol';
@@ -58,7 +59,7 @@ const { fermerLesPages, joueur, tenirLesPages } = pagesEnLigne({
 type Joueur = ReturnType<typeof joueur>;
 
 let fondees: SaveGame;
-beforeAll(() => { fondees = troisBandesFondees(QUAND); }, 240_000);
+beforeAll(() => { fondees = troisBandesFondees(QUAND, neGarderQue); }, 240_000);
 
 /** `fondees`, les bandes des sièges `sieges` au même lieu, qui n'est le repaire d'aucune (`MapPlace.heberge`), la troisième ailleurs ; le nom de chacun des membres de chaque siège. */
 function auMemeLieu(sieges: readonly number[]): { save: SaveGame; membres: string[][] } {

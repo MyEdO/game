@@ -514,8 +514,7 @@ function memoireDeLaVue(prev: EtatObserve, s: EtatObserve): Partial<EtatDeJeu> {
 
 /** Les deux mémoires de la vue de `s` que cette vue change ; `null` : aucune. */
 function souvenirsDe(s: EtatObserve): Partial<Pick<EtatDeJeu, 'explored' | 'personnesVues'>> | null {
-  const explored = exploreAvec(s, computeStateVisible(s));
-  const personnesVues = memoriserLesPersonnesVues(s);
+  const [explored, personnesVues] = surFichesFigees([...(s.party ?? []), ...(s.battle?.combatants ?? [])], () => [exploreAvec(s, computeStateVisible(s)), memoriserLesPersonnesVues(s)] as const);
   return explored || personnesVues ? { ...(explored ? { explored } : {}), ...(personnesVues ? { personnesVues } : {}) } : null;
 }
 

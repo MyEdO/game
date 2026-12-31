@@ -587,11 +587,11 @@ function forceDeLIncantation(c: Combatant, juge: string | undefined, cat: Catalo
     const facile = faciles.get(sort.domain?.id);
     if (!facile || (sort.cn ?? 0) < (facile.cn ?? 0)) faciles.set(sort.domain?.id, sort);
   }
-  const chances = [...faciles.values()].map((sort) => {
+  const chances = [...faciles.values()].map((sort) => uneFoisParFiche(c, ['incantation', sort.id], cat, () => {
     const lance = castLandProbability(c, sort, { env: {} }, cat);
     const skill = sort.cn ? focalisationTestee(c, sort, cat) : null;
     return skill ? (lance + chanceDuTest({ skill }, c, c, 'intermediaire', cat)) / 2 : lance;
-  });
+  }));
   return chances.length ? FORCE_DUNE_INCANTATION_ACQUISE * chances.reduce((n, p) => n + p, 0) / chances.length : 0;
 }
 
