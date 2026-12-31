@@ -53,14 +53,13 @@ describe('la page du jeu de rôle jouée au clic (MyEdO/game#5004)', () => {
       const presse = () => vue.$(`[data-jeu*='"regle","args":["${REGLE}",true]']`)!.getAttribute('aria-pressed');
       return { ...vue, presse };
     };
-    const { $, clic, presse } = aLAccueil('arene');
+    const { page, clic, presse } = aLAccueil('arene');
     expect(presse(), 'la valeur du projet').toBe('false');
     clic(`[data-jeu*='"regle","args":["${REGLE}",true]']`);
     clic('[data-id="reglages"]');
     expect(presse(), 'la règle réglée').toBe('true');
     clic('[data-id="jouer"]');
-    clic('[data-id^="recruter/"]');
-    for (const geste of ['jetLancer', 'fenetreFermer']) if ($(`[data-jeu*='"${geste}","args":["cascade"]']:enabled`)) clic(`[data-jeu*='"${geste}","args":["cascade"]']:enabled`);
+    recruterUnPretire(page);
     clic('[data-geste="commencer"]:enabled');
     expect(quiComprime(localStorage)!.getItem('wfrp4.save.jeu-de-role-arene-joueur.auto'), 'la partie ouverte la joue').toContain(`"${REGLE}":true`);
     expect(aLAccueil('barge-du-sel').presse(), 'l’autre campagne garde les siennes').toBe('false');
