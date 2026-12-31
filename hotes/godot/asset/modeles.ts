@@ -1,5 +1,5 @@
 import { emplacementsNonOfferts, estSansBase, validerElement, type ManifesteDElement, type VerdictDElement } from './element.ts';
-import { lireGlb } from './glb.ts';
+import { lireGlb, type ContenuGlb } from './glb.ts';
 import { estObjet } from '../../../src/lib/objet.mjs';
 import { cheminsAbsolus, ligneDErreur } from './manifeste.ts';
 import { PREFIXE_DES_CLES_DU_GABARIT, validerManifesteDeBase, type ManifesteDeBase, type VerdictDeBase } from './manifesteDeBase.ts';
@@ -66,11 +66,23 @@ function validerBase(brut: unknown, octets: Uint8Array): VerdictDeBase {
   return ecarts.length ? { ok: false, ecarts } : v;
 }
 
+/** Le verdict de chaque base livrée et les clés de forme de son gabarit : tous ses éléments se jugent contre lui. */
+const JUGEES = new WeakMap<BaseLivree, { readonly verdict: VerdictDeBase; readonly clesDuGabarit: readonly string[] }>();
+function baseJugee(base: BaseLivree): { readonly verdict: VerdictDeBase; readonly clesDuGabarit: readonly string[] } {
+  const deja = JUGEES.get(base);
+  if (deja) return deja;
+  const verdict = validerBase(base.brut, base.octets);
+  const clesDuGabarit = verdict.ok ? [...lireGlb(base.octets).formes].filter((nom) => nom.startsWith(PREFIXE_DES_CLES_DU_GABARIT)) : [];
+  const jugee = { verdict, clesDuGabarit };
+  JUGEES.set(base, jugee);
+  return jugee;
+}
+
 /** L'élément jugé (`validerElement`), puis sa table rôle → clip s'il en porte une (`ecartsDeClips`). */
-function verdictDElement(v: VerdictDElement, octets: Uint8Array): VerdictDeModele {
+function verdictDElement(v: VerdictDElement, { animations }: ContenuGlb): VerdictDeModele {
   if (!v.ok) return { ok: false, refus: v.ecarts.map((e) => `[${e.code}] ${e.ou} : ${e.detail}`) };
   const clips = 'clips' in v.manifeste ? v.manifeste.clips : undefined;
-  const ecarts = clips ? ecartsDeClips(clips, lireGlb(octets).animations) : [];
+  const ecarts = clips ? ecartsDeClips(clips, animations) : [];
   return ecarts.length ? { ok: false, refus: ecarts.map((e) => `[${e.code}] ${e.ou} : ${e.detail}`) } : v;
 }
 
@@ -84,14 +96,17 @@ export function validerModele(brut: unknown, octets: Uint8Array, bases: Readonly
       const v = validerBase(brut, octets);
       return v.ok ? v : { ok: false, refus: v.ecarts.map(e => `[${e.code}] ${e.ou} : ${e.detail}`) };
     }
-    if (estSansBase(brut)) return verdictDElement(validerElement(brut, null, octets, lireGlb(octets)), octets);
+    if (estSansBase(brut)) {
+      const contenu = lireGlb(octets);
+      return verdictDElement(validerElement(brut, null, octets, contenu), contenu);
+    }
     const nom = estObjet(brut) ? brut.base : undefined;
     const base = typeof nom === 'string' ? bases.get(nom) : undefined;
     if (!base) return { ok: false, refus: [`[base-absente] ${String(nom)}`] };
-    const vBase = validerBase(base.brut, base.octets);
+    const { verdict: vBase, clesDuGabarit } = baseJugee(base);
     if (!vBase.ok) return { ok: false, refus: vBase.ecarts.map(e => `[${e.code}] base ${e.ou} : ${e.detail}`) };
-    const clesDuGabarit = [...lireGlb(base.octets).formes].filter((nom) => nom.startsWith(PREFIXE_DES_CLES_DU_GABARIT));
-    return verdictDElement(validerElement(brut, { ...vBase.manifeste, clesDuGabarit }, octets, lireGlb(octets)), octets);
+    const contenu = lireGlb(octets);
+    return verdictDElement(validerElement(brut, { ...vBase.manifeste, clesDuGabarit }, octets, contenu), contenu);
   } catch (e) {
     return { ok: false, refus: [`[glb-illisible] ${e instanceof Error ? e.message : String(e)}`] };
   }

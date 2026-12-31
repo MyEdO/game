@@ -10,7 +10,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { ENTREES_DU_BANC, ouvrirLeBanc } from './banc.testkit';
-import { creerPartie, type Intention, type Partie } from './index';
+import { creerPartie, type Intention } from './index';
 import { initialNet, type Jeu, type NetState } from './etat';
 import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
 import { refusDeLIntention, refusDuSiege } from './intentionsDeSiege';
@@ -30,6 +30,7 @@ import type { Combatant } from '../engine/types';
 import type { Scene } from './monde/scene';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { horsJournal } from './taverneAttablee.testkit';
 
 const PERIODE = 60;
 const PLAN = 'plan-tenue';
@@ -77,8 +78,6 @@ function bandeRecrutee(carte = false) {
 
 const REFUS = { motif: 'tenueParLIA', compagnie: 'Bande' };
 const intention = (type: string, args: unknown[]): Intention => ({ type, args }) as unknown as Intention;
-/** L'état sans journal ni bannière de refus : ce qu'un geste refusé ne doit pas changer. */
-const horsJournal = (partie: Partie): string => JSON.stringify({ ...partie.etat(), journal: undefined, lignesAuJournal: undefined, faitsDuTour: undefined, refus: undefined });
 /** Les gestes humains du cas canonique sur le membre `m` et la compagnie pilotée `bande`. */
 const gestes = (s: Jeu, m: string, bande: string): [string, unknown[]][] => [
   ['acheterLaCompetence', [m, 'athletisme']],
@@ -109,13 +108,13 @@ describe('#5214 — la tenue des compagnies de l’IA', () => {
         const avant = horsJournal(partie);
         partie.envoyer(intention(type, args));
         expect(partie.etat().refus?.raison, type).toEqual(REFUS);
-        expect(horsJournal(partie), `${type} s’est joué`).toBe(avant);
+        expect(horsJournal(partie), `${type} s’est joué`).toEqual(avant);
       }
       const avant = horsJournal(partie);
       expect(partie.renvoyerLesHeros([membre.id], 'groupe').refus).toEqual(REFUS);
       expect(partie.transfererLeReservisteSurPlace(membre.id, partie.etat().compagnieDuGroupe).refus).toEqual(REFUS);
       expect(partie.installerLeReserviste(membre.id, { lieu: lieuDeTest('l1') }).refus).toEqual(REFUS);
-      expect(horsJournal(partie), 'une méthode de la partie s’est jouée').toBe(avant);
+      expect(horsJournal(partie), 'une méthode de la partie s’est jouée').toEqual(avant);
       expect(refusDeLIntention(partie.etat(), { type: 'acheterLaCompetence', args: ['g1', 'athletisme'] }), 'un héros du groupe').toBeNull();
 
       const enduranceAvant = endurance(effectifDeLaCompagnie(partie.etat(), bande)[0]);

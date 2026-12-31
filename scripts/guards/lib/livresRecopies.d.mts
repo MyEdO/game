@@ -21,6 +21,7 @@ export const SEUIL: number;
 export function estExclu(rel: string): boolean;
 export function identitesDe(registre: { id?: string; abbr?: string }[]): Map<string, string>;
 export function identitesReelles(): Map<string, string>;
+export function nommeDesLivres(contenu: string, identites?: Map<string, string>): boolean;
 export function analyserLivresRecopies(
   relPath: string, contenu: string, identites?: Map<string, string>, sourceFile?: SourceFile,
 ): { fautes: SiteDeRecopie[]; perimees: ExemptionDeSite[]; ambigues: ExemptionDeSite[] };

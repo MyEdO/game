@@ -157,9 +157,9 @@ export function nomsVivantsDuFichier(chemin, src, parBinding) {
     const cible = posix.join(posix.dirname(chemin), m[2]);
     if (documents.has(cible)) noms.set(m[1], posix.basename(cible));
   }
-  for (const [binding, cle] of parBinding) {
-    if (new RegExp(`^export (const|let|var) ${binding}\\b`, 'm').test(src)) noms.set(binding, cle);
-  }
+  const declares = new Set([...src.matchAll(/^export (?:const|let|var) ([\w$]+)/gm)].map((m) => m[1]));
+  if (declares.size) for (const [binding, cle] of parBinding) if (declares.has(binding)) noms.set(binding, cle);
+  if (!noms.size) return noms;
   for (const decl of declarationsDeNiveauModule(src)) {
     // La règle porte sur la DÉCLARATION ENTIÈRE, blancs REPLIÉS : un alias coupé en plusieurs lignes
     // (`const LISTE:\n  VehicleData[] = vehiclesJson as VehicleData[];`) est le même alias. La regex est
@@ -180,7 +180,7 @@ export function espacesDeNomsDuFichier(src) {
 }
 
 /** Les accesseurs mémoïsés et les façades sans argument qui lisent le catalogue du processus. */
-const litLeCatalogue = (src) => src.includes('catalogueDuProcessus');
+export const litLeCatalogue = (src) => src.includes('catalogueDuProcessus');
 
 function accesseursDeclares(chemin, src, sourceFile) {
   const noms = new Set();
@@ -708,6 +708,10 @@ function declarationsParPortee(sf, noms, resolveurs) {
   return resoudre;
 }
 
+/** Le source `src` nomme-t-il un binding vivant ou un résolveur : sans quoi `ecrituresHorsSeam` n'a rien à y lire. */
+export const peutToucherLeVivant = (chemin, src, parBinding, resolveurs = resolveursDentree()) =>
+  nomsVivantsDuFichier(chemin, src, parBinding).size > 0 || [...resolveurs].some((r) => src.includes(r));
+
 /**
  * Les ÉCRITURES HORS SEAM d'un source, par analyse STRUCTURELLE (AST) — une seule lecture pour les
  * deux cibles, que `cibleVivante` distingue :
@@ -726,9 +730,8 @@ function declarationsParPortee(sf, noms, resolveurs) {
  * l'écriture faite DANS la portée qui résout l'entrée.
  */
 export function ecrituresHorsSeam(chemin, src, parBinding, resolveurs = resolveursDentree(), sourceFile) {
+  if (!peutToucherLeVivant(chemin, src, parBinding, resolveurs)) return [];
   const noms = nomsVivantsDuFichier(chemin, src, parBinding);
-  const candidateEntree = [...resolveurs].some((r) => src.includes(r));
-  if (!noms.size && !candidateEntree) return [];
   const sf = sourceFile ?? ast({ rel: chemin, text: src });
   const resoudre = declarationsParPortee(sf, noms, resolveurs);
   const lignes = src.split('\n');
