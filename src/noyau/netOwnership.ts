@@ -21,7 +21,7 @@ import {
   type QuiValideLaFenetre,
   estATousLesSieges,
 } from './modalArbiter';
-import { inBattleId, porteurParId } from './monde/combatants';
+import { actorIn, inBattleId, porteurParId } from './monde/combatants';
 import { porteurDeLObjet, utilisateurDeLObjet } from './monde/carrier';
 import { payeurDeLEtape, payeurDuFlux, payeurHumain } from './relanceImposee';
 import {
@@ -85,7 +85,8 @@ export function siegesRequis(s: Jeu): number[] {
   }
   const requis = new Set<number>(joueurs.length ? joueurs : [0]);
   for (const h of s.party) {
-    if (h.dead || h.outOfRencontre) continue;
+    const acteur = actorIn(s, h.id) ?? h;
+    if (acteur.dead || acteur.outOfRencontre) continue;
     const owner = siegeDuHeros(s.net, h);
     if (s.net.seatNames[owner] != null) requis.add(owner);
   }
@@ -654,7 +655,7 @@ const SUJETS_DU_MONDE: Record<ActionDeClasse<'monde'>, Route['sujets']> = {
   ouvrirLeLieu: null,
   prendreLOffre: (_s, args) => [idArg(args[2])],
   partirEnVoyage: null,
-  marchanderLeBillet: null,
+  marchanderLeBillet: (_s, args) => [idArg(args[2])],
   reprendreLeVoyage: null,
   fixerLaCadence: null,
   fouillerLaPiece: null,

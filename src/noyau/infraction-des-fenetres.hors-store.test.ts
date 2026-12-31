@@ -130,7 +130,7 @@ const combien = (vues: CascadeStep[], kind: string) => vues.filter((e) => e.kind
 const AVERTI = /Infraction \(.+\) : .+ 2 Points de Péché/;
 
 describe('servir une pièce (LDB 31 l.39)', () => {
-  const affut = (...crewIds: string[]) => combattant({ id: 'affut', camp: 'neutre', pos: { x: 3, y: 2 }, weapons: [], postes: [hydratePoste({ engin: { id: 'mortier' }, crewIds } as never, idsDeTest('it'))] } as never);
+  const affut = (...crewIds: string[]) => combattant({ id: 'affut', camp: 'neutre', pos: { x: 3, y: 2 }, weapons: [], postes: [{ ...hydratePoste({ engin: { id: 'mortier' } } as never, idsDeTest('it')), crewIds }] } as never);
   const etat = () => [!!vif().mannedPoste, vif().weapons.filter((w) => w.mountSide || w.uid === vif('affut').postes![0].item.uid).length, vif().sinPoints ?? 0];
 
   it.each([['du bouton', () => g().servirLePoste()], ['du clic sur la pièce', () => g().cliquerLeCombattant('affut', { confirm: true })]])('le prêtre de Shallya est averti %s ; il renonce, ou persiste et le paie', (_nom, geste) => {
@@ -1266,7 +1266,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
   });
 
   it.each(DE_LA_MACHINE)('l’attaque déclarée, la main ensanglantée : le tour s’achève : %o', ({ protege, de }) => {
-    const [h, n] = [tenuPar('sigmar', 'garde', { camp: 'ennemis', handGates: ['main'], conditions: [{ id: 'hemorragique', value: 1 }] } as never), cible(true, protege)];
+    const [h, n] = [tenuPar('sigmar', 'garde', { camp: 'ennemis', handGates: [{ main: 'main', tantQue: 'hemorragique' }], conditions: [{ id: 'hemorragique', value: 1 }] } as never), cible(true, protege)];
     engage(h, n);
     bataille(h, n);
     glacis();

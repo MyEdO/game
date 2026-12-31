@@ -7,7 +7,7 @@ import { garanti } from '../lib/garanti';
 import { type CascadeApplier, denouerLaRangee } from './cascade';
 import type { Get, Set } from './flowTypes';
 import { estMembreHorsGroupe } from './monde/combatants';
-import { buildBand, openSequence, stepPrecision, worldStep } from './rollSeam';
+import { buildBand, idDansLaSequence, openSequence, stepPrecision, worldStep } from './rollSeam';
 import { contracterABord, porteursDeMaladies, type PorteurABord } from './shipCrew';
 import type { BuiltCascadeStep } from './stepBrand';
 
@@ -62,7 +62,7 @@ const etapeDuRisque = (get: Get, due: ContagionSpec, rang: number): BuiltCascade
   const { diseaseName, porteurId, pourcent, jour } = due;
   const { catalogue, gameTime } = get();
   return worldStep({
-    id: `risque-de-contagion-${porteurId}-${diseaseName}-j${jour}-${gameTime}-${rang}`, kind: 'risque-de-contagion', actorId: porteurId, icon: 'medical/infection',
+    id: idDansLaSequence(get, `risque-de-contagion-${porteurId}-${diseaseName}-j${jour}-${gameTime}-${rang}`, 'upkeep'), kind: 'risque-de-contagion', actorId: porteurId, icon: 'medical/infection',
     label: stepPrecision(t('step.risqueDeContagion', { pourcent: String(pourcent) }), refLabel('maladies', { id: diseaseName }, undefined, catalogue)),
     cible: garanti(pourcent, porteurId, 'pourcentage du risque'), verdict: { reussite: t('seuil.expose'), echec: t('seuil.nonExpose') }, meta: { expositionDue: due },
   });
@@ -95,7 +95,7 @@ function bandesDeContagion(get: Get, set: Set, dues: readonly ContagionSpec[]): 
 
   const porteurs = porteursDeMaladies(get, set);
   return [...bandes.values()].flatMap(({ maladie, jour, rangs }) =>
-    bandeDeContagion(get, porteurs, `contagion-${maladie}-j${jour}-${get().gameTime}`, maladie, 0, rangs.values()) ?? []);
+    bandeDeContagion(get, porteurs, idDansLaSequence(get, `contagion-${maladie}-j${jour}-${get().gameTime}`, 'upkeep'), maladie, 0, rangs.values()) ?? []);
 }
 
 /** Le d100 d'un risque tombé : l'exposition a lieu à son pourcentage ou dessous. LDB 66 l.5 ; ACE 23 l.56 */

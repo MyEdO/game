@@ -51,7 +51,6 @@ import type { acteReconnuSchema } from '../data/schemas/grammaire/motivation';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';
-import { idDeLieuSchema } from '../data/schemas/grammaire/lieu';
 import { catalogueDu } from './catalogueDu';
 import type { RaisonDuRefus } from './journal';
 import {
@@ -82,7 +81,8 @@ import type { StakeRef } from '../data';
 import { actorStatus, ecartDeStatuts, statusMeets, statutTenu } from './social';
 import { gelerLaConstante } from '../lib/gelerProfond';
 import { estObjet } from '../lib/objet.mjs';
-import { unitesDuTrapping } from './items/inventaire';
+import { deLaNatureVisee, unitesDuTrapping } from './items/inventaire';
+import { factureDe } from './qualities/craftEconomy';
 import { domainSpellsKnown } from './grimoire';
 import { rangAcheve } from './advancement';
 import {
@@ -124,7 +124,7 @@ import {
 import { faveursDe } from './favor';
 import { intrigueRepond } from './intrigues';
 import { etatDeLaJauge, jaugeDuCatalogue, palierDeLaJauge } from './jauges';
-import { cleDuNoeud, refDeLieuDe, type RefDeLieuEcrite } from '../data/schemas/grammaire/lieu';
+import { cleDuNoeud, idDeLieuSchema, refDeLieuDe, type RefDeLieuEcrite } from '../data/schemas/grammaire/lieu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { competenceCouverte } from '../data/schemas/catalogue/ids';
 import { porteLeMarqueur } from '../data/schemas/catalogue/marqueurs';
@@ -366,9 +366,9 @@ export interface MagieEnLecture {
   /** Les jours pleins de respect des exigences du dieu `dieu`. */
   joursDeRespect: (dieu: string) => number;
 }
-/** L'Activité dont un Test est celui, le gibier qu'il vise, un id d'objet, petit gibier sans, et les milieux du site où elle
- *  se joue. DSLF 118 l.17 ; DSLF 121 l.13-15 */
-export interface ActiviteDuTest { id: string; gibier?: string; milieux: readonly string[] }
+/** L'Activité dont un Test est celui, le gibier qu'il vise, un id d'objet, petit gibier sans, les milieux du site où elle
+ *  se joue, et si son auteur la mène de front avec une autre (`StagePosting.jumeau`). DSLF 116 l.13 ; DSLF 118 l.17 ; DSLF 121 l.13-15 */
+export interface ActiviteDuTest { id: string; gibier?: string; milieux: readonly string[]; jumelee?: true }
 
 /** Ce qu'un corps trouve là où il se tient, lu par les Conditions du lieu et de l'arène, chacune son fait. */
 export interface FaitsDuLieu {
@@ -379,6 +379,8 @@ export interface FaitsDuLieu {
   readonly eclairagesDuDecor: (id: string) => readonly NonNullable<FaitsDuLieu['eclairage']>[];
   /** Aucun intérieur ne l'abrite du ciel. */
   readonly pleinAir: boolean;
+  /** Aucun des siens n'est avec lui : debout dans la rencontre en combat, vivant à sa place hors combat. LDB 19 l.155 ; EDOC 084 l.174-176 */
+  readonly seul: boolean;
   /** Le navire de campagne calcule l'Humeur de Manann. MDG 50 l.55 */
   readonly calculDHumeur: boolean;
   /** Les milieux du site (`milieux.json`). */
@@ -574,6 +576,10 @@ export function objetsQuiCouvrent<I extends { spec?: string }>(
   return porteurs.map((p) => ({ items: (p.items ?? []).filter((i) => i.spec !== undefined && sujets.includes(i.spec)) }));
 }
 
+/** Ce qui vise l'Activité `visee` vaut-il pour l'Activité `jouee` : elle-même, ou celle dont elle tient lieu (`tientLieuDe`) ? DSLF 116 l.5 */
+const vautPourLActivite = (jouee: string, visee: string, cat: Catalogue): boolean =>
+  jouee === visee || entreeDe('activities', jouee, cat)?.tientLieuDe?.id === visee;
+
 /** Les `porteurs`, chacun réduit aux objets qui couvrent le trajet `trajet` (`objetsQuiCouvrent`) ; aucun hors trajet.
  *  EDOC 053 l.37 ; MDG 80 l.27 */
 function objetsDuTrajet<I extends { spec?: string }>(porteurs: readonly { items?: readonly I[] }[], trajet: TrajetEnLecture | undefined): { items: I[] }[] {
@@ -637,7 +643,11 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const { target, caster } = ctx;
       const porteurs = cond.provenance ? (target ? [{ items: caster?.objets?.filter((i) => i.provenance === target.id) }] : [])
         : cond.portee === 'compagnie' ? ctx.compagnie?.porteurs : ctx.party;
-      return unitesDuTrapping(cond.duTrajet ? objetsDuTrajet(porteurs ?? [], ctx.monde?.trajet) : porteurs ?? [], id) >= need;
+      const couvrants = cond.duTrajet ? objetsDuTrajet(porteurs ?? [], ctx.monde?.trajet) : porteurs ?? [];
+      const { facture, natureDObjet: nature } = cond;
+      const retenus = facture === undefined && nature === undefined ? couvrants
+        : couvrants.map((p) => ({ items: p.items?.filter((i) => (facture === undefined || factureDe(i, cat) === facture) && (nature === undefined || deLaNatureVisee(i, nature, cat))) }));
+      return unitesDuTrapping(retenus, id) >= need;
     }
     case 'money': {
       const bourse = cond.portee === 'compagnie' ? ctx.compagnie?.bourse : ctx.money;
@@ -849,6 +859,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       return cond.est.some((t) => t === terrain);
     }
     case 'pleinAir': return !!faitLu(ctx, cond.kind, 'pleinAir');
+    case 'seul': return !!faitLu(ctx, cond.kind, 'seul');
     case 'calculDHumeur': return !!faitLu(ctx, cond.kind, 'calculDHumeur');
     case 'milieu': return trouveDans(faitLu(ctx, cond.kind, 'milieux') ?? [], cond.est, cat);
     case 'phenomene': return cond.est.some((id) => faitLu(ctx, cond.kind, 'phenomenes')?.(cond.kmALaRonde).includes(id));
@@ -877,13 +888,14 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     }
     case 'issueDEtape': return ctx.enRoute?.etape?.issues.includes(cond.issue) === true;
     case 'derniereEtape': return ctx.enRoute?.etape?.derniere === true;
-    case 'activiteDEtape': return ctx.enRoute?.etape?.activites.includes(cond.activite.id) === true;
+    case 'activiteDEtape': return ctx.enRoute?.etape?.activites.some((id) => vautPourLActivite(id, cond.activite.id, cat)) === true;
     case 'allieAuContact': {
       if (!ctx.alliesAuContact) throw new Error('Condition « allieAuContact » : aucun relevé des alliés au contact dans le contexte — seul le dispatcher de combat (`applyTriggeredEffects`) la résout.');
       return ctx.alliesAuContact.some((allie) => evalCondition(cond.tel, { ...ctx, target: allie }, cat));
     }
     case 'testDAction': return ctx.actionDuTest === cond.action.id;
-    case 'testDActivite': return ctx.activiteDuTest?.id === cond.activite.id
+    case 'testDActivite': return ctx.activiteDuTest !== undefined
+      && (cond.activite === undefined ? !!cond.jumelee && !!ctx.activiteDuTest.jumelee : vautPourLActivite(ctx.activiteDuTest.id, cond.activite.id, cat))
       && (cond.gibier === undefined || ctx.activiteDuTest.gibier === cond.gibier?.id)
       && (cond.milieux === undefined || trouveDans(ctx.activiteDuTest.milieux, cond.milieux, cat));
     case 'roundDeCombat': return !!ctx.roundDeCombat;
@@ -933,7 +945,8 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'profane': return ctx[cond.who]?.profane === true;
     case 'skill':
       return matchParty(ctx, cond.who ?? 'any', (m) => (m.skills ?? []).some((s) =>
-        competenceCouverte({ id: cond.id, spec: cond.spec }, s, cat) && (s.advances ?? 0) >= (cond.advances ?? 0)));
+        competenceCouverte({ id: cond.id, spec: cond.spec }, s, cat) && (s.advances ?? 0) >= (cond.advances ?? 0)
+        && (!cond.duTrajet || (s.spec !== undefined && !!ctx.monde?.savoirs().includes(s.spec)))));
     case 'career': return matchParty(ctx, cond.who ?? 'any', (m) => (cond.acheve === undefined ? m.career === cond.id : rangAcheve(m, cond.id, cond.acheve, cat)));
     case 'classeDeCarriere': return matchParty(ctx, 'any', (m) => {
       const siennes = classesDeCarriere(m, cond.depuis, cat);
@@ -1159,11 +1172,11 @@ export const DECLENCHEURS_DE_L_ISSUE_D_UN_TEST = ['onOwnTestFailed', 'onOwnTestP
  *  (`jouerLeGainDeCorruption`), le délit (`jouerLeDelit`), l'acte accompli (`jouerLAgression`, `jouerLePort`, `jouerLActivite`, `jouerLAugmentation`),
  *  l'issue d'un Test (`jouerLIssueDuTest`), l'issue décidée (`jouerLIssueChoisie`) et le champ de bataille traversé
  *  (`traverserLeChamp`). La grammaire y refuse l'op à dé et l'op à crochet. #5676 */
-export const DECLENCHEURS_HORS_COMBAT = ['onHorloge', 'onWake', 'onDeplacement', 'onRencontre', 'onFinDuVoyage', 'onProieTrouvee', 'onGainDeCorruption', 'onDelit', 'onEtatPsychologique', 'onAgression', 'onPort', 'onActivite', 'onAugmentation', ...DECLENCHEURS_DE_L_ISSUE_D_UN_TEST, 'onIssueChoisie', 'onDeplacement'] as const satisfies readonly EffectTrigger[];
+export const DECLENCHEURS_HORS_COMBAT = ['onHorloge', 'onWake', 'onDeplacement', 'onRencontre', 'onFinDuVoyage', 'onProieTrouvee', 'onGainDeCorruption', 'onCorruptionProvoquee', 'onDelit', 'onEtatPsychologique', 'onAgression', 'onPort', 'onActivite', 'onAugmentation', ...DECLENCHEURS_DE_L_ISSUE_D_UN_TEST, 'onIssueChoisie', 'onDeplacement'] as const satisfies readonly EffectTrigger[];
 
 /** Ceux d'entre eux dont les ops n'ouvrent aucun dé : l'échéance d'horloge, elle, attend le sien (`clockHooks.jouerLEcheance`,
  *  clôture `echeancesDHorloge`). #7587 */
-export const DECLENCHEURS_SANS_DE = ['onWake', 'onOwnTestFailed', 'onAgression', 'onPort', 'onActivite', 'onAugmentation'] as const satisfies readonly (typeof DECLENCHEURS_HORS_COMBAT)[number][];
+export const DECLENCHEURS_SANS_DE = ['onWake', 'onAgression', 'onPort', 'onActivite', 'onAugmentation'] as const satisfies readonly (typeof DECLENCHEURS_HORS_COMBAT)[number][];
 
 /** CIBLE(S) d'un effet déclenché : la sortie d'`effectTargetingSchema` (`data/schemas/grammaire/mecanique/declencheurs.ts`). */
 export type EffectTargeting = z.output<typeof effectTargetingSchema>;
@@ -2075,16 +2088,13 @@ export function executerFlow<E, R>(flow: Flow<E>, hote: HoteDeFlow<E, R>, cat: C
       case 'repartition': pas = hote.avantDecision?.(noeud, reste) ?? hote.repartition(noeud, reste); break;
       case 'pourChaque':
         if (!hote.pourChaque) throw new Error('executerFlow : « pourChaque » ne se joue qu’en combat.');
-        pas = hote.pourChaque(noeud, reste);
-        break;
+        pas = hote.pourChaque(noeud, reste); break;
       case 'quantite':
         if (!hote.quantite) throw new Error('executerFlow : « quantite » ne se joue qu’en combat.');
-        pas = hote.quantite(noeud, reste);
-        break;
+        pas = hote.quantite(noeud, reste); break;
       case 'repeter':
         if (!hote.repeter) throw new Error('executerFlow : « repeter » ne se joue qu’aux walkers de combat et de scène.');
-        pas = hote.repeter(noeud, reste);
-        break;
+        pas = hote.repeter(noeud, reste); break;
       default: return noeud satisfies never;
     }
     if (pas && 'arret' in pas) return pas.arret;

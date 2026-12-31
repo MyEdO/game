@@ -368,15 +368,13 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
       unPas(undefined, combattre);
       expect(get().battle, `prémisse (${cadence}) : « combattre » ouvre l’abordage`).toBeTruthy();
       jouerLInitiative(get);
-      expect(pile(), `le jour sous la carte d’abordage (${cadence})`).toEqual(['travelDay', 'affichage']);
+      expect(pile(), `le jour sous l’abordage (${cadence})`).toEqual(['travelDay']);
       const battle = get().battle!;
       for (const c of battle.combatants) if (c.camp === 'ennemis') c.dead = true;
       set({ battle: { ...battle } });
       checkBattleOver(get, set);
       get().fenetreFermer('victoire');
-      expect(get().travelPlan!.sea!.daysAtSea, `la victoire ne compte aucune journée (${cadence})`).toBe(0);
       const { vues } = jusquAuSlotLibre();
-      expect(vues[0], `la carte d’abordage d’abord (${cadence})`).toBe('affichage');
       expect(vues.filter((p) => p === 'travelDay').length, `le jour repris au plus une fois au slot (${cadence})`).toBeLessThanOrEqual(1);
       uneJourneeComptee(cadence);
     }
@@ -616,12 +614,12 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
     }
   });
 
-  it('ouverture puis combat (Puissant monstre marin) : derrière le combat, la pile est [travelDay, affichage]', () => {
+  it('ouverture puis combat (Puissant monstre marin) : derrière le combat, le jour attend seul', () => {
     for (const cadence of CADENCES) {
       jourOuLaTableTire('puissant-monstre-marin', cadence);
       expect(evenementRaconte('puissant-monstre-marin'), `prémisse (${cadence}) : la table du jour tire le Puissant monstre marin`).toBe(true);
       expect(get().battle, `prémisse (${cadence}) : le combat est ouvert`).toBeTruthy();
-      expect(pile(), `le jour dessous, la carte que l’applier a ouverte dessus (${cadence})`).toEqual(['travelDay', 'affichage']);
+      expect(pile(), `le jour sous le combat (${cadence})`).toEqual(['travelDay']);
     }
   });
 

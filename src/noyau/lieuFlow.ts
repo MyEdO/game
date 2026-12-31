@@ -29,7 +29,7 @@ import {
   refusEnRoute,
   seJoueAilleurs,
 } from './compagnies';
-import { lieuAffame } from './etatsDesLieux';
+import { ecrireAuLieu, lieuAffame } from './etatsDesLieux';
 import type { IdDeCompagnie } from './designations';
 import { laisserLesBateauxAQuai } from './bateauDuVoyage';
 import type { RaisonDuRefus } from '../engine/journal';
@@ -89,6 +89,7 @@ import {
   etapeDeConclusion,
   etapeDeMarchandage,
   issueDuNegoce,
+  issueFigee,
   entreesDuPrixTelQuel,
   oppositionDuMarchand,
   ouvrirLeChoixDeNegoce,
@@ -109,10 +110,10 @@ import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { libelleDAction } from './monde/usable';
 import { catalogueDu } from '../engine/catalogueDu';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { dayIndex } from '../engine/clock';
 import { t } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { visiteClose } from './sites';
 import { nomDuSiege, siegeDeLaCompagnie, worldSeat } from './sieges';
 import { idDEtablissementSchema, refDeLieuDe } from '../data/schemas/grammaire/lieu';
 import type { OpDeDeplacement } from '../engine/famillesDOps';
@@ -120,10 +121,10 @@ import { niveauxEffectifs } from './entreprises';
 import { lieuxDesMandats, offresDesMandats, type EtatDesMandats } from './mandats';
 
 /** Le groupe arrive au lieu `to` au bout d'un trajet ou d'un naufrage : l'état après l'op `deplacerCompagnie` qui l'y
- *  pose (`apresLeDeplacement`), son écran tient la main, il éprouve la région
+ *  pose (`apresLeDeplacement`), son écran tient la main, hors de la scène d'où il vient, il éprouve la région
  *  (`eprouverLaRegion`), le site qui s'y cache lui reste connu (`avecLeSiteVu`), et sa cargaison y entre (`controlerALEntree`). */
 export function arriverAuLieu(get: Get, set: Set, to: MapPlace): void {
-  set({ ...apresLeDeplacement({ op: 'deplacerCompagnie', vers: { lieu: { id: to.id } } }, get()), lieuOuvert: true });
+  set({ ...apresLeDeplacement({ op: 'deplacerCompagnie', vers: { lieu: { id: to.id } } }, get()), lieuOuvert: true, enSceneDepuis: null });
   eprouverLaRegion(get, set, get().compagnieDuGroupe);
   set((s: Jeu) => ({ rumeurs: avecLeSiteVu(s, s.compagnieDuGroupe, to.id) }));
   const meneur = meneurDuMonde(get());
@@ -165,7 +166,7 @@ function apresLeDeplacement(o: OpDeDeplacement, s: EtatDuDeplacement): Pick<Jeu,
 }
 
 /** Joue l'op `o` sur l'état de la partie, la région que la compagnie quitte puis celle où elle se pose relevées
- *  (`eprouverLaRegion`), ses bateaux laissés à quai (`laisserLesBateauxAQuai`) ; le groupe emmené loin du site qu'il visite en sort (`visiteClose`) ; qui gagne un lieu garde en mémoire le site qui s'y cache (`avecLeSiteVu`) ; le groupe qui y gagne
+ *  (`eprouverLaRegion`), ses bateaux laissés à quai (`laisserLesBateauxAQuai`) ; le groupe emmené loin du site qu'il visite en sort ; qui gagne un lieu garde en mémoire le site qui s'y cache (`avecLeSiteVu`) ; le groupe qui y gagne
  *  un lieu, par elle ou emmené par sa compagnie employeur, y entre avec sa cargaison (`controlerALEntree`). */
 export function jouerLeDeplacement(get: Get, set: Set, o: OpDeDeplacement): [] {
   if (refusDuDeplacement(o, get()) !== null) return [];
@@ -175,7 +176,7 @@ export function jouerLeDeplacement(get: Get, set: Set, o: OpDeDeplacement): [] {
   laisserLesBateauxAQuai(get, set, compagnie);
   set(apresLeDeplacement(o, get()));
   const { site } = get();
-  if (site?.lieu && positionDuGroupe(get())?.lieu !== site.lieu) set(visiteClose(get()));
+  if (site?.lieu && positionDuGroupe(get())?.lieu !== site.lieu) set({ site: null });
   eprouverLaRegion(get, set, compagnie);
   const s = get();
   const emmeneLeGroupe = compagnie === s.compagnieDuGroupe || compagnie === employeurDuGroupe(s)?.id;
@@ -466,8 +467,8 @@ const preneursDe = (s: Jeu, compagnie: IdDeCompagnie | undefined): Combatant[] =
   membresDeLaCotisation(s, compagnie === undefined ? undefined : { compagnie }).filter((h) => !h.dead);
 
 /** Pourquoi l'offre `offreId` de l'établissement `etablissement` du lieu où se tient la compagnie `compagnie` (par défaut
- *  celle du groupe) ne se prend pas, quelle que soit la fenêtre, à la variation `pct` de son Marchandage
- *  (`offreAuNegoce`), dans l'ordre : l'établissement absent du lieu (`servicesDuLieu`) ou fermé (`refusDuService`),
+ *  celle du groupe) ne se prend pas, quelle que soit la fenêtre, à la variation `pct` de son Marchandage, par défaut celle
+ *  que l'établissement a consignée (`variationConsignee`, `offreAuNegoce`), dans l'ordre : l'établissement absent du lieu (`servicesDuLieu`) ou fermé (`refusDuService`),
  *  le preneur désigné de l'offre (`OffreOfferte.preneur`) ou le tenant du bien d'un héros (`tenantDuBien`) absent de la compagnie,
  *  l'offre absente de ses offres ou tenue (`offreTenue`, prise par ce tenant, sinon par son premier membre vivant, le
  *  référent de `conclureLaPrise`), puis, quand elle prend le tour de la compagnie, le refus de l'y occuper
@@ -475,7 +476,7 @@ const preneursDe = (s: Jeu, compagnie: IdDeCompagnie | undefined): Combatant[] =
  *  MyEdO/game#7017 ; MyEdO/game#7467. Le refus de
  *  l'offre que le verbe (`refusDePrendreLOffre`), les achats d'interlude, la délégation et la conclusion de son
  *  Marchandage lisent, chacun sous sa fenêtre. PUR. #5477 */
-export function refusDeLOffreDuService(s: Jeu & Partial<CatalogueDeLaPartie>, etablissement: string, offreId: string, compagnie?: IdDeCompagnie, pct = 0): RaisonDuRefus | null {
+export function refusDeLOffreDuService(s: Jeu & Partial<CatalogueDeLaPartie>, etablissement: string, offreId: string, compagnie?: IdDeCompagnie, pct?: number): RaisonDuRefus | null {
   const svc = servicesDuLieu(s, compagnie).find((x) => x.id === etablissement);
   if (!svc) return { motif: 'etablissementInconnu', id: etablissement };
   const ferme = refusDuService(s, svc, compagnie);
@@ -486,7 +487,7 @@ export function refusDeLOffreDuService(s: Jeu & Partial<CatalogueDeLaPartie>, et
   if (tenant !== undefined && !vivants.some((h) => h.id === tenant)) return { motif: 'tenantAbsent', qui: dataLabel(svc.label) };
   const preneur = tenant !== undefined ? vivants.find((h) => h.id === tenant) : compagnie === undefined ? undefined : vivants[0];
   if (!offre || offreTenue(s, offre, preneur)) return { motif: 'offreAbsente', action: nomDeLOffreVisee(svc.offres, offreId) };
-  const prise = offreAuNegoce(offre, avecLEtablissement(offre.flow, lieuDeLaPrise(s, compagnie), svc, catalogueDu(s), compagnie), pct);
+  const prise = offreAuNegoce(offre, avecLEtablissement(offre.flow, lieuDeLaPrise(s, compagnie), svc, catalogueDu(s), compagnie), pct ?? variationConsignee(s, { etablissement, compagnie }, offre.negoce) ?? 0);
   return (offre.prendLeTour ? refusDOrdonner(s, compagnie ?? s.compagnieDuGroupe, OCCUPER_LE_TOUR) : null) ?? refusDeLOffre(s, prise.offre, prise.flow, preneur);
 }
 
@@ -562,8 +563,26 @@ const prixDeLaPrise = (prise: Pick<PriseDOffre, 'offre' | 'flow'>): PrixAu => (p
 /** L'issue du Marchandage de l'étape jetée `step`, dans le sens `sens`, contre le marchand de son `meta`. */
 const issueDeLOffre = (s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, sens: SensDuPrix) => issueDuNegoce(s, step, sens, !!step.meta?.merchantNegotiator, catalogueDu(s));
 
-/** L'issue du prix écrit que le marchandeur de l'étape de choix `step` prend sans marchander, dans le sens `sens`. */
-const sansMarchanderAuChoix = (s: Jeu, step: CascadeStep) => sansMarchander(porteurDuChoix(s, step));
+/** L'issue du prix que le marchandeur de l'étape de choix `step` prend sans marchander : le prix écrit, ou celui du
+ *  Marchandage consigné (`variationConsignee`). */
+const sansMarchanderAuChoix = (s: Jeu, step: CascadeStep): IssueDuNegoce => ({ ...sansMarchander(porteurDuChoix(s, step)), pct: issueFigee(step).pct });
+
+/** La variation, dans le sens `sens`, du Marchandage consigné à l'établissement `id.etablissement` du lieu où se tient la
+ *  compagnie `id.compagnie` ; `undefined` : on peut y marchander, passé le délai maison `marche-marchandage-delai-jours`.
+ *  CRB 028 l.182 */
+function variationConsignee(s: Jeu & Partial<CatalogueDeLaPartie>, { etablissement, compagnie }: Pick<IdentiteDeLaPrise, 'etablissement' | 'compagnie'>, sens: SensDuPrix | undefined): number | undefined {
+  const lieu = lieuDuGroupe(s, compagnie)?.id;
+  const consigne = lieu === undefined ? undefined : s.marchandagesDesLieux[lieu]?.[etablissement];
+  return sens && consigne && dayIndex(s.gameTime) < consigne.jour + Number(regle('marche-marchandage-delai-jours', catalogueDu(s))) ? consigne[sens] : undefined;
+}
+
+/** Consigne à l'établissement de la prise le Marchandage jeté `step`, conclu ou refusé. CRB 028 l.182 */
+function consignerLeMarchandage(get: Get, set: Set, step: CascadeStep): void {
+  const { etablissement, compagnie } = identiteDuMeta(step.meta);
+  const lieu = garanti(lieuDuGroupe(get(), compagnie), etablissement, 'lieu de l’établissement').id;
+  const [achat, vente] = (['achat', 'vente'] as const).map((sens) => issueDeLOffre(get(), step, sens).pct);
+  ecrireAuLieu(get, set, 'marchandagesDesLieux', lieu, (consignes) => ({ ...consignes, [etablissement]: { jour: dayIndex(get().gameTime), achat, vente } }));
+}
 
 /** Le dénouement d'une prise : refusé, avec la raison que dit `refuserGeste` ; sinon la prise et son prix. */
 type DecisionDeLaPrise = { applique: Applique } & ({ refus: true; raison: RaisonDuRefus } | { refus: false; prise: PriseDOffre; prix: Money });
@@ -616,8 +635,9 @@ export function devisMarchandeDuLieu(s: Jeu & Partial<CatalogueDeLaPartie>, step
 }
 
 /** Prend l'offre d'établissement de la prise `id` : sans `negoce`, au prix écrit (`conclureLaPrise`) ; sans marchandeur
- *  parmi les héros de la compagnie qui la prend, au prix écrit, dit ; sinon par les dés d'un marchand de MDG
- *  (`genererLOffreDuLieu`). Lustria 86 l.40, l.52 */
+ *  parmi les héros de la compagnie qui la prend, au prix écrit, dit ; à un établissement où l'on a déjà marchandé, au
+ *  prix consigné (`variationConsignee`), à prendre ou à laisser ; sinon par les dés d'un marchand de MDG
+ *  (`genererLOffreDuLieu`). Lustria 86 l.40, l.52 ; CRB 028 l.182 */
 export function prendreLOffreDuService(get: Get, set: Set, id: IdentiteDeLaPrise): void {
   const prise = priseDuService(get(), id);
   const sens = prise.offre.negoce;
@@ -627,6 +647,7 @@ export function prendreLOffreDuService(get: Get, set: Set, id: IdentiteDeLaPrise
     if (applique.length) get().ecrireAuJournal(applique);
     return;
   }
+  if (variationConsignee(get(), id, sens) !== undefined) return ouvrirLeNegoceDeLaPrise(get, set, id, sens);
   ouvrirLeLot(get, set, { cible: 'offreDuLieu', ...id }, libelleDuMarchand(sens));
 }
 
@@ -645,15 +666,16 @@ function genererLOffreDuLieu(s: EtatDeLEtal, { etablissement, offre, compagnie }
   return { poser: (get, set) => ouvrirLeNegoceDeLaPrise(get, set, id, sens, { merchantNegotiator: negociateur, opposed: oppositionDuMarchand(jet, label) }) };
 }
 
-/** Ouvre le choix de négoce de la prise `id` (`ouvrirLeChoixDeNegoce`), dans le sens `sens`. MyEdO/game#7103 */
-function ouvrirLeNegoceDeLaPrise(get: Get, set: Set, id: IdentiteDeLaPrise, sens: SensDuPrix, opposition: CascadeStepMeta): void {
+/** Ouvre le choix de négoce de la prise `id` (`ouvrirLeChoixDeNegoce`), dans le sens `sens` : avec l'`opposition` figée, au
+ *  prix écrit ou à marchander ; sans elle, au prix consigné (`variationConsignee`). MyEdO/game#7103 */
+function ouvrirLeNegoceDeLaPrise(get: Get, set: Set, id: IdentiteDeLaPrise, sens: SensDuPrix, opposition?: CascadeStepMeta): void {
   const prise = priseDuService(get(), id);
   const marchandeur = garanti(marchandeurDeLaPrise(get(), id), id.offre, 'marchandeur de la prise');
-  const issue = sansMarchander(marchandeur);
+  const issue: IssueDuNegoce = { ...sansMarchander(marchandeur), pct: opposition ? 0 : garanti(variationConsignee(get(), id, sens), id.offre, 'Marchandage consigné') };
   const decision = decisionDeLaPrise(get(), id, sens, issue);
-  const plein = garanti(decision.refus ? undefined : decision, id.offre, 'prise au prix écrit');
+  const plein = garanti(decision.refus ? undefined : decision, id.offre, 'prise au prix écrit ou consigné');
   ouvrirLeChoixDeNegoce(get, set, sens === 'achat'
-    ? etapeDAchat(OFFRE_ACHAT_CHOIX, marchandeur, { ...id, ...opposition }, plein)
+    ? etapeDAchat(OFFRE_ACHAT_CHOIX, marchandeur, { ...id, pct: issue.pct, ...opposition }, plein, !opposition)
     : etapeDeConclusion(get(), OFFRE_VENTE_CHOIX, { ...id }, issue, plein, opposition), dataLabel(prise.libelle));
 }
 
@@ -679,10 +701,13 @@ const appliqueDuChoix = (get: Get, set: Set, step: CascadeStep, sens: SensDuPrix
   () => conclureAuNegoce(get, set, identiteDuMeta(step.meta), sens, sansMarchanderAuChoix(get(), step)),
   (meta) => marchandageDeLOffre(get(), sens, meta, porteurDuChoix(get(), step)));
 
-/** L'application de l'étape de Marchandage jetée `step` dans le sens `sens` : la prise conclue à son issue, sauf le
- *  marché refusé (`step.chosen`). MDG 81 l.78 */
-const appliqueDuMarchandage = (get: Get, set: Set, step: CascadeStep, sens: SensDuPrix) =>
-  (estJete(step.result) && step.chosen === 'conclure' ? { applique: conclureAuNegoce(get, set, identiteDuMeta(step.meta), sens, issueDeLOffre(get(), step, sens)) } : {});
+/** L'application de l'étape de Marchandage jetée `step` dans le sens `sens` : son issue consignée
+ *  (`consignerLeMarchandage`), et la prise conclue à cette issue, sauf le marché refusé (`step.chosen`). MDG 81 l.78 */
+function appliqueDuMarchandage(get: Get, set: Set, step: CascadeStep, sens: SensDuPrix): { applique?: Applique } {
+  if (!estJete(step.result)) return {};
+  consignerLeMarchandage(get, set, step);
+  return step.chosen === 'conclure' ? { applique: conclureAuNegoce(get, set, identiteDuMeta(step.meta), sens, issueDeLOffre(get(), step, sens)) } : {};
+}
 
 /** L'annonce de l'étape de Marchandage jetée `step` dans le sens `sens` : ce que sa conclusion écrira. */
 const annonceDuMarchandage = (s: Jeu, step: CascadeStep, sens: SensDuPrix) => decisionDeLaPrise(s, identiteDuMeta(step.meta), sens, issueDeLOffre(s, step, sens)).applique;

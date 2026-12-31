@@ -146,9 +146,23 @@ function sortsAppris(c: Combatant, cat: Catalogue): string[] {
 export function sortsOuverts(c: Combatant, cat: Catalogue = catalogueDuProcessus()): NonNullable<ActiveEffect['sortOuvert']>[] {
   return [
     ...effetsAgissants(c).flatMap((e) => (e.sortOuvert ? [e.sortOuvert] : [])),
-    ...[...opsDuPorteur(c, 'sortOuvert', cat), ...(c.passifsProjetes ?? []).flatMap(({ op }) => (op.op === 'sortOuvert' ? [op] : []))].flatMap((o) => (o.spell ? [{ spell: o.spell.id, ...(o.mod === undefined ? {} : { mod: o.mod }), ...(o.dieu ? { dieu: o.dieu.id } : {}) }] : [])),
+    ...[...opsDuPorteur(c, 'sortOuvert', cat), ...(c.passifsProjetes ?? []).flatMap(({ op }) => (op.op === 'sortOuvert' ? [op] : []))].flatMap((o) => (o.spell ? [{ spell: o.spell.id, ...(o.mod === undefined ? {} : { mod: o.mod }), ...(o.dieu ? { dieu: o.dieu.id } : {}), ...(o.sansTest ? { sansTest: o.sansTest } : {}) }] : [])),
   ];
 }
+
+/** Le support que nomme qui lance sans Test un Sort qu'il connaît aussi (`sortSansTest`). EDOC 084 l.36 */
+export const SANS_TEST = 'sans-test';
+
+/** Ce que coûte à `c` de lancer sans Test, sur le support `uid`, le Sort `sort` qu'un effet lui ouvre ainsi (`sortOuvert.sansTest`) : sa
+ *  seule voie sans autre support s'il ne le connaît pas, celle qu'il nomme (`SANS_TEST`) s'il le connaît. EDOC 084 l.36 */
+export const sortSansTest = (c: Combatant, sort: string, uid: string | undefined, cat: Catalogue): NonNullable<ActiveEffect['sortOuvert']>['sansTest'] =>
+  uid === SANS_TEST || (uid === undefined && !sortsConnus(c, cat).includes(sort)) ? sortsOuverts(c, cat).find((o) => o.spell === sort && o.sansTest)?.sansTest : undefined;
+
+/** Les Sorts que `c` connaît et qu'un effet lui ouvre aussi sans Test. EDOC 084 l.36 */
+export const sortsAussiSansTest = (c: Combatant, cat: Catalogue): string[] => {
+  const connus = sortsConnus(c, cat);
+  return [...new Set(sortsOuverts(c, cat).flatMap((o) => (o.sansTest && connus.includes(o.spell) ? [o.spell] : [])))];
+};
 
 /** Les sorts que `c` lance : ceux qu'il connaît (`sortsConnus`) et ceux qu'un effet lui ouvre (`sortsOuverts`). */
 export function sortsDisponibles(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string[] {

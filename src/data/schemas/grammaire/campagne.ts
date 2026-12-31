@@ -12,7 +12,7 @@ import { graviteDuTirageSchema } from './valeurs/plages';
 import { sexeSchema } from './valeurs/apparence';
 import { sourceRefSchema } from './valeurs/source';
 import { statutSchema } from './valeurs/recolte';
-import { idDe, ref, refs } from './ref';
+import { idDe, ref, refOuSpec, refs } from './ref';
 import { LIEUX_DU_PROJET } from './route';
 import { marquerProduit } from './interne/produits';
 import { ciblePsyExecutee, etatDeCampagneSchema, valeurDEtatSchema } from './mecanique/valeursDOp';
@@ -54,6 +54,14 @@ export const conditionDuPorteurSchema = conditionAuxKinds(new Set([...CONDITION_
 
 /** Le Statut `statut` où le porteur d'une Carrière est tenu tant que `when` est vraie. HEPG 44 l.211 */
 export const statutSousConditionSchema = nommerChamps(z.strictObject({ when: conditionCondCtxSchema, statut: statutSchema }), { when: { label: 'Condition' }, statut: { label: 'Statut' } });
+
+/** Le métier honnête sous lequel passe le porteur d'une Carrière : le Statut qu'il compte aux Tests sociaux
+ *  (`identitesDEmprunt`), et la Classe où le prennent les Événements d'intermède (`viseLaClasse`) tant qu'il n'a aucun des Talents
+ *  `sauf`. DSLF 039 l.29, l.37-39 */
+export const couvertureDeCarriereSchema = nommerChamps(z.strictObject({ statut: statutSchema, class: ref('classe'), sauf: z.array(refOuSpec('talent')).min(1) }), {
+  statut: { label: 'Statut aux Tests sociaux' }, class: { label: 'Classe aux Événements' },
+  sauf: { label: 'Sauf avec ces Talents', hint: 'Qui en a un fréquente les criminels : les Événements le prennent à la Classe de sa carrière' },
+});
 
 /** La Condition hors combat, telle qu'un document la porte. */
 export type ConditionCondCtx = z.output<typeof conditionCondCtxSchema>;

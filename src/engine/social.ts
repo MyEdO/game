@@ -113,12 +113,14 @@ const talentsDIdentite = (c: Pick<Combatant, 'talents'>, cat: Catalogue) => c.ta
 export const identitesDuTalent = (c: Pick<Combatant, 'talents' | 'careerLevel'>, cat: Catalogue, interlude = false): NiveauDeCarriere[] =>
   talentsDIdentite(c, cat).filter((x) => !interlude || entreeDe('talents', x.talentId, cat)?.identite === 'interlude').flatMap((x) => niveauTenu({ career: x.spec, careerLevel: c.careerLevel }, cat) ?? []);
 
-/** Les Statuts d'emprunt que `c` peut compter à un Test social dans la région de lignée `ici` : ceux de ses identités
- *  établies là (op `identiteDEmprunt`), partout s'il en a le Talent, et ceux que ce Talent lui prête (`identitesDuTalent`).
- *  LDB 10 l.566-568 ; DSLF 040 l.29 */
-export function identitesDEmprunt(c: Pick<Combatant, 'activeEffects' | 'talents' | 'careerLevel'>, ici: readonly IdDeRegion[], cat: Catalogue): Status[] {
+/** Les Statuts d'emprunt que `c` peut compter à un Test social dans la région de lignée `ici` : celui du métier honnête de sa
+ *  Carrière (`CareerData.couverture`), ceux de ses identités établies là (op `identiteDEmprunt`), partout s'il en a le Talent, et
+ *  ceux que ce Talent lui prête (`identitesDuTalent`). LDB 10 l.566-568 ; DSLF 039 l.29 ; DSLF 040 l.29 */
+export function identitesDEmprunt(c: Pick<Combatant, 'activeEffects' | 'talents' | 'career' | 'careerLevel'>, ici: readonly IdDeRegion[], cat: Catalogue): Status[] {
   const partout = talentsDIdentite(c, cat).length > 0;
+  const couverture = entreeDe('careers', c.career, cat)?.couverture;
   return [
+    ...(couverture ? [couverture.statut] : []),
     ...identitesDuTalent(c, cat).map((n) => n.statut),
     ...effetsAgissants(c).flatMap(({ identite }) => (identite && (partout || (identite.region === undefined ? !ici.length : ici.includes(identite.region))) ? [identite.statut] : [])),
   ];

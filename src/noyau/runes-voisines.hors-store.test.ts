@@ -128,7 +128,7 @@ describe('les gestes et les porteurs jugés', () => {
     const banniere = (x: number) => auCombat([corps('h', 0, [objet('h', runes(BATAILLE), 'etendard')])], [{ x, objet: objet('b', runes(BATAILLE), 'etendard') }]);
     expect([100, 101].map((x) => dorment(banniere(x), 'h')[0].length)).toEqual([1, 0]);
     const piece = (x: number) => {
-      const poste = hydratePoste({ engin: { id: 'baliste' }, side: 'tribord', crewIds: ['h'] }, 'piece', catalogueDuProcessus());
+      const poste = { ...hydratePoste({ engin: { id: 'baliste' }, side: 'tribord' }, 'piece', catalogueDuProcessus()), crewIds: ['h'] };
       poste.item = { ...poste.item, qualities: [...poste.item.qualities, ...datee(9, PRECISION)] };
       const affut = combattantDeTest({ id: 'affut', camp: 'neutre', pos: { x, y: 0 }, inert: true, wounds: blessuresDeBase(0), postes: [poste] });
       const banc = auCombat([corps('h', x + 1, [], { mannedPoste: poste }), affut, corps('e', 0, [objet('e', runes(PRECISION))])]);

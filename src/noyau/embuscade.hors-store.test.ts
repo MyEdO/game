@@ -51,6 +51,7 @@ import {
   poserSous,
   sceneDu,
 } from './tourDeCampagne.testkit';
+import { RIVALE } from '../tourDeCampagneAuBanc.testkit';
 import { avecSesReprises, draineLeTour, resoudreAuSiege } from '../tourAuSiege.testkit';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Possession } from '../engine/possession';
@@ -78,10 +79,12 @@ const A_RAMES_VIVES = { ...A_VOILE, id: NEF_VIVE, label: NEF_VIVE, propulsions: 
 /** Le même, qui va aussi aux avirons, aussi vite. */
 const A_VOILE_ET_RAMES = { ...A_VOILE, id: NEF, label: NEF, propulsions: [...A_VOILE.propulsions, { propulsion: { id: 'avirons' }, m: 4, crew: 1 }] };
 
+/** Une faction hostile à la guilde et à la ligue. */
+const LA_RIVALE = { type: 'factions', id: RIVALE, label: 'La rivale', source: { book: 'livre-de-base', page: 1 }, relations: [GUILDE, LIGUE].map((id) => ({ faction: { id }, attitude: 'hostile' })) } as const;
 let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
 beforeAll(() => {
   bibliotheque = bibliothequeDeLHote();
-  remplacerLaBibliotheque({ ...BIBLIOTHEQUE, 'factions.json': LIVRE_DES_FACTIONS['factions.json'], 'mass-battle.json': BATAILLE_DE_FIXTURE, 'vehicles.json': [...BIBLIOTHEQUE['vehicles.json'] as unknown[], A_VOILE, A_VOILE_ET_RAMES, A_RAMES_VIVES] } as never);
+  remplacerLaBibliotheque({ ...BIBLIOTHEQUE, 'factions.json': [...LIVRE_DES_FACTIONS['factions.json'], LA_RIVALE], 'mass-battle.json': BATAILLE_DE_FIXTURE, 'vehicles.json': [...BIBLIOTHEQUE['vehicles.json'] as unknown[], A_VOILE, A_VOILE_ET_RAMES, A_RAMES_VIVES] } as never);
 });
 afterAll(() => remplacerLaBibliotheque(bibliotheque));
 
@@ -266,6 +269,57 @@ describe('la bourse ou la vie', () => {
     };
     expect(combat(['b1'], 'victoire')).toEqual({ faits: ['combat'], bourse: 0, arme: true, vaincue: undefined, vers: Y });
     expect(combat(['b1'], 'defaite')).toEqual({ faits: ['combat'], bourse: 100, arme: true, vaincue: true, vers: X });
+  });
+});
+
+describe('l’embuscade qui tourne au combat met en lice qui s’y trouve (MyEdO/game#5210)', () => {
+  /** Les camps de l'embuscade de la première des `troupes` à la deuxième, par rang de troupe, les ordres `ordres` à chacune ; et ce que chaque bande a de son ordre. */
+  const camps = (troupes: Troupe[], ordres: readonly OrdreDeCampagne[], reglage: Partial<ReglageDuTour> = { rencontres: 'jouees' }) => {
+    let rendu: { camps: number[][][]; ordres: unknown[] } | undefined;
+    sur(ouvrir(troupes, {}, carte(), jeuDesBandes(reglage)), (b) => {
+      jouerLeTour(b, tableTotale(b.ids, (_id, i) => ordres[i]), { perception: 99, discretion: 1, intimidation: 99, calme: 1 });
+      const tour = b.r.partie.etat().tourDeCampagne!;
+      rendu = {
+        camps: tour.rencontres.map((r) => ('camps' in r ? r.camps.map((camp) => camp.map((id) => b.ids.indexOf(id))) : [])),
+        ordres: b.ids.map((id) => tour.ordres[id]?.verbe),
+      };
+    });
+    return rendu!;
+  };
+  const deLa = (faction: string, id: string, reste: Partial<Troupe> = {}): Troupe => ({ ...BANDE, faction, membres: [id], ...reste });
+
+  it('une autre bande au guet du même passage s’y bat, du même camp ou du sien, et a joué son tour ; qui marche au même pas défend la proie', () => {
+    expect(camps([BANDE, PROIE, deLa(LIGUE, 'b2')], [guet, versX(), guet])).toEqual({ camps: [[[0, 2], [1]]], ordres: ['tenir', 'deplacer', 'tenir'] });
+    expect(camps([BANDE, PROIE, deLa(RIVALE, 'r1')], [guet, versX(), guet]).camps).toEqual([[[0], [1], [2]]]);
+    expect(camps([BANDE, PROIE, { ...PROIE, membres: ['p2'] }], [guet, versX(), versX()]).camps).toEqual([[[0], [1, 2]]]);
+  });
+
+  it('qui ne s’y trouve pas n’en est pas : une bande sans guet, une bande trop faible pour en faire sa proie', () => {
+    expect(camps([BANDE, PROIE, deLa(RIVALE, 'r1')], [guet, versX(), { verbe: 'tenir' }]).camps).toEqual([[[0], [1]]]);
+    expect(camps([{ ...BANDE, membres: ['b1', 'b3'] }, { ...PROIE, membres: ['p1', 'p2'] }, deLa(RIVALE, 'r1')], [guet, versX(), guet]).camps).toEqual([[[0], [1]]]);
+  });
+
+  it('la bande battue l’est à son lieu, même si les deux autres camps ne se départagent pas', () => {
+    sur(ouvrir([BANDE, PROIE, deLa(RIVALE, 'r1')], {}, carte(), jeuDesBandes({ rencontres: 'jouees' })), (b) => {
+      jouerLeTour(b, tableTotale(b.ids, (_id, i) => (i === 1 ? versX() : guet)), { perception: 99, discretion: 1, intimidation: 99, calme: 1 });
+      for (const issues of [['defaite', 'victoire', 'victoire'], ['impasse', 'impasse']] as const) {
+        expect(avecSesReprises(b.r, b.r.partie.rendreLaRencontre({ ...rapport(b, 'victoire'), issues } as never)).issue).toBe('appliquee');
+      }
+      expect(b.ids.map((id) => compagnieParId(b.r.partie.etat(), id)?.vaincue)).toEqual([true, undefined, undefined]);
+    });
+  });
+
+  it('aux dés de l’escarmouche comme au plateau d’un joueur, les trois camps en sont, la bande et sa proie aux prises les premières', () => {
+    const troupes = [BANDE, PROIE, deLa(RIVALE, 'r1')];
+    const auxDes = (groupe: boolean) => {
+      let vus: number[][][] = [];
+      sur(ouvrir(groupe ? [troupes[0], { ...PROIE, ...SIEGE }, troupes[2]] : troupes), (b) => {
+        jouerLeTour(b, tableTotale(b.ids, (_id, i) => (i === 1 ? versX() : guet)), { perception: 99, discretion: 1, intimidation: 99, calme: 1 });
+        vus = faitsDuTour(b.r).flatMap((f) => (f.genre === 'rencontre' ? [f.camps.map((camp) => camp.map(({ id }) => b.ids.indexOf(id)))] : []));
+      });
+      return vus[0];
+    };
+    expect([auxDes(false), auxDes(true)]).toEqual([[[0], [1], [2]], [[1], [0], [2]]]);
   });
 });
 

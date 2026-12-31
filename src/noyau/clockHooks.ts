@@ -258,18 +258,18 @@ export function jouerLesExpositions(get: Get, set: SetFn, retenues: readonly Exp
 }
 
 /**
- * Déclenche `onWake` sur chaque héros VIVANT de `porteurs`, dans leur ordre (ordre FIGÉ →
+ * Déclenche `onWake`, à la minute `now` de leur réveil, sur chaque héros VIVANT de `porteurs`, dans leur ordre (ordre FIGÉ →
  * déroulé RNG déterministe). EARLY-OUT par porteur quand aucune de ses sources ne porte ce
  * déclencheur (coût nul pour la quasi-totalité des héros — patron `jouerLIssueDuTest`).
  * Un Test ouvre sa fenêtre (`resolveFlowTest`). Renvoie les lignes produites, que l'appelant range dans le bilan du jour. TOS 28 l.125
  */
-export function fireWakeTriggers(get: Get, set: SetFn, porteurs: readonly Combatant[]): { entree: EntreeDuJournal; actorId: string }[] {
+export function fireWakeTriggers(get: Get, set: SetFn, porteurs: readonly Combatant[], now = get().gameTime): { entree: EntreeDuJournal; actorId: string }[] {
   const lines: { entree: EntreeDuJournal; actorId: string }[] = [];
   const resolveTrapping = objetDuNarratif(get().campaignNarratif);
   for (const h of porteurs) {
     if (h.dead || attendSonDestin(get(), h)) continue;
     if (!effectSourcesOf(h, resolveTrapping).some((s) => s.effects.some((e) => e.trigger === 'onWake'))) continue;
-    lines.push(...fireTriggers(get, h, 'onWake', { set }).map((entree) => ({ entree, actorId: h.id })));
+    lines.push(...fireTriggers(get, h, 'onWake', { set, now }).map((entree) => ({ entree, actorId: h.id })));
   }
   return lines;
 }

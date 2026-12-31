@@ -3,7 +3,7 @@
  *  carte par compagnie ; un clic sur une carte du socle, un pion, un lieu ou une route de sa fiche le choisit et ouvre son panneau, un clic dans
  *  le vide, la croix ou Échap le lâche ; un rond ouvre et referme le panneau du projet ; les ronds du zoom changent de
  *  cran, fermés à leur borne ; un redessin relit le projet et garde le choix. */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ouvrirLEcranDeLaCarte, type EcranDeLaCarte } from './ecranDeLaCarte';
 import { MONDE } from '../../src/hote/mondeDeTest.testkit';
 import { EMBLEME_DE_FIXTURE, MOTIFS } from './carte.testkit';
@@ -264,5 +264,20 @@ describe('les emblèmes sur l’écran de la carte (#5638)', () => {
     };
     expect([surLaCarte('port'), surLaCarte('ailleurs')]).toEqual([true, false]);
     autre.remove();
+  });
+
+  it('la carte dit la hauteur où elle montre la compagnie suivie, qu’une fenêtre du bas ne pousse pas hors de l’écran ; rien pour une compagnie qu’elle ne montre pas (#8014)', () => {
+    const mesures = [vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(1280), vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(720)];
+    const hauteur = (compagnie: string) => {
+      const autre = document.createElement('main');
+      document.body.append(autre);
+      ouvrirLEcranDeLaCarte(autre, () => modele('Premier jour'), VIE_DE_LA_PAGE, compagnie);
+      const dite = autre.querySelector<HTMLElement>('.fond-de-carte')!.style.getPropertyValue('--pied-suivi');
+      autre.remove();
+      return dite;
+    };
+    const [suivie, inconnue] = [hauteur('colonne'), hauteur('partie')];
+    mesures.forEach((m) => m.mockRestore());
+    expect([Number.parseInt(suivie, 10) > 0 && Number.parseInt(suivie, 10) < 720, inconnue]).toEqual([true, '']);
   });
 });

@@ -699,6 +699,7 @@
   "longsVoyages": {
     "millesParJourParM": 18,
     "sansVoguerDeNuitDiviseur": 2,
+    "bordeesDeNuit": 2,
     "progressionPctParDR": 10,
     "source": {
       "book": "mer-des-griffes",
@@ -722,7 +723,7 @@
     "tonneauDeCale": {
       "id": "tonneau-d-eau-douce"
     },
-    "maison": "L'équipage mange les vivres de la cale dans l'ordre de la liste, le périssable d'abord (MDG 76 l.5, l.29) (consigne utilisateur 2026-11-07)."
+    "maison": "L'équipage mange les vivres de la cale dans l'ordre de la liste, le périssable d'abord (MDG 76 l.5, l.29) (consigne utilisateur 2026-11-07). MDG 78 l.75 demande « un équipage assez nombreux » pour voguer de nuit sans le chiffrer ; le minimum requis (É) ne vaut que pour une Période de travail de huit heures (MDG 54 l.41-43) : deux bordées de ce minimum se relaient, au plus l'Équipage du navire."
   },
   "poursuite": {
     "distanceUnitM": 10,

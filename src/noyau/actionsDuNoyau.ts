@@ -277,7 +277,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  un Critique du véhicule `coqueId` dont il est l'équipage (MDG 67 l.27, MDG 68 l.24, MDG 70 l.25, l.41). `autrement` : par l'autre Test que l'État offre
    *  (`recover.autrement`, EDOC 043 l.47). */
   seRemettre: (porteurId: IdDeCombattant, affliction: IdDAffliction, coqueId?: IdDeCombattant | null, autrement?: boolean) => void;
-  /** `porteurId` joue le geste `gesteId` qu'un de ses effets lui offre (`gestesDesEffets`), sur l'adversaire en vue `cibleId` quand
+  /** `porteurId` joue le geste `gesteId` qu'il joue à son gré (`gestesAuGreDe`), sur l'adversaire en vue `cibleId` quand
    *  le geste en vise un : en combat pour sa part du tour, comme hors combat (MSRC 10 l.113 ; VDM 63 l.149). */
   jouerLeGesteOffert: (porteurId: IdDeCombattant, gesteId: IdDeGesteOffert, cibleId?: IdDeCombattant) => void;
   /** Dissipe le Sort permanent `spellId` que porte `porteurId`, pour l'Action de `lanceurId` (LDB 46 l.161-165). */
@@ -355,8 +355,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  compagnie (#5303), à gages selon `options` (#5236). */
   creerLaCompagnie: (label: TexteLibre, profil?: IdDeProfil, o?: OptionsDeCreationDeCompagnie) => void;
   engagerLeHeros: (membreId: IdDeMembre) => void;
-  /** Place un héros dans la formation d'entrée, ou retire la consigne (#4990). */
-  affecterAuRang: (heroId: IdDeHeros, rang: 'devant' | 'derriere' | null) => void;
+  /** Place un membre vivant de la compagnie du groupe dans la formation d'entrée, ou retire la consigne (#4990). */
+  affecterAuRang: (membreId: IdDeMembre, rang: 'devant' | 'derriere' | null) => void;
   mettreEnReserve: (heroId: IdDeHeros) => void;
   changerDeCompagnie: (herosPlaceId: IdDeHerosPlace, compagnie: IdDeCompagnie, options?: OptionsDeRecrutement) => void;
   /** Lie un héros placé au patron dont il devient l'Homme de main, ou l'en délie (`null`) ; refusé et dit par
@@ -649,7 +649,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  l'écran du lieu et des achats d'interlude. #5477 */
   prendreLOffre: (etablissement: IdDeServiceDuLieu, offre: IdDOffreDuService, compagnie?: IdDeCompagnie) => void;
   /** « Marchander » le billet de `routeId` en `modeDeVoyage` depuis le lieu courant (`billetFlow`). */
-  marchanderLeBillet: (routeId: IdDeRoute, modeDeVoyage: IdDeModeDeVoyage) => void;
+  marchanderLeBillet: (routeId: IdDeRoute, modeDeVoyage: IdDeModeDeVoyage, compagnie?: IdDeCompagnie) => void;
   /** Démarre un voyage depuis le lieu courant le long d'une route (mode + classe + allure). */
   partirEnVoyage: (routeId: IdDeRoute, modeDeVoyage: IdDeModeDeVoyage, opts?: import('./travelFlow').OptionsDeDepart) => void;
   /** Reprend un voyage interrompu par une péripétie. */
@@ -657,9 +657,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Pose la CADENCE des ordres de la traversée en cours (couche `voyageCadence`), en valeur absolue :
    *  jour-par-jour ou commandée. */
   fixerLaCadence: (cadence: import('./voyageCadence').VoyageCadence) => void;
-  /** EDOC 053 l.5. Épingle le RÔLE de marche PERSISTANT d'un héros (`travelRole`, poste d'Activité de voyage),
+  /** EDOC 053 l.5. Épingle le RÔLE de marche PERSISTANT d'un héros (`travelRole`, poste d'Activité de voyage, et le `jumeau` mené de front, DSLF 116 l.13),
    *  ou le détache (`null` ⇒ rôle inféré). Réutilisé au départ de chaque trajet (0 ré-assignation/jour). */
-  affecterAuRoleDeMarche: (heroId: IdDeHeros, role: { activityId: IdDActivite; freeSkill?: RefDesignee<IdDeCompetence>; gibier?: IdDObjetDuCatalogue } | null) => void;
+  affecterAuRoleDeMarche: (heroId: IdDeHeros, role: { activityId: IdDActivite; freeSkill?: RefDesignee<IdDeCompetence>; gibier?: IdDObjetDuCatalogue; jumeau?: { activityId: IdDActivite; freeSkill?: RefDesignee<IdDeCompetence>; gibier?: IdDObjetDuCatalogue } } | null) => void;
   /** MDG 72 l.7. Épingle (`roleId`) ou détache (`null`) le rôle d'ÉQUIPAGE naval d'un marin (`shipRole`) —
    *  interface de gestion du navire. Patche `party` ET `battle.combatants` (l'équipage vit dans la bataille en mer). */
   affecterAuRoleABord: (crewId: IdDeCombattant, roleId: IdDeRoleABord | null) => void;

@@ -459,7 +459,7 @@ export const ECRIT_LU = {
   'test:recette': {
     ecrit: [],
     lit: ['scripts/recette/', 'scripts/web/', 'scripts/qc/lib/pngDecode.mjs', 'scripts/qc/lib/pngEncode.mjs', 'package.json'],
-    raison: RETRAIT_WORKTREE_FERME + 'le profil de navigateur et les captures vivent hors de l’arbre (le banc capture sous os.tmpdir() et l’efface) ; LIT le dériveur de port qu’il éprouve ; le banc du constructeur de pages (#5547) bâtit et sort son mini-projet sous os.tmpdir()',
+    raison: RETRAIT_WORKTREE_FERME + 'le profil de navigateur et les captures vivent hors de l’arbre (le banc capture sous os.tmpdir() et l’efface) ; LIT le dériveur de port qu’il éprouve ; le banc du constructeur de pages (#5547) bâtit et sort son mini-projet sous os.tmpdir(), celui du rangement des communs (#8044) y range son mini-site',
   },
   typecheck: {
     ecrit: [],

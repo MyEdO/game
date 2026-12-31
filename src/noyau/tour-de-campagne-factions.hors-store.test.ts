@@ -15,6 +15,7 @@ import { nomDe } from '../engine/nom';
 import { tenantDe } from '../engine/factions';
 import { t } from '../i18n';
 import { bourseOf } from '../engine/bourse';
+import { hydratePoste } from '../engine/items/postes';
 import { toBrass } from '../engine/money';
 import type { Combatant } from '../engine/types';
 import type { WorldMap } from './worldMap';
@@ -311,15 +312,19 @@ describe('le repli, le recrutement au lieu de la faction et la dissolution (MyEd
     }
   });
 
-  it('à un lieu, la compagnie de l’IA laisse ses morts, leur bourse prise ; un recherché mort reste (MyEdO/game#7825)', () => {
+  it('à un lieu, la compagnie de l’IA laisse ses morts, leur bourse et leur monture prises ; un recherché mort reste (MyEdO/game#7825, MyEdO/game#6407)', () => {
     const mandat = { lieu: N, vivant: 240, poseur: GUILDE };
     for (const [casier, restent] of [[undefined, ['debout']], [{ mandats: [mandat] }, ['debout', 'tombe']]] as const) {
-      const { r, ligue } = ligueAuxVivres(N, (h) => ({ ...h, dead: true, ...(casier && { casier: casier as never }) }), 500);
+      const { r: sansBiens, ligue } = ligueAuxVivres(N, (h) => ({ ...h, dead: true, ...(casier && { casier: casier as never }) }), 500);
+      const aLui = { ownerId: 'tombe', location: { kind: 'avec-son-proprietaire' }, items: [] };
+      const biens = [{ uid: 'monture', nature: 'bete', ref: { id: 'cheval-de-monte' }, ...aLui }, { uid: 'belier', nature: 'engin', exemplaire: hydratePoste({ engin: { id: 'belier-ade2' } }, 'piece').item, ...aLui }];
+      const r = rouverteChangee(sansBiens, (data) => ({ ...data, possessions: biens as unknown as typeof data.possessions }), JEU);
       try {
         resoudreAuSiege(r);
         const membres = effectifDeLaCompagnie(r.partie.etat(), ligue as never);
         expect(membres.map((h) => h.id).sort()).toEqual(restent);
         expect(toBrass(bourseOf(membres.find((h) => h.id === 'debout')!)), 'la bourse du mort avec la sienne').toBeGreaterThan(500);
+        expect(r.partie.etat().possessions.map((p) => [p.uid, p.ownerId]), 'sa monture et son engin au survivant').toEqual([['monture', 'debout'], ['belier', 'debout']]);
       } finally {
         r.partie.fermer();
       }

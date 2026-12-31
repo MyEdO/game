@@ -12,7 +12,7 @@ import {
   typesDeLaPerte,
 } from './contexte';
 import { slBonus } from '../formule';
-import { hitLocationByShape } from '../localisationDuCoup';
+import { localisationTouchee } from '../localisationDuCoup';
 import { reverseRoll } from '../tests';
 import { entreeSansObjet, estUnDegat } from './sansObjet';
 import { paIgnoresParLaTouche } from '../items/armure';
@@ -37,6 +37,7 @@ import {
   echeanceTombee,
   estPlaieAmputation,
   guerirLaSequelle,
+  opsDuPorteur,
   permanentAmputations,
   plaieDAmputation,
   poserDesSequellesPassageres,
@@ -55,6 +56,12 @@ import { garanti } from '../../lib/garanti';
 import type { Duration } from '../duration';
 import { MINUTES_PER_DAY, dayIndex } from '../clock';
 import type { JoueursDOps } from './application';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import type { Combatant, EffectSource } from '../types';
+
+/** Le facteur dont le passif du porteur multiplie les Blessures d'une perte de `source` (`gainMultiplie.blessuresDe`), 1 sans lui. */
+const facteurDesBlessuresDe = (c: Combatant, source: EffectSource | undefined, cat: Catalogue): number =>
+  source?.kind === 'etat' ? opsDuPorteur(c, 'gainMultiplie', cat).reduce((n, o) => (o.blessuresDe?.id === source.id ? n * o.facteur : n), 1) : 1;
 
 /** Les Blessures : prises, rendues, critiques, mort et retour. */
 export const OPS_DE_BLESSURES = {
@@ -69,8 +76,8 @@ export const OPS_DE_BLESSURES = {
     // LDB 46 l.104
     if (o.projectile) {
       const avant = target.wounds.current;
-      const lieu = o.localisation ?? (tireSaLocalisation(o, ctx) ? hitLocationByShape(lecteurDe(rang, desDeclaresDe(o, target, ctx))('localisation'), target.bodyShape, cat)
-        : ctx.location ?? hitLocationByShape(reverseRoll(ctx.jet!.roll), target.bodyShape, cat));
+      const lieu = o.localisation ?? (tireSaLocalisation(o, ctx) ? localisationTouchee(lecteurDe(rang, desDeclaresDe(o, target, ctx))('localisation'), target, cat)
+        : ctx.location ?? localisationTouchee(reverseRoll(ctx.jet!.roll), target, cat));
       ctx.blessuresRecues = ctx.onProjectile?.(target, o, { degats: raw, lieu }, ctx, sortie) ?? 0;
       ctx.woundsDealt = Math.min(avant, ctx.blessuresRecues);
       return;
@@ -99,7 +106,7 @@ export const OPS_DE_BLESSURES = {
     // `apFrom:'least'` → PA de la Localisation la moins protégée (En Flammes) ; `membreAttaquant` → le membre qui a
     // porté l'attaque (LRCC 23 l.245) ; la Localisation nommée, tirée (LDB 13 l.137-145) ou une jambe (DSLF 030 l.38) ; sinon celle de la touche (LDB 46 l.104).
     const de = lecteurDe(rang, desDeclaresDe(o, target, ctx));
-    const tiree = o.localisation ?? (o.localisationAuHasard ? hitLocationByShape(de('localisation'), touche.bodyShape, cat)
+    const tiree = o.localisation ?? (o.localisationAuHasard ? localisationTouchee(de('localisation'), touche, cat)
       : o.apFrom === 'jambe' ? JAMBES[de('jambe') - 1] : undefined);
     const locDesPA = tiree ?? (o.apFrom === undefined ? ctx.location ?? 'corps'
       : o.apFrom === 'least'
@@ -118,7 +125,7 @@ export const OPS_DE_BLESSURES = {
     // LDB 13 l.159 ; EDO 80 l.17
     const plancher = ctx.attackKind != null && isStructure(touche) ? 0 : o.min ?? 0;
     // CRB 042 l.53
-    const brut = Math.min(o.jusquAZero ? touche.wounds.current : Infinity, sansBlessure ? 0 : blessuresInfligeesPar(ctx.caster, touche, Math.max(plancher, degats - tb - ap), cat, miracle));
+    const brut = facteurDesBlessuresDe(touche, ctx.source, cat) * Math.min(o.jusquAZero ? touche.wounds.current : Infinity, sansBlessure ? 0 : blessuresInfligeesPar(ctx.caster, touche, Math.max(plancher, degats - tb - ap), cat, miracle));
     if (miracle && brut > 0) ctx.miracleCompte = true;
     const subie = ctx.pertesDeFinDeRound ? target.perteDeFinDeRound ?? 0 : 0;
     const nues = Math.max(0, brut - subie);
@@ -138,6 +145,7 @@ export const OPS_DE_BLESSURES = {
   heal: (o, { target, ctx, cat, sujets, absorber, soigner }) => {
     const tire = Math.max(0, formuleDuCtx(o.amount, sujets, ctx) + slBonus(ctx, o.parDR));
     const dues = o.perdues ? blessuresDExposition(target, o.perdues) : tire;
+    if (o.ouvrage) return void soigner(target, tire, false); // AA 77 l.38-41
     const n = soinMagiqueOperant(target, cat) ? Math.min(tire, dues) : 0; // AA 77 l.41
     const avant = target.wounds.current;
     // LDB 62 l.248 ; LDB 09 l.260
@@ -179,7 +187,7 @@ export const OPS_DE_BLESSURES = {
   fracturer: (o, { target, ctx, cat, absorber, duCritique, lecteurDe }, rang) => {
     const fracture = fractureDeLOp(o, target, ctx);
     if (fracture.joursDus) echeanceTombee(fracture, lecteurDe(rang, desDeclaresDe(o, target, ctx))('convalescence'));
-    absorber(poserLesSequelles(target, [{ ...fracture, ...(ctx.origineDuCoup === 'critique' && estDeFeu(ctx.typesDesDegats ?? [], cat) ? { deFeu: true } : {}), ...duCritique }]));
+    absorber(poserLesSequelles(target, [{ ...fracture, ...(ctx.origineDuCoup === 'critique' && estDeFeu(ctx.typesDesDegats ?? [], cat) ? { deFeu: true } : {}), ...duCritique }], cat));
   },
   ouvrageEnCours: (o, { target, cat, appliquer }) => {
     const vise = ouvrageAAmeliorer(target, o, cat);
@@ -201,7 +209,7 @@ export const OPS_DE_BLESSURES = {
     absorber(o.regeneration ? regenererLesCritiques(target, n, cat) : cureCriticalWounds(target, n, cat));
   },
   poserLaSequelle: (o, { target, ctx, cat, sortie }) => {
-    sortie.push(...poserLesSequelles(target, [traumaById(o.trauma.id, ctx.location, cat)]));
+    sortie.push(...poserLesSequelles(target, [traumaById(o.trauma.id, ctx.location, cat)], cat));
   },
   amputer: (o, { target, ctx, cat, sujets, source, sortie, absorber, duCritique }) => {
     const loc = o.localisation ?? ctx.location ?? 'corps';
@@ -212,7 +220,7 @@ export const OPS_DE_BLESSURES = {
     const membresPerdus = (o.deuxJambes ? LEG : [loc]).flatMap((membre) => permanentAmputations(o.sequels, membre, units, cat, ctx.critiqueId ? true : undefined)
       .map((t) => ({ ...t, ...(o.partieDeJambe && { partieDeJambe: o.partieDeJambe }), ...(o.partieDuBras && { partieDuBras: o.partieDuBras }) })));
     if (o.passagere) {
-      absorber(poserDesSequellesPassageres(target, membresPerdus, durationFromOp({ durationDays: o.durationDays }, ctx, sujets), nomDeSource(ctx), source));
+      absorber(poserDesSequellesPassageres(target, membresPerdus, durationFromOp({ durationDays: o.durationDays }, ctx, sujets), nomDeSource(ctx), source, cat));
       if (target.items?.length) recomputeLoadout(target, cat);
       return;
     }
@@ -225,7 +233,7 @@ export const OPS_DE_BLESSURES = {
       ...membresPerdus,
     ].map((t) => ({ ...t, ...duCritique }));
     // Cumuls (LDB 18 l.245/249/271/275/279) : agrégation + escalade au seuil, au MÊME point que la pose.
-    sortie.push(...poserLesSequelles(target, poses, ctx.critiqueId), ...consolidateAmputations(target, cat));
+    sortie.push(...poserLesSequelles(target, poses, cat, ctx.critiqueId), ...consolidateAmputations(target, cat));
     for (const membre of o.deuxJambes ? LEG : [loc]) leverLesPertesLocalisees(target, membre, cat); // LDB 20 l.170
   },
   reduceToZero: (o, { target, ctx, cat, auteur, sortie }) => {

@@ -62,12 +62,12 @@ export function prixDeCargaisonLocale(s: Jeu, placeId: IdDeLieu | undefined, car
 export interface TermesDeBradage { pct: number | null; facteur: number; refus: RaisonDuRefus | null }
 
 /** L'étape de Marchandage du genre `kind` : le marchandeur que les `marchandeurs` désignent, soutenu par les
- *  `soutiens`, le groupe par défaut, face à l'`adversaire` à fiche, s'il en est un, contre l'opposition figée de `meta.opposed` ; `actionLabel` nomme l'achat ou la vente. Ses issues après le dé :
+ *  `soutiens`, eux-mêmes par défaut, face à l'`adversaire` à fiche, s'il en est un, contre l'opposition figée de `meta.opposed` ; `actionLabel` nomme l'achat ou la vente. Ses issues après le dé :
  *  « Conclure », son défaut, ou « Refuser le marché » (`step.chosen`) ; avant le dé, elle s'annule (`annulable`).
  *  MSRC 40 l.124, l.154 ; MDG 81 l.29, l.78 ; LDB 12 l.187-200 ; CRB 028 l.182 */
 export function etapeDeMarchandage(
   s: Jeu, marchandeurs: readonly Combatant[], kind: GenreDEtape, actionLabel: PlayerText, stake: StakeRef, meta: CascadeStepMeta,
-  annulable: NonNullable<CascadeStep['annulable']>, cat: Catalogue = catalogueDuProcessus(), soutiens: readonly Combatant[] = s.party, difficulty: Difficulty = DIFFICULTE_PAR_DEFAUT, adversaire?: Combatant,
+  annulable: NonNullable<CascadeStep['annulable']>, cat: Catalogue = catalogueDuProcessus(), soutiens: readonly Combatant[] = marchandeurs, difficulty: Difficulty = DIFFICULTE_PAR_DEFAUT, adversaire?: Combatant,
 ): BuiltCascadeStep {
   return garanti(monoStep({
     id: `${kind}-${compteurDeSequence(s, 'test')}`,
@@ -220,16 +220,19 @@ export function etapeDeConclusion(
 }
 
 /** L'étape de choix d'un ACHAT de cargaison, du genre `kind`, au marchandeur `porteur` : « Marchander », son défaut, ou
- *  « Acheter » au `prix` plein de la `decision`, qu'elle montre. Son `meta` porte la `transaction` et l'opposition figée
- *  du Marchandage. MSRC 40 l.124 ; MDG 81 l.29 */
-export function etapeDAchat(kind: GenreDEtape, porteur: Combatant, transaction: CascadeStepMeta, decision: { prix: Money; applique: Applique }): BuiltCascadeStep {
+ *  « Acheter » au `prix` plein de la `decision`, qu'elle montre ; `dejaMarchande`, « Acheter » à ce prix, son défaut, ou
+ *  « Refuser le marché ». Son `meta` porte la `transaction` et l'opposition figée du Marchandage. MSRC 40 l.124 ;
+ *  MDG 81 l.29 ; CRB 028 l.182 */
+export function etapeDAchat(kind: GenreDEtape, porteur: Combatant, transaction: CascadeStepMeta, decision: { prix: Money; applique: Applique }, dejaMarchande = false): BuiltCascadeStep {
+  const acheter = { key: 'acheter', label: t('cargo.acheterA', { prix: formatMoney(decision.prix) }) };
+  const options = dejaMarchande ? [acheter, { key: 'renoncer', label: t('cargo.refuserLeMarche') }] : [optionMarchander(), acheter];
   return garanti(choiceStep({
     id: kind,
     kind,
     label: t('cargo.achatDeCargaison'),
     actorId: porteur.id,
-    options: [optionMarchander(), { key: 'acheter', label: t('cargo.acheterA', { prix: formatMoney(decision.prix) }) }],
-    defaultChoice: 'marchander',
+    options,
+    defaultChoice: options[0].key,
     outcome: recapDe(decision.applique),
     meta: transaction,
   }), kind, 'étape d’achat');

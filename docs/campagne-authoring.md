@@ -203,12 +203,11 @@ mention de la fiche. Démonstration : scénario de test `tenue-d-une-maison`.
 
 ## 6. Postes d'artillerie par référence (`poste`, #222)
 
-`poste(trappingId, side, crewIds?)` de la lib émet la forme de RÉFÉRENCE `{ trappingId, side,
-crewIds }` ; l'uid de la pièce se dérive de sa place sur son porteur au spawn (#2907). La base (Dégâts/Qualités/Enc/Portée) N'est PAS matérialisée : elle est HYDRATÉE au spawn
-depuis `trappingId` par `hydratePoste()` (`src/engine/items/postes.ts`). `trappingId` désigne une pièce
+`poste(trappingId, side)` de la lib émet la forme de RÉFÉRENCE `{ engin: { id }, side }` ; l'uid de la pièce se dérive de sa place sur son porteur au spawn (#2907). La base (Dégâts/Qualités/Enc/Portée) N'est PAS matérialisée : elle est HYDRATÉE au spawn
+depuis `engin` par `hydratePoste()` (`src/engine/items/postes.ts`). `engin` désigne une pièce
 posable de `siege-engines.json`, le même catalogue que le corps `engin` (§ 7). Le coffre `munitions` contient
 des munitions de `trappings.json` compatibles avec la pièce. `selectedAmmo` désigne une munition de ce coffre.
-Avec `crewIds` vide, un héros adjacent peut servir le poste (`serveAtPoste()`, `src/noyau/monde/shipPostes.ts`).
+Un poste nomme ses `servants`, le premier chef de pièce, en acteurs de scène (`ActeurDeScene`) : un personnage de la scène par son id, un héros par son rang dans le groupe. Sans `servants`, un héros adjacent peut servir le poste (`serveAtPoste()`, `src/noyau/monde/shipPostes.ts`).
 Garde-fou : les projets ne portent AUCUN poste en forme ancienne (base copiée), cf. la garde #222 de
 `src/data/refs-migrated.test.ts`.
 Formation des servants (#210) : un servant posé SUR la case de l'engin (ou sans position propre) est
@@ -221,11 +220,11 @@ Le corps d'une entité nomme son type (#2968) : `decor` (`props.json`), et d'un 
 `creature` (bestiaire), `vehicule` (`vehicles.json`, #218) et `engin` (engin de siège), chacun `{ id }`. Un `vehicule`
 (`cogue`/`langskip`/`loup-imperial`) passe en `encounters[].enemies[]` terse comme en `entities` BRUTES ; le générateur
 le valide dans son catalogue (`corpsValide`, `projets/jeu-de-role/campagnes/lib.mjs`).
-Une coque RICHE (équipage exposé `crewIds`, artillerie `postes`, améliorations `upgrades`) se pose en
+Une coque RICHE (équipage exposé `equipage`, artillerie `postes`, améliorations `upgrades`) se pose en
 `entities` + s'enrôle via `encounters[].members` (plus expressif que le terse).
 Un membre qui ouvre la rencontre blessé, *Surpris* ou sous un autre État le porte à ses `ops` (`encounterMember.ops`), jouées à
 l'ouverture, sans dé ni DR. Exemple : `edo-ch2-mutants` (`projets/jeu-de-role/campagnes/diligence/diligence-projet.json`).
-La bête qui tire un navire est une entité `creature` à la `station` `{ id: 'attelage' }`, nommée aux `crewIds` de la coque et enrôlée
+La bête qui tire un navire est une entité `creature` à la `station` `{ id: 'attelage' }`, nommée à l'`equipage` de la coque et enrôlée
 comme elle : posée sur sa case, elle prend place à l'eau devant la proue (`autoFormCrews`).
 
 **Échelle & modèle de combat naval — `metresPerTile` toggle `isMerScene`.** `metresPerTile≥4`
@@ -264,6 +263,10 @@ par défaut, duel). `onVictory` = un `Flow` (aplati en Effets).
   qu'il tient depuis N Rounds de suite). Tenir une zone N Rounds : `victoire: { kind: "lieuTenu", … }`. Porter un objet à une
   zone : un `Trigger.camp` sur la zone dont le `when` vérifie l'objet du mobile, et qui pose un drapeau que lit `victoire`.
   Sortir par un bord : `reachZone`, son rectangle au bord.
+- Une rencontre du tour de campagne met en lice toutes les bandes présentes, six camps au plus (`campsDeLaRencontre`) : bataille d'un
+  lieu, assaut d'une place, rencontre et embuscade en route. Les deux premiers camps se déploient face à face, les suivants
+  aux flancs (`bordsDuDeploiement`). Aux dés, deux camps s'affrontent (`faceAFace`), puis le vainqueur et le suivant, au même
+  tour. En ville, un bras de fer oppose l'arrivant à tous les autres camps.
 
 **Ce qui arrive pendant le combat** (MyEdO/game#5211 ; exemple `src/scenes/test-scenarios/renforts.ts`) :
 
@@ -286,9 +289,9 @@ par défaut, duel). `onVictory` = un `Flow` (aplati en Effets).
 - Un délai en Rounds se pose par `auRound` ; un délai en minutes, qui court aussi hors du combat, par `delayedEffect` et son
   `cancelFlag`.
 
-`EncounterDef.siege` (le camp qui donne l'assaut) est un champ **SÉPARÉ** :
-il ouvre les structures destructibles de la scène (porte, mur) au choix de cible de l'IA de ce camp, jamais à celle du
-défenseur. Absent, aucun camp ne les vise ; un objectif `destroyStructure` ne l'active PAS. Lu par `assiege`
+`EncounterDef.siege` (`groupe` ou `ennemis`, le camp qui donne l'assaut, face à l'autre qui défend) est un champ **SÉPARÉ** :
+il ouvre les structures destructibles de la scène (porte, mur) au choix de cible de l'IA de ce camp et de tout autre qui
+combat le défenseur, jamais à celle du défenseur. Absent, aucun camp ne les vise ; un objectif `destroyStructure` ne l'active PAS. Lu par `assiege`
 (`src/noyau/combat/vueIA.ts`), consommé par `buildAiInput` ; sans effet sur les dégâts, l'immunité
 (`structureImmune`) ni le ciblage joueur. `EncounterDef.depart` nomme le point d'entrée où le camp du groupe se forme
 (absent : là où se tient le groupe).
@@ -298,13 +301,13 @@ résolue par `plateauDeLaRencontre` (`src/noyau/tourDeCampagne/rencontre.ts`). M
 dans toute scène (`structures.json`, `docs/map-authoring.md` ; exemple `src/scenes/test-scenarios/siege-enceinte.ts`) ;
 sans eux, les camps s'y battent à découvert, le lieu fût-il un château.
 
-Un lieu clos porte en plus la scène de son enceinte, `MapPlace.assaut`. Quand un seul des deux camps y a sa place, la
-rencontre s'y joue, l'autre camp devant les murs ; une visite garde `MapPlace.scene`. La scène porte deux rencontres de
+Un lieu clos porte en plus la scène de son enceinte, `MapPlace.assaut`. Quand l'un des camps tient le lieu, par sa garde,
+son tenant ou la seule place qu'on y ait (`campDeLaPlace`), la rencontre s'y joue, les autres camps devant les murs ; une visite garde `MapPlace.scene`. La scène porte deux rencontres de
 compagnies (`adversaire`), l'une `siege: "groupe"`, l'autre `siege: "ennemis"`, chacune avec son `depart` ; l'ouverture
 de la partie refuse une enceinte où l'une manque. Un défenseur y compte pour deux au rapport de forces de l'IA, et un
 profil renonce à chasser ou conquérir sous son `ordres.rapportMin` ; un profil sans ce seuil (la Waaagh) se jette sur tout.
 
-Le camp qui donne l'assaut (`EncounterDef.siege`), groupe ou compagnie, amène les engins de siège que possède son effectif
+Chaque camp qui donne l'assaut (`assautDuCamp`), groupe ou compagnie, amène les engins de siège que possède son effectif
 (`Possession` de nature `engin`, `mettreEnBatterie` de `src/noyau/monde/machinesDeSiege.ts`) : chacun au plus près du départ du
 camp, servi par son propriétaire puis par les hommes sans machine, jusqu'à son équipe ; sous la moitié, il n'entre pas. Laisse
 donc devant la porte, dans l'axe du départ, la place d'une machine de 2 cases sur 2 et de ses servants. Une compagnie naît ou

@@ -1,6 +1,7 @@
 /** La réparation d'un bateau pendant ses Étapes : qui s'y met d'office, et l'Étape que coûte une avarie qui l'arrête. Lustria 83 l.96, l.139 ;
  *  MyEdO/game#6516 */
-import { activitesDeVoyage, cibleAtteinte, meilleureActivite, type ActivityDef } from '../engine/activities';
+import type { ActivityDef } from '../engine/activities';
+import { activitesDeVoyage, cibleAtteinte, meilleureActivite } from '../engine/postesDEtape';
 import type { Combatant } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';

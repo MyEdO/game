@@ -53,7 +53,6 @@ import { applySummon, purgeExpiredSummons, type SummonOpts } from './summonFlow'
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { PASSE } from './laissezPasser.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 
@@ -128,6 +127,16 @@ describe('le profil que la créature tient du lanceur (VDM 27 l.228 ; VDM 51 l.2
   it('son Mouvement est celui du lanceur', () => {
     expect(effectiveMovement(invoquer({ movement: true })[0], CAT)).toBe(effectiveMovement(lu('lanceur'), CAT));
     expect(effectiveMovement(lu('lanceur'), CAT)).toBe(6);
+  });
+
+  it('ses acquis sont ceux du lanceur : Caractéristiques, Blessures, Compétences, Talents et Sorts, à elle seule (ADE3 56 l.65-79)', () => {
+    Object.assign(lu('lanceur'), { skills: [{ id: 'focalisation', characteristic: 'force-mentale', advances: 15 }], talents: [{ talentId: 'imperturbable', times: 1 }, { talentId: 'veloce', times: 1 }], spells: ['alerte'] });
+    const [c] = invoquer({ acquis: true });
+    const { skills, talents, spells } = lu('lanceur');
+    expect({ skills: c.skills, talents: c.talents, spells: c.spells }).toEqual({ skills, talents, spells });
+    expect(c.skills).not.toBe(skills);
+    const profil = (x: Combatant) => [effectiveChar(x, 'force-mentale', CAT), effectiveMovement(x, CAT), x.wounds.current];
+    expect(profil(c)).toEqual(profil(lu('lanceur')));
   });
 });
 
@@ -481,7 +490,7 @@ describe('les capacités de la créature (VDM 57 l.197)', () => {
     const heros = lu('lanceur'), cible = lu('cible');
     cible.pos = { x: 2, y: 1 };
     const viseParLIA = () => adversairesDe({ enemy: heros, heroes: [cible], catalogue: CAT }).length;
-    const balaye = () => cleaveTargets(objetDuNarratif(g().campaignNarratif, CAT), g().scene, g().battle!, heros, [], CAT).length;
+    const balaye = () => cleaveTargets({ ...g(), battle: g().battle! }, heros, []).length;
     const offensif = { ...SORT_DE_ZONE, target: { kind: 'count', n: 1 }, effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 3 }] } } } as never as SpellData;
     const clic = () => combatantClickActs(g, cible);
     const vu = () => [viseParLIA(), balaye(), castTargetBlock(g, heros, offensif, cible)?.reason, clic()];

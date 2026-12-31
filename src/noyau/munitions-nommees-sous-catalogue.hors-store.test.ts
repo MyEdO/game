@@ -34,7 +34,7 @@ function catalogueDeLaPiece(projectile: typeof boulet) {
     ...livreDe(catalogueDesMunitions),
     'vehicles.json': [navireDuLivreDeTest()],
     'siege-engines.json': [{
-      id: piece, type: 'siege-engines', label: 'Pièce de siège', categorie: 'distance',
+      id: piece, type: 'siege-engines', carcasse: { id: 'charrette' }, label: 'Pièce de siège', categorie: 'distance',
       subType: { id: groupe }, munitions: [projectile], qualities: [], availability: 'commune', price: { gold: 0, silver: 0, brass: 0 }, source,
     }],
   });

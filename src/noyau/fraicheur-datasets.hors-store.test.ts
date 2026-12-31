@@ -121,7 +121,7 @@ describe('#1692 — une édition au seam est SERVIE aux lecteurs', () => {
   });
 
   it('une saison RETIRÉE de `weather` quitte le REGISTRE des tables d’étape, pour tout lecteur', () => {
-    // Le registre des tables tirables est VIVANT : la famille de `travelFlow` rend ses ids et ses defs à
+    // Le registre des tables tirables est VIVANT : la famille de `etapesDuJour` rend ses ids et ses defs à
     // CHAQUE lecture. Avec l'enregistrement posé par effet de bord d'un mémo, la table survivait à la
     // suppression de sa saison, et n'existait pour un lecteur (cascade reprise d'une sauvegarde,
     // fenêtre de pose) qu'après le passage du site qui ouvrait l'étape.

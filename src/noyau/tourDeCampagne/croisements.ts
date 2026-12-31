@@ -10,20 +10,19 @@ import type { FaitDuTour, OuDuFait } from '../../engine/journal';
 import { cranEntre, estAllieDe, relationsDe } from '../../engine/factions';
 import type { Attitude } from '../../data/schemas/grammaire/faction';
 import { reclame } from '../griefs';
-import { enceinteDuLieu } from '../constructionsDuLieu';
 import { compagnieParId, enLice, hommesDebout, membresDebout } from '../compagnies';
-import { estTenueParUnSiege, tenuParUnHumain } from '../sieges';
-import { deEnPleineNature, rencontresEnPleineNature } from '../rencontresDeVoyage';
+import { estTenueParUnSiege } from '../sieges';
+import { joueSesRencontresDuJour, rencontresDuJour } from '../rencontresDeVoyage';
 import {
   designeLaRoute,
   designeLeLieu,
   enVille,
   routeEnMer,
   type MapRoute,
-  placeById,
 } from '../worldMap';
 import { seNavigue } from '../bateauDuVoyage';
-import { baseHoursPerDay, etapesDuJour } from '../travelFlow';
+import { baseHoursPerDay } from '../travelFlow';
+import { etapesDuJour } from '../etapesDuJour';
 import { fatigueSesVoyageurs, marcheursDe, minuteDeMarche, seuilDEtape, seuilPasse, trajetDEtape, tranchesFinissantEntre } from '../voyageursDuTrajet';
 import type { TrancheDeMarche } from '../voyageursDuTrajet';
 import { garanti } from '../../lib/garanti';
@@ -38,7 +37,9 @@ import { t } from '../../i18n';
 import { testDeRegle } from '../../engine/reglesChiffrees';
 import { cleDuNoeud } from '../../data/schemas/grammaire/lieu';
 import { catalogueDu } from '../../engine/catalogueDu';
-import { gardeDuLieu, seBattentEnFiches } from '../garde';
+import { gardeDuLieu } from '../garde';
+import { campDeLaPlace } from './presence';
+import { CAMPS_ADVERSES } from '../../engine/relations';
 import { enTreve } from '../camps';
 import { unionDesVilles } from '../ententes';
 import { seBattent } from '../hostilites';
@@ -73,14 +74,14 @@ export function proieDuGrief(s: Jeu & Partial<CatalogueDeLaPartie>, c: Compagnie
 
 export const memeLieu = (a: RefDeLieu, b: RefDeLieu): boolean => cleDuNoeud(a) === cleDuNoeud(b);
 
-/** Les camps, `nombre` au plus, des compagnies `presentes`, dans leur ordre, parmi celles qui se battent avec une autre (`battent`,
+/** Les camps, autant au plus qu'une bataille en oppose (`CAMPS_ADVERSES`), des compagnies `presentes`, dans leur ordre, parmi celles qui se battent avec une autre (`battent`,
  *  `seBattent` lié à l'endroit) : au premier, la première et chaque suivante qui ne se bat avec aucune du premier ; à un
  *  autre, chaque suivante qui n'y a personne à combattre et se bat avec toutes celles des autres camps ; un camp de plus à celle qui se bat avec toutes celles de tous ;
  *  celle qu'aucun n'admet attend une rencontre suivante. La compagnie du groupe passe la première, puis celles que tient un siège (`estTenueParUnSiege`), avant
  *  les autres (MyEdO/game#5221, plan du lot B § « Choix de G2 » ; MyEdO/game#6358). `null` à moins de deux camps. Partage d'un lieu et
  *  d'une route. Puis chaque présente restée hors des camps entre à la fin de celui qui la rallie (`seRallie`) contre
  *  les autres, tels que les a formés le partage. PUR. MyEdO/game#6081 ; MyEdO/game#7129 ; MyEdO/game#7191 ; MyEdO/game#5210 */
-export function campsDe(s: Jeu, presentes: readonly Compagnie[], battent: (a: Compagnie, b: Compagnie) => boolean, nombre = 2): CampsDuTour | null {
+export function campsDe(s: Jeu, presentes: readonly Compagnie[], battent: (a: Compagnie, b: Compagnie) => boolean): CampsDuTour | null {
   const combattantes = presentes.filter((c) => presentes.some((d) => battent(c, d)));
   const passage = (c: Compagnie): number => (c.id === s.compagnieDuGroupe ? 0 : estTenueParUnSiege(s, c.id) ? 1 : 2);
   const formes: Compagnie[][] = [];
@@ -88,7 +89,7 @@ export function campsDe(s: Jeu, presentes: readonly Compagnie[], battent: (a: Co
   for (const c of [...combattantes].sort((a, b) => passage(a) - passage(b))) {
     const sien = formes.findIndex((camp, rang) => !camp.some((d) => battent(c, d)) && (rang === 0 || lesAutres(rang).every((d) => battent(c, d))));
     if (sien >= 0) formes[sien].push(c);
-    else if (formes.length < nombre && formes.flat().every((d) => battent(c, d))) formes.push([c]);
+    else if (formes.length < CAMPS_ADVERSES.length && formes.flat().every((d) => battent(c, d))) formes.push([c]);
   }
   const [premier, second, ...autres] = formes.map((camp) => camp.map((c) => c.id));
   if (!second) return null;
@@ -99,15 +100,19 @@ export function campsDe(s: Jeu, presentes: readonly Compagnie[], battent: (a: Co
   return camps;
 }
 
-/** Les camps qu'une rencontre de bandes met au plus sur un plateau. MyEdO/game#5210 */
-const CAMPS_AU_PLATEAU = 4;
-/** Les camps d'une rencontre des compagnies `presentes` en `ou` (`campsDe`) : ceux d'un plateau quand elle s'y joue (`ReglageDuTour.rencontres`), chaque homme
- *  en fiche (`seBattentEnFiches`) ; deux aux dés de l'escarmouche et devant une enceinte (`enceinteDuLieu`). PUR. ADE II 29 l.11 ; MyEdO/game#5210 */
+/** Les camps `camps` des compagnies `parmi` d'une rencontre en `ou`, celui de la place (`campDeLaPlace`) aux deux premiers rangs, ceux des deux
+ *  départs d'une enceinte et des dés de l'escarmouche. PUR. ADE II 27 l.5, ADE II 29 l.11 ; MyEdO/game#5210 */
+export function laPlaceDevant(s: Jeu, ou: OuDeLaRencontre, camps: CampsDuTour, parmi: readonly Compagnie[] = s.compagnies): CampsDuTour {
+  const place = 'lieu' in ou ? campDeLaPlace(s, camps.map((camp) => parmi.filter((c) => camp.includes(c.id))), ou.lieu.lieu) : undefined;
+  if (place === undefined || place < 2) return camps;
+  const [premier, ...autres] = camps;
+  return [premier, camps[place], ...autres.filter((_, i) => i + 1 !== place)];
+}
+
+/** Les camps d'une rencontre des compagnies `presentes` en `ou` (`campsDe`), dans leur ordre (`laPlaceDevant`). PUR. MyEdO/game#5210 */
 export function campsDeLaRencontre(s: Jeu, ou: OuDeLaRencontre, presentes: readonly Compagnie[], battent: (a: Compagnie, b: Compagnie) => boolean): CampsDuTour | null {
-  const devantLEnceinte = 'lieu' in ou && enceinteDuLieu(s, garanti(placeById(s.worldMap!, ou.lieu.lieu), ou.lieu.lieu, 'lieu de la rencontre'));
-  const camps = s.reglageDuTour!.rencontres === 'jouees' && !devantLEnceinte ? campsDe(s, presentes, battent, CAMPS_AU_PLATEAU) : null;
-  const compagnies = camps?.map((camp) => presentes.filter((c) => camp.includes(c.id)));
-  return camps && compagnies && (camps.length === 2 || seBattentEnFiches(s, compagnies)) ? camps : campsDe(s, presentes, battent);
+  const camps = campsDe(s, presentes, battent);
+  return camps && laPlaceDevant(s, ou, camps, presentes);
 }
 
 /** La compagnie `x` se rallie-t-elle au camp `camp` contre le camp `autre` : aucun siège ne la tient
@@ -195,18 +200,18 @@ export function seParlent(s: Jeu & Partial<CatalogueDeLaPartie>): (a: Compagnie,
   return (a, b, lieu) => !battent(a, b, { lieu }) && !fermes.includes(cranEntre(relations, a, b));
 }
 
-/** La rencontre de ce tour à la place assiégée `p`, où se tiennent les compagnies `presentes` : l'assaut du camp dont une compagnie l'a ordonné (`ASSAILLIR`), sans
- *  les camps rivaux ; sinon, en rase campagne (`RencontreDuTour.rase`), la sortie d'une compagnie enfermée qui l'a ordonnée, ou les secours arrivés ce tour (fait `arrivee`), que la
+/** La rencontre de ce tour à la place assiégée `p`, où se tiennent les compagnies `presentes` : l'assaut des camps dont une compagnie l'a ordonné (`ASSAILLIR`), sans
+ *  les autres camps rivaux ; sinon, en rase campagne (`RencontreDuTour.rase`), la sortie d'une compagnie enfermée qui l'a ordonnée, ou les secours arrivés ce tour (fait `arrivee`), que la
  *  garde rejoint si son camp vaut les assiégeants (`hommesDeLaPlace`) ; sinon les seuls camps rivaux, qui se disputent la place. PUR. AA 21 l.261-263 ; EER 071 l.13-19 ; MyEdO/game#6316 */
 function rencontreDuSiege(s: Jeu, p: PlaceAssiegee, presentes: readonly Compagnie[], battent: (a: Compagnie, b: Compagnie) => boolean): RencontreDeLieu[] {
   const { ordres } = s.tourDeCampagne!;
   const lieu = { lieu: p.lieu };
-  const camps = (parmi: readonly Compagnie[]) => campsNeufs(s, p.lieu, parmi, (reste) => campsDe(s, reste, battent));
+  const camps = (parmi: readonly Compagnie[]) => campsNeufs(s, p.lieu, parmi, (reste) => campsDeLaRencontre(s, { lieu }, reste, battent));
   const assaille = (c: Compagnie) => ordres[c.id]?.verbe === 'assaillir';
   const assiegeantes = p.camps.flat();
-  const assaut = p.camps.find((camp) => camp.some(assaille));
-  if (assaut) {
-    const alAssaut = camps([...presentes.filter((c) => assaut.includes(c) || !assiegeantes.includes(c)), p.garde]);
+  const assauts = p.camps.filter((camp) => camp.some(assaille)).flat();
+  if (assauts.length) {
+    const alAssaut = camps([...presentes.filter((c) => assauts.includes(c) || !assiegeantes.includes(c)), p.garde]);
     return alAssaut ? [{ lieu, camps: alAssaut }] : [];
   }
   const arrivee = (c: Compagnie) => faitsDeCeTour(s).some((f) => f.genre === 'arrivee' && f.compagnie.id === c.id);
@@ -216,12 +221,12 @@ function rencontreDuSiege(s: Jeu, p: PlaceAssiegee, presentes: readonly Compagni
 }
 
 /** Les bras de fer du monde `s` à son tour, lieu par lieu dans l'ordre de `worldMap.places` : à un lieu en ville
- *  (`enVille`), les compagnies présentes en lice (`enLice`) partagées en deux camps (`campsDe`) de celles dont le cran
+ *  (`enVille`), les compagnies présentes en lice (`enLice`) partagées en camps (`campsDe`) de celles dont le cran
  *  (`cranEntre`) est `rival` ou `hostile` et qui ne s'y battent pas (`seBattent`), quand une compagnie d'un camp y est
  *  arrivée au tour (fait `arrivee` à son numéro, `EtatDeJeu.faitsDuTour`). Le camp qui l'initie en premier : celui qui a
- *  un arrivant, et quand les deux en ont, celui qui compte le plus de membres debout (`membresDebout`), le premier de
+ *  un arrivant, et quand plusieurs en ont, celui qui compte le plus d'hommes debout (`hommesDebout`), le premier de
  *  `campsDe` à égalité. Aucun dans une ville attaquée (`unionDesVilles`) ni un camp en trêve (`enTreve`). Valeur maison. PUR. DSLF 060 l.49 ; Lustria 18 l.25 ; MyEdO/game#7191 */
-export function brasDeFerDuMonde(s: Jeu & Partial<CatalogueDeLaPartie>): { lieu: IdDeLieu; camps: readonly [readonly IdDeCompagnie[], readonly IdDeCompagnie[]] }[] {
+export function brasDeFerDuMonde(s: Jeu & Partial<CatalogueDeLaPartie>): { lieu: IdDeLieu; camps: readonly (readonly IdDeCompagnie[])[] }[] {
   const cat = catalogueDu(s);
   const relations = relationsDe(s);
   const battent = seBattent(s);
@@ -233,12 +238,9 @@ export function brasDeFerDuMonde(s: Jeu & Partial<CatalogueDeLaPartie>): { lieu:
     const opposees = (a: Compagnie, b: Compagnie): boolean =>
       crans.includes(cranEntre(relations, a, b)) && !battent(a, b, { lieu: p.id });
     const camps = campsDe(s, s.compagnies.filter((c) => c.position?.lieu === p.id && enLice(s, c)), opposees);
-    if (!camps) return [];
-    const arrive = camps.map((camp) => camp.some((id) => arrivees.some((f) => f.compagnie.id === id && f.lieu.id === p.id)));
-    if (!arrive[0] && !arrive[1]) return [];
-    const [debout0, debout1] = camps.map((camp) => camp.reduce((n, id) => n + hommesDebout(s, id), 0));
-    const secondInitie = arrive[0] && arrive[1] ? debout1 > debout0 : arrive[1];
-    return [{ lieu: p.id, camps: secondInitie ? [camps[1], camps[0]] : [camps[0], camps[1]] }];
+    const debout = (camp: readonly IdDeCompagnie[]) => camp.reduce((n, id) => n + hommesDebout(s, id), 0);
+    const [initiateur] = (camps ?? []).filter((camp) => camp.some((id) => arrivees.some((f) => f.compagnie.id === id && f.lieu.id === p.id))).sort((a, b) => debout(b) - debout(a));
+    return camps && initiateur ? [{ lieu: p.id, camps: [initiateur, ...camps.filter((camp) => camp !== initiateur)] }] : [];
   });
 }
 
@@ -271,18 +273,12 @@ function croisement(a: TrajetDuTour, b: TrajetDuTour, fin: number): number | nul
 /** La fin du tour de `s` : son début et la durée du réglage (`dureeDuTour`) au catalogue de la partie. */
 export const finDuTour = (s: Jeu & Partial<CatalogueDeLaPartie>): number => s.tourDeCampagne!.debut + dureeDuTour(s.reglageDuTour!, catalogueDu(s));
 
-/** La route où le trajet `tr` de la compagnie `id`, qu'un joueur commande ou tient (`tenuParUnHumain`), rencontre les périls de la
- *  pleine nature (`rencontresEnPleineNature`) ; `undefined` ailleurs, et pour une compagnie que l'IA pilote (`Compagnie.pilotage`), valeur maison du tour. PUR. DSLF 113 l.5 */
-function routeEnPleineNature(s: Jeu & Partial<CatalogueDeLaPartie>, id: IdDeCompagnie, tr: TrajetDuTour): MapRoute | undefined {
-  const route = s.worldMap?.routes.find((r) => r.id === tr.route);
-  return route && (!compagnieParId(s, id)?.pilotage || tenuParUnHumain(s, id)) && rencontresEnPleineNature(s.worldMap, route, tr.contourne, catalogueDu(s)) ? route : undefined;
-}
 
 /** Les tranches non jugées (rang au moins `tranchesJugees`) du trajet de la compagnie `id` au tour de `s`, dans un
- *  mode qui fatigue (`fatigueSesVoyageurs`) ou en pleine nature (`routeEnPleineNature`), qui finissent dans ]`debut`, `fin`] ; aucune sans trajet. PUR. */
+ *  mode qui fatigue (`fatigueSesVoyageurs`) ou à rencontres du jour (`joueSesRencontresDuJour`), qui finissent dans ]`debut`, `fin`] ; aucune sans trajet. PUR. */
 function tranchesAJuger(s: Jeu & Partial<CatalogueDeLaPartie>, id: IdDeCompagnie, debut: number, fin: number): TrancheDeMarche[] {
   const tr = s.tourDeCampagne!.trajets[id];
-  if (!tr || (!fatigueSesVoyageurs(tr.mode, catalogueDu(s)) && !routeEnPleineNature(s, id, tr))) return [];
+  if (!tr || (!fatigueSesVoyageurs(tr.mode, catalogueDu(s)) && !joueSesRencontresDuJour(s, { compagnie: id }))) return [];
   return tranchesFinissantEntre(tr, debut, fin).filter((x) => x.rang >= tr.tranchesJugees);
 }
 
@@ -290,7 +286,7 @@ function tranchesAJuger(s: Jeu & Partial<CatalogueDeLaPartie>, id: IdDeCompagnie
  *  plus tard à `gameTime` (`tranchesAJuger`) se juge dans l'ordre, aux seuils du groupe (`travelFlow.ts`) : des heures qui
  *  atteignent la base (`baseHoursPerDay`) donnent à chaque membre qui marche (`marcheursDe`), la Fatigue d'Encombrement
  *  (`applyTravelFatigue`), écrite en faits d'État ; des heures qui la passent lui font passer le Test de marche forcée,
- *  étape `marche-forcee` jouée par la porte des jets (`openSequence`), au cœur de sa règle ; en pleine nature (`routeEnPleineNature`), chaque tranche, quel que soit le mode, ouvre son dé de rencontre (`deEnPleineNature`, DSLF 113 l.5). Le trajet porte ensuite `tranchesJugees` au rang
+ *  étape `marche-forcee` jouée par la porte des jets (`openSequence`), au cœur de sa règle ; chaque tranche d'une compagnie à rencontres du jour (`joueSesRencontresDuJour`), quel que soit le mode, ouvre les siennes (`rencontresDuJour`, LDB 51 l.208, DSLF 113 l.5). Le trajet porte ensuite `tranchesJugees` au rang
  *  suivant la dernière jugée : idempotent. LDB 61 l.35-48 ; LDB 51 l.195 ; CRB 085 l.51 ; plan § 3.17 */
 export function jugerLaMarche(get: Get, set: Set, id: IdDeCompagnie): void {
   const s = get();
@@ -298,10 +294,10 @@ export function jugerLaMarche(get: Get, set: Set, id: IdDeCompagnie): void {
   if (!tranches.length) return;
   const base = baseHoursPerDay(s.worldMap);
   const trajet = s.tourDeCampagne!.trajets[id]!;
-  const sauvage = routeEnPleineNature(s, id, trajet);
+  const route = joueSesRencontresDuJour(s, { compagnie: id }) ? s.worldMap?.routes.find((r) => r.id === trajet.route) : undefined;
   for (const { heures } of tranches) {
-    const peril = sauvage && deEnPleineNature(get, { compagnie: id }, sauvage, idDansLaSequence(get, 'route-peripetie', 'test'));
-    if (peril) openSequence(get, set, { title: t('tf.titreDuJour'), purpose: 'test', steps: [peril] });
+    const rencontres = route ? rencontresDuJour(get, { compagnie: id }, route, idDansLaSequence(get, 'route-peripetie', 'test')) : [];
+    if (rencontres.length) openSequence(get, set, { title: t('tf.titreDuJour'), purpose: 'test', steps: rencontres });
     const { catalogue } = get();
     if (!fatigueSesVoyageurs(trajet.mode, catalogue)) continue;
     const membres = marcheursDe(get(), { compagnie: id });
@@ -334,22 +330,34 @@ function croisementsEntre(s: Jeu, ids: readonly IdDeCompagnie[]): number[] {
   }));
 }
 
+/** La marche `tr` passe-t-elle au guet `guet` de la bande `bande` : sur sa route, ou à son lieu par sa dernière route ; en mer, sur son propre bateau (`TrajetDuTour.bateau`) et devant une
+ *  bande qui a encore le sien (`seGuette`) ; jamais sur un fleuve (`seNavigue`). PUR. DSLF 099 l.7 ; MyEdO/game#8024 */
+function passeAuGuet(s: Jeu & Partial<CatalogueDeLaPartie>, bande: Compagnie, guet: Guet, tr: MarcheDuTour): boolean {
+  if (!('lieu' in guet ? tr.vers.lieu === guet.lieu && !tr.piste : tr.route === guet.route)) return false;
+  const cat = catalogueDu(s);
+  const route = garanti(s.worldMap?.routes.find((r) => r.id === tr.route), tr.route, 'route de la proie');
+  return !seNavigue(route, cat) && (!routeEnMer(route, cat) || (tr.bateau !== undefined && seGuette(s, bande, route)));
+}
+
+/** Une compagnie est-elle une proie de la bande `bande` : en lice (`enLice`), d'une autre faction, que la bande ne tient pas pour alliée (`estAllieDe`), et qui ne la surpasse pas
+ *  en membres debout, l'une des deux au moins hors d'un siège (`estTenueParUnSiege`). Valeurs maison du tour. PUR. MyEdO/game#7467 */
+function proieDe(s: Jeu & Partial<CatalogueDeLaPartie>, bande: Compagnie): (c: Compagnie) => boolean {
+  const relations = relationsDe(s);
+  const force = membresDebout(s, bande.id).length;
+  return (c) => c.id !== bande.id && enLice(s, c) && membresDebout(s, c.id).length <= force
+    && (bande.faction === undefined || bande.faction !== c.faction) && !estAllieDe(relations, bande, c)
+    && !(estTenueParUnSiege(s, bande.id) && estTenueParUnSiege(s, c.id));
+}
+
 /** Les embuscades du tour de `s` pour une compagnie à l'ordre `guet` : chaque proie que les marches `marches` mènent sur la route guettée, ou au lieu guetté par leur dernière route, et
- *  la minute de ce tour où elle en passe le milieu (`minuteDuSeuil`), sauf quand sa dernière rencontre (`aConfronterDepuis`) l'y a laissée, dans l'ordre de ces minutes. Une proie est une compagnie en
- *  lice (`enLice`) d'une autre faction, que la bande `bande` ne tient pas pour alliée (`estAllieDe`) et qui ne la surpasse pas
- *  en membres debout ; en mer, elle passe sur son propre bateau (`TrajetDuTour.bateau`), devant une bande qui a encore le sien (`seGuette`) ; aucune sur un fleuve (`seNavigue`) ; l'une des deux au moins hors d'un siège (`estTenueParUnSiege`). Valeurs maison du tour. PUR.
+ *  la minute de ce tour où elle en passe le milieu (`minuteDuSeuil`), sauf quand sa dernière rencontre (`aConfronterDepuis`) l'y a laissée, dans l'ordre de ces minutes (`proieDe`). PUR.
  *  DSLF 099 l.7 ; MyEdO/game#7467 */
 function proiesDe(s: Jeu & Partial<CatalogueDeLaPartie>, bande: Compagnie, guet: Guet, marches: Readonly<Record<IdDeCompagnie, MarcheDuTour | undefined>>): { proie: IdDeCompagnie; minute: number }[] {
   const { debut } = s.tourDeCampagne!;
-  const relations = relationsDe(s);
-  const force = membresDebout(s, bande.id).length;
+  const estUneProie = proieDe(s, bande);
   return s.compagnies.flatMap((c) => {
     const tr = marches[c.id];
-    if (!tr || !('lieu' in guet ? tr.vers.lieu === guet.lieu && !tr.piste : tr.route === guet.route) || c.id === bande.id || !enLice(s, c) || membresDebout(s, c.id).length > force) return [];
-    const route = garanti(s.worldMap?.routes.find((r) => r.id === tr.route), tr.route, 'route de la proie');
-    if (seNavigue(route, relations.cat) || (routeEnMer(route, relations.cat) && (tr.bateau === undefined || !seGuette(s, bande, route)))) return [];
-    if ((bande.faction !== undefined && bande.faction === c.faction) || estAllieDe(relations, bande, c)) return [];
-    if (estTenueParUnSiege(s, bande.id) && estTenueParUnSiege(s, c.id)) return [];
+    if (!tr || !passeAuGuet(s, bande, guet, tr) || !estUneProie(c)) return [];
     if (partFaite(tr, tr.aConfronterDepuis) + 2 / (60 * tr.heures) >= 1 / 2) return [];
     const minute = minuteDuSeuil(tr, 1, 2);
     return minute === null || minute <= debut || minute > finDuTour(s) ? [] : [{ proie: c.id, minute }];
@@ -363,6 +371,45 @@ export function embuscadesDuTour(s: Jeu): { bande: IdDeCompagnie; proie: IdDeCom
     const ordre = s.tourDeCampagne!.ordres[c.id];
     return ordre?.verbe === 'embusquer' && enLice(s, c) ? proiesDe(s, c, ordre, s.tourDeCampagne!.trajets).map((p) => ({ bande: c.id, ...p })) : [];
   }).sort((a, b) => a.minute - b.minute);
+}
+
+/** La position de la marche `tr` sur sa route à la minute `t`, en part de la route depuis son bout `a`. PUR. */
+const positionSur = (route: MapRoute, tr: TrajetDuTour, t: number): number => (tr.depuis.lieu === route.a.id ? partFaite(tr, t) : 1 - partFaite(tr, t));
+
+/** Les camps d'une attaque de la bande `bande` contre la compagnie en marche `proie`, à la minute du temps du tour (`campsDeLaRencontre`) : elles deux, les bandes
+ *  `alAffut` avec elle, et toute compagnie en lice (`enLice`) à moins d'une minute de marche de la proie sur sa route, en mer sur son propre bateau, sans rencontre en attente ni assaillants à elle ; les bandes à l'affût et l'attaquante se battent avec la proie
+ *  et avec toute compagnie de sa faction qui l'accompagne sans qu'un siège la tienne (`estTenueParUnSiege`), les autres selon `seBattent`. Elles deux seules si ce partage ne les oppose pas. Valeur maison. PUR. MyEdO/game#5210 */
+export function campsDeLAttaque(s: Jeu & Partial<CatalogueDeLaPartie>, bande: IdDeCompagnie, proie: IdDeCompagnie, alAffut: readonly Compagnie[] = []): CampsDuTour {
+  const { trajets } = s.tourDeCampagne!;
+  const [laBande, laProie] = [bande, proie].map((id) => garanti(compagnieParId(s, id), id, 'compagnie de l’attaque'));
+  const trajet = garanti(trajets[proie], proie, 'trajet de la proie');
+  const route = garanti(s.worldMap!.routes.find((r) => r.id === trajet.route), trajet.route, 'route de la proie');
+  const enMer = routeEnMer(route, catalogueDu(s));
+  const pas = Math.abs(positionSur(route, trajet, s.gameTime) - positionSur(route, trajet, s.gameTime - 1)) + 1e-9;
+  const prises = new Set(s.tourDeCampagne!.rencontres.flatMap((r) => ('camps' in r ? r.camps.flat() : [])));
+  const enMarche = s.compagnies.filter((c) => {
+    const tr = trajets[c.id];
+    return c.id !== proie && tr?.route === trajet.route && (!enMer || tr.bateau !== undefined) && !tr.assaillants && !prises.has(c.id) && enLice(s, c) && Math.abs(positionSur(route, tr, s.gameTime) - positionSur(route, trajet, s.gameTime)) <= pas;
+  });
+  const battent = seBattent(s);
+  const attaquantes = [laBande, ...alAffut];
+  const defenseurs = [laProie, ...enMarche.filter((c) => c.faction !== undefined && c.faction === laProie.faction && !attaquantes.includes(c) && !estTenueParUnSiege(s, c.id))];
+  const camps = campsDeLaRencontre(s, { route: trajet.route }, [laBande, laProie, ...alAffut, ...enMarche], (a, b) =>
+    (defenseurs.includes(a) && attaquantes.includes(b)) || (defenseurs.includes(b) && attaquantes.includes(a)) || battent(a, b, { route: trajet.route }));
+  const engagees = camps?.flat() ?? [];
+  return camps && [bande, proie].every((id) => engagees.includes(id)) ? camps : garanti(campsDe(s, [laBande, laProie], () => true), trajet.route, 'camps de l’attaque');
+}
+
+/** Les camps du combat où tourne l'embuscade de la bande `bande` à la proie `proie` (`campsDeLAttaque`), à l'affût avec elle toute autre bande embusquée où la proie passe et qui en
+ *  ferait la sienne (`proieDe`). Valeur maison. PUR. DSLF 099 l.7-21 ; MyEdO/game#5210 */
+export function campsDeLEmbuscade(s: Jeu & Partial<CatalogueDeLaPartie>, bande: IdDeCompagnie, proie: IdDeCompagnie): CampsDuTour {
+  const { ordres, trajets } = s.tourDeCampagne!;
+  const laProie = garanti(compagnieParId(s, proie), proie, 'proie de l’embuscade');
+  const trajet = garanti(trajets[proie], proie, 'trajet de la proie');
+  return campsDeLAttaque(s, bande, proie, s.compagnies.filter((c) => {
+    const ordre = ordres[c.id];
+    return c.id !== bande && enLice(s, c) && ordre?.verbe === 'embusquer' && passeAuGuet(s, c, ordre, trajet) && proieDe(s, c)(laProie);
+  }));
 }
 
 /** La minute où le trajet de la compagnie `id` au tour de `s` passe le seuil de sa prochaine Étape (`seuilDEtape`) : la

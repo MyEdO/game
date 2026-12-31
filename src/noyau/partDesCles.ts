@@ -70,7 +70,7 @@ export const PART_DES_CLES = {
   bank: 'bande', favors: 'bande', pendingOrders: 'bande', rumeurs: 'bande', meteosDuCiel: 'bande',
   etatDeContagion: 'bande',
   lastUpkeepDay: 'bande', derniereAubeDeLaReserve: 'bande', lastNightDay: 'bande',
-  merchantStocks: 'bande', etalsDuJour: 'bande', recherchesDuMilieu: 'bande', sitesVisites: 'bande', sceneInstances: 'bande', scenesNees: 'bande', fichesDesPnj: 'bande', objetsAuSol: 'bande', worldMap: 'bande',
+  merchantStocks: 'bande', etalsDuJour: 'bande', recherchesDuMilieu: 'bande', marchandagesDesLieux: 'bande', sitesVisites: 'bande', sceneInstances: 'bande', scenesNees: 'bande', fichesDesPnj: 'bande', objetsAuSol: 'bande', worldMap: 'bande',
 
   gameTime: 'monde', prochainId: 'monde', suiteDesBrouillons: 'monde', lignesAuJournal: 'monde', faitsDuTour: 'monde', combatsOuverts: 'monde',
   campaignDoc: 'monde', campaignSceneId: 'monde', contenuDuProjet: 'monde', chapitreDepuis: 'monde', clotureConsommee: 'monde',
@@ -85,7 +85,7 @@ export const PART_DES_CLES = {
   dialogue: 'partie', merchant: 'partie', tavernGames: 'partie', port: 'partie', landMarket: 'partie',
   medic: 'partie', interlude: 'partie', entreDeuxAventures: 'partie', massBattle: 'partie', serieSubie: 'partie', pnjsHeberges: 'partie', critiquesSuspendus: 'partie',
   cargoRaid: 'partie', document: 'partie', previousScene: 'partie', enSceneDepuis: 'partie',
-  travelPlan: 'partie', billetEnMain: 'partie', marchandagesDeBillet: 'partie', travelRecap: 'partie', worldMapOpen: 'partie', cadreDeLaCarte: 'partie',
+  travelPlan: 'partie', travelRecap: 'partie', worldMapOpen: 'partie', cadreDeLaCarte: 'partie',
   expositionsDesLies: 'partie', fateSaveQueue: 'partie', deferredUpkeepQueue: 'partie', dissipationsDHorloge: 'partie', suspendedCascades: 'partie', sequence: 'partie',
   actorAim: 'partie', actorMove: 'partie', actorAoe: 'partie', preemptAiming: 'partie',
   pendingOuverture: 'partie', pendingChapterRecap: 'partie',

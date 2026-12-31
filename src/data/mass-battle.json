@@ -1392,7 +1392,8 @@
                         "skill": {
                           "id": "athletisme"
                         },
-                        "difficulty": "intermediaire"
+                        "difficulty": "intermediaire",
+                        "contexte": "enFlammes"
                       },
                       "reussite": {
                         "kind": "sequence",

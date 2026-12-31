@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { teteDessineePortee, type CombattantProjete } from '../../src/hote/projection';
 import { poserLeDataset } from '../../src/data/datasetDeTest.testkit';
 import type { Id } from '../../src/data/schemas/grammaire/ref';
-import { buste, figurine, hauteurDeLaFigurine, teteDeLaFigurine } from './figures';
+import { buste, DEGRADES_DES_FIGURINES, figurine, hauteurDeLaFigurine, teteDeLaFigurine } from './figures';
 import { dessinDArme, longueurDe, type Arme } from './armes';
 import { deFace, deTroisQuarts, TROIS_QUARTS } from './posture';
 import { assombrir } from './trace';
@@ -168,7 +168,7 @@ describe('figurines depuis l’apparence de l’hôte', () => {
 
     it('s’élève jusqu’au plus haut de sa tête et de ses coiffures dessinées, ou de sa coiffe, et cadre son buste dessus', () => {
       const coiffures = gardeRobe.filter((e) => e.kind === 'coiffure' && e.svg !== undefined);
-      const taille = (id: string) => ({ nain: 1.1, halfling: 1.38, gnome: 1.1 })[id] ?? 0.94;
+      const taille = (id: string) => ({ nain: 1.1, halfling: 1.28, gnome: 1.1 })[id] ?? 0.94;
       for (const { id } of gardeRobe.filter((e) => e.kind === 'tete')) {
         for (const c of [undefined, ...coiffures]) {
           const pion = humain([tete(id), ...(c ? [coiffure(c.id)] : [])]);
@@ -356,7 +356,7 @@ describe('figurines depuis l’apparence de l’hôte', () => {
       'l’allure %s porte au côté l’arme %s la poignée à la hanche, le bout en bas, au-dessus du sol (MyEdO/game#5215)', (allure, id) => {
         for (const point of ['ceinture_g', 'ceinture_d']) {
           const svg = pion(race(allure), [{ cle: { champ: 'apparence', id }, label: 'Arme', point }]);
-          const [, dy = '0', y, pente, k] = /(?:<g transform="translate\(-?[\d.]+,(-?[\d.]+)\)">)?<g transform="translate\(-?[\d.]+,(-?[\d.]+)\) rotate\((-?[\d.]+)\) scale\(-?[\d.]+,-([\d.]+)\)">/.exec(svg)!;
+          const [, dy = '0', y, pente, k] = /(?:<g transform="translate\(-?[\d.]+,(-?[\d.]+)\)">)?<g transform="translate\(-?[\d.]+,(-?[\d.]+)\) rotate\((-?[\d.]+)\) scale\(-?[\d.]+,-([\d.]+)\)" data-rigide="">/.exec(svg)!;
           const poignee = +dy + +y!, bout = poignee + +k! * longueurDe(ARMES_AU_COTE[id]) * Math.cos((+pente! * Math.PI) / 180);
           const { hanche } = SQUELETTE[allure];
           expect(Math.abs(poignee - hanche), 'la poignée à la hanche').toBeLessThan(5);
@@ -396,6 +396,13 @@ describe('figurines depuis l’apparence de l’hôte', () => {
       expect(manche >= 0 && manche < epaule, 'chaque manche sous l’épaulière').toBe(true);
       expect(poings.length > 0 && poings.every((i) => i > epaule), 'chaque poing sur l’épaulière').toBe(true);
       expect(dessus.map((t) => svg.indexOf(t) > epaule), 'l’arme et le bouclier sur l’épaulière').toEqual(dessus.map(() => true));
+    });
+
+    it.each(['rond', 'targe', 'grand', 'pavois'])('un bouclier porté se voit, peint d’une étoffe que la figurine définit : %s (#6425)', (id) => {
+      const [vide, svg] = [[], [tenue(id, 'secondaire')]].map((portees) => figurine({ ...humain([{ cle: { champ: 'tete', id: race('debout') }, label: 'Tête' }, ...portees]), deFace: true }, 'groupe'));
+      expect([vide, svg].map((d) => d!.includes('data-piece="bouclier"')), 'sans lui, puis avec lui').toEqual([false, true]);
+      const definis = new Set([...(DEGRADES_DES_FIGURINES + svg).matchAll(/ id="([^"]+)"/g)].map(([, x]) => x));
+      expect([...svg!.matchAll(/url\(#([^)]+)\)/g)].map(([, x]) => x).filter((x) => !definis.has(x))).toEqual([]);
     });
 
     it.each(ALLURES)('l’allure %s prend la peau de chaque partie au corps de sa race, sous les pièces de cette partie, à la place de sa peau unie', (allure) => {
@@ -667,7 +674,7 @@ describe('les traits et la pose d’un porteur', () => {
   it('campé de face, chaque pièce nomme celle qui la porte et le point où elle tourne ; un pion n’en a aucune', () => {
     const svg = figurine(gens('porteur', [epee], { deFace: true }), 'groupe');
     const pieces = new Map([...svg.matchAll(/data-piece="([^"]+)"(?: data-parent="([^"]+)")? data-pivot="(-?[\d.]+),(-?[\d.]+)"/g)].map(([, nom, parent, x, y]) => [nom, { parent, x: +x, y: +y }]));
-    expect([...pieces.keys()].sort()).toEqual(['arme-droite', 'avant-bras-droite', 'avant-bras-gauche', 'bras-droite', 'bras-gauche', 'buste', 'jambes', 'main-droite', 'main-gauche', 'tete']);
+    expect([...pieces.keys()].sort()).toEqual(['arme-droite', 'avant-bras-droite', 'avant-bras-gauche', 'bras-droite', 'bras-gauche', 'buste', 'jambe-droite', 'jambe-gauche', 'main-droite', 'main-gauche', 'tete']);
     for (const { parent } of pieces.values()) expect(parent === undefined || pieces.has(parent)).toBe(true);
     const [arme, main, coude, epaule] = ['arme-droite', 'main-droite', 'avant-bras-droite', 'bras-droite'].map((nom) => pieces.get(nom)!);
     expect([arme.x, arme.y]).toEqual([main.x, main.y]);

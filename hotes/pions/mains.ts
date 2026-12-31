@@ -28,8 +28,6 @@ export const GRIFFES_REPLIEES = griffes('M3.3,-3.6Q5.2,-3.7 5.8,-2.4Q4.6,-2.7 3.
 
 /** Une main ouverte, au repère de la main, le poignet à gauche et le pouce en haut. */
 export const MAIN_VIDE = {
-  /** Les deux bords de son poignet. */
-  poignet: [[-4.4, -1.8], [-4.4, 1.8]],
   paume: 'M-4.4,-1.8C-2.9,-2 -1.4,-2.8 .3,-2.9L3.7,-2.8C5,-2.7 5.1,-1.4 4.2,-1.3C6,-1.3 6.2,.1 4.9,.2C6,.4 5.7,1.6 4.5,1.6C4.9,1.9 4.6,2.9 3.3,2.9L.2,2.9C-1.4,2.8 -2.9,2 -4.4,1.8Z',
   ombre: 'M-4.4,.9L4.9,.2C6,.4 5.7,1.6 4.5,1.6C4.9,1.9 4.6,2.9 3.3,2.9L.2,2.9C-1.4,2.8 -2.9,2 -4.4,1.8Z',
   plis: 'M4.2,-1.3L1.3,-1.4M4.9,.2L1.2,.1M4.5,1.6L1.4,1.6',

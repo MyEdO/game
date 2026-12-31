@@ -10,7 +10,8 @@ import {
   fichesDePersonnage,
   assoirALaPlace,
   idDuCorps,
-  labelEmplacement,
+  acteursOfferts,
+  memeActeur,
   lightTones,
   lumiereAllumee,
   seatSlotsOf,
@@ -51,7 +52,7 @@ import {
 } from '../../noyau/index';
 import type {
   CampDeLaRencontre,
-  SeatOccupant,
+  ActeurDeScene,
   GesteDEdition,
   PatchDEntite,
   Scene,
@@ -99,7 +100,7 @@ export function inspecteurDEntite(s: SessionDEdition, ent: Scene['entities'][num
     ...(ent.kind === 'prop' ? [...lumiere(ent, s.catalogue), ...places(s, ent), ...identifiantsDesActions(ent)] : []),
     ...(ent.postes?.length ? poste(s, ent, ent.postes[0]) : []),
     ...(ent.postes?.length || ent.vehicule
-      ? equipe(s, ent, EQUIPAGE, ent.crewIds ?? [], (crewIds) => ({ geste: 'entite', patch: { crewIds } }))
+      ? [equipe(s, ent, EQUIPAGE, ent.equipage ?? [], (equipage) => ({ geste: 'entite', patch: { equipage } }))]
       : []),
     ...(ent.kind === 'personnage' ? [...inventaire(s, ent), ...carrieres(s, ent), ...profilDeLEntite(s, ent), ...sorts(s, ent), ...rencontres(s, ent), formulaireDeLaTroupe(), ...elementsDuTirage(s, 'tirage')] : []),
     ...couverture(s, 'entite/couvre', ent.couvre, (couvre) => ({ geste: 'entite', patch: { couvre } })),
@@ -134,41 +135,32 @@ function lumiere(ent: Scene['entities'][number], cat: Catalogue): (Choix | Ligne
 const personnagesHors = (s: SessionDEdition, ent: Scene['entities'][number]) =>
   sceneEditee(s).entities.filter((e) => e.kind === 'personnage' && e.id !== ent.id);
 
-/** Chaque équipe d'une entité : son id, son libellé, et sa consigne sans personnage à y mettre. */
-const EQUIPAGE = { id: 'equipage', libelle: 'ecran.editeur.equipage', aucun: 'ecran.editeur.equipage.aucun' } as const;
-const SERVANTS = { id: 'poste/servants', libelle: 'ecran.editeur.poste.servants', aucun: 'ecran.editeur.poste.servants.aucun' } as const;
+/** Chaque équipe d'une entité : son id et son libellé. */
+const EQUIPAGE = { id: 'equipage', libelle: 'ecran.editeur.equipage' } as const;
+const SERVANTS = { id: 'poste/servants', libelle: 'ecran.editeur.poste.servants' } as const;
 
-/** L'équipe `ids` de l'entité `ent` de la session `s`, `quelle` : chaque personnage de la scène hors d'elle, pressé
- *  s'il en est, qui l'y ajoute à la fin ou l'en retire (`jeu`) ; sans personnage, la consigne d'en poser. */
-function equipe(s: SessionDEdition, ent: Scene['entities'][number], { id, libelle, aucun }: typeof EQUIPAGE | typeof SERVANTS, ids: readonly string[], jeu: (ids: string[]) => GesteDEdition): (Choix | Ligne)[] {
-  const candidats = personnagesHors(s, ent);
-  if (!candidats.length) return [ligne(id, t(aucun))];
-  return [choix(id, t(libelle), candidats.map((c) => {
-    const a = ids.includes(c.id);
-    return boutonDEdition(`${id}/${c.id}`, nomALEcran(s, c), jeu(a ? ids.filter((i) => i !== c.id) : [...ids, c.id]), a);
-  }))];
-}
+/** La clé d'un acteur, sa nature en tête. */
+const cleDeLActeur = (a: ActeurDeScene): string => (a.kind === 'groupe' ? `heros-${a.rang}` : a.entityId.id);
 
-/** Les clés d'un occupant de place, sa nature en tête. */
-const cleDeLOccupant = (o: SeatOccupant): string => (o.kind === 'groupe' ? `heros-${o.rang}` : o.entityId.id);
-
-/** Le rang le plus haut qu'assied une place de `scene`, 0 sans emplacement du groupe assis. */
-const rangLePlusHaut = (scene: Scene): number =>
-  Math.max(0, ...Object.values(scene.seatAssignments ?? {}).flatMap((tenues) => Object.values(tenues).map((o) => (o?.kind === 'groupe' ? o.rang : 0))));
+/** L'équipe `membres` de l'entité `ent` de la session `s` : chaque acteur offert hors d'elle (`acteursOfferts`), pressé s'il
+ *  en est, qui l'y ajoute à la fin ou l'en retire (`jeu`). */
+const equipe = (s: SessionDEdition, ent: Scene['entities'][number], { id, libelle }: typeof EQUIPAGE | typeof SERVANTS, membres: readonly ActeurDeScene[], jeu: (membres: ActeurDeScene[]) => GesteDEdition): Choix =>
+  choix(id, t(libelle), acteursOfferts(personnagesHors(s, ent), membres, (e) => nomALEcran(s, e)).map(({ acteur, nom }) => {
+    const sansLui = membres.filter((m) => !memeActeur(m, acteur));
+    const enEst = sansLui.length < membres.length;
+    return boutonDEdition(`${id}/${cleDeLActeur(acteur)}`, nom, jeu(enEst ? sansLui : [...membres, acteur]), enEst);
+  }));
 
 /** L'assise du décor `ent` de la session `s` : l'ouvrir au jeu ; chacune des places que son type porte, tenue par
- *  personne, par un personnage de la scène ou par un emplacement du groupe, chaque occupant refusé avec sa raison. Les
- *  emplacements offerts vont de « Héros 1 » au rang qui suit le plus haut que la scène assied : le document ne connaît
- *  pas le jeu qui le jouera (#5250). */
+ *  personne, par un personnage de la scène ou par un emplacement du groupe, chaque occupant refusé avec sa raison
+ *  (`acteursOfferts`). */
 function places(s: SessionDEdition, ent: Scene['entities'][number]): (Choix | Bouton)[] {
   const scene = sceneEditee(s);
   const slots = seatSlotsOf(scene, ent.id, s.catalogue);
   if (!slots.length) return [];
   const tenues = scene.seatAssignments?.[ent.id] ?? {};
-  const occupants: { occupant: SeatOccupant; nom: string }[] = [
-    ...scene.entities.filter((e) => e.kind === 'personnage').map((e) => ({ occupant: { kind: 'entite' as const, entityId: { id: e.id } }, nom: nomALEcran(s, e) })),
-    ...Array.from({ length: rangLePlusHaut(scene) + 1 }, (_, i) => ({ occupant: { kind: 'groupe' as const, rang: i + 1 }, nom: labelEmplacement(i + 1) })),
-  ];
+  const assis = Object.values(scene.seatAssignments ?? {}).flatMap((meuble) => Object.values(meuble));
+  const occupants = acteursOfferts(scene.entities.filter((e) => e.kind === 'personnage'), assis, (e) => nomALEcran(s, e));
   return [
     boutonDEdition('assise', t('ecran.editeur.assise'), { geste: 'entite', patch: { assise: !ent.usable?.assise } }, !!ent.usable?.assise),
     ...slots.map(({ slotId }) => {
@@ -176,10 +168,10 @@ function places(s: SessionDEdition, ent: Scene['entities'][number]): (Choix | Bo
       const id = `place/${slotId}`;
       return choix(id, t('ecran.editeur.place', { place: slotId }), [
         boutonDEdition(`${id}/personne`, t('ecran.editeur.place.personne'), { geste: 'place', place: slotId, occupant: null }, !tenant),
-        ...occupants.map(({ occupant, nom }) => {
-          const tient = !!tenant && cleDeLOccupant(tenant) === cleDeLOccupant(occupant);
+        ...occupants.map(({ acteur: occupant, nom }) => {
+          const tient = !!tenant && memeActeur(tenant, occupant);
           const res = tient ? null : assoirALaPlace(scene, ent.id, slotId, occupant, s.catalogue);
-          return boutonDEdition(`${id}/${cleDeLOccupant(occupant)}`, nom, { geste: 'place', place: slotId, occupant }, tient,
+          return boutonDEdition(`${id}/${cleDeLActeur(occupant)}`, nom, { geste: 'place', place: slotId, occupant }, tient,
             res && !res.ok ? t(`ecran.editeur.place.refus.${res.reason}`) : null);
         }),
       ], 'liste');
@@ -190,18 +182,16 @@ function places(s: SessionDEdition, ent: Scene['entities'][number]): (Choix | Bo
 /** Le poste de l'emplacement de siège `ent` de la session `s` : son engin, son arc (omni ou l'un des quatre), ses
  *  servants, et parmi eux le chef de pièce, en tête. */
 function poste(s: SessionDEdition, ent: Scene['entities'][number], p: NonNullable<Scene['entities'][number]['postes']>[number]): (Choix | Ligne)[] {
-  const servants = p.crewIds ?? [];
-  const parId = new Map(sceneEditee(s).entities.map((e) => [e.id, e]));
-  const nom = (id: string) => { const e = parId.get(id); return e ? nomALEcran(s, e) : id; };
+  const servants = p.servants ?? [];
   return [
     choix('poste/engin', t('ecran.editeur.poste.engin'), collectionDuCatalogue('siegeEngines', s.catalogue).map((e) => boutonDEdition(`poste/engin/${e.id}`, libelleDAuteur(e, s.catalogue), { geste: 'poste', patch: { engin: e.id } }, p.engin.id === e.id)), 'liste'),
     choix('poste/arc', t('ecran.editeur.poste.arc'), [
       boutonDEdition('poste/arc/omni', t('ecran.editeur.poste.arc.omni'), { geste: 'poste', patch: { arc: null } }, !p.side),
       ...FIRE_ARCS.map((a) => boutonDEdition(`poste/arc/${a}`, t(`ecran.editeur.poste.arc.${a}`), { geste: 'poste', patch: { arc: a } }, p.side === a)),
     ]),
-    ...equipe(s, ent, SERVANTS, servants, (ids) => ({ geste: 'poste', patch: { servants: ids } })),
-    ...(servants.length ? [choix('poste/chef', t('ecran.editeur.poste.chef'), servants.map((id) =>
-      boutonDEdition(`poste/chef/${id}`, nom(id), { geste: 'poste', patch: { servants: [id, ...servants.filter((i) => i !== id)] } }, servants[0] === id)))] : []),
+    equipe(s, ent, SERVANTS, servants, (equipiers) => ({ geste: 'poste', patch: { servants: equipiers } })),
+    ...(servants.length ? [choix('poste/chef', t('ecran.editeur.poste.chef'), acteursOfferts(personnagesHors(s, ent), servants, (e) => nomALEcran(s, e)).filter(({ acteur }) => servants.some((x) => memeActeur(x, acteur)))
+      .map(({ acteur, nom }) => boutonDEdition(`poste/chef/${cleDeLActeur(acteur)}`, nom, { geste: 'poste', patch: { servants: [acteur, ...servants.filter((x) => !memeActeur(x, acteur))] } }, memeActeur(servants[0], acteur))))] : []),
   ];
 }
 

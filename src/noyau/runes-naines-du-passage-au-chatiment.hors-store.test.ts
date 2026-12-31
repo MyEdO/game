@@ -151,7 +151,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
 
   it('Dissimulation : la pièce ne se vise ni ne se voit avant son tir, ses servants si (l.425)', () => {
     const cas = (...runes: string[]) => {
-      const poste = hydratePoste({ engin: { id: 'baliste' }, crewIds: ['servant'] }, idsDeTest('it'));
+      const poste = { ...hydratePoste({ engin: { id: 'baliste' } }, idsDeTest('it')), crewIds: ['servant'] };
       poste.item.qualities = [...(poste.item.qualities ?? []), ...runes.map((id) => ({ id }))];
       const piece = corps('piece', 8, { camp: 'ennemis', inert: true, postes: [poste] });
       const epee = { ...itemFromTrappingById('epee', idsDeTest)!, equipped: true };

@@ -28,6 +28,7 @@ import * as miscastDef from './schemas/defs/magie/miscast';
 import * as reglesDef from './schemas/defs/regles/regles';
 import * as qualitiesDef from './schemas/defs/objets/qualities';
 import * as etatsDef from './schemas/defs/combat/etats';
+import * as mutationsDef from './schemas/defs/sante/mutations';
 import * as optionsDef from './schemas/defs/regles/reglesOptionnelles';
 import * as psychologyDef from './schemas/defs/sante/psychology';
 import * as skillsDef from './schemas/defs/personnages/skills';
@@ -49,7 +50,7 @@ import * as speciesDef from './schemas/defs/personnages/species';
 import * as sizesDef from './schemas/defs/creatures/sizes';
 import * as carrieresAleatoiresDef from './schemas/defs/personnages/carrieres-aleatoires';
 import { entreeEffective } from '../engine/variantes';
-import { characteristics, skills, traits, etats } from './index';
+import { books, characteristics, skills, traits, etats } from './index';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { violationsDesLivres, violationsDuLecteur } from '../../scripts/source/porteDuSource.mjs';
@@ -100,6 +101,7 @@ const SHAPE_BY_FILE = new Map<string, string[]>([
   [characteristicsDef.file, [...characteristicsDef.cles]],
   [maladiesDef.file, [...maladiesDef.cles]],
   [symptomsDef.file, [...symptomsDef.cles]],
+  [mutationsDef.file, [...mutationsDef.cles]],
   [drunkennessDef.file, [...drunkennessDef.cles]],
   [oupsDef.file, [...oupsDef.cles]],
   [domainsDef.file, [...domainsDef.cles]],
@@ -172,7 +174,7 @@ describe('règle 5 PAR VARIANTE — `variants[i].desc` verbatim dans `variants[i
 });
 
 // ── Conflit de variantes : deux gardes simultanément vraies sur la MÊME entrée (#564, #1816) ─────
-type When = { coeur?: string; blessures?: string; rule?: string; equals?: unknown };
+type When = { coeur?: string; blessures?: string; rule?: string; equals?: unknown; sauf?: string };
 
 /** Le cœur sous lequel chaque règle optionnelle est offerte (`coeur` de `reglesOptionnelles.json`) ; sans cœur, elle
  *  l'est sous tous. */
@@ -185,6 +187,7 @@ const COEUR_DE_LA_REGLE: ReadonlyMap<string, string | undefined> = new Map(
  *  (elles ne contraignent pas la même règle à deux valeurs différentes, `equals` défaut `true`). */
 function coActivable(a: When, b: When, coeurDe: ReadonlyMap<string, string | undefined> = COEUR_DE_LA_REGLE): boolean {
   if (a.blessures !== undefined && b.blessures !== undefined && a.blessures !== b.blessures) return false;
+  if ([[a, b], [b, a]].some(([x, y]) => x.sauf !== undefined && x.sauf === y.rule && (y.equals ?? true) === true)) return false;
   if (a.rule !== undefined && a.rule === b.rule && (a.equals ?? true) !== (b.equals ?? true)) return false;
   const coeurs = [a.coeur, b.coeur, ...[a.rule, b.rule].map((r) => (r === undefined ? undefined : coeurDe.get(r)))];
   return new Set(coeurs.filter((c) => c !== undefined)).size <= 1;
@@ -226,6 +229,11 @@ describe('garde-fou « deux variantes jamais actives ensemble » (#564, #1816)',
 
   it('MORSURE — deux variantes sur des règles DIFFÉRENTES (toutes deux activables) → rouge', () => {
     expect(conflits([{ rule: 'r' }, { rule: 's' }])).toEqual([{ key: 'fixture', gardes: [{ rule: 'r' }, { rule: 's' }] }]);
+  });
+
+  it('une variante que `sauf` ferme sous la règle de l’autre ne s’ouvre pas avec elle', () => {
+    expect(conflits([{ rule: 'r' }, { rule: 's', sauf: 'r' }])).toEqual([]);
+    expect(conflits([{ rule: 'r', equals: 'x' }, { rule: 's', sauf: 'r' }])).toHaveLength(1);
   });
 
   it('MORSURE — deux variantes sur la MÊME règle à la MÊME valeur → rouge (la seconde est morte)', () => {
@@ -337,6 +345,7 @@ const RESOLVED_BY_FILE = new Map<string, readonly string[]>([
   [characteristicsDef.file, characteristicsDef.VARIANT_RESOLVED_FIELDS],
   [maladiesDef.file, maladiesDef.VARIANT_RESOLVED_FIELDS],
   [symptomsDef.file, symptomsDef.VARIANT_RESOLVED_FIELDS],
+  [mutationsDef.file, mutationsDef.VARIANT_RESOLVED_FIELDS],
   [drunkennessDef.file, drunkennessDef.VARIANT_RESOLVED_FIELDS],
   [oupsDef.file, oupsDef.VARIANT_RESOLVED_FIELDS],
   [domainsDef.file, domainsDef.VARIANT_RESOLVED_FIELDS],
@@ -476,8 +485,12 @@ function proseOf(node: unknown): string {
   return out;
 }
 
-/** Entrées dont une variante republie `desc` en laissant des `effects` périmés (cf. critère ci-dessus). Une variante du cœur
- *  5e porte la prose anglaise du CRB : les jetons, lus aux labels français, ne la comparent pas. */
+/** La variante `v` se lit-elle dans un livre en anglais (`books.langue`) ? */
+const enVO = (v: Record<string, unknown>): boolean =>
+  books.find((b) => b.id === (v.source as { book?: string } | undefined)?.book)?.langue === 'VO';
+
+/** Entrées dont une variante republie `desc` en laissant des `effects` périmés (cf. critère ci-dessus). Une variante
+ *  d'un livre en VO (`enVO`) porte sa prose anglaise : les jetons, lus aux labels français, ne la comparent pas. */
 function staleFlowVariants(data: unknown): { id: string; tokens: string[] }[] {
   const out: { id: string; tokens: string[] }[] = [];
   for (const entry of (Array.isArray(data) ? data : []) as Record<string, unknown>[]) {
@@ -486,7 +499,7 @@ function staleFlowVariants(data: unknown): { id: string; tokens: string[] }[] {
     if (typeof anchorDesc !== 'string' || !anchorFlow || !Array.isArray(entry.variants)) continue;
     const families = new Set([...mechanicalTokens(proseOf(anchorFlow))].map((t) => t.split(':')[0]));
     for (const v of entry.variants as Record<string, unknown>[]) {
-      if (typeof v.desc !== 'string' || MECHANICAL_FLOW_FIELD in v || (v.when as { coeur?: string } | undefined)?.coeur === '5e') continue;
+      if (typeof v.desc !== 'string' || MECHANICAL_FLOW_FIELD in v || enVO(v)) continue;
       const anchor = mechanicalTokens(anchorDesc);
       const variant = mechanicalTokens(v.desc);
       const drift = [...new Set([...anchor, ...variant])].filter((t) => anchor.has(t) !== variant.has(t));

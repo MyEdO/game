@@ -70,6 +70,14 @@ it('le barrage du fleuve montre le risque et transmet le choix au bon obstacle',
   expect(jeux(carton)).toEqual(barrage.map((b) => b.jeu));
 });
 
+it('l’événement du jour rend le gras de son texte, au récit comme au carton', () => {
+  const z = zones([]), evenement = [{ ...ligne('evenement/0', 'Calme'), evenement: { titre: 'Calme', de: null } }, ligne('evenement/0/texte', '**Calme.** Rien ne se passe.')];
+  const page = montrer({ ...z, 'fenetre.corps': [...z['fenetre.corps'], ...evenement] });
+  expect(page.querySelector('#recit b')?.textContent).toBe('Calme.');
+  const carton = montrer({ ...z, 'fenetre.corps': [...z['fenetre.corps'], ...evenement], 'groupe.heros': [soldat(jet(), lancer)] });
+  expect(carton.querySelector('#evenement b')?.textContent).toBe('Calme.');
+});
+
 it.each(['fleuve', 'air'] as const)('la voie %s se dit à la page, et le temps de la journée se lit au récit', (voie) => {
   const z = zones(['ciel-jour', 'relief-collines-ombre'], voie);
   const page = montrer({ ...z, 'fenetre.corps': [...z['fenetre.corps'], ligne(`${voie}/vent`, 'Vent de côté'), entite('bord/navire', 'Appareil', [])] });
@@ -156,6 +164,19 @@ it('chaque rangée qui choisit son Test porte le nom de son testeur', () => {
   const bande = page.querySelector('#jet #verdict.tests')!;
   for (const dit of ['Soldat · Test tenté', 'Garde · Test tenté']) expect(bande.textContent).toContain(dit);
   expect(jeux(page).filter((j) => j !== null && 'type' in j && j.type === 'jetRegler')).toHaveLength(4);
+});
+
+it('chaque testeur de la bande garde ses gestes : ceux du Test en cours en plaques, ceux des autres repliés à leur nom', () => {
+  const quatre = (qui: string) => ['Relancer', 'Ajouter un DR', 'Réussir à coup sûr', 'Pactiser'].map((nom, k) =>
+    bouton(`jetGeste${k}@cascadeEnBande/${qui}`, nom, { type: 'jetRelancer', args: ['cascadeEnBande', qui, String(k)] }));
+  const bande = ['wanda', 'harbull', 'werner'], page = document.createElement('main');
+  page.innerHTML = epreuveDuGroupe({
+    'fenetre.corps': bande.map((qui, k) => jet({ id: `rangee/${k}`, qui, combattant: qui })), 'fenetre.gestes': [partir, ...bande.flatMap(quatre)],
+  }, dessins);
+  expect(page.querySelectorAll('#suites [data-place^="fenetre/plaque-"]'), 'les quatre gestes de Wanda et la suite').toHaveLength(5);
+  const replies = page.querySelector('.menu-de-gestes')!.textContent!;
+  expect(bande.filter((qui) => replies.includes(qui))).toEqual(['harbull', 'werner']);
+  expect(jeux(page), 'aucun geste perdu').toEqual(expect.arrayContaining([partir, ...bande.flatMap(quatre)].map((g) => g.jeu)));
 });
 
 it('projette trois cours distinctes à l’arrivée et ne propose que les gestes ouverts par le récit', () => {

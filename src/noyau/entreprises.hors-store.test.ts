@@ -725,7 +725,7 @@ describe('les Sources de revenu d’une Entreprise (ADE3 06 l.40, l.46 ; ADE3 09
     const g = banc.getState;
     travailler(banc);
     expect(g().journal.slice(-2).map((e) => (e.sorte === 'jet' && 'teste' in e.camp.sujet ? e.camp.sujet.teste : e.sorte === 'fait' ? e.fait : e))).toEqual([
-      { skill: { id: 'intimidation' } }, { genre: 'argent', cible: MENEUR, camp: 'groupe', valeur: 480 },
+      { skill: { id: 'intimidation' } }, { genre: 'argent', cible: MENEUR, camp: 'neutre', valeur: 480 },
     ]);
   });
 

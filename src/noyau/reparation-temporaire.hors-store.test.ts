@@ -1,3 +1,4 @@
+import { carteDeMer } from './carteDeMer.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
@@ -86,27 +87,18 @@ const degatsDeLaReparation = (coque: Combatant, n: number, camp: Camp = 'groupe'
 }];
 
 describe('mer — réparation temporaire de l’Entretien du soir (MDG 69 l.15, MDG 73 l.65)', () => {
-  const seaMap: WorldMap = {
-    id: 'm', label: 'Mer des Griffes',
-    places: [
-      { id: lieuDeTest('A'), label: 'Salzenmund', pos: { x: 0, y: 0 }, scene: { id: 'port-a' } },
-      { id: lieuDeTest('B'), label: 'Erengrad', pos: { x: 10, y: 0 }, scene: { id: 'port-b' } },
-    ],
-    routes: [{ id: 'r1', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], voie: { id: 'maritime' }, seaHeading: 'est' }],
-  };
-
   beforeEach(() => {
     seedBattleRng(1);
     set({
       party: tousLesHerosDeScenario(idsDeTest).slice(0, 3),
       scene: { ...emptyScene('port-a', 2, 2), label: 'Port', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
-      battle: null, worldMap: seaMap, ...avecLaPosition(get(), { lieu: lieuDeTest('A') }), travelPlan: null, travelRecap: null, pendingRest: null, pendingCascade: null,
+      battle: null, worldMap: carteDeMer, ...avecLaPosition(get(), { lieu: lieuDeTest('A') }), travelPlan: null, travelRecap: null, pendingRest: null, pendingCascade: null,
       suspendedCascades: [], gameTime: 8 * 60, lastUpkeepDay: 0, journal: [],
       vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), wounds: { current: 30, max: 50 } },
     } as never);
   });
 
-  const prendreLaMer = () => set({ travelPlan: planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])! });
+  const prendreLaMer = () => set({ travelPlan: planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0])! });
   /** Le reste de la journée que la Progression insère. */
   const journee = (): readonly BuiltCascadeStep[] => appliquer(etapeJouee('equipage-progression', { result: { roll: 10, target: 60, sl: drFixe(2), success: verdictFixe(true) } }))?.insert ?? [];
   const testsDeReparation = (steps: readonly BuiltCascadeStep[]) => steps.filter((s) => s.kind === 'mer-reparation-temporaire');
@@ -229,7 +221,6 @@ describe('combat naval — la Manœuvre du navire réparé est suivie du Test d�
   const ship = (): Combatant =>
     combattantDeTest({ id: 'ship', label: 'Barge', camp: 'neutre', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', crewIds: ['helm'], pos: { x: 5, y: 5 }, conditions: [], weapons: [], wounds: blessuresDeBase(40, 30) });
   const coqueDuCombat = () => get().battle!.combatants.find((c) => c.id === 'ship')!;
-
 
   /** Le combat du navire de campagne, réparé ou non, en mer ou, `fluvial`, pendant une descente du Reik. */
   function poser(reparationTemporaire: boolean, fluvial = false): void {
@@ -438,7 +429,6 @@ describe('fleuve — réparation temporaire d’une coque percée (MSRC 30 l.11-
     expect(testsDeReparation(journee())).toHaveLength(1);
   });
 });
-
 
 it('la cale sèche applique le tarif, les Blessures et les heures du catalogue de la descente', () => {
   const origine = get().catalogue;

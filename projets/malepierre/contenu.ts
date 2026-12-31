@@ -64,7 +64,7 @@ const AUGURE: Recrue = {
 /** Le Capitaine d'une bande, de la carrière `carriere` sous le plan `plan`, à sa tête, et le prix `gold` de son armure
  *  (`trappings.json`). Valeurs d'adaptation MyEdO/game#5215 */
 const capitaine = (carriere: 'soldat' | 'repurgateur', plan: 'capitaine-mercenaire' | 'capitaine-repurgateur', gold: number): Recrue =>
-  ({ carriere, plan, chef: true, budget: { px: 0, argent: { gold, silver: 0, brass: 0 } } });
+  ({ carriere, plan, chef: true, budget: { px: 0, argent: { gold, silver: 0, brass: 0 } }, apparence: { tenue: `habit-de-${plan}` } });
 
 /** L'espèce des recrues que les camps et les quartiers offrent à toute bande, hors le Petit Moot. Valeur d'adaptation
  *  MyEdO/game#5215 */
@@ -246,15 +246,15 @@ const SCENARIOS: Scenario[] = [
   {
     id: 'percee', label: 'Percée', situations: ['tenu'], poids: 1, fin: { genre: 'bords', pour: 'attaquant', nombre: 2 },
     annonce: {
-      attaque: 'Amenez des vôtres au bord opposé, marqué au sol : il en faut {nombre}.',
+      attaque: 'Amenez des vôtres au bord de l’adversaire, marqué au sol : il en faut {nombre}.',
       defense: 'Empêchez l’adversaire d’amener des siens à votre bord, marqué au sol : il lui en faut {nombre}.',
     },
   },
   {
     id: 'combat-de-rue', label: 'Combat de rue', situations: ['chemin'], poids: 1, fin: { genre: 'bords', pour: 'tous', nombre: 2 },
     annonce: {
-      attaque: 'Amenez des vôtres au bord opposé avant que l’adversaire n’atteigne le vôtre : il vous en faut {nombre}.',
-      defense: 'Amenez des vôtres au bord opposé avant que l’adversaire n’atteigne le vôtre : il vous en faut {nombre}.',
+      attaque: 'Soyez les premiers à amener des vôtres au bord opposé au vôtre : il vous en faut {nombre}.',
+      defense: 'Soyez les premiers à amener des vôtres au bord opposé au vôtre : il vous en faut {nombre}.',
     },
   },
   {

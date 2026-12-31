@@ -17,8 +17,7 @@
       "max": 35,
       "id": "ebrechee",
       "label": "Ébréchée",
-      "blessures": 0,
-      "trivial": true,
+      "blessures": "triviale",
       "victimes": [
         {
           "places": [
@@ -236,8 +235,7 @@
       "max": null,
       "id": "effondrement",
       "label": "Effondrement",
-      "blessures": null,
-      "destroyed": true,
+      "blessures": "detruite",
       "victimes": [
         {
           "places": [

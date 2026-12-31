@@ -21,11 +21,14 @@ import {
   raisonVerrouEtat,
 } from '../engine/conditions';
 import { isPersistentCondition } from '../engine/persistence';
+import { reserveSansBorne } from '../engine/magic';
+import { reserveGardeeParTest } from '../engine/politiqueDIncantation';
 import { suffocationAuRound } from '../engine/suffocation';
 import { escaladeEnCours } from '../engine/trauma';
 import { regimeDesBlessures } from '../engine/regimeDesBlessures';
 import { testDePerteDeSang } from './combat/turnHooks';
 import { etapeDAgonie, finDuRoundDAgonie } from './combat/agonie';
+import { passerUnRoundSurLaReserve, sansInterruption } from './combat/focalisation';
 import { etapeDeLiberation } from './combat/recover';
 import { refusHorsDEtatDAgir } from './refusDuTour';
 import {
@@ -92,6 +95,8 @@ interface EntretienDuPorteur {
   effetsRestants?: EffetDEtatEnFinDeRound[];
   /** Les zones posées dont ce Round a déjà joué l'effet sur lui. LDB 48 l.745 */
   zonesJouees?: number;
+  /** Le Round a passé sur sa réserve de Focalisation (`passerUnRoundSurLaReserve`). CRB 070 l.59 */
+  reserveTraitee?: true;
 }
 
 /** Un porteur des Rounds écoulés : un héros du groupe ou de la réserve soumise à l'entretien, la coque du trajet, ou la fiche
@@ -171,12 +176,16 @@ function porteUneDureeEnRounds(c: Combatant): boolean {
     || c.focus?.roundsLeft != null;
 }
 
-/** `c` vit-il les Rounds jusqu'à la minute `fin` : un effet gelé, à ops récurrentes, ou à Durée d'horloge « + » échue d'ici
+/** `c` vit-il les Rounds jusqu'à la minute `fin` : une réserve de Focalisation (`laReservePasse`), un effet gelé, à ops récurrentes, ou à Durée d'horloge « + » échue d'ici
  *  `fin`, ou une durée en Rounds. LDB 47 l.309 */
 function faitPasserUnRound(c: Combatant, fin: number, cat: Catalogue): boolean {
-  return (c.activeEffects ?? []).some((e) => e.awaitingExtension || e.opsPerRound != null || (echuAHorloge(fin)(e) && spellDurationPlusSource(e, cat)))
+  return laReservePasse(c, cat) || (c.activeEffects ?? []).some((e) => e.awaitingExtension || e.opsPerRound != null || (echuAHorloge(fin)(e) && spellDurationPlusSource(e, cat)))
     || porteUneDureeEnRounds(c) || escaladeHorsCombat(c);
 }
+
+/** Le Round hors combat passe-t-il sur la réserve de Focalisation de `c` (`passerUnRoundSurLaReserve`) ? HEPG 46 l.71 ; VDM 10 l.139-141 ; CRB 070 l.59 */
+const laReservePasse = (c: Combatant, cat: Catalogue): boolean => 
+  !tempsSuspendu(c) && reserveSansBorne(c, cat) && (reserveGardeeParTest(cat) || !sansInterruption(c, cat));
 
 /** CRB 038 l.144. Le changement de scène ne vaut pas Aide médicale. */
 function escaladeHorsCombat(c: Combatant): boolean {
@@ -414,6 +423,13 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
         direLEntretien(get, set, c, jouerLaPriseDeZone(get, set, prises[jouees]).map((e) => e.entree));
         if (comptePorteursDeSuite(get()) > avant)
           return rendreLaMain(get, set, mutes, enCours({ index, entretien: { avecAgonie, effetsRestants: [], perteDeSangTraitee: true, escaladeTraitee: true, agonieTraitee: true, zonesJouees: jouees + 1 } }));
+      }
+      if (!entretien.reserveTraitee && !c.dead && !attendSonDestin(get(), c) && laReservePasse(c, get().catalogue)) {
+        const avant = comptePorteursDeSuite(get());
+        passerUnRoundSurLaReserve(get, set, c);
+        direLEntretien(get, set, c, []);
+        if (comptePorteursDeSuite(get()) > avant)
+          return rendreLaMain(get, set, mutes, enCours({ index, entretien: { avecAgonie, effetsRestants: [], perteDeSangTraitee: true, escaladeTraitee: true, agonieTraitee: true, zonesJouees: prises.length, reserveTraitee: true } }));
       }
       const avantLesOffres = comptePorteursDeSuite(get());
       direLEntretien(get, set, c, offrirLesProlongations(get, set, c, pendingPlusExtensions(c).filter((o) => prolongationDue(o, instant))));

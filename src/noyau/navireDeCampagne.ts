@@ -15,7 +15,7 @@ import { ecrireLePorteur, rencontreEngagee } from './monde/combatants';
 import { refusAQuai } from './portFlow';
 import { refusDAcces, refusDeDetention } from './possessionsFlow';
 import { refuserGeste } from './refusVisible';
-import { nombreDInscrits } from './shipCrew';
+import { nombreDInscrits } from './registresDuBord';
 import { quaiDuGroupe } from './worldMap';
 
 type Partie = Jeu & Partial<CatalogueDeLaPartie>;

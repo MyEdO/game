@@ -17,7 +17,7 @@ import { journaliser } from './combatLog';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { PlayerText } from '../i18n/playerText';
 import { objetsPoses, sourcesDesAuras } from './monde/auras';
-import { meneurDuMonde } from './monde/combatants';
+import { acteursEnJeu, meneurDuMonde, surLeTerrain } from './monde/combatants';
 import type { Pt } from './monde/path';
 import { objetsAutour } from './revelation';
 import { caseDuRegard } from './visionState';
@@ -36,7 +36,7 @@ interface Chercheuse { rune: PlayerText; matiere: MetalOuGemme; metres: number; 
 /** Les runes chercheuses en jeu dans l'état `s` : portées au combat ou dans le groupe, ou posées, pour le meneur. */
 function chercheusesDe(s: Etat): Chercheuse[] {
   const cat = s.catalogue, meneur = meneurDuMonde(s);
-  return sourcesDesAuras(s.battle?.combatants ?? s.party, objetsPoses(s.scene, s.objetsAuSol, cat), cat).flatMap(({ de, porteur: sien, auras, objets }) => {
+  return sourcesDesAuras(surLeTerrain(s), objetsPoses(s.scene, s.objetsAuSol, cat), cat).flatMap(({ de, porteur: sien, auras, objets }) => {
     const porteur = sien ?? meneur, centre = sien && de === sien ? caseDuRegard(s, sien) : de.pos;
     return !porteur || !centre ? [] : [...auras, ...objets.flat()].flatMap(({ aura, src, rangeM }) => aura.passive.flatMap((op) => (op.op === 'sentinelle' && op.metalOuGemme && src
       ? [{ rune: libelleDeLaCible(src, cat), matiere: metalOuGemmeSchema.parse(op.metalOuGemme), metres: rangeM, centre, porteur }] : [])));
@@ -48,7 +48,7 @@ function trouveesPar(s: Etat, { matiere, metres, centre, porteur }: Chercheuse):
   const { scene, catalogue: cat } = s;
   if (!scene) return [];
   const contient = (o: Parameters<typeof metauxEtGemmesDe>[0]): boolean => metauxEtGemmesDe(o, cat).includes(matiere);
-  const duCamp = new Set((s.battle?.combatants ?? s.party).flatMap((c) => (campOf(c) === campOf(porteur) ? possessionsDe(c).map((o) => o.uid) : [])));
+  const duCamp = new Set(acteursEnJeu(s).flatMap((c) => (campOf(c) === campOf(porteur) ? possessionsDe(c).map((o) => o.uid) : [])));
   const objets = objetsAutour(s, porteur, metres, (c) => possessionsDe(c).filter((o) => !duCamp.has(o.uid) && contient(o)).map(({ uid, label }) => ({ uid, label: dataLabel(label) })), centre);
   const montres = new Set(objetsPoses(scene, {}, cat).flatMap(({ objet }) => (contient(objet) ? [objet.uid] : [])));
   const echelle = echelleDe(scene);

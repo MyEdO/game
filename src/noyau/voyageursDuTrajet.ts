@@ -4,7 +4,8 @@
  * par eux, et leur nom au `meta` d'une étape de la chaîne d'Étape. EDOC 048 l.9 ; Lustria 83 l.9
  */
 import { degreDuCiel, refDuDegre } from '../engine/ciel';
-import { abriTrouve, activitesDeVoyage, stageAssignmentFromRoles } from '../engine/activities';
+import { activitesDeVoyage, abriTrouve, aggregateActivityOutcomes, stageAssignmentFromRoles } from '../engine/postesDEtape';
+import type { TravelActivityResult } from '../engine/activities';
 import { catalogueDu } from '../engine/catalogueDu';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { terrainDuMilieu } from '../engine/milieux';
@@ -15,8 +16,15 @@ import type { PassiveMod } from '../engine/ops/passifs';
 import { aCourtDeVivres, etapesAssurees } from '../engine/provisions';
 import { abriterDeLExposition, fixerLEcheanceDExposition } from '../engine/exposure';
 import { type Weather } from '../engine/travelStages';
-import type { Combatant, ContexteDeTest, ReverseQuery } from '../engine/types';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { Combatant, ContexteDeTest, Difficulty, ReverseQuery } from '../engine/types';
+import {
+  collectionDuCatalogue,
+  entreeDe,
+  type Catalogue,
+  regle,
+  type EntreeDuDataset,
+} from '../data/schemas/catalogue/catalogue';
+import { memoParIdentite } from '../lib/memoParIdentite';
 import { garanti } from '../lib/garanti';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { vaSurLeFleuve } from '../engine/coque';
@@ -24,13 +32,21 @@ import { bateauDeLaCompagnie, passifsDuBateau, passifsDuModele } from './bateauD
 import { compagnieDeLaPlace, compagnieDeLaPossession, effectifDesVoyageurs, placeDuHeros, type VoyageursDuTrajet } from './compagnies';
 import { testConcerneLaCible } from './cibleDesignee';
 import { cleDeMaladieDeVoyage } from './expositionAMaladie';
-import { ouEnChemin, terrainDuSite } from './milieuxDeLaCarte';
-import { etapeResumee, profilDeVoyageDeLaRoute, profilDeVoyageIci, routeEnMer, type MapRoute } from './worldMap';
+import { dureeEnEtapes, ouEnChemin, terrainDuSite } from './milieuxDeLaCarte';
+import {
+  etapeResumee,
+  profilDeVoyageDeLaRoute,
+  profilDeVoyageIci,
+  routeEnMer,
+  type MapRoute,
+  type WorldMap,
+} from './worldMap';
 import { betesHorsRencontre } from './monde/combatants';
 import type { EtatDeJeu, Jeu, EtatObserve } from './etat';
 import type { IdDeCompagnie } from './designations';
 import type { TrajetDuTour } from './tourDeCampagne/etat';
-import type { Get, PatchDeFlux, Set } from './flowTypes';
+import type { PatchDeFlux, Set } from './flowTypes';
+import type { DevisDeTrajet } from './travelFlow';
 import type { CascadeStepMeta } from './pendings/etape';
 
 /** Ceux qui marchent du trajet des `voyageurs` : le groupe (`party`), ou les membres debout de l'effectif des voyageurs
@@ -40,7 +56,7 @@ export const marcheursDe = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: Vo
 
 /** L'état des Étapes d'un trajet, porté par `travelPlan` hors tour et par son `TrajetDuTour` au tour. EDOC 048 l.9, EDOC 052 l.43 ;
  *  EDOC 055 l.13 */
-export type EtatDEtape = Pick<NonNullable<Jeu['travelPlan']>, 'etapes' | 'etapesOuvertes' | 'postes' | 'stage' | 'extendedProgress' | 'diseasesAtStart' | 'vivresGates' | 'etapeDesBetes' | 'montureEnFuite'>;
+export type EtatDEtape = Pick<NonNullable<Jeu['travelPlan']>, 'etapes' | 'etapesOuvertes' | 'postes' | 'stage' | 'etapesDeMarche' | 'evenementDu' | 'extendedProgress' | 'moindreDR' | 'auteurs' | 'diseasesAtStart' | 'vivresGates' | 'etapeDesBetes' | 'montureEnFuite'>;
 
 /** Le trajet d'Étapes des voyageurs : l'état de ses Étapes, sa route (`routeId`), prise à travers champs ou non (`contourne`), et
  *  sa longueur (`km`), celles du plan hors tour, dérivées de la route du `TrajetDuTour` au tour. */
@@ -54,11 +70,38 @@ export function trajetDEtape(s: Pick<EtatObserve, 'travelPlan' | 'tourDeCampagne
   return tr && route ? { ...tr, routeId: tr.route, km: route.km } : undefined;
 }
 
+/** La Difficulté du Test de récupération de qui dort dehors, après les issues `results` de l'Étape : celle d'une Activité qui
+ *  la donne (`ActivityDef.recuperationAuCamp`), hors d'un camp reposant. PUR. DSLF 119 l.33 */
+export const recuperationAuCamp = (results: TravelActivityResult[], cat: Catalogue): Difficulty | undefined =>
+  (aggregateActivityOutcomes(results).gates.includes('campReposant')
+    ? undefined : collectionDuCatalogue('activities', cat).find((a) => a.recuperationAuCamp)?.recuperationAuCamp);
+
 /** Les voyageurs dont est le héros `heroId` : hors tour, le groupe ; au tour de campagne, la compagnie de sa place
  *  (`compagnieDeLaPlace`). MyEdO/game#7127 */
 export function voyageursDuHeros(s: Pick<EtatObserve, 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'tourDeCampagne'>, heroId: string): VoyageursDuTrajet {
   const place = s.tourDeCampagne ? placeDuHeros(s, heroId) : undefined;
   return place ? { compagnie: compagnieDeLaPlace(s, place) } : 'groupe';
+}
+
+/** Ce que le profil de voyage de la route `route` joue hors des routes (`enPleineNature`), prise à travers champs ou non
+ *  (`contourne`), sous la règle optionnelle `voyage-en-pleine-nature` ; `undefined` sur une route tracée. PUR. DSLF 108 l.11 */
+export function enPleineNature(carte: WorldMap | null | undefined, route: string, contourne: boolean | undefined, cat: Catalogue): EntreeDuDataset<'profilsDeVoyage'>['enPleineNature'] {
+  if (!regle('voyage-en-pleine-nature', cat) || !(contourne || carte?.routes.find((r) => r.id === route)?.horsPiste)) return undefined;
+  return profilDeVoyageDeLaRoute(carte, route, cat).enPleineNature;
+}
+
+/** Le profil de voyage `profil` hors des routes : ses Activités (`enPleineNature`), sans le Test au départ, ni la rencontre de
+ *  l'Étape, que remplace le dé du jour (`deEnPleineNature`). DSLF 113 l.5 */
+const profilHorsDesRoutes = memoParIdentite((profil: EntreeDuDataset<'profilsDeVoyage'>): EntreeDuDataset<'profilsDeVoyage'> => {
+  const activites = profil.enPleineNature?.activites;
+  return { ...profil, orientation: undefined, cadence: undefined, tablesDEtape: undefined, ...(activites ? { activites: activites.route } : {}) };
+});
+
+/** Le profil de voyage d'un trajet sur la route `route`, prise à travers champs ou non (`contourne`) : celui de la route, ou ce
+ *  qu'il joue hors des routes (`enPleineNature`, `profilHorsDesRoutes`). PUR. DSLF 108 l.5 ; DSLF 118 l.23 */
+export function profilDuTrajet(carte: WorldMap | null | undefined, route: string, contourne: boolean | undefined, cat: Catalogue): EntreeDuDataset<'profilsDeVoyage'> {
+  const profil = profilDeVoyageDeLaRoute(carte, route, cat);
+  return enPleineNature(carte, route, contourne, cat) ? profilHorsDesRoutes(profil) : profil;
 }
 
 /** Les compagnons de route du héros `heroId`, lui compris (`voyageursDuHeros`) ; aucun à qui n'en est pas. */
@@ -90,8 +133,8 @@ export const requeteDuTesteur = (s: EtatDeJeu & Partial<CatalogueDeLaPartie>, he
 /** Les passifs que leur voyage projette sur chaque voyageur, par id : ceux du profil de voyage de sa route du départ à
  *  l'arrivée, ou du lieu à explorer où il se tient (`profilDeVoyageIci`), ceux du temps de l'Étape ouverte jusqu'à la
  *  suivante, ceux du terrain hors des routes (`terrainDuSite`, `ouEnChemin`), et ceux du bateau qu'il mène (`passifsDuBateau`) ou qui le passe
- *  (`passifsDuModele`), le groupe et chaque compagnie au tour. LSS 35 l.55 ; LSS 36 l.9 ; Lustria 83 l.66, l.140-142 */
-export function passifsDuVoyage(s: EtatObserve & Partial<CatalogueDeLaPartie>): Map<string, PassiveMod[]> {
+ *  (`passifsDuModele`), le groupe et chaque compagnie au tour ; une copie à chaque lecture. LSS 35 l.55 ; LSS 36 l.9 ; Lustria 83 l.66, l.140-142 */
+export function passifsDuVoyage(s: EtatObserve & Partial<CatalogueDeLaPartie>): Pick<ReadonlyMap<string, PassiveMod[]>, 'get'> {
   const cat = catalogueDu(s);
   const parHeros = new Map<string, PassiveMod[]>();
   const suivis: VoyageursDuTrajet[] = s.tourDeCampagne ? s.compagnies.map(({ id }) => ({ compagnie: id })) : ['groupe'];
@@ -109,7 +152,7 @@ export function passifsDuVoyage(s: EtatObserve & Partial<CatalogueDeLaPartie>): 
     ];
     if (passifs.length) for (const h of effectifDesVoyageurs(s, voyageurs)) parHeros.set(h.id, passifs);
   }
-  return parHeros;
+  return { get: (id) => structuredClone(parHeros.get(id)) };
 }
 
 /** Le patch qui passe l'état des Étapes des `voyageurs` par `changer`, sur `travelPlan` ou sur leur `TrajetDuTour`. */
@@ -169,28 +212,32 @@ export function rebrousse({ piste: _perdue, ...tr }: TrajetDuTour, m: number): T
   return { ...tr, depuis: tr.vers, vers: tr.depuis, arrivee: tr.depart + minuteDeMarche(2 * w, tr.H), aConfronterDepuis: m };
 }
 
-/** Le trajet des `voyageurs` dure-t-il ce que durent ses Étapes, leur nombre changé en route : au tour de campagne, ou sous
- *  un profil de voyage qui donne sa durée à l'Étape (`joursParEtape`). LSS 34 l.7 */
+/** Le trajet des `voyageurs` dure-t-il ce que durent ses Étapes, leur nombre changé en route : au tour de campagne, là où une
+ *  Étape est une marche (`etapesDeMarche`), ou sous un profil de voyage qui donne sa durée à l'Étape (`joursParEtape`).
+ *  LSS 34 l.7 ; DSLF 108 l.5 */
 export const dureParSesEtapes = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet): boolean =>
-  voyageurs !== 'groupe' || (!!s.travelPlan && profilDeVoyageDeLaRoute(s.worldMap, s.travelPlan.routeId, catalogueDu(s)).joursParEtape !== undefined);
+  voyageurs !== 'groupe' || (!!s.travelPlan && (s.travelPlan.etapesDeMarche !== undefined || profilDeVoyageDeLaRoute(s.worldMap, s.travelPlan.routeId, catalogueDu(s)).joursParEtape !== undefined));
 
 /** Change de `n` le nombre d'Étapes du trajet des `voyageurs`, au minimum 1. Quand le trajet dure ce que durent ses Étapes
  *  (`dureParSesEtapes`), son rang d'Étape est gardé : au tour de campagne, ses heures de marche suivent dans le même
  *  rapport, et son arrivée du même écart, sur le retour comme à l'aller ; hors tour, ses km parcourus. Une descente gagne ou perd la
- *  longueur de ses Étapes. EDOC 050 l.9 ; Lustria 83 l.17, l.122, l.127, l.139 ; LSS 37 l.18, l.22, l.25, l.27 */
+ *  longueur de ses Étapes. EDOC 050 l.9 ; Lustria 83 l.17, l.122, l.127, l.139 ; LSS 37 l.18, l.22, l.25, l.27 ;
+ *  DSLF 118 l.48-49 */
 export function changerLesEtapes(set: Set, voyageurs: VoyageursDuTrajet, n: number): void {
   set((s: Jeu) => {
-    const etapes = garanti(trajetDEtape(s, voyageurs)?.etapes, 'etapes', 'Étapes du trajet');
+    const { etapes: avant, etapesDeMarche } = garanti(trajetDEtape(s, voyageurs), 'etapes', 'trajet en cours');
+    const etapes = garanti(avant, 'etapes', 'Étapes du trajet');
     const apres = Math.max(1, etapes + n);
+    const rapport = dureeEnEtapes({ etapes: apres, etapesDeMarche }) / dureeEnEtapes({ etapes, etapesDeMarche });
     const compte = avecLEtatDEtape(s, voyageurs, (e) => ({ ...e, etapes: apres }));
     if (voyageurs === 'groupe') {
       const plan = garanti(compte.travelPlan ?? undefined, 'travelPlan', 'trajet en cours');
-      if (plan.river) return { travelPlan: { ...plan, km: (plan.km * apres) / etapes } };
-      return dureParSesEtapes(s, voyageurs) ? { travelPlan: { ...plan, kmDone: Math.min(plan.km, (plan.kmDone * etapes) / apres) } } : compte;
+      if (plan.river) return { travelPlan: { ...plan, km: plan.km * rapport } };
+      return dureParSesEtapes(s, voyageurs) ? { travelPlan: { ...plan, kmDone: Math.min(plan.km, plan.kmDone / rapport) } } : compte;
     }
     const tour = garanti(compte.tourDeCampagne ?? undefined, voyageurs.compagnie, 'tour de campagne');
     const tr = garanti(tour.trajets[voyageurs.compagnie], voyageurs.compagnie, 'trajet de la compagnie');
-    const heures = (tr.heures * apres) / etapes;
+    const heures = tr.heures * rapport;
     return { tourDeCampagne: { ...tour, trajets: { ...tour.trajets, [voyageurs.compagnie]: { ...tr, heures, arrivee: tr.arrivee + minuteDeMarche(heures, tr.H) - minuteDeMarche(tr.heures, tr.H) } } } };
   });
 }
@@ -204,30 +251,6 @@ export const trajetSansBateau = ({ bateau: _perdu, ...trajet }: TrajetDuTour, ro
 export function bateauPerdu(s: Pick<EtatObserve, 'party' | 'possessions' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'>, id: IdDeCompagnie, uid: string): boolean {
   const bateau = s.possessions.find((p) => p.uid === uid && !p.destroyed);
   return !bateau || compagnieDeLaPossession(s, bateau) !== id;
-}
-
-/** Le bateau `uid` n'est plus à ceux qui comptaient sur lui : la compagnie qu'il portait finit son trajet à pied, le long de la rive, une Étape
- *  de plus ; en mer, elle rebrousse chemin (`rebrousse`) à bord du premier navire qui passe ; l'ordre de partir sur lui tombe. Lustria 83 l.133 ; l'Étape et le
- *  retour en mer sont des valeurs maison */
-function perdreLeBateau(get: Get, set: Set, uid: string): void {
-  const tour = get().tourDeCampagne;
-  if (!tour) return;
-  const ordres = Object.fromEntries(Object.entries(tour.ordres).filter(([, o]) => !(o?.verbe === 'deplacer' && o.bateau === uid)));
-  const [compagnie, porte] = Object.entries(tour.trajets).find(([, t]) => t?.bateau === uid) ?? [];
-  if (compagnie === undefined || !porte) return void set({ tourDeCampagne: { ...tour, ordres } });
-  const route = garanti(get().worldMap?.routes.find((r) => r.id === porte.route), porte.route, 'route du trajet');
-  const trajet = trajetSansBateau(porte, route, get().catalogue);
-  set({ tourDeCampagne: { ...tour, ordres, trajets: { ...tour.trajets, [compagnie]: routeEnMer(route, get().catalogue) ? rebrousse(trajet, get().gameTime) : trajet } } });
-  if (trajet.etapes !== undefined) changerLesEtapes(set, { compagnie }, 1);
-}
-
-/** Chaque bateau qu'un trajet ou un ordre nomme et que sa compagnie n'a plus (`possessions`) est perdu pour lui (`perdreLeBateau`), quel que soit
- *  le geste qui l'en a privée. MyEdO/game#6516 */
-export function quitterLesBateauxPerdus(get: Get, set: Set): void {
-  const s = get();
-  const { ordres = {}, trajets = {} } = s.tourDeCampagne ?? {};
-  const nommes = [...Object.entries(trajets).map(([id, t]) => [id, t?.bateau] as const), ...Object.entries(ordres).map(([id, o]) => [id, o?.verbe === 'deplacer' ? o.bateau : undefined] as const)];
-  for (const [compagnie, uid] of nommes) if (uid !== undefined && bateauPerdu(s, compagnie, uid)) perdreLeBateau(get, set, uid);
 }
 
 /** Le trajet de la compagnie `compagnie` au tour prend un jour de retard : une journée d'heures de marche de plus, son arrivée
@@ -265,20 +288,28 @@ export function joursANourrir(s: Pick<Jeu, 'worldMap'> & Partial<CatalogueDeLaPa
   }, 0));
 }
 
-/** Le poste de chaque marcheur des `voyageurs` sur la route `route`, dont il reste `aNourrir` jours à nourrir (`joursANourrir`), parmi les Activités de son
- *  profil (`stageAssignmentFromRoles`, `activitesDeVoyage`), ceux que leurs vivres n'y portent pas à nourrir
+/** Le poste de chaque marcheur des `voyageurs` sur la route `route`, prise à travers champs ou non (`contourne`), dont il reste `aNourrir` jours à nourrir (`joursANourrir`), parmi les Activités de son
+ *  profil (`profilDuTrajet`, `stageAssignmentFromRoles`, `activitesDeVoyage`), ceux que leurs vivres n'y portent pas à nourrir
  *  (`aCourtDeVivres`), hors d'une route à auberges. EDOC 053 l.5 ; LDB 51 l.195 ; MyEdO/game#7616 */
-export function postesDeLaRoute(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, route: string, aNourrir: number): EtatDEtape['postes'] {
+export function postesDeLaRoute(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, route: string, contourne: boolean | undefined, aNourrir: number): EtatDEtape['postes'] {
   const cat = catalogueDu(s);
   const marcheurs = marcheursDe(s, voyageurs);
   const auberges = s.worldMap?.routes.find((r) => r.id === route)?.inns;
-  return stageAssignmentFromRoles(marcheurs, activitesDeVoyage([profilDeVoyageDeLaRoute(s.worldMap, route, cat)], cat), cat, auberges ? 0 : aCourtDeVivres(marcheurs, aNourrir, cat).length);
+  return stageAssignmentFromRoles(marcheurs, activitesDeVoyage([profilDuTrajet(s.worldMap, route, contourne, cat)], cat), cat, auberges ? 0 : aCourtDeVivres(marcheurs, aNourrir, cat).length);
 }
 
-/** L'état initial des `etapes` Étapes, en `jours` jours, du trajet des `voyageurs` sur la route `route` : aucune ouverte, et
- *  le poste de chaque marcheur (`postesDeLaRoute`). Le constructeur des deux départs. EDOC 048 l.9, EDOC 050 l.5 */
-export const etatInitialDEtape = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, route: string, etapes: number, jours: number): Omit<EtatDEtape, 'diseasesAtStart'> =>
-  ({ etapes, etapesOuvertes: 0, postes: postesDeLaRoute(s, voyageurs, route, joursANourrir(s, marcheursDe(s, voyageurs), [{ route: { id: route }, jours, etapes }])) });
+/** Ce que l'état initial des Étapes lit du devis. */
+type DevisDesEtapes = Pick<DevisDeTrajet,
+  | 'etapes' | 'etapesDeMarche' | 'contourne' | 'plan'
+>;
+
+/** L'état initial des Étapes du `devis` du trajet des `voyageurs` sur la route `route`, vide sans elles : aucune ouverte, et le
+ *  poste de chaque marcheur (`postesDeLaRoute`). Le constructeur des deux départs.
+ *  EDOC 048 l.9, EDOC 050 l.5 ; EDOC 055 l.13 */
+export const etatInitialDEtape = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, route: string, { etapes, etapesDeMarche, contourne, plan }: DevisDesEtapes): Omit<EtatDEtape, 'diseasesAtStart'> => (etapes === undefined ? {} : {
+  etapes, ...(etapesDeMarche === undefined ? {} : { etapesDeMarche }), etapesOuvertes: 0,
+  postes: postesDeLaRoute(s, voyageurs, route, contourne, joursANourrir(s, marcheursDe(s, voyageurs), [{ route: { id: route }, jours: garanti(plan, route, 'plan du trajet').days, etapes }])),
+});
 
 /** L'horloge arrive à la minute `minute` : l'abri trouvé à une Étape ouverte, ni close ni interrompue, y vaut encore (`abriterDeLExposition`), et les
  *  pénalités d'une température tentée à son ouverture (`aLOuverture`) y pèsent encore (`fixerLEcheanceDExposition`).
@@ -306,9 +337,13 @@ export const metaDesVoyageurs = (voyageurs: VoyageursDuTrajet): CascadeStepMeta 
 export const voyageursDuMeta = (meta: CascadeStepMeta | undefined): VoyageursDuTrajet =>
   (typeof meta?.compagnie === 'string' ? { compagnie: meta.compagnie } : 'groupe');
 
+/** Les Étapes du trajet `plan`, ou `etapes` d'elles, en durée (`dureeEnEtapes`). */
+export const dureeDuPlan = (plan: TrajetDEtape, etapes: number = garanti(plan.etapes, plan.routeId, 'Étapes du trajet')): number =>
+  dureeEnEtapes({ etapes, etapesDeMarche: plan.etapesDeMarche });
+
 /** La part du trajet `plan` après laquelle s'ouvre l'Étape de rang `index` : l'Étape k couvre les km de k·km/N à
- *  (k+1)·km/N. EDOC 048 l.9 */
-export const seuilDEtape = (plan: TrajetDEtape, index: number): number => (index * plan.km) / garanti(plan.etapes, plan.routeId, 'Étapes du trajet');
+ *  (k+1)·km/N, N sa durée en Étapes (`dureeDuPlan`). EDOC 048 l.9 ; DSLF 108 l.5 */
+export const seuilDEtape = (plan: TrajetDEtape, index: number): number => (index * plan.km) / dureeDuPlan(plan);
 
 /** La distance `faite` passe-t-elle `seuil`, à l'arrondi du calcul près ? La seule comparaison d'un seuil de route : ce qui
  *  ouvre un pas et ce qui le joue la lisent toutes deux. */

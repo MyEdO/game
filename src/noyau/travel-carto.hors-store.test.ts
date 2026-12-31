@@ -37,7 +37,7 @@ describe('Voyage — poste Cartographie (Établir des cartes, test étendu)', ()
     banc.setState({
       party: [cartoHero()],
       worldMap: { places: [], routes: [{ id: 'r', a: { id: 'pa' }, b: { id: 'pb' } }] } as never,
-      travelPlan: { routeId: 'r', km: 24, etapes: 1, postes: { h: { activityId: 'etablir-cartes' } }, extendedProgress: 1 } as never,
+      travelPlan: { routeId: 'r', km: 24, etapes: 1, postes: { h: { activityId: 'etablir-cartes' } }, extendedProgress: { 'etablir-cartes': 1 } } as never,
     });
   });
 
@@ -85,7 +85,7 @@ describe('Voyage — poste Cartographie (Établir des cartes, test étendu)', ()
     const agg = steps.find((s) => s.kind === 'etapeBilan')!;
     applierDe('etapeBilan')!(banc.getState, banc.setState, agg, undefined, { steps, index: steps.indexOf(agg) });
     // FIGÉ à la cible (jamais `undefined` → jamais un redémarrage du Test étendu le lendemain).
-    expect(banc.getState().travelPlan!.extendedProgress).toBe(drTarget);
+    expect(banc.getState().travelPlan!.extendedProgress).toEqual({ 'etablir-cartes': drTarget });
     // Étape SUIVANTE : plus de rangée de jet cartographie — un pas d'affichage « déjà achevée ».
     const next = buildStageSteps(banc.getState, banc.setState, 'groupe', 'beau', 'ete', 0);
     const nextBatch = next.find((s) => s.kind === 'etapePosteEnBande');
@@ -117,7 +117,7 @@ function poserLesCartographes(parEtape: { drPerStage: number } | { reussiteParEt
   banc.setState({
     party: [cartoHero(), otto()],
     worldMap: { places: [], routes: [{ id: 'r', a: { id: 'pa' }, b: { id: 'pb' } }] } as never,
-    travelPlan: { routeId: 'r', km: 24, etapes: 2, postes: { h: { activityId: CARTES_DE_FIXTURE }, o: { activityId: CARTES_DE_FIXTURE } }, extendedProgress: 0 } as never,
+    travelPlan: { routeId: 'r', km: 24, etapes: 2, postes: { h: { activityId: CARTES_DE_FIXTURE }, o: { activityId: CARTES_DE_FIXTURE } } } as never,
   });
 }
 
@@ -139,9 +139,9 @@ describe('le bilan d’Étape clôt le Test étendu à la cible de son Activité
 
   it('3 DR par Étape sur 2 Étapes : 5 DR ne clôt pas, le jet qui atteint 6 clôt', () => {
     jouerLEtape({ h: 2, o: 3 });
-    expect([banc.getState().travelPlan!.extendedProgress, cartes()]).toEqual([5, { h: [], o: [] }]);
+    expect([banc.getState().travelPlan!.extendedProgress?.[CARTES_DE_FIXTURE], cartes()]).toEqual([5, { h: [], o: [] }]);
     jouerLEtape({ h: 1, o: 0 });
-    expect([banc.getState().travelPlan!.extendedProgress, cartes()]).toEqual([6, { h: ['r'], o: [] }]);
+    expect([banc.getState().travelPlan!.extendedProgress?.[CARTES_DE_FIXTURE], cartes()]).toEqual([6, { h: ['r'], o: [] }]);
   });
 });
 
@@ -150,7 +150,7 @@ describe('l’achèvement d’un Test étendu d’Étape donne à l’auteur du 
 
   it('rien avant la cible : 3 DR sur 4, aucune carte', () => {
     jouerLEtape({ h: 1, o: 2 });
-    expect([banc.getState().travelPlan!.extendedProgress, cartes()]).toEqual([3, { h: [], o: [] }]);
+    expect([banc.getState().travelPlan!.extendedProgress?.[CARTES_DE_FIXTURE], cartes()]).toEqual([3, { h: [], o: [] }]);
   });
 
   it('le jet qui atteint la cible donne la carte à son auteur, la route du trajet pour sujet, une seule fois', () => {
@@ -172,15 +172,15 @@ describe('la carte qui veut une réussite à chaque Étape ; LSS 36 l.31', () =>
 
   it('une Étape compte une réussite, quels que soient ses DR et ses cartographes ; la seconde achève, à son auteur', () => {
     jouerLEtape({ h: 5, o: 3 });
-    expect([banc.getState().travelPlan!.extendedProgress, cartes()]).toEqual([1, { h: [], o: [] }]);
+    expect([banc.getState().travelPlan!.extendedProgress?.[CARTES_DE_FIXTURE], cartes()]).toEqual([1, { h: [], o: [] }]);
     jouerLEtape({ h: -2, o: 0 });
-    expect([banc.getState().travelPlan!.extendedProgress, cartes()]).toEqual([2, { h: [], o: ['r'] }]);
+    expect([banc.getState().travelPlan!.extendedProgress?.[CARTES_DE_FIXTURE], cartes()]).toEqual([2, { h: [], o: ['r'] }]);
   });
 
   it('une Étape sans réussite ne compte pas, et n’efface rien', () => {
     jouerLEtape({ h: 1, o: -1 });
     jouerLEtape({ h: -1, o: -3 });
-    expect([banc.getState().travelPlan!.extendedProgress, cartes()]).toEqual([1, { h: [], o: [] }]);
+    expect([banc.getState().travelPlan!.extendedProgress?.[CARTES_DE_FIXTURE], cartes()]).toEqual([1, { h: [], o: [] }]);
   });
 });
 
@@ -198,9 +198,9 @@ describe('au cœur 4e, les cartographes d’un même Test étendu s’entraident
 
   it('les DR de son seul jet s’ajoutent, et il reçoit la carte qu’il achève', () => {
     jouerLEtape({ h: 5, o: 9 });
-    expect([banc.getState().travelPlan!.extendedProgress, cartes()]).toEqual([5, { h: [], o: [] }]);
+    expect([banc.getState().travelPlan!.extendedProgress?.[CARTES_DE_FIXTURE], cartes()]).toEqual([5, { h: [], o: [] }]);
     jouerLEtape({ h: 1 });
-    expect([banc.getState().travelPlan!.extendedProgress, cartes()]).toEqual([6, { h: ['r'], o: [] }]);
+    expect([banc.getState().travelPlan!.extendedProgress?.[CARTES_DE_FIXTURE], cartes()]).toEqual([6, { h: ['r'], o: [] }]);
   });
 
   it('qui ne peut soutenir jette le sien', () => {

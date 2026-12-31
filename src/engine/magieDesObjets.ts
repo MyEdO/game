@@ -12,7 +12,9 @@ import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { dawnMinute, dayIndex } from './clock';
+import { parOrdreDeForge } from './fabriqueDId';
 import { evalCondition, type Condition, type MagieEnLecture } from './flowCore';
+import { buildActorView } from './actorView';
 import { castBlockedBy, priestCult } from './magic';
 import { qualitesDeLObjet, sourceDeSaQualite } from './qualities/dispatch';
 import { memeSource, sommeilDesObjetsMagiques } from './suspension';
@@ -55,7 +57,8 @@ export function sousSaMagie(condition: Condition, c: Combatant, it: Pick<ItemIns
     motPrononce: !tue && peutParler(c, cat),
     joursDeRespect: (dieu) => aujourdhui - (priestCult(c, cat) === dieu ? c.dernierPeche ?? -Infinity : it.tenuDepuis?.jour ?? aujourdhui),
   };
-  return evalCondition(condition, { flags: {}, gameTime: ou.gameTime, magie }, cat);
+  const vue = buildActorView(c, cat);
+  return evalCondition(condition, { flags: {}, gameTime: ou.gameTime, party: [c], caster: vue, target: vue, magie }, cat);
 }
 
 /** L'état de `it`, que tient `c`, sous `ou` : ses Qualités, depuis quand il le tient, et ce qui l'endort : `tue`, qui tait tous ceux du porteur, ou sa Particularité. */
@@ -99,9 +102,9 @@ export function synchroniserLaMagieDesObjets(c: Combatant, ou: CirconstancesDeLa
  *  première Chance dite. */
 export interface ObjetPresent<L> { objet: ItemInstance; ou: L; porteur?: () => string; chance?: number }
 
-/** Le rang d'une rune ou d'un objet : sa minute de gravure, avant tout autre sans elle, puis l'ordre des identifiants. */
+/** Le rang d'une rune ou d'un objet : sa minute de gravure, avant tout autre sans elle, puis l'ordre de forge (`parOrdreDeForge`). */
 type Rang = { le: number; uid: string };
-const parAnciennete = (a: Rang, b: Rang): number => (a.le === b.le ? (a.uid < b.uid ? -1 : 1) : a.le - b.le);
+const parAnciennete = (a: Rang, b: Rang): number => (a.le === b.le ? parOrdreDeForge(a.uid, b.uid) : a.le - b.le);
 
 /** Les Qualités du catalogue qui sont des runes, par id. */
 const runesDuCatalogue = memoParIdentite((cat: Catalogue): ReadonlyMap<string, NonNullable<Qualite['data']['rune']>> =>

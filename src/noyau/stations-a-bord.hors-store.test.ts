@@ -2,6 +2,7 @@
  * Les stations à bord de tout véhicule en combat : ce qu'elles donnent, leur prise et leur descente, la case partagée d'un
  * véhicule sans ponts. Véhicules et stations de fixture, déclarés au seam des datasets. #7491
  */
+import { emplacementsDuGroupe, personnagesDeScene } from './monde/acteurDeScene';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { combattantDeTest, tombeDeTest } from '../engine/combattantDeTest.testkit';
@@ -78,7 +79,7 @@ const HUMAIN = { type: 'statblock' as const, label: 'Allié', char: { initiative
 const corps = (id: string, x: number, y: number, plus: Partial<SceneEntity> = {}): SceneEntity =>
   ({ id, kind: 'personnage', statblock: HUMAIN, label: id, pos: { x, y }, ...plus }) as SceneEntity;
 const vehicule = (type: string, equipage: string[], plus: Partial<SceneEntity> = {}): SceneEntity =>
-  ({ id: 'char', kind: 'personnage', vehicule: { id: type }, pos: { x: 5, y: 5 }, facing: 'E', crewIds: equipage, ...plus }) as SceneEntity;
+  ({ id: 'char', kind: 'personnage', vehicule: { id: type }, pos: { x: 5, y: 5 }, facing: 'E', equipage: personnagesDeScene(...equipage), ...plus }) as SceneEntity;
 const tient = (id: string): Partial<SceneEntity> => ({ station: { id: `${id}-de-test` } }) as unknown as Partial<SceneEntity>;
 const sceneDe = (entites: SceneEntity[], allies = true) => buildScene({
   id: 's', label: 'S', size: [24, 16], terrain: 'herbe', heroStart: { x: 12, y: 8 }, entities: [...entites, corps('adversaire', 20, 12)],
@@ -160,7 +161,7 @@ describe('prendre une station', () => {
   });
 
   it('descendre quitte l’équipage, la pièce servie, la station et son effet, et prend le Mouvement', () => {
-    const pierrier = { postes: [{ engin: { id: 'pierrier' }, side: 'proue', crewIds: ['q'] }] } as unknown as Partial<SceneEntity>;
+    const pierrier = { postes: [{ engin: { id: 'pierrier' }, side: 'proue', servants: personnagesDeScene('q') }] } as unknown as Partial<SceneEntity>;
     lancer([vehicule(CHAR, ['p', 'q'], pierrier), corps('p', 5, 5, tient('conduite')), corps('q', 5, 5, tient('tir'))]);
     expect([lu('q').pos, lu('q').mannedPoste !== undefined], 'l’artilleur reste à bord').toMatchObject([{ x: 5, y: 5 }, true]);
     aLui('q');
@@ -178,7 +179,7 @@ describe('prendre une station', () => {
     expect([effets(sorti), sorti.traits?.filter((t) => t.id === 'tir-de-test') ?? []]).toEqual([[], []]);
     const h = { ...heroDuDuel(), station: 'tir-de-test' };
     banc.setState({ battle: null, mode: 'exploration', party: [h] });
-    const aBord = [vehicule(CHAR, [h.id])];
+    const aBord = [vehicule(CHAR, [], { equipage: emplacementsDuGroupe(1) })];
     for (const n of [1, 2]) {
       lancer(aBord);
       expect([lu(h.id).pos, effets(lu(h.id)).length, lu(h.id).traits?.filter((t) => t.id === 'tir-de-test').length], `combat ${n}`).toMatchObject([{ x: 5, y: 5 }, 3, 1]);
@@ -295,7 +296,7 @@ describe('l’équipage d’un appareil en vol est à bord dès l’entrée en c
 
   it('un héros de l’équipage aussi, sauf hors de combat', () => {
     const hero = heroDuDuel();
-    const entrer = (h: Combatant) => { banc.setState({ party: [h] }); lancer([vehicule('gyrocoptere', [h.id], { altitude: 60 })]); return bord(h.id)[0]; };
+    const entrer = (h: Combatant) => { banc.setState({ party: [h] }); lancer([vehicule('gyrocoptere', [], { equipage: emplacementsDuGroupe(1), altitude: 60 })]); return bord(h.id)[0]; };
     expect(entrer(hero)).toEqual(['pont', 5, 5, 60]);
     const assomme = heroDuDuel();
     poserLEtat(assomme, 'inconscient', 1, cat(), { auteur: null });

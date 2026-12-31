@@ -5,13 +5,14 @@
  * #3371) et sa route de possession le refuse à tout siège autre que celui du monde, l'unicité de l'occupant sur la
  * dernière place, et la parité hôte → invité par le snapshot.
  */
+import type { ActeurDeScene } from '../data/schemas/defs-scenes/communs';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { PERSONNAGE_DE_SCENE } from './monde/sceneCatalogue.testkit';
 import { LIVRE_DES_ASSISES } from './monde/seatingCatalogue.testkit';
 import { emptyScene, type Scene } from './monde/scene';
-import { assignSeat, seatPoseOf, type SeatOccupant } from './monde/seating';
+import { assignSeat, seatPoseOf } from './monde/seating';
 import { intentAllowedFor, ROUTES } from './netOwnership';
 import { GUEST_INTENTS } from './intentionsDeSiege';
 import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
@@ -27,7 +28,7 @@ const INVITE = 1;
 const hero = (id: string): Combatant =>
   combattantDeTest({ id, label: id.toUpperCase(), camp: 'groupe', xp: 0, wounds: blessuresDeBase(12), conditions: [], movement: 4 });
 
-const pris = (id: string): SeatOccupant => ({ kind: 'entite', entityId: { id: id } });
+const pris = (id: string): ActeurDeScene => ({ kind: 'entite', entityId: { id: id } });
 const occupants = (sc: Scene) => Object.values(sc.seatAssignments ?? {}).flatMap((m) => Object.values(m));
 
 const CAT = catalogueDeTest(LIVRE_DES_ASSISES);

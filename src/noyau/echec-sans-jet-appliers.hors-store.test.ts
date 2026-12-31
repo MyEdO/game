@@ -16,6 +16,8 @@ import { activiteMer, avecActivite } from '../engine/activiteMer.testkit';
 import { refusNePeutTenter } from '../engine/skills';
 import { datasetFile, datasetSerializeRoot, setDataset } from '../data/overrides';
 import { validateDataset } from '../data/schemas/validate';
+import { garanti } from '../lib/garanti';
+import { entreeDeRefus } from '../engine/journal';
 import { hasCondition } from '../engine/conditions';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { type CombatStakeId, combatStakeRef, symptoms } from '../data';
@@ -76,6 +78,12 @@ describe('Poste de voyage : la meilleure compétence TENTABLE, sinon un échec s
     const spec = travelActivitySpec(h, activityById('rester-aux-aguets')!)!;
     expect(spec.test).toEqual({ skill: { id: 'perception' } });
     expect(spec.refus).toEqual(refusNePeutTenter(h, { skill: { id: 'perception' } }));
+  });
+
+  it('le refus d’une Activité inscrit au journal ne partage pas la Compétence de la donnée gelée (MyEdO/game#7186)', () => {
+    const refus = garanti(travelActivitySpec(heros(INCONSCIENT), activityById('rester-aux-aguets')!)!.refus, 'rester-aux-aguets', 'refus');
+    banc.getState().ecrireAuJournal(entreeDeRefus(refus));
+    expect(banc.getState().journal.slice(-1)[0]).toMatchObject({ sorte: 'refus', raison: { quoi: { skill: { id: 'perception' } } } });
   });
 
   it('applyTravelActivityResult : ECHEC_SANS_JET → échec, aucun effet de réussite, Exténué', () => {
@@ -148,7 +156,7 @@ describe('Ragot non tentable : la journée de recherche est perdue (LDB 59 l.50)
   beforeEach(() => banc.setState({ party: [heros()], journal: [], pendingCascade: null }));
 
   it('marchand-ragot : la journée passe, le réassort se tire sans bonus de recherche', () => {
-    banc.setState({ merchant: { entityId: 'm', archetype: 'armurier', settlement: 'ville' } as never });
+    banc.setState({ merchant: { entityId: 'm', compagnie: banc.getState().compagnieDuGroupe, archetype: 'armurier', settlement: 'ville' } as never });
     const hero = banc.getState().party[0];
     const step = ragotSansJet('marchand-ragot', hero, t('mf.rechercheActive'), { entityId: 'm' });
     expect(step.refus).toEqual(refusRagot(hero));

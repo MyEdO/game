@@ -40,7 +40,7 @@ describe('entrer au site (Lustria 84 l.9-11)', () => {
   it('par rangée désignée : le site est posé, le journal désigne la rangée par id', () => {
     const b = banc();
     b.actions.entrerAuSite(RANGEES.ensevelie);
-    expect(b.getState().site).toEqual({ rangee: RANGEES.ensevelie, surPiste: false, closes: [] });
+    expect(b.getState().site).toEqual({ horsCarte: { rangee: RANGEES.ensevelie, surPiste: false, closes: [] } });
     expect(donnees(b)).toEqual([`rangeesDeSite:${RANGEES.ensevelie}`]);
     expect(siteEnVue(b.getState())?.regles).toEqual([REGLE_DU_SITE]);
   });
@@ -49,7 +49,7 @@ describe('entrer au site (Lustria 84 l.9-11)', () => {
     const b = banc();
     b.actions.entrerAuSite(undefined, 30, true, TABLE_DES_RUINES);
     expect(draineCascade(b.getState, 5, poseSurDeNonTombe(80))).toEqual(['entreeAuSite']);
-    expect(b.getState().site).toEqual({ rangee: RANGEES.vivante, surPiste: true, closes: [] });
+    expect(b.getState().site).toEqual({ horsCarte: { rangee: RANGEES.vivante, surPiste: true, closes: [] } });
     expect(donnees(b)).toEqual([`rangeesDeSite:${RANGEES.vivante}`]);
   });
 
@@ -60,7 +60,7 @@ describe('entrer au site (Lustria 84 l.9-11)', () => {
       b.setState((s) => ({ party: s.party.map((h, i) => ({ ...h, activeEffects: [decale], ...(i && dead ? { dead } : {}) })) }));
       b.actions.entrerAuSite(undefined, undefined, undefined, TABLE_DES_RUINES);
       draineCascade(b.getState, 5, poseSurDeNonTombe(60));
-      return b.getState().site?.rangee;
+      return b.getState().site?.horsCarte?.rangee;
     };
     expect([tiree(false), tiree(true)]).toEqual([RANGEES.vivante, expect.not.stringMatching(RANGEES.vivante)]);
   });
@@ -99,10 +99,10 @@ describe('quitter le site (#5274)', () => {
     changer(b);
     expect(dernierRefus(b)).toEqual({ motif: 'fouilleEnCours' });
     expect(poser(b, 1)[0]).toBe('fouilleDuSite');
-    expect(b.getState().site).toEqual({ rangee: RANGEES.ensevelie, surPiste: false, closes: [FOUILLES.aTest] });
+    expect(b.getState().site).toEqual({ horsCarte: { rangee: RANGEES.ensevelie, surPiste: false, closes: [FOUILLES.aTest] } });
     expect(objetsRecus(b)).toEqual([OBJETS.or, OBJETS.stele]);
     changer(b);
-    expect(b.getState().site?.rangee ?? null).toBe(verbe === 'quitterLeSite' ? null : RANGEES.vivante);
+    expect(b.getState().site?.horsCarte?.rangee ?? null).toBe(verbe === 'quitterLeSite' ? null : RANGEES.vivante);
   });
 });
 
@@ -113,7 +113,7 @@ describe('fouiller le site (Lustria 84 l.44-51)', () => {
     const avant = b.getState().gameTime;
     b.actions.fouillerLeSite(HEROS, FOUILLES.sansTest);
     expect(objetsRecus(b)).toEqual([OBJETS.or, OBJETS.stele, OBJETS.plaque]);
-    expect(b.getState().site?.closes).toEqual([FOUILLES.sansTest]);
+    expect(b.getState().site?.horsCarte?.closes).toEqual([FOUILLES.sansTest]);
     expect(b.getState().gameTime).toBe(avant);
     expect(donnees(b)).toEqual([`rangeesDeSite:${RANGEES.profanee}`, `regles:${CONSEQUENCES.or}`, `regles:${CONSEQUENCES.stele}`, `regles:${CONSEQUENCES.plaque}`]);
     b.actions.fouillerLeSite(HEROS, FOUILLES.sansTest);
@@ -127,12 +127,12 @@ describe('fouiller le site (Lustria 84 l.44-51)', () => {
     b.actions.fouillerLeSite(HEROS, FOUILLES.aTest);
     expect(poser(b, 99)[0]).toBe('fouilleDuSite');
     expect(objetsRecus(b)).toEqual([]);
-    expect(b.getState().site?.closes).toEqual([]);
+    expect(b.getState().site?.horsCarte?.closes).toEqual([]);
     expect(b.getState().gameTime).toBe(t0 + MINUTES_PER_DAY);
     b.actions.fouillerLeSite(HEROS, FOUILLES.aTest);
     poser(b, 1);
     expect(objetsRecus(b)).toEqual([OBJETS.or, OBJETS.stele]);
-    expect(b.getState().site?.closes).toEqual([FOUILLES.aTest]);
+    expect(b.getState().site?.horsCarte?.closes).toEqual([FOUILLES.aTest]);
     expect(b.getState().gameTime).toBe(t0 + 2 * MINUTES_PER_DAY);
   });
 
@@ -173,7 +173,7 @@ describe('fouiller le site (Lustria 84 l.44-51)', () => {
       }
     }
     expect(objetsRecus(b)).toEqual([OBJETS.or, OBJETS.or]);
-    expect(b.getState().site?.closes).toEqual([]);
+    expect(b.getState().site?.horsCarte?.closes).toEqual([]);
     expect(donnees(b).filter((d) => d === `regles:${CONSEQUENCES.or}`)).toHaveLength(2);
   });
 
@@ -209,7 +209,7 @@ describe('fouiller le site (Lustria 84 l.44-51)', () => {
     b.actions.fouillerLeSite(HEROS, FOUILLES.dePiste);
     poser(b, 2);
     expect(journal(b).some((e) => e.sorte === 'fait' && e.fait.genre === 'argent' && e.fait.valeur > 0)).toBe(true);
-    expect(b.getState().site?.closes).toEqual([FOUILLES.dePiste]);
+    expect(b.getState().site?.horsCarte?.closes).toEqual([FOUILLES.dePiste]);
   });
 
   it('à Test sans jour, non répétable : l’échec la close, sans trouvaille ni jour (MyEdO/game#5274)', () => {
@@ -218,7 +218,7 @@ describe('fouiller le site (Lustria 84 l.44-51)', () => {
     const avant = b.getState().gameTime;
     b.actions.fouillerLeSite(HEROS, FOUILLES.dePiste);
     poser(b, 99);
-    expect([journal(b).some((e) => e.sorte === 'fait' && e.fait.genre === 'argent'), b.getState().gameTime, b.getState().site?.closes]).toEqual([false, avant, [FOUILLES.dePiste]]);
+    expect([journal(b).some((e) => e.sorte === 'fait' && e.fait.genre === 'argent'), b.getState().gameTime, b.getState().site?.horsCarte?.closes]).toEqual([false, avant, [FOUILLES.dePiste]]);
     b.actions.fouillerLeSite(HEROS, FOUILLES.dePiste);
     expect(dernierRefus(b)).toEqual({ motif: 'fouilleClose' });
   });
@@ -255,7 +255,7 @@ describe('fouiller le site (Lustria 84 l.44-51)', () => {
     const b = banc();
     b.actions.entrerAuSite(RANGEES.profanee);
     b.actions.fouillerLeSite(HEROS, FOUILLES.sansTest);
-    expect(snapshotSave(b.getState(), 'maintenant').data.site).toEqual({ rangee: RANGEES.profanee, surPiste: false, closes: [FOUILLES.sansTest] });
+    expect(snapshotSave(b.getState(), 'maintenant').data.site).toEqual({ horsCarte: { rangee: RANGEES.profanee, surPiste: false, closes: [FOUILLES.sansTest] } });
   });
 });
 
@@ -308,8 +308,10 @@ describe('le site du lieu et sa mémoire (#6500, Lustria 84 l.9-11, l.44)', () =
     b.actions.entrerAuSite(undefined, 0, false, idDeFixture('tableDeSites', 'table-d-un-autre-site'));
     expect([dernierRefus(b), b.getState().site], 'une autre table que celle du lieu').toEqual([{ motif: 'autreRangee' }, null]);
     b.actions.entrerAuSite(undefined, 0, false, TABLE_DES_RUINES);
-    expect(b.getState().site).toEqual({ lieu: ici, rangee: RANGEES.profanee, surPiste: false, closes: [FOUILLES.sansTest] });
+    expect([b.getState().site, b.getState().sitesVisites[ici]]).toEqual([{ lieu: ici }, { rangee: RANGEES.profanee, surPiste: false, closes: [FOUILLES.sansTest] }]);
     expect(b.getState().pendingCascade).toBeNull();
+    const { [ici]: _visite, ...sansLui } = sauvegarde.data.sitesVisites;
+    expect(lireSave(JSON.stringify({ ...sauvegarde, data: { ...sauvegarde.data, site: { lieu: ici }, sitesVisites: sansLui } }), null, cat), 'un site ouvert que son lieu ne connaît pas').toBe('sceneInvalide');
     sauvegarde.data.sitesVisites[ici].closes = [FOUILLES.dePiste];
     expect(lireSave(JSON.stringify(sauvegarde), null, cat)).toBe('sceneInvalide');
   });

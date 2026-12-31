@@ -20,6 +20,7 @@ import { vehicleCombatant } from '../engine/vehicle';
 import { maxBy } from '../engine/pick';
 import { propulsionsDuNavire } from '../engine/shipBuild';
 import { avarieDeLaPropulsion, mApresAvarie, propulsionAvarieeDuNavire, type PropulsionEnVigueur } from '../engine/shipCritical';
+import { relaieSesBordees } from '../engine/seaNavigation';
 import { peutTenter } from '../engine/skills';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
@@ -45,10 +46,18 @@ const propulsionsMenees = (vehicleId: string, cat: Catalogue) =>
 const aUneVoile = (vehicleId: string, cat: Catalogue): boolean =>
   propulsionsMenees(vehicleId, cat).some(({ propulsion }) => entreeDe('propulsions', propulsion, cat)?.vent === 'voiles');
 
-/** Le Mouvement du bateau `vehicleId` que mènent `n` personnes : la meilleure de ses propulsions qu'elles suffisent à servir, 0 sans
- *  elle. Lustria 83 l.15, l.150-158 */
-export const mouvementDuBateau = (vehicleId: string, n: number, cat: Catalogue): number =>
-  Math.max(0, ...propulsionsMenees(vehicleId, cat).filter(({ crew }) => crew <= n).map(({ m }) => m));
+/** La propulsion que `n` personnes donnent au bateau `vehicleId` : la plus vive de celles qu'elles suffisent à servir, à vitesse égale celle qui en demande le moins. Lustria 83 l.15, l.150-158 */
+const propulsionMenee = (vehicleId: string, n: number, cat: Catalogue) =>
+  propulsionsMenees(vehicleId, cat).filter(({ crew }) => crew <= n).sort((a, b) => b.m - a.m || a.crew - b.crew)[0];
+
+/** Le Mouvement du bateau `vehicleId` que mènent `n` personnes (`propulsionMenee`), 0 sans propulsion. Lustria 83 l.15 */
+export const mouvementDuBateau = (vehicleId: string, n: number, cat: Catalogue): number => propulsionMenee(vehicleId, n, cat)?.m ?? 0;
+
+/** Le bateau `vehicleId` que mènent `n` personnes vogue-t-il de nuit (`relaieSesBordees`). MDG 78 l.75 */
+export const bateauVogueDeNuit = (vehicleId: string, n: number, cat: Catalogue): boolean => {
+  const menee = propulsionMenee(vehicleId, n, cat);
+  return menee !== undefined && relaieSesBordees(menee.crew, n, entreeDe('vehicles', vehicleId, cat)?.ship?.crew, cat);
+};
 
 /** Les bateaux que la compagnie `id` a là où elle se tient, à quai ou avec elle. PUR. Lustria 86 l.72 */
 export function bateauxAQuai(s: EtatDuQuai, id: IdDeCompagnie): BateauPossede[] {

@@ -9,6 +9,7 @@ import { schema as navalPortsSchema } from './schemas/defs/mer/naval-ports';
 import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { violationsDuLecteur } from '../../scripts/source/porteDuSource.mjs';
 
 describe('naval-ports.json — catalogue de l’Index des ports (#217)', () => {
   it('charge et porte au moins les entrées connues', () => {
@@ -104,6 +105,17 @@ describe('naval-ports.json — catalogue de l’Index des ports (#217)', () => {
       expect(p.dirigeant).toBeTruthy();
       expect([p.source, ...(p.alsoIn ?? [])]).toContainEqual(expect.objectContaining({ book: 'lustria', page: 211 }));
     }
+  });
+
+  it('le dirigeant est celui de l’Index français, dans les mots du livre (#7068)', () => {
+    const BOOK = 'mer-des-griffes';
+    const absents = violationsDuLecteur((lecteur) => {
+      const lignes = lecteur.textes(BOOK).flatMap(({ texte }) => texte.split('\n'));
+      const index = lignes.slice(lignes.findIndex((l) => l.includes('INDEX DES PORTS SUR LE POURTOUR'))).filter((l) => l.startsWith('|')).map((l) => l.split('|')[3]?.replace(/<br>/g, ' ').trim());
+      const colonne = index.join(' ').replace(/\s+/g, ' ');
+      return navalPorts.filter((p) => p.source.book === BOOK && !colonne.includes(p.dirigeant ?? '')).map((p) => [p.id, p.dirigeant]);
+    }, { cites: [{ book: BOOK }] });
+    expect(absents).toEqual([]);
   });
 
   it('chaque entrée cite son index, Skeggi garde son ancre dans la Mer des Griffes', () => {

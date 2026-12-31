@@ -1,3 +1,4 @@
+import { exigerLesProvenances } from '../grammaire/document';
 import { nommerChamps } from '../grammaire/meta';
 /**
  * Schémas zod de la CARTE DU MONDE d'un projet (`src/noyau/worldMap.ts`) — lieux, routes, services.
@@ -32,6 +33,7 @@ import {
   REGIONS_DE_LA_CARTE,
   ROUTES_DE_LA_CARTE,
   routeBilletSchema,
+  provenanceDeValeurSchema,
   provenancesDeRouteSchema,
   travelModeSchema,
 } from '../grammaire/route';
@@ -463,7 +465,11 @@ export const worldMapParamsSchema = nommerChamps(z.strictObject({
   perilDie: z.number().optional(),
   /** Facteur de la vitesse d'un trajet hors-piste (`MapRoute.horsPiste`), défaut 0,5 (`TRAVEL_DEFAULTS.offRoadSpeedFactor`). */
   offRoadSpeedFactor: z.number().positive().optional(),
-}), { hoursPerDay: { label: "heures par jour" }, forcedMaxHours: { label: "durée forcée maximale" }, perilDie: { label: "dé de péril" }, offRoadSpeedFactor: { label: "facteur de vitesse hors-piste" } });
+  /** La valeur, en PX, de ce qu'on rencontre au hasard sur une carte dont la région n'en dit aucune (`dangersDeLaRoute`) :
+   *  valeur d'adaptation, comme celle d'une région. MyEdO/game#7502 ; MyEdO/game#7134 */
+  valeurDesRencontres: z.int().min(1).optional(),
+  provenanceDeLaValeurDesRencontres: provenanceDeValeurSchema.optional(),
+}), { hoursPerDay: { label: "heures par jour" }, forcedMaxHours: { label: "durée forcée maximale" }, perilDie: { label: "dé de péril" }, offRoadSpeedFactor: { label: "facteur de vitesse hors-piste" }, valeurDesRencontres: { label: 'valeur des rencontres' }, provenanceDeLaValeurDesRencontres: { label: 'provenance de la valeur des rencontres' } }).superRefine(exigerLesProvenances([['valeurDesRencontres', 'provenanceDeLaValeurDesRencontres', 'de la valeur des rencontres de la carte']]));
 
 /** Parcours d'un billet : ses TRONÇONS couverts (`routeId>départ`, première route comprise) et les fautes
  *  de sa `suite` — chaque route porte le mode, part du lieu où arrive la précédente (dans son sens unique

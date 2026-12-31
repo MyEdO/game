@@ -78,10 +78,9 @@ test('scanForbiddenCounts : un prompt qui vise une FOURCHETTE de topics n\'est p
 
 test('acceptation DÉCLARÉE : les pages MANUSCRITES seules — rapports générés, catalogues et épreuves DATÉES hors périmètre', () => {
   assert.deepEqual([...CLASSES].sort(), ['auteur', 'fiche'])
-  for (const [nom, classe] of [['catalogue-sorts.md', 'catalogue'], ['epreuve-2000-01-01.md', 'epreuve'], ['atlas.generated.md', 'generee']]) {
-    assert.equal(classeDePage(nom), classe)
-    assert.ok(!CLASSES.includes(classe), `${nom} ne doit pas être balayée`)
-  }
+  const balayee = (nom) => CLASSES.includes(classeDePage(nom))
+  assert.deepEqual(['00-index.md', 'combat.md'].filter((nom) => !balayee(nom)), [])
+  assert.deepEqual(['coverage.md', 'catalogue-sorts.md', 'epreuve-2026.md'].filter(balayee), [])
 })
 
 test('`cheminsBalayes` couvre TOUTE page manuscrite de l’Atlas et les ÉCRIVAINS de prose d’Atlas', () => {

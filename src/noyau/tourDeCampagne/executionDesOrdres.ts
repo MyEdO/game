@@ -23,12 +23,11 @@ import { estTenueParUnSiege } from '../sieges';
 import { designeLeLieu } from '../worldMap';
 import { logerLaCompagnieASonLieu, quitterLeLogement } from '../lieuDeLaReserve';
 import { quitterLeTravail, seMettreAuTravail } from '../travailDesCompagnies';
-import { faitsDuMouvement, payFromGroup } from '../bourseFlow';
+import { prendreLePassage } from '../billetFlow';
 import { payerLesPeages } from '../travelFlow';
 import type { DevisDeTrajet } from '../travelFlow';
 import { etatInitialDEtape, maladiesAuDepart } from '../voyageursDuTrajet';
 import { travelModeLabels } from '../../engine/travel';
-import type { Money } from '../../engine/money';
 import { garanti } from '../../lib/garanti';
 import { sequenceEnAttente } from '../effets/suites';
 import { jouerPourLIA } from '../cascade';
@@ -45,7 +44,6 @@ import { besoinsDuConvoi, cargaisonDe } from '../convoi';
 import { laisserPartirLeHeros } from '../partyFlow';
 import { visiterLeSite } from '../sites';
 import { WORLD_STEP_OWNER } from '../pendings/cascade';
-import { t } from '../../i18n';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { bandesVuesNotees } from '../vueDesBandes';
 import { eclaireurDeLIA } from '../eclaireurs';
@@ -67,15 +65,14 @@ import { rejoindreLesHommes } from './compagnies';
 import { rencontreAuxDesDuMonde } from './rencontre';
 
 /** La compagnie `id` fait sur-le-champ sa marche `marche` dans sa ville (`marcheSurLeChamp`), sans prendre le tour : elle
- *  vend ses prises (`vendreSesPrises`), s'équipe (`sEquiper`), quitte son travail et son logement, paie son passage, sort de son lieu, le groupe de sa scène et de la carte, et entre
+ *  vend ses prises (`vendreSesPrises`), s'équipe (`sEquiper`), quitte son travail et son logement, prend son passage, sort de son lieu, le groupe de sa scène et de la carte, et entre
  *  au lieu où mène `ordre` (`entrerAuLieu`), l'ordre qu'elle avait reçu retiré ; l'ordre se dit au journal avec le motif
  *  gardé de sa compagnie (`Compagnie.pilotage.motif`). MyEdO/game#7024, MyEdO/game#7402 */
 export function traverserLaVille(get: Get, set: Set, id: IdDeCompagnie, ordre: Extract<OrdreDeCampagne, { verbe: 'deplacer' }>, marche: MarcheOrdonnee): void {
-  const { cost } = marche.devis.passage ?? {};
   vendreSesPrises(get, id);
   sEquiper(get, id, true);
   quitterLeTravail(get, set, id);
-  if (cost) payerLePassage(get, set, id, cost);
+  prendreLePassage(get, set, { compagnie: id }, marche.mode, marche.devis.passage);
   if (marche.devis.peages) payerLesPeages(get, set, marche.devis.peages, { compagnie: id });
   quitterLeLogement(get, set, id);
   avecLeTour(set, (tour) => ({ ...tour, ordres: sansLaCompagnie(tour.ordres, id) }));
@@ -166,13 +163,6 @@ function donnerLOrdreDeLIA(get: Get, set: Set, id: IdDeCompagnie, quittes: IdDeL
   return compagnieParId(get(), id)?.position?.lieu !== lieu;
 }
 
-/** La compagnie `id` paie `cout` de passage par sa cotisation (`payFromGroup`, motif `passage`) ; chaque porteur débité
- *  reçoit son fait d'argent au journal. LDB 51 l.178 */
-function payerLePassage(get: Get, set: Set, id: IdDeCompagnie, cout: Money): void {
-  const debits = garanti(payFromGroup(get, set, cout, { motif: 'passage' }, { compagnie: id }), id, 'passage payable (`refusDuTrajet`)');
-  get().ecrireAuJournal(faitsDuMouvement(get(), debits, -1, { libelle: t('tour.journal.passage') }));
-}
-
 /** Le motif `commercer` de la compagnie `c` la mène-t-il au lieu `lieu` ? */
 const leMotifYMene = (c: Compagnie, lieu: IdDeLieu): boolean => c.pilotage?.motif?.but === 'commercer' && c.pilotage.motif.cible.lieu === lieu;
 
@@ -259,8 +249,8 @@ function sEquiper(get: Get, id: IdDeCompagnie, part: boolean): void {
  *  part en expédition (`partirEnExpedition`, à l'origine de son ordre) et visite son site (`visiterOuAttendre`, au rang
  *  de son fait `expedition-partie`) ; à l'ordre `travailler`, elle se met au travail
  *  (`seMettreAuTravail`), à tout autre, elle quitte le travail (`quitterLeTravail`) ; chaque compagnie qui marche paie son passage au devis de sa marche (`marcheOrdonnee`, dont
- *  `marcheTenable` garantit le plan et le paiement) par sa cotisation (`payFromGroup`), un
- *  fait d'argent par porteur débité, pose son trajet, son mode, ses heures et ses heures par jour lues à ce devis, son
+ *  `marcheTenable` garantit le plan et le paiement) ou présente son billet (`prendreLePassage`),
+ *  pose son trajet, son mode, ses heures et ses heures par jour lues à ce devis, son
  *  arrivée à la minute où elle a marché les heures du plan de ce devis (`minuteDeMarche`), quitte son logement
  *  (`quitterLeLogement`) et prend la route ; partie au motif `explorer` sans expédition en cours, elle part en expédition
  *  vers sa cible (`partirEnExpedition`), à l'origine de son ordre, sauf quand la fouille suit la bataille (`ReglageDuTour.fouille`).
@@ -302,12 +292,13 @@ export function* revelerEtPartir(get: Get, set: Set, ids: readonly IdDeCompagnie
   }
 }
 
-/** La compagnie `id`, ses sédentaires laissés, paie le passage et les péages du devis `devis`, et quitte son lieu par la marche `marche`,
+/** La compagnie `id`, ses sédentaires laissés, prend le passage et paie les péages du devis `devis`, et quitte son lieu par la marche `marche`,
  *  l'état de ses Étapes lu une fois partie : fait `depart` à l'origine `origine`. */
-export function prendreLaRoute(get: Get, set: Set, id: IdDeCompagnie, { passage, peages, etapes, plan }: DevisDeTrajet, marche: MarcheDuTour, origine: number): void {
+export function prendreLaRoute(get: Get, set: Set, id: IdDeCompagnie, devis: DevisDeTrajet, marche: MarcheDuTour, origine: number): void {
+  const { passage, peages } = devis;
   const { mode, arrivee, route, bateau } = marche;
   laisserLesSedentaires(get, set, { compagnie: id });
-  if (passage?.cost) payerLePassage(get, set, id, passage.cost);
+  prendreLePassage(get, set, { compagnie: id }, mode, passage);
   if (peages) payerLesPeages(get, set, peages, { compagnie: id });
   quitterLeLogement(get, set, id);
   deplacer(get, set, id, null);
@@ -315,7 +306,7 @@ export function prendreLaRoute(get: Get, set: Set, id: IdDeCompagnie, { passage,
   const designeLeMode = { id: mode, nom: travelModeLabels(catalogueDu(get()))[mode] };
   const { worldMap, tourDeCampagne } = get();
   const faitDuDepart = journaliser(get, { genre: 'depart', numero: tourDeCampagne!.numero, compagnie: designeLaCompagnie(get(), id), vers: designeLeLieu(worldMap, marche.vers.lieu), mode: designeLeMode, arrivee, origine });
-  const etat = etapes === undefined ? {} : etatInitialDEtape(get(), { compagnie: id }, route, etapes, garanti(plan, route, 'plan du trajet ordonné').days);
+  const etat = etatInitialDEtape(get(), { compagnie: id }, route, devis);
   avecLeTour(set, (tour) => ({ ...tour, trajets: { ...tour.trajets, [id]: { ...marche, faitDuDepart, diseasesAtStart: maladiesAuDepart(get(), { compagnie: id }), ...etat } } }));
 }
 

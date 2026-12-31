@@ -2,31 +2,24 @@
 import type { Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { ActorView } from '../../engine/flowCore';
-import type { RencontreDuTour } from './etat';
 import { buildActorView } from '../../engine/actorView';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { puissancesDeDepart } from '../../engine/massBattle';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { garanti } from '../../lib/garanti';
 import { compagnieParId, hommesDebout, membresDebout } from '../compagnies';
-import { enceinteDuLieu } from '../constructionsDuLieu';
 import { hommesEnNombre } from '../garde';
 import { puissanceDesMachines } from '../monde/machinesDeSiege';
 import { machinesDesCompagnies, poidsDerriereLesMurs } from '../placeAssiegee';
 import { aUnComplice } from '../renseignement';
 import { puissanceDuLieu } from '../travauxDuLieu';
-import { placeById } from '../worldMap';
-import { campAssaillant } from './rencontre';
+import { assautDuLieu, type AffrontementDuTour } from './rencontre';
 
-type SansLeFait<R> = R extends unknown ? Omit<R, 'fait' | 'minute'> : never;
-/** Deux camps ou plus qui s'affrontent à un lieu ou sur une route, que la rencontre ait eu lieu ou non. */
-type AffrontementDuTour = SansLeFait<Extract<RencontreDuTour, { camps: unknown }>>;
-
-/** Le camp de la rencontre `r` qui donne l'assaut à l'enceinte de son lieu (`enceinteDuLieu`, `campAssaillant`), 0 ou 1 ;
+/** Le camp de la rencontre `r` qui donne l'assaut à l'enceinte de son lieu (`assautDuLieu`), 0 ou 1 ;
  *  `undefined` : ce n'est pas un siège. PUR. */
 export function campDuSiege(s: Jeu, r: AffrontementDuTour): 0 | 1 | undefined {
-  const assaillant = 'lieu' in r && !r.rase && enceinteDuLieu(s, placeById(s.worldMap!, r.lieu.lieu)) ? campAssaillant(s, r, r.lieu.lieu) : undefined;
-  return assaillant && (assaillant === 'groupe' ? 0 : 1);
+  const assaut = assautDuLieu(s, r);
+  return assaut && (assaut.assaillant === 'groupe' ? 0 : 1);
 }
 
 /** Le camp de la rencontre `r`, 0 ou 1, qui a un complice parmi les hommes du lieu, en face (`aUnComplice`) ; `undefined` : aucun, ou l'on se bat hors de la place. PUR. MyEdO/game#7710 */

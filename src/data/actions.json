@@ -362,6 +362,31 @@
     "rendu": null
   },
   {
+    "id": "renverser-l-avantage",
+    "type": "actions",
+    "label": "Renversement",
+    "icon": "interface/refaire",
+    "surface": "situation",
+    "gate": [
+      "renversement-connu",
+      "adversaire-a-renverser"
+    ],
+    "run": "basculerLeModeDeTouche",
+    "modeDeTouche": "renversement",
+    "coutAction": "aucun",
+    "maison": "arme un MODE d’attaque (la prochaine attaque au corps à corps gagnée prend l’Avantage de l’adversaire au lieu de blesser) — le coût est celui de l’attaque.",
+    "rule": {
+      "id": "renversement",
+      "type": "talent"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 144,
+      "note": "LDB 10 l.1008 ; AA 86 l.93"
+    },
+    "rendu": null
+  },
+  {
     "id": "protection-du-bouclier",
     "type": "actions",
     "label": "Prêter son bouclier",
@@ -650,6 +675,28 @@
       "book": "core-rulebook-5e",
       "page": 128,
       "note": "CRB 021 l.728"
+    },
+    "rendu": null
+  },
+  {
+    "id": "sort-sans-test",
+    "type": "actions",
+    "label": "Lancer sans Test",
+    "icon": "action/incanter",
+    "surface": "gestes",
+    "gate": [
+      "action-libre-hors-frenesie",
+      "magie-du-tour-ouverte"
+    ],
+    "run": "incanterLeSort",
+    "armed": true,
+    "mode": "incantation",
+    "candidates": "sorts-sans-test",
+    "coutAction": "action",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 66,
+      "note": "EDOC 084 l.36"
     },
     "rendu": null
   },
@@ -2108,13 +2155,12 @@
     "surface": "situation",
     "gate": [
       "navire",
-      "navire-action",
       "pieces-au-navire"
     ],
     "run": "armerLeMode",
     "armed": true,
     "mode": "bordee",
-    "coutAction": "action",
+    "coutAction": "gratuit",
     "rule": {
       "id": "test-equipage-batterie",
       "type": "regle"

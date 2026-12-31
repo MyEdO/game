@@ -702,9 +702,19 @@
      },
      "facing": "E",
      "label": "La Louve grise",
-     "crewIds": [
-      "louve-helm",
-      "louve-gun"
+     "equipage": [
+      {
+       "kind": "entite",
+       "entityId": {
+        "id": "louve-helm"
+       }
+      },
+      {
+       "kind": "entite",
+       "entityId": {
+        "id": "louve-gun"
+       }
+      }
      ],
      "postes": [
       {
@@ -712,7 +722,6 @@
         "id": "canon-moyen"
        },
        "side": "tribord",
-       "crewIds": [],
        "munitions": {
         "boulet-et-poudre": 12,
         "mitraille-et-poudre": 4
@@ -726,7 +735,6 @@
         "id": "canon-moyen"
        },
        "side": "babord",
-       "crewIds": [],
        "munitions": {
         "boulet-et-poudre": 12,
         "mitraille-et-poudre": 4
@@ -740,7 +748,6 @@
         "id": "pierrier"
        },
        "side": "proue",
-       "crewIds": [],
        "munitions": {
         "balles-et-poudre-pierrier": 16
        },
@@ -839,12 +846,37 @@
      },
      "facing": "O",
      "label": "La cogue pirate",
-     "crewIds": [
-      "pirate-1",
-      "pirate-2",
-      "chef-pirate-1",
-      "cogue-helm",
-      "cogue-gun"
+     "equipage": [
+      {
+       "kind": "entite",
+       "entityId": {
+        "id": "pirate-1"
+       }
+      },
+      {
+       "kind": "entite",
+       "entityId": {
+        "id": "pirate-2"
+       }
+      },
+      {
+       "kind": "entite",
+       "entityId": {
+        "id": "chef-pirate-1"
+       }
+      },
+      {
+       "kind": "entite",
+       "entityId": {
+        "id": "cogue-helm"
+       }
+      },
+      {
+       "kind": "entite",
+       "entityId": {
+        "id": "cogue-gun"
+       }
+      }
      ],
      "postes": [
       {
@@ -852,7 +884,6 @@
         "id": "canon-moyen"
        },
        "side": "tribord",
-       "crewIds": [],
        "munitions": {
         "boulet-et-poudre": 12
        },
@@ -865,7 +896,6 @@
         "id": "canon-moyen"
        },
        "side": "babord",
-       "crewIds": [],
        "munitions": {
         "boulet-et-poudre": 12
        },
@@ -878,7 +908,6 @@
         "id": "canon-moyen"
        },
        "side": "proue",
-       "crewIds": [],
        "munitions": {
         "boulet-et-poudre": 8
        },
