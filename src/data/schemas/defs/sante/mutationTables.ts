@@ -29,6 +29,7 @@ const doc = document(
 export const schema = doc.schema;
 export const meta = doc.meta;
 
+export const cles = doc.cles;
 export const VARIANT_RESOLVED_FIELDS = doc.variantes;
 
 export const exposition = doc.exposition;

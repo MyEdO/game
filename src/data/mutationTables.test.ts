@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { desEnSuite } from '../engine/dice.testkit';
-import { bibliothequeDe, collectionDuCatalogue, composer, entreeDe } from './schemas/catalogue/catalogue';
+import { bibliothequeDe, collectionDuCatalogue, composer, entreeDe, type Catalogue } from './schemas/catalogue/catalogue';
 import { catalogueDeTest } from './schemas/catalogue/catalogueDeTest.testkit';
 import { mutationTablePlayerLabel, mutationTableRows } from './schemas/catalogue/mutations';
 import { mutationAuxDes } from '../engine/mutationsDeTest.testkit';
@@ -47,14 +47,14 @@ describe('Table de Corruption du catalogue', () => {
 
 describe('Les Tableaux de Corruption suivent le cœur (LDB 19 l.112-163 ; CRB 043 l.84-136)', () => {
   const sous = (coeur: '4e' | '5e') => composer(bibliothequeDe(catalogueDuBanc()), { regles: {}, coeur });
-  const LIVRE = { '4e': 'livre-de-base', '5e': 'core-rulebook-5e' } as const;
+  const coeurDuLivre = (id: string, cat: Catalogue) => entreeDe('books', entreeDe('mutations', id, cat)?.source?.book ?? '', cat)?.coeur;
 
   it.each(['4e', '5e'] as const)('%s : chaque rangée porte la description et l’effet de son livre, le dé couvert de 1 à 100', (coeur) => {
     const cat = sous(coeur);
     for (const table of ['physique', 'mentale']) {
       const rangees = mutationTableRows(table, cat);
       expect(rangees.flatMap(({ min, max }) => Array.from({ length: max - min + 1 }, (_, i) => min + i))).toEqual(Array.from({ length: 100 }, (_, i) => i + 1));
-      expect(rangees.filter(({ id }) => entreeDe('mutations', id, cat)?.source?.book !== LIVRE[coeur])).toEqual([]);
+      expect(rangees.filter(({ id }) => coeurDuLivre(id, cat) !== coeur)).toEqual([]);
     }
   });
 
