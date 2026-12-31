@@ -71,7 +71,7 @@ describe('la dame au teint pâle (MSR, pages 69 et 70)', () => {
 describe('les trois jours (MSR, pages 70 et 71)', () => {
   it('un os, un chien, et une embrassade', () => { a(V); aller(51, 37); expect(dialogue()).toBe('msr-witt-un-os'); repondre('aider'); gagner(); expect(dialogue()).toBe('msr-witt-embrassade'); repondre('fin', 1, 1); jouerLesTests(1); expect(entite('chien-a-l-os')).toBeUndefined(); });
 
-  it('Emrer demande de l’aide pour ce qu’elle a dans les bras', () => { a(V, { 'msr-ch6-jour-2': true }); aller(44, 28); aller(41, 30); if (dialogue() === 'msr-witt-la-dame') suivre('laisser', 'fin'); aller(39, 29); expect(dialogue()).toBe('msr-witt-emrer'); repondre('regarder', 1, 1); jouerLesTests(1); expect(dialogue()).toBe('msr-witt-la-couverture'); suivre('oui', 'fin'); expect(entite('emrer')).toBeUndefined(); });
+  it('Emrer demande de l’aide pour ce qu’elle a dans les bras', () => { a(V, { 'msr-ch6-jour-2': true, 'msr-witt-dame-vue': true }); aller(44, 28); aller(41, 30); if (dialogue() === 'msr-witt-la-dame') suivre('laisser', 'fin'); aller(39, 29); expect(dialogue()).toBe('msr-witt-emrer'); repondre('regarder', 1, 1); jouerLesTests(1); expect(dialogue()).toBe('msr-witt-la-couverture'); suivre('oui', 'fin'); expect(entite('emrer')).toBeUndefined(); });
 
   it('le soir du deuxième jour, on confisque le bateau, et le boulier n’y change rien', () => {
     a(V, { 'msr-ch6-jour-2': true, 'msr-ch6-soir-2': true }, 19); unPas(); expect(dialogue()).toBe('msr-witt-confisque'); suivre('pourquoi', 'payer', 'obeir', 'fin'); expect([su('bateau-saisi'), entite('votre-bateau'), objectifs()]).toEqual([true, undefined, expect.arrayContaining(['msr-ch6-bateau'])]);

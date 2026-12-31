@@ -34,7 +34,7 @@ import { diligenceCampaign } from '../campagnes';
 
 jouerLaCampagne(diligenceCampaign);
 afterEach(() => { resetDesFixes(); vi.restoreAllMocks(); });
-const RATE = 99, FOND = 'oubliettes-de-wittgenstein', LICE = 'basse-lice-de-wittgenstein', HAUTE = 'haute-lice-de-wittgenstein', SOMBRE = 'tour-sombre', TEMPLE = 'temple-de-slaanesh', LOGIS = 'habitations-de-wittgenstein', ECLAIRS = 'tour-de-sorcellerie';
+const FOND = 'oubliettes-de-wittgenstein', LICE = 'basse-lice-de-wittgenstein', HAUTE = 'haute-lice-de-wittgenstein', SOMBRE = 'tour-sombre', TEMPLE = 'temple-de-slaanesh', LOGIS = 'habitations-de-wittgenstein', ECLAIRS = 'tour-de-sorcellerie';
 const ICI = { 'edo-ch9-clos': true, 'msr-ch5-clos': true, 'msr-ch6-arrivee': true, 'msr-ch6-clos': true, 'msr-ch7-entre': true };
 const su = (id: string) => get().flags[`msr-ch7-${id}`] === true;
 const ou = () => get().scene?.id;
@@ -44,9 +44,9 @@ const auCachot = () => { unPas(); expect([ou(), dialogue(), su('prisonniers')]).
 
 describe('la haute lice (MSR, pages 99 à 104)', () => {
   it('le porche : les casques, le fer, ou Sigrid à côté', () => {
-    a(HAUTE, { 'msr-ch7-en-gardes': true }); const xp = px(); aller(40, 58); expect(dialogue()).toBe('msr-haut-le-porche'); repondre('casque', 1); expect([dialogue(), su('tour-de-garde-prise'), gagnes(xp)]).toEqual(['msr-haut-la-releve', true, tous(50)]);
-    a(HAUTE, { 'msr-ch7-basse-lice-prise': true, 'msr-ch7-sigrid-vient': true }); aller(40, 58); expect(offertes()).not.toContain('casque'); repondre('combattre'); expect(combattant('sigrid-au-porche').camp).toBe('groupe'); gagner(); expect([dialogue(), su('tour-de-garde-prise')]).toEqual(['msr-haut-la-tour-est-prise', true]);
-    a(HAUTE); aller(40, 58); repondre('combattre'); tomber(); auCachot();
+    a(HAUTE, { 'msr-ch7-en-gardes': true }); const xp = px(); aller(40, 60); aller(40, 58); expect(dialogue()).toBe('msr-haut-le-porche'); repondre('casque', 1); expect([dialogue(), su('tour-de-garde-prise'), gagnes(xp)]).toEqual(['msr-haut-la-releve', true, tous(50)]);
+    a(HAUTE, { 'msr-ch7-basse-lice-prise': true, 'msr-ch7-sigrid-vient': true }); aller(40, 60); aller(40, 58); expect(offertes()).not.toContain('casque'); repondre('combattre'); expect(combattant('sigrid-au-porche').camp).toBe('groupe'); gagner(); expect([dialogue(), su('tour-de-garde-prise')]).toEqual(['msr-haut-la-tour-est-prise', true]);
+    a(HAUTE); aller(40, 60); aller(40, 58); repondre('combattre'); tomber(); auCachot();
   });
 
   it('la gueule du potager recrache qui elle a gardé', () => {
@@ -85,9 +85,9 @@ describe('les habitations (MSR, pages 108 à 113)', () => {
 
   it('Ulfhednar pactise, et trahit quand l’orage passe', () => { a(LOGIS); aller(41, 14); expect(dialogue()).toBe('msr-logi-ulfhednar'); repondre('accepter'); expect(su('ulfhednar-allie')).toBe(true); a(LOGIS, { 'msr-ch7-ulfhednar-allie': true, 'msr-ch7-orage': true }); aller(48, 18); lire(); if (!get().battle) { aller(49, 18); if (dialogue() === 'msr-logi-il-trahit') repondre('combattre'); } gagner(); expect(su('ulfhednar-vaincu')).toBe(true); });
 
-  it('dame Ingrid tombée, sa boîte à bijoux porte la clef des graines', () => { a(LOGIS); aller(63, 26); expect(dialogue()).toBe('msr-logi-ingrid'); suivre('repondre', 'dire', 'combattre'); gagner(); expect(dialogue()).toBe('msr-logi-le-silence-des-chats'); lire(); toucher('la-boite-a-bijoux', 'prendre'); get().fenetreFermer('butin'); expect(portes('msr-cle-du-garde-manger')).toBe(1); });
+  it('dame Ingrid tombée, sa boîte à bijoux porte la clef des graines', () => { a(LOGIS); aller(74, 12); expect(dialogue()).toBe('msr-logi-ingrid'); suivre('repondre', 'dire', 'combattre'); gagner(); expect(dialogue()).toBe('msr-logi-le-silence-des-chats'); lire(); toucher('la-boite-a-bijoux', 'prendre'); get().fenetreFermer('butin'); expect(portes('msr-cle-du-garde-manger')).toBe(1); });
 
-  it('battu chez Kurt, on se réveille dans une armure', () => { a(LOGIS); aller(75, 10); if (dialogue() === 'msr-logi-l-atelier') lire(); voir('kurt-von-wittgenstein'); suivre('oui', 'combattre'); tomber(); expect(dialogue()).toBe('msr-logi-dans-une-armure'); });
+  it('battu chez Kurt, on se réveille dans une armure', () => { a(LOGIS); aller(63, 26); if (dialogue() === 'msr-logi-l-atelier') lire(); voir('kurt-von-wittgenstein'); suivre('oui', 'combattre'); tomber(); expect(dialogue()).toBe('msr-logi-dans-une-armure'); });
 });
 
 describe('la tour aux éclairs et la chute (MSR, pages 113 à 119)', () => {

@@ -1999,7 +1999,7 @@
     "stades": [
      {
       "id": "vu",
-      "prose": "Margritte von Wittgenstein descend au village et remonte avec quelqu’un. Le quelqu’un ne redescend pas.",
+      "prose": "Margritte von Wittgenstein descend au village chercher quelqu’un. D’habitude, le quelqu’un ne redescend pas.",
       "adapteDe": {
        "book": "mort-sur-le-reik",
        "page": 70,
@@ -2016,7 +2016,7 @@
     "stades": [
      {
       "id": "vu",
-      "prose": "Le nez des portraits de l’observatoire. Dagmar était de la maison.",
+      "prose": "Dagmar était un Wittgenstein. La maison a de la suite dans les idées, et dans le nez.",
       "adapteDe": {
        "book": "mort-sur-le-reik",
        "page": 69,
@@ -2033,7 +2033,7 @@
     "stades": [
      {
       "id": "vu",
-      "prose": "Rousseaux met une poudre dans le tord-boyaux, et il tient un carnet de ce qui pousse. La poudre vient du château.",
+      "prose": "Quelqu’un envoie à Rousseaux de quoi remplir de petites cuillères, et lui demande de noter ce qui pousse.",
       "adapteDe": {
        "book": "mort-sur-le-reik",
        "page": 73,
@@ -2050,7 +2050,7 @@
     "stades": [
      {
       "id": "vu",
-      "prose": "La poudre verte est de la malepierre broyée. Rousseaux ne le sait pas. La dame, si.",
+      "prose": "La poudre verte est de la malepierre broyée. Quelqu’un en met dans les bouteilles bleues.",
       "adapteDe": {
        "book": "mort-sur-le-reik",
        "page": 82,
@@ -2152,7 +2152,7 @@
     "stades": [
      {
       "id": "vu",
-      "prose": "L’escalier des grottes sort dans une remise en ruine de la basse lice.",
+      "prose": "Dans la basse lice, une remise en ruine a une dalle qui sonne creux.",
       "adapteDe": {
        "book": "mort-sur-le-reik",
        "page": 90,
@@ -2203,7 +2203,7 @@
     "stades": [
      {
       "id": "vu",
-      "prose": "Ludwig a vu, enfant, un escalier derrière l’autel de la chapelle.",
+      "prose": "L’autel de la chapelle glisse sur le côté. Dessous, un escalier descend vers une lueur verte.",
       "adapteDe": {
        "book": "mort-sur-le-reik",
        "page": 106,
@@ -2216,11 +2216,11 @@
     "id": "msr-indice-wittgenstein-malediction",
     "affaireId": "msr-affaire-wittgenstein",
     "kind": "indice",
-    "titre": "Une étoile filante",
+    "titre": "La malédiction",
     "stades": [
      {
       "id": "vu",
-      "prose": "Dagmar a ramené une pierre du ciel au château. Depuis, la maison change de forme, une personne à la fois.",
+      "prose": "La maison change de forme, une personne à la fois. Ludwig parle d’une malédiction.",
       "adapteDe": {
        "book": "mort-sur-le-reik",
        "page": 104,
@@ -245253,21 +245253,32 @@
         "id": "ouvrir",
         "label": "Soulever la trappe.",
         "flow": {
-         "kind": "sequence",
-         "etapes": [
-          {
-           "kind": "effet",
-           "effet": {
-            "type": "startDialogue",
-            "dialogue": {
-             "id": "msr-witt-la-trappe"
-            },
-            "speakerId": {
-             "id": "herbert"
-            }
+         "kind": "si",
+         "condition": {
+          "kind": "flag",
+          "expr": "msr-ch6-trappe-clouee"
+         },
+         "alors": {
+          "kind": "effet",
+          "effet": {
+           "type": "startDialogue",
+           "dialogue": {
+            "id": "msr-witt-la-trappe-clouee"
            }
           }
-         ]
+         },
+         "sinon": {
+          "kind": "effet",
+          "effet": {
+           "type": "startDialogue",
+           "dialogue": {
+            "id": "msr-witt-la-trappe"
+           },
+           "speakerId": {
+            "id": "herbert"
+           }
+          }
+         }
         }
        }
       ]
@@ -248489,7 +248500,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Elle descend le chemin comme on descend un escalier. Du velours noir, un ourlet qui ne touche pas la boue, une figure pâle qui n’a jamais rencontré le soleil. Derrière elle, il y a six hommes en armure. Ils ne sont pas pâles. On ne voit pas ce qu’ils sont, ils gardent leur casque. On les sent.*\n\n*Deux d’entre eux tiennent un jeune homme par les coudes. Il marche encore, mais ses pieds ne décident plus.* « S’il vous plaît, *dit-il. Il le dit à vous.* « Vous n’êtes pas d’ici. S’il vous plaît. »",
+       "desc": "*Elle descend le chemin sur un cheval blanc, et elle met pied à terre pour mieux voir. Du velours d’un bleu si foncé que tout le monde le dira noir, un ourlet qui ne touche pas la boue, une figure pâle qui n’a jamais rencontré le soleil. Derrière elle, il y a six hommes en armure. Ils ne sont pas pâles. On ne voit pas ce qu’ils sont, ils gardent leur casque. On les sent.*\n\n*Deux d’entre eux tiennent un jeune homme par les coudes. Il marche encore, mais ses pieds ne décident plus.* « S’il vous plaît, *dit-il, et c’est à vous qu’il le dit.* Vous n’êtes pas d’ici. S’il vous plaît. »",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 69,
@@ -248610,7 +248621,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Un observatoire, un mur, des cadres. Le même nez, trois fois, au-dessus de trois cols différents. Le quatrième cadre était vide. Il vient de passer devant vous.*",
+       "desc": "*Un observatoire, un mur, une douzaine de cadres. Le même nez, douze fois, au-dessus de douze cols différents. Le treizième vient de passer devant vous.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 69,
@@ -248817,7 +248828,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "« *Tiens*, *dit la dame.* Des gens qui ont une opinion. » *Elle lève une main gantée. Les mendiants hurlent, et ils courent partout, surtout dans vos jambes. Les six hommes lâchent les coudes, et ils avancent. L’odeur arrive la première.*",
+       "desc": "« Tiens, *dit la dame.* Des gens qui ont une opinion. » *Elle lève une main gantée. Les mendiants hurlent, et ils courent partout, surtout dans vos jambes. Les six hommes lâchent les coudes, et ils avancent. L’odeur arrive la première.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 70,
@@ -248892,7 +248903,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Elle est déjà loin. Elle ne court pas, elle est seulement plus haut. Le jeune homme est assis par terre. Il touche ses coudes, l’un après l’autre.*\n\n« Emrer, *dit-il.* C’est ma femme. Je vais aller lui dire. » *Il se lève.* « Ils vont redescendre, vous savez. Ils redescendent toujours. Merci quand même. »",
+       "desc": "*Il n’y a plus de velours sur le chemin, ni debout, ni couché. Le jeune homme est assis par terre. Il touche ses coudes, l’un après l’autre.*\n\n« Emrer, *dit-il.* C’est ma femme. Je vais aller lui dire. » *Il se lève.* « Ils vont redescendre, vous savez. Ils redescendent toujours. Merci quand même. »",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 70,
@@ -249697,7 +249708,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Elle vous écoute jusqu’au bout, poliment. Puis elle va se mettre au bord du chemin, avec la couverture, et elle attend les suivants.*",
+       "desc": "*Elle vous écoute jusqu’au bout, poliment. Puis elle s’en va le long du chemin, avec la couverture, au-devant des suivants.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 70,
@@ -249709,7 +249720,17 @@
        "choix": [
         {
          "id": "fin",
-         "label": "S’éloigner."
+         "label": "S’éloigner.",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "moveEntity",
+           "id": {
+            "id": "emrer"
+           },
+           "remove": true
+          }
+         }
         }
        ]
       }
@@ -249750,7 +249771,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Il y a vingt hommes sur l’appontement. Huit sont déjà sur votre bateau, et ils y rangent leurs pieds. Les douze autres ont chacun une arbalète. Ils ont réparti vos poitrines, équitablement.*\n\n« *Descendez de ce bateau, bande de racailles* », *hurle le sergent, par habitude, car vous en êtes déjà descendus.* « *Amenez vos dégoûtantes carcasses sur le quai ou vous finirez en pâture aux corbeaux !* »",
+       "desc": "*Il y a vingt hommes sur l’appontement. Huit sont déjà sur votre bateau, et ils y rangent leurs pieds. Les douze autres ont chacun une arbalète. Ils visent la poitrine, avec application.*\n\n« *Descendez de ce bateau, bande de racailles* », *hurle le sergent, par habitude, car vous êtes déjà à terre.* « *Amenez vos dégoûtantes carcasses sur le quai ou vous finirez en pâture aux corbeaux !* »",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 70,
@@ -250374,7 +250395,7 @@
       },
       {
        "id": "tempete",
-       "desc": "« Il y a deux ans. Une pluie noire, trois jours. Elle ne mouillait pas, elle collait. » *Il repose la chope.* « Avant, on avait des moutons. Après, on a eu autre chose, à la place, dans la même bergerie. Ma femme est morte. Mes garçons aussi. J’ai arrêté de regarder la pluie. »",
+       "desc": "« Il y a deux ans. Une nuit de vent et d’éclairs, sans une goutte. Puis une pluie noire, une semaine. Elle ne mouillait pas, elle collait. » *Il repose la chope.* « Avant, on avait des moutons. Après, on a eu autre chose, à la place, dans la même bergerie. Ma femme est morte. Mes garçons aussi. J’ai arrêté de regarder la pluie. »",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 69,
@@ -250496,6 +250517,29 @@
      ]
     },
     {
+     "id": "msr-witt-la-trappe-clouee",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "*Douze clous. Il en a mis deux au même endroit. Cette fois, c’est cloué.*",
+       "adapteDe": {
+        "book": "mort-sur-le-reik",
+        "page": 72,
+        "note": "MSR 54 l.19"
+       },
+       "choix": [
+        {
+         "id": "fin",
+         "label": "Compter les clous."
+        }
+       ]
+      }
+     ]
+    },
+    {
      "id": "msr-witt-la-trappe",
      "start": {
       "id": "n"
@@ -250556,6 +250600,10 @@
            {
             "kind": "flag",
             "expr": "msr-ch6-vieil-homme-sauf"
+           },
+           {
+            "kind": "flag",
+            "expr": "msr-ch6-traques"
            }
           ]
          },
@@ -250571,7 +250619,7 @@
       },
       {
        "id": "bois",
-       "desc": "« Des arbres, *disent-ils tous les trois.* » *Ils l’ont dit très vite, et exactement ensemble.*",
+       "desc": "« Des arbres, *dit-on à toutes les tables.* » *Ils l’ont dit très vite, et exactement ensemble.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 68,
@@ -251177,7 +251225,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Il reste trois pintes. Herbert les regarde, puis il les pousse vers vous, avec une chiffonnette.* « Sans la paille, *dit-il.* »\n\n*Le vieux Lothar tient sa mâchoire à deux mains. Il cherche quelque chose à dire. Il vous donne son tabouret.*",
+       "desc": "*Il reste trois pintes. Herbert les regarde, puis il les pousse vers vous, avec une chiffonnette.* « Sans la paille, *dit-il.* »\n\n*Le plus vieux de la salle tient sa mâchoire à deux mains. Il cherche quelque chose à dire. Il vous donne son tabouret.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 71,
@@ -251238,7 +251286,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Trois casques se consultent. On paie, ce qui n’était jamais arrivé. Ils partent vers le sud, d’un bon pas.*\n\n*La salle respire. Lothar aussi, par le nez, avec un sifflement.*",
+       "desc": "*Trois casques se consultent. On paie, ce qui n’était jamais arrivé. Ils partent vers le sud, d’un bon pas.*\n\n*La salle respire. Le plus vieux aussi, par le nez, avec un sifflement.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 71,
@@ -251386,7 +251434,7 @@
        "choix": [
         {
          "id": "camp",
-         "label": "« On nous a dit : demandez à Hilda. »",
+         "label": "« On cherche des gens qui n’aiment pas les casques. »",
          "when": {
           "kind": "any",
           "of": [
@@ -251397,6 +251445,10 @@
            {
             "kind": "flag",
             "expr": "msr-ch6-vieil-homme-sauf"
+           },
+           {
+            "kind": "flag",
+            "expr": "msr-ch6-traques"
            }
           ]
          },
@@ -251429,7 +251481,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Une jeune femme s’est approchée. Elle a de la farine dans les cheveux.* « Hilda. Il y en a d’autres qui vont venir. Dans deux heures, à peu près : c’est le temps qu’il leur faut pour lacer Kratz dans son armure. »\n\n« Je connais des gens, dans les bois. Ils n’aiment pas les casques non plus. Je vous y mène. C’est une demi-heure, si vous marchez où je marche. »",
+       "desc": "*La jeune femme a de la farine dans les cheveux.* « Hilda. Il en viendra d’autres. Il en vient toujours d’autres, le temps de lacer Kratz dans son armure. »\n\n« Je connais des gens, dans les bois. Ils n’aiment pas les casques non plus. Je vous y mène. C’est une demi-heure, si vous marchez où je marche. »",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 71,
@@ -251450,6 +251502,16 @@
             "effet": {
              "type": "setFlag",
              "flag": "msr-ch6-avec-hilda"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "hilda"
+             },
+             "remove": true
             }
            },
            {
@@ -251677,7 +251739,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Une botte s’arrête à la hauteur de votre œil. Elle réfléchit. Quelqu’un, dehors, dit qu’il n’a rien vu, et il le dit si mal que c’en est beau. La botte s’en va lui expliquer.*\n\n*Deux heures plus tard, il reste une rue, et moins de portes.*",
+       "desc": "*Une botte s’arrête à la hauteur de votre œil. Elle attend. Quelqu’un, dehors, dit qu’il n’a rien vu, et il le dit si mal que c’en est beau. La botte s’en va lui expliquer.*\n\n*Deux heures plus tard, il reste une rue, et moins de portes.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 71,
@@ -251753,6 +251815,16 @@
             "effet": {
              "type": "setFlag",
              "flag": "msr-ch6-avec-hilda"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "hilda"
+             },
+             "remove": true
             }
            },
            {
@@ -251950,7 +252022,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "« C’est fermé, *dit le vieux. Le moulin tourne.* « Il tourne tout seul. C’est le vent. » *Il a de la farine jusqu’aux sourcils.*\n\n*Quelque chose remue au-dessous, dans la cave. Il tousse très fort, pour couvrir.*",
+       "desc": "« C’est fermé, *dit le vieux. Le moulin tourne.* Il tourne tout seul. C’est le vent. » *Il a de la farine jusqu’aux sourcils.*\n\n*Quelque chose remue au-dessous, dans la cave. Il tousse très fort, pour couvrir.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 79,
@@ -251996,7 +252068,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "« Il n’y en a jamais eu. S’il y en avait, les gardes la prendraient. S’il n’y en a pas, ils s’en vont. » *Il réfléchit à sa phrase, et elle lui plaît.* « Et ma petite-fille n’est pas là non plus. »",
+       "desc": "« Il n’y en a jamais eu. S’il y en avait, les gardes la prendraient. S’il n’y en a pas, ils s’en vont. » *Il se répète la phrase tout bas, et elle lui plaît.* « Et ma petite-fille n’est pas là non plus. »",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 79,
@@ -252025,7 +252097,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Une vieille dame très droite tient la porte. Elle a des lunettes, et elle regarde à côté.* « Asseyez-vous sur le banc. Le docteur reçoit les pauvres le mardi. »\n\n*Vous dites que vous n’êtes pas venus pour cela.* « Le mardi, *confirme Frau Blucher.* Pour vous, tout de suite, alors. Le cabinet est au fond. Essuyez vos pieds. » *Vous les aviez essuyés.*",
+       "desc": "*Une vieille dame très droite tient la porte. Elle a des lunettes, et elle regarde à côté.* « Asseyez-vous sur le banc. Le docteur reçoit les pauvres le mardi. »\n\n*Vous dites que ce n’est pas pour cela.* « Le mardi, *confirme Frau Blucher.* Pour vous, tout de suite, alors. Le cabinet est au fond. Essuyez vos pieds. » *Vous les aviez essuyés.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 72,
@@ -252256,7 +252328,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Une université bretonne, trois sceaux, une signature à boucles. Le nom de Rousseaux est écrit d’une autre encre, et l’université aussi.*",
+       "desc": "*La Faculté de médecine de l’Université de Quenelles, trois sceaux, une signature à boucles. Rien ne dépasse. C’est le papier le plus en règle de tout le village.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 73,
@@ -252560,7 +252632,7 @@
       },
       {
        "id": "vexe",
-       "desc": "« *Bien évidemment. Vous autres, voyageurs bien éduqués, en savez plus sur la médecine que les médecins et les professeurs de la meilleure académie de toute la Bretonnie. Suis-je bête d’avoir pensé le contraire.* »",
+       "desc": "« *Bien évidemment, vous autres, voyageurs bien éduqués, en savez plus sur la médecine que les médecins et les professeurs de la meilleure académie de toute la Bretonnie. Suis-je bête d’avoir pensé le contraire.* »",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 82,
@@ -252660,7 +252732,7 @@
         },
         {
          "id": "refuser",
-         "label": "« Nous sommes attendus ailleurs. »",
+         "label": "« On nous attend ailleurs. »",
          "next": {
           "id": "ailleurs"
          }
@@ -253287,7 +253359,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Il regarde ce que vous tenez. Il regarde la porte.* « Vous avez fouillé. » *Il est vraiment blessé.* « Je pourrais appeler Kurt. »",
+       "desc": "*Il regarde vos mains. Il regarde la porte.* « Vous avez fouillé. » *Il est vraiment blessé.* « Je pourrais appeler. »",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 82,
@@ -253363,7 +253435,7 @@
         },
         {
          "id": "combattre",
-         "label": "« Appelez-le. »",
+         "label": "« Appelez. »",
          "flow": {
           "kind": "effet",
           "effet": {
@@ -253376,7 +253448,7 @@
         },
         {
          "id": "fin",
-         "label": "Reposer le tout, et sortir.",
+         "label": "Sortir.",
          "flow": {
           "kind": "si",
           "condition": {
@@ -253407,7 +253479,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "« De l’anatomie ! *Il a crié. Il baisse la voix.* On dissèque, dans toutes les académies. Il faut bien apprendre. »\n\n*Vous parlez des couverts. De l’argenterie, avec un monogramme. Il ne dit plus rien. Il s’essuie la bouche, et il s’aperçoit qu’il s’est essuyé la bouche.*",
+       "desc": "« De l’anatomie ! *Il a crié. Il baisse la voix.* On dissèque, dans toutes les académies. Il faut bien apprendre. »\n\n*Vous parlez de l’odeur, et des mouches. Il ne dit plus rien. Il s’essuie la bouche, et il s’aperçoit qu’il s’est essuyé la bouche.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 82,
@@ -253511,7 +253583,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "« Un simple. Un minéral. Dame Margritte le fait venir. Cela réchauffe. » *Vous dites le mot. Malepierre. Il rit, puis il ne rit plus, parce qu’il a une bonne mémoire, et un carnet.*\n\n« Non, *dit Rousseaux.* Non, elle me l’aurait dit. » *Il porte la main à sa joue. Il compte. Sujet 4. Sujet 9. Dix ans d’ordonnances.* « Je vais aller lui demander. »",
+       "desc": "« Un simple. Un minéral. Dame Margritte le fait venir. Cela réchauffe. » *Vous demandez ce qui fait pousser des mains, à la petite cuillère. Il dit le mot pour rire. Malepierre. Puis il ne rit plus, parce qu’il a une bonne mémoire, et un carnet.*\n\n« Non, *dit Rousseaux.* Non, elle me l’aurait dit. » *Il porte la main à sa joue. Il compte. Sujet 4. Sujet 9. Dix ans d’ordonnances.* « Je vais aller lui demander. »",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 82,
@@ -253617,7 +253689,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Frau Blucher est sur le seuil. Elle a tout vu, cette fois. Elle hurle, très juste, et elle tombe d’une pièce, les lunettes sur le nez.*\n\n*Quand vous revenez avec de l’eau, le banc est vide. Il manque la pomme de terre.*",
+       "desc": "*Frau Blucher est sur le seuil. Elle a tout vu, cette fois. Elle hurle, très juste, et elle tombe d’une pièce, les lunettes sur le nez.*\n\n*Quand vous revenez avec de l’eau, il n’y a plus personne sur le seuil. Les lunettes sont restées.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 72,
@@ -253643,7 +253715,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*On vous a mis dehors, contre l’arbre, avec un bandage. Il est bien fait.* « Le docteur reçoit les pauvres le mardi », *dit la porte.*",
+       "desc": "*Vous voilà dehors, contre l’arbre, avec un bandage. Il est bien fait.* « Le docteur reçoit les pauvres le mardi », *dit la porte.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 72,
@@ -253897,7 +253969,7 @@
       },
       {
        "id": "baies",
-       "desc": "« Des baies. Du feu. De l’amour. » *Il réfléchit.* « Et la cuillère du docteur. » *Il chante la cuillère du docteur.*",
+       "desc": "« Des baies. Du feu. De l’amour. » *Il compte sur ses doigts, il en reste un.* « Et la cuillère du docteur. » *Il chante la cuillère du docteur.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 82,
@@ -254205,7 +254277,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Des baies. Vous en êtes à peu près sûrs.*",
+       "desc": "*Des baies. C’est à peu près certain.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 75,
@@ -254523,7 +254595,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Le verre ne tremble pas. Il s’arrête.* « Dagmar. Mon grand-oncle. On m’a toujours dit que son cadre était vide. » *Elle vous regarde pour de bon, cette fois. On sent où elle poserait la première incision.*",
+       "desc": "*Le verre ne tremble pas. Il s’arrête.* « Dagmar. Mon trisaïeul. On m’a toujours dit que j’avais son nez. » *Elle vous regarde pour de bon, cette fois. On sent où elle poserait la première incision.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 69,
@@ -254785,7 +254857,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*L’oie s’éloigne. Le plafond arrive, avec ses moulures. Quelqu’un dit :* « Doucement, celui-ci a l’os lourd. »",
+       "desc": "*L’oie s’éloigne. Le plafond arrive, avec ses moulures. Quelqu’un dit :* « Doucement, cela a l’os lourd. »",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 76,
@@ -254892,7 +254964,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Des têtes tombent dans des assiettes. Pas toutes. La porte de la cuisine s’ouvre, et quatre casques regardent combien il en reste.*",
+       "desc": "*Les bougies se dédoublent, puis elles se recollent. La porte de la cuisine s’ouvre, et quatre casques regardent combien de têtes il reste au-dessus des assiettes.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 76,
@@ -254962,7 +255034,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Une chaise est tirée. Une serviette est pliée dessus, avec un peu de rouge, et ce n’est pas du sang. La porte du jardin bat.*\n\n*Elle a pris le temps de plier la serviette.*",
+       "desc": "*Une chaise est tirée. Une serviette est pliée dessus, avec un peu de rouge, et ce n’est pas du sang. La porte du jardin bat. De velours, nulle part, ni debout, ni couché.*\n\n*Elle a pris le temps de plier la serviette.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 76,
@@ -255072,7 +255144,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*La trappe se soulève. Elle n’était pas clouée. Herbert vous voit sortir du plancher, l’un après l’autre, et il compte, avec ses lèvres, et il regarde derrière vous s’il en vient d’autres.*\n\n« Par où ? *dit-il.* » *Vous parlez du trou, de la craie, de la grande silhouette au tablier. Il s’assoit. Il se relève, il va chercher un marteau.*",
+       "desc": "*La trappe se soulève. Elle n’était pas clouée. Herbert vous voit sortir du plancher, et il compte, avec ses lèvres, et il regarde derrière vous s’il en vient d’autres.*\n\n« Par où ? *dit-il.* » *Vous parlez du tunnel, et de ceux qui y vivent. Il s’assoit. Il se relève, il va chercher un marteau.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 72,
@@ -255238,7 +255310,7 @@
        "choix": [
         {
          "id": "tirer",
-         "label": "Tirer dessus, tous ensemble.",
+         "label": "Tirer dessus, à pleines mains.",
          "flow": {
           "kind": "test",
           "test": {
@@ -255363,7 +255435,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Vous êtes dans le fossé, au bord du village. Vos vêtements sont déchirés, et vous avez les deux chaussures. On vous a jetés. Ils chassaient pour rire.*",
+       "desc": "*Vous êtes dans le fossé, au bord du village. Vos vêtements sont déchirés, et vous avez les deux chaussures. On s’est débarrassé de vous. Ils chassaient pour rire.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 80,
@@ -255580,6 +255652,13 @@
      "flow": {
       "kind": "sequence",
       "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-witt-dame-vue"
+        }
+       },
        {
         "kind": "effet",
         "effet": {
@@ -255851,7 +255930,7 @@
      },
      "when": {
       "kind": "flag",
-      "expr": "msr-ch6-jour-2,!msr-ch6-traques,!msr-ch6-clos"
+      "expr": "msr-ch6-jour-2,msr-witt-dame-vue,!msr-ch6-traques,!msr-ch6-clos"
      }
     },
     {
@@ -256519,16 +256598,38 @@
      },
      "once": true,
      "flow": {
-      "kind": "effet",
-      "effet": {
-       "type": "startDialogue",
-       "dialogue": {
-        "id": "msr-doc-seuil"
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-ch6-medecin-rencontre"
+        }
        },
-       "speakerId": {
-        "id": "frau-blucher"
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "moveEntity",
+         "id": {
+          "id": "rousseaux-dehors"
+         },
+         "remove": true
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "startDialogue",
+         "dialogue": {
+          "id": "msr-doc-seuil"
+         },
+         "speakerId": {
+          "id": "frau-blucher"
+         }
+        }
        }
-      }
+      ]
      },
      "when": {
       "kind": "flag",
@@ -256545,13 +256646,35 @@
      },
      "once": true,
      "flow": {
-      "kind": "effet",
-      "effet": {
-       "type": "startDialogue",
-       "dialogue": {
-        "id": "msr-doc-cabinet"
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-ch6-medecin-rencontre"
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "moveEntity",
+         "id": {
+          "id": "rousseaux-dehors"
+         },
+         "remove": true
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "startDialogue",
+         "dialogue": {
+          "id": "msr-doc-cabinet"
+         }
+        }
        }
-      }
+      ]
      },
      "when": {
       "kind": "flag",
@@ -264046,7 +264169,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Le bras descend. L’autel aussi. Il s’enfonce dans l’estrade, sans un bruit, avec son livre et sa clef, et il s’arrête plus bas, dans le noir. Les morts d’ici ont été bien traités, autrefois.*",
+       "desc": "*Le bras descend. L’autel aussi. Il s’enfonce dans l’estrade, sans un bruit, avec tout ce qu’il porte, et il s’arrête plus bas, à portée de main. Les morts d’ici ont été bien traités, autrefois.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 76,
@@ -264261,7 +264384,7 @@
         },
         {
          "id": "rire",
-         "label": "Le lire à voix haute, avec la voix du canard de Kurt.",
+         "label": "Le lire à voix haute, avec une voix de canard.",
          "when": {
           "kind": "flag",
           "expr": "!msr-ch6-benediction,!msr-ch6-moqueurs"
@@ -264782,7 +264905,7 @@
            "chacun": "unSuffit",
            "difficulty": "intermediaire",
            "stake": {
-            "authored": "Dire de quelle bête il s’agit, et vouloir se tromper."
+            "authored": "Dire de quelle bête il s’agit, sans déranger les rats."
            }
           },
           "reussite": {
@@ -264851,7 +264974,7 @@
            "chacun": "unSuffit",
            "difficulty": "accessible",
            "stake": {
-            "authored": "Dire de quelle bête il s’agit, et vouloir se tromper."
+            "authored": "Dire de quelle bête il s’agit, sans déranger les rats."
            }
           },
           "reussite": {
@@ -264993,7 +265116,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Vous vous réveillez plus loin, dans le noir, avec du sel sur le bras. Quelqu’un vous a goûtés, et l’on s’est disputé, et l’on a remis cela à plus tard.*",
+       "desc": "*Vous vous réveillez plus loin, dans le noir, avec du sel sur le bras. Quelqu’un a goûté, et l’on s’est disputé, et l’on a remis cela à plus tard.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 77,
@@ -270065,26 +270188,49 @@
         "id": "monter",
         "label": "Monter.",
         "flow": {
-         "kind": "sequence",
-         "etapes": [
-          {
-           "kind": "effet",
-           "effet": {
-            "type": "setFlag",
-            "flag": "msr-suite-witt-par-la-trappe"
-           }
-          },
-          {
-           "kind": "effet",
-           "effet": {
-            "type": "transition",
-            "scene": {
-             "id": "wittgendorf"
-            },
-            "entry": "dans-la-salle"
+         "kind": "si",
+         "condition": {
+          "kind": "flag",
+          "expr": "msr-ch6-trappe-clouee"
+         },
+         "alors": {
+          "kind": "effet",
+          "effet": {
+           "type": "startDialogue",
+           "dialogue": {
+            "id": "msr-sous-douze-clous"
            }
           }
-         ]
+         },
+         "sinon": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "msr-ch6-trappe-clouee"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "msr-suite-witt-par-la-trappe"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "transition",
+             "scene": {
+              "id": "wittgendorf"
+             },
+             "entry": "dans-la-salle"
+            }
+           }
+          ]
+         }
         }
        }
       ]
@@ -271065,7 +271211,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Les mouches s’envolent, toutes, d’un coup, comme un rideau. Le corps s’assoit. Il lui manquait quatre bras. Il lui en vient quatre, noirs, trop longs, et qui n’ont pas d’os.*\n\n*Il se tourne vers la porte des tunnels. Il ne vous a pas demandé votre avis. Il ne vous a pas vus.*",
+       "desc": "*Les mouches s’envolent, toutes, d’un coup, comme un rideau. Le corps s’assoit. Il lui manquait quatre bras. Il lui en vient quatre, noirs, trop longs, et qui n’ont pas d’os.*\n\n*Il se tourne vers la porte des tunnels. Il ne vous a pas demandé votre avis. Il regarde plus loin que vous.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 75,
@@ -271308,7 +271454,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Vous vous réveillez plus loin, dans le noir, avec du sel sur le bras. Quelqu’un vous a goûtés, et l’on s’est disputé, et l’on a remis cela à plus tard.*",
+       "desc": "*Vous vous réveillez plus loin, dans le noir, avec du sel sur le bras. Quelqu’un a goûté, et l’on s’est disputé, et l’on a remis cela à plus tard.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 77,
@@ -271331,7 +271477,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Des chiffons, des os, et des yeux. Ils sont quatre. Ils se lèvent, ils se mettent devant quelque chose, et ils baissent la tête comme on fait devant un uniforme.*\n\n« On a déjà donné, *dit le premier.* Dites à la dame. On *ne peut plus se passer de nourriture*. Il n’en reste pas assez pour elle. »",
+       "desc": "*Des chiffons, des os, et des yeux. Ils sont quatre. Ils se lèvent, ils se mettent devant quelque chose, et ils baissent la tête comme on fait devant un uniforme.*\n\n« On a déjà donné, *dit le premier.* Dites à la dame. Les gens d’ici *ne peuvent plus se passer de nourriture*. Il n’en reste pas assez pour elle. »",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 77,
@@ -271688,6 +271834,29 @@
      ]
     },
     {
+     "id": "msr-sous-douze-clous",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "*Le plancher ne bouge plus. Il y a des pointes qui dépassent, une douzaine, dont deux au même endroit. Au-dessus, une voix dit :* « C’est fermé. »",
+       "adapteDe": {
+        "book": "mort-sur-le-reik",
+        "page": 72,
+        "note": "MSR 54 l.19"
+       },
+       "choix": [
+        {
+         "id": "fin",
+         "label": "Redescendre."
+        }
+       ]
+      }
+     ]
+    },
+    {
      "id": "msr-sous-cryptes",
      "start": {
       "id": "n"
@@ -271723,7 +271892,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "« Ci-gît le corps de Siegfried von Kesselring, fidèle Serviteur de Sigmar. Un Templier honoré et un homme de courage. Puisse son âme trouver la paix éternelle ».",
+       "desc": "« *Ci-gît le corps de Siegfried von Kesselring, fidèle Serviteur de Sigmar. Un Templier honoré et un homme de courage. Puisse son âme trouver la paix éternelle.* »",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 78,
@@ -271749,7 +271918,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Les lettres brillent. Pas beaucoup. Assez pour lire, et assez pour que l’on se retourne vers l’escalier.*\n\n« Ci-gît le corps de Siegfried von Kesselring, fidèle Serviteur de Sigmar. Un Templier honoré et un homme de courage. Puisse son âme trouver la paix éternelle ».",
+       "desc": "*Les lettres brillent. Pas beaucoup. Assez pour lire, et assez pour que l’on se retourne vers l’escalier.*\n\n« *Ci-gît le corps de Siegfried von Kesselring, fidèle Serviteur de Sigmar. Un Templier honoré et un homme de courage. Puisse son âme trouver la paix éternelle.* »",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 78,
@@ -271952,13 +272121,25 @@
      },
      "once": true,
      "flow": {
-      "kind": "effet",
-      "effet": {
-       "type": "startDialogue",
-       "dialogue": {
-        "id": "msr-sous-la-cave"
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-ch6-cave-trouvee"
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "startDialogue",
+         "dialogue": {
+          "id": "msr-sous-la-cave"
+         }
+        }
        }
-      }
+      ]
      }
     },
     {
@@ -283945,7 +284126,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Les arbres montent en vrille. On les a tordus en cherchant la fin. Il n’y a pas de lumière en bas, et il y a trop de champignons pour qu’il n’y en ait pas la raison.*\n\n*Les racines dépassent. On jurerait qu’elles ont attendu que vous regardiez ailleurs.*",
+       "desc": "*Les arbres montent en vrille. On les a tordus en cherchant la fin. Il n’y a pas de lumière en bas. Il y a des champignons, et ils préfèrent.*\n\n*Les racines dépassent. On jurerait qu’elles ont attendu que vous regardiez ailleurs.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 79,
@@ -283995,7 +284176,7 @@
              "chacun": "unSuffit",
              "difficulty": "intermediaire",
              "stake": {
-              "authored": "Garder ce que personne ne vous a forcés à avaler."
+              "authored": "Garder ce que personne n’obligeait à avaler."
              }
             },
             "reussite": {
@@ -284215,7 +284396,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Vous marchez droit, longtemps. Vous arrivez au carrefour d’où vous êtes partis. Quelqu’un a posé une pomme de pin sur la souche, pour que vous le sachiez.*",
+       "desc": "*Vous marchez droit, longtemps. Vous arrivez au carrefour d’où vous veniez. Quelqu’un a posé une pomme de pin sur la souche, pour que vous le sachiez.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 79,
@@ -284276,7 +284457,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*On répond au premier. Ils viennent à trois. L’un d’eux a une tête de porc, et il est habillé comme un boulanger. Il a dû l’être.*",
+       "desc": "*Un hurlement, et l’on y répond. Ils viennent à trois. L’un d’eux a une tête de porc, et il est habillé comme un boulanger. Il a dû l’être.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 80,
@@ -284459,6 +284640,26 @@
             }
            }
           ]
+         }
+        },
+        {
+         "id": "onze",
+         "label": "« Et l’assaut ? »",
+         "when": {
+          "kind": "flag",
+          "expr": "msr-ch7-assaut,!msr-ch7-basse-lice-prise,!msr-ch7-clos"
+         },
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "startDialogue",
+           "dialogue": {
+            "id": "msr-plan-a-onze"
+           },
+           "speakerId": {
+            "id": "sigrid"
+           }
+          }
          }
         },
         {
@@ -284678,7 +284879,8 @@
        "choix": [
         {
          "id": "oui",
-         "label": "Garder l’arc.",
+         "label": "Entrer dans la bande.",
+         "note": "Votre Carrière devient celle de Hors-la-loi.",
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -284897,7 +285099,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Elle réfléchit le temps d’un nœud.* « Si vous me le demandez. Mon grand-père dira que je suis à la cave. »",
+       "desc": "*Elle finit son nœud.* « Si vous me le demandez. Mon grand-père dira que je suis à la cave. »",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 83,
@@ -285382,7 +285584,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Le bois se referme sur le bruit. Un casque roule encore, il cherche la pente, il la trouve.*\n\n*Là-haut, on attendra une patrouille pour le souper. On mettra une paille à chaque place.*",
+       "desc": "*Le bois se referme sur le bruit. Un casque roule encore, il cherche la pente, il la trouve.*\n\n*Là-haut, ce soir, il y aura des places vides au souper.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 81,
@@ -285476,7 +285678,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Elle pose sa flèche. Tout le camp pose la sienne.* « Dedans ? *demande-t-elle.* Dedans, et ressortis ? » *On vous fait de la place, on vous donne un bâton, et l’on aplanit la terre devant vous.*\n\n*Vous dessinez : la cour, les deux portes, la tour des morts, le pont. Le coude, au sud-est. Elle regarde le coude très longtemps.*",
+       "desc": "*Elle pose sa flèche. Tout le camp pose la sienne.* « Dedans ? *demande-t-elle.* Dedans, et de retour ? » *On vous fait de la place, on vous donne un bâton, et l’on aplanit la terre devant vous.*\n\n*Vous dessinez ce que vous avez vu. Elle dessine le reste : dix-huit mois qu’elle regarde ces murs d’en bas. Au sud-est, son bâton fait un coude, et s’y arrête très longtemps.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 85,
@@ -285505,6 +285707,10 @@
         {
          "id": "galeries",
          "label": "« Par les galeries, avec nous. »",
+         "when": {
+          "kind": "flag",
+          "expr": "msr-ch7-trappe"
+         },
          "flow": {
           "kind": "test",
           "test": {
@@ -285545,7 +285751,7 @@
         },
         {
          "id": "seuls",
-         "label": "« On ira seuls. »",
+         "label": "« On ira sans vous. »",
          "flow": {
           "kind": "effet",
           "effet": {
@@ -285574,6 +285780,32 @@
       "MSR-07#etat1",
       "MSR-07#etat6",
       "MSR-07#rec1"
+     ]
+    },
+    {
+     "id": "msr-plan-a-onze",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "« On est revenus à onze, *dit Sigrid.* N’en parlez pas. »",
+       "adapteDe": {
+        "book": "mort-sur-le-reik",
+        "page": 86,
+        "note": "MSR 59 l.57"
+       },
+       "speakerId": {
+        "id": "sigrid"
+       },
+       "choix": [
+        {
+         "id": "fin",
+         "label": "Ne pas en parler."
+        }
+       ]
+      }
      ]
     },
     {
@@ -285622,7 +285854,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "« Un trou qui parle. *Elle réfléchit, puis elle hausse les épaules.* On a bien vécu un an avec des voisins qui parlent. On sortira par la remise, un par un, et l’on se retrouve au coude du rempart. »",
+       "desc": "« Un trou qui parle. *Elle hausse les épaules.* On a bien vécu un an avec des voisins qui parlent. On sortira par la remise, un par un, et l’on se retrouve au coude du rempart. »",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 85,
@@ -285660,7 +285892,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "« Seuls. *Elle reprend sa flèche.* On a déjà eu quelqu’un qui y est allé seul. »",
+       "desc": "« Sans nous. *Elle reprend sa flèche.* On a déjà eu quelqu’un qui y est allé sans nous. »",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 85,
@@ -285933,7 +286165,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Elle se lève, et elle ne va pas vers lui. Elle le regarde de là. Il lève un coude, à la place de la main. Elle dit, d’une voix de tous les jours :* « Tu as maigri. »\n\n*Puis plus personne, dans le camp, ne regarde de ce côté-là.*",
+       "desc": "*Elle se lève, et elle ne va pas vers lui. Elle le regarde de là. Il lève un coude, à la place de la main. Elle dit, d’une voix de tous les jours :* « Tu as maigri. »\n\n*Puis plus personne, autour, ne regarde de ce côté-là.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 97,
@@ -294953,7 +295185,7 @@
             "chacun": "unSuffit",
             "difficulty": "difficile",
             "stake": {
-             "authored": "Trouver, au plafond, le trait que quelqu’un a passé des mois à cacher."
+             "authored": "Comprendre ce qu’une échelle fait dans une pièce sans porte."
             }
            },
            "reussite": {
@@ -295872,7 +296104,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Deux pierres se cognent, à droite. Un temps. Deux pierres, encore. C’est poli, c’est patient, comme quelqu’un qui appelle un chien.*\n\n*Derrière vous, la croix que l’on venait de tracer à la craie n’y est plus. Le mur est mouillé à cet endroit, et tiède.*",
+       "desc": "*Deux pierres se cognent, à droite. Un temps. Deux pierres, encore. C’est poli, c’est patient. On appelle un chien de cette façon.*\n\n*Derrière vous, la croix que l’on venait de tracer à la craie n’y est plus. Le mur est mouillé à cet endroit, et tiède.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 90,
@@ -295936,7 +296168,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Un croisement, et quelqu’un, au milieu. Il n’en reste que les os. On les a détachés un par un, et les plus gros ont été ouverts dans la longueur. La moelle n’y est plus. C’est du travail propre.*\n\n*Vous êtes penchés dessus quand cela hurle. Pas à droite. Pas à gauche. Partout, avec la roche qui reprend en chœur.*",
+       "desc": "*Un croisement, et quelqu’un, au milieu. Il n’en reste que les os. On les a détachés un par un, et les plus gros ont été ouverts dans la longueur. La moelle n’y est plus. C’est du travail propre.*\n\n*Vous avez encore le nez dessus quand cela hurle. Pas à droite. Pas à gauche. Partout, avec la roche qui reprend en chœur.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 88,
@@ -296739,7 +296971,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Au bout de la galerie, il y a de la lumière. Quatre lumières, d’un vert de bouteille, couchées par terre. L’une d’elles se gratte.*\n\n*Ce sont des rats. Ils sont longs comme vous.*",
+       "desc": "*Au bout de la galerie, il y a de la lumière. Quatre lumières, d’un vert de bouteille, couchées par terre. L’une d’elles se gratte.*\n\n*Ce sont des rats. Ils sont longs comme un homme.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 88,
@@ -296814,7 +297046,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Cela n’a pas de goût. Cela a une température. Vous êtes très content de vous, pour une demi-heure.*",
+       "desc": "*Cela n’a pas de goût. Cela a une température. Vous en tirez une grande fierté, pour une demi-heure.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 88,
@@ -296938,7 +297170,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Vous vous réveillez au croisement, à côté du squelette. On vous a couchés sur le dos, bien alignés, les bras le long du corps. On a mis un caillou sur chaque front.*\n\n*Quelqu’un vous a sortis de là. Quelqu’un ne voulait pas que ce soit déjà fini.*",
+       "desc": "*Vous vous réveillez au croisement, à côté du squelette. Vous êtes sur le dos, bien à plat, les bras le long du corps. Il y a un caillou sur votre front.*\n\n*On vous a fait sortir de là. On ne voulait pas que ce soit déjà fini.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 87,
@@ -296948,6 +297180,29 @@
         {
          "id": "fin",
          "label": "Ôter le caillou."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "msr-grot-rampe",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "*Vous vous réveillez au croisement, à côté du squelette. Personne n’a pu vous porter jusqu’ici. On a dû ramper. On ne s’en souvient pas, et l’on n’insiste pas.*",
+       "adapteDe": {
+        "book": "mort-sur-le-reik",
+        "page": 87,
+        "note": "MSR 60 l.13"
+       },
+       "choix": [
+        {
+         "id": "fin",
+         "label": "Ne pas insister."
         }
        ]
       }
@@ -297163,7 +297418,7 @@
         {
          "id": "nager",
          "label": "Laisser le fer au bout d’une corde, et se laisser glisser.",
-         "note": "Quatre-vingts mètres, dont trois sous l’eau. Il faut savoir nager, ou savoir retenir quelqu’un.",
+         "note": "Quatre-vingts mètres, et trois plongées. Il faut savoir nager, ou savoir retenir quelqu’un.",
          "flow": {
           "kind": "si",
           "condition": {
@@ -297171,11 +297426,27 @@
            "expr": "msr-ch7-sangsue"
           },
           "alors": {
-           "kind": "effet",
-           "effet": {
-            "type": "startDialogue",
-            "dialogue": {
-             "id": "msr-grot-l-autre-bout"
+           "kind": "si",
+           "condition": {
+            "kind": "flag",
+            "expr": "msr-ch6-bateau-saisi"
+           },
+           "alors": {
+            "kind": "effet",
+            "effet": {
+             "type": "startDialogue",
+             "dialogue": {
+              "id": "msr-grot-l-autre-bout"
+             }
+            }
+           },
+           "sinon": {
+            "kind": "effet",
+            "effet": {
+             "type": "startDialogue",
+             "dialogue": {
+              "id": "msr-grot-l-autre-bout-vide"
+             }
             }
            }
           },
@@ -297192,7 +297463,7 @@
         },
         {
          "id": "fin",
-         "label": "Rester sec."
+         "label": "Rester au sec."
         }
        ]
       }
@@ -297315,7 +297586,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*L’eau vous a rendus. Vous êtes sur la berge, plus légers que tout à l’heure, avec un rond parfait sur le cou. La chose a mangé. Elle est partie digérer plus loin.*",
+       "desc": "*L’eau n’a pas voulu de vous. Vous êtes sur la berge, avec un peu moins de sang que tout à l’heure, et un rond parfait sur le cou. La chose a mangé. Elle est partie digérer plus loin.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 89,
@@ -297325,6 +297596,39 @@
         {
          "id": "fin",
          "label": "Boutonner son col."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "msr-grot-l-autre-bout-vide",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "*Un dernier plongeon. Puis la voûte s’en va d’un coup, et il y a de la place, de l’air, un quai, un feu dans un panier. Personne ne regarde l’eau.*\n\n*Une barge est là, attachée à un anneau. On a mis des chaussettes à sécher sur le gouvernail.*",
+       "adapteDe": {
+        "book": "mort-sur-le-reik",
+        "page": 89,
+        "note": "MSR 60 l.95"
+       },
+       "choix": [
+        {
+         "id": "fin",
+         "label": "Se hisser sur le quai.",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "transition",
+           "scene": {
+            "id": "grottes-de-wittgenstein"
+           },
+           "entry": "sur-le-quai"
+          }
+         }
         }
        ]
       }
@@ -297421,7 +297725,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Une heure. On a tâté les murs, on a tapé le sol, on s’est accusé les uns les autres d’être montés pour rien. L’échelle ne dit rien.*",
+       "desc": "*Une heure. On a tâté les murs, on a tapé le sol, on a reproché aux marches d’être là pour rien. L’échelle ne dit rien.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 90,
@@ -297431,6 +297735,29 @@
         {
          "id": "fin",
          "label": "Recommencer par le plafond."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "msr-grot-quai-vide",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "*Une grotte assez grande pour y ranger une barge, et il y en a une. Une herse la ferme, du plafond jusque sous l’eau. Au-delà, il y a le Reik, en tranches.*\n\n*Dans la roche, une porte ouverte. Trois hommes jouent aux cartes avec des provisions qui ne sont pas à eux.* « Carré de saucisses. » « Tu triches. » « Oui. »",
+       "adapteDe": {
+        "book": "mort-sur-le-reik",
+        "page": 89,
+        "note": "MSR 60 l.95"
+       },
+       "choix": [
+        {
+         "id": "fin",
+         "label": "Rester dans l’ombre."
         }
        ]
       }
@@ -297473,7 +297800,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "« Hé ! *Un casque se tourne, les cartes restent en l’air.* Personne ne passe par là. *Il réfléchit.* Vous sortez d’où ? »",
+       "desc": "« Hé ! *Un casque se tourne, les cartes restent en l’air.* Personne ne passe par là. *Il regarde l’escalier, puis vous.* Vous sortez d’où ? »",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 89,
@@ -297759,7 +298086,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Le fer passe au-dessus de vous, avec un petit courant d’air. Et puis c’est la pluie, le fleuve, le large. Derrière, une falaise réfléchit, et se couche dans l’eau avec tout ce qu’il y avait dessus.*\n\n*Le mât est fendu. On a perdu une ancre, une marmite, et un château.*",
+       "desc": "*Le fer passe au-dessus de vous, avec un petit courant d’air. Et puis c’est la pluie, le fleuve, le large. Derrière, une falaise se couche dans l’eau avec tout ce qu’il y avait dessus.*\n\n*Le mât est fendu. On a perdu une ancre, une marmite, et un château.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 122,
@@ -297884,10 +298211,10 @@
     {
      "id": "msr-grot-entree",
      "rect": {
-      "x": 1,
-      "y": 1,
-      "w": 73,
-      "h": 44
+      "x": 3,
+      "y": 31,
+      "w": 10,
+      "h": 6
      },
      "once": true,
      "flow": {
@@ -298163,11 +298490,27 @@
         }
        },
        {
-        "kind": "effet",
-        "effet": {
-         "type": "startDialogue",
-         "dialogue": {
-          "id": "msr-grot-quai"
+        "kind": "si",
+        "condition": {
+         "kind": "flag",
+         "expr": "msr-ch6-bateau-saisi"
+        },
+        "alors": {
+         "kind": "effet",
+         "effet": {
+          "type": "startDialogue",
+          "dialogue": {
+           "id": "msr-grot-quai"
+          }
+         }
+        },
+        "sinon": {
+         "kind": "effet",
+         "effet": {
+          "type": "startDialogue",
+          "dialogue": {
+           "id": "msr-grot-quai-vide"
+          }
          }
         }
        }
@@ -298403,11 +298746,27 @@
         }
        },
        {
-        "kind": "effet",
-        "effet": {
-         "type": "startDialogue",
-         "dialogue": {
-          "id": "msr-grot-tires-de-la"
+        "kind": "si",
+        "condition": {
+         "kind": "flag",
+         "expr": "msr-ch7-brutagh-mort"
+        },
+        "alors": {
+         "kind": "effet",
+         "effet": {
+          "type": "startDialogue",
+          "dialogue": {
+           "id": "msr-grot-rampe"
+          }
+         }
+        },
+        "sinon": {
+         "kind": "effet",
+         "effet": {
+          "type": "startDialogue",
+          "dialogue": {
+           "id": "msr-grot-tires-de-la"
+          }
          }
         }
        }
@@ -298584,11 +298943,27 @@
         }
        },
        {
-        "kind": "effet",
-        "effet": {
-         "type": "startDialogue",
-         "dialogue": {
-          "id": "msr-grot-tires-de-la"
+        "kind": "si",
+        "condition": {
+         "kind": "flag",
+         "expr": "msr-ch7-brutagh-mort"
+        },
+        "alors": {
+         "kind": "effet",
+         "effet": {
+          "type": "startDialogue",
+          "dialogue": {
+           "id": "msr-grot-rampe"
+          }
+         }
+        },
+        "sinon": {
+         "kind": "effet",
+         "effet": {
+          "type": "startDialogue",
+          "dialogue": {
+           "id": "msr-grot-tires-de-la"
+          }
          }
         }
        }
@@ -298688,11 +299063,27 @@
         }
        },
        {
-        "kind": "effet",
-        "effet": {
-         "type": "startDialogue",
-         "dialogue": {
-          "id": "msr-grot-tires-de-la"
+        "kind": "si",
+        "condition": {
+         "kind": "flag",
+         "expr": "msr-ch7-brutagh-mort"
+        },
+        "alors": {
+         "kind": "effet",
+         "effet": {
+          "type": "startDialogue",
+          "dialogue": {
+           "id": "msr-grot-rampe"
+          }
+         }
+        },
+        "sinon": {
+         "kind": "effet",
+         "effet": {
+          "type": "startDialogue",
+          "dialogue": {
+           "id": "msr-grot-tires-de-la"
+          }
          }
         }
        }
@@ -298745,11 +299136,27 @@
         }
        },
        {
-        "kind": "effet",
-        "effet": {
-         "type": "startDialogue",
-         "dialogue": {
-          "id": "msr-grot-l-autre-bout"
+        "kind": "si",
+        "condition": {
+         "kind": "flag",
+         "expr": "msr-ch6-bateau-saisi"
+        },
+        "alors": {
+         "kind": "effet",
+         "effet": {
+          "type": "startDialogue",
+          "dialogue": {
+           "id": "msr-grot-l-autre-bout"
+          }
+         }
+        },
+        "sinon": {
+         "kind": "effet",
+         "effet": {
+          "type": "startDialogue",
+          "dialogue": {
+           "id": "msr-grot-l-autre-bout-vide"
+          }
          }
         }
        }
@@ -298933,6 +299340,22 @@
            }
           }
          ]
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-ch7-en-gardes",
+         "value": false
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-ch7-deguises",
+         "value": false
         }
        },
        {
@@ -307424,47 +307847,14 @@
    ],
    "entities": [
     {
-     "id": "decor-0",
+     "id": "l-anneau-de-fer",
      "kind": "prop",
      "decor": {
-      "id": "gibet-a-cage"
+      "id": "bitte-d-amarrage"
      },
      "pos": {
-      "x": 31,
-      "y": 51
-     }
-    },
-    {
-     "id": "decor-1",
-     "kind": "prop",
-     "decor": {
-      "id": "gibet-a-cage"
-     },
-     "pos": {
-      "x": 34,
-      "y": 51
-     }
-    },
-    {
-     "id": "decor-2",
-     "kind": "prop",
-     "decor": {
-      "id": "gibet-a-cage"
-     },
-     "pos": {
-      "x": 44,
-      "y": 51
-     }
-    },
-    {
-     "id": "decor-3",
-     "kind": "prop",
-     "decor": {
-      "id": "gibet-a-cage"
-     },
-     "pos": {
-      "x": 47,
-      "y": 51
+      "x": 45,
+      "y": 50
      },
      "label": "Un anneau de fer",
      "usable": {
@@ -307499,7 +307889,80 @@
      }
     },
     {
+     "id": "la-poutre-de-la-porte",
+     "kind": "prop",
+     "decor": {
+      "id": "charpente-tombee"
+     },
+     "pos": {
+      "x": 35,
+      "y": 46
+     },
+     "label": "La poutre de la grande porte",
+     "usable": {
+      "actions": [
+       {
+        "id": "soulever",
+        "label": "Ôter la poutre, et ouvrir.",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "startDialogue",
+          "dialogue": {
+           "id": "msr-lice-la-poutre"
+          }
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": "decor-2",
+     "kind": "prop",
+     "decor": {
+      "id": "gibet-a-cage"
+     },
+     "pos": {
+      "x": 31,
+      "y": 51
+     }
+    },
+    {
+     "id": "decor-3",
+     "kind": "prop",
+     "decor": {
+      "id": "gibet-a-cage"
+     },
+     "pos": {
+      "x": 34,
+      "y": 51
+     }
+    },
+    {
      "id": "decor-4",
+     "kind": "prop",
+     "decor": {
+      "id": "gibet-a-cage"
+     },
+     "pos": {
+      "x": 44,
+      "y": 51
+     }
+    },
+    {
+     "id": "decor-5",
+     "kind": "prop",
+     "decor": {
+      "id": "gibet-a-cage"
+     },
+     "pos": {
+      "x": 47,
+      "y": 51
+     }
+    },
+    {
+     "id": "decor-6",
      "kind": "prop",
      "decor": {
       "id": "gibet-a-cage"
@@ -307588,7 +308051,7 @@
      }
     },
     {
-     "id": "decor-7",
+     "id": "decor-9",
      "kind": "prop",
      "decor": {
       "id": "fanal"
@@ -307599,7 +308062,7 @@
      }
     },
     {
-     "id": "decor-8",
+     "id": "decor-10",
      "kind": "prop",
      "decor": {
       "id": "corbeaux"
@@ -307677,7 +308140,7 @@
      }
     },
     {
-     "id": "decor-11",
+     "id": "decor-13",
      "kind": "prop",
      "decor": {
       "id": "gravats"
@@ -307688,7 +308151,7 @@
      }
     },
     {
-     "id": "decor-12",
+     "id": "decor-14",
      "kind": "prop",
      "decor": {
       "id": "tas-d-ordures"
@@ -307699,7 +308162,7 @@
      }
     },
     {
-     "id": "decor-13",
+     "id": "decor-15",
      "kind": "prop",
      "decor": {
       "id": "nid-de-chiffons"
@@ -307710,7 +308173,7 @@
      }
     },
     {
-     "id": "decor-14",
+     "id": "decor-16",
      "kind": "prop",
      "decor": {
       "id": "nid-de-chiffons"
@@ -307721,7 +308184,7 @@
      }
     },
     {
-     "id": "decor-15",
+     "id": "decor-17",
      "kind": "prop",
      "decor": {
       "id": "nid-de-chiffons"
@@ -307732,7 +308195,7 @@
      }
     },
     {
-     "id": "decor-16",
+     "id": "decor-18",
      "kind": "prop",
      "decor": {
       "id": "nid-de-chiffons"
@@ -307743,7 +308206,7 @@
      }
     },
     {
-     "id": "decor-17",
+     "id": "decor-19",
      "kind": "prop",
      "decor": {
       "id": "nid-de-chiffons"
@@ -307754,7 +308217,7 @@
      }
     },
     {
-     "id": "decor-18",
+     "id": "decor-20",
      "kind": "prop",
      "decor": {
       "id": "nid-de-chiffons"
@@ -307765,7 +308228,7 @@
      }
     },
     {
-     "id": "decor-19",
+     "id": "decor-21",
      "kind": "prop",
      "decor": {
       "id": "tas-d-ordures"
@@ -307776,7 +308239,7 @@
      }
     },
     {
-     "id": "decor-20",
+     "id": "decor-22",
      "kind": "prop",
      "decor": {
       "id": "detritus"
@@ -307787,7 +308250,7 @@
      }
     },
     {
-     "id": "decor-21",
+     "id": "decor-23",
      "kind": "prop",
      "decor": {
       "id": "colonne-brisee"
@@ -307798,7 +308261,7 @@
      }
     },
     {
-     "id": "decor-22",
+     "id": "decor-24",
      "kind": "prop",
      "decor": {
       "id": "colonne-brisee"
@@ -307809,7 +308272,7 @@
      }
     },
     {
-     "id": "decor-23",
+     "id": "decor-25",
      "kind": "prop",
      "decor": {
       "id": "colonne-brisee"
@@ -307904,7 +308367,7 @@
      }
     },
     {
-     "id": "decor-26",
+     "id": "decor-28",
      "kind": "prop",
      "decor": {
       "id": "ronces-noires"
@@ -307915,7 +308378,7 @@
      }
     },
     {
-     "id": "decor-27",
+     "id": "decor-29",
      "kind": "prop",
      "decor": {
       "id": "ronces-noires"
@@ -307926,7 +308389,7 @@
      }
     },
     {
-     "id": "decor-28",
+     "id": "decor-30",
      "kind": "prop",
      "decor": {
       "id": "ronces-noires"
@@ -307937,7 +308400,7 @@
      }
     },
     {
-     "id": "decor-29",
+     "id": "decor-31",
      "kind": "prop",
      "decor": {
       "id": "ronces-noires"
@@ -307948,7 +308411,7 @@
      }
     },
     {
-     "id": "decor-30",
+     "id": "decor-32",
      "kind": "prop",
      "decor": {
       "id": "ronces-noires"
@@ -307959,7 +308422,7 @@
      }
     },
     {
-     "id": "decor-31",
+     "id": "decor-33",
      "kind": "prop",
      "decor": {
       "id": "ronces-noires"
@@ -307970,7 +308433,7 @@
      }
     },
     {
-     "id": "decor-32",
+     "id": "decor-34",
      "kind": "prop",
      "decor": {
       "id": "ronces-noires"
@@ -307981,7 +308444,7 @@
      }
     },
     {
-     "id": "decor-33",
+     "id": "decor-35",
      "kind": "prop",
      "decor": {
       "id": "ronces-noires"
@@ -307992,7 +308455,7 @@
      }
     },
     {
-     "id": "decor-34",
+     "id": "decor-36",
      "kind": "prop",
      "decor": {
       "id": "ronces-noires"
@@ -308003,7 +308466,7 @@
      }
     },
     {
-     "id": "decor-35",
+     "id": "decor-37",
      "kind": "prop",
      "decor": {
       "id": "arbre-mort"
@@ -308014,7 +308477,7 @@
      }
     },
     {
-     "id": "decor-36",
+     "id": "decor-38",
      "kind": "prop",
      "decor": {
       "id": "arbre-mort"
@@ -308025,7 +308488,7 @@
      }
     },
     {
-     "id": "decor-37",
+     "id": "decor-39",
      "kind": "prop",
      "decor": {
       "id": "arbre-mort"
@@ -308036,7 +308499,7 @@
      }
     },
     {
-     "id": "decor-38",
+     "id": "decor-40",
      "kind": "prop",
      "decor": {
       "id": "champignons-luisants"
@@ -308047,7 +308510,7 @@
      }
     },
     {
-     "id": "decor-39",
+     "id": "decor-41",
      "kind": "prop",
      "decor": {
       "id": "champignons-luisants"
@@ -308058,7 +308521,7 @@
      }
     },
     {
-     "id": "decor-40",
+     "id": "decor-42",
      "kind": "prop",
      "decor": {
       "id": "champignons-luisants"
@@ -308069,7 +308532,7 @@
      }
     },
     {
-     "id": "decor-41",
+     "id": "decor-43",
      "kind": "prop",
      "decor": {
       "id": "detritus"
@@ -308080,7 +308543,7 @@
      }
     },
     {
-     "id": "decor-42",
+     "id": "decor-44",
      "kind": "prop",
      "decor": {
       "id": "detritus"
@@ -308091,7 +308554,7 @@
      }
     },
     {
-     "id": "decor-43",
+     "id": "decor-45",
      "kind": "prop",
      "decor": {
       "id": "detritus"
@@ -308102,7 +308565,7 @@
      }
     },
     {
-     "id": "decor-44",
+     "id": "decor-46",
      "kind": "prop",
      "decor": {
       "id": "puits"
@@ -308113,7 +308576,7 @@
      }
     },
     {
-     "id": "decor-45",
+     "id": "decor-47",
      "kind": "prop",
      "decor": {
       "id": "stalle-ecurie"
@@ -308124,7 +308587,7 @@
      }
     },
     {
-     "id": "decor-46",
+     "id": "decor-48",
      "kind": "prop",
      "decor": {
       "id": "stalle-ecurie"
@@ -308135,7 +308598,7 @@
      }
     },
     {
-     "id": "decor-47",
+     "id": "decor-49",
      "kind": "prop",
      "decor": {
       "id": "stalle-ecurie"
@@ -308146,7 +308609,7 @@
      }
     },
     {
-     "id": "decor-48",
+     "id": "decor-50",
      "kind": "prop",
      "decor": {
       "id": "cheval-de-selle"
@@ -308157,7 +308620,7 @@
      }
     },
     {
-     "id": "decor-49",
+     "id": "decor-51",
      "kind": "prop",
      "decor": {
       "id": "cheval-de-selle"
@@ -308247,7 +308710,7 @@
      }
     },
     {
-     "id": "decor-52",
+     "id": "decor-54",
      "kind": "prop",
      "decor": {
       "id": "tas-foin"
@@ -308258,7 +308721,7 @@
      }
     },
     {
-     "id": "decor-53",
+     "id": "decor-55",
      "kind": "prop",
      "decor": {
       "id": "stalle-ecurie"
@@ -308269,7 +308732,7 @@
      }
     },
     {
-     "id": "decor-54",
+     "id": "decor-56",
      "kind": "prop",
      "decor": {
       "id": "stalle-ecurie"
@@ -308280,7 +308743,7 @@
      }
     },
     {
-     "id": "decor-55",
+     "id": "decor-57",
      "kind": "prop",
      "decor": {
       "id": "stalle-ecurie"
@@ -308291,7 +308754,7 @@
      }
     },
     {
-     "id": "decor-56",
+     "id": "decor-58",
      "kind": "prop",
      "decor": {
       "id": "cheval-de-selle"
@@ -308302,7 +308765,7 @@
      }
     },
     {
-     "id": "decor-57",
+     "id": "decor-59",
      "kind": "prop",
      "decor": {
       "id": "cheval-de-selle"
@@ -308342,7 +308805,7 @@
      }
     },
     {
-     "id": "decor-59",
+     "id": "decor-61",
      "kind": "prop",
      "decor": {
       "id": "harnais-au-mur"
@@ -308354,7 +308817,7 @@
      "facing": "S"
     },
     {
-     "id": "decor-60",
+     "id": "decor-62",
      "kind": "prop",
      "decor": {
       "id": "tas-foin"
@@ -308394,7 +308857,7 @@
      }
     },
     {
-     "id": "decor-62",
+     "id": "decor-64",
      "kind": "prop",
      "decor": {
       "id": "harnais-au-mur"
@@ -308406,7 +308869,7 @@
      "facing": "S"
     },
     {
-     "id": "decor-63",
+     "id": "decor-65",
      "kind": "prop",
      "decor": {
       "id": "foyer-de-forge"
@@ -308417,7 +308880,7 @@
      }
     },
     {
-     "id": "decor-64",
+     "id": "decor-66",
      "kind": "prop",
      "decor": {
       "id": "enclume"
@@ -308470,7 +308933,7 @@
      }
     },
     {
-     "id": "decor-66",
+     "id": "decor-68",
      "kind": "prop",
      "decor": {
       "id": "tas-de-charbon"
@@ -308510,7 +308973,7 @@
      }
     },
     {
-     "id": "decor-68",
+     "id": "decor-70",
      "kind": "prop",
      "decor": {
       "id": "detritus"
@@ -308518,24 +308981,6 @@
      "pos": {
       "x": 55,
       "y": 41
-     },
-     "label": "La poutre de la grande porte",
-     "usable": {
-      "actions": [
-       {
-        "id": "soulever",
-        "label": "Ôter la poutre, et ouvrir.",
-        "flow": {
-         "kind": "effet",
-         "effet": {
-          "type": "startDialogue",
-          "dialogue": {
-           "id": "msr-lice-la-poutre"
-          }
-         }
-        }
-       }
-      ]
      }
     },
     {
@@ -308604,7 +309049,7 @@
      }
     },
     {
-     "id": "decor-70",
+     "id": "decor-72",
      "kind": "prop",
      "decor": {
       "id": "chaise"
@@ -309903,7 +310348,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Un homme en noir se penche entre deux créneaux. Il a un casque fermé. Il a l’air content.* « *Allez-vous-en, bande de vermines ! Pas de mendiants au château !* »",
+       "desc": "*Un homme en noir se penche entre deux créneaux. Il a un casque fermé, et l’on entend qu’il sourit.* « *Allez-vous-en, bande de vermines ! Pas de mendiants au château !* »",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 91,
@@ -309924,6 +310369,46 @@
            "type": "startDialogue",
            "dialogue": {
             "id": "msr-lice-on-annonce"
+           }
+          }
+         }
+        },
+        {
+         "id": "releve",
+         "label": "« C’est nous. Ouvrez. »",
+         "when": {
+          "kind": "flag",
+          "expr": "msr-ch7-en-gardes"
+         },
+         "flow": {
+          "kind": "test",
+          "test": {
+           "skill": {
+            "id": "charme"
+           },
+           "chacun": "unSuffit",
+           "difficulty": "intermediaire",
+           "stake": {
+            "authored": "Rentrer chez des gens que l’on n’a jamais vus."
+           }
+          },
+          "reussite": {
+           "kind": "effet",
+           "effet": {
+            "type": "transition",
+            "scene": {
+             "id": "basse-lice-de-wittgenstein"
+            },
+            "entry": "a-la-porte-principale"
+           }
+          },
+          "echec": {
+           "kind": "effet",
+           "effet": {
+            "type": "startDialogue",
+            "dialogue": {
+             "id": "msr-lice-le-signe"
+            }
            }
           }
          }
@@ -309982,6 +310467,46 @@
            "type": "startDialogue",
            "dialogue": {
             "id": "msr-lice-on-annonce"
+           }
+          }
+         }
+        },
+        {
+         "id": "releve",
+         "label": "« C’est nous. Ouvrez. »",
+         "when": {
+          "kind": "flag",
+          "expr": "msr-ch7-en-gardes"
+         },
+         "flow": {
+          "kind": "test",
+          "test": {
+           "skill": {
+            "id": "charme"
+           },
+           "chacun": "unSuffit",
+           "difficulty": "intermediaire",
+           "stake": {
+            "authored": "Rentrer chez des gens que l’on n’a jamais vus."
+           }
+          },
+          "reussite": {
+           "kind": "effet",
+           "effet": {
+            "type": "transition",
+            "scene": {
+             "id": "basse-lice-de-wittgenstein"
+            },
+            "entry": "a-la-porte-principale"
+           }
+          },
+          "echec": {
+           "kind": "effet",
+           "effet": {
+            "type": "startDialogue",
+            "dialogue": {
+             "id": "msr-lice-le-signe"
+            }
            }
           }
          }
@@ -310279,6 +310804,7 @@
         {
          "id": "rendre",
          "label": "Lever les mains.",
+         "note": "On vous prendra tout, et l’on vous descendra.",
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -310317,6 +310843,22 @@
                  }
                 }
                ]
+              }
+             },
+             {
+              "kind": "effet",
+              "effet": {
+               "type": "setFlag",
+               "flag": "msr-ch7-en-gardes",
+               "value": false
+              }
+             },
+             {
+              "kind": "effet",
+              "effet": {
+               "type": "setFlag",
+               "flag": "msr-ch7-deguises",
+               "value": false
               }
              },
              {
@@ -310651,7 +311193,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Il a l’air de regarder ailleurs. C’est son métier.*",
+       "desc": "*Il regarde ailleurs. C’est son métier.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 84,
@@ -310883,7 +311425,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "« Vous viendrez ? *Il réfléchit à la place de chacun.* Il faudra des chaises. »",
+       "desc": "« Vous viendrez ? *Il place déjà les gens.* Il faudra des chaises. »",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 94,
@@ -311143,7 +311685,7 @@
         },
         {
          "id": "retour",
-         "label": "« On s’est trompés de porte. »",
+         "label": "« C’est la mauvaise porte. »",
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -311286,7 +311828,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*La travée passe au-dessus de la porte. Il y a une fente dans le sol, des poulies, des lances courtes par cinquantaines, et deux chaudrons. L’un est plein d’eau. L’autre est plein de plomb. Le feu est éteint, dessous. On a pensé à la pente, pour que cela coule bien.*\n\n*Il faut une heure pour l’eau, deux pour le plomb. Ils n’ont jamais eu deux heures. Personne n’est jamais venu.*",
+       "desc": "*La travée passe au-dessus de la porte. Il y a une fente dans le sol, des poulies, une cinquantaine de lances courtes, et deux chaudrons. L’un est plein d’eau. L’autre est plein de plomb. Le feu est éteint, dessous. On a pensé à la pente, pour que cela coule bien.*\n\n*Il faut une heure pour l’eau, deux pour le plomb. Ils n’ont jamais eu deux heures. Personne n’est jamais venu.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 91,
@@ -311362,56 +311904,48 @@
         {
          "id": "lever",
          "label": "Le lever.",
+         "when": {
+          "kind": "flag",
+          "expr": "msr-ch7-porte-principale-prise"
+         },
          "flow": {
-          "kind": "si",
-          "condition": {
-           "kind": "all",
-           "of": [
+          "kind": "test",
+          "test": {
+           "characteristic": "force",
+           "chacun": "pourSoi",
+           "difficulty": "intermediaire",
+           "stake": {
+            "authored": "Lever un arbre à plusieurs, sans que personne ne lâche."
+           }
+          },
+          "reussite": {
+           "kind": "sequence",
+           "etapes": [
             {
-             "kind": "flag",
-             "expr": "msr-ch7-porte-principale-prise"
+             "kind": "effet",
+             "effet": {
+              "type": "setDoor",
+              "x": 38,
+              "y": 49,
+              "side": "N",
+              "open": true
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "setDoor",
+              "x": 39,
+              "y": 49,
+              "side": "N",
+              "open": true
+             }
             }
            ]
           },
-          "alors": {
-           "kind": "test",
-           "test": {
-            "characteristic": "force",
-            "chacun": "pourSoi",
-            "difficulty": "intermediaire",
-            "stake": {
-             "authored": "Lever un arbre à plusieurs, sans que personne ne lâche."
-            }
-           },
-           "reussite": {
-            "kind": "sequence",
-            "etapes": [
-             {
-              "kind": "effet",
-              "effet": {
-               "type": "setDoor",
-               "x": 39,
-               "y": 49,
-               "side": "N",
-               "open": true
-              }
-             },
-             {
-              "kind": "effet",
-              "effet": {
-               "type": "setDoor",
-               "x": 40,
-               "y": 49,
-               "side": "N",
-               "open": true
-              }
-             }
-            ]
-           },
-           "echec": {
-            "kind": "sequence",
-            "etapes": []
-           }
+          "echec": {
+           "kind": "sequence",
+           "etapes": []
           }
          }
         },
@@ -311818,7 +312352,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Vous vous réveillez sur le tas de fumier, dehors. Il vous y a portés, à la fourche. Il ne vous a pas dénoncés : il aurait fallu parler à quelqu’un.*",
+       "desc": "*Vous vous réveillez sur le tas de fumier, dehors. C’est lui, et c’est la fourche. Il n’a prévenu personne : il aurait fallu parler à quelqu’un.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 95,
@@ -312378,7 +312912,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Il pleut à seaux. Il n’y a plus un casque debout dans la cour. On a barré la grande porte de l’intérieur, avec des gens fiers devant. Le donjon a fermé la sienne : il y reste une lumière, au premier.*\n\n*Sigrid s’essuie le visage avec sa manche. Cela n’essuie rien.* « Les deux portes, c’est à nous. Le reste, c’est à eux. *Elle regarde le pont, longtemps.* Mes gens restent ici. Personne n’ira mourir là-haut parce que je l’ai demandé. »",
+       "desc": "*Il pleut à seaux. Il n’y a plus un casque debout dans la cour. On a barré la grande porte de l’intérieur, avec des gens fiers devant. Le donjon, lui, n’a rien dit.*\n\n*Sigrid s’essuie le visage avec sa manche. Cela n’essuie rien.* « Les deux portes, c’est à nous. Le reste, c’est à eux. *Elle regarde le pont, longtemps.* Mes gens restent ici. Personne n’ira mourir là-haut parce que je l’ai demandé. »",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 86,
@@ -312399,6 +312933,13 @@
             "effet": {
              "type": "setFlag",
              "flag": "msr-ch7-basse-lice-prise"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "msr-ch7-porte-principale-prise"
             }
            },
            {
@@ -312590,6 +313131,17 @@
      "start": {
       "id": "n"
      },
+     "reprises": [
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "msr-lice-sigrid-assise"
+       },
+       "noeud": {
+        "id": "assise"
+       }
+      }
+     ],
      "nodes": [
       {
        "id": "n",
@@ -312604,8 +313156,142 @@
        },
        "choix": [
         {
+         "id": "le-mari",
+         "label": "« On vous ramène quelqu’un. »",
+         "when": {
+          "kind": "flag",
+          "expr": "msr-ch7-mari-de-sigrid,!msr-ch7-mari-rendu"
+         },
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "msr-ch7-mari-rendu"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "px",
+               "amount": 20
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "startDialogue",
+             "dialogue": {
+              "id": "msr-lice-le-mari-dans-la-cour"
+             },
+             "speakerId": {
+              "id": "sigrid-a-l-assaut"
+             }
+            }
+           }
+          ]
+         }
+        },
+        {
          "id": "fin",
          "label": "Aller finir."
+        }
+       ]
+      },
+      {
+       "id": "assise",
+       "desc": "*Elle est assise au milieu de ses gens. Elle leur a croisé les mains.* « Allez finir », *dit-elle.*",
+       "adapteDe": {
+        "book": "mort-sur-le-reik",
+        "page": 86,
+        "note": "MSR 59 l.57"
+       },
+       "speakerId": {
+        "id": "sigrid-a-l-assaut"
+       },
+       "choix": [
+        {
+         "id": "le-mari",
+         "label": "« On vous ramène quelqu’un. »",
+         "when": {
+          "kind": "flag",
+          "expr": "msr-ch7-mari-de-sigrid,!msr-ch7-mari-rendu"
+         },
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "msr-ch7-mari-rendu"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "px",
+               "amount": 20
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "startDialogue",
+             "dialogue": {
+              "id": "msr-lice-le-mari-dans-la-cour"
+             },
+             "speakerId": {
+              "id": "sigrid-a-l-assaut"
+             }
+            }
+           }
+          ]
+         }
+        },
+        {
+         "id": "fin",
+         "label": "Aller finir."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "msr-lice-le-mari-dans-la-cour",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "*Elle se lève, et elle ne va pas vers lui. Elle le regarde de là. Il lève un coude, à la place de la main. Elle dit, d’une voix de tous les jours :* « Tu as maigri. »\n\n*Puis plus personne, autour, ne regarde de ce côté-là.*",
+       "adapteDe": {
+        "book": "mort-sur-le-reik",
+        "page": 97,
+        "note": "MSR 63 l.90"
+       },
+       "speakerId": {
+        "id": "sigrid-a-l-assaut"
+       },
+       "choix": [
+        {
+         "id": "fin",
+         "label": "Regarder les murs."
         }
        ]
       }
@@ -312619,7 +313305,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*La cour s’ouvre en deux comme un pain. Le donjon penche, réfléchit, et s’assied. Derrière vous, une tour entre dans une autre.*\n\n*La grande porte est par terre. Au-delà du chemin, une crevasse s’est faite, bien nette, large comme un ruisseau. De l’autre côté, des gens sales vous tendent les bras.*",
+       "desc": "*La cour s’ouvre en deux comme un pain. Le donjon penche, hésite, et s’assied. Derrière vous, une tour entre dans une autre.*\n\n*La grande porte est par terre. Au-delà du chemin, une crevasse s’est faite, bien nette, large comme un ruisseau. De l’autre côté, des gens sales vous tendent les bras.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 122,
@@ -312690,7 +313376,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*On court jusqu’à ce que le bruit soit derrière. Puis le bruit s’arrête, et l’on se retourne. Il n’y a plus de château. Il y a de la poussière, très haute, avec des éclairs dedans, et des pierres qui tombent encore, une à une, dans le Reik.*\n\n*Une petite femme, au bord du chemin, dit que votre bateau est passé tout seul, sous les saules, et qu’il s’est arrêté à la première anse. Elle a mis son fils dessus, pour que l’on ne le vole pas.*",
+       "desc": "*On court jusqu’à ce que le bruit soit derrière. Puis le bruit s’arrête, et l’on se retourne. Il n’y a plus de château. Il y a de la poussière, très haute, avec des éclairs dedans, et des pierres qui tombent encore, une à une, dans le Reik.*\n\n*Une petite femme, au bord du chemin, dit que votre bateau est à l’appontement, plus bas, avec sa corde bien nouée. Elle a mis son fils dessus, pour que l’on ne le vole pas.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 122,
@@ -313794,13 +314480,56 @@
      },
      "once": false,
      "flow": {
-      "kind": "effet",
-      "effet": {
-       "type": "transition",
-       "scene": {
-        "id": "haute-lice-de-wittgenstein"
-       },
-       "entry": "sur-le-pont"
+      "kind": "si",
+      "condition": {
+       "kind": "any",
+       "of": [
+        {
+         "kind": "flag",
+         "expr": "msr-ch7-klinger-vaincu"
+        },
+        {
+         "kind": "flag",
+         "expr": "msr-ch7-assaut"
+        }
+       ]
+      },
+      "alors": {
+       "kind": "effet",
+       "effet": {
+        "type": "transition",
+        "scene": {
+         "id": "haute-lice-de-wittgenstein"
+        },
+        "entry": "sur-le-pont"
+       }
+      },
+      "sinon": {
+       "kind": "sequence",
+       "etapes": [
+        {
+         "kind": "effet",
+         "effet": {
+          "type": "transition",
+          "scene": {
+           "id": "basse-lice-de-wittgenstein"
+          },
+          "entry": "a-la-porte-exterieure"
+         }
+        },
+        {
+         "kind": "effet",
+         "effet": {
+          "type": "startDialogue",
+          "dialogue": {
+           "id": "msr-lice-klinger"
+          },
+          "speakerId": {
+           "id": "sergent-klinger"
+          }
+         }
+        }
+       ]
       }
      }
     },
@@ -314180,6 +314909,13 @@
        {
         "kind": "effet",
         "effet": {
+         "type": "setFlag",
+         "flag": "msr-lice-sigrid-assise"
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
          "type": "startDialogue",
          "dialogue": {
           "id": "msr-lice-hegel-est-sorti"
@@ -314312,6 +315048,22 @@
              }
             }
            ]
+          }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "setFlag",
+           "flag": "msr-ch7-en-gardes",
+           "value": false
+          }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "setFlag",
+           "flag": "msr-ch7-deguises",
+           "value": false
           }
          },
          {
@@ -314577,6 +315329,22 @@
           }
          },
          {
+          "kind": "effet",
+          "effet": {
+           "type": "setFlag",
+           "flag": "msr-ch7-en-gardes",
+           "value": false
+          }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "setFlag",
+           "flag": "msr-ch7-deguises",
+           "value": false
+          }
+         },
+         {
           "kind": "si",
           "condition": {
            "kind": "flag",
@@ -314800,6 +315568,13 @@
        {
         "kind": "effet",
         "effet": {
+         "type": "setFlag",
+         "flag": "msr-ch7-klinger-vaincu"
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
          "type": "ops",
          "on": "groupe",
          "ops": [
@@ -314859,6 +315634,22 @@
              }
             }
            ]
+          }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "setFlag",
+           "flag": "msr-ch7-en-gardes",
+           "value": false
+          }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "setFlag",
+           "flag": "msr-ch7-deguises",
+           "value": false
           }
          },
          {
@@ -315299,6 +316090,13 @@
         }
        },
        {
+        "kind": "effet",
+        "effet": {
+         "type": "clearObjective",
+         "id": "msr-ch7-assaut"
+        }
+       },
+       {
         "kind": "sequence",
         "etapes": [
          {
@@ -315326,6 +316124,22 @@
              }
             }
            ]
+          }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "setFlag",
+           "flag": "msr-ch7-en-gardes",
+           "value": false
+          }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "setFlag",
+           "flag": "msr-ch7-deguises",
+           "value": false
           }
          },
          {
@@ -315650,6 +316464,13 @@
         }
        },
        {
+        "kind": "effet",
+        "effet": {
+         "type": "clearObjective",
+         "id": "msr-ch7-assaut"
+        }
+       },
+       {
         "kind": "sequence",
         "etapes": [
          {
@@ -315677,6 +316498,22 @@
              }
             }
            ]
+          }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "setFlag",
+           "flag": "msr-ch7-en-gardes",
+           "value": false
+          }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "setFlag",
+           "flag": "msr-ch7-deguises",
+           "value": false
           }
          },
          {
@@ -315774,11 +316611,6 @@
      "members": [
       {
        "entityId": {
-        "id": "klinger-au-pont"
-       }
-      },
-      {
-       "entityId": {
         "id": "garde-du-pont-de-nuit-1"
        }
       },
@@ -315832,16 +316664,6 @@
      "onVictory": {
       "kind": "sequence",
       "etapes": [
-       {
-        "kind": "effet",
-        "effet": {
-         "type": "moveEntity",
-         "id": {
-          "id": "klinger-au-pont"
-         },
-         "remove": true
-        }
-       },
        {
         "kind": "effet",
         "effet": {
@@ -316016,6 +316838,13 @@
         }
        },
        {
+        "kind": "effet",
+        "effet": {
+         "type": "clearObjective",
+         "id": "msr-ch7-assaut"
+        }
+       },
+       {
         "kind": "sequence",
         "etapes": [
          {
@@ -316043,6 +316872,22 @@
              }
             }
            ]
+          }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "setFlag",
+           "flag": "msr-ch7-en-gardes",
+           "value": false
+          }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "setFlag",
+           "flag": "msr-ch7-deguises",
+           "value": false
           }
          },
          {
@@ -323495,7 +324340,7 @@
           "chacun": "unSuffit",
           "difficulty": "complexe",
           "stake": {
-           "authored": "Regarder une barbe, chez un homme qui n’en caresse pas d’autre."
+           "authored": "Soutenir le regard d’un bouc empaillé, et regarder le reste."
           }
          },
          "reussite": {
@@ -324114,7 +324959,7 @@
       "tenue": "mendiant"
      },
      "dialogueId": {
-      "id": "msr-donj-la-sonnette"
+      "id": "msr-donj-l-homme-a-la-chaine"
      },
      "couvre": [
       "MSR-07#pnj15"
@@ -324417,6 +325262,7 @@
         {
          "id": "sortir",
          "label": "Refermer la porte.",
+         "note": "Ils crieront peut-être.",
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -324597,7 +325443,7 @@
        "choix": [
         {
          "id": "fin",
-         "label": "Marcher comme quelqu’un qui a mal aux pieds."
+         "label": "Traîner les pieds, comme eux."
         }
        ]
       }
@@ -324955,7 +325801,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Ils prennent un couteau, puis un autre, puis ils se regardent. Ils ont l’air de trois personnes qui viennent de comprendre ce que coupe un couteau.* « On garde la porte, *décide Helga.* Celle-ci. De ce côté-ci. »\n\n*C’est toujours une porte de gardée : personne ne montera derrière vous.*",
+       "desc": "*Ils prennent un couteau, puis un autre, puis ils se regardent. Ils viennent de comprendre ce que coupe un couteau.* « On garde la porte, *décide Helga.* Celle-ci. De ce côté-ci. »\n\n*C’est toujours une porte de gardée : personne ne montera derrière vous.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 96,
@@ -325015,7 +325861,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Un homme est debout dans le coin. Il est enchaîné par les poignets, par les pieds, et par le cou. La chaîne du cou monte au plafond, dans un trou.*\n\n*Elle monte d’un coup. L’homme fait un bruit. En haut, quelqu’un attend que l’on vienne, puis tire encore.* « C’est le lieutenant, *souffle la table.* Il a sonné. »",
+       "desc": "*Un homme est debout dans le coin. Il est enchaîné par les poignets, par les pieds, et par le cou. La chaîne du cou monte au plafond, dans un trou.*\n\n*Elle monte d’un coup. L’homme fait un bruit. En haut, quelqu’un attend que l’on vienne, puis tire encore.* « C’est le lieutenant, *souffle quelqu’un.* Il a sonné. »",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 96,
@@ -325079,6 +325925,73 @@
      ]
     },
     {
+     "id": "msr-donj-l-homme-a-la-chaine",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "*Il regarde le plafond. Il attend le prochain coup.*",
+       "adapteDe": {
+        "book": "mort-sur-le-reik",
+        "page": 96,
+        "note": "MSR 63 l.45"
+       },
+       "speakerId": {
+        "id": "le-mendiant-sonnette"
+       },
+       "choix": [
+        {
+         "id": "delivrer",
+         "label": "Défaire la chaîne.",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "le-mendiant-sonnette"
+             },
+             "remove": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "px",
+               "amount": 5
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "startDialogue",
+             "dialogue": {
+              "id": "msr-donj-la-chaine"
+             }
+            }
+           }
+          ]
+         }
+        },
+        {
+         "id": "fin",
+         "label": "Le laisser attendre."
+        }
+       ]
+      }
+     ]
+    },
+    {
      "id": "msr-donj-la-chaine",
      "start": {
       "id": "n"
@@ -325086,7 +325999,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*C’est une goupille. Il aurait suffi de la tirer. Ils sont trois, ici, et ils passaient devant tous les jours, et ils pleurent.*\n\n*Là-haut, la chaîne remonte toute seule, très vite, et l’on entend un juron.*",
+       "desc": "*C’est une goupille. Il aurait suffi de la tirer. Ils sont trois, ici, et ils passaient devant tous les jours, et ils pleurent.*\n\n*La chaîne remonte toute seule, très vite, et cogne au plafond.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 96,
@@ -325944,7 +326857,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Il pèse un fagot. Vous lui dites que l’on va trouver quelqu’un pour les bras. Vous parlez, il écoute, et l’on finit par lui demander s’il y a quelqu’un à prévenir.*\n\n*Il réfléchit. Du bout du pied, dans la poussière, il fait un S, puis un arc.* « Sigrid », *lit-on tout haut. Il se met à pleurer sans bruit. Il n’a jamais vu personne savoir lire aussi bien.*",
+       "desc": "*Il pèse un fagot. Vous lui dites que l’on va trouver quelqu’un pour les bras. Vous parlez, il écoute, et l’on finit par lui demander s’il y a quelqu’un à prévenir.*\n\n*Il baisse la tête. Du bout du pied, dans la poussière, il fait un S, puis un arc.* « Sigrid », *lit-on tout haut. Il se met à pleurer sans bruit. Il n’a jamais vu personne savoir lire aussi bien.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 97,
@@ -325954,7 +326867,7 @@
         {
          "id": "fin",
          "label": "Le porter jusqu’à l’escalier.",
-         "note": "On l’amènera à Sigrid."
+         "note": "On le ramènera à Sigrid, où qu’elle soit."
         }
        ]
       }
@@ -326634,7 +327547,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*On prend la clef à sa ceinture. On lui ferme les yeux du masque, par habitude. Ils se rouvrent : c’est un masque.*\n\n*Quelques instants plus tard, vous entendez des pas dans l’escalier. Quand vous revenez voir, il n’y a plus personne par terre.*",
+       "desc": "*On fait ses poches. On lui ferme les yeux du masque, par habitude. Ils se rouvrent : c’est un masque.*\n\n*Quelques instants plus tard, vous entendez des pas dans l’escalier. Quand vous revenez voir, il n’y a plus personne par terre.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 123,
@@ -327207,6 +328120,22 @@
         }
        },
        {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-ch7-en-gardes",
+         "value": false
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-ch7-deguises",
+         "value": false
+        }
+       },
+       {
         "kind": "si",
         "condition": {
          "kind": "flag",
@@ -327470,6 +328399,22 @@
           }
          },
          {
+          "kind": "effet",
+          "effet": {
+           "type": "setFlag",
+           "flag": "msr-ch7-en-gardes",
+           "value": false
+          }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "setFlag",
+           "flag": "msr-ch7-deguises",
+           "value": false
+          }
+         },
+         {
           "kind": "si",
           "condition": {
            "kind": "flag",
@@ -327645,6 +328590,22 @@
            }
           }
          ]
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-ch7-en-gardes",
+         "value": false
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-ch7-deguises",
+         "value": false
         }
        },
        {
@@ -327873,6 +328834,22 @@
           }
          },
          {
+          "kind": "effet",
+          "effet": {
+           "type": "setFlag",
+           "flag": "msr-ch7-en-gardes",
+           "value": false
+          }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "setFlag",
+           "flag": "msr-ch7-deguises",
+           "value": false
+          }
+         },
+         {
           "kind": "si",
           "condition": {
            "kind": "flag",
@@ -328034,6 +329011,22 @@
         }
        },
        {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-ch7-en-gardes",
+         "value": false
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-ch7-deguises",
+         "value": false
+        }
+       },
+       {
         "kind": "si",
         "condition": {
          "kind": "flag",
@@ -328192,6 +329185,22 @@
            }
           }
          ]
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-ch7-en-gardes",
+         "value": false
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-ch7-deguises",
+         "value": false
         }
        },
        {
@@ -328366,6 +329375,22 @@
         }
        },
        {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-ch7-en-gardes",
+         "value": false
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-ch7-deguises",
+         "value": false
+        }
+       },
+       {
         "kind": "si",
         "condition": {
          "kind": "flag",
@@ -328536,6 +329561,22 @@
            }
           }
          ]
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-ch7-en-gardes",
+         "value": false
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-ch7-deguises",
+         "value": false
         }
        },
        {
@@ -332653,7 +333694,7 @@
        "choix": [
         {
          "id": "excuses",
-         "label": "« On s’est trompés de porte, mon capitaine. »",
+         "label": "« C’est la mauvaise porte, mon capitaine. »",
          "flow": {
           "kind": "effet",
           "effet": {
@@ -333335,6 +334376,22 @@
         }
        },
        {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-ch7-en-gardes",
+         "value": false
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-ch7-deguises",
+         "value": false
+        }
+       },
+       {
         "kind": "si",
         "condition": {
          "kind": "flag",
@@ -333529,6 +334586,22 @@
         }
        },
        {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-ch7-en-gardes",
+         "value": false
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-ch7-deguises",
+         "value": false
+        }
+       },
+       {
         "kind": "si",
         "condition": {
          "kind": "flag",
@@ -333694,6 +334767,22 @@
            }
           }
          ]
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-ch7-en-gardes",
+         "value": false
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-ch7-deguises",
+         "value": false
         }
        },
        {
@@ -341960,7 +343049,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*De l’herbe haute, une allée, et pas un garde. On n’a jamais pensé qu’il en faudrait. Sur les toits, il y a des corbeaux, cinquante ou soixante. Ils tournent la tête en même temps que vous.*\n\n*Vous avancez, et ils sautillent le long du mur pour vous garder dans l’œil. L’un d’eux en a trois. Il vous regarde bien, il s’envole, et il entre dans la grande maison par une fenêtre. Il a l’air de quelqu’un qui a un rapport à faire.*",
+       "desc": "*De l’herbe haute, une allée, et pas un garde. On n’a jamais pensé qu’il en faudrait. Sur les toits, il y a des corbeaux, cinquante ou soixante. Ils tournent la tête en même temps que vous.*\n\n*Vous avancez, et ils sautillent le long du mur pour vous garder dans l’œil. L’un d’eux en a trois. Il vous regarde bien, il s’envole, et il entre dans la grande maison par une fenêtre. Il a un rapport à faire.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 99,
@@ -342679,7 +343768,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Vous êtes sur l’herbe, devant la porte, et vous êtes mâchés. Elle vous a recrachés. On ne saura pas ce qui ne lui a pas plu.*",
+       "desc": "*Vous êtes sur l’herbe, devant la porte, avec des marques de dents. Elle n’a pas avalé. On ne saura pas ce qui ne lui a pas plu.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 101,
@@ -342725,7 +343814,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*On a creusé un trou au milieu du jardin. Il fait quinze mètres de long, et des pics tout autour, tournés vers le bas. À mi-hauteur, une grille, et dans la grille une trappe. Une brume grise passe entre les barreaux.*\n\n*On crie, là-dessous. Cela crie à plusieurs voix, et toutes les voix respirent en même temps.*",
+       "desc": "*On a creusé un trou au milieu du jardin. Il fait quinze mètres de long. Il y a des pics tout autour, tournés vers le bas. À mi-hauteur, une grille, et dans la grille une trappe. Une brume grise passe entre les barreaux.*\n\n*On crie, là-dessous. Cela crie à plusieurs voix, et toutes les voix respirent en même temps.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 102,
@@ -342768,37 +343857,52 @@
          "id": "descendre",
          "label": "Descendre quand même.",
          "flow": {
-          "kind": "test",
-          "test": {
-           "skill": {
-            "id": "calme"
-           },
-           "chacun": "pourSoi",
-           "difficulty": "intermediaire",
-           "stake": {
-            "authored": "Un barreau de plus."
-           }
-          },
-          "reussite": {
-           "kind": "sequence",
-           "etapes": []
-          },
-          "echec": {
-           "kind": "effet",
-           "effet": {
-            "type": "ops",
-            "on": "heros",
-            "ops": [
-             {
-              "op": "condition",
-              "id": {
-               "id": "brise"
-              },
-              "value": 1
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "test",
+            "test": {
+             "skill": {
+              "id": "calme"
+             },
+             "chacun": "pourSoi",
+             "difficulty": "intermediaire",
+             "stake": {
+              "authored": "Un barreau de plus."
              }
-            ]
+            },
+            "reussite": {
+             "kind": "sequence",
+             "etapes": []
+            },
+            "echec": {
+             "kind": "effet",
+             "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+               {
+                "op": "condition",
+                "id": {
+                 "id": "brise"
+                },
+                "value": 1
+               }
+              ]
+             }
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "transition",
+             "scene": {
+              "id": "oubliettes-de-wittgenstein"
+             },
+             "entry": "au-fond-de-la-fosse"
+            }
            }
-          }
+          ]
          }
         },
         {
@@ -342847,7 +343951,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Sigmar reçoit le marteau. Sigmar gagne au col. On a retaillé les visages : partout, Sigmar tire la langue. Le chef des Teutogens aussi, et il a l’air d’y prendre goût.*\n\n*Les portes sont entrouvertes. Il en sort de la musique, des rires, et une brume lavande à la hauteur du genou.*",
+       "desc": "*Sigmar reçoit le marteau. Sigmar gagne au col. On a retaillé les visages : partout, Sigmar tire la langue. Le chef des Teutogens aussi, et il y prend goût.*\n\n*Les portes sont entrouvertes. Il en sort de la musique, des rires, et une brume lavande à la hauteur du genou.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 105,
@@ -342875,7 +343979,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Vous êtes dans l’herbe, devant les portes. On vous a portés dehors en dansant : vous gêniez. Vous avez du bleu sur les joues.*",
+       "desc": "*Vous êtes dans l’herbe, devant les portes. La danse vous a fait sortir : vous gêniez. Vous avez du bleu sur les joues.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 105,
@@ -342921,7 +344025,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Vous vous réveillez au bord, à plat ventre, la tête au-dessus du vide. On vous a passés de main en main, jusqu’en haut. En bas, on pleure.*",
+       "desc": "*Vous vous réveillez au bord, à plat ventre, la tête au-dessus du vide. Des mains vous ont fait monter, l’une après l’autre, jusqu’en haut. En bas, on pleure.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 102,
@@ -343062,14 +344166,27 @@
        "expr": "msr-haut-sur-le-pont"
       },
       "alors": {
-       "kind": "effet",
-       "effet": {
-        "type": "transition",
-        "scene": {
-         "id": "basse-lice-de-wittgenstein"
+       "kind": "sequence",
+       "etapes": [
+        {
+         "kind": "effet",
+         "effet": {
+          "type": "setFlag",
+          "flag": "msr-haut-sur-le-pont",
+          "value": false
+         }
         },
-        "entry": "devant-le-donjon"
-       }
+        {
+         "kind": "effet",
+         "effet": {
+          "type": "transition",
+          "scene": {
+           "id": "basse-lice-de-wittgenstein"
+          },
+          "entry": "devant-le-donjon"
+         }
+        }
+       ]
       }
      }
     },
@@ -343077,11 +344194,11 @@
      "id": "msr-haut-sur-le-pont",
      "rect": {
       "x": 38,
-      "y": 58,
+      "y": 60,
       "w": 6,
-      "h": 3
+      "h": 1
      },
-     "once": true,
+     "once": false,
      "flow": {
       "kind": "sequence",
       "etapes": [
@@ -343150,7 +344267,7 @@
      },
      "when": {
       "kind": "flag",
-      "expr": "!msr-ch7-tour-de-garde-prise"
+      "expr": "!msr-ch7-tour-de-garde-prise,msr-haut-sur-le-pont"
      }
     },
     {
@@ -343665,6 +344782,22 @@
         }
        },
        {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-ch7-en-gardes",
+         "value": false
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-ch7-deguises",
+         "value": false
+        }
+       },
+       {
         "kind": "si",
         "condition": {
          "kind": "flag",
@@ -343949,6 +345082,22 @@
         }
        },
        {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-ch7-en-gardes",
+         "value": false
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-ch7-deguises",
+         "value": false
+        }
+       },
+       {
         "kind": "si",
         "condition": {
          "kind": "flag",
@@ -344150,6 +345299,22 @@
            }
           }
          ]
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-ch7-en-gardes",
+         "value": false
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-ch7-deguises",
+         "value": false
         }
        },
        {
@@ -349650,26 +350815,13 @@
            }
           },
           {
-           "kind": "sequence",
-           "etapes": [
-            {
-             "kind": "effet",
-             "effet": {
-              "type": "revealClue",
-              "indiceId": "msr-indice-wittgenstein-gotthard",
-              "stade": "vu"
-             }
-            },
-            {
-             "kind": "effet",
-             "effet": {
-              "type": "startDialogue",
-              "dialogue": {
-               "id": "msr-somb-gotthard"
-              }
-             }
+           "kind": "effet",
+           "effet": {
+            "type": "startDialogue",
+            "dialogue": {
+             "id": "msr-somb-gotthard"
             }
-           ]
+           }
           }
          ]
         }
@@ -353110,7 +354262,7 @@
       "actions": [
        {
         "id": "regarder",
-        "label": "La regarder.",
+        "label": "La regarder longtemps. On n’en sortira pas tout à fait propre.",
         "flow": {
          "kind": "sequence",
          "etapes": [
@@ -353589,7 +354741,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Une brume lavande coule des marches, au fond, et vous arrive aux genoux. Dessous, il y a des gens, à moitié nus, en robes de toutes les couleurs, couchés, qui rient par petits coups. Au plafond, un vitrail rouge ; on a mis la couleur après, avec les mains.*\n\n*La musique est fausse, et chaque fausse note tombe juste. Le pied bat tout seul.*",
+       "desc": "*Une brume lavande coule des marches, au fond, et vous arrive aux genoux. Dessous, il y a des gens, à moitié nus, en robes de toutes les couleurs, couchés, qui rient par petits coups. Au fond, un vitrail rouge ; on a mis la couleur après, avec les mains.*\n\n*La musique est fausse, et chaque fausse note tombe juste. Le pied bat tout seul.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 105,
@@ -354445,6 +355597,22 @@
            }
           }
          ]
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-ch7-en-gardes",
+         "value": false
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-ch7-deguises",
+         "value": false
         }
        },
        {
@@ -361886,7 +363054,7 @@
       "actions": [
        {
         "id": "regarder",
-        "label": "Les regarder.",
+        "label": "Les regarder longtemps. On n’en sortira pas tout à fait propre.",
         "flow": {
          "kind": "sequence",
          "etapes": [
@@ -363244,8 +364412,8 @@
      "id": "kurt-von-wittgenstein",
      "kind": "personnage",
      "pos": {
-      "x": 78,
-      "y": 14
+      "x": 61,
+      "y": 28
      },
      "facing": "S",
      "individu": "kurt-von-wittgenstein",
@@ -363295,8 +364463,8 @@
      "id": "les-chats-de-dame-ingrid-1",
      "kind": "personnage",
      "pos": {
-      "x": 59,
-      "y": 26
+      "x": 75,
+      "y": 9
      },
      "facing": "S",
      "presetId": "msr-chats-mutants",
@@ -363308,8 +364476,8 @@
      "id": "les-chats-de-dame-ingrid-2",
      "kind": "personnage",
      "pos": {
-      "x": 64,
-      "y": 27
+      "x": 79,
+      "y": 10
      },
      "facing": "S",
      "presetId": "msr-chats-mutants"
@@ -363318,8 +364486,8 @@
      "id": "dame-ingrid",
      "kind": "personnage",
      "pos": {
-      "x": 61,
-      "y": 28
+      "x": 78,
+      "y": 11
      },
      "facing": "N",
      "individu": "dame-ingrid",
@@ -363335,8 +364503,8 @@
      "id": "fantome-de-la-chambre",
      "kind": "personnage",
      "pos": {
-      "x": 66,
-      "y": 11
+      "x": 76,
+      "y": 18
      },
      "facing": "S",
      "presetId": "msr-fantome-invisible",
@@ -363384,7 +364552,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Une livrée verte, un crâne pointu, trois yeux ; il cligne du troisième.* « Vous êtes attendus ? » *Derrière lui, un collègue coud un bouton, très appliqué. Il le coud à son propre genou.*",
+       "desc": "*Une livrée verte, un crâne pointu, trois yeux ; il cligne du troisième.* « On vous attend ? » *Derrière lui, un collègue coud un bouton, très appliqué. Il le coud à son propre genou.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 107,
@@ -363406,7 +364574,7 @@
            "chacun": "unSuffit",
            "difficulty": "accessible",
            "stake": {
-            "authored": "Être attendu, dans une maison où personne ne vient."
+            "authored": "Avoir rendez-vous, dans une maison où personne ne vient."
            }
           },
           "reussite": {
@@ -363579,7 +364747,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*L’odeur arrive avant elle. Elle arrive ensuite, d’un pied sur l’autre, large comme son fourneau.* « Dehors, les plats du jour ! J’ai du monde à nourrir, moi, et vous n’êtes pas encore salés ! »",
+       "desc": "*L’odeur arrive avant elle. Elle arrive ensuite, d’un pied sur l’autre, large comme son fourneau.* « Dehors, les plats du jour ! J’ai du monde à nourrir, moi, et je n’ai pas encore sorti le sel ! »",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 107,
@@ -363810,7 +364978,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Quatre ruches, contre le mur, et la plus belle vue du château : le Reik, tout en bas, comme un lacet. Le bourdonnement est grave. Une abeille se pose sur votre main. Elle a la taille de votre pouce, et elle réfléchit.*",
+       "desc": "*Quatre ruches, contre le mur, et la plus belle vue du château : le Reik, tout en bas, comme un lacet. Le bourdonnement est grave. Une abeille se pose sur votre main. Elle a la taille de votre pouce, et elle ne repart pas.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 107,
@@ -364668,7 +365836,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Vous reprenez conscience sur le balcon, debout. On vous a mis dans une armure. La visière est relevée. Il vous manque un peu de cheveux : il prenait des mesures.*",
+       "desc": "*Vous reprenez conscience sur le balcon, debout. Il y a une armure autour de vous. La visière est relevée. Il vous manque un peu de cheveux : il prenait des mesures.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 109,
@@ -364828,7 +365996,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "« C’était bien fait, *dit l’armure, au bout du couloir.* Vous avez vidé le donjon et la tour. Il ne me manque plus que la place que vous prenez. »",
+       "desc": "« C’était bien fait, *dit l’armure, au bout du couloir.* Il y a beaucoup moins de monde dans les couloirs. Il ne me manque plus que la place que vous prenez. »",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 110,
@@ -364924,7 +366092,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*On vous a jetés par-dessus la rampe. Slurd vous a mis un coussin sous la nuque.* « *Bienvenue, mesdames et messieurs* », *dit-il.*",
+       "desc": "*On vous a fait passer par-dessus la rampe. Slurd vous a mis un coussin sous la nuque.* « *Bienvenue, mesdames et messieurs* », *dit-il.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 110,
@@ -365058,9 +366226,45 @@
            {
             "kind": "effet",
             "effet": {
+             "type": "ops",
+             "on": "heros",
+             "ops": [
+              {
+               "op": "payerEnObjets",
+               "objet": {
+                "id": "ration"
+               },
+               "count": 1
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "les-chats-de-dame-ingrid-1"
+             },
+             "remove": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "les-chats-de-dame-ingrid-2"
+             },
+             "remove": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
              "type": "startDialogue",
              "dialogue": {
-              "id": "msr-logi-des-roturiers"
+              "id": "msr-logi-nourris"
              },
              "speakerId": {
               "id": "dame-ingrid"
@@ -365271,6 +366475,44 @@
      ]
     },
     {
+     "id": "msr-logi-nourris",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "*Ils mangent. Ils mangent vite, avec des bruits de gens. Puis ils s’en vont dormir sous les meubles, et l’on n’en voit plus que des queues, et une main.*\n\n« Ils vous ont trouvé une utilité, *dit dame Ingrid.* Restez-en là. »",
+       "adapteDe": {
+        "book": "mort-sur-le-reik",
+        "page": 112,
+        "note": "MSR 69 l.178"
+       },
+       "speakerId": {
+        "id": "dame-ingrid"
+       },
+       "choix": [
+        {
+         "id": "fin",
+         "label": "En rester là.",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "startDialogue",
+           "dialogue": {
+            "id": "msr-logi-des-roturiers"
+           },
+           "speakerId": {
+            "id": "dame-ingrid"
+           }
+          }
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
      "id": "msr-logi-elle-hurle",
      "start": {
       "id": "n"
@@ -365421,8 +366663,8 @@
               "id": "fantome-de-la-chambre"
              },
              "to": {
-              "x": 67,
-              "y": 11
+              "x": 77,
+              "y": 18
              }
             }
            },
@@ -365463,7 +366705,7 @@
              "chacun": "pourSoi",
              "difficulty": "intermediaire",
              "stake": {
-              "authored": "Quarante ans de jouets, un par un."
+              "authored": "Toute une enfance de jouets, un par un."
              }
             },
             "reussite": {
@@ -365867,10 +367109,10 @@
     {
      "id": "msr-logi-l-atelier",
      "rect": {
-      "x": 69,
-      "y": 4,
-      "w": 13,
-      "h": 11
+      "x": 55,
+      "y": 21,
+      "w": 14,
+      "h": 10
      },
      "once": true,
      "flow": {
@@ -365983,10 +367225,10 @@
     {
      "id": "msr-logi-chez-ingrid",
      "rect": {
-      "x": 56,
-      "y": 21,
-      "w": 14,
-      "h": 10
+      "x": 69,
+      "y": 4,
+      "w": 13,
+      "h": 11
      },
      "once": true,
      "flow": {
@@ -366009,10 +367251,10 @@
     {
      "id": "msr-logi-la-chambre-hantee",
      "rect": {
-      "x": 62,
-      "y": 7,
-      "w": 7,
-      "h": 9
+      "x": 69,
+      "y": 15,
+      "w": 13,
+      "h": 7
      },
      "once": false,
      "flow": {
@@ -366178,6 +367420,22 @@
            }
           }
          ]
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-ch7-en-gardes",
+         "value": false
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-ch7-deguises",
+         "value": false
         }
        },
        {
@@ -372746,6 +374004,13 @@
        {
         "id": "lettre",
         "label": "Lire la lettre.",
+        "when": {
+         "kind": "flag",
+         "expr": "!msr-ch7-lettre-de-gotthard"
+        },
+        "refus": {
+         "texte": "Vous l’avez déjà lue. Elle n’a pas changé d’avis."
+        },
         "flow": {
          "kind": "sequence",
          "etapes": [
@@ -373139,7 +374404,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Des robes, toutes noires, sur des cintres, et entre les robes, des meules à polir le verre, des pinces, un vieux télescope qui pique du nez. Dagmar regardait le ciel d’ici. Sa petite-fille y range ses bottines.*",
+       "desc": "*Des robes, toutes noires, sur des cintres, et entre les robes, des meules à polir le verre, des pinces, un vieux télescope qui pique du nez. Dagmar regardait le ciel d’ici. L’arrière-arrière-petite-fille y range ses bottines.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 114,
@@ -374074,6 +375339,22 @@
           }
          },
          {
+          "kind": "effet",
+          "effet": {
+           "type": "setFlag",
+           "flag": "msr-ch7-en-gardes",
+           "value": false
+          }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "setFlag",
+           "flag": "msr-ch7-deguises",
+           "value": false
+          }
+         },
+         {
           "kind": "si",
           "condition": {
            "kind": "flag",
@@ -374282,6 +375563,22 @@
           }
          },
          {
+          "kind": "effet",
+          "effet": {
+           "type": "setFlag",
+           "flag": "msr-ch7-en-gardes",
+           "value": false
+          }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "setFlag",
+           "flag": "msr-ch7-deguises",
+           "value": false
+          }
+         },
+         {
           "kind": "si",
           "condition": {
            "kind": "flag",
@@ -374483,6 +375780,22 @@
              }
             }
            ]
+          }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "setFlag",
+           "flag": "msr-ch7-en-gardes",
+           "value": false
+          }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "setFlag",
+           "flag": "msr-ch7-deguises",
+           "value": false
           }
          },
          {
@@ -379403,6 +380716,37 @@
      "pos": {
       "x": 24,
       "y": 34
+     },
+     "label": "Des marches",
+     "usable": {
+      "actions": [
+       {
+        "id": "monter",
+        "label": "Remonter vers la musique.",
+        "flow": {
+         "kind": "sequence",
+         "etapes": [
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "setFlag",
+            "flag": "msr-ch7-escalier-de-l-autel"
+           }
+          },
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "transition",
+            "scene": {
+             "id": "temple-de-slaanesh"
+            },
+            "entry": "derriere-l-autel"
+           }
+          }
+         ]
+        }
+       }
+      ]
      }
     },
     {
@@ -379919,7 +381263,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Il est vert. Il a des poils orange. Il est assis par terre, et sa tête est à la hauteur de la vôtre. Il mange. Vous ne regardez pas quoi. À sa ceinture, il y a des visages, et l’un d’eux a gardé l’air surpris.*\n\n« Vous faites quoi, dans mes cachots ? »",
+       "desc": "*Il est vert. Il a des poils orange. Il est assis par terre, et sa tête est à la hauteur de la vôtre. Il mange. Vous ne regardez pas quoi. À sa ceinture, il y a des visages, et l’un d’eux est resté surpris.*\n\n« Vous faites quoi, dans mes cachots ? »",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 117,
@@ -379987,7 +381331,7 @@
         },
         {
          "id": "nouveaux",
-         "label": "« On est les nouveaux. »",
+         "label": "« On vient pour la place. »",
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -380121,7 +381465,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Il se lève. Cela dure un moment. Quand c’est fini, le plafond a l’air bas.* « *Où est l’argent ?* » *Vous ouvrez la bouche.* « *Qui sont tes complices ?* »\n\n*Il n’a que ces deux-là. Il les a posées à un homme qui avait marché devant une voiture.*",
+       "desc": "*Il se lève. Cela dure un moment. Quand c’est fini, le plafond est plus bas qu’avant.* « *Où est l’argent ?* » *Vous ouvrez la bouche.* « *Qui sont tes complices ?* »\n\n*Il n’a que ces deux-là. Il les a posées à un homme qui avait marché devant une voiture.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 118,
@@ -380232,7 +381576,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Il tombe assis, puis il tombe tout à fait. Les visages de la ceinture tintent. Il dit quelque chose, dans une langue d’avant celle-ci. Il y a le mot* argent *dedans.*",
+       "desc": "*Il tombe assis, puis il tombe tout à fait. Les têtes de la ceinture s’entrechoquent. Il dit quelque chose, dans une langue d’avant celle-ci. Il y a le mot* argent *dedans.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 118,
@@ -380353,7 +381697,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "« *Bien le bonjour. Comment allez-vous ? Vous venez prendre le thé ? Je suis l’invité de dame Ingrid. C’est elle qui m’a offert cette belle chambre.* » *Il caresse un barreau, comme un accoudoir.* « *Slagdarg veille sur moi depuis mon arrivée. Il va bientôt venir s’occuper de vous, ne vous en faites pas.* »",
+       "desc": "« *Bien le bonjour. Comment allez-vous ? Vous venez prendre le thé ? Je suis l’invité de dame Ingrid. C’est elle qui m’a offert cette belle chambre.* » *Il caresse un barreau, comme un accoudoir.* « *et Slagdarg veille sur moi depuis mon arrivée. Il va bientôt venir s’occuper de vous, ne vous en faites pas.* »",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 118,
@@ -380983,7 +382327,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*C’est noir. C’est mouillé. Il y a quatre murs, vous les avez trouvés avec les mains. On vous a pris jusqu’aux lacets.*\n\n*Quelqu’un, plus loin, chante en mangeant.*",
+       "desc": "*C’est noir. C’est mouillé. Il y a quatre murs, vous les avez trouvés avec les mains. On vous a pris jusqu’aux lacets.*\n\n*Plus loin, quelque chose goutte, et se trompe en comptant.*",
        "adapteDe": {
         "book": "mort-sur-le-reik",
         "page": 119,
@@ -381018,6 +382362,10 @@
         {
          "id": "porte",
          "label": "Appeler.",
+         "when": {
+          "kind": "flag",
+          "expr": "!msr-ch7-slagdarg-vaincu"
+         },
          "flow": {
           "kind": "effet",
           "effet": {
@@ -382676,6 +384024,22 @@
            }
           }
          ]
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-ch7-en-gardes",
+         "value": false
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-ch7-deguises",
+         "value": false
         }
        },
        {

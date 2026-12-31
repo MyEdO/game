@@ -53,12 +53,12 @@ describe('les grottes (MSR, pages 85 à 87)', () => {
 
   it('sous la voûte, la sangsue attend ; battus, le ruisseau rend le groupe', () => {
     a(GROTTES); toucher('le-courant', 'nager'); repondre('nager'); repondre('crier', 1, 1); jouerLesTests(1); tomber(); expect([ou(), dialogue()]).toEqual([GROTTES, 'msr-grot-rejetes']);
-    a(GROTTES); toucher('le-courant', 'nager'); repondre('nager'); repondre('crier', 1, 1); jouerLesTests(1); gagner(); expect(dialogue()).toBe('msr-grot-l-autre-bout'); repondre('fin'); expect(get().partyPos.y).toBeGreaterThan(30);
+    a(GROTTES); toucher('le-courant', 'nager'); repondre('nager'); repondre('crier', 1, 1); jouerLesTests(1); gagner(); expect(dialogue()).toBe('msr-grot-l-autre-bout-vide'); repondre('fin'); expect(get().partyPos.y).toBeGreaterThan(30);
   });
 
   it('le poste du bassin : un ordre, ou trois gardes ; battus, la cellule', () => {
-    a(GROTTES); aller(65, 40); lire(); aller(64, 41); expect(dialogue()).toBe('msr-grot-qui-va-la'); repondre('ordre', 1); expect(dialogue()).toBe('msr-grot-plus-de-vin');
-    a(GROTTES); aller(65, 40); lire(); aller(64, 41); repondre('combattre'); tomber(); auCachot();
+    a(GROTTES); aller(66, 38); expect(dialogue()).toBe('msr-grot-qui-va-la'); repondre('ordre', 1); expect(dialogue()).toBe('msr-grot-plus-de-vin');
+    a(GROTTES); aller(66, 38); repondre('combattre'); tomber(); auCachot();
   });
 
   it('le poste pris, la mise reste sur la table', () => { a(GROTTES, { 'msr-ch7-quai-pris': true }); const avant = sous(); toucher('la-table-des-gardes', 'ramasser'); jouerLesTests(1); expect(sous()).toBeGreaterThan(avant); });
