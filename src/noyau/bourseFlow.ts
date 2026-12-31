@@ -501,10 +501,12 @@ export function payFromGroup(get: Get, set: Set, cost: Money, depense: Depense, 
 
 /** Paie `montant` au héros `heroId` de la cotisation de la compagnie `compagnie` qui le paie (`cotisationQuiPaieLeHeros`)
  *  au motif `motif` : ses porteurs débités (`payFromGroup`), puis le héros crédité (`creditBourse`) de `recu`, défaut tout le montant ; rend l'allocation
- *  débitée, `null` sans rien changer quand la cotisation ne couvre pas le montant. N'écrit rien au journal.
- *  MyEdO/game#7017 ; MyEdO/game#7016 ; MyEdO/game#7018 */
+ *  débitée, `null` sans rien changer quand la cotisation ne couvre pas le montant : un membre à gages n'y met que ce que les
+ *  autres ne peuvent pas payer. N'écrit rien au journal. LDB 75 l.5 ; MyEdO/game#7017 ; MyEdO/game#7016 ; MyEdO/game#7018 */
 export function payerUnHerosDeLaCompagnie(get: Get, set: Set, compagnie: IdDeCompagnie, heroId: string, montant: Money, motif: MotifDeDepense, recu = montant): Record<string, Money> | null {
-  const debits = payFromGroup(get, set, montant, { motif }, cotisationQuiPaieLeHeros(get(), compagnie, heroId));
+  const cotisation = cotisationQuiPaieLeHeros(get(), compagnie, heroId);
+  const employeurs = porteursDeLaCotisation(get(), cotisation).filter((h) => !h.dead && !h.gages);
+  const debits = payFromGroup(get, set, montant, { motif, ...(employeurs.length ? { beneficiaires: perHead(employeurs, montant) } : {}) }, cotisation);
   if (debits) creditBourse(get, set, heroId, recu);
   return debits;
 }
