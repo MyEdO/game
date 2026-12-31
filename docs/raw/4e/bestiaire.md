@@ -26,6 +26,7 @@
 - [L'argent des PNJ (EDO 78-82)](#largent-des-pnj-edo)
 - [Index des Traits de créature (renvois)](#index-des-traits-de-créature)
 - [Catalogue du bestiaire](#catalogue-du-bestiaire)
+- [Le félin-garou et le happeur carnivore (EDOC)](#le-félin-garou-et-le-happeur-carnivore-edoc)
 - [Trait de créature : Créature marine (MDG)](#trait-de-créature--créature-marine-mdg)
 - [Trait Redoutable — variante de formulation (MDG)](#trait-redoutable--variante-de-formulation-mdg)
 - [Bêtes d'Ulthuan (SWC)](#bêtes-dulthuan-swc)
@@ -911,6 +912,20 @@ Les profils sont au catalogue (`src/data/creatures.json`). Deux règles de peupl
 > « Ils peuvent être identifiés par le fait qu'ils ont arraché une de leurs incisives pour la porter accrochée à un cordon autour de leur cou. » — `LRC 009 l.31`
 
 **Implémente :** [État calculé](../implemente.generated.md#4ebestiaireskavens-et-cultistes-de-middenheim-et-de-karak-skygg-pdtc-lrc)
+
+## Le félin-garou et le happeur carnivore (EDOC)
+
+**Source RAW** : `EDOC 108 l.35-53`, `EDOC 123 l.77-87`
+
+Les profils sont au catalogue (`src/data/creatures.json`). Une règle les accompagne, le Trait **Métamorphe (Créature)** :
+
+> « Cette personne peut passer à volonté de sa forme normale à celle de la créature désignée. La transformation prend un round complet, pendant lequel aucun mouvement ni action n'est possible. » — `EDOC 108 l.37`
+
+> « Lorsqu'elle se transforme, la personne conserve ses attributs mentaux (Int, FM et Soc), mais le reste de son profil devient celui de la créature indiquée. » — `EDOC 108 l.37`
+
+- **Où ils vivent** : le grand félin, « dans les forêts et les montagnes, loin des humains » (`EDOC 108 l.41`) ; le seul happeur que le livre montre a été capturé en forêt (`EDOC 123 l.79`).
+
+**Implémente :** [État calculé](../implemente.generated.md#4ebestiairele-felin-garou-et-le-happeur-carnivore-edoc)
 
 ## Bilan de fidélité
 

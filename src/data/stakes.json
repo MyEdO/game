@@ -3784,6 +3784,23 @@
     }
   },
   {
+    "id": "deroute-blessure",
+    "type": "stakes",
+    "label": "Sang-froid de la bande",
+    "cascade": "flux",
+    "template": "Échec : chacun de ses hommes gagne un État {etat}.",
+    "form": "descripteur",
+    "rule": {
+      "id": "commandement",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 50,
+      "note": "EDO 36 l.27"
+    }
+  },
+  {
     "id": "combat-aa-hemorragie",
     "type": "stakes",
     "label": "Perte de sang",

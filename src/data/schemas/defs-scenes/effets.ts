@@ -297,30 +297,31 @@ export const forceDoorSchema = nommerChamps(z.strictObject({
   flag: z.string().optional(),
 }), { type: { label: "type"  }, label: { label: "libellé" , texte: { regime: "designation"} }, doorBE: { label: "Bonus d’Endurance de la porte" }, doorB: { label: "Blessures de la porte" }, flag: { label: "drapeau" , texte: { regime: "technique"} } });
 
-/** Règle l'horloge par SAUT EN AVANT (le temps ne recule jamais) : soit sur une `phase` de la
- *  journée (« passe à l'aube/…/nuit »), soit sur une heure précise (`hour`[`:minute`]) — jamais les
- *  deux, jamais aucune des deux. Le XOR est porté ici : `minute` n'a de sens qu'avec `hour`. */
+/** Règle l'horloge par SAUT EN AVANT (le temps ne recule jamais) : sur une `phase` de la journée
+ *  (« passe à l'aube/…/nuit »), sur une heure précise (`heure`[`:minute`]), ou d'une durée (`dans`, en
+ *  minutes) — une seule des trois. Le choix est porté ici : `minute` n'a de sens qu'avec `heure`. */
 export const setTimeSchema = nommerChamps(z
   .strictObject({
     type: z.literal('setTime'),
     phase: idDe('phaseDuJour').optional(),
     heure: z.number().optional(),
     minute: z.number().optional(),
+    dans: z.int().min(1).optional(),
   })
   .superRefine((v, ctx) => {
     const parPhase = v.phase !== undefined;
     const parHeure = v.heure !== undefined;
-    if (parPhase === parHeure) {
+    if ([parPhase, parHeure, v.dans !== undefined].filter(Boolean).length !== 1) {
       ctx.addIssue({
         code: 'custom',
-        message: "setTime : exactement l'un de `phase` ou `hour` (jamais les deux, jamais aucun)",
+        message: "setTime : exactement l'un de `phase`, `heure` ou `dans`",
         path: parPhase ? ['heure'] : ['phase'],
       });
     }
     if (v.minute !== undefined && !parHeure) {
-      ctx.addIssue({ code: 'custom', message: 'setTime : `minute` ne se pose qu\'avec `hour`', path: ['minute'] });
+      ctx.addIssue({ code: 'custom', message: 'setTime : `minute` ne se pose qu\'avec `heure`', path: ['minute'] });
     }
-  }), { type: { label: "type"  }, phase: { label: "phase", texte: { regime: "technique" } }, heure: { label: "heure" }, minute: { label: "minute" } });
+  }), { type: { label: "type"  }, phase: { label: "phase", texte: { regime: "technique" } }, heure: { label: "heure" }, minute: { label: "minute" }, dans: { label: "durée en minutes" } });
 
 /** Ouvre la boutique d'un marchand de la scène (`MARCHANDS_DE_LA_SCENE`) — permet d'inclure le Marchand dans un
  *  dialogue (ex. choix « Montrez-moi vos marchandises »). #2 */
@@ -472,7 +473,13 @@ export const inflictPsychologySchema = nommerChamps(z.strictObject({
   label: z.string(),
   target: effectTargetSchema.optional(),
   heroId: z.string().optional(),
-}), { type: { label: "type"  }, kind: { label: "type", texte: { regime: "technique" } }, indice: { label: "indice" }, label: { label: "libellé" , texte: { regime: "designation"} }, target: { label: "cible"  }, heroId: { label: "héros" , texte: { regime: "technique"} } });
+  difficulty: difficultySchema.optional(),
+  echec: executeesDe().optional(),
+}), {
+  type: { label: "type" }, kind: { label: "type", texte: { regime: "technique" } }, indice: { label: "indice" }, label: { label: "libellé", texte: { regime: "designation" } },
+  target: { label: "cible" }, heroId: { label: "héros", texte: { regime: "technique" } },
+  difficulty: { label: "Difficulté du Test", hint: "Absente : celle de la règle" }, echec: { label: "à qui échoue, en plus" },
+});
 
 /** Inflige une Maladie à un héros (défaut : le premier) — nourriture avariée, contact infecté,
  *  morsure… L'auteur choisit la maladie (diseaseDefs()) ; incubation/durée sont tirées à la contraction. LDB 20 */
@@ -540,7 +547,8 @@ export const fallSchema = nommerChamps(z.strictObject({
  *  tout intérieur (donjon, salle, théâtre). null implicite = auto (horloge/ambiance) tant qu'aucun setLight. */
 export const setLightSchema = nommerChamps(z.strictObject({ type: z.literal('setLight'), niveau: z.number() }), { type: { label: "type"  }, niveau: { label: "niveau" } });
 
-/** Porte dynamique (brouillard de guerre) : ouvre/ferme la porte de l'arête (x,y,side), et/ou RÉVÈLE
+/** Porte dynamique (brouillard de guerre) : ouvre/ferme la porte de l'arête (x,y,side), ou les volets de sa croisée, la VERROUILLE
+ *  (`verrouille` : fermée, ses verrous remis), et/ou RÉVÈLE
  *  une porte secrète (`setDoorRevealed`, `EDO 58 l.241`) — `revealed` s'applique AVANT `open` —, et/ou
  *  pose la marque de TENTATIVE de sa découverte (`attempted`, `setDoorTentee` ; arbitrage #700,
  *  2026-09-29). Une porte fermée bloque vue ET passage. Pour un levier/piège/scripted authored. */
@@ -553,11 +561,13 @@ export const setDoorSchema = nommerChamps(z.strictObject({
   open: z.boolean().optional(),
   revealed: z.boolean().optional(),
   attempted: z.boolean().optional(),
+  verrouille: z.literal(true).optional(),
 }).superRefine((v, ctx) => {
-  if (v.open === undefined && v.revealed === undefined && v.attempted === undefined) {
-    ctx.addIssue({ code: 'custom', path: ['open'], message: "setDoor : au moins l'un de `open`, `revealed` ou `attempted`" });
+  if (v.open === undefined && v.revealed === undefined && v.attempted === undefined && !v.verrouille) {
+    ctx.addIssue({ code: 'custom', path: ['open'], message: "setDoor : au moins l'un de `open`, `revealed`, `attempted` ou `verrouille`" });
   }
-}), { type: { label: "type"  }, x: { label: "abscisse" }, y: { label: "ordonnée" }, side: { label: "côté"  }, z: { label: "étage" }, open: { label: "ouvert" }, revealed: { label: "révélé" }, attempted: { label: "tentative effectuée" } });
+  if (v.open && v.verrouille) ctx.addIssue({ code: 'custom', path: ['verrouille'], message: 'setDoor : une porte qu’on verrouille (`verrouille`) ne s’ouvre pas (`open`)' });
+}), { type: { label: "type"  }, x: { label: "abscisse" }, y: { label: "ordonnée" }, side: { label: "côté"  }, z: { label: "étage" }, open: { label: "ouvert" }, revealed: { label: "révélé" }, attempted: { label: "tentative effectuée" }, verrouille: { label: "verrouillé" } });
 
 /** Le son joué, au registre audio : FORME DE SORTIE déclarée nue (patron `sortSchema`). */
 const sonJoueSchema: z.ZodType<string, string> = idDe('son');
@@ -743,8 +753,10 @@ export const startPursuitSchema = nommerChamps(z.strictObject({
   foes: listeSansCle(z.array(livingRefSchema)),
   encounter: ref(RENCONTRES_DE_LA_SCENE).optional(),
   rattrapes: executeesDe().optional(),
+  /** Ce qui s'y dit à l'issue : les poursuivis rejoints, ou semant leurs poursuivants. EDO 44 l.69 */
+  recit: nommerChamps(z.strictObject({ rejoints: ref(DIALOGUES_DE_LA_SCENE), semes: ref(DIALOGUES_DE_LA_SCENE) }), { rejoints: { label: 'les poursuivis rejoints', texte: { regime: 'technique' } }, semes: { label: 'les poursuivants semés', texte: { regime: 'technique' } } }).optional(),
   policy: pursuitPolicySchema.optional(),
-}).refine((e) => !e.rattrapes || (e.partyRole !== 'pursuing' && !e.encounter), { path: ['rattrapes'], message: '« rattrapes » vise des héros poursuivis, sans rencontre qui s’ouvre.' }), { type: { label: "type"  }, partyRole: { label: "rôle du groupe"  }, distance: { label: "distance" }, escapeAt: { label: "distance de fuite" }, skill: { label: "Compétence" }, foes: { label: "adversaires" }, encounter: { label: "rencontre" , texte: { regime: "technique"} }, rattrapes: { label: "ce que subit un héros rejoint" }, policy: { label: "décisions de poursuite" } });
+}).refine((e) => !e.rattrapes || (e.partyRole !== 'pursuing' && !e.encounter), { path: ['rattrapes'], message: '« rattrapes » vise des héros poursuivis, sans rencontre qui s’ouvre.' }).refine((e) => !e.recit || (!e.rattrapes && !e.encounter), { path: ['recit'], message: '« recit » tient lieu de rencontre et de « rattrapes ».' }), { type: { label: "type"  }, partyRole: { label: "rôle du groupe"  }, distance: { label: "distance" }, escapeAt: { label: "distance de fuite" }, skill: { label: "Compétence" }, foes: { label: "adversaires" }, encounter: { label: "rencontre" , texte: { regime: "technique"} }, rattrapes: { label: "ce que subit un héros rejoint" }, recit: { label: "ce qui se dit à l’issue" }, policy: { label: "décisions de poursuite" } });
 
 /** Ouvre les JEUX DE TAVERNE (`NADJ 54`, option `jeux-de-taverne`) — à poser sur un choix de dialogue
  *  d'aubergiste (« Une partie ? ») ou une entité de taverne. Sans effet si l'option est éteinte. */

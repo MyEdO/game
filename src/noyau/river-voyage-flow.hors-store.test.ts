@@ -155,6 +155,18 @@ describe('buildRiverPlan — la descente exige un batelier et une embarcation', 
     }
   });
 
+  // LDB 51 l.172
+  it('sans navire, le billet d’auteur de la route embarque le groupe chez son transporteur, batelier ou non ; avec le sien, il tient sa barre', () => {
+    const route: MapRoute = { ...get().worldMap!.routes[0], billets: { 'barge-fluviale': { price: { pont: 0 }, source: { book: 'livre-de-base', page: 306 } } } };
+    expect(coqueDeDescente(get(), route, 'barge-fluviale', get().catalogue)).toBeNull();
+    set({ vessel: { uid: 'navire-1', vehicleId: 'barge-fluviale', jauges: moralDeTest() } });
+    try {
+      expect(coqueDeDescente(get(), route, 'barge-fluviale', get().catalogue)).toMatchObject({ creatureId: 'barge-fluviale' });
+    } finally {
+      set({ vessel: null });
+    }
+  });
+
   // MSRC 29 l.31, l.47
   it('coque à 0 Blessure + batelier → descente jouée ; sans batelier → repli', () => {
     const r = get().worldMap!.routes[0];

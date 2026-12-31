@@ -34,7 +34,7 @@ try {
       await page.locator('[data-tour]').click()
       await page.waitForFunction((numero) => document.querySelector('.gs-carte-vive .gs-lieu p > b')?.textContent === `Tour ${numero}`, tour)
     }
-    await page.goto(new URL('index.html', dossier).href)
+    await page.goto(new URL('index.html?jeu', dossier).href)
     await page.locator('.gs-au-menu [data-id="observer"]').click()
     const ici = page.locator('.gs-carte-vive .gs-lieu')
     await ici.waitFor()

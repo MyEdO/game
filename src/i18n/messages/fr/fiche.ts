@@ -108,7 +108,7 @@ export const fiche = {
   'eff.expoChaleurTitre': 'Exposition à la chaleur',
   'eff.sceneDePsychologie': 'Scène',
   'eff.porteeCompagnieImmediate': 'Un effet sur la compagnie reçoit seulement des opérations immédiates sur ses membres.',
-  'eff.opDesHerosHorsDesHeros': "Effet à « on: {on} » : {ops} se joue sur les héros visés (« on: groupe », « on: heros » ou les participants).",
+  'eff.opDesHerosHorsDesHeros': "Effet à « on: {on} » : {ops} se joue sur les héros visés (« on: groupe », « on: heros », les participants ou les volontaires).",
   'eff.attaquesSubiesSerieEngagee': "attaquesSubies : la série d'attaques subies s'ouvre hors bataille, et une seule à la fois.",
   'eff.modificateurDuNavireM': 'M {m}',
   'eff.modificateurDuNavireManoeuvre': 'Manœuvre {dr} DR',

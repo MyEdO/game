@@ -15958,5 +15958,36 @@
       }
     ],
     "rendu": null
+  },
+  {
+    "id": "metamorphe",
+    "type": "traits",
+    "label": "Métamorphe (Grand félin)",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "108",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouveau-trait-de-creature-metamorphe-creature",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1f101b07f6b77b4c"
+        }
+      ]
+    },
+    "grantsManeuvers": [
+      {
+        "id": "forme-de-grand-felin"
+      },
+      {
+        "id": "forme-humaine-du-felin"
+      }
+    ],
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 87
+    }
   }
 ]

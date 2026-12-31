@@ -155,8 +155,8 @@ export function jouerSurLesCibles(env: EffectEnv, cibles: readonly Combatant[], 
   if (!env.get().battle) ouvrirLesContagions(env.get, env.set, cibles.map((c) => c.id));
 }
 
-/** Les cibles de scène que lit `ContexteDuMonde.heros` sans les rabattre sur le groupe (les participants y sont cuits en héros). */
-const CIBLES_DES_HEROS_VISES: readonly string[] = ['groupe', 'heros', 'participants'] satisfies CibleDEffetDeScene[];
+/** Les cibles de scène que lit `ContexteDuMonde.heros` sans les rabattre sur le groupe (les participants et les volontaires y sont cuits en héros). */
+const CIBLES_DES_HEROS_VISES: readonly string[] = ['groupe', 'heros', 'participants', 'volontaires'] satisfies CibleDEffetDeScene[];
 
 /** Le refus d'une op du monde jouée sur les héros visés (`seJoueSurLesHerosVises`) posée sur une autre cible : elle se
  *  jouerait sur tout le groupe. */

@@ -138569,5 +138569,225 @@
         "note": "AU3 24 l.115"
       }
     }
+  },
+  {
+    "id": "grand-felin",
+    "type": "creatures",
+    "label": "Grand félin",
+    "titre": null,
+    "folder": "L’Ennemi dans l’Ombre — Compagnon",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 45,
+      "capacite-de-tir": null,
+      "force": 45,
+      "endurance": 35,
+      "initiative": 45,
+      "agilite": 45,
+      "dexterite": 20,
+      "intelligence": 25,
+      "force-mentale": 25,
+      "sociabilite": 5,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 5,
+        "arg": "Griffe",
+        "natural": true
+      },
+      {
+        "id": "bestial"
+      },
+      {
+        "id": "foulee"
+      },
+      {
+        "id": "furtif"
+      },
+      {
+        "id": "morsure",
+        "value": 5
+      },
+      {
+        "id": "pisteur"
+      },
+      {
+        "id": "rapide"
+      },
+      {
+        "id": "vision-nocturne"
+      }
+    ],
+    "optionals": [
+      {
+        "id": "grand"
+      },
+      {
+        "id": "intelligent"
+      },
+      {
+        "id": "nerveux"
+      },
+      {
+        "id": "taille",
+        "arg": "grande"
+      },
+      {
+        "id": "territorial"
+      }
+    ],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "108",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouveau-trait-de-creature-metamorphe-creature",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "3af728edb2aad752"
+        }
+      ]
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 87
+    },
+    "appearance": {
+      "species": "chat-sauvage"
+    },
+    "grantGroups": [
+      "predateur",
+      "bete"
+    ],
+    "milieux": [
+      "foret",
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "ennemi-dans-l-ombre-compagnon",
+        "page": 87,
+        "note": "EDOC 108 l.41"
+      }
+    },
+    "harvest": {
+      "rarity": "limitee",
+      "maison": "Grand prédateur des forêts et des montagnes, loin des humains, que le chasseur rencontre peu, comme l’Ours."
+    }
+  },
+  {
+    "id": "happeur-carnivore",
+    "type": "creatures",
+    "label": "Happeur carnivore",
+    "titre": null,
+    "folder": "L’Ennemi dans l’Ombre — Compagnon",
+    "char": {
+      "M": 7,
+      "capacite-de-combat": 33,
+      "capacite-de-tir": null,
+      "force": 40,
+      "endurance": 50,
+      "initiative": 10,
+      "agilite": 5,
+      "dexterite": null,
+      "intelligence": 5,
+      "force-mentale": 25,
+      "sociabilite": null,
+      "B": 32
+    },
+    "traits": [
+      {
+        "id": "affame"
+      },
+      {
+        "id": "arme",
+        "value": 4,
+        "arg": "Griffes",
+        "natural": true
+      },
+      {
+        "id": "armure",
+        "parLocalisation": {
+          "tete": 2,
+          "brasG": 0,
+          "brasD": 0,
+          "corps": 2,
+          "jambeG": 0,
+          "jambeD": 0
+        },
+        "matiere": "peau"
+      },
+      {
+        "id": "a-sang-froid"
+      },
+      {
+        "id": "attaque-caudale",
+        "value": 5
+      },
+      {
+        "id": "endurant"
+      },
+      {
+        "id": "morsure",
+        "value": 9
+      },
+      {
+        "id": "taille",
+        "arg": "grande"
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "123",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-happeur-carnivore",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "37420f4a61824b47"
+        }
+      ]
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 99
+    },
+    "appearance": {
+      "species": "carnosaure"
+    },
+    "grantGroups": [
+      "predateur",
+      "bete",
+      "monstres"
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "ennemi-dans-l-ombre-compagnon",
+        "page": 99,
+        "note": "EDOC 123 l.79"
+      }
+    },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Reptile de l’Empire dont le livre ne montre qu’un seul individu, capturé en forêt."
+    }
   }
 ]

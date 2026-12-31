@@ -2,6 +2,7 @@ import { ARG_TEMPLATE, INDICE_TEMPLATE } from '../../../../engine/indiceDeLInsta
 import { nommerChamps, nommerNoeud, metaDesChamps, variante } from '../meta';
 import { z } from 'zod';
 import { avecApparenceDObjetDonne, objetDonneSchema, objetDonneSpecialisableSchema, sortTireSchema, mainSchema } from '../valeurs/objets';
+import { slotSchema } from '../valeurs/apparence';
 import { blessureNommeeSchema } from '../valeurs/combat';
 import {
   effetDurableSchema,
@@ -747,6 +748,8 @@ export const DECLARATIONS_D_OPS = {
     op: z.literal('charMod'),
     characteristic: charKeySchema,
     mod: formulaSchema,
+    /** Ce que la pose ajoute à `mod`, calculé sur le porteur (`passifPose`). TT 11 l.292 */
+    plus: formulaSchema.optional(),
     min: reserve(z.number().optional()),
     max: reserve(z.number().optional()),
     durationRounds: formulaSchema.optional(),
@@ -754,7 +757,8 @@ export const DECLARATIONS_D_OPS = {
     durationHours: formulaSchema.optional(),
     pourLaProchaineAventure: champsDuModExecute.pourLaProchaineAventure,
     sansCumul: z.literal(true).optional(),
-  }, { sansCumul: { label: 'remplace celui de la même source' }, op: { label: "opération" }, characteristic: { label: "caractéristique" }, mod: { label: "modificateur", texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, min: { label: "minimum" }, max: { label: "maximum" }, durationRounds: { label: 'durée en Rounds' }, durationMinutes: { label: 'durée en minutes' }, durationHours: { label: 'durée en heures' }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
+  }, { sansCumul: { label: 'remplace celui de la même source' }, op: { label: "opération" }, characteristic: { label: "caractéristique" }, mod: { label: "modificateur", texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
+    plus: { label: "formule ajoutée au modificateur", texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, min: { label: "minimum" }, max: { label: "maximum" }, durationRounds: { label: 'durée en Rounds' }, durationMinutes: { label: 'durée en minutes' }, durationHours: { label: 'durée en heures' }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   corruptionExposure: nommerChamps(z.strictObject({
     op: z.literal('corruptionExposure'),
     niveau: exposureLevelSchema.optional(),
@@ -864,6 +868,8 @@ export const DECLARATIONS_D_OPS = {
   /** `difficulteEnversLesFideles` — passif : tout Test du porteur envers un fidèle de son dieu a cette Difficulté, sans rien
    *  qui l'améliore (`difficulteEnversLesFideles`, `engine/magic.ts`). LDB 40 l.83, l.85 */
   difficulteEnversLesFideles: nommerChamps(z.strictObject({ op: z.literal('difficulteEnversLesFideles'), difficulty: difficultySchema }), { op: { label: "opération" }, difficulty: { label: "Difficulté" } }),
+  /** Une couleur du nuancier que prend l'apparence de la cible, à demeure. EDO 21 l.28, l.30 */
+  teinter: nommerChamps(z.strictObject({ op: z.literal('teinter'), slot: slotSchema, couleur: ref('material', undefined, 'couleur') }), { op: { label: 'opération' }, slot: { label: 'emplacement' }, couleur: { label: 'couleur' } }),
   sinMod: nommerChamps(z.strictObject({ op: z.literal('sinMod'), amount: z.number() }), { op: { label: "opération"  }, amount: { label: "Points de Péché (±)" } }),
   gainResource: nommerChamps(z.strictObject({
     op: z.literal('gainResource'),
@@ -1127,11 +1133,13 @@ export const DECLARATIONS_D_OPS = {
     op: { label: "opération" }, pour: { label: "Taille", hint: "Absente : celle du porteur" }, armures: { label: "ses armures", hint: "Chaque armure du porteur qui n’est pas à sa Taille, au lieu de l’objet en jeu" }, remove: { label: "Qualités retirées", texte: { regime: "technique" } },
   }),
   /** `confisquer` — la bourse de la cible et son objet le plus précieux, ou tout ce qu'elle possède (`tout`) ;
-   *  `magiquesParPenitence` : ses objets magiques sont retenus (`ActiveEffect.objetsRetenus`), un rendu par Pénitence achevée.
+   *  `magiquesParPenitence` : ses objets magiques sont retenus (`ActiveEffect.objetsRetenus`), un rendu par Pénitence achevée ;
+   *  `enDepot` : tout est retenu sous l'effet durable `affaires-saisies`, rendu quand il se lève.
    *  DSLF 085 l.9 ; DSLF 090 l.33 ; LDB 40 l.78 */
-  confisquer: nommerChamps(z.strictObject({ op: z.literal('confisquer'), tout: z.literal(true).optional(), magiquesParPenitence: z.literal(true).optional() })
-    .refine((o) => !o.magiquesParPenitence || !!o.tout, { path: ['magiquesParPenitence'], message: '`magiquesParPenitence` rend ce que `tout` a pris.' }),
-  { op: { label: "opération" }, tout: { label: "tous ses biens" }, magiquesParPenitence: { label: "un objet magique rendu par Pénitence" } }),
+  confisquer: nommerChamps(z.strictObject({ op: z.literal('confisquer'), tout: z.literal(true).optional(), magiquesParPenitence: z.literal(true).optional(), enDepot: z.literal(true).optional() })
+    .refine((o) => !(o.magiquesParPenitence || o.enDepot) || !!o.tout, { path: ['tout'], message: '`magiquesParPenitence` et `enDepot` rendent ce que `tout` a pris.' })
+    .refine((o) => !o.magiquesParPenitence || !o.enDepot, { path: ['enDepot'], message: 'Des biens reviennent par Pénitence ou d’un dépôt, pas des deux.' }),
+  { op: { label: "opération" }, tout: { label: "tous ses biens" }, magiquesParPenitence: { label: "un objet magique rendu par Pénitence" }, enDepot: { label: "gardés, à rendre", hint: "Lever l’effet « Affaires saisies » les rend" } }),
   /** `ecouler` — l'objet `objet` de la cible (`ItemInstance.uid`, écrit par `flowDeLActivite`), sinon celui qu'elle choisit (`OpAChoix`), part contre
    *  `pct` pour cent de sa valeur (`valeurDeLObjet`). `unSeulAchat` : d'une pile, un seul de ses achats. `clientele` : des seuls objets qui ont la leur,
    *  là où le lieu compte au moins cette Taille, à la Difficulté qu'elle dit. DSLF 040 l.11 ; VDM 21 l.60-84 ; CRB 047 l.29 */
@@ -1328,7 +1336,7 @@ export const DECLARATIONS_D_OPS = {
   }).refine((o) => !o.reprendre || Object.keys(o).length === 2, { path: ['reprendre'], message: '« reprendre » rend tout ce que le sort garde : aucun autre champ.' }), {
     op: { label: "opération" }, fin: { label: "à l’échéance", hint: "Vide : perdu" }, reprise: { label: "retiré", hint: "Vide : par un geste du porteur" }, reprendre: { label: "rend tout ce que ce sort garde" }, ...META_DE_DUREE_D_OBJET,
   }),
-  /** Un objet des possessions de la cible, seul de son lot, sort de son contenant et vient dans sa main (`prendreEnMain`), sans Action :
+  /** Un objet des possessions de la cible, seul de son lot, sort de son contenant et vient dans sa main (`prendreEnMain`), une lampe allumée, sans Action :
    *  celui que `cibleObjet` retient, au choix de la cible. `de: 'cible'` : des possessions de l'autre (`OpsCtx.victime`), à `porteeM` mètres au
    *  plus (`ciblesDuGesteOffert`). `de: 'sol'` : passif, la main du porteur atteint à `porteeM` mètres, et soulève `encMax` d'Encombrement au
    *  plus (`allongeDeLaPrise`). LDB 47 l.146 ; CRB 070 l.363 ; DSLF 018 l.23 */
@@ -1741,10 +1749,12 @@ export const DECLARATIONS_D_OPS = {
   consacrerLeCorps: nommerChamps(z.strictObject({ op: z.literal('consacrerLeCorps'), domain: ref('domain').optional(), jours: z.number().int().positive().optional(), ame: z.literal(true).optional() })
     .refine((o) => !o.ame || (!o.domain && o.jours === undefined), { path: ['ame'], message: '`ame` ne touche pas au corps : sans `domain` ni `jours`.' })
     .refine((o) => !o.domain || o.jours === undefined, { path: ['jours'], message: '`jours` borne la perte du corps, sans `domain`.' }), { op: { label: "opération" }, domain: { label: "Domaine écarté", hint: 'Vide : le corps est perdu pour tout Sort' }, jours: { label: "jours" }, ame: { label: "âme partie", hint: 'Rien ne le reconstitue ; le corps reste' } }),
-  /** `survie` : ce que le Point de Destin laisse à la place de la mort, au lieu de sortir de la rencontre. LRCC 23 l.301 */
+  /** `survie` : ce que le Point de Destin laisse à la place de la mort, au lieu de sortir de la rencontre ; sans
+   *  Caractéristique, les seules Blessures. LRCC 23 l.301 ; EDO 51 l.52 */
   kill: nommerChamps(z.strictObject({
     op: z.literal('kill'),
-    survie: nommerChamps(z.strictObject({ characteristic: charKeySchema, value: z.number().int().positive(), blessures: z.number().int().min(0) }), {
+    survie: nommerChamps(z.strictObject({ characteristic: charKeySchema.optional(), value: z.number().int().positive().optional(), blessures: z.number().int().min(0) })
+      .refine((s) => (s.characteristic === undefined) === (s.value === undefined), { path: ['value'], message: 'La Caractéristique et sa valeur vont ensemble.' }), {
       characteristic: { label: 'Caractéristique' }, value: { label: 'valeur au profil' }, blessures: { label: 'Blessures restantes' },
     }).optional(),
   }), { op: { label: "opération"  }, survie: { label: 'sauvé par le Destin' } }),

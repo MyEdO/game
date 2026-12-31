@@ -257,7 +257,8 @@ export function aAugmente(c: Combatant, competence: RefDesignee, cat: Catalogue)
   return possesses(c, competence, cat) && (c.skills ?? []).some((s) => (competenceCouverte(competence, s, cat) || competenceCouverte({ id: competence.id }, s, cat)) && s.advances > 0);
 }
 
-/** Coque de la descente jouable avec le pilote de sa Compétence (MSRC 27 l.5-11, MSRC 29 l.31, l.47). */
+/** Coque de la descente jouable avec le pilote de sa Compétence (MSRC 27 l.5-11, MSRC 29 l.31, l.47) ; sans navire à lui, le groupe
+ *  embarque chez le transporteur que nomme le billet d'auteur de la route, et n'en tient pas la barre. LDB 51 l.172 */
 export function coqueDeDescente(
   s: Pick<Jeu, 'party' | 'vessel' | 'compagnies' | 'compagnieDuGroupe'>,
   route: MapRoute, mode: TravelMode, cat: Catalogue = catalogueDuProcessus(),
@@ -266,6 +267,7 @@ export function coqueDeDescente(
   const fiche = entreeDe('vehicles', mode, cat);
   if (!fiche?.ship || !fiche.hull) return null;
   const { vessel } = s;
+  if (!vessel && route.billets?.[mode]) return null;
   const coque = riverHull((vessel && navireAmarreAilleurs(s) && estBateauFluvial(vessel, cat)) || estUnAeronef(vessel?.vehicleId, cat) ? null : vessel, fiche, route.voie?.id, cat);
   return coque && hasBatelier(s.party, riverNavSkill(coque, cat), cat) ? coque : null;
 }

@@ -376,7 +376,7 @@ describe('la moitié des PX du patron (lot C)', () => {
         expect(messageOpHorsDeSaCible({ on, ops: o }), genre).toBe(message);
         expect(() => gagner(banc, { type: 'ops', on, ops: o } as Effect), genre).toThrow(message);
       }
-      for (const on of [undefined, 'groupe', 'heros', 'participants'] as const) expect(messageOpHorsDeSaCible({ on, ops: o }), String(on)).toBeUndefined();
+      for (const on of [undefined, 'groupe', 'heros', 'participants', { volontaires: 'Qui y va ?' }] as const) expect(messageOpHorsDeSaCible({ on, ops: o }), String(on)).toBeUndefined();
     }
     expect(refusDOuvrirLeFlow(banc.getState(), { kind: 'effet', effet: pxA(25, { on: 'heros', heroId: 'absent' }) } as never)).toEqual({ motif: 'aucuneCible' });
   });

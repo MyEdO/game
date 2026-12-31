@@ -184,6 +184,16 @@ describe('checkBattleOver — un camp sans personne en action est vaincu, quel q
     expect(banc.getState().battle!.over?.groupe).toBe('victoire');
   });
 
+  it.each([[1, 'repousse'], [0, undefined]] as const)('woundsThreshold sur une créature à %s Blessure : sortie du combat, %s (EDO 33 l.20)', (blessures, sortie) => {
+    startFixtureCombat();
+    const b = banc.getState().battle!;
+    const cible = b.combatants.find((c) => c.camp === 'ennemis')!;
+    cible.wounds.current = blessures;
+    banc.setState({ battle: { ...b, victoryCondition: { type: 'woundsThreshold', targetId: { id: cible.id }, atOrBelowPercent: 35 } } });
+    constater();
+    expect(cible.exitReason).toBe(sortie);
+  });
+
   describe('woundsThreshold sur une coque à équipage (MDG 79 l.58)', () => {
     const coqueEquipee = (): Combatant => {
       startFixtureCombat();

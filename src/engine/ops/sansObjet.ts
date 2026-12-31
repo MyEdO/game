@@ -540,11 +540,11 @@ export function sortOublie(c: Combatant, o: Oubli, ctx: Pick<OpsCtx, 'sortDuCont
   const sort = o.spell?.id ?? ctx.sortDuContrecoup;
   return c.spells?.find((id) => id === sort);
 }
-/** Le passif `op` tel que son effet le garde : le dé tombé de `skillMod.plus` s'ajoute à son modificateur. TT 11 l.292 */
+/** Le passif `op` tel que son effet le garde : son `plus`, résolu, s'ajoute à son modificateur. TT 11 l.292 */
 export function passifPose<O extends GameOp>(op: O, c: Combatant, cat: Catalogue): O {
-  if (op.op !== 'skillMod' || op.plus === undefined) return structuredClone(op);
-  const { plus, ...reste } = op;
-  return { ...reste, mod: op.mod + resolveFormula(plus, c, undefined, undefined, undefined, undefined, undefined, undefined, cat) } as O;
+  if ((op.op !== 'skillMod' && op.op !== 'charMod') || op.plus === undefined) return structuredClone(op);
+  const { plus, mod, ...reste } = op, resolue = (f: Parameters<typeof resolveFormula>[0]): number => resolveFormula(f, c, undefined, undefined, undefined, undefined, undefined, undefined, cat);
+  return { ...reste, mod: resolue(mod) + resolue(plus) } as O;
 }
 
 /** Les écrits de `c` où ce Sort est inscrit, quand `o` les efface (`ecrits`). EDOC 104 l.25 */

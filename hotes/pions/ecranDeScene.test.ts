@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc } from '../../src/noyau/banc.testkit';
 import { engage } from '../../src/noyau/creation/engagement.testkit';
 import { lieuDeTest } from '../../src/engine/lieuDeTest.testkit';
-import { emptyScene } from '../../src/noyau/monde/scene';
+import { emptyScene, type Scene } from '../../src/noyau/monde/scene';
 import { emptyNarratif } from '../../src/noyau/monde/campaignNarratif';
 import type { WorldMap } from '../../src/noyau/worldMap';
 import { enScene } from '../../src/hote/enScene';
@@ -40,11 +40,11 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-/** L'écran monté sur un groupe de deux héros au port, montré une première fois si `montre` ; `montrer` le montre à la case `x`, au bout
+/** L'écran monté sur un groupe de deux héros au port, montré une première fois si `montre`, le port bâti de `bati` ; `montrer` le montre à la case `x`, au bout
  *  du chemin qui y mène, sa scène dite par `scene`. */
-function aLEcran(montre = true) {
+function aLEcran(montre = true, bati: Partial<Scene> = {}) {
   const banc = ouvrirLeBanc({ etat: { tailleDuGroupe: 4 } });
-  const port = { ...emptyScene('port', 12, 12), zoneJouable: { x: 1, y: 1, w: 10, h: 10 } };
+  const port = { ...emptyScene('port', 12, 12), zoneJouable: { x: 1, y: 1, w: 10, h: 10 }, ...bati };
   port.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 2, y: 5 } });
   banc.getState().chargerLeProjet({ scenes: [port, emptyScene('ruine', 6, 6)], entryId: 'port', worldMap: CARTE, narratif: emptyNarratif(), projet: null });
   for (const id of ['h1', 'h2']) banc.getState().recruterLeHeros(engage(id));
@@ -197,6 +197,25 @@ it('une porte se presse à son nom, sans marcher jusqu’à elle ; une fenêtre 
   expect(clics).toEqual([[porte.pos, 'porte']]);
   montrer(2, { porteurs: [porte] }, true);
   expect(racine.querySelectorAll('.gs-sortie')).toHaveLength(0);
+});
+
+it('la porte fermée toute proche s’offre au clic, sans déplacer le groupe ; loin d’elle, en conversation ou sous une fenêtre, elle se tait', () => {
+  const piece: Partial<Scene> = {
+    effectZones: [{ id: 'piece', label: 'Pièce', presentation: 'interior', area: { kind: 'rect', x: 1, y: 5, w: 10, h: 6 } }],
+    walls: [{ x: 2, y: 5, side: 'N', door: true, closed: true }, { x: 9, y: 5, side: 'N', door: true }],
+  };
+  const { racine, montrer, clics } = aLEcran(true, piece);
+  const portes = () => [...racine.querySelectorAll<HTMLElement>('.pions > .gestes-d-arete [data-jeu]')].map((el) => (JSON.parse(el.dataset.jeu!) as { type: string }).type);
+  expect(portes()).toEqual(['actionnerLaPorte']);
+  racine.querySelector<HTMLElement>('.gestes-d-arete [data-jeu]')!.click();
+  expect(clics, 'le champ ne prend pas ce clic').toEqual([]);
+  montrer(2, {}, true);
+  expect(portes()).toEqual([]);
+  montrer(2, { conversation: { orateur: null, replique: 'Halte.', reponses: [] } });
+  expect(portes()).toEqual([]);
+  montrer(8);
+  vi.advanceTimersByTime(20_000);
+  expect(portes()).toEqual([]);
 });
 
 it('un doigt lit d’abord le nom de ce qu’il touche, puis agit ; ce qui est tout près, l’objectif et l’outil « Noms » le disent d’emblée', () => {

@@ -184,6 +184,8 @@ export interface CritiqueSuspendu { etapeId: string; porteurId: string; avantLeC
 export interface BandeDeRencontre {
   effectif: string[];
   pertes: string[];
+  /** Ses membres dont la Blessure est déjà comptée. EDO 36 l.27 */
+  blesses?: string[];
   /** Ses membres montés un jour sur le pont d'une coque d'un autre camp. MSRC 43 l.74 */
   abordeurs?: string[];
   /** La coque de son bord a touché une coque adverse (`pontsAuContact`). MSRC 43 l.74 */
@@ -368,6 +370,8 @@ export interface BattleState {
   /** Ce qui finit la bataille à but au sol (`issueDeLObjectif`), posé avec son issue décidée (`checkBattleOver`). MyEdO/game#5215 */
   raison?: RaisonDeLIssue;
   onVictory?: Flow;
+  /** Cf. `EncounterDef.onDefeat`. MyEdO/game#687 */
+  onDefeat?: Flow;
   /** Les évènements de Round de la rencontre (`EncounterDef.auRound`) qui n'ont pas encore joué. MyEdO/game#5211 */
   auRound?: import('./monde/scene').EncounterDef['auRound'];
   /** Le dernier évènement de Round annoncé (`EncounterDef.auRound`, son `annonce`), et son Round. MyEdO/game#5215 */
@@ -379,7 +383,7 @@ export interface BattleState {
   /** Restriction d'armes à distance de la rencontre (#471, `EncounterDef.banRanged`) — copiée au
    *  démarrage du combat, lue par `resolveAttack`/`firedAttackBlock`. Absent/false = autorisées. */
   banRanged?: boolean;
-  /** Une rixe du tour (`RencontreDuTour.rixe`) : chacun y retient ses coups, à l'arme qui le permet. LDB 18 l.30 ; MyEdO/game#7194 */
+  /** Une rixe, du tour (`RencontreDuTour.rixe`) ou de la scène (`EncounterDef.rixe`) : chacun y retient ses coups, à l'arme qui le permet. LDB 18 l.30 ; MyEdO/game#7194 */
   coupsRetenus?: true;
   /** Rencontre de SIÈGE (`EncounterDef.siege`) — copiée au démarrage du combat, résolue par
    *  `assiege` et lue par `buildAiInput` (vivier de structures offert à l'IA du camp assaillant).

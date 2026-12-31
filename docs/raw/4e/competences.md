@@ -295,6 +295,7 @@ Duellistess des nouvelles Carrières).
 Classique, Elthárin, Estalien, Gospodarin, Grumbarth, Khazalid, Magick, Halfling, Norse, Reikspiel,
 Queekique, Tiléen, Langage des voleurs, Wastelander.
 **AA :** Langue (Arabéen) (AA 24 l.11)
+**EDOC :** Langue (Terres du Sud) (EDOC 076 l.27)
 **Note :** Langue (Magick) sert à lancer des Sorts (LDB 09 l.298-299) — voir [Magie](magie.md).
 
 ### Métier (Dex) — Avancée, Groupée
@@ -309,6 +310,7 @@ flèches, Forgeron, Maçon, Maréchale-ferrant, Mineur, Scribe
 **LDB :** Clavecin, Cor, Cornemuse, Luth, Violon
 (LDB 09 l.368)
 **AA :** Musicien (Flûte), Musicien (Tambour) (AA 10 l.132, l.366)
+**EDOC :** Musicien (Orgue) (EDOC 116 l.45)
 
 ### Projectiles (Ct) — Avancée, Groupée
 **LDB :** Arbalète, Arc, Entraves, Explosifs, Fronde, Ingénierie, Lancer, Poudre noire
