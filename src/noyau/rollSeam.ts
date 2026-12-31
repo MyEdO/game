@@ -354,7 +354,7 @@ export function surfaceDeLEtape(get: Get, step: CascadeStep): Surface {
  */
 export function surfaceDesEtapes(get: Get, steps: readonly CascadeStep[]): Surface {
   const s = get();
-  const tenus = steps.flatMap((st) => (deDuMondeDOffice(s, st) ? [] : porteursDeLEtape(st).filter((id) => tenuParUnHumain(s, id) || relanceOfferte(s, st, id))));
+  const tenus = steps.flatMap((st) => (deDuMondeDOffice(s, st) || reperageDOffice(s, st) ? [] : porteursDeLEtape(st).filter((id) => tenuParUnHumain(s, id) || relanceOfferte(s, st, id))));
   // MOMENT PARTAGÉ : une étape qui DÉCLARE `groupOwner` SANS rangées (l'incantation d'un ennemi,
   // `combat/incantation.etapeDIncantation`) est possédée par TOUS les sièges (`modalArbiter` → `'*'`) : elle est
   // tenue par construction, quel que soit son porteur. Une BANDE, elle, répond par ses rangées.
@@ -410,6 +410,9 @@ const jetteLesDesDuMonde = (s: Pick<Jeu, 'reglageDuTour' | 'net'>): boolean => !
 export const deDuMondeDOffice = (s: Pick<Jeu, 'reglageDuTour' | 'net'>, step: CascadeStep): boolean =>
   !step.actorId && !!(step.table ?? step.de ?? (step.target != null)) && jetteLesDesDuMonde(s);
 
+/** Le Test de l'étape `step` repère-t-il un adversaire inaperçu dans un jeu qui le joue sans fenêtre (`ReglageDuTour.reperageDOffice`) ? MyEdO/game#7875 */
+const reperageDOffice = (s: Pick<Jeu, 'reglageDuTour'>, step: CascadeStep): boolean => step.kind === 'reperage' && !!s.reglageDuTour?.reperageDOffice;
+
 /** La table ou le dé nu de l'étape `step`, tombé ou non, se tire-t-il à l'arrivée de la séquence d'une bataille, son porteur tenu ou non ? Un Test
  *  reste à qui le passe. MyEdO/game#7875 */
 export const deNuDOffice = (s: Pick<Jeu, 'reglageDuTour' | 'net' | 'battle'>, step: CascadeStep): boolean =>
@@ -421,7 +424,7 @@ export const surfaceDuMonde = (get: Get<Jeu>): boolean => !jetteLesDesDuMonde(ge
 /** L'étape `step` se surface-t-elle : son jet (`surfaceDuJet`, une relance déjà payée comprise), sinon son porteur
  *  (`surfaceOf`), ou, à la main de son joueur (`CascadeStep.aLaMain`), comme un choix (`surfaceDuChoix`). */
 export const surfaceDeLEtapeA = (get: Get<Jeu>, step: CascadeStep, porteurId: string | undefined): boolean =>
-  !deDuMondeDOffice(get(), step) && ((step.aLaMain ? surfaceDuChoix : surfaceOf)(get, porteurId) || (!cadenceAuto() && relanceOfferte(get(), step, porteurId)));
+  !deDuMondeDOffice(get(), step) && !reperageDOffice(get(), step) && ((step.aLaMain ? surfaceDuChoix : surfaceOf)(get, porteurId) || (!cadenceAuto() && relanceOfferte(get(), step, porteurId)));
 
 /** Un siège humain peut-il faire relancer le jet de `step`, ou de sa rangée `porteurId`, ou l'a-t-il déjà payé ? */
 const relanceOfferte = (s: Jeu, step: CascadeStep, porteurId: string | undefined): boolean =>
@@ -437,8 +440,8 @@ const relanceOfferte = (s: Jeu, step: CascadeStep, porteurId: string | undefined
  * dé, pas de seconde voie de témoin. `meta` : celle de la bande qui l'accueille (`BandSpec.meta`), dont le témoin
  * d'une bande opposée se roule contre le jet figé (`stepOpposedFreeze`) ; `aLaMain` : la bande garde sa fenêtre en cadence rapide.
  */
-export function surfaceRow(get: Get, porteurId: string | undefined, row: BatchParticipant, { meta, aLaMain }: Pick<BandSpec, 'meta' | 'aLaMain'> = {}): BatchParticipant {
-  if (surfaceDuJet(get, porteurId) || (aLaMain && surfaceDuChoix(get, porteurId))) return { ...row, interactive: true, result: row.result ?? null };
+export function surfaceRow(get: Get, porteurId: string | undefined, row: BatchParticipant, { meta, aLaMain, dOffice }: Pick<BandSpec, 'meta' | 'aLaMain' | 'dOffice'> = {}): BatchParticipant {
+  if (!dOffice && (surfaceDuJet(get, porteurId) || (aLaMain && surfaceDuChoix(get, porteurId)))) return { ...row, interactive: true, result: row.result ?? null };
   return { ...row, interactive: false, result: row.result ?? rangeeJetee(row, stepOpposedFreeze({ meta }), get().catalogue) };
 }
 
@@ -473,6 +476,8 @@ export interface BandSpec extends Pick<CascadeStep, 'aLaMain' | 'candidats' | 'd
   contexte?: ContexteDeTest;
   /** Le DR exigé du Test des rangées (`CascadeStepCore.requireSL`). */
   requireSL?: number;
+  /** Les dés se lancent à la naissance de la bande, qui que soit le siège de chaque rangée. */
+  dOffice?: boolean;
   meta?: CascadeStepMeta;
 }
 
@@ -1292,7 +1297,7 @@ export type BandOpenSpec = BandRowsSpec & { title: PlayerText; purpose: PendingC
  * Rangée ORPHELINE (un `id` qu'aucun combattant ne porte, sans `porteurDuMonde`) : refusée. Surfacée, elle nommerait un
  * propriétaire fantôme ; en témoin, elle roulerait un dé pour personne.
  */
-function rowSurfacee(get: Get, r: Omit<BatchParticipant, 'interactive'>, cle: string, bande: Pick<BandSpec, 'meta' | 'aLaMain'>): BatchParticipant | undefined {
+function rowSurfacee(get: Get, r: Omit<BatchParticipant, 'interactive'>, cle: string, bande: Pick<BandSpec, 'meta' | 'aLaMain' | 'dOffice'>): BatchParticipant | undefined {
   if (!porteurParId(get(), r.id) && r.porteurDuMonde === undefined) {
     refusePorte(`bande « ${cle} » : rangée « ${r.id} » sans combattant — ni jet, ni propriétaire à lui donner. Rangée écartée.`);
     return undefined;

@@ -71,6 +71,7 @@
   "sansEvenements": true,
   "entretienDOffice": true,
   "desDuMondeDOffice": true,
+  "reperageDOffice": true,
   "depuisLeCamp": true,
   "fouille": {
    "vainqueur": 1,

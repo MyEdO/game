@@ -131,6 +131,7 @@ import type { RiverWindDirId } from '../data/schemas/defs/voyage/river-navigatio
 import { avecSigne, enScore } from '../lib/avecSigne';
 import { phraseDesRescapes } from './document';
 import { raconter } from './nouvelles';
+import { sansRenvoiDePage } from './texteDuLivre';
 import { dir8Schema, exposureLevelSchema } from '../data/schemas/grammaire/valeurs/enums';
 
 /** Le libellé d'une perte du prochain tour (`MarqueDEtat.perte`). */
@@ -213,7 +214,7 @@ function texteDeLEtendu(e: Extract<EntreeDuJournal, { sorte: 'etendu' }>): strin
 
 function texteDeLEntree(e: EntreeDuJournal): string | null {
   switch (e.sorte) {
-    case 'donnee': return texteDeDonnee(e);
+    case 'donnee': return sansRenvoiDePage(texteDeDonnee(e));
     case 'fait': return texteDuFait(e.fait, e.nom, e.source);
     case 'jet': return texteDuJet(e);
     case 'opposition': return texteDeLOpposition(e);

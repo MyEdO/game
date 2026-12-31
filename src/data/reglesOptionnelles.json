@@ -666,6 +666,26 @@
     "hint": "« Initiative » (défaut) : les combattants sont classés selon leur Initiative, sans dé, et gardent leur ordre d’un Round à l’autre. « DR d’un Test d’Initiative » : chacun fait un Test d’Initiative, le plus haut DR agit en premier. « 1d10 + I » ajoute un dé à l’Initiative. « 1d10 + BI + BAg » ajoute un dé au Bonus d’Initiative et au Bonus d’Agilité."
   },
   {
+    "id": "combat-egalite-initiative",
+    "type": "reglesOptionnelles",
+    "label": "Égalité d’Initiative",
+    "citation": "CRB 033 l.29",
+    "maison": "À égalité parfaite, le vainqueur du Test opposé choisit qui agit d’abord (CRB 033 l.29). « D’office » : il agit d’abord, sans qu’on le lui demande.",
+    "group": "Combat",
+    "kind": "mode",
+    "default": "livre",
+    "coeur": "5e",
+    "options": [
+      "livre",
+      "office"
+    ],
+    "libelles": {
+      "livre": "Comme le livre",
+      "office": "D’office"
+    },
+    "hint": "À égalité parfaite, deux combattants font un Test d’Initiative opposé. « Comme le livre » (défaut) : chacun lance ses dés, puis le vainqueur choisit d’agir avant ou après l’autre. « D’office » : les dés se lancent sans fenêtre et le vainqueur agit d’abord."
+  },
+  {
     "id": "combat-relancer-initiative",
     "type": "reglesOptionnelles",
     "label": "Relancer l’Initiative chaque Round",

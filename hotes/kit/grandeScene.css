@@ -73,6 +73,7 @@
 /* le noir d'un passage, et le lieu où l'on arrive (`voile.ts`) */
 .gs-voile { position: fixed; inset: 0; z-index: 60; display: grid; place-content: center; gap: calc(10 * var(--u)); text-align: center; background: rgb(var(--gs-noir)); color: var(--gs-os); }
 .gs-voile[hidden] { display: none; }
+:has(> .gs-voile:not([hidden])) .gs-nouvelles { visibility: hidden; }
 .gs-voile h1 { margin: 0; font: 500 calc(84 * var(--u))/1.05 "Grenze Gotisch", serif; }
 .gs-voile p { margin: 0; font: max(16px, calc(26 * var(--u))) "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
 /* ce qui entoure la scène */

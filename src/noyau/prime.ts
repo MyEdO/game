@@ -32,7 +32,7 @@ type Etat = Jeu & Partial<CatalogueDeLaPartie>;
 export const manqueASaBourse = (h: Combatant, prix: Money, cat: Catalogue): Money =>
   fromBrass(Math.max(0, toBrass(prix) + coutDUneSemaine(h, cat) - bourseBrass(h)));
 
-/** La prime qu'une bande peut verser à un de ses membres : ce qui lui manque, zéro pour ce qu'il n'a plus qu'à commander, la vente qui le sert, et ce qui la refuse. */
+/** La prime qu'une bande peut verser à un de ses membres : ce qui lui manque, zéro pour ce qu'il a de quoi commander, la vente qui le sert, et ce qui la refuse. */
 export interface PrimeEnVue { montant: Money; vente: VenteEnVue; refus: RaisonDuRefus | null }
 
 /** La prime du membre `heroId` pour l'objet `objet`, là où sa compagnie se tient, `ventes` : où il se vend ; `null` : il ne tient pas sa bourse, nul ne le

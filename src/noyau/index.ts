@@ -1126,6 +1126,7 @@ export {
   libelleDeLaFenetre,
   nomDeLaPanoplie,
 } from './libelles';
+export { sequenceAbandonOf } from './sequenceCore';
 export {
   argumentsPosesDuGeste,
   fermeturesDeLaFenetre,

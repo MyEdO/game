@@ -8,7 +8,7 @@
  * Talents et qualités DÉCLARÉS par la suite ; la fidélité des variantes 5e du catalogue se sonde au rendu.
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
+import { catalogueDuJeu5e, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { draineEtapes, naitreDOffice } from '../cascade.testkit';
 import { battleRng, poserBattleRng, seedBattleRng } from '../battleRng';
 import { catalogueAvec, sourceDuCoeur } from '../../data/catalogueAvec.testkit';
@@ -159,10 +159,10 @@ describe('Égalité exacte : Test d’Initiative opposé, le vainqueur choisit q
     expect({ demande: genres(jouees).includes('initiativeAvantApres'), ordre: g().battle!.order }).toEqual({ demande: false, ordre: ['h', 'b', 'a'] });
   });
 
-  it('deux combattants d’un même joueur à égalité : il choisit, sans Test', () => {
-    const des = ouvrirLaPhase([pnj('a', 40, { camp: 'groupe' }), pnj('b', 40, { camp: 'groupe' }), pnj('x', 10)], [5, 5, 1]);
-    const jouees = draineEtapes(g, 20, undefined, (e) => (e.kind === 'initiativeAvantApres' ? 'apres' : undefined));
-    expect({ jets: des.d100(), jouees: genres(jouees).includes('initiativeAvantApres'), ordre: g().battle!.order }).toEqual({ jets: 0, jouees: true, ordre: ['b', 'a', 'x'] });
+  it.each([['deux', ['a', 'b'], [90, 10], ['b', 'a', 'x']], ['trois', ['a', 'b', 'c'], [90, 10, 90, 10], ['c', 'b', 'a', 'x']]] as const)('« D’office » : %s combattants du joueur à égalité se départagent sans fenêtre, le vainqueur devant', (_combien, siens, faces, ordre) => {
+    banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e({ ...SANS_DEROUTE, 'combat-egalite-initiative': 'office' }), desFixes: true });
+    ouvrirLaPhase([...siens.map((id) => pnj(id, 40, { camp: 'groupe' })), pnj('x', 10)], [...siens.map(() => 5), 1, ...faces]);
+    expect({ jouees: genres(draineEtapes(g)).filter((k) => /testDInitiative|AvantApres/.test(k)), ordre: g().battle!.order }).toEqual({ jouees: [], ordre });
   });
 
   it('une égalité entre deux adversaires se départage sans ouvrir de fenêtre au joueur (MyEdO/game#7540)', () => {

@@ -39,6 +39,7 @@ import { rollMiscast, type TirageDeFiasco } from '../engine/miscast';
 import { tirerAuDe } from '../engine/miscast.testkit';
 import { critEntryCodexCategory, critTableRows, resolveCritique, type CritiqueDuCombattant } from '../engine/critical';
 import { critiqueDoc } from '../data/schemas/catalogue/criticals';
+import { documentDesOups } from '../data/schemas/catalogue/oups';
 import { appliquerCritiqueDeNavire, type CritiqueDeCoque, type CritiqueDuNavire } from '../engine/shipCritical';
 import { critiquesDeNavireDe } from '../engine/journal.testkit';
 import { garanti } from '../lib/garanti';
@@ -1766,4 +1767,12 @@ describe('C15 — l’hôte rédige chaque rapport de calcul ou de tirage, natur
       brancherLeCatalogue(ambiant === null ? null : () => ambiant);
     }
   });
+});
+
+it('une ligne tirée d’une table se lit sans son renvoi à une page du livre', () => {
+  const doc = documentDesOups(catalogueDuProcessus());
+  const renvoyee = garanti(doc.entries.find((r) => r.label.includes('(voir page')), 'oups', 'rangée qui renvoie à une page');
+  const lue = garanti(redigerLEntree(entreeDeDonnee({ category: 'oups', id: renvoyee.id })), renvoyee.id, 'texte');
+  expect(lue).not.toMatch(/voir page| {2}| \./);
+  expect(renvoyee.label.startsWith(lue.slice(0, 40))).toBe(true);
 });

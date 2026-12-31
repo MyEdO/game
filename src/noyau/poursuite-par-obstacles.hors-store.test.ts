@@ -80,7 +80,7 @@ interface Joue { etapes: CascadeStep[]; facteurs?: readonly FacteurDePoursuite[]
 /** Joue la poursuite du groupe `party` au rôle `role` : `dr`, le DR visé de chaque jet ; `rangee`, le dé de l'Obstacle.
  *  L'adversaire, que nul siège ne tient, jette à la graine du banc. */
 function courir(role: RoleDansLaPoursuite, party: Combatant[], { adversaire = adversaireDe('x'), dr = () => 0, rangee = 1, milieu, skill, choix }: {
-  adversaire?: Combatant; dr?: (etape: CascadeStep) => number; rangee?: number; milieu?: string; skill?: string; choix?: 'partir' | 'rester';
+  adversaire?: Combatant; dr?: (etape: CascadeStep) => number; rangee?: number; milieu?: string; skill?: string; choix?: 'partir' | 'rester' | readonly string[];
 } = {}): Joue {
   banc.setState({ party, ...(milieu ? { worldMap: carte(milieu), compagnies: banc.getState().compagnies.map((c) => (c.id === ID_DE_LA_COMPAGNIE_DU_GROUPE ? { ...c, position: { lieu: 'l' } } : c)) } : {}) } as never);
   banc.getState().ensemencerLeTirage(1);
@@ -88,7 +88,7 @@ function courir(role: RoleDansLaPoursuite, party: Combatant[], { adversaire = ad
   const [fuyards, poursuivants] = role === 'fleeing' ? [groupe, [{ id: adversaire.id }]] : [[{ id: adversaire.id }], groupe];
   ouvrirLaPoursuite(banc.getState, banc.setState, { fuyards, poursuivants, fiches: [adversaire], distance: 4, ...(skill ? { skill } : {}), suite: { verbe: 'ouvrirLaRencontre', encounter: 'enc' } });
   expect(pursuitOf(banc.getState()), 'la Distance du LDB ne court pas').toBeNull();
-  const etapes = draineEtapes(banc.getState, 60, (etape, rang) => (etape.table ? rangee : deAuDR(rang ?? etape, dr(etape))), choix && ((etape) => (etape.options?.some((o) => o.key === choix) ? choix : undefined) as never));
+  const etapes = draineEtapes(banc.getState, 60, (etape, rang) => (etape.table ? rangee : deAuDR(rang ?? etape, dr(etape))), choix && ((etape) => (typeof choix === 'string' ? [choix] : choix).find((k) => etape.options?.some((o) => o.key === k)) as never));
   const journal = banc.getState().journal;
   const compte = journal.flatMap((e) => (e.sorte === 'compte' && e.compte.flux === 'poursuite' ? [e.compte] : []));
   const facteurs = compte.find((c) => c.quoi === 'facteurs');
@@ -131,6 +131,22 @@ describe('qui a franchi son Obstacle quand les siens échouent choisit, hors d�
     expect(verdicts).toMatchObject([{ rejoints: false, poursuivants: ['b', 'c'], abandonnes: [{ id: 'x', face: 'a' }] }]);
     courir('pursuing', trois(), { dr: seul, choix: 'rester' });
     expect(combats).toEqual(['enc']);
+  });
+});
+
+describe('à plusieurs d’un même joueur, ceux qui ont franchi le leur répondent d’une voix (CRB 032 l.124-126 ; MyEdO/game#7875)', () => {
+  const cinq = () => ['a', 'b', 'c', 'd', 'e'].map((id) => heros(id)), deux = (e: CascadeStep) => (e.kind === 'poursuiteFranchir' && ['a', 'b'].includes(e.actorId!) ? 2 : e.kind === 'poursuiteOppose' ? 0 : -2);
+
+  it('une seule question, et tous deux partent', () => {
+    const j = courir('fleeing', cinq(), { dr: deux, choix: 'partir' });
+    expect(parGenre(j, 'poursuiteDepart')).toHaveLength(1);
+    expect(verdicts[0]).toMatchObject({ rejoints: true, fuyards: ['c', 'd', 'e'], abandonnes: [{ id: 'a' }, { id: 'b' }] });
+  });
+
+  it('chacun pour soi, chacun répond', () => {
+    const j = courir('fleeing', cinq(), { dr: deux, choix: ['chacun', 'rester'] });
+    expect(parGenre(j, 'poursuiteDepart').map((e) => e.actorId)).toEqual(['a', 'a', 'b']);
+    expect(verdicts[0]).toMatchObject({ rejoints: true, fuyards: ['a', 'b', 'c', 'd', 'e'] });
   });
 });
 
