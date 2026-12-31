@@ -1,8 +1,10 @@
-/** LA PIERRE DE TAILLE des grands bâtiments du Reikland, au repère d'un côté, la rue en +z : contreforts, colonnes, arcatures, grandes arcades,
+/** LA PIERRE DE TAILLE des grands bâtiments du Reikland, au repère d'un côté, la rue en +z : chaînes d'angle, soubassements, contreforts, colonnes, arcatures, grandes arcades,
  *  frontons, échauguettes et comète de Sigmar (temple de Wallen, Bâtiments du Reikland 09 l.13-15). MyEdO/game#7264 */
 import { corpsDEchauguette } from '../../../data/schemas/grammaire/encombrementDesAjouts';
 import { FENTE, patine, type AtelierDeBati, type PointDeBati } from './atelier';
+import { hash32, seedStream } from '../../../lib/hash';
 import { poserUnPan } from './guerite';
+import { poserUnePierre } from './moellons';
 import { maconnerieNaine } from './pierreNaine';
 
 const { PI, sin, cos, max, min, round } = Math, DEUX = [-1, 1] as const;
@@ -12,6 +14,9 @@ export interface PlaceAuMur { x: number; y: number; z: number; w: number; h: num
 /** Un ouvrage, la teinte de sa pierre, celle du toit de la maison et celle de son enduit. */
 export interface OuvrageDePierre extends PlaceAuMur { pierre: number; toit: number; enduit: number }
 type Coin = readonly [number, number];
+/** Une assise de pierre de taille : sa hauteur, la moitié de son joint, sa saillie sur le mur, son arête rabattue (m) ; la part de la largeur que
+ *  gardent les pierres courtes d'une chaîne, et la longueur d'une pierre de soubassement (m). */
+const ASSISE = { hauteurM: 0.34, joint: 0.009, saillieM: 0.055, chanfreinM: 0.018, courte: 0.6, pierreM: 0.78 } as const;
 
 export function tailleDePierre(atelier: AtelierDeBati) {
   const { box, cyl, face, rod, sculpture } = atelier;
@@ -94,6 +99,12 @@ export function tailleDePierre(atelier: AtelierDeBati) {
     });
   }
 
+  /** Une pierre de taille de `g` à `d` et de `bas` à `haut`, en saillie sur le nu `z`. */
+  function pierreDeTaille(g: number, d: number, bas: number, haut: number, z: number, teinte: number, de: () => number) {
+    const { joint, saillieM, chanfreinM: c } = ASSISE, coins = (r: number, q: number): PointDeBati[] => [[g + r, bas + r, q], [d - r, bas + r, q], [d - r, haut - r, q], [g + r, haut - r, q]];
+    poserUnePierre(atelier, coins(joint, z), coins(joint + c, z + saillieM), patine(teinte, 0.86 + 0.24 * de()), [de(), de()]);
+  }
+
   /** Un contrefort à deux ressauts, sous son pignon. */
   function contrefort({ x, y, z, w, h, pierre }: OuvrageDePierre) {
     const bas = y - h / 2, d = 1.1 * w, e = 0.6 * d, sombre = patine(pierre, 0.8), ressaut = bas + 0.58 * h, tete = bas + h - 0.75 * w;
@@ -112,6 +123,32 @@ export function tailleDePierre(atelier: AtelierDeBati) {
   return {
     comete, medaillon,
     contrefort,
+    /** Une chaîne d'angle : ses pierres longues et courtes, en besace d'un côté à l'autre du coin où elle touche. */
+    chaine({ x, y, z, w, h, pierre }: OuvrageDePierre) {
+      const s = x < 0 ? -1 : 1, coin = x + s * (w / 2 + (s > 0 ? ASSISE.saillieM : 0)), bas = y - h / 2, n = max(1, round(h / ASSISE.hauteurM)), de = seedStream(hash32('chaine', round(100 * h), round(100 * w)));
+      sculpture(() => {
+        for (let i = 0; i < n; i++) {
+          const fin = x + (s * w) / 2 - s * w * (i % 2 === (s > 0 ? 0 : 1) ? 1 : ASSISE.courte);
+          pierreDeTaille(min(coin, fin), max(coin, fin), bas + (i * h) / n, bas + ((i + 1) * h) / n, z, pierre, de);
+        }
+      });
+    },
+    /** Un soubassement : ses assises à joints rompus, sous un glacis. */
+    soubassement({ x, y, z, w, h, pierre }: OuvrageDePierre) {
+      const g = x - w / 2, d = x + w / 2, bas = y - h / 2, glacis = min(0.09, h / 4), haut = bas + h - glacis, n = max(1, round((haut - bas) / ASSISE.hauteurM)), e = z + ASSISE.saillieM + 0.03, de = seedStream(hash32('soubassement', round(100 * w), round(100 * x)));
+      sculpture(() => {
+        for (let i = 0; i < n; i++) {
+          const nombre = max(1, round(w / ASSISE.pierreM)), joints = Array.from({ length: nombre }, (_, k) => g + (w * (k + (i % 2 ? 0.5 : 0) + (k || i % 2 ? 0.2 * (de() - 0.5) : 0))) / nombre), bords = [...(i % 2 ? [g] : []), ...joints, d];
+          for (let k = 1; k < bords.length; k++) pierreDeTaille(bords[k - 1], bords[k], bas + ((haut - bas) * i) / n, bas + ((haut - bas) * (i + 1)) / n, z, pierre, de);
+        }
+        face('ashlar', patine(pierre, 0.94), [[g, haut, e], [d, haut, e], [d, haut + 0.03, e], [g, haut + 0.03, e]], w / 3, 0.02);
+        face('ashlar', patine(pierre, 1.06), [[g, haut + 0.03, e], [d, haut + 0.03, e], [d, haut + glacis, z], [g, haut + glacis, z]], w / 3, 0.04);
+        for (const [u, sens] of [[g, 1], [d, -1]] as const) {
+          const joue: PointDeBati[] = [[u, haut, z], [u, haut, e], [u, haut + 0.03, e], [u, haut + glacis, z]];
+          face('ashlar', patine(pierre, 0.85), sens > 0 ? joue : joue.reverse());
+        }
+      });
+    },
     /** Un contrefort que son pinacle monte au-dessus de l'égout. */
     pinacle(o: OuvrageDePierre) {
       const { x, y, z, w, h, pierre } = o, corps = 0.66 * h, bas = y - h / 2;

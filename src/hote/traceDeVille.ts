@@ -12,7 +12,7 @@ export type OperationsDuTrace = Pick<typeof Noyau,
   | 'segmentsDeToit' | 'toitAPenteEgale' | 'toitAutomatique' | 'tracerPans' | 'tracerToit' | 'trajetDeVis' | 'verifierLargeurDesPortes' | 'maisonsConfondues' | 'cloisonnerLesNiveaux' | 'meublerLesNiveauxVides' | 'rangerLesMeubles' | 'TRAINS_DE_VIE'
   | 'encombrementDHabillage' | 'estHabillageDeMur' | 'MODELES_DE_PORTAIL' | 'MODELES_DE_PORTE' | 'MODELES_DE_VITRAIL' | 'fichierEnseigneSchema' | 'verifierLesTraces' | 'lireEmprises' | 'hauteurAuxNiveaux'
   | 'contourDuMeuble' | 'fixerEnFacade' | 'poseAdossee' | 'poseDuMeuble' | 'poserLeMeuble' | 'remplacerLesMeubles' | 'retirerLeMeuble' | 'surelevationMaximale'
-  | 'dansLeContour' | 'interieurDuTrace' | 'memeDedans' | 'vignetteDuTrace' | 'batimentsDeLEmpriseRenommee' | 'batimentsSansLEmprise' | 'sansAjoutsAvales' | 'habillerLesMaisons' | 'refaireLeDevant' | 'DISPOSITIONS' | 'planterLeSol'>;
+  | 'dansLeContour' | 'interieurDuTrace' | 'memeDedans' | 'vignetteDuTrace' | 'batimentsDeLEmpriseRenommee' | 'batimentsSansLEmprise' | 'sansAjoutsAvales' | 'habillerLesMaisons' | 'refaireLeDevant' | 'maconnerLesMaisons' | 'garnirLesPlaces' | 'DISPOSITIONS' | 'planterLeSol'>;
 
 /** Le formulaire tiré du schéma d'une emprise : ses champs, l'écriture d'une valeur, la montée d'un élément de liste, et l'emprise neuve ; celui d'un bâtiment habité. */
 export type FormulaireDuTrace = Pick<typeof Noyau, 'formulaireDEmprise' | 'ecritureDEmprise' | 'monteeDEmprise' | 'empriseNeuve' | 'libellesDesAjouts' | 'formulaireDeBatiment' | 'ecritureDeBatiment'>;

@@ -139,6 +139,39 @@ describe('page de l’Atelier des villes', () => {
     expect(ecriture.geste.mock.lastCall![0][0].emprises[0].batisseur).not.toHaveProperty('metier');
   });
 
+  it('« Renforcer les maisons de pierre du secteur ouvert » leur donne contreforts, une fois', async () => {
+    const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
+    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+    const a = maison('a', [4, 4, 18, 12]), { ossatureBois: _, ...murs } = a.batisseur as Extract<NonNullable<typeof a.batisseur>, { type: 'maisonMarchande' }>;
+    const ville = documentDeVille([{ ...a, batisseur: { ...murs, genre: 'roc' } }]);
+    const ecriture = { ouvrir() {}, geste: vi.fn(), envoyer() {}, suivre() {} };
+    await pageDAtelierDeVille({ trace, formulaire, ville: 'bourg', selection: 'a', depot: async () => ({ ville, ecriture }) });
+    const cible = $<HTMLInputElement>('[data-secteur-ouvert]'), bouton = $<HTMLButtonElement>('[data-maconner]');
+    cible.value = ville.secteurs[0].id;
+    cible.dispatchEvent(new Event('change'));
+    bouton.click();
+    expect($('footer [role=status]').textContent).toContain('Maisons de pierre renforcées dans « ' + ville.secteurs[0].id + ' » : 1');
+    expect(ecriture.geste.mock.calls[0][0][0].emprises[0].ajouts).toContainEqual(expect.objectContaining({ type: 'applique', modele: 'contrefort' }));
+    bouton.click();
+    expect(ecriture.geste).toHaveBeenCalledOnce();
+  });
+
+  it('« Garnir les places du secteur ouvert » pose ses décors au large des maisons, une fois', async () => {
+    const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
+    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+    const ville = documentDeVille([maison('a', [4, 4, 18, 12])]), ecriture = { ouvrir() {}, geste: vi.fn(), envoyer() {}, suivre() {} };
+    await pageDAtelierDeVille({ trace, formulaire, ville: 'bourg', selection: 'a', depot: async () => ({ ville, ecriture }) });
+    const cible = $<HTMLInputElement>('[data-secteur-ouvert]'), bouton = $<HTMLButtonElement>('[data-garnir]');
+    cible.value = ville.secteurs[0].id;
+    cible.dispatchEvent(new Event('change'));
+    bouton.click();
+    expect($('footer [role=status]').textContent).toContain('Places de « ' + ville.secteurs[0].id + ' » garnies : ');
+    expect(ecriture.geste.mock.calls[0][0][0].decors.length).toBeGreaterThan(2);
+    bouton.click();
+    expect($('footer [role=status]').textContent).toContain('Aucune place vide');
+    expect(ecriture.geste).toHaveBeenCalledOnce();
+  });
+
   it('un problème signalé emporte la ville telle qu’elle est tracée, que l’Atelier rouvre à l’identique', async () => {
     const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
     vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });

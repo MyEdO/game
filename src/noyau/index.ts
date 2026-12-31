@@ -731,6 +731,8 @@ export { TRAINS_DE_VIE } from './monde/batiment/trainsDeVie';
 export { mobilierDOffice } from './monde/batiment/mobilierDOffice';
 export type { MaisonDOffice, MeubleDOffice } from './monde/batiment/mobilierDOffice';
 export { habillerLesMaisons, refaireLeDevant } from './edition/habillageDesMaisons';
+export { maconnerLesMaisons } from './edition/maconnerieDesMaisons';
+export { garnirLesPlaces } from './edition/placesDuTrace';
 export { DISPOSITIONS, planterLeSol } from './edition/plantationDesSols';
 export { cloisonnerLesNiveaux } from './edition/piecesDuTrace';
 export { rangerLesMeubles } from './edition/rangementDuTrace';

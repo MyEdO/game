@@ -74,7 +74,7 @@ export function traceDeLaVille(jeu: JeuDuNoyau, ville: VilleDuCommun['ville'], l
   let rang = 0;
   const secteurs: SecteurTrace[] = ville.secteurs.map((secteur) => ({ ...secteur, emprises: emprises.slice(rang, rang += secteur.emprises.length) }));
   const modeleInitial: ModeleDeTrace = emprises.find((e) => e.batisseur?.type === 'maisonMarchande' && e.repere) ?? empriseNeuve;
-  return { repere, secteurs, modeleInitial };
+  return { repere, secteurs, modeleInitial, fleuve: scene.fleuve };
 }
 
 export function vuesDuTrace(e: Emprise, { metresPerTile: m }: RepereTrace, aspect: number): VueDeLOeil[] {

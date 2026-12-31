@@ -22,7 +22,7 @@ import { imagesDuKit, matiereDuKit, METRES_PAR_MOTIF, salir, texturesServies } f
 import { voirDePres } from '../matiereDePres';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { noeudsCachesSelon, paletteSelon } from '../../../src/lib/variantesDeModele';
-import { geometrieAuFil } from '../filDuDecor';
+import { estSansMotif, geometrieAuFil } from '../filDuDecor';
 import { noeudDeLaPiece, poseDeLaPiece, uvDeLaPiece } from '../aretes';
 import { estTournant } from '../rouages';
 import { VAPEUR, eclairerLaMatiere, foyersDuModele, foyersPoses, vapeursPosees } from '../flammes';
@@ -193,7 +193,7 @@ const MIROIR = 0.3;
 /** Les matières d'un liquide à ciel ouvert, au rang des vitres dans un modèle, sombres jusqu'au fond. */
 const LIQUIDES: ReadonlySet<string | undefined> = new Set(['prop--eau-dormante', 'prop--biere']);
 
-/** Les matières du manifeste, recolorées par arête ou par saison. Les décors gardent leurs UV ou reçoivent leur motif au fil de leurs pièces (`geometrieAuFil`). */
+/** Les matières du manifeste, recolorées par arête ou par saison. Les décors gardent leur motif ou reçoivent celui du fil de leurs pièces (`geometrieAuFil`). */
 async function peindre({ racine, surfaces, arete, palette, caches, couleurDuFeu, abrite, vieilli }: GroupeDePoses, fichiers: ReadonlySet<string>, lire: ReturnType<typeof texturesServies>) {
   const piece = racine.clone();
   const garde = arete?.garde;
@@ -214,7 +214,7 @@ async function peindre({ racine, surfaces, arete, palette, caches, couleurDuFeu,
   for (const m of retires) m.removeFromParent();
   const refletantes: MeshStandardMaterial[] = [];
   await Promise.all(maillages.map(async (m) => {
-    const auFil = !arete && !m.geometry.hasAttribute('uv');
+    const auFil = !arete && estSansMotif(m.geometry);
     if (arete) {
       m.geometry = m.geometry.clone();
       m.geometry.setAttribute('uv', uvDeLaPiece(m.geometry, arete.echelle));

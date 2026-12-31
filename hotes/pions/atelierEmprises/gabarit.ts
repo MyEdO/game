@@ -192,6 +192,8 @@ export function gabarit({ MODELES_DE_PORTAIL, MODELES_DE_PORTE, MODELES_DE_VITRA
         <label class="ae-modele">Secteur ouvert<input data-secteur-ouvert list="ae-secteurs" autocomplete="off"></label>
         <datalist id="ae-secteurs"></datalist>
         <button data-habiller title="Chaque maison ordinaire du secteur ouvert prend le métier que dit son nom : son enseigne, une lanterne et des objets devant la porte. Un logis dont le nom dit un métier prend ce métier et garde son devant. Une maison d’un autre métier, ou dont le dedans est tracé, reste comme elle est.">Habiller les maisons du secteur ouvert</button>
+        <button data-maconner title="Chaque maison de pierre du secteur ouvert qui n’en porte pas reçoit ses renforts : des contreforts entre les fenêtres d’un mur appareillé, un soubassement et des chaînes d’angle sur un mur lisse.">Renforcer les maisons de pierre du secteur ouvert</button>
+        <button data-garnir title="Au milieu de chaque rue large, cour ou pré vide que bordent les maisons du secteur ouvert : un puits, un charroi, un étal, un jardin ou un terrain d’exercice, selon le genre de la maison la plus proche. Le passage reste libre le long des murs.">Garnir les places du secteur ouvert</button>
         <label class="ae-modele">Modèle des nouveaux murs<select data-modele></select></label>
         <label class="ae-modele">Id du prochain tracé<input data-id-neuf autocomplete="off" placeholder="Id libre du secteur"></label>
       </section>

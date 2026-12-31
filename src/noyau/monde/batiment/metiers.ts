@@ -7,6 +7,12 @@ export type Metier = { dits: RegExp; enseigne?: string; devant: readonly string[
 
 /** Les métiers, dans l'ordre où un nom de maison s'y lit. */
 export const METIERS: Readonly<Record<Exclude<MetierDeMaison, 'logis'>, Metier>> = {
+  dispensaire: { dits: /^(dispensaire|infirmerie|hospice|hôpital|lazaret)(?!\p{L})/iu, devant: ['banc', 'seaux-et-balai', 'jardiniere-de-simples'], train: 'dispensaire', dallage: true },
+  tribunal: { dits: /^(tribunal|prétoire|cour de justice)(?!\p{L})/iu, devant: ['banc-de-pierre', 'barre-aux-menottes'], dedans: ['bureau-aux-registres', 'barre-aux-menottes', 'banc-a-dossier', 'casier-a-plis', 'etendard', 'banc-a-dossier'], dallage: true },
+  bains: { dits: /^(bains|étuves)(?!\p{L})/iu, devant: ['banc', 'tas-de-bois', 'seaux-et-balai'], dedans: ['baignoire-au-drap', 'rayonnage-a-linge', 'baignoire-au-drap', 'banc', 'seaux-et-balai'], dallage: true },
+  chenil: { dits: /^chenil(?!\p{L})/iu, devant: ['auge', 'chien'], dedans: ['couchettes-de-paille', 'chien', 'auge', 'couchettes-de-paille', 'chien', 'outils-muraux'], dallage: true },
+  musee: { dits: /^(musée|cabinet de curiosités|collections?)(?!\p{L})/iu, devant: ['banc-de-pierre'], train: 'musee' },
+  grenier: { dits: /^(grands? |vieux )?(greniers?|silo)(?!\p{L})/iu, devant: ['pile-de-sacs', 'sacs-de-grain', 'diable-de-debardeur'], train: 'grenier' },
   boutonnier: { dits: /bouton/i, enseigne: 'metier-bouton.svg', devant: ['panier-de-rouleaux', 'banc', 'caisse'], dedans: ['comptoir-de-marchand', 'meuble-a-tiroirs', 'table-de-copiste'] },
   gantier: { dits: /(?<!\p{L})gant/iu, enseigne: 'metier-gant.svg', devant: ['peaux-en-rouleaux', 'banc', 'tonneau'], dedans: ['etabli-de-savetier', 'cuirs-pendus', 'comptoir-de-marchand'] },
   vitrier: { dits: /vitri|verri|miroit|vitrail/i, enseigne: 'metier-vitre.svg', devant: ['caisse-a-claire-voie', 'caisse', 'tas-de-charbon'], dedans: ['etabli', 'caisse-a-claire-voie', 'etagere-a-fioles'] },

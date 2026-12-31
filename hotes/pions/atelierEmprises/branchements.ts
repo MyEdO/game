@@ -13,6 +13,8 @@ import {
   jouerLeFormulaire,
   planterLeSolChoisi,
   montrerLeCatalogue,
+  garnirLeSecteur,
+  maconnerLeSecteur,
   refaireLeDevant,
   remplacer,
   versLeSecteurOuvert,
@@ -218,6 +220,8 @@ export function brancherLeTerrain(atelier: Atelier) {
   clic(atelier, 'desencombrer', () => desencombrer(atelier));
   clic(atelier, 'planter', () => planterLeSolChoisi(atelier));
   clic(atelier, 'habiller', () => habillerLeSecteur(atelier));
+  clic(atelier, 'maconner', () => maconnerLeSecteur(atelier));
+  clic(atelier, 'garnir', () => garnirLeSecteur(atelier));
   clic(atelier, 'devant', () => refaireLeDevant(atelier));
   atelier.secteurOuvert.onchange = () => {
     atelier.etat = { ...atelier.etat, secteurOuvert: atelier.secteurOuvert.value.trim() || undefined };

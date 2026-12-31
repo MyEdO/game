@@ -860,7 +860,7 @@ const NOMMES = [
   'legere|forte',
   'machicoulis|hourd|poivriere|parapet',
   'lisse|taille|dalles',
-  'logis|boutonnier|gantier|vitrier|tuilier|chaudronnier|relieur|ecrivain|potier|teinturier|sabotier|cordonnier|bourrelier|ramoneur|tanneur|vannier|tisserand|tailleur|ravaudeur|macon|armurier|blanchisseur|menuisier|charron|fondeur|chapelier|orfevre|serrurier|chandelier|forgeron|brossier|savonnier|herboriste|fleuriste|coutelier|tonnelier|batelier|cordier|poissonnier|voilier|calfat|debardeur|marin|logeur|traiteur|charcutier|fromager|boulanger|epicier|luthier|horloger|barbier|tambourineur|veilleur|negociant|garde|bureau|ecurie|remise',
+  'logis|boutonnier|gantier|vitrier|tuilier|chaudronnier|relieur|ecrivain|potier|teinturier|sabotier|cordonnier|bourrelier|ramoneur|tanneur|vannier|tisserand|tailleur|ravaudeur|macon|armurier|blanchisseur|menuisier|charron|fondeur|chapelier|orfevre|serrurier|chandelier|forgeron|brossier|savonnier|herboriste|fleuriste|coutelier|tonnelier|batelier|cordier|poissonnier|voilier|calfat|debardeur|marin|logeur|traiteur|charcutier|fromager|boulanger|epicier|luthier|horloger|barbier|tambourineur|veilleur|negociant|garde|bureau|ecurie|remise|dispensaire|tribunal|bains|chenil|musee|grenier',
   'nain|bois',
   'gauche|droite',
   // `batimentSchema` (#7260) : la matière d'une cloison, et le battant d'une porte au départ.
@@ -878,7 +878,7 @@ const NOMMES = [
   'ouverts|clos',
   'lancette|rose|roseDeMorr',
   'comedie|tragedie|ancetre',
-  'ancre|crane|toile|cordage|barreaux|planches|porteCondamnee|vitreBrisee|lierre|breche|clayonnage|trou|fissure|levage|feuillage|lys|tronc|guirlande|contrefort|pinacle|colonne|arcature|arcade|fronton|comete|medaillon|pignonNain|ailes|voile|corne|echauguette|tourelle|meurtriere',
+  'ancre|crane|toile|cordage|barreaux|planches|porteCondamnee|vitreBrisee|lierre|breche|clayonnage|trou|fissure|levage|feuillage|lys|tronc|guirlande|chaine|soubassement|contrefort|pinacle|colonne|arcature|arcade|fronton|comete|medaillon|pignonNain|ailes|voile|corne|echauguette|tourelle|meurtriere',
   'poutre|corde|linge',
   'potence|applique',
   'ronde|cage|fleuron|falot',

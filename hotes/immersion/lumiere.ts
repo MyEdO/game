@@ -33,6 +33,9 @@ const VU_DE_LA_RUE = 0.2;
 /** La couleur que murs et planchers renvoient à un œil couvert, au lieu de celle du ciel. */
 const REBOND = new Color(0xb9b2a8), REBOND_DU_SOL = new Color(0x7a6f64);
 
+/** La demi-largeur de la tente, lecture lissée comprise, en texels : une face que le soleil rase ne s’y ombre pas elle-même. */
+const DEMI_TENTE = 3;
+
 /** Les demi-côtés du sol que l'ombre couvre, en mètres. */
 const RAYONS_DE_L_OMBRE = [54, 94, 196, 350, 640];
 
@@ -57,7 +60,7 @@ function suivreLOmbre(rendu: WebGLRenderer, soleil: DirectionalLight, direction:
       dernierRayon = rayon;
       Object.assign(cadre, { left: -rayon, right: rayon, bottom: -rayon, top: rayon, near: 1, far: 4 * rayon + 100 });
       cadre.updateProjectionMatrix();
-      soleil.shadow.normalBias = 2 * texel;
+      soleil.shadow.normalBias = DEMI_TENTE * texel;
     }
     ancre.copy(visee);
     cap.copy(direction);
