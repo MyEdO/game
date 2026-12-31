@@ -26,13 +26,13 @@ import { join, dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { fieldBlockMask } from './build-implemente.mjs'
 import {
+  REGISTRE_LIVRES,
   SEPARATEUR_ETRANGER_RE,
   SUFFIXE_DE_LIGNE,
   allAbbrAlternation,
   bookOf,
   chapterBoundaryRiskFor,
   folioRange,
-  livreDuDossier,
   pagesDeLAtlas,
   readText,
   refFolioRe,
@@ -40,16 +40,14 @@ import {
   refRe,
   refReDe,
 } from './_lib.mjs'
-import { listerEntrees } from '../guards/lib/lister.mjs'
-import { ecartDuVolet } from '../guards/lib/stock.mjs'
 import { porteDeTousLesProjets } from '../guards/lib/porteDesProjets.mjs'
+import { ecartDuVolet } from '../guards/lib/stock.mjs'
 import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs'
 import { EXTS_CITANTES, RACINES_CITANTES, fichiersCitants } from './lib/fichiersCitants.mjs'
 import { SOUS_LOT, lireEntreesDeSite } from '../guards/lib/stockDeSites.mjs'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
 
 export const RAWDIR = 'docs/raw'
-const RACINE_SOURCE = 'Source'
 export const STOCK_PATH = join(dirname(fileURLToPath(import.meta.url)), 'graphy-stock.json')
 
 // Acceptations DÉCLARÉES à la couture. Scans de fiche (a/b/c/e/f/g/h/i) : tout sauf les rapports
@@ -223,19 +221,19 @@ export function detecteUnknownAbbr(ln) {
 const REF_DE_LIGNE_RE = () => new RegExp(`(?<![\\w#-])\\d{1,3} l\\.\\d+${SUFFIXE_DE_LIGNE}`, 'g')
 // Un texte d'exactement une réf, dont le livre est un autre champ de l'objet (`{ adresse: { book }, ref: '029 l.11' }`).
 const CHAMP_ENTIER_RE = /^(['"])\1$/
-/** Les dossiers de `Source/` qu'aucun livre du registre ne désigne : ils se citent par leur titre, faute de sigle. */
-const titresSansSigle = listerEntrees(RACINE_SOURCE, { absent: 'vide', porte: porteDeTousLesProjets }).entrees
-  .filter((e) => e.nature === 'directory' && !livreDuDossier(`${RACINE_SOURCE}/${e.nom}`)).map((e) => e.nom)
+/** Les titres VO déclarés au registre (`books.json`, champ `titresCites`), sauf ceux qui ouvrent aussi le titre français : ces
+ *  derniers ne disent pas quel texte est lu. Une réf à la VO d'un livre lu en VF s'écrit par ce titre. */
+const titresVO = REGISTRE_LIVRES.flatMap((b) => (b.titresCites ?? []).filter((t) => !b.label.startsWith(t)))
 
 /** (m) RÉFS SANS SIGLE de la ligne : le texte de chaque réf `<chap> l.<ligne>` que ni `refRe` ni la classe (g) ne lit. Un
- *  sigle interpolé (`${sigle} 13 l.6`), un titre sans sigle (`titresSansSigle`) et un champ entier passent. Pur. */
+ *  sigle interpolé (`${sigle} 13 l.6`), un titre VO (`titresVO`) et un champ entier passent. Pur. */
 export function detecteSansSigle(ln) {
   const lues = [refRe(), UNKNOWN_ABBR_RE()].flatMap((re) => [...ln.matchAll(re)].map((m) => [m.index, m.index + m[0].length]))
   return [...ln.matchAll(REF_DE_LIGNE_RE())].filter((m) => {
     const fin = m.index + m[0].length
     const avant = ln.slice(0, m.index).trimEnd()
     return !lues.some(([a, b]) => m.index < b && fin > a) && !CHAMP_ENTIER_RE.test(`${ln[m.index - 1]}${ln[fin]}`)
-      && !avant.endsWith('}') && !titresSansSigle.some((t) => avant.endsWith(t))
+      && !avant.endsWith('}') && !titresVO.some((t) => avant.endsWith(t))
   }).map((m) => m[0])
 }
 
