@@ -1,4 +1,4 @@
-import { nommerChamps, metaDesChamps, variante } from '../../grammaire/meta';
+import { nommerChamps, metaDesChamps } from '../../grammaire/meta';
 /** VDM 84-93 ; EER 040 l.15 ; EER 084 l.7-423. */
 import { z } from 'zod';
 import { document, tableTiree } from '../../grammaire/document';
@@ -84,7 +84,33 @@ const testMod = nommerChamps(z.strictObject({
 });
 
 
-/** VDM 14. */
+const saturationEffect = nommerChamps(z.strictObject({
+
+  levelsPerYear: z.number().optional(),
+
+  levelsPerMonth: z.number().optional(),
+
+  niveaux: z.number().optional(),
+
+  /** Les phénomènes qui, présents au lieu ou dans sa région, retiennent cet effet. VDM 86 l.37, l.52, l.58, l.64, l.82 ; VDM 87 l.9, l.63 */
+  saufAvec: refs('phenomeneArcanique', { min: 1 }).optional(),
+  source: sourceRefSchema,
+}), {
+  levelsPerYear: { label: 'niveaux par an' },
+  levelsPerMonth: { label: 'niveaux par mois' },
+  niveaux: { label: 'niveaux' },
+  saufAvec: { label: 'sauf avec', hint: 'Les phénomènes qui, présents au lieu ou dans sa région, retiennent cet effet' },
+  source: { label: 'source' },
+});
+
+
+export const saturationTierSchema = enumNomme({
+  premier: 'Premier signe',
+  courant: 'Signe courant',
+  extreme: 'Signe extrême',
+});
+
+/** VDM 84-93. */
 export const phenomenonKindSchema = enumNomme({
   'ligne-de-force': 'Ligne de force',
   'pierre-gardienne': 'Pierre gardienne',
@@ -94,44 +120,6 @@ export const phenomenonKindSchema = enumNomme({
   tempete: 'Tempête de magie',
   corruption: 'Corruption',
   site: 'Site',
-});
-
-const saturationEffect = nommerChamps(z.strictObject({
-
-  levelsPerYear: z.number().optional(),
-
-  levelsPerMonth: z.number().optional(),
-
-  niveaux: z.number().optional(),
-
-  viaGrandVortex: z.boolean().optional(),
-
-  blocksPropagation: z.boolean().optional(),
-
-  preventsJonctionSaturee: z.boolean().optional(),
-
-  /** VDM 86 l.64, l.82, VDM 87 l.63 */
-  saufEnPresenceDe: z.array(z.union([
-    variante('Tout phénomène de ce type', nommerChamps(z.strictObject({ kind: phenomenonKindSchema }), { kind: { label: 'type' } })),
-    variante('Ce phénomène', ref('phenomeneArcanique')),
-  ])).min(1).optional(),
-  source: sourceRefSchema,
-}), {
-  levelsPerYear: { label: 'niveaux par an' },
-  levelsPerMonth: { label: 'niveaux par mois' },
-  niveaux: { label: 'niveaux' },
-  viaGrandVortex: { label: 'par le Grand Vortex' },
-  blocksPropagation: { label: 'propagation bloquée' },
-  preventsJonctionSaturee: { label: 'jonction saturée empêchée' },
-  saufEnPresenceDe: { label: 'sauf en présence de', hint: 'L’un d’eux au lieu, le phénomène n’ajoute rien à la Saturation' },
-  source: { label: 'source' },
-});
-
-
-export const saturationTierSchema = enumNomme({
-  premier: 'Premier signe',
-  courant: 'Signe courant',
-  extreme: 'Signe extrême',
 });
 
 /** Les tables du chapitre, que désignent `fluxTableId` et `tableId`. */

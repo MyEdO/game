@@ -36,6 +36,8 @@ export const FORMES_D_ETAT: { readonly [K in FormeDEtatKind]: { readonly label: 
 export interface EtatDeclare {
   readonly id: string;
   readonly label: string;
+  /** La faction dont l'état garde la politique : le tour de campagne le pose (`noyau/politiques.ts`), aucun Effet du paquet. MyEdO/game#8011 */
+  readonly politiqueDe?: { readonly id: string };
   readonly forme: { readonly kind: FormeDEtatKind; readonly valeurs?: readonly { readonly id: string; readonly label: string }[] };
 }
 
@@ -50,6 +52,10 @@ export const valeursDeclarees = (etat: EtatDeclare | undefined): readonly { read
 /** L'état déclaré `id` de `etats` (l'affichage lit son `label`). */
 export const etatDeclare = <E extends EtatDeclare>(etats: readonly E[] | undefined, id: string): E | undefined =>
   etats?.find((e) => e.id === id);
+
+/** L'état de `etats` qui garde la politique de la faction `faction`. MyEdO/game#8011 */
+export const etatDePolitique = <E extends EtatDeclare>(etats: readonly E[] | undefined, faction: string): E | undefined =>
+  etats?.find((e) => e.politiqueDe?.id === faction);
 
 /** La valeur DÉCLARÉE `valeur` de l'état `id` (l'affichage lit son `label`). */
 export const valeurDEtat = (etats: readonly EtatDeclare[] | undefined, id: string, valeur: string): { readonly id: string; readonly label: string } | undefined =>

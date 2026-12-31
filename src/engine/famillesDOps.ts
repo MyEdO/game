@@ -62,7 +62,7 @@ export function differeesDeRangeeInertes(ops: readonly OpParcourue[], auNavire: 
 
 /** Les ops d'INTERMÈDE jouées sur chaque héros visé, ou posées une fois par rangée source (`jouerLOpDIntermede`,
  *  `noyau/opsDIntermede.ts`). */
-const OPS_D_INTERMEDE_DES_HEROS = ['perteDeBourse', 'revenusDIntermede', 'revenusInterdits', 'depotsDIntermede', 'activitesDIntermede', 'planquePillee', 'failliteBancaire', 'coutDActivite', 'activiteOfferte', 'modificateurDActivite', 'depotsRestreints', 'argentParEchelon', 'reparerUnObjet', 'faveurAcquise', 'faveurAcquittee', 'inversionDuJet', 'devoirsDuPouvoirLeves', 'financerUneExpedition', 'retarderLOuvrage', 'recommencerLOuvrage', 'avancerLOuvrage', 'commanderUnOuvrage', 'rembourser', 'modificateurDuMarche', 'revenusObliges', 'financementInterdit', 'niveauProvisoire', 'interetOffert'] as const satisfies readonly GameOp['op'][];
+const OPS_D_INTERMEDE_DES_HEROS = ['perteDeBourse', 'revenusDIntermede', 'revenusInterdits', 'depotsDIntermede', 'activitesDIntermede', 'planquePillee', 'failliteBancaire', 'coutDActivite', 'activiteOfferte', 'modificateurDActivite', 'depotsRestreints', 'argentParEchelon', 'reparerUnObjet', 'faveurAcquise', 'faveurAcquittee', 'inversionDuJet', 'devoirsDuPouvoirLeves', 'financerUneExpedition', 'retarderLOuvrage', 'recommencerLOuvrage', 'avancerLOuvrage', 'commanderUnOuvrage', 'modificateurDuMarche', 'revenusObliges', 'financementInterdit', 'niveauProvisoire', 'interetOffert'] as const satisfies readonly GameOp['op'][];
 /** Les ops d'INTERMÈDE : jouées sur l'état de l'intermède en cours (`noyau/opsDuMonde.ts`), inertes dans `applyOps` ;
  *  `activitesDuGroupe` dépense le budget du groupe à chaque jeu. LDB 22 */
 const OPS_D_INTERMEDE = [...OPS_D_INTERMEDE_DES_HEROS, 'activitesDuGroupe'] as const satisfies readonly GameOp['op'][];
@@ -130,10 +130,10 @@ export const estOpDeLaTenue = (o: GameOp): o is OpDeLaTenue => (OPS_DE_LA_TENUE 
  *  #5474 */
 export type OpDeDeplacement = Extract<GameOp, { op: 'deplacerCompagnie' }> & { vers: object | null };
 export const estOpDeDeplacement = (o: GameOp): o is OpDeDeplacement => o.op === 'deplacerCompagnie' && o.vers !== ARG_TEMPLATE;
-/** Les ops de l'ENTREPRISE : jouées sur l'Entreprise de chaque héros visé (`entrepriseDuHeros`, `noyau/opsDuMonde.ts`),
+/** Les ops de l'ENTREPRISE : jouées sur l'Entreprise de chaque héros visé (`entrepriseDuHeros`, `noyau/opsDuMonde.ts`), ou sur son prêt,
  *  inertes dans `applyOps`. ADE3 07 l.27-29 ; ADE3 09 */
 const OPS_DE_L_ENTREPRISE = [
-  'interetMajore', 'entrepriseSaisie', 'faveurAuCreancier', 'interetMultiplie', 'niveauPerdu', 'detteReduite', 'entrepriseRachetee', 'bienDeLEntreprise', 'graceDuCulte', 'competenceAuChoix', 'creancierChange',
+  'rembourser', 'interetMajore', 'refuserLePret', 'entrepriseSaisie', 'faveurAuCreancier', 'interetMultiplie', 'niveauPerdu', 'detteReduite', 'entrepriseRachetee', 'bienDeLEntreprise', 'graceDuCulte', 'competenceAuChoix', 'creancierChange',
   'evenementDeLaSorte', 'statutDeSource', 'sourceInventee', 'modDeGain', 'suiteDEvenement', 'suiteLevee', 'faveurRabaissee', 'marquer', 'demarquer',
   'adherer', 'quotaAcquitte', 'mettreAuTravail', 'rivalite',
 ] as const satisfies readonly GameOp['op'][];

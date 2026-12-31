@@ -115,14 +115,14 @@ export function entrainementDeLaMain(heros: Combatant, cat: Catalogue) {
 }
 
 /** Refus de la prochaine Augmentation de `cible` : combat (`refusDepensePx`), mentor absent (`mentorRequis`), Compétence
- *  avancée fermée hors carrière, chiffrage (`coutDeLAugmentation`, remise `remise` comprise), puis PX — ou `null`.
+ *  avancée fermée hors carrière, chiffrage `c` (`coutDeLAugmentation`, remise `remise` comprise), puis PX — ou `null`.
  *  Verdict UNIQUE d'`acheterLaCaracteristique`, d'`acheterLaCompetence` et de la vue d'avancement. LDB 07 l.89 ;
  *  CRB 018 l.69 */
 export function refusDAugmentation(
   s: Pick<Jeu, 'battle' | 'flags'> & Partial<CatalogueDeLaPartie>, hero: Combatant, cible: CibleDAugmentation, inCareer: boolean, remise = 0,
+  c = coutDeLAugmentation(hero, cible, inCareer, remise, catalogueDu(s)),
 ): RaisonDuRefus | null {
   const cat = catalogueDu(s);
-  const c = coutDeLAugmentation(hero, cible, inCareer, remise, cat);
   return refusDepensePx(s)
     ?? (mentorRequis(s, hero, inCareer, cat) ? { motif: 'charNeedsMentor', qui: nomDe(hero), quoi: cible } : null)
     ?? (cible.kind === 'competence' ? refusDeCompetenceHorsCarriere(hero, cible.competence, inCareer, cat) : null)

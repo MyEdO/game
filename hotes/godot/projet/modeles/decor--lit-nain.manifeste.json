@@ -1,0 +1,56 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "lit-nain"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "brun",
+      "palette": "bois",
+      "matiere": "prop--noyer"
+    },
+    {
+      "nom": "fer",
+      "palette": "metal",
+      "matiere": "prop--fer-noirci"
+    },
+    {
+      "nom": "or",
+      "palette": "metal2",
+      "matiere": "prop--or-fin"
+    },
+    {
+      "nom": "ecru",
+      "palette": "vet2",
+      "matiere": "prop--toile-ecrue"
+    },
+    {
+      "nom": "rouge",
+      "palette": "accent",
+      "matiere": "prop--toile-ecarlate"
+    },
+    {
+      "nom": "ocre",
+      "palette": "cuir",
+      "matiere": "prop--toile-orange"
+    },
+    {
+      "nom": "poil",
+      "palette": "cuir",
+      "matiere": "prop--fourrure"
+    }
+  ],
+  "glb": {
+    "sha256": "f98b7d32098d11818c5ff0afaa679372d631fe6b12b0b3fdb3b4122da8e46070",
+    "octets": 216588
+  }
+}

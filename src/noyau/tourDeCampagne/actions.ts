@@ -61,8 +61,7 @@ import {
   chefAdverse,
 } from './bataille';
 import { poserLesCompagniesDeDepart, CACHETTE, leverDesCompagnies, cachettes } from './levees';
-import { refusDOrdonner, marcheOrdonnee } from './ordres';
-import { marcheSurLeChamp } from './marche';
+import { refusDOrdonner, marcheOrdonnee, prendLeTour } from './ordres';
 import { franchirLEntree } from '../entree';
 import { parLesEaux } from '../travelFlow';
 import { marcheursDe } from '../voyageursDuTrajet';
@@ -94,7 +93,7 @@ export function creerActionsDuTourDeCampagne(get: Get, set: Set) {
       const marche = marcheOrdonnee(get(), compagnie, ordre);
       if (ordre.verbe === 'deplacer' && marche && parLesEaux(marche.route, ordre.mode, get().catalogue)
         && !franchirLEntree(get, set, 'eaux', { verbe: 'ordonner', args: [compagnie, { ...ordre }] }, marcheursDe(get(), { compagnie }))) return;
-      if (ordre.verbe === 'deplacer' && marche && marcheSurLeChamp(get(), compagnie, marche.route, ordre.vers.lieu)) return traverserLaVille(get, set, compagnie, ordre, marche);
+      if (ordre.verbe === 'deplacer' && marche && !prendLeTour(get(), compagnie, ordre)) return traverserLaVille(get, set, compagnie, ordre, marche);
       avecLeTour(set, (tour) => ({ ...tour, ordres: { ...tour.ordres, [compagnie]: ordre } }));
     },
     passerChezSoi: (compagnie, lieu) => {

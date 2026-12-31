@@ -4,7 +4,7 @@ import type { AtelierDeBati, PointDeBati } from './atelier';
 
 const { ceil, cos, hypot, max, PI, round, sin } = Math;
 /** Le côté (m) d'une maille, l'écart (m) d'un clou au suivant, et la largeur (m) d'un pli. */
-const MAILLE_M = 0.075, CLOU_M = 0.55, PLI_M = 0.26;
+const MAILLE_M = 0.075, RANG_M = 0.15, CLOU_M = 0.55, PLI_M = 0.26;
 /** Ce que l'unité des UV d'une toile mesure (m) : la distance au bas de la toile y court en v. */
 export const MOTIF_DE_LOQUE_M = 1.4;
 export const LINGES = [0xb3a588, 0x9a8462, 0x74433b, 0x6f695e, 0x8d7a58];
@@ -14,7 +14,7 @@ interface Loque { a: PointDeBati; b: PointDeBati; chute: number; fleche?: number
 
 export const poseDesLoques = (atelier: AtelierDeBati) => function loque({ a, b, chute, fleche = 0, teinte, graine }: Loque) {
   const de = seedStream(graine), [X, Y, Z] = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = hypot(X, Y, Z), plat = hypot(X, Z) || 1, [nx, nz] = [-Z / plat, X / plat];
-  const nu = max(5, round(l / MAILLE_M)), nv = max(4, round(chute / MAILLE_M)), plis = max(1.2, (l / PLI_M) * (0.8 + 0.4 * de())), clous = ceil(l / CLOU_M), phase = 6 * de(), tirage = 9 * de();
+  const nu = max(5, round(l / MAILLE_M)), nv = max(4, round(chute / RANG_M)), plis = max(1.2, (l / PLI_M) * (0.8 + 0.4 * de())), clous = ceil(l / CLOU_M), phase = 6 * de(), tirage = 9 * de();
   // Ce que chaque lambeau garde de sa longueur, de l'un à l'autre sans cassure.
   const lambeaux = Array.from({ length: clous + 2 }, () => 0.62 + 0.38 * de());
   const reste = (u: number) => { const t = u * clous, k = Math.floor(t), f = (1 - cos(PI * (t - k))) / 2; return lambeaux[k] + (lambeaux[k + 1] - lambeaux[k]) * f; };

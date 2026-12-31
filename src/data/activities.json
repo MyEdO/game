@@ -1006,6 +1006,218 @@
     "maison": "Lustria 83 l.92 cite la Survie en extérieur, le Métier (Herboriste) et le Piégeage, puis « etc. » : les autres Compétences sont celles que l’expédition met à l’épreuve, par ses Étapes, son temps et ses Rencontres. Liste maison révisable."
   },
   {
+    "id": "reparer-la-coque-en-jungle",
+    "type": "activities",
+    "label": "Réparer la coque du bateau",
+    "descRef": {
+      "book": "lustria",
+      "ch": "83",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "repair-a-boat",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "3f249112b498e389"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 204,
+      "note": "Lustria 83 l.96"
+    },
+    "icon": "voyage/reparer",
+    "contexts": [
+      "voyage"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "metier",
+          "spec": "construction-de-bateaux"
+        },
+        "difficulty": "complexe"
+      },
+      {
+        "skill": {
+          "id": "metier",
+          "spec": "constructeur-de-navires"
+        },
+        "difficulty": "complexe"
+      },
+      {
+        "skill": {
+          "id": "metier",
+          "spec": "charpentier-naval"
+        },
+        "difficulty": "complexe"
+      },
+      {
+        "skill": {
+          "id": "metier",
+          "spec": "charpentier"
+        },
+        "difficulty": "complexe"
+      }
+    ],
+    "failExtenue": true,
+    "repare": "coque",
+    "reussite": [
+      {
+        "op": "heal",
+        "amount": {
+          "sum": [
+            {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            {
+              "dr": true
+            }
+          ]
+        }
+      }
+    ],
+    "when": {
+      "kind": "hasItem",
+      "objet": {
+        "id": "outils-professionnels-charpentier"
+      }
+    },
+    "refus": {
+      "texte": "Il faut des outils de charpentier pour réparer un bateau.",
+      "adapteDe": {
+        "book": "lustria",
+        "page": 204
+      }
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "le bateau retrouve 1d10 Blessures, +1 par DR, jusqu’à la fin de l’expédition."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "un État Exténué."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "Celui qui réussit le mieux s’y met d’office, pour une avarie ou pour une coque à la moitié de ses Blessures ou moins. La réparation « is temporary, to last until the end of the expedition » (Lustria 83 l.96) : le bateau la perd en touchant un lieu habité, où il garde une Blessure au moins. MyEdO/game#6516"
+  },
+  {
+    "id": "reparer-les-avaries-en-jungle",
+    "type": "activities",
+    "label": "Réparer le gouvernail, les rames et le gréement",
+    "descRef": {
+      "book": "lustria",
+      "ch": "83",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "repair-a-boat",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "3f249112b498e389"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 204,
+      "note": "Lustria 83 l.96"
+    },
+    "icon": "voyage/reparer",
+    "contexts": [
+      "voyage"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "metier",
+          "spec": "construction-de-bateaux"
+        },
+        "difficulty": "complexe"
+      },
+      {
+        "skill": {
+          "id": "metier",
+          "spec": "constructeur-de-navires"
+        },
+        "difficulty": "complexe"
+      },
+      {
+        "skill": {
+          "id": "metier",
+          "spec": "charpentier-naval"
+        },
+        "difficulty": "complexe"
+      },
+      {
+        "skill": {
+          "id": "metier",
+          "spec": "charpentier"
+        },
+        "difficulty": "complexe"
+      }
+    ],
+    "failExtenue": true,
+    "repare": "avaries",
+    "reussite": [
+      {
+        "op": "removeCondition",
+        "id": {
+          "id": "gouvernail-brise"
+        }
+      },
+      {
+        "op": "removeCondition",
+        "id": {
+          "id": "rame-brisee"
+        }
+      },
+      {
+        "op": "removeCondition",
+        "id": {
+          "id": "greement-arrache"
+        }
+      }
+    ],
+    "when": {
+      "kind": "hasItem",
+      "objet": {
+        "id": "outils-professionnels-charpentier"
+      }
+    },
+    "refus": {
+      "texte": "Il faut des outils de charpentier pour réparer un bateau.",
+      "adapteDe": {
+        "book": "lustria",
+        "page": 204
+      }
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "le gouvernail, les rames et le gréement tiennent jusqu’à la fin de l’expédition."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "un État Exténué."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "Celui qui réussit le mieux s’y met d’office, pour une avarie ou pour une coque à la moitié de ses Blessures ou moins. La réparation « is temporary, to last until the end of the expedition » (Lustria 83 l.96) : le bateau la perd en touchant un lieu habité, où il garde une Blessure au moins. MyEdO/game#6516"
+  },
+  {
     "id": "chasser-et-pecher",
     "type": "activities",
     "label": "Chasser et pêcher",

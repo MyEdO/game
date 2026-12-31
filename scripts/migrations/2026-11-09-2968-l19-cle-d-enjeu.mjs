@@ -19,9 +19,10 @@
  * IDEMPOTENT : rejouée sur l'état final (aucune `cle`, chaque clé en donnée un id de sa cascade), rien ne
  * s'écrit et la sortie est 0.
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
+import { documentOuVide } from './lib/documentOuVide.mjs';
 
 const STAKES = fileURLToPath(new URL('../../src/data/stakes.json', import.meta.url));
 const SEA = fileURLToPath(new URL('../../src/data/sea-events.json', import.meta.url));
@@ -51,7 +52,7 @@ const HOMONYMES = {
 const camel = (id) => id.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
 const fautes = [];
 const lire = (fichier, nom) => {
-  const texte = readFileSync(fichier, 'utf8');
+  const texte = documentOuVide(fichier);
   const doc = JSON.parse(texte);
   if (serializeDataset(doc) !== texte) fautes.push(`${nom} : formatage non canonique`);
   return { texte, doc };

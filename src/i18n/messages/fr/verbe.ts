@@ -194,6 +194,7 @@ export const verbe = {
   'verbe.ouvrirLesPreparatifs': 'Préparer le départ',
   'verbe.releverLeGroupe': 'Relever le groupe',
   'verbe.preparatifs.acheter': 'Acheter',
+  'verbe.preparatifs.mode': 'Voyager',
   'verbe.preparatifs.epargne': 'Garder au cas où',
   'verbe.preparatifs.poste': 'Recruter',
   'verbe.preparatifs.engager': 'Engager',

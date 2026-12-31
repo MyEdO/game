@@ -34,6 +34,11 @@
       "matiere": "prop--feuillage"
     },
     {
+      "nom": "chou-pale",
+      "palette": "vegetal",
+      "matiere": "prop--roseau"
+    },
+    {
       "nom": "pain",
       "palette": "cuir",
       "matiere": "prop--croute"
@@ -45,7 +50,7 @@
     }
   ],
   "glb": {
-    "sha256": "116d45879f28b938fec68a6b126d5a5347af4dfaa783eb5e122b21fd5f29be36",
-    "octets": 375464
+    "sha256": "6bffc794d69c51a5c06fe99035c70f06abd547f2b41bf964ef86776305ee41b1",
+    "octets": 754224
   }
 }

@@ -6,7 +6,6 @@
  * rend pas. Un genre neuf : un alias et une entrée ici, rien dans l'hôte.
  */
 import { cleDeLaCible } from '../engine/cibleDesignee';
-import { pnjsEnVue } from './visionDuGroupe';
 import { ciblesDesignables } from './cibleDesignee';
 import { natureDeCibleSchema } from '../data/schemas/grammaire/cibleDesignee';
 import { objectifsDeLaPartie, type Jeu } from './etat';
@@ -37,12 +36,7 @@ import { rangeesDesSites } from '../data/schemas/catalogue/sites';
 import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
 import { t } from '../i18n';
 import { file as fichierActions } from '../data/schemas/defs/combat/actions';
-import {
-  cleDEntrainement,
-  entrainementOptions,
-  cleDuTalentAApprendre,
-  specsAApprendre,
-} from '../engine/activities';
+import { cleDEntrainement, cleDuTalentAApprendre, entrainementOptions, specsAApprendre } from '../engine/activities';
 import { capacitesMagiques, matieresDOuvrage, qualitesDArtisanat } from '../data/schemas/catalogue/objets';
 import { parseRefKey, refKey } from '../engine/careerSlots';
 import { estNeeEnPersonnage, exemplairesDeLaPossession } from '../engine/possession';
@@ -66,7 +60,6 @@ import { activeCombatant } from './combat/arme';
 import { garnituresDe } from './emplacementsRapides';
 import { fenetreDAttaque, lieuxDeLattaque } from './fenetreDAttaque';
 import { fenetreDeDefense } from './fenetreDeDefense';
-import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { FLOWS } from './rollFlowSpecs';
 import { FLOW_VERBS, type FlowKey } from './flowVerbs';
 import { NOUVEAU_CHANTIER, cleDeLOption } from './verdictsDInterlude/ouvrages';
@@ -98,15 +91,15 @@ import { seaActivitiesCatalog } from './seaActivities';
 import { catalogEntryOf } from '../engine/articles';
 import { objetsPrevus } from './objetPrevu';
 import { affichesLues } from './compagnieRejointe';
-import { candidatsDuDepart, idsAAcheter, preparatifsAAcheter } from './preparerLeDepart';
+import { candidatsDuDepart, idsAAcheter, modesDuDepart, preparatifsAAcheter } from './preparerLeDepart';
 import { libelleDeLaRepartition, lignesDAchat } from './merchantFlow';
 import { bulkCarriers, nomDuNavire } from './carriers';
 import { offresDeCargaison } from './cargaison';
 import { libelleDuDepot, presentationDuDepot } from './interludeEnVue';
-import { nomEnVue } from './visionDuGroupe';
+import { nomEnVue, pnjsEnVue } from './visionDuGroupe';
 import { jaugeDuMoral } from '../engine/crewMorale';
 import { findCargoById } from '../engine/cargo';
-import { ambitionsDeLaPartie } from './monde/resolveursDuNarratif';
+import { ambitionsDeLaPartie, objetDuNarratif } from './monde/resolveursDuNarratif';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { lesIssues, lesCaptifs, lesChefsEnJeu, lesSieges, lesVoix } from './designationsDesVilles';
 import { lesDeliberations } from './villes';
@@ -267,6 +260,8 @@ export type IdDeFaveur = string;
 /** Un préparatif du départ que le groupe prépare (`Jeu.preparation`) dont une unité au moins s'achète à son lieu, par son id
  *  (`idDuPreparatif`), ou tous (`TOUT`). MyEdO/game#5602 */
 export type IdDePreparatif = string;
+/** Une façon de prendre la route du départ que le groupe prépare (`modesDuDepart`) : son mode, et l'allure ou le bateau à lui qui la fait. MyEdO/game#6516 */
+export type IdDeModeDuDepart = string;
 /** Quelqu'un prêt à partir au lieu du groupe pour le poste qu'il cherche (`candidatsAuPoste`). MyEdO/game#5602 */
 export type IdDeCandidat = string;
 /** Une affiche de recrutement que lit le groupe (`affichesLues`), par sa compagnie et son poste. MyEdO/game#5602 */
@@ -736,6 +731,10 @@ export const DESIGNATIONS = {
   IdDePreparatif: {
     mot: 'id de préparatif', lire: (s) => idsAAcheter({ ...s, catalogue: catalogueDu(s) }),
     nom: (s) => indexe(preparatifsAAcheter({ ...s, catalogue: catalogueDu(s) }), (p) => p.id, (p) => p.objets[0] ?? null),
+  },
+  IdDeModeDuDepart: {
+    mot: 'id de mode du départ', lire: (s) => ids(modesDuDepart({ ...s, catalogue: catalogueDu(s) })),
+    nom: (s) => indexe(modesDuDepart({ ...s, catalogue: catalogueDu(s) }), (m) => m.id, (m) => m.mode.nom),
   },
   IdDAffiche: {
     mot: 'id d’affiche', lire: (s) => ids(affichesLues(s)),

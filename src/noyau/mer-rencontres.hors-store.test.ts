@@ -6,6 +6,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { capterLesEntrees } from './banc.testkit';
 import { catalogueDeTest, livreDe, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
+import { embuscadeDuLarge, openAuthoredSeaAmbush } from './voyageEnMer/abordage';
 import { runSeaDay } from './voyageEnMer/journee';
 import type { SeaVoyageState } from './voyageEnMer/etat';
 import { seedBattleRng } from './battleRng';
@@ -162,7 +163,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
       'crew-morale.json': origine['crew-morale.json'],
       'weather.json': origine['weather.json'],
       'sea-navigation.json': origine['sea-navigation.json'],
-      'sea-events.json': origine['sea-events.json'],
+      'tables.json': origine['tables.json'],
       'sea-cargo.json': origine['sea-cargo.json'],
       'sizes.json': origine['sizes.json'],
       'ship-construction.json': origine['ship-construction.json'],
@@ -225,6 +226,17 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
     const enjeux = get().pendingCascade?.participants.map((p) => p.stake) ?? [];
     if (surprise) expect(enjeux).toContainEqual(enjeuSurprise);
     else expect(enjeux).not.toContainEqual(enjeuSurprise);
+  });
+
+  it('hors du tour de campagne, une rencontre qui attend un adversaire n’ouvre rien en mer (MyEdO/game#8024)', () => {
+    const nommee = abordageScene();
+    const enAttente: Scene = { ...nommee, entryPoints: { adverse: { x: 5, y: 5 } }, entities: [], encounters: [{ id: 'enc-abordage', members: [], adversaire: { id: 'adverse' } }] };
+    const [route] = abordageMap.routes;
+    freshAmbush();
+    expect([embuscadeDuLarge({}, route), embuscadeDuLarge({ ambushFired: true }, route)]).toEqual([route.ambush, undefined]);
+    freshAmbush(abordageMap, enAttente);
+    set({ travelPlan: planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), route)! });
+    expect([embuscadeDuLarge({}, route), openAuthoredSeaAmbush(get, set, route), get().battle]).toEqual([undefined, false, null]);
   });
 
   it('franchissement de l’ancrage (kmDone ≥ at × km) → Test de Perception PUIS abordage, une seule fois — la cascade-jour SURVIT au combat (#284/#275)', () => {
@@ -315,7 +327,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
     expect(get().battle, 'l’embuscade n’a pas ouvert son combat').toBeTruthy();
     expect(get().pendingCascade, 'le jour s’est ouvert en fenêtre').toBeNull();
     const [parque] = get().suspendedCascades;
-    expect(parque?.piloteImmediat, 'le jour parqué a perdu son contexte de lancement').toEqual({ rowSurface: 'pv', arret: 'horsOrdres' });
+    expect(parque?.piloteImmediat, 'le jour parqué a perdu son contexte de lancement').toEqual({ rowSurface: 'pv', arret: 'ordres' });
     const joues = parque.participants.slice(0, parque.cursor);
     expect(joues.map((x) => x.kind)).toEqual(expect.arrayContaining(['equipage-progression', 'equipage-embuscade']));
     const resumesDR = (entrees: readonly EntreeDuJournal[]) => entrees.filter((e) => e.sorte === 'testDEquipage');

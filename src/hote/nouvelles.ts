@@ -11,6 +11,7 @@ export function raconter(f: Nouvelle): string {
       return dire(f.vainqueurs ? 'nouvelle.combat' : 'nouvelle.combatSansIssue', { lieu: f.lieu.nom });
     }
     case 'accord': return dire(f.suite === 'trahi' ? 'nouvelle.accordTrahi' : 'nouvelle.accordConclu', { par: f.par.nom, envers: f.envers.nom });
+    case 'politique': return dire('nouvelle.politique', { choix: f.choix.nom });
     case 'defection': {
       const pour = f.pour ?? f.faction;
       if (!pour) return dire('nouvelle.chefParti', { chef: f.chef });

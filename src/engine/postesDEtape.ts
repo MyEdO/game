@@ -311,10 +311,10 @@ export function stageAssignmentFromRoles(party: Combatant[], activites: readonly
 
 /** Les Activités de voyage (`activitiesFor`) qu'offre l'un des `profils` : celles qu'il nomme, toutes s'il n'en nomme aucune, hors
  *  celles dont l'issue vaut au bilan (`issueDuBilan`) ;
- *  hors celles que le temps `temps` de l'Étape ferme, ou les seules qu'il admet. PUR. EDOC 053 l.5 ; LSS 36 l.7, l.39 ;
- *  Lustria 83 l.60, l.68 */
-export function activitesDeVoyage(profils: readonly Pick<ProfilDeVoyage, 'activites'>[], cat: Catalogue, temps?: Weather): ActivityDef[] {
+ *  hors celles que le temps `temps` de l'Étape ferme, ou les seules qu'il admet, et celles qui réparent ce que le bateau n'a pas
+ *  d'abîmé (`abimes`). PUR. EDOC 053 l.5 ; LSS 36 l.7, l.39 ; Lustria 83 l.60, l.68, l.96 */
+export function activitesDeVoyage(profils: readonly Pick<ProfilDeVoyage, 'activites'>[], cat: Catalogue, temps?: Weather, abimes: readonly NonNullable<ActivityDef['repare']>[] = []): ActivityDef[] {
   const { activitesFermees: fermees = [], activitesSeules: seules } = temps === undefined ? {} : degreDuCiel('temps', temps, cat);
   const nommee = (ids: readonly string[], id: string): boolean => ids.includes(id);
-  return activitiesFor('voyage', cat).filter((def) => profils.some(({ activites }) => (activites ? nommee(activites, def.id) : !issueDuBilan(def))) && !nommee(fermees, def.id) && (!seules || nommee(seules, def.id)));
+  return activitiesFor('voyage', cat).filter((def) => (!def.repare || abimes.includes(def.repare)) && profils.some(({ activites }) => (activites ? nommee(activites, def.id) : !issueDuBilan(def))) && !nommee(fermees, def.id) && (!seules || nommee(seules, def.id)));
 }

@@ -55,20 +55,22 @@ export function touffesAuPiedDesMurs(contours: readonly (readonly Plan[])[], cha
 /** La matière d'une touffe : des brins tirés à la graine 72 sur un canevas, découpés à l'alpha. */
 function matiereDesTouffes(): MeshLambertMaterial {
   const toile = document.createElement('canvas');
-  toile.width = 256;
-  toile.height = 160;
+  toile.width = 512;
+  toile.height = 320;
   const c = toile.getContext('2d')!, rand = tirage(72);
-  for (let i = 0; i < 46; i++) {
-    const ecart = (rand() + rand() - 1) * 62, haut = (0.3 + 0.7 * rand()) * 156 * (1 - Math.abs(ecart) / 110), penche = ecart * 0.9 + (rand() - 0.5) * 60, demi = 1.4 + 1.8 * rand();
+  c.scale(2, 2);
+  for (let i = 0; i < 74; i++) {
+    const ecart = (rand() + rand() - 1) * 62, haut = (0.3 + 0.7 * rand()) * 156 * (1 - Math.abs(ecart) / 110), penche = ecart * 0.9 + (rand() - 0.5) * 60, demi = 0.8 + 1.1 * rand();
     c.beginPath();
     c.moveTo(128 + ecart - demi, 160);
     c.quadraticCurveTo(128 + ecart, 160 - haut * 0.7, 128 + ecart + penche, 160 - haut);
     c.quadraticCurveTo(128 + ecart + 2 * demi, 160 - haut * 0.6, 128 + ecart + demi, 160);
-    c.fillStyle = `hsl(${48 + rand() * 34} ${16 + rand() * 18}% ${17 + rand() * 22}%)`;
+    c.fillStyle = `hsl(${54 + rand() * 38} ${22 + rand() * 20}% ${24 + rand() * 26}%)`;
     c.fill();
   }
   const map = new CanvasTexture(toile);
   map.colorSpace = SRGBColorSpace;
+  map.anisotropy = 4;
   return new MeshLambertMaterial({ name: 'herbes', map, side: DoubleSide, alphaTest: 0.4 });
 }
 

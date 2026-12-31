@@ -1,3 +1,4 @@
+import { TABLES_DE_VOYAGE } from '../engine/travelTables';
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
 import { OP_DEFS, flowSchema, gameOpSchema, mecaniqueDe } from '../data/schemas/grammaire/mecanique/opsRecursives';
@@ -33,7 +34,11 @@ const ROLE = idDeFixtureSousCatalogue('crewRole', 'matelot-de-l-atelier', undefi
 const TALENT = idDeFixtureSousCatalogue('talent', 'talent-de-l-atelier', undefined, VIDE);
 const MILIEU = idDeFixtureSousCatalogue('milieu', 'milieu-de-l-atelier', undefined, VIDE);
 const TALENT_SPEC = 'navigation-du-banc';
-const ENTREE_EN_MER = { id: 'journee-de-l-atelier', label: 'Journée de l’atelier', min: 1, max: 1, desc: 'Journée de test.', source };
+const ENTREE_EN_MER = { id: 'journee-de-l-atelier', label: 'Journée de l’atelier', min: 1, max: 1, desc: 'Journée de test.', ops: [] };
+const tableEnMer = (moment: 'bord' | 'escale' | 'rapide') => ({
+  id: TABLES_DE_VOYAGE[moment], type: 'tables' as const, kind: 'voyage' as const, moment, label: 'Événements de l’atelier', die: DE, source, entries: [ENTREE_EN_MER],
+  modDeJauge: { jauge: { id: 'humeur-de-manann' as const }, lecture: 'signe' as const }, stake: { key: { dataset: 'voyage' as const, kind: 'mer-evenement-de-bord' } },
+});
 const EFFET_DU_VENT = { arriere: {}, lateral: {}, face: {} };
 const TERRAIN = terrainDeTest('terrain-electif-de-l-atelier', { walkable: false });
 const CAT = catalogueDeTest({
@@ -77,6 +82,7 @@ const CAT = catalogueDeTest({
   'etats.json': [{ id: 'etat-de-l-atelier', type: 'etats', label: 'État de l’atelier', marqueCouleur: '#775533', source }],
   'calendarPhases.json': [{ id: 'nuit', type: 'calendarPhases', label: 'Nuit de l’atelier', seuil: 1200, icon: 'temps/aube' }],
   'psychology.json': [{ id: 'peur', type: 'psychology', label: 'Peur de l’atelier', marqueCouleur: '#c0301e', rendu: null, source }],
+  'creatureTemplates.json': [{ id: 'gabarit-de-l-atelier', type: 'creatureTemplates', label: 'Gabarit de l’atelier', characteristics: { force: 10 }, source }],
   'groups.json': [{ id: 'groupe-de-l-atelier', type: 'groups', label: 'Groupe de l’atelier' }],
   'factions.json': [{ id: 'faction-de-l-atelier', type: 'factions', label: 'Faction de l’atelier', source }],
   'talents.json': [{
@@ -137,19 +143,12 @@ const CAT = catalogueDeTest({
     id: 'ferveur-de-l-atelier', type: 'jauges', label: 'Ferveur de l’atelier', porteur: 'personnage', base: 0,
     facteurs: [{ id: 'office-de-l-atelier', label: 'Office de l’atelier', effet: { sign: 1, dice: DE }, source }], source,
   }],
-  'sea-events.json': {
-    id: 'evenements-de-l-atelier', type: 'sea-events', label: 'Événements de l’atelier',
-    humeur: { jauge: { id: 'humeur-de-manann' }, modDePort: 0, source },
-    boardEvents: { die: DE, entries: [ENTREE_EN_MER] },
-    portEvents: { die: DE, entries: [ENTREE_EN_MER] },
-    fastVoyage: { die: DE, entries: [ENTREE_EN_MER], source },
-  },
   'localisations-de-coque.json': [{ id: 'coque', type: 'localisations-de-coque', label: 'coque du banc', source }],
   'tables-de-coque.json': [{
     id: 'navire', type: 'tables-de-coque', label: 'Table de coque de l’atelier', source, critiqueAZero: 'toutCoup',
     tablesDeChute: [{ id: 'chutes-du-banc', label: 'Chutes du banc', bandes: [{ sizes: ['petite'], hauteurs: {} }] }],
   }],
-  'tables.json': [...LIVRE_DU_GENERATEUR['tables.json']!, {
+  'tables.json': [...LIVRE_DU_GENERATEUR['tables.json']!, tableEnMer('bord'), tableEnMer('escale'), tableEnMer('rapide'), {
     id: 'table-de-l-atelier', type: 'tables', label: 'Table de l’atelier', kind: 'tiree', die: DE,
     entries: [{ id: 'rangee-de-l-atelier', min: 1, max: 1, ops: [] }], source,
   }],

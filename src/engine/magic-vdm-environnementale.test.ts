@@ -35,6 +35,7 @@ import { campaignStart, daysPerYear, MINUTES_PER_DAY } from './clock';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
+import { MOIS_DE_FIXTURE } from './profilsDeVoyageDeTest.testkit';
 
 const RULE = 'magie-vdm-environnementale';
 const gatedByRule = { id: RULE } as const;
@@ -114,6 +115,21 @@ const TEMOIN: ArcaneData = {
 };
 const OFF = catalogueDeTest({ ...LIVRE_D_INCANTATION, 'arcane-phenomena.json': TEMOIN });
 const ON = catalogueDeTest({ ...LIVRE_D_INCANTATION, 'arcane-phenomena.json': TEMOIN, regles: { [RULE]: true } });
+
+/** Le lieu témoin, ses phénomènes à effet sur la Saturation d'une région. */
+const DE_REGION: ArcaneData = { ...TEMOIN, phenomena: [
+  ...TEMOIN.phenomena.filter((p) => p.id !== 'tempete-de-magie'),
+  phenomene('tempete-de-magie', 'tempete', [], { saturation: { niveaux: 1, source } }),
+  phenomene('montante', 'site', [], { saturation: { levelsPerYear: 1, saufAvec: ['retenue'] as never, source } }),
+  phenomene('drain', 'site', [], { saturation: { levelsPerYear: -3, source } }),
+  phenomene('mensuel', 'site', [], { saturation: { levelsPerMonth: 1, source } }),
+  phenomene('retenue', 'site', []),
+] };
+const catDeRegion = (regle: boolean): ReturnType<typeof catalogueDeTest> =>
+  catalogueDeTest({ ...LIVRE_D_INCANTATION, 'calendarMonths.json': MOIS_DE_FIXTURE, 'arcane-phenomena.json': DE_REGION, regles: { [RULE]: regle } });
+const REGION = catDeRegion(true);
+const REGION_SANS_REGLE = catDeRegion(false);
+const AN = daysPerYear(REGION) * MINUTES_PER_DAY, DEBUT = campaignStart(REGION);
 
 const spell = (domainId: string | null) => (domainId === null ? {} : { domain: { id: domainId } });
 const sorcier = (talents: { talentId: string; spec?: string }[] = []): Combatant =>
@@ -318,6 +334,16 @@ describe('Phénomènes arcaniques (folios 193-198)', () => {
       expect(environmentTestDR(spell('feu'), 'incantation', 'toujours', { phenomena: [{ id, dr: 4 }] }, undefined, ON)).toBe(4);
       expect(modDR(mod, 9)).toBe(5);
     }
+  });
+
+  it('une région gagne un niveau par an, ses phénomènes s’y ajoutent, bornée au palier sans effet et à Extrême (l.19, l.111, l.137)', () => {
+    const palier = (depart: string, ans: number, phenomenes: string[] = [], cat = REGION) => palierDuLieu({ saturationLevelId: depart, phenomena: phenomenes.map((id) => ({ id, des: DEBUT })) }, DEBUT + ans * AN, cat, 1);
+    expect([0, 0.9, 1, 2, 9].map((ans) => palier('normale', ans))).toEqual(['normale', 'normale', 'elevee', 'extreme', 'extreme']);
+    expect([palier('normale', 1, ['montante']), palier('normale', 0, ['tempete-de-magie'])]).toEqual(['extreme', 'elevee']);
+    expect([palier('elevee', 5, ['grand-vortex']), palier('elevee', 5, ['grand-vortex', 'drain'])]).toEqual(['elevee', 'normale']);
+    expect(palier('basse', 0.25, ['mensuel'])).toBe('extreme');
+    expect(palier('normale', 1, ['montante', 'retenue'])).toBe('elevee');
+    expect([palier('corrompue', 5, ['drain']), palier('normale', 0, ['tempete-de-magie'], REGION_SANS_REGLE)]).toEqual(['corrompue', 'normale']);
   });
 
   it('Grand Vortex : aucun modificateur de Test — il agit sur la Saturation (−1 niveau/an)', () => {
@@ -558,7 +584,7 @@ describe('le palier de Saturation avance avec le temps (VDM 85 l.9, VDM 86 l.22,
     ['une ligne naturelle, presque un an', 'normale', [NATURELLE], AN - 1, 'normale'],
     ['une ligne naturelle, un an', 'normale', [NATURELLE], AN, 'elevee'],
     ['un lieu sans palier déclaré part du palier sans effet', undefined, [NATURELLE], AN, 'elevee'],
-    ['une ligne naturelle, vingt ans : le dernier palier', 'normale', [NATURELLE], 20 * AN, 'corrompue'],
+    ['une ligne naturelle, vingt ans : le plus haut palier qui ne corrompt pas', 'normale', [NATURELLE], 20 * AN, 'extreme'],
     ['une ligne artificielle va au Vortex', 'extreme', [ARTIFICIELLE], AN, 'elevee'],
     ['le Vortex n’évacue qu’une fois', 'extreme', [ARTIFICIELLE, { id: 'grand-vortex' }], AN, 'elevee'],
     ['les deux lignes s’annulent', 'normale', [NATURELLE, ARTIFICIELLE], 5 * AN, 'normale'],
@@ -572,7 +598,7 @@ describe('le palier de Saturation avance avec le temps (VDM 85 l.9, VDM 86 l.22,
     ['le Vortex ramène un lieu Extrême à Normale, sans plus', 'extreme', [ARTIFICIELLE], 20 * AN, 'normale'],
     ['un lieu déclaré Basse y reste', 'basse', [ARTIFICIELLE], 20 * AN, 'basse'],
     ['un lieu Basse monté, puis évacué, s’arrête à Normale', 'basse', [{ ...NATURELLE, jusquA: DEBUT + 2 * AN }, { ...ARTIFICIELLE, des: DEBUT + 2 * AN }], 20 * AN, 'normale'],
-    ['le dernier palier borne à chaque instant : vingt ans de ligne, puis un an de Vortex', 'normale', [{ ...NATURELLE, jusquA: DEBUT + 20 * AN }, { ...ARTIFICIELLE, des: DEBUT + 20 * AN }], 21 * AN, 'extreme'],
+    ['ce palier borne à chaque instant : vingt ans de ligne, puis un an de Vortex', 'normale', [{ ...NATURELLE, jusquA: DEBUT + 20 * AN }, { ...ARTIFICIELLE, des: DEBUT + 20 * AN }], 21 * AN, 'elevee'],
     ['une faille du Warp seule', 'normale', [FAILLE], MOIS, 'elevee'],
     ['un portail magique seul', 'normale', [PORTAIL], MOIS, 'elevee'],
     ['une faille du Warp près d’une pierre gardienne', 'normale', [FAILLE, ATTRACTION], AN, 'normale'],

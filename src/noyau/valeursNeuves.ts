@@ -225,6 +225,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'confisquer': return { op: 'confisquer' };
     case 'ecouler': return { op: 'ecouler', pct: 50 };
     case 'dette': return { op: 'dette', montant: 240 };
+    case 'refuserLePret': return { op: 'refuserLePret', refus: 'interet' };
     case 'identiteDEmprunt': return { op: 'identiteDEmprunt', pourLaProchaineAventure: 'pendant' };
     case 'delit': return { op: 'delit', gravite: 'mineur' };
     case 'delitSolde': return { op: 'delitSolde', issue: 'acquitte' };
@@ -275,6 +276,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     // l'op — et le Trait `protection` déclare son Indice sans valeur (`traits.json`, `indice.label`).
     // Aucune zone : elle vient de la ligne « Cible » du sort (ZdE), pas de l'op.
     case 'domeWard': return { op: 'domeWard', trait: { id: '', value: 1 } };
+    case 'inattaquable': return { op: 'inattaquable', groupes: [''] };
     case 'attackWardFM': return { op: 'attackWardFM', difficulty: 'accessible' };
     case 'plafondDActivites': return { op: 'plafondDActivites', n: 1 };
     case 'remiseEnPx': return { op: 'remiseEnPx', pct: 50, spells: true };

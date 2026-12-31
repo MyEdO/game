@@ -1,0 +1,13 @@
+{
+  "model": "decor--etagere-d-accastillage.glb",
+  "model_sha256": "d386b714c11a3af9427132292f80cdbeae1a5e38c602a90382b4ea8bdd20a73b",
+  "importe_le": "2026-12-30",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

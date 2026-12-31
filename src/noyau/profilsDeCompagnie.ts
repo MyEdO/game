@@ -6,6 +6,7 @@
 import type { ActivityDef } from '../engine/activities';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
+import { etatDePolitique } from '../data/schemas/defs-scenes/formes-d-etat';
 import type { Sexe } from '../data/schemas/grammaire/valeurs/apparence';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDuJeu, Livre, LivreVide } from '../data/schemas/catalogue/composition';
@@ -18,6 +19,7 @@ import { especesQuiOffrent, newDraft } from './creation/brouillon';
 import { carriereSousLEdition } from '../data/schemas/catalogue/carrieresAleatoires';
 import type { IdDeProfil } from './designations';
 import type { WorldMap } from './worldMap';
+import type { Compagnie, Jeu } from './etat';
 import type { ButDeCampagne, RaisonDuRefus } from '../engine/journal';
 import { allureRefusee } from './tourDeCampagne/ordres';
 import type { SorteDePreparatif } from './preparatifs';
@@ -72,7 +74,7 @@ export interface ProfilDeCompagnie<out L extends Livre = LivreVide> {
   /** Les engins de siège avec lesquels la compagnie est posée ou levée (`poserUneCompagnie`, `noyau/tourDeCampagne/levees.ts`) ;
    *  absent : aucun. MyEdO/game#7632 */
   engins?: readonly IdDuJeu<'engin', L>[];
-  /** Les véhicules avec lesquels elle l'est aussi, où charger ses cargaisons ; absent : aucun. MyEdO/game#7625 */
+  /** Les véhicules et les navires avec lesquels elle l'est aussi, où charger ses cargaisons ; absent : aucun. MyEdO/game#7625 */
   vehicules?: readonly IdDuJeu<'vehicle', L>[];
   /** Les soldats que la compagnie mobilise en nombre à sa pose, de la garnison de son lieu (`mobiliserLaTroupe`,
    *  `noyau/garde.ts`), à côté de ses recrues ; absent : aucun. MyEdO/game#7672 */
@@ -94,6 +96,20 @@ export interface ProfilDeCompagnie<out L extends Livre = LivreVide> {
     buts: Partial<Record<Exclude<ButDeCampagne, 'replier'>, number>>; portee: number; heuresParJour?: number; seuilDeRepli?: number;
     preparation?: readonly SorteDePreparatif[]; postes?: readonly PosteDuProfil[]; reserve?: number; contratMin?: number; rapportMin?: number; conquetesDeGuerre?: true;
   };
+}
+
+/** Ce que pèse chaque but d'un profil. */
+export type ButsDuProfil = NonNullable<ProfilDeCompagnie['ordres']>['buts'];
+
+/** Les buts de la compagnie `c` : ceux que la politique en cours de sa faction (`ReglageDuTour.politiques`) donne à son profil, sinon
+ *  ceux de ce profil ; `undefined` : elle n'en suit aucun. PUR. MyEdO/game#8011 */
+export function butsDe(s: Pick<Jeu, 'profilsDeCompagnie' | 'reglageDuTour' | 'etats' | 'campaignNarratif'>, c: Pick<Compagnie, 'pilotage' | 'faction'> | undefined): ButsDuProfil | undefined {
+  const profil = c?.pilotage?.profil;
+  const siens = profil === undefined ? undefined : s.profilsDeCompagnie[profil]?.ordres?.buts;
+  if (!siens || c?.faction === undefined) return siens;
+  const choix = s.reglageDuTour?.politiques?.[c.faction];
+  const etat = choix && etatDePolitique(s.campaignNarratif?.etats, c.faction);
+  return (etat && choix.find(({ valeur }) => valeur === s.etats[etat.id])?.buts?.[profil!]) ?? siens;
 }
 
 /** Les profils de compagnie que le jeu déclare, par id, sous la base et son livre `L`. */
@@ -142,7 +158,7 @@ export function refusDeLaRecrue(r: RecrueDuProfil<Livre>, cat: Catalogue, factio
 
 /** Ce qui refuse les ordres `o` d'un profil : une portée non finie ou non positive, un seuil de repli hors de [0, 1], une
  *  réserve négative ou non entière, un contrat minimal non fini ou non positif, un rapport de forces minimal hors de
- *  [0, 1], un poids du but `replier`, un poids de but négatif ou non fini ; `null` s'ils sont admis. MyEdO/game#5956, MyEdO/game#5959 */
+ *  [0, 1], ou ses buts (`refusDesButs`) ; `null` s'ils sont admis. MyEdO/game#5956, MyEdO/game#5959 */
 function refusDesOrdres(o: NonNullable<ProfilDeCompagnie<Livre>['ordres']>): RaisonDuRefus | null {
   if (!Number.isFinite(o.portee) || o.portee <= 0) return { motif: 'ordresPortee', portee: o.portee };
   const seuil = o.seuilDeRepli;
@@ -150,8 +166,13 @@ function refusDesOrdres(o: NonNullable<ProfilDeCompagnie<Livre>['ordres']>): Rai
   if (o.reserve !== undefined && !(Number.isInteger(o.reserve) && o.reserve >= 0)) return { motif: 'ordresReserve', reserve: o.reserve };
   if (o.rapportMin !== undefined && !(o.rapportMin >= 0 && o.rapportMin <= 1)) return { motif: 'ordresRapportMin', rapport: o.rapportMin };
   if (o.contratMin !== undefined && !(Number.isFinite(o.contratMin) && o.contratMin > 0)) return { motif: 'ordresContratMin', montant: o.contratMin };
-  if ('replier' in o.buts) return { motif: 'ordresPesentReplier' };
-  const [but, poids] = Object.entries(o.buts).find(([, w]) => !Number.isFinite(w) || w! < 0) ?? [];
+  return refusDesButs(o.buts);
+}
+
+/** Ce qui refuse les buts `buts` : un poids du but `replier`, un poids négatif ou non fini ; `null` s'ils sont admis. PUR. MyEdO/game#5956 */
+export function refusDesButs(buts: ButsDuProfil): RaisonDuRefus | null {
+  if ('replier' in buts) return { motif: 'ordresPesentReplier' };
+  const [but, poids] = Object.entries(buts).find(([, w]) => !Number.isFinite(w) || w! < 0) ?? [];
   return but === undefined ? null : { motif: 'ordresPoids', but, poids: poids! };
 }
 

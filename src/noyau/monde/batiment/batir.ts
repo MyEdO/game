@@ -7,11 +7,12 @@ import {
   carreDeLEcart,
 } from '../../../geometry/contour';
 import { hash32, seedStream } from '../../../lib/hash';
-import { patine, type AtelierDeBati, type PointDeBati, type UsureDuBati, type UvDeBati } from '../bati/atelier';
+import { enPierre, patine, type AtelierDeBati, type PointDeBati, type UsureDuBati, type UvDeBati } from '../bati/atelier';
 import { battantDePorte } from '../bati/charniere';
 import { CHENE, MAIN_COURANTE, NOYAU } from '../bati/escalierEnBois';
 import { escaliersEnRuine } from '../bati/escaliersEnRuine';
 import type { Delabrement } from '../bati/fenetresEnRuine';
+import { friseDuDedans } from '../bati/pierreNaine';
 import { panEnRuine, plancherEnRuine, soliver } from '../bati/plafondsEnRuine';
 import type { PorteDuBati } from '../bati/portesDuBati';
 import { RAYON_DE_L_OEIL_M } from '../relief';
@@ -25,6 +26,7 @@ import {
   dansUn,
   entrePoints,
   HAUTEUR_DE_GARDE_CORPS_M,
+  HAUTEUR_DE_TETE_M,
   tremiesDe,
   type Paroi,
   type PlanDuBatiment,
@@ -35,15 +37,22 @@ import {
 /** Le parement d'un mur du dedans : sa matière du volume et sa teinte. */
 export const PAREMENTS: Readonly<Record<PlanDuBatiment['matiere'], { mat: string; teinte: number }>> = {
   mortar: { mat: 'torchis', teinte: 0xe7d5b9 }, worn: { mat: 'worn', teinte: 0xa87f58 }, planchesClaires: { mat: 'planche', teinte: 0xf2d6a0 }, stone: { mat: 'stone', teinte: 0xb9afa1 },
-  ashlar: { mat: 'ashlar', teinte: 0xaeb3b8 }, platre: { mat: 'platre', teinte: 0xeadfc8 }, lambris: { mat: 'platre', teinte: 0xe3d6ba },
+  ashlar: { mat: 'ashlar', teinte: 0xaeb3b8 }, pierreNaine: { mat: 'pierreNaine', teinte: 0x565b61 }, platre: { mat: 'platre', teinte: 0xeadfc8 }, lambris: { mat: 'platre', teinte: 0xe3d6ba },
 };
 /** Le lambris d'un mur : sa hauteur, le pas de ses montants (m) et ses teintes de chêne. */
 export const LAMBRIS = { hauteurM: 1.02, pasM: 0.62, montantM: 0.08, panneau: 0x7d5534, cadre: 0x64432a } as const;
 /** Le revêtement d'un sol : sa matière, sa teinte, et les mètres que couvre une fois la matière sur chaque axe. */
 interface Revetement { mat: string; teinte: number; pas: readonly [number, number] }
 const PLANCHER_DE_BOIS: Revetement = { mat: 'worn', teinte: 0xb28b62, pas: [2.8, 2.8] };
-/** Des pierres d’appareil posées à plat, en larges dalles. */
-export const SOL_DE_PIERRE: Revetement = { mat: 'ashlar', teinte: 0xddd4c2, pas: [3.2, 3.2] };
+/** De grandes dalles usées, de tailles mêlées. */
+const SOL_DE_PIERRE: Revetement = { mat: 'dallage', teinte: 0xa39a88, pas: [3.4, 3.4] };
+/** Les dalles sombres d'un ouvrage des Nains, lavées à grande eau. */
+const SOL_DES_NAINS: Revetement = { mat: 'dalleMouillee', teinte: 0x5c5d5e, pas: [2.6, 2.6] };
+/** Le plafond de pierre d'un ouvrage des Nains. */
+const PLAFOND_DES_NAINS: Revetement = { mat: 'pierreNaine', teinte: 0x3d4146, pas: [3.6, 3.6] };
+/** Ce qu'on foule et ce qu'on voit au-dessus de sa tête d'un plancher de `matiere`, au `niveau` donné ; le bois à défaut. */
+export const revetementsDuPlancher = ({ matiere, dallage }: Pick<PlanDuBatiment, 'matiere' | 'dallage'>, niveau: number): { dessus?: Revetement; dessous?: Revetement } =>
+  matiere === 'pierreNaine' ? { dessus: SOL_DES_NAINS, dessous: PLAFOND_DES_NAINS } : matiere === 'stone' || (dallage && !niveau) ? { dessus: SOL_DE_PIERRE } : {};
 /** Les dalles d'une cave, noircies d'humidité. */
 const SOL_DE_CAVE: Revetement = { ...SOL_DE_PIERRE, teinte: 0x857c70 };
 const ECART_DES_BALUSTRES_M = 0.24;
@@ -59,6 +68,8 @@ const SANS_RAMPE_M = 0.8;
 /** De combien (m) le plafond d'un étage passe sous le plancher qui le couvre. */
 export const SOUS_FACE_M = 0.05;
 const FER = 0x443d37;
+/** Un arc de pierre : sa flèche par mètre de demi-portée, la largeur de ses piédroits, la hauteur de ses impostes et de ses claveaux, et leur saillie (m). */
+const ARC_DE_PIERRE = { fleche: 0.42, piedroitM: 0.3, imposteM: 0.16, claveauM: 0.26, saillieM: 0.035 } as const;
 
 /** Le plancher `contour` à la cote `y`, moins ses `trous` ; le même fil pour toute la pièce. */
 export function plancherPerce(a: AtelierDeBati, contour: readonly Point[], y: number, trous: readonly Point[][], { mat, teinte, pas }: Revetement = PLANCHER_DE_BOIS) {
@@ -79,13 +90,49 @@ function selon(a: AtelierDeBati, p: Point, q: Point) {
   return Math.hypot(q.x - p.x, q.y - p.y);
 }
 
+/** La baie sans vantail d'un mur de pierre, de `g` à `d` et de la cote `bas` à `haut` : un arc surbaissé à claveaux sur ses deux piédroits de `piedroitM` de large. */
+function arcDePierre(a: AtelierDeBati, [g, d, bas, haut]: readonly [number, number, number, number], ep: number, piedroitM: number, mat: string, teinte: number) {
+  const { fleche, imposteM, claveauM, saillieM } = ARC_DE_PIERRE, r = (d - g) / 2, f = Math.min(fleche * r, haut - bas - HAUTEUR_DE_TETE_M), naissance = haut - f, clair = patine(teinte, 1.1);
+  for (const [u, s] of [[g, -1], [d, 1]]) {
+    const n = Math.max(2, Math.round((naissance - bas) / 0.42)), h = (naissance - bas) / n;
+    for (let i = 0; i < n; i++) a.box(u + s * (piedroitM / 2 - 0.02), bas + (i + 0.5) * h, 0, piedroitM - (i % 2) * 0.03, h - 0.012, ep + 2 * saillieM - (i % 2) * 0.02, 'ashlar', patine(clair, 0.95 + 0.05 * (i % 3)));
+    for (const [y, l] of [[naissance - imposteM / 2, imposteM], [bas + 0.09, 0.18]]) a.box(u + s * (piedroitM / 2 - 0.02), y, 0, piedroitM + 0.08, l, ep + 2 * saillieM + 0.08, 'ashlar', clair);
+  }
+  const claveaux = 2 * Math.max(3, Math.round(r / 0.3)) + 1, au = (t: number): readonly [number, number] => [g + (d - g) * t, naissance + f * Math.sqrt(1 - (2 * t - 1) ** 2)];
+  for (let i = 0; i < claveaux; i++) {
+    const [x, y] = au(i / claveaux), [X, Y] = au((i + 1) / claveaux), cle = i === (claveaux - 1) / 2, e = claveauM + (cle ? 0.08 : 0), l = Math.hypot(X - x, Y - y), nx = -(Y - y) / l * e / 2, ny = (X - x) / l * e / 2;
+    a.rod([x + nx, y + ny, 0], [X + nx, Y + ny, 0], e, ep + 2 * saillieM + (cle ? 0.06 : 0), patine(clair, 0.94 + 0.04 * (i % 3)), 'ashlar');
+    for (const s of [-1, 1]) {
+      const pts: PointDeBati[] = [[x, y, s * ep / 2], [X, Y, s * ep / 2], [X, haut + 0.01, s * ep / 2], [x, haut + 0.01, s * ep / 2]];
+      a.face(mat, teinte, s > 0 ? pts : pts.reverse(), (X - x) / 1.5, (haut - y) / 1.5);
+    }
+  }
+}
+
+/** Les planches clouées d'un mur, à plat l'une sur l'autre : leur largeur, le jour qui les sépare, la longueur d'un aplomb à l'autre (m). */
+const BARDEAU = { hauteurM: 0.21, jourM: 0.008, longM: 2.3 } as const;
+/** Couvre de planches le mur de `debut` à `fin` et de la cote `bas` à `haut` : chacune à `poser`, d'où, jusqu'où, et sa teinte. */
+export function planchesDuMur([debut, fin, bas, haut]: readonly [number, number, number, number], teinte: number, graine: number, poser: (de: readonly [number, number], a: readonly [number, number], teinte: number, rang: number) => void) {
+  const n = Math.max(1, Math.round((haut - bas) / BARDEAU.hauteurM)), h = (haut - bas) / n, { jourM, longM } = BARDEAU, de = seedStream(hash32('planches du mur', graine));
+  for (let i = 0; i < n; i++) for (let u = debut, l = longM * (0.35 + 0.65 * de()); u < fin - 1e-3; l = longM * (0.8 + 0.4 * de())) {
+    const v = fin - u - l < 0.4 ? fin : u + l;
+    poser([u, bas + i * h], [v - (v < fin ? jourM / 2 : 0), bas + (i + 1) * h - jourM], patine(teinte, 0.8 + 0.32 * de()), i);
+    u = v;
+  }
+}
+/** Ce que l'image d'une planche couvre (m). */
+export const PLANCHE_IMAGEE_M = 1.7;
+
 /** Une cloison entre deux poteaux, qui ferment ses angles. */
 function cloison(a: AtelierDeBati, { a: p, b: q, epaisseur: ep, bas, haut: plafond, baies, matiere = 'mortar' }: Paroi, delabrement?: Delabrement) {
-  const l = selon(a, p, q), haut = plafond - JOUR_DE_TETE_M, { mat, teinte } = PAREMENTS[matiere], pierre = matiere === 'stone' || matiere === 'ashlar', bois = 'oak', brun = 0x6b4a30;
+  const l = selon(a, p, q), haut = plafond - JOUR_DE_TETE_M, { mat, teinte } = PAREMENTS[matiere], pierre = enPierre(matiere), bois = 'oak', brun = 0x6b4a30;
   const pan = (debut: number, fin: number, sol: number, tete: number) => {
     if (fin - debut <= 0.01 || tete - sol <= 0.01) return;
     if (delabrement && !pierre) panEnRuine(a, delabrement, graineDe(p, bas), [debut, fin, sol, tete], ep, mat, teinte);
-    else a.box((debut + fin) / 2, (sol + tete) / 2, 0, fin - debut, tete - sol, ep, mat, teinte);
+    else if (mat === 'worn') {
+      a.box((debut + fin) / 2, (sol + tete) / 2, 0, fin - debut, tete - sol, ep * 0.6, mat, patine(teinte, 0.35));
+      planchesDuMur([debut, fin, sol, tete], teinte, graineDe(p, sol), ([u, v], [U, V], ton, i) => a.box((u + U) / 2, (v + V) / 2, 0, U - u, V - v, ep - (i % 2) * 0.01, mat, ton, PLANCHE_IMAGEE_M));
+    } else a.box((debut + fin) / 2, (sol + tete) / 2, 0, fin - debut, tete - sol, ep, mat, teinte);
   };
   const lisse = (debut: number, fin: number, y: number, h: number) => {
     if (fin - debut > 0.01) a.box((debut + fin) / 2, y, 0, fin - debut, h, ep + 0.024, bois, brun);
@@ -108,7 +155,7 @@ function cloison(a: AtelierDeBati, { a: p, b: q, epaisseur: ep, bas, haut: plafo
   };
   const percees = [...baies].sort((m, n) => m.debut - n.debut);
   let debut = 0;
-  for (const { debut: g, fin: d, bas: seuil, haut: linteau, derobee } of percees) {
+  for (const { debut: g, fin: d, bas: seuil, haut: linteau, derobee, battant, travee } of percees) {
     pan(debut, g, bas, haut);
     lambrisser(debut, g - 0.09);
     if (!derobee) colombage(debut, g - 0.09);
@@ -119,6 +166,7 @@ function cloison(a: AtelierDeBati, { a: p, b: q, epaisseur: ep, bas, haut: plafo
     debut = d;
     // Une porte dérobée n'a pas d'huisserie : rien ne la dit dans son mur.
     if (derobee) continue;
+    if (pierre && !battant) { arcDePierre(a, [g, d, bas + seuil, bas + linteau], ep, travee ? Math.min(ARC_DE_PIERRE.piedroitM, ep / 2 + 0.015) : ARC_DE_PIERRE.piedroitM, mat, teinte); continue; }
     for (const u of [g - 0.045, d + 0.045]) a.box(u, bas + linteau / 2, 0, 0.09, linteau, ep + 0.03, bois, brun);
     a.box((g + d) / 2, bas + linteau + 0.05, 0, d - g + 0.18, 0.1, ep + 0.03, bois, brun);
   }
@@ -127,6 +175,7 @@ function cloison(a: AtelierDeBati, { a: p, b: q, epaisseur: ep, bas, haut: plafo
   colombage(debut ? debut + 0.09 : 0, l);
   const poteau = pierre ? { cote: ep, mat, teinte } : { cote: ep + 0.036, mat: bois, teinte: brun };
   for (const u of [0, l]) a.box(u, (bas + haut) / 2, 0, poteau.cote, haut - bas, poteau.cote, poteau.mat, poteau.teinte);
+  if (matiere === 'pierreNaine') for (const s of [-1, 1]) friseDuDedans(a, [0, l], haut, s * ep / 2, s, teinte);
   if (pierre) return;
   lisse(debut ? debut + 0.09 : 0, l, bas + 0.07, 0.14);
   lisse(0, l, haut - 0.08, 0.16);
@@ -184,19 +233,39 @@ const longeUnMur = (murs: readonly Paroi[], p: Point, y: number) =>
 /** La graine des ouvrages d'une volée ou d'un garde-corps qui part de `p` à la cote `y`. */
 const graineDe = (p: Point, y: number) => hash32(Math.round(100 * p.x), Math.round(100 * p.y), Math.round(100 * y));
 
+/** L'épaisseur (m) de la voûte qui porte une volée de pierre sous laquelle on monte. */
+const VOUTE_M = 0.22;
+
+/** Un bloc du massif d'un escalier de pierre, de `x0` à `x1` et de `y0` à `y1` : ses joints suivent ceux du bloc voisin. */
+function blocDuMassif(a: AtelierDeBati, x0: number, x1: number, y0: number, y1: number, largeur: number) {
+  const r = largeur / 2, pan = (pts: PointDeBati[], uv: (p: PointDeBati) => UvDeBati) => a.face('stone', PAREMENTS.stone.teinte, pts, 1, 1, 0, 0, pts.map(uv), 'exacts');
+  a.sculpture(() => {
+    for (const s of [1, -1]) {
+      const [g, d] = s > 0 ? [x0, x1] : [x1, x0];
+      pan([[g, y0, s * r], [d, y0, s * r], [d, y1, s * r], [g, y1, s * r]], ([x, y]) => [s * x / 3, y / 3]);
+    }
+    for (const [x, s] of [[x1, 1], [x0, -1]]) pan([[x, y0, s * r], [x, y0, -s * r], [x, y1, -s * r], [x, y1, s * r]], ([, y, z]) => [-s * z / 3, y / 3]);
+    pan([[x0, y1, r], [x1, y1, r], [x1, y1, -r], [x0, y1, -r]], ([x, , z]) => [x / 3, z / 3]);
+  });
+}
+
 /** Marches, limons et rampes ; une rive longée d'un mur n'a pas de rampe. */
 function volee(a: AtelierDeBati, { troncons, largeur, pierre }: VoleeDuPlan, murs: readonly Paroi[], delabrement?: Delabrement) {
   const r = largeur / 2;
   // Quelques marches n'ont pas de rampe.
   const basse = troncons[troncons.length - 1].haut - troncons[0].bas < SANS_RAMPE_M, longe = (p: Point, y: number) => basse || longeUnMur(murs, p, y);
   const voisin = (p: Point) => troncons.filter((t) => carreDeLaDistanceAuSegment(p, t.a, t.b) < (r + 0.04) ** 2).length > 1;
-  for (const { a: p, b: q, bas, haut, marches } of troncons) {
+  for (const { a: p, b: q, bas, haut, marches, massif } of troncons) {
     const l = selon(a, p, q), u = { x: (q.x - p.x) / l, y: (q.y - p.y) / l };
     const auPlan = (x: number, z: number) => ({ x: p.x + u.x * x - u.y * z, y: p.y + u.y * x + u.x * z });
-    const ruine = !pierre && delabrement ? escaliersEnRuine(a, delabrement, graineDe(p, bas)) : undefined, garde = ruine?.rampe ?? ((...bouts: [Point, Point, number, number]) => rampe(a, ...bouts));
+    const ruine = !pierre && delabrement ? escaliersEnRuine(a, delabrement, graineDe(p, bas)) : undefined, garde = ruine?.rampe ?? ((...bouts: [Point, Point, number, number]) => (pierre ? rampeDeFer : rampe)(a, ...bouts));
     if (!marches) {
       if (ruine) ruine.palier(l, bas, largeur);
-      else {
+      else if (pierre) {
+        const dessous = massif ?? bas - VOUTE_M;
+        if (bas > dessous) blocDuMassif(a, 0, l, dessous, bas, largeur);
+        a.box(l / 2, bas - 0.06, 0, l, 0.12, largeur + 0.05, 'stone', PAREMENTS.stone.teinte);
+      } else {
         a.box(l / 2, bas - 0.035, 0, l, 0.07, largeur, 'oak', CHENE);
         a.box(l / 2, bas - 0.13, 0, l, 0.12, largeur - 0.06, 'oak', NOYAU);
       }
@@ -211,11 +280,13 @@ function volee(a: AtelierDeBati, { troncons, largeur, pierre }: VoleeDuPlan, mur
     const giron = l / marches, pas = (haut - bas) / marches, pente = (x: number) => bas + x * pas / giron;
     if (pierre) {
       for (let i = 0; i < marches; i++) {
-        const y = bas + (i + 1) * pas, ep = Math.min(y - bas, pas + 0.08);
-        a.box((i + 0.5) * giron, y - ep / 2, 0, giron, ep, largeur, 'stone', PAREMENTS.stone.teinte);
+        const y = bas + (i + 1) * pas, dessous = massif ?? Math.max(bas, y - pas - 0.08);
+        blocDuMassif(a, i * giron, (i + 1) * giron, dessous, y, largeur);
+        a.box((i + 0.5) * giron - 0.015, y - 0.025, 0, giron + 0.03, 0.05, largeur + 0.04, 'stone', PAREMENTS.stone.teinte);
       }
+      if (massif === undefined) a.rod([0, bas - 0.04, 0], [l, haut - pas - 0.04, 0], VOUTE_M, largeur - 0.02, PAREMENTS.stone.teinte, 'stone');
       for (const z of [-r + 0.05, r - 0.05]) {
-        a.rod([0, bas, z], [l, haut - pas, z], 0.19, 0.16, PAREMENTS.stone.teinte, 'stone');
+        if (massif === undefined) a.rod([0, bas, z], [l, haut - pas, z], 0.19, 0.16, PAREMENTS.stone.teinte, 'stone');
         if (!longe(auPlan(l / 2, z), pente(l / 2) + 1)) rampeDeFer(a, { x: 0, y: z }, { x: l, y: z }, bas, haut);
       }
       continue;
@@ -265,7 +336,7 @@ function poteauxDesPaliers(a: AtelierDeBati, { planchers, volees }: PlanDuBatime
   };
   for (const c of planchers) if (!c.emprise && !c.balcon && !c.releve && c.niveau > 0) porter(c.contour, c.sol, 0);
   const etages = planchers.filter((c) => c.emprise).map((c) => c.contour);
-  for (const { troncons, bas } of volees) for (const t of troncons) if (!t.marches && t.bas > bas) porter(t.contour, t.bas, dansUn(t.a, etages) ? bas : 0);
+  for (const { troncons, bas, pierre } of volees) for (const t of troncons) if (!pierre && !t.marches && t.bas > bas) porter(t.contour, t.bas, dansUn(t.a, etages) ? bas : 0);
   for (const { p, bas, haut } of poses.values()) {
     a.base(p.x, p.y);
     a.box(0, (bas + haut) / 2 - 0.05, 0, POTEAU_M, haut - bas - 0.1, POTEAU_M, 'oak', NOYAU);
@@ -289,13 +360,19 @@ function estrade(a: AtelierDeBati, { contour, niveau, sol, trous }: PlanDuBatime
   }
 }
 
+/** Les madriers qui bordent une fosse au ras de la rue, sous le garde-corps `p`. */
+function margelle(a: AtelierDeBati, { a: p, b: q }: Paroi) {
+  const l = selon(a, p, q), n = Math.max(1, Math.round(l / 2.4));
+  for (let k = 0; k < n; k++) a.box((l * (k + 0.5)) / n, 0, 0, l / n - 0.02, 0.12, 0.44, 'worn', 0x7d6a55);
+}
+
 /** Les ouvrages du dedans que les emprises ne portent pas, percés comme leur maison est délabrée : cloisons, garde-corps, volées, cave et plateformes du dehors. */
 export function batirLeDedans(a: AtelierDeBati, plan: PlanDuBatiment, emprise: string, delabrement?: Delabrement) {
   a.rattacher(emprise, null, 'habillage');
   const murs = plan.planchers.flatMap((c) => c.parois).filter((p) => p.nature !== 'gardeCorps');
   const volees = new Set(plan.volees.map((v) => v.passage));
   for (const c of plan.planchers) if (c.releve) estrade(a, c, c.sol - c.pieces[0].releveM!, delabrement);
-  for (const { niveau, sol, plafond, contour, trous, parois, emprise: portee, balcon, bois, voute: voutee } of plan.planchers.filter((c) => !c.releve)) {
+  for (const { niveau, sol, plafond, contour, trous, parois, emprise: portee, balcon, bois, voute: voutee, aCiel } of plan.planchers.filter((c) => !c.releve)) {
     // Les ajouts de l'emprise gardent son balcon, sauf où une volée y monte.
     if (balcon) {
       if (!bois && parois.some((p) => p.baies.some((o) => volees.has(o.passage)))) for (const p of parois) gardeCorps(a, p, rampeDeFer);
@@ -309,7 +386,11 @@ export function batirLeDedans(a: AtelierDeBati, plan: PlanDuBatiment, emprise: s
     if (niveau < 0) {
       const percent = plan.planchers.filter((c) => c.niveau === 0).flatMap((c) => c.trous), autour = plan.planchers.filter((c) => c.niveau < 0).flatMap((c) => c.parois);
       plancherPerce(a, contour, sol, [], SOL_DE_CAVE);
-      if (voutee) voute(a, { contour, sol, plafond }, autour, percent, PAREMENTS.stone.teinte);
+      if (aCiel) {
+        for (const p of parois) if (p.nature === 'gardeCorps') margelle(a, p);
+        revetirLaCave(a, { contour, sol, plafond }, autour, plafond, PAREMENTS.stone.teinte);
+      }
+      else if (voutee) voute(a, { contour, sol, plafond }, autour, percent, PAREMENTS.stone.teinte);
       else {
         if (delabrement) plancherEnRuine(a, contour, plafond - 0.14 + SOUS_FACE_M, SOUS_FACE_M, percent, [], graineDe(contour[0], sol), true);
         else {
@@ -367,12 +448,12 @@ export function pendreLesPortesDuRez(plan: PlanDuBatiment, portes: readonly Port
 }
 
 /** Les portes que le plan pose hors des façades du rez, seuil au milieu du mur, double entre deux maisons mitoyennes. Une porte sur le dehors s'ouvre vers le dedans, une porte
- *  entre deux pièces dans celle qui a le moins de passages, la chambre et pas le couloir, et une porte dérobée hors de la pièce qui ne la voit pas. */
+ *  entre deux pièces dans celle qui a le moins de passages et de bords ouverts, la chambre et pas le couloir, et une porte dérobée hors de la pièce qui ne la voit pas. */
 export function portesDuDedans(plan: PlanDuBatiment, emprise: string, usure?: UsureDuBati): PorteDuBati[] {
   const vues = new Set<string>();
   return [...new Set(plan.planchers.map((c) => c.niveau))].flatMap((niveau) => {
     const baies = baiesDuNiveau(plan, niveau);
-    const passages = (piece?: PlanDuBatiment['planchers'][number]['pieces'][number]) => piece ? new Set(baies.filter((v) => v.pieces.includes(piece)).map((v) => v.o.passage)).size : Infinity;
+    const passages = (piece?: PlanDuBatiment['planchers'][number]['pieces'][number]) => piece ? new Set(baies.filter((v) => v.pieces.includes(piece)).map((v) => v.o.passage)).size + plan.sansMur.filter((entre) => entre.includes(piece.id)).length : Infinity;
     return baies.flatMap(({ o, nature, contour, x, z, n, cotes, pieces: [devant, derriere] }): PorteDuBati[] => {
       if (!o.battant || !o.passage.startsWith(`${plan.id}|`) || vues.has(o.passage)) return [];
       vues.add(o.passage);

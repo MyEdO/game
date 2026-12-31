@@ -103,6 +103,7 @@ import { refKey } from '../engine/careerSlots';
 import { traitLisible } from '../engine/traits/dispatch';
 import type { Money } from '../engine/money';
 import { bourseOf } from '../engine/bourse';
+import { interetDuPret, pretDe } from '../engine/dettes';
 import { sortDesigne } from '../engine/grimoire';
 import {
   charAbr,
@@ -124,6 +125,9 @@ import { cibleDuCodex, type CibleDuCompendium } from './codex/registry';
 import { armesDuCombattant } from './equipementDessine';
 import type { NomDeDonnee, PlayerText } from '../i18n/playerText';
 import { enTete, t } from '../i18n';
+import { attaquesDesPAReserves, type ArmeMitigee } from '../engine/armourBypass';
+import { libelleDeValeur } from '../data/schemas/grammaire/meta';
+import { matiereDObjetSchema } from '../data/schemas/grammaire/valeurs/armure';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { cleDeLaCible } from '../engine/cibleDesignee';
 
@@ -153,8 +157,15 @@ export interface TalentDeLaFiche extends Renvoyable, RefDesignee { fois: number;
 export interface ArmeDeLaFiche extends Renvoyable { uid: string | null; valeur: number; teste: TestDesigne; caracteristique: CharKey; avances: number; modificateurs: ModificateurDeLaFiche[]; profil: ProfilDArme; qualites: Renvoyable[]; icone: string; munitionManquante: NomDeDonnee | null }
 
 /** Les Points d'Armure effectifs d'une localisation qui en porte (`effectiveArmourAt`) : la localisation, son id et son
- *  nom à la forme du corps (`locationLabel`), et ses PA. */
-export interface ArmureDeLaFiche { localisation: { id: HitLocation; nom: PlayerText }; pa: number }
+ *  nom à la forme du corps (`locationLabel`), ses PA contre toute attaque, et ceux qui en diffèrent contre les attaques où un effet
+ *  en réserve (`attaquesDesPAReserves`). LDB 48 l.134 ; #6157 */
+export interface ArmureDeLaFiche { localisation: { id: HitLocation; nom: PlayerText }; pa: number; contre: { attaque: ArmeMitigee; pa: number }[] }
+
+/** Les PA de `a` tels que le joueur les lit : ceux contre toute attaque, puis ceux contre les attaques où ils diffèrent. */
+export const paDeLaFiche = ({ pa, contre }: Pick<ArmureDeLaFiche, 'pa' | 'contre'>): string => (contre.length ? t('ecran.fiche.pa.contre', {
+  pa,
+  contre: contre.map(({ attaque: { type, matiere }, pa: n }) => `${n} ${t(`ecran.fiche.pa.contre.${type ?? 'arme'}`)}${matiere ? t('ecran.fiche.pa.contre.matiere', { matiere: libelleDeValeur(matiereDObjetSchema, matiere) }) : ''}`).join(', '),
+}) : String(pa));
 
 /** Une entrée nommée du profil (un Trait posé, une Mutation, un sort ou une prière connus) : son nom tel que le joueur
  *  le lit, sa description sous les règles actives, `null` sans description. */
@@ -265,6 +276,8 @@ export interface FicheDuPorteur {
   jauges: { id: string; libelle: string; score: number; palier: string | null; effets: readonly OpPassive[] }[];
   /** Sa bourse (`bourseOf`). */
   bourse: Money;
+  /** Le prêt qu'il doit (`pretDe`), en sous de cuivre, `interet` à la prochaine échéance ; `null` : aucun. ADE3 07 l.13-29 */
+  pret: { montant: number; interet: number; creancier: string; impayes: number } | null;
   mouvement: number;
   /** Son Mouvement avant sa charge et ses États (`mouvementSansCharge`), et ce que sa charge en ôte (`chargeSurLeMouvement`). */
   mouvementSansCharge: number;
@@ -580,6 +593,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
   const source = sourceDuProfil(c, cat);
   const creature = c.porteurDeFiche?.ref === undefined ? undefined : entreeDe('creatures', c.porteurDeFiche.ref, cat);
   const espece = entreeDe('species', c.species, cat);
+  const pret = pretDe(c);
   return {
     ...enTeteDuCombattant(c, nomDe(c), cat),
     gardes: gardesDesCommandements(c).map(({ dieu, flow, effet }) => {
@@ -597,6 +611,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
     }),
     reserves: { progression: c.progression, fate: c.fate, fortune: c.fortune, resilience: c.resilience, resolve: c.resolve, fortuneDeBase: c.fortuneDeBase },
     bourse: bourseOf(c),
+    pret: pret ? { montant: pret.montant, interet: interetDuPret(pret), creancier: pret.creancier, impayes: pret.impayes } : null,
     mouvement: effectiveMovement(c, cat),
     mouvementSansCharge: mouvementSansCharge(c, cat),
     chargeSurLeMouvement: chargeSurLeMouvement(c, cat),
@@ -615,7 +630,8 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
     ...(isVehicle(c) || isEngin(c) ? { pieces: piecesDeLaCoque(c, cat) } : {}),
     armure: LOCALISATIONS_DE_COUP.flatMap((l) => {
       const pa = effectiveArmourAt(c, l, cat);
-      return pa > 0 ? [{ localisation: { id: l, nom: locationLabel(l, c.bodyShape) }, pa }] : [];
+      const contre = attaquesDesPAReserves(c).map((attaque) => ({ attaque, pa: effectiveArmourAt(c, l, cat, attaque) })).filter((x) => x.pa !== pa);
+      return pa > 0 || contre.length ? [{ localisation: { id: l, nom: locationLabel(l, c.bodyShape) }, pa, contre }] : [];
     }),
     traits: [
       ...(c.traits ?? []).map((tp) => ({ ...instance('traits', tp.id, traitLisible(tp, nom, cat), cat), desc: entreeDe('traits', tp.id, cat)?.desc ?? null })),

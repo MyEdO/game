@@ -6,6 +6,8 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { runSeaDay } from './voyageEnMer/journee';
 import { heurterLePeril, entrerDansLeTourbillon } from './voyageEnMer/perils';
 import { buildOverspeedSteps } from './voyageEnMer/allure';
+import { rangeeDeVoyage } from '../engine/travelTables';
+import { rangeesDeVoyage } from '../engine/travelTables.testkit';
 import { modificateurDeDifficulte } from '../engine/types';
 import { effectiveChar } from '../engine/characteristics';
 import { emptyScene } from './monde/scene';
@@ -19,7 +21,6 @@ import { runFlow } from './effets/effets';
 import { jouerFlowEntier } from './effets/marche';
 import { duskMinute, minutesUntilNext } from '../engine/clock';
 import { entreeDeJalon } from '../engine/journal';
-import { seaBoardEventById } from '../engine/seaVoyage';
 import { findSeaHazard, penaliteDEmpetrement, type SeaHazardDef } from '../engine/seaPerils';
 import { nomDe } from '../engine/nom';
 import { hullShipSize, shipSizeOfLength } from '../engine/coque';
@@ -189,11 +190,11 @@ describe('Périls en mer — collision routée par la DONNÉE (#444, MDG 67 l.11
   /** La Collision soudaine heurte le péril `id` (op `perilDeMer`). */
   function forceHazard(id: string): void {
     const consequence = { kind: 'effet', effet: { type: 'ops', on: 'navire', ops: [{ op: 'perilDeMer', collision: { id } }] } };
-    poserLesEvenementsDeBord(get().catalogue['sea-events.json'].boardEvents.entries.map((e) => (e.id === 'collision-soudaine' ? { ...e, consequence } : e)));
+    poserLesEvenementsDeBord(rangeesDeVoyage('bord', get().catalogue).map((e) => (e.id === 'collision-soudaine' ? { ...e, consequence } : e)));
   }
 
   it('la Collision soudaine heurte un Rocher (MDG 79 l.71 « se heurte à un rocher »)', () => {
-    expect(seaBoardEventById('collision-soudaine', get().catalogue)?.consequence).toEqual({ kind: 'effet', effet: { type: 'ops', on: 'navire', ops: [{ op: 'perilDeMer', collision: { id: 'rocher' } }] } });
+    expect(rangeeDeVoyage('bord', 'collision-soudaine', get().catalogue)?.consequence).toEqual({ kind: 'effet', effet: { type: 'ops', on: 'navire', ops: [{ op: 'perilDeMer', collision: { id: 'rocher' } }] } });
   });
 
   /** Les Blessures que la coque a perdues sous le péril `libelle`, telles que le journal les dit. */

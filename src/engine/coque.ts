@@ -46,8 +46,15 @@ export type ProcedureDeVoie = EntreeDuDataset<'voiesDeDeplacement'>['procedure']
 export const procedureDeLaVoie = (voie: string | undefined, cat: Catalogue = catalogueDuProcessus()): ProcedureDeVoie =>
   entreeDe('voiesDeDeplacement', voie, cat)?.procedure ?? 'route';
 
-/** Le véhicule ou le mode de trajet `vehiculeId` va-t-il sur l'eau ? */
-export const vaSurLEau = (vehiculeId: string | undefined, cat: Catalogue): boolean => ['fleuve', 'mer'].includes(procedureDeLaVoie(premiereVoie(vehiculeId, cat), cat));
+/** Le véhicule `vehiculeId` va-t-il, par l'une de ses voies, là où se joue `procedure` ? */
+export const vaParLaProcedure = (vehiculeId: string | undefined, procedure: ProcedureDeVoie, cat: Catalogue): boolean =>
+  !!entreeDe('vehicles', vehiculeId, cat)?.voies.some(({ voie }) => procedureDeLaVoie(voie.id, cat) === procedure);
+
+/** Le véhicule `vehiculeId` va-t-il sur un fleuve (`vaParLaProcedure`) ? */
+export const vaSurLeFleuve = (vehiculeId: string | undefined, cat: Catalogue): boolean => vaParLaProcedure(vehiculeId, 'fleuve', cat);
+
+/** Le véhicule `vehiculeId` va-t-il sur l'eau, fleuve ou mer (`vaParLaProcedure`) ? */
+export const vaSurLEau = (vehiculeId: string | undefined, cat: Catalogue): boolean => vaSurLeFleuve(vehiculeId, cat) || vaParLaProcedure(vehiculeId, 'mer', cat);
 
 /** Les mètres qu'un point de Mouvement avance en un Round de combat sur la voie `voie` ; sans voie, sur celle de la route.
  *  MDG 61 l.13 ; DPG 28 l.19 */

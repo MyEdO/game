@@ -6,7 +6,6 @@
  */
 import {
   CHAR_KEYS,
-  effectiveArmourAt,
   effectiveChar,
   effectiveMovement,
   effectiveTalents,
@@ -17,14 +16,12 @@ import {
   entiteConnue,
   porteurParId,
   CLIC_DU_CHAMP,
-  LOCALISATIONS_DE_COUP,
   ACTIONS,
   cleDuGeste,
   lieuDuGroupe,
   trajetsDepuis,
   libelleDeDistance,
   CADENCES_AU_CHOIX,
-  DEFAULT_VOYAGE_ORDERS,
   cadenceAUnEffet,
   fenetreDesParticipants,
   fenetreDIncantation,
@@ -65,6 +62,7 @@ import {
   etatsPosesDuLieu,
   formatImperial,
   ficheDuPorteur,
+  paDeLaFiche,
   type PossessionDeLaFiche,
   libelleDeTalent,
   nomDIndividu,
@@ -78,7 +76,7 @@ import { parametresDuGeste } from '../../src/hote/gestes';
 import { libelleDuStupefiant } from '../../src/hote/desAuJournal';
 import { texteAuJournal, texteDuSujetDeRumeur, detailDeLEntree, verdictDuTirage } from '../../src/hote/journal';
 import { elementsDeLaFoi } from '../../src/hote/fiche';
-import { conduiteDuMode, libelleDuMode } from '../../src/hote/ecran/carte';
+import { libelleDuMode } from '../../src/hote/ecran/carte';
 import { detailDeLAccueil } from '../../src/hote/ecran/lieu';
 import { avecCout } from '../../src/hote/elements';
 import { libelleDAltitude } from '../../src/hote/etatsEnPuces';
@@ -585,7 +583,7 @@ function possessionEcrite(o: PossessionDeLaFiche): string {
 }
 
 /** La fiche d'un combattant (ou d'un héros hors combat) : ses champs de l'état, ses Caractéristiques et son
- *  Mouvement effectifs (`effectiveChar`, `effectiveMovement`), l'armure en PA par localisation (`effectiveArmourAt`). */
+ *  Mouvement effectifs (`effectiveChar`, `effectiveMovement`), l'armure en PA par localisation (`paDeLaFiche`). */
 export function rendreLaFiche(etat: EtatPourLaProjection, id: string): string[] | null {
   const c = porteurParId(etat, id);
   if (!c) return null;
@@ -598,7 +596,7 @@ export function rendreLaFiche(etat: EtatPourLaProjection, id: string): string[] 
     `PB ${c.wounds.current}/${c.wounds.max} · ${libelleDeLUnite('nom', undefined, uniteDElan(cat))} ${elanDe(c)} · Mvt ${effectiveMovement(c, cat)} · Destin ${c.fate ?? 0} · Fortune ${c.fortune ?? 0}${resilience === null ? '' : ` · Résilience ${resilience}`}${determination === null ? '' : ` · Détermination ${determination}`}`,
     `carac : ${ch}`,
     `armes : ${c.weapons.map((w) => w.label).join(' · ') || 'aucune'}`,
-    `armure (PA) : ${LOCALISATIONS_DE_COUP.map((loc) => `${loc} ${effectiveArmourAt(c, loc, cat)}`).join(' · ')}`,
+    `armure (PA) : ${(ficheDuPorteur(etat, id)?.armure ?? []).map((a) => `${a.localisation.id} ${paDeLaFiche(a)}`).join(' · ') || 'aucune'}`,
     `États : ${c.conditions.map((e) => etatEcrit(e.id, e.value)).join(', ') || 'aucun'}`,
     `compétences : ${c.skills.map((s) => s.id).join(', ') || 'aucune'}`,
     ...replier(`talents : ${effectiveTalents(c, cat).map((x) => libelleDeTalent({ id: x.talentId, spec: x.spec }, nomDIndividu(etat), cat)).join(', ') || 'aucun'}`),
@@ -623,7 +621,7 @@ function lignesDuChoix(libelle: string, { geste, refus, donne }: Pick<TrajetEnVu
 function lignesDuTrajet(trajet: TrajetEnVue, cat: Catalogue): string[] {
   return [
     `${trajet.route} · ${trajet.vers} (${trajet.destination}) · ${libelleDeDistance(trajet.distance)}`,
-    ...trajet.modes.flatMap((mode) => lignesDuChoix(`${[mode.mode.id, conduiteDuMode(mode)].filter(Boolean).join(' ')} · ${libelleDuMode(mode, cat)}`, mode)),
+    ...trajet.modes.flatMap((mode) => lignesDuChoix(`${mode.id} · ${libelleDuMode(mode, cat)}`, mode)),
     ...trajet.ordres.flatMap((o) => lignesDuChoix(`${o.ordre} · ${t(`ecran.carte.${o.ordre}`)}`, o)),
   ];
 }
@@ -668,7 +666,7 @@ export function rendreLaCarte(etat: EtatPourLaProjection, p: Projection, depuis?
       const trajets = trajetsDepuis(etat, etat.worldMap, ici);
       const depart = [...lignesDeLaTenue(etat, ici), ...lignesDesEtatsPoses(etat, ici), ...lignesDeLAccueil(etat, ici), `Trajets depuis ${ici.label} (${ici.id}) · devis et refus aux réglages par défaut`];
       if (cadenceAUnEffet(etat)) {
-        const cadences = CADENCES_AU_CHOIX.map((id) => `${t(`ecran.cadence.${id}`)} (${id}${id === DEFAULT_VOYAGE_ORDERS.cadence ? ', par défaut' : ''})`);
+        const cadences = CADENCES_AU_CHOIX.map((id) => `${t(`ecran.cadence.${id}`)} (${id}${id === etat.cadenceDeVoyage ? ', par défaut' : ''})`);
         depart.push(`Cadence de voyage (champ cadence du 3ᵉ argument) : ${cadences.join(' · ')}`);
       }
       const lignes = [...depart, ...(trajets.length ? trajets.flatMap((x) => lignesDuTrajet(x, catalogueDu(etat))) : ['aucun trajet']), ...tete, ...scene]

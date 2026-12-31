@@ -20,6 +20,7 @@ import { flowPorteUneOp, type TriggeredEffect } from '../engine/flowCore';
 import { echeancesFranchies, estPeriodeDHorloge } from '../engine/clock';
 import { TIME_COST } from '../engine/timeCost';
 import { catalogueDu } from '../engine/catalogueDu';
+import { surFichesFigees } from '../engine/fichesFigees';
 import { isVehicle } from '../engine/coque';
 import { flattenFlow, isEffectOp, walkFlow } from '../engine/flowCore';
 import { etatDeLaJauge, jaugesTenues, sureteDe, varier, type Jauge } from '../engine/jauges';
@@ -45,12 +46,11 @@ export interface ExpositionRetenue { cible: string; source: SourceDExposition; n
  *  `auFeuDuCamp`, son porteur est alors au feu d'un camp. VDM 61 l.22 */
 export interface EcheanceDHorloge { minute: number; porteur: string; cle: string; rang: number; auFeuDuCamp?: true }
 
-/** Les sources d'effets `onHorloge` de `h`, par clé propre à chaque instance : un effet actif se reconnaît à son id, à sa
+/** Les `sources` par clé propre à chaque instance : un effet actif se reconnaît à son id, à sa
  *  provenance, à son échéance et à son repère, deux instances d'une même clé à leur ordre. */
-function sourcesACadence({ campaignNarratif, catalogue }: Pick<ReturnType<Get>, 'campaignNarratif' | 'catalogue'>, h: Combatant): Map<string, TriggerSource> {
+function parInstance(sources: Iterable<TriggerSource>): Map<string, TriggerSource> {
   const parCle = new Map<string, TriggerSource>();
-  for (const s of effectSourcesOf(h, objetDuNarratif(campaignNarratif, catalogue), undefined, catalogue)) {
-    if (!s.effects.some((e) => e.trigger === 'onHorloge')) continue;
+  for (const s of sources) {
     let base = s.key;
     if (s.actif) {
       const { effectId, duration, cadenceDepuis } = s.actif;
@@ -63,6 +63,11 @@ function sourcesACadence({ campaignNarratif, catalogue }: Pick<ReturnType<Get>, 
   }
   return parCle;
 }
+
+/** Les sources d'effets `onHorloge` de `h`, par instance (`parInstance`). */
+const sourcesACadence = ({ campaignNarratif, catalogue }: Pick<ReturnType<Get>, 'campaignNarratif' | 'catalogue'>, h: Combatant): Map<string, TriggerSource> =>
+  parInstance(surFichesFigees([h], () => effectSourcesOf(h, objetDuNarratif(campaignNarratif, catalogue), undefined, catalogue))
+    .filter((s) => s.effects.some((e) => e.trigger === 'onHorloge')));
 
 /** La coque du trajet, celle qu'elle a mise à l'eau (`TravelPlan.aLEau`), et celle du navire de campagne qui porte des États ou tient une réserve (`VehicleData.reserve`), hors de la
  *  bataille où l'une se bat. */
@@ -103,21 +108,32 @@ function porteursDeLHorloge(get: Get): { h: Combatant; sources: Map<string, Trig
   ];
 }
 
+/** `h` est-il la coque du navire de campagne au mouillage, rebâtie à chaque lecture (`navireVise`) ? Elle ne garde aucun repère. */
+const rebatieALaLecture = ({ vessel, travelPlan, battle }: Jeu, h: Combatant): boolean =>
+  estLeNavireDeCampagne(h, vessel) && h !== travelPlan?.vehicle && !battle?.combatants.includes(h);
+
 /** Pose à l'heure courante le repère de chaque source en minutes jamais vue : un effet actif le porte
- *  (`ActiveEffect.cadenceDepuis`), une source du corps le tient dans `Combatant.cadences`, d'où sort celle qui a disparu. */
-export function releverLesCadences(get: Get): void {
-  const { gameTime } = get();
-  for (const { h, sources } of porteursDeLHorloge(get)) {
-    if (tempsSuspendu(h)) continue; // ADE3 47 l.57
+ *  (`ActiveEffect.cadenceDepuis`), une source du corps le tient dans `Combatant.cadences`, d'où sort celle qui a disparu. Rend les
+ *  porteurs relevés, chacun avec ses sources à leur clé d'après le relevé. */
+export function releverLesCadences(get: Get): ReturnType<typeof porteursDeLHorloge> {
+  const s = get();
+  const { gameTime } = s;
+  return porteursDeLHorloge(get).map((porteur) => {
+    const { h, sources } = porteur;
+    if (tempsSuspendu(h) || rebatieALaLecture(s, h)) return porteur; // ADE3 47 l.57
+    let pose = false;
     const cadences: Record<string, number> = {};
     for (const [cle, { actif, effects }] of sources) {
       if (!effects.some(({ tousLes }) => estPeriodeDHorloge(tousLes) && 'minutes' in tousLes)) continue;
-      if (actif) actif.cadenceDepuis ??= gameTime;
-      else cadences[cle] = h.cadences?.[cle] ?? gameTime;
+      if (actif) {
+        pose ||= actif.cadenceDepuis === undefined;
+        actif.cadenceDepuis ??= gameTime;
+      } else cadences[cle] = h.cadences?.[cle] ?? gameTime;
     }
     if (Object.keys(cadences).length) h.cadences = cadences;
     else delete h.cadences;
-  }
+    return pose ? { h, sources: parInstance(sources.values()) } : porteur;
+  });
 }
 
 /** L'effet `e` d'un objet expose-t-il son porteur à une Influence corruptrice, à une période en minutes ? Il en rend les minutes. PUR. */
@@ -139,7 +155,7 @@ function repereDeLaSource(h: Combatant, sources: ReadonlyMap<string, TriggerSour
 }
 
 /** Les échéances que `h` franchit en `minutes` depuis l'heure courante, dans l'ordre de ses `sources`. Une source du corps sans
- *  repère compte depuis l'origine du calendrier : celle d'une coque au mouillage, rebâtie à chaque lecture (`navireVise`). */
+ *  repère compte depuis l'origine du calendrier : celle d'une coque au mouillage (`rebatieALaLecture`). */
 function echeancesDuPorteur(get: Get, { h, sources }: ReturnType<typeof porteursDeLHorloge>[number], minutes: number): EcheanceDHorloge[] {
   const { gameTime, catalogue } = get();
   return [...sources].flatMap(([cle, { actif, effects }]) => effects.flatMap((e, rang) =>
@@ -151,8 +167,7 @@ function echeancesDuPorteur(get: Get, { h, sources }: ReturnType<typeof porteurs
 /** Les échéances que franchit un pas de `minutes` depuis l'heure courante, par date, puis dans l'ordre des porteurs et de
  *  leurs sources. Se lit avant que l'horloge avance. Les `campeurs` sont au feu de leur camp. */
 export function echeancesDuPas(get: Get, minutes: number, campeurs: readonly string[] = []): EcheanceDHorloge[] {
-  releverLesCadences(get);
-  return porteursDeLHorloge(get).filter(({ h }) => !h.dead && !attendSonDestin(get(), h)).flatMap((p) => echeancesDuPorteur(get, p, minutes).map((e): EcheanceDHorloge => (campeurs.includes(p.h.id) ? { ...e, auFeuDuCamp: true } : e))).sort((a, b) => a.minute - b.minute);
+  return releverLesCadences(get).filter(({ h }) => !h.dead && !attendSonDestin(get(), h)).flatMap((p) => echeancesDuPorteur(get, p, minutes).map((e): EcheanceDHorloge => (campeurs.includes(p.h.id) ? { ...e, auFeuDuCamp: true } : e))).sort((a, b) => a.minute - b.minute);
 }
 
 type JeuAuCatalogue = Jeu & Partial<CatalogueDeLaPartie>;
@@ -178,7 +193,7 @@ export const reserveEpuisee = (s: JeuAuCatalogue): boolean => coquesHorsBataille
  *  DPG 30 l.117 */
 export function pasDeLaReserve(get: Get, minutes: number): number {
   const s = get();
-  if (s.battle) return minutes;
+  if (s.battle || !coquesHorsBataille(s).some((c) => !c.dead && reserveSousHorloge(c, s))) return minutes;
   releverLesCadences(get);
   const cat = catalogueDu(s);
   let pas = minutes;

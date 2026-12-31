@@ -35,6 +35,7 @@ import type { Formula } from '../../../engine/ops/formules';
 import { DIFFICULTE_PAR_DEFAUT, libelleDeDifficulte, locationLabel, montantAffiche } from '../../../engine/types';
 import { bandeAuDe, deDeLaTableTiree, facesDuDe, fourchette } from '../../../engine/tables';
 import type { ArcanePhenomenon, ArcaneTable, PhenomenonTestMod } from '../../../data/arcanePhenomena';
+import { findArcanePhenomenonById } from '../../../data/schemas/catalogue/arcanePhenomena';
 import { libelleDeValeur } from '../../../data/schemas/grammaire/meta';
 import { file as fichierPhenomenes, phenomenonKindSchema, phenomenonTestSchema, saturationTierSchema } from '../../../data/schemas/defs/magie/arcane-phenomena';
 import { avecSigne } from '../../../lib/avecSigne';
@@ -226,16 +227,13 @@ const niModsSection = (mods: readonly CastingNumberMod[] | undefined, cat: Catal
   (mods?.length ? { title: tr('codex.fiche.modificateursDeNiveauDIncantation'), layout: 'list', rows: mods.map((m) => niModRow(m, cat)) } : null);
 
 /** Fait « Saturation environnementale » portée par un phénomène (`ArcanePhenomenon.saturation`). */
-function phenomenonSaturationFact(s: ArcanePhenomenon['saturation'], phenomena: readonly ArcanePhenomenon[]): CodexFact | null {
+function phenomenonSaturationFact(s: ArcanePhenomenon['saturation'], cat: Catalogue): CodexFact | null {
   if (!s) return null;
   const value = [
     s.levelsPerYear ? tr('codex.fiche.niveauAn', { levelsPerYear: avecSigne(s.levelsPerYear) }) : undefined,
     s.levelsPerMonth ? tr('codex.fiche.niveauMois', { levelsPerMonth: avecSigne(s.levelsPerMonth) }) : undefined,
     s.niveaux ? tr('codex.fiche.niveauX', { levels: avecSigne(s.niveaux) }) : undefined,
-    s.viaGrandVortex ? tr('codex.fiche.viaLeGrandVortex') : undefined,
-    s.blocksPropagation ? tr('codex.fiche.bloqueLaPropagation') : undefined,
-    s.preventsJonctionSaturee ? tr('codex.fiche.empecheLaJonctionSaturee') : undefined,
-    s.saufEnPresenceDe ? tr('codex.fiche.saufEnPresenceDe', { phenomenes: s.saufEnPresenceDe.map((x) => ('kind' in x ? libelleDeValeur(phenomenonKindSchema, x.kind) : phenomena.find((p) => p.id === x.id)?.label)).join(tr('codex.ou')) }) : undefined,
+    s.saufAvec ? tr('codex.fiche.saufAvec', { noms: s.saufAvec.map((id) => findArcanePhenomenonById(id, cat)?.label ?? id).join(', ') }) : undefined,
   ].filter(Boolean).join(' · ');
   return fact(tr('codex.fiche.saturationEnvironnementale'), value || null);
 }
@@ -310,7 +308,7 @@ export const CATEGORIES_MAGIE = {
         ...d.phenomena.map((p) => depuisEnveloppe(p, {
           group: tr('codex.fiche.phenomenesArcaniques'), sub: libelleDeValeur(phenomenonKindSchema, p.kind),
           meta: facts(
-            phenomenonSaturationFact(p.saturation, d.phenomena),
+            phenomenonSaturationFact(p.saturation, cat),
             fact(tr('codex.fiche.influenceMalfaisante'), p.influenceMalveillante ? 'oui (WFJDR 236)' : null),
             fact(tr('codex.fiche.incantationCritique'), p.critOnTens ? tr('codex.fiche.deuxFoisPlusProbableDoubleOu') : null),
             fact(tr('codex.fiche.demonsInvoques'), p.daemonsDoubled ? tr('codex.fiche.nombreDouble') : null),
@@ -441,6 +439,7 @@ export const CATEGORIES_MAGIE = {
         chips(tr('codex.fiche.benedictions'), c.blessings.map((id) => idRefRow('spells', id, undefined, undefined, cat))),
         chips(tr('codex.fiche.benedictionsAuChoix'), c.prieresAuChoix ? [{ t: 'text', text: tr('codex.fiche.parTalentDePriere', c.prieresAuChoix) }] : []),
         chips(tr('codex.fiche.miracles'), c.miracles.map((id) => idRefRow('spells', id, undefined, undefined, cat))),
+        chips(tr('codex.fiche.miraclesFacultatifs'), (c.miraclesFacultatifs ?? []).map((id) => idRefRow('spells', id, undefined, undefined, cat))),
         chips(tr('codex.fiche.sortsDuChaos'), (c.chaosSpells ?? []).map((id) => idRefRow('spells', id, undefined, undefined, cat))),
         chips(tr('codex.fiche.competencesAssociees'), c.associatedSkills.map((id) => idRefRow('skills', id, undefined, undefined, cat))),
       ),

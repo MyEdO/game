@@ -50,7 +50,7 @@ describe('Entrée en Frénésie du héros — étape de la cascade (Test de FM, 
     // La règle posée à la composition du catalogue de la partie : recomposer par le réglage repartirait de la base vivante,
     // sans le trait de fixture (`changerUneRegle`, `hote/reglesMaison.ts`).
     banc = ouvrirLeBanc({ catalogue: avecLeFrenetique(catalogueDuBanc({ 'frenesie-difficulte': difficulte })) });
-    expect(() => jouerUnReglage(null, {}, { type: 'regle', args: ['frenesie-difficulte', 'Difficile'] }, partieDuBanc(banc))).toThrow();
+    expect(() => jouerUnReglage(null, null, { type: 'regle', args: ['frenesie-difficulte', 'Difficile'] }, partieDuBanc(banc))).toThrow();
 
     const { H } = heroFaceAUnEnnemi(banc, testScene());
     H.traits = [{ id: FRENETIQUE }];

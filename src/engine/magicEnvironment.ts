@@ -74,35 +74,29 @@ export const influenceMalveillanteDuLieu = (env: MagicEnvironment, cat: Catalogu
 /** Le phénomène `occ` est-il au lieu à la minute `minute` : né (`des`), et non fini (`jusquA`) ? VDM 87 l.20-26 */
 export const phenomeneEnCours = ({ des = -Infinity, jusquA = Infinity }: Pick<ArcaneOccurrence, 'des' | 'jusquA'>, minute: number): boolean => des <= minute && minute < jusquA;
 
-/** Le phénomène `p` est-il de ceux que nomme `liste` (`saufEnPresenceDe`), par son id ou son type ? */
-const estNomme = (p: ArcanePhenomenon, liste: NonNullable<ArcanePhenomenon['saturation']>['saufEnPresenceDe']): boolean => !!liste?.some((x) => ('kind' in x ? x.kind === p.kind : x.id === p.id));
-
-/** Le palier de Saturation du lieu `env` à la minute `minute` : le déclaré, sans effet à défaut, après les niveaux qu'y ont donnés les phénomènes que
- *  leur règle ouvre et que nul autre n'annule (`saufEnPresenceDe`), de leur naissance (`des`, le début de la partie à défaut) à leur fin, borné à chaque
- *  instant au dernier palier. Le Vortex n'évacue rien là où la magie déborde au mois, ni sous le premier palier sans effet (valeur maison, VDM 85 l.9, VDM 87 l.9).
- *  PUR. VDM 85 l.5-9, l.101, VDM 86 l.22, l.64, l.82, VDM 87 l.9, l.55-69 */
-export function palierDuLieu(env: MagicEnvironment, minute: number, cat: Catalogue): string | undefined {
-  const { saturationLevels = [], phenomena = [] } = cat['arcane-phenomena.json'] ?? {};
-  const paliers = [...saturationLevels].sort((a, b) => a.ordre - b.ordre);
+/** Le palier de Saturation du lieu ou de la région `env` à la minute `minute` : le déclaré, sans effet à défaut, après `hausse` niveaux par an et ceux
+ *  qu'y ont donnés les phénomènes que leur règle ouvre et que nul autre ne retient (`saufAvec`), chacun une fois, de leur naissance (`des`, le début de la
+ *  campagne à défaut) à leur fin, borné à chaque instant entre le premier palier sans effet (valeur maison) et le plus haut qui ne corrompt pas ; un palier
+ *  corrompu demeure. PUR. VDM 85 l.3-12, l.37, l.101 ; VDM 86 l.22, l.37, l.64, l.82 ; VDM 87 l.9, l.55-69 */
+export function palierDuLieu(env: Pick<MagicEnvironment, 'saturationLevelId' | 'phenomena'>, minute: number, cat: Catalogue, hausse = 0): string | undefined {
+  const paliers = [...(cat['arcane-phenomena.json']?.saturationLevels ?? [])].sort((a, b) => a.ordre - b.ordre);
   const sansEffet = paliers.find((p) => !p.testMods) ?? paliers[0], depart = findSaturationLevelById(env.saturationLevelId, cat) ?? sansEffet;
+  if (!depart || depart.corrupts) return env.saturationLevelId;
   const debut = campaignStart(cat), an = daysPerYear(cat) * MINUTES_PER_DAY, mois = collectionDuCatalogue('calendarMonths', cat).length;
   const lieu = (env.phenomena ?? []).flatMap(({ id, des, jusquA = Infinity }) => {
     const fiche = findArcanePhenomenonById(id, cat);
     return fiche && ouvertParSaRegle(fiche, cat) && (des ?? debut) <= minute ? [{ fiche, des: des ?? debut, jusquA, niveaux: des === undefined ? 0 : fiche.saturation?.niveaux ?? 0 }] : [];
   });
-  if (!depart) return env.saturationLevelId;
-  const parAn = ({ saturation: s }: ArcanePhenomenon): number => (s?.levelsPerYear ?? 0) + (s?.levelsPerMonth ?? 0) * mois;
-  const vortex = phenomena.find((p) => p.kind === 'vortex');
-  const [plancher, plafond] = [sansEffet, paliers[paliers.length - 1]].map((p) => (p.ordre - depart.ordre) * an);
+  const dernier = [...paliers].reverse().find((p) => !p.corrupts) ?? depart;
+  const [plancher, plafond] = [sansEffet, dernier].map((p) => (p.ordre - depart.ordre) * an);
   const ajouter = (avant: number, niveaux: number): number => Math.min(plafond, Math.max(Math.min(avant, plancher), avant + niveaux));
-  const instants = [...new Set(lieu.flatMap(({ des, jusquA }) => [des, Math.min(jusquA, minute)]))].sort((a, b) => a - b);
+  const instants = [...new Set([debut, ...lieu.flatMap(({ des, jusquA }) => [des, Math.min(jusquA, minute)])])].filter((x) => x <= minute).sort((a, b) => a - b);
   const acquis = instants.reduce((avant, ici, i) => {
-    const presents = lieu.filter((o) => phenomeneEnCours(o, ici)).map(({ fiche }) => fiche);
-    const la = presents.filter((f) => !presents.some((p) => estNomme(p, f.saturation?.saufEnPresenceDe)));
-    const evacue = la.some((f) => f === vortex || f.saturation?.viaGrandVortex) && !la.some((f) => f.saturation?.levelsPerMonth);
-    const taux = la.reduce((n, f) => (f === vortex ? n : n + parAn(f)), evacue && vortex ? parAn(vortex) : 0);
-    const nes = lieu.reduce((n, o) => (o.des === ici ? n + o.niveaux : n), 0);
-    return ajouter(ajouter(avant, nes * an), taux * ((instants[i + 1] ?? minute) - ici));
+    const presents = [...new Set(lieu.filter((o) => phenomeneEnCours(o, ici)).map(({ fiche }) => fiche))];
+    const taux = presents.filter((f) => !f.saturation?.saufAvec?.some((x) => presents.some((p) => p.id === x)))
+      .reduce((n, { saturation: s }) => n + (s?.levelsPerYear ?? 0) + (s?.levelsPerMonth ?? 0) * mois, ici < debut ? 0 : hausse);
+    const nes = new Map(lieu.filter((o) => o.des === ici && !lieu.some((x) => x.fiche === o.fiche && x.des < ici && ici < x.jusquA)).map((o) => [o.fiche, o.niveaux]));
+    return ajouter(ajouter(avant, [...nes.values()].reduce((n, x) => n + x, 0) * an), taux * ((instants[i + 1] ?? minute) - ici));
   }, 0);
   const ordre = depart.ordre + Math.trunc(acquis / an);
   return ordre === depart.ordre ? env.saturationLevelId : paliers.find((p) => p.ordre === ordre)?.id;
@@ -117,10 +111,10 @@ export interface ChangementDuLieu { pose?: ArcaneOccurrence; remove?: readonly s
  *  (`stonePropertySlots`), la nouvelle chasse les plus anciennes (valeur maison). PUR. VDM 86 l.41-72, VDM 87 l.20-28, l.57 */
 export function lieuChange(presents: readonly ArcaneOccurrence[], { pose, remove = [] }: ChangementDuLieu, maintenant: number, des: number, cat: Catalogue): ArcaneOccurrence[] {
   const fiche = (o: ArcaneOccurrence): ArcanePhenomenon | undefined => findArcanePhenomenonById(o.id, cat);
-  const annulables = cat['arcane-phenomena.json']?.phenomena ?? [];
+  const retenus = cat['arcane-phenomena.json']?.phenomena ?? [];
   const compte = (o: ArcaneOccurrence): boolean => {
     const f = fiche(o), s = f?.saturation;
-    return !!f && (!!(s?.levelsPerYear || s?.levelsPerMonth || s?.niveaux || s?.viaGrandVortex) || annulables.some((p) => estNomme(f, p.saturation?.saufEnPresenceDe)));
+    return !!f && (!!(s?.levelsPerYear || s?.levelsPerMonth || s?.niveaux) || retenus.some((p) => p.saturation?.saufAvec?.some((x) => x === f.id)));
   };
   const dure = (o: ArcaneOccurrence): boolean => (o.jusquA ?? Infinity) > maintenant;
   const sans = (liste: readonly ArcaneOccurrence[], ids: readonly string[]): ArcaneOccurrence[] =>

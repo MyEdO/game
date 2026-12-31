@@ -1,6 +1,7 @@
 import earcut from 'earcut';
 import { aireOrientee } from '../../../geometry/contour';
 import { sceneMetresPerTile } from '../../../geometry/grid';
+import { hash32, seedStream } from '../../../lib/hash';
 import type { Emprise, Scene } from '../scene';
 import { patine, type AtelierDeBati, type PointDeBati, type UvDeBati } from './atelier';
 import { devantures } from './devantures';
@@ -89,6 +90,28 @@ function palissade(a: AtelierDeBati, points: Point[], h: number, pierre: number,
         fermer(lisse, y + .12*k, 'oak', bois);
       }
     }
+  }
+}
+
+/** Une claie d'osier tressé entre des pieux de toutes les hauteurs, le long de l'axe de `points`. */
+function claie(a: AtelierDeBati, points: Point[], h: number, bois: number, graine: number) {
+  const de = seedStream(hash32('claie', graine)), debut = longueur(points[0], points[1]) < longueur(points[1], points[2]) ? 0 : 1;
+  const [p, q, r, s] = points.map((_, i) => points[(i + debut) % 4]), depart = entre(p, q, 0.5), bout = entre(s, r, 0.5), l = longueur(depart, bout);
+  const n = Math.max(1, Math.round(l / 0.52)), jeu = 0.045;
+  const pieux = Array.from({ length: n + 1 }, (_, i) => {
+    const m = entre(depart, bout, i / n), penche = 0.06 * (de() - 0.5), haut = h + 0.05 + 0.22 * de(), gros = 0.055 + 0.03 * de();
+    a.rod([m.x, -0.3, m.y], [m.x + penche, haut, m.y + penche], gros, gros, patine(bois, 0.7 + 0.35 * de()), 'oak');
+    return m;
+  });
+  const nz = { x: -(bout.y - depart.y) / l, y: (bout.x - depart.x) / l };
+  for (let y = 0.05, rang = 0; y < h; rang++) {
+    const brin = 0.045 + 0.03 * de(), perdu = y > 0.6 * h && de() < 0.25 ? Math.floor(de() * n) : -1;
+    for (let i = 0; i < n; i++) {
+      if (i === perdu) continue;
+      const cote = (k: number) => ((k + rang) % 2 ? jeu : -jeu), ondule = 0.02 * (de() - 0.5), [u, v] = [pieux[i], pieux[i + 1]];
+      a.rod([u.x + nz.x * cote(i), y + ondule, u.y + nz.y * cote(i)], [v.x + nz.x * cote(i + 1), y - ondule, v.y + nz.y * cote(i + 1)], brin, 0.03, patine(bois, 0.75 + 0.5 * de()), 'worn');
+    }
+    y += brin + 0.006;
   }
 }
 
@@ -225,12 +248,13 @@ export function poserClotures(atelier: AtelierDeBati, scene: Scene, emprises: Em
     atelier.base(origine.x + o.x * m, origine.z + o.y * m);
     atelier.rattacher(id, null, 'masse');
     const pilier = b.nature === 'pilierDeCloture';
+    if (b.bois && b.osier && !pilier) { claie(atelier, points, b.h, couleur(b.bois), graine); continue; }
     if (b.bois) {
       palissade(atelier, points, b.h, pierre, couleur(b.bois), pilier, graine,
         contour.map((p, i) => hauteurs.get(cle(contour[(i + 1) % n], p)) ?? 0));
       continue;
     }
-    const appareil = b.couronnement || b.blason ? 'ashlar' : 'fieldstone';
+    const appareil = b.appareil ?? (b.couronnement || b.blason ? 'ashlar' : 'fieldstone'), lit = b.appareil === 'pierreNaine' ? 'pierreNaine' : 'stone';
     const socle = Math.min(b.h * 0.2, pilier ? 0.39 : 0.28);
     const chaperon = b.h - Math.min(b.h * 0.2, pilier ? 0.32 : 0.17);
     const centre = { x: points.reduce((s, p) => s + p.x, 0) / n, y: points.reduce((s, p) => s + p.y, 0) / n };
@@ -247,10 +271,10 @@ export function poserClotures(atelier: AtelierDeBati, scene: Scene, emprises: Em
         atelier.face(mat, teinte, [[q.x, y, q.y], [p.x, y, p.y], [u.x, haut, u.y], [v.x, haut, v.y]],
           l / 2.4, (haut - y) / 2.4, 0, y / 2.4);
       }
-      rang(0, socle, 'stone', 0x918675);
+      rang(0, socle, lit, 0x918675);
       rang(socle, chaperon, appareil, pierre);
-      rang(chaperon, b.h - biseau, 'stone', 0xc3b49f);
-      if (biseau) rang(b.h - biseau, b.h, 'stone', 0xd1c4ae, dessus[i], dessus[j]);
+      rang(chaperon, b.h - biseau, lit, 0xc3b49f);
+      if (biseau) rang(b.h - biseau, b.h, lit, 0xd1c4ae, dessus[i], dessus[j]);
     });
     if (b.creneaux) points.forEach((p, i) => {
       const q = points[(i + 1) % n], l = Math.hypot(q.x - p.x, q.y - p.y), voisine = hauteurs.get(cle(contour[(i + 1) % n], contour[i])) ?? 0;
@@ -263,7 +287,7 @@ export function poserClotures(atelier: AtelierDeBati, scene: Scene, emprises: Em
     const indices = earcut(dessus.flatMap((p) => [p.x, p.y]));
     for (let i = 0; i < indices.length; i += 3) {
       const triangle = indices.slice(i, i + 3).reverse().map((j) => dessus[j]);
-      atelier.face('stone', 0xc3b49f, triangle.map((p): PointDeBati => [p.x, b.h, p.y]), 1, 1, 0, 0,
+      atelier.face(lit, 0xc3b49f, triangle.map((p): PointDeBati => [p.x, b.h, p.y]), 1, 1, 0, 0,
         triangle.map((p): UvDeBati => [p.x / 2.4, p.y / 2.4]));
     }
     if (pilier && (b.couronnement || b.blason)) couronnerPilier(atelier, points, b);

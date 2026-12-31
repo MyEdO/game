@@ -83,7 +83,7 @@ import type { Possession } from '../engine/possession';
 import { lieuDuGroupe, type MapRoute, type MapRouteTrace } from './worldMap';
 import { critiquesDeNavireDe, jetDe } from '../engine/journal.testkit';
 import { texteRedige } from '../hote/journal.testkit';
-import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLesTablesDuJour } from '../engine/profilsDeVoyageDeTest.testkit';
 import { avecLaPosition, positionDuGroupe } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -201,6 +201,22 @@ it('le devis et la journée lisent le même profil fluvial dans le catalogue de 
     expect(get().travelPlan?.river?.day?.baseKm).toBe(kmh * devis.hours);
     expect(get().catalogue).toBe(origine);
   }
+});
+
+it.each([[10, [3, 0]], [3000, [1, 0]]])('une descente de %i km en trois Étapes tire une rencontre à chaque Étape que sa journée ouvre, une fois (Lustria 83 l.108, l.131)', (km, tirees) => {
+  const origine = get().catalogue, TABLE = 'rencontres-de-descente-de-fixture';
+  banc.recomposer(catalogueAvec({
+    'tables.json': [{
+      type: 'tables', kind: 'tiree', id: TABLE, label: 'Descente', source: { book: 'mort-sur-le-reik-compagnon', page: 20 }, die: { n: 1, sides: 10 }, nature: 'rencontre', lieu: { id: 'riviere' },
+      stake: { key: { dataset: 'voyage', kind: 'etape-rencontre' } }, entries: [{ id: 'calme-de-descente', label: 'Calme', min: 1, max: 10, ops: [] }],
+    }],
+    'profils-de-voyage.json': [{ ...origine['profils-de-voyage.json'][0], id: 'descente-de-fixture', parDefaut: undefined, tablesDEtape: [TABLE], modificateurs: [] }],
+  } as never, { ...origine.composition, regles: { ...origine.composition.regles, 'voyage-etapes': true } }));
+  const region = regionDeTest('region-de-la-descente'); launch(false, km, { etapes: 3, region: { id: region } });
+  set({ worldMap: { ...get().worldMap!, regions: [{ id: region, label: 'Descente', profilDeVoyage: { id: 'descente-de-fixture' as never }, provenanceDuProfilDeVoyage: { maison: 'Banc de la descente.' } }] } });
+  const trajet = get().worldMap!.routes[0];
+  set({ travelPlan: planDeDescente(get, trajet.id, lieuDeTest('A'), lieuDeTest('B'), trajet, 'barge-fluviale')! });
+  expect([0, 1].map(() => buildRiverDayCascade(get, set, trajet).steps.filter((s) => s.table?.tableId === TABLE).length)).toEqual(tirees);
 });
 
 it('le vent annoncé, inscrit au jour clos et tiré pour le lendemain suit le catalogue de la descente', () => {

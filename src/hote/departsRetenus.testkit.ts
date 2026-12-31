@@ -1,4 +1,4 @@
-/** Les départs retenus d'un jeu de campagne : sa partie neuve ne se bâtit qu'une fois par graine, cœur, factions, niveau et préférences, tous
+/** Les départs retenus d'un jeu de campagne : sa partie neuve ne se bâtit qu'une fois par graine, règles, cœur, factions, niveau et préférences, tous
  *  les workers d'un lancement ensemble (`partageSurDisque`) ; chaque ouverture suivante la relit de sa sauvegarde, vingt fois plus
  *  vite. MyEdO/game#5041 */
 import { createHash } from 'node:crypto';
@@ -23,12 +23,12 @@ export function ouvrirAuDepartRetenu(campagne: PartieDeCampagne): Ouvrir {
   const departs = new Map<string, string>();
   const partage = partageSurDisque('departs');
   let empreinte: string | undefined;
-  const auDepart: Ouvrir = (graine, coeur, humaines, niveau, persisterLeHeros) => {
-    const cle = JSON.stringify([entreesDuJeu(graine, {}, coeur), humaines, niveau]);
+  const auDepart: Ouvrir = (graine, { persisterLeHeros, ...options } = {}) => {
+    const cle = JSON.stringify([entreesDuJeu(graine, options.regles ?? {}, options.coeur), options.humaines, options.niveau]);
     const partagee = partage && bibliothequeAuSeed() ? `${(empreinte ??= empreinteDe(campagne))}/${cle}` : undefined;
     let depart = departs.get(cle) ?? (partagee && partage!.lire(partagee));
     if (depart === undefined) {
-      const neuve = ouvrir(graine, coeur, humaines, niveau);
+      const neuve = ouvrir(graine, options);
       depart = JSON.stringify(sauver(neuve, '2026-01-01T00:00:00.000Z'));
       neuve.partie.fermer();
       if (partagee) partage!.poser(partagee, depart);

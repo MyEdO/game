@@ -804,14 +804,20 @@ export function solsDesZones<S extends Pick<SceneDeLaPartie, 'dimensions' | 'lay
 export const zoneEpuisee = ({ duration: d }: Pick<BattleZone, 'duration'>, now: number): boolean =>
   d.scale === 'rounds' ? d.left <= 0 : d.scale === 'clock' && d.until <= now;
 
-/** Une frontière de Round, à l'heure `now` : les zones épuisées se dissipent, dont `journal` dit la fin, hors celles dont l'impact ou
- *  l'arrivée est dû ; `sols`, ceux qui viennent de prendre (`BattleZone.solAVenir`). LDB 47 l.15 ; VDM 45 l.167 */
-export function decayZones(zones: BattleZone[] | undefined, now: number): { zones: BattleZone[]; finies: BattleZone[]; sols: SolPose[]; journal: EntreeDuJournal[] } {
+/** La zone `z`, épuisée à l'heure `now`, attend-elle que son lanceur la prolonge : celle d'un Sort « + ». LDB 47 l.309 */
+export const aProlonger = (z: Pick<BattleZone, 'duration' | 'source'>, now: number, cat: Catalogue): boolean => {
+  const duree = z.source?.kind === 'sort' && z.source.lancer && zoneEpuisee(z, now) ? entreeDe('spells', z.source.id, cat)?.duration : undefined;
+  return (duree?.kind === 'rounds' || duree?.kind === 'clock') && duree.plus !== undefined;
+};
+
+/** Une frontière de Round, à l'heure `now` : les zones épuisées se dissipent, dont `journal` dit la fin, hors celles dont l'impact,
+ *  l'arrivée ou la prolongation (`aProlonger`) est dû ; `sols`, ceux qui viennent de prendre (`BattleZone.solAVenir`). LDB 47 l.15 ; VDM 45 l.167 */
+export function decayZones(zones: BattleZone[] | undefined, now: number, cat: Catalogue = catalogueDuProcessus()): { zones: BattleZone[]; finies: BattleZone[]; sols: SolPose[]; journal: EntreeDuJournal[] } {
   const next = (zones ?? []).map(({ apaise, ...z }) => {
     const calme = apaise && tickRound(apaise);
     return { ...z, duration: tickRound(z.duration), ...(z.solAVenir ? { solAVenir: { ...z.solAVenir, tenus: z.solAVenir.tenus + 1 } } : {}), ...(calme && !zoneEpuisee({ duration: calme }, now) ? { apaise: calme } : {}) };
   });
-  const finie = (z: BattleZone): boolean => zoneEpuisee(z, now) && !z.impact && !z.arrivee;
+  const finie = (z: BattleZone): boolean => zoneEpuisee(z, now) && !z.impact && !z.arrivee && !aProlonger(z, now, cat);
   const finies = next.filter(finie);
   const sols = next.flatMap((z) => (z.solAVenir?.tenus === z.solAVenir?.apresRounds && z.solAVenir ? [solPose(z.solAVenir.sol, z.tiles)] : []));
   return { zones: next.filter((z) => !finie(z)), finies, sols, journal: finies.map((z) => entreeDeZone(z, 'dissipee')) };

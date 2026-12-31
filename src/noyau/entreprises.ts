@@ -20,7 +20,19 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { entrepriseGeree, etablissementDe, memeVille, noeudsDuLieu } from '../engine/factions';
 import { garanti } from '../lib/garanti';
 import { maxBy } from '../engine/pick';
-import { dansLaRegion, ecrireLaCarte, lieuDuHeros, lignee, niveauQuiSuit, ouSeTient, placeById, regionDe, villeDuLieu, type PlaceService } from './worldMap';
+import {
+  dansLaRegion,
+  ecrireLaCarte,
+  lieuDuHeros,
+  lieuxDeLaVille,
+  lignee,
+  niveauQuiSuit,
+  ouSeTient,
+  placeById,
+  regionDe,
+  villeDuLieu,
+  type PlaceService,
+} from './worldMap';
 import { compagnieDeLaPlace, placeDuHeros } from './compagnies';
 import { priestCult } from '../engine/magic';
 import {
@@ -52,6 +64,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import type { ModLine } from '../engine/combat';
 import type { TestDesigne } from '../engine/skills';
 import { actorStatus, statusMeets } from '../engine/social';
+import { type Creance, creanceApresLEcheance, creanceDiminuee, creanceMajoree, creanceRefusee, type RefusDeLaDette } from '../engine/dettes';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { ModificateurDIntermede } from './opsDIntermede';
 import { t } from '../i18n';
@@ -60,11 +73,7 @@ import { t } from '../i18n';
  *  court, le facteur qui majore l'intérêt dû jusqu'au premier payé (`majoration`), celui qui le multiplie tant qu'elle
  *  court (`facteur`), et les avantages de son dernier niveau suspendus jusqu'à ce qu'elle soit soldée (`niveauSuspendu`) :
  *  ces champs meurent avec elle. ADE3 07 l.13, l.23, l.27-29 ; ADE3 09 l.11, l.23 */
-export interface DetteDEntreprise { montant: number; creancier: string; impayes: number; majoration?: number; facteur?: number; niveauSuspendu?: true }
-
-/** Ce que refusent les investisseurs d'une Entreprise à la clôture de l'interlude : l'intérêt (`interet`), ou la dette
- *  qu'ils renient (`dette`). ADE3 07 l.23, l.29 */
-export type RefusDeLaDette = 'interet' | 'dette';
+export interface DetteDEntreprise extends Creance { facteur?: number; niveauSuspendu?: true }
 
 /** Une Source de revenu d'une sorte d'établissement, par son id (`apporte.sources`, `lieux-services.json`). ADE3 06 l.40 */
 export type IdDeSource = string;
@@ -106,7 +115,7 @@ export type SuiteDEntreprise =
 export interface InventaireDEntreprise { pieces: number; perdus: number }
 
 /** Une Entreprise : ce que chaque héros y a investi, en sous de cuivre, ses investisseurs étant ses clés (un apport nul
- *  compris) ; la dette qui court ; ce que ses investisseurs refusent à la clôture de l'interlude ; la Source que relève
+ *  compris) ; la dette qui court ; la Source que relève
  *  au choix chaque niveau atteint qui en relève une (`relevesChoisis[niveau]`) ; ce que ses Événements posent pour la
  *  période (`periode`) et sur le Statut de ses Sources (`relevesDeStatut`) ; les Sources que ses investisseurs ont prises
  *  à l'interlude précédent, chacune par qui, une par Revenus pris (`dernieresPrises`) ; ses Sources inventées ; le modificateur de ses
@@ -116,7 +125,6 @@ export interface InventaireDEntreprise { pieces: number; perdus: number }
 export interface Entreprise {
   investi: Record<IdDeHeros, number>;
   dette?: DetteDEntreprise;
-  refus?: RefusDeLaDette;
   relevesChoisis?: Partial<Record<number, IdDeSource>>;
   periode?: EffetDePeriode[];
   relevesDeStatut?: ReleveDeStatut[];
@@ -127,9 +135,6 @@ export interface Entreprise {
   competence?: RefDesignee;
   inventaire?: InventaireDEntreprise;
 }
-
-/** La table des intérêts manqués, lue par le compte des impayés d'une Entreprise. ADE3 07 l.27-29 */
-export const TABLE_DES_IMPAYES = 'impayes-d-entreprise';
 
 /** Ce que lisent les lectures des Entreprises. */
 export type EtatDesEntreprises = Pick<Jeu, 'entreprises' | 'worldMap'> & Partial<CatalogueDeLaPartie>;
@@ -271,7 +276,7 @@ interface EntrepriseEnFonction { ref: RefDeLieu; service: PlaceService; niveaux:
 export function entrepriseEnFonction(s: EtatDesEntreprises & Pick<Jeu, 'ravitaillementEchange'>, ref: RefDeLieu): EntrepriseEnFonction | undefined {
   const place = s.worldMap ? placeById(s.worldMap, ref.lieu) : undefined;
   const service = etablissementDe(s.worldMap, ref);
-  if (!place || !service || !enFonction(place, service, { cat: catalogueDu(s), ravitaillementEchange: s.ravitaillementEchange, niveauxEffectifs: niveauxEffectifs(s) })) return undefined;
+  if (!place || !service || !enFonction(place, service, { cat: catalogueDu(s), colonie: (lieu) => lieuxDeLaVille(s.worldMap, lieu), ravitaillementEchange: s.ravitaillementEchange, niveauxEffectifs: niveauxEffectifs(s) })) return undefined;
   const { niveaux, atteint, prete } = niveauxDe(s, ref);
   return { ref, service, niveaux, atteint, prete };
 }
@@ -602,22 +607,23 @@ export const investiAccru = (investi: Readonly<Record<IdDeHeros, number>>, monta
 
 /** L'Entreprise `e` (absente : une neuve) où des héros investissent `apports` dans un niveau de coût `cout` : leurs apports
  *  investis, la Compétence de son atelier quand ils la choisissent, le reste du coût ajouté à la dette qui court, prêté par
- *  son créancier, sinon par celui des apports. PUR. ADE3 06 l.24 ; ADE3 07 l.13 ; ADE3 09 l.103 ; ADE3 11 l.19 */
-export function entrepriseInvestie(e: Entreprise | undefined, apports: ApportsDEntreprise, cout: number): Entreprise {
+ *  son créancier, sinon par celui des apports, et comptée depuis la minute `minute` quand elle naît (`Creance.depuis`). PUR. ADE3 06 l.24 ; ADE3 07 l.13 ; ADE3 09 l.103 ; ADE3 11 l.19 */
+export function entrepriseInvestie(e: Entreprise | undefined, apports: ApportsDEntreprise, cout: number, minute?: number): Entreprise {
   const reste = cout - Object.values(apports.apports).reduce((n, a) => n + a, 0);
   const investie: Entreprise = { ...e, investi: investiAccru(e?.investi ?? {}, apports.apports), ...(apports.competence ? { competence: apports.competence } : {}) };
   if (reste <= 0) return investie;
   const creancier = e?.dette?.creancier ?? apports.creancier;
   if (creancier === undefined) throw new Error('entrepriseInvestie : un reste à emprunter sans créancier');
-  return { ...investie, dette: { ...e?.dette, montant: (e?.dette?.montant ?? 0) + reste, creancier, impayes: e?.dette?.impayes ?? 0 } };
+  const depuis = e?.dette?.depuis ?? minute;
+  return { ...investie, dette: { ...e?.dette, montant: (e?.dette?.montant ?? 0) + reste, creancier, impayes: e?.dette?.impayes ?? 0, ...(depuis === undefined ? {} : { depuis }) } };
 }
 
 /** L'Entreprise `e` dont la dette diminue de `montant`, effacée avec tout ce qu'elle porte quand elle est soldée. PUR.
  *  ADE3 07 l.15 ; ADE3 09 l.11, l.23, l.79, l.95 */
 export function entrepriseDesendettee(e: Entreprise, montant: number): Entreprise {
   const { dette, ...sans } = e;
-  const reste = (dette?.montant ?? 0) - montant;
-  return dette && reste > 0 ? { ...sans, dette: { ...dette, montant: reste } } : sans;
+  const reste = dette && creanceDiminuee(dette, montant);
+  return reste ? { ...sans, dette: reste } : sans;
 }
 
 /** L'Entreprise `e` où le héros `heroId` rembourse `montant` de sa dette (`entrepriseDesendettee`), le remboursement
@@ -629,14 +635,9 @@ export const entrepriseRemboursee = (e: Entreprise, heroId: IdDeHeros, montant: 
  *  effacée ; manqué (`null`), un impayé de plus, au moins le troisième quand la dette est reniée ; le refus levé. PUR.
  *  ADE3 07 l.19, l.23, l.27, l.29 ; ADE3 12 l.19 */
 export function entrepriseApresLInteret(e: Entreprise, debits: Readonly<Record<IdDeHeros, number>> | null): Entreprise {
-  const { refus, ...sans } = e;
-  if (!sans.dette) return sans;
-  if (debits) {
-    const { majoration: _, ...dette } = sans.dette;
-    return { ...sans, investi: investiAccru(e.investi, debits), dette };
-  }
-  const impayes = refus === 'dette' ? Math.max(sans.dette.impayes + 1, 3) : sans.dette.impayes + 1;
-  return { ...sans, dette: { ...sans.dette, impayes } };
+  if (!e.dette) return e;
+  const dette = creanceApresLEcheance(e.dette, debits !== null);
+  return debits ? { ...e, investi: investiAccru(e.investi, debits), dette } : { ...e, dette };
 }
 
 /** Les Entreprises de l'état réécrites par `f`, par l'écrivain de la carte dont les nœuds les portent (`ecrireLaCarte`). */
@@ -652,14 +653,12 @@ export const avecLEntreprise = (es: Jeu['entreprises'], ref: RefDeLieu, f: (e: E
 
 /** L'Entreprise `e` dont les investisseurs refusent l'intérêt ou renient la dette (`refus`), ou paient (`undefined`) à
  *  la clôture. PUR. ADE3 07 l.23, l.29 */
-export function entrepriseQuiRefuse(e: Entreprise, refus: RefusDeLaDette | undefined): Entreprise {
-  const { refus: _, ...sans } = e;
-  return refus ? { ...sans, refus } : sans;
-}
+export const entrepriseQuiRefuse = (e: Entreprise, refus: RefusDeLaDette | undefined): Entreprise =>
+  (e.dette ? { ...e, dette: creanceRefusee(e.dette, refus) } : e);
 
 /** L'Entreprise `e` dont l'intérêt suivant est multiplié par `facteur`, jusqu'au premier payé. PUR. ADE3 07 l.27 */
 export function entrepriseMajoree(e: Entreprise, facteur: number): Entreprise {
-  return e.dette ? { ...e, dette: { ...e.dette, majoration: facteur } } : e;
+  return e.dette ? { ...e, dette: creanceMajoree(e.dette, facteur) } : e;
 }
 
 /** L'Entreprise `e` dont le niveau `niveau` relève au choix la Source `source`. PUR. ADE3 06 l.46 */

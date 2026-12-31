@@ -776,7 +776,7 @@ describe('le lexique reconnaît un concept à sa POSE de grammaire (#3012)', () 
   });
 
   it('le Test d’équipage du Flow garde sa pose quand la difficulté est implicite (#1657)', () => {
-    const dataset = 'sea-events.json';
+    const dataset = 'tables.json';
     const def = DEFS.find((d) => d.file === dataset)!;
     const evenements = structuredClone(brutParNom.get(dataset));
     let test: Record<string, unknown> | undefined;
@@ -803,7 +803,7 @@ describe('le lexique reconnaît un concept à sa POSE de grammaire (#3012)', () 
   });
 
   it('la grammaire classe les Tests d’équipage de la mer sous `test` (#1657)', () => {
-    const formes = scan.formes.filter((f) => f.dataset === 'sea-events.json' && f.concept === 'test' && f.signature.includes('crewTestType'));
+    const formes = scan.formes.filter((f) => f.dataset === 'tables.json' && f.concept === 'test' && f.signature.includes('crewTestType'));
     expect(formes).toEqual(expect.arrayContaining([
       expect.objectContaining({ champ: 'test', signature: 'crewTestType,difficulty', statut: 'cible' }),
       expect.objectContaining({ champ: 'test', signature: 'crewTestType,difficulty+…', statut: 'cible' }),

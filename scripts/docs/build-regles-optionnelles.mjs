@@ -78,7 +78,7 @@ function rendu() {
   /** Clés d'ENVELOPPE mesurées en donnée mais posées par la fabrique (hors bloc `meta`). */
   const CLES_MESUREES = [...new Set(REGLES.flatMap((r) => Object.keys(r)))]
 
-  const CLE_PERSISTANCE = capture(lire(STORE), /const CLE_DES_REGLES = '([^']+)'/, 'la clé de persistance `CLE_DES_REGLES`', STORE)
+  const CLE_PERSISTANCE = capture(lire(STORE), /const cleDesRegles = [^`]*`([^`]+)`/, 'la clé de persistance `cleDesRegles`', STORE).replace('${jeu.id}', '<jeu>')
 
   for (const [f, sym] of [[POLICY, 'export function rule('], [POLICY, 'export function ruleDef(']]) {
     if (!lire(f).includes(sym)) abandon(`« ${sym.trim()} » introuvable dans ${f} (renommé ?)`)

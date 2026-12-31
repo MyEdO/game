@@ -122,7 +122,10 @@ const runesDuCatalogue = memoParIdentite((cat: Catalogue): ReadonlyMap<string, N
 /** Le jugement « l'objet porte-t-il une rune ? » sous `cat`. */
 export function porteUneRuneSous(cat: Catalogue): (it: Pick<ItemInstance, 'qualities'>) => boolean {
   const desRunes = runesDuCatalogue(cat);
-  return ({ qualities }) => qualities.some(({ id }) => desRunes.has(id));
+  return ({ qualities }) => {
+    for (const q of qualities) if (desRunes.has(q.id)) return true;
+    return false;
+  };
 }
 
 /** Juge les runes des objets `presents`, à `ecartMeters` l'un de l'autre, et écrit en place celles qui dorment. Orgueil : de deux

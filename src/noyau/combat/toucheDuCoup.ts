@@ -249,13 +249,12 @@ function laisserLArmeLancee(get: Get, set: SetFn, attacker: Combatant, target: C
   const { battle, catalogue: cat } = get();
   const lignes: CombatEvent[] = [];
   const chute: Applique = [];
-  const lancee = laisserTomber(attacker, weapon, get().forgerUnId, chute, cat);
+  const sort = attacker.activeEffects?.find((e) => e.conjuredSet && e.conjuredSet.itemUid === weapon.uid)?.spell; // LRCC 23 l.69
+  const lancee = sort ? undefined : laisserTomber(attacker, weapon, get().forgerUnId, chute, cat);
   lignes.push(...evLines(chute, 'etat', attacker.id));
-  // LRCC 23 l.69 : lancer l'arme conjurée met fin à son Sort, rien ne tombe (`refusDePoser`, objetsAuSol).
-  const sort = lancee?.conjured ? attacker.activeEffects?.find((e) => e.conjuredSet?.itemUid === lancee.uid)?.spell : undefined;
   for (const entree of sort ? leverLeSort(get, set, battle ? battle.combatants : [attacker], sort, false) : [])
     lignes.push(...evLines([entree], 'sort', (entree.sorte === 'fait' && entree.fait.cible) || attacker.id));
-  const objet = lancee && !lancee.conjured && !itemCapability(lancee, 'detruitAuLancer') ? lancee : undefined;
+  const objet = lancee && !itemCapability(lancee, 'detruitAuLancer') ? lancee : undefined;
   if (res.hit) { if (objet) lacherAuSol(get, set, objet, target.pos); } else if (!incident) {
     ouvrirLaDispersion(set, {
       depuis: attacker.pos, vers: target.pos, distance: DISTANCE_DE_DISPERSION, unite: 'm',

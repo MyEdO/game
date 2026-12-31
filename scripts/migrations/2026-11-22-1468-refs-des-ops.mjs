@@ -6,16 +6,17 @@
  * Un identifiant absent de son catalogue ou une clé de destination déjà présente arrête la migration
  * avant toute écriture.
  */
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
 import { emboiterLesRefsDOps } from './lib/refsDOpsEmboitees.mjs';
 import { cheminsDesProjetsLivres } from '../guards/lib/projetsLivres.mjs';
+import { documentOuVide } from './lib/documentOuVide.mjs';
 
 const racine = fileURLToPath(new URL('../../', import.meta.url));
 const dossierDesDonnees = join(racine, 'src/data');
-const lire = (fichier) => JSON.parse(readFileSync(join(dossierDesDonnees, fichier), 'utf8'));
+const lire = (fichier) => JSON.parse(documentOuVide(join(dossierDesDonnees, fichier)));
 const regleDe = (catalogue, entrees = lire(catalogue)) => ({ ids: new Set(entrees.map((e) => e.id)), catalogue });
 
 const maladie = regleDe('maladies.json');

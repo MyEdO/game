@@ -57,7 +57,7 @@ export const genreDeCible = (on: EffectOp['on']): string | undefined => (typeof 
  *    `detournerLeSort`) et le Test qu'impose la rangée d'une Marque (`rollTable.memoriser`, `onTestImpose`) ; et le Flow
  *    d'expiration d'un effet (`jouerLesFinsDEffet`, `runCombatFlow` sur son porteur), dont le réveil et la gueule de bois
  *    du Tableau d'Ivresse (`drunkenness.json`) ; et le Test qu'impose la chute (`regles.json`, `onTestImpose`) ; et le prix d'une bête
- *    forcée (`incidents-monture.json`, `payerLePrixDuJour`, `journeeEnSelle.ts`) ; et le souffle d'un raté de tir
+ *    forcée (`tables.json`, `payerLePrixDuJour`, `journeeEnSelle.ts`) ; et le souffle d'un raté de tir
  *    (`trappings.json`, `jouerSurChacun`, `noyau/integrite.ts`) ;
  *  - `critique` : `routeTriggeredTest(victime, victime, …)`, depuis `applyCriticalToTarget` et
  *    `openCombatEndCascade` (`combat/finDeCombat.ts`) ;
@@ -67,9 +67,8 @@ export const genreDeCible = (on: EffectOp['on']): string | undefined => (typeof 
  *  - `consommable` : `bakeConsumableFlow` réécrit toute feuille sur le buveur (`engine/consumables.ts`), les rangées d'une table `nature: deterioration`
  *    comprises ;
  *  - `critiqueDeCoque` : `bandeTriggeredTest` sur les marins touchés (`engine/shipCritical.ts`, `applyCrewHit`) ;
- *  - `consequenceDeRangee` : `runFlow` sur la `consequence` d'une rangée de table tirée — `sea-events.json`
- *    (`resolveBoardEvent`, `jouerLEvenementDePort`, `finalizeFastVoyage`, `voyageEnMer/traversee.ts`), `tables.json` et les
- *    Événements d'une sorte d'Entreprise de `lieux-services.json` (`jouerLaRangee`, `rangeesDeTable.ts`), et le Test au
+ *  - `consequenceDeRangee` : `runFlow` sur la `consequence` d'une rangée de table tirée — `tables.json` et les
+ *    Événements d'une sorte d'Entreprise de `lieux-services.json` (`ouvrirLaConsequence`, `rangeesDeTable.ts`), et le Test au
  *    départ d'un profil de `profils-de-voyage.json` (`etapeOrientation`, `travelPostes.ts`), et la suite d'un échec
  *    d'Exposition d'une température de `weather.json` (`appliquerLEchecDExposition`, `echecDExposition.ts`), celle d'un
  *    temps de `weather.json` (`etapeSuiteDuTemps`, `travelPostes.ts`),

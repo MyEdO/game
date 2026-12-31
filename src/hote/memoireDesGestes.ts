@@ -22,7 +22,7 @@ import type { EntreesDeLEntete } from './partie';
  *  l'état ou le catalogue, ou qui échange une sauvegarde, et le `depart` suivant se prend après lui ; ou rien. */
 const MEMBRES = {
   reprojeterLEquipement: 'geste', tirerUnBrouillon: 'geste', leverLeBrouillon: 'geste', leverLeTirage: 'geste', leverUneRecrue: 'geste', leverLeDeDuPlan: 'geste',
-  reprendreLaCadence: 'geste', envoyer: 'geste', lancer: 'geste', entrer: 'geste', poserLeGroupe: 'geste', jouerLeFlowDeScene: 'geste', installerLeReserviste: 'geste',
+  reprendreLaCadence: 'geste', envoyer: 'geste', lancer: 'geste', entrer: 'geste', poserLeGroupe: 'geste', jouerLArrivee: 'geste', jouerLeFlowDeScene: 'geste', installerLeReserviste: 'geste',
   transfererLeReservisteSurPlace: 'geste', renvoyerLesHeros: 'geste', remettreLesDotations: 'geste', rappelerLesPretes: 'geste', rendreLaRencontre: 'geste', reprendre: 'geste', relever: 'geste',
   recevoir: 'depart', recomposer: 'depart', envoyerLaBande: 'depart', rendreLaBande: 'depart',
   etat: null, abonner: null, suspendre: null, fermer: null,

@@ -23,7 +23,7 @@ import { bouclierQuiCompte, estUnObjetMagique, qualiteSuperflue, vaALObjet } fro
 import { LOCALISATIONS_DE_COUP, mainDuBras } from '../localisations';
 import { armourPhysiqueAt, paUnParUn } from '../armourBypass';
 import { aRetirer, armeAEnchanter, armesAEnchanter, armuresARajuster, choixDeLaQualite, entreeSansObjet, objetsPerdus } from './sansObjet';
-import { type Applique, type ObjetTenu, faitDArgent, faitDObjet, faitDePossession, nomDeSource, objetPossede, sourceDuLot } from '../faits';
+import { type Applique, type ObjetTenu, faitDArgent, faitDuPret, faitDObjet, faitDePossession, nomDeSource, objetPossede, sourceDuLot } from '../faits';
 import { tableTotale } from '../../lib/tableTotale';
 import {
   isolerDuLot,
@@ -68,6 +68,9 @@ import { daterLesIngredients } from '../brassage';
 import { giveTrappingLabel, itemFromGive, itemLabel, leverDeLExemplaire } from '../items/don';
 import { contexteDeNaissanceDObjet, fixeeALaMain } from '../items/naissance';
 import { formatMoney, fromBrass } from '../money';
+import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
+import { effetDurableSchema } from '../../data/schemas/grammaire/valeurs/enums';
+import { EFFET_DU_PRET, type Pret, effetsAuPret, pretDe } from '../dettes';
 import { partsAuChoix, qualitesAuChoix } from '../qualities/craftEconomy';
 import { qualityRefLabel, refLabel as libelleDeRef } from '../../data/schemas/catalogue/libelles';
 import { tablesDuTirage } from '../traitOctroye';
@@ -357,6 +360,16 @@ export const OPS_DES_OBJETS = {
     const du = Math.round(formuleDuCtx(o.montant, sujets, ctx));
     if (du <= 0) return;
     const bourse = bourseBrass(target);
+    if (o.pret) {
+      const { interet, creancier } = o.pret;
+      const enCours = pretDe(target);
+      const pret: Pret = enCours ? { ...enCours, montant: enCours.montant + du, interet: enCours.interet + interet } : { montant: du, creancier, impayes: 0, interet, ...(ctx.now === undefined ? {} : { depuis: ctx.now }) };
+      setBourseBrass(target, bourse + du, ctx.idNeuf, cat);
+      emettre(target, faitDuPret(target, { geste: 'emprunte', valeur: du, creancier: pret.creancier }));
+      target.activeEffects = enCours ? effetsAuPret(target, () => pret)
+        : [...(target.activeEffects ?? []), { label: libelleDeValeur(effetDurableSchema, EFFET_DU_PRET), effectId: EFFET_DU_PRET, bonus: 0, duration: { scale: 'permanent' }, pret }];
+      return;
+    }
     const paye = Math.min(bourse, du);
     if (paye > 0) { setBourseBrass(target, bourse - paye, ctx.idNeuf, cat); emettre(target, faitDArgent(target, -paye)); }
     if (paye === du) return;

@@ -14,6 +14,7 @@ import { issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
 import type { EchecSansJet, JetPose } from '../engine/tests';
 import type { VoieDuTest } from '../engine/skills';
 import type { Combatant, Difficulty } from '../engine/types';
+import { jouerSurLeNavire } from './effets/feuille';
 import { jouerDesOps } from './effets/ops';
 import type { Get, Set } from './flowTypes';
 import { trajetDEtape, voyageursDuHeros } from './voyageursDuTrajet';
@@ -27,7 +28,8 @@ export const voiesDeLActivite = (specs: readonly SpecAuTest[], difficulty?: Diff
  *  pour une Activité sans Test) sont donnés. Rend l'issue PURE (`TravelActivityResult`, que l'agrégation
  *  d'Étape relit) et ce qu'elle a appliqué (`Applique`, #295, #4574) :
  *   - spec FERMÉE sans Test → son refus nommé (#2588) ;
- *   - `reussite` et ops des bandes `issues` du jet → appliqués par `jouerDesOps` ;
+ *   - `reussite` et ops des bandes `issues` du jet → appliqués par `jouerDesOps`, au bateau de sa compagnie par `jouerSurLeNavire` si
+ *     l'Activité le répare (`repare`, Lustria 83 l.96) ;
  *   - `failExtenue` → op `condition` Exténué, ses faits appliqués (EDOC 053 l.7) ;
  *   - `reverseToken` → jeton d'inversion de la Compétence pratiquée (EDOC 053 l.46 ; décision de règle
  *     2026-11-03, #3059). */
@@ -46,7 +48,9 @@ export function appliquerIssueActivite(
     ? [{ op: 'grantReverseToken', skill: spec.test.skill }]
     : [];
   const extenue: GameOp[] = r.extenue ? [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] : [];
-  applique.push(...applyOpsDeLActivite(get, set, hero, def, [...r.ops, ...jetonDePratique, ...extenue], roll ? issueDeTest(roll, { requis: 0 }, get().catalogue) : undefined));
+  const issue = roll ? issueDeTest(roll, { requis: 0 }, get().catalogue) : undefined;
+  if (def.repare && r.ops.length) jouerSurLeNavire(get, set, { type: 'ops', on: 'navire', ops: r.ops }, { ...contexteDeLActivite(get, hero, def), issue }, hero.id, undefined);
+  applique.push(...applyOpsDeLActivite(get, set, hero, def, [...(def.repare ? [] : r.ops), ...jetonDePratique, ...extenue], issue));
   return { result: r, applique };
 }
 
@@ -55,10 +59,11 @@ export function appliquerIssueActivite(
  *  cette horloge (`dayIndex`), où naissent les objets qu'elle donne (`OpsCtx.trajet`) ; `vise`, l'objet
  *  qu'elle vise et la gravure qu'il reçoit. EDOC 053 l.35 ; MyEdO/game#7023 ; MyEdO/game#7127 */
 export function applyOpsDeLActivite(get: Get, set: Set, hero: Combatant, def: ActivityDef, ops: readonly GameOp[], issue: IssueDeTest | undefined, vise: Pick<OpsCtx, 'objet' | 'gravure'> = {}): Applique {
+  return jouerDesOps(get, set, hero, ops, { ...contexteDeLActivite(get, hero, def), issue, ...vise });
+}
+
+function contexteDeLActivite(get: Get, hero: Combatant, def: ActivityDef): OpsCtx {
   const { catalogue, forgerUnId, gameTime } = get();
   const route = trajetDEtape(get(), voyageursDuHeros(get(), hero.id))?.routeId;
-  return jouerDesOps(get, set, hero, ops, {
-    catalogue, idNeuf: forgerUnId, auteurId: null, label: def.label, issue, ...vise,
-    source: { kind: 'activite', id: def.id }, ...(route === undefined ? {} : { trajet: { route, jour: dayIndex(gameTime) } }),
-  });
+  return { catalogue, idNeuf: forgerUnId, auteurId: null, label: def.label, source: { kind: 'activite', id: def.id }, ...(route === undefined ? {} : { trajet: { route, jour: dayIndex(gameTime) } }) };
 }

@@ -15,6 +15,7 @@ import { libelleDeValeur, nommerChamps, nommerNoeud, nomDeNoeud } from '../gramm
  * celle de la famille `REGIMES_DE_SCENE`, que le handler `ops` du noyau joue. #5650 #5663
  */
 import { changerDeBlocSchema } from './alliance';
+import { moveEntitySchema, retirerGabaritSchema } from './entites';
 import { clearObjectiveSchema, poserAmbitionSchema, revelerLesObjectifsSchema } from './objectifs';
 import { champsDeCible, cibleDesigneeSchema, cibleUnique, CIBLE_UNIQUE, META_DE_CIBLE, type CibleDesignee } from '../grammaire/cibleDesignee';
 import { z } from 'zod';
@@ -81,7 +82,6 @@ import {
   customStatblockSchema,
   DIALOGUES_DE_LA_SCENE,
   emplacementDuGroupeSchema,
-  ENTITES_DE_LA_SCENE,
   MARCHANDS_DE_LA_SCENE,
   offreDeTaverneSchema,
   PERSONNAGES_DE_LA_SCENE,
@@ -553,16 +553,6 @@ export const setDoorSchema = nommerChamps(z.strictObject({
   }
 }), { type: { label: "type"  }, x: { label: "abscisse" }, y: { label: "ordonnée" }, side: { label: "côté"  }, z: { label: "étage" }, open: { label: "ouvert" }, revealed: { label: "révélé" }, attempted: { label: "tentative effectuée" } });
 
-/** Repositionne (ANIMÉ) ou RETIRE une entité de scène posée — mise en scène scriptée (#701 : fuite,
- *  entrée, disparition d'un figurant). `to` = case cible (repositionnement) ; `remove` = l'entité
- *  quitte la scène (après `to` si fourni = fuite-puis-disparition). Entité introuvable = no-op. */
-export const moveEntitySchema = nommerChamps(z.strictObject({
-  type: z.literal('moveEntity'),
-  id: ref(ENTITES_DE_LA_SCENE),
-  to: ptSchema.optional(),
-  remove: z.boolean().optional(),
-}), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, to: { label: "destination" }, remove: { label: "retirer" } });
-
 /** Le son joué, au registre audio : FORME DE SORTIE déclarée nue (patron `sortSchema`). */
 const sonJoueSchema: z.ZodType<string, string> = idDe('son');
 /** Son PONCTUEL (cloche de minuit, cri hors-champ…) — id du registre audio (#701). */
@@ -943,6 +933,7 @@ export type Effect =
   | z.infer<typeof setLightSchema>
   | z.infer<typeof setDoorSchema>
   | z.infer<typeof moveEntitySchema>
+  | z.infer<typeof retirerGabaritSchema>
   | z.infer<typeof playSfxSchema>
   | z.infer<typeof giveSinSchema>
   | z.infer<typeof corruptionExposureSchema>
@@ -1028,6 +1019,7 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
     setLightSchema,
     setDoorSchema,
     moveEntitySchema,
+    retirerGabaritSchema,
     playSfxSchema,
     giveSinSchema,
     corruptionExposureSchema,
@@ -1125,6 +1117,7 @@ nommerEffet(poserAmbitionSchema, "Poser une Ambition");
 nommerEffet(setLightSchema, "Lumière de scène");
 nommerEffet(setDoorSchema, "Porte");
 nommerEffet(moveEntitySchema, "Déplacer une entité");
+nommerEffet(retirerGabaritSchema, "Retirer un gabarit de créature");
 nommerEffet(playSfxSchema, "Son ponctuel");
 nommerEffet(giveTrappingSchema, "Donner un objet");
 nommerEffet(givePossessionSchema, "Donner une possession");

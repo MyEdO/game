@@ -7,6 +7,9 @@
 import { Matrix4, type DataTexture, type DepthTexture, Vector3, Vector4 } from 'three';
 import type { FxDuLieu } from '../../src/noyau/index';
 
+/** Le facteur qui porte une énergie du noyau à une intensité three. */
+export const ENERGIE_EN_THREE = Math.PI;
+
 export interface InstantDuCiel {
   minute: number;
   fx: FxDuLieu;
@@ -20,6 +23,8 @@ export interface Atmosphere {
   rain: { value: number };
   /** Ce que les maisons d'alentour prennent de ciel à l'œil, de 0 en plein champ à 1 au fond d'un puits. */
   venelle: { value: number };
+  /** La part de sa lumière du ciel que garde un dedans : entière pour l'œil qui y est, moindre vue de la rue. */
+  auDedans: { value: number };
   versAbri: { value: Matrix4 };
   toit: { value: DepthTexture | null };
   profondeurAbri: { value: number };
@@ -34,7 +39,7 @@ export interface Atmosphere {
 /** Une atmosphère neuve, ses uniformes aux valeurs initiales de l'`atmosphere` de `weather()`. */
 export function atmosphere(): Atmosphere {
   return {
-    wet: { value: 0 }, clock: { value: 0 }, rain: { value: 0 }, night: { value: 0 }, venelle: { value: 0 },
+    wet: { value: 0 }, clock: { value: 0 }, rain: { value: 0 }, night: { value: 0 }, venelle: { value: 0 }, auDedans: { value: 1 },
     versAbri: { value: new Matrix4() }, toit: { value: null }, profondeurAbri: { value: 0 },
     carteDuSol: { value: null }, cadreDuSol: { value: new Vector4() },
     champDuSol: { value: null }, cadreDuChamp: { value: new Vector3() },
@@ -60,10 +65,10 @@ export const FORME_DE_LA_RUE = `
    return cadreDuChamp.z > 0. ? texture2D(champDuSol, (p - cadreDuChamp.xy) / cadreDuChamp.z).rg : vec2(9., 0.);
  }
  float flaque(vec2 p) {
-   float relief = grain(p * .63) * .54 + grain(p * 2.7) * .30 + grain(p * 14.) * .16;
+   float relief = grain(p * .63) * .62 + grain(p * 2.7) * .30 + grain(p * 14.) * .08;
    float auCaniveau = (murEtUsure(p).x - .84) / .22;
    relief += .12 * exp(-auCaniveau * auCaniveau);
-   return smoothstep(.1, .3, wet) * smoothstep(.69 - .169 * wet, .82 - .16 * wet, relief);
+   return smoothstep(.1, .3, wet) * smoothstep(.66 - .16 * wet, .86 - .16 * wet, relief);
  }
 `;
 

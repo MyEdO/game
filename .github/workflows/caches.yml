@@ -3,8 +3,9 @@ name: Caches
 # Un cache d'Actions ne se lit que depuis la ref qui l'a sauvé ou depuis la branche par défaut. `ci.yml` ne joue
 # jamais sur `main` (son en-tête) : sans ce workflow, chaque branche neuve et chaque entrée de file retire de la
 # Release les GLB épinglés (#3412, #3401), et dérive à froid le périmètre de tests (#2732). Il remplit,
-# sur `main`, les caches que `.github/actions/caches-3d` et `.github/actions/memos-perimetre` restaurent, et ne joue le
-# geste qui remplit l'un (`recuperer-modeles.mjs` qui télécharge, la mesure des balayages non résolus qui dérive) que s'il manque.
+# sur `main`, les caches que `.github/actions/caches-3d`, `.github/actions/memos-perimetre` et `.github/actions/memos-interieurs`
+# restaurent, et ne joue le geste qui remplit l'un (`recuperer-modeles.mjs` qui télécharge, la mesure des balayages non résolus
+# qui dérive, `villes:interieurs` qui juge) que s'il manque.
 on:
   push:
     branches: [main]
@@ -44,6 +45,15 @@ jobs:
           key: ${{ steps.memos.outputs.cle }}
       - if: ${{ steps.caches.outputs.complets != 'true' }}
         run: node hotes/godot/asset/recuperer-modeles.mjs
+      - id: interieurs
+        uses: ./.github/actions/memos-interieurs
+      - if: ${{ steps.interieurs.outputs.complets != 'true' }}
+        run: npm run villes:interieurs
+      - if: ${{ steps.interieurs.outputs.complets != 'true' }}
+        uses: actions/cache/save@v6
+        with:
+          path: node_modules/.cache/interieurs-des-villes
+          key: ${{ steps.interieurs.outputs.cle }}
 
       # Ce workflow n'a pas de porte : il se NOMME en rougissant — registre scripts/gates/workflowsDuDepot.mjs
       # (#1779). Le signaleur est posé par `actions/checkout` et n'importe que `node:*`.

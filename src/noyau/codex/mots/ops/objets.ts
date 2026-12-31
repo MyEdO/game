@@ -86,7 +86,7 @@ export const MOTS_DES_OBJETS = {
     const pourcent = humanizeFormula(o.pct, cat);
     return o.clientele ? t('codex.op.ecouler.clientele', { pourcent, taille: libelleDeValeur(settlementSchema, o.clientele) }) : t(o.unSeulAchat ? 'codex.op.ecouler.unSeulAchat' : 'codex.op.ecouler', { pourcent });
   },
-  dette: (o, cat) => t('codex.op.dette', { montant: typeof o.montant === 'number' ? formatMoney(fromBrass(o.montant)) : t('codex.op.argent.enSous', { valeur: humanizeFormula(o.montant, cat), s: plural(o.montant, '', 's') }) }),
+  dette: (o, cat) => t(o.pret ? 'codex.op.dette.pret' : 'codex.op.dette', { montant: typeof o.montant === 'number' ? formatMoney(fromBrass(o.montant)) : t('codex.op.argent.enSous', { valeur: humanizeFormula(o.montant, cat), s: plural(o.montant, '', 's') }), ...(o.pret ? { creancier: o.pret.creancier, interet: formatMoney(fromBrass(o.pret.interet)) } : {}) }),
   grantWeapon: (o, cat) => o.profilDeLaForme ? t('codex.op.octroiDArme.profil', { nom: o.label }) : t('codex.op.octroiDArme', { nom: o.label, bf: o.plusBF ? 'BF+' : '', degats: humanizeFormula(o.damage, cat) }),
   grantNaturalWeapon: (o, cat) => t('codex.op.octroiDArmeNaturelle', { nom: o.label, bf: o.plusBF !== false ? 'BF+' : '', degats: humanizeFormula(o.damage, cat) }) + (o.value ? t('codex.op.octroiDArmeNaturelle.valeur', { n: o.value }) : ''),
   piecesMaintenues: (o) => t('codex.op.piecesMaintenues', { n: o.enc }),

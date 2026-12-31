@@ -36,7 +36,7 @@ describe('une maison délabrée', () => {
     /** Les m² de `mat` au mur de la rue, à `z`, sous le pignon. */
     const mur = (champs: Partial<Maison>, mat: string, z: number) => {
       const e = maison('taudis', rectangle(10, 10, 26, 20), []), pan = { indices: [] as number[], positions: [] as number[] };
-      for (const l of batir(40, [{ ...e, batisseur: { ...(e.batisseur as Maison), genre: 'taudis', sansFenetres: true, soubassementM: 0.5, ...champs } }]).lots) {
+      for (const l of batir(40, [{ ...e, batisseur: { ...(e.batisseur as Maison), genre: 'taudis', sansFenetres: true, soubassementM: 0.5, ...champs } }], [], [{ id: 'taudis', emprises: ['taudis'] }]).lots) {
         if (l.mat !== mat) continue;
         for (let i = 0; i < l.indices.length; i += 3) {
           const tri = [0, 1, 2].map((k) => [0, 1, 2].map((d) => l.positions[3 * l.indices[i + k] + d]));

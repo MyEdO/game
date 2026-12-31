@@ -65,6 +65,7 @@ import { crochetDuCiel } from '../meteoDuLieu';
 import { journaliser } from '../combatLog';
 import { tenuParUnHumain } from '../sieges';
 import { metaDesVoyageurs, voyageursDuHeros } from '../voyageursDuTrajet';
+import { dataLabel } from '../../data/schemas/dataLabel';
 import { t } from '../../i18n';
 import { campAdvantageHooks } from '../combat/advantagePool';
 import { placeDuHeros } from '../compagnies';
@@ -380,7 +381,7 @@ function referentDeLaReprise(get: Get, reprise: ClotureALier): Combatant | Refer
  * LIE les valeurs d'une suite différée (`lierLesTirages` sur la clôture entière) sur les dés que la porte a posés (#5488) :
  * chaque terme `{dice}` d'une définition est un dé de MONDE, sous la clé `cleDeDe(rang, nom)` ; la valeur est la formule
  * évaluée sur ces dés (`valeurAuxDes`) contre le référent de la reprise. Tous tombés (`des`) ou aucun demandé : la clôture
- * liée. Sinon le premier manquant s'ouvre (`pousserUnDeDuMonde`), libellé par `reprise.label`, porteur de `reprise`, et
+ * liée. Sinon le premier manquant s'ouvre (`pousserUnDeDuMonde`), libellé par `reprise.label` ou du titre d'un Flow, porteur de `reprise`, et
  * `MAIN_RENDUE`. MDG 79 l.164-166
  */
 export function lierLaSuite<C extends ClotureALier>(get: Get, set: SetFn, reprise: C, des?: ReadonlyMap<string, number>, groupe?: string): C | typeof MAIN_RENDUE {
@@ -389,7 +390,7 @@ export function lierLaSuite<C extends ClotureALier>(get: Get, set: SetFn, repris
     const cle = cleDeDe(rang, nom);
     const pose = des?.get(cle);
     if (pose !== undefined) return pose;
-    manque ??= { cle, spec, libelle: t('eff.valeurLiee.de', { label: reprise.label }) };
+    manque ??= { cle, spec, libelle: t('eff.valeurLiee.de', { label: dataLabel(reprise.label, t('eff.titreDeFlux')) }) };
     return 0;
   }, get().catalogue)));
   if (!manque) return lie;
@@ -417,7 +418,7 @@ function programmerLesDifferees(get: Get, set: SetFn, cible: Combatant, ops: rea
 export function applyOpsReprises(get: Get, set: SetFn, cible: Combatant, ops: GameOp[], ctx: OpsCtx) {
   programmerLesDifferees(get, set, cible, ops, ctx);
   const journal = appliquerLesOps(get, set, cible, ops, ctx);
-  set(touchActors(get()));
+  set(touchActors(get(), [cible, ...(ctx.caster ? [ctx.caster] : [])].map((c) => c.id)));
   if (!get().battle) ouvrirLesContagions(get, set, [cible.id]);
   return { applique: [...drainPendingLog(get, set).map((e) => e.entree), ...journal] };
 }
