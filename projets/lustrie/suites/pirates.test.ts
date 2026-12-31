@@ -5,13 +5,13 @@ import type { Possession } from '../../../src/engine/possession';
 import { hasSkillAdvance } from '../../../src/engine/skills';
 import type { Combatant } from '../../../src/engine/types';
 import { garanti } from '../../../src/lib/garanti';
-import { idDeLieuSchema, marchandEnVue, toBrass } from '../../../src/noyau';
+import { flowFromEffects, idDeLieuSchema, marchandEnVue, toBrass } from '../../../src/noyau';
 import { effectifDeLaCompagnie } from '../../../src/noyau/compagnies';
 import { conditionCtxDe } from '../../../src/noyau/bourseFlow';
 import { visiblePlaces } from '../../../src/noyau/worldMap';
 import { drainerCeQuiArrete } from '../../../src/tourAuSiege.testkit';
 import { partie } from '../skeggi';
-import { avecLaCompagnieSauvee, deLaFaction, leGroupeALaTour, rechargerAvec, sauver, type Ouverte } from './skeggi.testkit';
+import { avecLaCompagnieSauvee, deLaFaction, leGroupeALaTour, RATION, rechargerAvec, sauver, type Ouverte } from './skeggi.testkit';
 
 const MARINS = 'marins-de-skeggi', PIRATES = 'pirates-de-port-reaver', KNARR = 'knarr', LANCE = 'lance';
 const jouerUnTour = (x: Ouverte): void => drainerCeQuiArrete(x, () => partie.jouerLeTour(x));
@@ -73,6 +73,7 @@ it('le joueur guette de Port Reaver sur son knarr, dépouille les marins et vend
     const groupe = s().compagnieDuGroupe;
     const lances = () => s().party.flatMap((h) => h.items ?? []).filter((i) => i.trappingId === LANCE).reduce((n, i) => n + (i.qty ?? 1), 0);
     const detroussees = () => s().faitsDuTour.filter(({ fait }) => fait.genre === 'embuscade' && fait.bande.id === groupe && fait.issue === 'detroussement');
+    x.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'giveTrapping', objet: { id: RATION }, count: 45 }] }]) });
     x.partie.envoyer({ type: 'ouvrirLeLieu', args: [] });
     for (let i = 0; i < 6 && !detroussees().length; i++) {
       x.partie.envoyer({ type: 'ordonner', args: [groupe, { verbe: 'embusquer', route: 'mer-playa-port-reaver' }] } as never);

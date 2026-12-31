@@ -4,8 +4,8 @@ import {
   setDoorOpen,
   toggleDoorIn,
   type Scene,
-  basculerLesVolets,
 } from './monde/scene';
+import { basculerLesVolets } from './monde/fermetures';
 import { releaseSeat, RANG_MENEUR, memeCase } from './monde/seating';
 import { membresDeLaCompagnieDuGroupe } from './compagnies';
 import { ecrireActeur, poserCapDuGroupe, meneurDeboutDuMonde, meneurDuMonde, capDuGroupe, estDebout, inBattleId, niMortNiATerre } from './monde/combatants';

@@ -1018,14 +1018,6 @@ export function defaireLesVerrous<S extends Pick<Scene, 'flags'>>(scene: S, p: P
   return mis.length ? { ...scene, flags: { ...scene.flags, ...Object.fromEntries(mis.map(({ rang }) => [verrouKey(p.cle, rang), false])) } } : scene;
 }
 
-/** Ferme la porte de cette arête et remet ses verrous : une NOUVELLE Scène, la même sans porte. PUR. */
-export function verrouillerLaPorte<S extends Pick<Scene, 'walls' | 'flags'>>(scene: S, x: number, y: number, side: WallSide, z: number): S {
-  const seg = doorAt(scene, x, y, side, z);
-  if (!seg) return scene;
-  const { cle, verrous } = verrousDeLArete(seg);
-  return { ...scene, flags: { ...scene.flags, [doorKey(x, y, side, z)]: false, ...Object.fromEntries(verrous.map((_, rang) => [verrouKey(cle, rang), true])) } };
-}
-
 /** La découverte de cette porte secrète a-t-elle été TENTÉE ? Flag runtime (`secretTenteKey`) ; absent =
  *  jamais tentée (false). */
 export function porteTentee(scene: Pick<Scene, 'flags'>, seg: WallSeg): boolean {
@@ -1221,7 +1213,7 @@ export function areteSepareLeCoup(scene: Pick<Scene, 'flags'> & SceneDuVolume, s
 }
 
 /** Clé de flag des volets d'une arête (`scene.flags`) : `true`, ouverts ; absent, clos comme au départ. */
-function voletsKey(x: number, y: number, side: WallSide, z = 0): string {
+export function voletsKey(x: number, y: number, side: WallSide, z = 0): string {
   return `__volets_${x}_${y}_${side}_${z}`;
 }
 
@@ -1231,16 +1223,6 @@ export const aDesVolets = (seg: WallSeg): boolean => !!seg.window && !!seg.shutt
 /** Croisée sans volets, ou aux volets ouverts (arbitrage #1712, 2026-09-08) ; aux volets clos, l'arête est son mur. */
 export const croiseeOuverte = ({ flags }: Pick<Scene, 'flags'>, seg: WallSeg): boolean =>
   !!seg.window && (!seg.shuttered || flags?.[voletsKey(seg.x, seg.y, seg.side, seg.z)] === true);
-
-/** Pose l'état des volets de l'arête (`aDesVolets`) : une NOUVELLE Scène, la même sans volets. PUR. */
-export function poserLesVolets<S extends Pick<Scene, 'walls' | 'flags'>>(scene: S, x: number, y: number, side: WallSide, z: number, ouverts: boolean): S {
-  const seg = aretesA(scene, x, y, side, z).find(aDesVolets);
-  return seg ? { ...scene, flags: { ...scene.flags, [voletsKey(seg.x, seg.y, seg.side, seg.z)]: ouverts } } : scene;
-}
-
-/** Ouvre ou ferme les volets de l'arête `seg` (`aDesVolets`). PUR (nouvelle Scène). MDG 56 l.168 */
-export const basculerLesVolets = <S extends Pick<Scene, 'walls' | 'flags'>>(scene: S, seg: WallSeg): S =>
-  poserLesVolets(scene, seg.x, seg.y, seg.side, seg.z ?? 0, !croiseeOuverte(scene, seg));
 
 /** Arête (case, side N/E/S/O) → forme CANONIQUE de stockage (case, N|E) : le `S` de (x,y) est le `N` de (x,y+1), le `O`
  *  de (x,y) le `E` de (x-1,y). */

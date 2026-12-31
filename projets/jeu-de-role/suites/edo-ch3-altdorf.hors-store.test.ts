@@ -24,7 +24,7 @@ describe('la Königsplatz (EDO 20 à EDO 24)', () => {
   const descendre = () => { aller(18, 7); suivre('suite', 'suite', 'fin'); };
   const cortege = () => { aller(20, 12); expect(dialogue()).toBe('edo-ch3-cortege'); suivre('regarder', 'fin', 'fin'); };
 
-  it('le soir tombe sur l’arrivée ; le chapitre 1 se clôt et ses objectifs s’effacent (21 l.17)', () => {
+  it('le soir tombe sur l’arrivée ; le chapitre 1 se clôt et ses objectifs s’effacent (EDO 21 l.17)', () => {
     arriver(PLACE);
     aller(18, 7);
     expect([dialogue(), get().flags['edo-ch1-clos'], objectifs()]).toEqual(['edo-ch3-altdorf', true, []]);
@@ -38,7 +38,7 @@ describe('la Königsplatz (EDO 20 à EDO 24)', () => {
     expect([entite('gunnar-a-altdorf'), entite('dame-isolde-a-altdorf')].map(Boolean)).toEqual([false, true]);
   });
 
-  it('le Sixième Sens se tait dans la ville, sauf pour un lanceur de sorts (21 l.27)', () => {
+  it('le Sixième Sens se tait dans la ville, sauf pour un lanceur de sorts (EDO 21 l.26)', () => {
     const avec = (h: ReturnType<typeof heros>) => ({ ...h, talents: [...h.talents, { talentId: 'sixieme-sens', times: 1 }] });
     arriver(PLACE, {}, [avec(heros('Un', 1, 'voleur')), avec(heros('Deux', 2, 'sorcier'))] as never);
     aller(18, 7);
@@ -47,7 +47,7 @@ describe('la Königsplatz (EDO 20 à EDO 24)', () => {
     expect(get().party.map((h) => effectiveTalents(h).some((t) => t.talentId === 'sixieme-sens'))).toEqual([false, true]);
   });
 
-  it('l’Empereur passe, le cortège s’en va, un sac disparaît (22 l.17-25)', () => {
+  it('l’Empereur passe, le cortège s’en va, un sac disparaît', () => {
     arriver(PLACE);
     descendre();
     aller(20, 12);
@@ -56,7 +56,7 @@ describe('la Königsplatz (EDO 20 à EDO 24)', () => {
     expect([entite('double-de-l-empereur'), entite('soldat-du-1er-1'), dialogue()]).toEqual([undefined, undefined, 'edo-ch3-vol']);
   });
 
-  it('trois Tests réussis rattrapent le voleur ; intimidé, il lâche le sac : 5 PX (22 l.25, 27 l.9)', () => {
+  it('trois Tests réussis rattrapent le voleur ; intimidé, il lâche le sac : 5 PX', () => {
     arriver(PLACE);
     descendre(); cortege();
     const avant = px();
@@ -82,7 +82,7 @@ describe('la Königsplatz (EDO 20 à EDO 24)', () => {
     expect([dialogue(), get().flags['edo-ch3-sac-rendu'], entite('voleur-de-bagage')]).toEqual(['edo-ch3-voleur-perdu', undefined, undefined]);
   });
 
-  it('le signe reste sans réponse, l’homme trapu emmène les deux inconnus, puis Josef hèle le Riverain (23 l.5-15, 24 l.5-25)', () => {
+  it('le signe reste sans réponse, l’homme trapu emmène les deux inconnus, puis Josef hèle le Riverain (EDO 24 l.5-25)', () => {
     arriver(PLACE);
     descendre(); cortege();
     repondre('laisser');
@@ -98,7 +98,7 @@ describe('la Königsplatz (EDO 20 à EDO 24)', () => {
     expect([get().scene!.id, objectifs()]).toEqual([RUE, ['edo-ch3-batelier']]);
   });
 
-  it('explorer la ville tourne court : trois rues, six morts (21 l.9)', () => {
+  it('explorer la ville tourne court : trois rues, six morts (EDO 21 l.9)', () => {
     arriver(PLACE, { 'edo-ch3-adolphus-vu': true, 'edo-ch3-vol-fini': true });
     descendre();
     for (const suite of [['suite', 'toits', 'fin'], ['fin'], ['fin'], ['fin']]) {
@@ -112,7 +112,7 @@ describe('la Königsplatz (EDO 20 à EDO 24)', () => {
 });
 
 describe('la rue aux Cent Tavernes (EDO 24, EDO 25)', () => {
-  it.each([['silence', 'spectacle', undefined], ['presser', 'mort', true]] as const)('le prédicateur, qu’on réponde %s (25 l.5-9)', (geste, noeud, mort) => {
+  it.each([['silence', 'spectacle', undefined], ['presser', 'mort', true]] as const)('le prédicateur, qu’on réponde %s', (geste, noeud, mort) => {
     arriver(RUE);
     aller(9, 20);
     suivre('ecouter', 'reculer', geste);
@@ -121,7 +121,7 @@ describe('la rue aux Cent Tavernes (EDO 24, EDO 25)', () => {
     expect([get().flags['edo-ch3-predicateur-mort'], !!entite('predicateur')]).toEqual([mort, !mort]);
   });
 
-  it('les gardes au taureau ne parlent du prince qu’à qui a lu l’affiche (22 l.29-35)', () => {
+  it('les gardes au taureau ne parlent du prince qu’à qui a lu l’affiche', () => {
     arriver(RUE);
     aller(11, 32);
     parler('garde-au-taureau-1');
@@ -163,29 +163,29 @@ describe('la soirée au Batelier (EDO 26)', () => {
   const etat = () => ['edo-ch3-max-battu', 'edo-ch3-max-vainqueur', 'edo-ch3-max-evite', 'edo-ch3-soiree-finie'].filter((f) => get().flags[f]);
   beforeEach(() => jusquAuVaEtVient());
 
-  it('qui a dormi en ville retrouve Josef au soir du lendemain (24 l.19, 26 l.9)', () => {
+  it('qui a dormi en ville retrouve Josef au soir du lendemain (EDO 24 l.19, EDO 26 l.9)', () => {
     arriver(QUAIS, { 'edo-ch3-lendemain': true });
     aller(10, 12);
     expect([dialogue(), Math.floor((get().gameTime / 60) % 24)]).toEqual(['edo-ch3-salle', 20]);
   });
 
-  it('un héros au hasard est trempé (26 l.57)', () => {
+  it('un héros au hasard est trempé (EDO 26 l.57)', () => {
     expect(get().party.filter((h) => h.activeEffects?.some((e) => e.effectId === 'asperge-d-alcool'))).toHaveLength(1);
   });
 
-  it('rester assis finit la soirée sans un coup (26 l.65)', () => {
+  it('rester assis finit la soirée sans un coup (EDO 26 l.65)', () => {
     repondre('asseoir');
     expect([dialogue(), etat(), get().battle]).toEqual(['edo-ch3-apres-evite', ['edo-ch3-max-evite', 'edo-ch3-soiree-finie'], null]);
   });
 
-  it('qui lit la salle voit Max surveiller les gardes, et peut le lui dire (26 l.59)', () => {
+  it('qui lit la salle voit Max surveiller les gardes, et peut le lui dire (EDO 26 l.59)', () => {
     repondre('salle');
     expect(dialogue()).toBe('edo-ch3-intuition');
     suivre('fin', 'lever', 'engage', 'asseoir', 'taire');
     expect(etat()).toEqual(['edo-ch3-max-evite', 'edo-ch3-soiree-finie']);
   });
 
-  it('Max battu à la rixe se relève et s’en va : 10 PX, et l’on ne paie plus à boire (26 l.67, 27 l.12)', () => {
+  it('Max battu à la rixe se relève et s’en va : 10 PX, et l’on ne paie plus à boire (EDO 26 l.67)', () => {
     const avant = px();
     suivre('lever', 'frapper');
     expect(get().battle?.coupsRetenus).toBe(true);
@@ -197,19 +197,19 @@ describe('la soirée au Batelier (EDO 26)', () => {
     expect(offertes()).toEqual(['verre-offert', 'fin']);
   });
 
-  it('battu, le groupe se relève parmi ceux que Max a eus avant lui (26 l.67)', () => {
+  it('battu, le groupe se relève parmi ceux que Max a eus avant lui (EDO 26 l.67)', () => {
     suivre('lever', 'frapper');
     tomber();
     expect([dialogue(), etat(), get().battle]).toEqual(['edo-ch3-apres-defaite', ['edo-ch3-max-vainqueur', 'edo-ch3-soiree-finie'], null]);
     expect(get().party.every((h) => h.wounds.current > 0 && !h.dead)).toBe(true);
   });
 
-  it('qui dégaine se retrouve sur le quai avec tous les étrangers (28 l.93-95)', () => {
+  it('qui dégaine se retrouve sur le quai avec tous les étrangers (EDO 28 l.93-95)', () => {
     suivre('lever', 'degainer', 'fin');
     expect([get().scene!.id, get().partyPos.y, etat()]).toMatchObject([QUAIS, 15, ['edo-ch3-soiree-finie']]);
   });
 
-  it('dehors, les nobles se paient par leurs gardes, et Max se tue sans gloire (26 l.65-69)', () => {
+  it('dehors, les nobles se paient par leurs gardes, et Max se tue sans gloire (EDO 26 l.65-69)', () => {
     suivre('asseoir', 'fin');
     aller(19, 17);
     parler('jacob-von-katzenreik');
@@ -225,7 +225,7 @@ describe('la soirée au Batelier (EDO 26)', () => {
     expect([dialogue(), gagnes(avant)]).toEqual(['edo-ch3-max-mort', [5, 5]]);
   });
 
-  it('s’engager ouvre la carrière de Batelier sans PX et vaut 2/- par jour (26 l.11-13)', () => {
+  it('s’engager ouvre la carrière de Batelier sans PX et vaut 2/- par jour (EDO 26 l.11-13)', () => {
     arriver(QUAIS);
     aller(10, 12);
     repondre('fin');
@@ -242,7 +242,7 @@ describe('la soirée au Batelier (EDO 26)', () => {
     expect(bourse() - riche, 'deux jours de gages, un seul engagé').toBe(48);
   });
 
-  it('au Sixième Sens, la filature se dit sans un jet (26 l.73)', () => {
+  it('au Sixième Sens, la filature se dit sans un jet (EDO 26 l.73)', () => {
     get().party.forEach((h, i) => { if (!i) banc.setState({ party: get().party.map((m) => (m.id === h.id ? { ...m, talents: [...m.talents, { talentId: 'sixieme-sens', times: 1 }] } : m)) as never }); });
     suivre('asseoir', 'fin');
     aller(13, 10);
@@ -251,7 +251,7 @@ describe('la soirée au Batelier (EDO 26)', () => {
     expect(dialogue()).toBe('edo-ch3-malaise');
   });
 
-  describe('des projectiles dans la nuit (26 l.73-87)', () => {
+  describe('des projectiles dans la nuit (EDO 26 l.73-87)', () => {
     const rentrer = (de = 1) => { suivre('asseoir', 'fin'); aller(13, 10); parler('josef-au-batelier'); repondre('partir'); repondre('suite', de); };
 
     it.each([['attendre', 'edo-ch3-abattus-sous-vos-yeux'], ['semer', 'edo-ch3-abattus-sur-la-passerelle'], ['ignorer', 'edo-ch3-abattus-au-bateau']] as const)('suivi, %s : les deux hommes meurent (%s)', (geste, suite) => {
@@ -266,7 +266,7 @@ describe('la soirée au Batelier (EDO 26)', () => {
       expect(dialogue()).toBe('edo-ch3-abattus-au-bateau');
     });
 
-    it.each([['attendre', 'carreaux', 'n'], ['semer', 'plaies', 'repris']] as const)('les carreaux, %s : vus tomber, ils se nomment sans un jet ; semés, le tireur les a repris (26 l.81-83)', (geste, reponse, noeud) => {
+    it.each([['attendre', 'carreaux', 'n'], ['semer', 'plaies', 'repris']] as const)('les carreaux, %s : vus tomber, ils se nomment sans un jet ; semés, le tireur les a repris (EDO 26 l.81-83)', (geste, reponse, noeud) => {
       rentrer();
       suivre('suite', geste, 'fin');
       const corps = entite('cadavre-poursuivant-1')!.pos;
@@ -277,7 +277,7 @@ describe('la soirée au Batelier (EDO 26)', () => {
       expect([dialogue(), get().dialogue?.nodeId]).toEqual(['edo-ch3-carreaux', noeud]);
     });
 
-    it('leurs poches, leurs plaies, leur tatouage ; puis le Bérébéli part à l’aube (26 l.83-87, 27 l.10-13)', () => {
+    it('leurs poches, leurs plaies, leur tatouage ; puis le Bérébéli part à l’aube (EDO 26 l.83-87)', () => {
       rentrer();
       suivre('suite', 'ignorer', 'fin');
       aller(28, 20);

@@ -41,7 +41,7 @@ import {
   valeurDeLObjet,
   enMetal,
 } from '../items/inventaire';
-import { aRetenir, bourseARetenir } from '../items/saisie';
+import { aRetenir, bourseARetenir, EFFET_DU_DEPOT } from '../items/saisie';
 import { mainLibrePour, prendreEnMain, recevoirEnMainLibre, recevoirLObjet } from '../items/reception';
 import { type ChoixDOp, estOpAChoix, resoudreLeChoixDOp } from '../opAChoix';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -341,8 +341,8 @@ export const OPS_DES_OBJETS = {
       applyActiveEffect(target, { label: nomDeSource(ctx), bonus: 0, duration: { scale: 'penitences', left: magiques.length }, objetsRetenus: magiques, ...(source ? { source } : {}) }, sortie, cat);
     }
     if (depot.length) {
-      const dejaSaisi = removeActiveEffects(target, (e) => e.effectId === 'affaires-saisies', [], cat).flatMap((e) => e.objetsRetenus ?? []);
-      applyActiveEffect(target, { label: libelleDeValeur(effetDurableSchema, 'affaires-saisies'), bonus: 0, duration: { scale: 'permanent' }, effectId: 'affaires-saisies', objetsRetenus: [...dejaSaisi, ...depot] }, sortie, cat);
+      const dejaSaisi = removeActiveEffects(target, (e) => e.effectId === EFFET_DU_DEPOT, [], cat).flatMap((e) => e.objetsRetenus ?? []);
+      applyActiveEffect(target, { label: libelleDeValeur(effetDurableSchema, EFFET_DU_DEPOT), bonus: 0, duration: { scale: 'permanent' }, effectId: EFFET_DU_DEPOT, objetsRetenus: [...dejaSaisi, ...depot] }, sortie, cat);
     }
   },
   // LDB 40 l.85
