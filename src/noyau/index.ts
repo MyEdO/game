@@ -15,6 +15,7 @@ export { lancementDuProjet, type EntreeEnScene, type LancementDeScenario } from 
 export { campagneDuJeu, campagneDuPaquet, campagneEnPartie, paquetDisqueDuJeu, paquetDuJeu, type BuiltinCampaign } from './campagneLivree';
 export { etatInitialDuJeu, initialNet, objectifEnTete, objectifsDeLaPartie, type EtatDeJeu, type Jeu } from './etat';
 export {
+  avecLaPosition,
   compagnieParId,
   compagniesQuiTiennent,
   effectifDeLaCompagnie,
@@ -1003,9 +1004,11 @@ export {
   groupeDeLObjet,
   objetAuComptoir,
   preferencesDuBien,
+  uniteAuComptoir,
   type EssaiDeLArticle,
   type EssaiDUnMembre,
   type ObjetAuComptoir,
+  type UniteAuComptoir,
 } from './comptoirEnVue';
 export { ouvragesALEchoppe, pieceEnVue, type IssueDeLaPiece, type PieceEnVue } from './pieceAuComptoir';
 export { secoursDu } from './secours';
@@ -1236,6 +1239,7 @@ export { campDe } from './camps';
 export { estUnePersonneEnScene, etablissementTenu, metierEnVue } from './metiers';
 export { campEnVue, eclaireursEnVue, ouverturesAuGroupe, type CampEnVue, type EclaireurAuLieu, type LieuVuDuCamp } from './campEnVue';
 export { departVers } from './tourDeCampagne/gestes';
+export { prendLeTour } from './tourDeCampagne/ordres';
 export { gesteDeResoudreLeTour, ordresDuSiege, siegesEnAttente, tourADerouler } from './tourDeCampagne/sieges';
 export { joursDuTour, premierTour } from './tourDeCampagne/reglage';
 export { nomDuLieuDe } from './tourDeCampagne/croisements';
@@ -1298,6 +1302,7 @@ export {
   UNITES_DU_PLAN_DE_CARTE,
   documentDeProjet,
   lieuDuGroupe,
+  noeudsDuCadre,
   nomDeLaRoute,
   nomDuLieu,
   nomDuPoi,
@@ -1363,6 +1368,7 @@ export { scoreDuMoral } from '../engine/crewMorale';
 export { taverneEnVue } from './tavernFlow';
 export { enCourse, roleDansLaPoursuite } from './coureurs';
 export { pursuitOf } from './pursuitFlow';
+export { poursuiteEnVue } from './embuscade';
 export { courseEnPointsOf, ecartAuPlusProche, type CourseEnPoints } from './poursuiteComplexe';
 export { presencesRevelees, type PresenceRevelee } from './revelation';
 export { fenetreDeManoeuvre } from './combat/manoeuvreDuNavire';

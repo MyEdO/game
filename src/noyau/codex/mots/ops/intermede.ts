@@ -1,7 +1,7 @@
 /** Les phrases des ops : l'intermède. */
 import { t } from '../../../../i18n';
 import { qualityRefLabel, refLabel } from '../../../../data/schemas/catalogue/libelles';
-import { formatMoney, fromBrass, libelleDEchelon, toMoney } from '../../../../engine/money';
+import { formatMoney, libelleDEchelon, toMoney } from '../../../../engine/money';
 import { libelleDeValeur } from '../../../../data/schemas/grammaire/meta';
 import { favorLevelSchema } from '../../../../data/schemas/grammaire/valeurs/recolte';
 import { activitesVisees, classesVisees, porteeDIntermede } from '../portees';
@@ -22,7 +22,6 @@ export const MOTS_DE_L_INTERMEDE = {
   commanderUnOuvrage: (o, cat) => o.ouvrage
     ? t('codex.op.commanderUnOuvrage', { objet: refLabel('trappings', { id: o.ouvrage.id, spec: o.ouvrage.spec }, undefined, cat), qualites: o.ouvrage.qualities.map((q) => qualityRefLabel(q, cat)).join(', '), facteur: o.facteurDeDelai })
     : t('codex.op.commanderUnOuvrage.auChoix', { qualites: (o.qualities ?? []).map((q) => qualityRefLabel(q, cat)).join(', '), facteur: o.facteurDeDelai }),
-  rembourser: (o) => o.montant === undefined ? t('codex.op.rembourser.bornes') : t('codex.op.rembourser', { montant: formatMoney(fromBrass(o.montant)) }),
   faveurAcquittee: (o) => t(o.continent ? 'codex.op.faveurAcquittee.continent' : 'codex.op.faveurAcquittee', { niveaux: o.niveaux.map((n) => libelleDeValeur(favorLevelSchema, n)).join(t('codex.ou')) }),
   perteDeBourse: (o) => t('codex.op.perteDeBourse', { pct: o.pct }) + porteeDIntermede(o),
   revenusDIntermede: (o, cat) => {

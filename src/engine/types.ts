@@ -1045,9 +1045,10 @@ export interface ActiveEffect {
   apContre?: Partial<Pick<Weapon, 'type' | 'matiere'>>;
   /** Ces PA ne s'ajoutent pas à ceux portés : le plus haut des deux vaut à chaque Localisation. HEPG 42 l.49 */
   apNonCumules?: true;
-  /** Ce que le porteur doit encore, en sous de cuivre (op `dette`), réclamé à la clôture de chaque intermède
-   *  (`devisDeCloture`). DSLF 040 l.19 */
+  /** Ce que le porteur doit encore, en sous de cuivre (op `dette`), réclamé à la clôture de chaque intermède (`devisDeCloture`). DSLF 040 l.19 */
   dette?: number;
+  /** Le prêt du porteur (op `dette` à `pret`), dont l'intérêt se réclame à chaque échéance. ADE3 07 l.13-29 */
+  pret?: import('./dettes').Pret;
   /** L'identité d'emprunt du porteur (op `identiteDEmprunt`) : son Statut, et la région où elle s'est établie, lus par
    *  `identitesDEmprunt` (engine/social.ts). DSLF 040 l.29 ; LDB 10 l.566-568 */
   identite?: { statut: import('./money').Status; region?: IdDeRegion };

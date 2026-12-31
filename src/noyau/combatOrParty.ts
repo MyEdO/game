@@ -49,15 +49,14 @@ import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
  *  groupe, les réserves des compagnies (#5252) et les détenus ; hors combat les mêmes (`ecrireActeur`,
  *  MyEdO/game#5251), la série d'attaques subies et la poursuite, hôtes de leurs combattants, les PNJ de scène hébergés (`pnjsHeberges`) ;
  *  la coque du trajet ; dans les trois cas, les bêtes lues par leur projection, qui écrit leur état de corps (`possessionsDesBetesTouchees`, #4804,
- *  #6143, #7465). `qui` borne les réserves notifiées aux compagnies d'un de ces porteurs, et les détenus à ces
- *  porteurs : ceux que l'appelant a pu muter ; sans lui, tous. MyEdO/game#7689 */
+ *  #6143, #7465). `qui` borne les réserves et les détenus notifiés à ces porteurs :
+ *  ceux que l'appelant a pu muter ; sans lui, tous. MyEdO/game#7689 */
 export function touchActors(state: Jeu, qui?: readonly string[]): PatchDeFlux {
   const possessions = possessionsDesBetesTouchees(state);
   const betes = possessions !== state.possessions ? { possessions } : {};
   const file = state.battle ? { battle: { ...state.battle, combatants: [...state.battle.combatants] } } : {};
   if (state.battle && !apresLeReport(state)) return { ...file, ...betes };
-  const reserves = qui ? state.compagnies.filter((c) => c.reserve.some((m) => qui.includes(m.heros.id))) : state.compagnies;
-  const horsDuGroupe = [...reserves.flatMap((c) => c.reserve.map((m) => m.heros.id)), ...state.detenus.flatMap((d) => (!qui || qui.includes(d.heros.id) ? [d.heros.id] : []))];
+  const horsDuGroupe = [...state.compagnies.flatMap((c) => c.reserve), ...state.detenus].map(({ heros }) => heros.id).filter((id) => !qui || qui.includes(id));
   const places = { ...ecrireActeur(state, horsDuGroupe, (h) => h), party: [...state.party], ...file };
   if (state.battle) return { ...places, ...betes };
   return { ...places, ...(state.serieSubie ? { serieSubie: { ...state.serieSubie } } : {}), ...(state.sequence && fichesDeLaCourse(state).length ? { sequence: { ...state.sequence } } : {}), ...(state.travelPlan?.vehicle ? { travelPlan: { ...state.travelPlan } } : {}), ...(state.pnjsHeberges.length ? { pnjsHeberges: state.pnjsHeberges.map((h) => ({ ...h })) } : {}), ...betes };

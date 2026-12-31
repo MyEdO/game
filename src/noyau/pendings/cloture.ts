@@ -312,8 +312,8 @@ export type Cloture =
  *  ADE II 21 l.51-52 */
 export interface SoupconDObjet { objet: string; activite?: EffectSource; nombre: number; soupcons: string[] }
 
-/** Une clôture dont les valeurs se lient à la porte avant qu'elle se joue (`effets/ops.lierLaSuite`), libellée. */
-export type ClotureALier = Extract<Cloture, { verbe: 'reprendreFlow' | 'reprendreFlowDeCombat' | 'reprendreAvecLeTuteur' | 'jouerLUsage' | 'poserLaPeineDeReeducation' | 'denouerLeContrecoup' | 'passerLesTravaux' | 'naitre' }> & { label: string };
+/** Une clôture dont les valeurs se lient à la porte avant qu'elle se joue (`effets/ops.lierLaSuite`), libellée, un Flow sans titre excepté. */
+export type ClotureALier = Extract<Cloture, { verbe: 'reprendreFlow' }> | Extract<Cloture, { verbe: 'reprendreFlowDeCombat' | 'reprendreAvecLeTuteur' | 'jouerLUsage' | 'poserLaPeineDeReeducation' | 'denouerLeContrecoup' | 'passerLesTravaux' | 'naitre' }> & { label: string };
 
 /**
  * CONTEXTE d'une feuille d'ops PORTÉ jusqu'à sa reprise (#1508, #2689) — la partition TOTALE d'`OpsCtx`

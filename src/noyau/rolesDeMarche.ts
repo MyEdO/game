@@ -39,6 +39,7 @@ import { voyageursDuHeros, profilDuTrajet } from './voyageursDuTrajet';
 import { nomDe } from '../engine/nom';
 import { ouSeTient, type OuSurLaCarte, routeEnMer } from './worldMap';
 import { posteAuGibier } from './travelPostes';
+import { abimesDuBateau } from './bateauDuVoyage';
 
 /** La clé d'option du poste `p`, par ids : l'Activité, puis la compétence libre et sa spécialisation, ou le gibier ; son jumeau, dans l'un ou l'autre ordre. */
 export function cleDuPoste(p: StagePosting): string {
@@ -104,10 +105,11 @@ function routesAuDepart(s: Jeu & Partial<CatalogueDeLaPartie>): Extract<OuSurLaC
 }
 
 /** Les Activités de voyage des routes `ou` que le groupe peut prendre (`activitesDeVoyage`), dans l'ordre du catalogue ;
- *  toutes sans route. */
+ *  toutes sans route ; celles qui réparent son bateau, quand il est abîmé (`abimesDuBateau`). */
 function activitesEnVue(s: Jeu, ou: readonly OuSurLaCarte[], cat: Catalogue): ActivityDef[] {
   const profils = ou.flatMap((o) => ('lieu' in o ? [] : [profilDuTrajet(s.worldMap, o.route, o.horsPiste, cat)]));
-  return profils.length ? activitesDeVoyage(profils, cat) : activitiesFor('voyage', cat);
+  const abimes = abimesDuBateau(s, s.compagnieDuGroupe);
+  return profils.length ? activitesDeVoyage(profils, cat, undefined, abimes) : activitiesFor('voyage', cat).filter(({ repare }) => !repare || abimes.includes(repare));
 }
 
 /** Le rôle de marche de chaque membre vivant du groupe (`MarcheurEnVue`), sous la règle des Étapes de voyage ; aucun sans

@@ -250,9 +250,9 @@ function porteurDesRounds(get: Get, p: PorteurDesRounds): Readonly<Combatant> | 
   return p.sceneId === undefined ? porteurParId(get(), p.id) ?? coqueParId(get(), p.id) : ficheGardee(get(), p.sceneId, p.id);
 }
 
-/** Les porteurs mutés en place se publient, et la coque du trajet s'écrit sur le navire de campagne ou au véhicule possédé. */
-function publierLesPorteurs(get: Get, set: Set): void {
-  set(touchActors(get()));
+/** Les porteurs `mutes`, mutés en place, se publient, et la coque du trajet s'écrit sur le navire de campagne ou au véhicule possédé. */
+function publierLesPorteurs(get: Get, set: Set, mutes: Iterable<string>): void {
+  set(touchActors(get(), [...mutes]));
   if (!get().travelPlan?.vehicle) return;
   persistHullWounds(get, set);
   finirAPied(get, set);
@@ -278,9 +278,9 @@ const occupes = (get: Get, porteurs: readonly PorteurDesRounds[]): string[] => p
   return c && !c.dead && etatQueSonActionRetire(c, get().catalogue) ? [p.id] : [];
 });
 
-/** Rend la main au porteur qui la tient : les porteurs se publient et l'entretien reprend à `reprise`. */
-function rendreLaMain(get: Get, set: Set, reprise: RepriseEntretienDesRounds): SignalDeSuite {
-  publierLesPorteurs(get, set);
+/** Rend la main au porteur qui la tient : les porteurs `mutes` se publient et l'entretien reprend à `reprise`. */
+function rendreLaMain(get: Get, set: Set, mutes: Iterable<string>, reprise: RepriseEntretienDesRounds): SignalDeSuite {
+  publierLesPorteurs(get, set, mutes);
   confierLaSuite(set, [{ verbe: 'reprendreEntretienDesRounds', reprise }]);
   return MAIN_RENDUE;
 }
@@ -294,11 +294,11 @@ function rendreLaMain(get: Get, set: Set, reprise: RepriseEntretienDesRounds): S
 export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: RepriseEntretienDesRounds): SignalDeSuite {
   const { porteurs, fin: finDesRounds } = reprise;
   let { rounds, index, roundActif, soigneurs = [], soigne, entretien } = reprise;
-  let mute = false;
+  const mutes = new Set<string>();
   /** Passe `n` Rounds muets (`roundsMuetsDevant`) du porteur `lu` à terre : seule son agonie sans dé y avance. #6400 */
   const passerSesRoundsMuets = (p: PorteurDesRounds, lu: Readonly<Combatant>, n: number): void => {
     const c = p.sceneId === undefined ? lu as Combatant : hebergerLePnjGarde(get, set, p.sceneId, lu);
-    mute = true;
+    mutes.add(c.id);
     const sortie: Applique = [];
     tickDeath(c, sortie, get().catalogue, n);
     if (sortie.length) direLEntretien(get, set, c, sortie);
@@ -341,13 +341,13 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
       const aRetirer = entretien || soigneurs.includes(p.id) ? undefined : etatQueSonActionRetire(debout, get().catalogue);
       if (aRetirer) {
         const c = p.sceneId === undefined ? debout as Combatant : hebergerLePnjGarde(get, set, p.sceneId, debout);
-        mute = true;
+        mutes.add(c.id);
         roundActif = true;
         soigneurs = [...soigneurs, c.id];
         const avant = comptePorteursDeSuite(get());
         const etape = garanti(etapeDeLiberation(get, c, aRetirer, { id: idDansLaSequence(get, `liberation-${c.id}`, 'upkeep'), meta: { differeLaSuite: true } }), aRetirer, 'étape de la libération');
         openSequence(get, set, { title: t('fenetre.recuperation'), icon: etape.icon, purpose: 'upkeep', steps: [etape] });
-        if (comptePorteursDeSuite(get()) > avant) return rendreLaMain(get, set, enCours({ index, ...(soigne ? { soigne } : {}) }));
+        if (comptePorteursDeSuite(get()) > avant) return rendreLaMain(get, set, mutes, enCours({ index, ...(soigne ? { soigne } : {}) }));
       }
       const lu = porteurDesRounds(get, p);
       if (!lu || neVitPlus(lu, get().catalogue)) continue;
@@ -360,7 +360,7 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
       }
       // Le PNJ qui vit ce Round entre parmi les acteurs en jeu, comme un héros. #5350
       const c = p.sceneId === undefined ? lu as Combatant : hebergerLePnjGarde(get, set, p.sceneId, lu);
-      mute = true;
+      mutes.add(c.id);
       if (neuf) {
         roundActif = true;
         delete c.perteDeFinDeRound; // CRB 042 l.13
@@ -371,16 +371,16 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
         const soigneur = soigne || auxPompes || surfaceDuChoix(get, c.id) ? undefined : soignerDOffice(get, set, c, prisAuRound);
         if (soigneur) soigneurs = [...soigneurs, soigneur];
         else if (!soigne && !sonTestOffreLeSoin(get, c)) offrirLeSoinDuRound(get, set, c, prisAuRound);
-        if (comptePorteursDeSuite(get()) > avant) return rendreLaMain(get, set, enCours({ index, soigne: true }));
+        if (comptePorteursDeSuite(get()) > avant) return rendreLaMain(get, set, mutes, enCours({ index, soigne: true }));
         direLEntretien(get, set, c, purgerLHorlogeAuRound(get, set, c, instant));
-        if (comptePorteursDeSuite(get()) > avant) return rendreLaMain(get, set, enCours({ index, soigne: true }));
+        if (comptePorteursDeSuite(get()) > avant) return rendreLaMain(get, set, mutes, enCours({ index, soigne: true }));
         const { forgerUnId, campaignNarratif, catalogue } = get();
         const resolveTrapping = objetDuNarratif(campaignNarratif, catalogue);
         const fin = endOfRound(c, forgerUnId, resolveTrapping, catalogue, instant, crochetsDeBlessure(get, set));
         // CRB 042 l.73. Le Round compté depuis la pose peut faire échoir une perte périodique.
         if (!entretien.avecAgonie && subitDesDegats(c, effetsDEtatEnFinDeRound(c, catalogue))) entretien = { ...entretien, avecAgonie: true };
         direLEntretien(get, set, c, [...fin.journal, ...jouerLesFinsDEffet(get, set, c, fin.echus)]);
-        if (comptePorteursDeSuite(get()) > avant) return rendreLaMain(get, set, enCours({ index, entretien }));
+        if (comptePorteursDeSuite(get()) > avant) return rendreLaMain(get, set, mutes, enCours({ index, entretien }));
       }
 
       const { avecAgonie } = entretien;
@@ -391,7 +391,7 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
         const avant = comptePorteursDeSuite(get());
         const lignes = applyTriggeredEffects(get, c, [effet], 'onRoundEnd', { set, stacks, actif, ...(condition ? { pertesDeFinDeRound: true } : {}) });
         direLEntretien(get, set, c, lignes);
-        if (comptePorteursDeSuite(get()) > avant) return rendreLaMain(get, set, enCours({ index, entretien: { avecAgonie, effetsRestants: effets.slice(position + 1) } }));
+        if (comptePorteursDeSuite(get()) > avant) return rendreLaMain(get, set, mutes, enCours({ index, entretien: { avecAgonie, effetsRestants: effets.slice(position + 1) } }));
       }
       if (attendSonDestin(get(), c)) continue;
       // CRB 038 l.92 ; CRB 042 l.53-55. L'Inconscient reçu au Test ne consomme pas le premier Round de son délai.
@@ -401,7 +401,7 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
           const avant = comptePorteursDeSuite(get());
           jouerLaSequence(get, set, { title: t('step.perteDeSang'), icon: perte.icon, purpose: 'upkeep', steps: [perte] });
           if (comptePorteursDeSuite(get()) > avant) {
-            return rendreLaMain(get, set, enCours({ index, entretien: { avecAgonie, effetsRestants: [], perteDeSangTraitee: true } }));
+            return rendreLaMain(get, set, mutes, enCours({ index, entretien: { avecAgonie, effetsRestants: [], perteDeSangTraitee: true } }));
           }
         }
       }
@@ -409,7 +409,7 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
         const avant = comptePorteursDeSuite(get());
         direLEntretien(get, set, c, jouerLEscaladeDesTraumas(get, set, c, 'horsCombat'));
         if (comptePorteursDeSuite(get()) > avant) {
-          return rendreLaMain(get, set, enCours({ index, entretien: { avecAgonie, effetsRestants: [], perteDeSangTraitee: true, escaladeTraitee: true } }));
+          return rendreLaMain(get, set, mutes, enCours({ index, entretien: { avecAgonie, effetsRestants: [], perteDeSangTraitee: true, escaladeTraitee: true } }));
         }
       }
       if (attendSonDestin(get(), c)) continue;
@@ -419,7 +419,7 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
           const avant = comptePorteursDeSuite(get());
           jouerLaSequence(get, set, { title: t('fenetre.agonie'), icon: de.icon, purpose: 'upkeep', steps: [de] });
           if (comptePorteursDeSuite(get()) > avant) {
-            return rendreLaMain(get, set, enCours({ index, entretien: { avecAgonie, effetsRestants: [], perteDeSangTraitee: true, escaladeTraitee: true, agonieTraitee: true } }));
+            return rendreLaMain(get, set, mutes, enCours({ index, entretien: { avecAgonie, effetsRestants: [], perteDeSangTraitee: true, escaladeTraitee: true, agonieTraitee: true } }));
           }
         } else direLEntretien(get, set, c, finDuRoundDAgonie(c, hemorragieImmediate(c, get().catalogue), get().catalogue));
       }
@@ -428,23 +428,23 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
         const avant = comptePorteursDeSuite(get());
         direLEntretien(get, set, c, jouerLaPriseDeZone(get, set, prises[jouees]).map((e) => e.entree));
         if (comptePorteursDeSuite(get()) > avant)
-          return rendreLaMain(get, set, enCours({ index, entretien: { avecAgonie, effetsRestants: [], perteDeSangTraitee: true, escaladeTraitee: true, agonieTraitee: true, zonesJouees: jouees + 1 } }));
+          return rendreLaMain(get, set, mutes, enCours({ index, entretien: { avecAgonie, effetsRestants: [], perteDeSangTraitee: true, escaladeTraitee: true, agonieTraitee: true, zonesJouees: jouees + 1 } }));
       }
       if (!entretien.reserveTraitee && !c.dead && !attendSonDestin(get(), c) && laReservePasse(c, get().catalogue)) {
         const avant = comptePorteursDeSuite(get());
         passerUnRoundSurLaReserve(get, set, c);
         direLEntretien(get, set, c, []);
         if (comptePorteursDeSuite(get()) > avant)
-          return rendreLaMain(get, set, enCours({ index, entretien: { avecAgonie, effetsRestants: [], perteDeSangTraitee: true, escaladeTraitee: true, agonieTraitee: true, zonesJouees: prises.length, reserveTraitee: true } }));
+          return rendreLaMain(get, set, mutes, enCours({ index, entretien: { avecAgonie, effetsRestants: [], perteDeSangTraitee: true, escaladeTraitee: true, agonieTraitee: true, zonesJouees: prises.length, reserveTraitee: true } }));
       }
     }
     if (zoneAProlongerDIci(get, finDesRounds)) roundActif = true;
     const avantLesOffres = comptePorteursDeSuite(get());
     direLaFinDesSorts(get, set, instant);
-    if (comptePorteursDeSuite(get()) > avantLesOffres) return rendreLaMain(get, set, enCours({ index }));
+    if (comptePorteursDeSuite(get()) > avantLesOffres) return rendreLaMain(get, set, mutes, enCours({ index }));
     for (const p of porteurs) {
       const c = porteurDesRounds(get, p);
-      if (c && daterLesDurees(c as Combatant, instant)) mute = true;
+      if (c && daterLesDurees(c as Combatant, instant)) mutes.add(c.id);
     }
     if (!roundActif) break;
     rounds--;
@@ -452,7 +452,7 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
     roundActif = false;
     soigneurs = [];
   }
-  if (mute) publierLesPorteurs(get, set);
+  if (mutes.size) publierLesPorteurs(get, set, mutes);
   libererLesPnjsHeberges(get, set);
   return undefined;
 }

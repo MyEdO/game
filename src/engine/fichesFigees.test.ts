@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { collecteDeLaFiche, surFichesFigees } from './fichesFigees';
+import { collecteDeLaFiche, mesureDesFiches, relireLaFiche, surFichesFigees } from './fichesFigees';
 import { idsDeTest } from './idsDeTest.testkit';
 import { applyOps } from './ops';
 import { effectiveTalents } from './talentsPossedes';
@@ -16,6 +16,18 @@ describe('les fiches figées', () => {
     const lire = () => collecteDeLaFiche(c, 'essai', CAT, () => [++fois]);
     surFichesFigees([c], () => { lire().push(9); surFichesFigees([c], lire); expect(lire()).toEqual([1]); });
     expect(lire()).toEqual([2]);
+  });
+
+  it('une fiche écrite se relit, ses mesures avec elle, sans délier l’autre', () => {
+    const a = combattantDeTest(), b = combattantDeTest(), d = combattantDeTest();
+    let fois = 0;
+    const lire = (c: object) => collecteDeLaFiche(c, 'essai', CAT, () => [++fois]);
+    const mesurer = (x: object, y: object) => mesureDesFiches(x, y, [], CAT, () => ++fois);
+    surFichesFigees([a, b, d], () => {
+      expect([lire(a), lire(b), mesurer(a, b), mesurer(b, a), mesurer(b, d)]).toEqual([[1], [2], 3, 4, 5]);
+      relireLaFiche(a);
+      expect([lire(b), mesurer(b, d), lire(a), mesurer(a, b), mesurer(b, a)]).toEqual([[2], 5, [6], 7, 8]);
+    });
   });
 
   it('un clone, et la fiche rendue à l’écriture, se relisent', () => {

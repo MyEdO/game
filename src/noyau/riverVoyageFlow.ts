@@ -106,7 +106,9 @@ import {
   worldStep,
   type GroupeDuTest,
 } from './rollSeam';
-import { etapeDeRencontre, rencontresDuJour, tablesNommees } from './rencontresDeVoyage';
+import { etapeDeRencontre, rencontresDeDescente, tablesNommees } from './rencontresDeVoyage';
+import { etapesDuTrajet } from './etapesDuTrajet';
+import { marcheursDe } from './voyageursDuTrajet';
 import type { BuiltCascadeStep } from './stepBrand';
 import { equipageApte } from './monde/combatants';
 import { garanti } from '../lib/garanti';
@@ -277,8 +279,12 @@ export function buildRiverPlan(get: Get, routeId: string, fromPlaceId: IdDeLieu,
   const coque = coqueDeDescente(etat, route, mode, etat.catalogue);
   if (!coque) return null;
   const orders: VoyageOrders = { cadence: opts.cadence ?? DEFAULT_VOYAGE_ORDERS.cadence };
+  // Lustria 83 l.15-16, l.131
+  const etapes = regle('voyage-etapes', etat.catalogue)
+    ? etapesDuTrajet(etat, { routeId, km: route.km, mode }, marcheursDe(etat, 'groupe'), undefined, riverPropulsion(coque, etat.catalogue).m) : undefined;
   return {
     routeId, fromPlaceId, toPlaceId, mode, hoursPerDay: 24, km: route.km, kmDone: 0, interrupted: false, diseasesAtStart: maladiesAuDepart(etat, 'groupe'),
+    ...(etapes === undefined ? {} : { etapes }),
     orders,
     vehicle: coque,
     river: { daysAfloat: 0 },
@@ -553,7 +559,7 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
   // MSRC 29 l.55 ; MDG 67 l.9
   if (hasCondition(coque, ECHOUE, catalogue)) {
     pousseSi(steps, etapeDeRenflouage(get, `fleuve-jour-${river.daysAfloat}`));
-    steps.push(...rencontresDuFleuve(get, route));
+    steps.push(...rencontresDuFleuve(get, set, route, plan.kmDone));
     return { steps, log: logs };
   }
 
@@ -611,14 +617,14 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
     steps.push(approcheDeLEcluse(get, `fleuve-ecluse-${rang}`, { rang }));
   }
 
-  steps.push(...rencontresDuFleuve(get, route));
+  steps.push(...rencontresDuFleuve(get, set, route, plan.kmDone + kmDuJour(get, get().travelPlan!.river!.day)));
 
   return { steps, log: logs };
 }
 
-/** Les péripéties d'auteur de la route, puis les rencontres du jour, comme à terre. LDB 51 l.208 ; CRB 076 l.183 */
-const rencontresDuFleuve = (get: Get, route: MapRoute): BuiltCascadeStep[] =>
-  [...buildAuthorPerilSteps(get, route, PERIL_DIFFERE), ...rencontresDuJour(get, 'groupe', route, 'fleuve-rencontre')];
+/** Les péripéties d'auteur de `route`, puis les rencontres du jour de descente, `kmFin` km parcourus au soir (`rencontresDeDescente`). */
+const rencontresDuFleuve = (get: Get, set: Set, route: MapRoute, kmFin: number): BuiltCascadeStep[] =>
+  [...buildAuthorPerilSteps(get, route, PERIL_DIFFERE), ...rencontresDeDescente(get, set, route, kmFin, 'fleuve-rencontre')];
 
 /** Les rangs des écluses de `route` que le trajet `plan` atteint `km` plus loin sans les avoir franchies : elles
  *  jalonnent la route à intervalles égaux. Valeur maison, le livre laisse leur place libre. MSRC 23 l.9 */

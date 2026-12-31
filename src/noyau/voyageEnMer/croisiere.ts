@@ -1,6 +1,6 @@
 import { chargeDuNavireDeCampagne } from '../carriers';
 import { effectifDuNavire, propulsionEnJeu, type EtatDuVent } from '../shipCrew';
-import { entreeDe, regle } from '../../data/schemas/catalogue/catalogue';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { catalogueDu } from '../../engine/catalogueDu';
@@ -8,7 +8,7 @@ import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { premiereVoie, procedureDeLaVoie, profilNavalDe } from '../../engine/coque';
 import { estUnAeronef } from '../../engine/airNavigation';
 import { refusDesReparations } from '../reparationEnRoute';
-import { navigationMaritime } from '../../engine/seaNavigation';
+import { relaieSesBordees } from '../../engine/seaNavigation';
 import { cargoOverload } from '../../engine/seaVoyage';
 import { navalMoveMod, navalTraitsDe, contenanceDuNavire } from '../../engine/navalTraits';
 import { mApresAvarie, propulsionAvarieeDuNavire, obeitALaBarre } from '../../engine/shipCritical';
@@ -29,13 +29,11 @@ export function mDeCroisiere({ vehicleId, upgrades, criticals, conditions = [] }
   return mApresAvarie(m + navalMoveMod(navalTraitsDe(vehicleId, upgrades, criticals, cat), cat), avarie);
 }
 
-/** Le navire `ship` vogue-t-il de nuit : ses installations (`mer-voguer-de-nuit`), et assez de bras pour relayer son minimum requis
- *  (`bordeesDeNuit`), au plus sa Caractéristique Équipage. MDG 54 l.21, l.41-43 ; MDG 78 l.75 */
+/** Le navire `ship` vogue-t-il de nuit (`relaieSesBordees`). MDG 78 l.75 */
 export function vogueDeNuit(get: Get, ship: Combatant): boolean {
   const { catalogue } = get();
-  if (!regle('mer-voguer-de-nuit', catalogue)) return false;
   const { minimum, presents } = effectifDuNavire(get, ship, []);
-  return presents >= Math.min(minimum * navigationMaritime(catalogue).longsVoyages.bordeesDeNuit, profilNavalDe(ship, catalogue)?.crew ?? minimum);
+  return relaieSesBordees(minimum, presents, profilNavalDe(ship, catalogue)?.crew, catalogue);
 }
 
 /** Refus d'appareiller du navire sous sa `charge`, sur la voie `voie` (`null` : en état) : aucun Mouvement de croisière (MDG 78 l.56-69), barre brisée (MDG 70 l.74), ou

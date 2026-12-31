@@ -3,13 +3,16 @@ import { t } from '../../../../i18n';
 import { refLabel } from '../../../../data/schemas/catalogue/libelles';
 import { marqueNommee, ouLesLibelles, sourceNommee } from '../noms';
 import { humanizeFormula } from '../nombres';
+import { formatMoney, fromBrass } from '../../../../engine/money';
 import { avecSigne } from '../../../../lib/avecSigne';
 import type { MotsDesOps } from '../../humanize';
 
 export const MOTS_DE_L_ENTREPRISE = {
-  interetMajore: (o) => t('codex.op.interetMajore', { facteur: o.facteur }),
+  interetMajore: (o) => t(o.pret ? 'codex.op.interetMajore.pret' : 'codex.op.interetMajore', { facteur: o.facteur }),
   entrepriseSaisie: () => t('codex.op.entrepriseSaisie'),
-  faveurAuCreancier: (o) => t('codex.op.faveurAuCreancier', { level: o.niveau }),
+  faveurAuCreancier: (o) => t(o.pret ? 'codex.op.faveurAuCreancier.pret' : 'codex.op.faveurAuCreancier', { level: o.niveau }),
+  refuserLePret: (o) => t(`codex.op.refuserLePret.${o.refus}`),
+  rembourser: (o) => o.montant === undefined ? t('codex.op.rembourser.bornes') : t(o.pret ? 'codex.op.rembourser.pret' : 'codex.op.rembourser', { montant: formatMoney(fromBrass(o.montant)) }),
   interetMultiplie: (o) => t('codex.op.interetMultiplie', { facteur: o.facteur }),
   niveauPerdu: (o, cat) => o.sorte ? t(o.tous ? 'codex.op.niveauPerdu.tous' : 'codex.op.niveauPerdu.sorte', { sorte: refLabel('lieuxServices', o.sorte, undefined, cat) }) : t(o.suspenduSousDette ? 'codex.op.niveauPerdu.suspendu' : 'codex.op.niveauPerdu'),
   detteReduite: (o) => t('codex.op.detteReduite', { pct: o.pct }),

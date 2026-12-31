@@ -1,6 +1,8 @@
 import { nomDuNavire } from '../carriers';
 import { idDeLaSceneDAbordage } from '../registresDuBord';
 import { estLeNavireDeCampagne } from '../monde/coqueDeCampagne';
+import { placeDeLAdversaire } from '../bandeDeRencontre';
+import { sceneAuteurDuRegistre } from '../monde/registreDesScenes';
 import type { WorldMap, MapRoute } from '../worldMap';
 import type { Scene, VictoryCondition } from '../monde/scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
@@ -36,7 +38,16 @@ import { nomDe } from '../../engine/nom';
 import type { Combatant } from '../../engine/types';
 import { entreeDeConsequencePerdue, entreeDeNarration } from '../../engine/journal';
 import type { EntreeDuJournal } from '../../engine/journal';
-import type { SeaBoarding } from './etat';
+import type { SeaBoarding, SeaVoyageState } from './etat';
+
+/** L'embuscade AUTHORÉE que la route `route` tend encore au voyage `sea` : une rencontre qui attend un adversaire (`placeDeLAdversaire`), que seul le tour
+ *  de campagne lui donne, n'en est pas une. PUR. MyEdO/game#212, MyEdO/game#8024 */
+export function embuscadeDuLarge(sea: Pick<SeaVoyageState, 'ambushFired'> | undefined, route: Pick<MapRoute, 'ambush'> | undefined): MapRoute['ambush'] {
+  const ambush = route?.ambush;
+  if (!ambush || sea?.ambushFired) return undefined;
+  const plateau = sceneAuteurDuRegistre(ambush.scene.id);
+  return plateau?.encounters.some((e) => e.id === ambush.encounter && placeDeLAdversaire(plateau, e)) ? undefined : ambush;
+}
 
 /** Ouvre l'embuscade AUTHORÉE d'une route de mer (couture UNIQUE, #212) — même pipeline que l'embuscade
  *  terrestre (« Attaqués ! », travelFlow) : interruption + scène + rencontre AUTHORÉES. `noSurprise` :
@@ -44,10 +55,11 @@ import type { SeaBoarding } from './etat';
  *  du Test de Perception. Anti-double-feu par `sea.ambushFired`. Retourne `false` si rien à ouvrir. */
 export function openAuthoredSeaAmbush(get: Get, set: Set, route: MapRoute | undefined, noSurprise = true): boolean {
   const plan = get().travelPlan;
-  if (plan?.sea?.ambushFired || !(route?.ambush?.scene.id && route.ambush.encounter)) return false;
+  const ambush = embuscadeDuLarge(plan?.sea, route);
+  if (!ambush) return false;
   set({ travelPlan: { ...plan!, interrupted: true, sea: { ...plan!.sea!, ambushFired: true } } });
-  get().quitterLaScene(route.ambush.scene.id, route.ambush.entry);
-  get().lancerLeCombat(route.ambush.encounter, undefined, { noSurprise });
+  get().quitterLaScene(ambush.scene.id, ambush.entry);
+  get().lancerLeCombat(ambush.encounter, undefined, { noSurprise });
   return true;
 }
 

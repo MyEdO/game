@@ -62,7 +62,7 @@ export function refusDeResoudreLeTour(s: Jeu): RaisonDuRefus | null {
   for (const c of s.compagnies) {
     const ordre = ordres[c.id];
     const marche = ordre && marcheOrdonnee(s, c.id, ordre);
-    const refus = marche ? refusDeLaMarche(s, c.id, marche.route, marche.depuis.lieu, marche.mode, marche.heuresParJour)
+    const refus = marche ? refusDeLaMarche(s, c.id, marche.route, marche.depuis.lieu, marche.mode, marche.heuresParJour, undefined, marche.devis.bateau?.uid)
       : ordre && c.position && quitteLeCamp(ordre) ? refusDeSortir(s, c.id, c.position.lieu, ordre.lieu) : null;
     if (refus) return { motif: 'ordreRefuse', compagnie: dataLabel(c.label), raison: refus };
   }

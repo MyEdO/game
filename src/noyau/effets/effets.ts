@@ -155,7 +155,7 @@ import type { EffectEnv } from './environnement';
 import { priantDeLaPetitePriere, soigneurDuSoinPayant } from './soinPayant';
 import { seuilDeLaPetitePriere, ouvrirLeDeDeLEffet, messageOpHorsDeSaCible, jouerLaFeuille, jouerSurLesCibles, infligerLaPrivation } from './feuille';
 import { ouvrirEtConfier, voiesDuTestDeFlux, jouerLeTestSecret } from './testDuFlux';
-import { ccDuPorteurDuFlow, demanderLesVolontaires, dispenseDuFlow } from './flux';
+import { ccDuPorteurDuFlow, demanderLesVolontaires, dispenseDuFlow, passagesDuNoeud } from './flux';
 import { makeEffectEnv, ecrireLeDrapeau, choisirHeros, ciblesDuFlow } from './environnement';
 import {
   metaDeBranche,
@@ -404,14 +404,15 @@ export function jouerLaPetitePriere(env: EffectEnv, e: Extract<Effect, { type: '
  * reste à consommer et repart en tête de la continuation (il branchera quand le porteur sera clos, sur
  * l'état que sa conséquence aura produit).
  */
-export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff.titreDeFlux'), porteur?: PorteurDuFlow, issue?: IssueDeTest): SignalDeSuite {
+export function runFlow(get: Get, set: SetFn, flow: Flow, titre?: string, porteur?: PorteurDuFlow, issue?: IssueDeTest): SignalDeSuite {
+  const label = titre ?? t('eff.titreDeFlux');
   const batch: Effect[] = [];
   const flush = (): SignalDeSuite => {
     return batch.length ? applyEffectsLoot(get, set, batch.splice(0), dataLabel(label), issue, porteur) : undefined;
   };
   const suiteDuTest = { ...(porteur !== undefined ? { porteur } : {}), ...(issue !== undefined ? { issue } : {}) };
   const confier = (flow: Flow): ArretDeFlow<SignalDeSuite> => {
-    confierLaSuite(set, [{ verbe: 'reprendreFlow', flow, label, ...suiteDuTest }]);
+    confierLaSuite(set, [{ verbe: 'reprendreFlow', flow, label: titre, ...suiteDuTest }]);
     return { arret: MAIN_RENDUE };
   };
   /** Le lot vient de rendre la main : `node` (non consommé) et le reste de la pile deviennent la suite du porteur. */
@@ -420,7 +421,7 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
   /** `sinon` : la pile quand la décision n'a pas été ouverte (rien à décider), `after` quand elle s'est résolue aussitôt. */
   const ouvrir = (ouvre: () => boolean, after: Flow, sinon: Flow): ArretDeFlow<SignalDeSuite> | Flow => {
     let ouverte = false;
-    if (ouvrirEtConfier(get, set, () => { ouverte = ouvre(); }, after, label, porteur, issue)) return { arret: MAIN_RENDUE };
+    if (ouvrirEtConfier(get, set, () => { ouverte = ouvre(); }, after, titre, porteur, issue)) return { arret: MAIN_RENDUE };
     return ouverte ? after : sinon;
   };
   const ccDuFlow = (): ConditionCtx => ccDuPorteurDuFlow(get, porteur);
@@ -429,7 +430,7 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
   // Un `si` de tête se branche avant de lier : seules se tirent les valeurs de la branche tenue.
   let tenu = flow;
   while (tenu.kind === 'si') tenu = (evalCondition(tenu.condition, conditions(), get().catalogue) ? tenu.alors : tenu.sinon) ?? EMPTY_FLOW;
-  const lie = lierLaSuite(get, set, { verbe: 'reprendreFlow', flow: structuredClone(tenu), label, ...suiteDuTest }); // #2097
+  const lie = lierLaSuite(get, set, { verbe: 'reprendreFlow', flow: structuredClone(tenu), label: titre, ...suiteDuTest }); // #2097
   if (lie === MAIN_RENDUE) return MAIN_RENDUE;
   /** `heros` a-t-il la Compétence d'une voie du Test, ou en est-il une sans Compétence ? LDB 09 l.30 ; CRB 020 l.17 */
   const saitTenter = (heros: Combatant, test: FlowTest, cc: ConditionCtx): boolean =>
@@ -497,13 +498,19 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
         const reussi = jouerLeTestSecret(get, node.test, cc, { ...qui, ...(porteur !== undefined ? { porteur } : {}) });
         return reussi === undefined ? after : { kind: 'sequence', etapes: [reussi ? node.reussite : node.echec, after] };
       }
-      return ouvrir(() => ouvrirLeTestDuFlow(get, set, node, cc, qui, label, porteur), after, after);
+      return ouvrir(() => ouvrirLeTestDuFlow(get, set, node, cc, qui, titre, porteur), after, after);
     },
     choix: (node, reste) => {
       const after = reste();
       return ouvrir(() => ouvrirLeChoixDuFlow(get, set, node, label, conditions(), porteur, issue), after, { kind: 'sequence', etapes: [optionDOffice(node.options).flow ?? EMPTY_FLOW, after] });
     },
     repartition: repartitionHorsDuLancer,
+    // Lustria 83 l.145
+    repeter: (node, reste) => {
+      const { passages, tires } = passagesDuNoeud(node, garanti(groupeDuFlow()[0], node.kind, 'porteur du Flow'), get().catalogue);
+      if (!tires) return passages;
+      return vidange(passages, reste) ?? { arret: runFlow(get, set, { kind: 'sequence', etapes: [passages, ...reste().etapes] }, label, porteur, issue) };
+    },
     // Vidange FINALE : la pile est vide, il n'y a plus de suite à confier — le signal est rendu tel quel
     // à l'appelant, à qui de décider (c'est lui qui sait s'il enchaîne quelque chose).
     fin: flush,
@@ -1713,7 +1720,7 @@ export function solderLesObjectifs(get: Get, set: SetFn, soldes: readonly Object
     }
     if (o.secret) continue;
     const tour = s.tourDeCampagne;
-    const objectif = { id: o.id, nom: o.titre ?? o.texte };
+    const objectif = { id: o.id, nom: o.titre ?? o.texte.replace(/\.$/, '') };
     const porteur = o.porteur ? { porteur: designeLePorteur(s, o.porteur) } : {};
     if (!tour) get().ecrireAuJournal(entreeDePiste({ genre: 'objectif', issue: echoue ? 'echoue' : 'accompli', objectif, ...porteur }), idDuPorteur(o.porteur));
     else get().ecrireAuJournal({ sorte: 'tour', fait: echoue ? { genre: 'objectif-echoue', numero: tour.numero, objectif, ...porteur }

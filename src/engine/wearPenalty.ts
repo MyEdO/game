@@ -97,7 +97,7 @@ export const porteHorsDeSaTaille = (c: Pick<Combatant, 'items' | 'size'>, cat: C
 /** Les Tests que servent les outils tenus par `c` hors de sa Taille : la Compétence, et le contexte s'il y en a un, que
  *  leur passif modifie. */
 function testsDesOutilsHorsDeSaTaille(c: Pick<Combatant, 'items' | 'size' | 'weapons'>, cat: Catalogue): Pick<ModDeTest, 'skills' | 'contexte'>[] {
-  const tests = (c.items ?? []).filter((i) => isHeld(c, i) && !possessionASaTaille(i.sizeFor, c.size))
+  const tests = (c.items ?? []).filter((i) => !possessionASaTaille(i.sizeFor, c.size) && isHeld(c, i))
     .flatMap((i) => passifsDeLaFiche(i).flatMap((op): Pick<ModDeTest, 'skills' | 'contexte'>[] => {
       if (op.op === 'testMod') return (op.skills ?? []).map((skill) => ({ skills: [skill], ...(op.contexte ? { contexte: op.contexte } : {}) }));
       const skill = (op.op === 'skillMod' || op.op === 'skillDRBonus') && 'skill' in op ? entreeDe('skills', op.skill?.id, cat) : undefined;

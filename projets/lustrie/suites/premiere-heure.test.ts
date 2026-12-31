@@ -334,7 +334,7 @@ describe('la première heure à Skeggi', () => {
     flow({ type: 'ops', on: 'groupe', ops: [{ op: 'deplacerCompagnie', vers: { lieu: { id: 'pahuax' } } }] } as never);
     j.o.partie.envoyer({ type: 'entrerAuSite', args: [] } as never);
     const note = () => enScene(s())!.conversation?.reponses.find((r) => r.id === 'eviter-les-guetteurs/combat')?.note;
-    expect(note()).toBe(t('ecran.enScene.danger.perdu'));
+    expect(note()).toBe(t('prevision.perdu'));
   }), 120000);
 
   it.each([['r1', 'deux rations'], ['r2', 'une journée à tirer la corde']])('à Pahuax, Gisella montre au groupe comment passer derrière les guetteurs, contre %s : %s (MyEdO/game#7967)', (reponse) => avec(PRETS[0].id, (j, s) => {

@@ -42,9 +42,10 @@ const doc = document(
     /** La table des délits que tire une compagnie de la faction qui sévit (`noyau/justiceDuTour.ts`) ; absente : ses membres ne
      *  relèvent pas de la justice. DSLF 091 */
     delits: ref('table', undefined, 'tiree').optional(),
-    /** Ce que la faction fait de ses prisonniers au bout du temps qu'elle attend leur rançon (`noyau/captifs.ts`) : les enrôler, ou les
-     *  renvoyer ; absente : elle n'en fait pas, et n'en est pas faite. DSLF 086 l.11 ; MyEdO/game#7707 */
-    captifs: enumNomme({ rancon: 'Les renvoyer', enrolement: 'Les enrôler' }).optional(),
+    /** Ce que la faction fait de ses prisonniers au bout du temps qu'elle attend leur rançon (`noyau/captifs.ts`) : les enrôler, les
+     *  vendre sans demander rançon, ou les renvoyer ; absente : elle n'en fait pas, et n'en est pas faite. DSLF 086 l.11 ; Lustria 39 l.49 ;
+     *  MyEdO/game#7707 ; MyEdO/game#8019 */
+    captifs: enumNomme({ rancon: 'Les renvoyer', enrolement: 'Les enrôler', vente: 'Les vendre' }).optional(),
     /** La faction met à sac les lieux qu'elle prend de force (`noyau/priseDuLieu.ts`). EER 068 l.51 ; MyEdO/game#7713 */
     sac: z.literal(true).optional(),
     /** Les accords que la faction passe (`noyau/accords.ts`) ; absente : elle ne traite avec personne. LDB 54 l.84-86 ; MSR 80 l.73 ; MyEdO/game#7712 */
