@@ -7,7 +7,7 @@
  */
 import { vehiculeDeBord } from './monde/shipPostes';
 import { sourceDuCodex, type Combatant, type EffectSource } from '../engine/types';
-import { passiveMods } from '../engine/trauma';
+import { opsDuPorteur, passiveMods } from '../engine/trauma';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { BattleState, Jeu } from './etat';
@@ -21,7 +21,6 @@ import { campOf } from '../engine/relations';
 import type { PorteeDAssaut } from '../data/schemas/grammaire/valeurs/enums';
 import { sourcesEnVue } from './monde/porteurs';
 import { distanceDeCombat, type VoileDeVue } from './monde/lineOfSight';
-import { effetsAgissants } from '../engine/suspension';
 import { hasCapability } from '../engine/capabilities';
 import { hasNoRun } from '../engine/traits/dispatch';
 import { adversairesEngages, bouclierDuBinome } from './combat/surnombre';
@@ -221,9 +220,10 @@ export function refusDeMarcher(scene: Scene | null, battle: BattleState, c: Comb
     ?? (mouvement && mouvement !== 'piedATerreRequis' ? { motif: mouvement, qui: nomDe(c) } : null);
 }
 
-/** Un effet actif retient le porteur au combat (`fleeForbidden`). VDM 57 l.117 */
-export function refusDeFuirSousEffet(c: Combatant): RaisonDuRefus | null {
-  return effetsAgissants(c).some((effect) => effect.fleeForbidden) ? { motif: 'retenuAuCombat' } : null;
+/** Un effet ou une capacité retient le porteur au combat (op `forbidFlee`), sauf, `volontaire`, de la fuite qu'un État impose
+ *  (`doitFuir`). VDM 57 l.117 ; EDOC 084 l.171 ; LDB 16 l.52 */
+export function refusDeFuirSousEffet(battle: Pick<BattleState, 'combatants'>, c: Combatant, cat: Catalogue): RaisonDuRefus | null {
+  return opsDuPorteur(c, 'forbidFlee', cat).some((o) => !o.volontaire || !doitFuir(battle, c, cat)) ? { motif: 'retenuAuCombat' } : null;
 }
 
 /** Le Mouvement du Tour est déjà entamé. */

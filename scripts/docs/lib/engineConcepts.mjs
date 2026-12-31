@@ -246,6 +246,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/qualities/ids.ts', 'Identifiants de qualités'],
   ['src/engine/qualities/types.ts', 'Types de qualités'],
   ['src/engine/gesteOffert.ts', 'Geste qu’un effet offre à son porteur tant qu’il dure : Action, Mouvement ou geste gratuit'],
+  ['src/engine/reparationDesStructures.ts', 'Réparation des Structures : le geste qu’elles offrent à qui sait leur Métier'],
   ['src/engine/relanceTenue.ts', "Relance gardée par un porteur, dont le second résultat tient"],
   ['src/engine/relations.ts', 'Relations entre entités'],
   ['src/engine/reportDesBlessures.ts', 'Blessures d’un adversaire plus fort, rendues au prochain coup'],

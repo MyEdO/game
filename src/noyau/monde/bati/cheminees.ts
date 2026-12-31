@@ -275,7 +275,13 @@ export function poserLesCheminees(scene: Scene, decors: DecorsDuBati, souches: S
   const emprises = new Map(scene.emprises?.map((e) => [e.id, e])), reliees = new Set<string>();
   const acces = new Map(interieurs.map((plan) => [plan, accesAuxPassages(plan, portes)]));
   const ajoutees: Souche[] = [];
-  const poser = (emprise: string, { pieces: dessinees, fumee }: ReturnType<Souche['dessiner']>) => { pieces.push(...dessinees); cheminees.push({ emprise, bouche: fumee }); };
+  /** Pose la souche `s`, et dit à ses pièces et aux raccords bâtis `depuis` le pied qui les porte. */
+  const poser = ({ emprise, x, z, low }: Souche, { pieces: dessinees, fumee }: ReturnType<Souche['dessiner']>, depuis: number) => {
+    const raccords = atelier.pieces.slice(depuis), pied: PointDeBati = [x, raccords.length ? 0 : low, z];
+    for (const p of [...dessinees, ...raccords]) p.piedDeCheminee ??= pied;
+    pieces.push(...dessinees);
+    cheminees.push({ emprise, bouche: fumee });
+  };
   for (const [indice, initiale] of souches.entries()) {
     const id = initiale.emprise, { story } = emprises.get(id)!.batisseur as MaisonMarchande, plan = plans.get(id)!, vis = parMaison.get(id), interieur = planDe.get(id);
     const dedans: DedansDeMaison = { vis, plan: interieur, tourelles: escaliers.filter((e) => e.emprise === id && e.baseM !== undefined) };
@@ -292,6 +298,7 @@ export function poserLesCheminees(scene: Scene, decors: DecorsDuBati, souches: S
       return tient;
     };
     let assemblage: ReturnType<Souche['dessiner']> | undefined;
+    const avant = atelier.pieces.length;
     const siens = reliees.has(id) ? [] : foyers.map(({ contour, departM }) => foyerDeDecor(id, contour, departM)).filter((f) => dansLeContour({ x: f.x, y: f.z }, mur));
     /** Relie `lies` à une seule souche par des conduits qui courent au plus de `pente`, et lui donne le rang de la première ou l'ajoute aux autres. */
     const relier = (lies: readonly FoyerDuBati[], pente = Infinity) => {
@@ -300,13 +307,14 @@ export function poserLesCheminees(scene: Scene, decors: DecorsDuBati, souches: S
         if (chemins.some((c) => c.depart < c.hotte || c.rapport > pente) || !libre(chemins.flatMap((c) => c.conduits))) continue;
         const dessin = s.dessiner();
         if (initiale.horsDesTours && !initiale.horsDesTours(dessin.pieces)) continue;
-        if (assemblage) { ajoutees.push(s); poser(id, dessin); }
-        else { souches[indice] = s; assemblage = dessin; }
+        const depuis = atelier.pieces.length;
         reliees.add(id);
         for (const chemin of chemins) {
           raccorder(atelier, chemin);
           conduits.push(...chemin.conduits);
         }
+        if (assemblage) { ajoutees.push(s); poser(s, dessin, depuis); }
+        else { souches[indice] = s; assemblage = dessin; }
         return true;
       }
       return false;
@@ -340,7 +348,7 @@ export function poserLesCheminees(scene: Scene, decors: DecorsDuBati, souches: S
       assemblage = initiale.dessiner();
       if (initiale.horsDesTours && !initiale.horsDesTours(assemblage.pieces)) continue;
     }
-    poser(id, assemblage);
+    poser(souches[indice], assemblage, avant);
   }
   souches.push(...ajoutees);
   for (const { id, batisseur } of scene.emprises ?? []) {

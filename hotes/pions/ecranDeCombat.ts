@@ -30,7 +30,7 @@ import { chromeDuCombat, tourDeCombat } from '../kit/tour';
 import { defilerAuPied } from '../kit/listes';
 import { poserLesInsecables } from '../kit/survols';
 import { combatAutomatique } from './cadence';
-import { tenirLeCombat } from './combatALEcran';
+import { combatOuvert, tenirLeCombat } from './combatALEcran';
 import {
   FICHE_NEUVE,
   idDuRang,
@@ -290,7 +290,7 @@ export function poserLePas(conteneur: HTMLElement, pas: PlateauDuPas, { dessine 
     poserAuPlan(plateau, el);
     const echelle = c.vue ? ECHELLE_DES_FIGURINES : place.echelle;
     el.style.setProperty('--s', String(echelle));
-    if (dessine && !pas.terrain.parLeMonde.includes(c.id)) poserCeQuiCache(calque, plateau, el, c, echelle, cleDuPlateau(conteneur));
+    if (dessine && !pas.terrain.parLeMonde.includes(c.id)) poserCeQuiCache(calque, plateau, el, c, echelle, cleDuPlateau(conteneur), c.id === pas.actif);
     const tenue = pions.find((l) => l.id === c.lanceur);
     const mains = tenue && placeDuPion(plateau, tenue.pos![0], tenue.pos![1], tenue.empreinte, tenue.pos![2], tenue.rayonM, tenue.avance);
     el.querySelector(':scope > svg.corde')?.remove();
@@ -688,7 +688,7 @@ function brancherLesClics(ecran: HTMLElement, vie: AbortSignal) {
     else return;
     ev.preventDefault();
   });
-  addEventListener('keydown', (ev) => { if (enCours?.scene === ecran) auClavier(ev); }, { signal: vie });
+  addEventListener('keydown', (ev) => { if (enCours?.scene === ecran && combatOuvert()) auClavier(ev); }, { signal: vie });
   brancherLesElements(ecran, (jeu) => {
     if (enCours?.scene !== ecran) return;
     if ('reglages' in jeu) return tenirLaPause(jeu.reglages ? { rangs: [0] } : null);

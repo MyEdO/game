@@ -329,16 +329,9 @@ export function autourDuVehicule(
   });
 }
 
-/** `c` est-il un PASSAGER au combat — un membre d'ÉQUIPAGE d'une coque présente, à l'échelle MER ? Le NAVIRE agit
- *  alors en UNITÉ : « la performance des Personnages représente celle de tout l'équipage » (MDG 72 l.34) →
- *  l'équipage n'a pas de slot d'initiative. Le passager RESTE dans `battle.combatants` (cible d'Éclats / Critiques
- *  d'équipage, futur combattant de Pont à l'abordage) ; seul son SLOT d'`order` est retiré. Qui tire la coque
- *  (`tireLaCoque`) n'est pas à son bord : il garde le sien. TOS 24 l.9. PUR.
- *
- *  NE COUVRE PAS les MONTURES : RAW « Combat monté » (LDB 14 l.180) — « une monture sans le Trait Nerveux est un
- *  autre combattant à part entière, et peut effectuer sa propre Action » → une monture GARDE son tour. (La désynchro
- *  monture/cavalier est un bug de SYNCHRO DE POSITION — le cavalier utilise le Mouvement de sa monture, l.177 —, pas
- *  un bug de tour : à corriger côté mouvement, pas ici.) */
+/** `c` est-il un PASSAGER au combat : membre d'équipage d'une coque présente, à l'échelle de la mer ? Le navire agit en unité et
+ *  son équipage n'a pas d'Initiative propre (maison, #1595) ; il reste une cible de `battle.combatants`. Qui tire la coque
+ *  (`tireLaCoque`) n'est pas à son bord, et une monture garde son tour. MDG 72 l.34 ; TOS 24 l.9 ; LDB 14 l.180. PUR. */
 export function isPassengerInBattle(c: Combatant, combatants: Combatant[], merScale: boolean, cat: Catalogue = catalogueDuProcessus()): boolean {
   return merScale && !tireLaCoque(c, cat) && !!shipOfCrew(combatants, c.id);
 }
@@ -359,7 +352,7 @@ export function servingCrewPresent(chef: Combatant, combatants: Combatant[], cat
   return poste && serviceDeLaPiece(poste, chef, combatants, cat).qualifies;
 }
 
-/** Aucun des servants nommés de `poste` n'est en état de la servir : en mer, l'équipage abstrait du navire le fait, au complet. MDG 72 l.34. PUR. */
+/** Aucun des servants nommés de `poste` n'est en état de la servir : en mer, l'équipage abstrait du navire le fait, au complet. MDG 72 l.32. PUR. */
 const servieParLEquipage = (poste: ShipPoste, combatants: readonly Combatant[]): boolean =>
   !exposedCrew(combatants.filter((c) => poste.crewIds?.includes(c.id))).length;
 
@@ -418,30 +411,6 @@ function arcDir8(side: FireArc, heading: Dir8): Dir8 {
   }
 }
 
-/**
- * Position d'une pièce dans l'espace de la SCÈNE (index/rendu top-down uniquement, AUCUN effet combat — RAW :
- * placement libre, pas de slot fixe). Ordre de résolution :
- *   1. `poste.anchor` authoré (fait foi).
- *   2. sinon la position de la coque, décalée vers le BORD par l'arc quand l'empreinte > 1 et que `side`+`heading`
- *      sont connus (FireArc → Dir8-monde via le cap, pas × ~empreinte/2 depuis le centre). Plusieurs pièces d'un
- *      même bord peuvent partager une case (le composant les regroupe). Sinon la position de coque telle quelle.
- * `undefined` si la coque n'a pas de position. PUR.
- */
-export function posteAnchor(
-  hull: Combatant,
-  poste: ShipPoste,
-  opts?: { heading?: Dir8 },
-): { x: number; y: number; z?: number } | undefined {
-  if (poste.anchor) return poste.anchor;
-  if (!hull.pos) return undefined;
-  if (hull.footprint && hull.footprint > 1 && poste.side && opts?.heading) {
-    const d = DIR8_DELTA[arcDir8(poste.side, opts.heading)];
-    const step = Math.floor(hull.footprint / 2);
-    return { x: hull.pos.x + d.gx * step, y: hull.pos.y + d.gy * step, ...(hull.pos.z !== undefined ? { z: hull.pos.z } : {}) };
-  }
-  return { x: hull.pos.x, y: hull.pos.y, ...(hull.pos.z !== undefined ? { z: hull.pos.z } : {}) };
-}
-
 /** Ordre de priorité RELATIF au cap `heading` (pas de Dir8.indexOf, mais l'ÉCART de crans) pour peupler la
  *  formation d'un poste terrestre CREWÉ — droite, gauche, puis les 2 angles arrière, puis l'arrière : jamais
  *  l'avant (crans 0/±1, exclus), l'engin y frappe : formation d'interface (#210). */
@@ -452,8 +421,7 @@ const CREW_FORMATION_STEPS = [2, 6, 3, 5, 4] as const;
  * formation d'interface (#210). Anneau de cases adjacentes à l'empreinte de `hull` (Chebyshev 1), ORDONNÉ (`CREW_FORMATION_STEPS`) :
  * flanc droit, flanc gauche, angle arrière-droit, angle arrière-gauche, arrière — jamais l'avant, où l'engin
  * frappe. `opts.heading` = cap vers lequel l'engin frappe (le SENS de poussée, pas un cap de coque) ; combiné à
- * `poste.side` via `arcDir8` si le poste porte un côté (généralise `posteAnchor`, qui gère déjà `hull.footprint
- * > 1`). GÉOMÉTRIE PURE : ne connaît pas l'occupation de la scène — `assignCrewFormation` filtre/retombe sur
+ * `poste.side` via `arcDir8` si le poste porte un côté. GÉOMÉTRIE PURE : ne connaît pas l'occupation de la scène — `assignCrewFormation` filtre/retombe sur
  * `findFreeTile` pour un poste à l'empreinte enclavée. PUR.
  */
 export function crewFormationSlots(
@@ -854,18 +822,19 @@ export function pieceADesamorcer(
 /** Postes qu'un `actor` peut REJOINDRE maintenant : ceux d'un emplacement/coque ADJACENT (empreinte, ≤ 1 case)
  *  dont il ne fait PAS DÉJÀ partie de l'équipage ; une pièce qui nomme sa `station`, de son camp seul, s'il est à pied et
  *  libre de la sienne (`posee`) ; celle d'un aéronef, à qui est à son bord (DPG 29 l.40, l.52). Une pièce déjà servie reste « rejoignable » en SUPPORT (Arme
- *  d'équipe : on peut être plusieurs à servir) — `serveAtPoste` décide ensuite chef-vs-support ; aucun pour qui tire une
+ *  d'équipe : on peut être plusieurs à servir), sauf par un adversaire — `serveAtPoste` décide ensuite chef-vs-support ; aucun pour qui tire une
  *  coque (`tireLaCoque`). KIND-AGNOSTIQUE (héros/PNJ/ennemi) — SOURCE UNIQUE de la disponibilité « Servir cette pièce », consommée par l'affordance
  *  JOUEUR ET l'énumération IA. PUR. */
 export function servablePostes(scene: Scene | null, actor: Combatant, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): { hull: Combatant; poste: ShipPoste }[] {
   if (!actor.pos || isOutOfAction(actor) || tireLaCoque(actor, cat)) return [];
   const out: { hull: Combatant; poste: ShipPoste }[] = [];
   const corps = vehiculeDeBord(combatants, actor, cat) ?? actor;
+  const tenueParLAdversaire = (poste: ShipPoste): boolean => isPosteManned(poste, combatants) && combatants.some((c) => c.id === poste.crewIds?.[0] && effectivelyHostile(c, actor));
   for (const hull of combatants) {
     if (!hull.postes?.length || !hull.pos || !auContact(scene, corps, hull)) continue;
     if (estUnAeronef(hull.creatureId, cat) && !hull.crewIds?.includes(actor.id)) continue;
     const aBord = campOf(hull) === campOf(actor) && !actor.mountId && !actor.riderId && !stationTenue(combatants, actor, cat)?.posee;
-    for (const poste of hull.postes) if (!(poste.crewIds ?? []).includes(actor.id) && (!poste.station || aBord)) out.push({ hull, poste });
+    for (const poste of hull.postes) if (!(poste.crewIds ?? []).includes(actor.id) && (!poste.station || aBord) && !tenueParLAdversaire(poste)) out.push({ hull, poste });
   }
   return out;
 }

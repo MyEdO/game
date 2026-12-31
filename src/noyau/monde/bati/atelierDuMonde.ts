@@ -26,6 +26,7 @@ import { equarrir } from './equarrir';
 import { releverLesVitres } from './vitres';
 import { enPierreNaine } from './pierreNaine';
 import { silhouettesDe } from './silhouette';
+import { ruinesDe } from './ruine';
 import { portailsDesClotures, poserClotures } from './clotures';
 import { batirLaCage, pleinDeLaCage } from '../batiment/ascenseur';
 import { batirLeDedans, portesDuDedans } from '../batiment/batir';
@@ -63,6 +64,14 @@ function delabrerLesPortes(portes: readonly PorteDuBati[], { emprises = [] }: Sc
 function vieillirLeDedans(pieces: readonly PieceDeBati[], { emprises = [] }: Scene) {
   const usures = new Map(emprises.map((e) => [e.id, usureDe(e)]));
   for (const p of pieces) if (p.dedans) { const u = usures.get(p.emprise); p.usure = u?.delabrement ? { ...u, suie: 0, mousse: 0 } : undefined; }
+}
+
+/** Les `pieces` de `scene` que ses `ruines` laissent, et leurs décombres. */
+function ruiner(pieces: readonly PieceDeBati[], ruines: ReturnType<typeof ruinesDe>, scene: Scene): readonly PieceDeBati[] {
+  if (ruines.aucune) return pieces;
+  const decombres = ruines.decombres();
+  salir(decombres, scene);
+  return [...pieces.flatMap(ruines.piece), ...decombres];
 }
 
 /** Les étapes d'`atelierDuMorceau`, dont `avancer` reçoit la part faite. */
@@ -147,7 +156,7 @@ export function ebaucheDuMorceau([scene, , enFace, voisines]: MorceauDeBati, por
   const penchees = silhouettesDe({ ...scene, emprises: scene.emprises?.filter(({ batisseur: b }) => b?.type === 'maisonMarchande' && b.devers) }, []);
   const souches = toiture.souches.flatMap((s) => s.dessiner().pieces);
   salir(souches, scene);
-  const pieces = [...atelier.pieces, ...souches, ...dehors.pieces]
+  const pieces = ruiner([...atelier.pieces, ...souches, ...dehors.pieces], ruinesDe(scene), scene)
     .filter((p) => sienne(p.emprise) && porteeDe(p) === 'loin').map(penchees.piece).map((p) => ({ ...p, tranche: 0, faces: facesAuLoin(p, emprises.get(p.emprise)).flatMap((f) => (f.mat === 'baie' ? vitreAuLoin(f, p, emprises.get(p.emprise)) : f)) }));
   return dessiner(pieces, (p) => p, scene, portes, () => 'loin');
 }
@@ -178,6 +187,12 @@ export function preparerLeMorceau(morceau: MorceauDeBati): { releve: BatiDUnMorc
     ebauche: { lots: ebaucheDuMorceau(morceau, seuils), vantaux: [] },
     detail: { lots: dessiner(pieces, finir, morceau[0], seuils, porteeDe), vantaux: portes.flatMap(({ id, vantail }) => (vantail ? [[id, vantail]] : [])) },
   };
+}
+/** Les pièces du dehors des maisons de `scene`, chacune dans sa silhouette, et leurs portes, au repère du relevé : ce qu'un
+ *  dessin vu d'un seul regard en lit. MyEdO/game#5217 */
+export function dehorsDuBati(scene: Scene, decors: DecorsDuBati): { pieces: PieceDeBati[]; portes: PorteDuBati[] } {
+  const batis = morceauxDuBati(scene, decors).map((morceau) => batirLeMorceau(morceau));
+  return { pieces: batis.flatMap(({ pieces, finir }) => pieces.filter((p) => !p.dedans).map(finir)), portes: batis.flatMap(({ portes }) => portes.filter((p) => p.epaisseurM === undefined)) };
 }
 /** Le relevé du morceau bâti `bati` : ni lot, ni vantail de ses portes. */
 function releverLeMorceau({ pieces: _pieces, finir: _finir, seuils: _seuils, portes, ...bati }: ReturnType<typeof batirLeMorceau>): BatiDUnMorceau {
@@ -233,17 +248,17 @@ function batirLeMorceau([scene, decors, enFace, voisines]: MorceauDeBati, avance
   const avantLesCheminees = pieces.length;
   const { conduits, cheminees: sorties, feux: atres } = etape(poserLesCheminees(scene, decors, toiture.souches.filter(entiere), pieces, portes, escaliers, plans));
   salir(pieces.slice(avantLesCheminees), scene);
-  const silhouettes = silhouettesDe(scene, conduits);
-  const cheminees = [...sorties.filter((c) => sienne(c.emprise)).map((c) => silhouettes.point(c.emprise, c.bouche)), ...marchandes.filter((e) => sienne(e.id)).flatMap((e) => bouchesDesTourelles(e, scene))];
-  const feux = [...atelier.feux, ...dehors.feux, ...atres].filter((f) => sienne(f.emprise)).map(({ emprise, foyer, ton }) => ({ foyer: silhouettes.point(emprise, foyer), ton }));
+  const silhouettes = silhouettesDe(scene, conduits), ruines = ruinesDe(scene);
+  const cheminees = [...sorties.filter((c) => sienne(c.emprise) && !ruines.a(c.emprise)).map((c) => silhouettes.point(c.emprise, c.bouche)), ...marchandes.filter((e) => sienne(e.id)).flatMap((e) => bouchesDesTourelles(e, scene))];
+  const feux = [...atelier.feux, ...dehors.feux, ...atres].filter((f) => sienne(f.emprise) && !ruines.a(f.emprise)).map(({ emprise, foyer, ton }) => ({ foyer: silhouettes.point(emprise, foyer), ton }));
   const usureDansLaScene = (id: string) => { const e = scene.emprises?.find((x) => x.id === id); return e && usureDe(e); };
   portes.push(...portails, ...hersesDesPassages(siennes), ...plans.flatMap((plan, i) => portesDuDedans(plan, batiments[i].emprises[0], usureDansLaScene(batiments[i].emprises[0]))));
   delabrerLesPortes(portes, scene);
   const siens = <T extends { emprise: string }>(liste: readonly T[]) => liste.filter((x) => sienne(x.emprise));
   const ici = batiments.map((b, i) => ({ ...b, plan: plans[i] })).filter((b) => sienne(b.emprises[0]));
   return {
-    /** Les pièces à dessiner ; `finir` donne à chacune sa silhouette. */
-    pieces: siens(pieces), finir: (p: PieceDeBati) => silhouettes.piece(p.usure?.delabrement === 1 && !p.vantail ? equarrir(p) : p), seuils: portes, cheminees, feux, portes: siens(portes), escaliers: siens(escaliers), conduits: [...siens([...conduits, ...cages.map(({ l, emprise }) => pleinDeLaCage(l, emprise))]), ...pleins], solsFluviaux, courtines,
+    /** Les pièces à dessiner, ce que les ruines en laissent ; `finir` donne à chacune sa silhouette. */
+    pieces: siens(ruiner(pieces, ruines, scene)), finir: (p: PieceDeBati) => silhouettes.piece(p.usure?.delabrement === 1 && !p.vantail ? equarrir(p) : p), seuils: portes, cheminees, feux, portes: siens(portes).filter((p) => ruines.tient(p.emprise, [p.x, (p.baseM ?? 0) + p.hauteur, p.z])), escaliers: siens(escaliers), conduits: [...siens([...conduits, ...cages.map(({ l, emprise }) => pleinDeLaCage(l, emprise))]), ...pleins], solsFluviaux, courtines,
     batiments: ici, plans: [...ici.map((b) => b.plan), ...tours], sansAcces: siens(sansAcces),
     vitres: new Map([...vitres].filter(([id]) => sienne(id))),
   };

@@ -98,6 +98,9 @@ export function applyEnchants(w: Weapon, enchants: Omit<WeaponEnchant, 'id'>[]):
   if (live.some((e) => e.empirerLesDefauts)) out.defautsEmpires = true;
   const severite = live.reduce((n, e) => n + (e.severiteDesCritiques ?? 0), 0);
   if (severite) out.severiteDesCritiques = severite;
+  const enPlus = live.reduce((n, e) => n + (e.allongeEnPlus ?? 0), 0);
+  if (enPlus) out.allongeEnPlus = enPlus;
+  if (live.some((e) => e.allongeAEgalite)) out.allongeAEgalite = true;
   if (fixes !== undefined) out.damage = { plusBF: true, flat: fixes }; // CRB 071 l.195
   if (dmgPlus > 0 && 'flat' in out.damage) out.damage = { ...out.damage, flat: out.damage.flat + dmgPlus };
   const bypasses = live.map((e) => e.bypass).filter((b): b is ArmourBypass => b != null);

@@ -356,6 +356,9 @@ const champsDuContour = {
   trousDuToit: z.array(nommerChamps(z.strictObject({ u: z.number(), v: z.number(), longM: z.number().min(0.3).max(6), largeM: z.number().min(0.3).max(4), fuite: z.literal(true).optional() }), {
     u: { label: 'abscisse locale' }, v: { label: 'profondeur locale' }, longM: { label: 'longueur le long de l’égout (m)', neuve: 1.4 }, largeM: { label: 'largeur dans la pente (m)', neuve: 1 }, fuite: { label: 'la pluie y tombe jusqu’au plancher' },
   })).min(1).optional(),
+  ruine: nommerChamps(z.strictObject({ lacet: z.number().min(0).lt(360), part: z.number().positive().max(1), resteM: z.number().positive() }), {
+    lacet: { label: 'côté tombé, en degrés, 0 au nord, 90 à l’est' }, part: { label: 'part de la maison tombée', neuve: 0.6 }, resteM: { label: 'hauteur des murs du côté tombé (m)', neuve: 1.4 },
+  }).optional(),
   toitsDeRetrait: z.array(nommerChamps(z.strictObject({ niveau: z.number().int().nonnegative(), hauteurM: z.number().positive() }), {
     niveau: { label: 'niveau couvert (0 pour le rez-de-chaussée)' }, hauteurM: { label: 'hauteur contre le mur du dessus (m)', neuve: 3 },
   })).min(1).optional(),
@@ -377,7 +380,7 @@ const champsDuContour = {
     departDeg: { label: 'angle de départ en degrés' }, toursComplets: { label: 'tours complets' }, largeurM: { label: 'largeur en mètres', neuve: 1.48 },
   }).optional(),
 } satisfies Record<string, z.ZodType> & Partial<Record<keyof typeof champsDesValeursDeMaison, never>>;
-const libellesDuContour: MetaDesChamps<typeof champsDuContour> = { aile: { label: "aile" }, gabarit: { label: "gabarit" }, toit: { label: "toit" }, tourelles: { label: "tourelles de toit" }, tourDeTreuil: { label: "tour de treuil" }, courtines: { label: "courtines vers les tours voisines" }, niveauDeRonde: { label: "étage du chemin de ronde" }, talus: { label: "talus au pied des murs" }, devers: { label: "dévers au-dessus de sa ronde" }, trousDuToit: { label: "trous du toit" }, ponton: { label: "ponton" }, retraitsDeNiveau: { label: "retraits de façade par niveau" }, toitsDeRetrait: { label: "toits des décrochements" }, fenetresManuelles: { label: "fenêtres tracées uniquement" }, visExterieure: { label: "escalier extérieur en vis" } };
+const libellesDuContour: MetaDesChamps<typeof champsDuContour> = { aile: { label: "aile" }, gabarit: { label: "gabarit" }, toit: { label: "toit" }, tourelles: { label: "tourelles de toit" }, tourDeTreuil: { label: "tour de treuil" }, courtines: { label: "courtines vers les tours voisines" }, niveauDeRonde: { label: "étage du chemin de ronde" }, talus: { label: "talus au pied des murs" }, devers: { label: "dévers au-dessus de sa ronde" }, trousDuToit: { label: "trous du toit" }, ruine: { label: "ruine" }, ponton: { label: "ponton" }, retraitsDeNiveau: { label: "retraits de façade par niveau" }, toitsDeRetrait: { label: "toits des décrochements" }, fenetresManuelles: { label: "fenêtres tracées uniquement" }, visExterieure: { label: "escalier extérieur en vis" } };
 
 /** Les valeurs d'une clôture, qui ne dépendent ni de sa nature ni de ses liaisons. */
 export const champsDesValeursDeCloture = {

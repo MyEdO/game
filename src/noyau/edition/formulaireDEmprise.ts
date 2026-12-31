@@ -38,7 +38,7 @@ const SANS_SOURCE: SourceDeLEdition = { manifeste: null, chapitres: {} };
 
 /** Les champs du bâtisseur qu'offre le formulaire, par type de bâtisseur. */
 const CHAMPS_DU_BATISSEUR: Partial<Record<NonNullable<Emprise['batisseur']>['type'], readonly string[]>> = {
-  maisonMarchande: [...Object.keys(champsDesValeursDeMaison), 'fenetresManuelles', 'devers', 'trousDuToit'],
+  maisonMarchande: [...Object.keys(champsDesValeursDeMaison), 'fenetresManuelles', 'devers', 'trousDuToit', 'ruine'],
   cloture: Object.keys(champsDesValeursDeCloture),
 };
 

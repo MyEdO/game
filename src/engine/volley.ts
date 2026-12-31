@@ -19,7 +19,7 @@ import { sommeDesModificateursDR } from './types';
 import type { Combatant, ShipPoste, Weapon, ItemInstance } from './types';
 
 export interface VolleyShot {
-  /** Chef de pièce, ou représentant de l'équipage abstrait (MDG 72 l.34) : l'attaquant du coup. */
+  /** Chef de pièce, ou représentant de l'équipage abstrait (MDG 72 l.32) : l'attaquant du coup. */
   tireur: Combatant;
   /** Arme EFFECTIVE de la pièce (munition + sous-effectif). */
   weapon: Weapon;
@@ -34,7 +34,7 @@ export interface VolleyShot {
 }
 
 /** Qui sert la pièce `poste` parmi l'équipage `crew` : son tireur (`VolleyShot.tireur`), ses servants, et si l'équipage
- *  abstrait la sert ; `null` d'une pièce que nul ne sert. MDG 72 l.34 */
+ *  abstrait la sert ; `null` d'une pièce que nul ne sert. MDG 72 l.32 */
 function servantsDuPoste(poste: ShipPoste, crew: Combatant[], merScale: boolean | undefined, cat: Catalogue): { tireur: Combatant; servants: Combatant[]; abstract: boolean } | null {
   const parId = (id: string | undefined): Combatant | undefined => crew.find((c) => c.id === id);
   const servants = exposedCrew((poste.crewIds ?? []).map(parId).filter((c): c is Combatant => !!c));
@@ -52,7 +52,7 @@ export function porteeDeLaPiece(ship: Combatant, poste: ShipPoste, crew: Combata
 }
 
 /** Chaque pièce de `postes` que l'équipage `crew` du navire `firingShip` peut servir : son tireur et l'arme qu'il tire,
- *  munition, sous-effectif et pièce sans équipe compris. MDG 72 l.34 ; AA 78 l.15 */
+ *  munition, sous-effectif et pièce sans équipe compris. MDG 72 l.32 ; AA 78 l.15 */
 export function piecesServies(firingShip: Combatant, postes: readonly ShipPoste[], crew: Combatant[], merScale: boolean | undefined, cat: Catalogue): Pick<VolleyShot, 'tireur' | 'weapon' | 'ammo' | 'posteUid'>[] {
   return postes.flatMap((poste) => {
     const servie = servantsDuPoste(poste, crew, merScale, cat);
@@ -73,7 +73,7 @@ export function piecesServies(firingShip: Combatant, postes: readonly ShipPoste[
  * `dr` = DR partagé du Test d'équipage ; `success` = ce Test est-il réussi (`crewTestSuccess`, MDG 72 l.9) ;
  * `crew` = équipage tireur. PUR, sans dé.
  *
- * `opts.merScale` (MDG 72 l.34) : une pièce sans servant est servie par l'équipage abstrait, à l'Indice plein.
+ * `opts.merScale` (MDG 72 l.32) : une pièce sans servant est servie par l'équipage abstrait, à l'Indice plein.
  */
 export function resolveVolley(
   firingShip: Combatant, postes: ShipPoste[], dr: number, success: boolean,

@@ -56,6 +56,8 @@ export interface PieceDeBati {
   seuil?: { centre: PointDeBati; largeur: number; hauteur: number; naissance?: number; maconnerie?: true; deuxVantaux?: true; teinte?: number; modele?: ModeleDePortail; ouverteAuDepart?: true; verrous?: readonly Verrou[] };
   vantail?: true;
   ornement?: true;
+  /** Le pied de la cheminée dont cette pièce est, au repère du relevé : une ruine la laisse entière tant qu'il tient. */
+  piedDeCheminee?: PointDeBati;
   /** Une pièce du dedans d'une maison. */
   dedans?: true;
 }

@@ -698,6 +698,10 @@ const ATTENDU = {
     // retiré par `rmSync` ; le vrai cache vit sous `node_modules/.cache/`, l'arbre n'est jamais écrit.
     'scripts/web/textures-compressees.mjs',
     'scripts/web/textures-compressees.test.mjs',
+    // +2 le 2026-12-30 (#8044) : le banc du rangement des communs bâtit son mini-site sous un `mkdtempSync`
+    // d'os.tmpdir(), retiré par `rmSync` ; l'arbre n'est jamais écrit.
+    'scripts/web/communs.mjs',
+    'scripts/web/communs.test.mjs',
   ],
   typecheck: [],
   lint: [],

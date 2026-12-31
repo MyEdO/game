@@ -55,7 +55,7 @@ describe('la zone des candidats à engager à gages', () => {
       expect(engager(etat)).toMatchObject({
         libelle: t('ecran.aCout', { nom: t('ecran.groupe.engager'), prix: formatMoney(semaine) }), refus: null,
       });
-      const f = ficheDuCombattant(placeDuHeros(etat, 'm')!.heros, () => undefined)!;
+      const f = ficheDuCombattant(placeDuHeros(etat, 'm')!.heros, () => undefined);
       const { apercu } = engager(etat);
       expect(apercu!.nom, 'qui il est se lit au survol').toBe(m.nom);
       expect(apercu!.faits).toContain(`${t('ecran.jauge.blessures')} ${f.blessures[1]}`);
