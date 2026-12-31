@@ -15,6 +15,7 @@ import { garanti } from '../lib/garanti';
 import { refusDAcces } from '../engine/flowCore';
 import { t } from '../i18n';
 import { conditionCtxDe } from './bourseFlow';
+import { jouerFlowEntier } from './effets/marche';
 import { candidatsDuTestEtendu, ouvrirLeTestEtenduDuGroupe } from './effets/testEtendu';
 import type { IdDObjet } from './designations';
 import type { Jeu } from './etat';
@@ -123,7 +124,7 @@ export function creerActionsDeReparation(get: Get, set: Set) {
       if ('refus' in groupe) return;
       const artisan = garanti(porteurParId(s, groupe.propose.id), groupe.propose.id, 'héros qui répare');
       get().ecrireAuJournal(rendreLesPA(get, set, uid, artisan.id, paARendre(porte.item, cat, pour), pour));
-      get().avancerLeTemps(heuresDeReparation(porte.item, drParPoint, cat, pour) * MINUTES_PAR_TEST / (contexte ? diviseurDeReparation(artisan, test.skill, cat) : 1));
+      jouerFlowEntier(get().avancerLeTemps(heuresDeReparation(porte.item, drParPoint, cat, pour) * MINUTES_PAR_TEST / (contexte ? diviseurDeReparation(artisan, test.skill, cat) : 1)));
     },
   } satisfies FabriqueDuNoyau;
 }

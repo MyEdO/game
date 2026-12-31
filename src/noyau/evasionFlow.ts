@@ -9,6 +9,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { ActivityDef } from '../engine/activities';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { activityById } from '../engine/activities';
+import { voiesDuTestAuChoix } from '../engine/voiesDuTest';
 import { effetDeLActivite } from '../engine/effetsDActivite';
 import type { VoieDuTest } from '../engine/skills';
 import { isImpressiveFailure } from '../engine/tests';
@@ -33,7 +34,7 @@ const detenuDe = (s: Jeu, heroId: string) => garanti(detentionDe(s, heroId), her
 export function jeteursDeLEvasion(s: Jeu & CatalogueDeLaPartie, heroId: string, def: ActivityDef): NonNullable<ReturnType<typeof candidatsDuTest>> {
   const { surLaCible, surLeDR } = ligneDeLaPeriode(s, heroId, def.id);
   const enPrison = tarifDeLEvasion(s, heroId, def)?.difficulty;
-  const voies = evasionDe(def).voies.map(({ skill, difficulty }): VoieDuTest => ({ test: { skill }, difficulty: enPrison ?? difficulty, surLaCible }));
+  const voies = voiesDuTestAuChoix(evasionDe(def).test).map(({ test, difficulty }): VoieDuTest => ({ test, difficulty: enPrison ?? difficulty, surLaCible }));
   return garanti(candidatsDuTest(
     { membres: evadeursPossibles(s, heroId, def), sansAidantPropose: true, etendu: true }, voies, { difficulty: 'intermediaire', surLeDR: () => surLeDR }, s.catalogue,
   ), heroId, 'jeteur de l’évasion');

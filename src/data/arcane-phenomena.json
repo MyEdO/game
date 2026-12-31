@@ -627,7 +627,7 @@
         "source": {
           "book": "vents-de-la-magie",
           "page": 193,
-          "note": "VDM 86 l.22"
+          "note": "VDM 86 l.22, l.82"
         }
       }
     },
@@ -673,12 +673,13 @@
         "levelsPerYear": -1,
         "saufAvec": [
           "grand-vortex",
-          "pierre-gardienne-isolation"
+          "pierre-gardienne-isolation",
+          "jonction-saturee"
         ],
         "source": {
           "book": "vents-de-la-magie",
           "page": 193,
-          "note": "VDM 86 l.22"
+          "note": "VDM 86 l.22, l.37"
         }
       }
     },
@@ -901,7 +902,8 @@
             "book": "vents-de-la-magie",
             "page": 194,
             "note": "VDM 86 l.64"
-          }
+          },
+          "windRestricted": true
         }
       ],
       "saturation": {
@@ -968,7 +970,8 @@
           "book": "vents-de-la-magie",
           "page": 195,
           "note": "VDM 86 l.72"
-        }
+        },
+        "maison": "Valeur maison : le livre ne dit pas ce que devient l’ancienne propriété quand un Rituel en donne une autre ; la nouvelle chasse la plus ancienne. #6925"
       }
     },
     {
@@ -1052,6 +1055,33 @@
           }
         }
       ],
+      "influenceMalveillante": true
+    },
+    {
+      "id": "pierre-gorgee-de-dhar",
+      "label": "Pierre gardienne gorgée de *Dhar*",
+      "kind": "corruption",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
+      "source": {
+        "book": "vents-de-la-magie",
+        "page": 197
+      },
+      "descRef": {
+        "book": "vents-de-la-magie",
+        "ch": "87",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "corruption-des-lignes-de-force-et-des-pierres-gardiennes",
+            "secOcc": 1,
+            "b0": 3,
+            "b1": 4,
+            "sum": "0e1faea1e0e8dbe2"
+          }
+        ]
+      },
       "influenceMalveillante": true
     },
     {
@@ -1182,7 +1212,7 @@
         "source": {
           "book": "vents-de-la-magie",
           "page": 198,
-          "note": "VDM 87 l.57"
+          "note": "VDM 87 l.57, VDM 86 l.89"
         }
       },
       "devient": {
@@ -1253,6 +1283,7 @@
           "pierre-gardienne-attenuation",
           "pierre-gardienne-isolation",
           "pierre-gardienne-amplification",
+          "cercle-d-oghams",
           "ligne-de-force-artificielle"
         ],
         "source": {
@@ -1308,6 +1339,7 @@
         }
       ],
       "singleWind": true,
+      "daemonsDoubled": true,
       "saturation": {
         "levelsPerMonth": 1,
         "saufAvec": [
@@ -1316,6 +1348,7 @@
           "pierre-gardienne-attenuation",
           "pierre-gardienne-isolation",
           "pierre-gardienne-amplification",
+          "cercle-d-oghams",
           "ligne-de-force-artificielle"
         ],
         "source": {

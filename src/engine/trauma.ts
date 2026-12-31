@@ -63,7 +63,7 @@ import {
   sourceSuspended,
   effetsAgissants,
   passifsSousCondition,
-  effetEnPlace,
+  sequellesAgissantes,
   malusTu,
 } from './suspension';
 import { hungerCharPenalties, penaliteDEchec, thirstCharPenalties } from './passifsDePrivation';
@@ -1218,7 +1218,7 @@ export function traumaPassiveMods(c: Combatant, cat: Catalogue = catalogueDuProc
   const out: PassiveMod[] = pertesDesPieds(c);
   let lu: boolean | undefined;
   const insensible = (): boolean => (lu ??= isPainless(traitsPortes(c, cat), cat));
-  for (const t of c.traumas ?? []) {
+  for (const t of sequellesAgissantes(c)) {
     // `label` = LA séquelle porteuse (« Fracture à la jambe ») : elle porte son nom sur le Combattant,
     // donc une composante de jet issue d'elle n'a jamais à se replier sur sa famille. Aucun `src` : les
     // séquelles ne sont pas une catégorie du Codex — le NOM tient, le LIEN n'existe pas.
@@ -1226,6 +1226,11 @@ export function traumaPassiveMods(c: Combatant, cat: Catalogue = catalogueDuProc
   }
   return out;
 }
+
+/** Les passifs que portent les effets de `c` qui agissent (`ActiveEffect.passive`, `effetsAgissants`), chacun au nom de l'effet :
+ *  suspendable (`sourceSuspended`), une op `condition` y est un pion dérivé que la réconciliation pose et retire avec lui (#1695). LDB 48 l.493 */
+export const passifsDesEffets = (c: Combatant): PassiveMod[] =>
+  effetsAgissants(c).flatMap((e) => (e.passive ?? []).map((op): PassiveMod => ({ op, kind: 'magique', src: effectRef(e), label: e.label, duration: e.duration })));
 
 /** Le porteur montre-t-il AU MOINS un passif VISIBLE (`PassiveMod.visible`, posé au site d'émission) ?
  *  DÉRIVÉ du collecteur `passiveMods` — jamais un second balayage des maladies/séquelles : toute source
@@ -1337,20 +1342,11 @@ function collecterLesPassifs(c: Combatant, cat: Catalogue, domaine: string | und
   out.push(...talentPassiveMods(c, cat));
   for (const op of entreeDe('careers', c.career, cat)?.passive ?? []) out.push({ op, kind: 'intrinseque', src: { category: 'careers', id: c.career! } });
   out.push(...passifsDesJaugesDuPersonnage(c, cat));
-  for (const e of c.activeEffects ?? []) {
-    // `src`/`label` = L'EFFET émetteur : un `skillMod` de SORT doit s'annoncer au nom de son sort, pas
-    // au repli de famille de son seau (`kind:'magique'` tombe côté volatil, donc « Séquelle » —
-    // un sort temporaire s'y annonçait comme une mutilation permanente).
-    // Canal UNIQUE des passifs d'effet (#1695, `ActiveEffect.passive`) : toute op qu'un effet porte
-    // s'annonce ICI au nom de l'effet, donc suspendable (`sourceSuspended`). Une op `condition` y devient
-    // un pion DÉRIVÉ que la réconciliation pose et retire AVEC l'effet (LDB 48 l.493).
-    if (!effetEnPlace(c, e)) continue;
-    for (const op of e.passive ?? []) out.push({ op, kind: 'magique', src: effectRef(e), label: e.label, duration: e.duration });
-  }
+  out.push(...passifsDesEffets(c));
   out.push(...(c.passifsProjetes ?? []).filter((m) => m.kind && m.op.op !== 'tantQue'), ...passifsSousCondition(c)); // DPG 21 l.91 ; DPG 34 l.265
   // SUSPENSION d'une source (`engine/suspension.ts`) : tout ce qu'une source suspendue émet est écarté
-  // ICI, au collecteur unique — aucun consommateur n'a à connaître le mécanisme. Les émetteurs SANS
-  // `src` (séquelles) ne sont pas suspendables : rien ne les nomme.
+  // ICI, au collecteur unique — aucun consommateur n'a à connaître le mécanisme. Les séquelles, SANS
+  // `src`, se taisent par leur fiche (`sequellesAgissantes`).
   // (#1695) Une fenêtre de Détermination NOMME l'État qu'elle écarte (LDB 17 l.61, « Retirez un État ») :
   // le mod interrogé porte son id quand c'est une op `condition`, et lui seul tombe.
   // Un État ignoré à certains Tests seulement se retire au Test (`gagnantsDesEtats`). HEPG 46 l.72

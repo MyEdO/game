@@ -82,8 +82,8 @@ export function activiteDuChangement(hero: Combatant, newCareer: string, newLeve
 }
 
 /** Ce qu'il en coûte de sortir le détenu `heroId` de sa geôle par l'Activité `def` : la Difficulté et le total de DR que la
- *  prison lui oppose à la gravité de son délit (`sEvader`), en tant de Rounds ; aux cellules d'un poste, les Tests
- *  de ses voies, une fois. `undefined` : l'Activité n'est pas une évasion, ou nul ne le garde. DSLF 095 l.7-15 */
+ *  prison lui oppose à la gravité de son délit (`sEvader`), en tant de Rounds ; aux cellules d'un poste, le Test
+ *  de l'évasion, une fois. `undefined` : l'Activité n'est pas une évasion, ou nul ne le garde. DSLF 095 l.7-15 */
 export function tarifDeLEvasion(s: Pick<Jeu, 'detenus'>, heroId: string, def: ActivityDef): { difficulty?: Difficulty; drCible: number; tentativesMax: number } | undefined {
   const detenu = detentionDe(s, heroId);
   const evasion = effetDeLActivite(def, 'sEvader');

@@ -420,7 +420,7 @@ describe('le journal rédige un coup (#4574)', () => {
   it('une touche sans prise ne chiffre rien ; l’Éthéré, le Bouclier anti-flèches et l’Empoignade se disent (LDB 85 l.134 ; LDB 14 l.157)', () => {
     expect(redigerLEntree(coup(touche, {}, { sansPrise: 'sauvegarde' }))).toBe('Brawn touche Gobelin (Corps), mais la sauvegarde ignore le coup.');
     expect(redigerLEntree(coup({ ...touche, surSoi: true }, {}, {}))).toMatch(/^Brawn se touche \(Corps\) : /);
-    expect(redigerLEntree(entreeDeDonnee({ category: 'issuesDIncidentDeTir', id: 'arme-qui-explose' }, { nature: 'maladresse', nom: fixtureText('Brawn'), jet: 9, libelle: fixtureText('L’arme explose.') }))).toBe('Brawn — Maladresse ! 9 : L’arme explose.');
+    expect(redigerLEntree(entreeDeDonnee({ category: 'issuesDIncidentDeTir', id: 'arme-qui-explose' }, { nature: 'maladresse', nom: fixtureText('Brawn'), jet: 9, libelle: fixtureText('L’arme explose.') }))).toBe('Brawn — Maladresse ! 9 : « L’arme explose. »');
     expect(redigerLEntree(coup(touche, {}, { sansPrise: 'ethere' }))).toBe('Brawn touche Gobelin… mais le coup passe au travers, sans effet.');
     expect(redigerLEntree(coup(touche, {}, { sansPrise: 'bouclier-anti-fleches' }))).toBe('Le projectile se désagrège en entrant dans la zone — Gobelin est indemne (Bouclier anti-flèches).');
     expect(redigerLEntree(coup(touche, {}, { sansPrise: 'empoignade' }))).toBe('Brawn touche Gobelin (Corps). Brawn empoigne Gobelin : ils sont Empoignés et Gobelin gagne l’État Empêtré.');
@@ -1359,9 +1359,15 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     partDeSortSeule: [[{ motif: 'partDeSortSeule' }, 'Cobaye : la part est lancée, celle de l’autre lanceur l’attend avant la fin du Round.']],
     sortRenonce: [[{ motif: 'sortRenonce' }, 'Cobaye : le lanceur y renonce, sans effet.']],
     zoneSansCible: [[{ motif: 'zoneSansCible' }, t('cf.zoneSansCible', { spell: 'Cobaye' })]],
+    sortDetourne: [[{ motif: 'sortDetourne', par: nomDe(combattantDeTest({ id: 'ailred', label: 'Ailred' })) }, t('cf.sortDetourne', { spell: 'Cobaye', par: 'Ailred' })]],
+    sortPartage: [[{ motif: 'sortPartage', par: nomDe(combattantDeTest({ id: 'ailred', label: 'Ailred' })) }, t('cf.sortPartage', { spell: 'Cobaye', par: 'Ailred' })]],
+    sortPerdu: [[{ motif: 'sortPerdu', par: nomDe(combattantDeTest({ id: 'ailred', label: 'Ailred' })) }, t('cf.sortPerdu', { spell: 'Cobaye', par: 'Ailred' })]],
+    sortDetourneSansCible: [[{ motif: 'sortDetourneSansCible', par: nomDe(combattantDeTest({ id: 'ailred', label: 'Ailred' })) }, t('cf.sortDetourneSansCible', { spell: 'Cobaye', par: 'Ailred' })]],
     zoneSansPlace: [[{ motif: 'zoneSansPlace' }, t('cf.zonePersiste', { spell: 'Cobaye' })]],
     invocationHorsRencontre: [[{ motif: 'invocationHorsRencontre' }, 'Cobaye : aucune rencontre où placer son invocation, sans effet.']],
     invocationSansCase: [[{ motif: 'invocationSansCase' }, 'Cobaye ne trouve aucune place libre pour son invocation.']],
+    invocationDissipee: [[{ motif: 'invocationDissipee', invoque: 'Jack des Cendres' }, 'Cobaye : Jack des Cendres a disparu, son temps écoulé avant que le groupe ne se remette en route.']],
+    voixCouverte: [[{ motif: 'voixCouverte', orateur: fixtureText('Mage du banc') }, 'Cobaye n’entend pas Mage du banc dans le bruit.']],
     invocationSansRenfort: [[{ motif: 'invocationSansRenfort', invoque: 'Racketteur' }, 'Cobaye appelle : Racketteur. Personne ne vient.']],
     surpriseDejouee: [[{ motif: 'surpriseDejouee', objet: fixtureText('Crâne du banc') }, 'Cobaye n’est pas pris par surprise : Crâne du banc donne l’alerte.']],
     graveurPrevenu: [

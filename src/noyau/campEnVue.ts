@@ -4,7 +4,7 @@
  */
 import type { ExposureLevel } from '../engine/corruption';
 import { evalCondition, refusDAcces, walkFlow, type ConditionCtx } from '../engine/flowCore';
-import { aidesDuLieu, influenceDuLieu, magieALaMinute } from '../engine/magicEnvironment';
+import { aidesDuLieu, influenceMalveillanteDuLieu, magieALaMinute } from '../engine/magicEnvironment';
 import { nomDe } from '../engine/nom';
 import { politiqueDIncantation } from '../engine/politiqueDIncantation';
 import { sortsConnus } from '../engine/sortsDuPnj';
@@ -107,7 +107,7 @@ function magieDuQuartier({ scene: { id } }: MapPlace, membres: readonly Combatan
   const lance = membres.some((c) => sortsConnus(c, cat).some((x) => !isPrayerFamily(entreeDe('spells', x, cat)?.famille)));
   return {
     aides: aidesDuLieu(magie, cat),
-    rateGrave: lance && !!scene && politiqueDIncantation('influenceCorruptrice', cat).tableRelevee === true && (expositionDesDecors(scene, null, cat) !== null || influenceDuLieu(magie, cat)),
+    rateGrave: lance && !!scene && politiqueDIncantation('influenceCorruptrice', cat).tableRelevee === true && (expositionDesDecors(scene, null, cat) !== null || influenceMalveillanteDuLieu(magie, cat)),
   };
 }
 

@@ -11,7 +11,7 @@ import { enumNomme } from '../grammaire/valeurs/enums';
 import { difficultySchema } from '../grammaire/valeurs/difficulte';
 import { statutDesGainsSchema } from '../grammaire/valeurs/recolte';
 import { graviteSchema } from '../grammaire/justice';
-import { testFixeSchema } from '../grammaire/mecanique/tests';
+import { testAuChoixSchema } from '../grammaire/mecanique/tests';
 
 const nomDuType = { type: { label: 'type' } } as const;
 
@@ -91,20 +91,20 @@ export const rendreLeMecenatSchema = nommerChamps(z.strictObject({ type: z.liter
 /** Le héros accomplit le Rituel composé. VDM 13 l.13 */
 export const accomplirLeRituelSchema = nommerChamps(z.strictObject({ type: z.literal('accomplirLeRituel') }), nomDuType);
 
-/** Le détenu tente son évasion par l'une des `voies` : la table de ses issues, lue par valeur (1 l'évadé, 2 le complice reconnu,
+/** Le détenu tente son évasion au Test au choix `test` : la table de ses issues, lue par valeur (1 l'évadé, 2 le complice reconnu,
  *  3 le complice pris, 4 le complice resté dans l'ombre), celle d'un prisonnier de guerre (`captif`, MyEdO/game#7707), et en
  *  prison, par gravité du délit, la Difficulté (`difficulties`) et le total de DR à atteindre (`drCible`) en `tentativesMax`
- *  Rounds ; aux cellules d'un poste, les Tests de ses voies, une fois. DSLF 095 l.7-17 */
+ *  Rounds ; aux cellules d'un poste, le Test, une fois. DSLF 095 l.7-17 */
 export const sEvaderSchema = nommerChamps(z.strictObject({
   type: z.literal('sEvader'),
-  voies: z.array(testFixeSchema).min(1),
+  test: testAuChoixSchema,
   table: ref('table', undefined, 'parValeur'),
   captif: ref('table', undefined, 'parValeur'),
   tentativesMax: z.number().int().min(1),
   difficulties: z.record(graviteSchema, difficultySchema),
   drCible: z.record(graviteSchema, z.number().int().min(1)),
 }), {
-  ...nomDuType, voies: { label: 'Tests au choix' }, table: { label: 'table des issues', texte: { regime: 'technique' } },
+  ...nomDuType, test: { label: 'Test' }, table: { label: 'table des issues', texte: { regime: 'technique' } },
   captif: { label: 'table des issues d’un prisonnier de guerre', texte: { regime: 'technique' } }, tentativesMax: { label: 'Rounds' },
   difficulties: { label: 'Difficulté en prison, par gravité du délit' }, drCible: { label: 'DR à atteindre en prison, par gravité du délit' },
 });

@@ -21,7 +21,7 @@
       "plus": 55
     },
     "drVendeurAchatPartiel": 1,
-    "drVendeurSurplus": 1,
+    "drAcheteurSurplus": 1,
     "source": {
       "book": "mer-des-griffes",
       "page": 135,

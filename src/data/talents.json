@@ -1805,7 +1805,14 @@
     },
     "test": {
       "raw": "Discrétion (Urbaine)",
-      "matches": []
+      "matches": [
+        {
+          "skill": {
+            "id": "discretion",
+            "spec": "urbaine"
+          }
+        }
+      ]
     },
     "descRef": {
       "book": "livre-de-base",
@@ -2502,6 +2509,20 @@
               }
             }
           ]
+        },
+        "combat": {
+          "concoction": {
+            "metiers": [
+              {
+                "id": "metier",
+                "spec": "apothicaire"
+              },
+              {
+                "id": "metier",
+                "spec": "alchimiste"
+              }
+            ]
+          }
         }
       },
       {
@@ -2548,7 +2569,8 @@
             "groupes": [
               "herbes-et-potions",
               "drogues-et-poisons"
-            ]
+            ],
+            "dureUnInterlude": true
           }
         }
       }
@@ -2771,7 +2793,12 @@
     },
     "test": {
       "raw": "Tests sociaux pour influencer un supérieur",
-      "matches": []
+      "matches": [
+        {
+          "characteristic": "sociabilite",
+          "manual": true
+        }
+      ]
     },
     "descRef": {
       "book": "livre-de-base",
@@ -3781,7 +3808,14 @@
     },
     "test": {
       "raw": "N'importe quel Test impliquant Filature",
-      "matches": []
+      "matches": [
+        {
+          "skill": {
+            "id": "discretion"
+          },
+          "manual": true
+        }
+      ]
     },
     "descRef": {
       "book": "livre-de-base",
@@ -5700,7 +5734,17 @@
     },
     "test": {
       "raw": "Tout Test pour résister aux Puissances de la Ruine",
-      "matches": []
+      "matches": [
+        {
+          "menace": "corruption"
+        },
+        {
+          "menace": "mutation"
+        },
+        {
+          "menace": "chaos"
+        }
+      ]
     },
     "descRef": {
       "book": "livre-de-base",
@@ -5847,7 +5891,14 @@
     },
     "test": {
       "raw": "N'importe quel Test pour repérer les perturbateurs",
-      "matches": []
+      "matches": [
+        {
+          "skill": {
+            "id": "intuition"
+          },
+          "contexte": "embuscade"
+        }
+      ]
     },
     "descRef": {
       "book": "livre-de-base",
@@ -5867,6 +5918,15 @@
     "source": {
       "book": "livre-de-base",
       "page": 137
+    },
+    "combat": {
+      "contreLaSurprise": {
+        "skill": {
+          "id": "intuition"
+        },
+        "difficulty": "intermediaire",
+        "oppose": true
+      }
     },
     "variants": [
       {
@@ -5902,7 +5962,8 @@
               "donne": "avantage"
             }
           ]
-        }
+        },
+        "combat": {}
       }
     ]
   },
@@ -7735,7 +7796,20 @@
     },
     "test": {
       "raw": "Recherche et Langue si la vitesse de lecture est importante",
-      "matches": []
+      "matches": [
+        {
+          "skill": {
+            "id": "recherche"
+          },
+          "manual": true
+        },
+        {
+          "skill": {
+            "id": "langue"
+          },
+          "manual": true
+        }
+      ]
     },
     "descRef": {
       "book": "livre-de-base",
@@ -9726,7 +9800,12 @@
     "max": 1,
     "test": {
       "raw": "N'importe quel Test influencé par votre Statut",
-      "matches": []
+      "matches": [
+        {
+          "characteristic": "sociabilite",
+          "manual": true
+        }
+      ]
     },
     "descRef": {
       "book": "livre-de-base",
@@ -9795,7 +9874,25 @@
     },
     "test": {
       "raw": "Charme et Ragot lors des fêtes, Résistance à l'alcool",
-      "matches": []
+      "matches": [
+        {
+          "skill": {
+            "id": "resistance-a-l-alcool"
+          }
+        },
+        {
+          "skill": {
+            "id": "charme"
+          },
+          "manual": true
+        },
+        {
+          "skill": {
+            "id": "ragot"
+          },
+          "manual": true
+        }
+      ]
     },
     "descRef": {
       "book": "livre-de-base",
@@ -11059,7 +11156,14 @@
     },
     "test": {
       "raw": "Métier (Apothicaire)",
-      "matches": []
+      "matches": [
+        {
+          "skill": {
+            "id": "metier",
+            "spec": "apothicaire"
+          }
+        }
+      ]
     },
     "descRef": {
       "book": "livre-de-base",
@@ -11142,7 +11246,20 @@
     },
     "test": {
       "raw": "Tout Tests pour résister au mal de mer",
-      "matches": []
+      "matches": [
+        {
+          "skill": {
+            "id": "resistance"
+          },
+          "contexte": "premierJourEnMer"
+        },
+        {
+          "skill": {
+            "id": "resistance"
+          },
+          "contexte": "tempeteEnMer"
+        }
+      ]
     },
     "descRef": {
       "book": "livre-de-base",
@@ -11320,7 +11437,14 @@
     },
     "test": {
       "raw": "N'importe quel Test pour vous défendre avec un bouclier",
-      "matches": []
+      "matches": [
+        {
+          "skill": {
+            "id": "corps-a-corps"
+          },
+          "circonstance": "pareAuBouclier"
+        }
+      ]
     },
     "desc": "Vous êtes habile dans le maniement de votre bouclier pour manœuvrer en combat afin de pouvoir tirer le meilleur parti d'une situation désespérée. Quand vous utilisez un Bouclier pour vous défendre, vous gagnez un nombre d'Avantages égal au nombre de Niveaux que vous possédez en Porte-Bouclier si vous perdez le Test opposé.",
     "specs": [],
@@ -11961,7 +12085,11 @@
     },
     "test": {
       "raw": "Tous ceux pour résister à la Menace associée",
-      "matches": []
+      "matches": [
+        {
+          "menaceDeLInstance": true
+        }
+      ]
     },
     "descRef": {
       "book": "livre-de-base",
@@ -13097,7 +13225,14 @@
     },
     "test": {
       "raw": "N'importe quel Test pour détecter les Vents de Magie",
-      "matches": []
+      "matches": [
+        {
+          "skill": {
+            "id": "perception"
+          },
+          "contexte": "secondeVue"
+        }
+      ]
     },
     "descRef": {
       "book": "livre-de-base",
@@ -13480,7 +13615,7 @@
           "skill": {
             "id": "intuition"
           },
-          "manual": true
+          "contexte": "embuscade"
         }
       ]
     },
@@ -13502,6 +13637,14 @@
     "source": {
       "book": "livre-de-base",
       "page": 146
+    },
+    "combat": {
+      "contreLaSurprise": {
+        "skill": {
+          "id": "intuition"
+        },
+        "difficulty": "intermediaire"
+      }
     },
     "variants": [
       {
@@ -13541,7 +13684,14 @@
     },
     "test": {
       "raw": "Tests de Ragot avec les voyageurs",
-      "matches": []
+      "matches": [
+        {
+          "skill": {
+            "id": "ragot"
+          },
+          "manual": true
+        }
+      ]
     },
     "descRef": {
       "book": "livre-de-base",
@@ -13891,7 +14041,13 @@
     },
     "test": {
       "raw": "Recherche",
-      "matches": []
+      "matches": [
+        {
+          "skill": {
+            "id": "recherche"
+          }
+        }
+      ]
     },
     "descRef": {
       "book": "livre-de-base",
@@ -14184,7 +14340,14 @@
     "max": 4,
     "test": {
       "raw": "Portée (Longue – Extrême)",
-      "matches": []
+      "matches": [
+        {
+          "skill": {
+            "id": "projectiles"
+          },
+          "circonstance": "porteeLointaine"
+        }
+      ]
     },
     "descRef": {
       "book": "livre-de-base",
@@ -15105,6 +15268,14 @@
       "book": "livre-de-base",
       "page": 147
     },
+    "combat": {
+      "contreLaSurprise": {
+        "skill": {
+          "id": "perception"
+        },
+        "difficulty": "intermediaire"
+      }
+    },
     "variants": [
       {
         "when": {
@@ -15130,7 +15301,16 @@
           "note": "CRB 021 l.133"
         },
         "max": 1,
-        "test": null
+        "test": null,
+        "combat": {
+          "contreLaSurprise": {
+            "skill": {
+              "id": "perception"
+            },
+            "difficulty": "intermediaire",
+            "reussitLeTestAccorde": true
+          }
+        }
       }
     ]
   },
@@ -15435,7 +15615,14 @@
     },
     "test": {
       "raw": "N'importe quel Test concernant les particularités locales",
-      "matches": []
+      "matches": [
+        {
+          "skill": {
+            "id": "savoir"
+          },
+          "manual": true
+        }
+      ]
     },
     "descRef": {
       "book": "livre-de-base",
@@ -18317,14 +18504,12 @@
                           "ops": [
                             {
                               "op": "testDAgir",
-                              "tests": [
-                                {
-                                  "skill": {
-                                    "id": "calme"
-                                  },
-                                  "difficulty": "difficile"
-                                }
-                              ],
+                              "test": {
+                                "skill": {
+                                  "id": "calme"
+                                },
+                                "difficulty": "difficile"
+                              },
                               "contre": "auteur",
                               "echec": [
                                 {
@@ -20136,7 +20321,9 @@
                         "extenue"
                       ],
                       "skills": [
-                        "focalisation"
+                        {
+                          "id": "focalisation"
+                        }
                       ]
                     },
                     {
@@ -20232,7 +20419,9 @@
                               "extenue"
                             ],
                             "skills": [
-                              "focalisation"
+                              {
+                                "id": "focalisation"
+                              }
                             ]
                           },
                           {
@@ -20296,7 +20485,9 @@
                               "extenue"
                             ],
                             "skills": [
-                              "focalisation"
+                              {
+                                "id": "focalisation"
+                              }
                             ]
                           },
                           {

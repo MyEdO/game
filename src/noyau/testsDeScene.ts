@@ -34,6 +34,7 @@ import { SEQUENCE_HARD_MAX_ROUNDS } from './sequenceContract';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
 import { estJete } from '../engine/tests';
+import { entrepris } from './gardesDuTest';
 import { t } from '../i18n';
 import { jouerLesClotures } from './effets/suites';
 import { poserLaCourante, porteurDuJetDeGroupe } from './cascade';
@@ -211,7 +212,7 @@ export const TABLES = {
     /** Le Test de scène (`openSkillTest`) : la casse de son outil, ce qu'il gagne ou ce que coûte l'escalade, puis sa
      *  branche, par le marcheur qui parle son vocabulaire — d'ACTEUR pour un Test SUBI, sinon de SCÈNE, cuite sur ses
      *  participants (`avecLesParticipants`) et sur ce qu'elle a testé (`avecLaTestee`). Rien sur un Test annulé avant son dé. */
-    [TEST_DE_SCENE]: (get, set, step, hero) => {
+    [TEST_DE_SCENE]: entrepris((get, set, step, hero) => {
       const { result } = step;
       if (!estJete(result) || !hero) return;
       const test = garanti(step.meta?.testDeScene, step.id, 'Test de scène de l’étape');
@@ -232,15 +233,15 @@ export const TABLES = {
         set({ battle: { ...b, action: null, log: c ? prolonger(get(), b.log, [evDuGeste('information', { id: c.id, nom: nomDe(c) }, { verbe: 'joue', entite: { kind: 'action', id: 'avantage' } })]) : b.log } });
       }
       const laTestee = (branche: Flow): Flow => (step.teste && !('puissance' in step.teste) ? avecLaTestee(branche, step.teste) : branche);
-      const chute = escalade && denouerLEscalade(get, set, hero.id, escalade, issue, result.roll);
+      const chute = escalade && step.meta?.gardes !== 'manquees' ? denouerLEscalade(get, set, hero.id, escalade, issue, result.roll) : undefined;
       if (test.subi) reprendreTestSubi(get, set, hero.id, test, issue);
       else jouerFlowEntier(runFlow(get, set, avecLesParticipants(laTestee(chute ?? (issue.reussi ? test.onSuccess : test.onFailure)), participantsDuJet({ ...step, actorId: hero.id })), step.meta?.flowLabel ?? step.label, test.porteur, issue));
       return { applique: [] };
-    },
+    }),
     /** Un Round du Test étendu : son cumul le clôt, l'épuise (`tentativesMax`, au plus `SEQUENCE_HARD_MAX_ROUNDS`), ou ouvre le
      *  suivant, à qui passe la suite que le Test fait attendre ; une Maladresse que le Test nomme (`TestEtendu.maladresse`) peut le remettre à zéro, et hors de combat il s'arrête. Arrêté avant son dé, un Test dont chaque Round prend du temps
      *  joue l'issue et le temps de ses Rounds clos. LDB 12 l.170-185 ; CRB 076 l.111-115 ; MDG 80 l.11-23 ; ADE3 24 l.17-24 */
-    [TEST_ETENDU]: (get, set, step) => {
+    [TEST_ETENDU]: entrepris((get, set, step) => {
       const test = garanti(step.meta?.testEtendu, step.id, 'Test étendu de l’étape');
       const rangees = garanti(step.participants, step.id, 'rangées du Test étendu');
       const nomme = { label: garanti(step.label, step.id, 'libellé du Test étendu'), meneur: rangees[0].id };
@@ -253,23 +254,23 @@ export const TABLES = {
         if (!issue.done) issue.echoue = isOutOfAction(meneur, get().catalogue);
       }
       if (!issue) {
-        if (test.minutesParRound && test.round > 1) fermerLeTestEtendu(get, set, { ...test, ...nomme, round: test.round - 1 }, step, { atteint: false, echoue: false });
+        if (test.outcome?.aLArret || (test.minutesParRound && test.round > 1)) fermerLeTestEtendu(get, set, { ...test, ...nomme, round: test.round - 1 }, step, { atteint: false, echoue: false });
         return;
       }
       const joue: TestEtendu = {
         ...test, total: issue.total, rates: [...test.rates, ...rangees.flatMap(({ result }) => (result && !result.success ? [result.sl] : []))],
         impliques: [...new Set([...test.impliques, ...participantsDuJet(porteurDuJetDeGroupe(step))])],
       };
-      if (issue.done || issue.echoue || joue.round >= (joue.tentativesMax ?? SEQUENCE_HARD_MAX_ROUNDS)) return fermerLeTestEtendu(get, set, { ...joue, ...nomme }, step, { atteint: issue.done, echoue: !issue.done });
+      if (issue.done || issue.echoue || step.meta?.gardes === 'manquees' || joue.round >= (joue.tentativesMax ?? SEQUENCE_HARD_MAX_ROUNDS)) return fermerLeTestEtendu(get, set, { ...joue, ...nomme }, step, { atteint: issue.done, echoue: !issue.done });
       get().ecrireAuJournal(entreeDuTestEtendu({ ...joue, ...nomme }));
       return roundSuivant(get, step, { ...bandeDuTestEtendu(step, rangees.map((r) => rangeeDuRoundSuivant(r, joue.total))), meta: { ...step.meta, testEtendu: { ...joue, round: joue.round + 1 } } });
-    },
+    }),
     /** Un Round à enfoncer la porte : elle cède et joue sa suite (`PorteAEnfoncer.reussite`), ou les héros la frappent encore. L'objet qui dissout l'obstacle se consomme.
      *  EDO 80 l.11-17 ; VDM 21 l.129 */
-    [ENFONCER_LA_PORTE]: (get, set, step) => {
+    [ENFONCER_LA_PORTE]: entrepris((get, set, step) => {
       const porte = garanti(step.meta?.porte, step.id, 'porte de l’étape');
       const rangees = garanti(step.participants, step.id, 'rangées de la porte');
-      if (!rangees.some((r) => r.result)) return;
+      if (step.meta?.gardes === 'manquees' || !rangees.some((r) => r.result)) return;
       const porteur = (id: string) => garanti(porteurParId(get(), id), id, 'héros qui frappe la porte');
       const { degats, reste } = bilanDuRound(porte, rangees, porteur, get().catalogue);
       for (const { id } of rangees) {
@@ -285,7 +286,7 @@ export const TABLES = {
       if (porte.flag) set({ flags: { ...get().flags, [porte.flag]: true } });
       if (porte.verrou) cederALaForce(get, set, porte.verrou);
       if (porte.reussite) jouerLesClotures(get, set, [{ verbe: 'reprendreFlow', flow: porte.reussite.flow, label: porte.reussite.label, porteur: { heroId: porte.reussite.referent, pourSaCompagnie: true } }]);
-    },
+    }),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {
     /** L'issue d'un Test — verbe de CLÔTURE (#1508) : elle APPLIQUE des ops (Crampes abdominales → Sonné/À Terre par

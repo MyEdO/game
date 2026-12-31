@@ -16,6 +16,7 @@ import {
 import { COND, finDEffet, perteSansCritique, poserInconscientSiAbsent, poserLEtat, removeActiveEffects } from './conditions';
 import { fateSaveOrDie } from './fortune';
 import { bonusDe } from './characteristics';
+import { bonusContreLesDegats } from './mitigation';
 import { entreeDeFait, faitDeMartyr, type Applique } from './faits';
 import { campOf } from './relations';
 import { applyActiveEffect } from './effetsActifs';
@@ -146,8 +147,12 @@ export function exposureTestCount(severity: ExposureSeverity, sheltered: boolean
 /** Protection magique contre les intempéries du `volet` (op `weatherWard`), par un effet ou par un passif : aucun Test
  *  d'Exposition tant qu'elle dure. DPG 34 l.201 */
 export function isWeatherWarded(c: Combatant, volet: ExposureKind, cat: Catalogue): boolean {
-  return effetsAgissants(c).some((e) => e.weatherImmune) || passiveMods(c, cat).some(({ op }) => op.op === 'weatherWard' && (op.volet ?? volet) === volet);
+  return effetsAgissants(c).some((e) => e.weatherImmune) || passiveMods(c, cat).some(({ op }) => op.op === 'weatherWard' && !op.tenue && (op.volet ?? volet) === volet);
 }
+
+/** `c` ignore-t-il le malus de qui est mal vêtu contre l'Exposition de volet `kind` (`weatherWard` de `tenue`) ? VDM 67 l.23 */
+export const malVetuSansMalus = (c: Combatant, kind: ExposureKind, cat: Catalogue): boolean =>
+  passiveMods(c, cat).some(({ op }) => op.op === 'weatherWard' && !!op.tenue && (op.volet ?? kind) === kind);
 
 /** Caractéristiques DU PREMIER échec d'Exposition (`PREMIER_ECHEC`), en libellés du catalogue — SOURCE
  *  du descripteur d'enjeu de l'étape (`stakes.json`, `voyage-exposition`) : chaque terme est
@@ -159,7 +164,7 @@ export function exposureFirstFailChars(kind: ExposureKind = 'froid'): string {
 /** La pénalité sans manteau ni cape d'un Test d'Exposition de volet `kind`, en ligne nommée sur la cible (#1112) ;
  *  `exposition-sans-manteau`. LDB 18 l.332 ; LDB 65 l.44 */
 export function exposureCoatMods(c: Combatant, kind: ExposureKind, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
-  if (kind !== 'froid' || hasCoat(c)) return [];
+  if (kind !== 'froid' || hasCoat(c) || malVetuSansMalus(c, kind, cat)) return [];
   const pen = Number(regle('exposition-sans-manteau', cat));
   return pen ? [{ label: t('exp.noCoatMod'), value: -pen, famille: 'jet', ref: refDeRegle('exposition') }] : [];
 }
@@ -228,7 +233,7 @@ export function applyExposureFailure(
     });
     log.push(penalite, ...pertes, ...extenue);
   } else {
-    wounds = degatsDePrivation(bonusDe(martyr?.pretre ?? c, 'endurance', undefined, cat) + (martyr?.ajoutAuBE ?? 0), garanti(jet, c.id, 'dé de l’Exposition')) * facteur; // LDB 18 l.328, l.332
+    wounds = degatsDePrivation(bonusContreLesDegats(martyr?.pretre ?? c, cat) + (martyr?.ajoutAuBE ?? 0), garanti(jet, c.id, 'dé de l’Exposition')) * facteur; // LDB 18 l.328, l.332
     const consequences: Applique = martyr ? [entreeDeFait(c, faitDeMartyr(c, martyr.pretre), { entite: source, libelle: label })] : [];
     const dues = blessuresDExposition(c, kind);
     const perdues = (sansCritique ? perteSansCritique(cat) : perdre)(martyr?.pretre ?? c, { blessures: wounds, lieu: 'corps', auteur: null, mitigation: { pa: 'ignores', be: 'deduit' }, source: { entite: source, libelle: label } }, consequences);

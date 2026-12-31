@@ -103,7 +103,7 @@ export function handlersDInterlude(): Pick<EffectHandlerMap, EffetDInterlude['ty
     accomplirLeRituel: effet<Variante<'accomplirLeRituel'>>('accomplirLeRituel', 'magie/composante', () => ({ type: 'accomplirLeRituel' }),
       (_e, { h, def, cibles }, { get, set }) => ouvrirLeRituel(get, set, h, garanti(entreeDe('spells', cibles.spellId, get().catalogue), h.id, 'Rituel composé'), { activite: def.id, cibleId: cibles.animalUid })),
     sEvader: effet<Variante<'sEvader'>>('sEvader', 'scenario/piege', () => ({
-      type: 'sEvader', voies: [{ characteristic: 'agilite', difficulty: 'intermediaire' }], table: { id: '' as Variante<'sEvader'>['table']['id'] }, captif: { id: '' as Variante<'sEvader'>['captif']['id'] }, tentativesMax: 1,
+      type: 'sEvader', test: { characteristic: 'agilite', difficulty: 'intermediaire' }, table: { id: '' as Variante<'sEvader'>['table']['id'] }, captif: { id: '' as Variante<'sEvader'>['captif']['id'] }, tentativesMax: 1,
       difficulties: tableTotale(graviteSchema.options, () => 'intermediaire'), drCible: tableTotale(graviteSchema.options, () => 1),
     }),
     (_e, { h, def }, { get }) => ouvrirLEvasion(get, h.id, def)),

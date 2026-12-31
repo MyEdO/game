@@ -1,8 +1,10 @@
+import { atelierDuHeros, materielDuBrassage, voieDeBrassage } from '../../engine/brassage';
+import type { PorteurDuFlow } from '../pendings/dialogue';
 import { herosDeLInterlude } from '../compagnies';
 import { touchActors } from '../combatOrParty';
 import { garanti } from '../../lib/garanti';
 import { ECHEC_SANS_JET, estJete } from '../../engine/tests';
-import { aggregateBatchRolls } from '../cascade';
+import { aggregateBatchRolls } from '../agregatDeBande';
 import { drainPendingLog } from '../effets/journal';
 import { jouerDesOps } from '../effets/ops';
 import { chantierDe, cumulerLOuvrage, depenserDesActivites } from '../opsDIntermede';
@@ -14,7 +16,11 @@ import { refuseSi } from '../verrousDeFiche';
 import { progresDeLaSeance } from '../progresEtendu';
 import { refusDeConfirmerLActivite } from '../verdictsDInterlude/confirmation';
 import { soutienDInterlude } from '../verdictsDInterlude/voiesDuTest';
-import { activityById, matchOutcomes } from '../../engine/activities';
+import {
+  activityById,
+  matchOutcomes,
+  testsDeLActivite,
+} from '../../engine/activities';
 import type { ActivityDef } from '../../engine/activities';
 import { entreeSansObjet, reussiteSansObjet } from '../../engine/ops/sansObjet';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
@@ -47,7 +53,7 @@ export const appliquerLaSeance: CascadeApplier = (get, set, step, _hero, sctx) =
     const def = garanti(activityById(chantier.ouvrage.activite, cat), chantier.ouvrage.activite, 'Activité de l’artefact');
     const issue = issueDeTest(ECHEC_SANS_JET, { gagne: jet.success, net: jet.sl }, cat);
     const suites = matchOutcomes(def, { issue, roll: null }, cat).flatMap(({ consequence }) => consequence ?? []);
-    return { applique, ...(suites.length ? { suite: [suiteDeLIssue(suites, def, vise.ouvrageDe, issue, vise.chantier)] } : {}) };
+    return { applique, ...(suites.length ? { suite: [suiteDeLIssue(suites, def, vise.ouvrageDe, issue, vise.chantier === undefined ? {} : { ouvrage: vise.chantier })] } : {}) };
   }
   const insert = etapesDuProduitFini(vise, step.icon, (role, { label }) => {
     const jete = garanti(paire[role === 'savant' ? 0 : 1], role, 'Test du créateur');
@@ -69,9 +75,9 @@ export function jouerLesOpsDIssue(get: Get, set: Set, h: Combatant, ops: GameOp[
   return lines;
 }
 
-/** La clôture qui joue les `suites` de l'issue `issue` de l'Activité `def`, portées par le héros `heroId` et l'ouvrage `ouvrage` de la séance. DPG 33 l.49 */
-const suiteDeLIssue = (suites: Flow[], def: ActivityDef, heroId: string, issue: IssueDeTest, ouvrage?: string): Cloture =>
-  ({ verbe: 'reprendreFlow', flow: { kind: 'sequence', etapes: suites }, label: def.label, porteur: { heroId, activite: def.id, ...(ouvrage === undefined ? {} : { ouvrage }) }, issue });
+/** La clôture qui joue les `suites` de l'issue `issue` de l'Activité `def`, portées par le héros `heroId`, sur ce que la séance met en jeu (`enJeu`). DPG 33 l.49 ; VDM 75 l.280-282 */
+const suiteDeLIssue = (suites: Flow[], def: ActivityDef, heroId: string, issue: IssueDeTest, enJeu: Pick<PorteurDuFlow, 'ouvrage' | 'cuvee' | 'objet'>): Cloture =>
+  ({ verbe: 'reprendreFlow', flow: { kind: 'sequence', etapes: suites }, label: def.label, porteur: { heroId, activite: def.id, ...enJeu }, issue });
 
 /** Applique le Test jeté d'un ouvrage, qui consomme l'Activité : l'ouvrage avance ou s'achève (`seanceDeLOuvrage`), puis jouent les
  *  bandes de son issue (`matchOutcomes`), dont les Flows suivent les lignes (`suite`). LDB 23 l.74-100 */
@@ -84,7 +90,7 @@ export const appliquerLActivite: CascadeApplier = (get, set, { id, result, teste
   const def = garanti(activityById(pa.activityId, cat), pa.activityId, 'Activité de l’ouvrage');
   // LDB 12 l.127 ; ACE 93 l.15
   const issue = issueDeTest(result, { requis: 0 }, cat);
-  const { lines: lignes, flows } = seanceDeLOuvrage(get, set, pa, h, def);
+  const { lines: lignes, flows, cuvee } = seanceDeLOuvrage(get, set, pa, h, def);
   const bandes = matchOutcomes(def, { issue, roll: result.roll }, cat);
   for (const { note, ops = [] } of bandes) {
     if (note) lignes.push(entreeDeNarration(dataLabel(note)));
@@ -94,11 +100,14 @@ export const appliquerLActivite: CascadeApplier = (get, set, { id, result, teste
   depenserDesActivites(get, set, pa.heroId, def, {}, pa);
   set(touchActors(get()));
   const suites = bandes.flatMap(({ consequence }) => consequence ?? []);
+  // VDM 21 l.17 ; VDM 75 l.282
+  const voie = cuvee?.preparee.voie;
+  const materiel = voie === undefined ? testsDeLActivite(def).flatMap(({ skill }) => (skill && atelierDuHeros(h, skill, cat)) ?? [])[0] : materielDuBrassage(h, voieDeBrassage(voie, cat), cat);
   return {
     applique: lignes,
     suite: [
       ...flows.map((flow): Cloture => ({ verbe: 'reprendreFlow', flow, label: def.label, porteur: { heroId: pa.chantier.heroId, activite: def.id } })),
-      ...(suites.length ? [suiteDeLIssue(suites, def, h.id, issue, pa.chantier.uid)] : []),
+      ...(suites.length ? [suiteDeLIssue(suites, def, h.id, issue, { ...(cuvee ? { cuvee } : { ouvrage: pa.chantier.uid }), ...(materiel ? { objet: { uid: materiel.uid } } : {}) })] : []),
     ],
   };
 };

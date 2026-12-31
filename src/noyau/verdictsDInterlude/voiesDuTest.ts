@@ -44,6 +44,8 @@ import { activiteDeLEdition } from './accueil';
 import { chantierVise, optionsDuChantier, voieALAtelier } from './ouvrages';
 import type { Chantier } from './ouvrages';
 import { metierDeLOuvrage, modDuSupportVoisin, concoctionEnCours } from './metier';
+import { voiesDuBrassage } from './brassage';
+import { brasse } from '../../engine/brassage';
 import { contexteDuTravail } from './ouverture';
 import { herosDe } from './etat';
 import { ligneDeLaPeriode } from './periode';
@@ -83,11 +85,11 @@ const voiesSousLIdentite = (h: Combatant, niveau: Pick<NiveauDeCarriere, 'carrie
   [{ skill: { id: 'divertissement', spec: 'interpretation' } }, ...voiesDeGain({ ...h, career: niveau.carriere.id }, cat)].map((test) => ({ test, difficulty: 'intermediaire' }));
 
 /** Les Talents auxquels `h` peut recourir pour l'Activité `def` aux cibles qu'il compose : ses Revenus par une autre Compétence
- *  (`voiesDeGainParTalent`), ou l'ouvrage à engager sans atelier (`concoctionsDe`). CRB 021 l.149, l.236, l.576 */
+ *  (`voiesDeGainParTalent`), ou l'ouvrage à engager sans atelier (`concoctionsDe`). CRB 021 l.149, l.236, l.576 ; VDM 75 l.312 */
 export function talentsAuRecours(s: EtatDInterlude, h: Combatant, def: ActivityDef, { cibles }: Pick<CompositionDActivite, 'cibles'>): string[] {
   const cat = catalogueDu(s);
   if (def.id === activiteDeLEdition(h, 'revenus', cat).id) return voiesDeGainParTalent(h, cat).map((v) => v.talent);
-  return fabriqueDuCatalogue(def) && !chantierVise(s, h, def, cibles) ? concoctionsDe(h, cat).map((x) => x.talent) : [];
+  return (fabriqueDuCatalogue(def) || brasse(def)) && !chantierVise(s, h, def, cibles) ? concoctionsDe(h, cat).map((x) => x.talent) : [];
 }
 
 /** La Carrière dont `h` tire ses Revenus : celle de l'identité d'emprunt `identite`, sinon la sienne. CRB 021 l.576 */
@@ -162,9 +164,13 @@ const drDeLObjet = (objet: Chantier['ouvrage']['objet'], cat: Catalogue): LigneD
 
 /** Voies du Test de l'ouvrage que `h` engage ou poursuit (`chantier`) par `def` : du Métier dont il a l'outillage
  *  (`metierDeLOuvrage`), à la Difficulté de l'objet qu'il fait ou de la rune qu'il grave (`coteDeLaRune`), sinon celles de l'Activité et de son
- *  équipe, à celle du travail (`difficulteDuTravail`) ; `undefined` sans objet en cours ou sans Métier.
+ *  équipe, à celle du travail (`difficulteDuTravail`) ; d'un brassage, les siennes (`voiesDuBrassage`) ; `undefined` sans objet en cours ou sans Métier.
  *  LDB 23 l.74-93 ; LSS 42 l.17, l.50 ; DPG 33 l.7, l.33 */
 function voiesDeLOuvrage(s: EtatDInterlude, h: Combatant, def: ActivityDef, chantier: Chantier | undefined): { voies?: VoieDActivite[]; mods?: ModLine[]; surLeDR?: LigneDeDR[] } | undefined {
+  if (brasse(def)) {
+    const c = s.interlude?.perHero[h.id]?.composition;
+    return voiesDuBrassage(s, h, def, chantier, c?.activite === def.id ? c : { cibles: {} });
+  }
   const fixe = ouvrageFixeDe(def);
   const { objet, rune } = chantier?.ouvrage ?? {};
   const grave = ouvrageDeRuneDe(def);

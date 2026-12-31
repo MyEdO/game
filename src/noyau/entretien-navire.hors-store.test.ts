@@ -6,9 +6,6 @@ import type { ActivityDef } from '../engine/activities';
 import type { CargoLot } from '../engine/cargo';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { stacks } from '../engine/conditions';
-import {
-  noteDuCritiqueDeNavire,
-} from '../engine/shipCritical';
 import { customTrapping } from '../engine/items/don';
 import { encDeLaCapacite } from '../engine/items/usure';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -48,10 +45,7 @@ const ACTIVITE_D_ESSAI: ActivityDef = {
   id: ACTIVITE, type: 'activities', label: 'Entretien de test',
   source: SOURCE_D_ESSAI, icon: 'voyage/reparer',
   resolver: 'shipMaintenance', contexts: ['mer'],
-  tests: [
-    { skill: { id: 'metier', spec: CHARPENTIER }, difficulty: 'intermediaire' },
-    { skill: { id: 'metier', spec: CONSTRUCTEUR }, difficulty: 'intermediaire' },
-  ],
+  test: { skill: { id: 'metier', spec: CHARPENTIER }, difficulty: 'intermediaire', ou: [{ skill: { id: 'metier', spec: CONSTRUCTEUR }, difficulty: 'intermediaire' }] },
   stake: 'Enjeu du Test.', stakeForm: 'descripteur',
 };
 
@@ -276,7 +270,7 @@ describe('Entretien du navire (MDG 80 l.39-43)', () => {
     expect(get().vessel!.criticals).toEqual(['cordages-rompus', 'coque-abimee']);
     const [soigneur] = get().party;
     expect(get().journal, 'le Critique réparé est un geste du réparateur, jamais un refus').toContainEqual({
-      sorte: 'geste', acteur: { id: soigneur.id, nom: soigneur.label }, geste: { verbe: 'reparerLeCritique', critique: noteDuCritiqueDeNavire('cordages-rompus'), pieces: 8, bois: 17 },
+      sorte: 'geste', acteur: { id: soigneur.id, nom: soigneur.label }, geste: { verbe: 'reparerLeCritique', critique: 'Cordages rompus', pieces: 8, bois: 17 },
     });
     expect(get().journal.filter((e) => e.sorte === 'refus')).toEqual([]);
     expect(stock(get, PIECES)).toBe(27);
@@ -421,7 +415,7 @@ describe('Entretien du navire (MDG 80 l.39-43)', () => {
   });
 
   it.each([
-    ['tests', { tests: undefined }],
+    ['test', { test: undefined }],
     ['contexts', { contexts: ['voyage'] }],
     ['stake', { stake: undefined, stakeForm: undefined }],
   ] as const)('le catalogue d’Entretien exige %s', (champ, remplacement) => {
@@ -439,7 +433,7 @@ describe('Entretien du navire (MDG 80 l.39-43)', () => {
     const { catalogue } = get();
     banc.recomposer(catalogueDeTest({
       ...livreDe(catalogue),
-      'activities.json': catalogue['activities.json'].map((a) => String(a.id) === ACTIVITE ? { ...a, tests: undefined } : a),
+      'activities.json': catalogue['activities.json'].map((a) => String(a.id) === ACTIVITE ? { ...a, test: undefined } : a),
     }));
     choisir(get, 'usure');
     expect(get().journal).toContainEqual({ sorte: 'refus', raison: { motif: 'entretienIndisponible' } });

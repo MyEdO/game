@@ -1,3 +1,5 @@
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import { applyOps } from '../engine/ops';
 /**
  * L'INTERMÈDE D'UN HÉROS 5E, sans store (#5277) : il voit les Endeavours du CRB, pas les Activités du LDB, et le héros
  * 4e l'inverse ; un supplément est offert aux deux. Income 5e rend la moitié sur un échec, sans le zéro du LDB ; le
@@ -216,6 +218,15 @@ describe('Burdens of Power : au dernier Niveau sans Income, le Test de gain (CRB
     tirer(banc);
     cloture(banc, 100);
     expect(lui(banc).careerLevel).toBe(3);
+  });
+
+  /** MUTATION : `entrepris` ôté de `chargesDuPouvoir` (`interlude/cloture.ts`) : rouge. */
+  it.each([[1, 2], [98, 1]])('aux Vapeurs, un Calme au dé %i précède le Test réussi : Standing %i (VDM 75 l.211)', (calme, standing) => {
+    const banc = apresLeTirage(heros('tueur-5e', 4, '5e'));
+    applyOps(lui(banc), [{ op: 'testDAgir', test: { skill: { id: 'calme' }, difficulty: 'accessible' }, avantUnTest: { sauf: ['calme'] } } as unknown as GameOp], { idNeuf: idsDeTest, auteurId: null });
+    cloture(banc, 1);
+    avanceEtapeCascade(banc.getState, () => calme);
+    expect(actorStatus(lui(banc))).toEqual({ tier: 'bronze', standing });
   });
 
   it('les devoirs du rang levés (op `devoirsDuPouvoirLeves`) : aucun Test de gain à la clôture (Lustria 86 l.100)', () => {

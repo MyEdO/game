@@ -227,6 +227,73 @@
     }
   },
   {
+    "id": "avarie",
+    "type": "etats-d-objet",
+    "label": "Avarié",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 161,
+      "note": "VDM 75 l.318"
+    },
+    "tourne": true
+  },
+  {
+    "id": "verre-brise",
+    "type": "etats-d-objet",
+    "label": "Verre brisé",
+    "reparation": 5,
+    "defautARabais": {
+      "id": "peu-fiable"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 161,
+      "note": "VDM 75 l.320"
+    }
+  },
+  {
+    "id": "abime",
+    "type": "etats-d-objet",
+    "label": "Abîmé",
+    "reparation": 10,
+    "defautARabais": {
+      "id": "peu-fiable"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 161,
+      "note": "VDM 75 l.323"
+    }
+  },
+  {
+    "id": "tres-abime",
+    "type": "etats-d-objet",
+    "label": "Très abîmé",
+    "reparation": 20,
+    "defautARabais": {
+      "id": "peu-fiable"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 161,
+      "note": "VDM 75 l.324"
+    }
+  },
+  {
+    "id": "brule",
+    "type": "etats-d-objet",
+    "label": "Brûlé",
+    "reparation": 30,
+    "defautARabais": {
+      "id": "peu-fiable"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 161,
+      "note": "VDM 75 l.325"
+    }
+  },
+  {
     "id": "putrefie",
     "type": "etats-d-objet",
     "label": "Putréfié",

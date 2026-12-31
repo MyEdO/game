@@ -77,16 +77,15 @@ describe('une Activité à JET dit son ENJEU (#1117 L3)', () => {
   });
 
   it('FAIL-CLOSED : le prédicat de jet voit les 4 formes, et ne voit pas une Activité sans Test', () => {
-    expect(activityRolls({ tests: [{ skill: { id: 'ragot' } }] })).toBe(true);
-    expect(activityRolls({ tests: [{ characteristic: 'intelligence' }] })).toBe(true);
+    expect(activityRolls({ test: { skill: { id: 'ragot' }, difficulty: 'intermediaire' } })).toBe(true);
+    expect(activityRolls({ test: { characteristic: 'intelligence', difficulty: 'intermediaire' } })).toBe(true);
     expect(activityRolls({ freeSkill: [{ id: 'orientation' }] })).toBe(true);
     expect(activityRolls({ flow: { kind: 'test', test: { aComposer: 'gain', difficulty: 'accessible' }, reussite: EMPTY_FLOW, echec: EMPTY_FLOW } })).toBe(true);
     // Un Flow sans Test ne lance pas : Raise Reputation (CRB 048 l.188).
     expect(activityRolls({ flow: { kind: 'effet', effet: { type: 'sEntrainer' } } })).toBe(false);
-    // Le Rassemblement (ADE II 29 l.13) lance par ses `tests` en donnée : Résistance.
+    // Le Rassemblement (ADE II 29 l.13) lance par son `test` en donnée : Résistance.
     expect(activityRolls(ACTIVITIES.find((a) => a.id === 'rassemblement')!)).toBe(true);
     expect(activityRolls({})).toBe(false);
-    expect(activityRolls({ tests: [] })).toBe(false);
   });
 });
 

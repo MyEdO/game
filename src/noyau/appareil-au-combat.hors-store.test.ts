@@ -435,6 +435,7 @@ describe('en vol, l’appareil ne rencontre que ce qui est à son altitude', () 
     expect(avancer(3), 'aucune case au sol').toEqual([3, 23]);
     face(60);
     expect(avancer(6), 'bord à bord').toEqual([3, 23]);
+    draineCascade(g, 20, undefined, () => 'laisser');
     expect(lu('autre').wounds.current).toBeLessThan(pv);
   });
 

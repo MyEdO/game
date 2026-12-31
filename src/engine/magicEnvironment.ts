@@ -32,8 +32,8 @@ import type {
   PhenomenonTestMod,
   SaturationLevel,
 } from '../data/schemas/catalogue/arcanePhenomena';
+import { campaignStart, daysPerYear, enPleineLune, MINUTES_PER_DAY } from './clock';
 import { findTableEntry } from './tables';
-import { daysPerYear, enPleineLune, MINUTES_PER_DAY } from './clock';
 import { t } from '../i18n';
 
 export type { PhenomenonTest };
@@ -72,7 +72,7 @@ export function magieALaMinute(env: MagicEnvironment, minute: number, cat: Catal
   const phenomena = env.phenomena?.map((occ) => {
     const phenomene = findArcanePhenomenonById(occ.id, cat);
     const devient = phenomene?.devient && ouvertParSaRegle(phenomene, cat) ? phenomene.devient : undefined;
-    const devenu = devient && (minute >= devient.ans * daysPerYear(cat) * MINUTES_PER_DAY || enPleineLune(devient.astre.id, minute, cat));
+    const devenu = devient && (minute - (occ.des ?? campaignStart(cat)) >= devient.ans * daysPerYear(cat) * MINUTES_PER_DAY || enPleineLune(devient.astre.id, minute, cat));
     const { dr: _dr, ...ailleurs } = occ;
     return devenu ? { ...ailleurs, id: devient.id } : occ;
   });
@@ -82,34 +82,89 @@ export function magieALaMinute(env: MagicEnvironment, minute: number, cat: Catal
   return { ...env, phenomena: [...(phenomena ?? []), ...(corrompt ? [{ id: (nature ?? palier.corruption.nature.id) as ArcaneOccurrence['id'] }] : [])] };
 }
 
-/** Le palier de Saturation d'une région à la minute `minute`, déclarée `depart` à la minute 0 : un niveau de plus par an, puis l'effet de chacun
- *  de ses `phenomenes` ouverts que nul autre ne retient (`saufAvec`), entre le plus bas palier et le plus haut qui ne corrompt pas ; un
- *  palier corrompu demeure. VDM 85 l.3-12, l.37, l.101 ; VDM 86 l.22 ; VDM 87 l.9 */
-export function saturationDeLaRegion(depart: string, phenomenes: ReadonlySet<string>, minute: number, cat: Catalogue): string {
-  const paliers = paliersSansCorruption(cat);
-  const rang = paliers.findIndex((p) => p.id === depart);
-  if (rang < 0) return depart;
-  const effets = [...phenomenes].flatMap((id) => {
-    const phenomene = findArcanePhenomenonById(id, cat);
-    return phenomene?.saturation && ouvertParSaRegle(phenomene, cat) && !phenomene.saturation.saufAvec?.some((x) => phenomenes.has(x)) ? [phenomene.saturation] : [];
-  });
-  const mois = collectionDuCatalogue('calendarMonths', cat).length;
-  const parAn = effets.reduce((n, e) => n + (e.levelsPerYear ?? 0) + (e.levelsPerMonth ?? 0) * mois, 1);
-  const ecart = Math.trunc(parAn * minute / (daysPerYear(cat) * MINUTES_PER_DAY)) + effets.reduce((n, e) => n + (e.niveaux ?? 0), 0);
-  return paliers[Math.min(Math.max(rang + ecart, 0), paliers.length - 1)].id;
-}
-
 /** Une OCCURRENCE de phénomène dans le lieu courant : l'id du phénomène au registre + les paramètres
  *  que le RAW laisse au site (Vents réfractés, DR choisi dans la fourchette imprimée). */
 type ArcaneOccurrence = NonNullable<z.input<typeof etatMagiqueSchema>['phenomena']>[number];
 
 /** Les phénomènes présents que leur règle ouvre, ou qu'une op a posés, chacun avec son occurrence. */
-function phenomenesOuverts(env: MagicEnvironment, cat: Catalogue): { phenomene: ArcanePhenomenon; occ: ArcaneOccurrence }[] {
+export function phenomenesOuverts(env: MagicEnvironment, cat: Catalogue): { phenomene: ArcanePhenomenon; occ: ArcaneOccurrence }[] {
   const presents = [...(env.phenomena ?? []).map((occ) => ({ occ, pose: false })), ...(env.poses ?? []).map((occ) => ({ occ, pose: true }))];
   return presents.flatMap(({ occ, pose }) => {
     const phenomene = findArcanePhenomenonById(occ.id, cat);
-    return phenomene && (pose || ouvertParSaRegle(phenomene, cat)) ? [{ phenomene, occ }] : [];
+    return phenomene && (pose || occ.pose || ouvertParSaRegle(phenomene, cat)) ? [{ phenomene, occ }] : [];
   });
+}
+
+/** Un phénomène du lieu est-il une Influence malveillante pour qui y incante ? VDM 87 l.18, l.63, l.75 ; LDB 46 l.92 */
+export const influenceMalveillanteDuLieu = (env: MagicEnvironment, cat: Catalogue): boolean =>
+  phenomenesOuverts(env, cat).some(({ phenomene }) => phenomene.influenceMalveillante);
+
+/** Le phénomène `occ` est-il au lieu à la minute `minute` : né (`des`), et non fini (`jusquA`) ? VDM 87 l.20-26 */
+export const phenomeneEnCours = ({ des = -Infinity, jusquA = Infinity }: Pick<ArcaneOccurrence, 'des' | 'jusquA'>, minute: number): boolean => des <= minute && minute < jusquA;
+
+/** Le palier de Saturation du lieu ou de la région `env` à la minute `minute` : le déclaré, sans effet à défaut, après `hausse` niveaux par an et ceux
+ *  qu'y ont donnés les phénomènes que leur règle ouvre et que nul autre ne retient (`saufAvec`), chacun une fois, de leur naissance (`des`, le début de la
+ *  campagne à défaut) à leur fin, borné à chaque instant entre le premier palier sans effet (valeur maison) et le plus haut qui ne corrompt pas ; un palier
+ *  corrompu demeure. PUR. VDM 85 l.3-12, l.37, l.101 ; VDM 86 l.22, l.37, l.64, l.82 ; VDM 87 l.9, l.55-69 */
+export function palierDuLieu(env: Pick<MagicEnvironment, 'saturationLevelId' | 'phenomena'>, minute: number, cat: Catalogue, hausse = 0): string | undefined {
+  const paliers = [...(cat['arcane-phenomena.json']?.saturationLevels ?? [])].sort((a, b) => a.ordre - b.ordre);
+  const sansEffet = paliers.find((p) => !p.testMods?.length) ?? paliers[0], depart = findSaturationLevelById(env.saturationLevelId, cat) ?? sansEffet;
+  if (!depart || depart.corruption) return env.saturationLevelId;
+  const debut = campaignStart(cat), an = daysPerYear(cat) * MINUTES_PER_DAY, mois = collectionDuCatalogue('calendarMonths', cat).length;
+  const lieu = (env.phenomena ?? []).flatMap(({ id, des, jusquA = Infinity }) => {
+    const fiche = findArcanePhenomenonById(id, cat);
+    return fiche && ouvertParSaRegle(fiche, cat) && (des ?? debut) <= minute ? [{ fiche, des: des ?? debut, jusquA, niveaux: des === undefined ? 0 : fiche.saturation?.niveaux ?? 0 }] : [];
+  });
+  const dernier = [...paliers].reverse().find((p) => !p.corruption) ?? depart;
+  const [plancher, plafond] = [sansEffet, dernier].map((p) => (p.ordre - depart.ordre) * an);
+  const ajouter = (avant: number, niveaux: number): number => Math.min(plafond, Math.max(Math.min(avant, plancher), avant + niveaux));
+  const instants = [...new Set([debut, ...lieu.flatMap(({ des, jusquA }) => [des, Math.min(jusquA, minute)])])].filter((x) => x <= minute).sort((a, b) => a - b);
+  const acquis = instants.reduce((avant, ici, i) => {
+    const presents = [...new Set(lieu.filter((o) => phenomeneEnCours(o, ici)).map(({ fiche }) => fiche))];
+    const taux = presents.filter((f) => !f.saturation?.saufAvec?.some((x) => presents.some((p) => p.id === x)))
+      .reduce((n, { saturation: s }) => n + (s?.levelsPerYear ?? 0) + (s?.levelsPerMonth ?? 0) * mois, ici < debut ? 0 : hausse);
+    const nes = new Map(lieu.filter((o) => o.des === ici && !lieu.some((x) => x.fiche === o.fiche && x.des < ici && ici < x.jusquA)).map((o) => [o.fiche, o.niveaux]));
+    return ajouter(ajouter(avant, [...nes.values()].reduce((n, x) => n + x, 0) * an), taux * ((instants[i + 1] ?? minute) - ici));
+  }, 0);
+  const ordre = depart.ordre + Math.trunc(acquis / an);
+  return ordre === depart.ordre ? env.saturationLevelId : paliers.find((p) => p.ordre === ordre)?.id;
+}
+
+/** Ce qu'une op `phenomene` `aDemeure` change au lieu : le phénomène qu'il gagne, ceux qu'il perd ; `voisin`, au lieu de la pierre gardienne voisine
+ *  sur la ligne de force `ligne`. VDM 12 l.68 */
+export interface ChangementDuLieu { pose?: ArcaneOccurrence; remove?: readonly string[]; voisin?: { ligne: { id: string }; sens: 'amont' | 'aval' } }
+
+/** Les phénomènes `presents` d'un lieu une fois `remove` partis et `pose` venu à la minute `des`, à demeure. Déjà là, il garde sa naissance
+ *  la plus proche et réunit ses Vents, tous dès qu'il n'en restreint aucun ; fini, il reste écrit s'il compte au palier (`palierDuLieu`), et reprend, reposé, le temps qu'il a duré ; à venir, il ne naît que si dure jusque-là l'un de ceux qu'il `remplace` ; où les propriétés de pierre ont un plafond
+ *  (`stonePropertySlots`), la nouvelle chasse les plus anciennes (valeur maison). PUR. VDM 86 l.41-72, VDM 87 l.20-28, l.57 */
+export function lieuChange(presents: readonly ArcaneOccurrence[], { pose, remove = [] }: ChangementDuLieu, maintenant: number, des: number, cat: Catalogue): ArcaneOccurrence[] {
+  const fiche = (o: ArcaneOccurrence): ArcanePhenomenon | undefined => findArcanePhenomenonById(o.id, cat);
+  const retenus = cat['arcane-phenomena.json']?.phenomena ?? [];
+  const compte = (o: ArcaneOccurrence): boolean => {
+    const f = fiche(o), s = f?.saturation;
+    return !!f && (!!(s?.levelsPerYear || s?.levelsPerMonth || s?.niveaux) || retenus.some((p) => p.saturation?.saufAvec?.some((x) => x === f.id)));
+  };
+  const dure = (o: ArcaneOccurrence): boolean => (o.jusquA ?? Infinity) > maintenant;
+  const sans = (liste: readonly ArcaneOccurrence[], ids: readonly string[]): ArcaneOccurrence[] =>
+    liste.map((o) => (ids.includes(o.id) ? { ...o, jusquA: Math.min(o.jusquA ?? Infinity, des) } : o)).filter((o) => (o.jusquA ?? Infinity) > Math.max(maintenant, o.des ?? -Infinity) || (compte(o) && o.jusquA! > (o.des ?? -Infinity)));
+  const naitront = (liste: ArcaneOccurrence[]): ArcaneOccurrence[] =>
+    liste.filter((o) => !o.remplace || (o.des ?? 0) <= maintenant || liste.some((x) => o.remplace!.includes(x.id) && x.jusquA === o.des));
+  const restent = naitront(sans(presents, remove));
+  if (!pose) return restent;
+  const plafond = (o: ArcaneOccurrence): number | undefined => fiche(o)?.stonePropertySlots?.max;
+  const estUnePropriete = (o: ArcaneOccurrence): boolean => fiche(o)?.kind === 'pierre-gardienne' && plafond(o) === undefined;
+  const autres = restent.filter((o) => o.id !== pose.id && dure(o) && estUnePropriete(o));
+  const max = estUnePropriete(pose) ? Math.min(...restent.filter(dure).flatMap((o) => plafond(o) ?? [])) : Infinity;
+  const chassees = autres.slice(0, Math.max(0, autres.length + 1 - max)).map((o) => o.id);
+  const ancien = restent.find((o) => o.id === pose.id), deja = ancien && dure(ancien) ? ancien : undefined;
+  const { jusquA: _fin, des: ne, remplace: causes = [], ventsDeMagie: vents, ...garde } = deja ?? pose;
+  const vecu = ancien?.jusquA === undefined || deja || des > maintenant ? 0 : ancien.jusquA - (ancien.des ?? campaignStart(cat));
+  const naissance = deja ? ne !== undefined && ne > maintenant ? Math.min(ne, des) : ne : des - Math.max(0, vecu);
+  const reunis = vents && pose.ventsDeMagie && [...new Set([...vents, ...pose.ventsDeMagie])];
+  const remplace = naissance === undefined || naissance <= maintenant ? [] : restent.filter((o) => [...causes, ...remove].includes(o.id) && o.jusquA === naissance).map((o) => o.id);
+  return naitront([...sans(restent, chassees).filter((o) => o.id !== pose.id), {
+    ...garde, ...(pose.dr === undefined ? {} : { dr: pose.dr }), pose: true, ...(reunis ? { ventsDeMagie: reunis } : {}), ...(naissance === undefined ? {} : { des: naissance }), ...(remplace.length ? { remplace } : {}),
+  }]);
 }
 
 /** Le Vent dont le lieu exige le Sort `spell` et qui n'est pas le sien (`seulsSesVents`), sinon `null` ; une Prière n'en
@@ -243,9 +298,6 @@ export function chiffresDuLieu(env: MagicEnvironment, cat: Catalogue = catalogue
 export function environmentWidensCrit(env: MagicEnvironment, cat: Catalogue = catalogueDuProcessus()): boolean {
   return phenomenesOuverts(env, cat).some(({ phenomene }) => phenomene.critOnTens === true);
 }
-
-/** Le lieu est-il une Influence malfaisante, par l'un de ses phénomènes ouverts ? VDM 87 l.18, l.63, l.75 */
-export const influenceDuLieu = (env: MagicEnvironment, cat: Catalogue): boolean => phenomenesOuverts(env, cat).some(({ phenomene }) => phenomene.influenceMalveillante === true);
 
 /** Les phénomènes ouverts du lieu qui annulent un Trait, et ce Trait. VDM 87 l.75 */
 export const traitsAnnulesParLeLieu = (env: MagicEnvironment, cat: Catalogue): { phenomene: ArcanePhenomenon; trait: NonNullable<ArcanePhenomenon['cancelsTraitId']> }[] =>

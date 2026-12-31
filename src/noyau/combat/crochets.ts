@@ -88,6 +88,7 @@ import { aiDriven } from '../netOwnership';
 import { jouerLaRepartition, runCombatFlow, routeTriggeredTest } from './triggeredTest';
 import type { ExecCtx } from './triggeredTest';
 import { apresLaMarche } from './etrier';
+import { eprouverLeSeuil } from '../entree';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import { pushStep } from '../cascade';
 import { surfaceOf, choiceStep, pushDie } from '../rollSeam';
@@ -205,7 +206,7 @@ export function crochetsDInvocation(get: Get, set: SetFn): Required<Pick<OpsCtx,
     onInvocation: (op, cible, ctx) => applySummon(get, set, ctx.caster ?? cible, op, {
       divinite: ctx.divinite,
       issue: ctx.issue, drDIncantation: ctx.drDIncantation, jetDeLAuteur: ctx.jetDeLAuteur, drDOption: ctx.drDOption, ...(op.durationRounds === undefined ? { rounds: ctx.defaultDurationRounds ?? null, jusqua: ctx.defaultUntilTime } : { rounds: valeurSansTirage(op.durationRounds, ctx.caster ?? cible, get().catalogue) }),
-      ...(ctx.sourceSpellId ? { label: ctx.label, spellId: ctx.sourceSpellId } : {}),
+      ...(ctx.sourceSpellId ? { label: ctx.label, spellId: ctx.sourceSpellId } : {}), ...(ctx.lancement ? { lancement: ctx.lancement } : {}),
       cibleId: cible.id, centre: ctx.centreDeZone ?? (op.surLaCible ? cible.pos : undefined),
     }),
     onOrdre: (op, cible, ctx) => ordonnerAuxInvoques(get, set, op, cible, ctx),
@@ -781,7 +782,7 @@ export function souffleDuSort(caster: Combatant, spell: SortJoue, souffle: Souff
 }
 
 /** `c` et les corps qu'il emmène vont au bout de `chemin`, les zones de `traversees` et leurs effets de déplacement joués ; rien n'en est
- *  dépensé. Rend si l'un de ces effets a joué (`emettreLeDeplacement`) ou s'il a éprouvé une barrière : il ne s'annule plus. */
+ *  dépensé. Rend si l'un de ces effets a joué (`emettreLeDeplacement`) ou s'il a éprouvé une barrière ou un seuil (`eprouverLeSeuil`) : il ne s'annule plus. */
 export function menerLeCouple(get: Get, set: SetFn, c: Combatant, chemin: Pt[], traversees: Pt[], allure?: 'course'): boolean {
   const battle = garanti(get().battle, c.id, 'combat du déplacement');
   const from = { ...garanti(c.pos, c.id, 'case du mobile') };
@@ -792,7 +793,9 @@ export function menerLeCouple(get: Get, set: SetFn, c: Combatant, chemin: Pt[], 
   apresLaMarche(get, c, chemin);
   for (const k of corps) get().orienterSelonLeChemin(k.id, chemin);
   for (const k of corps) bus.emit(EVT.ANIM_MOVE, { id: k.id, path: chemin, ...(allure ? { allure } : {}) });
-  const eprouve = applyZoneCrossings(get, set, c, from, traversees); // Mur de feu & co (L11) : traverser coûte
+  const auxZones = applyZoneCrossings(get, set, c, from, traversees); // Mur de feu & co (L11) : traverser coûte
+  const { scene } = get();
+  const eprouve = (!!scene && eprouverLeSeuil(get, set, scene, [from, ...chemin], corps)) || auxZones;
   journaliserLEscalade(get, c, chemin);
   noteApproachMove(c, from); // LDB 21 l.27 — événement EN ATTENTE, scellé quand le déplacement ne se défait plus
   franchirLesPortes(get, set, c, chemin);

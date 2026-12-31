@@ -12,8 +12,10 @@ import { getTestPolicy } from '../../engine/testPolicy';
 import { refusPersonneNePeutTenter } from '../../engine/skills';
 import type { TestDesigne } from '../../engine/skills';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
-import { sectionDuVent } from '../../engine/navigationAuVent';
-import { ecartDeLaManche, voileSansProfil } from '../../engine/seaNavigation';
+import { sectionDuVent, windAdjustedM } from '../../engine/navigationAuVent';
+import { vehicleCombatant } from '../../engine/vehicle';
+import { effetDuVentDuJour } from '../shipCrew';
+import { ecartDeLaManche, echappementAuLarge, voileSansProfil } from '../../engine/seaNavigation';
 import { pursuitOutcome } from '../../engine/pursuit';
 import { findWhirlpool } from '../../engine/seaPerils';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
@@ -95,9 +97,9 @@ export function issueDeCrise(step: CascadeStep): { success: boolean; sl: number;
 /** L'étape du Test de Navigation du navire hostile d'une course-poursuite. MDG 65 l.25 */
 export const VOILE_ADVERSE = 'mer-voile-du-poursuivant';
 
-/** Le Test de Navigation du navire hostile d'une manche de Poursuite, après celui de l'équipage au DR `drDeLEquipage`.
+/** Le Test de Navigation du navire hostile d'une manche de Poursuite, après celui de l'`equipage`.
  *  MDG 65 l.25 */
-export function voileDuPoursuivantDeLaManche(get: Get, drDeLEquipage: number): BuiltCascadeStep | undefined {
+export function voileDuPoursuivantDeLaManche(get: Get, equipage: { sl: number; success: boolean }): BuiltCascadeStep | undefined {
   const crise = get().travelPlan?.sea?.crisis;
   if (crise?.kind !== 'poursuite') return undefined;
   const cat = get().catalogue;
@@ -107,21 +109,24 @@ export function voileDuPoursuivantDeLaManche(get: Get, drDeLEquipage: number): B
     label: composeRollLabel(undefined, crise.label, test, cat), difficulty: 'intermediaire',
     ligne: { valeur: crise.foeSkill, test },
     stake: stakeRef('voyage', VOILE_ADVERSE, undefined, cat),
-    meta: { drDeLEquipage },
+    meta: { drDeLEquipage: equipage.sl, equipageRate: !equipage.success },
   }, cat);
 }
 
-/** Une manche de POURSUITE (MDG 65 l.3-19) : le DR net de l'équipage et celui du navire hostile actualisent la
+/** Le M d'une manche des voiles que le vent du jour ne meut pas, d'un bord comme de l'autre. MDG 63 l.112-122 */
+const VOILES_SANS_VENT = 1;
+
+/** Une manche de POURSUITE (MDG 65 l.3-19) : l'issue du Test de l'équipage et celle du navire hostile actualisent la
  *  Distance. Peut ouvrir l'abordage (« caught », `startChaseBoarding` → `interrupted`), sous le pilote du jour. */
-export function jouerLaMancheDePoursuite(get: Get, set: Set, dr: { equipage: number; poursuivant: number }): EntreeDuJournal[] {
+export function jouerLaMancheDePoursuite(get: Get, set: Set, issue: Record<'equipage' | 'poursuivant', { dr: number; rate: boolean }>): EntreeDuJournal[] {
   const c = get().travelPlan?.sea?.crisis;
   if (c?.kind !== 'poursuite') return [];
   const cat = get().catalogue;
   const eff = effectiveSeaM(get);
-  const myM = eff.m ?? 1;
+  const myM = eff.m ?? VOILES_SANS_VENT;
   const plan = get().travelPlan!;
   const parPoint = metresParPoint(voieEnVigueur(plan.vehicle!, plan, cat), cat);
-  const gain = ecartDeLaManche({ m: myM, dr: dr.equipage, arrete: eff.propulsion.avarie.bloque }, { m: c.foeM, dr: dr.poursuivant }, parPoint, cat);
+  const gain = ecartDeLaManche({ m: myM, ...issue.equipage, arrete: eff.propulsion.avarie.bloque }, { m: c.foeM, ...issue.poursuivant }, parPoint, cat);
   const distance = c.distance + gain;
   const j: EntreeDuJournal[] = [entreeDeCompte({ flux: 'poursuite', quoi: 'manche', enMer: true, ecart: gain })];
   const outcome = pursuitOutcome(distance, c.escapeAt);
@@ -167,13 +172,15 @@ function navigationDuPoursuivant(b: SeaBoarding, competence: RefDesignee, cat: C
   return scores.length ? Math.max(...scores) : voileSansProfil(cat);
 }
 
-/** Fuite = COURSE-POURSUITE (MDG 65 l.3) devant le navire hostile `b`, à son M de conception : le seuil
- *  d'évasion suit la visibilité du jour (MDG 65 l.14-20). */
+/** Fuite = COURSE-POURSUITE (MDG 65 l.3) devant le navire hostile `b`, à son M de conception sous le
+ *  vent du jour (`windAdjustedM`), à la route du navire de campagne : le seuil d'évasion suit le ciel du jour. MDG 65 l.11-19, l.64. */
 export function startSeaPursuit(get: Get, set: Set, b: SeaBoarding): void {
   const sea = get().travelPlan!.sea!;
-  const { visibilite } = meteoDuJour(sea).weather;
-  const escapeAt = visibilite === 'degage' ? 100 : visibilite === 'brume' ? 50 : 10;
-  const { m: foeM, competence } = garanti(propulsionsDuNavire(b.shipRef, undefined, get().travelPlan!.vehicle!.voie, get().catalogue)[0], b.shipRef, 'propulsion du navire hostile');
+  const escapeAt = echappementAuLarge(meteoDuJour(sea).weather, get().catalogue);
+  const cat = get().catalogue;
+  const { m, competence, propulsion } = garanti(propulsionsDuNavire(b.shipRef, undefined, get().travelPlan!.vehicle!.voie, cat)[0], b.shipRef, 'propulsion du navire hostile');
+  const coque = garanti(vehicleCombatant(garanti(entreeDe('vehicles', b.shipRef, cat), b.shipRef, 'fiche du navire hostile'), b.shipRef, undefined, cat), b.shipRef, 'coque du navire hostile');
+  const foeM = windAdjustedM(m, effetDuVentDuJour(coque, { heading: sea.heading, ...meteoDuJour(sea) }, cat), propulsion.vent) ?? VOILES_SANS_VENT;
   patchSea(get, set, {
     crisis: { kind: 'poursuite', label: b.label, distance: Math.floor(escapeAt / 2), escapeAt, foeM, foeTest: competence, foeSkill: navigationDuPoursuivant(b, competence, get().catalogue) },
   });

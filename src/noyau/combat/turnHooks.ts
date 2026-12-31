@@ -71,6 +71,7 @@ import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { retirerLesConsentements } from '../infraction';
 import { effetsAgissants, tempsSuspendu } from '../../engine/suspension';
 import { garanti } from '../../lib/garanti';
+import { voiesDuTestAuChoix } from '../../engine/voiesDuTest';
 
 /** Effets « début de tour » authorés du combattant qui DEVIENT actif (`onTurnStart`), joués par l'ouverture de tour
  *  unique (`ouvrirLeTour`, combat/oups). Inerte tant qu'aucune donnée ne porte un effet `onTurnStart`.
@@ -176,8 +177,8 @@ export function testDePerteDeSang(get: Get, c: Combatant, regime: 'aa' | 'crb'):
     || isOutOfAction(c, catalogue) || tempsSuspendu(c) || regimeDesBlessures(catalogue).regime !== regime) return undefined;
   const enjeu = regime === 'aa' ? 'combat-aa-hemorragie' : 'combat-crb-hemorragie';
   return monoStep({
-    id: get().battle ? `${regime}Bleed-${c.id}` : idDansLaSequence(get, `crbBleed-${c.id}`, 'upkeep'),
-    ...(regime === 'crb' ? { meta: { differeLaSuite: true } } : {}),
+    id: get().battle ? `${regime}Bleed-${c.id}` : idDansLaSequence(get, `${regime}Bleed-${c.id}`, 'upkeep'),
+    ...(regime === 'crb' || !get().battle ? { meta: { differeLaSuite: true } } : {}),
     kind: 'hemorragieInconscient', icon: 'etat/hemorragique', label: t('step.perteDeSang'),
     actor: c, ligne: { test: RESISTANCE }, difficulty: 'intermediaire',
     stake: enjeuDeCombatSousCatalogue(enjeu, undefined, catalogue),
@@ -244,13 +245,12 @@ export function resolveActGates(get: Get, set: SetFn, c: Combatant): void {
   const effets = effetsAgissants(c);
   const auChoix = effets.some((e) => e.mouvementOuAction);
   const gates = new Map(effets.flatMap(({ label, source: src, testDAgir }) =>
-    (testDAgir && !testDAgir.contre && !(auChoix && !testDAgir.echec) ? [[JSON.stringify(testDAgir), { label, src, ...testDAgir }] as const] : [])));
+    (testDAgir && !testDAgir.contre && !testDAgir.avantUnTest && !(auChoix && !testDAgir.echec) ? [[JSON.stringify(testDAgir), { label, src, ...testDAgir }] as const] : [])));
   const steps = [
     ...(auChoix ? [choiceStep(choixDAgir(c.id))] : []),
-    ...[...gates.values()].map(({ label, src, tests, echec }, rang) => monoStep({
+    ...[...gates.values()].map(({ label, src, test, echec }, rang) => monoStep({
       id: `testDAgir-${c.id}-${rang}`, kind: 'testDAgir', icon: 'objet/consommable', label: t('turn.testDAgir', { label }),
-      groupe: groupeDUnSeul(c), test: tests.map(({ difficulty, ...test }) => ({ test, difficulty })),
-      difficulty: tests[0].difficulty, ligne: { combat: { kind: 'test' } },
+      groupe: groupeDUnSeul(c), test: voiesDuTestAuChoix(test), difficulty: test.difficulty, ligne: { combat: { kind: 'test' } },
       // #1117
       stake: enjeuDAgirMalgre(src, cat),
       ...(echec ? { meta: { echec: { ops: echec, ...(src ? { source: src } : {}) } } } : {}),

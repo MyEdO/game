@@ -187,6 +187,7 @@ export function renderFields(fieldGroups) {
 /** Les appels qui rendent leur premier argument, métadonnée posée : la forme zod est celle de cet argument. */
 const DECORATEURS_ZOD = {
   'src/data/schemas/grammaire/meta.ts': ['nommerChamps', 'nommerNoeud'],
+  'src/data/schemas/grammaire/ref.ts': ['affinerAvecCatalogues'],
   'src/data/schemas/grammaire/interne/produits.ts': ['marquerProduit'],
   'src/data/schemas/grammaire/valeurs/objets.ts': ['avecApparenceDObjetDonne'],
 }

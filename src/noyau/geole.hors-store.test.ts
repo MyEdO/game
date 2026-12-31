@@ -67,7 +67,7 @@ const CATALOGUE = catalogueAvec({
   'activities.json': [
     activite(LIBRE, { temps: { activites: 1 }, flow: ops({ op: 'delit', gravite: 'mineur' }) }),
     activite(OUVERTE, { temps: { activites: 1 }, flow: ops({ op: 'money', montant: { brass: 7 } }), enGeole: {} }),
-    activite(EVASION, { stake: [{ genre: 'reussite', titre: 'Réussite', effet: 'Libre.' }], stakeForm: 'descripteur', temps: { activites: 1 }, enGeole: { seulement: true }, flow: { kind: 'effet', effet: { type: 'sEvader', voies: [{ skill: { id: 'discretion' }, difficulty: 'intermediaire' }], table: { id: ISSUES }, captif: { id: ISSUES }, tentativesMax: 3, difficulties: { mineur: 'facile', modere: 'intermediaire', grave: 'complexe', odieux: 'difficile' }, drCible: { mineur: 2, modere: 3, grave: 4, odieux: 6 } } } }),
+    activite(EVASION, { stake: [{ genre: 'reussite', titre: 'Réussite', effet: 'Libre.' }], stakeForm: 'descripteur', temps: { activites: 1 }, enGeole: { seulement: true }, flow: { kind: 'effet', effet: { type: 'sEvader', test: { skill: { id: 'discretion' }, difficulty: 'intermediaire' }, table: { id: ISSUES }, captif: { id: ISSUES }, tentativesMax: 3, difficulties: { mineur: 'facile', modere: 'intermediaire', grave: 'complexe', odieux: 'difficile' }, drCible: { mineur: 2, modere: 3, grave: 4, odieux: 6 } } } }),
     activite(AMENDE, { temps: { activites: 0 }, flow: { kind: 'effet', effet: { type: 'payerLAmende' } }, enGeole: { seulement: true } }),
     activite(DELIT, { temps: { activites: 1 }, when: { kind: 'presenceDuGuet' }, refus: { texte: REFUS }, flow: { kind: 'test', test: { skill: { id: 'intimidation' }, difficulty: 'intermediaire' },
       reussite: ops({ op: 'delit', gravite: 'modere' }), echec: ops({ op: 'delit', gravite: 'modere', flagrant: true }) } }),

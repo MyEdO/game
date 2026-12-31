@@ -12,8 +12,8 @@ export const RUMEUR: MethodeDIntrigue = {
   complexites: [{ id: 'rue', label: 'La rue' }, { id: 'palais', label: 'Le palais' }],
   adhesions: [{ id: 'tiede', label: 'Tiède' }, { id: 'vive', label: 'Vive' }, { id: 'folle', label: 'Folle' }],
   tactiques: [
-    { id: 'murmure', label: 'Murmure', tests: [{ skill: { id: 'discretion', spec: 'urbaine' } }], sansLevier: -2 },
-    { id: 'fracas', label: 'Fracas', tests: [{ characteristic: 'force' }] },
+    { id: 'murmure', label: 'Murmure', test: { skill: { id: 'discretion', spec: 'urbaine' } }, sansLevier: -2 },
+    { id: 'fracas', label: 'Fracas', test: { characteristic: 'force' } },
   ],
   leviers: [
     { id: 'curieuse', label: 'Curieuse', min: 1, max: 60, tactique: { id: 'murmure' }, dr: 2 },

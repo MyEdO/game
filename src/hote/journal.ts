@@ -45,7 +45,6 @@ import {
   tauxDInteretBancaire,
   activiteDeMecenat,
   designeGaranti,
-  DIFFICULTE_PAR_DEFAUT,
   SIZE_LABEL,
   libelleDeSequelle,
   traumaFicheById,
@@ -119,6 +118,7 @@ import {
   ownsLocal,
   humanizeSommeil,
   libelleDuCiel,
+  DIFFICULTE_PAR_DEFAUT,
 } from '../noyau/index';
 import { libelleDeLaSource, nomDuSujet, libelleDuSujet, texteDuJet, texteDeLOpposition } from './desAuJournal';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -239,6 +239,7 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
     case 'repasDuTalent': return t(!e.siens.length ? 'journal.repasDuTalent' : e.nourri ? 'journal.repasDuTalent.siens' : 'journal.repasDuTalent.autres', { name: e.porteur, noms: listeEt(e.siens) });
     case 'alliePerdu': return t('journal.alliePerdu', { name: e.nom, allie: e.allie });
     case 'corruptionDeRegion': return t(e.effet ? 'journal.corruptionDeRegion.effet' : 'journal.corruptionDeRegion', { region: e.region, nature: e.nature, effet: e.effet ?? '' });
+    case 'secret': return t('journal.secret', { name: e.nom, secret: e.secret });
     case 'ravitaillementEchange': return t(e.n > 0 ? 'eff.ravitaillementImporte' : 'eff.ravitaillementVendu', { lieu: e.lieu, n: Math.abs(e.n) });
     case 'etatDuLieu': return t(`eff.etatDuLieu.${e.etat}`, { lieu: e.lieu, n: e.n ?? 0 });
     case 'enfant': return t(e.sexe ? `journal.enfant.${e.sexe}` : 'journal.enfant.concu', { mere: e.mere, pere: e.pere });
@@ -1220,7 +1221,7 @@ export function tonDeLEntree(e: EntreeDuJournal): RecapTone {
     case 'fait': case 'differe': return tonDuFait(e.fait);
     case 'plaie': case 'revelation': return 'neutre';
     case 'donnee': case 'jet': case 'opposition': case 'de': case 'dePose': case 'lotDeDes': case 'tirages': case 'usageDeSeance': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure':
-    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'pieceTombee': case 'tour': case 'grappin': case 'qualiteJugee': case 'repasDuTalent': case 'alliePerdu': case 'corruptionDeRegion': case 'ravitaillementEchange': case 'etatDuLieu': case 'enfant': case 'faveur': case 'sansObjet': case 'refus': case 'sommeilDeRune': case 'consequencePerdue': case 'narration': case 'nouvelles': case 'zone': case 'geste': case 'jalon': case 'compte': case 'piste': case 'etapeDuSort': return 'neutre';
+    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'pieceTombee': case 'tour': case 'grappin': case 'qualiteJugee': case 'repasDuTalent': case 'alliePerdu': case 'corruptionDeRegion': case 'secret': case 'ravitaillementEchange': case 'etatDuLieu': case 'enfant': case 'faveur': case 'sansObjet': case 'refus': case 'sommeilDeRune': case 'consequencePerdue': case 'narration': case 'nouvelles': case 'zone': case 'geste': case 'jalon': case 'compte': case 'piste': case 'etapeDuSort': return 'neutre';
     case 'chirurgie': return 'neutre';
     case 'etendu': return e.echoue ? 'echec' : 'neutre';
     case 'testDEquipage': return e.reussi ? 'reussite' : 'echec';

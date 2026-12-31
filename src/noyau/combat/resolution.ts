@@ -6,7 +6,7 @@ import type { Jeu } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { AttaqueJetee, AttaqueDue, AttaqueEnCours } from '../pendings/attaque';
 import type { SuiteDeCoup } from '../pendings/coup';
-import { defenseSubOf, parryWeaponOf } from './oppositionDuCoup';
+import { defenseSubOf, parryWeaponOf, porteeDuCoup } from './oppositionDuCoup';
 import type { Combatant, HitLocation, Weapon } from '../../engine/types';
 import { t as tr } from '../../i18n';
 import { deDuJeteur } from '../testSansFenetre';
@@ -55,10 +55,15 @@ import { dataLabel } from '../../data/schemas/dataLabel';
 import { isInanimate } from '../../engine/structures';
 import { auContactDeLaSerie, inBattleId } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
-import { isOutOfAction, peutPrendrePourCible, issuesDuTest } from '../../engine/conditions';
+import { COND, hasCondition, inattaquable, isOutOfAction, peutPrendrePourCible, issuesDuTest } from '../../engine/conditions';
+import { regimeDesBlessures } from '../../engine/regimeDesBlessures';
+import { campOf } from '../../engine/relations';
+import { isUnarmed } from '../../engine/items/arme';
 import { relanceContre } from '../../engine/activeFlags';
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import type { Scene } from '../monde/scene';
+import { verticalTiles } from '../monde/relief';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { corpsQuiPorte, mouvementDeMarche, dmgProxyDuCoup, combatGeomOf, meleeWeaponInRange } from '../mount';
 import { motifDeSeparation } from '../monde/shipPostes';
@@ -106,6 +111,14 @@ function refusDuTir(blocked: NonNullable<AttackEnv['blocked']>, arme: Weapon, ci
   if (blocked === 'ligneDeVue') return { motif: 'ligneDeVueMasquee' };
   if (blocked === 'bordFerme' || blocked === 'enPlongee' || blocked === 'cibleHorsDeLEau') return { motif: blocked };
   return { motif: blocked === 'temps' ? 'tirEmpecheParLeTemps' : blocked, arme: dataLabel(arme.label) };
+}
+
+/** `cible` est-elle plus loin d'`active` en hauteur qu'au sol : le refus qui dit l'écart ; `null` sinon. LDB 15 l.12 */
+function refusDeHauteur(scene: Scene, active: Combatant, cible: Combatant, cat: Catalogue): RaisonDuRefus | null {
+  const a = garanti(active.pos, active.id, 'case de l’attaquant'), b = garanti(cible.pos, cible.id, 'case de la cible');
+  const metres = Math.round((b.h ?? 0) - (a.h ?? 0));
+  return verticalTiles(a.h ?? 0, b.h ?? 0, sceneMetresPerTile(scene)) > distanceAuSol(scene, { ...active, pos: a }, { ...cible, pos: b }, cat)
+    ? { motif: metres > 0 ? 'tropHaut' : 'tropBas', qui: nomDe(cible), metres: Math.abs(metres) } : null;
 }
 
 /** Cause d'un `resolveAttack` nul : attaquant détourné de la cible, arme à distance bannie, puis la cause d'`attackEnv` ; en mêlée, la cible hors d'Allonge. */
@@ -206,7 +219,7 @@ export function resolveAttack(
   // seul jet d'ATTAQUANT (`defense:'aucune'`) et l'interposition (`openSurfacedDefense`, chemin piloté) ou la
   // fenêtre réactive (`maybeOpenDefense`, chemin IA) opposera le jet de défense au jet figé.
   const defenseur = sansOpposition ? undefined : quiDefend(s, attacker, target);
-  const reponse = defenseur && defenseDeLaFenetre(s, defenseur, target, feinte);
+  const reponse = defenseur && defenseDeLaFenetre(s, attacker, defenseur, target, feinte);
   const sub = defenseur && reponse && defenseSubOf(s, defenseur, reponse);
   const defense = reponse && defenseur && seDefend(defenseur, cat) && !defenseSurfaced(s, defenseur) ? reponse.mode : 'aucune';
   const lignesDeDefense = defenseEnv(s, defenseur ?? target, attacker, defaultParryWeapon(defenseur ?? target, cat));
@@ -400,7 +413,7 @@ export function resolveDualSecond(
   // MÊME composition que la cible montée ci-dessus (`mods`, plafond compris) : les deux branches la
   // reçoivent FIGÉE — la 2ᵉ frappe annonce la Difficulté qui a fait sa cible.
   const compo = composeAttack(attackModifiers(attacker, target, arme, { ...avantLeJet, solde: atk.soldeDAvantage }, cat), cat);
-  const reponse = !defenseur || !seDefend(defenseur, cat) || defenseSurfaced(s, defenseur) ? undefined : defenseDeLaFenetre(s, defenseur, target, undefined);
+  const reponse = !defenseur || !seDefend(defenseur, cat) || defenseSurfaced(s, defenseur) ? undefined : defenseDeLaFenetre(s, attacker, defenseur, target, undefined);
   const sub = defenseur && reponse && defenseSubOf(s, defenseur, reponse);
   const provenance = { ...provenanceDuCoup(s, attacker, target), catalogue: cat };
   const res = !defenseur || !reponse
@@ -431,6 +444,23 @@ export function dualStrikeTargets(get: Get<Jeu & JeuAvecCatalogue>, attacker: Co
     if (!attacker.pos || !c.pos) return true;
     const p = apercuDeLaSeconde(get, attacker, c, offWeapon);
     return p.inRange && !p.blocked;
+  });
+}
+
+/** L'arme à laquelle `c` tue sans jet `cible`, un adversaire Inconscient et vivant (un allié : lecture maison) : une arme prête
+ *  (`refusDeLArmeSansCible`), hors des Mains nues, qui l'atteint (`previewAttack`), de corps à corps sous le régime `ldb`, celle
+ *  d'un coup qui la tue d'office (`tueDOffice`) sous `crb`. LDB 18 l.36 ; AA 46 l.9 ; CRB 036 l.185 */
+export function armeDuCoupDeGrace(get: Get<Jeu & JeuAvecCatalogue>, c: Combatant, cible: Combatant): Weapon | undefined {
+  const s = get();
+  const cat = catalogueDu(s);
+  if (campOf(cible) === campOf(c) || !hasCondition(cible, COND.inconscient, cat) || cible.dead || cible.outOfRencontre || cible.mortEnSuspens
+    || inattaquable(cible, c, cat) || refusDuDetourne(get, c, cible)) return undefined;
+  const { regime } = regimeDesBlessures(cat);
+  return c.weapons.find((w) => {
+    if (isUnarmed(w) || (regime === 'ldb' && w.type !== 'melee') || refusDeLArmeSansCible(get, c, w)) return false;
+    const p = previewAttack(get, c, cible, undefined, { weapon: w });
+    if (!p.inRange || p.blocked) return false;
+    return regime !== 'crb' || tueDOffice(cible, porteeDuCoup(s, c, cible, { distanceTiles: distanceDeLAttaque(s, c, cible, w, cat) }, w, cat), cat);
   });
 }
 
@@ -517,13 +547,13 @@ export function attackPlan(get: Get<JeuAvecCatalogue>, active: Combatant, target
     const budget = budgetDeCharge(battle, active, target, echelle, cat);
     const reach = moveReachFor(geom, scene, active.pos!, budget, env, cat);
     const dest = bestAdjacentReachable(reach, scene, geom, tgtGeom, cat);
-    if (!dest) return { kind: 'bloque', reason: { motif: 'chargeHorsPortee' } };
+    if (!dest) return { kind: 'bloque', reason: refusDeHauteur(scene, geom, tgtGeom, cat) ?? { motif: 'chargeHorsPortee' } };
     return { kind: 'charge', dest, path: pathTo(scene, active.pos!, dest, env, cat) ?? [], adv: chargeAdvantage(mouvementDeMarche(battle, active, get().catalogue), distanceAuSol(scene, { ...geom, pos: active.pos! }, { ...target, pos: target.pos! }, cat), budget, echelle) };
   }
   // Mouvement entamé, À Terre, ou Engagé avec la cible (LDB 15 l.43-49 ; CRB 035 l.41, l.45) : rejoindre dans la Marche restante.
   const reach = engages.length ? casesDuMouvement(scene, battle, active, cat) : displayedReach(get);
   const dest = bestAdjacentReachable(reach, scene, geom, tgtGeom, cat);
-  if (!dest) return { kind: 'bloque', reason: { motif: 'meleeOutOfRange' } };
+  if (!dest) return { kind: 'bloque', reason: refusDeHauteur(scene, geom, tgtGeom, cat) ?? { motif: 'meleeOutOfRange' } };
   return { kind: 'deplacementEtAttaque', dest, path: pathTo(scene, active.pos!, dest, enMarche, cat) ?? [], cost: reach.get(tileKey(dest.x, dest.y, dest.z))! };
 }
 
@@ -537,6 +567,6 @@ export function attackPlan(get: Get<JeuAvecCatalogue>, active: Combatant, target
 export function jeterLAttaqueEnAttente(get: Get, pa: AttaqueDue, attacker: Combatant, target: Combatant, weapon: Weapon, jeter: Jeteur): Pick<AttaqueJetee, 'result' | 'defenseEnv' | 'localisationAuPalier' | 'lieuDuCritique'> & { weapon: Weapon } | null {
   const s = get();
   const resoudre = () => resolveAttack(get, attacker, target, weapon, jeter, pa.location ?? undefined, pa.fromCharge, pa.dansLeTas, pa.tirImmobile, pa.withhold, pa.siege, pa.feinte ? feinteDuCoupEnAttente(s) : undefined, pa.sansOpposition, attaqueGratuite(s, attacker, pa), pa.emplacement);
-  const r = pa.grapple ? avecLaSourceDuPorteur(attacker.id, (jet) => (jet.attaque ? issuesDuTest(attacker, jet, s.catalogue, true)[0] ?? null : null), resoudre) : resoudre();
+  const r = pa.grapple ? avecLaSourceDuPorteur(attacker.id, (jet) => (jet.attaque ? issuesDuTest(attacker, jet, s.catalogue, 'empoignade')[0] ?? null : null), resoudre) : resoudre();
   return r && { result: r.res, weapon: r.weapon, defenseEnv: r.defenseEnv, localisationAuPalier: undefined, lieuDuCritique: undefined };
 }

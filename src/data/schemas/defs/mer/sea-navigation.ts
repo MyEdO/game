@@ -10,6 +10,7 @@ import { maisonSchema, sourceRefSchema } from '../../grammaire/valeurs/source';
 import { tirageSchema } from '../../grammaire/valeurs/des';
 import { ref } from '../../grammaire/ref';
 import { guetEnMerSchema } from '../../grammaire/guetEnMer';
+import { cielEcritSchema } from '../../grammaire/valeurs/meteo';
 import { palierDeSalissuresSchema, zoneDeMerSchema } from '../../grammaire/zoneDeMer';
 import { ventDeNavigationSchema } from '../../grammaire/ventDeNavigation';
 import { listeCle } from '../../grammaire/collection-cle';
@@ -136,16 +137,18 @@ const champs = {
     distanceUnitM: z.number(),
     source: sourceRefSchema,
     escapeDistances: z.array(
-      nommerChamps(z.strictObject({ id: z.string(), label: z.string(), distance: z.number(), source: sourceRefSchema }), {
+      nommerChamps(z.strictObject({ id: z.string(), label: z.string(), distance: z.number(), auLarge: z.array(cielEcritSchema).min(1).optional(), source: sourceRefSchema }), {
         id: { label: 'Identifiant' },
         label: { label: 'Libellé' },
         distance: { label: 'Distance' },
+        auLarge: { label: 'Ciels du large', hint: 'Au large, la rangée vaut sous chacun de ces ciels ; la plus longue Distance l’emporte' },
         source: { label: 'Source' },
       }),
     ),
     drDeltas: z.array(nommerChamps(tableRange.extend({ delta: z.number(), source: sourceRefSchema }), { ...metaDesChamps(tableRange, { exigees: true }), delta: { label: 'Variation' }, source: { label: 'Source' } })),
     lowMPenalty: z.array(nommerChamps(z.strictObject({ m: z.number(), dr: z.number(), source: sourceRefSchema }), { m: { label: 'Mouvement' }, dr: { label: 'Degrés de Réussite' }, source: { label: 'Source' } })),
     voileSansProfil: z.number().int().min(1),
+    roundsParManche: z.number().int().min(1),
     guet: guetEnMerSchema,
     maison: maisonSchema,
   }), {
@@ -155,6 +158,7 @@ const champs = {
     drDeltas: { label: 'Variations de DR' },
     lowMPenalty: { label: 'Pénalité de faible Mouvement' },
     voileSansProfil: { label: 'Voile du Poursuivant sans profil' },
+    roundsParManche: { label: 'Rounds par manche' },
     guet: { label: 'Guet d’une route de mer' },
     maison: { label: 'Arbitrage maison' },
   }),

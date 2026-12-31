@@ -18,7 +18,8 @@ import {
 import type { Duration } from '../duration';
 import { garanti } from '../../lib/garanti';
 import { detruireLArmeTenue, lacherLaTenue, objetEtContenu, quitterLePort, retirerLePoste } from '../items/lacher';
-import { bouclierQuiCompte, estUnObjetMagique, qualiteSuperflue } from '../qualities/dispatch';
+import type { Id } from '../../data/schemas/grammaire/ref';
+import { bouclierQuiCompte, estUnObjetMagique, qualiteSuperflue, vaALObjet } from '../qualities/dispatch';
 import { LOCALISATIONS_DE_COUP, mainDuBras } from '../localisations';
 import { armourPhysiqueAt, paUnParUn } from '../armourBypass';
 import { aRetirer, armeAEnchanter, armesAEnchanter, armuresARajuster, choixDeLaQualite, entreeSansObjet, objetsPerdus } from './sansObjet';
@@ -47,6 +48,7 @@ import {
   armureAUser,
   armuresAUser,
   damageArmour,
+  consumerLObjet,
   detruireLObjetVise,
   detruireLesPieces,
   reduireDeMoitie,
@@ -62,14 +64,15 @@ import { reprendreLObjet } from '../repair';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { casesDeMain } from '../items/lots';
 import { objetSourceDeLArme } from '../weaponLoad';
+import { daterLesIngredients } from '../brassage';
 import { giveTrappingLabel, itemFromGive, itemLabel, leverDeLExemplaire } from '../items/don';
 import { contexteDeNaissanceDObjet, fixeeALaMain } from '../items/naissance';
 import { formatMoney, fromBrass } from '../money';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { effetDurableSchema } from '../../data/schemas/grammaire/valeurs/enums';
 import { EFFET_DU_PRET, type Pret, effetsAuPret, pretDe } from '../dettes';
-import { qualitesAuChoix } from '../qualities/craftEconomy';
-import { refLabel as libelleDeRef } from '../../data/schemas/catalogue/libelles';
+import { partsAuChoix, qualitesAuChoix } from '../qualities/craftEconomy';
+import { qualityRefLabel, refLabel as libelleDeRef } from '../../data/schemas/catalogue/libelles';
 import { tablesDuTirage } from '../traitOctroye';
 import { MINUTES_PER_DAY } from '../clock';
 import { type Combatant, type ItemInstance, MAINS, type QualityInstance, effectRef, locationLabel } from '../types';
@@ -149,8 +152,9 @@ export const OPS_DES_OBJETS = {
     if (o.objet !== undefined) {
       if (!target.items?.some((i) => i.uid === o.objet)) return;
       const pris = isolerDuLot(target, o.objet, ctx.idNeuf, cat);
-      retirerLesUnites(target, { [pris.uid]: 1 }, sortie, sourceDuLot(ctx), cat);
-      if (o.aLaTire) {
+      if (!o.aLaTire) consumerLObjet(target, pris.uid, sortie, sourceDuLot(ctx), cat);
+      else {
+        retirerLesUnites(target, { [pris.uid]: 1 }, sortie, sourceDuLot(ctx), cat);
         const voleur = garanti(ctx.caster, o.op, 'auteur qui reçoit l’objet');
         recevoirLObjet(voleur, { ...pris, inside: undefined }, cat);
         emettre(voleur, faitDePossession(voleur, objetPossede(pris, cat), unitesDeLObjet(pris)));
@@ -176,8 +180,9 @@ export const OPS_DES_OBJETS = {
     const abimes = o.enMetal ? tires.filter((i) => enMetal(i, cat)) : [];
     for (const { uid } of abimes) sortie.push(...applyOps(target, [{ op: 'poserDesQualites', qualities: [garanti(o.enMetal, o.op, 'Défaut de l’objet en métal')] }], { ...ctx, objet: [isolerDuLot(target, uid, ctx.idNeuf, cat).uid] }));
     const perdus = tires.filter((i) => !abimes.includes(i));
-    if (perdus.length) retirerLesUnites(target, prisesEntieres(target, perdus), sortie, sourceDuLot(ctx), cat);
-    else if (o.magiques) sortie.push(entreeSansObjet(target, { op: 'objetPerdu' }));
+    if (o.magiques) for (const { uid } of perdus) consumerLObjet(target, isolerDuLot(target, uid, ctx.idNeuf, cat).uid, sortie, sourceDuLot(ctx), cat);
+    else if (perdus.length) retirerLesUnites(target, prisesEntieres(target, perdus), sortie, sourceDuLot(ctx), cat);
+    if (o.magiques && !perdus.length) sortie.push(entreeSansObjet(target, { op: 'objetPerdu' }));
   },
   reparerUnObjet: (o, { target, cat, emettre, appliquer, objetsEnJeu }) => {
     // Sans objet en jeu, l'op est celle de l'intermède (`jouerLesOpsDuMonde`).
@@ -195,6 +200,11 @@ export const OPS_DES_OBJETS = {
     const jusquA = duree && minuteDeFin(duree, ctx);
     const nombre = o.count === undefined ? Infinity : Math.round(formuleDuCtx(o.count, sujets, ctx));
     for (const objet of poserLEtatDeLObjet(target, uidsRetenus(o), { id: o.etat.id, ...(o.esprit ? { esprit: o.esprit.id } : {}), ...(jusquA === undefined ? {} : { jusquA }) }, nombre, ctx.idNeuf, cat)) {
+      if (o.esprit && objet.etat) {
+        objet.lieurDeLEsprit = ctx.caster?.id ?? target.id;
+        const lien = ctx.victime?.creatureId === o.esprit.id ? ctx.victime.summon : undefined;
+        if (lien?.expiresAtTime !== undefined && ctx.now !== undefined) objet.etat.vieDeLEsprit = { minutes: Math.max(1, lien.expiresAtTime - ctx.now), ...(lien.dureeDouble ? { dureeDouble: lien.dureeDouble } : {}) }; // VDM 12 l.105
+      }
       appliquer({ op: o.op, etat: o.etat }, jusquA === undefined ? undefined : { scale: 'clock', until: jusquA }, objetTenu(objet));
     }
   },
@@ -259,8 +269,20 @@ export const OPS_DES_OBJETS = {
   poserDesQualites: (o, { target, ctx, cat, sujets, source, sortie, emettre, appliquer, uidsEnJeu, lecteurDe, auMoinsUnObjetEnJeu, applyOps }, rang) => {
     if (uidsEnJeu()?.length === 0) return;
     const enJeu = auMoinsUnObjetEnJeu(o.op);
+    if (o.remove) {
+      const { malediction, qualities: ids = [] } = o.remove;
+      for (const objet of enJeu) {
+        const retirees = objet.qualities.filter((q) => ids.some((id) => id === q.id) || (malediction && entreeDe('qualities', q.id, cat)?.malediction));
+        if (!retirees.length) continue;
+        objet.qualities = objet.qualities.filter((q) => !retirees.includes(q));
+        recomputeLoadout(target, cat);
+        appliquer({ op: o.op, remove: { qualities: retirees.map((q) => q.id as Id<'quality'>) } }, undefined, objetTenu(objet));
+      }
+    }
     if (estOpAChoix(o)) {
-      const options = qualitesAuChoix(o.auChoix, enJeu[0], cat).map((id) => ({ key: id, label: libelleDeRef('qualities', { id }, undefined, cat) }));
+      const options = o.auChoix === 'bienfait' || o.auChoix === 'mefait'
+        ? partsAuChoix(o.auChoix, enJeu[0], cat).map(({ id, value }) => ({ key: value === undefined ? id : `${id}/${value}`, label: qualityRefLabel({ id, value }, cat) }))
+        : qualitesAuChoix(o.auChoix, enJeu[0], cat).map((id) => ({ key: id, label: libelleDeRef('qualities', { id }, undefined, cat) }));
       if (options.length && !ctx.onChoixDOp?.(target, o, options, { ...ctx, objet: uidsEnJeu() })) {
         sortie.push(...applyOps(target, [resoudreLeChoixDOp(o, options[0].key, cat)], { ...ctx, objet: uidsEnJeu() }));
       }
@@ -276,7 +298,7 @@ export const OPS_DES_OBJETS = {
       const posees = tirees.filter((q) => {
         const gravee = ctx.now !== undefined && entreeDe('qualities', q.id, cat)?.rune !== undefined;
         const instance: QualityInstance = Object.assign(qualityInstance(q), jusquA === undefined ? {} : { jusquA }, gravee ? { rune: { le: ctx.now, ...(o.defaut ? { defaut: o.defaut } : {}), ...ctx.gravure } } : {});
-        if (qualiteSuperflue(objet, instance, cat)) return false;
+        if (o.remove ? !vaALObjet(objet, instance, cat) : qualiteSuperflue(objet, instance, cat)) return false;
         const inconnue = objet.identified === false && jusquA === undefined && !ctx.gravure;
         objet.qualities = avecLaQualite(objet.qualities, inconnue ? poseeSurLInconnu(instance, cat) : instance, cat);
         return true;
@@ -455,7 +477,10 @@ export const OPS_DES_OBJETS = {
     (target.activeEffects ??= []).push({ label: nomDeSource(ctx), bonus: 0, duration: duree, disponibiliteAuTroc: { crans: o.crans } });
     appliquer(o, duree);
   },
-  giveTrapping: (o, a, rang) => {
+  giveTrapping: (donne, a, rang) => {
+    const cuvee = donne.cuvee ? a.ctx.cuvee : undefined;
+    if (donne.cuvee && !cuvee) return;
+    const o = cuvee ? { ...donne, objet: { id: cuvee.potion }, aLUnite: true as const } : donne;
     const { target, ctx, cat, sujets, source, emettre, mettreEnJeu, lecteurDe } = a;
     const n = Math.max(1, Math.floor(((o.count === undefined ? 1 : Math.round(formuleDuCtx(o.count, sujets, ctx))) + slBonus(ctx, o.parDR)) / (o.parTranche ?? 1)));
     const price = o.montant && fromBrass(Math.round(formuleDuCtx(o.montant.brass, sujets, ctx)));
@@ -466,8 +491,13 @@ export const OPS_DES_OBJETS = {
       const objet = ecrireLeGrimoire(itemFromGive(
         { ...o, trappingId: o.objet?.id, spec, price, identified: ctx.nonIdentifie ? false : o.identified }, ctx.idNeuf, source, ctx.resolveTrapping, { ...contexteDeNaissanceDObjet(target, cat), trajet: ctx.trajet }, cat,
       ), tombe, cat);
-      if (o.aLUnite) objet.qty = n;
+      if (o.aLUnite) objet.qty = n + (cuvee?.dosesEnPlus ?? 0);
+      if (cuvee) objet.preparee = { ...cuvee.preparee };
+      if (cuvee?.concoction !== undefined) objet.concoction = cuvee.concoction;
+      if (o.etat) objet.etat = { id: o.etat.id };
+      daterLesIngredients(objet, ctx.now ?? 0, cat);
       if (o.replique) objet.replique = true;
+      if (o.etat) objet.etat = { id: o.etat.id };
       if (o.provenance === 'nature') objet.sauvage = true;
       else if (o.provenance) objet.provenance = garanti(ctx.victime, o.op, 'celui de qui vient l’objet (`OpsCtx.victime`)').id; // EDOC 104 l.102
       const recu = recevoirLObjet(target, objet, cat).uid;
@@ -539,9 +569,9 @@ export const OPS_DES_OBJETS = {
     // exécuté par applyOps → l'op est naturellement inerte là-bas.)
     const radiusM = formuleDuCtx(o.radiusM, sujets, ctx);
     const lumière = { radiusM, ...(o.tone ? { tone: o.tone.id } : {}), ...(o.feu ? { feu: o.feu } : {}), ...(o.perceLesTenebres ? { perceLesTenebres: o.perceLesTenebres } : {}) };
-    const duree = durationFromCtx(ctx);
+    const duree = durationFromOp(o, ctx, sujets);
     applyActiveEffect(target, { label: nomDeSource(ctx, 'lumiere'), bonus: 0, light: lumière, duration: duree }, sortie, cat);
-    appliquer({ ...o, radiusM }, duree);
+    appliquer({ ...sansDuree(o), radiusM }, duree);
   },
   maxWeaponHands: (o, { target, ctx, cat, sujets, appliquer }) => {
     const main = mainDuBras(ctx.location);

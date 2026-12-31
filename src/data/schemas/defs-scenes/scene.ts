@@ -897,7 +897,7 @@ export const sceneEffectZoneSchema = nommerChamps(z.strictObject({
   for (const champ of ['onCross', 'perRound'] as const) {
     for (const n of lecturesDuDR(zone[champ], champ === 'onCross' && zone.crossTest !== undefined)) ctx.addIssue({ code: 'custom', path: [champ], message: `zone de scène « ${zone.id} » : aucun Test ne lui donne ce DR, écrire une valeur fixe à la place de ${JSON.stringify(n)}.` });
   }
-  for (const n of lecturesDuDR(zone.barriere?.reussite, true)) ctx.addIssue({ code: 'custom', path: ['barriere', 'reussite'], message: `zone de scène « ${zone.id} » : le Test de la barrière ne donne pas ce DR, écrire une valeur fixe à la place de ${JSON.stringify(n)}.` });
+  for (const branche of ['reussite', 'echec'] as const) for (const n of lecturesDuDR(zone.barriere?.[branche], true)) ctx.addIssue({ code: 'custom', path: ['barriere', branche], message: `zone de scène « ${zone.id} » : le Test de la barrière ne donne pas ce DR, écrire une valeur fixe à la place de ${JSON.stringify(n)}.` });
   if (zone.franchit !== undefined && !zone.onCross) ctx.addIssue({ code: 'custom', path: ['franchit'], message: `zone de scène « ${zone.id} » : « franchit » dit le sens de « onCross », l’écrire.` });
   // Une PIÈCE vit à l'étage `zone.z` (`noyau/monde/rooms.ts`, `roomTiles`) : une case d'un autre étage est refusée.
   if (zone.presentation !== 'interior') return;

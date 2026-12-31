@@ -39,6 +39,8 @@ export interface EffectEnv {
   objet?: ObjetEnJeu;
   /** L'ouvrage que ce lot avance (`PorteurDuFlow.ouvrage`). DPG 33 l.49 */
   ouvrage?: PorteurDuFlow['ouvrage'];
+  /** La cuvée que donne ce lot (`PorteurDuFlow.cuvee`). VDM 75 l.280 */
+  cuvee?: PorteurDuFlow['cuvee'];
   /** L'Activité d'interlude qui joue ce lot (`PorteurDuFlow.activite`). LDB 23 l.5 */
   activite?: PorteurDuFlow['activite'];
   /** Ce que l'Activité d'interlude de ce lot a choisi (`PorteurDuFlow.composition`). LDB 23 l.5 */
@@ -81,6 +83,7 @@ export function makeEffectEnv(get: Get, set: SetFn, issue?: IssueDeTest, label?:
     ...(porteur?.coque !== undefined ? { coque: porteur.coque } : {}),
     ...(porteur?.ctx !== undefined ? { ctx: porteur.ctx } : {}),
     ...(porteur?.ouvrage !== undefined ? { ouvrage: porteur.ouvrage } : {}),
+    ...(porteur?.cuvee !== undefined ? { cuvee: porteur.cuvee } : {}),
     pushReveal: (entry) => pushReveal(get, set, entry),
     targets: (on, heroId) => ciblesDuFlow(get(), porteur?.heroId, on, heroId),
     hero: (heroId, pick) => choisirHeros(get(), porteur?.heroId, heroId, pick),

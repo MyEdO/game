@@ -509,6 +509,7 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
   combatLog.ts                CombatEvent/CombatEventKind + CombatTone/toneOf/isImportantEvent/
                               lastEventTone (#161 : cadence des beats, `gameIso/combatNarration` les
                               réutilise pour l'icône/la coloration par camp, hors du périmètre `state`)
+  mesureDesRoutes.ts        la longueur du tracé d'une route à l'échelle de sa carte, et la distance que son trajet en tire (`kmDeLaRoute`)
   worldMap.ts               SCHÉMA DE CARTE DU MONDE (#T2) : lieux/routes au niveau projet + format projet
                             (`ProjectDoc`, porte `parseProject` : `projetSchema` SEUL contrôle de forme, aucun
                             numéro de version, toute autre forme REFUSÉE — #2404 ; `activeAxes?: string[]` #409 — axes de forces/faiblesses ACTIFS de

@@ -16,7 +16,7 @@ import { combatConditionCtx } from './combat/flowEval';
 import { evalCondition } from '../engine/flowCore';
 import { relireLaFiche, surFichesFigees } from '../engine/fichesFigees';
 import { syncDerivedConditions } from '../engine/conditions';
-import { altitudeDe, passiveMods } from '../engine/trauma';
+import { altitudeDe, passifsAvecLesTraits } from '../engine/trauma';
 import { synchroniserLesTraitsConferes } from '../engine/traitsConferes';
 import { circonstancesDuGroupe } from './meteoDuLieu';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -149,7 +149,7 @@ const ENTREES_DE_LA_VISION = ['scene', 'battle', 'party', 'meneurChoisi', 'party
 const CHAMPS_DES_PNJ = ['fichesDesPnj', 'pnjsHeberges'] as const satisfies readonly ChampAuxCombattants[];
 
 /** Ce que lit la projection des passifs (`passifsProjetesSuivis`), le lieu où un `tantQue` se juge compris (`faitsDuLieu`). */
-const ENTREES_DES_PASSIFS = [...ENTREES_DE_LA_VISION, 'compagnies', 'compagnieDuGroupe', 'possessions', 'vessel', 'travelPlan', 'tourDeCampagne', 'worldMap', 'regionsCorrompues', 'enSceneDepuis', 'travelRecap', 'entreprises', 'interlude', 'ravitaillementEchange', 'jauges', 'detenus', 'objetsAuSol', ...CHAMPS_DES_PNJ, 'massBattle'] as const satisfies readonly (keyof EtatDeJeu)[];
+const ENTREES_DES_PASSIFS = [...ENTREES_DE_LA_VISION, 'compagnies', 'compagnieDuGroupe', 'possessions', 'vessel', 'travelPlan', 'tourDeCampagne', 'worldMap', 'regionsCorrompues', 'enSceneDepuis', 'travelRecap', 'entreprises', 'interlude', 'ravitaillementEchange', 'jauges', 'detenus', 'objetsAuSol', ...CHAMPS_DES_PNJ, 'massBattle', 'meteosDuCiel'] as const satisfies readonly (keyof EtatDeJeu)[];
 
 /** Les champs `cles` de `s` sont-ils ceux de `prev`, le tour de campagne lu à ses trajets (`EtatObserve`) ? */
 const memesEntrees = (prev: EtatObserve, s: EtatObserve, cles: readonly (keyof EtatDeJeu)[]): boolean =>
@@ -263,7 +263,7 @@ function passifsProjetesSuivis(prev: EtatObserve & Partial<CatalogueDeLaPartie>,
     const projetes = [
       ...recus.flatMap((m) => (m.op.op !== 'tantQue' ? [m] : tenu(c, m) ? m.op.passive.map((op) => ({ ...m, op })) : [])),
       ...(desZones.get(c.id) ?? []).flatMap((m): PassiveMod[] => (m.op.op !== 'tantQue' ? [{ ...m, op: { op: 'tantQue', when: { kind: 'always' }, passive: [m.op] } }] : tenu(c, m) ? [m] : [])),
-      ...passiveMods(c, cat).filter((m) => tenu(c, m)),
+      ...passifsAvecLesTraits(c, cat).filter((m) => tenu(c, m)),
     ];
     return projetes.length ? projetes : undefined;
   });

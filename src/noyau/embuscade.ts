@@ -92,7 +92,7 @@ const journaliser = (get: Get, { bande, proie, route }: Embuscade, issue: Extrac
 /** Ce qui nomme l'étape `rang` de l'acte `acte`, au nom de la compagnie `qui`. */
 const etapeNommee = (s: Jeu, acte: ActeDEmbuscade, rang: 0 | 1, qui: IdDeCompagnie) => ({
   id: `embuscade-${acte.bande}-${acte.proie}-${acte.acte}${acte.acte === 'poursuite' ? `-${acte.manche}` : ''}-${rang}`, kind: 'embuscade' as const,
-  label: dataLabel(designeLaCompagnie(s, qui).nom), meta: { embuscade: acte, differeLaSuite: true as const },
+  label: dataLabel(designeLaCompagnie(s, qui).nom), meta: { embuscade: acte, differeLaSuite: true as const, ...(qui === acte.bande ? {} : { subi: true as const }) },
 });
 
 /** Le Test nommé `cle` de la règle `regle`, étape `rang` de l'acte `acte`, jeté par `groupe` au nom de la compagnie `qui`. */
@@ -185,16 +185,18 @@ const echappementAuGuet = (cat: Catalogue): number => {
   return garanti(escapeDistances.find(({ id }) => id === guet.echappement), guet.echappement, 'Distance d’échappement du guet').distance;
 };
 
-/** Juge la manche `acte` à ses deux étapes : la Distance où elle laisse la proie (`ecartDeLaManche`, `poursuite.guet.rounds`), et l'issue
+/** Juge la manche `acte` à ses deux étapes : la Distance où elle laisse la proie (`ecartDeLaManche`), et l'issue
  *  (`pursuitOutcome`) ; rattrapée, la proie est arrêtée (`etapesDeLArret`) ; sinon, la manche suivante. MDG 65 l.5-50 */
 function jugerLaPoursuite(get: Get, acte: Extract<ActeDEmbuscade, { acte: 'poursuite' }>, deLaBande: CascadeStep, deLaProie: CascadeStep): ReturnType<CascadeApplier> {
   const s = get();
   const cat = catalogueDu(s);
   const bords = bordsDeLaPoursuite(s, acte);
-  const enCourse = ({ propulsion: { m, avarie } }: BordDeLaPoursuite, step: CascadeStep) => ({ m: mApresAvarie(m, avarie), dr: issueDeCrise(step).sl, arrete: avarie.bloque });
-  const { rounds } = navigationMaritime(cat).poursuite.guet;
+  const enCourse = ({ propulsion: { m, avarie } }: BordDeLaPoursuite, step: CascadeStep) => {
+    const { sl: dr, success } = issueDeCrise(step);
+    return { m: mApresAvarie(m, avarie), dr, rate: !success, arrete: avarie.bloque };
+  };
   const route = routeDe(s, acte.route);
-  const distance = acte.distance + rounds * ecartDeLaManche(enCourse(bords.proie, deLaProie), enCourse(bords.bande, deLaBande), metresParPoint(route.voie?.id, cat), cat);
+  const distance = acte.distance + ecartDeLaManche(enCourse(bords.proie, deLaProie), enCourse(bords.bande, deLaBande), metresParPoint(route.voie?.id, cat), cat);
   const issue = pursuitOutcome(distance, echappementAuGuet(cat));
   if (issue === 'escaped') return void journaliser(get, acte, 'evitee');
   return { insert: issue === 'caught' ? etapesDeLArret(s, acte) : etapesDeLaPoursuite(s, acte, acte.manche + 1, distance) };

@@ -3,7 +3,7 @@
 import { z } from 'zod';
 import { listeCle, ouvrirPortees } from './collection-cle';
 import { executeesDe } from './mecanique/opsRecursives';
-import { porteurDeTestFixe, testFixeSchema } from './mecanique/tests';
+import { porteurDeTestFixe, testAuChoixSchema, testFixeSchema } from './mecanique/tests';
 import { nommerChamps } from './meta';
 import { ref, refs, type PorteeLocale } from './ref';
 import { diceSpecSchema } from './valeurs/des';
@@ -128,7 +128,7 @@ export const courseComplexeSchema = nommerChamps(ouvrirPortees(z.strictObject({
   epuisement: nommerChamps(z.strictObject({ aPied: epuisementSchema, enSelle: epuisementSchema, attele: epuisementSchema, betes: betesSchema }), {
     aPied: { label: 'À pied' }, enSelle: { label: 'La monture' }, attele: { label: 'Les animaux de trait' }, betes: { label: 'Ce que l’échec ajoute à une bête' },
   }),
-  relancer: z.array(voieSchema).min(1),
+  relancer: testAuChoixSchema,
   obstacles: listeCle(obstacleSchema, 'id', { min: { taille: 1, message: 'La poursuite porte au moins un Obstacle.' } }),
 }), [OBSTACLES]), {
   metresParPoint: { label: 'Mètres par point de Distance' },

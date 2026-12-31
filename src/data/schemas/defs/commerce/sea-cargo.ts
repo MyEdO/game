@@ -46,14 +46,14 @@ const champs = {
     competenceDuMarchand: competenceDuMarchandSchema,
     competenceGrandPort: competenceDuMarchandSchema,
     drVendeurAchatPartiel: z.number(),
-    drVendeurSurplus: z.number(),
+    drAcheteurSurplus: z.number(),
     source: sourceRefSchema,
   }), {
     multiplicateurDeDisponibilite: { label: 'Multiplicateur de disponibilité' },
     competenceDuMarchand: { label: 'Compétence du marchand' },
     competenceGrandPort: { label: 'Compétence dans un grand port' },
     drVendeurAchatPartiel: { label: 'DR du vendeur pour achat partiel' },
-    drVendeurSurplus: { label: 'DR du vendeur pour surplus' },
+    drAcheteurSurplus: { label: 'DR de l’acheteur pour surplus' },
     source: { label: 'Source' },
   }),
   vente: nommerChamps(z.strictObject({

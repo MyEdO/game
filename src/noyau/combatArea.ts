@@ -32,6 +32,7 @@ import {
   rangeBandId,
   woundsFromHit,
   coupSansJet,
+  colonnesDeLaGarde,
 } from '../engine/combat';
 import { immuniteAuCoup } from '../engine/immunites';
 import {
@@ -192,7 +193,7 @@ function prendreDansLeJet(get: Get, set: SetFn, hit: AreaHit, prises: readonly C
     pushBand(get, set, (index) => ({
       id: `esquiveDuJet-${attacker.id}-${index}`, kind: 'esquiveDuJet', label: adverse.attackerLabel,
       stake: combatStakeRef('esquive-du-jet', {}, cat), difficulty: 'intermediaire',
-      porteurs: porteurs.map(({ actor, test }) => ({ actor, ligne: { test, whenHolds, combat: { kind: 'test' } } })),
+      porteurs: porteurs.map(({ actor, test }) => ({ actor, ligne: { test, whenHolds, combat: { kind: 'test' }, ...colonnesDeLaGarde(actor, test, cat) } })),
       meta: {
         opposed: { ...adverse, attackerId: attacker.id },
         esquiveDuJet: { attaquantId: attacker.id, arme: structuredClone(weapon), jet: hit.jet, location: hit.location, qualite, issue: hit.issue },

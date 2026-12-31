@@ -11,6 +11,8 @@ import { coupApplique, resolveMelee } from '../engine/combat';
 import { redigerLEntree } from '../hote/journal';
 import { texteRedige } from '../hote/journal.testkit';
 import { declarerLaCharge } from './combat/gratuites';
+import { appliquerLaRecharge } from './combat/etapes';
+import { entiteDAction } from './combatLog';
 import { lancerLeScenario } from './lancementDeScenario';
 import { combattantEnVue } from './visionDuGroupe';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
@@ -83,5 +85,16 @@ describe('siege-enceinte — la touche d’un assaillant', () => {
     const tete = t('touche.tete', { attaquant: nomDe(vu), cible: nomDe(heros) });
     expect(texteRedige(coupApplique(res)).startsWith(tete), texteRedige(coupApplique(res))).toBe(true);
     expect(journal(banc).filter((l) => l.startsWith(tete)), journal(banc).join('\n')).toHaveLength(1);
+  });
+});
+
+describe('siege-enceinte — la recharge d’un assaillant', () => {
+  it.each([['hors de vue, ni lui ni son arme', 'cache'], ['en vue, les deux', 'vu']] as const)('%s', (_cas, qui) => {
+    const { banc, ...assaillants } = siege();
+    const tireur = assaillants[qui];
+    const arme = tireur.weapons[0];
+    const etape = { id: 'recharge', kind: 'recharge', actorId: tireur.id, extendedDrTarget: 4, meta: { porteur: tireur.id, arme: arme.uid, source: entiteDAction('rechargement') }, result: { roll: 5, target: 60, success: true, sl: 1 } };
+    const [entree] = appliquerLaRecharge(banc.getState, banc.setState, etape as never);
+    expect(entree).toMatchObject(qui === 'cache' ? { porteur: INCONNU, objet: t('vision.armeHorsDeVue') } : { porteur: nomDe(tireur), objet: arme.label });
   });
 });

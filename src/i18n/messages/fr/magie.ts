@@ -50,6 +50,7 @@ export const magie = {
   'incantation.dr.vent': 'Vent : {vent}',
   'incantation.dr.resistance': 'Résistance à la Magie de la cible',
   'incantation.dr.isole': 'Seul de son peuple',
+  'incantation.dr.recherches': 'Recherches du Rituel',
   'incantation.dr.foule': '{n} × {groupe}',
   'incantation.avantage.foule': 'Au milieu des siens',
   'incantation.dr.sansMalepierre': 'Sans malepierre',
@@ -81,6 +82,7 @@ export const magie = {
   'incantation.issue.maladresse': 'Maladresse — Incantation Imparfaite / Colère des dieux',
   'incantation.issue.tropFaible': 'Réussite trop faible : DR {dr} < NI {ni}',
   'incantation.issue.echec': 'Incantation échouée',
+  'incantation.issue.retenue': 'Le Sort n’est pas lancé, faute d’avoir gardé ses moyens',
   'incantation.issue.nonMaitrisee': 'Incantation impossible : {competence} non maîtrisée',
   'rune.inconnue': 'une rune',
   'rune.defaut.consumee': 'elle agit encore une minute, puis détruit l’objet et toutes ses runes',
@@ -99,7 +101,7 @@ export const magie = {
   // LDB 47). Ce module EST la source unique de cette prose (`spells.json` ne la stocke pas) : elle
   // s'affiche au Compendium et sur la fiche, pas au journal.
   'spellFmt.mesure': '({mesure})',
-  'spellFmt.bonusOf': 'Bonus de {char}',
+  'spellFmt.bonusOf': 'Bonus {deChar}',
   'spellFmt.dr': 'DR',
   'spellFmt.parPoint': '{n} × {de}',
   'spellFmt.m': 'mètre',

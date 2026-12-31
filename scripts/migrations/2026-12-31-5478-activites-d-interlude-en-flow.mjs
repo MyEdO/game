@@ -1,5 +1,5 @@
 /**
- * #5478 — les Activités d'interlude se jouent par leur enchaînement (`flow`) : `resolver`, `issues`, `tests`, `difficulty`,
+ * #5478 — les Activités d'interlude se jouent par leur enchaînement (`flow`) : `resolver`, `issues`, `test`, `difficulty`,
  * `classGate`, `endeavours` et les champs de leurs résolveurs les quittent ; « Semer la dissension » devient UNE entrée par
  * cœur, ses deux Tests enchaînés, et les tables qui la citent la nomment une fois.
  *
@@ -22,7 +22,7 @@ const lire = (nom) => {
 /** L'adresse des blocs d'une section du livre, lue au moment où une entrée la reçoit. */
 const blocs = (book, ch, choix) => fragmentBlocs(LECTEUR_DU_DISQUE.lire(book, ch), { secOcc: 1, ...choix });
 
-const RETIRES = ['resolver', 'issues', 'tests', 'difficulty', 'classGate', 'endeavours', 'compteCommeRevenus', 'statut', 'recettes', 'difficulteDeConstruction',
+const RETIRES = ['resolver', 'issues', 'test', 'difficulty', 'classGate', 'endeavours', 'compteCommeRevenus', 'statut', 'recettes', 'difficulteDeConstruction',
   'materiauxDeConstruction', 'commandeDeConstruction', 'voiesParGroupe', 'evasion'];
 
 const effet = (type, champs = {}) => ({ kind: 'effet', effet: { type, ...champs } });
@@ -32,7 +32,6 @@ const seuil = (op, value) => ({ kind: 'slThreshold', op, value });
 const si = (condition, alors, sinon) => ({ kind: 'si', condition, alors, ...(sinon ? { sinon } : {}) });
 const jet = (test, reussite, echec = RIEN) => ({ kind: 'test', test, reussite, echec });
 const RIEN = suite();
-const testDe = ([premier, ...autres]) => ({ ...premier, ...(autres.length ? { ou: autres } : {}) });
 /** Le Test, un cran plus dur hors des Classes `classes`. */
 const horsClasse = (test, classes, depuis) => ({ ...test, difficultyBy: [{ when: { kind: 'not', of: { kind: 'classeDeCarriere', classes, ...(depuis ? { depuis } : {}) } }, crans: -1 }] });
 const journal = (a) => (desc) => effet('journal', { desc, adapteDe: { book: a.source.book, page: a.source.page } });
@@ -61,12 +60,12 @@ const standing = (amount) => ops({ op: 'statusMod', amount, pourLaProchaineAvent
 const PRIX_DE_LA_REPUTATION = { montant: { revenuMax: true }, payeur: 'heros' };
 
 const invention = (a) => ({
-  flow: jet(testDe(a.tests), effet('planifierLInvention', {
+  flow: jet(a.test, effet('planifierLInvention', {
     recettes: a.recettes,
     difficulteDeConstruction: a.difficulteDeConstruction, materiaux: a.materiauxDeConstruction, commande: a.commandeDeConstruction,
   })),
 });
-const dressage = (a) => ({ flow: jet({ aComposer: 'dressage', difficulty: a.tests[0].difficulty }, effet('dresserLaBete', { voiesParGroupe: a.voiesParGroupe })) });
+const dressage = (a) => ({ flow: jet({ aComposer: 'dressage', difficulty: a.test.difficulty }, effet('dresserLaBete', { voiesParGroupe: a.voiesParGroupe })) });
 const reparation = (a) => ({ flow: jet({ aComposer: 'reparation', difficulty: a.difficulty }, effet('reparerLArmure')) });
 const seul = (type, champs) => () => ({ flow: effet(type, champs) });
 
@@ -89,7 +88,7 @@ const FLOWS = {
   entrainement: seul('sEntrainer'),
   'entrainement-5e': seul('sEntrainer'),
   identify: (a) => ({
-    flow: jet(testDe(a.tests),
+    flow: jet(a.test,
       si(seuil('>=', 'impressionnant'), effet('identifierLObjet', { apprend: 'tout' }),
         si(seuil('>=', 'normal'), effet('identifierLObjet', { apprend: 'visible' }), effet('identifierLObjet', { apprend: 'uneCachee' }))),
       suite(effet('subirLEnergieEtudiee'), effet('identifierLObjet', { apprend: 'evident' }),
@@ -98,16 +97,16 @@ const FLOWS = {
             si(seuil('<=', -2), effet('seMeprendre', { soupcons: 0 })))))),
   }),
   penitence: (a) => ({
-    flow: jet(testDe(a.tests),
+    flow: jet(a.test,
       suite(si(seuil('>=', 'impressionnant'), ops({ op: 'sinMod', amount: -2 }), ops({ op: 'sinMod', amount: -1 })), ops({ op: 'penitenceAchevee' })),
       si({ kind: 'not', of: { kind: 'maladresse' } }, ops({ op: 'condition', id: { id: 'extenue' }, pourLaProchaineAventure: 'pendant' }))),
   }),
   'entrainement-arme-inhabituelle': (a) => ({
-    flow: jet({ aComposer: 'arme', difficulty: a.tests[0].difficulty }, effet('maitriserLArme'), journal(a)(NOTE_DE_L_ECHEC(a, 'echec'))),
+    flow: jet({ aComposer: 'arme', difficulty: a.test.difficulty }, effet('maitriserLArme'), journal(a)(NOTE_DE_L_ECHEC(a, 'echec'))),
   }),
   'tester-objets-magiques': (a) => ({
     descRef: { ...a.descRef, parts: [blocs('altdorf-couronne-de-l-empire', '93', { sec: 'tester-des-objets-magiques', b0: 0, finSec: 'resultats-du-test-de-recherche', finSecOcc: 1, b1: 0 })] },
-    flow: jet(testDe(a.tests),
+    flow: jet(a.test,
       si(seuil('>=', 'impressionnant'), effet('identifierLObjet', { apprend: 'tout' }), effet('identifierLObjet', { apprend: 'activation' })),
       suite(effet('subirLEnergieEtudiee'),
         si(seuil('<=', 'impressionnant'),
@@ -118,16 +117,16 @@ const FLOWS = {
     const [classique, modere, moralisatrice, ennuyeuse, mauvaise, desastre] = a.issues.map((b) => journal(a)(b.note));
     const rendu = (pct, note, ...gain) => suite(note, effet('rendreLeMecenat', { pct }), ...(gain.length ? [ops(...gain)] : []));
     return {
-      flow: jet(testDe(a.tests),
+      flow: jet(a.test,
         si(seuil('>=', 6), rendu(120, classique, jeton('amateurDeTheatre', true)),
           si(seuil('>=', 3), rendu(100, modere, jeton('amateurDArt')), rendu(50, moralisatrice, jeton('amateurDArt')))),
         suite(si(seuil('<=', -6), desastre, si(seuil('<=', -3), mauvaise, ennuyeuse)), effet('rendreLeMecenat', { pct: 0 }))),
     };
   },
-  'recherche-universitaire': (a) => ({ flow: jet(testDe(a.tests), effet('memoriserLeSort', { remiseParDR: 100 }), effet('subirLEnergieEtudiee')) }),
+  'recherche-universitaire': (a) => ({ flow: jet(a.test, effet('memoriserLeSort', { remiseParDR: 100 }), effet('subirLEnergieEtudiee')) }),
   dressage,
   'dressage-5e': dressage,
-  'entrainement-au-combat': (a) => ({ flow: jet(horsClasse(testDe(a.tests), a.classGate.classes), ops({ op: 'grantReverseToken', competenceDuTest: true })) }),
+  'entrainement-au-combat': (a) => ({ flow: jet(horsClasse(a.test, a.classGate.classes), ops({ op: 'grantReverseToken', competenceDuTest: true })) }),
   'avancement-de-carriere-5e': seul('changerDeCarriere', { porte: 'niveau' }),
   'changement-de-carriere-5e': seul('changerDeCarriere', { porte: 'carriere' }),
   'passer-commande': seul('passerCommande'),
@@ -137,7 +136,7 @@ const FLOWS = {
   'faites-moi-une-faveur': seul('acquitterLaFaveur'),
   'faites-moi-une-faveur-5e': seul('acquitterLaFaveur'),
   'recherche-de-savoir': (a) => ({
-    flow: jet(horsClasse({ aComposer: 'savoirs', difficulty: a.tests[0].difficulty }, a.classGate.classes),
+    flow: jet(horsClasse({ aComposer: 'savoirs', difficulty: a.test.difficulty }, a.classGate.classes),
       journal(a)(NOTE_DE_L_ECHEC(a, 'reussite')), si(seuil('<=', 'impressionnant'), journal(a)(NOTE_DE_L_ECHEC(a, 'echec', 'impressionnant')))),
   }),
   reputation: (a) => ({
@@ -147,21 +146,21 @@ const FLOWS = {
   }),
   'reputation-5e': () => ({ flow: standing(1), price: PRIX_DE_LA_REPUTATION }),
   punchausen: (a) => ({
-    flow: jet(horsClasse(testDe(a.tests), a.classGate.classes, 'toujours'),
+    flow: jet(horsClasse(a.test, a.classGate.classes, 'toujours'),
       ops({ op: 'grantReverseToken', competenceDuTest: true }, { op: 'money', montant: { brass: { times: { of: { dice: { n: 2, sides: 10 } }, facteur: 12 } } } })),
   }),
   'accomplir-un-rituel': seul('accomplirLeRituel'),
-  evasion: (a) => ({ flow: effet('sEvader', { voies: a.tests, ...a.evasion }) }),
+  evasion: (a) => ({ flow: effet('sEvader', { test: a.test, ...a.evasion }) }),
   'payer-l-amende': () => ({ flow: effet('payerLAmende'), temps: { activites: 0 } }),
-  'divertir-les-colons': (a) => parCoeur(testDe(a.tests), { statut: a.statut, horsDuRang: true }),
+  'divertir-les-colons': (a) => parCoeur(a.test, { statut: a.statut, horsDuRang: true }),
   'reparer-une-armure': reparation,
-  'defendre-la-forteresse': (a) => parCoeur(testDe(a.tests), { statut: a.statut }),
+  'defendre-la-forteresse': (a) => parCoeur(a.test, { statut: a.statut }),
   'suivre-l-ost': (a) => ({
-    flow: jet(testDe(a.tests),
+    flow: jet(a.test,
       suite(effet('revenus', { pct: 150 }), ops({ op: 'faveurAcquise', niveau: 'majeure' })),
       suite(effet('revenus', { pct: 150 }), ops({ op: 'faveurAcquise', niveau: 'majeure', sens: 'due' }))),
   }),
-  'deblayer-l-eboulement': (a) => ({ flow: jet(testDe(a.tests), RIEN) }),
+  'deblayer-l-eboulement': (a) => ({ flow: jet(a.test, RIEN) }),
 };
 
 const activites = lire('activities.json');
@@ -187,8 +186,8 @@ for (const { de, emeute, id, adresse, maison } of DISSENSION) {
   const premiere = liste.find((a) => a.id === de);
   if (!premiere) throw new Error(`${de} : absente, ${emeute} présente`);
   const gate = (test) => (premiere.classGate ? horsClasse(test, premiere.classGate.classes) : test);
-  const flow = dissension(gate(testDe(premiere.tests)), gate(testDe(seconde.tests)), AGITATEURS, id === 'semer-dissension');
-  const { resolver: _r, tests: _t, classGate: _c, endeavours: _e, compteCommeRevenus: _k, ...reste } = premiere;
+  const flow = dissension(gate(premiere.test), gate(seconde.test), AGITATEURS, id === 'semer-dissension');
+  const { resolver: _r, test: _t, classGate: _c, endeavours: _e, compteCommeRevenus: _k, ...reste } = premiere;
   const unie = { ...reste, id, label: 'Semer la dissension', ...(adresse ? { descRef: adresse() } : {}), flow, temps: DEUX, designe: seconde.designe, stake: ENJEU_DE_LA_DISSENSION, stakeForm: 'descripteur', maison };
   liste = liste.filter((a) => a.id !== emeute).map((a) => (a.id === de ? unie : a));
   migrees.push(id);

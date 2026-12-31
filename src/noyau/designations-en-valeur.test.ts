@@ -194,7 +194,7 @@ it('lit les scènes de la situation et les postes proposés dans le catalogue de
   const epreuve: NonNullable<LivreDeTest['activities.json']>[number] = {
     id, label: 'Épreuve du premier livre', type: 'activities', icon: 'navigation/activite',
     contexts: ['bataille-round'], sceneKind: 'test', source: { book: 'archives-de-l-empire-2', page: 149 },
-    tests: [{ characteristic: 'endurance', difficulty: 'intermediaire' }],
+    test: { characteristic: 'endurance', difficulty: 'intermediaire' },
   };
   const combat = { ...epreuve, label: 'Combat du second livre', sceneKind: 'combat' } as const;
   const massBattle: MassBattleState = {

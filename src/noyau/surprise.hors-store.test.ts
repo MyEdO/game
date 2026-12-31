@@ -10,7 +10,7 @@ import { draineCascade } from './cascade.testkit';
 import { stepOpposedFreeze } from './cascade';
 import { hasCondition } from '../engine/conditions';
 
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { emptyScene } from './monde/scene';
 import type { Combatant } from '../engine/types';
 import { setCadence } from '../engine/cadence';
@@ -84,5 +84,37 @@ describe('Surprise — établissement & comportement (LDB 13 l.52-81 / LDB 16 l.
     const des: Record<string, number> = { h1: 5, h2: 95, h3: 96 };
     draineCascade(banc.getState, 10, (_, rangee) => (rangee ? des[rangee.id] : undefined));
     expect(banc.getState().battle!.combatants.filter((c) => hasCondition(c, 'surpris')).map((c) => c.id)).toEqual(['h2', 'h3']);
+  });
+
+  /** Le guetteur au Talent `talentId`, dont la Perception échoue : ses d100 suivants, puis est-il Surpris ? */
+  const prisEnEmbuscade = (talentId: string, ...des: number[]): boolean => {
+    setCadence('rapide');
+    const MOYEN = { initiative: 40, agilite: 40 } as never;
+    const guetteur = C({ id: 'h', characteristics: MOYEN, talents: [{ talentId, times: 1 }] });
+    const embusqueur = C({ id: 'e', camp: 'ennemis', characteristics: MOYEN });
+    banc.setState({ battle: { combatants: [guetteur, embusqueur], order: ['h', 'e'], turn: -1, round: 1, log: [], over: null } as never, pendingLogQueue: [], pendingCascade: null });
+    imposerLesD100(35, 99, ...des, 99, 99, 99);
+    applySurprise(banc.getState, banc.setState, 'groupe');
+    vi.restoreAllMocks();
+    return hasCondition(banc.getState().battle!.combatants.find((c) => c.id === 'h')!, 'surpris');
+  };
+
+  // LDB 10 l.471 ; LDB 11 l.17, l.168
+  it.each([
+    ['vigilance', [1], [99]],
+    ['sixieme-sens', [1], [99]],
+    ['flairer-les-ennuis', [99, 1], [1, 99]], // opposé : l'embusqueur jette d'abord
+  ])('%s : un Test de plus épargne la Surprise, et son échec la laisse', (talentId, reussi, manque) => {
+    expect([prisEnEmbuscade(talentId, ...reussi), prisEnEmbuscade(talentId, ...manque)]).toEqual([false, true]);
+  });
+
+  it('un Talent sans recours contre la Surprise n’ouvre aucun Test de plus', () => {
+    expect(prisEnEmbuscade('robuste', 1)).toBe(true);
+  });
+
+  // CRB 021 l.133, l.444
+  it('en 5e, Vigilance réussit d’office le Test accordé, et Flairer les ennuis n’en donne plus', () => {
+    banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e() });
+    expect([prisEnEmbuscade('vigilance', 99), prisEnEmbuscade('flairer-les-ennuis', 99, 1)]).toEqual([false, true]);
   });
 });

@@ -44,15 +44,15 @@ const get = () => banc.getState();
 
 const survie = { skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire' } as const;
 const activite = (id: string, extra: Partial<ActiviteDeTest>): ActiviteDeTest => ({
-  id, type: 'activities', label: `Activité ${id}`, icon: 'navigation/activite', contexts: ['voyage'], failExtenue: true, source: SOURCE, tests: [survie], ...extra,
+  id, type: 'activities', label: `Activité ${id}`, icon: 'navigation/activite', contexts: ['voyage'], failExtenue: true, source: SOURCE, test: survie, ...extra,
 } as ActiviteDeTest);
 /** Les Activités de voyage du banc : chasse et piégeage sous leur équipement, la recherche ouverte à tous. */
 const ACTIVITES: ActiviteDeTest[] = [
   activite('chasse', {
     fourrage: 'chasse', when: { kind: 'hasItem', objet: { id: ARC } }, refus: { texte: REFUS.chasse },
-    variants: [{ when: { coeur: '5e', rule: 'fourrage-outils' }, tests: [{ ...survie, difficulty: 'accessible' }] }],
+    variants: [{ when: { coeur: '5e', rule: 'fourrage-outils' }, test: { ...survie, difficulty: 'accessible' } }],
   }),
-  activite('piegeage', { fourrage: 'piegeage', tests: [{ skill: { id: 'piegeage' }, difficulty: 'intermediaire' }], when: { kind: 'hasItem', objet: { id: PIEGE } }, refus: { texte: REFUS.piegeage } }),
+  activite('piegeage', { fourrage: 'piegeage', test: { skill: { id: 'piegeage' }, difficulty: 'intermediaire' }, when: { kind: 'hasItem', objet: { id: PIEGE } }, refus: { texte: REFUS.piegeage } }),
   activite('recherche', { fourrage: 'recherche' }),
 ];
 type ObjetDeTest = NonNullable<LivreDeTest['trappings.json']>[number];

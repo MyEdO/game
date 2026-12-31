@@ -308,8 +308,7 @@ function jouerLEffetRetenu(get: Get, set: SetFn, avantLeCoup: Combatant, e: Effe
   if (!victime || !isOutOfAction(victime, get().catalogue)) return jouerLEffetDuCoup(get, set, e);
   relierDAvantLeCoup(get, victime, avantLeCoup);
   const lignes = jouerLEffetDuCoup(get, set, e);
-  delierLeHorsDeCombat(get, victime);
-  return lignes;
+  return [...lignes, ...delierLeHorsDeCombat(get, victime).map((entree) => ({ entree, de: victime.id }))];
 }
 
 /** Joue l'effet `e` du coup pris à `avantLeCoup`, ses lignes dans `log` ; son coup le retient ou l'attend (`confierAuCoup`). */

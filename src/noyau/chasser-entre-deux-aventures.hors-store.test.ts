@@ -49,7 +49,7 @@ const ENJEU = [{ genre: 'reussite', titre: 'Réussite', effet: 'Une prise de fix
 const objet = (id: string, extra: object = {}) => ({
   type: 'trappings', id, label: `Objet ${id}`, accord: 'masculin', categorie: 'trapping', subType: null, qualities: [], availability: null, price: null, source, ...extra,
 });
-const survie = (difficulty: string) => [{ skill: { id: 'survie-en-exterieur' }, difficulty }];
+const survie = (difficulty: string) => ({ skill: { id: 'survie-en-exterieur' }, difficulty });
 const rendement = (aLaReussite: number, amount: number, apresLePremier = false) => ({ aLaReussite, parDR: { every: 1, amount, ...(apresLePremier ? { apresLePremier } : {}) } });
 
 /** Le catalogue de la suite sous le cœur `coeur` : le rendement 2, +2 par DR en 4e ; 1, +1 par DR après le premier en 5e. */
@@ -76,7 +76,7 @@ function catalogue(coeur: Coeur) {
     'activities.json': [
       {
         type: 'activities', id: CHASSE_DE_VOYAGE, label: 'Chasse de voyage', contexts: ['voyage'], source, failExtenue: true, fourrage: 'chasse',
-        when: { kind: 'hasItem', objet: { id: ARC } }, refus: { texte: REFUS }, tests: survie('intermediaire'), variants: [{ when: { coeur: '5e' }, tests: survie('accessible') }],
+        when: { kind: 'hasItem', objet: { id: ARC } }, refus: { texte: REFUS }, test: survie('intermediaire'), variants: [{ when: { coeur: '5e' }, test: survie('accessible') }],
       },
       {
         type: 'activities', id: CHASSER, label: 'Chasser', contexts: ['interlude'], source, temps: { activites: 1 }, stake: ENJEU, stakeForm: 'descripteur',
