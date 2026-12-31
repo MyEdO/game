@@ -13,7 +13,6 @@
  * écriture sur un formatage non canonique.
  */
 import fs from 'node:fs';
-import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
 
@@ -53,7 +52,8 @@ function reecrire(o) {
 const partout = (v) => (Array.isArray(v) ? v.map(partout)
   : v && typeof v === 'object' ? reecrire(Object.fromEntries(Object.entries(v).map(([k, x]) => [k, partout(x)]))) : v);
 
-const fichiers = execFileSync('git', ['ls-files', '-z', 'src/data', 'projets', 'scripts/migrations/entrees'], { cwd: RACINE, encoding: 'utf8' }).split('\0').filter((f) => f.endsWith('.json'));
+const fichiers = ['src/data', 'projets', 'scripts/migrations/entrees'].filter((dossier) => fs.existsSync(`${RACINE}${dossier}`))
+  .flatMap((dossier) => fs.readdirSync(`${RACINE}${dossier}`, { recursive: true }).filter((f) => f.endsWith('.json')).map((f) => `${dossier}/${f}`));
 /** Le format d'un dataset, celui du livre d'un projet, et celui des entrées d'une migration. */
 const FORMATS = [serializeDataset, ...[1, 2].map((retrait) => (doc) => `${JSON.stringify(doc, null, retrait)}\n`)];
 const ecrits = [];
