@@ -99,7 +99,7 @@ const PROVENANCE = [
   ['jouer : levé', 'Jeu.localIntent, battle.preview, endTurnArmed, lus avant et après chaque geste'],
   ['erreur permission', 'quiTientLaMain, siegeDe'],
   ['fiche', 'refusée hors de la vue du groupe (porteurEnVue)'],
-  ['fiche : armure', 'effectiveArmourAt, par LOCALISATIONS_DE_COUP'],
+  ['fiche : armure', 'ficheDuPorteur (armure), en PA par localisation (paDeLaFiche)'],
   ['refus', 'Jeu.refus (texte et nonce)'],
 ]
 

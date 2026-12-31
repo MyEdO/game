@@ -1,0 +1,13 @@
+{
+  "model": "decor--suspension-naine.glb",
+  "model_sha256": "19e85c6ed6ca6f81b7cc61711a6636f5def68364cde1be31fc7a89164b53798e",
+  "importe_le": "2026-12-29",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

@@ -1,0 +1,13 @@
+{
+  "model": "decor--table-ronde-naine.glb",
+  "model_sha256": "afd75c7044dc7f4dfc771863b44b631de3b2c1e565459bdb186c4bb68e7ac45c",
+  "importe_le": "2026-12-29",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

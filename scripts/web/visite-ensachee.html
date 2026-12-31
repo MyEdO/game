@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>{{titre}}</title>
+<meta name="claude:search" content="{{titre}} : visite en 3D d'une ville du jeu, à pied dans ses rues et ses maisons ou en panorama au-dessus des toits. Une liste mène à chaque adresse, une horloge règle l'heure et le temps qu'il fait.">
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="jeu.css">
+<style>
+#ouverture { position: fixed; inset: 0; display: grid; place-content: center; gap: 12px; padding: 24px; text-align: center; background: #1c120c; color: #ece2cc; font: 18px/1.4 "Alegreya Sans", sans-serif; }
+#ouverture h1 { margin: 0; font: 40px/1.05 "Grenze Gotisch", serif; }
+#ouverture p { margin: 0; }
+</style>
+</head>
+<body>
+<main id="immersion" data-visite="scenario={{scenario}}"></main>
+<section id="ouverture" role="status"><h1>{{titre}}</h1><p>La ville s'ouvre. Compte une à deux minutes la première fois.</p><p id="recus"></p></section>
+<script type="module" src="sac.js"></script>
+<script type="module">
+const ouverture = document.getElementById('ouverture'), recus = document.getElementById('recus');
+document.addEventListener('sac', ({ detail }) => { recus.textContent = `${Math.round(detail / 1e6)} Mo reçus`; });
+new MutationObserver((_, garde) => {
+  if (document.body.dataset.pret !== 'oui' && !document.querySelector('.erreur-de-planche')) return;
+  ouverture.remove();
+  garde.disconnect();
+}).observe(document.body, { attributes: true, subtree: true, childList: true });
+</script>
+<script type="module" src="jeu.js"></script>
+</body>
+</html>

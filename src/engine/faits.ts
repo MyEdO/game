@@ -147,6 +147,17 @@ export interface FaitDeGages extends FaitSurUneCible {
   depart?: CauseDuDepart;
 }
 
+/** Ce que `cible` fait du prêt que lui a consenti `creancier` : `valeur` sous de cuivre empruntés, rendus (`reste` encore dû), payés en
+ *  intérêt ou manqués (`impayes` depuis que le prêt court), ou l'intérêt suivant multiplié par `valeur`. ADE3 07 l.13-29 */
+export interface FaitDuPret extends FaitSurUneCible {
+  genre: 'pret';
+  geste: 'emprunte' | 'rembourse' | 'interetPaye' | 'interetManque' | 'interetMajore';
+  valeur: number;
+  creancier: string;
+  reste?: number;
+  impayes?: number;
+}
+
 /** La note d'un membre de la réserve logé à un établissement payant : son couchage ou sa pitance payés de sa bourse, ou
  *  impayés et il quitte l'établissement. LDB 66 l.12-16 ; MyEdO/game#5906 */
 export interface FaitDeLogement extends FaitSurUneCible {
@@ -654,7 +665,7 @@ export interface FaitDeMartyr extends FaitSurUneCible {
 
 /** Un fait que le journal dit par une phrase (`redigerLEntree`). */
 export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding | FaitDeNiveauDeCarriere
-  | FaitDeTrainDeVie | FaitDeGages | FaitDeLogement | FaitDeMort | FaitDeMortSuspendue | FaitDePresence | FaitDeReserve | FaitDePeche | FaitDeTeinte | FaitDePossession | FaitDePx | FaitDEffet | FaitDOuvrage | FaitDeDepot | FaitDePsychologie
+  | FaitDeTrainDeVie | FaitDeGages | FaitDuPret | FaitDeLogement | FaitDeMort | FaitDeMortSuspendue | FaitDePresence | FaitDeReserve | FaitDePeche | FaitDeTeinte | FaitDePossession | FaitDePx | FaitDEffet | FaitDOuvrage | FaitDeDepot | FaitDePsychologie
   | FaitDeSequelle | FaitDePrivation | FaitDeMaladie | FaitDeMutation | FaitDeMonture | FaitDeDureeDeMaladie | FaitDAideMedicale | FaitDIvresse | FaitDObjet
   | FaitDeJauge | FaitDEquipage | FaitDeChargement | FaitDAmelioration | FaitDeDesignation | FaitDeChute | FaitDeMartyr | FaitDAcquis | FaitDActivites;
 
@@ -735,6 +746,10 @@ export const faitDeMartyr = (cible: Pick<Combatant, 'id' | 'camp'>, pretre: Comb
 /** Le fait de gages de `cible` : `valeur` sous de cuivre payés, ou son départ `depart`. */
 export const faitDeGages = (cible: Pick<Combatant, 'id' | 'camp'>, valeur: number, depart?: CauseDuDepart): FaitDeGages =>
   ({ genre: 'gages', cible: cible.id, camp: campOf(cible), valeur, ...(depart ? { depart } : {}) });
+
+/** Le fait du prêt de `cible`. */
+export const faitDuPret = (cible: Pick<Combatant, 'id' | 'camp'>, pret: Pick<FaitDuPret, 'geste' | 'valeur' | 'creancier' | 'reste' | 'impayes'>): FaitDuPret =>
+  ({ genre: 'pret', cible: cible.id, camp: campOf(cible), ...pret });
 
 /** Le fait de jauge `jauge` de `cible` : `valeur` (signée, jamais 0) jusqu'à `total`, sous le `facteur` qui a joué et
  *  vers la `bande` atteinte. */

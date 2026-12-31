@@ -38,14 +38,14 @@ export function vantailDerobe(largeur: number, hauteur: number, epaisseur: numbe
         continue;
       }
       if (sorte > 0.86 && reste > 0.17) {
-        for (const [u, v] of [[0.04, 0.034], [0.108, 0.034], [0.074, 0.093]]) rod([x + u, pied + v, FOND_M], [x + u, pied + v, face - 0.03], 0.058, 0.058, patine(PARCHEMIN, 0.86 + 0.2 * tirage(n + u)), 'flat');
+        for (const [u, v] of [[0.04, 0.034], [0.108, 0.034], [0.074, 0.093]]) rod([x + u, pied + v, FOND_M], [x + u, pied + v, face - 0.03], 0.058, 0.058, patine(PARCHEMIN, 0.86 + 0.2 * tirage(n + u)), 'linge');
         x += 0.16;
         continue;
       }
       const dos = Math.min(reste, 0.026 + 0.034 * tirage(n * 3)), haut = libre * (0.68 + 0.3 * tirage(n * 5)), creux = 0.012 + 0.03 * tirage(n * 7), long = Math.min(0.17, profondeur - creux - 0.01);
       const reliure = patine(RELIURES[Math.floor(tirage(n * 11) * RELIURES.length)], 0.8 + 0.4 * tirage(n * 13));
-      box(x + dos / 2, pied + haut / 2, face - creux - long / 2, dos - 0.003, haut, long, 'flat', reliure);
-      for (const v of [0.22, 0.8]) if (dos > 0.034) box(x + dos / 2, pied + haut * v, face - creux + 0.001, dos - 0.002, 0.008, 0.004, 'flat', LAITON);
+      box(x + dos / 2, pied + haut / 2, face - creux - long / 2, dos - 0.003, haut, long, 'linge', reliure);
+      for (const v of [0.22, 0.8]) if (dos > 0.034) box(x + dos / 2, pied + haut * v, face - creux + 0.001, dos - 0.002, 0.008, 0.004, 'iron', LAITON);
       x += dos + (tirage(n * 17) > 0.9 ? 0.03 : 0.001);
     }
   }

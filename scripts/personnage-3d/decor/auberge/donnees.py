@@ -66,7 +66,7 @@ MATERIAUX = {
     "lustre-a-bougies": {**FER, "cire": ("corps", "cire"), "flamme": ("accent", "braises")},
     "grande-tablee": {**BOIS, **FER, **GRES},
     "vaisselier": {**BOIS, **ETAIN, **GRES},
-    "table-de-cuisine": {**BOIS, **ETAIN, **GRES, **FER, "osier": ("bois", "osier"), "chou": ("accent", "feuillage")},
+    "table-de-cuisine": {**BOIS, **ETAIN, **GRES, **FER, "osier": ("bois", "osier"), "chou": ("accent", "feuillage"), "chou-pale": ("vegetal", "roseau")},
     "diable-de-debardeur": {**BOIS, **FER, **JUTE},
     "crochets-de-debardeur": {**BOIS, **FER, **JUTE},
     "tableau-des-equipes": {**BOIS, "ardoise": ("corps", "prop-ardoise"), "craie": ("accent", "cire")},
@@ -98,7 +98,7 @@ MATERIAUX = {
     "casiers-a-lettres": {**BOIS, **FER, "papier": ("vet1", "papier"), "sceau": ("accent", "cire-a-cacheter")},
 }
 
-BUDGET_TRIANGLES = {"lustre-a-bougies": 3600, "grande-tablee": 3600, "vaisselier": 6000, "table-de-cuisine": 4200,
+BUDGET_TRIANGLES = {"lustre-a-bougies": 3600, "grande-tablee": 3600, "vaisselier": 6000, "table-de-cuisine": 8200,
                     "diable-de-debardeur": 3000, "crochets-de-debardeur": 3600, "tableau-des-equipes": 2200,
                     "casiers-a-lettres": 6600, "guichet-de-poste": 4600, "harnais-au-mur": 4600, "table-de-jeu": 3600,
                     "alcove-a-banquettes": 4600, "table-de-des": 2600, "oratoire-de-ranald": 4200, "table-de-comptable": 7800,
@@ -106,7 +106,7 @@ BUDGET_TRIANGLES = {"lustre-a-bougies": 3600, "grande-tablee": 3600, "vaisselier
                     "grande-table-dressee": 8300, "buffet-de-mets-exotiques": 7700, "pupitre-de-maitre-d-hotel": 2200, "box-de-chenil": 5300,
                     "autel-de-stromfels": 3500, "attirail-de-ratier": 8900}
 
-ANGLE_LISSE = {"bois": 30, "fer": 40, "gres": 50, "etain": 40, "osier": 40, "chou": 60, "jute": 70, "corde": 60, "cire": 50,
+ANGLE_LISSE = {"bois": 30, "fer": 40, "gres": 50, "etain": 40, "osier": 40, "chou": 70, "chou-pale": 70, "jute": 70, "corde": 60, "cire": 50,
                "emet": 50, "ardoise": 30, "craie": 30, "papier": 30, "sceau": 40,
                "cuir": 50, "laiton": 40, "tapis": 40, "verre": 60, "os": 30, "rideau": 70, "paille": 50, "toile": 50, "jambon": 70, "saucisson": 60, "potage": 40, "pain": 70,
                "nappe": 60, "pate": 50, "creme": 50, "fruit": 60, "chair": 60, "plume": 50, "poil": 70, "pierre": 40, "roche": 40, "sang": 40, "queue": 60}
@@ -137,7 +137,6 @@ PLAT = ((0.0, 0.0), (0.0, 0.62), (0.7, 0.96), (1.0, 1.0), (1.0, 0.92), (0.5, 0.6
 MARMITE = ((0.0, 0.0), (0.0, 0.6), (0.12, 0.86), (0.4, 1.0), (0.75, 0.94), (0.88, 0.84), (1.0, 0.92), (1.0, 0.82), (0.88, 0.74),
            (0.6, 0.0))
 PANIER = ((0.0, 0.0), (0.0, 0.76), (0.8, 0.96), (0.8, 1.0), (1.0, 1.0), (1.0, 0.86), (0.8, 0.84), (0.7, 0.0))
-CHOU = ((0.0, 0.0), (0.0, 0.4), (0.15, 0.76), (0.42, 1.0), (0.7, 0.86), (0.9, 0.5), (1.0, 0.0))
 
 # Tablée : rangs ; `madriers` (`geometrie.bordage`) ; `treteau`, demi-épaisseur et demi-largeur d'un pied, son dévers
 # (parts de la primitive) ; `anse`, rayon (m).

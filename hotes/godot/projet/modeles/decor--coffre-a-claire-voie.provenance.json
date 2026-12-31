@@ -1,0 +1,13 @@
+{
+  "model": "decor--coffre-a-claire-voie.glb",
+  "model_sha256": "5cb1f7fef06a715ed1d1ad7083bebc343ee700f68ec421bebcf06273d1f29afe",
+  "importe_le": "2026-12-30",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

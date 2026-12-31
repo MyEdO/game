@@ -1,0 +1,13 @@
+{
+  "model": "decor--ballots-sous-scelles.glb",
+  "model_sha256": "8ddd058feb0972a6ae910d5cf31625fa6abf4bfbcd4da2c48f74cca7325f4d56",
+  "importe_le": "2026-12-29",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

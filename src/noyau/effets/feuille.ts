@@ -81,11 +81,11 @@ export function jouerLaFeuille(env: EffectEnv, e: EffectOp, des: ReadonlyMap<str
   let targets: Combatant[];
   if (on === 'membreAuHasard') {
     const heros = env.targets('groupe');
-    const faces = amesDuBord(env.get(), heros);
+    const faces = amesDuBord(env.get(), heros, env.porteurId);
     if (!faces) return;
     const face = faces > 1 ? des.get(CLE_DU_MEMBRE_DU_BORD) : 1;
     if (face === undefined) { ouvrir({ cle: CLE_DU_MEMBRE_DU_BORD, spec: { n: 1, sides: faces }, libelle: t('eff.membreAuHasard.de') }); return; }
-    const tire = membreTire(env.get(), face, heros);
+    const tire = membreTire(env.get(), face, heros, env.porteurId);
     if ('membre' in tire) {
       const depliees = tablesDepliees(e.ops, { ...issue, catalogue }, des);
       if (depliees.manque) ouvrir(depliees.manque);
@@ -142,7 +142,7 @@ export function jouerSurLesCibles(env: EffectEnv, cibles: readonly Combatant[], 
     const issue = applyLeafOps(env.get, env.set, c, feuille, { idNeuf: env.get().forgerUnId, ...base, ...campAdvantageHooks(env.get), ...crochetDuSol(env.get, env.set) });
     return issue === MAIN_RENDUE ? [] : issue;
   });
-  env.set(portee === undefined || env.get().battle ? touchActors(env.get())
+  env.set(portee === undefined || env.get().battle ? touchActors(env.get(), [...cibles, ...(base.caster ? [base.caster] : [])].map((c) => c.id))
     : ecrireActeur(env.get(), cibles.map((c) => c.id), (c) => ({ ...c })));
   lines.forEach((l) => env.get().ecrireAuJournal(l, env.porteurId));
   if (!env.get().battle) ouvrirLesContagions(env.get, env.set, cibles.map((c) => c.id));

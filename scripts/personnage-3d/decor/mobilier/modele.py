@@ -3,7 +3,8 @@ nom, chaque pièce une coque close (`geometrie.par_noeuds`), par les gestes de `
 import math
 
 import geometrie
-from gestes import Gestes, clous, planches, plateau, tourne
+from gestes import Gestes, P, chou, clous, planches, plateau, tourne
+from peinture import tendre
 
 TOUR = 2 * math.pi
 FACE = (0, 1, 0)
@@ -52,23 +53,23 @@ def coffre_de_planches(g):
 
 def coffre_peint(g):
     """Un coffre de mariage peint : fond bleu, deux cadres blancs, une rosace rouge et des feuilles, ferrures plates."""
-    g.b("email", 0, 0, .06, .84, .54, .4, .006); g.b("email", 0, 0, .47, .88, .58, .035, .008); g.b("laque", 0, 0, .505, .8, .5, .03, .012); g.b("laque", 0, 0, .03, .88, .58, .04, .006)
+    g.b("pbleu", 0, 0, .06, .84, .54, .4, .006); g.b("pbleu", 0, 0, .47, .88, .58, .035, .008); g.b("rouille", 0, 0, .505, .8, .5, .03, .012); g.b("rouille", 0, 0, .03, .88, .58, .04, .006)
     for sx in (-1, 1):
         for sf in (-1, 1):
-            g.t("laque", sx * .36, sf * .21, 0, [(0, .03), (.02, .04), (.035, .03)], 8)
+            g.t("rouille", sx * .36, sf * .21, 0, [(0, .03), (.02, .04), (.035, .03)], 8)
     f = .27
     for x in (-.215, .215):
-        g.b("faience", x, f, .1, .34, .008, .32, .004); g.b("or", x, f + .003, .115, .31, .007, .29, .003); g.b("faience", x, f + .006, .123, .294, .006, .274, .002)
+        g.b("blanchi", x, f, .1, .34, .008, .32, .004); g.b("por", x, f + .003, .115, .31, .007, .29, .003); g.b("blanchi", x, f + .006, .123, .294, .006, .274, .002)
         for k in range(8):
             a = TOUR * k / 8
-            g.plaque("laque", [(x + q * math.cos(a + t), f + .009, .26 + q * math.sin(a + t)) for q, t in ((.022, 0), (.052, -.3), (.078, 0), (.052, .3))], FACE, .004, .001)
-        g.t("or", x, f + .009, .26, [(0, .022), (.007, .015)], 9, "f")
+            g.plaque("rouille", [(x + q * math.cos(a + t), f + .009, .26 + q * math.sin(a + t)) for q, t in ((.022, 0), (.052, -.3), (.078, 0), (.052, .3))], FACE, .004, .001)
+        g.t("por", x, f + .009, .26, [(0, .022), (.007, .015)], 9, "f")
         for s in (-1, 1):
             for t in (-1, 1):
-                g.plaque("email", [(x + s * (.095 + u), f + .009, .26 + t * (.085 + v)) for u, v in ((0, 0), (.032, .0), (.036, .034), (.02, .018), (.004, .036))], FACE, .004, .001)
+                g.plaque("pbleu", [(x + s * (.095 + u), f + .009, .26 + t * (.085 + v)) for u, v in ((0, 0), (.032, .0), (.036, .034), (.02, .018), (.004, .036))], FACE, .004, .001)
     for s in (-1, 1):
         g.b("fer", s * .02, f + .002, .1, .012, .008, .34); g.b("fer", s * .4, f + .002, .43, .03, .01, .05)
-    g.b("fer", 0, f + .008, .38, .07, .012, .09, .004); g.t("or", 0, f + .02, .41, [(0, .012), (.004, .01)], 8, "f")
+    g.b("fer", 0, f + .008, .38, .07, .012, .09, .004); g.t("por", 0, f + .02, .41, [(0, .012), (.004, .01)], 8, "f")
 
 
 def coffre_sculpte(g):
@@ -227,12 +228,17 @@ def chaise_a_haut_dossier(g):
 
 
 def tabouret_a_trois_pieds(g):
-    """Un tabouret de traite : un rond de bois fendu, trois pieds écartés."""
-    g.t("clair", 0, 0, .36, [(0, .15), (.012, .165), (.04, .165), (.048, .15)], 14)
-    for k in range(3):
-        a = TOUR * k / 3 + .5
-        c, s = math.cos(a), math.sin(a)
-        g.fil("clair", (.1 * c, .1 * s, .38), (.165 * c, .165 * s, .012), .019, 7); g.t("clair", .1 * c, .1 * s, .4, [(0, .014), (.012, .012)], 7)
+    """Un tabouret de traite : un rond de bois creusé par l'usage, trois pieds écartés dont la cheville affleure, leurs barreaux."""
+    n, k = 20, 4
+    creux = lambda q, t: .006 * math.cos(3 * t) * q - .012 * (1 - q * q)
+    geometrie.coque(g.m["clair"], [[(r * (1 + .02 * math.cos(3 * t + 1)) * math.cos(t), r * (1 + .02 * math.cos(3 * t + 1)) * math.sin(t), z + (creux(r / .165, t) if haut else 0))
+                                    for t in (TOUR * i / n for i in range(n))] for r, z, haut in ((.03, .366, 0), (.15, .366, 0), (.166, .374, 0), (.17, .39, 0), (.166, .404, 0), (.152, .411, 1), (.1, .411, 1), (.04, .411, 1))], "clair")
+    pieds = [(TOUR * q / 3 + .5, .03 * g.a.random()) for q in range(3)]
+    au = lambda t, z, r: (r * math.cos(t), r * math.sin(t), z)
+    for t, _ in pieds:
+        g.fus("clair", [au(t, .402, .098), au(t, .3, .118), au(t, .14, .148), au(t, .012, .172)], [(.014, .014), (.021, .021), (.02, .02), (.015, .015)], 9)
+    for (t, d), (u, _) in zip(pieds, pieds[1:] + pieds[:1]):
+        g.fus("clair", [au(t, .15 + d, .145), tuple((p + q) / 2 for p, q in zip(au(t, .15 + d, .145), au(u, .15 + d, .145))), au(u, .15 + d, .145)], [(.008, .008), (.012, .012), (.008, .008)], 6)
 
 
 def tabouret_de_velours(g):
@@ -249,12 +255,56 @@ def tabouret_de_velours(g):
 
 
 def banc_de_rondin(g):
-    """Un demi-tronc fendu sur quatre pieds plantés de biais."""
-    n = 8
-    geometrie.coque(g.m["clair"], [[(x, -.15 * k * math.cos(math.pi * i / n), .42 - .085 * k * math.sin(math.pi * i / n)) for i in range(n + 1)] for x, k in ((-.46, .94), (-.2, 1), (.15, .97), (.46, .9))][::-1], "clair")
+    """Un demi-tronc fendu sur quatre pieds plantés de biais : son dessus usé, ses fentes, son écorce qui part par plaques."""
+    n, rangs = 14, 12
+    def rayon(x):
+        return .152 * math.sin(math.pi * ((x + .46) / .92 * rangs + 1) / (rangs + 2)) ** .15 * (1 + .035 * math.sin(5 * x + 1) + .02 * math.sin(17 * x))
+    def section(i):
+        x = -.46 + .92 * i / rangs
+        r = rayon(x)
+        dessous = [(x, -r * math.cos(math.pi * q / n), .418 - .62 * r * math.sin(math.pi * q / n) * (1 + .05 * math.sin(9 * q + 7 * x))) for q in range(n + 1)]
+        dessus = [(x, r * (1 - 2 * q / 7), .426 - .012 * math.sin(math.pi * q / 7) * (.6 + .4 * math.cos(6 * x)) + .002 * math.sin(31 * x + 5 * q)) for q in range(1, 7)]
+        return dessous + dessus
+    geometrie.coque(g.m["clair"], [section(i) for i in range(rangs + 1)][::-1], "clair")
+    for k in range(9):
+        x, t, large = -.34 + .085 * k + .03 * g.a.random(), .4 + 2.3 * g.a.random(), .05 + .035 * g.a.random()
+        lame = [[(x + large * u, -(rayon(x + large * u) + .004) * math.cos(t + .24 * v), .418 - .65 * (rayon(x + large * u) + .004) * math.sin(t + .24 * v)) for v in (-1, 0, 1)] for u in (-1, -.5, 0, .5, 1)]
+        g.nappe("bois", lame, (0, .007 * math.cos(t), .007 * math.sin(t)))
     for sx in (-1, 1):
         for sf in (-1, 1):
-            g.fil("bois", (sx * .33, sf * .07, .37), (sx * .4, sf * .14, .014), .024, 6)
+            d = .02 * (g.a.random() - .5)
+            g.fus("bois", [(sx * .32, sf * .065, .36), (sx * .36, sf * .1 + d, .2), (sx * .4, sf * .138, .012)], [(.022, .022), (.027, .027), (.02, .02)], 8)
+
+
+def table_ronde_2_bancs(g):
+    """Une table de taverne : un rond de planches chevillées sur deux traverses, un fût carré à quatre jambes de force, deux bancs de tréteaux."""
+    r, n = 1.2, 7
+    l = 2 * r / n
+    for k in range(n):
+        f0, f1, dz = -r + l * k + .005, -r + l * (k + 1) - .005, .006 * g.a.random()
+        bord = lambda f: math.sqrt(max(r * r - f * f, .02))
+        fs = [f0 + (f1 - f0) * q / 5 for q in range(6)]
+        g.plaque("bois", [(bord(f), f, .91 + dz) for f in fs] + [(-bord(f), f, .91 + dz) for f in fs[::-1]], (0, 0, 1), .05, .005)
+        for x in (-.42, .42):
+            g.t("fer", x, (f0 + f1) / 2, .958 + dz, [(0, .011), (.004, .009), (.006, .003)], 7)
+    for x in (-.42, .42):
+        g.b("bois", x, 0, .85, .13, 2 * math.sqrt(r * r - .42 ** 2) - .3, .06, .01)
+    g.b("bois", 0, 0, .06, .17, .17, .8, .018); g.b("bois", 0, 0, .8, .98, .15, .055, .01)
+    for c, s in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        g.b("bois", c * .3, s * .3, 0, *((.52, .12) if c else (.12, .52)), .075, .012)
+        g.fus("bois", [(c * .07, s * .07, .52), (c * .26, s * .26, .68), (c * .42, s * .42, .84)], [(.032, .04)] * 3, 4)
+        g.fus("bois", [(c * .07, s * .07, .32), (c * .25, s * .25, .16), (c * .46, s * .46, .06)], [(.03, .038)] * 3, 4)
+    for s in (-1, 1):
+        x = s * 1.35
+        for k in (-1, 1):
+            g.b("bois", x + k * .118, .01 * g.a.random(), .488, .224, 1.8 + .03 * g.a.random(), .046, .008)
+            f = k * .66
+            g.b("bois", x, f, .43, .44, .09, .058, .008); g.b("bois", x, f, .15, .36, .05, .06, .006)
+            for t in (-1, 1):
+                g.fus("bois", [(x + t * .13, f, .44), (x + t * .225, f, .01)], [(.03, .034), (.026, .03)], 4)
+            for t in (-1, 1):
+                g.t("fer", x + t * .118, f, .534, [(0, .01), (.003, .009), (.005, .003)], 7)
+        g.b("bois", x, 0, .165, .05, 1.44, .035, .005)
 
 
 def banc_a_dossier(g):
@@ -341,8 +391,8 @@ def table_a_treteaux(g):
                 g.fil("clair", (x + d * .015, s * .3, .67), (x + d * .11, s * .36, .015), .021, 6)
             g.fil("clair", (x - .08, s * .343, .22), (x + .08, s * .343, .22), .013, 5)
         g.fil("clair", (x, -.34, .22), (x, .34, .22), .014, 5)
-    g.t("terre", .2, -.12, .763, [(0, .045), (.04, .068), (.1, .062), (.15, .04), (.18, .05)], 11); g.tube("terre", [(.26, -.12, .905), (.3, -.12, .89), (.305, -.12, .85), (.262, -.12, .815)], .009, 5)
-    g.t("terre", -.12, .1, .763, [(0, .04), (.02, .07), (.042, .085), (.036, .06)], 12)
+    g.t("terre", .2, -.12, .763, [(0, .042), (.008, .048), (.03, .062), (.06, .07), (.095, .064), (.125, .047), (.145, .041), (.17, .044), (.185, .052), (.181, .046), (.15, .036), (.11, .04)], 24); g.tube("terre", [(.26, -.12, .905), (.3, -.12, .89), (.305, -.12, .85), (.262, -.12, .815)], .009, 8)
+    g.t("terre", -.12, .1, .763, [(0, .04), (.008, .042), (.02, .066), (.045, .088), (.045, .081), (.024, .058), (.013, .03)], 24)
 
 
 def table_a_balustres(g):
@@ -457,8 +507,8 @@ def chandelle_au_clou(g):
     f = -.25
     g.b("clair", 0, f, 1.45, .13, .022, .4, .004); g.b("clair", 0, f + .075, 1.47, .13, .14, .02, .004)
     g.plaque("clair", [(-.01, f + .01, 1.47), (-.01, f + .12, 1.47), (-.01, f + .01, 1.38 + .075)], (1, 0, 0), .02, .002)
-    g.t("argent", 0, f + .011, 1.7, [(0, .085), (.006, .09), (.012, .084)], 16, "f"); clous(g, "fer", [(0, f + .012, 1.82), (0, f + .012, 1.55)], .009)
-    g.t("fer", 0, f + .085, 1.49, [(0, .04), (.006, .046), (.01, .02)], 10); g.t("cire", 0, f + .085, 1.496, [(0, .03), (.02, .02), (.11, .018), (.12, .008)], 8); g.flamme(0, f + .085, 1.616, .06)
+    g.t("argent", 0, f + .011, 1.7, [(0, .085), (.006, .09), (.012, .084)], 26, "f"); clous(g, "fer", [(0, f + .012, 1.82), (0, f + .012, 1.55)], .009)
+    g.t("fer", 0, f + .085, 1.49, [(0, .04), (.006, .046), (.01, .02)], 20); g.t("cire", 0, f + .085, 1.496, [(0, .03), (.02, .02), (.11, .018), (.12, .008)], 14); g.flamme(0, f + .085, 1.616, .06)
 
 
 def applique_au_miroir(g):
@@ -511,10 +561,7 @@ def caisse_a_claire_voie(g):
         g.fil("ble", (x, f, .39), (x + .12 * math.cos(a) * .6, f + .1 * math.sin(a) * .6, .39 + g.a.uniform(.02, .07)), .004, 3)
     for k, (x, f, r) in enumerate(((-.24, .12, .13), (.03, .14, .125), (.27, .1, .13), (-.16, -.14, .125), (.13, -.13, .135), (.3, -.18, .1), (.02, .0, .12))):
         z = .4 if k < 6 else .54
-        g.t("vegetal", x, f, z, [(0, r * .5), (r * .35, r * .92), (r * .9, r), (r * 1.35, r * .75), (r * 1.6, r * .25)], 9)
-        for j in range(6):
-            a = TOUR * j / 6 + k; c, s = math.cos(a), math.sin(a)
-            g.plaque("vegetal", [(x + r * (.8 * c - .5 * s), f + r * (.8 * s + .5 * c), z + r * .1), (x + r * (.8 * c + .5 * s), f + r * (.8 * s - .5 * c), z + r * .1), (x + r * 1.3 * c + r * .42 * s, f + r * 1.3 * s - r * .42 * c, z + r * .95), (x + r * 1.3 * c - r * .42 * s, f + r * 1.3 * s + r * .42 * c, z + r * .95)], (c, s, .3), .008, .002)
+        chou(g.m, g.a, P(x, f, z + r * .85), r * .82, g.a.uniform(.1, .7), mats=("chou-pale", "vegetal"))
 
 
 def tonneau_ouvert(g):
@@ -545,75 +592,28 @@ def cadre_de_tableau(g, mat, filet, lx, lz, z, f=-.25, large=.06):
             g.b(filet, s * (lx / 2 - large * .35), f + .02, z + (lz - large) * t + .008, large * .5, .044, large * .72, .01)
 
 
-class Toile:
-    """Une toile de demi-largeur `a` et de demi-hauteur `b` : ses plages de couleur, du fond au front, en parts d'elle."""
+def portrait(g, id_, mat, filet, lx=.66, lz=.84):
+    cadre_de_tableau(g, mat, filet, lx, lz, 1.28); tendre(g, "peinture", id_, lx - .1, lz - .1, 1.33, -.248)
 
-    def __init__(self, g, fond, a, b, z, f=-.245):
-        self.g, self.a, self.b, self.z, self.f, self.rang = g, a, b, z, f, 0
-        g.b(fond, 0, f + .003, z - b, 2 * a, .006, 2 * b)
 
-    def __call__(self, mat, pts, e=.0025):
-        self.rang += 1
-        f = self.f + .005 + .0011 * self.rang
-        self.g.plaque(mat, [(x * self.a, f, self.z + y * self.b) for x, y in pts], FACE, e, .0006)
-
-    def rond(self, mat, x, y, u, v, n=14, t0=0., t1=TOUR):
-        self(mat, [(x + u * math.cos(t0 + (t1 - t0) * k / n), y + v * math.sin(t0 + (t1 - t0) * k / n)) for k in range(n + (t1 - t0 < TOUR))])
+def portrait_au_mur(g):
+    portrait(g, "portrait-au-mur", "or", "laiton", .76, .92)
 
 
 def portrait_de_dame(g):
-    """Une dame au col montant : robe de velours, coiffe de perles, collier."""
-    cadre_de_tableau(g, "or", "laiton", .66, .84, 1.28)
-    t = Toile(g, "nuit", .27, .36, 1.7)
-    t("velours", [(-.95, -1), (.95, -1), (.86, -.62), (.5, -.4), (.24, -.3), (-.24, -.3), (-.5, -.4), (-.86, -.62)]); t("ivoire", [(-.2, -.42), (0, -.56), (.2, -.42), (.15, -.1), (-.15, -.1)])
-    t.rond("cuir", 0, .2, .4, .36); t.rond("ivoire", 0, .1, .27, .3); t("cuir", [(-.28, .16), (-.2, .34), (0, .4), (.2, .34), (.28, .16), (.31, .4), (0, .56), (-.31, .4)])
-    for k in range(9):
-        a = math.pi * k / 8; t.rond("ecru", .32 * math.cos(a), .24 + .3 * math.sin(a), .032, .026, 6)
-        t.rond("laiton", -.19 + .0475 * k, -.36 - .1 * math.sin(math.pi * k / 8), .024, .02, 6)
-    for s in (-1, 1):
-        t.rond("nuit", s * .1, .13, .04, .017, 6); t("cuir", [(s * .05, .205), (s * .16, .175), (s * .16, .19), (s * .05, .225)][::s])
-    t("ecru", [(-.01, .12), (.02, .0), (-.03, .0)]); t("velours", [(-.07, -.06), (0, -.045), (.07, -.06), (0, -.085)])
+    portrait(g, "portrait-de-dame", "or", "laiton")
 
 
 def portrait_d_ancien(g):
-    """Un ancêtre à grande barbe blanche, bonnet rouge et chaîne d'or, dans un cadre sombre."""
-    cadre_de_tableau(g, "brun", "or", .66, .84, 1.28)
-    t = Toile(g, "noir", .27, .36, 1.7)
-    t("laine", [(-1, -1), (1, -1), (.95, -.55), (.6, -.26), (-.6, -.26), (-.95, -.55)])
-    for s in (-1, 1):
-        t("brun", [(s * 1, -1), (s * .42, -1), (s * .3, -.3), (s * .62, -.24), (s * .97, -.52)][::s])
-    t.rond("ivoire", 0, .16, .29, .3); t("rouge", [(-.36, .3), (.36, .3), (.4, .46), (.3, .66), (.05, .76), (-.28, .68), (-.4, .46)]); t("or", [(-.37, .28), (.37, .28), (.38, .35), (-.38, .35)])
-    t("ecru", [(-.3, .12), (-.2, .0), (0, .03), (.2, .0), (.3, .12), (.36, -.2), (.24, -.55), (.08, -.78), (0, -.72), (-.08, -.78), (-.24, -.55), (-.36, -.2)])
-    for s in (-1, 1):
-        t.rond("noir", s * .11, .17, .04, .018, 6); t("ecru", [(s * .04, .22), (s * .18, .22), (s * .2, .26), (s * .04, .25)][::s]); t("ecru", [(0, .0), (s * .17, -.02), (s * .22, -.07), (s * .02, -.05)][::-s])
-        for k in range(6):
-            t.rond("or", s * (.5 - .06 * k), -.36 - .085 * k, .035, .028, 6)
-    t("ivoire", [(-.05, .14), (.05, .14), (.075, .02), (-.075, .02)]); t.rond("or", 0, -.84, .1, .08, 8)
+    portrait(g, "portrait-d-ancien", "brun", "or")
 
 
 def paysage_au_mur(g):
-    """La vallée du Teufel : collines, rivière, un pont et un château sur son roc."""
-    cadre_de_tableau(g, "or", "or", .92, .66, 1.36)
-    t = Toile(g, "bleu", .4, .27, 1.69)
-    t("farine", [(-1, -.1), (1, -.1), (1, .3), (.4, .42), (-.2, .3), (-1, .44)]); t("cendre", [(-1, -.1), (1, -.1), (1, .28), (.7, .42), (.45, .2), (.1, .36), (-.3, .12), (-.65, .3), (-1, .1)])
-    t("cendre", [(.42, .2), (.42, .62), (.47, .7), (.52, .62), (.52, .46), (.6, .46), (.6, .78), (.66, .9), (.72, .78), (.72, .4), (.8, .4), (.8, .2)])
-    t("vegetal", [(-1, -1), (1, -1), (1, .05), (.6, .16), (.2, -.02), (-.4, .1), (-1, -.05)]); t("canard", [(-.1, -1), (.62, -1), (.3, -.62), (.42, -.3), (.18, -.02), (.12, -.02), (.2, -.3), (-.02, -.6)])
-    t("bois", [(-.12, -.42), (.55, -.36), (.55, -.28), (.2, -.2), (-.12, -.34)])
-    for x, y, r in ((-.75, -.2, .16), (-.55, -.32, .2), (-.86, -.5, .22), (.8, -.3, .18), (.9, -.6, .2)):
-        t("bois", [(x - .02, y - r * 1.9), (x + .02, y - r * 1.9), (x + .015, y), (x - .015, y)]); t.rond("vegetal", x, y, r * .8, r * 1.1, 9)
-    for x, y in ((-.5, .66), (-.38, .72), (-.1, .62)):
-        t("ecru", [(x - .06, y + .03), (x, y), (x + .06, y + .03), (x, y - .025)])
+    cadre_de_tableau(g, "or", "laiton", .92, .66, 1.36); tendre(g, "peinture", "paysage-au-mur", .82, .56, 1.41, -.248)
 
 
 def nature_morte_au_mur(g):
-    """Une table servie : un pichet d'étain, des pommes, un fromage et un couteau, sur fond noir."""
-    cadre_de_tableau(g, "brun", "or", .84, .66, 1.36)
-    t = Toile(g, "noir", .36, .27, 1.69)
-    t("brun", [(-1, -1), (1, -1), (1, -.4), (-1, -.4)]); t("ecru", [(-.8, -1), (.1, -1), (.3, -.72), (.4, -.4), (-.9, -.4)])
-    t("argent", [(-.62, -.5), (-.28, -.5), (-.22, -.2), (-.3, .2), (-.34, .48), (-.56, .48), (-.6, .2), (-.68, -.2)]); t("argent", [(-.68, .15), (-.8, .1), (-.82, -.18), (-.7, -.28), (-.68, -.22), (-.76, -.14), (-.75, .05), (-.66, .08)]); t("argent", [(-.58, .5), (-.32, .5), (-.42, .64), (-.48, .64)])
-    for x, y, m in ((-.08, -.36, "rouge"), (.1, -.44, "ocre"), (.02, -.2, "rouge"), (.76, -.5, "rouge")):
-        t.rond(m, x, y, .11, .15, 10); t("vegetal", [(x, y + .14), (x + .06, y + .22), (x + .11, y + .2), (x + .04, y + .13)])
-    t("ocre", [(.24, -.4), (.68, -.46), (.7, -.2), (.46, -.02), (.26, -.14)]); t("ecru", [(.24, -.4), (.46, -.02), (.26, -.14)]); t("argent", [(.2, -.74), (.62, -.6), (.6, -.56), (.2, -.68)]); t("brun", [(.62, -.61), (.86, -.52), (.84, -.46), (.6, -.55)])
+    cadre_de_tableau(g, "brun", "or", .84, .66, 1.36); tendre(g, "peinture", "nature-morte-au-mur", .74, .56, 1.41, -.248)
 
 
 def construire(D, id_):

@@ -29,7 +29,7 @@ export const MOTS_DU_COMBAT = {
   conduire: (o) => t(o.allure === 'changer' ? 'codex.op.conduire.changer' : 'codex.op.conduire', { choix: [
     o.virage ? t('codex.op.conduire.virage', { n: o.virage }) : '', o.allure === 'accelerer' ? t('codex.op.conduire.accelerer') : '', o.ecart ? t('codex.op.conduire.ecart') : '', o.arret ? t('codex.op.conduire.arret') : '',
   ].filter(Boolean).join(t('codex.op.conduire.ou')) }),
-  subirUnProbleme: (o, cat) => o.id ? t(o.nonMaitrise ? 'codex.op.subirUnProbleme.suite' : 'codex.op.subirUnProbleme', { probleme: refLabel('problemesVehicule', o.id, undefined, cat) }) : t('codex.op.subirUnProbleme.tirage'),
+  subirUnProbleme: (o, cat) => o.id ? t(o.nonMaitrise ? 'codex.op.subirUnProbleme.suite' : 'codex.op.subirUnProbleme', { probleme: refLabel('effectTableRows', o.id, undefined, cat) }) : t('codex.op.subirUnProbleme.tirage'),
   desarconner: () => t('codex.op.desarconner'),
   tenirEnSelle: () => t('codex.op.tenirEnSelle'),
   ralentirLaCharge: () => t('codex.op.ralentirLaCharge'),
@@ -43,7 +43,7 @@ export const MOTS_DU_COMBAT = {
     + (o.ciblesParDR ? t('codex.op.chaine.parDR', { v: humanizePerSL(o.ciblesParDR) }) : ''),
   incidentDeBete: (o, cat) => t(`codex.op.incidentDeBete.${o.issue}`, { test: testSkillLabel({ skill: o.skill }, cat) ?? o.skill.id, difficulte: libelleDeDifficulte(o.difficulty, coeurDeLaPartie(cat)) })
     + (o.convalescence ? t('codex.op.incidentDeBete.convalescence') : ''),
-  sequelleDeMonte: (o, cat) => t('codex.op.sequelleDeMonte', { incident: refLabel('incidentsMonture', o.incident, undefined, cat) }),
+  sequelleDeMonte: (o, cat) => t('codex.op.sequelleDeMonte', { incident: refLabel('effectTableRows', o.incident, undefined, cat) }),
   delayed: (o, cat) => t('codex.op.differe', { ops: o.ops.map((op) => humanizeOp(op, cat)).join(' ; ') }) + (o.interruptible ? t(o.interruptible === 'priere' ? 'codex.op.differe.priere' : 'codex.op.differe.interruptible') : ''),
   attaquesSubies: ({ count, assaillant: { statblock: { label: assaillant } } }) => (count ? t('codex.op.attaquesSubies', { nombre: formatDice(count.dice), s: plural(count, '', 's'), assaillant }) : t('codex.op.attaquesSubies.une', { assaillant })),
 } satisfies Partial<MotsDesOps>;

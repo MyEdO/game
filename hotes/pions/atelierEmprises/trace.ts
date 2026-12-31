@@ -1,6 +1,6 @@
 /** Le tracé point à point : poser, reculer, fermer, annuler. */
-import { type Atelier, auRectangle, coiffeChoisie, ecran, message, modeFacade, selection, taille, toit, traceChoisi, tracesDe } from './atelier';
-import { type Figure, GENRES, type GenreDeTerrain, LISTES_DU_TERRAIN, type Point, type TraceDe, estDuTerrain } from './contrat';
+import { type Atelier, auRectangle, coiffeChoisie, ecran, formeDuTrace, message, modeFacade, selection, taille, toit, traceChoisi, tracesDe } from './atelier';
+import { type Figure, GENRES, type GenreDeTerrain, LISTES_DU_TERRAIN, type Point, type TraceDe, estDuTerrain, seTraceParSonAxe } from './contrat';
 import { centreDeVis, construction, dernierAngle, idDuTrace, idNeufDe, nouvelleEmprise, pointsAuMoins } from './construction';
 import { distance, milieu, xy } from './geometrie';
 import { facadeAuPoint, murProche } from './facades';
@@ -32,10 +32,9 @@ export function enregistrerTour(atelier: Atelier, centreTour: Point, rayonM: num
   for (const champ of [atelier.entree('fut'), atelier.entree('fleche'), atelier.entree('lacet-de-la-figure')]) if (!champ.reportValidity()) return;
   remplacer(atelier, atelier.options.trace.modifierTourelle(e, atelier.repere, i < 0 ? tourelles(e).length : i, {
     ...xy(centreTour), radiusM: rayonM, coiffe: coiffeChoisie(atelier), futM: atelier.entree('fut').valueAsNumber, flecheM: atelier.entree('fleche').valueAsNumber,
-    ...(COIFFES[coiffeChoisie(atelier)].sansTeinte && {
-      ...(!atelier.heritageCoiffe.checked && { couleurDeCoiffe: atelier.teinteCoiffe.value }),
-      ...(atelier.figureDuSommet.value && { couronnement: atelier.figureDuSommet.value as Figure, lacetDeLaFigure: atelier.entree('lacet-de-la-figure').valueAsNumber }),
-    }),
+    ...(!atelier.heritageCoiffe.checked && { couleurDeCoiffe: atelier.teinteCoiffe.value }),
+    ...(COIFFES[coiffeChoisie(atelier)].figure && atelier.figureDuSommet.value
+      && { couronnement: atelier.figureDuSommet.value as Figure, lacetDeLaFigure: atelier.entree('lacet-de-la-figure').valueAsNumber }),
     ...(coiffeChoisie(atelier) === 'poivriere' && atelier.entree('recourbee').checked && { recourbee: true }),
     ...(coiffeChoisie(atelier) === 'coupole' && atelier.entree('ouverte').checked && { ouverte: true }),
     ...(atelier.entree('tortueuse').checked && { tortueuse: true }),
@@ -51,8 +50,8 @@ function ecrireLesTraces(atelier: Atelier, genre: GenreDeTerrain, id: string, su
     return estVide(reste) ? [] : [reste];
   });
   const neuf = { ...atelier.etat, secteurs };
-  const [courbesDeNiveau, terrasses, montees, sols] = GENRES.map((g) => tracesDe(atelier, neuf, g).map(({ trace }) => trace));
-  atelier.options.trace.verifierLesTraces({ courbesDeNiveau, terrasses, montees, sols }, atelier.options.catalogue);
+  const [courbesDeNiveau, terrasses, montees, sols, pontons] = GENRES.map((g) => tracesDe(atelier, neuf, g).map(({ trace }) => trace));
+  atelier.options.trace.verifierLesTraces({ courbesDeNiveau, terrasses, montees, sols, pontons }, atelier.options.catalogue);
   poser(atelier, neuf, 'fait', genre);
   atelier.volets[genre].liste.value = choisi;
   menu(atelier);
@@ -70,7 +69,7 @@ export function terminer(atelier: Atelier) {
   } else if (estDuTerrain(atelier.mode)) {
     const regle = atelier.volets[atelier.mode].lire();
     if (!regle) return;
-    const neuf = { id: idNeufDe(atelier, atelier.mode, tracesDe(atelier, atelier.etat, atelier.mode).map(({ trace }) => trace), 1), ...regle, contour: atelier.points.map(xy) } as TraceDe<typeof atelier.mode>;
+    const neuf = { id: idNeufDe(atelier, atelier.mode, tracesDe(atelier, atelier.etat, atelier.mode).map(({ trace }) => trace), 1), ...regle, ...formeDuTrace(atelier, atelier.mode, atelier.points) } as TraceDe<typeof atelier.mode>;
     ecrireLesTraces(atelier, atelier.mode, atelier.etat.secteurOuvert!, (liste) => [...liste, neuf], neuf.id);
     atelier.idNeuf.value = '';
   } else if (atelier.mode === 'murs' || atelier.mode === 'rectangle') {
@@ -107,11 +106,11 @@ export function retablir(atelier: Atelier) {
   if (atelier.apres.length && !atelier.points.length && !atelier.pans.length) poser(atelier, atelier.apres[atelier.apres.length - 1], 'redo');
 }
 export function retirerSommet(atelier: Atelier) {
-  const e = selection(atelier), tenu = estDuTerrain(atelier.mode) ? traceChoisi(atelier, atelier.mode)?.trace : atelier.mode === 'choisir' ? e : undefined;
+  const e = selection(atelier), tenu = estDuTerrain(atelier.mode) ? traceChoisi(atelier, atelier.mode)?.points : atelier.mode === 'choisir' ? e?.contour : undefined, moins = pointsAuMoins(atelier);
   if (!tenu || atelier.rang < 0) return;
-  if (tenu.contour.length < 4) throw new Error('Il faut conserver au moins trois sommets.');
-  const contour = tenu.contour.filter((_, i) => i !== atelier.rang);
-  if (estDuTerrain(atelier.mode)) remplacerLeTrace(atelier, atelier.mode, { contour });
+  if (tenu.length <= moins) throw new Error(`Il faut conserver au moins ${moins} sommets.`);
+  const contour = tenu.filter((_, i) => i !== atelier.rang);
+  if (estDuTerrain(atelier.mode)) remplacerLeTrace(atelier, atelier.mode, formeDuTrace(atelier, atelier.mode, contour));
   else remplacer(atelier, atelier.options.trace.modifierContour(e!, contour, atelier.repere));
 }
 export function prendreReference(atelier: Atelier, p: Point) {
@@ -153,10 +152,10 @@ export function poserPoint(atelier: Atelier, visee?: string) {
     atelier.interieur.cliquer(atelier.mode, p, visee);
     return menu(atelier);
   }
-  if (estUnAxe(atelier.mode) && atelier.points.length > 1 && distance(ecran(atelier, atelier.points[atelier.points.length - 1]), atelier.curseur!) < 12) return terminer(atelier);
+  if ((estUnAxe(atelier.mode) || seTraceParSonAxe(atelier.mode)) && atelier.points.length > 1 && distance(ecran(atelier, atelier.points[atelier.points.length - 1]), atelier.curseur!) < 12) return terminer(atelier);
   if (atelier.mode === 'tourelle' && atelier.points.length) return enregistrerTour(atelier, atelier.points[0], distance(atelier.points[0], p) * atelier.repere.metresPerTile);
   const plusCourt = Math.min(...atelier.points.slice(1).map((q, i) => distance(atelier.points[i], q))) * taille(atelier);
-  if (atelier.mode !== 'volee' && atelier.points.length >= 3 && compatible(atelier.points[0])
+  if (atelier.mode !== 'volee' && !seTraceParSonAxe(atelier.mode) && atelier.points.length >= 3 && compatible(atelier.points[0])
       && (distance(p, atelier.points[0]) < 1e-8 || distance(ecran(atelier, atelier.points[0]), atelier.curseur!) < Math.min(12, plusCourt / 2))) return terminer(atelier);
   if (atelier.points.length && distance(atelier.points[atelier.points.length - 1], p) * taille(atelier) < 1) throw new Error('Ce point se confond avec le précédent. Cliquez plus loin.');
   if (auRectangle(atelier) && atelier.points.length === 2) {

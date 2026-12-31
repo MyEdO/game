@@ -3,8 +3,9 @@
 import { corpsDEchauguette } from '../../../data/schemas/grammaire/encombrementDesAjouts';
 import { FENTE, patine, type AtelierDeBati, type PointDeBati } from './atelier';
 import { poserUnPan } from './guerite';
+import { maconnerieNaine } from './pierreNaine';
 
-const { PI, sin, cos, max, round } = Math, DEUX = [-1, 1] as const;
+const { PI, sin, cos, max, min, round } = Math, DEUX = [-1, 1] as const;
 const OR = 0xc89849, OR_CLAIR = 0xe6c06e, OR_SOMBRE = 0x7a5122;
 /** Où se pose un ouvrage : son centre, son nu, sa largeur et sa hauteur. */
 export interface PlaceAuMur { x: number; y: number; z: number; w: number; h: number }
@@ -39,33 +40,83 @@ export function tailleDePierre(atelier: AtelierDeBati) {
         const N = 7, axe = (t: number): Coin => [cx + s * (0.05 * w + 0.4 * w * t ** 1.5), cy + r * 0.4 + (h - 1.5 * r) * t], demi = (t: number) => 0.09 * w * (1 - t) ** 0.7;
         for (let i = 0; i < N; i++) {
           const [a, b] = [axe(i / N), axe((i + 1) / N)], [m, n] = [demi(i / N), demi((i + 1) / N)];
-          face('flat', OR_CLAIR, [[a[0], a[1], z + 0.09], [a[0] + m, a[1], z + 0.02], [b[0] + n, b[1], z + 0.02], [b[0], b[1], z + 0.09]]);
-          face('flat', OR, [[a[0] - m, a[1], z + 0.02], [a[0], a[1], z + 0.09], [b[0], b[1], z + 0.09], [b[0] - n, b[1], z + 0.02]]);
+          face('iron', OR_CLAIR, [[a[0], a[1], z + 0.09], [a[0] + m, a[1], z + 0.02], [b[0] + n, b[1], z + 0.02], [b[0], b[1], z + 0.09]]);
+          face('iron', OR, [[a[0] - m, a[1], z + 0.02], [a[0], a[1], z + 0.09], [b[0], b[1], z + 0.09], [b[0] - n, b[1], z + 0.02]]);
         }
       }
       for (let i = 0; i < 16; i++) {
         const p = (k: number): PointDeBati => [cx + r * (k % 2 ? 0.45 : 1) * sin((k * PI) / 8), cy + r * (k % 2 ? 0.45 : 1) * cos((k * PI) / 8), z + 0.03];
-        face('flat', i % 2 ? OR_CLAIR : OR, [[cx, cy, z + 0.16], p(i + 1), p(i)]);
-        face('flat', OR_SOMBRE, [p(i), p(i + 1), [p(i + 1)[0], p(i + 1)[1], z], [p(i)[0], p(i)[1], z]]);
+        face('iron', i % 2 ? OR_CLAIR : OR, [[cx, cy, z + 0.16], p(i + 1), p(i)]);
+        face('iron', OR_SOMBRE, [p(i), p(i + 1), [p(i + 1)[0], p(i + 1)[1], z], [p(i)[0], p(i)[1], z]]);
       }
     });
   }
 
-  return {
-    comete,
-    /** Un contrefort à deux ressauts, sous son pignon. */
-    contrefort({ x, y, z, w, h, pierre }: OuvrageDePierre) {
-      const bas = y - h / 2, d = 1.1 * w, e = 0.6 * d, sombre = patine(pierre, 0.8), ressaut = bas + 0.58 * h, tete = bas + h - 0.75 * w;
-      box(x, bas + 0.25, z + d / 2 + 0.045, w + 0.18, 0.5, d + 0.09, 'fieldstone', sombre);
-      box(x, (bas + ressaut) / 2, z + d / 2, w, ressaut - bas, d, 'ashlar', pierre);
-      const monte = 0.9 * (d - e);
-      face('ashlar', sombre, [[x - w / 2, ressaut, z + d], [x + w / 2, ressaut, z + d], [x + w / 2, ressaut + monte, z + e], [x - w / 2, ressaut + monte, z + e]], w / 3, monte / 3);
-      for (const s of DEUX) {
-        const joue: PointDeBati[] = [[x + (s * w) / 2, ressaut, z + d], [x + (s * w) / 2, ressaut, z + e], [x + (s * w) / 2, ressaut + monte, z + e]];
-        face('ashlar', pierre, s > 0 ? joue : joue.reverse());
+  /** Un médaillon rond : son cercle de pierre à claveaux, son champ de bronze verdi à rinceaux, une hache et un marteau croisés dessus. */
+  function medaillon({ x, y, z, w, h, pierre }: OuvrageDePierre) {
+    const R = Math.min(w, h) / 2, N = 28, champ = 0.8 * R, bronze = 0x3f5a4c, au = (r: number, i: number, s: number, n = N): PointDeBati => [x + r * sin((2 * i * PI) / n), y + r * cos((2 * i * PI) / n), z + s];
+    const bande = (r: number, s: number, q: number, t: number, i: number, mat: string, teinte: number, n = N) => face(mat, teinte, [au(r, i + 1, s, n), au(r, i, s, n), au(q, i, t, n), au(q, i + 1, t, n)], 0.2, 0.2);
+    sculpture(() => {
+      for (let i = 0; i < N; i++) {
+        const ton = patine(pierre, 0.88 + 0.2 * (((i * 5) % 7) / 7));
+        bande(R, 0, R, 0.09, i, 'ashlar', patine(ton, 0.8));
+        bande(R, 0.09, 0.96 * R, 0.13, i, 'ashlar', ton);
+        bande(0.96 * R, 0.13, 0.86 * R, 0.13, i, 'ashlar', ton);
+        bande(0.86 * R, 0.13, champ, 0.05, i, 'ashlar', patine(ton, 0.7));
+        face('iron', bronze, [au(0, 0, 0.05), au(champ, i + 1, 0.05), au(champ, i, 0.05)], 0.2, 0.2);
+        for (const [r, q] of [[0.96, 0.99], [0.83, 0.86]] as const) bande(q * champ, 0.05, r * champ, 0.066, i, 'iron', patine(OR_SOMBRE, 0.9));
+        const [a, b, c] = [au(0.865 * champ, i, 0.058), au(0.95 * champ, i + 0.5, 0.058), au(0.865 * champ, i + 1, 0.058)];
+        rod(a, b, 0.018 * R, 0.014, patine(bronze, 1.7), 'iron');
+        rod(b, c, 0.018 * R, 0.014, patine(bronze, 1.7), 'iron');
       }
-      box(x, (ressaut + tete) / 2, z + e / 2, w, tete - ressaut, e, 'ashlar', pierre);
-      relief([[x - w / 2 - 0.05, tete], [x + w / 2 + 0.05, tete], [x, tete + 0.75 * w]], z, z + e + 0.07, 'ashlar', pierre, sombre);
+      for (let k = 0; k < 8; k++) {
+        const t = (k * PI) / 4, centre: Coin = [x + 0.6 * champ * sin(t + 0.39), y + 0.6 * champ * cos(t + 0.39)];
+        for (let i = 0; i < 7; i++) {
+          const p = (j: number): PointDeBati => { const u = t + j * 0.75, r = (0.17 - 0.018 * j) * champ; return [centre[0] + r * sin(u), centre[1] + r * cos(u), z + 0.056]; };
+          rod(p(i), p(i + 1), 0.024 * R, 0.016, patine(bronze, 1.6), 'iron');
+        }
+      }
+      for (const s of DEUX) {
+        const [c, d] = [Math.SQRT1_2, s * Math.SQRT1_2], pose = ([u, v]: Coin): Coin => [x + champ * (u * c + v * d), y + champ * (v * c - u * d)];
+        const plaque = (contour: readonly Coin[], p: number, q: number, teinte: number) => relief(contour.map(pose), z + p, z + q, 'iron', teinte, patine(teinte, 0.6));
+        const creux = s > 0 ? 0.075 : 0.1;
+        plaque([[-0.045, -0.78], [0.045, -0.78], [0.045, 0.66], [-0.045, 0.66]], 0.05, creux + 0.02, OR_SOMBRE);
+        for (const v of [-0.72, -0.36, -0.28]) plaque([[-0.065, v - 0.025], [0.065, v - 0.025], [0.065, v + 0.025], [-0.065, v + 0.025]], 0.05, creux + 0.035, OR_CLAIR);
+        if (s > 0) {
+          plaque([[-0.3, 0.3], [0.3, 0.3], [0.3, 0.62], [-0.3, 0.62]], 0.05, creux + 0.07, OR);
+          for (const u of [-0.27, 0.27]) plaque([[u - 0.05, 0.27], [u + 0.05, 0.27], [u + 0.05, 0.65], [u - 0.05, 0.65]], 0.05, creux + 0.09, OR_CLAIR);
+        } else for (const g of DEUX) {
+          const lame: Coin[] = [[0.03, 0.36], [0.13, 0.34], [0.28, 0.16], [0.36, 0.3], [0.385, 0.46], [0.36, 0.62], [0.28, 0.76], [0.13, 0.58], [0.03, 0.56]];
+          const deCote = lame.map(([u, v]): Coin => [g * u, v]);
+          plaque(g > 0 ? deCote : deCote.reverse(), 0.05, creux + 0.05, OR);
+        }
+      }
+    });
+  }
+
+  /** Un contrefort à deux ressauts, sous son pignon. */
+  function contrefort({ x, y, z, w, h, pierre }: OuvrageDePierre) {
+    const bas = y - h / 2, d = 1.1 * w, e = 0.6 * d, sombre = patine(pierre, 0.8), ressaut = bas + 0.58 * h, tete = bas + h - 0.75 * w;
+    box(x, bas + 0.25, z + d / 2 + 0.045, w + 0.18, 0.5, d + 0.09, 'fieldstone', sombre);
+    box(x, (bas + ressaut) / 2, z + d / 2, w, ressaut - bas, d, 'ashlar', pierre);
+    const monte = 0.9 * (d - e);
+    face('ashlar', sombre, [[x - w / 2, ressaut, z + d], [x + w / 2, ressaut, z + d], [x + w / 2, ressaut + monte, z + e], [x - w / 2, ressaut + monte, z + e]], w / 3, monte / 3);
+    for (const s of DEUX) {
+      const joue: PointDeBati[] = [[x + (s * w) / 2, ressaut, z + d], [x + (s * w) / 2, ressaut, z + e], [x + (s * w) / 2, ressaut + monte, z + e]];
+      face('ashlar', pierre, s > 0 ? joue : joue.reverse());
+    }
+    box(x, (ressaut + tete) / 2, z + e / 2, w, tete - ressaut, e, 'ashlar', pierre);
+    relief([[x - w / 2 - 0.05, tete], [x + w / 2 + 0.05, tete], [x, tete + 0.75 * w]], z, z + e + 0.07, 'ashlar', pierre, sombre);
+  }
+
+  return {
+    comete, medaillon,
+    contrefort,
+    /** Un contrefort que son pinacle monte au-dessus de l'égout. */
+    pinacle(o: OuvrageDePierre) {
+      const { x, y, z, w, h, pierre } = o, corps = 0.66 * h, bas = y - h / 2;
+      contrefort({ ...o, y: bas + corps / 2, h: corps });
+      pinacle(x, bas + corps - 0.6 * w, z + 0.4 * w, 0.62 * w, h - corps + 0.6 * w, pierre);
     },
     /** Une colonne ronde devant le nu, de son dé à son tailloir. */
     colonne({ x, y, z, w, h, pierre }: OuvrageDePierre) {
@@ -153,6 +204,13 @@ export function tailleDePierre(atelier: AtelierDeBati) {
       pans(tete, 1.2 * r, tete + 0.09 * h, 0.72 * r, 'roof', toit);
       pans(tete + 0.09 * h, 0.72 * r, bas + 0.95 * h, 0.05 * r, 'roof', toit);
       cyl(x, bas + 0.94 * h, axe, 0.05 * r, 0.06 * h, 'iron', 0x343336, 0.02 * r, N);
+    },
+    /** Un pignon de maçonnerie naine autour d'une porte, son médaillon dans le haut. */
+    pignonNain({ graine, ...o }: OuvrageDePierre & { graine: number }) {
+      const { x, y, z, w, h } = o;
+      const [bas, haut] = [y - h / 2, y + h / 2 - 0.46], naissance = min(bas + 2.15, haut - 0.45 * h), d = min(0.52 * w, 0.92 * (haut - naissance));
+      maconnerieNaine(atelier).pignon(x, z, w, [bas, haut], naissance, o.pierre, graine);
+      medaillon({ ...o, y: (naissance + haut) / 2 - 0.02 * h, z: z + 0.47, w: d, h: d });
     },
     /** Un fronton sculpté : ses corniches, son tympan à la comète et ses pinacles. */
     fronton({ x, y, z, w, h, pierre }: OuvrageDePierre) {

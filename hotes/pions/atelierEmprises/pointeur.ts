@@ -1,6 +1,6 @@
 /** Le pointeur sur le plan : prendre, tirer, relâcher. */
-import { type Atelier, dedans, local, selection, taille, texteDErreur, traceChoisi, versPlan } from './atelier';
-import { type Point, estDuTerrain } from './contrat';
+import { type Atelier, dedans, formeDuTrace, local, selection, taille, texteDErreur, traceChoisi, versPlan } from './atelier';
+import { type Point, estDuTerrain, seTraceParSonAxe } from './contrat';
 import { distance, milieu, suivreLeGlisser, xy } from './geometrie';
 import { poserPoint, prendreReference, remplacerLeTrace } from './trace';
 import { choisir, menu } from './menu';
@@ -12,11 +12,12 @@ import { remplacer, verifierHabillages } from './ecriture';
 
 const viseePar = (ev: PointerEvent) => (ev.target as Element).closest<SVGGElement>('[data-batiment]')?.dataset.batiment;
 /** Le sommet de `trace` sous le point `p`, ou celui qu'y fait naître le milieu d'un côté : son rang et le contour qui le porte. */
-function sommetSous(atelier: Atelier, trace: readonly Point[], p: Point) {
+function sommetSous(atelier: Atelier, trace: readonly Point[], p: Point, ouvert = false) {
   const contour = [...trace];
   const rang = contour.findIndex((s) => distance(s, p) * taille(atelier) < 9);
   if (rang >= 0) return { rang, contour };
   const cote = contour.findIndex((s, k) => {
+    if (ouvert && k === contour.length - 1) return false;
     const suivant = contour[(k + 1) % contour.length];
     return distance(s, suivant) * taille(atelier) > 38 && distance(milieu(s, suivant), p) * taille(atelier) < 9;
   });
@@ -31,13 +32,13 @@ export function commencer(atelier: Atelier, ev: PointerEvent) {
   const debut = local(atelier, ev), id = ev.pointerId;
   atelier.curseur = debut;
   const brut = versPlan(atelier, debut);
+  const duTerrain = estDuTerrain(atelier.mode) && !atelier.points.length ? sommetSous(atelier, traceChoisi(atelier, atelier.mode)?.points ?? [], brut, seTraceParSonAxe(atelier.mode)) : undefined;
   if (ev.button === 1 || atelier.touches.has(' ')) atelier.prise = { type: 'plan', id, debut, centre: atelier.centre };
   else if (ev.altKey) return prendreReference(atelier, brut);
   else if (atelier.mode === 'caler') atelier.prise = { type: 'image', id, debut, coins: atelier.coins };
-  else if (estDuTerrain(atelier.mode) && !atelier.points.length && sommetSous(atelier, traceChoisi(atelier, atelier.mode)?.trace.contour ?? [], brut)) {
-    const saisi = sommetSous(atelier, traceChoisi(atelier, atelier.mode)!.trace.contour, brut)!;
-    atelier.rang = saisi.rang;
-    atelier.prise = { type: 'terrain', id, debut, ...saisi };
+  else if (duTerrain) {
+    atelier.rang = duTerrain.rang;
+    atelier.prise = { type: 'terrain', id, debut, ...duTerrain };
   } else if (atelier.mode !== 'choisir') return poserPoint(atelier, viseePar(ev));
   else if (dedans(atelier)) {
     const poignees = atelier.interieur.poignees(), i = poignees.findIndex((p) => distance(p, brut) * taille(atelier) < 9);
@@ -89,9 +90,9 @@ export function finir(atelier: Atelier, ev: PointerEvent) {
   if (ev.type !== 'pointerup' || (action.type !== 'sommet' && action.type !== 'terrain')) return;
   const bouge = distance(action.debut, local(atelier, ev)) > 2;
   if (estDuTerrain(atelier.mode)) {
-    if (!bouge && action.contour.length === traceChoisi(atelier, atelier.mode)!.trace.contour.length) return;
+    if (!bouge && action.contour.length === traceChoisi(atelier, atelier.mode)!.points.length) return;
     if (bouge && dernierPoint) action.contour[action.rang] = xy(dernierPoint);
-    remplacerLeTrace(atelier, atelier.mode, { contour: action.contour });
+    remplacerLeTrace(atelier, atelier.mode, formeDuTrace(atelier, atelier.mode, action.contour));
     atelier.rang = action.rang;
     return menu(atelier);
   }

@@ -9,18 +9,28 @@
   },
   "surfaces": [
     {
-      "nom": "paille",
-      "palette": "vegetal",
+      "nom": "ble",
+      "palette": "cuir",
       "matiere": "prop--paille"
     },
     {
       "nom": "bois",
       "palette": "bois",
       "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "corde",
+      "palette": "cuir",
+      "matiere": "prop--corde"
+    },
+    {
+      "nom": "granit",
+      "palette": "corps",
+      "matiere": "prop--pierre-atre"
     }
   ],
   "glb": {
-    "sha256": "250a5129791b8c53204df78fd6e631d35f015d12b5380754d6b34184f18ff7db",
-    "octets": 8884
+    "sha256": "60efc4feeddefb1fe0789501f128a7a2bb486cd47578f840f35478d6da3ecb32",
+    "octets": 464552
   }
 }

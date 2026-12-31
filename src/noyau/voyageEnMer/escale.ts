@@ -3,9 +3,9 @@ import { nomDuLieu, placeById, portDuLieu } from '../worldMap';
 import type { MapPlace } from '../worldMap';
 import type { EvenementDePort } from '../pendings/echeances';
 import { engagerLesRecueillis } from '../shipCrew';
-import { entreeDe } from '../../data/schemas/catalogue/catalogue';
-import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
-import { modDeLEvenementDePort, scoreDHumeur } from '../../engine/seaVoyage';
+import { modDeLaJauge } from '../../engine/seaVoyage';
+import { rangeeDeVoyage, TABLES_DE_VOYAGE } from '../../engine/travelTables';
+import { consequenceDeLaRangee, enjeuDuTirage, ouvrirLaConsequence } from '../rangeesDeTable';
 import { conditionCtxDe, faitsDuMouvement, mouvementDeLaBourseDuGroupe } from '../bourseFlow';
 import { jouerFlowEntier } from '../effets/marche';
 import { runFlow } from '../effets/effets';
@@ -43,14 +43,14 @@ export function jouerLEvenementDePort(get: Get, set: Set, { id, placeId, relache
   const lieu = worldMap ? placeById(worldMap, placeId) : undefined;
   const port = lieu && portDuLieu(lieu, conditionCtxDe(get()));
   if (vessel?.escale !== placeId || !port) return;
-  const event = garanti(entreeDe('seaPortEvents', id, catalogue), id, 'événement de port');
-  log(get, set, [entreeDeDonnee({ category: 'seaPortEvents', id: event.id }, { nature: 'prose' })]);
+  const event = garanti(rangeeDeVoyage('escale', id, catalogue), id, 'événement de port');
+  log(get, set, [entreeDeDonnee({ category: 'effectTableRows', id: event.id }, { nature: 'prose' })]);
   if (event.relache && !relache) { log(get, set, [entreeDeSansObjet(dataLabel(event.label), { motif: 'evenementDePortEcarte', cause: 'relacheRefusee' })]); return; }
   // MDG 79 l.168
   if (event.taillePortMax !== undefined && port.taille > event.taillePortMax) { log(get, set, [entreeDeSansObjet(dataLabel(event.label), { motif: 'evenementDePortEcarte', cause: 'portTropGrand', tailleMax: event.taillePortMax })]); return; }
   const cle = event.liaisonEquipage;
-  if (!cle) { if (event.consequence) jouerFlowEntier(runFlow(get, set, event.consequence, event.label)); return; }
-  const { retrait, suite } = scinderLeRetourDesMarins(event.consequence ?? EMPTY_FLOW, cle);
+  if (!cle) return jouerFlowEntier(ouvrirLaConsequence(get, set, event));
+  const { retrait, suite } = scinderLeRetourDesMarins(consequenceDeLaRangee(event, catalogue) ?? EMPTY_FLOW, cle);
   const { crew, recueillisSansSolde } = get().vessel ?? {};
   const avant = { crew, recueillisSansSolde };
   cloturer(get, set, runFlow(get, set, retrait, event.label), [{ verbe: 'ramenerLesMarins', cle, suite, avant, label: event.label }]);
@@ -61,8 +61,8 @@ export function tirageDeLEvenementDePort(get: Get, relache: boolean): BuiltCasca
   const { vessel, catalogue } = get();
   return garanti(tableStep({
     id: EVENEMENT_DE_PORT, kind: EVENEMENT_DE_PORT, worldOwner: true, icon: 'voyage/ancre', label: t('step.seaPortEvent'),
-    table: { tableId: EVENEMENT_DE_PORT, mod: modDeLEvenementDePort(scoreDHumeur(vessel?.jauges, catalogue), catalogue) },
-    stake: stakeRef('voyage', EVENEMENT_DE_PORT, undefined, catalogue), meta: { relache },
+    table: { tableId: TABLES_DE_VOYAGE.escale, mod: modDeLaJauge('escale', vessel?.jauges, catalogue) },
+    stake: enjeuDuTirage(TABLES_DE_VOYAGE.escale, catalogue), meta: { relache },
   }), EVENEMENT_DE_PORT, 'tirage de l’événement de port');
 }
 

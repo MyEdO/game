@@ -1,14 +1,15 @@
 /** Le dessin d'une ville au fil de la marche : l'ébauche de chacun de ses morceaux, le détail de ceux que l'œil approche.
  *  MyEdO/game#7374 */
 import type { BoiteDuPlan } from '../../src/geometry/indexDeBoites';
+import { PORTEES_M } from './portee';
 
 type Point = { x: number; y: number };
 /** Un morceau dessiné, caché tant qu'on ne le montre pas. */
 export interface Dessin { montrer(oui: boolean): void; oublier(): void }
 
-/** Les distances (m) de l'œil à la boîte d'un morceau : sous `detail`, son détail se lit, qui se garde jusqu'à `oubli` ; la
- *  ville s'ouvre au détail de `rue` et à l'ébauche d'`horizon`. */
-export const ABORDS_M = { rue: 45, detail: 75, oubli: 110, horizon: 400 };
+/** Les distances (m) de l'œil à la boîte d'un morceau : sous `detail`, son détail se lit, juste avant que rien n'en paraisse
+ *  (`PORTEES_M.pres`), qui se garde jusqu'à `oubli` ; la ville s'ouvre au détail de `rue` et à l'ébauche d'`horizon`. */
+export const ABORDS_M = { rue: 45, detail: PORTEES_M.pres + 5, oubli: PORTEES_M.pres + 20, horizon: 400 };
 /** Ce que l'ébauche d'un morceau passe devant le détail d'un autre : elle coûte peu et bouche un vide. */
 const HATE_DE_L_EBAUCHE = 8;
 
@@ -23,11 +24,11 @@ export function dessinerAutour(depart: Point, { boites, travaux, ebaucher, detai
   /** Un morceau vient de paraître, ou de changer de dessin. */
   changer: () => void;
 }) {
-  const morceaux = boites.map((boite) => ({ boite, occupe: false, ebauche: undefined as Dessin | undefined, detail: undefined as Dessin | undefined }));
+  const morceaux = boites.map((boite) => ({ boite, occupe: false, sansDetail: false, ebauche: undefined as Dessin | undefined, detail: undefined as Dessin | undefined }));
   type Morceau = (typeof morceaux)[number];
   let oeil = depart, enCours = 0, arrete = false, auPlus = 0;
   const loin = (m: Morceau) => ecart(m.boite, oeil);
-  const manquants = () => morceaux.filter((m) => (!m.ebauche && loin(m) <= ABORDS_M.horizon) || (!m.detail && loin(m) <= ABORDS_M.rue)).length;
+  const manquants = () => morceaux.filter((m) => (!m.ebauche && loin(m) <= ABORDS_M.horizon) || (!m.detail && !m.sansDetail && loin(m) <= ABORDS_M.rue)).length;
   let attente: { avancer: (part: number) => void; finir: () => void; refuser: (raison: unknown) => void } | undefined;
 
   function verifier() {
@@ -78,8 +79,10 @@ export function dessinerAutour(depart: Point, { boites, travaux, ebaucher, detai
         // le morceau reste occupé : sa panne ne se rejoue pas
         enCours--;
         if (arrete) return;
-        if (attente) attente.refuser(raison);
+        if (attente && !m.ebauche) attente.refuser(raison);
         else console.warn('Un quartier reste en ébauche.', raison);
+        m.sansDetail = true;
+        verifier();
         lancer();
       });
     }

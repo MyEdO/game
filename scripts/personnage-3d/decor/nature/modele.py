@@ -39,7 +39,7 @@ def semis(m, anneaux, rangs, nombre, S, taille, a, mat):
 
 def terrier(D, G, pieces, a):
     """Un terrier d'après `TERRIER` : butte bosselée semée de mottes, tas de déblais à son pied, porche voûté à
-    lèvre arrondie, sa gueule creusée jusqu'à une plaque d'ombre."""
+    lèvre arrondie, sa gueule creusée."""
     T, terre = D["TERRIER"], pieces["terre"]
     talus = G.primitives[T["talus"]]
     sol, _, u, w, _ = bouts(talus)
@@ -72,8 +72,7 @@ def terrier(D, G, pieces, a):
     cintres += [cintre(arriere + FRONT * (long * t) + seuil, baie / 2 * part, jour * part) for t, part in T["gueule"]]
     coque(terre, cintres, "terre")
     fond = arriere + FRONT * (long * T["gueule"][-1][0]) + seuil
-    decoupee(pieces["ombre"], cintre(fond, baie / 2, jour), FRONT, (-epais / 2, epais / 2), epais * T["arete"],
-             "ombre")
+    decoupee(terre, cintre(fond, baie / 2, jour), FRONT, (-epais / 2, epais / 2), epais * T["arete"], "terre")
 
 
 def cocon(D, G, pieces, a):

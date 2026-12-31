@@ -62,7 +62,7 @@ import {
   type JetDeTest,
   type OpposedResult,
   auDRRequis,
-  type OrigineDuJet,
+  origineDuTest,
   palierDuJet,
   seuilDeReussite,
   seuilModule,
@@ -73,6 +73,7 @@ import {
   cibleBrute,
   cibleMesuree,
   type CibleMesuree,
+  type OrigineDuJet,
   verdictNaturel,
   type CadreDuTest,
   type VerdictDuJet,
@@ -124,6 +125,7 @@ import {
   type FaitDeDesignation,
   type FaitDeJauge,
   type FaitDeNiveauDeCarriere,
+  type FaitDuPret,
   type IssueDeMaladie,
   type IssueDObjet,
   type QualitesApprises,
@@ -369,6 +371,19 @@ export interface DetailDeGages {
 }
 
 /**
+ * Le détail d'une conséquence de genre `pret`. ADE3 07 l.13-29
+ */
+export interface DetailDePret {
+  /** Le geste du prêt : l'emprunt, le remboursement, l'intérêt payé, manqué, ou majoré. */
+  geste: FaitDuPret['geste'];
+  creancier: string;
+  /** Ce qui reste dû, après un remboursement. */
+  reste?: number;
+  /** Les intérêts impayés, après un intérêt manqué. */
+  impayes?: number;
+}
+
+/**
  * Le détail d'une conséquence de genre `logement`.
  */
 export interface DetailDeLogement {
@@ -611,6 +626,8 @@ export type DetailDeConsequence =
   | DetailDePossession
   /** Genre `gages`. */
   | DetailDeGages
+  /** Genre `pret`. */
+  | DetailDePret
   /** Genre `logement`. */
   | DetailDeLogement
   /** Genre `ouvrage`. CRB 048 l.163-169 ; LDB 23 l.74 */
@@ -873,7 +890,7 @@ function ligne(qui: string | null | undefined, test: string, r: JetLu, annonce: 
       ...(r.sansDe ? { sansDe: true } : {}),
       ...(critique ? { critique: true } : {}),
     } : null,
-    ...(r && masque === 'roll' ? { masque: true, ...(reference ? { jete: { porteur: qui ?? null, reference, issue: { roll: r.roll, cible: seuilDuDe, dr: r.sl ?? 0, reussi }, ...(forcee ? { forcee: true as const } : {}) } } : {}) } : {}),
+    ...(r && masque === 'roll' ? { masque: true, ...(reference ? { jete: { porteur: qui ?? null, reference, issue: { roll: r.roll, cible: seuilDuDe, dr: r.sl ?? 0, reussi }, ...origineDuTest(r) } } : {}) } : {}),
     ...(!masque && composition ? { composition } : {}),
     ...(!masque && seuil ? { seuil } : {}),
     ...(!masque && mods?.length ? { mods } : {}),

@@ -39,6 +39,7 @@ import type {
 } from './monde/zones';
 import type { InterludeState, BankDeposit } from './interlude/etat';
 import type { Favor } from '../engine/favor';
+import { DEFAULT_VOYAGE_ORDERS } from './voyageCadence';
 import type { VieDeChef } from '../engine/vieDeChef';
 import type { MassBattleState } from './massBattleFlow';
 import type { SceneMutation } from './monde/sceneInstance';
@@ -1384,6 +1385,8 @@ export interface EtatDeJeu {
   enSceneDepuis: number | null;
   /** Voyage en cours/interrompu (progression km — « Reprendre le voyage » après une embuscade). */
   travelPlan: import('./travelFlow').TravelPlan | null;
+  /** La cadence choisie en dernier (`fixerLaCadence`), que prend chaque départ qui n'en nomme pas une. MyEdO/game#4173 */
+  cadenceDeVoyage: import('./voyageCadence').VoyageCadence;
   /** Récapitulatif du dernier segment de voyage (audit M4) — modale à l'arrivée/interruption. */
   travelRecap: import('./travelFlow').TravelRecap | null;
   /** Dernier jour (index d'horloge) traité par l'entretien quotidien (rations/faim) — anti-double-comptage. */
@@ -1483,6 +1486,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     candidats: [],
     cadreDeLaCarte: null,
     lieuOuvert: false,
+    cadenceDeVoyage: DEFAULT_VOYAGE_ORDERS.cadence,
     enSceneDepuis: null,
     travelPlan: null,
     travelRecap: null,

@@ -1,0 +1,13 @@
+{
+  "model": "decor--vaisselier-nain.glb",
+  "model_sha256": "b700428041b217f8447d2b80e3ee54c3861dd9a301747ee5d1b46bd560c16fd4",
+  "importe_le": "2026-12-31",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

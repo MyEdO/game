@@ -17,6 +17,7 @@ import { seBattent } from './hostilites';
 import { chefDeBande } from './lieutenants';
 import type { CascadeStep } from './pendings/cascade';
 import { placeAssiegee } from './placeAssiegee';
+import { previsionDuTour } from './prevision';
 import { choiceStep } from './rollSeam';
 import { estTenueParUnSiege, siegeDeLaCompagnie, worldSeat } from './sieges';
 import type { BuiltCascadeStep } from './stepBrand';
@@ -129,7 +130,7 @@ export function etapesDuCroisement(s: Jeu, x: Croisement, allies?: readonly IdDe
       id: `croisement-${x.lieu}-${c.id}${allies ? '-rupture' : ''}`, kind: 'croisement', actorId: membresDebout(s, c.id)[0].id,
       label: t(allies ? 'step.croisement.rupture' : 'step.croisement', { bande: nom(c), autres: listeEt(hostilesDe(x, c).map(nom)), lieu }),
       options: [
-        { key: 'attaquer', label: t('opt.croisement.attaquer'), detail: t('opt.croisement.attaquer.detail') },
+        { key: 'attaquer', label: t('opt.croisement.attaquer'), detail: `${t('opt.croisement.attaquer.detail')} ${previsionDuTour(s, { lieu: { lieu: x.lieu } }, [c], hostilesDe(x, c))}` },
         { key: 'laisserPasser', label: t('opt.croisement.laisserPasser'), detail: t(aFouiller(s, x.lieu) && !allies ? 'opt.croisement.laisserPasser.fouille' : 'opt.croisement.laisserPasser.detail') },
         ...alliablesDe(x, c).map((d) => ({ key: `${ALLIANCE}${d.id}`, label: t('opt.croisement.allier', { bande: nom(d) }), detail: t('opt.croisement.allier.detail') })),
       ],

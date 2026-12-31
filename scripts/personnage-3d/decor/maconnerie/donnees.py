@@ -1,12 +1,12 @@
 """Données de la maçonnerie (#4335) : un GLB par décor `puits`, `fontaine`, `abreuvoir`, `autel`, `sarcophage`,
-`tombe`, `colonne-brisee`, `colonne`, `arcade`, `portail-de-tombeau`, `calvaire`, `borne-milliaire`, `auge` et
+`tombe`, `colonne-brisee`, `colonne`, `arcade`, `portail-de-tombeau`, `calvaire`, `borne-milliaire` et
 `chevalement-de-mine` de `src/data/props.json`, bâti dans l'enveloppe convexe des primitives de sa recette
 (`gabarit.py`). Aucune illustration au corpus : proportions d'adaptation, chacune en fraction de la primitive qui la
 porte (son rang dans la recette), dans le repère de `gabarit.py` (x à l'est, le front de la recette vers -y, z vers le
 haut) ; un azimut est un angle en degrés dans le plan du sol, de +x vers +y.
 
 - `puits` : un mur rond de trois assises de pierres taillées aux joints croisés sur leur blocage, sous une margelle en
-  saillie ; la bouche d'ombre en contrebas ; les deux poteaux de la recette, à chanfreins arrêtés, posés sur la
+  saillie ; l'eau en contrebas ; les deux poteaux de la recette, à chanfreins arrêtés, posés sur la
   margelle ; à chaque pignon un entrait, deux liens, un poinçon et deux chevrons, sous un faîtage ; chaque versant, sa
   volige et ses rangs d'ardoises à recouvrement ; le treuil de la recette, son tambour, les spires de la corde, sa
   manivelle de fer ; le seau cerclé à son anse, pendu à la corde.
@@ -36,8 +36,6 @@ haut) ; un azimut est un angle en degrés dans le plan du sol, de +x vers +y.
 - `calvaire` : deux degrés en talus ; une croix latine, son fût et sa traverse à chanfreins arrêtés.
 - `borne-milliaire` : une borne dressée à tête cintrée, un cartouche en relief sur sa face ; un tertre de terre à son
   pied.
-- `auge` : une auge de pierre d'un seul bloc : un corps en retrait, à pied en talus, sous une margelle aux arêtes
-  abattues qui fait le tour de la cuve ; son fond à nu.
 - `chevalement-de-mine` : le mur rond du puits et sa bouche d'ombre ; les quatre poteaux, les entraits et l'entretoise
   de la recette, à chanfreins arrêtés ; un lien de chaque poteau à son entrait ; la molette de la recette, une roue à
   rais ferrée, son essieu entre deux paliers que portent deux solives ; sa corde à deux brins, l'un qui descend dans la
@@ -61,7 +59,7 @@ EAU = {"eau": ("accent", "eau-dormante")}
 MARBRE = {"marbre": ("corps", "albatre")}
 MATERIAUX = {
     "puits": {**PIERRE, **BOIS, "ardoise": ("corps", "prop-ardoise"), "fer": ("metal", "fer-noirci"),
-              "corde": ("accent", "corde"), "ombre": ("accent", "ombre")},
+              "corde": ("accent", "corde"), "eau": ("vitre", "eau-dormante")},
     "fontaine": {**PIERRE, **EAU},
     "abreuvoir": {**BOIS, **EAU},
     "autel": {**PIERRE, **MARBRE, "cire": ("corps", "cire"), "sang": ("accent", "sang-repandu"),
@@ -74,14 +72,13 @@ MATERIAUX = {
     "portail-de-tombeau": PIERRE,
     "calvaire": PIERRE,
     "borne-milliaire": {**PIERRE, "terre": ("corps", "terre-battue")},
-    "auge": PIERRE,
     "chevalement-de-mine": {**PIERRE, **BOIS, "fer": ("metal", "fer-noirci"), "corde": ("accent", "corde"),
                             "ombre": ("accent", "ombre")},
 }
 
-BUDGET_TRIANGLES = {"puits": 5200, "fontaine": 3600, "abreuvoir": 1500, "autel": 2800, "sarcophage": 1700, "tombe": 700,
+BUDGET_TRIANGLES = {"puits": 5200, "fontaine": 3600, "abreuvoir": 1500, "autel": 2800, "sarcophage": 1700, "tombe": 1300,
                     "colonne-brisee": 2200, "colonne": 2100, "arcade": 5600, "portail-de-tombeau": 2300, "calvaire": 400,
-                    "borne-milliaire": 500, "auge": 300, "chevalement-de-mine": 4500}
+                    "borne-milliaire": 700, "chevalement-de-mine": 4500}
 
 ANGLE_LISSE = {"pierre": 30, "marbre": 35, "bois": 40, "ardoise": 30, "fer": 40, "corde": 50, "ombre": 30, "eau": 30,
                "sang": 40, "cire": 35, "meche": 40, "terre": 60}
@@ -122,7 +119,7 @@ PUITS = {
                     (0.54, 0.80, 0.975, 0.80, 6, 0.5), (0.80, 1.0, 0.998, 0.765, 7, 1.7)),
         "ecart": 0.16, "blocage": (0.0, 0.97, 0.955, 0.82)},
     # Bouche d'ombre : dessous et dessus (fractions de la hauteur du mur), rayon (fraction du sien).
-    "bouche": (0.50, 0.56, 0.84),
+    "bouche": (0.02, 0.24, 0.84),
     # Poteau : demi-côté (fraction du sien), part de sa hauteur enfoncée dans la margelle.
     "poteau": {"cote": 0.92, "ancrage": 0.015},
     # Charpente, en fractions du côté d'un poteau sauf mention : `entrait` : demi-portée (fraction de la profondeur (yM)
@@ -192,7 +189,7 @@ ABREUVOIR = {
     # la hauteur de l'auge), demi-épaisseur ; `prise` : ce dont les bouts et l'eau entrent dans les bords (fraction de
     # l'épaisseur d'une planche).
     "planche": 0.05, "tasseau": (0.035, 0.055), "parement": 0.985, "bords": (2, 0.10, 0.012), "bout": 1.6,
-    "chevilles": (0.014, (0.5,)), "eau": (0.86, 0.02), "prise": 0.25,
+    "chevilles": (0.014, (0.5,)), "eau": (0.66, 0.02), "prise": 0.25,
 }
 
 # Autel : rangs du massif, de la table, des cierges et du sang dans la recette.
@@ -267,8 +264,9 @@ TOMBE = {
     "largeur": 0.97, "corps": 0.78, "arete": 0.08, "cartouche": (0.78, 0.16, 0.92),
     # Tertre : côtés, exposant de son ovale, jeu de son bord, ses anneaux (part de la hauteur, part des demi-côtés),
     # son sommet (part de la hauteur).
-    "tertre_forme": {"cotes": 14, "exposant": 2.8, "jeu": 0.07,
-                     "anneaux": ((0.0, 0.98), (0.30, 0.94), (0.62, 0.76), (0.84, 0.48), (0.95, 0.20)), "sommet": 0.99},
+    "tertre_forme": {"cotes": 36, "exposant": 2.4, "jeu": 0.05,
+                     "anneaux": ((0.0, 0.98), (0.22, 0.95), (0.45, 0.88), (0.66, 0.76), (0.82, 0.60), (0.93, 0.40), (0.99, 0.18)),
+                     "sommet": 1.0},
 }
 
 # Colonne brisée : rangs du socle, de la base, du fût, de sa cassure, du tambour tombé et de l'éclat dans la recette.
@@ -345,16 +343,8 @@ BORNE = {
     # épaisseur, depuis le dos ; `arete` : chanfrein (fraction de son épaisseur) ; `cartouche` : part du contour qu'il
     # garde, parts de l'épaisseur, depuis le dos, où commencent son dos et où s'arrête sa face.
     "largeur": 0.97, "arc": 8, "corps_garde": 0.88, "arete": 0.07, "cartouche": (0.66, 0.30, 0.985),
-    "tertre_forme": {"cotes": 12, "exposant": 2.0, "jeu": 0.12, "anneaux": ((0.0, 0.98), (0.55, 0.86), (0.90, 0.55)),
+    "tertre_forme": {"cotes": 28, "exposant": 2.0, "jeu": 0.06, "anneaux": ((0.0, 0.98), (0.40, 0.92), (0.72, 0.78), (0.92, 0.55)),
                      "sommet": 1.0},
-}
-
-# Auge : rangs de la cuve et de ses quatre bords (les deux longs, puis les deux bouts) dans la recette.
-AUGE = {
-    "cuve": 0, "bords": (1, 2, 3, 4),
-    # `corps` : son profil (`modele.dalle`) ; `prise` : ce dont la margelle descend sur le corps (fraction de la
-    # hauteur de la cuve) ; `arete` : chanfrein de la margelle (fraction de l'épaisseur d'un bord).
-    "corps": ((0.0, 0.14, 0.04), (0.30, 0.05, 0.05), (1.0, 0.05, 0.05)), "prise": 0.14, "arete": 0.16,
 }
 
 # Chevalement de mine : rangs du mur, des poteaux, des entraits (celui du fond, celui de devant), de la molette, de la

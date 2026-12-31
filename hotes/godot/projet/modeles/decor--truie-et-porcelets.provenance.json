@@ -1,0 +1,13 @@
+{
+  "model": "decor--truie-et-porcelets.glb",
+  "model_sha256": "15578663ea18a4348f8a45199dae000f96609eca9cfea8a8712d26f2c4bb00f9",
+  "importe_le": "2026-12-31",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

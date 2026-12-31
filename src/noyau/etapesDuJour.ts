@@ -20,10 +20,10 @@ import {
   etapeDeLEpreuve,
   dispenseParLePleinAir,
   epreuvesDeFaimDeLEtape,
-  suffixeDEtape,
   campDu,
   campeAuSoir,
 } from './travelPostes';
+import { suffixeDEtape } from './etapesDuTrajet';
 import { ouvrirLeCamp } from './campDuTrajet';
 import { lireEnTable } from './cascade';
 import { coutureStep, tableStep, tableStepDone, type TableSpec, pousseSi } from './rollSeam';
@@ -206,7 +206,7 @@ export const TABLES = {
       for (const h of effectif) quitterLAbriDeLEtape(h);
       if (etapeResumee(worldMap, plan.routeId, catalogue)) entamerLesVivresAssures(effectif, applique, catalogue);
       ecrireLEtatDEtape(set, voyageurs, (e) => ({ ...e, stage: { ...stage, close: true } }));
-      set(touchActors(get()));
+      set(touchActors(get(), effectif.map((h) => h.id)));
       return { applique, insert: [
         ...bande,
         ...epreuvesDeFaimDeLEtape(get, voyageurs),

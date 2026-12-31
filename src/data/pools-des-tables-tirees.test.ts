@@ -6,18 +6,16 @@ import structureCriticalsJson from './structure-criticals.json';
 import artilleryMisfireJson from './artillery-misfire.json';
 import crewTestTypesJson from './crew-test-types.json';
 import critiquesDeCoqueJson from './critiques-de-coque.json';
-import seaEventsJson from './sea-events.json';
 import { DATASET_DE_LA_CATEGORIE } from './schemas/_cles-de-dataset.generated';
 import { suivreLeChemin } from './schemas/grammaire/cle-d-espace';
 import { file as fichierDesCritiques } from './schemas/defs/combat/criticals';
 import { file as fichierDesCritiquesDeStructure } from './schemas/defs/combat/structure-criticals';
 import { file as fichierDesIncidentsDeSalve } from './schemas/defs/combat/artillery-misfire';
 import { file as fichierDesTestsDEquipage } from './schemas/defs/mer/crew-test-types';
-import { file as fichierDesEvenementsDeMer } from './schemas/defs/mer/sea-events';
 
 // POOLS DES TABLES TIRÉES (#3923) — chaque catégorie Codex des fichiers de tables tirées (Blessures
 // critiques, Critiques de structure, Incidents de Salve, Tests
-// d'équipage) et les deux tables d'événements de `sea-events.json` admet par la porte dynamique (b) de `entryCategoryOf` (`src/data/index.ts`) EXACTEMENT les
+// d'équipage) admet par la porte dynamique (b) de `entryCategoryOf` (`src/data/index.ts`) EXACTEMENT les
 // ids de ses rangées, mesuré sur le chemin réel (`resolveStake` d'un `kind` sans catégorie déclarée).
 
 /** `kind` de la porte (b) : sans `entryCategory` déclarée, la catégorie vient de la clé. */
@@ -33,7 +31,6 @@ const JSON_BRUT: Record<string, unknown> = {
   [fichierDesCritiquesDeStructure]: structureCriticalsJson,
   [fichierDesIncidentsDeSalve]: artilleryMisfireJson,
   [fichierDesTestsDEquipage]: crewTestTypesJson,
-  [fichierDesEvenementsDeMer]: seaEventsJson,
 };
 
 const rangeesDeLaCategorie = (category: string): { id: string }[] => {
@@ -43,13 +40,7 @@ const rangeesDeLaCategorie = (category: string): { id: string }[] => {
   return critiqueEntries(doc);
 };
 
-/** `sea-events.json` : seules ses tables d'événements sont des pools (`seaFastVoyage` n'en est pas). */
-const CATEGORIES = Object.keys(DATASET_DE_LA_CATEGORIE).filter((c) => {
-  const { fichier } = DATASET_DE_LA_CATEGORIE[c];
-  return fichier === fichierDesEvenementsDeMer
-    ? c === 'seaBoardEvents' || c === 'seaPortEvents'
-    : [fichierDesCritiques, ...Object.keys(JSON_BRUT)].includes(fichier);
-});
+const CATEGORIES = Object.keys(DATASET_DE_LA_CATEGORIE).filter((c) => [fichierDesCritiques, ...Object.keys(JSON_BRUT)].includes(DATASET_DE_LA_CATEGORIE[c].fichier));
 
 afterEach(() => resetData());
 

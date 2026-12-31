@@ -3571,7 +3571,7 @@
                 "ops": [
                   {
                     "op": "light",
-                    "radiusM": 10,
+                    "radiusM": 2,
                     "feu": true,
                     "tone": {
                       "id": "chandelle"
@@ -3870,7 +3870,7 @@
                   "ops": [
                     {
                       "op": "light",
-                      "radiusM": 15,
+                      "radiusM": 10,
                       "tone": {
                         "id": "magique"
                       }
@@ -3896,7 +3896,7 @@
                     "ops": [
                       {
                         "op": "light",
-                        "radiusM": 20,
+                        "radiusM": 10,
                         "tone": {
                           "id": "magique"
                         }
@@ -3912,7 +3912,7 @@
                     "ops": [
                       {
                         "op": "light",
-                        "radiusM": 15,
+                        "radiusM": 10,
                         "tone": {
                           "id": "magique"
                         }
@@ -3939,7 +3939,7 @@
                     "ops": [
                       {
                         "op": "light",
-                        "radiusM": 10,
+                        "radiusM": 2,
                         "tone": {
                           "id": "chandelle"
                         }
@@ -3955,7 +3955,7 @@
                     "ops": [
                       {
                         "op": "light",
-                        "radiusM": 15,
+                        "radiusM": 10,
                         "tone": {
                           "id": "magique"
                         }
@@ -18610,7 +18610,22 @@
     },
     "target": {
       "kind": "count",
-      "n": 1
+      "n": 1,
+      "affects": {
+        "kind": "any",
+        "of": [
+          {
+            "kind": "relation",
+            "who": "target",
+            "is": "soi"
+          },
+          {
+            "kind": "relation",
+            "who": "target",
+            "is": "allie"
+          }
+        ]
+      }
     },
     "duration": {
       "kind": "untilDawn"
@@ -40647,7 +40662,22 @@
     },
     "target": {
       "kind": "count",
-      "n": 1
+      "n": 1,
+      "affects": {
+        "kind": "any",
+        "of": [
+          {
+            "kind": "relation",
+            "who": "target",
+            "is": "soi"
+          },
+          {
+            "kind": "relation",
+            "who": "target",
+            "is": "allie"
+          }
+        ]
+      }
     },
     "duration": {
       "kind": "rounds",
@@ -46402,7 +46432,12 @@
     },
     "target": {
       "kind": "count",
-      "n": 1
+      "n": 1,
+      "affects": {
+        "kind": "relation",
+        "who": "target",
+        "is": "soi"
+      }
     },
     "duration": {
       "kind": "clock",
@@ -67600,7 +67635,12 @@
     },
     "target": {
       "kind": "count",
-      "n": 1
+      "n": 1,
+      "affects": {
+        "kind": "relation",
+        "who": "target",
+        "is": "soi"
+      }
     },
     "duration": {
       "kind": "clock",
@@ -69808,7 +69848,7 @@
     "famille": "arcane",
     "ecole": "Magie des Arcanes",
     "subType": "Arcanes skaven",
-    "cn": 4,
+    "cn": 6,
     "range": {
       "kind": "self"
     },
@@ -69817,7 +69857,9 @@
     },
     "duration": {
       "kind": "rounds",
-      "value": 5
+      "value": {
+        "bonusOf": "force-mentale"
+      }
     },
     "desc": "Le visage du sorcier se tord et prend l’aspect du Rat Cornu en personne. Le sorcier gagne les Traits suivants : Belligérant, Peur 1, Haine. Pour chaque +2 DR au-dessus de +0 le Trait Peur augmente de +1. À la fin du sort, le sorcier effectue un Test de Résistance (+0) VS 1 État « Fatigue ».",
     "effects": {
@@ -69889,7 +69931,8 @@
     },
     "source": {
       "book": "guide-frenchy",
-      "page": 418
+      "page": 418,
+      "note": "NI et Durée : The Enemy Within - Developer Diary #18, l.71 ; le guide les imprime bâton et Bonus du lanceur compris"
     },
     "titreVO": "Aspect of the Horned Rat"
   },
@@ -78360,17 +78403,24 @@
     "label": "Algues Cruelles",
     "famille": "arcane",
     "ecole": "Magie des Arcanes",
-    "subType": null,
-    "cn": 5,
+    "subType": "Sorcellerie",
+    "domain": {
+      "id": "sorcellerie"
+    },
+    "cn": 6,
     "range": {
       "kind": "distance",
-      "value": 90,
+      "value": {
+        "charOf": "force-mentale"
+      },
       "unite": "m"
     },
     "target": {
       "kind": "area",
       "span": "diameter",
-      "metres": 9
+      "metres": {
+        "bonusOf": "force-mentale"
+      }
     },
     "duration": {
       "kind": "special",
@@ -78457,7 +78507,8 @@
     },
     "source": {
       "book": "guide-frenchy",
-      "page": 503
+      "page": 503,
+      "note": "NI et Domaine : The Enemy Within - Developer Diary #10, l.162 ; le guide imprime le NI bâton compris"
     },
     "titreVO": "Tangleweed"
   },
@@ -78467,8 +78518,11 @@
     "label": "Vague Scélérate",
     "famille": "arcane",
     "ecole": "Magie des Arcanes",
-    "subType": null,
-    "cn": 11,
+    "subType": "Sorcellerie",
+    "domain": {
+      "id": "sorcellerie"
+    },
+    "cn": 12,
     "range": {
       "kind": "distance",
       "value": {
@@ -78484,7 +78538,9 @@
     "target": {
       "kind": "area",
       "span": "diameter",
-      "metres": 9,
+      "metres": {
+        "bonusOf": "force-mentale"
+      },
       "enChemin": {
         "kind": "sequence",
         "etapes": [
@@ -78611,7 +78667,8 @@
     },
     "source": {
       "book": "guide-frenchy",
-      "page": 503
+      "page": 503,
+      "note": "NI et Domaine : The Enemy Within - Developer Diary #10, l.88 ; le guide imprime le NI bâton compris"
     },
     "titreVO": "Angry Wave",
     "conditionDeLancement": {
@@ -82522,7 +82579,57 @@
     "domain": {
       "id": "feu"
     },
-    "famille": "arcane"
+    "famille": "arcane",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 316,
+          "note": "CRB 100 l.48"
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "light",
+                    "radiusM": 2,
+                    "feu": true,
+                    "tone": {
+                      "id": "chandelle"
+                    }
+                  },
+                  {
+                    "op": "gesteOffert",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "feuDuDecor",
+                            "geste": "allumer"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "invitation-de-vanhel-a-la-danse-macabre",
@@ -87171,6 +87278,9 @@
         }
       ]
     },
+    "onlyGroups": [
+      "elfe"
+    ],
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -87361,6 +87471,9 @@
         }
       ]
     },
+    "onlyGroups": [
+      "elfe"
+    ],
     "effects": {
       "kind": "si",
       "condition": {
@@ -91296,7 +91409,22 @@
     },
     "target": {
       "kind": "count",
-      "n": 1
+      "n": 1,
+      "affects": {
+        "kind": "any",
+        "of": [
+          {
+            "kind": "relation",
+            "who": "target",
+            "is": "soi"
+          },
+          {
+            "kind": "relation",
+            "who": "target",
+            "is": "allie"
+          }
+        ]
+      }
     },
     "duration": {
       "kind": "special",
@@ -96527,7 +96655,12 @@
     },
     "target": {
       "kind": "count",
-      "n": 1
+      "n": 1,
+      "affects": {
+        "kind": "relation",
+        "who": "target",
+        "is": "soi"
+      }
     },
     "duration": {
       "kind": "rounds",
@@ -104050,7 +104183,67 @@
       "book": "guide-des-hauts-elfes",
       "page": 110,
       "note": "HEPG 47 l.87"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 316,
+          "note": "CRB 100 l.48"
+        },
+        "effects": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "light",
+                "radiusM": 2,
+                "tone": {
+                  "id": "chandelle"
+                }
+              },
+              {
+                "op": "gesteOffert",
+                "sansEcheance": true,
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "zone",
+                        "shape": "disc",
+                        "radiusM": 1,
+                        "durationRounds": {
+                          "times": {
+                            "of": {
+                              "bonusOf": "force-mentale"
+                            },
+                            "facteur": 60
+                          }
+                        },
+                        "lumiere": {
+                          "radiusM": 2,
+                          "tone": {
+                            "id": "chandelle"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
   },
   {
     "id": "illumination-de-hoeth",
@@ -112454,5 +112647,388 @@
     "missile": true,
     "damage": 4,
     "maison": "Le livre lance « Carreau » (LDB 47) : ce Sort en garde le NI, la portée et les Dégâts, et y ajoute l’effroi du sceptre. Il ne s’apprend pas."
+  },
+  {
+    "id": "sanctuaire",
+    "type": "spells",
+    "label": "Sanctuaire",
+    "famille": "invocation",
+    "ecole": "Invocation",
+    "subType": "Sigmar",
+    "cn": null,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "area",
+      "span": "radius",
+      "metres": {
+        "charOf": "sociabilite"
+      },
+      "maison": "Le Miracle est centré sur qui l’invoque : sa Portée, (Sociabilité) mètres, est le rayon de sa Zone d’Effet (MSR 54 l.179)."
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "sociabilite"
+      }
+    },
+    "descRef": {
+      "book": "mort-sur-le-reik",
+      "ch": "54",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouveau-miracle-de-sigmar-sanctuaire",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "a00f08609f4083af"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "zone",
+                "shape": "disc",
+                "who": {
+                  "kind": "not",
+                  "of": {
+                    "kind": "any",
+                    "of": [
+                      {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "group",
+                        "ref": {
+                          "id": "mort-vivant"
+                        }
+                      },
+                      {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "group",
+                        "ref": {
+                          "id": "demon"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "passive": [
+                  {
+                    "op": "testMod",
+                    "amount": 20,
+                    "contexte": "psych",
+                    "psychTypes": [
+                      "peur",
+                      "terreur"
+                    ]
+                  },
+                  {
+                    "op": "inattaquable",
+                    "groupes": [
+                      "mort-vivant",
+                      "demon"
+                    ]
+                  }
+                ]
+              },
+              {
+                "op": "zone",
+                "shape": "disc",
+                "who": {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "group",
+                      "ref": {
+                        "id": "mort-vivant"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "group",
+                      "ref": {
+                        "id": "demon"
+                      }
+                    }
+                  ]
+                },
+                "barriere": {},
+                "passive": [
+                  {
+                    "op": "tourImpose",
+                    "geste": "fuir"
+                  }
+                ]
+              },
+              {
+                "op": "restriction",
+                "gating": {
+                  "action": "none",
+                  "movement": "none"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik",
+      "page": 78,
+      "note": "MSR 54 l.177"
+    }
+  },
+  {
+    "id": "crue-mortelle",
+    "type": "spells",
+    "label": "Crue Mortelle",
+    "famille": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Sorcellerie",
+    "domain": {
+      "id": "sorcellerie"
+    },
+    "cn": 14,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unite": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "clock",
+      "value": 1,
+      "unite": "hours"
+    },
+    "desc": "Pour lancer ce sort, le mage doit noyer une personne volontairement. Une fois le sort lancé, le niveau des eaux monte ou descend, au choix du mage, dans un rayon de 1 kilomètre. Le niveau d’eau change de 30 centimètres par DR du Test de Langue (Magick). En fonction de la topographie, la vague peut emporter des personnes, détruire des ponts de bois, endommager des moulins, détruire des récoltes…",
+    "effects": {
+      "kind": "choix",
+      "invite": "Que font les eaux ?",
+      "options": [
+        {
+          "id": "monter",
+          "label": "Elles montent",
+          "flow": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "kill"
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": ">=",
+                  "value": 4
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "zone",
+                        "shape": "disc",
+                        "radiusM": 1000,
+                        "sol": {
+                          "terrain": {
+                            "id": "eau"
+                          },
+                          "sur": {
+                            "id": "eau-peu-profonde"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "champs",
+          "label": "Elles montent sur les champs",
+          "flow": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "kill"
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": ">=",
+                  "value": 4
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "zone",
+                        "shape": "disc",
+                        "radiusM": 1000,
+                        "sol": {
+                          "terrain": {
+                            "id": "eau"
+                          },
+                          "sur": {
+                            "id": "eau-peu-profonde"
+                          }
+                        }
+                      },
+                      {
+                        "op": "poserLEtatDuLieu",
+                        "etatDuLieu": "pourrie",
+                        "duration": {
+                          "n": 0,
+                          "unite": "saisons"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "descendre",
+          "label": "Elles descendent",
+          "flow": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "kill"
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": ">=",
+                  "value": 4
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "zone",
+                        "shape": "disc",
+                        "radiusM": 1000,
+                        "sol": {
+                          "terrain": {
+                            "id": "eau-peu-profonde"
+                          },
+                          "sur": {
+                            "id": "eau"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-frenchy",
+      "page": 503,
+      "note": "NI et Domaine : The Enemy Within - Developer Diary #10, l.168 ; le guide imprime le NI bâton compris"
+    },
+    "titreVO": "Swell River",
+    "conditionDeLancement": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "terrain",
+          "who": "target",
+          "est": [
+            "eau",
+            "eau-peu-profonde"
+          ]
+        },
+        {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "compare",
+              "subject": {
+                "who": "target",
+                "etat": "inconscient"
+              },
+              "op": ">=",
+              "value": 1
+            },
+            {
+              "kind": "compare",
+              "subject": {
+                "who": "target",
+                "etat": "empetre"
+              },
+              "op": ">=",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    "maison": "Valeur maison : le noyé est tenu dans l’eau, Inconscient ou Empêtré. À 4 DR, soit plus d’un mètre, une eau où l’on a pied devient profonde, ou l’inverse ; en deçà, la scène ne change pas. Ce que la vague emporte d’autre « peut » l’être « en fonction de la topographie » (HCVM p. 503) : l’auteur de la scène le pose."
   }
 ]

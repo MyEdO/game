@@ -8,8 +8,8 @@ from gestes import P
 TOUR = 2 * math.pi
 
 
-def drapee(g, mat, x, f, z, h, plis=9, bras=True, k=1.):
-    """Une femme voilée et drapée, haute de `h`, une colombe au creux des mains ; son visage vers le front, penché."""
+def drapee(g, mat, x, f, z, h, plis=9, bras=True, k=1., colombe=True):
+    """Une femme voilée et drapée, haute de `h`, les mains jointes, vides ou au creux d'une `colombe` ; son visage vers le front, penché."""
     n = 54; anneaux = []
     corps = [(0, .165, .15, .16, 0), (.02, .17, .155, .17, 0), (.12, .148, .132, .15, .002), (.3, .125, .112, .12, .004), (.45, .118, .104, .1, .006), (.56, .112, .094, .07, .006), (.63, .098, .08, .05, .004), (.7, .112, .082, .045, .004), (.77, .124, .08, .04, .002), (.82, .108, .07, .03, 0), (.845, .06, .054, .02, 0), (.86, .038, .038, 0, .004)]
     for v, rx, rf, creux, df in corps:
@@ -46,7 +46,7 @@ def drapee(g, mat, x, f, z, h, plis=9, bras=True, k=1.):
         g.fus(mat, [q(.112, -.005, .795), q(.142, .02, .7), q(.146, .05, .615), q(.115, .1, .6), q(.07, .135, .625)], [(h * .038, h * .036), (h * .041, h * .038), (h * .046, h * .046), (h * .05, h * .058), (h * .034, h * .05)], 12)
         g.fus(mat, [q(.125, .085, .585), q(.12, .09, .52), q(.112, .08, .46)], [(h * .034, h * .04), (h * .028, h * .034), (h * .006, h * .012)], 9)
         g.fus(mat, [q(.075, .13, .632), q(.045, .15, .64), q(.012, .162, .638)], [(h * .017, h * .015), (h * .021, h * .012), (h * .012, h * .007)], 8)
-    colombe_de_marbre(g, mat, x, f + h * .16, z + h * .668, h * .055)
+    if colombe: colombe_de_marbre(g, mat, x, f + h * .16, z + h * .668, h * .055)
 
 
 def colombe_de_marbre(g, mat, x, f, z, k, ouvertes=0.):
