@@ -1059,7 +1059,7 @@ export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' 
   opposed?: Opposition;
   /** L'identifiant du héros choisi pour une action de scène. MyEdO/game#5251 */
   testeur?: z.output<typeof testDeSceneSchema>['testeur'];
-  /** L'id de l'autre partie du Test, que nomme son émetteur (`JetDeTest.autrePartie`). LDB 43 l.200 */
+  /** L'id de l'autre partie du Test, que nomme son émetteur (`JetDeTest.autrePartie`). LDB 43 l.204 */
   autrePartie?: string;
   /** Chaque héros vivant admis fait le Test (`runFlow`). EDOC 054 l.48 */
   chacun?: z.output<typeof flowTestDeSceneSchema>['chacun'];
@@ -1793,7 +1793,7 @@ function conditionAvecLeDomaine(cond: Condition, domaine: string | undefined): C
   }
 }
 
-/** La Condition `cond` attend-elle l'argument d'une option : le Talent de `has` à la spécialisation au choix, le Groupe d'un effet durable, l'interlocuteur ou l'objet posé que désigne `ARG_TEMPLATE` ? LDB 43 l.200 ; VDM 51 l.296 */
+/** La Condition `cond` attend-elle l'argument d'une option : le Talent de `has` à la spécialisation au choix, le Groupe d'un effet durable, l'interlocuteur ou l'objet posé que désigne `ARG_TEMPLATE` ? LDB 43 l.204 ; VDM 51 l.296 */
 function attendSonArgument(cond: Condition): boolean {
   let attend = false;
   walkConditionLeaves(cond, (c) => { attend ||= (c.kind === 'has' && c.what === 'talent' && c.ref.choix !== undefined) || (c.kind === 'interlocuteur' && c.cibleDuSort === ARG_TEMPLATE) || (c.kind === 'has' && c.what === 'effet' && !!c.groupe && designeLArgument(c.groupe)) || (c.kind === 'eclairage' && c.objet === ARG_TEMPLATE); });

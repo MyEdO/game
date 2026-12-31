@@ -81,7 +81,7 @@ function marquesEnVue(s: Etat, bati: PlaceService, niveau: number) {
   return [...vues.values()];
 }
 
-/** Lustria 86 l.30-40, l.64 ; ADE3 06 l.22-46, 07 l.13-29, 09 l.11 ; DSLF 060 ; Salzenmund 65 l.57-95 */
+/** Lustria 86 l.30-40, l.64 ; ADE3 06 l.22-46, ADE3 07 l.13-29, ADE3 09 l.11 ; DSLF 060 ; Salzenmund 65 l.57-95 */
 export function domainesEnVue(s: Etat) {
   if (!s.worldMap) return [];
   const ici = lieuDuGroupe(s);

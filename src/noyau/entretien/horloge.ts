@@ -244,7 +244,7 @@ function purgerLHorlogeDuPorteur(get: Get, set: Set, h: Combatant, a: number): {
   const sortie: Applique = [];
   echoirPionsLies(h, a, sortie, cat);
   lignes.push(...sortie, ...purgerLesEtats(h, echu, cat));
-  // DSLF 018 l.51
+  // DSLF 018 l.49
   const rendus = (h.items ?? []).filter((i) => i.horsDuMonde?.rendu && horsDuMondeEchu(a)(i));
   for (const it of rendus) delete it.horsDuMonde;
   if (rendus.length) reunirLesBourses(h);

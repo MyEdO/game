@@ -130,7 +130,7 @@ describe('Hysh, le Domaine de la Lumière', () => {
     expect(dureeEnMinutes(zones(c)[0], c.banc.getState().gameTime)).toBe(heures * 60);
   });
 
-  it('Mains de Karkora : qui n’esquive pas est tenu, à la Force Mentale du lanceur (VDM 27 l.228)', () => {
+  it('Mains de Karkora : qui n’esquive pas est tenu, à la Force Mentale du lanceur (VDM 27 l.230)', () => {
     const c = (de: number, choix: string) => lancer(auCombat(E('c', 8)), 'mains-de-karkora', { en: { x: 8, y: 4 }, de, choix });
     const mains = (x: Combat) => x.banc.getState().battle!.combatants.filter((m) => m.summon);
     expect(mains(c(REUSSIT, 'frapper'))).toEqual([]);

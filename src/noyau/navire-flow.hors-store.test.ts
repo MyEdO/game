@@ -439,7 +439,7 @@ describe('Navire et climat en grammaire (#1652 lot 2 — MDG 78-81)', () => {
     expect(get().travelPlan!.sea!.weather!.vent).toBe('calme-plat');
   });
 
-  it('Rafale de Ghyran : +2 DR pendant 1d10 jours, échéance d’horloge sur chaque héros (MDG 75 l.10-11)', () => {
+  it('Rafale de Ghyran : +2 DR pendant 1d10 jours, échéance d’horloge sur chaque héros (MDG 79 l.84)', () => {
     const t0 = get().gameTime;
     jour('rafale-de-ghyran');
     for (const h of get().party) {

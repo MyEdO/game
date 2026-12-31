@@ -175,7 +175,7 @@ function queteDeSemaine(s: Etat): [string, string] {
   return ['Développer la colonie', 'Choisissez une activité pour ' + prochain.nom + '. ' + conseil + conseilDeVivres(s) + perte];
 }
 
-/** Lustria 86 l.64, 87 l.15. Les paliers appliqués viennent de la croissance du lieu, y compris le mécénat.
+/** Lustria 86 l.64, Lustria 87 l.15. Les paliers appliqués viennent de la croissance du lieu, y compris le mécénat.
  * La perte d'une structure, même la dernière, n'est pas la ruine de la colonie. */
 export function cycle(o: PartieDeLHote): Cycle {
   const s = o.partie.etat();

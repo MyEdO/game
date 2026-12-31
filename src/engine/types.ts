@@ -1731,7 +1731,7 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet, Omit<WeaponL
   /** Une copie, que refuse le marchand dont c'est la marchandise. VDM 33 l.270-276 */
   replique?: true;
   /** L'objet est rangé hors du monde par le sort `sort`, comme chaque objet qu'il contient : ni poids, ni prise, ni usage tant qu'on ne
-   *  l'en retire pas ; perdu passé la minute `jusquA`, ou `rendu` ; sous `parLeSort`, ce sort seul le rend. VDM 51 l.246 ; ISS 11 l.29-31 ; DSLF 018 l.51 */
+   *  l'en retire pas ; perdu passé la minute `jusquA`, ou `rendu` ; sous `parLeSort`, ce sort seul le rend. VDM 51 l.246 ; ISS 11 l.25 ; DSLF 018 l.49 */
   horsDuMonde?: { sort: string; jusquA?: number; rendu?: true; parLeSort?: true };
   /** Nul ne perçoit l'objet, jusqu'à la minute `jusquA` ou à demeure (`inapercu.cibleObjet`). LDB 42 l.201 */
   inapercu?: { jusquA?: number };
@@ -2100,7 +2100,7 @@ export interface Combatant {
    *  qui AGIT SEUL via la machinerie d'IA (`aiDriven`), sans affordance joueur — pour les défenseurs PNJ
    *  (archers, équipage d'une pièce de rempart) que le joueur ne doit pas micro-gérer. */
   aiControlled?: boolean;
-  /** Psychologie (LDB 21) : Indice de Peur/Terreur INSPIRÉ (statbloc) ; Immunité Psychologie (85 l.143-144). */
+  /** Psychologie (LDB 21) : Indice de Peur/Terreur INSPIRÉ (statbloc) ; Immunité Psychologie (LDB 85 l.179). */
   causesPeur?: number;
   causesTerreur?: number;
   psychImmune?: boolean;
@@ -2494,7 +2494,7 @@ export interface Combatant {
   /** Le déclencheur `onZeroWounds` a déjà été émis pour ce combattant, réarmé quand ses Blessures remontent : garde
    *  d'unicité, comme `slainNotified`. #5578 */
   zeroNotifie?: boolean;
-  /** Il vient de regagner des Blessures, qu'un effet porté attend (`onBlessuresRegagnees`) : lu et levé par le balayage. ADE2 13 l.110 */
+  /** Il vient de regagner des Blessures, qu'un effet porté attend (`onBlessuresRegagnees`) : lu et levé par le balayage. ADE II 13 l.107 */
   blessuresRegagnees?: true;
   /** Le déclencheur `onSlain` a déjà été émis pour ce combattant (mise hors de combat) — garde-fou
    *  d'unicité : `onSlain` peut être atteint par plusieurs chemins de mort, on ne le tire qu'UNE fois. */
@@ -2750,7 +2750,7 @@ export type Amateur = 'amateurDArt' | 'amateurDeTheatre';
  *  `dissipation` ADE II 21 l.477 ; `poison` ADE II 21 l.481 ; `toxineAmbiante` DPG 34 l.307 ; `toxineSoporifique` EDO 81 l.38 ; `contraction` ADE II 21 l.492 ; `document` ADE II 21 l.496 ;
  *  `contact` LDB 10 l.737, CRB 021 l.250 ; `etat` DPG 19 l.103 ; `froid`, `chaleur` (`ExposureKind`) SWC 06 l.81, l.107, RM 48 l.121 ; `intrigue` HEPG 52 l.11-13 ;
  *  `conduite` SWC 05 l.33-45 ; `oppose` CRB 021 l.644 ; `mendicite` LDB 08 l.63, CRB 021 l.460 ; `influence` VDM 27 l.177 ;
- *  `localiser` VDM 69 l.251 ; `empetre` VDM 69 l.237 ; `frenesie` VDM 97 l.114 ; `secondeVue` VDM 27 l.276, VDM 69 l.196 ;
+ *  `localiser` VDM 69 l.251 ; `empetre` VDM 69 l.237 ; `frenesie` VDM 97 l.114 ; `secondeVue` VDM 27 l.278, VDM 69 l.196 ;
  *  `pisteDeBlesse` MDG 53 l.34 ; `veracite` LDB 43 l.315 ; `mensonge` LDB 10 l.786, CRB 021 l.113 ;
  *  `foule` LDB 10 l.518, CRB 021 l.490 ; `rencontreDExpedition` Lustria 88 l.60 ; `oppositionDeMelee` DPG 34 l.143 ; `desDeuxArmes` DPG 34 l.45, LDB 10 l.769 ; `pointeDeVitesse` DPG 21 l.159, DPG 29 l.58 ; `coutDeRelance` EDOC 104 l.90 ;
  *  `briserUnObjet` LDB 10 l.388 ; `faim` LDB 10 l.135 ; `soif`, `marcheForcee` LDB 10 l.925-927 ; `poursuite`, `fuite` LDB 15 l.86-106 ; `sorcier` LDB 10 l.917 ;

@@ -7,7 +7,7 @@
  * affecte ou non la manœuvrabilité, la vitesse ou l'espace pour la cargaison ; et si des Traits ou des
  * Améliorations s'appliquent au navire. »
  *  1. Taille (MDG 55 l.7-22) : le tableau CARACTÉRISTIQUES DE BATEAU STANDARD donne coût/équipage/M/E/B/Contenance.
- *  2. Propulsion (MDG 55 l.24-26) : « Choisissez la méthode de propulsion principale et réduisez le Mouvement
+ *  2. Propulsion (MDG 55 l.28) : « Choisissez la méthode de propulsion principale et réduisez le Mouvement
  *     de l'autre méthode de 2 (jusqu'à un minimum de 3). À noter que les plus grandes catégories de
  *     vaisseaux ne peuvent pas être propulsés à la rame. »
  *  3. Manœuvrabilité (MDG 55 l.28-36) : −2 DR → −40 % ; −1 DR → −20 % ; +1 DR → +20 %.

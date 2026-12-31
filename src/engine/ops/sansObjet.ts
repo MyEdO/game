@@ -569,7 +569,7 @@ export const sansObjetDeLaRangee = (c: Combatant, ops: readonly GameOp[], ctx: C
 const unParCle = (choix: readonly ChoixDOp[]): ChoixDOp[] => [...new Map(choix.map((x) => [x.key, x])).values()];
 
 /** Ce que l'op `suspendreLObjet` au choix offre à son auteur chez `c` : les Sorts qu'il porte, ses objets magiques, puis les
- *  Sorts qu'il connaît. HEPG 42 l.79 */
+ *  Sorts qu'il connaît. HEPG 42 l.81 */
 export function sourcesASuspendre(c: Combatant, cat: Catalogue): ChoixDOp[] {
   const portes = effetsAgissants(c).flatMap((e) => { const r = effectRef(e); return r?.category === 'spells' ? [r.id] : []; });
   const sorts = (ids: readonly string[]): ChoixDOp[] => ids.map((id) => ({ key: cleDeSource('spells', id), label: libelleDeRef('spells', { id }, undefined, cat) }));

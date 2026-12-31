@@ -1,6 +1,6 @@
 /**
  * L'objet que vise un Sort, choisi par le filtre de sa donnée, détruit ou remis en état ; l'objet au prix feint et l'objet
- * rangé hors du monde. VDM 33 l.179, l.256 ; VDM 51 l.238-246 ; ISS 09 l.37-47 ; ISS 13 l.27-45 ; CRB 071 l.444
+ * rangé hors du monde. VDM 33 l.179, l.262 ; VDM 51 l.238-246 ; ISS 09 l.37-47 ; ISS 13 l.27-45 ; CRB 071 l.444
  */
 import { describe, expect, it } from 'vitest';
 import { JEU_DE_TEST_5E, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';

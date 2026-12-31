@@ -546,7 +546,7 @@ function targetsFor(get: Get, actor: Combatant, { on, source }: TriggeredEffect,
     const vehicule = vehiculeDeLActeur(battle?.combatants ?? [], actor, cat);
     return { cibles: vehicule && !etatAZeroTenu(vehicule, cat) ? [vehicule] : [] };
   }
-  if (on === 'invocation') { // LSS 55 l.49 ; ADE3 64 l.27
+  if (on === 'invocation') { // LSS 55 l.49 ; ADE3 64 l.29
     return { cibles: [...(battle?.combatants ?? []), ...invocationsEnScene(get())].filter((c) => c.summon?.byId === actor.id && (source?.kind === 'sort' || source?.kind === 'priere') && c.summon.spellId === source.id) };
   }
   if (on === 'porteurs') { // HEPG 42 l.197 ; VDM 57 l.31

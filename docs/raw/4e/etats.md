@@ -794,7 +794,7 @@ Les tableaux de Blessures Critiques (LDB 18) génèrent des États dont le **ret
 
 > « Gagnez 1 État Hémorragique qui ne peut être retiré que par Chirurgie » (97–99 Hémorragie interne, Torse) — `LDB 18 l.152`
 
-> « Gagnez également 1'État Exténué qui va durer 1d10 jours » (76-80 Commotion cérébrale, Tête) — `LDB 18 l.74`
+> « Gagnez également l'État Exténué qui va durer 1d10 jours » (76-80 Commotion cérébrale, Tête) — `LDB 18 l.74`
 
 **Note** : la liste ci-dessus est illustrative (cas à retrait le plus inhabituels), pas exhaustive — les tableaux complets LDB 18 génèrent de nombreux États standards.
 

@@ -82,7 +82,7 @@ describe('registre des règles optionnelles — LU de src/data/reglesOptionnelle
   });
 
   it('MORSURE — une `citation` d’un livre inventé, ou vide, ne cite rien', () => {
-    expect(citesABook('LIVRE-INVENTÉ 12 l.46')).toBe(false);
+    expect(citesABook('LIVRE-INVENTÉ 12')).toBe(false);
     expect(citesABook('')).toBe(false);
     expect(citesABook(OPTIONAL_RULES[0].citation)).toBe(true);
   });

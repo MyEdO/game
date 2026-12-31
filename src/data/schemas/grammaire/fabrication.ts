@@ -23,7 +23,7 @@ const composantSchema = nommerChamps(z.strictObject({
 });
 
 /** L'objet que vise une matière d'ouvrage ou un genre runique : ses Groupes et sa matière, lus par `repondAuFiltreDObjet`
- *  (`catalogue/objets.ts`). ZI 48 l.11-21 ; DPG 33 l.31, 34 l.7 */
+ *  (`catalogue/objets.ts`). ZI 48 l.11-21 ; DPG 33 l.31, DPG 34 l.7 */
 const CHAMPS_DE_L_OBJET_VISE = {
   groupes: refs('weaponGroup', { min: 1 }).optional(),
   matiere: matiereDArmureSchema.optional(),
@@ -49,7 +49,7 @@ export const matiereDOuvrageSchema = nommerChamps(z.strictObject({
   dr: { label: 'DR de l’ouvrage', hint: 'S’ajoute à chaque Test de l’artisan' },
 });
 
-/** Des objets qu'admet un genre runique. DPG 33 l.29-33, 34 l.7, l.119, l.177, l.265, l.365 */
+/** Des objets qu'admet un genre runique. DPG 33 l.29-33, DPG 34 l.7, l.119, l.177, l.265, l.365 */
 const supportsRuniquesSchema = nommerChamps(z.strictObject({
   ...CHAMPS_DE_L_OBJET_VISE,
   objets: refs('trapping', { min: 1 }).optional(),
@@ -67,7 +67,7 @@ const messageDeRuneSchema = nommerChamps(z.strictObject({ phrase: z.number().int
   graveur: { label: 'Graveur prévenu dès', hint: 'Les exemplaires sur un même objet dont l’alerte atteint aussi leur graveur, où qu’il soit' },
 });
 
-/** La rune naine : `dr` absent, elle ne s'apprend ni ne se grave. DPG 33 l.19, l.37, l.43, 34 l.13, l.155 */
+/** La rune naine : `dr` absent, elle ne s'apprend ni ne se grave. DPG 33 l.19, l.37, l.43, DPG 34 l.13, l.155 */
 export const runeSchema = nommerChamps(z.strictObject({
   dr: z.number().int().positive().optional(),
   majeure: z.literal(true).optional(),
@@ -122,7 +122,7 @@ export const runesNainesSchema = nommerChamps(z.strictObject({
   defauts: { label: 'Table des défauts', hint: 'Tirée quand une rune au défaut caché agit pour la première fois' },
 });
 
-/** Une forme de rune naine : ses supports, et la portée de son bienfait. DPG 33 l.29-33, 34 l.265 */
+/** Une forme de rune naine : ses supports, et la portée de son bienfait. DPG 33 l.29-33, DPG 34 l.265 */
 export const formeRuniqueSchema = nommerChamps(z.strictObject({
   supports: supportsRuniquesSchema,
   voisins: supportsRuniquesSchema.optional(),

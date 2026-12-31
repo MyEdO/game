@@ -398,7 +398,7 @@ export type AuChoixDeLAuteur = z.output<typeof auChoixDeLAuteurSchema>;
 type NoeudReserve = 'pourChaque' | 'quantite' | 'repeter' | 'repartition';
 /** Ce qu'un régime ouvre à un Flow : des nœuds réservés, le choix que tranche la cible. */
 interface ReservesDuFlow { noeuds: readonly NoeudReserve[]; parLaCible?: boolean }
-/** Qui tranche un choix à la place de l'auteur du Flow. LDB 43 l.70 ; ADE2 13 l.55 */
+/** Qui tranche un choix à la place de l'auteur du Flow. LDB 43 l.70 ; ADE II 13 l.52 */
 const decideurDuChoixSchema = enumNomme({ cible: 'la cible' });
 
 function branchesDeFlow<E, T, C, D, R>(feuille: z.ZodType<E>, condition: z.ZodType<D>, cout: z.ZodType<C>, test: z.ZodType<T>, renvoi: z.ZodType<R>, reserves: ReservesDuFlow) {

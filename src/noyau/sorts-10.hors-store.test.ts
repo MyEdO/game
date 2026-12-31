@@ -396,7 +396,7 @@ describe('Magie du Chaos (EDOC 085-106)', () => {
     lancer(b, 'percevoir-l-echeveau', { sur: ['e'] });
     expect([/veut votre perte/.test(dites(b)), /pousse e /.test(dites(b))]).toEqual([true, true]);
   });
-  it('Percevoir l’écheveau dit l’Ambition que la cible poursuit (EDOC 104 l.56)', () => {
+  it('Percevoir l’écheveau dit l’Ambition que la cible poursuit (EDOC 104 l.157)', () => {
     const b = ouvrir('4e', [mage(), pion('h', 'groupe', 9), loin()]);
     const ambitions: Ambition[] = [{ id: 'dette', titre: 'Payer sa dette.', desc: 'Le récit.', sorte: { id: 'ambition-courte' }, etapes: [{ id: 'dette-payee', desc: 'Payer.', when: { kind: 'flag', expr: 'dette' } }] }];
     b.setState({ campaignNarratif: { ...b.getState().campaignNarratif, ambitions } as never, objectives: [{ id: 'dette-payee', titre: 'Payer.', desc: 'Payer.', porteur: { heros: 'h' } }] as never });

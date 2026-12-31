@@ -739,7 +739,7 @@ export function siteDuLieuEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): (GesteFe
 }
 
 /** La garde ou les poursuivants que le groupe affronte : ses poursuites en scène, sinon les défenses de la vague devant
- *  une fouille encore ouverte. Lustria 84 l.44-51, 85 l.27-51 ; MyEdO/game#7442 */
+ *  une fouille encore ouverte. Lustria 84 l.44-51, Lustria 85 l.27-51 ; MyEdO/game#7442 */
 function gardeEnScene(s: EtatDeFouille): ActivityDef[] {
   const poursuites = poursuivants(s);
   if (poursuites.length) return poursuites;

@@ -155,7 +155,7 @@ export interface DepenseDuTir { firedAmmo?: ItemInstance; ciblesPayees?: number 
  *  DPG 21 l.203 */
 export interface ToucheDeTourbillon { cibles: string[]; touche: Pick<AttackResult, 'netSL' | 'location' | 'dmgProxy'> & { attackerDetail: RollBreakdown } }
 
-/** État d'une chaîne de BALAYAGE en cours (Frappe Mortelle/Taille, LDB 14 l.9 / 85 l.299) : cibles
+/** État d'une chaîne de BALAYAGE en cours (Frappe Mortelle/Taille, LDB 14 l.9 / LDB 85 l.362) : cibles
  *  déjà frappées, enchaînements consommés, borne BCC, mode (Taille vs Frappe Mortelle). */
 export interface ChaineDeBalayage { hitIds: string[]; n: number; bcc: number; fm: boolean }
 

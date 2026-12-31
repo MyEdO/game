@@ -119,7 +119,7 @@ export interface AreaHit extends TirEnAire {
   jet: JetPourToucher;
   /** Localisation de la touche primaire (re-jouée sur les cibles secondaires faute de jet par cible). */
   location: HitLocation;
-  /** L'issue du jet de tir, lue par les effets `onHit` des cibles de zone (`ctx.issue`). ADE II 29 l.134 */
+  /** L'issue du jet de tir, lue par les effets `onHit` des cibles de zone (`ctx.issue`). ADE II 29 l.161 */
   issue: IssueDeTest;
   /** Le Test d'attaque, auquel chaque cible d'un jet oppose une fois son Esquive, et les ids auxquels il s'est déjà comparé.
    *  EW 19 l.66 */
@@ -246,7 +246,7 @@ function traverserLaFile(get: Get, set: SetFn, hit: AreaHit, aire: readonly Comb
 }
 
 /** Porte à une cible SECONDAIRE la touche de Dégâts `damage`, au nom de `entite` qui la prend, et les effets de
- *  touche de l'arme, dus à 0 Blessure compris (ADE II 29 l.134) ; rend leurs faits. LDB 62 l.252 ; AA 49 l.17 */
+ *  touche de l'arme, dus à 0 Blessure compris (ADE II 29 l.161) ; rend leurs faits. LDB 62 l.252 ; AA 49 l.17 */
 function hitSecondary(
   get: Get, set: SetFn, hit: ToucheTransmise, victim: Combatant, damage: number, entite: EffectSource,
 ): EntreeDuJournal[] {

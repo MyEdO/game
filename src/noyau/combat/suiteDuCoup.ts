@@ -117,7 +117,7 @@ export function jouerLesTirsDeBordee(get: Get, set: SetFn, bordee: TirsDeBordee)
   const res: AttackResult = toucheAuJetPose(tireur, cible, weapon, jetDePiece(tir.issue, tir.de), tir.issue.sl, { ...provenanceDuCoup(get(), tireur, cible), catalogue: cat });
   if (tir.depense?.firedAmmo) res.munition = { ...tir.depense.firedAmmo, qty: 1 };
   if (isOutOfAction(cible, cat)) {
-    // LDB 47 l.24
+    // LDB 47 l.28
     const { sansPrise } = toucheAuJet(get(), { attacker: tireur, target: cible, weapon, attaque: 'distance', res, differe: false }).res;
     journaliser(get, set, encaisserLAire(get, set, bordee.passe, tireur, cible, weapon, { ...res, ...(sansPrise ? { sansPrise } : {}) }, tir.depense), 'tir', { actorId: tireur.id, targetId: cible.id });
     checkBattleOver(get, set);

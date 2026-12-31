@@ -1,5 +1,5 @@
 /**
- * CORPS, SELLE, PLAIES, COUPS ET GESTES QUI LÈVENT, joués : chaque Sort fait ce que son livre annonce. AA 26-41 ; ADE2 02 ; CRB 067 ; CRB 074 ; LDB 43 ; LDB 48 ; VDM 34-39 ; VDM 07 ; VDM 08 ; VDM 10 ;
+ * CORPS, SELLE, PLAIES, COUPS ET GESTES QUI LÈVENT, joués : chaque Sort fait ce que son livre annonce. AA 26-41 ; ADE II 13 ; CRB 067 ; CRB 074 ; LDB 43 ; LDB 48 ; VDM 34-39 ; VDM 07 ; VDM 08 ; VDM 10 ;
  * VDM 64-70 ; PDTC 27 ; LRCC 23 ; MDG 11 ; EDOC 085-106 ; ADE3 56 ; ADE3 64
  */
 import { testValue } from '../engine/skills';
@@ -480,7 +480,7 @@ describe('Transe ambrée (VDM 69 l.198)', () => {
   });
 });
 
-describe('Qui ne peut être déplacé (VDM 69 l.202 ; VDM 51 l.294)', () => {
+describe('Qui ne peut être déplacé (VDM 69 l.208 ; VDM 51 l.294)', () => {
   /** Ce que Poussée fait parcourir à `c` et à son témoin, `c` sous le Sort `id`. */
   const pousses = (id?: string, choix?: string) => {
     const b = ouvrir('4e', [mage(), pion('c', 'groupe', 7), pion('t', 'groupe', 3), loin()]);
@@ -500,18 +500,18 @@ describe('Qui ne peut être déplacé (VDM 69 l.202 ; VDM 51 l.294)', () => {
       if (id) lancer(b, id, { sur: ['c'] });
       return b;
     };
-    it(`la langue qui la prend l’attire : ${bouge} (VDM 69 l.202)`, () => {
+    it(`la langue qui la prend l’attire : ${bouge} (VDM 69 l.208)`, () => {
       const b = cible();
       resolveManeuver(b.getState, b.setState, PASSE, lu(b, 'e'), entreeDe('maneuvers', 'langue-prehensile', cat(b))!, 6, { roll: 10, target: 90, base: 90, success: true, sl: drFixe(5), isDouble: false, isCritical: false, isFumble: false } as never, 0, lu(b, 'c'));
       jouer(b, { de: 99 });
       expect([stacks(lu(b, 'c'), 'empetre') > 0, lu(b, 'c').pos!.x < 9]).toEqual([true, bouge]);
     });
-    it(`le Sort d’un autre la téléporte : ${bouge} (VDM 69 l.202)`, () => {
+    it(`le Sort d’un autre la téléporte : ${bouge} (VDM 69 l.208)`, () => {
       const b = cible();
       lancer(b, 'ailes-grises', { sur: ['c'] });
       expect((b.getState().battle!.teleportes ?? []).map((t) => t.id)).toEqual(bouge ? ['c'] : []);
     });
-    it(`le coup Perturbant la fait reculer : ${bouge} (VDM 69 l.202)`, () => {
+    it(`le coup Perturbant la fait reculer : ${bouge} (VDM 69 l.208)`, () => {
       const b = cible();
       expect(reculPerturbant(b.getState(), lu(b, 'e'), lu(b, 'c'), 4, cat(b))!.pushed > 0).toBe(bouge);
     });
@@ -635,7 +635,7 @@ describe('Frappe rapide (AA 40 l.63)', () => {
   });
 });
 
-describe('Trollboyaux (ADE2 13 l.110)', () => {
+describe('Trollboyaux (ADE II 13 l.107)', () => {
   const guerir = (de: number, plus: Partial<Combatant> = {}) => {
     const b = ouvrir('4e', [mage(), pion('cible', 'groupe', 6, plus), loin()]);
     lu(b, 'cible').wounds.current = 20;

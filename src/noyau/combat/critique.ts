@@ -892,7 +892,7 @@ export function gagnerParLesDeuxArmes(get: Get, set: SetFn, attacker: Combatant,
 /** Une ligne de l'effet d'un coup, et le combattant dont elle part au journal. */
 export interface LigneDuCoup { entree: EntreeDuJournal; de: string }
 
-/** Les événements d'une touche sans jet propre : l'arme de l'attaquant touche, le touché réagit. ADE II 29 l.134 */
+/** Les événements d'une touche sans jet propre : l'arme de l'attaquant touche, le touché réagit. ADE II 29 l.161 */
 export function emettreLaToucheSansJet(get: Get, set: SetFn, { attackerId, targetId, weapon, location, jet, issue, blessures }: Extract<EffetDuCoup, { genre: 'toucheSansJet' }>): LigneDuCoup[] {
   const { battle, catalogue: cat } = get();
   const attacker = porteurParId(get(), attackerId);

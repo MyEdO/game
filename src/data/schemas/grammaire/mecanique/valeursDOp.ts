@@ -801,7 +801,7 @@ export type LiensChampsDOps<O, V, P, F, D, FS = F, DA = D> = {
   flow: () => z.ZodType<F>;
   /** Le Flow d'un conteneur imbriqué joué par `runFlow` : celui de la famille de scène (`REGIMES_DE_SCENE`). #5650 #5663 */
   flowJoueEnScene: () => z.ZodType<FS>;
-  /** Le Flow d'une op que joue le walker de combat (`applyLeafOps`), ouvert aux ops de ses crochets. EDOC 103 l.60 ; VDM 69 l.25 */
+  /** Le Flow d'une op que joue le walker de combat (`applyLeafOps`), ouvert aux ops de ses crochets. EDOC 103 l.60 ; VDM 69 l.31 */
   flowDuWalker: () => z.ZodType<F>;
   /** Le Flow de la traversée d'une zone, dont la durée est celle de ce que ses ops posent (`dureeEtSortDeLaZone`, `noyau/monde/zones.ts`). VDM 63 l.198-204 */
   flowDeTraversee: () => z.ZodType<F>;

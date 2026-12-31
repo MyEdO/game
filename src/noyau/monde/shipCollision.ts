@@ -32,7 +32,7 @@ export function applyShipCollision(
 ): { lines: EntreeDuJournal[]; causer: CollisionDamage; victim: CollisionDamage } {
   const res = resolveCollision(toCollisionShip(causer, voie), toCollisionShip(victim, voie, opts.struck), opts);
   const lines: EntreeDuJournal[] = [entreeDeGeste({ id: causer.id, nom: nomDe(causer) }, { verbe: 'percuter', cible: { id: victim.id, nom: nomDe(victim) }, ...(opts.frontal ? { deFront: true as const } : {}) })];
-  // Dégâts sur la Coque (MDG 67 l.3), mitigés DANS l'op : BE + PA de coque + extraAP (armorBonus situationnel).
+  // Dégâts sur la Coque (MDG 66 l.43), mitigés DANS l'op : BE + PA de coque + extraAP (armorBonus situationnel).
   lines.push(...applyOps(victim, [{ op: 'wounds', amount: res.victim.damage, ignoreTB: false, ignoreAP: false, extraAP: res.victim.armorBonus }], { idNeuf, auteurId: causer.id }));
   lines.push(...applyOps(causer, [{ op: 'wounds', amount: res.causer.damage, ignoreTB: false, ignoreAP: false, extraAP: res.causer.armorBonus }], { idNeuf, auteurId: null }));
   return { lines, causer: res.causer, victim: res.victim };

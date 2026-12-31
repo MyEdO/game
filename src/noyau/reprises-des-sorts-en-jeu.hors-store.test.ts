@@ -2,7 +2,7 @@
  * Ce qu'un Sort change à un Test, lu à chaque porte où le Test se jette : la partie adverse d'une défense et d'une opposition,
  * la relance gratuite de l'IA et d'une attaque manquée, les deux dés des chances annoncées, l'Empoignade, le réveil, la durée
  * surincantée et la Zone jouée hors combat. LDB 43 l.204 ; VDM 27 l.177 ; VDM 45 l.187 ; VDM 57 l.125 ; LDB 41 l.64 ;
- * LDB 47 l.15, l.28, l.275 ; LDB 48 l.157, l.252 ; VDM 63 l.303 ; ADE3 47 l.57
+ * LDB 47 l.15, l.28, l.275 ; LDB 48 l.157, l.250 ; VDM 63 l.303 ; ADE3 47 l.57
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -373,7 +373,7 @@ describe('un Sort de Zone joué hors combat atteint ceux que la Zone couvre (LDB
 });
 
 describe('la fiche du Compendium', () => {
-  it('dit ce que subissent les autres cibles de la Zone, et le tait des autres Sorts (LDB 48 l.252)', () => {
+  it('dit ce que subissent les autres cibles de la Zone, et le tait des autres Sorts (LDB 48 l.250)', () => {
     const TITRE = 'Autres cibles de la Zone';
     const dit = (id: string) => { const f = codexLookupById('spells', id)!; return [f.meta?.find((m) => m.label === TITRE)?.value ?? null, !!f.sections?.some((x) => x.title === TITRE)]; };
     expect(dit('grands-feux-d-u-zhul')).toEqual([expect.stringMatching(/^Dégâts 5 \+ DR \+ BFM/), true]);

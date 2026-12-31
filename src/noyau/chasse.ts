@@ -77,7 +77,7 @@ const chargeLegere = ({ vise: { mandat } }: Chasse): boolean => mandat.gravite =
 /** La table des actes contre un recherché caché, lue par le rang de l'acte : se renseigner, puis pister. DSLF 104 l.7-13 */
 const TABLE_DE_LA_PISTE = 'piste-d-un-recherche';
 
-/** La rangée de `TABLE_DE_LA_PISTE` que joue la chasse `c`, ses Tests face à la cible : la piste d'une cible blessée se suit au contexte `pisteDeBlesse`. LDB 43 l.200 */
+/** La rangée de `TABLE_DE_LA_PISTE` que joue la chasse `c`, ses Tests face à la cible : la piste d'une cible blessée se suit au contexte `pisteDeBlesse`. LDB 43 l.204 */
 const rangeeDeLaPiste = (s: CatalogueDeLaPartie, { objectif, vise: { cible } }: Chasse) => {
   const rangee = findTableEntry(findEffectTableById(TABLE_DE_LA_PISTE, catalogueDu(s)).entries, objectif.mandat.piste ? 2 : 1);
   const blesse = objectif.mandat.piste && cible.wounds.current < cible.wounds.max;

@@ -13193,7 +13193,7 @@
       "page": 32
     },
     "famille": "arcane",
-    "maison": "Valeur maison : la tête est celle d’un adversaire tombé, que ses compagnons connaissaient (ADE2 13 l.27), #6255."
+    "maison": "Valeur maison : la tête est celle d’un adversaire tombé, que ses compagnons connaissaient (ADE II 13 l.32), #6255."
   },
   {
     "id": "broyeur-d-os",
@@ -13678,7 +13678,7 @@
       "page": 32
     },
     "famille": "arcane",
-    "maison": "Valeur maison : les créatures choisies dans la Zone d’Effet sont le lanceur et ses alliés (ADE2 13 l.55), #5332."
+    "maison": "Valeur maison : les créatures choisies dans la Zone d’Effet sont le lanceur et ses alliés (ADE II 13 l.52), #5332."
   },
   {
     "id": "goinfre-costaud",
@@ -13893,7 +13893,7 @@
       "page": 33
     },
     "famille": "arcane",
-    "maison": "Valeur maison : seul un adversaire du lanceur souhaite rejeter le don (Test de Calme Complexe) ; un allié l'accepte (ADE2 13 l.74), #5332."
+    "maison": "Valeur maison : seul un adversaire du lanceur souhaite rejeter le don (Test de Calme Complexe) ; un allié l'accepte (ADE II 13 l.71), #5332."
   },
   {
     "id": "goutemort",
@@ -38898,7 +38898,7 @@
           "op": "<=",
           "value": 1440
         },
-        "maison": "Valeur maison : une séance de jeu vaut une journée de la partie (CRB 067 l.306), #6255."
+        "maison": "Valeur maison : une séance de jeu vaut une journée de la partie (CRB 067 l.304), #6255."
       }
     ]
   },
@@ -40863,7 +40863,7 @@
       "page": 227
     },
     "famille": "invocation",
-    "maison": "Valeur maison : la proie est une personne déjà vue ou le recherché d’un mandat pris (LDB 43 l.206), #6255. La piste s’arrête quand le chasseur l’a suivie jusque dans un lieu habité.",
+    "maison": "Valeur maison : la proie est une personne déjà vue ou le recherché d’un mandat pris (LDB 43 l.204), #6255. La piste s’arrête quand le chasseur l’a suivie jusque dans un lieu habité.",
     "variants": [
       {
         "when": {
@@ -57086,7 +57086,7 @@
       "id": "mort"
     },
     "famille": "arcane",
-    "maison": "Le lanceur choisit où et comment il ouvre le réceptacle ; mal ouvert, le fantôme de la victime n’obéit à personne. Valeur maison révisable (VDM 57 l.31). Une Imparfaite de Télépathie brise le réceptacle, que l’âme ait servi d’intermédiaire ou non (VDM 57 l.31)."
+    "maison": "Le lanceur choisit où et comment il ouvre le réceptacle ; mal ouvert, le fantôme de la victime n’obéit à personne. Valeur maison révisable (VDM 57 l.29). Une Imparfaite de Télépathie brise le réceptacle, que l’âme ait servi d’intermédiaire ou non (VDM 57 l.29)."
   },
   {
     "id": "apercu-de-la-mort",
@@ -83594,7 +83594,7 @@
       "deValeur": true,
       "count": "tous"
     },
-    "maison": "Le risque d’un pour cent se tire une fois par heure, et Ranald garde alors un objet au hasard (DSLF 018 l.51), #6255."
+    "maison": "Le risque d’un pour cent se tire une fois par heure, et Ranald garde alors un objet au hasard (DSLF 018 l.49), #6255."
   },
   {
     "id": "s-en-sortir-a-la-parole",
@@ -88726,7 +88726,7 @@
       "kind": "area",
       "span": "diameter",
       "metres": 40,
-      "maison": "Le livre ne mesure ni la colline ni la montagne : 40 mètres de diamètre, ceux que le jeu donne à un château. Valeur maison révisable (Lustria 53 l.105)."
+      "maison": "Le livre ne mesure ni la colline ni la montagne : 40 mètres de diamètre, ceux que le jeu donne à un château. Valeur maison révisable (Lustria 53 l.109)."
     },
     "duration": {
       "kind": "rounds",
@@ -99013,7 +99013,7 @@
       "page": 81,
       "note": "HEPG 36 l.67"
     },
-    "maison": "Valeur maison : les créatures magiques portent le Trait Magique, Démoniaque ou Éthéré (HEPG 36 l.75), #6255."
+    "maison": "Valeur maison : les créatures magiques portent le Trait Magique, Démoniaque ou Éthéré (HEPG 36 l.77), #6255."
   },
   {
     "id": "masquer-l-esprit",

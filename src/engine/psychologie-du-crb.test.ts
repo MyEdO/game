@@ -137,7 +137,7 @@ describe('Fear (CRB 041 l.21-25 ; lectures A26, A28 de #6165)', () => {
     expect([lignes(c, 'melee', monstre(), CRB), lignes(c, 'melee', autre, CRB), lignes(c, 'distance', monstre(), CRB)]).toEqual([['avantage'], [], []]);
     expect(lignes(porteur({ psychState: [peurDe('monstre', { surmontee: true })] }), 'melee', monstre(), CRB)).toEqual([]);
   });
-  it('témoin 4e : aucun Avantage à la source, −1 DR à l’attaque du porteur contre elle (LDB 21 l.29)', () => {
+  it('témoin 4e : aucun Avantage à la source, −1 DR à l’attaque du porteur contre elle (LDB 21 l.27)', () => {
     const c = porteur({ psychState: [peurDe('monstre')] });
     expect([lignes(c, 'melee', monstre(), LDB), psychDRAdjust(c, monstre(), LDB)]).toEqual([[], -1]);
   });

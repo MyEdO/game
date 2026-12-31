@@ -4,7 +4,7 @@
  "label": "Ubersreik",
  "icon": "scenario/voyage",
  "versionContenu": 2,
- "maison": "le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994 ; l’intrigue du bourgmestre, son commanditaire, ses leviers et ses 5 CO (BIU 04 l.27, 04 l.268, l.272), MyEdO/game#7489 ; les chefs de poste nommés par les livres : Andréa Pfeffer et Erwin Blucher (NADJ 46 l.31), et sans nom ailleurs, leur profil choisi au nombre de leurs hommes, valeur d’adaptation MyEdO/game#7672 ; les morts du Pilier solitaire (BI, « Le Comté du Val de la Veuve ») et les contrebandiers de Dunkelfeucht (BI, « Dunkelfeucht »), MyEdO/game#7495",
+ "maison": "le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994 ; l’intrigue du bourgmestre, son commanditaire, ses leviers et ses 5 CO (BIU 04 l.29, BIU 13 l.65, l.68), MyEdO/game#7489 ; les chefs de poste nommés par les livres : Andréa Pfeffer et Erwin Blucher (NADJ 46 l.31), et sans nom ailleurs, leur profil choisi au nombre de leurs hommes, valeur d’adaptation MyEdO/game#7672 ; les morts du Pilier solitaire (BI, « Le Comté du Val de la Veuve ») et les contrebandiers de Dunkelfeucht (BI, « Dunkelfeucht »), MyEdO/game#7495",
  "narratif": {
   "affaires": [],
   "indices": [],

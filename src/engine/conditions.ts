@@ -2025,7 +2025,7 @@ export function removeActiveEffects(c: Combatant, pred: (e: ActiveEffect) => boo
     c.activeEffects = restants;
     dropExpiredGrantedTraits(c, removed, cat); // traits accordés (op grantTrait) retirés avec leur effet
   });
-  for (const { suppressedSource: s } of removed) if (s?.category === 'spells' && s.id !== undefined) rendreLesOctrois(c, { category: s.category, id: s.id }, cat); // HEPG 42 l.79
+  for (const { suppressedSource: s } of removed) if (s?.category === 'spells' && s.id !== undefined) rendreLesOctrois(c, { category: s.category, id: s.id }, cat); // HEPG 42 l.81
   const sequellesLevees = leverLesSequellesPassageres(c, removed);
   if (c.items?.length && (sequellesLevees || removed.some((e) => e.indiceMod))) recomputeLoadout(c, cat);
   const rendus = dropExpiredGrantedResources(c, removed, cat); // Chance/Destin accordés (gainResource) non dépensés
@@ -2433,7 +2433,7 @@ export function sortirDeLaRencontre(c: Combatant, raison: RaisonDuRetrait, auteu
 /** `c` a-t-il quitté la rencontre debout : en fuyant, ou à la poursuite de qui fuyait ? LDB 15 l.88-94 ; CRB 032 l.79-126 */
 export const partiDebout = (c: Pick<Combatant, 'exitReason'>): boolean => c.exitReason === 'fuite' || c.exitReason === 'poursuite';
 
-/** `c` est-il hors du jeu pour un temps (op `retirerDuJeu`) ? VDM 57 l.146 */
+/** `c` est-il hors du jeu pour un temps (op `retirerDuJeu`) ? VDM 57 l.148 */
 export const absentDuMonde = (c: Pick<Combatant, 'exitReason'>): boolean => c.exitReason === 'horsDuMonde';
 
 /** `c`, hors du jeu, y revient-il en Rounds ou à la fin d'un tour : la rencontre l'attend. VDM 57 l.148-154 */

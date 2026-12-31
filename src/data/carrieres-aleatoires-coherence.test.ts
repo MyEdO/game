@@ -4,7 +4,7 @@
  *  - une portion (MDG 39 l.9) ne porte que des carrières d'UNE Classe, et l'étendue qu'elle couvre dans sa
  *    colonne ne porte que des carrières d'UNE autre Classe, la Classe remplacée ;
  *  - une carrière d'une variante (AA 10 l.5-24 ; VDM 14 l.17-31) ou qui se choisit à la place d'une autre (ADE I 40 l.11-23 ;
- *    Middenheim 54 l.11 ; AA 24 l.23-28 ; VDM 14 l.11) porte ses `races` (AA 10 l.34 ; ADE I 40 l.11 ; LDB 08 l.1710), qui
+ *    MCLB 54 l.11 ; AA 24 l.23-28 ; VDM 14 l.11) porte ses `races` (AA 10 l.34 ; ADE I 40 l.11 ; LDB 08 l.1710), qui
  *    l'admettent au tirage.
  */
 import { describe, expect, it } from 'vitest';
@@ -90,22 +90,22 @@ describe('races des carrières offertes en plus du tirage (AA 10 l.5-34 ; ADE I 
 
 /** Bornes imprimées, `de-à` par colonne, `–` pour une carrière que la colonne ne tire pas. */
 const LIVRE: readonly [ref: string, carriere: string, bornes: Record<string, string>][] = [
-  ['Middenheim 53 l.15', 'apothicaire', { middenheim: '1-1', middenland: '1-1', nordland: '1-1' }],
-  ['Middenheim 53 l.20', 'pretre', { middenheim: '7-11', middenland: '7-11', nordland: '7-10' }],
-  ['Middenheim 53 l.46', 'villageois', { middenheim: '50-54', middenland: '46-50', nordland: '44-48' }],
-  ['Middenheim 54 l.28', 'frere-loup', { middenheim: '66-68', middenland: '59-60', nordland: '57-58' }],
-  ['Middenheim 54 l.29', 'batelier', { middenheim: '–', middenland: '61-62', nordland: '59-60' }],
-  ['Middenheim 54 l.34', 'contrebandier', { middenheim: '69-69', middenland: '71-71', nordland: '71-72' }],
-  ['Middenheim 54 l.50', 'soldat', { middenheim: '96-99', middenland: '96-99', nordland: '96-99' }],
-  ['Middenheim 54 l.51', 'tueur', { middenheim: '–', middenland: '–', nordland: '–' }],
-  ['Middenheim 54 l.52', 'pretre-guerrier', { middenheim: '100-100', middenland: '100-100', nordland: '100-100' }],
+  ['MCLB 53 l.15', 'apothicaire', { middenheim: '1-1', middenland: '1-1', nordland: '1-1' }],
+  ['MCLB 53 l.20', 'pretre', { middenheim: '7-11', middenland: '7-11', nordland: '7-10' }],
+  ['MCLB 53 l.46', 'villageois', { middenheim: '50-54', middenland: '46-50', nordland: '44-48' }],
+  ['MCLB 54 l.28', 'frere-loup', { middenheim: '66-68', middenland: '59-60', nordland: '57-58' }],
+  ['MCLB 54 l.29', 'batelier', { middenheim: '–', middenland: '61-62', nordland: '59-60' }],
+  ['MCLB 54 l.34', 'contrebandier', { middenheim: '69-69', middenland: '71-71', nordland: '71-72' }],
+  ['MCLB 54 l.50', 'soldat', { middenheim: '96-99', middenland: '96-99', nordland: '96-99' }],
+  ['MCLB 54 l.51', 'tueur', { middenheim: '–', middenland: '–', nordland: '–' }],
+  ['MCLB 54 l.52', 'pretre-guerrier', { middenheim: '100-100', middenland: '100-100', nordland: '100-100' }],
   ['NADJ 50 l.51', 'juriste', { gnome: '46-46' }],
   ['NADJ 50 l.52', 'erudit', { gnome: '47-48' }],
   ['NADJ 50 l.69', 'mineur', { gnome: '89-96' }],
   ['NADJ 50 l.70', 'villageois', { gnome: '97-100' }],
 ];
 
-describe('bornes des colonnes Middenheim et Gnome au livre (Middenheim 53 l.13-46, Middenheim 54 l.3-52 ; NADJ 50 l.26-70)', () => {
+describe('bornes des colonnes Middenheim et Gnome au livre (MCLB 53 l.13-46, MCLB 54 l.3-52 ; NADJ 50 l.26-70)', () => {
   it.each(LIVRE)('%s — %s', (_ref, carriere, bornes) => {
     for (const [colonne, attendu] of Object.entries(bornes)) {
       const rangee = DOCUMENTS.find((d) => d.id === colonne)!.entries.find((r) => r.id === carriere);

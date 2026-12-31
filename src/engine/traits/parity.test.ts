@@ -317,7 +317,7 @@ const DISPATCH = new Set<string>([
   // `besoinDuMode`, `engine/healing.ts`), `sansSubsistance` (`soinsDesBetes`, `noyau/entretien/journee.ts`),
   // `lienAuMaitre` (`estLieeAuMaitre`, `engine/possession.ts`).
   'familier-cree',
-  // Traits offerts au Rituel « Créer un familier » (VDM 12 l.168, l.170) : `passive` `maxWeaponHands` à 0
+  // Traits offerts au Rituel « Créer un familier » (VDM 12 l.135, l.168, l.170) : `passive` `maxWeaponHands` à 0
   // (`handAmputated`, `engine/trauma.ts`) ; `skillMod` et `castPenalty` sur Langue.
   'sans-bras', 'sans-parole',
   // Mâchoires distensibles (LSS 53 l.35) : `effects` onHit (Empêtré à la Force de la créature). Dispatché comme tout `effects`.

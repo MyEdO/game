@@ -286,7 +286,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     expect(st.battle!.combatants.find((c) => c.id === E.id)!.advantage).toBe(0); // tous les Avantages dépensés
   });
 
-  it('Hurlement de la Bête indomptable : aucune défense, chaque cible gagne 3 Assourdi (Middenheim 38 l.22)', () => {
+  it('Hurlement de la Bête indomptable : aucune défense, chaque cible gagne 3 Assourdi (MCLB 38 l.22)', () => {
     setCadence('auto');
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();

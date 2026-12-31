@@ -350,7 +350,7 @@ export function maybeHeroCleave(get: Get, set: SetFn, attacker: Combatant, targe
   // est une FENÊTRE qui appartient à ce siège (`pendingCleave` → `modalArbiter`). Les deux chemins du
   // balayage se PARTAGENT tous les porteurs sans trou : ici ceux qu'un siège humain tient, `autoCleave`
   // (gaté `aiDriven`) ceux qu'un automate conduit — un prédicat seat-local laisserait un porteur entre
-  // les deux, donc un enchaînement dû (LDB 14 l.9 / 85 l.362) jamais offert ni résolu.
+  // les deux, donc un enchaînement dû (LDB 14 l.9 / LDB 85 l.362) jamais offert ni résolu.
   const enAction = !isOutOfAction(attacker, get().catalogue);
   const pc = get().pendingCleave;
   if (enAction && !pc && !tenuParUnHumain(get(), attacker.id)) return false;

@@ -140,7 +140,7 @@ describe('Shyish, le Domaine de la Mort', () => {
     lancer(b, 'shyish-a-decouvert');
     expect([/\((\d)\)/.exec(dites(b))?.[1], dites(b).includes('proche')]).toEqual(['1', false]);
   });
-  it.each([[RATE, true], [REUSSIT, false]] as const)('Télépathie : l’esprit lu au dé %i livre son intention %s, et celui d’un profane jamais (VDM 57 l.242)', (de, livree) => {
+  it.each([[RATE, true], [REUSSIT, false]] as const)('Télépathie : l’esprit lu au dé %i livre son intention %s, et celui d’un profane jamais (VDM 57 l.252)', (de, livree) => {
     const b = ouvrir('4e', [mage({ characteristics: { 'force-mentale': 1 } as never }), pion('e', 'ennemis', 9, talents('magie-des-arcanes', 'mort')), pion('p', 'ennemis', 12)]);
     lancer(b, 'telepathie', { sur: ['p'], choix: 'lire', de });
     expect(dites(b)).not.toMatch(/votre perte/);
@@ -276,7 +276,7 @@ describe('Aqshy, le Domaine du Feu', () => {
     souffler();
     expect(brulent(b, 'camp')).toEqual([false]);
   });
-  it('Flamme inextinguible lancée pour éteindre vient à bout de celle qu’elle tenait (VDM 63 l.182)', () => {
+  it('Flamme inextinguible lancée pour éteindre vient à bout de celle qu’elle tenait (VDM 63 l.180)', () => {
     const b = ouvrir('4e', [mage(), loin()], { entities: [prop('camp', 'feu-camp', 7)] });
     for (const choix of ['entretenir', 'eteindre']) lancer(b, 'flamme-inextinguible', { decor: 'camp', choix });
     expect([brulent(b, 'camp'), zonesEnJeu(b.getState())]).toEqual([[false], []]);
@@ -384,7 +384,7 @@ describe('Ghur, le Domaine de la Bête', () => {
     lancer(b, 'pelage-d-hiver');
     expect(severiteDuPorteur('ldb', lu(b, 'mage'), 0, cat(b))).toBe(-10);
   });
-  it('Régiment monstrueux : +30 en Force et en Endurance, 100 au plus (VDM 69 l.182)', () => {
+  it('Régiment monstrueux : +30 en Force et en Endurance, 100 au plus (VDM 69 l.180)', () => {
     const b = ouvrir('4e', [mage(), pion('h', 'groupe', 7, { characteristics: { force: 85, endurance: 30, 'force-mentale': 30 } as never }), loin()]);
     lancer(b, 'regiment-monstrueux-de-merciw', { sur: ['h'] });
     expect(['force', 'endurance'].map((c) => effectiveChar(lu(b, 'h'), c as never, cat(b)))).toEqual([100, 60]);

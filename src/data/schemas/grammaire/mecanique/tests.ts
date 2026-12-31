@@ -312,7 +312,7 @@ const champsDeLOpposition = {
   defenderMustWin: z.boolean().optional(),
   /** La valeur contre laquelle le Test s'oppose, au lieu de celle de la fiche de l'attaquant (`ligneDeLOpposition`). TT 11 l.224 */
   value: z.number().int().positive().optional(),
-  /** Le contexte du Test de l'attaquant. DPG 21 l.53 */
+  /** Le contexte du Test de l'attaquant. DPG 21 l.55 */
   attackerContexte: contexteDeTestSchema.optional(),
 };
 const metaDeLOpposition: MetaDesChamps<typeof champsDeLOpposition> = { attackerContexte: { label: "contexte du Test de l’attaquant" }, attacker: { label: "attaquant"  }, attackerSkill: { label: "Compétence de l’attaquant" , texte: { regime: "technique"} }, attackerLabel: { label: "nom de l’attaquant" , texte: { regime: "technique"} }, defenderMustWin: { label: "le défenseur doit l’emporter" }, value: { label: "valeur de l’attaquant", hint: "Absente : celle de sa fiche" } };

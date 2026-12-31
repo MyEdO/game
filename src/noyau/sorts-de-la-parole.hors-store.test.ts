@@ -149,7 +149,7 @@ describe('parler à un mort, à un absent', () => {
     expect(choixOffert(b)).toEqual(parle ? ['dire', 'donner'] : undefined);
   });
 
-  it.each([[0, 1], [2, 1], [3, 2]])('Shyish à découvert, %i DR d’option : %i des morts d’un mois et de trois se disent (VDM 57 l.236)', (option, n) => {
+  it.each([[0, 1], [2, 1], [3, 2]])('Shyish à découvert, %i DR d’option : %i des morts d’un mois et de trois se disent (VDM 57 l.238)', (option, n) => {
     const MOIS = 40 * 24 * 60, b = enScene([pnj('frais', 6), pnj('ancien', 6)], [mage({ characteristics: { 'force-mentale': 90 } as never })]);
     b.setState({ gameTime: 10 * MOIS + 60 });
     tuer(b, 'frais', 9 * MOIS + 60);
@@ -158,7 +158,7 @@ describe('parler à un mort, à un absent', () => {
     expect(b.getState().journal.flatMap((e) => (e.sorte === 'revelation' && e.revele.quoi === 'morts' ? [e.revele.morts.length] : []))).toEqual([n]);
   });
 
-  it.each([[[], 0], [['question'], 1], [['question', 'question'], 2]])('Shyish à découvert, options %j : %i question posée à un mort que l’on sait nommer (VDM 57 l.236)', (prises, n) => {
+  it.each([[[], 0], [['question'], 1], [['question', 'question'], 2]])('Shyish à découvert, options %j : %i question posée à un mort que l’on sait nommer (VDM 57 l.238)', (prises, n) => {
     const b = enScene([pnj('mort', 6)]);
     registerScene(b.getState().scene as never, cat(b));
     b.setState({ gameTime: 3000 });
@@ -358,7 +358,7 @@ describe('regarder', () => {
     expect(actif(b, 'a', 'flambeau-de-vertu')).toBe(tient);
   });
 
-  it('Troupeau de Rhya : le lanceur voit par les bêtes soumises, et leur humeur se dit (ADE3 64 l.35)', () => {
+  it('Troupeau de Rhya : le lanceur voit par les bêtes soumises, et leur humeur se dit (ADE3 64 l.39)', () => {
     const b = ouvrir('4e', [mage(), pion('boeuf', 'ennemis', 9, { groupes: ['animaux-domestiques'] } as never), loin()]);
     expect(yeuxDe(b.getState(), lu(b, 'mage'), cat(b)).map((c) => c.id)).toEqual(['mage']);
     lancer(b, 'troupeau-de-rhya', { sur: ['boeuf'] });
@@ -457,7 +457,7 @@ describe('Bannissement de Böl (RM 48 l.257-261)', () => {
 });
 
 describe('chasser une proie', () => {
-  it.each([['4e', 10, 0], ['5e', 0, 1]] as const)('Seigneur de la chasse (%s) : ses attaques contre la proie seule gagnent %i ou %i DR (LDB 43 l.206 ; CRB 067 l.384)', (coeur, points, dr) => {
+  it.each([['4e', 10, 0], ['5e', 0, 1]] as const)('Seigneur de la chasse (%s) : ses attaques contre la proie seule gagnent %i ou %i DR (LDB 43 l.204 ; CRB 067 l.384)', (coeur, points, dr) => {
     const b = ouvrir(coeur, [mage(), loin(), pion('proie', 'ennemis', 6), pion('autre', 'ennemis', 7)], true, { entities: [pnj('proie', 6)] });
     b.setState((s) => ({ personnesVues: { [s.scene!.id]: { proie: 'La proie' } } as never }));
     lancer(b, 'seigneur-de-la-chasse', { choix: 'chasser/proie' });

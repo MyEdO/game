@@ -99,7 +99,7 @@ describe('lineOfSightCover', () => {
     // la case 4,0 fait partie de l'empreinte → couvert moyen sur la ligne 0,0 → 5,0
     expect(lineOfSightCover(s, { x: 0, y: 0 }, { x: 5, y: 0 }, [], undefined, CAT)).toEqual({ blocked: false, cover: 'moyenne' });
   });
-  it('créature intercalée → couvert imparfait (extrapolation 14 l.75)', () => {
+  it('créature intercalée → couvert imparfait (extrapolation LDB 14 l.72)', () => {
     const occ = [{ x: 2, y: 0 }];
     expect(lineOfSightCover(scene(5, 1), { x: 0, y: 0 }, { x: 4, y: 0 }, occ, undefined, CAT)).toEqual({ blocked: false, cover: 'imparfaite' });
   });

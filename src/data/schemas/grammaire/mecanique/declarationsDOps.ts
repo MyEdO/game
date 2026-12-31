@@ -260,7 +260,7 @@ export const DECLARATIONS_D_OPS = {
   /** La première des `familles` que la coque porte, tirée parmi ses postes. MDG 70 l.111 */
   removeShipPoste: nommerChamps(z.strictObject({ op: z.literal('removeShipPoste'), familles: famillesDEnginSchema }), { op: { label: "opération" }, familles: FAMILLES_DENGIN }),
   suppressPsych: nommerChamps(z.strictObject({ op: z.literal('suppressPsych') }), { op: { label: "opération" } }),
-  /** Le cavalier visé quitte sa selle, à la case libre la plus proche (`dismount`). VDM 69 l.25 */
+  /** Le cavalier visé quitte sa selle, à la case libre la plus proche (`dismount`). VDM 69 l.31 */
   desarconner: nommerChamps(z.strictObject({ op: z.literal('desarconner') }), { op: { label: "opération" } }),
   /** Ni le Surnombre ni l'attaque de flanc ou de dos ne modifient les attaques que reçoit le porteur. DPG 26 l.34 */
   assiseFerme: nommerChamps(z.strictObject({ op: z.literal('assiseFerme') }), { op: { label: "opération" } }),
@@ -1062,7 +1062,7 @@ export const DECLARATIONS_D_OPS = {
     enEtat: ref('etatDObjet').optional(),
     peuple: ref('groupe').optional(),
     magiques: z.literal(true).optional(),
-    /** Les objets de prix gardés hors du monde, qui doivent lui être rendus. DSLF 018 l.51 */
+    /** Les objets de prix gardés hors du monde, qui doivent lui être rendus. DSLF 018 l.49 */
     gardes: z.literal(true).optional(),
     aLaTire: z.literal(true).optional(),
     objet: z.string().min(1).optional(),
@@ -1313,7 +1313,7 @@ export const DECLARATIONS_D_OPS = {
   }),
   /** L'objet en jeu (`OpsCtx.objet`) et ce qu'il contient quittent le monde (`ItemInstance.horsDuMonde`), pour la durée propre de
    *  l'op ou celle du contexte ; à la `fin`, perdus ou rendus. Son porteur l'en retire, ou le seul sort qui l'y a rangé (`reprise`), par sa
-   *  forme `reprendre`. VDM 51 l.238-246 ; ISS 11 l.29-31 ; DSLF 018 l.49-51 */
+   *  forme `reprendre`. VDM 51 l.238-246 ; ISS 11 l.25 ; DSLF 018 l.49 */
   horsDuMonde: nommerChamps(z.strictObject({
     op: z.literal('horsDuMonde'), fin: enumNomme({ rendu: 'rendu' }).optional(), reprise: enumNomme({ sort: 'par le même sort' }).optional(), reprendre: z.literal(true).optional(), ...CHAMPS_DE_DUREE_D_OBJET,
   }).refine((o) => !o.reprendre || Object.keys(o).length === 2, { path: ['reprendre'], message: '« reprendre » rend tout ce que le sort garde : aucun autre champ.' }), {
@@ -2404,7 +2404,7 @@ export const DECLARATIONS_D_OPS = {
   /** Tout ce que l'objet `origine`, le Sort `sort` ou chacun des objets `magiques` du porteur a posé sur lui se tait pour la
    *  durée du contexte (`suspendSource`), et il n'incante plus ce Sort. `auChoix` : un seul de ses objets magiques, des Sorts
    *  qu'il porte ou de ceux qu'il connaît, au choix de l'auteur ; `armure` : les pièces qu'il porte ne le protègent plus (`armureOtee`).
-   *  MSRC 10 l.113 ; HEPG 42 l.79, l.95 ; VDM 63 l.202 */
+   *  MSRC 10 l.113 ; HEPG 42 l.81, l.95 ; VDM 63 l.202 */
   suspendreLObjet: nommerChamps(z.strictObject({ op: z.literal('suspendreLObjet'), origine: ref('trapping').optional(), spell: ref('spell').optional(), magiques: z.literal(true).optional(), qualities: refs('quality', { min: 1 }).optional(), auChoix: z.literal(true).optional(), armure: z.literal(true).optional() })
     .refine((o) => o.magiques || !o.qualities, { path: ['qualities'], message: '« qualities » borne les objets magiques (« magiques »).' })
     .refine((o) => [o.origine, o.spell, o.magiques, o.auChoix, o.armure].filter(Boolean).length === 1, { message: 'une suspension nomme son objet (« origine »), son sort (« spell »), vise les objets magiques (« magiques ») ou l’armure (« armure »), ou laisse le choix à son auteur (« auChoix »).' }),
@@ -2716,7 +2716,7 @@ export const DECLARATIONS_D_OPS = {
     countParDR: perSLEnFormuleSchema.optional(),
     /** LDB 50 l.94, l.106 */
     etats: refs('etat', { min: 1 }).optional(),
-    /** Les Caractéristiques que la créature tient du lanceur, à la place des siennes. VDM 27 l.228 ; VDM 63 l.65, l.149 */
+    /** Les Caractéristiques que la créature tient du lanceur, à la place des siennes. VDM 27 l.230 ; VDM 63 l.65, l.149 */
     characteristics: z.partialRecord(charKeySchema, formuleSansTirageSchema).optional(),
     /** VDM 51 l.209 */
     movement: z.literal(true).optional(),
@@ -2743,7 +2743,7 @@ export const DECLARATIONS_D_OPS = {
       sursis: { label: 'Rounds hors de sa distance', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
       retour: { label: 'ramenée au lanceur en fin de Tour' },
     }).optional(),
-    /** VDM 69 l.266 ; VDM 27 l.228 */
+    /** VDM 69 l.266 ; VDM 27 l.230 */
     empoigne: z.literal(true).optional(),
     /** La cible de l'op se retrouve Engagée par elle. LDB 49 l.85 ; CRB 072 l.104 */
     engage: z.literal(true).optional(),
@@ -2871,7 +2871,7 @@ export const DECLARATIONS_D_OPS = {
     when: z.lazy((): z.ZodType<ConditionDuTest> => conditionDuTestSchema).optional(),
     /** Il s'éteint au premier Test de sa portée que son porteur jette (`prochainsConsommes`), ou à celui où il le joue
      *  (`modificateurAuChoix`, `engine/conditions.ts`).
-     *  VDM 33 l.203 ; VDM 45 l.106, l.204 */
+     *  VDM 33 l.203 ; VDM 45 l.106, l.208 */
     usage: usageDeTestModSchema.optional(),
     /** Les DR d'un Test réussi seulement. ADE3 34 l.55 */
     surReussite: z.literal(true).optional(),

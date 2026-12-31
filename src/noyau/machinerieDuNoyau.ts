@@ -116,7 +116,7 @@ export interface MachinerieDuNoyau {
   /** Fait entrer en renfort, dans la bataille en cours, les membres de la rencontre `encounterId` qui n'y sont pas. MyEdO/game#5211 */
   faireEntrerLaRencontre: (encounterId: string) => void;
   /** La garde ou les poursuivants de l'Activité `fouille` sont franchis (Effet `franchirLaGarde`) : une poursuite répondue, ou
-   *  la voie du site libre jusqu'à la vague suivante, ou, avant d'y entrer, cette défense levée de toute visite. Lustria 84 l.44-51, 85 l.27-51 ; MyEdO/game#7442 */
+   *  la voie du site libre jusqu'à la vague suivante, ou, avant d'y entrer, cette défense levée de toute visite. Lustria 84 l.44-51, Lustria 85 l.27-51 ; MyEdO/game#7442 */
   franchirLaGarde: (fouille: IdDeFouille) => void;
   /** Amorce une bataille de masse, de suite `suite`, et bascule sur sa vue. */
   amorcerLaBataille: (spec: MassBattleSpec, suite?: SuiteDeBataille, lignes?: LignesDesArmees) => void;

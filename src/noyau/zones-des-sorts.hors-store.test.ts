@@ -103,7 +103,7 @@ describe('Ce que la donnée seule joue', () => {
     expect([effrayes('croix'), effrayes('prudente')]).toEqual([[1, 0, 1], [0, 0, 0]]);
   });
 
-  it('Frisson du givre : qui entre après coup perd aussi son Avantage, le lanceur non (LDB 43 l.216)', () => {
+  it('Frisson du givre : qui entre après coup perd aussi son Avantage, le lanceur non (LDB 43 l.214)', () => {
     const c = lancer(auCombat(E('e', 28, { advantage: elanFixe(3) })), 'frisson-du-givre');
     const porte = () => JSON.stringify(c.qui('e').passifsProjetes ?? []).includes('"spendAdvantage"');
     const avant = porte();
@@ -161,7 +161,7 @@ describe('Les dimensions d’une zone', () => {
     expect(lignes(c(['longueur'], 0)).length).toBeGreaterThan(lignes(c([], 0)).length);
   });
 
-  it('Tempête de flammes : haute de 2 mètres, qui vole plus haut passe, et chaque +2 DR élève la colonne (VDM 63 l.271)', () => {
+  it('Tempête de flammes : haute de 2 mètres, qui vole plus haut passe, et chaque +2 DR élève la colonne (VDM 63 l.277)', () => {
     const passe = (prises: string[], m: number) => atteint(lancer(auCombat(E('e', 12, EN_VOL(m))), 'tempete-de-flammes', { en: { x: 6, y: 4 }, prises }), 'e', 6);
     expect([passe([], 0), passe([], 1), passe([], 2), passe(['taille'], 2), passe(['taille'], 4)]).toEqual([false, false, true, false, true]);
   });

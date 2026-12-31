@@ -480,7 +480,7 @@ describe('le recherché caché', () => {
     expect(issues()).toEqual(['sansTrace', 'piste']);
   });
 
-  // RM 48 l.13
+  // RM 48 l.419
   it('« Chemin égaré » : qui suit le lanceur perd sa trace', () => {
     const { banc, larrons, issues } = traqueCachee();
     const r1 = heros(banc, 'r1');
@@ -512,7 +512,7 @@ describe('le recherché caché', () => {
     expect([debusquer(0, 1), debusquer(0, 60), debusquer(1, 60)]).toEqual([[['piste', 'debusque'], false], [['piste'], true], [['piste', 'debusque'], false]]);
   });
 
-  it.each([[undefined, undefined, false], ['chasser/r1', undefined, true], ['chasser/r1', 3, false]] as const)('Seigneur de la chasse, la proie désignée « %s », en un lieu de Taille %s : un Pistage à 90 trouve sa trace : %s (LDB 43 l.206)', (proie, taille, trouve) => {
+  it.each([[undefined, undefined, false], ['chasser/r1', undefined, true], ['chasser/r1', 3, false]] as const)('Seigneur de la chasse, la proie désignée « %s », en un lieu de Taille %s : un Pistage à 90 trouve sa trace : %s (LDB 43 l.204)', (proie, taille, trouve) => {
     const { banc, limiers, issues } = traqueCachee();
     banc.setState((s) => ({ worldMap: { ...s.worldMap!, places: s.worldMap!.places.map((p) => (p.id === A && taille ? { ...p, taille } : p)) } }));
     banc.setState((s) => ecrireActeur(s, 'l1', (h) => ({ ...h, skills: [{ id: 'pistage', characteristic: 'initiative' as const, advances: 10 }] })));

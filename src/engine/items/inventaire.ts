@@ -130,7 +130,7 @@ export const objetsDesPoches = (c: Combatant): ItemInstance[] =>
   (c.items ?? []).filter((i) => !i.destroyed && !i.equipped && !i.conjured && !(c.weapons ?? []).some((w) => w.uid === i.uid));
 
 /** Les objets de `c` entre lesquels tire l'op `objetPerdu` `o` : ceux de ses poches (`aLaTire`), ceux de prix qu'un sort garde hors du monde pour les lui rendre (`gardes`), ses objets magiques, sinon ceux qui ont un prix ; sous
- *  `valeurMin`, ceux de ces derniers qui la valent et qu'il ne porte pas. HEPG 45 l.55 ; DSLF 018 l.51 */
+ *  `valeurMin`, ceux de ces derniers qui la valent et qu'il ne porte pas. HEPG 45 l.55 ; DSLF 018 l.49 */
 export const objetsAPerdre = (c: Combatant, o: { magiques?: true; gardes?: true; aLaTire?: true; encMax?: number; valeurMin?: number }, cat: Catalogue): ItemInstance[] => {
   if (o.aLaTire) return objetsDesPoches(c);
   if (o.gardes) return (c.items ?? []).filter((i) => i.horsDuMonde?.rendu && !i.inside && valeurDeLObjet(i, cat) > 0);

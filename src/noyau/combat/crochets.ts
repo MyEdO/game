@@ -221,7 +221,7 @@ export function sensDuPlusProche(battle: BattleState, scene: Scene, corps: Comba
   return proche ? sensDepuis(corps.pos!, proche.pos!, echelle) : null;
 }
 
-/** Le crochet d'`applyOps` qui JOUE les ops `aLAutreEnSelle` et `desarconner` (`OpsCtx.onCavalier`). VDM 69 l.25 */
+/** Le crochet d'`applyOps` qui JOUE les ops `aLAutreEnSelle` et `desarconner` (`OpsCtx.onCavalier`). VDM 69 l.31 */
 export function crochetDuCavalier(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onCavalier'>> {
   return {
     onCavalier: (op, cible, ctx) => {

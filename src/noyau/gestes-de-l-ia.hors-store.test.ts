@@ -786,7 +786,7 @@ describe('Les gestes de l’IA (#5042)', () => {
       expect(tour(fumee, coeur, elan, 'groupe')).toEqual(['souffle', 'frappe']);
       expect(tour(fumee, coeur, elan, 'ennemis')).toEqual(['frappe']);
     });
-    it('le hurlement de la Bête indomptable brise ses adversaires avant qu’elle frappe, et épargne les siens (Middenheim 38 l.22)', () => {
+    it('le hurlement de la Bête indomptable brise ses adversaires avant qu’elle frappe, et épargne les siens (MCLB 38 l.22)', () => {
       const bete = { id: 'hurlement-de-la-bete-indomptable' };
       expect(tour(bete, '4e', 1, 'groupe')).toEqual([bete.id, 'frappe']);
       expect(tour(bete, '4e', 1, 'ennemis')).toEqual([bete.id, 'frappe']);

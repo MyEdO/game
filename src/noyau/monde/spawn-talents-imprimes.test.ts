@@ -1,6 +1,6 @@
 /**
  * Un profil imprimé compte déjà ses Talents : engagé, il joue l'imprimé, créature et copie en statbloc, aux deux cœurs
- * (MyEdO/game#1701). EDO 79 l.11 ; Middenheim 57 l.15
+ * (MyEdO/game#1701). EDO 79 l.11 ; MCLB 57 l.15
  */
 import { describe, expect, it } from 'vitest';
 import { creatureToCombatant, statblockDeLaCreature, statblockToCombatant, type SpawnExtras } from './spawn';
@@ -111,7 +111,7 @@ describe.each(COEURS)('un profil imprimé compte déjà ses Talents, au cœur %s
       expect(naitre(profil()).destinee).toBeUndefined();
     });
 
-    it('un Indice formulé se lit sur la Force imprimée (Middenheim 39 l.18)', () => {
+    it('un Indice formulé se lit sur la Force imprimée (MCLB 39 l.18)', () => {
       expect(naitre(profil({ traits: [INDICE] })).traits).toEqual([{ id: 'indice-de-test', value: 9 }]);
     });
 

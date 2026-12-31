@@ -45,9 +45,9 @@ const doc = document(
     })).optional(),
     /** MyEdO/game#5215 */
     factions: refs('faction').optional(),
-    /** ADE I 40 l.11-23 ; Middenheim 54 l.11 ; AA 24 l.23-28 ; VDM 14 l.11 */
+    /** ADE I 40 l.11-23 ; MCLB 54 l.11 ; AA 24 l.23-28 ; VDM 14 l.11 */
     aLaPlaceDe: ref('career').optional(),
-    /** Middenheim 54 l.11 ; AA 24 l.23 ; ADE I 40 l.11 */
+    /** MCLB 54 l.11 ; AA 24 l.23 ; ADE I 40 l.11 */
     especesALaPlaceDe: refs('species').optional(),
     /** AA 24 l.25 */
     talentALaPlaceDe: specRef('talent').optional(),

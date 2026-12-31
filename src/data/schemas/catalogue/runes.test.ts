@@ -1,6 +1,6 @@
 /**
  * #7464 — les genres runiques : supports et supports voisins d'une forme de rune, runes d'une forme dans chacun des deux
- * univers, et leur absence de la création d'artefact. DPG 33 l.19-43, 34 l.7, l.119, l.265, l.365
+ * univers, et leur absence de la création d'artefact. DPG 33 l.19-43, DPG 34 l.7, l.119, l.265, l.365
  */
 import { describe, expect, it } from 'vitest';
 import { runesDeDotation, runesDuGenre } from './ids';

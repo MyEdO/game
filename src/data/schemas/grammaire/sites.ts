@@ -87,11 +87,11 @@ export const siteDuLieuSchema = nommerChamps(affinerAvecCatalogues(z.strictObjec
   surPiste: { label: 'Sur la piste d’une autre expédition' },
 });
 
-/** Les créatures qui tiennent un site ou poursuivent la compagnie, et leur nombre. Lustria 84 l.44-51, 85 l.27-51 ;
+/** Les créatures qui tiennent un site ou poursuivent la compagnie, et leur nombre. Lustria 84 l.44-51, Lustria 85 l.27-51 ;
  *  MyEdO/game#7442 */
 export const adversairesDuSiteSchema = listeSansCle(z.array(troupeDeCreaturesSchema).min(1));
 
-/** Les prises qui déclenchent une activité de poursuite, sa portée et sa relève. Lustria 84 l.44-51, 85 l.27-51 ;
+/** Les prises qui déclenchent une activité de poursuite, sa portée et sa relève. Lustria 84 l.44-51, Lustria 85 l.27-51 ;
  *  MyEdO/game#6501 */
 export const poursuiteDuPillageSchema = nommerChamps(z.strictObject({
   prises: refs('trapping', { min: 1 }),

@@ -771,7 +771,7 @@ describe('Test d’équipage — la chanson de marin est NOMMÉE sur la rangée 
  * remplir le nombre minimum de membres d'équipage requis. Dans ce cas, les résultats du Test
  * d'équipage subissent –2 DR et ne peuvent jamais être meilleurs qu'un Succès Minime. »
  *
- * Cas LIMITE : AUCUN PJ apte (tous Inconscients — LDB 16 l.115, « Vous ne pouvez absolument rien
+ * Cas LIMITE : AUCUN PJ apte (tous Inconscients — LDB 16 l.113, « Vous ne pouvez absolument rien
  * faire de votre tour »). Le jour ne se saute pas en silence : il se JOUE au plancher, et la
  * non-viabilité du groupe est constatée par l'invariant HORS COMBAT (`checkPartyWiped`), qui présente
  * l'écran de défaite et purge le voyage.

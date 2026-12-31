@@ -195,7 +195,7 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   objetMagique: z.boolean().optional(),
   /** ISS 10 l.55 ; DPG 34 l.289 */
   alliage: metalOuGemmeSchema.optional(),
-  /** DPG 33 l.31, 34 l.119 */
+  /** DPG 33 l.31, DPG 34 l.119 */
   matiereSeule: z.literal(true).optional(),
   /** LDB 60 l.26 ; LDB 60 l.30 */
   repetable: z.boolean().optional(),

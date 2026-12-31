@@ -1,6 +1,6 @@
 /**
  * LES SORTS DES HAUTS ELFES, DES PEAUX-VERTES, DE LUSTRIE, DE MYRMIDIA ET DE LA GUEULE, joués par la porte du jeu : chacun fait ce que son livre annonce.
- * HEPG 36-37 ; HCVM p. 120, 456-503 ; Lustria 35, 53 ; AA 26-41 ; ADE2 02 ; AU2 05 ; MSRC 17 ; CRB 072
+ * HEPG 36-37 ; HCVM p. 120, 456-503 ; Lustria 35, 53 ; AA 26-41 ; ADE II 13 ; AU2 05 ; MSRC 17 ; CRB 072
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -338,7 +338,7 @@ describe('Lustrie (Lustria 35 et 53)', () => {
     expect(structureIsDown(b.getState().scene!, w)).toBe(tombe);
     expect(b.getState().scene!.solsPoses?.poses.map((p) => p.terrain) ?? []).toEqual(tombe ? ['decombres'] : []);
   });
-  it('Déraciner les montagnes ne se lance que devant une colline ou une montagne (Lustria 53 l.105)', () => {
+  it('Déraciner les montagnes ne se lance que devant une colline ou une montagne (Lustria 53 l.109)', () => {
     const b = ouvrir('4e', [mage(), loin()]);
     const a = (milieu: string) => { auSite(b, milieu); return refus(b, 'deraciner-les-montagnes'); };
     expect([a('foret'), a('colline'), a('montagne')]).toEqual(['conditionDeLancement', undefined, undefined]);
@@ -426,7 +426,7 @@ describe('Myrmidia (AA 26-41)', () => {
   });
 });
 
-describe('La Gueule (ADE2 12)', () => {
+describe('La Gueule (ADE II 13)', () => {
   it('Bouf ’crâne : Peur 2, et −20 aux adversaires qui y résistent', () => {
     const b = ouvrir('4e', [mage(), pion('h', 'groupe', 8), ennemi()]);
     lancer(b, 'bouf-crane');

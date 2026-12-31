@@ -478,10 +478,10 @@ export interface OpsCtx {
    *  Sort, celui de la source du contexte, ou les fait entendre à `entendueAM` sur place. Sans crochet (moteur pur), l'op reste inerte. LDB 48 l.100 ; LRCC 23 l.269 ; CRB 070 l.365 */
   onZoneDeplacee?: (cible: Combatant, ctx: OpsCtx, entendueAM?: number) => EntreeDuJournal[];
   /** Branché par la couche state (`noyau/retraitDuJeu.crochetDuRetraitDuJeu`) : sort `cible` de la rencontre, que l'effet déjà posé
-   *  y ramène. Sans crochet (moteur pur), seul l'effet se pose. VDM 57 l.146 */
+   *  y ramène. Sans crochet (moteur pur), seul l'effet se pose. VDM 57 l.148 */
   onRetraitDuJeu?: (cible: Combatant, ctx: OpsCtx) => EntreeDuJournal[];
   /** Branché par la couche state (`noyau/combat/crochets.crochetDuCavalier`) : joue le Flow d'`aLAutreEnSelle` sur le cavalier ou la monture de `cible`, ou
-   *  jette `cible` de sa monture. Sans crochet (moteur pur), l'op reste inerte. VDM 69 l.25 */
+   *  jette `cible` de sa monture. Sans crochet (moteur pur), l'op reste inerte. VDM 69 l.31 */
   onCavalier?: (op: Extract<GameOp, { op: 'aLAutreEnSelle' | 'desarconner' }>, cible: Combatant, ctx: OpsCtx) => EntreeDuJournal[];
   /** Point où se pose la zone d'une op `zone`, ou autour duquel arrivent les créatures d'une op `summon`, quand ce n'est pas la
    *  case de sa cible : le point d'arrivée d'une arme lancée qui manque (LDB 14 l.140 ; #4202), la zone visée du Sort

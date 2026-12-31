@@ -1,4 +1,4 @@
-/** CRB 037 l.63-67 et 038 l.210, LDB 18 l.336-340 */
+/** CRB 037 l.63-67 et CRB 038 l.210, LDB 18 l.336-340 */
 import { garanti } from '../lib/garanti';
 import { describe, expect, it } from 'vitest';
 import { composer, type Catalogue } from '../data/schemas/catalogue/catalogue';

@@ -167,7 +167,7 @@ type RegimeDuTest = typeof VOIES_DU_TEST | typeof JETEUR_DU_TEST;
 export const PAR_ADVERSAIRE_ENGAGE = 'parAdversaireEngage';
 /** Régime d'un Flow où l'auteur choisit une quantité (nœud `quantite`) : celui d'un effet du combat. EW 18 l.9, l.19-21 */
 export const QUANTITES = 'quantites';
-/** Régime d'un Flow dont la cible peut trancher un choix (`choix.par`) : celui d'un Sort. ADE2 13 l.55 */
+/** Régime d'un Flow dont la cible peut trancher un choix (`choix.par`) : celui d'un Sort. ADE II 13 l.52 */
 export const CHOIX_DE_LA_CIBLE = 'choixDeLaCible';
 /** Régime d'un Flow dont un corps se rejoue (`repeter`) : celui d'un Sort, et de la rangée d'une table de rencontre. #6231 ; MyEdO/game#6516 */
 export const REPETITIONS = 'repetitions';

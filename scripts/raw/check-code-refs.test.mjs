@@ -141,12 +141,32 @@ const malAncrees = (ligne) => {
   return vues
 }
 
-test('phrase citée contre une ligne qui ne la porte pas → refusée, avec la ligne où elle se lit, sous ses trois graphies', () => {
+test('phrase citée contre une ligne qui ne la porte pas → refusée, avec la ligne où elle se lit, sous chaque graphie', () => {
   for (const ligne of [
     `// « remonte toujours vide » (${LIVRE} 902 l.3)`,
     `// « remonte toujours vide », ${LIVRE} 902 l.3`,
+    `// « remonte toujours vide » — ${LIVRE} 902 l.3`,
+    `// « remonte toujours vide » (cf. ${LIVRE} 902 l.3)`,
+    `// « remonte toujours vide », voir ${LIVRE} 902 l.3`,
     `// ${LIVRE} 902 l.3 : « remonte toujours vide »`,
+    `// ${LIVRE} 902 l.3 « remonte toujours vide »`,
+    `// ${LIVRE} 902 l.3 — « remonte toujours vide »`,
+    `// (${LIVRE} 902 l.3) : « remonte toujours vide »`,
+    `/**\n * « remonte toujours\n * vide » (${LIVRE} 902 l.3)\n */`,
+    `// « remonte toujours vide »\n  // (${LIVRE} 902 l.3)`,
   ]) assert.deepEqual(malAncrees(ligne), [[`${LIVRE} 902 l.3`, [7]]], ligne)
+})
+
+test('phrase mal ancrée en deuxième ligne d’un bloc : la mesure porte la ligne où la citation s’ouvre', () => {
+  withTempSrcDir('x.ts', `const a = 1\n// Le puits.\n// « remonte toujours\n// vide » (${LIVRE} 902 l.3)\n`, (dir, lecteur) => {
+    assert.deepEqual(scanPhrasesMalAncrees(dir, lecteur).map((p) => p.row), [3])
+  })
+})
+
+test('phrase citée contre un groupe de réfs : une seule la porte suffit, aucune ne la porte se refuse', () => {
+  assert.deepEqual(malAncrees(`// « remonte toujours vide » (${LIVRE} 901 l.1 ; ${LIVRE} 902 l.7)`), [])
+  assert.deepEqual(malAncrees(`// « remonte toujours vide » (${LIVRE} 901 l.1 ; ${LIVRE} 902 l.3)`), [[`${LIVRE} 902 l.3`, [7]]])
+  assert.deepEqual(malAncrees(`// (${LIVRE} 902 l.7, l.3) : « remonte toujours vide »`), [])
 })
 
 test('phrase citée à sa ligne, dans sa plage, à une continuation de la réf ou d’une ligne à l’autre → silence', () => {
@@ -157,15 +177,18 @@ test('phrase citée à sa ligne, dans sa plage, à une continuation de la réf o
     `// « remonte toujours vide » (${LIVRE} 902 l.3/7)`,
     `// « y dorment. Un quatrième veille » (${LIVRE} 902 l.12)`,
     `// « Le seau remonte […] dit-on au village » (${LIVRE} 902 l.7)`,
+    `// ${LIVRE} 902 l.7 : « remonte toujours vide », ${LIVRE} 902 l.3`,
   ]) assert.deepEqual(malAncrees(ligne), [], ligne)
 })
 
-test('phrase citée depuis un titre : celui de la ligne citée et celui d’avant se lisent, un titre plus haut non', () => {
-  assert.deepEqual(malAncrees(`// « La cave aux rats » (${LIVRE} 902 l.11)`), [])
-  assert.deepEqual(malAncrees(`// « Le puits sans fond » (${LIVRE} 902 l.11)`), [])
-  assert.deepEqual(malAncrees(`// « La forge du nain » (${LIVRE} 902 l.11)`), [[`${LIVRE} 902 l.11`, [1]]])
+test('phrase citée depuis un titre : ceux qui coiffent la ligne citée, du plus proche au plus haut, jamais celui d’une section voisine', () => {
+  const titre = { forge: 'La forge du nain', puits: 'Le puits sans fond', cave: 'La cave aux rats' }
+  const lue = (nom, l) => malAncrees(`// « ${titre[nom]} » (${LIVRE} 902 l.${l})`).length === 0
+  // `**Le puits sans fond**`, titre en gras de l.5, coiffe l.7 et pas la section « ### » qui le suit.
+  assert.deepEqual([lue('puits', 7), lue('forge', 7), lue('cave', 7)], [true, true, false])
+  assert.deepEqual([lue('cave', 11), lue('forge', 11), lue('puits', 11)], [true, true, false])
+  assert.deepEqual([lue('forge', 9), lue('puits', 9)], [true, false])
 })
-
 test('angles morts déclarés : phrase absente du chapitre, mot isolé, phrase et réf que d’autres mots séparent', () => {
   for (const ligne of [
     `// « le seau remonte plein » (${LIVRE} 902 l.3)`,

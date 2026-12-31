@@ -1,5 +1,5 @@
 /**
- * EFFETS des **Traits & Améliorations** de navire (MDG 54-58) — couche PURE. Distinction RAW (ch.12 l.82,169) :
+ * EFFETS des **Traits & Améliorations** de navire (MDG 54-58) — couche PURE. Distinction RAW (MDG 54 l.82) :
  * les **Traits** sont intégrés à la construction (fixes, `ship.traits` du type), les **Améliorations**
  * s'ajoutent/retirent plus tard (par INSTANCE, `Combatant.upgrades`). L'appelant (state) concatène les deux ;
  * ce module ne lit que des **réfs par id** (`NavalTraitRef` = `{ id, value? }`, JAMAIS un libellé) — l'Indice

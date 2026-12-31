@@ -15,9 +15,10 @@
 // 88 de LDB 08 a décalé la fin du chapitre de +44 lignes, 7 réfs committées tombées sur du vide ou sur
 // un autre paragraphe). Stock PROPRE (`scripts/raw/empty-line-code-refs-stock.json`, même écart) pour
 // que l'un des deux contrôles ne dilue pas la tolérance de l'autre.
-// TROISIÈME contrôle, sans stock (#3129) : une phrase du livre que le citant met entre guillemets contre sa réf
-// (`« … » (<ABRÉV> NN l.X)`, `« … », <ABRÉV> NN l.X`, `<ABRÉV> NN l.X : « … »`) se lit à la ligne citée, ou au titre qui
-// la coiffe. Angles morts : une réf sans phrase citée, et une phrase que le chapitre n'écrit nulle part à la lettre.
+// TROISIÈME contrôle, sans stock (#3129) : une phrase du livre que le citant met entre guillemets contre sa réf ou son
+// groupe de réfs (`« … » (<ABRÉV> NN l.X ; <ABRÉV> NN l.Y)`, `« … », <ABRÉV> NN l.X`, `<ABRÉV> NN l.X : « … »`), d'une
+// ligne à l'autre d'un commentaire compris, se lit à une ligne citée, ou à un titre qui la coiffe. Angles morts : une réf
+// sans phrase citée, une phrase entre guillemets droits, et une phrase que le chapitre n'écrit nulle part à la lettre.
 // Les deux stocks sont soldés (#583, #1898). Soldé, le stock est un fichier ABSENT, lu comme zéro entrée
 // (`lireEntreesDeSite`) : tolérance ZÉRO. Il se régénère par
 // `npx tsx scripts/guards/lib/regenStock.mts scripts/raw/check-code-refs.mjs` ; un site différé y entre
@@ -32,7 +33,7 @@ import { ecartDuVolet } from '../guards/lib/stock.mjs'
 import { SOUS_LOT, lireEntreesDeSite } from '../guards/lib/stockDeSites.mjs'
 import { RACINES_CITANTES, fichiersCitants } from './lib/fichiersCitants.mjs'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
-import { buildIndex, offsetToLine, porterLaLigne } from './reanchor.mjs'
+import { allOccurrences, lineIndex, offsetToLine, porterLaLigne } from './reanchor.mjs'
 
 export const STOCK_PATH = join(dirname(fileURLToPath(import.meta.url)), 'dead-code-refs-stock.json')
 export const EMPTY_LINE_STOCK_PATH = join(dirname(fileURLToPath(import.meta.url)), 'empty-line-code-refs-stock.json')
@@ -118,69 +119,89 @@ export function scanEmptyLineCodeRefs(racines = RACINES_CITANTES, lecteur = LECT
 
 /** Le nombre de mots sous lequel une phrase citée est un mot du livre, que son chapitre écrit partout. */
 const MOTS_D_UNE_PHRASE = 3
-/** Ce qui sépare une phrase citée de la réf qui la suit, puis une réf de la phrase qu'elle annonce. */
-const PUIS_LA_REF = /^[\s,*`]*\(?`?$/
-const PUIS_LA_PHRASE = /^`?\)?\s*:\s*$/
-/** Un titre de chapitre extrait : `# …`, ou une ligne entière en gras. */
-const TITRE = /^(?:<span[^>]*><\/span>)?(?:#+ |\*\*[^*]+\*\*:?$)/
-/** Une ligne citée porte le titre qui la coiffe, et celui de la section de ce titre. */
-const TITRES_LUS = 2
+/** Ce qui sépare une phrase citée de la réf qui la suit, une réf de la suivante du même groupe, puis une réf de la phrase
+ *  qu'elle annonce. */
+const PUIS_LA_REF = /^[\s,*`]*[—–]?\s*\(?(?:(?:cf\.|voir)\s+)?`?$/
+const PUIS_UNE_AUTRE_REF = /^`?\s*[,;/+]?\s*(?:et\s+)?`?$/
+const PUIS_LA_PHRASE = /^`?\)?\s*[:—–]?\s*$/
+/** Le saut de ligne d'un bloc de commentaire et la marque de la ligne suivante. */
+const SUITE_DE_COMMENTAIRE = /\n[ \t]*(?:\*(?!\/)|\/\/+)/g
+/** Un titre de chapitre extrait : `# …`, ou une ligne entière en gras, titre du plus bas niveau. */
+const TITRE = /^(?:<span[^>]*><\/span>)?(?:(#+) |\*\*[^*]+\*\*:?$)/
+const NIVEAU_DU_GRAS = 7
 
-/** Les phrases citées de la ligne `ln` contre leur réf : `{ phrase, abbr, ch, full, ancres }`, `ancres` étant tout ce que
- *  la ligne cite de ce chapitre, continuations comprises. PUR. */
-function* phrasesCitees(ln) {
-  if (!ln.includes('»')) return
-  const refs = porterLaLigne(ln, () => ({ change: false })).sites.map(({ s }) => s).sort((a, b) => a.index - b.index)
-  const nommees = refs.filter((r) => /^\w/.test(r.full) && !r.full.startsWith('l.'))
-  for (const m of ln.matchAll(/«([^«»]+)»/g)) {
+/** Les phrases citées du texte `texte` contre leurs réfs : `{ index, phrase, refs }`, `refs` réunissant le groupe de réfs
+ *  qui les suit (`(LDB 14 l.3 ; MDG 58 l.27)`) et celui qui les annonce, continuations comprises : dans une suite de
+ *  phrases et de réfs, la même réf suit l'une et annonce l'autre. PUR. */
+function* phrasesCitees(texte) {
+  if (!texte.includes('»')) return
+  const refs = porterLaLigne(texte, () => ({ change: false })).sites.map(({ s }) => s).sort((a, b) => a.index - b.index)
+  const entre = (de, a) => texte.slice(de.index + de.full.length, a)
+  const groupe = (i, pas) => {
+    let [de, a] = [i, i]
+    const suit = (k) => refs[k] && refs[k + 1] && PUIS_UNE_AUTRE_REF.test(entre(refs[k], refs[k + 1].index))
+    if (pas > 0) while (suit(a)) a++
+    else while (suit(de - 1)) de--
+    return refs.slice(de, a + 1)
+  }
+  for (const m of texte.matchAll(/«([^«»]+)»/g)) {
     const fin = m.index + m[0].length
-    const ref = nommees.find((r) => r.index >= fin && PUIS_LA_REF.test(ln.slice(fin, r.index)))
-      ?? nommees.find((r) => r.index < m.index && PUIS_LA_PHRASE.test(ln.slice(r.index + r.full.length, m.index)))
-    if (!ref) continue
-    const ancres = refs.filter((r) => r.abbr === ref.abbr && Number(r.ch) === Number(ref.ch)).flatMap((r) => ancresDuSuffixe(r.depart, r.suffix))
-    yield { phrase: m[1], abbr: ref.abbr, ch: ref.ch, full: ref.full, ancres }
+    const apres = refs.findIndex((r) => r.index >= fin)
+    const avant = refs.findLastIndex((r) => r.index < m.index)
+    const lues = [
+      ...(apres >= 0 && PUIS_LA_REF.test(texte.slice(fin, refs[apres].index)) ? groupe(apres, 1) : []),
+      ...(avant >= 0 && PUIS_LA_PHRASE.test(entre(refs[avant], m.index)) ? groupe(avant, -1) : []),
+    ]
+    if (lues.length) yield { index: m.index, phrase: m[1], refs: lues }
   }
 }
 
-/** Parcourt `racines` et retourne les phrases citées que le chapitre de leur réf écrit ailleurs qu'à la ligne citée :
- *  `{ fichier, row, ref, phrase, trouvees }`, `trouvees` étant les lignes qui la portent. */
+/** Parcourt `racines` et retourne les phrases citées qu'un chapitre de leurs réfs écrit, mais à aucune ligne citée :
+ *  `{ fichier, row, ref, phrase, trouvees }`, `trouvees` étant les lignes qui la portent au chapitre de `ref`. */
 export function scanPhrasesMalAncrees(racines = RACINES_CITANTES, lecteur = LECTEUR_DU_DISQUE) {
   const chapitreDe = lignesDuLecteur(lecteur)
-  const index = new Map()
-  const indexDe = (lignes) => index.get(lignes) ?? index.set(lignes, buildIndex(lignes)).get(lignes)
   const mal = []
   for (const f of fichiersCitants(racines)) {
     const rel = f.split('\\').join('/')
-    readFileSync(f, 'utf8').split('\n').forEach((ln, i) => {
-      for (const { phrase, abbr, ch, full, ancres } of phrasesCitees(ln)) {
-        const lignes = chapitreDe(abbr, ch)?.lignes
-        if (!lignes) continue
+    const texte = readFileSync(f, 'utf8')
+    let debut = 0
+    for (const bloc of texte.replace(SUITE_DE_COMMENTAIRE, (s) => ' '.repeat(s.length)).split('\n')) {
+      for (const { index, phrase, refs } of phrasesCitees(bloc)) {
         const segments = normalize(phrase).split(ELLIPSIS_SENTINEL).map((s) => s.trim()).filter((s) => s.split(' ').length >= MOTS_D_UNE_PHRASE)
-        const { joined, lineStartOffset } = indexDe(lignes)
-        const trouvees = segments.flatMap((s) => plagesDe(joined, s, lineStartOffset))
-        if (!trouvees.length) continue
-        const lues = ancres.flatMap(([lo, hi]) => [[lo, hi], ...titresDe(lignes, lo)])
-        if (trouvees.some(([a, b]) => lues.some(([lo, hi]) => a <= hi && b >= lo))) continue
-        mal.push({ fichier: rel, row: i + 1, ref: full, phrase: phrase.trim(), trouvees: [...new Set(trouvees.map(([a]) => a))] })
+        const lues = refs.map((r) => ({ r, trouvees: segments.flatMap((s) => plagesDe(r, s, lecteur)) })).filter(({ trouvees }) => trouvees.length)
+        if (!lues.length || lues.some(({ r, trouvees }) => porteUnePlage(r, trouvees, chapitreDe(r.abbr, r.ch).lignes))) continue
+        const [{ r, trouvees }] = lues
+        mal.push({ fichier: rel, row: texte.slice(0, debut + index).split('\n').length, ref: `${r.abbr} ${r.ch} l.${r.depart}${r.suffix ?? ''}`, phrase: phrase.replace(/\s+/g, ' ').trim(), trouvees: [...new Set(trouvees.map(([a]) => a))] })
       }
-    })
+      debut += bloc.length + 1
+    }
   }
   return mal
 }
 
-/** Les plages de lignes où le chapitre `joined` (`buildIndex`) écrit `segment`. PUR. */
-function plagesDe(joined, segment, lineStartOffset) {
-  const out = []
-  for (let i = joined.indexOf(segment); i !== -1; i = joined.indexOf(segment, i + 1)) {
-    out.push([offsetToLine(i, lineStartOffset), offsetToLine(i + segment.length - 1, lineStartOffset)])
-  }
-  return out
+/** Les plages de lignes où le chapitre de la réf `r` écrit `segment`. */
+function plagesDe({ abbr, ch }, segment, lecteur) {
+  const index = lineIndex(abbr, ch, lecteur)
+  return !index ? [] : allOccurrences(index.joined, segment)
+    .map((i) => [offsetToLine(i, index.lineStartOffset), offsetToLine(i + segment.length - 1, index.lineStartOffset)])
 }
 
-/** Les titres qui coiffent la ligne `l` de `lignes`, en plages d'une ligne. PUR. */
+/** Une des `trouvees` tombe-t-elle à une ligne que cite la réf `r`, ou à un titre qui la coiffe ? PUR. */
+function porteUnePlage(r, trouvees, lignes) {
+  const lues = ancresDuSuffixe(r.depart, r.suffix).flatMap(([lo, hi]) => [[lo, hi], ...titresDe(lignes, lo)])
+  return trouvees.some(([a, b]) => lues.some(([lo, hi]) => a <= hi && b >= lo))
+}
+
+/** Les titres qui coiffent la ligne `l` de `lignes`, du plus proche au plus haut, chacun d'un niveau au-dessus du
+ *  précédent, en plages d'une ligne. PUR. */
 function titresDe(lignes, l) {
+  const niveauDe = (ligne) => { const m = TITRE.exec(ligne ?? ''); return m && (m[1]?.length ?? NIVEAU_DU_GRAS) }
   const out = []
-  for (let k = l - 1; k >= 0 && out.length < TITRES_LUS; k--) if (TITRE.test(lignes[k] ?? '')) out.push([k + 1, k + 1])
+  let niveau = niveauDe(lignes[l - 1]) ?? Infinity
+  for (let k = l - 2; k >= 0; k--) {
+    const n = niveauDe(lignes[k])
+    if (n && n < niveau) { out.push([k + 1, k + 1]); niveau = n }
+  }
   return out
 }
 

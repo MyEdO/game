@@ -154,7 +154,7 @@ describe('parade : pénalité de main secondaire + exception Parade/Défensive (
   });
 });
 
-describe('Taille en combat (T1) + env injecté — attackModifiers (LDB 14 l.116-129 / 85 l.301-303)', () => {
+describe('Taille en combat (T1) + env injecté — attackModifiers (LDB 14 l.116-129 / LDB 85 l.364-366)', () => {
   // bow portée 60, distanceTiles 28 → 56 m ≤ 60 = Moyenne (+0, pas de ligne de portée) : isole la Taille.
   it('tir : mod de Taille de la cible (Grande → +20)', () => {
     const mods = attackModifiers(mk(), mk({ size: 'grande' }), bow, { kind: 'distance', distanceTiles: 28, metresPerTile: 2, env: [], resolveTrapping: objetDuTest }, cat).mods;

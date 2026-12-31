@@ -289,7 +289,7 @@ describe('coutures légitimes : chaque entrée de RATCHET_EXCEPTIONS est jugée 
       expect(parserSousCatalogue(traitInstanceSchema, t, cat).success, JSON.stringify(t)).toBe(true);
     }
     const lus: [string, TraitPose][] = [
-      ['Arme (BF +4)', { id: 'arme', value: { sum: [{ bonusOf: 'force' }, 4] } }], // Middenheim 39 l.18
+      ['Arme (BF +4)', { id: 'arme', value: { sum: [{ bonusOf: 'force' }, 4] } }], // MCLB 39 l.18
       ['Morsure (BF)', { id: 'morsure', value: { bonusOf: 'force' } }],
       ['Attaque caudale +12 (Venin)', { id: 'attaque-caudale', value: 12, confere: [{ id: 'venin' }] }], // ZI 15 l.19
       ['Arme (Crocs) +10 (Infecté)', { id: 'arme', value: 10, arg: 'Crocs', confere: [{ id: 'infecte' }] }], // ZI 15 l.19

@@ -143,7 +143,7 @@ describe('Poursuite terrestre (#95)', () => {
     const p = pursuitOf(banc.getState())!;
     // Rien n'est authoré sur l'Effet : chaque coureur EST sa fiche — nom, `char.M` et Athlétisme, et
     // deux fiches différentes donnent deux coureurs différents (`creatures.json` : Brute M 4 /
-    // Athlétisme 45, Middenheim 52 l.13 ; Athlète M 5 / Athlétisme 65, Middenheim 52 l.23).
+    // Athlétisme 45, MCLB 52 l.13 ; Athlète M 5 / Athlétisme 65, MCLB 52 l.23).
     expect(fichesDe(p, p.poursuivants).map((f) => [f.id, f.label, f.movement, testValue(f, { skill: { id: 'athletisme' } }, undefined, bestiaire)])).toEqual([
       ['foe-1', 'Brute', 4, 45], ['foe-2', 'Athlète', 5, 65],
     ]);
@@ -164,7 +164,7 @@ describe('Poursuite terrestre (#95)', () => {
       partyRole: 'pursuing', distance: 4, skill, foes: [{ id: 'moritz-valgeir' }],
     });
     const fiche = entreeDe('creatures', 'moritz-valgeir', bestiaire)!;
-    // Middenheim 13 l.126-132 ; LDB 61 l.5, l.21, l.38
+    // MCLB 13 l.126-132 ; LDB 61 l.5, l.21, l.38
     const malusEncombrement = -10;
     expect(fiche.skills.find((s) => s.id === skill)?.value).toBe(valeurImprimee);
     expect(testValue(pursuitOf(banc.getState())!.fiches![0], { skill: { id: skill } }, undefined, bestiaire)).toBe(valeurImprimee + malusEncombrement);

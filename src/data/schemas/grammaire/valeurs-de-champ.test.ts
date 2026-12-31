@@ -141,7 +141,7 @@ const NOMMES = [
   'structure|engin|vehicule',
   // `magieDeLArmeSchema`. RM 48 l.105
   'requise|absente',
-  // `horsDuMonde.fin`, `horsDuMonde.reprise` et `objetPerdu.parmi`. ISS 11 l.31 ; DSLF 018 l.51
+  // `horsDuMonde.fin`, `horsDuMonde.reprise` et `objetPerdu.parmi`. ISS 11 l.25 ; DSLF 018 l.49
   'rendu',
   // `prendreEnMain.de`, `altitude.comme`, `transformerLObjet.en.matiere` : DSLF 018 l.23 ; VDM 39 l.83-85 ; ISS 10 l.31
   'sol|cible',
@@ -821,7 +821,7 @@ const NOMMES = [
   // `pourChaque.who.near` : autour du véhicule où l'auteur est à bord. EW 20 l.66, l.76
   'sonVehicule',
   'engages',
-  // `choix.par` et `suspendreLObjet.parmi`. ADE2 13 l.55 ; Lustria 53 l.73 ; VDM 63 l.202
+  // `choix.par` et `suspendreLObjet.parmi`. ADE II 13 l.52 ; Lustria 53 l.73 ; VDM 63 l.202
   'cible',
   // `variationDeJaugeSchema` : le sens de la variation d'une jauge du navire. MDG 50 l.55
   'versZero',

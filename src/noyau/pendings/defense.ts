@@ -23,7 +23,7 @@ export interface DefenseDue {
   /** La Compétence substituée à Corps à corps (`mode: 'substituee'`), figée à l'ouverture ou au choix de l'option ; sa valeur
    *  se relit au jet (`defenseSubOf`). LDB 09 l.105, l.207, l.287 ; CRB 021 l.262 ; DPG 28 l.23 */
   competenceSubstituee?: RefDesignee;
-  /** Modes de réaction OFFERTS : contre un tir (LDB 14 l.40/44, 62 l.305 :
+  /** Modes de réaction OFFERTS : contre un tir (LDB 14 l.40/44, LDB 62 l.294 :
    *  Esquive seule à Bout Portant, Parade seule avec bouclier Protectrice 2+), ou en mêlée pour un défenseur battu
    *  (CRB 021 l.63 : Esquive seule). Absent = Parade/Esquive libres. `distanceTiles` sert au breakdown Projectiles
    *  (finishRanged). */

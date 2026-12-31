@@ -2140,7 +2140,7 @@ export function evaluateMissile(
 }
 
 /**
- * Re-dérive une incantation figée avec un bonus de DR (Chance « +1 DR », ch.17 l.26) : on ne
+ * Re-dérive une incantation figée avec un bonus de DR (Chance « +1 DR », LDB 17 l.24) : on ne
  * relance pas le d100 — le succès reste celui du jet propre ; on recalcule cast/NI et, pour un
  * Projectile magique, les Dégâts. Cumulable (on ajoute `bonusSL` au DR courant).
  * `current.malepierreConsumed` (déjà figé au premier Test, doublement inclus dans `current.sl`)
