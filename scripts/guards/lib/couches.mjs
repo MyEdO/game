@@ -22,7 +22,6 @@
 // La clé d'un outillage (`couvre`) : finie par `/`, un dossier et tout ce qu'il contient ; sinon, un fichier exact.
 // Toute autre zone lui est fermée, même pour un type.
 import { posix as cheminPosix } from 'node:path';
-import { tableTotale } from '../../../src/lib/tableTotale.ts';
 
 /** Les surfaces du noyau (#2817 D9, #5187) : les portes de `noyau` pour un hôte, la surface entière puis le vocabulaire des
  *  modèles 3D qu'elle réexporte, seuls modules de `src/noyau/` et `src/scenes/` qui réexportent (`murs/reexportation`,
@@ -78,10 +77,10 @@ export function ligneDeProjet(dossier, declarations = {}) {
     ...DROITS_D_UN_PROJET,
     dossier,
     importe: Object.freeze([...new Set([...DROITS_D_UN_PROJET.importe, ...affichagesDeclares])]),
-    portes: dictionnaireFige({
-      ...DROITS_D_UN_PROJET.portes,
-      ...tableTotale(affichagesDeclares, (z) => PORTES_D_AFFICHAGE[z] ?? Object.freeze([])),
-    }),
+    portes: dictionnaireFige(Object.fromEntries([
+      ...Object.entries(DROITS_D_UN_PROJET.portes),
+      ...affichagesDeclares.map((z) => [z, PORTES_D_AFFICHAGE[z] ?? Object.freeze([])]),
+    ])),
     ...(outillage && { outillage: Object.freeze({ ...outillage }) }),
     affichages: affichagesDeclares,
   });
