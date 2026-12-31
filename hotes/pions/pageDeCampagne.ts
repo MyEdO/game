@@ -89,18 +89,18 @@ const chronique = (tours: readonly ChroniqueDuTour[]): string =>
  *  tour ou un geste joué, la sauvegarde et le suivi à garder. Il passe d'un fil à l'autre par clonage (`postMessage`). */
 interface RenduDeLaPartie { modele: EcranDeLaCarte & Required<Pick<EcranDeLaCarte, 'appel'>>; combats: IssueDuCombat[]; garder: { save: Sauvegarde; suivi: SuiviDeLaCampagne } | null }
 type Sauvegarde = ReturnType<PartieDeCampagne['sauver']>;
-/** Ce que la page demande à sa partie : l'ouvrir, sous le titre de la page, neuve à la graine `de` ou reprise de la sauvegarde `de`, puis jouer le tour
+/** Ce que la page demande à sa partie : l'ouvrir, sous le titre de la page, neuve à la graine et aux règles maison de `de` ou reprise de la sauvegarde `de`, puis jouer le tour
  *  suivant, ou l'appel qu'un élément de la carte porte (`data-jeu`), celui qui montre sa carte au cadre d'une ville ou du
  *  monde (`changerDeCadre`). MyEdO/game#4277 */
-type DemandeALaPartie = { ouvrir: string; de: number | { save: Sauvegarde; suivi: SuiviDeLaCampagne | null } } | 'tour' | Appel;
+type DemandeALaPartie = { ouvrir: string; de: { graine: number; regles: ReturnType<typeof reglesDuStockage> } | { save: Sauvegarde; suivi: SuiviDeLaCampagne | null } } | 'tour' | Appel;
 
-/** Ouvre une partie du jeu de campagne `partie`, à la graine ou de la sauvegarde `de`, montrée sur l'écran de la carte de `titre` : son premier
+/** Ouvre une partie du jeu de campagne `partie`, neuve ou reprise selon `de`, montrée sur l'écran de la carte de `titre` : son premier
  *  rendu, `tourSuivant`, qui joue le tour, garde ses rencontres jouées et les faits de sa chronique et rend le rendu
  *  qui suit, et `jouer`, qui joue l'appel `appel` (`jouerLAppel`) et rend le rendu qui suit ; un tour refusé se dit
  *  sous le cartouche. Le choix et la vue sont à la page. */
 function ouvrirLaPartieDeLaPage({ ouvrir, jouerLOuverture, jouerLeTour, projeterLaPartie, recharger, sauver }: PartieDeCampagne, { ouvrir: titre, de }: Extract<DemandeALaPartie, { ouvrir: string }>): { rendu: RenduDeLaPartie; tourSuivant(): RenduDeLaPartie; jouer(appel: Appel): RenduDeLaPartie } {
-  const { o, suivi } = typeof de === 'number' ? { o: ouvrir(de), suivi: null } : { o: recharger(de.save), suivi: de.suivi };
-  if (typeof de === 'number') jouerLOuverture(o);
+  const { o, suivi } = 'graine' in de ? { o: ouvrir(de.graine, { regles: de.regles }), suivi: null } : { o: recharger(de.save), suivi: de.suivi };
+  if ('graine' in de) jouerLOuverture(o);
   const { tours, rencontres }: SuiviDeLaCampagne = { tours: [...suivi?.tours ?? []], rencontres: [...suivi?.rencontres ?? []] };
   let combats = 0;
   const garder = (): RenduDeLaPartie['garder'] => {
@@ -354,6 +354,8 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     quitterLeTitre();
     partieEnLigne({ campagne: partie, jeu: duGroupe.jeu, duGroupe, reseau, poser, graine, decor, vie, salle: section, nouvelleSection: () => sectionDuGroupe(section).section, reprise, retour: () => { fermer(); titrer(); } });
   };
+  /** Un monde neuf observé, aux règles maison réglées pour le jeu à l'écran titre. MyEdO/game#8053 */
+  const observerUnMondeNeuf = () => ouvrir({ ouvrir: titre, de: { graine: graine(), regles: reglesDuStockage(duGroupe.garde, duGroupe.jeu) } });
   /** Le monde observé, repris de sa sauvegarde `save`. */
   const reprendreLObservation = (save: Sauvegarde) => ouvrir({ ouvrir: titre, de: { save, suivi: lireLeSuivi(stockage, joueur, save.savedAt) } });
   brancher((jeu) => {
@@ -361,7 +363,7 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
       if (jeu.accueil === 'observer') {
         return lireLaSauvegarde(stockage, joueur, AUTO_SLOT) ? demanderAuTitre(t('ecran.accueil.observer.reprise'), [
           { nom: t('ecran.accueil.observer.reprendre'), attrs: 'data-observation="reprendre"' }, { nom: t('ecran.accueil.observer.nouvelle'), attrs: 'data-observation="nouvelle"' },
-        ]) : ouvrir({ ouvrir: titre, de: graine() });
+        ]) : observerUnMondeNeuf();
       }
       if (jeu.accueil === 'salon') {
         const gardee = campagneAReprendre(duGroupe.garde, duGroupe.jeu);
@@ -376,7 +378,7 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     if (save) mener(save);
     else titrer();
   }, (reglage) => {
-    jouerUnReglage(stockage, reglesDuStockage(stockage), reglage, null);
+    jouerUnReglage(duGroupe.garde, duGroupe.jeu, reglage, null);
     oublierLeTutoriel(stockage);
     titrer();
   });
@@ -397,7 +399,7 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     const observation = cible.closest<HTMLElement>('[data-observation]')?.dataset.observation;
     if (observation) {
       const save = observation === 'reprendre' && lireLaSauvegarde(stockage, joueur, AUTO_SLOT);
-      return save ? reprendreLObservation(save) : ouvrir({ ouvrir: titre, de: graine() });
+      return save ? reprendreLObservation(save) : observerUnMondeNeuf();
     }
     const table = cible.closest<HTMLElement>('[data-en-ligne]')?.dataset.enLigne;
     if (table) return menerEnLigne(table === 'reprendre' ? campagneAReprendre(duGroupe.garde, duGroupe.jeu)?.monde ?? null : null);

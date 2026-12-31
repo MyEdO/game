@@ -17,7 +17,7 @@ import { testScene } from '../scenes/test-fixture';
 import type { Combatant, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
-import { coupFerme, champAttendSaFenetre } from './targetingHolder';
+import { coupFerme, champTenu } from './targetingHolder';
 import { pushDisplay } from './rollSeam';
 import { openAttackCascade } from './combat/attaque';
 import { PASSE } from './laissezPasser.testkit';
@@ -139,7 +139,7 @@ describe('#5636 — l’offre de frappe suivante est une étape de la séquence 
     expect(seq.participants[seq.cursor].id, 'prémisse : le curseur reste sur l’offre').toBe(offres(g())[0].id);
     expect(seq.participants[seq.participants.length - 1]?.committed, 'prémisse : une étape non validée suit l’offre').toBeFalsy();
     expect(coupFerme(g())).toBe(true);
-    expect(champAttendSaFenetre(g()), 'la carte n’attend aucune fenêtre').toBe(false);
+    expect(champTenu(g()), 'la carte n’attend aucune fenêtre').toBe(false);
     const cible = g().battle!.combatants.find((c) => c.camp === 'ennemis' && !g().pendingCleave!.hitIds.includes(c.id))!;
     g().frapperEnBalayage(cible.id);
     expect(attaqueEnCours(g()), 'la frappe suivante est posée sur l’offre').toMatchObject({ targetId: cible.id, cleave: true });

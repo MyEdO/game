@@ -32,12 +32,13 @@ export interface ModeleServi {
   clips?: Readonly<Partial<Record<RoleDAnimation, string>>>;
 }
 
-/** Ce que la page sert à côté d'elle : les textures sous `textures` et leurs fichiers, les kits d'arête sous `modeles`,
+/** Ce que la page sert à côté d'elle : les textures sous `textures`, leurs fichiers et la couleur moyenne des `compressees`, les kits d'arête sous `modeles`,
  *  par famille et les décors rigides par type de décor. */
 export interface Servis {
   textures: string;
   releve?: string;
   fichiers: ReadonlySet<string>;
+  compressees: ReadonlyMap<string, string>;
   kits: ReadonlyMap<string, ModeleServi>;
   decors: ReadonlyMap<string, ModeleServi>;
   vehicules: ReadonlyMap<string, ModeleServi>;

@@ -40,7 +40,7 @@ const recomposer = (cat: typeof cat4e) => composerLeJeu({ regles: cat.compositio
 
 /** Les ids des règles optionnelles que les réglages de `partie` offrent. */
 const offertes = (partie: typeof partie4e): string[] =>
-  reglagesEnScene(null, {}, partie.etat(), {}).familles.flatMap((f) => f.regles.map((r) => r.id));
+  reglagesEnScene(null, null, partie.etat(), {}).familles.flatMap((f) => f.regles.map((r) => r.id));
 
 const REFUS_4E_SOUS_5E = { motif: 'editionHorsCoeur', edition: '4e', coeur: '5e' };
 const pretire: HerosEngage = { pretire: PRETIRE_DE_TEST.id };
@@ -72,9 +72,9 @@ describe('le cœur de règles de la partie', () => {
 
   it('régler ou rétablir `creation-5e` sous le cœur 5e est refusé', () => {
     const refus = t('houseRules.refus.horsCoeur', { id: 'creation-5e', coeur: '5e' });
-    expect(() => jouerUnReglage(null, {}, { type: 'regle', args: ['creation-5e', true] }, partie5e)).toThrow(ErreurDeGeste);
-    expect(() => jouerUnReglage(null, {}, { type: 'regle', args: ['creation-5e', true] }, partie5e)).toThrow(refus);
-    expect(() => jouerUnReglage(null, {}, { type: 'retablir', args: ['creation-5e'] }, partie5e)).toThrow(refus);
+    expect(() => jouerUnReglage(null, null, { type: 'regle', args: ['creation-5e', true] }, partie5e)).toThrow(ErreurDeGeste);
+    expect(() => jouerUnReglage(null, null, { type: 'regle', args: ['creation-5e', true] }, partie5e)).toThrow(refus);
+    expect(() => jouerUnReglage(null, null, { type: 'retablir', args: ['creation-5e'] }, partie5e)).toThrow(refus);
   });
 
   it('sous le cœur 5e, un pré-tiré et un brouillon 4e sont refusés à l’engagement, un brouillon 5e admis', () => {

@@ -3,7 +3,7 @@ import { parentPort, workerData } from 'node:worker_threads'
 import { gzipSync } from 'node:zlib'
 
 const { ecrireLeMorceau } = await import(workerData)
-parentPort.on('message', (morceau) => {
+parentPort.on('message', ({ morceau }) => {
   const { releve, ebauche, detail } = ecrireLeMorceau(morceau)
   parentPort.postMessage({ releve, ebauche: gzipSync(ebauche, { level: 9 }), detail: gzipSync(detail, { level: 9 }) })
 })

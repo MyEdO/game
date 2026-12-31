@@ -41,6 +41,12 @@ jobs:
           path: node_modules/.cache/releves-du-bati
           key: releves-du-bati-${{ hashFiles('src/noyau/monde/**', 'src/scenes/villes/**') }}
           restore-keys: releves-du-bati-
+      # Les textures se recompressent par image changée (`scripts/web/textures-compressees.mjs`, #7374).
+      - uses: actions/cache@v6
+        with:
+          path: node_modules/.cache/textures-compressees
+          key: textures-compressees-${{ hashFiles('hotes/godot/projet/textures/provenance.json', 'scripts/web/*textures*.mjs') }}
+          restore-keys: textures-compressees-
       - run: node hotes/godot/asset/recuperer-modeles.mjs
       # Le navigateur qui photographie les plateaux de combat (`deposerLesPlateaux`).
       - run: npx playwright install chromium

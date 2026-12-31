@@ -853,20 +853,24 @@ def coiffe(m, primitive, P, D, a, mat="pierre"):
 
 
 def fourneau(D, G, pieces, a):
-    """Un fourneau de cuisine d'après `FOURNEAU` : un massif de brique à deux cendriers, son plan de pierre à deux foyers ;
+    """Un fourneau de cuisine d'après `FOURNEAU` : un massif de brique à deux portes de fer, son plan de pierre à deux foyers ;
     une marmite, une bouilloire, un pot ; une hotte, sa gaine ; une tringle et ses trois poêlons."""
     F, brique, pierre, fer, cuivre, P = D["FOURNEAU"], pieces["brique"], pieces["pierre"], pieces["fer"], pieces["cuivre"], G.primitives
     c, cotes = pave(P[F["massif"]])
-    ombres = [pave(P[rang]) for rang in F["cendriers"]]
+    portes = [pave(P[rang]) for rang in F["cendriers"]]
     appareil(brique, c, cotes, c.z - cotes[2] / 2, c.z + cotes[2] / 2, F["parement"], D["TAILLE"], a, {}, "brique")
-    for q, (lx, ly, lz) in ombres:
-        planche(pieces["ombre"], q - HAUT * (lz / 2), q + HAUT * (lz / 2), X, Y, lx / 2 - 0.03, ly / 2, 0.004, "ombre")
+    for q, (lx, ly, lz) in portes:
+        planche(fer, q - HAUT * (lz / 2), q + HAUT * (lz / 2 - 0.04), X, Y, lx / 2 - 0.045, ly / 2, 0.004, "fer")
+        face = q + FRONT * (ly / 2 + 0.004)
+        for z in (-0.28, 0.24):
+            penture = face + HAUT * (lz * z)
+            planche(fer, penture - X * (lx / 2 - 0.02), penture + X * (lx * 0.22), Y, HAUT, 0.006, 0.014, 0.002, "fer")
+        loquet = face + X * (lx * 0.3)
+        fil(fer, loquet, loquet + FRONT * 0.03, 0.007, 8, "fer")
+        fil(fer, loquet + FRONT * 0.03 - HAUT * 0.045, loquet + FRONT * 0.03 + HAUT * 0.03, 0.009, 8, "fer")
         for cote in COTES:
             planche(pierre, q + X * (cote * (lx / 2 - 0.02)) - HAUT * (lz / 2), q + X * (cote * (lx / 2 - 0.02)) + HAUT * (lz / 2), X, Y, 0.02, ly / 2 + 0.006, 0.003, "pierre")
         planche(pierre, q + HAUT * (lz / 2 - 0.02) - X * (lx / 2), q + HAUT * (lz / 2 - 0.02) + X * (lx / 2), Y, HAUT, ly / 2 + 0.006, 0.02, 0.003, "pierre")
-        buche = q + HAUT * (-lz / 2 + 0.05)
-        for y, r in ((-0.09, 0.034), (0.0, 0.03), (0.08, 0.036)):
-            tournee(pieces[MAT], buche + X * y - Y * (ly * 0.45), buche + X * y + Y * (ly * 0.45), X, HAUT, r, CYLINDRE, 8)
     c, (lx, ly, lz) = pave(P[F["plan"]])
     planche(pierre, c - X * (lx / 2), c + X * (lx / 2), Y, HAUT, ly / 2, lz / 2, 0.008, "pierre")
     for rang in F["foyers"]:

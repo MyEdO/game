@@ -45,7 +45,7 @@ def exporter(chemin, avec_uv):
         chemin, export_yup=True, export_apply=True, export_animations=True,
         export_animation_mode="NLA_TRACKS", export_optimize_animation_keep_anim_object=True,
         export_skins=False, export_morph=False, export_texcoords=avec_uv, export_normals=True,
-        export_materials="EXPORT", export_cameras=False, export_lights=False, export_extras=False, use_selection=False,
+        export_vertex_color="ACTIVE", export_active_vertex_color_when_no_material=False, export_materials="EXPORT", export_cameras=False, export_lights=False, export_extras=False, use_selection=False,
     )
     return chemin.read_bytes()
 

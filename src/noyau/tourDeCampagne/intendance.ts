@@ -33,6 +33,7 @@ import {
 } from '../recrutement';
 import { ravitaille } from '../previsionsDeTrajet';
 import { besoinsDuConvoi } from '../convoi';
+import { bateauxAQuai } from '../bateauDuVoyage';
 import { activitesDuSite } from '../sites';
 import { dire } from '../../i18n';
 import type { MotifDeLIA } from './etat';
@@ -41,13 +42,22 @@ import { tenuParUnHostile } from './presence';
 import { joursDuTour, TRAVAILLER } from './reglage';
 import { refusDOrdonner } from './ordres';
 
+/** La compagnie `id` prend-elle la mer ou le fleuve sur son propre bateau pour la première route de son chemin de `depuis` au lieu du
+ *  motif `motif` ? PUR. MyEdO/game#8024 */
+export function partAFlot(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, depuis: IdDeLieu, motif: MotifDeLIA): boolean {
+  const profil = compagnieParId(s, id)?.pilotage?.profil;
+  if (!bateauxAQuai(s, id).length || motif.cible.lieu === depuis) return false;
+  const [premier] = cheminVers(s, id, depuis, motif.cible.lieu, profil === undefined ? undefined : s.profilsDeCompagnie[profil]?.ordres?.heuresParJour);
+  return premier?.bateau !== undefined;
+}
+
 /** Les postes que le profil de la compagnie `id` juge indispensables à sa marche vers le motif `motif` (`ordres.postes`), que
- *  son chemin ou le site qu'il explore (`activitesDuSite`) demande et que nul n'y tient (`postesSansTitulaire`) ; et d'abord ceux de son convoi (`besoinsDuConvoi`), un par personne qui manque. PUR. MyEdO/game#5602 ;
+ *  son chemin ou le site qu'il explore (`activitesDuSite`) demande et que nul n'y tient (`postesSansTitulaire`) ; et d'abord ceux de son convoi (`besoinsDuConvoi`), à flot quand elle part sur son bateau (`partAFlot`), un par personne qui manque. PUR. MyEdO/game#5602 ;
  *  MyEdO/game#7616 ; MyEdO/game#7625 */
 function postesAPourvoir(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, depuis: IdDeLieu, motif: MotifDeLIA): Besoin[] {
   const c = compagnieParId(s, id);
   const ordres = c?.pilotage && s.profilsDeCompagnie[c.pilotage.profil]?.ordres;
-  const duConvoi = besoinsDuConvoi(s, id).flatMap(({ def, requis, qui }) => Array.from({ length: Math.max(0, requis - qui.length) }, (): Besoin => ({ poste: { activite: def.id } })));
+  const duConvoi = besoinsDuConvoi(s, id, partAFlot(s, id, depuis, motif)).flatMap(({ def, requis, qui }) => Array.from({ length: Math.max(0, requis - qui.length) }, (): Besoin => ({ poste: { activite: def.id } })));
   if (!ordres?.postes?.length) return duConvoi;
   const cat = s.catalogue;
   const aFouiller = motif.but === 'explorer' ? placeById(s.worldMap!, motif.cible.lieu) : undefined;

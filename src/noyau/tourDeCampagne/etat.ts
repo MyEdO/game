@@ -1,7 +1,8 @@
 import type { z } from 'zod';
 import type { reglageDuTourSchema } from '../../data/schemas/defs-scenes/reglages';
-import type { IdDeCompagnie, IdDeModeDeVoyage, IdDeRoute } from '../designations';
+import type { IdDeCompagnie, IdDeModeDeVoyage, IdDePossession, IdDeRoute } from '../designations';
 import type { RefDeLieu } from '../../data/schemas/grammaire/lieu';
+import type { Id } from '../../data/schemas/grammaire/ref';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { IdDeLieu } from '../../lib/idDeLieu';
 import type { ButDeCampagne } from '../../engine/journal';
@@ -15,8 +16,8 @@ import type { Approche } from '../approches';
 /** L'ordre d'une compagnie pour un tour : tenir son lieu, occupée par une offre qui prend le tour (`occupee`) ou libre d'en recevoir un autre, assaillir la place qu'elle assiège ou qui l'assiège (`peutAssaillir`, MyEdO/game#7708), y travailler (`seMettreAuTravail`), en rejoindre les hommes et s'y dissoudre (`rejoindreSonLieu`, MyEdO/game#7672), guetter de ce lieu les voyageurs de la route `route`, ou qui gagne le lieu `lieu` (`embuscadesDuTour`, DSLF 099 l.7), approcher la place voisine `lieu` (`noyau/approches.ts`, MyEdO/game#7710), sortir de son camp au lieu `lieu`
  *  ou y porter ce camp (`noyau/camps.ts`, MyEdO/game#7875), ou voyager par la route
  *  `route` vers le lieu `vers` au mode `mode`, à `heuresParJour` heures de route par jour (absent : la base de la carte,
- *  `baseHoursPerDay`). LDB 51 l.195 ; LDB 08 l.107 ; plan § 3.17, § 3.18 ; MyEdO/game#7147 ; MyEdO/game#7467 */
-export type OrdreDeCampagne = { verbe: 'tenir'; occupee?: true } | { verbe: 'travailler' } | { verbe: 'rejoindre' } | { verbe: 'assaillir' } | { verbe: 'embusquer'; route: IdDeRoute } | { verbe: 'embusquer'; lieu: IdDeLieu } | { verbe: 'pister'; proie: IdDeCompagnie } | { verbe: 'sortir' | 'camper'; lieu: IdDeLieu } | { verbe: Approche; lieu: IdDeLieu } | { verbe: 'deplacer'; route: IdDeRoute; vers: RefDeLieu; mode: IdDeModeDeVoyage; heuresParJour?: number };
+ *  `baseHoursPerDay`), sur son bateau `bateau` (Lustria 86 l.72). LDB 51 l.195 ; LDB 08 l.107 ; plan § 3.17, § 3.18 ; MyEdO/game#7147 ; MyEdO/game#7467 */
+export type OrdreDeCampagne = { verbe: 'tenir'; occupee?: true } | { verbe: 'travailler' } | { verbe: 'rejoindre' } | { verbe: 'assaillir' } | { verbe: 'embusquer'; route: IdDeRoute } | { verbe: 'embusquer'; lieu: IdDeLieu } | { verbe: 'pister'; proie: IdDeCompagnie } | { verbe: 'sortir' | 'camper'; lieu: IdDeLieu } | { verbe: Approche; lieu: IdDeLieu } | { verbe: 'deplacer'; route: IdDeRoute; vers: RefDeLieu; mode: IdDeModeDeVoyage; heuresParJour?: number; bateau?: IdDePossession };
 
 /** La marche d'une compagnie, qui survit aux tours jusqu'à son arrivée (`arrivee`, minute de jeu), et l'état de ses
  *  Étapes sous la règle `voyage-etapes` (`EtatDEtape`, MyEdO/game#7127) : son mode (`mode`,
@@ -26,8 +27,8 @@ export type OrdreDeCampagne = { verbe: 'tenir'; occupee?: true } | { verbe: 'tra
  *  la dernière rencontre en chemin qui l'a engagé (plan § 3.13) ; à travers champs quand elle contourne ses postes (`contourne`, `DevisDeTrajet.contourne`) ; le
  *  nombre de ses tranches de marche jugées (`tranchesJugees`, plan § 3.17) ; le rang de son fait `depart`
  *  (`faitDuDepart`, `EtatDeJeu.faitsDuTour`), origine de son arrivée (MyEdO/game#7008) ; sur une piste (`piste`, `poursuivreLaPiste`) ou une sortie de plusieurs routes, celles qui la suivent encore et la minute où
- *  sa proie arrive ; la bande qu'un événement lance contre elle, et si elle la surprend (`assaillants`, `surpris`, `poserLesAssaillants`) et ce que sa défaite vaut à la compagnie (`victoire`, `suivreLIssue`) ; sa position reste `Compagnie.position`, `null` en route. */
-export interface TrajetDuTour extends EtatDEtape { route: IdDeRoute; mode: TravelMode; depuis: RefDeLieu; vers: RefDeLieu; depart: number; heures: number; H: number; arrivee: number; aConfronterDepuis: number; tranchesJugees: number; faitDuDepart: number; contourne?: true; piste?: PisteDuTrajet; assaillants?: Bande; surpris?: true; victoire?: Flow }
+ *  sa proie arrive ; l'uid du bateau à elle qui la porte (`bateau`, `noyau/bateauDuVoyage.ts`), Lustria 83 l.131 ; la bande qu'un événement lance contre elle, et si elle la surprend (`assaillants`, `surpris`, `poserLesAssaillants`) et ce que sa défaite vaut à la compagnie (`victoire`, `suivreLIssue`) ; sa position reste `Compagnie.position`, `null` en route. */
+export interface TrajetDuTour extends EtatDEtape { route: IdDeRoute; mode: TravelMode; depuis: RefDeLieu; vers: RefDeLieu; depart: number; heures: number; H: number; arrivee: number; aConfronterDepuis: number; tranchesJugees: number; faitDuDepart: number; contourne?: true; piste?: PisteDuTrajet; bateau?: string; assaillants?: Bande; surpris?: true; victoire?: Flow }
 
 /** Ce qui reste d'une piste : ses routes, dans l'ordre, et la minute après laquelle la dernière arrive. MyEdO/game#7875 */
 export interface PisteDuTrajet { readonly routes: readonly IdDeRoute[]; readonly apres: number }
@@ -77,3 +78,6 @@ export interface TourDeCampagne {
 
 /** Ce que le jeu déclare du tour (`reglageDuTourSchema`). */
 export type ReglageDuTour = z.output<typeof reglageDuTourSchema>;
+
+/** La politique d'une faction (`politiques`). */
+export type PolitiqueDeFaction = NonNullable<NonNullable<ReglageDuTour['politiques']>[Id<'faction'>]>;

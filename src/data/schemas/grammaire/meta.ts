@@ -29,7 +29,8 @@ export interface MetaChamp {
   transparent?: true;
   /** Libellé FR affiché par l'atelier (Codex/Compendium) à la place de la clé technique. */
   label: string;
-  /** Aide d'atelier — jamais une prose de document (règle stricte 5 : la prose du RAW vit dans `desc`). */
+  /** Aide d'atelier — jamais une prose de document (règle stricte 5 : la prose du RAW vit dans `desc`). Une page construite
+   *  ne la porte pas (`sansAidesDAtelier`, `scripts/web/complements.mjs`). #7810 */
   hint?: string;
   /** Valeur que pose l'atelier à la naissance de l'objet qui exige ce champ (`valeurNeuveDe`) ; la validation ne la lit
    *  jamais, un champ absent reste refusé. */

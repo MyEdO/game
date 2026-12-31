@@ -2,8 +2,9 @@
  *  joue face à la patronne. MyEdO/game#7967 */
 import { describe, expect, it } from 'vitest';
 import { enScene } from '../../../src/hote/enScene';
+import { preparatifsEnScene } from '../../../src/hote/preparatifsEnScene';
 import { jouerLesGestesAttendus } from '../../../src/hote/rencontre';
-import { bourseDeLaCompagnie, toBrass } from '../../../src/noyau';
+import { bourseDeLaCompagnie, ficheDuPorteur, placeById, toBrass, trajetsDepuis } from '../../../src/noyau';
 import { partie } from '../skeggi';
 import { avec, conteur, PAQUET } from './conteur.testkit';
 
@@ -44,6 +45,22 @@ describe('les gens de Skeggi', () => {
     expect(bourse() - avant).toBe(winner === 'joueur' ? 12 : winner === 'adversaire' ? -12 : 0);
     j.o.partie.envoyer(table()!.reponses.find((r) => r.id === 'laisser')!.jeu as Parameters<typeof j.o.partie.envoyer>[0]);
     expect(s().tavernGames).toBeFalsy();
+  }));
+
+  it('la patronne de la Dent d’Or prête : l’argent se reçoit, la dette se lit sur la fiche, et se rend', () => dansLaPeauDe(({ parler }, s) => {
+    const repondre = (...ids: string[]) => parler('la-dent-d-or', 'solveig', ...ids);
+    const offertes = () => enScene(s())!.conversation!.reponses.filter((r) => !r.refus).map((r) => r.id).filter((id) => ['r-pret', 'r-rendre'].includes(id));
+    const bourse = () => toBrass(bourseDeLaCompagnie(s(), s().compagnieDuGroupe));
+    const dette = () => ficheDuPorteur(s(), s().party[0].id)!.pret;
+    const avant = bourse();
+    repondre();
+    expect([offertes(), dette()]).toEqual([['r-pret'], null]);
+    repondre('r-pret', 'p5');
+    expect(bourse() - avant).toBe(dette()!.montant);
+    repondre();
+    expect(offertes()).toEqual(['r-rendre']);
+    repondre('r-rendre', 'd5');
+    expect([bourse(), dette()]).toEqual([avant, null]);
   }));
 
   it('qui l’objectif demande se rejoint d’un geste, même hors de vue', () => dansLaPeauDe(({ flow }, s, j) => {
@@ -100,5 +117,33 @@ describe('les gens de Skeggi', () => {
     jouer(commune.jeu);
     jouerLesGestesAttendus(j.o, [], {}, (e) => (e.pendingCascade ? null : true));
     expect([s().gameTime > avant, toBrass(bourseDeLaCompagnie(s(), s().compagnieDuGroupe)) < bourse, s().pendingRest]).toEqual([true, true, null]);
+  }));
+
+  it('la rameuse vend sa barque : elle attend au Cast Away, la carte l’offre sans prix ; abîmée, la rameuse la répare', () => dansLaPeauDe(({ flow, parler }, s) => {
+    const lieu = PAQUET.worldMap!.places.find((p) => p.id === 'cast-away')!;
+    const bourse = () => toBrass(bourseDeLaCompagnie(s(), s().compagnieDuGroupe));
+    const reponses = () => enScene(s())!.conversation!.reponses.map((r) => r.id);
+    const bateau = () => s().possessions.filter((p) => p.nature === 'navire').find((p) => s().party.some((h) => h.id === p.ownerId))!;
+    flow({ type: 'ops', on: 'groupe', ops: [{ op: 'deplacerCompagnie', vers: { lieu: { id: lieu.id } } }, { op: 'money', montant: { brass: 4800 } }] });
+    parler('cast-away-salle', 'rameuse');
+    expect(reponses()).not.toContain('r-abime');
+    const avant = bourse();
+    parler('cast-away-salle', 'rameuse', 'r-bateaux', 'r-barque', 'r-merci');
+    expect(avant - bourse(), 'six Couronnes').toBe(1440);
+    expect(bateau()).toMatchObject({ vehicleId: 'barque-fluviale', location: { kind: 'au-lieu', ref: { lieu: lieu.id } } });
+    const modes = trajetsDepuis(s(), s().worldMap!, placeById(s().worldMap!, lieu.id)!).flatMap((t) => t.modes.filter((m) => m.aSoi));
+    expect(modes.length, 'les traversées du lac').toBeGreaterThan(0);
+    expect(modes.map((m) => [m.prix, m.refus])).toEqual(modes.map(() => [null, null]));
+    const { geste } = trajetsDepuis(s(), s().worldMap!, placeById(s().worldMap!, lieu.id)!).flatMap((t) => t.modes).find((m) => m.geste.verbe === 'ouvrirLesPreparatifs' && !m.aSoi)!;
+    s().ouvrirLesPreparatifs(...geste.args as Parameters<ReturnType<typeof s>['ouvrirLesPreparatifs']>);
+    const voyage = () => preparatifsEnScene(s())!.besoins.find((b) => b.id === 'voyage')!;
+    expect([voyage().dit, voyage().gestes.map((g) => g.libelle)]).toEqual([expect.stringMatching(/^Une place à bord/), [expect.stringMatching(/^Votre barque .* rien à payer$/)]]);
+    s().fenetreFermer('preparatifs');
+    flow({ type: 'ops', on: 'navire', ops: [{ op: 'wounds', amount: 7, ignoreTB: true, ignoreAP: true }] });
+    const { current, max } = bateau().wounds!;
+    expect(current).toBeLessThan(max);
+    const avantLaReparation = bourse();
+    parler('cast-away-salle', 'rameuse', 'r-abime', 'r-coque');
+    expect([bateau().wounds!.current, avantLaReparation - bourse()], 'Rend 5 Blessures').toEqual([current + 5, 1200]);
   }));
 });

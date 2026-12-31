@@ -163,7 +163,7 @@ export function joinery(atelier: AtelierDeBati, { canvasRoof, delabrementDe, est
       box(wx, 2.542, 0.259, glassW + 0.397, 0.111, 0.749, 'ash', post);
     }
     const offset = model === 1 && shop ? 0.485 : 0.124;
-    windowAt(wx, shop ? 1.646 : 1.79, offset, glassW, shop ? 1.54 : 1.214, paint, seed, !shop && w > 4.77 ? 'ouverts' : undefined);
+    windowAt(wx, shop ? 1.701 : 1.79, offset, glassW, shop ? 1.43 : 1.214, paint, seed, !shop && w > 4.77 ? 'ouverts' : undefined);
     if (shop) {
       box(wx, 0.841, 0.507, glassW + 0.416, 0.129, 0.888, 'ash', wood);
       for (const s of sides) rod([wx + s * glassW * 0.36, 0.246, 0.116], [wx + s * glassW * 0.36, 0.832, 0.802], 0.116, 0.123, post);

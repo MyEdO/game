@@ -4,9 +4,9 @@
  *
  *   cible                              geste
  *   `sea-navigation` `longsVoyages`    `rationDeCale` : la ration-jour de nourriture préservée, `tonneauDeCale` : le
- *                                      tonneau d'eau douce, achetés pour la cale                      MDG 14 l.248-252
+ *                                      tonneau d'eau douce, achetés pour la cale                      MDG 76 l.14-18
  *   `bonne-peche` (escale)             `do` → op navire `rationsDEscale`, la ration-jour à 3 sous de cuivre
- *                                      jusqu'à l'appareillage                                         MDG 15 l.262
+ *                                      jusqu'à l'appareillage                                         MDG 79 l.181
  *
  * Valeur MAISON, sur la consigne de l'utilisateur du 2026-11-07 (fiche
  * `user-doctrine-regle-laissee-ouverte-tranchee-au-plus-juste`) : les vivres de la cale ne sont pas typés, la cale
@@ -24,6 +24,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
+import { documentOuVide } from './lib/documentOuVide.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const SEA = join(ROOT, 'src/data/sea-events.json');
@@ -32,12 +33,12 @@ const CONSIGNE = 'consigne utilisateur 2026-11-07';
 
 const BONNE_PECHE = { kind: 'effet', effet: { type: 'ops', on: 'navire', ops: [{ op: 'rationsDEscale', montant: { brass: 3 } }] } };
 const VIVRES_DE_CALE = { rationDeCale: { id: 'ration-nourriture-preservee' }, tonneauDeCale: { id: 'tonneau-d-eau-douce' } };
-const MAISON_DES_VIVRES = `Les vivres de la cale ne sont pas typés (biscuits de mer, MDG 14 l.166 ; soupe de chou fermenté, MDG 14 l.230) : la cale s'avitaille en ration de nourriture préservée pour un jour (MDG 14 l.251) (${CONSIGNE}).`;
+const MAISON_DES_VIVRES = `Les vivres de la cale ne sont pas typés (biscuits de mer, MDG 74 l.36 ; soupe de chou fermenté, MDG 75 l.29) : la cale s'avitaille en ration de nourriture préservée pour un jour (MDG 76 l.17) (${CONSIGNE}).`;
 
 const arrets = [];
 let gestes = 0;
 
-const brut = readFileSync(SEA, 'utf8');
+const brut = documentOuVide(SEA);
 const sea = JSON.parse(brut);
 const navBrut = readFileSync(NAV, 'utf8');
 const nav = JSON.parse(navBrut);

@@ -146,7 +146,7 @@ export function marcheSousLaSequence(s: Jeu, cat: Catalogue = catalogueDuProcess
   if (!pc || !cle) return null;
   const { cargoId, offreId = cargoId, want, porteurId, lotId } = pc.participants[pc.cursor]?.meta ?? {};
   const achat = typeof offreId === 'string' && typeof want === 'number'
-    ? { offre: offreId, porteur: String(porteurId ?? s.vessel?.uid ?? ''), enc: want } : undefined;
+    ? { offre: offreId, porteur: String(porteurId ?? ''), enc: want } : undefined;
   const compose = !achat ? s : s.port ? { ...s, port: { ...s.port, achat } } : { ...s, landMarket: s.landMarket && { ...s.landMarket, achat } };
   return { cle, marche: marcheOuvert(compose, cle, cat), objet: typeof lotId === 'string' ? { lot: lotId } : typeof offreId === 'string' ? { offre: offreId } : null };
 }

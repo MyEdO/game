@@ -1,0 +1,56 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "sac-de-contrebande"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "jute",
+      "palette": "cuir",
+      "matiere": "prop--toile-de-jute"
+    },
+    {
+      "nom": "corde",
+      "palette": "cuir",
+      "matiere": "prop--corde"
+    },
+    {
+      "nom": "vert",
+      "palette": "vitre",
+      "matiere": "prop--verre-bouteille-vert"
+    },
+    {
+      "nom": "ambree",
+      "palette": "cuir",
+      "matiere": "prop--cire-ambree"
+    },
+    {
+      "nom": "drap",
+      "palette": "vet2",
+      "matiere": "prop--soie"
+    },
+    {
+      "nom": "argent",
+      "palette": "metal",
+      "matiere": "prop--argenterie"
+    },
+    {
+      "nom": "rougevif",
+      "palette": "accent",
+      "matiere": "prop--petale-rouge"
+    },
+    {
+      "nom": "ble",
+      "palette": "cuir",
+      "matiere": "prop--paille"
+    }
+  ],
+  "glb": {
+    "sha256": "7c6aabed9f13047a8e5bf1d90d1d382ef4726822a3191fde0a0bdc4fefe371e6",
+    "octets": 49548
+  }
+}

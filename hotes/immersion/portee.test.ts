@@ -1,6 +1,6 @@
-import { BoxGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, Vector3 } from 'three';
+import { BoxGeometry, Group, IcosahedronGeometry, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { DECORS, PORTEES_M, suivreLaPortee, suivreLesDecors } from './portee';
+import { DECORS, parVoisinage, PORTEES_M, suivreLaPortee, suivreLesDecors, VOISINAGE } from './portee';
 
 describe('suivreLaPortee', () => {
   /** Deux maillages au même lieu, dans un monde décalé de 100 m. */
@@ -62,5 +62,17 @@ describe('suivreLesDecors', () => {
     const actualiser = suivreLesDecors([{ abrite: false, dessins: [{ dessin: maillage, deM: 0, aM: finM }, { dessin: ebauche, deM: finM, aM: 300 }] }]);
     const vus = (x: number) => { actualiser(new Vector3(x, 0, 0)); return [maillage, ebauche].map((m) => Array.from({ length: m.count }, (_, i) => m.instanceMatrix.array[16 * i + 12])); };
     expect([vus(0), vus(loin), vus(loin / 2)]).toEqual([[[0], [loin]], [[loin], [0]], [[0, loin], []]]);
+  });
+});
+
+describe('parVoisinage', () => {
+  const poser = (facettes: number, abrite = false) => {
+    const maillage = new InstancedMesh(new IcosahedronGeometry(1, facettes), new MeshBasicMaterial(), 3);
+    [0, 5, 4 * VOISINAGE.coteM].forEach((x, i) => maillage.setMatrixAt(i, new Matrix4().makeTranslation(x + 1, 0, 1)));
+    return parVoisinage({ abrite, dessins: [{ dessin: maillage, deM: 0, aM: 300 }] }).map(({ dessins: [{ dessin }] }) => Array.from({ length: dessin.count }, (_, i) => dessin.instanceMatrix.array[16 * i + 12]));
+  };
+
+  it('partage par carré de ville un décor lourd à dessiner, et laisse entier celui qui pèse peu ou qui est sous un toit', () => {
+    expect([poser(40), poser(1), poser(40, true)]).toEqual([[[1, 6], [4 * VOISINAGE.coteM + 1]], [[1, 6, 4 * VOISINAGE.coteM + 1]], [[1, 6, 4 * VOISINAGE.coteM + 1]]]);
   });
 });

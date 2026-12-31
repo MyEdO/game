@@ -62,7 +62,7 @@ function preparerAuDomaine(seance: Seance, jeu: Jeu): boolean {
 const jouerLeGeste = (seance: Seance, jeu: Jeu) => (preparerAuDomaine(seance, jeu) ? undefined : 'quitter' in jeu ? laisser(seance)
   : 'roster' in jeu && 'importer' in jeu.roster ? importer(seance) : 'roster' in jeu && 'exporter' in jeu.roster ? exporter(seance, jeu.roster.exporter) : seance.semaine && !seance.panneau && !seance.semaine.page.lancee() && seance.semaine.page.prendre(jeu, seance.semaine.choisis) ? rendre(seance) : 'type' in jeu && jeu.type === NOM_DE_VERBE.cliquerLaCase ? marcher(seance, ...(jeu.args as [Parameters<typeof marcher>[1], string?]))
   : seJoueEnScene(seance) && !seance.visite && 'type' in jeu && jeu.type === NOM_DE_VERBE.fenetreValider && etat(seance).preparation ? ordonnerLeGroupe(seance, () => poserLeCoup(seance, jouerLeJeu(table(seance), jeu, seance.panneau)))
-  : seJoueEnScene(seance) && !auJourLeJour(seance) && 'type' in jeu && jeu.type === NOM_DE_VERBE.ordonner ? ordonnerLeGroupe(seance, () => poserLeCoup(seance, jouerLeJeu(seance.o, jeu, seance.panneau))) : tenter(seance, () => {
+  : seJoueEnScene(seance) && 'type' in jeu && jeu.type === NOM_DE_VERBE.ordonner && (!auJourLeJour(seance) || seance.joueur.prendLeTour(jeu.args as Parameters<typeof seance.joueur.prendLeTour>[0])) ? ordonnerLeGroupe(seance, () => poserLeCoup(seance, jouerLeJeu(seance.o, jeu, seance.panneau))) : tenter(seance, () => {
   if ('coeur' in jeu) return rouvrir(seance, coeurARouvrir(etat(seance), jeu.coeur), jeu.coeur, seance.joueur.faction() ?? undefined);
   if ('faction' in jeu) {
     seance.regardee = `faction/${jeu.faction}`;
@@ -340,7 +340,7 @@ const cliquerLOrigine = (seance: Seance, cible: Element): boolean => {
     rendre(seance);
     return true;
   }
-  const pris = cible.closest<HTMLElement>('[data-pret]')?.dataset.pret;
+  const pris = cible.closest<HTMLElement>('[data-heros-pret]')?.dataset.herosPret;
   if (pris) { prendreLePret(seance, pris); return true; }
   return false;
 };

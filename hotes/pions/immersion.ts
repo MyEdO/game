@@ -3,7 +3,7 @@
  * `?scenario=<id>` ouvert sur le contenu du commun, sa scène montée en 3D (`hotes/immersion`), l'œil posé à la vue
  * `?vue=<nom>` de `vues/<id>.json` (`VueDeLOeil` : format des cadrages, regard `immersion`, et champs propres à la zone), sinon à la première. `?courbe=` choisit
  * la courbe de l'écran (`COURBES`), `?controle` la lumière neutre de contrôle. Sans scénario, la liste des scénarios
- * qui ont des vues.
+ * qui ont des vues. Une page sans paramètres dit les siens dans `data-visite`.
  */
 import { portesDuVisiteur, preparerVilleDuCommun } from '../../src/hote/partieDuCommun';
 import type { TerrainEnVue } from '../../src/hote/projection';
@@ -40,7 +40,7 @@ interface Manifeste {
 async function servis(signal?: AbortSignal): Promise<Servis> {
   const communs = document.querySelector<HTMLMetaElement>('meta[name="communs"]')?.content ?? '';
   const [provenance, listage] = await Promise.all([
-    lire<Record<string, unknown>>(`${communs}textures/provenance.json`, signal),
+    lire<Record<string, { moyenne?: string }>>(`${communs}textures/provenance.json`, signal),
     lire<{ manifestes: Record<string, Manifeste> }>('modeles/listage.json', signal),
   ]);
   const kits = new Map<string, ModeleServi>(), decors = new Map<string, ModeleServi>();
@@ -51,7 +51,8 @@ async function servis(signal?: AbortSignal): Promise<Servis> {
     if (m.categorie === 'decor' && m.cle.prop && m.liaison?.mode === 'rigide') decors.set(m.cle.prop, { ...servi, selon: m.selon });
     if (m.categorie === 'vehicule' && m.cle.definition && m.liaison?.mode === 'rigide') vehicules.set(m.cle.definition, { ...servi, selon: m.selon });
   }
-  return { textures: `${communs}textures`, fichiers: new Set(Object.keys(provenance)), kits, decors, vehicules };
+  const compressees = new Map(Object.entries(provenance).flatMap(([fichier, { moyenne }]) => (moyenne ? [[fichier.replace(/\.ktx2$/, ''), moyenne] as const] : [])));
+  return { textures: `${communs}textures`, fichiers: new Set(Object.keys(provenance)), compressees, kits, decors, vehicules };
 }
 
 /** Les pixels de l'écran par pixel d'une immersion de `l` sur `h`. */
@@ -224,7 +225,7 @@ async function monter(racine: HTMLElement, parametres: URLSearchParams): Promise
 
 if (import.meta.main) {
   const racine = document.getElementById('immersion')!;
-  monter(racine, new URLSearchParams(location.search)).catch((erreur: unknown) => {
+  monter(racine, new URLSearchParams(location.search || racine.dataset.visite)).catch((erreur: unknown) => {
     const alerte = document.createElement('section');
     alerte.className = 'erreur-de-planche';
     alerte.setAttribute('role', 'alert');

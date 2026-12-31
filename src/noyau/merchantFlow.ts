@@ -527,13 +527,16 @@ const facteurDeLaTaille = (id: string, taille: SizeCategory | undefined, cat: Ca
   return (t && versionDeLObjet(taille, versionnable(t), cat)?.prix) ?? 1;
 }
 
+/** Celui dont l'achat du `contexte` lit le Statut (`acheteurDe`) ; `undefined` hors de « Tenir les comptes ». LDB 59 l.9-11 */
+const acheteurAuStatut = (contexte: ContexteDAchat, cat: Catalogue): Combatant | undefined => (marketRule(contexte.ent, 'tenirComptes', cat) ? acheteurDe(contexte, cat) : undefined);
+
 /** Le prix ordinaire de l'article et, si elle s'applique, la réduction d'une seule unité. CRB 047 l.41 */
 function tarifsDeLigne(m: MerchantState, id: string, contexte: ContexteDAchat, offrirLeRabais: boolean, cat: Catalogue, destinataire?: Combatant) {
   const { ent, party, facteurRegional, rabaisDIntermede } = contexte;
   const facteur = facteurRegional?.(id) ?? 1;
   // La version de Taille du destinataire, à défaut celui de la répartition. #4091
   const facteurDeTaille = facteurDeLaTaille(id, tailleDeLArticle(id, destinataire ?? party[0], cat), cat);
-  const acheteur = acheteurDe(contexte, cat);
+  const acheteur = acheteurAuStatut(contexte, cat);
   const unitaire = prixDeLigne(m, id, ent, acheteur, facteur, facteurDeTaille, cat);
   if (!offrirLeRabais || rabaisDIntermede?.articleId !== id || !unitaire || !toBrass(unitaire)) {
     return { unitaire };
@@ -596,7 +599,7 @@ export function devisDuPanier(m: MerchantState, contexte: ContexteDAchat, cat: C
     ? contexte.refusAliments : null;
   const auDessusDuStatut = marketRule(contexte.ent, 'tenirComptes', cat)
     ? panier.flatMap((c, i) => (c.commande ? [] : tarifsDuPanier[i])).filter(({ unitaire }) => unitaire && toBrass(unitaire) > 0).length : 0;
-  const refusDesComptes = refusAuDessusDuStatut(acheteurDe(contexte, cat), auDessusDuStatut, !!m.bargainBuy?.won || sansMarchandage(contexte.ent, cat));
+  const refusDesComptes = refusAuDessusDuStatut(acheteurAuStatut(contexte, cat), auDessusDuStatut, !!m.bargainBuy?.won || sansMarchandage(contexte.ent, cat));
   const refus: RaisonDuRefus | null = !lignes.length ? { motif: 'panierVide' } : refusDuPrix ?? refusDesComptes ?? refusDeLaBourse ?? refusDeLaContrepartie(contexte.contrepartie, total);
   const rabaisApplique = !refus && lignes.some((l) => l.uniteEnRabais) ? rabaisDIntermede : undefined;
   return { lignes, total, refus, ...(rabaisApplique ? { rabaisApplique } : {}), ...(auDessusDuStatut ? { auDessusDuStatut } : {}) };
@@ -1070,13 +1073,13 @@ function visiteDUneEchoppeDuLieu(s: EtatDeLEtal, ici: MapPlace, svc: Echoppe, co
  *  laisse sans refus le devis des précédentes et d'elle, les autres sautées. La première à contrepartie, sinon la première ; valeur d'adaptation du but `commercer` : une compagnie
  *  acheteuse passe avant un marchand de scène. `undefined` : aucune prise, ou aucun étal n'en prend. Lu par le but
  *  `commercer` et par sa vente, qui vend exactement ces prises. PUR. Lustria 85 l.7 ; MyEdO/game#7016 ; MyEdO/game#7129 */
-export function acheteurDesPrises(s: EtatDeLEtal, compagnie: IdDeCompagnie, lieu: IdDeLieu): { etal: Echoppe; lots: { uid: string; heroId: string }[] } | undefined {
+export function acheteurDesPrises(s: EtatDeLEtal, compagnie: IdDeCompagnie, lieu: IdDeLieu): { etal: Echoppe; aContrepartie: boolean; lots: { uid: string; heroId: string }[] } | undefined {
   const resolveTrapping = objetDuNarratif(s.campaignNarratif, s.catalogue);
   const lots = effectifDeLaCompagnie(s, compagnie).flatMap((h) => objetsAuMonde(h).filter((it) => ficheDObjetPorte(it, resolveTrapping)?.valeurDeRevente).map((it) => ({ uid: it.uid, heroId: h.id })));
   const la = { ...s, ...avecLaPosition(s, { lieu }, compagnie) };
   const ici = lieuDuGroupe(la, compagnie);
   if (!lots.length || !ici) return undefined;
-  type Preneur = { etal: Echoppe; aContrepartie: boolean; lots: typeof lots };
+  type Preneur = NonNullable<ReturnType<typeof acheteurDesPrises>>;
   const preneurs = echoppesDuLieu(la, compagnie).filter((svc) => refusDuService(la, svc, compagnie) === null).flatMap((svc): Preneur[] => {
     const visite = visiteDUneEchoppeDuLieu(la, ici, svc, compagnie);
     if (!visite) return [];
@@ -1091,8 +1094,18 @@ export function acheteurDesPrises(s: EtatDeLEtal, compagnie: IdDeCompagnie, lieu
     }
     return prises.length ? [{ etal: svc, aContrepartie: true, lots: prises }] : [];
   });
-  const preneur = preneurs.find((p) => p.aContrepartie) ?? preneurs[0];
-  return preneur && { etal: preneur.etal, lots: preneur.lots };
+  return preneurs.find((p) => p.aContrepartie) ?? preneurs[0];
+}
+
+/** Ceux des lieux `lieux` où la compagnie `compagnie` vendrait ses prises (`acheteurDesPrises`) : ceux d'une compagnie acheteuse, qui paie de sa bourse et garde l'objet à
+ *  son étal, sinon ceux d'un marchand de scène. Valeur d'adaptation. PUR. MyEdO/game#7129 ; MyEdO/game#8005 */
+export function debouchesDesPrises(s: EtatDeLEtal, compagnie: IdDeCompagnie, lieux: readonly IdDeLieu[]): IdDeLieu[] {
+  const preneurs = lieux.flatMap((lieu) => {
+    const vente = acheteurDesPrises(s, compagnie, lieu);
+    return vente ? [{ lieu, aContrepartie: vente.aContrepartie }] : [];
+  });
+  const aContrepartie = preneurs.filter((p) => p.aContrepartie);
+  return (aContrepartie.length ? aContrepartie : preneurs).map((p) => p.lieu);
 }
 
 /** Ce que le héros `heroId` peut acheter au lieu où se tient sa compagnie : tout achat qui n'est pas un objet, et chaque
@@ -1274,7 +1287,7 @@ function payerLesAchats(get: Get, set: Set): void {
     ...encaisserALEtal(get, set, contexte.contrepartie, debits, margeDeLEtal(m, total), { libelle: t('mf.achat') }), ...rabais, ...duJour,
     ...commandes.map(({ id, hero }): EntreeDuJournal => ({ sorte: 'differe', echeance: 'prochainInterlude', fait: faitDePossession(hero, { trapping: parseRefKey(id).id, nom: dataLabel(garanti(catalogEntryOf(id, cat), id, 'article commandé').label) }, 1), nom: nomDe(hero) })),
   ]);
-  if (cart.every((c) => c.pour?.length === c.qty) && distribution.length === staged.length) remettreTout(get, set, distribution);
+  if ((contexte.receveurs.length === 1 || cart.every((c) => c.pour?.length === c.qty)) && distribution.length === staged.length) remettreTout(get, set, distribution);
   else remettreAQuiPeut(get, set);
 }
 
@@ -1336,7 +1349,7 @@ function ligneReaffectee(get: Get, set: Set, d: LigneDeRepartition, heroId: stri
   if (taille === d.prix.taille) return { ...d, heroId };
   const contexte = contexteDAchat(s, m, cat);
   const prix = (version: SizeCategory | undefined) =>
-    toBrass(prixDeLigne(m, id, contexte.ent, acheteurDe(contexte, cat), d.prix.facteur, facteurDeLaTaille(id, version, cat), cat) ?? fromBrass(0));
+    toBrass(prixDeLigne(m, id, contexte.ent, acheteurAuStatut(contexte, cat), d.prix.facteur, facteurDeLaTaille(id, version, cat), cat) ?? fromBrass(0));
   if (!reglerLEcartDeTaille(get, set, m, contexte, heroId, prix(taille) - prix(d.prix.taille), d.item.label)) return null;
   return { ...d, heroId, prix: { facteur: d.prix.facteur, ...(taille ? { taille } : {}) } };
 }

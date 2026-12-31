@@ -3,7 +3,10 @@ import { domainesDeLaPartie } from '../../src/hote/domaines';
 import type { Jeu, Ligne, PanneauDeLHote } from '../../src/hote/elements';
 import { graineDEntropie } from '../../src/hote/entropie';
 import { COEURS_DE_REGLES } from '../../src/hote/partie';
+import type { OptionsDUneNeuve } from '../../src/hote/partieDeCampagne';
 import { chargerLesPreferences } from '../../src/hote/preferences';
+import { jouerUnReglage } from '../../src/hote/reglages';
+import { reglesDuStockage } from '../../src/hote/reglesMaison';
 import { fenetreADessiner } from '../../src/hote/gestes';
 import { jouerLeJeu, jouerLeReglage, jouerLeResultat, journalRelu, lignesSuivantes, refusDesResultats, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { quandDuMonde } from '../../src/hote/projection';
@@ -45,7 +48,7 @@ interface Commande {
 type Sauvegarde = NonNullable<ReturnType<typeof lireLaSauvegarde>>;
 /** Ce que la page attend du projet qu'elle joue : sa partie, neuve ou reprise, sa garde, son titre, et le cycle de ses semaines. */
 export interface Colonie {
-  ouvrir: (graine: number, coeur?: Extract<Jeu, { coeur: unknown }>['coeur']) => PartieDeLHote;
+  ouvrir: (graine: number, options?: Pick<OptionsDUneNeuve, 'regles' | 'coeur'>) => PartieDeLHote;
   recharger: (save: Sauvegarde) => PartieDeLHote;
   sauver: (o: PartieDeLHote, date: string) => Sauvegarde;
   jeu: JeuQuiRelitSesSauvegardes;
@@ -79,7 +82,9 @@ function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null, grain
   let depart = graine;
   /** Le cœur de règles de la partie neuve que le joueur fonde, celui de la partie ouverte tant qu'il n'en choisit pas
    *  d'autre. MyEdO/game#7000 */
-  let coeur: Parameters<Colonie['ouvrir']>[1];
+  let coeur: (typeof COEURS_DE_REGLES)[number] | undefined;
+  /** Un réglage de l'écran titre a changé ce que prend la partie neuve, déjà ouverte derrière lui. MyEdO/game#8053 */
+  let aRouvrir = false;
   let panneau: PanneauDeLHote = null;
   let lignes: Ligne[] = [];
   let page = 'jeu';
@@ -87,7 +92,7 @@ function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null, grain
   let batiment: string | undefined;
   let refus: string | null = null;
   const ouvrirLaPartie = uneFois(() => {
-    o = config.ouvrir(graine);
+    o = config.ouvrir(graine, { regles: reglesDuStockage(stockage, config.jeu) });
     coeur = o.partie.etat().catalogue.composition.coeur;
   });
   const dessins = dessinsDeLaPage(() => { ouvrirLaPartie(); return o.partie.etat(); });
@@ -228,7 +233,12 @@ function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null, grain
       agir(() => jeu);
       if (enJeu || !aJouer()) page = ouverte;
     }
-  }), (reglage) => tenter(() => { lignes.push(...(jouerLeReglage(o, stockage, reglage, panneau)?.journal ?? [])); }));
+  }), (reglage) => tenter(() => {
+    if (titre) {
+      jouerUnReglage(stockage, config.jeu, reglage, null);
+      aRouvrir = true;
+    } else lignes.push(...(jouerLeReglage(o, stockage, reglage, panneau)?.journal ?? []));
+  }));
 
   /** La partie ouvre-t-elle quelque chose à jouer : une fenêtre, un panneau de l'hôte ou la création d'un héros. */
   function aJouer() {
@@ -244,6 +254,7 @@ function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null, grain
     destination = batiment = undefined;
     page = 'jeu';
     fondee = true;
+    aRouvrir = false;
     titre = false;
     enregistrer();
   }
@@ -263,7 +274,7 @@ function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null, grain
         const champ = tableau.querySelector<HTMLInputElement>('[data-graine]')!;
         if (!champ.reportValidity()) return;
         depart = champ.valueAsNumber;
-        if (fondee || depart !== graine || coeur !== o.partie.etat().catalogue.composition.coeur) remplacer(config.ouvrir(depart, coeur));
+        if (fondee || aRouvrir || depart !== graine || coeur !== o.partie.etat().catalogue.composition.coeur) remplacer(config.ouvrir(depart, { regles: reglesDuStockage(stockage, config.jeu), coeur }));
         else { fondee = true; enregistrer(); }
       } else if (colonie === 'coeur') {
         coeur = COEURS_DE_REGLES.find((c) => c === el.dataset.coeur) ?? coeur;

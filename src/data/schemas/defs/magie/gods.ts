@@ -33,6 +33,8 @@ const doc = document(
     aspectDe: ref('god').optional(),
     blessings: refs('spell'),
     miracles: refs('spell'),
+    /** PDTC 35 l.5 */
+    miraclesFacultatifs: refs('spell', { min: 1 }).optional(),
     prieresAuChoix: prieresAuChoixSchema.optional(),
     /** LDB 10. */
     chaosSpells: refs('spell').optional(),
@@ -57,6 +59,7 @@ const doc = document(
     aspectDe: { label: 'Aspect de', hint: 'Dieu dont ce culte est un aspect : l’aspect porte ses Miracles, le dieu ses Bénédictions' },
     blessings: { label: 'Bénédictions', inverseCodex: { detail: 'Bénédiction' } },
     miracles: { label: 'Miracles', inverseCodex: { detail: 'Miracle' } },
+    miraclesFacultatifs: { label: 'Miracles facultatifs', hint: 'Miracles que la règle « Miracles facultatifs » ouvre aux fidèles', inverseCodex: { detail: 'Miracle facultatif' } },
     prieresAuChoix: { label: 'Bénédictions au choix', hint: 'Nombre de Bénédictions que le fidèle choisit parmi celles du culte à chaque Talent de Prière ; absent : Béni les donne toutes' },
     chaosSpells: { label: 'Sorts du Chaos accordés', inverseCodex: { detail: 'Sort du Chaos' } },
     sinLocks: {

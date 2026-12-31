@@ -54,13 +54,13 @@ const cat = catalogueDeTest({
     id: ENGIN, type: 'siege-engines', carcasse: { id: 'charrette' }, label: 'Engin de test', categorie: 'distance', subType: { id: idDeFixtureSousCatalogue('weaponGroup', 'groupe-de-siege', undefined, vide) },
     enc: 30, availability: 'limitee', price: { gold: 40, silver: 0, brass: 0 }, qualities: [], source,
   }],
-  'incidents-monture.json': {
-    id: 'incidents-de-test', type: 'incidents-monture', label: 'Incidents de test', die: { n: 1, sides: 100 }, source,
+  'tables.json': [{
+    id: 'incidents-monte', type: 'tables', kind: 'voyage', moment: 'monte', label: 'Incidents de test', die: { n: 1, sides: 100 }, source, stake: { key: { dataset: 'voyage', kind: 'route-incident-de-monte' } },
     entries: [
-      { min: 1, max: 50, id: 'incident-benin', label: 'Incident bénin', desc: 'Incident de la fixture.', mount: { ridingPenalty: -20 } },
-      { min: 51, max: 100, id: 'incident-bloquant', label: 'Incident bloquant', desc: 'Incident de la fixture.', mount: { preventsMount: true } },
+      { min: 1, max: 50, id: 'incident-benin', label: 'Incident bénin', desc: 'Incident de la fixture.', ops: [], mount: { ridingPenalty: -20 } },
+      { min: 51, max: 100, id: 'incident-bloquant', label: 'Incident bloquant', desc: 'Incident de la fixture.', ops: [], mount: { preventsMount: true } },
     ],
-  },
+  }],
   'traits.json': [
     { id: 'taille', type: 'traits', label: 'Taille', specsSource: 'sizes', source },
     { id: 'dresse-monture', type: 'traits', label: 'Dressé (Monture)', capabilities: { monture: true }, source },

@@ -4,7 +4,7 @@ l'enveloppe convexe des primitives de sa recette (`gabarit.py`), dans son repèr
 D'après BIU 09 l.72, et les huit boutiques du prototype de la ville : le bouquiniste (`rayonnage-a-echelle`,
 `comptoir-du-bouquiniste`, `table-de-livres`), l'herboriste (`sechoir-a-simples`, `rayonnage-de-simples`, `claies-a-simples`), le
 faiseur de sphères (`grande-armille`, `rose-des-vents`, `ciel-etoile-au-mur`, `rayonnage-de-globes`), le copiste (`casier-a-plis`,
-`table-de-copiste`, `panier-de-rouleaux`, `modeles-d-ecriture`), le peseur (`meuble-a-tiroirs`, `comptoir-a-balance`), la marchande
+`table-de-copiste`, `panier-de-parchemins`, `modeles-d-ecriture`), le peseur (`meuble-a-tiroirs`, `comptoir-a-balance`), la marchande
 de charmes (`mur-de-charmes`, `table-de-cristaux`), le relieur (`presse-a-relier`, `cousoir`, `cuirs-pendus`) et la tresseuse de
 fleurs (`mur-de-couronnes`, `gradins-de-bouquets`, `etabli-de-tresseuse`).
 
@@ -27,7 +27,7 @@ DECORS = {
     "rayonnage-de-globes": ("brun laiton canard verre sable jade pourpre ivoire or nuit", 8800),
     "casier-a-plis": ("clair bois papier laque ecru", 4600),
     "table-de-copiste": ("bois nuit papier noir laque plume laiton cire flamme or", 1600),
-    "panier-de-rouleaux": ("ble papier laque nuit", 1600),
+    "panier-de-parchemins": ("ble papier laque nuit", 1600),
     "modeles-d-ecriture": ("clair papier noir laque", 1200),
     "meuble-a-tiroirs": ("bois clair papier laiton terre canard ambre vert", 6000),
     "comptoir-a-balance": ("bois canard laiton rouge papier vegetal", 1800),
@@ -35,11 +35,11 @@ DECORS = {
     "table-de-cristaux": ("brun velours laiton jade pourpre verre ivoire or sable", 2800),
     "presse-a-relier": ("bois clair rouge cuir nuit papier fer", 1800),
     "cousoir": ("bois clair papier ecru cuir rouge fer", 1600),
-    "cuirs-pendus": ("bois rouge cuir canard ocre brun fer", 1000),
+    "cuirs-pendus": ("bois cuir chair poil fer", 3400),
     "mur-de-couronnes": ("bois vegetal ble rouge ocre blanc jaune rougevif noir azur violet rose", 23600),
     "gradins-de-bouquets": ("bois canard terre vegetal blanc jaune rougevif noir azur violet rose", 45600),
     "etabli-de-tresseuse": ("bois ble vegetal ocre rouge canard pourpre blanc jaune rose", 8600),
-    "mur-de-tiroirs-d-apothicaire": ("bois brun clair laiton faience azur vert ambre verre papier jute corde jade or", 28000),
+    "mur-de-tiroirs-d-apothicaire": ("bois brun clair laiton faience azur vert ambre verre papier jute corde jade or", 31000),
     "comptoir-d-apothicaire": ("bois jade or laiton faience azur clair vert ambre papier rouge ecru vegetal blanc jaune noir violet rose", 12600),
     "couronne-de-simples": ("bois fer corde ivoire vegetal violet ble", 15800),
     "perche-aux-simples": ("bois fer corde ivoire vegetal ble violet jaune rougevif clair", 31000),

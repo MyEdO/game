@@ -24,13 +24,18 @@
       "matiere": "prop--feuillage"
     },
     {
+      "nom": "chou-pale",
+      "palette": "vegetal",
+      "matiere": "prop--roseau"
+    },
+    {
       "nom": "fer",
       "palette": "metal",
       "matiere": "prop--fer-noirci"
     }
   ],
   "glb": {
-    "sha256": "56b9a61ecf376b21f87d759222383172af079bf0c43e0423bcb03a94d11222e8",
-    "octets": 111172
+    "sha256": "8d80ceaa8a48c4c81fdf52c8626e526d9e5b5890b2e0929500be386663721396",
+    "octets": 273968
   }
 }

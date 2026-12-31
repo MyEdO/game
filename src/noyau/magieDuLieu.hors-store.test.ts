@@ -1,4 +1,4 @@
-/** La magie du lieu : celle de la scène où se tient le groupe, aucune ailleurs. VDM 84 l.7-11, VDM 85 l.3-14 ; EER 084 l.7 ; LDB 23 l.5 */
+/** La magie du lieu : celle de la scène où se tient le groupe, sur celle de sa région. VDM 84 l.7-11, VDM 85 l.3-14 ; EER 084 l.7 ; LDB 23 l.5 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -9,7 +9,8 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { emptyScene, type Scene } from './monde/scene';
-import type { MapRouteTrace, WorldMap } from './worldMap';
+import { carteEcrite, ouSeTient, type MapRouteTrace, type Region, type WorldMap } from './worldMap';
+import { daysPerYear, MINUTES_PER_DAY } from '../engine/clock';
 import { magieDuLieu } from './magieDuLieu';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { incantationEnCours } from './etapeDIncantation';
@@ -87,6 +88,40 @@ describe('magieDuLieu — l’état magique du lieu où se tient le groupe', () 
     get().fenetreFermer('ecranDuLieu');
     expect(get().scene?.id).toBe('arrivee');
     expect(magieDuLieu(get(), LANCEUR)).toEqual(etatMagique(1));
+  });
+
+  describe('la magie de la région (VDM 85 l.3-14, l.101)', () => {
+    const ouvrirEnRegion = (magie: Region['magie'], scenes: Scene[] = [scene('depart'), scene('arrivee')]) => {
+      const c = carte({ km: 60 });
+      banc.recomposer(catalogueDeTest({ ...livreDe(get().catalogue), coeur: '4e', regles: { ...get().catalogue.composition.regles, 'magie-vdm-environnementale': true } }));
+      banc.setState({ party: [herosDeScenario(idsDeTest, 'sorcier')] });
+      get().chargerLeProjet({ scenes, entryId: 'depart', projet: null, worldMap: carteEcrite({
+        ...c, places: c.places.map((p) => ({ ...p, region: { id: 'fief' } })), routes: c.routes.map((r) => ({ ...r, region: { id: 'fief' } })),
+        regions: [{ id: 'comte', label: 'Le comté', magie, provenanceDeLaMagie: { maison: 'fixture' } }, { id: 'fief', label: 'Le fief', parent: { id: 'comte' } }],
+      }) });
+    };
+
+    it('vaut en route comme au lieu, et monte avec les années', () => {
+      ouvrirEnRegion({ saturationLevelId: 'normale', dominantWinds: ['feu'] });
+      expect(magieDuLieu(get(), LANCEUR)).toEqual({ saturationLevelId: 'normale', dominantWinds: ['feu'] });
+      get().partirEnVoyage('r1', 'pied');
+      draineCascade(get);
+      expect(ouSeTient(get()), 'en route').toEqual({ route: 'r1' });
+      banc.setState({ gameTime: daysPerYear(get().catalogue) * MINUTES_PER_DAY });
+      expect(magieDuLieu(get(), LANCEUR)).toEqual({ saturationLevelId: 'elevee', dominantWinds: ['feu'] });
+    });
+
+    it('la scène où l’on se tient l’emporte sur l’axe qu’elle pose', () => {
+      ouvrirEnRegion({ saturationLevelId: 'elevee', dominantWinds: ['feu'] }, [scene('depart', { dominantWinds: ['vie'] }), scene('arrivee')]);
+      banc.setState({ gameTime: 0 });
+      expect(magieDuLieu(get(), LANCEUR)).toEqual({ saturationLevelId: 'elevee', dominantWinds: ['vie'] });
+    });
+
+    it('une Tempête de Magie sur un autre lieu de la région élève la Saturation de toute la région', () => {
+      ouvrirEnRegion({ saturationLevelId: 'normale' }, [scene('depart'), scene('arrivee', { phenomena: [{ id: 'tempete-de-magie' }] })]);
+      banc.setState({ gameTime: 0 });
+      expect(magieDuLieu(get(), LANCEUR)).toEqual({ saturationLevelId: 'elevee' });
+    });
   });
 
   describe('un phénomène à rayon (TT 11 l.444)', () => {

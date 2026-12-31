@@ -23,7 +23,7 @@ REFERENCES = ("BIU 10 : forteresse de Roche Noire", "BIU 17 : Tour de Magnus", "
 
 # Par décor : ses matériaux, puis son budget de triangles.
 DECORS = {
-    "buffet-a-la-carafe": ("bois brule laiton verre ambre faience", 5200),
+    "buffet-a-la-carafe": ("bois brule laiton verre ambre faience", 14000),
     "table-du-caporal": ("bois argent papier cire flamme laiton velours", 2600),
     "tapis-au-verre-brise": ("bleu or ecru sang verre", 1800),
     "vitre-percee": ("granit fer verre or email noir", 3400),
@@ -43,9 +43,9 @@ DECORS = {
     "bannieres-arrachees": ("bois nuit argent ecru", 3600),
     "trone-ducal": ("ardoise bois nuit argent ivoire rouge or", 5200),
     "table-de-siege": ("bois papier ardoise email vegetal terre rouge bleu", 5200),
-    "carte-au-mur": ("bois papier email vegetal rouge noir", 1800),
+    "carte-au-mur": ("bois papier email vegetal rouge noir", 24000),
     "trophee-de-cerf": ("bois poil ivoire noir", 2600),
-    "malles-et-draps": ("bois drap cuir fer or", 3600),
+    "malles-et-draps": ("bois drap cuir fer or", 9000),
     "coffre-des-taxes": ("bois fer or jute papier laiton", 5200),
     "lit-de-dispensaire": ("bois drap ecru sang verre terre", 3200),
     "table-de-chirurgien": ("bois cuir acier drap sang vert cuivre", 4200),
@@ -68,7 +68,7 @@ DECORS = {
     "tableau-de-la-main-pourpre": ("bois drap pourpre papier rouge fer noir", 2600),
     "chaire-a-precher": ("bois brun or papier", 3600),
     "banc-a-la-comete": ("clair brun", 1800),
-    "autel-de-saint-arnold": ("granit ombre drap cuir papier laiton cire flamme", 2400),
+    "autel-de-saint-arnold": ("granit drap cuir papier laiton cire flamme", 2400),
     "benitier-de-pierre": ("pierre granit eau", 2200),
     "graffitis-orques": ("sang", 1800),
     "cachette-de-wendelin": ("jute bleu ecru bois laiton cire flamme cuir faience papier noir verre vegetal", 2600),

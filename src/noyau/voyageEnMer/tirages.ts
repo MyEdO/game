@@ -17,4 +17,3 @@ export const CHANCE_D_ECHOUAGE = 'mer-peril-echouage';
 export const BLESSURES_DE_L_ENTRETIEN = 'equipage-entretien-blessures';
 export const SEA_BOARD_EVENT_KIND = 'mer-evenement-de-bord';
 export const ETAPE_D_EVENEMENT_DE_BORD = () => ({ id: SEA_BOARD_EVENT_KIND, kind: SEA_BOARD_EVENT_KIND, worldOwner: true, icon: 'voyage/vague', label: t('step.seaBoardEvent') } as const);
-export const SEA_BOARD_EVENT_TABLE = 'evenements-de-bord';

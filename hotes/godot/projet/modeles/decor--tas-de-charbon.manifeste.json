@@ -11,11 +11,11 @@
     {
       "nom": "charbon",
       "palette": "corps",
-      "matiere": "prop--ombre"
+      "matiere": "prop--charbon"
     }
   ],
   "glb": {
-    "sha256": "7e751b36287d9f00d0c6aa31ece3ba87757f67ce2985baf662ceeb04819bb144",
-    "octets": 61252
+    "sha256": "b02c6e1297ce9cfbc23fe828075c838003e85fc9b08e808d777dfbd8c3273462",
+    "octets": 1034568
   }
 }

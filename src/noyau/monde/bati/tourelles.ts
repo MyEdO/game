@@ -18,7 +18,7 @@ import {
   type OpDAngle,
   type PlanDeCoupe,
 } from './angles';
-import { matiereParee, parer, type AtelierDeBati, type PieceDeBati, type PointDeBati } from './atelier';
+import { matiereParee, parer, patine, type AtelierDeBati, type PieceDeBati, type PointDeBati } from './atelier';
 import type { EscalierDeTour } from './escaliersDuBati';
 import { appareilDe, couleur, G, N, type Plan, W } from './lot';
 import { enTerrasse } from './comble';
@@ -485,6 +485,17 @@ export function poserLesTourelles(scene: Scene, pieces: PieceDeBati[], atelier: 
           bande(couronne + y * flecheM, couronne + Y * flecheM, r * bas, r * haut, 'fieldstone', suie[i]);
           bande(couronne + y * flecheM, couronne + Y * flecheM, r * bas * 0.93, r * haut * 0.93, 'stone', SUIE, 0);
           cordon(couronne + y * flecheM - 0.12, r * bas, 0.2, 0.09);
+        }
+        if (tour.couleurDeCoiffe) {
+          // Une jupe de métal à côtes rejette la pluie du pied du conduit sur le toit.
+          const metal = couleur(tour.couleurDeCoiffe), pied = couronne - 0.16, col = couronne + 0.3 * flecheM, evase = r * 1.22, serre = r * 0.98;
+          bande(pied, col, evase, serre, 'iron', metal);
+          bande(pied, pied, r, evase, 'iron', patine(metal, 0.5));
+          for (const [y, R] of [[pied + 0.05, evase], [col, serre]]) bande(y - 0.07, y + 0.07, R + 0.045, R + 0.035, 'iron', patine(metal, 0.8));
+          for (let j = 0; j < 8; j++) for (const part of [0, 0.5]) {
+            const au = (y: number, R: number): PointDeBati => { const [p, q] = [sommet(j, y, R), sommet(j + 1, y, R)]; return [p[0] + (q[0] - p[0]) * part, y, p[2] + (q[2] - p[2]) * part]; };
+            atelier.rod(au(pied, evase), au(col, serre), 0.07, 0.07, patine(metal, 0.85), 'iron');
+          }
         }
         const levre = r * conduit[conduit.length - 1][1], sommetM = couronne + flecheM, bord = 0.13 * r + 0.06;
         bande(sommetM - 0.42, sommetM - 0.2, levre, levre + bord, 'stone', suie[1]);

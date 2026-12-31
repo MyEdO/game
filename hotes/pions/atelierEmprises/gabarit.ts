@@ -18,6 +18,7 @@ export const consignes: Record<Outil, string> = {
   terrasse: 'Posez les points de la terrasse et cliquez sur le premier pour la fermer. Son mur se dresse seul où le terrain est plus bas ou plus haut.',
   montee: 'Quatre clics : les deux coins d’un bout, puis ceux de l’autre bout, en tournant. Chaque bout prend le niveau qu’il touche.',
   sol: 'Posez les points du sol et cliquez sur le premier pour le fermer. Tirez un point du sol choisi pour le déplacer, ou un milieu pour en ajouter un.',
+  ponton: 'Posez les points du ponton, de la rive au large, et cliquez de nouveau sur le dernier pour finir. Tirez un point du ponton choisi pour le déplacer, ou un milieu pour en ajouter un.',
   pignon: 'Tracez le faîte en deux clics, d’un pignon à l’autre.',
   croupes: 'Sur un quadrilatère convexe, placez les deux extrémités du faîte à l’intérieur.',
   pans: 'Choisissez la hauteur avant chaque point. Fermez chaque pan puis validez le toit entier.',
@@ -33,10 +34,11 @@ export const consignes: Record<Outil, string> = {
   facade: 'Survolez un mur pour lire son réglage. Cliquez pour appliquer le nouveau.',
   ...CONSIGNES_D_INTERIEUR,
 };
-export const COIFFES: Record<Coiffe, { nom: string; legende: string; sansTeinte?: string }> = {
-  poivriere: { nom: 'Poivrière', legende: 'Flèche du toit (m)', sansTeinte: 'Reprendre la couleur du toit' },
-  coupole: { nom: 'Coupole', legende: 'Hauteur du dôme (m)', sansTeinte: 'Cuivre verdi' },
-  cheminee: { nom: 'Grande cheminée ronde', legende: 'Hauteur du conduit (m)' },
+/** `sansTeinte` : ce que porte la coiffe dont la couleur n'est pas choisie ; `figure` : une figure tient à son sommet. */
+export const COIFFES: Record<Coiffe, { nom: string; legende: string; sansTeinte: string; figure?: true }> = {
+  poivriere: { nom: 'Poivrière', legende: 'Flèche du toit (m)', sansTeinte: 'Reprendre la couleur du toit', figure: true },
+  coupole: { nom: 'Coupole', legende: 'Hauteur du dôme (m)', sansTeinte: 'Cuivre verdi', figure: true },
+  cheminee: { nom: 'Grande cheminée ronde', legende: 'Hauteur du conduit (m)', sansTeinte: 'Sans jupe de métal' },
 };
 /** Les volets d'une fenêtre neuve ; les premiers sont choisis d'avance. */
 const VOLETS: Record<VoletsDeFenetre, string> = { ouverts: 'Ouverts', clos: 'Clos' };
@@ -49,7 +51,7 @@ export function gabarit({ MODELES_DE_PORTAIL, MODELES_DE_PORTE, MODELES_DE_VITRA
   return `<section class="atelier-emprises en-scene gs-commandes">
     <header>
       <strong>Atelier du bâti</strong>
-      <div class="ae-outils">${outil('choisir', 'Sélection')}${outil('murs', 'Tracer les murs')}${outil('rectangle', 'Rectangle orienté')}${outil('couper', 'Couper en deux')}${outil('courbe', 'Courbe de niveau')}${outil('terrasse', 'Terrasse')}${outil('montee', 'Montée')}${outil('sol', 'Sol')}<button data-toiture>Toiture</button></div>
+      <div class="ae-outils">${outil('choisir', 'Sélection')}${outil('murs', 'Tracer les murs')}${outil('rectangle', 'Rectangle orienté')}${outil('couper', 'Couper en deux')}${outil('courbe', 'Courbe de niveau')}${outil('terrasse', 'Terrasse')}${outil('montee', 'Montée')}${outil('sol', 'Sol')}${outil('ponton', 'Ponton')}<button data-toiture>Toiture</button></div>
       <div class="ae-outils">
         <button data-annuler title="Annuler (Ctrl + Z)">Annuler</button>
         <button data-retablir title="Rétablir (Ctrl + Maj + Z)">Rétablir</button>
@@ -184,10 +186,12 @@ export function gabarit({ MODELES_DE_PORTAIL, MODELES_DE_PORTE, MODELES_DE_VITRA
         ${VOLET_DE_L_INTERIEUR(outil)}
         <div class="ae-ligne"><button data-centrer>Centrer</button><button data-sommet>Retirer le sommet</button></div>
         <button data-supprimer>Supprimer le bâtiment</button>
+        <button data-devant title="Les objets que l’habillage a posés devant la maison choisie cèdent la place à ceux que son métier tient dehors, sa pièce maîtresse d’abord.">Refaire le devant de la maison</button>
         <button data-vers-secteur>Vers le secteur ouvert</button>
         <button data-desencombrer title="Dans toute la ville : cordes à linge, poutres, enseignes et fenêtres qui tombent dans la maison d’à côté.">Retirer les ajouts logés chez un voisin</button>
         <label class="ae-modele">Secteur ouvert<input data-secteur-ouvert list="ae-secteurs" autocomplete="off"></label>
         <datalist id="ae-secteurs"></datalist>
+        <button data-habiller title="Chaque maison ordinaire du secteur ouvert prend le métier que dit son nom : son enseigne, une lanterne et des objets devant la porte. Un logis dont le nom dit un métier prend ce métier et garde son devant. Une maison d’un autre métier, ou dont le dedans est tracé, reste comme elle est.">Habiller les maisons du secteur ouvert</button>
         <label class="ae-modele">Modèle des nouveaux murs<select data-modele></select></label>
         <label class="ae-modele">Id du prochain tracé<input data-id-neuf autocomplete="off" placeholder="Id libre du secteur"></label>
       </section>
@@ -219,6 +223,22 @@ export function gabarit({ MODELES_DE_PORTAIL, MODELES_DE_PORTE, MODELES_DE_VITRA
         <label>Usure (%)<input data-usure type="number" step="5" min="0" max="100" required value="50"></label>
         <div class="ae-ligne"><button data-regler-sol>Appliquer le terrain et l’usure</button><button data-retirer-sol>Retirer le sol</button></div>
         <small>Un sol couvre ceux tracés avant lui. Usé, il perd ses pavés, garde ses ornières et la paille ; neuf, il montre sa bordure. Un sol neuf naît au secteur ouvert.</small>
+        <label>Décor à planter<select data-decor-a-planter></select></label>
+        <label>Où<select data-disposition></select></label>
+        <label>D’un pied au suivant (m)<input data-pas-des-pieds type="number" step="any" min="0.3" required value="2"></label>
+        <label>Du bord, ou entre les rangs (m)<input data-ecart-des-pieds type="number" step="any" min="0" required value="0.3"></label>
+        <button data-planter title="Le décor se répète au bord du sol choisi ou en rangs dessus. Dehors, il suit le terrain qui longe le plus ce sol et laisse libres les chemins qui en partent ; il laisse aussi les maisons, les portes et les décors déjà là.">Planter le sol choisi</button>
+      </section>
+      <section class="ae-dimensions" data-options-ponton hidden>
+        <h3>Ponton</h3>
+        <select data-pontons aria-label="Ponton à modifier"></select>
+        <label>Largeur (m)<input data-largeur-du-ponton type="number" step="any" min="0.5" required value="2.4"></label>
+        <label>Hauteur au-dessus de la rue (m)<input data-hauteur-du-ponton type="number" step="any" min="0" required value="0"></label>
+        <label>Abri au bout (m)<input data-abri-du-ponton type="number" step="any" min="0" required value="0"></label>
+        <label>Estacade sur pieux croisés<select data-estacade-du-ponton><option value="">Non</option><option value="legere">De vieux bois</option><option value="forte">Aux planches rompues</option></select></label>
+        <label>Escalier vers la rue<select data-marches-du-ponton><option value="">Aucun</option><option value="depart">À son départ</option><option value="arrivee">À son bout libre</option><option value="deux">À ses deux bouts</option></select></label>
+        <div class="ae-ligne"><button data-regler-ponton>Appliquer</button><button data-retirer-ponton>Retirer le ponton</button></div>
+        <small>Une jetée de planches sur ses pieux. L’abri couvre la fin d’un ponton droit. Une estacade a son garde-corps, ouvert où elle en rejoint une autre ; son escalier court 1,3 m par mètre de haut. Un ponton neuf naît au secteur ouvert.</small>
       </section>
       <section>
         <h3 data-section-toit>Toiture</h3>
@@ -229,9 +249,9 @@ export function gabarit({ MODELES_DE_PORTAIL, MODELES_DE_PORTE, MODELES_DE_VITRA
           <label>Coiffe<select data-coiffe>${Object.entries(COIFFES).map(([id, { nom }]) => `<option value="${id}">${nom}</option>`).join('')}</select></label>
           <label>Fût au-dessus de l’égout (m)<input data-fut type="number" step="any" min="1.5" required value="${FUT_PAR_DEFAUT_M}"></label>
           <label><span data-legende-coiffe>Flèche du toit (m)</span><input data-fleche type="number" step="any" min="0.5" required value="4"></label>
-          <div data-couverture>
-            <label><span data-heritage-legende></span><input data-heritage-coiffe type="checkbox" checked></label>
-            <label>Couleur de la coiffe<input data-teinte-coiffe type="color"></label>
+          <label><span data-heritage-legende></span><input data-heritage-coiffe type="checkbox" checked></label>
+          <label>Couleur de la coiffe<input data-teinte-coiffe type="color"></label>
+          <div data-figure>
             <label>Figure dorée au sommet<select data-couronnement><option value="">Aucune</option>${Object.entries(FIGURES).map(([id, nom]) => `<option value="${id}">${nom}</option>`).join('')}</select></label>
             <label data-vers>Elle regarde à (° : 0 au nord, 90 à l’est)<input data-lacet-de-la-figure type="number" step="any" min="0" max="360" required value="180"></label>
           </div>

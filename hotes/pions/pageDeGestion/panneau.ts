@@ -3,6 +3,7 @@ import { memoParIdentite } from '../../../src/lib/memoParIdentite';
 import type { CadrageDeLaCarte } from '../../kit/carteDuMondeDeScene';
 import { decorDuCabinet } from '../../kit/decorDuCabinet';
 import { monterLeGabarit } from '../../kit/gabarits';
+import { courseDe } from '../../kit/epreuve';
 import { fondPeint } from '../../kit/pleinEcranDeScene';
 import { carteFigee, VUE_D_ENSEMBLE } from '../carte';
 import { decorOuSoir, type Cadre } from './cadre';
@@ -35,6 +36,12 @@ const devantLaScene: Dessin = (g, { v, tenues }, c) => {
 };
 
 const unJetDevantLaScene: Dessin = (g, lu, c) => !!lu.v.duJet && devantLaScene(g, lu, c);
+
+/** En scène, le jet d'une poursuite se joue comme tout jet, l'écart dessous. MyEdO/game#8024 */
+const uneCourseDevantLaScene: Dessin = (g, lu, c) => {
+  const course = courseDe(lu.v.zones['fenetre.corps']);
+  return !!course && !!lu.v.duJet && devantLaScene(g, { ...lu, tenues: { ...lu.tenues, 'fenetre.corps': [...lu.tenues['fenetre.corps'].filter((e) => e !== course), course] } }, c);
+};
 
 const auCarnet: Dessin = (g, { v }, c) => {
   if (g.carnet.ouvert) c.poserLaPage(monterLeGabarit('carnetDeScene', { zones: v.zones, pressee: g.carnet.pressee, refus: v.refus }, g.dessins));
@@ -98,7 +105,7 @@ const aLaFenetre: Dessin = (g, { v, tenues }, c) => {
 
 /** Les écrans d'un panneau : le premier qui se dessine l'emporte. */
 const ECRANS: readonly Dessin[] = [
-  auTableau, enRoute, unJetDevantLaScene, auCarnet, surLaCarteDuMonde, auDepart, auLieu, auChapitre, auChevet, devantLaScene, aLaFenetre,
+  auTableau, uneCourseDevantLaScene, enRoute, unJetDevantLaScene, auCarnet, surLaCarteDuMonde, auDepart, auLieu, auChapitre, auChevet, devantLaScene, aLaFenetre,
 ];
 
 export function dessinerLePanneau(g: Gestion, v: Panneau, c: Cadre): void {

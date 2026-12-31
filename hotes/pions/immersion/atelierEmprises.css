@@ -121,6 +121,7 @@
 .atelier-emprises .ae-meuble.ae-ouverte { stroke: white; stroke-width: 2px; }
 .atelier-emprises .ae-signalements { margin: 0; padding-left: 16px; display: grid; gap: 4px; font-size: 13px; color: #ffc9a3; }
 .atelier-emprises .ae-signalements:empty { display: none; }
+.atelier-emprises .ae-signalements[aria-busy="true"] { opacity: .5; }
 .atelier-emprises .ae-calcul { font-size: 13px; color: #a7baff; }
 .atelier-emprises .ae-pan { fill: #9c581978; stroke: #ffce80; stroke-width: 1.8px; }
 .atelier-emprises .ae-trait { stroke: var(--ae-bleu); stroke-width: 2.5px; }

@@ -12,7 +12,17 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDu } from '../engine/catalogueDu';
 import { dayIndex, joursParSemaine } from '../engine/clock';
 import { troupesDe } from '../engine/effectifs';
-import { captifDAilleurs, captifsEnJeu, captifsParGarde, gardiensDe, prixDuCaptif, vivresParJour, voiesDeCaptivite, type Captif } from './captifs';
+import {
+  captifDAilleurs,
+  captifsEnJeu,
+  captifsParGarde,
+  conduiteEnvers,
+  gardiensDe,
+  prixDuCaptif,
+  vivresParJour,
+  voiesDeCaptivite,
+  type Captif,
+} from './captifs';
 import { compagnieParId, membresDebout, placeDuHeros } from './compagnies';
 import { jeteursDeLEvasion } from './evasionFlow';
 import { auxMainsDeLIA, factionGardienne, semainesDeCaptivite, voieDeLIA } from './prisonniers';
@@ -82,7 +92,7 @@ function sortsDuCaptif(s: Partie, c: Captif, siens: readonly Captif[]) {
   };
 }
 
-/** Ce que le groupe fait pour le sien `c`, et dans combien de jours l'IA le renvoie, ou finit sa captivité (`fin`, `voieDeLIA`). */
+/** Ce que le groupe fait pour le sien `c`, ce que l'IA en fait sans rançon et dans combien de jours, et la fin de captivité qu'elle mène alors (`fin`, `voieDeLIA`). */
 function recours(s: Partie, c: Captif, gardes: readonly Captif[]) {
   const { compagnieDuGroupe: groupe, catalogue } = s;
   const faction = factionGardienne(s, c);
@@ -94,7 +104,7 @@ function recours(s: Partie, c: Captif, gardes: readonly Captif[]) {
     rachat: geste('racheterLeSien', [groupe, c.id], refusDeRacheter(s, groupe, c.id)),
     echange: echange(s, c, gardes.filter((x) => faction !== undefined && x.faction === faction), false),
     evasion: evasion ?? null,
-    renvoi: auxMainsDeLIA(s, c) ? Math.max(0, semainesDeCaptivite(s) * joursParSemaine(catalogue) - (dayIndex(s.gameTime) - dayIndex(c.depuis))) : null,
+    sansRancon: auxMainsDeLIA(s, c) ? { vente: conduiteEnvers(s, faction) === 'vente', jours: Math.max(0, semainesDeCaptivite(s) * joursParSemaine(catalogue) - (dayIndex(s.gameTime) - dayIndex(c.depuis))) } : null,
     fin: voieDeLIA(s, c) ?? null,
   };
 }

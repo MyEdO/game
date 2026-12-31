@@ -3,7 +3,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { FrancTireur } from '../data/schemas/grammaire/reference';
 import { BOURSE_TRAPPING_ID } from './bourse';
-import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
+import { rangeeNommee } from '../data/schemas/catalogue/effectTables';
 import { catalogueDu } from './catalogueDu';
 import { dayIndex, semainesCompletes } from './clock';
 import { valeurDeLEquipement } from './items/inventaire';
@@ -23,7 +23,7 @@ export const CONSCIENCE_PROFESSIONNELLE = 'conscience-professionnelle';
  *  AA 74 l.186-206 */
 export function conscienceDe(rangee: string | undefined, cat: Catalogue = catalogueDuProcessus()) {
   if (rangee === undefined || !regle(CONSCIENCE_PROFESSIONNELLE, cat)) return undefined;
-  return findEffectTableById(CONSCIENCE_PROFESSIONNELLE, cat).entries.find((r) => r.id === rangee)?.conscience;
+  return rangeeNommee(CONSCIENCE_PROFESSIONNELLE, rangee, cat)?.conscience;
 }
 
 /** La semaine de gages d'un engagé au Statut `statut`, à la part `gages-taux-pct` du barème et à celle que demande sa

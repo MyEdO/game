@@ -1,6 +1,7 @@
 /** Ce qui tourne d'un décor : la partie de son modèle au nœud `tourne`, autour de l'axe debout du modèle. MyEdO/game#7264 */
 import type { Material, Object3D } from 'three';
 import type { Atmosphere } from './atmosphere';
+import { enrichir } from './matieres';
 
 const NOEUD_TOURNANT = 'tourne';
 /** Radians par seconde : l'armille du faiseur de sphères (`echoppes.js`). */
@@ -13,8 +14,7 @@ export function estTournant(o: Object3D | null): boolean {
 
 /** Fait tourner ce que peint `matiere`, à l'horloge d'`atmosphere`. */
 export function faireTourner(matiere: Material, { clock }: Pick<Atmosphere, 'clock'>): void {
-  matiere.customProgramCacheKey = () => NOEUD_TOURNANT;
-  matiere.onBeforeCompile = (s) => {
+  enrichir(matiere, NOEUD_TOURNANT, (s) => {
     s.uniforms.clock = clock;
     s.vertexShader = `uniform float clock;\n${s.vertexShader}`
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
@@ -22,5 +22,5 @@ export function faireTourner(matiere: Material, { clock }: Pick<Atmosphere, 'clo
         objectNormal.xz = mat2(cosTour, -sinTour, sinTour, cosTour) * objectNormal.xz;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         transformed.xz = mat2(cosTour, -sinTour, sinTour, cosTour) * transformed.xz;`);
-  };
+  });
 }

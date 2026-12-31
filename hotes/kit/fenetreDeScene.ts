@@ -10,7 +10,12 @@ import type { RencontreEnScene, SigneDeBande } from '../../src/hote/rencontreEnS
 import type { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import { bandeAuJet, rangeesDeLaBande } from './bandeAuJet';
 import { designe, joue, type DessinsDeLHote } from './elements';
-import { auDe, deLaRangee, estUneQuestion } from './epreuve';
+import {
+  auDe,
+  courseDe,
+  estUneQuestion,
+  deLaRangee,
+} from './epreuve';
 import { aLaSuite } from './elementsDeScene';
 import { jetDeScene, paragraphes } from './jetDeScene';
 import { esc } from './kit';
@@ -100,7 +105,7 @@ export function fenetreDeScene({ zones: z, rencontre, gravure = rencontre && RUE
   const tousLesDes = bande.length > 0 && gestes.some((e) => e.id === `${LANCER_LE_JET}@cascadeEnBande*`);
   const joues = [...heros.flatMap((h) => h.elements), ...gestes].filter((e): e is Bouton => e.type === 'bouton' && !('fiche' in e.jeu));
   const boutons = joues.filter((e) => !deLaRangee(e, bande) && !(tousLesDes && e.id === `${LANCER_LE_JET}@cascadeEnBande`)).map(avecSonPrix);
-  const lance = auJet(z), placee = lance || corps.some(estPlace), dansLeCorps = placee ? [] : corps;
+  const lance = auJet(z), placee = lance || corps.some(estPlace), course = courseDe(corps), dansLeCorps = !placee ? corps : course ? [course] : [];
   const reste = [...dansLeCorps, ...reglages, ...gestes].filter((e) => e.type !== 'ligne' && e.type !== 'choix' && e.type !== 'liste' && e.type !== 'bouton');
   const jete = lance ? [...corps, ...heros.flatMap((h) => h.elements)].find((e) => e.type === 'jet') : undefined;
   const demande = question ? intitule : '', valeurs = questions.flatMap((q) => q.valeurs);
@@ -125,6 +130,6 @@ export function fenetreDeScene({ zones: z, rencontre, gravure = rencontre && RUE
   const nue = passe || duSeulDe || !enBandeau && corps.every((e) => e.id === 'annonce') && !!premier && !questions.length && !auxRangees.length && !reste.length && !demande && !autres.length;
   return `<div class="gs-devant gs-chrome gs-fenetre${lance ? ' au-jet' : ''}${lance || (questions.length ? rang : enLignes ? boutons.length : 0) > 1 ? ' en-deux' : ''}${nue ? ' nue' : lue ? ' lue' : ''}${gravure || decor ? ' a-gravure' : ''}${rencontre ? ' affiche' : ''}${enBandeau ? ' gs-moment' : ''}">${gravure ? gravureDeScene(gravure, d) : decor}${rencontre ? enFace(rencontre, d) : ''}${refus ? `<p class="gs-refus" role="alert">${esc(refus)}</p>` : ''}${panneauDeScene({
     titre: rencontre?.reponse ?? (question ? jete?.libelle ?? MOTS.decision : intitule), dit: titres.map((l) => l.detail ?? '').join(' ').trim(), sousTitre: rencontre?.lieu, pied,
-    corps: (bande.length ? bandeAuJet(z, bande, d) : placee ? jetDeScene(z, [demande, situe.includes(intitule) ? '' : situe].filter(Boolean).join(' · '), d) : '') + paragraphes(dits.filter((x) => question || x !== intitule)) + aLaSuite(reste, d),
+    corps: (bande.length ? bandeAuJet(z, bande, d) : placee ? jetDeScene({ ...z, 'fenetre.corps': corps.filter((e) => e !== course) }, [demande, situe.includes(intitule) ? '' : situe].filter(Boolean).join(' · '), d) : '') + paragraphes(dits.filter((x) => question || x !== intitule)) + aLaSuite(reste, d),
   }, d)}</div>`;
 }
