@@ -1,4 +1,5 @@
 import { sortirDeLaRencontre } from '../engine/conditions';
+import { sansReperage } from '../engine/seaPerils.testkit';
 import { critiqueLu } from '../engine/shipCritical.testkit';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -903,6 +904,7 @@ describe('Périls et navires hostiles en grammaire (#1652 lot 4 — MDG 78-81, v
   });
 
   it('Marsouin amical : la Collision soudaine (Rocher) est évitée pendant 1d10 jours, puis ne l’est plus (MDG 79 l.92, MDG 79 l.71)', () => {
+    banc.recomposer(sansReperage(get().catalogue));
     jour('marsouin-amical');
     const [mod] = get().vessel!.modificateurs!;
     expect(mod).toMatchObject({ evite: ['rocher', 'bas-fonds'] });
@@ -927,6 +929,7 @@ describe('Périls et navires hostiles en grammaire (#1652 lot 4 — MDG 78-81, v
   });
 
   it('Marsouin amical : un péril qu’il ne nomme pas (Iceberg) n’est pas évité', () => {
+    banc.recomposer(sansReperage(get().catalogue));
     jour('marsouin-amical');
     poserLesEvenements('bord', DE_BORD.map((e) => (e.id === 'collision-soudaine' ? { ...e, consequence: surLeNavire([{ op: 'perilDeMer', collision: { id: 'iceberg' } }]) } : e)));
     jour('collision-soudaine');

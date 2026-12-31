@@ -51,6 +51,7 @@ import { tenirLaReserve } from '../endTurnGuard';
 import { mountableNear, refusDuMouvement } from '../mount';
 import { buildAiInput, ciblesDeStructureIA, prendreUnePlaceUtile } from './vueIA';
 import { acheteUneAction, effortDeLIA, prendSonActionDePlus } from '../depensesDeLIA';
+import { armeDuCoupDeGrace } from './resolution';
 import { gesteVoulu } from '../gestesDeLIA';
 import { decisionNotee } from '../monde/ai';
 import { etapeDIncantationCourante, reglerLIncantation } from '../etapeDIncantation';
@@ -493,7 +494,7 @@ export function runEnemyAI(get: Get, set: SetFn, enemyId: string) {
   const heroes = battle.combatants.filter((c) => seCombattent(campOf(enemy), campOf(c)) && !isOutOfAction(c, get().catalogue));
   if (heroes.length === 0) {
     if (checkBattleOver(get, set)) return;
-    if (!ciblesDeStructureIA(get().battle!, enemy, get().catalogue).length) return advanceTurn(get, set);
+    if (!ciblesDeStructureIA(get().battle!, enemy, get().catalogue).length && !battle.combatants.some((c) => armeDuCoupDeGrace(get, enemy, c))) return advanceTurn(get, set); // LDB 18 l.36
   }
   // Son véhicule brûle ou coule : il le secourt, par le geste du joueur. MDG 68 l.24, MDG 70 l.21-25
   const secours = secoursVoulu(get, enemy);

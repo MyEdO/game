@@ -171,6 +171,19 @@
   "navBaseDifficulty": "intermediaire",
   "tackDifficulty": "accessible",
   "savoirVoiesFluvialesDR": 1,
+  "barreurSansVoile": {
+    "difficulty": "intermediaire",
+    "echecPct": -20,
+    "echecSpectaculaire": {
+      "maxDR": -6,
+      "pct": -50
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 28,
+      "note": "MSRC 27 l.11, « Règles de navigation »"
+    }
+  },
   "surcharge": {
     "pctPlafond": 150,
     "seuilInclus": true,

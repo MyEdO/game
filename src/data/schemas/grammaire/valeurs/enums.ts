@@ -167,6 +167,7 @@ export const contexteDeTestSchema = enumNomme({
   frappeReactive: 'pour frapper avant celui qui charge',
   assommer: 'pour assommer d’un coup à la tête',
   jeuDeCartes: 'à un jeu de cartes',
+  embuscade: 'pour déceler une embuscade',
 } satisfies Record<ContexteDeTest, string>);
 
 /** L'issue d'un Test. LDB 12 l.11 ; MDG 80 l.11-23 ; HEPG 51 l.197-208 */

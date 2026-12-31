@@ -53,6 +53,7 @@ import {
   lignesDuRound,
   weaponSkillId,
   attackTestOf,
+  colonnesDeLaGarde,
   freeAttackWeapon,
   defenseTestOf,
   combatValue,
@@ -110,6 +111,8 @@ import {
   entreeDIncantation,
   type IncantationDuProjectile,
   sousLaResistance,
+  peutDissiper,
+  voieDuContreSort,
 } from '../engine/magic';
 import { combatStakeRef, derivedStake, stakeRef, type DerivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { StakeRef } from '../data';
@@ -1172,7 +1175,7 @@ function etapesDeDefense(
     const reaction = isOutOfAction(actor, cat) ? null : reactionDe(actor, defense, cat, combatants);
     return reaction ? monoStep({
       id: `maneuverDef-${actor.id}`, kind: 'defenseDeManoeuvre', actor, enDefense: true, label, rollLabel: reaction.libelle,
-      teste: reaction.teste, difficulty: 'intermediaire', montee: rollLine({ actor, test: reaction.teste, difficulty: 'intermediaire', valeur: reaction.valeur, valeurEtrangere: true }, cat),
+      teste: reaction.teste, difficulty: 'intermediaire', montee: rollLine({ actor, test: reaction.teste, difficulty: 'intermediaire', valeur: reaction.valeur, valeurEtrangere: true, ...colonnesDeLaGarde(actor, reaction.teste, cat) }, cat),
       stake: combatStakeRef('combat-manoeuvre-defense', { entryId: def.id, ...(def.enjeu ? { values: def.enjeu } : {}) }, cat),
       meta: {
         opposed: { aT: atk, attackerId: attacker.id, attackerName: nomDe(attacker), test, attackerLabel: label },
@@ -1250,6 +1253,26 @@ export const substitutionDe = (defender: Combatant, { competenceSubstituee }: De
 export function valeurDeSaDefense(defender: Combatant, cat: Catalogue, combatants: readonly Combatant[]): number {
   const choisie = defenseDeMelee(defender, undefined, cat, combatants);
   return defenseValue(defender, choisie.mode, undefined, substitutionDe(defender, choisie, cat), cat);
+}
+
+/** La Compétence dont `defender` se garde d'office : celle de sa meilleure défense en mêlée (`defenseDeMelee`). LDB 13 l.110 */
+export const gardeParDefaut = (defender: Combatant, combatants: readonly Combatant[], cat: Catalogue): string | undefined => {
+  const { mode, competenceSubstituee } = defenseDeMelee(defender, undefined, cat, combatants);
+  return defenseTestOf(defender, mode, undefined, competenceSubstituee, cat).skill?.id;
+};
+
+/** Les Compétences dont `defender` peut se garder parmi `combatants` : celles de sa Parade et de son Esquive (`reactionsDeMelee`), celles
+ *  qu'il y substitue contre l'un de ses engagés (`combatSubstitute`), et celle de son Contre-sort (`voieDuContreSort`).
+ *  celle dont il se garde d'office en tête. LDB 13 l.110 ; CRB 034 l.43 */
+export function competencesDeGarde(defender: Combatant, combatants: readonly Combatant[], cat: Catalogue): string[] {
+  const { modes = ['parade', 'esquive'] } = reactionsDeMelee(defender, cat);
+  const bord = vehiculeDeBord(combatants, defender, cat);
+  return [...new Set([
+    ...[gardeParDefaut(defender, combatants, cat) ?? []].flat(),
+    ...modes.flatMap((mode) => defenseTestOf(defender, mode, undefined, undefined, cat).skill?.id ?? []),
+    ...[null, ...combatants.filter((c) => isEngagedWith(defender, c))].flatMap((foe) => combatSubstitute(defender, foe, 'defense', cat, bord).map((s) => s.skillId)),
+    ...(peutDissiper(defender, cat) ? [voieDuContreSort(defender, cat).skill?.id ?? []].flat() : []),
+  ])];
 }
 
 // ---------------------------------------------------------------------------

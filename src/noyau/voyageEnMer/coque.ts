@@ -94,6 +94,9 @@ export const REPARATION_TEMPORAIRE = 'reparation-temporaire';
 
 export const VOIE_D_EAU = 'voie-d-eau';
 
+/** La coque percée d'un bateau de rivière : ses pions, les Rounds passés sans réparation. MSRC 29 l.57-61 */
+export const COQUE_PERCEE = 'coque-percee';
+
 /** Les Blessures critiques `criticals` du navire `vessel`, et sur sa coque les États que posaient les Critiques réparés :
  *  rend leur retrait. MDG 70 l.19-25, l.87-91 ; MDG 80 l.43 */
 export function fixerLesCritiquesDuNavire(get: Get, set: Set, vessel: CampaignVessel, criticals: string[]): Applique {

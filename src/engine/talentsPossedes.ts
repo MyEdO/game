@@ -19,6 +19,7 @@ import {
   acquisSuspendus,
 } from './suspension';
 import { groupMatch } from './groups';
+import { isShieldItem } from './items/arme';
 import { crewedTeamIndice, resolveQualities } from './qualities/dispatch';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import type { TestVise } from '../data/schemas/grammaire/mecanique/tests';
@@ -41,11 +42,11 @@ import type {
 
 /** Le Test que juge la ligne « Tests » d'un Talent. LDB 10 l.19 ; CRB 021 l.105, l.612 */
 export type SujetDeLaLigneTests = SujetDuJet & { value?: number }
-  & Pick<JetDeTest, 'contexte' | 'menace' | 'sense' | 'vsGroups' | 'vsStatus' | 'psychGroups' | 'competenceAdverse' | 'etat' | 'enDefense' | 'autrePartie' | 'arme' | 'etendu'> & { visee?: HitLocation };
+  & Pick<JetDeTest, 'contexte' | 'menace' | 'sense' | 'vsGroups' | 'vsStatus' | 'psychGroups' | 'competenceAdverse' | 'etat' | 'enDefense' | 'autrePartie' | 'arme' | 'etendu'> & { visee?: HitLocation; auLoin?: true };
 
 /** Le Test que la ligne « Tests » d'un Talent juge dans le jet `jet`. LDB 10 l.19 */
 export const sujetDuJet = ({ teste, attaque, contexte, menace, sense, vsGroups, vsStatus, psychGroups, competenceAdverse, etat, enDefense, autrePartie, arme, etendu }: Omit<JetDeTest, 'porteur' | 'teste'> & { teste: TestDesigne }): SujetDeLaLigneTests =>
-  ({ ...teste, contexte, menace, sense, vsGroups, vsStatus, psychGroups, competenceAdverse, etat, enDefense, arme, etendu, autrePartie: attaque?.contre ?? autrePartie, visee: attaque?.visee });
+  ({ ...teste, contexte, menace, sense, vsGroups, vsStatus, psychGroups, competenceAdverse, etat, enDefense, arme, etendu, autrePartie: attaque?.contre ?? autrePartie, visee: attaque?.visee, auLoin: attaque?.auLoin });
 
 /** Le Maxi numérique ou par spécialisation de chaque Talent qui en a un, par id ; un Maxi lu d'un Bonus ou d'un Domaine
  *  borne l'achat (`refusDeLaPrise`). CRB 021 l.5, l.13 */
@@ -222,7 +223,7 @@ export function viseLeTest(m: TestVise, q: SujetDeLaLigneTests, cat: Catalogue, 
   return !m.contexte || contexteTenu(m.contexte, q, cat);
 }
 
-/** Le Test `q` de `c` se fait-il dans la circonstance `k` ? LDB 10 l.28, l.76, l.164, l.220, l.477, l.901 ; LDB 11 l.99 */
+/** Le Test `q` de `c` se fait-il dans la circonstance `k` ? LDB 10 l.28, l.76, l.164, l.220, l.477, l.901, l.968 ; LDB 11 l.81, l.99 */
 const circonstanceTenue: Record<CirconstanceDuTest, (c: Combatant, q: SujetDeLaLigneTests, cat: Catalogue) => boolean> = {
   defense: (_c, q) => !!q.enDefense,
   charge: (c, q) => !!c.chargedThisTurn || !!q.arme?.enCharge,
@@ -233,6 +234,8 @@ const circonstanceTenue: Record<CirconstanceDuTest, (c: Combatant, q: SujetDeLaL
   armeDEquipe: (_c, q, cat) => !!q.arme && (!!q.arme.servieEnEquipe || crewedTeamIndice(q.arme, cat) > 0),
   enSelle: (c) => c.mountId !== undefined,
   testEtendu: (_c, q) => !!q.etendu,
+  pareAuBouclier: (_c, q) => !!q.enDefense && !!q.arme && isShieldItem(q.arme),
+  porteeLointaine: (_c, q) => !!q.auLoin,
 };
 
 /** Le `match` de la ligne « Tests » d'un Talent porté à la spécialisation `spec` vise-t-il le Test `q` ? Seul juge :

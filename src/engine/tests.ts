@@ -219,8 +219,8 @@ export interface JetDeTest { readonly porteur: string | null; readonly teste: Ce
   /** Le sens que le Test sollicite, et les Groupes de la source du Trait Psychologique auquel il résiste. LDB 10 l.1045, l.1073 */
   readonly sense?: PairedSense;
   readonly psychGroups?: readonly string[];
-  /** L'attaque que ce Test porte : sa portée et celui qu'elle vise. VDM 45 l.204 */
-  readonly attaque?: { readonly mode: 'melee' | 'distance'; readonly contre: string; readonly visee?: HitLocation };
+  /** L'attaque que ce Test porte : sa portée, `auLoin` à Portée Longue ou Extrême, et celui qu'elle vise. VDM 45 l.204 ; LDB 11 l.81 */
+  readonly attaque?: { readonly mode: 'melee' | 'distance'; readonly contre: string; readonly visee?: HitLocation; readonly auLoin?: true };
   /** L'arme que le Test emploie, à l'attaque ou à la Parade. LDB 10 l.477 ; AA 86 l.23 ; LRCC 21 l.39 */
   readonly arme?: Weapon;
   /** Un Test étendu. LDB 11 l.111 */
@@ -1060,8 +1060,8 @@ const DE_DE_L_ECHEC_DECIDE = 98;
 
 /** Le Test `jet` dont `decidee` pose l'issue sans jeter de dé, forcé, sous les parts de son porteur
  *  (`LectureDuPorteur`) : une réussite à son DR (`reussiteForcee`), ou un échec, qu'elles ne changent pas en réussite.
- *  LDB 10 l.1012-1016 ; CRB 021 l.514 ; HEPG 17 l.21 */
-export function deciderLeTest(jet: JetDeTest, cible: Cible, { issue, sl }: IssueDecidee, base?: number, cat: Catalogue = catalogueDuProcessus()): TestResult {
+ *  La menace n'y compte plus : la Résistance qui décide ne s'ajoute pas au DR qu'elle pose. LDB 10 l.1012-1016 ; CRB 021 l.514 ; HEPG 17 l.21 */
+export function deciderLeTest({ menace: _menace, ...jet }: JetDeTest, cible: Cible, { issue, sl }: IssueDecidee, base?: number, cat: Catalogue = catalogueDuProcessus()): TestResult {
   if (issue === 'reussite') return observer(jet, { ...reussiteForcee(jet, 1, cible, { impose: sl }, base, undefined, cat), sansDe: true });
   const p = getTestPolicy(cat);
   const { cible: c, range } = sousLesPartsDuPorteur(jet, cible);

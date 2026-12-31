@@ -54,8 +54,8 @@ export type GateDAction = (typeof GATES_D_ACTION)[number];
 
 /** Les SÉLECTEURS de candidats qu'une action nomme (`candidates`), implémentés par `ACTION_CANDIDATES`. */
 export const SELECTEURS_D_ACTION = [
-  'montures-adjacentes', 'stations-a-prendre', 'pieces-servables', 'pieces-a-bord', 'piece-poussable', 'cibles-soin', 'cibles-aspersion', 'sorts-dissipables',
-  'sorts-a-dissiper', 'competences-avantage', 'attaques-de-trait', 'attaques-de-zone', 'sorts-du-heros', 'sorts-en-action-gratuite', 'sorts-sans-test', 'parchemins', 'runes-a-frapper', 'etats-retirables', 'gestes-offerts', 'gestes-offerts-de-mouvement', 'gestes-offerts-gratuits', 'etats-de-la-coque',
+  'montures-adjacentes', 'stations-a-prendre', 'pieces-servables', 'pieces-a-bord', 'piece-poussable', 'cibles-soin', 'cibles-aspersion', 'inconscients-a-achever', 'sorts-dissipables',
+  'sorts-a-dissiper', 'competences-avantage', 'competences-de-garde', 'attaques-de-trait', 'attaques-de-zone', 'sorts-du-heros', 'sorts-en-action-gratuite', 'sorts-sans-test', 'parchemins', 'runes-a-frapper', 'etats-retirables', 'gestes-offerts', 'gestes-offerts-de-mouvement', 'gestes-offerts-gratuits', 'etats-de-la-coque',
   'consommables', 'objets-portes', 'armes-a-distance', 'armes-a-recharge', 'armes-qui-entravent', 'runes-a-reveiller', 'munitions-compatibles', 'manoeuvres-sur-soi',
   'manoeuvres-sur-soi-gratuites', 'sets-d-armes', 'objets-au-sol', 'allies-a-portee-de-voix', 'allies-sans-bouclier-adjacents', 'cibles-de-la-monture',
 ] as const;
@@ -65,7 +65,7 @@ export type SelecteurDAction = (typeof SELECTEURS_D_ACTION)[number];
  *  (`VerbesDeLaBarre`, `src/noyau/actionsDuNoyau.ts`), puis les entrées hors de la barre. */
 export const RUNS_D_ACTION = [
   'armerLIntention', 'armerLeMode', 'armerLAttaque', 'lancerLAttaqueDeZone', 'prendreLaVisee', 'rechargerLArme', 'mettreFinALEntrave',
-  'approvisionnerLArme', 'basculerLeModeDeTouche', 'basculerLaPosture', 'aspergerDEau', 'prendreLaDefensive', 'prendreLActionDePlus', 'acheterUneAction', 'rompreLEngagement',
+  'approvisionnerLArme', 'basculerLeModeDeTouche', 'basculerLaPosture', 'aspergerDEau', 'achever', 'prendreLaDefensive', 'prendreLActionDePlus', 'acheterUneAction', 'rompreLEngagement',
   'quitterLeCombat', 'gagnerLAvantage', 'seRemettre', 'jouerLeGesteOffert', 'seRelever', 'seMettreATerre', 'faireUnBattement', 'tenterDeDistraire', 'tenterDeDesarmer', 'tenterUnCoup', 'entrerEnFrenesie',
   'manoeuvrerSurSoi', 'monterEnSelle', 'mettrePiedATerre', 'calmerLaMonture', 'dirigerLaMonture', 'prendreLaStation', 'servirLePoste', 'quitterLePoste', 'pousserLEngin', 'aiderLEquipe',
   'transmettreLeMomentum', 'encourager', 'tenterDIntimider', 'transmettreLeMomentumAuRang', 'transmettreLaProtection', 'manoeuvrerLeNavire', 'decoller', 'sePoser', 'plonger', 'remonter', 'prendreDeLAltitude', 'perdreDeLAltitude', 'eteindreLaCoque', 'desarmerLaPiece', 'chanterLaChanson', 'annulerLeDeplacement', 'terminerLeTour',

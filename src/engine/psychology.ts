@@ -431,14 +431,13 @@ export function refreshAllDefendedPsych(all: Combatant[], cat: Catalogue = catal
  *  source se re-teste. Ne sont PAS balayés : les Traits POSSÉDÉS (`psychTraits`), les poses AUTHORÉES
  *  (op `beginPsych` d'un effet — elles suivent leur propre règle), et la Peur HÉRITÉE d'une Terreur, qui
  *  porte la mémoire « déjà affrontée » lue par `collectRoundStartPsych` (LDB 21 l.54 : « pour la
- *  première fois », pas « une fois par scène »). Mute `c`, rend `true` s'il y avait quelque chose à clore.
+ *  première fois », pas « une fois par scène »). Mute `c`, rend le fait de sortie de chaque affliction active close.
  *  (En combat, la borne existe déjà : `carryOverState` ne reporte pas `psychState`.) */
-export function endEncounterPsych(c: Combatant): boolean {
-  if (!c.psychState?.length) return false;
-  const kept = c.psychState.filter((p) => !p.fromTest);
-  if (kept.length === c.psychState.length) return false;
-  c.psychState = kept;
-  return true;
+export function endEncounterPsych(c: Combatant, cat: Catalogue = catalogueDuProcessus()): Applique {
+  const closes = (c.psychState ?? []).filter((p) => p.fromTest);
+  if (!closes.length) return [];
+  c.psychState = c.psychState!.filter((p) => !p.fromTest);
+  return closes.filter((p) => isPsychAfflictionActive(p, cat)).map((p) => entreeDeFait(c, { genre: 'psychologie', cible: c.id, camp: campOf(c), id: p.type, valeur: -1 }));
 }
 
 /** Les Traits psy CIBLÉS de `self` déclarés `targetCauses`, résolus en Cible + régime + Indice ; l'Indice
@@ -597,16 +596,21 @@ export function spendResolveForPsychImmunity(c: Combatant, a: Applique, cat: Cat
 
 /** Retire de TOUS les combattants les afflictions générées par la créature `deadId`, hors d'action : Peur, Terreur et
  *  famille défense (`triggerOn: 'threatened'`), hors `immuneWhileActive` que juge `refreshDefendedPsych`. Les États
- *  déjà acquis restent. Une autre affliction ciblée finit par sa donnée (`endPsych`). LDB 21 l.25 ; #3045 */
-export function clearPsychOf(all: Combatant[], deadId: string, cat: Catalogue = catalogueDuProcessus()): void {
+ *  déjà acquis restent. Une autre affliction ciblée finit par sa donnée (`endPsych`). Rend le fait de sortie de chaque
+ *  affliction active retirée. LDB 21 l.25 ; #3045 */
+export function clearPsychOf(all: Combatant[], deadId: string, cat: Catalogue = catalogueDuProcessus()): Applique {
+  const sorties: Applique = [];
   for (const c of all) {
     if (!c.psychState?.length) continue;
     c.psychState = c.psychState.filter((p) => {
       if (p.sourceId !== deadId) return true;
       const d = entreeDe('psychologies', p.type, cat);
-      return (estCibleType(p.type, cat) && d?.triggerOn !== 'threatened') || !!d?.immuneWhileActive;
+      if ((estCibleType(p.type, cat) && d?.triggerOn !== 'threatened') || d?.immuneWhileActive) return true;
+      if (isPsychAfflictionActive(p, cat)) sorties.push(entreeDeFait(c, { genre: 'psychologie', cible: c.id, camp: campOf(c), id: p.type, valeur: -1 }));
+      return false;
     });
   }
+  return sorties;
 }
 
 /** Ce qu'un porteur voit encore de la Cible de son affliction : un membre `present`, un membre `hostile`. Lu par
@@ -659,7 +663,7 @@ export function calmeValue(c: Combatant, cat: Catalogue = catalogueDuProcessus()
 
 /** Un pas du Test ÉTENDU de Calme contre la Peur, depuis le DR cumulé `prevDR` ; la tentative qui `echoue` laisse la
  *  Peur et repart de 0. LDB 21 l.25 ; LDB 10 l.1047 ; CRB 041 l.23 ; CRB 076 l.113 ; lecture A31 de #6165. Seule
- *  arithmétique de la Peur (`resolveCombatPsychRow`). */
+ *  arithmétique de la Peur (`resolveCombatPsychRow`, `resolvePsychRow`). */
 export function pasDePeur(
   prevDR: number,
   r: { success: boolean; sl: number; isDouble: boolean },
@@ -817,7 +821,7 @@ export interface PsychStake {
  * · Traits CIBLÉS — l'entrée est posée `active` selon l'issue : subie sur un échec, marqueur inerte
  *   (non re-déclenchable) sur une réussite.
  * · Peur (Test ÉTENDU, l.25) — l'entrée porte son Indice ; `calmeDR` et `surmontee` n'existent qu'à la
- *   RÉSOLUTION (le site les calcule, `pasDePeur` en combat, et les passe ici) ; l'op qui les omet les fait
+ *   RÉSOLUTION (le site les calcule, `pasDePeur`, et les passe ici) ; l'op qui les omet les fait
  *   retomber (upsert de `beginPsych`, `ops/esprit.ts`).
  *
  * `round` : n° de Round du Test (combat), absent hors combat. `autreSource` : l'issue que le Test unique vaut pour une

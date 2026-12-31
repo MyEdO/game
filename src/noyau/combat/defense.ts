@@ -166,7 +166,7 @@ function etapeDeDefense(get: Get, due: DefenseDue, id = idDansLaSequence(get, 'd
   const [parryWeapon, sub] = [parryWeaponOf(actor, due, cat), defenseSubOf(s, actor, due)];
   const defCompo = composeAttack(defenseTargetMods(actor, due.mode, due.defenseEnv, parryWeapon, due.weapon, cat, sub), cat);
   return monoStep({
-    ...commun, meta: { ...commun.meta, defense: { ...due, defCompo } }, actor, enDefense: true, difficulty: 'intermediaire', rollLabel: libelleDeLaDefense(due, cat), stake: stakeRef('flux', 'defense-opposee', undefined, cat),
+    ...commun, meta: { ...commun.meta, defense: { ...due, defCompo } }, actor, enDefense: true, ...(due.mode === 'parade' ? { arme: parryWeapon } : {}), difficulty: 'intermediaire', rollLabel: libelleDeLaDefense(due, cat), stake: stakeRef('flux', 'defense-opposee', undefined, cat),
     montee: ligneDeDefense(actor, { mode: due.mode, parryWeapon, vsWeapon: due.weapon, defenseEnv: due.defenseEnv, sub }, cat),
     teste: testeDeLaDefense(actor, due, cat),
   }, cat);

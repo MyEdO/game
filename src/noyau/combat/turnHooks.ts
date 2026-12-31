@@ -176,8 +176,8 @@ export function testDePerteDeSang(get: Get, c: Combatant, regime: 'aa' | 'crb'):
     || isOutOfAction(c, catalogue) || tempsSuspendu(c) || regimeDesBlessures(catalogue).regime !== regime) return undefined;
   const enjeu = regime === 'aa' ? 'combat-aa-hemorragie' : 'combat-crb-hemorragie';
   return monoStep({
-    id: get().battle ? `${regime}Bleed-${c.id}` : idDansLaSequence(get, `crbBleed-${c.id}`, 'upkeep'),
-    ...(regime === 'crb' ? { meta: { differeLaSuite: true } } : {}),
+    id: get().battle ? `${regime}Bleed-${c.id}` : idDansLaSequence(get, `${regime}Bleed-${c.id}`, 'upkeep'),
+    ...(regime === 'crb' || !get().battle ? { meta: { differeLaSuite: true } } : {}),
     kind: 'hemorragieInconscient', icon: 'etat/hemorragique', label: t('step.perteDeSang'),
     actor: c, ligne: { test: RESISTANCE }, difficulty: 'intermediaire',
     stake: enjeuDeCombatSousCatalogue(enjeu, undefined, catalogue),

@@ -1,6 +1,14 @@
 
 import { afflictionsFinies, dUnSort, entreeSansObjet, rangDeLaPose, rangDuTraitARetirer } from './sansObjet';
-import { effectivePsychTraits, isPsychAfflictionActive, possedeLeTraitPsy, psychResolution, suppressPsychTraits, traitOuRemplacant } from '../psychology';
+import {
+  effectivePsychTraits,
+  isPsychAfflictionActive,
+  possedeLeTraitPsy,
+  psychologiesEclipsees,
+  psychResolution,
+  suppressPsychTraits,
+  traitOuRemplacant,
+} from '../psychology';
 import { cibleDeRef, ciblePsy, enversDeLaCible, estCibleType, identiteDeCiblage } from '../psych/ciblage';
 import { psychologieOfferte } from '../psych/registry';
 import { aUneHorloge, durationFromCtx, durationFromOp, dureeDeclaree, formuleDuCtx, poserUnPorteur, sansDuree } from './contexte';
@@ -75,6 +83,7 @@ export const OPS_DE_L_ESPRIT = {
     const apres = isPsychAfflictionActive(next, cat);
     if (avant !== apres) emettre(target, { genre: 'psychologie', ...sur(target), id: type, valeur: apres ? 1 : -1 });
     const entre = !avant && apres;
+    if (entre) sortie.push(...psychologiesEclipsees(target, cat)); // LDB 21 l.21
     // L'échéance que la pose déclare : l'effet porteur met fin, à son expiration, à l'entrée de même identité. LDB 09 l.204
     if (o.durationRounds != null || o.jusquALaFinDuProchainTour) {
       const fin: GameOp = { op: 'endPsych', psychType: o.psychType, ...(o.sourceId !== undefined && o.cause ? { sourceId: o.sourceId, cause: o.cause } : {}) };
@@ -232,8 +241,9 @@ export const OPS_DE_L_ESPRIT = {
     const jet = declares.length ? lecteurDe(rang, declares)('degats') : null;
     sortie.push(...applyExposureFailure(target, exposureFailureRank(target, o.volet), jet, o.volet, ctx.now ?? 0, cat, perdre, 0, ctx.martyrDe?.(target)).log);
   },
-  suppressPsych: (o, { target, ctx, appliquer }) => {
+  suppressPsych: (o, { target, ctx, cat, appliquer, emettre, sur }) => {
     const duree = durationFromCtx(ctx);
+    const actives = (target.psychState ?? []).filter((p) => isPsychAfflictionActive(p, cat));
     target.activeEffects = target.activeEffects ?? [];
     target.activeEffects.push({
       label: nomDeSource(ctx), bonus: 0,
@@ -241,6 +251,7 @@ export const OPS_DE_L_ESPRIT = {
       suppressedPsych: suppressPsychTraits(target),
     });
     appliquer(o, duree);
+    for (const p of actives) emettre(target, { genre: 'psychologie', ...sur(target), id: p.type, valeur: -1 });
   },
   rollMutation: (o, { target, ctx, cat, sortie, dureeDuFait, lecteurDe }, rang) => {
     // EDOC 103 l.15 ; durée du ctx par défaut : l'ActiveEffect porteur la détache à l'expiration ;

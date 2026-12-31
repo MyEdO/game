@@ -2,7 +2,7 @@
  * LES GESTES DE L'IA (#5042) — chaque offre que la barre du joueur ouvre à l'actif (`offresDeLActif`), classée par une table
  * totale (`CLASSEMENT`), notée à l'échelle de la décision (`DecisionDeLIA.peser`), et la meilleure jouée (`gesteVoulu`).
  */
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ActionId } from '../data';
 import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs/combat';
 import { localisationTouchee } from '../engine/localisationDuCoup';
@@ -27,6 +27,7 @@ import {
   retirerLesPions,
   stacks,
   releaseConditionLocks,
+  estTue,
 } from '../engine/conditions';
 import { consommableDe, usageConsommeLObjet } from '../engine/consumables';
 import { attaqueDeCle, selfManeuversOf, type ManoeuvreComposee } from '../engine/creatureAttacks';
@@ -64,7 +65,7 @@ import { effectiveWeaponDamage } from '../engine/weaponDamage';
 import { chambrePleine } from '../engine/weaponLoad';
 import { garanti } from '../lib/garanti';
 import { offresDeLActif, actionGate, type Offre } from './actionRegistry';
-import type { ActionsDuNoyau, GesteDuNoyau } from './actionsDuNoyau';
+import type { ActionsDuNoyau } from './actionsDuNoyau';
 import { jetDeLEtape } from './cascade';
 import { resolveRecoverTest } from './combat/recover';
 import { DR_DU_DESARMEMENT } from './combat/hitModifiers';
@@ -88,12 +89,11 @@ import {
 import { armeDeChoc } from './conduiteDeCoque';
 import type { IdDIntimidation, IdDuCoupDAvantage } from './designations';
 import { tourEnCoursDe, type BattleState } from './etat';
-import type { Get } from './flowTypes';
 import { approcheDe, frappeDeLAction } from './frappeDeLaDecision';
 import { voileDuLieu } from './meteoDuLieu';
 import { adversairesDe, degatsDeLaFrappe, frappeEsperee } from './monde/ai/frappe';
 import { chooseEnemyAction, decisionNotee } from './monde/ai';
-import { nouveauMemoDeLaDecision, type CauseDeLaDecision, type DecisionDeLIA, type EnemyAction, type EnemyTurnInput } from './monde/ai/contrat';
+import { nouveauMemoDeLaDecision, type DecisionDeLIA, type EnemyAction, type EnemyTurnInput } from './monde/ai/contrat';
 import {
   bestAttackEV,
   cloneSousLesOps,
@@ -108,7 +108,6 @@ import {
   opValue,
   soinPerdu,
   valeurDeLaManoeuvre,
-  type OpEvalCtx,
 } from './monde/aiSpellValue';
 import { chanceDeLOppose, chanceDuTest, drsMedians } from './monde/chanceDuTest';
 import { hitProbability } from './monde/chanceDeToucher';
@@ -123,6 +122,7 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { echelleDe } from '../geometry/grid';
 import { tileFromKey } from './monde/path';
 import { chevaucher, DIRIGER, dismount, montureNonDressee, mountOf, mouvementDonne, prendreToutLeMouvement } from './mount';
+import { agressionDe, enfreint } from './infraction';
 import { cibleImposee } from './refusDuTour';
 import { parametresDuSoin, remedeDuSoin, soinAEngager } from './acteDeSoin';
 import { porteurDeLObjet } from './monde/carrier';
@@ -130,61 +130,12 @@ import { aiDriven } from './netOwnership';
 import type { SoinPret } from './pendings/soin';
 import { estSoignable, estUneOuverture, objetsAEngager, ouvertureDuSoin, refusDuModeDuSoin, soinOuvert, soinSousLActe, soinSousLaFourniture } from './soin';
 import { chancesDuJet } from './soldeDuJet';
+import type { Classement, Evaluation, MomentDeLIA, Plateau, ValeurDuGeste } from './noteDeLIA';
 import { effectSourcesOf, maneuverEffects } from './triggeredEffects';
 import { opsDeLUsage, sourceDeLUsage } from './verdictDeConsommation';
 import { ciblesDeLaVisee } from './visee';
 
-type Etat = ReturnType<Get>;
-
 const CALME: TestDesigne = { skill: { id: 'calme' } };
-
-/** Le moment du tour de l'IA qu'une note regarde : l'acteur, l'entrée de sa décision, et cette décision. */
-export interface MomentDeLIA { get: Get; moi: Combatant; input: EnemyTurnInput; decision: DecisionDeLIA }
-
-interface Plateau extends MomentDeLIA {
-  s: Etat;
-  battle: BattleState;
-  cat: Catalogue;
-  /** L'adversaire de référence : celui que vise la décision, sinon le premier. */
-  foe: Combatant | null;
-  ops: OpEvalCtx & { elan: number };
-  /** Le meilleur coup attendu d'un combattant sur un autre (`bestAttackEV`), mesuré une fois. */
-  coup(c: Combatant, foe: Combatant | null): number;
-}
-
-/** Une façon de jouer l'offre, et ce qu'elle vaut. */
-interface Evaluation {
-  /** Ce qu'elle rapporte en Blessures-équivalent, l'unité d'`opValue`, que `DecisionDeLIA.peser` pèse. */
-  valeur?: number;
-  /** Ce que la décision y gagne ou y perd, déjà pesé, à l'échelle de `DecisionDeLIA.utilite`. */
-  utilite?: number;
-  /** Les seules Blessures que l'adverse `cible` y perd (`DecisionDeLIA.peser`) ; absentes : aucune. */
-  blessures?: () => number;
-  /** Celui qui reçoit l'effet, l'acteur à défaut. */
-  cible?: Combatant;
-  /** Le geste, celui de l'offre à défaut. */
-  geste?: GesteDuNoyau;
-  /** Le combattant à cliquer, l'offre armée. */
-  clic?: Combatant;
-  /** Le soin à ouvrir d'un trait au clic. */
-  soin?: SoinPret;
-  /** Le choix à prendre dans l'étape que le geste ouvre. */
-  choix?: string;
-  /** Ce que le geste prend, le coût de l'offre à défaut. */
-  economie?: Offre['economie'];
-  /** Ce que le geste lève de ce qui impose la décision. */
-  leve?: CauseDeLaDecision;
-  /** Le geste marche, puis prend l'Action. */
-  marche?: true;
-  /** Chaque Round sans lui coûte des Blessures, ou il tient le cap d'un véhicule lancé : il passe avant toute décision qui n'est pas imposée. */
-  urgent?: true;
-  /** L'Action mène elle-même le véhicule : retenue, elle remplace le cap à tenir. */
-  mene?: true;
-}
-
-type ValeurDuGeste = (x: Plateau, offre: Offre) => readonly Evaluation[];
-/** `decision` : la lecture qui la joue déjà ; `horsDeLIA` : pourquoi l'IA ne la joue pas. */
-type Classement = ValeurDuGeste | { decision: string } | { horsDeLIA: string };
 
 /** Le geste retenu : sa clé (`TourEnCours.gestesJoues`), ce qu'il prend, son jeu par les verbes du joueur. */
 export interface GesteRetenu { cle: string; actionId: string; economie: Offre['economie']; cibleId?: string; jouer: (a: ActionsDuNoyau) => void }
@@ -707,16 +658,26 @@ const prendreLaPosture: ValeurDuGeste = (x, { def: { stance } }) => {
   return [{ cible, valeur: tir({ [stance]: true }) - tir() }];
 };
 
+/** L'Inconscient adverse, hors ceux que la Mort subite a sortis (`estTue`), que la règle `ia-acheve` lui laisse tuer : jamais, dès que possible, ou quand la décision ne prend pas
+ *  l'Action. LDB 18 l.36 ; LDB 40 l.25-31 */
+const achever: ValeurDuGeste = (x, { args: { targetId } }) => {
+  const mode = regle('ia-acheve', x.cat);
+  const cible = inBattleId(x.battle, targetId);
+  if (!cible || mode === 'jamais' || estTue(cible, x.cat) || !effectivelyHostile(x.moi, cible) || enfreint(x.moi, [agressionDe(cible)], x.s.gameTime, x.cat)) return [];
+  if (mode === 'ignore-tant-que-debout' && priseDeLaDecision(x).action) return [];
+  return [{ cible, valeur: Number.EPSILON, urgent: true }];
+};
+
 /** Un sursis : les coups de ses engagés le feraient tomber ce Round, et un autre des siens s'en sert ; la garde vaut les
  *  Blessures et la chute qu'elle écarte (`pertesDe`). LDB 13 « OPTION : Sur la défensive » ; CRB 034 l.43 */
-const prendreLaDefensive: ValeurDuGeste = (x) => {
+const prendreLaDefensive: ValeurDuGeste = (x, { args: { skillId } }) => {
   const { moi, cat } = x;
   const engages = adversairesEngages({ active: moi, battle: x.battle }, cat);
   const subies = (c: Combatant): number => engages.reduce((n, m) => n + bestAttackEV(m, c, cat), 0);
   const chute = (blessures: number): number => Math.min(1, blessures / moi.wounds.current) * HORIZON_DE_BENEFICE * bestAttackEV(moi, x.foe, cat);
   const avant = subies(moi);
   if (avant < moi.wounds.current || !unDesSiensAgit(x)) return [];
-  const apres = subies({ ...moi, defensiveStance: true });
+  const apres = subies({ ...moi, defensiveStance: skillId });
   return [{ valeur: avant - apres + chute(avant) - chute(apres) }];
 };
 
@@ -900,6 +861,7 @@ export const CLASSEMENT: Readonly<Record<ActionId, Classement>> = {
   'posture-tas': prendreLaPosture,
   soins: soigner,
   aspersion: asperger,
+  achever,
   'usage-objet': utiliserLObjet,
   defensive: prendreLaDefensive,
   'action-de-plus': { decision: 'poursuivreLeTour' },

@@ -140,13 +140,14 @@ function contactDu(get: Get, pc: LancerRetenu, lanceur: Combatant, cible: Combat
   const parryWeapon = defaultParryWeapon(cible, cat);
   const vsWeapon = arme ?? unarmedWeapon(undefined, cat);
   const defense = designeGaranti(defenseTestOf(cible, mode, parryWeapon, sub?.competence, cat), 'défense contre le contact');
+  const deLaDefense = { enDefense: true, ...(mode === 'parade' ? { arme: parryWeapon } : {}) } as const;
   const enDefense = ligneDeDefense(cible, { mode, parryWeapon, vsWeapon, defenseEnv: defenseEnv(get(), cible, lanceur, parryWeapon), sub }, cat);
   if (tenuParUnHumain(get(), lanceur.id) || !tenuParUnHumain(get(), cible.id)) return duLanceur({
-    aT: figerLeJet(cible, defense, enDefense, cat), attackerId: cible.id, attackerName: nomDe(cible), test: defense, difficulty, defenderMustWin: true,
+    aT: figerLeJet(cible, { ...defense, ...deLaDefense }, enDefense, cat), attackerId: cible.id, attackerName: nomDe(cible), test: defense, difficulty, defenderMustWin: true,
   });
   const aT = figerLeJet(lanceur, sujet, montee, cat);
   return (index) => ({
-    ...etape(index, { actor: cible }, defense, { aT, attackerId: lanceur.id, attackerName: nomDe(lanceur), test: teste, difficulty }), montee: enDefense,
+    ...etape(index, { actor: cible }, defense, { aT, attackerId: lanceur.id, attackerName: nomDe(lanceur), test: teste, difficulty }), ...deLaDefense, montee: enDefense,
   });
 }
 

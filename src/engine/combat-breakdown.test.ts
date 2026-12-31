@@ -279,7 +279,7 @@ describe('AttackResult — détail des jets (breakdown) pour la modale', () => {
     expect(res.attackerDetail!.target).toBe(res.attackerDetail!.base + res.attackerDetail!.modifier);
     expect(typeof res.attackerDetail!.sl).toBe('number'); // le DR du jet
     expect(res.defenderDetail).toBeTruthy(); // jet OPPOSÉ → le défenseur est détaillé aussi
-    expect(['Parade', 'Esquive']).toContain(res.defenderDetail!.label);
+    expect(['parade', 'esquive']).toContain(res.defenderDetail!.mode);
   });
 
   it('distance : détaille l’attaquant, pas de défenseur (non opposé)', () => {

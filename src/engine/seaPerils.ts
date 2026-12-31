@@ -1,7 +1,6 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDeLaCollection, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { shipSizeSchema } from '../data/schemas/grammaire/valeurs/plan';
-import type { Difficulty } from './types';
 import type { ModLine } from './combat';
 import type { CibleEnVue } from './ruleRefs';
 import { t } from '../i18n';
@@ -32,13 +31,9 @@ export function findWhirlpool(id: string, cat: Catalogue = catalogueDuProcessus(
   return document && entreeDeLaCollection(document.tourbillons, id, cat);
 }
 
-/** MDG 66 l.9-17 */
-export function perilManagement(distanceM: number, cat: Catalogue): { spot: Difficulty; avoid: Difficulty } {
-  const rows = [...(cat['sea-perils.json']?.gestionDesPerils ?? [])].sort((a, b) => a.distanceM - b.distanceM);
-  const row = rows.find((r) => distanceM <= r.distanceM) ?? rows[rows.length - 1];
-  if (!row) throw new Error('perilManagement : aucune ligne dans sea-perils.json › gestionDesPerils.');
-  return { spot: row.spot, avoid: row.avoid };
-}
+/** Les chances de repérer un péril, de la plus lointaine à la plus proche. MDG 66 l.7-17 */
+export const chancesDeReperage = (cat: Catalogue): Catalogue['sea-perils.json']['gestionDesPerils'] =>
+  [...cat['sea-perils.json'].gestionDesPerils].sort((a, b) => b.distanceM - a.distanceM);
 
 /** MDG 67 l.9 */
 export function strandingPenalty(shipEnc: number, cargoEnc: number): number {

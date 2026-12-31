@@ -6,9 +6,6 @@ import type { ActivityDef } from '../engine/activities';
 import type { CargoLot } from '../engine/cargo';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { stacks } from '../engine/conditions';
-import {
-  noteDuCritiqueDeNavire,
-} from '../engine/shipCritical';
 import { customTrapping } from '../engine/items/don';
 import { encDeLaCapacite } from '../engine/items/usure';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -276,7 +273,7 @@ describe('Entretien du navire (MDG 80 l.39-43)', () => {
     expect(get().vessel!.criticals).toEqual(['cordages-rompus', 'coque-abimee']);
     const [soigneur] = get().party;
     expect(get().journal, 'le Critique réparé est un geste du réparateur, jamais un refus').toContainEqual({
-      sorte: 'geste', acteur: { id: soigneur.id, nom: soigneur.label }, geste: { verbe: 'reparerLeCritique', critique: noteDuCritiqueDeNavire('cordages-rompus'), pieces: 8, bois: 17 },
+      sorte: 'geste', acteur: { id: soigneur.id, nom: soigneur.label }, geste: { verbe: 'reparerLeCritique', critique: 'Cordages rompus', pieces: 8, bois: 17 },
     });
     expect(get().journal.filter((e) => e.sorte === 'refus')).toEqual([]);
     expect(stock(get, PIECES)).toBe(27);

@@ -50,7 +50,7 @@ import { causeDuDecesDe, constaterDeces, fateSaveOrDie, minutesDuCorpsPerdu, rel
 import { ouvrageAAmeliorer, ouvrageAmeliore } from '../activities';
 import { leverLesPertesLocalisees, regagnerLesCaracteristiques } from '../disease';
 import { regenererLesCritiques } from '../regeneration';
-import { recomputeLoadout } from '../items/armesDuPorteur';
+import { rederiverSesArmes } from '../items/lacher';
 import { SOURCE_DE_CHUTE, applyFall } from '../movement';
 import { garanti } from '../../lib/garanti';
 import type { Duration } from '../duration';
@@ -221,7 +221,7 @@ export const OPS_DE_BLESSURES = {
       .map((t) => ({ ...t, ...(o.partieDeJambe && { partieDeJambe: o.partieDeJambe }), ...(o.partieDuBras && { partieDuBras: o.partieDuBras }) })));
     if (o.passagere) {
       absorber(poserDesSequellesPassageres(target, membresPerdus, durationFromOp({ durationDays: o.durationDays }, ctx, sujets), nomDeSource(ctx), source, cat));
-      if (target.items?.length) recomputeLoadout(target, cat);
+      rederiverSesArmes(target, cat);
       return;
     }
     // Une seule plaie par occurrence CRB, même pour deux membres. Hors CRB, par
@@ -235,6 +235,7 @@ export const OPS_DE_BLESSURES = {
     // Cumuls (LDB 18 l.245/249/271/275/279) : agrégation + escalade au seuil, au MÊME point que la pose.
     sortie.push(...poserLesSequelles(target, poses, cat, ctx.critiqueId), ...consolidateAmputations(target, cat));
     for (const membre of o.deuxJambes ? LEG : [loc]) leverLesPertesLocalisees(target, membre, cat); // LDB 20 l.170
+    rederiverSesArmes(target, cat);
   },
   reduceToZero: (o, { target, ctx, cat, auteur, sortie }) => {
     // LDB 40 l.76, l.81 ; LDB 18 l.15 ; AA 77 l.35

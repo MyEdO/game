@@ -102,13 +102,15 @@ import { hauteurDeLargage } from './arme';
 import { destinEnAttente } from './hitModifiers';
 import { porteursDuDeplacement } from './tourPilote';
 
-/** Les liens de bataille d'une cible hors de combat, levés : LDB 13 ; l'Amour re-mesuré (LDB 21 l.75). */
-export function delierLeHorsDeCombat(get: Get, cible: Combatant): void {
+/** Les liens de bataille d'une cible hors de combat, levés : LDB 13 ; l'Amour re-mesuré (LDB 21 l.75) ; rend les sorties de
+ *  Psychologie, à écrire par l'appelant. */
+export function delierLeHorsDeCombat(get: Get, cible: Combatant): Applique {
   const battle = get().battle;
-  if (!battle || !isOutOfAction(cible, get().catalogue)) return;
+  if (!battle || !isOutOfAction(cible, get().catalogue)) return [];
   clearEngagementOf(battle.combatants, cible.id);
-  clearPsychOf(battle.combatants, cible.id);
+  const sorties = clearPsychOf(battle.combatants, cible.id, get().catalogue);
   refreshAllDefendedPsych(battle.combatants);
+  return sorties;
 }
 
 /** Le journal d'un coup appliqué : sous bataille, son `battle.log`, Action scellée selon `acted` ;

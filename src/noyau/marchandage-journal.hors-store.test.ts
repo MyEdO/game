@@ -65,9 +65,9 @@ function marchandeur(valeur = 80): Combatant {
 
 /** Le Marchandage `mode` de l'armurier ambulant (Marchandage 45) jeté aux d100 (marchandeur, marchand) ; rend ce que
  *  son étape annonce une fois jetée, puis les entrées que sa validation écrit. */
-function marchanderChezLArmurier(mode: 'achat' | 'vente', joueur: number, marchand: number): { prevu: EntreeDuJournal[]; entrees: EntreeDuJournal[] } {
+function marchanderChezLArmurier(mode: 'achat' | 'vente', joueur: number, marchand: number, label?: string): { prevu: EntreeDuJournal[]; entrees: EntreeDuJournal[] } {
   const sc = emptyScene('scene-test', 4, 4); sc.id = 'm';
-  sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { merchantArchetype: { id: 'armurier' }, settlement: 'ville' } } as never);
+  sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, ...(label ? { label } : {}), pos: { x: 0, y: 0 }, merchant: { merchantArchetype: { id: 'armurier' }, settlement: 'ville' } } as never);
   set({ party: [marchandeur()], scene: sc, merchant: null, merchantStocks: {}, journal: [], pendingCascade: null } as never);
   get().ouvrirLeMarchand('pnj');
   validerLeLotDeDes(get);
@@ -112,6 +112,7 @@ describe('Marchandage raté de beaucoup — le marchand se méfie (LDB 59 l.43)'
     expect(entrees).toEqual([{ sorte: 'mefiance', marchand: 'Armurier' }]);
     expect(prevu).toEqual(entrees);
     expect(entrees.map(redigerLEntree)).toEqual(['Armurier se méfie de vous : plus de Marchandage.']);
+    expect(marchanderChezLArmurier('achat', 100, 1, 'Rolf Kessler').entrees, 'un marchand nommé à la scène l’est au journal').toEqual([{ sorte: 'mefiance', marchand: 'Rolf Kessler' }]);
     expect(get().merchant!.soured).toBe(true);
   });
 

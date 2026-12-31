@@ -1131,7 +1131,7 @@ export {
   refLabel as refLabelSousCatalogue,
   sexeDuPorteur,
 } from '../data/schemas/catalogue/libelles';
-export { maniementDeLaForme } from './animation';
+export { maniementDeLaForme } from '../engine/items/maniement';
 export type { VerrouDesMots } from './lexique';
 export {
   lireLeRoster,
