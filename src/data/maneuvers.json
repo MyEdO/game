@@ -525,7 +525,7 @@
                   "on": "target",
                   "ops": [
                     {
-                      "op": "reduceToZero"
+                      "op": "kill"
                     }
                   ]
                 }
@@ -568,11 +568,12 @@
       "page": 341,
       "note": "LDB 85 l.288"
     },
-    "stake": "Test opposé d’Initiative — vous l’emportez : le regard glisse. L’attaquant l’emporte de 6 DR ou plus : État Pétrifié et Points de Blessure ramenés à 0 ; de 2 DR ou plus : 1 État Sonné par tranche de 2 DR.",
+    "stake": "Test opposé d’Initiative — vous l’emportez : le regard glisse. L’attaquant l’emporte de 6 DR ou plus : vous êtes changé en pierre, et mort ; de 2 DR ou plus : 1 État Sonné par tranche de 2 DR.",
     "stakeForm": "descripteur",
     "rendu": {
       "id": "regard-petrifiant"
     },
+    "maison": "Valeur maison : « définitivement changé en pierre » est une mort, dont le Point de Destin sauve comme de toute autre, la chair rendue (LDB 85 l.290 ; LDB 17 l.31).",
     "variants": [
       {
         "when": {
@@ -621,7 +622,7 @@
                       "on": "target",
                       "ops": [
                         {
-                          "op": "reduceToZero"
+                          "op": "kill"
                         }
                       ]
                     }
@@ -652,7 +653,7 @@
             }
           }
         ],
-        "stake": "Test opposé d’Initiative — vous l’emportez : le regard glisse. L’attaquant l’emporte de 6 DR ou plus : État Pétrifié et Points de Blessure ramenés à 0 ; sinon : 1 État Sonné, plus 1 par DR au-delà du premier."
+        "stake": "Test opposé d’Initiative — vous l’emportez : le regard glisse. L’attaquant l’emporte de 6 DR ou plus : vous êtes changé en pierre, et mort ; sinon : 1 État Sonné, plus 1 par DR au-delà du premier."
       }
     ]
   },
@@ -810,6 +811,128 @@
       "note": "LDB 85 l.441"
     },
     "stake": "Esquive — réussie : la gerbe est évitée. Ratée : Dégâts d’Arme égaux au Bonus d’Endurance de l’attaquant +4 (Bonus d’Endurance et PA déduits), État Sonné, et toutes les Armures et Armes portées subissent 1 Dégât.",
+    "stakeForm": "descripteur",
+    "rendu": {
+      "id": "vomissement"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 363,
+          "note": "CRB 115 l.374"
+        },
+        "activation": "action",
+        "coutEnAvantage": 0,
+        "movement": "entier",
+        "delaiHeures": 12,
+        "ouverte": {
+          "kind": "engaged",
+          "auDebutDuTour": true
+        },
+        "ciblage": "toutAutour",
+        "range": {
+          "plus": 2
+        },
+        "blast": null
+      }
+    ]
+  },
+  {
+    "id": "vomi-de-saumure",
+    "type": "maneuvers",
+    "label": "Vomi de saumure",
+    "kind": "vomi",
+    "activation": "free",
+    "coutEnAvantage": 3,
+    "stat": "capacite-de-tir",
+    "difficulty": "facile",
+    "defense": "esquive",
+    "ciblage": "zone",
+    "range": {
+      "bonusOf": "endurance"
+    },
+    "blast": {
+      "plus": 2
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "sonne"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "damageArmour",
+                    "bypass": "metal",
+                    "localisation": "toutes",
+                    "moitie": true
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "resistance"
+                },
+                "difficulty": "complexe"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "aveugle"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 55,
+      "note": "MDG 34 l.13"
+    },
+    "stake": "Esquive — réussie : la gerbe est évitée. Ratée : État Sonné, les PA des pièces d’armure en métal réduits de moitié (arrondis au supérieur), et un Test de Résistance Complexe (-10) raté donne 1 État Aveuglé ; aucun Dégât.",
     "stakeForm": "descripteur",
     "rendu": {
       "id": "vomissement"
@@ -7409,7 +7532,8 @@
             "skill": {
               "id": "esquive"
             },
-            "difficulty": "intermediaire"
+            "difficulty": "intermediaire",
+            "contexte": "enFlammes"
           },
           "reussite": {
             "kind": "sequence",

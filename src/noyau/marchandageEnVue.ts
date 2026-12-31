@@ -17,7 +17,6 @@ import { porteurParId } from './monde/combatants';
 import type { CascadeStep } from './pendings/cascade';
 import { devisMarchandeAuPort } from './portFlow';
 import { nomEnVue, porteurEnVue } from './visionDuGroupe';
-import { lieuDuGroupe } from './worldMap';
 
 type EnjeuDuPrix = { pourcent: number } & (
   | { issue: 'gagne' | 'stupefiant' | 'perdu' | 'negociateur' }
@@ -43,11 +42,11 @@ export interface MarchandageEnVue {
 // Le billet se marchande AVANT de choisir la classe et les passagers. Montrer les tarifs de chaque
 // classe, jamais un total pour une composition encore inconnue. EDO 09 l.67
 function tarifsDuBillet(s: Jeu, step: CascadeStep, issue: BargainOutcome | undefined, negotiator: boolean, cat: Catalogue) {
-  const { routeId, vehicule } = step.meta ?? {};
+  const { routeId, vehicule, depuis } = step.meta ?? {};
   const route = s.worldMap?.routes.find((r) => r.id === routeId);
-  const ici = lieuDuGroupe(s);
-  if (!route || !ici || vehicule === undefined) return;
-  const billet = billetDAuteur(route, vehicule, ici.id);
+  if (!route || vehicule === undefined) return;
+  const depart = [route.a.id, route.b.id].find((lieu) => lieu === depuis);
+  const billet = depart && billetDAuteur(route, vehicule, depart);
   if (!billet) return;
   const tarif = { price: billet.price, paliers: billet.marchandage?.paliers };
   const classes = vehicleTravel(vehicule, cat)?.classes ?? [];

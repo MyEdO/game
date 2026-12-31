@@ -17,6 +17,8 @@ import {
   auContact,
   distanceAuSol,
   EN_DECA_M,
+  coteEntier,
+  coteSerre,
   footprintTiles,
   footprintN,
   occupiesTile,
@@ -195,7 +197,7 @@ const barreA = (mover: Combatant | string, cat: Catalogue) => (c: Combatant): bo
 
 /** Ceux que `mover` traverse sans pouvoir s'y arrêter (`cannotStopOn`). */
 const traverseSansArret = (mover: Combatant, cat: Catalogue) => (c: Combatant): boolean =>
-  footprintN(mover) <= 1 && c.id !== mover.id && c.id !== mover.riderId && !barreA(mover, cat)(c);
+  coteEntier(mover) <= 1 && c.id !== mover.id && c.id !== mover.riderId && !barreA(mover, cat)(c);
 
 /** Le combattant a-t-il à `altitude` (absente ou 0 : au sol) un corps posé et debout, que ni la scène (`porteParLaScene`) ni un autre
  *  (`estSuspendu`) ne porte ? LDB 85 l.437 */
@@ -262,7 +264,7 @@ export function campAuContact(scene: Scene | null, battle: BattleState, active: 
 
 /**
  * Contraintes de déplacement de `mover` assemblées en UN point (le seul) : transit (`occupied`),
- * empreinte (`footprintN`), arrêt interdit (`cannotStopOn`). Tout calcul de portée/chemin d'un
+ * empreinte (`coteEntier`, `coteSerre`), arrêt interdit (`cannotStopOn`). Tout calcul de portée/chemin d'un
  * combattant passe ce `MoveEnv` aux fonctions de `path.ts` → l'invariant « on ne finit pas sur une
  * autre créature » ne peut plus être oublié par un appelant. `jump` n'y est pas : le saut est un geste à part
  * (`sautsDuTour`, `noyau/saut.ts`).
@@ -275,14 +277,14 @@ export function moveEnv(scene: Scene | null, battle: ZonesPosees, mover: Combata
   const swim = solsOuvertsA(mover, scene, zonesEnJeu({ battle }), battle.combatants, cat);
   const terrainsFermes = terrainsFermesA(mover, cat);
   // `traverse` : Grimpant (LDB 85 l.160-162), obstacles solides à la Marche (DPG 34 l.255, `enCourant`) — omis si aucune capacité.
-  const solides = footprintN(mover) === 1 && passiveMods(mover, cat).some(({ op }) => op.op === 'traverserLesObstacles');
+  const solides = coteEntier(mover) === 1 && passiveMods(mover, cat).some(({ op }) => op.op === 'traverserLesObstacles');
   const climb = climbTraverseFor(mover);
   const traverse = solides ? { ...climb, solides } : climb;
   const corpsDe = (libre: Scene, retenu: (c: Combatant) => boolean) =>
     corpsEnPlace(libre, battle.combatants, mover.altitude, (c) => c.id !== mover.riderId && c.id !== mover.mountId && retenu(c), cat);
   const rayonM = scene?.deplacement === 'libre' ? rayonDuCorps(mover, sceneMetresPerTile(scene), cat) : null;
   return {
-    blocked: occupied(scene, battle, mover, cat), foot: footprintN(mover), noStop: cannotStopOn(scene, battle, mover, cat),
+    blocked: occupied(scene, battle, mover, cat), foot: coteEntier(mover, cat), footSerre: coteSerre(mover, sceneMetresPerTile(scene), cat), noStop: cannotStopOn(scene, battle, mover, cat),
     ...(terrainsFermes ? { terrainsFermes } : {}),
     ...(scene && rayonM !== null ? {
       corps: [...corpsDe(scene, barreA(mover, cat)), ...corpsDesBarrieres(scene, battle, mover, cat)], corpsTraverses: corpsDe(scene, traverseSansArret(mover, cat)),
@@ -381,25 +383,29 @@ export function placesEnCercles(scene: Scene, centre: Pt, rayonsM: readonly numb
 }
 
 /** `formationDeCombat` au déplacement libre : les places les plus proches du groupe (`placesEnCercles`), les plus avancées
- *  sur le cap au rang de devant quand un rang est déclaré (#4990). Sans place, celle du groupe. */
-function formationLibre(scene: Scene, groupe: Pt, membres: readonly MembreDuRang[], prises: ReadonlySet<string>, cap: Dir8, cat: Catalogue): Pt[] {
+ *  sur le cap au rang de devant quand un rang est déclaré (#4990) ; `null` à qui n'en a pas, et tous à celle du groupe d'où nul
+ *  ne marche (`tientEnFormation`). */
+function formationLibre(scene: Scene, groupe: Pt, membres: readonly MembreDuRang[], prises: ReadonlySet<string>, cap: Dir8, cat: Catalogue): (Pt | null)[] {
+  if (espaceDeLaScene(scene, cat).coteDe(groupe) === null) return membres.map(() => groupe);
   const mpt = sceneMetresPerTile(scene);
   const corps = [...prises].map((k): CorpsEnPlace => {
     const p = tileFromKey(k), tenant = scene.entities.find((e) => tileKey(e.pos.x, e.pos.y, e.z ?? 0) === k);
     return { p, rayonM: tenant ? rayonDeLEntite(tenant, mpt, cat) : rayonDuCorps({}, mpt, cat) };
   });
   const places = placesEnCercles(scene, groupe, membres.map((m) => rayonDuCorps(m, mpt, cat)), corps, cat);
-  return auxRangs(membres.map((_, i) => places[i] ?? groupe), membres, cap);
+  return auxRangs(membres.map((_, i) => places[i] ?? null), membres, cap);
 }
 
-/** Les places `poses`, les plus avancées sur le cap au rang de devant quand un rang est déclaré. #4990 */
-function auxRangs(poses: Pt[], membres: readonly MembreDuRang[], cap: Dir8): Pt[] {
+/** Les places `poses`, les plus avancées sur le cap au rang de devant quand un rang est déclaré ; qui n'en a pas est le dernier
+ *  du rang de derrière. #4990 */
+function auxRangs(poses: (Pt | null)[], membres: readonly MembreDuRang[], cap: Dir8): (Pt | null)[] {
   const { gx, gy } = DIR8_DELTA[cap];
   if (!membres.some((m) => m.rangDeCombat)) return poses;
-  const avance = (p: Pt) => p.x * gx + p.y * gy, parAvance = [...poses].sort((a, b) => avance(b) - avance(a));
+  const avance = (p: Pt) => p.x * gx + p.y * gy;
   const rang = (arriere: boolean) => membres.flatMap((m, i) => ((m.rangDeCombat === 'derriere') === arriere ? [i] : []));
-  for (const [i, membre] of [...rang(false), ...rang(true)].entries()) poses[membre] = parAvance[i];
-  return poses;
+  const ordre = [...rang(false), ...rang(true)];
+  const parAvance = ordre.map((i) => poses[i]).sort((a, b) => (a && b ? avance(b) - avance(a) : +!a - +!b));
+  return membres.map((_, i) => parAvance[ordre.indexOf(i)]);
 }
 
 /** Une figure tient-elle DEBOUT en (x, y), à l'étage `etage`, celui de `depart` d'office : la case sur la carte, hors
@@ -411,6 +417,14 @@ export function tientDebout(scene: Scene, depart: Pt, tenues: ReadonlySet<string
   return (x, y, z = depart.z ?? 0) => x >= 0 && y >= 0 && x < w && y < h
     && !tenues.has(tileKey(x, y, z)) && isWalkable(scene, x, y, z, undefined, cat)
     && composantes.has(walkComponentAt(scene, x, y, z, cat) ?? -1);
+}
+
+/** Où se forme un groupe posté en `groupe` : debout (`tientDebout`), ou, d'où nul ne marche, sur toute case libre de la carte ;
+ *  le groupe y est porté, sa coque lui donne sa place à l'ouverture (`installerLesCorps`). MyEdO/game#6102 */
+function tientEnFormation(scene: Scene, groupe: Pt, tenues: ReadonlySet<string>): (x: number, y: number) => boolean {
+  if (walkComponentsFrom(scene, groupe).size) return tientDebout(scene, groupe, tenues);
+  const { w, h } = scene.dimensions;
+  return (x, y) => x >= 0 && y >= 0 && x < w && y < h && !tenues.has(tileKey(x, y, groupe.z ?? 0));
 }
 
 /** `v` ramené dans les `n` entiers depuis `debut`. */
@@ -428,14 +442,13 @@ type MembreDuRang = Pick<Combatant, 'rangDeCombat' | 'size' | 'footprint'>;
 
 /** #4990. Les deux rangs s'étendent de part et d'autre du départ, perpendiculairement
  * au cap. Un membre sans consigne rejoint le front. Les sorties restent indexées dans
- * l'ordre des membres, même quand un arrière précède un avant dans le groupe. */
-function enRangs(scene: Scene, groupe: Pt, membres: readonly MembreDuRang[], cap: Dir8, prises: ReadonlySet<string>): Pt[] {
+ * l'ordre des membres, même quand un arrière précède un avant dans le groupe ; `null` à qui n'a pas de case. */
+function enRangs(scene: Scene, groupe: Pt, membres: readonly MembreDuRang[], cap: Dir8, prises: ReadonlySet<string>): (Pt | null)[] {
   const { gx, gy } = DIR8_DELTA[cap];
   const z = groupe.z ?? 0;
   const tenues = new Set(prises);
-  const tient = tientDebout(scene, groupe, tenues);
+  const tient = tientEnFormation(scene, groupe, tenues);
   const rayon = Math.max(scene.dimensions.w, scene.dimensions.h);
-  const zone = rectJouable(scene);
   const rangs = [false, true].map((arriere) =>
     membres.flatMap((m, index) => (m.rangDeCombat === 'derriere') === arriere ? [index] : []));
   // Chaque rang garde la priorité aux places proches de son centre, sur la même ligne.
@@ -465,50 +478,44 @@ function enRangs(scene: Scene, groupe: Pt, membres: readonly MembreDuRang[], cap
       if (libre) { depart = libre; repli = false; break; }
     }
   }
-  const poses: Pt[] = [];
+  const poses: (Pt | null)[] = membres.map(() => null);
   for (const [profondeur, rang] of rangs.entries()) {
     const centre = centreDuRang(depart, profondeur);
     const libres = places(centre, rang.length);
     for (const [i, index] of rang.entries()) {
-      const p = libres[i] ?? premiereCaseEnAnneaux(centre, 0, rayon + 1, tient)
-        ?? { x: dansLIntervalle(centre.x, zone.x, zone.w), y: dansLIntervalle(centre.y, zone.y, zone.h) };
+      const p = libres[i] ?? premiereCaseEnAnneaux(centre, 0, rayon + 1, tient);
+      if (!p) break;
       tenues.add(tileKey(p.x, p.y, z));
       poses[index] = z ? { ...p, z } : p;
     }
   }
-  if (repli) {
-    // Sans deux lignes complètes, les anneaux ont pu trouver une case d'arrière devant le front.
-    // Répartir les cases retenues par avance sur le cap, à égalité dans l'ordre de recherche.
-    const avance = (p: Pt) => p.x * gx + p.y * gy;
-    const indices = rangs.flat();
-    const cases = indices.map((i) => poses[i]).sort((a, b) => avance(b) - avance(a));
-    indices.forEach((index, i) => { poses[index] = cases[i]; });
-  }
-  return poses;
+  // Sans deux lignes complètes, les anneaux ont pu trouver une case d'arrière devant le front.
+  return repli ? auxRangs(poses, membres, cap) : poses;
 }
 
 /**
  * FORMATION des héros sans rang déclaré au début d'un combat : la colonne (`x − 1`, `y + i`) à côté de la position du groupe,
  * à son étage, bornée des deux côtés de chaque axe au rectangle jouable (`rectJouable`). Chaque héros tient debout
- * (`tientDebout`) sur une case distincte, hors des cases `prises` (adversaires posés). Une case de la colonne qui ne l'est pas cède la place à la case valable la plus proche du
- * groupe (`premiereCaseEnAnneaux`) ; aucune case valable à l'étage : la case de la colonne. Au déplacement libre,
+ * (`tientEnFormation`) sur une case distincte, hors des cases `prises` (adversaires posés). Une case de la colonne qui ne l'est pas cède la place à la case valable la plus proche du
+ * groupe (`premiereCaseEnAnneaux`) ; `null` à qui n'a aucune case valable à l'étage (MyEdO/game#6102). Au déplacement libre,
  * `formationLibre`. `serre` : les cases valables les plus proches du groupe, sans colonne (MyEdO/game#5210). PUR.
  */
-export function formationDeCombat(scene: Scene, groupe: Pt, effectif: number | readonly MembreDuRang[], prises: ReadonlySet<string> = new Set(), cap: Dir8 = 'S', cat: Catalogue = catalogueDuProcessus(), serre?: boolean): Pt[] {
+export function formationDeCombat(scene: Scene, groupe: Pt, effectif: number | readonly MembreDuRang[], prises: ReadonlySet<string> = new Set(), cap: Dir8 = 'S', cat: Catalogue = catalogueDuProcessus(), serre?: boolean): (Pt | null)[] {
   if (scene.deplacement === 'libre') return formationLibre(scene, groupe, typeof effectif === 'number' ? Array.from({ length: effectif }, () => ({})) : effectif, prises, cap, cat);
   if (!serre && typeof effectif !== 'number' && effectif.some((m) => m.rangDeCombat)) return enRangs(scene, groupe, effectif, cap, prises);
   const n = typeof effectif === 'number' ? effectif : effectif.length;
   const z = groupe.z ?? 0;
   const r = rectJouable(scene);
   const tenues = new Set(prises);
-  const tient = tientDebout(scene, groupe, tenues);
+  const tient = tientEnFormation(scene, groupe, tenues);
   const rayon = Math.max(scene.dimensions.w, scene.dimensions.h);
-  const out: Pt[] = [];
+  const out: (Pt | null)[] = Array.from({ length: n }, () => null);
   for (let i = 0; i < n; i++) {
     const colonne = { x: dansLIntervalle(groupe.x - 1, r.x, r.w), y: dansLIntervalle(groupe.y + i, r.y, r.h) };
-    const p = !serre && tient(colonne.x, colonne.y) ? colonne : premiereCaseEnAnneaux(groupe, 0, rayon, tient) ?? colonne;
+    const p = !serre && tient(colonne.x, colonne.y) ? colonne : premiereCaseEnAnneaux(groupe, 0, rayon, tient);
+    if (!p) break;
     tenues.add(tileKey(p.x, p.y, z));
-    out.push(z ? { ...p, z } : p);
+    out[i] = z ? { ...p, z } : p;
   }
   return typeof effectif === 'number' ? out : auxRangs(out, effectif, cap);
 }

@@ -67,7 +67,7 @@ const declarer = (attaquant: Combatant, cible: Combatant, weaponUid?: string) =>
 /** L'étape de main courante, son d100 posé à `de`, puis validée. */
 const jeter = (de: number) => expect(avanceEtapeCascade(banc.getState, () => de)).toBe('mainEnsanglantee');
 
-const bleeding = (over: Partial<Combatant> = {}): Partial<Combatant> => ({ handGates: ['main'], conditions: [{ id: 'hemorragique', value: 2 }], ...over });
+const bleeding = (over: Partial<Combatant> = {}): Partial<Combatant> => ({ handGates: [{ main: 'main', tantQue: 'hemorragique' }], conditions: [{ id: 'hemorragique', value: 2 }], ...over });
 
 beforeEach(() => { banc.setState({ gameTime: 0 }); seedBattleRng(1); });
 
@@ -159,7 +159,7 @@ describe('Tir rapide de la machine : la même étape avant le tir', () => {
   const shooter = (over: Partial<Combatant> = {}): Combatant => mkFoe('f', {
     pos: { x: 2, y: 0 }, talents: [{ talentId: 'tir-rapide', times: 1 }] as never,
     weapons: [BOW('bow')], items: [BOW_ITEM('bow')], loadouts: [{ id: 'lob', main: 'bow' }] as never, activeLoadoutId: 'lob',
-    handGates: ['main'], conditions: [{ id: 'hemorragique', value: 2 }], ...over,
+    handGates: [{ main: 'main', tantQue: 'hemorragique' }], conditions: [{ id: 'hemorragique', value: 2 }], ...over,
   });
 
   it('réussite : le Test au journal, puis le tir, payé', () => {

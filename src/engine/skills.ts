@@ -231,13 +231,13 @@ export function testValue(
 }
 
 /** Le contexte où se juge la Condition d'un modificateur de Test : le testeur `c`, l'interlocuteur du Test (`vsGroups`,
- *  `vsStatus`, `autrePartie`), absent d'un Test qui n'en a aucun, et le monde du Test. LDB 08 l.57-83 */
+ *  `vsStatus`, `autrePartie`), absent d'un Test qui n'en a aucun, le monde du Test, et la compagnie qu'il évalue. LDB 08 l.57-83 */
 export function contexteDuTesteur(c: Combatant, sujet: Pick<EtatTestCtx, 'vsGroups' | 'vsStatus' | 'monde' | 'autrePartie' | 'activite'>, cat: Catalogue, statut?: ActorView['statut']): ConditionCtx {
   const vue = garanti(buildActorView(c, cat), c.id, 'vue du testeur');
   if (statut && vue.statut) vue.statut = statut;
   const { autrePartie, vsGroups, vsStatus } = sujet;
   return {
-    flags: {}, gameTime: 0, target: vue, caster: vue, party: [c], monde: sujet.monde, activiteDuTest: sujet.activite,
+    flags: {}, gameTime: 0, target: vue, caster: vue, party: [c], compagnie: sujet.monde?.evaluee, monde: sujet.monde, activiteDuTest: sujet.activite,
     ...(autrePartie !== undefined || vsGroups || vsStatus
       ? { interlocuteur: { ...(autrePartie !== undefined ? { id: autrePartie } : {}), groups: vsGroups ?? [], statut: vsStatus, ...(statut ? { prete: statut } : {}) } } : {}),
   };
@@ -461,7 +461,7 @@ export function peutTenter(c: Combatant, sujet: SujetDuJet & Pick<SujetContextua
 /** Refus NOMMÉ du Test (par Compétence) ou de l'action que personne dans le groupe ne peut tenter
  *  (`peutTenter`). LDB 09 l.30. */
 export function refusPersonneNePeutTenter(quoi: QuoiRefuse): RefusNonTentable {
-  return { motif: 'nonTentable', qui: null, quoi };
+  return { motif: 'nonTentable', qui: null, quoi: structuredClone(quoi) };
 }
 
 /** Refus NOMMÉ, décliné par ACTEUR, d'un Test qu'il ne peut pas tenter (`peutTenter`), avec ce qui lui interdit sa
@@ -469,7 +469,7 @@ export function refusPersonneNePeutTenter(quoi: QuoiRefuse): RefusNonTentable {
 export function refusNePeutTenter(c: Combatant, quoi: QuoiRefuse, cat: Catalogue = catalogueDuProcessus()): RefusNonTentable {
   const skill = 'skill' in quoi ? quoi.skill : undefined;
   const source = skill && conditionGating(c, cat).competences.find((x) => refCouvre(x.skill, skill))?.source;
-  return { motif: 'nonTentable', qui: nomDe(c), quoi, ...(source ? { source } : {}) };
+  return { motif: 'nonTentable', qui: nomDe(c), quoi: structuredClone(quoi), ...(source ? { source } : {}) };
 }
 
 /** Le personnage a-t-il au moins `min` Augmentations, une par défaut, dans `ref` (spécialisation ciblée si `spec`) ?

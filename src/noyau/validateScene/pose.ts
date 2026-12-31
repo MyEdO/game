@@ -79,7 +79,7 @@ export function validerLesReperes({ p, s, signaler }: SceneValidee): void {
   for (const [id, pos] of Object.entries(s.entryPoints ?? {})) {
     const borne = borneALaCarte(s, pos, false);
     if (borne.x !== pos.x || borne.y !== pos.y) signaler('warn', 'scene', id, `Point d'entrée « ${id} » hors carte ou hors d'une case entière (${pos.x},${pos.y}) — le groupe y arriverait hors de la grille. Repose-le sur une case de la carte.`);
-    else if (!dansLaZoneJouable(s, pos.x, pos.y)) p.avis.push({ level: 'error', sceneId: s.id, scope: 'scene', refId: id, entree: id, message: `Point d'entrée « ${id} » hors de la zone jouable (${pos.x},${pos.y}) — le groupe y arriverait là où rien ne se joue. Repose-le dans la zone.` });
+    else if (!dansLaZoneJouable(s, pos.x, pos.y)) p.avis.push({ level: 'error', sceneId: s.id, scope: 'scene', refId: id, fautif: { entree: id }, message: `Point d'entrée « ${id} » hors de la zone jouable (${pos.x},${pos.y}) — le groupe y arriverait là où rien ne se joue. Repose-le dans la zone.` });
   }
   for (const defaut of seatAssignmentDefects(s, p.cat)) signaler('error', 'entity', defaut.at, defaut.message);
 }

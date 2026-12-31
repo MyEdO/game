@@ -330,43 +330,68 @@ describe('spawnFacing — orientation d’entrée vers le CONTENU de la carte', 
   });
 });
 
+describe('une entité de plusieurs cases s’aborde de partout (#4792)', () => {
+  const diligence = { id: 'diligence', kind: 'personnage', vehicule: { id: 'diligence' }, pos: { x: 5, y: 5 }, facing: 'E' } as SceneEntity;
+  const table = { id: 'table', kind: 'prop', decor: { id: 'table-2x1' }, pos: { x: 5, y: 5 }, facing: 'S', usable: { actions: [{ id: 'fouiller', flow: emptyFlow, unique: true }] } } as SceneEntity;
+  const cour = (e: SceneEntity, deplacement?: 'libre'): Scene => ({ ...emptyScene('cour', 14, 14), ...(deplacement && { deplacement }), entities: [e] });
+
+  it.each([['diligence', diligence, 2, 2], ['table', table, 2, 1]] as const)('%s : à portée de chaque case qui touche son empreinte, d’aucune autre', (_nom, e, w, h) => {
+    const scene = cour(e);
+    const attendues: string[] = [], lues: string[] = [];
+    for (let y = 0; y < 14; y++) for (let x = 0; x < 14; x++) {
+      if (x >= 4 && x <= 5 + w && y >= 4 && y <= 5 + h) attendues.push(`${x},${y}`);
+      if (aPorteeDe(scene, { x, y }, e)) lues.push(`${x},${y}`);
+    }
+    expect(lues).toEqual(attendues);
+  });
+
+  it.each([['diligence', diligence, 2, 2], ['table', table, 2, 1]] as const)('%s : un clic sur chacune de ses cases mène à une case d’où elle est à portée, de chaque côté', (_nom, e, w, h) => {
+    const scene = cour(e);
+    for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) for (const de of [{ x: 6, y: 12 }, { x: 12, y: 6 }, { x: 0, y: 5 }, { x: 5, y: 0 }]) {
+      const vers = exploreMoveDest(scene, de, { x: 5 + dx, y: 5 + dy }, () => true);
+      expect(vers && aPorteeDe(scene, vers, e), `clic en (${5 + dx},${5 + dy}) depuis (${de.x},${de.y})`).toBe(true);
+    }
+    expect(exploreMoveDest(scene, { x: 4 + w + 1, y: 5 }, { x: 5, y: 5 }, () => true), 'au contact : sur place').toBeNull();
+  });
+
+  it('l’utilisable posé sur la diligence s’aborde, pas elle (#4792)', () => {
+    const coffre = { ...table, id: 'coffre', decor: { id: 'coffre' }, pos: { x: 6, y: 6 } };
+    const scene = { ...cour(diligence), entities: [diligence, coffre] };
+    for (const de of [{ x: 0, y: 5 }, { x: 4, y: 5 }]) {
+      const vers = exploreMoveDest(scene, de, coffre.pos, () => true);
+      expect(vers && aPorteeDe(scene, vers, coffre), `depuis (${de.x},${de.y})`).toBe(true);
+    }
+  });
+
+  it.each([['diligence', diligence], ['table', table]] as const)('%s, au déplacement libre : le point d’abord est à portée', (_nom, e) => {
+    const scene = cour(e, 'libre');
+    for (const de of [{ x: 6, y: 12 }, { x: 12, y: 6 }, { x: 1, y: 5 }, { x: 5, y: 1 }]) {
+      const vers = exploreMoveDest(scene, de, e.pos, () => true);
+      expect(vers && aPorteeDe(scene, vers, e), `depuis (${de.x},${de.y})`).toBe(true);
+    }
+  });
+});
+
 describe('aPorteeDe — la portée d’un geste d’exploration, étage COMPRIS', () => {
   const coffre = (pos: { x: number; y: number; z?: number }): SceneEntity =>
     ({ id: 'coffre', kind: 'prop', pos: { x: pos.x, y: pos.y }, ...(pos.z ? { z: pos.z } : null),
        usable: { actions: [{ id: 'fouiller', flow: emptyFlow, unique: true }] } }) as SceneEntity;
 
   it('8-adjacent de plain-pied : à portée ; une case de plus : hors de portée', () => {
-    expect(aPorteeDe(null, { pos: { x: 4, y: 4 } }, coffre({ x: 4, y: 3 })), 'orthogonal').toBe(true);
-    expect(aPorteeDe(null, { pos: { x: 4, y: 4 } }, coffre({ x: 3, y: 3 })), 'diagonale : le 8-voisinage compte').toBe(true);
-    expect(aPorteeDe(null, { pos: { x: 4, y: 4 } }, coffre({ x: 4, y: 4 })), 'sous les pieds').toBe(true);
-    expect(aPorteeDe(null, { pos: { x: 4, y: 4 } }, coffre({ x: 4, y: 2 })), 'deux cases : le clic marche, il ne joue pas').toBe(false);
-    expect([0, 60].map((altitude) => aPorteeDe(null, { pos: { x: 4, y: 4 }, altitude }, coffre({ x: 4, y: 3 }))), 'en vol, la chose est au sol (LDB 85 l.437)').toEqual([true, false]);
+    expect(aPorteeDe(null, { x: 4, y: 4 }, coffre({ x: 4, y: 3 })), 'orthogonal').toBe(true);
+    expect(aPorteeDe(null, { x: 4, y: 4 }, coffre({ x: 3, y: 3 })), 'diagonale : le 8-voisinage compte').toBe(true);
+    expect(aPorteeDe(null, { x: 4, y: 4 }, coffre({ x: 4, y: 4 })), 'sous les pieds').toBe(true);
+    expect(aPorteeDe(null, { x: 4, y: 4 }, coffre({ x: 4, y: 2 })), 'deux cases : le clic marche, il ne joue pas').toBe(false);
+    expect([0, 60].map((altitude) => aPorteeDe(null, { x: 4, y: 4, altitude }, coffre({ x: 4, y: 3 }))), 'en vol, la chose est au sol (LDB 85 l.437)').toEqual([true, false]);
   });
 
   it('l’ÉTAGE fait partie de la portée : superposé n’est pas adjacent', () => {
     // Chebyshev 1 dans le plan, un plancher entre les deux : le geste ne s’ouvre pas à travers.
-    expect(aPorteeDe(null, { pos: { x: 4, y: 4, z: 0 } }, coffre({ x: 4, y: 3, z: 1 })), 'un étage au-dessus').toBe(false);
-    expect(aPorteeDe(null, { pos: { x: 4, y: 4, z: 1 } }, coffre({ x: 4, y: 3 })), 'le groupe en haut, la chose en bas').toBe(false);
+    expect(aPorteeDe(null, { x: 4, y: 4, z: 0 }, coffre({ x: 4, y: 3, z: 1 })), 'un étage au-dessus').toBe(false);
+    expect(aPorteeDe(null, { x: 4, y: 4, z: 1 }, coffre({ x: 4, y: 3 })), 'le groupe en haut, la chose en bas').toBe(false);
     // Chebyshev 0 — la superposition exacte, cas que le seul plan ne peut PAS distinguer.
-    expect(aPorteeDe(null, { pos: { x: 4, y: 4, z: 0 } }, coffre({ x: 4, y: 4, z: 1 })), 'pile au-dessus de la tête').toBe(false);
-    expect(aPorteeDe(null, { pos: { x: 4, y: 4, z: 1 } }, coffre({ x: 4, y: 3, z: 1 })), 'même étage, adjacent : à portée').toBe(true);
-  });
-
-  it('un grand corps est à portée de chaque case qui borde son empreinte, et un grand corps tend la main de toute la sienne (#4792, LDB 15 l.12)', () => {
-    const diligence: SceneEntity = { id: 'diligence', kind: 'personnage', vehicule: { id: 'diligence' }, pos: { x: 4, y: 4 } };
-    const couronne = Array.from({ length: 6 * 6 }, (_, i) => ({ x: 2 + (i % 6), y: 2 + Math.floor(i / 6) }));
-    const bord = (p: Pt) => p.x >= 3 && p.x <= 6 && p.y >= 3 && p.y <= 6;
-    expect(couronne.filter((p) => aPorteeDe(null, { pos: p }, diligence))).toEqual(couronne.filter(bord));
-    expect(couronne.filter((p) => aPorteeDe(null, { pos: { x: 4, y: 4 }, footprint: 2 }, coffre(p)))).toEqual(couronne.filter(bord));
-  });
-
-  it('chaque case d’un grand corps le désigne : on l’aborde par le bord le plus proche, sur place au contact (#4792)', () => {
-    const diligence: SceneEntity = { id: 'diligence', kind: 'personnage', vehicule: { id: 'diligence' }, pos: { x: 4, y: 4 } };
-    const sc = sceneWith([diligence]);
-    for (const tuile of footprintTiles(diligence.pos, 2)) {
-      expect(exploreMoveDest(sc, { x: 9, y: 9 }, tuile, toutConnu), `(${tuile.x},${tuile.y}) depuis le sud-est`).toEqual({ x: 6, y: 6 });
-      expect(exploreMoveDest(sc, { x: 6, y: 6 }, tuile, toutConnu), `(${tuile.x},${tuile.y}) au contact`).toBeNull();
-    }
+    expect(aPorteeDe(null, { x: 4, y: 4, z: 0 }, coffre({ x: 4, y: 4, z: 1 })), 'pile au-dessus de la tête').toBe(false);
+    expect(aPorteeDe(null, { x: 4, y: 4, z: 1 }, coffre({ x: 4, y: 3, z: 1 })), 'même étage, adjacent : à portée').toBe(true);
   });
 
   it('`exploreMoveDest` s’en sert : un décor de l’étage se REJOINT au lieu d’être servi sur place', () => {

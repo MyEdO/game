@@ -4,7 +4,7 @@
  * s'écrit dans la scène. PUR.
  */
 import { conditionCtxDe } from './bourseFlow';
-import { abordDeLEntite } from './monde/exploreNav';
+import { adjacentWalkable } from './monde/exploreNav';
 import { cheminsDepuis, type Pt } from './monde/path';
 import { sceneDuRegistre } from './monde/registreDesScenes';
 import { rectJouable, startOf, type Scene, type SceneEntity } from './monde/scene';
@@ -118,7 +118,7 @@ export function entreeDansLaScene(s: EtatDesSorties, scene: Scene): Pt | undefin
   const quitte = interieurDe(ici, s.scene?.id);
   const porte = quitte && porteDe(scene, quitte.id);
   const depart = startOf(scene);
-  if (porte) return (depart && abordDeLEntite(scene, porte, depart, catalogueDu(s))) ?? undefined;
+  if (porte) return (depart && adjacentWalkable(scene, porte, depart, catalogueDu(s))) ?? undefined;
   const depuis = lieuDeLaScene(s.worldMap, s.scene?.id);
   return depuis && sortiesDuLieuDansSaScene(s, ici, scene).find((x) => x.lieu === depuis.id)?.entree;
 }

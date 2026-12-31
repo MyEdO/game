@@ -82,6 +82,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
     onToucheMalgreLaDefense: 'Touché malgré sa défense réussie', onSauvegarde: 'En ignorant un coup par une sauvegarde', onOwnTestFailed: 'En échouant à un Test', onOwnTestPassed: 'En réussissant un Test',
     onObjetUtilise: 'En utilisant l’objet', onSortSubi: 'Quand un Sort le vise',
     onGainDeCorruption: 'En gagnant un Point de Corruption',
+    onCorruptionProvoquee: 'Quand un autre gagne un Point de Corruption de son fait',
     onAgression: 'En s’en prenant à quelqu’un', onAgresse: 'Quand on s’en prend à lui', onPort: 'En portant ou prenant en main un objet',
     onActivite: 'En accomplissant une Activité', onAugmentation: 'En augmentant une Caractéristique',
     onBoisson: 'En buvant de l’alcool', onIssueChoisie: 'Après un Test dont il a décidé l’issue',

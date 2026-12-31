@@ -20,6 +20,8 @@ import { ciblePsy, refDeCible } from '../engine/psych/ciblage';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { ficheDuPnjDeScene } from './monde/sceneNpc';
 import { inBattleId } from './monde/combatants';
+import { estLaSceneDuBord } from './registresDuBord';
+import { coqueDuNavireDeCampagne } from './voyageEnMer/coque';
 import type { EtatDeJeu } from './etat';
 import type { SourceDOptions } from '../data/schemas/grammaire/mecanique/fabrique';
 import { buildActorView } from '../engine/actorView';
@@ -44,7 +46,7 @@ export interface Personne {
 const personneDe = (c: Combatant, label: PlayerText, pos?: GridPt): Personne =>
   ({ id: c.id, label, camp: campOf(c), ...(pos ? { pos } : {}) });
 
-type EtatDesPersonnes = EntreesDeLaConnaissance & Pick<EtatDeJeu, 'battle' | 'party' | 'campaignNarratif' | 'personnesVues' | 'pnjsHeberges' | 'fichesDesPnj'>;
+type EtatDesPersonnes = EntreesDeLaConnaissance & Pick<EtatDeJeu, 'battle' | 'party' | 'campaignNarratif' | 'personnesVues' | 'pnjsHeberges' | 'fichesDesPnj' | 'vessel' | 'compagnies' | 'compagnieDuGroupe'>;
 type Perception = (c: Combatant, enVue: boolean) => Personne | undefined;
 
 function personnesRetenues(s: EtatDesPersonnes, cible: Combatant, percevoir: Perception, retenirEntite: (e: SceneEntity, enVue: boolean) => boolean): Personne[] {
@@ -131,14 +133,14 @@ export function choixDesPersonnesConnues(s: EtatDesPersonnes, cible: Combatant) 
 }
 
 /** Les Groupes de chaque autre personne présente auprès de `porteur` : au combat, les combattants en état ; sinon les
- *  membres vivants du groupe et, hors d'un interlude et d'un voyage, les personnages de la scène, embusqués exceptés.
+ *  membres vivants du groupe et, hors d'un interlude et d'un voyage ailleurs qu'à son bord (`estLaSceneDuBord`), les personnages de la scène, embusqués exceptés.
  *  ADE II 21 l.168 */
 export function groupesDesPresents(s: EtatDesPersonnes & Pick<EtatDeJeu, 'interlude' | 'travelPlan'>, porteur: Combatant): string[][] {
   const cat = catalogueDu(s);
   const auCombat = s.battle && inBattleId(s.battle, porteur.id) ? s.battle.combatants.filter((c) => !isOutOfAction(c, cat)) : undefined;
   const presents = auCombat ?? [
     ...s.party.filter((c) => !c.dead),
-    ...(s.interlude || s.travelPlan ? [] : s.scene?.entities ?? []).flatMap((e) =>
+    ...(s.interlude || (s.travelPlan && !(estLaSceneDuBord(s, s.scene?.id) && coqueDuNavireDeCampagne(s.travelPlan, s.vessel))) ? [] : s.scene?.entities ?? []).flatMap((e) =>
       (e.kind === 'personnage' && !enEmbuscade(e) ? ficheDuPnjDeScene(s, e.id, null) ?? [] : [])),
   ];
   return presents.filter((c) => c.id !== porteur.id && !isInanimate(c)).map((c) => groupesDe(c, cat));

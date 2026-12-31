@@ -7,13 +7,15 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { WorldMap } from './worldMap';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
-import { activitiesFor, activityById, stageAssignmentFromRoles } from '../engine/activities';
+import { activitiesFor, activityById } from '../engine/activities';
+import { stageAssignmentFromRoles } from '../engine/postesDEtape';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { contexteDeNaissanceDObjet } from '../engine/items/naissance';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { gaterLesVivres, marcheursEnVue } from './travelPostes';
+import { gaterLesVivres } from './travelPostes';
+import { marcheursEnVue } from './rolesDeMarche';
 import { etatInitialDEtape, postesDeLaRoute } from './voyageursDuTrajet';
 import type { Combatant } from '../engine/types';
 
@@ -44,8 +46,10 @@ function heros(id: string, jours = 0, over: Partial<Combatant> = {}): Combatant 
 }
 
 const cat = () => banc.getState().catalogue;
+/** Le devis d'une Étape de neuf jours. */
+const DEVIS = { etapes: 1, contourne: false, plan: { days: 9 } as never };
 /** Combien partent chercher à manger sur la route de `jours` jours. */
-const fourrageurs = (jours: number) => Object.values(postesDeLaRoute(banc.getState(), 'groupe', 'r1', jours)!).filter((p) => activityById(p.activityId, cat())!.fourrage).length;
+const fourrageurs = (jours: number) => Object.values(postesDeLaRoute(banc.getState(), 'groupe', 'r1', false, jours)!).filter((p) => activityById(p.activityId, cat())!.fourrage).length;
 
 describe('Les postes d’une route selon les vivres (MyEdO/game#7616)', () => {
   it('nul ne fourrage quand chaque sac couvre la route ; un sac trop court envoie de quoi le nourrir ; tous les sacs vides, tout le monde', () => {
@@ -56,7 +60,7 @@ describe('Les postes d’une route selon les vivres (MyEdO/game#7616)', () => {
   });
 
   it('une route à auberges et des vivres assurés dispensent de chercher', () => {
-    const auDepart = () => Object.values(etatInitialDEtape(banc.getState(), 'groupe', 'r1', 1, 9).postes!).filter((p) => activityById(p.activityId, cat())!.fourrage).length;
+    const auDepart = () => Object.values(etatInitialDEtape(banc.getState(), 'groupe', 'r1', DEVIS).postes!).filter((p) => activityById(p.activityId, cat())!.fourrage).length;
     expect(auDepart(), 'prémisse : les sacs vides').toBe(3);
     banc.setState({ worldMap: carte(true) });
     expect(auDepart()).toBe(0);
@@ -66,8 +70,8 @@ describe('Les postes d’une route selon les vivres (MyEdO/game#7616)', () => {
 
   it('le rôle que le joueur a choisi est tenu tel quel, et compte s’il nourrit', () => {
     const epingle = (activityId: string) => heros('a', 0, { travelRole: { activityId } });
-    const poste = () => postesDeLaRoute(banc.getState(), 'groupe', 'r1', 9)!.a.activityId;
-    const guet = postesDeLaRoute(banc.getState(), 'groupe', 'r1', 0)!.a.activityId;
+    const poste = () => postesDeLaRoute(banc.getState(), 'groupe', 'r1', false, 9)!.a.activityId;
+    const guet = postesDeLaRoute(banc.getState(), 'groupe', 'r1', false, 0)!.a.activityId;
     banc.setState({ party: [epingle(guet), heros('b')] });
     expect([poste(), fourrageurs(9)]).toEqual([guet, 1]);
   });
@@ -77,7 +81,7 @@ describe('Les postes d’une route selon les vivres (MyEdO/game#7616)', () => {
     banc.setState({ party: [heros('a', 9, { activeEffects: [assures] as never }), heros('b', 9)] });
     const s = banc.getState();
     const stage = { index: 0, weather: 'beau', season: 'ete', livingIds: ['a', 'b'], results: [], relevesDuCamp: [], ravitailles: {} };
-    banc.setState({ travelPlan: { routeId: 'r1', km: 24, mode: 'pied', ...etatInitialDEtape(s, 'groupe', 'r1', 1, 9), stage } as never });
+    banc.setState({ travelPlan: { routeId: 'r1', km: 24, mode: 'pied', ...etatInitialDEtape(s, 'groupe', 'r1', DEVIS), stage } as never });
     const fourragent = () => Object.values(banc.getState().travelPlan!.postes!).filter((p) => activityById(p.activityId, cat())!.fourrage).length;
     expect(fourragent()).toBe(0);
     gaterLesVivres(banc.getState, banc.setState, 'groupe', undefined);

@@ -2,6 +2,7 @@
  * Les lignes de grappin (#6523) : deux barges du livre de test sur une rade, quatre rangées d'eau entre leurs ponts ; deux
  * lanceurs jettent chacun une corde (BE 3, B 8) sur le pont de la barge du groupe. MSRC 43 l.68-74 ; EDO 80 l.13-17
  */
+import { personnagesDeScene } from './monde/acteurDeScene';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { BARGE, bargeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
@@ -56,7 +57,7 @@ const pirate = (id: string, x: number, y: number): SceneEntity => ({ id, kind: '
 const rade = (autres: SceneEntity[] = [], deroute?: NonNullable<Scene['encounters']>[number]['deroute']): Scene => {
   const s = buildScene({
     id: 'rade-des-grappins', label: 'Rade', size: [16, 14], terrain: 'eau',
-    entities: [barge('p', 6, 1, { crewIds: ['l1', 'l2'] }), barge('g', 6, 8), pirate('l1', 6, 3), pirate('l2', 8, 3),
+    entities: [barge('p', 6, 1, { equipage: personnagesDeScene('l1', 'l2') }), barge('g', 6, 8), pirate('l1', 6, 3), pirate('l2', 8, 3),
       { id: 'depart', kind: 'heroStart', z: PONT, pos: { x: 7, y: 10 } }, ...autres],
   }, CAT);
   s.encounters = [{

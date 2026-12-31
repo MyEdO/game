@@ -153,7 +153,7 @@ describe('Ce qui gâche la visée (LDB 14 l.61 ; CRB 036 l.175)', () => {
   it('un verbe gratuit de la barre', () => {
     for (const coeur of COEURS) {
       const c = enJoue(coeur);
-      c.ici('h').mannedPoste = hydratePoste({ engin: { id: 'belier-ade2' }, crewIds: ['h'] }, idsDeTest('it'));
+      c.ici('h').mannedPoste = { ...hydratePoste({ engin: { id: 'belier-ade2' } }, idsDeTest('it')), crewIds: ['h'] };
       c.banc.getState().quitterLePoste();
       expect(c.ici('h').mannedPoste, 'témoin : il a quitté la pièce').toBeFalsy();
       expect(c.visee(), coeur).toEqual(PERDUE_AU_5E[coeur]);

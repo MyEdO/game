@@ -148,7 +148,7 @@ const RESERVEE = expect.objectContaining({ motif: 'accesReserve' });
 function approcher(id: string): void {
   const scene = garanti(get().scene, id, 'scène');
   const ent = garanti(scene.entities.find((e) => e.id === id), id, 'entité');
-  const abord = [...reachableCells(scene, startOf(scene)!)].map((c) => c.split(',').map(Number)).find(([x, y, z]) => aPorteeDe(null, { pos: { x, y, z } }, ent));
+  const abord = [...reachableCells(scene, startOf(scene)!)].map((c) => c.split(',').map(Number)).find(([x, y, z]) => aPorteeDe(null, { x, y, z }, ent));
   const [x, y, z] = garanti(abord, id, 'abord atteignable');
   poserLeGroupe(get, banc.setState, { x, y, z });
 }
@@ -335,8 +335,8 @@ describe('les bandes de Karak Skygg (LRC 093 l.26-61)', () => {
   };
 
   it.each([
-    [1, meute(2)], [17, GARDES], [31, meute(5)], [51, ['chef-de-meute-du-clan-moulder', 'chef-de-meute-du-clan-moulder']], [66, ['technomage-lrc']],
-    [86, meute(6)], [91, ['guerrier-des-clans', 'guerrier-des-clans', 'guerrier-des-clans']], [96, Array.from({ length: 4 }, () => 'cultiste-du-croc-jaune-lrc')],
+    [1, meute(2)], [17, GARDES], [31, meute(5)], [51, ['chef-de-meute-du-clan-moulder', 'chef-de-meute-du-clan-moulder']], [66, ['technomage']],
+    [86, meute(6)], [91, ['guerrier-des-clans', 'guerrier-des-clans', 'guerrier-des-clans']], [96, Array.from({ length: 4 }, () => 'cultiste-du-croc-jaune')],
   ])('à %i, frappés les premiers, ils sont ce que le livre compte', (face, attendus) => {
     entrer(face, 'combattre');
     expect(profils()).toEqual([...attendus].sort());
@@ -348,7 +348,7 @@ describe('les bandes de Karak Skygg (LRC 093 l.26-61)', () => {
     const arme = (d100: number) => {
       entrer(66, 'combattre', 99, d100);
       const [c] = hostiles();
-      return [c.traits?.find((tr) => tr.id === 'armure')?.value, c.traits?.some((tr) => tr.id === 'a-distance' && tr.arg === 'pistolet-a-malepierre')];
+      return [c.armour.corps, c.traits?.some((tr) => tr.id === 'a-distance' && tr.arg === 'pistolet-a-malepierre')];
     };
     expect([arme(25), arme(26)]).toEqual([[1, true], [1, false]]);
   });

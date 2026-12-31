@@ -43,16 +43,8 @@ import type { TravelPlan, TravelRecapDay } from '../travelFlow';
 import { finishRecap, segmentDuVoyage } from '../travelFlow';
 import { arriverAuTerme, soignerALArrivee } from '../arriveeDuVoyage';
 import { rangerLesEvenements } from '../evenementDuJour';
-import {
-  equipageImplique,
-  shipMoraleScore,
-  constatDeLaRelache,
-  noterLeConstat,
-  desDeLaDesertion,
-  shipboardSouls,
-  porteursABord,
-  propulsionEnJeu,
-} from '../shipCrew';
+import { equipageImplique, shipMoraleScore, constatDeLaRelache, noterLeConstat, desDeLaDesertion, porteursABord, propulsionEnJeu } from '../shipCrew';
+import { shipboardSouls } from '../registresDuBord';
 import { buildAuthorPerilSteps } from '../authorPerils';
 import { entreeDe, regle } from '../../data/schemas/catalogue/catalogue';
 import { momentDeLaRecuperation } from '../../engine/regimeDesBlessures';
@@ -118,9 +110,10 @@ import {
   finalizeFastVoyage,
   joursDeMer,
 } from './traversee';
-import { mDeCroisiere } from './croisiere';
+import { mDeCroisiere, vogueDeNuit } from './croisiere';
 import { beginShipwreck } from '../shipwreck';
 import { navireDeLaCoque, consumeCrewProvisions, aCoule } from './coque';
+import { embarquer } from './bord';
 import { reglerLesFacteursDuBord, etapesDeLaMeteo, seaDayAllRoutine } from './meteo';
 import {
   PALIER_RAPIDE,
@@ -250,7 +243,7 @@ export function startFastVoyage(
   const plan = buildSeaPlan(get, routeId, fromPlaceId, toPlaceId, route, opts);
   if (!plan) return false;
   const cat = get().catalogue;
-  const days = dureeDeTraversee(plan.km, mDeCroisiere(navireDeLaCoque(plan.vehicle!), plan.vehicle!.voie, cat), cat, millesDuCourant(get, plan));
+  const days = dureeDeTraversee(plan.km, mDeCroisiere(navireDeLaCoque(plan.vehicle!), plan.vehicle!.voie, cat), vogueDeNuit(get, plan.vehicle!), cat, millesDuCourant(get, plan));
   if (days === JOURS_DE_MER_INESTIMABLES) return false;
   const weeks = semainesCompletes(days, get().catalogue); // « par semaine passée en mer » (MDG 78 l.28)
   set({ travelPlan: { ...plan, sea: { ...plan.sea!, fast: { days, weeks } } }, worldMapOpen: false, travelRecap: null, ...quitterLeLieu(get()) });
@@ -258,11 +251,15 @@ export function startFastVoyage(
     flux: 'voyage', moment: 'depart', vers: designeLeLieu(get().worldMap, toPlaceId), distance: distanceDeRoute(plan.km, plan.mode === 'mer'),
     moyen: { navire: { id: plan.vehicle!.id, nom: nomDe(plan.vehicle!) }, eaux: 'mer', jours: days },
   })]);
+  cloturer(get, set, embarquer(get, set), [{ verbe: 'ouvrirLaTraverseeRapide' }]);
+  return true;
+}
+
+/** Ouvre le Test d'équipage du voyage rapide ; sans équipage apte, le palier se tire sans DR. MDG 78 l.21-37 */
+export function ouvrirLaTraverseeRapide(get: Get, set: Set): void {
   const faveur = reglerLesFacteursDuBord(get, set);
   const st = buildVoyageCrewStep(get, TEST_DU_VOYAGE_RAPIDE, 'equipage-voyage-rapide');
-  // Sans équipage apte au Test, le palier se tire sans DR.
   startCascade(get, set, { title: t('sv.fastTitle'), icon: 'voyage/vague', purpose: 'test', steps: [...(faveur ? [faveur] : []), st ?? calculDeLHumeur(get, PALIER_RAPIDE)] });
-  return true;
 }
 
 /** Le palier de la traversée rapide appliqué : l'eau des tonneaux, puis le temps de mer jusqu'à l'accostage. MDG 78 l.21-37 */
@@ -514,10 +511,11 @@ export function applySeaProgress(get: Get, set: Set, progressionDR: number, caus
   const eff = effectiveSeaM(get);
   if (eff.m == null || plan.sea!.sailsDown) { patchSea(get, set, { milesToday: 0 }); return; }
   const cat = get().catalogue;
-  const miles = Math.round(seaMilesPerDay(eff.m, regle('mer-voguer-de-nuit', cat), progressionDR, cat));
+  const deNuit = vogueDeNuit(get, plan.vehicle!);
+  const miles = Math.round(seaMilesPerDay(eff.m, deNuit, progressionDR, cat));
   // `effMToday` PERSISTE le M effectif qui a servi à CETTE Progression, pour que le Test de survitesse (#443)
   // le lise sans le recalculer après coup.
-  patchSea(get, set, { milesToday: miles, effMToday: eff.m, modeToday: eff.propulsion.propulsion.id, causeDuJour: { cause: cause === 'test' && eff.propulsion.remorque ? 'remorque' : cause } });
+  patchSea(get, set, { milesToday: miles, effMToday: eff.m, modeToday: eff.propulsion.propulsion.id, causeDuJour: { cause: cause === 'test' && eff.propulsion.remorque ? 'remorque' : cause, ...(deNuit || !regle('mer-voguer-de-nuit', cat) ? {} : { deJour: true }) } });
 }
 
 /** Lignes de conclusion d'une séquence RÉSOLUE D'OFFICE (aucune fenêtre ne les a montrées) : celles des
@@ -701,7 +699,7 @@ export function continueSeaDayAfterExhaustion(get: Get, set: Set, doneSteps?: Ca
     hullDelta: hull.wounds.current - sea.hullAtDayStart,
     morale: shipMoraleScore(get, hull), humeur: scoreDHumeur(get().vessel?.jauges, get().catalogue),
     waterLitres: get().vessel?.waterLitres,
-    daysLeft: joursDeMer(plan.km - kmDone, mDeCroisiere(navireDeLaCoque(hull), plan.vehicle!.voie, get().catalogue), get().catalogue, millesDuCourant(get)),
+    daysLeft: joursDeMer(plan.km - kmDone, mDeCroisiere(navireDeLaCoque(hull), plan.vehicle!.voie, get().catalogue), vogueDeNuit(get, hull), get().catalogue, millesDuCourant(get)),
     ...(sea.causeDuJour ? { progression: sea.causeDuJour } : {}),
     ...(arret && miles !== sea.milesToday ? { panne: { minutes: Math.round(arret.minutes), perdus: sea.milesToday - miles } } : {}),
   };

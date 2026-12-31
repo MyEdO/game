@@ -198,7 +198,8 @@ describe('le Soutien du familier (VDM 13 l.19 ; VDM 83 l.169 ; LDB 12 l.195)', (
     banc.setState({ party: [{ ...g().party[0], skills: [...maitre.skills, survie] }] });
     const value = testValue(g().party[0], { skill: { id: 'recherche' } });
     expect(testValue(g().party[0], { skill: { id: 'survie-en-exterieur' } })).toBe(value + 5);
-    const def = { ...activityById('planification-du-voyage', cat())!, where: undefined };
+    const voies = ['recherche', 'survie-en-exterieur'].map((id) => ({ skill: { id }, difficulty: 'intermediaire' as const }));
+    const def = { ...activityById(OBJETS, cat())!, where: undefined, tests: voies };
     expect(preJetPropose(g(), maitre.id, def)).toMatchObject({ test: { skill: { id: 'recherche' } }, value, mods: [{ value: 10 }], target: value + 10 });
   });
 

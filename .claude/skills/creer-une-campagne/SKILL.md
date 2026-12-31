@@ -61,13 +61,14 @@ valide ; un bloc mal formé fait échouer `parseProject`.
 - **Coques de navire** : une coque se pose en `entities`, `vehicule: { id }` = un véhicule de `vehicles.json`,
   et s'enrôle par `encounters[].members` ; le schéma de scène refuse un corps hors de son catalogue (`creature`,
   `vehicule`, `engin` : un engin de siège, sous-type `armes-de-siege`) et deux corps sur un personnage. Une coque
-  RICHE porte `crewIds`, `upgrades` et `postes`. Un poste est une RÉFÉRENCE JSON
-  `{ trappingId, side, crewIds?, ammo?, ammoUid? … }` (`AuthoredShipPoste`, `src/engine/types.ts`),
-  hydratée au spawn par `hydratePoste` (`src/engine/items/postes.ts`), qui lève sur un `trappingId` inconnu.
-  `projets/jeu-de-role/suites/bundled-projects.test.ts` contrôle l'équipage exposé (chaque `crewIds` de la coque = une
-  entité de la scène), les améliorations (catalogue naval) et le coffre (`munitions` en munitions de quantité
-  non nulle, `ammoUid` dans le coffre) ; rien ne contrôle qu'un `trappingId` de poste désigne une pièce
-  POSABLE (sous-type `armes-de-siege`, Compendium → Objets, armes de siège) : le vérifier à l'écriture.
+  RICHE porte `equipage`, `upgrades` et `postes`. Un poste est une RÉFÉRENCE JSON
+  `{ engin, side?, servants?, munitions?, selectedAmmo? }` (`AuthoredShipPoste`, `src/engine/types.ts`),
+  hydratée au spawn par `hydratePoste` (`src/engine/items/postes.ts`), qui lève sur un engin inconnu.
+  `equipage` et `servants` sont des acteurs de scène (`ActeurDeScene`) : un héros s'y désigne par son rang dans le groupe.
+  Le schéma refuse un personnage que la scène ne pose pas ; `projets/jeu-de-role/suites/bundled-projects.test.ts` contrôle
+  les améliorations (catalogue naval) et le coffre (`munitions` en munitions de quantité non nulle, `selectedAmmo` dans le
+  coffre) ; rien ne contrôle qu'un `engin` de poste désigne une pièce POSABLE (sous-type `armes-de-siege`, Compendium →
+  Objets, armes de siège) : le vérifier à l'écriture.
 - **Navire de campagne = Effect `setVessel`** (`vehicleId`, PV, moral) : une coque spawnée dont
   `creatureId === vessel.vehicleId` est réconciliée aux PV du navire à l'ouverture du combat et réécrit
   ses dégâts dans `vessel.wounds` à la fin. Sans `setVessel`, chaque combat spawn une coque fraîche.

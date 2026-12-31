@@ -15,7 +15,7 @@ import type { Flow } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
 
 const garanti = (casterId: string, spellId: string, targetId: string) =>
-  ({ kind: 'effet', effet: { type: 'castSpell', casterId, spell: { id: spellId }, targetId, mode: 'forcerLaReussite' } }) as unknown as Flow;
+  ({ kind: 'effet', effet: { type: 'castSpell', caster: { kind: 'entite', entityId: { id: casterId } }, spell: { id: spellId }, target: { kind: 'entite', entityId: { id: targetId } }, mode: 'forcerLaReussite' } }) as unknown as Flow;
 const bfm = (lanceur: Combatant) => resolveFormula({ bonusOf: 'force-mentale' }, lanceur);
 
 describe('castSpell forcerLaReussite : le Flow du Sort, à DR = NI', () => {

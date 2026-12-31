@@ -11,6 +11,7 @@ import {
   enumNomme,
   natureSchema,
   palierDuJetSchema,
+  factureSchema,
 } from '../valeurs/enums';
 import { favorLevelSchema, statutSchema } from '../valeurs/recolte';
 import { objetDonneSchema } from '../valeurs/objets';
@@ -39,6 +40,7 @@ import {
   porteeDeCotisationSchema,
   provenanceDObjetSchema,
   metaDeLaCotisation,
+  natureDObjetSchema,
   stageOutcomeSchema,
   tenantDesigneSchema,
   marqueLueSchema,
@@ -213,6 +215,8 @@ const conditionDeCompetenceSchema = refOuSpec('skill', {
   kind: nommerNoeud(z.literal('skill'), { nom: 'type' }),
   advances: nommerNoeud(z.number().optional(), { nom: 'augmentations' }),
   who: nommerNoeud(partySelectorSchema.optional(), { nom: 'acteur' }),
+  /** Celle du pays que traverse le trajet en cours (`MondeEnLecture.savoirs`). DSLF 118 l.35 */
+  duTrajet: nommerNoeud(z.literal(true).optional(), { nom: 'du pays du trajet en cours' }),
 });
 
 /** `{ kind: 'talent' }` — un héros du groupe porte le Talent (Béni (Manann) : MDG 79 l.77). */
@@ -342,7 +346,7 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
       window: creneauHoraireSchema(),
     }), { kind: { label: "type"  }, window: { label: "créneau horaire" } }), 'conditionDe', 'condition.time')),
     // EDOC 053 l.37 ; MDG 80 l.27 ; EDOC 103 l.102, EDOC 104 l.102
-    variante('Possède un objet', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('hasItem'), objet: objetDonneSchema.optional(), count: z.number().optional(), portee: porteeDeCotisationSchema.optional(), duTrajet: z.literal(true).optional(), provenance: provenanceDObjetSchema.optional() }).refine((c) => !!c.objet || !!c.provenance, { path: ['objet'], message: 'Condition « hasItem » : l’objet possédé, ou la provenance de n’importe quel objet.' }), { kind: { label: "type"  }, objet: { label: "objet", hint: "Absent : tout objet de cette provenance" }, count: { label: "nombre" }, ...metaDeLaCotisation, duTrajet: { label: "dont le sujet est le trajet en cours" }, provenance: { label: "pris au corps", hint: "Le lanceur doit tenir un exemplaire venu de la cible" } }), 'conditionDe', 'condition.hasItem')),
+    variante('Possède un objet', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('hasItem'), objet: objetDonneSchema.optional(), count: z.number().optional(), portee: porteeDeCotisationSchema.optional(), duTrajet: z.literal(true).optional(), facture: factureSchema.optional(), natureDObjet: natureDObjetSchema.optional(), provenance: provenanceDObjetSchema.optional() }).refine((c) => !!c.objet || !!c.provenance, { path: ['objet'], message: 'Condition « hasItem » : l’objet possédé, ou la provenance de n’importe quel objet.' }), { kind: { label: "type"  }, objet: { label: "objet", hint: "Absent : tout objet de cette provenance" }, count: { label: "nombre" }, ...metaDeLaCotisation, duTrajet: { label: "dont le sujet est le trajet en cours" }, facture: { label: "facture", hint: "Absente : toute facture" }, natureDObjet: { label: "nature", hint: "Absente : toute nature" }, provenance: { label: "pris au corps", hint: "Le lanceur doit tenir un exemplaire venu de la cible" } }), 'conditionDe', 'condition.hasItem')),
     variante('Bourse ≥', marquerProduit(nommerChamps(z.strictObject({
       kind: z.literal('money'),
       portee: porteeDeCotisationSchema.optional(),
@@ -409,6 +413,8 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Terrain sous le corps', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('terrain'), who: actorRefSchema, est: refs('terrain', { min: 1 }) }), { kind: { label: "type" }, who: { label: "acteur" }, est: { label: "terrains", texte: { regime: "technique" } } }), 'conditionDe', 'condition.terrain')),
     // LDB 43 l.115
     variante('En plein air', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('pleinAir') }), { kind: { label: "type" } }), 'conditionDe', 'condition.pleinAir')),
+    // LDB 19 l.155 ; EDOC 084 l.174-176
+    variante('Seul', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('seul') }), { kind: { label: "type" } }), 'conditionDe', 'condition.seul')),
     // MDG 50 l.55
     variante('Le navire calcule l’Humeur de Manann', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('calculDHumeur') }), { kind: { label: "type" } }), 'conditionDe', 'condition.calculDHumeur')),
     // VDM 97 l.101-105 ; VDM 75 l.40
@@ -416,9 +422,10 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     // HEPG 47 l.228 ; Lustria 53 l.136
     variante('Phénomène de la magie du lieu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('phenomene'), est: refs('phenomeneArcanique', { min: 1 }), kmALaRonde: formuleSansTirageSchema.optional() }), { kind: { label: "type" }, kmALaRonde: { label: "à la ronde (km)", hint: "Vide : au lieu même", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, est: { label: "phénomènes", texte: { regime: "technique" } } }), 'conditionDe', 'condition.phenomene')),
     // LDB 48 l.333-363 ; LDB 42 l.157-163 ; VDM 63 l.164
-    variante('Regarde dans la direction', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('regarde'), vers: enumNomme({ caster: LIBELLES_D_ACTEUR.caster, point: 'le point visé', feu: 'un feu qui brûle' }), feuMaxM: z.number().positive().optional(), /** VDM 63 l.63 ; VDM 45 l.64 */ auContact: z.literal(true).optional(), who: enumNomme({ adversaire: 'un adversaire du lanceur' }).optional() })
+    variante('Regarde dans la direction', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('regarde'), vers: enumNomme({ caster: LIBELLES_D_ACTEUR.caster, point: 'le point visé', feu: 'un feu qui brûle', decor: 'un décor' }), /** EDOC 084 l.173 */ decors: refs('prop', { min: 1 }).optional(), feuMaxM: z.number().positive().optional(), /** VDM 63 l.63 ; VDM 45 l.64 */ auContact: z.literal(true).optional(), who: enumNomme({ adversaire: 'un adversaire du lanceur' }).optional() })
       .refine((c) => c.feuMaxM === undefined || c.vers === 'feu', { path: ['feuMaxM'], message: '« feuMaxM » borne un feu : écrire « vers: feu ».' })
-      .refine((c) => !c.auContact || (c.vers !== 'point' && c.feuMaxM === undefined && !c.who), { path: ['auContact'], message: '« auContact » se dit d’un feu du décor ou du lanceur : écrire « vers: feu » ou « vers: caster », sans « feuMaxM » ni « who ».' }), { auContact: { label: "à portée de main", hint: "Un feu du décor ou le lanceur, où qu’il se tourne" }, who: { label: "qui regarde", hint: "Vide : la cible" }, feuMaxM: { label: "largeur de la flamme au plus (m)", hint: "Vide : tous les feux" }, kind: { label: "type" }, vers: { label: "regardé" } }), 'conditionDe', 'condition.regarde')),
+      .refine((c) => (c.vers === 'decor') === (c.decors !== undefined) && (c.vers !== 'decor' || (c.auContact && !c.who)), { path: ['decors'], message: '« decors » nomme les décors à portée de main : écrire « vers: decor » et « auContact ».' })
+      .refine((c) => !c.auContact || (c.vers !== 'point' && c.feuMaxM === undefined && !c.who), { path: ['auContact'], message: '« auContact » se dit d’un décor, d’un feu du décor ou du lanceur : écrire « vers: decor », « vers: feu » ou « vers: caster », sans « feuMaxM » ni « who ».' }), { auContact: { label: "à portée de main", hint: "Un décor, un feu du décor ou le lanceur, où qu’il se tourne" }, decors: { label: 'décors', texte: { regime: 'technique' } }, who: { label: "qui regarde", hint: "Vide : la cible" }, feuMaxM: { label: "largeur de la flamme au plus (m)", hint: "Vide : tous les feux" }, kind: { label: "type" }, vers: { label: "regardé" } }), 'conditionDe', 'condition.regarde')),
     variante('En espace clos', reservee('enEspaceClos', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('enEspaceClos') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.enEspaceClos'))),
     variante('Engagé avec un ennemi', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('engaged'), auDebutDuTour: z.literal(true).optional() }), { kind: { label: "type"  }, auDebutDuTour: { label: 'au début de son Tour', hint: 'Lu par la seule ouverture d’une manœuvre' } }), 'conditionDe', 'condition.engaged')),
     variante('A bougé ou agi ce tour', reservee('aBougeOuAgi', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('aBougeOuAgi') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.aBougeOuAgi'))),
@@ -446,7 +453,7 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Un adversaire', reservee('unAdversaire', conditionUnAdversaireSchema)),
     variante('Test d’une action', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('testDAction'), action: ref('action') }), { kind: { label: "type" }, action: { label: "action" } }), 'conditionDe', 'condition.testDAction')),
     // `gibier` : la bête visée, `null` au petit gibier ; `milieux` : ceux du site du Test. LDB 10 l.860, l.911 ; DSLF 118 l.17 ; DSLF 121 l.13-15
-    variante('Test d’une Activité', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('testDActivite'), activite: ref('activity'), gibier: ref('trapping').nullable().optional(), milieux: refs('milieu', { min: 1 }).optional() }), { kind: { label: "type" }, activite: { label: "Activité" }, gibier: { label: "gibier visé" }, milieux: { label: "terrain, l’un d’eux", texte: { regime: "technique" } } }), 'conditionDe', 'condition.testDActivite')),
+    variante('Test d’une Activité', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('testDActivite'), activite: ref('activity').optional(), gibier: ref('trapping').nullable().optional(), milieux: refs('milieu', { min: 1 }).optional(), /** DSLF 116 l.13 */ jumelee: z.literal(true).optional() }).refine((c) => (c.activite === undefined) === !!c.jumelee && (!c.jumelee || (c.gibier === undefined && c.milieux === undefined)), { path: ['activite'], message: 'Condition « testDActivite » : l’Activité nommée, ou toute Activité menée de front avec une autre (`jumelee`), l’une des deux.' }), { kind: { label: "type" }, activite: { label: "Activité" }, gibier: { label: "gibier visé" }, milieux: { label: "terrain, l’un d’eux", texte: { regime: "technique" } }, jumelee: { label: "menée de front avec une autre" } }), 'conditionDe', 'condition.testDActivite')),
     variante('Pendant un Round de combat', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('roundDeCombat') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.roundDeCombat')),
     // MyEdO/game#5275
     variante('Force d’un camp au combat', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('forceDuCamp'), camp: campSchema, atOrBelowPercent: z.number().int().min(0).max(100) }), { kind: { label: "type" }, camp: { label: "camp" }, atOrBelowPercent: { label: "part encore au combat, au plus, en pour cent" } }), 'conditionDe', 'condition.forceDuCamp')),

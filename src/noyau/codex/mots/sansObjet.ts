@@ -96,6 +96,7 @@ function sansObjetDeLOp(r: Extract<RaisonSansObjet, { op: string }>, name: Playe
       return r.cause === 'nonTenue' ? t('sansObjet.jauge.nonTenue', { name, jauge }) : t(`sansObjet.jauge.${r.cause}`, { name, jauge, facteur: libelleDuFacteur(r.jauge, r.facteur, cat) });
     }
     case 'embuscadeDeRoute': return t('sansObjet.embuscadeSansRencontre', { name });
+    case 'aLaVictoireEnRoute': return t('sansObjet.victoireSansEmbuscade', { name });
     case 'marcheDuPort': return t(r.cause === 'horsPort' ? 'sansObjet.marcheHorsPort' : 'sansObjet.marcheSansAutrePort', { name });
     case 'perilDeMer': return t('sansObjet.perilEvite', { name, peril: garanti(findSeaHazard(r.peril, cat), r.peril, 'péril en mer').label, par: r.evitePar });
     case 'navireHostile': return t('sv.hostilePasse', { label: name });
@@ -148,7 +149,6 @@ function sansObjetDuFlux(r: Extract<RaisonSansObjet, { motif: string }>, name: P
     case 'bourseIntacte': return t('if.noPurseEvent');
     case 'etatPendantLEtape': return t('sansObjet.etatPendantLEtape', { name, etat: refLabel('etats', r.etat, undefined, cat), activite: r.activite });
     case 'sansRumeurNeuve': return t('sansObjet.sansRumeurNeuve', { name });
-    case 'marinSansFiche': return t('sansObjet.marinSansFiche', { name });
     case 'chuteSansDegat': return t('fall.jumpSafe', { name });
     case 'evenementDePortEcarte': return r.cause === 'relacheRefusee' ? t('sv.relacheRefusee', { label: name }) : t('sv.portTropGrand', { label: name, taille: r.tailleMax });
   }

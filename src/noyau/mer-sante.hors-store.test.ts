@@ -18,7 +18,7 @@ import { type CascadeStep, WORLD_STEP_OWNER } from './pendings/cascade';
 import { applyEffects } from './effets/effets';
 import { imposerLesD100 } from './battleRng.testkit';
 import { applierDe } from './cascade';
-import { shipboardSouls } from './shipCrew';
+import { shipboardSouls } from './registresDuBord';
 import { dailyWaterLitres } from '../engine/navigationAuVent';
 import { feedFromMeal, noterLeRepas } from '../engine/provisions';
 import { duskMinute, minutesUntilNext, MINUTES_PER_DAY } from '../engine/clock';

@@ -25,7 +25,7 @@ import type { ChargeDAttaque, ChargeDeZone, ChargesDuBus } from './bus';
 import type { Jeu } from './etat';
 import { inBattleId, porteurParId } from './monde/combatants';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { positionPosee } from './monde/spawn';
+import { positionPosee } from './monde/poseDuCorps';
 import { sceneMetresPerTile } from '../geometry/grid';
 import {
   semisDeLaPart,

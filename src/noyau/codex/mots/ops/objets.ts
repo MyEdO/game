@@ -48,6 +48,8 @@ export const MOTS_DES_OBJETS = {
       ...(o.matiere ? [t('codex.fiche.objetVise.matiere', { matiere: libelleDeValeur(matiereViseeSchema, o.matiere) })] : []),
       ...(o.damageBonus != null ? [t('codex.op.armeAugmentee.degats', { n: humanizeFormula(o.damageBonus, cat) })] : []),
       ...(o.severiteDesCritiques != null ? [t('codex.op.armeAugmentee.severite', { n: humanizeFormula(o.severiteDesCritiques, cat) })] : []),
+      ...(o.allongeEnPlus ? [t('codex.op.armeAugmentee.allonge', { n: o.allongeEnPlus })] : []),
+      ...(o.allongeAEgalite ? [t('codex.op.armeAugmentee.allongeAEgalite')] : []),
       ...(o.onHitEffects?.length ? [t('codex.op.armeAugmentee.aLaTouche')] : []),
       ...retraitsDits(o, cat),
       ...(o.suppressEnchants ? [t('op.frag.enchantementsSuspendus')] : []),
@@ -57,10 +59,10 @@ export const MOTS_DES_OBJETS = {
     ];
     return `${t('codex.op.armeAugmentee', { arme: o.armes ? t('codex.op.armeAugmentee.visee', { nom: o.armes.map((id) => refLabel('trappings', { id }, undefined, cat)).join(', ') }) : '', pieces: pieces.length ? ` (${pieces.join(', ')})` : '' })}${echeance(o, cat)}`;
   },
-  damageArmour: (o, cat) => o.localisation === 'toutes' ? t('codex.op.armureEndommagee.partout') : o.bypass ? t('codex.op.armureEndommagee.brise', { armure: libelleDeValeur(armourBypassCategorieSchema, o.bypass) })
+  damageArmour: (o, cat) => o.moitie ? t('codex.op.armureEndommagee.moitie', { armure: libelleDeValeur(armourBypassCategorieSchema, o.bypass!) }) : o.localisation === 'toutes' ? t('codex.op.armureEndommagee.partout') : o.bypass ? t('codex.op.armureEndommagee.brise', { armure: libelleDeValeur(armourBypassCategorieSchema, o.bypass) })
     : o.auHasard !== undefined ? t('codex.op.armureEndommagee.auHasard', { pa: humanizeFormula(o.auHasard, cat) })
     : o.objet
-    ? t(o.entiere ? 'codex.op.armureEndommagee.objetEntier' : 'codex.op.armureEndommagee.objet', { objet: refLabel('trappings', o.objet, undefined, cat) }) + (o.epargne ? t('codex.op.armureEndommagee.epargne', { effet: libelleDeValeur(effetDurableSchema, o.epargne) }) : '') : o.matiere ? t('codex.op.armureEndommagee')
+    ? t(o.entiere ? 'codex.op.armureEndommagee.objetEntier' : 'codex.op.armureEndommagee.objet', { objet: refLabel('trappings', o.objet, undefined, cat) }) + (o.epargne ? t('codex.op.armureEndommagee.epargne', { effet: libelleDeValeur(effetDurableSchema, o.epargne) }) : '') : o.matiere ? o.localisation ? t('codex.op.armureEndommagee.matiere', { loc: HIT_LOCATION_LABELS[o.localisation] }) : t('codex.op.armureEndommagee')
     : t(o.localisation ? 'codex.op.armureEndommagee.localisation' : 'codex.op.armureEndommagee.touche', { loc: o.localisation ? HIT_LOCATION_LABELS[o.localisation] : '' }),
   damageWornGear: () => t('codex.op.equipementEndommage'),
   disponibiliteAuTroc: (o) => t(o.crans < 0 ? 'codex.op.disponibiliteAuTroc.acquis' : 'codex.op.disponibiliteAuTroc.cede'),
@@ -79,7 +81,7 @@ export const MOTS_DES_OBJETS = {
   augmentationsPerdues: (o, cat) => t('codex.op.augmentationsPerdues', { skill: refLabel('skills', o.skill, undefined, cat) }),
   ecouler: (o, cat) => {
     const pourcent = humanizeFormula(o.pct, cat);
-    return o.clientele ? t('codex.op.ecouler.clientele', { pourcent, taille: libelleDeValeur(settlementSchema, o.clientele) }) : t('codex.op.ecouler', { pourcent });
+    return o.clientele ? t('codex.op.ecouler.clientele', { pourcent, taille: libelleDeValeur(settlementSchema, o.clientele) }) : t(o.unSeulAchat ? 'codex.op.ecouler.unSeulAchat' : 'codex.op.ecouler', { pourcent });
   },
   dette: (o, cat) => t('codex.op.dette', { montant: typeof o.montant === 'number' ? formatMoney(fromBrass(o.montant)) : t('codex.op.argent.enSous', { valeur: humanizeFormula(o.montant, cat), s: plural(o.montant, '', 's') }) }),
   grantWeapon: (o, cat) => o.profilDeLaForme ? t('codex.op.octroiDArme.profil', { nom: o.label }) : t('codex.op.octroiDArme', { nom: o.label, bf: o.plusBF ? 'BF+' : '', degats: humanizeFormula(o.damage, cat) }),

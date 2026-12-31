@@ -180,9 +180,9 @@ import {
   idChoisi,
   atoutsDeLaValeur,
   nomDeLaValeur,
-  resolveTrappingChoices,
   sousEmplacementActif,
   valeursDeLEmplacement,
+  resolveTrappingChoices,
   type ChoixDeDotation,
   type EmplacementDeDotation,
   type PorteurDArme,
@@ -192,7 +192,7 @@ import type { RefASpecialisation, RefDesignee } from '../../data/schemas/grammai
 import { cleDeLaListe } from '../../engine/sortsDuPnj';
 import { isPrayerFamily } from '../../engine/combatFeatures/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { dotationEnVue, dotationRenvoyable, ficheDuCombattant, renvoyable, type PossessionDeLaFiche, type Renvoyable } from '../ficheDuPorteur';
+import { dotationEnVue, ficheDuCombattant, renvoyable, renvoyableDeLaDotation, type PossessionDeLaFiche, type Renvoyable } from '../ficheDuPorteur';
 import { type CibleDuCompendium } from '../codex/registry';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { sexeSchema, type Sexe } from '../../data/schemas/grammaire/valeurs/apparence';
@@ -447,12 +447,15 @@ type DonneeDeValeur =
   | { genre: 'talent'; id: string; spec?: string; nom: PlayerText; etat: 'auMaxi' | 'dejaPossede' | 'abandonne' | null; talent: TalentEnVue; jet: { de: DiceSpec; n: number } | null }
   | { genre: 'langue'; id: string; spec?: string; nom: PlayerText; points: number }
   | { genre: 'nom'; nom: string }
-  | { genre: 'dotations'; source: PlayerText; objets: ReturnType<typeof dotationEnVue>[] }
+  | { genre: 'dotations'; source: PlayerText; objets: (Renvoyable & Pick<PossessionDeLaFiche, 'icone'>)[] }
   | { genre: 'bagage'; objets: ObjetDuBagage[] }
   | { genre: 'age'; ans: number; jet: JetDuPhysique | null }
   | { genre: 'taille'; cm: number; jet: JetDuPhysique | null }
   | { genre: 'yeux'; couleurs: CouleurEnVue[]; jet: JetDuPhysique | null }
   | { genre: 'cheveux'; couleur: CouleurEnVue | null; jet: JetDuPhysique | null };
+
+/** Un objet ou une possession du bagage : son nom et son renvoi, son icône, son nombre. */
+type ObjetDuBagage = Renvoyable & Pick<PossessionDeLaFiche, 'uid' | 'icone' | 'nombre'>;
 
 /** L'espèce choisie en vue : le nombre de ses Compétences de race, son Mouvement, son Destin, sa Résilience et ses
  *  Points supplémentaires, la variation de chaque Caractéristique qu'elle a (`variationDEspece`), ses Talents de race.
@@ -653,7 +656,7 @@ function carriereEnVue(d: CreatorDraft, cat: Catalogue): CarriereEnVue {
     classe: classeDeLaCarriere(d, cat),
     niveau: nomDuNiveau(d, cat),
     statut: draftStatus(d, 1, cat),
-    dotations: (niveau?.trappings ?? []).map((r) => dotationRenvoyable(r, cat)),
+    dotations: (niveau?.trappings ?? []).map((r) => renvoyableDeLaDotation(r, cat)),
     augmentations: careerCharKeys(d, cat),
     competences: (niveau?.skills ?? []).map((a) => avancementRenvoyable('skills', a, cat)),
     talents: (niveau?.talents ?? []).map((a) => avancementRenvoyable('talents', a, cat)),
@@ -707,7 +710,7 @@ function pageDeLaCarriere(d: CreatorDraft, contexte: ContexteDeCreation, cat: Ca
     ...(quotaDeDotations || d.dotationsDuNiveauSuivant.length
       ? [choix('dotationsDuNiveauSuivant', { genre: 'dotationsDuNiveauSuivant', quota: quotaDeDotations }, dotationsDuNiveauSuivantOffertes(d, cat).map((ref, i) => {
           const retenue = d.dotationsDuNiveauSuivant.includes(i);
-          return nomme(trappingRefLabel(ref, cat), geste('dotationDuNiveauSuivant', i), retenue, !retenue && d.dotationsDuNiveauSuivant.length >= quotaDeDotations ? { motif: 'rienAREpartir' } : null, dotationRenvoyable(ref, cat).renvoi);
+          return nomme(trappingRefLabel(ref, cat), geste('dotationDuNiveauSuivant', i), retenue, !retenue && d.dotationsDuNiveauSuivant.length >= quotaDeDotations ? { motif: 'rienAREpartir' } : null, renvoyable('trappings', 'id' in ref ? ref.id : undefined, trappingRefLabel(ref, cat), cat).renvoi);
         }))]
       : []),
     ...gains(gainDeCarriere(d, cat)),
@@ -1108,16 +1111,12 @@ function rubriqueDeDotation(e: EmplacementDeDotation, choisis: ChoixDeDotation, 
   }
 }
 
-/** Une ligne du bagage : un objet de la fiche et son nombre, ou une bête, un véhicule, un engin, dont le nom dit le nombre. */
-type ObjetDuBagage = Renvoyable & Pick<PossessionDeLaFiche, 'uid' | 'icone'> & Partial<Pick<PossessionDeLaFiche, 'nombre'>>;
-
-/** Le bagage du héros que crée le brouillon `d` : les possessions de sa fiche (`apercuDuHeros`, `ficheDuCombattant`), puis
- *  les bêtes, les véhicules et les engins de ses dotations tranchées, qu'il reçoit en entrant dans le groupe
- *  (`seedStartingPossessions`). LDB 06 l.236 ; CRB 016 l.9-11 */
+/** Le bagage du héros que crée le brouillon `d` : les objets de sa fiche (`apercuDuHeros`, `ficheDuCombattant`), puis les
+ *  possessions que ses dotations tranchées lui donnent hors du sac (`possessionGrantsFromRefs`, à son entrée en scène). */
 const bagageDuBrouillon = (d: CreatorDraft, cat: Catalogue): ObjetDuBagage[] => [
-  ...ficheDuCombattant(apercuDuHeros(d, cat), () => undefined, cat)?.possessions ?? [],
+  ...ficheDuCombattant(apercuDuHeros(d, cat), () => undefined, cat).possessions,
   ...resolveTrappingChoices(dotationsDuBrouillon(d, cat), d.trappingChoices ?? {}, cat)
-    .flatMap(({ adresse, ref }) => ('type' in ref ? [{ uid: adresse, ...dotationEnVue(ref, cat) }] : [])),
+    .flatMap(({ adresse, ref }) => ('type' in ref ? [{ uid: adresse, nombre: 1, ...dotationEnVue(ref, cat) }] : [])),
 ];
 
 /** Le geste qui tire les dés `jets` du plan de carrière de l'engagement, aux flux du porteur `porteur` (`jetsDuPlan`), qu'aucune

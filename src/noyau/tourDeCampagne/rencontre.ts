@@ -7,6 +7,7 @@ import type { EntreeDuJournal, RaisonDuRefus } from '../../engine/journal';
 import type { Possession } from '../../engine/possession';
 import type { Combatant } from '../../engine/types';
 import type { SaveGame } from '../persistance/save';
+import { emettreLaFinDuVoyage } from '../finDuTrajet';
 import { idDeRosterDuMembre } from '../persistance/roster';
 import { etatDuHerosRetire } from '../succession';
 import type { Id } from '../../data/schemas/grammaire/ref';
@@ -29,8 +30,7 @@ import { garanti } from '../../lib/garanti';
 import { detrousser, prendreLaCargaison } from '../embuscade';
 import { biensTenus } from '../developpement';
 import { refusDuTermeDeBareme } from '../../engine/modeleDeProgression';
-import { siteIci } from '../sites';
-import type { EtatDuSite } from '../sites';
+import { siteConnu, type SiteConnu } from '../sites';
 import { surfaceTientLaMain } from '../modalArbiter';
 import type { ScheduledEffect } from '../pendings/echeances';
 import { t } from '../../i18n';
@@ -49,7 +49,7 @@ import { sceneAuteurDuRegistre } from '../monde/registreDesScenes';
 import type { Scene } from '../monde/scene';
 import type { IssuesDuTour, ReglageDuTour, OuDeLaRencontre, RencontreDuTour, TrajetDuTour } from './etat';
 import { dureeDuTour, leveesDu, reponsesDu, equipesDu } from './reglage';
-import { aSaPlaceAuLieu, preneusesAuLieu, aPrendre, aUnMembreVivant } from './presence';
+import { campDeLaPlace, preneusesAuLieu, aPrendre, aUnMembreVivant } from './presence';
 import { nomDuLieuDe, memeLieu } from './croisements';
 import { ouDeLaRencontre, avecLeTour } from './journal';
 import { refusSansTour } from './ordres';
@@ -57,8 +57,7 @@ import { refusSansTour } from './ordres';
 /** Ce qui refuse le réglage `r` sur la carte, les profils de compagnie et le catalogue de `s` et les scènes de la partie
  *  (`sceneDe`) : une durée non entière ou nulle, la scène d'un lieu qui manque aux scènes de la partie ou ne porte pas la
  *  rencontre du réglage à ancre `adversaire`, une route hors mer (`routeEnMer`) sans combat (`MapRoute.ambush`) ou dont la scène manque ou ne
- *  porte pas la rencontre de son combat à ancre `adversaire` (MyEdO/game#6082) ou qui porte un billet d'auteur à
- *  `suite` non vide, qu'une compagnie, partie route par route, ne tient pas (MyEdO/game#5894), une levée d'une
+ *  porte pas la rencontre de son combat à ancre `adversaire` (MyEdO/game#6082), une levée d'une
  *  faction absente du catalogue, d'un profil que le jeu ne déclare pas ou dont elle n'engage pas une recrue
  *  (`refusDuProfil`, MyEdO/game#5215), ou d'un rythme ou d'un plafond non entier ou nul
  *  (MyEdO/game#5959), une réponse d'une activité absente du catalogue ou sans poursuite, ou d'un profil que le jeu ne
@@ -114,7 +113,6 @@ export function refusDuReglageDuTour(r: ReglageDuTour, s: Pick<Jeu, 'worldMap' |
     const doc = sceneDe(scene);
     if (!doc) return { motif: 'plateauDeRouteAbsent', route: route.id, scene };
     if (!porte(doc, rencontre)) return { motif: 'routeSansRencontre', route: route.id, scene, rencontre };
-    if (Object.values(route.billets ?? {}).some((b) => b?.suite?.length)) return { motif: 'billetASuite', route: route.id };
   }
   const refusDeLEnceinte = (label: string, scene: string): RaisonDuRefus | null => {
     const enceinte = sceneDe(scene);
@@ -162,7 +160,7 @@ export type RapportDeRencontre = OuDeLaRencontre & {
   introductions?: readonly string[];
   /** Les drapeaux de la partie. MyEdO/game#6358 */
   drapeaux: Jeu['flags'];
-} | { site: EtatDuSite });
+} | { site: SiteConnu });
 
 /** Les compagnies de l'affaire `r` : celles de ses camps, ou la compagnie en visite. */
 export const compagniesDe = (r: RencontreDuTour): IdDeCompagnie[] => ('visite' in r ? [r.visite] : r.camps.flat());
@@ -176,15 +174,17 @@ export const membresDe = (s: EtatDesCompagnies, ids: readonly IdDeCompagnie[]): 
  *  `EncounterDef.adversaire`). PUR. MyEdO/game#7566 */
 const rencontreDAssaut = (doc: Scene, assaillant: 'groupe' | 'ennemis') => doc.encounters.find((e) => e.siege === assaillant && e.adversaire !== undefined);
 
-/** Le camp de la rencontre `r` qui donne l'assaut au lieu `lieu` : celui dont aucune compagnie n'y a sa place
- *  (`aSaPlaceAuLieu`), l'autre en ayant une ; `undefined` : personne n'y tient l'enceinte contre l'autre. PUR. MyEdO/game#7566 */
-export function campAssaillant(s: Jeu, { camps }: Extract<RencontreDuTour, { camps: unknown }>, lieu: IdDeLieu): 'groupe' | 'ennemis' | undefined {
-  const [groupe, ennemis] = camps.map((ids) => ids.some((id) => aSaPlaceAuLieu(s, garanti(compagnieParId(s, id), id, 'compagnie de la rencontre'), lieu)));
-  return groupe === ennemis ? undefined : ennemis ? 'groupe' : 'ennemis';
+/** L'assaut que donne la rencontre `r` à l'enceinte de son lieu (`enceinteDuLieu`) : son plateau, le rang du camp de la place
+ *  (`campDeLaPlace`), et le premier de ceux qui l'assaillent ; `undefined` : aucun, ou l'on se bat en rase campagne, ou l'on s'y rosse. PUR. MyEdO/game#7566 */
+export function assautDuLieu(s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }>): { enceinte: string; defenseur: number; assaillant: 'groupe' | 'ennemis' } | undefined {
+  if (!('lieu' in r) || r.rase || r.rixe) return undefined;
+  const enceinte = enceinteDuLieu(s, placeById(s.worldMap!, r.lieu.lieu));
+  const defenseur = enceinte && campDeLaPlace(s, r.camps.map((camp) => camp.map((id) => garanti(compagnieParId(s, id), id, 'compagnie de la rencontre'))), r.lieu.lieu);
+  return enceinte && defenseur !== undefined ? { enceinte: enceinte.id, defenseur, assaillant: defenseur === 0 ? 'ennemis' : 'groupe' } : undefined;
 }
 
-/** Le plateau de l'affaire `r` du monde `s` : au lieu, la scène de son enceinte (`enceinteDuLieu`) et la rencontre où
- *  l'assaillant (`campAssaillant`) la force (`rencontreDAssaut`) ; sinon sa scène (`MapPlace.scene`), avec la rencontre du réglage
+/** Le plateau de l'affaire `r` du monde `s` : à un assaut (`assautDuLieu`), la scène de l'enceinte et la rencontre où
+ *  l'assaillant la force (`rencontreDAssaut`) ; sinon sa scène (`MapPlace.scene`), avec la rencontre du réglage
  *  (`ReglageDuTour.rencontre`) pour une rencontre, seule pour une visite (MyEdO/game#7015) ; ou le combat de sa route
  *  (`MapRoute.ambush`), sa scène et sa rencontre. PUR. MyEdO/game#6082 ; MyEdO/game#7566 */
 export function plateauDeLaRencontre(s: Jeu, r: RencontreDuTour): { scene: string; rencontre?: string } {
@@ -192,11 +192,11 @@ export function plateauDeLaRencontre(s: Jeu, r: RencontreDuTour): { scene: strin
   if ('lieu' in r) {
     const place = garanti(placeById(carte, r.lieu.lieu), r.lieu.lieu, 'lieu de la rencontre');
     const { scene: { id: scene } } = place;
-    const assaut = enceinteDuLieu(s, place);
-    const assaillant = assaut && 'camps' in r ? campAssaillant(s, r, r.lieu.lieu) : undefined;
-    if (assaut && assaillant) {
-      const doc = garanti(sceneAuteurDuRegistre(assaut.id), assaut.id, 'scène de l’assaut');
-      return { scene: assaut.id, rencontre: garanti(rencontreDAssaut(doc, assaillant), assaut.id, 'rencontre de l’assaut').id };
+    const assaut = 'camps' in r ? assautDuLieu(s, r) : undefined;
+    if (assaut) {
+      const { enceinte, assaillant } = assaut;
+      const doc = garanti(sceneAuteurDuRegistre(enceinte), enceinte, 'scène de l’assaut');
+      return { scene: enceinte, rencontre: garanti(rencontreDAssaut(doc, assaillant), enceinte, 'rencontre de l’assaut').id };
     }
     return 'visite' in r ? { scene } : { scene, rencontre: garanti(s.reglageDuTour, 'reglageDuTour', 'réglage du tour de la rencontre').rencontre };
   }
@@ -247,7 +247,7 @@ export function partieDeLaRencontre(monde: SaveGame): SaveGame {
 }
 
 /** Ce que lit le rapport d'une affaire de sa partie dérivée. */
-type PartieDeLAffaire = Parameters<typeof bandeRendue>[0] & Pick<Jeu, 'tourDeCampagne' | 'journal' | 'site' | 'sitesVisites' | 'worldMap' | 'tenants'>;
+type PartieDeLAffaire = Parameters<typeof bandeRendue>[0] & Pick<Jeu, 'tourDeCampagne' | 'journal' | 'sitesVisites' | 'worldMap' | 'tenants'>;
 
 /** Ce que rend au monde la compagnie du groupe d'une partie dérivée (`bandeRendue`), hors ses possessions et ses détenus :
  *  les unes se jugent avec les membres du rapport, les autres sont restés au monde. PUR. */
@@ -273,8 +273,8 @@ const estDuGroupeRendu = (partie: PartieDeLAffaire, effet: ScheduledEffect): boo
 /** Le rapport de l'affaire jouée dans la partie dérivée `partie` (`partieDeLaRencontre`) : d'une rencontre, d'issue
  *  `issue` au camp du groupe, celle de chaque camp telle que le combat l'a posée (`RencontreDuTour.issues`), sinon lue de la sienne (`issuesFaceAFace`), où elle se tient et son tour, les compagnies de ses camps, le groupe engagé quand la compagnie du groupe en
  *  est, les possessions de leurs membres (`membresDe`) et son journal (MyEdO/game#5221) ; d'une visite, sans issue, son
- *  lieu et son tour, le groupe engagé, ses possessions, son journal, et le site tel qu'elle le laisse : ouvert, sinon
- *  connu à son lieu (`siteIci`, `sitesVisites`) (MyEdO/game#7015). PUR. */
+ *  lieu et son tour, le groupe engagé, ses possessions, son journal, et ce que son lieu garde
+ *  du site (`siteConnu`) (MyEdO/game#7015). PUR. */
 export function rapportDeLaRencontre(partie: PartieDeLAffaire, issue: IssuesDuTour[number]): Extract<RapportDeRencontre, { issues: unknown }>;
 export function rapportDeLaRencontre(partie: PartieDeLAffaire): RapportDeRencontre;
 export function rapportDeLaRencontre(partie: PartieDeLAffaire, issue?: IssuesDuTour[number]): RapportDeRencontre {
@@ -282,8 +282,7 @@ export function rapportDeLaRencontre(partie: PartieDeLAffaire, issue?: IssuesDuT
   const rencontre = garanti(tour.rencontres[0], tour.numero, 'rencontre de la partie dérivée');
   if (issue === undefined) {
     const { lieu } = garanti('visite' in rencontre ? rencontre : undefined, tour.numero, 'visite de la partie dérivée');
-    const ici = garanti(siteIci(partie, placeById(garanti(partie.worldMap, 'worldMap', 'carte de la visite'), lieu.lieu)), lieu.lieu, 'site de la visite');
-    const site = partie.site ?? { lieu: ici.lieu.id, rangee: garanti(ici.rangee, lieu.lieu, 'rangée du site de la visite'), surPiste: ici.surPiste, closes: ici.closes };
+    const site = garanti(siteConnu(partie, placeById(garanti(partie.worldMap, 'worldMap', 'carte de la visite'), lieu.lieu)), lieu.lieu, 'site de la visite');
     const party = effectifDeLaCompagnie(partie, partie.compagnieDuGroupe);
     const gens = [...party, ...partie.detenus.map((d) => d.heros)];
     return {
@@ -354,8 +353,7 @@ export function auGroupeDuMonde<R extends RapportDeRencontre>(s: Jeu, rapport: R
 
 /** Refus de `rendreLaRencontre`, appel de l'hôte (`Partie.rendreLaRencontre`) : aucun tour déclaré, en combat, sous une
  *  fenêtre autre que l'écran du lieu qui tient la main (`surfaceTientLaMain`), aucune affaire en attente, un rapport d'un
- *  autre endroit, d'un autre tour ou d'une autre sorte (rencontre ou visite) que la première, ou d'un autre site que celui
- *  de la visite ; pour une visite, un groupe engagé rendu (`RapportDeRencontre.party`) qui porte un autre que les
+ *  autre endroit, d'un autre tour ou d'une autre sorte (rencontre ou visite) que la première ; pour une visite, un groupe engagé rendu (`RapportDeRencontre.party`) qui porte un autre que les
  *  membres de sa compagnie au monde (MyEdO/game#7015) ; pour une rencontre, d'autres compagnies que les siennes,
  *  une compagnie dont la réserve rendue porte un autre que ses membres (un membre passé d'une compagnie à l'autre ou
  *  en double compris), un groupe engagé rendu qui porte un autre que celui du monde quand la compagnie du groupe en
@@ -371,7 +369,7 @@ export function refusDeRendreLaRencontre(s: Jeu, rapport: RapportDeRencontre): R
   const ids = compagniesDe(rencontre);
   if (rapport.bande && !ids.includes(rapport.bande.compagnieDuGroupe)) return { motif: 'autresCompagnies' };
   if ('visite' in rencontre) {
-    if (!('site' in rapport) || rapport.site.lieu !== rencontre.lieu.lieu) return { motif: 'autreRencontre' };
+    if (!('site' in rapport)) return { motif: 'autreRencontre' };
     const rendus = [...rapport.party, ...gardes(rapport)].map((h) => h.id);
     if (!rendTous(rapport, effectifDeLaCompagnie(s, rencontre.visite), rendus)) return { motif: 'autresMembres' };
     return rapport.possessions.every((p) => rendus.includes(p.ownerId)) ? null : { motif: 'autrePossession' };
@@ -467,7 +465,7 @@ export function vaincreAuLieu(get: Get, set: Set, vainqueur: readonly IdDeCompag
  *  de ses compagnies reste à confronter depuis `m` (`aConfronterDepuis`) ; chaque trajet vaincu d'une compagnie
  *  à membre vivant perd sa piste (`piste`), garde `depart`, `heures`, `H` et `tranchesJugees`, échange `depuis` et `vers`, et arrive à la
  *  minute où ses heures marchées (`heuresMarchees`) atteignent le double de celles marchées jusqu'à `m`
- *  (`minuteDeMarche`). Valeur maison du tour, plan § 3.13. */
+ *  (`minuteDeMarche`), le voyage qu'il fait demi-tour finit (`emettreLaFinDuVoyage`) ; une bande au guet vaincue (`bandesAuGuet`) l'est à son lieu (`vaincreAuLieu`). Valeur maison du tour, plan § 3.13. */
 export function apresLaRencontreEnChemin(get: Get, set: Set, r: Extract<RencontreDuTour, { camps: unknown }> & { route: IdDeRoute; minute: number }, vaincus: readonly IdDeCompagnie[]): void {
   const s = get();
   const m = r.minute;
@@ -481,18 +479,21 @@ export function apresLaRencontreEnChemin(get: Get, set: Set, r: Extract<Rencontr
     return [[id, { ...retour, depuis: tr.vers, vers: tr.depuis, arrivee: tr.depart + minuteDeMarche(2 * w, tr.H), aConfronterDepuis: m }]];
   });
   avecLeTour(set, (tour) => ({ ...tour, trajets: { ...tour.trajets, ...Object.fromEntries(apres) } }));
+  vaincreAuLieu(get, set, [], bandesAuGuet(get(), vaincus));
+  for (const [id, tr] of apres) if (tr.vers !== trajets[id]!.vers) emettreLaFinDuVoyage(get, set, { compagnie: id });
 }
 
 /** La compagnie `c` est-elle celle d'assaillants d'une route (`poserLesAssaillants`) : sur pied sans tenir de lieu ? PUR. DSLF 113 */
 export const estAssaillante = (c: Pick<Compagnie, 'garde' | 'position'> | undefined): boolean => !!c?.garde && !c.position;
 
+/** Celles des compagnies `ids` d'une rencontre en chemin de `s` qui guettaient la route : sans trajet, hors des assaillants d'une route (`estAssaillante`). PUR. MyEdO/game#7467 */
+const bandesAuGuet = (s: Jeu, ids: readonly IdDeCompagnie[]): IdDeCompagnie[] => ids.filter((id) => !s.tourDeCampagne!.trajets[id] && !estAssaillante(compagnieParId(s, id)));
+
 /** L'après d'une embuscade où la rencontre en chemin sur `route` a fini, ses compagnies `camps` : la bande y est la compagnie sans
- *  trajet, hors des assaillants d'une route (`estAssaillante`). Vaincue, elle l'est à son lieu (`vaincreAuLieu`) ; victorieuse, elle prend la bourse de chaque compagnie vaincue
+ *  trajet, hors des assaillants d'une route (`estAssaillante`). Victorieuse, elle prend la bourse de chaque compagnie vaincue
  *  (`detrousser`), et sa cargaison (`prendreLaCargaison`), sauf d'une compagnie tenue par un siège (`estTenueParUnSiege`). Valeur maison du tour. DSLF 099 l.13-21 ; MyEdO/game#7467 */
 export function apresLEmbuscade(get: Get, set: Set, route: IdDeRoute, camps: VainqueursEtVaincus): void {
-  const { trajets } = get().tourDeCampagne!;
-  const [vainqueurs, vaincus] = [camps.vainqueurs, camps.vaincus].map((camp) => camp.filter((id) => !trajets[id] && !estAssaillante(compagnieParId(get(), id))));
-  if (vaincus.length) vaincreAuLieu(get, set, [], vaincus);
+  const vainqueurs = bandesAuGuet(get(), camps.vainqueurs);
   const detroussees = camps.vaincus.filter((id) => !estTenueParUnSiege(get(), id));
   for (const bande of vainqueurs) for (const proie of detroussees) {
     detrousser(get, set, bande, proie, route, 0);

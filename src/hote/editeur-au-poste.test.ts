@@ -1486,6 +1486,14 @@ describe('l’éditeur de carte au poste, l’inspecteur d’arête', () => {
     e = presser(boutonDe(e, 'arete/suspendu/plus'));
     expect(inspecte('arete/suspendu')).toMatchObject({ texte: 'Chute si l’on se suspend d’abord : 0.5 m' });
 
+    e = presser(boutonDe(e, 'arete/structure/mur-en-bois'));
+    expect(inspecte('arete/blessures')).toMatchObject({ texte: 'Blessures perdues : 0 sur 15' });
+    expect(boutonDe(e, 'arete/blessures/moins').refus).toBe('Déjà au minimum');
+    e = presser(boutonDe(e, 'arete/blessures/plus'));
+    expect(inspecte('arete/blessures')).toMatchObject({ texte: 'Blessures perdues : 1 sur 15' });
+    e = presser(boutonDe(e, 'arete/structure/defaut'));
+    expect(inspecte('arete/blessures'), 'sans Structure, rien à perdre').toBeUndefined();
+
     e = presser(boutonDe(e, 'arete/supprimer'));
     expect(e.vue.zones['editeur.inspecteur'].map((el) => el.id).filter((id) => !id.startsWith('scene/') && !/^valeur\/(startMessage|magie|origineDuReleve|fleuve|quais|pontons|batiments|emprises|milieux|provenanceDesMilieux|courbesDeNiveau|terrasses|montees|sols)/.test(id) && !['nommer', 'identifier', 'decrire', 'drapeau'].includes(id)), 'l’arête supprimée, l’inspecteur de la scène').toEqual([]);
   });

@@ -59,11 +59,11 @@ export type AuthoredEnemy = AuMoinsUnPorteurDeFiche & Pick<SceneEntity, 'carrier
   /** La station tenue à bord (`SceneEntity.station`). */
   station?: SceneEntity['station'];
   altitude?: SceneEntity['altitude'];
-  /** Coque/navire (`vehicule`) : `id`s d'entités d'ÉQUIPAGE exposées (MDG 71-77).
+  /** Coque/navire (`vehicule`) : l'ÉQUIPAGE exposé (MDG 71-77).
    *  Les ids des ennemis de la rencontre sont déterministes : `enemy-<idRencontre>-<index>`. */
-  crewIds?: string[];
-  /** Coque/navire : pièces d'artillerie MONTÉES (postes, MDG 54-70). Chaque poste réfère son équipage par
-   *  `crewIds` (ids déterministes `enemy-<idRencontre>-<index>`) ; `applyShipPostes` sert le poste au chef. */
+  equipage?: SceneEntity['equipage'];
+  /** Coque/navire : pièces d'artillerie MONTÉES (postes, MDG 54-70). Chaque poste désigne ses
+   *  `servants` (ids déterministes `enemy-<idRencontre>-<index>`) ; `applyShipPostes` sert le poste au chef. */
   postes?: AuthoredShipPoste[];
   /** Coque/navire : Améliorations d'INSTANCE (MDG 56, réfs par id ex. `{ id: 'blindage-fer' }`) — posées
    *  sur le Combattant au spawn (Blindage → PA de coque, Lissage → M…). */
@@ -107,7 +107,7 @@ export interface BuiltEncounter {
 
 /** Les champs qu'un ennemi authoré partage avec son entité, recopiés tels quels. MyEdO/game#5786 */
 export const CHAMPS_DE_L_ENTITE = [
-  'z', 'creature', 'vehicule', 'engin', 'statblock', 'presetId', 'heros', 'crewIds', 'station', 'altitude', 'postes', 'upgrades', 'appearance', 'inventaire', 'objetsLibres',
+  'z', 'creature', 'vehicule', 'engin', 'statblock', 'presetId', 'heros', 'equipage', 'station', 'altitude', 'postes', 'upgrades', 'appearance', 'inventaire', 'objetsLibres',
   'facing', 'label', 'faction', 'anim', 'carrieres', 'talentsDeCarriere', 'competencesDeCarriere', 'dotationsDeCarriere', 'mutations',
 ] as const satisfies readonly (keyof AuthoredEnemy & keyof SceneEntity)[];
 

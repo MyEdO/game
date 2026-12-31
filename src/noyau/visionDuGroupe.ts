@@ -23,7 +23,7 @@ import type { NomDeDonnee, PlayerText } from '../i18n/playerText';
 import type { EtatDeJeu, Jeu, EtatObserve } from './etat';
 import { combatGeomOfList } from './mount';
 import { objetsInapercus } from '../engine/items/inventaire';
-import { inBattleId, porteurParId, possessionEnJeu } from './monde/combatants';
+import { inBattleId, porteurParId, possessionEnJeu, surLeTerrain } from './monde/combatants';
 import { pointsDuCorps } from './monde/footprint';
 import { pieceInvisible } from './monde/shipPostes';
 import { abordsDeLaPart, discTiles, losBlockingTiles, zonesEnJeu, type PartDeZone, type PoseDeZone } from './monde/zones';
@@ -42,6 +42,7 @@ import { coquesDeLaScene, estPoseParSesPonts, type CoqueDeLaScene } from './plan
 import { garanti } from '../lib/garanti';
 import { computeStateVisible, duCampDuGroupe, yeuxDe, yeuxDuGroupe, type VisionInput } from './visionState';
 import { sourceDeLaGraine } from './rollSeam';
+import { estDuBord } from './registresDuBord';
 
 /** La tranche d'état que lisent les lecteurs : les entrées de la vue du groupe et la mémoire de carte. */
 export type EntreesDeLaConnaissance = VisionInput & Pick<EtatDeJeu, 'explored'>;
@@ -55,7 +56,8 @@ const connaissanceDeLaScene = memoByRefDeps<Scene, Connaissance>();
 
 /** Le lecteur de ce que le groupe connaît de la scène de `etat` : chaque case vue, explorée ou inconnue
  *  (`visibilityOf`), retenu sur l'identité de l'ensemble vu et de la liste explorée de la scène. Une case de la grille
- *  hors de la zone jouable (`dansLaZoneJouable`) est un paysage connu : au moins explorée, vue quand la vue l'atteint.
+ *  hors de la zone jouable (`dansLaZoneJouable`), comme toute case d'un champ où deux bandes s'affrontent
+ *  (`Rencontre.adversaire`), est un paysage connu : au moins explorée, vue quand la vue l'atteint.
  *  Une case sous un décor opaque a l'état du pied de ce décor (`etatDuPied`). Au déplacement libre, tout lieu est connu : seuls les corps se cachent. */
 export function connaissanceDuGroupe(etat: EntreesDeLaConnaissance): Connaissance {
   const { scene } = etat;
@@ -65,12 +67,12 @@ export function connaissanceDuGroupe(etat: EntreesDeLaConnaissance): Connaissanc
   const explorees = etat.explored[scene.id];
   const cat = etat.catalogue ?? catalogueDuProcessus();
   return connaissanceDeLaScene(scene, [vu, explorees, cat], () => {
-    const memoire = new Set(explorees);
+    const memoire = new Set(explorees), champDeBataille = scene.encounters.some((e) => e.adversaire);
     const parLaVue: Connaissance = (cle) => {
       const v = visibilityOf(cle, vu, memoire);
       if (v !== 'unknown') return v;
       const [x, y] = cle.split(',').map(Number);
-      return caseDansGrille(scene.dimensions, x, y) && !dansLaZoneJouable(scene, x, y) ? 'explored' : v;
+      return caseDansGrille(scene.dimensions, x, y) && (champDeBataille || !dansLaZoneJouable(scene, x, y)) ? 'explored' : v;
     };
     return (cle) => {
       const v = parLaVue(cle);
@@ -150,7 +152,7 @@ export const enEmbuscade = (e: Pick<SceneEntity, 'combat'>): boolean => !!e.comb
 /** Le décor `e`, ou l'objet au sol qu'il montre, est-il fondu dans l'ombre par un effet d'un acteur en jeu (`objetsInapercus`) : nul ne le voit, ne le
  *  touche ni ne le ramasse. VDM 51 l.292-296 */
 export const decorInapercu = (s: Partial<Pick<VisionInput, 'battle' | 'party'>>, e: Pick<SceneEntity, 'id' | 'kind'>): boolean =>
-  e.kind === 'prop' && (s.battle?.combatants ?? s.party ?? []).some((c) => objetsInapercus(c).has(e.id));
+  e.kind === 'prop' && surLeTerrain(s).some((c) => objetsInapercus(c).has(e.id));
 
 /** L'entité `e` est-elle connue du groupe : jamais en embuscade ni inaperçue (`decorInapercu`) ; un `personnage` sur une case vue, toute autre entité
  *  sur une case vue ou explorée. */
@@ -247,14 +249,14 @@ export function pourLeLecteur<T>(valeur: T, textes: ReadonlyMap<string, string>,
   return Object.fromEntries(Object.entries(valeur).flatMap(([cle, v]) => (tus.has(cle) ? [] : [[cle, pourLeLecteur(v, textes, tus)]]))) as T;
 }
 
-/** Les personnes vues sur cette écriture, jointes à la mémoire de la scène (#4017). */
+/** Les personnes vues sur cette écriture, hors des gens du bord, jointes à la mémoire de la scène (#4017). */
 export function memoriserLesPersonnesVues(etat: EtatDesPersonnesVues): EtatDeJeu['personnesVues'] | undefined {
   const { scene, battle, personnesVues } = etat;
   if (!scene) return undefined;
   const anciensNoms = memoireDesPersonnes(etat);
   const observations: [string, PlayerText][] = [];
   const noter = (id: string, nom: PlayerText) => {
-    if (anciensNoms?.[id] !== nom) observations.push([id, nom]);
+    if (anciensNoms?.[id] !== nom && !estDuBord(id)) observations.push([id, nom]);
   };
   if (battle) {
     for (const c of battle.combatants) {

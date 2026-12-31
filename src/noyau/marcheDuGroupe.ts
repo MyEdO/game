@@ -1,6 +1,7 @@
 /** Marche du groupe en exploration : pas, saut et porte. */
 import { basculerLaPorteBatie, basculerLesVolets, toggleDoorIn, type Scene } from './monde/scene';
 import { releaseSeat, RANG_MENEUR, memeCase } from './monde/seating';
+import { membresDeLaCompagnieDuGroupe } from './compagnies';
 import { ecrireActeur, poserCapDuGroupe, meneurDuMonde, estDebout, inBattleId } from './monde/combatants';
 import { facingToward } from '../geometry/dir8';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
@@ -224,11 +225,11 @@ export function creerActionsDeMarche(get: Get, set: Set) {
       }
       poserLeGroupe(get, set, pt, true);
     },
-    affecterAuRang: (heroId, rang) => {
+    affecterAuRang: (membreId, rang) => {
       const etat = get();
       if (etat.battle) return void refuserGesteDuSiege(get, set, { motif: 'formationAvantLeCombat' });
-      if (!etat.party.some((h) => h.id === heroId && !h.dead)) return void refuserGesteDuSiege(get, set, { motif: 'herosVivantAttendu' });
-      set((s) => ecrireActeur(s, heroId, (h) => ({ ...h, rangDeCombat: rang ?? undefined })));
+      if (!membresDeLaCompagnieDuGroupe(etat).some((h) => h.id === membreId && !h.dead)) return void refuserGesteDuSiege(get, set, { motif: 'herosVivantAttendu' });
+      set((s) => ecrireActeur(s, membreId, (h) => ({ ...h, rangDeCombat: rang ?? undefined })));
     },
     designerLeMeneur: (heroId) => {
       const refus = refusDeDesignerLeMeneur(get(), heroId);

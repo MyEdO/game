@@ -1,5 +1,6 @@
 import { accosteEnToutLieu } from '../worldMap';
-import { applyVesselCrewLoss, postesPerdus } from '../shipCrew';
+import { applyVesselCrewLoss } from '../shipCrew';
+import { postesPerdus } from '../registresDuBord';
 import { reparerEnRoute } from '../reparationEnRoute';
 import { jouerFlowEntier } from '../effets/marche';
 import { runFlow } from '../effets/effets';

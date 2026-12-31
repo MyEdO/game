@@ -46,9 +46,10 @@ export const MOTS_DE_L_ESPRIT = {
     : t('codex.op.ignorerLAnimosite'),
   penitenceAchevee: () => t('codex.op.penitenceAchevee'),
   gardeDesCommandements: (o, cat) => gardeDite(o.flow, null, cat),
-  rollMutation: (o) => o.table
-    ? t(o.duration === 'permanent' ? 'codex.op.jetDeMutation.permanente' : 'codex.op.jetDeMutation', { table: o.table.id })
-    : t(o.duration === 'permanent' ? 'codex.op.jetDeMutation.espece.permanente' : 'codex.op.jetDeMutation.espece'),
+  rollMutation: (o, cat) => {
+    const tenue = o.tantQuePsych ? t('codex.op.jetDeMutation.tantQue', { etat: refLabel('psychologies', o.tantQuePsych, undefined, cat) }) : t(o.duration === 'permanent' ? 'codex.op.jetDeMutation.permanente' : 'codex.op.jetDeMutation.leTempsDuSort');
+    return o.table ? t('codex.op.jetDeMutation', { table: o.table.id, tenue }) : t('codex.op.jetDeMutation.espece', { tenue });
+  },
   partagerLesTraitsPsy: () => t('codex.op.traits.commun'),
   allegeance: (o) => o.prudent ? t(`codex.op.allegeance.prudent.${o.prudent}`, { conduite: t(`codex.op.allegeance.${o.conduite}`) }) : o.portage ? t('codex.op.allegeance.portage', { conduite: t(`codex.op.allegeance.${o.conduite}`) }) : t(`codex.op.allegeance.${o.conduite}`),
 } satisfies Partial<MotsDesOps>;

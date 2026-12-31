@@ -562,7 +562,7 @@ describe('hydratePoste (#222) — réf catalogue → arme hydratée, fail-fast',
   const chef = combattantDeTest({ characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 }, weapons: [] });
 
   it('forme NEUVE : `{ trappingId }` → item complet du catalogue, arme dérivée FONCTIONNELLE', () => {
-    const p = hydratePoste({ engin: { id: 'canon-moyen' }, side: 'tribord', crewIds: ['g1'] }, 'poste-de-test', catalogueDuProcessus());
+    const p = { ...hydratePoste({ engin: { id: 'canon-moyen' }, side: 'tribord' }, 'poste-de-test', catalogueDuProcessus()), crewIds: ['g1'] };
     expect(p.item.trappingId).toBe('canon-moyen');
     const cat = findSiegeEngineById('canon-moyen')!;
     expect(p.item.damage).toEqual(cat.damage); // base RÉSOLUE (jamais copiée en donnée)

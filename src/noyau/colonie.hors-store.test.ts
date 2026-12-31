@@ -217,6 +217,26 @@ describe('le fret d’un lieu (Lustria 86 l.40)', () => {
     expect(ailleurs.getState().fretDesLieux).toEqual({});
   });
 
+  it('sous un porteur d’une autre compagnie, le fret s’apporte, se paie et s’échange au lieu de la sienne (MyEdO/game#7111)', () => {
+    const banc = monter({ bois: 100 });
+    banc.setState((s) => ({ compagnies: [...s.compagnies, {
+      ...s.compagnies[0], id: 'escouade', position: { lieu: AILLEURS }, reserve: [{ heros: combattantDeTest({ id: 'parti', label: 'Parti', camp: 'groupe' }), lieu: null }],
+    }] }));
+    const jouerAuLoin = (flow: Flow) => runFlow(banc.getState, banc.setState, flow, 'Fixture', { heroId: 'parti' });
+    const boisAilleurs = () => fretDuLieu(banc.getState(), AILLEURS, BOIS);
+    jouerAuLoin(fret(10));
+    expect([boisIci(banc), boisAilleurs()]).toEqual([100, 10]);
+
+    const prix = { ...prixHorsChoix(banc.getState(), { montant: { brass: 0 }, objets: [{ cargo: { id: BOIS_DE_FIXTURE }, enc: 20 }], payeur: 'groupe' }), cotisation: { compagnie: 'escouade' } };
+    expect(refusDuPrix(banc.getState(), prix)).toEqual({ motif: 'fretInsuffisant', cargo: { id: BOIS_DE_FIXTURE }, n: 20, stock: 10 });
+    jouerAuLoin(fret(15));
+    expect(payerLePrix(banc.getState, banc.setState, prix, { libelle: fixtureText('essai') })).toBeNull();
+    expect([boisIci(banc), boisAilleurs()]).toEqual([100, 5]);
+
+    jouerAuLoin({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'echangerDuRavitaillement', n: 1 }, { op: 'bloquerLePort' }] } });
+    expect([banc.getState().ravitaillementEchange, Object.keys(banc.getState().blocus)]).toEqual([{ [AILLEURS]: 1 }, [AILLEURS]]);
+  });
+
   it('un prix en fret se refuse sur un Encombrement insuffisant sans rien prendre ; couvert, il se prend tout entier', () => {
     const prix: PrixSansTirage = { montant: { brass: 0 }, objets: [{ cargo: { id: BOIS_DE_FIXTURE }, enc: 60 }, { cargo: { id: BOIS_DE_FIXTURE }, enc: 20 }], payeur: 'groupe' };
     const court = monter({ bois: 70 });
@@ -696,6 +716,27 @@ describe('le Marchandage des imports et des exports (Lustria 86 l.40 ; LDB 59 l.
       return [bourseDuColon(banc) - avant, boisIci(banc), banc.getState().pendingCascade];
     };
     expect([refuser('importer-du-bois'), refuser('exporter-du-bois')]).toEqual([[0, 30, null], [0, 30, null]]);
+  });
+
+  it('un seul Marchandage par établissement et par jour : refusée puis reprise, l’offre garde l’issue du dé, l’autre sens aussi ; le lendemain, on marchande de nouveau (CRB 028 l.182)', () => {
+    const banc = colonie();
+    const pct = jeter(banc, 'importer-du-bois', PERDU);
+    banc.getState().jetRegler('cascade', 'issue', 'refuser', etapeCourante(banc.getState).id);
+    banc.reprendreLesEnAttente();
+    const offerte = (offreId: string) => { const e = ouvrir(banc, offreId, 1); return [e.kind, e.options?.map((o) => o.key), e.meta?.opposed]; };
+    expect(pct).toBeGreaterThan(0);
+    const avant = bourseDuColon(banc);
+    expect(offerte('importer-du-bois')).toEqual(['offre-achat-choix', ['acheter', 'renoncer'], undefined]);
+    trancher(banc.getState, 'acheter');
+    expect([avant - bourseDuColon(banc), boisIci(banc)]).toEqual([Math.round(2400 * (1 + pct / 100)), 40]);
+    const apres = bourseDuColon(banc);
+    expect(offerte('exporter-du-bois')).toEqual(['offre-vente-choix', ['conclure', 'renoncer'], undefined]);
+    trancher(banc.getState, 'conclure');
+    expect([bourseDuColon(banc) - apres < 120, boisIci(banc)]).toEqual([true, 30]);
+    banc.getState().fenetreFermer('butin');
+    const { id } = portIci(banc), consigne = banc.getState().marchandagesDesLieux[ICI][id];
+    banc.setState({ marchandagesDesLieux: { [ICI]: { [id]: { ...consigne, jour: consigne.jour - 1 } } } });
+    expect(offerte('exporter-du-bois')[1]).toEqual(['conclure', 'marchander', 'renoncer']);
   });
 
   it('« Annuler » avant le dé : l’import ne prend rien, l’export revient à sa conclusion au prix écrit', () => {

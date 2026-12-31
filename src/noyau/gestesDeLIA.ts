@@ -5,12 +5,13 @@
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ActionId } from '../data';
 import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs/combat';
+import { localisationTouchee } from '../engine/localisationDuCoup';
 import { gainDeLaCompetence } from '../engine/skillCombatApps';
 import { surFichesFigees } from '../engine/fichesFigees';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { flowPorteUneOp, spellEffectOps, spellOps, type Flow } from '../engine/flowCore';
 import { forceDuPorteur } from '../engine/characteristics';
-import { armeADesarmer, armeDeLaParadeOuDeLaMain, combatValue, coupSansJet, hitLocation } from '../engine/combat';
+import { armeADesarmer, armeDeLaParadeOuDeLaMain, combatValue, coupSansJet } from '../engine/combat';
 import { armeLeModeDeTouche, distraireDe } from '../engine/combatFeatures/dispatch';
 import {
   canTakeAction,
@@ -69,7 +70,8 @@ import { resolveRecoverTest } from './combat/recover';
 import { DR_DU_DESARMEMENT } from './combat/hitModifiers';
 import { alliesSansBouclier, prixDeLaReaction } from './combat/porteBouclier';
 import { adversairesEngages } from './combat/surnombre';
-import { spendableAdvantage } from './combat/advantagePool';
+import { renversementAPrendre, spendableAdvantage } from './combat/advantagePool';
+import { groupAdvantage } from '../engine/advantagePool';
 import { adversairesDuCoup, etatsDuCoupTordu, meilleurEtat, testDuCoup } from './combat/coupsDAvantage';
 import { bestAdjacentReachable, casesDuMouvement } from './combat/deplacement';
 import { aUneActionADonner, etapeDeFrenesie } from './combat/etapes';
@@ -113,7 +115,7 @@ import { hitProbability } from './monde/chanceDeToucher';
 import { inBattleId, porteurParId } from './monde/combatants';
 import { decorInapercu } from './visionDuGroupe';
 import { alliesAEncourager, gainAuCalme, teamCommandTargets } from './monde/commandTeam';
-import { aPorteeDe, corpsDuGeste } from './monde/exploreNav';
+import { aPorteeDe } from './monde/exploreNav';
 import { auContact, distanceDeContact } from './monde/footprint';
 import { distanceDeCombat } from './monde/lineOfSight';
 import { vehiculeDeBord } from './monde/shipPostes';
@@ -640,7 +642,7 @@ const viser: ValeurDuGeste = (x) => {
   const arme = moi.weapons.find((w) => w.type === 'distance' && munitionQuiManque(resolveTrapping, moi, w, cat) === undefined);
   if (!arme || !s.scene) return [];
   const ctx = contexteDesCoups(x.get);
-  const frappe = (c: Combatant, tireur: Combatant): number => Math.max(0, degatsDeLaFrappe(ctx, tireur, c, arme, { dist: distanceDeCombat(s.scene, tireur, c, cat) }, cat));
+  const frappe = (c: Combatant, tireur: Combatant): number => Math.max(0, degatsDeLaFrappe(ctx, tireur, c, arme, { dist: distanceDeCombat(s.scene, tireur, c, cat, voileDuLieu(s, tireur)) }, cat));
   const retenues = ciblesDeLaVisee(battle, s.scene, voileDuLieu(s, moi), moi, cat);
   return (retenues ?? adversairesDe(input).slice(0, 1)).map((c) => ({
     cible: c, ...(retenues ? { choix: c.id } : {}), valeur: frappe(c, { ...moi, aiming: retenues ? { cible: c.id } : true }) - frappe(c, moi),
@@ -656,7 +658,7 @@ const plusGrand = (x: Plateau, c: Combatant): boolean => sizeGap(c.size, x.moi.s
  *  LDB 62 l.270-272 */
 const EFFET_DU_MODE: Record<ModeDeTouche, (x: Plateau, cible: Combatant) => number> = {
   desarmement: (x, c) => {
-    const arme = armeLeModeDeTouche(x.moi, 'desarmement', x.cat) && !plusGrand(x, c) ? armeDeLaParadeOuDeLaMain(c, undefined, objetDuNarratif(x.s.campaignNarratif, x.cat)) : undefined;
+    const arme = armeLeModeDeTouche(x.moi, 'desarmement', x.cat) && !plusGrand(x, c) ? armeDeLaParadeOuDeLaMain(c, undefined, objetDuNarratif(x.s.campaignNarratif, x.cat), x.cat) : undefined;
     return arme ? -gainDuClone(x, c, HORIZON_DE_BENEFICE, sansLArme(arme.uid)) : 0;
   },
   // Chacun des siens au contact en profite, lui au prochain Tour. CRB 021 l.63
@@ -666,6 +668,8 @@ const EFFET_DU_MODE: Record<ModeDeTouche, (x: Plateau, cible: Combatant) => numb
     return adversairesEngages({ active: c, battle: x.battle }, x.cat).reduce((n, sien) => n + bestAttackEV(sien, battu, x.cat) - x.coup(sien, c), 0);
   },
   coupBas: (x, c) => etatsDuModeDeTouche('coupBas', x.cat).filter((etat) => !hasCondition(c, etat, x.cat)).reduce((n, id) => n + opValue({ op: 'condition', id: { id }, value: 1 }, x.moi, c, x.ops), 0),
+  // Ce que la prise ajoute au gain de la touche. LDB 10 l.1008 ; AA 86 l.93
+  renversement: (x, c) => (renversementAPrendre(x.battle, x.moi, c, x.cat) ? opValue({ op: 'gainAdvantage', amount: groupAdvantage(x.cat) ? 1 : elanDe(c) - 1 }, x.moi, x.moi, x.ops) : 0),
   // Qui ne peut revenir au contact y perd ses coups.
   repousse: (x, c) => opValue({ op: 'push', metres: drsMedians(x.cat).drDOption }, x.moi, c, x.ops)
     + (effectiveMovement(c, x.cat) > 0 || c.weapons.some((w) => w.type === 'distance') ? 0 : HORIZON_DE_BENEFICE * x.coup(c, x.moi)),
@@ -698,7 +702,7 @@ const prendreLaPosture: ValeurDuGeste = (x, { def: { stance } }) => {
   const tir = (opts?: { dansLeTas?: boolean; tirImmobile?: boolean }): number => {
     const crowd = opts?.dansLeTas ? crowdEligible(x.s.scene, x.battle, x.moi, cible, x.cat) : [];
     const exposes = crowd.filter((c) => c.id !== x.moi.id && !effectivelyHostile(x.moi, c)).length / Math.max(1, crowd.length);
-    return degatsDeLaFrappe(contexteDesCoups(x.get, opts), x.moi, cible, arme, { dist: distanceDeCombat(x.s.scene, x.moi, cible, x.cat) }, x.cat) * (1 - exposes * (1 + FRIENDLY_FIRE_AVERSION));
+    return degatsDeLaFrappe(contexteDesCoups(x.get, opts), x.moi, cible, arme, { dist: distanceDeCombat(x.s.scene, x.moi, cible, x.cat, voileDuLieu(x.s, x.moi)) }, x.cat) * (1 - exposes * (1 + FRIENDLY_FIRE_AVERSION));
   };
   return [{ cible, valeur: tir({ [stance]: true }) - tir() }];
 };
@@ -723,7 +727,7 @@ function coupsALaTete(x: Plateau, foe: Combatant, c: Combatant): number {
   if (!arme) return 0;
   const touche = Math.round(100 * hitProbability(foe, c, arme, { kind: 'melee' }, x.cat));
   const degats = effectiveWeaponDamage(arme, forceDuPorteur(foe, x.cat), x.cat);
-  return Array.from({ length: touche }, (_, i) => i + 1).filter((de) => hitLocation(reverseRoll(de), x.cat) === 'tete')
+  return Array.from({ length: touche }, (_, i) => i + 1).filter((de) => localisationTouchee(reverseRoll(de), c, x.cat) === 'tete')
     .reduce((n, de) => n + coupSansJet(arme, foe, c, 'tete', degats, { roll: de, critical: false }, x.cat).blessures, 0) / 100;
 }
 
@@ -744,14 +748,14 @@ const approvisionner: ValeurDuGeste = (x, { args: { weaponUid, ammoUid } }) => {
   if (!arme || !foe || chambrePleine(moi, arme)) return [];
   const servi = moi.mannedPoste?.item.uid === weaponUid;
   const resolveTrapping = objetDuNarratif(s.campaignNarratif, cat);
-  const ctx = contexteDesCoups(x.get);
+  const ctx = contexteDesCoups(x.get), voile = voileDuLieu(s, moi);
   const tir = (choisir: boolean): number => {
     const tireur = structuredClone(moi);
     const arc = garanti(tireur.weapons.find((w) => w.uid === weaponUid), ammoUid ?? '', 'arme à approvisionner');
     const poste = servi ? tireur.mannedPoste : undefined;
     if (choisir) choisirLaMunition(resolveTrapping, tireur, arc, ammoUid, poste, cat);
     loadWeapon(resolveTrapping, tireur, arc, poste, cat);
-    return Math.max(0, degatsDeLaFrappe(ctx, tireur, foe, firedWeapon(resolveTrapping, s.scene, tireur, foe, arc.uid, combattants, undefined, undefined, cat), { dist: distanceDeCombat(s.scene, moi, foe, cat) }, cat));
+    return Math.max(0, degatsDeLaFrappe(ctx, tireur, foe, firedWeapon(resolveTrapping, s.scene, tireur, foe, arc.uid, combattants, undefined, undefined, cat, false, voile), { dist: distanceDeCombat(s.scene, moi, foe, cat, voile) }, cat));
   };
   return [{ valeur: HORIZON_DE_BENEFICE * (tir(true) - tir(false)) }];
 };
@@ -770,12 +774,12 @@ const marcherVersLArme: ValeurDuGeste = (x) => {
   const { s, battle, moi, cat } = x;
   const { scene } = s;
   if (!scene || !marcheEtAgit(x, 'ramassage')) return [];
-  const loin = scene.entities.filter((e) => s.objetsAuSol[e.id] && !decorInapercu(s, e) && !aPorteeDe(scene, corpsDuGeste(moi, moi.pos!), e, cat));
+  const loin = scene.entities.filter((e) => s.objetsAuSol[e.id] && !decorInapercu(s, e) && !aPorteeDe(scene, moi.pos!, e, cat));
   if (!loin.length) return [];
   const cases = [...casesDuMouvement(scene, battle, moi, cat)].map(([cle, cout]) => ({ vers: tileFromKey(cle), cout }));
   return loin.flatMap((e): Evaluation[] => {
     const valeur = enMain(x, s.objetsAuSol[e.id][0]);
-    const but = valeur > 0 && maxBy(cases.filter(({ vers }) => aPorteeDe(scene, corpsDuGeste(moi, vers), e, cat)), ({ cout }) => -cout);
+    const but = valeur > 0 && maxBy(cases.filter(({ vers }) => aPorteeDe(scene, vers, e, cat)), ({ cout }) => -cout);
     return but ? [{ valeur, marche: true, economie: 'action', geste: { verbe: 'cliquerLaCase', args: [but.item.vers, undefined, { confirm: true }] } }] : [];
   });
 };
@@ -890,6 +894,7 @@ export const CLASSEMENT: Readonly<Record<ActionId, Classement>> = {
   'battement-de-lame': armerLeMode,
   desarmement: armerLeMode,
   'coup-bas': armerLeMode,
+  'renverser-l-avantage': armerLeMode,
   'protection-du-bouclier': preterLeBouclier,
   'posture-tir': prendreLaPosture,
   'posture-tas': prendreLaPosture,
@@ -903,6 +908,7 @@ export const CLASSEMENT: Readonly<Record<ActionId, Classement>> = {
   'sortie-du-combat': LECTURE,
   incantation: LECTURE,
   'incantation-gratuite': { decision: 'incantationLibreVoulue' },
+  'sort-sans-test': LECTURE,
   'lecture-de-parchemin': LECTURE,
   'frappe-de-rune': LECTURE,
   focalisation: LECTURE,

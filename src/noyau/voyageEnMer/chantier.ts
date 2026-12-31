@@ -6,7 +6,7 @@ import { libelleOuAbsence } from '../../data/schemas/catalogue/libelles';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { SHIP_SIZE_ORDER, shipSizeOfLength } from '../../engine/coque';
 import { cargoTotalEnc } from '../../engine/cargo';
-import { installAmount, installCost, prixDeLaReparation, piecesDeLaReparation } from '../../engine/shipBuild';
+import { installAmount, installCost, prixDeLaReparation, prixDesCritiquesAuChantier, piecesDeLaReparation } from '../../engine/shipBuild';
 import { estUnAeronef } from '../../engine/airNavigation';
 import type { TestDesigne } from '../../engine/skills';
 import type { Formula } from '../../engine/ops/formules';
@@ -15,7 +15,7 @@ import { modificateursAuCarenage } from '../../engine/seaVoyage';
 import { ameliorationsPosees, navalTraitsDe, shipHasNavalTrait, vesselNavalTraits, contenanceDuNavire } from '../../engine/navalTraits';
 import { toMoney, toBrass } from '../../engine/money';
 import { conditionCtxDe, faitsDuMouvement, payFromGroup, refusDesPorteurs, porteursDeLaCotisation } from '../bourseFlow';
-import { traitsPrives } from '../../engine/critiquesAuRegistre';
+import { aRemplacer, traitsPrives } from '../../engine/critiquesAuRegistre';
 import type { Combatant } from '../../engine/types';
 import type { Get, Set } from '../flowTypes';
 import { coqueDuVehicule, vehiculesDeRoute, type VehiculePossede } from '../attelage';
@@ -50,7 +50,10 @@ import type { PartDeTable } from '../tablesPosees';
  *  SOURCE UNIQUE de `reparerAuPort`, `reparerParLeGroupe` (son réparateur et les pièces détachées de `party`),
  *  `portCareenVessel` et de l'écran du port. PUR. */
 export interface DevisDeChantier {
-  max: number; current: number; missing: number; lissage: boolean; reparationGold: number; refusReparation: RaisonDuRefus | null;
+  max: number; current: number; missing: number; lissage: boolean;
+  /** Les Critiques que le constructeur répare : tous, sauf ce qui se remplace. MDG 70 l.41, l.110-112 */
+  critiques: string[];
+  reparationGold: number; refusReparation: RaisonDuRefus | null;
   /** Refus de la réparation par le groupe lui-même (`reparerParLeGroupe`), `null` : le geste passe. MDG 69 l.5 */
   refusReparationParLeGroupe: RaisonDuRefus | null;
   /** Refus de la même réparation par un Test d'équipage d'Entretien (`reparerAvecLEquipage`). MDG 73 l.61-67 */
@@ -63,7 +66,9 @@ export function devisDeChantier(
 ): DevisDeChantier {
   const { max, current, missing } = blessuresDeCoqueARestaurer(vessel, cat);
   const lissage = shipHasNavalTrait(vesselNavalTraits(vessel, cat), 'lissage');
-  const reparationGold = Math.ceil(prixDeLaReparation(missing, lissage, cat));
+  const critiques = (vessel.criticals ?? []).filter((cle) => !aRemplacer(cle, cat));
+  const { ship } = garanti(entreeDe('vehicles', vessel.vehicleId, cat), vessel.vehicleId, 'navire au chantier');
+  const reparationGold = Math.ceil(prixDeLaReparation(missing, lissage, cat) + (ship ? prixDesCritiquesAuChantier(critiques.length, ship.longueurM, cat) : 0));
   const foulLevel = vessel.fouling?.niveau ?? 0;
   const carenagePct = foulingEffects(foulLevel, cat).repairPctOfBase;
   const carenageGold = prixDuCarenage(vessel.vehicleId, foulLevel, cat);
@@ -71,8 +76,8 @@ export function devisDeChantier(
   const refusSansConstructeur = (sansReparateur: RaisonDuRefus | null): RaisonDuRefus | null => refusDuQuai ?? (missing <= 0 && !reparationTemporaireTient(vessel) ? { motif: 'aucuneBlessureARestaurer' }
     : sansReparateur ?? (missing > 0 && plafondDeLaReparationDuGroupe(vessel, party, cat) <= 0 ? { motif: 'sansPiecesDetachees', enc: piecesDeLaReparation(1, lissage, cat) } : null));
   return {
-    max, current, missing, lissage, reparationGold, foulLevel, carenagePct, carenageGold,
-    refusReparation: refusDuQuai ?? (missing <= 0 && !vessel.criticals?.length && !reparationTemporaireTient(vessel) ? { motif: 'hullIntact' }
+    max, current, missing, lissage, critiques, reparationGold, foulLevel, carenagePct, carenageGold,
+    refusReparation: refusDuQuai ?? (missing <= 0 && !critiques.length && !reparationTemporaireTient(vessel) ? { motif: 'hullIntact' }
       : refusDesPorteurs(porteurs, toMoney({ gold: reparationGold }))),
     refusReparationParLeGroupe: refusSansConstructeur(reparateurDuGroupe(party, cat) ? null : { motif: 'sansReparateurEnMer' }),
     refusReparationParLEquipage: refusSansConstructeur(equipageApte(party).length ? null : { motif: 'entretienSansEquipage' }),

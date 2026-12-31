@@ -13,7 +13,7 @@ import type { DeferredUpkeepTest } from './entretien/tests';
 import { dayIndex } from '../engine/clock';
 import { travelActivitySpec, type ActivityDef } from '../engine/activities';
 import { draineEtapes, inexplique, soutienDe, jetDe } from './cascade.testkit';
-import { startCascade } from './cascade';
+import { applierDe, startCascade } from './cascade';
 import { skillBaseValue, testValue } from '../engine/skills';
 import { clampTarget, cibleDuTest } from '../engine/tests';
 import { modificateurDeDifficulte, type Combatant, type Difficulty } from '../engine/types';
@@ -96,7 +96,7 @@ describe('Nuit — contagion / cauchemars / entretien différé montés par `rol
     perHero: Object.fromEntries(party.map((h) => [h.id, { lodging: 'chambre-1', food: 'repas' }])),
   } as never);
 
-  it('Contagion + Cauchemars : cible = valeur RAW + Difficulté, et rien d’anonyme', () => {
+  it('Contagion, puis Cauchemars au sommeil : cible = valeur RAW + Difficulté, et rien d’anonyme', () => {
     const dormeur = hero({
       id: 'dor', label: 'Dormeur', nightmares: true,
       conditions: [{ id: 'empoisonne', value: 1 }] as never,
@@ -117,7 +117,9 @@ describe('Nuit — contagion / cauchemars / entretien différé montés par `rol
     expect(contagion.target).toBe(clampTarget(cibleDuTest(jeteeRes + modificateurDeDifficulte('accessible', '4e'))).target);
     expect(inexplique(contagion), 'aucune chip « autres » sur la Contagion').toBe(0);
 
-    const cauchemar = jetDe(steps.find((s) => s.kind === 'cauchemar')!);
+    expect(steps.map((s) => s.kind), 'le sommeil suit les Tests de la nuit').toEqual(['contagion', 'suiteDuRepos']);
+    const sommeil = applierDe('suiteDuRepos')!(get, set, steps[1], undefined, { steps, index: 1 });
+    const cauchemar = jetDe((sommeil && sommeil.insert || []).find((s) => s.kind === 'cauchemar')!);
     // Cauchemars = « Test de Calme Facile (+40) » (LDB 21 l.95) : la porte compte l'État comme partout
     // ailleurs (LDB 16 l.125) — base NUE, écart NOMMÉ (#1685).
     const nueCalme = skillBaseValue(dormeur, { skill: { id: 'calme' } });

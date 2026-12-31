@@ -34,7 +34,7 @@ const RACES = {
     F: tirees(['cheveux-longs', 'cheveux-nattes', 'chignon', 'cheveux-courts-de-femme', null, 'cheveux-boucles', 'queue-de-cheval']),
   } } },
   nain: { tailleDeLaTete: 1.1, traits: { ...teintes, coiffures: { M: tirees(['barbe-tressee', 'barbe-fourchue', 'barbe-en-cascade']), F: tirees(['nattes-naines', 'chignon-tresse']) } } },
-  halfling: { tailleDeLaTete: 1.38, traits: teintes },
+  halfling: { tailleDeLaTete: 1.28, traits: teintes },
   gnome: { tailleDeLaTete: 1.1, traits: teintes },
 };
 

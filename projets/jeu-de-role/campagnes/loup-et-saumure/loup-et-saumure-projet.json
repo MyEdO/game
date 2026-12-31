@@ -1546,9 +1546,19 @@
      },
      "facing": "E",
      "label": "Le Grimm",
-     "crewIds": [
-      "aldo-crew",
-      "griet-crew"
+     "equipage": [
+      {
+       "kind": "entite",
+       "entityId": {
+        "id": "aldo-crew"
+       }
+      },
+      {
+       "kind": "entite",
+       "entityId": {
+        "id": "griet-crew"
+       }
+      }
      ],
      "postes": [
       {
@@ -1556,7 +1566,6 @@
         "id": "canon-moyen"
        },
        "side": "tribord",
-       "crewIds": [],
        "munitions": {
         "boulet-et-poudre": 12,
         "mitraille-et-poudre": 4
@@ -1570,7 +1579,6 @@
         "id": "canon-moyen"
        },
        "side": "babord",
-       "crewIds": [],
        "munitions": {
         "boulet-et-poudre": 12,
         "mitraille-et-poudre": 4
@@ -1584,7 +1592,6 @@
         "id": "pierrier"
        },
        "side": "proue",
-       "crewIds": [],
        "munitions": {
         "balles-et-poudre-pierrier": 16
        },
@@ -1685,12 +1692,37 @@
      },
      "facing": "O",
      "label": "La Dent de Manann",
-     "crewIds": [
-      "pirate-1",
-      "pirate-2",
-      "chef-cogue",
-      "cogue-helm",
-      "cogue-gun"
+     "equipage": [
+      {
+       "kind": "entite",
+       "entityId": {
+        "id": "pirate-1"
+       }
+      },
+      {
+       "kind": "entite",
+       "entityId": {
+        "id": "pirate-2"
+       }
+      },
+      {
+       "kind": "entite",
+       "entityId": {
+        "id": "chef-cogue"
+       }
+      },
+      {
+       "kind": "entite",
+       "entityId": {
+        "id": "cogue-helm"
+       }
+      },
+      {
+       "kind": "entite",
+       "entityId": {
+        "id": "cogue-gun"
+       }
+      }
      ],
      "postes": [
       {
@@ -1698,7 +1730,6 @@
         "id": "canon-moyen"
        },
        "side": "tribord",
-       "crewIds": [],
        "munitions": {
         "boulet-et-poudre": 12
        },
@@ -1711,7 +1742,6 @@
         "id": "canon-moyen"
        },
        "side": "babord",
-       "crewIds": [],
        "munitions": {
         "boulet-et-poudre": 12
        },
@@ -1724,7 +1754,6 @@
         "id": "canon-moyen"
        },
        "side": "proue",
-       "crewIds": [],
        "munitions": {
         "boulet-et-poudre": 8
        },
@@ -2959,9 +2988,19 @@
      },
      "facing": "E",
      "label": "Le Grimm",
-     "crewIds": [
-      "aldo-crew-2",
-      "griet-crew-2"
+     "equipage": [
+      {
+       "kind": "entite",
+       "entityId": {
+        "id": "aldo-crew-2"
+       }
+      },
+      {
+       "kind": "entite",
+       "entityId": {
+        "id": "griet-crew-2"
+       }
+      }
      ],
      "postes": [
       {
@@ -2969,7 +3008,6 @@
         "id": "canon-moyen"
        },
        "side": "tribord",
-       "crewIds": [],
        "munitions": {
         "boulet-et-poudre": 12,
         "mitraille-et-poudre": 4
@@ -2983,7 +3021,6 @@
         "id": "canon-moyen"
        },
        "side": "babord",
-       "crewIds": [],
        "munitions": {
         "boulet-et-poudre": 12,
         "mitraille-et-poudre": 4
@@ -2997,7 +3034,6 @@
         "id": "pierrier"
        },
        "side": "poupe",
-       "crewIds": [],
        "munitions": {
         "balles-et-poudre-pierrier": 16
        },
@@ -3098,12 +3134,37 @@
      },
      "facing": "O",
      "label": "Le Serpent-de-Sel",
-     "crewIds": [
-      "norse-1",
-      "norse-2",
-      "olg",
-      "serpent-helm",
-      "serpent-gun"
+     "equipage": [
+      {
+       "kind": "entite",
+       "entityId": {
+        "id": "norse-1"
+       }
+      },
+      {
+       "kind": "entite",
+       "entityId": {
+        "id": "norse-2"
+       }
+      },
+      {
+       "kind": "entite",
+       "entityId": {
+        "id": "olg"
+       }
+      },
+      {
+       "kind": "entite",
+       "entityId": {
+        "id": "serpent-helm"
+       }
+      },
+      {
+       "kind": "entite",
+       "entityId": {
+        "id": "serpent-gun"
+       }
+      }
      ],
      "postes": [
       {
@@ -3111,7 +3172,6 @@
         "id": "canon-moyen"
        },
        "side": "tribord",
-       "crewIds": [],
        "munitions": {
         "boulet-et-poudre": 10
        },
@@ -3124,7 +3184,6 @@
         "id": "canon-moyen"
        },
        "side": "babord",
-       "crewIds": [],
        "munitions": {
         "boulet-et-poudre": 10
        },
@@ -3137,7 +3196,6 @@
         "id": "canon-moyen"
        },
        "side": "proue",
-       "crewIds": [],
        "munitions": {
         "boulet-et-poudre": 8
        },

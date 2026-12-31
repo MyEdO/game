@@ -146,14 +146,13 @@ function plancherFranchi(planchers: GrilleDesPlanchers, index: number, hIn: numb
 /** Ce qui arrête un regard sur la grille, lu par la vue, la lumière et le tir. `walls` : arêtes occultantes cardinales, clé
  *  `x,y,côté,z`. `aretes` : par arête cardinale (`edgeOf`), les hauteurs (m) et la couche `[pied, sommet, z]`
  *  (`etendueDeLArete`, `sommetDeLArete`) de ses arêtes occultantes. `sols` : le sol plein de chaque colonne, la surface (m) de sa
- *  couche la plus basse, `-Infinity` sans plancher (`plancherPresent`). `pleins` : le même, monté au premier pont sur la coque
- *  d'un navire posé, pour un rayon qui la traverse. */
+ *  couche la plus basse, celle du premier pont au-dessus d'une coque (`TerrainDef.coqueDeNavire`), `-Infinity` sans plancher
+ *  (`plancherPresent`). */
 export interface Occ extends GrilleDesMasses {
   walls: Set<string>;
   aretes: Map<string, (readonly [pied: number, sommet: number, z: number])[]>;
   planchers: GrilleDesPlanchers;
   sols: Float64Array;
-  pleins: Float64Array;
 }
 
 /** Par couche qui en porte, le prédicat d'arête O(1) de la grille d'opacité, bâti UNE fois par `Occ` (`memoByRef`) et non par
@@ -195,8 +194,8 @@ function areteFranchie(occ: Occ, px: number, py: number, x: number, y: number, h
 export interface RegardSurLaGrille { arrete: boolean; cache: boolean; couvertes: number; horsStructure: number }
 
 /** Ce que la scène, hors fumée, cache de la case `vers` à un œil ou une flamme à la hauteur `oeil` (m) dans la case `de` :
- *  chaque segment vers une hauteur visée s'arrête à un plancher (`plancherFranchi`), au sol plein (`Occ.sols`), à une coque
- *  (`Occ.pleins`) ou à une masse hors des extrémités, à une arête dressée à sa hauteur (`areteFranchie`) ; au même étage, une arête occultante de cette
+ *  chaque segment vers une hauteur visée s'arrête à un plancher (`plancherFranchi`), au sol plein (`Occ.sols`), à une masse
+ *  hors des extrémités, à une arête dressée à sa hauteur (`areteFranchie`) ; au même étage, une arête occultante de cette
  *  couche arrête tout (`wallOnSight`), sauf `parDessus`, où chacune ne vaut que sa hauteur. */
 export function regardSurLaGrille(
   scene: Scene, cat: Catalogue, occ: Occ, de: Pt, vers: Pt, oeil: number, visees: readonly number[], parDessus = false,
@@ -215,14 +214,13 @@ export function regardSurLaGrille(
     const ax = px, ay = py;
     px = x; py = y;
     const sommet = !extremite && occ.g[index] ? occ.topH[index] : -Infinity;
-    const plein = (extremite ? occ.sols : occ.pleins)[index];
     for (let i = 0; i < visees.length; i++) {
       const hauteur = 1 << i;
       if (parLaMasse & hauteur) continue;
       const hIn = oeil + tIn * (visees[i] - oeil), hOut = oeil + tOut * (visees[i] - oeil), bas = Math.min(hIn, hOut) + TOLERANCE_M;
       if (!(arretees & hauteur) && (plancherFranchi(occ.planchers, index, hIn, hOut)
         || (aretesAJuger && !Number.isNaN(ax) && areteFranchie(occ, ax, ay, x, y, hIn, hors)))) arretees |= hauteur;
-      if (bas < plein) parLaMasse |= hauteur;
+      if (bas < occ.sols[index]) parLaMasse |= hauteur;
       else if (bas < sommet) {
         if (chebyshev({ x, y }, vers) > 1) parLaMasse |= hauteur;
         else {

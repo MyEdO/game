@@ -24,6 +24,10 @@ import { idDeFixture } from '../data/idDeFixture.testkit';
 import type { Scene, SceneEntity } from './monde/scene';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { validateScene } from './validateScene';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { sceneSchema } from '../data/schemas/defs-scenes/scene';
+import type { ActeurDeScene } from '../data/schemas/defs-scenes/communs';
 import { TIME_COST } from '../engine/timeCost';
 import type { SpellData } from '../data';
 import { t } from '../i18n';
@@ -57,7 +61,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 /** La prêtresse de la créature de fixture. */
 const PRETRESSE = { id: 'pretresse', kind: 'personnage', creature: { id: CREATURE.id }, pos: { x: 3, y: 3 } } as SceneEntity;
 
-const LARMES = { type: 'castSpell', casterId: 'soeur', spell: { id: PRIERE.id }, targetId: 'soldat-de-test' } as const;
+const LARMES = { type: 'castSpell', caster: { kind: 'entite', entityId: { id: 'soeur' } }, spell: { id: PRIERE.id }, target: { kind: 'groupe', rang: 1 } } as const;
 
 function scene(): Scene {
   const sc = testScene();
@@ -107,7 +111,7 @@ describe('Le Miracle de fixture par un PNJ de scène, sans MJ : le Test part seu
 
   it('une cible absente : la prière est refusée, la prêtresse ne la reporte pas sur elle-même (MyEdO/game#5465)', () => {
     monte();
-    applyEffects(banc.getState, banc.setState, [{ ...LARMES, targetId: 'absent' }]);
+    applyEffects(banc.getState, banc.setState, [{ ...LARMES, target: { kind: 'entite', entityId: { id: 'absent' } } }]);
     expect(s().journal[s().journal.length - 1]).toEqual(entreeDeRefus({ motif: 'cibleAbsente', id: 'absent' }));
     expect(critiques()).toBe(CRITIQUES);
     expect(incantationEnCours(s())).toBeNull();
@@ -117,7 +121,7 @@ describe('Le Miracle de fixture par un PNJ de scène, sans MJ : le Test part seu
   it('désignée comme cible, la prêtresse prie sur elle-même (MyEdO/game#5465)', () => {
     monte();
     imposerLesD100(99, 63);
-    applyEffects(banc.getState, banc.setState, [{ ...LARMES, targetId: 'soeur' }]);
+    applyEffects(banc.getState, banc.setState, [{ ...LARMES, target: { kind: 'entite', entityId: { id: 'soeur' } } }]);
     expect(s().journal.map((l) => texteRedige(l)).join('\n'), 'la prière part : sa Maladresse appelle la Colère').toContain(COLERE.avertissement);
     expect(critiques()).toBe(CRITIQUES);
   });
@@ -194,6 +198,39 @@ describe('Le Miracle de fixture par un PNJ de scène, avec MJ : le siège du mon
     expect(refusDeSauvegarde(s())).toBeNull();
   });
 
+  it('la suite du même lot attend la fin de l’incantation, comme deux incantations l’une après l’autre (MyEdO/game#5337)', () => {
+    monte(AVEC_MJ);
+    applyEffects(banc.getState, banc.setState, [LARMES, { type: 'setFlag', flag: 'exaucee', value: true }, LARMES, { type: 'setFlag', flag: 'comblee', value: true }]);
+    const passees = () => [critiques(), !!s().flags.exaucee, !!s().flags.comblee];
+    const prieEtValide = () => { imposerLesD100(44); jeterLIncantation(s()); s().jetValider('cascade'); };
+    expect(passees()).toEqual([CRITIQUES, false, false]);
+    prieEtValide();
+    expect(passees()).toEqual([CRITIQUES - 1, true, false]);
+    expect(incantationEnCours(s())?.casterId, 'la seconde prière s’ouvre après la première').toBe('soeur');
+    prieEtValide();
+    expect(passees()).toEqual([CRITIQUES - 2, true, true]);
+    expect([s().pendingCascade, s().pnjsHeberges]).toEqual([null, []]);
+  });
+
+  it('la suite attend aussi la Colère qu’ouvre la Maladresse ; à la Prière abandonnée, elle se joue (MyEdO/game#5337)', () => {
+    const lot = [LARMES, { type: 'setFlag', flag: 'exaucee', value: true }] as const;
+    monte(AVEC_MJ);
+    applyEffects(banc.getState, banc.setState, [...lot]);
+    imposerLesD100(99, 3, 99);
+    jeterLIncantation(s());
+    s().jetValider('cascade');
+    expect([s().pendingCascade?.participants.some((st) => !st.committed), !!s().flags.exaucee]).toEqual([true, false]);
+    s().jetLancer('cascade');
+    s().fenetreFermer('cascade');
+    expect([s().pendingCascade, !!s().flags.exaucee]).toEqual([null, true]);
+    monte(AVEC_MJ);
+    banc.setState({ flags: {} });
+    applyEffects(banc.getState, banc.setState, [...lot]);
+    expect(!!s().flags.exaucee).toBe(false);
+    s().jetAnnuler('cascade');
+    expect([s().pendingCascade, !!s().flags.exaucee]).toEqual([null, true]);
+  });
+
   it('renoncer à la Prière libère la prêtresse', () => {
     monte(AVEC_MJ);
     prier();
@@ -209,7 +246,7 @@ describe('Surincantation d’une Bénédiction par un PNJ de scène, sans MJ', (
     const [soldat, chasseur] = groupeDeScenario(idsDeTest, 'soldat', 'chasseur').map((h) => ({ ...h, wounds: { ...h.wounds, current: 1 } }));
     banc.setState({ party: [soldat, chasseur], scene: { ...scene(), entities: [...scene().entities, PRETRESSE] }, battle: null, pendingCascade: null, journal: [], net: initialNet() });
     imposerLesD100(5);
-    applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: PRETRESSE.id, spell: { id: BENEDICTION.id }, targetId: soldat.id }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', caster: { kind: 'entite', entityId: { id: PRETRESSE.id } }, spell: { id: BENEDICTION.id }, target: { kind: 'groupe', rang: 1 } }]);
     expect(s().party.map((h) => h.wounds.current), s().journal.map((l) => texteRedige(l)).join(' | ')).toEqual([2, 2]);
     expect(s().pnjsHeberges).toEqual([]);
   });
@@ -239,7 +276,7 @@ describe('validation d’auteur de l’effet Incanter par un personnage de la sc
   /** Les fautes de la scène dont un dialogue fait prier `sort` à l'entité `entite`. */
   const fautes = (entite: SceneEntity, sort: string = PRIERE.id): string[] => {
     const sc = testScene();
-    const flow: FlowDeScene = { kind: 'effet', effet: { ...LARMES, casterId: entite.id, spell: { id: sort } } };
+    const flow: FlowDeScene = { kind: 'effet', effet: { ...LARMES, caster: { kind: 'entite', entityId: { id: entite.id } }, spell: { id: sort } } };
     const avec: Scene = { ...sc, entities: [...sc.entities, entite], dialogues: [{ id: 'd', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: '…', choix: [{ id: 'prier', label: 'Implorer', flow }] }] }] };
     return validateScene([avec]).filter((w) => w.level === 'error' && /Incanter/.test(w.message)).map((w) => w.message);
   };
@@ -250,6 +287,15 @@ describe('validation d’auteur de l’effet Incanter par un personnage de la sc
 
   it('une prêtresse du bestiaire prie un sort que son profil imprime sans faute', () => {
     expect(fautes(PRETRESSE, BENEDICTION.id)).toEqual([]);
+  });
+
+  it('une cible hors des personnages de la scène est une faute ; un rang du groupe n’en est pas une (MyEdO/game#5337)', () => {
+    const verdict = (target: ActeurDeScene): boolean => {
+      const sc = scene();
+      const flow: FlowDeScene = { kind: 'effet', effet: { ...LARMES, target } };
+      return parserSousCatalogue(sceneSchema, { ...sc, dialogues: [{ id: 'd', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: '…', choix: [{ id: 'prier', label: 'Implorer', flow }] }] }] }, catalogueDuProcessus()).success;
+    };
+    expect([verdict({ kind: 'groupe', rang: 1 }), verdict({ kind: 'entite', entityId: { id: 'soeur' } }), verdict({ kind: 'entite', entityId: { id: 'soldat-de-test' } })]).toEqual([true, true, false]);
   });
 
   it('un sort que le profil imprimé ne porte pas est une faute nommée', () => {

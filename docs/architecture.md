@@ -561,9 +561,13 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
   partyFlow.ts                équipement, avancement PX, consommables de fiche, butin
   merchantFlow.ts             marchand : réassort, panier, achat/vente/réparation, Marchandage, Évaluation
   travelFlow.ts               voyage jour par jour (temps, fatigue, péripéties d10+auteur, interruption/reprise)
+  etapesDuJour.ts             les Étapes qu'un jour ouvre ou clôt : Météo, postes, camp, fin ; meteoPrevue.ts, le temps tombé d'avance
+  travelPostes.ts             postes d'une Étape, bande et bilan ; rolesDeMarche.ts, les postes offerts et le rôle de chacun
+  campDuTrajet.ts             Activité de plus et camp du soir : la fenêtre du convenu, le choix de chacun, la nuit
+  finDuTrajet.ts              porte unique d'un trajet qui se retire (`quitterLeTrajet`, `onFinDuVoyage`)
   evenementDuJour.ts          l'événement raconté du jour d'un trajet, tous milieux : `noteEvent`, seul écrivain de
                               `TravelPlan.evenements`, et `rangerLesEvenements`, appelé par chaque sortie de jour
-  billetFlow.ts               billet d'un passage payant : offre de départ (estimation = débit), billet en main, Marchandage du billet
+  billetFlow.ts               billet d'un passage payant : offre de départ (estimation = débit), billet en main d'une compagnie, Marchandage du billet
   upkeep.ts, entretien/       entretien QUOTIDIEN (#T3 cascade : rations/faim + maladies + convalescence
                               des critiques, jours CALENDAIRES) + purge des effets a duree d'horloge
                               (castPenalties/ActiveEffect.untilTime) — anti-double-comptage lastUpkeepDay
@@ -577,8 +581,8 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             ne lisent ni ne posent d'état de combat ni de flux : IA (`ai.ts`), apparition
                             (`spawn.ts`), navires (`ship*.ts`), narratif de
                             campagne, pièces, vision, authoring ASCII (`asciiMap.ts`, et son export inverse `sceneToAscii.ts`).
-  monde/scene.ts            SCÈNE : fonctions PURES (tuiles, murs, portes, relief) + 42 types exportés,
-                            dont 25 `z.infer` des schémas de `data/schemas/defs-scenes/`. Restent 17
+  monde/scene.ts            SCÈNE : fonctions PURES (tuiles, murs, portes, relief) + 41 types exportés,
+                            dont 24 `z.infer` des schémas de `data/schemas/defs-scenes/`. Restent 17
                             MANUSCRITS : `Scene`, `SceneDeLaPartie` (la scène et ce que la partie y change),
                             `SolPose`, `BatimentDeplace`, `PorteurDeVerrous`, `SceneEntity`, `SceneDuVolume` (la scène vue par son
                             volume, tirée de `CHAMPS_DU_VOLUME`), `SceneDesToits`, `SceneDuBati` et

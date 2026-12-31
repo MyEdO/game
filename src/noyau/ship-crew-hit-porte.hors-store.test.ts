@@ -1,3 +1,4 @@
+import { carteDeMer } from './carteDeMer.testkit';
 import { critiqueLu } from '../engine/shipCritical.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -23,7 +24,6 @@ import { vehicleCombatant } from '../engine/vehicle';
 import { findVehicleById } from '../data';
 import type { Combatant, ShipPoste } from '../engine/types';
 import type { CascadeStep } from './pendings/cascade';
-import type { WorldMap } from './worldMap';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { donneeDe, faitDEtat } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -54,15 +54,6 @@ const canonServi = (servant: string): ShipPoste => ({ ...hydratePoste({ engin: {
 /** Équipements, puis « Canon détaché ». MDG 68 l.17, MDG 70 l.109 */
 const CANON_DETACHE = { localisation: 70, critique: 3 };
 
-const seaMap: WorldMap = {
-  id: 'm', label: 'Mer des Griffes',
-  places: [
-    { id: lieuDeTest('A'), label: 'Salzenmund', pos: { x: 0, y: 0 }, scene: { id: 'port-a' } },
-    { id: lieuDeTest('B'), label: 'Erengrad', pos: { x: 10, y: 0 }, scene: { id: 'port-b' } },
-  ],
-  routes: [{ id: 'r1', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], voie: { id: 'maritime' }, seaHeading: 'est' }],
-};
-
 /** Trois PJ à bord, tenus par le siège local (cadence manuelle) — la condition de surfaçage — et
  *  ÉPINGLÉS sur le PONT : `greement-fluvial` vise la station (MSRC 29 l.35), pas « tout le monde ». */
 function equipage(): Combatant[] {
@@ -73,7 +64,7 @@ function baseState(party: Combatant[]): void {
   banc.setState({
     party,
     scene: { ...emptyScene('port-a', 2, 2), label: 'Port', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
-    battle: null, worldMap: seaMap, travelRecap: null, pendingRest: null,
+    battle: null, worldMap: carteDeMer, travelRecap: null, pendingRest: null,
     pendingCascade: null, suspendedCascades: [], pendingLogQueue: [], journal: [],
     gameTime: 8 * 60, lastUpkeepDay: 0,
     net: { ...get().net, mode: 'local', mySeat: 0, gmSeat: undefined, ownership: {} },
@@ -210,7 +201,7 @@ describe('#1657 B3-2 — voyage MARITIME : le coup à l’équipage s’applique
   function mer(party: Combatant[]): void {
     baseState(party);
     set({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest() } } as never);
-    const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0], { cadence: 'jourParJour' })!;
+    const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0], { cadence: 'jourParJour' })!;
     set({ travelPlan: { ...plan, sea: { ...plan.sea!, forcedEventId: 'bateau-endommage' } } } as never);
   }
 

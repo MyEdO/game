@@ -27,7 +27,7 @@ import type { Echelle } from '../../geometry/grid';
 import { activeLoadout } from '../items/lots';
 import { objetDeSlot } from '../items/armesDuPorteur';
 import { isWeaponActive } from '../weaponLoad';
-import { armureAUser, deLaMatiereVisee, objetsDissous, objetsVisables, piecesADetruire } from '../items/usure';
+import { armureAReduire, armureAUser, deLaMatiereVisee, objetsDissous, objetsVisables, piecesADetruire } from '../items/usure';
 import { estMagique, griefsDeLObjet, hasQuality, resolveQualities } from '../qualities/dispatch';
 import { type ChoixDOp, cleDeSource } from '../opAChoix';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -205,6 +205,8 @@ export type RaisonSansObjet =
   | { op: 'jauge'; jauge: string; cause: 'nonTenue' }
   /** La route n'a aucune rencontre d'embuscade. */
   | { op: 'embuscadeDeRoute' }
+  /** L'embuscade qui n'a pas eu lieu ne laisse aucune victoire. */
+  | { op: 'aLaVictoireEnRoute' }
   /** Le navire n'est à quai dans aucun port, ou la carte n'en montre aucun autre. MDG 79 l.171-181 */
   | { op: 'marcheDuPort'; cause: 'horsPort' | 'sansAutrePort' }
   /** Le péril `peril` évité par le modificateur du navire `evitePar` (sans id, `engine/seaVoyage.ts`). MDG 79 l.92 */
@@ -295,8 +297,6 @@ export type RaisonSansObjet =
   | { motif: 'etatPendantLEtape'; etat: RefDesignee; activite: string }
   /** Aucun autre marché connu, ou une rumeur déjà entendue. MSRC 40 l.176 */
   | { motif: 'sansRumeurNeuve' }
-  /** Le sort tombe sur un marin sans fiche. */
-  | { motif: 'marinSansFiche' }
   /** La chute ramenée à 0 m. */
   | { motif: 'chuteSansDegat' }
   /** L'événement de port tiré puis écarté : relâche refusée, ou port au-delà de la Taille `tailleMax`. */
@@ -469,7 +469,7 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
     case 'aideMedicale':
       return aideOperante(c, 'medicalAid') ? null : { op: 'aideMedicale' };
     case 'heal': {
-      const rendable = soinMagiqueOperant(c, cat) && cappedHealAmount(c, 1, cat, limitesDuSoin(o, ctx)) > 0;
+      const rendable = (o.ouvrage || soinMagiqueOperant(c, cat)) && cappedHealAmount(c, 1, cat, limitesDuSoin(o, ctx)) > 0;
       if (o.perdues ? rendable && blessuresDExposition(c, o.perdues) > 0 : rendable || aideOperante(c, ctx.sourceSpellId != null ? 'magic' : 'medicalAid')) return null;
       if (c.wounds.current < c.wounds.max && guerisonReservee(c, ctx, cat)) return { motif: 'guerisonReservee' };
       return { op: 'heal', ...(o.perdues ? { perdues: o.perdues } : {}) };
@@ -489,7 +489,7 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
     }
     case 'effetDurable': return !o.objet || exemplaireSansEffet(c, o.objet.id, o.effet) ? null : { op: 'effetDurable', objet: o.objet.id };
     case 'echecDExposition': return !o.remove || echecsDExpositionPoses(c, o.volet).length ? null : { op: 'echecDExposition', volet: o.volet };
-    case 'damageArmour': return (o.auHasard !== undefined ? paUnParUn(c, cat).length : o.bypass ? piecesADetruire(c, ctx.location ?? 'corps', o.bypass, cat).length
+    case 'damageArmour': return (o.auHasard !== undefined ? paUnParUn(c, cat).length : o.moitie ? armureAReduire(c, o.bypass!, cat) : o.bypass ? piecesADetruire(c, ctx.location ?? 'corps', o.bypass, cat).length
       : (!o.matiere && !o.objet) || armureAUser(c, o, cat, ctx.source?.exemplaire)) ? null : { op: 'damageArmour' };
     case 'suspendreLObjet': return !o.auChoix || sourcesASuspendre(c, cat).length ? null : { op: 'suspendreLObjet' };
     case 'interruptFocus': return focaliseEncore(c) ? null : { op: 'interruptFocus' };
@@ -542,7 +542,7 @@ export function passifPose<O extends GameOp>(op: O, c: Combatant, cat: Catalogue
 export function ecritsOublies(c: Combatant, o: Oubli, ctx: Pick<OpsCtx, 'sortDuContrecoup' | 'catalogue' | 'resolveTrapping'>): ItemInstance[] {
   const sort = o.spell?.id ?? ctx.sortDuContrecoup;
   const cat = catalogueDu(ctx);
-  return o.ecrits ? parcheminsDe(c, ctx.resolveTrapping ?? ((id) => entreeDe('trappings', id, cat))).flatMap((p) => (p.sort === sort ? [p.item] : [])) : [];
+  return o.ecrits ? parcheminsDe(c, ctx.resolveTrapping ?? ((id) => entreeDe('trappings', id, cat))).flatMap((p) => (p.sort === sort && !p.recueil ? [p.item] : [])) : [];
 }
 
 /** Le Talent de `c` qui ouvre le Sort du contrecoup (`OpsCtx.sortDuContrecoup`). CRB 070 l.193 */

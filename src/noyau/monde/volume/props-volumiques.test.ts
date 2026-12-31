@@ -286,6 +286,7 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
     ...tableTotale(['portique-a-fronton'], () => ({ ns: [3, 2], eo: [2, 3] })),
     ...tableTotale(['tribune', 'balustrade-bois', 'drakkar'], () => ({ ns: [3, 1], eo: [1, 3] })),
     'pan-de-tour-d-horloge': { ns: [5, 1], eo: [1, 5] },
+    ...tableTotale(['pignon-creve-a-colombages', 'pignon-creve-d-enduit', 'pignon-creve-de-pierre'], () => ({ ns: [4, 1], eo: [1, 4] })),
     ...tableTotale(['cadran-d-horloge'], () => ({ ns: [3, 3], eo: [3, 3] })),
     // #7260 — le foyer rond de 2,40 m de la Hache et le Marteau.
     'foyer-central': { ns: [2, 2], eo: [2, 2] },

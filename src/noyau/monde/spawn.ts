@@ -31,7 +31,7 @@ import {
   type OptionalSwap,
 } from '../../engine/statEntry';
 import { choixDeLArg, type TraitPose } from '../../data/schemas/grammaire/reference';
-import { tablesDeCiblesSchema, type TableDeCibles } from '../../data/schemas/grammaire/valeurs/enums';
+import { tablesDAttacheSchema, type TableDAttache } from '../../data/schemas/grammaire/valeurs/enums';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { memeSpecialisation, type RefDesignee } from '../../data/schemas/grammaire/ref';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -41,7 +41,7 @@ import { isNamed, tailleDuProfil } from '../../data/schemas/catalogue/porteurs';
 import type { CreatureData } from '../../data/schemas/creatures.types';
 import type { SkillRef, TalentRef } from '../../data/schemas/catalogue/refFormatLivre';
 import type { SkillRefDesignee } from '../../data/schemas/defs-scenes/communs';
-import { postesDeLaCoque, vehicleCombatant } from '../../engine/vehicle';
+import { postesDeLaCoque, profilDeLaPiece, vehicleCombatant } from '../../engine/vehicle';
 import {
   idsDesTraitsGagnes,
   type LivingRef,
@@ -57,10 +57,10 @@ import { estNavire } from '../../engine/coque';
 import { inanimateCombatant } from '../../engine/inanimate';
 import { fichePossedee, hullArmourBonus, hullNavalTraits } from '../../engine/navalTraits';
 import { requiredTerrains } from '../../engine/ops/passifs';
-import { type Scene, hauteurDe, layerTiles, tileAt } from './scene';
+import { type Scene, layerTiles, tileAt } from './scene';
 import { competencesDesignees, skillsFromBook, specialisees, talentsDesignes } from './designationsDuProfil';
-import { espaceDeLaScene } from './espaceDeLaScene';
 import { porteParLaScene } from './footprint';
+import { positionPosee, serreEn } from './poseDuCorps';
 import { corpsEntraines } from './combatants';
 import type { BattleState } from '../etat';
 import type { InventaireDAuteur, ObjetsLibres } from '../../data/schemas/defs-scenes/scene';
@@ -139,14 +139,6 @@ import { estPoseParSesPonts } from '../planDeNavire';
 import type { GabaritApplique } from '../../data/schemas/grammaire/gabaritDeCreature';
 import { completerLaPose, memePose, deplierLeProfil, deplierLesDotations, quotasDesGabarits, sortsConnusDesGabarits } from '../../engine/gabaritsDeCreature';
 
-/** La position d'un corps posé en `p` : `h` = sol de sa case d'ancrage (`hauteurDe`), au déplacement libre celui de
- *  l'espace (`Espace.coteDe`), plus son `altitude` (m). `z` omis quand nul, `h` à 0 m et sans scène. PUR. */
-export function positionPosee(scene: Scene | null | undefined, p: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus(), altitude = 0): NonNullable<Combatant['pos']> {
-  const z = p.z ?? 0;
-  const h = altitude + (!scene ? 0 : scene.deplacement === 'libre' ? espaceDeLaScene(scene, cat).coteDe(p) ?? 0 : hauteurDe(scene, p));
-  return { x: p.x, y: p.y, ...(z ? { z } : {}), ...(h ? { h } : {}) };
-}
-
 /**
  * Pose la position d'un combattant (`positionPosee`) et re-dérive ses drapeaux positionnels — SOURCE UNIQUE de la
  * cohérence position↔scène. À appeler au SPAWN et à CHAQUE déplacement (combat, poussée/traction, course, téléport,
@@ -160,7 +152,7 @@ export function placeCombatant(c: Combatant, scene: Scene | null | undefined, p:
   const pose = ancre ?? p;
   const z = pose.z ?? 0;
   if (c.escalade && (c.pos?.x !== pose.x || c.pos.y !== pose.y || (c.pos.z ?? 0) !== z)) c.escalade = undefined;
-  c.pos = positionPosee(scene, pose, cat, altitudeDe(c, cat));
+  c.pos = { ...positionPosee(scene, pose, cat, altitudeDe(c, cat)), ...serreEn(scene, pose, c, cat) };
   // HEPG 40 l.15
   if (c.activeEffects?.some((e) => e.aPorteeDeBras)) {
     const echelle = echelleDe(scene);
@@ -270,9 +262,9 @@ function porterLesMutationsChoisies(c: Combatant, ids: readonly string[], des: S
 /** `c` porte chaque mutation de `mutations` comme la mutation gagnée en jeu (`attacherLaMutation`), ses Cibles tirées
  *  sur `flux`. EDOC 084 l.166, l.183 */
 function porterLesMutations(c: Combatant, mutations: readonly Mutation[], flux: FluxDeDes, cat: Catalogue): void {
-  const cible = (table: TableDeCibles): string => {
+  const cible = (table: TableDAttache): string => {
     const de = deDeCible(table, cat);
-    return cibleTiree(table, totalDuDe(de, flux(de, dataLabel(libelleDeValeur(tablesDeCiblesSchema, table)))), cat);
+    return cibleTiree(table, totalDuDe(de, flux(de, dataLabel(libelleDeValeur(tablesDAttacheSchema, table)))), cat);
   };
   for (const m of mutations) attacherLaMutation(c, m, tablesDeCiblesDe(m).map(cible), null, cat);
 }
@@ -330,8 +322,6 @@ export interface SpawnExtras {
   /** LDB 23 l.128 ; LDB 85 l.100-118 */
   learnedTraits?: string[];
   valeursDesTraitsAppris?: Record<string, number>;
-  /** Coque/navire : `id`s des Combattants d'ÉQUIPAGE exposés (MDG 71-77) — posés sur le `Combatant`. */
-  crewIds?: string[];
   /** Coque/navire : pièces d'artillerie MONTÉES (postes AUTHORÉS, MDG 54-70) — HYDRATÉES (`hydratePoste`)
    *  et posées sur le Combattant-coque au spawn. Réf catalogue → base résolue, jamais une base copiée (#222). */
   postes?: AuthoredShipPoste[];
@@ -669,11 +659,13 @@ export function creatureToCombatant(creature: CreatureData, id: string, des: Sou
  *  `creatureToCombatant` rend `c` sous cet `id` (#5762, #5766) : son profil imprimé (« – » gardé) ramené au profil de
  *  base, ôté de ce que le spawn du statbloc réapplique (`traitPassiveMods`, `apportsDesTalents`, `CONSTRUCTION_DE_NUEE`), les
  *  Blessures d'une Nuée à celles d'une créature type (`blessuresDUneCreatureType`), ses Compétences et Talents
- *  désignés pour `id` (`imprimesDesignes`), les premières à leur valeur sur ce profil ; ses Traits, sorts et sa dotation, par id. */
+ *  désignés pour `id` (`imprimesDesignes`), les premières à leur valeur sur ce profil ; ses Traits, sorts et sa dotation, par id ;
+ *  ses Groupes et ceux de son genre (`groupsFor`). */
 export function statblockDeLaCreature(c: CreatureData, id: string, des: SourceDeDes, cat: Catalogue = catalogueDuProcessus()): CustomStatblock {
   const { skills, talents } = imprimesDesignes(c, id, undefined, des, cat);
   const retire = modsDuProfilImprime(c.traits, talents, cat);
   const nuee = isSwarm(c, cat);
+  const groupes = groupsFor({ creature: c }, cat);
   const char: CustomStatblock['char'] = {};
   const imprimee = (k: CharKey) => typeof c.char[k] === 'number';
   for (const k of CHAR_KEYS) char[k] = imprimee(k) ? c.char[k]! - (retire[k] ?? 0) : null;
@@ -689,6 +681,7 @@ export function statblockDeLaCreature(c: CreatureData, id: string, des: SourceDe
     ...(talents.length ? { talents } : {}),
     ...(c.spells.length ? { spells: c.spells } : {}),
     ...(c.trappings.length ? { trappings: c.trappings } : {}),
+    ...(groupes.length ? { groupes } : {}),
     ...(c.followsCharacterRules ? { followsCharacterRules: true } : {}),
     ...(isNamed(c) ? { named: true } : {}),
   };
@@ -790,10 +783,10 @@ function ficheDuCorps(porteur: Extract<PorteurDeFiche, { ref: string } | { vehic
     return { ...c, camp: 'ennemis', ...(pos ? { pos: { ...pos } } : {}) };
   }
   if (porteur.engin !== undefined) {
-    // AA 78 l.41-59
     const t = entreeDe('siegeEngines', porteur.engin, cat);
     if (!t) throw new RefIrresoluble(porteur.engin, id);
-    return { ...inanimateCombatant({ id, label: t.label, refId: porteur.engin, bodyShape: 'engin', inert: true, footprint: t.siegeFootprint }, cat), camp: 'ennemis', ...(pos ? { pos: { ...pos } } : {}) };
+    const { endurance, B } = profilDeLaPiece(t, cat);
+    return { ...inanimateCombatant({ id, label: t.label, refId: porteur.engin, bodyShape: 'engin', hull: { e: endurance, woundsB: B }, inert: true, footprint: t.siegeFootprint }, cat), camp: 'ennemis', ...(pos ? { pos: { ...pos } } : {}) };
   }
   const creature = entreeDe('creatures', porteur.ref, cat);
   if (!creature) throw new RefIrresoluble(porteur.ref, id);
@@ -928,7 +921,6 @@ export function spawnEnemy(
   const desGabarits = sortsConnusDesGabarits(gabarits, cat); // TT 10 l.227 ; MyEdO/game#6016
   const sorts = desGabarits.length ? [...new Set([...c.spells ?? [], ...desGabarits])] : sortsDuPnj(c, opts?.spells ?? [], des, cat, quotasDesGabarits(gabarits, cat));
   if (sorts.length) c.spells = sorts;
-  if (opts?.crewIds) c.crewIds = opts.crewIds;
   const vehicule = porteur.vehicule === undefined ? undefined : fichePossedee({ vehicleId: porteur.vehicule, upgrades: opts?.upgrades }, cat);
   const pieces = postesDeLaCoque(opts?.postes, vehicule);
   if (pieces) c.postes = hydraterLesPostes(pieces, id, cat); // #222 — réf catalogue → base HYDRATÉE (couture unique)

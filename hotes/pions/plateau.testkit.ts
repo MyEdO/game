@@ -7,12 +7,12 @@
 import type { Pas } from '../../src/hote/combat';
 import { hauteursDesCouches, plateauEnVue, terrainEnVue, type CaseEnVue, type TerrainEnVue } from '../../src/hote/projection';
 
-type Facultatifs = 'z' | 'piedM' | 'appareil' | 'pente' | 'sous';
+type Facultatifs = 'z' | 'priorite' | 'piedM' | 'appareil' | 'pente' | 'sous';
 
 /** Le terrain `t` complété : chaque case à sa couche (0 par défaut), au pied de ses flancs (0 par défaut), à son
- *  appareil (aucun par défaut), plate et sans case dessous quand le test n'en dit pas, la hauteur de chaque case de chaque couche de ses cases (0 ailleurs), ses coques, ce
- *  que le plateau montre sans pion, ses toits, ses appareils, ses crêtes, ses montants et ses buts au sol (aucun par défaut). */
-export function terrainDeTest(t: Omit<TerrainEnVue, 'cases' | 'hauteursParCouche' | 'coques' | 'parLeMonde' | 'toits' | 'appareils' | 'cretes' | 'montants' | 'buts'> & {
+ *  appareil (aucun par défaut), de même rang que ses voisines, plate et sans case dessous quand le test n'en dit pas, la hauteur de chaque case de chaque couche de ses cases (0 ailleurs), ses coques, ce
+ *  que le plateau montre sans pion, ses toits, ses appareils, ses crêtes, ses montants, ses maisons et ses buts au sol (aucun par défaut). */
+export function terrainDeTest(t: Omit<TerrainEnVue, 'cases' | 'hauteursParCouche' | 'coques' | 'parLeMonde' | 'toits' | 'appareils' | 'cretes' | 'montants' | 'buts' | 'batis'> & {
   cases: ((Omit<CaseEnVue, Facultatifs> & Partial<Pick<CaseEnVue, Facultatifs>>) | null)[];
   coques?: TerrainEnVue['coques'];
   parLeMonde?: string[];
@@ -21,10 +21,11 @@ export function terrainDeTest(t: Omit<TerrainEnVue, 'cases' | 'hauteursParCouche
   cretes?: TerrainEnVue['cretes'];
   montants?: TerrainEnVue['montants'];
   buts?: TerrainEnVue['buts'];
+  batis?: TerrainEnVue['batis'];
 }): TerrainEnVue {
-  const cases = t.cases.map((c) => c && { z: 0, piedM: 0, appareil: null, pente: null, sous: null, ...c });
+  const cases = t.cases.map((c) => c && { z: 0, priorite: 0, piedM: 0, appareil: null, pente: null, sous: null, ...c });
   const couches = [...new Set([0, ...cases.flatMap((c) => (c ? [c.z] : []))])];
-  return { ...t, cases, coques: t.coques ?? [], parLeMonde: t.parLeMonde ?? [], toits: t.toits ?? [], appareils: t.appareils ?? {}, cretes: t.cretes ?? [], montants: t.montants ?? [], buts: t.buts ?? [], hauteursParCouche: hauteursDesCouches(new Map(couches.map((z) => [z, cases.map((c) => ({ hauteurM: c?.z === z ? c.hauteurM : 0 }))]))) };
+  return { ...t, cases, coques: t.coques ?? [], parLeMonde: t.parLeMonde ?? [], toits: t.toits ?? [], appareils: t.appareils ?? {}, cretes: t.cretes ?? [], montants: t.montants ?? [], buts: t.buts ?? [], batis: t.batis ?? [], hauteursParCouche: hauteursDesCouches(new Map(couches.map((z) => [z, cases.map((c) => ({ hauteurM: c?.z === z ? c.hauteurM : 0 }))]))) };
 }
 
 /** Le pas de l'état `etat` : son plateau et son terrain en vue, rien d'autre. */

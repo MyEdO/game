@@ -6,11 +6,11 @@ import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 import { Combatant, Weapon } from '../../../engine/types';
 import type { Scene } from '../scene';
 import { echelleDe, sceneMetresPerTile, type Echelle } from '../../../geometry/grid';
-import { positionPosee } from '../spawn';
+import { poseEn, positionPosee } from '../poseDuCorps';
 import { franchissementsDeLaScene } from '../../aretes';
 import { distancesDeMarcheVers, manhattan, Pt, tileKey, tileFromKey, type DistancesDeMarche, type MoveEnv } from '../path';
 import { distanceDeContact } from '../footprint';
-import { distanceDeCombat } from '../lineOfSight';
+import { distanceDeCombat, type VoileDeVue } from '../lineOfSight';
 import { occupants } from '../combatGeometry';
 import {
   combatGeomOfList,
@@ -59,9 +59,9 @@ export function targetThreat(resolveTrapping: TrappingResolver, enemy: Combatant
   const danger = cand.length ? Math.max(...cand) : 1; // pas de Caractéristiques chiffrables → danger neutre (1)
   return Math.max(1, danger) * reachability * fragility;
 }
-/** La distance de combat (`distanceDeCombat`) de `acteur`, où il est posé, à `cible`, entre les corps qui les portent. LDB 14 l.173-185 */
-const distanceDesCorps = (scene: Scene, combattants: readonly Combatant[], acteur: Combatant, cible: Combatant, cat: Catalogue): number =>
-  distanceDeCombat(scene, { ...corpsQuiPorte(combattants, acteur), pos: acteur.pos }, combatGeomOfList([...combattants], cible), cat);
+/** La distance de combat (`distanceDeCombat`) de `acteur`, où il est posé, à `cible`, entre les corps qui les portent, sous `voile`. LDB 14 l.173-185 */
+const distanceDesCorps = (scene: Scene, combattants: readonly Combatant[], acteur: Combatant, cible: Combatant, cat: Catalogue, voile?: VoileDeVue): number =>
+  distanceDeCombat(scene, { ...corpsQuiPorte(combattants, acteur), pos: acteur.pos }, combatGeomOfList([...combattants], cible), cat, voile);
 /** Le centre d'une ZdE visée sur le corps `c`, à son altitude. LDB 85 l.437 */
 export const centreSur = (c: Combatant): PoseDeZone['centre'] => ({ ...c.pos!, ...(c.altitude ? { altitude: c.altitude } : {}) });
 /** Ceux de `pool` que couvre la ZdE `forme` visée en `centre` par un lanceur en `origine` (`occupants`, comme `castCommitZone`). */
@@ -177,13 +177,13 @@ export const tirRetenu = (ctx: ContexteDeLaFrappe, tireur: Combatant, cible: Com
 export function frappeEsperee(input: EnemyTurnInput, action: EnemyAction, depuis?: Pt, gratuite?: true): number {
   if (action.kind !== 'melee' && action.kind !== 'tir') return 0;
   const cat = input.catalogue ?? catalogueDuProcessus();
-  const attaquant = depuis ? { ...input.enemy, pos: positionPosee(input.scene, depuis, cat, input.enemy.altitude) } : input.enemy;
+  const attaquant = depuis ? poseEn(input.scene, input.enemy, depuis, cat, input.enemy.altitude) : input.enemy;
   const cible = [...adversairesDe(input), ...(input.meleeDeStructure?.cibles ?? input.structures ?? [])].find((c) => c.id === action.targetId);
   const type = action.kind === 'tir' ? 'distance' : 'melee';
   const arme = attaquant.weapons.find((w) => (action.weaponUid ? w.uid === action.weaponUid : w.type === type)) ?? (type === 'melee' ? attaquant.weapons[0] : undefined);
   if (!cible?.pos || !attaquant.pos || !arme) return 0;
   const ctx = { combattants: combattantsDeLaDecision(input), scene: input.scene, resolveTrapping: input.resolveTrapping ?? findTrappingById, environ: input.environDuCoup };
-  const tir = type === 'distance' ? { dist: distanceDesCorps(input.scene, ctx.combattants, attaquant, cible, cat) } : undefined;
+  const tir = type === 'distance' ? { dist: distanceDesCorps(input.scene, ctx.combattants, attaquant, cible, cat, input.voile) } : undefined;
   return degatsDeLaFrappe(ctx, attaquant, cible, arme, tir, cat, gratuite);
 }
 /** Le sort de `spells` que lance `a`, lu sur le même objet. */

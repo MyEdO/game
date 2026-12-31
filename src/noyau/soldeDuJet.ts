@@ -22,7 +22,7 @@ import {
   type ModulationDuJet,
 } from '../engine/tests';
 import { passiveMods } from '../engine/trauma';
-import type { Combatant, LigneDeSource } from '../engine/types';
+import type { Combatant, LigneDeSource, ReverseQuery } from '../engine/types';
 import { accueilDuGroupe } from './accueil';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { EtatDeJeu } from './etat';
@@ -104,6 +104,9 @@ export function inversionsDeLIncantation(s: PartieLue, c: Combatant, teste: Test
   }));
 }
 
+/** Ce qu'un Test joué dans la partie `s` dit à ses inversions : entre deux aventures tant qu'un intermède est ouvert. LDB 23 l.5 ; CRB 046 l.41 */
+export const requeteDeLIntermede = (s: Pick<PartieLue, 'interlude'>): Pick<ReverseQuery, 'horsAventure'> => (s.interlude ? { horsAventure: true } : {});
+
 /** Ce que la partie `s` dit du porteur `c` du jet neuf `jet` ; entre deux aventures tant qu'un intermède est ouvert ;
  *  l'aide du Chef de guerre en vue ne vaut qu'à sa réussite. LDB 10 l.1081 */
 export function partieDuPorteur(s: PartieLue, c: Combatant, jet: Pick<JetDUneFiche, 'teste' | 'cadre' | 'contexte'>): PartieDuPorteur {
@@ -114,7 +117,7 @@ export function partieDuPorteur(s: PartieLue, c: Combatant, jet: Pick<JetDUneFic
   return {
     monture: sourcesDeMonture(s.battle?.combatants, c, cat), incantationAdverse: inversionsDeLIncantation(s, c, jet.teste, cat), whenHolds: conditionsTenues(s, cadre),
     milieux: () => milieuxDuTest(s, c.id, jet.teste, cadre?.activite), monde: () => conditionCtxDe(s, porteurDuFlow(s, c.id)?.compagnie).monde, ...(chef ? { aLaReussite: [chef] } : {}),
-    requete: { ...(s.interlude ? { horsAventure: true as const } : {}), ...(activite ? { activite } : {}), ...requeteDuTesteur(s, c.id, jet.contexte) },
+    requete: { ...requeteDeLIntermede(s), ...(activite ? { activite } : {}), ...requeteDuTesteur(s, c.id, jet.contexte) },
   };
 }
 

@@ -123,12 +123,13 @@ export function differe(get: Get, set: Set, h: Combatant, d: number, onDeferTest
   };
 }
 
-/** La Contraction `c` remise à `onContagion`, ou ouverte à son instant par la porte des jets pour un membre hors du
- *  groupe (`etapesDeContagion`), comme `differe`. MyEdO/game#5803 */
-export function contracte(get: Get, set: Set, onContagion: (c: ContagionSpec) => void): (c: ContagionSpec) => void {
-  return (c) => {
-    if (estMembreHorsGroupe(get(), c.porteurId)) etapesDeContagion(get, set, [c]);
-    else onContagion(c);
+/** Les Contractions `dues` remises à `onContagion`, ou ouvertes à leur instant, ensemble, par la porte des jets pour les membres hors
+ *  du groupe (`etapesDeContagion`), comme `differe`. MyEdO/game#5803 */
+export function contracte(get: Get, set: Set, onContagion: (c: ContagionSpec) => void): (...dues: ContagionSpec[]) => void {
+  return (...dues) => {
+    const horsGroupe = dues.filter((c) => estMembreHorsGroupe(get(), c.porteurId));
+    if (horsGroupe.length) etapesDeContagion(get, set, horsGroupe);
+    for (const c of dues) if (!horsGroupe.includes(c)) onContagion(c);
   };
 }
 

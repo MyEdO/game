@@ -71,7 +71,7 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
     case 'moveMod':
       return {
         t: 'ref', category: 'characteristics', id: 'mouvement', label: t('codex.ligne.mouvement'), show: t('codex.ligne.mouvement'),
-        badge: [typeof o.mod === 'number' ? avecSigne(o.mod) : `+${humanizeFormula(o.mod, cat)}`, o.parDR ? humanizePerSL(o.parDR) : undefined, plafond(o)].filter((s): s is string => !!s).join(' · '),
+        badge: [typeof o.mod === 'number' ? avecSigne(o.mod) : `+${humanizeFormula(o.mod, cat)}`, o.parDR ? humanizePerSL(o.parDR) : undefined, plafond(o), 'sansHausse' in o && o.sansHausse ? t('codex.op.modificateurDeMouvement.sansHausse.badge') : undefined].filter((s): s is string => !!s).join(' · '),
       };
     case 'moveScale':
       if (o.subi) return textRow(o, cat);

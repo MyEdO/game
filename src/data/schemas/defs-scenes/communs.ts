@@ -23,9 +23,18 @@ export const DIALOGUES_DE_LA_SCENE = { collection: 'dialogues', catalogue: 'dial
 /** Un personnage, parmi les entités de la scène. */
 const PERSONNAGE = { champ: 'kind', vaut: 'personnage' } as const;
 /** Les personnages de la scène, que désignent le locuteur de l'effet `startDialogue`, le soigneur de l'effet
- *  `medicalAid`, un membre de rencontre et l'occupant d'une place assise ; le lanceur et la cible de l'effet `castSpell` et
- *  les servants d'un navire ou d'un poste la désignent, ou désignent un héros du groupe (`idDActeur`, #5403). */
+ *  `medicalAid`, un membre de rencontre et un acteur de la scène (`acteurDeSceneSchema`). */
 export const PERSONNAGES_DE_LA_SCENE = { collection: 'entities', catalogue: 'personnages de la scène', retient: [PERSONNAGE] } as const satisfies PorteeLocale;
+/** Un emplacement du groupe, par son RANG : la seule désignation d'un héros dans une donnée d'auteur. #5403 */
+export const emplacementDuGroupeSchema = nommerNoeud(nommerChamps(z.strictObject({ kind: z.literal('groupe'), rang: z.number().int().min(1) }), { kind: { label: "type"  }, rang: { label: "rang" } }), { label: 'un personnage du groupe, à son rang' });
+export type EmplacementDuGroupe = z.infer<typeof emplacementDuGroupeSchema>;
+/** Un acteur de la scène, que désignent une place assise, l'équipage d'une coque, les servants d'un poste, le lanceur et la
+ *  cible de l'effet `castSpell` : un emplacement du groupe ou un personnage de la scène. */
+export const acteurDeSceneSchema = z.discriminatedUnion('kind', [
+  emplacementDuGroupeSchema,
+  nommerNoeud(nommerChamps(z.strictObject({ kind: z.literal('entite'), entityId: ref(PERSONNAGES_DE_LA_SCENE) }), { kind: { label: "type"  }, entityId: { label: "entité" , texte: { regime: "technique"} } }), { label: 'un personnage de la scène' }),
+]);
+export type ActeurDeScene = z.infer<typeof acteurDeSceneSchema>;
 /** Les entités de la scène, de tout genre, que désigne l'effet `moveEntity`. */
 export const ENTITES_DE_LA_SCENE = { collection: 'entities', catalogue: 'entités de la scène' } as const satisfies PorteeLocale;
 /** Les marchands de la scène, les personnages qui portent `merchant`, que désigne l'effet `openMerchant`. */

@@ -34,7 +34,8 @@ const SILHOUETTES = {
   pistolet: ['pistolet', 'pistolet_rep', 'pistolet_griffon', 'pistolet_malepierre', 'poivriere'],
   fusil: ['arquebuse', 'arquebus_rep', 'hochland', 'arquebuse_double', 'arquebuse_meche', 'hache_arquebuse', 'haquebute', 'jezail', 'tromblon', 'tromblon_meche', 'mortier_main', 'canon_ratling'],
   rond: ['rond'],
-  grand: ['grand'],
+  targe: ['targe'],
+  grand: ['grand', 'pavois'],
 };
 const RANGEES = {
   dos: ['dos', 'charge_dos', 'bandouliere'],

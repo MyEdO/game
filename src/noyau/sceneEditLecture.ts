@@ -116,7 +116,8 @@ import { estUnAeronef } from '../engine/airNavigation';
 import { voieDePlongee } from '../engine/coque';
 import { hullNavalTraits } from '../engine/navalTraits';
 import { stationOuverte } from '../engine/shipCritical';
-import { shipOfCrew } from './monde/shipPostes';
+import { acteursOfferts, idsDesActeurs, memeActeur } from './monde/acteurDeScene';
+import type { ActeurDeScene } from '../data/schemas/defs-scenes/communs';
 import { travelModeLabels, vehicleTravel } from '../engine/travel';
 import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { auChemin, estObjet } from '../lib/objet.mjs';
@@ -179,7 +180,7 @@ import { apparencesChoisissablesDObjet, objetsAApparenceChoisie } from '../data/
 import { armesDEntite, equipementDAuteurDe } from './equipementDessine';
 import { CAP_IDENTITE_PROP, capDecorAdmis } from '../data/schemas/props.types';
 import { DIR8_ORDER, estCardinal, type Dir8 } from '../geometry/dir8';
-import { decorsEnCaseEtage, entitesEnCaseEtage } from './monde/decorIndex';
+import { entitesEnCaseEtage } from './monde/decorIndex';
 import { actionNeuve } from './monde/usable';
 import { nextEntityId } from '../lib/entityId';
 import { choixSousUneAdresse, type SourceDeLEdition } from './edition/adresseDeProse';
@@ -341,7 +342,7 @@ export function dansLaCarte(scene: Scene, p: Pt): boolean {
  *  lui-même, pas le meuble sous ses pieds. */
 export function entityAt(scene: Scene, p: Pt, z = 0, point: Pt = p, cat: Catalogue = catalogueDuProcessus()): SceneEntity | undefined {
   const mpt = sceneMetresPerTile(scene);
-  const candidates = [...new Set([...entitesEnCaseEtage(scene, p.x, p.y, z, cat), ...decorsEnCaseEtage(scene, p.x, p.y, z, cat)])];
+  const candidates = [...entitesEnCaseEtage(scene, p.x, p.y, z, cat)];
   const ecart = (e: SceneEntity) => {
     const a = e.kind === 'prop' ? ancreDuDecor(e, mpt, cat) : e.pos;
     return Math.hypot(a.x - point.x, a.y - point.y);
@@ -785,7 +786,7 @@ function champsDuPersonnage(ent: SceneEntity, cadre: CadreDuPorteur): CheminsOff
   const sorts = ent.combat?.spells?.length || (fiche && !sortsImprimes(fiche.porteurDeFiche, catalogue) && listesDeSorts(fiche, catalogue).length) ? [SORTS_CHOISIS] : [];
   const vol = ent.vehicule && (ent.altitude !== undefined || estUnAeronef(ent.vehicule.id, catalogue) || voieDePlongee(ent.vehicule.id, catalogue)) ? [['altitude']] : [];
   const coque = ent.vehicule ? [['vehicule'], ['upgrades'], ['postes'], ...vol] : [];
-  const bord = ent.station || shipOfCrew(scene.entities, ent.id) ? [['station']] : [];
+  const bord = ent.station || coqueABord(scene, ent) ? [['station']] : [];
   const tenus = Object.keys(ent.inventaire ?? {}).map((id) => ['inventaire', id]);
   const champs = [...preset, ...dialogue, ...champDeLEtablissement(ent, cadre), ...CHAMPS_DU_PERSONNAGE, ...tenus, ...sorts, ...coque, ...bord];
   if (ent.heros) return champs.filter((c) => !HORS_DU_FORMULAIRE_DU_HEROS.some((h) => memeJsonCanonique(h, c)));
@@ -1018,8 +1019,8 @@ function munitionsDeLaPiece(trappingId: string, cat: Catalogue): ChoixDuContexte
 
 /** Les choix que le contexte de la coque `ent`, dans le cadre `cadre`, pose à ses postes, sous eux au chemin `reste` : au
  *  rang qui suit le dernier, un poste neuf par engin de siège (`siegeEngines`) ; de la pièce d'un poste, chaque engin de
- *  siège ; d'un de ses servants, chaque personnage de la scène sans coque, hors des autres servants de la coque, le
- *  courant restant offert ; des clés de son coffre, les munitions de sa pièce (`munitionsDeLaPiece`) ; de sa munition choisie,
+ *  siège ; d'un de ses servants, chaque personnage de la scène sans coque et chaque emplacement du groupe, hors des autres servants de la
+ *  coque, le courant restant offert ; des clés de son coffre, les munitions de sa pièce (`munitionsDeLaPiece`) ; de sa munition choisie,
  *  posée entière ou par son identifiant, chaque munition de son coffre. MDG 57 */
 function choixDesPostes(ent: SceneEntity, reste: readonly Segment[], { scene, projet: { narratif }, catalogue }: CadreDuPorteur): readonly ChoixDuContexte[] | undefined {
   const postes = ent.postes ?? [];
@@ -1034,18 +1035,23 @@ function choixDesPostes(ent: SceneEntity, reste: readonly Segment[], { scene, pr
   if (cle === 'selectedAmmo' && (element === undefined || element === 'id')) {
     return Object.keys(poste.munitions ?? {}).map((id) => ({ valeur: element === undefined ? { id } : id, libelle: libelleDe('trappings', id, catalogue), refus: null }));
   }
-  if (cle !== 'crewIds' || typeof element !== 'number') return undefined;
-  const servants = postes.flatMap((p) => p.crewIds ?? []);
-  const courant = poste.crewIds?.[element];
-  return scene.entities
-    .filter((e) => e.kind === 'personnage' && !e.vehicule && (e.id === courant || !servants.includes(e.id)))
-    .map((e) => ({ valeur: e.id, libelle: nomDEntite(e, presetDuNarratif(narratif), sourceDeLaGraine, catalogue) ?? t('ecran.editeur.entite.personnage'), refus: null }));
+  if (cle !== 'servants' || typeof element !== 'number') return undefined;
+  const servants = postes.flatMap((p) => p.servants ?? []);
+  const courant = poste.servants?.[element];
+  const libre = (a: ActeurDeScene) => (courant && memeActeur(a, courant)) || !servants.some((x) => memeActeur(a, x));
+  return acteursOfferts(
+    scene.entities.filter((e) => e.kind === 'personnage' && !e.vehicule), servants,
+    (e) => nomDEntite(e, presetDuNarratif(narratif), sourceDeLaGraine, catalogue) ?? t('ecran.editeur.entite.personnage'),
+  ).filter(({ acteur }) => libre(acteur)).map(({ acteur, nom }) => ({ valeur: acteur, libelle: nom, refus: null }));
 }
+
+/** La coque de `scene` dont le personnage `ent` est membre d'équipage. */
+const coqueABord = (scene: Scene, ent: SceneEntity): SceneEntity | undefined => scene.entities.find((e) => idsDesActeurs([], e.equipage).includes(ent.id));
 
 /** Les stations que le personnage `ent` peut tenir : celles qu'ouvre la coque de `cadre` dont il est membre d'équipage
  *  (`stationOuverte`), chacune posée entière ou par son identifiant (`entiere`). #7491 */
 function choixDeLaStation(ent: SceneEntity, entiere: boolean, { scene, catalogue }: CadreDuPorteur): readonly ChoixDuContexte[] {
-  const coque = shipOfCrew(scene.entities, ent.id);
+  const coque = coqueABord(scene, ent);
   const traits = hullNavalTraits({ creatureId: coque?.vehicule?.id, upgrades: coque?.upgrades }, catalogue);
   return collectionDuCatalogue('stations', catalogue)
     .filter((st) => stationOuverte(coque?.vehicule?.id, traits, st.id, catalogue))

@@ -5,11 +5,12 @@
  * le jour sur la rivière (`riverVoyageFlow.ts`). La rangée se joue par `jouerLaRangee`, sa conséquence portée par le
  * référent des voyageurs pour eux tous. EDOC 054 l.3-54 ; LDB 51 l.208-221 ; CRB 076 l.183 ; Lustria 83 l.108, l.131
  */
+import { aCoule } from './voyageEnMer/coque';
 import { degreDuCiel } from '../engine/ciel';
 import type { CodexTarget } from '../engine/ruleRefs';
 import type { CategorieDeRencontre } from '../engine/travelEncounter';
 import { compteursDeRencontreRemis } from '../engine/persistence';
-import { entreeDeDonnee, entreeDeRefus, type RecapTone } from '../engine/journal';
+import { entreeDeDonnee, entreeDeJalon, entreeDeRefus, type RecapTone } from '../engine/journal';
 import { deDeLaTableTiree, facesDuDe, type DeDeTable } from '../engine/tables';
 import { MODELES_DE_PROGRESSION, lieuDeLaRoute, modeleDe, type ModeleDeProgression } from '../engine/modeleDeProgression';
 import { TRAVEL_DEFAULTS } from '../engine/travel';
@@ -20,10 +21,10 @@ import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { t } from '../i18n';
+import { pluriel, t } from '../i18n';
 import type { TableStepDef } from './cascade';
 import { entreesDeLEmission } from './effets/journal';
-import { refusDOuvrirLeFlow } from './effets/effets';
+import { jouerLeFlowDeLaCompagnie, refusDOuvrirLeFlow } from './effets/effets';
 import { emitCombatEvent } from './combatEvents';
 import { noteEvent } from './evenementDuJour';
 import type { Jeu } from './etat';
@@ -40,19 +41,24 @@ import {
 } from './worldMap';
 import { milieuxAuSite, ouEnChemin, terrainDuSite } from './milieuxDeLaCarte';
 import { trouveDans } from '../engine/milieux';
-import { effectifDesVoyageurs, type VoyageursDuTrajet } from './compagnies';
-import { jetSurfaced } from './sieges';
-import { aCoule } from './voyageEnMer/coque';
-import { metaDesVoyageurs, trajetDEtape, voyageursDuMeta } from './voyageursDuTrajet';
-import type { Combatant } from '../engine/types';
+import { compagnieParId, effectifDesVoyageurs, type VoyageursDuTrajet } from './compagnies';
+import { jetSurfaced, tenuParUnHumain } from './sieges';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import { enPleineNature, metaDesVoyageurs, trajetDEtape, voyageursDuMeta } from './voyageursDuTrajet';
+import type { ActiveEffect, Combatant } from '../engine/types';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import { consommerLaRelance, relanceDeTable } from '../engine/activeFlags';
+import { finDEffet } from '../engine/conditions';
+import { effetAgissant } from '../engine/suspension';
+import { touchActors } from './combatOrParty';
 
 /** Une table de rencontre de voyage. */
 type TableDeRencontre = EntreeDuDataset<'effectTables'>;
 
 /** Les genres d'étape que ce module déclare (table `appliers`) : le dé du jour ou de l'Étape, le choix de la table, le tirage, le choix
- *  de la rencontre parmi celles tirées. */
-export const GENRES_D_ETAPE = ['rencontreDeVoyageDuJour', 'rencontreDeVoyageAuChoix', 'rencontreDeVoyage', 'rencontreRetenue'] as const;
-const [DU_JOUR, AU_CHOIX, RENCONTRE, RETENUE] = GENRES_D_ETAPE;
+ *  de la rencontre parmi celles tirées, ce qu'on fait d'une rencontre annoncée. */
+export const GENRES_D_ETAPE = ['rencontreDeVoyageDuJour', 'rencontreDeVoyageAuChoix', 'rencontreDeVoyage', 'rencontreRetenue', 'rencontrePrevue'] as const;
+const [DU_JOUR, AU_CHOIX, RENCONTRE, RETENUE, PREVUE] = GENRES_D_ETAPE;
 
 /** Les tables `ids`, au catalogue `cat`. */
 export const tablesNommees = (ids: readonly string[], cat: Catalogue): TableDeRencontre[] => ids.map((id) => garanti(entreeDe('effectTables', id, cat), id, 'table de rencontre'));
@@ -79,15 +85,20 @@ const AUCUNE: Tirees = { rangees: [], jets: [] };
 /** Les rangées tirées que porte le `meta` d'une étape. */
 const tireesDuMeta = (meta: CascadeStepMeta | undefined): Tirees => ({ rangees: meta?.rangees ?? [], jets: meta?.jets ?? [] });
 
+/** D'où vient un tirage hors des routes : la table du terrain (`racine`) dont une rangée y renvoie, et si une relance l'a donné (`relance`). DSLF 113 l.32 ;
+ *  DSLF 115 l.34 */
+type SuiteDuTirage = { racine?: string; relance?: true };
+const suiteDuMeta = (meta: CascadeStepMeta | undefined): SuiteDuTirage => ({ ...(meta?.racine ? { racine: meta.racine } : {}), ...(meta?.relance ? { relance: true as const } : {}) });
+
 /** Le tirage de la table `table` pour les `voyageurs`, étape du monde d'id `id`, après les rangées `tirees`, son dé, d'un
- *  d100, `inverse` ou non. Lustria 83 l.80 */
-function tirageDeLaTable(table: TableDeRencontre, voyageurs: VoyageursDuTrajet, id: string, inverse: boolean, tirees: Tirees = AUCUNE): BuiltCascadeStep | undefined {
+ *  d100, `inverse` ou non, sa `suite` au `meta`. Lustria 83 l.80 */
+function tirageDeLaTable(table: TableDeRencontre, voyageurs: VoyageursDuTrajet, id: string, inverse: boolean, tirees: Tirees = AUCUNE, suite: SuiteDuTirage = {}): BuiltCascadeStep | undefined {
   return tableStep({
     id: tirees.jets.length ? `${id}-${tirees.jets.length + 1}` : id, kind: RENCONTRE, worldOwner: true, icon: 'interface/attention', label: dataLabel(table.label),
     table: { tableId: table.id, ...(inverse && table.die && facesDuDe(deDeLaTableTiree({ die: table.die })) === 100 ? { inverse } : {}) },
     // #2097. Le tirage en attente possède l’enjeu et sa clé, même quand un choix de camp le précède.
     stake: structuredClone(garanti(table.stake, table.id, 'enjeu de la table de rencontre')),
-    meta: { tirageDeRencontre: id, ...tirees, ...(inverse ? { deInverse: true } : {}), ...metaDesVoyageurs(voyageurs) },
+    meta: { tirageDeRencontre: id, ...tirees, ...suite, ...(inverse ? { deInverse: true } : {}), ...metaDesVoyageurs(voyageurs) },
   });
 }
 
@@ -181,17 +192,15 @@ export function tableDuJourDuProfil(carte: WorldMap | null | undefined, route: M
 }
 
 /** Les rencontres hors des routes que le profil de voyage de la route `route` de la carte `carte` y tire (`enPleineNature`), prise
- *  à travers champs ou non (`contourne`), sous la règle optionnelle `voyage-en-pleine-nature` ; aucune sur une route tracée, ni où
- *  le dé de péril est éteint (`MapRoute.perilDie`). DSLF 113 */
+ *  à travers champs ou non (`contourne`) ; aucune où le dé de péril est éteint (`MapRoute.perilDie`). DSLF 113 */
 export function rencontresEnPleineNature(carte: WorldMap | null | undefined, route: MapRoute, contourne: boolean | undefined, cat: Catalogue): (NonNullable<ProfilDeVoyage['enPleineNature']> & { profil: string }) | undefined {
-  if (!regle('voyage-en-pleine-nature', cat) || !(route.horsPiste || contourne) || (route.perilDie ?? carte?.params?.perilDie) === 0) return undefined;
-  const { id, enPleineNature } = profilDeVoyageDeLaRoute(carte, route.id, cat);
-  return enPleineNature && { ...enPleineNature, profil: id };
+  const nature = (route.perilDie ?? carte?.params?.perilDie) === 0 ? undefined : enPleineNature(carte, route.id, contourne, cat);
+  return nature && { ...nature, profil: profilDeVoyageDeLaRoute(carte, route.id, cat).id };
 }
 
 /** Le dé de rencontre du jour des `voyageurs` hors des routes, sur la route `route` (`rencontresEnPleineNature`), qui fait tirer
  *  à l'adresse `id` la table du terrain où ils se tiennent alors (`tableDuTerrain`) ; aucun sur une route tracée. DSLF 113 l.5 */
-export function deEnPleineNature(get: Get, voyageurs: VoyageursDuTrajet, route: MapRoute, id: string): BuiltCascadeStep | undefined {
+function deEnPleineNature(get: Get, voyageurs: VoyageursDuTrajet, route: MapRoute, id: string): BuiltCascadeStep | undefined {
   const { worldMap, catalogue } = get();
   const rencontres = rencontresEnPleineNature(worldMap, route, trajetDEtape(get(), voyageurs)?.contourne, catalogue);
   if (!rencontres) return undefined;
@@ -203,6 +212,22 @@ export function deEnPleineNature(get: Get, voyageurs: VoyageursDuTrajet, route: 
   });
 }
 
+/** Les jours de marche des `voyageurs` ont-ils leurs rencontres (`rencontresDuJour`) : ceux du groupe, ou d'une compagnie qu'un joueur commande ou tient
+ *  (`tenuParUnHumain`) ; aucune pour celle que l'IA pilote (`Compagnie.pilotage`), valeur maison du tour. PUR. LDB 51 l.208 ; DSLF 113 l.5 ; MyEdO/game#7135 */
+export const joueSesRencontresDuJour = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet): boolean =>
+  voyageurs === 'groupe' || !compagnieParId(s, voyageurs.compagnie)?.pilotage || tenuParUnHumain(s, voyageurs.compagnie);
+
+/** L'événement dû aux `voyageurs` (`EtatDEtape.evenementDu`), à l'adresse `id`, sur la table du terrain où ils se tiennent
+ *  (`tableDuTerrain`) ; aucun où ils n'en rencontrent pas (`rencontresEnPleineNature`, `joueSesRencontresDuJour`). DSLF 118 l.48-49 */
+export function evenementDuTerrain(get: Get, voyageurs: VoyageursDuTrajet, id: string): BuiltCascadeStep[] {
+  const s = get();
+  const trajet = trajetDEtape(s, voyageurs);
+  const route = s.worldMap?.routes.find((r) => r.id === trajet?.routeId);
+  const rencontres = route && joueSesRencontresDuJour(s, voyageurs) && rencontresEnPleineNature(s.worldMap, route, trajet?.contourne, s.catalogue);
+  const etape = rencontres && etapeDeRencontre(get, voyageurs, tableDuTerrain(s, voyageurs, rencontres.tables), id);
+  return etape ? [etape] : [];
+}
+
 /** La table des `ids` que tirent les `voyageurs` là où ils se tiennent : la première du terrain de leur chemin (`terrainDuSite`),
  *  la sans-lieu où la carte n'en dessine pas. DSLF 113 l.13-57 */
 function tableDuTerrain(s: Jeu & { catalogue: Catalogue }, voyageurs: VoyageursDuTrajet, ids: readonly string[]): TableDeRencontre[] {
@@ -210,38 +235,39 @@ function tableDuTerrain(s: Jeu & { catalogue: Catalogue }, voyageurs: VoyageursD
   return tablesNommees(ids, s.catalogue).filter((table) => vautAux(table, terrain === undefined ? [] : [terrain], s.catalogue)).slice(0, 1);
 }
 
-/** Les rencontres du jour sur la route `route` : le dé du jour sur la table qu'elle nomme (`MapRoute.rencontres`), seule ; hors des routes, le seul dé de la pleine nature (`deEnPleineNature`) ; sinon les tirages de la table de son profil de voyage (`tableDuJourDuProfil`),
+/** Les rencontres du jour des `voyageurs` sur la route `route` : le dé du jour sur la table qu'elle nomme (`MapRoute.rencontres`), seule ; hors des routes, le seul dé de la pleine nature (`deEnPleineNature`) ; sinon les tirages de la table de son profil de voyage (`tableDuJourDuProfil`),
  *  sinon le dé du jour du modèle du héros référent (`perilDuJour`) ; aucune sous la règle des Étapes quand ce profil a le
  *  sien (`cadence`). LSS 37 l.7 */
-export function rencontresDuJour(get: Get, route: MapRoute, id: string): BuiltCascadeStep[] {
-  const { party, catalogue, worldMap, travelPlan } = get();
-  const referent = party.find((h) => !h.dead);
+export function rencontresDuJour(get: Get, voyageurs: VoyageursDuTrajet, route: MapRoute, id: string): BuiltCascadeStep[] {
+  const { catalogue, worldMap } = get();
+  const referent = effectifDesVoyageurs(get(), voyageurs).find((h) => !h.dead);
   if (!referent) return [];
   const { voyage } = modeleDe(referent);
-  if (route.rencontres) return deDuJour(faceDuJour(voyage, worldMap, route), tablesNommees([route.rencontres.id], catalogue), id, catalogue);
-  const enPleineNature = deEnPleineNature(get, 'groupe', route, id);
+  if (route.rencontres) return deDuJour(faceDuJour(voyage, worldMap, route), tablesNommees([route.rencontres.id], catalogue), voyageurs, id, catalogue);
+  const enPleineNature = deEnPleineNature(get, voyageurs, route, id);
   if (enPleineNature) return [enPleineNature];
   const profil = profilDeVoyageDeLaRoute(worldMap, route.id, catalogue);
   if (regle('voyage-etapes', catalogue) && profil.cadence) return [];
   if (profil.tablesDuJour) {
     const duJour = tableDuJourDuProfil(worldMap, route, catalogue);
     if (!duJour) return [];
-    const n = travelPlan && travelPlan.mode !== 'pied' && duJour.sansMarcher !== undefined ? duJour.sansMarcher : duJour.tirages;
-    return Array.from({ length: n }, (_, i) => etapeDeRencontre(get, 'groupe', [duJour.table], `${id}-${i}`)).filter((e) => e !== undefined);
+    const mode = trajetDEtape(get(), voyageurs)?.mode ?? 'pied';
+    const n = mode !== 'pied' && duJour.sansMarcher !== undefined ? duJour.sansMarcher : duJour.tirages;
+    return Array.from({ length: n }, (_, i) => etapeDeRencontre(get, voyageurs, [duJour.table], `${id}-${i}`)).filter((e) => e !== undefined);
   }
   const peril = perilDuJour(voyage, worldMap, route, catalogue);
-  return deDuJour(peril, peril?.tables ?? [], id, catalogue);
+  return deDuJour(peril, peril?.tables ?? [], voyageurs, id, catalogue);
 }
 
-/** Le dé du jour `jour`, qui fait tirer l'une des `tables` à l'adresse `id` ; aucun sans lui. LDB 51 l.208 */
-function deDuJour(jour: { de: DeDeTable; face: number } | undefined, tables: readonly TableDeRencontre[], id: string, catalogue: Catalogue): BuiltCascadeStep[] {
+/** Le dé du jour `jour` des `voyageurs`, qui fait tirer l'une des `tables` à l'adresse `id` ; aucun sans lui. LDB 51 l.208 */
+function deDuJour(jour: { de: DeDeTable; face: number } | undefined, tables: readonly TableDeRencontre[], voyageurs: VoyageursDuTrajet, id: string, catalogue: Catalogue): BuiltCascadeStep[] {
   if (!jour) return [];
   const { de, face } = jour;
   const etape = tableStep({
     id, kind: DU_JOUR, worldOwner: true, icon: 'interface/attention', label: t('step.rencontreDuJour'),
     table: { tableId: tableDuDeDuJour(de, face) },
     stake: stakeRef('voyage', ENJEU_DU_JOUR, { values: { seuil: face } }, catalogue),
-    meta: { enjeu: ENJEU_DU_JOUR, survenue: SURVENUE, tablesDuJour: tables.map((table) => table.id), tirageDeRencontre: `${id}-table` },
+    meta: { enjeu: ENJEU_DU_JOUR, survenue: SURVENUE, tablesDuJour: tables.map((table) => table.id), tirageDeRencontre: `${id}-table`, ...metaDesVoyageurs(voyageurs) },
   });
   return etape ? [etape] : [];
 }
@@ -321,6 +347,70 @@ function jouerLaRencontre(get: Get, set: Set, table: TableDeRencontre, id: strin
   return { applique: [...(refus === null ? [] : [entreeDeRefus(refus)]), ...jouerLaRangee(get, set, jouee, heros, { referent })] };
 }
 
+/** La rencontre tirée sur la `table`, sa rangée d'id `id` au jet `jet`, pour les `voyageurs`, à l'`adresse` de son tirage, la `suite` d'où il vient. */
+interface RencontreTiree extends SuiteDuTirage { table: TableDeRencontre; id: string; jet: JetDeRencontre; voyageurs: VoyageursDuTrajet; adresse: string }
+
+/** La table des `ids` où renvoie la rangée `rangee`, dont le seul effet est de la tirer ; `undefined` d'une rencontre. PUR. DSLF 113 l.32, l.42, l.52 */
+function tableDuRenvoi({ ops, consequence: c }: TableDeRencontre['entries'][number], ids: readonly string[], cat: Catalogue): TableDeRencontre | undefined {
+  const [op, ...reste] = ops.length === 0 && c?.kind === 'effet' && c.effet.type === 'ops' ? c.effet.ops : [];
+  return op?.op === 'tirageCommun' && !reste.length && op.table && ids.includes(op.table.id) ? tablesNommees([op.table.id], cat)[0] : undefined;
+}
+
+/** Les relances que gardent les `voyageurs` pour un tirage sur la table `table` (`relanceDeTable`), chacune et son porteur. DSLF 115 l.32-34 */
+const relancesDuTirage = (s: Jeu, voyageurs: VoyageursDuTrajet, table: string): { porteur: Combatant; effet: ActiveEffect }[] =>
+  effectifDesVoyageurs(s, voyageurs).flatMap((porteur) => { const effet = porteur.dead ? undefined : relanceDeTable(porteur, table); return effet ? [{ porteur, effet }] : []; });
+
+/** Ce que le profil joue hors des routes aux `voyageurs` en trajet (`enPleineNature`) ; `undefined` ailleurs. */
+function natureDuTrajet(s: Jeu & { catalogue: Catalogue }, voyageurs: VoyageursDuTrajet): ProfilDeVoyage['enPleineNature'] {
+  const trajet = trajetDEtape(s, voyageurs);
+  return trajet && enPleineNature(s.worldMap, trajet.routeId, trajet.contourne, s.catalogue);
+}
+
+/** Joue sur les `voyageurs` les `ops` de la rencontre de libellé `label`, sous leur référent. */
+const jouerSurLesVoyageurs = (get: Get, set: Set, voyageurs: VoyageursDuTrajet, ops: GameOp[], label: string): Applique =>
+  jouerLeFlowDeLaCompagnie(get, set, referentDesVoyageurs(get(), voyageurs), { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops } }, label).applique;
+
+/** Ce que devient la rencontre `r` tirée : hors des routes, le tirage de la table où elle renvoie (`tableDuRenvoi`) ; défavorable
+ *  (`defavorable`), son annonce à qui en est prévenu (`eclaireur`, que cette rencontre consomme) et peut l'éviter, ou garde une
+ *  relance ; sinon elle se joue, dite inévitable à qui en est prévenu. Le second tirage d'une relance tient. DSLF 115 l.34 ; DSLF 118 l.61 */
+function recevoirLaRencontre(get: Get, set: Set, r: RencontreTiree): { applique?: Applique; insert?: BuiltCascadeStep[] } | undefined {
+  const { table, id, jet, voyageurs, adresse, relance } = r;
+  const { catalogue: cat } = get();
+  const jouer = () => jouerLaRencontre(get, set, table, id, jet, voyageurs);
+  const nature = natureDuTrajet(get(), voyageurs);
+  const rangee = table.entries.find((e) => e.id === id);
+  if (!nature || !rangee) return jouer();
+  const label = garanti(rangee.label, id, 'libellé de rangée');
+  const racine = r.racine ?? table.id;
+  const renvoi = tableDuRenvoi(rangee, nature.tables, cat);
+  if (renvoi) {
+    const suite = tirageDeLaTable(renvoi, voyageurs, `${adresse}-renvoi`, false, AUCUNE, { racine, ...(relance ? { relance } : {}) });
+    return { applique: [entreeDeDonnee({ category: 'effectTableRows', id }, { nature: 'rangeeCommune', jet: jet.naturel, libelle: dataLabel(label) })], insert: suite ? [suite] : [] };
+  }
+  const { eclaireur } = nature;
+  const prevenus = rangee.defavorable && eclaireur && effectifDesVoyageurs(get(), voyageurs).some((h) => !h.dead && effetAgissant(h, eclaireur.effet));
+  const evitable = prevenus && !relance && rangee.defavorable === 'evitable';
+  const applique = prevenus ? [
+    ...jouerSurLesVoyageurs(get, set, voyageurs, [{ op: 'leverLEffetDurable', effet: eclaireur.effet }], label),
+    ...(evitable ? [] : [entreeDeJalon({ flux: 'voyage', moment: 'rencontreInevitable', rencontre: { id, nom: dataLabel(label) } })]),
+  ] : [];
+  const relances = !rangee.defavorable || relance ? 0 : relancesDuTirage(get(), voyageurs, racine).reduce((n, { effet }) => n + (effet.regimeDeRelance?.restantes ?? 1), 0);
+  const options = [
+    ...(evitable ? [{ key: 'eviter', label: t('step.rencontrePrevue.eviter', { n: eclaireur.detour, s: pluriel(eclaireur.detour) }) }] : []),
+    ...(relances > 0 ? [{ key: 'relancer', label: relances > 1 ? t('step.rencontrePrevue.relancer', { n: relances }) : t('step.rencontrePrevue.derniereRelance') }] : []),
+  ];
+  const referent = options.length ? referentDesVoyageurs(get(), voyageurs) : undefined;
+  const annonce = referent && choiceStep({
+    id: `${adresse}-annonce`, kind: PREVUE, actorId: referent.id, icon: 'interface/attention', label: t('step.rencontrePrevue', { rencontre: label }),
+    options: [{ key: AFFRONTER, label: t('step.rencontrePrevue.affronter') }, ...options], defaultChoice: AFFRONTER, stakeRule: { category: 'effectTableRows', id },
+    meta: { table: table.id, rangees: [id], jets: [jet], racine, tirageDeRencontre: adresse, ...metaDesVoyageurs(voyageurs) },
+  });
+  if (annonce) return { applique, insert: [annonce] };
+  return { applique: [...applique, ...jouer()?.applique ?? []] };
+}
+/** L'option d'une rencontre annoncée qui la joue. */
+const AFFRONTER = 'affronter';
+
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
@@ -355,17 +445,18 @@ export const TABLES = {
       const temps = trajetDEtape(get(), voyageurs)?.stage?.weather;
       const aTirer = temps === undefined ? 1 : degreDuCiel('temps', temps, get().catalogue).rencontresTirees ?? 1;
       const id = garanti(step.meta?.tirageDeRencontre, step.id, 'tirage de la rencontre');
+      const suite = suiteDuMeta(step.meta);
       if (tirees.jets.length < aTirer) {
-        const suite = tirageDeLaTable(table, voyageurs, id, step.meta?.deInverse === true, tirees);
-        return { insert: suite ? [suite] : [] };
+        const encore = tirageDeLaTable(table, voyageurs, id, step.meta?.deInverse === true, tirees, suite);
+        return { insert: encore ? [encore] : [] };
       }
       const distinctes = [...new Set(tirees.rangees)];
-      if (distinctes.length === 1) return jouerLaRencontre(get, set, table, tiree.id, tirees.jets[0], voyageurs);
+      if (distinctes.length === 1) return recevoirLaRencontre(get, set, { table, id: tiree.id, jet: tirees.jets[0], voyageurs, adresse: id, ...suite });
       const referent = garanti(referentDesVoyageurs(get(), voyageurs), id, 'héros référent des voyageurs');
       const choix = choiceStep({
         id: `${id}-retenue`, kind: RETENUE, actorId: referent.id, icon: 'interface/attention', label: t('step.rencontreRetenue'),
         options: table.entries.flatMap((e) => (e.id && distinctes.includes(e.id) ? [{ key: e.id, label: dataLabel(garanti(e.label, e.id, 'libellé de rangée')) }] : [])),
-        defaultChoice: distinctes[0], meta: { table: table.id, ...tirees, ...metaDesVoyageurs(voyageurs) },
+        defaultChoice: distinctes[0], meta: { table: table.id, ...tirees, ...suite, tirageDeRencontre: id, ...metaDesVoyageurs(voyageurs) },
       });
       return { insert: choix ? [choix] : [] };
     },
@@ -374,7 +465,25 @@ export const TABLES = {
       if (!step.chosen) return;
       const table = garanti(entreeDe('effectTables', step.meta?.table, get().catalogue), step.id, 'table de rencontre');
       const { rangees, jets } = tireesDuMeta(step.meta);
-      return jouerLaRencontre(get, set, table, step.chosen, jets[rangees.indexOf(step.chosen)], voyageursDuMeta(step.meta));
+      return recevoirLaRencontre(get, set, { table, id: step.chosen, jet: jets[rangees.indexOf(step.chosen)], voyageurs: voyageursDuMeta(step.meta), adresse: String(step.meta?.tirageDeRencontre), ...suiteDuMeta(step.meta) });
+    },
+    /** DSLF 115 l.34 ; DSLF 118 l.61 */
+    [PREVUE]: (get, set, step) => {
+      if (!step.chosen) return;
+      const { catalogue: cat } = get();
+      const voyageurs = voyageursDuMeta(step.meta);
+      const [table, racine] = [step.meta?.table, step.meta?.racine].map((id) => garanti(entreeDe('effectTables', String(id), cat), step.id, 'table de rencontre'));
+      const { rangees: [id], jets: [jet] } = tireesDuMeta(step.meta);
+      if (step.chosen === AFFRONTER) return jouerLaRencontre(get, set, table, id, jet, voyageurs);
+      if (step.chosen === 'eviter') {
+        const { detour } = garanti(natureDuTrajet(get(), voyageurs)?.eclaireur, step.id, 'détour de l’éclaireur');
+        return { applique: jouerSurLesVoyageurs(get, set, voyageurs, [{ op: 'etapes', n: detour }], garanti(table.entries.find((e) => e.id === id)?.label, id, 'libellé de rangée')) };
+      }
+      const { porteur, effet } = garanti(relancesDuTirage(get(), voyageurs, racine.id)[0], step.id, 'relance du tirage');
+      const applique = consommerLaRelance(porteur, effet) ? [finDEffet(porteur, effet)] : [];
+      set(touchActors(get(), [porteur.id]));
+      const suite = tirageDeLaTable(racine, voyageurs, `${String(step.meta?.tirageDeRencontre)}-relance`, false, AUCUNE, { relance: true });
+      return { applique, insert: suite ? [suite] : [] };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   famillesTirables: [tablesDuDeDuJour, tablesDesCadences],

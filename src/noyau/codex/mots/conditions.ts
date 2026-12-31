@@ -2,7 +2,7 @@
 import { type Echelle, estContinue, sceneMetresPerTile } from '../../../geometry/grid';
 import type { PlayerText } from '../../../i18n/playerText';
 import { pluriel, t } from '../../../i18n';
-import { type Catalogue, collectionDuCatalogue, entreeDe } from '../../../data/schemas/catalogue/catalogue';
+import { type Catalogue, collectionDuCatalogue, entreeDe, libelleDe } from '../../../data/schemas/catalogue/catalogue';
 import { garanti } from '../../../lib/garanti';
 import { groupesLabel, refLabel } from '../../../data/schemas/catalogue/libelles';
 import {
@@ -38,10 +38,17 @@ import { seuilDuPalier } from '../../../engine/tests';
 import { getTestPolicy } from '../../../engine/testPolicy';
 import { assertNever, humanizeFormula, nombreEtParDR, plural } from './nombres';
 import { libelleDeValeur } from '../../../data/schemas/grammaire/meta';
-import { attackKindSchema, campSchema, environnementDeSceneSchema, natureSchema, ouvrageSchema } from '../../../data/schemas/grammaire/valeurs/enums';
+import {
+  attackKindSchema,
+  campSchema,
+  environnementDeSceneSchema,
+  natureSchema,
+  ouvrageSchema,
+  factureSchema,
+} from '../../../data/schemas/grammaire/valeurs/enums';
 import { armeAdverseSchema, marqueurDeGroupeSchema } from '../../../data/schemas/grammaire/valeurs/armure';
 import { libelleDElan } from '../../../engine/elan';
-import { stageOutcomeSchema } from '../../../data/schemas/grammaire/mecanique/valeursDOp';
+import { natureDObjetSchema, stageOutcomeSchema } from '../../../data/schemas/grammaire/mecanique/valeursDOp';
 import { graviteSchema } from '../../../data/schemas/grammaire/justice';
 import { relationDuContactSchema, serviceDuContactSchema } from '../../../data/schemas/grammaire/contacts';
 import { cibleDeRef, libelleDeCible } from '../../../engine/psych/ciblage';
@@ -170,7 +177,9 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
       if (!c.objet) return t(neg ? 'codex.c.hasItem.deLaCible.non' : 'codex.c.hasItem.deLaCible');
       if (c.provenance) return t(neg ? 'codex.c.hasItem.provenance.non' : 'codex.c.hasItem.provenance', { objet: label });
       const cle = c.duTrajet ? (neg ? 'codex.c.hasItem.duTrajet.non' : 'codex.c.hasItem.duTrajet') : neg ? 'codex.c.hasItem.non' : 'codex.c.hasItem';
-      return `${t(cle, { objet: label })}${c.count && c.count > 1 ? ` (×${c.count})` : ''}`;
+      const nature = c.natureDObjet ? t('codex.c.hasItem.nature', { objet: label, nature: libelleDeValeur(natureDObjetSchema, c.natureDObjet) }) : label;
+      const objet = c.facture ? t('codex.c.hasItem.facture', { objet: nature, facture: libelleDeValeur(factureSchema, c.facture) }) : nature;
+      return `${t(cle, { objet })}${c.count && c.count > 1 ? ` (×${c.count})` : ''}`;
     }
     case 'money': {
       const montant = formatMoney({ gold: c.atLeast.gold ?? 0, silver: c.atLeast.silver ?? 0, brass: c.atLeast.brass ?? 0 });
@@ -211,11 +220,12 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     case 'cibleEnVue': return t(neg
       ? (c.hostiles ? 'codex.c.cibleEnVue.hostile.non' : 'codex.c.cibleEnVue.non')
       : (c.hostiles ? 'codex.c.cibleEnVue.hostile' : 'codex.c.cibleEnVue'));
-    case 'regarde': return c.auContact && c.vers === 'caster' ? t(neg ? 'codex.c.regarde.caster.auContact.non' : 'codex.c.regarde.caster.auContact') : t(c.who ? (neg ? `codex.c.regarde.${c.who}.${c.vers}.non` : `codex.c.regarde.${c.who}.${c.vers}`) : neg ? `codex.c.regarde.${c.vers}.non` : `codex.c.regarde.${c.vers}`) + (c.feuMaxM ? t('codex.c.regarde.feuMaxM', { n: c.feuMaxM }) : '') + (c.auContact ? t('codex.c.regarde.auContact') : '');
+    case 'regarde': return c.vers === 'decor' ? t(neg ? 'codex.c.regarde.decor.non' : 'codex.c.regarde.decor', { decors: garanti(c.decors, c.kind, 'décors').map((id) => libelleDe('props', id, cat)).join(t('codex.ou')) }) : c.auContact && c.vers === 'caster' ? t(neg ? 'codex.c.regarde.caster.auContact.non' : 'codex.c.regarde.caster.auContact') : t(c.who ? (neg ? `codex.c.regarde.${c.who}.${c.vers}.non` : `codex.c.regarde.${c.who}.${c.vers}`) : neg ? `codex.c.regarde.${c.vers}.non` : `codex.c.regarde.${c.vers}`) + (c.feuMaxM ? t('codex.c.regarde.feuMaxM', { n: c.feuMaxM }) : '') + (c.auContact ? t('codex.c.regarde.auContact') : '');
     case 'hiddenFromFoes': return t(neg ? 'codex.c.hiddenFromFoes.non' : 'codex.c.hiddenFromFoes');
     case 'eclairage': return t(neg ? 'codex.c.eclairage.non' : 'codex.c.eclairage', { qui: c.objet === undefined ? who(c.who) : t('codex.c.eclairage.objet'), est: c.est.map((e) => t(`codex.c.eclairage.${e}`)).join(t('codex.ou')) });
     case 'terrain': return t(neg ? 'codex.c.terrain.non' : 'codex.c.terrain', { qui: who(c.who), est: c.est.map((id) => refLabel('terrains', { id }, undefined, cat)).join(t('codex.ou')) });
     case 'pleinAir': return t(neg ? 'codex.c.pleinAir.non' : 'codex.c.pleinAir');
+    case 'seul': return t(neg ? 'codex.c.seul.non' : 'codex.c.seul');
     case 'calculDHumeur': return t(neg ? 'codex.c.calculDHumeur.non' : 'codex.c.calculDHumeur');
     case 'milieu': return t(neg ? 'codex.c.milieu.non' : 'codex.c.milieu', { est: c.est.map((id) => refLabel('milieux', { id }, undefined, cat)).join(t('codex.ou')) });
     case 'phenomene': return t(neg ? 'codex.c.phenomene.non' : 'codex.c.phenomene', { est: c.est.map((id) => refLabel('arcanePhenomena', { id }, undefined, cat)).join(t('codex.ou')) }) + (c.kmALaRonde === undefined ? '' : t('codex.c.phenomene.aLaRonde', { km: humanizeFormula(c.kmALaRonde, cat) }));
@@ -251,6 +261,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     case 'allieAuContact': return t(neg ? 'codex.c.allieAuContact.non' : 'codex.c.allieAuContact', { tel: humanizeCondition(c.tel, etats, false, cat, auteur) });
     case 'testDAction': return t(neg ? 'codex.c.testDAction.non' : 'codex.c.testDAction', { action: refLabel('actions', c.action, undefined, cat) });
     case 'testDActivite': {
+      if (!c.activite) return t(neg ? 'codex.c.testDActivite.jumelee.non' : 'codex.c.testDActivite.jumelee');
       const activite = refLabel('activities', c.activite, undefined, cat);
       const terrain = c.milieux ? t('codex.c.testDActivite.terrain', { milieux: ouLesLibelles('milieux', c.milieux, cat) }) : '';
       if (c.gibier === undefined) return t(neg ? 'codex.c.testDActivite.non' : 'codex.c.testDActivite', { activite, terrain });
@@ -291,7 +302,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     case 'immunitePsychologique': return t(neg ? 'codex.c.immunitePsychologique.non' : 'codex.c.immunitePsychologique', { qui: who(c.who) });
     case 'skill': {
       const sujet = sujetDuGroupe(c.who);
-      return `${t(neg ? 'codex.c.skill.non' : 'codex.c.skill', { sujet, nom: refLabel('skills', { id: c.id, spec: c.spec }, undefined, cat) })}${c.advances ? ` (≥${c.advances})` : ''}`;
+      return `${t(neg ? 'codex.c.skill.non' : 'codex.c.skill', { sujet, nom: refLabel('skills', { id: c.id, spec: c.spec }, undefined, cat) })}${c.duTrajet ? t('codex.c.skill.duTrajet') : ''}${c.advances ? ` (≥${c.advances})` : ''}`;
     }
     case 'talent': return t(neg ? 'codex.c.talent.non' : 'codex.c.talent', { sujet: sujetDuGroupe(c.who), nom: c.rang === undefined ? refLabel('talents', { id: c.id, spec: c.spec }, undefined, cat) : t('codex.c.talent.rang', { nom: refLabel('talents', { id: c.id, spec: c.spec }, undefined, cat), rang: c.rang }) });
     case 'sorts':

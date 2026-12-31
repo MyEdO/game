@@ -32,6 +32,7 @@ import { nomDe } from '../engine/nom';
 import { reparationsDeLaCoque } from '../engine/shipBuild';
 import {
   apresLaReparation, critiquesEnVigueur, defaireLeRafistolage, entreeDuCritiqueDeNavire, estRafistole, rafistoler, reparationDuCritique, seRepareAuCombat, type EssaiDeReparation,
+  heuresDeReparation,
 } from '../engine/critiquesAuRegistre';
 import { competencesDuRole } from '../engine/crewMorale';
 import { dayIndex } from '../engine/clock';
@@ -76,7 +77,8 @@ import { noteSeaLine } from './voyageEnMer/journal';
 import { fixerLesCritiquesDeLaCoque } from './voyageEnMer/coque';
 import { perdreLeTempsDuTrajet } from './voyageEnMer/jour';
 import { poursuivreApresLaReparation } from './voyageEnMer/journee';
-import { membreDuBord, membresExposes, navigationDuNavire, porteurDuPoste, estUnGrandNavire, shipboardSouls, shipCrewAssignments } from './shipCrew';
+import { navigationDuNavire, estUnGrandNavire, shipCrewAssignments } from './shipCrew';
+import { membreDuBord, membresExposes, porteurDuPoste, shipboardSouls } from './registresDuBord';
 import { reparationMaritime } from '../engine/seaNavigation';
 import { sorteDuProfil } from './worldMap';
 import { payerLesActions } from './combat/etapes';
@@ -128,7 +130,7 @@ type AuteurDeLaReparation = { membre: Combatant } | { equipage: true };
 function inscritQuiRepare(s: EtatAReparer, tests: readonly Pick<TestDeReparation, 'skill' | 'characteristic'>[]): Combatant | undefined {
   const cat = catalogueDu(s);
   const vus = new Set<string | undefined>();
-  for (const poste of membresExposes(s)) {
+  for (const { poste } of membresExposes(s)) {
     const { ref } = porteurDuPoste(poste, cat);
     if (vus.has(ref)) continue;
     vus.add(ref);
@@ -151,9 +153,6 @@ function auteurDeLaReparation(s: EtatAReparer, coque: Combatant, cle: string): A
   if (deMembre.length < essais.length || estUnGrandNavire(coque, cat)) return shipboardSouls(s).total ? { equipage: true } : { motif: 'entretienSansEquipage' };
   return garanti(refusDuReparateur(s.party, deMembre[0], cat), cle, 'refus du réparateur');
 }
-
-/** Les heures que demande la réparation du Critique `cle` : le chiffre de sa rangée. MDG 70 l.41 */
-const heuresDeReparation = (cle: string, cat: Catalogue): number => garanti(entreeDuCritiqueDeNavire(cle, cat).entree.min, cle, 'heures de la réparation');
 
 type OffreDeReparation = Exclude<GesteDeReparation, GesteDAvarie> & { test?: TestDeReparation; heures?: number; refus?: RaisonDuRefus; restants?: number; valeur?: number; prix?: Money };
 /** Une avarie à réparer, son Test, sa pièce de rechange, et qui le tente : ces `membres` du groupe, ou l'artisan, à son prix. */
@@ -501,7 +500,7 @@ export function peutAvancerLOuvrage(get: Parameters<typeof navigationDuNavire>[0
 function collectifDuBord(s: EtatAReparer, coque: Combatant): CollectifDuBord | undefined {
   if (!estLeNavireDeCampagne(coque, s.vessel)) return undefined;
   const cat = catalogueDu(s);
-  const postes = membresExposes(s);
+  const postes = membresExposes(s).map((m) => m.poste);
   const parFiche = new Map<string | undefined, PosteDuBord[]>();
   for (const poste of postes) { const { ref } = porteurDuPoste(poste, cat); parFiche.set(ref, [...(parFiche.get(ref) ?? []), poste]); }
   const [nombreux] = [...parFiche.values()].sort((a, b) => b.length - a.length);

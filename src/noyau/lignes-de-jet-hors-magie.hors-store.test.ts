@@ -163,7 +163,7 @@ describe('flux figés : la ligne posée à l’ouverture est celle que le résol
 
   it('Main ensanglantée : Exténué après l’ouverture, la ligne figée reste la cible du jet', () => {
     const banc = ouvrirLeBanc();
-    const h = heros('h', { handGates: ['main'] } as Partial<Combatant>);
+    const h = heros('h', { handGates: [{ main: 'main', tantQue: 'hemorragique' }] } as Partial<Combatant>);
     enCombat(banc, h);
     openAttackCascade(banc.getState, banc.setState, { attackerId: 'h', targetId: 'h', location: null, result: null } as never, fixtureText('Attaque'), 'action/attaquer');
     const ligne = structuredClone(etapeCourante(banc.getState));

@@ -61,7 +61,6 @@ import { effectOpDeSceneSchema, executeesDe, extendedTestSchema } from '../gramm
 import { testDeSceneSchema, PARTICIPANTS_HORS_DU_TEST } from '../grammaire/mecanique/tests';
 import { designerHerosSchema, documentSchema, poserEtatSchema, revealClueSchema } from '../grammaire/campagne';
 import {
-  idDActeur,
   idDe,
   raffinementDeCatalogue,
   recordDIds,
@@ -78,8 +77,10 @@ import { typeDePossessionSchema } from '../grammaire/reference';
 import { graviteSchema } from '../grammaire/justice';
 import { LIEUX_DU_PROJET } from '../grammaire/route';
 import {
+  acteurDeSceneSchema,
   customStatblockSchema,
   DIALOGUES_DE_LA_SCENE,
+  emplacementDuGroupeSchema,
   ENTITES_DE_LA_SCENE,
   MARCHANDS_DE_LA_SCENE,
   offreDeTaverneSchema,
@@ -93,7 +94,7 @@ import { idDeLieuSchema, idDEtablissementSchema, refDeLieuSchema } from '../gram
 import type { IdDeLieu } from '../../../lib/idDeLieu';
 import { tenantDeFactionSchema } from '../grammaire/faction';
 import { waterAppliesToSchema } from '../defs/voyage/water-exposure';
-import { participantsHorsDeLeurTest, type EffectOp, type Flow as CoreFlow } from '../../../engine/flowCore';
+import type { EffectOp, Flow as CoreFlow } from '../../../engine/flowCore';
 import type { ScheduleSpec } from '../../../engine/clock';
 import type { ActeDuCorps } from '../../../engine/healing';
 import { dataLabel } from '../dataLabel';
@@ -118,9 +119,9 @@ export const pursuitPolicySchema = nommerChamps(z.strictObject({
   /** LDB 15 l.94. */
   ecartM: z.number().optional(),
   arret: z.enum(['le-plus-lent', 'aucun']).optional(),
-  /** Des coureurs : un héros naît en partie, son id n'est à aucun catalogue. LDB 15 l.94 */
-  prioritaires: z.array(z.string()).optional(),
-}), { sacrifice: { label: "sacrifice"  }, ecartM: { label: "écart de Mouvement" }, arret: { label: "arrêt"  }, prioritaires: { label: "cibles prioritaires" , texte: { regime: "technique"} } });
+  /** LDB 15 l.94. */
+  prioritaires: z.array(emplacementDuGroupeSchema).optional(),
+}), { sacrifice: { label: "sacrifice"  }, ecartM: { label: "écart de Mouvement" }, arret: { label: "arrêt"  }, prioritaires: { label: "cibles prioritaires" } });
 /** ADE II 26-29. */
 const scenesDeBatailleSchema: z.ZodType<string[], string[]> = refs('sceneDeBataille');
 
@@ -606,10 +607,10 @@ export const learnSpellSchema = nommerChamps(z.strictObject({
 }), { type: { label: "type"  }, spell: { label: "sort" }, heroId: { label: "héros" , texte: { regime: "technique"} } });
 
 /** Incantation SCRIPTÉE (#98) : rituel scénique, piège magique, PNJ qui lance à un beat précis (dialogue,
- *  trigger, effet différé). `casterId`/`targetId` = id STABLE d'un combattant (`idDActeur`, #5403) — un combattant EN COMBAT
- *  (`Combatant.id === SceneEntity.id`) ou un héros du GROUPE hors combat (`actorIn`, noyau/combatOrParty) ;
- *  `casterId` désigne aussi, hors rencontre, un personnage de la scène à fiche, hébergé le temps de son
- *  incantation (`EtatDeJeu.pnjsHeberges`), sans bataille ouverte. `targetId` absent = le lanceur (soi/zone). `mode:'jet'`
+ *  trigger, effet différé). `caster`/`target` = un acteur de la scène (`acteurDeSceneSchema`) : un personnage EN COMBAT
+ *  (`Combatant.id === SceneEntity.id`) ou un rang du GROUPE ; `caster` désigne aussi, hors rencontre, un personnage de la
+ *  scène à fiche, hébergé le temps de son incantation (`EtatDeJeu.pnjsHeberges`), sans bataille ouverte. `target` absent =
+ *  le lanceur (soi/zone). `mode:'jet'`
  *  (défaut) route par le flux d'incantation STANDARD (`castSpell`, cadence-aware ; modale influençable
  *  si le lanceur est piloté par un humain — jamais un jet silencieux). `mode:'forcerLaReussite'` = arbitrage
  *  D'AUTEUR explicite (rituel garanti, sans jet) : le sort réussit à DR = NI et son Flow se joue par le
@@ -617,11 +618,11 @@ export const learnSpellSchema = nommerChamps(z.strictObject({
  *  jamais un défaut. */
 export const castSpellSchema = nommerChamps(z.strictObject({
   type: z.literal('castSpell'),
-  casterId: idDActeur(PERSONNAGES_DE_LA_SCENE),
+  caster: acteurDeSceneSchema,
   spell: sortSchema,
-  targetId: idDActeur(PERSONNAGES_DE_LA_SCENE).optional(),
+  target: acteurDeSceneSchema.optional(),
   mode: z.enum(['jet', 'forcerLaReussite']).optional(),
-}), { type: { label: "type"  }, casterId: { label: "lanceur" , texte: { regime: "technique"} }, spell: { label: "sort" }, targetId: { label: "cible" , texte: { regime: "technique"} }, mode: { label: "mode"  } });
+}), { type: { label: "type"  }, caster: { label: "lanceur" }, spell: { label: "sort" }, target: { label: "cible" }, mode: { label: "mode"  } });
 
 /** LDB 06 l.475-523 ; LDB 17 l.81 */
 export const sessionEndSchema = nommerChamps(z.strictObject({ type: z.literal('sessionEnd') }), { type: { label: "type"  } });
@@ -1058,9 +1059,7 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
 /** L'arbre `arbreDeFlow` (`grammaire/mecanique/fabrique.ts`) de feuille l'union `Effect`, de Test `testDeSceneSchema`
  *  et de coût de `choix` littéral (le template `$indice` n'a pas de porteur en scène) : sa sortie est
  *  `FlowDeScene`. */
-export const sceneFlowSchema = arbreDeFlow(effectSchema, conditionSchema, coutChiffreSchema, testDeSceneSchema).superRefine((flow, ctx) => {
-  for (const chemin of participantsHorsDeLeurTest(flow)) ctx.addIssue({ code: 'custom', path: [...chemin, 'effet', 'on'], message: PARTICIPANTS_HORS_DU_TEST });
-});
+export const sceneFlowSchema = arbreDeFlow(effectSchema, conditionSchema, coutChiffreSchema, testDeSceneSchema);
 
 /** Pose ou met à jour un OBJECTIF de la pile (`EtatDeJeu.objectives`, #238), porté par la compagnie du porteur du Flow
  *  (`porteurDuFlow`), par la partie pour le groupe : re-poser la même clé (porteur, `id`) met à jour sa prose (`desc`).

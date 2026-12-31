@@ -26,7 +26,7 @@ export const famille = 'entite';
 const silhouetteSchema = enumNomme({
   epee: 'Épée', dague: 'Dague', 'grande-epee': 'Grande épée', hache: 'Hache', marteau: 'Marteau', pioche: 'Pioche', massue: 'Massue', couperet: 'Couperet', fleau: 'Fléau',
   lance: 'Lance', hallebarde: 'Hallebarde', baton: 'Bâton', arc: 'Arc', arbalete: 'Arbalète', fronde: 'Fronde', fouet: 'Fouet', griffes: 'Griffes', bombe: 'Bombe', pistolet: 'Pistolet', fusil: 'Fusil',
-  rond: 'Bouclier rond', grand: 'Grand bouclier',
+  rond: 'Bouclier rond', targe: 'Targe', grand: 'Grand bouclier',
 });
 export type Silhouette = z.output<typeof silhouetteSchema>;
 

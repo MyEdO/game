@@ -2,6 +2,7 @@
  * L'Explosion qui touche le pont d'un aéronef : qui s'y tient l'esquive, à la Difficulté de son Indice, ou la subit.
  * EER 014 l.85-93 ; #7421
  */
+import { personnagesDeScene } from './monde/acteurDeScene';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { poserLEtat } from '../engine/conditions';
 import type { Combatant, Weapon } from '../engine/types';
@@ -41,7 +42,7 @@ let avertie: string[] | undefined;
 function bombarder(indice: number, jet: number, avant = () => {}, reponse?: 'persister'): number {
   const pont = { station: { id: 'pont' } };
   const entites = [
-    { id: 'ballon', kind: 'personnage', vehicule: { id: 'ballon-de-guerre' }, label: 'Ballon', pos: { x: 5, y: 5 }, facing: 'E', crewIds: ['p', 'q', 'r'] } as SceneEntity,
+    { id: 'ballon', kind: 'personnage', vehicule: { id: 'ballon-de-guerre' }, label: 'Ballon', pos: { x: 5, y: 5 }, facing: 'E', equipage: personnagesDeScene('p', 'q', 'r') } as SceneEntity,
     corps('p', 5, 5, pont), corps('r', 5, 5, pont), corps('q', 5, 7), corps('s', 7, 7),
   ];
   banc.setState({ party: [heroDuDuel()] });

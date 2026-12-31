@@ -1,3 +1,4 @@
+import { carteDeMer } from './carteDeMer.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { emptyScene } from './monde/scene';
@@ -42,21 +43,12 @@ const get = () => banc.getState();
 const set: Banc['setState'] = (e) => banc.setState(e);
 const NET0 = etatInitialDuJeu().net;
 
-const seaMap: WorldMap = {
-  id: 'm', label: 'Mer des Griffes',
-  places: [
-    { id: lieuDeTest('A'), label: 'Salzenmund', pos: { x: 0, y: 0 }, scene: { id: 'port-a' } },
-    { id: lieuDeTest('B'), label: 'Erengrad', pos: { x: 10, y: 0 }, scene: { id: 'port-b' }, port: { taille: 3, richesse: 3, production: ['bois-mer'] } },
-  ],
-  routes: [{ id: 'r1', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], voie: { id: 'maritime' }, seaHeading: 'est' }],
-};
-
 function freshSea() {
   seedBattleRng(1);
   banc.setState({
     party: tousLesHerosDeScenario(idsDeTest).slice(0, 3),
     scene: { ...emptyScene('port-a', 2, 2), label: 'Port', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
-    battle: null, worldMap: seaMap, ...avecLaPosition(banc.getState(), { lieu: lieuDeTest('A') }), travelPlan: null, travelRecap: null,
+    battle: null, worldMap: carteDeMer, ...avecLaPosition(banc.getState(), { lieu: lieuDeTest('A') }), travelPlan: null, travelRecap: null,
     pendingRest: null,
     gameTime: 8 * 60, lastUpkeepDay: 0,
     vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest() },
@@ -167,7 +159,7 @@ describe('traversée COMMANDÉE (mer) — routine auto-résolue, PV du jour, auc
   });
 
   it('le jet d’un marin embauché a sa ligne au PV, sous son rôle', () => {
-    set({ travelPlan: planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])! });
+    set({ travelPlan: planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0])! });
     const result = { roll: 40, target: 51, sl: drFixe(1), success: verdictFixe(true) };
     noterAuProcesVerbal(get, set, {
       id: 'pv-du-jour', kind: 'equipage-progression', label: fixtureText('Progression'), result,
@@ -177,7 +169,7 @@ describe('traversée COMMANDÉE (mer) — routine auto-résolue, PV du jour, auc
   });
 
   it('le rôle, la Compétence et le succès à zéro DR au PV viennent du catalogue du voyage', () => {
-    const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])!;
+    const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0])!;
     const catalogue = get().catalogue;
     const catalogues = [false, true, false].map((variante) => catalogueDeTest({
       ...livreDe(catalogue),
@@ -257,7 +249,7 @@ describe('interruptions (mer) — la route commandée NE muselle PAS les crises'
   beforeEach(freshSea);
 
   it('une Poursuite en cours force la cascade INTERACTIVE même en route COMMANDÉE (jamais auto-résolue)', () => {
-    const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0], { cadence: 'commande' })!;
+    const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0], { cadence: 'commande' })!;
     plan.sea!.crisis = { kind: 'poursuite', label: 'Nef corsaire', distance: 5, escapeAt: 100, foeM: 5, foeTest: { id: 'voile' }, foeSkill: 50 };
     set({ travelPlan: plan } as never);
     runSeaDay(get, set);

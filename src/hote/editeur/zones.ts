@@ -269,7 +269,7 @@ export interface ZonesDeLEditeur {
    * neuve sous le premier identifiant libre (`actionNeuve`), écrite champ par champ, son identifiant excepté ;
    *
    * d'un emplacement de siège, l'engin de son poste en liste, son arc, omni ou l'un des quatre, ses servants parmi les
-   * personnages de la scène et, parmi eux, le chef de pièce ; d'un emplacement ou d'une coque, son équipage exposé ;
+   * personnages de la scène et les emplacements du groupe et, parmi eux, le chef de pièce ; d'un emplacement ou d'une coque, son équipage exposé ;
    *
    * d'un personnage, son inventaire d'auteur (`inventaire`, chaque objet du projet par son id, vrai s'il est
    * porté) : chaque objet sur sa ligne `inventaire/<id>`, nommé du catalogue, « Porté » pour un objet qui se porte
@@ -325,7 +325,7 @@ export interface ZonesDeLEditeur {
    * au contexte de sa fiche (`choixDuChamp`) : un preset, chacun de ceux que le narratif déclare, par son nom (toute référence narrative
    * offre les entrées du registre qu'elle désigne, `entreesNarratives`) ; un dialogue, chacun de ceux que sa scène
    * déclare (`dialoguesDeLaScene`) ; un poste neuf ou la pièce d'un poste, chaque engin de siège (`siegeEngines`), un
-   * servant, chaque personnage de la scène sans coque hors des autres servants de la coque, une munition du coffre,
+   * servant, chaque personnage de la scène sans coque et chaque emplacement du groupe, hors des autres servants de la coque, une munition du coffre,
    * chacune que charge sa pièce (`chargeLArme`), sa munition choisie, chacune de son coffre ; le profil absent, « Ajouter » choisit un profil
    * neuf au nom du personnage (`emptyStatblock`) ou la copie de sa créature du Bestiaire (`statblockDeLaCreature`) ;
    * l'identifiant d'une option offre tous les Traits (LDB 76 l.11), les Facultatifs de la fiche puis les Traits standard
@@ -338,7 +338,7 @@ export interface ZonesDeLEditeur {
    * Chaque bouton joue `{ geste: 'entite', patch }`, `patch` portant `ref`, `facing`, `z`, `light` (`null` l'éteint),
    * `assise`, `objet` (l'intention sur un objet de l'inventaire, `{ porter }`, `{ retirer }` ou `{ ajouter }`,
    * appliquée par `inventaireApres`, `src/engine/items/rangement.ts`, l'inventaire vidé retiré), `parcours` (le parcours entier,
-   * `parcoursRetouche`, sans carrière le retirant), `crewIds` ou `couvre` (`null` : aucune) ; ou, du formulaire tiré du schéma, `{ geste: 'valeur', porteur:
+   * `parcoursRetouche`, sans carrière le retirant), `equipage` ou `couvre` (`null` : aucune) ; ou, du formulaire tiré du schéma, `{ geste: 'valeur', porteur:
    * { sorte: 'entite', id }, chemin, valeur? }` ; `{ geste: 'place', place, occupant }` (`occupant` nul libère la
    * place) ; `{ geste: 'poste', patch }`, `patch` portant `engin`, `arc` (`null` : omni) ou `servants`, le chef en
    * tête ; ou `{ geste: 'membre', patch: { rencontre, enrole?, camp?, ia? } }`, `rencontre` nulle pour une rencontre

@@ -86,7 +86,7 @@ describe('le jour d’une visite de site (Lustria 84 l.50 ; MyEdO/game#7129)', (
       groupe.actions.fouillerLeSite('h1', fouille);
       draineCascade(groupe.getState, 10, () => 2);
     }
-    expect(groupe.getState().site, 'le groupe : la voie reprise, la vague suivante').toEqual({ rangee: RUINEE, surPiste: false, closes: [], vague: 2 });
+    expect(groupe.getState().site, 'le groupe : la voie reprise, la vague suivante').toEqual({ horsCarte: { rangee: RUINEE, surPiste: false, closes: [] }, vague: 2 });
     expect(siteEnVue(groupe.getState())?.fouilles[0]?.activite).toBe(VAGUES[1].id);
 
     const compagnie = bancDeLaCompagnie(2);
@@ -97,9 +97,9 @@ describe('le jour d’une visite de site (Lustria 84 l.50 ; MyEdO/game#7129)', (
   it('une vague vaincue ne revient pas : la voie est libre à son tour, la suivante appelée après la fouille ; toutes vaincues, le site n’a plus de garde (MyEdO/game#7672)', () => {
     const [premiere, toutes] = [[VAGUES[0].id], VAGUES.map((v) => v.id)].map((vaincues) => {
       const b = bancDeLaCompagnie(2);
-      b.setState({ sitesVisites: { [RUINES]: { lieu: RUINES, rangee: RUINEE, surPiste: false, closes: [], vaincues } } } as never);
+      b.setState({ sitesVisites: { [RUINES]: { rangee: RUINEE, surPiste: false, closes: [], vaincues } } } as never);
       visiterLeSite(b.getState, b.setState as never, 'c-ia');
-      expect(b.getState().sitesVisites[RUINES]).toEqual({ lieu: RUINES, rangee: RUINEE, surPiste: false, closes: [], vaincues });
+      expect(b.getState().sitesVisites[RUINES]).toEqual({ rangee: RUINEE, surPiste: false, closes: [], vaincues });
       return difficultesDesJets(b);
     });
     expect(premiere.slice(0, 2)).toEqual([FOUILLE, VAGUES[1].difficulte]);
@@ -110,7 +110,7 @@ describe('le jour d’une visite de site (Lustria 84 l.50 ; MyEdO/game#7129)', (
     const b = ouvrirLeBanc({ etat: { party: [{ ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 }), id: 'h1' }], flags: {}, worldMap: carteAuSite({ rangee: RUINEE }) } });
     b.setState((s) => avecLaPosition(s, { lieu: RUINES }));
     b.actions.franchirLaGarde(VAGUES[0].id);
-    expect(b.getState().sitesVisites[RUINES]).toEqual({ lieu: RUINES, rangee: RUINEE, surPiste: false, closes: [], vaincues: [VAGUES[0].id] });
+    expect(b.getState().sitesVisites[RUINES]).toEqual({ rangee: RUINEE, surPiste: false, closes: [], vaincues: [VAGUES[0].id] });
     b.actions.entrerAuSite();
     expect(refusDeFouillerLeSite(b.getState(), 'h1', FOUILLES.aTestRepetable)).toBeNull();
     b.actions.fouillerLeSite('h1', FOUILLES.aTestRepetable);
@@ -137,7 +137,7 @@ describe('le jour d’une visite de site (Lustria 84 l.50 ; MyEdO/game#7129)', (
       fouilles: true,
       derniereVague: true,
       visitee: true,
-      sitesVisites: { lieu: RUINES, rangee: RUINEE, surPiste: false, closes: [] },
+      sitesVisites: { rangee: RUINEE, surPiste: false, closes: [] },
     });
   });
 
@@ -171,7 +171,7 @@ describe('le jour d’une visite de site (Lustria 84 l.50 ; MyEdO/game#7129)', (
     const demande = (rangee: string | undefined, closes: string[] = []) => {
       const b = bancDeLaCompagnie(2);
       const lieu = garanti(carteAuSite(rangee ? { rangee } : {}).places.find((p) => p.id === RUINES), RUINES, 'lieu du site');
-      return activitesDuSite({ ...b.getState(), sitesVisites: closes.length ? { [RUINES]: { lieu: RUINES, rangee: rangee!, surPiste: false, closes } } : {} }, lieu).map((d) => d.id);
+      return activitesDuSite({ ...b.getState(), sitesVisites: closes.length ? { [RUINES]: { rangee: rangee!, surPiste: false, closes } } : {} }, lieu).map((d) => d.id);
     };
     expect(demande(RUINEE)).toEqual([...VAGUES.map((v) => v.id), FOUILLES.aTestRepetable]);
     expect([demande(undefined), demande(RUINEE, [FOUILLES.aTestRepetable])]).toEqual([[], []]);
@@ -192,7 +192,7 @@ describe('le jour d’une visite de site (Lustria 84 l.50 ; MyEdO/game#7129)', (
     const b = bancDeLaCompagnie(2, VAINE);
     visiterLeSite(b.getState, b.setState as never, 'c-ia');
     const s = b.getState();
-    expect([s.compagnies[0].pilotage?.expedition?.visitee, s.sitesVisites[RUINES]]).toEqual([true, { lieu: RUINES, rangee: VAINE, surPiste: false, closes: [FOUILLE_VAINE] }]);
+    expect([s.compagnies[0].pilotage?.expedition?.visitee, s.sitesVisites[RUINES]]).toEqual([true, { rangee: VAINE, surPiste: false, closes: [FOUILLE_VAINE] }]);
   });
 
   it('la visite tient dans la semaine du tour : sous des défenses qui réussissent toujours, elle finit après autant de jours que la semaine (MyEdO/game#7129)', () => {

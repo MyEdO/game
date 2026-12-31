@@ -35,7 +35,6 @@ import {
   estRafistole,
   favorRequiredActivities,
   ficheDuPorteur,
-  ICONE_DE_LA_BETE,
   formatMoney,
   fromBrass,
   gestesDeLObjet,
@@ -1217,7 +1216,7 @@ const MOTS_DE_LA_FORME: Record<FormeDuBien, Record<'profil' | 'charge' | 'capaci
 
 /** Le dessin d'un bien de forme `forme` : celui de son modèle, sinon celui de sa forme. */
 const figureDuBien = (forme: FormeDuBien, icone: string | undefined): Icone => ({
-  type: 'icone', id: 'figure/' + forme, icone: icone ?? (forme === 'navire' || forme === 'campagne' ? 'voyage/navire-a-voile' : ICONE_DE_LA_BETE),
+  type: 'icone', id: 'figure/' + forme, icone: icone ?? (forme === 'navire' || forme === 'campagne' ? 'voyage/navire-a-voile' : 'voyage/en-selle'),
 });
 
 /** Le portrait du porteur `uid` d'une fiche en vue du groupe, aucun pour une coque. MyEdO/game#7465 */

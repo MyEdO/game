@@ -309,7 +309,7 @@ describe('forageYield : les personnes nourries par méthode, sous chaque cœur (
   } as const;
   for (const coeur of ['4e', '5e'] as const) for (const methode of ['recherche', 'chasse', 'piegeage'] as const) it(`cœur ${coeur}, ${methode} : un succès à DR négatif garde la part de la réussite, un échec ne nourrit personne`, () => {
     const cat = sousLeFourrage(coeur);
-    expect(DRS.map((sl) => forageYield({ success: true, sl }, methode, cat)), `DR ${DRS.join(', ')}`).toEqual(TABLEAU[coeur][methode]);
-    expect([-1, 3].map((sl) => forageYield({ success: false, sl }, methode, cat))).toEqual([0, 0]);
+    expect(DRS.map((sl) => forageYield({ success: true, sl }, { fourrage: methode }, cat)), `DR ${DRS.join(', ')}`).toEqual(TABLEAU[coeur][methode]);
+    expect([-1, 3].map((sl) => forageYield({ success: false, sl }, { fourrage: methode }, cat))).toEqual([0, 0]);
   });
 });

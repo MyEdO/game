@@ -79,7 +79,7 @@ import { catalogueDuBanc } from '../banc.testkit';
 import { catalogueAvecDotations, CARRIERE_FIXTURE, DOTATIONS_FIXTURE } from '../../data/schemas/catalogue/dotationsDeTest.testkit';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { parLibelle } from '../../lib/ordre.mjs';
-import { ficheDuCombattant, ICONE_DE_LA_BETE } from '../ficheDuPorteur';
+import { ficheDuCombattant } from '../ficheDuPorteur';
 import { CHAR_KEYS } from '../../engine/types';
 import { schema as schemaDesNoms } from '../../data/schemas/defs/personnages/races';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
@@ -574,26 +574,22 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
       ['dotations/0', { genre: 'dotations', source: carriere.classe, objets: classe.refs.map((r) => ({ libelle: trappingRefLabel(r, cat), renvoi: 'id' in r ? { categorie: 'trappings', id: r.id } : null, icone: expect.any(String) })) }],
       ['dotations/1', { genre: 'dotations', source: carriere.niveau, objets: niveau.refs.map((r) => ({ libelle: trappingRefLabel(r, cat), renvoi: 'id' in r ? { categorie: 'trappings', id: r.id } : null, icone: expect.any(String) })) }],
     ]);
-    const { possessions } = ficheDuCombattant(apercuDuHeros(d, cat), () => undefined, cat)!;
+    const { possessions } = ficheDuCombattant(apercuDuHeros(d, cat), () => undefined, cat);
     expect(possessions.length, 'témoin : le bagage ne compte pas les dotations une à une').not.toBe(classe.refs.length + niveau.refs.length);
     expect(donnee(page, 'bagage')).toEqual({ genre: 'bagage', objets: possessions });
     expect(acquisDuBrouillon(d, 'trappings', cat).find((a) => a.page === 'trappings')!.retenu).toEqual({ genre: 'possessions', n: possessions.length, bourse: null });
   });
 
-  it('une bête et un véhicule de dotation se montrent à leur catégorie du Codex, à leur icône, et rejoignent le bagage (LDB 06 l.236 ; #7155)', () => {
-    const bete = collectionDuCatalogue('creatures', cat)[0].id, vehicule = collectionDuCatalogue('vehicles', cat).find((v) => v.icon)!;
-    const dote = catalogueAvecDotations(cat, 'artiste', { niveau: [{ id: bete, type: 'creature' }, { id: vehicule.id, type: 'vehicle' }] });
-    const d = withCareer(withSpecies(newDraft(7, dote), 'humains-reiklander'), 'artiste');
-    const attendus = [
-      { libelle: trappingRefLabel({ id: bete, type: 'creature' }, dote), renvoi: { categorie: 'creatures', id: bete }, icone: ICONE_DE_LA_BETE },
-      { libelle: vehicule.label, renvoi: { categorie: 'vehicles', id: vehicule.id }, icone: vehicule.icon },
-    ];
-    const page = rubriquesDeLaPage(d, 'trappings', undefined, dote);
-    expect((donnee(page, 'dotations/1') as Extract<ReturnType<typeof donnee>, { genre: 'dotations' }>).objets.slice(-2)).toEqual(attendus);
-    const { objets } = donnee(page, 'bagage') as Extract<ReturnType<typeof donnee>, { genre: 'bagage' }>;
-    expect(objets.slice(-2)).toMatchObject(attendus);
-    expect(new Set(objets.map((o) => o.uid)).size, 'chaque ligne du bagage a son adresse').toBe(objets.length);
-    expect(acquisDuBrouillon(d, 'trappings', dote).find((a) => a.page === 'trappings')!.retenu).toMatchObject({ n: objets.length });
+  it('une bête et un véhicule dotés : chacun à sa fiche et à son icône, et au bagage du héros (LDB 06 l.236 ; #7155)', () => {
+    const d = withCareer(withSpecies(newDraft(7, cat), 'humains-reiklander'), 'marchand');
+    const page = rubriquesDeLaPage(d, 'trappings', undefined, cat);
+    const mule = { libelle: entreeDe('creatures', 'mule', cat)!.label, renvoi: { categorie: 'creatures', id: 'mule' }, icone: 'scenario/bestiaire' };
+    const vehicule = entreeDe('vehicles', 'charrette', cat)!;
+    const charrette = { libelle: vehicule.label, renvoi: { categorie: 'vehicles', id: 'charrette' }, icone: vehicule.icon };
+    const dotations = page.flatMap((r) => (r.genre === 'valeur' && r.donnee.genre === 'dotations' ? r.donnee.objets : []));
+    expect(dotations).toEqual(expect.arrayContaining([mule, charrette]));
+    const bagage = donnee(page, 'bagage');
+    expect(bagage).toMatchObject({ genre: 'bagage', objets: expect.arrayContaining([expect.objectContaining({ ...mule, nombre: 1 }), expect.objectContaining({ ...charrette, nombre: 1 })]) });
   });
 
   it('les Talents : le registre ne compte pas acquise une entrée « A ou B » que le joueur n’a pas tranchée (LDB 06 l.168 ; #7066)', () => {

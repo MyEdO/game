@@ -178,7 +178,7 @@ import { immuniseALaPeurDe, journaliserPsy, resolveCombatPsychRow, psychRowMeta 
 import { perdreToutLElan, applyAuContact } from './tourPilote';
 import { glisseDeLaMain, confierLaSuiteDeLEtape, ouvrirLaSerieSubie, sortirDeLaSerieSubie } from './attaque';
 import { manquerLActeHostile } from './protection';
-import { castSpell, rendreLaTouche, etapeDeDissipation, poserLIncantationRetenue } from './incantation';
+import { castSpell, rendreLaTouche, etapeDeDissipation } from './incantation';
 import { jouerLaManoeuvre, annulationDeMaladresse } from './passive';
 import { jouerLeSouffle, checkBattleOver, completeFlee, cloreLaReprise } from './finDeCombat';
 import { SUITES_DE_LA_LANGUE, jouerLaSuiteDeLaLangue, poursuivreLesFrappes, acheverLaTraction, jouerLApresToucheDeManoeuvre } from './gratuites';
@@ -211,8 +211,6 @@ import {
   corruptionDuTirage,
 } from './imparfaite';
 import { conclureLInscription } from './lancer';
-import { gonflerLeSort, retenirLAxe } from './tempeteDuSort';
-import { windsModFromRoll } from '../../engine/windsOfMagic';
 import type { CibleDeLaSerie } from './attaque';
 import { reglerLIncantation } from '../etapeDIncantation';
 import { traitsAgissants } from '../../engine/suspension';
@@ -268,15 +266,16 @@ const appliquerLIncidentEvite: CascadeApplier = (get, set, step) => {
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
-  'mouvementDeFuite', 'sauvegarde', 'absorption', 'amortiDuCoup', 'cibleDuRenvoi', 'casseDArme', 'jetDeMaladresse', 'toucheDeMaladresse', INCIDENT_EVITE_KIND, 'deDuSort', 'sortAuHasard', 'epreuveDOption', 'deviation', 'tableDIncantationImparfaite', 'ventsDuLancement', 'deDuLieuAuLancement', 'axeDeLaTempete', 'drDeLaTempete', 'maladieDeFinDeCombat',
+  'mouvementDeFuite', 'sauvegarde', 'absorption', 'amortiDuCoup', 'cibleDuRenvoi', 'casseDArme', 'jetDeMaladresse', 'toucheDeMaladresse', INCIDENT_EVITE_KIND, 'deDuSort', 'sortAuHasard', 'epreuveDOption', 'deviation', 'tableDIncantationImparfaite', 'maladieDeFinDeCombat',
   'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat', 'nombreDAttaquesSubies', 'dispersionDe',
   'nombreDeLaVolee', 'tirsDuChargeur', 'cibleDeLaVolee', 'recuperationDeMunition', 'jetDeSecondeFrappe', 'deDePiece', 'critiqueDeStructure', 'debrisDeStructure',
   'localisationDuCoup', 'localisationDuCritiqueSansTouche', 'souffleDeSort', 'localisationDeCritique', 'imparfaiteAIgnorer', 'imparfaiteARelancer', 'maladresseAAnnuler', 'dissipationAImposer', 'reductionDImparfaite', 'saisieEnLAir', 'arriveeDuDecor', 'ecartDeLEsquive', VISEE_KIND, RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, CHANSON_KIND, FOCALISATION_KIND, PERTE_DE_FOCALISATION_KIND, APPROCHE_KIND, COURSE_KIND, 'liberation', 'distraire', 'intimider', 'desarmer', 'issueDuDesarmer', 'directionDuDesarmer', 'guidageDeLImpact', 'pointDImpact', 'battement', 'protection', 'mainEnsanglantee', 'pointage', 'manoeuvre', 'auContact', 'issueDAuContact', 'suiteDeLaLangue', CORPS_A_FRAPPER_KIND, 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND, 'destinDeLaSurvivante',
 ] as const;
 /** Les genres d'étape à pli que ce module déclare (table `plis`). */
 export const PLIS = ['deviation'] as const satisfies readonly (typeof GENRES_D_ETAPE)[number][];
-/** Les genres d'étape dont le jet peut être critique que ce module déclare (table `critiques`). */
+/** Les genres d'étape que ce module déclare à la table `critiques` (le jet peut être critique) et à la table `tempsForts` (la conséquence en est un). */
 export const CRITIQUES = [FOCALISATION_KIND] as const satisfies readonly (typeof GENRES_D_ETAPE)[number][];
+export const TEMPS_FORTS = [FOCALISATION_KIND, FRENESIE_KIND] as const satisfies readonly (typeof GENRES_D_ETAPE)[number][];
 /** Les genres d'étape que ce module produit SANS applier : l'hôte ou le jet les traite (`GenreHote`). */
 export const GENRES_HOTES = ['incantation'] as const;
 
@@ -866,13 +865,13 @@ export const TABLES = {
       return { applique: desarmer(get, set, attaquant, porteur, dz.arme, 'chute', { distancePosee: dz.distance, direction: Number(step.chosen) }) };
     },
     /** Le dé `nombre` de l'op `attaquesSubies` est tombé (lancé ou POSÉ) : la série s'ouvre sur le héros de l'étape ou
-     *  le membre de l'équipage de son `meta` (`ouvrirLaSerieSubie`) et garde la suite de l'étape. Héros
+     *  le membre du bord de son `meta` (`ouvrirLaSerieSubie`) et garde la suite de l'étape. Héros
      *  introuvable = conséquence PERDUE : elle se DIT (patron `chuteDe`). */
     nombreDAttaquesSubies: (get, set, step, heros) => {
       const op = step.meta?.attaquesSubies?.[0];
       if (!op || !step.de?.result) return;
-      const poste = step.meta?.posteDuMembre;
-      const cible: CibleDeLaSerie | undefined = poste ? { poste } : heros && { heros };
+      const membre = step.meta?.membreDuBord;
+      const cible: CibleDeLaSerie | undefined = membre ? { membre } : heros && { heros };
       if (!cible) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       ouvrirLaSerieSubie(get, set, cible, op, step.de.result.total, step.meta?.apresSuite);
       return { applique: [], suite: [] };
@@ -954,26 +953,6 @@ export const TABLES = {
         ...(avant.length ? { faitsDesEtapesValidees: Object.fromEntries(avant) } : {}),
       };
     }),
-    ventsDuLancement: (get, set, step) => {
-      const { roll } = garanti(step.table?.result, step.id, 'Vents tirés');
-      poserLIncantationRetenue(get, set, step, { vents: { roll, mod: windsModFromRoll(roll, get().catalogue) } });
-      return undefined;
-    },
-    // VDM 87 l.63, l.69
-    deDuLieuAuLancement: (get, set, step) => {
-      const de = garanti(step.de?.result, step.id, 'dé du lieu').total;
-      poserLIncantationRetenue(get, set, step, { desDuLieu: { [garanti(step.meta?.phenomene, step.id, 'phénomène')]: de } });
-      return undefined;
-    },
-    // VDM 85 l.103
-    axeDeLaTempete: (get, set, step) => {
-      const de = step.de?.result?.total;
-      return de === undefined ? undefined : void retenirLAxe(get, set, de);
-    },
-    drDeLaTempete: (get, set, step) => {
-      const de = step.de?.result?.total;
-      return de === undefined ? undefined : { applique: gonflerLeSort(get, set, de) };
-    },
     /**
      * La LIGNE tirée (`result.id` via le dé posé, jamais un re-lookup local) résout le contrecoup. Une
      * ligne à RELANCE n'applique RIEN : elle INSÈRE les étapes des lancers suivants (`relance`), pilotables à leur
@@ -1158,6 +1137,7 @@ export const TABLES = {
   critiques: {
     [FOCALISATION_KIND]: (s, step, cat) => estJete(step.result) && critiqueDeLaFocalisation(s, { ...step, result: step.result }, cat).isCritical,
   } satisfies PartDeTable<'critiques', typeof CRITIQUES>,
+  tempsForts: { [FOCALISATION_KIND]: 'focalisation', [FRENESIE_KIND]: 'frenesie' } satisfies PartDeTable<'tempsForts', typeof TEMPS_FORTS>,
   annonces: {
     /** La reprise de la Fuite, puis les États Brisés qu'elle pose (`completeFlee`), joués sur une copie du fuyard. */
     mouvementDeFuite: (s, step, cat) => {

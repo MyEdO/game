@@ -4,6 +4,7 @@ import { deElide, listeEt, pluriel, t } from '../../../../i18n';
 import { refLabel, specLabel } from '../../../../data/schemas/catalogue/libelles';
 import { libelleDeValeur } from '../../../../data/schemas/grammaire/meta';
 import { contexteDeTestSchema, porteeDAssautSchema } from '../../../../data/schemas/grammaire/valeurs/enums';
+import { stateItal } from '../noms';
 import { contreLaCible, echeance, pendant, usageDit } from '../portees';
 import { deFormule, estDebit, formuleSignee, gainOuPerte, humanizeFormula, humanizePerSL, metresParDR, plural } from '../nombres';
 import { avecSigne } from '../../../../lib/avecSigne';
@@ -35,14 +36,14 @@ export const MOTS_DES_TESTS = {
     if (o.comptePour !== undefined) return t('codex.op.deCompte', { de: String(o.comptePour).padStart(2, '0'), quoi, contexte }) + pendant(o, cat);
     return t(o.illimite ? 'codex.op.jetonDInversion.illimite' : 'codex.op.jetonDInversion', { quoi, contexte }) + prix + (o.cessible ? t('codex.op.jetonDInversion.cessible') : '');
   },
-  freeReroll: (o, cat) => o.tables ? t('codex.op.relanceGratuite.tables', { noms: o.tables.map((id) => refLabel('effectTables', { id }, undefined, cat)).join(', ') }) : o.contreLui ? t('codex.op.relanceGratuite.contreLui') : (o.skills
+  freeReroll: (o, cat) => o.tables ? t(o.enVoyage ? 'codex.op.relanceGratuite.tables.enVoyage' : 'codex.op.relanceGratuite.tables', { noms: o.tables.map((id) => refLabel('effectTables', { id }, undefined, cat)).join(', ') }) + (o.count === undefined ? '' : t(typeof o.count === 'number' ? 'codex.op.relanceGratuite.nombre' : 'codex.op.relanceGratuite.quantite', { n: humanizeFormula(o.count, cat) })) : o.contreLui ? t('codex.op.relanceGratuite.contreLui') : (o.skills
     ? t(o.surEchecSeulement ? 'codex.op.relanceGratuite.surEchec.competence' : 'codex.op.relanceGratuite.competence', { noms: o.skills.map((id) => refLabel('skills', { id }, undefined, cat)).join(', ') })
     : t(o.surEchecSeulement ? 'codex.op.relanceGratuite.surEchec' : 'codex.op.relanceGratuite'))
     + (o.domains ? t('codex.op.relanceGratuite.domaines', { domaines: listeEt(o.domains.map((id) => refLabel('domains', { id }, undefined, cat))) }) : '')
     + (o.max === undefined ? '' : t('codex.op.relanceGratuite.max', { max: deFormule(o.max, cat) }))
     + (o.aPorteeDeBras ? t('codex.op.relanceGratuite.aPorteeDeBras') : '')
     + (o.psychTypes ? t('codex.op.relanceGratuite.contre', { psychologies: o.psychTypes.map((id) => refLabel('psychologies', { id }, undefined, cat)).join(', ') }) : '')
-    + (o.enVoyage ? t('codex.op.relanceGratuite.enVoyage') : '') + (o.count === undefined ? '' : t('codex.op.relanceGratuite.nombre', { n: humanizeFormula(o.count, cat) }))
+    + (o.enVoyage ? t('codex.op.relanceGratuite.enVoyage') : '') + (o.count === undefined ? '' : t(typeof o.count === 'number' ? 'codex.op.relanceGratuite.nombre' : 'codex.op.relanceGratuite.quantite', { n: humanizeFormula(o.count, cat) }))
     + (o.attaque ? t('codex.op.relanceGratuite.attaque') : '') + (o.cadence ? t(o.cadence === 'round' ? 'codex.op.relanceGratuite.round' : 'codex.op.relanceGratuite.illimite') : '')
     + (o.cout ? t('codex.op.relanceGratuite.cout', { flow: humanizeFlow(o.cout, [], cat) }) : '')
     + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : ''),
@@ -100,6 +101,6 @@ export const MOTS_DES_TESTS = {
       + (o.contre ? t('codex.op.reussiteDOffice.contre', { competences: nommees(o.contre) }) : '')
       + (o.when ? t('codex.op.modificateurDeTest.condition', { condition: humanizeCondition(o.when, [], false, cat) }) : '');
   },
-  handGate: () => t('codex.op.mainRequise'),
+  handGate: (o, cat) => t('codex.op.mainRequise', { etat: stateItal(o.tantQue.id, cat) }),
   senseLoss: (o) => t('codex.op.perd', { quoi: !o.entier && (o.sense === 'vue' || o.sense === 'ouie') ? t(`codex.sens.${o.sense}`) : libelleDeValeur(senseSchema, o.sense) }),
 } satisfies Partial<MotsDesOps>;

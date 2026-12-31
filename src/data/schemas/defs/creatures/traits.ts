@@ -145,6 +145,8 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   monturePasPressee: z.boolean().optional(),
   /** AA 68 l.23 */
   chargeDeChoc: z.boolean().optional(),
+  /** Lustria 76 l.27 */
+  avantageDeCharge: z.number().int().positive().optional(),
   /** ADE II 29 l.187 */
   structResistant: z.boolean().optional(),
   /** ADE II 29 l.191 */
@@ -235,6 +237,7 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   montureDeGuerre: { label: 'Monture de guerre', hint: 'Monture menée au combat sans Désavantage' },
   monturePasPressee: { label: 'Course fermée au cavalier', hint: 'Le Test de Chevaucher ne la fait pas courir' },
   chargeDeChoc: { label: 'Charge de choc', hint: 'Sa Charge montée renverse les créatures plus petites sur son passage' },
+  avantageDeCharge: { label: 'Avantage gagné à la Charge', hint: 'Remplace l’Avantage que vaut une course assez longue' },
   structResistant: { label: 'Structure résistante' },
   structImpenetrable: { label: 'Structure impénétrable' },
   fly: { label: 'Vol' },

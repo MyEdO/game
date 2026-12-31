@@ -211,4 +211,3 @@ export function eraseAt(scene: Scene, p: Pt, z = 0, point: Pt = p, cat: Catalogu
   const ent = entityAt(scene, p, z, point, cat);
   return ent ? removeEntity(scene, ent.id, cat) : scene;
 }
-

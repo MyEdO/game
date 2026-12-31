@@ -60,7 +60,7 @@ import { caractereDeChefSchema, constatDeJaugeSchema } from '../../../data/schem
 import { conduiteDeChefSchema } from '../../../data/schemas/grammaire/palierDeJauge';
 import { formatDiseaseTime, sujetDeContraction, TEST_RESISTANCE } from '../../../engine/disease';
 import { HEAL_SKILL } from '../../../engine/healing';
-import { attackKindSchema, symptomSeveritySchema } from '../../../data/schemas/grammaire/valeurs/enums';
+import { attackKindSchema, organeSchema, symptomSeveritySchema } from '../../../data/schemas/grammaire/valeurs/enums';
 import { dureeEnJours } from '../../../engine/clock';
 import { file as fichierMutations } from '../../../data/schemas/defs/sante/mutations';
 import { rangeesNommees } from '../../../data/schemas/catalogue/effectTables';
@@ -367,7 +367,7 @@ export const CATEGORIES_EFFETS = {
         title: titre, layout: 'list' as const,
         rows: symptoms.map((s) => ({
           // `spec` = localisation/précision imprimée de l'instance (« Gonflement (Visage et tête) », EDO 81 l.19).
-          t: 'kv', k: `${refLabelAuCatalogue('symptoms', { id: s.symptom }, undefined, cat)}${s.spec ? ` (${s.spec})` : ''}`,
+          t: 'kv', k: `${refLabelAuCatalogue('symptoms', { id: s.symptom }, undefined, cat)}${s.organe ? ` (${libelleDeValeur(organeSchema, s.organe)})` : s.spec ? ` (${s.spec})` : ''}`,
           v: [s.gravite ? libelleDeValeur(symptomSeveritySchema, s.gravite) : null, s.difficulty ? tr('codex.fiche.test2', { v: libelleDeDifficulte(s.difficulty, coeurDeLaPartie(cat)) }) : null, s.epargne ? tr('codex.fiche.epargneDe', { v: humanizeCondition(s.epargne, [], false, cat) }) : null].filter(Boolean).join(' · ') || '—',
         } as CodexRow)),
       })), ...sectionsDesFlows(fichierMaladies, m, ['dailyTest', 'aLaMort'], cat)),
@@ -380,6 +380,7 @@ export const CATEGORIES_EFFETS = {
         remedeDuSymptomeSection(s.id, cat),
         passiveSection(s.passive, undefined, cat),
         ...symptomSeveritySchema.options.map((cle) => passiveSection(s.passiveBySeverity?.[cle], tr('codex.fiche.modificateurs2', { v: libelleDeValeur(symptomSeveritySchema, cle) }), cat)),
+        ...organeSchema.options.map((cle) => passiveSection(s.passiveParOrgane?.[cle], tr('codex.fiche.modificateurs2', { v: libelleDeValeur(organeSchema, cle) }), cat)),
         s.onTick
           ? {
               title: tr('codex.fiche.cycleQuotidien'), layout: 'list',
@@ -408,6 +409,7 @@ export const CATEGORIES_EFFETS = {
     build: (bibliotheque, cat) => collectionDuCatalogue('mutations', cat).map((m) => depuisEnveloppe(m, {
       sub: valeurFR(fichierMutations, 'kind', m.kind),
       group: valeurFR(fichierMutations, 'kind', m.kind),
+      meta: facts(fact(tr('codex.fiche.localisationsTirees'), m.localisations)),
       sections: () => sections(
         passiveSection(m.passive, undefined, cat),
         ...sectionsDesFlows(fichierMutations, m, ['effects'], cat),
@@ -641,9 +643,9 @@ export const CATEGORIES_EFFETS = {
       return tableOuverte(collectionDuCatalogue('structureCriticals', cat)).map((c) => ({
         id: c.id, label: c.label, sub: bandeAuDe(de, c.min, c.max), desc: c.note,
         meta: facts(
-          c.blessures != null ? fact(tr('codex.fiche.blessures'), c.blessures) : null,
-          c.trivial ? fact(tr('codex.fiche.type'), tr('codex.fiche.trivialeT')) : null,
-          c.destroyed ? fact(tr('codex.fiche.effondrement'), tr('codex.fiche.oui')) : null,
+          c.blessures === 'triviale' ? fact(tr('codex.fiche.type'), tr('codex.fiche.trivialeT'))
+          : c.blessures === 'detruite' ? fact(tr('codex.fiche.effondrement'), tr('codex.fiche.oui'))
+          : fact(tr('codex.fiche.blessures'), c.blessures),
           c.couvertPerdu ? fact(tr('codex.fiche.couvertPerdu'), valeurFR(critiquesDeStructure.file, 'couvertPerdu', c.couvertPerdu)) : null,
           c.limiteReduite ? fact(tr('codex.fiche.limiteReduite'), tr('codex.fiche.limiteReduite.moitie')) : null,
         ),

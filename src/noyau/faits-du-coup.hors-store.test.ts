@@ -274,7 +274,7 @@ describe('Renversement au journal : les faits du vol, à la source du talent (LD
   const verse = () => g().battle!.log.map((l) => l.entree);
 
   it('l’attaquant prend les 3 Avantages de la cible : les deux faits du vol', () => {
-    poserLAttaque(hardi(RENVERSEMENT), brute({ advantage: elanFixe(3) }), TOUCHE);
+    poserLAttaque(hardi({ ...RENVERSEMENT, modeDeTouche: 'renversement' }), brute({ advantage: elanFixe(3) }), TOUCHE);
     g().jetValider('cascade');
     expect(verse().filter((e) => e.sorte === 'fait' && e.fait.genre === 'avantage')).toMatchObject([
       { fait: { cible: 'h1', valeur: 3, total: 4 }, source: DU_TALENT },

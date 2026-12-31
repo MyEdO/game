@@ -11,7 +11,8 @@ import type { CompteDesCritiques } from '../../engine/critical';
 import { isDoubleRoll } from '../../engine/tests';
 import type { AttaqueDue } from '../pendings/attaque';
 import { entreeDeFait, sourceDuLot, type FaitApplique, type FaitDAvantage } from '../../engine/faits';
-import type { CampDeLaRencontre } from '../../engine/relations';
+import { campOf, type CampDeLaRencontre } from '../../engine/relations';
+import { cibleDeMeleeOuverte } from '../../engine/engagement';
 import { blocDuCamp, blocsDe, campDesigne, campsPresents } from '../blocs';
 import type { Get } from '../flowTypes';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
@@ -132,18 +133,39 @@ export interface RenversementDuCoup { source: EffectSource; faits: FaitDAvantage
  *  quand le générateur de la phase (l'attaquant à la touche, la cible après le coup) en prend la branche de gain. */
 export interface AvantageDuCoup { faits: FaitDAvantage[]; etat: EtatDAvantage; renversement?: RenversementDuCoup; aGagne: boolean }
 
+/** Ce que `gagnant`, vainqueur du Test opposé de Corps à corps, peut prendre à `perdant` au lieu de son gain : un Avantage de la
+ *  réserve adverse (`un`), ou tous ceux du perdant, qui en tient `pris`, s'ils valent mieux que ce gain ; `null` sans rien à
+ *  prendre, ou distrait. LDB 10 l.1008 ; AA 86 l.93 ; #4785. PUR. */
+export function priseDuRenversement(gagnant: Combatant, perdant: Combatant, pris: number, reserve: AdvantagePools | null, cat: Catalogue): { source: EffectSource; un: boolean } | null {
+  if (estDistrait(gagnant)) return null;
+  const source = sourceDeLaCapacite(gagnant, reserve ? 'stealOne' : 'stealAdvantage', cat);
+  if (!source) return null;
+  if (reserve) return reserveDuCombattant(reserve, perdant) > 0 && reserveOuVerse(reserve, perdant) !== reserveOuVerse(reserve, gagnant) ? { source, un: true } : null;
+  return pris > 1 ? { source, un: false } : null;
+}
+
+/** Le Renversement que `attaquant` peut jouer sur `cible` dans l'état de `battle`. PUR. */
+export const renversementAPrendre = (battle: Parameters<typeof reserveDe>[0], attaquant: Combatant, cible: Combatant, cat: Catalogue): boolean =>
+  !!priseDuRenversement(attaquant, cible, elanDe(cible), reserveDe(battle), cat);
+
+/** Un adversaire debout, que sa mêlée atteint (`cibleDeMeleeOuverte`), offre-t-il à `attaquant` un Renversement (`renversementAPrendre`) ? PUR.
+ *  LDB 10 l.1008 ; AA 86 l.93 */
+export const aUnAdversaireARenverser = (battle: Pick<BattleState, 'combatants'> & Parameters<typeof reserveDe>[0], attaquant: Combatant, cat: Catalogue): boolean =>
+  battle.combatants.some((f) => campOf(f) !== campOf(attaquant) && !isOutOfAction(f, cat) && cibleDeMeleeOuverte(attaquant, f, battle.combatants, cat) && renversementAPrendre(battle, attaquant, f, cat));
+
 /**
  * L'AVANTAGE D'UN COUP, au jet comme à l'application ; ne tire rien. `touche` : celui de l'attaquant vainqueur, sauf
  * `differe` (Maniement de deux armes) ; `apresCoup` : celui du défenseur vainqueur, les pertes, le Porte-Bouclier.
- * Chaque mouvement lit l'état laissé par le précédent. LDB 13 l.123, l.125 ; LDB 10 ; AA 86 l.87-93 ; LDB 14 l.217 ;
+ * Chaque mouvement lit l'état laissé par le précédent. Le Renversement se joue sans Dégât : celui de l'attaquant par son mode
+ * de touche, celui du défenseur quand il ne frappe pas en retour (`frappeEnRetour`). LDB 13 l.123, l.125 ; LDB 10 ; AA 86 l.87-93 ; LDB 14 l.217 ;
  * AA 84 l.29-37 ; LDB 10 l.968 ; LDB 10 l.763-769 ; CRB 037 l.11, l.17. PUR.
  */
 export function avantageDuCoup(
   phase: 'touche' | 'apresCoup',
   res: Pick<AttackResult, 'advantageTo' | 'hit' | 'woundsLost' | 'parryWeapon' | 'opposant'>
-    & { attackerDetail?: { success: boolean }; defenderDetail?: { success: boolean } },
+    & { attackerDetail?: { success: boolean }; defenderDetail?: { success: boolean }; issue?: AttackResult['issue'] },
   arme: Weapon,
-  attaquant: Combatant, cible: Combatant, etat: EtatDAvantage, differe: boolean, cat: Catalogue,
+  attaquant: Combatant, cible: Combatant, etat: EtatDAvantage, differe: boolean, cat: Catalogue, frappeEnRetour = false,
 ): AvantageDuCoup {
   const e: EtatDAvantage = { ...etat, reserve: etat.reserve && { ...etat.reserve } };
   const faits: FaitDAvantage[] = [];
@@ -163,34 +185,18 @@ export function avantageDuCoup(
   // AA 86 l.87-93 ; LDB 10 ; #4785 (arbitrage 2026-11-23).
   const perdre = (c: Combatant, regle: RegleDElan): void => poser(variation(c, avantDe(c), elanApresPerte(avantDe(c), 'tout', regle, c, cat, (c === attaquant ? cible : attaquant).id), cat));
   const vaincre = (gagnant: Combatant, perdant: Combatant, regle: RegleDElan): void => {
-    const renverse = arme.type === 'melee' && !estDistrait(gagnant);
-    const voler = (source: EffectSource, vol: () => void): void => {
-      const debut = faits.length;
-      vol();
-      renversement = { source, faits: faits.slice(debut) };
-    };
-    const volDUn = renverse ? sourceDeLaCapacite(gagnant, 'stealOne') : undefined;
-    if (volDUn) {
-      const reserve = e.reserve;
-      if (!reserve) return poser(gainDeCamp(null, gagnant, avantDe(gagnant), 1, regle, cat));
-      const de = reserveDuCombattant(reserve, perdant);
-      const memeReserve = reserveOuVerse(reserve, perdant) === reserveOuVerse(reserve, gagnant);
-      const gagner = (): void => poser(variation(gagnant, reserveDuCombattant(reserve, gagnant), elanApresGain(reserveDuCombattant(reserve, gagnant), 1, Number.POSITIVE_INFINITY, regle, gagnant, cat), cat));
-      if (de > 0 && !memeReserve) {
-        return voler(volDUn, () => {
-          poser(variation(perdant, de, elanApresPerte(de, 1, 'opposeDeMeleePerdu', perdant, cat), cat));
-          gagner();
-        });
-      }
-      return gagner();
-    }
+    const sansDegats = gagnant === attaquant ? !!res.issue && 'genre' in res.issue && res.issue.genre === 'renversement' : !frappeEnRetour;
     const pris = avantDe(perdant);
-    const volTotal = renverse && pris > 1 ? sourceDeLaCapacite(gagnant, 'stealAdvantage') : undefined;
-    if (volTotal) {
-      return voler(volTotal, () => {
-        poser(variation(gagnant, avantDe(gagnant), elanApresGain(avantDe(gagnant), pris, plafondDElan(gagnant, cat), regle, gagnant, cat), cat));
-        if (gagnant === attaquant) perdre(perdant, 'opposeDeMeleePerdu');
-      });
+    const prise = arme.type === 'melee' && sansDegats ? priseDuRenversement(gagnant, perdant, pris, e.reserve, cat) : null;
+    if (prise) {
+      const debut = faits.length;
+      const tenu = (c: Combatant): number => (e.reserve ? reserveDuCombattant(e.reserve, c) : avantDe(c));
+      if (prise.un) poser(variation(perdant, tenu(perdant), elanApresPerte(tenu(perdant), 1, 'opposeDeMeleePerdu', perdant, cat), cat));
+      const avant = tenu(gagnant);
+      poser(variation(gagnant, avant, elanApresGain(avant, prise.un ? 1 : pris, prise.un ? Number.POSITIVE_INFINITY : plafondDElan(gagnant, cat), regle, gagnant, cat), cat));
+      if (!prise.un && gagnant === attaquant) perdre(perdant, 'opposeDeMeleePerdu');
+      renversement = { source: prise.source, faits: faits.slice(debut) };
+      return;
     }
     if (gainALOppose(gagnant, attaquant, cat)) poser(gainDeCamp(e.reserve, gagnant, avantDe(gagnant), 1, regle, cat));
   };
@@ -263,16 +269,16 @@ export function coupDApresLElan(entree: EntreeDuCoup, rate: boolean, faits: read
 
 /** L'Avantage du coup `res` au jet (`avantageDuCoup`) : la touche, puis l'après-coup tant qu'aucun dé non tiré ne le
  *  précède (`deAvantLApresCoup`) ; rien d'une mort automatique. `compte` : celui du déroulé des Blessures critiques (`faitsAuJet`).
- *  LDB 16 l.113. PUR. */
+ *  `frappeEnRetour` : la frappe passive due au défenseur. LDB 16 l.113. PUR. */
 export function avantagesAuJet(
   battle: { advantagePools?: AdvantagePools } | null | undefined, res: AttackResult, arme: Weapon,
-  attaquant: Combatant, cible: Combatant, compte: CompteDesCritiques, differe: boolean, cat: Catalogue,
+  attaquant: Combatant, cible: Combatant, compte: CompteDesCritiques, differe: boolean, cat: Catalogue, frappeEnRetour = false,
 ): FaitDAvantage[] {
   if (res.hit && res.autoKill) return [];
   const touche = avantageDuCoup('touche', res, arme, attaquant, cible, etatDAvantage(battle, attaquant, cible), differe, cat);
   if (deAvantLApresCoup(res, arme, compte)) return touche.faits;
   const woundsLost = res.hit && (compte.blessures || compte.mortSubite) ? compte.blessures : res.woundsLost;
-  return [...touche.faits, ...avantageDuCoup('apresCoup', { ...res, woundsLost }, arme, attaquant, cible, touche.etat, differe, cat).faits];
+  return [...touche.faits, ...avantageDuCoup('apresCoup', { ...res, woundsLost }, arme, attaquant, cible, touche.etat, differe, cat, frappeEnRetour).faits];
 }
 
 /**

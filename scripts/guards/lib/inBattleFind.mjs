@@ -33,6 +33,18 @@ export function scanInBattleFind(relPath, contenu) {
   return findings;
 }
 
+/** Le pool monté à la main, la file de combat sinon le groupe : `X.combatants ?? …party` (#4879). @type {RegExp} */
+export const POOL_A_LA_MAIN_RX = /\.combatants\s*\?\?\s*[\w.()!?]*\bparty\b/;
+
+/**
+ * Les lignes d'un fichier source qui montent ce pool, hors commentaires.
+ * @param {string} contenu
+ * @returns {{ line: number, detail: string }[]}
+ */
+export function scanPoolALaMain(contenu) {
+  return codeSeul(contenu).split('\n').flatMap((line, i) => (POOL_A_LA_MAIN_RX.test(line) ? [{ line: i + 1, detail: line.trim() }] : []));
+}
+
 /** Compte de sites par fichier (raccourci de `scanInBattleFind(...).length`).
  * @param {string} relPath @param {string} contenu @returns {number} */
 export function countInBattleFind(relPath, contenu) {

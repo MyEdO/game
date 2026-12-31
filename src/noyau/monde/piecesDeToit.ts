@@ -17,7 +17,7 @@ import type { Pt } from './path';
 import type { Face, GP } from './volume/types';
 import { type SceneDesToits } from './scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
-import { reculAuNoeud } from '../../geometry/contour';
+import { dansLeContourOuSonBord, reculAuNoeud } from '../../geometry/contour';
 import { pansDesNappes, resolveNappes } from './volume/toits';
 import { roofMaterial } from './volume/matieres';
 import { blocDeLaCase } from './volume/volume';
@@ -351,22 +351,10 @@ function posable(pans: readonly PanDuGroupe[], versants: readonly [PanDuGroupe, 
   const memePlan = (p: PanDuGroupe, v: PanDuGroupe) => Math.abs(p.gx - v.gx) < EPS && Math.abs(p.gy - v.gy) < EPS && Math.abs(plan(p, m) - plan(v, m)) < EPS;
   return [ta, m, tb].some((o) => [-1, 1].every((cote) => {
     const q = { x: o.x + cote * demi * n.x, y: o.y + cote * demi * n.y };
-    const sous = pans.filter((p) => dansLePan(p.poly, q));
+    const sous = pans.filter((p) => dansLeContourOuSonBord(q, p.poly, EPS));
     const haut = Math.max(...sous.map((p) => plan(p, q)));
     return sous.some((p) => plan(p, q) > haut - EPS && versants.some((v) => memePlan(p, v)));
   }));
-}
-
-/** Le point `q` est-il dans le polygone `poly` (repère des cases centrées), bord compris ? */
-function dansLePan(poly: readonly GP[], q: Pt): boolean {
-  let dedans = false;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const a = poly[i], b = poly[j];
-    if (Math.abs((b.x - a.x) * (q.y - a.y) - (b.y - a.y) * (q.x - a.x)) < EPS
-      && q.x >= Math.min(a.x, b.x) - EPS && q.x <= Math.max(a.x, b.x) + EPS && q.y >= Math.min(a.y, b.y) - EPS && q.y <= Math.max(a.y, b.y) + EPS) return true;
-    if ((a.y > q.y) !== (b.y > q.y) && q.x < ((b.x - a.x) * (q.y - a.y)) / (b.y - a.y) + a.x) dedans = !dedans;
-  }
-  return dedans;
 }
 
 /** Une face d'un pan servi est un soffite de RIVE : un soffite dont le bord intérieur suit la pente du rampant. */

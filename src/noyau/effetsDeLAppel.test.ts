@@ -66,7 +66,7 @@ const CATALOGUE = catalogueDeTest({
   ],
   'siege-engines.json': [
     {
-      id: 'canon-petit', type: 'siege-engines', label: 'Pièce de siège', categorie: 'distance', subType: { id: 'armes-de-siege' },
+      id: 'canon-petit', type: 'siege-engines', carcasse: { id: 'charrette' }, label: 'Pièce de siège', categorie: 'distance', subType: { id: 'armes-de-siege' },
       rendu: { id: 'canon' }, qualities: [], availability: 'commune', price: { gold: 0, silver: 0, brass: 0 }, source: SOURCE,
     },
   ],

@@ -28,9 +28,9 @@ export function retarderParLeDestin(c: { diseases?: Disease[] }, id: string, cat
   dz.minutesLeft += minutesDeCalendrier(echeance, 'months', mois, cat);
 }
 
-/** LDB 20 l.151 */
-function symptomPassive(symptome: EntreeDuDataset<'symptoms'>, severity: DiseaseSymptom['gravite']): OpPassive[] {
-  const out: OpPassive[] = [...(symptome.passive ?? [])];
+/** LDB 20 l.151 ; Lustria 79 l.151-156 */
+function symptomPassive(symptome: EntreeDuDataset<'symptoms'>, severity: DiseaseSymptom['gravite'], organe: DiseaseSymptom['organe']): OpPassive[] {
+  const out: OpPassive[] = [...(symptome.passive ?? []), ...((organe && symptome.passiveParOrgane?.[organe]) ?? [])];
   if (!severity) return out;
   for (const palier of symptomSeveritySchema.options) {
     for (const op of symptome.passiveBySeverity?.[palier] ?? []) {
@@ -110,7 +110,7 @@ export function diseasePassiveOps(c: PorteurDeSymptomes, cat: Catalogue = catalo
     const sd = entreeDe('symptoms', s.inst.symptom, cat);
     if (!sd) continue;
     const src = srcSymptome(s.inst.symptom);
-    for (const op of symptomPassive(sd, severiteDuSymptome(c, s))) out.push({ op, kind: 'maladie', src });
+    for (const op of symptomPassive(sd, severiteDuSymptome(c, s), s.inst.organe)) out.push({ op, kind: 'maladie', src });
     const lesion = 'maladie' in s.origine ? s.origine.maladie.localisation : undefined;
     if (sd.visiblePassive?.length && lesion && (sd.visibleLocations ?? []).includes(lesion)) {
       for (const op of sd.visiblePassive) out.push({ op, kind: 'maladie', src, visible: true });

@@ -59,14 +59,11 @@ import {
   castInfoIsPrayer,
   estUneRune,
   incantationCritique,
-  canauxOuverts,
   coutDuPasDeSurincantation,
   niSansFocalisation,
   sortInfligeDesDegats,
   margeSurLeNi,
-  auDomaineDeFocalisation,
   focalisationTestee,
-  focalisationValue,
   lancementSansTest,
   resolveMagicMissile,
   resolveCasting,
@@ -75,9 +72,7 @@ import {
   peutDissiper,
   voieDuContreSort,
   reprouve,
-  castingCharKey,
   parUnBienDeLaCible,
-  duChaos,
   formeParDefaut,
 } from '../../engine/magic';
 import type { MagieDuTest, FormeDeZdE, CastResult, CritChoice, MissileResult, SpellLike, SortNomme } from '../../engine/magic';
@@ -87,7 +82,7 @@ import { groupesPris, nombreDePrises, optionsDuLancement, optionsPrises, prisesA
 import type { GroupeDuLancement, OptionDuLancement } from '../../engine/optionsDuLancement';
 import type { ObjetVise } from '../../engine/items/usure';
 import { caseDuRegard } from '../visionState';
-import { aPorteeDe, corpsDuGeste } from '../monde/exploreNav';
+import { aPorteeDe } from '../monde/exploreNav';
 import { valeurAuDR, valeurSansTirage } from '../../engine/formule';
 import type { DrsDuCtx } from '../../engine/formule';
 import { evalCondition, cibleLue, spellOps, opsDuSortAuNavire, EMPTY_FLOW, spellEffectOps } from '../../engine/flowCore';
@@ -115,7 +110,8 @@ import { politiqueDIncantation } from '../../engine/politiqueDIncantation';
 import { frappeDe, lectureDe, refusDeLier, runesAFrapper } from '../../engine/lecture';
 import type { ParcheminPorte } from '../../engine/lecture';
 import { refusDInventaire } from '../verrousDeFiche';
-import { sortsDisponibles } from '../../engine/sortsDuPnj';
+import { sortsDisponibles, sortSansTest } from '../../engine/sortsDuPnj';
+import { refusDeLaChance } from '../reserveCommune';
 import { franchiseDuSurmenage } from '../../engine/surmenage';
 import { relancer, cibleDe, reverseRoll } from '../../engine/tests';
 import type { De, Jeteur } from '../../engine/tests';
@@ -140,7 +136,6 @@ import { minutesDuCorpsPerdu } from '../../engine/fortune';
 import { issueDeMarge } from '../../engine/issueDeTest';
 import { dispellableSpellsOn, isFromSpell, lancerDe, sortsActifs, isSpellActive } from '../../engine/dispel';
 import type { DispellableSpell } from '../../engine/dispel';
-import { TIME_COST } from '../../engine/timeCost';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
@@ -187,7 +182,7 @@ import { jouerLaRepartition } from './triggeredTest';
 import { objetsPoses } from '../monde/auras';
 import type { ObjetPose } from '../monde/auras';
 import type { CascadeApplier } from '../cascade';
-import { poserLaCourante, pushStep } from '../cascade';
+import { pushStep } from '../cascade';
 import { refuserGeste } from '../refusVisible';
 import {
   monoStep,
@@ -231,7 +226,7 @@ import {
 } from './ciblesDeSurincantation';
 import { effectiveSpellOf, choixDuLanceur, castOvercastAxes, formeDuMoteur, surincantationFermee, optionsEnTrop } from './surincantation';
 import { etapeDeProtection } from './protection';
-import { aUneActionADonner, DISSIPATION_KIND, FOCALISATION_KIND, jetNaturelDeFocalisation, sortDeLaFocalisation } from './etapes';
+import { aUneActionADonner, DISSIPATION_KIND } from './etapes';
 import { zonesDuSort, poseVoisine } from './zoneDuSort';
 import { agitApresSaPose, ancreDuLanceur, poseDirecte, aireDuSort, dureeDeLaZone, poserLesVortex, poserLImpact, ctxDuLancer } from './lancer';
 import type { ToucheAppliquee } from './lancer';
@@ -476,7 +471,7 @@ function issueDeLIncantation(s: Jeu & CatalogueDeLaPartie, pc: IncantationEnCour
  *  culte lu en DONNÉE (`GodData.sinLocks`, MDG 53 l.5), Sort sans NI chiffré (VDM 12 l.207, l.260, l.350 ; VDM 98 l.37), composant
  *  que son Domaine exige (`composant.requis`, CRB 072 l.9), sauf de qui lit le Sort sur l'objet `supportUid` et d'un PNJ, Sort ou
  *  Prière déjà actif (`refusDuSortActif`) ; et la Condition de lancement que le lanceur et le lieu suffisent à juger
- *  (`cibleLue`), sauf d'un Sort qu'il inscrit. */
+ *  (`cibleLue`), sauf d'un Sort qu'il inscrit ; et la Chance que coûte celui qu'un effet lui ouvre sans Test (`sortSansTest`, EDOC 084 l.36). */
 export function refusDIncanter(s: JeuAvecCatalogue & Parameters<typeof magieDuLieu>[0], caster: Combatant, spell: SpellData, supportUid?: string): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   const priere = castInfoIsPrayer(spell);
@@ -498,7 +493,10 @@ export function refusDIncanter(s: JeuAvecCatalogue & Parameters<typeof magieDuLi
   const suspendu = talentSuspenduDuSort(caster, spell, cat);
   if (suspendu) return { motif: 'talentSuspendu', qui: nomDe(caster), talent: { id: suspendu } };
   const sinLock = prayerSinLock(caster, spell, cat);
-  if (!priere && supportUid === undefined && estUnHeros(caster) && !composantLie(caster, spell.id) && !(caster.focus?.spell === spell.id && caster.focus.composant)
+  const sansTest = sortSansTest(caster, spell.id, supportUid, cat);
+  const sansChance = sansTest ? refusDeLaChance(s, caster, sansTest.fortune, cat) : null;
+  if (sansChance) return sansChance;
+  if (!priere && !sansTest && supportUid === undefined && estUnHeros(caster) && !composantLie(caster, spell.id) && !(caster.focus?.spell === spell.id && caster.focus.composant)
     && entreeDe('domains', domaineDuLancement(caster, spell, cat), cat)?.composant?.requis) return { motif: 'composantRequis', qui: nomDe(caster), sort: { id: spell.id } };
   if (sinLock) return { motif: 'talentRetireParLePeche', qui: nomDe(caster), talent: sinLock.famille, culte: { id: sinLock.cult }, peche: caster.sinPoints ?? 0, seuil: sinLock.threshold };
   const actif = refusDuSortActif(s, caster, spell);
@@ -523,7 +521,7 @@ function refusDuSortActif(s: JeuAvecCatalogue, caster: Combatant, spell: SpellDa
 
 /** Les objets posés à portée de main de `c` (`aPorteeDe`). DPG 34 l.441 */
 const posesAPortee = (s: Pick<Jeu, 'scene' | 'objetsAuSol'> & Partial<CatalogueDeLaPartie>, c: Combatant): ObjetPose[] =>
-  (c.pos ? objetsPoses(s.scene, s.objetsAuSol, catalogueDu(s)).filter(({ pos }) => aPorteeDe(s.scene, corpsDuGeste(c, c.pos!), { pos, z: pos.z }, catalogueDu(s))) : []);
+  (c.pos ? objetsPoses(s.scene, s.objetsAuSol, catalogueDu(s)).filter(({ pos }) => aPorteeDe(s.scene, { ...c.pos!, altitude: c.altitude }, { pos, z: pos.z }, catalogueDu(s))) : []);
 
 /** Les runes que `c` sait frapper sur les objets posés à portée de main (`runesAFrapper`). DPG 34 l.441-443 */
 export const runesAPortee = (s: Pick<Jeu, 'scene' | 'objetsAuSol'> & Partial<CatalogueDeLaPartie>, c: Combatant): (ParcheminPorte & Pick<ObjetPose, 'pos'>)[] =>
@@ -553,14 +551,17 @@ export function supportDuSort(s: JeuAvecCatalogue & Pick<Jeu, 'campaignNarratif'
  *  `null` s'il se lance. */
 export function refusDuSupport(s: JeuAvecCatalogue, lanceur: Combatant, spell: SpellData, uid: string | undefined): RaisonDuRefus | null {
   if (uid === undefined && estUneRune(spell)) return { motif: 'supportSansCeSort', qui: nomDe(lanceur), sort: { id: spell.id } };
+  if (sortSansTest(lanceur, spell.id, uid, catalogueDu(s))) return null;
   if (uid === undefined) return refusDeLireAuGrimoire(lanceur, spell, !!s.battle, catalogueDu(s));
   const lu = supportDuSort(s, lanceur, spell, uid);
   return 'refus' in lu ? lu.refus : null;
 }
 
 /** L'objet où `lanceur` lit `spell`, tel que le pose un lancement que `refusDuSupport` a admis : l'objet `uid`, ou le
- *  grimoire d'un Sort qu'il n'a pas mémorisé (LDB 47 l.21). */
+ *  grimoire d'un Sort qu'il n'a pas mémorisé (LDB 47 l.21) ; aucun à celui qu'un effet lui ouvre sans Test (`sortSansTest`). */
 export function poseDuSupport(s: JeuAvecCatalogue, lanceur: Combatant, spell: SpellData, uid: string | undefined): Pick<IncantationEnCours, 'support'> {
+  const sansTest = sortSansTest(lanceur, spell.id, uid, catalogueDu(s));
+  if (sansTest) return { support: { sansTest: true, ...sansTest } };
   if (uid === undefined) {
     const grimoire = canCastFromGrimoire(lanceur, spell, catalogueDu(s)) ? carriedGrimoire(lanceur, spell.id) : undefined;
     return grimoire ? { support: { uid: grimoire.uid, grimoire: true } } : {};
@@ -838,8 +839,8 @@ export function objetsQueViseLeSort(s: JeuAvecCatalogue, caster: Combatant, cibl
   const depuis = caseDuRegard(s, caster);
   if (!spell.cibleObjet?.sol || caster.id !== cible.id || !scene || !depuis) return surLaCible;
   const portee = porteeAvecSesOptions(caster, spell, echelleDe(scene), cat);
-  const auSol = scene.entities.filter((e) => objetsAuSol[e.id] && (portee === null ? aPorteeDe(scene, corpsDuGeste(caster, depuis), e, cat) : distanceEntre(echelleDe(scene), depuis, e.pos) <= portee));
-  const decors = !spell.cibleObjet.decor ? [] : scene.entities.filter((e) => e.kind === 'prop' && !objetsAuSol[e.id] && aPorteeDe(scene, corpsDuGeste(caster, depuis), e, cat, portee === null ? 0 : portee * sceneMetresPerTile(scene)));
+  const auSol = scene.entities.filter((e) => objetsAuSol[e.id] && (portee === null ? aPorteeDe(scene, depuis, e, cat) : distanceEntre(echelleDe(scene), depuis, e.pos) <= portee));
+  const decors = !spell.cibleObjet.decor ? [] : scene.entities.filter((e) => e.kind === 'prop' && !objetsAuSol[e.id] && aPorteeDe(scene, depuis, e, cat, portee === null ? 0 : portee * sceneMetresPerTile(scene)));
   return [...surLaCible, ...auSol.flatMap((e) => objetsDuSort(caster, porteurDuLot(caster, objetsAuSol[e.id]), spell, drs, cat).map((o): ObjetVise => ({ ...o, lieu: 'auSol' }))),
     ...decors.map((e): ObjetVise => ({ uid: e.id, label: libelleDuDecor(e, cat), lieu: 'decor' }))];
 }
@@ -943,7 +944,7 @@ function etapeDesVents(get: Get, lanceur: Combatant, pc: IncantationDue): BuiltC
     id: idDansLaSequence(get, `vents-${lanceur.id}`, 'combat'), kind: 'ventsDuLancement', actorId: lanceur.id, icon: 'magie/puissance',
     label: tr('step.ventsDuLancement'), table: { tableId: documentDesVents(catalogue).id },
     stake: combatStakeRef('vents-tourbillonnants-table', undefined, catalogue),
-    meta: { incantationRetenue: pc },
+    meta: { incantationRetenue: pc, differeLaSuite: true },
   });
 }
 
@@ -1566,49 +1567,4 @@ export function etapeDeDissipation(get: Get, lanceur: Combatant, cible: Omit<Dis
   const composer = (ids: readonly string[]) => composerLeJet(candidats, ids, (id) => porteurParId(s, id));
   const jet = composer([jeteur.id, ...aidesAdmises([jeteur.id], assistantsLibres(s, jeteur, voie(jeteur)).map((c) => c.id), composer)]);
   return 'refus' in jet ? etape : avecLaLigneDe(etape, jet);
-}
-
-/** L'étape d'un Round de Test étendu de Focalisation de `spell` par `lanceur`, vers le NI du Sort sans sa réserve
- *  (`niSansFocalisation`) : sa valeur (`focalisationValue`), son contexte (`jetNaturelDeFocalisation`), et au DR les lignes de tout
- *  jet (`lignesDuTestDeMagie`), sous le Domaine où il le lance. Le lanceur jette, que seul
- *  soutient qui l'assiste (`assiste`) et a encore son Action. `undefined` quand
- *  la porte des jets la refuse (`monoStep`). Lue par `focaliserLeSort` après le verdict `refusDeFocalisation`, et par le tour
- *  de l'IA. Le Test d'un Rituel `rituel` vise son NI, ne s'annule pas, fait passer son Round (`TIME_COST.combatRound`) et
- *  rend la main à sa boucle. LDB 46 l.131-135, l.182-192 ; LDB 10 l.19 ; ADE3 71 l.11 ; CRB 024 l.58-63 ; VDM 10 l.129-141, VDM 13 l.13 */
-export function etapeDeFocalisation(get: Get, lanceur: Combatant, sort: SpellData & Pick<SpellLike, 'canal'>, { id = idDansLaSequence(get, FOCALISATION_KIND), rituel }: { id?: string; rituel?: RituelEnCours } = {}): BuiltCascadeStep | undefined {
-  const s = get();
-  const cat = s.catalogue;
-  const spell = auDomaineDeFocalisation(lanceur, sort, cat);
-  const skill = garanti(focalisationTestee(lanceur, spell, cat), lanceur.id, 'Compétence Focalisation du lanceur');
-  const { sea, env, mods, sources } = jetNaturelDeFocalisation(s, lanceur, spell, cat, true, rituel);
-  const ni = garanti(niSansFocalisation(spell, lanceur, env, cat, rituel?.niMods), spell.id, 'NI du Sort focalisé');
-  const ctx = { spell, sea, env };
-  const contrecoups = castPenaltyLine(lanceur, 'focalisation', undefined, cat, skill.spec);
-  return monoStep({
-    id, kind: FOCALISATION_KIND, label: dataLabel(spell.label), difficulty: 'intermediaire',
-    test: [{ test: { skill, characteristic: castingCharKey(lanceur, { skill }, cat) }, valeur: focalisationValue(lanceur, skill, cat) }],
-    groupe: {
-      membres: [lanceur], impose: lanceur, dansLaValeur: () => (contrecoups ? [contrecoups] : []),
-      soutiens: (jeteur, sujet) => assistantsLibres(s, jeteur, sujet),
-    },
-    ligne: { ...(sources.length ? { sources: () => sources } : {}), surLaCible: mods, surLeDR: () => lignesDuTestDeMagie(lanceur, 'focalisation', 'toujours', ctx, cat) },
-    stake: stakeRef('flux', 'focalisation-test', { values: { ni } }, cat),
-    domaine: domaineDuLancement(lanceur, spell, cat), ...duChaos(spell, cat),
-    extendedDrTarget: ni,
-    meta: { sort: spell.id, ...domaineDe(spell), ...(sort.canal ? { canal: sort.canal } : {}), source: entiteDAction('focalisation'), ...(rituel ? { apresSuite: [{ verbe: 'avancerHorloge', minutes: TIME_COST.combatRound }, { verbe: 'poursuivreLeRituel', rituel, etape: 'tour' }] } : {}) },
-    ...(rituel ? {} : { annulable: {} }),
-  }, cat);
-}
-
-/** Le Domaine de l'étape courante de Focalisation devient `domaine`, ou son Vent, si `domaine` est un canal ouvert au Sort
- *  (`canauxOuverts`) : l'étape se refait avec lui, à son id. HEPG 35 l.29 ; EDOC 104 l.25 */
-export function poserLeDomaineDeFocalisation(get: Get, set: SetFn, domaine: string): void {
-  const pc = get().pendingCascade;
-  const etape = pc?.participants[pc.cursor];
-  const lanceur = etape?.kind === FOCALISATION_KIND ? actorIn(get(), etape.actorId ?? '') : undefined;
-  if (!pc || !etape || !lanceur) return;
-  const { canal: _canal, ...meta } = etape.meta ?? {};
-  const choix = canauxOuverts(lanceur, { id: garanti(meta.sort, etape.id, 'Sort focalisé') }).includes(domaine) ? { canal: domaine } : { domaine };
-  const refaite = etapeDeFocalisation(get, lanceur, sortDeLaFocalisation({ meta: { ...meta, ...choix } }, get().catalogue), { id: etape.id });
-  if (refaite) poserLaCourante(get, set, refaite);
 }

@@ -15,7 +15,7 @@ import type { IssueDeTest } from '../../engine/issueDeTest';
 import type { CiblesAcquises, TypeAcquis } from '../../engine/psychology';
 import type { Id } from '../../data/schemas/grammaire/ref';
 import type { RegleDeSucces } from '../tablesPosees';
-import type { PosteDuBord } from '../etat';
+import type { MembreEmbarque } from '../registresDuBord';
 import type { ArriveeDuDecor, CibleARenommer, DeDeNaissance, DesignationEnCours, EperonnageEnRoute, OptionAuJet, SortGaranti } from './designation';
 import type {
   BladeTrapFreeze,
@@ -175,6 +175,9 @@ export interface CascadeStepMeta {
   incendie?: import('../incendieDeCoque').Incendie;
   /** Ce que répare le Test de l'étape. EER 014 l.115 ; DPG 28 l.25 */
   reparation?: import('../reparationEnRoute').GesteDeReparation;
+  /** La Structure que répare l'étape, par l'id de son arête ; `reussie` : son Test l'est. AA 77 l.39 */
+  structureAReparer?: string;
+  reussie?: true;
   /** Le choix de réparer se tient avant la Progression du jour en mer, qui le suit. MDG 70 l.41 */
   duJour?: true;
   /** Le jet d'un Round écoulé hors bataille : le Round suivant suit de lui-même (`secourirAuRound`). MDG 70 l.19-41 */
@@ -326,14 +329,16 @@ export interface CascadeStepMeta {
   transmetteur?: import('../../engine/types').TransmetteurDeMaladie;
   /** La journée dont l'étape joue la récupération (`journeesDeRepos`). CRB 038 l.13 */
   journee?: import('../../engine/rest').JourneeVecue;
-  repriseDuRepos?: import('../restFlow').RepriseDuRepos;
+  repriseDuRepos?: import('./repos').RepriseDuRepos;
+  /** La nuit réglée dont le sommeil suit la couture. */
+  sommeil?: import('./repos').SommeilDeLaNuit;
   /** La dépense en cours d'une récolte. MSRC 08 l.13 */
   recolte?: import('../recolte').EtatDeRecolte;
   /** La chasse dont l'étape choisit le gibier du prochain Test. DSLF 121 l.17 */
   chasse?: import('../recolte').Chasse;
-  /** La visite d'une compagnie de l'IA que l'étape de sa fouille porte d'un jour au suivant ; `sitesVisites` ne la
-   *  reçoit qu'à sa fin (`sites.finirLaVisite`). Lustria 84 l.50 ; MyEdO/game#7129 */
-  visite?: Pick<import('../sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'>;
+  /** La visite d'une compagnie de l'IA que l'étape de sa fouille porte d'un jour au suivant ; ce que le site
+   *  en garde est à `sitesVisites` (`sites.ecrireLeSite`). Lustria 84 l.50 ; MyEdO/game#7129 */
+  visite?: import('../sites').VisiteDuSite;
   /** Les candidats au Contre-sort de l'incantation figée, déclarés ou non, que la chaîne des déclarations transmet
    *  jusqu'à la bande des jeteurs. LDB 46 l.159, l.165 */
   contreSort?: readonly DeclarationDeContreSort[];
@@ -380,8 +385,8 @@ export interface CascadeStepMeta {
   /** L'op `attaquesSubies` dont l'étape `nombreDAttaquesSubies` tire le dé `nombre` (`combat/attaque.ouvrirLeNombreDAttaquesSubies`),
    *  relue par son applier pour ouvrir la série. */
   attaquesSubies?: [Extract<GameOp, { op: 'attaquesSubies' }>];
-  /** Le membre du bord sans fiche que vise l'étape (`shipCrew.posteDuMembre`). */
-  posteDuMembre?: PosteDuBord;
+  /** Le membre du bord que vise l'étape (`membreTire`). */
+  membreDuBord?: MembreEmbarque;
   /** SUITE confiée à cette étape (#2689, `effets/suites.confierLaSuite`), rejouée APRÈS sa conséquence
    *  à la DERNIÈRE étape de la grappe : si un maillon rouvre un dé, les maillons restants repartent avec
    *  lui. */
@@ -423,6 +428,8 @@ export interface CascadeStepMeta {
   issue?: IssueDeTest;
   /** Le porteur du Flow que l'étape reprend. */
   flowPorteur?: PorteurDuFlow;
+  /** L'échec d'une étape `testDeChacun` est porté par le premier qui échoue. DSLF 114 l.73 */
+  echecAuPremier?: true;
   /** Le vote d'une série `volontaireDeFlux` est unanime : sa dernière étape joue l'option que tous ont prise, sinon la
    *  dernière ; absent, la feuille de la première option se joue sur chacun de ceux qui l'ont prise. ADE3 09 l.139 */
   flowUnanime?: true;
@@ -690,7 +697,8 @@ export interface CascadeStepMeta {
   gibier?: string;
   /** L'Activité supplémentaire offerte : ses héros, le rang de celui qui choisit, les choix faits. */
   herosDuSupplement?: string[];
-  indexDuSupplement?: number;
+  /** Quand se tient l'Activité de plus : au temps libre d'un événement, ou au camp du soir. EDOC 054 l.16 ; DSLF 116 l.5 */
+  momentDuSupplement?: 'supplement' | 'camp';
   choixDuSupplement?: string[];
   /** Le camp qui répartit ses DR : son rang, ce qu'il lui en reste, les soignés. */
   indexCamp?: number;
@@ -698,6 +706,8 @@ export interface CascadeStepMeta {
   soignesAuCamp?: string[];
   /** L'Étape du trajet, par son rang, ou l'étape de cascade dont la manche se relance. */
   etape?: number | string;
+  /** La fin de l'Étape suit le camp du soir. DSLF 116 l.5 */
+  auSoir?: true;
   /** Les km parcourus au soir, et le nombre d'Étapes du trajet. */
   kmFin?: number;
   etapes?: number;
@@ -736,6 +746,10 @@ export interface CascadeStepMeta {
   tablesDuJour?: string[];
   tablesDuTerrain?: string[];
   tirageDeRencontre?: string;
+  /** La table du terrain dont une rangée renvoie à celle du tirage. DSLF 113 l.32 */
+  racine?: string;
+  /** Une relance l'a donné. DSLF 115 l.34 */
+  relance?: true;
   deInverse?: boolean;
   rangees?: string[];
   jets?: { naturel: number; effectif: number }[];

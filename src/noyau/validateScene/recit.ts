@@ -4,6 +4,7 @@ import { enjeuParleSousCatalogue } from '../../data/schemas/catalogue/enjeuDeCas
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { sitesDeLaScene } from '../../data/schemas/defs-scenes/sites-de-paquet';
+import { idsDesActeurs } from '../monde/acteurDeScene';
 import { allMusicDefs } from '../../data/schemas/sons/musique';
 import { carriedFlows, flowHasTest, racinesDeFlow, walkConditionLeaves, walkFlow, type Condition } from '../../engine/flowCore';
 import { formatMoney, spellMoney } from '../../engine/money';
@@ -149,7 +150,7 @@ function validerLEmpreinte({ p, vue, echelleDuPas, dedans, signaler }: SceneVali
 
 export function validerLesRencontres(v: SceneValidee): void {
   const { s, signaler } = v;
-  const corps = s.entities.map((e) => ({ id: e.id, crewIds: e.crewIds, station: e.station?.id, creatureId: e.vehicule?.id, upgrades: e.upgrades }));
+  const corps = s.entities.map((e) => ({ id: e.id, crewIds: idsDesActeurs([], e.equipage), station: e.station?.id, creatureId: e.vehicule?.id, upgrades: e.upgrades }));
   const parId = new Map(s.entities.map((e) => [e.id, e] as const));
   for (const e of s.encounters) {
     // `flattenFlow` applique `onVictory` à plat à la victoire (`finishVictory`), et lève sur un nœud interactif.

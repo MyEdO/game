@@ -17,6 +17,7 @@ export const objets = {
   'objet.recolte': '{objet}, état : {etat}',
   'objet.entame': '{objet} ({reste} doses sur {doses})',
   'objet.ebauche': '{objet}, à achever',
+  'objet.sortDeLObjet': '{objet} ({sort})',
   'cargo.chargeNominale': 'Charge nominale',
   // ── Issues (`out.*`) : exposition à la Corruption de fin de combat, titres du marchandage. ──
   'out.bargainTitreAchat': 'Marchander l’achat',

@@ -737,7 +737,8 @@
     "label": "Pavois",
     "rendu": {
       "id": "arme-contondante"
-    }
+    },
+    "silhouette": "grand"
   },
   {
     "id": "targe",
@@ -745,7 +746,8 @@
     "label": "Bouclier (Targe)",
     "rendu": {
       "id": "arme-contondante"
-    }
+    },
+    "silhouette": "targe"
   },
   {
     "id": "calotte",

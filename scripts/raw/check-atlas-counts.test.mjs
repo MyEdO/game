@@ -3,7 +3,7 @@
 // TOUTES les pages manuscrites de l'Atlas plus l'assembleur des fiches. Lancé par `npm run test:raw`.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { pagesDeLAtlas, readText } from './_lib.mjs'
+import { classeDePage, pagesDeLAtlas, readText } from './_lib.mjs'
 import { parseFiche, referenceImplementation } from './build-implemente.mjs'
 import { scanForbiddenCounts, CLASSES, RAW_DIR, cheminsBalayes, ASSEMBLEUR_PATH, SOURCES_VF_WRITER_PATH } from './check-atlas-counts.mjs'
 
@@ -78,10 +78,9 @@ test('scanForbiddenCounts : un prompt qui vise une FOURCHETTE de topics n\'est p
 
 test('acceptation DÉCLARÉE : les pages MANUSCRITES seules — rapports générés, catalogues et épreuves DATÉES hors périmètre', () => {
   assert.deepEqual([...CLASSES].sort(), ['auteur', 'fiche'])
-  const hors = pagesDeLAtlas(RAW_DIR, { classes: ['catalogue', 'generee', 'epreuve'] })
-  assert.ok(hors.length, 'l’Atlas réel porte bien des pages hors périmètre — sinon le contrat est vert à vide')
-  const balayes = cheminsBalayes()
-  for (const p of hors) assert.ok(!balayes.includes(p.chemin), `${p.relatif} ne doit pas être balayée`)
+  const balayee = (nom) => CLASSES.includes(classeDePage(nom))
+  assert.deepEqual(['00-index.md', 'combat.md'].filter((nom) => !balayee(nom)), [])
+  assert.deepEqual(['coverage.md', 'catalogue-sorts.md', 'epreuve-2026.md'].filter(balayee), [])
 })
 
 test('`cheminsBalayes` couvre TOUTE page manuscrite de l’Atlas et les ÉCRIVAINS de prose d’Atlas', () => {

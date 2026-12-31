@@ -110,7 +110,7 @@ const servant = (id: string): Combatant =>
 describe('Poste servi à effectif COMPLET — la cible appliquée est celle annoncée (MDG 58 l.13-27)', () => {
   it('canon Recharge 6, Arme d’équipe 3, trois servants : cible 6 ; 4 DR + DR 2 → la pièce est chargée', () => {
     const crew = ['g1', 'g2', 'g3'];
-    const poste = hydratePoste({ engin: { id: 'canon-moyen' }, side: 'tribord', munitions: { 'boulet-et-poudre': 4 }, crewIds: crew, loaded: false, reloadProgress: 4 }, 'canon');
+    const poste = { ...hydratePoste({ engin: { id: 'canon-moyen' }, side: 'tribord', munitions: { 'boulet-et-poudre': 4 }, loaded: false, reloadProgress: 4 }, 'canon'), crewIds: crew };
     const ship = combattantDeTest({ id: 'ship', label: 'Frégate', camp: 'groupe', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille',
       crewIds: crew, postes: [poste], pos: { x: 5, y: 5 }, conditions: [], weapons: [unarmedWeapon()] });
     const servants = crew.map(servant);
@@ -190,7 +190,7 @@ describe('Cartographie à deux, chacun son jet au cœur 5e (EDOC 053 l.35 ; CRB 
     const carto = (id: string): Combatant => combattantDeTest({ id, label: id, camp: 'groupe', weapons: [unarmedWeapon()],
       skills: [{ id: 'metier', spec: 'cartographe', characteristic: 'dexterite', advances: 20 }] });
     banc.setState({ party: [carto('a'), carto('b')], worldMap: { places: [], routes: [{ id: 'r', a: { id: 'pa' }, b: { id: 'pb' } }] } as never,
-      travelPlan: { routeId: 'r', km: 24, etapes: 1, postes: { a: { activityId: 'etablir-cartes' }, b: { activityId: 'etablir-cartes' } }, extendedProgress: 1 } as never });
+      travelPlan: { routeId: 'r', km: 24, etapes: 1, postes: { a: { activityId: 'etablir-cartes' }, b: { activityId: 'etablir-cartes' } }, extendedProgress: { 'etablir-cartes': 1 } } as never });
     const steps = buildStageSteps(banc.getState, banc.setState, 'groupe', 'beau', 'ete', 0);
     const batch = steps.find((s) => s.kind === 'etapePosteEnBande')!;
     const [a, b] = ['a', 'b'].map((id) => batch.participants!.find((p) => p.id === id)!);
@@ -199,14 +199,14 @@ describe('Cartographie à deux, chacun son jet au cœur 5e (EDOC 053 l.35 ; CRB 
     applierDe('etapePosteEnBande')!(banc.getState, banc.setState, batch, undefined, { steps: [batch], index: 0 });
     const agg = steps.find((s) => s.kind === 'etapeBilan')!;
     applierDe('etapeBilan')!(banc.getState, banc.setState, agg, undefined, { steps, index: steps.indexOf(agg) });
-    expect(banc.getState().travelPlan!.extendedProgress).toBe(1);
+    expect(banc.getState().travelPlan!.extendedProgress).toEqual({ 'etablir-cartes': 1 });
   });
 
   it('la bande des postes qui porte la cartographie se projette en Test étendu (LDB 12 l.174)', () => {
     const carto = combattantDeTest({ id: 'c', label: 'c', camp: 'groupe', weapons: [unarmedWeapon()],
       skills: [{ id: 'metier', spec: 'cartographe', characteristic: 'dexterite', advances: 20 }] });
     banc.setState({ party: [carto], worldMap: { places: [], routes: [{ id: 'r', a: { id: 'pa' }, b: { id: 'pb' } }] } as never,
-      travelPlan: { routeId: 'r', km: 24, etapes: 1, postes: { c: { activityId: 'etablir-cartes' } }, extendedProgress: 0 } as never });
+      travelPlan: { routeId: 'r', km: 24, etapes: 1, postes: { c: { activityId: 'etablir-cartes' } } } as never });
     const bande = buildStageSteps(banc.getState, banc.setState, 'groupe', 'beau', 'ete', 0).find((s) => s.kind === 'etapePosteEnBande')!;
     banc.setState({ pendingCascade: cascadeDeTest([bande]) });
     expect(jetsEnVue(banc.getState())).toMatchObject([{ flux: 'cascadeEnBande', sorte: 'etendu' }]);

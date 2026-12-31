@@ -96,11 +96,10 @@ export const refusDeDepart = (h: Heros): string | null => sejourDit(h) ?? (!vali
 
 const estUneRencontre = (t: TypeDeSalle): boolean => (RENCONTRES as readonly TypeDeSalle[]).includes(t);
 /** Le rang du héros à l'entrée d'une rencontre : celui où le joueur l'a placé, sinon celui du rôle de sa carrière. */
-export const rangDe = (e: PartieDuRoguelite, h: Heros): Rang => h.rang ?? RANG_DU_ROLE[roleDe(h.c.career, e.etat.catalogue) ?? 'front'];
+export const rangDe = (e: PartieDuRoguelite, h: Heros): Rang => h.c.rangDeCombat ?? RANG_DU_ROLE[roleDe(h.c.career, e.etat.catalogue) ?? 'front'];
 /** Place le héros `id` au rang `rang`. */
 export function placer(e: PartieDuRoguelite, id: string, rang: Rang): void {
-  const h = heros(e, id);
-  if (h) e.modifierLeSuivi(id, (suivi) => { suivi.rang = rang; });
+  e.envoyer({ type: NOM_DE_VERBE.affecterAuRang, args: [id, rang] });
 }
 /** Donne au héros `id` la consigne de combat de doctrine `doctrine` (`CONSIGNES`) ; `null` rend la doctrine au noyau. */
 export function consigner(e: PartieDuRoguelite, id: string, doctrine: string | null): void {
@@ -179,7 +178,7 @@ function composerLeGroupe(e: PartieDuRoguelite, groupe: readonly Heros[]): void 
   }
   for (const h of groupe) {
     const rang = rangDe(e, h);
-    if (!h.c.dead && h.c.rangDeCombat !== rang) e.envoyer({ type: NOM_DE_VERBE.affecterAuRang, args: [h.c.id, rang] });
+    if (!h.c.dead && h.c.rangDeCombat !== rang) placer(e, h.c.id, rang);
   }
 }
 
@@ -535,7 +534,7 @@ function releverLesMorts(e: PartieDuRoguelite): string[] {
 
 /** Déroute : le butin est perdu. Chaque héros encore en vie fait face à la mort (op `kill`), sauf celui que le Destin a
  *  déjà mis hors de la rencontre (sortie `destin`) et celui qui a fui (sortie `fuite`) ; les perdus enterrés (`enterrer`), le groupe rend le gain de
- *  l'expédition (`gainDeLExpedition`). LDB 17 l.31-33 */
+ *  l'expédition (`gainDeLExpedition`). LDB 17 l.31-32 */
 function terminerEnDeroute(e: PartieDuRoguelite, issue: Pick<IssueDuCombat, 'issue' | 'destinDepense' | 'sorties'>): string[] {
   const lignes = [issue.issue === 'fuite' ? 'Le groupe a fui. Le butin de l’expédition est perdu.' : 'Le groupe est submergé. Le butin de l’expédition est perdu.'];
   const groupe = herosDuGroupe(e);

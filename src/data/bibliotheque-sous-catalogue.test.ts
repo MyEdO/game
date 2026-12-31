@@ -64,20 +64,14 @@ function admisMorts(schema: z.ZodType, document: unknown, reperes: readonly Repe
 const formeDu = (r: RepereDeMesure): string => `${String(r.type)}|${r.parCle}|${r.path.map((s) => (typeof s === 'number' ? '*' : String(s))).join('.')}`;
 
 describe('une référence morte — chaque forme de repère de chaque document', () => {
-  it('est refusée', { timeout: 60_000 }, () => {
-    const cat = catalogueDuProcessus();
-    const documents = [
-      ...SCHEMA_DEFS.map(({ file, schema }) => ({ file, schema: schema as z.ZodType, document: disqueDu(file) })),
-      { file: 'paquet-de-test.json', schema: projetSchema as z.ZodType, document: versDisque(paquetDeTest) },
-    ];
-    let cas = 0;
-    const ecarts = documents.flatMap(({ file, schema, document }) => {
-      const formes = new Map<string, RepereDeMesure>();
-      for (const r of jugerSousCatalogue(cat, () => reperesDuParse(schema, document))) if (!formes.has(formeDu(r))) formes.set(formeDu(r), r);
-      cas += formes.size;
-      return admisMorts(schema, document, [...formes.values()], cat).map((r) => `${file} ${formeDu(r)}`);
-    });
-    expect(ecarts, `${ecarts.length} forme(s) admise(s) sur ${cas}`).toEqual([]);
+  it.each([
+    ...SCHEMA_DEFS.map(({ file, schema }) => ({ file, schema: schema as z.ZodType, disque: () => disqueDu(file) })),
+    { file: 'paquet-de-test.json', schema: projetSchema as z.ZodType, disque: () => versDisque(paquetDeTest) },
+  ])('est refusée : $file', ({ schema, disque }) => {
+    const cat = catalogueDuProcessus(), document = disque();
+    const formes = new Map<string, RepereDeMesure>();
+    for (const r of jugerSousCatalogue(cat, () => reperesDuParse(schema, document))) if (!formes.has(formeDu(r))) formes.set(formeDu(r), r);
+    expect(admisMorts(schema, document, [...formes.values()], cat).map(formeDu), `forme(s) admise(s) sur ${formes.size}`).toEqual([]);
   });
 });
 

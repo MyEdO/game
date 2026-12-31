@@ -26,7 +26,11 @@ import { TABLES as pieceCoincee } from './pieceCoincee';
 import { TABLES as plongee } from './plongee';
 import { TABLES as rumeursDeCommerce } from './rumeursDeCommerce';
 import { TABLES as travelFlow } from './travelFlow';
+import { TABLES as etapesDuJour } from './etapesDuJour';
+import { TABLES as meteoPrevue } from './meteoPrevue';
+import { TABLES as campDuTrajet } from './campDuTrajet';
 import { TABLES as journeeEnSelle } from './journeeEnSelle';
+import { TABLES as planificationDuVoyage } from './planificationDuVoyage';
 import { TABLES as rencontresDeVoyage } from './rencontresDeVoyage';
 import { TABLES as restFlow } from './restFlow';
 import { TABLES as rituelFlow } from './rituelFlow';
@@ -54,6 +58,7 @@ import { TABLES as roundHooks } from './combat/roundHooks';
 import { TABLES as initiativeDeCombat } from './combat/initiativeDeCombat';
 import { TABLES as turnHooks } from './combat/turnHooks';
 import { TABLES as tourbillon } from './combat/tourbillon';
+import { TABLES as tiragesDuLancement } from './combat/tiragesDuLancement';
 import { TABLES as vortex } from './combat/vortex';
 import { TABLES as agonie } from './combat/agonie';
 import { TABLES as cibleAcquise } from './cibleAcquise';
@@ -95,6 +100,7 @@ import { TABLES as deroute } from './deroute';
 import { TABLES as ecrasement } from './ecrasement';
 import { TABLES as incendieDeCoque } from './incendieDeCoque';
 import { TABLES as reparationEnRoute } from './reparationEnRoute';
+import { TABLES as reparationDesStructures } from './reparationDesStructures';
 import { TABLES as infraction } from './infraction';
 import { TABLES as integrite } from './integrite';
 import { TABLES as grappins } from './grappins';
@@ -200,6 +206,7 @@ function assembler() {
     ecrasement.appliers,
     incendieDeCoque.appliers,
     reparationEnRoute.appliers,
+    reparationDesStructures.appliers,
     interlude.appliers,
     intrigueFlow.appliers,
     jaugesALaPorte.appliers,
@@ -227,6 +234,7 @@ function assembler() {
     problemeDeVehicule.appliers,
     machineEnRoute.appliers,
     pursuitFlow.appliers,
+    planificationDuVoyage.appliers,
     rencontresDeVoyage.appliers,
     restFlow.appliers,
     rituelFlow.appliers,
@@ -253,10 +261,14 @@ function assembler() {
     travailDesCompagnies.appliers,
     travelFlow.appliers,
     travelPostes.appliers,
+    campDuTrajet.appliers,
+    etapesDuJour.appliers,
+    meteoPrevue.appliers,
     triggeredTest.appliers,
     turnHooks.appliers,
     usureDArmure.appliers,
     ventVariable.appliers,
+    tiragesDuLancement.appliers,
     vortex.appliers,
   );
   const clotures = disjointes('clotures',
@@ -308,6 +320,7 @@ function assembler() {
     annonces: disjointes('annonces', combatFlow.annonces, interlude.annonces, merchantFlow.annonces, portFlow.annonces, landMarketFlow.annonces, lieuFlow.annonces),
     plis: disjointes('plis', combatFlow.plis),
     critiques: disjointes('critiques', combatFlow.critiques),
+    tempsForts: disjointes('tempsForts', combatFlow.tempsForts),
     politiquesDeGarde: disjointes('politiquesDeGarde', combatFlow.politiquesDeGarde, corruptionFlow.politiquesDeGarde),
     reglesDeSucces: disjointes('reglesDeSucces', voyageEnMer.reglesDeSucces),
     issuesDeTestEtendu: disjointes('issuesDeTestEtendu', seaActivities.issuesDeTestEtendu, voyageEnMer.issuesDeTestEtendu, reparationFlow.issuesDeTestEtendu, ecritureDeParchemin.issuesDeTestEtendu, prismeDePouvoir.issuesDeTestEtendu, evasionFlow.issuesDeTestEtendu, effets.issuesDeTestEtendu, verrous.issuesDeTestEtendu),
@@ -335,7 +348,7 @@ function assembler() {
       ...voyageEnMer.famillesTirables,
       ...sites.famillesTirables,
       ...tavernFlow.famillesTirables,
-      ...travelFlow.famillesTirables,
+      ...etapesDuJour.famillesTirables,
       ...usureDArmure.famillesTirables,
     ],
     crochetsDeCombat: uniques('crochetsDeCombat', [...roundHooks.crochetsDeCombat, ...gages.crochetsDeCombat, ...deroute.crochetsDeCombat, ...integrite.crochetsDeCombat, ...grappins.crochetsDeCombat, ...plongee.crochetsDeCombat, ...pieceCoincee.crochetsDeCombat, ...navireOps.crochetsDeCombat, ...incendieDeCoque.crochetsDeCombat, ...objetsEnCombat.crochetsDeCombat]),

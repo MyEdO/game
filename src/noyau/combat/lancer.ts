@@ -9,7 +9,7 @@ import type { EffetDuCoup } from '../pendings/suiteDuCoup';
 import type { SortSurLaCible, ToucheDeProjectile, LancerDuSort, SortJoue } from '../pendings/coup';
 import type { ContactDuSort } from '../pendings/incantation';
 import type { Combatant, HitLocation, AireDEffet } from '../../engine/types';
-import { hitLocationByShape } from '../../engine/localisationDuCoup';
+import { localisationTouchee } from '../../engine/localisationDuCoup';
 import { t as tr } from '../../i18n';
 import { naitreLaTouche, toucheAuJetPose } from '../../engine/combat';
 import type { AttackResult } from '../../engine/combat';
@@ -411,7 +411,7 @@ export function effetsDuDomaineEtDuCoeur(get: Get, set: SetFn, s: SortSurLaCible
   const cible = actorIn(get(), s.targetId);
   if (!caster || !cible) return [];
   const lignes = spellOps(s.spell.effects, 'target').some((o) => o.op === 'wounds' && o.projectile) ? [] : riderDesAttributs(get, set, caster, s.spell, cible, {
-    issue: issueDeMarge(s.margeSurLeNi), woundsDealt: blessures, drDIncantation: s.sl, location: hitLocationByShape(reverseRoll(s.jet.roll), cible.bodyShape, get().catalogue),
+    issue: issueDeMarge(s.margeSurLeNi), woundsDealt: blessures, drDIncantation: s.sl, location: localisationTouchee(reverseRoll(s.jet.roll), cible, get().catalogue),
     sort: () => ({ ...s.duree, sourceSpellId: s.spell.id, ...(s.sourceSpell ? { sourceSpell: s.sourceSpell } : {}) }),
   });
   if (s.coeur) lignes.push(...jouerLeFlowDuSort(get, set, caster, cible, s, s.coeur));
@@ -464,7 +464,7 @@ export const contactManque = (contact: ContactDuSort | undefined): boolean => co
 
 /** La Localisation qu'un Test de contact donne au Projectile, `undefined` sans lui. VDM 10 l.99-101 */
 export const lieuDuContact = (contact: ContactDuSort | undefined, cible: Combatant, cat: Catalogue): HitLocation | undefined =>
-  contact && hitLocationByShape(reverseRoll(contact.jet), cible.bodyShape, cat);
+  contact && localisationTouchee(reverseRoll(contact.jet), cible, cat);
 
 /** LA TOUCHE du Projectile `lancer` sur `cible` telle qu'elle voyage : la cible initiale, une cible supplémentaire de
  *  Surincantation, un maillon de rebond et ce que balaie un vortex. */
