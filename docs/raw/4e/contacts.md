@@ -133,6 +133,8 @@ Le lien entre section et profil tient à l'ordre du livre, où chaque profil sui
 
 > « Sinon, il vend ses informations entre une et dix pistoles ; plus elles sont juteuses, plus il en demande. » — LRC 036 l.75
 
+> « S'il sent que des Personnages de passage ont des histoires intéressantes à raconter, il échange avec eux sur la base d'un *quid pro quo*. » — MCLB 10 l.61
+
 > « Cette information coûte 10 pistoles. » — LRC 036 l.53
 
 > « Alfric en sait peu sur Allavandrel, mais pense qu'il a aidé Rallane à manigancer la création de l'impôt nain. Cet avis erroné peut être acheté pour 3 pistoles. » — PDTC 41 l.89

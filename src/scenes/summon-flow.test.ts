@@ -86,7 +86,7 @@ function battle(combatants: BattleState['combatants'], round = 1): BattleState {
 }
 
 function harness(b: BattleState, cat = catalogue, sc = scene(cat)) {
-  let state = { battle: b, scene: sc, catalogue: cat };
+  let state = { battle: b, scene: sc, catalogue: cat, compagnies: [] };
   const get: Get = () => state as ReturnType<Get>;
   const set: SetFn = (patch) => {
     const ecrit = typeof patch === 'function' ? patch(get()) : patch;

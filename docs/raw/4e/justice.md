@@ -234,6 +234,8 @@ Points laissés ouverts par le texte : (1) le résultat modifié peut sortir de 
 
 > « In cities and large towns, a watch patrol typically consists of two to five Watchmen led by a Sergeant. In times of widespread disorder, patrols may be expanded to six to ten Watchmen. » — DSLF 084 l.45
 
+> « Les patrouilles se composent généralement de cinq gardes et d'un sergent de la Garde. » — MCLB 07 l.309
+
 **Volontaires** (DSLF 084 l.47) : le profil *Racketeer on page 48* est DSLF 047 l.3-17, voir [Sortes de Contacts et profils](contacts.md#sortes-de-contacts-et-profils).
 
 > « In times of public unrest watch patrols are assisted by bands of part-time volunteers. » — DSLF 084 l.47
