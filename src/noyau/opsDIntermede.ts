@@ -565,7 +565,7 @@ function depenserParLeGroupe(get: Get, set: Set, n: number, heroIds: readonly st
  *  use les modificateurs `once` qui la touchent, et lève les marques qu'elle lève (`leverLesMarques`). Un budget
  *  insuffisant est refusé en amont par le verdict du geste (`refusDActivite`) ; arrivé ici, il crie. LDB 23 l.5 ;
  *  ADE II 28 l.9 ; CRB 047 l.45, l.49, l.57 ; ADE3 09 l.119 */
-export function depenserDesActivites(get: Get, set: Set, heroId: string, cout: number | Pick<ActivityDef, 'id' | 'endeavours' | 'consultationLibre'> = 1, patch: Partial<InterludeHeroState> = {}, voie: VoieDeLOffre = {}): void {
+export function depenserDesActivites(get: Get, set: Set, heroId: string, cout: number | Pick<ActivityDef, 'id' | 'consultationLibre' | 'temps'> = 1, patch: Partial<InterludeHeroState> = {}, voie: VoieDeLOffre = {}): void {
   const itl = get().interlude;
   const st = itl?.perHero[heroId];
   const n = typeof cout === 'number' ? cout : coutDeLActivite(get(), heroId, cout, voie);
@@ -581,6 +581,13 @@ export function depenserDesActivites(get: Get, set: Set, heroId: string, cout: n
   if (typeof cout === 'number') return;
   leverLesMarques(get, set, heroId, cout.id);
   accomplirLActe(get, set, heroId, (h) => jouerLActivite(get, set, h, cout.id));
+}
+
+/** Fusionne à l'état d'interlude du héros `heroId` ce que `patch` lit de lui. */
+export function noterALInterlude(get: Get, set: Set, heroId: string, patch: (st: InterludeHeroState) => Partial<InterludeHeroState>): void {
+  const itl = garanti(get().interlude, heroId, 'interlude du héros');
+  const st = garanti(itl.perHero[heroId], heroId, 'participant de l’interlude');
+  set({ interlude: { ...itl, perHero: { ...itl.perHero, [heroId]: { ...st, ...patch(st) } } } });
 }
 
 /** L'op `o` n'agit-elle que pendant la prochaine aventure (`pourLaProchaineAventure` `pendant`) ? LDB 22 l.48 */

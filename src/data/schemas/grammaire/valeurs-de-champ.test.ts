@@ -15,14 +15,13 @@ import { z } from 'zod';
 import { DEFS_DE_DOCUMENT } from '../validate';
 import { capaciteDeCombatSchema, domaineDuChaosSchema, hasWhatSchema } from './mecanique/conditions';
 import { OP_DEFS } from './mecanique/opsRecursives';
-import { descendre, noeudsAuChemin } from './descente';
+import { descendre } from './descente';
 import { valeursDe } from './meta';
 import { IDS_PAR_ESPACE } from '../../_ids.generated';
 import { LIBELLES_DES_ICONES } from '../icons';
 import { LIBELLES_DES_COUCHES } from '../paysages';
 import { traitCapabilitiesSchema } from '../defs/creatures/traits';
-import { schema as schemaActivites } from '../defs/regles/activities';
-import { ACTIVITY_RESOLVERS } from '../../../engine/activities';
+import { activityResolverSchema } from './issuesDActivite';
 import { capaciteDObjetSchema } from './valeurs/armes';
 import { GATES_D_ACTION, MODES_DE_CIBLAGE, PORTEES_D_INTENTION, RUNS_D_ACTION, SELECTEURS_D_ACTION } from '../defs/combat/actions';
 
@@ -30,14 +29,10 @@ import { GATES_D_ACTION, MODES_DE_CIBLAGE, PORTEES_D_INTENTION, RUNS_D_ACTION, S
  *  vocabulaire qu'il ÉNUMÈRE des entités plutôt qu'un univers de mots. */
 const IDS_CONNUS: ReadonlySet<string> = new Set(Object.values(IDS_PAR_ESPACE).flat());
 
-/** Les IDs des registres d’actions (#4056) gardent l’ordre de leurs options dans le schéma. */
-const VOCABULAIRES_DES_REGISTRES_D_ACTIONS: ReadonlySet<string> = new Set(
-  [GATES_D_ACTION, SELECTEURS_D_ACTION, RUNS_D_ACTION, PORTEES_D_INTENTION, MODES_DE_CIBLAGE].map((ids) => ids.join('|')),
+/** Les IDs des registres d’actions (#4056) et des résolveurs d’Activité gardent l’ordre de leurs options dans le schéma. */
+const VOCABULAIRES_DES_REGISTRES: ReadonlySet<string> = new Set(
+  [GATES_D_ACTION, SELECTEURS_D_ACTION, RUNS_D_ACTION, PORTEES_D_INTENTION, MODES_DE_CIBLAGE, activityResolverSchema.options].map((ids) => ids.join('|')),
 );
-
-/** Les résolveurs d’Activité sont des IDs de registre dont l’ordre diffère entre moteur et schéma. */
-const cleDesResolveurs = (ids: readonly string[]): string => ids.slice().sort().join('|');
-const REGISTRE_DES_RESOLVEURS = cleDesResolveurs(ACTIVITY_RESOLVERS);
 
 /**
  * Un vocabulaire d'IDS ne se nomme JAMAIS : ses options sont les ids d'un dataset, dont le nom FR est
@@ -87,6 +82,12 @@ const jumeauxMuets = (vocabulaires: Map<string, CompteDeNoeuds>): string[] =>
 
 /** Les vocabulaires NOMMÉS, par leurs options — un par `enumNomme` atteint depuis le registre. */
 const NOMMES = [
+  // `sujetAComposerSchema` : ce dont la composition d'une Activité tire les voies de son Test. LDB 23 l.5 ; ADE3 70 l.5
+  'gain|talent|savoirs|arme|reparation|dressage',
+  // `changerDeCarriereSchema.porte` : ce que l’Activité ouvre. CRB 048 l.45, l.72
+  'niveau|carriere',
+  // `identifierLObjetSchema.apprend` : ce que l'étude révèle. ADE II 21 l.43-52
+  'tout|visible|uneCachee|activation|evident',
   // `interruptible` d'une op `delayed` (#5336) : ce que son interruption perd. LDB 43 l.20, l.97
   'priere|soin',
   // `sujetDeNouvelleSchema` : ce dont parle qui raconte des nouvelles. MyEdO/game#7917
@@ -928,7 +929,6 @@ const VOCABULAIRES_SANS_LIBELLES: string[] = [
   'brasPrincipal|random',
   'classe|relais|compagnie|peage|patrouille',
   'complet|partiel',
-  'current|ever',
   'dangereuse|tresDangereuse|extreme',
   'dechirure|fracture',
   'declare|tirage',
@@ -983,20 +983,11 @@ describe('libellés de VALEURS — stock nominatif décroissant des VOCABULAIRES
       .filter(([cle, c]) => {
         const options = cle.split('|');
         return c.nommes === 0 && !estVocabulaireDIds(options)
-          && !VOCABULAIRES_DES_REGISTRES_D_ACTIONS.has(cle) && cleDesResolveurs(options) !== REGISTRE_DES_RESOLVEURS;
+          && !VOCABULAIRES_DES_REGISTRES.has(cle);
       })
       .map(([cle]) => cle)
       .sort();
     expect(stock).toEqual(VOCABULAIRES_SANS_LIBELLES.slice().sort());
-  });
-
-  it('les champs resolver des Activités désignent exactement les entrées du registre des résolveurs', () => {
-    for (const chemin of [[0, 'resolver'], [0, 'issues', 0, 'resolver']]) {
-      const registres = noeudsAuChemin(schemaActivites, undefined, chemin)
-        .filter((noeud) => noeud instanceof z.ZodEnum)
-        .map((noeud) => noeud.options.slice().sort());
-      expect(registres, chemin.join('.')).toEqual([ACTIVITY_RESOLVERS.slice().sort()]);
-    }
   });
 
   it('les vocabulaires NOMMÉS sont ceux des defs migrés, tous atteints depuis le registre', () => {

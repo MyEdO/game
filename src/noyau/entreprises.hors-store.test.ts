@@ -33,6 +33,7 @@
  *
  * Sortes, Activités, table des impayés, règle du choix du créancier et héros DÉCLARÉS par la suite.
  */
+import { prendLesRevenus } from '../engine/effetsDActivite';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
@@ -303,7 +304,7 @@ const interetsAuJournal = (banc: Banc) => garanti(JOURNAUX.get(banc), 'journal',
 const rentier = (niveau = 1, ragot = 0): Partial<Combatant> => ({ career: RENTIER, careerLevel: niveau, skills: [{ id: 'ragot', advances: ragot, characteristic: 'sociabilite' }] });
 /** Le meneur fonde l'Entreprise à Sources à tout son coût, sans dette. */
 const fonderSourcee = (banc: Banc, id = MENEUR) => pratiquer(banc.getState, id, FONDER, { batiment: sorte(SOURCEE), apports: [[id, N1.cout]] });
-const revenus = (banc: Banc, id = MENEUR) => activiteDuVerbe(banc.getState().party.find((h) => h.id === id)!, 'income', banc.getState().catalogue)!.id;
+const revenus = (banc: Banc, id = MENEUR) => activiteDuVerbe(banc.getState().party.find((h) => h.id === id)!, prendLesRevenus, banc.getState().catalogue)!.id;
 /** Le héros `id` prend ses Revenus par la Source `sourceId` (sa carrière sans elle), son jet tombé à 05 ; rend la
  *  Compétence du Test et son état d'interlude. */
 function gagner(banc: Banc, sourceId?: string, id = MENEUR) {

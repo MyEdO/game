@@ -15,7 +15,6 @@ import {
 } from '../../grammaire/valeurs/monnaie';
 import { sourceRefSchema } from '../../grammaire/valeurs/source';
 import { baremeDeSurchargeSchema } from '../../grammaire/deplacement';
-import { testFixeSchema, porteurDeTestFixe } from '../../grammaire/mecanique/tests';
 
 export const file = 'sea-cargo.json';
 export const famille = 'config';
@@ -85,9 +84,8 @@ const champs = {
     source: { label: 'Source' },
   }),
   surcharge: baremeDeSurchargeSchema,
-  opportunite: nommerChamps(porteurDeTestFixe(z.strictObject({
+  opportunite: nommerChamps(z.strictObject({
     encInvestiMax: z.boolean(),
-    test: testFixeSchema,
     ...cibleEtendueSchema.shape,
     tentativesMax: z.number(),
     issues: z.array(
@@ -104,9 +102,8 @@ const champs = {
       }),
     ),
     source: sourceRefSchema,
-  }), 'skill', 'difficulty'), {
+  }), {
     encInvestiMax: { label: 'Investissement maximal (Enc)' },
-    test: { label: 'Test' },
     ...metaDesChamps(cibleEtendueSchema, { exigees: true }),
     tentativesMax: { label: 'Tentatives maximales' },
     issues: { label: 'Issues' },
@@ -125,7 +122,7 @@ const doc = document(
     surcharge: { label: 'Surcharge', hint: 'Paliers de surcharge de cale (malus de Mouvement/manœuvre)' },
     opportunite: {
       label: "Commerce d'opportunité",
-      hint: 'Test, nombre de tentatives et issues (%) du placement spéculatif de cargaison',
+      hint: 'Cible, nombre de tentatives et issues (%) du placement spéculatif de cargaison',
     },
   },
   { codex: { keys: ['seaCargo'] }, edit: { object: 'unique' } },

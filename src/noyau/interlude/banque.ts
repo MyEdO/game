@@ -29,7 +29,8 @@ import { porteurDeLObjet } from '../monde/carrier';
 import { heroState } from './activite';
 import { INTERLUDE_PURPOSE } from './budget';
 import { INTERET_BANCAIRE, DE_BANCAIRE } from './tables';
-import { openCatalogActivity } from './catalogue';
+import { brouillonDe } from '../verdictsDInterlude/composition';
+import { conclureLaPratique } from './pratique';
 import type { BankDeposit } from './etat';
 
 /** Refus de l'Indice d'intérêts `indice` d'un dépôt `kind` : seul un placement en porte un, entier de 1 à 10. LDB 23 l.166 */
@@ -103,11 +104,9 @@ export function bankWithdraw(get: Get, set: Set, depotId: IdDeDepot): void {
   const dep = (get().bank ?? []).find((d) => d.uid === depotId);
   if (!dep) return;
   if (dep.kind === 'mecenat') {
-    // Retrait de Mécénat (ACE 93 l.49) = 1 Activité résolue par un Test d'Évaluation Intermédiaire :
-    // la modale d'Activité applique la bande (payoutPct) et consomme l'Activité à la validation.
-    const def = activiteDeMecenat(get().catalogue);
-    if (def) openCatalogActivity(get, set, dep.heroId, def, { depotId });
-    return;
+    // ACE 93 l.49
+    const def = garanti(activiteDeMecenat(get().catalogue), depotId, 'Activité de Mécénat');
+    return conclureLaPratique(get, set, dep.heroId, { ...brouillonDe(undefined, def.id), cibles: { depotId } });
   }
   if (dep.kind === 'investir') depenserDesActivites(get, set, dep.heroId, 1, { aBanque: true });
   if (dep.carte && porteurDeLObjet(get(), dep.carte)) {

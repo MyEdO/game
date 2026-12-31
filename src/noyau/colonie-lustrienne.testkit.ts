@@ -2,7 +2,7 @@
  * LA COLONIE DES ENTREPRISES LUSTRIENNES SUR LE BANC (MyEdO/game#5480, lot E-b) : un comptoir aux établissements de
  * fixture bâtis, dans une région au Nouveau Monde ou non, de Taille au choix ; le groupe y est posé, son Bois au fret, et
  * l'interlude s'y ouvre. Carrière, établissements, marchandise, bateaux, table d'expédition, règle et Activités sont
- * DÉCLARÉS ici, sur la forme des Activités de Lustria 88 : gain à `income` sous Statut compté, expédition financée, bateau
+ * DÉCLARÉS ici, sur la forme des Activités de Lustria 88 : Revenus sous Statut compté, expédition financée, bateau
  * construit au rabais de Bois, vivres assurés, et un Test de Ragot modifié par la Taille du lieu.
  * Lustria 88 l.9, l.29-35, l.43-52, l.62-87 ; LDB 23 l.116
  */
@@ -42,6 +42,7 @@ export const REFUS_DE_LA_SALLE = 'Fixture : sans salle.';
 
 const ici = (sorte: string) => ({ kind: 'etablissements', sortes: [sorte], min: 1, enFonction: true });
 const auHeros = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops } });
+const revenus = (pct: number) => ({ kind: 'effet', effet: { type: 'revenus', pct, statut: { tier: 'argent', standing: 3 }, horsDuRang: true } });
 const bateau = (id: string, gold: number) => ({
   id, type: 'vehicles', label: id, source, purchase: { price: { gold, silver: 0, brass: 0 }, availability: 'commune' },
   manoeuvre: 0, ship: { crew: 2, longueurM: 5, capacity: 30, traits: [] }, voies: [{ voie: { id: 'maritime' } }], propulsions: [{ propulsion: { id: 'avirons' }, m: 3, crew: 2 }],
@@ -70,8 +71,8 @@ const LIVRE = {
   'reglesOptionnelles.json': [{ type: 'reglesOptionnelles', id: REGLE_TAILLE, label: 'Taille de fixture', citation: 'LDB 23 l.116', maison: 'fixture', group: 'Activités', kind: 'flag', default: false }],
   'activities.json': [
     {
-      type: 'activities', id: SPECTACLE, label: 'Spectacle de fixture', contexts: ['interlude'], source, resolver: 'income',
-      tests: [{ skill: { id: 'divertissement' }, difficulty: 'accessible' }], statut: { tier: 'argent', standing: 3 },
+      type: 'activities', id: SPECTACLE, label: 'Spectacle de fixture', contexts: ['interlude'], source, temps: { activites: 1 },
+      flow: { kind: 'test', test: { skill: { id: 'divertissement' }, difficulty: 'accessible' }, reussite: revenus(100), echec: revenus(50) },
       when: ici(SALLE), refus: { texte: REFUS_DE_LA_SALLE },
     },
     {

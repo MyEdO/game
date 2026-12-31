@@ -807,7 +807,7 @@ export type RaisonDuRefus =
   | { motif: 'offrandeExigee' | 'achatsOuverts' | 'activiteSansCible' | 'detteEnCours' | 'financementInterdit' | 'apportInvalide'
       | 'talentInconnu' | 'sansMaisonDeBanque' | 'mecenatHorsLieu' | 'bankIndiceHorsPlacement' | 'faveurDueAuHeros'
       | 'faveurImportanteHorsActivite' }
-  | { motif: 'sansExpert' | 'drawPending' | 'deEnAttente' | 'noActivityLeft' | 'activiteHorsAccueil' | 'revenusObliges' | 'revenusInterditsIci' | 'dissensionNotReady' | 'sansCompetenceDeGain'
+  | { motif: 'sansExpert' | 'drawPending' | 'deEnAttente' | 'noActivityLeft' | 'activiteHorsAccueil' | 'revenusObliges' | 'revenusInterditsIci' | 'sansCompetenceDeGain'
       | 'sourceSansCompetenceDeGain' | 'sourceInconnue' | 'sansEntreprise' | 'sansDetteDEntreprise' | 'dejaInvestisseur'
       | 'craftNoSkill' | 'craftNone' | 'inventionNonPlanifiee' | 'entrainementUnknown' | 'rituelNoSelection' | 'rituelEntame' | 'noSavoirMagie'
       | 'noPsychTrait' | 'psychTraitNotTarget' | 'sansArme' | 'noWeaponToMaster' | 'weaponNotTarget' | 'noArtefact' | 'artefactNotTarget'
@@ -832,14 +832,14 @@ export type RaisonDuRefus =
   | { motif: 'specialisationDOuvrageAChoisir'; source: NomDeDonnee }
   | { motif: 'activiteHorsDuFamilier'; qui: NomDeDonnee; activite: NomDeDonnee }
   | { motif: 'activiteDUneBete'; qui: NomDeDonnee }
-  | { motif: 'activiteFermee' | 'activiteHorsCatalogue' | 'activiteSansCompetence' | 'activiteSansVoie' | 'activiteDUnAutreLieu' | 'reserveeAuxDetenus' | 'apresLaBanque'; activite: NomDeDonnee }
+  | { motif: 'activiteFermee' | 'activiteSansVoie' | 'activiteDUnAutreLieu' | 'reserveeAuxDetenus' | 'apresLaBanque'; activite: NomDeDonnee }
   | { motif: 'changementALIntermede' | 'expertRequis'; qui: NomDeDonnee; activite: NomDeDonnee }
   | { motif: 'reussiteSansObjet'; qui: NomDeDonnee; activite: NomDeDonnee; sansObjet: RaisonSansObjet | FaitDeDureeDeMaladie }
   | { motif: 'incomeBlocked'; qui: NomDeDonnee; evenement?: CodexTarget }
   | { motif: 'sourceInterdite'; source: NomDeDonnee; evenement?: CodexTarget }
   | { motif: 'sourceEnRepos'; source: NomDeDonnee }
   | { motif: 'sourceSansPiece'; source: NomDeDonnee }
-  | { motif: 'apportHorsBourse' | 'reputationPurseKo' | 'craftMaterialsKo' | 'bourseDuPayeurInsuffisante'; qui: NomDeDonnee; cout: Money }
+  | { motif: 'apportHorsBourse' | 'craftMaterialsKo' | 'bourseDuPayeurInsuffisante'; qui: NomDeDonnee; cout: Money }
   | { motif: 'orderTooExpensive' | 'apportHorsRichesse' | 'apportAuDela'; cout: Money }
   | { motif: 'apportMinimal'; minimum: Money }
   | { motif: 'objetAuDelaDuPlafond'; cout: Money; plafond: Money }

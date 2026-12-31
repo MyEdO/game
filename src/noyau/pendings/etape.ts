@@ -419,7 +419,7 @@ export interface CascadeStepMeta {
   testDeChacun?: import('./testEtendu').TestDeChacun;
   /** La porte dont l'étape `enfoncerLaPorte` joue un Round. EDO 80 l.11-17 */
   porte?: import('./testEtendu').PorteAEnfoncer;
-  /** Ce que porte le Test d'une Activité (`openCatalogActivity`). LDB 23 l.5 */
+  /** Ce que porte le Test d'une Activité dont une séance avance un ouvrage (`ouvrirLeTestDeLOuvrage`). LDB 23 l.5 */
   activiteEnCours?: import('../interlude/activite').ActiviteEnCours;
   malus?: number;
   /** Le compte de l'exploitation du bien que l'étape chiffre (`deDeLExploitation`). Salzenmund 65 l.76 */

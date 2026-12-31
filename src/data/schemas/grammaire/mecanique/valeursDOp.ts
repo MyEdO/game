@@ -893,10 +893,17 @@ export const prixDuChoixSchema = nommerChamps(z.strictObject({
 }).refine((p) => p.montant !== undefined || p.objets !== undefined, { path: ['montant'], message: 'Un prix a un montant, des objets, ou les deux.' })
   .refine((p) => !p.montant || !('deLEntreprise' in p.montant) || p.payeur === 'heros', { path: ['payeur'], message: 'Un montant lu sur l’Entreprise exige le payeur `heros`.' })
   .refine((p) => p.potDeVin === undefined || p.montant !== undefined, { path: ['potDeVin'], message: 'Un pot-de-vin se négocie sur un montant.' }), { ...metaDesChampsDuPrix, potDeVin: { label: 'pot-de-vin, que le Suborneur négocie' } });
-/** Le prix d'une Activité : sans tirage, ou lu sur l'établissement du héros qui la prend. DSLF 059 l.13 ; DSLF 060 l.11 */
+/** Le prix d'une Activité : sans tirage, ou lu sur l'établissement du héros qui la prend, ou sur ses revenus. DSLF 059 l.13 ;
+ *  DSLF 060 l.11 ; LDB 23 l.226-232 ; CRB 048 l.188 */
 export const prixDActiviteSchema = z.union([
   nommerNoeud(prixSchema, { label: 'Un montant' }),
-  nommerNoeud(nommerChamps(z.strictObject({ montant: montantDeLEntrepriseSchema, payeur: z.literal('heros') }), { montant: { label: 'montant' }, payeur: { label: 'payeur' } }), { label: 'Une part de ce qu’a coûté l’établissement' }),
+  nommerNoeud(nommerChamps(z.strictObject({
+    montant: z.union([
+      nommerNoeud(montantDeLEntrepriseSchema, { label: 'Une part de ce qu’a coûté l’établissement' }),
+      nommerNoeud(nommerChamps(z.strictObject({ revenuMax: z.literal(true) }), { revenuMax: { label: 'maximum de ses revenus' } }), { label: 'Le maximum des revenus de son Statut' }),
+    ]),
+    payeur: z.literal('heros'),
+  }), { montant: { label: 'montant' }, payeur: { label: 'payeur' } }), { label: 'Lu sur l’établissement ou les revenus du héros' }),
 ]);
 /** Le prix d'un nœud `choix`. */
 export type PrixDuChoix = z.output<typeof prixDuChoixSchema>;

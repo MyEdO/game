@@ -201,7 +201,6 @@
         ]
       }
     ],
-    "resolver": "forage",
     "fourrage": "recherche",
     "rule": {
       "id": "trouver-de-la-nourriture",
@@ -339,7 +338,6 @@
         ]
       }
     ],
-    "resolver": "forage",
     "fourrage": "chasse",
     "rule": {
       "id": "trouver-de-la-nourriture",
@@ -555,7 +553,6 @@
         ]
       }
     ],
-    "resolver": "forage",
     "fourrage": "piegeage",
     "rule": {
       "id": "trouver-de-la-nourriture",
@@ -1044,7 +1041,6 @@
     "weatherMod": {
       "sec": -10
     },
-    "resolver": "forage",
     "fourrage": "chasse",
     "rule": {
       "id": "trouver-de-la-nourriture",
@@ -1267,7 +1263,6 @@
     "weatherMod": {
       "sec": -10
     },
-    "resolver": "forage",
     "fourrage": "piegeage",
     "rule": {
       "id": "trouver-de-la-nourriture",
@@ -1364,7 +1359,6 @@
     "weatherMod": {
       "sec": -10
     },
-    "resolver": "forage",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "ch": "053",
@@ -2046,8 +2040,6 @@
       "page": 199,
       "note": "LDB 23 l.184"
     },
-    "difficulty": "accessible",
-    "resolver": "income",
     "desc": "Cette Activité englobe les différentes façons de vous faire de l'argent entre vos aventures. La plupart travailleront sûrement dans une profession reconnue – les Chasseurs de primes chassent les primes, les Patrouilleurs fluviaux surveillent les rivières, les Tueurs de trolls tuent des trolls – d'autres peuvent compter sur une compétence lucrative. Les Personnages les plus fortunés, comme les Nobles et les Marchands, pourraient recevoir une rente en satisfaisant (brièvement) leur famille, ou toucher les intérêts de leurs investissements et entreprises commerciales. Les Voleurs ont une foule de moyens pour obtenir des fonds, bien qu'il vaille mieux ne pas leur demander trop de précisions à ce sujet.\n\nVous obtenez alors les revenus avec lesquels vous commencerez votre prochaine aventure, qui correspond à votre revenu standard déterminé par votre Statut. Certains résultats du Tableau des Événements peuvent directement affecter vos revenus. L'argent que vous obtenez grâce à une Activité *Revenus* vous est seulement remis une fois que vous avez disposé de l'argent de votre dernière aventure (voir *Argent à gaspiller*).",
     "stake": [
       {
@@ -2067,41 +2059,6 @@
       }
     ],
     "stakeForm": "descripteur",
-    "issues": [
-      {
-        "on": "reussite",
-        "resolver": "income",
-        "payoutPct": 100
-      },
-      {
-        "on": "echec",
-        "palier": "minime",
-        "resolver": "income",
-        "payoutPct": 50,
-        "note": "LDB 08 l.110"
-      },
-      {
-        "on": "echec",
-        "palier": "normal",
-        "resolver": "income",
-        "payoutPct": 50,
-        "note": "LDB 08 l.110"
-      },
-      {
-        "on": "echec",
-        "palier": "impressionnant",
-        "resolver": "income",
-        "payoutPct": 50,
-        "note": "LDB 08 l.110"
-      },
-      {
-        "on": "echec",
-        "palier": "stupefiant",
-        "resolver": "income",
-        "payoutPct": 0,
-        "note": "LDB 08 l.110"
-      }
-    ],
     "when": {
       "kind": "not",
       "of": {
@@ -2148,6 +2105,45 @@
         "book": "guide-des-hauts-elfes",
         "page": 125
       }
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "aComposer": "gain",
+        "difficulty": "accessible"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "revenus",
+          "pct": 100
+        }
+      },
+      "echec": {
+        "kind": "si",
+        "condition": {
+          "kind": "slThreshold",
+          "op": "<=",
+          "value": "stupefiant"
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "revenus",
+            "pct": 0
+          }
+        },
+        "sinon": {
+          "kind": "effet",
+          "effet": {
+            "type": "revenus",
+            "pct": 50
+          }
+        }
+      }
+    },
+    "temps": {
+      "activites": 1
     }
   },
   {
@@ -2180,20 +2176,6 @@
     "service": {
       "id": "port"
     },
-    "difficulty": "accessible",
-    "resolver": "income",
-    "issues": [
-      {
-        "on": "reussite",
-        "resolver": "income",
-        "payoutPct": 100
-      },
-      {
-        "on": "echec",
-        "resolver": "income",
-        "payoutPct": 50
-      }
-    ],
     "stake": [
       {
         "genre": "reussite",
@@ -2253,6 +2235,30 @@
         "book": "guide-des-hauts-elfes",
         "page": 125
       }
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "aComposer": "gain",
+        "difficulty": "accessible"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "revenus",
+          "pct": 100
+        }
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "revenus",
+          "pct": 50
+        }
+      }
+    },
+    "temps": {
+      "activites": 1
     }
   },
   {
@@ -2377,8 +2383,6 @@
       "book": "livre-de-base",
       "page": 196
     },
-    "difficulty": "difficile",
-    "resolver": "learnTalent",
     "descRef": {
       "book": "livre-de-base",
       "ch": "23",
@@ -2408,6 +2412,29 @@
     "stakeForm": "descripteur",
     "enGeole": {
       "faveur": "majeure"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "aComposer": "talent",
+        "difficulty": "difficile"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "apprendreLeTalent"
+        }
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "apprendreLeTalent",
+          "enVain": true
+        }
+      }
+    },
+    "temps": {
+      "activites": 1
     }
   },
   {
@@ -2440,9 +2467,17 @@
     "service": {
       "id": "guilde"
     },
-    "resolver": "learnTalent",
     "enGeole": {
       "faveur": "majeure"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "apprendreLeTalent"
+      }
+    },
+    "temps": {
+      "activites": 1
     }
   },
   {
@@ -2460,7 +2495,6 @@
       "book": "livre-de-base",
       "page": 197
     },
-    "resolver": "entrainement",
     "descRef": {
       "book": "livre-de-base",
       "ch": "23",
@@ -2477,6 +2511,15 @@
     },
     "enGeole": {
       "faveur": "majeure"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "sEntrainer"
+      }
+    },
+    "temps": {
+      "activites": 1
     }
   },
   {
@@ -2509,11 +2552,19 @@
     "service": {
       "id": "guilde"
     },
-    "resolver": "entrainement",
     "expert": "pourAvancee",
     "maison": "Training (CRB 048 l.216) : « For some specialist Skills » et « The GM chooses an Advanced Skill » (CRB 046 l.21) — l'expert (Consulter un expert) est exigé pour toute Compétence avancée.",
     "enGeole": {
       "faveur": "majeure"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "sEntrainer"
+      }
+    },
+    "temps": {
+      "activites": 1
     }
   },
   {
@@ -2533,16 +2584,6 @@
       "note": "ADE II 21 l.41"
     },
     "maison": "Au Succès Impressionnant, le livre laisse au MJ de taire les détails d’une Particularité (ADE II 21 l.46) : ils sont tous donnés. Le livre ne dit pas quelles Particularités se voient (l.47-52) : est évidente celle dont la description montre un signe à tous ou à qui a le Talent qu’elle nomme, cachée toute autre. Valeurs maison révisables.",
-    "tests": [
-      {
-        "skill": {
-          "id": "savoir",
-          "spec": "magie"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
-    "resolver": "identify",
     "desc": "La plupart des Personnages ne savent rien des capacités d'un artefact avant de procéder à des recherches ou des expérimentations. Pour les Personnages dotés du Talent Détection d'artefact, c'est plutôt simple : en touchant l'objet, ils peuvent effectuer un Test d'**Intuition** et étudier l'artefact. Pour d'autres sorciers, la tâche est plus ardue et nécessite généralement une semaine par tentative, souvent dans un laboratoire, une bibliothèque bien fournie ou un autre espace approprié. C'est un processus décourageant, car les objets magiques sont dangereux lorsqu'ils sont manipulés dans l'ignorance. Pour identifier un artefact magique, un Personnage doit effectuer un Test de **Savoir (Magie) Intermédiaire (+0)** et consulter le tableau suivant.",
     "stake": [
       {
@@ -2581,7 +2622,120 @@
         "effet": "ses Particularités évidentes, et au moins deux fausses tenues pour vraies."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "savoir",
+          "spec": "magie"
+        },
+        "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "si",
+        "condition": {
+          "kind": "slThreshold",
+          "op": ">=",
+          "value": "impressionnant"
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "identifierLObjet",
+            "apprend": "tout"
+          }
+        },
+        "sinon": {
+          "kind": "si",
+          "condition": {
+            "kind": "slThreshold",
+            "op": ">=",
+            "value": "normal"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "identifierLObjet",
+              "apprend": "visible"
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "identifierLObjet",
+              "apprend": "uneCachee"
+            }
+          }
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "subirLEnergieEtudiee"
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "identifierLObjet",
+              "apprend": "evident"
+            }
+          },
+          {
+            "kind": "si",
+            "condition": {
+              "kind": "slThreshold",
+              "op": "<=",
+              "value": "stupefiant"
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "seMeprendre",
+                "soupcons": 2
+              }
+            },
+            "sinon": {
+              "kind": "si",
+              "condition": {
+                "kind": "slThreshold",
+                "op": "<=",
+                "value": "impressionnant"
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "seMeprendre",
+                  "soupcons": 1
+                }
+              },
+              "sinon": {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": "<=",
+                  "value": -2
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "seMeprendre",
+                    "soupcons": 0
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    }
   },
   {
     "id": "convalescence",
@@ -2681,14 +2835,6 @@
       "book": "altdorf-couronne-de-l-empire",
       "page": 219
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "priere"
-        },
-        "difficulty": "accessible"
-      }
-    ],
     "descRef": {
       "book": "altdorf-couronne-de-l-empire",
       "ch": "93",
@@ -2703,81 +2849,6 @@
         }
       ]
     },
-    "issues": [
-      {
-        "on": "reussite",
-        "palier": "impressionnant",
-        "ops": [
-          {
-            "op": "sinMod",
-            "amount": -2
-          },
-          {
-            "op": "penitenceAchevee"
-          }
-        ],
-        "note": "Si vous réussissez, enlevez 1 point de Péché, ou 2 sur un Succès Impressionnant (+4 DR) ou mieux."
-      },
-      {
-        "on": "reussite",
-        "palier": "stupefiant",
-        "ops": [
-          {
-            "op": "sinMod",
-            "amount": -2
-          },
-          {
-            "op": "penitenceAchevee"
-          }
-        ],
-        "note": "Si vous réussissez, enlevez 1 point de Péché, ou 2 sur un Succès Impressionnant (+4 DR) ou mieux."
-      },
-      {
-        "on": "reussite",
-        "palier": "minime",
-        "ops": [
-          {
-            "op": "sinMod",
-            "amount": -1
-          },
-          {
-            "op": "penitenceAchevee"
-          }
-        ],
-        "note": "Si vous réussissez, enlevez 1 point de Péché."
-      },
-      {
-        "on": "reussite",
-        "palier": "normal",
-        "ops": [
-          {
-            "op": "sinMod",
-            "amount": -1
-          },
-          {
-            "op": "penitenceAchevee"
-          }
-        ],
-        "note": "Si vous réussissez, enlevez 1 point de Péché."
-      },
-      {
-        "on": "echec",
-        "ops": [
-          {
-            "op": "condition",
-            "id": {
-              "id": "extenue"
-            },
-            "pourLaProchaineAventure": "pendant"
-          }
-        ],
-        "note": "Si vous échouez ce Test, vous subissez 1 État Exténué le premier jour de votre prochaine aventure : vous souffrez d'une fatigue physique et spirituelle."
-      },
-      {
-        "on": "maladresse",
-        "note": "Si vous faites une Maladresse sur le jet, réalisez un Test sur le Tableau de la Colère des Dieux (WFJDR, p. 218) à la place."
-      }
-    ],
     "where": [
       "altdorf"
     ],
@@ -2798,7 +2869,95 @@
         "effet": "un tirage sur la Colère des Dieux à la place."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "priere"
+        },
+        "difficulty": "accessible"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "si",
+            "condition": {
+              "kind": "slThreshold",
+              "op": ">=",
+              "value": "impressionnant"
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "sinMod",
+                    "amount": -2
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "sinMod",
+                    "amount": -1
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "penitenceAchevee"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "echec": {
+        "kind": "si",
+        "condition": {
+          "kind": "not",
+          "of": {
+            "kind": "maladresse"
+          }
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "extenue"
+                },
+                "pourLaProchaineAventure": "pendant"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "temps": {
+      "activites": 1
+    }
   },
   {
     "id": "entrainement-arme-inhabituelle",
@@ -2815,21 +2974,6 @@
       "book": "altdorf-couronne-de-l-empire",
       "page": 219
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "corps-a-corps"
-        },
-        "difficulty": "complexe"
-      },
-      {
-        "skill": {
-          "id": "projectiles"
-        },
-        "difficulty": "complexe"
-      }
-    ],
-    "resolver": "masterWeapon",
     "descRef": {
       "book": "altdorf-couronne-de-l-empire",
       "ch": "93",
@@ -2844,17 +2988,6 @@
         }
       ]
     },
-    "issues": [
-      {
-        "on": "reussite",
-        "resolver": "masterWeapon",
-        "note": "Si le Test réussit, vous avez maîtrisé l'arme."
-      },
-      {
-        "on": "echec",
-        "note": "Si vous échouez, le Personnage devra attendre le prochain moment de pause après une aventure pour recommencer."
-      }
-    ],
     "where": [
       "altdorf"
     ],
@@ -2870,7 +3003,34 @@
         "effet": "rien — l'entraînement est à reprendre à la prochaine pause."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "flow": {
+      "kind": "test",
+      "test": {
+        "aComposer": "arme",
+        "difficulty": "complexe"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "maitriserLArme"
+        }
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "journal",
+          "desc": "Si vous échouez, le Personnage devra attendre le prochain moment de pause après une aventure pour recommencer.",
+          "adapteDe": {
+            "book": "altdorf-couronne-de-l-empire",
+            "page": 219
+          }
+        }
+      }
+    },
+    "temps": {
+      "activites": 1
+    }
   },
   {
     "id": "tester-objets-magiques",
@@ -2887,15 +3047,6 @@
       "book": "altdorf-couronne-de-l-empire",
       "page": 219
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "recherche"
-        },
-        "difficulty": "complexe"
-      }
-    ],
-    "resolver": "identifyByResearch",
     "descRef": {
       "book": "altdorf-couronne-de-l-empire",
       "ch": "93",
@@ -2910,66 +3061,6 @@
         }
       ]
     },
-    "issues": [
-      {
-        "on": "reussite",
-        "palier": "stupefiant",
-        "resolver": "identifyByResearch",
-        "note": "Le Personnage est capable d'étudier l'objet en profondeur. Il découvre comment exploiter son plein potentiel, et a conscience de tous les dangers éventuels de son utilisation."
-      },
-      {
-        "on": "reussite",
-        "palier": "impressionnant",
-        "resolver": "identifyByResearch",
-        "note": "Le Personnage est capable d'étudier l'objet en profondeur. Il découvre comment exploiter son plein potentiel, et a conscience de tous les dangers éventuels de son utilisation."
-      },
-      {
-        "on": "reussite",
-        "palier": "normal",
-        "resolver": "identifyByResearch",
-        "note": "Le Personnage peut découvrir la fonction principale de l'objet et comment l'activer."
-      },
-      {
-        "on": "reussite",
-        "palier": "minime",
-        "resolver": "identifyByResearch",
-        "note": "Le Personnage peut découvrir la fonction principale de l'objet et comment l'activer."
-      },
-      {
-        "on": "echec",
-        "palier": "minime",
-        "note": "Le Personnage ne découvre aucune information utile sur l'artéfact."
-      },
-      {
-        "on": "echec",
-        "palier": "normal",
-        "note": "Le Personnage ne découvre aucune information utile sur l'artéfact."
-      },
-      {
-        "on": "echec",
-        "palier": "impressionnant",
-        "ops": [
-          {
-            "op": "corruptionExposure",
-            "niveau": "mineure",
-            "nature": "physique"
-          }
-        ],
-        "note": "Le Personnage manipule l'objet avec une telle incompétence qu'une dangereuse contamination magique se produit. Il ne découvre rien sur l'objet, et doit en plus réaliser un Test d'Exposition mineure à la Corruption."
-      },
-      {
-        "on": "echec",
-        "palier": "stupefiant",
-        "ops": [
-          {
-            "op": "corruptionExposure",
-            "niveau": "mineure",
-            "nature": "physique"
-          }
-        ],
-        "note": "Le Personnage manipule l'objet avec une telle incompétence qu'une dangereuse contamination magique se produit. Il ne découvre rien sur l'objet, et doit en plus réaliser un Test d'Exposition mineure à la Corruption."
-      }
-    ],
     "where": [
       "altdorf"
     ],
@@ -2990,7 +3081,101 @@
         "effet": "rien ; à −4 DR ou pire, un Test d'Exposition mineure à la Corruption en plus."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "recherche"
+        },
+        "difficulty": "complexe"
+      },
+      "reussite": {
+        "kind": "si",
+        "condition": {
+          "kind": "slThreshold",
+          "op": ">=",
+          "value": "impressionnant"
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "identifierLObjet",
+            "apprend": "tout"
+          }
+        },
+        "sinon": {
+          "kind": "effet",
+          "effet": {
+            "type": "identifierLObjet",
+            "apprend": "activation"
+          }
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "subirLEnergieEtudiee"
+            }
+          },
+          {
+            "kind": "si",
+            "condition": {
+              "kind": "slThreshold",
+              "op": "<=",
+              "value": "impressionnant"
+            },
+            "alors": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "journal",
+                    "desc": "Le Personnage manipule l'objet avec une telle incompétence qu'une dangereuse contamination magique se produit. Il ne découvre rien sur l'objet, et doit en plus réaliser un Test d'Exposition mineure à la Corruption.",
+                    "adapteDe": {
+                      "book": "altdorf-couronne-de-l-empire",
+                      "page": 219
+                    }
+                  }
+                },
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "corruptionExposure",
+                        "niveau": "mineure",
+                        "nature": "physique"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "journal",
+                "desc": "Le Personnage ne découvre aucune information utile sur l'artéfact.",
+                "adapteDe": {
+                  "book": "altdorf-couronne-de-l-empire",
+                  "page": 219
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    }
   },
   {
     "id": "mecenat",
@@ -3007,15 +3192,6 @@
       "book": "altdorf-couronne-de-l-empire",
       "page": 220
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "evaluation"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
-    "resolver": "mecenat",
     "descRef": {
       "book": "altdorf-couronne-de-l-empire",
       "ch": "93",
@@ -3030,69 +3206,6 @@
         }
       ]
     },
-    "issues": [
-      {
-        "on": "reussite",
-        "drMin": 6,
-        "payoutPct": 120,
-        "note": "La pièce devient un classique instantané, et même les mécènes qui ont donné peu d'argent sont vus comme des patrons des arts aux goûts certains. Au cours de la prochaine aventure, vous pouvez inverser tout Test de Sociabilité quand vous avez affaire à un amateur de théâtre. Vous regagnez votre investissement, avec un profit de 20 %.",
-        "ops": [
-          {
-            "op": "grantReverseToken",
-            "characteristic": "sociabilite",
-            "contexte": "amateurDeTheatre",
-            "illimite": true
-          }
-        ]
-      },
-      {
-        "on": "reussite",
-        "drMin": 3,
-        "drMax": 5,
-        "payoutPct": 100,
-        "note": "La pièce rencontre un succès modéré. Au cours de la prochaine aventure, vous pouvez inverser un Test de Sociabilité quand vous avez affaire à un amateur d'art. Vous regagnez votre investissement.",
-        "ops": [
-          {
-            "op": "grantReverseToken",
-            "characteristic": "sociabilite",
-            "contexte": "amateurDArt"
-          }
-        ]
-      },
-      {
-        "on": "reussite",
-        "drMin": 0,
-        "drMax": 2,
-        "payoutPct": 50,
-        "note": "La pièce est considérée comme un peu trop moralisatrice, mais les places se vendent bien. Au cours de la prochaine aventure, vous pouvez inverser un Test de Sociabilité quand vous avez affaire à un amateur d'art. Vous regagnez la moitié de votre investissement.",
-        "ops": [
-          {
-            "op": "grantReverseToken",
-            "characteristic": "sociabilite",
-            "contexte": "amateurDArt"
-          }
-        ]
-      },
-      {
-        "on": "echec",
-        "drMin": -2,
-        "payoutPct": 0,
-        "note": "La pièce est considérée comme extrêmement ennuyeuse par les quelques personnes à l'avoir vue. Vous perdez votre investissement."
-      },
-      {
-        "on": "echec",
-        "drMin": -5,
-        "drMax": -3,
-        "payoutPct": 0,
-        "note": "La pièce est tellement mauvaise qu'elle en est insultante : les tentatives d'humour aux dépens de la noblesse ne font rire personne. Vous perdez votre investissement, et un noble offensé jure de provoquer en duel tous ceux qui l'ont financée."
-      },
-      {
-        "on": "echec",
-        "drMax": -6,
-        "payoutPct": 0,
-        "note": "La performance est un désastre. Peut-être qu'elle n'était qu'une ruse grossière pour faire de l'évasion fiscale ou un rituel du Chaos. Votre Personnage attire l'attention d'un inspecteur fiscal royal d'Altdorf ou d'un répurgateur de la ville (à vous de choisir)."
-      }
-    ],
     "where": [
       "altdorf"
     ],
@@ -3121,7 +3234,208 @@
         "effet": "ta mise est perdue."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "evaluation"
+        },
+        "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "si",
+        "condition": {
+          "kind": "slThreshold",
+          "op": ">=",
+          "value": 6
+        },
+        "alors": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "journal",
+                "desc": "La pièce devient un classique instantané, et même les mécènes qui ont donné peu d'argent sont vus comme des patrons des arts aux goûts certains. Au cours de la prochaine aventure, vous pouvez inverser tout Test de Sociabilité quand vous avez affaire à un amateur de théâtre. Vous regagnez votre investissement, avec un profit de 20 %.",
+                "adapteDe": {
+                  "book": "altdorf-couronne-de-l-empire",
+                  "page": 220
+                }
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "rendreLeMecenat",
+                "pct": 120
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "grantReverseToken",
+                    "characteristic": "sociabilite",
+                    "contexte": "amateurDeTheatre",
+                    "illimite": true
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "sinon": {
+          "kind": "si",
+          "condition": {
+            "kind": "slThreshold",
+            "op": ">=",
+            "value": 3
+          },
+          "alors": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "journal",
+                  "desc": "La pièce rencontre un succès modéré. Au cours de la prochaine aventure, vous pouvez inverser un Test de Sociabilité quand vous avez affaire à un amateur d'art. Vous regagnez votre investissement.",
+                  "adapteDe": {
+                    "book": "altdorf-couronne-de-l-empire",
+                    "page": 220
+                  }
+                }
+              },
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "rendreLeMecenat",
+                  "pct": 100
+                }
+              },
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "grantReverseToken",
+                      "characteristic": "sociabilite",
+                      "contexte": "amateurDArt"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "sinon": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "journal",
+                  "desc": "La pièce est considérée comme un peu trop moralisatrice, mais les places se vendent bien. Au cours de la prochaine aventure, vous pouvez inverser un Test de Sociabilité quand vous avez affaire à un amateur d'art. Vous regagnez la moitié de votre investissement.",
+                  "adapteDe": {
+                    "book": "altdorf-couronne-de-l-empire",
+                    "page": 220
+                  }
+                }
+              },
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "rendreLeMecenat",
+                  "pct": 50
+                }
+              },
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "grantReverseToken",
+                      "characteristic": "sociabilite",
+                      "contexte": "amateurDArt"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "si",
+            "condition": {
+              "kind": "slThreshold",
+              "op": "<=",
+              "value": -6
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "journal",
+                "desc": "La performance est un désastre. Peut-être qu'elle n'était qu'une ruse grossière pour faire de l'évasion fiscale ou un rituel du Chaos. Votre Personnage attire l'attention d'un inspecteur fiscal royal d'Altdorf ou d'un répurgateur de la ville (à vous de choisir).",
+                "adapteDe": {
+                  "book": "altdorf-couronne-de-l-empire",
+                  "page": 220
+                }
+              }
+            },
+            "sinon": {
+              "kind": "si",
+              "condition": {
+                "kind": "slThreshold",
+                "op": "<=",
+                "value": -3
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "journal",
+                  "desc": "La pièce est tellement mauvaise qu'elle en est insultante : les tentatives d'humour aux dépens de la noblesse ne font rire personne. Vous perdez votre investissement, et un noble offensé jure de provoquer en duel tous ceux qui l'ont financée.",
+                  "adapteDe": {
+                    "book": "altdorf-couronne-de-l-empire",
+                    "page": 220
+                  }
+                }
+              },
+              "sinon": {
+                "kind": "effet",
+                "effet": {
+                  "type": "journal",
+                  "desc": "La pièce est considérée comme extrêmement ennuyeuse par les quelques personnes à l'avoir vue. Vous perdez votre investissement.",
+                  "adapteDe": {
+                    "book": "altdorf-couronne-de-l-empire",
+                    "page": 220
+                  }
+                }
+              }
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "rendreLeMecenat",
+              "pct": 0
+            }
+          }
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    }
   },
   {
     "id": "recherche-universitaire",
@@ -3138,15 +3452,6 @@
       "book": "altdorf-couronne-de-l-empire",
       "page": 220
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "recherche"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
-    "resolver": "memorizeDiscount",
     "descRef": {
       "book": "altdorf-couronne-de-l-empire",
       "ch": "93",
@@ -3161,13 +3466,6 @@
         }
       ]
     },
-    "issues": [
-      {
-        "on": "reussite",
-        "resolver": "memorizeDiscount",
-        "note": "Chaque +DR vous permet de mémoriser un sort pour 100PX de moins que son prix normal (pour un minimum de 100PX). Pour bénéficier de cette réduction, vous devez acheter le sort immédiatement."
-      }
-    ],
     "where": [
       "altdorf"
     ],
@@ -3178,7 +3476,32 @@
         "effet": "le sort choisi coûte 100 PX de moins par DR (minimum 100 PX) — l'achat se fait dans la foulée."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "recherche"
+        },
+        "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "memoriserLeSort",
+          "remiseParDR": 100
+        }
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "subirLEnergieEtudiee"
+        }
+      }
+    },
+    "temps": {
+      "activites": 1
+    }
   },
   {
     "id": "commerce-opportunite",
@@ -5083,14 +5406,6 @@
       "book": "livre-de-base",
       "page": 197
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "dressage"
-        },
-        "difficulty": "accessible"
-      }
-    ],
     "descRef": {
       "book": "livre-de-base",
       "ch": "23",
@@ -5105,31 +5420,6 @@
         }
       ]
     },
-    "resolver": "dressageAnimal",
-    "voiesParGroupe": [
-      {
-        "groupe": {
-          "id": "animal-doue"
-        },
-        "discipline": {
-          "id": "dresse-dompte"
-        },
-        "skill": {
-          "id": "emprise-sur-les-animaux"
-        },
-        "talent": {
-          "id": "affinite-avec-les-animaux"
-        },
-        "mature": "complexe"
-      }
-    ],
-    "issues": [
-      {
-        "on": "reussite",
-        "resolver": "dressageAnimal",
-        "note": "En cas de réussite, ajoutez une Compétence à votre animal, choisie parmi les Traits de créature Dressé (voir page 339)."
-      }
-    ],
     "stake": [
       {
         "genre": "reussite",
@@ -5138,7 +5428,44 @@
       }
     ],
     "stakeForm": "descripteur",
-    "maison": "Disciplines de chasse (DSLF 126 l.45, DSLF 127 l.33) : l’Activité les apprend comme les autres, une par Test réussi, aux seules bêtes des Spécialisations que nomme la discipline et à sa Difficulté d’apprentissage ; l’heure ou les trois heures de leçon et le jour de repos après un échec tiennent dans la semaine de l’Activité. À une bête adulte et encore sauvage d’un Groupe qui a sa propre voie (ADE3 70 l.5), la plus dure des deux Difficultés s’applique. Dressé (Dompté) d’abord (« should ») est un conseil : la discipline se propose en tête, sans être exigée. Les Tests que nomme chaque discipline (DSLF 126 l.49-57, DSLF 127 l.37-41) sont ceux de l’ordre donné, pas de l’apprentissage. Valeurs maison révisables."
+    "maison": "Disciplines de chasse (DSLF 126 l.45, DSLF 127 l.33) : l’Activité les apprend comme les autres, une par Test réussi, aux seules bêtes des Spécialisations que nomme la discipline et à sa Difficulté d’apprentissage ; l’heure ou les trois heures de leçon et le jour de repos après un échec tiennent dans la semaine de l’Activité. À une bête adulte et encore sauvage d’un Groupe qui a sa propre voie (ADE3 70 l.5), la plus dure des deux Difficultés s’applique. Dressé (Dompté) d’abord (« should ») est un conseil : la discipline se propose en tête, sans être exigée. Les Tests que nomme chaque discipline (DSLF 126 l.49-57, DSLF 127 l.37-41) sont ceux de l’ordre donné, pas de l’apprentissage. Valeurs maison révisables.",
+    "flow": {
+      "kind": "test",
+      "test": {
+        "aComposer": "dressage",
+        "difficulty": "accessible"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "dresserLaBete",
+          "voiesParGroupe": [
+            {
+              "groupe": {
+                "id": "animal-doue"
+              },
+              "discipline": {
+                "id": "dresse-dompte"
+              },
+              "skill": {
+                "id": "emprise-sur-les-animaux"
+              },
+              "talent": {
+                "id": "affinite-avec-les-animaux"
+              },
+              "mature": "complexe"
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    }
   },
   {
     "id": "dernieres-nouvelles",
@@ -5428,28 +5755,6 @@
       "book": "livre-de-base",
       "page": 200
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "corps-a-corps"
-        },
-        "difficulty": "intermediaire"
-      },
-      {
-        "skill": {
-          "id": "projectiles"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
-    "classGate": {
-      "classes": [
-        "guerriers",
-        "itinerants"
-      ],
-      "outsidePenalty": 1
-    },
-    "resolver": "combatTraining",
     "descRef": {
       "book": "livre-de-base",
       "ch": "23",
@@ -5476,7 +5781,59 @@
         "effet": "aucun bénéfice."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "corps-a-corps"
+        },
+        "difficulty": "intermediaire",
+        "ou": [
+          {
+            "skill": {
+              "id": "projectiles"
+            },
+            "difficulty": "intermediaire"
+          }
+        ],
+        "difficultyBy": [
+          {
+            "when": {
+              "kind": "not",
+              "of": {
+                "kind": "classeDeCarriere",
+                "classes": [
+                  "guerriers",
+                  "itinerants"
+                ]
+              }
+            },
+            "crans": -1
+          }
+        ]
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "grantReverseToken",
+              "competenceDuTest": true
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    }
   },
   {
     "id": "entrainement-au-combat-5e",
@@ -5559,7 +5916,16 @@
     "service": {
       "id": "guilde"
     },
-    "resolver": "passageDeNiveau"
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "changerDeCarriere",
+        "porte": "niveau"
+      }
+    },
+    "temps": {
+      "activites": 1
+    }
   },
   {
     "id": "changement-de-carriere-5e",
@@ -5591,9 +5957,18 @@
     "service": {
       "id": "guilde"
     },
-    "resolver": "changementDeCarriere",
     "maison": "« Assuming your GM agrees » et « not every Career is available to every Species » (CRB 048 l.72) : le changement est permis vers toute carrière que la donnée ouvre à l'Espèce du héros (`races` de la carrière), refusé vers les autres.",
-    "enGeole": {}
+    "enGeole": {},
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "changerDeCarriere",
+        "porte": "carriere"
+      }
+    },
+    "temps": {
+      "activites": 1
+    }
   },
   {
     "id": "consulter-un-expert",
@@ -6418,9 +6793,17 @@
     "service": {
       "id": "forgeron"
     },
-    "resolver": "commande",
     "expert": "requis",
-    "maison": "Passer commande (LDB 23 l.180-182) : le « fournisseur approprié pour ce type d’objet » est l’expert que le héros connaît, quel que soit l’objet commandé ; un seul *Consulter un expert* réussi suffit donc à toutes ses commandes."
+    "maison": "Passer commande (LDB 23 l.180-182) : le « fournisseur approprié pour ce type d’objet » est l’expert que le héros connaît, quel que soit l’objet commandé ; un seul *Consulter un expert* réussi suffit donc à toutes ses commandes.",
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "passerCommande"
+      }
+    },
+    "temps": {
+      "activites": 1
+    }
   },
   {
     "id": "passer-commande-5e",
@@ -6452,8 +6835,16 @@
     "service": {
       "id": "forgeron"
     },
-    "resolver": "commande",
-    "expert": "requis"
+    "expert": "requis",
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "passerCommande"
+      }
+    },
+    "temps": {
+      "activites": 1
+    }
   },
   {
     "id": "equipement-sur-mesure-5e",
@@ -6685,25 +7076,6 @@
     "service": {
       "id": "forgeron"
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "metier",
-          "spec": "ingenieur"
-        },
-        "difficulty": "difficile"
-      }
-    ],
-    "resolver": "invention",
-    "recettes": {
-      "pistolet-a-repetition": [
-        "pistolet",
-        "pistolet"
-      ]
-    },
-    "difficulteDeConstruction": "tresDifficile",
-    "materiauxDeConstruction": 2,
-    "commandeDeConstruction": 6,
     "maison": "Invention ! (LDB 23 l.155, l.160) : « Il revient au MJ de finaliser les règles exactes encadrant votre nouvelle invention » — les inventions possibles sont les recettes de cette entrée, chacune une Trapping existante ; la Difficulté du Plan, « fixée par l’extravagance de la combinaison des équipements que vous proposez, déterminée par le MJ », est celle du Test de l’Activité (Difficile, le pistolet à répétition étant sa seule recette).",
     "stake": [
       {
@@ -6717,7 +7089,39 @@
         "effet": "le plan n’est pas achevé."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "metier",
+          "spec": "ingenieur"
+        },
+        "difficulty": "difficile"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "planifierLInvention",
+          "recettes": {
+            "pistolet-a-repetition": [
+              "pistolet",
+              "pistolet"
+            ]
+          },
+          "difficulteDeConstruction": "tresDifficile",
+          "materiaux": 2,
+          "commande": 6
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    }
   },
   {
     "id": "invention-5e",
@@ -6749,25 +7153,6 @@
     "service": {
       "id": "forgeron"
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "metier",
-          "spec": "ingenieur"
-        },
-        "difficulty": "difficile"
-      }
-    ],
-    "resolver": "invention",
-    "recettes": {
-      "pistolet-a-repetition": [
-        "pistolet",
-        "pistolet"
-      ]
-    },
-    "difficulteDeConstruction": "tresDifficile",
-    "materiauxDeConstruction": 2,
-    "commandeDeConstruction": 6,
     "maison": "Invent! (CRB 048 l.161-165, l.172) : « The exact effects of any invention are ultimately determined by the GM » — les inventions possibles sont les recettes de cette entrée, chacune une Trapping existante ; la Difficulté du Plan, « determined by the GM according to how ambitious or outlandish the invention is », est celle du Test de l'Activité (Difficile, le pistolet à répétition étant sa seule recette).",
     "stake": [
       {
@@ -6781,7 +7166,39 @@
         "effet": "le plan n'est pas achevé."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "metier",
+          "spec": "ingenieur"
+        },
+        "difficulty": "difficile"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "planifierLInvention",
+          "recettes": {
+            "pistolet-a-repetition": [
+              "pistolet",
+              "pistolet"
+            ]
+          },
+          "difficulteDeConstruction": "tresDifficile",
+          "materiaux": 2,
+          "commande": 6
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    }
   },
   {
     "id": "dressage-5e",
@@ -6813,32 +7230,6 @@
     "service": {
       "id": "ferme"
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "dressage"
-        },
-        "difficulty": "accessible"
-      }
-    ],
-    "resolver": "dressageAnimal",
-    "voiesParGroupe": [
-      {
-        "groupe": {
-          "id": "animal-doue"
-        },
-        "discipline": {
-          "id": "dresse-dompte"
-        },
-        "skill": {
-          "id": "emprise-sur-les-animaux"
-        },
-        "talent": {
-          "id": "affinite-avec-les-animaux"
-        },
-        "mature": "complexe"
-      }
-    ],
     "stake": [
       {
         "genre": "reussite",
@@ -6847,7 +7238,44 @@
       }
     ],
     "stakeForm": "descripteur",
-    "maison": "Disciplines de chasse (DSLF 126 l.45, DSLF 127 l.33) : l’Activité les apprend comme les autres, une par Test réussi, aux seules bêtes des Spécialisations que nomme la discipline et à sa Difficulté d’apprentissage ; l’heure ou les trois heures de leçon et le jour de repos après un échec tiennent dans la semaine de l’Activité. À une bête adulte et encore sauvage d’un Groupe qui a sa propre voie (ADE3 70 l.5), la plus dure des deux Difficultés s’applique. Dressé (Dompté) d’abord (« should ») est un conseil : la discipline se propose en tête, sans être exigée. Les Tests que nomme chaque discipline (DSLF 126 l.49-57, DSLF 127 l.37-41) sont ceux de l’ordre donné, pas de l’apprentissage. Valeurs maison révisables."
+    "maison": "Disciplines de chasse (DSLF 126 l.45, DSLF 127 l.33) : l’Activité les apprend comme les autres, une par Test réussi, aux seules bêtes des Spécialisations que nomme la discipline et à sa Difficulté d’apprentissage ; l’heure ou les trois heures de leçon et le jour de repos après un échec tiennent dans la semaine de l’Activité. À une bête adulte et encore sauvage d’un Groupe qui a sa propre voie (ADE3 70 l.5), la plus dure des deux Difficultés s’applique. Dressé (Dompté) d’abord (« should ») est un conseil : la discipline se propose en tête, sans être exigée. Les Tests que nomme chaque discipline (DSLF 126 l.49-57, DSLF 127 l.37-41) sont ceux de l’ordre donné, pas de l’apprentissage. Valeurs maison révisables.",
+    "flow": {
+      "kind": "test",
+      "test": {
+        "aComposer": "dressage",
+        "difficulty": "accessible"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "dresserLaBete",
+          "voiesParGroupe": [
+            {
+              "groupe": {
+                "id": "animal-doue"
+              },
+              "discipline": {
+                "id": "dresse-dompte"
+              },
+              "skill": {
+                "id": "emprise-sur-les-animaux"
+              },
+              "talent": {
+                "id": "affinite-avec-les-animaux"
+              },
+              "mature": "complexe"
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    }
   },
   {
     "id": "faites-moi-une-faveur",
@@ -6879,8 +7307,16 @@
     "service": {
       "id": "demeure"
     },
-    "resolver": "rachatDeFaveur",
-    "maison": "Faites-moi une faveur ! (LDB 23 l.145-147) : l’« accord du MJ » est toujours donné ; une Faveur Mineure s’acquitte par une Activité, une Faveur Majeure par deux Activités consécutives, le minimum de « deux Activités consécutives ou plus »."
+    "maison": "Faites-moi une faveur ! (LDB 23 l.145-147) : l’« accord du MJ » est toujours donné ; une Faveur Mineure s’acquitte par une Activité, une Faveur Majeure par deux Activités consécutives, le minimum de « deux Activités consécutives ou plus ».",
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "acquitterLaFaveur"
+      }
+    },
+    "temps": {
+      "activites": 1
+    }
   },
   {
     "id": "faites-moi-une-faveur-5e",
@@ -6912,7 +7348,15 @@
     "service": {
       "id": "demeure"
     },
-    "resolver": "rachatDeFaveur"
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "acquitterLaFaveur"
+      }
+    },
+    "temps": {
+      "activites": 1
+    }
   },
   {
     "id": "laver-son-nom-5e",
@@ -7332,21 +7776,6 @@
       "book": "livre-de-base",
       "page": 201
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "savoir"
-        },
-        "difficulty": "accessible"
-      }
-    ],
-    "classGate": {
-      "classes": [
-        "lettres"
-      ],
-      "outsidePenalty": 1
-    },
-    "resolver": "knowledgeResearch",
     "descRef": {
       "book": "livre-de-base",
       "ch": "23",
@@ -7361,22 +7790,6 @@
         }
       ]
     },
-    "issues": [
-      {
-        "on": "reussite",
-        "note": "Sur un succès, vous apprenez une part de connaissance intéressante, utile ou cachée sur le sujet recherché ; chaque DR ajoute une autre tranche d'informations pertinentes."
-      },
-      {
-        "on": "echec",
-        "palier": "impressionnant",
-        "note": "Si vous échouez sérieusement (un Échec Impressionnant), vous apprenez quelque chose de faux, mais êtes convaincu que c'est vrai."
-      },
-      {
-        "on": "echec",
-        "palier": "stupefiant",
-        "note": "Si vous échouez sérieusement (un Échec Impressionnant), vous apprenez quelque chose de faux, mais êtes convaincu que c'est vrai."
-      }
-    ],
     "stake": [
       {
         "genre": "reussite",
@@ -7389,7 +7802,61 @@
         "effet": "une information fausse, tenue pour vraie."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "flow": {
+      "kind": "test",
+      "test": {
+        "aComposer": "savoirs",
+        "difficulty": "accessible",
+        "difficultyBy": [
+          {
+            "when": {
+              "kind": "not",
+              "of": {
+                "kind": "classeDeCarriere",
+                "classes": [
+                  "lettres"
+                ]
+              }
+            },
+            "crans": -1
+          }
+        ]
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "journal",
+          "desc": "Sur un succès, vous apprenez une part de connaissance intéressante, utile ou cachée sur le sujet recherché ; chaque DR ajoute une autre tranche d'informations pertinentes.",
+          "adapteDe": {
+            "book": "livre-de-base",
+            "page": 201
+          }
+        }
+      },
+      "echec": {
+        "kind": "si",
+        "condition": {
+          "kind": "slThreshold",
+          "op": "<=",
+          "value": "impressionnant"
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "journal",
+            "desc": "Si vous échouez sérieusement (un Échec Impressionnant), vous apprenez quelque chose de faux, mais êtes convaincu que c'est vrai.",
+            "adapteDe": {
+              "book": "livre-de-base",
+              "page": 201
+            }
+          }
+        }
+      }
+    },
+    "temps": {
+      "activites": 1
+    }
   },
   {
     "id": "recherche-de-savoir-5e",
@@ -7492,16 +7959,6 @@
       "book": "livre-de-base",
       "page": 201
     },
-    "difficulty": "intermediaire",
-    "classGate": {
-      "classes": [
-        "citadins",
-        "courtisans",
-        "lettres"
-      ],
-      "outsidePenalty": 1
-    },
-    "resolver": "reputation",
     "descRef": {
       "book": "livre-de-base",
       "ch": "23",
@@ -7533,7 +7990,97 @@
         "effet": "−1."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "flow": {
+      "kind": "test",
+      "test": {
+        "aComposer": "gain",
+        "difficulty": "intermediaire",
+        "difficultyBy": [
+          {
+            "when": {
+              "kind": "not",
+              "of": {
+                "kind": "classeDeCarriere",
+                "classes": [
+                  "citadins",
+                  "courtisans",
+                  "lettres"
+                ]
+              }
+            },
+            "crans": -1
+          }
+        ]
+      },
+      "reussite": {
+        "kind": "si",
+        "condition": {
+          "kind": "slThreshold",
+          "op": ">=",
+          "value": "stupefiant"
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "statusMod",
+                "amount": 2,
+                "pourLaProchaineAventure": "pendant"
+              }
+            ]
+          }
+        },
+        "sinon": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "statusMod",
+                "amount": 1,
+                "pourLaProchaineAventure": "pendant"
+              }
+            ]
+          }
+        }
+      },
+      "echec": {
+        "kind": "si",
+        "condition": {
+          "kind": "slThreshold",
+          "op": "<=",
+          "value": "stupefiant"
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "statusMod",
+                "amount": -1,
+                "pourLaProchaineAventure": "pendant"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "price": {
+      "montant": {
+        "revenuMax": true
+      },
+      "payeur": "heros"
+    }
   },
   {
     "id": "reputation-5e",
@@ -7565,12 +8112,34 @@
     "service": {
       "id": "demeure"
     },
-    "resolver": "reputation"
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+          {
+            "op": "statusMod",
+            "amount": 1,
+            "pourLaProchaineAventure": "pendant"
+          }
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "price": {
+      "montant": {
+        "revenuMax": true
+      },
+      "payeur": "heros"
+    }
   },
   {
-    "id": "semer-dissension-reperage",
+    "id": "semer-dissension",
     "type": "activities",
-    "label": "Semer la dissension — Repérage",
+    "label": "Semer la dissension",
     "icon": "expedition/rumeurs",
     "contexts": [
       "interlude"
@@ -7582,22 +8151,6 @@
       "book": "livre-de-base",
       "page": 201
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "ragot"
-        },
-        "difficulty": "accessible"
-      }
-    ],
-    "classGate": {
-      "classes": [
-        "citadins",
-        "ruraux"
-      ],
-      "outsidePenalty": 1
-    },
-    "resolver": "dissensionScout",
     "descRef": {
       "book": "livre-de-base",
       "ch": "23",
@@ -7607,29 +8160,145 @@
           "sec": "semer-la-dissension",
           "secOcc": 1,
           "b0": 1,
-          "b1": 2,
-          "sum": "8f034f1277303c05"
+          "b1": 5,
+          "sum": "8dcb659bd93ef2e8"
         }
       ]
     },
     "stake": [
       {
         "genre": "reussite",
-        "titre": "Réussite",
-        "effet": "les personnalités influentes du coin sont repérées — la seconde Activité (Charme) se débloque pour cette période."
+        "titre": "Réussite des deux Tests",
+        "effet": "la foule pourra être retournée contre la cible à la prochaine aventure."
       },
       {
         "genre": "echec",
-        "titre": "Échec",
-        "effet": "rien."
+        "titre": "Échec de l’un des deux",
+        "effet": "la dissension échoue."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "ragot"
+        },
+        "difficulty": "accessible",
+        "difficultyBy": [
+          {
+            "when": {
+              "kind": "not",
+              "of": {
+                "kind": "classeDeCarriere",
+                "classes": [
+                  "citadins",
+                  "ruraux"
+                ]
+              }
+            },
+            "crans": -1
+          }
+        ]
+      },
+      "reussite": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "charme"
+          },
+          "difficulty": "intermediaire",
+          "difficultyBy": [
+            {
+              "when": {
+                "kind": "not",
+                "of": {
+                  "kind": "classeDeCarriere",
+                  "classes": [
+                    "citadins",
+                    "ruraux"
+                  ]
+                }
+              },
+              "crans": -1
+            }
+          ]
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "effetDurable",
+                    "effet": "foule-acquise",
+                    "aDesigner": true,
+                    "pourLaProchaineAventure": "pendant"
+                  },
+                  {
+                    "op": "effetDurable",
+                    "effet": "oreille-d-une-foule",
+                    "aDesigner": true,
+                    "pourLaProchaineAventure": "pendant"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "revenus",
+                "pct": 100,
+                "carrieres": [
+                  "agitateur",
+                  "agitateur-5e"
+                ]
+              }
+            }
+          ]
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "revenus",
+            "pct": 50,
+            "carrieres": [
+              "agitateur",
+              "agitateur-5e"
+            ]
+          }
+        }
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "revenus",
+          "pct": 50,
+          "carrieres": [
+            "agitateur",
+            "agitateur-5e"
+          ]
+        }
+      }
+    },
+    "temps": {
+      "activites": 2
+    },
+    "designe": [
+      "personne",
+      "lieu",
+      "faction"
+    ],
+    "maison": "Difficulté du Test de Charme « déterminée par la façon dont la cible peut être mal vue » (LDB 23 l.240) : le livre ne donne que deux exemples (Facile, Difficile) ; Intermédiaire est la valeur maison."
   },
   {
     "id": "semer-dissension-5e",
     "type": "activities",
-    "label": "Semer la dissension — Repérage",
+    "label": "Semer la dissension",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "048",
@@ -7656,177 +8325,105 @@
     "service": {
       "id": "taverne"
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "ragot"
-        },
-        "difficulty": "accessible"
-      }
-    ],
-    "resolver": "dissensionScout",
-    "endeavours": 2,
-    "compteCommeRevenus": [
-      "agitateur",
-      "agitateur-5e"
-    ],
     "stake": [
       {
-        "genre": "regle",
-        "titre": "",
-        "effet": "Les deux Activités sont dépensées."
-      },
-      {
         "genre": "reussite",
-        "titre": "Réussite",
-        "effet": "le Test de Charme se débloque pour cette période."
-      },
-      {
-        "genre": "echec",
-        "titre": "Échec",
-        "effet": "la dissension échoue."
-      }
-    ],
-    "stakeForm": "descripteur"
-  },
-  {
-    "id": "semer-dissension-emeute",
-    "type": "activities",
-    "label": "Semer la dissension — Émeute",
-    "icon": "drapeau/hostilite",
-    "contexts": [
-      "interlude"
-    ],
-    "service": {
-      "id": "taverne"
-    },
-    "source": {
-      "book": "livre-de-base",
-      "page": 201
-    },
-    "tests": [
-      {
-        "skill": {
-          "id": "charme"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
-    "classGate": {
-      "classes": [
-        "citadins",
-        "ruraux"
-      ],
-      "outsidePenalty": 1
-    },
-    "resolver": "dissensionEmeute",
-    "maison": "Difficulté « déterminée par la façon dont la cible peut être mal vue » (LDB 23 l.240) — le RAW ne fixe aucune table, seulement deux exemples (Facile/Difficile) : `difficulty:'intermediaire'` est le repli maison, non cité par la source.",
-    "descRef": {
-      "book": "livre-de-base",
-      "ch": "23",
-      "parts": [
-        {
-          "kind": "blocs",
-          "sec": "semer-la-dissension",
-          "secOcc": 1,
-          "b0": 2,
-          "b1": 5,
-          "sum": "5f01c7debaa6c1f3"
-        }
-      ]
-    },
-    "stake": [
-      {
-        "genre": "regle",
-        "titre": "",
-        "effet": "Le repérage est consommé dans tous les cas."
-      },
-      {
-        "genre": "reussite",
-        "titre": "Réussite",
-        "effet": "la foule est retournée contre la cible."
-      },
-      {
-        "genre": "echec",
-        "titre": "Échec",
-        "effet": "rien."
-      }
-    ],
-    "stakeForm": "descripteur",
-    "designe": [
-      "personne",
-      "lieu",
-      "faction"
-    ]
-  },
-  {
-    "id": "semer-dissension-emeute-5e",
-    "type": "activities",
-    "label": "Semer la dissension — Émeute",
-    "descRef": {
-      "book": "core-rulebook-5e",
-      "ch": "048",
-      "parts": [
-        {
-          "kind": "blocs",
-          "sec": "foment-dissent",
-          "secOcc": 1,
-          "b0": 0,
-          "b1": 3,
-          "sum": "d42e4b048046e2c3"
-        }
-      ]
-    },
-    "source": {
-      "book": "core-rulebook-5e",
-      "page": 198,
-      "note": "CRB 048 l.133"
-    },
-    "icon": "drapeau/hostilite",
-    "contexts": [
-      "interlude"
-    ],
-    "service": {
-      "id": "taverne"
-    },
-    "tests": [
-      {
-        "skill": {
-          "id": "charme"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
-    "resolver": "dissensionEmeute",
-    "endeavours": 0,
-    "compteCommeRevenus": [
-      "agitateur",
-      "agitateur-5e"
-    ],
-    "maison": "Difficulté du Test de Charme « determined by how unpopular the target is » (CRB 048 l.133) : le texte ne donne que deux exemples (Easy, Hard) ; `intermediaire` (Challenging) est la valeur maison. Le Test se joue sur les deux Activités déjà dépensées par le repérage (`endeavours: 0`).",
-    "stake": [
-      {
-        "genre": "regle",
-        "titre": "",
-        "effet": "Le repérage est consommé dans tous les cas."
-      },
-      {
-        "genre": "reussite",
-        "titre": "Réussite",
+        "titre": "Réussite des deux Tests",
         "effet": "la foule pourra être retournée contre la cible à la prochaine aventure."
       },
       {
         "genre": "echec",
-        "titre": "Échec",
+        "titre": "Échec de l’un des deux",
         "effet": "la dissension échoue."
       }
     ],
     "stakeForm": "descripteur",
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "ragot"
+        },
+        "difficulty": "accessible"
+      },
+      "reussite": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "charme"
+          },
+          "difficulty": "intermediaire"
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "effetDurable",
+                    "effet": "foule-acquise",
+                    "aDesigner": true,
+                    "pourLaProchaineAventure": "pendant"
+                  },
+                  {
+                    "op": "effetDurable",
+                    "effet": "oreille-d-une-foule",
+                    "aDesigner": true,
+                    "pourLaProchaineAventure": "pendant"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "revenus",
+                "pct": 100,
+                "carrieres": [
+                  "agitateur",
+                  "agitateur-5e"
+                ]
+              }
+            }
+          ]
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "revenus",
+            "pct": 50,
+            "carrieres": [
+              "agitateur",
+              "agitateur-5e"
+            ]
+          }
+        }
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "revenus",
+          "pct": 50,
+          "carrieres": [
+            "agitateur",
+            "agitateur-5e"
+          ]
+        }
+      }
+    },
+    "temps": {
+      "activites": 2
+    },
     "designe": [
       "personne",
       "lieu",
       "faction"
-    ]
+    ],
+    "maison": "Difficulté du Test de Charme « determined by how unpopular the target is » (CRB 048 l.133) : le livre ne donne que deux exemples (Easy, Hard) ; Intermédiaire (Challenging) est la valeur maison."
   },
   {
     "id": "fanmaris",
@@ -8134,29 +8731,6 @@
       "book": "aux-armes",
       "page": 138
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "charme"
-        },
-        "difficulty": "complexe"
-      },
-      {
-        "skill": {
-          "id": "divertissement",
-          "spec": "narration"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
-    "classGate": {
-      "classes": [
-        "guerriers"
-      ],
-      "outsidePenalty": 1,
-      "scope": "ever"
-    },
-    "resolver": "punchausen",
     "descRef": {
       "book": "aux-armes",
       "ch": "85",
@@ -8183,7 +8757,76 @@
         "effet": "aucun imprimeur intéressé."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "charme"
+        },
+        "difficulty": "complexe",
+        "ou": [
+          {
+            "skill": {
+              "id": "divertissement",
+              "spec": "narration"
+            },
+            "difficulty": "intermediaire"
+          }
+        ],
+        "difficultyBy": [
+          {
+            "when": {
+              "kind": "not",
+              "of": {
+                "kind": "classeDeCarriere",
+                "classes": [
+                  "guerriers"
+                ],
+                "depuis": "toujours"
+              }
+            },
+            "crans": -1
+          }
+        ]
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "grantReverseToken",
+              "competenceDuTest": true
+            },
+            {
+              "op": "money",
+              "montant": {
+                "brass": {
+                  "times": {
+                    "of": {
+                      "dice": {
+                        "n": 2,
+                        "sides": 10
+                      }
+                    },
+                    "facteur": 12
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    }
   },
   {
     "id": "remaniement-contremaitre",
@@ -8391,7 +9034,6 @@
       "book": "vents-de-la-magie",
       "page": 34
     },
-    "resolver": "ritualFocus",
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "13",
@@ -8406,7 +9048,16 @@
         }
       ]
     },
-    "maison": "Valeurs maison (#6925) : l’Activité et les composants se dépensent au début du Rituel, avec son sacrifice ; à chaque tour, le lanceur choisit de focaliser, d’incanter ou de renoncer ; renoncer, manquer l’Incantation ou tomber hors d’état fait échouer le Rituel et joue ses conséquences ; la Focalisation se vide au début et à la fin du Rituel. Le site de Saturation magique que MJ et Joueur conviendraient n’est pas offert."
+    "maison": "Valeurs maison (#6925) : l’Activité et les composants se dépensent au début du Rituel, avec son sacrifice ; à chaque tour, le lanceur choisit de focaliser, d’incanter ou de renoncer ; renoncer, manquer l’Incantation ou tomber hors d’état fait échouer le Rituel et joue ses conséquences ; la Focalisation se vide au début et à la fin du Rituel. Le site de Saturation magique que MJ et Joueur conviendraient n’est pas offert.",
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "accomplirLeRituel"
+      }
+    },
+    "temps": {
+      "activites": 1
+    }
   },
   {
     "id": "ameliorer-un-familier",
@@ -11845,44 +12496,8 @@
     "service": {
       "id": "prison"
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "discretion"
-        },
-        "difficulty": "intermediaire"
-      },
-      {
-        "skill": {
-          "id": "escamotage"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
-    "resolver": "evasion",
     "enGeole": {
       "seulement": true
-    },
-    "evasion": {
-      "table": {
-        "id": "evasion"
-      },
-      "captif": {
-        "id": "evasion-d-un-captif"
-      },
-      "tentativesMax": 5,
-      "difficulties": {
-        "mineur": "intermediaire",
-        "modere": "intermediaire",
-        "grave": "complexe",
-        "odieux": "difficile"
-      },
-      "drCible": {
-        "mineur": 5,
-        "modere": 5,
-        "grave": 7,
-        "odieux": 10
-      }
     },
     "stake": [
       {
@@ -11896,7 +12511,49 @@
         "effet": "il reste en geôle ; ses complices sont arrêtés d’un Échec impressionnant, ou de tout échec dans une prison notoire."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "sEvader",
+        "voies": [
+          {
+            "skill": {
+              "id": "discretion"
+            },
+            "difficulty": "intermediaire"
+          },
+          {
+            "skill": {
+              "id": "escamotage"
+            },
+            "difficulty": "intermediaire"
+          }
+        ],
+        "table": {
+          "id": "evasion"
+        },
+        "captif": {
+          "id": "evasion-d-un-captif"
+        },
+        "tentativesMax": 5,
+        "difficulties": {
+          "mineur": "intermediaire",
+          "modere": "intermediaire",
+          "grave": "complexe",
+          "odieux": "difficile"
+        },
+        "drCible": {
+          "mineur": 5,
+          "modere": 5,
+          "grave": 7,
+          "odieux": 10
+        }
+      }
+    },
+    "temps": {
+      "activites": 1
+    }
   },
   {
     "id": "vol-a-la-tire",
@@ -12643,12 +13300,19 @@
       "page": 96,
       "note": "DSLF 090 l.9, l.29"
     },
-    "endeavours": 0,
-    "resolver": "amende",
     "enGeole": {
       "seulement": true
     },
-    "maison": "Le livre ne dit pas qui paie pour le détenu : sa compagnie complète sa bourse, et payer ne prend aucune Activité."
+    "maison": "Le livre ne dit pas qui paie pour le détenu : sa compagnie complète sa bourse, et payer ne prend aucune Activité.",
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "payerLAmende"
+      }
+    },
+    "temps": {
+      "activites": 0
+    }
   },
   {
     "id": "appeler-son-protecteur",
@@ -13407,31 +14071,6 @@
       "page": 217,
       "note": "Lustria 88 l.43-52"
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "divertissement"
-        },
-        "difficulty": "accessible"
-      },
-      {
-        "skill": {
-          "id": "representation"
-        },
-        "difficulty": "accessible"
-      },
-      {
-        "skill": {
-          "id": "musicien"
-        },
-        "difficulty": "accessible"
-      }
-    ],
-    "resolver": "income",
-    "statut": {
-      "tier": "argent",
-      "standing": 3
-    },
     "stake": [
       {
         "genre": "regle",
@@ -13470,7 +14109,131 @@
         "page": 217
       }
     },
-    "maison": "Entertaining suit les Revenus (Lustria 88 l.49) : Difficulté Accessible et issues des Revenus du modèle du héros ; l’Activité ne vaut pas les Revenus pour les devoirs du rang (aucun Standing regagné, rang non maintenu) — le livre n’en change que la Compétence et le Statut."
+    "maison": "Entertaining suit les Revenus (Lustria 88 l.49) : Difficulté Accessible et issues des Revenus du modèle du héros ; l’Activité ne vaut pas les Revenus pour les devoirs du rang (aucun Standing regagné, rang non maintenu) — le livre n’en change que la Compétence et le Statut.",
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "divertissement"
+        },
+        "difficulty": "accessible",
+        "ou": [
+          {
+            "skill": {
+              "id": "representation"
+            },
+            "difficulty": "accessible"
+          },
+          {
+            "skill": {
+              "id": "musicien"
+            },
+            "difficulty": "accessible"
+          }
+        ]
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "revenus",
+          "pct": 100,
+          "statut": {
+            "tier": "argent",
+            "standing": 3
+          },
+          "horsDuRang": true
+        }
+      },
+      "echec": {
+        "kind": "si",
+        "condition": {
+          "kind": "slThreshold",
+          "op": "<=",
+          "value": "stupefiant"
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "revenus",
+            "pct": 0,
+            "statut": {
+              "tier": "argent",
+              "standing": 3
+            },
+            "horsDuRang": true
+          }
+        },
+        "sinon": {
+          "kind": "effet",
+          "effet": {
+            "type": "revenus",
+            "pct": 50,
+            "statut": {
+              "tier": "argent",
+              "standing": 3
+            },
+            "horsDuRang": true
+          }
+        }
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "divertissement"
+            },
+            "difficulty": "accessible",
+            "ou": [
+              {
+                "skill": {
+                  "id": "representation"
+                },
+                "difficulty": "accessible"
+              },
+              {
+                "skill": {
+                  "id": "musicien"
+                },
+                "difficulty": "accessible"
+              }
+            ]
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "revenus",
+              "pct": 100,
+              "statut": {
+                "tier": "argent",
+                "standing": 3
+              },
+              "horsDuRang": true
+            }
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "revenus",
+              "pct": 50,
+              "statut": {
+                "tier": "argent",
+                "standing": 3
+              },
+              "horsDuRang": true
+            }
+          }
+        }
+      }
+    ]
   },
   {
     "id": "financer-une-expedition",
@@ -18163,8 +18926,6 @@
       "page": 35,
       "note": "ADE3 24 l.26-30"
     },
-    "difficulty": "accessible",
-    "resolver": "reparationDArmure",
     "stake": [
       {
         "genre": "reussite",
@@ -18192,7 +18953,27 @@
       "id": "reparer-une-armure-en-activite",
       "type": "regle"
     },
-    "coeur": "4e"
+    "coeur": "4e",
+    "flow": {
+      "kind": "test",
+      "test": {
+        "aComposer": "reparation",
+        "difficulty": "accessible"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "reparerLArmure"
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    }
   },
   {
     "id": "defendre-la-forteresse",
@@ -18221,27 +19002,6 @@
       "page": 61,
       "note": "LSS 41 l.9"
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "corps-a-corps"
-        },
-        "difficulty": "accessible"
-      },
-      {
-        "skill": {
-          "id": "projectiles"
-        },
-        "difficulty": "accessible"
-      }
-    ],
-    "resolver": "income",
-    "statut": {
-      "tier": "argent",
-      "standing": 1,
-      "impose": true
-    },
-    "compteCommeRevenus": "toutes",
     "stake": [
       {
         "genre": "regle",
@@ -18290,7 +19050,119 @@
         "page": 61
       }
     },
-    "maison": "Infestation (LSS 41 l.9) : la Difficulté et les issues sont celles des Revenus, dont le livre ne change que la Compétence et le Statut."
+    "maison": "Infestation (LSS 41 l.9) : la Difficulté et les issues sont celles des Revenus, dont le livre ne change que la Compétence et le Statut.",
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "corps-a-corps"
+        },
+        "difficulty": "accessible",
+        "ou": [
+          {
+            "skill": {
+              "id": "projectiles"
+            },
+            "difficulty": "accessible"
+          }
+        ]
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "revenus",
+          "pct": 100,
+          "statut": {
+            "tier": "argent",
+            "standing": 1,
+            "impose": true
+          }
+        }
+      },
+      "echec": {
+        "kind": "si",
+        "condition": {
+          "kind": "slThreshold",
+          "op": "<=",
+          "value": "stupefiant"
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "revenus",
+            "pct": 0,
+            "statut": {
+              "tier": "argent",
+              "standing": 1,
+              "impose": true
+            }
+          }
+        },
+        "sinon": {
+          "kind": "effet",
+          "effet": {
+            "type": "revenus",
+            "pct": 50,
+            "statut": {
+              "tier": "argent",
+              "standing": 1,
+              "impose": true
+            }
+          }
+        }
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "corps-a-corps"
+            },
+            "difficulty": "accessible",
+            "ou": [
+              {
+                "skill": {
+                  "id": "projectiles"
+                },
+                "difficulty": "accessible"
+              }
+            ]
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "revenus",
+              "pct": 100,
+              "statut": {
+                "tier": "argent",
+                "standing": 1,
+                "impose": true
+              }
+            }
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "revenus",
+              "pct": 50,
+              "statut": {
+                "tier": "argent",
+                "standing": 1,
+                "impose": true
+              }
+            }
+          }
+        }
+      }
+    ]
   },
   {
     "id": "suivre-l-ost",
@@ -18319,47 +19191,6 @@
       "page": 62,
       "note": "LSS 41 l.53"
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "corps-a-corps"
-        },
-        "difficulty": "intermediaire"
-      },
-      {
-        "skill": {
-          "id": "projectiles"
-        },
-        "difficulty": "intermediaire"
-      }
-    ],
-    "resolver": "income",
-    "compteCommeRevenus": "toutes",
-    "issues": [
-      {
-        "on": "reussite",
-        "resolver": "income",
-        "payoutPct": 150,
-        "ops": [
-          {
-            "op": "faveurAcquise",
-            "niveau": "majeure"
-          }
-        ]
-      },
-      {
-        "on": "echec",
-        "resolver": "income",
-        "payoutPct": 150,
-        "ops": [
-          {
-            "op": "faveurAcquise",
-            "niveau": "majeure",
-            "sens": "due"
-          }
-        ]
-      }
-    ],
     "stake": [
       {
         "genre": "regle",
@@ -18400,7 +19231,78 @@
         "page": 62
       }
     },
-    "maison": "Call to Arms (LSS 41 l.53) : la solde normale est la totalité des Revenus, que le Test soit réussi ou raté."
+    "maison": "Call to Arms (LSS 41 l.53) : la solde normale est la totalité des Revenus, que le Test soit réussi ou raté.",
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "corps-a-corps"
+        },
+        "difficulty": "intermediaire",
+        "ou": [
+          {
+            "skill": {
+              "id": "projectiles"
+            },
+            "difficulty": "intermediaire"
+          }
+        ]
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "revenus",
+              "pct": 150
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "faveurAcquise",
+                  "niveau": "majeure"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "revenus",
+              "pct": 150
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "faveurAcquise",
+                  "niveau": "majeure",
+                  "sens": "due"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    }
   },
   {
     "id": "deblayer-l-eboulement",
@@ -18429,21 +19331,6 @@
       "page": 61,
       "note": "LSS 41 l.13"
     },
-    "tests": [
-      {
-        "skill": {
-          "id": "resistance"
-        },
-        "difficulty": "difficile"
-      },
-      {
-        "skill": {
-          "id": "savoir",
-          "spec": "geologie"
-        },
-        "difficulty": "difficile"
-      }
-    ],
     "stake": [
       {
         "genre": "reussite",
@@ -18467,6 +19354,35 @@
         "book": "lords-of-stone-and-steel",
         "page": 61
       }
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "resistance"
+        },
+        "difficulty": "difficile",
+        "ou": [
+          {
+            "skill": {
+              "id": "savoir",
+              "spec": "geologie"
+            },
+            "difficulty": "difficile"
+          }
+        ]
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": []
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
     }
   },
   {

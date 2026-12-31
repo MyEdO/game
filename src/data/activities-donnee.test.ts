@@ -36,7 +36,7 @@ function produitQuelqueChose(def: ActivityDef): boolean {
     return dits.has('reussite') && dits.has('echec');
   }
   if (def.flow) return !walkFlow(def.flow, (n) => (n.kind === 'effet' ? 'stop' : undefined));
-  return !!(def.ouvrage || def.resolver || def.reussite?.length || def.issues?.length || def.stageOutcome || def.sceneKind || def.grantsFlag || def.convoi);
+  return !!(def.ouvrage || def.resolver || def.fourrage || def.reussite?.length || def.issues?.length || def.stageOutcome || def.sceneKind || def.grantsFlag || def.convoi);
 }
 
 describe('catalogue d’Activités livré', () => {

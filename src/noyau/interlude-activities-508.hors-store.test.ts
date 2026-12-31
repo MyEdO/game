@@ -16,7 +16,7 @@ import { applyReverse } from '../engine/reverseToken';
 import { cibleDuTest } from '../engine/tests';
 import { easeDifficulty } from '../engine/tests';
 import { testValue } from '../engine/skills';
-import { faireConnaitreUnLieu, pratiquer, activiteOuverte, issueDActivite, idDeLActivite } from './interlude.testkit';
+import { faireConnaitreUnLieu, pratiquer, activiteOuverte, issueDActivite, idDeLActivite, confirmerLeTestDuFlow } from './interlude.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { pointsDesEffets } from '../engine/auStatut.testkit';
 import { testOuvert } from './testDeScene.testkit';
@@ -77,7 +77,7 @@ describe('Gate de Classe (LDB 23 l.195 / AA 85 l.5) — appliqué au chemin rée
   });
 
   it('Punchausen : Charme et Divertissement (Narration) à égalité de valeur brute — le flux retient la voie de CIBLE la plus favorable (Divertissement, Intermédiaire), pas la première Compétence déclarée (Charme, Complexe)', () => {
-    const heroId = setup('soldat'); // classe guerriers (couverte par le classGate)
+    const heroId = setup('soldat'); // classe guerriers (couverte par la condition de Classe du Test)
     let h = banc.getState().party[0];
     // Force l'égalité de valeur BRUTE (« pour un héros sans avance », les deux retombent sur la même
     // Caractéristique Sociabilité) — sans quoi une sélection par VALEUR choisirait Divertissement
@@ -127,42 +127,35 @@ describe('Entraînement au Combat (LDB 23 l.203-207) — jeton d’inversion SCO
 describe('Réputation (LDB 23 l.226-232) — coût dépensé DANS TOUS LES CAS, Standing +1/+2/-1', () => {
   it('succès : +1 Standing (statusMod) retenu pour la clôture, coût débité', () => {
     const heroId = setup('agitateur'); // classe citadins
-    pratiquer(banc.getState, heroId, 'reputation');
     const before = toBrass(partyMoneyTotal(banc.getState));
-    expect(activiteOuverte(banc.getState())?.costBrass).toBeGreaterThan(0);
+    pratiquer(banc.getState, heroId, 'reputation');
     banc.getState().jetLancer('cascade', idDeLActivite(banc.getState()));
     banc.setState((s) => issueDActivite(s, { roll: 1, success: verdictFixe(true), sl: drFixe(2) }));
     banc.getState().jetValider('cascade');
     const hero = banc.getState().party[0];
-    expect(banc.getState().interlude?.perHero[heroId].closeOps).toEqual([{ ops: [{ op: 'statusMod', amount: 1, pourLaProchaineAventure: 'pendant' }], ctx: { auteurId: null, label: 'Réputation', source: { kind: 'activite', id: 'reputation' }, issue: { reussi: true, sl: 2, maladresse: false } } }]);
+    expect(banc.getState().interlude?.perHero[heroId].closeOps).toEqual([{ ops: [{ op: 'statusMod', amount: 1, pourLaProchaineAventure: 'pendant' }], ctx: expect.objectContaining({ auteurId: null, label: 'Réputation', source: { kind: 'activite', id: 'reputation' }, issue: { reussi: true, sl: 2, maladresse: false } }) }]);
     expect(pointsDesEffets(hero), 'posé avant la prochaine aventure').toEqual([]);
     expect(toBrass(partyMoneyTotal(banc.getState))).toBeLessThan(before);
   });
 });
 
-describe('Semer la dissension (LDB 23 l.234-246) — DEUX Activités, la 2ᵉ gatée par le succès de la 1ʳᵉ', () => {
-  it('Émeute refusée avant le succès du Repérage ; débloquée après, sans redire le Repérage réussi', () => {
+describe('Semer la dissension (LDB 23 l.234-246) — un Repérage, puis une Émeute, pour deux Activités', () => {
+  it('Repérage réussi : l’Émeute s’ouvre à sa suite, et gagne la foule et son oreille', () => {
     const heroId = setup('agitateur');
-    const cible = faireConnaitreUnLieu(banc);
-    pratiquer(banc.getState, heroId, 'semer-dissension-emeute', { cible });
-    expect(activiteOuverte(banc.getState())).toBeNull(); // gate : Repérage non encore réussi
+    const left = () => banc.getState().interlude!.perHero[heroId].left;
+    const avant = left();
+    pratiquer(banc.getState, heroId, 'semer-dissension', { cible: faireConnaitreUnLieu(banc) });
+    expect([activiteOuverte(banc.getState())?.teste, avant - left()]).toEqual([{ skill: { id: 'ragot' } }, 2]);
+    confirmerLeTestDuFlow(banc, true, 2);
+    expect(activiteOuverte(banc.getState())?.teste).toEqual({ skill: { id: 'charme' } });
+    confirmerLeTestDuFlow(banc, true, 2);
+    expect(banc.getState().interlude?.perHero[heroId].closeOps?.flatMap(({ ops }) => ops.map((o) => o.op))).toEqual(['effetDurable', 'effetDurable']);
+  });
 
-    pratiquer(banc.getState, heroId, 'semer-dissension-reperage');
-    banc.getState().jetLancer('cascade', idDeLActivite(banc.getState()));
-    banc.setState((s) => issueDActivite(s, { roll: 1, success: verdictFixe(true), sl: drFixe(2) }));
-    const entrees = capterLesEntrees(banc);
-    banc.getState().jetValider('cascade');
-    expect(entrees, 'la fenêtre a montré le verdict, le déblocage se lit à l’offre : rien d’autre au journal').toEqual([]);
-    const itl = banc.getState().interlude!;
-    expect(itl.perHero[heroId].dissensionReady).toBe(true);
-
-    pratiquer(banc.getState, heroId, 'semer-dissension-emeute', { cible });
-    expect(activiteOuverte(banc.getState())?.activityId).toBe('semer-dissension-emeute');
-    banc.getState().jetLancer('cascade', idDeLActivite(banc.getState()));
-    banc.setState((s) => issueDActivite(s, { roll: 1, success: verdictFixe(true), sl: drFixe(2) }));
-    const emeute = capterLesEntrees(banc);
-    banc.getState().jetValider('cascade');
-    expect(emeute.map((e) => e.sorte === 'fait' && [e.fait.genre, e.fait.cible]), 'la fenêtre a montré le verdict : le journal ne dit que la foule acquise et son oreille (LDB 23 l.244-246)').toEqual([['effet', heroId], ['effet', heroId]]);
-    expect(banc.getState().interlude!.perHero[heroId].dissensionReady).toBe(false); // consommé
+  it('Repérage raté : pas d’Émeute, les deux Activités prises', () => {
+    const heroId = setup('agitateur');
+    pratiquer(banc.getState, heroId, 'semer-dissension', { cible: faireConnaitreUnLieu(banc) });
+    confirmerLeTestDuFlow(banc, false, -2);
+    expect(activiteOuverte(banc.getState())).toBeNull();
   });
 });

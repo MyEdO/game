@@ -29,7 +29,7 @@ import { texteDeLEnjeu } from '../data/schemas/catalogue/enjeux';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { t } from '../i18n';
-import { DIFFICULTE_PAR_DEFAUT, sommeDesModificateursDR, verser, type Combatant, type ModificateursDuTest } from '../engine/types';
+import { DIFFICULTE_PAR_DEFAUT, sommeDesModificateursDR, verser, type Combatant, type Difficulty, type ModificateursDuTest } from '../engine/types';
 import type { TravelRecapDay } from './travelFlow';
 import type { Get, Set } from './flowTypes';
 import type { CampaignVessel, Jeu } from './etat';
@@ -114,10 +114,9 @@ export function seaActivityBlocked(s: CarrierStateSlice & Partial<CatalogueDeLaP
 
 /** Test d'une Activité en mer à compétence FIXE (MDG 80 l.11-27) ; le chemin générique dérive la
  *  sienne du héros (`travelActivitySpec`). Spec par ID (#1341). */
-function seaActivityTest(def: ActivityDef, cat: Catalogue): { skill: RefDesignee } | undefined {
-  if (def.resolver === 'seaChart') { const sk = def.tests?.[0]?.skill; return sk && { skill: sk }; }
-  if (def.resolver === 'opportunityTrade') return { skill: commerceDOpportunite(cat).test.skill };
-  return undefined;
+function seaActivityTest(def: ActivityDef): { skill: RefDesignee; difficulty: Difficulty } | undefined {
+  const test = def.resolver === 'seaChart' || def.resolver === 'opportunityTrade' ? def.tests?.[0] : undefined;
+  return test?.skill && { skill: test.skill, difficulty: test.difficulty ?? DIFFICULTE_PAR_DEFAUT };
 }
 
 /** Refus NOMMÉ de CE héros pour une Activité en mer dont il ne peut pas tenter le Test (`peutTenter`), ou qui ne peut
@@ -127,9 +126,9 @@ export function seaActivityRefus(s: CarrierStateSlice & Partial<CatalogueDeLaPar
   const cat = catalogueDu(s);
   if (def.resolver === 'shipMaintenance') return undefined;
   if (def.resolver === 'crewTraining') return refusDeLaFormation(s, hero, def);
-  const test = seaActivityTest(def, cat);
-  const refus = test ? (peutTenter(hero, test, cat) ? undefined : refusNePeutTenter(hero, test)) : travelActivitySpec(hero, def, {}, cat)!.refus;
-  return refus;
+  const skill = seaActivityTest(def)?.skill;
+  if (!skill) return travelActivitySpec(hero, def, {}, cat)!.refus;
+  return peutTenter(hero, { skill }, cat) ? undefined : refusNePeutTenter(hero, { skill });
 }
 
 /** L'Activité choisie de chaque héros de la semaine (`!dead`) : un choix que l'état ouvre encore, la validation de la
@@ -147,12 +146,11 @@ function eligibleSeaActivityPicks(get: Get, picks: Record<string, SeaActivityPic
 
 /** Étape MONO « Cartographie » (MDG 80 l.26-28, `merActiviteCarte`) : Métier (Cartographe), Complexe (−10). */
 function buildSeaChartStep(hero: Combatant, def: ActivityDef, pick: SeaActivityPick, cat: Catalogue): BuiltCascadeStep | undefined {
-  const chart = seaActivityTest(def, cat)!;
-  const test: RollRequest['test'] = chart;
-  const difficulty = def.tests?.[0]?.difficulty ?? 'complexe';
+  const { skill, difficulty } = seaActivityTest(def)!;
+  const test: RollRequest['test'] = { skill };
   return monoStep({
     id: `merActiviteCarte-${hero.id}`, kind: 'merActiviteCarte', actor: hero,
-    label: composeRollLabel(hero, dataLabel(def.label), test, cat), difficulty, rollLabel: libelleDeRef('skills', chart.skill, undefined, cat),
+    label: composeRollLabel(hero, dataLabel(def.label), test, cat), difficulty, rollLabel: libelleDeRef('skills', skill, undefined, cat),
     // L'enjeu d'une Activité EST l'Activité choisie : il vit sur SA fiche (`ActivityDef.stake`).
     stake: stakeRef('activite', def.id, undefined, cat),
     ligne: { test },
@@ -226,7 +224,7 @@ function openNextOpportunityTrade(get: Get, set: Set, hero: Combatant, pick: Sea
   const { catalogue, ouvrirLeTestEtendu } = get();
   const opportunite = commerceDOpportunite(catalogue);
   ouvrirLeTestEtendu({
-    jet: jetDuPorteurSeul(hero, opportunite.test, catalogue), label: def.label, drCible: opportunite.drCible,
+    jet: jetDuPorteurSeul(hero, garanti(seaActivityTest(def), def.id, 'Test du commerce d’opportunité'), catalogue), label: def.label, drCible: opportunite.drCible,
     tentativesMax: opportunite.tentativesMax,
     outcome: { kind: 'merActiviteOpportunite', meta: { activityId: def.id, mises: Object.fromEntries(Object.entries(debits).map(([id, part]) => [id, toBrass(part)])) } },
     stake: stakeRef('activite', def.id, undefined, catalogue),

@@ -10,6 +10,7 @@ import { cleDeLaCible } from '../engine/cibleDesignee';
 import { surFichesFigees } from '../engine/fichesFigees';
 import { ciblesDesignables } from './cibleDesignee';
 import { gagesDeLaPersonne, type PersonneAEngager } from './creation/engagement';
+import { effetDeLActivite, joue } from '../engine/effetsDActivite';
 import { walkFlow } from '../engine/flowCore';
 import { coutDesMateriaux } from './opsDIntermede';
 import type { RaisonDuRefus } from '../engine/journal';
@@ -120,13 +121,12 @@ import {
 import { materiauxOfferts, metierDeLOuvrage } from './verdictsDInterlude/metier';
 import { talentsAuRecours } from './verdictsDInterlude/voiesDuTest';
 import { objetASpecialiser, ouvragesASpecialiser } from './verdictsDInterlude/specialisations';
-import { ouvertureDe } from './verdictsDInterlude/ouverture';
+import { seJoueParUnVerbe } from './verdictsDInterlude/ouverture';
 import { benedictionsABatir, divinitesABatir, etablissementsAViser, viseUnEtablissement, type EtablissementVise } from './verdictsDInterlude/benedictions';
 import { sortesABatir, contactsAEtablir, coutDuContact, identitesAEmprunter, coutDeLIdentite } from './verdictsDInterlude/contacts';
-import { bornesDuMontant } from './verdictsDInterlude/prix';
+import { bornesDuMontant, prixDeLActivite } from './verdictsDInterlude/prix';
 import { developpeLEntreprise, niveauAFinancer } from './verdictsDInterlude/entreprises';
 import { opsDeReussite, viseUnStatut, etablitUneIdentite } from './verdictsDInterlude/cibles';
-import { coutDeReputation } from './verdictsDInterlude/periode';
 import {
   activitesDuNavireEnResolution, plafondDeMiseDOpportunite, plafondDePlanque, seaActivitiesCatalog, seaActivityBlocked, seaActivityRefus,
 } from './seaActivities';
@@ -317,17 +317,16 @@ const nomDuPorteur = (s: Jeu, id: string): string => garanti(nomEnVue(s, id), id
 const combattant = (s: Jeu, id: string): ValeurDuReglage => ouverte(id, nomDuPorteur(s, id));
 
 /** Les Activités que compose le héros `h` de l'interlude : celles de son catalogue en ce lieu (`interludeCatalog`), hors
- *  de la préparation de bataille (`menerLActionDeBataille`), du Mécénat, une Opération bancaire, et de ce qu'un verbe joue
- *  hors du catalogue (`ouvertureDe`) ; d'une bête, celles de son espèce (`activitesDuFamilier`). LDB 23 l.5 ;
+ *  de la préparation de bataille (`menerLActionDeBataille`) et de ce qu'un verbe joue (`seJoueParUnVerbe`) ; d'une bête, celles de son espèce (`activitesDuFamilier`). LDB 23 l.5 ;
  *  VDM 13 l.19-26 */
 export const activitesComposables = (
   s: Jeu & Partial<CatalogueDeLaPartie>, h: Combatant, cat: Catalogue = catalogueDu(s),
 ): ActivityDef[] => (possessionEnJeu(s, h.id)
   ? (entreeDe('species', h.species, cat)?.activitesDuFamilier ?? []).map((id) => garanti(activityById(id, cat), id, 'Activité de l’espèce'))
   : interludeCatalog({ ...s, catalogue: cat }, h))
-  .filter((d) => !d.contexts.includes('bataille') && d.resolver !== 'mecenat' && ouvertureDe(d) !== 'horsCatalogue');
+  .filter((d) => !d.contexts.includes('bataille') && !seJoueParUnVerbe(d));
 
-/** Ce que lit une cible de la composition pour retenir l'Activité composée `def` : elle-même (son résolveur, son Flow),
+/** Ce que lit une cible de la composition pour retenir l'Activité composée `def` : elle-même (son Flow),
  *  le héros `h`, la composition `c`, et les ouvrages en cours de l'état `s`. */
 type LueDeLaComposition = (def: ActivityDef, h: Combatant, cat: Catalogue, c: CompositionDActivite, s: Jeu) => boolean;
 /** Le héros `pid` de l'interlude ouvert, l'Activité qu'il compose et sa composition, quand `lue` la retient. */
@@ -338,7 +337,7 @@ const composee = (s: Jeu, pid: IdDeHeros | undefined, lue: LueDeLaComposition, c
   return h && c && def && lue(def, h, cat, c, s) ? { h, c, def } : null;
 };
 /** Une Activité du catalogue, hors de ce que l'Artisanat, l'Apprentissage et l'Entraînement composent à part. */
-const duCatalogue: LueDeLaComposition = (d) => !fabriqueDuCatalogue(d) && !ouvrageDeRuneDe(d) && d.resolver !== 'learnTalent' && d.resolver !== 'entrainement';
+const duCatalogue: LueDeLaComposition = (d) => !fabriqueDuCatalogue(d) && !ouvrageDeRuneDe(d) && !joue('apprendreLeTalent')(d) && !joue('sEntrainer')(d);
 /** L'ouvrage que poursuit la composition `c` (`chantierVise`). */
 const chantierDe = (s: Jeu, d: ActivityDef, h: Combatant, cat: Catalogue, c: CompositionDActivite) => chantierVise({ ...s, catalogue: cat }, h, d, c.cibles);
 /** L'ouvrage d'Artisanat à engager, la composition n'en poursuivant aucun. LDB 23 l.74 */
@@ -361,7 +360,7 @@ const aDicter: LueDeLaComposition = (d, h, cat, c, s) => aGraver(d, h, cat, c, s
 /** L'artefact en cours du héros, à qui l'Artisanat donne une séance. ADE II 21 l.98 */
 const poursuitUnArtefact: LueDeLaComposition = (...lu) => enCreation(...lu) && !aEngager(...lu);
 /** L'invention à planifier. CRB 048 l.163 */
-const aPlanifier: LueDeLaComposition = (d) => d.resolver === 'invention';
+const aPlanifier: LueDeLaComposition = joue('planifierLInvention');
 /** L'objet que donne le Flow de l'Activité, à spécialiser (`objetASpecialiser`). VDM 75 l.255 */
 const aSpecialiser: LueDeLaComposition = (d, _h, cat) => d.flow !== undefined && objetASpecialiser(d.flow, cat) !== undefined;
 /** L'objet que donne le Flow de l'Activité, à composer avec ses Atouts (`objetAComposer`). AA 85 l.52 */
@@ -392,7 +391,7 @@ const cibleDuCatalogue = <T>(axe: 'objet' | 'traitPsychologique' | 'discipline',
 
 /** Le Rituel choisi de l'Activité composée qui en accomplit un. VDM 13 l.13 */
 const rituelCompose = (def: ActivityDef, c: CompositionDActivite, cat: Catalogue): SpellData | undefined =>
-  (def.resolver === 'ritualFocus' && c.cibles.spellId !== undefined ? entreeDe('spells', c.cibles.spellId, cat) : undefined);
+  (joue('accomplirLeRituel')(def) && c.cibles.spellId !== undefined ? entreeDe('spells', c.cibles.spellId, cat) : undefined);
 
 /** Ce que coûte une valeur : des PX, un prix, ou une Faveur due. */
 export type CoutDeLaValeur = { px: number } | { prix: Money } | { faveur: FavorLevel };
@@ -403,9 +402,9 @@ const aCout = <T>(c: CibleACout<T>): CibleACout<T> => c;
 const enseignes = <T extends LearnOption | EntrainementOption>(s: Jeu, h: Combatant, options: T[], cat: Catalogue): T[] =>
   (estDetenu(s, h.id) ? options.filter(enseignementDeLaGeole(cat)) : options);
 /** LDB 23 l.64-70 */
-const TALENT = aCout({ lue: (d) => d.resolver === 'learnTalent', liste: (h: Combatant, _activite, s, _c, cat) => enseignes(s, h, learnableTalents(h, cat), cat), valeur: cleDuTalentAApprendre, libelle: (o) => o.label, cout: (o) => ({ px: o.xpCost }) });
+const TALENT = aCout({ lue: joue('apprendreLeTalent'), liste: (h: Combatant, _activite, s, _c, cat) => enseignes(s, h, learnableTalents(h, cat), cat), valeur: cleDuTalentAApprendre, libelle: (o) => o.label, cout: (o) => ({ px: o.xpCost }) });
 /** LDB 23 l.130-134 */
-const ENTRAINEMENT = aCout({ lue: (d) => d.resolver === 'entrainement', liste: (h: Combatant, _activite, s, _c, cat) => enseignes(s, h, entrainementOptions(h, cat), cat), valeur: cleDEntrainement, libelle: (o) => o.label, cout: (o) => ({ px: o.xpCost }) });
+const ENTRAINEMENT = aCout({ lue: joue('sEntrainer'), liste: (h: Combatant, _activite, s, _c, cat) => enseignes(s, h, entrainementOptions(h, cat), cat), valeur: cleDEntrainement, libelle: (o) => o.label, cout: (o) => ({ px: o.xpCost }) });
 /** LDB 23 l.72-76 ; ADE3 11 l.19 */
 const OUVRAGE = aCout({ lue: aEngager, liste: (h, activite, s, c, cat) => craftCatalog(cat, h.size, { ...c, sort: sortDeLOuvrage(c, cat) }, (id) => materiauxOfferts({ ...s, catalogue: cat }, h, activite, id)).map((o) => ({ ...o, materialsBrass: o.materialsBrass && coutDesMateriaux(s, o.materialsBrass) })), valeur: (o) => o.id, libelle: (o) => o.label, cout: (o) => (o.materialsBrass === null ? null : { prix: fromBrass(o.materialsBrass) }) });
 /** Les Possessions qu'un genre d'artefact couvre, au prix de leur commande, aucun tant qu'il y manque un Sort. ADE II 21 l.25-36, l.79 */
@@ -430,7 +429,7 @@ const OBJET_COMPOSE = aCout({
 });
 /** Les inventions que planifie l'Activité, par la Trapping qu'elles produisent. CRB 048 l.163 */
 const INVENTION: CibleDeLaComposition<string> = {
-  lue: aPlanifier, liste: (_h, def) => Object.keys(def.recettes ?? {}), valeur: (id) => id,
+  lue: aPlanifier, liste: (_h, def) => Object.keys(effetDeLActivite(def, 'planifierLInvention')?.recettes ?? {}), valeur: (id) => id,
   libelle: (id, cat) => garanti(entreeDe('trappings', id, cat), id, 'invention').label,
 };
 /** Les ouvrages que vise la spécialisation de l'objet que donne l'Activité (`ouvragesASpecialiser`). VDM 75 l.255 */
@@ -468,7 +467,7 @@ const nomDeLIdentite = (n: Pick<NiveauDeCarriere, 'label' | 'carriere' | 'statut
 /** Les identités sous lesquelles le héros `pid` peut prendre ses Revenus (`identitesDuTalent`), ou `null`. CRB 021 l.576 */
 const identitesAuxRevenus = (s: Jeu, pid: IdDeHeros | undefined, cat: Catalogue) => {
   const lu = composee(s, pid, () => true, cat);
-  const niveaux = lu && lu.def.id === activiteDeLEdition(lu.h, 'income', cat).id ? identitesDuTalent(lu.h, cat, true) : [];
+  const niveaux = lu && lu.def.id === activiteDeLEdition(lu.h, 'revenus', cat).id ? identitesDuTalent(lu.h, cat, true) : [];
   return lu && niveaux.length ? { ...lu, niveaux } : null;
 };
 /** Les identités que l'Activité peut établir (`identitesAEmprunter`). DSLF 040 l.29 */
@@ -531,7 +530,7 @@ const sourcesDeLaComposition = (s: Jeu, pid: IdDeHeros | undefined, cat: Catalog
   const etat = { ...s, catalogue: cat };
   const ref = lu && entrepriseDuHeros(etat, lu.h.id);
   if (!lu || !ref) return null;
-  if (lu.def.id === activiteDeLEdition(lu.h, 'income', cat).id) {
+  if (lu.def.id === activiteDeLEdition(lu.h, 'revenus', cat).id) {
     const sources = sourcesDeLEntreprise(etat, ref);
     return sources.length ? { ...lu, sources, carriere: true } : null;
   }
@@ -908,7 +907,7 @@ export const OUVERTS_DU_CHOIX = {
       const lue = reglage('interlude', 'animal', valeursDeLaCible('animal', {
         lue: duCatalogue, valeur: (bete: Possession) => bete.uid, libelle: possessionLabel,
         liste: (h, def) => {
-          if (def.resolver === 'dressageAnimal') return ciblesDeDressage(s, h, def).map((x) => x.bete);
+          if (joue('dresserLaBete')(def)) return ciblesDeDressage(s, h, def).map((x) => x.bete);
           if (auFamilier) return animauxDuHeros({ ...s, catalogue: cat }, h, { auFamilier: true });
           return rituel ? betesDuRituel({ ...s, catalogue: cat }, h, rituel).map((x) => x.bete) : [];
         },
@@ -920,7 +919,7 @@ export const OUVERTS_DU_CHOIX = {
       return auFamilier ? { ...lue, libelle: t('verbe.interlude.animal.familier') } : lue;
     },
     discipline: cibleDuCatalogue('discipline', 'disciplineId', {
-      liste: (h, def, s, c) => (def.resolver === 'dressageAnimal'
+      liste: (h, def, s, c) => (joue('dresserLaBete')(def)
         ? ciblesDeDressage(s, h, def).find((x) => x.bete.uid === c.cibles.animalUid)?.disciplines ?? [] : []),
       valeur: (d) => d.id, libelle: (d) => d.label,
     }),
@@ -1084,14 +1083,13 @@ export const OUVERTS_DU_CHOIX = {
   },
 } as const satisfies OuvertsDuChoix;
 
-/** Ce que coûte chaque Activité au héros `pid` : son prix (`ActivityDef.prix`), sa Réputation (`coutDeReputation`), ou les gages d'une
+/** Ce que coûte chaque Activité au héros `pid` : son prix (`prixDeLActivite`), ou les gages d'une
  *  semaine de qui elle engage (Effet `engagerAGages`), l'expert qu'il connaît compris. LDB 23 l.226-232 ; LDB 75 l.5 ; CRB 101 l.13 */
 const coutsDesActivites = (s: Jeu & Partial<CatalogueDeLaPartie>, pid: IdDeHeros): ReadonlyMap<string, CoutDeLaValeur> => {
   const cat = catalogueDu(s);
   const h = membreParId(s, pid);
   return new Map(collectionDuCatalogue('activities', cat).flatMap((def) => {
-    if (def.price) return [[def.id, { prix: resoudreLePrix(s, def.price, pid).montant }] as const];
-    if (h && def.resolver === 'reputation') return [[def.id, { prix: fromBrass(coutDeReputation(s, h, def.id)) }] as const];
+    if (h && def.price) return [[def.id, { prix: resoudreLePrix(s, prixDeLActivite(s, pid, { id: def.id, price: def.price }), pid).montant }] as const];
     const engages: PersonneAEngager[] = [];
     if (def.flow) walkFlow(def.flow, (n) => {
       if (n.kind !== 'effet' || n.effet.type !== 'engagerAGages' || (n.effet.personne !== 'expert' && 'entite' in n.effet.personne)) return;

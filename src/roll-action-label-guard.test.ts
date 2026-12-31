@@ -12,9 +12,7 @@
  * modale de Test : `useTestJetProps`, `title: pt.label`) —, en LITTÉRAL et en CLÉ de catalogue (`t('cle')`/`tr('cle')`, résolue au
  * catalogue FR : c'est le texte rendu qui compte). Ce que ce scan ne voit PAS : un libellé venu de la DONNÉE (`def.label` d'une
  * Activité, `game.label` d'un jeu de taverne, `hazard.label` d'un péril) — mesuré à la main au
- * 2026-08-05, conforme côté `activities.json` (contexte `mer`) et `tavernGames.json` ; les deux
- * libellés à tiret d'`activities.json` (`semer-dissension-*`) sont de contexte `interlude`, qui
- * n'atteint pas ce slot.
+ * 2026-08-05, conforme côté `activities.json` (contexte `mer`) et `tavernGames.json`.
  */
 import { describe, it, expect } from 'vitest';
 import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';

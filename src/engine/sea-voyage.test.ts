@@ -72,7 +72,7 @@ const cat = catalogueDeTest({
     },
     surcharge: { pctPlafond: 150, seuilInclus: false, paliers: [], source },
     opportunite: {
-      encInvestiMax: true, test: { skill: { id: 'marchandage' }, difficulty: 'complexe' }, drCible: 10, tentativesMax: 3,
+      encInvestiMax: true, drCible: 10, tentativesMax: 3,
       issues: [
         { on: 'echec', manquantMin: 6, pct: -100 }, { on: 'echec', pct: -50 },
         { on: 'reussite', pct: 10 }, { on: 'reussite', drSupplementaireMin: 6, pct: 20 },
@@ -145,7 +145,7 @@ it('la disponibilité, le Marchandage, le seuil de surcharge et le plafond de la
       },
       surcharge: { pctPlafond: plafond, seuilInclus: false, paliers: [{ id: 'surcharge-de-test', pctDepuis: seuil, label: 'Surcharge de test', mMod: -1, drDeManoeuvre: -1 }], source },
       opportunite: {
-        encInvestiMax: false, test: { skill: { id: 'marchandage' }, difficulty: 'intermediaire' },
+        encInvestiMax: false,
         drCible: 10, tentativesMax: 1, issues: [], source,
       },
     },

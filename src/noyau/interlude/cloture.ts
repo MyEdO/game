@@ -81,10 +81,11 @@ import { acheverLOuvrageFixe, appliquerLeProduitFini } from './ouvrages';
 import { INTERLUDE_PURPOSE } from './budget';
 import { ouvrirLInterlude } from './ouverture';
 import { bankDeposit, bankWithdraw, appliquerLeDeBancaire, appliquerLIndiceBancaire } from './banque';
-import { orderItem } from './commande';
-import { reprendreAvecLeTuteur } from './entrainement';
+import { commanderLObjet } from './commande';
+import { seMeprendre } from './etude';
+import { reprendreLaPratique } from './pratique';
 import { jeterLActiviteConfiee, travaillerSelonSaConscience, faireLeTravailPaye, appliquerLActiviteConfiee } from './activiteConfiee';
-import { reprendreLesRevenus, seMeprendre, appliquerLActivite, appliquerLaSeance } from './resolution';
+import { appliquerLActivite, appliquerLaSeance } from './resolution';
 import { ACTIVITE_KIND } from './activite';
 import { finishRegionalEvent, choixDInverser, finishInterludeDraw, entreesDesPertes, denouementDuTirage } from './evenement';
 import { denouerLaTableDuGroupe, eventStep, denouerLEvenementDuBien, pousserLEvenementSuivant, denouerLEvolutionDuContact } from './tirages';
@@ -290,7 +291,7 @@ export function creerActionsDInterlude(get: Get, set: Set) {
     ouvrirLInterlude: (weeks) => ouvrirLInterlude(get, set, weeks),
     deposerALaBanque: (heroId, kind, amountBrass, indice) => bankDeposit(get, set, heroId, kind, amountBrass, indice),
     retirerDeLaBanque: (depotId) => bankWithdraw(get, set, depotId),
-    commanderLObjet: (heroId, articleId) => orderItem(get, set, heroId, articleId),
+    commanderLObjet: (heroId, articleId) => commanderLObjet(get, set, heroId, articleId),
   } satisfies FabriqueDuNoyau;
 }
 
@@ -298,10 +299,9 @@ export function creerActionsDInterlude(get: Get, set: Set) {
 export const TABLES = {
   clotures: {
     terminerLInterlude: (get, set, { suite }) => terminerLInterludeApresLeRepos(get, set, suite),
-    reprendreAvecLeTuteur,
+    reprendreLaPratique,
     garderLesArtisans,
     jeterLActiviteConfiee,
-    reprendreLesRevenus,
   },
   appliers: {
     /** La Particularité que désigne le dé, puis la suivante (`seMeprendre`). ADE II 21 l.51-52 */

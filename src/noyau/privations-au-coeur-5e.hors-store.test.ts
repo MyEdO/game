@@ -129,7 +129,7 @@ describe('Brouet sous chaque cœur (LDB 10 l.137 ; CRB 021 l.620)', () => {
   /** EDOC 053 l.19 ; LDB 09 l.558 */
   const FOURRAGE = {
     id: 'fourrage-de-test', type: 'activities', label: 'Fourrage de test', icon: 'action/consommer', contexts: ['voyage'],
-    source: { book: 'livre-de-base', page: 131 }, tests: [{ skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire' }], resolver: 'forage', fourrage: 'recherche',
+    source: { book: 'livre-de-base', page: 131 }, tests: [{ skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire' }], fourrage: 'recherche',
   } satisfies NonNullable<LivreDeTest['activities.json']>[number];
   const sous = (coeur: '4e' | '5e') => composer({
     ...livreDuBanc, 'talents.json': [BROUET], 'activities.json': [...(livreDuBanc['activities.json'] ?? []), FOURRAGE],

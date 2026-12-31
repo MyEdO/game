@@ -17,7 +17,8 @@ import { buyTalent } from '../engine/advancement';
 import { ecrireLeCorpsDeLaBete, type Possession } from '../engine/possession';
 import { applyTalentAcquisition, maximaDesReserves, reporterLaHausseDesMaxima } from '../engine/talentEffects';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
-import { activityById, cleDEntrainement, entrainementOptions, learnableTalents } from '../engine/activities';
+import { activityById, cleDEntrainement, entrainementOptions, learnableTalents, type ActivityDef } from '../engine/activities';
+import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { objetInconnu } from '../engine/items/objetInconnu.testkit';
 import { toBrass } from '../engine/money';
@@ -102,7 +103,7 @@ const ameliorer = (maitre: Combatant, animalUid: string, reussi = true) => {
 
 describe('l’offre au familier (VDM 13 l.19-26)', () => {
   it.each([[COMBAT, ARME, OBJETS], [SORTS, OBJETS, ARME], [POUVOIR, OBJETS, ARME]] as const)('%s : ses trois Activités à coût nul, l’autre refusée à son espèce', (fiche, sienne, autre) => {
-    const maitre = poser([fiche]);
+    const maitre = poser([fiche], [RECHERCHE]);
     const [{ uid }] = betes();
     const refus = (id: string) => refusDeLActivite(g(), uid, activityById(id, cat())!);
     expect(refus(sienne)).toMatchObject({ motif: 'noActivityLeft' });
@@ -198,7 +199,9 @@ describe('le Soutien du familier (VDM 13 l.19 ; VDM 83 l.169 ; LDB 12 l.195)', (
     banc.setState({ party: [{ ...g().party[0], skills: [...maitre.skills, survie] }] });
     const value = testValue(g().party[0], { skill: { id: 'recherche' } });
     expect(testValue(g().party[0], { skill: { id: 'survie-en-exterieur' } })).toBe(value + 5);
-    const def = { ...activityById('planification-du-voyage', cat())!, where: undefined };
+    const rien: FlowDeScene = { kind: 'sequence', etapes: [] };
+    const flow: FlowDeScene = { kind: 'test', test: { skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire', ou: [{ skill: { id: 'recherche' }, difficulty: 'intermediaire' }] }, reussite: rien, echec: rien };
+    const def = { ...activityById(OBJETS, cat())!, where: undefined, flow } as ActivityDef;
     expect(preJetPropose(g(), maitre.id, def)).toMatchObject({ test: { skill: { id: 'recherche' } }, value, mods: [{ value: 10 }], target: value + 10 });
   });
 
@@ -273,7 +276,7 @@ describe('le familier accomplit son Activité (VDM 13 l.19-26)', () => {
     const avant = { xp: familier().xp!, bourse: bourse(), maitre: sansLaBourse(g().party[0]) };
     const { xpCost } = learnableTalents(familier(), cat()).find((o) => o.id === TALENT)!;
     pratiquer(g, uid, 'learn', { talentId: TALENT, tuteur: 5 });
-    expect(activiteOuverte(g())).toMatchObject({ heroId: uid, talent: TALENT, difficulty: 'difficile' });
+    expect(activiteOuverte(g())).toMatchObject({ heroId: uid, talentId: TALENT, difficulty: 'difficile' });
     tester(reussi, reussi ? 1 : -1);
     expect((familier().talents ?? []).filter((x) => x.talentId === TALENT)).toHaveLength(fois);
     expect(familier().xp).toBe(avant.xp - xpCost);
@@ -284,7 +287,7 @@ describe('le familier accomplit son Activité (VDM 13 l.19-26)', () => {
   });
 
   it('Entraînement avec une arme inhabituelle : il maîtrise l’arme de son sac (ACE 93 l.17-21)', () => {
-    const { uid } = offrir(COMBAT, { sues: [{ id: 'corps-a-corps', spec: 'base', characteristic: 'capaciteCombat', advances: 5 }] });
+    const { uid } = offrir(COMBAT, { sues: [{ id: 'corps-a-corps', spec: 'base', characteristic: 'capacite-de-combat', advances: 5 }] });
     const rare = { ...itemFromTrappingById('dague', () => 'rare', undefined, undefined, cat())!, requiresMastery: true };
     banc.setState({ possessions: betes().map((p) => ({ ...p, items: [...p.items, rare] })) });
     pratiquer(g, uid, ARME, { itemUid: 'rare' });
@@ -406,7 +409,7 @@ describe('sous l’édition 5e, la progression du familier reste celle de la 4e'
 
   it.each([[COMBAT, ARME, 'noWeaponToMaster'], [SORTS, OBJETS, 'noArtefact'], [POUVOIR, OBJETS, 'noArtefact']] as const)('%s : ses trois Activités s’ouvrent ou disent ce qui leur manque, et l’Apprentissage le change', (fiche, sienne, motif) => {
     banc = ouvrirLeBanc({ graine: 7, catalogue: catalogueDuJeu5e() });
-    const { uid } = offrir(fiche);
+    const { uid } = offrir(fiche, { sues: [RECHERCHE] });
     const refus = tableTotale([...COMMUNES, sienne], (id) => refusDeLaComposition(g(), uid, { activite: id, cibles: {}, atouts: [], defauts: [] }, false));
     expect(refus).toEqual({ entrainement: null, learn: null, [sienne]: expect.objectContaining({ motif }) });
     pratiquer(g, uid, 'learn', { talentId: TALENT, tuteur: 5 });

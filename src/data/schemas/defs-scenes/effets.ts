@@ -15,6 +15,7 @@ import { libelleDeValeur, nommerChamps, nommerNoeud, nomDeNoeud } from '../gramm
  * celle de la famille `REGIMES_DE_SCENE`, que le handler `ops` du noyau joue. #5650 #5663
  */
 import { changerDeBlocSchema } from './alliance';
+import { EFFETS_D_INTERLUDE, type EffetDInterlude } from './effetsDInterlude';
 import { moveEntitySchema, retirerGabaritSchema } from './entites';
 import { clearObjectiveSchema, poserAmbitionSchema, revelerLesObjectifsSchema } from './objectifs';
 import { champsDeCible, cibleDesigneeSchema, cibleUnique, CIBLE_UNIQUE, META_DE_CIBLE, type CibleDesignee } from '../grammaire/cibleDesignee';
@@ -957,6 +958,7 @@ export type Effect =
   | z.infer<typeof openWorldMapSchema>
   | z.infer<typeof setVesselSchema>
   | z.infer<typeof adjustVesselSchema>
+  | EffetDInterlude
   | z.infer<typeof endDialogueSchema>;
 
 /** `Effect` — l'union des variantes. ANNOTÉE par le type manuscrit : la récursion mutuelle avec
@@ -1043,6 +1045,7 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
     openWorldMapSchema,
     setVesselSchema,
     adjustVesselSchema,
+    ...EFFETS_D_INTERLUDE,
     endDialogueSchema,
   ]),
 );

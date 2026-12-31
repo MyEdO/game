@@ -12,6 +12,7 @@ import type { Combatant } from '../../engine/types';
 import { fromBrass, toBrass } from '../../engine/money';
 import type { ActivityDef } from '../../engine/activities';
 import { articleACommander, orderCatalog } from '../../engine/activities';
+import { effetDeLActivite, joue } from '../../engine/effetsDActivite';
 import { refusDeBourse } from '../bourseFlow';
 import { garanti } from '../../lib/garanti';
 import { nomDe } from '../../engine/nom';
@@ -30,14 +31,14 @@ export interface InventionPlanifiee { uid: string; resultat: string; materiaux: 
 /** Les inventions que `h` a planifiées (`OuvrageEnCours.objet.aConstruire`), lues à l'Activité d'invention de son édition.
  *  CRB 048 l.165-170 */
 export function inventionsPlanifiees(h: Combatant, cat: Catalogue = catalogueDuProcessus()): InventionPlanifiee[] {
-  const def = activiteDuVerbe(h, 'invention', cat);
-  if (!def?.materiauxDeConstruction || !def.commandeDeConstruction) return [];
-  const { materiauxDeConstruction, commandeDeConstruction } = def;
+  const def = activiteDuVerbe(h, joue('planifierLInvention'), cat);
+  const plan = def && effetDeLActivite(def, 'planifierLInvention');
+  if (!plan) return [];
   return (h.ouvrages ?? []).flatMap(({ uid, objet }) => {
-    const composants = objet?.aConstruire ? recetteDe(def, objet.id) : undefined;
+    const composants = objet?.aConstruire ? recetteDe(plan, objet.id) : undefined;
     if (!objet || !composants) return [];
     const prix = prixDesComposants(composants, cat);
-    return [{ uid, resultat: objet.id, materiaux: materiauxDeConstruction * prix, commande: commandeDeConstruction * prix }];
+    return [{ uid, resultat: objet.id, materiaux: plan.materiaux * prix, commande: plan.commande * prix }];
   });
 }
 
@@ -64,7 +65,7 @@ export function articlesACommander(h: Combatant, cat: Catalogue = catalogueDuPro
 export function refusDInvention(s: EtatDInterlude, heroId: string, def: ActivityDef, resultat: string | undefined): RaisonDuRefus | null {
   const refus = refusDeLActivite(s, heroId, def);
   if (refus) return refus;
-  return resultat === undefined || recetteDe(def, resultat) ? null : { motif: 'inventionSansRecette', objet: { id: resultat } };
+  return resultat === undefined || recetteDe(garanti(effetDeLActivite(def, 'planifierLInvention'), def.id, 'Plan de l’Activité'), resultat) ? null : { motif: 'inventionSansRecette', objet: { id: resultat } };
 }
 
 /** Refus d'engager la Construction par l'Artisanat de l'invention planifiée `uid` : celui de l'Activité, un plan sans

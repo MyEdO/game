@@ -680,8 +680,8 @@ function bilanDeLEtape(s: Jeu & { catalogue: Catalogue }, voyageurs: VoyageursDu
   const fourrages = new Map<string, number>();
   const prises: { chasseur: string; activityId: string; prise: GameOp; sl: number }[] = [];
   for (const r of results) {
-    if (r.resolver !== 'forage') continue;
-    const methode = garanti(activityById(r.activityId, s.catalogue)?.fourrage, r.activityId, 'méthode de fourrage');
+    const methode = activityById(r.activityId, s.catalogue)?.fourrage;
+    if (!methode) continue;
     if (r.gibier === undefined) fourrages.set(r.activityId, (fourrages.get(r.activityId) ?? 0) + forageYield(r, methode, s.catalogue));
     else if (r.success) prises.push({ chasseur: r.actorId, activityId: r.activityId, prise: priseDeChasse(methode, r.gibier, s.catalogue), sl: r.sl });
   }

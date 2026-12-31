@@ -44,7 +44,7 @@ import {
   seuilDePerteBancaire,
   tauxDInteretBancaire,
   activiteDeMecenat,
-  designeDe,
+  designeGaranti,
   DIFFICULTE_PAR_DEFAUT,
   SIZE_LABEL,
   libelleDeSequelle,
@@ -1614,8 +1614,10 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
       if (f.depot === 'investir') return t(`journal.depot.${issue}.investir`, { name, montant, indice: f.indice, pct: tauxDInteretBancaire('investir', f.indice), seuil: seuilDePerteBancaire('investir', f.indice) });
       if (f.depot === 'planque') return t(`journal.depot.${issue}.planque`, { name, montant, seuil: f.decouverte ?? seuilDePerteBancaire('planque', 0) });
       if (issue === 'perdu') return t('journal.depot.perdu.mecenat', { name, montant });
-      const essai = garanti(activiteDeMecenat(catalogueDu({}))?.tests?.[0], f.depot, 'Test de retrait du Mécénat');
-      return t('journal.depot.pose.mecenat', { name, montant, test: libelleDuSujet({ teste: designeDe(essai), difficulte: essai.difficulty ?? DIFFICULTE_PAR_DEFAUT }) });
+      const retrait = activiteDeMecenat(catalogueDu({}))?.flow;
+      const essai = garanti(retrait?.kind === 'test' ? retrait.test : undefined, f.depot, 'Test de retrait du Mécénat');
+      // lecture déclarée : la ligne dit la Difficulté que la donnée écrit
+      return t('journal.depot.pose.mecenat', { name, montant, test: libelleDuSujet({ teste: designeGaranti(essai, f.depot), difficulte: essai.difficulty ?? DIFFICULTE_PAR_DEFAUT }) });
     }
     case 'effet': {
       const duree = fragmentPendant(f.duree);

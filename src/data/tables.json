@@ -6304,8 +6304,7 @@
           {
             "op": "modificateurDActivite",
             "activites": [
-              "semer-dissension-reperage",
-              "semer-dissension-emeute"
+              "semer-dissension"
             ],
             "mod": 10,
             "groupe": true
@@ -7418,15 +7417,6 @@
             "op": "grantReverseToken",
             "activite": {
               "id": "semer-dissension-5e"
-            },
-            "sens": "avantage",
-            "illimite": true,
-            "entreDeuxAventures": true
-          },
-          {
-            "op": "grantReverseToken",
-            "activite": {
-              "id": "semer-dissension-emeute-5e"
             },
             "sens": "avantage",
             "illimite": true,
@@ -9905,10 +9895,8 @@
           {
             "op": "modificateurDActivite",
             "activites": [
-              "semer-dissension-reperage",
-              "semer-dissension-emeute",
-              "semer-dissension-5e",
-              "semer-dissension-emeute-5e"
+              "semer-dissension",
+              "semer-dissension-5e"
             ],
             "mod": 10,
             "groupe": true

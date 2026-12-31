@@ -139,7 +139,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'possessionRequiseManquante': return { qui: r.qui, objets: ouListe(r.objets.map((o) => refLabel('trappings', o, undefined, cat))) };
     case 'incomeBlocked': return { qui: r.qui, evenement: libelleDeLEvenement(r.evenement, cat) };
     case 'sourceInterdite': return { source: r.source, evenement: libelleDeLEvenement(r.evenement, cat) };
-    case 'apportHorsBourse': case 'reputationPurseKo': case 'craftMaterialsKo': case 'bourseDuPayeurInsuffisante':
+    case 'apportHorsBourse': case 'craftMaterialsKo': case 'bourseDuPayeurInsuffisante':
       return { qui: r.qui, cout: argentEnMots(r.cout) };
     case 'orderTooExpensive': case 'apportHorsRichesse': case 'apportAuDela': return { cout: argentEnMots(r.cout) };
     case 'objetAuDelaDuPlafond': return { cout: argentEnMots(r.cout), plafond: argentEnMots(r.plafond) };

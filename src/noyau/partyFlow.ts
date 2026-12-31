@@ -3,6 +3,8 @@
  * `(get, set)` que combat/ : équipement (équiper/transférer), avancement PX
  * (caractéristiques/compétences/talents/carrière, prothèses), consommables de fiche, butin.
  */
+import { conclureLaPratique } from './interlude/pratique';
+import { brouillonDe } from './verdictsDInterlude/composition';
 import { entreeDeDonnee, entreeDeGeste, type Designe, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
 import { impossibleHorsDeSaTaille } from '../engine/size';
 import { Combatant, CharKey, ItemInstance, MAINS, type Main } from '../engine/types';
@@ -269,7 +271,6 @@ import { memeCleDObjectif, type Jeu, type MembreDeLaReserve, type Objective, typ
 import type { EtatDAvancement } from './monde/advancement';
 import { activiteDuChangement } from './verdictsDInterlude/accueil';
 import { refusDuChangementDeCarriere, savoirsDuHeros } from './verdictsDInterlude/carriere';
-import { depenserDesActivites } from './opsDIntermede';
 import { memeSpecialisation, type Id, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { applyMiscast } from './combat/contrecoupDuSort';
 import { competencesDuTalent } from '../engine/skills';
@@ -1542,13 +1543,23 @@ export function entrainerLaProthese(get: Get, set: Set, uid: string): void {
   if (refus) refuserGeste(get, set, refus);
 }
 
-/** Change la carrière de `heroId`, à l'entrée `alternatif` du niveau s'il est donné, à celle d'origine sinon ; dans l'interlude, l'Activité qui porte le changement (`activiteDuChangement`) est
- *  dépensée. CRB 048 l.45, l.72 */
+/** Change la carrière de `heroId`, à l'entrée `alternatif` du niveau s'il est donné, à celle d'origine sinon ; dans l'interlude, par
+ *  l'Activité qui porte le changement (`activiteDuChangement`). CRB 048 l.45, l.72 */
 export function changerDeCarriere(get: Get, set: Set, heroId: string, newCareer: string, newLevel: number, alternatif?: string): void {
   const etat = get();
   const h = herosDeLInterlude(etat).find((x) => x.id === heroId);
   const activite = h && etat.interlude?.perHero[heroId] ? activiteDuChangement(h, newCareer, newLevel, etat.catalogue) : undefined;
-  if (jouerAchatDeProgression(get, set, { verbe: 'changerDeCarriere', args: [heroId, newCareer, newLevel, alternatif] }) && activite) depenserDesActivites(get, set, heroId, activite);
+  if (!h || !activite) return entrerDansLaCarriere(get, set, heroId, newCareer, newLevel, alternatif);
+  const achat = resoudreChangementDeCarriere(etat, h, newCareer, newLevel, alternatif);
+  const refus = refusDepensePx(etat) ?? ('refus' in achat ? achat.refus : null);
+  if (refus) return void refuserGeste(get, set, refus);
+  conclureLaPratique(get, set, heroId, { ...brouillonDe(undefined, activite.id), carriere: { career: newCareer, level: newLevel, ...(alternatif === undefined ? {} : { alternatif }) } });
+}
+
+/** `heroId` entre au Niveau `newLevel` de la Carrière `newCareer`, à l'entrée `alternatif` du niveau s'il est donné, à celle d'origine sinon.
+ *  CRB 048 l.45, l.72 */
+export function entrerDansLaCarriere(get: Get, set: Set, heroId: string, newCareer: string, newLevel: number, alternatif?: string): void {
+  jouerAchatDeProgression(get, set, { verbe: 'changerDeCarriere', args: [heroId, newCareer, newLevel, alternatif] });
 }
 
 /** La première Carrière de `carrieres` propre à l'édition de la partie (`entreeDeLEdition`). */

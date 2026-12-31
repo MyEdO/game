@@ -679,6 +679,7 @@ export const codex = {
   'codex.op.jetonDInversion.cessible': ', de lui ou d’un allié',
   'codex.op.jetonDInversion.car': 'un Test {car}',
   'codex.op.jetonDInversion.gain': 'un Test de sa Compétence de gain',
+  'codex.op.jetonDInversion.duTest': 'un Test de la Compétence testée',
   'codex.op.jetonDInversion.cible': 'un Test concernant sa cible',
   'codex.op.jetonDInversion.tout': 'un Test',
   'codex.op.jetonDInversion.sort': ' pour lancer « {sort} »',

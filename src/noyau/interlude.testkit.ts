@@ -28,9 +28,14 @@ import type {
 } from './designations';
 import { refusDuChoix } from './choixDeFenetre';
 import type { CiblesChoisies } from './verdictsDInterlude/cibles';
-import { preJetDActivite } from './verdictsDInterlude/voiesDuTest';
+import { preJetDeLOuvrage, voiesDuTest } from './verdictsDInterlude/voiesDuTest';
+import { flowDeLActivite } from './verdictsDInterlude/cibles';
+import { periodeDuFlow } from './verdictsDInterlude/periode';
+import { brouillonDe, type CompositionDActivite } from './verdictsDInterlude/composition';
+import { preparerLeTestDuPorteur } from './effets/testDuFlux';
+import { seJoueParSonFlow, testAComposer } from '../engine/effetsDActivite';
+import { conditionCtxDe } from './bourseFlow';
 import { candidatsDuTest } from './rollSeam';
-import { cleDuTeste, type TestDesigne } from '../engine/skills';
 import type { SensDuStatut } from '../engine/social';
 import type { InterludeState } from './interlude/etat';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -45,17 +50,18 @@ import { garanti } from '../lib/garanti';
 import { withBourseMoney } from '../engine/bourse';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { walkFlow } from '../engine/flowCore';
+import type { FlowTest } from '../engine/flowCore';
 import type { ActivityDef } from '../engine/activities';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { avanceEtapeCascade, draineCascade, poseSansEffet, poseSurDeNonTombe, type ChoisitCle } from './cascade.testkit';
 import { desFixes, setDesFixes } from '../engine/fixedDie';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { estJete } from '../engine/tests';
-import { etapeDActivite } from './interlude/activite';
-import type { CascadeRoll } from './pendings/cascade';
+import { etapeDActivite, type ActiviteEnCours } from './interlude/activite';
+import type { CascadeRoll, CascadeStep } from './pendings/cascade';
 import { engage } from './creation/engagement.testkit';
 import { placeDuHeros } from './compagnies';
-import { ecrireActeur } from './monde/combatants';
+import { ecrireActeur, porteurParId } from './monde/combatants';
 import { emptyScene } from './monde/scene';
 import { runFlow } from './effets/effets';
 import { texteOuNomDe } from '../engine/journal.testkit';
@@ -64,7 +70,7 @@ import { cleDeLaCible } from '../engine/cibleDesignee';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { fromBrass, toBrass } from '../engine/money';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
-import { idDuTest, testAvec, testOuvert } from './testDeScene.testkit';
+import { etapeDuTest, idDuTest, testAvec, testOuvert } from './testDeScene.testkit';
 
 /** Ce que compose l'Activité : ses cibles, l'option d'Entraînement (`cleDEntrainement`), l'ouvrage à engager et ses
  *  Atouts, Défauts et capacités magiques, l'ouvrage à poursuivre (`chantier`) et les options d'un travail à DR fixe, l'associé de l'artefact (`associe`) et l'ingrédient de sa séance (`ingredient`), la structure à bâtir et sa Bénédiction, l'établissement visé, le bateau et le montant, l'apport de
@@ -282,9 +288,24 @@ export const journal = (banc: Banc): string => banc.getState().journal.map((e) =
 /** Joue `flow` sous le héros `heroId`, au libellé du mercenaire. */
 export const jouer = (banc: Banc, flow: FlowDeScene, heroId: string) => runFlow(banc.getState, banc.setState, flow, MERCENAIRE, { heroId });
 
+/** Ce qu'un Test d'Activité ouvert dit de l'Activité : qui la pratique, laquelle, ce qu'il y compose, et l'ouvrage de sa séance. */
+interface ActiviteDuBanc extends Omit<CiblesChoisies, 'chantier'> { heroId: string; activityId: string; composition?: CompositionDActivite; chantier?: ActiviteEnCours['chantier'] }
+
+/** Le Test d'Activité ouvert de la partie `s` : une séance d'ouvrage (`etapeDActivite`), ou le Test que porte le Flow de l'Activité pratiquée ;
+ *  son étape et ce que l'Activité en dit. */
+function testDActivite(s: Pick<Jeu, 'pendingCascade'>): { etape: CascadeStep; activite: ActiviteDuBanc } | undefined {
+  const ouvrage = etapeDActivite(s);
+  if (ouvrage) return ouvrage;
+  const etape = etapeDuTest(s);
+  const porteur = etape?.meta?.testDeScene?.porteur;
+  if (!etape || porteur?.activite === undefined) return undefined;
+  const { heroId, activite: activityId, composition } = porteur;
+  return { etape, activite: { ...composition?.cibles, chantier: undefined, heroId, activityId, composition } };
+}
+
 /** Le Test d'Activité ouvert de la partie `s`, à plat : son étape, ce qu'elle porte et son issue ; `null` sans lui. */
 export function activiteOuverte(s: Pick<Jeu, 'pendingCascade'>) {
-  const ouverte = etapeDActivite(s);
+  const ouverte = testDActivite(s);
   if (!ouverte) return null;
   const { etape, activite } = ouverte;
   const { result, teste } = etape;
@@ -294,21 +315,34 @@ export function activiteOuverte(s: Pick<Jeu, 'pendingCascade'>) {
 
 /** La cascade de la partie `s`, le Test d'Activité ouvert à l'issue `issue`, son dé jeté ou non. */
 export function issueDActivite(s: Pick<Jeu, 'pendingCascade'>, issue: Pick<CascadeRoll, 'roll' | 'success' | 'sl'>): Pick<Jeu, 'pendingCascade'> {
-  const { etape } = garanti(etapeDActivite(s), 'pendingCascade', 'Test d’Activité ouvert');
+  const { etape } = garanti(testDActivite(s), 'pendingCascade', 'Test d’Activité ouvert');
   const cascade = garanti(s.pendingCascade, etape.id, 'cascade');
   return { pendingCascade: { ...cascade, participants: cascade.participants.map((e) => (e.id === etape.id && e.target !== undefined ? { ...e, result: { target: e.target, ...e.result, ...issue } } : e)) } };
 }
 
 /** L'étape du Test d'Activité ouvert de la partie `s`, que nomment ses verbes de jet. */
-export const idDeLActivite = (s: Pick<Jeu, 'pendingCascade'>): string => garanti(etapeDActivite(s), 'pendingCascade', 'Test d’Activité ouvert').etape.id;
+export const idDeLActivite = (s: Pick<Jeu, 'pendingCascade'>): string => garanti(testDActivite(s), 'pendingCascade', 'Test d’Activité ouvert').etape.id;
 
-/** Le Test que la porte propose au pré-jet de l'Activité `def` du héros `heroId` (`preJetDActivite`) : sa voie, sa valeur, sa Difficulté, sa cible et les
- *  modificateurs que sa voie pose ; `undefined` sans pré-jet ou refusé. */
-export function preJetPropose(s: Jeu & CatalogueDeLaPartie, heroId: string, def: ActivityDef, cibles?: CiblesChoisies) {
-  const pre = preJetDActivite(s, heroId, def, cibles);
-  if (!pre || 'refus' in pre) return undefined;
-  const { propose: { teste, difficulty, target }, candidats: [{ valeur: value }] } = garanti(candidatsDuTest(pre.groupe, pre.test, { ...pre.ligne, difficulty: pre.difficulty, contexte: pre.contexte }, s.catalogue), def.id, 'pré-jet tentable');
-  const test = garanti(teste, def.id, 'sujet du pré-jet');
-  const voie = garanti(pre.test.find((v) => cleDuTeste(v.test as TestDesigne) === cleDuTeste(test)), def.id, 'voie du pré-jet');
-  return { test, value, difficulty, target, mods: [...(voie.surLaCible ?? [])] };
+/** Le premier Test du Flow que joue l'Activité `def` prise par `h` sous les cibles `cibles`, `undefined` s'il se réussit d'office. */
+function testDuFlowDActivite(s: Jeu & CatalogueDeLaPartie, h: Combatant, def: ActivityDef, cibles: CiblesChoisies): FlowTest | undefined {
+  if (!seJoueParSonFlow(def)) return undefined;
+  const voies = voiesDuTest(s, h, def, cibles);
+  if (!voies && testAComposer(def)) return undefined;
+  let test: FlowTest | undefined;
+  walkFlow(flowDeLActivite(def, undefined, undefined, { periode: periodeDuFlow(s, h.id, def.id), ...(voies ? { voies } : {}) }), (n) => (n.kind === 'test' ? (test = n.test, 'stop') : undefined));
+  return test;
+}
+
+/** Le Test que la porte propose au pré-jet de l'Activité `def` du héros `heroId` : sa voie, sa valeur, sa Difficulté, sa cible et ses
+ *  modificateurs ; `undefined` sans pré-jet. */
+export function preJetPropose(s: Jeu & CatalogueDeLaPartie, heroId: string, def: ActivityDef, cibles: CiblesChoisies = {}) {
+  const h = garanti(porteurParId(s, heroId), heroId, 'héros du pré-jet');
+  const test = testDuFlowDActivite(s, h, def, cibles);
+  const ouvrage = def.ouvrage ? preJetDeLOuvrage(s, heroId, def, cibles) : undefined;
+  if (ouvrage && 'refus' in ouvrage) return undefined;
+  const jeu = ouvrage ? candidatsDuTest(ouvrage.groupe, ouvrage.test, { ...ouvrage.ligne, difficulty: ouvrage.difficulty }, s.catalogue)
+    : test && preparerLeTestDuPorteur(s, test, conditionCtxDe(s), { porteur: { heroId, activite: def.id, composition: { ...brouillonDe(undefined, def.id), cibles } } }, s.catalogue, { impose: h });
+  if (!jeu) return undefined;
+  const { propose: { teste, difficulty, target, base: value, mods = [] } } = jeu;
+  return { test: garanti(teste, def.id, 'sujet du pré-jet'), value, difficulty, target, mods };
 }

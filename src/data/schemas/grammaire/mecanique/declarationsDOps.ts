@@ -1492,7 +1492,7 @@ export const DECLARATIONS_D_OPS = {
     classes: refs('classe', { min: 1 }).optional(),
     /** CRB 046 l.21 : l'Activité ne demande pas l'expert qu'elle exige (`ActivityDef.expert`). */
     sansExpert: z.literal(true).optional(),
-    /** L'Activité se prend sans sa Classe : ni refus (`classGate`), ni Difficulté qu'elle durcit. DSLF 060 l.37 */
+    /** L'Activité se prend sans la Difficulté que sa Classe durcit. DSLF 060 l.37 */
     sansMalusDeClasse: z.literal(true).optional(),
     /** Un maître accueille l'artisan à son atelier (`atelierAccessible`). DPG 33 l.7 */
     atelierOffert: z.literal(true).optional(),
@@ -2607,6 +2607,7 @@ export const DECLARATIONS_D_OPS = {
     spell: ref('spell').optional(),
     deLaBenediction: z.literal(true).optional(),
     competenceDeGain: z.literal(true).optional(),
+    competenceDuTest: z.literal(true).optional(),
     cessible: z.literal(true).optional(),
     /** Les points de Chance que coûte l'inversion d'un Test raté, et de lui seul. ZI 47 l.217 */
     coutEnChance: z.number().int().min(1).optional(),
@@ -2621,10 +2622,11 @@ export const DECLARATIONS_D_OPS = {
   }).refine((o) => o.comptePour === undefined || !(o.sens || o.pourLaProchaineAventure || o.entreDeuxAventures), { path: ['comptePour'], message: 'Un dé compté est offert au joueur, le temps de l’effet qui le donne.' })
     .refine((o) => !(o.spell && o.deLaBenediction), { path: ['deLaBenediction'], message: 'Le jeton vise un sort nommé ou la Bénédiction de l’établissement choisi, pas les deux.' })
     .refine((o) => !(o.skill && o.competenceDeGain), { path: ['competenceDeGain'], message: 'Le jeton vise une Compétence nommée ou la Compétence de gain, pas les deux.' })
+    .refine((o) => !o.competenceDuTest || !(o.skill || o.characteristic || o.competenceDeGain), { path: ['competenceDuTest'], message: 'Le jeton vise la Compétence du Test dont il est la branche, et ne la nomme pas.' })
     .refine((o) => !(o.cessible && o.sens), { path: ['cessible'], message: 'Seule une inversion se cède à un allié.' })
     .refine((o) => o.coutEnChance === undefined || !(o.sens || o.comptePour !== undefined), { path: ['coutEnChance'], message: 'Seule une inversion se paie de Chance.' })
     .refine(cibleUnique, CIBLE_UNIQUE), { op: { label: "opération"  }, skill: { label: "Compétence" }, characteristic: { label: "Caractéristique du Test" }, contexte: { label: "contexte du Test" }, comptePour: { label: "dé compté", hint: "Absent : le dé s’inverse" }, illimite: { label: "jamais consommé" }, sens: { label: "Avantage ou Désavantage" }, movementOnly: { label: "Déplacement uniquement" },
-    durationRounds: META_D_ECHEANCE.durationRounds, durationHours: { label: 'durée en heures', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, jusquALaFinDuTourDuPorteur: { label: "Jusqu’à la fin du Tour du porteur" }, activite: { label: "Activité dont les Tests sont visés" }, entreDeuxAventures: { label: "entre deux aventures seulement" }, spell: { label: "sort dont le Test de lancement est visé" }, deLaBenediction: { label: "Bénédiction de l’établissement choisi" }, competenceDeGain: { label: "Compétence de gain du porteur" }, cessible: { label: "sert aussi le Test d’un allié" }, coutEnChance: { label: "points de Chance par Test raté inversé" }, ...META_DE_CIBLE, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
+    durationRounds: META_D_ECHEANCE.durationRounds, durationHours: { label: 'durée en heures', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, jusquALaFinDuTourDuPorteur: { label: "Jusqu’à la fin du Tour du porteur" }, activite: { label: "Activité dont les Tests sont visés" }, entreDeuxAventures: { label: "entre deux aventures seulement" }, spell: { label: "sort dont le Test de lancement est visé" }, deLaBenediction: { label: "Bénédiction de l’établissement choisi" }, competenceDeGain: { label: "Compétence de gain du porteur" }, competenceDuTest: { label: "Compétence du Test réussi" }, cessible: { label: "sert aussi le Test d’un allié" }, coutEnChance: { label: "points de Chance par Test raté inversé" }, ...META_DE_CIBLE, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   exposeDisease: nommerChamps(z.strictObject({
     op: z.literal('exposeDisease'),
     disease: ref(ouReserve(idDe('maladie', undefined, { nue: true }), ARG_TEMPLATE)),

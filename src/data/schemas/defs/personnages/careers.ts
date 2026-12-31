@@ -67,10 +67,10 @@ const doc = document(
     sansProtection: ref('regleOptionnelle').optional(),
     /** MSRC 61 l.177 */
     ascension: z.literal(true).optional(),
-    /** Ce qui précède les Revenus que le héros tire de sa carrière, joué l'Activité acceptée (`prendreApresLeTirage`).
+    /** Ce qui précède les Revenus que le héros tire de sa carrière, joué l'Activité acceptée (`pratiquer`, `noyau/interlude/pratique.ts`).
      *  Salzenmund 71 l.69 */
     avantLesRevenus: sceneFlowSchema.optional(),
-    /** Ce qui suit les Revenus que le héros tire de sa carrière, joué l'Activité dépensée (`appliquerLActivite`).
+    /** Ce qui suit les Revenus que le héros tire de sa carrière, joué le gain crédité (`toucherLesRevenus`).
      *  DSLF 099 l.23-41 */
     suiteDesRevenus: sceneFlowSchema.optional(),
     /** HEPG 35 l.23 */

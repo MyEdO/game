@@ -12,7 +12,6 @@ import { modificateursDesAvantages } from '../entreprises';
 import { memeVille } from '../../engine/factions';
 import type { ModLine } from '../../engine/combat';
 import type { RaisonDuRefus } from '../../engine/journal';
-import type { TestDOption } from '../../data/schemas/defs/regles/activities';
 import type { Combatant, LigneDeDR } from '../../engine/types';
 import { sommeDesModificateursDR } from '../../engine/types';
 import { actorStatus } from '../../engine/social';
@@ -25,7 +24,6 @@ import type { IdDeLieu } from '../../lib/idDeLieu';
 import type { EtatDInterlude } from './etat';
 import { herosDe } from './etat';
 import { modificateursDuGenre, viseLaClasse, libelleDuModificateur, rangeeDuModificateur } from './tirage';
-import { tarifDeLEvasion } from './accueil';
 import type { ChoixDuFlow } from './cibles';
 
 /** Les modificateurs de la période et des avantages de son Entreprise (`modificateursDesAvantages`) sur l'Activité `activiteId` du héros pour sa Classe, celui qui n'ôte que le malus de
@@ -38,12 +36,9 @@ export function modificateursDeLActivite(s: EtatDInterlude, heroId: string, acti
 }
 
 /** L'Activité `def` telle que la période la laisse au héros `heroId` : sans son malus de Classe quand un modificateur l'en
- *  dispense (`sansMalusDeClasse`), et ses Tests à la Difficulté de sa geôle (`tarifDeLEvasion`). DSLF 060 l.37 ; DSLF 095 l.9-13 */
-export const activiteALaPeriode = (s: EtatDInterlude, heroId: string, def: ActivityDef): ActivityDef => {
-  const { difficulty } = tarifDeLEvasion(s, heroId, def) ?? {};
-  const ici: ActivityDef = def.flow || !difficulty ? def : { ...def, tests: def.tests?.map((o: TestDOption): TestDOption => ({ ...o, difficulty })) };
-  return modificateursDeLActivite(s, heroId, def.id).some((m) => m.sansMalusDeClasse) ? sansMalusDeClasse(ici) : ici;
-};
+ *  dispense (`sansMalusDeClasse`). DSLF 060 l.37 */
+export const activiteALaPeriode = (s: EtatDInterlude, heroId: string, def: ActivityDef): ActivityDef =>
+  (modificateursDeLActivite(s, heroId, def.id).some((m) => m.sansMalusDeClasse) ? sansMalusDeClasse(def) : def);
 
 /** Les DR nommés de la période sur les Tests de l'Activité `activiteId` du héros. */
 const drDeLaPeriode = (s: EtatDInterlude, heroId: string, activiteId: string): LigneDeDR[] =>

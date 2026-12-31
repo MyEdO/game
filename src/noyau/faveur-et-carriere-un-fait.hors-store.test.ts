@@ -126,6 +126,9 @@ describe('À l’interlude : la Faveur avancée puis acquittée, et le Niveau de
     return journal;
   }
 
+  /** L'Activité prise par `h` pour acquitter sa Faveur. */
+  const pris = (h: Combatant): EntreeDuJournal => ({ sorte: 'geste', acteur: { id: h.id, nom: nomDe(h) }, geste: { verbe: 'accepterLOffre', offre: fixtureText('Faites-moi une faveur !') } });
+
   it('Majeure : la 1re Activité l’avance à 1 sur 2, la 2e l’acquitte', () => {
     const h = auDernierNiveau();
     const banc = aLaVille(h);
@@ -133,10 +136,10 @@ describe('À l’interlude : la Faveur avancée puis acquittée, et le Niveau de
     const favorId = banc.getState().favors[0].id;
     const faveur = { sorte: 'faveur', nom: nomDe(h), niveau: 'majeure', owedTo: CREANCIER } as const;
     ouvrir(banc);
-    expect(journalDe(banc, () => banc.actions.solderLaFaveur(h.id, favorId))).toEqual([{ ...faveur, issue: 'avancee', progress: 1, required: 2 }]);
+    expect(journalDe(banc, () => banc.actions.solderLaFaveur(h.id, favorId))).toEqual([pris(h), { ...faveur, issue: 'avancee', progress: 1, required: 2 }]);
     banc.actions.fenetreValider('interlude');
     ouvrir(banc);
-    expect(journalDe(banc, () => banc.actions.solderLaFaveur(h.id, favorId))).toEqual([{ ...faveur, issue: 'acquittee' }]);
+    expect(journalDe(banc, () => banc.actions.solderLaFaveur(h.id, favorId))).toEqual([pris(h), { ...faveur, issue: 'acquittee' }]);
   });
 
   /** MUTATION : `raison: 'chargesDuPouvoir'` posée à la rétrogradation de `cloreLInterlude` (`noyau/interlude/cloture.ts`) — rouge. */

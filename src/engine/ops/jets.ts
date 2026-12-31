@@ -64,6 +64,7 @@ export const OPS_DES_TESTS = {
   },
   grantReverseToken: (o, { target, ctx, sujets, appliquer }) => {
     if (o.deLaBenediction) throw new Error('grantReverseToken : la Bénédiction de l’établissement choisi se résout à la composition (`flowDeLActivite`).');
+    if (o.competenceDuTest) throw new Error('grantReverseToken : la Compétence testée se cuit dans la branche de son Test (`avecLaTestee`).');
     if (o.aDesigner) throw new Error('grantReverseToken : la cible à désigner se résout à la composition (`flowDeLActivite`).');
     target.activeEffects = target.activeEffects ?? [];
     // CRB 038 l.179+181+185. Le Tour est celui de la victime, même pendant son propre Tour.

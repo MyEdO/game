@@ -1,7 +1,7 @@
 import { activityResolverSchema, outcomeBandSchema } from '../../grammaire/issuesDActivite';
 import { partDuConvoiSchema } from '../../grammaire/convoi';
 import { natureDeCibleSchema, porteUneCibleADesigner } from '../../grammaire/cibleDesignee';
-import { nommerChamps, nommerNoeud } from '../../grammaire/meta';
+import { nommerChamps } from '../../grammaire/meta';
 /**
  * Schéma de `activities.json` — catalogue UNIQUE des Activités (LDB 23, EDOC 053, MDG 15,
  * ADE II 28 Bataille de masse), miroir strict de `ActivityDef` (`src/engine/activities.ts`)
@@ -20,20 +20,18 @@ import { blocageDeLivraison, coeurSchema, enumNomme, methodeDeFourrageSchema } f
 import { difficultySchema } from '../../grammaire/valeurs/difficulte';
 import { foyerDeRegleSchema, enjeuParIssueSchema, stakeFormSchema } from '../../grammaire/valeurs/enjeu';
 import { moneyPartialSchema } from '../../grammaire/valeurs/monnaie';
-import { statutDesGainsSchema } from '../../grammaire/valeurs/recolte';
 import { executeesDe } from '../../grammaire/mecanique/opsRecursives';
 import { prixDActiviteSchema, stageOutcomeSchema } from '../../grammaire/mecanique/valeursDOp';
 import { testFixeSchema } from '../../grammaire/mecanique/tests';
 import { conditionAuxKinds } from '../../grammaire/mecanique/conditions';
-import { activiteEnGeoleSchema, evasionSchema } from '../../grammaire/geole';
+import { activiteEnGeoleSchema } from '../../grammaire/geole';
 import { refuserLAccesMuet } from '../../grammaire/acces';
 import { champsDuPrixEtDeLAcces, tempsDActiviteSchema } from '../../grammaire/offre';
 import { sceneFlowSchema } from '../../defs-scenes/effets';
 import { estOpDuMonde } from '../../../../engine/famillesDOps';
 import { walkConditionLeaves } from '../../../../engine/flowCore';
 import type { GameOp } from '../../grammaire/mecanique/typesDesOps';
-import { recordDIds, ref, refOuSpec, refs } from '../../grammaire/ref';
-import { voieDeGroupeSchema } from '../../grammaire/dressage';
+import { recordDIds, ref, refOuSpec } from '../../grammaire/ref';
 import { campDEtapeSchema } from '../../grammaire/campDEtape';
 import { ouvrageDActiviteSchema } from '../../grammaire/ouvrage';
 import { CONDITION_KINDS_CARTE, type ConditionCondCtx } from '../../grammaire/campagne';
@@ -49,7 +47,7 @@ const designeSaVoie = (t: TestFixe): t is TestDOption => (t.skill === undefined)
 /** Les champs propres à l'entrée d'offre. */
 const CHAMPS_D_OFFRE = ['flow', 'temps', 'price', 'armeAuChoix', 'enCommun'] as const;
 /** Les champs que l'entrée d'offre partage avec l'entrée à résolveur, hors enveloppe. */
-const CHAMPS_PARTAGES = ['contexts', 'gatedByRule', 'service', 'blocked', 'consultationLibre', 'expert', 'rule', 'stake', 'stakeForm', 'when', 'refus', 'enGeole', 'pasApresLaBanque', 'where', 'designe'] as const;
+const CHAMPS_PARTAGES = ['contexts', 'gatedByRule', 'service', 'blocked', 'consultationLibre', 'expert', 'rule', 'stake', 'stakeForm', 'when', 'refus', 'enGeole', 'pasApresLaBanque', 'where', 'designe', 'coeur', 'minInvest'] as const;
 const ADMIS_A_L_OFFRE: ReadonlySet<string> = new Set([...CLES_ENVELOPPE, 'variants', ...CHAMPS_PARTAGES, ...CHAMPS_D_OFFRE]);
 
 /** L'entrée à résolveur : ni Flow ni temps d'offre ; le refine refuse ses autres champs d'offre. */
@@ -114,20 +112,10 @@ const doc = document(
     resolver: activityResolverSchema.optional(),
     /** LDB 09 l.560-562 */
     fourrage: methodeDeFourrageSchema.optional(),
-    /** Les voies de plus du Dressage, par Groupe de bêtes. ADE3 70 l.5 */
-    voiesParGroupe: z.array(voieDeGroupeSchema).min(1).optional(),
     reussite: executeesDe().optional(),
     issues: z.array(outcomeBandSchema).optional(),
     where: z.array(z.string()).optional(),
     minInvest: moneyPartialSchema.optional(),
-    /** Activités que coûte cette Activité d'interlude ; absent : une. CRB 048 l.131 */
-    endeavours: z.number().int().min(0).optional(),
-    /** Carrières pour qui cette Activité compte comme les Revenus (gain et devoirs du rang), ou toutes. CRB 048 l.131 ;
-     *  LSS 41 l.9, l.53 */
-    compteCommeRevenus: z.union([nommerNoeud(z.literal('toutes'), { label: 'Toutes les carrières' }), nommerNoeud(refs('career', { min: 1 }), { label: 'Carrières nommées' })]).optional(),
-    /** Le Statut que le héros compte pour cette Activité à `income`, quand il passe le sien, ou toujours s'il s'impose
-     *  (`impose`). Lustria 88 l.52 ; LSS 41 l.9 */
-    statut: statutDesGainsSchema.optional(),
     /** L'expert que l'Activité d'interlude exige de connaître (`Combatant.expertConnu`) : `requis`, toujours ;
      *  `pourAvancee`, pour une Compétence avancée. CRB 048 l.80, l.216 ; CRB 046 l.21 */
     expert: enumNomme({ requis: 'l’exige', pourAvancee: 'l’exige pour une Compétence avancée' }).optional(),
@@ -136,14 +124,6 @@ const doc = document(
     /** L'Activité à `flow` ne le joue qu'avec le dernier des héros du groupe à qui elle est ouverte à la prendre cet interlude.
      *  LSS 42 l.116 */
     enCommun: z.literal(true).optional(),
-    /** Les inventions que l'Activité planifie, par Trapping produite : ses composants. CRB 048 l.161-165 */
-    recettes: recordDIds('trapping', refs('trapping', { min: 2 })).optional(),
-    /** Difficulté imposée de l'Artisanat qui construit une invention planifiée. CRB 048 l.169 */
-    difficulteDeConstruction: difficultySchema.optional(),
-    /** Matériaux de la Construction par l'Artisanat, en multiple du prix cumulé des composants. CRB 048 l.169 */
-    materiauxDeConstruction: z.number().int().min(1).optional(),
-    /** Prix de la Construction par la Commission, en multiple du prix cumulé des composants. CRB 048 l.170 */
-    commandeDeConstruction: z.number().int().min(1).optional(),
     stageOutcome: stageOutcomeSchema.optional(),
     fermeeParLEtat: ref('etat').optional(),
     /** Ce qu'une personne de ce poste couvre d'une cargaison (`besoinsDeLaCargaison`, `noyau/convoi.ts`). LDB 75 l.17-23 */
@@ -180,11 +160,6 @@ const doc = document(
     }), { breakpoint: { label: "seuil de rupture" }, maxRounds: { label: "Rounds maximum" }, enemyBonusPerHold: { label: "bonus ennemi par tenue" } }).optional(),
     threat: nommerChamps(z.strictObject({ penalty: z.number() }), { penalty: { label: "pénalité" } }).optional(),
     generalDownOn: z.enum(['success', 'stupefying']).optional(),
-    classGate: nommerChamps(z.strictObject({
-      classes: refs('classe'),
-      outsidePenalty: z.number(),
-      scope: z.enum(['current', 'ever']).optional(),
-    }), { classes: { label: "classes" }, outsidePenalty: { label: "pénalité hors classe" }, scope: { label: "portée" } }).optional(),
     // `blocked` = dette bloquante d'une Activité curée dont l'issue n'a aucun support moteur
     // (`ActivityDef.blocked`) : retirée des catalogues jouables par `activitiesFor`.
     blocked: blocageDeLivraison.optional(),
@@ -200,7 +175,6 @@ const doc = document(
     enGeole: activiteEnGeoleSchema.optional(),
     /** Refusée à qui a fait une Opération bancaire pendant l'interlude. DSLF 040 l.17 */
     pasApresLaBanque: z.literal(true).optional(),
-    evasion: evasionSchema.optional(),
     /** Le héros choisit une arme de son sac, l'objet en jeu du Flow de l'entrée d'offre (`OpsCtx.objet`). ADE II 21 l.289 */
     armeAuChoix: z.literal(true).optional(),
     // ── OFFRE (`grammaire/offre.ts`) — l'entrée d'offre est jouée par son Flow, porté par le héros qui la prend.
@@ -237,7 +211,6 @@ const doc = document(
     weatherMod: { label: 'Modificateur météo', hint: 'Modificateur au Test, par météo' },
     resolver: { label: 'Résolveur dédié', hint: 'Logique de résolution dédiée, réutilisée plutôt que dupliquée' },
     fourrage: { label: 'Méthode de fourrage', hint: 'La méthode dont la règle donne le rendement ; exigée par le résolveur de fourrage' },
-    voiesParGroupe: { label: 'Voies par groupe de bêtes', hint: 'Compétence de plus pour apprendre une discipline aux bêtes d’un groupe' },
     reussite: { label: 'Effets de réussite' },
     issues: {
       label: 'Table d’issues',
@@ -248,16 +221,9 @@ const doc = document(
       hint: 'Lieux de la carte du monde où l’Activité est proposable ; absent = partout',
     },
     minInvest: { label: 'Mise minimale', hint: 'Montant minimal engagé (dépôt bancaire…)' },
-    endeavours: { label: 'Coût en Activités', hint: 'Activités d’interlude que coûte cette Activité ; absent, une' },
-    compteCommeRevenus: { label: 'Compte comme les Revenus', hint: 'Carrières pour qui cette Activité vaut les Revenus' },
-    statut: { label: 'Statut compté', hint: 'Le Statut que le héros compte pour ses gains, quand il passe le sien ou s’impose' },
     expert: { label: 'Expert', hint: 'L’expert que le héros doit connaître pour pratiquer l’Activité' },
     consultationLibre: { label: 'Consultation libre', hint: 'L’expert connu se consulte sans dépenser d’Activité' },
     enCommun: { label: 'Prise en commun', hint: 'Elle n’a d’effet qu’une fois prise par tous les héros du groupe à qui elle est ouverte, pendant le même interlude' },
-    recettes: { label: 'Recettes d’invention', hint: 'Par Trapping produite, ses composants' },
-    difficulteDeConstruction: { label: 'Difficulté de la Construction', hint: 'Difficulté imposée de l’Artisanat qui construit une invention planifiée' },
-    materiauxDeConstruction: { label: 'Matériaux de la Construction', hint: 'Multiple du prix cumulé des composants, payé par l’Artisanat' },
-    commandeDeConstruction: { label: 'Commission de la Construction', hint: 'Multiple du prix cumulé des composants, payé à la Commission' },
     stageOutcome: { label: 'Issue par Étape', hint: 'Effet de portée Étape, pour les Activités de voyage' },
     fermeeParLEtat: { label: 'Fermée par l’État', hint: 'Qui en souffre pendant l’Étape ne peut pas l’entreprendre' },
     convoi: { label: 'Part du convoi', hint: 'Ce qu’une personne de ce poste couvre de la cargaison' },
@@ -299,7 +265,6 @@ const doc = document(
       label: 'Chute du général',
       hint: 'Résultat de Test requis pour faire tomber le général/capitaine ennemi',
     },
-    classGate: { label: 'Restriction de Classe', hint: 'Classes couvertes par l’Activité et pénalité hors Classe' },
     blocked: {
       label: 'Dette bloquante',
       hint: 'Sous-système non modélisé : l’Activité est retirée des catalogues jouables tant que non soldée',
@@ -312,7 +277,6 @@ const doc = document(
     },
     pasApresLaBanque: { label: 'Pas après la banque', hint: 'Présente : refusée à qui a fait une Opération bancaire pendant l’interlude' },
     enGeole: { label: 'En prison', hint: 'Présente : un détenu peut entreprendre l’Activité' },
-    evasion: { label: 'Évasion', hint: 'Le Test étendu qui sort un détenu de sa geôle, et ses issues' },
     armeAuChoix: { label: 'Arme au choix', hint: 'Présent : le héros choisit une arme de son sac, que vise l’enchaînement' },
     flow: { label: 'Enchaînement', hint: 'Ce que joue l’Activité, portée par le héros qui la pratique' },
     temps: { label: 'Temps', hint: 'Les Activités d’interlude que coûte l’Activité' },
@@ -337,9 +301,6 @@ const doc = document(
         if (a.contexts.includes('convoi') !== (a.convoi !== undefined)) {
           ctx.addIssue({ code: 'custom', path: ['convoi'], message: `${a.id} : la part du convoi est requise pour le contexte convoi et lui est réservée.` });
         }
-        if ((a.resolver === 'forage') !== (a.fourrage !== undefined)) {
-          ctx.addIssue({ code: 'custom', path: ['fourrage'], message: `${a.id} : la méthode de fourrage est requise par le résolveur « forage » et lui est réservée.` });
-        }
         if (a.resolver === 'shipMaintenance') {
           if (!a.tests?.length) ctx.addIssue({ code: 'custom', path: ['tests'], message: `${a.id} : l’Entretien du navire exige un Test` });
           if (a.contexts.length !== 1 || !a.contexts.includes('mer')) {
@@ -361,8 +322,8 @@ const doc = document(
           if (a.resolver) ctx.addIssue({ code: 'custom', path: ['resolver'], message: `${a.id} : un ouvrage n’a pas de résolveur.` });
           if (a.contexts.length !== 1 || !a.contexts.includes('interlude')) ctx.addIssue({ code: 'custom', path: ['contexts'], message: `${a.id} : un ouvrage se mène en interlude.` });
         }
-        if ((a.resolver === 'dissensionEmeute' || porteUneCibleADesigner(Reflect.get(v, 'flow'))) !== ((v as { designe?: unknown }).designe !== undefined)) {
-          ctx.addIssue({ code: 'custom', path: ['designe'], message: `${a.id} : les natures de cible (« designe ») sont requises par un effet « à désigner » ou par la dissension, et leur sont réservées.` });
+        if (porteUneCibleADesigner(Reflect.get(v, 'flow')) !== ((v as { designe?: unknown }).designe !== undefined)) {
+          ctx.addIssue({ code: 'custom', path: ['designe'], message: `${a.id} : les natures de cible (« designe ») sont requises par un effet « à désigner » et lui sont réservées.` });
         }
         const variantes = a.variants ?? [];
         if (a.resolver !== 'crewTraining' && (a.tests || variantes.some((x) => x.tests)) && a.difficulty) {
@@ -397,6 +358,7 @@ const doc = document(
             ctx.addIssue({ code: 'custom', path: ['when'], message: `${a.id} : l’accès d’une Activité de voyage se lit sur le héros seul — ce qu’il porte (« hasItem », sans portée ni trajet), composé par « any », « all » et « not ».` });
         });
         if (offre.flow === undefined) {
+          if (a.contexts.includes('interlude') && !(v as { ouvrage?: object }).ouvrage) ctx.addIssue({ code: 'custom', path: ['flow'], message: `${a.id} : une Activité d’interlude se joue par son enchaînement (« flow »), ou mène un ouvrage (« ouvrage »).` });
           for (const cle of CHAMPS_D_OFFRE) if (cle in offre) ctx.addIssue({ code: 'custom', path: [cle], message: `${a.id} : « ${cle} » est un champ d’offre, réservé à l’entrée qui porte son enchaînement (« flow »).` });
           refuserLAccesMuet(offre, ctx, 'une Activité');
           return;

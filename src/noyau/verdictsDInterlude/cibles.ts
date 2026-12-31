@@ -7,8 +7,10 @@ import type { Catalogue, EntreeDuDataset } from '../../data/schemas/catalogue/ca
 import { catalogueDu } from '../../engine/catalogueDu';
 import { poserEnjeu, reecrireFlow, walkFlow } from '../../engine/flowCore';
 import type { Condition } from '../../engine/flowCore';
-import type { Flow as FlowDeScene } from '../../data/schemas/defs-scenes/effets';
+import type { Flow, FlowDeScene, TestDeScene } from '../../data/schemas/defs-scenes/effets';
 import { activityStakeRef } from '../../data';
+import type { VoiesComposees } from './voiesDuTest';
+import { garanti } from '../../lib/garanti';
 import type { SpellData } from '../../data';
 import type {
   CleDeCible,
@@ -169,6 +171,8 @@ export interface ChoixDuFlow {
   entreprise?: ApportsDEntreprise; cible?: RefDeLieu; rejoint?: RefDeLieu; releve?: IdDeSource; contact?: IdDeSorteDeContact; objet?: ObjetCompose;
   auNoir?: Pick<ReturnType<typeof objetsAuNoir>[number], 'id' | 'prix'>; ecoule?: IdDObjet; clientele?: Difficulty; designee?: CibleNommee; vise?: IdDeHeros; sens?: SensDuStatut; identite?: { statut: Status; region?: IdDeRegion };
   periode?: { mods: readonly { label: string; mod: number }[]; dr: number };
+  /** Les voies de son Test à composer (`voiesDuTest`). LDB 23 l.5 */
+  voies?: VoiesComposees;
 }
 
 /** Un terme de Formula que la composition fige en littéral. */
@@ -193,8 +197,21 @@ const avecLeContactChoisi = <T>(v: T, contact: IdDeSorteDeContact): T => {
   return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, avecLeContactChoisi(x, contact)])) as T;
 };
 
+/** Le Test à composer `test` à ses voies composées : la première, les autres au choix (`ou`), chacune à sa Difficulté, leurs
+ *  modificateurs et leur contexte ; `undefined` sans voie : il se réussit d'office. LDB 23 l.5 ; ADE3 70 l.5 */
+function avecSesVoies({ aComposer: _, ...test }: TestDeScene, { voies: [premiere, ...autres], mods = [], contexte }: VoiesComposees): TestDeScene | undefined {
+  if (!premiere) return undefined;
+  const { difficulty } = test; // lecture déclarée : chaque voie composée reprend la Difficulté que la donnée écrit
+  const modificateurs = [...(test.modificateurs ?? []), ...mods.map(({ label, value }) => ({ label, mod: value }))];
+  return {
+    ...test, ...premiere.test, ...(premiere.difficulty ? { difficulty: premiere.difficulty } : {}),
+    ...(autres.length ? { ou: autres.map((v) => ({ ...v.test, difficulty: v.difficulty ?? difficulty })) } : {}),
+    ...(modificateurs.length ? { modificateurs } : {}), ...(contexte ? { contexte } : {}),
+  };
+}
+
 /** Le Flow de l'entrée d'offre `def`, joué sous les cibles choisies `vise`, `specialisation` et les choix `choix` :
- *  chaque feuille d'ops passée par `opsCiblees`, la Bénédiction et sa divinité nommant le sort qu'elle laisse à
+ *  chaque feuille d'ops passée par `opsCiblees`, le Test à composer jeté sur ses voies (`avecSesVoies`), la Bénédiction et sa divinité nommant le sort qu'elle laisse à
  *  l'établissement (`avecLaBenediction`), l'établissement rejoint, l'expédition financée de la mise choisie, l'artefact commandé à ses capacités choisies, la dette remboursée du montant choisi,
  *  chaque Effet `batir` écrit sur la sorte choisie avec sa Bénédiction, sa divinité et les apports de l'Entreprise, le Contact établi de la seule sorte choisie (`etablirUnContact`, Condition `soutien`), chaque Effet `developper` sans
  *  cible écrit sur l'établissement du preneur, ses apports et la Source qu'il relève au choix, le navire donné sur le navire choisi, chacun de ses Tests enjeué à l'Activité (`activityStakeRef`) quand
@@ -205,13 +222,15 @@ const avecLeContactChoisi = <T>(v: T, contact: IdDeSorteDeContact): T => {
 export function flowDeLActivite(
   def: Pick<ActivityDef, 'id' | 'stake'> & { flow: FlowDeScene }, vise: TraitPsyVise | undefined, specialisation?: SpecialisationChoisie, choix: ChoixDuFlow = {},
 ): FlowDeScene {
-  const { batiment, ouvrage: commande, benediction, dieu, possession, montant, taille, entreprise, cible, rejoint, releve, objet, periode, contact, auNoir, ecoule, clientele, designee, vise: heroVise, sens, identite } = choix;
+  const { batiment, ouvrage: commande, benediction, dieu, possession, montant, taille, entreprise, cible, rejoint, releve, objet, periode, contact, auNoir, ecoule, clientele, designee, vise: heroVise, sens, identite, voies } = choix;
   const enjeu = def.stake ? activityStakeRef(def.id) : undefined;
   const ouvrage = specialisation?.ouvrage;
   const situation = [...(ouvrage?.difficulteDesIngredients ? [{ mod: ouvrage.difficulteDesIngredients, label: ouvrage.label }] : []), ...(periode?.mods ?? [])];
   return reecrireFlow(designee ? avecLaCible(def.flow, designee) : def.flow, (n): FlowDeScene => {
     if (n.kind === 'test') {
-      const enjeue = poserEnjeu(n.test, enjeu);
+      const compose = n.test.aComposer ? avecSesVoies(n.test, garanti(voies, def.id, 'voies du Test à composer')) : n.test;
+      if (!compose) return n.reussite;
+      const enjeue = poserEnjeu(compose, enjeu);
       const visee = clientele === undefined ? enjeue : { ...enjeue, difficulty: clientele };
       const test = contact === undefined ? visee : avecLeContactChoisi(visee, contact);
       const lus = (test.modificateurs ?? []).flatMap((m) => (!litLeTerme(m.mod, 'tailleDuLieu') ? [m] : taille === undefined ? [] : [figerLeTerme(m, 'tailleDuLieu', taille)]));
@@ -261,19 +280,18 @@ export function refusDeCible(ids: string[], id: string | undefined, vide: Raison
 }
 
 /** Ops que pose une RÉUSSITE de l'Activité : celles de son Flow hors des branches d'échec (entrée d'offre), sinon
- *  `reussite` et ses bandes de succès ou sans `on` qu'un succès peut atteindre ; `null` si un résolveur, un ouvrage, un rendu de
- *  dépôt ou une issue de bataille la résout : son effet ne se lit pas en ops. Lu par le verdict et par l'Activité que la
+ *  `reussite` et ses bandes de succès ou sans `on` qu'un succès peut atteindre ; `null` si un résolveur, un fourrage, un ouvrage ou une issue de bataille la résout : son effet ne se lit pas en ops. Lu par le verdict et par l'Activité que la
  *  période compte aux Revenus. CRB 046 l.49 */
 export function opsDeReussite(def: ActivityDef): GameOp[] | null {
   if (def.flow) return opsHorsDeLEchec(def.flow);
   const bandes = (def.issues ?? []).filter((b) => b.on === 'reussite' || (b.on == null && (b.drMax == null || b.drMax >= 0)));
-  const horsOps = bandes.some((b) => b.resolver || b.payoutPct != null || b.battle?.length);
-  if (horsOps || ((def.resolver || def.ouvrage) && !def.issues?.length && !def.reussite?.length)) return null;
+  const horsOps = bandes.some((b) => b.battle?.length);
+  if (horsOps || ((def.resolver || def.fourrage || def.ouvrage) && !def.issues?.length && !def.reussite?.length)) return null;
   return [...(def.reussite ?? []), ...bandes.flatMap((b) => b.ops ?? [])];
 }
 
 /** Les ops des feuilles de `flow` qu'aucune branche d'échec d'un Test ne porte : ce qu'une réussite peut poser. */
-export function opsHorsDeLEchec(flow: FlowDeScene): GameOp[] {
+export function opsHorsDeLEchec(flow: Flow): GameOp[] {
   const ops: GameOp[] = [];
   walkFlow(flow, (n, chemin) => {
     if (chemin[chemin.length - 1] === 'echec') return 'ignorer';

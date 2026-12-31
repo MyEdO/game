@@ -539,8 +539,23 @@ services de lieu, et les 56 Activités d'interlude et d'auberge. Elle ne couvre 
 jouées par Round dans `massBattleFlow`), de voyage (7, postes tenus pendant un trajet, `travelPostes.ts`), de mer (4,
 `seaActivities.ts`) ni de site (10, à la journée, Lustria 84) **[D7]** : ce sont des **postes** d'une boucle qui a
 son propre temps (le Round, l'étape, la journée de fouille), choisis à chaque pas de cette boucle, et non des choses
-qu'on va chercher à un endroit. Elles restent `ActivityDef` dans `activities.json`, sous leur `contexts` ; leur sort
-est le ticket #5483.
+qu'on va chercher à un endroit. Elles restent `ActivityDef` dans `activities.json`, sous leur `contexts`.
+
+**Les postes gardent leur forme (#5483, 2026-12-31).** Un poste applique ses ops à son héros, puis sa boucle lit
+l'issue avec celles des autres, ou l'écrit dans un état que le Flow ne connaît pas (l'Étape, l'armée, le site) :
+
+| Boucle | Entrées | Ce qu'elle fait de l'issue |
+|---|---|---|
+| Voyage, l'Étape | 34, dont 4 de convoi et 7 fermées | `aggregateActivityOutcomes` (`src/engine/activities.ts`) réunit les portes de groupe, les DR de camp, les cartes et les revers de 0 à N titulaires (EDOC 053 l.5) ; `bilanDeLEtape` (`src/noyau/travelPostes.ts`) cumule les fourrages ; le convoi compte ses bras (`src/noyau/convoi.ts`) |
+| Bataille | 26 : 6 préparations, une Activité chacune, et 20 Scènes, au Round | les bandes `battle` s'ajoutent à la Puissance et aux Tests d'une armée, selon les touches et les morts du Round (`applyBattleBands`, `src/noyau/massBattleFlow.ts`) |
+| Mer, la semaine | 4 | l'issue lit ou écrit le navire, l'équipage, la cale ou la bourse (`src/noyau/seaActivities.ts`) |
+| Site, la journée | 24 | l'issue libère la voie, clôt la fouille à sa trouvaille et marque les objets pris d'un grief (`src/noyau/sites.ts`) |
+
+Le Flow dirait 8 des 10 fouilles de site à vocabulaire constant, mais aucune Condition n'y lit le d100 (`jet`), et 16
+autres postes de site sont des défenses et des poursuites, que leur boucle seule oppose à des adversaires : la famille
+reste entière, dans une forme. `palier` a son égal au Flow (`slThreshold`), `jet` n'en a pas. Les resolvers restants
+sont ceux des quatre postes de mer. `produit-fini` est la table d'issues d'un ouvrage, sans poste ; ses `consequence`
+sont déjà des Flows.
 
 **Une Activité à cheval [D11].** `recueillir-informations` a pour `contexts` `["voyage","auberge"]` : c'est le poste
 canonique du voyage (`travelPostes.ts:75`) et le geste d'auberge (`innFlow.ts:33`). Sa définition reste au poste,
@@ -641,15 +656,14 @@ cela. N'entre au vocabulaire que ce qu'aucune Condition ne lit **[D1]** : la **M
 `on: "maladresse"` sont dans le périmètre (`penitence`, `brasser-une-potion`, `alchimie-ordinaire`,
 `haute-alchimie`) ; une telle bande remplace toute autre issue (`matchOutcomes`, `src/engine/activities.ts:174-177`),
 et la branche du nœud `test` ne reçoit aujourd'hui que le DR (`src/noyau/testsDeScene.ts:231`). O3 pose une Condition
-de Maladresse, lue en tête de la branche `echec`. `palier` et `jet` ne servent que des postes de site
-(`excaver-la-pyramide`, `plonger-dans-les-ruines`, `creuser-l-or`, `fouiller-la-cite`) : ils vont à #5483.
+de Maladresse, lue en tête de la branche `echec`. `palier` et `jet` ne servent que des postes, qui
+gardent leur forme (§ 7.3).
 
 **Les resolvers deviennent des Effets.** Chaque logique propre (test étendu et sa progression, tuteur tiré au dé,
 revenu au Statut, dépôt bancaire, commande différée, réputation, dissension en deux temps, dressage, identification,
 passage de niveau et changement de carrière) devient un Effet du Flow, au vocabulaire de `effectSchema`, appelé par
-le flow de son offre. Le champ `resolver` disparaît des entrées d'interlude et d'auberge ; `RESOLVER_OWNER` et
-`runActivityResolver` ne gardent que les resolvers des postes du § 7.3 (`forage`, ceux de la mer), jusqu'au ticket
-qui les traitera.
+le flow de son offre. Le champ `resolver` disparaît des entrées d'interlude et d'auberge ; `ActivityResolver` ne
+garde que ceux des quatre postes de mer (§ 7.3) ; un fourrage se dit par son champ `fourrage`.
 
 **Le prix formule.** Le tuteur (`apprenticeshipTutorCost`, `entrainementTutorCost`, `src/engine/activities.ts:658`,
 `:667`, formules par modèle de progression `src/engine/modeleDeProgression.ts:79-94`), la réputation

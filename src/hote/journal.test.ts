@@ -1,3 +1,4 @@
+import { EMPTY_FLOW } from '../engine/flowCore';
 import { libelleDuCiel } from '../engine/ciel';
 import { critiqueLu, critiquesDe } from '../engine/shipCritical.testkit';
 import { findFallTable, rangeesDeCritiqueDeCoque } from '../data/schemas/catalogue/shipCriticals';
@@ -1036,7 +1037,7 @@ describe('le journal rédige l’ouvrage par son étape, le dépôt par son issu
     const cat = catalogueDeTest({
       ...livre,
       'skills.json': [...(livre['skills.json'] ?? []), { id: 'competence-du-mecene', type: 'skills', label: 'Compétence du mécène', characteristic: 'intelligence', acces: 'base', specs: [], source }],
-      'activities.json': [{ id: 'mecenat-de-fixture', type: 'activities', label: 'Mécénat de fixture', icon: 'scenario/opera', contexts: ['interlude'], tests: [{ skill: { id: 'competence-du-mecene' }, difficulty: 'difficile' }], resolver: 'mecenat', source }],
+      'activities.json': [{ id: 'mecenat-de-fixture', type: 'activities', label: 'Mécénat de fixture', icon: 'scenario/opera', contexts: ['interlude'], temps: { activites: 1 }, flow: { kind: 'test', test: { skill: { id: 'competence-du-mecene' }, difficulty: 'difficile' }, reussite: { kind: 'effet', effet: { type: 'rendreLeMecenat', pct: 100 } }, echec: EMPTY_FLOW }, source }],
     });
     const ambiant = catalogueBranche();
     brancherLeCatalogue(() => cat);
@@ -1508,7 +1509,7 @@ describe('C21 — l’hôte rédige chaque jalon de flux (#7051)', () => {
     const source = { book: 'livre-de-base', page: 1 };
     const cat = catalogueDeTest({
       'skills.json': [{ id: 'competence-de-fixture', type: 'skills', label: 'Compétence de fixture', characteristic: 'intelligence', acces: 'base', specs: [], source }],
-      'activities.json': [{ id: scene.id, type: 'activities', label: 'Duel de fixture', icon: 'scenario/opera', contexts: ['interlude'], tests: [{ skill: { id: 'competence-de-fixture' }, difficulty: 'difficile' }], resolver: 'mecenat', source }],
+      'activities.json': [{ id: scene.id, type: 'activities', label: 'Duel de fixture', icon: 'scenario/opera', contexts: ['interlude'], temps: { activites: 1 }, flow: { kind: 'test', test: { skill: { id: 'competence-de-fixture' }, difficulty: 'difficile' }, reussite: EMPTY_FLOW, echec: EMPTY_FLOW }, source }],
     });
     const ambiant = catalogueBranche();
     brancherLeCatalogue(() => cat);
@@ -1545,7 +1546,7 @@ describe('C18 — l’hôte rédige chaque compte de flux (#7064)', () => {
     'skills.json': [{ id: 'competence-de-fixture', type: 'skills', label: 'Compétence de fixture', characteristic: 'intelligence', acces: 'base', specs: [], source }],
     'activities.json': [['Tenue de fixture', scene.id], ['Harangue de fixture', activite.id], ['Motivation de fixture', suite.id]].map(([label, id]) => ({
       id, type: 'activities', label, icon: 'scenario/opera', contexts: ['interlude'],
-      tests: [{ skill: { id: 'competence-de-fixture' }, difficulty: 'difficile' }], resolver: 'mecenat', source,
+      temps: { activites: 1 }, flow: { kind: 'test', test: { skill: { id: 'competence-de-fixture' }, difficulty: 'difficile' }, reussite: EMPTY_FLOW, echec: EMPTY_FLOW }, source,
     })),
     'talents.json': [{ id: 'beni', type: 'talents', label: 'Béni', max: 1, test: null, source }],
     'cargoes.json': [{ id: 'cereales', type: 'cargoes', label: 'Céréales', icon: 'marchand/grain', voie: 'mer', price: { printemps: 2, ete: 1, automne: 0.5, hiver: 1 }, source }],

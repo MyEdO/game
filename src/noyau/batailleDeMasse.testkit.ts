@@ -168,9 +168,10 @@ export const catalogueDeBataille = catalogueDeTest({
     }),
     scene('intrus', 'Intrus', 'threat', { threat: { penalty: -20 } }),
     scene('rassemblement', 'Rassemblement', 'rally', { tests: [testDe('resistance')] }),
-    activite('exercice-au-camp', 'Exercice au camp', 'interlude', {
-      tests: [testDe('athletisme')], stake: 'Faire un exercice au camp', stakeForm: 'descripteur',
-    }),
+    {
+      id: 'exercice-au-camp', type: 'activities', label: 'Exercice au camp', icon: 'action/attaquer', contexts: ['interlude'], source,
+      flow: { kind: 'test', test: testDe('athletisme'), reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } }, temps: { activites: 1 }, stake: 'Faire un exercice au camp', stakeForm: 'descripteur',
+    },
   ],
   'mass-battle.json': {
     id: 'mass-battle', type: 'mass-battle', label: 'Aléas de bataille',

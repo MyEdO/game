@@ -42,7 +42,8 @@ const AJOUTS = {
   }],
   'activities.json': [{
     id: REVENUS, type: 'activities', label: 'Revenus de fixture', icon: 'ressource/bourse', contexts: ['interlude'], source: sourceDuCoeur('4e'),
-    difficulty: 'accessible', resolver: 'income', desc: 'Activité de fixture.',
+    temps: { activites: 1 }, desc: 'Activité de fixture.',
+    flow: { kind: 'test', test: { aComposer: 'gain', difficulty: 'accessible' }, reussite: { kind: 'effet', effet: { type: 'revenus', pct: 100 } }, echec: { kind: 'effet', effet: { type: 'revenus', pct: 50 } } },
   }, {
     id: ARTISANAT, type: 'activities', label: 'Artisanat de fixture', icon: 'ressource/bourse', contexts: ['interlude'], source: sourceDuCoeur('4e'),
     tests: [{ skill: { id: 'metier' }, difficulty: 'intermediaire' }], ouvrage: { cote: 'bareme' }, desc: 'Activité de fixture.',

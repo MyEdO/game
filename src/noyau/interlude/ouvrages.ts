@@ -1,9 +1,12 @@
+import { recomputeLoadout } from '../../engine/items/armesDuPorteur';
+import { paARendre, remettreEnEtat } from '../../engine/repair';
+import { objetTenu } from '../../engine/items/gabarit';
 import { herosDeLInterlude } from '../compagnies';
 import type { ModLine } from '../../engine/combat';
 import { touchActors } from '../combatOrParty';
 import { ecrireActeur, porteurParId } from '../monde/combatants';
 import type { Jeu } from '../etat';
-import { entreeDeFait, faitDePossession, objetPossede } from '../../engine/faits';
+import { entreeDeFait, faitDePossession, objetPossede, faitDObjet } from '../../engine/faits';
 import type { Applique } from '../../engine/faits';
 import { garanti } from '../../lib/garanti';
 import type { SourceDeDes } from '../../engine/dice';
@@ -34,7 +37,7 @@ import { lieuDuHeros } from '../worldMap';
 import { reecrireFlow } from '../../engine/flowCore';
 import { recevoirLObjet } from '../../engine/items/reception';
 import { isolerDuLot, retirerLesUnites, unitesDeLObjet } from '../../engine/items/inventaire';
-import type { IdDeTalent } from '../designations';
+import type { IdDeTalent, IdDActivite } from '../designations';
 import { progresDeLEtape } from '../progresEtendu';
 import { inventionsPlanifiees } from '../verdictsDInterlude/inventions';
 import {
@@ -49,7 +52,7 @@ import {
   voieALAtelier,
 } from '../verdictsDInterlude/ouvrages';
 import { modsDeLaPeriode, periodeDuFlow } from '../verdictsDInterlude/periode';
-import { rolesDeLArtefact } from '../verdictsDInterlude/artefact';
+import { rolesDeLArtefact, armuresAReparer } from '../verdictsDInterlude/artefact';
 import { savoirDeLaMagie } from '../verdictsDInterlude/specialisations';
 import { materiauxOfferts, metierDeLOuvrage } from '../verdictsDInterlude/metier';
 import { soutienDInterlude } from '../verdictsDInterlude/voiesDuTest';
@@ -82,7 +85,7 @@ import {
 } from '../../engine/ouvrages';
 import type { OuvrageDeRune, OuvrageFixe } from '../../data/schemas/grammaire/ouvrage';
 import { campOf } from '../../engine/relations';
-import { issueDeTest } from '../../engine/issueDeTest';
+import { issueDeTest, type IssueDeTest } from '../../engine/issueDeTest';
 import { ecrireLeGrimoire, jetsDeLIdentite } from '../../engine/grimoire';
 import { cleDuTeste } from '../../engine/skills';
 import type { TestDesigne } from '../../engine/skills';
@@ -264,16 +267,34 @@ export function verserLesComposants(get: Get, set: Set, heroId: string, composan
 const ouvrageInstalle = (h: Combatant, { type, id, rune }: Partial<ObjetOuvre> & Pick<ObjetOuvre, 'id'> & { rune?: RefDesignee }, dr: number, metier: RefDesignee, source: SourceDuFait): EntreeDuJournal =>
   entreeDeFait(h, { genre: 'ouvrage', cible: h.id, camp: campOf(h), ouvrage: { ...(type ? { type } : {}), id, ...(rune ? { rune } : {}) }, etape: 'engage', valeur: 1, dr, metier }, source);
 
-/** L'invention `id` de `def`, son Plan réussi : `h` la porte parmi ses ouvrages, à la Difficulté imposée de sa Construction et aux
- *  `drDuPlan` que le Plan lui ajoute. CRB 048 l.165-169 */
-export function porterLePlan(get: Get, h: Combatant, def: ActivityDef, id: Id<'trapping'>, drDuPlan: number): void {
+/** Le Plan de l'invention `id` par l'Activité `activite` sous l'issue `issue` : réussi, `h` la porte parmi ses ouvrages, à la
+ *  Difficulté `difficulty` de sa Construction et aux DR que le Plan lui ajoute. CRB 048 l.165-169 */
+export function planifierLInvention(get: Get, h: Combatant, activite: IdDActivite, id: Id<'trapping'>, difficulty: Difficulty, issue: IssueDeTest | undefined): EntreeDuJournal[] {
+  const plan = { genre: 'ouvrage', cible: h.id, camp: campOf(h), ouvrage: { id }, etape: 'planifie' } as const;
+  if (issue && !issue.reussi) return [entreeDeFait(h, { ...plan, valeur: -1 })];
+  const drDuPlan = Math.max(0, issue?.sl ?? 0);
   const cat = get().catalogue;
   const { tier } = garanti(craftSpecOf(garanti(entreeDe('trappings', id, cat), id, 'invention'), 1, cat), id, 'invention fabricable');
   const uid = get().forgerUnId('it');
   ecrireLOuvrage(h, uid, {
-    uid, activite: def.id, fait: 0, cible: drDeLaGamme(tier, cat),
-    objet: { id, atouts: [], defauts: [], difficulty: garanti(def.difficulteDeConstruction, def.id, 'Difficulté de la Construction'), aConstruire: true, drDuPlan },
+    uid, activite, fait: 0, cible: drDeLaGamme(tier, cat),
+    objet: { id, atouts: [], defauts: [], difficulty, aConstruire: true, drDuPlan },
   });
+  return [entreeDeFait(h, { ...plan, valeur: 1, bonus: drDuPlan })];
+}
+
+/** `h` rend à l'armure du travail `cle` (`cleDuTravail`) un PA par DR, ou l'ajuste d'autant à son porteur. ADE3 22 l.27 ; ADE3 24 l.26-30 */
+export function reparerLArmure(get: Get, h: Combatant, cle: string, sl: number, source: SourceDuFait): EntreeDuJournal[] {
+  if (sl <= 0) return [];
+  const cat = get().catalogue;
+  const { item, pour } = garanti(armuresAReparer(h, cat).find((x) => x.cle === cle), cle, 'armure à réparer');
+  const total = paARendre(item, cat, pour);
+  const pointsRendus = Math.min(total, sl);
+  remettreEnEtat(item, cat, pointsRendus, pour);
+  recomputeLoadout(h, cat);
+  return [entreeDeFait(h, pour
+    ? faitDObjet(h, objetTenu(item), 'ajustee', pointsRendus, pointsRendus < total ? { reste: total - pointsRendus } : {})
+    : faitDObjet(h, objetTenu(item), 'reparee', pointsRendus), source)];
 }
 
 /** Engage la Construction par l'Artisanat `def` de l'invention planifiée `uid` de `heroId` : les matériaux payés, elle devient

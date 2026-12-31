@@ -1,5 +1,6 @@
+import type { CompositionDActivite } from '../verdictsDInterlude/composition';
 import type { IdDeLieu } from '../../lib/idDeLieu';
-import type { IdDeCompagnie, IdDeMembre, IdDActivite, IdDEntrainement, IdDeTalentAApprendre, IdDeHeros } from '../designations';
+import type { IdDeCompagnie, IdDeMembre, IdDeHeros } from '../designations';
 import type { Difficulty, HitLocation, Weapon, EffectSource, ItemInstance } from '../../engine/types';
 import type { DiceSpec, FacesDeNaissance } from '../../engine/dice';
 import type { LaissezPasser } from '../../engine/actesReconnus';
@@ -243,12 +244,9 @@ export type Cloture =
   | { verbe: 'teardownDeVictoire'; kills: number; batailleDeMasse: boolean }
   /** Reste d'un lot d'Effets d'auteur, rejoué par le walker de SCÈNE (`runFlow`). */
   | { verbe: 'reprendreFlow'; flow: Flow; label?: string; porteur?: PorteurDuFlow; issue?: IssueDeTest }
-  /** L'Activité `activite` du héros `heroId` reprise sur sa cible une fois le prix de son tuteur lié
-   *  (`interlude/entrainement.prendreLeTuteur`). LDB 23 l.64-70, l.130-134 ; CRB 048 l.214-226 */
-  | { verbe: 'reprendreAvecLeTuteur'; heroId: IdDeHeros; activite: IdDActivite; cible: { talent: IdDeTalentAApprendre } | { entrainement: IdDEntrainement }; prix: Prix; label: string }
-  /** Les Revenus `activite` du héros `heroId` repris une fois joué ce que sa carrière place avant eux
-   *  (`interlude/entrainement.prendreApresLeTirage`). Salzenmund 71 l.69 */
-  | { verbe: 'reprendreLesRevenus'; heroId: IdDeHeros; activite: IdDActivite }
+  /** L'Activité que compose le héros `heroId`, reprise une fois lié le prix `prix` de son tuteur, ou joué ce que sa carrière place
+   *  avant ses Revenus (`interlude/pratique.pratiquer`). LDB 23 l.64-70, l.130-134 ; CRB 048 l.214-226 ; Salzenmund 71 l.69 */
+  | { verbe: 'reprendreLaPratique'; heroId: IdDeHeros; composition: CompositionDActivite; prix?: Prix; label: string }
   /** L'objet `objet` dont `heroId` vient d'user, affronté pour ses Groupes (`encounterPsychFlow.affronterLObjetUtilise`).
    *  ADE II 08 l.168 */
   | { verbe: 'affronterLObjetUtilise'; heroId: string; objet: string }
@@ -308,7 +306,7 @@ export type Cloture =
 export interface SoupconDObjet { objet: string; activite?: EffectSource; nombre: number; soupcons: string[] }
 
 /** Une clôture dont les valeurs se lient à la porte avant qu'elle se joue (`effets/ops.lierLaSuite`), libellée. */
-export type ClotureALier = Extract<Cloture, { verbe: 'reprendreFlow' | 'reprendreFlowDeCombat' | 'reprendreAvecLeTuteur' | 'jouerLUsage' | 'poserLaPeineDeReeducation' | 'denouerLeContrecoup' | 'passerLesTravaux' | 'naitre' }> & { label: string };
+export type ClotureALier = Extract<Cloture, { verbe: 'reprendreFlow' | 'reprendreFlowDeCombat' | 'reprendreLaPratique' | 'jouerLUsage' | 'poserLaPeineDeReeducation' | 'denouerLeContrecoup' | 'passerLesTravaux' | 'naitre' }> & { label: string };
 
 /**
  * CONTEXTE d'une feuille d'ops PORTÉ jusqu'à sa reprise (#1508, #2689) — la partition TOTALE d'`OpsCtx`

@@ -1,3 +1,5 @@
+import { EMPTY_FLOW } from '../engine/flowCore';
+import { testOuvert } from './testDeScene.testkit';
 import { expect, it } from 'vitest';
 import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -9,8 +11,6 @@ import { refusDuChoixNomme, reglageDuChoixDeFenetre, semaineAReprendre } from '.
 import { DESIGNATIONS } from './designations';
 import { etatInitialDuJeu, type Jeu } from './etat';
 import { choixDInterlude } from './interlude/choix';
-import { appliquerLActivite } from './interlude/resolution';
-import { etapeDActivite } from './interlude/activite';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { choixDeLaBataille, type MassBattleState } from './massBattleFlow';
 import { flowFromEffects } from './monde/flow';
@@ -18,8 +18,6 @@ import { emptyScene } from './monde/scene';
 import { seaActivitiesCatalog, validationsDeLaSemaineEnMer } from './seaActivities';
 import { brouillonDe } from './verdictsDInterlude/composition';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { estJete } from '../engine/tests';
-import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 const { compagnies, compagnieDuGroupe, detenus } = etatInitialDuJeu();
@@ -247,12 +245,12 @@ it('lit les scènes de la situation et les postes proposés dans le catalogue de
 
 it('compose et confirme l’activité locale de l’interlude sous le catalogue de la partie', () => {
   const id = 'activite-interlude-locale';
-  const activite: NonNullable<LivreDeTest['activities.json']>[number] = {
+  const activite = {
     id, label: 'Activité du premier livre', type: 'activities', contexts: ['interlude'], icon: 'navigation/activite',
-    tests: [{ characteristic: 'endurance', difficulty: 'intermediaire' }], endeavours: 1,
+    temps: { activites: 1 }, flow: { kind: 'test', test: { characteristic: 'endurance', difficulty: 'intermediaire' }, reussite: EMPTY_FLOW, echec: EMPTY_FLOW },
     source: { book: 'livre-de-base', page: 195 },
-  };
-  const autre = { ...activite, label: 'Activité du second livre', endeavours: 2 };
+  } satisfies NonNullable<LivreDeTest['activities.json']>[number];
+  const autre = { ...activite, label: 'Activité du second livre', temps: { activites: 2 } };
   const a = catalogueDeTest({ 'activities.json': [activite], 'reglesOptionnelles.json': REGLES_DES_FLUX });
   const b = catalogueDeTest({ 'activities.json': [autre], 'reglesOptionnelles.json': REGLES_DES_FLUX });
   const heros = combattantDeTest({ id: 'heros-de-l-interlude', camp: 'groupe' });
@@ -277,23 +275,11 @@ it('compose et confirme l’activité locale de l’interlude sous le catalogue 
     expect(pratique.valeurs).toEqual([{ valeur: true, libelle: expect.any(String), refus: null }]);
     expect(refusDuChoixNomme(get(), 'interlude', 'pratiquer', true, heros.id)).toBeNull();
     choix.pratiquer(true, heros.id);
-    const { etape } = etapeDActivite(get())!;
-    expect(etape.meta?.activiteEnCours).toMatchObject({ activityId: id, label: def.label });
-    expect(estJete(etape.result)).toBe(false);
+    expect(testOuvert(get())).toMatchObject({ porteur: { heroId: heros.id, activite: id } });
+    expect(get().interlude?.perHero[heros.id]?.left).toBe(2 - def.temps.activites);
 
-    const jetee = { ...etape, result: { roll: 20, target: 40, sl: drFixe(2), success: verdictFixe(true) } };
-    const appliquer = () => appliquerLActivite(get, banc.setState, jetee, get().party[0], { steps: [jetee], index: 0 });
-    const interludeCompose = get().interlude!;
-    if (catalogue === b) {
-      const st = interludeCompose.perHero[heros.id]!;
-      banc.setState({ interlude: { ...interludeCompose, perHero: { ...interludeCompose.perHero, [heros.id]: { ...st, left: 1 } } } });
-      expect(appliquer()).toBeUndefined();
-      expect(get().interlude?.perHero[heros.id]?.left).toBe(1);
-      expect(get().refus?.raison).toEqual({ motif: 'noActivityLeft', qui: nomDe(heros) });
-    }
-    banc.setState({ interlude: interludeCompose, pendingCascade: null });
-    appliquer();
-    expect(get().interlude?.perHero[heros.id]?.left).toBe(2 - (def.endeavours ?? 1));
+    banc.setState({ interlude: { ...interlude, perHero: { [heros.id]: { left: 1, granted: 2, revenueBrass: 0 } } }, pendingCascade: null });
+    expect(refusDuChoixNomme(get(), 'interlude', 'activite', id, heros.id)).toEqual(catalogue === b ? { motif: 'noActivityLeft', qui: nomDe(heros) } : null);
   }
 });
 

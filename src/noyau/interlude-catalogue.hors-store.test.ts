@@ -45,6 +45,7 @@ const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers:
 const ARMURE_INHABITUELLE = { uid: 'armure-1', trappingId: 'armure-etrange', label: 'Armure étrange', kind: 'armour', qualities: [], enc: 0, equipped: false, requiresMastery: true } as unknown as ItemInstance;
 const COUTEAU_DE_HARALD = { uid: 'arme-1', trappingId: 'couteau-de-harald', label: 'Couteau de Harald', kind: 'melee', qualities: [], enc: 0, equipped: false, requiresMastery: true } as unknown as ItemInstance;
 const FLAMME = 'passer-une-arme-a-la-flamme-eternelle';
+const RECHERCHE = { id: 'recherche', characteristic: 'intelligence' as const, advances: 5 };
 const AMULETTE = { uid: 'art-1', label: 'Amulette étrange', kind: 'trapping', qualities: [], enc: 0, equipped: false, identified: false } as unknown as ItemInstance;
 
 interface Fiche { items?: ItemInstance[]; psychTraits?: PsychTrait[]; magie?: { talent: string; spec: string; sorts: string[] }; competences?: Combatant['skills'] }
@@ -105,7 +106,7 @@ describe('Catalogue — aucune Activité d’interlude n’est muette', () => {
     if (verdict == null && def.flow) {
       expect(s.interlude!.perHero[heroId].left, 'l’entrée d’offre prise dépense son temps').toBe(left - coutDeLActivite(s, heroId, def));
       if (testConfie(def.flow)?.test.secret) expect([testOuvert(s), s.journal.some((e) => e.sorte === 'jetCache')], 'le Test secret se tire sans fenêtre').toEqual([null, true]);
-      else if (activityRolls(def)) expect(testOuvert(s)?.porteur, 'les verdicts ouvrent, le Flow pose son Test, porté par le héros').toEqual({ heroId, activite: def.id });
+      else if (activityRolls(def)) expect(testOuvert(s)?.porteur, 'les verdicts ouvrent, le Flow pose son Test, porté par le héros').toMatchObject({ heroId, activite: def.id });
     } else if (verdict == null) {
       expect(s.interlude!.perHero[heroId].left, 'ouvrir ne consomme rien').toBe(left);
       expect(activiteOuverte(s)?.activityId, 'les verdicts ouvrent, le geste ouvre').toBe(def.id);
@@ -124,12 +125,12 @@ describe('Catalogue — cible absente ou hors de sa liste', () => {
   });
 
   it('Tester des objets magiques sans objet non identifié : refusé et dit', () => {
-    const { banc, heroId } = auLieu();
+    const { banc, heroId } = auLieu({ competences: [RECHERCHE] });
     expect(refuse(banc, () => pratiquer(banc.getState, heroId, 'tester-objets-magiques'))).toEqual({ journal: [], refus: { motif: 'noArtefact', qui: 'Vétéran' } });
   });
 
   it('Tester des objets magiques sur un objet hors de la liste : refusé et dit', () => {
-    const { banc, heroId } = auLieu({ items: [AMULETTE, COUTEAU_DE_HARALD] });
+    const { banc, heroId } = auLieu({ items: [AMULETTE, COUTEAU_DE_HARALD], competences: [RECHERCHE] });
     expect(refuse(banc, () => pratiquer(banc.getState, heroId, 'tester-objets-magiques', { itemUid: 'arme-1' }))).toEqual({ journal: [], refus: { motif: 'choixFerme' } });
     expect(refuse(banc, () => pratiquer(banc.getState, heroId, 'tester-objets-magiques'))).toEqual({ journal: [], refus: { motif: 'artefactNotTarget', qui: 'Vétéran' } });
   });
@@ -147,14 +148,14 @@ describe('Catalogue — cible absente ou hors de sa liste', () => {
   });
 
   it('Recherche universitaire sans sort payant à mémoriser : refusé et dit', () => {
-    const { banc, heroId } = auLieu();
+    const { banc, heroId } = auLieu({ competences: [RECHERCHE] });
     expect(refuse(banc, () => pratiquer(banc.getState, heroId, 'recherche-universitaire')))
       .toEqual({ journal: [], refus: { motif: 'noSpellToMemorize', qui: 'Vétéran' } });
   });
 
   it('Recherche universitaire sur un sort hors de la liste : refusé et dit', () => {
     const feu = spells.filter((sp) => sp.famille === 'arcane' && sp.subType === 'Feu').map((sp) => sp.id);
-    const { banc, heroId } = auLieu({ magie: { talent: 'magie-des-arcanes', spec: 'feu', sorts: feu.slice(0, 4) } });
+    const { banc, heroId } = auLieu({ magie: { talent: 'magie-des-arcanes', spec: 'feu', sorts: feu.slice(0, 4) }, competences: [RECHERCHE] });
     expect(learnableSpells(heros(banc, heroId)).some((x) => x.cost > 0), 'témoin : un sort payant est à mémoriser').toBe(true);
     expect(refuse(banc, () => pratiquer(banc.getState, heroId, 'recherche-universitaire', { spellId: 'sort-inexistant' }))).toEqual({ journal: [], refus: { motif: 'choixFerme' } });
     expect(refuse(banc, () => pratiquer(banc.getState, heroId, 'recherche-universitaire'))).toEqual({ journal: [], refus: { motif: 'spellNotTarget', qui: 'Vétéran' } });

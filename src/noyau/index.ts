@@ -72,7 +72,7 @@ export {
 export { actorStatus } from '../engine/social';
 export { joursALaTable, rationCount, vivresAssuresParmi } from '../engine/provisions';
 export { isPrayerFamily } from '../engine/combatFeatures/types';
-export { designeDe, seuilDePerteBancaire, tauxDInteretBancaire } from '../engine/activities';
+export { seuilDePerteBancaire, tauxDInteretBancaire } from '../engine/activities';
 export { nomDeLObjetOuvre } from '../engine/ouvrages';
 export { uniteDeScore } from '../engine/tavernGame';
 export { activiteDeMecenat } from './verdictsDInterlude/offre';
@@ -865,7 +865,7 @@ export {
   type JetEnVue,
   type LigneDeJet,
 } from './jetsEnVue';
-export { chancesDeLaLigne, ligneDeLApercu } from './ligneDeJet';
+export { chancesDeLaLigne, designeGaranti, ligneDeLApercu } from './ligneDeJet';
 export { tonDuFait } from './recapLine';
 export { defenseAttendueDe, fenetreDAttaque, type FenetreDAttaque } from './fenetreDAttaque';
 export { fenetreDIncantation, niDuSortPour, type FenetreDIncantation, type IssueDuLancer } from './fenetreDIncantation';

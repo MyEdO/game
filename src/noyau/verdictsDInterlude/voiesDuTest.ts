@@ -10,8 +10,9 @@ import { t } from '../../i18n';
 import { modDeLaPiece, sourceDuHeros } from '../entreprises';
 import type { EtatDeLAtelier } from '../entreprises';
 import type { SourceAtteinte } from '../../engine/croissances';
-import { aidantsEligibles, employesQuiAssistent, soutienDe, soutienMod } from '../../engine/skills';
-import type { RefusNonTentable } from '../../engine/journal';
+import { aidantsEligibles, employesQuiAssistent, peutTenter, refusNePeutTenter, soutienDe, soutienMod } from '../../engine/skills';
+import type { RaisonDuRefus, RefusNonTentable } from '../../engine/journal';
+import { dataLabel } from '../../data/schemas/dataLabel';
 import type { TestDesigne, VoieDuTest } from '../../engine/skills';
 import { laBeteHorsRencontre } from '../monde/spawn';
 import { maxBy } from '../../engine/pick';
@@ -22,12 +23,13 @@ import { reparationParUnHeros } from '../../engine/repair';
 import { drDesMatieres } from '../../engine/qualities/craftEconomy';
 import { concoctionsDe, voiesDeGainParTalent } from '../../engine/combatFeatures/dispatch';
 import type { ContexteDeTest, CharKey, Combatant, Difficulty, LigneDeDR } from '../../engine/types';
-import { combatValue, weaponSkillId } from '../../engine/combat';
+import { attackTestOf } from '../../engine/combat';
+import { joue, prendLesRevenus, testAComposer } from '../../engine/effetsDActivite';
 import type { ModLine } from '../../engine/combat';
 import { RULE_REF } from '../../engine/ruleRefs';
 import { DIFFICULTE_PAR_DEFAUT } from '../../engine/types';
 import { identitesDuTalent } from '../../engine/social';
-import { classGatedDifficulty, specsAuTest, testsDeLActivite, travelActivitySpecs } from '../../engine/activities';
+import { specsAuTest, testsDeLActivite, travelActivitySpecs } from '../../engine/activities';
 import type { ActivityDef, VoieDActivite } from '../../engine/activities';
 import { coteDeLaRune, fabriqueDuCatalogue, difficulteDeLOuvrage, optionsRetenues, ouvrageFixeDe, ouvrageDeRuneDe } from '../../engine/ouvrages';
 import type { OuvrageFixe } from '../../data/schemas/grammaire/ouvrage';
@@ -42,19 +44,18 @@ import { activiteDeLEdition } from './accueil';
 import { chantierVise, optionsDuChantier, voieALAtelier } from './ouvrages';
 import type { Chantier } from './ouvrages';
 import { metierDeLOuvrage, modDuSupportVoisin, concoctionEnCours } from './metier';
-import { savoirDeLaMagie } from './specialisations';
 import { contexteDuTravail } from './ouverture';
 import { herosDe } from './etat';
-import { activiteALaPeriode, ligneDeLaPeriode } from './periode';
+import { ligneDeLaPeriode } from './periode';
 
 /** L'Activité `def` lit-elle une cible (objet, sort, Trait psychologique, Source de revenu sans Compétence de gain de carrière) absente d'`opts` ? */
 export function cibleAChoisir(s: EtatDInterlude, h: Combatant, def: ActivityDef, opts: CiblesChoisies): boolean {
   const { armes, artefacts, armures, sorts, traitsPsy, aEcouler } = ciblesDActivite(s, h, def);
-  return (def.resolver === 'dressageAnimal' && opts.animalUid === undefined)
+  return (joue('dresserLaBete')(def) && opts.animalUid === undefined)
     || ((armes.length > 0 || artefacts.length > 0 || aEcouler.length > 0 || armures.length > 0) && opts.itemUid === undefined)
     || (sorts.length > 0 && opts.spellId === undefined)
     || (traitsPsy.length > 0 && opts.traitPsy === undefined)
-    || (def.resolver === 'income' && !def.tests?.length && opts.sourceId === undefined && opts.identite === undefined && !voiesDeGain(h, catalogueDu(s)).length);
+    || (prendLesRevenus(def) && opts.sourceId === undefined && opts.identite === undefined && !voiesDeGain(h, catalogueDu(s)).length);
 }
 
 /** Les voies du Test de gain du héros : la Compétence de gain de sa carrière (`competenceDeGain`) que désigne son
@@ -85,7 +86,7 @@ const voiesSousLIdentite = (h: Combatant, niveau: Pick<NiveauDeCarriere, 'carrie
  *  (`voiesDeGainParTalent`), ou l'ouvrage à engager sans atelier (`concoctionsDe`). CRB 021 l.149, l.236, l.576 */
 export function talentsAuRecours(s: EtatDInterlude, h: Combatant, def: ActivityDef, { cibles }: Pick<CompositionDActivite, 'cibles'>): string[] {
   const cat = catalogueDu(s);
-  if (def.id === activiteDeLEdition(h, 'income', cat).id) return voiesDeGainParTalent(h, cat).map((v) => v.talent);
+  if (def.id === activiteDeLEdition(h, 'revenus', cat).id) return voiesDeGainParTalent(h, cat).map((v) => v.talent);
   return fabriqueDuCatalogue(def) && !chantierVise(s, h, def, cibles) ? concoctionsDe(h, cat).map((x) => x.talent) : [];
 }
 
@@ -117,24 +118,25 @@ export function voiesDeLaSource(h: Combatant, source: Pick<SourceAtteinte, 'test
 
 /** Le Test de gain de `h` : l'Activité Revenus de son édition (`activiteDeLEdition`), ses voies de gain, celles de la
  *  Source de revenu `source` quand il la prend (`voiesDeLaSource`), sinon de sa carrière (`voiesDeGain`),
- *  la Difficulté de l'Activité pour lui (`classGatedDifficulty`), et leurs modificateurs : par une Source, le sien (`mod`), lié
+ *  la Difficulté de son Test, et leurs modificateurs : par une Source, le sien (`mod`), lié
  *  à la rangée qui l'a posé, et celui de la pièce qui la sert (`modDeLaPiece`), communs ; celui de l'atelier de l'Entreprise, à chaque voie (`voieALAtelier`) ;
  *  `undefined` sans voie. SEUL déploiement des voies d'une Source, pour les Revenus et le travail. LDB 08 l.110 ;
  *  CRB 048 l.143 ; ADE3 06 l.40 ; ADE3 09 l.67 ; ADE3 11 l.19 */
 export function testDeGain(s: EtatDeLAtelier, h: Combatant, source?: Pick<SourceAtteinte, 'tests' | 'mod' | 'exige'>): { revenus: ActivityDef; voies: VoieDActivite[]; difficulty: Difficulty; mods: ModLine[]; contexte?: ContexteDeTest } | undefined {
   const cat = catalogueDu(s);
-  const revenus = activiteDeLEdition(h, 'income', cat);
+  const revenus = activiteDeLEdition(h, 'revenus', cat);
   const voies: VoieDActivite[] = source ? voiesDeLaSource(h, source, cat).map((test) => voieALAtelier(s, h, test)) : voiesDeGain(h, cat).map((test) => ({ test }));
   const mod: ModLine | undefined = source?.mod && { label: t('entreprise.modDeGain'), value: source.mod.mod, famille: 'jet', ref: { category: 'effectTableRows', id: source.mod.rangee } };
   const piece = source && modDeLaPiece(s, h.id, source);
-  return voies.length ? { revenus, voies, difficulty: classGatedDifficulty(revenus, h, cat), mods: [...(mod ? [mod] : []), ...(piece ? [piece] : [])], ...(source ? {} : contexteDuGain(h.career, cat)) } : undefined;
+  // lecture déclarée : la Difficulté que la donnée écrit, offerte au choix avant la décision du Test
+  return voies.length ? { revenus, voies, difficulty: garanti(testAComposer(revenus), revenus.id, 'Test des Revenus').difficulty ?? DIFFICULTE_PAR_DEFAUT, mods: [...(mod ? [mod] : []), ...(piece ? [piece] : [])], ...(source ? {} : contexteDuGain(h.career, cat)) } : undefined;
 }
 
-/** Pré-jet d'une Activité d'interlude : le Test que son héros jette seul, ses voies et ce qu'elles partagent (`monoStep`), ou le refus
+/** Pré-jet d'une séance d'ouvrage : le Test que son héros jette seul, ses voies et ce qu'elles partagent (`monoStep`), ou le refus
  *  d'un héros qui n'en tente aucune. */
-export type PreJetDActivite =
+export type PreJetDeLOuvrage =
   | { refus: RefusNonTentable }
-  | { groupe: GroupeDuTest; test: VoieDuTest[]; difficulty: Difficulty; ligne: Omit<LigneDuGroupe, 'difficulty'>; contexte?: ContexteDeTest };
+  | { groupe: GroupeDuTest; test: VoieDuTest[]; difficulty: Difficulty; ligne: Omit<LigneDuGroupe, 'difficulty'> };
 
 /** Les voies du Test de gain de `h` par son Talent `parTalent` (`voiesDeGainParTalent`), à la Difficulté `difficulty`
  *  (absente : celle de l'Activité) ; `undefined` sans lui. CRB 021 l.236, l.576 */
@@ -182,49 +184,48 @@ function voiesDeLOuvrage(s: EtatDInterlude, h: Combatant, def: ActivityDef, chan
   return { voies: [...testsDeLActivite(def).map((test) => ({ test, difficulty })), ...(voie ? [{ test: { skill: voie.skill }, difficulty: voie.difficulty }] : [])] };
 }
 
-/** Voies du Test d'Activité que son résolveur DÉRIVE du héros (`OUVERTURE` `derivee`), et les
- *  modificateurs qu'il pose ; `{}` = les voies déclarées par la donnée ; `undefined` = la cible ou la
- *  compétence que l'ouverture lit manque. LDB 08 l.110, LDB 23 l.64-100, LDB 23 l.218-232, ACE 93 l.21,
- *  ADE II 21 l.41, VDM 10 l.129-141, ADE3 11 l.19 */
-function voiesDuTest(
-  s: EtatDInterlude, h: Combatant, def: ActivityDef, cibles: CiblesChoisies,
-): { voies?: VoieDActivite[]; mods?: ModLine[]; surLeDR?: LigneDeDR[]; contexte?: ContexteDeTest } | undefined {
+/** Les voies d'un Test que la composition nomme (`aComposer`), leurs modificateurs communs et leur contexte. */
+export interface VoiesComposees { voies: Pick<VoieDActivite, 'test' | 'difficulty'>[]; mods?: readonly { label: string; value: number }[]; contexte?: ContexteDeTest }
+
+/** Les voies que nomment les cibles `cibles` pour le Test à composer de `def` pris par `h` : aucune voie, il se réussit d'office
+ *  (`dOffice`) ; `undefined` sans Test à composer, ou quand la cible ou la Compétence qu'il lit manque. LDB 08 l.110 ;
+ *  LDB 23 l.64-100, l.128, l.218-232 ; ACE 93 l.21 ; ADE3 24 l.26-30 ; ADE3 70 l.5 */
+export function voiesDuTest(s: EtatDInterlude, h: Combatant, def: ActivityDef, cibles: CiblesChoisies): VoiesComposees | undefined {
   const cat = catalogueDu(s);
-  if (def.ouvrage) return voiesDeLOuvrage(s, h, def, chantierVise(s, h, def, cibles));
-  switch (def.resolver) {
-    case 'dressageAnimal': {
+  const test = testAComposer(def);
+  switch (test?.aComposer) {
+    case undefined: return undefined;
+    case 'dressage': {
       const animal = ciblesDeDressage(s, h, def).find((x) => x.bete.uid === cibles.animalUid);
       if (!animal) return undefined;
       const { bete, spec } = animal;
       // ADE3 70 l.5
       const sauvage = animal.disciplines.some((d) => d.id === animal.voie?.discipline.id) ? animal.voie : undefined;
       const duGroupe = cibles.disciplineId === undefined || cibles.disciplineId === sauvage?.discipline.id ? sauvage : undefined;
+      if (animal.dOffice && sauvage && cibles.disciplineId === sauvage.discipline.id) return { voies: [] };
       // DSLF 126 l.45 ; DSLF 127 l.33
-      const apprentissage = animal.disciplines.find((d) => d.id === cibles.disciplineId)?.disciplineDeChasse?.difficulty ?? def.tests?.[0]?.difficulty ?? DIFFICULTE_PAR_DEFAUT;
+      // lecture déclarée : à défaut de discipline chiffrée, la Difficulté que la donnée écrit
+      const apprentissage = animal.disciplines.find((d) => d.id === cibles.disciplineId)?.disciplineDeChasse?.difficulty ?? test?.difficulty ?? DIFFICULTE_PAR_DEFAUT;
       const difficulty = sauvage && !bete.jeune ? maxBy([apprentissage, sauvage.mature], (d) => DIFFICULTY_LADDER.indexOf(d))?.item : apprentissage;
       return { voies: [
         ...(spec === undefined ? [] : [{ test: { skill: { id: 'dressage', spec } }, difficulty }]),
         ...(duGroupe ? [{ test: { skill: duGroupe.skill }, difficulty }] : []),
       ] };
     }
-    case 'income':
-    case 'reputation': {
-      if (def.tests?.length) return {};
+    case 'gain': {
       if (cibles.identite !== undefined) {
         const niveau = identitesDuTalent(h, cat, true).find((n) => n.id === cibles.identite);
         return niveau && { voies: voiesParTalent(h, cibles.parTalent, 'intermediaire', cat) ?? voiesSousLIdentite(h, niveau, cat), ...contexteDuGain(niveau.carriere.id, cat) };
       }
       if (cibles.sourceId === undefined) {
-        const siennes = voiesDeGain(h, cat).map((test) => ({ test }));
+        const siennes = voiesDeGain(h, cat).map((voie) => ({ test: voie }));
         return { voies: (siennes.length ? voiesParTalent(h, cibles.parTalent, undefined, cat) : undefined) ?? siennes, ...contexteDuGain(h.career, cat) };
       }
       const source = sourceDuHeros(s, h.id, cibles.sourceId);
       const gain = source && testDeGain(s, h, source);
       return gain && { voies: gain.voies, mods: gain.mods };
     }
-    case 'invention':
-      return { voies: testsDeLActivite(def).map((test) => voieALAtelier(s, h, test)) };
-    case 'learnTalent': {
+    case 'talent': {
       const cle = cibles.talentId;
       const talent = cle === undefined ? undefined : entreeDe('talents', parseRefKey(cle).id, cat);
       if (cle === undefined || !talent) return undefined;
@@ -233,27 +234,21 @@ function voiesDuTest(
       const tentatives = h.echecsDApprentissage?.[cle] ?? 0;
       return {
         voies: (termes.length ? termes : [{ bonusOf: 'intelligence' as const }]).map(({ bonusOf }) => ({ test: { characteristic: bonusOf } })),
-        mods: tentatives ? [{ label: t('if.acharnement'), value: bonusDesEchecs(tentatives), famille: 'jet', ref: RULE_REF['apprentissage-particulier'] }] : [],
+        ...(tentatives ? { mods: [{ label: t('if.acharnement'), value: bonusDesEchecs(tentatives) }] } : {}),
       };
     }
-    case 'masterWeapon': {
+    case 'arme': {
       const item = ciblesDActivite(s, h, def).armes.find((i) => i.uid === cibles.itemUid);
       if (!item) return undefined;
-      // L'arme synthétique n'a pas d'uid retrouvable : le gate de maîtrise est inerte pour ce Test.
       const kind = item.kind === 'distance' ? ('distance' as const) : ('melee' as const);
-      const valeur = combatValue(h, kind, buildWeapon({ label: item.label, type: kind, damage: item.damage ?? { plusBF: true, flat: 0 }, subType: item.subType, uid: `entrainement-${item.uid}` }));
-      return { voies: [{ test: { skill: { id: weaponSkillId(kind) } }, valeur }] };
+      return { voies: [{ test: attackTestOf(h, buildWeapon({ label: item.label, type: kind, damage: item.damage ?? { plusBF: true, flat: 0 }, subType: item.subType, uid: item.uid }), kind, { cat }) }] };
     }
-    case 'identify': {
-      const savoir = savoirDeLaMagie(h, cat);
-      return savoir ? { voies: [{ test: { skill: { id: savoir.id, ...(savoir.spec ? { spec: savoir.spec } : {}) } } }] } : undefined;
-    }
-    case 'reparationDArmure': {
+    case 'reparation': {
       const travail = ciblesDActivite(s, h, def).armures.find((x) => x.cle === cibles.itemUid);
       const reparation = travail && reparationParUnHeros(travail.item, cat, travail.pour);
       return reparation ? { voies: [{ test: { skill: reparation.metier } }], ...contexteDuTravail(travail) } : undefined;
     }
-    case 'knowledgeResearch': {
+    case 'savoirs': {
       const savoirs = h.skills.filter((k) => k.id === 'savoir' && (k.advances ?? 0) > 0);
       return {
         voies: savoirs.length
@@ -261,9 +256,18 @@ function voiesDuTest(
           : [{ test: { characteristic: 'intelligence' }, difficulty: 'complexe' }],
       };
     }
-    default:
-      return {};
   }
+}
+
+/** Refus du Test à composer de `def` sous les cibles `cibles` : aucune voie, ou aucune que `h` puisse tenter ; `null` sans Test
+ *  à composer. LDB 09 l.30 */
+export function refusDesVoies(s: EtatDInterlude, h: Combatant, def: ActivityDef, cibles: CiblesChoisies): RaisonDuRefus | null {
+  if (!testAComposer(def)) return null;
+  const lues = voiesDuTest(s, h, def, cibles);
+  if (!lues) return { motif: 'activiteSansVoie', activite: dataLabel(def.label) };
+  const [premiere] = lues.voies;
+  if (!premiere || lues.voies.some(({ test }) => peutTenter(h, { ...test, contexte: lues.contexte }, catalogueDu(s)))) return null;
+  return refusNePeutTenter(h, premiere.test, catalogueDu(s));
 }
 
 /** Le bonus au Test d'apprentissage d'un Talent après `echecs` tentatives ratées. LDB 23 l.70 */
@@ -278,23 +282,21 @@ export function soutienDInterlude(s: EtatDInterlude, h: Combatant, test: SujetDu
   return [soutienMod(soutienDe(h, test, aidants, cat), cat) ?? []].flat();
 }
 
-/** PRÉ-JET d'une Activité d'interlude : les voies que son héros peut tenter, chacune à sa Difficulté et ses modificateurs, par la
- *  spec UNIQUE des Activités (`travelActivitySpecs`), que le geste (`openCatalogActivity`) pose en étape. LDB 12 l.195. `undefined` = rien à jeter (Activité sans Test, cible absente). */
-export function preJetDActivite(
-  s: EtatDInterlude, heroId: string, def: ActivityDef, cibles: CiblesChoisies = {},
-): PreJetDActivite | undefined {
+/** PRÉ-JET d'une séance de l'ouvrage que `def` engage ou poursuit : les voies que son héros peut tenter, chacune à sa Difficulté et ses
+ *  modificateurs, par la spec UNIQUE des Activités (`travelActivitySpecs`), que le geste (`ouvrirLeTestDeLOuvrage`) pose en étape.
+ *  LDB 12 l.195. `undefined` = rien à jeter (ouvrage absent). */
+export function preJetDeLOuvrage(s: EtatDInterlude, heroId: string, def: ActivityDef, cibles: CiblesChoisies = {}): PreJetDeLOuvrage | undefined {
   const h = herosDe(s, heroId);
-  const voies = h ? voiesDuTest(s, h, def, cibles) : undefined;
+  const voies = h ? voiesDeLOuvrage(s, h, def, chantierVise(s, h, def, cibles)) : undefined;
   const cat = catalogueDu(s);
-  const jouee = activiteALaPeriode(s, heroId, def);
   if (!h || !voies) return undefined;
   const { surLaCible, surLeDR } = ligneDeLaPeriode(s, heroId, def.id);
-  const [spec, ...autres] = travelActivitySpecs(h, jouee, { ...voies, mods: (test) => [...(voies.mods ?? []), ...surLaCible, ...soutienDInterlude(s, h, test)] }, cat);
+  const [spec, ...autres] = travelActivitySpecs(h, def, { ...voies, mods: (test) => [...(voies.mods ?? []), ...surLaCible, ...soutienDInterlude(s, h, test)] }, cat);
   if (!spec || spec.target === null) return undefined;
   if (spec.refus) return { refus: spec.refus };
   const duDR = [...surLeDR, ...(voies.surLeDR ?? [])];
   return {
     groupe: groupeDUnSeul(h), test: voiesDeLActivite(specsAuTest([spec, ...autres])), difficulty: spec.difficulty,
-    ligne: { surLeDR: () => duDR, whenHolds: conditionsTenues(s) }, ...(voies.contexte ? { contexte: voies.contexte } : {}),
+    ligne: { surLeDR: () => duDR, whenHolds: conditionsTenues(s) },
   };
 }
