@@ -4,7 +4,7 @@ import { catalogueSousLesTempsDeTest, voyageSous } from './meteoDuLieu.testkit';
 import { weatherVisibiliteM, type Weather } from '../engine/travelStages';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { cielPose } from '../engine/ciel';
-import type { StageOutcome } from '../engine/activities';
+import type { StageOutcome } from '../engine/resolutionDActivite';
 import type { Scene } from './monde/scene';
 
 /** Le temps `w` et la portée où il borne la vue. EDOC 052 l.29, l.33, l.37, l.78 */

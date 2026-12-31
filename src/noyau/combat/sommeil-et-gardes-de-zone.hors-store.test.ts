@@ -2,6 +2,7 @@
  *  anti-flèches pose UNE zone autour de son lanceur, dont la couverture se lit au moment du coup (LDB 47 l.28, l.354, l.408). */
 import { describe, expect, it } from 'vitest';
 import type { SpellData } from '../../data';
+import { naitreLaTouche } from '../../engine/combat';
 import { hasCondition, poserLEtat, retirerLEtat } from '../../engine/conditions';
 import { dissipateSpell } from '../../engine/dispel';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
@@ -40,9 +41,9 @@ describe('un sommeil porté par son Sort (LDB 47 l.275)', () => {
   };
   const dort = (b: Banc) => hasCondition(lu(b, 'd'), 'inconscient', cat(b));
   const rounds = (b: Banc, n: number) => { for (let i = 0; i < n; i++) finDuRound(b, { de: 99 }); return dort(b); };
-  const toucher = (b: Banc) => applyAttackResult(b.getState, b.setState, lu(b, 'mage'), lu(b, 'd'), armeDeTest('dague'), {
-    hit: true, attackerRoll: 30, netSL: 0, location: 'corps', damage: 0, woundsLost: 0, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-  }, { suite: { passe: PASSE } });
+  const toucher = (b: Banc) => applyAttackResult(b.getState, b.setState, lu(b, 'mage'), lu(b, 'd'), armeDeTest('dague'), naitreLaTouche({
+    attackerRoll: 30, netSL: 0, location: 'corps', damage: 0, woundsLost: 0, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
+  }, 'gardee'), { suite: { passe: PASSE } });
 
   it('dure le (Bonus de Force Mentale) du lanceur, et la Surincantation de Durée l’allonge', () => {
     const simple = endormir();

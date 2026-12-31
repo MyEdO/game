@@ -105,6 +105,8 @@ export const STRUCTURES_CIBLES = [
   // #6643 — le Test au choix (`testAuChoixSchema`, `sujetAuChoixSchema`) dont le `+…` ne replie que `ou`, sous un schéma strict.
   { concept: "test", signature: "difficulty,skill+…", pose: "test-au-choix", date: "2026-12-31" },
   { concept: "test", signature: "characteristic,difficulty+…", pose: "test-au-choix", date: "2026-12-31" },
+  // #5483 — le Test au choix d’une Activité (`testCombinableSchema`) dont le `+…` ne replie que `ou` et `combine`, sous un schéma strict.
+  { concept: "test", signature: "difficulty,skill+…", pose: "test-combinable", date: "2026-12-31" },
   { concept: "test", signature: "skill+…", pose: "sujet-au-choix", date: "2026-12-31" },
   { concept: "test", signature: "characteristic+…", pose: "sujet-au-choix", date: "2026-12-31" },
   // #2662 (2026-10-17) — la forme d'un état passe à ses clés RÉELLES, au seul site des projets.

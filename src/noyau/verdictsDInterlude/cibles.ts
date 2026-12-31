@@ -86,7 +86,7 @@ export interface CiblesDActivite {
 
 /** La réussite de `def` retire-t-elle un Trait psychologique au choix du joueur ? ADE II 34 l.11 */
 export const retireUnTraitAuChoix = (def: ActivityDef): boolean =>
-  (opsDeReussite(def) ?? []).some((o) => o.op === 'removePsychTrait' && !o.psychType);
+  opsDeReussite(def).some((o) => o.op === 'removePsychTrait' && !o.psychType);
 
 /** Les ops de scène du Flow de `def`, toutes branches confondues. */
 export function opsDuFlow(def: Pick<ActivityDef, 'flow'>): GameOp[] {
@@ -278,16 +278,9 @@ export function refusDeCible(ids: string[], id: string | undefined, vide: Raison
   return !choisie || (id != null && ids.includes(id)) ? null : horsListe;
 }
 
-/** Ops que pose une RÉUSSITE de l'Activité : celles de son Flow hors des branches d'échec (entrée d'offre), sinon
- *  `reussite` et ses bandes de succès ou sans `on` qu'un succès peut atteindre ; `null` si un résolveur, un fourrage, un ouvrage ou une issue de bataille la résout : son effet ne se lit pas en ops. Lu par le verdict et par l'Activité que la
- *  période compte aux Revenus. CRB 046 l.49 */
-export function opsDeReussite(def: ActivityDef): GameOp[] | null {
-  if (def.flow) return opsHorsDeLEchec(def.flow);
-  const bandes = (def.issues ?? []).filter((b) => b.on === 'reussite' || (b.on == null && (b.drMax == null || b.drMax >= 0)));
-  const horsOps = bandes.some((b) => b.battle?.length);
-  if (horsOps || ((def.resolver || def.fourrage || def.ouvrage) && !def.issues?.length && !def.reussite?.length)) return null;
-  return [...(def.reussite ?? []), ...bandes.flatMap((b) => b.ops ?? [])];
-}
+/** Ops que pose une RÉUSSITE de l'Activité : celles de son Flow hors des branches d'échec, aucune quand une boucle la
+ *  résout. Lu par le verdict et par l'Activité que la période compte aux Revenus. CRB 046 l.49 */
+export const opsDeReussite = (def: ActivityDef): GameOp[] => (def.flow ? opsHorsDeLEchec(def.flow) : []);
 
 /** Les ops des feuilles de `flow` qu'aucune branche d'échec d'un Test ne porte : ce qu'une réussite peut poser. */
 export function opsHorsDeLEchec(flow: Flow): GameOp[] {
@@ -302,6 +295,6 @@ export function opsHorsDeLEchec(flow: Flow): GameOp[] {
 /** Refus d'une Activité dont la RÉUSSITE, sous la cible choisie, n'aurait rien à changer au héros
  *  (`reussiteSansObjet`, jugée avant le jet). ACE 93 l.15, ADE II 34 l.11 */
 export function refusDeReussiteSansObjet(h: Combatant, def: ActivityDef, opts: CiblesChoisies): RaisonDuRefus | null {
-  const raison = reussiteSansObjet(h, opsCiblees(opsDeReussite(def) ?? [], viseDuTrait(h, opts.traitPsy)), { avantLeJet: true, source: { kind: 'activite', id: def.id } });
+  const raison = reussiteSansObjet(h, opsCiblees(opsDeReussite(def), viseDuTrait(h, opts.traitPsy)), { avantLeJet: true, source: { kind: 'activite', id: def.id } });
   return raison ? { motif: 'reussiteSansObjet', qui: nomDe(h), activite: dataLabel(def.label), sansObjet: raison } : null;
 }

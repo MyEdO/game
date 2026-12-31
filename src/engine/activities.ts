@@ -20,8 +20,9 @@ import type {
 import type { Formula } from './ops/formules';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { uniteAchetableSchema } from '../data/schemas/grammaire/offreDuMarchand';
-import type { activityResolverSchema } from '../data/schemas/grammaire/issuesDActivite';
-import type { Prix, stageOutcomeSchema } from '../data/schemas/grammaire/mecanique/valeursDOp';
+import { issueAnnoncee, issueDActivite, testDeclare, testLibre, type BattleOutcome, type StageOutcome } from './resolutionDActivite';
+import type { FaitDeBataille } from '../data/schemas/grammaire/valeurs/enums';
+import type { Prix } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { evalCondition, reecrireFlow, refusDAcces, walkConditionLeaves, walkFlow, type Flow, type FlowTest } from './flowCore';
 import type { ModLine } from './combat';
 import { cleDuTeste, peutTenter, refusNePeutTenter, testeDeLaCle, testValue } from './skills';
@@ -36,7 +37,6 @@ import {
   estJete,
   clampTarget,
   cibleDuTest,
-  palierDuJet,
   ECHEC_SANS_JET,
   cibleDe,
   type CeQueTeste,
@@ -44,10 +44,8 @@ import {
   type EchecSansJet,
   type JetPose,
   DIFFICULTY_LADDER,
-  isDoubleRoll,
 } from './tests';
 import { issueDeTest, type IssueDeTest } from './issueDeTest';
-import { estDansLaBande } from './tables';
 import { getTestPolicy } from './testPolicy';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -111,74 +109,20 @@ import { parLibelle } from '../lib/ordre.mjs';
  *  à la demande, un jet indépendant d'une Étape). */
 export type ActivityContext = 'interlude' | 'voyage' | 'depart' | 'mer' | 'bataille' | 'bataille-round' | 'auberge' | 'convoi';
 
-/** Cible d'une issue d'Activité/Scène de bataille (ADE II 26-29) qui porte sur l'ARMÉE, non sur le héros
- *  acteur : `might` = delta de Puissance COURANTE (heal/wounds sur le Combattant-armée, plafonné au
- *  départ, ADE II 29 l.26) ; `startMight` = delta de Puissance de DÉPART (`wounds.max`, Rassembler ADE II 28 l.40 / Sabotage
- *  ADE II 28 l.50 : renfort/affaiblissement avant la bataille) ; `allyTestMod` = modificateur PERMANENT aux Tests
- *  de Puissance alliés (Planification +10/+20, ADE II 28 l.25) ; `firstRoundBonus` = bonus au Test de Puissance du
- *  1er Round seul (Discours, ADE II 28 l.15) ; `planningBonus` = bonus au Test de Planification à venir
- *  (Repérage/Infiltration, ADE II 28 l.19/44). L'échelle suit `echelle` : `fixed` (plat) ; `perDR`×DR (Motivation
- *  ADE II 29 l.42) ; `perHit`×touches / `perKill`×ennemis neutralisés (Charge/Pluie de flèches, ADE II 29 l.30/36). */
-export type BattleOutcomeTarget = 'might' | 'startMight' | 'allyTestMod' | 'firstRoundBonus' | 'planningBonus';
-/** Cibles d'issue qui sont des RÉSERVOIRS de modificateur de Test, donc CONSOMMABLES par le Test d'une
- *  Activité qui les déclare en `testModFrom` (les deltas de Puissance, eux, ne se dépensent pas). */
-export type BattleTestModPool = Extract<BattleOutcomeTarget, 'allyTestMod' | 'firstRoundBonus' | 'planningBonus'>;
 /** Une préparation qu'une Activité de bataille exige réussie. ADE II 28 l.17, l.48 */
 export type PrerequisDeBataille = NonNullable<ActivityDef['requires']>[number];
 /** MESURE d'armée dont l'ÉCART (allié − ennemi) peut porter une difficulté dérivée (`difficultyFrom`).
  *  `armyMight` = Puissance courante des deux armées (ADE II 28 l.15). Une mesure de plus s'ajoute ici et
  *  dans son résolveur, jamais un mot-clef par Activité. */
 export type BattleMeasure = 'armyMight';
-export type BattleOutcome = NonNullable<OutcomeBand['battle']>[number];
-
-/** Issue de portée Étape d'une Activité de voyage, interprétée par la boucle de voyage :
- *  `suppressExposure` EDOC 053 l.15, `gatherInfo` l.27, `noSurprise` l.31, `mapMade` l.35,
- *  `reverseToken` EDOC 053 l.46, `countsAsRest` l.50, `campCare` l.54, `abri` Lustria 83 l.72, `rencontreInversee`
- *  Lustria 83 l.80, `routeTrouvee` DSLF 118 l.23, `pasDouble` DSLF 118 l.11,
- *  `campMonte`, `campReposant` DSLF 119 l.33, `repasCuit` DSLF 119 l.7-11, `reposAuCamp` DSLF 119 l.39. */
-export type StageOutcome = (typeof stageOutcomeSchema.options)[number];
-
-/** Le vocabulaire fermé des résolveurs d'Activité (`activityResolverSchema`), ceux des postes de mer que `src/noyau/seaActivities.ts`
- *  joue ; `src/data/activity-resolver-dispatch.test.ts` exige un consommateur à chacun. MDG 80 */
-export type ActivityResolver = (typeof activityResolverSchema.options)[number];
-
-/** Bande d'ISSUE par Degrés de Réussite d'une Activité (tables « DR → résultat », ACE 93 l.31-65) :
- *  bornes de DR INCLUSIVES ; `on` distingue ±0 (« +0 à +1 » = succès / « −0 à −1 » = échec, comme les
- *  tables RAW) et porte la Maladresse ; `ops` = effet mécanique (GameOp, langue UNIQUE des effets) ;
- *  `note` = texte de résultat VERBATIM de la source. */
-export type OutcomeBand = NonNullable<ActivityDef['issues']>[number];
-
-/** Condition d'issue de bataille évaluée sur la résolution d'une Scène/Activité (compteurs de combat +
- *  succès/DR). Voir `BattleResolution` (noyau/massBattleFlow). */
-export type BattleCond =
-  | 'generalDown' | 'intervention' | 'noIntervention' | 'combatWon' | 'combatLost';
-
-/** Bandes d'issue applicables à un jet résolu : sur Maladresse, les seules bandes `on:'maladresse'` quand l'Activité en
- *  déclare, sinon celles de l'échec. ACE 93 l.15. Une réussite sur un double ouvre aussi les bandes `on:'critique'`. LDB 12 l.127. Une bande sans `on`
- *  matche par DR seul. Une bande `palier` matche le palier du jet (`palierDuJet`), une bande `jet` son d100 exact ;
- *  `roll` `null` : une issue sans dé (`EchecSansJet`, Scène de combat), qu'aucune bande `jet` ne matche. PUR. */
-export function matchOutcomes(
-  def: ActivityDef, { issue, roll }: { issue: IssueDeTest; roll: number | null } | BattleResolution, cat: Catalogue = catalogueDuProcessus(),
-): OutcomeBand[] {
-  const bands = def.issues ?? [];
-  if (issue.maladresse) {
-    const fb = bands.filter((b) => b.on === 'maladresse');
-    if (fb.length) return fb;
-  }
-  const palier = palierDuJet(issue.sl, roll, cat);
-  const critique = issue.reussi && roll !== null && isDoubleRoll(roll);
-  return bands.filter((b) => (b.on === 'critique' ? critique && estDansLaBande({ ...b, on: 'reussite' }, issue) : estDansLaBande(b, issue))
-    && (b.palier == null || b.palier === palier) && (b.jet == null || b.jet === roll));
-}
-
 /** Résolution d'une Scène/Activité de BATAILLE (ADE II 26-29) : issue du Test/Combat + compteurs qui
- *  alimentent les échelles (`perHit`/`perKill`/`perDR`) et les conditions (`when`). `hits`/`kills` =
+ *  alimentent les échelles (`perHit`/`perKill`/`perDR`) et les faits (`faitsDeLaScene`). `hits`/`kills` =
  *  touches portées / ennemis neutralisés d'une Scène de COMBAT (ADE II 29 l.30/36) ; `generalDown` = le
  *  capitaine/général ennemi est tombé (ADE II 29 l.99/108) ; `intervention` = un AUTRE PJ a frappé (Duel ADE II 29 l.116) ;
  *  `combat` = la résolution vient d'une Scène de COMBAT tactique (distingue `combatWon`/`combatLost`). */
 export interface BattleResolution {
-  /** L'issue du Test ; sans Test simple (Scène de COMBAT, tenue opposée), un verdict et un DR, sans Maladresse à dire. */
-  issue: IssueDeTest | { readonly reussi: boolean; readonly sl: number; readonly maladresse?: undefined };
+  /** L'issue du Test ; d'une Scène de COMBAT ou d'une tenue opposée, celle de son verdict, sans jet (`ECHEC_SANS_JET`). */
+  issue: IssueDeTest;
   /** Le d100 du Test ; `null` pour une Scène de COMBAT. */
   roll: number | null;
   hits: number;
@@ -188,18 +132,12 @@ export interface BattleResolution {
   combat: boolean;
 }
 
-/** Une condition SUPPLÉMENTAIRE `when` est-elle satisfaite par la résolution ? (les gates `on`/`drMin`/
- *  `drMax` sont déjà appliqués par `matchOutcomes`). PURE. */
-export function battleCondMet(cond: BattleCond | undefined, r: BattleResolution): boolean {
-  switch (cond) {
-    case undefined: return true;
-    case 'generalDown': return r.generalDown;
-    case 'intervention': return r.intervention;
-    case 'noIntervention': return !r.intervention;
-    case 'combatWon': return r.combat && r.issue.reussi;
-    case 'combatLost': return r.combat && !r.issue.reussi;
-  }
-}
+/** Les faits de la Scène que lit sa résolution (Condition `faitDeBataille`). PURE. */
+export const faitsDeLaScene = (r: BattleResolution): FaitDeBataille[] => [
+  ...(r.generalDown ? ['generalDown' as const] : []),
+  r.intervention ? 'intervention' : 'noIntervention',
+  ...(r.combat ? [r.issue.reussi ? 'combatWon' as const : 'combatLost' as const] : []),
+];
 
 /** Montant SIGNÉ d'une issue de bataille pour une résolution (l'échelle multiplie le compteur adéquat). PURE. */
 export function battleOutcomeAmount(o: BattleOutcome, r: BattleResolution): number {
@@ -216,12 +154,6 @@ export function campDeLIssue(o: BattleOutcome): Equipe {
   return o.side ?? (o.target === 'might' ? 'ennemi' : 'allie');
 }
 
-/** Bandes d'issue de bataille applicables : `matchOutcomes` (gates `on`/DR) PUIS le gate `when` (compteurs
- *  de combat). PURE — le résolveur applique ensuite `battle`/`chains` des bandes retenues. */
-export function matchBattleOutcomes(def: ActivityDef, r: BattleResolution, cat: Catalogue = catalogueDuProcessus()): OutcomeBand[] {
-  return matchOutcomes(def, r, cat).filter((b) => battleCondMet(b.when, r));
-}
-
 /** Gate GÉOGRAPHIQUE : l'Activité est-elle proposable au lieu courant (`MapPlace.id`, null = hors carte) ?
  *  Sans `where`, partout ; avec, il faut ÊTRE au lieu (les Activités d'ACE Annexe I sont « à Altdorf »). */
 export function activityAvailableAt(def: ActivityDef, placeId: string | null): boolean {
@@ -230,41 +162,39 @@ export function activityAvailableAt(def: ActivityDef, placeId: string | null): b
 
 
 /** Les voies que `def` déclare à son Test, dans l'ordre de la donnée ; aucune sans Test. PUR. */
-export const voiesDeclarees = (def: Pick<ActivityDef, 'test'>) => (def.test ? voiesDuTestAuChoix(def.test) : []);
+export function voiesDeclarees(def: Pick<ActivityDef, 'resolution'>) {
+  const test = testDeclare(def);
+  return test ? voiesDuTestAuChoix(test) : [];
+}
 
 /** Difficulté que `def` déclare pour le Test `test` : celle de la voie qui le couvre (`refCouvre` — une
- *  voie sans Spécialisation couvre toutes les siennes), sinon celle de l'Activité. Sert la voie qu'un
- *  résolveur DÉRIVE du héros (Savoir de la recherche, arme de l'entraînement). PUR. */
-function difficulteDeclaree(def: Pick<ActivityDef, 'test' | 'difficulty'>, test: TestDesigne): Difficulty | undefined {
-  return voiesDeclarees(def).find(({ test: v }) => (test.skill ? !!v.skill && refCouvre(v.skill, test.skill) : v.characteristic === test.characteristic))?.difficulty ?? def.difficulty;
+ *  voie sans Spécialisation couvre toutes les siennes), sinon celle de son Test à compétence libre. PUR. */
+function difficulteDeclaree(def: Pick<ActivityDef, 'resolution'>, test: TestDesigne): Difficulty | undefined {
+  return voiesDeclarees(def).find(({ test: v }) => (test.skill ? !!v.skill && refCouvre(v.skill, test.skill) : v.characteristic === test.characteristic))?.difficulty ?? testLibre(def)?.difficulty;
 }
 
 /** Les Tests au choix d'une Activité, désignés, dans l'ordre de la donnée. PUR. */
-export function testsDeLActivite(def: Pick<ActivityDef, 'test'>): TestDesigne[] {
+export function testsDeLActivite(def: Pick<ActivityDef, 'resolution'>): TestDesigne[] {
   return voiesDeclarees(def).map(({ test }) => test);
 }
 
-/** Le Test que le jet de l'Activité confronte aussi (`combined`), à sa Difficulté ou à celle du Test ; `undefined` : il n'est pas combiné. PUR.
+/** Le Test que le jet de l'Activité confronte aussi (`combine`), à sa Difficulté ou à celle du Test ; `undefined` : il n'est pas combiné. PUR.
  *  ADE II 28 l.19 ; LDB 12 l.202-206 */
-export const testCombine = ({ test, combined }: Pick<ActivityDef, 'test' | 'combined'>) => (test && combined ? voiesDuTestAuChoix({ ...combined, difficulty: combined.difficulty ?? test.difficulty })[0] : undefined);
+export function testCombine(def: Pick<ActivityDef, 'resolution'>) {
+  const test = testDeclare(def);
+  return test?.combine && voiesDuTestAuChoix({ ...test.combine, difficulty: test.combine.difficulty ?? test.difficulty })[0];
+}
 
-/**
- * Définition d'une Activité (donnée éditable). Un Test au choix (`test`, chaque voie à sa Difficulté,
- * éventuellement ÉTENDU) dont l'issue s'exprime, par ordre de préférence, en vocabulaire EXISTANT :
- *  - `reussite: GameOp[]` pour tout effet mécanique sur les Personnages (heal/removeCondition/giveTrapping…) ;
- *  - `issues: OutcomeBand[]` pour les tables « DR → résultat » (bandes, Maladresse, verbatim) ;
- *  - `stageOutcome` pour les effets de portée Étape (voyage) que `GameOp` n'exprime pas ;
- *  - `resolver` (nom) pour réutiliser une logique existante (`'seaChart'`…) ;
- *  - `flow` pour l'entrée d'offre, que joue son Flow.
- */
+/** Définition d'une Activité (donnée éditable) : l'entrée d'offre se joue par son `flow`, celle d'une boucle (Étape, journée de mer ou de
+ *  site, Round de bataille, séance d'ouvrage) par sa `resolution` (`resolutionDActivite.ts`). */
 export type ActivityDef = EntreeVivante<EntreeDe<typeof activitiesDef>>;
 
 /** L'Activité LANCE-t-elle un Test ? Entrée d'offre : un nœud `test` dans son Flow, l'Effet `chasser` qui les enchaîne ou `sEvader` qui l'étend ; entrée
- *  à résolveur : `test`/`freeSkill` déclarés. Une Activité sans Test (Récupérer, Entraînement, Raise Reputation CRB 048 l.188, Scènes de COMBAT
+ *  à résolution : le Test qui en est la racine. Une Activité sans Test (Récupérer, Entraînement, Raise Reputation CRB 048 l.188, Scènes de COMBAT
  *  tactique d'une bataille) n'a rien à mettre en jeu. PURE. */
-export function activityRolls(def: Pick<ActivityDef, 'test' | 'freeSkill' | 'flow'>): boolean {
+export function activityRolls(def: Pick<ActivityDef, 'resolution' | 'flow'>): boolean {
   if (def.flow) return !walkFlow(def.flow, (n) => (n.kind === 'test' || (n.kind === 'effet' && (n.effet.type === 'chasser' || n.effet.type === 'sEvader')) ? 'stop' : undefined));
-  return !!def.test || !!def.freeSkill;
+  return def.resolution?.kind === 'test';
 }
 
 /** Ligne de mod du modificateur de SITUATION d'un Test d'Activité (Menace `ADE II 29 l.110`,
@@ -319,7 +249,7 @@ export function activitiesFor(context: ActivityContext, cat: Catalogue = catalog
 }
 
 /** Issue STRUCTURÉE d'une Activité de voyage tenue par l'acteur DÉSIGNÉ au poste (`applyTravelActivityResult`)
- *  — PURE : l'appelant applique `ops`/`stageOutcome`/`extenue` au state. EDOC 053 l.5. */
+ *  — PURE : l'appelant applique `ops`/`stageOutcome` au state. EDOC 053 l.5. */
 export interface TravelActivityResult {
   activityId: string;
   /** Héros qui tient le poste (toujours l'acteur désigné). */
@@ -330,16 +260,15 @@ export interface TravelActivityResult {
   target?: number;
   sl: number;
   success: boolean;
-  /** Effets mécaniques (GameOp) à passer à `applyOps` : `reussite` sur réussite, puis les bandes `issues` du jet. */
+  /** Les ops que l'issue vaut à l'acteur, et celles qu'elle vaut au bateau de sa compagnie. */
   ops: GameOp[];
+  auNavire: GameOp[];
   /** L'issue du jet, telle que la lisent ses `consequences` jouées au bilan de l'Étape. */
   issue?: IssueDeTest;
-  /** Les conséquences des bandes `issues` du jet, que l'appelant joue. DSLF 118 */
+  /** Ce que l'issue fait jouer à la compagnie, que l'appelant joue. DSLF 118 */
   consequences?: Flow[];
   /** Issue de portée Étape, interprétée par la boucle de voyage. */
   stageOutcome?: StageOutcome;
-  /** Échec du Test d'Activité → État Exténué pour CET acteur (EDOC 053 l.7). */
-  extenue: boolean;
   /** Cible d'un Test ÉTENDU : `drPerStage` × Étapes, ou une réussite par Étape (`reussiteParEtape`). */
   drTarget?: number;
   /** Ce que le camp réussi donne au-delà de ses DR (`ActivityDef.camp`) : ses DR offerts, et si son Test soigne. LSS 36 l.27 ;
@@ -407,7 +336,7 @@ export function travelActivitySpecs(actor: Combatant, def: ActivityDef, opts: Op
   if (!activiteTenue(def, opts.freeSkill)) return [];
   const skillMod = opts.skillMod ?? 0;
   const voies: readonly VoieDActivite[] = opts.voies
-    ?? (def.freeSkill ? [{ test: { skill: opts.freeSkill! } }] : voiesDeclarees(def));
+    ?? (testLibre(def) ? [{ test: { skill: opts.freeSkill! } }] : voiesDeclarees(def));
   // Activité SANS Test (Récupérer) : pas d'étape-jet. DSLF 119 l.55
   if (!voies.length || (def.testSiEtat && !stacks(actor, def.testSiEtat.id))) return [{ activityId: def.id, actorId: actor.id, value: 0, target: null, skillMod, drTarget }];
   const policy = getTestPolicy(cat);
@@ -439,7 +368,7 @@ export function travelActivitySpec(actor: Combatant, def: ActivityDef, { teste, 
 /** Les voies du Test de l'Activité `def` qui vise le gibier `gibier` : les siennes, leur Difficulté décalée des crans qui
  *  séparent `DIFFICULTE_PAR_DEFAUT` de celle du gibier, `facilite` crans plus facile ; `undefined`, celles de la donnée, sans gibier. PUR.
  *  DSLF 121 l.15 ; DSLF 124 l.30-39 */
-export function voiesDuGibier(def: Pick<ActivityDef, 'test'>, gibier: string | undefined, cat: Catalogue, facilite = 0): VoieDActivite[] | undefined {
+export function voiesDuGibier(def: Pick<ActivityDef, 'resolution'>, gibier: string | undefined, cat: Catalogue, facilite = 0): VoieDActivite[] | undefined {
   if (gibier === undefined) return undefined;
   const { difficulty } = garanti(entreeDe('trappings', gibier, cat)?.gibier, gibier, 'gibier');
   const crans = DIFFICULTY_LADDER.indexOf(DIFFICULTE_PAR_DEFAUT) - DIFFICULTY_LADDER.indexOf(difficulty) + facilite;
@@ -447,27 +376,27 @@ export function voiesDuGibier(def: Pick<ActivityDef, 'test'>, gibier: string | u
 }
 
 /** Les voies du Test de l'Activité `def` pour des voyageurs sous une tente (`difficulteSousUneTente`) ; `undefined`, celles de la donnée. PUR. DSLF 111 l.33 */
-export const voiesSousUneTente = (def: Pick<ActivityDef, 'test' | 'difficulteSousUneTente'>, sousTente: boolean): VoieDActivite[] | undefined =>
+export const voiesSousUneTente = (def: Pick<ActivityDef, 'resolution' | 'difficulteSousUneTente'>, sousTente: boolean): VoieDActivite[] | undefined =>
   (def.difficulteSousUneTente && sousTente ? testsDeLActivite(def).map((test) => ({ test, difficulty: def.difficulteSousUneTente })) : undefined);
 
-/** La Compétence `ref` est-elle offerte par la liste `freeSkill` de l'Activité (EDOC 053 l.46) ? PUR. */
-function competenceOfferte(def: Pick<ActivityDef, 'freeSkill'>, ref: RefDesignee): boolean {
-  return (def.freeSkill ?? []).some((r) => refCouvre(r, ref));
+/** La Compétence `ref` est-elle offerte par le Test à compétence libre de l'Activité (EDOC 053 l.46) ? PUR. */
+function competenceOfferte(def: Pick<ActivityDef, 'resolution'>, ref: RefDesignee): boolean {
+  return (testLibre(def)?.libre ?? []).some((r) => refCouvre(r, ref));
 }
 
 /** Une Activité est TENUE quand, à compétence LIBRE, la Compétence pratiquée est nommée et offerte par
  *  sa liste (`competenceOfferte`, EDOC 053 l.46) — sinon ni Test, ni issue. SOURCE UNIQUE du prédicat, lue
  *  par `travelActivitySpec` et `postingTenu`. PUR. */
-export function activiteTenue(def: Pick<ActivityDef, 'freeSkill'>, freeSkill: RefDesignee | undefined): boolean {
-  return !def.freeSkill || (!!freeSkill && competenceOfferte(def, freeSkill));
+export function activiteTenue(def: Pick<ActivityDef, 'resolution'>, freeSkill: RefDesignee | undefined): boolean {
+  return !testLibre(def) || (!!freeSkill && competenceOfferte(def, freeSkill));
 }
 
 /** Compétences offertes au choix d'une Activité à compétence LIBRE (Pratiquer une Compétence,
- *  EDOC 053 l.46), dans sa liste `freeSkill` : celles de la fiche de l'acteur, puis les Compétences de BASE du
+ *  EDOC 053 l.46), dans sa liste `libre` : celles de la fiche de l'acteur, puis les Compétences de BASE du
  *  catalogue absentes de sa fiche — une Compétence GROUPÉE par chacune de ses Spécialisations
  *  (`specPoolOf`), jamais nue (LDB 09 l.25, l.30, l.36, l.44, l.46) —, chacune FERMÉE avec son refus
  *  nommé s'il ne peut pas la tenter (`peutTenter` ; #2588). PUR. */
-export function competencesAPratiquer(actor: Combatant, def: Pick<ActivityDef, 'freeSkill'>, cat: Catalogue = catalogueDuProcessus()): { ref: RefDesignee; refus?: RefusNonTentable }[] {
+export function competencesAPratiquer(actor: Combatant, def: Pick<ActivityDef, 'resolution'>, cat: Catalogue = catalogueDuProcessus()): { ref: RefDesignee; refus?: RefusNonTentable }[] {
   const surFiche = (id: string, spec?: string): boolean => actor.skills.some((s) => refCouvre({ id, spec }, s));
   const refs: RefDesignee[] = [
     ...actor.skills.map((s) => ({ id: s.id, ...(s.spec ? { spec: s.spec } : {}) })),
@@ -486,13 +415,12 @@ export function competencesAPratiquer(actor: Combatant, def: Pick<ActivityDef, '
 export function refusCandidatActivite(actor: Combatant, def: ActivityDef, cat: Catalogue = catalogueDuProcessus(), compagnons: readonly Combatant[] = [actor]): RefusNonTentable | NonNullable<ReturnType<typeof refusDAcces>> | undefined {
   const ferme = refusDAcces(def, { flags: {}, gameTime: 0, party: [actor], compagnie: { porteurs: compagnons, bourse: {}, lieuxDits: [] } }, cat);
   if (ferme) return ferme;
-  if (!def.freeSkill) return travelActivitySpec(actor, def, {}, cat)?.refus;
+  if (!testLibre(def)) return travelActivitySpec(actor, def, {}, cat)?.refus;
   return competencesAPratiquer(actor, def, cat).some((c) => !c.refus) ? undefined : refusNePeutTenter(actor, { action: dataLabel(def.label) });
 }
 
 /** Issue d'une Activité de voyage à partir d'un JET DÉJÀ résolu par la cascade : `success`/`sl` viennent
  *  de l'étape. `roll==null` (Activité sans Test) → issue directe (Récupérer), sauf spec FERMÉE (`refus`).
- *  Les ops des bandes `issues` que `matchOutcomes` retient pour le jet suivent celles d'`reussite` ; leurs conséquences sont rendues.
  *  Un Test que le héros ne peut pas tenter (`EchecSansJet`) est un échec : ni dé ni cible, conséquence
  *  d'échec (LDB 09 l.30 ; #2588 Q1). PUR. */
 export function applyTravelActivityResult(
@@ -501,28 +429,17 @@ export function applyTravelActivityResult(
   roll: JetPose | EchecSansJet | null,
   cat: Catalogue = catalogueDuProcessus(),
 ): TravelActivityResult {
-  const out: TravelActivityResult = {
-    activityId: def.id, actorId: spec.actorId, sl: 0, success: true, ops: [], extenue: false,
-    stageOutcome: def.stageOutcome, drTarget: spec.drTarget,
+  const jet = roll ?? (spec.refus != null ? ECHEC_SANS_JET : null);
+  const issue = jet ? issueDeTest(jet, { requis: 0 }, cat) : undefined;
+  const { ops, auNavire, etape, suites } = issue ? issueDActivite(def, { issue, roll: jet?.roll ?? null }, cat) : issueAnnoncee(def, cat);
+  return {
+    activityId: def.id, actorId: spec.actorId, sl: issue?.sl ?? 0, success: issue?.reussi ?? true, ops, auNavire,
+    stageOutcome: etape, drTarget: spec.drTarget,
+    ...(jet ? { value: spec.value } : {}),
+    ...(jet && estJete(jet) ? { roll: jet.roll, target: jet.target } : {}),
+    ...(suites.length ? { consequences: suites } : {}),
     ...(def.camp ? { camp: { drOffert: def.camp.drOffert, soigne: !!spec.test?.skill && refCouvre(def.camp.soinPar, spec.test.skill) } } : {}),
   };
-  const jet = roll ?? (spec.refus != null ? ECHEC_SANS_JET : null);
-  if (!jet) { out.ops = def.reussite ?? []; return out; } // Activité sans Test
-  out.value = spec.value;
-  if (estJete(jet)) {
-    out.roll = jet.roll;
-    out.target = jet.target;
-  }
-  const issue = issueDeTest(jet, { requis: 0 }, cat);
-  out.sl = issue.sl;
-  out.success = issue.reussi;
-  const bandes = matchOutcomes(def, { issue, roll: jet.roll ?? null }, cat);
-  out.ops = [...(issue.reussi ? (def.reussite ?? []) : []), ...bandes.flatMap((o) => o.ops ?? [])];
-  const consequences = bandes.flatMap((o) => o.consequence ?? []);
-  if (consequences.length) out.consequences = consequences;
-  out.stageOutcome = bandes.find((o) => o.stageOutcome)?.stageOutcome ?? def.stageOutcome;
-  out.extenue = !issue.reussi && !!def.failExtenue;
-  return out;
 }
 
 /** Ce qu'enseigne un tuteur : un Talent à `talent` PX, ou une Augmentation d'Entraînement. */
@@ -642,7 +559,7 @@ export function bankPayout(kind: DepotRetirable, amountBrass: number, rate: numb
 
 /** Les Compétences (≥ 1 avance) du héros `c` que couvre une voie du Test de l'Activité `def`, dans l'ordre de sa fiche.
  *  LDB 23 l.74 ; CRB 048 l.100 */
-export const metiersAppris = (c: Combatant, def: Pick<ActivityDef, 'test'>): SkillInstance[] => competencesApprises(c, testsDeLActivite(def));
+export const metiersAppris = (c: Combatant, def: Pick<ActivityDef, 'resolution'>): SkillInstance[] => competencesApprises(c, testsDeLActivite(def));
 
 /** Les Compétences (≥ 1 avance) du héros `c` que couvre l'une des `voies`, dans l'ordre de sa fiche. LDB 23 l.74 ; VDM 75 l.238-247 */
 export function competencesApprises(c: Combatant, voies: readonly { skill?: Parameters<typeof refCouvre>[0] }[]): SkillInstance[] {

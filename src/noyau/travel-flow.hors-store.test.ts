@@ -468,7 +468,7 @@ describe('Rencontre du bilan sous le catalogue du trajet', () => {
     const plan = garanti(get().travelPlan, 'r1', 'trajet');
     const stage = garanti(plan.stage, plan.routeId, 'étape');
     set({ travelPlan: { ...plan, stage: { ...stage, results: [{
-      activityId: 'plein-air', actorId: h.id, roll: 14, target: 54, sl: 4, success: true, extenue: false, ops: [], stageOutcome: 'suppressExposure',
+      activityId: 'plein-air', actorId: h.id, roll: 14, target: 54, sl: 4, success: true, ops: [], auNavire: [], stageOutcome: 'suppressExposure',
     }] } } });
     const bilan = garanti(steps.find((e) => e.kind === 'etapeBilan'), 'r1', 'bilan');
     set({ pendingCascade: cascadeDeTest([bilan]) });

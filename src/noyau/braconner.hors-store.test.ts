@@ -7,6 +7,7 @@
  * et ses deux tables à la forme des tables livrées.
  */
 import { describe, expect, it } from 'vitest';
+import { EXTENUE, resolution } from '../engine/resolution.testkit';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -88,8 +89,8 @@ const CATALOGUE = catalogueAvec({
   'creatures.json': [profil(GARDE, 'perception'), profil(CHIEN, 'athletisme')],
   'tables.json': TABLES,
   'activities.json': [
-    { type: 'activities', id: CHASSE_DE_VOYAGE, label: 'Chasse de voyage', contexts: ['voyage'], source, failExtenue: true, fourrage: 'chasse',
-      when: { kind: 'hasItem', objet: { id: ARC } }, refus: { texte: 'Il faut un arc.' }, test: { skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire' } },
+    { type: 'activities', id: CHASSE_DE_VOYAGE, label: 'Chasse de voyage', contexts: ['voyage'], source, fourrage: 'chasse',
+      when: { kind: 'hasItem', objet: { id: ARC } }, refus: { texte: 'Il faut un arc.' }, resolution: resolution({ skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire' }, [], [[EXTENUE]]) },
     interludeDe(CHASSER, {}),
     interludeDe(BRACONNER, { when: { kind: 'presenceDuGuet' }, refus: { texte: REFUS } }, { terresGardees: { crans: 1, delit: 'mineur', delitNoble: 'grave', ronde: { id: RONDE } } }),
   ],

@@ -3,7 +3,9 @@
  * l'Activité (`activiteDOuvrage`), ce qui s'y compose, ce qu'il coûte, ses délais, ce que devient le produit fini et à quelles chances,
  * puis la commande passée. ADE II 21 l.79-115 ; CRB 048 l.121-123
  */
-import { composantsACommander, creationDArtefact, matchOutcomes, objetDeLOuvrage, porteUnSort, type ActivityDef, type OutcomeBand } from '../engine/activities';
+import { composantsACommander, creationDArtefact, objetDeLOuvrage, porteUnSort, type ActivityDef } from '../engine/activities';
+import { flowDeLOuvrage } from '../engine/resolutionDActivite';
+import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { FavorLevel } from '../engine/favor';
 import type { SourceDeDes } from '../engine/dice';
 import { walkFlow } from '../engine/flowCore';
@@ -110,8 +112,8 @@ export function ouvragesALEchoppe(s: Jeu, m: MerchantState, cat: Catalogue): Ouv
   });
 }
 
-/** Ce que la conséquence `flow` d'une bande du produit fini fait de l'ouvrage. */
-function issueDe(flow: OutcomeBand['consequence']): IssueDeLaPiece {
+/** Ce que l'issue `flow` du produit fini fait de l'ouvrage. */
+function issueDe(flow: Flow | undefined): IssueDeLaPiece {
   const ops: GameOp[] = [];
   if (flow) walkFlow(flow, (n) => { if (n.kind === 'effet' && n.effet.type === 'ops') ops.push(...n.effet.ops); });
   const refaire = ops.find((o) => o.op === 'recommencerLOuvrage');
@@ -129,8 +131,8 @@ const chancesDe = memoParIdentite((cat: Catalogue) => {
       .map((e) => jetsDesCentDes(cibleDe({ ...e, target: garanti(e.target, e.id, 'cible du produit fini') }), cat));
     const chances: Record<IssueDeLaPiece, number> = { reussie: 0, enRetard: 0, etrange: 0, recommencee: 0, perdue: 0 };
     for (const a of savant) for (const b of artisan) {
-      const [bande] = matchOutcomes(produitFini, { issue: issueDeTest(ECHEC_SANS_JET, { gagne: a.success && b.success, net: a.sl + b.sl }, cat), roll: null }, cat);
-      chances[issueDe(bande?.consequence)] += 1 / 100;
+      const issue = issueDeTest(ECHEC_SANS_JET, { gagne: a.success && b.success, net: a.sl + b.sl }, cat);
+      chances[issueDe(flowDeLOuvrage(produitFini, { issue, roll: null }, [], cat))] += 1 / 100;
     }
     return chances;
   });

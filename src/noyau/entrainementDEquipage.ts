@@ -4,6 +4,7 @@
  * MDG 80 l.31-37
  */
 import { activityById, type ActivityDef } from '../engine/activities';
+import { testDeclare, travailDeMer } from '../engine/resolutionDActivite';
 import type { Applique } from '../engine/faits';
 import { catalogueDu } from '../engine/catalogueDu';
 import { entreeDeGeste, entreeDeRefus, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
@@ -56,9 +57,15 @@ function leconsDe(s: Pick<Jeu, 'vessel'> & Partial<CatalogueDeLaPartie>, hero: C
 const leconDe = (get: Get, hero: Combatant, cle: string | undefined): Lecon | undefined =>
   leconsDe(get(), hero).find(({ competence: k }) => refKey(k.id, k.spec) === cle);
 
+/** Ce que l'Entraînement `def` demande à qui enseigne. MDG 80 l.31-37 */
+function travailDeFormation(def: ActivityDef) {
+  const travail = travailDeMer(def);
+  return garanti(travail?.type === 'entrainerLEquipage' ? travail : undefined, def.id, 'Entraînement d’équipage');
+}
+
 /** Ce que coûte la leçon à `eleves` inscrits par l'Activité `def`. MDG 80 l.33 */
 const coutDeLaLecon = (def: ActivityDef, { eleves }: Lecon): Money =>
-  fromBrass(toBrass(priceToMoney(garanti(def.prixParMarin, def.id, 'prix par marin'))) * eleves);
+  fromBrass(toBrass(priceToMoney(travailDeFormation(def).prixParMarin)) * eleves);
 
 type EtatDeLaFormation = Pick<Jeu, 'vessel'> & EtatDesRangs & Partial<CatalogueDeLaPartie>;
 
@@ -93,11 +100,11 @@ export function ouvrirLaFormation(get: Get, set: Set, hero: Combatant, def: Acti
 /** L'étape d'un des deux Tests de la formation : le Commandement, puis la Compétence enseignée. MDG 80 l.33 */
 function testDeLaFormation(get: Get, hero: Combatant, def: ActivityDef, kind: 'merFormationCommandement' | 'merFormationCompetence', formation: FormationDEquipage) {
   const { catalogue } = get();
-  const commandement = garanti(def.test, def.id, 'Test de l’Entraînement');
+  const commandement = garanti(testDeclare(def), def.id, 'Test de l’Entraînement');
   const { competence } = formation;
   const { test, difficulty } = kind === 'merFormationCommandement'
     ? { test: { skill: garanti(commandement.skill, def.id, 'Compétence de l’instructeur') }, difficulty: commandement.difficulty }
-    : { test: { skill: competence }, difficulty: garanti(def.difficulty, def.id, 'Difficulté de la Compétence enseignée') };
+    : { test: { skill: competence }, difficulty: travailDeFormation(def).difficulty };
   return garanti(monoStep({
     id: idDansLaSequence(get, kind, 'seaActivities'), kind, actor: hero, icon: def.icon, difficulty,
     label: composeRollLabel(hero, dataLabel(def.label), test, catalogue), ligne: { test },

@@ -5,10 +5,11 @@
  */
 import { dataLabel } from '../data/schemas/dataLabel';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import { issueDeLEtape } from './combat/triggeredTest';
 import { activityById } from '../engine/activities';
+import { issueDActivite, testDeclare } from '../engine/resolutionDActivite';
 import { type Difficulty } from '../engine/types';
 import { applyOps } from '../engine/ops';
-import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { cloturer, comptePorteursDeSuite } from './effets/suites';
 import { MAIN_RENDUE } from './effets/marche';
 import { touchActors } from './combatOrParty';
@@ -25,7 +26,6 @@ import { openPartyTest } from './rollSeam';
 import { aQuoiApprendre, entendreUneRumeur } from './rumeursFlow';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { type Applique } from '../engine/faits';
 import { lieuDuGroupe } from './worldMap';
 import { entrepris } from './gardesDuTest';
 
@@ -44,7 +44,7 @@ export function refusDesRumeurs(s: Jeu, hebergementId: string): RaisonDuRefus | 
 function ouvrirLeRagot(get: Get, set: Set, difficulty: Difficulty | undefined, meta: CascadeStepMeta): void {
   const cat = get().catalogue;
   const def = activityById(ACTIVITY_ID, cat);
-  const test = def?.test;
+  const test = def && testDeclare(def);
   if (!def || !test?.skill) return;
   openPartyTest(get, set, {
     skill: test.skill, sansSoutien: true,
@@ -102,14 +102,12 @@ export const TABLES = {
       }
       const def = activityById(ACTIVITY_ID, cat);
       // EDOC 053 l.27
-      const applique: Applique = [];
-      if (def?.failExtenue && hero) {
-        const op: GameOp = { op: 'condition', id: { id: 'extenue' }, value: 1 }; // EDOC 053 l.7
-        applique.push(...applyOps(hero, [op], {
-          idNeuf: get().forgerUnId, auteurId: null, catalogue: cat, source: { kind: 'activite', id: ACTIVITY_ID },
-        }));
-        set(touchActors(get(), [hero.id]));
-      }
+      if (!def || !hero || !step.result) return { applique: [] };
+      const { ops } = issueDActivite(def, { issue: issueDeLEtape(step, step.result, cat), roll: step.result.roll ?? null }, cat);
+      const applique = applyOps(hero, ops, {
+        idNeuf: get().forgerUnId, auteurId: null, catalogue: cat, source: { kind: 'activite', id: ACTIVITY_ID },
+      });
+      set(touchActors(get(), [hero.id]));
       return { applique };
     }),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,

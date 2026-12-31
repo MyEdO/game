@@ -6,7 +6,9 @@
  * Rounds le Rassemblement et le Round suivant ; l'issue de la bataille terminée. Lecteur PUR, lu par les hôtes du noyau
  * (`hote/ecran/`).
  */
-import type { ActivityDef, BattleCond, BattleOutcome } from '../engine/activities';
+import type { ActivityDef } from '../engine/activities';
+import { feuillesDeLaResolution, type BattleOutcome } from '../engine/resolutionDActivite';
+import type { FaitDeBataille } from '../data/schemas/grammaire/valeurs/enums';
 import type { EffetDeBataille, RaisonDuRefus } from '../engine/journal';
 import type { Equipe } from '../engine/relations';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -63,7 +65,7 @@ export interface PosteEnVue { id: string; nom: PlayerText; poste: boolean; test:
 export type EffetDeScene =
   | { nature: 'menace'; penalite: number }
   | { nature: 'facteur'; facteur: string; resteALEnnemi: boolean }
-  | { nature: 'issue'; effet: EffetDeBataille; echelle: BattleOutcome['echelle']; si?: BattleCond };
+  | { nature: 'issue'; effet: EffetDeBataille; echelle: BattleOutcome['echelle']; si?: FaitDeBataille };
 
 /** La position d'une Scène qui se tient : son Point de rupture sur son `seuil`, et si elle a cédé. ADE II 29 l.52 */
 export interface PositionEnVue { pointDeRupture: number; seuil: number; rompue: boolean }
@@ -101,8 +103,8 @@ function effetsDeLaScene(def: ActivityDef, cat: Catalogue): EffetDeScene[] {
   const leve = collectionDuCatalogue('massBattleHazards', cat).find(({ fin }) => fin?.scene.id === def.id);
   return [
     ...(leve ? [{ nature: 'facteur' as const, facteur: leve.label, resteALEnnemi: !!leve.fin?.resteALEnnemi }] : []),
-    ...(def.issues ?? []).flatMap(({ battle = [], when }) =>
-      battle.map((o) => ({ nature: 'issue' as const, effet: effetDeLIssue(o, o.amount), echelle: o.echelle, ...(when ? { si: when } : {}) }))),
+    ...feuillesDeLaResolution(def.resolution).flatMap(({ effet: o, fait }) =>
+      (o.type === 'peserSurLaBataille' ? [{ nature: 'issue' as const, effet: effetDeLIssue(o, o.amount), echelle: o.echelle, ...(fait ? { si: fait } : {}) }] : [])),
   ];
 }
 

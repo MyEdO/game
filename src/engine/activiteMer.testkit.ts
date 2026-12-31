@@ -1,15 +1,17 @@
+import { resolution } from './resolution.testkit';
+import { testDeclare } from './resolutionDActivite';
 import { activityById, type ActivityDef } from './activities';
 import { ACTIVITIES } from '../data';
 import { setDataset } from '../data/overrides';
 
 /**
- * Activité de contexte 'mer' SANS résolveur, dérivée de l'entrée réelle `cartographie` d'`activities.json`
- * (résolveur retiré, id propre) : la donnée est éditable au Compendium, et le chemin réel qu'une telle
+ * Activité de contexte 'mer' sans travail de mer, dérivée de l'entrée réelle `cartographie` d'`activities.json`
+ * (son Test seul, id propre) : la donnée est éditable au Compendium, et le chemin réel qu'une telle
  * entrée emprunte est `merActiviteGenerique` (`buildSeaGenericStep`). `over` surcharge ses champs.
  */
 export const activiteMer = (over: Omit<Partial<ActivityDef>, 'flow' | 'temps'> = {}): ActivityDef => {
-  const { resolver: _resolver, ...reelle } = structuredClone(activityById('cartographie')!);
-  return { ...reelle, id: 'veille-en-mer', label: 'Veille en mer', ...over };
+  const reelle = structuredClone(activityById('cartographie')!);
+  return { ...reelle, id: 'veille-en-mer', label: 'Veille en mer', resolution: resolution(testDeclare(reelle)!), ...over };
 };
 
 /** Exécute `fn` avec `def` présente au catalogue — à la place de l'entrée de même id, sinon ajoutée —,

@@ -70,8 +70,8 @@ import {
   prisesDesComposants,
   ouvrageDArtisanat,
   activityById,
-  matchOutcomes,
 } from '../../engine/activities';
+import { flowDeLOuvrage } from '../../engine/resolutionDActivite';
 import type { ComposantEssentiel, ActivityDef, VoieDActivite } from '../../engine/activities';
 import {
   drDeLaGamme,
@@ -557,11 +557,7 @@ export const appliquerLeProduitFini: CascadeApplier = (get, set, step, _hero, sc
   const { success } = aggregateBatchRolls(rangs, 'tous');
   const createurs = [...new Set(paire.map((s) => garanti(s.actorId, s.id, 'créateur de l’artefact')))];
   const issue = issueDeTest(ECHEC_SANS_JET, { gagne: success, net: sl }, cat);
-  const etapes = matchOutcomes(def, { issue, roll: null }, cat).flatMap(({ consequence, ops }): Flow[] => [
-    ...(consequence ? [consequence] : []),
-    ...(ops?.length ? createurs.map((heroId): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', heroId, ops } })) : []),
-  ]);
-  const voulues = sansAleas ? etapes.map((e) => reecrireFlow(e, sansLesAleas)) : etapes;
-  jouerFlowEntier(runFlow(get, set, { kind: 'sequence', etapes: voulues }, def.label, { heroId: h.id, objet: { uid: ne.objet.uid, ...(ne.commande ? { commande: ne.commande } : {}) } }, issue));
+  const suites = flowDeLOuvrage(def, { issue, roll: null }, createurs, cat);
+  if (suites) jouerFlowEntier(runFlow(get, set, sansAleas ? reecrireFlow(suites, sansLesAleas) : suites, def.label, { heroId: h.id, objet: { uid: ne.objet.uid, ...(ne.commande ? { commande: ne.commande } : {}) } }, issue));
   return { applique, dejaDites: true };
 };

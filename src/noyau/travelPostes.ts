@@ -24,7 +24,6 @@ import {
   voiesSousUneTente,
   type ActivityDef,
   type TravelActivityResult,
-  type StageOutcome,
 } from '../engine/activities';
 import {
   activitesDeVoyage,
@@ -33,6 +32,7 @@ import {
   defaultTravelRole,
   fourrageDe,
   guetVeille,
+  bilanDeLActivite,
   issueDuBilan,
   meilleureActivite,
   prixDeLAbsence,
@@ -44,6 +44,7 @@ import {
   abriTrouve,
   activitesDuPoste,
 } from '../engine/postesDEtape';
+import type { StageOutcome } from '../engine/resolutionDActivite';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { stageEncounterCategory } from '../engine/travelEncounter';
@@ -459,7 +460,7 @@ function donnerLIssueIndividuelle(get: Get, set: Set, voyageurs: VoyageursDuTraj
 
 /** UN poste RÉSOLU : son issue (`appliquerIssueActivite`, source unique terre et mer) enregistrée dans le
  *  contexte d'Étape (l'agrégation `etapeBilan` la relira) avec les `betes` qui l'ont aidé, puis ce qu'elle donne à son titulaire
- *  (`donnerLIssueIndividuelle`) et les conséquences de ses bandes, hors celles que le bilan retient (`issueDuBilan`, `attendLeCamp`) ; sans effet pour qui a souffert pendant l'Étape de l'État qui ferme l'Activité
+ *  (`donnerLIssueIndividuelle`) et ce qu'il fait jouer à la compagnie, hors celles que le bilan retient (`issueDuBilan`, `attendLeCamp`) ; sans effet pour qui a souffert pendant l'Étape de l'État qui ferme l'Activité
  *  (`fermeeParLEtat`). Partagé par le pas d'affichage (`etapePoste`, sans Test) et le pas BATCH
  *  (`etapePosteEnBande`, avec Test). EDOC 053 l.50 */
 function applyPoste(
@@ -793,11 +794,11 @@ export function jouerLesIssuesDuBilan(get: Get, set: Set, voyageurs: VoyageursDu
   const retenus = Object.values(aggregateActivityOutcomes(juges, voyageursEnRoute(get(), voyageurs).map((h) => h.id)).retenus)
     .filter((r) => (issueDuBilan(r) === 'unanime' ? auCamp === undefined : dernier));
   const offertes = dernier ? [...activitesSurLaRoute(get(), voyageurs, plan, weather, cat), ...activitesDuCamp(get(), plan, weather)] : [];
-  const sansGuide = offertes.filter((def, i) => issueDuBilan(def) === 'meilleur' && offertes.indexOf(def) === i && !juges.some((r) => r.activityId === def.id));
+  const sansGuide = offertes.filter((def, i) => bilanDeLActivite(def, cat) === 'meilleur' && offertes.indexOf(def) === i && !juges.some((r) => r.activityId === def.id));
   const carte = dernier ? carteDuCamp(get(), plan, juges) : undefined;
   const joues = [
     ...[...retenus, ...(carte ? [carte] : [])].flatMap((r) => (r.consequences ?? []).map((flow) => ({ flow, id: r.activityId, porteur: porteurParId(get(), r.actorId), issue: r.issue }))),
-    ...sansGuide.flatMap((def) => { const flow = prixDeLAbsence(def); return flow ? [{ flow, id: def.id, porteur: undefined, issue: undefined }] : []; }),
+    ...sansGuide.flatMap((def) => prixDeLAbsence(def, cat).map((flow) => ({ flow, id: def.id, porteur: undefined, issue: undefined }))),
   ];
   return joues.flatMap(({ flow, id, porteur, issue }) =>
     jouerLeFlowDeLaCompagnie(get, set, porteur ?? referentDesVoyageurs(get(), voyageurs), flow, activityById(id, cat)!.label, { issue }).applique);

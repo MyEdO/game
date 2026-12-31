@@ -4,6 +4,7 @@
  * à sa fin (EDOC 052 l.41) — quel que soit le nombre de jours de marche (LDB 51 l.193-195), qui restent ceux du Livre de base avec
  * leurs péripéties (LDB 51 l.208).
  */
+import { etape, EXTENUE, resolution } from '../engine/resolution.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { describe, it, expect, beforeEach, vi, onTestFinished } from 'vitest';
@@ -711,8 +712,8 @@ describe('ce que le temps d’une Étape change à ses Activités, ses voyageurs
   const ABRI = idDeFixture('activity', 'abri-de-fixture');
   const MOITEUR = idDeFixture('temperature', 'moiteur-de-fixture');
   const abri = (champs: Partial<ActiviteDeTest> = {}): ActiviteDeTest => ({
-    id: ABRI, type: 'activities', label: 'Abri de fixture', icon: 'navigation/activite', contexts: ['voyage'], failExtenue: true, source: SOURCE,
-    test: { skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire' }, stageOutcome: 'abri', ...champs,
+    id: ABRI, type: 'activities', label: 'Abri de fixture', icon: 'navigation/activite', contexts: ['voyage'], source: SOURCE,
+    resolution: resolution({ skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire' }, [etape('abri')], [etape('abri'), [EXTENUE]]), ...champs,
   } as ActiviteDeTest);
   /** Une température qui fait tenter son Exposition à l'ouverture de l'Étape. */
   const moiteur = { id: MOITEUR, label: 'Moiteur de fixture', difficulty: 'intermediaire', exposure: 'chaleur', aLOuverture: true, source: SOURCE } as const;

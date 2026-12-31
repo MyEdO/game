@@ -243,7 +243,7 @@ describe('Échec Stupéfiant (LDB 09 l.97 : « des ennuis ») — la bande RENVO
    * Le volet des gardes de `mendier-ennuis` (`LDB 09 l.97`) porte une AMENDE et RIEN d'autre — le
    * champ `maison` de la table dit d'où vient ce choix, les deux branches de l'arbitrage étant
    * exclusives. Fait MESURÉ qui rend l'amende seule applicable : la table n'est tirée que par la
-   * bande « échec à −6 DR » (`activities.json › mendier.issues`), où aucune op `money` n'a rien
+   * branche « échec à −6 DR » (`activities.json › mendier.resolution`), où aucune op `money` n'a rien
    * crédité — confisquer les sous du jour retirerait zéro.
    *
    * MUTATION : retirer l'op `money` de la rangée 1-3 de `tables.json` — les deux bourses restent à

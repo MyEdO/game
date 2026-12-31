@@ -5,7 +5,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { capterLesEntrees, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import {
   clore,
   depecer,
@@ -215,11 +215,11 @@ describe('mener l’ouvrage à 20 DR (ADE II 21 l.94-104)', () => {
 
 describe('ce que sa donnée ajoute à une séance qui n’achève pas (DPG 33 l.49)', () => {
   const livre = livreDe(catalogueDuBanc());
-  const catalogue = catalogueDeTest({ ...livre, 'activities.json': livre['activities.json']!.map((a) => (a.id === ARTISANAT ? { ...a, issues: [{ on: 'reussite', consequence: {
+  const catalogue = catalogueDeTest({ ...livre, 'activities.json': livre['activities.json']!.map((a) => (a.id === ARTISANAT ? { ...a, resolution: { ...a.resolution, reussite: {
     kind: 'choix', invite: 'Tout donner ?', options: [
       { id: 'oui', label: 'Oui', flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] } } }, { id: 'non', label: 'Non' },
     ],
-  } }] } : a)) });
+  } } } : a)) as LivreDeTest['activities.json'] });
   /** Une séance de `A` aux dés `des`, à `manque` DR de la cible s'il est donné ; rend les questions posées, l'ouvrage et l'état de `A`. */
   const jouee = (cle: 'oui' | 'non', des: readonly number[] = [11, 11], manque?: number) => {
     const banc = ouvrirLeBanc({ graine: 738, desFixes: false, catalogue, etat: { party: [createur('A', MOYEN)], screen: 'interlude' } });

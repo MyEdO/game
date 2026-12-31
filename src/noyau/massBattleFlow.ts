@@ -83,15 +83,18 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import type { Applique } from '../engine/faits';
 import {
   hydrateTR,
+  ECHEC_SANS_JET,
   isAstoundingSuccess,
   estJete,
 } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
+import { issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
 import {
-  activityById, activitiesFor, activityModLines, testCombine, testsDeLActivite, voiesDeclarees, matchBattleOutcomes, battleOutcomeAmount, campDeLIssue,
-  type ActivityDef, type BattleResolution, type BattleOutcome,
-  type BattleMeasure, type BattleTestModPool,
+  activityById, activitiesFor, activityModLines, testCombine, testsDeLActivite, voiesDeclarees, faitsDeLaScene, battleOutcomeAmount, campDeLIssue,
+  type ActivityDef, type BattleResolution,
+  type BattleMeasure,
 } from '../engine/activities';
+import { issueDActivite, type BattleOutcome, type BattleTestModPool } from '../engine/resolutionDActivite';
 import { depenserDesActivites } from './opsDIntermede';
 import {
   estUneSceneDeCombat, gapDifficulty, mightReduction, rallyHealAmount, battleOutcome, isDestroyed,
@@ -737,6 +740,9 @@ function applyBattleOutcome(mb: MassBattleState, o: BattleOutcome, amount: numbe
   }
 }
 
+/** L'issue d'une Scène que dit son verdict, combat ou tenue, à `sl` DR. ADE II 29 l.30, l.54 */
+const issueSansJet = (gagne: boolean, sl: number, cat: Catalogue): IssueDeTest => issueDeTest(ECHEC_SANS_JET, { gagne, net: sl }, cat);
+
 /** ADE II 29 l.99, l.108 */
 function testResolution(issue: BattleResolution['issue'], roll: number, def: Pick<ActivityDef, 'generalDownOn'>, cat: Catalogue): BattleResolution {
   const generalDown = def.generalDownOn === 'stupefying'
@@ -745,42 +751,43 @@ function testResolution(issue: BattleResolution['issue'], roll: number, def: Pic
   return { issue, roll, hits: 0, kills: 0, generalDown, intervention: false, combat: false };
 }
 
-/** Applique les bandes d'issue de bataille d'une résolution (deltas `battle` + enchaînements `chains`),
- *  met à jour situation/menaces/agissants pour une Scène. */
-function applyBattleBands(
+/** Ce que l'issue `res` de l'Activité `def` pèse sur la bataille `mb` : chaque effet non nul, à son échelle, et les Scènes qu'elle impose (`scenes`). */
+function peserLIssue(mb: MassBattleState, def: ActivityDef, res: BattleResolution, idNeuf: FabriqueDId, cat: Catalogue) {
+  const { bataille, scenes } = issueDActivite(def, { issue: res.issue, roll: res.roll, faits: faitsDeLaScene(res) }, cat);
+  let next = mb;
+  const effets: EffetDeBataille[] = [];
+  const lignes: EntreeDuJournal[] = [];
+  for (const o of bataille) {
+    const amount = battleOutcomeAmount(o, res);
+    if (amount === 0) continue;
+    const r = applyBattleOutcome(next, o, amount, idNeuf, cat);
+    next = r.mb;
+    effets.push(r.effet);
+    lignes.push(...r.lignes);
+  }
+  return { mb: next, effets, lignes, scenes: uniq(scenes) };
+}
+
+/** Applique l'issue `res` de l'Activité `def` à la bataille (`peserLIssue`), met à jour situation/menaces/agissants pour une Scène. */
+function appliquerLIssue(
   mb: MassBattleState, def: ActivityDef, res: BattleResolution, heroes: string[], isScene: boolean, idNeuf: FabriqueDId, cat: Catalogue,
 ): { mb: MassBattleState; lines: EntreeDuJournal[] } {
-  let next = mb;
-  const bands = matchBattleOutcomes(def, res, cat);
-  const chains: string[] = [];
-  const effets: EffetDeBataille[] = [];
-  const lignesDesEffets: EntreeDuJournal[] = [];
-  for (const b of bands) {
-    for (const o of (b.battle ?? [])) {
-      const amount = battleOutcomeAmount(o, res);
-      if (amount === 0) continue;
-      const r = applyBattleOutcome(next, o, amount, idNeuf, cat);
-      next = r.mb;
-      effets.push(r.effet);
-      lignesDesEffets.push(...r.lignes);
-    }
-    chains.push(...(b.chains ?? []));
-  }
+  const { mb: pesee, effets, lignes: lignesDesEffets, scenes: chains } = peserLIssue(mb, def, res, idNeuf, cat);
   const ref = { category: 'activities', id: def.id } as const;
   const lines: EntreeDuJournal[] = [entreeDeCompte({
     flux: 'batailleDeMasse', quoi: 'resolution', ...(isScene ? { scene: ref } : { activite: ref }),
     ...(effets.length ? { effets: [effets[0], ...effets.slice(1)] as const } : { effets: [] as const, reussie: res.issue.reussi }),
-    enchaine: uniq(chains).map((id) => ({ category: 'activities', id })),
+    enchaine: chains.map((id) => ({ category: 'activities', id })),
   }), ...lignesDesEffets];
-  next = {
-    ...next,
+  const next: MassBattleState = {
+    ...pesee,
     ...(res.generalDown ? { generalAbattu: true } : {}),
     ...(isScene ? {
-      resolvedScenes: uniq([...next.resolvedScenes, def.id]),
-      actedHeroes: uniq([...next.actedHeroes, ...heroes]),
-      imposed: uniq([...next.imposed, ...chains]),
+      resolvedScenes: uniq([...pesee.resolvedScenes, def.id]),
+      actedHeroes: uniq([...pesee.actedHeroes, ...heroes]),
+      imposed: uniq([...pesee.imposed, ...chains]),
       // ADE II 29 l.110-112
-      activeThreats: def.sceneKind === 'threat' && res.issue.reussi ? next.activeThreats.filter((id) => id !== def.id) : next.activeThreats,
+      activeThreats: def.sceneKind === 'threat' && res.issue.reussi ? pesee.activeThreats.filter((id) => id !== def.id) : pesee.activeThreats,
     } : {}),
   };
   return { mb: next, lines };
@@ -798,19 +805,8 @@ function applyHoldResolution(
   let next: MassBattleState = { ...mb, sceneState: { ...mb.sceneState, [scene.id]: r.next } };
   if (r.held) {
     // ADE II 29 l.54
-    const tenue = testResolution({ reussi: true, sl: jet.sl }, jet.roll, scene, cat);
-    const effets: EffetDeBataille[] = [];
-    const lignesDesEffets: EntreeDuJournal[] = [];
-    for (const b of matchBattleOutcomes(scene, tenue, cat)) {
-      for (const o of (b.battle ?? [])) {
-        const amount = battleOutcomeAmount(o, tenue);
-        if (amount === 0) continue;
-        const ap = applyBattleOutcome(next, o, amount, idNeuf, cat);
-        next = ap.mb;
-        effets.push(ap.effet);
-        lignesDesEffets.push(...ap.lignes);
-      }
-    }
+    const { mb: pesee, effets, lignes: lignesDesEffets } = peserLIssue(next, scene, testResolution(issueSansJet(true, jet.sl, cat), jet.roll, scene, cat), idNeuf, cat);
+    next = pesee;
     lines.push(entreeDeCompte(r.next.broken
       ? { flux: 'batailleDeMasse', quoi: 'tenue', scene: ref, effets }
       : { flux: 'batailleDeMasse', quoi: 'tenue', scene: ref, effets, bonus: r.nextEnemyBonus }), ...lignesDesEffets);
@@ -836,7 +832,7 @@ function appliquerLaPreparation(get: Get, set: Set, step: CascadeStep & { result
   const mb = garanti(get().massBattle, step.id, 'bataille de la préparation');
   const def = garanti(battleActivityById(garanti(step.meta?.activite, step.id, 'Activité'), cat), step.meta?.activite, 'Activité de préparation');
   const issue = issueDeLEtape(step, step.result, cat); // ADE II 28 l.19, l.46
-  const applied = applyBattleBands(mb, def, testResolution(issue, step.result.roll, def, cat), [], false, get().forgerUnId, cat);
+  const applied = appliquerLIssue(mb, def, testResolution(issue, step.result.roll, def, cat), [], false, get().forgerUnId, cat);
   const next = issue.reussi && def.grantsFlag ? { ...applied.mb, [def.grantsFlag]: true } as MassBattleState : applied.mb;
   set({ massBattle: { ...next, activitiesDone: uniq([...next.activitiesDone, def.id]) } });
   const meneur = garanti(step.meta?.heroId, step.id, 'héros de l’étape');
@@ -873,7 +869,7 @@ function appliquerLaScene(get: Get, set: Set, step: CascadeStep & { result: Casc
   const cat = get().catalogue;
   const scene = garanti(battleSceneById(garanti(step.meta?.activite, step.id, 'Activité'), cat), step.meta?.activite, 'Scène de bataille');
   const issue = issueDeLEtape(step, step.result, cat);
-  const applied = applyBattleBands(garanti(get().massBattle, step.id, 'bataille de la Scène'), scene, testResolution(issue, step.result.roll, scene, cat), participantsDuJet(step), true, get().forgerUnId, cat);
+  const applied = appliquerLIssue(garanti(get().massBattle, step.id, 'bataille de la Scène'), scene, testResolution(issue, step.result.roll, scene, cat), participantsDuJet(step), true, get().forgerUnId, cat);
   const fin = issue.reussi ? mettreFinALAlea(applied.mb, scene, cat) : { mb: applied.mb, lines: [] };
   set({ massBattle: fin.mb });
   traverserLeChamp(get, set, participantsDuJet(step));
@@ -967,9 +963,9 @@ export function massBattleResumeCombat(get: Get, set: Set, kills: number, outcom
   if (scene) {
     const res: BattleResolution = outcome === 'victoire'
       // ADE II 29 l.116
-      ? { issue: { reussi: true, sl: 0 }, roll: null, hits: cs.hits, kills, generalDown: scene.contre === 'chef', intervention: cs.hitters.length > 1, combat: true }
-      : { issue: { reussi: false, sl: 0 }, roll: null, hits: cs.hits, kills: 0, generalDown: false, intervention: cs.hitters.length > 1, combat: true };
-    const applied = applyBattleBands(next, scene, res, cs.hitters, true, get().forgerUnId, cat);
+      ? { issue: issueSansJet(true, 0, cat), roll: null, hits: cs.hits, kills, generalDown: scene.contre === 'chef', intervention: cs.hitters.length > 1, combat: true }
+      : { issue: issueSansJet(false, 0, cat), roll: null, hits: cs.hits, kills: 0, generalDown: false, intervention: cs.hitters.length > 1, combat: true };
+    const applied = appliquerLIssue(next, scene, res, cs.hitters, true, get().forgerUnId, cat);
     next = applied.mb;
     lines.push(entreeDeJalon({
       flux: 'sceneDeBataille', moment: 'cloture', scene: { category: 'activities', id: scene.id },

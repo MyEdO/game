@@ -1,5 +1,6 @@
 /** Les défenses et les poursuivants de la compagnie, sur le site et après le retour. Lustria 84 l.44-51, Lustria 85 l.27-51. */
 import { describe, expect, it } from 'vitest';
+import { doffice } from '../engine/resolution.testkit';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -67,7 +68,7 @@ it('franchit la garde, règle la poursuite locale, puis doit protéger la coloni
 
 describe('un butin dont le nombre se tire', () => {
   poserLeDataset('activities', (livre) => livre.map((d) => (FOUILLES.sansTest === (d.id as string)
-    ? { ...d, reussite: [{ op: 'giveTrapping', objet: { id: OBJETS.or }, count: { dice: { n: 1, sides: 2 } } }] } as typeof d : d)));
+    ? { ...d, resolution: doffice([{ op: 'giveTrapping', objet: { id: OBJETS.or }, count: { dice: { n: 1, sides: 2 } } }]) } as typeof d : d)));
 
   it('attend son dé, puis clôt la fouille, dit sa conséquence une fois et éveille la poursuite du groupe', () => {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });

@@ -1,5 +1,5 @@
 import { ARG_TEMPLATE } from '../../../../engine/indiceDeLInstance';
-import { nommerChamps, metaDesChamps, variante } from '../meta';
+import { nommerChamps, nommerNoeud, metaDesChamps, variante } from '../meta';
 import type { MetaDesChamps } from '../meta';
 import { z } from 'zod';
 import { estObjet } from '../../../../lib/objet.mjs';
@@ -463,6 +463,12 @@ export const testAuChoixSchema = nommerChamps(z.strictObject({ ...sujetDuJetSche
   ...metaDesChamps(sujetDuJetSchema, { exigees: true }), difficulty: { label: 'difficulté' }, ou: { label: 'ou un Test de' },
 });
 export type TestAuChoix = z.output<typeof testAuChoixSchema>;
+
+/** Le Test au choix que le même jet confronte aussi à `combine`, à toute voie. ADE II 28 l.19 ; LDB 12 l.202-206 */
+export const testCombinableSchema = nommerNoeud(nommerChamps(testAuChoixSchema.safeExtend({ combine: voieAuChoixSchema.optional() }), {
+  ...metaDesChamps(testAuChoixSchema, { exigees: true }),
+  combine: { label: 'Test combiné', hint: 'Le second Test que le même jet confronte ; réussi seulement si les deux cibles sont atteintes' },
+}), { label: 'Au choix de ses voies' });
 
 /** Une voie d'un Test « de X ou de Y », jouée à la décision du Test : un sujet, à sa Difficulté propre ou, sans elle, à celle
  *  du Test, ou (`duTrajet`) une Compétence nue que le Test déplie en une voie par spécialisation de la lignée du trajet

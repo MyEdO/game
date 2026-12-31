@@ -3,6 +3,7 @@
  * LDB 18 l.324-336 ; EDOC 050 l.9, EDOC 052 l.9-41, EDOC 053 l.5, l.37 ; CRB 100 l.46 ; MyEdO/game#5602
  */
 import { beforeEach, describe, expect, it } from 'vitest';
+import { resolution } from '../engine/resolution.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { composer } from '../data/schemas/catalogue/catalogue';
@@ -46,7 +47,7 @@ beforeEach(() => {
     ],
     'activities.json': [{
       id: CROQUER, type: 'activities', label: 'Croquer la route', icon: 'navigation/activite', contexts: ['voyage'], profils: [ORIENTATION_A_LA_CARTE], source,
-      test: { skill: { id: 'perception' }, difficulty: 'intermediaire' },
+      resolution: resolution({ skill: { id: 'perception' }, difficulty: 'intermediaire' }),
       when: { kind: 'all', of: [{ kind: 'hasItem', objet: { id: PLUME } }, { kind: 'hasItem', objet: { id: ENCRE } }] },
       refus: { texte: 'Il faut de quoi écrire.' },
     } as never],

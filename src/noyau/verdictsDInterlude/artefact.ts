@@ -217,7 +217,7 @@ export function ciblesDActivite(s: EtatDInterlude, h: Combatant, def: ActivityDe
 export function refusDeCibleDActivite(s: EtatDInterlude, h: Combatant, def: ActivityDef, opts: CiblesChoisies, choisie: boolean): RaisonDuRefus | null {
   const cibles = ciblesDActivite(s, h, def);
   const ecoule = opQuiEcoule(def);
-  if (opsDeReussite(def)?.some((o) => o.op === 'activiteOfferte' && o.auFamilier)) {
+  if (opsDeReussite(def).some((o) => o.op === 'activiteOfferte' && o.auFamilier)) {
     return refusDeCible(animauxDuHeros(s, h, { auFamilier: true }).map((p) => p.uid), opts.animalUid, { motif: 'aucunFamilierAAmeliorer', qui: nomDe(h) }, { motif: 'choixAFaire', choix: 'familier' }, choisie);
   }
   return refusDeCibleDesEffets(s, h, def, cibles, opts, choisie)

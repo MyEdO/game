@@ -733,6 +733,7 @@ export const CONCEPTS: readonly Concept[] = [
       { sig: 'characteristic,difficulty+…', statut: 'cible', pose: 'test-de-reperage', note: 'idem' },
       { sig: 'difficulty,skill+…', statut: 'cible', pose: 'test-au-choix', note: 'Test et ses autres voies (`testAuChoixSchema`)' },
       { sig: 'characteristic,difficulty+…', statut: 'cible', pose: 'test-au-choix', note: 'idem' },
+      { sig: 'difficulty,skill+…', statut: 'cible', pose: 'test-combinable', note: 'le même, et le Test que son jet confronte aussi (`testCombinableSchema`)' },
       { sig: 'skill+…', statut: 'cible', pose: 'sujet-au-choix', note: 'le même, sa Difficulté fixée par son porteur (`sujetAuChoixSchema`)' },
       { sig: 'characteristic+…', statut: 'cible', pose: 'sujet-au-choix', note: 'idem' },
     ],
@@ -894,6 +895,7 @@ export const CONCEPT_DE_LA_POSE: Readonly<Record<IdConceptPose, string>> = {
   'test-etendu': 'test',
   'test-de-reperage': 'test',
   'test-au-choix': 'test',
+  'test-combinable': 'test',
   'sujet-au-choix': 'test',
   'test-fixe-d-equipage': 'test',
 };

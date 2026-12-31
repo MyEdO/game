@@ -47,6 +47,7 @@ import type { effectTargetingSchema, effectTriggerSchema } from '../data/schemas
 import { metalOuGemmeSchema, type MatiereDObjet } from '../data/schemas/grammaire/valeurs/armure';
 import type { natureSchema } from '../data/schemas/grammaire/valeurs/enums';
 import type { PeriodeDHorloge } from '../data/schemas/grammaire/valeurs/durees';
+import type { FaitDeBataille } from '../data/schemas/grammaire/valeurs/enums';
 import type { Offre } from '../data/schemas/grammaire/offre';
 import type { acteReconnuSchema } from '../data/schemas/grammaire/motivation';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -62,7 +63,7 @@ import {
   rangDuMois,
   isNight,
 } from './clock';
-import type { StageOutcome } from './activities';
+import type { StageOutcome } from './resolutionDActivite';
 import type { Cuvee } from './brassage';
 import type { Status } from './money';
 import {
@@ -484,6 +485,9 @@ export interface ConditionCtx {
   /** L'issue du Test dont ce Flow est la branche, ou la marge du contexte (jet d'incantation, opposition de manœuvre) : son
    *  DR est lu par `slThreshold`, sa Maladresse par la Condition `maladresse`. LDB 12 l.127 */
   issue?: IssueDeTest;
+  /** Le jet que lit la résolution d'une Activité : son d100, `null` sans dé, et les faits de sa Scène de bataille — lus par les
+   *  Conditions `deDuTest` et `faitDeBataille`. */
+  jetDActivite?: { roll: number | null; faits: readonly FaitDeBataille[] };
   /** Le lancer dont le Flow se joue est-il une Incantation Critique : lu par `incantationCritique`. LDB 46 l.26-32 */
   incantationCritique?: boolean;
   /** Combien de cibles le lancer a atteintes : lu par `touches`. ADE3 64 l.21 */
@@ -847,6 +851,9 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     }
     case 'maladresse': return ctx.issue?.maladresse === true;
     case 'double': return ctx.issue?.double === true;
+    case 'issueReussie': return ctx.issue?.reussi === true;
+    case 'deDuTest': return ctx.jetDActivite?.roll === cond.value;
+    case 'faitDeBataille': return !!ctx.jetDActivite?.faits.includes(cond.fait);
     case 'incantationCritique': return ctx.incantationCritique === true;
     case 'touches': return applyCompareOp(ctx.touches ?? 0, cond.op, cond.value);
     case 'location': return ctx.location != null && ctx.location === cond.is;
@@ -1854,7 +1861,7 @@ export const attendUnArgument = (op: GameOp): boolean =>
         : op.op === 'grantTalent' && op.talent.choix === true);
 
 /** Les Conditions que le nœud `n` juge lui-même : celle d'un `si`, celle de chaque option sans source, celle d'une répartition. */
-const conditionsDuNoeud = <E>(n: Flow<E>): Condition[] =>
+export const conditionsDuNoeud = <E, T, C>(n: ArbreDeFlow<E, T, C>): Condition[] =>
   n.kind === 'si' ? [n.condition] : n.kind === 'choix' ? n.options.flatMap((o) => (o.parmi ? [] : o.when ?? [])) : n.kind === 'repartition' && n.parmi ? [n.parmi] : [];
 
 /** Une Condition du nœud `n` attend-elle l'argument d'une option (`attendSonArgument`) ? */

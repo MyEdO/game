@@ -20,7 +20,6 @@ import { IDS_PAR_ESPACE } from '../../_ids.generated';
 import { LIBELLES_DES_ICONES } from '../icons';
 import { LIBELLES_DES_COUCHES } from '../paysages';
 import { traitCapabilitiesSchema } from '../defs/creatures/traits';
-import { activityResolverSchema } from './issuesDActivite';
 import { capaciteDObjetSchema } from './valeurs/armes';
 import { GATES_D_ACTION, MODES_DE_CIBLAGE, PORTEES_D_INTENTION, RUNS_D_ACTION, SELECTEURS_D_ACTION } from '../defs/combat/actions';
 
@@ -28,9 +27,9 @@ import { GATES_D_ACTION, MODES_DE_CIBLAGE, PORTEES_D_INTENTION, RUNS_D_ACTION, S
  *  vocabulaire qu'il ÉNUMÈRE des entités plutôt qu'un univers de mots. */
 const IDS_CONNUS: ReadonlySet<string> = new Set(Object.values(IDS_PAR_ESPACE).flat());
 
-/** Les IDs des registres d’actions (#4056) et des résolveurs d’Activité gardent l’ordre de leurs options dans le schéma. */
+/** Les IDs des registres d’actions (#4056) gardent l’ordre de leurs options dans le schéma. */
 const VOCABULAIRES_DES_REGISTRES: ReadonlySet<string> = new Set(
-  [GATES_D_ACTION, SELECTEURS_D_ACTION, RUNS_D_ACTION, PORTEES_D_INTENTION, MODES_DE_CIBLAGE, activityResolverSchema.options].map((ids) => ids.join('|')),
+  [GATES_D_ACTION, SELECTEURS_D_ACTION, RUNS_D_ACTION, PORTEES_D_INTENTION, MODES_DE_CIBLAGE].map((ids) => ids.join('|')),
 );
 
 /**
@@ -567,7 +566,6 @@ const NOMMES = [
   // `issueDuTestSchema` : l'issue d'un Test : Commerce d'opportunité (MDG 80 l.11-23), op `issueDeSeance` (HEPG 17 l.21).
   'reussite|echec',
   'reussite|echec|echecCritique|etendu|palier|regle',
-  'reussite|critique|echec|maladresse',
   // L'écran qu'ouvre l'effet `ouvrirLEtablissement` (`defs-scenes/effets.ts`). MyEdO/game#5476
   'repos|rumeurs|boutique|marche|port',
   // `modeDeToucheSchema` (#6163) : le mode de touche qu'une action ou un Talent arme. LDB 62 l.270-272 ; CRB 021 l.63 ; CRB 021 l.191, l.195 ; LDB 10 l.1008

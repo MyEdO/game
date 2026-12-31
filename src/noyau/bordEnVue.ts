@@ -5,6 +5,7 @@ import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { ActivityDef } from '../engine/activities';
+import { testDeclare, travailDeMer } from '../engine/resolutionDActivite';
 import { estUnAeronef } from '../engine/airNavigation';
 import { catalogueDu } from '../engine/catalogueDu';
 import { commerceDOpportunite } from '../engine/seaVoyage';
@@ -40,9 +41,10 @@ const testsDeLaJournee = (infestation: { crewTestType: string } | undefined, coq
 /** Ce que demande et rapporte une Activité : son Test, ou, celle dont le total des DR fixe un pourcentage de la mise, ce
  *  total et ses paliers. MDG 80 l.11-29 */
 const testDeLActivite = (def: ActivityDef, cat: Catalogue) => {
-  const opportunite = def.resolver === 'opportunityTrade' ? commerceDOpportunite(cat) : undefined;
+  const test = testDeclare(def);
+  const opportunite = travailDeMer(def)?.type === 'commerceDOpportunite' ? commerceDOpportunite(cat) : undefined;
   return {
-    test: def.test?.skill && { competence: refLabel('skills', def.test.skill, undefined, cat), difficulte: def.test.difficulty },
+    test: test?.skill && { competence: refLabel('skills', test.skill, undefined, cat), difficulte: test.difficulty },
     etendu: opportunite && {
       drCible: opportunite.drCible, tentatives: opportunite.tentativesMax,
       paliers: [...opportunite.issues].sort((a, b) => b.pct - a.pct).map((o) => ({ reussite: o.on === 'reussite', ecart: o.drSupplementaireMin ?? o.manquantMin ?? null, pct: o.pct })),

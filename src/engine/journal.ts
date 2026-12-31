@@ -54,7 +54,8 @@ import type { Sexe } from '../data/schemas/grammaire/valeurs/apparence';
 import type { IssueDeLaBataille } from './massBattle';
 import type { PosteDuLieu } from './effectifs';
 import type { MotifDuVote } from './gouvernement';
-import type { BattleOutcome, BattleOutcomeTarget, BattleTestModPool, PrerequisDeBataille } from './activities';
+import type { PrerequisDeBataille } from './activities';
+import type { BattleOutcome, BattleOutcomeTarget, BattleTestModPool } from './resolutionDActivite';
 import type { Equipe } from './relations';
 import type { CampDeTaverne, TavernGameResult, TavernRoundOutcome } from './tavernGame';
 import type { WindDirection } from './navigationAuVent';
@@ -1398,7 +1399,7 @@ export const entreeDuJetCache = (nom: PlayerText, test: TestDesigne): EntreeDuJo
 export const entreeDeJalon = (jalon: JalonDeFlux): EntreeDuJournal => ({ sorte: 'jalon', jalon });
 
 /** L'effet chiffré qu'une issue de bataille a appliqué, son camp résolu. ADE II 28 l.9-54, ADE II 29 l.3-116 */
-export type EffetDeBataille = Omit<BattleOutcome, 'echelle' | 'side'> & (
+export type EffetDeBataille = Omit<BattleOutcome, 'type' | 'echelle' | 'side'> & (
   | { target: Extract<BattleOutcomeTarget, 'might' | 'startMight'>; side: Equipe }
   | { target: BattleTestModPool }
 );

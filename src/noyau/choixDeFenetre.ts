@@ -129,6 +129,7 @@ import { benedictionsABatir, divinitesABatir, etablissementsAViser, viseUnEtabli
 import { sortesABatir, contactsAEtablir, coutDuContact, identitesAEmprunter, coutDeLIdentite } from './verdictsDInterlude/contacts';
 import { bornesDuMontant, prixDeLActivite } from './verdictsDInterlude/prix';
 import { developpeLEntreprise, niveauAFinancer } from './verdictsDInterlude/entreprises';
+import { travailDeMer } from '../engine/resolutionDActivite';
 import { opsDeReussite, viseUnStatut, etablitUneIdentite } from './verdictsDInterlude/cibles';
 import {
   activitesDuNavireEnResolution, plafondDeMiseDOpportunite, plafondDePlanque, seaActivitiesCatalog, seaActivityBlocked, seaActivityRefus,
@@ -269,6 +270,12 @@ const choixDuHeros = (s: Jeu, pid: IdDeHeros | undefined) => (pid === undefined 
 const activiteChoisie = (s: Jeu, pid: IdDeHeros, cat: Catalogue) => {
   const id = choixDuHeros(s, pid)?.activityId;
   return id === undefined ? undefined : activityById(id, cat);
+};
+
+/** Le travail de mer de l'Activité que `pid` a choisie. MDG 80 */
+const travailChoisi = (s: Jeu, pid: IdDeHeros, cat: Catalogue) => {
+  const def = activiteChoisie(s, pid, cat);
+  return def && travailDeMer(def)?.type;
 };
 
 /** L'article `id` du stock du marchand, nommé par son catalogue. */
@@ -726,10 +733,10 @@ export const OUVERTS_DU_CHOIX = {
       if (!s.pendingSeaActivities || activitesDuNavireEnResolution(s.pendingSeaActivities) || (pid !== undefined && !hero)) return [];
       return [ouverte(null, t('valeur.activite.repos')), ...seaActivitiesCatalog(s.pendingSeaActivities.escale, cat).map((def) => ouverte(def.id, def.label, seaActivityBlocked(s, def) ?? (hero && seaActivityRefus(s, hero, def)) ?? null))];
     }, (s, pid) => choixDuHeros(s, pid)?.activityId ?? null),
-    investir: quantite('activitesEnMer', 'investir', (s, pid, cat) => (herosDeLaSemaine(s, pid) && activiteChoisie(s, pid, cat)?.resolver === 'opportunityTrade' ? { min: 0, max: plafondDeMiseDOpportunite(s, pid) } : null), (s, pid) => choixDuHeros(s, pid)?.investGold ?? 0),
+    investir: quantite('activitesEnMer', 'investir', (s, pid, cat) => (herosDeLaSemaine(s, pid) && travailChoisi(s, pid, cat) === 'commerceDOpportunite' ? { min: 0, max: plafondDeMiseDOpportunite(s, pid) } : null), (s, pid) => choixDuHeros(s, pid)?.investGold ?? 0),
     cacher: quantite('activitesEnMer', 'cacher', (s, pid, cat) => {
       const hero = herosDeLaSemaine(s, pid);
-      return hero && activiteChoisie(s, pid, cat)?.resolver === 'seaChart' ? { min: 0, max: plafondDePlanque(s, hero) } : null;
+      return hero && travailChoisi(s, pid, cat) === 'cartographierLaMer' ? { min: 0, max: plafondDePlanque(s, hero) } : null;
     }, (s, pid) => choixDuHeros(s, pid)?.stashGold ?? 0),
   },
   // LDB 59 l.43-60
@@ -927,7 +934,7 @@ export const OUVERTS_DU_CHOIX = {
     animal: (s, pid, cat) => {
       const lu = composee(s, pid, duCatalogue, cat);
       const rituel = lu && rituelCompose(lu.def, lu.c, cat);
-      const auFamilier = lu && opsDeReussite(lu.def)?.some((o) => o.op === 'activiteOfferte' && o.auFamilier);
+      const auFamilier = lu && opsDeReussite(lu.def).some((o) => o.op === 'activiteOfferte' && o.auFamilier);
       const lue = reglage('interlude', 'animal', valeursDeLaCible('animal', {
         lue: duCatalogue, valeur: (bete: Possession) => bete.uid, libelle: possessionLabel,
         liste: (h, def) => {

@@ -32,7 +32,7 @@ describe('lecture — un id par entrée de la table', () => {
       'monnaie', 'monnaie-partielle', 'offre-d-auberge', 'ouverture', 'palette-d-objet', 'palier-de-billet', 'plage', 'plage-ouverte', 'prix-saisonnier',
       'profil-de-propulsion', 'prose-nommee', 'provenance-de-valeur', 'provenances-de-route', 'quantite',
       'reference', 'reference-a-specialisation', 'reference-chiffree', 'reference-typee', 'source', 'source-secondaire', 'special-de-jeu', 'sujet-au-choix', 'test',
-      'test-au-choix', 'test-de-reperage', 'test-etendu', 'test-fixe-d-equipage',
+      'test-au-choix', 'test-combinable', 'test-de-reperage', 'test-etendu', 'test-fixe-d-equipage',
       'tirage-parmi', 'tirage-sur-table', 'trait-pose', 'valeur-d-identite',
     ]);
   });

@@ -35,6 +35,7 @@ import { libelleDeValeur } from '../../../data/schemas/grammaire/meta';
 import { deDeTirageDe, rangeesDe } from '../../../data/schemas/rangees';
 import * as accidents from '../../../data/schemas/defs/voyage/driving-mishap';
 import { file as fichierNavigationFluviale } from '../../../data/schemas/defs/voyage/river-navigation';
+import { testDeclare, travailDeMer } from '../../../engine/resolutionDActivite';
 import type { RiverWindEffect } from '../../../engine/riverNavigation';
 import { type Difficulty, libelleDeDifficulte, montantAffiche } from '../../../engine/types';
 import { formatDice } from '../../../engine/dice';
@@ -486,7 +487,7 @@ export const CATEGORIES_VOYAGE = {
       const c = cat[fichierCommerceMaritime];
       if (!c) return [];
       const { achat, vente, surcharge, opportunite } = c;
-      const test = collectionDuCatalogue('activities', cat).find((a) => a.resolver === 'opportunityTrade')?.test;
+      const test = collectionDuCatalogue('activities', cat).flatMap((a) => (travailDeMer(a)?.type === 'commerceDOpportunite' ? testDeclare(a) ?? [] : []))[0];
       return [{
         id: c.id, label: c.label, source: src(c.source, cat),
         sections: () => sections(
