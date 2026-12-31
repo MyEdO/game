@@ -33,7 +33,7 @@ export const surchargeDe = (h: Combatant, cat: Catalogue): number => Math.max(0,
 
 /** Ce que `h` a dans son sac et qui peut le quitter : ni ce qu'il porte, tient ou garde dans une panoplie, ni son argent, ses munitions,
  *  un contenant plein et ce qu'il contient, ni ce que son plan attend (`possessionsDuPlan`), ni ce qu'on ne lui prend pas. */
-function amovibles(s: EnJeu, h: Combatant): ItemInstance[] {
+export function amovibles(s: EnJeu, h: Combatant): ItemInstance[] {
   const cat = catalogueDu(s), items = h.items ?? [];
   const duPlan = possessionsDuPlan(h, cat);
   const enPanoplie = new Set((h.loadouts ?? []).flatMap((lo) => [lo.main, lo.secondaire]));

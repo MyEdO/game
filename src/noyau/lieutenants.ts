@@ -133,12 +133,18 @@ export function receveursDuButin(s: EtatDesRangs, membres: readonly Combatant[],
 export const receveurDuLot = (s: EtatDesRangs, membres: readonly Combatant[], lot: LotAPrendre): Combatant | undefined =>
   membres.find((h) => !refusDEquiperLHomme(s, h, lot)) ?? membres[0];
 
-/** Ce qui empêche de prendre le lot `lot` à `h`, ou de le faire travailler à ses frais : ce que porte un homme de main (`estHommeDeMain`)
- *  est à lui, hors des prises à revendre (`valeurDeRevente`), des objets à grief, des Rations et des Bandages, et d'un geste du pilote (`piloteIAAgit`) ; `null` : rien. PUR.
- *  MyEdO/game#7875 */
-export function refusDePrendreALHomme(s: EtatDesRangs & Partial<Pick<Jeu, 'campaignNarratif'>>, h: Combatant, lot: readonly ItemInstance[]): RaisonDuRefus | null {
-  const aLui = lot.find((i) => !i.grief && !isRation(i) && i.trappingId !== BANDAGES && !ficheDObjetPorte(i, objetDuNarratif(s.campaignNarratif ?? null, catalogueDu(s)))?.valeurDeRevente);
-  return aLui && !piloteIAAgit(h.id) && estHommeDeMain(s, h) ? { motif: 'bienDeLHomme', qui: nomDe(h), objet: dataLabel(aLui.label) } : null;
+type EtatDesBiens = EtatDesRangs & Partial<Pick<Jeu, 'campaignNarratif'>>;
+
+/** L'objet `i` est-il le bien de `h` : ce que porte un homme de main (`estHommeDeMain`), hors des prises à revendre (`valeurDeRevente`), des objets à
+ *  grief, des Rations et des Bandages. PUR. CRB 101 l.17 ; MyEdO/game#7875 */
+export const estLeBienDeLHomme = (s: EtatDesBiens, h: Combatant, i: ItemInstance): boolean =>
+  !i.grief && !isRation(i) && i.trappingId !== BANDAGES && !ficheDObjetPorte(i, objetDuNarratif(s.campaignNarratif ?? null, catalogueDu(s)))?.valeurDeRevente && estHommeDeMain(s, h);
+
+/** Ce qui empêche de prendre le lot `lot` à `h`, ou de le faire travailler à ses frais : un bien de l'homme (`estLeBienDeLHomme`), hors d'un geste du
+ *  pilote (`piloteIAAgit`) ; `null` : rien. PUR. MyEdO/game#7875 */
+export function refusDePrendreALHomme(s: EtatDesBiens, h: Combatant, lot: readonly ItemInstance[]): RaisonDuRefus | null {
+  const aLui = piloteIAAgit(h.id) ? undefined : lot.find((i) => estLeBienDeLHomme(s, h, i));
+  return aLui ? { motif: 'bienDeLHomme', qui: nomDe(h), objet: dataLabel(aLui.label) } : null;
 }
 
 /** Les règles des lieutenants d'un jeu (`reglageDesLieutenantsSchema`). */

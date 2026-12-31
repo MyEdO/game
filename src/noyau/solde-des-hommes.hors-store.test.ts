@@ -408,6 +408,21 @@ describe('un membre à gages s’équipe seul', () => {
     expect([armures(240 * 20), armures(240 * 2)]).toEqual([[true, true], [true, false]]);
   });
 
+  it('un homme de main vend à son profit l’arme de trop qui l’encombre ; celle que son plan attend plus tard, la légère et la corde restent ; un lieutenant ne vend rien', () => {
+    const attendue = catalogueAvec({ ...ETAL, 'plans-de-carriere.json': DECLARES['plans-de-carriere.json'].map((p) => ({ ...p, equipement: { 1: [{ id: ARTICLE }], 3: [{ id: 'hallebarde' }] } })) } as never, SOUS_LA_REGLE.composition);
+    const garde = (id: string, sac: readonly string[], catalogue = SOUS_LA_REGLE) => {
+      const lu = bande(0, catalogue);
+      const objets = sac.map((x) => donner(lu, id, x));
+      sEquiper(lu, id);
+      return { reste: objets.filter((o) => lu.heros(id).items!.some((i) => i.uid === o.uid)).map((o) => o.trappingId).sort(), bourses: bourses(lu).map((sous) => sous > 0), ouvert: lu.banc.getState().merchant };
+    };
+    const [seul, rien] = [[false, false, true, false], [false, false, false, false]];
+    expect(garde('a3', ['hallebarde', 'hallebarde', 'dague', 'corde'])).toEqual({ reste: ['corde', 'dague', 'hallebarde'], bourses: seul, ouvert: null });
+    expect(garde('a2', ['hallebarde', 'hallebarde', 'dague', 'corde'])).toEqual({ reste: ['corde', 'dague', 'hallebarde', 'hallebarde'], bourses: rien, ouvert: null });
+    expect(garde('a3', ['grande-hache', 'hallebarde']).reste).toHaveLength(1);
+    expect(garde('a3', ['grande-hache', 'hallebarde'], attendue).reste).toContain('hallebarde');
+  });
+
   it('hors d’un étal, rien', () => {
     const lu = ouvrirLeBancDuPlan(0, true, false, SOUS_LA_REGLE);
     sEquiper(lu, 'a1');

@@ -13,13 +13,14 @@ import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
-import type { IdDeMembre } from './designations';
+import type { IdDeCompagnie, IdDeMembre } from './designations';
 import {
   equipementManquant,
   niveauxAEquiper,
   objetsManquants,
   offreDAchat,
   planDe,
+  possessionsDuPlan,
   suivreLePlan,
   type CanalDAchat,
   type RepriseDuPlan,
@@ -29,7 +30,10 @@ import type { Cloture } from './pendings/cloture';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { gabaritDObjet } from '../engine/items/gabarit';
 import { unitesDeLObjet } from '../engine/items/inventaire';
-import { tientSaBourse } from './lieutenants';
+import { encombrementPorte } from '../engine/items/charge';
+import { estLeBienDeLHomme, tientSaBourse } from './lieutenants';
+import { amovibles } from './repartitionDeLaCharge';
+import { refusDuChoixNomme } from './choixDeFenetre';
 import { jouerPourLIA, runCascadeImmediate } from './cascade';
 import { confierLaSuite } from './effets/suites';
 import { dieStep, idDansLaSequence, stepDetail, type JetDeSource } from './rollSeam';
@@ -102,18 +106,39 @@ function sansLotEntame(c: Combatant, cat: Catalogue): Combatant {
   return { ...c, items: c.items?.filter((i) => i.kind !== 'ammo' || i.trappingId === undefined || unites(i.trappingId) >= unitesDeLObjet(gabaritDObjet(i.trappingId, undefined, undefined, cat) ?? i)) };
 }
 
-/** Le membre `heroId`, qui tient sa bourse (`tientSaBourse`), porte et prend en main ce qu'il possède (`porterSiPossible`, `tenirSiMieux`), fait
+/** Le membre `heroId` vend aux étals du lieu de la compagnie `compagnie` chaque arme, bouclier ou armure qui l'encombre sans qu'il s'en serve
+ *  (`amovibles`) ni que son plan l'attende, à son niveau ou aux suivants (`niveauxAEquiper`), si c'est son bien (`estLeBienDeLHomme`). LDB 59 l.54 ;
+ *  LDB 61 l.5 ; MyEdO/game#7875 */
+function vendreCeQuiEncombre(actions: ActionsDuNoyau, get: Get, compagnie: IdDeCompagnie, heroId: IdDeMembre): void {
+  const deTrop = (): string[] => {
+    const s = get(), cat = s.catalogue, h = garanti(membreParId(s, heroId), heroId, 'membre à gages'), plan = planDe(h, cat);
+    if (!plan) return [];
+    const attendus = new Set(niveauxAEquiper(plan, h.careerLevel ?? 1).flatMap((careerLevel) => [...possessionsDuPlan({ ...h, careerLevel }, cat)]));
+    return amovibles(s, h).filter((i) => (i.kind === 'melee' || i.kind === 'distance' || i.kind === 'armor') && encombrementPorte(i, h, cat) > 0
+      && !attendus.has(i) && estLeBienDeLHomme(s, h, i)).map((i) => i.uid);
+  };
+  if (!deTrop().length) return;
+  auxEtalsDuLieu(actions, get, compagnie, () => {
+    const vendus = deTrop().filter((uid) => refusDuChoixNomme(get(), 'marchand', 'ajouterALaVente', uid) === null);
+    for (const uid of vendus) actions.fenetreChoisir('marchand', 'ajouterALaVente', uid);
+    if (vendus.length) actions.fenetreChoisir('marchand', 'vendre', true);
+    return deTrop().length ? undefined : null;
+  });
+}
+
+/** Le membre `heroId`, qui tient sa bourse (`tientSaBourse`), porte et prend en main ce qu'il possède (`porterSiPossible`, `tenirSiMieux`), vend ce qui l'encombre (`vendreCeQuiEncombre`), fait
  *  réparer ce qu'il a d'abîmé (`faireReparer`) puis achète aux étals du lieu chaque objet qui manque à son plan (`objetsManquants`), une munition sous son lot plein comprise (`sansLotEntame`), ceux de son niveau puis des suivants (`niveauxAEquiper`), porté ou tenu, puis, équipé pour son niveau, chaque dotation du suivant qui lui cocherait une case (`objetsACocher`), la moins chère d'abord, tant que sa bourse
  *  garde une semaine de vie (`coutDUneSemaine`) ; un objet absent ou trop cher attend, comme ce que paie la réserve de la bande (`LigneDAchat.coffre`), où seul le pilote puise. LDB 57 l.36 ; CRB 018 l.25 ; MyEdO/game#7875 */
 export function sEquiperDeSaBourse(actions: ActionsDuNoyau, get: Get, heroId: string): void {
   const membre = () => garanti(membreParId(get(), heroId), heroId, 'membre à gages');
   const { catalogue } = get();
   for (const { uid, kind } of membre().items ?? []) {
-    if (kind === 'armor') porterSiPossible(actions, get, heroId, uid);
+    if (kind === 'armor' || kind === 'misc') porterSiPossible(actions, get, heroId, uid);
     else tenirSiMieux(actions, get, heroId, uid);
   }
   const reserve = coutDUneSemaine(membre(), catalogue);
   const compagnie = compagnieDeLaPlace(get(), garanti(placeDuHeros(get(), heroId), heroId, 'héros placé'));
+  vendreCeQuiEncombre(actions, get, compagnie, heroId);
   faireReparer(actions, get, compagnie, reserve, heroId);
   const canal = canalDuNoyau(actions, get, heroId);
   const puise = !!compagnieParId(get(), compagnie)?.pilotage;

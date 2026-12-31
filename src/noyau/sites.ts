@@ -46,6 +46,7 @@ import { journalAvec, vueParLaCompagnie } from './journal';
 import { memoireDeLaCompagnie } from './partDesCles';
 import type { IdDeCompagnie } from './designations';
 import type { CascadeStepMeta } from './pendings/etape';
+import { porterSiPossible } from './affairesDesMorts';
 import {
   avecLaCompagnie,
   compagnieDeLaPlace,
@@ -478,7 +479,8 @@ function resoudreLaFouille(
  *  dont le site ouvert passe le jour, la défense manquée comprise ; ou sa compagnie (`compagnieDeLaPlace`), celle du groupe
  *  comprise, quand l'IA la mène en visite (`visite`), dont la défense franchie mène à
  *  une fouille (`tenterAuSite`), la défense manquée et la fouille jetée au jour suivant (`jourDeVisite`), et l'Activité
- *  sans jet (`estJete`) finit la visite (`finirLaVisite`), sa trouvaille payée (`ReglageDuTour.fouille`) (MyEdO/game#7014, MyEdO/game#7129). Rend `applique` et ce
+ *  sans jet (`estJete`) finit la visite (`finirLaVisite`), sa trouvaille payée (`ReglageDuTour.fouille`) (MyEdO/game#7014, MyEdO/game#7129) ; fouillé d'office
+ *  (`seFouilleDOffice`), ce qui sert à la bande se met en usage (`porterSiPossible`). Rend `applique` et ce
  *  qu'elle y ajoute, déjà dit au journal avant la journée qu'elle ouvre (`dejaDites`, `cascade.ts`). */
 function finirLaFouille(get: Get, set: Set, { heros, activite, reussie, tentee, jete, avant, depuis, visite }: FouilleAFinir, applique: Applique): { applique: Applique; dejaDites?: true } {
   const def = garanti(activityById(activite, get().catalogue), activite, 'Activité de fouille');
@@ -497,6 +499,7 @@ function finirLaFouille(get: Get, set: Set, { heros, activite, reussie, tentee, 
     dit = [...dit, ...partagerLeGain(get, set, heros, avant.laiton)];
     const declenchees = [...new Set(recus.flatMap((i) => entreeDe('trappings', i.trappingId, get().catalogue)?.consequences ?? []))];
     dit = [...dit, ...declenchees.map((id) => entreeDeDonnee({ category: 'regles', id }))];
+    if (seFouilleDOffice(get())) for (const { uid, kind } of recus) if (kind === 'misc') porterSiPossible(get(), get, heros, uid);
   }
   if (voyageurs === 'groupe') {
     if (def.defense && jete && !reussie) confierLaSuite(set, [{ verbe: 'avancerHorloge', minutes: MINUTES_PER_DAY }]);

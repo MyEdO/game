@@ -113,7 +113,7 @@ import {
   conditionCtxDe,
   type Cotisation,
 } from './bourseFlow';
-import { receveurDuLot, refusDEquiperLHomme, refusDePrendreALHomme, sansRaison, tientSaBourse, type LotAPrendre } from './lieutenants';
+import { estLeBienDeLHomme, receveurDuLot, refusDEquiperLHomme, refusDePrendreALHomme, sansRaison, tientSaBourse, type LotAPrendre } from './lieutenants';
 import { changerLeCoffre, direLeCoffre, refusDeTirerDuCoffre } from './coffre';
 import { piloteIAAgit } from './netOwnership';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
@@ -1915,7 +1915,7 @@ function inspecterDAbord(get: Get, set: Set, geste: 'vente' | 'troc'): boolean {
   return !!step;
 }
 
-/** Conclut la vente du panier (parité achat/`payerLesAchats`) : crédite le devis `devisDeVente` au porteur de chaque objet, ou en parts à la compagnie (`partsDuGain`) pour ce que porte un franc-tireur, et pour tout sous la règle `solde-des-hommes-de-main`, honore la négociation
+/** Conclut la vente du panier (parité achat/`payerLesAchats`) : crédite le devis `devisDeVente` au porteur de chaque objet, ou en parts à la compagnie (`partsDuGain`) pour ce que porte un franc-tireur, et pour tout sous la règle `solde-des-hommes-de-main`, hors le bien d'un homme de main (`estLeBienDeLHomme`), honore la négociation
  *  de vente, et compte à chaque porteur ce que son receleur a écoulé (`recelDuHeros`), à la compagnie ses exemplaires à cours (`Compagnie.ventes`). À l'étal d'une contrepartie (`contrepartieDeLEtal`), elle paie chaque gain de sa cotisation
  *  (`payerUnHerosDeLaCompagnie`), puis chaque instance vendue, seule, passe à son receveur (`patchDuTransfert`) ; sinon les
  *  objets sortent de leurs porteurs. MyEdO/game#7016 */
@@ -1929,7 +1929,8 @@ function vendreLeLot(get: Get, set: Set): void {
   const enCommun = regle('solde-des-hommes-de-main', cat);
   const unites = devis.unites.filter((u) => !u.refus);
   for (const l of [...vendues, ...unites]) {
-    const parts = enCommun || francTireur(l.hero, cat) ? partsDuGain(s, l.gain, cotisationDeLaCompagnie(s, m.compagnie, entiteDuMarchand(s, m)?.merchant?.portee)) : { [l.hero.id]: l.gain };
+    const enParts = francTireur(l.hero, cat) || (enCommun && !('it' in l && estLeBienDeLHomme(s, l.hero, l.it)));
+    const parts = enParts ? partsDuGain(s, l.gain, cotisationDeLaCompagnie(s, m.compagnie, entiteDuMarchand(s, m)?.merchant?.portee)) : { [l.hero.id]: l.gain };
     for (const [heroId, part] of Object.entries(parts)) if (toBrass(part) > 0) gainByHero[heroId] = moneyAdd(gainByHero[heroId] ?? fromBrass(0), part);
   }
   const source = { libelle: t('mf.vente') };
