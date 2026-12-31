@@ -14,6 +14,7 @@ import { deLaCompagnie, deLaFaction } from './accords';
 import { refusDePrendreLaSuite } from './suiteDeLaPartie';
 import { deJours, faits, fermer, garnison, groupeDe, guet, rouverteAuLieu, sousLesFactionsDeTest, tenantEn, tenue, tour } from '../bancDeLaGarde.testkit';
 import { heros } from './herosDeRencontre.testkit';
+import { MINUTES_PER_DAY } from '../engine/clock';
 import { A, B, D, jouerLesOps } from './tourDeCampagne.testkit';
 
 sousLesFactionsDeTest();
@@ -99,6 +100,23 @@ describe('un autre prend la suite', () => {
     fermer(o, () => {
       auSiege(o, 'prendreLaSuite', [engage('neuf'), true]);
       expect(o.partie.etat().succession.droits).toMatchObject([{ sortantId: 'meneur', successeurId: 'neuf', px: 100 }]);
+    });
+  });
+
+  it.each([true, false])('mort en route, reprise %s : son trajet finit avec lui, et l’héritier part d’où l’hôte le mène', (reprendre) => {
+    const enRoute = (s: Jeu): Partial<Jeu> => ({
+      tourDeCampagne: { ...s.tourDeCampagne!, trajets: { [s.compagnieDuGroupe]: { route: 'route-0', mode: 'pied', depuis: { lieu: A }, vers: { lieu: B }, depart: s.gameTime, heures: 200, H: 8, arrivee: s.gameTime + 90 * MINUTES_PER_DAY, aConfronterDepuis: s.gameTime, tranchesJugees: 0, diseasesAtStart: [], faitDuDepart: 0 } } } as never,
+      faitsDuTour: [{ rang: 0, fait: { genre: 'ordre', numero: 1, compagnie: { id: s.compagnieDuGroupe, nom: 'Groupe' }, vers: { id: B, nom: B } } }] as never,
+      lignesAuJournal: Math.max(1, s.lignesAuJournal),
+      compagnies: s.compagnies.map((c) => (c.id === s.compagnieDuGroupe ? { ...c, position: null } : c)),
+    });
+    const o = aneantie(SUITE, enRoute);
+    fermer(o, () => {
+      const ancienne = groupeDe(o);
+      expect([o.partie.etat().partyWiped, Object.keys(o.partie.etat().tourDeCampagne!.trajets)]).toEqual([true, [ancienne]]);
+      auSiege(o, 'prendreLaSuite', [engage('neuf'), reprendre]);
+      const s = o.partie.etat();
+      expect([s.tourDeCampagne!.trajets, compagnieParId(s, groupeDe(o))!.position, tenantEn(o, A)]).toEqual([{}, null, reprendre ? { compagnie: { id: ancienne } } : null]);
     });
   });
 

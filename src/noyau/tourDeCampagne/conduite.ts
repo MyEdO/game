@@ -23,6 +23,7 @@ import type { Preparatif } from '../preparatifs';
 import { previsionsDeTrajet } from '../previsionsDeTrajet';
 import type { TronconPaye } from '../previsionsDeTrajet';
 import { livraisonDe } from '../convoi';
+import { gagesAVenir } from '../gages';
 import { objectifsEnCours } from '../partyFlow';
 import { impunite, lieuxAPatrouiller } from '../justiceDuTour';
 import { chassesDe, lieuxDeLaCible } from '../mandats';
@@ -200,7 +201,7 @@ export const PART_DES_VIVRES = 1 / 2;
 
 /** Ce que la compagnie `id` prévoit avant de marcher vers le motif `motif`, le sien par défaut : les prévisions
  *  (`previsionsDeTrajet`) du chemin du lieu du motif (`cheminVers`), d'un tour sur place et, hors repli, du retour ; l'argent
- *  qu'elle garde (`frais`), ses passages, ses péages et la réserve de son profil (`ordres.reserve`), et les notes de ses haltes
+ *  qu'elle garde (`frais`), ses passages, ses péages, les gages de ses gens d'ici à son arrivée, un tour au moins (`gagesAVenir`), et la réserve de son profil (`ordres.reserve`), et les notes de ses haltes
  *  (`auberges`) ; et des
  *  sortes que son profil juge indispensables (`ordres.preparation`), dans son ordre, leurs `preparatifs`. `undefined` sans
  *  profil qui en juge. PUR. MyEdO/game#5602 */
@@ -209,11 +210,12 @@ export function previsionsDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie,
   const depuis = c?.position?.lieu;
   const ordres = c?.pilotage && s.profilsDeCompagnie[c.pilotage.profil]?.ordres;
   if (depuis === undefined || !motif || !ordres?.preparation?.length) return undefined;
-  const { preparatifs, passages, peages, auberges } = previsionsDeTrajet(s, { compagnie: id }, {
+  const { jours, preparatifs, passages, peages, auberges } = previsionsDeTrajet(s, { compagnie: id }, {
     aller: cheminVers(s, id, depuis, motif.cible.lieu, ordres.heuresParJour), sejour: joursDuTour(s),
     retour: motif.but === 'replier' ? [] : cheminVers(s, id, motif.cible.lieu, depuis, ordres.heuresParJour),
   });
-  return { preparatifs: ordres.preparation.flatMap((sorte) => preparatifs.filter((p) => p.sorte === sorte)), frais: Math.ceil(passages + peages + (ordres.reserve ?? 0)), auberges: Math.ceil(auberges) };
+  const { total } = gagesAVenir({ party: effectifDeLaCompagnie(s, id), gameTime: s.gameTime, catalogue: s.catalogue }, Math.max(jours, joursDuTour(s)));
+  return { preparatifs: ordres.preparation.flatMap((sorte) => preparatifs.filter((p) => p.sorte === sorte)), frais: Math.ceil(passages + peages + toBrass(total) + (ordres.reserve ?? 0)), auberges: Math.ceil(auberges) };
 }
 
 /** Les buts qu'une bande de l'IA ne sert que chez elle, sous `ReglageDuTour.depuisLeCamp`. Valeur maison. MyEdO/game#7875 */

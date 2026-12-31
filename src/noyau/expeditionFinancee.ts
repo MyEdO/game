@@ -81,11 +81,11 @@ export function estASolder(s: Jeu, { compagnie, rentree }: SuiviDExpedition): bo
 /** Solde la mise `mise` de `hero` : la compagnie lui rend ce que sa bourse a gagné depuis (`SuiviDExpedition.avant`), jusqu'à
  *  `expedition-suivie` fois la mise ; perdue, rien. Rend les lignes du journal. Lustria 88 l.80-87 ; MyEdO/game#7026 */
 export function solderLExpedition(get: Get, set: Set, hero: Combatant, { mise, suivi }: { mise: number; suivi: SuiviDExpedition }): EntreeDuJournal[] {
-  const { compagnie, avant } = suivi;
+  const { compagnie, avant, rentree } = suivi;
   const c = compagnieParId(get(), compagnie.id);
-  const dit = (cle: 'perdue' | 'rien' | 'part') => entreeDeNarration(dire(`tour.journal.expeditionFinancee.${cle}`, { compagnie: compagnie.nom }));
+  const dit = (cle: 'perdue' | 'rien' | 'part' | 'renonce' | 'renonceSansRien') => entreeDeNarration(dire(`tour.journal.expeditionFinancee.${cle}`, { compagnie: compagnie.nom }));
   if (!c) return [dit('perdue')];
   const part = Math.max(0, Math.min(toBrass(bourseDeLaCompagnie(get(), c.id)) - avant, regle('expedition-suivie', catalogueDu(get())) * enBrass(mise)));
-  if (!part || !payerUnHerosDeLaCompagnie(get, set, c.id, hero.id, fromBrass(part), 'service')) return [dit('rien')];
-  return [dit('part'), ...faitsDuMouvement(get(), { [hero.id]: fromBrass(part) }, 1, sourceDuLot({ label: t('tour.journal.expeditionFinancee.source') }))];
+  if (!part || !payerUnHerosDeLaCompagnie(get, set, c.id, hero.id, fromBrass(part), 'service')) return [dit(rentree ? 'rien' : 'renonceSansRien')];
+  return [dit(rentree ? 'part' : 'renonce'), ...faitsDuMouvement(get(), { [hero.id]: fromBrass(part) }, 1, sourceDuLot({ label: t('tour.journal.expeditionFinancee.source') }))];
 }

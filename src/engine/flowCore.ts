@@ -694,9 +694,10 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     }
     case 'tenant': {
       if (!ctx.monde) return false;
-      const designe = tenantDesigne(cond.tenant, { etats: ctx.etats, compagnies: ctx.monde.compagnies, compagnieDuGroupe: ctx.monde.compagnieDuGroupe });
       const lieu = cond.lieu ? refDeLieuDe(cond.lieu) : ctx.monde.lieuEvalue && { lieu: ctx.monde.lieuEvalue };
-      return designe !== undefined && lieu !== undefined && memeTenant(tenantDe(ctx.monde, lieu), designe);
+      if (!lieu || cond.tenant === null) return lieu !== undefined && tenantDe(ctx.monde, lieu) === null;
+      const designe = tenantDesigne(cond.tenant, { etats: ctx.etats, compagnies: ctx.monde.compagnies, compagnieDuGroupe: ctx.monde.compagnieDuGroupe });
+      return designe !== undefined && memeTenant(tenantDe(ctx.monde, lieu), designe);
     }
     case 'dirigeant': {
       const monde = ctx.monde;

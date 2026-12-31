@@ -616,6 +616,24 @@
     }
    },
    {
+    "id": "bail-du-port",
+    "label": "Le port de la Concession",
+    "maison": "Un seul bail à la fois : valeur d’adaptation MyEdO/game#7026",
+    "forme": {
+     "kind": "enum",
+     "valeurs": [
+      {
+       "id": "libre",
+       "label": "Il n’est pas loué"
+      },
+      {
+       "id": "loue",
+       "label": "Aldegonde Brask le loue"
+      }
+     ]
+    }
+   },
+   {
     "id": "porteur-de-la-playa",
     "label": "Snorri, le porteur de la Playa",
     "maison": "Valeur d’adaptation MyEdO/game#7026",
@@ -8313,6 +8331,14 @@
             ],
             "min": 1,
             "duGroupe": true
+           },
+           {
+            "kind": "not",
+            "of": {
+             "kind": "etat",
+             "etat": "bail-du-port",
+             "value": "loue"
+            }
            }
           ]
          },
@@ -10023,6 +10049,14 @@
            {
             "kind": "effet",
             "effet": {
+             "type": "poserEtat",
+             "etat": "bail-du-port",
+             "value": "loue"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
              "type": "delayedEffect",
              "afterDays": 64,
              "flow": {
@@ -10047,6 +10081,14 @@
                    "tenant": null
                   }
                  ]
+                }
+               },
+               {
+                "kind": "effet",
+                "effet": {
+                 "type": "poserEtat",
+                 "etat": "bail-du-port",
+                 "value": "libre"
                 }
                },
                {
@@ -10148,6 +10190,14 @@
            {
             "kind": "effet",
             "effet": {
+             "type": "poserEtat",
+             "etat": "bail-du-port",
+             "value": "loue"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
              "type": "delayedEffect",
              "afterDays": 64,
              "flow": {
@@ -10172,6 +10222,14 @@
                    "tenant": null
                   }
                  ]
+                }
+               },
+               {
+                "kind": "effet",
+                "effet": {
+                 "type": "poserEtat",
+                 "etat": "bail-du-port",
+                 "value": "libre"
                 }
                },
                {
@@ -125289,6 +125347,30 @@
       },
       {
        "when": {
+        "kind": "all",
+        "of": [
+         {
+          "kind": "etat",
+          "etat": "la-concession",
+          "value": "fondee"
+         },
+         {
+          "kind": "tenant",
+          "lieu": {
+           "lieu": {
+            "id": "la-concession"
+           }
+          },
+          "tenant": null
+         }
+        ]
+       },
+       "noeud": {
+        "id": "sans-chef"
+       }
+      },
+      {
+       "when": {
         "kind": "etat",
         "etat": "la-concession",
         "value": "fondee"
@@ -125821,6 +125903,88 @@
       {
        "id": "reprendre",
        "desc": "« Alors allez-y avec du monde, et restez-y une semaine. S’ils y sont encore, ils se battront. Et ne brûlez pas les maisons, s’il vous plaît. On vient de les finir. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "sans-chef",
+       "desc": "*Elle pose son marteau.*\n\n« À la Concession, plus personne ne commande. Joost et les familles sont toujours là-bas, mais il ne leur reste rien pour passer la saison. »\n\n« Il leur faut quarante couronnes. Si vous les mettez, l’endroit est à vous. »",
+       "relu": "« Ils sont toujours là-bas, et ils attendent quelqu’un. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« D’accord. Voilà quarante couronnes. »",
+         "price": {
+          "montant": {
+           "brass": 9600
+          },
+          "payeur": "groupe"
+         },
+         "note": "Le lieu sera à vous, avec ses habitants et tout ce qui y est bâti",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "changerDeTenant",
+               "lieu": {
+                "lieu": {
+                 "id": "la-concession"
+                }
+               },
+               "tenant": {
+                "compagnie": "groupe"
+               }
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "reprendre-la-concession"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "rejoindre-la-concession",
+             "titre": "Rejoindre la Concession",
+             "desc": "La colonie est à vous. Elle est dans une baie, à une journée de marche de Swamp Town. On y va aussi en bateau. Parlez à Joost, et restez y travailler avec les familles.",
+             "vers": {
+              "lieu": {
+               "id": "la-concession"
+              },
+              "who": "joost"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "confiee"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Pas maintenant. »"
+        }
+       ]
+      },
+      {
+       "id": "confiee",
+       "desc": "*Elle compte deux fois.*\n\n« J’écris à Joost ce soir. Allez les voir. Ils ont besoin qu’on leur dise quoi faire. »",
        "choix": [
         {
          "id": "r1",
@@ -127864,6 +128028,20 @@
      "reprises": [
       {
        "when": {
+        "kind": "tenant",
+        "lieu": {
+         "lieu": {
+          "id": "la-concession"
+         }
+        },
+        "tenant": null
+       },
+       "noeud": {
+        "id": "sans-chef"
+       }
+      },
+      {
+       "when": {
         "kind": "not",
         "of": {
          "kind": "tenant",
@@ -128293,6 +128471,36 @@
        "choix": [
         {
          "id": "r1",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "sans-chef",
+       "desc": "*Il pose sa hache en vous voyant.*\n\n« Plus personne ne commande, ici. On coupe du bois et on attend. Ma sœur Griet cherche quelqu’un pour reprendre la place. Elle est à Swamp Town. »",
+       "relu": "« Allez voir Griet, à Swamp Town. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« Je vais aller la voir. »",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "setObjective",
+           "id": "reprendre-la-concession",
+           "titre": "Reprendre la Concession",
+           "desc": "Plus personne ne dirige la colonie. Griet, à Swamp Town, la confie à qui donne quarante couronnes aux familles.",
+           "vers": {
+            "lieu": {
+             "id": "swamp-town"
+            },
+            "who": "griet"
+           }
+          }
+         }
+        },
+        {
+         "id": "r2",
          "label": "S’éloigner."
         }
        ]

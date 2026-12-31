@@ -150,6 +150,8 @@ export const codex = {
   'codex.c.money': 'la bourse du groupe atteint {montant}',
   'codex.c.money.non': "la bourse du groupe n'atteint pas {montant}",
   'codex.c.tenant': '{lieu} est tenu par {tenant}',
+  'codex.c.tenant.personne': '{lieu} n’est tenu par personne',
+  'codex.c.tenant.personne.non': '{lieu} est tenu par quelqu’un',
   'codex.c.tenant.non': '{lieu} n’est pas tenu par {tenant}',
   'codex.c.dirigeant': 'le groupe, ou une faction alliée, dirige {lieu}',
   'codex.c.dirigeant.non': 'ni le groupe ni une faction alliée ne dirige {lieu}',

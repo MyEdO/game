@@ -4,17 +4,21 @@ import { describe, expect, it } from 'vitest';
 import type { GameOp } from '../../../src/data/schemas/grammaire/mecanique/typesDesOps';
 import { garanti } from '../../../src/lib/garanti';
 import { conditionCtxDe } from '../../../src/noyau/bourseFlow';
+import { draineCascade, poseSansEffet } from '../../../src/noyau/cascade.testkit';
 import { tenantDe } from '../../../src/engine/factions';
 import { evalCondition } from '../../../src/engine/flowCore';
 import { drainerCeQuiArrete } from '../../../src/tourAuSiege.testkit';
+import { partie } from '../skeggi';
 import {
   ICI,
   PLACE,
+  PRIX,
   SEMAINE,
   aSwampTown,
   bourse,
   fonder,
   lieu,
+  nourrir,
   nous,
   reponses,
   tenue,
@@ -43,10 +47,58 @@ describe('le port de la Concession', () => {
     r.parler('comptoir-du-negociant', 'aldegonde');
     expect(reponses(r), 'un seul bail à la fois').not.toContain('port');
     r.clore();
-    r.s().avancerLeTemps(8 * SEMAINE - 24 * 60);
+    for (let n = 0; n < 7; n++) {
+      nourrir(r);
+      r.s().avancerLeTemps(SEMAINE);
+    }
+    nourrir(r);
+    r.s().avancerLeTemps(SEMAINE - 24 * 60);
     expect(exporte(r)).toBe(false);
+    r.allerA(ICI);
+    r.flow(...['ferme', PORT].map((id) => ({ type: 'batir' as const, sorte: { id: id as never } })));
+    expect(exporte(r), 'un second port n’est pas loué').toBe(true);
+    r.parler('comptoir-du-negociant', 'aldegonde');
+    expect(reponses(r), 'un seul bail à la fois, un second port bâti').not.toContain('port');
+    r.clore();
     r.s().avancerLeTemps(24 * 60);
     expect([duPort(r), exporte(r)]).toEqual([null, true]);
+    r.parler('comptoir-du-negociant', 'aldegonde');
+    expect(reponses(r), 'le bail fini, elle en propose un autre').toContain('port');
+    r.clore();
+  }), 60_000);
+});
+
+describe('la Concession d’un mort', () => {
+  it('que nul ne tient plus se reprend au prix de Griet, bâtiments compris ; Joost et elle disent que personne n’y commande', () => aSwampTown((r) => {
+    const autre = partie.prets[1], origine = 'le-debarquement';
+    fonder(r);
+    r.flow({ type: 'setFlag', flag: 'projet_choisi' });
+    r.allerA(ICI);
+    r.flow({ type: 'batir', sorte: { id: 'ferme' as never } });
+    r.ops({ op: 'kill' } as GameOp);
+    for (let i = 0; i < 12 && !r.s().partyWiped; i++) {
+      if (r.s().pendingFateSave) r.j.o.partie.envoyer({ type: 'fenetreChoisir', args: ['destin', 'issue', 'accepter'] } as never);
+      else draineCascade(r.s, 60, poseSansEffet);
+    }
+    expect(r.s().partyWiped).toBe(true);
+    r.j.prendreLaSuite(r.j.aComposer(origine, autre), false);
+    r.j.commencer(() => {}, origine, true);
+    r.j.o.partie.envoyer({ type: 'fenetreFermer', args: ['ecranDuLieu'] } as never);
+    r.ops({ op: 'money', montant: { brass: PRIX }, groupe: true } as GameOp);
+    expect(tenue(r) ?? null).toBeNull();
+    r.allerA(ICI);
+    r.parler(PLACE, 'joost', 'r1');
+    r.clore();
+    expect(r.s().objectives.map((x) => x.id)).toContain('reprendre-la-concession');
+    r.allerA('swamp-town');
+    const avant = bourse(r);
+    r.parler('swamp-town-place', 'griet', 'r1', 'r1');
+    r.clore();
+    expect([bourse(r) - avant, tenue(r), lieu(r).services!.map((x) => x.kind.id), r.s().objectives.map((x) => x.id).filter((x) => x.includes('concession'))]).toEqual([-PRIX, nous(r), ['ferme'], ['rejoindre-la-concession']]);
+    r.allerA(ICI);
+    r.parler(PLACE, 'joost');
+    expect(reponses(r), 'il rend de nouveau compte').not.toEqual(['r1', 'r2']);
+    r.clore();
   }), 60_000);
 });
 

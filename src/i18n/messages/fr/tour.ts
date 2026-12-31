@@ -209,6 +209,8 @@ export const tour = {
   'tour.journal.expeditionFinancee': '{compagnie} {compagnie:prend|prennent} votre argent et {compagnie:part|partent} pour {site}. À {compagnie:son|leur} retour, vous toucherez votre part.',
   'tour.journal.expeditionFinancee.part': '{compagnie} {compagnie:paie|paient} votre part de l’expédition.',
   'tour.journal.expeditionFinancee.perdue': 'Personne n’a revu {compagnie}. Votre argent est perdu.',
+  'tour.journal.expeditionFinancee.renonce': '{compagnie} {compagnie:renonce|renoncent} à partir et {compagnie:vous rend|vous rendent} ce qui reste de votre argent.',
+  'tour.journal.expeditionFinancee.renonceSansRien': '{compagnie} {compagnie:renonce|renoncent} à partir. Votre argent est déjà dépensé.',
   'tour.journal.expeditionFinancee.rien': '{compagnie} {compagnie:est rentré|sont rentrés} les mains vides. Votre argent est perdu.',
   'tour.journal.expeditionFinancee.source': 'Part de l’expédition',
   'tour.journal.expeditionPerdue': 'L’expédition de {compagnie} vers {site} est perdue.',

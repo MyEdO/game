@@ -184,6 +184,11 @@ describe('Conditions de campagne — `evalCondition` sur la vue du monde (`Condi
   const ctx: ConditionCtx = { flags: {}, gameTime: 0, etats: { elu: 'hero-1' }, monde: MONDE };
   const vraie = (c: Condition) => evalCondition(c, ctx, MONDE.cat);
 
+  it('`tenant` sans personne : vraie du nœud que nul ne tient, posé `null` ou jamais, fausse hors du monde (MyEdO/game#7026)', () => {
+    const libre = (tenants: object, c: ConditionCtx = ctx) => evalCondition({ kind: 'tenant', lieu: { lieu: { id: BOURG } }, tenant: null }, c.monde ? { ...c, monde: { ...MONDE, tenants } as typeof MONDE } : c, MONDE.cat);
+    expect([libre(MONDE.tenants), libre({ [BOURG]: null }), libre({}, { ...ctx, monde: undefined })]).toEqual([false, true, false]);
+  });
+
   it('`tenant` : le tenant du nœud désigné (`tenantDe`), d’un lieu comme d’un établissement', () => {
     expect(vraie({ kind: 'tenant', lieu: { lieu: { id: BOURG } }, tenant: { faction: { id: GUILDE } } })).toBe(true);
     expect(vraie({ kind: 'tenant', lieu: { lieu: { id: BOURG } }, tenant: { faction: { id: LIGUE } } })).toBe(false);
