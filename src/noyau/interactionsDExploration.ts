@@ -24,6 +24,8 @@ import { ouvrirDialogue } from './dialogue';
 import { placesJouables, RANG_MENEUR, seatPoseOf, releaseSeat, memeCase, type SeatPose, assignSeat } from './monde/seating';
 import { estDebout, meneurDuMonde, poserCapDuGroupe, possessionEnJeu } from './monde/combatants';
 import { referentDeScene } from './navireOps';
+import { provenanceDesNavires } from './planDeNavire';
+import { casesDuDecor } from './monde/decorVise';
 import type { IdDeCompagnie, IdDeHeros } from './designations';
 import { fromBrassParCle, montantAuPct } from '../engine/money';
 import { t } from '../i18n';
@@ -76,7 +78,7 @@ import type { FragmentDeTables } from './tablesPosees';
 import type { Jeu, PendingInteract } from './etat';
 import type { Combatant, EffectSource } from '../engine/types';
 import type { RoomFocus } from './monde/rooms';
-import type { Pt } from './monde/path';
+import { tileFromKey, type Pt } from './monde/path';
 import { ouvrirParMoyen } from './verrous';
 import { estMoyenDOuverture } from './monde/moyensDOuverture';
 import { sourceDeLaGraine } from './rollSeam';
@@ -373,13 +375,19 @@ function decouverteDesOffres(s: JeuDExploration) {
 }
 
 /** Ce que le groupe connaît de sa scène et qui lui offre un geste (`estUtilisable`), à portée ou non, hors embuscade :
- *  chaque porteur à sa case, son genre et son nom à l'écran. Le clic du champ y mène (`cliquerLaCase`). PUR. MyEdO/game#7827 */
-export function porteursEnVue(s: JeuDExploration): { id: string; genre: SceneEntity['kind']; nom: string | undefined; pos: Pt }[] {
+ *  chaque porteur à sa case, son genre, son nom à l'écran et les cases où le pointer : son empreinte, ou sa seule case
+ *  quand c'est le navire qui porte le groupe. Le clic du champ y mène (`cliquerLaCase`). PUR. MyEdO/game#7827 */
+export function porteursEnVue(s: JeuDExploration): { id: string; genre: SceneEntity['kind']; nom: string | undefined; pos: Pt; cases: Pt[] }[] {
   const { scene } = s;
   if (!scene || s.battle) return [];
-  const cat = catalogueDu(s);
+  const cat = catalogueDu(s), { cases, flottaison } = provenanceDesNavires(scene, cat);
+  const navires = [...new Map([...flottaison, ...cases])];
   return scene.entities.filter((ent) => !enEmbuscade(ent) && entiteConnue(s, ent) && estUtilisable(scene, ent, s, cat))
-    .map((ent) => ({ id: ent.id, genre: ent.kind, nom: nomDEntite(ent, presetDuNarratif(s.campaignNarratif), sourceDeLaGraine, cat), pos: { ...ent.pos, z: ent.z ?? 0 } }));
+    .map((ent) => {
+      const pos = { ...ent.pos, z: ent.z ?? 0 }, coque = navires.flatMap(([cle, id]) => (id === ent.id ? [tileFromKey(cle)] : []));
+      const aBord = coque.some((c) => c.x === s.partyPos.x && c.y === s.partyPos.y);
+      return { id: ent.id, genre: ent.kind, nom: nomDEntite(ent, presetDuNarratif(s.campaignNarratif), sourceDeLaGraine, cat), pos, cases: aBord ? [pos] : coque.length ? coque : casesDuDecor(scene, ent, cat) };
+    });
 }
 
 /** Les offres d'exploration du champ et ce qui ferme leur jeu. */

@@ -4,7 +4,7 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { intentionDuClicDExploration } from './interactionsDExploration';
+import { intentionDuClicDExploration, porteursEnVue } from './interactionsDExploration';
 import { entiteConnue } from './visionDuGroupe';
 import { emptyScene, type Scene, type SceneEntity } from './monde/scene';
 import { cleActionJouee } from './monde/usable';
@@ -186,5 +186,21 @@ describe('interagirAvecLEntite — un décor aux actions toutes jouées (#4574)'
     const avant = banc.getState().journal;
     banc.getState().interagirAvecLEntite('coffre-1');
     expect([banc.getState().refus?.raison, banc.getState().journal]).toEqual([{ motif: 'toutTrouve', objet: 'Le coffre' }, avant]);
+  });
+});
+
+describe('un navire posé par ses ponts', () => {
+  const BARGE: SceneEntity = { id: 'barge', kind: 'personnage', vehicule: { id: 'barge-fluviale' }, facing: 'E', label: 'La barge', pos: { x: 6, y: 5 }, usable: { actions: [FOUILLE] } };
+  const pointee = () => porteursEnVue(banc.getState()).map(({ id, cases }) => [id, new Set(cases.map(({ x, y }) => `${x},${y}`)).size]);
+
+  it('se connaît et se pointe sur toute sa coque ; du quai, le clic y mène le groupe et joue son offre', () => {
+    poser([BARGE], { x: 6, y: 8 });
+    expect(pointee()).toEqual([['barge', 24]]);
+    expect(clic(BARGE.pos, 'barge')).toMatchObject({ kind: 'rejoindre', pending: { id: 'barge', actionId: 'fouiller' } });
+  });
+
+  it('à son bord : ses ponts se marchent, seule sa case la pointe', () => {
+    poser([BARGE], { x: 4, y: 5, z: 1 });
+    expect(pointee()).toEqual([['barge', 1]]);
   });
 });

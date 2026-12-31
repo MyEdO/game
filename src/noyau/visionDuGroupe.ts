@@ -158,10 +158,11 @@ export const enEmbuscade = (e: Pick<SceneEntity, 'combat'>): boolean => !!e.comb
 export const decorInapercu = (s: Partial<Pick<VisionInput, 'battle' | 'party'>>, e: Pick<SceneEntity, 'id' | 'kind'>): boolean =>
   e.kind === 'prop' && (s.battle?.combatants ?? s.party ?? []).some((c) => objetsInapercus(c).has(e.id));
 
-/** L'entité `e` est-elle connue du groupe : jamais en embuscade ni inaperçue (`decorInapercu`) ; un `personnage` sur une case vue, toute autre entité
- *  sur une case vue ou explorée. */
+/** L'entité `e` est-elle connue du groupe : jamais en embuscade ni inaperçue (`decorInapercu`) ; un navire posé par ses ponts, qui est le plateau,
+ *  toujours ; un `personnage` sur une case vue, toute autre entité sur une case vue ou explorée. */
 export function entiteConnue(etat: EntreesDeLaConnaissance, e: SceneEntity): boolean {
   if (enEmbuscade(e) || decorInapercu(etat, e)) return false;
+  if (estPoseParSesPonts(etat.scene, e.id, etat.catalogue ?? catalogueDuProcessus())) return true;
   const v = connaissanceDuGroupe(etat)(spaceCellKey(e.pos.x, e.pos.y, e.z ?? 0));
   return e.kind === 'personnage' ? v === 'visible' : v !== 'unknown';
 }
