@@ -2,6 +2,7 @@
  *  foyer d'un feu proche. Sous un toit ils éclairent à toute heure l'œil qui y est aussi ; ceux du dehors, et ceux d'une maison
  *  vue de la rue, à la nuit. */
 import { PointLight, Vector3, type Scene } from 'three';
+import { boiteDe, indexDeBoites } from '../../src/geometry/indexDeBoites';
 import { allumage } from './verreDeLanterne';
 
 /** `solM`, le sol (m) que le feu éclaire : le plus haut sous lui. */
@@ -30,9 +31,21 @@ const PAR_SECONDE = 5;
 /** La distance (m) au foyer d'un feu où brûlent les flammes qui sont les siennes. */
 const SA_FLAMME_M = 1.2;
 
-/** `feu`, plus vif s'il a plusieurs `flammes` : un lustre éclaire plus qu'une chandelle. */
-export const selonSesFlammes = (feu: Feu, flammes: readonly { place: Vector3 }[]): Feu => (
-  { ...feu, energie: feu.energie * Math.sqrt(Math.max(1, flammes.filter((f) => f.place.distanceTo(feu.place) < SA_FLAMME_M).length)) });
+/** Le côté (m) d'une cellule où se rangent les flammes. */
+const CELLULE_M = 10;
+
+/** Rend chaque feu plus vif s'il a plusieurs des `flammes` : un lustre éclaire plus qu'une chandelle. */
+export function selonLeursFlammes(flammes: readonly { place: Vector3 }[]) {
+  const auPlan = ({ x, z }: Vector3) => ({ x, y: z }), proches = indexDeBoites(flammes.map(({ place }) => [boiteDe([auPlan(place)], SA_FLAMME_M), place]), CELLULE_M);
+  return (feu: Feu): Feu => {
+    let siennes = 0;
+    proches(auPlan(feu.place), auPlan(feu.place), (flamme) => {
+      if (flamme.distanceTo(feu.place) < SA_FLAMME_M) siennes++;
+      return false;
+    });
+    return { ...feu, energie: feu.energie * Math.sqrt(Math.max(1, siennes)) };
+  };
+}
 
 /** Ce que chaque feu utile à l'œil `depuis`, au-dessus du sol `solM`, donne, de 0 à 1, les plus proches d'abord, à la mesure de leur portée et de ce qu'ils donnent. */
 export function feuxUtiles(feux: readonly Feu[], depuis: Vector3, solM: number, abrite: boolean, nuit: number, combien = LAMPES): { feu: Feu; part: number }[] {

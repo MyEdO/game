@@ -15,7 +15,7 @@ describe('partage', () => {
 
 describe('creuserDesReserves', () => {
   const versement = (sommets: number) => ({ sommets, valeurs: [new Float32Array(3 * sommets)], indices: Uint32Array.of(0, 1, 2) });
-  const reserves = () => creuserDesReserves(renduDePapier().rendu, [{ nom: 'position', par: 3, genre: 0, octets: 4, normalise: false }], (reserve) => reserve);
+  const reserves = () => creuserDesReserves(renduDePapier().rendu, [{ nom: 'position', par: 3, genre: 0, octets: 4, normalise: false }], 2, (reserve) => reserve);
 
   it('verse à la suite, et n’ouvre une réserve que si aucune n’a la place', () => {
     const r = reserves(), [a, b, c] = [50_000, 15_000, 50_000].map((n) => r.verser(versement(n)));

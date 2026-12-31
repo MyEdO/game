@@ -5,7 +5,7 @@ import { PORTEES_M, suivreLaPortee } from './portee';
 describe('suivreLaPortee', () => {
   /** Un détail et un dedans au même lieu, de deux mètres de côté. */
   function monde() {
-    const lots = (['pres', 'dedans'] as const).map((portee) => ({ lot: { sphere: new Sphere(new Vector3(100, 0, 0), Math.sqrt(3)), montre: false }, portee })), actualiser = suivreLaPortee(lots);
+    const lots = (['pres', 'dedans'] as const).map((portee) => ({ lot: { sphere: new Sphere(new Vector3(100, 0, 0), Math.sqrt(3)), montre: false }, portee })), actualiser = suivreLaPortee(lots, PORTEES_M);
     return (x: number, dedansM?: number) => { const change = actualiser(new Vector3(x, 0, 0), dedansM); return [change, ...lots.map(({ lot }) => lot.montre)]; };
   }
 
