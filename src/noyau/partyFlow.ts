@@ -315,6 +315,7 @@ import {
   herosPlaces,
   nommesPlaces,
   alliesDuHeros,
+  couchageDeLaRecrue,
 } from './compagnies';
 import { nommerALaFondation, refusDEquiperLHomme, refusDePrendreALHomme, porteursDuPot, tientSaBourse, type EtatDesRangs } from './lieutenants';
 import { refusDeLaCompagnie } from './besoinsDeCompagnie';
@@ -335,7 +336,6 @@ import { refusHorsDEtatDAgir } from './refusDuTour';
 import { garanti } from '../lib/garanti';
 import { GENRE_DU_HEROS } from '../lib/idDeHerosDuRoster';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { sansMaterielDeCamp } from '../engine/exposure';
 import { campOf, followsCharacterRules } from '../engine/relations';
 import { nomDe } from '../engine/nom';
 import { subirUnConge, tirerLaConscienceDuMembre } from './conscience';
@@ -1805,11 +1805,6 @@ export function partieEnCours(s: Pick<Jeu, 'scene' | 'pendingCampaign'>): boolea
 const sertUnChef = (s: Parameters<typeof effectifDeLaCompagnie>[0], id: IdDeCompagnie, h: Combatant): boolean =>
   compagnieParId(s, id)?.pilotage !== undefined && effectifDeLaCompagnie(s, id).some((m) => !m.dead)
   && (h.career !== undefined || followsCharacterRules(h));
-
-/** Le sac de couchage qu'apporte la recrue `h` d'une compagnie de l'IA, au cœur où qui dort dehors sans rien s'épuise
- *  (`campSchema`) : aucun sous un autre cœur, ni à qui a déjà son couchage. Valeur maison MyEdO/game#6362. CRB 030 l.31 */
-const couchageDeLaRecrue = (s: Parameters<typeof effectifDeLaCompagnie>[0], id: IdDeCompagnie, h: Combatant, cat: Catalogue): TrappingRef[] =>
-  (compagnieParId(s, id)?.pilotage !== undefined && entreeDe('regles', 'camper', cat)?.camp?.materielCompense && sansMaterielDeCamp([h]).length ? [{ id: 'sac-de-couchage' }] : []);
 
 /** Ajoute un héros au groupe dans un emplacement du siège qui décide (`decidingSeat` : le siège local, ou celui
  *  du transport pour un intent), au rang `rangDAjout` — point d'entrée UNIQUE de la composition d'équipe (PartyScreen, HeroSelector,

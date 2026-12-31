@@ -21,7 +21,6 @@ import {
   charRollPairs,
   jetLu,
   gainDesCaracteristiques,
-  choixDesYeux,
   gainDeLaMethode,
   coastalSwapAvailable,
   draftChars,
@@ -68,8 +67,6 @@ import {
   withClasse,
   withCoastalSwap,
   withCompteur,
-  withCouleurDesYeux,
-  withCouleurDesCheveux,
   withEvenCareerSkillAdvances,
   withIgnoreRestrictions,
   withImportance,
@@ -105,7 +102,6 @@ import {
   withAge,
   withTaille,
   plageDeLAge,
-  physiquePropose,
   withCarriereVecue,
   withOption,
   withSpecVecue,
@@ -124,6 +120,7 @@ import {
   sexesAdmis,
   refusDuTalentVise,
 } from './brouillon';
+import { choixDesYeux, physiquePropose, withCouleurDesCheveux, withCouleurDesYeux } from './physiqueAuChoix';
 import { procedureDe, type CharMode, type Gain } from './procedure';
 import {
   advancementLabel,

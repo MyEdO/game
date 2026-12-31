@@ -10,16 +10,13 @@ import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/sche
 import { catalogueDuBanc } from '../banc.testkit';
 import { raceDetailSection } from '../codex/categories/personnage';
 import {
-  choixDesYeux,
   draftSpecies,
   newDraft,
-  physiquePropose,
   withAge,
-  withCouleurDesCheveux,
-  withCouleurDesYeux,
   withSpecies,
   withTaille,
 } from './brouillon';
+import { choixDesYeux, physiquePropose, withCouleurDesCheveux, withCouleurDesYeux } from './physiqueAuChoix';
 import { avecLePhysique } from './remplir.testkit';
 import { apresLeGeste, rubriquesDeLaPage } from './vueDeLaCreation';
 
