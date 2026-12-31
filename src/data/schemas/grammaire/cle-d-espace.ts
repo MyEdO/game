@@ -173,12 +173,6 @@ export function cleFiltree(base: string, filtre: FiltreDEspace): string {
   return `${base}?${filtresSimples(filtre).map(graphieDuFiltre).join(JOINT_DES_FILTRES)}`;
 }
 
-/** La clé d'une lecture : l'inverse de `lireCleDEspace`. */
-export function cleDeLaLecture(lue: CleLue): string {
-  const cle = lue.filtre ? cleFiltree(baseDe(lue), lue.filtre) : baseDe(lue);
-  return lue.libelles ? cleDesLibelles(cle, lue.libelles) : cle;
-}
-
 /** Les marqueurs d'un filtre de sous-liste (après `?!`) ou d'union, séparés par `separateur` : chacun non vide, sans `=`. */
 function lireLesMarqueurs(cle: string, liste: string, separateur: string): readonly string[] {
   const marqueurs = liste.split(separateur);

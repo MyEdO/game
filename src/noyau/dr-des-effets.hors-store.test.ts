@@ -3,6 +3,7 @@
  * lancé, choisi ou relu, et le plafond de DR d'un Test réussi.
  * LDB 10 l.19 ; LDB 40 l.57 ; CRB 024 l.58-63 ; CRB 065 l.44 ; CRB 076 l.91
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { etapeDuSoinDe, lancerLeSoin, soinTenu } from './soin.testkit';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -19,11 +20,11 @@ import { EMPTY_FLOW, type FlowTest } from '../engine/flowCore';
 import { castingBaseValue, castingValue, focalisationValue, incantationArcane } from '../engine/canauxDeMagie';
 import { castLandProbability, resolveCasting } from '../engine/testDeMagie';
 import { testValue } from '../engine/skills';
-import { findMutationById, spells } from '../data';
+import { spells } from '../data';
 import { drFixe } from '../engine/tests.testkit';
 import { cibleBrute, cibleDe, cibleDuTest, evaluateTest, forcedTR, evaluerLeDeChoisi, estJete, jeterLeDe, type JetDeTest } from '../engine/tests';
 import type { Combatant } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { JEU_DE_TEST, JEU_DE_TEST_5E, mettreLeMJ, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import {
@@ -371,7 +372,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s, le lancement lit les modifica
   });
 
   it('la mutation « Langue pendante » pèse sur l’incantation, et l’aperçu nomme sa ligne', () => {
-    const pendante = structuredClone(findMutationById('langue-pendante')!);
+    const pendante = structuredClone(entreeDe('mutations', 'langue-pendante', catalogueDuProcessus())!);
     const c = mage({ mutations: [{ ...pendante, roll: 1 }] as never });
     const nu = valeurs(mage());
     expect(valeurs(c)).toEqual({ ...nu, langue: nu.langue.map((v) => v - 10) });

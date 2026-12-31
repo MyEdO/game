@@ -19,7 +19,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etatDeBataille';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { seedBattleRng } from './battleRng';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { initialNet } from './etat';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import type { Combatant, Weapon } from '../engine/types';

@@ -20,7 +20,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { faitsDe } from '../engine/faits';
 import { nomDe } from '../engine/nom';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { finalizeBattle } from './combat/victoire';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';

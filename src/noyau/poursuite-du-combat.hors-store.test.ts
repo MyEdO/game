@@ -12,7 +12,7 @@ import { engage as engager } from '../engine/engagement';
 import { setCadence } from '../engine/cadence';
 import type { RuptureDeCombat, VerdictDePoursuite } from '../engine/pursuit';
 import type { Combatant } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { deAuDR, draineCascade, draineEtapes, naitreDOffice } from './cascade.testkit';
 import { refusDeQuitterLeCombat } from './combat/sortieDuCombat';

@@ -5,7 +5,8 @@ import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from './combattantDeTest.testkit';
 import { tableDeLaCoque } from './shipBuild';
 import { vehicleCombatant } from './vehicle';
-import { findVehicleById } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 
 // #1595 c.6220635824, c.6221792068, c.6219992594 — le compte des Blessures critiques d'un coup.
 
@@ -46,7 +47,7 @@ describe('porteurDeCritique — classifieur TOTAL', () => {
 
 // MSRC 29 l.15, l.43 ; MDG 68 l.16, MDG 70 l.13
 describe('Critique de la même Barge au fleuve et en mer', () => {
-  const fiche = findVehicleById('barge-fluviale')!;
+  const fiche = entreeDe('vehicles', 'barge-fluviale', catalogueDuProcessus())!;
 
   it('hors trajet, utilise la table de coque du catalogue', () => {
     expect(tableDeLaCoque(vehicleCombatant(fiche)!)?.id).toBe('navire-fluvial');
@@ -58,7 +59,7 @@ describe('Critique de la même Barge au fleuve et en mer', () => {
 
   it('une voie dont la table ne se tire pas ne la donne qu’au véhicule qui la déclare', () => {
     expect(tableDeLaCoque(vehicleCombatant(fiche, undefined, 'terrestre')!)?.id).toBe('navire-fluvial');
-    expect(tableDeLaCoque(vehicleCombatant(findVehicleById('chariot-leger')!, undefined, 'terrestre')!)?.id).toBe('vehicule-a-quatre-roues');
+    expect(tableDeLaCoque(vehicleCombatant(entreeDe('vehicles', 'chariot-leger', catalogueDuProcessus())!, undefined, 'terrestre')!)?.id).toBe('vehicule-a-quatre-roues');
   });
 });
 

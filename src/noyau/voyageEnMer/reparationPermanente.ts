@@ -3,7 +3,7 @@ import { atelierDansLaVille } from '../ateliersDeLaVille';
 import { caleSecheDuLieu, estBateauFluvial, lieuDuGroupe, villeQuiCommerce } from '../worldMap';
 import type { InstallationsDuLieu, MapPlace } from '../worldMap';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
+import { stakeRef, type GenreDEnjeu } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { designeGaranti } from '../ligneDeJet';
 import type { StakeRef } from '../../data';
 import { etatAZeroTenu, reparationsDeLaCoque, tableDeLaCoque } from '../../engine/shipBuild';
@@ -73,7 +73,7 @@ interface BaremeDeReparation {
   /** Le dé des heures d'une réussite, ou les minutes de chaque essai. */
   duree: Tirage | { minutes: number };
   repareLesCritiques: boolean;
-  enjeux: Record<VoieDeReparation | 'permanente', string>;
+  enjeux: Record<VoieDeReparation | 'permanente', GenreDEnjeu<'voyage'>>;
 }
 interface ChantierDuLieu { porteur: PorteurDeCoque; escale?: string; bareme: BaremeDeReparation }
 

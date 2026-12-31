@@ -20,7 +20,7 @@ import { runFlow } from './effets/effets';
 import { testFlow } from './monde/flow';
 import { chancesDuJet } from './soldeDuJet';
 import { franchirLeRound, jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { stacks } from '../engine/pionsDEtat';
 import { combatTestPenalty, conditionGating, drDesEffets, testStatePenaltyParts } from '../engine/porteeDUnTest';
 import { poserLEtat } from '../engine/poseDesEtats';

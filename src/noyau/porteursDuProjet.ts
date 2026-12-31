@@ -195,7 +195,6 @@ export const FORMULAIRES: { readonly [S in SorteDePorteur]: FormulaireDuPorteur<
     exclus: exclusDeLaRegion,
   },
   carte: { acces: { document: 'carte' }, schema: worldMapSchema, portee: 'worldMap', champs: (carte) => [['label'], ['params'], ['depart'], ['enceinteBatie'], ...(carte.decor ? champsDuTerrainNu('decor') : [])] },
-  projet: { acces: { document: 'projet' }, schema: projetSchema, champs: () => [['activeAxes']] },
   ...formulairesDesRegistres as { readonly [R in RegistreCreable]: FormulaireDuPorteur<DonneeDuPorteur[R]> },
   ecart: { acces: { document: 'narratif', collection: 'ecartes' }, sel: 'ecart', schema: ecartSchema, portee: 'narratif', logique: true, champs: () => [['motif']] },
   narratif: { acces: { document: 'narratif' }, schema: narratifSchema, portee: 'narratif', champs: () => [['ouverture'], ['recits']], choix: choixDesRecits },
@@ -459,8 +458,7 @@ export function choixDuChamp<S extends SorteDePorteur>(sorte: S, donnee: DonneeD
   }
   const etapes = choixDesEtapes(noeuds, donnee, chemin, cadre.catalogue);
   if (etapes) return etapes;
-  const porteur = sorte === 'projet' ? cadre.projet : donnee;
-  const locaux = choixDeLaReferenceLocale(noeuds, ouvreursDuCadre([formulaire.schema, porteur], cadre), ouvreursInterieursDesObjets.reverse(), cadre.catalogue);
+  const locaux = choixDeLaReferenceLocale(noeuds, ouvreursDuCadre([formulaire.schema, donnee], cadre), ouvreursInterieursDesObjets.reverse(), cadre.catalogue);
   const duPorteur = formulaire.choix?.(donnee, chemin, cadre);
   return locaux && duPorteur ? duPorteur.filter((c) => locaux.some((l) => memeJsonCanonique(l.valeur, c.valeur))) : locaux ?? duPorteur;
 }

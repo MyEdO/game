@@ -5,7 +5,7 @@ import { isDescriptiveZone, layerTiles, type Scene } from './monde/scene';
 import { isRoomZone } from './monde/rooms';
 import { EFFECT_ZONE_SEEDS } from './sceneEditLecture';
 // `putLayer` : appelant unique `noyau/mapSpec.ts` (`buildScene`), sans porte d'écran (#855).
-import { editEntity, editEntityCombat } from './sceneEdit/entites';
+import { editEntity } from './sceneEdit/entites';
 import { putLayer } from './sceneEdit/terrain';
 import { setSceneScalaires } from './sceneEdit/porteurs';
 import { setSceneLabel, renameScene, setSceneFlags } from './sceneEdit/racine';
@@ -13,10 +13,7 @@ import { editEntry } from './sceneEdit/entrees';
 import {
   addArchitectureBody,
   patchArchitectureBody,
-  patchArchitecturePart,
   patchBuildingMass,
-  patchRoofExclusion,
-  addRoofExclusion,
   setFacadeSectionZ,
   addFacadeSection,
   addFacadeFeature,
@@ -186,18 +183,6 @@ describe('édition de scène — patch d’entité', () => {
     expect(e.facing).toBe('N');
   });
 
-  it('editEntityCombat fusionne DANS combat sans écraser l’existant', () => {
-    const out = editEntityCombat(base(), 'e0', { skills: [{ id: 'projectiles', spec: 'poudre-noire', value: 40 }] }, CAT);
-    const e = out.entities[0];
-    expect(e.combat?.skills?.[0].spec).toBe('poudre-noire');
-    expect(e.combat?.hiddenUntilCombat).toBe(true); // préservé
-  });
-
-  it('no-op si l’entité est absente', () => {
-    const s = base();
-    expect(editEntity(s, 'nope', { facing: 'S' }, CAT)).toEqual(s);
-    expect(editEntityCombat(s, 'nope', { spells: ['x'] }, CAT)).toEqual(s);
-  });
 });
 
 describe('édition de scène — putLayer', () => {
@@ -277,15 +262,6 @@ describe('édition de scène — corps d’architecture : écrivains bornés du 
     expect(buildingRoofMaterial({ id: 'echoppe' }, CAT), 'fixture : deux types aux couvertures distinctes').not.toEqual(buildingRoofMaterial({ id: 'maison' }, CAT));
     expect(couvertures(patchArchitectureBody(scene, 'corps', { style: { id: 'echoppe' } }, CAT))).toEqual([buildingRoofMaterial({ id: 'echoppe' }, CAT)]);
     expect('label' in body(patchArchitectureBody(patchArchitectureBody(scene, 'corps', { label: 'Logis' }, CAT), 'corps', { label: undefined }, CAT), 'corps')).toBe(false);
-  });
-
-  it('l’emprise d’un volume et d’une exclusion est plafonnée à la carte, comme à la création', () => {
-    const { scene, id, storeyId } = corps();
-    const partId = body(scene, id).storeys[0].parts[0].id;
-    const out = patchArchitecturePart(scene, id, storeyId, partId, { foot: { x: 9, y: -1, w: 3, h: 9 } });
-    expect(body(out, id).storeys[0].parts[0].foot).toEqual({ x: 3, y: 0, w: 3, h: 6 });
-    const ex = patchRoofExclusion(addRoofExclusion(scene, id, 0, { x: 0, y: 0, w: 2, h: 2 }, CAT), id, 0, { rect: { x: 7, y: 0, w: 2, h: 2 } }, CAT);
-    expect(body(ex, id).roofExclusions?.[0].rect).toEqual({ x: 4, y: 0, w: 2, h: 2 });
   });
 
   it('une masse de toiture garde un niveau entier ≥ 1 et une pente dans `PENTE_TOIT_DEG`', () => {

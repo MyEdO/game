@@ -2,11 +2,20 @@
  *  compagnie de sa faction lui offre à son lieu, payé de ses gages par elle, et y fait son affaire ; ou il mène le groupe,
  *  payé de ses Revenus au travail. Les contrats du tableau d'annonces de la tour d'Eriksson.
  *  Lustria 81 l.11-27 ; LDB 75 ; CRB 048 l.143 ; MyEdO/game#7021 */
+import { careersForSpecies } from '../../../src/data/schemas/catalogue/carrieresAleatoires';
 import { degreDuCiel } from '../../../src/engine/ciel';
 import { afterAll, describe, expect, it } from 'vitest';
 import {
-  bourseDeLaCompagnie, brouillonDeLaPartie, careersForSpecies, carriereSousLEdition, especesOffertes, paquetDuJeu, rencontreAuxDesDuMonde,
-  siteEnVue, toBrass, withCareer, withSpecies,
+  bourseDeLaCompagnie,
+  brouillonDeLaPartie,
+  carriereSousLEdition,
+  especesOffertes,
+  paquetDuJeu,
+  rencontreAuxDesDuMonde,
+  siteEnVue,
+  toBrass,
+  withCareer,
+  withSpecies,
 } from '../../../src/noyau';
 import { draineCascade, poseSansEffet } from '../../../src/noyau/cascade.testkit';
 import { bus, EVT } from '../../../src/noyau/bus';

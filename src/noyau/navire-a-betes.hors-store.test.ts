@@ -24,7 +24,7 @@ import { toucheAuJetPose } from '../engine/toucheResolue';
 import { fixtureText } from '../i18n/fixtureText';
 import { sinistrerLesCoques } from './possessionsFlow';
 import { garanti } from '../lib/garanti';
-import { reliefEtToitureDeTest } from '../scenes/test-fixture';
+import { reliefEtToitureDeTest } from '../scenes/scene.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { applierDe } from './cascade';
 import { draineCascade, jouerLInitiative } from './cascade.testkit';

@@ -20,6 +20,8 @@
  *    au socle faute de siège ;
  *  - ce que l'appelant fera APRÈS le coup ne se joue qu'APRÈS le dé.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { oupsMisfire } from '../data/schemas/catalogue/oups';
 import { D10_AU_MOINS } from '../engine/traits/dispatch';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
@@ -43,7 +45,6 @@ import { makeRNG } from '../engine/dice';
 import { applyOps } from '../engine/ops';
 import { nomDe } from '../engine/nom';
 import { armeDePosteDeTest } from '../engine/objetsDeTest.testkit';
-import { oupsMisfire } from '../data/oups';
 import { t } from '../i18n';
 import { MANQUE_DE_TEST } from '../engine/journal.testkit';
 import { faitsDe } from '../engine/faits';
@@ -185,7 +186,7 @@ describe('Incident de tir : le jet de la Maladresse décide, sans Tableau des Ou
     tirRateSur(66, canon);
     expect(etapesDeMaladresse()).toEqual([]);
     expect((banc.getState().battle?.log ?? []).map((l) => l.entree), 'la rangée de l’Incident').toContainEqual({
-      sorte: 'donnee', cible: { category: 'oups', id: oupsMisfire().id }, detail: { nature: 'maladresse', nom: 'bretteur', jet: 66, libelle: oupsMisfire().label },
+      sorte: 'donnee', cible: { category: 'oups', id: oupsMisfire(catalogueDuProcessus()).id }, detail: { nature: 'maladresse', nom: 'bretteur', jet: 66, libelle: oupsMisfire(catalogueDuProcessus()).label },
     });
     expect(brisee(canon), 'la pièce est détruite').toBe(true);
   });

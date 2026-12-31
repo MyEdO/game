@@ -23,7 +23,6 @@ import { itemFromTrappingById } from './items/gabarit';
 import { weaponFromItem } from './items/lots';
 import { bouclierQuiCompte, canPushback, estDefensive } from './qualities/dispatch';
 import { armeDeMainPrincipale } from './combat';
-import { compareEquip } from './equipCompare';
 import { cibleDuTest, evaluateTest } from './tests';
 import type { Combatant, HitLocation, Weapon } from './types';
 import { bouclierDeFixture, qualiteDeFixture, HAST_FX, QUALITE_SANGLE_FX, SHIELD_FX } from './bouclierDuCrb.testkit';
@@ -241,13 +240,6 @@ describe.each([['4e', CAT_4E], ['5e', CAT_5E]] as const)('l’arme Défensive se
   it('la main principale n’est jamais l’arme Défensive, même plus forte', () => {
     const forte: Weapon = { ...MAIN_GAUCHE, hand: 'main', damage: { plusBF: false, flat: 20 }, uid: 'forte' };
     expect(armeDeMainPrincipale(defenseur([EPEE, forte]), cat).uid).toBe('epee');
-  });
-
-  it('la comparaison d’équipement d’un bouclier lit la qualité qui lui donne ses PA', () => {
-    const neuf = itemFromTrappingById(BOUCLIER_T, idsDeTest, undefined, undefined, cat)!;
-    expect(compareEquip(neuf, defenseur([bouclier(1)]), cat).rows).toEqual([
-      { label: 'Protection', current: `${SHIELD} 1`, next: `${SHIELD} 2`, trend: 'up' },
-    ]);
   });
 });
 

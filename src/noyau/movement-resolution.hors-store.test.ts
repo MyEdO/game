@@ -3,7 +3,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createHero } from '../engine/character';
 import { effectiveMovement } from '../engine/encumbrance';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { bus, EVT } from './bus';
 import { resolveMovement } from './combat/deplacement';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';

@@ -17,7 +17,7 @@ import { canauxDuDomaine, itemFromTrappingById } from '../engine/items/gabarit';
 import { focusSkillFor } from '../engine/magic';
 import { estNeeEnPersonnage, type Possession } from '../engine/possession';
 import { garanti } from '../lib/garanti';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { nourri } from '../engine/privation.testkit';
 import { avanceEtapeCascade, draineCascade, poseSansEffet, naitreDOffice } from './cascade.testkit';

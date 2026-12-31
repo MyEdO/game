@@ -22,7 +22,7 @@ import type { EntreeVivante } from '../data/schemas/datasets';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { routeTriggeredTest } from './combat/testsSubis';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { aiOvercastPlan } from './combat/incantation';
 import { castCommitZone } from './combat/lancement';
 import { runFlow } from './effets/effets';

@@ -16,7 +16,7 @@ import { reverseRoll } from '../engine/tests';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { armureUtilisable } from '../engine/pieceDArmure';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { locationLabel, type Combatant, type HitLocation, type ItemInstance, type Weapon } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { redigerLEntree } from '../hote/journal';

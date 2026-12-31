@@ -11,6 +11,7 @@
  * Anti-vacuité SANS cardinal : chaque fichier porteur doit avoir au moins un nœud RÉELLEMENT ouvert
  * (une gate fermée est un no-op légitime, compté à part), et la liste des levées est attendue VIDE.
  */
+import { critTableKeyFor } from '../data/schemas/catalogue/criticals';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { Possession } from '../engine/possession';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -35,7 +36,7 @@ import { itemFromTrappingById } from '../engine/items/gabarit';
 import { decorHorsCombat, noeudsDeTest, porteDeMaladie, rendreMalade, nuitDuMalade, type Noeud } from './noeudsDeTest.testkit';
 import { miscastRowSource } from '../engine/miscast';
 import { LOCALISATIONS_DE_COUP, type ActiveEffect, type Combatant } from '../engine/types';
-import { CRITIQUE_DOCS, critTableKeyFor } from '../data/criticals';
+import { CRITIQUE_DOCS } from '../data/criticals';
 import { gestesDesEffets } from '../engine/gesteOffert';
 import { lancerLeGesteOffert } from './consumableFlow';
 import { resolveCritique } from '../engine/critical';

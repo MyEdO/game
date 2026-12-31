@@ -20,12 +20,6 @@ export interface OffreEnPX {
     | { action: 'sort'; cle: string } | { action: 'talent'; indice: number } | { action: 'niveau' | 'plan' };
 }
 
-type Achat = (o: Pick<OffreEnPX, 'verbe' | 'prix' | 'avoir' | 'refus' | 'suite'> & { attrs: string; taille?: 'petite' }) => string;
-
-export function achatEnPX(achat: Achat, id: string, { geste, apercu, ...offre }: OffreEnPX): string {
-  return achat({ ...offre, ...gesteEnPX(id, { geste, apercu }) });
-}
-
 export function gesteEnPX(id: string, { geste, apercu }: Pick<OffreEnPX, 'geste' | 'apercu'>) {
   const champs: Record<string, string | number> = { id };
   if (geste.action === 'pas') {

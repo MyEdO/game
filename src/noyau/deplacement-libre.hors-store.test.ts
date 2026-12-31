@@ -17,7 +17,7 @@ import type { SpellTarget } from '../engine/spellRange';
 import type { Combatant, Weapon } from '../engine/types';
 import { facingToward } from '../geometry/dir8';
 import { echelleDe } from '../geometry/grid';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { deAuDR } from './cascade.testkit';
 import { casesDeLaPoussee } from './combat/porteBouclier';

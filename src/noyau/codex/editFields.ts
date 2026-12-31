@@ -89,7 +89,7 @@ export interface ValeurDuChoix { valeur: string | number | boolean; libelle: str
 
 function kindOf(key: string, v: unknown): FieldKind {
   // `source` = composite {book,page} SEULEMENT quand la donnée l'est réellement — un `source` MAISON
-  // (littéral string, ex. `axes.json` #409, aucune page RAW à citer) retombe sur l'inférence générique
+  // (littéral string, aucune page RAW à citer) retombe sur l'inférence générique
   // (chaîne courte) plutôt que le widget livre/page (qui écraserait la valeur par un objet au 1er edit).
   if (key === 'source' && v != null && typeof v === 'object') return 'source';
   if (key === 'desc') return 'textarea';
@@ -571,19 +571,13 @@ export function videDuNoeud(noeud: unknown): null | undefined {
   return absence ? absence.vide : null;
 }
 
-/** Le NŒUD du champ admet-il l'absence ? `undefined` quand l'appelant ne tient pas de nœud. */
-export function admetLAbsence(noeud: unknown): boolean | undefined {
-  const absence = absenceDuNoeud(noeud);
-  return absence === undefined ? undefined : absence !== false;
-}
-
 /** Les Tests fixes que déclare la fermeture de chaque nœud (`ouverts`, `declarationDeTestFixe`). */
 const testsFixesSous = memoParIdentite((noeud: object) => ouverts([noeud]).flatMap((n) => declarationDeTestFixe(n) ?? []));
 
 /** Le champ au bout du chemin de longueur `longueur`, dont `noeudsDuPrefixe(j)` sont les nœuds du préfixe de longueur
  *  `j` (`longueur` : ceux du champ), est-il EXIGÉ par le porteur de son Test : le grand-parent déclare un Test fixe
  *  (`declarationDeTestFixe`), le parent ouvre ce Test, et le champ est l'un de ceux qu'il exige, chacun lu à son nœud
- *  (`ouverts`) ? Son absence n'est alors pas admise, quoi qu'en dise son nœud (`admetLAbsence`). */
+ *  (`ouverts`) ? Son absence n'est alors pas admise, quoi qu'en dise son nœud (`absenceDuNoeud`). */
 export function exigeParSonPorteur(noeudsDuPrefixe: (j: number) => readonly unknown[], longueur: number): boolean {
   if (longueur < 2) return false;
   const fixes = noeudsDuPrefixe(longueur - 2).flatMap((n) => (n !== null && typeof n === 'object' ? testsFixesSous(n) : []));

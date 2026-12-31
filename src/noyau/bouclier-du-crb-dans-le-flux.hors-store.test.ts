@@ -6,7 +6,7 @@
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, JEU_DE_TEST_5E } from './banc.testkit';
 import { combatReduit, heroDuDuel, MELEE, reluDans } from './combatDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { advanceTurn } from './combat/passageDuTour';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { ouvrirLaDefense, idDeLaDefense } from './defenseReactive.testkit';

@@ -211,7 +211,7 @@ const champs = {
 
 /** Champs qu'une variante de `spells.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`findSpellById`, `entreeDe`) ; un champ n'entre dans la liste qu'une fois exercé par une donnée réelle. #729 */
-export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'cn', 'range', 'target', 'duration', 'avecUnBienDeLaCible', 'missile', 'damage', 'damageParDR', 'bypass', 'ignoreBE', 'voisins', 'localisationAuChoix', 'cibleObjet', 'impactDiffere', 'imparfaite', 'breathAttack', 'effects', 'surincantation', 'contactALaMain', 'opposed', 'declenches', 'conditionDeLancement', 'maison'] as const;
+const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'cn', 'range', 'target', 'duration', 'avecUnBienDeLaCible', 'missile', 'damage', 'damageParDR', 'bypass', 'ignoreBE', 'voisins', 'localisationAuChoix', 'cibleObjet', 'impactDiffere', 'imparfaite', 'breathAttack', 'effects', 'surincantation', 'contactALaMain', 'opposed', 'declenches', 'conditionDeLancement', 'maison'] as const;
 
 /** La Durée porte-t-elle le « + » de fin ? LDB 47 l.309 */
 const ajoutDeDuree = (d: object | null | undefined): boolean => !!d && 'plus' in d && d.plus !== undefined;
@@ -423,10 +423,8 @@ const doc = document(
 
 export const schema = doc.schema;
 /** L'ENTRÉE scellée (un Sort), pour les lecteurs qui valident une entrée isolée — `schema` emballe le
- *  FICHIER (`z.array`, famille `entite`). */
+ *  FICHIER (`z.array`, famille `entite`).
+ *  @internal */
 export const entree = doc.entree;
 export const meta = doc.meta;
 export const exposition = doc.exposition;
-/** Clés top-level relevées AVANT le sceau — le nœud rendu n'a plus de `.shape`
- *  (`variants-integrity.test.ts`). */
-export const cles = doc.cles;

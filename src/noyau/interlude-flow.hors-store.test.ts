@@ -22,7 +22,7 @@ import { toBrass, fromBrass } from '../engine/money';
 import { partyMoneyTotal, drainGroup } from './bourseFlow';
 import { SOURCE_DE_TEST, verserEnBourse } from './bourse.testkit';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { species } from '../data';
 import { setDataset, resetData } from '../data/overrides';
 import { entreeDeDonnee } from '../engine/journal';

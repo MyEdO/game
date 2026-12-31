@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { belowMinRangeBand } from './toucheResolue';
 import { rangeBandId } from './modificateursDAttaque';
-import { siegeEngines } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 
 /**
  * PORTÉE MINIMALE d'une machine de siège (ADE II 29 l.142/144) — `belowMinRangeBand` est le prédicat
@@ -28,7 +29,7 @@ describe('belowMinRangeBand — comparaison ordinale des bandes', () => {
 });
 
 /** Les 9 machines de siège à DISTANCE d'ADE II (dérivées du catalogue : livre + catégorie). */
-const ade2RangedSiege = siegeEngines().filter(
+const ade2RangedSiege = collectionDuCatalogue('siegeEngines', catalogueDuProcessus()).filter(
   (t) => t.categorie === 'distance' && t.source.book === 'archives-de-l-empire-2',
 );
 

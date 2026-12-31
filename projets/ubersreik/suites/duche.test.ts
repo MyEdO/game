@@ -3,6 +3,7 @@
  *  seigneur, qui tient ses lieux, et la couleur de qui tient son chef-lieu ; un colporteur y achète et y revend une cargaison d'un bourg à l'autre, dans
  *  une charrette du foirail ; un hors-la-loi rejoint la bande des Buttes de Vongal ; un noble fonde son domaine ; des brigands y
  *  tendent une embuscade ; une tour s'y prend devant son enceinte. BI, « La province d'Ubersreik » ; Guide de Roche Noire, « Configuration du terrain » ; MSRC 40 l.124-128 ; ADE3 17 l.5-31 ; DSLF 098 l.5-7 */
+import { campagneDuJeu } from '../../../src/noyau/campagneLivree.testkit';
 import { describe, expect, it } from 'vitest';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { garanti } from '../../../src/lib/garanti';
@@ -10,7 +11,6 @@ import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { exporterLaSauvegarde, paquetDuJeu, type SaveGame } from '../../../src/noyau';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
-import { campagneDuJeu } from '../../../src/noyau/campagneLivree';
 import { acheterAuMarche, trouverLAcheteur, validerLeLotDeDes } from '../../../src/noyau/cargaison.testkit';
 import { bulkCargoRefs } from '../../../src/noyau/carriers';
 import { draineCascade, draineCascadeDifferee } from '../../../src/noyau/cascade.testkit';

@@ -2,10 +2,11 @@
  * Les PORTES D'ENTRÉE du noyau jugent sous le catalogue qu'elles reçoivent (#5070, étape B) : une donnée qui désigne
  * une entrée absente de l'index des ids, présente au catalogue passé, passe chaque porte ; un id mort y est refusé.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { emptyStatblock } from '../data/schemas/catalogue/valeursNeuves';
 import { sousLeBanc } from './persistance/save.testkit';
 import { describe, it, expect } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
-import { emptyStatblock } from '../data/valeursNeuves';
 import { type Scene, type SceneEntity } from './monde/scene';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { parseProject, parseSceneDeProjet } from './documentDeProjet';
@@ -39,7 +40,7 @@ const CAT = catalogueAvec({
 const scene = (groupe: string): Scene => ({ ...emptyScene('scene-des-portes', 3, 3), label: 'Scène des portes', groupes: [groupe] });
 
 /** Un PNJ à statbloc qui porte le groupe `groupe`. */
-const pnj = (groupe: string): SceneEntity => ({ kind: 'personnage', id: 'pnj-des-portes', pos: { x: 1, y: 1 }, statblock: { ...emptyStatblock('PNJ des portes'), groupes: [groupe] } }) as SceneEntity;
+const pnj = (groupe: string): SceneEntity => ({ kind: 'personnage', id: 'pnj-des-portes', pos: { x: 1, y: 1 }, statblock: { ...emptyStatblock('PNJ des portes', catalogueDuProcessus()), groupes: [groupe] } }) as SceneEntity;
 
 /** Un document de projet d'une scène. */
 const projet = (s: Scene) => ({ type: 'projet', id: 'projet-des-portes', label: 'Projet des portes', versionContenu: 1, maison: 'fixture de test', narratif: emptyNarratif(), scenes: [s] });

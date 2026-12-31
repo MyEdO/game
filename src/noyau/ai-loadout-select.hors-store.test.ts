@@ -5,7 +5,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { groupeVitrineDeScenario, idDuHerosDeScenario } from '../scenes/test-scenarios/_heros';
+import { groupeVitrineDeScenario, HEROS_DE_SCENARIO } from '../scenes/test-scenarios/_heros';
 import { scenario as embuscade } from '../scenes/test-scenarios/embuscade';
 import { runEnemyAI } from './combat/tourDeLIA';
 import { applyOps } from '../engine/ops';
@@ -31,7 +31,7 @@ describe('IA — sélection de loadout tir/mêlée (Chasseur fronde)', () => {
     draineEtapes(banc.getState);
     banc.getState().fenetreValider('debutDuRound');
     const b = banc.getState().battle!;
-    const ael = b.combatants.find((c) => c.id === idDuHerosDeScenario('chasseur'))!; // chasseur (fronde + arme simple)
+    const ael = b.combatants.find((c) => c.id === HEROS_DE_SCENARIO['chasseur'].id)!; // chasseur (fronde + arme simple)
     // Héros AUTO (cf. en-tête) : `runEnemyAI` ne joue QUE des combattants `aiDriven` — pour un héros,
     // c'est le drapeau `aiControlled` (ou l'Auto-combat). Sans lui, la fixture ferait jouer par l'IA un
     // héros piloté à la main, situation qu'aucun chemin réel ne produit (`maybeRunEnemyTurn`).

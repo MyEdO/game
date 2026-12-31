@@ -204,7 +204,7 @@ export function especeDuModele(cle: CleDeProgression, id: string, cat: Catalogue
   }
 }
 
-/** Les postes du barème des deux éditions, dans l'ordre des modèles. */
+/** Les postes du barème des deux éditions, dans l'ordre des modèles. @internal */
 export const POSTES_DE_RECOMPENSE = [...Object.keys(RECOMPENSES_4E), ...Object.keys(RECOMPENSES_5E)] as PosteDeRecompense[];
 
 /** Le poste `bareme` du barème : sa valeur fixe, ou sa fourchette. */

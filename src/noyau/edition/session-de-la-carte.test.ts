@@ -661,23 +661,3 @@ describe('les points d’intérêt d’un lieu, sur le plan du lieu de la carte 
     expect([annule.sel, annule.planDuLieu, planDuLieuOuvert(annule), carte(annule).places.length]).toEqual([null, null, undefined, 2]);
   });
 });
-
-describe('les axes actifs du projet, réglés sur l’écran de la carte du monde (#3606 M5, #409)', () => {
-  const jouer = (s: SessionDEdition, ...gestes: GesteDEdition[]) => gestes.reduce(editer, s);
-  const axes = (v?: unknown): Extract<GesteDEdition, { geste: 'valeur' }> => ({ geste: 'valeur', porteur: { sorte: 'projet', id: 'projet' }, chemin: ['activeAxes'], ...(v === undefined ? {} : { valeur: v }) });
-  const surLaCarte = () => jouer(ouvrirLEdition({ id: 'p', scenes: [emptyScene('bourg', 4, 4)], narratif: NARRATIF_VIDE, worldMap: emptyWorldMap('monde') } as ProjetDEdition, { duDepot: false }), { geste: 'document', document: 'carte' });
-
-  it('ils s’écrivent au projet parmi les axes du catalogue, chacun sur un cran, la carte gardée ; un axe hors catalogue est refusé', () => {
-    const s = surLaCarte();
-    const deux = jouer(s, axes(['melee']), axes(['melee', 'tir']));
-    expect([projetEdite(deux).activeAxes, projetEdite(deux).worldMap, deux.historique.passe.length]).toEqual([['melee', 'tir'], projetEdite(s).worldMap, s.historique.passe.length + 2]);
-    expect(refusDeLaValeur(s, axes(['plongee-sous-marine']))).toEqual({ regle: '« plongee-sous-marine » est absent du catalogue des axes (axes.json).' });
-    expect(jouer(deux, axes(['melee', 'tir'])), 'les mêmes axes : rien ne change').toBe(deux);
-  });
-
-  it('vidés, ils sont absents du projet, qui vaut le socle', () => {
-    const vides = jouer(surLaCarte(), axes(['melee']), axes([]));
-    expect(['activeAxes' in projetEdite(vides), vides.historique.passe.length]).toEqual([false, 2]);
-    expect('activeAxes' in projetEdite(jouer(surLaCarte(), axes(['melee']), axes()))).toBe(false);
-  });
-});

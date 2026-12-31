@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { expect, it } from 'vitest';
-import { achatEnPX, ficheDAventure, progressionDAventure } from './ficheDAventure';
+import { ficheDAventure, gesteEnPX, progressionDAventure } from './ficheDAventure';
 import { offreDAchat } from './piecesDAventure';
 
 it('le pas garde sa spécialisation et son aperçu au bout des crans, sans créer de balise', () => {
@@ -8,8 +8,8 @@ it('le pas garde sa spécialisation et son aperçu au bout des crans, sans crée
   const spec = 'Arc "long" & <court>';
   const id = 'a" b';
   const apercu = { nom: spec };
-  const achat = achatEnPX((o) => offreDAchat({ ...o, prix: String(o.prix) }), id, {
-    geste: { action: 'pas', genre: 'competence', cle: 'projectiles', spec }, verbe: '+5', prix: 10, avoir: 20, apercu,
+  const achat = offreDAchat({
+    verbe: '+5', prix: '10', ...gesteEnPX(id, { geste: { action: 'pas', genre: 'competence', cle: 'projectiles', spec }, apercu }),
   });
   const augmentations = { points: 7, objectif: 15, pas: 5, achat };
   page.innerHTML = progressionDAventure({

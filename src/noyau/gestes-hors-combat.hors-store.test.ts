@@ -3,15 +3,18 @@
  * set, un patient, un lanceur et sa cible), le noyau rend le `GesteFermable`. Joué par la partie, le geste offert a son
  * effet ; refusé, son refus est la ligne que le verbe écrit au journal.
  */
+import { casesDuNiveau } from '../engine/casesDeCarriere';
+import { type TalentDesigne } from './monde/advancement';
+import { gesteDAchatDuSort } from './partyFlow';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import {
   buildAdvancementView,
-  casesDuNiveau,
   creerPartie,
   etatInitialDuJeu,
   fenetreDuJeu,
-  gesteDAchatDuSort,
   gesteDeLaPanoplie,
   gesteDeDetermination,
   gesteDeSoins,
@@ -28,15 +31,14 @@ import {
   type Intention,
   type Partie,
   type ResultatDeLAppel,
-  type TalentDesigne,
 } from './index';
 import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import { refusDuRepos } from './ouvertureDuRepos';
 import { heroDuDuel } from './combatDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { createHero } from '../engine/character';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
-import { chaosSpellsOf, spells } from '../data';
+import { spells } from '../data';
 import { eligibleTalent } from '../engine/grimoire';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import type { Combatant } from '../engine/types';
@@ -286,7 +288,7 @@ describe('gesteDAchatDuSort — apprendre un sort désigné', () => {
   });
 
   it('Magie du Chaos au Maxi : la prise payée hors de son Domaine épuise le Talent, et le sort suivant est refusé comme le verbe le refuse (LDB 10 l.701-705)', () => {
-    const domaine = chaosSpellsOf('nurgle');
+    const domaine = (entreeDe('gods', 'nurgle', catalogueDuProcessus())?.chaosSpells ?? []);
     const w = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 707 }), spells: [], xp: 1000 };
     w.talents = [{ talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 }];
     const horsDomaine = spells.find((sp) => !domaine.includes(sp.id) && eligibleTalent(w, sp)?.kind === 'chaos')!.id;
@@ -309,7 +311,7 @@ describe('un Rituel par la Magie du Chaos (VDM 12 l.23-25)', () => {
   it('ne coûte que ses PX : ni prise du Talent, ni Corruption, le Talent au Maxi, et la prise gratuite reste due', () => {
     const w = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 707 }), spells: [], xp: 1000, corruption: 0 };
     w.talents = [{ talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 }];
-    const domaine = chaosSpellsOf('nurgle');
+    const domaine = (entreeDe('gods', 'nurgle', catalogueDuProcessus())?.chaosSpells ?? []);
     avecGroupe([w], (partie) => {
       const lu = () => partie.etat().party[0];
       partie.envoyer({ type: 'acheterLeSort', args: [w.id, 'creer-un-familier'] });

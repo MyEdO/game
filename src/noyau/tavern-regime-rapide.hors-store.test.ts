@@ -17,7 +17,7 @@ import { draineCascade } from './cascade.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
-import { findTavernGameById, fastTavernGame, TAVERN_FAST_RULE, tavernFastRegime } from '../engine/tavernGame';
+import { findTavernGameById, TAVERN_FAST_RULE, tavernFastRegime } from '../engine/tavernGame';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { toBrass } from '../engine/money';
 import { bourseOf } from '../engine/bourse';
@@ -107,9 +107,6 @@ describe('Régime RAPIDE — la règle optionnelle, DISTINCTE de l’ouverture d
     // La Compétence indiquée, elle, est jouée telle quelle — spécialisation comprise.
     expect([jeu('cerevis').skill, jeu('flechettes').skill])
       .toEqual([{ id: 'pari' }, { id: 'projectiles', spec: 'lancer' }]);
-    // L'override MAISON vit en DONNÉE (`fastSkill`), éditable : posé, c'est lui qui joue.
-    const maison = fastTavernGame({ ...brasDeFer, fastSkill: { characteristic: 'force', maison: 'lecture d’esprit de l.11' } });
-    expect([maison.skill, maison.characteristic]).toEqual([undefined, 'force']);
   });
 
   it('éteinte, le jeu complet reste intact (les deux régimes coexistent)', () => {

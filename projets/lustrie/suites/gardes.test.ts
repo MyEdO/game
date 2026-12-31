@@ -1,10 +1,10 @@
 /** Voler à Skeggi (MyEdO/game#7651) : les Gardes y veillent, plus ou moins selon le quartier ; un voleur pris en répond
  *  sans procès, par la correction ou les chaînes de la Pierre aux Chaînes ; il rejoint les jakkers du sterk.
  *  Lustria 18 l.5, l.11-15 ; Lustria 21 l.61, l.91-93 ; DSLF 061 l.9-13 ; DSLF 084 l.13-33 */
+import { campagneDuJeu } from '../../../src/noyau/campagneLivree.testkit';
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
-import { campagneDuJeu } from '../../../src/noyau/campagneLivree';
 import { draineCascade, draineEtapes, poseSurDeNonTombe } from '../../../src/noyau/cascade.testkit';
 import { detentionDe } from '../../../src/noyau/compagnies';
 import { refusDuChoix } from '../../../src/noyau/choixDeFenetre';

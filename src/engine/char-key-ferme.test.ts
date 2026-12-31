@@ -3,10 +3,12 @@ import type { z } from 'zod';
 import type { Characteristics, CharKey } from './types';
 import type { MountIncidentEffects } from './travelTables';
 import { charKeySchema } from '../data/schemas/grammaire/valeurs/profil';
-import type { CreatureData, weatherPhysicalTestChars } from '../data';
-import type { MiscastRowEntry } from '../data/overrides';
+import type { CreatureData } from '../data';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { RangeeDe } from '../data/schemas/rangees';
 import { schema as creaturesSchema } from '../data/schemas/defs/creatures/creatures';
 import { schema as activitiesSchema } from '../data/schemas/defs/regles/activities';
+import type * as miscastDef from '../data/schemas/defs/magie/miscast';
 import { schema as miscastSchema } from '../data/schemas/defs/magie/miscast';
 import { schema as weatherSchema } from '../data/schemas/defs/voyage/weather';
 import { schema as tablesSchema } from '../data/schemas/defs/regles/tables';
@@ -47,15 +49,15 @@ describe('CharKey fermé — les tokens courts ne s’écrivent pas (#311, #2724
     const profil: CreatureData['char'] = { 'capacite-de-combat': 40, M: 4, B: null };
     // @ts-expect-error TS2353
     const profilCourt: CreatureData['char'] = { CC: 40 };
-    const test: NonNullable<MiscastRowEntry['test']> = { test: { characteristic: 'force-mentale', difficulty: 'intermediaire' }, echec: [] };
+    const test: NonNullable<RangeeDe<typeof miscastDef>['test']> = { test: { characteristic: 'force-mentale', difficulty: 'intermediaire' }, echec: [] };
     // @ts-expect-error TS2322
-    const testCourt: NonNullable<MiscastRowEntry['test']> = { test: { characteristic: 'FM', difficulty: 'intermediaire' }, echec: [] };
+    const testCourt: NonNullable<RangeeDe<typeof miscastDef>['test']> = { test: { characteristic: 'FM', difficulty: 'intermediaire' }, echec: [] };
     const cavalier: NonNullable<MountIncidentEffects['riderTest']> = { test: { skill: { id: 'chevaucher' }, characteristic: 'agilite', difficulty: 'complexe' }, fallM: 2 };
     // @ts-expect-error TS2322
     const cavalierCourt: NonNullable<MountIncidentEffects['riderTest']> = { test: { skill: { id: 'chevaucher' }, characteristic: 'Ag', difficulty: 'complexe' }, fallM: 2 };
-    const physique: ReturnType<typeof weatherPhysicalTestChars>[number] = 'agilite';
+    const physique: Catalogue['weather.json']['physicalTestChars'][number] = 'agilite';
     // @ts-expect-error TS2322
-    const physiqueCourt: ReturnType<typeof weatherPhysicalTestChars>[number] = 'Ag';
+    const physiqueCourt: Catalogue['weather.json']['physicalTestChars'][number] = 'Ag';
     expect([profil, profilCourt, test, testCourt, cavalier, cavalierCourt, physique, physiqueCourt]).toHaveLength(8);
   });
 });

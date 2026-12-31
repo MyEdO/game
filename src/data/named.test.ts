@@ -1,5 +1,6 @@
+import { isNamed } from './schemas/catalogue/porteurs';
 import { describe, it, expect } from 'vitest';
-import { isNamed, type CreatureData } from './index';
+import { type CreatureData } from './index';
 import { idDeFixture } from './idDeFixture.testkit';
 
 /** Fabrique un `CreatureData` synthétique minimal — seul `named` est lu par `isNamed`,

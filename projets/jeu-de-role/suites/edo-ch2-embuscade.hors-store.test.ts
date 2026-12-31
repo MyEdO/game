@@ -2,6 +2,7 @@
  * Chapitre 2 (EDO 13 à EDO 19) sur le paquet RÉEL, joué du virage aux Sept Rayons : les deux combats, le retour de Hultz, la
  * patrouille et ce que le Doktor en sait. Aucune donnée de fixture : la campagne committée est le sujet. #686
  */
+import { campagneDuJeu } from '../../../src/noyau/campagneLivree.testkit';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { hasCondition } from '../../../src/engine/conditions';
 import { campOf } from '../../../src/engine/relations';
@@ -10,7 +11,7 @@ import { garanti } from '../../../src/lib/garanti';
 import { documentDAuteur, ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { partyMoneyTotal } from '../../../src/noyau/bourseFlow';
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
-import { campagneDuJeu, paquetDuJeu } from '../../../src/noyau/campagneLivree';
+import { paquetDuJeu } from '../../../src/noyau/campagneLivree';
 import { avanceEtapeCascade, draineCascade, naitreDOffice } from '../../../src/noyau/cascade.testkit';
 import { MELEE } from '../../../src/noyau/combatDeTest.testkit';
 import { frapper } from '../../../src/noyau/coupHorsBataille.testkit';

@@ -40,7 +40,7 @@ export function refusDeLaBenediction(s: EtatDInterlude, c: CompositionDActivite,
 }
 
 /** Les divinités que choisit la composition d'une structure qui lit la Bénédiction : celles qui en donnent
- *  (`gods.json › blessings`) sans les laisser au choix du fidèle (`prieresAuChoix`). #6733 ; LDB 41 l.5 ; ADE3 53 l.11-13 */
+ *  (`gods.json › blessings`) sans les laisser au choix du fidèle (`prieresAuChoix`). #6733 ; LDB 36 l.9, LDB 37 l.17, LDB 38 l.9 ; LDB 41 l.5 ; ADE3 53 l.11-13 */
 export const divinitesABatir = (cat: Catalogue): Id<'god'>[] => collectionDuCatalogue('gods', cat).filter((g) => g.blessings.length > 0 && !g.prieresAuChoix).map((g) => g.id);
 
 /** Les Bénédictions de la divinité `dieu` que choisit la composition d'une structure qui la lit (`gods.json › blessings`).

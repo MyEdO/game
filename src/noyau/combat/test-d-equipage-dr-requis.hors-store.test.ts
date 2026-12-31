@@ -9,7 +9,7 @@ import { vehiculeDuLivreDeTest } from '../navireDuLivreDeTest.testkit';
 import { seedBattleRng } from '../battleRng';
 import { ouvrirLeTestDEquipage } from '../navireOps';
 
-import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
+import { stakeRef, type GenreDEnjeu } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { drFixe, verdictFixe } from '../../engine/tests.testkit';
 import { lieuDeTest } from '../../engine/lieuDeTest.testkit';
 import { avecLaPosition } from '../compagnies';
@@ -21,7 +21,7 @@ import { emptyScene } from '../monde/sceneNeuve';
 /** Le rôle, le type de Test d'équipage, l'enjeu et le navire de la fixture. */
 const ROLE = 'role-de-l-equipage-de-test';
 const TYPE = 'test-d-equipage-de-la-fixture';
-const ENJEU = 'enjeu-du-test-d-equipage-de-la-fixture';
+const ENJEU = 'enjeu-du-test-d-equipage-de-la-fixture' as GenreDEnjeu<'voyage'>;
 const NAVIRE = 'navire-de-l-equipage-de-test';
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 const CAT = (() => {

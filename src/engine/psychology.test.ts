@@ -1,3 +1,4 @@
+import { testValue } from './skills';
 import { projeterLesEtats } from './conditions';
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
@@ -10,7 +11,6 @@ import {
   isFrenzyCapable,
   targetedTrigger,
   effectivePsychTraits,
-  calmeValue,
   sourceCombattant,
   vise,
 } from './psychology';
@@ -166,9 +166,9 @@ describe('Acquisition de Traits psychologiques (ADE II Annexe I, règle FACULTAT
 describe('Valeur de Calme : la valeur de Test, États compris (LDB 16 l.125)', () => {
   it('Sonné ×3 retire 30 à la Force Mentale plus les avances de Calme', () => {
     const c = { id: 'c', camp: 'ennemis', characteristics: { 'force-mentale': 50 }, skills: [{ id: 'calme', advances: 10 }], talents: [], traits: [], conditions: [], items: [], weapons: [] } as unknown as Combatant;
-    expect(calmeValue(c, cat)).toBe(60);
+    expect(testValue(c, { skill: { id: 'calme' } }, undefined, cat)).toBe(60);
     projeterLesEtats(c, [{ id: 'sonne', value: 3 }]);
-    expect(calmeValue(c, cat)).toBe(30);
+    expect(testValue(c, { skill: { id: 'calme' } }, undefined, cat)).toBe(30);
   });
 });
 

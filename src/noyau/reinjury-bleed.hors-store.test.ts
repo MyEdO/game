@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { stacks } from '../engine/pionsDEtat';
 import { removeSurgicalTrauma } from '../engine/trauma';
 import type { AttackResult } from '../engine/modeDeCombat';

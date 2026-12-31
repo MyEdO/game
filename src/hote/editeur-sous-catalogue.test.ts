@@ -4,13 +4,15 @@
  * neuf ; une issue refusée ne change rien. Fixture : un véhicule déclaré dans un bassin, posé au seam (`setDataset`)
  * avant l'ouverture, supprimé au Compendium entre deux gestes.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { afterEach, describe, expect, it } from 'vitest';
 import { auPoste, type Edition } from './auPoste.testkit';
 import { remettreLaDonnee } from './catalogue.testkit';
 import type { Bouton, Choix, Formulaire, Ligne, Plan } from './elements';
 import { buildScene } from '../noyau/mapSpec';
 import paquetDeTest from '../scenes/fixtures/paquet-de-test.json';
-import { datasetArray, setDataset } from '../data/overrides';
+import { setDataset } from '../data/overrides';
 import { vehiculeDuLivreDeTest } from '../noyau/navireDuLivreDeTest.testkit';
 
 afterEach(remettreLaDonnee);
@@ -24,8 +26,8 @@ const DECLARE: ReturnType<typeof vehiculeDuLivreDeTest> = { ...vehiculeDuLivreDe
 const VEHICULE = DECLARE.id;
 /** Le véhicule déclaré et son livre, posés au seam. */
 function poserLeVehicule(): void {
-  setDataset('books', [...datasetArray('books'), { id: DECLARE.source!.book, label: 'Livre du navire de test', type: 'books', abbr: 'LNT', langue: null, folder: null }]);
-  setDataset('vehicles', [...datasetArray('vehicles'), DECLARE]);
+  setDataset('books', [...collectionDuCatalogue('books', catalogueDuProcessus()), { id: DECLARE.source!.book, label: 'Livre du navire de test', type: 'books', abbr: 'LNT', langue: null, folder: null }]);
+  setDataset('vehicles', [...collectionDuCatalogue('vehicles', catalogueDuProcessus()), DECLARE]);
 }
 /** Le véhicule supprimé au Compendium, l'issue de l'écriture au dépôt `reussi`. */
 function supprimerAuCompendium(compendium: ReturnType<typeof auPoste>['compendium'], reussi: boolean): void {

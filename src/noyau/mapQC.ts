@@ -17,7 +17,8 @@ const key = (x: number, y: number, z: number) => `${x},${y},${z}`;
 /** Toutes les cases atteignables À PIED depuis `start` (portée illimitée, cross-couche) — léguées par
  *  l'étiquetage des composantes marchables de la scène (`walkReachableFrom`, `path.ts` : la SOURCE
  *  UNIQUE de connectivité, bâtie une fois par scène), plus de parcours propre au harnais. Les clés
- *  portent TOUJOURS leur étage (« x,y,z ») — la convention de ce harnais, pas celle de `path.ts`. */
+ *  portent TOUJOURS leur étage (« x,y,z ») — la convention de ce harnais, pas celle de `path.ts`.
+ *  @internal */
 export function reachableCells(scene: Scene, start: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus()): Set<string> {
   const seen = new Set<string>();
   for (const p of walkReachableFrom(scene, start, cat)) seen.add(key(p.x, p.y, p.z ?? 0));
@@ -70,10 +71,3 @@ function zonesInatteignablesDepuis(scene: Scene, start: { x: number; y: number; 
     .filter((zone) => !zoneWalkableCells(scene, zone, cat).some(atteinte));
 }
 
-/** Étages (`z`) présents dans les cases atteignables depuis `start` — preuve de connexité verticale
- *  (une carte à étages habités z0..zN doit tous les faire apparaître ici). */
-export function reachedFloors(scene: Scene, start: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus()): Set<number> {
-  const out = new Set<number>();
-  for (const k of reachableCells(scene, start, cat)) out.add(Number(k.split(',')[2]));
-  return out;
-}

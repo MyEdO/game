@@ -19,7 +19,7 @@ import { ligneDe } from '../engine/modLine.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { entreeDeFait, faitDePossession, objetPossede } from '../engine/faits';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { offresDeLActif } from './verbesDeLaBarre';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { etapeDuGenre } from './cargaison.testkit';

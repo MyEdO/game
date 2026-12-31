@@ -27,7 +27,7 @@ import { aiOvercastPlan } from './combat/incantation';
 import { applyCast } from './combat/resolutionDuSort';
 import { applyCounterspellOutcome } from './combat/contreSort';
 import { effectiveSpellOf, drDeSurincantation } from './combat/surincantation';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
 import { type BattleState } from './etatDeBataille';
 import { fenetreDIncantation, refusDesOptionsDeSurincantation } from './fenetreDIncantation';

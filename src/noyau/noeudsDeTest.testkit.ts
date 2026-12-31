@@ -1,3 +1,5 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { auxDes, maladieAuxDes, tickDisease } from '../engine/maladie.testkit';
 /**
  * TOUS les nœuds Flow `kind:'test'` de la base app-owned (`src/data/*.json`), scannés sur la DONNÉE
@@ -38,7 +40,7 @@ import { battleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
 import { sceneLieu } from './lieuDuRepos';
 import { type Scene } from './monde/scene';
-import { findDiseaseById, findSymptomById, maladies } from '../data';
+import { maladies } from '../data';
 import type { ActivityDef } from '../engine/equipageDEtape';
 import { flowDeLActivite, type ChoixDuFlow } from './verdictsDInterlude/cibles';
 import { emptyScene } from './monde/sceneNeuve';
@@ -179,14 +181,14 @@ export function decorHorsCombat(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>
  *  pour tout autre nœud. Un symptôme qu'aucune maladie ne porte LÈVE (nœud injouable, nommé). */
 export function porteDeMaladie(n: Noeud): { maladie: string; symptom: string; jours: number } | undefined {
   if (n.fichier === 'maladies.json' && n.chemin === '.dailyTest.test') {
-    const quotidien = findDiseaseById(n.entryId)?.dailyTest;
+    const quotidien = entreeDe('maladies', n.entryId, catalogueDuProcessus())?.dailyTest;
     if (!quotidien) throw new Error(`maladie « ${n.entryId} » : aucun Test quotidien (\`dailyTest\`) dans maladies.json`);
     return { maladie: n.entryId, symptom: quotidien.symptom, jours: 0 };
   }
   if (n.fichier === 'symptoms.json' && n.chemin === '.onTick.test') {
     const porteuse = maladies.find((m) => m.symptoms.some((x) => x.symptom === n.entryId));
     if (!porteuse) throw new Error(`symptôme « ${n.entryId} » : aucune maladie de maladies.json ne le porte`);
-    const cycle = findSymptomById(n.entryId)?.onTick;
+    const cycle = entreeDe('symptoms', n.entryId, catalogueDuProcessus())?.onTick;
     if (!cycle) throw new Error(`symptôme « ${n.entryId} » : aucun cycle (\`onTick\`) dans symptoms.json`);
     return { maladie: porteuse.id, symptom: n.entryId, jours: dureeEnJours(cycle.afterDays ?? 0) };
   }

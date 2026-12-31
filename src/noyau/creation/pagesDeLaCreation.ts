@@ -869,5 +869,3 @@ export function pageDesCompetencesDeCarriere(d: CreatorDraft, contexte: Contexte
     }),
   ];
 }
-
-export const nomsDesGestesDuBrouillon: readonly string[] = Object.keys(GESTES_DU_BROUILLON);

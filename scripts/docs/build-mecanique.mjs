@@ -107,7 +107,6 @@ function rendu() {
 
   // ── INDICE numérique d'une qualité : porté par l'INSTANCE, pas par la capacité ────────────────────
   const INDICE_RUNTIME = declaration('src/engine/qualities/dispatch.ts', 'resolveQualities')
-  const INDICE_AUTHORING = declaration('src/data/schemas/catalogue/refFormatLivre.ts', 'parseQuality')
   const INDICE_TYPE = declaration('src/engine/objetPossede.ts', 'QualityInstance')
   if (!INDICE_RUNTIME.noeud.body?.getText(INDICE_RUNTIME.sf).includes('indice: q.value'))
     abandon(`\`${INDICE_RUNTIME.nom}\` ne dérive plus l'Indice de \`QualityInstance.value\` (${INDICE_RUNTIME.fichier})`)
@@ -405,9 +404,7 @@ Une qualité de munition peut porter, au lieu d'un Indice, une \`majoration\` (�
 \`${MAJORATION_SITE}\`) : la fusion \`${FUSION_MUNITION.nom}\` (\`${FUSION_MUNITION.site}\`) rend
 alors à l'arme tirée une instance dont la \`value\` vaut l'Indice de la même qualité de l'arme + N
 (N si l'arme ne la porte pas).
-La saisie en prose (« Solide 3 ») n'est convertie en instance qu'à l'AUTHORING, par
-\`${INDICE_AUTHORING.nom}\` (\`${INDICE_AUTHORING.site}\`) — le runtime ne re-parse jamais un libellé
-(convention \`indice:{label}\` côté champ d'édition). N'ajoute donc **jamais** un drapeau numéroté
+Le runtime ne parse jamais un libellé (« Solide 3 »). N'ajoute donc **jamais** un drapeau numéroté
 (\`salve3\`) : la capacité marque la présence, l'Indice se lit sur l'instance.
 
 Au Codex, \`capabilities\` n'a **pas** de widget dédié : il retombe dans le formulaire générique

@@ -6,7 +6,6 @@ export const verbe = {
   // jet, sinon `verbe.<verbe>` ; `verbe.<id>` pour tout autre verbe. Lu par le web, la fenêtre
   // d'attaque et tout hôte.
   'verbe.lancer': 'Lancer',
-  'verbe.lancerAll': 'Tout lancer',
   'verbe.gagnerUnAvantage': 'Inverser les dés si c’est mieux',
   'verbe.jouerSansMalus': 'Talent : sans malus',
   'verbe.jouerLeModificateur': 'Jouer le bonus',
@@ -36,7 +35,6 @@ export const verbe = {
   'verbe.cascade.valider.declaration-de-contre-sort': 'Déclarer',
   'verbe.cascade.valider.testEtendu': 'Round suivant',
   'verbe.cascade.fermer': 'Terminer',
-  'verbe.cascade.lancerAll': 'Tout résoudre',
   'verbe.finDeChapitre.fermer': 'Plus tard',
   'verbe.finDeChapitre.valider': 'Clore le chapitre',
   'verbe.ouverture.valider': 'Commencer',
@@ -184,7 +182,6 @@ export const verbe = {
   'verbe.activitesEnMer.investir': 'Mise (CO)',
   'verbe.activitesEnMer.cacher': 'Planque gratuite (CO)',
   'verbe.activitesEnMer.valider': 'Valider la semaine',
-  'verbe.setPendingCampaign': 'Campagne',
   'verbe.viseeDeSiege.fermer': 'Annuler',
   'verbe.zoneADeplacer.fermer': 'Laisser la zone en place',
   'verbe.marchand.fermer': 'Quitter l’échoppe',

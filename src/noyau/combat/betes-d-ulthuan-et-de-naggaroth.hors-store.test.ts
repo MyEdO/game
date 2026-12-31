@@ -19,7 +19,7 @@ import { attaqueNaturelle } from '../../engine/creatureAttacks';
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { Combatant } from '../../engine/types';
 import type { TraitInstance } from '../../engine/statEntry';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { groupeDeScenario } from '../../scenes/test-scenarios/_heros';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { lesDesA } from '../battleRng.testkit';

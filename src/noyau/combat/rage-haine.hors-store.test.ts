@@ -15,7 +15,7 @@ import { degatsDeLaFrappe } from '../monde/ai/frappe';
 import { heroFaceAUnEnnemi, reluDans } from '../combatDeTest.testkit';
 import { deDeCombat, jouerLeTourDeLIA } from '../ouvertureDuTour.testkit';
 import { projeter } from '../../hote/projection';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { isFrenzied } from '../../engine/psychology';
 import { psychDRAdjust } from '../../engine/modificateursDAttaque';
 import { engage } from '../../engine/engagement';

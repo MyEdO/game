@@ -8,7 +8,7 @@ import { ouvrirLeBanc, catalogueDuJeu5e, SANS_DEROUTE, type Banc } from './banc.
 import { avanceEtapeCascade } from './cascade.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { effectiveMovement } from '../engine/encumbrance';
 import { porteeEnCases } from '../engine/grid';
 import { sceneMetresPerTile } from '../geometry/grid';
@@ -24,7 +24,7 @@ import { avecLesConditions } from './elanDuDuel.testkit';
 import { entiteDeLaLigne } from './combatLog';
 import { surnombreSubi } from './combat/surnombre';
 import { franchirLeRound } from './ouvertureDuTour.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';

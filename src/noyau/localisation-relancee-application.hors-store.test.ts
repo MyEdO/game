@@ -9,7 +9,7 @@ import { createHero } from '../engine/character';
 import { critTableRows, critTableKeyFor } from '../engine/critical';
 import { makeRNG } from '../engine/dice';
 import { findTableEntry } from '../engine/tables';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { LOCALISATIONS_DE_COUP, type Combatant, type HitLocation, type Weapon } from '../engine/types';
 import { deDeLaLocalisation } from '../engine/critical.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';

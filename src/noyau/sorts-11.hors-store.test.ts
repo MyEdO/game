@@ -2,6 +2,7 @@
  * LES SORTS DES HAUTS ELFES, DES PEAUX-VERTES, DE LUSTRIE, DE MYRMIDIA ET DE LA GUEULE, joués par la porte du jeu : chacun fait ce que son livre annonce.
  * HEPG 36-37 ; HCVM p. 120, 456-503 ; Lustria 35, 53 ; AA 26-41 ; ADE2 02 ; AU2 05 ; MSRC 17 ; CRB 072
  */
+import { relanceGratuite } from '../engine/activeFlags';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
@@ -39,7 +40,6 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { durationClockMinutes, type CastResult } from '../engine/magic';
 import { evaluateCasting, evaluateMissile } from '../engine/testDeMagie';
 import { chanceInterdite } from '../engine/skills';
-import { freeRerollOf } from '../engine/activeFlags';
 import type { CleDOption } from '../engine/optionsDuLancement';
 import { degatsReduits } from '../engine/mitigation';
 import { manqueDAir } from '../engine/suffocation';
@@ -428,7 +428,7 @@ describe('Myrmidia (AA 26-41)', () => {
   it('Fureur Vengeresse : charge l’adversaire, et relance chaque Test de Corps à corps', () => {
     const b = ouvrir('4e', [mage(), ennemi()]);
     lancer(b, 'fureur-vengeresse');
-    expect([toursImposes(lu(b, 'mage'), cat(b)).map((t) => t.op.geste), !!freeRerollOf(lu(b, 'mage'), 'corps-a-corps', false), !!freeRerollOf(lu(b, 'mage'), 'esquive', false)]).toEqual([['attaquer'], true, false]);
+    expect([toursImposes(lu(b, 'mage'), cat(b)).map((t) => t.op.geste), !!(relanceGratuite(lu(b, 'mage'), 'corps-a-corps', false, undefined) !== undefined), !!(relanceGratuite(lu(b, 'mage'), 'esquive', false, undefined) !== undefined)]).toEqual([['attaquer'], true, false]);
   });
 });
 

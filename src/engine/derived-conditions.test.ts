@@ -1,3 +1,4 @@
+import { severiteEffective } from './passifsDeMaladie';
 import { enJours, auxDes, maladieAuxDes, tickDisease, vivreUnJour } from './maladie.testkit';
 /**
  * États PORTÉS par un canal PASSIF — `syncDerivedConditions` (#1599).
@@ -20,7 +21,7 @@ import { describe, it, expect } from 'vitest';
 import type { Combatant, UpkeepDeferTest } from './types';
 import type { RNG } from './dice';
 import { porteEntretien, applique } from './upkeepPorte.testkit';
-import { contractDisease, severiteEffective } from './disease';
+import { contractDisease } from './disease';
 import { cureDiseases, applyRecoveryDay } from './rest';
 import { syncDerivedConditions, derivedStacks, raisonRefusDetermination, fenetreDetermination, projeterLesEtats } from './conditions';
 import { stacks, setConditionGainedHook } from './pionsDEtat';

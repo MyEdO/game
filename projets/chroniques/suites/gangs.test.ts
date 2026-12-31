@@ -1,9 +1,9 @@
 /** Un membre de gang dans Chroniques (MyEdO/game#7651) : un voleur rejoint un gang établi d'Altdorf, de Nuln ou d'Ubersreik,
  *  et de là seulement. DSLF 061 l.9-13 ; DSLF 067 l.15-17 */
+import { campagneDuJeu } from '../../../src/noyau/campagneLivree.testkit';
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
-import { campagneDuJeu } from '../../../src/noyau/campagneLivree';
 import { draineCascade } from '../../../src/noyau/cascade.testkit';
 import { refusDuChoix } from '../../../src/noyau/choixDeFenetre';
 import { equipesEnCampagne, mefaits, ouvrirLeTour, passerLeTour, poserFace } from '../../../src/noyau/equipes.testkit';

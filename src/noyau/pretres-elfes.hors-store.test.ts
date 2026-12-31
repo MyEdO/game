@@ -40,7 +40,7 @@ import { runFlow } from './effets/effets';
 import { castCommitZone } from './combat/lancement';
 import { castTargetBlock } from './combat/incantation';
 import { checkFocusInterruption } from './combat/focalisation';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import type { BattleState } from './etatDeBataille';
 import { refusDesOptionsDeSurincantation } from './fenetreDIncantation';
 import { expertDeTest, outiller, pratiquer, tirerSansEffet, idDeLActivite } from './interlude.testkit';

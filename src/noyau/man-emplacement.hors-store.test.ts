@@ -4,17 +4,7 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
-import {
-  servablePostes,
-  serveAtPoste,
-  leaveChef,
-  isPosteManned,
-  applyShipPostes,
-  servingCrewPresent,
-  serveTargetPoste,
-  posteCrewSplit,
-  isCrewQualified,
-} from './monde/shipPostes';
+import { servablePostes, serveAtPoste, leaveChef, isPosteManned, applyShipPostes, servingCrewPresent, serveTargetPoste } from './monde/shipPostes';
 import { firedWeapon } from './combat/arme';
 import { hasQuality } from '../engine/qualities/dispatch';
 import { jouerLOffre, offreDuGeste } from './combat/tourPilote';
@@ -40,7 +30,7 @@ import type { Combatant, ShipPoste, FireArc } from '../engine/types';
 import type { Scene } from './monde/scene';
 import { initialNet } from './etat'; // `resolveAttack` lit `net` (surfaçage de la défense, #989) — l'état forgé le porte
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { entiteDeLaLigne } from './combatLog';
 import { jeterLeD100 } from './battleRng.testkit';
 import { PASSE } from './laissezPasser.testkit';
@@ -545,20 +535,6 @@ describe('(H) Qualification — seul l’équipage avec la Projectiles du Groupe
     expect(servingCrewPresent(chef, all)).toBe(2); // 2 qualifiés = Indice → effectif complet 2/2
   });
 
-  it('renfort NON qualifié (Arc sur une baliste-Arbalète) → occupe la pièce mais N’augmente PAS l’effectif (Exemple 1, AA 79 l.28)', () => {
-    const poste = mkPoste('baliste');
-    const chef = mkActor('chef', 'neutre', { x: 5, y: 6 }); chef.skills = proj('arbalete');
-    const archer = mkActor('archer', 'neutre', { x: 6, y: 5 }); archer.skills = proj('arc'); // mauvais Groupe
-    const all = [mkEmplacement(poste), chef, archer];
-    serveAtPoste(PASSE, chef, poste, all);
-    serveAtPoste(PASSE, archer, poste, all); // rejoint en support…
-    expect(poste.crewIds).toEqual(['chef', 'archer']); // … occupe bien la pièce
-    expect(servingCrewPresent(chef, all)).toBe(1); // … mais ne compte PAS (Arc ≠ Arbalète)
-    const { qualified, aides } = posteCrewSplit(poste, all);
-    expect(qualified.map((c) => c.id)).toEqual(['chef']);
-    expect(aides.map((c) => c.id)).toEqual(['archer']); // corps présent qui « aide » (AA 79 l.7), greyé dans le tooltip
-  });
-
   it('chef NON qualifié (Arc seul) → effectif 0 malgré un chef présent (le cas « Chef + 0 effectif » à expliquer)', () => {
     const poste = mkPoste('baliste');
     const chef = mkActor('chef', 'neutre', { x: 5, y: 6 }); chef.skills = proj('arc');
@@ -568,11 +544,4 @@ describe('(H) Qualification — seul l’équipage avec la Projectiles du Groupe
     expect(servingCrewPresent(chef, all)).toBe(0); // … mais effectif 0 (chef non qualifié) → tooltip cohérent
   });
 
-  it('isCrewQualified — feedback « Servir » du héros actif : vrai avec la Projectiles du Groupe, faux sinon', () => {
-    const poste = mkPoste('baliste');
-    const qualifie = mkActor('q', 'groupe', { x: 5, y: 6 }); qualifie.skills = proj('arbalete');
-    const profane = mkActor('p', 'groupe', { x: 5, y: 6 }); profane.skills = proj('arc');
-    expect(isCrewQualified(qualifie, poste)).toBe(true);
-    expect(isCrewQualified(profane, poste)).toBe(false);
-  });
 });

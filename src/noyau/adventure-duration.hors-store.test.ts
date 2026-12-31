@@ -11,7 +11,7 @@ import { draineCascade } from './cascade.testkit';
 import { actorStatus } from '../engine/social';
 import { applyOps } from '../engine/ops';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { fromBrass } from '../engine/money';
 import { verserEnBourse } from './bourse.testkit';
 import { pointsDesEffets } from '../engine/auStatut.testkit';

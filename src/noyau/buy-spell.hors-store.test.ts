@@ -20,7 +20,7 @@ import { bibliothequeDe, collectionDuCatalogue, entreeDe, type Catalogue } from 
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { file as fichierDesSorts } from '../data/schemas/defs/magie/spells';
 import { catalogueDu } from '../engine/catalogueDu';
-import { talentMaxById } from '../engine/careerSlots';
+import { talentMaxById } from '../engine/acquisitionTalents';
 import { nomDe } from '../engine/nom';
 import { donneeDe } from '../engine/journal.testkit';
 import { entreeDeRefus } from '../engine/journal';

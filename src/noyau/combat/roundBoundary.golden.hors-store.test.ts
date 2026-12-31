@@ -6,7 +6,7 @@ import { advanceTurn } from './passageDuTour';
 import { createHero } from '../../engine/character';
 import { seedBattleRng, battleRng } from '../battleRng';
 import { poserLEtat } from '../../engine/poseDesEtats';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { donneeDe, faitDEtat } from '../../engine/journal.testkit';
 import { COND } from '../../engine/etatsNommes';
 

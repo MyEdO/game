@@ -1,8 +1,10 @@
+import { tirerLaFourchette } from './statEntry.testkit';
 import { describe, it, expect } from 'vitest';
-import { facultatifsOfferts, isOptionalNote, parseStatEntry, resoudreTrait, statName, tirerLaFourchette, traitsDuPorteur } from './statEntry';
+import { facultatifsOfferts, isOptionalNote, parseStatEntry, resoudreTrait, statName, traitsDuPorteur } from './statEntry';
 import { LOCALISATIONS_DE_COUP, type EffectSource } from './types';
 import { creatureToCombatant, porteurDuProfil, statblockToCombatant } from '../noyau/monde/spawn';
-import { findCreatureById } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { armourPhysiqueAt } from './armourBypass';
 import { sourceDeLaGraine } from '../noyau/rollSeam';
 
@@ -113,7 +115,7 @@ describe('traitsDuPorteur / resoudreTrait — d’un Trait posé à l’instance
     expect(LOCALISATIONS_DE_COUP.map((loc) => armourPhysiqueAt(c, loc))).toEqual(Array(6).fill(tiree));
   });
   it('Sirène (ZI 41 l.31) : l’Armure 1-3 facultative choisie se tire au spawn, PA comprises', () => {
-    const sirene = findCreatureById('sirene')!;
+    const sirene = entreeDe('creatures', 'sirene', catalogueDuProcessus())!;
     const armure = sirene.optionals!.find((o) => !isOptionalNote(o) && o.id === 'armure')!;
     const c = creatureToCombatant(sirene, 'sirene-fixture', sourceDeLaGraine, { x: 0, y: 0 }, { optionals: [armure] });
     const tiree = c.traits!.find((t) => t.id === 'armure')!.value!;

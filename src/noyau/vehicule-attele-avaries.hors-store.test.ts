@@ -19,7 +19,7 @@ import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { MELEE } from './combatDeTest.testkit';
 import { humanizeRefus } from './codex/refus';
 import { jouerDesOps } from './effets/ops';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { checkBattleOver } from './combat/finDeCombat';
 import { ouvrirLesCritiques } from './critiqueDeNavire';
 import { franchirLeRound, jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';

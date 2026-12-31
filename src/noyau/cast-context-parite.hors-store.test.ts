@@ -13,7 +13,7 @@ import { castingValue, incantationArcane } from '../engine/canauxDeMagie';
 import { castContextMods } from './combat/contexteDuSort';
 import { domainEnvironmentBonus } from '../engine/domainAttributes';
 import { findSpellById } from '../data';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant } from '../engine/types';
 import { idDeLIncantation, incantationPosee, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';

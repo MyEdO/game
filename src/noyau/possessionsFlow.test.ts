@@ -9,8 +9,8 @@ import {
   debarquer,
   cederLaPossession,
   apprendreLeTrait,
-  possessionsByOwner,
   monterLaBete,
+  ownedPossessions,
   quitterLaSelle,
   refusGestePossession,
   refusDAcces,
@@ -235,8 +235,8 @@ describe('possessionsFlow — registre (#615 SOCLE POSSESSIONS T1-c1)', () => {
     const { get, set } = makeHarness([makeHero('h1')]);
     ajouterLaPossession(get, set, mule('h1'));
     ajouterLaPossession(get, set, mule('h2'));
-    expect(possessionsByOwner(get, 'h1')).toHaveLength(1);
-    expect(possessionsByOwner(get, 'h2')).toHaveLength(1);
+    expect(ownedPossessions(get().possessions, 'h1')).toHaveLength(1);
+    expect(ownedPossessions(get().possessions, 'h2')).toHaveLength(1);
   });
 });
 

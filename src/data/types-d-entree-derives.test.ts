@@ -3,8 +3,10 @@
  * du schéma rougit ses lecteurs (#4056). La preuve est de TYPE (`npm run typecheck`) : `toEqualTypeOf` refuse
  * une vue manuscrite, même compatible, et le `@ts-expect-error` rougit (TS2578) si l'ancien nom reste lisible.
  */
+import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { entreeDe } from './schemas/catalogue/catalogue';
 import { describe, it, expect, expectTypeOf } from 'vitest';
-import { findPsychologyById, psychologies, type PsychologyData } from './index';
+import { psychologies } from './index';
 import type { DatasetDe, EntreeDe } from './schemas/datasets';
 import type * as psychologyDef from './schemas/defs/sante/psychology';
 
@@ -14,8 +16,7 @@ type SchemaRenomme = Omit<EntreeDe<typeof psychologyDef>, 'psychImmune'> & { imm
 describe('psychology.json — ses lecteurs lisent le type dérivé de son schéma', () => {
   it('le dataset et sa recherche par id rendent la sortie du schéma', () => {
     expectTypeOf(psychologies).toEqualTypeOf<DatasetDe<typeof psychologyDef>>();
-    expectTypeOf(findPsychologyById).returns.toEqualTypeOf<EntreeDe<typeof psychologyDef> | undefined>();
-    expectTypeOf<PsychologyData>().toEqualTypeOf<EntreeDe<typeof psychologyDef>>();
+    expectTypeOf(entreeDe('psychologies', '', catalogueDuProcessus())).toEqualTypeOf<EntreeDe<typeof psychologyDef> | undefined>();
   });
 
   it('un champ renommé au schéma n’est plus lisible sous son ancien nom', () => {

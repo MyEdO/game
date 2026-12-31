@@ -6,7 +6,7 @@ import { poserLesBlessures } from '../engine/characteristics';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idDeLaStructure } from '../engine/structures';
 import type { Combatant } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { etapeCourante } from './cargaison.testkit';
 import { draineEtapes } from './cascade.testkit';

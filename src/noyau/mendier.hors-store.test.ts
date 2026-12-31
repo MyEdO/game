@@ -24,7 +24,7 @@ import { applyOps } from '../engine/ops';
 import { resolveFormula } from '../engine/formule';
 import { FORMULA_OBJECT_KEYS, type Formula } from '../engine/ops/formules';
 import { activityById, activityAvailableAt } from '../engine/activities';
-import { findEffectTableById } from '../data/effectTables';
+import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { schema as activitiesSchema } from '../data/schemas/defs/regles/activities';
 import { actorStatus, statusMeets, statutTenu } from '../engine/social';
 import { aPassifVisible } from '../engine/trauma';
@@ -34,7 +34,7 @@ import { versDisque } from '../data/schemas/grammaire/prose';
 import { interludeCatalog } from './interlude/catalogue';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { seedBattleRng } from './battleRng';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant } from '../engine/types';
 import type { WorldMap } from './worldMap';
 import { confirmerLeTestDuFlow, pratiquer } from './interlude.testkit';
@@ -220,7 +220,7 @@ describe('Modificateurs de situation d’un Test de flux (LDB 09 l.97 : discours
 
 describe('Échec Stupéfiant (LDB 09 l.97 : « des ennuis ») — la bande RENVOIE à la table MAISON', () => {
   it('les trois volets NOMMÉS par le livre sont tirables, et seuls les deux premiers marquent le héros', () => {
-    const table = findEffectTableById('mendier-ennuis');
+    const table = findEffectTableById('mendier-ennuis', catalogueDuProcessus());
     expect(table.die).toEqual({ n: 1, sides: 10 });
     expect(table.entries.map((r) => `${r.min}-${r.max}`)).toEqual(['1-3', '4-7', '8-10']);
     reglerLaPartie('mendier-amende-sous', 12);
@@ -249,7 +249,7 @@ describe('Échec Stupéfiant (LDB 09 l.97 : « des ennuis ») — la bande RENVO
    * fait tomber l'`expect` d'exclusivité.
    */
   it('le volet des GARDES prend une amende ÉDITABLE, bornée à zéro, et elle SEULE', () => {
-    const gardes = findEffectTableById('mendier-ennuis').entries.find((r) => r.min === 1)!;
+    const gardes = findEffectTableById('mendier-ennuis', catalogueDuProcessus()).entries.find((r) => r.min === 1)!;
     reglerLaPartie('mendier-amende-sous', 30);
     const bourseNue = (soc: number, sous: number): Combatant => {
       const h = heros(soc);

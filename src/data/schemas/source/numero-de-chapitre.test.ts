@@ -5,7 +5,7 @@
  *
  * Chaque couture est prise LÀ OÙ ELLE VIT, jamais réécrite ici : la résolution numéro → fichier
  * (`fichierDuChapitre`), l'ordre des chapitres d'un livre (`prefixesDeChapitres`), la route servie en
- * dev (le middleware de `wfrp:prose-source`, corpus injecté), le schéma d'adresse (`descRefSchema`)
+ * dev (le middleware de `wfrp:prose-source`, corpus injecté), le schéma d'adresse (`descRefSchemaDe`)
  * et la famille `largeur-de-numero` de la garde de format (`sitesDuDossier`).
  */
 import { describe, it, expect, afterAll } from 'vitest';
@@ -24,12 +24,14 @@ import {
   plageEnTexte,
   prefixesDeChapitres,
 } from './decoupe/chapitre.ts';
-import { descRefSchema } from '../grammaire/valeurs/prose';
+import { descRefSchemaDe } from '../grammaire/valeurs/prose';
 // @ts-expect-error - plugin ESM JS (pas de types) — même convention que `vitest.config.ts`
 import { proseSource } from '../../../../scripts/source/prose-source-plugin.mjs';
 import { sitesDuDossier } from '../../../../scripts/raw/check-source-format.mjs';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueAvec } from '../../catalogueAvec.testkit';
+
+const descRefSchema = descRefSchemaDe();
 
 const LIVRE = 'livre-forge';
 /** Un livre plus gros que tout livre réel (max 85 chapitres) : sa largeur de graphie est TROIS. */
@@ -158,7 +160,7 @@ describe('livre FORGÉ à 120 chapitres — la chaîne entière porte le numéro
     expect(chapitres[104].fichier).toBe('105 - Chapitre 105.md');
   });
 
-  it('`descRefSchema` accepte un `ch` à trois chiffres et refuse une graphie à UN chiffre', () => {
+  it('`descRefSchemaDe` accepte un `ch` à trois chiffres et refuse une graphie à UN chiffre', () => {
     const adresse = (ch: string) => ({
       book: LIVRE,
       ch,

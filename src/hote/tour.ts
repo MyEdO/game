@@ -168,7 +168,8 @@ export function remettreLeRapport(o: PartieAuGroupe, rapport: RapportDeRencontre
 }
 
 /** Rend au monde `o` le rapport de l'affaire jouée dans la partie dérivée `derivee` (`rendreLeRapport`), puis joue les
- *  fenêtres du monde jusqu'au repos : le rapport rendu et les entrées du journal de ces appels au monde. */
+ *  fenêtres du monde jusqu'au repos : le rapport rendu et les entrées du journal de ces appels au monde.
+ *  @internal */
 export function rendreLaRencontreJouee(o: PartieAuGroupe, derivee: PartieAuGroupe, issue: IssueDuRapport): { rapport: Extract<RapportDeRencontre, { issues: unknown }>; journal: EntreeDuJournal[] };
 export function rendreLaRencontreJouee(o: PartieAuGroupe, derivee: PartieAuGroupe): { rapport: RapportDeRencontre; journal: EntreeDuJournal[] };
 export function rendreLaRencontreJouee(o: PartieAuGroupe, derivee: PartieAuGroupe, issue?: IssueDuRapport): { rapport: RapportDeRencontre; journal: EntreeDuJournal[] } {

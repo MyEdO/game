@@ -19,7 +19,7 @@ import { MELEE, reluDans } from '../combatDeTest.testkit';
 import { draineCascade } from '../cascade.testkit';
 import { jouerLaManoeuvre } from './passive';
 import { bus, EVT } from '../bus';
-import { cliquerSurLeCombattant } from '../combatOrParty';
+import { cliquerSurLeCombattant } from '../combatOrParty.testkit';
 import type { BattleState } from '../etatDeBataille';
 import { jouerLeTourDeLIA } from '../ouvertureDuTour.testkit';
 import { PASSE } from '../laissezPasser.testkit';

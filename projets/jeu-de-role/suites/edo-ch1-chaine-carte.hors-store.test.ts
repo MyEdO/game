@@ -3,6 +3,7 @@
  * la chaîne (anti-backtracking), et producteurs des drapeaux que la carte et la clôture lisent.
  * Aucune donnée de fixture — la campagne committée est le sujet.
  */
+import { campagneDuJeu } from '../../../src/noyau/campagneLivree.testkit';
 import { idsDeTest, type ConditionCtx } from '../../../src/noyau/moteur.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ENTREES_DU_BANC, ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
@@ -15,7 +16,7 @@ import { startOf } from '../../../src/noyau/monde/scene';
 import { tableTotale } from '../../../src/lib/tableTotale';
 import { diligenceCampaign } from '../campagnes';
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
-import { campagneDuJeu, paquetDuJeu } from '../../../src/noyau/campagneLivree';
+import { paquetDuJeu } from '../../../src/noyau/campagneLivree';
 import { poserLeGroupe } from '../../../src/noyau/marcheDuGroupe';
 import { verserEnBourse } from '../../../src/noyau/bourse.testkit';
 import { draineCascade } from '../../../src/noyau/cascade.testkit';

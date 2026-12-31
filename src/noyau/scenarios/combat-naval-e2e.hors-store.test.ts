@@ -14,7 +14,7 @@ import { garanti } from '../../lib/garanti';
 import { resolveShipUnits } from '../../noyau/shipCrew';
 import { isOutOfAction } from '../../engine/poseDesEtats';
 import { stacks } from '../../engine/pionsDEtat';
-import { cliquerSurLeCombattant } from '../../noyau/combatOrParty';
+import { cliquerSurLeCombattant } from '../../noyau/combatOrParty.testkit';
 import { pathTo, type Pt } from '../../noyau/monde/path';
 import { moveEnv } from '../../noyau/monde/combatGeometry';
 import { distanceDeContact } from '../../noyau/monde/footprint';

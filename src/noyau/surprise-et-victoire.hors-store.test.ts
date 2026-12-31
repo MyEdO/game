@@ -20,7 +20,7 @@ import { mirrorPools } from '../engine/advantagePool';
 import { poserLEtat } from '../engine/poseDesEtats';
 import { elanDe } from '../engine/elan';
 import { faitsDe } from '../engine/faits';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { fixtureText } from '../i18n/fixtureText';
 import { COND } from '../engine/etatsNommes';

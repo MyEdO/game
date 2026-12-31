@@ -12,7 +12,7 @@ import { attackEnv } from '../combat/environnement';
 import { doAttack } from '../combat/porterLeCoup';
 import { previewAttack } from '../combat/apercu';
 import { resolveAttack } from '../combat/resolution';
-import { cliquerSurLeCombattant } from '../combatOrParty';
+import { cliquerSurLeCombattant } from '../combatOrParty.testkit';
 import { combatGeomOf } from '../mount';
 import { seedBattleRng } from '../battleRng';
 import { ligneDe } from '../../engine/modLine.testkit';

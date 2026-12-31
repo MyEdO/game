@@ -13,7 +13,7 @@ import { stacks } from '../../engine/pionsDEtat';
 import { hasCondition, endOfRound } from '../../engine/conditions';
 import { poserLEtat } from '../../engine/poseDesEtats';
 import { fireConditionEffects } from '../declenchement';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { setCadence } from '../../engine/cadence';
 import { runCombatHooks } from '../combatHooks';
 import { cleDeFixture } from '../noyau.testkit';

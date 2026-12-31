@@ -1,7 +1,9 @@
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { specLabel } from '../data/schemas/catalogue/libelles';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { byId, specPoolOf, specCatalogOf, specLabel } from '../data';
-import { specAuCatalogue } from '../data/schemas/catalogue/ids';
+import { specPoolOf } from '../data';
+import { specAuCatalogue, specCatalogOf } from '../data/schemas/catalogue/ids';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { wildcardSpecs } from './careerSlots';
 import { createHero } from './character';
@@ -25,18 +27,18 @@ const hero = (skills: { id: string; advances: number; spec?: string }[]): Combat
   }) as unknown as Combatant;
 
 describe('#1342 L3 — spécialisation hors pool : valide partout, jamais proposée', () => {
-  const savoir = byId('skill', HORS_POOL.skillId)!;
+  const savoir = entreeDe('skills', HORS_POOL.skillId, catalogueDuProcessus())!;
 
   it('la donnée porte le marqueur et sa source', () => {
     const entry = savoir.specs!.find((e) => e.id === HORS_POOL.specId)!;
     expect(entry.pool).toBe(false);
     expect(entry.source?.book).toBeTruthy();
-    expect(specLabel('skills', savoir.id, HORS_POOL.specId)).toBe(HORS_POOL.label);
+    expect(specLabel('skills', savoir.id, HORS_POOL.specId, catalogueDuProcessus())).toBe(HORS_POOL.label);
   });
 
   it('CATALOGUE : l\'id y est désigné, et le catalogue de référence (Codex/éditeur) l\'imprime', () => {
     expect(specAuCatalogue('skill', savoir.id, HORS_POOL.specId, catalogueDuProcessus())).toBe(true);
-    expect(specCatalogOf(savoir)).toContain(HORS_POOL.specId);
+    expect(specCatalogOf(savoir, catalogueDuProcessus())).toContain(HORS_POOL.specId);
   });
 
   it('POOL : ni `specPoolOf`, ni le joker « (Au choix) » du créateur/avancement ne la proposent', () => {

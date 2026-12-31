@@ -7,7 +7,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { creerPartie, etatInitialDuJeu, jetsEnVue, type EntreesDeLaPartie, type EtatDeJeu, type Jeu, type JetEnVue, type LigneDeJet } from './index';
 import { auContact, heroDuDuel } from './combatDeTest.testkit';
 import { cascadeDeTest } from './cascade.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { FLOW_VERBS, type FlowKey } from './flowVerbs';
 import type { CascadeRoll, CascadeStep, PendingCascade } from './pendings/cascade';
 import type { AttaqueDue } from './pendings/attaque';

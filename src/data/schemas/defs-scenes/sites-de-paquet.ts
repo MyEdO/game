@@ -50,7 +50,8 @@ export interface SitesDuPaquet {
   readonly effets: SiteDEffet[];
 }
 
-/** Ce que l'énumérateur lit d'un paquet. */
+/** Ce que l'énumérateur lit d'un paquet.
+ *  @internal */
 export interface PaquetASites {
   readonly scenes: readonly unknown[];
   readonly worldMap?: unknown;
@@ -198,16 +199,6 @@ export function sitesDuNarratifDuPaquet(narratif: unknown, chemin: Chemin = []):
     if (isFlowNode(o.flow)) sitesDeFlow(o.flow, [...ici, 'flow'], ou, out);
   });
   return out;
-}
-
-/** TOUS les sites d'un paquet, dans l'ordre du document. */
-export function sitesDuPaquet(p: PaquetASites): SitesDuPaquet {
-  const parts = [
-    ...p.scenes.map((s, i) => sitesDeLaScene(s, ['scenes', i])),
-    sitesDeLaCarte(p.worldMap, ['worldMap']),
-    sitesDuNarratifDuPaquet(p.narratif, ['narratif']),
-  ];
-  return { conditions: parts.flatMap((x) => x.conditions), effets: parts.flatMap((x) => x.effets) };
 }
 
 /** Chaque nœud d'une Condition (elle-même et ses sous-Conditions `all`/`any`/`not`), avec son chemin. */

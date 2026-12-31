@@ -9,10 +9,10 @@ import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.t
 import { openAttackCascade } from './combat/attaque';
 import { actionALaClotureDeLaFrenesie, deDeCombat, franchirLeRound, jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { seedBattleRng } from './battleRng';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { isFrenzied } from '../engine/psychology';
 import { tavernGameValue } from './tavernFlow';
 import { findTavernGameById } from '../engine/tavernGame';

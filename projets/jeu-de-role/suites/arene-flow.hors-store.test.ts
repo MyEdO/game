@@ -1,3 +1,4 @@
+import { campagneDuJeu } from '../../../src/noyau/campagneLivree.testkit';
 import { evalCondition, flowEffects, idsDeTest, type Condition } from '../../../src/noyau/moteur.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
@@ -9,7 +10,6 @@ import { groupeVitrineDeScenario } from '../../../src/scenes/test-scenarios/_her
 import { lireProjetLivre } from '../../../scripts/source/projetLivre.mjs';
 import { areneCampaign } from '../campagnes';
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
-import { campagneDuJeu } from '../../../src/noyau/campagneLivree';
 import { poserLeGroupe } from '../../../src/noyau/marcheDuGroupe';
 import { lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
 import { avecLaPosition } from '../../../src/noyau/compagnies';

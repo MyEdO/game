@@ -1,4 +1,5 @@
-import { axesTires, degreTire } from '../engine/ciel';
+import { findTableEntry } from '../engine/tables';
+import { axesTires, rangeesDuCiel } from '../engine/ciel';
 import { tableDeLAxe } from './tirageDuCiel';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -520,7 +521,7 @@ describe('#1426 — la POSE fonctionne sur les tables de monde migrées', () => 
   const tablesDuCiel = () => get().catalogue['weather.json'].saisons.flatMap(({ id, decalages }) => axesTires(id, get().catalogue).map((axe) => {
     const tableId = tableDeLAxe(axe, id), def = tableStepDef(tableId)!;
     expect(def, `table du ciel « ${tableId} » enregistrée`).toBeTruthy();
-    return { tableId, def, faces: def.die.sides, mods: decalages ? Object.values(decalages.saison) : [0], degre: (total: number) => degreTire(total, id, axe, get().catalogue) };
+    return { tableId, def, faces: def.die.sides, mods: decalages ? Object.values(decalages.saison) : [0], degre: (total: number) => findTableEntry(rangeesDuCiel(id, axe, get().catalogue), total).id };
   }));
 
   it('Météo : chaque table du ciel couvre son dé d’un seul tenant, sa dernière rangée ouverte en haut (EDOC 052 l.7-14, EDOC 054 l.51 ; MDG 63 l.11)', () => {

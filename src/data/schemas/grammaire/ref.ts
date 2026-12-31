@@ -91,8 +91,6 @@ export const TYPES = {
   lightLevel: { espace: 'lightLevels.json', catalogue: 'paliers d’éclairage' },
   prop: { espace: 'props.json', catalogue: 'décors' },
   building: { espace: 'buildings.json', catalogue: 'bâtiments' },
-  // AXE de forces/faiblesses (#409) : `activeAxes` d'un projet de scène résout AU PARSE.
-  axe: { espace: 'axes.json', catalogue: 'axes' },
   weaponGroup: { espace: 'weaponGroups.json', catalogue: 'groupes d’armes' },
   maneuver: { espace: 'maneuvers.json', catalogue: 'manœuvres' },
   // JEU DE TAVERNE (#1921) : `SceneEntity.tavernGame.id` résout AU PARSE.
@@ -302,7 +300,9 @@ const estRepereDOp = (issue: IssueLue): boolean => issue.params?.[REPERE_OP] ===
 
 /** La FAMILLE du repère que portent les `params` d'une issue — `reference` (`idDe`, `jugerRefLocale`) ou `op`
  *  (`marquerOpAtteinte`) —, `undefined` hors repère. Seule lecture des clés de repère hors de ce module :
- *  la garde du masquage (`parse-de-mesure.test.ts`) instrumente les deux familles. */
+ *  la garde du masquage (`parse-de-mesure.test.ts`) instrumente les deux familles.
+ * @internal
+ */
 export function familleDuRepere(params: unknown): 'reference' | 'op' | undefined {
   const issue = { code: 'custom', path: [], message: '', params } as IssueLue;
   if (params === undefined || params === null) return undefined;
@@ -662,7 +662,7 @@ export interface DeclarationDeRefTypee {
  *  (`declarationDeRefTypee`), patron du registre des feuilles `idDe` (`interne/feuilles.ts`). */
 const REFS_TYPEES = new WeakMap<object, DeclarationDeRefTypee>();
 
-/** La déclaration d'un nœud construit par `refTypee`, `undefined` si le nœud n'en est pas un. */
+/** La déclaration d'un nœud construit par `refTypee`, `undefined` si le nœud n'en est pas un. @internal */
 export const declarationDeRefTypee = (noeud: unknown): DeclarationDeRefTypee | undefined =>
   typeof noeud === 'object' && noeud !== null ? REFS_TYPEES.get(noeud) : undefined;
 

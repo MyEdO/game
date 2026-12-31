@@ -3,7 +3,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { heroFaceAUnEnnemi } from '../combatDeTest.testkit';
 import { avanceEtapeCascade } from '../cascade.testkit';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { bandeTriggeredTest } from './testsSubis';
 import { frozenOpposedBatchStep, rollFrozenOpposedAttacker, sujetDeLOpposition, surLeDRDuJeteur, type TestAEnjeu } from './jetDuTestDeclenche';
 import { resolveFlowTest } from './triggeredTest';

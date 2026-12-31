@@ -2,9 +2,11 @@
  * Le temps du lieu au combat (MyEdO/game#6498) : la portée où il borne la vue, et la poudre qu'il gâte.
  * EDOC 052 l.31, l.35 ; Lustria 83 l.48, l.56
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { beforeEach, describe, expect, it, onTestFinished } from 'vitest';
 import { findTrappingById, type TrappingData } from '../data';
-import { datasetArray, setDataset } from '../data/overrides';
+import { setDataset } from '../data/overrides';
 import { combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
@@ -21,7 +23,7 @@ import { seedBattleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
 import type { BattleState } from './etatDeBataille';
 import type { Jeu } from './etat';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { catalogueSousLesTempsDeTest, voyageSous } from './meteoDuLieu.testkit';
 import { chooseEnemyAction } from './monde/ai';
 import { applyShipPostes } from './monde/shipPostes';
@@ -45,7 +47,7 @@ const objet = (id: string, categorie: TrappingData['categorie'], groupe: string,
 const RECHARGE: TrappingData['qualities'] = [{ id: 'recharge', value: 2 }];
 
 beforeEach(() => {
-  const original = [...datasetArray('trappings')];
+  const original = [...collectionDuCatalogue('trappings', catalogueDuProcessus())];
   onTestFinished(() => setDataset('trappings', original));
   setDataset('trappings', [
     ...original,

@@ -11,7 +11,7 @@ import { HostSession, GuestSession } from './session';
 import { ouvrirLeBanc } from '../../noyau/banc.testkit';
 import { appliquerLIntentionDUnSiege } from '../../noyau/intentionsDeSiege';
 import { castSpell } from '../../noyau/combat/incantation';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { appliquerLInstantane, instantaneDeLaCoop } from '../../noyau/coop';
 import { fenetreDIncantation, type FenetreDIncantation } from '../../noyau/fenetreDIncantation';
 import { initialNet, type NetState } from '../../noyau/etat';

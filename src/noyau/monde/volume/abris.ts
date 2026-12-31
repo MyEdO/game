@@ -7,7 +7,7 @@ import { roomTilesById, occupiedRoomIds } from '../rooms';
 import { spaceCellKey, type ClearedSpace } from './architectureVisibility';
 import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
-import { massSpaceCells, resolveNappes, SECTION_D_EMPRISE, vk } from './toits';
+import { massSpaceCells, resolveNappes, vk } from './toits';
 
 /** SOUS COUVERT — la définition de référence : cette masse coiffe-t-elle la case `x,y` au niveau `z` ?
  *  Son emprise contient la case, et sa nappe est au niveau de la case ou au-dessus. Un niveau
@@ -22,57 +22,29 @@ export function massCovers(mass: Pick<BuildingMass, 'z'>, cells: ReadonlySet<str
   return z <= mass.z && cells.has(vk(x, y));
 }
 
-/** Le COUVERT d'une colonne `x,y` : le niveau de la nappe la plus haute qui la coiffe, la cote
- *  MÉTRIQUE d'égout la plus haute — le point bas du toit, donc la hauteur sous laquelle plus rien ne
- *  tombe du ciel — et la SECTION à laquelle appartient CETTE cote.
- *
- *  `sectionId` suit `ceilingM`, PAS `topZ`. Les deux peuvent désigner deux masses différentes sur une
- *  même colonne : une masse basse posée sur une butte a son égout plus HAUT qu'une masse haute posée
- *  dans le creux. C'est l'égout qui ARRÊTE la pluie (`isSheltered`), donc c'est SA masse que la météo
- *  doit interroger — sinon la vue répond pour une autre nappe et la pluie s'arrête encore en l'air
- *  (#1247). `sectionId` est la MASSE (`mass.id`), ou `toit` pour une emprise, la clé même des éléments de toit
- *  (`RoofEl.sectionId`) : aucun second verdict n'est reposé. */
-export interface ShelterColumn { topZ: number; ceilingM: number; sectionId: string }
-
 /** Le couvert bâti de `scene` (`shelterField`), calculé. */
-function couvertDe(scene: Scene, cat: Catalogue): ReadonlyMap<string, ShelterColumn> {
-  const out = new Map<string, ShelterColumn>();
+function couvertDe(scene: Scene, cat: Catalogue): ReadonlyMap<string, number> {
+  const out = new Map<string, number>();
   for (const nappe of resolveNappes(scene, cat).values())
-    for (const key of nappe.cells) {
-      const prev = out.get(key);
-      const arreteLaPluie = !prev || nappe.shape.eaveHeightM > prev.ceilingM; // l'égout le plus HAUT
-      out.set(key, {
-        topZ: Math.max(prev?.topZ ?? -Infinity, nappe.z),
-        ceilingM: Math.max(prev?.ceilingM ?? -Infinity, nappe.shape.eaveHeightM),
-        sectionId: arreteLaPluie ? ('mass' in nappe ? nappe.mass.id : SECTION_D_EMPRISE) : prev.sectionId,
-      });
-    }
+    for (const key of nappe.cells) out.set(key, Math.max(out.get(key) ?? -Infinity, nappe.shape.eaveHeightM));
   return out;
 }
 
-/** COUVERT BÂTI de la scène, par colonne — l'agrégat de `massCovers` sur toutes les nappes
+/** COUVERT BÂTI de la scène : par colonne `x,y`, la cote (m) d'égout la plus haute, sous laquelle rien ne tombe du ciel — l'agrégat de `massCovers` sur toutes les nappes
  *  (`resolveNappes`, la source unique des hauteurs de toit). Il ne dépend NI de la
  *  vue NI du dégagement : une nappe levée par le cutaway reste un toit, et il n'y pleut pas dessous.
  *  Mémoïsé par scène et catalogue : tout plan modifié — l'éditeur qui retire une masse
  *  (`noyau/sceneEdit/`) — recalcule son couvert. Aucun mécanisme de PARTIE n'abat de masse :
  *  `structureDown` (`noyau/monde/scene.ts`) porte sur les arêtes de mur. */
-const couvertRetenu = memoByRefDeps<Scene, ReadonlyMap<string, ShelterColumn>>();
+const couvertRetenu = memoByRefDeps<Scene, ReadonlyMap<string, number>>();
 
-export function shelterField(scene: Scene, cat: Catalogue = catalogueDuProcessus()): ReadonlyMap<string, ShelterColumn> {
+export function shelterField(scene: Scene, cat: Catalogue = catalogueDuProcessus()): ReadonlyMap<string, number> {
   return couvertRetenu(scene, [cat], () => couvertDe(scene, cat));
 }
 
 /** La case `x,y` est-elle SOUS COUVERT à la cote `hM` ? Sous l'égout de la nappe qui la coiffe. */
-export function isSheltered(field: ReadonlyMap<string, ShelterColumn>, x: number, y: number, hM: number): boolean {
-  const col = field.get(vk(Math.round(x), Math.round(y)));
-  return !!col && hM < col.ceilingM;
-}
-
-/** La SECTION qui COIFFE la case `x,y`, ou `null` si elle est à ciel ouvert — le même index et la
- *  même vérité qu'`isSheltered`, lus par la clé de la loi de dégagement. C'est la couture par
- *  laquelle la météo volumique demande à la VUE ce qu'elle fait du toit qui l'arrête (#1247). */
-export function shelterSectionAt(field: ReadonlyMap<string, ShelterColumn>, x: number, y: number): string | null {
-  return field.get(vk(Math.round(x), Math.round(y)))?.sectionId ?? null;
+export function isSheltered(field: ReadonlyMap<string, number>, x: number, y: number, hM: number): boolean {
+  return hM < (field.get(vk(Math.round(x), Math.round(y))) ?? -Infinity);
 }
 
 const espaceRetenu = memoByRefDeps<SceneDesToits, ClearedSpace>();

@@ -44,7 +44,7 @@ function texteDeLExposition(coeur: Coeur, cascade: 'nuit' | 'voyage', id: string
   const cat = sous(coeur);
   const [bande] = exposureWaveBand([heros()], {
     route: cascade === 'nuit' ? 'exposition-nocturne' : 'etapeExposition', volet: 'froid', difficulte: 'intermediaire', vagues: 1,
-    etape: cascade === 'nuit' ? null : { abri: false }, stake: stakeRef(cascade, id, undefined, cat),
+    etape: cascade === 'nuit' ? null : { abri: false }, stake: stakeRef(cascade, id as never, undefined, cat),
   }, cat).bande;
   return texteDeLEnjeu(cleDe(bande.stake), cat)?.texte;
 }

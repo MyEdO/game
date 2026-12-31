@@ -10,7 +10,7 @@ import { firedAttackBlock } from './combat/environnement';
 import { firedWeapon } from './combat/arme';
 import { resolveAttack } from './combat/resolution';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { AttackResult } from '../engine/modeDeCombat';
 import type { Scene } from './monde/scene';
 import type { Weapon } from '../engine/types';

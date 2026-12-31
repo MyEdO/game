@@ -1,11 +1,12 @@
 /** Les offrandes de Frère Aldo au quai de Salzenmund, jouées sur la campagne livrée. MDG 79 l.7 */
+import { campagneDuJeu } from '../../../src/noyau/campagneLivree.testkit';
 import { beforeEach, expect, it } from 'vitest';
 import { idsDeTest } from '../../../src/noyau/moteur.testkit';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { tousLesHerosDeScenario } from '../../../src/scenes/test-scenarios/_heros';
 import { campagnes } from '../campagnes';
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
-import { campagneDuJeu, paquetDuJeu } from '../../../src/noyau/campagneLivree';
+import { paquetDuJeu } from '../../../src/noyau/campagneLivree';
 import { draineCascade } from '../../../src/noyau/cascade.testkit';
 import { verserEnBourse } from '../../../src/noyau/bourse.testkit';
 import { ouvrirDialogue } from '../../../src/noyau/dialogue';

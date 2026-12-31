@@ -13,7 +13,7 @@ import { computeStateVisible } from './visionState';
 import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
 import { initialNet, type EtatDeJeu } from './etat';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { emptyScene } from './monde/sceneNeuve';
 
 const MIDI = 12 * 60;

@@ -19,7 +19,7 @@ import { modalOwnerOf } from './modalArbiter';
 import { seatOwns } from './sieges';
 import { seedBattleRng } from './battleRng';
 import { resolveCritique } from '../engine/critical';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import type { CascadeStep } from './pendings/cascade';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';

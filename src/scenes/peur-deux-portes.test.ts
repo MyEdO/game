@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { fearSourceFor, agressifEnvers, sourceCombattant } from '../engine/psychology';
 import { psychDRAdjust } from '../engine/modificateursDAttaque';
 import { collectRoundStartPsych, collectRoundEndPsych } from '../noyau/combat/psychologie';
-import { testScene } from './test-fixture';
+import { testScene } from './scene.testkit';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';

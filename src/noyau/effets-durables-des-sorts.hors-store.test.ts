@@ -23,7 +23,7 @@ import { testValue } from '../engine/skills';
 import { formatSpellDuration } from '../engine/spellRangeFormat';
 import { sommeDesModificateursDR, type Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { donnerUnTourNeuf, heroFaceAUnEnnemi } from './combatDeTest.testkit';

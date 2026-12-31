@@ -59,14 +59,12 @@ import {
 import { articleDuCatalogue, maniement, type Maniement } from './equipement';
 
 export {
-  equipementManquant,
   libelleDeLaCondition,
   objetsManquants,
   offreDAchat,
   PAS,
   planDuNiveau,
   porterAuNiveau,
-  porterParLeBudget,
   sourceDeLaGraine,
   suivreLePlan,
   type AchatAuNoyau,

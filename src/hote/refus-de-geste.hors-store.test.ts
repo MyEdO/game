@@ -25,7 +25,7 @@ import { armurierDuRelais } from '../noyau/marchand.testkit';
 import { applyEffects } from '../noyau/effets/effets';
 import { emptyNarratif } from '../noyau/monde/campaignNarratif';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Scene } from '../noyau/monde/scene';
 import { composerLeJeu } from './catalogue';
 import { envoyerLIntention, jouerLAppel } from './geste';

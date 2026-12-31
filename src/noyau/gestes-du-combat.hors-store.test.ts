@@ -25,7 +25,7 @@ import { seedBattleRng } from './battleRng';
 import { setCadence } from '../engine/cadence';
 import { entreeDeNarration } from '../engine/journal';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, EffectSource, ItemInstance } from '../engine/types';
 import { fixtureText } from '../i18n/fixtureText';
 import { startDisengage } from './rompreLeContact';

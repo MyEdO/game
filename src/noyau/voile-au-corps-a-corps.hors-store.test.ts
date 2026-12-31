@@ -27,7 +27,7 @@ import { applyEffects } from './effets/effets';
 import { doAttack } from './combat/porterLeCoup';
 import { runEnemyAI } from './combat/tourDeLIA';
 import { tirerLaBordeeDeLIA } from './combat/navireIA';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import type { CampaignVessel } from './etat';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { fenetreDeDefense } from './fenetreDeDefense';

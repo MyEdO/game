@@ -5,7 +5,7 @@
  * un libellé pris pour un id `'Villageois'`) teste-t-elle ce qu'elle croit ? Non : elle testait le mannequin de
  * repli mort avec #1882. Sites lus : `spawnEnemy({ ref: 'x' }`, `creatureId: 'x'`, le corps `creature: { id: 'x' }`
  * d'un littéral `kind: 'personnage'`, la `ref` d'un outil de pose de personnage. Résolution : le bestiaire pour
- * la réf d'une créature ; le bestiaire, les fiches de coque et d'engin (`findFicheDeVehicule`, `data/index.ts`)
+ * la réf d'une créature ; le bestiaire, les véhicules et les engins de siège
  * et les STRUCTURES pour le `creatureId` d'un combattant (`inanimateCombatant`, `engine/inanimate.ts`, `creatureId: s.refId`, posé par
  * `structureCombatant`, `engine/structures.ts`, `refId: struct.id` et par le spawn des coques et engins) ; le bestiaire SEUL pour la
  * référence d'un vivant (`livingRefSchema`, `defs-scenes/effets.ts`) :
@@ -15,11 +15,13 @@
  * littéral `genre: 'objet'` (`AchatDObjet`, `noyau/monde/planDuNiveau.ts`) se résout aux trappings (`findTrappingById`).
  * Exemptés au SITE (`fichier|ligne du site`) : les tests dont la réf MORTE est le SUJET (refus prouvé).
  */
+import { catalogueDuProcessus } from './data/catalogueDuProcessus';
+import { entreeDe } from './data/schemas/catalogue/catalogue';
 import { describe, it, expect } from 'vitest';
 import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
 import { avecAnalyse, typescript, type FichierSource } from '../scripts/guards/lib/dialecte.mjs';
 import { estSuiteVitest } from '../scripts/guards/lib/fichierVitest.mjs';
-import { findCreatureById, findFicheDeVehicule, findTrappingById, structures } from './data';
+import { findTrappingById, structures } from './data';
 
 /** Les réfs MORTES que leur test PROUVE (refus, repli signalé) — `fichier|ligne du site` (texte, espaces réduits). */
 const MORTES_PROUVEES = new Set<string>([
@@ -29,9 +31,9 @@ const MORTES_PROUVEES = new Set<string>([
 ]);
 
 /** Une créature du bestiaire. */
-const creature = (id: string) => !!findCreatureById(id);
+const creature = (id: string) => !!entreeDe('creatures', id, catalogueDuProcessus());
 /** Le `creatureId` d'un combattant : une créature, une coque ou un engin, ou l'id d'une STRUCTURE (objet inanimé). */
-const refDeCombattant = (id: string) => creature(id) || !!findFicheDeVehicule(id) || structures.some((st) => st.id === id);
+const refDeCombattant = (id: string) => creature(id) || !!entreeDe('vehicles', id, catalogueDuProcessus())?.hull || !!entreeDe('siegeEngines', id, catalogueDuProcessus()) || structures.some((st) => st.id === id);
 
 /** Un objet du catalogue des trappings. */
 const trapping = (id: string) => !!findTrappingById(id);

@@ -11,7 +11,7 @@ import { activeCombatant } from './combat/arme';
 import { maybeRunEnemyTurn } from './combat/passageDuTour';
 import { imposerLesD100 } from './battleRng.testkit';
 import { frapper } from './coupHorsBataille.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { elanDe } from '../engine/elan';
 import { coupAApplique, toucheNonIgnoree } from '../engine/toucheResolue';
 import { type AttackResult } from '../engine/modeDeCombat';

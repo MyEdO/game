@@ -33,15 +33,15 @@ const sceneAvec = (masses: BuildingMass[], w = 12): Scene => {
 };
 
 /** Le couvert par BALAYAGE : la définition brute, masse par masse, telle que `clearedSpace` la lit. */
-function couvertBalaye(scene: Scene): Map<string, number> {
-  const out = new Map<string, number>();
+function couvertBalaye(scene: Scene): Set<string> {
+  const out = new Set<string>();
   for (const body of effectiveArchitecture(scene, CAT))
     for (const mass of body.masses) {
       const cells = massFootprintCells(mass.footprint);
       for (let y = 0; y < scene.dimensions.h; y++)
         for (let x = 0; x < scene.dimensions.w; x++)
           if (massCovers(mass, cells, x, y, mass.z))
-            out.set(`${x},${y}`, Math.max(out.get(`${x},${y}`) ?? -Infinity, mass.z));
+            out.add(`${x},${y}`);
     }
   return out;
 }
@@ -54,8 +54,7 @@ describe('Couvert bâti — UNE vérité pour le dégagement et pour la météo 
   ])('%s : `shelterField` couvre EXACTEMENT les colonnes que `massCovers` couvre', (_cas, scene) => {
     const balaye = couvertBalaye(scene);
     const champ = shelterField(scene, CAT);
-    expect([...champ.keys()].sort()).toEqual([...balaye.keys()].sort());
-    for (const [key, topZ] of balaye) expect(champ.get(key)!.topZ).toBe(topZ);
+    expect([...champ.keys()].sort()).toEqual([...balaye].sort());
   });
 
   it('un allié que le DÉGAGEMENT tient pour abrité est sous couvert pour la MÉTÉO — jamais l’inverse', () => {
@@ -64,7 +63,7 @@ describe('Couvert bâti — UNE vérité pour le dégagement et pour la météo 
       for (let x = 0; x < scene.dimensions.w; x++) {
         const cleared = clearedSpace(scene, [{ x, y, z: 0 }], CAT);
         const abriteParLeDegagement = cleared.roomlessCells.size > 0 || cleared.zoneIds.size > 0;
-        const plafond = shelterField(scene, CAT).get(`${x},${y}`)?.ceilingM ?? -Infinity;
+        const plafond = shelterField(scene, CAT).get(`${x},${y}`)?? -Infinity;
         if (abriteParLeDegagement) expect(isSheltered(shelterField(scene, CAT), x, y, plafond - 0.01)).toBe(true);
       }
   });
@@ -76,7 +75,7 @@ describe('Couvert bâti — UNE vérité pour le dégagement et pour la météo 
     expect(cleared.roomlessCells.size).toBeGreaterThan(0);
     // …et le couvert, lui, n'a pas bougé d'un pouce (aucun paramètre de vue n'y entre).
     const champ = shelterField(scene, CAT);
-    expect(isSheltered(champ, 3, 2, champ.get('3,2')!.ceilingM - 0.01)).toBe(true);
+    expect(isSheltered(champ, 3, 2, champ.get('3,2')! - 0.01)).toBe(true);
   });
 
   it('une masse ABATTUE rouvre le ciel — la seule façon dont le couvert disparaît', () => {
@@ -87,14 +86,7 @@ describe('Couvert bâti — UNE vérité pour le dégagement et pour la météo 
   });
 });
 
-/**
- * QUELLE MASSE ARRÊTE LA PLUIE (#1247) — sur une colonne coiffée par DEUX masses, `ceilingM` (l'égout
- * le plus haut, celui qui arrête) et `topZ` (le niveau le plus haut) peuvent désigner deux masses
- * DIFFÉRENTES : une masse basse posée sur une butte a son égout au-dessus d'une masse de même niveau
- * posée dans le creux. L'écrêtage de la météo interroge la VUE sur `sectionId` : s'il ne suit pas
- * `ceilingM`, la vue répond pour une nappe qui n'arrête rien, et la pluie s'arrête encore en l'air.
- */
-describe('Couvert bâti — `sectionId` suit l’égout qui ARRÊTE, pas le niveau (#1247)', () => {
+describe('Couvert bâti — sur une colonne à deux masses, l’égout le plus haut arrête la pluie (#1247)', () => {
   /** `basse` est sur une butte (son égout est le plus HAUT), `haute` est déclarée AVANT elle et se
    *  tient dans le creux. Elles partagent la colonne (3,0). */
   function scèneÀButte(): Scene {
@@ -112,29 +104,11 @@ describe('Couvert bâti — `sectionId` suit l’égout qui ARRÊTE, pas le nive
     return scene;
   }
 
-  it('la colonne partagée : l’égout vient de la masse sur la BUTTE, et `sectionId` avec lui', () => {
+  it('la colonne partagée a l’égout de la masse sur la butte', () => {
     const champ = shelterField(scèneÀButte(), CAT);
-    const partagée = champ.get('3,0')!;
-    const seuleButte = champ.get('0,0')!;
-    const seulCreux = champ.get('5,0')!;
-    expect(seuleButte.ceilingM, 'témoin : la butte relève bien l’égout de sa masse').toBeGreaterThan(seulCreux.ceilingM);
-    expect(partagée.ceilingM, 'la pluie s’arrête à l’égout le plus HAUT').toBe(seuleButte.ceilingM);
-    expect(partagée.sectionId, 'et c’est CETTE masse que la vue doit trancher').toBe('butte');
-    expect(partagée.topZ, 'les deux masses sont au MÊME niveau : `topZ` ne les départage pas').toBe(0);
-  });
-
-  it('la cote d’arrêt et la section rendue désignent la MÊME masse, colonne par colonne', () => {
-    const scene = scèneÀButte();
-    const champ = shelterField(scene, CAT);
-    const égoutDe = new Map([...effectiveArchitecture(scene, CAT)[0].masses].map((m) => [m.id, m]));
-    for (const [key, col] of champ) {
-      // La masse nommée par `sectionId` couvre bien cette colonne…
-      const [x, y] = key.split(',').map(Number);
-      const m = égoutDe.get(col.sectionId)!;
-      expect(massCovers(m, massFootprintCells(m.footprint), x, y, m.z), `${key} : ${col.sectionId} coiffe la colonne`).toBe(true);
-      // …et aucune AUTRE masse de la colonne n'a d'égout plus haut que le sien.
-      expect(isSheltered(champ, x, y, col.ceilingM - 0.01)).toBe(true);
-      expect(isSheltered(champ, x, y, col.ceilingM + 0.01)).toBe(false);
-    }
+    const [partagée, seuleButte, seulCreux] = ['3,0', '0,0', '5,0'].map((cle) => champ.get(cle)!);
+    expect(seuleButte, 'témoin : la butte relève bien l’égout de sa masse').toBeGreaterThan(seulCreux);
+    expect(partagée).toBe(seuleButte);
+    expect([isSheltered(champ, 3, 0, partagée - 0.01), isSheltered(champ, 3, 0, partagée + 0.01)]).toEqual([true, false]);
   });
 });

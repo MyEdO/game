@@ -12,7 +12,7 @@ import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { aiOvercastPlan } from './combat/incantation';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import type { BattleState } from './etatDeBataille';
 import { fenetreDIncantation, refusDesOptionsDeSurincantation } from './fenetreDIncantation';
 import { type SceneEntity } from './monde/scene';

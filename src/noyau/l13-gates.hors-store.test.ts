@@ -11,7 +11,7 @@ import { applyCast } from './combat/resolutionDuSort';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { createHero } from '../engine/character';
 import { findSpellById } from '../data';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Weapon } from '../engine/types';
 import type { AttackResult } from '../engine/modeDeCombat';
 import type { CastResult } from '../engine/magic';

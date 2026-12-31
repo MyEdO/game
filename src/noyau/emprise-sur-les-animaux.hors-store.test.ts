@@ -4,7 +4,7 @@
  * LDB 21 l.33 ; RM 48 l.257-259
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { findSpellById, spells, type SpellData } from '../data';
 import { bonusDe, poserLesBlessures } from '../engine/characteristics';
 import { toucheParLIncantation, type CastResult } from '../engine/magic';

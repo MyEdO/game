@@ -6,9 +6,10 @@
  * Le chapitre est celui que cite la `source.note` de chaque rangée, dans le livre de sa `source.book`, lu par la porte du
  * Source (`violationsDesLivres`, #5573) : l'invariant rend ses écarts, jamais la prose.
  */
+import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { oupsMisfire, oupsTable } from './schemas/catalogue/oups';
 import { describe, it, expect } from 'vitest';
 import { fichierDuChapitre } from './schemas/source/decoupe/chapitre';
-import { oupsMisfire, oupsTable } from './oups';
 import { violationsDesLivres } from '../../scripts/source/porteDuSource.mjs';
 import { citationsALaLigne } from '../../scripts/guards/lib/folioLineAlign.mjs';
 
@@ -29,8 +30,8 @@ const incidentDuChapitre = (lignes: string[]) =>
 /** Le numéro de chapitre que cite une note (`… LDB 14 l.34` → `14`). */
 const chapitreDeLaNote = (note: string | undefined) => citationsALaLigne(note)[0]?.chapter;
 
-const bandes = oupsTable();
-const incident = oupsMisfire();
+const bandes = oupsTable(catalogueDuProcessus());
+const incident = oupsMisfire(catalogueDuProcessus());
 const rangees = [...bandes, incident].map((e) => ({ id: e.id, label: e.label, book: e.source.book, note: e.source.note, bande: e.kind === 'misfire' ? null : `${e.min}-${e.max}` }));
 
 /** Ce que l'invariant constate : les bandes de chaque chapitre cité, et chaque rangée dont le libellé n'est pas le texte

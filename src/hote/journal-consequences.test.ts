@@ -6,7 +6,7 @@ import { entreeSansObjet, type RaisonSansObjet } from '../engine/ops/sansObjet';
 import { entreeDeCompte, entreeDePiste, entreeDeConsequencePerdue, entreeDeDonnee, entreeDeJalon, type CompteDeFlux, type Piste } from '../engine/journal';
 import { formatMoney, fromBrass } from '../engine/money';
 import { garanti } from '../lib/garanti';
-import { findEffectTableById } from '../data/effectTables';
+import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { brancherLeCatalogue, catalogueBranche } from '../engine/policy';
 import { locationLabel } from '../engine/types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -265,7 +265,7 @@ describe('le journal dit la prose d’une donnée désignée, lue au Codex (#457
 
   it('la prédiction d’un défunt se lit à sa rangée, ou se cite telle que la table l’a convenue', () => {
     const talent = { category: 'talents', id: 'destinee-5e' } as const;
-    const rangee = garanti(findEffectTableById('tableau-des-destinees-5e')?.entries[0], 'tableau-des-destinees-5e', 'première rangée');
+    const rangee = garanti(findEffectTableById('tableau-des-destinees-5e', catalogueDuProcessus())?.entries[0], 'tableau-des-destinees-5e', 'première rangée');
     expect(redigerLEntree(entreeDeDonnee(talent, { nature: 'prophetieDeDestinee', rangee: garanti(rangee.id, 'première rangée', 'id') })))
       .toBe(t('instructionDestinee.prophetie', { prediction: garanti(rangee.desc, 'première rangée', 'prose') }));
     expect(redigerLEntree(entreeDeDonnee(talent, { nature: 'prophetieDeDestinee', prediction: 'La cloche sonnera pour toi.' })))

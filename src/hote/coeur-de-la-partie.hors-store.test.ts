@@ -20,7 +20,7 @@ import { rosterExport, rosterImport } from '../noyau/persistance/roster';
 import { lireSave, snapshotSave, unpackHouseRules } from '../noyau/persistance/save';
 import { instantaneDeLaCoop } from '../noyau/coop';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { t } from '../i18n';
 
 const ouvrir = (jeu: typeof JEU_DE_TEST | typeof JEU_DE_TEST_5E): PartieAuGroupe['partie'] =>

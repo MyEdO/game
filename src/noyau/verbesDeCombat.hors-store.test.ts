@@ -3,22 +3,13 @@
  * publics du Soin, de la Focalisation et de la Dissipation se jouent sans store, sur le duel de
  * `combatDeTest.testkit.ts`. Chaque État se pose par la couture que le jeu appelle (`poserLEtat`, `engage`).
  */
+import { type ActionCtx } from './gestesOfferts';
 import { soinTenu } from './soin.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import {
-  creerPartie,
-  etatInitialDuJeu,
-  activeCombatant,
-  actionGate,
-  type ActionCtx,
-  type EntreesDeLaPartie,
-  type Jeton,
-  type Partie,
-  type ResultatDeLAppel,
-} from './index';
+import { creerPartie, etatInitialDuJeu, activeCombatant, actionGate, type EntreesDeLaPartie, type Jeton, type Partie, type ResultatDeLAppel } from './index';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { Intention } from './partie';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -27,7 +18,7 @@ import { auContact, heroDuDuel } from './combatDeTest.testkit';
 import { computeMoveReach, computeRunReach } from './combat/deplacement';
 import { mountMovement, mountUp, metresDuMouvement, mouvementDeMarche, mouvementDeCourse } from './mount';
 import { sceneMetresPerTile } from '../geometry/grid';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { refusVerrouDAction, projeterLesEtats } from '../engine/conditions';
 import { poserLEtat } from '../engine/poseDesEtats';
 import { engage } from '../engine/engagement';

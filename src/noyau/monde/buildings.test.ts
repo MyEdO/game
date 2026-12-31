@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { wallBetween, isWalkable, wallIsOpen, doorIsOpen, type WallSeg, type Scene } from './scene';
 import { doorAt } from './gestesDePorte';
-import { roofHidden } from './buildings';
 import { couvertDuTir, lineOfSightCover } from './lineOfSight';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_DE_SCENE, MUR_DE_CHATEAU_DU_BANC, structureDeTest } from './sceneCatalogue.testkit';
@@ -80,16 +79,3 @@ describe('INVARIANT COMBAT — la fenêtre n’ouvre pas le passage, coûte un c
   });
 });
 
-describe('roofHidden — cutaway du toit (empreinte)', () => {
-  const roof = { x: 2, y: 2, w: 3, h: 3 };
-  it('masque le toit dès qu’un allié se tient dans l’empreinte', () => {
-    expect(roofHidden(roof, [{ x: 3, y: 3 }])).toBe(true);  // au cœur du bâti
-    expect(roofHidden(roof, [{ x: 2, y: 2 }])).toBe(true);  // coin NO inclus (borne basse)
-    expect(roofHidden(roof, [{ x: 4, y: 4 }])).toBe(true);  // coin SE inclus (borne haute)
-  });
-  it('laisse le toit posé si aucun allié n’est sous l’empreinte', () => {
-    expect(roofHidden(roof, [{ x: 0, y: 0 }])).toBe(false);
-    expect(roofHidden(roof, [{ x: 5, y: 5 }])).toBe(false); // juste hors empreinte (x/y = foot+ w/h)
-    expect(roofHidden(roof, [])).toBe(false);
-  });
-});

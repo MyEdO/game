@@ -162,9 +162,3 @@ export function applyStairFlight(scene: Scene, steps: readonly StairStep[], z: n
   return out;
 }
 
-/** Pose la volée tracée `cells` de la couche `z` vers l'étage `toZ` : des COTES, la traversée verticale
- *  s'en dérive. null si le plan est refusé (`planStairFlight`). */
-export function placeStairFlight(scene: Scene, cells: readonly StairCell[], z: number, toZ: number, cat: Catalogue = catalogueDuProcessus()): Scene | null {
-  const plan = planStairFlight(scene, cells, z, toZ, cat);
-  return plan.ok ? applyStairFlight(scene, plan.steps, z) : null;
-}

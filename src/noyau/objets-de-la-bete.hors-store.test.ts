@@ -21,7 +21,7 @@ import { decharger, estCharge, type PouvoirRechargeable } from '../engine/rechar
 import type { Combatant, ItemInstance } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { finalizeBattle } from './combat/victoire';

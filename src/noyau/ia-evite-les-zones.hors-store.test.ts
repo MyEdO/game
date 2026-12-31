@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE } from './banc.testkit';
 import { heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
 import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Flow } from '../engine/flowCore';
 import type { BattleZone } from './monde/zones';
 import { cleCase } from './monde/ai/frappe';

@@ -2,6 +2,8 @@
  * `trappingRefSchema` (`src/data/schemas/grammaire/reference.ts`) — dotation de POSSESSION `{id, type}`
  * (SOCLE POSSESSIONS #615/#617 §9, #3012), en plus des branches existantes.
  */
+import { menaceIds } from '../../../engine/menace.testkit';
+import { type EntreeDuDataset } from '../catalogue/catalogue';
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
 import { nommerChamps, metaDesChamps } from './meta';
@@ -41,11 +43,10 @@ import vehicles from '../../vehicles.json';
 import classesDuDisque from '../../classes.json';
 import traits from '../../traits.json';
 import { corruptionExposureSchema } from '../defs-scenes/variantesDEffet';
-import { menaceIds } from '../../../engine/menace';
 import { dotationsDuHeros, resolveTrappingChoices } from '../../../engine/trappingChoices';
 import { adresseDeCreation } from '../../../engine/adresseDeCreation';
 import { avecDotations, CARRIERE_FIXTURE } from '../../dotations.fixture';
-import { WATER_EXPOSURE, type CareerLevelData } from '../../index';
+import { WATER_EXPOSURE } from '../../index';
 import { CRITIQUE_DOCS } from '../../criticals';
 import { auChemin } from '../../../lib/objet.mjs';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
@@ -195,7 +196,7 @@ describe('trappingRefSchema — branches de TrappingRef', () => {
   });
 
   it('`{ pick: 1, of }` (Arbalète de poing ou pistolet) résout la 2e branche via resolveTrappingChoices', () => {
-    const ref: CareerLevelData['trappings'][number] = { pick: 1, of: [{ id: 'arbalete-de-poing' }, { id: 'pistolet' }] };
+    const ref: EntreeDuDataset<'careerLevels'>['trappings'][number] = { pick: 1, of: [{ id: 'arbalete-de-poing' }, { id: 'pistolet' }] };
     const resolues = avecDotations(CARRIERE_FIXTURE, { classe: [], niveau: [ref] }, () =>
       resolveTrappingChoices(dotationsDuHeros({}, CARRIERE_FIXTURE), { [adresseDeCreation.dotation([0])]: 1 }));
     expect(resolues.map(({ ref }) => ref)).toEqual([{ id: 'pistolet' }]);

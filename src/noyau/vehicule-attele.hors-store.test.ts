@@ -20,7 +20,7 @@ import { MELEE } from './combatDeTest.testkit';
 import { bus, EVT } from './bus';
 import { humanizeRefus } from './codex/refus';
 import { availableAttacks } from './effetsDeManoeuvre';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { hoverTargeting } from './targeting';
 import { checkBattleOver } from './combat/finDeCombat';
 import { tientSonCamp } from './objectifDeBataille';

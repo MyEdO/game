@@ -574,7 +574,7 @@ export function toucheAuJet(
   return { res: mode ? { ...fin.res, issue: mode.issue } : fin.res, suspendu: fin.suspendu, encaisses };
 }
 
-/** Modifiers posés (diagnostic / garde-fou de test). */
+/** Modifiers posés (diagnostic / garde-fou de test). @internal */
 export function hitModifiers(): readonly HitModifier[] {
   return modifiersPoses();
 }

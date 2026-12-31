@@ -3,7 +3,7 @@
  * les Compétences [à une Compétence] associées à votre divinité (déterminées par le MJ) pour les 1d10 + (Points
  * de Péché) prochaines heures [prochains jours] ».
  *
- * Contrat : la liste du dieu du prêtre (`GodData.associatedSkills`, maison, arbitrage #1653) porte le malus ;
+ * Contrat : la liste du dieu du prêtre (`associatedSkills` de `godsDef`, maison, arbitrage #1653) porte le malus ;
  * 26-30 les frappe toutes pour des HEURES, 56-60 une seule tirée au hasard pour des JOURS ; à l'échéance
  * d'horloge, le malus tombe. Sans divinité, la rangée tirée par une Prière est sans effet et le dit.
  */

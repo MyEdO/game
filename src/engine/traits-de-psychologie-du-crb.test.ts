@@ -5,14 +5,16 @@
  * CRB 115 l.7, l.19, l.62, l.70, l.104 ; CRB 021 l.59, l.258, l.274, l.290, l.624 ; LDB 85 l.13, l.51, l.122, l.142 ;
  * LDB 10 l.1047 ; #1816
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { describe, expect, it } from 'vitest';
 import { composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { VARIANT_RESOLVED_FIELDS as CHAMPS_DE_PSY } from '../data/schemas/defs/sante/psychology';
+import { schema as psychologiesDef } from '../data/schemas/defs/sante/psychology';
+import { champsDeVariante } from '../data/schemas/grammaire/variantes.testkit';
 import { sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { tableTotale } from '../lib/tableTotale';
 import { LIVRE_DE_LA_PSYCHOLOGIE as livre } from './psychologieDeTest.testkit';
-import { datasetArray } from '../data/overrides';
 import { ciblePsy } from './psych/ciblage';
 import { fearSourceFor, isPsychImmune, parsePsychTraits, psychImmuneToFrom, sansPeurVs, sourceCombattant } from './psychology';
 import { effectiveSkillCharKey } from './skills';
@@ -31,7 +33,7 @@ import type { Combatant } from './types';
 import { BLESSURES_DU_BANC } from './tailles.testkit';
 
 const ENVELOPPE = ['desc', 'descRef', 'source', 'alsoIn', 'maison'];
-const VARIANTE_VIDE = tableTotale(CHAMPS_DE_PSY.filter((k) => !ENVELOPPE.includes(k)), () => null);
+const VARIANTE_VIDE = tableTotale(champsDeVariante(psychologiesDef).filter((k) => !ENVELOPPE.includes(k)), () => null);
 const CIBLEE = { targets: ['groupe', 'individu'] };
 const V5E = { when: { coeur: '5e' }, source: sourceDuCoeur('5e') };
 
@@ -78,7 +80,7 @@ const TALENTS = [
 ];
 
 /** Un supplément du registre : un livre sans cœur, offert aux deux. */
-const SUPPLEMENT = datasetArray('books').find((b) => b.coeur == null)!.id;
+const SUPPLEMENT = collectionDuCatalogue('books', catalogueDuProcessus()).find((b) => b.coeur == null)!.id;
 const ETATS = [...livre['etats.json'], { id: 'surpris', type: 'etats', label: 'Surpris', marqueCouleur: '#808080', nonCumulable: true }]
   .map((e) => ({ ...e, source: { book: SUPPLEMENT, page: 1 } }));
 

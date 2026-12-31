@@ -9,7 +9,7 @@ import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes, type PoseDe } from './cascade.testkit';
 import { castCommitZone } from './combat/lancement';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import type { BattleState } from './etatDeBataille';
 import type { CascadeStep } from './pendings/cascade';
 import { REGLAGE_DE_L_AXE } from './reglagesDuJet';

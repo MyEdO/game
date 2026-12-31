@@ -27,7 +27,7 @@ import { hasTalent } from '../engine/canauxDeMagie';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { castCommitZone } from './combat/lancement';
 import { leverLeSort } from './combat/etapes';
 import { menerLeCouple } from './combat/crochets';

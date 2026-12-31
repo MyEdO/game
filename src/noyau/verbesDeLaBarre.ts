@@ -335,6 +335,7 @@ export function offreDeId(id: unknown, cat: Catalogue = catalogueDuProcessus()):
  * les arguments `args` de sa case dans l'état `etat`, celui que déclare son entrée ; l'offre armée (`offreArmee`) se
  * désarme (`desarmerLeMode`, le re-clic de sa case). `null` : sa case attend son paramètre, ou l'action ne se joue pas
  * (`blocked`).
+ * @internal
  */
 export function gesteDeLOffre(etat: Jeu & Partial<CatalogueDeLaPartie>, def: ActionDef, args: ContexteDOffre = {}): GesteDuNoyau | null {
   return gesteSurLActif(etat, etat.battle ? activeCombatant(etat.battle) : undefined, def, args);
@@ -532,12 +533,6 @@ export interface Offre {
   geste: GesteDuNoyau | null;
 }
 
-/** Les offres d'une SURFACE, groupées par PORTEUR (l'identité déclarée du candidat). */
-export interface OffresParPorteur {
-  porteurId: string;
-  offres: Offre[];
-}
-
 /** L'entrée est-elle PERTINENTE pour ce porteur ? Aucun de ses gates de `GATES_DE_PERTINENCE` ne refuse. */
 function pertinente(def: ActionDef, ctx: ActionCtx): boolean {
   return [def.gate].flat().every((g) => !GATES_DE_PERTINENCE.has(g) || ACTION_GATES[g]({ ...ctx, def }).ok);
@@ -585,15 +580,3 @@ export function offresDeLActif(ctx: ActionSelectorCtx): Offre[] {
   });
 }
 
-/** Les offres d'une SURFACE qui offre par candidat (pastilles du champ, gestes secondaires d'une alvéole),
- *  groupées par PORTEUR. Une offre sans porteur n'y désigne personne (garde `action-atteignabilite`). */
-export function offresParPorteur(offres: readonly Offre[], surface: ActionDef['surface']): OffresParPorteur[] {
-  const groupes = new Map<string, OffresParPorteur>();
-  for (const o of offres) {
-    if (o.def.surface !== surface || !o.porteurId) continue;
-    const g = groupes.get(o.porteurId) ?? { porteurId: o.porteurId, offres: [] };
-    g.offres.push(o);
-    groupes.set(o.porteurId, g);
-  }
-  return [...groupes.values()];
-}

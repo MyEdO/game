@@ -11,7 +11,7 @@ import { weaponFromItem } from '../engine/items/lots';
 import { incidentDeTir } from '../engine/oups';
 import { hasQuality, qualityIndice, resolveQualities } from '../engine/qualities/dispatch';
 import { composerLeJeu } from '../hote/catalogue';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { attackerFumbled } from './combat/focalisation';

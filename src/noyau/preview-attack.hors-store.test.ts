@@ -13,7 +13,7 @@ import type { AttaqueDue } from './pendings/attaque';
 import type { RollBreakdown } from '../engine/modeDeCombat';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
-import { previewAttack, previewDefense, outOfSightTargetIds } from './combat/apercu';
+import { previewAttack, previewDefense } from './combat/apercu';
 import { defenseEnv } from './combat/environnement';
 import { firedWeapon } from './combat/arme';
 import { resolveAttack, attackPlan, resolveDualSecond } from './combat/resolution';
@@ -245,24 +245,6 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
     (s.layers[0].tiles as string[])[3] = 'mur'; // mur intercalé sur la ligne (x=3,y=0)
     const get = (() => ({ suspendedCascades: [], scene: s, battle: { combatants: [a, b], movementUsed: 0 }, facing: {}, gameTime: 12 * 60, ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
     expect(previewAttack(get, a, b).blocked).toBe('ligneDeVue');
-  });
-
-  it('outOfSightTargetIds (grisage hors-LdV) : ennemi derrière un mur grisé au tir, pas en mêlée, pas les morts', () => {
-    const s = scene();
-    (s.layers[0].tiles as string[])[3] = 'mur'; // mur sur la ligne y=0 entre x=0 et x=6
-    const archer = combatant({ id: 'A', pos: { x: 0, y: 0 }, weapons: [{ label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 8 }, range: 60, qualities: [] }] as never });
-    const hidden = combatant({ id: 'E1', camp: 'ennemis', pos: { x: 6, y: 0 } }); // derrière le mur
-    const seen = combatant({ id: 'E2', camp: 'ennemis', pos: { x: 0, y: 5 } }); // ligne dégagée
-    const deadHidden = combatant({ id: 'E3', camp: 'ennemis', pos: { x: 6, y: 1 }, dead: true });
-    const mk = (cs: Combatant[], order: string[]) =>
-      (() => ({ suspendedCascades: [], scene: s, battle: { combatants: cs, order, turn: 0, movementUsed: 0 }, facing: {}, gameTime: 12 * 60, ecrireAuJournal: () => {}, net: NET_LOCAL, party: [], compagnies: [], detenus: [], possessions: [] })) as unknown as () => JeuDuNoyau;
-    const ids = outOfSightTargetIds(mk([archer, hidden, seen, deadHidden], ['A', 'E1', 'E2', 'E3']));
-    expect(ids.has('E1')).toBe(true);
-    expect(ids.has('E2')).toBe(false);
-    expect(ids.has('E3')).toBe(false);
-    // En mêlée la LdV ne bloque pas le ciblage → aucun grisage.
-    const swordsman = combatant({ id: 'A', pos: { x: 0, y: 0 } });
-    expect(outOfSightTargetIds(mk([swordsman, hidden, seen], ['A', 'E1', 'E2'])).size).toBe(0);
   });
 
   it('décomposition : target = base NUE + Σ mods (somme BRUTE — le plafond a sa propre ligne)', () => {
@@ -839,7 +821,6 @@ describe('ATTAQUE NATURELLE : le gel du jet ne la transforme pas en arme tenue (
     expect(attackWeaponOf(findTrappingById, banc.getState().scene, battle, a, b, gele).type, 'le gel ne prime jamais sur l’attaque naturelle').toBe('melee');
   });
 });
-
 
 describe('Visibilité maritime du tir joué (MDG 63 l.74-83)', () => {
   const arc = { label: 'Arc', type: 'distance', subType: 'arc', damage: { plusBF: false, flat: 6 }, range: 20, qualities: [], uid: 'arc-mer' } as const;

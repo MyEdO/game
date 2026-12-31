@@ -95,7 +95,7 @@ interface VolatileEntry { label: string; value: number; ref?: CibleEnVue; pool?:
 /** Contributions VOLATILES étiquetées RETENUES pour une Caractéristique — source UNIQUE de
  *  `effectiveChar` (leur Σ) et de `volatileCharLines` (leur affichage, issue #202). Un pool ne garde que
  *  son meilleur bonus et sa pire pénalité (`effectPool`) ; le reste — effets hors pool, passifs
- *  volatils (traumatisme, faim, effet…, `traumaCharPenaltiesLabeled`) — est retenu en entier. Sépare la BASE
+ *  volatils (traumatisme, faim, effet…, `volatilsDeCarac`) — est retenu en entier. Sépare la BASE
  *  (permanente : `characteristics` + `passiveCharSum`) des contributions volatiles ; l'Agilité y ajoute son malus
  *  d'Encombrement, hors pool (`chargeSurLAgilite`). `mods` : `passiveMods(c, cat)`. */
 function volatileCharEntries(c: Combatant, key: CharKey, retenu: (e: ActiveEffect) => boolean, cat: Catalogue, mods: readonly PassiveMod[]): VolatileEntry[] {

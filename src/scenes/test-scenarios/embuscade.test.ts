@@ -1,10 +1,11 @@
+import { tirerLaFourchette } from '../../engine/statEntry.testkit';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { scenario } from './embuscade';
 import { layerTiles } from '../../noyau/monde/scene';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { weaponFromTrait } from '../../engine/creatureEquip';
-import { tirerLaFourchette, traitsDuPorteur } from '../../engine/statEntry';
+import { traitsDuPorteur } from '../../engine/statEntry';
 import { porteurDuProfil } from '../../noyau/monde/spawn';
 import { catalogueDuBanc } from '../../noyau/banc.testkit';
 

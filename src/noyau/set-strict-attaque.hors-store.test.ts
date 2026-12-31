@@ -19,7 +19,7 @@ import { attackWeaponOf } from './combat/arme';
 import { runEnemyAI } from './combat/tourDeLIA';
 import { aiTurnLog, clearAiTurnLog } from './combat/journalIA';
 import type { Combatant, ItemInstance } from '../engine/types';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { sourceDeLaGraine } from './rollSeam';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { poserLInventaire } from '../engine/items/pose';

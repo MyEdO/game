@@ -9,7 +9,7 @@ import { projeterLesEtats } from '../../engine/conditions';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { applyOps } from '../../engine/ops';
 import type { ActiveEffect, Combatant } from '../../engine/types';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { garderLesFichesDesPnj } from '../combatPlacement';
 import { ficheDuPnjDeScene, fichesGardees } from '../monde/sceneNpc';
 import { sansPriere } from '../pnjPriant.testkit';

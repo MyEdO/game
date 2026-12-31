@@ -23,7 +23,7 @@ import { bibliothequeDe, composer } from '../data/schemas/catalogue/catalogue';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant, Weapon } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { scenario as pontVitrine } from '../scenes/test-scenarios/pont-vitrine';
 import { offresDeLActif } from './verbesDeLaBarre';
 import { battleRng } from './battleRng';

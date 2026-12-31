@@ -1,14 +1,10 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { isPsychImmune, clearPsychOf, refreshAllDefendedPsych } from '../engine/psychology';
 import { psychDRAdjust } from '../engine/modificateursDAttaque';
-import {
-  traumaCharPenalties,
-  echelleDeMouvement,
-  passiveTestMod,
-  skillModSum,
-} from '../engine/trauma';
+import { echelleDeMouvement, passiveTestMod, skillModSum, volatilsDeCarac, passiveMods } from '../engine/trauma';
 import type { Combatant } from '../engine/types';
 import { ciblePsy } from '../engine/psych/ciblage';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -67,14 +63,14 @@ describe('Détermination « ignorer modifs de critique » (LDB 17 l.60) annule l
   const trauma = () => C({ traumas: [{ ops: [{ op: 'charMod', characteristic: 'force', mod: -30 }, { op: 'skillMod', skill: { id: 'esquive' }, mod: -20 }, { op: 'moveScale', num: 1, den: 2 }] } as never] });
   it('actif : pénalités normales', () => {
     const c = trauma();
-    expect(traumaCharPenalties(c, 'force')).toEqual([-30]);
+    expect(volatilsDeCarac(passiveMods(c, catalogueDuProcessus()), 'force', catalogueDuProcessus()).map((p) => p.mod)).toEqual([-30]);
     expect(skillModSum(c, { id: 'esquive' })).toBe(-20);
     expect(echelleDeMouvement(c).reduit).toBe(0.5);
   });
   it('ignoreCritMods : toutes les pénalités de trauma sont annulées', () => {
     const c = trauma();
     c.activeEffects = [{ label: 'D', bonus: 0, duration: { scale: 'rounds', left: 1 }, ignoreCritMods: true } as never];
-    expect(traumaCharPenalties(c, 'force')).toEqual([]);
+    expect(volatilsDeCarac(passiveMods(c, catalogueDuProcessus()), 'force', catalogueDuProcessus()).map((p) => p.mod)).toEqual([]);
     expect(skillModSum(c, { id: 'esquive' })).toBe(0);
     expect(echelleDeMouvement(c).reduit).toBe(1);
   });
@@ -95,7 +91,7 @@ describe('la Détermination ne lève AUCUNE pénalité de MALADIE (LDB 17 l.59-6
   const sick = () => C({ characteristics: { force: 30, sociabilite: 30 } as never, diseases: [{ phase: 'active', symptoms: [{ symptom: 'fievre' }] } as never] });
   it('actif : fièvre = −10 aux Tests de Force, la Force elle-même intacte', () => {
     expect(passiveTestMod(sick(), 'force')).toBe(-10);
-    expect(traumaCharPenalties(sick(), 'force')).toEqual([]);
+    expect(volatilsDeCarac(passiveMods(sick(), catalogueDuProcessus()), 'force', catalogueDuProcessus()).map((p) => p.mod)).toEqual([]);
   });
   it('ignoreCritMods (l.60) : la fièvre garde ses −10 — seul le CRITIQUE est ignoré', () => {
     const c = sick();

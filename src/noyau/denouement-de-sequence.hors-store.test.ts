@@ -15,7 +15,7 @@ import * as travelFlow from './travelFlow';
 import * as journee from './voyageEnMer/journee';
 import * as passageDuTour from './combat/passageDuTour';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { PendingCascade } from './pendings/cascade';
 import type { GenreDeCascade } from './tablesPosees';
 import type { BuiltCascadeStep } from './stepBrand';

@@ -1,5 +1,7 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe, collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { afterEach, describe, expect, it } from 'vitest';
-import { findTrappingById, findWeaponGroupById, trappingsEffectifs, trappingsInstanciables } from '../data';
+import { findTrappingById, trappingsInstanciables } from '../data';
 import { resetRule, setRule } from '../engine/policy';
 import { codexLookupById } from './codex/registry';
 import { prixDeLigne, type MerchantState } from './etalDuMarchand';
@@ -36,7 +38,7 @@ describe('Option commune des profils d’armement (AA 04 l.7-11 ; AA 48 l.53-67)
     const active = findTrappingById(id)!;
     expect(active.id).toBe(base.id);
     expect(active.source).toEqual({ book: 'aux-armes', page, note });
-    expect(trappingsEffectifs().find((t) => t.id === id)).toBe(active);
+    expect(collectionDuCatalogue('trappings', catalogueDuProcessus()).find((t) => t.id === id)).toBe(active);
     expect(codexLookupById('trappings', id)?.source).toEqual({ book: 'AA', page });
   });
 
@@ -94,13 +96,13 @@ describe('Option commune des profils d’armement (AA 04 l.7-11 ; AA 48 l.53-67)
     expect(corbin).toBeDefined();
     expect(findTrappingById('epee-batarde')?.manieAussi).toBeUndefined();
     expect(findTrappingById('main-gauche')?.manieAussi).toBeUndefined();
-    expect(findWeaponGroupById('escrime')?.manieAussi).toBeUndefined();
+    expect(entreeDe('weaponGroups', 'escrime', catalogueDuProcessus())?.manieAussi).toBeUndefined();
     expect(codexLookupById('weaponGroups', 'escrime')?.source?.book).toBe('LDB');
 
     setRule(REGLE, true);
     expect(findTrappingById('epee-batarde')?.manieAussi?.base?.mains).toBe(1);
     expect(findTrappingById('main-gauche')?.manieAussi?.base?.removeQualities).toEqual(['defensive']);
-    expect(findWeaponGroupById('escrime')?.manieAussi?.base).toEqual({});
+    expect(entreeDe('weaponGroups', 'escrime', catalogueDuProcessus())?.manieAussi?.base).toEqual({});
     expect(codexLookupById('weaponGroups', 'escrime')?.source).toEqual({ book: 'AA', page: 93 });
     expect(findTrappingById('marteau-a-bec-de-corbin')?.manieAussi).toBe(corbin);
   });

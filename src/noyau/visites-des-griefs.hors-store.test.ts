@@ -14,7 +14,7 @@ import { draineCascade, poseSansEffet } from './cascade.testkit';
 import { visitesDesGriefs } from './griefs';
 import { emitCombatEvent } from './combatEvents';
 import { ciblePsy } from '../engine/psych/ciblage';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { humanizeOp } from './codex/humanize';
 import { CODEX } from './codex/registry';
 import type { BattleState } from './etatDeBataille';

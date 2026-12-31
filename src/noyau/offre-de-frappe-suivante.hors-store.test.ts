@@ -14,7 +14,7 @@ import type { JeuDuNoyau } from './machinerieDuNoyau';
 import { t } from '../i18n';
 import type { AttackResult } from '../engine/modeDeCombat';
 import { seedBattleRng } from './battleRng';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';

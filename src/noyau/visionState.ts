@@ -27,7 +27,7 @@ import {
 import { traitSeesInDark } from '../engine/traits/dispatch';
 import { lancerDe } from '../engine/dispel';
 import { passiveMods } from '../engine/trauma';
-import { memoByRef, memoByRefDeps } from './monde/sceneMemo';
+import { memoByRefDeps } from './monde/sceneMemo';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import { versionDesDatasets } from '../data/versionDataset';
 import { corpsDuCouple, meneurDuMonde } from './monde/combatants';
@@ -130,12 +130,7 @@ export function entreesDeLaVue(s: VisionInput, cat: Catalogue): EntreesDeLaVue {
   };
 }
 
-/** Triche de recette (`__wfrp.fog`) : révèle TOUTE la carte (brouillard OFF) pour diagnostiquer le RENDU
- *  sans la vision. Drapeau de module (hors state) basculé par le devtool, qui force un re-render. */
-let REVEAL_ALL = false;
-export const setRevealAll = (v: boolean): void => { REVEAL_ALL = v; };
-
-/** Champ de lumière PLAT (plein jour) : le repli pour REVEAL_ALL / `!scene`, où aucune occlusion iso n'a
+/** Champ de lumière PLAT (plein jour) : le repli sans scène, où aucune occlusion iso n'a
  *  de sens mais un consommateur attend un `LightField` valide. */
 const FLAT_LIGHT = Object.freeze({ at: () => 1, ambient: 1 }); // #2097
 
@@ -294,18 +289,6 @@ function vueDesRegards(scene: Scene, entrees: EntreesDeLaVue, regards: readonly 
   return reunirLesVues(vues, siens);
 }
 
-/** Toutes les cases construites (tous les étages) — repli REVEAL_ALL (recette : brouillard OFF).
- *  Mémoïsé par IDENTITÉ de `scene` (`memoByRef`, patron unique) : ne lit que `dimensions`/`layers`,
- *  dont toute mutation renvoie une NOUVELLE réf de scène. L'identité STABLE du Set compte autant que
- *  son contenu — c'est elle que les memos du rendu (`buildFloors`/`buildWalls`… via `visible`)
- *  observent : réallouer un Set identique à chaque pas leur fait reprojeter toute la carte. */
-const allTiles = memoByRef((scene: Scene): Set<string> => {
-  const all = new Set<string>();
-  const { w, h } = scene.dimensions;
-  for (const lvl of scene.layers) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) all.add(`${x},${y},${lvl.z}`);
-  return all;
-});
-
 /** Ensemble des cases (`"x,y,z"`) où le groupe voit actuellement un corps à `altitude`, le sol d'office : union des alliés vivants en
  *  combat, sinon depuis la position du groupe en exploration. PUR (dérivé de l'état). */
 export function computeStateVisible(s: VisionInput, altitude?: number): Set<string> {
@@ -314,7 +297,7 @@ export function computeStateVisible(s: VisionInput, altitude?: number): Set<stri
 
 type VueEtLumiere = { visible: Set<string>; light: LightField };
 
-/** Les vues d'une scène, une par altitude des corps cherchés, mémoïsées sur les entrées de `VisionInput` et le drapeau `REVEAL_ALL` : la transition du
+/** Les vues d'une scène, une par altitude des corps cherchés, mémoïsées sur les entrées de `VisionInput` : la transition du
  *  jeu et le rendu lisent le MÊME calcul. */
 const vuesDeLaScene = memoByRefDeps<Scene, Map<number, VueEtLumiere>>();
 
@@ -324,14 +307,13 @@ const vuesDeLaScene = memoByRefDeps<Scene, Map<number, VueEtLumiere>>();
 const vuesDesEntrees = memoByRefDeps<Scene, Map<number, VueEtLumiere>>();
 
 /** `computeStateVisible` + champ de LUMIÈRE en UN calcul : le champ de lumière (potentiellement lourd) ne
- *  tourne qu'UNE fois par entrées (l'iso a besoin des deux — vue ET voile d'éclairage des sols). REVEAL_ALL /
- *  `!scene` retournent un champ PLAT (plein jour) valide pour ne jamais casser le consommateur. */
+ *  tourne qu'UNE fois par entrées (l'iso a besoin des deux — vue ET voile d'éclairage des sols) ; sans scène,
+ *  un champ PLAT (plein jour). */
 export function computeStateVisibleAndLight(s: VisionInput, altitude = 0): VueEtLumiere {
   const scene = s.scene;
   if (!scene) return { visible: new Set(), light: FLAT_LIGHT };
   const cat = s.catalogue ?? catalogueDuProcessus();
   const calculer = (): VueEtLumiere => {
-    if (REVEAL_ALL) return { visible: allTiles(scene), light: FLAT_LIGHT };
     const entrees = entreesDeLaVue(s, cat);
     const { ambient, sources, voile, tenebres } = entrees, vise = voile.fumee.length ? altitude : 0;
     const viewers = regardsDuGroupe(scene, s, cat);
@@ -343,7 +325,7 @@ export function computeStateVisibleAndLight(s: VisionInput, altitude = 0): VueEt
     vues.set(vise, vue);
     return vue;
   };
-  const vues = vuesDeLaScene(scene, [s.battle, s.party, s.meneurChoisi, s.partyPos, s.gameTime, s.lightLevel, s.travelPlan, s.tourDeCampagne?.trajets, s.compagnieDuGroupe, cat, REVEAL_ALL], () => new Map());
+  const vues = vuesDeLaScene(scene, [s.battle, s.party, s.meneurChoisi, s.partyPos, s.gameTime, s.lightLevel, s.travelPlan, s.tourDeCampagne?.trajets, s.compagnieDuGroupe, cat], () => new Map());
   const vue = vues.get(altitude) ?? calculer();
   vues.set(altitude, vue);
   return vue;

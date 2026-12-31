@@ -7,7 +7,7 @@ import { tickCombatAuto } from './combatAuto';
 import { seedBattleRng } from './battleRng';
 import { setCadence } from '../engine/cadence';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { reluDans } from './combatDeTest.testkit';

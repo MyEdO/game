@@ -13,7 +13,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { initialNet } from './etat';
 import { seedBattleRng } from './battleRng';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { verserEnBourse } from './bourse.testkit';
 import { currentTargetingMode } from './targetingModes';
 import { dechirureFractureFicheId } from '../engine/evolutionDesTraumas';
@@ -23,7 +23,7 @@ import type { Combatant } from '../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { refusDeLActeALInfirmerie, type MedicNpc } from './acteDeSoin';
 import { intentAllowedFor } from './netOwnership';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

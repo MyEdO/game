@@ -501,26 +501,6 @@ export function coquesDeLaScene(scene: Scene, cat: Catalogue = catalogueDuProces
  *  #3767) : par case `x,y,z` de son plan, [x0, y0, x1, y1] en cases du plan, la case (x, y) couvrant [x, x+1] × [y, y+1]. */
 export type EmprisesDesCases = Readonly<Record<string, readonly [number, number, number, number]>>;
 
-/** Où se tient l'occupant d'une case de la scène que le modèle d'un navire rogne : la case, à son étage, et le point de la
- *  scène, en cases continues (la case centrée sur l'entier). */
-export interface StationDeNavire {
-  x: number;
-  y: number;
-  z: number;
-  point: Pt;
-}
-
-/** Les stations des cases des ponts du navire `id` de `scene` que son modèle rogne (`emprises`) : le centre de l'emprise
- *  de chacune, posé avec ses ponts. PUR. */
-export function stationsDuNavire(scene: Scene, id: string, emprises: EmprisesDesCases, cat: Catalogue = catalogueDuProcessus()): StationDeNavire[] {
-  const { pose, navire } = garanti(naviresPoses(scene, cat).find((n) => n.pose.id === id), id, 'pose de navire');
-  const vers = versLaScene(navire, pose);
-  return Object.entries(emprises).map(([cle, [x0, y0, x1, y1]]) => {
-    const [x, y, z] = cle.split(',').map(Number);
-    return { ...vers(x, y), z: pose.z + z, point: vers((x0 + x1 - 1) / 2, (y0 + y1 - 1) / 2) };
-  });
-}
-
 /** Une pose demandée d'un navire à ponts : la case d'ancrage de son entité et son cap. */
 export interface PoseDemandee {
   pos: Pt;

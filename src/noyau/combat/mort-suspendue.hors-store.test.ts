@@ -11,7 +11,7 @@ import { resolveRoundBoundary } from './passageDuTour';
 import { runCombatHooks, type CombatHookCtx } from '../combatHooks';
 import { ev, prolonger } from '../combatLog';
 import { createHero } from '../../engine/character';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { poserLEtat } from '../../engine/poseDesEtats';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';

@@ -13,7 +13,7 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { miscastTableRows } from '../engine/miscast';
 import type { Combatant } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { castNearCorruption } from './combat/contagionsDeFin';
 import { checkFocusInterruption } from './combat/focalisation';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';

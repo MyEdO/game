@@ -250,7 +250,9 @@ export function ramassageDesLots(o: PartieAuGroupe): (close: RencontreClose) => 
 export const jouerLeCombatDansLaPartie = (o: PartieAuGroupe, entree: Resultat): IssueDuCombat => jouerLeCombat(o, [entree]);
 
 /** Ouvre la partie (`ouvrirLaPartieAuto`) sous le catalogue `cat` et en reprend les jetons de son lancement ; chaque
- *  résultat reçu passe d'abord à `ecouter`. */
+ *  résultat reçu passe d'abord à `ecouter`.
+ * @internal
+ */
 export function ouvrirEnAuto(graine: number, lancement: Lancement, cat: Catalogue, ecouter: (r: Resultat) => void = () => {}): PartieEnAuto {
   const { partie, jetons, lancement: premier } = ouvrirLaPartieAuto(graine, lancement, cat);
   const pilote = piloterLaPartie({ partie, jetons }, ecouter);

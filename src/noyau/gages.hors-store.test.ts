@@ -31,7 +31,7 @@ import { fromBrass, statusBudgetBrass, toBrass, type Money } from '../engine/mon
 import { actorStatus, statutTenu } from '../engine/social';
 import { t } from '../i18n';
 import { faitsDe } from '../engine/faits';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { buildScene } from './mapSpec';
 import type { EntreesDuBanc } from './banc.testkit';
 import type { CascadeStep } from './pendings/cascade';

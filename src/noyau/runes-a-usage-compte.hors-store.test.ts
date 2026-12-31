@@ -14,7 +14,7 @@ import { testValue } from '../engine/skills';
 import { estJete } from '../engine/tests';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, ItemInstance, TalentInstance, Weapon } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { catalogueDuBanc, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { poserBattleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';

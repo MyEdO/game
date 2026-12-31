@@ -1,13 +1,13 @@
 import { ast, declarationQuiPorte } from '../../../scripts/guards/lib/dialecte.mjs';
 /**
  * CONTRAT des unions PARTAGÉES entre le moteur et les schémas de donnée (#1440) : `Availability`
- * (LDB 59) et `StakeForm` (forme déclarée d'un enjeu) ont chacune UN tuple canon dans
+ * (LDB 59) et `STAKE_FORMS` (forme déclarée d'un enjeu) ont chacune UN tuple canon dans
  * `src/engine/types.ts`, dont le schéma zod de `schemas/grammaire/valeurs/` DÉRIVE. Ce fichier verrouille
  * les deux moitiés du lien :
  *  - au TYPE (`Eq<…>` ci-dessous, gaté par `npm run typecheck`) : le type inféré du schéma et le
  *    type moteur sont mutuellement assignables — un palier ajouté d'un seul côté ne compile pas ;
  *  - au RUNTIME : les options du schéma sont EXACTEMENT le tuple canon, et PERSONNE dans `src/` ne
- *    re-tape le littéral à côté (c'était l'état d'avant : 6 recopies pour `StakeForm`, 4 pour
+ *    re-tape le littéral à côté (c'était l'état d'avant : 6 recopies pour `STAKE_FORMS`, 4 pour
  *    `Availability` ; puis 10 de plus, hors des schémas, que le scan élargi a mesurées et migrées).
  *
  * Le volet « re-tape » se lit à l'AST et par FORME, pas par nom : chaque canon est une construction
@@ -28,7 +28,7 @@ import {
   constructionsReserveesDuCorpus, estTableTotale, recopieDeCanon, scanConstructionsReservees,
 } from '../../../scripts/guards/lib/canonUnique.mjs';
 import { corpusDesGardes } from '../../../scripts/guards/lib/commentPoison.mjs';
-import { AVAILABILITIES, STAKE_FORMS, type Availability, type StakeForm, type TestedAvailability } from '../../engine/types';
+import { AVAILABILITIES, STAKE_FORMS, type Availability, type TestedAvailability } from '../../engine/types';
 import { availabilitySchema } from './grammaire/valeurs/enums';
 import { harvestRaritySchema } from './grammaire/valeurs/recolte';
 import { stakeFormSchema } from './grammaire/valeurs/enjeu';
@@ -57,7 +57,7 @@ const fixture = (text: string) => ({ rel: 'fixture.ts', text });
 
 type Eq<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
 const _availabilityExact: Eq<Availability, z.infer<typeof availabilitySchema>> = true;
-const _stakeFormExact: Eq<StakeForm, z.infer<typeof stakeFormSchema>> = true;
+const _stakeFormExact: Eq<(typeof STAKE_FORMS)[number], z.infer<typeof stakeFormSchema>> = true;
 const _harvestRarityExact: Eq<Rarity, z.infer<typeof harvestRaritySchema>> = true;
 const _testedExact: Eq<TestedAvailability, z.infer<typeof dispoPctAvailabilitySchema>> = true;
 const _wallSideExact: Eq<WallSide, z.infer<typeof wallSideSchema>> = true;
@@ -94,7 +94,7 @@ describe('unions partagées moteur ⇄ schémas de donnée (#1440)', () => {
    * Le seuil GÉNÉRIQUE de `recopieDeCanon` (≥2 membres) ne convient PAS ici : il rapporte 102 sites, dont
    * 100 ne re-déclarent PAS l'union. Trois familles y coexistent : les SOUS-ENSEMBLES cardinaux `'N','E'`
    * (arêtes orthogonales des toits/sols/façades) ; les sous-ensembles diagonaux `'\\','/'`
-   * (`asciiMap`/`mapSpec`/`sceneEdit`/`sceneToAscii`) ; et des CONSOMMATEURS EXHAUSTIFS en VALEURS —
+   * (`asciiMap`/`mapSpec`/`sceneEdit`) ; et des CONSOMMATEURS EXHAUSTIFS en VALEURS —
    * `wallEnds` (`noyau/monde/scene.ts`) énumère trois `case` + un `default` sur une valeur déjà typée par le canon : un
    * narrowing n'est pas une recopie de TYPE, le compilateur le borne déjà. Nommer les deux sous-ensembles
    * au foyer et étendre le canon au seuil ≥2 : dette #1515.

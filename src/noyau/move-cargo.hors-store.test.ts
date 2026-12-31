@@ -1,8 +1,9 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { carrierById, persistCarriersCargo } from './carriers';
+import { persistCarriersCargo, partyCarriers } from './carriers';
 import { t } from '../i18n';
 import type { WorldMap } from './worldMap';
 import { findCargoById, type CargoLot } from '../engine/cargo';
@@ -47,8 +48,8 @@ describe('deplacerLaCargaison — transfert entre porteurs co-localisés', () =>
 
   it('déplace du vrac d’un porteur à un autre et RE-PERSISTE les deux (source unique Possession.cargo)', () => {
     get().deplacerLaCargaison('lot-1', 'cart', 6);
-    expect(carrierById(get(), 'mule')!.cargo).toEqual([vin('lot-1', 4)]);
-    const [part] = carrierById(get(), 'cart')!.cargo;
+    expect(partyCarriers(get(), catalogueDuProcessus()).find((c) => c.id === 'mule')!.cargo).toEqual([vin('lot-1', 4)]);
+    const [part] = partyCarriers(get(), catalogueDuProcessus()).find((c) => c.id === 'cart')!.cargo;
     expect(part).toMatchObject({ cargoId: 'vin-eau-de-vie', enc: 6, basePriceGold: 3 });
     expect(part.uid, 'la part séparée naît avec son propre uid').not.toBe('lot-1');
   });
@@ -56,8 +57,8 @@ describe('deplacerLaCargaison — transfert entre porteurs co-localisés', () =>
   it('deux lots du même bien : seul le lot désigné passe, l’autre et son prix restent', () => {
     setup([vin('lot-a', 4, 3), vin('lot-b', 5, 9)], []);
     get().deplacerLaCargaison('lot-b', 'cart', 5);
-    expect(carrierById(get(), 'mule')!.cargo).toEqual([vin('lot-a', 4, 3)]);
-    expect(carrierById(get(), 'cart')!.cargo).toEqual([vin('lot-b', 5, 9)]);
+    expect(partyCarriers(get(), catalogueDuProcessus()).find((c) => c.id === 'mule')!.cargo).toEqual([vin('lot-a', 4, 3)]);
+    expect(partyCarriers(get(), catalogueDuProcessus()).find((c) => c.id === 'cart')!.cargo).toEqual([vin('lot-b', 5, 9)]);
   });
 
   /** MUTATION : viser la Possession au lieu de son propriétaire (`faitsDeCargaison`, `carriers.ts`). I-L4.4 (#6869) */
@@ -77,16 +78,16 @@ describe('deplacerLaCargaison — transfert entre porteurs co-localisés', () =>
 
   it('REFUSE (moved 0) si le porteur cible est plein — plafond dur', () => {
     setup([vin('lot-1', 10)], [{ uid: 'lot-2', cargoId: 'sel', enc: 25, basePriceGold: 1 }]); // charrette pleine (25/25)
-    const refus = { motif: 'ciblePleine', porteur: carrierById(get(), 'cart')!.label };
+    const refus = { motif: 'ciblePleine', porteur: partyCarriers(get(), catalogueDuProcessus()).find((c) => c.id === 'cart')!.label };
     get().deplacerLaCargaison('lot-1', 'cart', 6);
-    expect(carrierById(get(), 'mule')!.cargo).toEqual([vin('lot-1', 10)]); // inchangé
+    expect(partyCarriers(get(), catalogueDuProcessus()).find((c) => c.id === 'mule')!.cargo).toEqual([vin('lot-1', 10)]); // inchangé
     expect(get().refus?.raison, 'la cible pleine est nommée').toEqual(refus);
   });
 
   it('porteur inconnu = no-op', () => {
-    const before = carrierById(get(), 'mule')!.cargo;
+    const before = partyCarriers(get(), catalogueDuProcessus()).find((c) => c.id === 'mule')!.cargo;
     get().deplacerLaCargaison('lot-1', 'inconnu', 6);
-    expect(carrierById(get(), 'mule')!.cargo).toEqual(before);
+    expect(partyCarriers(get(), catalogueDuProcessus()).find((c) => c.id === 'mule')!.cargo).toEqual(before);
   });
 
   it('persistCarriersCargo n’écrit QUE les porteurs visés (les autres restent intacts)', () => {

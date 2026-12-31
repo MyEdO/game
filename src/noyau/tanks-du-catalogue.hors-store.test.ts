@@ -25,7 +25,7 @@ import { codexLookupById } from './codex/registry';
 import type { CodexRow } from './codex/fiche';
 import { atteintsDuCoup } from './combat/critique';
 import { refusDeLaManoeuvre, refusDeLaPiece } from './effetsDeManoeuvre';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { apaiser, avancer, corpsDuBanc, homme, lancerLEngin, MENER, tourDe, type Mise, type Station } from './enginQuiEperonne.testkit';
 import type { SceneEntity } from './monde/scene';
 import { bordQuiSepare, serveAtPoste } from './monde/shipPostes';

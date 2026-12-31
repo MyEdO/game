@@ -20,7 +20,7 @@ import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe, tirerLesLocalisat
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { heroDuDuel, MELEE, ouvrirLeDuel } from './combatDeTest.testkit';
 import { catalogueDeCibleInconsciente, frapper } from './coupHorsBataille.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { isOutOfAction, poserLEtat } from '../engine/poseDesEtats';
 import { toursPerdusPosesSur } from './combatLog.testkit';

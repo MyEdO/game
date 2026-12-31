@@ -29,7 +29,7 @@ import type { NaissanceEnCours, RituelEnCours } from './incantation';
 import type { FileDeFrappes } from './fuite';
 import type { IssueDuCoupDeFuite, FreeAttackFreeze, FrappesDeManoeuvre } from './gels';
 import type { CascadeStepMeta } from './etape';
-import type { PendingCascade, SequenceDuPilote, CascadeStep } from './cascade';
+import type { PendingCascade, SequenceDuPilote } from './cascade';
 import type { PendingMiscastStep } from './incident';
 import type { QueueDuCoup, ToucheDeManoeuvre } from './suiteDuCoup';
 
@@ -334,12 +334,6 @@ export interface OpsCtxPorte {
  * l'ordre de la confidence (`effets/suites.confierLaSuite`, `jouerLesClotures`).
  */
 export type Suite = Cloture[];
-
-/** Le RÉFÉRENT des Formules d'une étape : celui de son contexte porté (étape mono), sinon `casterId`
- *  (bande). */
-export function referentDeLEtape(step: Pick<CascadeStep, 'meta'>): string | undefined {
-  return step.meta?.opsDeCtx?.casterId ?? (typeof step.meta?.casterId === 'string' ? step.meta.casterId : undefined);
-}
 
 export type IdentitesDuChoix = { sceneId: string | null; ids: string[] };
 

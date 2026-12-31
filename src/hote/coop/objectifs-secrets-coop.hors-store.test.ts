@@ -19,7 +19,7 @@ import { appliquerLIntentionDUnSiege } from '../../noyau/intentionsDeSiege';
 import { emptyNarratif } from '../../noyau/monde/campaignNarratif';
 import { vueDuSiege } from '../../noyau/objectifsSecrets';
 import { chargerLaSave, lireSave, snapshotSave } from '../../noyau/persistance/save';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { redigerLEntree } from '../journal';
 import { PROTOCOL_VERSION, serializeMessage } from './protocol';
 import { FakeSocket, instantanesAuSiege, portsDuTest, roomOuverte, stockageEnMap } from './relay.testkit';

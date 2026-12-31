@@ -10,6 +10,8 @@
  * Le garde statique `roll-modal-invariant` exempte en bloc `combat/` et `combatManeuvers` (scan incapable de
  * distinguer défenseur héros vs IA) — d'où ce garde COMPORTEMENTAL complémentaire.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { projeterLesEtats } from '../engine/conditions';
 import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -20,9 +22,9 @@ import { aiCreatureFreeAttacks } from './combat/vueIA';
 import { resolveManeuver } from './combatManeuvers';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { creatureAttacks } from '../engine/creatureAttacks';
-import { findConditionById, resolveStake } from '../data';
+import { resolveStake } from '../data/schemas/catalogue/enjeuDeCascade';
 
 import { draineCascade } from './cascade.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -85,7 +87,7 @@ describe('Défense de manœuvre de zone — cascade influençable (héros) vs si
       expect(step.meta?.opposed?.aT).toBeTruthy(); // jet d'attaquant CT FIGÉ (opposition RAW)
       expect(step.meta?.defenseDeManoeuvre?.def.label).toBe('Souffle (Feu)');
       // LDB 85 l.324 : le défenseur lit la règle du Type dans l'enjeu.
-      expect(resolveStake(step.stake!).text).toContain(`PA ignorées, puis État ${findConditionById('en-flammes')!.label}`);
+      expect(resolveStake(step.stake!, catalogueDuProcessus()).text).toContain(`PA ignorées, puis État ${entreeDe('etats', 'en-flammes', catalogueDuProcessus())!.label}`);
       expect(['groupe']).toContain(banc.getState().battle!.combatants.find((c) => c.id === step.actorId)!.camp);
     }
     // Les effets restent différés à la validation de chaque étape (non appliqués à ce stade).

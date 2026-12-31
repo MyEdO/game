@@ -20,7 +20,7 @@ import type { Possession } from '../engine/possession';
 import type { Combatant, SkillInstance } from '../engine/types';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { composerLeJeu } from '../hote/catalogue';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyEffects } from './effets/effets';
 import { finalizeBattle } from './combat/victoire';

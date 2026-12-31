@@ -1,4 +1,5 @@
 /** Les effets et leurs tests en mots. */
+import type { PhenomenonScope } from '../../../data/schemas/catalogue/arcanePhenomena';
 import {
   type CoutDuChoix,
   type PartDeLEntreprise,
@@ -21,7 +22,6 @@ import { CHAR_LABELS, DIFFICULTE_PAR_DEFAUT, type Difficulty, libelleDeDifficult
 import type { PassifDInversion } from '../../../data/schemas/grammaire/mecanique/typesDesOps';
 import { libelleDeValeur } from '../../../data/schemas/grammaire/meta';
 import { contexteDeTestSchema } from '../../../data/schemas/grammaire/valeurs/enums';
-import type { PhenomenonScope } from '../../../data/arcanePhenomena';
 import type { CastingNumberMod, CastingNumberScope } from '../../../engine/castingNumber';
 import { assertNever, deFormule, humanizeFormula, montantEnMonnaie, plural } from './nombres';
 import type { EtatDeclare } from '../../../data/schemas/defs-scenes/formes-d-etat';

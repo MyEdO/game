@@ -21,6 +21,7 @@ export const RENCONTRE = 'enc-commandements';
 export const HEROS = { sigmar: 'pretre-de-sigmar', shallya: 'pretresse-de-shallya', vieilleFoi: 'bienheureux-de-la-vieille-foi', morr: 'pretre-de-morr' } as const;
 /** Les adversaires et la bête endormie, au rang de leur entité dans la rencontre. */
 export const ADVERSAIRES = { nain: 0, chaos: 1, gisant: 2, brigand: 3, bete: 4 } as const;
+/** @internal */
 export const idDe = (qui: keyof typeof ADVERSAIRES): string => `enemy-${RENCONTRE}-${ADVERSAIRES[qui]}`;
 
 /** Les sept Bénédictions que le Bienheureux a choisies : six de Béni, une d'Invocation. ADE3 53 l.13-15 */

@@ -5,7 +5,9 @@ import { type Scene } from '../noyau/index';
 import { statblockDeLaCreature } from '../noyau/index';
 import paquetDeTest from '../scenes/fixtures/paquet-de-test.json';
 import type { Bouton, Choix, Formulaire, Ligne } from './elements';
-import { choixDeLaFeuilleDId, findCreatureById } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { choixDeLaFeuilleDId } from '../data/schemas/catalogue/choix';
 import { VOCABULAIRES } from '../data/schemas/grammaire/vocabulaires';
 import { sourceDeLaGraine } from '../noyau/rollSeam';
 import { boutonDe, point, reluDuDepot, valeursDe, valeursDeLInspecteur } from './editeurAuPoste.testkit';
@@ -313,7 +315,7 @@ describe('le retrait d’un champ que son objet exige, au poste (#3606)', () => 
   const scene = {
     ...emptyScene('retrait', 6, 6),
     dialogues: [{ id: 'dlg-flux', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: 'Une porte close.', choix: [{ id: 'choix1', label: 'Entrer', flow: FLUX }] }] }],
-    entities: [{ id: 'ombre', kind: 'personnage', pos: { x: 1, y: 1 }, creature: { id: 'l-ombre-du-fleuve' }, statblock: statblockDeLaCreature(findCreatureById('l-ombre-du-fleuve')!, 'ombre', sourceDeLaGraine) }],
+    entities: [{ id: 'ombre', kind: 'personnage', pos: { x: 1, y: 1 }, creature: { id: 'l-ombre-du-fleuve' }, statblock: statblockDeLaCreature(entreeDe('creatures', 'l-ombre-du-fleuve', catalogueDuProcessus())!, 'ombre', sourceDeLaGraine) }],
     effectZones: [{ id: 'z-porte', label: 'Pont-levis', area: { kind: 'rect', x: 3, y: 1, w: 1, h: 1 }, crossTest: { skill: { id: 'athletisme' }, difficulty: 'intermediaire', when: { kind: 'flag', expr: 'pont_baisse' } } }],
   };
   const projet = { ...servi, scenes: [scene, ...servi.scenes] };
@@ -347,7 +349,7 @@ describe('le retrait d’un champ que son objet exige, au poste (#3606)', () => 
     e = vider(porte);
     const lue = ecrite();
     expect([lue.dialogues?.find((d) => d.id === 'dlg-flux')?.nodes[0].choix[0].flow, lue.entities.find((x) => x.id === 'ombre')?.statblock?.label, lue.effectZones?.find((z) => z.id === 'z-porte')?.crossTest], 'le flux et le profil entiers, la porte retirée')
-      .toEqual([FLUX, findCreatureById('l-ombre-du-fleuve')!.label, { skill: { id: 'athletisme' }, difficulty: 'intermediaire' }]);
+      .toEqual([FLUX, entreeDe('creatures', 'l-ombre-du-fleuve', catalogueDuProcessus())!.label, { skill: { id: 'athletisme' }, difficulty: 'intermediaire' }]);
   });
 });
 
@@ -604,7 +606,7 @@ describe('l’éditeur de carte au poste, le narratif (#3606 M6)', () => {
     const variante = ouverte.vue.zones['editeur.inspecteur'].flatMap((el) => (el.type === 'choix' || el.type === 'liste' ? el.valeurs : el.type === 'bouton' ? [el] : []))
       .find((b) => b.id.startsWith('valeur/when') && (b.jeu as { args?: { kind?: string }[] }).args?.[2]?.kind === 'career')!;
     const carrieres = valeursDeLInspecteur(presser(variante), 'valeur/when/id').map((b) => (b.jeu as { args: unknown[] }).args[2]);
-    expect(carrieres).toEqual(choixDeLaFeuilleDId({ type: 'career' }).map((e) => e.id));
+    expect(carrieres).toEqual(choixDeLaFeuilleDId({ type: 'career' }, catalogueDuProcessus()).map((e) => e.id));
   });
 
   it('le choix d’une spécialisation au profil d’un PNJ se choisit par variante nommée ; la liste des spécialisations parmi lesquelles choisir s’écrit élément par élément (#3606 L6)', () => {

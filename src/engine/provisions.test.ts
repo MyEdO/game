@@ -1,3 +1,4 @@
+import { hungerCharPenalties, thirstCharPenalties } from './passifsDePrivation';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from './elan.testkit';
 import { entreeDeFait, faitDePossession, faitDePrivation, faitsDe, objetPossede } from './faits';
@@ -17,12 +18,10 @@ import {
   rationsDuSac,
   rationsDeLaCale,
   isStarving,
-  hungerCharPenalties,
   rationCount,
   dailyWaterUpkeep,
   isThirsty,
   isDeprived,
-  thirstCharPenalties,
   feedFromMeal,
   lotPerime,
   joursALaTable,

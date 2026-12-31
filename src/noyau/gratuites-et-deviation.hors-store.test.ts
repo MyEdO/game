@@ -9,7 +9,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { aiCreatureFreeAttacks } from './combat/vueIA';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { avanceEtapeCascade, type ChoisitCle, tirerLesLocalisations } from './cascade.testkit';
 import { LOCALISATIONS_DE_COUP } from '../engine/types';

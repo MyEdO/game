@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { pretire, pretires, GROUPE_VITRINE, groupeVitrine } from './pregens';
+import { heroDuPretire, pretire, GROUPE_VITRINE, groupeVitrine } from './pregens';
 import { idDuPretire } from '../lib/idDeHerosDuRoster';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { catalogueDeTest, livreDe } from './schemas/catalogue/catalogueDeTest.testkit';
@@ -25,7 +25,7 @@ describe('prétirés officiels — fiches imprimées figées (#3884)', () => {
       expect([h.camp, h.label, h.species], d.id).toEqual(['groupe', d.label, d.species.id]);
       expect(h.careerHistory, d.id).toEqual(d.carrieres);
     }
-    expect(pretires(idsDeTest, cat).map((h) => h.id)).toEqual(pregens.map((d) => idDuPretire(d.id)));
+    expect(collectionDuCatalogue('pregens', cat).map((d) => heroDuPretire(d, idsDeTest, cat).id)).toEqual(pregens.map((d) => idDuPretire(d.id)));
   });
 
   it('un id inconnu lève', () => {

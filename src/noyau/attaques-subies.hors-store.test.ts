@@ -22,12 +22,12 @@ import { touchActors } from './combatOrParty';
 import { fenetreDeDefense } from './fenetreDeDefense';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { actorIn, combattantsDeLaSerie, porteurParId } from './monde/combatants';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { entreeEnRencontre } from '../engine/persistence';
 import { stacks } from '../engine/pionsDEtat';
 import { blessuresPosees, poserLesBlessures } from '../engine/characteristics';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { resolveStake } from '../data';
+import { resolveStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { jetsEnVue } from './jetsEnVue';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { t } from '../i18n';
@@ -350,7 +350,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     lancerLEtape(banc, test.id, 99);
     const suite = banc.getState().pendingCascade!;
     const amputations = suite.participants.filter((x) => x.kind === 'testDeclenche' && !x.committed && x.stake
-      && resolveStake(x.stake).rule?.id === etape.table?.result?.id);
+      && resolveStake(x.stake, catalogueDuProcessus()).rule?.id === etape.table?.result?.id);
     expect(amputations).toHaveLength(1);
     const [amputation] = amputations;
     expect(suite.participants[suite.cursor]).toBe(amputation);
@@ -442,7 +442,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
 
     const machoires = seuleEtapeOuverte(banc);
     expect(machoires).toMatchObject({ actorId: H.id, rollLabel: 'Résistance', difficulty: 'intermediaire' });
-    expect(resolveStake(machoires.stake!).rule).toEqual({ category: 'talents', id: 'machoires-d-acier' });
+    expect(resolveStake(machoires.stake!, catalogueDuProcessus()).rule).toEqual({ category: 'talents', id: 'machoires-d-acier' });
     expect(defenseEnCours(g())).toBeNull();
     expect(stacks(g().party[0], 'sonne')).toBe(2);
     const lecture = () => jetsEnVue(g()).find((v) => v.flux === 'cascade')?.lignes;

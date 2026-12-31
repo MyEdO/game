@@ -16,7 +16,7 @@ import { ast, analyserCorpus } from '../../scripts/guards/lib/dialecte.mjs';
 import { describe, it, expect } from 'vitest';
 import * as ts from 'typescript/ast';
 import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
-import { ACTIVITY_RESOLVERS, RESOLVER_OWNER } from '../engine/activities';
+import { RESOLVER_OWNER } from '../engine/activities';
 import { type ActivityResolver } from '../engine/equipageDEtape';
 
 /** Fichiers qui DÉFINISSENT le vocabulaire (l'y citer n'est pas le consommer). */
@@ -53,6 +53,8 @@ export function consumersByResolver(
   return out;
 }
 
+const ACTIVITY_RESOLVERS = Object.keys(RESOLVER_OWNER) as ActivityResolver[];
+
 let consumersMemo: Map<ActivityResolver, string[]> | undefined;
 function consommateursReels(): Map<ActivityResolver, string[]> {
   return (consumersMemo ??= consumersByResolver(
@@ -62,7 +64,7 @@ function consommateursReels(): Map<ActivityResolver, string[]> {
 }
 
 describe('garde — un résolveur d’Activité a un CONSOMMATEUR (#1318 V6)', () => {
-  it('chaque membre d’ACTIVITY_RESOLVERS est lu par au moins un consommateur de production — SANS exception', { timeout: 60_000 }, () => {
+  it('chaque membre de RESOLVER_OWNER est lu par au moins un consommateur de production — SANS exception', { timeout: 60_000 }, () => {
     const consumers = consommateursReels();
     expect(consumers.size, 'le balayage n’a pas couvert tout le vocabulaire').toBe(ACTIVITY_RESOLVERS.length);
     const mesure = ACTIVITY_RESOLVERS.map((r) => `${r} (famille ${RESOLVER_OWNER[r]}) : ${(consumers.get(r) ?? []).length}`);

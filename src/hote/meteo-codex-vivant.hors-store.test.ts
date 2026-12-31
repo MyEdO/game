@@ -4,10 +4,11 @@
  * changer ; une édition cohérente, confirmée (`confirmerLaTransaction`) puis remise à la partie (`recomposer`), est vue
  * par la table de cascade de la saison (famille `tablesDuCiel`, posée par le module de voyage) sans rechargement.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { rangeesDuCiel } from '../engine/ciel';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../noyau/banc.testkit';
-import { datasetArray } from '../data/overrides';
 import { enregistrerEntree } from '../data/atelierDuCodex';
 import { entreesDeLaCategorie } from '../data/schemas/catalogue/atelier';
 import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
@@ -18,7 +19,7 @@ import { bibliothequeDeLHote, composerLeJeu } from './catalogue';
 import { confirmerLaTransaction } from './compendium';
 import { remettreLaDonnee } from './catalogue.testkit';
 
-type Saison = ReturnType<typeof datasetArray<'weather'>>[number];
+type Saison = ReturnType<typeof collectionDuCatalogue<'weather'>>[number];
 type Rangee = Saison['entries'][number];
 
 let banc: Banc;
@@ -42,12 +43,12 @@ describe('météo éditée au Compendium — la transaction d’une saison et la
     const [saison] = saisons();
     const i = rangDeLaBorne(saison);
     const bibliotheque = bibliothequeDeLHote();
-    const base = datasetArray('weather');
+    const base = collectionDuCatalogue('weather', catalogueDuProcessus());
     const rangees = table(saison).rows;
     const issue = enregistrerEntree('weather', borneAvancee(saison, i, false) as never, 0, [], banc.getState().catalogue);
     expect(issue.ok ? '' : issue.erreurs.join('\n')).toMatch(/couvert EXACTEMENT une fois/);
     expect(bibliothequeDeLHote()).toBe(bibliotheque);
-    expect(datasetArray('weather')).toBe(base);
+    expect(collectionDuCatalogue('weather', catalogueDuProcessus())).toBe(base);
     expect(table(saison).rows).toEqual(rangees);
   });
 

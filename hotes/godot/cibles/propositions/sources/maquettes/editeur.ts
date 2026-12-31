@@ -23,7 +23,6 @@ export const CADRE = (document: 'scene' | 'carte', titre: string): ZonesDeLEdite
     bouton('document/scene', 'Scène', { edition: { geste: 'document', document: 'scene' } }, document === 'scene'),
     bouton('document/carte', 'Carte du monde', { edition: { geste: 'document', document: 'carte' } }, document === 'carte'),
     bouton('document/narratif', 'Narratif', { edition: { geste: 'document', document: 'narratif' } }),
-    bouton('document/projet', 'Réglages du projet', { edition: { geste: 'document', document: 'projet' } }),
   ],
   'editeur.pointee': [], 'editeur.logique': [], 'editeur.inspecteur': [],
   'editeur.validation': [ligne('validation', 'Aucun défaut détecté. Contrôlé : réfs de logique (déclencheurs, dialogues, rencontres, entités, carte du monde), architecture (corps, étages, façades, toitures).')],

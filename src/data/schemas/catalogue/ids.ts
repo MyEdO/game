@@ -31,10 +31,6 @@ export const idsDe = (type: TypeEntite, cat: Catalogue): ReadonlySet<string> => 
 /** Les ids ADMIS par `idDe(type, sousListe)` sous `cat`, dans l'ordre de la donnée. */
 export const idsDeLaSousListe = (type: TypeEntite, sousListe: SousListe, cat: Catalogue): readonly string[] => sous(cat).idsDeLaSousListe(type, sousListe);
 
-/** Le refus de la sous-liste `sousListe` de `type`, jugé sur l'ENTRÉE résolue sous `cat`, `null` si elle l'admet. */
-export const refusDeLEntree = (type: TypeEntite, sousListe: SousListe, entree: { readonly id: string }, cat: Catalogue): string | null =>
-  sous(cat).refusDeLEntree(type, sousListe, entree);
-
 /** Le catalogue de spécialisations de l'entrée `id` de `type` sous `cat`. */
 export const catalogueSpecs = (type: TypeEntite, id: string, cat: Catalogue): readonly string[] => sous(cat).catalogueSpecs(type, id);
 

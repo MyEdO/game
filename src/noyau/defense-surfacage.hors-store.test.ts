@@ -1,3 +1,5 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { hitLocationByShape } from '../engine/localisationDuCoup';
 import { elanFixe } from '../engine/elan.testkit';
 import { poserLElan } from '../engine/elan';
 import { findTrappingById } from '../data';
@@ -20,13 +22,12 @@ import { defenseSurfaced, aiDriven, intentAllowedFor, ownsLocal } from './netOwn
 import { modalOwnerOf } from './modalArbiter';
 import { willAutoResolve } from './combatAuto';
 import { evaluateTest, maxForcedRoll, reverseRoll, cibleDuTest } from '../engine/tests';
-import { hitLocation } from '../engine/combat';
 import { fermerLeSiege } from './sieges';
 import { seedBattleRng } from './battleRng';
 import { setDesFixes } from '../engine/fixedDie';
 import { setCadence } from '../engine/cadence';
 import type { AttackResult } from '../engine/modeDeCombat';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import type { TravelPlan } from './devisDeTrajet';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -563,7 +564,7 @@ describe('#1000 — les deux camps forcent le MÊME Test opposé : les garanties
       .toBe(evaluateTest(defDie!, cibleDuTest(target)).sl);
     expect(pd.result!.hit, 'l’opposition se tranche aux dés posés').toBe(true);
     expect(pd.result!.critical, 'le double du dé posé donne toujours son Coup Critique').toBe(true);
-    expect(pd.result!.location, 'la localisation dérive du dé posé (LDB 13 l.142)').toBe(hitLocation(reverseRoll(11)));
+    expect(pd.result!.location, 'la localisation dérive du dé posé (LDB 13 l.142)').toBe(hitLocationByShape(reverseRoll(11), 'humanoide', catalogueDuProcessus()));
   });
 });
 

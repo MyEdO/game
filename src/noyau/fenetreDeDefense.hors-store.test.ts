@@ -13,7 +13,7 @@ import { type BattleState } from './etatDeBataille';
 import { openAttackCascade } from './combat/attaque';
 import { seedBattleRng } from './battleRng';
 import { fenetreDeDefense } from './fenetreDeDefense';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import type { ModeDeDefenseArmee } from '../engine/modeDeCombat';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';

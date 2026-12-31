@@ -4,6 +4,7 @@
  * « Enregistrer » rend le texte à écrire au dépôt et son empreinte d'avant, puis tient l'atelier fermé à l'issue
  * réussie ; une entrée désignée ne se supprime pas.
  */
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { auPoste, refusDe } from './auPoste.testkit';
@@ -13,7 +14,7 @@ import { bibliothequeDeLHote } from './catalogue';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { Bouton, Choix, Entite, Formulaire } from './elements';
 import type { ZonesDuCompendium } from './compendium';
-import { datasetArray, datasetObject, setDataset, setEnTete } from '../data/overrides';
+import { setDataset, setEnTete } from '../data/overrides';
 import { hash32 } from '../lib/hash';
 import { rangee } from '../data/schemas/defs/sante/mutationTables';
 import { traitCapabilitiesSchema } from '../data/schemas/defs/creatures/traits';
@@ -29,7 +30,7 @@ const libelleDe = (categorie: string, id: string): string => categoryByKey(categ
 afterEach(remettreLaDonnee);
 
 /** Le premier niveau de carrière, et le premier talent qu'il accorde. */
-const NIVEAU = datasetArray('careerLevels')[0];
+const NIVEAU = collectionDuCatalogue('careerLevels', catalogueDuProcessus())[0];
 const TALENT = NIVEAU.talents.flatMap((r) => ('id' in r ? [r.id] : []))[0];
 
 /** Le bouton d'id `id` des zones `zones`, parmi les boutons à plat, les valeurs des choix et les éléments des entités. */
@@ -56,19 +57,19 @@ describe('compendium', () => {
     const { idDe, ref } = await import('../data/schemas/grammaire/ref');
     const source = { book: 'codex-test-livre-renvois', page: 1 };
     const desc = 'Entrée de recette.';
-    setDataset('books', [...datasetArray('books'), { id: source.book, label: 'Livre de test', type: 'books', abbr: 'CTR', langue: null, folder: null }]);
+    setDataset('books', [...collectionDuCatalogue('books', catalogueDuProcessus()), { id: source.book, label: 'Livre de test', type: 'books', abbr: 'CTR', langue: null, folder: null }]);
     const competence = {
       id: 'codex-test-competence-renvois', label: 'Cartographie des brumes', type: 'skills' as const,
       characteristic: 'intelligence' as const, acces: 'base' as const, source, desc,
     };
-    setDataset('skills', [...datasetArray('skills'), competence]);
+    setDataset('skills', [...collectionDuCatalogue('skills', catalogueDuProcessus()), competence]);
     const classe = { id: 'codex-test-classe-renvois', label: 'Explorateurs des brumes', type: 'classes' as const, trappings: [], source, desc };
-    setDataset('classes', [...datasetArray('classes'), classe]);
+    setDataset('classes', [...collectionDuCatalogue('classes', catalogueDuProcessus()), classe]);
     const carriere = {
       id: 'codex-test-carriere-renvois', label: 'Traceur des brumes', type: 'careers' as const,
       class: jugerSousCatalogue(catalogueDuProcessus(), () => ref('classe').parse({ id: classe.id })), source, desc,
     };
-    setDataset('careers', [...datasetArray('careers'), carriere]);
+    setDataset('careers', [...collectionDuCatalogue('careers', catalogueDuProcessus()), carriere]);
     const referenceDeCarriere = jugerSousCatalogue(catalogueDuProcessus(), () => ref('career').parse({ id: carriere.id }));
     const marques = [['capacite-de-combat', 'capacite-de-tir', 'force'], ['endurance'], ['initiative'], ['agilite']] as const;
     const niveaux = marques.map((characteristics, index) => {
@@ -80,12 +81,12 @@ describe('compendium', () => {
         statut: { tier: 'bronze' as const, standing: 1 }, source,
       };
     });
-    setDataset('careerLevels', [...datasetArray('careerLevels'), ...niveaux]);
+    setDataset('careerLevels', [...collectionDuCatalogue('careerLevels', catalogueDuProcessus()), ...niveaux]);
     const colonne = {
       id: 'codex-test-colonne-renvois', label: 'Colonne de test', type: 'carrieres-aleatoires' as const, kind: 'colonne' as const,
       die: { n: 1, sides: 10 }, entries: [{ ...referenceDeCarriere, min: 1, max: 10 }], source,
     };
-    setDataset('carrieresAleatoires', [...datasetArray('carrieresAleatoires'), colonne]);
+    setDataset('carrieresAleatoires', [...collectionDuCatalogue('carrieresAleatoires', catalogueDuProcessus()), colonne]);
     const baseDEspece = {
       type: 'species' as const, refChar: { id: 'humain' as const },
       refCareer: { id: jugerSousCatalogue(catalogueDuProcessus(), () => idDe('carrieresAleatoires', 'colonne').parse(colonne.id)) },
@@ -98,7 +99,7 @@ describe('compendium', () => {
     };
     const zephyrs = { ...baseDEspece, id: 'codex-test-espece-zephyrs', label: 'Zéphyrs des brumes' };
     const alizes = { ...baseDEspece, id: 'codex-test-espece-alizes', label: 'Alizés des brumes' };
-    setDataset('species', [...datasetArray('species'), zephyrs, alizes]);
+    setDataset('species', [...collectionDuCatalogue('species', catalogueDuProcessus()), zephyrs, alizes]);
 
     const { compendium } = auPoste();
     const ouvert = compendium({ ouvrir: true, categorie: 'skills', id: competence.id }).zones;
@@ -191,7 +192,7 @@ describe('compendium', () => {
       { id: 'mutation-3915-originale', label: 'Mutation originale' },
       { id: 'mutation-3915-choisie', label: 'Mutation choisie' },
     ].map((m) => ({ ...m, type: 'mutations' as const, source: { book: 'livre-de-base', page: 184 }, desc: 'Mutation de test.', kind: 'physique' as const }));
-    setDataset('mutations', [...datasetArray('mutations'), ...mutations]);
+    setDataset('mutations', [...collectionDuCatalogue('mutations', catalogueDuProcessus()), ...mutations]);
     const bornes = { min: 1, max: 6 };
     const originale = { id: mutations[0].id, ...bornes };
     const document = {
@@ -202,7 +203,7 @@ describe('compendium', () => {
       die: { n: 1, sides: 6 },
       entries: [jugerSousCatalogue(catalogueDuProcessus(), () => rangee.parse(originale))],
     };
-    setDataset('mutationTables', [...datasetArray('mutationTables'), document]);
+    setDataset('mutationTables', [...collectionDuCatalogue('mutationTables', catalogueDuProcessus()), document]);
 
     const { compendium } = auPoste();
     const ouvert = compendium({ ouvrir: true, categorie: 'mutationTables', id: document.id }).zones;
@@ -222,16 +223,16 @@ describe('compendium', () => {
 
   it('offre les psychologies qualifiées d’un Trait, enregistre le choix et peut le vider', () => {
     const source = { book: 'codex-test-livre-psychologie', page: 1 };
-    setDataset('books', [...datasetArray('books'), { id: source.book, label: 'Livre de test', type: 'books', abbr: 'CTP', langue: null, folder: null }]);
+    setDataset('books', [...collectionDuCatalogue('books', catalogueDuProcessus()), { id: source.book, label: 'Livre de test', type: 'books', abbr: 'CTP', langue: null, folder: null }]);
     const initiale = { id: 'codex-test-psychologie-initiale', label: 'Psychologie initiale', type: 'psychology' as const, marqueCouleur: '#c0301e', rendu: null, desc: 'Psychologie de test.', source };
     const autre = { ...initiale, id: 'codex-test-psychologie-remplacement', label: 'Psychologie de remplacement' };
     const exclue = { ...initiale, id: 'codex-test-psychologie-exclue', label: 'Immunité de test', psychImmune: true };
-    setDataset('psychologies', [...datasetArray('psychologies'), initiale, autre, exclue]);
+    setDataset('psychologies', [...collectionDuCatalogue('psychologies', catalogueDuProcessus()), initiale, autre, exclue]);
     const porteur = {
       id: 'codex-test-trait-psychologique', label: 'Trait de test', type: 'traits' as const, desc: 'Trait de test.', source, rendu: null,
       capabilities: { psychType: jugerSousCatalogue(catalogueDuProcessus(), () => traitCapabilitiesSchema.shape.psychType.parse(initiale.id)) },
     };
-    setDataset('traits', [...datasetArray('traits'), porteur]);
+    setDataset('traits', [...collectionDuCatalogue('traits', catalogueDuProcessus()), porteur]);
     const { compendium } = auPoste();
     const ouvrir = () => {
       const ouvert = compendium({ ouvrir: true, categorie: 'traits', id: porteur.id }).zones;
@@ -252,7 +253,7 @@ describe('compendium', () => {
     const option = (id: string) => `${champ}/${JSON.stringify(id)}`;
     expect(choix.libelle).toBe('Type psychologique');
     expect(new Map(choix.valeurs.map((b) => [b.id, b.libelle]))).toEqual(new Map(
-      datasetArray('psychologies').filter((e) => !e.psychImmune).map((e) => [option(e.id), e.label]),
+      collectionDuCatalogue('psychologies', catalogueDuProcessus()).filter((e) => !e.psychImmune).map((e) => [option(e.id), e.label]),
     ));
     expect(boutonDe(atelier, option(initiale.id)).presse).toBe(true);
     expect(parserSousCatalogue(traitCapabilitiesSchema.shape.psychType, exclue.id, catalogueDuProcessus()).success).toBe(false);
@@ -282,13 +283,13 @@ describe('compendium', () => {
     const libelle = atelier['compendium.atelier'].find((e): e is Formulaire => e.type === 'formulaire' && e.id === 'valeur/label')!;
     compendium({ type: 'valeur', args: [...libelle.champs.slice(0, 2).map((c) => (c.type === 'fixe' ? c.valeur : undefined)), 'Libellé refusé'] });
     const bibliotheque = bibliothequeDeLHote();
-    const base = datasetArray('talents');
+    const base = collectionDuCatalogue('talents', catalogueDuProcessus());
     const r = compendium({ compendium: { geste: 'enregistrer' } });
     expect(r.donnees!.texte.includes('Libellé refusé')).toBe(true);
     const refusee = compendium({ compendium: { geste: 'enregistrement', reussi: false, refus: 'disque changé' } }).zones;
     expect(refusee['compendium.etat'][0].texte).toBe('disque changé');
     expect(bibliothequeDeLHote(), 'la bibliothèque de l’hôte est celle d’avant').toBe(bibliotheque);
-    expect(datasetArray('talents'), 'la base vivante est celle d’avant').toBe(base);
+    expect(collectionDuCatalogue('talents', catalogueDuProcessus()), 'la base vivante est celle d’avant').toBe(base);
     const encore = compendium({ compendium: { geste: 'enregistrer' } });
     expect(encore.donnees!.avant).toBe(hash32(readFileSync('src/data/talents.json', 'utf8')));
   });
@@ -301,7 +302,7 @@ describe('compendium', () => {
     /** L'entrée neuve d'id `id` et de libellé `libelle` de la catégorie `categorie`, ouverte sur sa première entrée,
      *  écrite à l'atelier puis enregistrée : ses zones avant « Enregistrer », et ce que l'enregistrement rend. */
     const creer = (compendium: ReturnType<typeof auPoste>['compendium'], categorie: 'groups' | 'gods', id: string, libelle: string, avant: (z: ZonesDuCompendium) => ZonesDuCompendium = (z) => z) => {
-      const ouvert = compendium({ ouvrir: true, categorie, id: (datasetArray(categorie)[0] as { id: string }).id }).zones;
+      const ouvert = compendium({ ouvrir: true, categorie, id: (collectionDuCatalogue(categorie, catalogueDuProcessus())[0] as { id: string }).id }).zones;
       compendium(boutonDe(ouvert, 'creer').jeu);
       compendium({ type: 'identifier', args: [id] });
       const ecrit = avant(compendium({ type: 'valeur', args: [categorie, ['label'], libelle] }).zones);
@@ -330,7 +331,7 @@ describe('compendium', () => {
     compendium({ ouvrir: true });
     for (const g of [{ geste: 'famille', famille: categoryByKey('seaPerils')!.group }, { geste: 'categorie', categorie: 'seaPerils' }]) compendium({ compendium: g });
     const atelier = compendium({ compendium: { geste: 'modifier' } }).zones['compendium.atelier'];
-    const rang = datasetObject('seaPerils').detroits.findIndex((d) => d.id === 'faible');
+    const rang = catalogueDuProcessus()['sea-perils.json'].detroits.findIndex((d) => d.id === 'faible');
     const formulaire = atelier.find((e): e is Formulaire => e.type === 'formulaire' && e.id === `identifier/detroits/${rang}`)!;
     expect(formulaire.champs.map((c) => [c.type, c.type === 'fixe' ? c.valeur : null])).toEqual([['fixe', ['detroits', rang]], ['saisieTexte', null]]);
     const renomme = compendium({ type: 'identifier', args: [['detroits', rang], 'tres-faible'] }).zones['compendium.atelier'];
@@ -345,7 +346,7 @@ describe('compendium', () => {
 
   it('le dé de la table s’écrit par deux saisies de nombre entier de 1, enregistré avec l’entrée ; zéro dé refusé (#4056)', () => {
     const { compendium } = auPoste();
-    const [rangee] = datasetArray('drunkenness');
+    const [rangee] = collectionDuCatalogue('drunkenness', catalogueDuProcessus());
     const atelier = compendium(boutonDe(compendium({ ouvrir: true, categorie: 'drunkenness', id: rangee.id }).zones, 'modifier').jeu).zones;
     const de = atelier['compendium.atelier'].find((e): e is Formulaire => e.type === 'formulaire' && e.id === 'enTete')!;
     expect(de.champs.map((c) => [c.type, c.nom, 'min' in c ? c.min : null, 'pas' in c ? c.pas : null, 'valeur' in c ? c.valeur : null])).toEqual([['saisieNombre', 'n', 1, 1, 1], ['saisieNombre', 'sides', 1, 1, 10]]);
@@ -376,7 +377,7 @@ describe('compendium', () => {
       {
         categorie: 'races', id: 'gnome', chemin: 'cheveux/entries/0', max: 20,
         poser: () => {
-          setDataset('races', datasetArray('races').map((race) => (race.id === 'gnome' ? { ...race, cheveux: { ...race.cheveux, entries: [couleur] } } : race)));
+          setDataset('races', collectionDuCatalogue('races', catalogueDuProcessus()).map((race) => (race.id === 'gnome' ? { ...race, cheveux: { ...race.cheveux, entries: [couleur] } } : race)));
         },
       },
       {
@@ -390,7 +391,7 @@ describe('compendium', () => {
         categorie: 'celestialHouses', id: 'demeure-test', chemin: '', max: 10,
         poser: () => {
           setDataset('celestialHouses', [{
-            ...versDisque(datasetArray('celestialHouses')[0]), id: 'demeure-test', label: 'Demeure de test', min: 1, max: 10,
+            ...versDisque(collectionDuCatalogue('celestialHouses', catalogueDuProcessus())[0]), id: 'demeure-test', label: 'Demeure de test', min: 1, max: 10,
           }]);
         },
       },
@@ -419,7 +420,7 @@ describe('compendium', () => {
 
   it('un geste de liste ne porte que l’élément à son rang : le plus gros jeu de l’atelier d’une table de noms, l’élément le plus gros d’une de ses listes et son enveloppe (#4020)', () => {
     const { compendium } = auPoste();
-    const [entree] = datasetArray('races');
+    const [entree] = collectionDuCatalogue('races', catalogueDuProcessus());
     const atelier = compendium(boutonDe(compendium({ ouvrir: true, categorie: 'races', id: entree.id }).zones, 'modifier').jeu).zones['compendium.atelier'];
     const jeux = atelier.flatMap((e) => (e.type === 'bouton' ? [e.jeu] : e.type === 'choix' || e.type === 'liste' ? e.valeurs.map((v) => v.jeu) : []));
     const valeurDe = (jeu: unknown): unknown => {

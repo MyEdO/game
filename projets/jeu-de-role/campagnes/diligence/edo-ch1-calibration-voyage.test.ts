@@ -1,7 +1,8 @@
+import { paquetDisqueDuJeu } from '../../../../src/noyau/campagneLivree';
 import { elanFixe } from '../../../../src/engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { diligenceCampaign } from '../index';
-import { paquetDisqueDuJeu, paquetDuJeu, type Combatant } from '../../../../src/noyau/index';
+import { paquetDuJeu, type Combatant } from '../../../../src/noyau/index';
 import {
   blessuresDeBase,
   blessuresSurLeProfil,

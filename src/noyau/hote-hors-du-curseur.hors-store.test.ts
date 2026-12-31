@@ -13,7 +13,7 @@ import { drFixe } from '../engine/tests.testkit';
 import { cibleDuTest, evaluateTest } from '../engine/tests';
 import { deFixe } from '../engine/dice.testkit';
 import { fixtureText } from '../i18n/fixtureText';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { openAttackCascade } from './combat/attaque';
 import { ouvrirLIncantation } from './combat/incantation';
 import { ouvrirLaDefense, idDeLaDefense } from './defenseReactive.testkit';

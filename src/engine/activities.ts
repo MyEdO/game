@@ -132,10 +132,6 @@ export const RESOLVER_OWNER = {
 export type ResolverOf<O extends ResolverOwner> =
   { [K in ActivityResolver]: typeof RESOLVER_OWNER[K] extends O ? K : never }[ActivityResolver];
 
-/** Les membres d'`ActivityResolver` à l'EXÉCUTION (listes déroulantes du Codex, gardes) — DÉRIVÉS de
- *  `RESOLVER_OWNER`, jamais une seconde liste à tenir à jour. */
-export const ACTIVITY_RESOLVERS: readonly ActivityResolver[] = Object.keys(RESOLVER_OWNER) as ActivityResolver[];
-
 /** Bande d'ISSUE par Degrés de Réussite d'une Activité (tables « DR → résultat », ACE 93 l.31-65) :
  *  bornes de DR INCLUSIVES ; `on` distingue ±0 (« +0 à +1 » = succès / « −0 à −1 » = échec, comme les
  *  tables RAW) et porte la Maladresse ; `ops` = effet mécanique (GameOp, langue UNIQUE des effets) ;

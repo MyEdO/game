@@ -16,7 +16,6 @@ import {
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie } from '../data/schemas/catalogue/catalogue';
 import { avecSigne } from '../lib/avecSigne';
-import type { DifficultyShown } from '../engine/modificateursDAttaque';
 import { t } from '../i18n';
 
 export function difficultyText(difficulty: Difficulty, combined?: number): string {
@@ -25,7 +24,3 @@ export function difficultyText(difficulty: Difficulty, combined?: number): strin
     : libelleDeDifficulte(difficulty, coeurDeLaPartie(catalogueDuProcessus()));
 }
 
-/** Même texte depuis la Difficulté transportée : `null` quand aucune n'a été résolue. */
-export function difficultyShownText(d: DifficultyShown | undefined): string | null {
-  return d ? difficultyText(d.difficulty, d.difficultyCombined) : null;
-}

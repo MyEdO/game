@@ -1,4 +1,6 @@
 /** Un Sort d'Arcane commun se lance au Domaine de son lanceur, attributs compris. LDB 47 l.307 ; LDB 48 l.201, l.397 */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { drFixe } from '../engine/tests.testkit';
@@ -18,9 +20,9 @@ import { elanDe } from '../engine/elan';
 import { objetDeTest } from '../engine/objetsDeTest.testkit';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { toBrass, toMoney } from '../engine/money';
-import { findDomainById, findSpellById, type SpellData } from '../data';
+import { findSpellById, type SpellData } from '../data';
 import { marquesEnVue } from '../hote/projection';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { bus, EVT } from './bus';
 import { draineCascade } from './cascade.testkit';
@@ -169,7 +171,7 @@ describe('Tests d’un sort commun : les modificateurs du Domaine de son lanceur
 const contrecoups = () => (banc.getState().pendingCascade?.participants ?? []).flatMap((e) => (e.incantationImparfaite ? [{ ...e.incantationImparfaite, domaine: domaineDuContrecoup(lanceurDe(e.incantationImparfaite.casterId), e.incantationImparfaite, banc.getState().catalogue) }] : []));
 const lanceurDe = (id: string) => (banc.getState().battle?.combatants ?? banc.getState().party).find((c) => c.id === id)!;
 const vivant = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
-const couleurDe = (domaine: string) => findDomainById(domaine)!.couleur;
+const couleurDe = (domaine: string) => entreeDe('domains', domaine, catalogueDuProcessus())!.couleur;
 const etat = () => banc.getState() as unknown as Jeu;
 /** Lance le sort `id` de `mage` sur `cible`, hors Projectile, à l'issue `issue`. */
 const lancer = ({ mage, cible }: ReturnType<typeof duel>, id: string, issue: CastResult = lance) => applyCast(banc.getState, banc.setState, PASSE, mage, [cible], sort(id), issue, false);

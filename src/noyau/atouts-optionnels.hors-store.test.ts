@@ -17,7 +17,7 @@ import { effectiveWeaponDamage } from '../engine/weaponDamage';
 import type { Weapon } from '../engine/types';
 import { gesteDuVerbe, SANS_PISTE } from '../hote/geste';
 import { fenetreADessiner } from '../hote/gestes';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { seedBattleRng } from './battleRng';
 import { ouvrirLeBanc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';

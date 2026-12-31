@@ -15,7 +15,7 @@ import { navigationDeTest } from '../data/schemas/catalogue/navigationDeTest.tes
 import { CONDITION_TOUJOURS, emptyStatblock, recastSousCatalogue } from '../data/schemas/catalogue/valeursNeuves';
 import { CLASSE_DE_L_ATELIER, CROISSANCE_DE_L_ATELIER, OBJET_DE_L_ATELIER, refusHorsSentinelle } from '../data/schemas/catalogue/valeursNeuves.testkit';
 import { EFFECT_HANDLERS } from './effets/effets';
-import { formulaForShape, newEffect, newOp, paramsDeRegle, shapeOf, valeurNeuveDe, variantesAChoisir, type FormulaShape } from './valeursNeuves';
+import { formulaForShape, newOp, paramsDeRegle, shapeOf, valeurNeuveDe, variantesAChoisir, type FormulaShape } from './valeursNeuves';
 import { marcheNeuf, peripetieNeuve, portNeuf } from './worldMapEdit';
 import { emptyWorldMap } from './worldMap';
 import { DEFS_DE_DOCUMENT } from '../data/schemas/validate';
@@ -234,7 +234,7 @@ describe('valeurs neuves de l’atelier au noyau (#3059) : toute valeur neuve pa
 
   it('newEffect : chaque type du registre (`EFFECT_HANDLERS`) naît conforme à `effectSchema`', () => {
     for (const t of Object.keys(EFFECT_HANDLERS) as (keyof typeof EFFECT_HANDLERS)[]) {
-      expect(refusHorsSentinelle(effectSchema, newEffect(t, CAT), CAT), t).toEqual([]);
+      expect(refusHorsSentinelle(effectSchema, EFFECT_HANDLERS[t].make(CAT), CAT), t).toEqual([]);
     }
   });
 

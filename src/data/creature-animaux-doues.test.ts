@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { bonus } from '../engine/characteristics';
-import { findCreatureById } from './index';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { entreeDe } from './schemas/catalogue/catalogue';
 
 /** Un dé de 10 vaut 5, deux dés 10 (maison). */
 const d10 = (base: number) => 5 + base;
@@ -18,7 +19,7 @@ const TABLEAU = [
 
 describe('profil des animaux doués (ADE3 68 l.10, l.14-31)', () => {
   it.each(TABLEAU)('$id : les Caractéristiques du tableau, sans Sociabilité pour une bête Bestiale (LDB 85 l.59)', ({ id, cc, f, e, i, ag, int, fm, m }) => {
-    const { char, traits } = findCreatureById(id)!;
+    const { char, traits } = entreeDe('creatures', id, catalogueDuProcessus())!;
     expect(traits.map((t) => t.id)).toContain('bestial');
     expect(char).toMatchObject({
       M: m, 'capacite-de-combat': deuxD10(cc), 'capacite-de-tir': null, force: d10(f), endurance: d10(e), initiative: deuxD10(i),
@@ -27,7 +28,7 @@ describe('profil des animaux doués (ADE3 68 l.10, l.14-31)', () => {
   });
 
   it.each(TABLEAU)('$id : Blessures = BE + BFM, plus BE par Trait Endurant (LDB 85 l.128-130)', ({ id, e, fm }) => {
-    const { char, traits } = findCreatureById(id)!;
+    const { char, traits } = entreeDe('creatures', id, catalogueDuProcessus())!;
     const be = bonus(d10(e));
     expect(char.B).toBe(be + bonus(d10(fm)) + be * traits.filter((t) => t.id === 'endurant').length);
   });

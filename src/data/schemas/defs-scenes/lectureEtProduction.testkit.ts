@@ -5,7 +5,14 @@
  */
 import { valeursDeclarees, type EtatDeclare } from './formes-d-etat';
 import { flagTerms } from '../../../engine/conditionsDuFlux';
-import { noeudsDeCondition, sitesDuPaquet, type PaquetASites } from './sites-de-paquet';
+import {
+  noeudsDeCondition,
+  type PaquetASites,
+  type SitesDuPaquet,
+  sitesDeLaScene,
+  sitesDeLaCarte,
+  sitesDuNarratifDuPaquet,
+} from './sites-de-paquet';
 
 /** Une lecture : son lieu, ce qu'elle lit (`drapeau`, `état`, ou `valeur` = `état=valeur`), le nom lu. */
 type Lecture = { lieu: string; genre: 'drapeau' | 'état' | 'valeur'; nom: string };
@@ -56,4 +63,14 @@ export function declaresNonProduits(p: PaquetASites): string[] {
 export function lusSansProducteur(p: PaquetASites): string[] {
   const prod = produits(p);
   return lectures(p).filter((l) => !prod[l.genre].has(l.nom)).map((l) => `${l.lieu} : ${l.genre} ${l.nom}`);
+}
+
+/** TOUS les sites d'un paquet, dans l'ordre du document. */
+export function sitesDuPaquet(p: PaquetASites): SitesDuPaquet {
+  const parts = [
+    ...p.scenes.map((s, i) => sitesDeLaScene(s, ['scenes', i])),
+    sitesDeLaCarte(p.worldMap, ['worldMap']),
+    sitesDuNarratifDuPaquet(p.narratif, ['narratif']),
+  ];
+  return { conditions: parts.flatMap((x) => x.conditions), effets: parts.flatMap((x) => x.effets) };
 }

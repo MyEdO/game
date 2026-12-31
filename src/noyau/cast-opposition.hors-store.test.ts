@@ -3,7 +3,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { mettreLeMJ, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ownsLocal, intentAllowedFor } from './netOwnership';
 import { modalOwnerOf } from './modalArbiter';
 import { castingBaseValue, incantationArcane } from '../engine/canauxDeMagie';

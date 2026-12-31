@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { giveTrappingSchema } from '../defs-scenes/variantesDEffet';
 import { gameOpSchema } from './mecanique/declarationsRecursives';
-import { apparencesAdmissiblesDObjet } from '../../apparencesObjets';
+import { apparencesAdmissiblesDObjet } from '../catalogue/apparences';
 import { entityAppearanceSchema } from './valeurs/apparence';
 import { sceneSchema } from '../defs-scenes/scene';
 import { validateDataset } from '../validate';
@@ -9,6 +9,7 @@ import spells from '../../spells.json';
 import presets from '../../presets-de-personnage.json';
 import creatures from '../../creatures.json';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
+import { findTrappingById } from '../../index';
 import { parserSousCatalogue } from '../catalogue/references';
 import { emptyScene } from '../../../noyau/monde/sceneNeuve';
 
@@ -51,7 +52,7 @@ describe('apparences d’objets d’auteur : références validées au parse de 
   });
 
   it('les trois portes acceptent exactement la liste canonique pour un objet', () => {
-    for (const apparence of apparencesAdmissiblesDObjet({ trappingId: 'arme-simple' })) {
+    for (const apparence of apparencesAdmissiblesDObjet({ trappingId: 'arme-simple' }, findTrappingById, catalogueDuProcessus())) {
       expect(parserSousCatalogue(giveTrappingSchema, { type: 'giveTrapping', objet: { id: 'arme-simple' }, appearance: { id: apparence.id } }, catalogueDuProcessus()).success).toBe(true);
       expect(parserSousCatalogue(gameOpSchema, { op: 'giveTrapping', objet: { id: 'arme-simple' }, appearance: { id: apparence.id } }, catalogueDuProcessus()).success).toBe(true);
       expect(parserSousCatalogue(entityAppearanceSchema, { apparencesObjets: { 'arme-simple': { id: apparence.id } } }, catalogueDuProcessus()).success).toBe(true);

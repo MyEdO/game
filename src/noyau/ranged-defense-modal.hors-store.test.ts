@@ -10,7 +10,7 @@ import { MAIN_RENDUE } from './effets/marche';
 import { inBattleId } from './monde/combatants';
 import { poserLEtat } from '../engine/poseDesEtats';
 import { seedBattleRng } from './battleRng';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';

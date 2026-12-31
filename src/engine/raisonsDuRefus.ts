@@ -334,6 +334,7 @@ export type RaisonDuRefus =
   | { motif: 'detourneDeLaCible'; qui: NomDeDonnee; cible: NomDeDonnee; averti?: true }
   | { motif: 'cibleGratuiteInterdite' | 'cibleNonVivante'; qui: NomDeDonnee; attaque: NomDeDonnee }
   | { motif: 'binomeAuBouclier'; bouclier: NomDeDonnee; tientLeBouclier: boolean }
+  | { motif: 'marcheSeulement'; temps: NomDeDonnee }
   | { motif: 'bordeeNoArc'; navire: NomDeDonnee; cote: FireArc }
   | { motif: 'bordeeHorsPortee' | 'bordeeSansServant'; navire: NomDeDonnee }
   | { motif: 'defenseNonGagnee'; geste: 'riposte' | 'degats' | 'repousser' }

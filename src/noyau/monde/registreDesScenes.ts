@@ -80,7 +80,9 @@ export function poserLeRegistre(scenes: Readonly<Record<string, SceneDuRegistre>
 }
 
 /** Les scènes du registre : celles qu'une transition rejoint (`sceneDuRegistre`), la désignation d'une scène
- *  (`DESIGNATIONS`, `designations.ts`) et la garde de partage (#2097). */
+ *  (`DESIGNATIONS`, `designations.ts`) et la garde de partage (#2097).
+ * @internal
+ */
 export function scenesDuRegistre(): SceneEnJeu[] {
   return Object.values(sceneRegistry).map((r) => sceneEnJeu(r.auteur, r.cat));
 }

@@ -31,14 +31,13 @@ import { tableTotale } from '../../../lib/tableTotale';
 import { facesDuDessus } from './pente';
 import { parseHex } from '../../../lib/couleurHex';
 import { MISSING_TONE } from './missing';
-import { NEIGHBOURS, capsSolid, floorFaces, isOverhang, montantsDeLaCouche } from './floors';
+import { NEIGHBOURS, floorFaces, isOverhang, montantsDeLaCouche } from './floors';
 import { decorEnVolume, facesDuDecor } from './propVolumes';
 import type { Dir4, Dir8 } from '../../../geometry/dir8';
 import { ancreDuDecor } from '../footprint';
 import { piedDuDecor, solDEtage } from '../poseDuDecor';
 import { hash32, hash32AuMillieme } from '../../../lib/hash';
 import { jsonCanonique, memeJsonCanonique } from '../../../lib/jsonCanonique.mjs';
-import { enBase64 } from '../../../lib/base64';
 import { couleurDeMatiere, nomDeMatiere, recetteDeMatiere, tintVarFactor } from './matieres';
 import { faceDepthM } from './profondeur';
 import { couchesDuVolume, couronnesDesParcours, cretesDesFacades } from './creneaux';
@@ -115,8 +114,6 @@ export function blocDeLaCase(c: { x: number; y: number; z: number }): string {
   return `${c.z}/${Math.floor(c.x / CASES_PAR_MORCEAU)}/${Math.floor(c.y / CASES_PAR_MORCEAU)}`;
 }
 
-/** L'octet du masque d'une case retirée ; 0 pour une case montrée. */
-const RETIREE = 255;
 
 /** La mer qui porte un navire posé, sur sa flottaison : le terrain du glyphe `~` des plans. */
 const terrainDeLaMer = (cat: Catalogue) => garanti(terrainsAvecGlyphe(cat)['~'], '~', 'terrain de la mer');
@@ -174,15 +171,10 @@ export interface MorceauDuMonde extends GeometrieDuMonde {
    */
   cle: string;
   /**
-   * L'empreinte de son contenu (`hash32` de ses surfaces et de sa rangée, poursuivi par `hash32AuMillieme` sur ses
+   * L'empreinte de son contenu (`hash32` de ses surfaces, poursuivi par `hash32AuMillieme` sur ses
    * tableaux, en base 36) : elle ne bouge que si l'une de ses faces change.
    */
   empreinte: string;
-  /**
-   * La première rangée, dans le masque du retrait (`RetraitDuMonde`), du plan de son genre et de sa couche : la case
-   * `(x, y)` y est l'octet de la rangée `rangee + y`, colonne `x`.
-   */
-  rangee: number;
 }
 
 /**
@@ -201,7 +193,7 @@ export interface MorceauDuMonde extends GeometrieDuMonde {
  * (matière `prop--<id>`).
  * Il se publie dans le repère des builders, en mètres : X à l'est, Y en haut, Z au sud, la case (x, y) centrée sur (x ·
  * `metresParCase`, y · `metresParCase`). Les décors servis par un modèle gardent leurs triangles pour le rayon du
- * pointeur (`priseSeulement`). Ce qu'un regard en retire suit le masque de retrait (`RetraitDuMonde`).
+ * pointeur (`priseSeulement`). Un regard de biais en retire les cases de `couvercleDuGroupe` (`src/noyau/monde/aretes.ts`).
  *
  * Les faces verticales du volume, des nappes et des couronnes prennent l'épaisseur que leur matière authore
  * (`faceDepthM`, `src/noyau/monde/volume/profondeur.ts`).
@@ -216,26 +208,8 @@ export interface VolumeDuMonde {
 }
 
 /**
- * Le masque de ce qu'un regard retire du volume (`retraitDuMonde`) : des rangées d'octets, un plan de `h` rangées par
- * couche et par genre, dans l'ordre des couches de `hauteurs`. La couche d'indice `i` a son plan `sol` aux rangées
- * `2·i·h` à `2·i·h + h − 1`, son plan `pose` aux rangées `(2·i + 1)·h` à `(2·i + 2)·h − 1`. Une case retirée vaut
- * 255, une case montrée 0. Au plan `pose`, une case est retirée si elle est au couvercle ou au-dessus de la couche
- * active ; au plan `sol`, si elle est au couvercle, ou au-dessus de la couche active sans coiffer un bloc plein
- * (`capsSolid`, `src/noyau/monde/volume/floors.ts` : le chemin de ronde reste montré). Le plan `pose` porte la mer
- * d'un navire : elle suit la couche de son pont, bloc plein dessous ou non.
- */
-export interface RetraitDuMonde {
-  /** Les octets du masque, rangée après rangée, en base64. */
-  masque: string;
-  /** La largeur d'une rangée, en octets : la largeur `w` de la scène, en cases. */
-  largeur: number;
-  /** Le nombre total de rangées : deux plans de `h` rangées par couche. */
-  rangees: number;
-}
-
-/**
  * La nappe de toit d'une masse de bâtiment (`nappeKey`) : ses pans, ses pignons (`buildRoofs`) et les ornements
- * du bâti qu'elle porte (`PoseDeDecor.nappe`), que l'hôte lève ensemble quand le groupe est dessous (`toitsLeves`).
+ * du bâti qu'elle porte (`PoseDeDecor.nappe`), que l'hôte lève ensemble quand le groupe est dessous (`RoofEl.roofOccupied`).
  * Un ornement servi par un modèle contribue aux rangs coplanaires de la nappe. Ses triangles sont portés par le modèle.
  * Une couronne crénelée a la même forme.
  */
@@ -248,12 +222,6 @@ export interface NappeDuMonde extends GeometrieDuMonde {
 
 /** Trois décimales : le millimètre, et le millième d'un canal de couleur. */
 const arrondi = (v: number): number => Math.round(v * 1000) / 1000 + 0;
-
-/** L'empreinte des entités `prop` de la scène, celles que le volume pose (`volumeDepuis`), chacune entière : elle
- *  change quand un décor est ajouté, retiré ou changé en jeu. PUR. */
-export function empreinteDesDecors(scene: Scene): string {
-  return hash32(...scene.entities.flatMap((e) => (e.kind === 'prop' ? [jsonCanonique(e)] : []))).toString(36);
-}
 
 /** Une face, sa case sur la carte, ses quads, et le rang de chacun d'eux (`coplanarRanks`). */
 type FaceRangee = Readonly<FaceListee & { surLaCarte: Case; quads: QuadsDeFace; rangs: readonly number[] }>;
@@ -319,8 +287,8 @@ function emballer(scene: Pick<Scene, 'dimensions' | 'metresPerTile'>, faces: rea
 
 /** L'empreinte d'une géométrie du monde et de sa rangée au masque, s'il en a une : `hash32` de ses surfaces et de sa
  *  rangée, poursuivi par `hash32AuMillieme` sur ses positions, ses normales, ses couleurs, ses UV et ses cases, en base 36. */
-function empreinteDe({ positions, normales, couleurs, uv, cases, surfaces, rangee }: GeometrieDuMonde & { rangee?: number }): string {
-  const h = [positions, normales, couleurs, uv, cases].reduce((acc, t) => hash32AuMillieme(t, acc), hash32(jsonCanonique(surfaces), rangee ?? ''));
+function empreinteDe({ positions, normales, couleurs, uv, cases, surfaces }: GeometrieDuMonde): string {
+  const h = [positions, normales, couleurs, uv, cases].reduce((acc, t) => hash32AuMillieme(t, acc), hash32(jsonCanonique(surfaces)));
   return h.toString(36);
 }
 
@@ -337,9 +305,6 @@ const caseSurLaCarte = (scene: Pick<Scene, 'dimensions' | 'layers'>, cell: Case)
   return Number.isFinite(z) ? { ...caseBornee(scene, cell), z } : undefined;
 };
 
-/** La rangée du masque où commence le plan du genre `genre` de la couche d'indice `i` (`scene.layers`), pour une scène
- *  de `h` rangées de cases. */
-const rangeeDuPlan = (i: number, genre: Genre, h: number): number => (2 * i + (genre === 'pose' ? 1 : 0)) * h;
 
 /** Le rayon (distance de Tchebychev, en cases) des lectures des faces de sol d'une case : `pente.ts` `dessusDe`,
  *  `traverseeLeLongDe` ; `floors.ts` `floorFaces`. */
@@ -425,7 +390,7 @@ export interface PoseDeDecor {
   luminaire?: true;
   /**
    * la nappe de toit qui le porte (`nappeKey`, `OrnementDuBati.nappe`). Elle porte ses faces de recette
-   * (`toitsDuMonde`) ou son modèle. L'hôte retire l'ornement quand elle est levée (`toitsLeves`).
+   * (`toitsDuMonde`) ou son modèle. L'hôte retire l'ornement quand elle est levée (`RoofEl.roofOccupied`).
    */
   nappe?: string;
 }
@@ -645,8 +610,7 @@ export function volumeDepuis(
   const quads = new Map<Face, QuadsDeFace>();
   for (const { face } of placees) if (!quads.has(face)) quads.set(face, avant?.quads.get(face) ?? faceQuadsOriented(face, mpt, faceDepthM(face, cat)));
   const rangs = coplanarRanks(placees.flatMap(({ face }) => quads.get(face)!.quads));
-  const indiceDe = new Map(scene.layers.map((l, i) => [l.z, i]));
-  const parMorceau = new Map<string, { genre: Genre; z: number; faces: FaceDuMorceau[] }>();
+  const parMorceau = new Map<string, FaceDuMorceau[]>();
   let k = 0;
   for (const f of placees) {
     const q = quads.get(f.face)!;
@@ -654,12 +618,12 @@ export function volumeDepuis(
     const surLaCarte = caseSurLaCarte(scene, f.cell);
     if (!surLaCarte) continue;
     const cle = `${f.genre}/${blocDeLaCase(surLaCarte)}`;
-    (parMorceau.get(cle) ?? parMorceau.set(cle, { genre: f.genre, z: surLaCarte.z, faces: [] }).get(cle)!).faces.push({ ...f, surLaCarte, quads: q, rangs: r });
+    (parMorceau.get(cle) ?? parMorceau.set(cle, []).get(cle)!).push({ ...f, surLaCarte, quads: q, rangs: r });
   }
-  const morceaux = new Map([...parMorceau].map(([cle, { genre, z, faces }]) => {
+  const morceaux = new Map([...parMorceau].map(([cle, faces]) => {
     const ancien = avant?.morceaux.get(cle);
     if (ancien && memesFaces(ancien.faces, faces)) return [cle, ancien];
-    const contenu = { ...emballer(scene, faces, cat), rangee: rangeeDuPlan(indiceDe.get(z)!, genre, h) };
+    const contenu = emballer(scene, faces, cat);
     return [cle, { faces, morceau: { cle, empreinte: empreinteDe(contenu), ...contenu } }];
   }));
   const hauteurs = scene.layers.map((l) => ({ z: l.z, rangees: Array.from({ length: h }, (_, y) => Array.from({ length: w }, (_, x) => heightAt(scene, x, y, l.z))) }));
@@ -710,36 +674,6 @@ export function posesDesDecors(scene: Scene, cat: Catalogue = catalogueDuProcess
   });
 }
 
-/** Les octets du masque de ce que le regard retire du volume de `scene` (`volumeDuMonde`, `RetraitDuMonde`) : les cases
- *  des couches au-dessus de `activeZ` (sans lui, la plus haute), hors du sol d'une case qui coiffe un bloc plein
- *  (`capsSolid`, le chemin de ronde reste montré), et celles du `couvercle` (clés `x,y,z`, `spaceCellKey`), chacune dans
- *  le plan de son genre. PUR. */
-export function octetsDuRetrait(
-  scene: Scene, activeZ = Math.max(...scene.layers.map((l) => l.z)), couvercle: ReadonlySet<string> = new Set(),
-  cat: Catalogue = catalogueDuProcessus(),
-): Uint8Array {
-  const { w, h } = scene.dimensions;
-  const octets = new Uint8Array(2 * scene.layers.length * h * w);
-  scene.layers.forEach(({ z }, i) => {
-    for (let y = 0; y < h; y++)
-      for (let x = 0; x < w; x++) {
-        const couverte = couvercle.has(spaceCellKey(x, y, z));
-        const dessus = z > activeZ;
-        if (couverte || dessus) octets[(rangeeDuPlan(i, 'pose', h) + y) * w + x] = RETIREE;
-        if (couverte || (dessus && !capsSolid(scene, x, y, z, cat))) octets[(rangeeDuPlan(i, 'sol', h) + y) * w + x] = RETIREE;
-      }
-  });
-  return octets;
-}
-
-/** Le masque de ce que le regard retire du volume de `scene` (`octetsDuRetrait`), en base64. PUR. */
-export function retraitDuMonde(
-  scene: Scene, activeZ: number | undefined = undefined, couvercle: ReadonlySet<string> | undefined = undefined,
-  cat: Catalogue = catalogueDuProcessus(),
-): RetraitDuMonde {
-  return { masque: enBase64(octetsDuRetrait(scene, activeZ, couvercle, cat)), largeur: scene.dimensions.w, rangees: 2 * scene.layers.length * scene.dimensions.h };
-}
-
 /** Les dernières nappes de toit calculées, par le catalogue et les champs de la
  *  scène que lisent les ornements du bâti qu'elles portent (`CHAMPS_DU_BATI`, ceux des toits compris) et les ids triés des décors servis. */
 const toitsRetenus = memoByDeps<NappeDuMonde[]>();
@@ -784,17 +718,6 @@ const nappe = (scene: Pick<Scene, 'dimensions' | 'metresPerTile'>, cle: string, 
   const geometrie = emballer(scene, rangees, cat);
   return { cle, empreinte: empreinteDe(geometrie), ...geometrie };
 };
-
-/** Les nappes de toit que le groupe dégage, posé sur `allies` (`clearedSpace`, `cutawayForSection`) : celles qui
- *  couvrent l'espace où il se tient. PUR. */
-export function toitsLeves(scene: Scene, allies: readonly { x: number; y: number; z?: number }[], cat: Catalogue = catalogueDuProcessus()): string[] {
-  return [...new Set(buildRoofs(scene, { allies: [...allies] }, cat).filter((el) => el.states.roofOccupied).map((el) => nappeKey(el.bodyId!, el.sectionId!)))];
-}
-
-/** Les clés (`nappeKey`) de toutes les nappes de toit de `scene` (`toitsDuMonde`). PUR. */
-export function toutesLesNappes(scene: Scene, cat: Catalogue = catalogueDuProcessus()): string[] {
-  return [...new Set(buildRoofs(scene, undefined, cat).map((el) => nappeKey(el.bodyId!, el.sectionId!)))];
-}
 
 /** Les dernières couronnes calculées, par le catalogue et les champs de la scène
  *  qu'elles lisent (`CHAMPS_DES_COURONNES`). */

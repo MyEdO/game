@@ -5,7 +5,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { mettreLeMJ, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { rangeeOpposee } from './oppositionAuSort.testkit';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { castingBaseValue, castingValue, incantationArcane } from '../engine/canauxDeMagie';
 import { castTestOf, evaluateCasting } from '../engine/testDeMagie';
 import { evaluateTest, cibleDuTest } from '../engine/tests';

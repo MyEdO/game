@@ -34,7 +34,7 @@ const classe = (fabrique: string, roles: readonly string[], clesDExtra: readonly
  * TABLE des poses de concept de la grammaire (#3012) : id → nœud ou classe de produit. Source
  * unique de `IdConceptPose`. Seuls les nœuds qu'un def atteint y sont posés (`posesPerdues`).
  */
-const POSES_DE_GRAMMAIRE = {
+export const POSES_DE_GRAMMAIRE = {
   'palette-d-objet': surchargePaletteSchema,
   monnaie: moneySchema,
   'monnaie-partielle': moneyPartialSchema,

@@ -24,7 +24,7 @@ import { creerActionsDuReseau } from '../../noyau/reseau';
 import type { Set } from '../../noyau/flowTypes';
 import { PSY } from '../../engine/psychology';
 import { t } from '../../i18n';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import type { Combatant, Weapon } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { nomDe } from '../../engine/nom';

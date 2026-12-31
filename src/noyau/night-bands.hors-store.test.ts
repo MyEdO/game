@@ -36,7 +36,6 @@ import type { CascadeStep } from './pendings/cascade';
 import type { CascadeStepMeta } from './pendings/etape';
 import { monoStep } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
-import { nightStakeRef } from '../data';
 import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
 import type { GenreDEtape } from './tablesPosees';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -69,7 +68,7 @@ function nuit(spec: {
     id: spec.id, kind: spec.kind, actor: h(spec.hero ?? 'h1'), label: fixtureText(spec.label ?? ''),
     rollLabel: spec.rollLabel ?? 'Résistance', difficulty: spec.difficulty ?? DIFFICULTE_PAR_DEFAUT,
     teste: TESTE_DE_TEST, montee: { base: spec.base ?? 40, target: spec.target ?? 40 },
-    stake: nightStakeRef('faim'),
+    stake: stakeRef('nuit', 'faim', undefined, catalogueDuProcessus()),
     ...(spec.menace ? { menace: spec.menace } : {}),
     ...(spec.meta ? { meta: spec.meta } : {}),
   })!;
@@ -340,7 +339,7 @@ describe('le Test d’Exposition sort d’une seule fabrique, toutes routes', ()
 describe('file de fin de combat — SCISSION par pilote (invariant 7)', () => {
   it('`splitBandRows` rend DEUX bandes entières, aucune rangée `interactive:false` dans la jouée', () => {
     const band: CascadeStep = {
-      id: 'bande-faim', kind: 'faim', label: fixtureText('Faim'), stake: nightStakeRef('faim'), aggregate: 'none',
+      id: 'bande-faim', kind: 'faim', label: fixtureText('Faim'), stake: stakeRef('nuit', 'faim', undefined, catalogueDuProcessus()), aggregate: 'none',
       participants: [
         { difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'manuel', interactive: true, label: 'Résistance', base: 40, target: 40, result: null },
         { difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'temoin', interactive: true, label: 'Résistance', base: 35, target: 35, result: null },

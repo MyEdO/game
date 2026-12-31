@@ -28,7 +28,7 @@ export const file = 'creatureTemplates.json';
 export const famille = 'entite';
 
 /** Les champs qu'une variante republie : le même gabarit imprimé par un livre de chaque cœur. CCF 06-13 ; TOS 17 */
-export const VARIANT_RESOLVED_FIELDS = ['source', 'alsoIn', 'descRef', 'maison', 'characteristics', 'skills', 'talents', 'dotations', 'spells', 'options'] as const;
+const VARIANT_RESOLVED_FIELDS = ['source', 'alsoIn', 'descRef', 'maison', 'characteristics', 'skills', 'talents', 'dotations', 'spells', 'options'] as const;
 
 const doc = document(
   'creatureTemplates',
@@ -110,6 +110,5 @@ const doc = document(
 
 export const schema = doc.schema;
 export const meta = doc.meta;
-export const cles = doc.cles;
 
 export const exposition = doc.exposition;

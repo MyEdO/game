@@ -10,7 +10,7 @@ import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.
 import { runCombatFlow } from './triggeredTest';
 import './registre'; // effet de bord : enregistre la clôture `reprendreFlowDeCombat`
 import { createHero } from '../../engine/character';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { bonus, effectiveChar, poserLesBlessures } from '../../engine/characteristics';
 import { chargerLaSave, snapshotSave } from '../persistance/save';

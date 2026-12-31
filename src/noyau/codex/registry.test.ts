@@ -21,7 +21,7 @@ import { file as fichierExposition } from '../../data/schemas/defs/voyage/water-
 import { file as fichierPhenomenes } from '../../data/schemas/defs/magie/arcane-phenomena';
 import { idDeFixture } from '../../data/idDeFixture.testkit';
 import { t } from '../../i18n';
-import { datasetArray, datasetObject, setDataset } from '../../data/overrides';
+import { setDataset } from '../../data/overrides';
 import { CHAR_KEYS, libelleDeDifficulte } from '../../engine/types';
 import { deDeLaTableTiree, facesDuDe } from '../../engine/tables';
 import type { DiceSpec } from '../../engine/dice';
@@ -118,7 +118,7 @@ describe('Codex registry', () => {
 
   it('FRAÎCHEUR après persist : setDataset (mutation en place) → items re-projetés + lookup à jour, sans autre geste', () => {
     const cat = categoryByKey('etats')!;
-    const before = [...datasetArray('etats')];
+    const before = [...collectionDuCatalogue('etats', catalogueDuProcessus())];
     const original = {
       id: 'etat-de-fixture', type: 'etats', label: 'État initial', desc: 'Un état de test.', marqueCouleur: '#abcdef',
       source: { book: 'livre-de-base', page: 1 },
@@ -468,7 +468,7 @@ describe('Codex registry — règles de négoce (#3433, MDG 78-81 et MSRC 13)', 
   });
 
   it('la fiche maritime projette chaque barème de `sea-cargo.json`, issues du Commerce d’opportunité nommées', () => {
-    const c = datasetObject('seaCargo');
+    const c = catalogueDuProcessus()['sea-cargo.json'];
     const item = categoryByKey('seaCargo')!.items[0];
     expect(item.label).toBe(c.label);
     expect(item.source?.book).toBe('MDG');
@@ -484,7 +484,7 @@ describe('Codex registry — règles de négoce (#3433, MDG 78-81 et MSRC 13)', 
   });
 
   it('la fiche terrestre projette la qualité du vin, la mise à prix par Richesse et les rumeurs liées aux cargaisons', () => {
-    const c = datasetObject('landCargo');
+    const c = catalogueDuProcessus()['land-cargo.json'];
     const item = categoryByKey('landCargo')!.items[0];
     expect(item.label).toBe(c.label);
     expect(item.source?.book).toBe('MSRC');
@@ -496,7 +496,7 @@ describe('Codex registry — règles de négoce (#3433, MDG 78-81 et MSRC 13)', 
   });
 
   it('la fiche de la contrebande projette ses natures, ses statuts et ses rumeurs liés aux cargaisons', () => {
-    const c = datasetObject('contrebande');
+    const c = catalogueDuProcessus()['contrebande.json'];
     const item = categoryByKey('contrebande')!.items[0];
     expect(item.source?.book).toBe('Salzenmund');
     const [natures, , statuts, , rumeurs] = item.sections!;
@@ -557,7 +557,7 @@ describe('Codex registry — LOT 1 #422 (famille NAVALE : Ports, Progression, Na
   });
 
   it('« Changement de cap » (MDG 64 l.20-27) : le titre porte le dé ET le bonus de dérive majeure qui mène ses bandes au-delà de 10', () => {
-    const n = datasetObject('seaNavigation') as { orientation: { bonusDeDeriveMajeure: number; changementDeCap: { die: DiceSpec; entries: { max: number }[] } } };
+    const n = catalogueDuProcessus()['sea-navigation.json'] as { orientation: { bonusDeDeriveMajeure: number; changementDeCap: { die: DiceSpec; entries: { max: number }[] } } };
     const sec = categoryByKey('seaNavigation')!.items[0].sections!.find((s) => s.title.startsWith('Changement de cap'))!;
     expect(sec.title.startsWith(`Changement de cap (1d10, +${n.orientation.bonusDeDeriveMajeure} à DR `), sec.title).toBe(true);
     expect(Math.max(...n.orientation.changementDeCap.entries.map((r) => r.max))).toBe(facesDuDe(deDeLaTableTiree(n.orientation.changementDeCap)) + n.orientation.bonusDeDeriveMajeure);

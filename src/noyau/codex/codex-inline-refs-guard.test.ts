@@ -1,3 +1,4 @@
+import { cibleCodex } from '../../data/schemas/catalogue/references';
 import { ast, analyserCorpus } from '../../../scripts/guards/lib/dialecte.mjs';
 /**
  * GARDE — les références Codex littérales des projecteurs du noyau pointent une fiche existante.
@@ -10,7 +11,7 @@ import * as ts from 'typescript/ast';
 import { readCorpus } from '../../../scripts/guards/lib/sourceCorpus.mjs';
 import { dossierDe } from '../../../scripts/guards/lib/couches.mjs';
 import { codexLookupById } from './registry';
-import { ACTIONS, ACTIVITIES, STAKES, cibleCodex, crewTestTypes } from '../../data/index';
+import { ACTIONS, ACTIVITIES, STAKES, crewTestTypes } from '../../data/index';
 import type { FoyerDeRegle } from '../../data/schemas/grammaire/valeurs/enjeu';
 
 interface CodexRefLiteral {

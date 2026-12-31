@@ -14,7 +14,7 @@ export const file = 'breath-types.json';
 export const famille = 'entite';
 
 /** Champs qu'une variante de `breath-types.json` republie. CRB 115 l.41-50 ; #7377 */
-export const VARIANT_RESOLVED_FIELDS = ['source', 'bypass', 'etat', 'trancheDeBlessures', 'suffocation', 'effects'] as const;
+const VARIANT_RESOLVED_FIELDS = ['source', 'bypass', 'etat', 'trancheDeBlessures', 'suffocation', 'effects'] as const;
 
 const doc = document(
   'breath-types',
@@ -71,4 +71,3 @@ export const schema = doc.schema;
 export const meta = doc.meta;
 
 export const exposition = doc.exposition;
-export const cles = doc.cles;

@@ -13,7 +13,7 @@ export const file = 'reglesOptionnelles.json';
 export const famille = 'entite';
 
 /** CRB 038 l.96-98 ; AA 45 l.43-45. Les variantes décrivent le réglage sans changer sa valeur stockée. */
-export const VARIANT_RESOLVED_FIELDS = ['label', 'citation', 'source', 'hint', 'libelles'] as const;
+const VARIANT_RESOLVED_FIELDS = ['label', 'citation', 'source', 'hint', 'libelles'] as const;
 
 /** La forme que déclare l'entrée brute `entry`, ce qui lui manque pour en déclarer une (un `mode` propose au moins
  *  deux valeurs, un `param` déclare ses bornes), ou `undefined` sans `kind` connu. */
@@ -146,6 +146,5 @@ const doc = document(
 
 export const schema = doc.schema;
 export const meta = doc.meta;
-export const cles = doc.cles;
 
 export const exposition = doc.exposition;

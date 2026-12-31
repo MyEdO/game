@@ -337,12 +337,6 @@ export function raisonDeModeDeSoin(target: Combatant, mode: HealMode, cat: Catal
   return { motif: regimeDesBlessures(cat).regime === 'crb' ? 'soinIncidentUtilise' : 'soinDejaRecu' }; // CRB 038 l.17, LDB 09 l.260
 }
 
-/** Modes disponibles pour soigner `target` : ceux dont `raisonDeModeDeSoin` est `null`. Le mode `traumatisme`
- *  (LDB 18 l.220) est hors-combat — les consommateurs en combat le filtrent (`raisonDeModeDeSoinEnCombat`). */
-export function availableHealModes(target: Combatant, cat: Catalogue = catalogueDuProcessus()): HealMode[] {
-  return actesDeSoin(cat).filter((m) => raisonDeModeDeSoin(target, m, cat) === null);
-}
-
 /** CRB 038 l.17. À défaut de circonstance aggravante, Intermédiaire (+0 DR)
  *  respecte aussi la limite en combat. LDB 09 l.269. L'Aide Médicale : celle de sa règle (`aide-medicale`).
  *  L'acte d'un État : la Difficulté que sa source lui a

@@ -62,7 +62,7 @@ export const domainCircumstanceSchema = enumNomme({
 
 /** Champs qu'une variante de `domains.json` republie (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`entreeDe`). CRB 070 l.71 ; CRB 071 l.9, l.143, l.219, l.295 ; CRB 072 l.9-11, l.81 */
-export const VARIANT_RESOLVED_FIELDS = ['castBonus', 'environmentBonus', 'casterOps', 'effects', 'windModifiers', 'composant', 'contrecoup'] as const;
+const VARIANT_RESOLVED_FIELDS = ['castBonus', 'environmentBonus', 'casterOps', 'effects', 'windModifiers', 'composant', 'contrecoup'] as const;
 
 const doc = document(
   'domains',
@@ -250,4 +250,3 @@ export const meta = doc.meta;
 
 export const exposition = doc.exposition;
 
-export const cles = doc.cles;

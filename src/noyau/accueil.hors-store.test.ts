@@ -16,7 +16,7 @@ import { applyOps } from '../engine/ops';
 import { ciblePsy } from '../engine/psych/ciblage';
 import { TABLE_D_ACCUEIL, TALENT_D_ETIQUETTE } from '../engine/ruleRefs';
 import type { Combatant } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { accueilDuGroupe, haisDeLInterlocuteur, refusDInteragir, visiteursEnVue } from './accueil';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';

@@ -8,7 +8,7 @@ import { offresDeLActif } from './verbesDeLaBarre';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { MELEE, reluDans } from './combatDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { apprendre, combatDeLElan, herosDeLElan, DUEL_4E } from './elanDuDuel.testkit';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { elanDe, poserLElan } from '../engine/elan';

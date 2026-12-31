@@ -13,7 +13,7 @@ import type { ModLine } from './combat';
 import type { ExposureSeverity } from './exposure';
 import { estRegleAUneRangee, RANGEES_DE_REGLE } from './ruleRefs';
 import { ligneDeRegle } from './reglesChiffrees';
-import { deDeLaTableTiree, findTableEntry, tableOuverte, type DeDeTable } from './tables';
+import { deDeLaTableTiree, tableOuverte, type DeDeTable } from './tables';
 import { montantDe, type CharKey, type LigneDeDR, type LigneDeModificateur } from './types';
 
 /** L'id du degré de chaque axe que le ciel dit. */
@@ -121,6 +121,3 @@ export const rangeesDuCiel = <A extends AxeDuCiel>(id: string, axe: A, cat: Cata
     return degre ? [{ id: degre, min: r.min, max: r.max }] : [];
   });
 
-/** Le degré de l'axe `axe` au total `total` de la table `id`. */
-export const degreTire = <A extends AxeDuCiel>(total: number, id: string, axe: A, cat: Catalogue = catalogueDuProcessus()): NonNullable<Ciel[A]> =>
-  findTableEntry(rangeesDuCiel(id, axe, cat), total).id;

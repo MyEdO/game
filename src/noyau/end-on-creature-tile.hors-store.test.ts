@@ -6,7 +6,7 @@ import { reachable, flyReachable } from './monde/path';
 import { occupied, cannotStopOn } from './monde/combatGeometry';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { attackPlan } from './combat/resolution';
 import { computeMoveReach, computeRunReach } from './combat/deplacement';
 import { sizeFootprint } from './monde/footprint';

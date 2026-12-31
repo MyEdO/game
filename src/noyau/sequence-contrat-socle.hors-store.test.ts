@@ -11,7 +11,8 @@ import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { seedBattleRng } from './battleRng';
 import { setCadence } from '../engine/cadence';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
-import { voyageStakeRef } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { fixtureText } from '../i18n/fixtureText';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { GenreDeCascade } from './tablesPosees';
@@ -115,7 +116,7 @@ describe('#1479 — PARITÉ DE TRACE : le dé posé d’office par le curseur a 
     const [h] = get().party;
     const jet = monoStep({
       id: 'sonde-jet', kind: KIND_JET, actor: h, label: fixtureText('Jet de sonde'),
-      difficulty: 'intermediaire', stake: voyageStakeRef('equipage-progression'),
+      difficulty: 'intermediaire', stake: stakeRef('voyage', 'equipage-progression', undefined, catalogueDuProcessus()),
       ligne: { valeur: 50 }, teste: TESTE_DE_TEST,
     })!;
     setCadence('rapide'); // cadence déférée à un automate → aucun siège ne tient l'étape

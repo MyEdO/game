@@ -2,8 +2,9 @@
 /** Le champ Dieu (Béni, Invocation) d'un PNJ créé façon PJ : ses options celles de la carrière (`divinitesOffertes`),
  *  sa valeur portée par le Talent de carrière de Prière, sinon suivie par la fiche ; figée par son cadenas, sinon tirée
  *  par la graine de l'atelier, et gardée avec le PNJ. MyEdO/game#6622 */
+import { careersForSpecies } from '../../../src/data/schemas/catalogue/carrieresAleatoires';
 import { describe, expect, it } from 'vitest';
-import { careersForSpecies, entreeDe, especesOffertes, newDraft } from '../../../src/noyau';
+import { entreeDe, especesOffertes, newDraft } from '../../../src/noyau';
 import { brouillonSuiviNeuf, suiviALaDivinite, tirageDuHasard } from '../magie';
 import { carrieresOuvertes, divinitesOffertes, diviniteDuSuivi, faconPJ, personnageDuProfil, profilsDuBestiaire, selonLeBrouillon } from '../atelier';
 import { chargerLePnjEnCours, ecrireLeDocument, lireLeDocument, type PnjGarde } from '../mesPnj';

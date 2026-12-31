@@ -13,7 +13,7 @@ import { stacks } from '../engine/pionsDEtat';
 import { projeterLesEtats } from '../engine/conditions';
 import type { CombatEvent } from './combatLog';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { initialNet } from './etat';
 import { withActingSeat } from './netOwnership';
 import { etapeDuGenre } from './cargaison.testkit';

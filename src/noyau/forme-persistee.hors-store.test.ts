@@ -2,6 +2,8 @@
  * LA FORME PERSISTÉE (#3058) : ce que l'écriture d'une save porte (`snapshotSave`), ce que sa relecture refuse
  * (`lireSave`) et ce que son chargement lit (`chargerLaSave`).
  */
+import { entreeDe, collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { sousLeBanc } from './persistance/save.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
@@ -9,7 +11,7 @@ import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
 import { type SaveGame } from './persistance/formeDeLaSave';
 import { FORMAT_SAVE } from './persistance/formats.generated';
 import { OPTIONAL_RULES } from '../engine/policy';
-import { talents, levelsForCareer, combatStakeRef, conditionIds } from '../data/index';
+import { talents, combatStakeRef } from '../data/index';
 import { specAuCatalogue } from '../data/schemas/catalogue/ids';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { applierDe } from './cascade';
@@ -21,12 +23,12 @@ import { stampCriticalEscalation } from '../engine/evolutionDesTraumas';
 import { resolveCritique } from '../engine/critical';
 import { CRITIQUE_DOCS } from '../data/criticals';
 import type { Combatant, Trauma } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { pruneSeatAssignments } from './monde/seating';
 import { capDuGroupe, poserCapDuGroupe } from './monde/combatants';
 import type { Dir8 } from '../geometry/dir8';
 import { entityBlockedAt } from './monde/sceneRules';
-import { findPropById, findSpellById } from '../data/index';
+import { findSpellById } from '../data/index';
 import { spellEffectOps } from '../engine/flowCore';
 import { applyOps } from '../engine/ops';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -64,7 +66,7 @@ describe('forme persistée — ce que le chargement lit', () => {
     expect((data.scene as { type?: string }).type, 'la scène persistée doit porter son `type`').toBe('scene');
   });
   it('les ids de PLACE sont des rangs (#1680) : un autre vocabulaire est élagué en silence', () => {
-    const places = findPropById('table-ronde-4-tabourets')!.seatSlots!.map((s) => s.id);
+    const places = entreeDe('props', 'table-ronde-4-tabourets', catalogueDuProcessus())!.seatSlots!.map((s) => s.id);
     expect(places).toEqual(['place-1', 'place-2', 'place-3', 'place-4']);
 
     // LE DÉFAUT, mesuré sur le chemin réel : ce que ferait le chargement si la version laissait passer.
@@ -145,7 +147,7 @@ describe('forme persistée — ce que le chargement lit', () => {
     const sv = talents.find((t) => t.id === 'savoir-vivre')!;
     expect(specAuCatalogue('talent', sv.id, 'Érudit', catalogueDuProcessus()), 'valeur PERSISTÉE par un héros de 33').toBe(false);
     expect(specAuCatalogue('talent', sv.id, 'erudits', catalogueDuProcessus())).toBe(true);
-    const slots = talentSlots(levelsForCareer('apothicaire'), 1);
+    const slots = talentSlots(levelsForCareer('apothicaire', catalogueDuProcessus()), 1);
     const slot = slots.find((s) => s.options.some((o) => o.optionId === 'savoir-vivre'))!;
     expect(slotCovers(slot, 'savoir-vivre', 'Érudit')).toBe(false);
     expect(slotCovers(slot, 'savoir-vivre', 'erudits')).toBe(true);
@@ -177,7 +179,7 @@ describe('FORMAT — une save d’un autre format est jetée, jamais migrée', (
 
   it('chargerLaSave : une save que le registre reconnaît entière ne perd rien, et ne dit rien', () => {
     const r = OPTIONAL_RULES[0];
-    const entiere = { ...save(FORMAT_SAVE), rules: { [r.id]: r.default }, data: { party: [combattantDeTest({ id: 'h', conditions: [{ id: conditionIds()[0], value: 1 }] })] } } as unknown as SaveGame;
+    const entiere = { ...save(FORMAT_SAVE), rules: { [r.id]: r.default }, data: { party: [combattantDeTest({ id: 'h', conditions: [{ id: collectionDuCatalogue('etats', catalogueDuProcessus()).map((e) => e.id)[0], value: 1 }] })] } } as unknown as SaveGame;
     const chargee = chargerLaSave(entiere);
     expect(chargee.retraits).toBeNull();
     expect(chargee.regles).toEqual(entiere.rules);

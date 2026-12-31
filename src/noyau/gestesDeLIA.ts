@@ -819,7 +819,7 @@ function noter(x: Plateau): NoteDuGeste[] {
   }));
 }
 
-/** Les offres que l'IA note au-dessus de 0 à ce moment et leur gain, qu'elles l'emportent ou non sur la décision. #5042 */
+/** Les offres que l'IA note au-dessus de 0 à ce moment et leur gain, qu'elles l'emportent ou non sur la décision. #5042 @internal */
 export const offresNotees = (moment: MomentDeLIA): { offre: Offre; gain: number }[] => noter(plateauDe(moment)).map(({ offre, gain }) => ({ offre, gain }));
 
 /** La meilleure façon de jouer l'attaque de trait `attackId` à ce moment, ou `undefined` : elle ne vaut pas son prix. #5042 */

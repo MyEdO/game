@@ -4,7 +4,7 @@ import { sceneMetresPerTile } from '../geometry/grid';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { refusDuMouvement } from './mount';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { effectiveMovement } from '../engine/encumbrance';
 import type { AttackResult } from '../engine/modeDeCombat';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';

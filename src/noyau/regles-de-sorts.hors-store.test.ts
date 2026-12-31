@@ -37,7 +37,7 @@ import { crochetDuCavalier } from './combat/crochets';
 import { coupEnCours } from './combat/defense';
 import { jouerLesFinsDEffet } from './combat/testsSubis';
 import { runCombatHooks } from './combatHooks';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { betesHorsRencontre } from './monde/combatants';
 import { dureeEnMinutes } from './monde/zones.testkit';
 import { casesBarrees, decayZones, zoneCovers } from './monde/zones';

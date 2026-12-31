@@ -11,7 +11,7 @@ import { castSpell } from './combat/incantation';
 import { actionGate } from './actionRegistry';
 import { offresDeLActif } from './verbesDeLaBarre';
 import { combatAdvanceBlocked } from './combatGate';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { ouvrirLeTourSuivant, deDeCombat, jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
 import { draineCascade } from './cascade.testkit';
 import { focaliserJusquA } from './sortDeTest.testkit';

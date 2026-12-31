@@ -1,11 +1,11 @@
 /**
  * LES ARMES DESSINÉES d'un porteur, sans art (#2097, #2948) : la seule attribution des mains (`mainsDesArmes`), les armes
  * tenues et rangées d'un combattant (`armesDuCombattant`, que lit ce qu'il porte, `porteeDuCombattant`), les armes
- * qu'une entité de scène déclare (`armesDEntite`, l'éditeur), son emblème (`emblemeDe`) et la forme qu'une arme donne à
- * lire (`armeDeDessin`), keyés par ids stables.
+ * qu'une entité de scène déclare (`armesDEntite`, l'éditeur) et son emblème (`emblemeDe`),
+ * keyés par ids stables.
  */
 import { MAINS, type Combatant, type Weapon, type Main } from '../engine/types';
-import { apparencesCandidates, apparencesObjetsDe, deciderApparencesDesArmes } from '../engine/items/apparence';
+import { apparencesObjetsDe, deciderApparencesDesArmes } from '../engine/items/apparence';
 import { armesRangees, estUneVraieArme, objetsDeLInventaire, peutEtreTenu } from '../engine/items/armesDuPorteur';
 import { weaponFromItem, estUnProfilAjoute } from '../engine/items/lots';
 import { weaponHands, type ContexteDeManiement } from '../engine/items/maniement';
@@ -28,28 +28,6 @@ import { enrolledEntityIds, type Scene, type SceneEntity } from './monde/scene';
 import { emblemeDuPorteur, type EmblemeResolu } from './apparence/gardeRobe';
 import { sourceDeLaGraine } from './rollSeam';
 
-/** Clés d'objet lues par le dessin (#2097) : `FormeDArme` en dérive. */
-const CLES_ARME = ['attackKind', 'hands', 'natural', 'teinte', 'subType', 'type'] as const;
-
-/** Ce que le dessin lit d'une arme : ses clés et ses candidats résolus, dont la dernière entrée est la racine. */
-export type FormeDArme = Pick<Weapon, (typeof CLES_ARME)[number]> & { candidats: readonly string[] };
-/** `hands` : mains qu'occupe l'arme pour SON porteur (`weaponHands`, monté ou non). */
-type ObjetDArme = FormeDArme & { bouclier: boolean; hands: 1 | 2 };
-type ArmeDeDessin = ObjetDArme & { hand: Main };
-
-/** Copie DÉTACHÉE des seules clés listées : aucune référence vivante ne survit à la projection. */
-function projeter<T extends object, K extends keyof T>(src: T, cles: readonly K[]): Pick<T, K> {
-  const out = {} as Pick<T, K>;
-  for (const k of cles) if (src[k] !== undefined) out[k] = structuredClone(src[k]);
-  return out;
-}
-
-/** L'arme `w` dessinée seule : ses clés, ses mains, ses candidats, et la main que lui donne `mainsDesArmes`. */
-export function armeDeDessin(w: Weapon, maniement: ContexteDeManiement = {}, cat: Catalogue = catalogueDuProcessus()): ArmeDeDessin {
-  const [{ hand, mains }] = mainsDesArmes([w], maniement, cat).tenues;
-  return { ...projeter(w, CLES_ARME), hands: mains, candidats: apparencesCandidates(w, cat), bouclier: isShieldItem(w), hand };
-}
-
 /** Une arme de statbloc, sans latéralité propre (`hands` à son défaut), se tient à deux quand sa forme dessinée est lourde. */
 const tenueParSaForme = (w: Weapon, cat: Catalogue): boolean =>
   w.trappingId === undefined && w.shape !== undefined && maniementDeLaForme(w.shape.id, cat) === 'lourde2m';
@@ -59,8 +37,10 @@ type ArmeTenue = { arme: Weapon; hand: Main; mains: 1 | 2 };
 /** Les armes tenues, chacune à sa main, et le surplus, chacun dans l'ordre relatif de `weapons` : la seule attribution
  *  des mains. Les mains explicites passent d'abord ; une arme naturelle ou les mains nues (`estUneVraieArme`) ne
  *  réservent aucune main ; une seconde arme sans main explicite ne se tient que Défensive ou avec `deuxArmes`, l'usage
- *  de ses deux armes. */
-function mainsDesArmes(weapons: readonly Weapon[], maniement: ContexteDeManiement, cat: Catalogue, deuxArmes = false): { tenues: ArmeTenue[]; surplus: Weapon[] } {
+ *  de ses deux armes.
+ * @internal
+ */
+export function mainsDesArmes(weapons: readonly Weapon[], maniement: ContexteDeManiement, cat: Catalogue, deuxArmes = false): { tenues: ArmeTenue[]; surplus: Weapon[] } {
   const libres = new Set<Main>(MAINS);
   const tenues: (ArmeTenue & { position: number })[] = [];
   const surplus: { position: number; arme: Weapon }[] = [];

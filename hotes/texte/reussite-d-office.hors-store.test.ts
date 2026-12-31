@@ -23,7 +23,7 @@ import { chargerSurLeBanc, sauverLeBanc } from '../../src/noyau/persistance/save
 import { entreeDOppositionFigee } from '../../src/noyau/libellesDeJet';
 import { tablesDuJeu } from '../../src/noyau/tablesDuJeu';
 import { fermeturesDuFlux } from '../../src/noyau/verbesOuverts';
-import { testScene } from '../../src/scenes/test-fixture';
+import { testScene } from '../../src/scenes/scene.testkit';
 import { jeterLAttaque } from '../../src/engine/combat';
 import { combattantDeTest } from '../../src/engine/combattantDeTest.testkit';
 import { campDuJet } from '../../src/engine/journal';

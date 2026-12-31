@@ -11,7 +11,7 @@ import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { actionGate } from './actionRegistry';
 import { seedBattleRng } from './battleRng';
 import { initialNet } from './etat';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { findSpellById } from '../data';
 import type { Combatant } from '../engine/types';

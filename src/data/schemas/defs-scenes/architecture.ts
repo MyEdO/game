@@ -127,8 +127,8 @@ export type SceneRoofDefaults = z.infer<typeof sceneRoofDefaultsSchema>;
  *  manuelle). `z` = étage du PLANCHER SOMMET couvert par le toit (le dessous immédiat de la masse) ;
  *  c'est la COUCHE sur laquelle se lit la cote du plancher, jamais l'altitude elle-même : l'égout vaut
  *  la cote la plus HAUTE que `heightAt` porte sous l'emprise à cet étage + `WALL_H_M` — le toit
- *  s'assoit sur le sommet des murs, qui s'assoient sur le relief de LEUR case (cf. `resolveMass`,
- *  `buildWalls`). `niveaux` = nombre de niveaux couverts DEPUIS `z`
+ *  s'assoit sur le sommet des murs, qui s'assoient sur le relief de LEUR case (cf. `resolveMass`).
+ *  `niveaux` = nombre de niveaux couverts DEPUIS `z`
  *  en descendant : il désigne la PLAGE d'étages que la masse coiffe (`roomZoneIds`, couverture,
  *  chevauchement), jamais une hauteur. `footprint` doit être CONTIGU (4-connexe) et
  *  coïncider EXACTEMENT avec le plancher intérieur réel à l'étage `z` — fail-fast dans `buildScene`

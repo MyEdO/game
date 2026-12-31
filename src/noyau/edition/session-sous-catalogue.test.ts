@@ -9,6 +9,7 @@
  * l'une, à Trait de sorts, est posée au seam, une espèce déclarée dont l'une est le profil standard, et une créature du
  * seul catalogue dont une affaire du narratif prend l'id (`renommer`, `refusDeRenommer`).
  */
+import { ficheDeHerosDuPretire } from '../../data/schemas/catalogue/valeursNeuves';
 import { afterEach, describe, expect, it } from 'vitest';
 import { avertissementsDeLaSession, cadreDeLaSession, ouvrirLEdition, projetEdite, sceneEditee, type GesteDEdition, type SessionDEdition } from './session';
 import { editer } from './gestes';
@@ -27,16 +28,15 @@ import { t } from '../../i18n';
 import { etablissementDeTest, lieuDeTest } from '../../engine/lieuDeTest.testkit';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
 import { catalogueDeTest, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
-import { datasetArray, resetData, setDataset } from '../../data/overrides';
+import { resetData, setDataset } from '../../data/overrides';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { idDeFixture } from '../../data/idDeFixture.testkit';
 import { NAVIRE, navire, navireDuLivreDeTest, vehiculeDuLivreDeTest } from '../navireDuLivreDeTest.testkit';
 import { FICHE_DE_HEROS_DE_TEST } from '../../data/schemas/grammaire/ficheDeHeros.testkit';
-import { levelsForCareer } from '../../data/index';
+import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
 import { libelleDuStatut } from '../../engine/money';
 import { cleDuTrait } from '../../engine/statEntry';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { ficheDeHerosDuPretire } from '../../data/valeursNeuves';
 import {
   AUTRE_MUTATION_PHYSIQUE, catalogueAVariantes, ESPECE, ESPECE_SANS_OFFRE, MUTATION, MUTATION_DE_LA_SOUS_TABLE, MUTATION_PHYSIQUE, ORDINAIRE, PRETIRE_A_VARIANTES, TAILLE, TAILLE_DU_TALENT,
 } from '../../hote/varianteDEspece.testkit';
@@ -249,7 +249,7 @@ it('l’inspecteur offre l’ajout et le port d’une armure sous le seul catalo
 
 describe('la session écrit et pose un navire sous son catalogue', () => {
   it('la table d’écriture juge le véhicule écrit sous le catalogue de la session : le navire au cap NE, refusé sous le processus où il a ses ponts, s’écrit sous un catalogue où il n’en a pas', () => {
-    setDataset('vehicles', [...datasetArray('vehicles'), vehiculeDuLivreDeTest(CHARRETTE), navireDuLivreDeTest()]);
+    setDataset('vehicles', [...collectionDuCatalogue('vehicles', catalogueDuProcessus()), vehiculeDuLivreDeTest(CHARRETTE), navireDuLivreDeTest()]);
     const charrette = navire('NE', { pos: { x: 12, y: 12 }, vehicule: { id: CHARRETTE } });
     const ecrireLeNavire = valeur('n', ['vehicule', 'id'], NAVIRE);
     const sansPonts = ouverteSous(SANS_PONTS, bassin(charrette), 'n');
@@ -282,7 +282,7 @@ describe('la fiche d’un personnage se juge sous le catalogue de la session (`f
   const A_SORTS = 'fiche-a-sorts-de-la-suite';
   /** La fiche déclarée par la suite, à Trait de sorts, posée au seam du processus ; la base vivante porte la définition
    *  du Trait et ses sorts (`listesDeSorts`, `findTraitById`). */
-  const poserLaFiche = () => setDataset('creatures', [...datasetArray('creatures'), { ...fiche(A_SORTS), traits: [{ id: 'miracles', arg: 'taal' }] }]);
+  const poserLaFiche = () => setDataset('creatures', [...collectionDuCatalogue('creatures', catalogueDuProcessus()), { ...fiche(A_SORTS), traits: [{ id: 'miracles', arg: 'taal' }] }]);
   const porteur: SceneEntity = { id: 'o', kind: 'personnage', creature: { id: A_SORTS }, pos: { x: 1, y: 1 }, combat: {} };
   const sansCreature = () => ouverteSous(SANS_CREATURE, bassin(porteur), 'o');
   const sousLeProcessus = () => ouverteSous(undefined, bassin(porteur), 'o');
@@ -395,7 +395,7 @@ describe('les fiches qu’un personnage nomme se lisent sous le catalogue de la 
     const [id, niveau] = Object.entries(FICHE_DE_HEROS_DE_TEST.carrieres).slice(-1)[0];
     const s = ouverteSous(undefined, bassin({ id: 'h', kind: 'personnage', pos: { x: 1, y: 1 }, heros: FICHE_DE_HEROS_DE_TEST }), 'h');
     const statut = inspecteurDeLaSession(s).find((el) => el.id === 'profil/statut');
-    const atteint = levelsForCareer(id).find((l) => l.niveau === niveau)!;
+    const atteint = levelsForCareer(id, catalogueDuProcessus()).find((l) => l.niveau === niveau)!;
     expect(statut && 'texte' in statut ? statut.texte : undefined).toBe(t('ecran.editeur.profil.statut', { niveau: atteint.label, statut: libelleDuStatut(atteint.statut) }));
   });
 

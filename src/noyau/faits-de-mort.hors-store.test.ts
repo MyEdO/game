@@ -12,7 +12,7 @@ import { poserLEtat } from '../engine/poseDesEtats';
 import { faitsDe, type Applique } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import type { CauseDuDeces, Combatant } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
 import { COND } from '../engine/etatsNommes';
 

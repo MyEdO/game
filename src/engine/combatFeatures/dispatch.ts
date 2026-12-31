@@ -350,8 +350,6 @@ export function outnumberCountBonus(c: Combatant, camp: NonNullable<CombatFeatur
   return levelSum(c, (d) => !!d.outnumberCount?.includes(camp), cat);
 }
 
-
-
 /** Poids d'un combattant au décompte de domination de fin de Round (AA 84 l.43) : 1, ou 2 pour un porteur
  *  de Coude-à-coude en mode « Avantage de groupe » (AA 86 l.43, « compte comme deux combattants »). */
 export function advantageTransferWeight(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
@@ -433,11 +431,6 @@ export const avantagesGardes = (c: Combatant, cat: Catalogue): number => levelSu
 /** `c` transmet-il le Momentum au rang, et le reçoit-il. CRB 021 l.228 */
 export function transmetLElanAuRang(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   return featuresOf(c, cat).some(({ def }) => def.transmetLElanAuRang);
-}
-
-/** Cœur vaillant (LDB 10) : récupération du Brisé même Engagé. */
-export function hasBraveheart(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return featuresOf(c, cat).some(({ def }) => def.braveheart);
 }
 
 /** Le porteur entre-t-il en Frénésie sans Test (`frenesieMaitrisee`). CRB 021 l.59 */

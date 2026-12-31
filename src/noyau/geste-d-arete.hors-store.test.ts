@@ -7,7 +7,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { initialNet } from './etat';
 import { createHero } from '../engine/character';
 import { placeCombatant } from './monde/spawn';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { engage, disengageFrom } from '../engine/engagement';
 import { mountUp } from './mount';
 import { computeMoveReach, resolveMovement } from './combat/deplacement';

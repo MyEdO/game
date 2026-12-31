@@ -14,7 +14,7 @@ import { ciblePsy } from '../engine/psych/ciblage';
 import { registerScene } from './monde/registreDesScenes';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { desFixes, setDesFixes } from '../engine/fixedDie';
 import type { Combatant } from '../engine/types';

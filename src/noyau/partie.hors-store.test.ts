@@ -3,12 +3,12 @@
  * jusqu'à la clôture du combat, puis une intention de siège sans armement. Les dés viennent des entrées
  * (graine, dés fixés). Le duel est celui de `combatDeTest.testkit.ts`, dans la scène de fixture.
  */
+import { previewAttack } from './combat/apercu';
 import { beforeEach, describe, it, expect, onTestFinished, vi } from 'vitest';
 import {
   creerPartie,
   etatInitialDuJeu,
   instantaneDeLaCoop,
-  previewAttack,
   type EntreesDeLaPartie,
   type EtatDeJeu,
   type Intention,
@@ -18,7 +18,7 @@ import {
 } from './index';
 import { auContact, heroDuDuel } from './combatDeTest.testkit';
 import { BRUNA, etatAttable, rangsAssis } from './taverneAttablee.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { CLASSE_DES_ACTIONS_DU_NOYAU } from './classesDesActions';
 import { portesDuMobile } from './marcheDuGroupe';
 import { entreeDeNarration } from '../engine/journal';

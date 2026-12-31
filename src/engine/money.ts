@@ -91,11 +91,6 @@ export function statusBudgetBrass(tier: StatusTier, standing: number): number {
   return toBrass(enPieces(GAIN_PAR_STANDING[tier].unite, Math.max(0, standing)));
 }
 
-/** Un objet est-il « toujours abordable » sous « Tenir les comptes » : prix ≤ seuil de Statut (LDB 59) ? */
-export function withinStatusBudget(priceBrass: number, tier: StatusTier, standing: number): boolean {
-  return priceBrass <= statusBudgetBrass(tier, standing);
-}
-
 /** Somme par Standing de chaque Échelon : ses dés (`n` à 0 = somme fixe `plus`) et sa pièce.
  *  LDB 08 l.115-119, LDB 06 l.260-262 */
 const GAIN_PAR_STANDING: Record<StatusTier, { de: DiceSpec; unite: keyof Money }> = {

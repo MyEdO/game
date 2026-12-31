@@ -18,7 +18,7 @@ export const file = 'siege-engines.json';
 export const famille = 'entite';
 
 /** Champs qu'une variante d'engin redéclare. TOS 19 l.34 ; CCF 16 l.7 */
-export const VARIANT_RESOLVED_FIELDS = ['source', 'alsoIn', 'descRef', 'range', 'damage', 'qualities', 'qualitesAuChoix', 'degatsSansAtout', 'availability', 'price', 'munitions', 'maison'] as const;
+const VARIANT_RESOLVED_FIELDS = ['source', 'alsoIn', 'descRef', 'range', 'damage', 'qualities', 'qualitesAuChoix', 'degatsSansAtout', 'availability', 'price', 'munitions', 'maison'] as const;
 
 type ProfilDEngin = z.output<typeof profilDArmeDeCatalogueSchema>;
 
@@ -111,4 +111,3 @@ const doc = document(
 export const schema = doc.schema;
 export const meta = doc.meta;
 export const exposition = doc.exposition;
-export const cles = doc.cles;

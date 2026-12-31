@@ -1,4 +1,6 @@
 /** La session d'édition, les dialogues, les rencontres et le narratif. */
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { apparencesAdmissiblesDObjet } from '../../data/schemas/catalogue/apparences';
 import { describe, expect, it } from 'vitest';
 import { emptyNarratif } from '../monde/campaignNarratif';
 import { type Scene } from '../monde/scene';
@@ -23,7 +25,7 @@ import type { Effect } from '../../data/schemas/defs-scenes/effets';
 import { ECRITURES_DES_PORTEURS } from '../sceneEdit/registres';
 import { choixDuChamp, formulaireDe, porteurDeLaSel } from '../porteursDuProjet';
 import { entiteDeLaSelection, type ProjetDEdition, type SorteDePorteur } from '../sceneEditLecture';
-import { apparencesAdmissiblesDObjet, findTrappingById } from '../../data/apparencesObjets';
+import { findTrappingById } from '../../data/apparencesObjets';
 import { valeurNeuveDe } from '../valeursNeuves';
 import { refusDeLaValeur, refusDeRetrait, refusDuRenommage } from './tirages';
 import { identiteNeuve } from '../../data/schemas/defs-scenes/ecritures-du-narratif';
@@ -618,7 +620,7 @@ describe('le narratif, document ouvert du menu Fichier, ses registres par la tab
     const s = choisir(ouvert(avecPnj), 'presetsPnj', 'pnj-guet');
     const preset = () => narratif(s).presetsPnj[0];
     expect(choixDuChamp('presetsPnj', preset(), ['appearance', 'apparencesObjets'], cadreDeLaSession(s))?.map((c) => c.valeur)).toEqual(['arme-simple']);
-    const autres = apparencesAdmissiblesDObjet({ trappingId: 'arme-simple' }).filter((a) => a.id !== findTrappingById('arme-simple')!.shape!.id);
+    const autres = apparencesAdmissiblesDObjet({ trappingId: 'arme-simple' }, findTrappingById, catalogueDuProcessus()).filter((a) => a.id !== findTrappingById('arme-simple')!.shape!.id);
     expect(choixDuChamp('presetsPnj', preset(), ['appearance', 'apparencesObjets', 'arme-simple'], cadreDeLaSession(s))?.map((c) => c.valeur)).toEqual(autres.map((a) => ({ id: a.id })));
     const choisie = jouer(s, valeur('presetsPnj', 'pnj-guet', ['appearance'], {}), valeur('presetsPnj', 'pnj-guet', ['appearance', 'apparencesObjets'], {}), valeur('presetsPnj', 'pnj-guet', ['appearance', 'apparencesObjets', 'arme-simple'], { id: autres[0].id }));
     expect(narratif(choisie).presetsPnj[0].appearance).toEqual({ apparencesObjets: { 'arme-simple': { id: autres[0].id } } });

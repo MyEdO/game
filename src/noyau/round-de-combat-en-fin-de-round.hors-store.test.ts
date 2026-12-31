@@ -16,7 +16,7 @@ import { retirerLEtat } from '../engine/poseDesEtats';
 import { miscastRowSource } from '../engine/miscast';
 import { tirerAuDe } from '../engine/miscast.testkit';
 import { TIME_COST } from '../engine/timeCost';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant } from '../engine/types';
 
 const TEMOIN = 'temoin-de-fixture';

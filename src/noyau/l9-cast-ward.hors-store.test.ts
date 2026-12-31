@@ -12,7 +12,7 @@ import { createHero } from '../engine/character';
 import { castingValue, incantationArcane } from '../engine/canauxDeMagie';
 import { findSpellById } from '../data';
 import { previewCast } from './combat/apercu';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant } from '../engine/types';
 import { incantationEnCours } from './etapeDIncantation';
 import { incantationPosee, jeterLIncantation } from './incantation.testkit';

@@ -310,7 +310,6 @@ export const step = {
   'step.bourseDInterlude': 'Les bourses du groupe',
   'step.reassort': 'Réassort',
   // Poursuite
-  'step.pursuitMouvement': 'Mouvement',
   'step.croisement': '{bande}, à {lieu}. En face : {autres}',
   'step.ramassage': '{dit} Ce que vos gens ont trouvé corrompt qui le ramasse.',
   'step.croisement.rupture': '{bande}, à {lieu}, la bataille gagnée. En face : {autres}',

@@ -5,7 +5,7 @@
  *       (`applyTriggeredEffects`, voie `deferInteractiveTest`) résolvent INLINE ce que personne ne tient ;
  *   (2) `openRoundEndCascade` → `collectHeroRoundEndUpkeep` COLLECTE en étapes influençables ce qu'un
  *       siège humain tient.
- * Aucun des deux côtés ne lit `humanControlled` (affordance LOCALE — « qui a la main devant CET
+ * Aucun des deux côtés ne lit `pilotedByHuman` (affordance LOCALE — « qui a la main devant CET
  * écran ») : chez l'hôte, le héros d'un INVITÉ est collecté, ses Tests d'entretien (Résistance à
  * l'Empoisonné, effort soutenu, prolongation de sort) deviennent des étapes à son siège
  * et son opt-in de fin de Round (« Vous pouvez… ») lui est offert. `surfaceOf` (`rollSeam`) est
@@ -34,9 +34,9 @@ import { testValue } from '../engine/skills';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { surfaceOf } from './surfaceDesJets';
 import { modalOwnerOf } from './modalArbiter';
-import { ownsLocal, humanControlled } from './netOwnership';
+import { ownsLocal, pilotedByHuman } from './netOwnership';
 import { seatOwns } from './sieges';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant } from '../engine/types';
 import { poserLesBlessures } from '../engine/characteristics';
 import { COND } from '../engine/etatsNommes';
@@ -80,9 +80,9 @@ describe('#1262 lot 2 — l’entretien de fin de Round du héros d’un INVITÉ
     const H = setupCoop();
     expect({
       ownsLocal: ownsLocal(g(), H.id),
-      humanControlled: humanControlled(g(), H),
+      pilotedByHuman: pilotedByHuman(g(), H),
       surfaceOf: surfaceOf(g, H.id),
-    }).toEqual({ ownsLocal: false, humanControlled: false, surfaceOf: true });
+    }).toEqual({ ownsLocal: false, pilotedByHuman: false, surfaceOf: true });
   });
 
   it('Empoisonné (LDB 16 l.70-72) : le Test de Résistance n’est pas jeté inline, il devient une étape au siège du porteur', () => {
@@ -196,12 +196,12 @@ describe('#1262 lot 2 — l’entretien de fin de Round du héros d’un INVITÉ
 /**
  * Le COUPLAGE des deux prédicats, figé (sonde M2 du juge promue). Ce que les tests ci-dessus montrent
  * en positif, celui-ci le montre par la négative SANS toucher au code : le collecteur est rejoué
- * derrière un gate `humanControlled` — corps strictement équivalent (`humanControlled` implique
+ * derrière un gate `pilotedByHuman` — corps strictement équivalent (`pilotedByHuman` implique
  * `surfaceOf`, le gate est la seule différence) — et l'étape disparaît alors que RIEN n'a été résolu
  * inline. C'est l'état exact qu'aurait produit un lot 2 limité à `triggeredEffects` : le Test PERDU.
  */
 describe('#1262 lot 2 — les deux prédicats du circuit sont COUPLÉS (le décaler d’un côté perd le Test)', () => {
-  it('collecteur re-gaté `humanControlled` → zéro étape ET poison intact : ni roulé, ni collecté', () => {
+  it('collecteur re-gaté `pilotedByHuman` → zéro étape ET poison intact : ni roulé, ni collecté', () => {
     seedBattleRng(5);
     const H = setupCoop();
     H.characteristics.endurance = 90;
@@ -211,10 +211,10 @@ describe('#1262 lot 2 — les deux prédicats du circuit sont COUPLÉS (le déca
     const h = g().battle!.combatants.find((c) => c.id === H.id)!;
     expect(stacks(h, COND.empoisonne), 'la voie inline a bien sauté ce porteur').toBe(1);
 
-    expect(humanControlled(g(), h), 'affordance LOCALE : chez l’hôte, il ne pilote pas ce héros').toBe(false);
+    expect(pilotedByHuman(g(), h), 'affordance LOCALE : chez l’hôte, il ne pilote pas ce héros').toBe(false);
     expect(surfaceOf(g, h.id), 'SURFACE : un siège humain le tient, donc son jet remonte').toBe(true);
 
-    const collecteurRegate = humanControlled(g(), h) ? collectHeroRoundEndUpkeep(g, h) : [];
+    const collecteurRegate = pilotedByHuman(g(), h) ? collectHeroRoundEndUpkeep(g, h) : [];
     expect(collecteurRegate, 'le Test n’est nulle part : perdu entre les deux voies').toHaveLength(0);
     expect(collectHeroRoundEndUpkeep(g, h).length, 'le collecteur RÉEL, lui, le produit').toBeGreaterThan(0);
   });

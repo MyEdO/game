@@ -18,7 +18,7 @@ import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue
 import type { BattleState } from '../etatDeBataille';
 import type { StakeRef } from '../../data';
 import { derivedStake, porteurDEnjeu, stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
-import { regleDeLEnjeu } from '../../data';
+import { regleDeLEnjeu } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { refCouvre } from '../../data/schemas/grammaire/ref';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { cibleEnVue, libelleDeLaCible, testSkillLabel } from '../../data/schemas/catalogue/libelles';
@@ -172,7 +172,7 @@ const drAccordes = (ft: FlowTest, cc: ConditionCtx, cat: Catalogue): NonNullable
  *  son enjeu (`regleDeLEnjeu`) ; sous opposition, elles entrent à sa résolution (`drAccordesALOpposition`). CRB 086 l.272 ; LDB 62 l.278 */
 export function surLeDRDuJeteur(ft: FlowTest, cc: ConditionCtx, cat: Catalogue): { surLeDR?: LigneDeDR[] } {
   const bonus = ft.opposed ? [] : drAccordes(ft, cc, cat);
-  return bonus.length ? { surLeDR: bonus.map(({ label = t('roll.bonusDeDR'), dr }) => ({ label, famille: 'jet', dr, ref: ft.stake && regleDeLEnjeu(ft.stake) })) } : {};
+  return bonus.length ? { surLeDR: bonus.map(({ label = t('roll.bonusDeDR'), dr }) => ({ label, famille: 'jet', dr, ref: ft.stake && regleDeLEnjeu(ft.stake, cat) })) } : {};
 }
 
 /** L'allure et la Manœuvrabilité du véhicule où `c` tient une station, à son Test de `conduite` ; celles de ses avaries

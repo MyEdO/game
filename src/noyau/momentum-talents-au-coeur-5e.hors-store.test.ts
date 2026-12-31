@@ -7,7 +7,7 @@ import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { MELEE, reluDans } from './combatDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { apprendre, combatDeLElan, herosDeLElan, DUEL_5E, DUEL_4E, ASSAUT, TUEUR, RENVERSEMENT, DETERMINE, ENFLAMMEE } from './elanDuDuel.testkit';
 import { advanceTurn } from './combat/passageDuTour';
 import { applyAttackResult } from './combat/toucheDuCoup';

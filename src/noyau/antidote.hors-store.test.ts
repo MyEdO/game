@@ -19,7 +19,7 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { idDObjet } from '../data/schemas/catalogue/objets';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { catalogueDuJeu5e, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { gestesDeLObjet } from './gestesDeLObjet';

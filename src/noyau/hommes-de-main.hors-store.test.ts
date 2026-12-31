@@ -27,7 +27,7 @@ import { checkBattleOver } from './combat/finDeCombat';
 import { membreParId } from './compagnies';
 import { flowFromEffects, testFlow } from './monde/flow';
 import { lesDesA } from './battleRng.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';

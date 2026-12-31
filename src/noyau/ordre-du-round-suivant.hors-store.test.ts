@@ -7,7 +7,7 @@ import { ordreDuRoundSuivant } from './combat/tour';
 import { createHero } from '../engine/character';
 import { seedBattleRng } from './battleRng';
 import { nomDe } from '../engine/nom';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

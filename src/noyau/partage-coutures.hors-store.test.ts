@@ -1,4 +1,5 @@
 // #2097
+import { campagneDuJeu } from './campagneLivree.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { species } from '../data';
@@ -13,7 +14,7 @@ import type { Combatant } from '../engine/types';
 import { testScenarios } from '../scenes/test-scenarios';
 import { campagneDeTest } from '../scenes/fixtures/contenuDuCommun';
 import { poserLaCampagne } from './campagne.testkit';
-import { campagneDuJeu, paquetDuJeu } from './campagneLivree';
+import { paquetDuJeu } from './campagneLivree';
 import { applyEffects, EFFECT_HANDLERS } from './effets/effets';
 import { actorIn } from './monde/combatants';
 import { memoByRef } from './monde/sceneMemo';

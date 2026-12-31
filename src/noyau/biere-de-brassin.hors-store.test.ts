@@ -2,9 +2,10 @@
  * La bière de brassin bue : sa force donne la Difficulté du Test, ses Qualités jouent à la réussite, à l'échec et sur
  * l'ivresse. Sur la donnée réelle. LSS 42 l.50-73
  */
+import { drunkCharPenalties } from '../engine/passifsDIvresse';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { drunkCharPenalties, porteurDIvresse } from '../engine/drunkenness';
+import { porteurDIvresse } from '../engine/drunkenness';
 import type { AttackResult } from '../engine/modeDeCombat';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';

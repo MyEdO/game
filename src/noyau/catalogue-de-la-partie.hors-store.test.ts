@@ -4,20 +4,21 @@
  * lues par le moteur (`rule`), le catalogue du processus (`catalogueDuProcessus`) et les mémos clés sur les règles
  * suivent la partie branchée.
  */
+import { findTrappingEnVente } from '../data/schemas/catalogue/objets';
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { creerPartie, etatInitialDuJeu } from './index';
 import * as horloge from '../engine/clock';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, packHouseRules, snapshotSave } from './persistance/save';
 import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
 import { resetRule, rule, setRule, type RegleOptionnelleId } from '../engine/policy';
-import { findTrappingEnVente, trappingsInstanciables } from '../data';
+import { trappingsInstanciables } from '../data';
 import { composerLeJeu } from '../hote/catalogue';
 import { ENTREES_DU_BANC, JEU_DE_TEST, ouvrirLeBanc } from './banc.testkit';
 import { nouvellesEntrees, ouvrirAuGroupe } from '../hote/partie';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { bibliothequeDe, collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { datasetArray, resetData, setDataset } from '../data/overrides';
+import { resetData, setDataset } from '../data/overrides';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { objetDuNarratif, objetInstanciableDuNarratif } from './monde/resolveursDuNarratif';
@@ -156,7 +157,7 @@ describe('le catalogue de la partie', () => {
   });
 
   it('les règles du moteur et le catalogue du processus suivent la partie branchée, jamais une partie suspendue', () => {
-    setDataset('reglesOptionnelles', [...datasetArray('reglesOptionnelles'), REGLE_DE_FIXTURE]);
+    setDataset('reglesOptionnelles', [...collectionDuCatalogue('reglesOptionnelles', catalogueDuProcessus()), REGLE_DE_FIXTURE]);
     const regle = { ...REGLE_DE_FIXTURE, id: REGLE_DE_FIXTURE.id as RegleOptionnelleId };
     const a = creerPartie(etatInitialDuJeu(), { ...ENTREES_DU_BANC, catalogue: composerLeJeu({ regles: { [regle.id]: !regle.default } }) });
     try {
@@ -180,13 +181,13 @@ describe('le catalogue de la partie', () => {
     const bande = trappingsInstanciables().find((t) => t.remplace && t.gatedByRule?.id === 'armure-regles-rapides')!;
     const sous = creerPartie(etatInitialDuJeu(), { ...ENTREES_DU_BANC, catalogue: composerLeJeu({ regles: { 'armure-regles-rapides': true } }) });
     try {
-      expect(findTrappingEnVente(bande.id)?.id).toBe(bande.id);
+      expect(findTrappingEnVente(bande.id, catalogueDuProcessus())?.id).toBe(bande.id);
       sous.recomposer(composerLeJeu({ regles: {} }));
-      expect(findTrappingEnVente(bande.id), 'le mémo sert les règles d’avant `recomposer`').toBeUndefined();
+      expect(findTrappingEnVente(bande.id, catalogueDuProcessus()), 'le mémo sert les règles d’avant `recomposer`').toBeUndefined();
       sous.recomposer(composerLeJeu({ regles: { 'armure-regles-rapides': true } }));
       const sans = creerPartie(etatInitialDuJeu(), ENTREES_DU_BANC);
       try {
-        expect(findTrappingEnVente(bande.id), 'le mémo sert les règles de la partie suspendue').toBeUndefined();
+        expect(findTrappingEnVente(bande.id, catalogueDuProcessus()), 'le mémo sert les règles de la partie suspendue').toBeUndefined();
       } finally {
         sans.fermer();
       }
@@ -199,18 +200,18 @@ describe('le catalogue de la partie', () => {
     const bande = trappingsInstanciables().find((t) => t.remplace && t.gatedByRule?.id === 'armure-regles-rapides')!;
     setRule('armure-regles-rapides', true);
     try {
-      expect(findTrappingEnVente(bande.id)?.id).toBe(bande.id);
+      expect(findTrappingEnVente(bande.id, catalogueDuProcessus())?.id).toBe(bande.id);
       const partie = creerPartie(etatInitialDuJeu(), ENTREES_DU_BANC);
-      expect(findTrappingEnVente(bande.id), 'le mémo sert les règles posées hors partie').toBeUndefined();
+      expect(findTrappingEnVente(bande.id, catalogueDuProcessus()), 'le mémo sert les règles posées hors partie').toBeUndefined();
       partie.fermer();
-      expect(findTrappingEnVente(bande.id)?.id, 'le mémo sert les règles de la partie fermée').toBe(bande.id);
+      expect(findTrappingEnVente(bande.id, catalogueDuProcessus())?.id, 'le mémo sert les règles de la partie fermée').toBe(bande.id);
     } finally {
       resetRule('armure-regles-rapides');
     }
   });
 
   it('les résolveurs narratifs sans catalogue suivent les écritures au seam', () => {
-    const original = [...datasetArray('trappings')];
+    const original = [...collectionDuCatalogue('trappings', catalogueDuProcessus())];
     onTestFinished(() => setDataset('trappings', original));
 
     const id = 'objet-prive-du-repli-narratif';
@@ -241,7 +242,7 @@ describe('le catalogue de la partie', () => {
   });
 
   it('chaque partie garde ses règles maison dans son catalogue, à travers suspension et rebranchement', () => {
-    setDataset('reglesOptionnelles', [...datasetArray('reglesOptionnelles'), REGLE_DE_FIXTURE]);
+    setDataset('reglesOptionnelles', [...collectionDuCatalogue('reglesOptionnelles', catalogueDuProcessus()), REGLE_DE_FIXTURE]);
     const regle = REGLE_DE_FIXTURE;
     const valeur = !regle.default;
     const a = creerPartie(etatInitialDuJeu(), { ...ENTREES_DU_BANC, catalogue: composerLeJeu({ regles: { [regle.id]: valeur } }) });

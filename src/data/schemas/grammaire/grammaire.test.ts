@@ -13,7 +13,6 @@ import { listerArbre } from '../../../../scripts/guards/lib/lister.mjs';
 import { estModule } from '../../../../scripts/guards/lib/importGraph.mjs';
 import { z } from 'zod';
 import {
-  adressesDesEntreesEmbarquees,
   document,
   documentDeLEntreePartielle,
   exclusiviteAdapteDe,
@@ -32,6 +31,12 @@ import { estObjet } from '../../../lib/objet.mjs';
 import { parserSousCatalogue, jugerSousCatalogue } from '../catalogue/references';
 import { ADRESSE, CATALOGUE, EXPOSITION, SOURCE_EXTRAITE, SOURCE_SANS_EXTRACTION } from '../../../livresDeFixture.testkit';
 
+/** Les champs du patch d'une entrée : ceux de l'objet que son sceau tient. */
+const champsDuPatch = (patch: unknown): string[] => {
+  const def = defDe(patch);
+  return Object.keys((def?.type === 'pipe' ? defDe(def.in) : def)?.shape as object);
+};
+
 describe('document() — enveloppe posée par la fabrique', () => {
   const fiche = document(
     'talent',
@@ -47,7 +52,6 @@ describe('document() — enveloppe posée par la fabrique', () => {
     expect(fiche.famille).toBe('entite');
     expect(fiche.meta.max.label).toBe('Maximum');
     expect(fiche.exposition).toEqual(EXPOSITION);
-    expect(fiche.variantes).toEqual([]);
     expect(parserSousCatalogue(fiche.entree, DOC_COMPLET, CATALOGUE).success).toBe(true);
   });
 
@@ -81,7 +85,7 @@ describe('document() — enveloppe posée par la fabrique', () => {
     expect(messages(decor, { ...nu, type: sansLivre, maison })).toEqual(['source : raison maison sans source : cite le livre et la page dont l’entrée s’écarte.']);
     // Une provenance exclusive dont `maison` est exigée ne porte aucun champ `source`.
     const arbitree = document('jouet', 'entite', { max: z.number() }, { max: { label: 'Maximum' } }, EXPOSITION, { exiges: ['maison'], provenanceExclusive: true });
-    expect(arbitree.cles).not.toContain('source');
+    expect(champsDuPatch(arbitree.entreePartielle)).not.toContain('source');
     expect(messages(arbitree.entree, { ...nu, type: 'jouet', maison })).toEqual([]);
     const inventee = document('jouet', 'entite', { max: z.number() }, { max: { label: 'Maximum' } }, EXPOSITION, { maisonSeule: true }).entree;
     const jouet = { ...nu, type: 'jouet' };
@@ -105,7 +109,7 @@ describe('document() — enveloppe posée par la fabrique', () => {
 
   it('`affinerEntree` reçoit un nœud PRÉ-sceau dont le `.shape` porte `maison` (composable)', () => {
     let vues: string[] = [];
-    const doc = document(
+    document(
       'talent',
       'entite',
       { max: z.number() },
@@ -119,10 +123,9 @@ describe('document() — enveloppe posée par la fabrique', () => {
       },
     );
     // Le refine de provenance est posé AVANT `affinerEntree` : il ne doit pas avoir scellé le nœud,
-    // sans quoi tout def qui compose un raffinement perdrait `.shape` (et `variants-integrity` avec).
+    // sans quoi tout def qui compose un raffinement perdrait `.shape`.
     expect(vues).toContain('maison');
     expect(vues).toContain('source');
-    expect(doc.cles).toContain('maison');
   });
 
   it('REFUSE une clé d’enveloppe redéclarée dans `champs`, en la nommant', () => {
@@ -213,13 +216,6 @@ describe('document() — enveloppe posée par la fabrique', () => {
     expect(parserSousCatalogue(fiche.entree, { ...DOC_COMPLET, max: 'deux' }, CATALOGUE).success).toBe(false);
   });
 
-  it('`adressesDesEntreesEmbarquees` : les adresses où un schéma embarque une entrée partielle, et elles seules (#2206)', () => {
-    const avec = z.strictObject({ a: z.array(z.strictObject({ fiche: (creaturePartielle as z.ZodType).optional() })), b: z.strictObject({ autre: creaturePartielle as z.ZodType }) });
-    const sans = z.strictObject({ a: z.array(z.strictObject({ fiche: z.unknown().optional() })) });
-    expect(adressesDesEntreesEmbarquees([avec])).toEqual(['a[].fiche', 'b.autre']);
-    expect(adressesDesEntreesEmbarquees([sans])).toEqual([]);
-  });
-
   it('`exclusiviteAdapteDe` : `adapteDe` refusé quand une entrée embarquée ADRESSE sa prose, la clé fautive nommée (#2206)', () => {
     const objet = z.strictObject({ fiche: (creaturePartielle as z.ZodType).optional(), adapteDe: sourceRefSchema.optional() });
     const schema = objet.superRefine(exclusiviteAdapteDe(objet));
@@ -252,7 +248,6 @@ describe('document() — variantes réglées composées par la fabrique', () => 
   const BASE = { id: 'ambidextre', type: 'talent', label: 'Ambidextre', source: SOURCE_EXTRAITE, max: 2 };
 
   it('accepte un patch PARTIEL des champs déclarés, sous sa garde `when`', () => {
-    expect(jouet.variantes).toEqual(['desc', 'source', 'max']);
     expect(parserSousCatalogue(jouet.entree, { ...BASE, variants: [{ when: { rule: 'combat-aa-avantage-groupe' }, max: 4 }] }, CATALOGUE).success).toBe(true);
   });
 
@@ -423,8 +418,8 @@ describe('document() — emballage du DATASET par famille (#1467 L1b)', () => {
     scelle(REPLIQUES.record.entreePartielle);
   });
 
-  it('`entreePartielle` accepte le PATCH que le nœud scellé rend impossible, et `cles` liste les clés top-level', () => {
-    const { entreePartielle, cles } = REPLIQUES.entite;
+  it('`entreePartielle` accepte le PATCH que le nœud scellé rend impossible, et porte les clés top-level sans l’identité', () => {
+    const { entreePartielle } = REPLIQUES.entite;
     expect(parserSousCatalogue(entreePartielle, { max: 2 }, CATALOGUE).success).toBe(true);
     expect(parserSousCatalogue(entreePartielle, {}, CATALOGUE).success).toBe(true);
     expect(parserSousCatalogue(entreePartielle, { inconnu: 1 }, CATALOGUE).success).toBe(false);
@@ -434,12 +429,11 @@ describe('document() — emballage du DATASET par famille (#1467 L1b)', () => {
     // Consommateur : `presetPnjObjet.profil` (`defs-scenes/narratif.ts`), `entreePartielle.optional()` — le sceau le sert.
     expect(parserSousCatalogue(entreePartielle.optional(), undefined, CATALOGUE).success).toBe(true);
     expect(parserSousCatalogue(entreePartielle.optional(), { max: 2 }, CATALOGUE).success).toBe(true);
-    expect(cles).toEqual(['id', 'type', 'label', 'labelF', 'desc', 'descRef', 'source', 'alsoIn', 'maison', 'icon', 'accord', 'max']);
+    expect(champsDuPatch(entreePartielle)).toEqual(['type', 'label', 'labelF', 'desc', 'descRef', 'source', 'alsoIn', 'maison', 'icon', 'accord', 'max']);
     // Sur un document à `rangee` comme en famille `record`, la charge EST un champ de l'entrée.
-    expect(REPLIQUES.rangees.cles).toContain('die');
-    expect(REPLIQUES.rangees.cles).toContain('entries');
-    // En famille `record`, `entries` EST un champ de l'entrée : `cles` ne ment pas sur la forme.
-    expect(REPLIQUES.record.cles).toContain('entries');
+    expect(champsDuPatch(REPLIQUES.rangees.entreePartielle)).toEqual(expect.arrayContaining(['die', 'entries']));
+    // En famille `record`, `entries` EST un champ de l'entrée.
+    expect(champsDuPatch(REPLIQUES.record.entreePartielle)).toContain('entries');
   });
 
   it('`affinerEntree` MORD sur l’entrée, sans rouvrir le sceau', () => {
@@ -678,7 +672,6 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     'activities.json · icon',
     'artefacts.json · accord',
     'astrology.json · desc',
-    'axes.json · maison',
     'buildings.json · maison',
     'calendarPhases.json · icon',
     'careers.json · desc',

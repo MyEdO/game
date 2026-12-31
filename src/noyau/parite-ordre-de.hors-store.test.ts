@@ -21,7 +21,7 @@ import { tenuParUnHumain } from './sieges';
 import { draineCascade, naitreDOffice } from './cascade.testkit';
 import { seedBattleRng, battleRng } from './battleRng';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import type { Mutation } from '../engine/corruption';
 import type { Weapon, Combatant, ArmourPoints, HitLocation } from '../engine/types';

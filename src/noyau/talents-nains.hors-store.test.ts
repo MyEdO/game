@@ -21,7 +21,7 @@ import { qualityIndice } from '../engine/qualities/dispatch';
 import { testValue } from '../engine/skills';
 import type { Combatant, Weapon } from '../engine/types';
 import { effectiveWeapon } from '../engine/weaponDamage';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { avanceEtapeCascade } from './cascade.testkit';

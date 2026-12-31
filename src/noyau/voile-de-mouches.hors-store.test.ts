@@ -8,7 +8,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { applyEffects } from './effets/effets';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { combatTestPenalty } from '../engine/porteeDUnTest';
 import { pendingPlusExtensions } from '../engine/conditions';
 import { advanceTurn } from './combat/passageDuTour';

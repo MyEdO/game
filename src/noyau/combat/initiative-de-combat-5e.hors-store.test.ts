@@ -13,7 +13,7 @@ import { draineEtapes, naitreDOffice } from '../cascade.testkit';
 import { battleRng, poserBattleRng, seedBattleRng } from '../battleRng';
 import { catalogueAvec, sourceDuCoeur } from '../../data/catalogueAvec.testkit';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { ordreDuRoundSuivant } from './tour';
 import { applyAttackResult } from './toucheDuCoup';
 import { resolveOpposed } from '../../engine/testOppose';

@@ -11,7 +11,7 @@ import { scenario as operaPlan } from '../test-scenarios/opera-plan';
 import { tileAt, heightAt, isWalkable, wallBetween, type Scene } from '../../noyau/monde/scene';
 import { reachable, walkComponentAt, type Pt } from '../../noyau/monde/path';
 import { effectiveArchitecture } from '../../noyau/sceneEdit/toitures';
-import { unreachableDescriptiveZones, reachedFloors } from '../../noyau/mapQC';
+import { reachableCells, unreachableDescriptiveZones } from '../../noyau/mapQC';
 import { scenePlanDefects } from '../../noyau/planDefects';
 import { METRES_PER_LEVEL } from '../../noyau/monde/relief';
 import { catalogueDuBanc } from '../../noyau/banc.testkit';
@@ -173,7 +173,8 @@ describe('plan de l’Opéra — corps architectural et loi de dégagement', () 
 
   it('QC de plan : aucune zone descriptive inatteignable, les deux étages habités sont atteints', () => {
     expect(unreachableDescriptiveZones(s, start)).toEqual([]);
-    expect([...reachedFloors(s, start)].sort()).toEqual(expect.arrayContaining([0, 1]));
+    const etages = new Set([...reachableCells(s, start, CAT)].map((k) => Number(k.split(',')[2])));
+    expect([...etages].sort()).toEqual(expect.arrayContaining([0, 1]));
   });
 
   it('TOITURE DÉRIVÉE : les masses coiffent le plancher RÉEL et rien que lui — aucune sur le vide', () => {

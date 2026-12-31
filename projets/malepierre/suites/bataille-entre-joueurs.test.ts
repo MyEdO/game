@@ -30,7 +30,7 @@ import { objetsDeLaLigne } from '../../../src/noyau/effets/butin';
 import { runFlow } from '../../../src/noyau/effets/effets';
 import { avanceEtapeCascade } from '../../../src/noyau/cascade.testkit';
 import { initialNet, type EtatDeJeu, type Jeu, type NetState } from '../../../src/noyau/etat';
-import { aiDriven, controlsCombatant, humanControlled, quiTientLaMain, siegesRequis, withActingSeat } from '../../../src/noyau/netOwnership';
+import { aiDriven, controlsCombatant, quiTientLaMain, siegesRequis, withActingSeat } from '../../../src/noyau/netOwnership';
 import { fermerLeSiege, jetSurfaced, siegeDe, siegeDuCombattant, worldSeat } from '../../../src/noyau/sieges';
 import type { OrdreDeCampagne } from '../../../src/noyau/tourDeCampagne/etat';
 import { collectionDuCatalogue } from '../../../src/data/schemas/catalogue/catalogue';
@@ -730,7 +730,7 @@ describe('la bataille entre deux joueurs', () => {
     const s = etat(d);
     for (const c of s.battle!.combatants) {
       const siege = garanti(siegeDuCombattant(s, c), c.id, 'siège du combattant');
-      expect([aiDriven(s, c), withActingSeat(siege, () => humanControlled(s, c))], c.label).toEqual([siege === MARC, siege !== MARC]);
+      expect(aiDriven(s, c), c.label).toBe(siege === MARC);
     }
     expect(jouer(d, [ANNA], auRound(d, 3), recus), 'Anna seule finit des tours').toEqual([ANNA]);
   }, 240_000);

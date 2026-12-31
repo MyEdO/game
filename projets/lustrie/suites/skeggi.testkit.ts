@@ -1,8 +1,8 @@
 /** La mise en place des parties de Skeggi et Pahuax que posent ses suites : la sauvegarde changée à sa frontière
  *  (`lireSave`), puis rechargée. MyEdO/game#7011, MyEdO/game#7024 */
+import { careersForSpecies } from '../../../src/data/schemas/catalogue/carrieresAleatoires';
 import {
   brouillonDeLaPartie,
-  careersForSpecies,
   carriereSousLEdition,
   especesOffertes,
   fromBrass,
@@ -13,7 +13,8 @@ import {
   withCareer,
   withSpecies,
   type ItemInstance,
-  type SaveGame, humanizeRefus,
+  type SaveGame,
+  humanizeRefus,
 } from '../../../src/noyau';
 import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';
 import { partie } from '../skeggi';

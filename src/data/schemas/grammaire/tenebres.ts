@@ -15,4 +15,3 @@ export const tenebresSchema = nommerChamps(z.strictObject({
   course: { label: 'Course à l’aveugle', hint: 'Joué sur qui Court ou Charge jusqu’à une case qu’il ne voit pas' },
   seulPorteur: { label: 'Porteur de la seule lumière', hint: 'Ce qu’il subit tant qu’aucune autre n’éclaire la scène ; une lumière dirigée l’épargne' },
 });
-export type Tenebres = z.output<typeof tenebresSchema>;

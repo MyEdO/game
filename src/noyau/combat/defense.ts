@@ -195,8 +195,10 @@ export function reglerLaDefense(get: Get, set: SetFn, due: DefenseDue): void {
 type RefusDeDefenseReactive = 'defense-en-cours' | 'bord-ferme' | 'non-surfacee' | 'tir-non-opposable' | 'sans-arme-de-coup' | 'hors-allonge' | 'ne-peut-se-defendre';
 
 /** Le verdict de la fenêtre de Défense réactive : son refus, ou son ouverture avec, contre un tir, les modes
- *  de défense que la fenêtre offrira. */
-function verdictDeDefenseReactive(s: JeuAvecCatalogue, attacker: Combatant, target: Combatant, weapon: Weapon | undefined):
+ *  de défense que la fenêtre offrira.
+ * @internal
+ */
+export function verdictDeDefenseReactive(s: JeuAvecCatalogue, attacker: Combatant, target: Combatant, weapon: Weapon | undefined):
   { refus: RefusDeDefenseReactive } | { refus: null; tir?: { distanceTiles: number; modes: ReturnType<typeof rangedDefenseModes> } } {
   if (etapeDeLaDefense(s)) return { refus: 'defense-en-cours' };
   const cat = catalogueDu(s);
@@ -213,12 +215,6 @@ function verdictDeDefenseReactive(s: JeuAvecCatalogue, attacker: Combatant, targ
   if (!auContactDeLaSerie(s, attacker, target) && distanceDeLAttaque(s, attacker, target, weapon, cat) > reachTiles(weapon, echelleDe(s.scene))) return { refus: 'hors-allonge' };
   if (cannotDefend(jeteur, cat) || isInanimate(jeteur)) return { refus: 'ne-peut-se-defendre' }; // LDB 16 l.135
   return { refus: null };
-}
-
-/** La raison qui ferme la fenêtre de Défense réactive de `target` contre `weapon`, ou `null`. Lue par
- *  l'outillage de recette qui nomme son refus ; `maybeOpenDefense` lit le verdict entier. */
-export function refusDeDefenseReactive(s: JeuAvecCatalogue, attacker: Combatant, target: Combatant, weapon: Weapon | undefined): RefusDeDefenseReactive | null {
-  return verdictDeDefenseReactive(s, attacker, target, weapon).refus;
 }
 
 /** Le jet d'attaquant DÉJÀ tiré, figé pour la fenêtre de Défense : le Test et la Difficulté qui a fait sa

@@ -63,9 +63,7 @@ import { sIncanteEnActionGratuite } from './refusDuTour';
 import { servablePostes, crewPosteOf, objetsUtilisables } from './monde/shipPostes';
 import { pushSlot } from './siegePush';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { memoParIdentite } from '../lib/memoParIdentite';
 import type { SelecteurDAction } from '../data/schemas/defs/combat/actions';
 import { garanti } from '../lib/garanti';
 import { peutDissiper } from '../engine/testDeMagie';
@@ -82,22 +80,12 @@ import {
   armesARecharge,
   type ContexteDOffre,
   et,
-  GATE_ETAT_PORTE,
   type ManeuverDef,
   no,
   secoursALaCoque,
   type SecoursALaCoque,
   voileDuContexte,
 } from './gestesOfferts';
-
-/** Les entrées de REMÈDE du registre — celles que la donnée porte au gate `etat-porte`.
- * Le catalogue peut partager des collections avec la bibliothèque vivante. Le cache garde son identité sans les geler. */
-const remedesDuCatalogue = memoParIdentite((cat: Catalogue) =>
-  collectionDuCatalogue('actions', cat).filter((a) => [a.gate].flat().includes(GATE_ETAT_PORTE)));
-
-export function remedes(cat: Catalogue = catalogueDuProcessus()): ActionDef[] {
-  return remedesDuCatalogue(cat);
-}
 
 /** Verdict d'offre d'une action, par son id — porte de lecture UNIQUE pour les surfaces.
  *  Le champ `gate` de l'entrée peut nommer PLUSIEURS prédicats : ils se composent par l'ET séquentiel

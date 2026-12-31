@@ -12,7 +12,7 @@ import { appliquerProfilDuTrait } from '../../engine/items/profilEffectif';
 import type { FlowTest } from '../../engine/flowCore';
 import { TIME_COST } from '../../engine/timeCost';
 import type { Combatant, Weapon } from '../../engine/types';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { lesDesA } from '../battleRng.testkit';
 import { draineCascade } from '../cascade.testkit';

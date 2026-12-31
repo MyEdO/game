@@ -2,18 +2,9 @@
 /** Le brouillon entier d'un personnage créé façon PJ : sa naissance, l'importance que sa fiche écrit, la fiche qui suit
  *  l'écart de deux brouillons, l'identité qu'il range à l'atelier, et la page qui le garde ou en tire un neuf.
  *  MyEdO/game#7427 */
+import { careersForSpecies } from '../../../src/data/schemas/catalogue/carrieresAleatoires';
 import { describe, expect, it } from 'vitest';
-import {
-  apresLeGeste,
-  careersForSpecies,
-  entreeDe,
-  especesOffertes,
-  etatCivilDuBrouillon,
-  newDraft,
-  refusDuBrouillon,
-  rubriquesDeLaPage,
-  toBrass,
-} from '../../../src/noyau';
+import { apresLeGeste, entreeDe, especesOffertes, etatCivilDuBrouillon, newDraft, refusDuBrouillon, rubriquesDeLaPage, toBrass } from '../../../src/noyau';
 import { aLaBourse, bourseDuPersonnage } from '../possessions';
 import {
   aLAugmentationDeCaracteristique,

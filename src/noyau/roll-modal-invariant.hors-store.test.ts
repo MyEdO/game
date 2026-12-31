@@ -10,21 +10,21 @@ import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 
 /**
  * Garde-fou « un Test REMONTE à un humain vs se résout INLINE » — au CHOKE-POINT du prédicat, pas par
- * grep+whitelist. La décision de surfaçage suit QUI CONTRÔLE le camp, jamais le camp porté : trois
- * prédicats d'AFFORDANCE LOCALE vivent dans `netOwnership` (`humanControlled`/`pilotedByHuman`/
+ * grep+whitelist. La décision de surfaçage suit QUI CONTRÔLE le camp, jamais le camp porté : deux
+ * prédicats d'AFFORDANCE LOCALE vivent dans `netOwnership` (`pilotedByHuman`/
  * `aiDriven`) et un prédicat de SURFACE, seat-agnostique, vit dans `rollSeam` (`surfaceOf`, #1262 —
  * le porteur d'un AUTRE siège surface aussi). Quatre volets :
- *  (a) STATIQUE minimal : chaque site de surfaçage connu référence CELUI des quatre prédicats qu'il
+ *  (a) STATIQUE minimal : chaque site de surfaçage connu référence CELUI des trois prédicats qu'il
  *      déclare (table `SURFACING`) ;
  *  (b) BEHAVIORAL : un Test de combattant piloté-humain par contexte (défense, manœuvre, upkeep, psy,
  *      maladie/exposition, corruption, test déclenché) OUVRE un `pending*` influençable ;
  *  (c) FLIP LOCAL : poser le rôle MJ (`net.gmSeat`) fait REMONTER le Test déclenché d'un ennemi conduit
  *      (`actorId===enemyId`) ; le retirer (ou un héros `aiControlled`) le résout inline ;
- *  (d) GARDE-DU-GARDE : sous un stub qui re-silencie (`humanControlled → false`), le volet (b) DOIT échouer.
+ *  (d) GARDE-DU-GARDE : sous un stub qui re-silencie (`pilotedByHuman → false`), le volet (b) DOIT échouer.
  */
 
 // Ré-silençage RÉEL (volet d) : quand `silence` est vrai, on marque le combattant testé `aiControlled` —
-// `pilotedByHuman`/`humanControlled` renvoient alors false PAR LE PRÉDICAT (pas un mock).
+// `pilotedByHuman` renvoie alors false PAR LE PRÉDICAT (pas un mock).
 // Prouve que le plancher behavioral (b) DÉPEND du prédicat de contrôleur.
 let silence = false;
 
@@ -43,7 +43,7 @@ import { seedBattleRng } from './battleRng';
 import { poserLEtat } from '../engine/poseDesEtats';
 import { projeterLesEtats } from '../engine/conditions';
 
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { jeterLeD100 } from './battleRng.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { corruptionDue } from './corruptionDue.testkit';
@@ -203,10 +203,10 @@ function freshCombat() {
 /**
  * BEHAVIORAL FLOOR (partagé par b/d) : chaque contexte fait un Test d'un combattant piloté-humain et
  * DOIT ouvrir un `pending*`. `assert` = un `expect` qui LÈVE en cas de silence → le volet (d) l'attend.
- * L'ordre commence par un contexte gaté `humanControlled` (poison) : sous le stub, il échoue d'emblée.
+ * L'ordre commence par un contexte gaté `pilotedByHuman` (poison) : sous le stub, il échoue d'emblée.
  */
 function behavioralFloor(): void {
-  // 1) Upkeep de fin de Round (Empoisonné, RAW LDB 16) — gaté `humanControlled`.
+  // 1) Upkeep de fin de Round (Empoisonné, RAW LDB 16) — gaté `pilotedByHuman`.
   {
     seedBattleRng(3);
     const { H } = freshCombat();
@@ -214,7 +214,7 @@ function behavioralFloor(): void {
     openRoundEndCascade(get, set);
     expect(get().pendingCascade?.participants.some((s) => s.kind === 'testDeclenche' && s.actorId === H.id), 'upkeep Empoisonné doit REMONTER').toBeTruthy();
   }
-  // 2) Psychologie de fin de Round (Peur en Ligne de Vue, LDB 21) — gaté `humanControlled`.
+  // 2) Psychologie de fin de Round (Peur en Ligne de Vue, LDB 21) — gaté `pilotedByHuman`.
   {
     seedBattleRng(2);
     const { H, E } = freshCombat();
@@ -223,7 +223,7 @@ function behavioralFloor(): void {
     openRoundEndCascade(get, set);
     expect(get().pendingCascade?.participants.some((s) => s.kind === 'psychologieDeCombat' && s.participants?.some((p) => p.id === H.id)), 'Peur de fin de Round doit REMONTER').toBeTruthy();
   }
-  // 3) Exposition à la Corruption de fin de combat (LDB 19) — gaté `humanControlled`.
+  // 3) Exposition à la Corruption de fin de combat (LDB 19) — gaté `pilotedByHuman`.
   {
     seedBattleRng(4);
     const { H, E } = freshCombat();
@@ -231,7 +231,7 @@ function behavioralFloor(): void {
     openCombatEndCascade(get, set, { groupe: 'victoire', ennemis: 'defaite' });
     expect(get().pendingCascade?.participants.some((s) => s.kind === 'expositionALaCorruption' && s.actorId === H.id), 'exposition Corruption doit REMONTER').toBeTruthy();
   }
-  // 4) Test déclenché (Mâchoires d'acier onGainCondition, LDB 10) — gaté `humanControlled`.
+  // 4) Test déclenché (Mâchoires d'acier onGainCondition, LDB 10) — gaté `pilotedByHuman`.
   {
     seedBattleRng(7);
     const { H } = freshCombat();
@@ -300,7 +300,7 @@ describe('Surfaçage « remonte-à-un-humain » — flip local (c)', () => {
     const { E } = freshCombat();
     E.talents = [...(E.talents ?? []), { talentId: 'machoires-d-acier', times: 1 }];
     set({ net: { ...get().net, gmSeat: 0 } }); // rôle MJ posé sur le siège 0 (bac-à-sable) → conduit les ennemis
-    poserLEtat(E, COND.sonne, 2, catalogueDuProcessus()); // onGainCondition → routeTriggeredTest → resolveFlowTest → humanControlled(E)=true
+    poserLEtat(E, COND.sonne, 2, catalogueDuProcessus()); // onGainCondition → routeTriggeredTest → resolveFlowTest → pilotedByHuman(E)=true
     const c = get().pendingCascade;
     expect(c, 'l’ennemi assigné doit ouvrir une cascade').toBeTruthy();
     accepterMachoires();

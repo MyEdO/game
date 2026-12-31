@@ -3,15 +3,13 @@
  * dessoûlage (LDB 09 l.473-483, #6849) ; au cœur 5e, le Carousing (CRB 028 l.212-214) ; d'emblée et à durée
  * (CRB 031 l.89, l.98). La rangée tirée passe par la porte des dés et vit sous l'effet, qui l'emporte à son échéance.
  */
+import { DRUNK_CARACS, alcoholFailures, drunkCharPenalties } from './passifsDIvresse';
 import { describe, it, expect } from 'vitest';
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import type { Combatant } from './types';
 import type { RNG } from './dice';
-import {
-  aDessouler, alcoholFailures, dessouler, modificateursDuDessoulage, drunkCharPenalties, DRUNK_CARACS, EFFET_D_IVRESSE, isDrunk, porteurDIvresse,
-  ignorerLIvresse,
-} from './drunkenness';
+import { aDessouler, dessouler, modificateursDuDessoulage, EFFET_D_IVRESSE, isDrunk, porteurDIvresse, ignorerLIvresse } from './drunkenness';
 import { effectiveChar } from './characteristics';
 import { echoirLesEffets, echuAHorloge } from './conditions';
 import { stacks } from './pionsDEtat';

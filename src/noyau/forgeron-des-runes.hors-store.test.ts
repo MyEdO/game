@@ -1,10 +1,11 @@
 /** Le Forgeron des runes : sa création, l'achat de ses runes et le Maxi de Magie des runes. DPG 20 l.741-769 ;
  *  DPG 21 l.147-173 ; DPG 32 l.17 ; MyEdO/game#7464 */
+import { talentMaxById } from '../engine/acquisitionTalents';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { createHero } from '../engine/character';
-import { refKey, talentMaxById, talentMaxLabel } from '../engine/careerSlots';
+import { refKey, talentMaxLabel } from '../engine/careerSlots';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { entrainementOptions, learnableTalents } from '../engine/apprentissage';
 import type { Combatant } from '../engine/types';

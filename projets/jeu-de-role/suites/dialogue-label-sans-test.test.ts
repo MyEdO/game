@@ -1,7 +1,8 @@
 /** #1869 sur les paquets livrés : le libellé d’une réponse ne dit pas le Test de son propre flux
  *  (`src/scenes/dialogue-label-sans-test.test.ts` en tient le détecteur et le commun). */
+import { libellesDesDifficultes } from '../../../src/engine/tests';
 import { describe, expect, it } from 'vitest';
-import { CHAR_LABELS, libellesDesDifficultes, formatMoney } from '../../../src/noyau/index';
+import { CHAR_LABELS, formatMoney } from '../../../src/noyau/index';
 import { spellMoney } from '../../../src/noyau/moteur.testkit';
 import { mesurerLibellesDeReponse } from '../../../scripts/guards/lib/dialogueLabelTest.mjs';
 import { cheminsDesProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';

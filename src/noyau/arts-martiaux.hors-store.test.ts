@@ -14,7 +14,7 @@ import { talentMaxReached } from '../engine/acquisitionTalents';
 import { mainsNuesDe, recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { resolveQualities } from '../engine/qualities/dispatch';
 import type { Combatant } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { poserLInventaire } from '../engine/items/pose';
 
 const TALENT = 'arts-martiaux';

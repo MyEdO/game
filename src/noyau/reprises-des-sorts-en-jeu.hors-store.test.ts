@@ -26,7 +26,7 @@ import { drFixe } from '../engine/tests.testkit';
 import { plaieDAmputation } from '../engine/trauma';
 import type { Combatant, Trauma } from '../engine/types';
 import { zonesDeLEtat } from '../hote/ecran.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { poserBattleRng } from './battleRng';
 import { draineCascade, draineEtapes } from './cascade.testkit';

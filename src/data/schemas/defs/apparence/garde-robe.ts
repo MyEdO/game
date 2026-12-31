@@ -100,9 +100,6 @@ const LIBELLES_DE_CATEGORIE = {
   accessoire: 'Accessoire',
 } as const;
 
-/** Catégorie d'une pièce de garde-robe. */
-export type CategorieDePiece = keyof typeof LIBELLES_DE_CATEGORIE;
-
 /**
  * Clés de CHARGE par `kind` (`espace.chargeParDiscriminant`) — la déclaration dont `refusDeCharge`
  * (`grammaire/collection-cle.ts`) tire ses DEUX verdicts au parse (requis manquant, clé étrangère), et

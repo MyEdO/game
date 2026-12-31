@@ -8,7 +8,7 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { resetCadence, setCadence } from '../engine/cadence';
 import { willAutoResolve } from './combatAuto';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { apprendre, avecLesConditions, catalogueDuDuel, combatDeLElan, herosDeLElan, DUEL_5E } from './elanDuDuel.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { poserLElan } from '../engine/elan';

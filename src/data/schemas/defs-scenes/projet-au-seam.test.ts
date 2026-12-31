@@ -250,13 +250,7 @@ describe('sceneSchema — chaque tableau parallèle d’une couche porte EXACTEM
   });
 });
 
-describe('projetSchema — les quatre sémantiques du seam, chacune NOMMÉE', () => {
-  it('(a) `activeAxes` référence un axe inconnu de axes.json → rouge nommant l\'index et l\'id', () => {
-    expect(fautes(projet({ activeAxes: ['negoce', 'plongee-sous-marine'] }))).toEqual([
-      'Axes actifs 2 :: « plongee-sous-marine » est absent du catalogue des axes (axes.json).',
-    ]);
-  });
-
+describe('projetSchema — les sémantiques du seam, chacune NOMMÉE', () => {
   it('(b) `indice.affaireId` orphelin → rouge nommant le chemin et l\'affaire manquante', () => {
     const narratif = {
       affaires: [{ id: 'affaire-a', titre: 'Le Marché noir' }],
@@ -372,7 +366,7 @@ describe('projetSchema — les quatre sémantiques du seam, chacune NOMMÉE', ()
  * ANCRAGE au paquet de test du commun (`src/scenes/fixtures/paquet-de-test.json`). Le projet-JOUET
  * ci-dessus prouve la forme ; ici un document complet (scènes, carte, narratif) traverse la porte, et
  * chaque refus est APPARIÉ à son acceptation — un rouge ne prouve rien s'il ne se distingue pas d'un
- * vert. Les FK (`activeAxes` vers `axes.json`, `presetId` intra-document) exigent des ids qui EXISTENT.
+ * vert. La FK `presetId`, intra-document, exige un id qui EXISTE.
  */
 describe('projetSchema — le paquet de test, ses FK et son enveloppe (sondes du juge #1552)', () => {
   const complet = () => versDisque(JSON.parse(JSON.stringify(paquetDeTest))) as Jouet;
@@ -383,18 +377,6 @@ describe('projetSchema — le paquet de test, ses FK et son enveloppe (sondes du
     expect(ok(complet())).toBe(true);
     expect(projetDoc.type).toBe('projet');
     expect(projetDoc.famille).toBe('config');
-  });
-
-  it('FK `activeAxes` → axes.json : ids RÉELS acceptés (et la liste vide/absente aussi), inconnu REFUSÉ au CHEMIN', () => {
-    expect(ok({ ...complet(), activeAxes: ['melee', 'tir'] }), 'axes réels refusés').toBe(true);
-    expect(ok({ ...complet(), activeAxes: [] }), 'liste vide = socle de base').toBe(true);
-    expect(ok(sansCle('activeAxes')), 'absente = socle de base').toBe(true);
-    expect(fautes({ ...complet(), activeAxes: ['axe-qui-nexiste-pas'] })).toEqual([
-      'Axes actifs 1 :: « axe-qui-nexiste-pas » est absent du catalogue des axes (axes.json).',
-    ]);
-    // Un id qui n'est pas un AXE (c'est une compétence) est refusé comme un id inventé : la FK vise
-    // `axes.json`, pas « un id connu quelque part ».
-    expect(ok({ ...complet(), activeAxes: ['courage'] })).toBe(false);
   });
 
   it('FK intra-document `presetId` → narratif.presetsPnj : preset DÉCLARÉ accepté, fantôme REFUSÉ au CHEMIN', () => {

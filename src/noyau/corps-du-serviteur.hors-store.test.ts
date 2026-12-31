@@ -3,6 +3,7 @@
  * ses faces de naissance et ses objets vivent dans sa possession et la suivent à la sauvegarde. Il ne monte pas en rencontre
  * et n'est ni animal à soigner, ni monture, ni bête de chasse. Lustria 87 l.51 ; LDB 20 l.10-14 ; LDB 18 l.294 ; #6536
  */
+import { buildNightCascade } from './restFlow.testkit';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { mutationById } from '../data/schemas/catalogue/mutations';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -18,7 +19,7 @@ import { applyOps } from '../engine/ops';
 import { estVivante, possessionLoadEnc, type PossessionVivante } from '../engine/possession';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { garanti } from '../lib/garanti';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
@@ -27,7 +28,7 @@ import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { possessionsEnVue } from './possessionsEnVue';
 import { betesDeChasse } from './recolte';
-import { buildNightCascade, sleepParty } from './restFlow';
+import { sleepParty } from './restFlow';
 import { nomEnVue } from './visionDuGroupe';
 
 const source = { book: 'livre-de-base', page: 1 } as const;

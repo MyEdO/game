@@ -52,9 +52,7 @@ import { idDeLieuSchema, idDEtablissementSchema, idDeRegionSchema, type RefDeLie
 import { tableTotale } from '../lib/tableTotale';
 import { reposDeLaScene } from './monde/sceneDeLaPartie';
 import type { PortProfile } from '../engine/seaVoyage';
-import { findCargoEntryById, isEchangeable } from '../engine/cargo';
 import { type LandMarketProfile } from '../engine/landCargo';
-import { isTradeHubEntry } from '../engine/cargo';
 import type { RestPlaces } from './chambresDuRepos';
 import { evalCondition, type ConditionCtx } from '../engine/conditionsDuFlux';
 import { trouveDans } from '../engine/milieux';
@@ -946,16 +944,3 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
   return out;
 }
 
-/** Colonne Produits/Production d'un profil commercial, TERRESTRE ou MARITIME (MSRC 40 ; MDG 81 l.15) :
- *  la plaque tournante (entrée marqueur `tradeHub`) et les seules MARCHANDISES, en libellés. PUR. */
-export function produitsDuProfil(
-  production: readonly string[] | undefined,
-  cat: Catalogue = catalogueDuProcessus(),
-): { plaque: string | null; marchandises: string[] } {
-  const produits = (production ?? []).map((id) => ({ id, entree: findCargoEntryById(id, cat) }));
-  return {
-    plaque: produits.find(({ entree }) => isTradeHubEntry(entree))?.entree?.label ?? null,
-    marchandises: produits.filter(({ entree }) => !entree || isEchangeable(entree))
-      .map(({ id, entree }) => entree?.label ?? id),
-  };
-}

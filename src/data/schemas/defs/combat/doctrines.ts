@@ -47,9 +47,6 @@ const DOCTRINES_DE_LA_SELECTION = ['standard', 'meute', 'racaille', 'soldats', '
 /** Une doctrine que la sélection du moteur nomme. */
 export type DoctrineDeLaSelection = (typeof DOCTRINES_DE_LA_SELECTION)[number];
 
-/** Les poids d'une doctrine, un par grandeur du cœur discrétionnaire. */
-export type PoidsDeDoctrine = z.output<typeof poidsSchema>;
-
 const doc = document(
   'doctrines',
   famille,

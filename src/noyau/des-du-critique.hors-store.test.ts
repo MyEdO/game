@@ -6,7 +6,7 @@ import { stacks } from '../engine/pionsDEtat';
 import { blesseDeTest } from '../engine/combattantDeTest.testkit';
 import { cannotWieldTwoHanded } from '../engine/trauma';
 import type { Combatant, HitLocation } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
 import { draineEtapes, type PoseDe } from './cascade.testkit';
 import { applyCriticalToTarget } from './combat/critique';

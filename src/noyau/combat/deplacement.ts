@@ -19,8 +19,7 @@ import { testDeRegle } from '../../engine/reglesChiffrees';
 import { meleeReachTiles } from '../../engine/engagement';
 import type { IssueDEmpoignade } from '../../engine/grapple';
 import { elanDe } from '../../engine/elan';
-import { parUnBienDeLaCible } from '../../engine/magic';
-import { entreeDe, regleActive } from '../../data/schemas/catalogue/catalogue';
+import { regleActive } from '../../data/schemas/catalogue/catalogue';
 import { groupAdvantage } from '../../engine/advantagePool';
 import { campSpend } from './advantagePool';
 import { sizeGap } from '../../engine/size';
@@ -116,16 +115,6 @@ import type { JeuAvecCatalogue } from './arme';
 import { payerLesActions, APPROCHE_KIND } from './etapes';
 import { peursDApproche, groupesDesSources } from './psychologie';
 import { COND } from '../../engine/etatsNommes';
-
-/** L'actif s'il est un héros-ATTAQUANT (arme à brandir + position) — précondition PARTAGÉE des calculs
- *  d'éligibilité de cible. Un navire-coque (sans arme) renvoie null : il agit en UNITÉ (Tests d'équipage), il
- *  n'attaque pas au fusil/à l'épée → `previewAttack` n'est pas appelé sur lui (et planterait faute d'arme). */
-export function activeHeroAttacker(get: Get): Combatant | null {
-  const battle = get().battle;
-  if (!battle) return null;
-  const active = activeCombatant(battle);
-  return active && controlsCombatant(get(), active) && !!active.pos && active.weapons.length > 0 ? active : null;
-}
 
 /** Ligne de Vue d'un SORT (LDB 46 l.124 : « sauf indication contraire, vous devez toujours être
  *  capable de voir – par exemple, avoir en Ligne de vue – votre cible ») : BINAIRE — un Sort n'est
@@ -303,22 +292,6 @@ function resoudreLaCase(get: Get, pt: Pt): MovementResolution {
   const path = cheminDuDeplacement(scene, battle, active, depart, pt, get().catalogue, { enCourse: !inWalk });
   if (!path || path.length < 2) return { status: 'bloque', reason: 'sansChemin' };
   return { status: 'possible', kind: inWalk ? 'deplacement' : 'course', path, cost: (inWalk ? reach.get(k) : runReach!.get(k)) ?? 0 };
-}
-
-/** Ennemis SANS Ligne de Vue depuis le héros actif pour un SORT (LDB 46 l.124) — même grisage
- *  que le tir, mais indépendant de l'arme portée (mode incantation). */
-export function castOutOfSightTargetIds(get: Get): Set<string> {
-  const battle = get().battle;
-  const ids = new Set<string>();
-  if (!battle) return ids;
-  const active = activeCombatant(battle);
-  if (!active || !controlsCombatant(get(), active) || !active.pos) return ids;
-  const sort = battle.selectedSpellId ? entreeDe('spells', battle.selectedSpellId, get().catalogue) : undefined;
-  for (const c of battle.combatants) {
-    if (campOf(c) === campOf(active) || isOutOfAction(c, get().catalogue) || !c.pos) continue; // camp RELATIF
-    if (!(sort && parUnBienDeLaCible(sort, active, c.id)) && (sortSansVoirSaCible(get(), active, c) || castTargetSightBlocked(get, active, c))) ids.add(c.id);
-  }
-  return ids;
 }
 
 /** Lève l'Engagement de `mover` par le sacrifice de l'Avantage, dépensé par `campSpend` : la réserve du camp en mode

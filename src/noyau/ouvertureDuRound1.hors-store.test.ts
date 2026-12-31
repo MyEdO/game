@@ -3,6 +3,8 @@
  * leur tour » (LDB 13 l.21-23). Les Tests d'ouverture (Surprise, effets `onRoundStart`) se jouent avant que la pause de
  * début de Round soit posée, comme aux Rounds suivants (borne `roundBoundary`).
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { mutationById } from '../data/schemas/catalogue/mutations';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { heroDuDuel } from './combatDeTest.testkit';
@@ -10,9 +12,8 @@ import { draineCascade, jouerLInitiative } from './cascade.testkit';
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import { seedBattleRng } from './battleRng';
 import { attacherLaMutation } from '../engine/items/usure';
-import { mutationById } from '../data/mutations';
 import { setCadence } from '../engine/cadence';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { scenario } from '../scenes/test-scenarios/embuscade';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 
@@ -71,7 +72,7 @@ describe('Round 1 : la Surprise se joue avant la pause (embuscade, héros manuel
     setCadence('manuel');
     seedBattleRng(3);
     const { scene, party } = scenario.construire(idsDeTest, CAT);
-    attacherLaMutation(party[0], mutationById('cretin')!, [], []);
+    attacherLaMutation(party[0], mutationById('cretin', catalogueDuProcessus())!, [], []);
     banc.setState({ screen: 'campaign', party: [party[0]] });
     g().lancerLaScene(scene);
     g().lancerLeCombat('enc-mutants');

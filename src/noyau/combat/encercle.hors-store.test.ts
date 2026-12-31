@@ -10,7 +10,7 @@ import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { combatReduit, reluDans } from '../combatDeTest.testkit';
 import { offresDeLActif } from '../verbesDeLaBarre';
 import { voieDeDepartLibre, adversairesCouverts, voieDAvantage, refusDEsquiveDeDesengagement } from './desengagement';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { combattantDeTest, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { desEnSuite } from '../../engine/dice.testkit';
 import { attackModifiers } from '../../engine/modificateursDAttaque';

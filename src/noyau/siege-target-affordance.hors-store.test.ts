@@ -6,7 +6,7 @@ import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { hoverTargeting } from './targeting';
 import type { Scene } from './monde/scene';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Weapon } from '../engine/types';
 import { poserLInventaire } from '../engine/items/pose';
 

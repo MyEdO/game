@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
-import { findEffectTableById } from '../data/effectTables';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { gameOpSchema } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
 import type { Id } from '../data/schemas/grammaire/ref';
@@ -111,7 +112,7 @@ describe('tirer sa prédiction (LDB 10 l.313 ; CRB 021 l.203)', () => {
     banc.actions.tirerLaDestinee('h');
     const etapes = draineEtapes(banc.getState, 5, () => 7);
     expect(etapes.map((e) => e.table?.tableId)).toEqual([tableId]);
-    const rangee = findEffectTableById(tableId).entries.find((r) => r.min <= 7 && 7 <= r.max)!;
+    const rangee = findEffectTableById(tableId, catalogueDuProcessus()).entries.find((r) => r.min <= 7 && 7 <= r.max)!;
     expect(banc.getState().party[0].destinee).toEqual({ nature: 'table', rangee: rangee.id });
     expect(ficheDuPorteur(banc.getState(), 'h')?.destinee?.prediction?.texte).toBe(rangee.desc);
     expect(tirer()).toBeNull();

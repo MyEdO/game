@@ -32,7 +32,6 @@ import {
   modaleActive,
   pendingOuvert,
   HORS_MODAL,
-  MODAL_DEFS,
   SURFACES_HORS_PENDING,
   AUCUN_VERBE_DE_JOUEUR,
   cleDuGeste,
@@ -232,10 +231,6 @@ export const GESTES_DE_LA_CREATION = ((def: SurfaceHorsPendingDef) => ({
   abandonner: issueDe(def, 'sortie')[0],
 }))(SURFACES_A_ISSUE.find((d) => d.key === 'creation')!);
 
-/** Les clés que `fenetreDuJeu` peut rendre : chaque modale (`MODAL_DEFS`), chaque situation hors modale (`HORS_MODAL`),
- *  puis chaque surface partagée qui se valide ou se ferme (`SURFACES_A_ISSUE`). */
-export const CLES_DE_FENETRE: readonly CleDeRegistre[] = [...MODAL_DEFS.map((d) => d.key), ...HORS_MODAL.map((d) => d.key), ...SURFACES_A_ISSUE.map((d) => d.key)];
-
 /** La fenêtre qui tient la main : sa clé, son propriétaire, ses gestes, les flux de jet qui les jouent (`flux`, celui
  *  que sa politique résout en tête), l'id que ses gestes désignent (`pid` : l'étape de cascade courante, ou la rangée
  *  due d'une fenêtre à plusieurs jets ; `argumentsPosesDuGeste`), les gestes qui la résolvent sans choix du joueur
@@ -413,6 +408,7 @@ function stepAutoResolved(s: Jeu, step: CascadeStep): boolean {
  * La modale ACTIVE va-t-elle être auto-résolue par le driver ? PURE (zéro effet). Ne s'y résout PAS : le BILAN
  * d'une cascade voyage/nuit (le joueur veut voir le résumé), ni un vrai choix laissé au joueur (surincantation
  * ou Destin en Rapide), ni les fenêtres que l'autorité laisse au joueur.
+ * @internal
  */
 export function willAutoResolve(s: Jeu): boolean {
   const siege = siegeDeLaCadence(s);
@@ -429,13 +425,6 @@ export function willAutoResolve(s: Jeu): boolean {
       return stepAutoResolved(s, pc.participants[pc.cursor]);
     }
   }
-}
-
-/** La fenêtre active de `porteurId` se joue-t-elle sans qu'aucun humain la voie : aucun humain ne tient son porteur, ou
- *  le pilote de cadence la résout masquée (`willAutoResolve`) ? Lue avant que la clôture ferme son pending : son jet
- *  n'a alors que le journal pour surface. */
-export function fenetreSansTemoin(s: Jeu, porteurId: string): boolean {
-  return !tenuParUnHumain(s, porteurId) || willAutoResolve(s);
 }
 
 /** Le geste de l'IA sur la main qu'un joueur parti a laissée (`mainReprise`), quand aucune politique de cadence ne le joue :

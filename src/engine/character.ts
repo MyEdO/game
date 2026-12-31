@@ -589,7 +589,9 @@ interface SourceDeChoix {
 }
 
 /** Le héros de la graine `opts.seed` : chaque choix absent est tiré au dé sur le flux de son étape (`fluxDeCreation`), puis
- *  `batirLeHeros` l'assemble. */
+ *  `batirLeHeros` l'assemble.
+ * @internal
+ */
 export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const { speciesId, manualChars, careerLevel: niveau = 1, trappingChoices, randomSpecPicks: _utilisations, ...choix } = opts;
   const espece = opts.espece ?? entreeDe('species', speciesId, cat);

@@ -10,7 +10,8 @@ import { assombrir } from './trace';
 import { tableTotale } from '../../src/lib/tableTotale';
 import { catalogueDuProcessus } from '../../src/data/catalogueDuProcessus';
 import { collectionDuCatalogue } from '../../src/data/schemas/catalogue/catalogue';
-import { dessinDeLaCoiffure, dessinDeLaTete, dessinDuCorps, gardeRobe, type LigneDeGardeRobe } from '../../src/noyau/index';
+import { dessinDeLaCoiffure, dessinDeLaTete, dessinDuCorps, gardeRobe } from '../../src/noyau/index';
+import type { LigneDeGardeRobe } from '../../src/noyau/apparence/gardeRobe';
 
 type Apparence = Pick<CombattantProjete, 'portee' | 'forme'>;
 type Portee = NonNullable<Apparence['portee']>;

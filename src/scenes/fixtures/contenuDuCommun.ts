@@ -29,7 +29,7 @@ const ficheDeTest = {
   matiereCompagnons: [],
 };
 
-/** Les fiches de dossier du commun : la fiche de test. */
+/** Les fiches de dossier du commun : la fiche de test. @internal */
 export const fichesDuCommun = lireLesFiches('src/scenes/fixtures', { 'TEST/01.json': ficheDeTest });
 
 /** Le contenu d'un jeu qui ne remet que la campagne de test, aucun scénario hors du catalogue commun. */

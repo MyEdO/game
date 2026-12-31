@@ -6,7 +6,7 @@ import { buildScene, type WallSpec } from './mapSpec';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { brancherLeCatalogue } from '../engine/policy';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { t } from '../i18n';
 import { poserLeGroupe } from './marcheDuGroupe';
 import { texteRedige } from '../hote/journal.testkit';

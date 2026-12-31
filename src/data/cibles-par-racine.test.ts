@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { listerDossier } from '../../scripts/guards/lib/lister.mjs';
-import { CIBLES_PAR_RACINE, genreDeCible, type RacineDeCatalogue } from '../noyau/effets/cibles';
+import { CIBLES_PAR_RACINE, genreDeCible } from '../noyau/effets/cibles';
 import type { EffectOp } from '../engine/flowCore';
 
 /**
@@ -16,6 +16,8 @@ import type { EffectOp } from '../engine/flowCore';
 const DATA = __dirname;
 
 /** Le champ porteur → sa racine. L'ordre compte : le plus spécifique d'abord. */
+type RacineDeCatalogue = Exclude<keyof typeof CIBLES_PAR_RACINE, 'scene'>;
+
 const RACINE_PAR_CHAMP: readonly { racine: RacineDeCatalogue; champ: RegExp; fichier?: string }[] = [
   { racine: 'declenche', champ: /\.(ops|passive)\[\d+\]\.effects\[\d+\]\.flow[.[]/ },
   { racine: 'declenche', champ: /\.ops\[\d+\]\.(retour|siLanceurMort)[.[]/ },

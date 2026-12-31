@@ -15,7 +15,7 @@ import { combatSubstitute } from '../engine/skillCombatApps';
 import { substitutionJetee } from '../engine/modeDeCombat';
 import { effectiveTalents } from '../engine/talentsPossedes';
 import type { Combatant } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { categoryByKey } from './codex/registry';

@@ -1,6 +1,6 @@
 /** La touche résolue : localisation, dégâts et suites. */
 import { nomDe } from './nom';
-import { cibleDuJetDeCombat, isDoubleRoll, TestResult, type JetDeTest, type De } from './tests';
+import { cibleDuJetDeCombat, isDoubleRoll, TestResult, type JetDeTest } from './tests';
 import { EFFET_BATTU } from './effetsActifs';
 import { type CampDeLaRencontre } from './relations';
 import { bonusDeForce, bonusPassifDeForce } from './characteristics';
@@ -278,27 +278,6 @@ export function armeALaBandeDuTir(
   return damageBonus ? { ...armeSousLaConsequence(nue, { damageBonus }), degatsDeBande: damageBonus } : nue;
 }
 
-/** Jet d'attaque FIGÉ d'un TIR (Test de Projectiles, mods de portée/Taille/État inclus) — mirror de
- *  `rollMeleeAttacker` pour la défense réactive : l'IA fige son tir, le héros oppose ensuite sa défense. */
-export function rollRangedAttacker(
-  resolveTrapping: TrappingResolver,
-  attacker: Combatant,
-  defender: Combatant,
-  weapon: Weapon,
-  de: De,
-  distanceTiles: number | undefined,
-  location: HitLocation | undefined,
-  env: LigneDeModificateur[] | undefined,
-  metresPerTile: number,
-  cat: Catalogue = catalogueDuProcessus(),
-): TestResult {
-  const m = attackModifiers(attacker, defender, weapon, { kind: 'distance', location, distanceTiles, env, metresPerTile, resolveTrapping }, cat);
-  const jet: JetDeTest = { ...jetDAttaque(attacker, weapon, 'distance', cat), malus: malusDeCombat(m, combatValueModParts(attacker, 'distance', weapon, cat), cat) };
-  const cible = cibleDuJetDeCombat(combatValue(attacker, 'distance', weapon, cat), 'intermediaire', combineMods(m.mods, cat));
-  const portee = porteeDuTir(distanceTiles, porteeDeTir(resolveTrapping, attacker, weapon, cat), metresPerTile, attacker, defender, cat, reglesIgnorees(attacker, weapon, cat));
-  return jeterLAttaque(jet, de, cible, combatBaseValue(attacker, 'distance', weapon, { cat }), defender, portee, m.sources, cat, localisationDuCoup(attacker, weapon, location)); // LDB 12 l.160
-}
-
 /** Test OPPOSÉ d'un TIR DÉFENDU (RAW Protectrice 2+/Bout Portant/tireur Engagé) à partir des jets
  *  d'attaque/défense DÉJÀ obtenus — mirror de `finishMelee` pour le tir : construit le breakdown
  *  « Projectiles » (mods de portée) puis délègue au cœur partagé `combineOpposed`. */
@@ -422,7 +401,6 @@ export function toucheNonIgnoree(res: Pick<AttackResult, 'hit' | 'sansPrise'>): 
 export function rateSurLocalisationAbsente(res: Pick<AttackResult, 'issue'>): boolean {
   return 'lieu' in res.issue;
 }
-
 
 /** Le compte d'une touche d'arme après `n` Déviations (`usee` : `apresDeviations`), au jet comme à l'application ; ne tire rien.
  *  LDB 18 l.44, l.53, l.55 ; LDB 63 l.19, l.21, l.30, l.32, l.76 ; LDB 60 l.50 ; AA 45 l.43 ;

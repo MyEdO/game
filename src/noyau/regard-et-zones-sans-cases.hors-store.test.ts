@@ -14,7 +14,7 @@ import { MANQUE_DE_TEST } from '../engine/journal.testkit';
 import { scatter } from '../engine/scatter';
 import type { Combatant } from '../engine/types';
 import { echelleDe } from '../geometry/grid';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { bus, EVT } from './bus';

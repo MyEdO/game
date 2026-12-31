@@ -69,10 +69,10 @@ import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import { attackPlan, apercuDeLaSeconde, ciblesDeLaDoubleFrappe } from './combat/resolution';
-import { previewAttack, outOfSightTargetIds, difficultyOf } from './combat/apercu';
+import { previewAttack, difficultyOf } from './combat/apercu';
 import { firedAttackBlock } from './combat/environnement';
 import { refusDuDetourne, firedWeapon } from './combat/arme';
-import { refusDuPrudent, castOutOfSightTargetIds, retenuParLaPeur, type AttackPlan } from './combat/deplacement';
+import { refusDuPrudent, retenuParLaPeur, type AttackPlan } from './combat/deplacement';
 import { noteApproachMove, frappePiloteeEnAttente } from './combat/tourPilote';
 import { placingZoneOf, placedZoneValidAt } from './combat/poseDuSort';
 import { castZoneSpell, castSpell, castTargetBlock, sortsDissipables } from './combat/incantation';
@@ -124,7 +124,7 @@ export interface TilePreview {
  * Un MODE de ciblage. Un mode-COMBATTANT remplit `affordance` (réticule au survol) + `commitCombatant`
  * (clic-token) ; un mode-CASE remplit `tileValidAt` + `commitTile` (clic-sol) + `tilePreview` (aperçu au
  * survol — voir `TileTargetingMode` ci-dessous, qui rend les trois REQUIS pour un mode-case : la garde
- * structurelle du ticket #198, un mode-case sans aperçu ne compile pas). `candidates` (Tab/curseur) vaut
+ * structurelle du ticket #198, un mode-case sans aperçu ne compile pas). `candidates` (`validTargets`) vaut
  * par défaut « les combattants dont l'affordance est 'ok' » — un mode ne le surcharge que s'il a une
  * liste propre (soin, surincantation…). Tout est PUR (lit l'état) sauf les commit (mutent via set).
  */
@@ -140,12 +140,6 @@ export interface TargetingMode {
   consigne?: MsgKey;
   affordance?(get: Get<Jeu>, active: Combatant, target: Combatant): HoverTargeting;
   candidates?(get: Get<Jeu>, active: Combatant): Combatant[];
-  /** Les `candidates` de ce mode sont-ils PEINTS en anneaux sur le terrain quand il tient le ciblage,
-   *  et de quelle TEINTE ? `'ami'` = la cible élue est un allié (anneau vert : Soin) ; `'ennemis'` =
-   *  un adversaire. Absent = ce mode ne peint aucun anneau de candidat (l'attaque en mode neutre a les
-   *  siens, `validTargets` ; Dissiper n'en peint pas). SÉMANTIQUE D'AFFICHAGE déclarée au
-   *  mode : le peintre ne connaît aucun id. */
-  anneauCandidats?: 'ami' | 'ennemis';
   commitCombatant?(get: Get, set: Set, active: Combatant, id: string, opts?: BattleClickOpts): void;
   /** Ce clic-token, sur CETTE cible, n'ouvre-t-il qu'un CHOIX D'ÉCRAN — le paramètre borné qui reste
    *  à demander — sans rien commettre au jeu ? PUR. Vrai = le geste se joue ENTIER chez l'ÉMETTEUR :
@@ -659,7 +653,7 @@ const BATTERY_MODE = {
   commitCombatant: (get, _set, active, id) => { get().ouvrirLaBordee(active.id, id); },
 } satisfies TargetingMode;
 const HEAL_MODE = {
-  id: 'soins', affordance: healAffordance, anneauCandidats: 'ami',
+  id: 'soins', affordance: healAffordance,
   candidates: (get, active) => {
     const s = get();
     return soignablesAPortee(s, active).filter((c) => estUneOuverture(ouvertureDuSoin(s, active, c)));
@@ -694,7 +688,7 @@ const DISPEL_MODE = {
   },
 } satisfies TargetingMode;
 const OVERCAST_MODE = {
-  id: 'surincantation', phase: 'consigne.phase.surincantation', consigne: 'consigne.surincantation', affordance: overcastAffordance, anneauCandidats: 'ennemis',
+  id: 'surincantation', phase: 'consigne.phase.surincantation', consigne: 'consigne.surincantation', affordance: overcastAffordance,
   candidates: (get) => {
     const s: Jeu & Partial<CatalogueDeLaPartie> = get();
     const pc = incantationEnCours(s);
@@ -718,17 +712,17 @@ const OVERCAST_MODE = {
 const adversairesEnOption = (get: Get<Jeu>): Combatant[] =>
   (designationOuverte(get())?.options ?? []).flatMap((o) => { const c = inBattleId(get().battle, o.key); return c ? [c] : []; });
 const CLEAVE_MODE = {
-  id: 'frappeMortelle', phase: 'consigne.phase.frappeMortelle', consigne: 'consigne.frappeMortelle', affordance: cleaveAffordance, anneauCandidats: 'ennemis',
+  id: 'frappeMortelle', phase: 'consigne.phase.frappeMortelle', consigne: 'consigne.frappeMortelle', affordance: cleaveAffordance,
   candidates: (get) => ciblesDuBalayage(get()),
   commitCombatant: (get, _set, _active, id) => { get().frapperEnBalayage(id); },
 } satisfies TargetingMode;
 const DUAL_MODE = {
-  id: 'deuxArmes', phase: 'consigne.phase.deuxArmes', consigne: 'consigne.deuxArmes', affordance: dualAffordance, anneauCandidats: 'ennemis',
+  id: 'deuxArmes', phase: 'consigne.phase.deuxArmes', consigne: 'consigne.deuxArmes', affordance: dualAffordance,
   candidates: (get) => ciblesDeLaDoubleFrappe(get()),
   commitCombatant: (get, _set, _active, id) => { get().frapperDeLaSecondeArme(id); },
 } satisfies TargetingMode;
 const DESIGNATION_MODE = {
-  id: 'designation', phase: 'consigne.phase.designation', consigne: 'consigne.designation', anneauCandidats: 'ennemis',
+  id: 'designation', phase: 'consigne.phase.designation', consigne: 'consigne.designation',
   affordance: (get, _active, target) => (adversairesEnOption(get).some((c) => c.id === target.id) ? { kind: 'ok', line: 'dashed', title: t('consigne.titre.designation'), base: 0, mod: 0, dmg: null } : { kind: 'none' }),
   candidates: (get) => adversairesEnOption(get),
   commitCombatant: (get, _set, _active, id) => {
@@ -772,7 +766,9 @@ const PLACING_MODE = {
 
 /** Catalogue des modes-CASE (#198) — SOURCE UNIQUE pour la garde exhaustive (test qui les itère et
  *  vérifie un aperçu non-vide sur une tuile valide) et pour tout consommateur générique (aperçu au
- *  survol, adressabilité DOM des cases valides). */
+ *  survol, adressabilité DOM des cases valides).
+ * @internal
+ */
 export const TILE_MODES: readonly TileTargetingMode[] = [TELEPORT_MODE, PUSH_MODE, PLACING_MODE];
 
 /** Chaque mode, par son id (`MODES_DE_CIBLAGE`) : un id sans mode, ou un mode rangé sous un autre id, ne compile pas.
@@ -783,22 +779,8 @@ const MODE_PAR_ID: { readonly [M in IdDeModeDeCiblage]: TargetingMode & { readon
   poussee: PUSH_MODE, poseDeLaZone: PLACING_MODE,
 };
 
-/** Catalogue de TOUS les modes, énumérables à l'exécution (libellé de phase d'un interlude). */
+/** Catalogue de TOUS les modes, énumérables à l'exécution (libellé de phase d'un interlude). @internal */
 export const TARGETING_MODES: readonly TargetingMode[] = Object.values(MODE_PAR_ID);
-
-/**
- * Ennemis GRISÉS hors Ligne de Vue du héros actif (LDB 13 l.114 ; sort : LDB 46 l.124), la source unique
- * du grisage que lit le survol (`gameIso/stage/useHoverTargeting.ts`). Le mode incantation armé se lit au
- * REGISTRE (`CAST_MODE.id`), jamais à un id d'action recopié. Vide hors combat, combat fini, ou une fois
- * l'Action engagée (`acted`) ou un autre geste armé (`action`).
- */
-export function ciblesHorsDeVue(get: Get): globalThis.Set<string> {
-  const { mode, battle } = get();
-  if (mode !== 'battle' || !battle || battle.over) return new Set<string>();
-  if (battle.action === CAST_MODE.id && battle.selectedSpellId) return castOutOfSightTargetIds(get);
-  if (battle.acted || battle.action !== null) return new Set<string>();
-  return outOfSightTargetIds(get);
-}
 
 /**
  * Aiguilleur UNIQUE — extrait factuellement des priorités de `cliquerLeCombattant`/`hoverAim` :

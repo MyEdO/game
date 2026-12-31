@@ -1,7 +1,7 @@
 /**
  * PORTEUR D'UN GESTE D'ARÊTE (#700, #2190) — prédicat UNIQUE de « ce mobile peut-il, maintenant,
  * accomplir ce geste depuis cette case ? ». Lu par l'ACTION (`franchirLArete`, ci-dessous) et par l'OFFRE (`aretesOffertes`, `gestesDExploration.ts`) :
- * afficher et agir ne peuvent pas répondre différemment (`netOwnership.ts`, `humanControlled`).
+ * afficher et agir ne peuvent pas répondre différemment (`netOwnership.ts`, `pilotedByHuman`).
  *
  * Exploration : le mobile est le meneur DEBOUT (`meneurDeboutDuMonde`), sa case `partyPos`. Combat : le
  * PRÉFIXE du déplacement (`combat/deplacement.ts:mobileDuTour`, celui de `resolveMovement`), sa case `pos`.

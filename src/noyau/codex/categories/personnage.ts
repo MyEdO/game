@@ -144,8 +144,7 @@ export function raceDetailSection(s: EntreeDuDataset<'species'>, cat: Catalogue)
   const aide = (cle: 'age' | 'taille' | 'nom'): CodexRow[] => {
     const surcharge = details?.texts[cle].bySpecies[ref];
     const text = surcharge ?? details?.texts[cle].all;
-    const chemin = surcharge ? `texts.${cle}.bySpecies.${ref}` : `texts.${cle}.all`;
-    return text ? [{ t: 'text', text, porteur: { type: 'details', id: 'details', chemin } }] : [];
+    return text ? [{ t: 'text', text }] : [];
   };
   rows.push({ t: 'sub', label: tr('codex.fiche.age') }, { t: 'text', text: tr('codex.fiche.ans', { v: formatDice(race.age.dice) }) }, ...aide('age'));
   rows.push({ t: 'sub', label: tr('codex.fiche.taille') }, { t: 'text', text: `${formatDice(race.taille.dice)} cm` }, ...aide('taille'));
@@ -247,7 +246,7 @@ export const CATEGORIES_PERSONNAGE = {
             title: tr('codex.fiche.depenses'), layout: 'list' as const,
             // Les dépenses qui adressent le même passage (`descRef`) le rendent une fois, sous le dernier de leurs libellés.
             rows: c.options.flatMap((o, i, toutes) => [{ t: 'sub', label: o.label } as CodexRow,
-              ...(toutes[i + 1]?.desc === o.desc ? [] : [{ t: 'text', text: optionBody(o), porteur: { chemin: `options[${i}].desc` } } as CodexRow])]),
+              ...(toutes[i + 1]?.desc === o.desc ? [] : [{ t: 'text', text: optionBody(o) } as CodexRow])]),
           }
           : null,
         ...reverseSections('characteristics', c.id, bibliotheque, cat),
@@ -385,16 +384,6 @@ export const CATEGORIES_PERSONNAGE = {
         surincantationSection(e.surincantation?.groupes, ETATS_DU_CODEX, cat),
         ...sectionsDesFlows(fichierTalents, e, ['offres'], cat),
         ...reverseSections('talents', e.id, bibliotheque, cat),
-      ),
-    }, cat)),
-  },
-  axes: {
-    label: 'codex.fiche.axesDeForces', genre: 'codex.genre.axesDeForces', group: 'competences',
-    build: (_bibliotheque, cat) => collectionDuCatalogue('axes', cat).map((a) => depuisEnveloppe(a, {
-      meta: facts(fact(tr('codex.fiche.portee'), a.core ? tr('codex.fiche.socleDeBase') : tr('codex.fiche.axeDeScenario'))),
-      sections: () => sections(
-        a.skills?.length ? { title: tr('codex.fiche.competences'), layout: 'chips', rows: a.skills.map((r) => idRefRow('skills', r.id, r.spec, undefined, cat)) } : null,
-        a.talents?.length ? { title: tr('codex.fiche.talents'), layout: 'chips', rows: a.talents.map((r) => idRefRow('talents', r.id, r.spec, undefined, cat)) } : null,
       ),
     }, cat)),
   },

@@ -9,7 +9,7 @@ import { type ActiveEffect, Combatant, DIFFICULTE_PAR_DEFAUT, type Difficulty, t
 import { refCouvre, type Id, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { extendedTestStep } from './paliersDeTest';
 import { getTestPolicy } from './testPolicy';
-import { testValue, type TestDesigne } from './skills';
+import { type TestDesigne } from './skills';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -161,7 +161,7 @@ const estLePorteur = (s: SourcePsy, porteur: Combatant): boolean => s.genre === 
 const lieAuPorteur = (s: SourcePsy, porteur: Combatant, lecture: Lecture, cat: Catalogue): boolean =>
   effectivePsychTraits(porteur, cat).some((t) => t.cible !== undefined && entreeDe('psychologies', t.type, cat)?.triggerOn === 'threatened' && viseSelon(t.cible, s, lecture, porteur, false, cat));
 
-/** La lecture de chaque Groupe relatif (`GroupData.relatif`), rapportée au porteur. #3045 */
+/** La lecture de chaque Groupe relatif (`relatif` de `groupsDef`), rapportée au porteur. #3045 */
 const RELATIFS: Record<Relatif, (s: SourcePsy, porteur: Combatant, lecture: Lecture, cat: Catalogue) => boolean> = {
   // LDB 85 l.282 ; Q12 B, #3045
   engagesAvecPorteur: (s, porteur, _lecture, cat) => s.genre === 'combattant' && isEngagedWith(porteur, s.c, cat),
@@ -657,11 +657,6 @@ export function difficulteDEntreeEnFrenesie(cat: Catalogue = catalogueDuProcessu
 
 /** Le Test de Calme, sans circonstance. */
 export const CALME: TestDesigne = { skill: { id: 'calme' } };
-
-/** Valeur de Test de Calme (`testValue`, États compris, LDB 16 l.125). */
-export function calmeValue(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return testValue(c, CALME, undefined, cat);
-}
 
 /** Un pas du Test ÉTENDU de Calme contre la Peur, depuis le DR cumulé `prevDR` ; la tentative qui `echoue` laisse la
  *  Peur et repart de 0. LDB 21 l.25 ; LDB 10 l.1047 ; CRB 041 l.23 ; CRB 076 l.113 ; lecture A31 de #6165. Seule

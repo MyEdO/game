@@ -12,7 +12,7 @@ import { createHero } from '../engine/character';
 import { makeRNG } from '../engine/dice';
 import { attacherLaMutation } from '../engine/items/usure';
 import { TIME_COST } from '../engine/timeCost';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { mutationAuxDes } from '../engine/mutationsDeTest.testkit';
 
 let banc: Banc;

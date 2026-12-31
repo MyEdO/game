@@ -1,5 +1,8 @@
+import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { couleurDe } from './schemas/catalogue/apparences';
+import { matieresDe } from './collections';
 import { describe, it, expect } from 'vitest';
-import { materials, matieresDe, findTeinteById, findCouleurById } from './index';
+import { materials, findTeinteById } from './index';
 import { DOMAINES_MATIERE, type MaterialEntry } from './schemas/materials.types';
 import { propMaterial, roofMaterial, reliefMaterial } from '../noyau/monde/volume/matieres';
 
@@ -26,7 +29,7 @@ const VUES: { domaine: string; entrees: readonly MaterialEntry[]; resout: (id: s
   { domaine: 'roof', entrees: matieresDe('roof'), resout: roofMaterial },
   { domaine: 'relief', entrees: matieresDe('relief'), resout: reliefMaterial },
   { domaine: 'objet', entrees: matieresDe('objet'), resout: (id) => findTeinteById(id)! },
-  { domaine: 'couleur', entrees: matieresDe('couleur'), resout: (id) => findCouleurById(id)! },
+  { domaine: 'couleur', entrees: matieresDe('couleur'), resout: (id) => couleurDe(id, catalogueDuProcessus())! },
 ];
 
 describe('identité des matières du monde — (domaine, id), id unique sur tout le document', () => {

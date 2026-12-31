@@ -38,7 +38,7 @@ import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import type { Combatant } from '../engine/types';
 import { selectionDuLieu } from './merchantFlow';
 import { fireTurnEndTriggers } from './combat/turnHooks';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 import { incantationPosee } from './incantation.testkit';

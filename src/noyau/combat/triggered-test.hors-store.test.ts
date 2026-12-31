@@ -18,7 +18,7 @@ import { appliquerLIntentionDUnSiege } from '../intentionsDeSiege';
 import { TIME_COST } from '../../engine/timeCost';
 import { modificateurDeDifficulte, type Combatant } from '../../engine/types';
 
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { setCadence } from '../../engine/cadence';
 import { COND } from '../../engine/etatsNommes';
 

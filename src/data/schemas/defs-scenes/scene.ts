@@ -10,7 +10,7 @@ import { etatMagiqueSchema } from '../grammaire/etatMagique';
 import { grappinsDeRencontreSchema, MEMBRES_DE_LA_RENCONTRE, moraleDeRencontreSchema } from '../grammaire/abordage';
 import { evenementDeRoundSchema } from '../grammaire/evenementDeRound';
 import { arriveeSchema, campDeRencontreSchema, tenirLesZonesSchema } from '../grammaire/objectif';
-import { amateurSchema, campSchema, dir8Schema, enumNomme, idDIconeSchema, settlementSchema } from '../grammaire/valeurs/enums';
+import { amateurSchema, campSchema, enumNomme, idDIconeSchema, settlementSchema } from '../grammaire/valeurs/enums';
 import { charKeySchema } from '../grammaire/valeurs/profil';
 import { cielEcritSchema } from '../grammaire/valeurs/meteo';
 import { deckCoverSchema } from '../grammaire/valeurs/combat';
@@ -104,9 +104,6 @@ export const PORTEES_DE_LA_RENCONTRE: readonly PorteeLocale[] = [MEMBRES_DE_LA_R
 /** Les points d'entrée de la scène, que désigne l'adversaire d'une rencontre. #5252 */
 export const POINTS_D_ENTREE_DE_LA_SCENE = { collection: 'entryPoints', catalogue: 'points d’entrée de la scène' } as const satisfies PorteeLocale;
 
-/** `Dir8` (`geometry/dir8.ts`) — orientation MONDE éditable, projetée au rendu. MÊME vocabulaire que le cap
- *  d'une place assise de décor (`defs/scene/props.ts`) : la const NOMMÉE de la grammaire est partagée (#1694). */
-export { dir8Schema };
 /** Rectangle de zone/déclencheur — `z` = étage (défaut 0). */
 export const rectSchema = nommerChamps(z.strictObject({ ...rectDeCasesSchema.shape, z: z.number().optional() }), { x: { label: "abscisse" }, y: { label: "ordonnée" }, w: { label: "largeur" }, h: { label: "hauteur" }, z: { label: "étage" } });
 /** Offre de couchage d'une scène/zone (`RestPlaces` sans `bord`, réservé au navire de campagne). */

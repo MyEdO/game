@@ -7,7 +7,7 @@ import type { IconId } from '../data/schemas/icons';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import { stakeRef, type GenreDEnjeu } from '../data/schemas/catalogue/enjeuDeCascade';
 import {
   autonomieDeLaCale,
   consommationDAltitude,
@@ -314,7 +314,7 @@ export const decideur = (get: Get): string => {
   return testeurPrevu({ membres: equipageApte(party) }, { skill: competenceDuPilote(get()) }, catalogue)?.id ?? party[0].id;
 };
 
-export const enjeu = (id: string, cat: Catalogue, values?: Record<string, string | number>): StakeRef => stakeRef('voyage', id, values && { values }, cat);
+export const enjeu = (id: GenreDEnjeu<'voyage'>, cat: Catalogue, values?: Record<string, string | number>): StakeRef => stakeRef('voyage', id, values && { values }, cat);
 
 /** La plus ancienne revue du vent due à l'ouverture de la tranche ; `undefined` : aucune. EER 014 l.13 */
 export function revueDue(get: Get): number | undefined {

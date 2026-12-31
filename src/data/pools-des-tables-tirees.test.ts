@@ -1,7 +1,9 @@
+import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { describe, it, expect, afterEach } from 'vitest';
-import { resolveStake } from './index';
+import { resolveStake } from './schemas/catalogue/enjeuDeCascade';
 import { critiqueEntries } from './criticals';
-import { datasetArray, resetData, setDataset } from './overrides';
+import { resetData, setDataset } from './overrides';
 import structureCriticalsJson from './structure-criticals.json';
 import artilleryMisfireJson from './artillery-misfire.json';
 import crewTestTypesJson from './crew-test-types.json';
@@ -22,7 +24,7 @@ import { file as fichierDesTestsDEquipage } from './schemas/defs/mer/crew-test-t
 const KIND_DYNAMIQUE = { dataset: 'combat', kind: 'critique-ligne-test' } as const;
 
 const descend = (category: string, entryId: string): boolean => {
-  const rule = resolveStake({ key: { ...KIND_DYNAMIQUE, entryId, entryCategory: category } }).rule;
+  const rule = resolveStake({ key: { ...KIND_DYNAMIQUE, entryId, entryCategory: category } }, catalogueDuProcessus()).rule;
   return rule?.category === category && rule.id === entryId;
 };
 
@@ -63,7 +65,7 @@ describe('pools des tables tirées — porte (b) de `entryCategoryOf`', () => {
   });
 
   it('les Imparfaites : chaque rangée de chaque table au pool, jamais une table ; une table ajoutée y entre par ses rangées', () => {
-    const tables = datasetArray('imparfaites');
+    const tables = collectionDuCatalogue('imparfaites', catalogueDuProcessus());
     expect(tables.flatMap((t) => t.entries).filter((r) => !descend('imparfaiteRows', r.id)).map((r) => r.id)).toEqual([]);
     expect(tables.filter((t) => descend('imparfaiteRows', t.id)).map((t) => t.id)).toEqual([]);
     const ajoutee = { ...tables[0], id: 'table-ajoutee-au-codex', entries: [{ ...tables[0].entries[0], id: 'rangee-ajoutee-au-codex' }] };

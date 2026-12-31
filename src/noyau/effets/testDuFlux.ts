@@ -38,8 +38,7 @@ import { candidatsDuTest } from '../jetDeGroupe';
 import { etapeDuJeuDeGroupe, idDansLaSequence, openSequence } from '../rollSeam';
 import { testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { dataLabel } from '../../data/schemas/dataLabel';
-import { regleDeLEnjeu } from '../../data';
-import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
+import { regleDeLEnjeu, stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import type { StakeRef } from '../../data';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { lignesDuTestALObjet, lignesDuTestRateALObjet } from '../../engine/qualities/dispatch';
@@ -83,7 +82,7 @@ function humeurCapricieuse(de: number | undefined, cat: Catalogue): LigneDeDR[] 
   const dr = de === undefined ? 0 : drDuCapricieux(de, cat);
   if (!dr) return [];
   const { label } = garanti(entreeDe('stakes', 'capricieux', cat), 'capricieux', 'enjeu de l’humeur capricieuse');
-  return [{ label, dr, famille: 'jet', ref: regleDeLEnjeu(stakeRef('flux', 'capricieux', undefined, cat)) }];
+  return [{ label, dr, famille: 'jet', ref: regleDeLEnjeu(stakeRef('flux', 'capricieux', undefined, cat), cat) }];
 }
 
 /** Le PNJ à qui la scène parle (`entiteInterlocutrice`), sur sa fiche. */

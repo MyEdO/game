@@ -15,7 +15,7 @@ import { ctxRepris, porterOpsCtx } from './effets/ops';
 import { tableStepDef } from './tableDEtape';
 import { avecRencontres, type AuthoredEnemy } from './monde/encounterAuthoring';
 import { emptyNarratif } from './monde/campaignNarratif';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { corruptionDue, corruptionsDues, draineJusquALaCorruption } from './corruptionDue.testkit';
 

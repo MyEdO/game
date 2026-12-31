@@ -12,7 +12,7 @@ import { itemFromTrappingById } from '../../engine/items/gabarit';
 import { entreeDeDonnee, type EntreeDuJournal } from '../../engine/journal';
 import { jetDe } from '../../engine/journal.testkit';
 import type { Combatant, ItemInstance } from '../../engine/types';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { ditParLeGeste, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { poserBattleRng } from '../battleRng';
 import { draineCascade } from '../cascade.testkit';

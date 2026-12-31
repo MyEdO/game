@@ -20,7 +20,7 @@ import { armourPhysiqueAt } from '../engine/armourBypass';
 import { tableTotale } from '../lib/tableTotale';
 import { createHero } from '../engine/character';
 import { dotationsDuPnj } from '../engine/trappingChoices';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { avecRencontres } from './monde/encounterAuthoring';
 import { inBattleId } from './monde/combatants';
 import { validateScene } from './validateScene';

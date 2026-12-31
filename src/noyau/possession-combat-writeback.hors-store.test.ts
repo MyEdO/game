@@ -11,7 +11,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { finalizeBattle } from './combat/victoire';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { inBattleId, porteurParId } from './monde/combatants';
 import { projeterLaBete } from './monde/spawn';
 import { possessionLabel, type Possession } from '../engine/possession';

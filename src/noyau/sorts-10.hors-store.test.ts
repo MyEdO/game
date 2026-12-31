@@ -2,6 +2,7 @@
  * LES SORTS DE LA MAGIE NATURELLE, DE LA SORCELLERIE, DU CHAOS ET DES SKAVENS, joués par la porte du jeu : chacun fait ce que son livre annonce.
  * RM 48 ; EDOC 085-106 ; LRCC 23 ; HEPG 37
  */
+import { relanceGratuite } from '../engine/activeFlags';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
@@ -18,7 +19,7 @@ import { applyMiscast } from './combat/contrecoupDuSort';
 import { castTargetBlock, refusDIncanter } from './combat/incantation';
 import { effectiveSpellOf } from './combat/surincantation';
 import { etatDeTourNeuf } from './combat/tour';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { avecLaPosition } from './compagnies';
 import { type Scene } from './monde/scene';
 import { testFlow } from './monde/flow';
@@ -39,7 +40,6 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { durationClockMinutes, niSansFocalisation, type CastResult } from '../engine/magic';
 import { evaluateMissile } from '../engine/testDeMagie';
 import { bourseBrass, setBourseBrass } from '../engine/bourse';
-import { freeRerollOf } from '../engine/activeFlags';
 import { gestesDesEffets } from '../engine/gesteOffert';
 import { passifsSubis } from '../engine/trauma';
 import { sortsAOublier } from '../engine/sortsDuPnj';
@@ -311,7 +311,7 @@ describe('Magie du Chaos (EDOC 085-106)', () => {
     const marque = { traits: [{ id: 'marque-de-tzeentch' }] } as never as Partial<Combatant>;
     const b = ouvrir('4e', [mage(), pion('h', 'groupe', 7), pion('m', 'groupe', 8, marque), pion('hors', 'groupe', 28)]);
     lancer(b, 'flammes-vacillantes-du-capricieux-destin', { sur: ['h', 'm'], centre: { x: 6, y: 5 }, rayon: 5 });
-    expect(['h', 'm', 'hors'].map((id) => !!freeRerollOf(lu(b, id), undefined, true))).toEqual([true, true, false]);
+    expect(['h', 'm', 'hors'].map((id) => !!(relanceGratuite(lu(b, id), undefined, true, undefined) !== undefined))).toEqual([true, true, false]);
   });
   it.each([[[], 95, [1, true, false]], [[], 5, [0, true, false]], [['marque-de-tzeentch'], 95, [0, false, false]]] as const)('Flammes vacillantes : relancer coûte à qui porte %j un Test de Résistance au dé %i, qui ne se relance pas (EDOC 104 l.90)', (traits, de, attendu) => {
     const b = ouvrir('4e', [mage({ fortune: 0, traits: traits.map((id) => ({ id })) } as never)], {}, false);

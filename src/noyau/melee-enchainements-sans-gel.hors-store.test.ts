@@ -13,7 +13,7 @@ import { openAttackCascade } from './combat/attaque';
 import { targetingHolder } from './targetingHolder';
 import { pickActiveModalKey } from './modalArbiter';
 import { seedBattleRng } from './battleRng';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { chebyshev } from '../engine/grid';
 import type { Combatant, Weapon, Main } from '../engine/types';

@@ -11,7 +11,7 @@ import { auService, mannedPosteWeapon } from '../../engine/items/postes';
 import { loadWeapon, loadedAmmo, munitionQuiManque, selectedAmmo, unloadWeapon, weaponWithAmmo } from '../../engine/items/munitions';
 import { lacherLArme } from '../../engine/items/lacher';
 import { type TrappingResolver } from '../../data/schemas/trappings.types';
-import { hasWeaponGroupSkill, tirInterdit } from '../../engine/modeDeCombat';
+import { tirInterdit } from '../../engine/modeDeCombat';
 import { defenseDuVehicule, isVehicle, procedureDeLaVoie, voieDePlongee, voieEnVigueur } from '../../engine/coque';
 import { tireSousLEau } from '../../engine/weaponGroup';
 import { couvertDuPoste, ficheDeLaCoque, hullNavalTraits, navalDeckCover } from '../../engine/navalTraits';
@@ -63,7 +63,6 @@ import type {
   CoverClass,
 } from '../../engine/types';
 import { corpsEntraines, inBattleId } from './combatants';
-
 
 type Pt = { x: number; y: number };
 
@@ -356,36 +355,6 @@ const servieParLEquipage = (poste: ShipPoste, combatants: readonly Combatant[]):
 /** Les servants aptes (`exposedCrew`) de `poste` parmi `combatants` font-ils toute son équipe (`equipeDeLaPiece`) ? PUR. */
 export const equipeComplete = (poste: ShipPoste, combatants: readonly Combatant[], cat: Catalogue): boolean =>
   exposedCrew(combatants.filter((c) => poste.crewIds?.includes(c.id))).length >= equipeDeLaPiece(poste.item, cat);
-
-/** Un combattant qui SERVIRAIT `poste` (en deviendrait chef) possède-t-il la Compétence Projectiles APPROPRIÉE
- *  au Groupe de l'engin (AA 79 l.5) — donc COMPTERAIT-il dans l'effectif (vs simple « aide » qui déplace/
- *  compense les pertes, AA 79 l.7) ? Pièce SANS Groupe déclaré (générique/stub) ou arme non dérivable (ex. pièce à
- *  2 mains qu'il ne peut tenir) → aucune exigence (true). MÊME prédicat que `servingCrewPresent`, mais l'arme est
- *  dérivée de CE combattant (le futur chef qui la manie). Sert au FEEDBACK d'« Servir cette pièce ». PUR. */
-export function isCrewQualified(actor: Combatant, poste: ShipPoste, cat: Catalogue = catalogueDuProcessus()): boolean {
-  if (!poste.item.weaponGroup) return true;
-  const engine = mannedPosteWeapon(actor, poste, cat);
-  return !engine || hasWeaponGroupSkill(actor, engine, 'distance');
-}
-
-/** Répartition de l'équipage APTE (vivant + conscient) d'un poste pour l'AFFICHAGE (tooltip d'équipe) :
- *  `qualified` = membres possédant la Projectiles du Groupe → COMPTENT dans l'effectif (longueur identique à
- *  `servingCrewPresent`) ; `aides` = présents mais non qualifiés → aident à déplacer/compenser les pertes
- *  mais NE comptent PAS (AA 79 l.7). Pièce sans Groupe → tous qualifiés. L'arme est dérivée du CHEF
- *  (`crewIds[0]`), exactement comme `servingCrewPresent`. PUR. */
-export function posteCrewSplit(poste: ShipPoste, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): { qualified: Combatant[]; aides: Combatant[] } {
-  const crew = (poste.crewIds ?? [])
-    .map((id) => combatants.find((c) => c.id === id))
-    .filter((c): c is Combatant => !!c);
-  const apt = exposedCrew(crew);
-  if (!poste.item.weaponGroup) return { qualified: apt, aides: [] };
-  const chef = combatants.find((c) => c.id === poste.crewIds?.[0]);
-  const engine = chef ? mannedPosteWeapon(chef, poste, cat) : undefined;
-  if (!engine) return { qualified: apt, aides: [] };
-  const qualified: Combatant[] = [], aides: Combatant[] = [];
-  for (const c of apt) (hasWeaponGroupSkill(c, engine, 'distance') ? qualified : aides).push(c);
-  return { qualified, aides };
-}
 
 /**
  * Une pièce MONTÉE (`weapon.mountSide`) porte-t-elle sur sa cible ? `heading` = cap du support (coque), `vers` = la

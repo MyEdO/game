@@ -19,7 +19,7 @@ import { lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { castCommitZone } from './combat/lancement';
 import { checkBattleOver, constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { actionDePlusOfferte } from './endTurnGuard';
 import type { BattleState } from './etatDeBataille';
 import { mountMovement } from './mount';

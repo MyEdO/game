@@ -4,8 +4,10 @@
  * ajoute. Les carrières de supplément s'offrent aux deux cœurs. Leurs listes se jouent par les ids 4e. #1816 ; #4898 ;
  * #6168
  */
+import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { levelsForCareer } from './schemas/catalogue/porteurs';
 import { describe, expect, it } from 'vitest';
-import { careers, levelsForCareer } from '.';
+import { careers } from '.';
 import { bibliothequeDe, coeurDeLEntree, composer, entreeDe, type Catalogue } from './schemas/catalogue/catalogue';
 import {
   careersForSpecies,
@@ -22,7 +24,7 @@ import { procedureDe } from '../noyau/creation/procedure';
 
 const CRB = careers.filter((c) => c.id.endsWith('-5e'));
 const niveauxDe = (career: string) =>
-  levelsForCareer(career);
+  levelsForCareer(career, catalogueDuProcessus());
 
 const BIBLIOTHEQUE = bibliothequeDe(catalogueDuBanc());
 const CHEVAUCHEUR = { 'creation-chevaucheur-de-blaireau': true } as const;

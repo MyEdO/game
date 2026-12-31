@@ -6,9 +6,10 @@ import { reparationTemporaireTient } from './voyageEnMer/reparationTemporaire';
 import { finalizeBattle } from './combat/victoire';
 import { seaMagicContext } from './combatOrParty';
 import { createHero } from '../engine/character';
-import { findVehicleById } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { type Scene } from './monde/scene';
-import { reliefEtToitureDeTest } from '../scenes/test-fixture';
+import { reliefEtToitureDeTest } from '../scenes/scene.testkit';
 import type { CampaignVessel } from './etat';
 import { lireSave, snapshotSave } from './persistance/save';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -38,7 +39,7 @@ describe('#230 — voyageShip (coque de trajet maritime) porte le nom d’instan
   it('sans nom d’instance : la coque garde le label du TYPE', () => {
     banc.setState({ vessel: vessel() });
     const plan = planEnMer(banc.getState, 'r', lieuDeTest('a'), lieuDeTest('b'), { km: 100, seaHeading: 'est' });
-    expect(plan?.vehicle?.label).toBe(findVehicleById('cogue')!.label);
+    expect(plan?.vehicle?.label).toBe(entreeDe('vehicles', 'cogue', catalogueDuProcessus())!.label);
   });
 
   it('le trajet rechargé reconnaît toujours le navire qui était parti', () => {
@@ -84,7 +85,7 @@ describe('#4227 — identité du navire de campagne en combat', () => {
   it('seule la coque désignée reçoit le nom et les Blessures de campagne et les rend à la fin', () => {
     const { mine, foe } = combat();
     expect(mine).toMatchObject({ creatureId: 'cogue', label: 'Le Cormoran', wounds: { current: 12 } });
-    expect(foe).toMatchObject({ creatureId: 'cogue', label: findVehicleById('cogue')!.label, wounds: { current: foe.wounds.max } });
+    expect(foe).toMatchObject({ creatureId: 'cogue', label: entreeDe('vehicles', 'cogue', catalogueDuProcessus())!.label, wounds: { current: foe.wounds.max } });
     expect(seaMagicContext(banc.getState()).atSea).toBe(true);
     expect(reparationTemporaireTient(mine)).toBe(true);
     expect(reparationTemporaireTient(foe)).toBe(false);
@@ -98,7 +99,7 @@ describe('#4227 — identité du navire de campagne en combat', () => {
     const s = scene();
     Object.assign(s.encounters[0].members![0], { camp: 'groupe', navireDeCampagne: true });
     const { mine, foe } = combat(s);
-    expect([mine, foe].map((c) => c.label).sort()).toEqual([1, 2].map((n) => `${findVehicleById('cogue')!.label} ${n}`));
+    expect([mine, foe].map((c) => c.label).sort()).toEqual([1, 2].map((n) => `${entreeDe('vehicles', 'cogue', catalogueDuProcessus())!.label} ${n}`));
     expect(seaMagicContext(banc.getState()).atSea).toBe(false);
     finalizeBattle(banc.getState, banc.setState);
     expect(banc.getState().vessel!.wounds!.current).toBe(12);
@@ -115,7 +116,7 @@ describe('#4227 — identité du navire de campagne en combat', () => {
 
   it('une rencontre désignée sans navire de campagne garde ses deux coques normales', () => {
     const { mine, foe } = combat(scene(), null);
-    expect([mine, foe].map((c) => c.label).sort()).toEqual([1, 2].map((n) => `${findVehicleById('cogue')!.label} ${n}`));
+    expect([mine, foe].map((c) => c.label).sort()).toEqual([1, 2].map((n) => `${entreeDe('vehicles', 'cogue', catalogueDuProcessus())!.label} ${n}`));
     finalizeBattle(banc.getState, banc.setState);
     expect(banc.getState().vessel).toBeNull();
   });

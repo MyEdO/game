@@ -2,6 +2,8 @@
  * `ciblage` : la Cible d'un Trait psy se fabrique, se lit, se compare et s'affiche en un seul module
  * (#1463, #3045). Entrées de donnée choisies par leur forme, jamais par leur nom.
  */
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { groupLabel } from '../../data/schemas/catalogue/libelles';
 import { describe, it, expect } from 'vitest';
 import {
   ciblePsy,
@@ -16,7 +18,7 @@ import {
   varianteDe,
   type CiblePsy,
 } from './ciblage';
-import { dataLabel, groupLabel, groups, psychologies } from '../../data';
+import { dataLabel, groups, psychologies } from '../../data';
 import { t } from '../../i18n';
 
 const groupe = groups[0];
@@ -123,7 +125,7 @@ describe('identiteDeCiblage — une seule identité de Trait psy', () => {
 
 describe('libelleDeCible — le libellé joueur d’une Cible', () => {
   it('une Cible de Groupe s’affiche par le libellé du Groupe, jamais par son id', () => {
-    expect(libelleDeCible(ciblePsy.groupe(groupe.id))).toBe(groupLabel(groupe.id));
+    expect(libelleDeCible(ciblePsy.groupe(groupe.id))).toBe(groupLabel(groupe.id, catalogueDuProcessus()));
   });
 
   it('une Cible d’individu s’affiche par le nom que fournit l’appelant, jamais par son id', () => {

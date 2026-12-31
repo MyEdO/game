@@ -22,7 +22,7 @@ import { t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
 import type { Projection } from '../formesDeLaProjection';
 import { redigerSansRattache } from '../journal';
-import { interpolerLEnjeu, texteDeLEnjeu } from '../../data/schemas/catalogue/enjeux';
+import { resolveStake } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { sensDeLaDate, sensDuCalendrier } from '../ficheDePnj';
 import { ligne, puce, boutonDeGeste } from '../elements';
 import type { Choix, Element, Icone, Paysage, Plan, Ton } from '../elements';
@@ -188,7 +188,7 @@ export function annoncesDeLEtape(etat: Jeu & { readonly catalogue?: Catalogue },
     && (!e.actorId || porteurEnVue(etat, e.actorId))
     && !e.participants?.some((p) => !porteurEnVue(etat, p.id))
     && !jets.some((j) => j.lignes.some((l) => l.etat === 'masque' || l.porteurHorsDeVue || (l.genre === 'test' && l.poste?.enjeux?.length)))
-    ? interpolerLEnjeu(ref, texteDeLEnjeu(ref.key, catalogueDu(etat))?.texte) : undefined;
+    ? resolveStake(ref, catalogueDu(etat)).text : undefined;
   if (navigation) {
     return [
       { type: 'icone', id: 'voyage/peril', icone: 'nautique/bois-flottant' },

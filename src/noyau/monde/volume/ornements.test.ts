@@ -3,12 +3,12 @@
  * `facadeFeatureViz`), les souches des foyers à conduit (`PropData.conduit`) et les décors d'identité de bâtiment
  * (`buildingFeatures`) sortent du volume du monde (`posesDesDecors`)
  * avec leur décor, leur ancre, leur cap, leur pied et la nappe de toit qui les porte (`ornementsDuBati`) ; un décor
- * porté par une nappe a ses faces dans cette nappe (`toitsDuMonde`), qui se lève avec lui (`toitsLeves`,
- * `toutesLesNappes`). Fixture : la rue du test (`laRue`).
+ * porté par une nappe a ses faces dans cette nappe (`toitsDuMonde`), qui se lève avec lui (`toitsLeves`). Fixture : la rue du test (`laRue`).
  */
 import { describe, expect, it } from 'vitest';
 import { heightAt, wallEnds, type FacadeFeature, type Scene } from '../scene';
-import { posesDesDecors, toitsDuMonde, toitsLeves, toutesLesNappes, volumeDuMonde, type PoseDeDecor } from './volume';
+import { posesDesDecors, toitsDuMonde, volumeDuMonde, type PoseDeDecor } from './volume';
+import { toitsLeves } from './volume.testkit';
 import { fieldHeightAt, formeDeLaNappe, resolveNappes } from './toits';
 import { gableEnds } from './pignons';
 import { nappeDeCorps } from './pansDuToit';
@@ -187,7 +187,6 @@ describe('un décor porté par un toit part avec sa nappe', () => {
   });
 
   it('la nappe porteuse se lève au plateau et sous le groupe qu’elle couvre', () => {
-    expect(toutesLesNappes(scene)).toContain(NAPPE_DE_LA_CHAPELLE);
     expect(toitsLeves(scene, [{ x: 3, y: 2, z: 0 }])).toEqual([NAPPE_DE_LA_CHAPELLE]);
   });
 });

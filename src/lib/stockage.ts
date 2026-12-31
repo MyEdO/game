@@ -105,13 +105,3 @@ export function lesChaines(v: unknown): string[] {
   return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
 }
 
-/** Une base asynchrone de documents : valeurs `V`, clés `K` (#3041). Chaque hôte en rend
- *  l'implémentation, un magasin par base. */
-export interface Base<V, K> {
-  /** La valeur de `cle` ; `null` si absente. */
-  lire(cle: K): Promise<V | null>;
-  lireTout(): Promise<V[]>;
-  /** Pose `valeur`, sous `cle` pour une base à clés externes. */
-  ecrire(valeur: V, cle?: K): Promise<void>;
-  supprimer(cle: K): Promise<void>;
-}

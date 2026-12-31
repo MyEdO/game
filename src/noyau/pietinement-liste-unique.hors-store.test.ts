@@ -13,8 +13,9 @@ import { aiCreatureFreeAttacks } from './combat/vueIA';
 import { availableAttacks } from './effetsDeManoeuvre';
 import { ACTION_GATES } from './gestesOfferts';
 import { createHero } from '../engine/character';
-import { findManeuverById } from '../data';
-import { testScene } from '../scenes/test-fixture';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant } from '../engine/types';
 import type { SizeCategory } from '../engine/size';
 import type { TraitList } from '../engine/statEntry';
@@ -25,7 +26,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const g = () => banc.getState();
-const PIETINEMENT = findManeuverById('pietinement')!;
+const PIETINEMENT = entreeDe('maneuvers', 'pietinement', catalogueDuProcessus())!;
 
 /** Héros au contact d'un ennemi ; le tour est donné à `tourDe`. */
 function engage(tourDe: 'heros' | 'creature', o: { tailleE: SizeCategory; tailleH: SizeCategory; traitsE?: TraitList; traitsH?: TraitList; movementUsed?: number; advantageE?: number }): { H: Combatant; E: Combatant } {

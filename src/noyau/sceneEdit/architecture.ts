@@ -37,21 +37,11 @@ export function poseToitureDuCorps(scene: Scene, bodyId: string, champ: keyof Ro
   return rederiveRoofMasses(updateArchitectureBody(scene, bodyId, (body) => poseToitureDeCorps(body, champ, valeur)), cat);
 }
 
-type ExclusionDeToiture = NonNullable<ArchitectureBody['roofExclusions']>[number];
-
 /** Ajoute au corps une exclusion de toiture sur `rect` (plafonné à la carte), à l'étage `z`, et re-dérive ses masses. */
 export function addRoofExclusion(scene: Scene, bodyId: string, z: number, rect: RectDeCases, cat: Catalogue = catalogueDuProcessus()): Scene {
   return rederiveRoofMasses(updateArchitectureBody(scene, bodyId, (body) => ({
     ...body,
     roofExclusions: [...(body.roofExclusions ?? []), { z, rect: boundedRect(scene, rect) }],
-  })), cat);
-}
-
-/** Patche l'exclusion de toiture `i` du corps (rectangle plafonné à la carte) et re-dérive ses masses. */
-export function patchRoofExclusion(scene: Scene, bodyId: string, i: number, patch: Partial<ExclusionDeToiture>, cat: Catalogue = catalogueDuProcessus()): Scene {
-  return rederiveRoofMasses(updateArchitectureBody(scene, bodyId, (body) => ({
-    ...body,
-    roofExclusions: (body.roofExclusions ?? []).map((ex, j) => (j === i ? { ...ex, ...patch, ...(patch.rect ? { rect: boundedRect(scene, patch.rect) } : {}) } : ex)),
   })), cat);
 }
 
@@ -70,17 +60,6 @@ export function patchArchitectureStorey(scene: Scene, bodyId: string, storeyId: 
   return updateArchitectureBody(scene, bodyId, (body) => ({
     ...body,
     storeys: body.storeys.map((storey) => (storey.id === storeyId ? { ...storey, ...patch } : storey)),
-  }));
-}
-
-/** Patche le volume `partId` ; son emprise est plafonnée à la carte (`boundedRect`, comme à sa création). */
-export function patchArchitecturePart(scene: Scene, bodyId: string, storeyId: string, partId: string, patch: Partial<ArchitecturePart>): Scene {
-  return updateArchitectureBody(scene, bodyId, (body) => ({
-    ...body,
-    storeys: body.storeys.map((storey) => (storey.id !== storeyId ? storey : {
-      ...storey,
-      parts: storey.parts.map((part) => (part.id !== partId ? part : { ...part, ...patch, ...(patch.foot ? { foot: boundedRect(scene, patch.foot) } : {}) })),
-    })),
   }));
 }
 

@@ -3,6 +3,8 @@
  * un Standing entier de 0 sans borne haute. Un libellé, un Échelon hors vocabulaire ou un Standing négatif ou
  * fractionnaire saisis au Compendium sont refusés comme toute donnée invalide. LDB 08 l.9, l.101
  */
+import { entreeDe } from '../../catalogue/catalogue';
+import { specLabel } from '../../catalogue/libelles';
 import { describe, expect, it } from 'vitest';
 import { validateDataset } from '../../validate';
 import careerLevelsJson from '../../../careerLevels.json';
@@ -12,7 +14,7 @@ import { parserSousCatalogue } from '../../catalogue/references';
 import { ficheDeHerosSchema } from '../../grammaire/ficheDeHeros';
 import { CHAR_KEYS } from '../../../../engine/types';
 import { catalogueDuProcessus } from '../../../catalogueDuProcessus';
-import { findBookById, findCareerById, refLabel, specLabel } from '../../../index';
+import { refLabel } from '../../../index';
 import { rangDeLEmplacement } from '../../grammaire/avancement';
 import { versDisque } from '../../grammaire/prose';
 import type { RefASpecialisation } from '../../grammaire/ref';
@@ -246,7 +248,7 @@ const cleDeLibelle = (s: string): string =>
 function nomme(imprimee: string, r: RefASpecialisation): boolean {
   const [, base, parenthese] = /^(.*?)\s*(?:\((.*)\))?$/.exec(imprimee.replace(/\*/g, '').trim())!;
   if (cleDeLibelle(base) !== cleDeLibelle(String(refLabel('skills', { id: r.id })))) return false;
-  if (r.spec !== undefined) return parenthese !== undefined && cleDeLibelle(parenthese) === cleDeLibelle(String(specLabel('skills', r.id, r.spec)));
+  if (r.spec !== undefined) return parenthese !== undefined && cleDeLibelle(parenthese) === cleDeLibelle(String(specLabel('skills', r.id, r.spec, catalogueDuProcessus())));
   return r.choix !== undefined || parenthese === undefined;
 }
 
@@ -262,7 +264,7 @@ describe('careerLevels — le `gain` de chaque Niveau 1 est la Compétence que l
       const texte = chapitres.find((c) => c.fichier === fichier)?.texte;
       if (texte === undefined) return [`${n.id} : aucun chapitre ${cite.chapter}`];
       const source = competencesDuSource(texte.split('\n'), cite.line);
-      const remplacee = findCareerById(n.carriere.id)?.aLaPlaceDe?.id;
+      const remplacee = entreeDe('careers', n.carriere.id, catalogueDuProcessus())?.aLaPlaceDe?.id;
       if (source === null && remplacee) return JSON.stringify(n.gain) === JSON.stringify(niveaux.find((x) => x.carriere.id === remplacee)?.gain) ? [] : [`${n.id} : gain ${JSON.stringify(n.gain)}, autre que celui de « ${remplacee} »`];
       if (source === null) return [`${n.id} : aucune ligne des Compétences après la l.${cite.line} du chapitre ${cite.chapter}`];
       const marquees = source.flatMap((e, k) => (e.startsWith('*') ? [k] : []));
@@ -270,7 +272,7 @@ describe('careerLevels — le `gain` de chaque Niveau 1 est la Compétence que l
       if (source.length !== n.skills.length || marquees.length > 1) return [dit];
       if (!n.gain) return marquees.length === 0 ? [] : [dit];
       if (marquees.length === 0) return [dit];
-      const vo = findBookById(n.source.book)?.langue === 'VO';
+      const vo = entreeDe('books', n.source.book, catalogueDuProcessus())?.langue === 'VO';
       const juste = vo ? rangDeLEmplacement(n.skills, n.gain) === marquees[0] : nomme(source[marquees[0]], n.gain);
       return juste ? [] : [dit];
     }), { cites: cites.filter((c): c is Cite => c.cite !== null) });

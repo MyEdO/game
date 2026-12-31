@@ -25,7 +25,7 @@ import { bus, EVT } from '../bus';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { lesDesA } from '../battleRng.testkit';
 import { reluDans } from '../combatDeTest.testkit';
-import { cliquerSurLeCombattant } from '../combatOrParty';
+import { cliquerSurLeCombattant } from '../combatOrParty.testkit';
 import { avanceEtapeCascade, draineCascade } from '../cascade.testkit';
 import { humanizeRefus } from '../codex/refus';
 import type { BattleState } from '../etatDeBataille';

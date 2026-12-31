@@ -23,7 +23,7 @@ import { reparationMaritime } from '../engine/seaNavigation';
 import { attendreLEvenementDePort, tirerLEvenementDePort, vivreLEscale } from './evenementDePort.testkit';
 import { WORLD_STEP_OWNER } from './pendings/cascade';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { avanceEtapeCascade, draineCascade, draineEtapes, poseLeMaximum, poseSurDeNonTombe, tomberLesDes, type PoseDe } from './cascade.testkit';
 import { faitsDuJournal } from './combatLog.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';

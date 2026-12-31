@@ -20,7 +20,6 @@ export const combat = {
   // LDB 18 l.53, l.55 ; AA 45 l.11 ; LDB 17 l.68 — lues par `phraseDeTouche` et `CritLocationPicker`.
   'touche.nouvelleLocalisation': 'nouvelle Localisation : {lieu}',
   'touche.nouvelleLocalisationATirer': 'nouvelle Localisation à tirer',
-  'touche.nouvelleLocalisationAuChoix': 'au choix (Je ne faillirai pas !)',
   // La ligne de touche (`phraseDeTouche`, `hote/recitDuCoup.ts`), les noms par `nomDe` (#4017). LDB 18 l.53 ; MDG 68 l.41 ; AA 77 l.7 ; ADE II 29 l.183.
   'touche.teteSurSoi': '{attaquant} se touche',
   'touche.tete': '{attaquant} touche {cible}',
@@ -51,15 +50,10 @@ export const combat = {
   // Attente d'une Défense qui va s'interposer (#1004, libellé validé 2026-07-31) — la modale d'attaque
   // tait sa résolution `defense:'none'` tant que le défenseur surfacé n'a pas joué.
   'defense.awaiting': 'En attente de la Défense de {cible}.',
-  // Action de la modale d'attaque quand la Défense s'interpose : elle passe la main, n'applique rien (#1765).
-  'defense.passerLaMain': 'Passer à la Défense',
   'defense.secondaire': '{arme} (autre main)',
   // Les choix de la Défense (`fenetreDeDefense`) et la raison qui ferme chacun. AA 86 l.79 ; LDB 10 l.1033 ; LDB 13 l.123.
   'defense.porteBouclier': 'Porte-bouclier ({cout})',
   'elan.reglage.depense.momentum': 'Élan dépensé',
-  // Fenêtre d'attaque — libellés lus par `fenetreDAttaque` (`noyau/fenetreDAttaque.ts`), le web et tout hôte.
-  // Dégâts d'arme avant le DR du jet : en-tête de la fenêtre web et réticule du stage (`gameIso/stage/AimOverlay.tsx`).
-  'attaque.degats': 'Dégâts +{dmg}',
   'attaque.auHasard': 'Au hasard',
   'attaque.toucheAuHasard': 'Le tir touche au hasard : {victimes}.',
   'attaque.tas.armee': 'Dans le tas — armée',
@@ -142,9 +136,7 @@ export const combat = {
   'cs.encouragerTest': 'Encourager',
   'cs.fuiteCreneau': 'Frapper le fuyard',
   'cs.secondeArme': 'Frapper de l’autre main',
-  'cs.cursorInvalidTile': 'Case non valide pour cette action.',
   'fall.jumpSafe': '{name} saute dans le vide et amortit sa chute : aucun Dégât.',
-  'declaration.attente': 'en attente de la déclaration de {name}',
   'fall.modale.denivele': 'Dénivelé de {metres}\u00a0m',
   'fall.modale.deniveleSuspendu': 'Dénivelé de {metres}\u00a0m · {suspendu}\u00a0m en se suspendant d’abord',
   'fall.option.sauter': 'Sauter (chute pleine, {metres}\u00a0m)',
@@ -176,7 +168,6 @@ export const combat = {
   'cf.debutDEmpoignade': '{name} empoigne {foe} : ils sont Empoignés et {foe} gagne l’État Empêtré.',
   'cf.riposte': '{name} contre-attaque en défendant.',
   'cf.reactionDeBouclierDegats': '{name} riposte du bouclier comme si c’était son Action.',
-  'cs.ventsPercus': 'perçoit les Vents Tourbillonnants',
   'cf.touchePerdue': 'Tir dans le tas : {name} est touché au hasard{rescued}.',
   'cf.coupRenvoye': 'Le coup est renvoyé sur {name}.',
   'cf.coupRenvoyePerdu': 'Le coup est détourné et ne touche personne.',
@@ -186,7 +177,6 @@ export const combat = {
   // Les flottants des Blessures, du soin, d'un coup et d'une incantation (`noyau/effetsDeLAppel.ts`), l'État cumulé d'un flottant ou d'une marque (`noyau/marquesDesEtats.ts`, `hote/journal.ts`).
   'fx.blessures': '-{n}',
   'fx.soin': '+{n}',
-  'fx.gesteSansRendu': 'Geste sans rendu',
   'fx.encaisse': 'Encaissé',
   'fx.horsDeCombat': '✦ hors de combat',
   'fx.pareOuEsquive': 'Paré / Esquivé',
@@ -221,7 +211,6 @@ export const combat = {
   'cf.libelleDuPiegeALame': 'Piège-lame',
   // En-tête de la ligne du Tableau des Oups ! — `{effet}` est le libellé de la ligne tirée (`oups.json`).
   'cf.titreDeFinDeRound': 'Fin du Round {n}',
-  'cf.cedeALaPsychologie': '{name} cède à la Psychologie.',
   // Cible d'individu sans nom connu (`libelleDeCible`, `engine/psych/ciblage.ts`).
   'cible.personneDeLaScene': 'une personne de la scène',
   'cible.groupeAdverse': 'le Groupe adverse',
@@ -386,7 +375,6 @@ export const combat = {
   'ws.siege': '×{mult} contre une structure',
   'ws.conditionnels': 'Dégâts conditionnels — voir Effets',
   'deroute.test': 'Déroute',
-  'cs.oocInCombat': 'En combat, les sorts se lancent depuis la console.',
   'cf.talentBeni': 'Béni',
   'cf.talentInvocation': 'Invocation',
   // ── #1318 V8c₅ — MUNITION attendue par une arme à distance (`engine/items/`, `ammo.*`, hint
@@ -417,9 +405,6 @@ export const combat = {
   'elan.coutEnToutesLettres.avantage': '{cout} Avantage',
   'elan.gain.avantage': '+{n} Avantage',
   'elan.gain.momentum': 'l’Élan',
-  // ── PASTILLES D'ENTITÉ (spec HUD zone 4) : ce qu'une chose du champ offre, dit au joueur.
-  'pastille.nGestes': '{n} gestes',
-  'pastille.intitule': 'Que faire ?',
   // ── COÛTS D'ACTE du registre (`cost` de `actions.json`) : ce que le geste prend dans l'économie du
   // tour, dit à l'endroit du geste (pastille d'entité, spec HUD zone 4).
   'acost.action': 'Action',

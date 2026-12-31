@@ -699,7 +699,7 @@ describe('murs de couche — la table `COUCHES`, mesurée sur la config RÉSOLUE
       'murs/zone', 'murs/zone', 'murs/zone',
       REGLE, REGLE, REGLE, REGLE,
       'passe',
-      REGLE, INSTR, INSTR, REGLE, INSTR, REGLE,
+      REGLE, INSTR, INSTR, REGLE, INSTR, INSTR,
       COUCHES.roguelite.ouvertures?.engine === undefined ? REGLE : 'passe', REGLE, REGLE,
       INSTR, INSTR, INSTR, INSTR, INSTR, INSTR,
       REGLE, 'passe',

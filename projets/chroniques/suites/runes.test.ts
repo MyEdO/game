@@ -1,9 +1,9 @@
 /** Les runes naines aux karaks de Chroniques (MyEdO/game#7464) : un maître qui enseigne sans salaire, l'Enclume du Destin à la
  *  scène du lieu, la forge qui n'y doit rien, et le chef de la garnison seul armé de runes. DPG 26 l.41-43 ; DPG 32 l.77 ; DPG 33 l.7, l.37 ; LSS 23 l.17-29 */
+import { campagneDuJeu } from '../../../src/noyau/campagneLivree.testkit';
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
-import { campagneDuJeu } from '../../../src/noyau/campagneLivree';
 import { draineCascade } from '../../../src/noyau/cascade.testkit';
 import { avecLaPosition } from '../../../src/noyau/compagnies';
 import { outiller, pratiquer, tirerSansEffet, activiteOuverte, issueDActivite, idDeLActivite } from '../../../src/noyau/interlude.testkit';

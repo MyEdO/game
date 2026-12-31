@@ -26,7 +26,8 @@ import { startCascade } from './cascade';
 import { draineCascade, TESTE_DE_TEST } from './cascade.testkit';
 import { setCadence } from '../engine/cadence';
 import { fixtureText } from '../i18n/fixtureText';
-import { voyageStakeRef } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { KINDS_SOUS_ORDRES, type VoyageCadence } from './voyageCadence';
 import type { Combatant } from '../engine/types';
 import { ECHEC_SANS_JET } from '../engine/tests';
@@ -134,7 +135,7 @@ describe('#1479 — MATRICE des Tests de mer : ordres × siège, pour CHAQUE kin
     }
     const deMonde = monoStep({
       id: 'x', kind: cleDeFixture('x'), monde: 'L’équipage', label: fixtureText('Désertion'), difficulty: 'intermediaire',
-      ligne: { test: TESTE_DE_TEST, valeur: 40 }, stake: voyageStakeRef('mer-salissures'),
+      ligne: { test: TESTE_DE_TEST, valeur: 40 }, stake: stakeRef('voyage', 'mer-salissures', undefined, catalogueDuProcessus()),
     })!;
     expect(surfaceDesEtapes(get, [deMonde]), 'le dé du MONDE, lui, revient au siège qui le tient').toBe('V');
   });
@@ -143,7 +144,7 @@ describe('#1479 — MATRICE des Tests de mer : ordres × siège, pour CHAQUE kin
     traversee('jourParJour');
     setCadence('rapide');
     const h = get().party[0];
-    const jet = monoStep({ id: 'mer-scorbut', kind: 'mer-scorbut', label: fixtureText('Scorbut'), actor: h, difficulty: 'intermediaire', ligne: { valeur: 40 }, teste: TESTE_DE_TEST, stake: voyageStakeRef('mer-scorbut') })!;
+    const jet = monoStep({ id: 'mer-scorbut', kind: 'mer-scorbut', label: fixtureText('Scorbut'), actor: h, difficulty: 'intermediaire', ligne: { valeur: 40 }, teste: TESTE_DE_TEST, stake: stakeRef('voyage', 'mer-scorbut', undefined, catalogueDuProcessus()) })!;
     expect(surfaceDeLEtape(get, jet), 'un dé isolé se résout inline en cadence déférée').toBe('I');
     expect(surfaceDesEtapes(get, [bandeDe('mer-scorbut', get().party)]), 'la bande garde son bilan — `combatAuto` la déroule').toBe('M');
   });
@@ -154,7 +155,7 @@ beforeEach(() => { avecLesTables({ appliers: { ...tablesDuJeu().appliers, 'sonde
 describe('#1479 — le mono qu’AUCUN humain ne tient ne bloque plus la cascade', () => {
   const jet = (actor: Combatant, id: string): BuiltCascadeStep => monoStep({
     id, kind: cleDeFixture('sonde-1479'), actor, label: fixtureText(id), difficulty: 'intermediaire', ligne,
-    stake: voyageStakeRef('mer-epuisement', { condition: 'Exténué' }),
+    stake: stakeRef('voyage', 'mer-epuisement', { values: { condition: 'Exténué' } }, catalogueDuProcessus()),
   })!;
 
   it('héros conduit par l’IA : le socle TIRE son étape et la séquence la FRANCHIT (jamais une validation fermée pour toujours)', () => {
@@ -196,7 +197,7 @@ describe('mono non tentable = cas N=0 de la bande (LDB 09 l.30 ; #2588 Q1)', () 
     const refus = refusNePeutTenter(h, { skill: { id: 'resistance' } });
     const step = monoStep({
       id: 'muet', kind: cleDeFixture('sonde-1479'), actor: h, label: fixtureText('muet'), difficulty: 'intermediaire', ligne: { ...ligne, refus },
-      stake: voyageStakeRef('mer-epuisement', { condition: 'Exténué' }),
+      stake: stakeRef('voyage', 'mer-epuisement', { values: { condition: 'Exténué' } }, catalogueDuProcessus()),
     })!;
     expect(step.result).toEqual(ECHEC_SANS_JET);
     expect(step.refus).toBe(refus);

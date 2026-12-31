@@ -9,7 +9,8 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { initialNet } from './etat';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
-import { profilsStandard } from '../data';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+import { profilsStandardDe } from '../data/schemas/catalogue/porteurs';
 import { pretire } from '../data/pregens';
 import { PRETIRE_DE_TEST, poserLesPretires } from './creation/pretireDeTest.testkit';
 import { ensureBourse, setBourseBrass } from '../engine/bourse';
@@ -94,7 +95,7 @@ describe('Rassemblement — `refusDeRassemblement` (ADE II 29 l.13 : « tous les
 
 describe('table de taverne — `refusDeJouer` (NADJ 55 l.7)', () => {
   const alZahr = (extra: Partial<ReglageDePartie> = {}): ReglageDePartie => ({
-    gameId: 'al-zahr', opponent: { nature: 'profil', id: profilsStandard()[0] }, ...extra,
+    gameId: 'al-zahr', opponent: { nature: 'profil', id: profilsStandardDe(collectionDuCatalogue('species', catalogueDuProcessus()))[0] }, ...extra,
   });
 
   it('challenger à 11 sous de cuivre, mise de 11 sous : la partie s’ouvre, mise entière', () => {

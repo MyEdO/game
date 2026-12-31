@@ -9,7 +9,7 @@ import { runPureFlowLines } from './flowEval';
 import { ouvrirLIncantation } from './incantation'; // effet de bord : installe l'applier `testDeclenche` + le routeur + le hook onGainCondition
 import { seedBattleRng } from '../battleRng';
 
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Combatant } from '../../engine/types';
 import type { BattleState } from '../etatDeBataille';

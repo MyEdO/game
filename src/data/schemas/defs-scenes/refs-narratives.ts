@@ -249,12 +249,6 @@ const vise = (s: SiteDeRef, c: CibleNarrative): boolean =>
     ? !estSousReference(s.cle) && s.id === c.id
     : estSousReference(s.cle) && s.parentId === c.id && s.id === c.sous);
 
-/** Un renommage à propager : ce que désignait l'ancien id, et le nouvel id. */
-export interface Renommage {
-  readonly cible: CibleNarrative;
-  readonly nouveau: string;
-}
-
 /** Un site LOCAL d'une entrée : une référence que la portée ouverte sur son registre admet (`sitesDeLaPortee`), sa valeur
  *  ou sa clé de record (`parCle`, dernier segment de `chemin`), au chemin de donnée `chemin` depuis la racine du projet. */
 export type SiteLocal = ReturnType<typeof sitesDeLaPortee>[number];

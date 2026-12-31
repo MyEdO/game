@@ -1,3 +1,4 @@
+import { recastSousCatalogue as recastHistoriqueSousCatalogue } from './schemas/catalogue/valeursNeuves';
 import { describe, it, expect } from 'vitest';
 import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DES_FLUX } from './schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_DE_SCENE, terrainDeTest } from '../noyau/monde/sceneCatalogue.testkit';
@@ -5,7 +6,7 @@ import { parserSousCatalogue } from './schemas/catalogue/references';
 import { CONDITIONS_RESERVEES } from './schemas/grammaire/mecanique/regimes';
 import { conditionSchema, type Condition } from './schemas/grammaire/mecanique/conditions';
 import { customStatblockSchema } from './schemas/defs-scenes/communs';
-import { blocNeuf, noeudTestNeuf, recastSousCatalogue as recastHistoriqueSousCatalogue } from './valeursNeuves';
+import { noeudTestNeuf } from './valeursNeuves';
 import { CONDITION_TOUJOURS, emptyStatblock, recastSousCatalogue } from './schemas/catalogue/valeursNeuves';
 import { CLASSE_DE_L_ATELIER, CROISSANCE_DE_L_ATELIER, OBJET_DE_L_ATELIER, refusHorsSentinelle } from './schemas/catalogue/valeursNeuves.testkit';
 import { sceneFlowSchema } from './schemas/defs-scenes/effets';
@@ -97,8 +98,7 @@ describe('valeurs neuves de l’atelier en donnée (#3059)', () => {
     expect(emptyStatblock(undefined, VIDE).label).toBe('');
     expect(emptyStatblock('Gaspard', VIDE).label).toBe('Gaspard');
   });
-  it('noeudTestNeuf et blocNeuf : chaque bloc neuf d’un Flow authoré est conforme à `sceneFlowSchema`', () => {
+  it('noeudTestNeuf : conforme à `sceneFlowSchema`', () => {
     expect(refusHorsSentinelle(sceneFlowSchema, noeudTestNeuf(), CAT)).toEqual([]);
-    for (const k of ['si', 'test', 'choix'] as const) expect(refusHorsSentinelle(sceneFlowSchema, blocNeuf(k), CAT), k).toEqual([]);
   });
 });

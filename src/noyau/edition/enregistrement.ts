@@ -15,7 +15,7 @@ function aLaPorte<T>(geste: GesteDePorte, passer: () => T): { ok: true; valeur: 
     return { ok: true, valeur: passer() };
   } catch (err) {
     if (!(err instanceof ProjetRefuse)) throw err;
-    return { ok: false, refus: refusDeLaPorteDuProjet(err, geste).message };
+    return { ok: false, refus: refusDeLaPorteDuProjet(err, geste) };
   }
 }
 
@@ -25,8 +25,8 @@ export const projetDuDepot = (lu: unknown, cat: Catalogue = catalogueDuProcessus
 
 /** Le document du projet édité de la session `s` (`documentDeProjet`). */
 function documentEdite(s: SessionDEdition): ProjectDoc {
-  const { scenes, worldMap, activeAxes, narratif, ...identite } = projetEdite(s);
-  return documentDeProjet(identite, scenes, { worldMap, activeAxes, narratif });
+  const { scenes, worldMap, narratif, ...identite } = projetEdite(s);
+  return documentDeProjet(identite, scenes, { worldMap, narratif });
 }
 
 /** Le texte que l'enregistrement de la session `s` écrit au dépôt : son projet édité, passé par la porte, en forme

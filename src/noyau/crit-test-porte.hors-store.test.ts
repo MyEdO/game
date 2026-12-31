@@ -14,8 +14,8 @@ import { stacks } from '../engine/pionsDEtat';
 import { poserLEtat } from '../engine/poseDesEtats';
 import { projeterLesEtats } from '../engine/conditions';
 import { seedBattleRng } from './battleRng';
-import { resolveStake } from '../data';
-import { testScene } from '../scenes/test-fixture';
+import { resolveStake } from '../data/schemas/catalogue/enjeuDeCascade';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, HitLocation, Trauma, Weapon } from '../engine/types';
 import type { CascadeStep } from './pendings/cascade';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, refusDeSauvegarde, snapshotSave } from './persistance/save';
@@ -93,7 +93,7 @@ describe('#1657 B3-1 — le Test d’une Blessure critique naît comme une ÉTAP
     expect(st!.result, 'l’étape est OUVERTE : aucun dé n’est encore tombé').toBeFalsy();
 
     // L'enjeu descend à la RANGÉE tirée (fiche « Nez cassé »), jamais au chapitre des Critiques.
-    const enjeu = resolveStake(st!.stake!);
+    const enjeu = resolveStake(st!.stake!, catalogueDuProcessus());
     expect(enjeu.rule).toEqual({ category: 'criticalsTete', id: 'nez-casse' });
 
     // L'effet IMMÉDIAT de la rangée, lui, est déjà appliqué (LDB 18 l.72 : « Gagnez 2 États Hémorragique »).
@@ -188,7 +188,7 @@ describe('#1657 B3-1 — le Test d’une Blessure critique naît comme une ÉTAP
     expect(st, 'le déclencheur de séquelle n’a poussé aucune fenêtre').toBeTruthy();
     expect(st!.actorId).toBe('h');
     expect(st!.difficulty).toBe('accessible'); // LDB 18 l.74 : « Test de Résistance Accessible (+20) »
-    expect(resolveStake(st!.stake!).rule).toEqual({ category: 'criticalsTete', id: 'commotion-cerebrale' });
+    expect(resolveStake(st!.stake!, catalogueDuProcessus()).rule).toEqual({ category: 'criticalsTete', id: 'commotion-cerebrale' });
   });
 });
 
@@ -202,7 +202,7 @@ function attendreLeTestDe(entryId: string): CascadeStep {
   for (let i = 0; i < 10; i++) {
     const etape = etapeCourante();
     if (!etape) break;
-    if (etape.kind === 'testDeclenche' && etape.stake && resolveStake(etape.stake).rule?.id === entryId) return etape;
+    if (etape.kind === 'testDeclenche' && etape.stake && resolveStake(etape.stake, catalogueDuProcessus()).rule?.id === entryId) return etape;
     avanceEtapeCascade(banc.getState);
   }
   throw new Error(`Aucun Test de la rangée « ${entryId} » dans la cascade.`);
@@ -317,13 +317,13 @@ describe('#1675 — le Flow de la rangée passe par la porte et reprend en ordre
     openCombatEndCascade(banc.getState, banc.setState, { groupe: 'victoire', ennemis: 'defaite' });
     const gate = attendreLeTestDe('coupure-a-l-orteil');
     expect(gate).toMatchObject({ actorId: 'h', rollLabel: 'Résistance', difficulty: 'intermediaire' });
-    expect(resolveStake(gate.stake!).rule).toEqual({ category: 'criticalsJambe', id: 'coupure-a-l-orteil' });
+    expect(resolveStake(gate.stake!, catalogueDuProcessus()).rule).toEqual({ category: 'criticalsJambe', id: 'coupure-a-l-orteil' });
     expect(porteur().traumas?.some((t) => t.pendingAmputation)).toBe(false);
     expect(banc.getState().pendingCascade!.combatEndBoundary?.groupe).toBe('victoire');
 
     avanceEtapeCascade(banc.getState, () => 7);
     expect(draineEtapes(banc.getState).filter((s) => s.kind === 'testDeclenche' && s.stake
-      && resolveStake(s.stake).rule?.id === 'coupure-a-l-orteil')).toEqual([]);
+      && resolveStake(s.stake, catalogueDuProcessus()).rule?.id === 'coupure-a-l-orteil')).toEqual([]);
     expect(orteilsPerdus()).toEqual([]);
     expect(plaies()).toEqual([]);
     expect(stacks(porteur(), 'a-terre')).toBe(0);

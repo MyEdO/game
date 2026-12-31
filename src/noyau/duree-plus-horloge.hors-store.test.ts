@@ -20,7 +20,7 @@ import type { Scene } from './monde/scene';
 import { lesDesA } from './battleRng.testkit';
 import { franchirLeTour } from './combat/passageDuTour';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { modalOwnerOf } from './modalArbiter';
 import { seatOwns } from './sieges';
 import { initialNet } from './etat';

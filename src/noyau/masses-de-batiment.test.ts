@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { buildScene } from './mapSpec';
 import { tileAt, type BuildingMass } from './monde/scene';
-import { buildVitrineScene, vitrineSpec } from '../scenes/vitrine-batiments';
+import { buildVitrineScene, vitrineSpec } from '../scenes/vitrine-batiments.testkit';
 import { perimeterEdges } from './sceneEdit.testkit';
 import { PENTE_TOIT_DEG } from '../data/schemas/grammaire/bati';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';

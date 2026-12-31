@@ -19,7 +19,7 @@ import {
   withSortChoisi,
   choixDeSortsDuBrouillon,
 } from './brouillon';
-import { withTrappingChoice, withEtatCivil, withSexeSuivant, nomATirer, physiqueATirer, validateStep } from './choixDuBrouillon';
+import { withTrappingChoice, withEtatCivil, nomATirer, physiqueATirer, validateStep } from './choixDuBrouillon';
 import { adresseDeCreation } from '../../engine/adresseDeCreation';
 import { makeRNG } from '../../engine/dice';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -141,12 +141,6 @@ describe('état civil', () => {
     const d = withEtatCivil(pret(), { label: 'Gunther', age: 30, motivation: 'vengeance' });
     expect(d).toMatchObject({ label: 'Gunther', age: 30, motivation: 'vengeance' });
     expect(withEtatCivil(d, { age: undefined }).age).toBeUndefined();
-  });
-
-  it('le sexe passe de Masculin à Féminin, puis revient', () => {
-    const f = withSexeSuivant(pret());
-    expect(f.apparence.sex).toBe('F');
-    expect(withSexeSuivant(f).apparence.sex).toBe('M');
   });
 
   it('le physique tiré (graine 7, Reiklander) ; sans espèce, inchangé', () => {

@@ -24,7 +24,7 @@ import { aidantsEligibles } from '../engine/skills';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { garanti } from '../lib/garanti';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { payerLePrix, refusDuPrix, resoudreLePrix } from './bourseFlow';
 import { verserEnBourse } from './bourse.testkit';

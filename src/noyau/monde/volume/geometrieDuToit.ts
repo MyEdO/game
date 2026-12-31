@@ -1,7 +1,7 @@
 /** La géométrie rendue d'un toit : pans, fermetures, apparence dominante. */
 import { dansLeContourOuSonBord } from '../../../geometry/contour';
 import { type Scene, type SceneDesToits, type WallSeg, type WallSide } from '../scene';
-import { memoByRef } from '../sceneMemo';
+import { memoByRef, memoByRefDeps } from '../sceneMemo';
 import { aretesA } from '../wallIndex';
 import { effectiveArchitecture } from '../../sceneEdit/toitures';
 import { massFootprintCells } from '../buildings';
@@ -9,8 +9,6 @@ import { empriseResolue } from './emprises';
 import { apparenceDArete, edgeKey, facadeEdges, facadeWallFeatureAppearance } from '../facades';
 import { cutawayForSection, type ClearedSpace } from './architectureVisibility';
 import type { Face, RoofEl } from './types';
-import { viewedBuilder, type Viewed, type ViewRule } from './viewTruth';
-import { memoParIdentite } from '../../../lib/memoParIdentite';
 import { parUnitesDeCode } from '../../../lib/ordre.mjs';
 import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
@@ -98,8 +96,11 @@ function panCells(face: Face, all: { x: number; y: number }[]): { x: number; y: 
   return [[...all].sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy))[0]];
 }
 
-function roofGeometry(scene: SceneDesToits, cat: Catalogue): Viewed<RoofEl, ClearedSpace>[] {
-  const out: Viewed<RoofEl, ClearedSpace>[] = [];
+/** Une nappe baissée, et l'espace dégagé qui la lève. */
+interface ToitLevable { readonly baisse: RoofEl; readonly levePar: (cleared: ClearedSpace) => boolean }
+
+function roofGeometry(scene: SceneDesToits, cat: Catalogue): ToitLevable[] {
+  const out: ToitLevable[] = [];
   const bodies = effectiveArchitecture(scene, cat);
   const nappes = resolveNappes(scene, cat);
   for (const body of bodies) {
@@ -114,7 +115,7 @@ function roofGeometry(scene: SceneDesToits, cat: Catalogue): Viewed<RoofEl, Clea
       // Le dégagement se décide au CONTEXTE (espace dégagé, résolu une fois par appel) et non par
       // case de brouillard : une nappe ne porte pas de voile, elle est peinte ou elle ne l'est pas.
       const space = { roomZoneIds, cells: massSpaceCells(mass, cells) };
-      const rule: ViewRule<ClearedSpace> = { kind: 'contexte', truth: (cleared) => cutawayForSection(space, cleared) === 'hidden' };
+      const levePar = (cleared: ClearedSpace) => cutawayForSection(space, cleared) === 'hidden';
       const sectionCells = [...cells].map((key) => {
         const [x, y] = key.split(',').map(Number);
         return { x, y };
@@ -124,7 +125,7 @@ function roofGeometry(scene: SceneDesToits, cat: Catalogue): Viewed<RoofEl, Clea
         const minX = Math.min(...panCellsList.map((cell) => cell.x));
         const minY = Math.min(...panCellsList.map((cell) => cell.y));
         out.push({
-          off: {
+          baisse: {
             kind: 'roof',
             key: `roof:${body.id}:${mass.id}:${pan.id}`,
             bodyId: body.id,
@@ -139,17 +140,14 @@ function roofGeometry(scene: SceneDesToits, cat: Catalogue): Viewed<RoofEl, Clea
             cells: panCellsList,
             material: mass.material.id,
             faces: pan.faces,
-            states: {
-              visible: true,
-              roofOccupied: false,
-            },
+            roofOccupied: false,
           },
-          rule,
+          levePar,
         });
       }
 
       // ── FERMETURES DE COMBLE (pignons) — pièces de la NAPPE, pas des cloisons de la scène : elles
-      //    portent la MÊME `rule` que ses pans, donc le MÊME sort au dégagement — un pignon ne survit
+      //    portent la MÊME loi `levePar` que ses pans, donc le MÊME sort au dégagement — un pignon ne survit
       //    jamais seul à la levée de son toit. Leur MATIÈRE est celle du mur qu'elles prolongent —
       //    d'où une face `domain:'structure'`, peinte avec l'appareillage et le colombage de
       //    ce mur. Le traitement d'extrémité reste celui de LA MASSE (`shape`) — le champ
@@ -161,7 +159,7 @@ function roofGeometry(scene: SceneDesToits, cat: Catalogue): Viewed<RoofEl, Clea
         const minX = Math.min(...end.inside.map((cell) => cell.x));
         const minY = Math.min(...end.inside.map((cell) => cell.y));
         out.push({
-          off: {
+          baisse: {
             kind: 'roof',
             key: `roof:${body.id}:${mass.id}:pignon-${i}`,
             bodyId: body.id,
@@ -176,9 +174,9 @@ function roofGeometry(scene: SceneDesToits, cat: Catalogue): Viewed<RoofEl, Clea
             cells: end.inside,
             material: mass.material.id,
             faces: [{ poly: end.poly, material: { domain: 'structure', id: appearance, part: 'face' }, side: end.edges[0].side, oriented: false }],
-            states: { visible: true, roofOccupied: false },
+            roofOccupied: false,
           },
-          rule,
+          levePar,
         });
       });
     }
@@ -190,15 +188,15 @@ function roofGeometry(scene: SceneDesToits, cat: Catalogue): Viewed<RoofEl, Clea
     const corps = corpsDeLEmprise(nappe.empriseId);
     const { etages } = empriseResolue(scene, scene.emprises!.find((e) => e.id === nappe.empriseId)!, cat);
     const space = { roomZoneIds: [], cells: massSpaceCells({ z: nappe.z, niveaux: 1 }, nappe.cells) };
-    const rule: ViewRule<ClearedSpace> = { kind: 'contexte', truth: (cleared) => cutawayForSection(space, cleared) === 'hidden' };
+    const levePar = (cleared: ClearedSpace) => cutawayForSection(space, cleared) === 'hidden';
     const sectionCells = [...nappe.cells].map((key) => {
       const [x, y] = key.split(',').map(Number);
       return { x, y };
     });
-    const element = (panId: string, face: Face, faces: Face[]): Viewed<RoofEl, ClearedSpace> => {
+    const element = (panId: string, face: Face, faces: Face[]): ToitLevable => {
       const cells = panCells(face, sectionCells);
       return {
-        off: {
+        baisse: {
           kind: 'roof',
           key: `roof:${corps}:${SECTION_D_EMPRISE}:${panId}`,
           bodyId: corps,
@@ -212,9 +210,9 @@ function roofGeometry(scene: SceneDesToits, cat: Catalogue): Viewed<RoofEl, Clea
           cells,
           material: nappe.couverture,
           faces,
-          states: { visible: true, roofOccupied: false },
+          roofOccupied: false,
         },
-        rule,
+        levePar,
       };
     };
     for (const pan of pansDesNappes(scene, cat).get(cle)!) out.push(element(pan.id, pan.face, pan.faces));
@@ -227,26 +225,15 @@ function roofGeometry(scene: SceneDesToits, cat: Catalogue): Viewed<RoofEl, Clea
   return out;
 }
 
-/** Éléments `roof` de la scène, DÉRIVÉS des masses de bâtiment et des emprises (`Scene.emprises`). Les corps se lisent par
- *  `effectiveArchitecture` (`noyau/sceneEdit/toitures.ts`) : les masses `derived` se RECALCULENT du plan à
- *  chaque construction — toute mutation de plan (pièce, case, étage, exclusion) fait suivre la
- *  toiture, sans qu'aucune mutation n'ait à la re-matérialiser ; les masses authorées passent
- *  intactes. Une nappe de toit ne prend pas le voile case par case (#818, enveloppe par nature) : pas de paramètre `visible` ici, `roofOccupied` porte SEUL son sort — à
- *  l'échelle de l'ESPACE HABITÉ couvert et de la MASSE vue, jamais de la travée de charpente (loi
- *  `cutawayForSection`, espace et vue résolus par `clearedSpace`), et c'est la SEULE vérité de vue
- *  portée par la règle de chaque pan (#808 : la géométrie, elle, ne bouge pas au pas).
- *  La GÉOMÉTRIE des nappes est mémoïsée (`viewedBuilder`) : un pas ne
- *  re-dérive AUCUNE masse — il ne rejoue que le DÉGAGEMENT, et rend le TABLEAU PRÉCÉDENT tant que
- *  l'espace dégagé ne change pas. Le dégagement est calculé UNE fois par masse et porté par TOUS ses
- *  pans : deux pans d'une même nappe ne se lèvent jamais l'un sans l'autre. */
-export function buildRoofs(scene: SceneDesToits, view?: RoofView, cat: Catalogue = catalogueDuProcessus()): RoofEl[] {
-  return builderDesToits(cat)(scene, undefined, view);
-}
+const geometrieDesToits = memoByRefDeps<SceneDesToits, ToitLevable[]>();
 
-const builderDesToits = memoParIdentite((cat: Catalogue) =>
-  viewedBuilder<SceneDesToits, RoofEl, RoofView, ClearedSpace>({
-    derive: (scene) => roofGeometry(scene, cat),
-    key: () => '', // la géométrie des nappes ne dépend d'AUCUN paramètre de vue
-    context: (scene, view) => clearedSpace(scene, view?.allies ?? [], cat),
-    withTruth: (off) => ({ ...off, states: { ...off.states, roofOccupied: true } }),
-  }));
+/** Éléments `roof` de la scène, DÉRIVÉS des masses de bâtiment et des emprises (`Scene.emprises`). Les corps se lisent par
+ *  `effectiveArchitecture` (`noyau/sceneEdit/toitures.ts`) : les masses `derived` se RECALCULENT du plan à chaque
+ *  construction. Leur géométrie se retient par scène et catalogue ; seul se rejoue le dégagement du groupe posé sur
+ *  `view.allies` (`clearedSpace`, `cutawayForSection`), à l'échelle de l'espace habité couvert et de la masse vue, un
+ *  verdict par masse que portent tous ses pans. */
+export function buildRoofs(scene: SceneDesToits, view?: RoofView, cat: Catalogue = catalogueDuProcessus()): RoofEl[] {
+  const cleared = clearedSpace(scene, view?.allies ?? [], cat);
+  return geometrieDesToits(scene, [cat], () => roofGeometry(scene, cat))
+    .map(({ baisse, levePar }) => (levePar(cleared) ? { ...baisse, roofOccupied: true } : baisse));
+}

@@ -15,7 +15,8 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { findCreatureById } from './index';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { entreeDe } from './schemas/catalogue/catalogue';
 
 const DIR = dirname(fileURLToPath(import.meta.url));
 const FILES = ['creatures.json', 'careerLevels.json', 'species.json'];
@@ -53,7 +54,7 @@ describe('spec de Compétence = spécialisation, jamais une annotation de statbl
       ['la-bete-de-l-oblast', 'pistage', 62], // ZI 32 l.41
     ] as const;
     for (const [id, skill, value] of cases) {
-      const sk = findCreatureById(id)!.skills.find((s) => s.id === skill);
+      const sk = entreeDe('creatures', id, catalogueDuProcessus())!.skills.find((s) => s.id === skill);
       expect({ id, sk }).toEqual({ id, sk: { id: skill, value } });
     }
   });
@@ -61,10 +62,10 @@ describe('spec de Compétence = spécialisation, jamais une annotation de statbl
   it('le bonus de DR annoté vient du Trait porté par l’entrée, pas de la donnée de Compétence', () => {
     // ZI 19 l.73 / ZI 32 l.41 : le +4 DR est le Trait Pisteur (LDB 85 l.270), présent sur les 2 entrées.
     for (const id of ['rat-loup', 'la-bete-de-l-oblast']) {
-      expect(findCreatureById(id)!.traits.some((t) => t.id === 'pisteur')).toBe(true);
+      expect(entreeDe('creatures', id, catalogueDuProcessus())!.traits.some((t) => t.id === 'pisteur')).toBe(true);
     }
     // ZI 14 l.45 : le +3 DR est le Talent Menaçant 3 (LDB 10 l.783), porté par l'entrée.
-    const cal = findCreatureById('caledair-la-faux-de-feu')!;
+    const cal = entreeDe('creatures', 'caledair-la-faux-de-feu', catalogueDuProcessus())!;
     expect(cal.talents.find((t) => t.id === 'menacant')?.times).toBe(3);
   });
 });

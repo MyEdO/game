@@ -16,7 +16,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade, draineEtapes } from './cascade.testkit';
 import { applyCounterspellOutcome } from './combat/contreSort';
 import { refusDuLancer } from './combat/incantation';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { refusDesOptionsDeSurincantation } from './fenetreDIncantation';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';

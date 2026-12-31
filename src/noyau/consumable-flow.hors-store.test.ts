@@ -6,6 +6,7 @@
  *  - les effets durables expirent à l'échéance (`purgeClockEffects`), États d'horloge compris.
  * Sur la DONNÉE RÉELLE (belladone / mystracine — LDB 71/72).
  */
+import { alcoholFailures } from '../engine/passifsDIvresse';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { nomDe } from '../engine/nom';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -14,7 +15,7 @@ import { createHero } from '../engine/character';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { seedBattleRng } from './battleRng';
 import { echoirLesEffets, echuAHorloge, hasCondition } from '../engine/conditions';
-import { alcoholFailures, dessouler, porteurDIvresse } from '../engine/drunkenness';
+import { dessouler, porteurDIvresse } from '../engine/drunkenness';
 import { testValue } from '../engine/skills';
 import { hasTrait } from '../engine/traits/dispatch';
 import { applierDe } from './cascade';

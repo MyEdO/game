@@ -4,7 +4,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { compteDuCoup, resolveStrayRangedHit, toucheAuJetPose, toucheDuTestDeDefense } from '../engine/toucheResolue';
 import { type AttackResult } from '../engine/modeDeCombat';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { tirDOrigine } from '../engine/tests.testkit';

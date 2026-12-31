@@ -1,7 +1,6 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDeLaCollection, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { shipSizeSchema } from '../data/schemas/grammaire/valeurs/plan';
-import type { Difficulty } from './types';
 import type { ModLine } from './combat';
 import type { CibleEnVue } from './ruleRefs';
 import { t } from '../i18n';
@@ -33,14 +32,6 @@ export function findStrait(id: string, cat: Catalogue = catalogueDuProcessus()):
 export function findWhirlpool(id: string, cat: Catalogue = catalogueDuProcessus()): WhirlpoolDef | undefined {
   const document = cat['sea-perils.json'];
   return document && entreeDeLaCollection(document.tourbillons, id, cat);
-}
-
-/** MDG 66 l.9-17 */
-export function perilManagement(distanceM: number, cat: Catalogue): { spot: Difficulty; avoid: Difficulty } {
-  const rows = [...(cat['sea-perils.json']?.gestionDesPerils ?? [])].sort((a, b) => a.distanceM - b.distanceM);
-  const row = rows.find((r) => distanceM <= r.distanceM) ?? rows[rows.length - 1];
-  if (!row) throw new Error('perilManagement : aucune ligne dans sea-perils.json › gestionDesPerils.');
-  return { spot: row.spot, avoid: row.avoid };
 }
 
 /** MDG 67 l.9 */

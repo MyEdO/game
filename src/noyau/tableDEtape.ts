@@ -149,12 +149,6 @@ export function tableStepDef(tableId: string, cat: Catalogue = catalogueDuProces
   return undefined;
 }
 
-/** TOUS les ids tirables à cet instant — écrits au code + familles, sans doublon. */
-export function tableStepIds(cat: Catalogue = catalogueDuProcessus()): string[] {
-  const { tablesTirables, famillesTirables } = tablesPosees();
-  return [...new Set([...Object.keys(tablesTirables), ...famillesTirables.flatMap((f) => [...f(cat).keys()])])];
-}
-
 /**
  * DÉCLARATION RÉSOLUE à l'instant du tirage — SITE UNIQUE qui compose une `CascadeTableDecl` : le
  * modificateur VIVANT de la table (`TableStepDef.modVivant`, lu au porteur de l'étape) est versé dans

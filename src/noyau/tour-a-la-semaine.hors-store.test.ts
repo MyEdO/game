@@ -40,7 +40,7 @@ import { GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.test
 import { applyEffects } from './effets/effets';
 import { registerScene } from './monde/registreDesScenes';
 import { startOf } from './monde/scene';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { tomberLesRuines } from './developpement';
 import { etatInitialDuJeu } from './etatInitial';
 

@@ -43,7 +43,7 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc() }); });
  * NAUFRAGE (#244, cascade #269) — séquence de survie unique branchée aux deux sites de coulée (avarie de
  * voyage, combat naval). Chaque héros conscient à bord tente un Test de Natation (LDB 09 l.370) — une
  * ÉTAPE de cascade INFLUENÇABLE (Chance/Pacte/Résilience) par héros piloté par un humain (défaut des tests :
- * `combat-cadence` = 'manuel', héros non `aiControlled` → `humanControlled` vrai) ; un groupe SANS pilote
+ * `combat-cadence` = 'manuel', héros non `aiControlled` → `pilotedByHuman` vrai) ; un groupe SANS pilote
  * humain se résout inline. Les rescapés s'échouent, les noyés meurent (LDB 18 l.342), le navire + la
  * cargaison sombrent (`vessel` → null, IMMÉDIAT). Tous noyés → défaite.
  */
@@ -323,7 +323,7 @@ describe('beginShipwreck — repli IA/rafale (aucun pilote humain à bord) : inl
 
   it('cadence auto (rafale) → résolution inline, aucune modale de cascade', () => {
     setRule('mer-naufrage-natation', 'intermediaire');
-    setCadence('auto'); // héros non remontés en modale (cf. noyau/netOwnership.humanControlled)
+    setCadence('auto'); // héros non remontés en modale (cf. noyau/netOwnership.pilotedByHuman)
     set({ party: [swim(get().party[0], 200)] } as never);
 
     beginShipwreck(get, set);

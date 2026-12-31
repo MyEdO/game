@@ -19,7 +19,7 @@ import { aiCreatureFreeAttacks } from './combat/vueIA';
 import { maybeHeroCleave } from './combat/attaque';
 import { createHero } from '../engine/character';
 import { seedBattleRng } from './battleRng';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { pilotedByHuman, defenseSurfaced, aiDriven } from './netOwnership';
 import { tenuParUnHumain, seatOwns } from './sieges';
 import type { Combatant } from '../engine/types';

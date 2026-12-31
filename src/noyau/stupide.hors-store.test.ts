@@ -4,6 +4,8 @@
  * échec, l'Action et le Mouvement de son tour du MÊME Round sont perdus (`loseTurn`, replié par `ouvrirLeTour`).
  * Matrice : porteur × guidé/seul × réussite/échec, au franchissement de Round et à l'ouverture du Round 1.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { mutationById } from '../data/schemas/catalogue/mutations';
 import { projeterLesEtats } from '../engine/conditions';
 import { tientLeTour } from './monde/combatants';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
@@ -18,9 +20,8 @@ import { advanceTurn } from './combat/passageDuTour';
 import { mountMovement } from './mount';
 import { seedBattleRng } from './battleRng';
 import { attacherLaMutation } from '../engine/items/usure';
-import { mutationById } from '../data/mutations';
 import { setCadence, type Cadence } from '../engine/cadence';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { scenario } from '../scenes/test-scenarios/entrainement';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { placeCombatant } from './monde/spawn';
@@ -50,7 +51,7 @@ const estHeros = (p: Porteur) => p.startsWith('heros');
 /** Un héros Stupide par la mutation Crétin (EDO, `grantTrait` stupide), le chemin d'un héros réel. */
 function herosCretin(): Combatant {
   const h = heroDuDuel();
-  attacherLaMutation(h, mutationById('cretin')!, [], []);
+  attacherLaMutation(h, mutationById('cretin', catalogueDuProcessus())!, [], []);
   return h;
 }
 

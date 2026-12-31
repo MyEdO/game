@@ -12,7 +12,7 @@ import { catalogueDeTest, REGLES_DE_GUERISON } from '../data/schemas/catalogue/c
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { idDe } from '../data/schemas/grammaire/ref';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { applyEffects } from './effets/effets';
 import { parseProject } from './documentDeProjet';
 import { gestesDeLObjet } from './gestesDeLObjet';

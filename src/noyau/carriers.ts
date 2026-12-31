@@ -248,7 +248,8 @@ export function contenanceAFlot(s: CarrierStateSlice, lieu: IdDeLieu, cat: Catal
 }
 
 /** TOUS les porteurs de charge réels du groupe (héros → bêtes/véhicules → bateaux à quai → navire). Chaque carrier LIT sa
- *  source unique (aucune copie persistée). */
+ *  source unique (aucune copie persistée).
+ *  @internal */
 export function partyCarriers(s: CarrierStateSlice, cat: Catalogue = catalogueDuProcessus()): CargoCarrier[] {
   const out: CargoCarrier[] = [];
   for (const h of s.party) {
@@ -380,11 +381,6 @@ export function planDuTransfertDemande(carriers: CargoCarrier[], lotId: string, 
   const plan = planDeTransfert(carriers, { fromId, toId, lotId, enc });
   const retenu = fromId !== undefined && plan.from?.id === fromId && plan.to?.id === toId && plan.lot?.uid === lotId;
   return retenu ? plan : { ...plan, refus: { motif: 'transfertNonRetenu' } };
-}
-
-/** Retrouve un porteur du groupe par son id STABLE. */
-export function carrierById(s: CarrierStateSlice, id: string, cat: Catalogue = catalogueDuProcessus()): CargoCarrier | undefined {
-  return partyCarriers(s, cat).find((c) => c.id === id);
 }
 
 /** Porteurs de VRAC TERRESTRES du convoi (bêtes/véhicules — hors navire) : cible du vol terrestre. */

@@ -7,7 +7,9 @@
  * du jour se clôt sur le calcul de la progression puis enchaîne la halte
  * de nuit / l'arrivée. La marche forcée reste une étape de la cascade de NUIT (inchangée).
  */
-import { degreTire, axesTires } from '../engine/ciel';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { findTableEntry } from '../engine/tables';
+import { axesTires, rangeesDuCiel } from '../engine/ciel';
 import { texteDeLEnjeu } from '../data/schemas/catalogue/enjeux';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -107,8 +109,8 @@ describe('cascade du JOUR terrestre — les jets d’Étape sont influençables 
     expect(meteo.table).toMatchObject({ mod: 20, clamp: 'plage' });
     const saison = currentSeason(get().gameTime);
     const rng = makeRNG(1);
-    expect(rollTableStep({ tableId: `ciel-temps-${saison}`, mod: 30, clamp: 'plage', forcedRoll: 95 }, rng).id).toBe(degreTire(100, saison, 'temps'));
-    expect(rollTableStep({ tableId: `ciel-temps-${saison}`, mod: -30, clamp: 'plage', forcedRoll: 5 }, rng).id).toBe(degreTire(1, saison, 'temps'));
+    expect(rollTableStep({ tableId: `ciel-temps-${saison}`, mod: 30, clamp: 'plage', forcedRoll: 95 }, rng).id).toBe(findTableEntry(rangeesDuCiel(saison, 'temps', catalogueDuProcessus()), 100).id);
+    expect(rollTableStep({ tableId: `ciel-temps-${saison}`, mod: -30, clamp: 'plage', forcedRoll: 5 }, rng).id).toBe(findTableEntry(rangeesDuCiel(saison, 'temps', catalogueDuProcessus()), 1).id);
   });
 
   it('la rangée APPLIQUÉE est celle que la ligne AFFICHÉE annonce — 100 jets × 4 saisons (#1463 L4)', () => {
@@ -122,7 +124,7 @@ describe('cascade du JOUR terrestre — les jets d’Étape sont influençables 
       for (let jet = 1; jet <= 100; jet++) {
         const applique = rollTableStep({ tableId: `ciel-temps-${s}`, forcedRoll: jet }, rng).id;
         expect(applique, `saison ${s}, jet ${jet} : la rangée appliquée n’est pas celle qu’annonce la ligne affichée`).toBe(
-          degreTire(jet, s, 'temps'),
+          findTableEntry(rangeesDuCiel(s, 'temps', catalogueDuProcessus()), jet).id,
         );
       }
     }
@@ -138,7 +140,7 @@ describe('cascade du JOUR terrestre — les jets d’Étape sont influençables 
     const desordre = catalogueDeTest({ ...livreDe(catalogue), 'weather.json': { ...meteo, saisons: meteo.saisons.map((s) => ({ ...s, entries: [...s.entries].reverse() })) } });
     for (const saison of meteo.saisons) for (const axe of axesTires(saison.id, catalogue)) {
       for (let jet = saison.die.n; jet <= saison.die.n * saison.die.sides; jet++) {
-        expect(degreTire(jet, saison.id, axe, desordre), `table ${saison.id}, jet ${jet}`).toBe(degreTire(jet, saison.id, axe, catalogue));
+        expect(findTableEntry(rangeesDuCiel(saison.id, axe, desordre), jet).id, `table ${saison.id}, jet ${jet}`).toBe(findTableEntry(rangeesDuCiel(saison.id, axe, catalogue), jet).id);
       }
     }
   });
@@ -567,7 +569,7 @@ describe('#270 — allure forcée (attelage) : une seule chaîne d’étapes, te
     ], routes: [{ id: 'r1', a: { id: lieuDeTest('pa') }, b: { id: lieuDeTest('pb') }, km, modes: ['diligence', 'pied'], perilDie: 0 }] };
   }
 
-  it('conducteur JOUEUR (humanControlled) → la cascade travelDay s’ouvre sur une étape rythmeForceATerre influençable', () => {
+  it('conducteur JOUEUR (pilotedByHuman) → la cascade travelDay s’ouvre sur une étape rythmeForceATerre influençable', () => {
     reglerLaPartie('voyage-allures', true);
     seedBattleRng(1);
     const h = hero({ id: 'h', skills: [{ id: 'conduite-d-attelage', advances: 40 } as any] });

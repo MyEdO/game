@@ -5,7 +5,7 @@ import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.
 import { runEnemyAI } from './tourDeLIA';
 import { createHero } from '../../engine/character';
 import { seedBattleRng, battleRng } from '../battleRng';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import type { Combatant } from '../../engine/types';
 import { poserLeDataset } from '../../data/datasetDeTest.testkit';
 import { texteRedige } from '../../hote/journal.testkit';

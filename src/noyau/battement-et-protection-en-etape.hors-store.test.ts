@@ -12,7 +12,7 @@ import { engage } from '../engine/engagement';
 import { chebyshev } from '../engine/grid';
 import type { Combatant } from '../engine/types';
 import { runEnemyAI } from './combat/tourDeLIA';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { campDuJet } from '../engine/journal';
 import { nomDe } from '../engine/nom';

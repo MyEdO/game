@@ -16,7 +16,7 @@ import { projeterLesEtats } from '../engine/conditions';
 import { drDuCritiqueDeNavire, propulsionAvarieeDuNavire } from '../engine/shipCritical';
 import { TIME_COST } from '../engine/timeCost';
 import { garanti } from '../lib/garanti';
-import { reliefEtToitureDeTest } from '../scenes/test-fixture';
+import { reliefEtToitureDeTest } from '../scenes/scene.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { fixtureText } from '../i18n/fixtureText';
 import { applierDe } from './cascade';

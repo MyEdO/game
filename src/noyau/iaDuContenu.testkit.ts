@@ -250,7 +250,7 @@ function supportDeFrappe(sort: SpellData, cat: Catalogue) {
   return collectionDuCatalogue('trappings', cat).flatMap(({ id, lecture }) => (lecture && 'famille' in lecture && lecture.famille === sort.famille ? [{ id, lecture }] : []))[0];
 }
 
-/** Le Groupe que porte un membre du Groupe `id`, le premier qu'inclut un Groupe composite (`GroupData.inclut`). */
+/** Le Groupe que porte un membre du Groupe `id`, le premier qu'inclut un Groupe composite (`inclut` de `groupsDef`). */
 function groupePorte(id: string, cat: Catalogue): string {
   const inclus = entreeDe('groups', id, cat)?.inclut?.[0];
   return inclus ? groupePorte(inclus, cat) : id;

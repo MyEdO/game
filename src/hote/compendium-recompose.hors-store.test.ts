@@ -4,12 +4,14 @@
  * la première (`enregistrerEntree`, `composer`) ; la partie ne voit les deux qu'à `recomposer`, sans que la base vivante
  * les reçoive.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { describe, expect, it } from 'vitest';
 import { ouvrirAuGroupe, nouvellesEntrees } from './partie';
 import { ENTREES_DU_BANC, JEU_DE_TEST } from '../noyau/banc.testkit';
 import { enregistrerEntree } from '../data/atelierDuCodex';
 import { composer, entreeDe } from '../data/schemas/catalogue/catalogue';
-import { datasetArray } from '../data/overrides';
+
 
 const GROUPE = 'groupe-recompose-de-test';
 const DIEU = 'dieu-recompose-de-test';
@@ -32,7 +34,7 @@ describe('une écriture du Compendium recomposée dans la partie ouverte', () =>
       partie.recomposer(composer(seconde.bibliotheque, ouvert.composition));
       const cat = partie.etat().catalogue;
       expect([entreeDe('groups', GROUPE, cat)?.label, entreeDe('gods', DIEU, cat)?.grantGroups]).toEqual([groupe.label, [GROUPE]]);
-      expect(datasetArray('groups').map(({ id }) => id), 'la base vivante n’a rien reçu').not.toContain(GROUPE);
+      expect(collectionDuCatalogue('groups', catalogueDuProcessus()).map(({ id }) => id), 'la base vivante n’a rien reçu').not.toContain(GROUPE);
     } finally {
       partie.fermer();
     }

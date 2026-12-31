@@ -35,7 +35,6 @@ const ZONES = {
   ],
   'compendium.categories': [
     choix('categories', 'Catégories', [compte(bouton('skills', 'Compétences', geste({ geste: 'categorie', categorie: 'skills' })), '48'), compte(bouton('talents', 'Talents', geste({ geste: 'categorie', categorie: 'talents' }), true), '187')], 'liste'),
-    choix('groupe/axes', 'Axes', [compte(bouton('axes', 'Axes de forces', geste({ geste: 'categorie', categorie: 'axes' })), '9')], 'liste'),
   ],
   'compendium.recherche': [RECHERCHE, choix('facette/book', 'Livre', [['LDB', '168'], ['VDM', '8'], ['AA', '1']].map(([l, n]) => compte(bouton(l, l, geste({ geste: 'facette', cle: 'book', valeur: l }), l === 'VDM'), n)), 'liste')],
   'compendium.liste': [choix('entrees', 'Talents', [entree('ame-pure', 'Âme pure', 'VDM'), entree('negociateur', 'Négociateur', 'LDB', true), entree('obstine', 'Obstiné', 'LDB')], 'liste')],

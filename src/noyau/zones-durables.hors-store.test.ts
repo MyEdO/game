@@ -119,6 +119,15 @@ describe('la durée d’une zone', () => {
 });
 
 describe('`qui` : les seuls que la zone concerne', () => {
+  it('l’air qui manque : entré de son gré, on a retenu son souffle ; pris dedans, non (LDB 18 l.344)', () => {
+    const banc = combat([zone({ passive: [{ op: 'suffocate' }] })], pion('h', 'groupe', 3), pion('pris', 'groupe', 6));
+    suivre(banc, 'h', 3, 4, 5, 6);
+    deplacer(banc, 'pris', 7);
+    const BONUS_D_ENDURANCE = Math.floor(effectiveChar(qui(banc, 'h'), 'endurance') / 10);
+    expect([manqueDAir(qui(banc, 'h')), qui(banc, 'h').breathHoldSeconds, qui(banc, 'pris').breathHoldSeconds]).toEqual([true, BONUS_D_ENDURANCE * 10, undefined]);
+    finDuRound(banc);
+    expect([pv(banc, 'h'), pv(banc, 'pris')]).toEqual([40, 39]);
+  });
   it('Round, traversée et passif prennent le profane, héros ou PNJ, et laissent les autres', () => {
     const profane = { corruption: 60 };
     const z = zone({ qui: PROFANE, perRound: BLESSE, onCross: BLESSE, passive: [{ op: 'suffocate' }] });

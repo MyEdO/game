@@ -20,7 +20,7 @@ import { hasCondition } from '../engine/conditions';
 import { poserLEtat } from '../engine/poseDesEtats';
 import { setEngaged } from '../engine/engagement';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { poserLesBlessures } from '../engine/characteristics';
 import { COND } from '../engine/etatsNommes';

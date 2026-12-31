@@ -9,7 +9,7 @@ import { imposerLesD100 } from '../battleRng.testkit';
 import { runCombatFlow } from './triggeredTest';
 import './registre';
 import { createHero } from '../../engine/character';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { drFixe } from '../../engine/tests.testkit';
 import { stacks } from '../../engine/pionsDEtat';

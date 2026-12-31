@@ -213,11 +213,11 @@ describe('fermetures de comble — pièces de la NAPPE : matière du mur prolong
     const dedans = buildRoofs(scene, { allies: [{ x: 3, y: 2, z: 0 }] }, CAT);
     const pans = dedans.filter((el) => !el.panId?.startsWith('pignon-'));
     const pignons = dedans.filter((el) => el.panId?.startsWith('pignon-'));
-    expect(pans.every((el) => el.states.roofOccupied)).toBe(true);
+    expect(pans.every((el) => el.roofOccupied)).toBe(true);
     expect(pignons).toHaveLength(2);
-    expect(pignons.every((el) => el.states.roofOccupied)).toBe(true); // jamais un pignon qui reste seul
+    expect(pignons.every((el) => el.roofOccupied)).toBe(true); // jamais un pignon qui reste seul
     // Personne dedans : la nappe ET ses pignons restent posés.
-    expect(buildRoofs(scene, undefined, CAT).every((el) => !el.states.roofOccupied)).toBe(true);
+    expect(buildRoofs(scene, undefined, CAT).every((el) => !el.roofOccupied)).toBe(true);
   });
 });
 

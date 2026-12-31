@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
 import {
-  identityTransform,
   canvasToImagePoint,
   pointDeLImage,
   computeTransform,
@@ -10,7 +9,9 @@ import {
   type CalibProgress,
 } from './calage';
 
-/** Grille carrée 56px/case (comme la vue plan `top`, CELL=56), origine à (100,100) — pas besoin de
+const IDENTITE = { tx: 0, ty: 0, scale: 1, rotateDeg: 0 };
+
+/** Grille carrée 56px/case, origine à (100,100) — pas besoin de
  *  reproduire `geometry/iso.ts`, juste une fonction affine plausible pour éprouver la similitude. */
 const CELL = 56;
 const ORIGIN = { x: 100, y: 100 };
@@ -63,13 +64,13 @@ describe('canvasToImagePoint', () => {
   });
 
   it('avec la transformation identité, un clic canvas = le même point image', () => {
-    expect(canvasToImagePoint({ x: 42, y: 7 }, identityTransform())).toEqual({ x: 42, y: 7 });
+    expect(canvasToImagePoint({ x: 42, y: 7 }, IDENTITE)).toEqual({ x: 42, y: 7 });
   });
 });
 
 describe('advanceCalibration — machine à états du calage 2 points', () => {
   it('déroule les 4 clics (image1 → tile1 → image2 → tile2) et produit la transformation finale', () => {
-    const identity = identityTransform();
+    const identity = IDENTITE;
     const tileFromScreen = (pt: { x: number; y: number }) => ({
       x: Math.round((pt.x - ORIGIN.x) / CELL),
       y: Math.round((pt.y - ORIGIN.y) / CELL),
@@ -107,7 +108,7 @@ describe('advanceCalibration — machine à états du calage 2 points', () => {
   });
 
   it('idle ne fait rien (aucun clic parasite hors calibration)', () => {
-    const out = advanceCalibration({ step: 'idle' }, { x: 1, y: 2 }, identityTransform(), () => ({ x: 0, y: 0 }), tileCenterOf);
+    const out = advanceCalibration({ step: 'idle' }, { x: 1, y: 2 }, IDENTITE, () => ({ x: 0, y: 0 }), tileCenterOf);
     expect(out.progress.step).toBe('idle');
     expect(out.transform).toBeUndefined();
   });
@@ -173,7 +174,7 @@ describe('nearestNode — accroche au NŒUD de grille (intersection), jamais au 
 
 describe('advanceCalibration — allowRotation (défaut FAUX = verrouillé, retour user 2026-07-25)', () => {
   it('par défaut (sans 6e argument), le calage 2 points produit un angle EXACTEMENT 0 même pour des points imparfaitement alignés', () => {
-    const identity = identityTransform();
+    const identity = IDENTITE;
     const tileFromScreen = (pt: { x: number; y: number }) => nearestNode({
       x: (pt.x - ORIGIN.x) / CELL,
       y: (pt.y - ORIGIN.y) / CELL,
@@ -194,7 +195,7 @@ describe('advanceCalibration — allowRotation (défaut FAUX = verrouillé, reto
   });
 
   it('allowRotation=true retrouve la similitude COMPLÈTE (rotation non nulle autorisée, scan de travers)', () => {
-    const identity = identityTransform();
+    const identity = IDENTITE;
     // Nœuds VISÉS dans l'ordre des 2 clics « tile » : (0,0) puis (0,2) — vecteur grille VERTICAL,
     // alors que le vecteur IMAGE ci-dessous est HORIZONTAL → 90° attendus en mode libre.
     const tiles = [{ x: 0, y: 0 }, { x: 0, y: 2 }];

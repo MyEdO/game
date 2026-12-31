@@ -19,7 +19,7 @@ import { opSansObjet } from '../engine/ops/sansObjet';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { garanti } from '../lib/garanti';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc, catalogueDuBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { draineCascade, draineEtapes } from './cascade.testkit';

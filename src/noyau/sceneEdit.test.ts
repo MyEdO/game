@@ -186,13 +186,11 @@ it('la copie dupliquée entre dans les rencontres du modèle à son camp, comme 
 });
 
 describe('écritures mécaniques d’entité — privées au module, le seam est la seule porte (#2724)', () => {
-  it('`patchEntity` et `patchEntityCombat` ne se nomment pas hors de `sceneEdit/entites.ts`', () => {
+  it('`patchEntity` ne se nomme pas hors de `sceneEdit/entites.ts`', () => {
     // @ts-expect-error TS2339
     type Patch = (typeof import('./sceneEdit/entites'))['patchEntity'];
-    // @ts-expect-error TS2339
-    type PatchCombat = (typeof import('./sceneEdit/entites'))['patchEntityCombat'];
-    const mecaniques: [Patch | undefined, PatchCombat | undefined] = [undefined, undefined];
-    expect(mecaniques).toEqual([undefined, undefined]);
+    const mecanique: Patch | undefined = undefined;
+    expect(mecanique).toBeUndefined();
   });
 });
 

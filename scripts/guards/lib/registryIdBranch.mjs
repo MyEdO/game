@@ -303,7 +303,7 @@ function collectLiteralHolders(sf) {
  *    stable, forme recommandée par la doctrine — la réaction PAR-NOM d'entité relève, elle, de la
  *    garde `hardcode.mjs` (`hasTalent`/`hasTraitKey`/`hasCondition` à argument littéral) ;
  *  - une entrée tenue par une constante de MODULE (`FORTUNE.id === x`) : code non générique ;
- *  - un index CALCULÉ depuis un registre (`indexParId('etats', etats)`, `new Map(xs.map((x) => [x.id, x]))`) :
+ *  - un index CALCULÉ depuis un registre (`new Map(xs.map((x) => [x.id, x]))`) :
  *    il SUIT le registre, il ne le fige pas (`isLiteralMap`) ;
  *  - un mot du VOCABULAIRE `GameOp` (`id === ''` — `OP_VOCABULARY`) : il ne désigne aucune entrée
  *    de registre ;

@@ -9,7 +9,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { BIBLIOTHEQUE } from '../../data/_racines-vivantes.generated';
 import { sourceDuCoeur } from '../../data/catalogueAvec.testkit';
 import { composer, entreeDe, type Catalogue, type Composition } from '../../data/schemas/catalogue/catalogue';
-import { VARIANT_RESOLVED_FIELDS as CHAMPS_D_ETAT } from '../../data/schemas/defs/combat/etats';
+import { schema as etatsDef } from '../../data/schemas/defs/combat/etats';
+import { champsDeVariante } from '../../data/schemas/grammaire/variantes.testkit';
 import { tableTotale } from '../../lib/tableTotale';
 import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { canTakeAction, cannotDefend, conditionGating, desavantageDesEtats, drDesEtats, testStatePenalty } from '../../engine/porteeDUnTest';
@@ -44,7 +45,7 @@ import { attaquePosee, idDeLAttaque, lancerLAttaque } from '../attaque.testkit';
 import { emptyScene } from '../monde/sceneNeuve';
 
 const ENVELOPPE = ['desc', 'descRef', 'source', 'alsoIn', 'maison'];
-const VARIANTE_VIDE = tableTotale(CHAMPS_D_ETAT.filter((k) => !ENVELOPPE.includes(k)), () => null);
+const VARIANTE_VIDE = tableTotale(champsDeVariante(etatsDef).filter((k) => !ENVELOPPE.includes(k)), () => null);
 const ops = (...o: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: o } });
 const retrait = (id: string, parDR?: object) => ops({ op: 'removeCondition', id: { id }, value: 1, ...(parDR && { valueParDR: parDR }) });
 const testDe = (skill: string, reussite: object, over: object = {}) =>

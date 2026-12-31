@@ -6,7 +6,7 @@ import { stacks } from '../engine/pionsDEtat';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { effetDIvresseDeTest } from '../engine/ivresseDeTest.testkit';
-import { alcoholFailures } from '../engine/drunkenness';
+import { alcoholFailures } from '../engine/passifsDIvresse';
 import { seedBattleRng } from './battleRng';
 import { findTavernGameById } from '../engine/tavernGame';
 import { sequenceTableRow } from './sequenceCore';

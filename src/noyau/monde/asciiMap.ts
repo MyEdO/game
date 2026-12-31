@@ -160,9 +160,6 @@ export type ZoneSeed = {
  * L'appelant DOIT lui passer la MÊME `wallLegend` que son `MapSpec` : un char de légende omis ici ne
  * vaudrait pas mur, et le remplissage fuirait à travers la cloison (deux graines pour une case).
  *
- * `sceneToAscii` produit lui aussi un `zoneMap`, d'un amont différent : une Scène DÉJÀ zonée, qu'il
- * re-sérialise ; ici l'amont est la grille + les graines, et le zonage n'existe pas encore.
- *
  * Rendu : calque dense H×W, `.` hors zone, tel que `buildScene` le consomme. Deux chars différents qui
  * atteignent une même case → `throw` (le plan ne tranche pas : il manque un mur ou une `clip`).
  */

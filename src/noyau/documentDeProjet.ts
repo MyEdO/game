@@ -2,7 +2,7 @@
 import type { IconId } from '../data/schemas/icons';
 import type { Scene } from './monde/scene';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
-import { validerFormeVivante, rapportDeFautes, lieuDe, cheminLisible, type Faute, type RefusDeFormeVivante } from '../data/schemas/validate';
+import { validerFormeVivante, rapportDeFautes, cheminLisible, type Faute, type RefusDeFormeVivante } from '../data/schemas/validate';
 // `{ type: 'projet', id, label, versionContenu, scenes, worldMap?, narratif }` (paquet de campagne auto-suffisant, #765 ;
 // enveloppe PLATE posée par la fabrique `document()`, #1552). Aucun numéro de forme : `projetSchema` est le contrôle de
 // format (#2404).
@@ -38,9 +38,6 @@ export interface ProjectIdentite {
 export interface ProjectDoc extends ProjectIdentite {
   scenes: Scene[];
   worldMap?: WorldMap;
-  /** Axes de forces et faiblesses déclarés par le projet (#409, ids de `src/data/axes.json`).
-   *  La lecture de projets existants garde le champ facultatif. */
-  activeAxes?: string[];
   /** Bloc NARRATIF embarqué (#765) : affaires, indices, presets de PNJ, objets de la campagne —
    *  référence la règle globale PAR ID, jamais réinjecté dans `src/data` (`data/schemas/defs-scenes/narratif.ts`). */
   narratif: NarratifBlock;
@@ -56,7 +53,7 @@ export interface ProjectDoc extends ProjectIdentite {
  * seule fabrique de la forme (credo.md:3-4).
  *
  * ORDRE D'ÉCRITURE : `id`, `type`, `label`, le reste de l'identité, `narratif`, `scenes`,
- * puis `worldMap` et `activeAxes` — l'ordre des paquets GÉNÉRÉS, figé à l'octet par
+ * puis `worldMap` — l'ordre des paquets GÉNÉRÉS, figé à l'octet par
  * la suite des générateurs de chaque projet (#1601). Les clés optionnelles ne s'écrivent que FOURNIES :
  * un `worldMap: undefined` posé se lirait « carte effacée » au diff du document, là où son absence
  * dit « aucune carte ».
@@ -64,7 +61,7 @@ export interface ProjectDoc extends ProjectIdentite {
 export function documentDeProjet(
   identite: ProjectIdentite,
   scenes: Scene[],
-  { worldMap, activeAxes, narratif }: { worldMap?: WorldMap | null } & Pick<ProjectDoc, 'activeAxes' | 'narratif'>,
+  { worldMap, narratif }: { worldMap?: WorldMap | null } & Pick<ProjectDoc, 'narratif'>,
 ): ProjectDoc {
   const { id, type, label, ...resteDeLIdentite } = identite;
   return {
@@ -75,7 +72,6 @@ export function documentDeProjet(
     narratif,
     scenes,
     ...(worldMap ? { worldMap } : {}),
-    ...(activeAxes ? { activeAxes } : {}),
   };
 }
 
@@ -88,10 +84,9 @@ type CarteDuDocument = Omit<WorldMap, 'places'> & {
 
 type ProjetProuve = Omit<ProjectDoc, 'worldMap'> & { worldMap?: CarteDuDocument };
 
-/** Étape de la porte qui a refusé : document d'un autre format ou mal formé (`projetSchema`), prose
- *  adressée non matérialisée (la FORME DISQUE d'un projet livré, `proseNonMaterialisee`), ou entrée de
- *  bibliothèque (`campagneDeLEntree`, #1627). */
-export type CauseDeRefus = 'schema' | 'prose-non-materialisee' | 'entree';
+/** Étape de la porte qui a refusé : document d'un autre format ou mal formé (`projetSchema`), ou prose
+ *  adressée non matérialisée (la FORME DISQUE d'un projet livré, `proseNonMaterialisee`). */
+export type CauseDeRefus = 'schema' | 'prose-non-materialisee';
 
 /** LE terme d'un projet, puis d'une scène, que la porte refuse : sans numéro de version, un document
  *  d'un autre format et un document fautif se refusent par le MÊME schéma (#2404). Sujet du rapport de
@@ -120,11 +115,6 @@ export function exigerUnRefus(err: unknown): asserts err is ProjetRefuse {
   if (!(err instanceof ProjetRefuse)) throw err;
 }
 
-/** Refus hors schéma : une seule faute, rapportée `Projet invalide : <faute>.` */
-export function refusDeForme(cause: CauseDeRefus, chemin: readonly (string | number)[], faute: string, cat: Catalogue = catalogueDuProcessus()): ProjetRefuse {
-  return new ProjetRefuse(cause, [{ chemin, lieu: lieuDe(projetSchema, undefined, chemin, cat), message: faute, code: cause }], `Projet invalide : ${faute}.`);
-}
-
 /** Une scène persistée HORS de son projet (filet de crash de l'éditeur, `editorAutosave.ts`), PROUVÉE
  *  par la porte de `parseProject` (`validerFormeVivante`, sur `sceneSchema`), puis `normalizeScene`. Les
  *  FK intra-document de `projetSchema` (`entity.presetId` → `narratif.presetsPnj`, références narratives
@@ -146,7 +136,7 @@ function refusDeFormeVivante(sujet: 'Projet' | 'Scène', { cause, fautes }: Refu
  *  autre format, ou fautif, est REFUSÉ (`ProjetRefuse`, cause `schema`, rapport zod), jamais migré ; une
  *  prose adressée sans son texte (la forme disque d'un projet livré : un lecteur Node passe par
  *  `lireProjetLivre`) l'est sous la cause `prose-non-materialisee`. `projetSchema` porte la FORME et les
- *  sémantiques du seam — FK `activeAxes` → `axes.json`, FK `worldMap.places[].port.navalPort` →
+ *  sémantiques du seam — FK `worldMap.places[].port.navalPort` →
  *  `naval-ports.json`, invariants du bloc narratif, FK intra-document `entity.presetId` →
  *  `narratif.presetsPnj`, invariant d'identité —, validé AVANT `resolvePortRef` et `normalizeScene`.
  *  Chaque scène ressort passée par `normalizeScene` (`scene.ts`), au SEUL point d'entrée. La porte
@@ -161,7 +151,7 @@ export function parseProject(data: unknown, cat: Catalogue = catalogueDuProcessu
   const doc = data as ProjetProuve;
 
   // Carte et lieux NEUFS : les ports se résolvent sur la copie, jamais sur le document reçu.
-  const { scenes, worldMap: carteRecue, activeAxes, narratif, ...identite } = doc;
+  const { scenes, worldMap: carteRecue, narratif, ...identite } = doc;
   const worldMap = carteRecue && {
     ...carteRecue,
     places: carteRecue.places.map((p) => {
@@ -169,7 +159,7 @@ export function parseProject(data: unknown, cat: Catalogue = catalogueDuProcessu
       return port ? { ...p, port: resolvePortRef(port, cat) } : lieu;
     }),
   };
-  return { ...identite, scenes: scenes.map((scene) => normalizeScene(scene, cat)), worldMap, activeAxes, narratif };
+  return { ...identite, scenes: scenes.map((scene) => normalizeScene(scene, cat)), worldMap, narratif };
 }
 
 /**

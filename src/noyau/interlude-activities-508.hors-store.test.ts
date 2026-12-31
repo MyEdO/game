@@ -12,7 +12,7 @@ import { createHero } from '../engine/character';
 import { toBrass, fromBrass, PA_PER_SC } from '../engine/money';
 import { partyMoneyTotal } from './bourseFlow';
 import { verserEnBourse } from './bourse.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { applyReverse } from '../engine/reverseToken';
 import { cibleDuTest } from '../engine/tests';
 import { easeDifficulty } from '../engine/tests';

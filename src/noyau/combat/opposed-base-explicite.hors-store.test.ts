@@ -6,7 +6,7 @@ import { fireTriggers } from '../declenchement';
 import { createHero } from '../../engine/character';
 import { makeRNG } from '../../engine/dice';
 import { seedBattleRng } from '../battleRng';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { hasCondition, projeterLesEtats } from '../../engine/conditions';
 import { REPLIS_DEUX_CIBLES, resolveOpposed } from '../../engine/testOppose';
 import { evaluateTest, bumpSL, type TestResult, cibleDuTest } from '../../engine/tests';

@@ -14,7 +14,7 @@ import { faitsDe, type FaitApplique } from '../engine/faits';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { declarerLesSorties } from '../engine/sortiesDeTest.testkit';
 import { inBattleId } from './monde/combatants';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant } from '../engine/types';
 import { COND } from '../engine/etatsNommes';
 

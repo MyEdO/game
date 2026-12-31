@@ -13,7 +13,7 @@ import { ouvrirLeBanc, type Banc } from '../../noyau/banc.testkit';
 import { appliquerLIntentionDUnSiege } from '../../noyau/intentionsDeSiege';
 import { openAttackCascade } from '../../noyau/combat/attaque';
 import { seedBattleRng } from '../../noyau/battleRng';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { appliquerLInstantane, instantaneDeLaCoop } from '../../noyau/coop';
 import { fenetreDeDefense } from '../../noyau/fenetreDeDefense';
 import { fenetreDuSoin } from '../../noyau/soin';

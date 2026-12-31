@@ -1,5 +1,6 @@
+import { type Pas } from '../../../../src/hote/combat';
 import { describe, expect, it } from 'vitest';
-import { combattreEnAuto, JEU_DU_ROGUELITE, type Pas } from './index';
+import { combattreEnAuto, JEU_DU_ROGUELITE } from './index';
 import { composerLeJeu } from '../../../../src/hote/catalogue';
 import { groupeDeTrois as groupe, recrueDu as recrue } from '../jeu/groupe.testkit';
 import { chebyshev } from '../../../../src/engine/grid';

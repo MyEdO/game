@@ -126,8 +126,8 @@ const ecrituresDesRegistres = tableTotale(Object.keys(CORPS_NEUFS) as RegistreCr
  *  sélectionné vers l'un de ceux qu'il rejoint (`routeCreee`, `lieuxAJoindre`) et son retrait (`supprimerRoute`) ; d'une
  *  pose, d'une zone et d'un tracé du décor, la sienne (`ecritureDuDecor`) ; d'une région, la sienne
  *  (`ECRITURE_DE_LA_REGION`) ; de la
- *  carte, son écriture (`majCarte`) et son retrait du projet, qui n'offre plus de voyage ; des réglages du projet et du
- *  narratif, leur remplacement (`remplace`) ; d'une entrée d'un registre créable du narratif, la sienne
+ *  carte, son écriture (`majCarte`) et son retrait du projet, qui n'offre plus de voyage ; du
+ *  narratif, son remplacement (`remplace`) ; d'une entrée d'un registre créable du narratif, la sienne
  *  (`ecrituresDesRegistres`) ; d'un écart, la sienne (`ECRITURE_DE_L_ECART`). Les écrivains de la scène y sont relevés
  *  au projet (`deLaScene`). */
 export const ECRITURES_DES_PORTEURS: { readonly [S in SorteDePorteur]: EcritureDuPorteur<DonneeDuPorteur[S]> } = {
@@ -177,7 +177,6 @@ export const ECRITURES_DES_PORTEURS: { readonly [S in SorteDePorteur]: EcritureD
       return sans;
     },
   },
-  projet: { ecrire: remplace('projet') },
   ...ecrituresDesRegistres,
   ecart: ECRITURE_DE_L_ECART,
   narratif: { ecrire: remplace('narratif') },

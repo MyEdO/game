@@ -8,7 +8,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { elanDe, poserLElan } from '../engine/elan';
 import { MELEE } from './combatDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { apprendre, combatDeLElan, herosDeLElan, DUEL_5E, ASSAUT, MORSURE } from './elanDuDuel.testkit';
 import { stacks } from '../engine/pionsDEtat';
 import { availableAttacks } from './effetsDeManoeuvre';

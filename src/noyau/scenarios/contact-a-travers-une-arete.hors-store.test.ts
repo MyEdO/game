@@ -14,7 +14,7 @@ import { lineOfSightCover } from '../monde/lineOfSight';
 import { aretesA } from '../monde/wallIndex';
 import { attackEnv } from '../combat/environnement';
 import { attackPlan } from '../combat/resolution';
-import { cliquerSurLeCombattant } from '../combatOrParty';
+import { cliquerSurLeCombattant } from '../combatOrParty.testkit';
 import { effectifAuContactParmi } from '../combat/surnombre';
 import { isStructure } from '../../engine/structures';
 import { chebyshev } from '../../engine/grid';

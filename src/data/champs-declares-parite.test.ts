@@ -7,10 +7,9 @@ import { isUnarmed } from '../engine/items/arme';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { customTrapping } from '../engine/items/don';
 import { CHAR_KEYS } from '../engine/types';
-import { ruleDef } from '../engine/policy';
 import { isTradeHubColumn, isTradeHubEntry, isEchangeable } from '../engine/cargo';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
-import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe } from './schemas/catalogue/catalogue';
 import { categorieDeLaNiche } from './schemas/catalogue/libelles';
 import { suiteDesEntrees } from './schemas/grammaire/cle-d-espace';
 import { exigeLInterlude } from './schemas/grammaire/mecanique/conditions';
@@ -89,7 +88,7 @@ describe('#1318 E4/C4-δ2 — parité « le moteur ne nomme plus d’id, l’ent
     // n'importe quelle clé : la liaison clé ↔ valeur ATTEIGNABLE de la règle se vérifie donc ici, en
     // dérivant les valeurs du registre des règles (jamais une liste recopiée).
     const atteignables = (ruleId: string): string[] => {
-      const regle = ruleDef(ruleId);
+      const regle = entreeDe('reglesOptionnelles', ruleId, catalogueDuProcessus());
       if (!regle) return [];
       if (regle.kind === 'flag') return ['true', 'false'];
       if (regle.kind === 'mode') return regle.options.map(String);

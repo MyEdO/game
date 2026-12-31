@@ -13,7 +13,7 @@ import { lireSave } from './persistance/save';
 import { type SaveGame } from './persistance/formeDeLaSave';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { critiqueAuDe } from '../engine/critical.testkit';

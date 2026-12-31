@@ -19,7 +19,7 @@ import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { jetPourToucherDe } from '../engine/combat';
 import type { Combatant, HitLocation, Weapon } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { poserLInventaire } from '../engine/items/pose';
 

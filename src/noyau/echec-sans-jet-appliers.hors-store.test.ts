@@ -3,6 +3,7 @@
  * sans jet : il lit l'issue (`success`, `sl`), jamais le dé (LDB 09 l.30 ; #2588 Q1). Les étapes naissent
  * des monteurs de production (`rollStep`, `monoStep`, `bandStep`) ou de leur producteur réel.
  */
+import { versDisque } from '../data/schemas/grammaire/prose';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -15,7 +16,7 @@ import { activityById, applyTravelActivityResult } from '../engine/activities';
 import { travelActivitySpec } from '../engine/equipageDEtape';
 import { activiteMer, avecActivite } from '../engine/activiteMer.testkit';
 import { refusNePeutTenter } from '../engine/skills';
-import { datasetFile, datasetSerializeRoot, setDataset } from '../data/overrides';
+import { setDataset } from '../data/overrides';
 import { validateDataset } from '../data/schemas/validate';
 import { garanti } from '../lib/garanti';
 import { entreeDeRefus } from '../engine/journal';
@@ -139,7 +140,7 @@ describe('Activités en mer non tentables', () => {
   });
 
   // Porte de `CodexEdit.save` : la racine sérialisée du dataset, validée contre le schéma de son fichier.
-  const enregistrement = () => validateDataset(datasetFile('activities'), datasetSerializeRoot('activities'), catalogueDuProcessus());
+  const enregistrement = () => validateDataset('activities.json', versDisque(catalogueDuProcessus()['activities.json']), catalogueDuProcessus());
 
   it('Compendium : l’enregistrement refuse une Activité de contexte mer à Compétence libre — `SeaActivityPick` ne porte aucune Compétence choisie (MDG 80 l.3-37)', () => {
     const { tests: _tests, difficulty: _difficulty, ...sansCompetence } = activiteMer();

@@ -3,6 +3,7 @@
  * (`schemas/defs/regles/stakes.ts`) et refuse un renvoi mort (`foyerDeRegleSchema`). Ce fichier joue la résolution
  * (`resolveStake`) sur toutes les entrées et toutes les natures de source.
  */
+import { resolveStake } from './schemas/catalogue/enjeuDeCascade';
 import { describe, it, expect } from 'vitest';
 import { OPTIONAL_RULES } from '../engine/policy';
 import {
@@ -19,7 +20,6 @@ import {
   crewTestTypes,
   maladies,
   maneuvers,
-  resolveStake,
   mutations,
   mutationTables,
   trappings,
@@ -47,11 +47,11 @@ import {
 import { CATEGORY_BY_SOURCE_KIND } from '../engine/types';
 import { STRUCTURE_CRITICALS } from './structureCriticals';
 import { ARTILLERY_MISFIRE } from './artilleryMisfire';
-import { rangeesNommees } from './effectTables';
-import { datasetArray } from './overrides';
+import { rangeesNommees } from './schemas/catalogue/effectTables';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
-import { arcanePhenomena } from './arcanePhenomena';
+
+const { phenomena: arcanePhenomena } = catalogueDuProcessus()['arcane-phenomena.json'];
 
 /** UN id RÉEL par catégorie Codex atteignable depuis une nature de source — la sonde du chemin RÉEL
  *  (`resolveStake`) : un pool absent rendrait `rule: undefined` sur une entrée pourtant existante. */
@@ -61,7 +61,7 @@ const PROBE_ID: Record<string, string> = {
   mutations: mutations[0].id, etats: etats[0].id, psychologies: psychologies[0].id,
   maneuvers: maneuvers[0].id, creatures: creatures[0].id, activities: ACTIVITIES[0].id,
   regles: regles[0].id, actions: ACTIONS[0].id, tavernGames: 'cerevis', domains: domains[0].id, gods: gods[0].id, motivations: motivations[0].id, sortesDAmbition: sortesDAmbition[0].id, jauges: jauges[0].id, arcanePhenomena: arcanePhenomena[0].id, optionsDeCreation: optionsDeCreation[0].id, voiesDeDeplacement: voiesDeDeplacement[0].id, plansDeCarriere: plansDeCarriere[0].id,
-  imparfaiteRows: 'colere-purifier-la-chair', effectTableRows: rangeesNommees()[0].rangee.id, massBattleHazards: massBattleHazards[0].id, reglesOptionnelles: OPTIONAL_RULES[0].id, stations: stations[0].id, seaShanties: seaShanties[0].id,
+  imparfaiteRows: 'colere-purifier-la-chair', effectTableRows: rangeesNommees(catalogueDuProcessus())[0].rangee.id, massBattleHazards: massBattleHazards[0].id, reglesOptionnelles: OPTIONAL_RULES[0].id, stations: stations[0].id, seaShanties: seaShanties[0].id,
 };
 
 describe('un enjeu porte sa RÈGLE (#1117)', () => {
@@ -91,7 +91,7 @@ describe('un enjeu porte sa RÈGLE (#1117)', () => {
   it('chaque nature de SOURCE a son pool d’entrées', () => {
     // La table des natures de source est TOTALE — le pool doit l'être.
     const POOLS_MANQUANTS = Object.values(CATEGORY_BY_SOURCE_KIND).filter(
-      (cat) => !resolveStake({ key: { dataset: 'combat', kind: 'agir-malgre-effet', entryId: PROBE_ID[cat], entryCategory: cat } }).rule,
+      (cat) => !resolveStake({ key: { dataset: 'combat', kind: 'agir-malgre-effet', entryId: PROBE_ID[cat], entryCategory: cat } }, catalogueDuProcessus()).rule,
     );
     expect(POOLS_MANQUANTS, 'catégorie de source sans pool : le renvoi replierait en silence').toEqual([]);
   });
@@ -101,7 +101,7 @@ describe('un enjeu porte sa RÈGLE (#1117)', () => {
   it('une rangée de Colère des dieux renvoie sa règle : sa fiche, pas celle du kind', () => {
     const r = resolveStake({
       key: { dataset: 'combat', kind: 'agir-malgre-effet', entryId: 'colere-purifier-la-chair', entryCategory: 'imparfaiteRows' },
-    });
+    }, catalogueDuProcessus());
     expect(r.rule).toEqual({ category: 'imparfaiteRows', id: 'colere-purifier-la-chair' });
   });
 
@@ -119,7 +119,7 @@ describe('un enjeu porte sa RÈGLE (#1117)', () => {
     // Chemin RÉEL : la descente à l'entrée doit rendre le texte DE L'ENTRÉE, pas celui du kind.
     const gabarit = STAKES.find((e) => e.id === 'combat-psychologie')!.template;
     for (const p of psychologies.filter((x) => x.stake)) {
-      const r = resolveStake({ key: { dataset: 'combat', kind: 'combat-psychologie', entryId: p.id }, values: { indice: 2 } });
+      const r = resolveStake({ key: { dataset: 'combat', kind: 'combat-psychologie', entryId: p.id }, values: { indice: 2 } }, catalogueDuProcessus());
       expect(r.text, `${p.id} : l’étape rend le gabarit du kind au lieu de l’enjeu de l’entrée`).not.toBe(gabarit);
       expect(r.rule, `${p.id} : renvoi hors de sa propre fiche`).toEqual({ category: 'psychologies', id: p.id });
     }
@@ -145,10 +145,10 @@ describe('un enjeu porte sa RÈGLE (#1117)', () => {
     const gabarit = STAKES.find((e) => e.id === 'combat-manoeuvre-defense')!.template;
     // Les trous d'un enjeu (`{regleDuType}` du Souffle) reçoivent les valeurs de la composition (`ManeuverDef.enjeu`).
     const remplir = (texte: string) => texte.replace(/\{(\w+)\}/g, (_m, nom: string) => `«${nom}»`);
-    // L'enjeu d'une variante d'édition est celui du catalogue en vigueur (`VARIANT_RESOLVED_FIELDS`).
+    // L'enjeu d'une variante d'édition est celui du catalogue en vigueur.
     for (const m of collectionDuCatalogue('maneuvers', catalogueDuProcessus())) {
       const values = Object.fromEntries([...(m.stake ?? '').matchAll(/\{(\w+)\}/g)].map(([, nom]) => [nom, `«${nom}»`]));
-      const r = resolveStake({ key: { dataset: 'combat', kind: 'combat-manoeuvre-defense', entryId: m.id }, ...(Object.keys(values).length ? { values } : {}) });
+      const r = resolveStake({ key: { dataset: 'combat', kind: 'combat-manoeuvre-defense', entryId: m.id }, ...(Object.keys(values).length ? { values } : {}) }, catalogueDuProcessus());
       expect(r.text, `${m.id} : l’étape rend le gabarit du kind au lieu de l’enjeu de l’entrée`).not.toBe(gabarit);
       expect(r.text, `${m.id} : enjeu vide`).toBe(remplir(m.stake!));
       expect(r.rule, `${m.id} : renvoi hors de sa propre fiche`).toEqual({ category: 'maneuvers', id: m.id });
@@ -173,8 +173,8 @@ describe('un enjeu porte sa RÈGLE (#1117)', () => {
       artilleryMisfire: ARTILLERY_MISFIRE,
       structureCriticals: STRUCTURE_CRITICALS,
       massBattleHazards,
-      imparfaiteRows: datasetArray('imparfaites').flatMap((t) => t.entries),
-      effectTableRows: rangeesNommees().map((r) => r.rangee),
+      imparfaiteRows: collectionDuCatalogue('imparfaites', catalogueDuProcessus()).flatMap((t) => t.entries),
+      effectTableRows: rangeesNommees(catalogueDuProcessus()).map((r) => r.rangee),
       lieuxServices,
       methodesDIntrigue,
       navalTraits: NAVAL_TRAITS,
@@ -188,7 +188,7 @@ describe('un enjeu porte sa RÈGLE (#1117)', () => {
       // Les TROUS du gabarit sont remplis d'une valeur sonde : `resolveStake` est fail-closed sur un
       // trou vide, et ce test-ci mesure le RENVOI, pas le texte (la valeur réelle vient du producteur).
       const values = Object.fromEntries([...(e.template ?? '').matchAll(/\{(\w+)\}/g)].map((m) => [m[1], '·']));
-      const rule = resolveStake({ key: { dataset: e.cascade, kind: e.id, entryId }, values }).rule;
+      const rule = resolveStake({ key: { dataset: e.cascade, kind: e.id, entryId }, values }, catalogueDuProcessus()).rule;
       if (rule?.category !== e.entryCategory || rule.id !== entryId) {
         muettes.push(`${e.id} → attendu ${e.entryCategory}:${entryId}, obtenu ${rule ? `${rule.category}:${rule.id}` : 'aucun renvoi'}`);
       }
@@ -202,7 +202,7 @@ describe('un enjeu porte sa RÈGLE (#1117)', () => {
     const ecarts: string[] = [];
     for (const e of STAKES) {
       const values = Object.fromEntries([...(e.template ?? '').matchAll(/\{(\w+)\}/g)].map((m) => [m[1], '·']));
-      const r = resolveStake({ key: { dataset: e.cascade, kind: e.id }, values });
+      const r = resolveStake({ key: { dataset: e.cascade, kind: e.id }, values }, catalogueDuProcessus());
       const attendu = e.template?.replace(/\{\w+\}/g, '·');
       if (r.text !== attendu || r.rule?.id !== e.rule?.id) {
         ecarts.push(`${e.cascade}/${e.id} → texte ${r.text === attendu ? 'tenu' : 'ÉTRANGER'}, foyer ${r.rule?.id ?? 'aucun'} ≠ ${e.rule?.id ?? 'aucun'}`);

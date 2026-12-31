@@ -234,15 +234,6 @@
     "verrou": "src/noyau/codex/bande-en-ligne-guard.test.ts (scripts/guards/lib/bandeEnLigne.mjs)"
   },
   {
-    "id": "baseTestMods",
-    "type": "primitives.manifest",
-    "label": "baseTestMods",
-    "fichier": "src/engine/modificateursDAttaque.ts",
-    "concept": "modificateurs de combat bruts (Avantage×10 + État)",
-    "perimetre": "tout Test de combat",
-    "verrou": "—"
-  },
-  {
     "id": "actorIn",
     "type": "primitives.manifest",
     "label": "actorIn/acteursEnJeu/groupeEnJeu/apresLeReport/inBattleId/ecrireActeur/combattantsDeLaSerie",
@@ -560,7 +551,7 @@
   {
     "id": "conceptDe",
     "type": "primitives.manifest",
-    "label": "conceptDe/noeudDuConcept/posesPerdues",
+    "label": "conceptDe/posesPerdues",
     "fichier": "src/data/schemas/grammaire/concepts.ts",
     "concept": "concept du lexique des structures POSÉ sur un nœud de la grammaire : pose de nœud par identité exacte (un clone n'est pas lu), ou pose de classe de produit de fabrique `(fabrique, rôle, clés d'extra)` lue par `classeDeProduit` ; table unique `interne/poses.ts`, source de `IdConceptPose`, écrivains `marquerConcept`/`marquerConceptDeClasse` derrière le mur `murs/interne`, qui lèvent sur une double pose ; `posesPerdues`, les concepts posés qu'aucun nœud des racines n'atteint",
     "perimetre": "lecture du concept d'un nœud de schéma hors de `grammaire/` (lexique des structures, #3012)",
@@ -915,24 +906,6 @@
     "fichier": "src/lib/regex.ts",
     "concept": "alternation de chaînes, échappées, la plus longue d'abord",
     "perimetre": "toute alternation de chaînes cherchées telles quelles ; une variation par chaîne passe par `parChaine`",
-    "verrou": "regex.test.ts"
-  },
-  {
-    "id": "alternationDeRegex",
-    "type": "primitives.manifest",
-    "label": "alternationDeRegex",
-    "fichier": "src/lib/regex.ts",
-    "concept": "alternation de fragments de regex, ordre gardé",
-    "perimetre": "toute alternation dont un élément est un fragment de regex",
-    "verrou": "regex.test.ts"
-  },
-  {
-    "id": "espacesExtensibles",
-    "type": "primitives.manifest",
-    "label": "espacesExtensibles",
-    "fichier": "src/lib/regex.ts",
-    "concept": "chaque espace accepte une suite de blancs",
-    "perimetre": "toute chaîne échappée dont les espaces acceptent des blancs variables, seule ou en `parChaine` d'`alternationDe`",
     "verrou": "regex.test.ts"
   },
   {
@@ -1352,7 +1325,7 @@
   {
     "id": "armesDessinees",
     "type": "primitives.manifest",
-    "label": "armesDuCombattant/armesDEntite/equipementDAuteurDe/armeDeDessin/FormeDArme/emblemeDe",
+    "label": "armesDuCombattant/armesDEntite/equipementDAuteurDe/emblemeDe",
     "fichier": "src/noyau/equipementDessine.ts",
     "concept": "armes DESSINÉES d'un porteur, sans art, keyées par ids stables : les mains s'attribuent en UN lieu (`mainsDesArmes`) ; un combattant a ses armes tenues, chacune à sa main, puis rangées — objets des sets non tenus (`objetDeSlot`, `isWeaponActive`), puis le surplus des mains (`armesDuCombattant`, lues par `porteeDuCombattant`) ; une entité de scène déclare les siennes (`armesDEntite` sur `equipementDAuteurDe`), dont les choix `EntityAppearance.apparencesObjets`, keyés par trapping, passent par `deciderApparencesDesArmes` sous un TrappingResolver injecté ; une arme seule donne à lire sa forme (`armeDeDessin` : clés `CLES_ARME`, `candidats` par `apparencesCandidates` avec la racine en dernière entrée, `bouclier`, `hands` par `weaponHands`, sa main) ; l'emblème d'un porteur est celui de son apparence d'auteur, sinon de sa créature, sinon de la faction dont il est membre, sinon le symbole de son culte (`emblemeDe`)",
     "perimetre": "tout lecteur des armes d'un porteur : composition d'un combattant, éditeur d'apparences d'objets, rôles d'animation",
@@ -1373,7 +1346,7 @@
     "label": "apparencesCandidates/choisirApparenceDObjet/deciderApparencesDesArmes/racineDesCandidats/formeResolue/SourceDeForme",
     "fichier": "src/engine/items/apparence.ts",
     "concept": "forme racine mécanique `shape` copiée à la naissance ; `choisirApparenceDObjet` admet une décision explicite par `shape` et `formChoices` de la fiche résolue, puis écrit la même racine et l’apparence sur l’instance ; les CANDIDATS de l’objet porté lisent cette racine et la variante compatible, sans relire la fiche ; une arme naturelle ne publie aucun candidat ; `racineDesCandidats` lit la dernière entrée, que `formeResolue` rend (#2967)",
-    "perimetre": "tout lecteur d’une apparence ou de sa racine : dessin (`armeDeDessin`), icône d’inventaire, sélecteur Apparence de la fiche et admission par `poserLApparence` via `choisirApparenceDObjet`",
+    "perimetre": "tout lecteur d’une apparence ou de sa racine : dessin, icône d’inventaire, sélecteur Apparence de la fiche et admission par `poserLApparence` via `choisirApparenceDObjet`",
     "verrou": "src/engine/apparences-candidates.test.ts, src/noyau/partyFlow.test.ts, src/engine/creatureEquip.test.ts"
   },
   {

@@ -19,13 +19,10 @@ import { tileKey } from './monde/path';
 import { placeCombatant } from './monde/spawn';
 import { translaterFormation } from './monde/shipPostes';
 import { decalage } from './translationDeLaScene';
-import { capEnCombat, coquesDeLaScene } from './planDeNavire';
-import { bassinDeLaCaraque } from './planDeNavire.testkit';
-import { coquesEnVue } from './visionDuGroupe';
-import { buildScene } from './mapSpec';
+import { capEnCombat } from './planDeNavire';
 import { garanti } from '../lib/garanti';
 import { sourceDeLaGraine } from './rollSeam';
-import { findVehicleById } from '../data';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { tableDeLaCoque } from '../engine/shipBuild';
 import { vehicleCombatant } from '../engine/vehicle';
 import { attackModifiers } from '../engine/modificateursDAttaque';
@@ -195,44 +192,6 @@ describe('un véhicule mobile ne vire que par son déplacement ou sa manœuvre',
   });
 });
 
-describe('le groupe ne voit une coque terrestre que là où il la voit (#4471)', () => {
-  const heros = () => [createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 })];
-  /** Un pré où une rencontre pose une diligence et un brigand, en embuscade ou non, sous `lumiere`. */
-  const pre = (hidden: boolean, lumiere: 'jour' | 'nuit', x: number): Scene => buildScene({
-    id: 'pre', label: 'Pré', size: [30, 8], terrain: 'herbe', ambientLight: lumiere, heroStart: [1, 4],
-    encounters: [{ id: 'emb', hidden, enemies: [
-      { vehicule: { id: 'diligence' }, pos: { x, y: 3 }, label: 'Diligence' },
-      { creature: { id: 'humain' }, pos: { x: 3, y: 4 }, label: 'Brigand' },
-    ] }],
-  });
-  const lancer = (scene: Scene) => {
-    banc = ouvrirLeBanc();
-    banc.setState({ party: heros() });
-    banc.getState().lancerLaScene(scene);
-    return garanti(banc.getState().scene!.entities.find((e) => e.vehicule), 'diligence', 'entité de la rencontre').id;
-  };
-
-  it('en exploration, connue, elle se montre', () => {
-    const vue = lancer(pre(false, 'jour', 18));
-    expect(coquesEnVue(banc.getState(), banc.getState().scene!).map((c) => c.id)).toEqual([vue]);
-  });
-
-  it('en exploration, en embuscade, jamais', () => {
-    lancer(pre(true, 'jour', 18));
-    expect(coquesEnVue(banc.getState(), banc.getState().scene!)).toEqual([]);
-  });
-
-  it('au combat, hors de vue de nuit, elle ne se montre pas ; un navire posé par ses ponts, le plateau, toujours', () => {
-    const id = lancer(pre(false, 'nuit', 26));
-    banc.getState().lancerLeCombat('emb', undefined, { noSurprise: true });
-    expect(coquesDeLaScene(banc.getState().scene!).map((c) => c.id)).toEqual([id]);
-    expect(coquesEnVue(banc.getState(), banc.getState().scene!)).toEqual([]);
-    const bassin = bassinDeLaCaraque('N');
-    const enEmbuscade = { ...bassin, entities: bassin.entities.map((e) => (e.vehicule ? { ...e, combat: { hiddenUntilCombat: true } } : e)) };
-    expect(coquesEnVue(banc.getState(), enEmbuscade).map((c) => c.id)).toEqual(['c1']);
-  });
-});
-
 describe('une bataille née d’un trajet : ses coques sont sur sa voie (MSRC 29 l.7-17 ; MDG 68 l.7-18)', () => {
   /** La table de coque du véhicule `id`, membre d'une rencontre lancée pendant un trajet sur `voie`, ou hors trajet. */
   const tableEnBataille = (id: string, voie?: string) => {
@@ -242,7 +201,7 @@ describe('une bataille née d’un trajet : ses coques sont sur sa voie (MSRC 29
     lieu.entities = [{ id: 'depart', kind: 'heroStart', pos: { x: 1, y: 1 } }, { id: 'coque', kind: 'personnage', vehicule: { id }, pos: { x: 10, y: 10 } }];
     lieu.encounters = [{ id: 'enc', members: [{ entityId: { id: 'coque' } }] }];
     banc.getState().lancerLaScene(lieu);
-    if (voie) banc.setState({ travelPlan: { routeId: 'r', km: 1, mode: 'mer', vehicle: vehicleCombatant(garanti(findVehicleById('barge-fluviale'), 'barge', 'véhicule'), 'trajet', voie) } } as never);
+    if (voie) banc.setState({ travelPlan: { routeId: 'r', km: 1, mode: 'mer', vehicle: vehicleCombatant(garanti(entreeDe('vehicles', 'barge-fluviale', catalogueDuProcessus()), 'barge', 'véhicule'), 'trajet', voie) } } as never);
     banc.getState().lancerLeCombat('enc', undefined, { noSurprise: true });
     return tableDeLaCoque(banc.getState().battle!.combatants.find((c) => c.id === 'coque')!)?.id;
   };

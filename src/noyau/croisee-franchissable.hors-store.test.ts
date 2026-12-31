@@ -4,7 +4,7 @@ import { type Scene } from './monde/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { placeCombatant } from './monde/spawn';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import type { CascadeStep } from './pendings/cascade';
 import { aretesUtilisables } from './aretes';

@@ -8,6 +8,9 @@
  *
  * Les entrées et les rangées se lisent dans la donnée par leur FORME (résolveur, champs), jamais par leur id.
  */
+import { relanceGratuite } from '../engine/activeFlags';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { offertASonEdition } from '../data/schemas/catalogue/catalogue';
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
@@ -18,10 +21,9 @@ import { actorStatus } from '../engine/social';
 import { entrainementOptions, cleDEntrainement } from '../engine/apprentissage';
 import { orderCatalog } from '../engine/activities';
 import { type ActivityDef } from '../engine/equipageDEtape';
-import { ACTIVITIES, careers, findTrappingById, offertASonEdition } from '../data';
+import { ACTIVITIES, careers, findTrappingById } from '../data';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { freeRerollOf } from '../engine/activeFlags';
 import { sommeDesModificateursDR, type Combatant } from '../engine/types';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes, poseSansEffet, jetSansEffet, draineCascade } from './cascade.testkit';
@@ -74,7 +76,7 @@ const accordees = (banc: Banc) => banc.getState().interlude!.perHero[lui(banc).i
 
 /** L'entrée jouable de l'édition `edition`, de forme `forme`. */
 const entree = (edition: '4e' | '5e', forme: (a: ActivityDef) => boolean): ActivityDef => {
-  const a = ACTIVITIES.find((x) => forme(x) && !x.blocked && offertASonEdition(x, edition));
+  const a = ACTIVITIES.find((x) => forme(x) && !x.blocked && offertASonEdition(x, edition, catalogueDuProcessus()));
   if (!a) throw new Error(`aucune entrée ${edition} de cette forme`);
   return a;
 };
@@ -153,9 +155,9 @@ describe('Combat Training et Levy : une relance d’un Test de combat pour l’a
     const banc = bancDe(heros('soldat-5e', '5e'));
     ouvrir(banc);
     pratiquer(banc.getState, lui(banc).id, COMBAT.id);
-    expect([activiteOuverte(banc.getState()), accordees(banc) - restantes(banc), freeRerollOf(lui(banc), 'corps-a-corps', true)]).toEqual([null, 1, false]);
+    expect([activiteOuverte(banc.getState()), accordees(banc) - restantes(banc), (relanceGratuite(lui(banc), 'corps-a-corps', true, undefined) !== undefined)]).toEqual([null, 1, false]);
     clore(banc);
-    expect([freeRerollOf(lui(banc), 'corps-a-corps', true), freeRerollOf(lui(banc), 'charme', true)]).toEqual([true, false]);
+    expect([(relanceGratuite(lui(banc), 'corps-a-corps', true, undefined) !== undefined), (relanceGratuite(lui(banc), 'charme', true, undefined) !== undefined)]).toEqual([true, false]);
   });
 
   it('cumulable : deux Endeavours, deux relances', () => {
@@ -174,7 +176,7 @@ describe('Combat Training et Levy : une relance d’un Test de combat pour l’a
     jouerLeJet(banc, true);
     draineCascade(banc.getState);
     clore(banc);
-    expect(freeRerollOf(lui(banc), 'projectiles', true)).toBe(true);
+    expect((relanceGratuite(lui(banc), 'projectiles', true, undefined) !== undefined)).toBe(true);
   });
 });
 
@@ -198,9 +200,9 @@ describe('Consult an Expert : l’entrée d’offre portée par qui consulte (CR
     ouvrir(banc);
     const avant = banc.getState().interlude!.perHero.B.left;
     chercherUnExpert(banc, 'B', CONSULTER.id, reussi);
-    expect([hB(banc).expertConnu?.niveau, banc.getState().favors?.map((f) => [f.heroId, f.niveau, f.sens]), freeRerollOf(hB(banc), 'savoir', true), avant - banc.getState().interlude!.perHero.B.left])
+    expect([hB(banc).expertConnu?.niveau, banc.getState().favors?.map((f) => [f.heroId, f.niveau, f.sens]), (relanceGratuite(hB(banc), 'savoir', true, undefined) !== undefined), avant - banc.getState().interlude!.perHero.B.left])
       .toEqual([3, [['B', NIVEAU, 'due']], true, 1]);
-    expect([hA(banc).expertConnu, freeRerollOf(hA(banc), 'savoir', true)]).toEqual([undefined, false]);
+    expect([hA(banc).expertConnu, (relanceGratuite(hA(banc), 'savoir', true, undefined) !== undefined)]).toEqual([undefined, false]);
   });
 
   it('expert déjà connu de B : sans Test, un Endeavour, la Faveur et la relance sur B', () => {
@@ -208,7 +210,7 @@ describe('Consult an Expert : l’entrée d’offre portée par qui consulte (CR
     ouvrir(banc);
     const avant = banc.getState().interlude!.perHero.B.left;
     pratiquer(banc.getState, 'B', CONSULTER.id);
-    expect([testOuvert(banc.getState()), avant - banc.getState().interlude!.perHero.B.left, banc.getState().favors?.map((f) => f.heroId), freeRerollOf(hB(banc), 'savoir', true)])
+    expect([testOuvert(banc.getState()), avant - banc.getState().interlude!.perHero.B.left, banc.getState().favors?.map((f) => f.heroId), (relanceGratuite(hB(banc), 'savoir', true, undefined) !== undefined)])
       .toEqual([null, 1, ['B'], true]);
   });
 });

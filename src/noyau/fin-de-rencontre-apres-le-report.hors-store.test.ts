@@ -37,7 +37,7 @@ import { bus, EVT } from './bus';
 import { effetsDeLAppel } from './effetsDeLAppel';
 import type { Evenement } from './partie/appels';
 import { flowFromEffects } from './monde/flow';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant } from '../engine/types';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { catalogueDeCibleInconsciente, frapper } from './coupHorsBataille.testkit';

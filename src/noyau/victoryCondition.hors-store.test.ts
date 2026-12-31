@@ -5,7 +5,7 @@ import { draineCascade } from './cascade.testkit';
 import { faitsDuJournal } from './combatLog.testkit';
 import { checkBattleOver } from './combat/finDeCombat';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { structureIsDown, structureDownKey } from './monde/scene';
 import type { Scene, VictoryCondition } from './monde/scene';
 import type { Combatant } from '../engine/types';

@@ -8,13 +8,15 @@
  *     appliqués depuis le Flow. L'invocation (`summon`) est couverte de bout en bout par
  *     `summon-flow.test.ts` ; on vérifie ici qu'elle vit dans le Flow.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyCast } from './combat/resolutionDuSort';
 import { effectiveSpellOf } from './combat/surincantation';
 import { herosDeScenario, groupeDeScenario } from '../scenes/test-scenarios/_heros';
-import { findCreatureById, findSpellById } from '../data';
+import { findSpellById } from '../data';
 import { spellEffectOps } from '../engine/flowCore';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { effectiveChar, poserLesBlessures } from '../engine/characteristics';
@@ -43,7 +45,7 @@ describe('effets « lourds » présents dans le Flow éditable (données app-own
     for (const [id, creature] of summons) {
       const creatureId = opOf(id, 'summon')?.creature.id;
       expect(creatureId, id).toBe(creature);
-      expect(findCreatureById(creatureId), `${id}: la référence résout une vraie créature`).toBeTruthy();
+      expect(entreeDe('creatures', creatureId, catalogueDuProcessus()), `${id}: la référence résout une vraie créature`).toBeTruthy();
     }
   });
 
@@ -63,7 +65,7 @@ describe('résolution au lancement depuis le Flow', () => {
   it('Forme bestiale : la métamorphose (op polymorph) remplace les Caractéristiques du lanceur', () => {
     const w = herosDeScenario(idsDeTest, 'sorcier');
     banc.setState({ party: [w] as Combatant[] });
-    const ours = findCreatureById('ours')!;
+    const ours = entreeDe('creatures', 'ours', catalogueDuProcessus())!;
     expect(typeof ours.char.force).toBe('number');
     applyCast(banc.getState, banc.setState, PASSE, w, [w], effectiveSpellOf({ spellId: 'forme-bestiale', effetAuChoix: 'forme/ours' }, w)!, ok(2), false);
     const after = banc.getState().party.find((h) => h.id === w.id)!;

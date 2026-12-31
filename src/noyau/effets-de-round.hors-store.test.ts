@@ -17,7 +17,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade, draineEtapes } from './cascade.testkit';
 import { fireTurnStartTriggers } from './combat/turnHooks';
 import { runCombatHooks } from './combatHooks';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { applyZoneCrossings } from './combatPlacement';
 import type { BattleState } from './etatDeBataille';
 import { castCommitZone } from './combat/lancement';

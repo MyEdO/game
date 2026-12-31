@@ -3,9 +3,10 @@
  * (`data/schemas/grammaire/sousListes.ts`), donc hors du stock marchand (`trappingsInstanciables`) et
  * refusés au `curated` d'un archétype (`defs/commerce/merchants.ts`), tout en restant au catalogue.
  */
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { trappings, trappingsInstanciables, findTrappingById, MERCHANT_ARCHETYPES, findMerchantArchetypeById } from '../data';
+import { trappings, trappingsInstanciables, findTrappingById, MERCHANT_ARCHETYPES } from '../data';
 import { dansLaSousListe } from '../data/schemas/grammaire/lectures-d-ids';
 import { INSTANCIABLE_PAR_ID } from '../data/schemas/grammaire/sousListes';
 import { schema as merchantsSchema } from '../data/schemas/defs/commerce/merchants';
@@ -54,7 +55,7 @@ describe('stock marchand — lit la vue', () => {
   });
 
   it('repas-auberge (objet) reste au curated de la Tavernière', () => {
-    expect(findMerchantArchetypeById('taverniere')?.curated).toContain('repas-auberge');
+    expect(entreeDe('merchants', 'taverniere', catalogueDuProcessus())?.curated).toContain('repas-auberge');
   });
 });
 

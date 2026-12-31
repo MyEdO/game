@@ -3,6 +3,7 @@
  * chapitre s'ouvre, le cap pris sur les planches OUVRE la traversée, et l'accostage FERME le
  * chapitre. Aucune donnée de fixture — la campagne committée est le sujet.
  */
+import { campagneDuJeu } from '../../../src/noyau/campagneLivree.testkit';
 import { idsDeTest, type ConditionCtx } from '../../../src/noyau/moteur.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ENTREES_DU_BANC, ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
@@ -11,7 +12,7 @@ import { tousLesHerosDeScenario } from '../../../src/scenes/test-scenarios/_hero
 import { routesFrom, visiblePlaces } from '../../../src/noyau/routesDuPlan';
 import { campagnes } from '../campagnes';
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
-import { campagneDuJeu, paquetDuJeu } from '../../../src/noyau/campagneLivree';
+import { paquetDuJeu } from '../../../src/noyau/campagneLivree';
 import { poserLeGroupe } from '../../../src/noyau/marcheDuGroupe';
 import { lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
 

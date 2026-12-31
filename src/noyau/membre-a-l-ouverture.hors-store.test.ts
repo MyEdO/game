@@ -5,7 +5,7 @@ import { encounterMemberSchema } from '../data/schemas/defs-scenes/scene';
 import { entreeDeRefus } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { garanti } from '../lib/garanti';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { finishCombatEnd } from './combat/victoire';
 import { heroDuDuel, MELEE } from './combatDeTest.testkit';

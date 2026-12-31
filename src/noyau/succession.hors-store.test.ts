@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createHero } from '../engine/character';
 import { idsDeTest, rosterDeTest } from '../engine/idsDeTest.testkit';
 import type { IdDeHerosDuRoster } from '../lib/idDeHerosDuRoster';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc } from './banc.testkit';
 import { placeDuHeros } from './compagnies';
 import { brouillonComplet, engage } from './creation/engagement.testkit';

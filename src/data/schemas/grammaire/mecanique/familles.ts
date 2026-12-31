@@ -19,7 +19,7 @@ import type {
   EffetDeclencheAuPeche,
 } from './typesDesOps';
 
-/** Les familles construites, en lecture seule — racines de la garde du masquage (`parse-de-mesure.test.ts`). */
+/** Les familles construites, en lecture seule — racines de la garde du masquage (`parse-de-mesure.test.ts`). @internal */
 export function famillesConstruites(): readonly FamilleMecanique[] {
   return [...FAMILLES.values()];
 }

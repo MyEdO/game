@@ -47,8 +47,6 @@ export function lectureBruteDeCollection(p: {
   nom: string;
   liaisons: readonly { readonly module: string; readonly exporte: string }[];
   json: string;
-  seam: { readonly module: string; readonly fonctions: readonly string[] };
-  dataset: string;
 }): Construction & { readonly indice: (texte: string) => boolean };
 export function appelReserve(p: {
   nom: string;

@@ -12,7 +12,7 @@ import type { Jeu } from './etat';
 import type { BatchParticipant, CascadeStep } from './pendings/cascade';
 import type { Combatant } from '../engine/types';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { castSpell, ouvrirLIncantation } from './combat/incantation';
 import { pousserLeContreSort } from './combat/contreSort';
 import { entreesDuContreSort } from './combatDeTest.testkit';

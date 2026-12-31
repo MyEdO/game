@@ -177,11 +177,6 @@ export function withFaction({ faction: _faction, ...sans }: CreatorDraft, factio
   const d = { ...sans, faction }, admis = sexesAdmis(d, cat);
   return admis.includes(d.apparence.sex) ? d : withSexe(d, admis[0], cat);
 }
-/** Sexe suivant des sexes offerts (`sexesAdmis`), en boucle. */
-export function withSexeSuivant(d: CreatorDraft): CreatorDraft {
-  const options = sexesAdmis(d);
-  return withSexe(d, options[(options.indexOf(d.apparence.sex) + 1) % options.length]);
-}
 /** Le brouillon `d` aux rangs `rangs` tombés dans la banque de noms de la race `race`, un réservoir d'un seul élément lu
  *  sans dé ; le nom s'écrit au dernier rang (`banqueDeNoms`). LDB 06 l.305-317 ; NADJ 51 l.55-72 ; ADE II 08 l.224-281 */
 export function avecLesRangsDuNom(d: CreatorDraft, race: string, rangs: readonly number[], cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
@@ -258,13 +253,6 @@ export function stepIds(d: Pick<CreatorDraft, 'procedure' | 'speciesId' | 'caree
   // #6003
   if (variantesOffertes(d, cat).length) ids.splice(1, 0, 'variante');
   return ids;
-}
-
-/** L'étape de rang `i` de l'assistant du brouillon `d` ; au-delà de la dernière (la règle des signes astraux a retiré une
- *  étape), la dernière. */
-export function etapeDeRang(d: Pick<CreatorDraft, 'procedure' | 'speciesId' | 'careerId'>, i: number, cat: Catalogue = catalogueDuProcessus()): StepId {
-  const ids = stepIds(d, cat);
-  return ids[i] ?? garanti(ids[ids.length - 1], i, 'dernière étape de l’assistant');
 }
 
 // ── Validation par étape ──

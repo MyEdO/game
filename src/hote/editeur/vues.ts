@@ -29,7 +29,6 @@ const ZONES_DES_DOCUMENTS: { readonly [K in SorteDeDocument]: (s: SessionDEditio
   scene: zonesDeLaScene,
   carte: zonesDeLaCarte,
   narratif: () => ({}),
-  projet: () => ({}),
 };
 
 /** Chaque zone de l'éditeur, vide : celles qu'un document ne montre pas le restent. */
@@ -78,7 +77,7 @@ export function zonesDeLEditeur(s: SessionDEdition): ZonesDeLEditeur {
 }
 
 /** Les documents que le menu Fichier ouvre (`{ geste: 'document' }`). #3606 */
-const DOCUMENTS_DU_MENU = ['scene', 'carte', 'narratif', 'projet'] as const;
+const DOCUMENTS_DU_MENU = ['scene', 'carte', 'narratif'] as const;
 
 /** Les avertissements que la validation montre d'emblée ; au-delà, leur nombre. */
 const AVERTISSEMENTS_MONTRES = 20;

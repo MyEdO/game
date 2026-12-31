@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 /** La fiche montre sous le nom la valeur du PNJ que rend le noyau (`valeurDuCombattant`), sur ses quatre corps : profil
  *  du bestiaire, PNJ de carrière, façon PJ, statbloc. MyEdO/game#6552 */
+import { careersForSpecies } from '../../../src/data/schemas/catalogue/carrieresAleatoires';
 import { sansInsecables } from '../../../src/lib/insecables.testkit';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { careersForSpecies, entreeDe, especesOffertes, newDraft } from '../../../src/noyau';
+import { entreeDe, especesOffertes, newDraft } from '../../../src/noyau';
 import { profilsDuBestiaire, valeurDuPersonnage } from '../atelier';
 import { cat, choisir, ecrite, page, presser } from './page.testkit';
 

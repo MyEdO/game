@@ -1,9 +1,9 @@
+import { decorDuPlan } from '../noyau/decorDeCarte';
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc } from '../noyau/banc.testkit';
 import {
   DESSINS_DES_MOTIFS,
   LARGEUR_DU_SYMBOLE,
-  decorDuPlan,
   editer,
   emptyNarratif,
   mondeEnVue,

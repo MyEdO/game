@@ -3,19 +3,20 @@
  * remplacé les quatre validateurs manuscrits. On y verrouille, sur un projet-JOUET minimal :
  *  - la FORME reçue par le seam, AVANT `normalizeScene`/`resolvePortRef` (collections absentes,
  *    port SPARSE `{ref}`) — VERTE, sinon le schéma refuserait un document que l'app charge ;
- *  - les sémantiques, chacune ROUGE avec le CHEMIN et l'id fautif : FK `activeAxes`, invariants du
+ *  - les sémantiques, chacune ROUGE avec le CHEMIN et l'id fautif : invariants du
  *    narratif, FK intra-document `presetId` ;
  *  - l'ENVELOPPE que la fabrique `document()` pose depuis #1552 : le `type` du document et celui de
  *    chaque scène embarquée, l'IDENTITÉ requise (`id`/`label`/`versionContenu`) et la PROVENANCE
  *    (`source` ∨ `maison`) ;
  *  - le `schema` littéral courant (un document non migré n'entre pas par cette porte).
  */
+import { entreeDe } from '../catalogue/catalogue';
 import { describe, it, expect } from 'vitest';
 import type { GameOp } from '../grammaire/mecanique/typesDesOps';
 import { projetSchema } from './projet';
 import { schema as catalogueDesObjets } from '../defs/objets/trappings';
 import { schema as bestiaire } from '../defs/creatures/creatures';
-import { findCreatureById } from '../../index';
+
 import { noeudsAuChemin } from '../grammaire/descente';
 import { parseProject } from '../../../noyau/documentDeProjet';
 import { choixDuNoeud } from '../../../noyau/codex/editFields';
@@ -331,7 +332,7 @@ describe('références de campagne dans la scène, les dotations et les objets e
 
   it('le Bestiaire et le preset mesurent la possession typée et la dotation directe dans leurs portées propres', () => {
     const monture = { type: 'creature', id: 'cheval-de-guerre-leger' };
-    const fiche = { ...findCreatureById('humain')!, trappings: [monture, { id: 'arme-simple' }] };
+    const fiche = { ...entreeDe('creatures', 'humain', catalogueDuProcessus())!, trappings: [monture, { id: 'arme-simple' }] };
     const reperes = jugerSousCatalogue(catalogueDuProcessus(), () => mesureDuParse(bestiaire, [fiche])).reperes.filter((r) => r.path.includes('trappings'));
     expect(reperes.map((r) => r.type)).toEqual(['creature', 'trapping']);
 

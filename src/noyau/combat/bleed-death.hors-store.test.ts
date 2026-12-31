@@ -10,7 +10,7 @@ import { ev, prolonger } from '../combatLog';
 import { hasCondition, loseWounds } from '../../engine/conditions';
 import { stacks } from '../../engine/pionsDEtat';
 import { poserLEtat } from '../../engine/poseDesEtats';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import type { Combatant } from '../../engine/types';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { nomDe } from '../../engine/nom';

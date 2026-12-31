@@ -3,12 +3,11 @@
  * (`LDB 77 l.7`) en tête ; les caps qu'une entité peut prendre, ceux que son type admet (`capDecorAdmis`).
  */
 import { describe, expect, it } from 'vitest';
-import { capsOfferts, DOCUMENTS, fichesDePersonnage } from './sceneEditLecture';
-import { choixDuChamp, formulaireDe } from './porteursDuProjet';
+import { capsOfferts, fichesDePersonnage } from './sceneEditLecture';
+import { choixDuChamp } from './porteursDuProjet';
 import { sourceServie } from './edition/adresseDeProse';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { type SceneEntity } from './monde/scene';
-import { documentDeProjet } from './documentDeProjet';
 import { decorBoiteDeTest, LIVRE_DE_SCENE, LIVRE_DU_PERSONNAGE } from './monde/sceneCatalogue.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
@@ -24,7 +23,6 @@ import { emptyScene } from './monde/sceneNeuve';
 
 const VIDE = catalogueDeTest({});
 const DECOR = decorBoiteDeTest(idDeFixtureSousCatalogue('prop', 'decor-de-lecture', undefined, VIDE));
-const AXE = idDeFixtureSousCatalogue('axe', 'axe-de-projet-du-banc', undefined, VIDE);
 const [STANDARD] = LIVRE_DU_PERSONNAGE['creatures.json'];
 const { M, B: _blessures, ...caracteristiques } = STANDARD.char;
 const ESPECE = idDeFixtureSousCatalogue('species', 'espece-de-lecture', undefined, VIDE);
@@ -62,7 +60,6 @@ const CAT = catalogueDeTest({
     baseChar: caracteristiques, skills: [], talents: [], grantGroups: [],
     profilStandard: { id: idDeFixtureSousCatalogue('creature', STANDARD.id, undefined, VIDE) },
   }],
-  'axes.json': [{ id: AXE, type: 'axes', label: 'Axe du projet de test', maison: 'Axe du formulaire de test.' }],
   'classes.json': [{ id: 'citadins', type: 'classes', label: 'Classe du banc', trappings: [], source: SOURCE }],
   'careers.json': [{ id: CARRIERE, type: 'careers', label: 'Carrière du passeur', class: { id: 'citadins' }, source: SOURCE }],
   'careerLevels.json': [{
@@ -141,20 +138,5 @@ describe('les lectures de l’édition', () => {
     }, ['usable', 'actions', 0, 'flow', 'condition', 'etat'], cadre);
     expect(choix({ kind: 'etat', etat: '', value: '' })).toEqual([{ valeur: 'issue', libelle: 'Issue du procès', refus: null }]);
     expect(choix({ kind: 'parCeSort' })).toBeUndefined();
-  });
-
-  it('projette dans les réglages du projet ses seuls axes actifs, et les y réécrit', () => {
-    const scene = { ...emptyScene('bourg', 4, 4, CAT), label: 'Le Bourg' };
-    const projet = documentDeProjet(
-      { type: 'projet', id: 'essai', label: 'Essai', versionContenu: 1, maison: 'fixture de test' },
-      [scene],
-      { narratif: emptyNarratif(), activeAxes: [AXE] },
-    );
-    const reglages = DOCUMENTS.projet.lire(projet, scene.id)!;
-    expect(reglages).toStrictEqual({ id: 'essai', activeAxes: [AXE] });
-    expect(formulaireDe('projet', reglages, { scene, projet, source: sourceServie(null), catalogue: CAT }).map(({ key }) => key)).toEqual(['activeAxes']);
-    const vierge = DOCUMENTS.projet.ecrire(projet, scene.id, { id: projet.id });
-    expect(DOCUMENTS.projet.lire(vierge, scene.id)).toStrictEqual({ id: 'essai' });
-    expect(DOCUMENTS.projet.ecrire(vierge, scene.id, reglages)).toStrictEqual(projet);
   });
 });

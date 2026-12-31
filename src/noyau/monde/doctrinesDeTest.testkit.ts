@@ -3,8 +3,9 @@
  * complets posés par lui, son id frappé par `idDeFixture` ; le test la pose au seam du registre (`poserLeDataset`).
  */
 import type { DoctrineData } from '../../data';
-import type { PoidsDeDoctrine } from '../../data/schemas/defs/combat/doctrines';
 import { idDeFixture } from '../../data/idDeFixture.testkit';
+
+type PoidsDeDoctrine = DoctrineData['poids'];
 
 /** Les poids d'une fixture qui n'en dévie aucun. */
 export const POIDS_DE_TEST: PoidsDeDoctrine = {

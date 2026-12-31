@@ -8,12 +8,20 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import {
-  creerPartie, etatInitialDuJeu, activeCombatant, actionGate, offresDeLActif,
-  type ActionCtx, type EntreesDeLaPartie, type Intention, type Jeton, type Partie, type ResultatDeLAppel,
+  creerPartie,
+  etatInitialDuJeu,
+  activeCombatant,
+  actionGate,
+  offresDeLActif,
+  type EntreesDeLaPartie,
+  type Intention,
+  type Jeton,
+  type Partie,
+  type ResultatDeLAppel,
 } from './index';
 import { hasCondition, projeterLesEtats } from '../engine/conditions';
 import { poserLEtat } from '../engine/poseDesEtats';
-import { ACTION_GATES } from './gestesOfferts';
+import { ACTION_GATES, type ActionCtx } from './gestesOfferts';
 import { ACTIONS, type ActionDef } from '../data/index';
 import { aRecharger } from '../engine/weaponLoad';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';

@@ -1,7 +1,8 @@
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { describe, it, expect } from 'vitest';
 import { crewRoleValue, undercrewPenalty, weeklyCrewWageBrass, soldeDuRole } from './crewMorale';
 import { toBrass, priceToMoney } from './money';
-import { crewRoles, crewTestTypes, findCreatureById, findCrewRoleById } from '../data';
+import { crewRoles, crewTestTypes } from '../data';
 import { traumaById } from './evolutionDesTraumas';
 import type { Combatant, SkillInstance } from './types';
 import { propulsionsDuNavire } from './shipBuild';
@@ -27,13 +28,13 @@ describe('Catalogue des rôles d’équipage + types de Test (MDG 73) — donné
       expect(r.skills.length).toBeGreaterThanOrEqual(1);
     }
     // Mousse = Voile OU Ramer (le RAW donne deux compétences pour ce rôle).
-    expect(findCrewRoleById('mousse')!.skills.map((s) => s.id)).toEqual(['voile', 'ramer']);
+    expect(entreeDe('crewRoles', 'mousse', catalogueDuProcessus())!.skills.map((s) => s.id)).toEqual(['voile', 'ramer']);
   });
 
   it('chaque type de Test référence des rôles existants, dont son rôle ESSENTIEL', () => {
     for (const tt of crewTestTypes) {
       expect(tt.roles).toContain(tt.essential.id);
-      for (const roleId of tt.roles) expect(findCrewRoleById(roleId)).toBeDefined();
+      for (const roleId of tt.roles) expect(entreeDe('crewRoles', roleId, catalogueDuProcessus())).toBeDefined();
     }
     // Tir de batterie → Artilleur essentiel (MDG 73).
     const batt = crewTestTypes.find((t) => t.id === 'batterie')!;
@@ -48,9 +49,9 @@ describe('Barème d’embauche (MDG 77 l.11-20) — porté par le profil du best
       timonier: 'marin', vigie: 'marin', chansonnier: 'marin',
       mousse: 'mousse', artilleur: 'mercenaire-experimente', cuisinier: 'nautonier-mer-des-griffes', chirurgien: 'medecin-de-bord',
     });
-    for (const r of crewRoles) expect(soldeDuRole(r), r.id).toEqual(findCreatureById(r.profil.id)!.embauche);
+    for (const r of crewRoles) expect(soldeDuRole(r), r.id).toEqual(entreeDe('creatures', r.profil.id, catalogueDuProcessus())!.embauche);
     // MDG 77 l.15-20 : une ligne par profil, colonnes NON multiples l'une de l'autre (verbatim).
-    const bareme = (id: string) => findCreatureById(id)!.embauche;
+    const bareme = (id: string) => entreeDe('creatures', id, catalogueDuProcessus())!.embauche;
     const ligne = (note: string, daily: [number, number], weekly: [number, number]) => ({
       daily: { gold: daily[0], silver: daily[1], brass: 0 }, weekly: { gold: weekly[0], silver: weekly[1], brass: 0 },
       source: { book: 'mer-des-griffes', page: 126, note },
@@ -70,7 +71,7 @@ describe('Barème d’embauche (MDG 77 l.11-20) — porté par le profil du best
     expect(weeklyCrewWageBrass([{ role: 'mousse', count: 1 }])).toBe(288);
     expect(weeklyCrewWageBrass([{ role: 'capitaine', count: 1 }])).toBe(1200);
     expect(weeklyCrewWageBrass([{ role: 'mousse', count: 2 }, { role: 'capitaine', count: 1 }])).toBe(288 * 2 + 1200);
-    expect(weeklyCrewWageBrass([{ role: 'mousse', count: 1 }])).toBe(toBrass(priceToMoney(soldeDuRole(findCrewRoleById('mousse')!)!.weekly)));
+    expect(weeklyCrewWageBrass([{ role: 'mousse', count: 1 }])).toBe(toBrass(priceToMoney(soldeDuRole(entreeDe('crewRoles', 'mousse', catalogueDuProcessus())!)!.weekly)));
     expect(weeklyCrewWageBrass(undefined)).toBe(0);
     expect(weeklyCrewWageBrass([])).toBe(0);
     expect(weeklyCrewWageBrass([{ role: 'inexistant', count: 3 }])).toBe(0);
@@ -80,16 +81,16 @@ describe('Barème d’embauche (MDG 77 l.11-20) — porté par le profil du best
 describe('crewRoleValue — lit la VRAIE valeur de Compétence du membre (meilleure pour Mousse)', () => {
   it('Artilleur → Projectiles (Poudre noire) ; Mousse → meilleure de Voile/Ramer', () => {
     const artilleur = mk({ dexterite: 60 }, [{ id: 'projectiles', advances: 20, spec: 'poudre-noire' }]);
-    expect(crewRoleValue(artilleur, findCrewRoleById('artilleur')!, NAVIGATION).value).toBe(80);
+    expect(crewRoleValue(artilleur, entreeDe('crewRoles', 'artilleur', catalogueDuProcessus())!, NAVIGATION).value).toBe(80);
     const mousse = mk({ dexterite: 30 }, [{ id: 'voile', advances: 25, spec: 'cogue' }]); // Voile 55 > Ramer (repli 30)
-    expect(crewRoleValue(mousse, findCrewRoleById('mousse')!, NAVIGATION).value).toBe(55);
+    expect(crewRoleValue(mousse, entreeDe('crewRoles', 'mousse', catalogueDuProcessus())!, NAVIGATION).value).toBe(55);
   });
 });
 
 describe('crewRoleValue — la Compétence de propulsion du rôle porte la Spécialisation du navire (MDG 60 l.8-9)', () => {
   it('Timonier Voile (Drakkar) 30 / Voile (Cogue) 10 : la Cogue lit Voile (Cogue), le Knarr Voile (Drakkar)', () => {
     const timonier = mk({ dexterite: 40 }, [{ id: 'voile', advances: 30, spec: 'drakkar' }, { id: 'voile', advances: 10, spec: 'cogue' }]);
-    const role = findCrewRoleById('timonier')!;
+    const role = entreeDe('crewRoles', 'timonier', catalogueDuProcessus())!;
     expect(crewRoleValue(timonier, role, NAVIGATION)).toEqual({ value: 50, used: { id: 'voile', spec: 'cogue' } });
     const knarr = propulsionsDuNavire('knarr', undefined, 'maritime', catalogueDuProcessus())[0].competence;
     expect(crewRoleValue(timonier, role, knarr)).toEqual({ value: 70, used: { id: 'voile', spec: 'drakkar' } });
@@ -99,7 +100,7 @@ describe('crewRoleValue — la Compétence de propulsion du rôle porte la Spéc
 describe('crewRoleValue — sens transmis au Test (Surdité, LDB 18 : « Tests de Perception basés sur l’ouïe » seulement)', () => {
   it('sense "vue" (voir la lumière d’un phare, MDG 64 l.33) : la Surdité NE pénalise PAS la Vigie', () => {
     const deaf = { ...mk({ dexterite: 40 }, [{ id: 'perception', advances: 0 }]), traumas: [traumaById('surdite', 'tete')] } as Combatant;
-    const vigie = findCrewRoleById('vigie')!;
+    const vigie = entreeDe('crewRoles', 'vigie', catalogueDuProcessus())!;
     expect(crewRoleValue(deaf, vigie, NAVIGATION).value).toBe(20); // sans sens précisé : pénalité par défaut (conservateur)
     expect(crewRoleValue(deaf, vigie, NAVIGATION, 'ouie').value).toBe(20); // sens auditif explicite : pénalisé
     expect(crewRoleValue(deaf, vigie, NAVIGATION, 'vue').value).toBe(40); // sens visuel : la Surdité ne vise QUE l’ouïe

@@ -25,7 +25,7 @@ import { applyAttackResult } from './combat/toucheDuCoup';
 import { PASSE } from './laissezPasser.testkit';
 import { freeAttackCost } from './effetsDeManoeuvre';
 import type { BattleState } from './etatDeBataille';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { fireTriggers } from './declenchement';
 import { emptyScene } from './monde/sceneNeuve';

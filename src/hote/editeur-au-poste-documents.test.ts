@@ -1,4 +1,6 @@
 /** L’éditeur de carte au poste : archives, scènes, essai et contenu. */
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { fabricationAtouts } from '../data/schemas/catalogue/objets';
 import { t } from '../i18n/index';
 import { sourceDeLaGraine } from '../noyau/rollSeam';
 import { statblockDeLaCreature } from '../noyau/monde/spawn';
@@ -7,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import paquetDeTest from '../scenes/fixtures/paquet-de-test.json';
 import { auPoste, refusDe, type Edition } from './auPoste.testkit';
 import type { Bouton, Choix, Formulaire, Ligne } from './elements';
-import { fabricationAtouts, findCreatureById, traits } from '../data';
+import { traits } from '../data';
 import { dotationsDuPnj, emplacementsDeDotation } from '../engine/trappingChoices';
 import { adresseDeCreation } from '../engine/adresseDeCreation';
 import { parseTraitInstance } from '../data/refFormatLivre';
@@ -377,7 +379,7 @@ describe('l’éditeur de carte au poste, le combat et l’ameublement', () => {
     const joker = `carriere/dotation/${adresseDeCreation.dotation(atout.chemin.slice(0, 1))}`;
     const id = `carriere/dotation/${atout.adresse}`;
     expect(valeursDeLInspecteur(duelliste, joker).length, 'le choix de l’arme').toBeGreaterThan(1);
-    expect(valeursDeLInspecteur(duelliste, id).map((b) => b.id)).toEqual([`${id}/tiree`, ...fabricationAtouts().map((q) => `${id}/${q}`)]);
+    expect(valeursDeLInspecteur(duelliste, id).map((b) => b.id)).toEqual([`${id}/tiree`, ...fabricationAtouts(catalogueDuProcessus()).map((q) => `${id}/${q}`)]);
     const solide = presser(boutonDe(duelliste, `${id}/solide`));
     expect([boutonDe(solide, `${id}/solide`).presse, boutonDe(solide, `${id}/tiree`).presse]).toEqual([true, false]);
   });
@@ -397,7 +399,7 @@ describe('l’éditeur de carte au poste, le combat et l’ameublement', () => {
     expect(ajouter.libelle).toBe('Ajouter : options');
     const option = presser(ajouter);
     const offerts = valeursDeLInspecteur(option, 'valeur/combat/optionals/0/id').map(valeurJouee);
-    const fiche = findCreatureById('griffon-zoo-imperial')!;
+    const fiche = entreeDe('creatures', 'griffon-zoo-imperial', catalogueDuProcessus())!;
     const facultatifs = fiche.optionals.flatMap((o) => ('id' in o && offerts.includes(o.id) ? [o.id] : []));
     const standard = traits.filter((t) => t.standard && !facultatifs.includes(t.id)).map((t) => t.id);
     expect([...offerts].sort(), 'chaque Trait du catalogue, une fois').toEqual(traits.map((t) => t.id).sort());
@@ -515,7 +517,7 @@ describe('l’éditeur de carte au poste, le combat et l’ameublement', () => {
 
   it('une copie ou une troupe sans case où tenir se refuse, et dit pourquoi (#6653)', () => {
     const { editer } = auPoste();
-    const scene = { ...emptyScene('serree', 1, 1), entities: [{ id: 'garde', kind: 'personnage', pos: { x: 0, y: 0 }, statblock: statblockDeLaCreature(findCreatureById('l-ombre-du-fleuve')!, 'garde', sourceDeLaGraine) }] };
+    const scene = { ...emptyScene('serree', 1, 1), entities: [{ id: 'garde', kind: 'personnage', pos: { x: 0, y: 0 }, statblock: statblockDeLaCreature(entreeDe('creatures', 'l-ombre-du-fleuve', catalogueDuProcessus())!, 'garde', sourceDeLaGraine) }] };
     editer({ ouvrir: paquetDeTest.id, projet: { ...paquetDeTest, scenes: [scene, ...paquetDeTest.scenes] } });
     editer({ edition: { geste: 'appui', point: point(0, 0) } });
     const choisi = editer({ edition: { geste: 'relache', point: point(0, 0) } });

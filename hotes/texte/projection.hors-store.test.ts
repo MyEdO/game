@@ -7,6 +7,7 @@
  * confirmation (`attaqueEnCours`), l'aperçu du premier clic, les cases peintes et les entités de l'exploration se
  * lisent ; le journal ne se recopie pas à la défaite (`defaite-dome.jsonl`) et respecte la largeur.
  */
+import { entreeDeNarration } from '../../src/engine/journal';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -19,7 +20,6 @@ import {
   porteesDuTour,
   CLIC_DU_CHAMP,
   cleDuGeste,
-  entreeDeNarration,
   type EntreeDuJournal,
   type GesteDuJeu,
 } from '../../src/noyau/index';

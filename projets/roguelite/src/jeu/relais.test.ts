@@ -1,3 +1,5 @@
+import { reserveDuHeros } from '../../../../src/noyau/compagnies';
+import { dayIndex } from '../../../../src/noyau/index';
 import { projeterLesEtats } from '../../../../src/engine/conditions';
 import { describe, expect, it } from 'vitest';
 import {
@@ -6,8 +8,17 @@ import {
 } from './index';
 import { partieNeuve } from './salles.testkit';
 import {
-  articleDuCatalogue, aubeApresNuits, dayIndex, gesteDeLaisserPasserLeTemps, LOGEMENT_DE_L_HOSPICE, LOGEMENT_DU_RELAIS, MINUTES_PER_DAY, PA_PER_CO,
-  saitSoigner, SORTES_DU_HAMEAU, toBrass, TROPHEE,
+  articleDuCatalogue,
+  aubeApresNuits,
+  gesteDeLaisserPasserLeTemps,
+  LOGEMENT_DE_L_HOSPICE,
+  LOGEMENT_DU_RELAIS,
+  MINUTES_PER_DAY,
+  PA_PER_CO,
+  saitSoigner,
+  SORTES_DU_HAMEAU,
+  toBrass,
+  TROPHEE,
 } from '../noyau';
 import { relireLaPartie } from './partie.testkit';
 import { jouerDesGestes } from './outils';
@@ -17,7 +28,7 @@ import { bonus, effectiveChar, poserLesBlessures } from '../../../../src/engine/
 import { contractDisease } from '../../../../src/engine/disease';
 import { enJours } from '../../../../src/engine/maladie.testkit';
 import { t } from '../../../../src/i18n';
-import { COND, DESIGNATIONS, hasCondition, limiteDeCritiques, reserveDuHeros } from '../../../../src/noyau';
+import { COND, DESIGNATIONS, hasCondition, limiteDeCritiques } from '../../../../src/noyau';
 import { humanizeRefus } from '../noyau';
 import { poserLInventaire } from '../../../../src/engine/items/pose';
 

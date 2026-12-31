@@ -3,18 +3,19 @@
  * posé par le seam d'écriture (`setDataset`, #1692) avant le premier, et le dataset livré restauré après le dernier. Une
  * écriture fait rejuger toute composition (`composerLeJeu`) : une seule par bloc.
  */
+import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
 import { afterAll, beforeAll } from 'vitest';
-import { datasetArray, setDataset, type DatasetKey } from './overrides';
-import type { EntreeVivante } from './schemas/datasets';
+import { setDataset, type DatasetKey } from './overrides';
 
-type Entrees<K extends DatasetKey> = ReturnType<typeof datasetArray<K>>;
+type Entrees<K extends DatasetKey> = Parameters<typeof setDataset<K>>[1];
 
 /** Pose `suivant(livré)` dans le dataset `cle` pour les tests du bloc qui l'appelle. */
-export function poserLeDataset<K extends DatasetKey>(cle: K, suivant: (livre: Entrees<K>) => readonly EntreeVivante<Entrees<K>[number]>[]): void {
-  // `as never` : TypeScript ne corrèle pas `datasetArray(cle)` et `setDataset(cle, …)` sur une clé générique.
+export function poserLeDataset<K extends DatasetKey>(cle: K, suivant: (livre: Entrees<K>) => Entrees<K>): void {
+  // `as never` : TypeScript ne corrèle pas `collectionDuCatalogue(cle, catalogueDuProcessus())` et `setDataset(cle, …)` sur une clé générique.
   let avant: Entrees<K>;
   beforeAll(() => {
-    avant = datasetArray(cle).slice() as Entrees<K>;
+    avant = collectionDuCatalogue(cle, catalogueDuProcessus()).slice() as unknown as Entrees<K>;
     setDataset(cle, suivant(avant) as never);
   });
   afterAll(() => { setDataset(cle, avant as never); });

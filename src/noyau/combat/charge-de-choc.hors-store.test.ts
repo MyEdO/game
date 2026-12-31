@@ -1,7 +1,7 @@
 /** La Charge de la Cavalerie de choc, sous les deux cœurs. AA 68 l.20-27 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from '../banc.testkit';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { tousLesHerosDeScenario } from '../../scenes/test-scenarios/_heros';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import type { Combatant, Weapon } from '../../engine/types';
@@ -20,7 +20,7 @@ import { spawnEnemy } from '../monde/spawn';
 import { mountUp } from '../mount';
 import { seedBattleRng } from '../battleRng';
 import { avanceEtapeCascade, type ChoisitCle, type PoseDe } from '../cascade.testkit';
-import { cliquerSurLeCombattant } from '../combatOrParty';
+import { cliquerSurLeCombattant } from '../combatOrParty.testkit';
 import { bus, EVT, type ChargeDeDeplacement } from '../bus';
 import type { CascadeStep } from '../pendings/cascade';
 import { sourceDeLaGraine } from '../rollSeam';

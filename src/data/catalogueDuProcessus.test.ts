@@ -1,7 +1,8 @@
+import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
 import { describe, it, expect } from 'vitest';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { entreeDe } from './schemas/catalogue/catalogue';
-import { datasetArray, setDataset } from './overrides';
+import { setDataset } from './overrides';
 import { idDeFixture } from './idDeFixture.testkit';
 import { bumperDataset } from './versionDataset';
 import { BIBLIOTHEQUE } from './_racines-vivantes.generated';
@@ -29,7 +30,7 @@ it('le catalogue ne partage aucune collection avec la base, que son écriture r�
 
 describe('catalogueDuProcessus — le fossile 1 voit le seam d’écriture', () => {
   it('une entrée posée par `setDataset` se lit dans le catalogue recomposé, puis disparaît au rétablissement', () => {
-    const avant = [...datasetArray('weaponGroups')];
+    const avant = [...collectionDuCatalogue('weaponGroups', catalogueDuProcessus())];
     const cat = catalogueDuProcessus();
     expect(entreeDe('weaponGroups', GROUPE, cat)).toBeUndefined();
     try {
@@ -44,7 +45,7 @@ describe('catalogueDuProcessus — le fossile 1 voit le seam d’écriture', () 
   });
 
   it('deux écritures successives sous des catalogues neufs : la seconde se lit, l’index ne survit pas au catalogue', () => {
-    const avant = [...datasetArray('weaponGroups')];
+    const avant = [...collectionDuCatalogue('weaponGroups', catalogueDuProcessus())];
     try {
       setDataset('weaponGroups', [groupe(GROUPE)]);
       expect(entreeDe('weaponGroups', GROUPE, catalogueDuProcessus())?.label).toBe(GROUPE);

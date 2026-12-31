@@ -1,7 +1,8 @@
 /** La rencontre tirée au hasard : la bande tient sous la valeur visée et l'effectif, d'un seul peuple, la même à la même
  *  graine ; les profils d'un milieu, ceux de ses parents compris ; la valeur d'un camp. MyEdO/game#6553 */
+import { isNamed } from '../../../src/data/schemas/catalogue/porteurs';
 import { describe, expect, it } from 'vitest';
-import { EFFECTIF_MAX, entreeDe, isNamed, sourceDeLaGraine, tirerUneBande, type Candidat } from '../../../src/noyau';
+import { EFFECTIF_MAX, entreeDe, sourceDeLaGraine, tirerUneBande, type Candidat } from '../../../src/noyau';
 import { catalogue, entreesDuCodex, especesDuProfil, personnageDuProfil, valeurDuPersonnage } from '../atelier';
 import { rencontreNeuve } from '../mesPnj';
 import { fixtureText } from '../../../src/i18n/fixtureText';

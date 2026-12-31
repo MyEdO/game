@@ -3,14 +3,21 @@
  * reçoit chaque Test jeté (`TestJete`), dans l'ordre des jets, avec ce qu'il teste ; la Compétence d'un Test
  * d'incantation se lit aussi dans sa ligne de jet (`JetEnVue`), le sort en contexte. L'hôte n'importe que `./index`.
  */
+import { type Evenement } from './partie/appels';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { describe, it, expect } from 'vitest';
 import {
-  creerPartie, etatInitialDuJeu, jetsEnVue, type ChargeDAttaque, type EntreesDeLaPartie, type Evenement, type Jeton, type ResultatDeLAppel,
+  creerPartie,
+  etatInitialDuJeu,
+  jetsEnVue,
+  type ChargeDAttaque,
+  type EntreesDeLaPartie,
+  type Jeton,
+  type ResultatDeLAppel,
   type TestJete,
 } from './index';
 import { auContact, heroDuDuel } from './combatDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { groupeDeScenario, herosDeScenario, tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { EMPTY_FLOW } from '../engine/flowCore';

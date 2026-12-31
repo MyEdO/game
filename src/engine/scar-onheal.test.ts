@@ -1,3 +1,4 @@
+import type { CritEscalation } from '../data/schemas/catalogue/criticals';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
@@ -12,7 +13,6 @@ import { projeterLesEtats } from './conditions';
 import { applyOps } from './ops';
 import type { Combatant, HitLocation } from './types';
 import type { RNG } from './dice';
-import type { CritEscalation } from '../data/criticals';
 import { desEnSuite } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { skillDRBonus } from './drDuPorteur.testkit';

@@ -28,7 +28,7 @@ import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { loadWeapon } from '../engine/items/munitions';
 import { weaponLoaded } from '../engine/weaponLoad';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { ciblesDeLaDoubleFrappe } from './combat/resolution';
 import { paireDesDeuxArmes } from './combat/arme';

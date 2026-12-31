@@ -15,14 +15,14 @@ import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { poserLInventaire } from '../engine/items/pose';
 import { rangerLesObjets } from '../engine/items/reception';
 import type { Combatant } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc, catalogueDuBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { fileDesGratuites } from './combat/gratuites';
 import { drainerLesGratuites } from './combat/attaque';
 import { entiteDeLaLigne } from './combatLog';
 import { availableAttacks } from './effetsDeManoeuvre';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { heroFaceAUnEnnemi, MELEE, reluDans } from './combatDeTest.testkit';
 import { gestesDeLObjet } from './gestesDeLObjet';
 

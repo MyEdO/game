@@ -8,7 +8,7 @@ import { createHero } from '../../engine/character';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { hasTalent } from '../../engine/canauxDeMagie';
 import { effectiveTalents } from '../../engine/talentEffects';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import type { Combatant } from '../../engine/types';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { talentTestSLBonus } from '../../engine/drDuPorteur.testkit';

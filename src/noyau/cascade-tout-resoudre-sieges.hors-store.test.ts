@@ -18,7 +18,7 @@ import { tickCombatAuto, TOUT_RESOUDRE } from './combatAuto';
 import { setCadence } from '../engine/cadence';
 import { cleDuGeste } from './modalArbiter';
 import { fermeturesDeLaFenetre, fermeturesDuFlux } from './verbesOuverts';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import type { BatchParticipant, CascadeStep } from './pendings/cascade';

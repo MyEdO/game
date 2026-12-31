@@ -17,11 +17,11 @@ import { porteeDeLaPiece } from '../engine/volley';
 import { isOutOfAction } from '../engine/poseDesEtats';
 import { avantageApresDepense } from './combat/advantagePool';
 import { viseLesMorts } from '../engine/spellRange';
-import { entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { type Pt } from './monde/path';
 import { sceneMetresPerTile } from '../geometry/grid';
-import { corpsDe, directionDesCorps, footprintN, occupiesTile } from './monde/footprint';
+import { corpsDe, directionDesCorps } from './monde/footprint';
 import { distanceDeCombat } from './monde/lineOfSight';
 import { isMerScene } from './monde/scene';
 import { targetArc } from './monde/fireArc';
@@ -148,16 +148,6 @@ export function batteryAffordance(get: Get, active: Combatant, target: Combatant
 /** Le sort, ou l'une de ses options, peut-il viser un cadavre. LDB 42 l.110 ; CRB 067 l.93 ; HEPG 42 l.17 */
 const peutViserLesMorts = (spell: Pick<EntreeDuDataset<'spells'>, 'target' | 'surincantation'>): boolean =>
   [spell.target, ...(spell.surincantation ?? []).flatMap((g) => (g.options ?? []).map((o) => o.valeursDuSort?.target))].some((target) => viseLesMorts({ target: target ?? null }));
-
-/** Celui qui gît sur la case `pt` et que le sort armé peut viser : un Inconscient, ou un mort au sort qui vise les morts.
- *  LDB 42 l.110 ; LDB 48 l.544 ; CRB 067 l.93 ; CRB 071 l.139 */
-export function gisantSousLeSort(get: Get, pt: Pt): Combatant | undefined {
-  const { battle, catalogue: cat } = get();
-  const spell = battle?.action === 'incantation' && entreeDe('spells', battle.selectedSpellId ?? undefined, cat);
-  if (!battle || !spell) return undefined;
-  const gisant = (c: Combatant): boolean => (c.dead ? peutViserLesMorts(spell) : !c.outOfRencontre && isOutOfAction(c, cat));
-  return battle.combatants.find((c) => gisant(c) && c.pos && (c.pos.z ?? 0) === (pt.z ?? 0) && occupiesTile(c.pos, footprintN(c, cat), pt.x, pt.y));
-}
 
 /** Mode incantation : mêmes gates que castSpell (équipe → portée → LdV). */
 export function castAffordance(get: Get, active: Combatant, target: Combatant): HoverTargeting {

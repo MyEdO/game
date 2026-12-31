@@ -336,16 +336,6 @@ export function controlsCombatant(s: Jeu, c: Combatant): boolean {
 }
 
 /**
- * Le Test d'un combattant doit-il REMONTER à un humain (modale/étape de cascade influençable) plutôt
- * qu'être résolu en silence ? SOURCE UNIQUE d'escalade des jets de FIN DE ROUND / entretien : contrôle
- * HUMAIN (`pilotedByHuman`) ET cadence MANUELLE (`!cadenceAuto` : en Rapide/Auto les jets se lancent
- * seuls, sans influence, donc résolus inline comme un monstre).
- */
-export function humanControlled(s: Jeu, c: Combatant): boolean {
-  return cadenceDuSiege(s, siegeDuCombattant(s, c) ?? 0) === 'manuel' && pilotedByHuman(s, c);
-}
-
-/**
  * CE siège peut-il INFLUENCER ce jet — y dépenser des ressources (Chance, relance, +1 DR, Sombre Pacte,
  * Résilience) ou en fixer le dé ? Prédicat UNIQUE de l'affordance d'influence (#1005), routé par le
  * PORTEUR du jet, employé PAR L'AFFICHAGE (`influencesLocally`, siège local) ET par la VALIDATION
