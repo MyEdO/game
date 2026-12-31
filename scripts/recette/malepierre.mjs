@@ -62,8 +62,8 @@ const PASSER = `${JOUEUR} .combat :is(.chrome-du-combat, .attente-du-tour) #fin 
 const SUITE = [`${JOUEUR} .vue [data-jeu*='"attaquer"']:not(.armee):visible`, `${JOUEUR} .vue :is([data-zone], [data-place]) .plaque.armee:not(.carte)[data-jeu]:not([data-jeu*='"jetRegler"']):enabled:visible`,
   ...['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `${JOUEUR} .vue [data-jeu*="${v}"]:enabled:visible`)].join(', ')
 
-/** Le choix de poursuivre sa sortie quand un quartier de la bande est envahi (`etapeDeLaDefense`). */
-const POURSUIVRE = `${JOUEUR} .vue .gs-fenetre .gs-ligne[data-jeu*='"continuer"']:visible`
+/** La ligne qui poursuit la sortie de la bande, quand un quartier à elle, autre que `quartier`, est envahi pendant sa semaine. */
+const poursuivreVers = (quartier) => `${JOUEUR} .vue .gs-fenetre:not(:has-text("Défendre ${quartier}")) .gs-ligne[data-jeu*='"continuer"']:visible`
 
 /** Une ligne du choix que la fenêtre du groupe laisse à trancher, quand rien d'autre ne la mène. */
 const CARTE = `${JOUEUR} .vue .gs-fenetre .gs-ligne[data-jeu]:visible`
@@ -467,9 +467,10 @@ async function menerJusquAuCombat(combattant, ...autres) {
   return true
 }
 
-/** Répond au tour chez chacun des `joueurs` jusqu'à la bataille qui les réunit, chacun poursuivant sa sortie ; celle qu'un seul a sous les yeux, contre l’ordinateur, se
+/** Répond au tour chez chacun des `joueurs` jusqu'à la bataille de `quartier` qui les réunit, son tenant le défendant et les autres poursuivant leur sortie ; celle qu'un seul a sous les yeux, contre l’ordinateur, se
  *  joue d'abord chez lui. */
-async function menerALaMelee(joueurs) {
+async function menerALaMelee(joueurs, quartier) {
+  const poursuivre = poursuivreVers(quartier)
   const tours = joueurs.map(() => ({ cle: '', n: 0 }))
   const enBataille = (j) => j.page.locator(`${JOUEUR} .combat:visible`).count()
   for (const limite = Date.now() + 900_000; Date.now() < limite;) {
@@ -477,7 +478,7 @@ async function menerALaMelee(joueurs) {
     assert.ok(!(await Promise.all(joueurs.map((j) => j.page.locator(ORDRES).count()))).every(Boolean), 'la semaine s’achève sans leur bataille')
     for (const [i, j] of joueurs.entries()) {
       if (await enBataille(j)) tours[i] = await seBattre(j.page, tours[i])
-      else if (await j.page.locator(POURSUIVRE).count()) await j.clic(POURSUIVRE)
+      else if (await j.page.locator(poursuivre).count()) await j.clic(poursuivre)
       else await avancer(j.page)
     }
     await joueurs[0].page.waitForTimeout(250)
@@ -670,7 +671,7 @@ async function melee() {
     await anna.clic(ORDRES)
     await anna.clic(`${CITE} [data-interlude]`)
     for (const j of [marc, carl]) await j.partir('La porte Sud')
-    await menerALaMelee(joueurs)
+    await menerALaMelee(joueurs, 'la porte Sud')
     // Au même instant, chacun a les siens et un ennemi sous les yeux.
     await seBattreJusqua(joueurs, (page) => page.evaluate(() => {
       const ecran = [...document.querySelectorAll('.combat-ecran')].find((e) => e.getClientRects().length)
