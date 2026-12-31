@@ -48,7 +48,7 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   // l'actif (repli universel). L'armement d'une intention (`armerLIntention`) reste à l'émetteur, plus bas.
   armerLeMode: 'invité', armerLAttaque: 'invité', lancerLAttaqueDeZone: 'invité', prendreLaVisee: 'invité',
   rechargerLArme: 'invité', mettreFinALEntrave: 'invité', approvisionnerLArme: 'invité', basculerLeModeDeTouche: 'invité', basculerLaPosture: 'invité',
-  aspergerDEau: 'invité', prendreLaDefensive: 'invité', prendreLActionDePlus: 'invité', acheterUneAction: 'invité', rompreLEngagement: 'invité', quitterLeCombat: 'invité', gagnerLAvantage: 'invité',
+  aspergerDEau: 'invité', achever: 'invité', prendreLaDefensive: 'invité', prendreLActionDePlus: 'invité', acheterUneAction: 'invité', rompreLEngagement: 'invité', quitterLeCombat: 'invité', gagnerLAvantage: 'invité',
   seRelever: 'invité', seMettreATerre: 'invité', faireUnBattement: 'invité', tenterDeDistraire: 'invité', tenterDeDesarmer: 'invité', tenterUnCoup: 'invité',
   entrerEnFrenesie: 'invité', manoeuvrerSurSoi: 'invité', monterEnSelle: 'invité', mettrePiedATerre: 'invité', calmerLaMonture: 'invité', dirigerLaMonture: 'invité', prendreLaStation: 'invité',
   servirLePoste: 'invité', quitterLePoste: 'invité', pousserLEngin: 'invité', aiderLEquipe: 'invité', transmettreLeMomentum: 'invité', encourager: 'invité', tenterDIntimider: 'invité', transmettreLeMomentumAuRang: 'invité', transmettreLaProtection: 'invité',
@@ -106,7 +106,7 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   changerDeCarriere: 'invité', designerLeCreneau: 'invité', acheterLaComposante: 'invité', prendreDansSesPoches: 'invité', ecrireLHistorique: 'invité', tirerLaDestinee: 'invité', tirerSurLaFiche: 'invité',
   suivreLePlanDuHeros: 'invité',
   rompreLaFaveur: 'invité', creerLaPanoplie: 'invité', supprimerLaPanoplie: 'invité', garnirLaPanoplie: 'invité',
-  equiperLObjet: 'invité', rangerLObjet: 'invité', verserLaDose: 'invité', ecrireLeParchemin: 'invité', poserLePrisme: 'invité', nourrirLObjet: 'invité', libererLOccupant: 'invité', transmettreLObjet: 'invité', poserLApparence: 'invité',
+  equiperLObjet: 'invité', rangerLObjet: 'invité', verserLaDose: 'invité', ecrireLeParchemin: 'invité', poserLePrisme: 'invité', nourrirLObjet: 'invité', libererLOccupant: 'invité', transmettreLObjet: 'invité', poserLApparence: 'invité', poserLeRangement: 'invité',
   designerLObjet: 'invité', entrainerLaProthese: 'invité', evaluerLObjet: 'invité', reparerParLeMetier: 'invité',
   reparerLeMecanisme: 'invité', forcerLeMecanisme: 'invité',
   cederLaPossession: 'invité', renommerLaPossession: 'invité', recupererLaPossession: 'invité',

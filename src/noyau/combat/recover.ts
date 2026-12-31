@@ -114,6 +114,10 @@ function entraveLaPlusDure(cond: ConditionInstance | undefined, combattants: rea
 const memeEntrave = (a: Entrave, b: Entrave | undefined): boolean =>
   a.sourceId === b?.sourceId && a.escapeStrength === b?.escapeStrength && a.escapeThreshold === b?.escapeThreshold;
 
+/** Les pions de l'État `etat` de `porteur` que tient l'entrave `entrave`. */
+const pionsDeLEntrave = (porteur: Combatant, etat: string, entrave: Entrave): number =>
+  (porteur.conditions.find((x) => x.id === etat)?.pionsLies ?? []).filter((p) => memeEntrave(entrave, p.entrave)).length;
+
 /**
  * Résout les paramètres du Test de récupération d'un État pour `actor` — depuis `EtatData.recover`.
  * `opposedBy:'source'` (Empêtré) : contre l'entrave la plus dure (`entraveLaPlusDure`), son `escapeThreshold` d'abord (ZI 13 l.51),
@@ -186,7 +190,9 @@ export function appliquerLaRecuperation(get: Get, set: Set, porteur: Combatant, 
   const { catalogue, forgerUnId } = get();
   const { entrave } = tentative;
   const recover = entreeDe('etats', etat, catalogue)?.recover;
-  const retires = recoveredStacks(tentative.netSL, stacks(porteur, etat, catalogue), tentative.success, recover?.parDR, recover?.aLaReussite);
+  const retires = entrave?.escapeThreshold === undefined
+    ? recoveredStacks(tentative.netSL, stacks(porteur, etat, catalogue), tentative.success, recover?.parDR, recover?.aLaReussite)
+    : tentative.success ? pionsDeLEntrave(porteur, etat, entrave) : 0; // ZI 13 l.51
   if (entrave && retires > 0) mettreEnTete(porteur, etat, (p) => memeEntrave(entrave, p.entrave));
   const { sourceId = sourceDeLEtat(porteur, etat), ...imposee } = entrave ?? {};
   const ops: GameOp[] = [
@@ -200,11 +206,14 @@ export function appliquerLaRecuperation(get: Get, set: Set, porteur: Combatant, 
   }) : [];
 }
 
+/** Le DR déjà cumulé contre l'État `etat` de `porteur`. MDG 67 l.27 */
+const drCumuleDe = (porteur: Combatant, etat: string): number => porteur.conditions.find((x) => x.id === etat)?.drCumule ?? 0;
+
 /** Le Test étendu qui retire l'État `etat` de `porteur`, au jet `step` : le total atteint l'ôte tout entier, sinon l'État en
  *  porte le cumul (`drCumule`). MDG 67 l.27 ; LDB 12 l.170-185 ; CRB 076 l.111-113 */
 function reunirLesDR(get: Get, set: Set, porteur: Combatant, etat: string, step: CascadeStep & { result: CascadeRoll }, cible: number): Applique {
   const { catalogue, forgerUnId } = get();
-  const avant = porteur.conditions.find((x) => x.id === etat)?.drCumule ?? 0;
+  const avant = drCumuleDe(porteur, etat);
   const { total, done, echoue } = progresDeLEtape(step.result, avant, cible, catalogue);
   if (done) {
     return retirerParLeTest(get, set, porteur, etat, [{ op: 'removeCondition', id: { id: etat }, value: pionsSansLigne(porteur, etat, catalogue) }], {
@@ -232,7 +241,7 @@ export function etapeDeRecuperation(
   const cat = get().catalogue;
   const rt = garanti(resolveRecoverTest(porteur, etat, battle ?? undefined, cat, autrement), etat, 'Test de récupération admis');
   const cible = autrement ? undefined : entreeDe('etats', etat, cat)?.recover?.drCible;
-  const etendu = cible === undefined ? {} : { extendedDrTarget: cible };
+  const etendu = cible === undefined ? {} : { extendedDrTarget: cible, extendedDrDone: drCumuleDe(porteur, etat) };
   if (equipage) {
     const testeurs = equipage.membres.filter((c) => peutTenter(c, rt.teste, cat));
     const { ciel } = equipage;

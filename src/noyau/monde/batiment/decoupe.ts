@@ -18,6 +18,7 @@ export interface Decoupe { aire: number; relevees: number; planches: number; san
 export const DECOUPES: Record<TrainDeVieId, Decoupe> = {
   misere: { aire: 9, relevees: 0.75, planches: 0.45, sansPorte: 0.3 }, modeste: { aire: 15, relevees: 0.15, planches: 0.25, sansPorte: 0.15 }, aise: { aire: 24, relevees: 0, planches: 0, sansPorte: 0.05 },
   garde: { aire: 26, relevees: 0, planches: 0.2, sansPorte: 0.1 }, bureau: { aire: 22, relevees: 0, planches: 0, sansPorte: 0.05 }, remise: { aire: 60, relevees: 0, planches: 1, sansPorte: 0.4 }, ecurie: { aire: 60, relevees: 0, planches: 1, sansPorte: 0.4 },
+  dispensaire: { aire: 30, relevees: 0, planches: 0, sansPorte: 0.05 }, musee: { aire: 40, relevees: 0, planches: 0, sansPorte: 0.6 }, grenier: { aire: 60, relevees: 0, planches: 1, sansPorte: 0.4 },
   nain: { aire: 18, relevees: 0, planches: 0, sansPorte: 0.3 }, atelierNain: { aire: 34, relevees: 0, planches: 0, sansPorte: 0.3 },
 };
 /** La plus petite pièce (m²), et son plus petit côté (m). */

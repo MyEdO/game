@@ -444,15 +444,15 @@ function vendre(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogue
 
 function reparer(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogue): Page {
   const resoudre = objetDuNarratif(s.campaignNarratif, cat);
-  const travaux = objetsAReparer(s, m, resoudre, cat).filter((x) => x.refus?.motif !== 'bienDeLHomme').map((x) => ({ ...x, prix: coutDeReparation(s, x.item, resoudre, cat, x.pour) }));
+  const travaux = objetsAReparer(s, m, resoudre, cat).filter((x) => x.refus?.motif !== 'bienDeLHomme').map((x) => ({ ...x, prix: coutDeReparation(s, x.item, resoudre, cat, x.pour, x.aRabais) }));
   const choisi = travaux.find((x) => x.cle === regard.choisi) ?? travaux.find((x) => !x.refus) ?? travaux[0];
   const rayons = enRayons(travaux, ({ hero }) => ({ cle: hero.id, nom: nomDuMembre(s, hero) }), (x) => {
     const sansRemede = x.refus?.motif === 'irreparable';
-    return { id: x.cle, nom: itemLabel(x.item, cat), prix: sansRemede ? null : x.prix, precision: t(sansRemede ? 'ecran.comptoir.irreparable' : x.pour ? 'ecran.comptoir.aAjuster' : 'ecran.comptoir.abime'), mention: null, tenue: x === choisi, pale: sansRemede };
+    return { id: x.cle, nom: itemLabel(x.item, cat), prix: sansRemede ? null : x.prix, precision: t(sansRemede ? 'ecran.comptoir.irreparable' : x.pour ? 'ecran.comptoir.aAjuster' : x.aRabais ? 'ecran.comptoir.aRabais' : 'ecran.comptoir.abime'), mention: null, tenue: x === choisi, pale: sansRemede };
   });
   return {
     onglets: [], rayons: { liste: rayons, cote: false }, vide: travaux.length ? null : t('ecran.comptoir.rienAReparer'),
-    choisi: choisi ? { cle: choisi.cle, nom: itemLabel(choisi.item, cat), faits: t(choisi.pour ? 'ecran.comptoir.ajustee' : 'ecran.comptoir.remiseANeuf', { nom: nomDuMembre(s, choisi.hero) }), mesures: qualitesDe(choisi.item, cat), membres: null, gestes: [] } : null,
+    choisi: choisi ? { cle: choisi.cle, nom: itemLabel(choisi.item, cat), faits: t(choisi.pour ? 'ecran.comptoir.ajustee' : choisi.aRabais ? 'ecran.comptoir.rafistolee' : 'ecran.comptoir.remiseANeuf', { nom: nomDuMembre(s, choisi.hero) }), mesures: qualitesDe(choisi.item, cat), membres: null, gestes: [] } : null,
     lignes: null, gestes: [], annonce: choisi ? resteApres(s, choisi.prix) : null,
     suite: choisi ? { touche: 'Entrée', nom: t(choisi.pour ? 'ecran.comptoir.ajuster' : 'ecran.comptoir.reparer'), precision: null, prix: choisi.prix, jeu: choix('reparer', choisi.cle), refus: humanizeRefus(choisi.refus, cat) } : null,
   };

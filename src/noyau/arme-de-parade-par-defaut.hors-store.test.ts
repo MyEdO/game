@@ -1,6 +1,6 @@
 /**
- * L'arme de la Parade non déclarée : la première arme de mêlée tenue, les Mains nues sans elle ; la fenêtre n'offre
- * aucune arme à distance. LDB 13 l.123 ; LDB 62 l.28 ; #6033
+ * L'arme de la Parade non déclarée : l'arme de mêlée tenue qui pare le mieux, les Mains nues sans elle ; la fenêtre n'offre
+ * aucune arme à distance. LDB 13 l.123 ; LDB 62 l.28, l.149 ; #6033 ; #2755
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
@@ -22,12 +22,12 @@ const EPEE: Weapon = { ...MELEE, uid: 'epee', hand: 'main' };
 const DAGUE: Weapon = { ...MELEE, label: 'Dague', uid: 'dague', hand: 'secondaire' };
 
 /** `camp` frappé au contact, armé de `weapons` ; l'attaque de l'adversaire est ouverte et jetée. */
-function frapper(camp: 'groupe' | 'ennemis', weapons: Weapon[]) {
+function frapper(camp: 'groupe' | 'ennemis', weapons: Weapon[], skills: Combatant['skills'] = []) {
   const banc = ouvrirLeBanc();
   const adverse = camp === 'groupe' ? 'ennemis' : 'groupe';
   const frappeur = combattantDeTest({ id: 'frappeur', camp: adverse, porteurDeFiche: FICHE_DE_TEST, pos: { x: 1, y: 0 }, weapons: [{ ...EPEE, uid: 'lame' }] });
   const defenseur: Combatant = combattantDeTest({
-    id: 'defenseur', camp, porteurDeFiche: FICHE_DE_TEST, pos: { x: 0, y: 0 }, weapons, wounds: blessuresDeBase(60), characteristics: { 'capacite-de-combat': 60, agilite: 5 },
+    id: 'defenseur', camp, porteurDeFiche: FICHE_DE_TEST, pos: { x: 0, y: 0 }, weapons, skills, wounds: blessuresDeBase(60), characteristics: { 'capacite-de-combat': 60, agilite: 5 },
   });
   poser(banc, [frappeur, defenseur], frappeur.id);
   imposerLesD100(20, 40);
@@ -43,6 +43,30 @@ describe('arme de parade par défaut', () => {
     const res = attaqueEnCours(frapper('ennemis', [ARC, EPEE]).getState())!.result!;
     expect(res.defenderDetail?.mode, 'prémisse : il pare').toBe('parade');
     expect(res.parryWeapon?.uid).toBe('epee');
+  });
+
+  it('il pare de sa meilleure arme quel que soit son rang, et l’issue la nomme (#2755)', () => {
+    const lame: Weapon = { ...EPEE, subType: 'base' };
+    const targe: Weapon = { ...MELEE, label: 'Targe', uid: 'targe', subType: 'parade', shield: true, hand: 'secondaire' };
+    const adresse = [{ id: 'corps-a-corps', spec: 'parade', advances: 20 }] as Combatant['skills'];
+    for (const armes of [[lame, targe], [targe, lame]]) {
+      const res = attaqueEnCours(frapper('ennemis', armes, adresse).getState())!.result!;
+      expect(res.parryWeapon?.uid).toBe('targe');
+      expect(res.defenderDetail?.label).toBe('Parade (Targe)');
+    }
+  });
+
+  it('la main secondaire et les DR de l’arme comptent dans la comparaison (LDB 62 l.149)', () => {
+    const gauche: Weapon = { ...EPEE, uid: 'gauche', hand: 'secondaire' };
+    const lourde: Weapon = { ...EPEE, uid: 'lourde', qualities: [{ id: 'desequilibree' }] };
+    expect(defaultParryWeapon(combattantDeTest({ weapons: [gauche, EPEE] })).uid).toBe('epee');
+    expect(defaultParryWeapon(combattantDeTest({ weapons: [lourde, EPEE] })).uid).toBe('epee');
+  });
+
+  it('les Mains nues ne parent qu’en dernier recours', () => {
+    const poings: Weapon = { ...MELEE, label: 'Poings', uid: 'poings', unarmed: true, subType: 'bagarre' };
+    const c = combattantDeTest({ weapons: [poings, { ...EPEE, subType: 'base' }], skills: [{ id: 'corps-a-corps', spec: 'bagarre', advances: 30 }] as Combatant['skills'] });
+    expect(defaultParryWeapon(c).uid).toBe('epee');
   });
 
   it('sans arme de mêlée, il pare à Mains nues', () => {

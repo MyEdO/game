@@ -9,11 +9,10 @@ import {
   encPerduParRound,
   plafondEnVigueur,
   type ShipCriticalResolved,
-  noteDuCritiqueDeNavire,
   synchroniserLesEtatsNavals,
   demandesDuCritique,
 } from './shipCritical';
-import { reparationDuCritique, reparerDeFortune, tientDeFortune } from './critiquesAuRegistre';
+import { entreeDuCritiqueDeNavire, reparationDuCritique, reparerDeFortune, tientDeFortune } from './critiquesAuRegistre';
 import { critiqueLu, critiquesDe, documentDeCritiques } from './shipCritical.testkit';
 import { critiquesDeLaTable } from '../data/schemas/catalogue/shipCriticals';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -84,7 +83,6 @@ describe('lireCritiqueDeNavire (MDG 70) — code générique sur critiques-de-co
     expect(r.critique.rangee.id).toBe('mat-brise');
     expect(r.shrapnel).toBe(10);
     expect(r.ops).toEqual([]);
-    expect(noteDuCritiqueDeNavire(r.critique.rangee.id)).toContain('Éclats 10'); // l'effet verbatim est conservé
   });
 
   it.each([
@@ -103,12 +101,10 @@ describe('lireCritiqueDeNavire (MDG 70) — code générique sur critiques-de-co
     expect([drDuCritiqueDeNavire({ critEntriesSuffered: [cle], conditions: [] }, { id: 'voile' }), drDuCritiqueDeNavire({ critEntriesSuffered: [cle], conditions: [] }, { id: 'ramer' })]).toEqual([-1, -1]);
   });
 
-  it('lit la note et la réparation de fortune par la rangée', () => {
+  it('lit la réparation de fortune par la rangée', () => {
     const critique = critiqueLu('navire', 'greement', 10);
     const cle = critique.critique.rangee.id;
     const improvisee = reparerDeFortune(cle);
-    const note = noteDuCritiqueDeNavire(cle);
-    expect(noteDuCritiqueDeNavire(improvisee)).toBe(note);
     const cat = catalogueDuProcessus();
     expect(reparationDuCritique(cle, cat)).toEqual({ essais: [{ test: { crewTestType: { id: 'entretien' }, difficulty: 'difficile' }, dr: 80 }], fortune: [{ op: 'moveScale', num: 1, den: 4 }] });
     expect(reparationDuCritique(improvisee, cat)).toBeUndefined();
@@ -168,7 +164,7 @@ describe('lireCritiqueDeNavire (MDG 70) — code générique sur critiques-de-co
   });
 
   it('une clé mémorisée sans rangée au catalogue est une anomalie nommée', () => {
-    expect(() => noteDuCritiqueDeNavire('Mât brisé')).toThrow('« Mât brisé » introuvable');
+    expect(() => entreeDuCritiqueDeNavire('Mât brisé', catalogueDuProcessus())).toThrow('« Mât brisé » introuvable');
   });
 });
 

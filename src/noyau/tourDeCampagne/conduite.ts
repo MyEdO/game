@@ -8,6 +8,7 @@ import type { ConditionCondCtx } from '../../data/schemas/grammaire/campagne';
 import { ciblesDuGrief, griefsDuMonde, leseDuSite } from '../griefs';
 import { compagnieParId, effectifDeLaCompagnie, hommesDebout, membresDebout, menaceDe } from '../compagnies';
 import { valeurDeLaBande } from '../valeurDuCombattant';
+import { kmDeLaRoute } from '../mesureDesRoutes';
 import { arcsDesRoutes, distancesDepuis, otherEnd, placeById, profilDeVoyageDeLaRoute, routesFrom } from '../worldMap';
 import { saisonDeLaRoute } from '../meteoDeLaRoute';
 import type { MapRoute } from '../worldMap';
@@ -168,7 +169,7 @@ export function routesDe(s: Jeu, id: IdDeCompagnie, heuresParJour?: number) {
     return { route, mode, ...(bateau ? { bateau } : {}), vers, jours: marcheSurLeChamp(s, id, route, vers) ? 0 : garanti(plan, route.id, 'plan de la route ouverte').days, passage: passage?.cost ? toBrass(passage.cost) : 0, billet: passage?.billet, peages, etapes, contourne };
   }));
   return (depuis: IdDeLieu) => {
-    const atteints = distancesDepuis(depuis, (l) => arcsDesRoutes(ouvertes(l), l, (r) => r.km));
+    const atteints = distancesDepuis(depuis, (l) => arcsDesRoutes(ouvertes(l), l, (r) => kmDeLaRoute(s.worldMap, r)));
     const cheminVers = (cible: IdDeLieu): TronconPaye[] => {
       const chemin: TronconPaye[] = [];
       for (let ici = cible; ici !== depuis;) {

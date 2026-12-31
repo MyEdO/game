@@ -151,6 +151,8 @@ describe('planDuBatiment', () => {
     expect(caves.map((c) => [c.pieces[0].id, !!c.voute])).toEqual([['reserve', false], ['tunnel', true]]);
     const mitoyens = caves.flatMap((c) => c.parois).filter((p) => p.a.x === 6 && p.b.x === 6 && Math.min(p.a.y, p.b.y) === 2 && Math.max(p.a.y, p.b.y) === 4);
     expect(mitoyens).toHaveLength(1);
+    // Aucun mur n'affleure la rue que le souterrain traverse.
+    expect(caves.flatMap((c) => c.parois).filter((p) => p.haut > -0.1)).toEqual([]);
     const pas = (ouvertes: readonly string[]) => espaceLibre([plan], { ouverte: (id) => ouvertes.includes(id), dehors: () => 0 }).aller({ x: 5, y: 3 }, { x: 19, y: 3 }, -2.6);
     expect([pas([]), pas(['essai|derobee'])]).toEqual([null, -2.6]);
     expect(signalementsDuBatiment(souterraine(), plan).filter((s) => s.includes('tunnel') || s.includes('reserve'))).toEqual([]);

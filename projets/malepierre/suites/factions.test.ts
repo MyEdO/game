@@ -102,7 +102,7 @@ describe('les relations et les troupes des huit bandes', () => {
   /** Ce que `h` montre de lui : son sexe, l'emblème de sa bande, le crâne rasé et sa coiffe, sous le catalogue `cat`. */
   const allure = (h: Combatant, cat: Catalogue) => {
     const p = porteeDuCombattant(h, cat)!, porte = (id: string) => p.portees.some(({ cle }) => cle.id === id);
-    return { sexe: p.sex, embleme: p.embleme?.id, rase: porte('crane-rase'), coiffe: ['bandeau', 'capuche', 'hennin-au-long-voile'].filter(porte) };
+    return { sexe: p.sex, embleme: p.embleme?.id, rase: porte('crane-rase'), coiffe: ['bandeau', 'capuche', 'voile-et-guimpe'].filter(porte) };
   };
   const SOEUR = { sexe: 'F', embleme: 'marteau-de-sigmar', rase: false };
 
@@ -113,7 +113,7 @@ describe('les relations et les troupes des huit bandes', () => {
       leve(partie, r, graine, id as Id<'faction'>))));
     const soeurs = leves('soeurs-de-sigmar');
     for (const h of soeurs) expect(allure(h, catalogue)).toEqual({ ...SOEUR, coiffe: [expect.any(String)] });
-    expect(new Set(soeurs.flatMap((h) => allure(h, catalogue).coiffe))).toEqual(new Set(['bandeau', 'capuche', 'hennin-au-long-voile']));
+    expect(new Set(soeurs.flatMap((h) => allure(h, catalogue).coiffe))).toEqual(new Set(['bandeau', 'capuche', 'voile-et-guimpe']));
     const chezLIA = effectifDeLaCompagnie(s, s.compagnies.find(({ faction: f }) => f === ('soeurs-de-sigmar' as string))!.id);
     for (const h of chezLIA) expect(allure(h, catalogue)).toEqual({ ...SOEUR, coiffe: [expect.any(String)] });
     const prenoms = new Set(collectionDuCatalogue('races', catalogue).find((r) => r.id === 'humain')!.femaleFirstNames);

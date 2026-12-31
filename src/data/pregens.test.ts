@@ -15,7 +15,7 @@ const pregens = collectionDuCatalogue('pregens', cat);
 
 describe('prétirés officiels — fiches imprimées figées (#3884)', () => {
   it('la forme est la fiche de héros et son identité imprimée, EXACTEMENT', () => {
-    expect(Object.keys(meta).sort()).toEqual([...Object.keys(ficheDeHerosSchema.shape), 'age', 'motivation', 'richesse', 'sex', 'xp'].sort());
+    expect(Object.keys(meta).sort()).toEqual([...Object.keys(ficheDeHerosSchema.shape), 'age', 'motivation', 'richesse', 'secrets', 'sex', 'xp'].sort());
   });
 
   it('chaque prétiré se bâtit, à l’id stable de son entrée', () => {

@@ -68,6 +68,7 @@ import { refusDAgir } from './sortDesCaptifs';
 import { jetSansPorteur } from './testSansFenetre';
 import { gouvernementEnPlace, villeDe } from './villes';
 import { designeLeLieu, placeById } from './worldMap';
+import { entrepris } from './gardesDuTest';
 
 type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;
 
@@ -392,7 +393,7 @@ export const TABLES = {
     /** Le Test qui retient une garnison affamée (`jugerLaFaim`). ADE II 27 l.42 */
     faimDeLaGarnison: (get, set, step) => jugerLaFaim(get, set, garanti(step.meta?.lieu, step.id, 'place affamée'), garanti(step.result, step.id, 'jet du capitaine')),
     /** La sommation d'une place (`jugerLaSommation`). LDB 09 l.273 */
-    sommation: (get, set, step) => jugerLaSommation(get, set, step),
+    sommation: entrepris((get, set, step) => jugerLaSommation(get, set, step)),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {
     /** Les sièges du tour (`tenirLesSieges`) — verbe de CLÔTURE (#1508) : tant qu'une séquence attend, elle s'y confie. MyEdO/game#7708 */

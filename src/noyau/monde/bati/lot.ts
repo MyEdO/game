@@ -12,8 +12,8 @@ export type Plan = [number, number];
 /** Un niveau de la maison ; `mur`, le remplissage et la teinte de ses murs, quand il a les siens. */
 export type NiveauDeFacade = { anneau: Plan[]; bas: number; haut: number; mur?: Pick<MaisonMarchande, 'ossatureBois' | 'enduit'> };
 
-/** `W`, `F`, `N` et `G` de `city.js`. */
-export const W = 0x5d3925, F = 0xf9dfaf, N = 0x312c29, G = 0xd4a451;
+/** `W`, `N` et `G` de `city.js`. */
+export const W = 0x5d3925, N = 0x312c29, G = 0xd4a451;
 
 /** L'appareil des murs d'une maison de `genre`, sans valeur pour un mur d'enduit ou de bois. */
 export const appareilDe = (genre: MaisonMarchande['genre']) =>

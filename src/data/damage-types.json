@@ -78,6 +78,19 @@
     }
   },
   {
+    "id": "ghur",
+    "type": "damage-types",
+    "label": "Ghur",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 176,
+      "note": "VDM 80 l.83"
+    },
+    "domain": {
+      "id": "bete"
+    }
+  },
+  {
     "id": "armes-contondantes",
     "type": "damage-types",
     "label": "Armes contondantes",

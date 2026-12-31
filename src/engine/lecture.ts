@@ -21,11 +21,18 @@ import { ficheDObjetPorte } from './items/naissance';
 import { modeleSu } from './items/connaissance';
 import { sertLeMetier } from './items/gabarit';
 import { type TrappingResolver } from '../data/schemas/trappings.types';
-import { hasTalent } from './magic';
+import { composantLie, hasTalent } from './magic';
+import { modificateurAuChoix, objetJoueAuJet } from './conditions';
+import type { JetDeTest } from './tests';
+import { mainsLibres } from './items/lots';
+import { resteAApprendre } from './items/connaissance';
 import { peutTenter, possesses, refusNePeutTenter } from './skills';
 import { canCastFromGrimoire, sortDeLEdition } from './grimoire';
 import { sortsConnus } from './sortsDuPnj';
 import { nomDe } from './nom';
+import { isHeld } from './weaponLoad';
+import { resolveQualities } from './qualities/dispatch';
+import { dataLabel } from '../data/schemas/dataLabel';
 
 type Position = NonNullable<Combatant['pos']>;
 
@@ -40,10 +47,11 @@ export const sortDeLaFiche = (t: Pick<TrappingData, 'lecture'> | undefined): str
   (t?.lecture && 'spell' in t.lecture ? t.lecture.spell?.id : undefined);
 
 /** La fiche de lecture de l'objet `item` et les Sorts qu'il porte, ceux de sa fiche (`recueil` quand elle en laisse le choix)
- *  ou celui de sa spécialisation ; `null` s'il n'en porte aucun, ou s'il reste à achever (`ebauche`). LRCC 21 l.334 */
+ *  ou celui de sa spécialisation ; `null` s'il n'en porte aucun, ou s'il reste à achever (`ebauche`) ; ou celui que son esprit retient, sans Test. LRCC 21 l.334 ; VDM 77 l.28 */
 export function parcheminDe(
-  item: Pick<ItemInstance, 'trappingId' | 'spec' | 'ebauche'>, resoudre: TrappingResolver,
+  item: Pick<ItemInstance, 'trappingId' | 'spec' | 'ebauche' | 'sortRetenu'>, resoudre: TrappingResolver,
 ): { sorts: string[]; recueil?: true; lecture: NonNullable<TrappingData['lecture']> } | null {
+  if (item.sortRetenu) return { sorts: [item.sortRetenu], lecture: { sansTest: true } };
   const fiche = ficheDObjetPorte(item, resoudre);
   const lecture = fiche?.lecture;
   if (!lecture || item.ebauche) return null;
@@ -51,6 +59,32 @@ export function parcheminDe(
   const sort = sortDeLaFiche(fiche) ?? item.spec;
   return sort === undefined ? null : { sorts: [sort], lecture };
 }
+
+/** Le refus d'agir par `item`, que `c` ne tient pas ; `null` s'il le tient. VDM 77 l.28 */
+export const refusDeTenir = (c: Combatant, item: ItemInstance): RaisonDuRefus | null =>
+  (isHeld(c, item) ? null : { motif: 'objetNonPorte', qui: nomDe(c), objet: dataLabel(item.label) });
+
+/** Le refus de tenir `item` en combat, les mains de `c` prises ; `null` hors combat ou une main libre. VDM 77 l.28 */
+export const refusDeMain = (c: Combatant, item: ItemInstance, enCombat: boolean, cat: Catalogue): RaisonDuRefus | null =>
+  (enCombat && !mainsLibres(c, cat) ? { motif: 'mainOccupee', qui: nomDe(c), objet: dataLabel(item.label) } : null);
+
+/** Le bonus que `c` peut jouer au jet `jet` (`modificateurAuChoix`), celui d'un objet s'il a, en combat, une main pour lui, et une autre pour le
+ *  Composant qu'exige le Domaine du Sort. VDM 77 l.26 ; LDB 48 l.790 */
+export const bonusAuChoixDuJet = (c: Combatant, jet: JetDeTest, enCombat: boolean, cat: Catalogue): ReturnType<typeof modificateurAuChoix> =>
+  modificateurAuChoix(c, jet, cat, !enCombat || mainsLibres(c, cat) > (jet.sort !== undefined && composantLie(c, jet.sort) && entreeDe('domains', jet.domaine, cat)?.composant?.requis ? 1 : 0));
+
+/** `c` a-t-il pris, pour ce jet de sources `sources`, l'objet dans la seule main qui aurait tenu son Composant ? VDM 77 l.26 */
+export const objetAuLieuDuComposant = (c: Combatant, sources: Parameters<typeof objetJoueAuJet>[0], enCombat: boolean, cat: Catalogue): boolean =>
+  enCombat && objetJoueAuJet(sources) && mainsLibres(c, cat) < 2;
+
+/** Le refus d'énoncer le mot de pouvoir de `item`, dont il reste à apprendre ; `null` s'il est su. VDM 77 l.28 */
+const refusDuMot = (c: Combatant, item: ItemInstance): RaisonDuRefus | null =>
+  (resteAApprendre(item) ? { motif: 'motDePouvoirInconnu', qui: nomDe(c), objet: dataLabel(item.label) } : null);
+
+/** L'esprit de `item` peut-il retenir `sort` : du Domaine de sa Qualité (`memoireDeSort`), sans autre Sort en mémoire. VDM 77 l.28 */
+export const retientLeSort = (item: ItemInstance, sort: Pick<EntreeDuDataset<'spells'>, 'domain' | 'isRitual'>, cat: Catalogue): boolean =>
+  !item.destroyed && !resteAApprendre(item) && !!item.etat?.esprit && !item.sortRetenu && !sort.isRitual
+  && resolveQualities(item, cat).some((q) => q.caps?.memoireDeSort && q.instance.arg !== undefined && q.instance.arg === sort.domain?.id);
 
 /** Un parchemin porté et un Sort qu'il porte, un parmi d'autres quand il est un `recueil`. */
 export interface ParcheminPorte { item: ItemInstance; sort: string; recueil?: true }
@@ -74,7 +108,7 @@ export function lectureDe(
   const p = parcheminDe(item, resoudre);
   const domaine = p && 'sansTest' in p.lecture ? p.lecture.domain?.id : undefined;
   if (!p?.sorts.includes(sort) || (domaine !== undefined && entreeDe('spells', sort, cat)?.domain?.id !== domaine)) return { refus: { motif: 'supportSansCeSort', qui: nomDe(c), sort: { id: sort } } };
-  const refus = refusDUsage(c, item, maintenant, resoudre, cat, sort);
+  const refus = refusDUsage(c, item, maintenant, resoudre, cat, sort) ?? (item.sortRetenu ? refusDeTenir(c, item) ?? refusDuMot(c, item) : null);
   if (refus) return { refus };
   if ('sansTest' in p.lecture) {
     const { when: condition, imparfaite } = p.lecture;

@@ -47,7 +47,7 @@ export function prendreLaPiste(get: Get, set: Set, { compagnie, proie }: { compa
   avecLeTour(set, (tour) => ({ ...tour, ordres: { ...tour.ordres, [compagnie]: OCCUPER_LE_TOUR } }));
   if (!compagnieParId(get(), proie)) return;
   if (estTenueParUnSiege(get(), compagnie) && ouvrirLaPiste(get, set, compagnie, proie)) return;
-  if (jugerLaPiste(get, compagnie, proie, pisterEnSecret(get(), compagnie))) suivreLaPiste(get, set, compagnie, proie);
+  if (jugerLaPiste(get, compagnie, proie, pisterEnSecret(get(), compagnie, proie))) suivreLaPiste(get, set, compagnie, proie);
 }
 
 /** La piste qui mène la compagnie `id` derrière la proie `proie` : son chemin jusqu'où la proie se tenait (`routesDepuis`), puis ses routes ;

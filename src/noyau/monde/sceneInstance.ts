@@ -32,6 +32,8 @@ export interface SceneMutation {
   seatAssignments?: SeatAssignments;
   /** L'Intégrité de la scène, dès que le jeu l'a dégradée. LSS 38 l.96-98 */
   integrite?: Scene['integrite'];
+  /** L'état magique du lieu, dès que le jeu l'a changé. VDM 12 l.56-68 ; VDM 21 l.150-166 */
+  magie?: Scene['magie'];
   /** Les sols changés en jeu (`poserLesSols`). Absent = aucun. */
   solsPoses?: SolPose[];
   /** Les bâtiments changés de place en jeu (`SceneDeLaPartie.batimentsDeplaces`). Absent = aucun. */
@@ -73,12 +75,14 @@ export function captureMutation(current: SceneDeLaPartie, auteur: Scene, cat: Ca
   }
   const assiseChangee = seatShape(current.seatAssignments) !== seatShape(authored.seatAssignments);
   const integriteChangee = !memeJsonCanonique(authored.integrite, current.integrite);
-  if (!removedEntityIds.length && !entitesChangees.length && !Object.keys(flags).length && !assiseChangee && !integriteChangee && !current.solsPoses && !current.batimentsDeplaces && !current.zonesPosees) return undefined;
+  const magieChangee = !memeJsonCanonique(authored.magie, current.magie);
+  if (!removedEntityIds.length && !entitesChangees.length && !Object.keys(flags).length && !assiseChangee && !integriteChangee && !magieChangee && !current.solsPoses && !current.batimentsDeplaces && !current.zonesPosees) return undefined;
   return {
     removedEntityIds, flags,
     ...(entitesChangees.length ? { entitesChangees } : {}),
     ...(assiseChangee ? { seatAssignments: current.seatAssignments ?? {} } : {}),
     ...(integriteChangee ? { integrite: current.integrite } : {}),
+    ...(magieChangee ? { magie: structuredClone(current.magie ?? {}) } : {}),
     ...(current.solsPoses ? { solsPoses: structuredClone(current.solsPoses.poses) } : {}),
     ...(current.batimentsDeplaces ? { batimentsDeplaces: structuredClone(current.batimentsDeplaces) } : {}),
     ...(current.zonesPosees ? { zonesPosees: structuredClone(current.zonesPosees) } : {}), // #2097
@@ -86,7 +90,7 @@ export function captureMutation(current: SceneDeLaPartie, auteur: Scene, cat: Ca
 }
 
 /** Superpose une mutation sur une scène FRAÎCHEMENT clonée (retire les entités retirées, `sansLesEntites`, remplace ou ajoute les
- *  entités changées, redéplace les bâtiments, fusionne les flags delta, rend l'Intégrité dégradée et les zones posées, repose les sols changés). PUR (nouvelle Scène).
+ *  entités changées, redéplace les bâtiments, fusionne les flags delta, rend l'Intégrité dégradée, la magie du lieu changée et les zones posées, repose les sols changés). PUR (nouvelle Scène).
  *
  *  `partySize` FOURNIE = l'assise superposée est ÉLAGUÉE dans la foulée (`pruneSeatAssignments`) :
  *  une place dont le meuble sort par CETTE mutation, dont le slot manque au catalogue, ou dont le
@@ -105,9 +109,10 @@ export function applyMutation(base: Scene, mutation: SceneMutation | undefined, 
   const flags = mutation ? { ...cloned.flags, ...mutation.flags } : cloned.flags;
   const assise = mutation?.seatAssignments === undefined ? {} : { seatAssignments: mutation.seatAssignments };
   const integrite = mutation?.integrite && { integrite: mutation.integrite };
+  const magie = mutation?.magie && { magie: structuredClone(mutation.magie) };
   const zones = mutation?.zonesPosees && { zonesPosees: structuredClone(mutation.zonesPosees) }; // #2097
   const sols = mutation?.solsPoses && structuredClone(mutation.solsPoses); // #2097
-  const out: SceneDeLaPartie = poserLesSols({ ...sans, entities, flags, ...assise, ...integrite, ...zones }, sols ?? sans.solsPoses?.poses ?? []);
+  const out: SceneDeLaPartie = poserLesSols({ ...sans, entities, flags, ...assise, ...integrite, ...magie, ...zones }, sols ?? sans.solsPoses?.poses ?? []);
   return partySize === undefined ? out : { ...out, seatAssignments: pruneSeatAssignments(out, partySize, cat) };
 }
 
@@ -146,7 +151,7 @@ export function sceneDeLaMutation(auteur: Scene, mutation: SceneMutation | undef
 
 /** La scène courante `courante` de la scène auteur `auteur` dont les navires deviennent `navires` : sa mutation
  *  (`mutationDeLaScene`) rejouée sur la base aux nouvelles poses (`sceneDeBase`), ce que les ponts d'un navire qui la
- *  quitte y posaient parti avec eux, l'état magique du lieu gardé. Toute écriture qui change les poses des navires d'une scène en jeu passe ici. PUR. */
+ *  quitte y posaient parti avec eux. Toute écriture qui change les poses des navires d'une scène en jeu passe ici. PUR. */
 export function sceneAuxNavires(courante: SceneDeLaPartie, auteur: Scene, navires: readonly SceneEntity[], cat: Catalogue = catalogueDuProcessus()): SceneDeLaPartie {
   const m = mutationDeLaScene(courante, auteur, cat);
   const apres = sceneDeBase(auteur, navires, cat);
@@ -158,6 +163,7 @@ export function sceneAuxNavires(courante: SceneDeLaPartie, auteur: Scene, navire
     flags: m?.flags ?? {},
     ...(m?.seatAssignments === undefined ? {} : { seatAssignments: m.seatAssignments }),
     ...(m?.integrite && { integrite: m.integrite }),
+    ...(m?.magie && { magie: m.magie }),
     ...(m?.solsPoses && { solsPoses: m.solsPoses }),
     ...(m?.batimentsDeplaces && { batimentsDeplaces: m.batimentsDeplaces }),
     ...(m?.zonesPosees && { zonesPosees: m.zonesPosees }),
@@ -167,7 +173,7 @@ export function sceneAuxNavires(courante: SceneDeLaPartie, auteur: Scene, navire
       ...navires.filter((e) => !memeJsonCanonique(deLAuteur.get(e.id), e)),
     ],
   };
-  return { ...applyMutation(structuredClone(apres), mutation, undefined, cat), ...(courante.magie && { magie: courante.magie }) };
+  return applyMutation(structuredClone(apres), mutation, undefined, cat);
 }
 
 /** La scène courante `courante` de la scène auteur `auteur`, son navire posé `id` à la pose `vers` (`sceneAuxNavires`) :

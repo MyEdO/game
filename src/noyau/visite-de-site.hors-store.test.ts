@@ -41,7 +41,7 @@ const GRAINE_A_TROUVAILLES = 3;
 
 const defense = ({ id, difficulte }: (typeof VAGUES)[number], rang: number): ActivityDef => ({
   id, type: 'activities', label: id, icon: 'interface/rechercher', contexts: [], source: SOURCE, rule: { id: REGLE_DU_SITE, type: 'regle' },
-  tests: [{ skill: { id: 'perception' }, difficulty: difficulte }], failExtenue: true, defense: rang, stake: 'Une vague.', stakeForm: 'descripteur',
+  test: { skill: { id: 'perception' }, difficulty: difficulte }, failExtenue: true, defense: rang, stake: 'Une vague.', stakeForm: 'descripteur',
 } as ActivityDef);
 const rangeeDeFixture = (id: string, fouilles: string[]) => ({ id, min: 1, max: 1, label: id, descRef: adresseDeTest(SOURCE.book), fouilles, repetable: true as const });
 

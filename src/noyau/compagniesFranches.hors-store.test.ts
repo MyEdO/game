@@ -11,6 +11,9 @@ import { GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.test
 import { nombreDHommes } from '../engine/effectifs';
 import { fromBrass, toBrass } from '../engine/money';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { poserLesDes } from '../engine/desDesTests.testkit';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { fermer, faits, garnison, groupeDe, noms, partie, rouverteAuLieu, SEMAINE, sousLesFactionsDeTest, tour } from '../bancDeLaGarde.testkit';
 import { heros } from './herosDeRencontre.testkit';
 import { accordEntre, deLaCompagnie, deLaFaction } from './accords';
@@ -198,5 +201,19 @@ describe('prendre la tête', () => {
       expect([employeurDuGroupe(etat(o)), etat(o).party.map((h) => h.id), suites(o)]).toEqual([undefined, ['meneur'], [pris ? 'tete' : 'chasse']]);
       expect(nombreDHommes(compagnieParId(etat(o), pris ? groupeDe(o) : id)!.effectif)).toBe(10);
     }));
+  });
+
+  it.each([[1, 'tete'], [99, 'chasse']] as const)('sous les Vapeurs, le défiant passe un Calme au dé %i, le capitaine aucun : %s (VDM 75 l.211)', (calme, suite) => {
+    const { o: enPaix, id } = enService(4);
+    const o = rouverteAuLieu(enPaix, ({ compagnies }) => {
+      for (const { heros: h } of compagnies.flatMap((c) => c.reserve)) applyOps(h, [{ op: 'testDAgir', test: { skill: { id: 'calme' }, difficulty: 'accessible' }, avantUnTest: { sauf: ['calme'] } } as GameOp], { idNeuf: idsDeTest, auteurId: null });
+      return { compagnies };
+    }, TOURS);
+    fermer(o, () => {
+      const jets = poserLesDes({ 'corps-a-corps': [1, 11], calme });
+      traiter(o, id, 'defier');
+      draineCascade(() => o.partie.etat());
+      expect([jets, suites(o)]).toEqual([['corps-a-corps', 'calme', 'corps-a-corps'], [suite]]);
+    });
   });
 });

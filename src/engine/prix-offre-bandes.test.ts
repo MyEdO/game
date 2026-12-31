@@ -18,7 +18,7 @@ const cat = catalogueDeTest({
     achat: {
       multiplicateurDeDisponibilite: 1,
       competenceDuMarchand: { d10: 1, plus: 0 }, competenceGrandPort: { d10: 1, plus: 0 },
-      drVendeurAchatPartiel: 0, drVendeurSurplus: 0, source,
+      drVendeurAchatPartiel: 0, drAcheteurSurplus: 0, source,
     },
     vente: {
       prixDOffre: [{ min: 1, max: 1, pct: -40 }, { min: 2, max: 3, pct: -10 }, { min: 4, max: null, pct: 20 }],

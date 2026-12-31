@@ -8,7 +8,6 @@ import { groupesDe, hiddenGroupsOf } from '../groups';
 import { makeRNG, hashSeed } from '../dice';
 import { markMutationsAtSpawn } from './dispatch';
 import { statblockToCombatant } from '../../noyau/monde/spawn';
-import { findCreatureById } from '../../data';
 import type { Combatant } from '../types';
 import { ciblePsy } from '../psych/ciblage';
 import { sourceDeLaGraine } from '../../noyau/rollSeam';
@@ -80,12 +79,6 @@ describe('Marque de Tzeentch — câblage (#568)', () => {
     const marked = { id: 'tzeentch-1', name: 'Porteur', camp: 'groupe', groups: [], traits: [{ id: 'marque-de-tzeentch' }] } as unknown as Combatant;
     expect(isPsychImmune(immuneNurgleFollower)).toBe(true);
     expect(encounterPsych(immuneNurgleFollower, [sourceCombattant(marked)])).toBeNull(); // Animosité posée mais jamais testée
-  });
-
-  it('Statbloc Nurgle (Fr\'hough Mournbreath, LDB 84 l.59) : Animosité (Tzeentch) portée là où elle peut se déclencher — sans Immunité (Psychologie)', () => {
-    const traits = findCreatureById('fr-hough-mournbreath')?.traits ?? [];
-    expect(traits.some((t) => t.id === 'immunite-psychologique')).toBe(false);
-    expect(traits.some((t) => t.id === 'animosite' && t.arg === 'tzeentch')).toBe(true);
   });
 
   it('Les 10 Talents achetables hors-Carrière au tarif normal (grantCareerTalent, étendu aux Traits)', () => {

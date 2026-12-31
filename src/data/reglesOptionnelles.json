@@ -527,6 +527,27 @@
     "coeur": "4e"
   },
   {
+    "id": "ia-acheve",
+    "type": "reglesOptionnelles",
+    "label": "L’IA achève les Inconscients",
+    "citation": "LDB 18 l.36",
+    "maison": "LDB 18 l.36 dit les Inconscients « souvent ignorés en faveur des combattants qui sont toujours sur leurs deux jambes », sans dire quand : par défaut, l’IA n’en tue un que si son Action ne sert contre personne debout. Valeur maison révisable.",
+    "group": "Combat",
+    "kind": "mode",
+    "default": "ignore-tant-que-debout",
+    "options": [
+      "ignore-tant-que-debout",
+      "jamais",
+      "toujours"
+    ],
+    "libelles": {
+      "ignore-tant-que-debout": "Si personne debout n’est à frapper",
+      "jamais": "Jamais",
+      "toujours": "Dès que possible"
+    },
+    "hint": "Un combattant conduit par l’IA peut donner le Coup de grâce à un adversaire Inconscient à sa portée. Par défaut, il ne le fait que s’il n’a personne debout à attaquer. « Jamais » l’en empêche. « Dès que possible » le fait passer avant toute autre Action."
+  },
+  {
     "id": "combat-mort-subite",
     "type": "reglesOptionnelles",
     "label": "Mort Subite",

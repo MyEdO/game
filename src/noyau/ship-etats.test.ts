@@ -3,6 +3,8 @@ import { describe, it, expect } from 'vitest';
 import { fireConditionEffects } from './triggeredEffects';
 import { stacks, poserLEtat } from '../engine/conditions';
 import { vehicleCombatant } from '../engine/vehicle';
+import { avarieDeLaPropulsion, malusDeBarreDesEtats } from '../engine/shipCritical';
+import { propulsionsDuNavire } from '../engine/shipBuild';
 import { findVehicleById } from '../data';
 
 // Stub `get` (hors combat) comme outOfCombatUpkeep — les États navals tickent par le MÊME pipeline
@@ -45,5 +47,22 @@ describe('États navals — data-driven, tickés par fireConditionEffects (MDG 5
     tick(c);
     expect(stacks(c, 'naufrage')).toBe(1);
     expect(stacks(c, 'alourdi')).toBe(1);
+  });
+
+  it('Coque percée (MSRC 29 l.59) : un pion par Round, et le bateau sombre au bout d’autant de minutes que son Endurance', () => {
+    const c = ship(); // E 45 → 450 Rounds
+    poserLEtat(c, 'coque-percee', 448, catalogueDuProcessus(), { auteur: null });
+    tick(c);
+    expect([stacks(c, 'coque-percee'), stacks(c, 'naufrage')]).toEqual([449, 0]);
+    tick(c);
+    expect([stacks(c, 'coque-percee'), stacks(c, 'naufrage')]).toEqual([450, 1]);
+  });
+
+  it('Coque percée (MSRC 29 l.61) : −10 cumulatif à la barre et 1 % de vitesse par Round', () => {
+    const cat = catalogueDuProcessus();
+    const percee = (value: number) => ({ conditions: [{ id: 'coque-percee', value }] });
+    expect([1, 3].map((n) => malusDeBarreDesEtats(percee(n), cat).map((l) => l.value))).toEqual([[-10], [-30]]);
+    const [voiles] = propulsionsDuNavire('barge-fluviale', undefined, 'fluvial', cat);
+    expect(avarieDeLaPropulsion(voiles.propulsion, percee(3), cat).facteur).toBeCloseTo(0.99 ** 3, 9);
   });
 });

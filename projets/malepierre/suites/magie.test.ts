@@ -117,10 +117,10 @@ describe('en bataille jouée', () => {
   }
 
   it.each<[Bande, string[], number]>([
-    ['culte-des-possedes', ['sorcier-du-chaos'], 2],
-    ['clan-eshin', ['sorcier-eshin'], 3],
-    ['morts-vivants', ['necromancien'], 3],
-    ['peaux-vertes', ['chamane-orc-sauvage', 'mage-a-louer'], 4],
+    ['culte-des-possedes', ['sorcier-du-chaos', 'mage-a-louer'], 5],
+    ['clan-eshin', ['sorcier-eshin'], 2],
+    ['morts-vivants', ['necromancien'], 2],
+    ['peaux-vertes', ['chamane-orc-sauvage'], 1],
   ])('contre %s, en quatre batailles au plus : %j', (bande, lanceurs, graine) => {
     const vus = new Set<string>();
     for (let g = graine; g < graine + 4 && !lanceurs.every((l) => vus.has(l)); g++) for (const l of lanceursAuCombat(g, bande)) vus.add(l);

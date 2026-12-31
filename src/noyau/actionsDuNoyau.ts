@@ -63,6 +63,7 @@ import type {
   IdDeFaveur,
   IdDActivite,
   IdDApparence,
+  IdDEmplacementDuCorps,
   IdDeTalent,
   IdDeTrait,
   IdDeCarriere,
@@ -148,8 +149,10 @@ export interface VerbesDeLaBarre {
   /** « Asperger d'eau » (MDG 82 l.19, #497) — Action DIRECTE (aucune modale) : cible explicite ou
    *  1ᵉʳ candidat éligible adjacent (patron `servirLePoste`). */
   aspergerDEau: (cibleId?: IdDeCombattant) => void;
+  /** Tue sans jet l'Inconscient `cibleId` (`armeDuCoupDeGrace`), pour l'Action. LDB 18 l.36 ; AA 46 l.9 ; CRB 036 l.185 */
+  achever: (cibleId: IdDeCombattant) => void;
   /** « Sur la défensive » : utilise l'Action pour +20 en défense jusqu'au prochain tour. */
-  prendreLaDefensive: () => void;
+  prendreLaDefensive: (skillId?: IdDeCompetence) => void;
   /** L'Action de plus que l'actif tient d'un passif (`actionDePlusOfferte`), son Action prise. ADE II 21 l.236 */
   prendreLActionDePlus: () => void;
   /** Une Action de plus, achetée à la réserve d'Avantage du camp, une fois par Tour (`refusDAcheterUneAction`). AA 84 l.37 */
@@ -428,6 +431,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   repartirLaCharge: () => void;
   /** Choisit un id du catalogue d’apparences admis par l’objet ; le défaut retire la clé (#2113). */
   poserLApparence: (uid: IdDObjet, apparence: IdDApparence) => void;
+  /** Choisit l'emplacement où une arme se range hors des mains (`emplacementsDeLArme`) ; celui du catalogue retire la clé. #3441 */
+  poserLeRangement: (uid: IdDObjet, emplacement: IdDEmplacementDuCorps) => void;
   /** Achète une Augmentation de Caractéristique (coût in/hors-carrière auto, recalc Blessures). */
   acheterLaCaracteristique: (acheteurId: IdDePorteurDAvancement, char: CharKey) => void;
   /** Achète une Augmentation de Compétence (identité skillId+spec) ; acquiert la Compétence de

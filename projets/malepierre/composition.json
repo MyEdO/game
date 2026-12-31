@@ -1660,14 +1660,12 @@
      "page": 208
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "tests": [
-     {
-      "skill": {
-       "id": "perception"
-      },
-      "difficulty": "difficile"
-     }
-    ],
+    "test": {
+     "skill": {
+      "id": "perception"
+     },
+     "difficulty": "difficile"
+    },
     "reussite": [
      {
       "op": "money",
@@ -1706,14 +1704,12 @@
      "page": 208
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "tests": [
-     {
-      "skill": {
-       "id": "perception"
-      },
-      "difficulty": "intermediaire"
-     }
-    ],
+    "test": {
+     "skill": {
+      "id": "perception"
+     },
+     "difficulty": "intermediaire"
+    },
     "reussite": [
      {
       "op": "money",
@@ -1863,14 +1859,12 @@
      "page": 208
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "tests": [
-     {
-      "skill": {
-       "id": "perception"
-      },
-      "difficulty": "intermediaire"
-     }
-    ],
+    "test": {
+     "skill": {
+      "id": "perception"
+     },
+     "difficulty": "intermediaire"
+    },
     "reussite": [
      {
       "op": "money",
@@ -2027,14 +2021,12 @@
      "page": 208
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "tests": [
-     {
-      "skill": {
-       "id": "athletisme"
-      },
-      "difficulty": "intermediaire"
-     }
-    ],
+    "test": {
+     "skill": {
+      "id": "athletisme"
+     },
+     "difficulty": "intermediaire"
+    },
     "reussite": [
      {
       "op": "money",
@@ -2080,14 +2072,12 @@
      "page": 208
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "tests": [
-     {
-      "skill": {
-       "id": "perception"
-      },
-      "difficulty": "intermediaire"
-     }
-    ],
+    "test": {
+     "skill": {
+      "id": "perception"
+     },
+     "difficulty": "intermediaire"
+    },
     "reussite": [
      {
       "op": "giveTrapping",
@@ -4063,6 +4053,12 @@
      },
      "pretre-guerrier-5e": {
       "id": "habit-de-soeur-de-sigmar"
+     },
+     "nonne": {
+      "id": "habit-de-nonne-de-sigmar"
+     },
+     "nonne-5e": {
+      "id": "habit-de-nonne-de-sigmar"
      }
     },
     "captifs": {
@@ -8890,6 +8886,94 @@
      "ceinture",
      "insigne",
      "bottes"
+    ]
+   },
+   {
+    "id": "habit-de-nonne-de-sigmar",
+    "type": "garde-robe",
+    "label": "Habit de Nonne de Sigmar",
+    "kind": "tenue",
+    "couleurs": {
+     "vet1": {
+      "id": "tissu-gris"
+     },
+     "vet2": {
+      "id": "tissu-cramoisi"
+     }
+    },
+    "coiffure": {
+     "id": "cheveux-nattes"
+    },
+    "variantesPieces": {
+     "bottes": {
+      "id": "souliers"
+     },
+     "voile": {
+      "id": "voile-et-guimpe"
+     }
+    }
+   },
+   {
+    "id": "tenue-habit-de-nonne-de-sigmar",
+    "type": "garde-robe",
+    "label": "Habit de Nonne de Sigmar",
+    "kind": "ensemble",
+    "habille": {
+     "id": "habit-de-nonne-de-sigmar",
+     "type": "tenue"
+    },
+    "pieces": [
+     "robe",
+     "bottes",
+     "ceinture",
+     "insigne",
+     "voile"
+    ]
+   },
+   {
+    "id": "habit-de-nonne-de-sigmar-au-voile-clair",
+    "type": "garde-robe",
+    "label": "Habit de Nonne de Sigmar au voile clair",
+    "kind": "tenue",
+    "couleurs": {
+     "vet1": {
+      "id": "tissu-lie-de-vin"
+     },
+     "vet2": {
+      "id": "tissu-ecru"
+     }
+    },
+    "coiffure": {
+     "id": "cheveux-nattes"
+    },
+    "variantesPieces": {
+     "bottes": {
+      "id": "souliers"
+     },
+     "voile": {
+      "id": "voile-et-guimpe"
+     },
+     "ceinture": {
+      "id": "cordeliere"
+     }
+    }
+   },
+   {
+    "id": "tenue-habit-de-nonne-de-sigmar-au-voile-clair",
+    "type": "garde-robe",
+    "label": "Habit de Nonne de Sigmar au voile clair",
+    "kind": "ensemble",
+    "habille": {
+     "id": "habit-de-nonne-de-sigmar-au-voile-clair",
+     "type": "tenue"
+    },
+    "pieces": [
+     "robe",
+     "bottes",
+     "ceinture",
+     "insigne",
+     "voile",
+     "parchemins-de-ceinture"
     ]
    },
    {
