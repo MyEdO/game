@@ -21,6 +21,7 @@ import { COUCHES, PAQUETS_DE_L_HOTE_WEB, estZone, fermeParLaSurvie, fermeParLePr
 import { paquetDe } from '../../guards/lib/couchesLint.mjs'
 import { cibleLexicale } from '../../guards/lib/interneLint.mjs'
 import { EXTENSIONS_DE_SCRIPT, analyserTexte, typescript } from '../../guards/lib/dialecte.mjs'
+import { MOTIF_D_EXTENSION } from '../../guards/lib/fichierVitest.mjs'
 import { ciblesDEcritureDeCommande, lancementDInterpreteur } from '../../guards/lib/ecrituresShell.mjs'
 import { forgerDepot } from '../../guards/lib/depotGabarit.mjs'
 import { evaluer, lecteurDExpressions, valeursDAcquisition } from '../../guards/lib/racinesBalayees.mjs'
@@ -153,7 +154,7 @@ function entreesDesEnfants(rel, sourceFile, sites, depot, racine, image) {
 const LIGNE_D_ENTREE = /^\s*(?:import|export\b.*?\bfrom)\s+['"](\/[^'"]*)['"];?\s*$/s
 const LIGNE_INTERPOLEE = /^\s*(?:import|export)\b/
 const ENTREE_D_HOTE = /\/(?:entree-d-hote|charger)\.mjs$/
-const CHEMIN_DE_MODULE = /^\/(?!@)[^\s'"]+\.[cm]?[jt]sx?$/
+const CHEMIN_DE_MODULE = new RegExp(String.raw`^\/(?!@)[^\s'"]+` + MOTIF_D_EXTENSION + '$')
 
 /** Les modules que `sourceFile` nomme au runner de Vite : ceux des lignes d'une entrée d'hôte (`entreeDHote`), et ses
  *  textes qui sont le chemin `/…` d'un module du dépôt (`existe`). Une ligne interpolée, dans la liste d'un module qui atteint

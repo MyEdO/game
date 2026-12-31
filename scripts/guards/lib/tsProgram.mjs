@@ -148,6 +148,8 @@ function declarerLesLectures(chemins) {
   if (process.env.WFRP_LECTURES_SORTIE) for (const chemin of chemins) if (!chemin.includes('/node_modules/')) readFileSync(chemin);
 }
 
+export const CONTRATS_DE_DERIVATION = [{ fonction: declarerLesLectures, lectures: 'corpus' }];
+
 /** Ouvre un projet d'analyse qui hérite du tsconfig du dépôt et surcharge ses options localement. `porte` : la passe de la
  *  porte des projets (`porteDesProjets.mjs`, #5037) qu'exige une racine ou un module du programme sous `projets/` de ce
  *  dépôt. */
