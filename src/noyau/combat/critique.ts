@@ -1,4 +1,5 @@
 import { critiqueDUneTete } from '../../engine/tetesMultiples';
+import { voileDuLieu } from '../meteoDuLieu';
 import { nomDe } from '../../engine/nom';
 import type { CritiqueSuspendu, Jeu, BattleState } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
@@ -447,10 +448,10 @@ export function faitsPrevusDuCritique(s: Jeu & Partial<CatalogueDeLaPartie>, dev
   const ctx = { now: s.gameTime, catalogue: cat, ...nature };
   const localisation: FaitApplique = { genre: 'localisation', cible: cible.id, camp: campOf(cible), valeur: lieu };
   for (const crit of avant) {
-    poserLesSequelles(cible, sequellesDuCoup(crit.traumas, nature, cat));
+    poserLesSequelles(cible, sequellesDuCoup(crit.traumas, nature, cat), cat);
     if (faitsSansDe(cible, crit, jeu, ctx, rechuteDuCritique(plaies, crit)).borne) return [localisation];
   }
-  const sequelles = faitsDe(poserLesSequelles(cible, sequellesDuCoup(dev.crit.traumas, nature, cat)));
+  const sequelles = faitsDe(poserLesSequelles(cible, sequellesDuCoup(dev.crit.traumas, nature, cat), cat));
   return dev.crit.critique.mortelle ? [localisation, ...sequelles] : [localisation, ...sequelles, ...faitsSansDe(cible, dev.crit, jeu, ctx, rechuteDuCritique(plaies, dev.crit)).faits];
 }
 
@@ -557,7 +558,7 @@ export function applyCriticalToTarget(
   const nature = natureDuCoup(get(), ctx, target);
   const occurrence = critiqueId ?? `${crit.critique.rangee.id}#${target.critEntriesSuffered.length - 1}`;
   const duCritique = estDeFeu(nature.typesDesDegats ?? [], cat) ? {} : { regenerable: occurrence };
-  const sequelles = poserLesSequelles(target, sequellesDuCoup(crit.traumas, nature, cat, occurrence), critiqueId);
+  const sequelles = poserLesSequelles(target, sequellesDuCoup(crit.traumas, nature, cat, occurrence), cat, critiqueId);
   // `now` : horloge de jeu — sans elle, un effet d'HORLOGE (durée en jours, #153) calculerait son
   // échéance depuis 0 → expirerait immédiatement au tick suivant (`purgeClockEffects` compare à `get().gameTime`
   // réel). `location` : main affectée par l'op `disarm` (#153, convention DROITIER `brasD`→main/`brasG`→off).
@@ -863,10 +864,10 @@ export function emettreLeCritique(get: Get, set: SetFn, { subie, origine, cibleI
 /** L'Avantage du coup de `attacker` sur `target`, pris à `avantLeCoup`, à sa phase `phase` : appliqué, et confié au coup, qui le
  *  défait s'il est évité. LDB 13 l.123 ; LDB 14 l.217 ; LDB 17 l.32 */
 export function jouerLAvantageDuCoup(
-  get: Get, set: SetFn, phase: 'touche' | 'apresCoup', attacker: Combatant, target: Combatant, weapon: Weapon, res: AttackResult, differe: boolean, avantLeCoup: Combatant,
+  get: Get, set: SetFn, phase: 'touche' | 'apresCoup', attacker: Combatant, target: Combatant, weapon: Weapon, res: AttackResult, differe: boolean, avantLeCoup: Combatant, frappeEnRetour = false,
 ): AvantageDuCoup {
   const opposant = opposantDuCoup(get(), target, res);
-  const gain = avantageDuCoup(phase, res, weapon, attacker, opposant, etatDAvantage(get().battle, attacker, opposant), differe, get().catalogue);
+  const gain = avantageDuCoup(phase, res, weapon, attacker, opposant, etatDAvantage(get().battle, attacker, opposant), differe, get().catalogue, frappeEnRetour);
   appliquerLAvantage(get, gain.faits, [attacker, opposant]);
   confierLAvantage(get, set, avantLeCoup, gain.faits, res.hit, gain.aGagne ? (phase === 'touche' ? attacker : opposant) : null);
   return gain;
@@ -934,7 +935,7 @@ export function atteintsDuCoup(get: Get<JeuAvecCatalogue>, attaquant: Combatant,
   if (!battle || arme.type !== 'distance') return [cible];
   const munition = loadedAmmo(objetDuNarratif(s.campaignNarratif, cat), attaquant, arme, cat);
   const aire = (primaire: Combatant | undefined): Combatant[] => victimesDeLAire(get, {
-    attacker: attaquant, primaryTarget: primaire, weapon: arme, distanceTiles: distanceDeCombat(s.scene, attaquant, primaire ?? cible, cat), center,
+    attacker: attaquant, primaryTarget: primaire, weapon: arme, distanceTiles: distanceDeCombat(s.scene, attaquant, primaire ?? cible, cat, voileDuLieu(s, attaquant)), center,
     ...(primaire === cible && emplacement ? { emplacement: emplacement.id } : {}), ...(munition ? { munition } : {}),
   }, battleAreaTargets(get));
   const directs = dansLeTas ? [cible, ...crowdEligible(s.scene, battle, attaquant, cible, cat)] : [cible];
@@ -953,7 +954,7 @@ export function atteintsDeLAttaque(get: Get, pa: AttaqueDue): Combatant[] {
   const attaquant = inBattleId(battle, pa.attackerId);
   const cible = inBattleId(battle, pa.targetId);
   if (!battle || !attaquant || !cible) return [];
-  const atteints = atteintsDuCoup(get, attaquant, cible, attackWeaponOf(objetDuNarratif(campaignNarratif, cat), scene, battle, attaquant, cible, pa, cat), pa);
+  const atteints = atteintsDuCoup(get, attaquant, cible, attackWeaponOf(objetDuNarratif(campaignNarratif, cat), scene, battle, attaquant, cible, pa, cat, voileDuLieu(get(), attaquant)), pa);
   return pa.tourbillon ? [...atteints, ...autresDuTourbillon(battle, attaquant, cible, cat)] : atteints;
 }
 
@@ -1143,12 +1144,12 @@ export const opposantDuCoup = ({ battle }: Pick<Jeu, 'battle'>, cible: Combatant
  * son Avantage (`avantagesAuJet`). Une Déviation qu'un humain tranche borne la touche à sa Localisation ; un dé de
  * sauvegarde ou une nouvelle Localisation à tirer, ou un Destin à trancher, la borne aussi, avec l'Avantage de la touche seul ;
  * rien tant que la Localisation à tirer décide de la touche (`toucheATrancher`). Une mort automatique perd les Blessures
- * courantes. PUR. LDB 13 l.161 ; LDB 14 l.157 ; LDB 16 l.113 ; LDB 18 l.53 ; LDB 60 l.50 ; LDB 62 l.305 ;
+ * courantes. `frappeEnRetour` : la frappe passive due au défenseur. PUR. LDB 13 l.161 ; LDB 14 l.157 ; LDB 16 l.113 ; LDB 18 l.53 ; LDB 60 l.50 ; LDB 62 l.305 ;
  * LDB 63 l.30, l.32 ; LDB 85 l.98, l.278 ; LDB 43 l.107.
  */
 export function faitsAuJet(
   s: Jeu & Partial<CatalogueDeLaPartie>, jete: AttackResult, arme: Weapon, attaquant: Combatant, cible: Combatant,
-  grapple: boolean | undefined, differe: boolean,
+  grapple: boolean | undefined, differe: boolean, frappeEnRetour = false,
 ): FaitApplique[] {
   const cat = catalogueDu(s);
   if (toucheATrancher(jete, cible, cat)) return [];
@@ -1172,7 +1173,7 @@ export function faitsAuJet(
   let d = deroulerLesCritiques(s, p, cat);
   for (; d.fenetre && !d.fenetre.deviable; d = deroulerLesCritiques(s, { ...p, decides: [...d.plan, {}] }, cat));
   const aTirer = { ...d.compte.compte, critiques: d.compte.compte.critiques.filter((_, i) => d.plan[i]?.deviation !== 'devier') };
-  const avantages = avantagesAuJet(s.battle, res, arme, attaquant, opposant, aTirer, differe, cat);
+  const avantages = avantagesAuJet(s.battle, res, arme, attaquant, opposant, aTirer, differe, cat, frappeEnRetour);
   if (!res.hit) return avantages;
   const { compte, lieu, coupCritique } = d.compte;
   if (d.fenetre) return [localisation(lieu), ...tiers, ...avantages];
@@ -1233,7 +1234,7 @@ export function croireLeCritique(get: Get, set: SetFn, porteur: Combatant, lieu:
   log.push({ sorte: 'critique', critique: crit.critique }, ...applyOps(porteur, immediates, ctx));
   if (crit.critique.mortelle) return;
   const avant = new Set(porteur.activeEffects);
-  log.push(...poserDesSequellesPassageres(porteur, crit.traumas, durationFromCtx(ctx), crit.label, sourceDuCtx(ctx)));
+  log.push(...poserDesSequellesPassageres(porteur, crit.traumas, durationFromCtx(ctx), crit.label, sourceDuCtx(ctx), cat));
   attribuerLesEffetsPoses(porteur, avant, ctx);
   if (porteur.items?.length) recomputeLoadout(porteur, cat);
   if (auxDes.length) ouvrirLesDes(get, set, porteur, auxDes, ctx);

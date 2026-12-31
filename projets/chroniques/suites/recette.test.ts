@@ -54,6 +54,15 @@ describe('recette du projet chroniques (MyEdO/game#5585)', () => {
       rechargee.partie.fermer();
     }
   }, 180_000);
+
+  it('trois tours joués, la patrouille routière soigne ses chevaux, et chaque compagnie de l’IA a joué le jour qui s’achève (MyEdO/game#6407, #5885)', () => {
+    const { possessions, compagnies, gameTime } = o.partie.etat();
+    const cavaliers = new Set(compagnies.filter((c) => c.faction === 'service-imperial-des-patrouilleurs-routiers').flatMap((c) => c.reserve.filter(({ heros }) => !heros.dead).map(({ heros }) => heros.id)));
+    const chevaux = possessions.flatMap((p) => (p.nature === 'bete' && cavaliers.has(p.ownerId) ? [p.corps] : []));
+    expect(chevaux.length, 'des chevaux à la patrouille').toBeGreaterThan(0);
+    expect(chevaux.filter((c) => c?.hunger || c?.conditions?.length), 'négligés ou épuisés').toEqual([]);
+    expect(compagnies.filter((c) => c.pilotage && gameTime - c.pilotage.dernierTour >= 2 * contenu.profilsDeCompagnie[c.pilotage.profil].periode).map((c) => c.id), 'en retard d’un tour').toEqual([]);
+  });
 });
 
 /** Les ponts d'une barge à flot, au-dessus de sa cale (`vehicles.json › barge-fluviale › ponts`). */

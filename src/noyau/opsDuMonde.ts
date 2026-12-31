@@ -160,7 +160,7 @@ import {
   perdreUnAllie,
 } from './partyFlow';
 import { estOpDuPret, jouerSurLePret } from './creances';
-import { compagnieDeLaPlace, compagnieParId, leveeAuPlafond, membreParId, placeDuHeros, referentAuGroupe } from './compagnies';
+import { compagnieDeLaPlace, compagnieParId, leveeAuPlafond, membreParId, placeDuHeros, porteurDuFlow, referentAuGroupe } from './compagnies';
 import { entendreUneRumeur } from './rumeursFlow';
 import { jouerLeDeplacement, refusDuDeplacement } from './lieuFlow';
 import { t } from '../i18n';
@@ -418,7 +418,7 @@ export const refusDOpDuMonde = (s: EtatDuRefus, o: GameOp, porteurId?: string): 
   (estOpDeLaTenue(o) ? refusDeLOpDeLaTenue(o, s)
     : estOpDeDeplacement(o) ? refusDuDeplacement(o, s)
       : estOpDuTrajet(o) ? gesteDuTrajet(o).refus(s, o, porteurId)
-        : estOpDuFretDuLieu(o) || estOpDuRavitaillementDuLieu(o) || estOpDesLieux(o) ? refusDeLEtatDuLieu(s)
+        : estOpDuFretDuLieu(o) || estOpDuRavitaillementDuLieu(o) || estOpDesLieux(o) ? refusDeLEtatDuLieu(s, porteurDuFlow(s, porteurId)?.compagnie)
           : estOpDesAmbitions(o) ? refusDeLOpDesAmbitions(o, s, porteurId)
             : estOpDIntermede(o) ? refusDeLOpDIntermede(s, o)
               : o.op === 'marquer' && porteurId !== undefined ? refusDeMarquer(s, o, porteurId) : null);
@@ -485,8 +485,8 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
     return lignesOuDe(get, set, o, ctx, alterLeMarche(get, set, o, dataLabel(nomDeSource({ label: ctx.label })), (f) => Math.max(0, Math.round(resolveFormula(f, ref))), ctx.des));
   }
   if (estOpDuPaiementEnObjets(o)) return payerEnObjets(get, set, o.objet.id, o.count, sourceDuLot({ label: ctx.label }), ctx.cotisation ?? o.portee);
-  if (estOpDuFretDuLieu(o)) return apporterDuFret(get, set, o.cargo.id, Math.round(valeurSansTirage(o.enc, ref, catalogueDu(get()))));
-  if (estOpDuRavitaillementDuLieu(o)) return echangerDuRavitaillement(get, set, o.n);
+  if (estOpDuFretDuLieu(o)) return apporterDuFret(get, set, o.cargo.id, Math.round(valeurSansTirage(o.enc, ref, catalogueDu(get()))), compagnieDuPorteur(get, ctx));
+  if (estOpDuRavitaillementDuLieu(o)) return echangerDuRavitaillement(get, set, o.n, compagnieDuPorteur(get, ctx));
   if (estOpDesLotsIllicites(o)) return statuerSurLesLotsIllicites(get, set, o, sourceDuLot({ label: ctx.label }));
   if (estOpDesLieux(o)) return jouerLOpDesLieux(get, set, o, ctx);
   if (estOpDeTirageCommun(o)) return jouerLeTirageCommun(get, set, o, ctx);
@@ -864,22 +864,26 @@ function lignesOuDe(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, r: Entr
   return [];
 }
 
-/** L'op `o` sur l'état du lieu du groupe. Lustria 87 l.11, l.15-47, l.75, l.91, l.127 */
+/** La compagnie du porteur du Flow (`porteurDuFlow`), dont une op joue le lieu ; absente, celle du groupe. MyEdO/game#7111 */
+const compagnieDuPorteur = (get: Get, ctx: ContexteDuMonde): IdDeCompagnie | undefined => porteurDuFlow(get(), ctx.porteur)?.compagnie;
+
+/** L'op `o` sur l'état du lieu où se tient la compagnie du porteur (`compagnieDuPorteur`). Lustria 87 l.11, l.15-47, l.75, l.91, l.127 */
 function jouerLOpDesLieux(get: Get, set: Set, o: Extract<GameOp, { op: OpDesLieux['op'] }>, ctx: ContexteDuMonde): EntreeDuJournal[] {
+  const compagnie = compagnieDuPorteur(get, ctx);
   switch (o.op) {
     case 'detruireDesStructures': {
-      const flow = choixDesDestructions(get(), o);
-      if (!flow) return lignesOuDe(get, set, o, ctx, detruireDesStructures(get, set, o, ctx.des));
+      const flow = choixDesDestructions(get(), o, compagnie);
+      if (!flow) return lignesOuDe(get, set, o, ctx, detruireDesStructures(get, set, o, ctx.des, compagnie));
       jouerFlowEntier(runFlow(get, set, flow, ctx.label, { heroId: garanti(ctx.heros()[0], o.op, 'héros visé'), ...(ctx.source ? { source: ctx.source } : {}) }));
       return [];
     }
-    case 'ravitaillementEnPlus': return ravitaillementEnPlus(get, set, o);
-    case 'sinistreDesCoques': return lignesOuDe(get, set, o, ctx, sinistrerLesCoques(get, set, o.chance, ctx.des, sourceDuLot({ label: ctx.label })));
-    case 'annoncerLaRuine': return poserAuLieu(get, set, 'ruinesAnnoncees');
-    case 'bloquerLePort': return poserAuLieu(get, set, 'blocus');
-    case 'renforcerLeGuet': return poserAuLieu(get, set, 'guetRenforce');
-    case 'jungleQuiAvance': return jungleQuiAvance(get, set, o.deforestations);
-    case 'defricher': return defricher(get, set);
+    case 'ravitaillementEnPlus': return ravitaillementEnPlus(get, set, o, compagnie);
+    case 'sinistreDesCoques': return lignesOuDe(get, set, o, ctx, sinistrerLesCoques(get, set, o.chance, ctx.des, sourceDuLot({ label: ctx.label }), compagnie));
+    case 'annoncerLaRuine': return poserAuLieu(get, set, 'ruinesAnnoncees', compagnie);
+    case 'bloquerLePort': return poserAuLieu(get, set, 'blocus', compagnie);
+    case 'renforcerLeGuet': return poserAuLieu(get, set, 'guetRenforce', compagnie);
+    case 'jungleQuiAvance': return jungleQuiAvance(get, set, o.deforestations, compagnie);
+    case 'defricher': return defricher(get, set, compagnie);
   }
 }
 

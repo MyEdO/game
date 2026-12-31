@@ -106,7 +106,7 @@ import {
   type ModLine,
   type Main,
 } from './types';
-import { hitLocationByShape } from './localisationDuCoup';
+import { hitLocationByShape, localisationTouchee } from './localisationDuCoup';
 import { LOCALISATIONS_DE_COUP } from './localisations';
 import { passifsDesObjetsPortes } from './passifsDObjet';
 import { maxBy } from './pick';
@@ -275,10 +275,8 @@ export { locationLabel } from './types';
 
 /** Main ensanglantée (AA 46 l.49) : la main tenant `weaponUid` est-elle « ensanglantée » (marqueur
  *  `handGates`, op `handGate`) ? Renvoie la main gatée (`'main'`/`'secondaire'`) — qui impose un Test de
- *  Dextérité (+20) AVANT l'Action, Échec → `disarm` — ou `null`. La DURÉE (« tant que vous êtes sous
- *  l'effet de cet État ») est portée par le marqueur lui-même : `retirerLEtat` le PURGE dès que
- *  l'Hémorragique tombe à 0 (lever machinerie UNIQUE) → sa seule présence suffit ici. Le marqueur
- *  par-main identifie QUELLE main. PUR — SOURCE UNIQUE des deux chemins (joueur/IA). */
+ *  Dextérité (+20) AVANT l'Action, Échec → `disarm` — ou `null`. Sa durée est l'État que
+ *  porte le marqueur (`GateDeMain.tantQue`), dont la sortie le lève (`sortirEtats`) : sa seule présence suffit ici. PUR — SOURCE UNIQUE des deux chemins (joueur/IA). */
 export function attackHandGate(c: Combatant, weaponUid?: string): Main | null {
   if (!c.handGates?.length) return null;
   const lo = activeLoadout(c);
@@ -286,10 +284,10 @@ export function attackHandGate(c: Combatant, weaponUid?: string): Main | null {
   // `null`, jamais « tenue en main ») ; uid ABSENT (auto-choix joueur / IA) → main directrice par défaut.
   const hand: Main | null = weaponUid == null ? 'main'
     : weaponUid === lo?.secondaire ? 'secondaire' : weaponUid === lo?.main ? 'main' : null;
-  if (hand && c.handGates.includes(hand)) return hand;
+  if (hand && c.handGates.some((g) => g.main === hand)) return hand;
   // Une arme à deux mains implique aussi la main secondaire. CRB 038 l.132
   const arme = c.weapons.find((w) => weaponUid != null ? w.uid === weaponUid : w.hand === hand);
-  return arme?.hands === 2 ? c.handGates[0] ?? null : null;
+  return arme?.hands === 2 ? c.handGates[0]?.main ?? null : null;
 }
 
 /** Une Spé acceptée pour couvrir le Groupe d'une arme : celle de son Groupe, ou celle du maniement alternatif retenu
@@ -822,6 +820,8 @@ export interface AttackResult {
   /** La touche n'est pas portée par un Test d'attaque de son auteur : frappe passive du défenseur, portée par son Test de
    *  défense gagné (`toucheDuTestDeDefense`), ou touche sans jet propre (`ToucheSansJet`). LDB 10 l.1033 ; AA 86 l.79 */
   frappePassive?: true;
+  /** Le défenseur a pris l'Avantage de l'attaquant : il n'inflige aucun Dégât sur ce coup. LDB 10 l.1008 ; AA 86 l.93 */
+  renverse?: true;
 }
 
 /** Les conséquences qu'un mode de touche laisse à l'après-coup du coup qui l'a consommé. CRB 021 l.191, l.195, l.592 */
@@ -1522,7 +1522,7 @@ function resultatChoisi(jet: JetDeTest, cible: Cible, defender: Combatant, visee
   const absentes = localisationsAbsentes(defender, cat);
   const rang = (r: number): [number, number, number, number] => {
     const e = evaluerLeDeChoisi(jet, r, cible, undefined, undefined, cat);
-    const lieu = visee ?? hitLocationByShape(reverseRoll(r), defender.bodyShape, cat);
+    const lieu = visee ?? localisationTouchee(reverseRoll(r), defender, cat);
     return [e.success ? 1 : 0, absentes.has(lieu) ? 0 : 1, e.isDouble ? 1 : 0, e.sl];
   };
   let choisi = 1;
@@ -1599,21 +1599,21 @@ export function armeDeMainPrincipale(c: Combatant, cat: Catalogue = catalogueDuP
 const objetTenu = (w: Weapon): boolean => estUneVraieArme(w) && w.derivedFromItem == null;
 
 /** ADE II 12 l.93 */
-const peutTomber = (cible: Combatant, w: Weapon, resolveTrapping: TrappingResolver): boolean => objetTenu(w) && !fixeeALaMain(cible, w, resolveTrapping);
+const peutTomber = (cible: Combatant, w: Weapon, resolveTrapping: TrappingResolver, cat: Catalogue): boolean => objetTenu(w) && !fixeeALaMain(cible, w, resolveTrapping, cat);
 
 /** L'arme tenue que `cible` perd au mode de touche `desarmement` : celle de la parade, sinon celle de la main, même
  *  Défensive ou à distance ; une arme de profil peut ne pas préciser sa main. CRB 021 l.195 */
-export function armeDeLaParadeOuDeLaMain(cible: Combatant, parade: Weapon | undefined, resolveTrapping: TrappingResolver): Weapon | undefined {
+export function armeDeLaParadeOuDeLaMain(cible: Combatant, parade: Weapon | undefined, resolveTrapping: TrappingResolver, cat: Catalogue): Weapon | undefined {
   const tenues = cible.weapons.filter((w) => w.mountSide === undefined && objetTenu(w));
   const arme = parade ?? tenues.find((w) => w.hand === 'main') ?? tenues.find((w) => w.hand === undefined);
-  return arme && arme.mountSide === undefined && peutTomber(cible, arme, resolveTrapping) ? arme : undefined;
+  return arme && arme.mountSide === undefined && peutTomber(cible, arme, resolveTrapping, cat) ? arme : undefined;
 }
 
 /** L'arme tenue que `cible` perd à l'action `desarmer` : la principale, sinon une autre arme tenue. LDB 10 l.306 */
 export function armeADesarmer(cible: Combatant, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): Weapon | undefined {
   const arme = armeDeMainPrincipale(cible, cat);
-  if (peutTomber(cible, arme, resolveTrapping)) return arme;
-  return cible.weapons.find((w) => w.mountSide === undefined && peutTomber(cible, w, resolveTrapping));
+  if (peutTomber(cible, arme, resolveTrapping, cat)) return arme;
+  return cible.weapons.find((w) => w.mountSide === undefined && peutTomber(cible, w, resolveTrapping, cat));
 }
 
 /** Arme d'une attaque gratuite, construite depuis sa manœuvre : libellé (`def.label`), NOM unique de la
@@ -2458,10 +2458,10 @@ export type IssueDuCamp = 'victoire' | 'defaite' | 'fuite';
 /** L'issue de chaque camp d'une bataille, neutres exclus : celle du groupe, toujours. MyEdO/game#5210 */
 export type IssuesDesCamps = Readonly<{ groupe: IssueDuCamp } & Partial<Record<CampDeLaRencontre, IssueDuCamp>>>;
 
-/** Ce que le coup a fait. EERC 030 l.39 ; LDB 62 l.270 ; CRB 021 l.63 ; CRB 021 l.592 ; CRB 021 l.195 */
+/** Ce que le coup a fait. EERC 030 l.39 ; LDB 62 l.270 ; CRB 021 l.63 ; CRB 021 l.592 ; CRB 021 l.195 ; LDB 10 l.1008 */
 export type IssueDuCoup =
   | ToucheDuCoup
-  | (CampsDuCoup & { genre: 'manque' | 'echangeNeutre' | 'battement' | 'repousseAuBouclier' | 'desarmement' | 'coupBas' | 'sansDefense' })
+  | (CampsDuCoup & { genre: 'manque' | 'echangeNeutre' | 'battement' | 'repousseAuBouclier' | 'desarmement' | 'coupBas' | 'renversement' | 'sansDefense' })
   | (CampsDuCoup & { genre: 'localisationAbsente'; lieu: HitLocation; forme?: BodyShape })
   | (CampsDuCoup & { genre: 'rateEtAvantage'; unite: UniteDElan; n: number })
   | (CampsDuCoup & { genre: 'repoussement'; metres: number; bloque: boolean })
@@ -2567,7 +2567,7 @@ function applyHit(
   weapon = profilDuCoup(weapon, withholding, cat);
   // Un OBJET INANIMÉ (structure/véhicule/affût) n'a PAS de Tableau de Localisation → aucune localisation
   // (l'affichage omet alors le membre, et le résolveur de Blessures l'ignore déjà : armure 0 partout).
-  const loc = isInanimate(defender) ? undefined : (forcedLoc ?? hitLocationByShape(reverseRoll(atkBd.roll), defender.bodyShape, cat));
+  const loc = isInanimate(defender) ? undefined : (forcedLoc ?? localisationTouchee(reverseRoll(atkBd.roll), defender, cat));
   const tiree = localisationDeLaCoque(defender, atkBd.roll, derivation.cote, cat);
   const imposee = isVehicle(defender) ? entreeDe('trappings', weapon.munition, cat)?.sousLaFlottaison : undefined; // DPG 30 l.151
   const emplacement = imposee ? { id: imposee.id } : derivation.emplacement ?? (tiree && { id: tiree });

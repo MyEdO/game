@@ -1470,6 +1470,14 @@ describe('l’éditeur de carte au poste, l’inspecteur d’arête', () => {
     e = presser(boutonDe(e, 'arete/suspendu/plus'));
     expect(inspecte('arete/suspendu')).toMatchObject({ texte: 'Chute si l’on se suspend d’abord : 0.5 m' });
 
+    e = presser(boutonDe(e, 'arete/structure/mur-en-bois'));
+    expect(inspecte('arete/blessures')).toMatchObject({ texte: 'Blessures perdues : 0 sur 15' });
+    expect(boutonDe(e, 'arete/blessures/moins').refus).toBe('Déjà au minimum');
+    e = presser(boutonDe(e, 'arete/blessures/plus'));
+    expect(inspecte('arete/blessures')).toMatchObject({ texte: 'Blessures perdues : 1 sur 15' });
+    e = presser(boutonDe(e, 'arete/structure/defaut'));
+    expect(inspecte('arete/blessures'), 'sans Structure, rien à perdre').toBeUndefined();
+
     e = presser(boutonDe(e, 'arete/supprimer'));
     expect(e.vue.zones['editeur.inspecteur'].map((el) => el.id).filter((id) => !id.startsWith('scene/') && !/^valeur\/(startMessage|magie|origineDuReleve|fleuve|quais|pontons|batiments|emprises|milieux|provenanceDesMilieux|courbesDeNiveau|terrasses|montees|sols)/.test(id) && !['nommer', 'identifier', 'decrire', 'drapeau'].includes(id)), 'l’arête supprimée, l’inspecteur de la scène').toEqual([]);
   });
@@ -2116,7 +2124,7 @@ describe('l’éditeur de carte au poste, le formulaire tiré du schéma (#3606)
     expect(scene.triggers[0].flow).toEqual({ kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'transition', scene: { id: valeurDe(offertes[0]) } } }] });
   });
 
-  it('la musique, les ancres de bataille, les groupes du lieu et l’apparence d’une ouverture s’écrivent par leurs écrivains dédiés, le message de départ sur plusieurs lignes au formulaire tiré du schéma de la scène, vidé, retiré avec sa provenance ; enregistrés, rouverts du dépôt, ils sont relus et la validation ne dit aucune erreur', { timeout: 120_000 }, () => {
+  it('la musique, les groupes du lieu et l’apparence d’une ouverture s’écrivent par leurs écrivains dédiés, le message de départ sur plusieurs lignes au formulaire tiré du schéma de la scène, vidé, retiré avec sa provenance ; enregistrés, rouverts du dépôt, ils sont relus et la validation ne dit aucune erreur', { timeout: 120_000 }, () => {
     const { editer } = auPoste();
     let e = editer({ ouvrir: servi.id, projet: servi });
     const jouer = (edition: unknown) => (e = editer({ edition }));
@@ -2154,17 +2162,6 @@ describe('l’éditeur de carte au poste, le formulaire tiré du schéma (#3606)
     ecrireLeMessage(texte);
     expect(message()).toMatchObject({ valeur: texte });
 
-    expect(inspecteur().find((el) => el.id === 'scene/stations')).toMatchObject({ texte: 'Aucune ancre de bataille : les Scènes de Round s’étalent d’office.' });
-    choisir('scene/stations/ajouter');
-    choisir('scene/stations/ajouter', 1);
-    expect(boutonDe(e, 'scene/stations/0/pointee').refus, 'sans case pointée').toBe('Appuyez d’abord sur une case de la carte');
-    jouer({ geste: 'appui', point: point(1, 2) });
-    jouer({ geste: 'relache', point: point(1, 2) });
-    presser('scene/stations/1/pointee');
-    expect(inspecteur().find((el) => el.id === 'scene/stations/1/position')).toMatchObject({ texte: 'Ancre 2 : case (1, 2), couche 0' });
-    presser('scene/stations/0/retirer');
-    const ancre = liste('scene/stations/0').find((b) => b.presse)!;
-
     choisir('scene/groupes/ajouter');
     const groupe = (inspecteur().find((el) => el.id === 'scene/groupes/retirer') as Choix).valeurs[0].libelle;
 
@@ -2188,7 +2185,6 @@ describe('l’éditeur de carte au poste, le formulaire tiré du schéma (#3606)
     const neuve = (JSON.parse(enregistree.depot!.texte) as { scenes: Scene[] }).scenes.find((sc) => sc.architecture?.length && sc.startMessage)!;
     expect(neuve.music, 'retirée, la musique quitte la scène').toBeUndefined();
     expect(neuve.startMessage).toEqual({ texte });
-    expect(neuve.stations).toEqual([{ sceneId: ancre.id.split('/').pop(), pos: { x: 1, y: 2 } }]);
     expect(neuve.groupes).toEqual([groupe]);
     expect(neuve.architecture![0].facades[0].features![0].appearance).toBe(apparence.id.split('/').pop());
     e = rouvrir(boutonDe(rouverte, `scenes/${neuve.id}`).jeu);

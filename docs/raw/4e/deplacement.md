@@ -969,8 +969,8 @@ symbole à 8 pointes du Chaos). Certains MJ préfèrent 1 événement par voyage
 | 9 | **Même la nature vous déteste !** : danger naturel (animaux, orages, maladies, insectes). |
 | 10 | **Attaqués !** : attaque pendant le voyage. Test **Perception Accessible (+20)** raté → embuscade. |
 
-Le livre laisse au MJ ce que valent les rangées 3 et 5 à 9 (LDB 51 l.214, l.216-220) **[au MJ]**. Arbitrage : la suite
-de chaque rangée, valeur `maison` de `src/data/tables.json › peripeties` ; la rangée 2 (LDB 51 l.213) reste une ambiance.
+Le livre laisse au MJ ce que valent les rangées 2, 3 et 5 à 9 (LDB 51 l.213-214, l.216-220) **[au MJ]**. Arbitrage : la suite
+de chaque rangée, valeur `maison` de `src/data/tables.json › peripeties`.
 
 **Implémente :** [État calculé](../implemente.generated.md#4edeplacementperipeties-ldb)
 
@@ -1550,7 +1550,7 @@ saison), [Voyage à pied](#voyage-à-pied) (durée en jours), [`catalogue-divers
 | Heure de départ (terre & fleuve) | Canon muet (le budget/jour ne dit pas quand la journée commence) | Porte maison `voyage-heure-de-depart` (défaut ON) : départ à pied/en selle/fluvial JOUÉ de l'aube au crépuscule ; de nuit → « Attendre l'aube » (nuit jouée) ou annuler (`pendingDeparture`). Mer exemptée. | Valeur maison éditable (#340). |
 | Navigation fluviale de nuit (halte au crépuscule) | Canon muet (MSRC 27) | La descente JOUÉE s'arrête au crépuscule (`finishRiverDay`) et reprend à l'aube — même cadence maison que la porte de départ | Re-tag sincérité #340 : valeur maison (ne se croit plus RAW). |
 | Privation de sommeil | Canon muet (LDB 18 : Exténué non lié au sommeil manqué) | Règle maison `voyage-privation-de-sommeil` : chaque jour calendaire franchi sans nuit jouée (`lastNightDay`) → +1 Exténué « privation de sommeil » (via `applyOps` condition, retiré au prochain vrai repos) ; sous un tour de campagne, le groupe au monde dort à chaque aube hors combat (`runDailyUpkeep`, #7163) et seule l'aube passée en combat compte | Valeur maison éditable, activée par défaut (`src/data/reglesOptionnelles.json`, décision du 11 juillet 2026) (#340). |
-| Voguer de nuit en mer (÷2) | « La distance parcourue par jour suppose que le vaisseau en question est doté d'un équipage assez nombreux et des installations nécessaires pour pouvoir voguer de nuit. Dans le cas contraire, divisez par deux la distance couverte en un jour. » (MDG 78 l.75) | `voguerDeNuit` (`voyageEnMer/`) lit la règle maison `mer-voguer-de-nuit` (équipage abstrait, MDG 72 l.34) : ON (défaut) = distance pleine ; OFF = ÷2. Lu par la journée détaillée (`applySeaProgress`) et par `millesDeCroisiere`/`joursDeMer`/`dureeDeTraversee` : durée du voyage rapide, jours restants, estimation de la carte du monde | **Câblé #340, #3059** |
+| Voguer de nuit en mer (÷2) | « La distance parcourue par jour suppose que le vaisseau en question est doté d'un équipage assez nombreux et des installations nécessaires pour pouvoir voguer de nuit. Dans le cas contraire, divisez par deux la distance couverte en un jour. » (MDG 78 l.75) | `vogueDeNuit` (`src/noyau/voyageEnMer/croisiere.ts`) : les installations, règle maison `mer-voguer-de-nuit` (ON par défaut), et l'équipage compté (`effectifDuNavire`). Valeur maison : `bordeesDeNuit` (`sea-navigation.json`), deux fois le minimum requis (É, qui vaut pour une Période de huit heures, MDG 54 l.41-43), au plus la Caractéristique Équipage. Faute de l'un ou de l'autre : ÷2, dit au compte rendu du jour (`recap.mer.deJour`). Lu par la journée détaillée (`applySeaProgress`) et par `millesDeCroisiere`/`joursDeMer`/`dureeDeTraversee` : durée du voyage rapide, jours restants, estimation de la carte du monde | **Câblé #340, #3059, #1595** |
 | Plafond marche forcée | Canon muet | 10 h/j par défaut (paramétrable) | Choix documenté dans `TRAVEL_DEFAULTS.forcedMaxHours`. |
 | Barges + courant | ±30 % | Implémenté via `route.speed[mode]` | Conforme. |
 | Péripétie seuil d10 | « événement sur un résultat de 8 » | `perilDie = 8` (0 = désactivé) | Conforme. |
@@ -2294,6 +2294,8 @@ Réparation permanente : **Test de Métier (Constructeur de navires)** (ou **Mé
 **Réparation par le groupe au chantier** : à quai, le meilleur réparateur du groupe (Soutien compris) fait un Test de **Métier (Constructeur de navires)**, ou de **Métier (Charpentier)** sous la pénalité de –10 ; matériaux = pièces détachées de navire au barème de l'Entretien (**2 Enc par tranche de 5 Blessures**, +50 % sur coque lissée), outils fournis par le chantier (`maison`). `MDG 69 l.5` ; `MDG 80 l.43` ; `MDG 76 l.49` ; `MDG 56 l.99`
 
 > « Si votre bateau a perdu des Blessures, vous pouvez les réparer pour un coût de 2 points d'Encombrement de pièces détachées de navire par tranche de 5 Blessures restaurées. » — `MDG 80 l.43`
+
+**Critiques au chantier du port** (`maison`, #4438) : le constructeur répare aussi les Critiques, sauf ce qui se remplace (`MDG 70 l.110-112`). Chacun prend les heures de sa rangée (`MDG 70 l.41`) et des matériaux de l'Enc de la Taille du navire (`MDG 80 l.43`), au tarif des Blessures que ces pièces rendraient (1 CO, `MDG 69 l.7`).
 
 **Durée des réparations temporaires** (`maison`) : l'heure de chaque réparation temporaire s'écoule dans la journée de voyage, dont l'horloge court jusqu'au crépuscule, ou de 24 h à l'arrivée ; aucune horloge propre ne s'y ajoute. `MDG 69 l.13`
 
@@ -4353,6 +4355,10 @@ Mécanique et état du code, règle par règle : [`submersible.md`](submersible.
 (SYL 09 l.37-47)
 
 ### Preuves
+
+Le livre laisse au MJ ce que valent les rangées sans chiffre ni Test (SYL 09 l.67, l.72-74, l.76, l.141-142 ; SYL 10 l.31-33,
+l.35, l.37-40 ; SYL 11 l.35, l.38, l.40, l.43-44) **[au MJ]**. Arbitrage : la suite de chaque rangée, valeur `maison` des tables
+de rencontres de Sylvanie de `src/data/tables.json`.
 
 | Item | Cost | Enc | Availability | SYL 09 l.35 |
 |---|---|---|---|---|

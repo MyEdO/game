@@ -12,6 +12,7 @@ import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { dawnMinute, dayIndex } from './clock';
+import { parOrdreDeForge } from './fabriqueDId';
 import { evalCondition, type Condition, type MagieEnLecture } from './flowCore';
 import { castBlockedBy, priestCult } from './magic';
 import { qualitesDeLObjet, sourceDeSaQualite } from './qualities/dispatch';
@@ -99,9 +100,9 @@ export function synchroniserLaMagieDesObjets(c: Combatant, ou: CirconstancesDeLa
  *  première Chance dite. */
 export interface ObjetPresent<L> { objet: ItemInstance; ou: L; porteur?: () => string; chance?: number }
 
-/** Le rang d'une rune ou d'un objet : sa minute de gravure, avant tout autre sans elle, puis l'ordre des identifiants. */
+/** Le rang d'une rune ou d'un objet : sa minute de gravure, avant tout autre sans elle, puis l'ordre de forge (`parOrdreDeForge`). */
 type Rang = { le: number; uid: string };
-const parAnciennete = (a: Rang, b: Rang): number => (a.le === b.le ? (a.uid < b.uid ? -1 : 1) : a.le - b.le);
+const parAnciennete = (a: Rang, b: Rang): number => (a.le === b.le ? parOrdreDeForge(a.uid, b.uid) : a.le - b.le);
 
 /** Les Qualités du catalogue qui sont des runes, par id. */
 const runesDuCatalogue = memoParIdentite((cat: Catalogue): ReadonlyMap<string, NonNullable<Qualite['data']['rune']>> =>

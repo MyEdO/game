@@ -6,6 +6,7 @@ import type { Combatant } from '../../engine/types';
 import { type Cotisation, cotisationDeLaCompagnie, faitsDuMouvement, payFromGroup, refusDuMontant } from '../bourseFlow';
 import { fromBrass, fromBrassParCle, toBrass } from '../../engine/money';
 import { garanti } from '../../lib/garanti';
+import { dayIndex } from '../../engine/clock';
 import { coutDUnJour } from '../../engine/trainDeVie';
 import type { Jeu, Logement, MembreDeLaReserve } from '../etat';
 import { type PendingRest, serviceBrass } from '../restFlow';
@@ -54,6 +55,7 @@ export const paieLaNote = (ent: Entretien, entree: ServicesDuMembre, lieu: Logem
   const prix = toBrass(noteDuService(h, garanti(entree.services.get(lieu), h.id, 'service du logement').nuit, prise, ent.cat));
   const quoi = prise.food === 'rien' ? 'couchage' : 'pitance';
   if (noter(ent, ent.notes, h, prix, h.id, { heros: h.id })) {
+    dater(ent, h.id, dayIndex(borne), prix);
     if (prix > 0) ent.lines.push({ entree: entreeDeFait(h, faitDeLogement(h, quoi, -prix)), actorId: h.id });
     return true;
   }
@@ -103,9 +105,9 @@ export const persister = (ent: Entretien, detenus: Jeu['detenus']): void => {
 };
 /** Débite les carnets : notes de logement, couverts, frais des bêtes. */
 export const debiterLesCarnets = (ent: Entretien): void => {
-  // LDB 66 l.12-16 ; MyEdO/game#5906
+  // LDB 66 l.12-16 ; MyEdO/game#5906 ; MyEdO/game#7182
   for (const [cle, { cotisation, du, parts }] of ent.notes) {
-    garanti(payFromGroup(ent.get, ent.set, fromBrass(du), { motif: 'auberge', beneficiaires: fromBrassParCle(parts) }, cotisation), cle, 'note de logement couverte');
+    garanti(payFromGroup(ent.get, ent.set, fromBrass(du), { motif: 'trainDeVie', beneficiaires: fromBrassParCle(parts) }, cotisation), cle, 'note de logement couverte');
   }
   // LDB 57 l.36 ; MyEdO/game#7129
   for (const [cle, { cotisation, du, parts }] of ent.couverts) {

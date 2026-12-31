@@ -18,7 +18,7 @@ import type { Combatant } from '../engine/types';
 import { echelleDe } from '../geometry/grid';
 import { feuxAuContact } from './feuDuDecor';
 import { conditionCtxDe, type EtatDesConditions } from './bourseFlow';
-import { compagnieDeLaPlace, placeDuHeros, porteurDuFlow } from './compagnies';
+import { aupresDe, compagnieDeLaPlace, placeDuHeros, porteurDuFlow } from './compagnies';
 import type { EtatDeJeu, EtatObserve } from './etat';
 import {
   magieDuLieu,
@@ -46,9 +46,10 @@ import { chassesDe } from './mandats';
 import { nomDe } from '../engine/nom';
 import type { EntreesDuMonde } from '../engine/optionsDuChoix';
 import { ouSeTient, profilDeVoyageDeLaRoute } from './worldMap';
+import { surLeTerrain } from './monde/combatants';
 
 /** La tranche d'état que lisent les faits du lieu : le monde, et ce qui décide de la vue. */
-export type EtatDuLieu = EtatDesConditions & VisionInput & Pick<EtatObserve, 'battle' | 'enSceneDepuis' | 'travelRecap' | 'travelPlan' | 'tourDeCampagne' | 'worldMap' | 'objectives' | 'explored' | 'personnesVues' | 'pnjsHeberges' | 'campaignNarratif' | 'fichesDesPnj' | 'sceneInstances'> & Partial<Pick<EtatDeJeu, 'facing' | 'objetsAuSol' | 'vessel'>>;
+export type EtatDuLieu = EtatDesConditions & VisionInput & Pick<EtatObserve, 'battle' | 'enSceneDepuis' | 'travelRecap' | 'travelPlan' | 'tourDeCampagne' | 'worldMap' | 'objectives' | 'explored' | 'personnesVues' | 'pnjsHeberges' | 'campaignNarratif' | 'fichesDesPnj' | 'sceneInstances' | 'vessel'> & Partial<Pick<EtatDeJeu, 'facing' | 'objetsAuSol'>>;
 
 /** La case où se tient `c` : la sienne en combat ; hors combat, celle de sa scène pour un PNJ, celle du groupe pour qui y va,
  *  aucune pour un héros placé ailleurs, ni pour sa bête. */
@@ -110,6 +111,11 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
         return s.scene && pos ? terrainSousLeCorps(s.scene, pos, catalogueDu(s)) : undefined;
       },
       get pleinAir() { return circonstancesDuGroupe(get()).pleinAir; },
+      get seul() {
+        const s = get(), cat = catalogueDu(s);
+        const autres = s.battle ? s.battle.combatants.filter((a) => campOf(a) === campOf(c) && !isOutOfAction(a, cat)) : aupresDe(s, c.id).filter((h) => !h.dead);
+        return !autres.some((a) => a.id !== c.id);
+      },
       get calculDHumeur() { return get().vessel?.humeurACalculer === true; },
       get milieux() {
         const s = get();
@@ -145,7 +151,7 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
         const s = get();
         return Math.min(...adversaires(s, c).map((e) => distanceEntre(echelleDe(s.scene), c.pos!, e.pos!)));
       },
-      regarde: ({ vers, feuMaxM = Infinity, auContact, who: qui }) => {
+      regarde: ({ vers, feuMaxM = Infinity, auContact, who: qui, decors }) => {
         const s = get();
         if (qui) return !!visee?.lanceur && adversaires(s, visee.lanceur).some((f) => lieu.duCorps(f, visee).regarde({ vers, feuMaxM }));
         const cat = catalogueDu(s);
@@ -155,6 +161,7 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
           const lanceur = visee?.lanceur, ou = lanceur && caseDuCorps(s, lanceur);
           return !!lanceur && !!ou && distanceDeContact(scene, { ...lanceur, pos: ou }, { ...c, pos: de }, cat) <= porteeDuContact(lanceur, {}, echelleDe(scene));
         }
+        if (decors) return scene.entities.some((e) => e.kind === 'prop' && !!e.decor && decors.some((id) => id === e.decor!.id) && casesDuDecor(scene, e, cat).some((p) => (p.z ?? 0) === (de.z ?? 0) && distanceEntre(echelleDe(scene), de, p) <= 1));
         if (auContact) return feuxAuContact(scene, de, cat).length > 0;
         const { clear } = makeLosMemo(scene, voileDuLieu(s, c), cat);
         const cap = capEnCombat(s, c.id);
@@ -165,7 +172,7 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
             && !(cap && isFlankOrRear(cap, { x: but.x - de.x, y: but.y - de.y }));
         };
         if (vers === 'feu') return scene.entities.some((e) => propEnFeu(scene, e, cat) && largeurDeLaFlammeM(e, cat) <= feuMaxM && vu({ ...e.pos, z: e.z }))
-          || (s.battle?.combatants ?? s.party).some((p) => p.id !== c.id && porteUneFlamme(p, catalogueDu(s)) && vu(caseDuCorps(s, p), p));
+          || surLeTerrain(s).some((p) => p.id !== c.id && porteUneFlamme(p, catalogueDu(s)) && vu(caseDuCorps(s, p), p));
         return vers === 'caster' && visee?.lanceur ? vu(caseDuCorps(s, visee.lanceur), visee.lanceur) : vu(visee?.point);
       },
       get jaugesDuBord() {

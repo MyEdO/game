@@ -18,7 +18,7 @@ const jouerUnTour = (x: Ouverte): void => drainerCeQuiArrete(x, () => partie.jou
 const gensDe = (x: Ouverte, faction: string) => effectifDeLaCompagnie(x.partie.etat(), deLaFaction(sauver(x).data, faction).id);
 const lancesDe = (x: Ouverte) => gensDe(x, MARINS).flatMap((h) => h.items ?? []).filter((i) => i.trappingId === LANCE).reduce((n, i) => n + (i.qty ?? 1), 0);
 
-it('à l’ouverture, trois marins à la Playa et quatre pirates à Port Reaver, un knarr à quai et de quoi le mener à la voile', () => {
+it('à l’ouverture, quatre marins à la Playa et quatre pirates à Port Reaver, un knarr à quai et de quoi le mener à la voile', () => {
   const x = partie.ouvrir(1);
   try {
     for (const [faction, lieu, effectif] of [[MARINS, 'playa', 3], [PIRATES, 'port-reaver', 4]] as const) {

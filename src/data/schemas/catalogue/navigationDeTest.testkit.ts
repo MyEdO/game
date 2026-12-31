@@ -22,7 +22,7 @@ export function navigationDeTest(source: { book: string; page: number }): NonNul
       perilSpotBonus: 0, source, clocher: { orientationDR: 0, distanceDiviseur: 1, source },
     },
     longsVoyages: {
-      millesParJourParM: 1, sansVoguerDeNuitDiviseur: 1, progressionPctParDR: 1, source,
+      millesParJourParM: 1, sansVoguerDeNuitDiviseur: 1, bordeesDeNuit: 1, progressionPctParDR: 1, source,
       vivresDeCale: [{ id: 'ration-biscuits-de-mer' }], tonneauDeCale: { id: 'tonneau-d-eau-douce' }, maison: 'Témoin du catalogue',
     },
     poursuite: {

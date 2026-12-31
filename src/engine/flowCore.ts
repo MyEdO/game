@@ -379,6 +379,8 @@ export interface FaitsDuLieu {
   readonly eclairagesDuDecor: (id: string) => readonly NonNullable<FaitsDuLieu['eclairage']>[];
   /** Aucun intérieur ne l'abrite du ciel. */
   readonly pleinAir: boolean;
+  /** Aucun des siens n'est avec lui : debout dans la rencontre en combat, vivant à sa place hors combat. LDB 19 l.155 ; EDOC 084 l.174-176 */
+  readonly seul: boolean;
   /** Le navire de campagne calcule l'Humeur de Manann. MDG 50 l.55 */
   readonly calculDHumeur: boolean;
   /** Les milieux du site (`milieux.json`). */
@@ -845,6 +847,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       return cond.est.some((t) => t === terrain);
     }
     case 'pleinAir': return !!faitLu(ctx, cond.kind, 'pleinAir');
+    case 'seul': return !!faitLu(ctx, cond.kind, 'seul');
     case 'calculDHumeur': return !!faitLu(ctx, cond.kind, 'calculDHumeur');
     case 'milieu': return trouveDans(faitLu(ctx, cond.kind, 'milieux') ?? [], cond.est, cat);
     case 'phenomene': return cond.est.some((id) => faitLu(ctx, cond.kind, 'phenomenes')?.(cond.kmALaRonde).includes(id));
@@ -1155,11 +1158,11 @@ export const DECLENCHEURS_DE_L_ISSUE_D_UN_TEST = ['onOwnTestFailed', 'onOwnTestP
  *  (`jouerLeGainDeCorruption`), le délit (`jouerLeDelit`), l'acte accompli (`jouerLAgression`, `jouerLePort`, `jouerLActivite`, `jouerLAugmentation`),
  *  l'issue d'un Test (`jouerLIssueDuTest`), l'issue décidée (`jouerLIssueChoisie`) et le champ de bataille traversé
  *  (`traverserLeChamp`). La grammaire y refuse l'op à dé et l'op à crochet. #5676 */
-export const DECLENCHEURS_HORS_COMBAT = ['onHorloge', 'onWake', 'onDeplacement', 'onRencontre', 'onFinDuVoyage', 'onProieTrouvee', 'onGainDeCorruption', 'onDelit', 'onEtatPsychologique', 'onAgression', 'onPort', 'onActivite', 'onAugmentation', ...DECLENCHEURS_DE_L_ISSUE_D_UN_TEST, 'onIssueChoisie', 'onDeplacement'] as const satisfies readonly EffectTrigger[];
+export const DECLENCHEURS_HORS_COMBAT = ['onHorloge', 'onWake', 'onDeplacement', 'onRencontre', 'onFinDuVoyage', 'onProieTrouvee', 'onGainDeCorruption', 'onCorruptionProvoquee', 'onDelit', 'onEtatPsychologique', 'onAgression', 'onPort', 'onActivite', 'onAugmentation', ...DECLENCHEURS_DE_L_ISSUE_D_UN_TEST, 'onIssueChoisie', 'onDeplacement'] as const satisfies readonly EffectTrigger[];
 
 /** Ceux d'entre eux dont les ops n'ouvrent aucun dé : l'échéance d'horloge, elle, attend le sien (`clockHooks.jouerLEcheance`,
  *  clôture `echeancesDHorloge`). #7587 */
-export const DECLENCHEURS_SANS_DE = ['onWake', 'onOwnTestFailed', 'onAgression', 'onPort', 'onActivite', 'onAugmentation'] as const satisfies readonly (typeof DECLENCHEURS_HORS_COMBAT)[number][];
+export const DECLENCHEURS_SANS_DE = ['onWake', 'onAgression', 'onPort', 'onActivite', 'onAugmentation'] as const satisfies readonly (typeof DECLENCHEURS_HORS_COMBAT)[number][];
 
 /** CIBLE(S) d'un effet déclenché : la sortie d'`effectTargetingSchema` (`data/schemas/grammaire/mecanique/declencheurs.ts`). */
 export type EffectTargeting = z.output<typeof effectTargetingSchema>;

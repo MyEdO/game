@@ -49,6 +49,8 @@ import {
   subirLesPertes,
   roundsDeLaRencontre,
   hommesParCamp,
+  etapeDuRound,
+  faceAFace,
   ouvrirLeRound,
   suivreLIssue,
   ISSUES_DE_LA_BATAILLE,
@@ -62,7 +64,8 @@ import { refusDOrdonner, marcheOrdonnee, prendLeTour } from './ordres';
 import { avecLeTour, journaliserLesMorts, journaliser, direLeRapport } from './journal';
 import { refusDeResoudreLeTour } from './sieges';
 import { absorber } from './compagnies';
-import { campsDe } from './croisements';
+import { campsDeLaRencontre, campsDeLEmbuscade } from './croisements';
+import { OCCUPER_LE_TOUR } from './reglage';
 import { suivreLaPiste, finirLeTrajet } from './pistes';
 import { forcesHostiles } from './forces';
 
@@ -126,9 +129,11 @@ export const TABLES = {
      *  (`ouvrirLeRound`), jusqu'au dernier (`roundsDeLaRencontre`) ; sinon la Puissance restante la plus haute l'emporte
      *  (`battleOutcome`), puis la suite de l'issue (`suivreLIssue`). ADE II 29 l.11, l.15 ; MyEdO/game#7010 ; MyEdO/game#7672 */
     escarmoucheDeRencontre: (get, set, step, _hero, ctx) => {
-      const rencontre = get().tourDeCampagne!.rencontres[0];
+      const enTete = get().tourDeCampagne!.rencontres[0];
       const round = garanti(step.meta?.roundDeBataille, step.id, 'Round de l’escarmouche');
-      if ('visite' in rencontre || step.id !== `escarmouche-${rencontre.fait}-${round}-1`) return;
+      if ('visite' in enTete) return;
+      const rencontre = faceAFace(enTete);
+      if (step.id !== etapeDuRound(rencontre, round, 1)) return;
       const paire = ctx.steps[ctx.index - 1];
       const tests = [paire, step].map((etape) => ({
         base: garanti(etape.base, etape.id, 'Puissance du Test de l’escarmouche'),
@@ -144,29 +149,39 @@ export const TABLES = {
       } else suivreLIssue(get, set, rencontre, ISSUES_DE_LA_BATAILLE[battleOutcome(allie, ennemi)], avant, [], REGLE_DE_L_ESCARMOUCHE);
       return applique;
     },
-    /** Le Test d'un camp d'un bras de fer (`cloreApresLesBrasDeFer`) : à l'étape du second camp, avec sa paire, l'étape
-     *  du même lieu qui la précède, le Test opposé (`issueOpposee`), l'initiateur à l'attaque ; le camp perdant
-     *  vaincu à son lieu et le vainqueur ne l'étant plus (`cederLaPlace`) ; puis le fait
-     *  `bras-de-fer` au journal, et à DR égal, quand un joueur en est (`tenuParUnHumain`), nul ne cède : une rixe. LDB 12 l.160 ; CRB 024 l.83 ; MyEdO/game#7191 */
+    /** Le Test d'un camp d'un bras de fer (`cloreApresLesBrasDeFer`) : à l'étape du dernier camp de son lieu, les Tests opposés (`issueOpposee`) de tous,
+     *  l'initiateur à l'attaque ; chaque camp que le meilleur bat cède la place à ceux qui restent (`cederLaPlace`), et le fait `bras-de-fer` va au journal. Quand un joueur
+     *  (`tenuParUnHumain`) est des camps au plus haut DR à égalité, aucun de ceux-là ne cède : une rixe entre eux (`campsDeLaRencontre`). LDB 12 l.160 ; CRB 024 l.83 ; MyEdO/game#7191 ; MyEdO/game#5210 */
     brasDeFer: (get, set, step, _hero, ctx) => {
-      const paire = ctx.steps[ctx.index - 1];
-      if (paire?.kind !== 'brasDeFer' || paire.meta?.lieu !== step.meta?.lieu) return;
+      const lieu = garanti(step.meta?.lieu, step.id, 'lieu du bras de fer');
+      const duLieu = (e: typeof step) => e.kind === 'brasDeFer' && e.meta?.lieu === lieu;
+      if (ctx.steps.slice(ctx.index + 1).some(duLieu)) return undefined;
       const s = get();
-      const { winner, a, d } = issueOpposee(paire, step, catalogueDu(s));
-      const camps = [paire, step].map((etape) => garanti(etape.meta?.compagnies, etape.id, 'camp du bras de fer'));
-      const designe = (camp: readonly IdDeCompagnie[]) => camp.map((id) => designeLaCompagnie(s, id));
-      const rixe = a.sl === d.sl && camps.flat().some((id) => tenuParUnHumain(s, id));
-      const gagnant = rixe || winner === 'egalite' ? null : winner === 'attaquant' ? 0 : 1;
-      const vainqueur = gagnant === null ? null : camps[gagnant];
-      if (gagnant !== null) {
-        cederLaPlace(get, set, camps[gagnant], camps[1 - gagnant]);
+      const tests = [...ctx.steps.slice(0, ctx.index).filter(duLieu), step];
+      const camps = tests.map((etape) => garanti(etape.meta?.compagnies, etape.id, 'camp du bras de fer'));
+      const [initiateur, ...autres] = tests;
+      const dr: number[] = [];
+      let meilleurs = [initiateur];
+      for (const etape of autres) {
+        const { winner, a, d } = issueOpposee(meilleurs[0], etape, catalogueDu(s), meilleurs[0] === initiateur ? 'attaquant' : null);
+        dr.push(...(etape === autres[0] ? [a.sl] : []), d.sl);
+        if (winner !== 'attaquant') meilleurs = winner === 'egalite' ? [...meilleurs, etape] : [etape];
       }
+      const enTete = camps.filter((_, rang) => dr[rang] === Math.max(...dr));
+      const rixe = enTete.length > 1 && enTete.flat().some((id) => tenuParUnHumain(s, id));
+      const restent = rixe ? enTete : camps.filter((_, rang) => meilleurs.includes(tests[rang]));
+      const cedent = camps.filter((camp) => !restent.includes(camp));
+      if (cedent.length) cederLaPlace(get, set, restent.flat(), cedent.flat());
+      const designe = (camp: readonly IdDeCompagnie[]) => camp.map((id) => designeLaCompagnie(s, id));
       journaliser(get, {
-        genre: 'bras-de-fer', numero: s.tourDeCampagne!.numero, lieu: designeLeLieu(s.worldMap, garanti(step.meta?.lieu, step.id, 'lieu du bras de fer')),
-        camps: [designe(camps[0]), designe(camps[1])], dr: [a.sl, d.sl], vainqueurs: vainqueur && designe(vainqueur),
+        genre: 'bras-de-fer', numero: s.tourDeCampagne!.numero, lieu: designeLeLieu(s.worldMap, lieu),
+        camps: camps.map(designe), dr, vainqueurs: cedent.length ? designe(restent.flat()) : null,
       });
       if (rixe) {
-        poserLesRencontres(get, set, [{ lieu: { lieu: garanti(step.meta?.lieu, step.id, 'lieu de la rixe') }, rixe: true, camps: [[...camps[0]], [...camps[1]]] }]);
+        const rang = new Map(enTete.flatMap((camp, i) => camp.map((id) => [id, i] as const)));
+        const auxMains = enTete.flat().map((id) => garanti(compagnieParId(s, id), id, 'compagnie de la rixe'));
+        const enLigne = garanti(campsDeLaRencontre(s, { lieu: { lieu } }, auxMains, (a, b) => rang.get(a.id) !== rang.get(b.id)), lieu, 'camps de la rixe');
+        poserLesRencontres(get, set, [{ lieu: { lieu }, rixe: true, camps: enLigne }]);
       }
       return undefined;
     },
@@ -189,9 +204,14 @@ export const TABLES = {
     solde: (get, set, step) => (step.meta?.lieu === undefined ? retenirLaTroupe(get, set, step) : retenirLaGarnison(get, set, step.meta.lieu, step)),
     /** Un acte d'une chasse du tour (`chasserLeTour`), son fuyard à un lieu voisin (`fuirAuLieuVoisin`). MyEdO/game#7467 */
     traque: (get, set, step, _hero, ctx) => jugerLaChasse(get, set, step, ctx, (id) => fuirAuLieuVoisin(get, set, id)),
-    /** Un acte d'une embuscade du tour (`tomberDansLEmbuscade`), son combat une rencontre sur sa route. MyEdO/game#7467 */
-    embuscade: (get, set, step, _hero, ctx) => jugerLEmbuscade(get, set, step, ctx, ({ bande, proie, route }) =>
-      poserLesRencontres(get, set, [{ route, minute: get().gameTime, camps: garanti(campsDe(get(), [bande, proie].map((id) => garanti(compagnieParId(get(), id), id, 'compagnie de l’embuscade')), () => true), route, 'camps de l’embuscade') }])),
+    /** Un acte d'une embuscade du tour (`tomberDansLEmbuscade`), son combat une rencontre sur sa route (`campsDeLEmbuscade`), où chaque bande embusquée joue son tour
+     *  (`OCCUPER_LE_TOUR`). MyEdO/game#7467 ; MyEdO/game#5210 */
+    embuscade: (get, set, step, _hero, ctx) => jugerLEmbuscade(get, set, step, ctx, ({ bande, proie, route }) => {
+      const camps = campsDeLEmbuscade(get(), bande, proie);
+      const engagees = camps.flat();
+      avecLeTour(set, (tour) => ({ ...tour, ordres: { ...tour.ordres, ...Object.fromEntries(engagees.flatMap((id) => (tour.ordres[id]?.verbe === 'embusquer' ? [[id, OCCUPER_LE_TOUR]] : []))) } }));
+      poserLesRencontres(get, set, [{ route, minute: get().gameTime, camps }]);
+    }),
     /** Le Test d'une compagnie qui en piste une autre (`prendreLaPiste`). MyEdO/game#7875 */
     pistage: (get, set, step) => {
       const { compagnie, proie } = garanti(step.meta?.pistage, step.id, 'piste jugée');
@@ -270,8 +290,9 @@ export const TABLES = {
      *  rendu à sa scène, les pertes de chaque camp (`subirLesPertes`), puis la suite de son issue (`suivreLIssue`) — verbe de
      *  CLÔTURE (#1508). ADE II 29 l.15 ; MyEdO/game#7672 */
     suivreLaBataille: (get, set, { issue, puissances, generalAbattu, aTenu, retour, morts, valeurs, debout, idsDebout, chefs }) => {
-      const rencontre = get().tourDeCampagne!.rencontres[0];
-      if ('visite' in rencontre) return;
+      const enTete = get().tourDeCampagne!.rencontres[0];
+      if ('visite' in enTete) return;
+      const rencontre = faceAFace(enTete);
       if (retour !== undefined) get().quitterLaScene(retour);
       subirLesPertes(get, set, rencontre, [{ ...puissances.allie, detruit: aTenu }, puissances.ennemi], generalAbattu ? chefAdverse(get(), rencontre)?.heros : undefined);
       suivreLIssue(get, set, rencontre, ISSUES_DE_LA_BATAILLE[issue], { morts: new Set(morts), valeurs, debout, idsDebout, chefs }, []);

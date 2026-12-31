@@ -36,7 +36,6 @@ import type {
   Dialogue,
   EncounterMember,
   EncounterDef,
-  SceneStationAnchor,
   VictoryCondition,
   WallClimb,
   WallSecret,
@@ -131,6 +130,8 @@ export interface WallSpec extends WallOverlay {
   /** ESCALADABLE (LDB 15 l.53-57, cf. `WallSeg.climb`) : l'arête sépare deux surfaces de hauteurs
    *  différentes, franchissable en grimpant plutôt qu'à pied. */
   climb?: WallClimb;
+  /** Ce que la Structure a perdu de ses Blessures (`WallSeg.blessuresPerdues`, AA 77 l.38-41). Exige `structure`. */
+  blessuresPerdues?: number;
 }
 
 /** Spec de relief EN COORDONNÉES (repli bas niveau ; préférer `elevate` piloté par l'ASCII) : boîte
@@ -312,9 +313,6 @@ export interface MapSpec {
   triggers?: Trigger[];
   dialogues?: Dialogue[];
   encounters?: EncounterSpec[];
-  /** Ancres AUTHORÉES des Scènes de bataille sur le plan (S2, Puissance de Bataille) — passées telles
-   *  quelles sur la Scène construite (`Scene.stations`), consommées par `battleScenesToStations`. */
-  stations?: SceneStationAnchor[];
 }
 
 /** Découpe une chaîne ASCII en lignes, en ne retirant QUE les lignes vides de tête/queue (une chaîne
@@ -801,6 +799,7 @@ function champsDuMur(spec: MapSpec, s: Scene, wall: WallSpec, cat: Catalogue): P
     ...(wall.allege !== undefined ? { allege: wall.allege } : {}),
     ...(wall.suspendu !== undefined ? { suspendu: wall.suspendu } : {}),
     ...(wall.climb ? { climb: wall.climb } : {}),
+    ...(wall.blessuresPerdues ? { blessuresPerdues: wall.blessuresPerdues } : {}),
     ...(wall.secret ? { secret: wall.secret, closed: true } : {}),
     ...(wall.verrous ? { verrous: wall.verrous, closed: true } : {}),
   };
@@ -979,7 +978,6 @@ export function buildScene(spec: MapSpec, cat: Catalogue = catalogueDuProcessus(
   const peuplee = peupler(s, spec, releve.marqueurs, cat);
   s = poserLesZones(asseoir(peuplee.scene, spec, cat), spec);
   s = poserLesRencontres(s, spec, peuplee.enroles);
-  if (spec.stations) s = { ...s, stations: spec.stations };
 
   // Les masses se dérivent (#829) puis se valident (#823) contre le plancher réel, une fois les zones connues.
   if (spec.architecture?.length) {
@@ -1050,6 +1048,7 @@ export function arena(opts: {
   h?: number;
   terrain?: Terrain;
   heroStart?: { x: number; y: number };
+  ambientLight?: string;
 }, cat: Catalogue = catalogueDuProcessus()): Scene {
   const w = opts.w ?? 16;
   const h = opts.h ?? 10;
@@ -1060,6 +1059,7 @@ export function arena(opts: {
     desc: 'Arène de test.',
     size: [w, h],
     terrain: opts.terrain,
+    ambientLight: opts.ambientLight,
     heroStart: [hs.x, hs.y],
   }, cat);
 }

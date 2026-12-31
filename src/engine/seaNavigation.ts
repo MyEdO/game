@@ -32,7 +32,7 @@
  *    parcourue = mètres ÷ 10 (min 1) ±1/−2 selon la bande de DR ; M 3/2/1 → −1/−2/−3 DR.
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, entreeDeLaCollection, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, entreeDeLaCollection, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { deDeLaTableTiree, findTableEntry, tableOuverte, type DeDeTable } from './tables';
@@ -208,6 +208,11 @@ export function seaMilesPerDay(m: number, nightSailing: boolean, progressionDR =
   const centiemes = Math.max(0, m) * millesParJourParM * (100 + progressionPctParDR * progressionDR);
   return Math.max(0, centiemes / (100 * (nightSailing ? 1 : sansVoguerDeNuitDiviseur)));
 }
+
+/** `presents` paires de bras font-elles voguer de nuit un navire qu'en meuvent `minimum` : ses installations (`mer-voguer-de-nuit`), et de
+ *  quoi relayer ce minimum (`bordeesDeNuit`), au plus sa Caractéristique Équipage `equipage`. MDG 54 l.21, l.41-43 ; MDG 78 l.75. PUR. */
+export const relaieSesBordees = (minimum: number, presents: number, equipage: number | undefined, cat: Catalogue): boolean =>
+  regle('mer-voguer-de-nuit', cat) && presents >= Math.min(minimum * navigationMaritime(cat).longsVoyages.bordeesDeNuit, equipage ?? minimum);
 
 // ── Course-poursuite (MDG 65 l.3-68) ─────────────────────────────────────────────────────────────────
 

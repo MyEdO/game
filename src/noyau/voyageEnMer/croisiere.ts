@@ -1,13 +1,14 @@
 import { chargeDuNavireDeCampagne } from '../carriers';
-import { propulsionEnJeu, type EtatDuVent } from '../shipCrew';
+import { effectifDuNavire, propulsionEnJeu, type EtatDuVent } from '../shipCrew';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
-import { premiereVoie, procedureDeLaVoie } from '../../engine/coque';
+import { premiereVoie, procedureDeLaVoie, profilNavalDe } from '../../engine/coque';
 import { estUnAeronef } from '../../engine/airNavigation';
 import { refusDesReparations } from '../reparationEnRoute';
+import { relaieSesBordees } from '../../engine/seaNavigation';
 import { cargoOverload } from '../../engine/seaVoyage';
 import { navalMoveMod, navalTraitsDe, contenanceDuNavire } from '../../engine/navalTraits';
 import { mApresAvarie, propulsionAvarieeDuNavire, obeitALaBarre } from '../../engine/shipCritical';
@@ -26,6 +27,13 @@ import { voyageShip } from './coque';
 export function mDeCroisiere({ vehicleId, upgrades, criticals, conditions = [] }: NavireEnRoute, voie?: string, cat: Catalogue = catalogueDuProcessus()): number {
   const { m, avarie } = garanti(propulsionAvarieeDuNavire(vehicleId, upgrades, voie ?? premiereVoie(vehicleId, cat), { critEntriesSuffered: criticals, conditions }, undefined, cat), vehicleId, 'propulsion du navire');
   return mApresAvarie(m + navalMoveMod(navalTraitsDe(vehicleId, upgrades, criticals, cat), cat), avarie);
+}
+
+/** Le navire `ship` vogue-t-il de nuit (`relaieSesBordees`). MDG 78 l.75 */
+export function vogueDeNuit(get: Get, ship: Combatant): boolean {
+  const { catalogue } = get();
+  const { minimum, presents } = effectifDuNavire(get, ship, []);
+  return relaieSesBordees(minimum, presents, profilNavalDe(ship, catalogue)?.crew, catalogue);
 }
 
 /** Refus d'appareiller du navire sous sa `charge`, sur la voie `voie` (`null` : en état) : aucun Mouvement de croisière (MDG 78 l.56-69), barre brisée (MDG 70 l.74), ou

@@ -32,6 +32,72 @@
     "maison": "Tient sous une tenue. Valeur maison révisable (VDM 27 l.278)."
   },
   {
+    "id": "pattes-d-animaux-edoc",
+    "type": "mutations",
+    "label": "Pattes d’animaux",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "084",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-physiques",
+          "secOcc": 1,
+          "row": "Pattes¹,²",
+          "col": "Effets",
+          "sum": "15893b50075e823f"
+        }
+      ]
+    },
+    "kind": "physique",
+    "passive": [
+      {
+        "op": "moveMod",
+        "mod": 1
+      }
+    ],
+    "effects": [
+      {
+        "trigger": "onTurnStart",
+        "on": "soi",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "athletisme"
+            },
+            "difficulty": "complexe"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "moveScale",
+                  "num": 1,
+                  "den": 2,
+                  "jusquALaFinDuTourDuPorteur": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 66
+    },
+    "sousLaTenue": true,
+    "maison": "Le Test de marche se joue au début de chaque tour de combat ; raté, le Mouvement du tour est réduit de moitié. Valeur maison révisable (EDOC 084 l.94)."
+  },
+  {
     "id": "corpulent",
     "type": "mutations",
     "label": "Corpulent",
@@ -160,7 +226,17 @@
     "source": {
       "book": "livre-de-base",
       "page": 184
-    }
+    },
+    "passive": [
+      {
+        "op": "skillMod",
+        "skill": {
+          "id": "perception"
+        },
+        "mod": 10,
+        "sense": "vue"
+      }
+    ]
   },
   {
     "id": "articulation-supplementaire-aux-jambes",
@@ -217,7 +293,9 @@
     "source": {
       "book": "livre-de-base",
       "page": 184
-    }
+    },
+    "localisations": 1,
+    "sousLaTenue": true
   },
   {
     "id": "tentacule-epais",
@@ -249,7 +327,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 184
-    }
+    },
+    "sousLaTenue": true
   },
   {
     "id": "peau-brillante",
@@ -273,7 +352,32 @@
     "source": {
       "book": "livre-de-base",
       "page": 184
-    }
+    },
+    "passive": [
+      {
+        "op": "light",
+        "radiusM": 10,
+        "tone": {
+          "id": "chandelle"
+        }
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "passive": [
+          {
+            "op": "light",
+            "radiusM": 2,
+            "tone": {
+              "id": "chandelle"
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "beaute-surnaturelle",
@@ -299,6 +403,15 @@
         "op": "charMod",
         "characteristic": "sociabilite",
         "mod": 10
+      },
+      {
+        "op": "sequelleRefusee",
+        "traumas": [
+          "cicatrice-spectaculaire",
+          "cicatrice-nez-casse",
+          "cicatrice-de-demangeaisons",
+          "cicatrice-de-demangeaisons-a-la-tete"
+        ]
       }
     ],
     "source": {
@@ -432,7 +545,8 @@
       "page": 184
     },
     "sousLaTenue": true,
-    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 27 l.278)."
+    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 27 l.278).",
+    "localisations": 2
   },
   {
     "id": "court-sur-pattes",
@@ -556,7 +670,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 184
-    }
+    },
+    "localisations": 1
   },
   {
     "id": "groin-poilu",
@@ -589,7 +704,9 @@
     "source": {
       "book": "livre-de-base",
       "page": 184
-    }
+    },
+    "sousLaTenue": true,
+    "maison": "Une tenue portée la cache, capuche ou foulard compris. Valeur maison révisable (EDOC 084 l.92)."
   },
   {
     "id": "choix-du-mj",
@@ -614,7 +731,7 @@
       "book": "livre-de-base",
       "page": 184
     },
-    "maison": "LDB 19 : elle se tire au tableau des mutations physiques de L’Ennemi dans l’Ombre, Compagnon."
+    "maison": "LDB 19 : elle se tire au tableau des mutations physiques de L’Ennemi dans l’Ombre, Compagnon. Valeur maison révisable."
   },
   {
     "id": "atroces-desirs",
@@ -715,7 +832,30 @@
     "source": {
       "book": "livre-de-base",
       "page": 185
-    }
+    },
+    "effects": [
+      {
+        "trigger": "onWake",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "extenue"
+                },
+                "value": 1,
+                "durationHours": 2
+              }
+            ]
+          }
+        }
+      }
+    ]
   },
   {
     "id": "formication",
@@ -787,6 +927,42 @@
     "source": {
       "book": "livre-de-base",
       "page": 185
+    }
+  },
+  {
+    "id": "imprevisible-fantaisiste-edoc",
+    "type": "mutations",
+    "label": "Imprévisible fantaisiste",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "084",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-mentales",
+          "secOcc": 1,
+          "row": "Imprévisible fantaisiste",
+          "col": "Effets",
+          "sum": "a3c3afa3b05341ce"
+        }
+      ]
+    },
+    "kind": "mentale",
+    "passive": [
+      {
+        "op": "charMod",
+        "characteristic": "initiative",
+        "mod": -5
+      },
+      {
+        "op": "charMod",
+        "characteristic": "force-mentale",
+        "mod": -5
+      }
+    ],
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 70
     }
   },
   {
@@ -944,7 +1120,22 @@
     "source": {
       "book": "livre-de-base",
       "page": 185
-    }
+    },
+    "passive": [
+      {
+        "op": "tantQue",
+        "when": {
+          "kind": "seul"
+        },
+        "passive": [
+          {
+            "op": "testMod",
+            "amount": -10
+          }
+        ]
+      }
+    ],
+    "maison": "Lecture maison : seul, sans aucun des siens debout dans le combat, ou sans compagnon vivant à ses côtés hors combat. Révisable."
   },
   {
     "id": "blocage-mental",
@@ -1035,7 +1226,30 @@
     "source": {
       "book": "livre-de-base",
       "page": 185
-    }
+    },
+    "effects": [
+      {
+        "trigger": "onOwnTestFailed",
+        "on": "soi",
+        "characteristic": "force-mentale",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "brise"
+                },
+                "value": 1
+              }
+            ]
+          }
+        }
+      }
+    ]
   },
   {
     "id": "esprit-suspicieux",
@@ -1198,7 +1412,19 @@
     "source": {
       "book": "livre-de-base",
       "page": 185
-    }
+    },
+    "passive": [
+      {
+        "op": "testMod",
+        "amount": 10,
+        "contexte": "blesser"
+      },
+      {
+        "op": "testMod",
+        "amount": -10,
+        "saufContexte": "blesser"
+      }
+    ]
   },
   {
     "id": "colere-impie",
@@ -1434,6 +1660,46 @@
     }
   },
   {
+    "id": "tete-bestiale-chien-edoc",
+    "type": "mutations",
+    "label": "Tête bestiale (Chien)",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "084",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tete-bestiale",
+          "secOcc": 1,
+          "row": "Chien",
+          "col": "Effets",
+          "sum": "406687f829af7ef9"
+        }
+      ]
+    },
+    "kind": "physique",
+    "passive": [
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "morsure",
+          "value": 5
+        }
+      },
+      {
+        "op": "grantTalent",
+        "talent": {
+          "id": "sens-aiguise",
+          "spec": "odorat"
+        }
+      }
+    ],
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 69
+    }
+  },
+  {
     "id": "tete-pointue",
     "type": "mutations",
     "label": "Tête pointue",
@@ -1467,12 +1733,77 @@
         "op": "ap",
         "localisation": "tete",
         "amount": 1
+      },
+      {
+        "op": "restriction",
+        "gating": {
+          "armure": [
+            "tete"
+          ]
+        }
       }
     ],
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 147
-    }
+    },
+    "maison": "Aucune pièce portée à la tête n’est faite pour elle : toutes lui sont refusées. Valeur maison révisable (EDO 82 l.47)."
+  },
+  {
+    "id": "tete-pointue-edoc",
+    "type": "mutations",
+    "label": "Tête pointue",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "084",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-physiques",
+          "secOcc": 1,
+          "row": "Tête pointue",
+          "col": "Effets",
+          "sum": "83eea51375a494f0"
+        }
+      ]
+    },
+    "kind": "physique",
+    "passive": [
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "stupide"
+        }
+      },
+      {
+        "op": "charMod",
+        "characteristic": "intelligence",
+        "mod": -5
+      },
+      {
+        "op": "charMod",
+        "characteristic": "sociabilite",
+        "mod": -10
+      },
+      {
+        "op": "ap",
+        "localisation": "tete",
+        "amount": 1
+      },
+      {
+        "op": "restriction",
+        "gating": {
+          "armure": [
+            "tete"
+          ]
+        }
+      }
+    ],
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 67
+    },
+    "maison": "Aucune pièce portée à la tête n’est faite pour elle : toutes lui sont refusées. Valeur maison révisable (EDOC 084 l.64)."
   },
   {
     "id": "fuite-aethyrique",
@@ -1538,7 +1869,35 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 70
-    }
+    },
+    "effects": [
+      {
+        "trigger": "onOwnTestFailed",
+        "on": "soi",
+        "characteristic": "force-mentale",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "grantTrait",
+                "trait": {
+                  "id": "bestial"
+                },
+                "durationHours": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
   },
   {
     "id": "modele-de-corruption",
@@ -1564,6 +1923,103 @@
         "op": "charMod",
         "characteristic": "sociabilite",
         "mod": -10
+      },
+      {
+        "op": "tantQue",
+        "when": {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "has",
+              "who": "target",
+              "what": "psych",
+              "ref": {
+                "id": "frenesie"
+              }
+            },
+            {
+              "kind": "has",
+              "who": "target",
+              "what": "psych",
+              "ref": {
+                "id": "peur"
+              }
+            },
+            {
+              "kind": "has",
+              "who": "target",
+              "what": "psych",
+              "ref": {
+                "id": "terreur"
+              }
+            },
+            {
+              "kind": "has",
+              "who": "target",
+              "what": "psych",
+              "ref": {
+                "id": "animosite"
+              }
+            },
+            {
+              "kind": "has",
+              "who": "target",
+              "what": "psych",
+              "ref": {
+                "id": "haine"
+              }
+            },
+            {
+              "kind": "has",
+              "who": "target",
+              "what": "psych",
+              "ref": {
+                "id": "prejuge"
+              }
+            },
+            {
+              "kind": "has",
+              "who": "target",
+              "what": "psych",
+              "ref": {
+                "id": "amour"
+              }
+            },
+            {
+              "kind": "has",
+              "who": "target",
+              "what": "psych",
+              "ref": {
+                "id": "camaraderie"
+              }
+            },
+            {
+              "kind": "has",
+              "who": "target",
+              "what": "psych",
+              "ref": {
+                "id": "phobie"
+              }
+            },
+            {
+              "kind": "has",
+              "who": "target",
+              "what": "psych",
+              "ref": {
+                "id": "vice"
+              }
+            }
+          ]
+        },
+        "passive": [
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "corruption",
+              "arg": "mineure"
+            }
+          }
+        ]
       }
     ],
     "source": {
@@ -1673,7 +2129,100 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 70
-    }
+    },
+    "passive": [
+      {
+        "op": "tantQue",
+        "when": {
+          "kind": "effetDurable",
+          "id": "esprit-aneanti"
+        },
+        "passive": [
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "immunite-psychologique"
+            }
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "trigger": "onGainCondition",
+        "etat": "brise",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "effet",
+                  "effet": "esprit-aneanti"
+                },
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "effet",
+                  "effet": "esprit-brise"
+                }
+              ]
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "atExpiry",
+                  "effet": "esprit-aneanti",
+                  "durationRounds": {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10
+                    }
+                  },
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "effetDurable",
+                          "effet": "esprit-brise",
+                          "durationRounds": 1
+                        },
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "brise"
+                          },
+                          "value": {
+                            "dice": {
+                              "n": 1,
+                              "sides": 10
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "maison": "Lecture maison : les États Brisé subis au terme ne relancent pas l’immunité. Révisable."
   },
   {
     "id": "haine-sporadique",
@@ -1771,7 +2320,111 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 70
-    }
+    },
+    "effects": [
+      {
+        "trigger": "onMutation",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "effetDurable",
+                "effet": "corruption-recente",
+                "durationHours": 192
+              }
+            ]
+          }
+        }
+      },
+      {
+        "trigger": "onGainDeCorruption",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "effetDurable",
+                "effet": "corruption-recente",
+                "durationHours": 192
+              },
+              {
+                "op": "removeCondition",
+                "id": {
+                  "id": "extenue"
+                },
+                "all": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "trigger": "onCorruptionProvoquee",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "effetDurable",
+                "effet": "corruption-recente",
+                "durationHours": 192
+              },
+              {
+                "op": "removeCondition",
+                "id": {
+                  "id": "extenue"
+                },
+                "all": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "trigger": "onHorloge",
+        "tousLes": {
+          "semaines": 1
+        },
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "effetDurable",
+              "id": "corruption-recente"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "extenue"
+                  },
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "maison": "Lecture maison : l’État Exténué se juge au changement de semaine du calendrier, sur les huit jours qui le précèdent, gain de la mutation compris. Révisable."
   },
   {
     "id": "desespoir-obsedant",
@@ -1795,7 +2448,35 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 70
-    }
+    },
+    "effects": [
+      {
+        "trigger": "onOwnTestFailed",
+        "on": "soi",
+        "characteristic": "force-mentale",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "grantSymptom",
+                "symptom": {
+                  "id": "malaise"
+                },
+                "durationHours": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
   },
   {
     "id": "masochisme-pressant",
@@ -1822,6 +2503,10 @@
         "trait": {
           "id": "belliqueux"
         }
+      },
+      {
+        "op": "forbidFlee",
+        "volontaire": true
       }
     ],
     "source": {
@@ -1851,7 +2536,70 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 70
-    }
+    },
+    "effects": [
+      {
+        "trigger": "onDeplacement",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "regarde",
+                "vers": "decor",
+                "auContact": true,
+                "decors": [
+                  "detritus",
+                  "tas-de-fumier",
+                  "latrines",
+                  "tas-d-ordures",
+                  "fumier-de-ruelle",
+                  "brouette-a-fumier"
+                ]
+              },
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "effet",
+                  "effet": "salete-affrontee"
+                }
+              }
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "salete-affrontee",
+                  "durationHours": 1
+                },
+                {
+                  "op": "grantSymptom",
+                  "symptom": {
+                    "id": "nausee"
+                  },
+                  "durationHours": {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "maison": "Lecture maison : confronté à la saleté qui voisine un tas d’ordures, de fumier ou des latrines, au plus une fois par heure. Révisable."
   },
   {
     "id": "errance-mentale",
@@ -1882,12 +2630,27 @@
         "op": "charMod",
         "characteristic": "force-mentale",
         "mod": 10
+      },
+      {
+        "op": "tantQue",
+        "when": {
+          "kind": "seul"
+        },
+        "passive": [
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "stupide"
+            }
+          }
+        ]
       }
     ],
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 71
-    }
+    },
+    "maison": "Lecture maison : seul, sans aucun des siens debout dans le combat, ou sans compagnon vivant à ses côtés hors combat. Révisable."
   },
   {
     "id": "paranoia-galopante",
@@ -2016,7 +2779,35 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 71
-    }
+    },
+    "effects": [
+      {
+        "trigger": "onOwnTestFailed",
+        "on": "soi",
+        "characteristic": "force-mentale",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "grantSymptom",
+                "symptom": {
+                  "id": "convulsions"
+                },
+                "durationHours": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
   },
   {
     "id": "terribles-phobies",
@@ -2167,7 +2958,19 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66
-    }
+    },
+    "passive": [
+      {
+        "op": "caracteristiqueNulle",
+        "characteristic": "dexterite"
+      },
+      {
+        "op": "restriction",
+        "gating": {
+          "desarmement": "impossible"
+        }
+      }
+    ]
   },
   {
     "id": "grandes-oreilles",
@@ -2200,7 +3003,9 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66
-    }
+    },
+    "sousLaTenue": true,
+    "maison": "Une tenue portée la cache, capuche ou foulard compris. Valeur maison révisable (EDOC 084 l.92)."
   },
   {
     "id": "pattes-d-oiseau",
@@ -2232,9 +3037,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66
-    },
-    "sousLaTenue": true,
-    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 27 l.278)."
+    }
   },
   {
     "id": "visage-sans-traits",
@@ -2267,7 +3070,9 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66
-    }
+    },
+    "sousLaTenue": true,
+    "maison": "Une tenue portée la cache, capuche ou foulard compris. Valeur maison révisable (EDOC 084 l.92)."
   },
   {
     "id": "souffle-du-feu",
@@ -2332,7 +3137,9 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66
-    }
+    },
+    "sousLaTenue": true,
+    "maison": "Une tenue portée la cache, capuche ou foulard compris. Valeur maison révisable (EDOC 084 l.92)."
   },
   {
     "id": "peau-ardente",
@@ -2418,7 +3225,17 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66
-    }
+    },
+    "passive": [
+      {
+        "op": "ap",
+        "amount": 1
+      }
+    ],
+    "localisations": 2,
+    "sousLaTenue": true,
+    "localisationsDistinctes": true,
+    "maison": "Une Localisation tirée deux fois cède la place à la suivante du Tableau des Localisations. Valeur maison révisable (EDOC 084 l.27)."
   },
   {
     "id": "griffes",
@@ -2550,7 +3367,13 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66
-    }
+    },
+    "passive": [
+      {
+        "op": "augmentWeapon",
+        "allongeEnPlus": 2
+      }
+    ]
   },
   {
     "id": "mauvais-oeil",
@@ -2574,7 +3397,19 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66
-    }
+    },
+    "passive": [
+      {
+        "op": "sortOuvert",
+        "spell": {
+          "id": "mauvais-oeil"
+        },
+        "sansTest": {
+          "fortune": 1,
+          "imparfaite": "mineure"
+        }
+      }
+    ]
   },
   {
     "id": "oeil-pedoncule",
@@ -2598,7 +3433,15 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66
-    }
+    },
+    "passive": [
+      {
+        "op": "regardDepuis",
+        "corps": "alentour",
+        "metres": 2
+      }
+    ],
+    "maison": "Portée maison : l’œil regarde depuis 2 m au plus autour du porteur, distance que le livre ne donne pas. Révisable."
   },
   {
     "id": "odeur-pestilentielle",
@@ -2642,7 +3485,18 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66
-    }
+    },
+    "passive": [
+      {
+        "op": "weatherWard",
+        "volet": "froid"
+      },
+      {
+        "op": "gainMultiplie",
+        "exposition": "chaleur",
+        "facteur": 2
+      }
+    ]
   },
   {
     "id": "branchies",
@@ -2666,7 +3520,26 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 67
-    }
+    },
+    "passive": [
+      {
+        "op": "tantQue",
+        "when": {
+          "kind": "terrain",
+          "who": "target",
+          "est": [
+            "eau",
+            "eau-noire"
+          ]
+        },
+        "passive": [
+          {
+            "op": "noBreath"
+          }
+        ]
+      }
+    ],
+    "sousLaTenue": true
   },
   {
     "id": "sans-tete",
@@ -2729,7 +3602,8 @@
     "passive": [
       {
         "op": "moveMod",
-        "mod": -2
+        "mod": -2,
+        "sansHausse": true
       },
       {
         "op": "grantTrait",
@@ -2765,7 +3639,13 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 67
-    }
+    },
+    "passive": [
+      {
+        "op": "augmentWeapon",
+        "allongeAEgalite": true
+      }
+    ]
   },
   {
     "id": "longues-jambes",
@@ -2819,7 +3699,15 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 67
-    }
+    },
+    "passive": [
+      {
+        "op": "coupsDetournes",
+        "de": "corps",
+        "vers": "tete"
+      }
+    ],
+    "maison": "Lecture maison : « la moitié des coups au corps » est la moitié basse de leur plage au Tableau des Localisations. Révisable."
   },
   {
     "id": "bras-multiples",
@@ -2911,7 +3799,9 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 67
-    }
+    },
+    "sousLaTenue": true,
+    "maison": "Une tenue portée la cache, capuche ou foulard compris. Valeur maison révisable (EDOC 084 l.92)."
   },
   {
     "id": "visage-difforme",
@@ -2939,12 +3829,24 @@
           "id": "peur",
           "value": 1
         }
+      },
+      {
+        "op": "incomingTestMod",
+        "skills": [
+          {
+            "id": "intuition"
+          }
+        ],
+        "amount": -20,
+        "contexte": "mensonge"
       }
     ],
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 67
-    }
+    },
+    "sousLaTenue": true,
+    "maison": "Une tenue portée la cache, capuche ou foulard compris. Valeur maison révisable (EDOC 084 l.92)."
   },
   {
     "id": "couleurs-changeantes",
@@ -3009,7 +3911,9 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 67
-    }
+    },
+    "sousLaTenue": true,
+    "maison": "Une tenue portée la cache, capuche ou foulard compris. Valeur maison révisable (EDOC 084 l.92)."
   },
   {
     "id": "peau-herissee-de-pointes",
@@ -3052,7 +3956,8 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 67
-    }
+    },
+    "sousLaTenue": true
   },
   {
     "id": "mains-et-pieds-a-ventouses",
@@ -3084,7 +3989,8 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 67
-    }
+    },
+    "sousLaTenue": true
   },
   {
     "id": "queue",
@@ -3118,8 +4024,7 @@
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 67
     },
-    "sousLaTenue": true,
-    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 27 l.278)."
+    "sousLaTenue": true
   },
   {
     "id": "peau-transparente",
@@ -3240,7 +4145,30 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 68
-    }
+    },
+    "effects": [
+      {
+        "trigger": "onEtatPsychologique",
+        "psychType": "frenesie",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "rollMutation",
+                "tantQuePsych": {
+                  "id": "frenesie"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "maison": "Lecture maison : « temporairement » dure le temps de la Frénésie. Révisable."
   },
   {
     "id": "pieds-palmes",
@@ -3273,8 +4201,7 @@
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 68
     },
-    "sousLaTenue": true,
-    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 27 l.278)."
+    "sousLaTenue": true
   },
   {
     "id": "ailes",
@@ -3307,7 +4234,8 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 68
-    }
+    },
+    "sousLaTenue": true
   },
   {
     "id": "tete-bestiale-ours",
@@ -3695,7 +4623,8 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 67
-    }
+    },
+    "sousLaTenue": true
   },
   {
     "id": "trois-yeux",
@@ -3728,7 +4657,9 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 67
-    }
+    },
+    "sousLaTenue": true,
+    "maison": "Une tenue portée la cache, capuche ou foulard compris. Valeur maison révisable (EDOC 084 l.92)."
   },
   {
     "id": "buveur-de-saumure",
@@ -3749,10 +4680,104 @@
       ]
     },
     "kind": "physique",
+    "passive": [
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "vomi-de-saumure"
+        }
+      }
+    ],
+    "effects": [
+      {
+        "trigger": "onHorloge",
+        "tousLes": {
+          "jours": 1,
+          "heure": 8
+        },
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "milieu",
+            "est": [
+              "mer",
+              "regions-cotieres"
+            ]
+          },
+          "alors": {
+            "kind": "si",
+            "condition": {
+              "kind": "has",
+              "who": "target",
+              "what": "possession",
+              "ref": {
+                "id": "outre-a-eau"
+              }
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "effetDurable",
+                    "effet": "reserve-d-eau-de-mer",
+                    "durationHours": 192
+                  }
+                ]
+              }
+            }
+          },
+          "sinon": {
+            "kind": "si",
+            "condition": {
+              "kind": "not",
+              "of": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "possession",
+                    "ref": {
+                      "id": "outre-a-eau"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "effet",
+                    "effet": "reserve-d-eau-de-mer"
+                  }
+                ]
+              }
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "extenue"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ],
     "source": {
       "book": "mer-des-griffes",
       "page": 55
-    }
+    },
+    "maison": "Le porteur boit sa pinte chaque matin à huit heures, en mer ou sur une côte, et y remplit l’outre à eau qu’il possède : ses 4 litres en tiennent huit, une par jour. Privé de sa pinte, il devient Exténué, et porte l’État toute la journée. Valeurs maison révisables (MDG 34 l.13 ; LDB 64 l.33)."
   },
   {
     "id": "bosse-d-os",
@@ -3800,7 +4825,33 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 83
-    }
+    },
+    "passive": [
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "amphibie"
+        }
+      },
+      {
+        "op": "tantQue",
+        "when": {
+          "kind": "terrain",
+          "who": "target",
+          "est": [
+            "eau",
+            "eau-noire"
+          ]
+        },
+        "passive": [
+          {
+            "op": "noBreath"
+          }
+        ]
+      }
+    ],
+    "sousLaTenue": true,
+    "maison": "Il respire sous l’eau, et son « habileté surnaturelle » à la nage est celle du Trait Amphibie. Valeur maison révisable (MSRC 43 l.58)."
   },
   {
     "id": "declencheur-de-frenesie",

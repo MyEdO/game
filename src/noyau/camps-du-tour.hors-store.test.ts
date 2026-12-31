@@ -5,35 +5,44 @@
  */
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
-import { GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
+import { factionDeTest, GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
 import { tenantDe } from '../engine/factions';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
 import { redigerLEntree } from '../hote/journal';
 import { ouvrirLeLancement, type PartieAuGroupe } from '../hote/partie';
+import { rencontresDuTour } from '../hote/partieDeCampagne';
 import { jouerLeTourDeCampagne, ouvrirLaRencontre } from '../hote/tour';
 import { RIVALE, aTerre } from '../tourDeCampagneAuBanc.testkit';
 import { avecSesReprises, resoudreAuSiege } from '../tourAuSiege.testkit';
 import { compagnieParId } from './compagnies';
+import { draineCascade } from './cascade.testkit';
 import type { Compagnie } from './etat';
+import { heros } from './herosDeRencontre.testkit';
 import { lancementDuProjet } from './lancementDeScenario';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { lireSave, snapshotSave } from './persistance/save';
-import { campsDe, rencontresDuMonde } from './tourDeCampagne/croisements';
+import { campsDe, laPlaceDevant, rencontresDuMonde } from './tourDeCampagne/croisements';
 import { rapportDeLaRencontre } from './tourDeCampagne/rencontre';
 import type { IssuesDuTour, ReglageDuTour } from './tourDeCampagne/etat';
-import { D, ENTREES, LIEUX, REGLAGE, carte, faitsDuTour, jeu, ordonnerAuSiege, poserSous, sceneDu } from './tourDeCampagne.testkit';
+import { D, ENTREES, LIEUX, REGLAGE, carte, faitsDuTour, jeu, jouerLesOps, ordonnerAuSiege, poserSous, sceneDu } from './tourDeCampagne.testkit';
 
 const [LA_GUILDE, LA_LIGUE] = LIVRE_DES_FACTIONS['factions.json'];
 const LA_RIVALE = { type: 'factions', id: RIVALE, label: 'La rivale', source: { book: 'livre-de-base', page: 1 }, relations: [GUILDE, LIGUE].map((id) => ({ faction: { id }, attitude: 'hostile' })) };
+const QUARTE = factionDeTest('quarte-de-fixture');
+const LA_QUARTE = { ...LA_RIVALE, id: QUARTE, label: 'La quarte', relations: [GUILDE, LIGUE, RIVALE].map((id) => ({ faction: { id }, attitude: 'hostile' })) };
 let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
 beforeAll(() => {
   bibliotheque = bibliothequeDeLHote();
-  remplacerLaBibliotheque({ ...BIBLIOTHEQUE, 'factions.json': [LA_GUILDE, LA_LIGUE, LA_RIVALE].map((f) => ({ ...f, captifs: 'rancon' })) } as never);
+  remplacerLaBibliotheque({ ...BIBLIOTHEQUE, 'factions.json': [LA_GUILDE, LA_LIGUE, LA_RIVALE, LA_QUARTE].map((f) => ({ ...f, captifs: 'rancon' })) } as never);
 });
 afterAll(() => remplacerLaBibliotheque(bibliotheque));
 
 let ouverte: PartieAuGroupe | undefined;
 afterEach(() => { ouverte?.partie.fermer(); ouverte = undefined; });
+
+const LIEUTENANTS = { max: 5, fondation: 2, batailles: 3 } as ReglageDuTour['lieutenants'];
+/** Les batailles de chaque membre vivant des compagnies `ids`. */
+const batailles = (ids: readonly string[]) => ids.flatMap((id) => compagnieParId(etat(), id)?.reserve.flatMap(({ heros: h }) => (h.dead ? [] : [h.batailles ?? 0])) ?? []);
 
 /** Trois bandes de `n` membres en D, sans pilote, que nul ne tient, sous le réglage `reglage` ; chacune reste sur place. */
 function troisBandes(n = 1, reglage: ReglageDuTour = REGLAGE) {
@@ -44,6 +53,19 @@ function troisBandes(n = 1, reglage: ReglageDuTour = REGLAGE) {
     poserSous(o, nom, Array.from({ length: n }, (_, i) => `${nom.toLowerCase()}${i}`), D, faction, undefined));
   for (const id of [g, l, r]) expect(ordonnerAuSiege(o, id, { verbe: 'tenir' }).issue).toBe('appliquee');
   return { o, g, l, r };
+}
+/** Quatre bandes d'un membre en D, hostiles l'une à l'autre, la première celle du groupe, que tient un joueur, sous un réglage aux dés ; le tour résolu. */
+function quatreBandes() {
+  const scenes = [...LIEUX, 'route'].map((l) => sceneDu(l));
+  const monde = { ...carte(), places: carte().places.map(({ tenant: _tenant, ...p }) => p) };
+  const o = ouverte = ouvrirLeLancement(ENTREES, jeu({ ...REGLAGE, rencontres: 'resumees', lieutenants: LIEUTENANTS }), () => lancementDuProjet({ scenes, worldMap: monde, narratif: emptyNarratif() }, [heros('meneur', 40, [])], scenes[0].id, null), () => {});
+  const groupe = o.partie.etat().compagnieDuGroupe;
+  jouerLesOps(o, { op: 'deplacerCompagnie', compagnie: { id: groupe }, vers: { lieu: { id: D } } } as never, { op: 'changerDeFaction', compagnie: { id: groupe }, faction: { id: QUARTE } } as never);
+  const ids = [groupe, ...([['Guilde', GUILDE], ['Ligue', LIGUE], ['Rivale', RIVALE]] as const).map(([nom, faction]) => poserSous(o, nom, [nom.toLowerCase()], D, faction, undefined))];
+  for (const id of ids) expect(ordonnerAuSiege(o, id, { verbe: 'tenir' }).issue).toBe('appliquee');
+  o.partie.etat().ouvrirLeLieu();
+  resoudreAuSiege(o);
+  return { o, ids };
 }
 const etat = () => ouverte!.partie.etat();
 const enAttente = () => etat().tourDeCampagne!.rencontres;
@@ -59,32 +81,61 @@ function rendre(issues: IssuesDuTour): void {
 
 describe('le partage des compagnies en camps (`campsDe`)', () => {
   /** Les camps de compagnies nommées par leur faction, `a1` et `a2` de la faction `a` ; `paix` : les paires qui ne se battent pas. */
-  const partage = (noms: readonly string[], nombre: number, paix: readonly string[] = []) => {
+  const partage = (noms: readonly string[], paix: readonly string[] = []) => {
     const { o } = troisBandes();
     const s = o.partie.etat();
     const presentes = noms.map((id) => ({ ...compagnieParId(s, s.compagnieDuGroupe)!, id })) as Compagnie[];
-    return campsDe(s, presentes, (a, b) => a.id[0] !== b.id[0] && !paix.includes(a.id[0] + b.id[0]) && !paix.includes(b.id[0] + a.id[0]), nombre);
+    return campsDe(s, presentes, (a, b) => a.id[0] !== b.id[0] && !paix.includes(a.id[0] + b.id[0]) && !paix.includes(b.id[0] + a.id[0]));
   };
 
-  it.each<[string, readonly string[], number, readonly string[], readonly (readonly string[])[] | null]>([
-    ['trois factions, un camp chacune', ['a1', 'b1', 'c1', 'a2', 'b2'], 4, [], [['a1', 'a2'], ['b1', 'b2'], ['c1']]],
-    ['à deux camps au plus, la troisième attend', ['a1', 'b1', 'c1'], 2, [], [['a1'], ['b1']]],
-    ['cinq factions, quatre camps au plus', ['a1', 'b1', 'c1', 'd1', 'e1'], 4, [], [['a1'], ['b1'], ['c1'], ['d1']]],
-    ['deux qui ne se battent pas entre elles tiennent le même camp', ['a1', 'b1', 'c1'], 4, ['bc'], [['a1'], ['b1', 'c1']]],
-    ['nul ne se bat', ['a1', 'a2'], 4, [], null],
-  ])('%s', (_cas, noms, nombre, paix, attendu) => {
-    expect(partage(noms, nombre, paix)).toEqual(attendu);
+  it.each<[string, readonly string[], readonly string[], readonly (readonly string[])[] | null]>([
+    ['trois factions, un camp chacune', ['a1', 'b1', 'c1', 'a2', 'b2'], [], [['a1', 'a2'], ['b1', 'b2'], ['c1']]],
+    ['sept factions, six camps, la dernière attend', ['a1', 'b1', 'c1', 'd1', 'e1', 'f1', 'g1'], [], [['a1'], ['b1'], ['c1'], ['d1'], ['e1'], ['f1']]],
+    ['deux qui ne se battent pas entre elles tiennent le même camp', ['a1', 'b1', 'c1'], ['bc'], [['a1'], ['b1', 'c1']]],
+    ['nul ne se bat', ['a1', 'a2'], [], null],
+  ])('%s', (_cas, noms, paix, attendu) => {
+    expect(partage(noms, paix)).toEqual(attendu);
   });
 });
 
 describe('une rencontre à trois bandes', () => {
-  it('jouée sur un plateau, elle met trois camps en lice ; résolue aux dés, deux, la troisième attend', () => {
-    const { g, l, r } = troisBandes();
+  it('résolue aux dés, deux camps se battent, puis le vainqueur affronte le troisième au même tour : un seul reste (ADE II 27 l.5)', () => {
+    const { o, g, l, r } = troisBandes(2, { ...REGLAGE, rencontres: 'resumees', lieutenants: LIEUTENANTS });
     expect(rencontresDuMonde(etat())).toEqual([{ lieu: { lieu: D }, camps: [[g], [l], [r]] }]);
-    ouverte!.partie.fermer();
-    const aux = troisBandes(1, { ...REGLAGE, rencontres: 'resumees' });
-    expect(rencontresDuMonde(etat())).toEqual([{ lieu: { lieu: D }, camps: [[aux.g], [aux.l]] }]);
+    resoudreAuSiege(o);
+    draineCascade(etat);
+    const issues = faitsDuTour(o).filter((f) => f.genre === 'issue');
+    expect(issues).toHaveLength(2);
+    const [premier] = issues[0].vainqueurs ?? [];
+    expect([g, l]).toContain(premier?.id);
+    expect(issues[0].vaincus?.map((c) => c.id)).toEqual([premier?.id === g ? l : g]);
+    expect([issues[0].attendent?.map((c) => c.id), issues[1].attendent], 'le troisième attend son tour').toEqual([[r], undefined]);
+    const [dernier] = issues[1].vainqueurs ?? [];
+    expect([new Set(batailles([r])), new Set(batailles([premier!.id]))], 'une bataille à chaque camp affronté').toEqual([new Set([1]), new Set([2])]);
+    const { journal } = etat();
+    expect(rencontresDuTour({ rencontres: [], journal } as never).map((x) => x.camps)).toEqual(['Guilde contre Ligue contre Rivale', `${premier!.nom} contre Rivale`]);
+    expect(journal.filter((e) => e.sorte === 'tour' && e.fait.genre === 'issue').map((e) => redigerLEntree(e))[0]).toContain(`${premier!.nom} et Rivale se battent encore`);
+    expect([premier?.id, r]).toContain(dernier?.id);
+    expect(tenantDe(etat(), { lieu: D })).toEqual({ faction: { id: compagnieParId(etat(), dernier!.id)!.faction } });
+    expect([etat().tourDeCampagne!.numero, enAttente()]).toEqual([2, []]);
   });
+
+  it('le camp de la place passe aux deux premiers rangs, ceux des départs d’une enceinte', () => {
+    const { o, g, l, r } = troisBandes();
+    jouerLesOps(o, { op: 'changerDeTenant', lieu: { lieu: { id: D } }, tenant: { faction: { id: RIVALE } } } as never);
+    expect([laPlaceDevant(etat(), { lieu: { lieu: D } }, [[g], [l], [r]]), laPlaceDevant(etat(), { lieu: { lieu: D } }, [[r], [g], [l]])]).toEqual([[[g], [r], [l]], [[r], [g], [l]]]);
+  });
+
+  it('au plateau, le camp d’un joueur battu, les trois autres finissent aux dés, deux à deux', () => {
+    const { o, ids } = quatreBandes();
+    expect(enAttente(), 'un joueur en est : au plateau, à quatre camps').toMatchObject([{ camps: ids.map((id) => [id]) }]);
+    rendre(['defaite', 'victoire', 'victoire', 'victoire']);
+    draineCascade(etat);
+    const issues = faitsDuTour(o).filter((f) => f.genre === 'issue');
+    expect(issues.map((f) => f.vainqueurs?.length), 'trois restent, puis deux, puis un').toEqual([3, 1, 1]);
+    expect(new Set(batailles(ids.slice(1))), 'déjà aux prises au plateau : une seule bataille').toEqual(new Set([1]));
+    expect([etat().tourDeCampagne!.numero, enAttente()]).toEqual([2, []]);
+  }, 60_000);
 
   it('elle se joue jusqu’à son issue, chaque camp la sienne : un seul vainqueur prend le lieu, le tour se clôt', () => {
     const { o, g, l, r } = troisBandes(2);

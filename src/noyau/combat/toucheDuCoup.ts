@@ -1,6 +1,7 @@
 /** Ce qu'un coup porté fait à sa cible : Blessures, effets et suites de la défense. */
 
 import type { Get, Set as SetFn } from '../flowTypes';
+import { voileDuLieu } from '../meteoDuLieu';
 import type { Combatant, Weapon } from '../../engine/types';
 import {
   type AttackResult,
@@ -65,6 +66,7 @@ import type { PendingBladeTrap } from '../pendings/incident';
 import { proposerLePiegeALame } from './defense';
 import { nomDe } from '../../engine/nom';
 import { avantageDuCoup, coupDApresLElan, etatDAvantage, faitsDuRenversement } from './advantagePool';
+import { frappeEnRetourDue } from './oups';
 import { applyCoupCritiqueSec, encaisserLeCoup, solderLeCoup } from './critiquesDuCoup';
 import { symptomeALaCapacite } from '../../engine/disease';
 import type { DepenseDuTir, SauvegardeSuite, SuiteDeCoup } from '../pendings/coup';
@@ -429,7 +431,8 @@ function appliquerLaTouche(
   if (weapon.type !== 'distance') compterLaSurchauffe(attacker, weapon, get().battle?.round);
   const { firedAmmo, ciblesPayees }: DepenseDuTir = weapon.type !== 'distance' || suite.volee ? {} : suite.depense ?? servirLeTir(get, set, attacker, weapon, critLog, { cible: target, res });
   if (res.hit && res.woundsLost) interrompreParLaBlessure(target, cat);
-  const apres = jouerLAvantageDuCoup(get, set, 'apresCoup', attacker, target, weapon, res, differe, avantLeCoup);
+  const apres = jouerLAvantageDuCoup(get, set, 'apresCoup', attacker, target, weapon, res, differe, avantLeCoup, frappeEnRetourDue(get(), attacker, target, { weapon, res, suite }));
+  if (apres.renversement) res.renverse = true;
   critLog.push(...faitsDuRenversement(apres, [attacker, opposant]));
   const entree = coupDApresLElan(coupApplique(res), !res.hit, apres.faits, opposant);
   montrerLeCoup(get, set, attacker, target, weapon, res, entree);
@@ -471,7 +474,7 @@ export function pilonner(get: Get, set: SetFn, passe: LaissezPasser, attacker: C
   const touche = res.hit && res.damage != null;
   const souffle: SouffleAuPoint = {
     passe, attaquantId: attacker.id, arme: structuredClone(weapon), degats: res.damage ?? degatsAuDR(attacker, weapon, res.attackerRoll, 0, cat), // #2097
-    jet: jetPourToucherDe(res), issue: issuesDuCoup(attacker, repere, weapon, res, cat).attaquant, lieu: res.location ?? 'corps', distanceTiles: distanceDeCombat(get().scene, attacker, repere, cat), ...(touche ? { margin: res.netSL } : {}),
+    jet: jetPourToucherDe(res), issue: issuesDuCoup(attacker, repere, weapon, res, cat).attaquant, lieu: res.location ?? 'corps', distanceTiles: distanceDeCombat(get().scene, attacker, repere, cat, voileDuLieu(get(), attacker)), ...(touche ? { margin: res.netSL } : {}),
   };
   const incident = incidentDuCoup(get(), attacker, repere, weapon, res);
   if (touche) lignes.push(...exploser(get, set, attacker, souffle, centre));

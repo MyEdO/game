@@ -11,11 +11,9 @@ import {
   resolveVesselWeek,
   porteursABord,
   applyVesselCrewLoss,
-  deDesPostesPerdus,
-  postesPerdus,
   varierLaJaugeDuNavire,
-  nombreDInscrits,
 } from './shipCrew';
+import { deDesPostesPerdus, postesPerdus, nombreDInscrits } from './registresDuBord';
 import { pickActiveModalKey } from './modalArbiter';
 import { navireVise } from './navireOps';
 import { draineEtapes, poseLeMaximum, tomberLesDes, type PoseDe } from './cascade.testkit';

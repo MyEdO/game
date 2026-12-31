@@ -68,7 +68,7 @@ export function villeVueDeHaut(terrain: TerrainEnVue): SolDuCombat {
       dessin.querySelector('#sol-eclaire > path')!.setAttribute('d', lumieres);
       const ombre = dessin.querySelector('.voile')!;
       ombre.setAttribute('fill', sol.terrain.horsCarte.penombre);
-      ombre.setAttribute('fill-opacity', String(1 - VOILE_DE_L_EXPLORE));
+      ombre.setAttribute('fill-opacity', (1 - VOILE_DE_L_EXPLORE).toFixed(2));
       ombre.removeAttribute('visibility');
       voile = { sol: vu, z };
     },
