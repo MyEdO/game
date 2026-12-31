@@ -55,7 +55,7 @@ describe('les journées closes d’un trajet en vue (#4574)', () => {
     } });
     expect(voyageEnVue(banc.getState())!.journees).toEqual([{
       depuis: 0, jusqua: 12.5, heures: 6.5, meteo: { id: 'pluie', nom: degreDuCiel('temps', 'pluie').label },
-      lignes: [ligne], evenements: [{ rangee: { category: 'effectTableRows', id: 'rencontre-dangereuses' }, jet: { naturel: 40, effectif: 40 }, tone: 'echec', de: { n: 1, sides: 100 } }], entrees: [], mer: null, fleuve: null, air: null,
+      lignes: [ligne], evenements: [{ rangee: { category: 'effectTableRows', id: 'rencontre-dangereuses' }, jet: { naturel: 40, effectif: 40 }, tone: 'echec', de: { n: 1, sides: 100 }, deBord: false }], entrees: [], mer: null, fleuve: null, air: null,
     }]);
   });
 

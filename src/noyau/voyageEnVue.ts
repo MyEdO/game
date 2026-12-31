@@ -25,6 +25,7 @@ import type { CodexTarget } from '../engine/ruleRefs';
 import { garanti } from '../lib/garanti';
 import { tableSpec } from './tableDEtape';
 import { modeEnVue, type ModeEnVue } from './carteEnVue';
+import { TABLES_DE_VOYAGE } from '../engine/travelTables';
 import type { RecapEvent, RecapLine } from './recapLine';
 import type { NightEntry } from './restFlow';
 import type { SeaRecapChrome } from './voyageEnMer/etat';
@@ -34,12 +35,13 @@ import type { TravelRecapDay } from './devisDeTrajet';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import { CADENCES_AU_CHOIX, cadenceAUnEffet, traverseeCommandee, type VoyageCadence } from './voyageCadence';
 
-/** Un événement raconté : la rangée tirée (`rangee`), le dé de sa table (`tableSpec`), le jet et le ton. */
-export interface EvenementEnVue extends Pick<RecapEvent, 'jet' | 'tone'> { rangee: CodexTarget; de: DeDeTable }
+/** Un événement raconté : la rangée tirée (`rangee`), le dé de sa table (`tableSpec`), le jet et le ton ; `deBord` : tiré à la table des
+ *  événements de bord (MDG 79 l.52-74). */
+export interface EvenementEnVue extends Pick<RecapEvent, 'jet' | 'tone'> { rangee: CodexTarget; de: DeDeTable; deBord: boolean }
 
 /** L'événement raconté `e`, sa rangée désignée. PUR. */
 function evenementEnVue({ source, ...e }: RecapEvent, cat: Catalogue): EvenementEnVue {
-  return { ...e, rangee: { category: 'effectTableRows', id: source.id }, de: tableSpec({ tableId: source.table }, cat) };
+  return { ...e, rangee: { category: 'effectTableRows', id: source.id }, de: tableSpec({ tableId: source.table }, cat), deBord: source.table === TABLES_DE_VOYAGE.bord };
 }
 
 /** Une journée close en route : `depuis` et `jusqua`, ses bornes exactes dans l'unité du trajet ; `heures`, sa durée de

@@ -50,7 +50,7 @@ export function evenementsDeRoute(evenements: Voyage['evenements']): Ligne[] {
     const id = `evenement/${i}`;
     const { label: titre, desc } = garanti(codexLookupById(e.rangee.category, e.rangee.id), e.rangee.id, 'fiche de l’événement');
     const tirage = e.jet && t(e.jet.naturel === e.jet.effectif ? 'ecran.voyage.tirage' : 'ecran.voyage.tirageModifie', { de: formatDice(e.de), ...e.jet });
-    return [{ ...ligne(id, tirage ? [titre, tirage].join(t('ecran.separateur')) : titre, e.tone), evenement: { titre, de: e.jet ? String(e.jet.effectif) : null } }, ...(e.rangee.category === 'seaBoardEvents' && desc ? [{ ...ligne(`${id}/texte`, sansSonTitre(desc, titre)), markdown: true as const }] : [])];
+    return [{ ...ligne(id, tirage ? [titre, tirage].join(t('ecran.separateur')) : titre, e.tone), evenement: { titre, de: e.jet ? String(e.jet.effectif) : null } }, ...(e.deBord && desc ? [{ ...ligne(`${id}/texte`, sansSonTitre(desc, titre)), markdown: true as const }] : [])];
   });
 }
 
