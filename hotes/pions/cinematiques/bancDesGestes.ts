@@ -1,6 +1,5 @@
 /**
- * LE BANC DES GESTES : chaque geste du studio joué en boucle, en grand, par le chasseur de sorcières, premier corps dessiné de
- * trois quarts vêtement par vêtement (`chasseur.json`). Un geste neuf s'y règle avant d'entrer dans une scène ou un combat. MyEdO/game#7981
+ * LE BANC DES GESTES : chaque geste du studio joué en boucle, en grand, par le chasseur de sorcières. Un geste neuf s'y règle avant d'entrer dans une scène ou un combat. MyEdO/game#7981
  */
 import { figurineDe } from '../../../src/hote/galerieDesPions';
 import { mainAuPoint, mainEnScene, peindreActeur, peindreLaMain, type Place, surLArme } from '../../kit/animation/acteur';
@@ -17,8 +16,7 @@ import type { Point } from '../../kit/animation/trace';
 import { CORPS, type Dessin, PROJECTILES as VOLS, VISUELS } from '../../kit/effets';
 import { MARQUES } from '../../kit/etats';
 import { adoucie, bosses, etoile, fenetre, hasard } from '../../kit/peinture';
-import { acteurDeTroisQuarts } from '../acteurs';
-import dessin from './chasseur.json';
+import { acteurDe } from '../acteurs';
 
 type Toile = CanvasRenderingContext2D;
 /** Un geste, peint à l'instant `ms` dans une toile de `l` par `h`. */
@@ -33,7 +31,7 @@ export function chasseur(arme: Arme): Corps {
   if (connu) return connu;
   const lui = figurineDe('chasseur', { ...HUMAIN, carrieres: { repurgateur: 1 } }), { portees } = lui.portee!;
   const poing = arme === 'epee' ? portees : arme === 'rien' ? [] : figurineDe('arme', { ...HUMAIN, inventaire: { [arme]: true } }).portee!.portees;
-  const corps = acteurDeTroisQuarts({ ...lui, portee: { ...lui.portee!, portees: [...portees.filter((p) => p.point !== 'main' && p.point !== 'main_libre'), ...poing.filter((p) => p.point === 'main')] } }, dessin);
+  const corps = acteurDe({ ...lui, portee: { ...lui.portee!, portees: [...portees.filter((p) => p.point !== 'main' && p.point !== 'main_libre'), ...poing.filter((p) => p.point === 'main')] } });
   chasseurs.set(arme, corps);
   return corps;
 }

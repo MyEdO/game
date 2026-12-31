@@ -4,7 +4,7 @@
  * sur les combattants, où `campOf` la lit. MyEdO/game#5210 ; MyEdO/game#5275
  */
 import { isOutOfAction } from '../engine/conditions';
-import { adverseAuGroupe, bandeDe, CAMPS_ADVERSES, type Camp, type CampDeLaRencontre } from '../engine/relations';
+import { adverseAuGroupe, bandeDe, CAMPS_ADVERSES, seCombattent, type Camp, type CampDeLaRencontre } from '../engine/relations';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { IssueDuCamp } from '../engine/combat';
 import type { CampDesigne } from '../engine/journal';
@@ -26,6 +26,11 @@ export const blocDuCamp = <C extends Camp>({ camps }: PorteLesCamps, camp: C): C
 
 /** Les camps alliés du bloc `bloc`. */
 export const campsDuBloc = (battle: PorteLesCamps, bloc: Camp): CampDeLaRencontre[] => CAMPS_ADVERSES.filter((camp) => blocDuCamp(battle, camp) === bloc);
+
+/** Le camp `camp` donne-t-il l'assaut d'une rencontre de siège (`EncounterDef.siege`) : son bloc s'en prend (`seCombattent`) à celui du camp en face de
+ *  l'assaillant qu'elle nomme, `siege`, et n'est pas neutre. PUR. MyEdO/game#5210 */
+export const assautDuCamp = (battle: PorteLesCamps, siege: NonNullable<BattleState['siege']>, camp: Camp): boolean =>
+  camp !== 'neutre' && seCombattent(blocDuCamp(battle, camp), blocDuCamp(battle, siege === 'groupe' ? 'ennemis' : 'groupe'));
 
 /** Les blocs de `camps`, dans leur ordre. */
 export const blocsDe = (battle: PorteLesCamps, camps: readonly CampDeLaRencontre[] = CAMPS_ADVERSES): CampDeLaRencontre[] => [...new Set(camps.map((camp) => blocDuCamp(battle, camp)))];

@@ -55,6 +55,7 @@ import { offreDesOptions, ouiOuNon } from './noeudDeChoix';
 import { conditionsTenues } from './soldeDuJet';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { ecrireLEtatDEtape, trajetDEtape, voyageursDuHeros } from './voyageursDuTrajet';
+import { actorIn, surLeTerrain } from './monde/combatants';
 
 /** Le lieu fragile où se tient `auteur` : sa règle, et l'Étape qui le porte, ou la scène (`undefined`). */
 interface LieuFragile { lieu: IntegriteDuLieu; integrite: Integrite; etape?: VoyageursDuTrajet }
@@ -129,15 +130,19 @@ function subirLIssue(get: Get, set: Set, auteur: Combatant, regle: string, { lab
   })];
 }
 
-/** Ceux que le lieu tient avec `auteur` : les combattants de la rencontre, ou le groupe hors d'elle, morts et sortis exceptés. */
-export const presents = (s: Jeu, auteur?: Combatant): Combatant[] =>
-  (s.battle?.combatants ?? (auteur && !s.party.includes(auteur) ? [auteur] : s.party)).filter((c) => !c.dead && !c.outOfRencontre && !c.inert);
+/** L'acteur de `c`, lu à sa case (`surLeTerrain`), ou lui-même quand le jeu ne le tient pas (`actorIn`). */
+const lActeurDe = (s: Jeu, c: Combatant): Combatant => actorIn(s, c.id) ?? c;
 
-/** Joue `flow`, que l'entrée `source` cause, sur chacun de `cibles`, un Test en une seule fenêtre. */
-export function jouerSurChacun(get: Get, set: Set, cibles: readonly Combatant[], flow: Flow, source: EffectSource): void {
+/** Ceux que le lieu tient avec `auteur`, à leur case : les combattants de la rencontre, ou le groupe hors d'elle, morts et sortis exceptés. */
+export const presents = (s: Jeu, auteur?: Combatant): Combatant[] =>
+  (auteur && !s.battle && !s.party.includes(auteur) ? [auteur] : surLeTerrain(s)).filter((c) => !lActeurDe(s, c).dead && !c.outOfRencontre && !c.inert);
+
+/** Joue `flow`, que l'entrée `source` cause, sur l'acteur de chacun de `soumis` (`lActeurDe`), un Test en une seule fenêtre. */
+export function jouerSurChacun(get: Get, set: Set, soumis: readonly Combatant[], flow: Flow, source: EffectSource): void {
+  const cibles = soumis.map((c) => lActeurDe(get(), c));
   const opsCtx: OpsCtx = { idNeuf: get().forgerUnId, auteurId: null, source, catalogue: get().catalogue };
   if (flow.kind === 'test') {
-    const bande = bandeTriggeredTest(get, set, [...cibles], structuredClone(flow), idDansLaSequence(get, 'perilEboulement'), opsCtx);
+    const bande = bandeTriggeredTest(get, set, cibles, structuredClone(flow), idDansLaSequence(get, 'perilEboulement'), opsCtx);
     if (bande) pushStep(set, (index) => ({ ...bande, id: `${bande.id}-${index}` }), ancreDuDeclencheur);
   } else for (const c of cibles) runCombatFlow({ get, set, target: c, caster: c, label: libelleDeLEntite(source, get().catalogue), opsCtx }, flow);
   journaliser(get, set, [], undefined, { extra: drainPendingLog(get, set) });
@@ -151,7 +156,7 @@ function ebouler(get: Get, set: Set, auteur: Combatant, regle: string, { eboulem
 }
 
 /** `id` peut-il payer un Point de Destin : il en a, et un siège le tient. LSS 38 l.106 ; EER 014 l.109 */
-export const peutPayerDuDestin = (get: Get, id: string): boolean => (presents(get()).find((c) => c.id === id)?.fate ?? 0) > 0 && surfaceDuChoix(get, id);
+export const peutPayerDuDestin = (get: Get, id: string): boolean => (presentsNommes(get(), [id])[0]?.fate ?? 0) > 0 && surfaceDuChoix(get, id);
 
 /** L'étape qui offre à `actorId` un Point de Destin contre ce que dit `label`, qu'il refuse par défaut. LSS 38 l.106 ;
  *  EER 014 l.109 ; LRCC 65 l.84 */
@@ -198,7 +203,8 @@ function effondrer(get: Get, set: Set, regle: string, epargnes: readonly string[
   }), ancreDuDeclencheur);
 }
 
-const ensevelisDe = (s: Jeu, ids: readonly string[] = []): Combatant[] => presents(s).filter((c) => ids.includes(c.id));
+/** Les acteurs, parmi ceux que le lieu tient, que `ids` désigne. */
+const presentsNommes = (s: Jeu, ids: readonly string[] = []): Combatant[] => presents(s).filter((c) => ids.includes(c.id)).map((c) => lActeurDe(s, c));
 
 /** Le Test unique de chacun des `ensevelis` en état d'agir, sur la voie que son joueur retient, leurs DR en commun ; `false` : aucun ne
  *  peut le faire. LSS 38 l.104 */
@@ -207,7 +213,7 @@ function degager(get: Get, set: Set, regle: string, ensevelis: readonly string[]
   const { voies, drCible } = integriteDe(regle, cat).effondrement.degagement;
   const [premiere] = voies;
   const difficulte = premiere.difficulty ?? DIFFICULTE_PAR_DEFAUT;
-  const porteurs = ensevelisDe(get(), ensevelis).filter((c) => !isOutOfAction(c, cat))
+  const porteurs = presentsNommes(get(), ensevelis).filter((c) => !isOutOfAction(c, cat))
     .map((actor) => ({ actor, voies: voies.map(({ difficulty, ...test }) => ({ test, difficulty })), ligne: { whenHolds: conditionsTenues(get()) } }));
   if (!porteurs.length) return false;
   pushStep(set, (index) => {
@@ -223,7 +229,7 @@ function degager(get: Get, set: Set, regle: string, ensevelis: readonly string[]
 /** Les `ensevelis` que rien n'a dégagés étouffent : chacun meurt, à moins que le Destin ne le sauve. LSS 38 l.104-106 */
 function etouffer(get: Get, set: Set, ensevelis: readonly string[]): Applique {
   const morts: Applique = [];
-  for (const c of ensevelisDe(get(), ensevelis)) {
+  for (const c of presentsNommes(get(), ensevelis)) {
     if ((c.fate ?? 0) > 0) ouvrirLaFenetreDuDestin(get, set, { heroId: c.id, source: 'immediate', cause: { genre: 'suffocation' } });
     else constaterDeces(c, { genre: 'suffocation' }, null, morts, get().catalogue);
   }

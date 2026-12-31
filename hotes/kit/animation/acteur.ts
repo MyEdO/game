@@ -253,7 +253,7 @@ export function peindreActeur(ctx: Toile, donne: Corps, { x, y, echelle }: Place
         return;
       }
       if (tient === 'paume') return;
-      if (tient && (corps.mainsOuvertes || (tient !== 'corde' && !alArc)) && q.nom.startsWith('main')) { if (q === la(q.nom)[0]) peindreLePoing(pinceau, corps, i, main, tient === 'corde' ? mains[0].angle ?? 0 : typeof tient === 'function' && tient.pend ? suivant.tourne : angle, bras[i].coude); return; }
+      if (tient && tient !== 'corde' && !alArc && q.nom.startsWith('main')) { if (q === la(q.nom)[0]) peindreLePoing(pinceau, corps, i, main, typeof tient === 'function' && tient.pend ? suivant.tourne : angle, bras[i].coude); return; }
       dans(ctx, () => {
         ctx.translate(...main);
         if (q.nom === 'arme-gauche') { ctx.rotate(angle); if (q.boite[0] + q.boite[2] / 2 < q.pivot[0]) ctx.scale(-1, 1); ctx.translate(-q.pivot[0], -q.pivot[1]); for (const t of q.traces) pinceau.trace(t); return; }
@@ -653,12 +653,12 @@ const surLaHampe = ([x, y]: Point, [X, Y]: Point, a: number): Point => [(x - X) 
 /** La main `i` fermée en `main` sur ce qui penche de `angle`, l'avant-bras venu du `coude` : le poing qui tient l'arme de la
  *  figurine, ou à qui n'en porte pas, un poing à la taille de sa main. */
 function peindreLePoing(pinceau: Pinceau, corps: Corps, i: Cote, main: Point, angle: number, coude: Point): void {
-  const { ctx } = pinceau, vers = surLaHampe(coude, main, angle), piece = corps.pieces.find((q) => q.nom === (corps.arme && !corps.mainsOuvertes ? 'main-droite' : `main-${NOMS[i]}`));
+  const { ctx } = pinceau, vers = surLaHampe(coude, main, angle), piece = corps.pieces.find((q) => q.nom === (corps.arme ? 'main-droite' : `main-${NOMS[i]}`));
   if (!piece) return;
   const [, , l, h] = piece.boite;
   dans(ctx, () => {
     ctx.translate(...main); ctx.rotate(angle);
-    if (!corps.arme || corps.mainsOuvertes) { peindreLesDoigts(pinceau, 'serres', peauDeLaMain(corps, i), tailleDuPoing(piece), poingVers([-1, 0], vers, 5)); return; }
+    if (!corps.arme) { peindreLesDoigts(pinceau, 'serres', peauDeLaMain(corps, i), tailleDuPoing(piece), poingVers([-1, 0], vers, 5)); return; }
     const { coude: dessine, poignet } = corps.bras![1], ou = poingVers(surLaHampe(dessine, poignet, corps.arme.angle), vers, Math.max(l, h) / 2);
     for (const q of corps.pieces) if (q.nom === 'main-droite') for (const t of q.traces) pinceau.trace(t, cheminPlie(t, (p) => ou(surLaHampe(p, poignet, corps.arme!.angle))));
   });
@@ -691,7 +691,7 @@ function peindreLaTete(pinceau: Pinceau, corps: Corps, q: PieceDuCorps, { colere
   const derriere = (t: TraceDuCorps, rang: number) => rang > crane && t.matiere === 'cheveux' && glisse !== 0 && ecart(t) > 0.95;
   const premiere = q.traces.find((t) => t.visage === 'bouche'), plumes = q.traces.filter((t) => t.visage === 'plume').map((t) => t.boite);
   /** Le pied d'une plume, piquée au chapeau : elle s'y couche derrière son élan. */
-  const pied: Point = [corps.epaules ? Math.max(...plumes.map(([x, , l]) => x + l)) : (Math.min(...plumes.map(([x]) => x)) + Math.max(...plumes.map(([x, , l]) => x + l))) / 2, Math.max(...plumes.map(([, y, , h]) => y + h))];
+  const pied: Point = [(Math.min(...plumes.map(([x]) => x)) + Math.max(...plumes.map(([x, , l]) => x + l))) / 2, Math.max(...plumes.map(([, y, , h]) => y + h))];
   /** Qui se retourne montre ses plumes derrière son chapeau, là où elles passent. */
   if (plume !== undefined && plumes.length) for (const t of q.traces) if (t.visage === 'plume') dans(ctx, () => { ctx.translate(cx + plume - pied[0], 0); tourne(ctx, pied, vent); pinceau.trace(t); });
   if (dos) { peindreLaNuque(pinceau, q, yeux[0]); return; }

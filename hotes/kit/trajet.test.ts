@@ -70,6 +70,14 @@ it('le barrage du fleuve montre le risque et transmet le choix au bon obstacle',
   expect(jeux(carton)).toEqual(barrage.map((b) => b.jeu));
 });
 
+it('l’événement du jour rend le gras de son texte, au récit comme au carton', () => {
+  const z = zones([]), evenement = [{ ...ligne('evenement/0', 'Calme'), evenement: { titre: 'Calme', de: null } }, ligne('evenement/0/texte', '**Calme.** Rien ne se passe.')];
+  const page = montrer({ ...z, 'fenetre.corps': [...z['fenetre.corps'], ...evenement] });
+  expect(page.querySelector('#recit b')?.textContent).toBe('Calme.');
+  const carton = montrer({ ...z, 'fenetre.corps': [...z['fenetre.corps'], ...evenement], 'groupe.heros': [soldat(jet(), lancer)] });
+  expect(carton.querySelector('#evenement b')?.textContent).toBe('Calme.');
+});
+
 it.each(['fleuve', 'air'] as const)('la voie %s se dit à la page, et le temps de la journée se lit au récit', (voie) => {
   const z = zones(['ciel-jour', 'relief-collines-ombre'], voie);
   const page = montrer({ ...z, 'fenetre.corps': [...z['fenetre.corps'], ligne(`${voie}/vent`, 'Vent de côté'), entite('bord/navire', 'Appareil', [])] });

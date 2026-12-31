@@ -40,7 +40,7 @@ export function segmentsDe(d: string): Segment[] {
 }
 
 /** Les courbes de Bézier de l'arc `v` (`rx ry pente grand sens x y`) parti de (`x1`, `y1`). */
-function courbesDeLArc([x1, y1]: Point, v: readonly number[]): Segment[] {
+export function courbesDeLArc([x1, y1]: Point, v: readonly number[]): Segment[] {
   const [x2, y2] = v.slice(5);
   let [rx, ry] = [Math.abs(v[0]), Math.abs(v[1])];
   if (!rx || !ry || (x1 === x2 && y1 === y2)) return [['L', x2, y2]];
@@ -64,6 +64,26 @@ function courbesDeLArc([x1, y1]: Point, v: readonly number[]): Segment[] {
 /** Le point (`x`, `y`) passé par `m`. */
 export const parLaMatrice = ([a, b, c, d, e, f]: Matrice, x: number, y: number): Point => [a * x + c * y + e, b * x + d * y + f];
 
+/** `m` suivie de `n`, la plus proche du dessin. */
+export const composee = (m: Matrice, n: Matrice): Matrice => {
+  const [a, b] = [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1]], [c, d] = [m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3]];
+  return [a, b, c, d, ...parLaMatrice(m, n[4], n[5])];
+};
+const FONCTIONS: Readonly<Record<string, (v: readonly number[]) => Matrice>> = {
+  translate: ([x, y = 0]) => [1, 0, 0, 1, x, y],
+  scale: ([x, y = x]) => [x, 0, 0, y, 0, 0],
+  rotate: ([angle, cx = 0, cy = 0]) => {
+    const r = (angle * Math.PI) / 180, [c, s] = [Math.cos(r), Math.sin(r)];
+    return [c, s, -s, c, cx - c * cx + s * cy, cy - s * cx - c * cy];
+  },
+  skewX: ([angle]) => [1, 0, Math.tan((angle * Math.PI) / 180), 1, 0, 0],
+  skewY: ([angle]) => [1, Math.tan((angle * Math.PI) / 180), 0, 1, 0, 0],
+  matrix: (v) => v as unknown as Matrice,
+};
+/** La matrice d'un attribut `transform`. */
+export const matriceDe = (transform = ''): Matrice =>
+  [...transform.matchAll(/(\w+)\(([^)]*)\)/g)].reduce((m, [, nom, v]) => composee(m, FONCTIONS[nom](v.trim().split(/[ ,]+/).map(Number))), IDENTITE);
+
 /** Les `segments` passés par `m`, leurs arcs en courbes. */
 export function transformes(segments: readonly Segment[], m: Matrice): Segment[] {
   let ici: Point = [0, 0], debut: Point = [0, 0];
@@ -78,10 +98,14 @@ export function transformes(segments: readonly Segment[], m: Matrice): Segment[]
 /** Une ligne brisée, et si elle se ferme sur son départ. */
 export interface Ligne { points: Point[]; close: boolean }
 
-const milieu = (p: number, q: number, u: number) => p + (q - p) * u;
-/** Le point à la part `u` d'une courbe de Bézier de points `p`. */
-const surLaCourbe = (p: readonly Point[], u: number): Point =>
-  (p.length === 1 ? p[0] : surLaCourbe(p.slice(1).map((q, i): Point => [milieu(p[i][0], q[0], u), milieu(p[i][1], q[1], u)]), u));
+/** Le point à la part `u` de la courbe de Bézier partie de `de`, `v` portant ses contrôles et sa fin ; un trait droit n'a que sa fin. */
+function surLaCourbe([x0, y0]: Point, v: readonly number[], u: number): Point {
+  const w = 1 - u;
+  if (v.length === 2) return [x0 * w + v[0] * u, y0 * w + v[1] * u];
+  if (v.length === 4) { const [a, b, c] = [w * w, 2 * w * u, u * u]; return [a * x0 + b * v[0] + c * v[2], a * y0 + b * v[1] + c * v[3]]; }
+  const a = w * w * w, b = 3 * w * w * u, c = 3 * w * u * u, d = u * u * u;
+  return [a * x0 + b * v[0] + c * v[2] + d * v[4], a * y0 + b * v[1] + c * v[3] + d * v[5]];
+}
 
 /** Les `segments`, sans arc, en lignes brisées : au plus `serre` entre deux points d'un trait droit, une courbe en dix points. */
 export function lignesDe(segments: readonly Segment[], serre = Infinity): Ligne[] {
@@ -90,14 +114,32 @@ export function lignesDe(segments: readonly Segment[], serre = Infinity): Ligne[
   for (const [lettre, ...v] of segments) {
     if (lettre === 'M') { ici = [v[0], v[1]]; lignes.push({ points: [ici], close: false }); continue; }
     const ligne = lignes[lignes.length - 1];
-    const bouts = lettre === 'Z' ? [ligne.points[0]] : v.flatMap((w, k): Point[] => (k % 2 ? [] : [[w, v[k + 1]]]));
+    const bouts = lettre === 'Z' ? ligne.points[0] : v, [x, y] = bouts.slice(-2);
     if (lettre === 'Z') ligne.close = true;
-    const fin = bouts[bouts.length - 1], n = bouts.length > 1 ? 10 : Math.max(1, Math.ceil(Math.hypot(fin[0] - ici[0], fin[1] - ici[1]) / serre));
-    for (let i = 1; i <= n; i++) ligne.points.push(surLaCourbe([ici, ...bouts], i / n));
-    ici = fin;
+    const n = bouts.length > 2 ? 10 : Math.max(1, Math.ceil(Math.hypot(x - ici[0], y - ici[1]) / serre));
+    for (let i = 1; i <= n; i++) ligne.points.push(surLaCourbe(ici, bouts, i / n));
+    ici = [x, y];
   }
   return lignes;
 }
+
+/** Les points de `ligne` qui suffisent à la redessiner sans s'en écarter de plus de `ecart`. */
+function resserree({ points }: Ligne, ecart: number): Point[] {
+  const garde = new Set([0, points.length - 1]), aVoir: [number, number][] = [[0, points.length - 1]];
+  for (let bout = aVoir.pop(); bout; bout = aVoir.pop()) {
+    const [i, j] = bout, [x1, y1] = points[i], [dx, dy] = [points[j][0] - x1, points[j][1] - y1], long = Math.hypot(dx, dy);
+    let [loin, ou] = [ecart, 0];
+    for (let k = i + 1; k < j; k++) {
+      const [a, b] = [points[k][0] - x1, points[k][1] - y1], t = long ? Math.max(0, Math.min(1, (a * dx + b * dy) / long ** 2)) : 0, d = Math.hypot(a - t * dx, b - t * dy);
+      if (d > loin) [loin, ou] = [d, k];
+    }
+    if (ou) { garde.add(ou); aVoir.push([i, ou], [ou, j]); }
+  }
+  return points.filter((_, i) => garde.has(i));
+}
+/** Les `segments` en traits droits, à `ecart` près. */
+export const simplifies = (segments: readonly Segment[], ecart: number): Segment[] =>
+  lignesDe(segments).flatMap((l) => [...resserree(l, ecart).map(([x, y], i): Segment => [i ? 'L' : 'M', x, y]), ...(l.close ? [['Z'] as Segment] : [])]);
 
 /** La boîte de points `points`. */
 export function boiteDe(points: readonly Point[]): Boite {

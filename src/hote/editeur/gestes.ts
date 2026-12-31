@@ -8,6 +8,7 @@ import {
   poigneeDeLaSelection,
   sameSel,
   refusDeLaValeur,
+  refusDuPatch,
   refusDuRenommage,
   refusDuTirage,
   casesDuRect,
@@ -150,6 +151,26 @@ function refusDuTirageDit(s: SessionDEdition, g: Parameters<typeof refusDuTirage
   return refus === null ? null : refusDeValeurDit(refus, ['tirage']);
 }
 
+/** Pourquoi la session `s` n'écrit pas le patch du geste `g` (`refusDuPatch`), dit à l'auteur ; `null` si elle l'écrit. */
+function refusDuPatchDit(s: SessionDEdition, g: Parameters<typeof refusDuPatch>[1]): string | null {
+  const refus = refusDuPatch(s, g);
+  return refus === null ? null : refusDeValeurDit(refus, [g.geste]);
+}
+
+/** Le refus du geste `g` que dit la session `s` à l'auteur ; `null` si elle le joue. */
+function refusDuGeste(s: SessionDEdition, g: GesteDEdition): string | null {
+  switch (g.geste) {
+    case 'valeur': return refusDeLaValeurDit(s, g);
+    case 'entite':
+    case 'poste': return refusDuPatchDit(s, g);
+    case 'nommer':
+    case 'identifier': return refusDuRenommage(s, g);
+    case 'tirer':
+    case 'relancer': return refusDuTirageDit(s, g);
+    default: return null;
+  }
+}
+
 /** Les verbes des formulaires de l'inspecteur. */
 export const VERBES_DE_FORMULAIRE = ['nommer', 'identifier', 'decrire', 'drapeau', 'valeur', 'troupe', 'tirer'] as const;
 
@@ -190,7 +211,7 @@ function estUnGesteDuPointeur(g: unknown): g is Extract<GesteDEdition, { point: 
  *  coller (`{ geste: 'coller', entite }`), refusée en `regle` sans case pointée sur la couche (`refusHorsCouche`) ou de sa
  *  première faute (`fautesDeLEntite`, dite par `refusDeValeurDit`), ou le geste d'un bouton des zones
  *  (`boutonDeLEdition`), refusé en `validation` sans lui, en `regle` de son refus. Une valeur que la session n'écrit pas
- *  (`refusDeLaValeurDit`), un nom, un identifiant qu'elle ne donne pas (`refusDuRenommage`), un tirage qu'elle ne joue pas
+ *  (`refusDeLaValeurDit`), un patch d'entité ou de poste qu'elle refuse (`refusDuPatchDit`), un nom, un identifiant qu'elle ne donne pas (`refusDuRenommage`), un tirage qu'elle ne joue pas
  *  (`refusDuTirageDit`), ou, au placement, une case où le personnage glissé ne tient pas (`tientALaCase`) se refuse en `regle`. Les
  *  effets d'`enregistrer` et de `tester` restent à l'hôte qui les porte. #6548 */
 export function gesteDuJeuDeLEdition(s: SessionDEdition, jeu: object): GesteDEdition {
@@ -226,7 +247,7 @@ export function gesteDuJeuDeLEdition(s: SessionDEdition, jeu: object): GesteDEdi
     }
     geste = edition as GesteDEdition;
   }
-  const refus = geste.geste === 'valeur' ? refusDeLaValeurDit(s, geste) : geste.geste === 'nommer' || geste.geste === 'identifier' ? refusDuRenommage(s, geste) : geste.geste === 'tirer' || geste.geste === 'relancer' ? refusDuTirageDit(s, geste) : null;
+  const refus = refusDuGeste(s, geste);
   if (refus) throw new ErreurDeGeste('regle', refus);
   return geste;
 }

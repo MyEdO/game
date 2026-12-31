@@ -280,6 +280,11 @@ export function jouer(corps: Corps, ms: number, jeu: readonly Temps[], { echelle
     const sur = (la: NomDePosture) => +(a[2] === la) + (+(b[2] === la) - +(a[2] === la)) * a_('libre'), part = sur('encoche'), relache = sur('lache'), [ex, ey] = au(1, POSTURES.encoche.libre);
     return [{ ou: [X, Y], tient: 'arme', angle }, { ou: [mx + part * (X + cx * Math.cos(t) - cy * Math.sin(t) - ex), my + part * (Y + cx * Math.sin(t) + cy * Math.cos(t) - ey)], ...(relache ? { relache } : {}), ...(corde ? { tient: corde, ...(corde === 'corde' ? {} : { angle: RAD * entre('libre')[2] }) } : {}) }];
   };
+  /** Le poing qui tient une arme ne s'enfonce pas dans le sol où il est couché. */
+  const poingArme = (): Point => {
+    const [X, Y] = main(1), p = RAD * penche, [s, c] = [Math.sin(p), Math.cos(p)], sous = objet !== 'arme' || arc || A.tour || B.tour ? 0 : Math.max(0, by * H + enfonce + corps.hanche + X * s + (Y - corps.hanche) * c + AU_DESSUS_DU_SOL[0]);
+    return [X - sous * s, Y - sous * c];
+  };
   /** L'angle de son arme tenue en `ou`, son bout au-dessus du sol ; quand elle passe d'un côté à l'autre par le bas, on la voit alors en raccourci. */
   const horsDuSol = ([X, Y]: Point): { angle: number; court?: number } => {
     const angle = RAD * (entre('arme')[2] + 2.4 * lent + 14 * ressort);
@@ -300,7 +305,7 @@ export function jouer(corps: Corps, ms: number, jeu: readonly Temps[], { echelle
     const dx = pied('fond', 1).x + 0.22 * (a - de) - long * Math.sin(angle + p) - (bx * H + 0.5 * lent), dy = -0.5 + long * Math.cos(angle + p) - (by * H + 0.45 * vie + enfonce + corps.hanche);
     return [X + (dx * Math.cos(p) + dy * Math.sin(p) - X) * k, Y + (corps.hanche - dx * Math.sin(p) + dy * Math.cos(p) - Y) * k];
   };
-  const { angle: penchee, court } = horsDuSol(main(1)), poing = aLEtrier(main(1), penchee), droite: Main = { ou: poing, ...(entre('etrier')[0] > 0.75 ? { etrier: true } : {}), angle: penchee, ...(court ? { court } : {}), plusBas: entre('arme')[3] + plusBas, ...(objet ? { tient: objet } : {}), ...(parti ? { parti, lache } : {}) }, k = ecartDesMains * longueurDuBras(corps.bras![1]), sousLeFut = corps.arme?.crosse ? SOUS_LE_FUT : 0;
+  const enMain = poingArme(), { angle: penchee, court } = horsDuSol(enMain), poing = aLEtrier(enMain, penchee), droite: Main = { ou: poing, ...(entre('etrier')[0] > 0.75 ? { etrier: true } : {}), angle: penchee, ...(court ? { court } : {}), plusBas: entre('arme')[3] + plusBas, ...(objet ? { tient: objet } : {}), ...(parti ? { parti, lache } : {}) }, k = ecartDesMains * longueurDuBras(corps.bras![1]), sousLeFut = corps.arme?.crosse ? SOUS_LE_FUT : 0;
   const [auFut, pose] = [A, B].map((p) => enNombres(p.surLeFut)).reduce(([d0, n0], [d1, n1]) => { const t = a_('surLeFut'); return [n0 === 0 ? d1 : n1 === 0 ? d0 : d0 + (d1 - d0) * t, (n0 + (n1 - n0) * t) * +(aDeuxMains > 0)]; }), [mx, my] = main(0), [gx, gy] = [mx + (droite.ou[0] + auFut * Math.sin(droite.angle!) - mx) * pose, my + (droite.ou[1] - auFut * Math.cos(droite.angle!) - my) * pose], gauche: Main = { ou: [gx + (droite.ou[0] - k * Math.sin(droite.angle!) - sousLeFut * Math.cos(droite.angle!) - gx) * aDeux, gy + (droite.ou[1] + k * Math.cos(droite.angle!) + sousLeFut * Math.sin(droite.angle!) - gy) * aDeux], ...(aDeux > 0.5 ? { tient: 'hampe', angle: droite.angle } as const  : enLibre ? { tient: enLibre, angle: droite.angle } : auFond ? { tient: 'arme', angle: -RAD * penche * 0.8 + 0.04 * lent } as const : objet === 'arme' && !arc && b[2] in DOIGTS ? { doigts: b[2] === 'garde' && estVoute(corps) && !trapu(corps) ? 'ouverts' : DOIGTS[b[2]] } : {}), ...(aDeuxMains > 0 && aDeux <= 0.5 ? { devant: true } : {}) };
   /** Au milieu d'un demi-tour, on le voit de face, et son arme passe devant lui d'une main dans l'autre, sous son visage ; ce qu'il tient la tête en bas y reste, ce qu'il lève reste levé, ce qu'il a à l'épaule y reste. */
   if (corps.deCote && Math.abs(ms - demiTour) < VOLTE) {

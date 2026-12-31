@@ -7,6 +7,7 @@ import { bassinPose, brasPoses, hauteurDuCorps, jambesDeProfil, jambesJouees, lo
 import { jouer, POSTURES, saisir, type NomDePosture, type Temps } from '../kit/animation/postures';
 import { enMainAuTir, tir, viser } from '../kit/animation/tirs';
 import { acteurDe } from './acteurs';
+import { chasseur } from './cinematiques/bancDesGestes';
 import { troupeDuRoi } from './cinematiques/troupeDuRoi';
 
 const acteurs = sectionsDeLaGalerie().flatMap((s) => s.groupes.flatMap((g) => g.pions)).flatMap((p) => (p.apparence ? [{ id: p.id, corps: acteurDe(p.apparence) }] : []));
@@ -136,6 +137,11 @@ describe('les acteurs tournés de trois quarts', () => {
       const [, , ourlet] = pieces.find(({ nom }) => nom === 'robe')!.boite;
       return deCote!.jambes!.some(({ semelle: [talon, pointe], traces, hanche }) => pointe - talon > 0.45 * ourlet || Math.min(...traces.map((t) => t.boite[1])) > 0.3 * hanche[1]);
     })).toEqual([]);
+  });
+
+  it('gardent à part les pans d’un manteau ouvert, qui ne marchent pas avec leurs jambes', () => {
+    const { pieces } = chasseur('epee').deCote!, tracesDe = (nom: RegExp) => pieces.filter((q) => nom.test(q.nom)).flatMap((q) => q.traces);
+    expect([tracesDe(/^pan(-fond)?$/).length > 0, tracesDe(/^(jambe|tibia|pied)-/).filter((t) => t.pan)]).toEqual([true, []]);
   });
 
   it('tendent l’arc de la main du fond, la corde dans l’autre, et lèvent le tout vers leur cible', () => {

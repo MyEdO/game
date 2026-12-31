@@ -258,7 +258,7 @@ const tours = (a: number): number => { const t = a / (2 * Math.PI); return t - M
 const tenue = (corps: Corps, allure: Allure): { appuis?: readonly [Appui, Appui]; bassin?: Point } => (allure.appuis || allure.vue !== 'profil' || !corps.jambes ? allure : foulee(corps, allure));
 
 /** De quelle part de sa longueur s'étend une jambe qui en demande `part` : à `tend` de 0, celle d'un coureur, elle ne se bloque jamais droite. */
-const etendue = (part: number, tend: number): number => entre(part < 0.94 ? part : 0.94 + 0.045 * Math.tanh((part - 0.94) / 0.045), Math.min(0.999, part), tend);
+const etendue = (part: number, tend: number): number => entre(part < 0.9 ? part : 0.9 + 0.08 * Math.tanh((part - 0.9) / 0.08), Math.min(0.999, part), tend);
 /** De combien une cheville plie au plus sous le tibia, en radians. */
 const CHEVILLE_PLIEE = 0.8;
 /** À quelle hauteur du sol porte un genou, en unités de la jambe. */
@@ -276,7 +276,7 @@ function jambeSurAppui(J: Jambe, hanche: Point, { x, leve = 0, angle = 0 }: Appu
   const manque = Math.min(auTibia - CHEVILLE_PLIEE / assise, auPlusLeve(J, J.sol - J.hanche[1])) - angle;
   if (essais && assise && manque > 0.01) { const a = angle + 0.75 * manque; return jambeSurAppui(J, hanche, { x: x + surLesOrteils(J, a) - surLesOrteils(J, angle), leve, angle: a }, tend, assise, essais - 1); }
   /** Un genou posé ne s'enfonce pas : le pied glisse sous lui. */
-  const auSol = J.sol - (GENOU_AU_SOL - 8 * (1 / assise - 1)) * J.unite;
+  const auSol = -(GENOU_AU_SOL - 8 * (1 / assise - 1)) * J.unite;
   if (essais && assise && genou[1] - auSol > 0.05) {
     const cote = (os: number, h: number) => Math.sqrt(Math.max(0, os * os - h * h)), devant = cote(a, auSol - hanche[1]), glisse = hanche[0] - cote(b, cheville[1] - auSol) - cheville[0];
     return jambeSurAppui(J, hanche, { x: x + glisse + (glisse > 0 ? -devant : devant), leve, angle }, tend, assise, essais - 1);
@@ -300,8 +300,8 @@ const droiture = (corps: Corps): number => Math.min(0, ...([0, 1] as const).map(
 export function bassinPose(donne: Corps, allure: Allure): Point {
   const corps = vuA(donne, allure), { appuis, bassin = [0, 0] } = tenue(corps, allure);
   if (!appuis || !corps.jambes) return bassin;
-  /** Le pied qu'une course a quitté du sol, ou qui frappe en l'air, ne retient plus le bassin. */
-  const libre = 8 * course(corps, allure.marche) / -corps.hanche, frappe = (leve: number) => (allure.marche ? 0 : 3 * adoucie(borne((leve / -corps.hanche - 0.3) / 0.25))), jambes = [0, 1].map((i) => sousLaHanche(corps, i, appuis[i], 1 + libre * (appuis[i].leve ?? 0) + frappe(appuis[i].leve ?? 0)));
+  /** Le pied d'où part une course retient à peine le bassin, celui qu'elle a quitté du sol ou qui frappe en l'air de moins en moins. */
+  const court = course(corps, allure.marche), libre = (3 * court) / -corps.hanche, frappe = (leve: number) => (allure.marche ? 0 : 3 * adoucie(borne((leve / -corps.hanche - 0.3) / 0.25))), jambes = [0, 1].map((i) => sousLaHanche(corps, i, appuis[i], 1 + 0.06 * court + libre * (appuis[i].leve ?? 0) + frappe(appuis[i].leve ?? 0)));
   const [devant, derriere] = [Math.max(...jambes.map((j) => j.x - ECART_DE_JAMBE * j.long)), Math.min(...jambes.map((j) => j.x + ECART_DE_JAMBE * j.long))];
   const x = devant > derriere ? (devant + derriere) / 2 : Math.max(devant, Math.min(derriere, bassin[0]));
   /** Au plus bas, une jambe se replie sur elle-même : son tibia plus court que sa cuisse l'arrête avant. */

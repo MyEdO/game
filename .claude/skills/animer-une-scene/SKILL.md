@@ -12,7 +12,7 @@ Le studio lit les figurines du jeu et les joue. Il ne les redessine jamais : un 
 - `hotes/kit/animation/enScene.ts` : un corps qui marche (`auPas`), qui joue (`enJeu`), qui met la main sur un objet de la scène (`mainsSur`).
 - `hotes/pions/acteurs.ts` (`acteurDe(apparence)`, `acteurDeTroisQuarts(apparence, dessin)`), `hotes/pions/cinematiques/` (les scènes, un décor par fichier), `hotes/pions/figurants.ts` (les mêmes mouvements dans le combat du jeu, pour chaque pion à deux bras).
 - Un geste qui manque naît dans `postures.ts` ou `gestes.ts`, avec son essai dans `ESSAIS` (page `animation/`), jamais dans la scène.
-- **Un geste se règle avant d'entrer dans une scène**, seul, en grand, en boucle : `cinematiques/bancDesGestes.ts`, joué par le chasseur, premier corps dessiné de trois quarts vêtement par vêtement (`chasseur.json`). Tout corps qui a les mêmes pièces joue les mêmes gestes.
+- **Un geste se règle avant d'entrer dans une scène**, seul, en grand, en boucle : `cinematiques/bancDesGestes.ts`, joué par le chasseur, dont la face du jeu est tournée par le calcul (`figureTournee`). Tout corps qui a les mêmes pièces joue les mêmes gestes.
 
 ## 2. L'histoire d'abord
 - Écris en une phrase ce que veut chacun, ce qui l'en empêche, et l'image qui le montre. Une scène qui ne dit pas ce que font ses gens est une comédie.

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // MyEdO/game#7981
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PAGES } from '../../scripts/web/accueil/accueil';
 import { ESSAIS, monterLesEssais } from '../kit/animation/essais';
 import type { Allure } from '../kit/animation/pose';
@@ -14,6 +14,7 @@ describe('la page du studio d’animation', () => {
     vi.stubGlobal('IntersectionObserver', class { observe() {} });
     vi.stubGlobal('requestAnimationFrame', () => 0);
   });
+  afterEach(() => void vi.unstubAllGlobals());
 
   it('pose une toile par figurine de la galerie, un onglet à toucher par autre essai, et filtre ses figurines', () => {
     const page = document.createElement('main');

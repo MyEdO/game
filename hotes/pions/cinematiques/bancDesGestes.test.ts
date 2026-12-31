@@ -125,10 +125,10 @@ describe('le chasseur de trois quarts', () => {
 
 /** Le corps du chasseur image par image, tous les 10 ms de `jeu`, de `de` à `a` : son bassin, ses genoux et les bouts de ses pieds, le sol à 0. */
 function images(jeu: readonly Temps[], de: number, a: number) {
-  const dessin = jambesJouees(corps), { sol } = dessin[0];
+  const dessin = jambesJouees(corps);
   return Array.from({ length: Math.floor((a - de) / 10) + 1 }, (_, n) => {
     const ms = de + 10 * n, { x, allure } = jouer(corps, ms, jeu, { echelle: 1, objet: 'arme' }), jambes = jambesDeProfil(corps, allure)!;
-    const la = (i: number, p: readonly [number, number]) => { const [X, Y] = jambes[i].ou([p[0], p[1]]); return [X + x, sol - Y] as const; };
+    const la = (i: number, p: readonly [number, number]) => { const [X, Y] = jambes[i].ou([p[0], p[1]]); return [X + x, -Y] as const; };
     return { ms, bassin: la(1, dessin[1].hanche), genoux: [0, 1].map((i) => la(i, dessin[i].genou)), pieds: [0, 1].map((i) => la(i, [Math.max(...dessin[i].semelle), dessin[i].sol])) };
   });
 }

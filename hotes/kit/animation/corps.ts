@@ -48,8 +48,6 @@ export interface Corps {
    *  regarde, et `epaules` dit où sont ses bras, celui du fond puis celui de l'arme. */
   deCote?: Corps & { epaules: readonly [Point, Point] };
   epaules?: readonly [Point, Point];
-  /** Ses mains sont dessinées ouvertes : fermées, elles sont celles du studio. */
-  mainsOuvertes?: boolean;
 }
 
 /** La hauteur de la hanche du corps étalon, à la mesure de laquelle se règlent les jambes. */
@@ -170,9 +168,13 @@ const sousLaCuisse = (segments: readonly Segment[], hanche: number, x0: number):
   lignesDe(segments, 2).filter(({ points }) => points.some(([, y]) => y > A_MI_CUISSE * hanche)).flatMap(({ points, close }) => [...points.map(([x, y], i): Segment => {
     const Y = Math.max(A_MI_CUISSE * hanche, y); return [i ? 'L' : 'M', x0 + (x - x0) * (1 - 0.55 * Math.max(0, Math.min(1, (Y / hanche - SOUS_LE_GENOU) / 0.14))), Y];
   }), ...(close ? [['Z'] as Segment] : [])]);
+/** Le rang, dans une pièce `robe`, du premier tracé de l'étoffe qui couvre ses pieds ; -1 pour qui n'en a pas. */
+const rangDeLEtoffe = ({ traces, pivot: [x, y] }: { traces: readonly Trace[]; pivot: Point }) => traces.findIndex((t) => t.fond !== undefined && couvre(lignesDe(t.segments), x, y * 0.5));
+/** L'étoffe d'une pièce `robe`, sans ses pieds. */
+export const etoffeDe = <T extends Trace>(robe: { traces: readonly T[]; pivot: Point }): T[] => robe.traces.slice(Math.max(0, rangDeLEtoffe(robe)));
 /** Ce que dessine une pièce `robe` : le pied de droite, l'aplomb de sa hanche, et l'étoffe qui les couvre ; rien pour une robe sans pied. */
 export function sousLaRobe<T extends Trace>({ traces, pivot }: { traces: readonly T[]; pivot: Point }): { pied: T[]; hanche: Point; etoffe: T[] } | null {
-  const etoffe = traces.findIndex((t) => t.fond !== undefined && couvre(lignesDe(t.segments), 0, pivot[1] * 0.5));
+  const etoffe = rangDeLEtoffe({ traces, pivot });
   const cote = traces.slice(0, Math.max(0, etoffe)).map((t) => duCote(t, 1)), X = cote.flatMap((s) => lignesDe(s, 2)).flatMap((l) => l.points).filter(([, y]) => Math.abs(y / pivot[1] - SOUS_LE_GENOU) < 0.08).map(([x]) => x), axe = X.length ? (Math.min(...X) + Math.max(...X)) / 2 : 0;
   const pied = cote.flatMap((du, i) => { const t = traces[i], segments = sousLaCuisse(du, pivot[1], axe); return segments.length ? [{ ...t, segments, boite: boiteDe(lignesDe(segments).flatMap((l) => l.points)) }] : []; });
   return pied.length ? { pied: pied.some((t) => t.boite[1] < pivot[1] * SOUS_LE_GENOU) ? pied : [tigeDe(pied, pivot[1]), ...pied], hanche: [union(pied.map((t) => t.boite))[0] + 3.2, pivot[1]], etoffe: traces.slice(etoffe) } : null;
@@ -239,6 +241,6 @@ export function corpsDe(lues: readonly Piece[]): Corps {
   const epaule = bras?.[0].epaule[1] ?? 0;
   return {
     pieces, bras, visage, ...jambesDe(pieces), hanche: buste.pivot[1], largeur: buste.boite[2], arme: bras && armeDe(la('arme-droite')),
-    voute: !!oeil && !!bras && epaule - oeil[1] - oeil[3] < -epaule * (buste.boite[2] > 36 ? 1 / 6 : 0.15),
+    voute: !!oeil && !!bras && epaule - oeil[1] - oeil[3] < -epaule * (buste.boite[2] > 41 ? 1 / 6 : 0.146),
   };
 }
