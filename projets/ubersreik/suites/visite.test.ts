@@ -305,16 +305,20 @@ const PAR_VISITE = Math.ceil(adresses.length / VISITES);
 const duNordAuSud = [...adresses].sort((a, b) => a.arrivee.z - b.arrivee.z);
 const visitees = Array.from({ length: VISITES }, (_, i): Adresses => duNordAuSud.slice(i * PAR_VISITE, (i + 1) * PAR_VISITE));
 
-/** La ville d'Ubersreik réduite au bâti à moins de 14 m d'une arrivée de `siennes`, un bâtiment toujours entier, et aux décors posés à
- *  moins de 18 m : tout ce qu'une arrivée, cherchée à 12 m au plus, puis trois pas peuvent rencontrer. */
+/** Le bâti gardé autour d'une arrivée, en mètres : tout ce qu'elle et ses premiers pas rencontrent, tant qu'ils restent à un mètre
+ *  du bord. */
+const ABORDS_M = 8;
+const ORIGINE = JSON.parse(lire('src/scenes/villes/ubersreik.json')).scene.origineDuReleve;
+
+/** La ville d'Ubersreik réduite au bâti des abords (`ABORDS_M`) de `siennes`, un bâtiment toujours entier, et aux décors posés à
+ *  quatre mètres de plus. */
 function bordsDesArrivees(siennes: Adresses) {
   const ville = JSON.parse(lire('src/scenes/villes/ubersreik.json'));
-  const { x: x0, z: z0 } = ville.scene.origineDuReleve;
-  const points = siennes.map(({ arrivee: { x, z } }) => ({ x: (x - x0) / 2, y: (z - z0) / 2 }));
+  const points = siennes.map(({ arrivee: { x, z } }) => ({ x: (x - ORIGINE.x) / 2, y: (z - ORIGINE.z) / 2 }));
   for (const secteur of ville.secteurs) {
-    secteur.decors = secteur.decors?.filter(({ pos }: { pos: { x: number; y: number } }) => points.some((p) => Math.hypot(p.x - pos.x, p.y - pos.y) < 9));
+    secteur.decors = secteur.decors?.filter(({ pos }: { pos: { x: number; y: number } }) => points.some((p) => Math.hypot(p.x - pos.x, p.y - pos.y) < (ABORDS_M + 4) / 2));
     const pres = ({ contour }: Emprise) => points.some((p) =>
-      dansLeContour(p, contour) || contour.some((a, i) => carreDeLaDistanceAuSegment(p, a, contour[(i + 1) % contour.length]) < 7 ** 2));
+      dansLeContour(p, contour) || contour.some((a, i) => carreDeLaDistanceAuSegment(p, a, contour[(i + 1) % contour.length]) < (ABORDS_M / 2) ** 2));
     const gardees = new Set((secteur.emprises as Emprise[]).filter(pres).map(({ id }) => id));
     secteur.batiments = secteur.batiments?.filter(({ emprises }: { emprises: string[] }) => emprises.some((id) => gardees.has(id)));
     for (const { emprises } of secteur.batiments ?? []) for (const id of emprises) gardees.add(id);
@@ -344,11 +348,16 @@ describe('Ubersreik', () => {
     const v = await visiterLesAbords(siennes);
     expect(v.marcher(), 'l’accueil aux Marchands').toBe(true);
     vi.mocked(console.warn).mockClear();
-    const figees = siennes.filter(({ id }) => {
+    const auBord: string[] = [];
+    const figees = siennes.filter(({ id, arrivee }) => {
+      const ecart = () => Math.hypot(v.position.x + ORIGINE.x - arrivee.x, v.position.z + ORIGINE.z - arrivee.z);
       v.rejoindre(id);
-      return !v.marcher();
+      const arrive = ecart(), avance = v.marcher();
+      if (Math.max(arrive, ecart()) > ABORDS_M - 1) auBord.push(id);
+      return !avance;
     });
     expect(figees.map(({ id }) => id)).toEqual([]);
+    expect(auBord, 'arrivées au bord du bâti gardé').toEqual([]);
     expect(vi.mocked(console.warn).mock.calls.flat().filter((avis) => String(avis).startsWith('Arrivée sans point libre'))).toEqual([]);
   }, 180_000);
 
