@@ -33,6 +33,8 @@
   content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background: linear-gradient(90deg, #09070be0, #09070b91 10%, transparent 25%), linear-gradient(0deg, #08070bf0, transparent 38%);
 }
+/* Sans barre d'action à porter, le bas du champ reste clair : ce qui s'y joue se lit. */
+.combat-ecran:not(:has(#barre))::before { background: linear-gradient(90deg, #09070be0, #09070b91 10%, transparent 25%), linear-gradient(0deg, #08070b8c, transparent 20%); }
 .combat-tete { position: absolute; z-index: 6; inset: max(12px, env(safe-area-inset-top,0px)) var(--bord) auto; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
 .combat-tete button { pointer-events: auto; }
 .annonce-du-coup { position: absolute; top: 16px; left: 50%; z-index: 3; }
@@ -42,7 +44,7 @@
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(180deg, transparent, #000 9%, #000 90%, transparent); -webkit-mask-composite: source-in;
   mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(180deg, transparent, #000 9%, #000 90%, transparent); mask-composite: intersect; }
 .pion .corps { transition: transform .5s ease; }
-.pion > .figurant { position: absolute; pointer-events: none; }
+.pion > .figurant { position: absolute; pointer-events: none; transform-origin: 150px 190px; }
 .pion.en-jeu .corps { opacity: 0; }
 .pion .halo { fill: transparent; transition: fill .2s; filter: blur(5px); }
 .pion:is(.actif, .en-main) .halo { fill: rgba(255,226,166,.55); }
@@ -154,8 +156,8 @@
 .pion > :is(.marques-d-etat, .calque-d-effets), .pion.en-jeu > .figurant { transition: opacity .2s; }
 .pions.dit .marques-d-etat, .pion.dit:not([data-emoi]) > .calque-d-effets { opacity: 0; }
 .pion.gisant:not(:hover) > .marques-d-etat { visibility: hidden; }
-.pion.en-retrait:not(.actif) > :is(.figurant, .figurine) { opacity: .3; }
-.pion.en-retrait:not(.actif) > :is(.calque-d-effets, .pv-fig, .marques-d-etat), .pion.emu > .calque-d-effets { opacity: 0; }
+.pion.en-retrait:not(.actif, .cible) > :is(.figurant, .figurine) { opacity: .4; }
+.pion.en-retrait:not(.actif, .cible) > :is(.calque-d-effets, .pv-fig, .marques-d-etat), .pion.emu > .calque-d-effets { opacity: 0; }
 .combat-ecran.recit-pose > .main { inset: 0; max-height: none; }
 .combat-ecran.recit-pose > .champ-de-bataille { filter: brightness(.4); }
 /* pris de peur, il tremble ; brisé, il sanglote */
@@ -172,14 +174,15 @@
 @keyframes frappe-au-sol { 0% { filter: brightness(1.9) saturate(.7); } 100% { filter: none; } }
 .pion.esquive .figurine { animation: esquive .4s ease-out; }
 @keyframes esquive { 40% { transform: translate(calc(var(--ux) * var(--reaction)), calc(var(--uy) * var(--reaction) + 2px)) scale(1, .96); } }
-.flottant { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); z-index: 100; white-space: nowrap; pointer-events: none; animation: monte 1.4s ease-out forwards;
+.flottant { position: absolute; left: 50%; top: calc(100px - var(--haut, 106px)); transform: translateX(-50%); z-index: 100; white-space: nowrap; pointer-events: none; animation: monte 1.4s ease-out forwards;
   font: 600 22px "Grenze Gotisch", serif; text-shadow: 0 2px 2px #000, 0 0 8px #000; }
-.flottant.chiffres { font: 700 22px "Chiffres", sans-serif; }
-.flottant.critique { font-size: 28px; }
+.flottant.chiffres { font: 700 25px "Chiffres", sans-serif; text-shadow: 1.6px 0 #1a0e08, -1.6px 0 #1a0e08, 0 1.6px #1a0e08, 0 -1.6px #1a0e08, 1.2px 1.2px #1a0e08, -1.2px 1.2px #1a0e08, 1.2px -1.2px #1a0e08, -1.2px -1.2px #1a0e08, 0 3px 5px #000; }
+.flottant.critique { font-size: 30px; }
 .flottant.sur-allie { top: -2%; font: 600 20px "Grenze Gotisch", serif; color: #ff9a3a; }
 .flottant.etat { top: 34%; font: italic 16px "Spectral", serif; color: var(--or-eclat); }
-.flottant.au-sol { top: 97%; }
-@keyframes monte { 0% { opacity: 0; transform: translate(-50%, 6px) scale(.8); } 15% { opacity: 1; transform: translate(-50%, 0) scale(1.1); } 100% { opacity: 0; transform: translate(-50%, -34px) scale(1); } }
+.flottant.au-sol { top: 52%; }
+.flottant.soin { left: 104%; top: calc(118px - var(--haut, 106px)); }
+@keyframes monte { 0% { opacity: 0; transform: translate(-50%, 6px) scale(.8); } 15% { opacity: 1; transform: translate(-50%, 0) scale(1.1); } 65% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -34px) scale(1); } }
 @media (prefers-reduced-motion: reduce) { .pion, .pion .pv-fig i, .plateau-sol [data-navire].glisse { transition: none; } .flottant, .pion.actif::before, .pion.tire .figurine, .pion.frappe .corps, .pion.esquive .figurine, .pion [data-emoi], [data-emoi] { animation: none !important; } .flottant { opacity: 1; } }
 .carte-du-monde { display: block; width: 100%; height: auto; }
 .sol-de-la-carte .route { stroke: var(--laiton); stroke-width: 2; stroke-linecap: round; vector-effect: non-scaling-stroke; }

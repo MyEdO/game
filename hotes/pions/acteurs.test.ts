@@ -1,6 +1,7 @@
 // MyEdO/game#7981
 import { describe, expect, it } from 'vitest';
 import { figurineDe, sectionsDeLaGalerie } from '../../src/hote/galerieDesPions';
+import { aUneHampe, estVoute, gardeDe } from '../kit/animation/gardes';
 import { porter } from '../kit/animation/gestes';
 import { bassinPose, brasPoses, hauteurDuCorps, jambesDeProfil, jambesJouees, longueurDuBras, phaseDe, portee, type Allure } from '../kit/animation/pose';
 import { jouer, POSTURES, saisir, type NomDePosture, type Temps } from '../kit/animation/postures';
@@ -39,6 +40,12 @@ describe('les acteurs tirés des figurines du jeu', () => {
     }
   });
 
+  it('plante le bâton de qui en tient un, sa lance ou sa hallebarde levée devant lui', () => {
+    const hampes = aDeuxBras.map(({ id, corps }) => ({ id, corps: corps.deCote ? { ...corps.deCote, bras: corps.deCote.bras ?? corps.bras, arme: corps.arme } : corps })).filter(({ corps }) => corps.jambes && corps.arme && !estVoute(corps) && aUneHampe(corps));
+    expect(hampes.length).toBeGreaterThan(0);
+    expect(ids(hampes, ({ corps }) => { const { arme: [direction, loin, angle] } = gardeDe(corps); return !(direction > 40 && direction < 130 && loin <= 1 && angle! < 60 && (corps.arme!.baton ? Math.abs(angle!) < 10 : true)); })).toEqual([]);
+  });
+
   it('plie le coude vers l’arrière quand il marche de profil, la main devant lui', () => {
     expect(ids(aDeuxBras, ({ corps }) => {
       const b = brasPoses(corps, { vue: 'profil', mains: [{ ou: portee(corps, 0, 0.5, 0.4, 1) }, { ou: portee(corps, 1, 0.5, 0.4, 1) }] })![0];
@@ -47,7 +54,7 @@ describe('les acteurs tirés des figurines du jeu', () => {
   });
 
   it('pose toujours un pied au sol, et ne le laisse pas glisser tant qu’il est à plat', () => {
-    const marcheurs = aDeuxBras.filter(({ corps }) => corps.jambes);
+    const marcheurs = aDeuxBras.map(({ id, corps }) => ({ id, corps: corps.deCote ?? corps })).filter(({ corps }) => corps.jambes);
     expect(marcheurs.length).toBeGreaterThan(0);
     expect(ids(marcheurs, ({ corps }) => {
       const [, J] = jambesJouees(corps), unPas = (Math.PI * 100) / phaseDe(corps, { chemin: 100, ampleur: 1 });
@@ -84,7 +91,7 @@ describe('les acteurs tirés des figurines du jeu', () => {
   });
 
   it('tient sur ses deux pieds, sauf celui qu’il lève haut, de la garde au genou à terre, sans allonger une jambe', () => {
-    const tenues = (Object.keys(POSTURES) as NomDePosture[]).filter((nom) => !['aGenoux', 'surLeDos', 'surLeVentre'].includes(nom));
+    const tenues = (Object.keys(POSTURES) as NomDePosture[]).filter((nom) => !['aGenoux', 'prostre', 'surLeDos', 'surLeVentre'].includes(nom));
     expect(ids(aDeuxBras.filter(({ corps }) => corps.jambes), ({ corps }) => tenues.some((nom) => {
       const { allure } = jouer(corps, 0, [[0, 0, nom]], { echelle: 1 }), jambes = jambesDeProfil(corps, allure)!;
       return jambesJouees(corps).some((J, i) => {

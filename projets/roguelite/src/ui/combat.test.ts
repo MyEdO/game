@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { annonceDuCoupSurUnAllie } from '../../../../hotes/pions/ecranDeCombat';
+import { annonceDuCoupSurUnAllie } from '../../../../hotes/pions/mesuresDesPions';
 import { combattreEnAuto, JEU_DU_ROGUELITE, redigerLEntree, type Coup, type IssueDuCombat } from '../noyau';
 import { composerLeJeu } from '../../../../src/hote/catalogue';
 import { groupeDeTrois as groupe } from '../jeu/groupe.testkit';
@@ -28,6 +28,6 @@ describe('l’écran de combat annonce un coup porté sur son propre camp', () =
     const issue = combattreEnAuto(groupe(), ['gobelin', 'gobelin'], 1, composerLeJeu(JEU_DU_ROGUELITE.composition));
     const coups = coupsSurUnAllie(issue);
     expect(coups.length).toBeGreaterThan(0);
-    for (const c of coups) expect(annonceDuCoupSurUnAllie(c, true)).toEqual({ flash: c.touche ? 'Touche un allié !' : null, ruban: redigerLEntree(c.coup!) });
+    for (const c of coups) expect(annonceDuCoupSurUnAllie(c, true)).toEqual({ flash: c.touche ? 'Frappe un allié !' : null, ruban: redigerLEntree(c.coup!) });
   });
 });

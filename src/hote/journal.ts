@@ -144,7 +144,7 @@ export const texteDeLEtat = (id: string, valeur: number): PlayerText => nomALaVa
 /** Le texte de la marque `m` au-dessus de son porteur : le nom de son entité, suivi de sa valeur au-delà d'un ; d'une
  *  perte, la perte et sa cause (« Tour perdu (Stupide) »). */
 export const texteDeLaMarque = (m: MarqueDEtat): PlayerText =>
-  m.perte ? t(LIBELLE_DE_LA_PERTE[m.perte]) : nomALaValeur(m.id, m.valeur);
+  m.perte ? t('fx.perteDue', { perte: t(LIBELLE_DE_LA_PERTE[m.perte]), cause: libelleDeLEntite(m.id) }) : nomALaValeur(m.id, m.valeur);
 
 /** Les genres de fait que le journal dit par une phrase : un genre neuf s'y déclare ; les autres sont muets. */
 const GENRE_AVEC_LIGNE: Readonly<Record<FaitApplique['genre'], boolean>> = {

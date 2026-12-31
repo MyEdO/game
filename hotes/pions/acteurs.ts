@@ -54,11 +54,12 @@ function tourne(svg: string): Corps['deCote'] {
   const { avant, groupes } = sansEmmanchures(svg), t = tourner(piecesDe(avant, groupes)), corps = t && corpsDe(t.pieces);
   return t && corps?.jambes ? { ...corps, epaules: t.epaules } : undefined;
 }
-/** Le carquois d'un archer, de trois quarts : à la hanche, son ouverture vers l'avant, où sa main descend prendre une flèche. */
-const A_LA_HANCHE = `<g data-piece="carquois" data-pivot="0,-41.76"><g transform="translate(6.5,19.5) rotate(34,-10.5,-61.5)">${CARQUOIS}</g></g>`;
+/** Le carquois d'un archer, de trois quarts : à la hanche, son ouverture vers l'avant, où sa main descend prendre une flèche, aux empennes teintes qui se lisent sur n'importe quel habit. */
+const A_LA_HANCHE = `<g data-piece="carquois" data-pivot="0,-41.76"><g transform="translate(1.5,17) rotate(22,-10.5,-61.5)">${CARQUOIS.split('#d9d0bd').join('#b4452f')}</g></g>`;
 /** Le même corps, de trois quarts comme le dessine `dessin` : les bras, l'arme et la palette viennent de la figurine, et la suivent. */
 export function acteurDeTroisQuarts(apparence: Apparence, { epaules, jambe, pieces }: TroisQuarts): Corps {
   const svg = deFace(apparence), { avant, groupes } = sansEmmanchures(svg), echelle = +(/scale\(([\d.]+)\)/.exec(avant.slice(avant.indexOf('<g class="corps">')))?.[1] ?? 1);
   const nomDe = (g: string) => /^<g data-piece="([^"]+)/.exec(g)?.[1] ?? '', dessinees = pieces.map(nomDe), [fond, arme] = epaules.map(([x, y]): Point => [x * echelle, y * echelle]);
-  return { ...lu(svg), deCote: { ...corpsDe(piecesDe(avant, [pieces.join('').split('@JAMBE@').join(jambe), ...(svg.includes('data-arme="corde"') ? [A_LA_HANCHE] : []), ...groupes.filter((g) => DU_BRAS.test(g) && !dessinees.includes(nomDe(g)))])), epaules: [fond, arme], mainsOuvertes: dessinees.includes('main-droite') } };
+  const face = lu(svg), enMain = face.arme && apparence.portee?.portees.some((p) => p.point === 'main' && p.cle.id.startsWith('baton')) ? { ...face.arme, baton: true as const } : face.arme;
+  return { ...face, arme: enMain, deCote: { ...corpsDe(piecesDe(avant, [pieces.join('').split('@JAMBE@').join(jambe), ...(svg.includes('data-arme="corde"') ? [A_LA_HANCHE] : []), ...groupes.filter((g) => DU_BRAS.test(g) && !dessinees.includes(nomDe(g)))])), epaules: [fond, arme], mainsOuvertes: dessinees.includes('main-droite') } };
 }

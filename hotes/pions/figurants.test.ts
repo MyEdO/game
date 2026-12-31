@@ -19,6 +19,7 @@ import {
   tenir,
   tirer,
 } from './figurants';
+import { laisserLaPlace, placesDe } from './mesuresDesPions';
 
 const apparence = (id: string, creature: string) => figurineDe(id, { creature: { id: creature } } as Parameters<typeof figurineDe>[1]);
 const ORC = apparence('orc-essai', 'orc'), SANS_TROIS_QUARTS = apparence('loup-essai', 'loup');
@@ -116,6 +117,41 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
     }
   });
 
+  it('d’un coup au suivant, tient ses appuis où l’a mené le premier, et reprend sa garde après le dernier', () => {
+    const el = poser(ORC, -1), vers = poser(ORC, 1), coup = (encore: boolean) => frapper(el, vers, [-150, 0], 40, AVANT_LE_CHOC_MS, 0, 1, { encore });
+    images.length = 0;
+    coup(true);
+    const [ou] = a(el, AVANT_LE_CHOC_MS);
+    expect(ou).not.toBe(0);
+    for (const ms of [900, 1100, 1700]) expect(a(el, ms)[0]).toBeCloseTo(ou, 1);
+    coup(false);
+    for (const ms of [1800, 2000, 1700 + AVANT_LE_CHOC_MS]) expect(a(el, ms)[0]).toBeCloseTo(ou, 1);
+    expect(horloges.length).toBe(1);
+    expect(a(el, horloges[0].duree)[0]).toBeCloseTo(0, 1);
+  });
+
+  it('au contact, son arme se redresse après son coup, d’une seule pose jusqu’à ce qu’il s’en aille', () => {
+    const [el, vers, autre] = [poser(ORC, -1), poser(ORC, 1), poser(ORC, -1)], peint = (q: HTMLElement) => { const n = appels.length; immobiliser(q); return appels.slice(n); };
+    const libre = peint(autre);
+    images.length = 0;
+    frapper(el, vers, [-40, 0], 40, AVANT_LE_CHOC_MS, 0, 1);
+    a(el, horloges[0].duree);
+    const auContact = peint(el);
+    expect(auContact).not.toEqual(libre);
+    expect(peint(el)).toEqual(auContact);
+    courir(el, [[400, 2, -60]], 0, 1);
+    a(el, horloges[1].duree);
+    expect(peint(el)).toEqual(libre);
+  });
+
+  it('sa peur prise, il reprend la garde qu’il avait', () => {
+    const [el, autre] = [poser(ORC, -1), poser(ORC, -1)], peint = (q: HTMLElement) => { const n = appels.length; immobiliser(q); return appels.slice(n); };
+    images.length = 0;
+    eprouver(el, 'effroi', true, 1);
+    a(el, horloges[0].duree);
+    expect(peint(el)).toEqual(peint(autre));
+  });
+
   it('un coup à qui est loin touche où va son arme, jamais plus loin que lui', () => {
     const [el, vers] = [poser(ORC, -1), poser(ORC, 1)], [x] = frapper(el, vers, [-92, 0], 40, AVANT_LE_CHOC_MS, 0, 1)!;
     expect(x).toBeLessThan(-40);
@@ -169,5 +205,27 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
     for (const ms of [100, 400, 700]) expect(Math.hypot(...a(el, ms)) < 1).toBe(true);
     immobiliser(el);
     expect(horloges[0].playState).toBe('finished');
+  });
+
+  it('l’arme qui écrase pèse sur qui elle frappe avant de se relever', () => {
+    const [leger, lourd] = [false, true].map((ecrase) => {
+      const el = poser(ORC, -1);
+      frapper(el, poser(ORC, 1), [-92, 0], 40, AVANT_LE_CHOC_MS, 0, 1, { deHaut: true, ecrase });
+      images.splice(0, images.length - 1);
+      const peinte = (ms: number) => { const n = appels.length; a(el, ms); return appels.slice(n); };
+      return peinte(AVANT_LE_CHOC_MS + 200);
+    });
+    expect(lourd).not.toEqual(leger);
+  });
+
+  it('qui cède sa place y va de son pas, et passe devant ou derrière les autres à mi-chemin', () => {
+    const el = poser(ORC, 1), images: { zIndex?: string }[][] = [];
+    Object.assign(el.dataset, { id: 'orc', px: '100', py: '50' }); Object.assign(el.style, { left: '100px', top: '50px', zIndex: '7' });
+    const places = placesDe([el]), animer = el.animate.bind(el);
+    el.animate = ((cles: { zIndex?: string }[], o: { duration: number }) => { images.push(cles); return animer(cles as Keyframe[], o); }) as never;
+    Object.assign(el.dataset, { px: '160' }); Object.assign(el.style, { left: '160px', zIndex: '3' });
+    laisserLaPlace(places, new Set(), null, { centre: (x, y) => [x * 60, y * 30] }, 2, 1, () => () => 0, (_, f) => f());
+    expect(images).toContainEqual([{ left: '100px', top: '50px' }, { left: '160px', top: '50px' }]);
+    expect(images).toContainEqual([{ zIndex: '7' }, { zIndex: '7' }]);
   });
 });

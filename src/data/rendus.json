@@ -592,6 +592,24 @@
     "manqueVisuel": "griffes-d-ambre"
   },
   {
+    "id": "sort-de-la-waaagh",
+    "type": "rendus",
+    "label": "Sort de la Waaagh",
+    "couleur": "#3f8a1e",
+    "departVisuel": "canalisation",
+    "departSon": {
+      "id": "chant-d-incantation"
+    },
+    "projectile": "trait-magique",
+    "vitesseMs": 25,
+    "cloche": 0.1,
+    "impactVisuel": "poing-de-la-waaagh",
+    "impactSon": {
+      "id": "sort"
+    },
+    "manqueVisuel": "poing-de-la-waaagh"
+  },
+  {
     "id": "sort-de-vie",
     "type": "rendus",
     "label": "Sort de Vie",
@@ -949,5 +967,19 @@
     "label": "Déroute",
     "couleur": "#c060c0",
     "impactVisuel": "deroute"
+  },
+  {
+    "id": "regain",
+    "type": "rendus",
+    "label": "Regain",
+    "couleur": "#6fce8e",
+    "impactVisuel": "regain"
+  },
+  {
+    "id": "harangue",
+    "type": "rendus",
+    "label": "Harangue",
+    "couleur": "#e8c45a",
+    "impactVisuel": "harangue"
   }
 ]

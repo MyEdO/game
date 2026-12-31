@@ -36,12 +36,14 @@ export const visuelDEffetSchema = enumNomme({
   'poussiere-d-or': 'Poussière d’or',
   'brume-rampante': 'Brume rampante',
   'griffes-d-ambre': 'Griffes d’ambre',
+  'poing-de-la-waaagh': 'Poing de la Waaagh',
   ronces: 'Ronces',
   suaires: 'Suaires',
   bourbier: 'Bourbier',
   'crocs-du-sol': 'Crocs du sol',
   dechirure: 'Déchirure',
   fureur: 'Fureur',
+  harangue: 'Harangue',
   effroi: 'Effroi',
   deroute: 'Déroute',
   griffures: 'Griffures',
@@ -53,6 +55,7 @@ export const visuelDEffetSchema = enumNomme({
   givre: 'Givre',
   petrification: 'Pétrification',
   secousse: 'Secousse',
+  regain: 'Regain',
   dissipation: 'Dissipation',
 });
 export type VisuelDEffet = z.infer<typeof visuelDEffetSchema>;

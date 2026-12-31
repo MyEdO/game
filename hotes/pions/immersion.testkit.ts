@@ -21,14 +21,15 @@ const toile: object = new Proxy({}, {
 });
 
 /** Pose cette page autour de chaque test de la suite qui l'appelle ; `servir` donne ses fichiers, tout autre absent, `image`
- *  joue l'image suivante de la boucle. */
+ *  joue l'image suivante. */
 export function poserLaPageDeLImmersion() {
-  let suivante: FrameRequestCallback = () => {};
+  const suivantes = new Map<number, FrameRequestCallback>();
+  let rang = 0;
   beforeEach(() => {
     vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
     vi.stubGlobal('Request', class { constructor(readonly url: string) {} });
-    vi.stubGlobal('requestAnimationFrame', (suite: FrameRequestCallback) => { suivante = suite; return 1; });
-    vi.stubGlobal('cancelAnimationFrame', () => {});
+    vi.stubGlobal('requestAnimationFrame', (suite: FrameRequestCallback) => { suivantes.set(++rang, suite); return rang; });
+    vi.stubGlobal('cancelAnimationFrame', (ecartee: number) => suivantes.delete(ecartee));
     Object.assign(document, { fonts: { load: async () => [] } });
     vi.spyOn(HTMLImageElement.prototype, 'src', 'set').mockImplementation(function (this: HTMLImageElement) {
       queueMicrotask(() => this.dispatchEvent(new Event('load')));
@@ -37,6 +38,7 @@ export function poserLaPageDeLImmersion() {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
   });
   afterEach(() => {
+    suivantes.clear();
     vi.unstubAllGlobals();
     document.body.replaceChildren();
   });
@@ -48,7 +50,11 @@ export function poserLaPageDeLImmersion() {
         return new Response(servis[chemin], { status: chemin in servis ? 200 : 404 });
       });
     },
-    image: (instant: number) => suivante(instant),
+    image(instant: number) {
+      const dues = [...suivantes.values()];
+      suivantes.clear();
+      for (const due of dues) due(instant);
+    },
   };
 }
 

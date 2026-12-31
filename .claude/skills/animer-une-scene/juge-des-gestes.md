@@ -1,5 +1,17 @@
 # Ce que le juge des gestes refuse
 
+## D'abord les trois temps
+
+Tout geste se note d'abord sur trois temps, et celui qui en manque un repart au travail, si beau que soit son dessin (fiche `user-doctrine-animations-jugees-avant-de-montrer`) :
+
+1. **L'annonce** : le corps dit ce qu'il va faire avant de le faire (il s'accroupit avant de sauter, il arme avant de frapper), assez longtemps pour se voir.
+2. **L'action** : rapide et nette, portée par le poids du corps, sur une courbe lisible.
+3. **La réaction** : le choc se voit, le corps encaisse, l'arme finit sa course, puis il se remet en place.
+
+Une marche, une course ou une garde n'ont ni annonce ni choc en boucle : elles se jugent à leurs appuis.
+
+## Puis ce qui a déjà été refusé
+
 Chaque critère vient d'un reproche de l’utilisateur sur une animation. Le juge n'a rien dessiné. Il regarde chaque geste image par image, puis en gros plan sur les mains, les pieds et l'objet. Un doute se dit, il ne compte pas comme un refus.
 
 1. **Taille des objets.** À l'échelle du porteur, en vrais centimètres (un homme fait 1,75 m). « Ta torche est géante ». Mesurer : longueur de l'objet divisée par la hauteur du corps.

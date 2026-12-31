@@ -11,4 +11,6 @@ metadata:
 
 **Verbatim (2026-12-29)** : « On a faire sans bruitage pour le moment sur toutes nos cinématiques », puis « Bruitage et musique oui »
 
+**Verbatim (2026-12-30)** : « C est quoi les 3 règles quand on fait une animation visuel ? », puis, à la réponse « l'anticipation, l'action, la réaction » : « Tu n as plus qu a les respecter alors »
+
 Porteur : `.claude/skills/animer-une-scene/SKILL.md`, `.claude/skills/animer-une-scene/juge-des-gestes.md`

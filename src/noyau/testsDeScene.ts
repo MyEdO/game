@@ -13,6 +13,7 @@ import { drainPendingLog } from './effets/journal';
 import { jouerFlowEntier, MAIN_RENDUE } from './effets/marche';
 import { TEST_DE_SCENE } from './effets/testDuFlux';
 import { jouerLIssueChoisie, jouerLIssueDuTest } from './triggeredEffects';
+import { bus, EVT } from './bus';
 import { touchActors } from './combatOrParty';
 import { evDuGeste, journaliser, prolonger } from './combatLog';
 import { nomDe } from '../engine/nom';
@@ -235,6 +236,8 @@ export const TABLES = {
         set({ battle: { ...b, action: null, log: c ? prolonger(get(), b.log, [evDuGeste('information', { id: c.id, nom: nomDe(c) }, { verbe: 'joue', entite: { kind: 'action', id: 'avantage' } })]) : b.log } });
       }
       const chute = escalade && denouerLEscalade(get, set, hero.id, escalade, issue, result.roll);
+      /** L'action d'un combattant qui manque son Test se voit comme son coup manqué. */
+      if (!issue.reussi && !test.subi && inBattleId(get().battle, hero.id)) bus.emit(EVT.ANIM_FLOAT, { to: hero.id, text: t('fx.rate'), kind: 'rate' });
       if (test.subi) reprendreTestSubi(get, set, hero.id, test, issue);
       else jouerFlowEntier(runFlow(get, set, avecLesParticipants(chute ?? (issue.reussi ? test.onSuccess : test.onFailure), participantsDuJet({ ...step, actorId: hero.id })), step.label, test.porteur, issue));
       return { applique: [] };

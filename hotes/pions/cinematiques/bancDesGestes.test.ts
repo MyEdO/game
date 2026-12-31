@@ -1,7 +1,7 @@
 // MyEdO/game#7981
 import { describe, expect, it } from 'vitest';
 import { surLArme } from '../../kit/animation/acteur';
-import { ASSAUTS, CHUTE, RECEPTIONS, RELEVE } from '../../kit/animation/assauts';
+import { ASSAUTS, CHUTE, EMOIS, RECEPTIONS, RELEVE, REVIENT } from '../../kit/animation/assauts';
 import { enMarche, porter } from '../../kit/animation/gestes';
 import { bourse, fleche, lanterne, pelle, torche } from '../../kit/animation/objets';
 import { appuisDe, bassinPose, brasPoses, jambesDeProfil, jambesJouees, longueurDuBras } from '../../kit/animation/pose';
@@ -82,6 +82,35 @@ describe('le chasseur de trois quarts', () => {
     expect((Object.keys(TIREURS) as (keyof typeof TIREURS & NomDeTir)[]).filter((nom) => saute(chasseur(TIREURS[nom]), tir(nom, 800, { x: 0, sens: 1, echelle: 1 }), (ms) => ({ ...enMainAuTir(nom, ms - 800), aDeux: TIREURS[nom as keyof typeof TIREURS] === 'arbalete' ? 1 : 0 })))).toEqual([]);
   });
 
+  it('frappe de l’épaule, qui passe devant son visage, celle du fond cachée par son dos', () => {
+    const { allure } = jouer(corps, 0, [...ASSAUTS.epaule.porte], { echelle: 1, objet: 'arme' }), [fond, pres] = brasPoses(corps, allure)!.map(({ epaule }) => epaule), debout = brasPoses(corps, jouer(corps, 0, [[0, 0, 'garde']], { echelle: 1, objet: 'arme' }).allure)!;
+    expect(pres[0]).toBeGreaterThan(debout[1].epaule[0] + 8);
+    expect(pres[1]).toBeLessThan(debout[1].epaule[1]);
+    expect(debout[0].epaule[0] - fond[0]).toBeLessThan(6);
+  });
+
+  it('bande son arbalète le nez sous la pointe de son pied, qui n’en bouge pas', () => {
+    const arbaletrier = chasseur('arbalete'), jeu = tir('arbalete', 0, { x: 0, sens: 1, echelle: 1 }), pied = jambesJouees(arbaletrier)[1].semelle;
+    for (const ms of [700, 760, 900, 1000, 1100]) {
+      const { allure } = jouer(arbaletrier, ms, jeu, { echelle: 1, ...enMainAuTir('arbalete', ms), aDeux: 1 }), [x, y] = surLArme(arbaletrier, { x: 0, y: 0, echelle: 1 }, allure, arbaletrier.arme!.auDessus), la = appuisDe(arbaletrier, allure)![1].x;
+      expect(allure.mains![1].etrier).toBe(true);
+      expect(Math.abs(y)).toBeLessThan(3);
+      expect(x).toBeGreaterThan(la - 2);
+      expect(x).toBeLessThan(la + (pied[1] - pied[0]) / 2);
+    }
+  });
+
+  it('se retourne en passant ses plumes derrière son chapeau, sans changer de largeur d’un coup', () => {
+    const tour = (ms: number) => jouer(corps, ms, [[0, 0, 'debout'], [2000, 0, 'debout']], { echelle: 1, objet: 'arme', demiTour: 1000 }).allure, face = Array.from({ length: 21 }, (_, i) => tour(900 + i * 10));
+    expect(face.every(({ vue }) => vue === 'face')).toBe(true);
+    /** Ses plumes, vues dans la scène : d'un côté à l'autre, toujours dans le même sens. */
+    const plumes = face.map(({ plume, versLaGauche }) => plume! * (versLaGauche ? -1 : 1)), sens = Math.sign(plumes[plumes.length - 1] - plumes[0]);
+    expect(plumes.slice(1).every((x, i) => (x - plumes[i]) * sens >= 0)).toBe(true);
+    expect(Math.max(...plumes.slice(1).map((x, i) => Math.abs(x - plumes[i])))).toBeLessThan(1);
+    expect(tour(880).mince).toBeLessThan(0.85);
+    expect(tour(700).mince).toBe(1);
+  });
+
   it('se relève en passant assis puis accroupi, les pieds au sol', () => {
     for (const nom of ['assis', 'accroupi'] as const) expect(appuisDe(corps, jouer(corps, 0, [[0, 0, nom]], { echelle: 1 }).allure)!.map((pied) => pied.leve ?? 0).every((leve) => Math.abs(leve) < 1e-9)).toBe(true);
   });
@@ -91,5 +120,56 @@ describe('le chasseur de trois quarts', () => {
     const { points } = traces(pieces).find((t) => t.arme === 'canon')!.lignes[0], bords = points.map(([x, y], i) => { const [X, Y] = points[(i + 1) % points.length]; return [X - x, Y - y]; }).sort((a, b) => Math.hypot(...b) - Math.hypot(...a));
     expect(Math.abs(bords[0][0] * Math.cos(arme!.angle) + bords[0][1] * Math.sin(arme!.angle))).toBeLessThan(1e-6);
     expect(traces(chasseur('arbalete').pieces).some((t) => t.arme === 'branches')).toBe(true);
+  });
+});
+
+/** Le corps du chasseur image par image, tous les 10 ms de `jeu`, de `de` à `a` : son bassin, ses genoux et les bouts de ses pieds, le sol à 0. */
+function images(jeu: readonly Temps[], de: number, a: number) {
+  const dessin = jambesJouees(corps), { sol } = dessin[0];
+  return Array.from({ length: Math.floor((a - de) / 10) + 1 }, (_, n) => {
+    const ms = de + 10 * n, { x, allure } = jouer(corps, ms, jeu, { echelle: 1, objet: 'arme' }), jambes = jambesDeProfil(corps, allure)!;
+    const la = (i: number, p: readonly [number, number]) => { const [X, Y] = jambes[i].ou([p[0], p[1]]); return [X + x, sol - Y] as const; };
+    return { ms, bassin: la(1, dessin[1].hanche), genoux: [0, 1].map((i) => la(i, dessin[i].genou)), pieds: [0, 1].map((i) => la(i, [Math.max(...dessin[i].semelle), dessin[i].sol])) };
+  });
+}
+
+
+describe('le corps entier, image par image', () => {
+  it('ne passe ni un pied ni un genou sous le sol, en tombant, en se relevant, quand on l’enlève du sol ou l’effraie', () => {
+    for (const [nom, jeu] of Object.entries({ CHUTE, RELEVE, effroi: EMOIS.effroi, critique: RECEPTIONS.critique })) {
+      const bas = Math.min(...images(jeu, 0, jeu[jeu.length - 1][0]).flatMap(({ genoux, pieds }) => [...genoux, ...pieds].map(([, y]) => y)));
+      expect(bas, nom).toBeGreaterThan(-0.5);
+    }
+  });
+
+  it('assis, puis à genoux, se relève sans que son assise saute', () => {
+    const [assis] = RELEVE.find(([, , posture]) => posture === 'assis')!, vus = images(RELEVE, assis, RELEVE[RELEVE.length - 1][0]);
+    for (const [i, { ms, bassin: [x] }] of vus.entries()) if (i) expect(Math.abs(x - vus[i - 1].bassin[0]), `à ${ms} ms`).toBeLessThan(1);
+  });
+
+  it('enlevé par un coup, file d’un trait jusqu’à ce qu’il glisse, sans s’arrêter ni revenir', () => {
+    const vus = images(RECEPTIONS.critique, 130, 1000);
+    for (const [i, { ms, bassin: [x] }] of vus.entries()) if (i) expect(x, `à ${ms} ms`).toBeLessThan(vus[i - 1].bassin[0]);
+  });
+
+  it('effrayé, recule et revient un pied toujours au sol', () => {
+    for (const { ms, pieds } of images(EMOIS.effroi, 200, 3000)) expect(Math.min(...pieds.map(([, y]) => y)), `à ${ms} ms`).toBeLessThan(1);
+  });
+
+  it('relevé, tient son épée sans qu’elle frétille d’un pas à l’autre, ni quand il retrouve sa garde', () => {
+    const c = chasseur('epee');
+    for (const [jeu, de] of [[REVIENT, 240], [RELEVE, 2420]] as const) {
+      const fin = jeu[jeu.length - 1][0], angles = Array.from({ length: Math.ceil((fin + 500 - de) / 20) }, (_, i) => { const { allure } = jouer(c, de + i * 20, jeu as readonly Temps[], { echelle: 1, objet: 'arme' }); return (((allure.mains![1].angle ?? 0) + (allure.penche ?? 0)) * 180) / Math.PI; });
+      let extreme = angles[0], sens = 0, retours = 0;
+      for (const v of angles) {
+        if (sens && sens * (v - extreme) >= 0) extreme = v;
+        else if (Math.abs(v - extreme) > 4) { if (sens) retours++; sens = Math.sign(v - extreme); extreme = v; }
+      }
+      expect(retours, `depuis ${de} ms`).toBeLessThan(2);
+    }
+  });
+
+  it('revient à sa place un pied toujours au sol', () => {
+    for (const { ms, pieds } of images(REVIENT, 250, 1890)) expect(Math.min(...pieds.map(([, y]) => y)), `à ${ms} ms`).toBeLessThan(1.5);
   });
 });

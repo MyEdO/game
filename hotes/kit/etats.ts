@@ -29,8 +29,6 @@ import {
 const NOMS = 28;
 /** Ce que le calque d'un porteur couvre au-delà de son pied et de sa tête, à l'échelle 1 : tout ce qu'une marque peint. */
 const MARGE = { cote: 75, dessus: 78, dessous: 25 };
-/** Où plane la petite marque qui se tient à côté de la jauge, depuis la tête, à droite et au-dessus. */
-const A_COTE_DE_LA_JAUGE = [22, 34] as const;
 const TOUR = Math.PI * 2;
 
 /** Le point à la part `t` du segment de `a` à `b`. */
@@ -221,18 +219,19 @@ export const MARQUES = {
       },
     };
   },
-  /** La peur : une petite tête de spectre qui plane et tremble à côté de sa jauge. */
+  /** La peur : des sueurs froides perlent à ses tempes et coulent, l'une après l'autre. */
   effroi: (_pied, [x, tete], { couleur, echelle: k, graine }) => {
-    const nuit = melange(couleur, '#0b0714', 0.84), decale = hasard(graine)();
+    const r = hasard(graine), gouttes = [-1, 1, -1].map((cote, i) => ({ cote, d: i / 3, loin: 17 + r() * 3 + (i === 2 ? 4 : 0), t: 3 + r() * 0.8 }));
     return {
-      dureeMs: 1400,
+      dureeMs: 1500,
       peindre(ctx, ms) {
-        const p = phase(ms + decale * 1400, 1400), X = x + (A_COTE_DE_LA_JAUGE[0] + onde(p, 9, 0) * 0.7) * k, Y = tete - (A_COTE_DE_LA_JAUGE[1] + onde(p, 1, 0) * 1.2) * k, plis = [0, 1, 2, 3, 4].map((i): Point => [X + (8.4 - i * 4.2) * k, Y + (9 + (i % 2 ? -2.4 : 1.6) + onde(p, 2, i * 0.2) * 1.1) * k]);
-        ctx.beginPath(); ctx.moveTo(X - 8.4 * k, Y + 8 * k);
-        ctx.bezierCurveTo(X - 11 * k, Y - 5 * k, X - 6 * k, Y - 11 * k, X, Y - 11 * k); ctx.bezierCurveTo(X + 6 * k, Y - 11 * k, X + 11 * k, Y - 5 * k, X + 8.4 * k, Y + 8 * k);
-        for (const [px, py] of plis) ctx.lineTo(px, py);
-        ctx.closePath(); ctx.lineJoin = 'round'; ctx.lineWidth = 3.2 * k; ctx.strokeStyle = couleur; ctx.stroke(); ctx.fillStyle = nuit; ctx.fill();
-        for (const cote of [-1, 1]) { ctx.beginPath(); ctx.moveTo(X + cote * 1.2 * k, Y - 1 * k); ctx.lineTo(X + cote * 6 * k, Y - 5 * k); ctx.quadraticCurveTo(X + cote * 5.4 * k, Y + 1.4 * k, X + cote * 1.2 * k, Y - 1 * k); ctx.fillStyle = LUMIERE; ctx.fill(); }
+        for (const g of gouttes) {
+          const u = frac(phase(ms, 1500) + g.d), t = g.t * k * Math.min(1, u * 5, (1 - u) * 4), X = x + g.cote * (g.loin + 7 * sortie(u)) * k, Y = tete + (3 - 8 * cloche(u) + 17 * u * u) * k;
+          if (t <= 0.2) continue;
+          ctx.beginPath(); ctx.moveTo(X - g.cote * 0.5 * t, Y - 2.3 * t);
+          ctx.bezierCurveTo(X + 0.3 * t, Y - 0.9 * t, X + t, Y - 0.2 * t, X + t, Y + 0.4 * t); ctx.arc(X, Y + 0.4 * t, t, 0, Math.PI); ctx.bezierCurveTo(X - t, Y - 0.2 * t, X - 0.3 * t, Y - 0.9 * t, X - g.cote * 0.5 * t, Y - 2.3 * t);
+          ctx.closePath(); ctx.lineJoin = 'round'; ctx.lineWidth = 2.2 * k; ctx.strokeStyle = ENCRE; ctx.stroke(); ctx.fillStyle = melange(couleur, '#d8ecff', 0.72); ctx.fill();
+        }
       },
     };
   },

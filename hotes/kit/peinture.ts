@@ -193,12 +193,12 @@ export function etoile(ctx: CanvasRenderingContext2D, x: number, y: number, rayo
   tache(ctx, x, y, rayon * 0.32, [1, 1, 1, 1, 1, 1], LUMIERE);
 }
 
-/** Du feu d'un seul tenant : `tour` en trace le contour à la part `k` de sa taille ; cerné d'encre large de `encre`, son cœur clair. */
-function deFeu(ctx: CanvasRenderingContext2D, tour: (k: number) => void, encre: number, couleur: string) {
+/** Du feu d'un seul tenant : `tour` en trace le contour à la part `k` de sa taille ; cerné d'encre large de `encre`, son cœur aux teintes de `coeur`. */
+function deFeu(ctx: CanvasRenderingContext2D, tour: (k: number) => void, encre: number, couleur: string, coeur: readonly string[] = [melange(couleur, '#ffd24a', 0.7), LUMIERE]) {
   const sur = (k: number) => { ctx.beginPath(); tour(k); };
   ctx.lineJoin = 'round';
   sur(1); ctx.lineWidth = encre; ctx.strokeStyle = ENCRE; ctx.stroke();
-  for (const [k, fond] of [[1, melange(couleur, '#5a0c04', 0.28)], [0.78, couleur], [0.54, melange(couleur, '#ffd24a', 0.7)], [0.3, LUMIERE]] as const) { sur(k); ctx.fillStyle = fond; ctx.fill(); }
+  for (const [k, fond] of [[1, melange(couleur, '#5a0c04', 0.28)], [0.78, couleur], ...coeur.map((teinte, i) => [0.54 - 0.24 * i, teinte] as const)] as const) { sur(k); ctx.fillStyle = fond; ctx.fill(); }
 }
 /** Une boule de feu : ses bouffées ne font qu'une masse, son cœur clair vers le haut. */
 export function bouleDeFeu(ctx: CanvasRenderingContext2D, bouffees: readonly Bouffee[], couleur: string) {
@@ -208,9 +208,9 @@ export function bouleDeFeu(ctx: CanvasRenderingContext2D, bouffees: readonly Bou
 /** Une langue de feu : son pied, sa hauteur, sa largeur, ce dont sa pointe penche. */
 export interface Langue { x: number; y: number; h: number; l: number; penche: number }
 /** Un feu d'un seul tenant, teint de `couleur` : ses langues, larges du pied, se tordent jusqu'à leur pointe et ne font qu'une flamme, cernée
- *  d'encre, son cœur clair au plus bas. */
-export function brasier(ctx: CanvasRenderingContext2D, langues: readonly Langue[], couleur: string) {
-  const vives = langues.filter(({ h }) => h >= 1);
+ *  d'encre, son cœur au plus bas, clair ou aux teintes de `coeur`. Une langue plus mince que son trait ne se peint pas. */
+export function brasier(ctx: CanvasRenderingContext2D, langues: readonly Langue[], couleur: string, coeur?: readonly string[]) {
+  const vives = langues.filter(({ h, l }) => h >= 1 && l >= 2.2);
   if (!vives.length) return;
   deFeu(ctx, (k) => {
     for (const { x, y, h, l, penche: p } of vives) {
@@ -222,27 +222,28 @@ export function brasier(ctx: CanvasRenderingContext2D, langues: readonly Langue[
       ctx.bezierCurveTo(x + ll * 1.1, bas - hh * 0.32, x + ll * 0.8, bas, x, bas);
       ctx.closePath();
     }
-  }, Math.max(1.4, vives[0].l / 4), couleur);
+  }, Math.max(1.4, vives[0].l / 4), couleur, coeur);
 }
 
 /** Une bouffée d'une nuée : son centre, son rayon, ses bords. */
 export interface Bouffee { x: number; y: number; rayon: number; b: readonly number[] }
-/** De la fumée, de la poussière ou une vapeur d'un seul tenant, d'opacité `vie` : ses bouffées ne font qu'une masse, cernée d'encre, son ombre au bord, sa
- *  `couleur`, puis le jour qui la prend d'en haut. */
-export function nuee(ctx: CanvasRenderingContext2D, bouffees: readonly Bouffee[], couleur: string, vie = 1) {
-  if (vie <= 0.01 || !bouffees.length) return;
-  for (const [part, monte, teinte, fond] of [[1, 0, melange(couleur, ENCRE, 0.3), 1], [0.9, 0.09, couleur, 0.85], [0.6, 0.3, melange(couleur, LUMIERE, 0.45), 0.55]] as const) {
+/** De la fumée, de la poussière ou une vapeur d'un seul tenant, dont il reste la part `vie` : ses bouffées ne font qu'une masse, cernée d'encre, son ombre au bord, sa
+ *  `couleur`, puis le jour qui la prend d'en haut ; un autre trait la `cerne` au besoin. Elle ne pâlit pas : ses bouffées rétrécissent l'une après l'autre, elle se troue et s'effiloche. */
+export function nuee(ctx: CanvasRenderingContext2D, masse: readonly Bouffee[], couleur: string, vie = 1, cerne = melange(ENCRE, ENCRE, 0, 0.8)) {
+  const bouffees = masse.map((q, i) => ({ ...q, rayon: q.rayon * adoucie(vie * 2 - ((i * 0.618) % 1)) })).filter(({ rayon }) => rayon > 0.4);
+  if (!bouffees.length) return;
+  const grosse = Math.max(...bouffees.map(({ rayon }) => rayon));
+  for (const [part, monte, teinte] of [[1, 0, melange(couleur, ENCRE, 0.3)], [0.9, 0.09, melange(couleur, ENCRE, 0.04)], [0.6, 0.3, melange(couleur, LUMIERE, 0.25)]] as const) {
     ctx.beginPath();
     for (const { x, y, rayon, b } of bouffees) if (rayon * part > 0.2) bord(ctx, x - rayon * monte * 0.5, y - rayon * monte, rayon * part, b.map((l) => 1 + (l - 1) * 0.4), 0, 0.86);
-    if (part === 1) { ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(1.2, 0.16 * Math.max(...bouffees.map(({ rayon }) => rayon))); ctx.strokeStyle = melange(ENCRE, ENCRE, 0, 0.75 * vie * vie); ctx.stroke(); }
-    ctx.fillStyle = melange(teinte, teinte, 0, fond * vie);
+    if (part === 1) { ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(1.2, 0.16 * grosse); ctx.strokeStyle = cerne; ctx.stroke(); }
+    ctx.fillStyle = teinte;
     ctx.fill();
   }
   /** Les plus grosses s'enroulent sur elles-mêmes, d'un trait. */
-  const grosse = Math.max(...bouffees.map(({ rayon }) => rayon));
   bouffees.forEach(({ x, y, rayon }, i) => {
-    if (rayon < 0.72 * grosse || rayon < 3 || i % 2) return;
-    pinceau(ctx, Array.from({ length: 12 }, (_, j): Point => { const s = j / 11, a = 0.5 + i + s * 4.2, l = rayon * (0.66 - 0.46 * s); return [x + Math.cos(a) * l, y + Math.sin(a) * l * 0.82]; }), rayon * 0.13, melange(melange(couleur, ENCRE, 0.6), ENCRE, 0, 0.75 * vie));
+    if (bouffees.length < 4 || rayon < 0.72 * grosse || rayon < 7 || i % 2) return;
+    pinceau(ctx, Array.from({ length: 12 }, (_, j): Point => { const s = j / 11, a = 0.5 + i + s * 4.2, l = rayon * (0.66 - 0.46 * s); return [x + Math.cos(a) * l, y + Math.sin(a) * l * 0.82]; }), rayon * 0.13, melange(couleur, ENCRE, 0.5));
   });
 }
 

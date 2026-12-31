@@ -16,7 +16,7 @@ function dresse(ctx: CanvasRenderingContext2D, x: number, y: number, f: () => vo
 }
 const vacille = (ms: number) => 0.92 + 0.08 * Math.sin(ms / 53) * Math.sin(ms / 31);
 /** Une flamme en (`x`, `y`), haute de `h`, à l'instant `ms`. */
-const feu = (ctx: CanvasRenderingContext2D, x: number, y: number, h: number, ms: number) => dresse(ctx, x, y, () => brasier(ctx, [{ x: 0, y: 0, h: h * vacille(ms), l: h * 0.36, penche: h * 0.12 * Math.sin(ms / 140) }], FEU));
+const feu = (ctx: CanvasRenderingContext2D, x: number, y: number, h: number, ms: number, vent = 0) => dresse(ctx, x, y, () => { ctx.rotate(-vent); brasier(ctx, [{ x: 0, y: 0, h: h * vacille(ms), l: h * 0.36, penche: h * 0.12 * Math.sin(ms / 140) }], FEU); });
 /** La lueur de cette flamme, de rayon `r`. */
 const lueurDe = (ctx: CanvasRenderingContext2D, x: number, y: number, h: number, r: number, ms: number) => dresse(ctx, x, y, () => {
   const lueur = ctx.createRadialGradient(0, -h / 3, 0, 0, -h / 3, r);
@@ -24,19 +24,22 @@ const lueurDe = (ctx: CanvasRenderingContext2D, x: number, y: number, h: number,
   ctx.fillStyle = lueur; ctx.fillRect(-r, -h / 3 - r, 2 * r, 2 * r);
 });
 
-/** Une torche levée, à l'instant `ms` ; `vif`, de 0 à 1 : ce qui en brûle. */
-export const torche = (ms: number, vif = 1): Objet => Object.assign((ctx: CanvasRenderingContext2D) => {
+/** Une torche levée, à l'instant `ms` ; `vif`, de 0 à 1 : ce qui en brûle ; `vent` : de combien l'air couche sa flamme derrière qui avance. */
+export const torche = (ms: number, vif = 1, vent = 0): Objet => Object.assign((ctx: CanvasRenderingContext2D) => {
   plein(ctx, [[-1.1, 8.5], [-1.4, -10], [1.4, -10], [1.1, 8.5]], '#5b3d24');
   plein(ctx, [[-2.2, -9.4], [-2.6, -15.6], [2.6, -15.6], [2.2, -9.4]], '#2c1c12');
-  if (vif > 0) feu(ctx, 0, -14.4, 13 * vif, ms);
+  if (vif > 0) feu(ctx, 0, -14.4, 13 * vif, ms, vent);
 }, vif > 0 ? { lueur: (ctx: CanvasRenderingContext2D) => lueurDe(ctx, 0, -14.4, 13 * vif, 32 * vif, ms) } : {});
 
-/** Une flèche, son encoche dans la main, sa pointe en haut. */
-export const fleche: Objet = (ctx) => {
-  for (const [largeur, couleur] of [[2.3, TRAIT], [1, '#d8c39a']] as const) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -31.4); ctx.strokeStyle = couleur; ctx.lineWidth = largeur; ctx.stroke(); }
-  plein(ctx, [[0, -35.4], [-1.4, -31], [1.4, -31]], '#c3c9d2', 0.8);
+/** Une flèche longue de `long`, son encoche dans la main, sa pointe en haut. */
+export const flecheDe = (long: number): Objet => (ctx) => {
+  for (const [largeur, couleur] of [[2.3, TRAIT], [1, '#d8c39a']] as const) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 4 - long); ctx.strokeStyle = couleur; ctx.lineWidth = largeur; ctx.stroke(); }
+  plein(ctx, [[0, -long], [-1.4, 4.4 - long], [1.4, 4.4 - long]], '#c3c9d2', 0.8);
   for (const cote of [-1, 1]) plein(ctx, [[0, -7.5], [2.4 * cote, -5], [2.4 * cote, 0.6], [0, -1.6]], '#d9d0bd', 0.7);
 };
+/** Celle d'un arc au repos. */
+export const LONGUEUR_DE_FLECHE = 35.4;
+export const fleche = flecheDe(LONGUEUR_DE_FLECHE);
 
 /** La même, à moitié au carquois : on n'en voit que `sortie` unités depuis l'encoche. */
 export const flecheTiree = (sortie: number): Objet => (ctx) => { ctx.beginPath(); ctx.rect(-6, -sortie, 12, sortie + 6); ctx.clip(); fleche(ctx); };
@@ -77,7 +80,7 @@ export const lanterne = (ms: number, vif = 1): Objet => Object.assign((ctx: Canv
 export const bourse: Objet = Object.assign((ctx: CanvasRenderingContext2D) => {
   ctx.translate(0, -2.2); ctx.scale(0.65, 0.65);
   ctx.beginPath(); ctx.moveTo(-1.2, 0.4); ctx.lineTo(0, 4); ctx.lineTo(1.4, 0.4); ctx.strokeStyle = CORDON; ctx.lineWidth = 0.9; ctx.stroke();
-  plein(ctx, [[-1.6, 4.4], [-4.4, 7.4], [-5.4, 11.4], [-3.6, 14.2], [0, 15], [3.6, 14.2], [5.4, 11.4], [4.4, 7.4], [1.6, 4.4], [3, 2.2], [-3, 2.2]], '#7a4b2c');
+  plein(ctx, [[-1.6, 4.4], [-4.4, 7.4], [-5.4, 11.4], [-3.6, 14.2], [0, 15], [3.6, 14.2], [5.4, 11.4], [4.4, 7.4], [1.6, 4.4], [3, 2.2], [-3, 2.2]], '#a56c37');
   ctx.beginPath(); ctx.moveTo(-2, 4.3); ctx.lineTo(2, 4.3); ctx.strokeStyle = CORDON; ctx.lineWidth = 1.3; ctx.stroke();
   ctx.beginPath(); ctx.moveTo(-1.2, 6); ctx.quadraticCurveTo(-3.2, 9, -2.6, 12); ctx.moveTo(1, 6); ctx.quadraticCurveTo(2.4, 9, 1.6, 12.6); ctx.strokeStyle = '#4c2d18'; ctx.lineWidth = 0.7; ctx.stroke();
 }, { pend: true as const });

@@ -2,6 +2,7 @@
 import type { EffectSource } from '../../engine/types';
 import type { EntreeDuJournal, RaisonDuRefus } from '../../engine/journal';
 import { catalogueDu } from '../../engine/catalogueDu';
+import { t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
 import { bus, EVT, type ChargesDuBus, type TestJete } from '../bus';
 import { franchirLesEtapesSansSiege } from '../cascade';
@@ -43,6 +44,12 @@ function gesteDeLaLigne(e: CombatEvent): Evenement[] {
   const entite = entiteDeLaLigne(e);
   const de = e.actorId ?? (e.entree.sorte === 'fait' ? e.entree.fait.cible : undefined);
   return entite && de !== undefined ? [{ type: 'geste', de, entite }] : [];
+}
+
+/** Les Blessures que la ligne de combat `e` rend à la cible de son fait, telles qu'elles flottent au-dessus d'elle. */
+function soinDeLaLigne({ entree }: CombatEvent): Evenement[] {
+  const fait = entree.sorte === 'fait' && entree.fait.genre === 'blessures' && entree.fait.valeur > 0 ? entree.fait : null;
+  return fait ? [{ type: 'emis', evt: EVT.ANIM_FLOAT, payload: { to: fait.cible, text: t('fx.soin', { n: fait.valeur }), kind: 'soin' } }] : [];
 }
 
 /** Une ligne écrite pendant un appel : au journal de la partie (`journal`), ou au journal du combat
@@ -99,7 +106,7 @@ let enAppel: ProprietaireDuJeu | null = null;
 /** Le journal de la partie se capte à ses écrivains (`EVT.LIGNE_AU_JOURNAL`) ; celui du combat, dont chaque
  *  entrée est un objet neuf et qu'un flux prolonge aussi sur la bataille qu'il publie plus tard (`battle.log =
  *  prolonger(…)`), par comparaison à une copie, après chaque écriture, avant chaque événement émis et après chaque
- *  appel : une ligne versée avant un événement le précède. Chaque ligne qui nomme son entité y pousse son geste, à son rang parmi les événements émis. */
+ *  appel : une ligne versée avant un événement le précède. Chaque ligne qui nomme son entité y pousse son geste, et ce qu'elle rend de Blessures, à son rang parmi les événements émis. */
 function capter(a: AppelsDeLaPartie): void {
   const { battle, gameTime } = a.proprietaire.get();
   const combat = battle?.log ?? [];
@@ -110,7 +117,7 @@ function capter(a: AppelsDeLaPartie): void {
 function verserAuCombat({ lignes, tampon }: AppelsDeLaPartie, evenements: readonly CombatEvent[], heure: number): void {
   for (const evenement of evenements) {
     lignes.push({ de: 'combat', evenement, heure });
-    tampon.push(...gesteDeLaLigne(evenement));
+    tampon.push(...gesteDeLaLigne(evenement), ...soinDeLaLigne(evenement));
   }
 }
 

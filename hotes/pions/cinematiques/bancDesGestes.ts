@@ -3,8 +3,8 @@
  * trois quarts vêtement par vêtement (`chasseur.json`). Un geste neuf s'y règle avant d'entrer dans une scène ou un combat. MyEdO/game#7981
  */
 import { figurineDe } from '../../../src/hote/galerieDesPions';
-import { mainAuPoint, mainEnScene, peindreActeur, peindreLaMain, type Place } from '../../kit/animation/acteur';
-import { ASSAUTS, CHUTE, EMOIS, GARDE_DE, RAGE, RECEPTIONS, RELEVE, RUGIT_MS, type NomDAssaut } from '../../kit/animation/assauts';
+import { mainAuPoint, mainEnScene, peindreActeur, peindreLaMain, type Place, surLArme } from '../../kit/animation/acteur';
+import { ASSAUTS, CHUTE, EMOIS, GARDE_DE, RAGE, RECEPTIONS, RELEVE, REVIENT, RUGIT_MS, type NomDAssaut } from '../../kit/animation/assauts';
 import type { Corps } from '../../kit/animation/corps';
 import { RIEN } from '../../kit/animation/enScene';
 import { enMarche, porter } from '../../kit/animation/gestes';
@@ -14,7 +14,7 @@ import { jouer, saisir, type Joue, type Temps } from '../../kit/animation/postur
 import type { Scene } from '../../kit/animation/scene';
 import { apresLeTir, enMainAuTir, tir, type NomDeTir } from '../../kit/animation/tirs';
 import type { Point } from '../../kit/animation/trace';
-import { type Dessin, PROJECTILES as VOLS, VISUELS } from '../../kit/effets';
+import { CORPS, type Dessin, PROJECTILES as VOLS, VISUELS } from '../../kit/effets';
 import { MARQUES } from '../../kit/etats';
 import { adoucie, bosses, etoile, fenetre, hasard } from '../../kit/peinture';
 import { acteurDeTroisQuarts } from '../acteurs';
@@ -61,12 +61,16 @@ const va = (vitesse: number, occupe: (ms: number) => Parameters<typeof porter>[2
 const alEchelle = (jeu: readonly Temps[], e: number): Temps[] => jeu.map(([t, x, ...reste]) => [t, x * e, ...reste]);
 /** Ce que joue `corps` à `ms`, son `jeu` repris sans fin : son souffle ne saute pas d'une reprise à l'autre. */
 const enBoucle = (corps: Corps, ms: number, jeu: readonly Temps[], options: Parameters<typeof jouer>[3]) => { const cycle = jeu[jeu.length - 1][0], de = ms - (ms % cycle); return jouer(corps, ms, depuis(jeu, de), options); };
+/** Ce qui se peint autour de lui à `ms`, `au` donnant l'abscisse d'une place de son jeu. */
+type Alentour = (ctx: Toile, ms: number, place: Place, au: (x: number) => number) => void;
 /** Il joue `jeu` en boucle, à `a` unités du milieu d'un sol large de `large`. */
-const joue = (jeu: readonly Temps[], arme: Arme = 'epee', large = 128, a = -(large - 100) / 5, devant?: (ctx: Toile, ms: number, place: Place) => void): GesteDuBanc => (ctx, ms, l, h) => {
+const joue = (jeu: readonly Temps[], arme: Arme = 'epee', large = 128, a = -(large - 100) / 5, devant?: Alentour, derriere?: Alentour): GesteDuBanc => (ctx, ms, l, h) => {
   const c = chasseur(arme), { e, sol } = plancher(ctx, l, h, large), { x, allure } = enBoucle(c, ms, alEchelle(jeu, e), { echelle: e, ...(arme === 'rien' ? {} : { objet: 'arme' }) });
   const place: Place = { x: l / 2 + x + a * e, y: sol, echelle: e };
+  const au = (la: number) => l / 2 + (la + a) * e;
+  derriere?.(ctx, ms, place, au);
   peindreActeur(ctx, c, place, allure);
-  devant?.(ctx, ms, place);
+  devant?.(ctx, ms, place, au);
 };
 const depuis = (pas: readonly Temps[], de: number): Temps[] => pas.map(([t, ...reste]) => [de + t, ...reste]);
 /** Il porte l'assaut `nom`, entre deux gardes. */
@@ -80,31 +84,49 @@ const enChemin = (cycle: number, lames: number, ou: (corps: Corps, ms: number, d
   peindreActeur(ctx, c, { x: l / 2 + (x - vue - 9) * e, y: sol, echelle: e }, allure);
 };
 /** Sa course, l'épée levée, de `PART` à `ARRIVE` ; ce qu'il crie. */
-const PART = 860, ARRIVE = 1935, CHARGE = 0.2, CRI = { colere: 0.9, ouvre: 0.8 } as const, D_ICI = 26, LA = D_ICI + (ARRIVE - PART) * CHARGE;
+const PART = 980, ARRIVE = 2055, CHARGE = 0.2, CRI = { colere: 0.9, ouvre: 0.8 } as const, D_ICI = 26, LA = D_ICI + (ARRIVE - PART) * CHARGE;
 const court = (corps: Corps, t: number): Allure => { const a: Allure = { ...enMarche(corps, { chemin: (t - PART) * CHARGE, ampleur: 1, vitesse: CHARGE }, false), penche: 0.6, hoche: -0.36, visage: CRI }; return { ...a, mains: porter(corps, a, [null, ['charge', 'arme']]) }; };
 /** Il s'élance, court l'arme haute et frappe dans son élan. */
 const charge = enChemin(3500, 12, (corps, ms, de) => {
   const t = ms - de;
   if (t >= PART && t < ARRIVE) return { x: D_ICI + (t - PART) * CHARGE, allure: court(corps, t) };
-  const avant: readonly Temps[] = [[0, 0, 'garde'], [380, 0, 'garde'], [600, 3, 'garde', 'doux', { penche: 20, bassin: [0.08, 0.16], hoche: -10 }], [PART, D_ICI, 'debout', 'sec', saisir(corps, court(corps, PART))]];
-  const apres: readonly Temps[] = [[ARRIVE, LA, 'debout', 'doux', saisir(corps, court(corps, ARRIVE))], [ARRIVE + 170, LA + 38, 'elan', 'vole', { pres: [-0.06], fond: [0.62, 0.2, -12], bassin: [0.04, 0.12], penche: 12, hoche: -8 }], [ARRIVE + 330, LA + 58, 'fente', 'sec'], [ARRIVE + 460, LA + 60, 'fente'], [ARRIVE + 700, LA + 62, 'suite', 'jete'], [ARRIVE + 1150, 12 * LAME, 'garde'], [3500, 12 * LAME, 'garde']];
-  return jouer(corps, ms, depuis(t < PART ? avant : apres, de), { echelle: 1, objet: 'arme', ...(t > 600 && t < ARRIVE + 460 ? { visage: CRI } : {}) });
+  const avant: readonly Temps[] = [[0, 0, 'garde'], [280, 0, 'garde'], [580, -5, 'garde', 'doux', { penche: -8, bassin: [-0.26, 0.16], hoche: 2, torse: -1, arme: [136, 0.8, 20], fond: [0.44, 0, -8] }], [740, -6, 'garde', 'doux', { penche: 6, bassin: [-0.26, 0.24], hoche: -8, torse: -1, arme: [150, 0.8, 4], fond: [0.46] }], [870, 8, 'debout', 'sec', { fond: [0.52, 0.14, -10], pres: [-0.84, 0, 56], bassin: [0.12, 0.1], penche: 26, hoche: -14, torse: -0.6, arme: [80, 0.94, 2], libre: [150, 0.7] }], [PART, D_ICI, 'debout', 'vole', saisir(corps, court(corps, PART))]];
+  const apres: readonly Temps[] = [[ARRIVE, LA, 'debout', 'doux', saisir(corps, court(corps, ARRIVE))], [ARRIVE + 170, LA + 38, 'elan', 'vole', { pres: [-0.06], fond: [0.62, 0.2, -12], bassin: [0.04, 0.12], penche: 12, hoche: -8 }], [ARRIVE + 330, LA + 58, 'fente', 'sec', { pres: [-0.54, 0, 42] }], [ARRIVE + 460, LA + 60, 'fente', 'doux', { pres: [-0.586, 0, 44] }], [ARRIVE + 700, LA + 62, 'suite', 'jete'], [ARRIVE + 1150, 12 * LAME, 'garde'], [3500, 12 * LAME, 'garde']];
+  return jouer(corps, ms, depuis(t < PART ? avant : apres, de), { echelle: 1, objet: 'arme', ...(t > 700 && t < ARRIVE + 460 ? { visage: CRI } : {}) });
 }, 156);
 /** Il plonge, roule sur lui-même et se relève en garde. */
-const ROULADE: readonly Temps[] = [[0, 0, 'garde'], [600, 0, 'garde'], [800, 8, 'baisse', 'doux', { penche: 48, bassin: [0.06, 0.4], arme: [150, 0.8, 44] }], [900, 22, 'boule', 'doux', { tour: 0.13, bassin: [-0.1, 0.54], libre: [96, 0.86] }], [1020, 45, 'boule', 'doux', { tour: 0.45 }], [1165, 72, 'boule', 'doux', { tour: 0.75, fond: [0.1], pres: [0.02], arme: [150, 0.62, 120] }], [1270, 85, 'baisse', 'doux', { tour: 1, fond: [0.16], pres: [-0.2, 0, 20], penche: 48, bassin: [0, 0.42], arme: [150, 0.8, 44] }], [1420, 97, 'baisse', 'doux', { penche: 40, bassin: [0, 0.4], arme: [150, 0.8, 44] }], [1640, 112, 'garde', 'doux', { fond: [0.26], pres: [-0.24, 0, 10], bassin: [0, 0.22], penche: 24, arme: [140, 0.76, 40] }], [1900, 5 * LAME, 'garde'], [2600, 5 * LAME, 'garde']];
-const roule = enChemin(2600, 5, (corps, ms, de) => jouer(corps, ms, depuis(ROULADE, de), { echelle: 1, objet: 'arme' }), 140);
+const ROULADE: readonly Temps[] = [[0, 0, 'garde'], [280, 0, 'garde'], [590, 0, 'baisse', 'doux', { fond: [0.44], pres: [-0.5, 0, 6], penche: 34, hoche: -10, bassin: [-0.14, 0.32], arme: [160, 0.7, 128], libre: [112, 0.7] }], [860, 4, 'baisse', 'tombe', { fond: [0.34], pres: [-0.5, 0, 46], penche: 98, hoche: 24, bassin: [0.3, 0.26], arme: [132, 0.62, 96], libre: [76, 0.86] }], [930, 4, 'baisse', 'vole', { fond: [0.34, 0, 26], pres: [-0.3, 0.05, 70], penche: 128, hoche: 52, bassin: [0.52, 0.1], arme: [112, 0.5, 134], libre: [48, 0.66] }], [1020, 52, 'boule', 'vole', { tour: 0.11, bassin: [-0.1, 0.4], arme: [104, 0.42, 172] }], [1085, 63, 'boule', 'vole', { tour: 0.27, arme: [104, 0.42, 172] }], [1150, 75, 'boule', 'vole', { tour: 0.47, arme: [104, 0.42, 172] }], [1230, 90, 'boule', 'vole', { tour: 0.75, fond: [0.12], pres: [0.02], arme: [136, 0.6, 94] }], [1295, 99, 'baisse', 'vole', { tour: 0.93, fond: [0.24], pres: [0.04], penche: 78, hoche: 40, bassin: [-0.1, 0.46], arme: [146, 0.7, 34] }], [1375, 107.4, 'baisse', 'vole', { tour: 1, fond: [0.34], pres: [0.04, 0, 6], penche: 58, hoche: 8, bassin: [0, 0.38], arme: [150, 0.76, 40] }], [1450, 111.6, 'baisse', 'jete', { fond: [0.24], pres: [-0.06, 0, 14], penche: 46, bassin: [0.02, 0.3], arme: [150, 0.8, 44] }], [1830, 5 * LAME, 'garde', 'doux'], [2300, 5 * LAME, 'garde']];
+const roule = enChemin(2300, 5, (corps, ms, de) => jouer(corps, ms, depuis(ROULADE, de), { echelle: 1, objet: 'arme' }), 140);
 /** Un coup reçu à 900 ms, entre deux gardes, jusqu'à `fin`. */
 const recoit = (pas: readonly Temps[], fin = 2200): Temps[] => [[0, 0, 'garde'], ...depuis(pas, 900), [fin, 0, 'garde']];
 /** Un coup paré : ça étincelle où les fers se touchent. */
 const pare = joue(recoit(RECEPTIONS.pare), 'epee', 128, -5.6, (ctx, ms, { x, y, echelle: e }) => {
-  const t = ms % 2200 - 900, eclat = VISUELS.etincelles(x - e, y - 40 * e, { couleur: '#d8d8e0', echelle: 0.7 * e, graine: 4, sens: 1 });
+  const t = ms % 2200 - 900, eclat = VISUELS.etincelles(x + 20 * e, y - 42 * e, { couleur: '#d8d8e0', echelle: 0.7 * e, graine: 4, sens: 1 });
   if (t >= 0 && t < eclat.dureeMs) eclat.peindre(ctx, t);
 });
+/** Ce que dure sa projection, relevé et revenu à sa place. */
+const PROJETE_MS = 6670;
+/** De combien la poussière d'un corps qui tombe retombe plus vite que celle d'un choc. */
+const SE_DISSIPE = 1.9;
+/** La poussière qu'il lève à chaque reprise de `cycle` : quand, où et à quelle taille, d'un pied qui dérape ou quitte le sol, puis de son dos qui le touche et rebondit. */
+const poudroie = (cycle: number, ...nuages: readonly (readonly [de: number, x: number, taille: number])[]): Alentour => (ctx, ms, { y, echelle: e }, au) => {
+  for (const [de, x, taille] of nuages) {
+    const t = (ms % cycle - de) * SE_DISSIPE, nuage = VISUELS.poussiere(au(x), y, { couleur: '#b9a88a', echelle: taille * e, graine: de, sens: 1 });
+    if (t >= 0 && t < nuage.dureeMs) nuage.peindre(ctx, t);
+  }
+};
+/** Le coup qui l'enlève éclate sur son ventre. */
+const enleve: Alentour = (ctx, ms, { y, echelle: e }, au) => {
+  const t = (ms % PROJETE_MS - 900) * 1.9, choc = VISUELS.choc(au(6), y - 14 * e, { couleur: '#fff', echelle: 0.62 * e, graine: 2, sens: -1 });
+  if (t >= 0 && t < choc.dureeMs) choc.peindre(ctx, t);
+};
 /** Ce qui part de son arme, et à quelle distance de sa main, en unités. */
 const PROJECTILES: Partial<Record<NomDeTir, { objet: Objet; devant: number }>> = { arc: { objet: fleche, devant: 0 }, arbalete: { objet: carreau, devant: 13 } };
 /** De combien la corde d'un arc au repos se tient de son poing. */
 const BANDEE = 7;
 const BRANCHES = bosses(hasard(4), 7, 0.4);
+/** De combien le canon d'un pistolet passe au-dessus du poing. */
+const AU_DESSUS_DU_POING = 4.6;
 /** Il tire de son `arme`, ou jette un sort. */
 const tire = (nom: NomDeTir, arme: Arme): GesteDuBanc => (ctx, ms, l, h) => {
   const c = chasseur(arme), { e, sol } = plancher(ctx, l, h, 128), depart = 1100, fin = depart + apresLeTir(nom) + 300, t = ms % fin;
@@ -112,8 +134,8 @@ const tire = (nom: NomDeTir, arme: Arme): GesteDuBanc => (ctx, ms, l, h) => {
   const { x, allure } = a(ms), place = { x: l / 2 + x - 6 * e, y: sol, echelle: e }, vole = t - depart, projectile = PROJECTILES[nom];
   peindreActeur(ctx, c, place, allure);
   if (nom === 'poing' && vole >= 0) {
-    const [X, Y] = mainEnScene(c, place, a(ms - vole).allure, 1);
-    VISUELS['eclair-de-bouche'](X + 20 * e, Y + 21.4 * e, { couleur: '#ffb050', echelle: e, graine: 3, sens: 1 }).peindre(ctx, vole);
+    const auCoup = a(ms - vole), [X, Y] = surLArme(c, { ...place, x: place.x - x + auCoup.x }, auCoup.allure, c.arme!.auDessus);
+    VISUELS['eclair-de-bouche'](X, Y + (CORPS - AU_DESSUS_DU_POING) * e, { couleur: '#ffb050', echelle: e, graine: 3, sens: 1 }).peindre(ctx, vole);
   }
   if (nom === 'sort') {
     const [X, Y] = mainEnScene(c, place, vole < 0 ? allure : a(ms - vole).allure, 0), forme = fenetre(vole, -620, -60), lumiere = { couleur: '#9b7bff', echelle: e, graine: 5 };
@@ -135,7 +157,7 @@ const sousLePoing: Objet = (ctx) => { ctx.translate(SOUS_LE_POING, 0); bourse(ct
 const surLaPaume: Objet = (ctx) => { ctx.translate(...SUR_LA_PAUME); bourse(ctx); };
 /** De combien chacun se tient du milieu de l'échange. */
 const ECART = 21;
-const RECOIT: readonly Temps[] = [[600, 0, 'debout', 'doux', LIBRE], [1250, 0, 'debout', 'doux', TENDUE], [2300, 0, 'debout', 'doux', TENDUE], [2950, 0, 'debout', 'doux', PRES], [3150, 0, 'debout', 'doux', { ...PRES, libre: [134, 0.77] }], [3350, 0, 'debout', 'doux', PRES], [3900, 0, 'debout', 'doux', PRES], [4550, 0, 'debout', 'doux', TENDUE], [5500, 0, 'debout', 'doux', TENDUE], [6200, 0, 'debout', 'doux', LIBRE]];
+const RECOIT: readonly Temps[] = [[600, 0, 'debout', 'doux', LIBRE], [1250, 0, 'debout', 'doux', TENDUE], [1980, 0, 'debout', 'doux', TENDUE], [2110, 0, 'debout', 'jete', { ...TENDUE, libre: [153, 1], hoche: 17 }], [2400, 0, 'debout', 'doux', TENDUE], [2950, 0, 'debout', 'doux', PRES], [3150, 0, 'debout', 'doux', { ...PRES, libre: [134, 0.77] }], [3350, 0, 'debout', 'doux', PRES], [3900, 0, 'debout', 'doux', PRES], [4550, 0, 'debout', 'doux', TENDUE], [4930, 0, 'debout', 'doux', TENDUE], [5060, 0, 'debout', 'jete', { ...TENDUE, libre: [135, 0.96] }], [5380, 0, 'debout', 'doux', { ...TENDUE, libre: [139, 0.88], hoche: 2, penche: 4 }], [5700, 0, 'debout', 'doux', { ...LIBRE, libre: [152, 0.84], hoche: 2 }], [6200, 0, 'debout', 'doux', LIBRE]];
 const TEND = { ...PEND, penche: 9, hoche: 2, torse: 0.6 } as const;
 const DONNE: readonly Temps[] = [[600, 0, 'debout', 'doux', PEND], [1500, 0, 'debout', 'doux', TEND], [2150, 0, 'debout', 'doux', TEND], [2900, 0, 'debout', 'doux', PEND], [4050, 0, 'debout', 'doux', PEND], [4800, 0, 'debout', 'doux', TEND], [5250, 0, 'debout', 'doux', TEND], [6000, 0, 'debout', 'doux', PEND]];
 /** L'un pose sa bourse dans la paume de l'autre, qui la soupèse et la rend : la main de qui donne vient à celle de qui reçoit. */
@@ -145,24 +167,31 @@ const donne: GesteDuBanc = (ctx, ms, l, h) => {
   const retour = passe(1980, 2700), tend = passe(700, 1500) - retour + passe(4150, 4800) - passe(5250, 6000), descend = passe(1450, 1850) - passe(5000, 5350), quitte = passe(1950, 2250) - passe(4500, 4850);
   const [px, py] = mainEnScene(c, la, b, 0), penche = b.penche ?? 0, [dx, dy] = SUR_LA_PAUME, repos: Point = [a1.ou[0], a1.ou[1] + 3 * (retour - passe(4150, 4800))];
   const { ou: vers } = mainAuPoint(c, ici, a, [px - (SOUS_LE_POING + dx * Math.cos(penche) - dy * Math.sin(penche)) * e, py + (dx * Math.sin(penche) + dy * Math.cos(penche) - 5 * (1 - descend) - 2.5 * quitte) * e]), ou: Point = [repos[0] + (vers[0] - repos[0]) * tend, repos[1] + (vers[1] - repos[1]) * tend - (posee ? 14 * tend * (1 - tend) : 0)];
-  const paume: Main = t < 850 || t > 5900 ? b0 : { ...b0, doigts: 'offerts', angle: 0, ...(posee ? { tient: surLaPaume } : {}) }, prise: Main = !posee || quitte < 0.25 ? { ou, tient: posee ? RIEN : sousLePoing, angle: -(a.penche ?? 0) } : tend > 0.45 ? { ou, doigts: quitte < 0.6 ? 'saisis' : 'ouverts' } : { ou };
+  const paume: Main = t < 850 || t > 5900 ? b0 : { ...b0, doigts: t > 5200 ? 'laches' : 'offerts', angle: 0, ...(posee ? { tient: surLaPaume } : {}) }, prise: Main = !posee || quitte < 0.25 ? { ou, tient: posee ? RIEN : sousLePoing, angle: -(a.penche ?? 0) } : tend > 0.45 ? { ou, doigts: quitte < 0.6 ? 'saisis' : 'ouverts' } : { ou };
   peindreActeur(ctx, c, la, { ...b, mains: [paume, b1] });
   peindreActeur(ctx, c, ici, { ...a, mains: [a0, prise] });
 };
 
 /** Le pas en avant, les genoux souples, d'où l'on s'agenouille et d'où l'on se relève. */
 const UN_PAS = { fond: [0.42], pres: [-0.6, 0, 34], bassin: [0, 0.2], penche: 12, hoche: 2, arme: [150, 0.92], libre: [150, 0.9] } as const;
-const AU_SOL = { fond: [0.32], arme: [124, 1.02], libre: [128, 0.8], penche: 57, hoche: -8, bassin: [0.06, 0.47] } as const;
+/** Son pas s'arrête devant la bourse. */
+const DEVANT_ELLE = { fond: [0.31] } as const;
+const AU_SOL = { ...DEVANT_ELLE, barre: 1, arme: [92, 1.16], libre: [128, 0.8], penche: 66, hoche: -12, bassin: [0.38, 0.47] } as const;
 /** De combien ce pas l'avance. */
 const AVANCE = 25;
 /** Où est la bourse par terre, depuis les pieds de qui la ramasse. */
-const LA_BOURSE = [AVANCE + 13.5, -7.8] as const;
-const RAMASSE: readonly Temps[] = [[0, 0, 'debout', 'doux', LIBRE], [500, 0, 'debout', 'doux', LIBRE], [860, AVANCE, 'debout', 'doux', UN_PAS], [1400, AVANCE, 'genou', 'doux', { arme: [150, 0.9] }], [1900, AVANCE, 'genou', 'doux', AU_SOL], [2100, AVANCE, 'genou', 'doux', AU_SOL], [2600, AVANCE, 'genou', 'doux', { arme: [112, 0.7], hoche: 14 }], [3100, AVANCE, 'debout', 'doux', { ...UN_PAS, arme: [140, 0.8] }], [3700, 0, 'debout', 'doux', PEND], [4300, 0, 'debout', 'doux', PEND], [4760, AVANCE, 'debout', 'doux', { ...UN_PAS, arme: [140, 0.8] }], [5300, AVANCE, 'genou', 'doux', { arme: [128, 0.84] }], [5800, AVANCE, 'genou', 'doux', AU_SOL], [6000, AVANCE, 'genou', 'doux', AU_SOL], [6500, AVANCE, 'genou', 'doux', { arme: [140, 0.86] }], [6900, AVANCE, 'debout', 'doux', UN_PAS], [7500, 0, 'debout', 'doux', LIBRE], [7700, 0, 'debout', 'doux', LIBRE]];
+const LA_BOURSE = [AVANCE + 26, -7.6] as const;
+const RAMASSE: readonly Temps[] = [
+  [0, 0, 'debout', 'doux', LIBRE], [300, 0, 'debout', 'doux', LIBRE], [560, 0, 'debout', 'doux', { ...LIBRE, hoche: 20, penche: 5 }], [1160, AVANCE, 'debout', 'doux', { ...UN_PAS, ...DEVANT_ELLE, hoche: 16 }],
+  [1560, AVANCE, 'genou', 'doux', { ...DEVANT_ELLE, arme: [122, 0.96], penche: 36, hoche: 6, bassin: [0.1, 0.44] }], [1960, AVANCE, 'genou', 'doux', AU_SOL], [2180, AVANCE, 'genou', 'doux', AU_SOL], [2370, AVANCE, 'genou', 'doux', { ...AU_SOL, penche: 58, bassin: [0.22, 0.45] }],
+  [2880, AVANCE, 'genou', 'doux', { ...DEVANT_ELLE, arme: [116, 0.7], hoche: 22, penche: 12 }], [3120, AVANCE, 'genou', 'doux', { ...DEVANT_ELLE, arme: [122, 0.72], hoche: 12, penche: 24, bassin: [0.12, 0.42] }], [3480, AVANCE, 'debout', 'doux', { ...UN_PAS, ...DEVANT_ELLE, penche: 18, arme: [140, 0.8] }], [3820, 12, 'debout', 'doux', { fond: [0.62], pres: [-0.287, 0, 10], bassin: [0.1, 0.1], penche: 6, arme: [146, 0.86], libre: [160, 0.92] }], [4180, 0, 'debout', 'doux', PEND], [4400, 0, 'debout', 'doux', PEND],
+  [5000, AVANCE, 'debout', 'doux', { ...UN_PAS, ...DEVANT_ELLE, arme: [140, 0.8] }], [5480, AVANCE, 'genou', 'doux', { ...DEVANT_ELLE, arme: [128, 0.84] }], [5960, AVANCE, 'genou', 'doux', AU_SOL], [6180, AVANCE, 'genou', 'doux', AU_SOL], [6660, AVANCE, 'genou', 'doux', { ...DEVANT_ELLE, arme: [140, 0.86] }], [7060, AVANCE, 'debout', 'doux', { ...UN_PAS, ...DEVANT_ELLE }], [7700, 0, 'debout', 'doux', LIBRE], [7900, 0, 'debout', 'doux', LIBRE],
+];
 /** Il met un genou à terre, prend une bourse, se relève avec, puis la repose. */
 const ramasse: GesteDuBanc = (ctx, ms, l, h) => {
-  const c = chasseur('rien'), { e, sol } = plancher(ctx, l, h, 100), t = ms % 7700, ici = l / 2 - 16 * e, tenue = t >= 2000 && t < 5900, ouverte = (t > 1600 && t < 2000) || (t >= 5900 && t < 6300);
+  const c = chasseur('rien'), { e, sol } = plancher(ctx, l, h, 100), t = ms % 7900, ici = l / 2 - 16 * e, tenue = t >= 2080 && t < 6060, ouverte = (t > 1660 && t < 2080) || (t >= 6060 && t < 6460);
   const { x: dx, allure } = enBoucle(c, ms, alEchelle(RAMASSE, e), { echelle: e }), x = ici + dx, [m0, m1] = allure.mains!;
-  const place: Place = { x, y: sol, echelle: e }, lui: Allure = { ...allure, mains: [m0, tenue ? { ...m1, tient: bourse, angle: -(allure.penche ?? 0) } : ouverte ? { ou: m1.ou, doigts: t > 1920 && t < 5980 ? 'saisis' : 'ouverts' } : m1] };
+  const place: Place = { x, y: sol, echelle: e }, lui: Allure = { ...allure, mains: [m0, tenue ? { ...m1, tient: bourse, angle: -(allure.penche ?? 0) } : ouverte ? { ou: m1.ou, doigts: t > 1990 && t < 6140 ? 'saisis' : 'ouverts' } : m1] };
   peindreActeur(ctx, c, place, lui);
   if (tenue) return;
   ctx.save(); ctx.translate(ici + LA_BOURSE[0] * e, sol + LA_BOURSE[1] * e); ctx.scale(e, e); bourse(ctx); ctx.restore();
@@ -176,52 +205,62 @@ const aDeuxMains: GesteDuBanc = (ctx, ms, l, h) => {
 };
 /** Il rugit, le visage tendu. */
 const crie: GesteDuBanc = (ctx, ms, l, h) => {
-  const c = chasseur('epee'), { e, sol } = plancher(ctx, l, h, 128), t = ms % 2900 - 700, bouche = adoucie(fenetre(t, RUGIT_MS[0], RUGIT_MS[0] + 90)) - adoucie(fenetre(t, RUGIT_MS[1], RUGIT_MS[1] + 160));
-  peindreActeur(ctx, c, { x: l / 2 - 6 * e, y: sol, echelle: e }, enBoucle(c, ms, [[0, 0, 'garde'], ...depuis(RAGE, 700), [2900, 0, 'garde']], { echelle: e, objet: 'arme', visage: { colere: bouche, ouvre: bouche } }).allure);
+  const c = chasseur('epee'), { e, sol } = plancher(ctx, l, h, 128), t = ms % 3200 - 700, bouche = adoucie(fenetre(t, RUGIT_MS[0], RUGIT_MS[0] + 90)) - adoucie(fenetre(t, RUGIT_MS[1], RUGIT_MS[1] + 160));
+  peindreActeur(ctx, c, { x: l / 2 - 6 * e, y: sol, echelle: e }, enBoucle(c, ms, [[0, 0, 'garde'], ...depuis(RAGE, 700), [3200, 0, 'garde']], { echelle: e, objet: 'arme', visage: { colere: bouche, ouvre: 1.7 * bouche } }).allure);
 };
 /** Ce qui l'émeut le prend, puis il s'en remet : son effet, sa marque et sa garde. */
 const COULEURS = { effroi: '#8a70c0', deroute: '#c060c0' } as const;
 const eprouve = (emoi: keyof typeof EMOIS): GesteDuBanc => (ctx, ms, l, h) => {
-  const c = chasseur('epee'), { e, sol } = plancher(ctx, l, h, 222), t = ms % 4200 - 500, encre = { couleur: COULEURS[emoi], echelle: e, graine: 6, sens: 1 }, x = l / 2, pas = EMOIS[emoi], fin = 500 + pas[pas.length - 1][0];
-  const { x: dx, allure } = enBoucle(c, ms, [[0, 0, 'garde'], ...depuis(pas, 500), [Math.max(fin + 1, 3500), 0, GARDE_DE[emoi]], [4200, 0, 'garde']], { echelle: e, objet: 'arme' }), effet: Dessin = VISUELS[emoi](x, sol, { ...encre, echelle: 1.8 * e });
-  const joue = t >= 0 && t < effet.dureeMs;
-  if (joue) effet.derriere?.(ctx, t);
+  const c = chasseur('epee'), { e, sol } = plancher(ctx, l, h, 196), t = ms % 4200 - 500, encre = { couleur: COULEURS[emoi], echelle: (emoi === 'effroi' ? 0.5 : 1) * e, graine: 6, sens: 1 }, x = l / 2, pas = EMOIS[emoi], fin = 500 + pas[pas.length - 1][0];
+  /** Le cri qui l'effraie vient de qui est devant lui, hors de la vue. */
+  const cri = emoi === 'effroi', effet: Dessin = VISUELS[emoi](cri ? l + 14 * e : x, sol, { ...encre, echelle: 1.8 * e, ...(cri ? { sens: -1, vers: [x, sol] } : {}) }), joue = t + (cri ? 480 : 0);
+  const { x: dx, allure } = enBoucle(c, ms, [[0, 0, 'garde'], ...depuis(pas, 500), [Math.max(fin + 1, 3500), 0, GARDE_DE[emoi]], [4200, 0, 'garde']], { echelle: e, objet: 'arme' });
   peindreActeur(ctx, c, { x: x + dx, y: sol, echelle: e }, allure);
-  if (joue) effet.peindre(ctx, t);
-  if (t > 1500 && t < 3100) MARQUES[emoi]([x, sol], [x - (emoi === 'effroi' ? 30 * e : 0), sol - (emoi === 'deroute' ? 60 : 52) * e], encre).peindre(ctx, t);
+  if (joue >= 0 && joue < effet.dureeMs) effet.peindre(ctx, joue);
+  const [vient, part] = cri ? [1000, 2200] : [1500, 3100];
+  if (t < vient || t > part) return;
+  ctx.save(); ctx.globalAlpha = Math.min(fenetre(t, vient, vient + 160), 1 - fenetre(t, part - 200, part));
+  MARQUES[emoi]([x, sol], [cri ? x + dx - 14 * e : x, sol - (cri ? 59 : 60) * e], encre).peindre(ctx, t);
+  ctx.restore();
 };
 /** Debout, il ramène son arme contre lui, puis la dresse vers le ciel. */
 const CAMPE = { fond: [0.3], pres: [-0.34] } as const;
-const LEVE: readonly Temps[] = [[0, 0, 'debout', 'doux', { ...CAMPE, arme: [128, 0.7, 20] }], [600, 0, 'debout', 'doux', { ...CAMPE, arme: [128, 0.7, 20] }], [960, 0, 'debout', 'doux', { ...CAMPE, bassin: [-0.04, 0.16], penche: 14, hoche: 4, torse: -0.4, arme: [150, 0.8, 72], libre: [150, 0.7] }], [1260, 0, 'brandit', 'jete'], [1700, 0, 'brandit', 'doux', { arme: [-22, 1.2, 6], hoche: 5 }], [2300, 0, 'brandit'], [2900, 0, 'debout', 'doux', { ...CAMPE, arme: [128, 0.7, 20] }], [3300, 0, 'debout', 'doux', { ...CAMPE, arme: [128, 0.7, 20] }]];
+const LEVE: readonly Temps[] = [[0, 0, 'debout', 'doux', { ...CAMPE, arme: [128, 0.7, 20] }], [600, 0, 'debout', 'doux', { ...CAMPE, arme: [128, 0.7, 20] }], [960, 0, 'debout', 'doux', { ...CAMPE, bassin: [-0.04, 0.16], penche: 14, hoche: 4, torse: -0.4, arme: [150, 0.8, 72], libre: [150, 0.7] }], [1230, 0, 'brandit', 'jete', { arme: [-16, 1.32, -8], bassin: [0.08, -0.06], pres: [-0.3, 0, 24], penche: -14 }], [1460, 0, 'brandit', 'doux', { arme: [-6, 1.2, 5], bassin: [0.03, 0.06] }], [1760, 0, 'brandit', 'doux', { arme: [-10, 1.25, 1] }], [2300, 0, 'brandit', 'doux', { arme: [-9, 1.24, 3] }], [2900, 0, 'debout', 'doux', { ...CAMPE, arme: [128, 0.7, 20] }], [3300, 0, 'debout', 'doux', { ...CAMPE, arme: [128, 0.7, 20] }]];
 /** L'arme baissée le long de lui. */
-const BAISSEE = { arme: [150, 0.92, 128], libre: [176, 0.95] } as const;
+const BAISSEE = { fond: [0.2], pres: [-0.2], arme: [150, 0.92, 128], libre: [176, 0.95] } as const;
 /** Il baisse son arme, fait demi-tour et se remet en garde. */
 const seRetourne: GesteDuBanc = (ctx, ms, l, h) => {
   const c = chasseur('epee'), { e, sol } = plancher(ctx, l, h, 128), t = ms % 5200, tourne = t < 2600, de = ms - (t % 2600);
-  peindreActeur(ctx, c, { x: l / 2, y: sol, echelle: e }, jouer(c, ms, depuis([[0, 0, 'garde'], [500, 0, 'garde'], [1000, 0, 'debout', 'doux', BAISSEE], [1400, 0, 'debout', 'doux', BAISSEE], [1950, 0, 'garde'], [2600, 0, 'garde']], de), { echelle: e, objet: 'arme', versLaGauche: !tourne, demiTour: de + 1200 }).allure);
+  peindreActeur(ctx, c, { x: l / 2, y: sol, echelle: e }, jouer(c, ms, depuis([[0, 0, 'garde'], [500, 0, 'garde'], [1000, 0, 'debout', 'doux', BAISSEE], [1330, 0, 'debout', 'doux', BAISSEE], [1720, 0, 'garde', 'doux', { bassin: [-0.02, 0.13], arme: [106, 0.9, 32] }], [1920, 0, 'garde'], [2600, 0, 'garde']], de), { echelle: e, objet: 'arme', versLaGauche: !tourne, demiTour: de + 1200 }).allure);
 };
 
 /** Les mains posées sur le genou levé. */
 const SUR_LE_GENOU = { arme: [126, 0.88], libre: [128, 0.8] } as const;
+const A_GENOUX: readonly Temps[] = [[0, 0, 'debout'], [400, 0, 'debout'], [1040, AVANCE, 'debout', 'doux', UN_PAS], [1460, AVANCE, 'genou', 'tombe', { ...SUR_LE_GENOU, bassin: [0.02, 0.5], penche: 17, hoche: 16 }], [1700, AVANCE, 'genou', 'doux', { ...SUR_LE_GENOU, hoche: 36 }], [2420, AVANCE, 'genou', 'doux', { ...SUR_LE_GENOU, hoche: 36 }], [2780, AVANCE, 'genou', 'doux', SUR_LE_GENOU], [3080, AVANCE, 'genou', 'doux', { ...SUR_LE_GENOU, penche: 24, hoche: -4, bassin: [0.12, 0.42] }], [3520, AVANCE, 'debout', 'doux', { ...UN_PAS, penche: 18 }], [4240, 0, 'debout'], [4600, 0, 'debout']];
+/** Il met un genou à terre, baisse la tête et ferme les yeux, puis se relève. */
+const sAgenouille: GesteDuBanc = (ctx, ms, l, h) => {
+  const c = chasseur('rien'), { e, sol } = plancher(ctx, l, h, 100), t = ms % 4600, clos = adoucie(fenetre(t, 1550, 1750)) - adoucie(fenetre(t, 2450, 2650)), { x, allure } = enBoucle(c, ms, alEchelle(A_GENOUX, e), { echelle: e, visage: { clos } });
+  peindreActeur(ctx, c, { x: l / 2 + x - 12 * e, y: sol, echelle: e }, allure);
+};
 
 /** Les gestes du banc, par famille. */
 export const GESTES_DU_BANC: Readonly<Record<string, Readonly<Record<string, GesteDuBanc>>>> = {
   Bouger: {
     Marcher: va(PAS), Courir: va(COURSE),
-    "S'agenouiller": joue([[0, 0, 'debout'], [500, 0, 'debout'], [960, AVANCE, 'debout', 'doux', UN_PAS], [1500, AVANCE, 'genou', 'doux', SUR_LE_GENOU], [3000, AVANCE, 'genou', 'doux', SUR_LE_GENOU], [3560, AVANCE, 'debout', 'doux', UN_PAS], [4160, 0, 'debout'], [4600, 0, 'debout']], 'rien', 100, -12),
+    "S'agenouiller": sAgenouille,
   },
   Frapper: {
     "Coup d'épée": joue([[0, 0, 'garde'], [700, 0, 'garde'], [1050, 0, 'elan', 'doux'], [1230, 0, 'fente', 'sec'], [1400, 0, 'suite', 'jete'], [1650, 0, 'suite'], [2150, 0, 'garde'], [2700, 0, 'garde']]),
-    'Grand coup': joue(porte('grandCoup'), 'epee', 150, -8), 'Coup remontant': joue(porte('remontant')), 'Marteau à deux mains': aDeuxMains, Bondir: joue(porte('bond'), 'epee', 140), Charger: charge,
-    'Coup de pied': joue(porte('pied')), "Coup d'épaule": joue(porte('epaule')),
+    'Grand coup': joue(porte('grandCoup'), 'epee', 150, -8), 'Coup remontant': joue(porte('remontant'), 'epee', 190), 'Coup de pointe': joue(porte('estoc'), 'epee', 162), 'Marteau à deux mains': aDeuxMains, Bondir: joue(porte('bond'), 'epee', 184), Charger: charge,
+    'Coup de pied': joue(porte('pied')), "Coup d'épaule": joue(porte('epaule'), 'epee', 172),
   },
   'Se défendre': {
-    Parer: pare, Esquiver: joue(recoit(RECEPTIONS.manque)), Rouler: roule, Encaisser: joue(recoit(RECEPTIONS.touche)), 'Être projeté': joue(recoit(RECEPTIONS.critique, 3600), 'epee', 140, 12),
-    'Tomber, se relever': joue([[0, 0, 'garde'], ...depuis(CHUTE, 500), [1240, -14, 'surLeDos', 'tombe'], [2000, -13, 'surLeDos'], ...depuis(RELEVE, 2100), [4200, 0, 'garde']], 'epee', 150, 14),
+    Parer: pare, Esquiver: joue(recoit(RECEPTIONS.manque)), Rouler: roule, Encaisser: joue(recoit(RECEPTIONS.touche)), 'Être projeté': joue(recoit([...RECEPTIONS.critique, ...depuis(REVIENT, 3640)], PROJETE_MS), 'epee', 240, 62, enleve, poudroie(PROJETE_MS, [1005, 2, 0.5], [1415, -84, 0.85], [1565, -110, 0.85])),
+    'Tomber, se relever': joue([[0, 0, 'garde'], [230, 0, 'garde'], [500, 0, 'garde', 'doux', { bassin: [0.2, 0.13], penche: 18, hoche: -7, pres: [-0.5, 0, 14], arme: [98, 0.84, 62], libre: [138, 0.8] }], ...depuis(CHUTE.slice(1), 500), [1700, -26, 'surLeDos'], ...depuis(RELEVE, 1760), [4740, 0, 'garde']], 'epee', 138, 16, undefined, poudroie(4740, [545, 21, 0.45], [915, -10, 0.85], [1060, -36, 0.85])),
   },
   Montrer: { Crier: crie, 'Prendre peur': eprouve('effroi'), 'Perdre courage': eprouve('deroute'), "Lever son arme": joue(LEVE, 'epee', 185, 0), 'Se retourner': seRetourne },
   Tirer: { Arc: tire('arc', 'arc'), Pistolet: tire('poing', 'pistolet'), Arbalète: tire('arbalete', 'arbalete'), 'Lancer un sort': tire('sort', 'epee') },
-  Porter: { 'Donner, reprendre': donne, Ramasser: ramasse, Lanterne: va(PAS, (ms) => [['eclaire', lanterne(ms)], null]), Torche: va(PAS, (ms) => [null, ['torche', torche(ms)]]), "Épée à l'épaule": va(PAS, () => [null, ['epaule', 'arme']], 'epee') },
+  Porter: { 'Donner, reprendre': donne, Ramasser: ramasse, Lanterne: va(PAS, (ms) => [['eclaire', lanterne(ms)], null]), Torche: va(PAS, (ms) => [null, ['torche', torche(ms, 1, 0.22)]]), "Épée à l'épaule": va(PAS, () => [null, ['epaule', 'arme']], 'epee') },
 };
 
 const TOUS = Object.values(GESTES_DU_BANC).flatMap((famille) => Object.entries(famille)), DUREE_MS = 4000;

@@ -7,7 +7,8 @@ import { terrainEnVue } from '../../src/hote/projection';
 import { dansLeContour, espaceDeLaScene } from '../../src/noyau/index';
 import type { ImmersionMontee } from '../immersion/immersion';
 import { TRAINEES } from '../kit/effets';
-import { fermerLeCombat, mettreALEchelle, ouvrirLeCombat, pionsDu } from './ecranDeCombat';
+import { fermerLeCombat, mettreALEchelle, ouvrirLeCombat } from './ecranDeCombat';
+import { pionsDu } from './mesuresDesPions';
 import { piedAuChamp } from './ecranDeCombat.testkit';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
 import { poserLaPageDeLImmersion, suivreLesMontees } from './immersion.testkit';
@@ -174,10 +175,10 @@ describe('un combat en ville se pose sur la ville 3D vue de haut', () => {
     arrive.plateau = arrive.plateau.map((c) => (c.id === dehors.id ? { ...c, pos: [34.84, 24.41, AU_SOL] } : c));
     ouvrir([pasDe(dehors.id), arrive]);
     const unite = Number(pion(dehors.id).dataset.px) / PLACES[dehors.id][0];
-    const auPoint = (i: number) => vi.waitFor(() => expect(Number(pion(dehors.id).dataset.px) / unite).toBeCloseTo(cases[i].x, 6), { timeout: 60_000, interval: 5 });
-    await auPoint(1);
+    const ou = () => expect(Number(pion(dehors.id).dataset.px) / unite), attendre = (vu: () => void) => vi.waitFor(vu, { timeout: 60_000, interval: 5 });
+    await attendre(() => ou().not.toBeCloseTo(cases[0].x, 6));
     mettreALEchelle();
-    await auPoint(2);
+    await attendre(() => ou().toBeCloseTo(cases[2].x, 6));
     await vi.waitFor(() => auChamp(dehors.id).forEach((v) => { expect(v / CHAMP).toBeGreaterThan(0.25); expect(v / CHAMP).toBeLessThan(0.75); }), { timeout: 60_000 });
   }, 120_000);
 

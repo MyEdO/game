@@ -328,4 +328,12 @@ describe('la densité d’une toile à l’écran', () => {
     expect(densiteDeLEcran(2, 1920 * 1080)).toBeCloseTo(Math.sqrt(5.65e6 / (1920 * 1080)), 12);
     expect(densiteDeLEcran(1, 1920 * 1080)).toBe(1);
   });
+
+  it('le poing d’orque s’enfonce jusqu’au sol sans passer dessous, sur qui est debout comme sur qui gît', () => {
+    for (const sol of [300, 276]) {
+      const d = VISUELS['poing-de-la-waaagh'](200, 300, { ...encre, sens: 1, sol }), bas = Array.from({ length: 30 }, (_, i) => { const { ctx, appels } = toileEnregistree(); d.peindre(ctx, i * 10); return appels.find((q) => q.startsWith('translate')); }).filter((q) => q !== undefined).map((q) => Number(q.match(/-?[\d.]+/g)![1]));
+      expect(Math.max(...bas)).toBeLessThan(sol);
+      expect(sol - Math.max(...bas)).toBeLessThan(20);
+    }
+  });
 });

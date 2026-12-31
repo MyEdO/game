@@ -5,6 +5,7 @@
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { bus, EVT } from './bus';
 import { testScene } from '../scenes/test-fixture';
 import { apprendre, catalogueDuDuel, combatDeLElan, herosDeLElan, DUEL_4E, DUEL_5E } from './elanDuDuel.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
@@ -372,6 +373,19 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
       expect(n, 'prémisse : un allié au moins hors du compte').toBeLessThan(3);
       const ordre = [B, A, C];
       expect(ordre.map(encouragements)).toEqual(ordre.map((_, i) => (i < n ? [10] : [])));
+    });
+
+    it('le Test manqué se dit sur qui encourage, le Test réussi non', () => {
+      const { H: [M, A] } = combat([herosDeLElan(), herosDeLElan('A')], 1), rates: (string | undefined)[] = [];
+      const off = bus.on(EVT.ANIM_FLOAT, ({ to, kind }) => { if (kind === 'rate') rates.push(to); });
+      banc.getState().encourager(A.id, 'brise');
+      jeterLeTest(1);
+      expect(rates).toEqual([]);
+      banc.setState({ battle: { ...banc.getState().battle!, acted: false } });
+      banc.getState().encourager(A.id, 'brise');
+      jeterLeTest(100);
+      off();
+      expect(rates).toEqual([M.id]);
     });
 
     it('4e : le bonus vaut au Test de Peur de la fin de Round, pas à un autre Test', () => {

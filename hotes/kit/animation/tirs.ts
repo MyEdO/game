@@ -18,15 +18,19 @@ const FRONDE = ([[-460, 200], [-320, 440], [-200, 700], [-90, 960]] as const).ma
 const EPAULE = [[-800, 0, 'garde'], [-400, 0, 'epaule'], [0, 0, 'epaule'], [80, 0, 'recul', 'jete'], [360, 0, 'epaule'], [800, 0, 'garde']] as const satisfies readonly Pas[];
 /** Où sont la corde d'une arbalète, lâche puis bandée, et le milieu de son carreau, en avant de sa poignée. */
 const CORDE_LACHE = 9.6, CORDE_BANDEE = 4.4, CARREAU = 13;
+/** L'arbalète remontée devant lui, à plat, pour y poser le carreau. */
+const A_HAUTEUR = { arme: [138, 0.66, 74] } as const;
+/** L'arbalète debout, le nez à terre et le pied dans son étrier, lui plié dessus : il la bande en se redressant. */
+const A_L_ETRIER = { etrier: 1, penche: 54, bassin: [0.04, 0.24], hoche: -14, arme: [122, 0.8, 115] } as const;
 const TIRS = {
   /** Une flèche prise au carquois, posée sur la corde, tirée jusqu'à la joue. */
-  arc: [[-800, 0, 'garde'], [-650, 0, 'puise'], [-520, 0, 'degaine'], [-400, 0, 'encoche'], [-200, 0, 'bande'], [0, 0, 'bande'], [70, 0, 'lache', 'jete'], [230, 0, 'lache'], [380, 0, 'lache', 'doux', { arme: [90, 0.98, 9], libre: [-62, 0.66] }], [560, 0, 'lache', 'doux', { arme: [100, 0.92, 9], libre: [-150, 0.9], penche: -4 }], [860, 0, 'garde']],
+  arc: [[-800, 0, 'garde'], [-650, 0, 'puise'], [-520, 0, 'degaine'], [-400, 0, 'encoche'], [-200, 0, 'bande'], [0, 0, 'bande'], [80, 0, 'lache', 'jete'], [260, 0, 'lache', 'doux', { penche: -9 }], [390, 0, 'lache', 'sec', { arme: [90, 0.98, 11], libre: [122, 0.34], penche: -7, torse: -1.2 }], [540, 0, 'lache', 'vole', { arme: [98, 0.95, 11], libre: [138, 0.52], penche: -3, torse: -0.6 }], [760, 0, 'lache', 'vole', { arme: [112, 0.86, 11], libre: [146, 0.64], penche: 1, torse: 0 }], [960, 0, 'garde']],
   /** Un fusil. */
   epaule: EPAULE,
   /** Une arbalète, qu'il bande de nouveau, puis recharge : sa main libre tire la corde, prend un carreau à la ceinture et le glisse sur le fût. */
-  arbalete: [...EPAULE.slice(0, -1), [700, 0, 'recharge', 'doux', { surLeFut: [CORDE_LACHE, 1] }], [760, 0, 'recharge', 'doux', { surLeFut: [CORDE_LACHE, 1] }], [1020, 0, 'recharge', 'doux', { surLeFut: [CORDE_BANDEE, 1], penche: -4, bassin: [-0.12, 0.16], hoche: 20, torse: 0.8 }], [1340, 0, 'recharge'], [1420, 0, 'recharge'], [1760, 0, 'recharge', 'doux', { surLeFut: [24, 1] }], [1940, 0, 'recharge', 'doux', { surLeFut: [CARREAU, 1] }], [2000, 0, 'recharge', 'doux', { surLeFut: [CARREAU, 1] }], [2400, 0, 'garde']],
+  arbalete: [...EPAULE.slice(0, -1), [700, 0, 'recharge', 'doux', { ...A_L_ETRIER, surLeFut: [CORDE_LACHE, 1] }], [800, 0, 'recharge', 'doux', { ...A_L_ETRIER, surLeFut: [CORDE_LACHE, 1] }], [1100, 0, 'recharge', 'doux', { ...A_L_ETRIER, surLeFut: [CORDE_BANDEE, 1], penche: 34, bassin: [-0.04, 0.12], hoche: 6, arme: [136, 1, 136] }], [1440, 0, 'recharge'], [1500, 0, 'recharge'], [1760, 0, 'recharge', 'doux', { ...A_HAUTEUR, surLeFut: [24, 1] }], [1940, 0, 'recharge', 'doux', { ...A_HAUTEUR, surLeFut: [CARREAU, 1] }], [2000, 0, 'recharge', 'doux', { ...A_HAUTEUR, surLeFut: [CARREAU, 1] }], [2400, 0, 'garde']],
   /** Une arme de poing. */
-  poing: [[-800, 0, 'garde'], [-420, 0, 'vise'], [0, 0, 'vise'], [80, 0, 'releve', 'jete'], [300, 0, 'vise'], [760, 0, 'garde']],
+  poing: [[-800, 0, 'garde'], [-420, 0, 'vise'], [0, 0, 'vise'], [55, 0, 'vise'], [110, -1, 'vise', 'jete', { arme: [84, 0.84, 72], bassin: [-0.04, 0.1] }], [220, -1, 'releve', 'jete'], [350, -1, 'releve'], [700, 0, 'vise'], [1040, 0, 'garde']],
   /** Ce qu'il a en main. */
   jet: JET,
   /** Une pierre de fronde : elle tourne au-dessus de sa tête, puis part. */
@@ -41,7 +45,7 @@ export type NomDeTir = keyof typeof TIRS;
 export const AVANT_LE_TIR_MS = 800;
 export const apresLeTir = (nom: NomDeTir): number => TIRS[nom][TIRS[nom].length - 1][0] + 40;
 /** Quand il bande la corde, quand son carreau est pris à la ceinture, puis posé sur l'arme. */
-const BANDE = [760, 1020] as const, CARREAU_PRIS = 1380, CARREAU_POSE = 1970;
+const BANDE = [800, 1100] as const, CARREAU_PRIS = 1480, CARREAU_POSE = 1970;
 
 /** Le jeu de qui se tient à `x`, tourné vers `sens`, et dont le tir `nom` part à `depart`. */
 export function tir(nom: NomDeTir, depart: number, { x, sens, echelle }: { x: number; sens: -1 | 1; echelle: number }): Temps[] {
@@ -49,7 +53,7 @@ export function tir(nom: NomDeTir, depart: number, { x, sens, echelle }: { x: nu
 }
 
 /** De combien on lève ou baisse son tir au plus, en radians. */
-const PENTE_MAX = 0.55;
+const PENTE_MAX = 0.7;
 /** L'`allure` de qui vise à `ms` du départ du tir `nom`, la cible à `pente` au-dessus de l'horizon : ses bras et ce qu'ils tiennent
  *  tournent autour de ses épaules, son buste les suit un peu. */
 export function viser(corps: Corps, allure: Allure, nom: NomDeTir, ms: number, pente: number): Allure {

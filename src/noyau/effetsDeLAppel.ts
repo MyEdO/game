@@ -118,9 +118,9 @@ export type Effet =
    * (`libelle`), teint de `couleur` ; puis la phase `rendu`, l'impact du rendu que la donnée de l'entité nomme
    * (`actions.json › rendu`, `maneuvers.json`, `psychology.json`, `traits.json`, `talents.json`), `null` quand elle n'en
    * nomme aucun. Un même combattant ne montre qu'une vignette par entité et par appel ; un auteur hors de vue n'en montre
-   * aucune.
+   * aucune. `cause` est le combattant en vue dont vient la Psychologie qui prend `de` (`PsychAffliction.sourceId`), `null` sans lui.
    */
-  | { quoi: 'geste'; de: string; entite: EffectSource; couleur: string; rendu: PhaseRendue | null };
+  | { quoi: 'geste'; de: string; entite: EffectSource; couleur: string; rendu: PhaseRendue | null; cause: string | null };
 
 /**
  * La traînée qu'un déplacement laisse le long de son chemin, à l'allure de son action.
@@ -311,15 +311,15 @@ export const TEINTE_DU_GESTE = '#e8dcc0';
 /** Le geste de l'entité `entite` joué par `de` : sa vignette, teinte de son rendu et son impact, ou de `TEINTE_DU_GESTE`
  *  sans rendu ; aucun pour une entité hors des natures à geste (`NATURES_A_GESTE`) ou absente du catalogue. Le rendu d'une
  *  manœuvre est celui de son coup ou de sa zone, joué sur sa cible : sa vignette n'en garde que la teinte, sans impact. */
-function geste(de: string, entite: EffectSource, cat: Catalogue): EffetEmis[] {
+function geste(de: string, entite: EffectSource, cat: Catalogue, cause: string | null): EffetEmis[] {
   const entree = aUnGeste(entite.kind) ? entreeDe(CATEGORY_BY_SOURCE_KIND[entite.kind], entite.id, cat) : undefined;
-  return entree ? [vignette(de, entite, entree.rendu, cat)] : [];
+  return entree ? [vignette(de, entite, entree.rendu, cat, cause)] : [];
 }
 
 /** La vignette de l'entité `entite` au-dessus de `de`, et ce que montre sur lui le rendu `rendu` que nomme sa donnée. */
-function vignette(de: string, entite: EffectSource, rendu: { id: string } | null | undefined, cat: Catalogue): EffetEmis {
+function vignette(de: string, entite: EffectSource, rendu: { id: string } | null | undefined, cat: Catalogue, cause: string | null = null): EffetEmis {
   const r = rendu ? renduParId(rendu.id, cat) : null;
-  return { quoi: 'geste', de, entite: { kind: entite.kind, id: entite.id }, couleur: r?.couleur ?? TEINTE_DU_GESTE, rendu: r && entite.kind !== 'manoeuvre' ? arriveeDe(r, false) : null };
+  return { quoi: 'geste', de, entite: { kind: entite.kind, id: entite.id }, couleur: r?.couleur ?? TEINTE_DU_GESTE, rendu: r && entite.kind !== 'manoeuvre' ? arriveeDe(r, false) : null, cause };
 }
 
 /** Un État qui prend son porteur `sur` : la vignette et le rendu que nomme sa donnée, à défaut son nom qui flotte. */
@@ -501,15 +501,17 @@ export function effetsDeLAppel(etat: Jeu & Partial<CatalogueDeLaPartie>, eveneme
 function effetsEmis(etat: Jeu & Partial<CatalogueDeLaPartie>, evenements: readonly Evenement[]): EffetEmis[] {
   const cat = catalogueDu(etat);
   const gestesVus = new Set<string>();
+  /** La psychologie de cette entité que porte `de`. */
+  const affliction = (de: string, { kind, id }: EffectSource) => (kind === 'psychologie' ? porteurParId(etat, de)?.psychState?.find((p) => p.type === id) : undefined);
   /** Une psychologie qu'un combattant porte déjà, qu'un jet confirme sans qu'elle le prenne de nouveau. */
-  const dejaLa = (de: string, { kind, id }: EffectSource) => kind === 'psychologie' && !evenements.some((e) => e.type === 'marqueGagnee' && e.porteur === de && e.marque.kind === kind && e.marque.id === id) && !!porteurParId(etat, de)?.psychState?.some((p) => p.type === id);
+  const dejaLa = (de: string, entite: EffectSource) => !!affliction(de, entite) && !evenements.some((e) => e.type === 'marqueGagnee' && e.porteur === de && e.marque.kind === entite.kind && e.marque.id === entite.id);
   return evenements.flatMap((e): EffetEmis[] => {
     if (e.type === 'marqueGagnee') return e.marque.kind === 'etat' && !e.perte ? [etatGagne(e.porteur, e.marque, cat)] : [];
     if (e.type === 'geste') {
       const cle = `${e.de}|${e.entite.kind}|${e.entite.id}`;
       if (gestesVus.has(cle) || dejaLa(e.de, e.entite)) return [];
       gestesVus.add(cle);
-      return geste(e.de, e.entite, cat);
+      return geste(e.de, e.entite, cat, affliction(e.de, e.entite)?.sourceId ?? null);
     }
     if (e.type !== 'emis') return [];
     if (e.evt === 'anim_attack') {
@@ -572,7 +574,7 @@ function aLaVueDuGroupe(etat: Jeu, e: EffetEmis): Effet[] {
       return fin.length < 2 ? [] : [{ ...e, cases: fin.map((c, i) => (i === 0 ? { ...c, metres: 0 } : c)) }];
     }
     case 'geste':
-      return enVue(e.de) ? [e] : [];
+      return enVue(e.de) ? [e.cause === null || enVue(e.cause) ? e : { ...e, cause: null }] : [];
     case 'son':
       return [e];
     default: {
