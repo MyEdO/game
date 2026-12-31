@@ -36,6 +36,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     villes: {},
     tresors: {},
     recherchesDuMilieu: {},
+    marchandagesDesLieux: {},
     etatsPosesDesLieux: {},
     jungle: {},
     worldMapOpen: false,

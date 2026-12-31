@@ -33,7 +33,6 @@ import { LIEUX_DU_PROJET } from '../grammaire/route';
 import { idDeLieuSchema } from '../grammaire/lieu';
 import type { IdDeLieu } from '../../../lib/idDeLieu';
 import { tenantDeFactionSchema } from '../grammaire/faction';
-import { participantsHorsDeLeurTest } from '../../../engine/marcheDuFlux';
 import { type EffectOp, type Flow as CoreFlow } from '../../../engine/flowCore';
 import type { ScheduleSpec } from '../../../engine/clock';
 import { dataLabel } from '../dataLabel';
@@ -373,9 +372,7 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
 /** L'arbre `arbreDeFlow` (`grammaire/mecanique/fabrique.ts`) de feuille l'union `Effect`, de Test `testDeSceneSchema`
  *  et de coût de `choix` littéral (le template `$indice` n'a pas de porteur en scène) : sa sortie est
  *  `FlowDeScene`. */
-export const sceneFlowSchema = arbreDeFlow(effectSchema, conditionSchema, coutChiffreSchema, testDeSceneSchema).superRefine((flow, ctx) => {
-  for (const chemin of participantsHorsDeLeurTest(flow)) ctx.addIssue({ code: 'custom', path: [...chemin, 'effet', 'on'], message: PARTICIPANTS_HORS_DU_TEST });
-});
+export const sceneFlowSchema = arbreDeFlow(effectSchema, conditionSchema, coutChiffreSchema, testDeSceneSchema);
 
 /** Pose ou met à jour un OBJECTIF de la pile (`EtatDeJeu.objectives`, #238), porté par la compagnie du porteur du Flow
  *  (`porteurDuFlow`), par la partie pour le groupe : re-poser la même clé (porteur, `id`) met à jour sa prose (`desc`).

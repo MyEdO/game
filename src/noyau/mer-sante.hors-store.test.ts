@@ -1,4 +1,5 @@
 /** La santé à bord : contagion, scorbut, épuisement, mal de mer et eau contaminée. MDG 72 l.20-50, MDG 73 l.3-75, MDG 74 l.3-71, MDG 75 l.3-21 */
+import { shipboardSouls } from './registresDuBord';
 import { enJours, maladieAuxDes } from '../engine/maladie.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
@@ -18,7 +19,6 @@ import { type CascadeStep, WORLD_STEP_OWNER } from './pendings/cascade';
 import { applyEffects } from './effets/effets';
 import { imposerLesD100 } from './battleRng.testkit';
 import { applierDe } from './cascade';
-import { shipboardSouls } from './conseilDeBord';
 import { dailyWaterLitres } from '../engine/navigationAuVent';
 import { feedFromMeal, noterLeRepas } from '../engine/provisions';
 import { duskMinute, minutesUntilNext, MINUTES_PER_DAY } from '../engine/clock';

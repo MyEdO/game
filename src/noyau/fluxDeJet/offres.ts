@@ -2,7 +2,7 @@
 import type { JetARejeter, JeuLu, PendingBase, RollFlowSpec } from './contrat';
 import type { Jeu } from '../etat';
 import type { FermetureDuJet } from '../../engine/raisonsDuRefus';
-import { annulationLevee, pendingOf, slotDe, slotLu } from './slot';
+import { annulationLevee, pendingOf, pidVise, slotDe, slotLu } from './slot';
 import type { Get } from '../flowTypes';
 import type { Combatant, ReverseQuery } from '../../engine/types';
 import { type Cible, type TestResult, cibleBrute } from '../../engine/tests';
@@ -201,11 +201,13 @@ export const fermeturesDuSlot = <P extends PendingBase, Slot extends PendingBase
   if (spec.sansJet?.(p, s)) return { ...partout('nonOffert'), annuler: fermetureDeLAnnulation(spec, s, p), valider: spec.cloture?.(p, s) ?? null };
   const fenetre = !!spec.multi && pid == null;
   const valider = spec.clotures?.valider === 'toujours' || jetPose(spec, p, s) ? spec.cloture?.(p, s) ?? null : 'jetNonLance';
-  const slot = fenetre ? slotDe(spec, p, s) : slotLu(spec, get, p, pid);
-  const sansJet = fenetre || pid == null ? null : spec.multi?.fermetureSansJet?.(p, pid) ?? null;
+  const vise = pidVise(spec, p, pid);
+  const slot = slotLu(spec, get, p, vise);
+  const sansJet = vise == null ? null : spec.multi?.fermetureSansJet?.(p, vise) ?? null;
+  const lancerLaFenetre = !fenetre ? null : spec.multi!.sansRangee ? spec.multi!.sansRangee.fermeture(p, s) : jetPose(spec, p, s) ? 'jetLance' : null;
   if (!slot) {
-    const tiers = sansJet && pid != null ? relanceDuTiers(spec, s, get as Get, p, garanti(slotDe(spec, p, s, pid) ?? undefined, pid, 'rangée sans jet')) : null;
-    return fenetre || sansJet ? { ...partout(sansJet ?? 'sansJet'), ...(tiers ? { imposerLaRelance: typeof tiers === 'string' ? tiers : null } : {}), annuler: fermetureDeLAnnulation(spec, s, p), valider } : partout('sansJet');
+    const tiers = sansJet && vise != null ? relanceDuTiers(spec, s, get as Get, p, garanti(slotDe(spec, p, s, vise) ?? undefined, vise, 'rangée sans jet')) : null;
+    return fenetre || sansJet ? { ...partout(sansJet ?? 'sansJet'), ...(tiers ? { imposerLaRelance: typeof tiers === 'string' ? tiers : null } : {}), ...(fenetre ? { lancer: lancerLaFenetre } : {}), annuler: fermetureDeLAnnulation(spec, s, p), valider } : partout('sansJet');
   }
   const actor = spec.actor(s, slot, p);
   const rolled = spec.rolled(slot, s);
@@ -219,7 +221,7 @@ export const fermeturesDuSlot = <P extends PendingBase, Slot extends PendingBase
   const fige = (f: FermetureDuJet | null): FermetureDuJet | null => (f !== 'nonOffert' && spec.jetFige?.(p) ? 'jetFige' : f);
   const duPorteur = (f: FermetureDuJet | null): FermetureDuJet | null => (duTiers && f !== 'nonOffert' ? 'rangeeTemoin' : fige(f));
   return {
-    lancer: fenetre ? (jetPose(spec, p, s) ? 'jetLance' : null) : fermetureDuLancer(rolled),
+    lancer: fenetre ? lancerLaFenetre : fermetureDuLancer(rolled),
     gagnerUnAvantage: duPorteur(fermetureDeLAchat(spec, s, p, slot, actor)),
     jouerSansMalus: duPorteur(fermetureDuSansMalus(spec, s, get as Get, p, slot, actor)),
     jouerLeModificateur: duPorteur(fermetureDuModificateur(spec, s, p, slot, actor)),

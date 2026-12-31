@@ -1,4 +1,5 @@
 /** La bataille en cours, son tour, ses objectifs et le bord d’un navire. */
+import type { PosteDuBord } from './etat';
 import type { Camp, CampDeLaRencontre } from '../engine/relations';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { TirageDuGenerateur } from '../data/schemas/grammaire/generateur';
@@ -149,6 +150,9 @@ export interface BattleState {
   baseOrder?: string[];
   turn: number;
   round: number;
+  /** Les gens du bord sans fiche gardée qui se battent, chacun à son poste tel qu'il y est entré (`gensDuBord`) ; la fin de la
+   *  rencontre les rend à leur registre (`rendreALEquipage`). MDG 77 l.11-20 */
+  gensDuBord?: Readonly<Record<string, PosteDuBord>>;
   /** Marins ayant déjà contribué à un Test d'équipage CE ROUND, par navire (`shipId → crewId[]`). Réinitialisé au début de
    *  chaque Round (`enterRoundStartPause`) ; un marin déjà listé cumule (MDG 72 l.48). Un aéronef s'y inscrit lui-même une fois sa manœuvre du Round
    *  faite (`appareilAManoeuvre`). DPG 28 l.19 */

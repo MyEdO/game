@@ -14,7 +14,7 @@ import { emitCombatEvent } from '../combatEvents';
 import { apresLeTemps, issueDeLaDefense, poserLeRecul, proposerLEcart, riposteDeclaree, voleeEntamee } from './coup';
 import { maladresseDeLAttaquant, maladresseDuDefenseur } from './passive';
 import type { CoupRetenu } from '../pendings/gels';
-import { applyShieldReaction, frappePassiveChoisie, reactionDuDefenseurAuBouclier } from './oups';
+import { applyShieldReaction, frappeEnRetourDue, frappePassiveChoisie, reactionDuDefenseurAuBouclier } from './oups';
 import { agressionDe, enfreint, franchirLaPorte, sansChoix } from '../infraction';
 import { coupNonParti, porterLeCoup } from './porterLeCoup';
 import { MAIN_RENDUE } from '../effets/marche';
@@ -100,7 +100,7 @@ export function jouerLApresCoup(get: Get, set: SetFn, queue: QueueDuCoup): boole
         const passe = frappePassiveChoisie(get, attacker, target, q)
           ? franchirLaPorte(get, set, target, [agressionDe(attacker)], coup) : sansChoix('frappePassive');
         if (passe === 'attend' || passe === 'perdu') return coupNonParti(get, set, target, coup, passe) === MAIN_RENDUE;
-        if (riposteDeclaree(get, attacker, target, q)) return jouerLaFrappePassive(get, set, passe, attacker, target, q, suivant, { genre: 'riposte' });
+        if (riposteDeclaree(get(), attacker, target, q)) return jouerLaFrappePassive(get, set, passe, attacker, target, q, suivant, { genre: 'riposte' });
         switch (reactionDuDefenseurAuBouclier(get, set, attacker, target, q)) {
           case 'degats': return jouerLaFrappePassive(get, set, passe, attacker, target, q, suivant, { genre: 'reactionDeBouclier' });
           case MAIN_RENDUE:
@@ -162,7 +162,8 @@ function jouerLaDefenseVisee(get: Get, set: SetFn, attacker: Combatant, q: Queue
   dansUnEvenement(() => {
     const lignes: EntreeDuJournal[] = [];
     suitesDeLaDefense(get, set, attacker, cible, visee.weapon, visee.res, lignes);
-    const elan = avantageDuCoup('apresCoup', visee.res, visee.weapon, attacker, cible, etatDAvantage(get().battle, attacker, cible), false, get().catalogue);
+    const elan = avantageDuCoup('apresCoup', visee.res, visee.weapon, attacker, cible, etatDAvantage(get().battle, attacker, cible), false, get().catalogue, frappeEnRetourDue(get(), attacker, cible, visee));
+    if (elan.renversement) queue.res = { ...queue.res, renverse: true };
     const faits = elan.faits.filter((f) => f.cible === cible.id);
     appliquerLAvantage(get, faits, [cible]);
     if (elan.aGagne) cible.gainedAdvThisRound = true;

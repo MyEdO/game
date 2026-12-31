@@ -1,3 +1,4 @@
+import type { AttackResult } from '../../engine/modeDeCombat';
 import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
 import {
@@ -13,6 +14,7 @@ import {
 import { fireTurnStartTriggers } from './turnHooks';
 import { reglerLaPartie, retablirLaPartie } from '../reglesDeLaPartie.testkit';
 import { baseTestMods } from '../../engine/modificateursDAttaque';
+import { dataLabel } from '../../data/schemas/dataLabel';
 import type { Combatant, Weapon } from '../../engine/types';
 import type { AdvantagePools } from '../../engine/advantagePool';
 import { creatures } from '../../data';
@@ -145,10 +147,13 @@ describe('Distraire (LDB 10 l.362) — le distrait ne génère plus d’Avantage
   });
 });
 
+/** L'issue de la touche que le mode Renversement a tranchée. */
+const RENVERSE: AttackResult['issue'] = { genre: 'renversement', attaquant: dataLabel('h1'), cible: dataLabel('e1') };
+
 describe('Renversement (variante AA 86 l.87-93) — vole 1 dans la réserve adverse', () => {
   const renverseur = (): Combatant => mk('h1', 'groupe', { talents: [{ talentId: 'renversement', times: 1 }] } as Partial<Combatant>);
   const melee = { type: 'melee', label: 'Épée' } as Weapon;
-  const gagne = { advantageTo: 'attaquant' as const, hit: true };
+  const gagne = { advantageTo: 'attaquant' as const, hit: true, issue: RENVERSE };
 
   it('déplace 1 Avantage de la réserve adverse vers la sienne, projeté', () => {
     reglerLaPartie('combat-aa-avantage-groupe', true);
@@ -191,7 +196,7 @@ describe('Renversement d’un distrait (#4785, arbitrage 2026-11-23) — Distrai
   const renverseur = (over: Partial<Combatant> = {}): Combatant =>
     mk('h1', 'groupe', { talents: [{ talentId: 'renversement', times: 1 }], ...over } as Partial<Combatant>);
   const melee = { type: 'melee', label: 'Épée' } as Weapon;
-  const gagne = { advantageTo: 'attaquant' as const, hit: true };
+  const gagne = { advantageTo: 'attaquant' as const, hit: true, issue: RENVERSE };
 
   it('mode groupe : la réserve adverse garde son Avantage, aucun fait', () => {
     reglerLaPartie('combat-aa-avantage-groupe', true);
@@ -378,5 +383,34 @@ describe('startAdvantagePools — marqueurs de rencontre (Menace/Manœuvrabilit�
   it('se cumule avec le Surnombre auto-dérivé (circonstances distinctes, AA 84 l.49)', () => {
     const all = [mk('h1', 'groupe'), mk('h2', 'groupe'), mk('h3', 'groupe'), mk('e1', 'ennemis')]; // Surnombre ×3 → +3 alliés
     expect(startAdvantagePools(all, undefined, { threat: { camp: 'ennemis', tier: 'dangereuse' } })).toEqual({ groupe: 3, ennemis: 1 });
+  });
+});
+
+describe('Renversement sans Dégât (LDB 10 l.1008 ; AA 86 l.93 ; #4801)', () => {
+  const porteur = (id: string, camp: 'groupe' | 'ennemis', avantage: number): Combatant =>
+    mk(id, camp, { talents: [{ talentId: 'renversement', times: 1 }], advantage: elanFixe(avantage) } as Partial<Combatant>);
+  const melee = { type: 'melee', label: 'Épée' } as Weapon;
+  const jouer = (phase: 'touche' | 'apresCoup', res: Parameters<typeof avantageDuCoup>[1], attaquant: Combatant, cible: Combatant, frappeEnRetour = false) => {
+    const { get, battle } = makeGet([attaquant, cible], { groupe: 1, ennemis: 2 });
+    const coup = avantageDuCoup(phase, res, melee, attaquant, cible, etatDAvantage(battle, attaquant, cible), false, catalogueDuProcessus(), frappeEnRetour);
+    appliquerLAvantage(get, coup.faits, [attaquant, cible]);
+    return { renverse: !!coup.renversement, avantages: [attaquant.advantage, cible.advantage], reserves: battle.advantagePools };
+  };
+  const defenseGagnee = { advantageTo: 'defenseur' as const, hit: false, defenderDetail: { success: true }, attackerDetail: { success: false } };
+
+  it('l’attaquant qui blesse gagne son +1 et ne prend rien', () => {
+    expect(jouer('touche', { advantageTo: 'attaquant', hit: true }, porteur('h1', 'groupe', 1), mk('e1', 'ennemis', { advantage: elanFixe(3) }))).toMatchObject({ renverse: false, avantages: [2, 3] });
+  });
+
+  it.each([['ne frappe pas en retour : il prend tout', false, true, 4], ['frappe en retour : son seul +1', true, false, 2]] as const)('le défenseur qui %s', (_nom, frappe, renverse, total) => {
+    expect(jouer('apresCoup', defenseGagnee, mk('e1', 'ennemis', { advantage: elanFixe(3) }), porteur('h1', 'groupe', 1), frappe)).toMatchObject({ renverse, avantages: [0, total] });
+  });
+
+  it('Avantage de groupe : le défenseur prend 1 à la réserve adverse ; vide, il ne gagne rien, le Test n’étant pas de son fait (AA 84 l.24)', () => {
+    reglerLaPartie('combat-aa-avantage-groupe', true);
+    expect(jouer('apresCoup', defenseGagnee, mk('e1', 'ennemis', { advantage: elanFixe(2) }), porteur('h1', 'groupe', 1)).reserves).toEqual({ groupe: 2, ennemis: 1 });
+    const [e, h] = [mk('e1', 'ennemis'), porteur('h1', 'groupe', 0)];
+    const { battle } = makeGet([e, h], { groupe: 0, ennemis: 0 });
+    expect(avantageDuCoup('apresCoup', defenseGagnee, melee, e, h, etatDAvantage(battle, e, h), false, catalogueDuProcessus()).faits).toEqual([]);
   });
 });

@@ -35,6 +35,7 @@ import { quiDefend } from './conduiteDeCoque';
 import { agitEnHeros, tenuParUnHumain } from './sieges';
 import { bouclierDuBinomeEnJeu } from './combat/surnombre';
 import { avantageDiffere, coupDApresLElan } from './combat/advantagePool';
+import { frappeEnRetourDue } from './combat/oups';
 import type { FaitApplique } from '../engine/faits';
 import {
   LOCALISATIONS_DE_COUP,
@@ -294,7 +295,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const auJet = lance && coupAApplique(lance, pa.grapple, victime);
   const coup = auJet ? coupAuJet(victime, auJet, arme, attaquant, cat) : null;
   // AA 78 l.35, l.37
-  const faits = lance && !hasard && !(pa.siege && pa.center) ? faitsAuJet(s, lance, arme, attaquant, victime, pa.grapple, avantageDiffere(pa)) : [];
+  const faits = lance && !hasard && !(pa.siege && pa.center) ? faitsAuJet(s, lance, arme, attaquant, victime, pa.grapple, avantageDiffere(pa), frappeEnRetourDue(s, attaquant, victime, { weapon: arme, res: lance, suite: pa })) : [];
   const heros = agitEnHeros(s, attaquant);
   // LDB 10 l.763-769
   const deuxArmesPossibles = !res && armeTenue && tenuParUnHumain(s, attaquant.id) && attackModesFor(attaquant, cat).includes('dual-wield') && !!paireDeLaDoubleFrappe(get, attaquant)

@@ -1,4 +1,5 @@
 /** La table d’une étape : son tirage, sa lecture et son enjeu. */
+import type { CleCodex } from '../data/schemas/_cles-de-dataset.generated';
 import { stepInteraction } from './interactionDEtape';
 import type { SequencePotOutcome } from '../engine/sequenceVocab';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -119,7 +120,7 @@ export interface TableStepDef {
    *  même `kind` d'étape tire sur N tables (une Blessure critique se joue sur celle de SA
    *  Localisation). C'est elle qui fait DESCENDRE l'enjeu à la ligne jouée après le tirage
    *  (`stakeAtTableRow`) ; absente, l'enjeu reste au foyer du `kind`. */
-  entryCategory?: string;
+  entryCategory?: CleCodex;
   /** Sa rangée ne se lit qu'à la fenêtre qui l'a tirée : nulle révélation ne la suit. Tirée d'office (`deNuDOffice`), elle s'y arrête. */
   seLit?: true;
 }

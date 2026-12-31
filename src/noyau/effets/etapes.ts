@@ -1,3 +1,4 @@
+import { participantsDuJet } from '../jetDeGroupe';
 import { collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { effectTableDie, findEffectTableById, issueDeTable } from '../../data/schemas/catalogue/effectTables';
@@ -28,8 +29,11 @@ import { jouerLesOpsDuMonde } from '../opsDuMonde';
 import type { ContexteDuMonde } from '../opsDuMonde';
 import { refuserGeste } from '../refusVisible';
 import type { CibleDeVolontaires } from '../../engine/flowCore';
-import { EMPTY_FLOW, optionDOffice } from '../../engine/flowCore';
-import { reecrireFlow } from '../../engine/marcheDuFlux';
+import {
+  EMPTY_FLOW,
+  optionDOffice,
+} from '../../engine/flowCore';
+import { reecrireFlow, avecLesParticipants } from '../../engine/marcheDuFlux';
 import type { TableStepDef } from '../tableDEtape';
 import { touchActors } from '../combatOrParty';
 import { ecrireActeur, porteurParId } from '../monde/combatants';
@@ -256,10 +260,12 @@ export const TABLES = {
       jouerLaBranche(get, set, step.meta, issueDeLEtape(step, step.result, get().catalogue));
       return { applique: [] };
     },
-    /** Verdict du Test opposé hors combat (`ouvrirLeTestOppose`) : la branche, au DR net de l'opposition. LDB 12 l.160 */
+    /** Verdict du Test opposé hors combat (`ouvrirLeTestOppose`) : la branche, au DR net de l'opposition, cuite sur ses
+     *  participants (`avecLesParticipants`). LDB 12 l.160 */
     testOppose: (get, set, step) => {
       if (!step.result) return;
-      jouerLaBranche(get, set, step.meta, issueDeLEtape(step, step.result, get().catalogue));
+      const cuite = (flow?: Flow) => (flow ? avecLesParticipants(flow, participantsDuJet(step)) : undefined);
+      jouerLaBranche(get, set, { ...step.meta, onSuccess: cuite(step.meta?.onSuccess), onFail: cuite(step.meta?.onFail) }, issueDeLEtape(step, step.result, get().catalogue));
       return { applique: [] };
     },
     /** Réponse d'un votant à la question de `demanderLesVolontaires` : la dernière étape de la série joue la feuille
@@ -290,7 +296,7 @@ export const TABLES = {
       jouerFlowEntier(runFlow(get, set, branche ?? EMPTY_FLOW, meta.flowLabel, porteur, meta.issue));
       return { applique: [] };
     },
-    /** Contraction de l'équipage collectif (`appliquerALEquipage`) : le verdict de sa rangée. LDB 20 l.25 ; MDG 79 l.65 */
+    /** Contraction de l'équipage collectif (`contracterABord`) : le verdict de sa rangée. LDB 20 l.25 ; MDG 79 l.65 */
     [MALADIE_DE_L_EQUIPAGE]: (get, set, step) => ({
       applique: (step.participants ?? []).flatMap((row) => contracterABord(get, set, row, String(step.meta?.disease ?? ''), dayIndex(get().gameTime), { instant: !!step.meta?.instant })),
     }),

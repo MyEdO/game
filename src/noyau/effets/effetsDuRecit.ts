@@ -50,7 +50,7 @@ import { membreParId, membresDeLaCompagnieDuGroupe, porteurDuFlow, positionDuGro
 import { entreeDeNarration, entreeDeRefus, entreeDePiste } from '../../engine/journal';
 import { donnerLObjet } from './butin';
 import { tirageDuDon, pousserUnDeDuMonde } from './ops';
-import { ecrireLeDrapeau } from './environnement';
+import { ecrireLeDrapeau, ciblesDuFlow } from './environnement';
 import type { EffectHandler } from './contratDesEffets';
 import type { EffectHandlerMap } from './semis';
 import { sansRefus, refusSansHeros, refusSansCible } from './refus';
@@ -66,7 +66,6 @@ import {
 } from './objectifs';
 import { personneSemee, auxConditionsDe, A_GAGES, engagerLExpert, creatureSemee, apprentiDuSort, gardeSemee } from './semis';
 import { porteurDeLEnv } from './equipage';
-import { effectTargets } from './cibles';
 
 /** Les Effets du récit, du décor et des biens. */
 export const EFFETS_DU_RECIT: Pick<EffectHandlerMap, 'journal' | 'document' | 'revealClue' | 'discreditClue' | 'startDialogue' | 'endDialogue' | 'setFlag' | 'poserEtat' | 'designerHeros' | 'setObjective' | 'poserAmbition' | 'revelerLesObjectifs' | 'setLight' | 'setDoor' | 'moveEntity' | 'engagerAGages' | 'engendrer' | 'intriguer' | 'playSfx' | 'giveTrapping' | 'givePossession' | 'learnSpell' | 'sessionEnd' | 'openCharacterCreator' | 'restoreFortune' | 'grantFavor' | 'leverLaRuine' | 'leverLeBlocus' | 'franchirLaGarde'> = {
@@ -431,7 +430,7 @@ export const EFFETS_DU_RECIT: Pick<EffectHandlerMap, 'journal' | 'document' | 'r
   grantFavor: {
     group: 'Récompenses', label: libelleEffet('grantFavor'), icon: 'interface/balance',
     make: () => ({ type: 'grantFavor', niveau: 'mineure', owedTo: '', desc: '' }),
-    refusDOuverture: (e, s) => refusSansCible(effectTargets(s, 'heros', e.heroId)),
+    refusDOuverture: (e, s, porteurId) => refusSansCible(ciblesDuFlow(s, porteurId, 'heros', e.heroId)),
     apply: (e, env) => {
       // Faveur de départ de campagne ou octroi narratif (#509) — cible : héros désigné, sinon le
       // premier héros vivant (`env.targets` : même défaut que les autres Effets `heros`).

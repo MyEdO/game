@@ -1,4 +1,5 @@
 /** La géométrie rendue d'un toit : pans, fermetures, apparence dominante. */
+import { dansLeContourOuSonBord } from '../../../geometry/contour';
 import { type Scene, type SceneDesToits, type WallSeg, type WallSide } from '../scene';
 import { memoByRef } from '../sceneMemo';
 import { aretesA } from '../wallIndex';
@@ -90,18 +91,7 @@ export interface RoofView {
 }
 
 function panCells(face: Face, all: { x: number; y: number }[]): { x: number; y: number }[] {
-  const inside = (x: number, y: number) => {
-    let hit = false;
-    for (let i = 0, j = face.poly.length - 1; i < face.poly.length; j = i++) {
-      const a = face.poly[i], b = face.poly[j];
-      const cross = (x - a.x) * (b.y - a.y) - (y - a.y) * (b.x - a.x);
-      const dot = (x - a.x) * (x - b.x) + (y - a.y) * (y - b.y);
-      if (Math.abs(cross) < EPS && dot <= EPS) return true;
-      if (a.y > y !== b.y > y && x < a.x + ((b.x - a.x) * (y - a.y)) / (b.y - a.y)) hit = !hit;
-    }
-    return hit;
-  };
-  const selected = all.filter((cell) => inside(cell.x, cell.y));
+  const selected = all.filter((cell) => dansLeContourOuSonBord(cell, face.poly, EPS));
   if (selected.length) return selected;
   const cx = face.poly.reduce((sum, point) => sum + point.x, 0) / face.poly.length;
   const cy = face.poly.reduce((sum, point) => sum + point.y, 0) / face.poly.length;

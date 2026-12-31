@@ -19,6 +19,7 @@ import { type BuiltCascadeStep } from './stepBrand';
 import { spyApplier, TESTE_DE_TEST } from './cascade.testkit';
 import { fermeturesDeLaFenetre, fermeturesDuFlux } from './verbesOuverts';
 import { fenetreDuJeu, TOUT_RESOUDRE } from './combatAuto';
+import { NOM_DU_VERBE_DE_JET, VERBES_DE_JET, viseUneRangee } from './flowVerbs';
 import { cleDuGeste } from './modalArbiter';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { journaliser } from './combatLog';
@@ -252,6 +253,26 @@ describe('Cascade séquentielle influençable', () => {
     expect(banc.getState().pendingCascade?.cursor, 'bilan après la révélation prête').toBe(3);
     expect(banc.getState().pendingCascade?.participants[2].committed).toBe(true);
     expect(annonceEtEffet(), 'au bilan : fermé, refusé').toEqual(['nonOffert', false]);
+  });
+
+  it.each([['un jet lancé', 0], ['un choix dû', 1], ['un affichage', 2], ['un jet à lancer', 3]] as const)('sans rangée, la fenêtre annonce de l’étape au curseur ce que chaque verbe y fait : %s (MyEdO/game#6806)', (_cas, cursor) => {
+    const h = hero();
+    const participants: CascadeStep[] = [
+      { ...step('s1', h.id, 30), result: { roll: 88, target: 30, sl: drFixe(-5), success: verdictFixe(false) } },
+      { id: 'c', kind: cleDeFixture('tally'), actorId: h.id, options: [{ key: 'a', label: fixtureText('A') }, { key: 'b', label: fixtureText('B') }] },
+      { id: 'd', kind: cleDeFixture('tally'), actorId: h.id },
+      step('s2', h.id),
+    ].map((e, k) => (k < cursor ? { ...e, committed: true } : e));
+    const etat = () => JSON.stringify([banc.getState().pendingCascade, banc.getState().party]);
+    const bilan = VERBES_DE_JET.filter((v) => v !== 'deciderLIssue' && v !== 'imposerLeResultat').map((verbe) => {
+      const porteur = hero();
+      banc.setState({ pendingCascade: { title: fixtureText('T'), purpose: 'test', cursor, seq: 4, participants: participants.map((e) => ({ ...e, actorId: porteur.id })) } });
+      const [annonce, avant] = [fermeturesDuFlux(banc.getState(), 'cascade')[verbe], etat()];
+      const jouer = banc.getState()[NOM_DU_VERBE_DE_JET[verbe]] as (flux: 'cascade', rangee?: string) => void;
+      jouer('cascade', viseUneRangee(verbe) && verbe !== 'lancer' ? participants[cursor].id : undefined);
+      return { verbe, ouvert: annonce === null, joue: etat() !== avant };
+    });
+    expect(bilan.filter(({ ouvert, joue }) => ouvert !== joue)).toEqual([]);
   });
 
   it('« Tout résoudre » résout les étapes auto mais S\'ARRÊTE sur un CHOIX (pas d\'auto-tranche)', () => {
@@ -612,6 +633,11 @@ describe('startCascade pendant une application : la fenêtre, comme pushStep', (
       startCascade(get, set, { title: fixtureText('T'), purpose: 'test', steps: [{ id, kind: cleDeFixture('fenF'), label: fixtureText('F') }] });
     },
     fenF: (_g, _s, step) => { joues.push(step.id); },
+    // `fenI` DÉCLARE son étape en rendant la main (`insert`), son id tiré du même compteur.
+    fenI: (get, _s, step) => {
+      joues.push(step.id);
+      return { insert: [displayStep({ id: `ins-${compteurDeSequence(get(), 'test')}`, kind: cleDeFixture('fenF'), label: fixtureText('F'), worldOwner: true })] };
+    },
     // `fenB` ouvre, sous applier, un fragment qui porte une BORNE.
     fenB: (get, set, step) => {
       joues.push(step.id);
@@ -653,6 +679,19 @@ describe('startCascade pendant une application : la fenêtre, comme pushStep', (
     runCascadeImmediate(g, s, trois(), { title: fixtureText('T'), purpose: 'test' });
     expect(joues).toEqual(ATTENDU);
     expect(g().pendingCascade).toBeNull();
+    expect(erreurs).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['interactif', (steps: CascadeStep[]) => { startCascade(g, s, { title: fixtureText('T'), purpose: 'test', steps }); for (let k = 0; k < 10 && g().pendingCascade; k++) advanceCascade(g, s); }],
+    ['« Tout résoudre »', (steps: CascadeStep[]) => { startCascade(g, s, { title: fixtureText('T'), purpose: 'test', steps }); resolveRemainingCascade(g, s); }],
+    ['immédiat', (steps: CascadeStep[]) => { runCascadeImmediate(g, s, steps, { title: fixtureText('T'), purpose: 'test' }); }],
+  ])('%s : une étape déclarée par `insert` avance le compteur, deux ouvertures du même genre ont deux ids (MyEdO/game#6662)', (_, piloter) => {
+    piloter([
+      { id: 'a', kind: cleDeFixture('fenI'), label: fixtureText('a') },
+      { id: 'c', kind: cleDeFixture('fenI'), label: fixtureText('c') },
+    ]);
+    expect(joues).toEqual(['a', 'ins-2', 'c', 'ins-3']);
     expect(erreurs).not.toHaveBeenCalled();
   });
 

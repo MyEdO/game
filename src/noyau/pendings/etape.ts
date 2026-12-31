@@ -31,6 +31,7 @@ import type { Id } from '../../data/schemas/grammaire/ref';
 import type { CoutChiffre } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import type { GenreDeCascade, RegleDeSucces } from '../tablesPosees';
 import type { PosteDuBord } from '../etat';
+import type { MembreEmbarque } from '../registresDuBord';
 import type { ArriveeDuDecor, CibleARenommer, DeDeNaissance, DesignationEnCours, EperonnageEnRoute, OptionAuJet, SortGaranti } from './designation';
 import type {
   BladeTrapFreeze,
@@ -169,7 +170,7 @@ export interface CascadeStepMeta {
     | RenvoiDuCoup
     | SoinDeclare
     | RepartitionEnCours
-    | import('../restFlow').RepriseDuRepos
+    | import('./repos').RepriseDuRepos | import('./repos').SommeilDeLaNuit
     | RituelEnCours
     | import('../rumeursDeCommerce').RumeurATirer
     | SortGaranti
@@ -450,7 +451,9 @@ export interface CascadeStepMeta {
   transmetteur?: import('../../engine/types').TransmetteurDeMaladie;
   /** La journée dont l'étape joue la récupération (`journeesDeRepos`). CRB 038 l.13 */
   journee?: import('../../engine/rest').JourneeVecue;
-  repriseDuRepos?: import('../restFlow').RepriseDuRepos;
+  repriseDuRepos?: import('./repos').RepriseDuRepos;
+  /** La nuit réglée dont le sommeil suit la couture. */
+  sommeil?: import('./repos').SommeilDeLaNuit;
   /** La dépense en cours d'une récolte. MSRC 08 l.13 */
   recolte?: import('../recolte').EtatDeRecolte;
   /** La chasse dont l'étape choisit le gibier du prochain Test. DSLF 121 l.17 */
@@ -504,8 +507,8 @@ export interface CascadeStepMeta {
   /** L'op `attaquesSubies` dont l'étape `nombreDAttaquesSubies` tire le dé `nombre` (`combat/attaque.ouvrirLeNombreDAttaquesSubies`),
    *  relue par son applier pour ouvrir la série. */
   attaquesSubies?: [Extract<GameOp, { op: 'attaquesSubies' }>];
-  /** Le membre du bord sans fiche que vise l'étape (`shipCrew.posteDuMembre`). */
-  posteDuMembre?: PosteDuBord;
+  /** Le membre du bord que vise l'étape (`membreTire`). */
+  membreDuBord?: MembreEmbarque;
   /** SUITE confiée à cette étape (#2689, `effets/suites.confierLaSuite`), rejouée APRÈS sa conséquence
    *  à la DERNIÈRE étape de la grappe : si un maillon rouvre un dé, les maillons restants repartent avec
    *  lui. */

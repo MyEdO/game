@@ -1,4 +1,5 @@
 /** Les ressources du bord, l’équipage recueilli et les pertes au port. */
+import { nombreDInscrits, shipboardSouls, posteDuMembre } from './registresDuBord';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { applyEffects } from './effets/effets';
@@ -12,8 +13,7 @@ import { type Flow } from '../engine/flowCore';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { Combatant } from '../engine/types';
 import { itemFromTrappingById } from '../engine/items/gabarit';
-import { nombreDInscrits, shipboardSouls } from './conseilDeBord';
-import { perdreUnMembreDuBord, posteDuMembre } from './shipCrew';
+import { perdreUnMembreDuBord } from './shipCrew';
 import { t } from '../i18n';
 import { weeklyCrewWageBrass } from '../engine/crewMorale';
 import { faitsDe, type FaitApplique } from '../engine/faits';

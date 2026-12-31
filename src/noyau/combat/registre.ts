@@ -53,7 +53,7 @@ import { jouerLApresCoup } from './apresLeCoup';
 import { lancerLeSortGaranti } from './lancement';
 import { commencerLaSerieSubie } from './porterLeCoup';
 import { denouerLeContrecoup, jouerLaColereDuTest } from './contrecoupDuSort';
-import { FOCALISATION_KIND, critiqueDeLaFocalisation } from './etapes';
+import { FOCALISATION_KIND, critiqueDeLaFocalisation, FRENESIE_KIND } from './etapes';
 import { laFuite, poserLeBrise, DONS_TUS } from './deplacement';
 import { coutureDeLEquipage } from './equipage';
 import { sortirDeLaSerieSubie } from './attaque';
@@ -68,8 +68,9 @@ import { APPLIERS_DES_SUITES, type GENRES_D_ETAPE as GENRES_DES_SUITES } from '.
 
 /** Les genres d'étape à pli que ce module déclare (table `plis`). */
 export const PLIS = ['deviation'] as const satisfies readonly (typeof GENRES_DES_SUITES)[number][];
-/** Les genres d'étape dont le jet peut être critique que ce module déclare (table `critiques`). */
+/** Les genres d'étape que ce module déclare à la table `critiques` (le jet peut être critique) et à la table `tempsForts` (la conséquence en est un). */
 export const CRITIQUES = [FOCALISATION_KIND] as const satisfies readonly (typeof GENRES_DU_DUEL)[number][];
+export const TEMPS_FORTS = [FOCALISATION_KIND, FRENESIE_KIND] as const satisfies readonly (typeof GENRES_DU_DUEL)[number][];
 /** Les genres d'étape que ce module produit SANS applier : l'hôte ou le jet les traite (`GenreHote`). */
 export const GENRES_HOTES = ['incantation'] as const;
 
@@ -105,6 +106,7 @@ export const TABLES = {
   critiques: {
     [FOCALISATION_KIND]: (s, step, cat) => estJete(step.result) && critiqueDeLaFocalisation(s, { ...step, result: step.result }, cat).isCritical,
   } satisfies PartDeTable<'critiques', typeof CRITIQUES>,
+  tempsForts: { [FOCALISATION_KIND]: 'focalisation', [FRENESIE_KIND]: 'frenesie' } satisfies PartDeTable<'tempsForts', typeof TEMPS_FORTS>,
   annonces: {
     /** La reprise de la Fuite, puis les États Brisés qu'elle pose (`completeFlee`), joués sur une copie du fuyard. */
     mouvementDeFuite: (s, step, cat) => {

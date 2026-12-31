@@ -44,14 +44,14 @@ import { avecLaMinuterie } from '../bandesDeJoueurs';
 import { entreeDeRefus } from '../../engine/journal';
 import { ouvrirChute, ouvrirLesEcheances, jouerDesOps } from './ops';
 import { messageOpHorsDeSaCible, jouerLaFeuille, jouerSurLesCibles, infligerLaPrivation } from './feuille';
-import { choisirHeros } from './environnement';
+import { choisirHeros, ciblesDuFlow } from './environnement';
 import { premierPriant } from './branches';
 import type { EffectRefIssue } from './contratDesEffets';
 import type { EffectHandlerMap } from './semis';
 import { sansRefus, refusSansHeros, refusSansCible, refusDesOps, refusDeLaChute, refusDeDifferer } from './refus';
 import { personneSemee, ciblesDuSouffle, porteLaMaladie, sequelleSemee } from './semis';
 import { cibleJouable, messageCibleHorsScene } from './equipage';
-import { effectTargets, estCibleDeScene } from './cibles';
+import { estCibleDeScene } from './cibles';
 import { resoudreLesOpsDuMonde } from './opsDuMonde';
 import { infligerLeTrauma } from './chute';
 import { openWaterExposure } from './exposition';
@@ -167,19 +167,19 @@ export const EFFETS_DU_CORPS: Pick<EffectHandlerMap, 'ops' | 'zoneBlast' | 'fall
   inflictHunger: {
     group: 'Afflictions', label: libelleEffet('inflictHunger'), icon: 'drapeau/affame',
     make: () => ({ type: 'inflictHunger', jours: 1, target: 'groupe' }),
-    refusDOuverture: (e, s) => refusSansCible(effectTargets(s, e.target ?? 'groupe', e.heroId)),
+    refusDOuverture: (e, s, porteurId) => refusSansCible(ciblesDuFlow(s, porteurId, e.target ?? 'groupe', e.heroId)),
     apply: infligerLaPrivation('faim'),
   },
   inflictThirst: {
     group: 'Afflictions', label: libelleEffet('inflictThirst'), icon: 'drapeau/affame',
     make: () => ({ type: 'inflictThirst', jours: 1, target: 'groupe' }),
-    refusDOuverture: (e, s) => refusSansCible(effectTargets(s, e.target ?? 'groupe', e.heroId)),
+    refusDOuverture: (e, s, porteurId) => refusSansCible(ciblesDuFlow(s, porteurId, e.target ?? 'groupe', e.heroId)),
     apply: infligerLaPrivation('soif'),
   },
   exposureNight: {
     group: 'Afflictions', label: libelleEffet('exposureNight'), icon: 'repos/froid',
     make: () => ({ type: 'exposureNight', kind: 'froid', count: 2, target: 'groupe' }),
-    refusDOuverture: (e, s) => refusSansCible(effectTargets(s, e.target ?? 'groupe', e.heroId)),
+    refusDOuverture: (e, s, porteurId) => refusSansCible(ciblesDuFlow(s, porteurId, e.target ?? 'groupe', e.heroId)),
     apply: (e, env) => {
       // LDB 18 l.324-332
       const kind = e.kind;
@@ -219,7 +219,7 @@ export const EFFETS_DU_CORPS: Pick<EffectHandlerMap, 'ops' | 'zoneBlast' | 'fall
   inflictPsychology: {
     group: 'Afflictions', label: libelleEffet('inflictPsychology'), icon: 'drapeau/peur',
     make: () => ({ type: 'inflictPsychology', kind: 'peur', indice: 1, label: t('eff.defaut.vision'), target: 'groupe' }),
-    refusDOuverture: (e, s) => refusSansCible(exposesALaPsychologie(effectTargets(s, e.target ?? 'groupe', e.heroId), catalogueDu(s))),
+    refusDOuverture: (e, s, porteurId) => refusSansCible(exposesALaPsychologie(ciblesDuFlow(s, porteurId, e.target ?? 'groupe', e.heroId), catalogueDu(s))),
     apply: (e, env) => {
       // Source de Peur/Terreur SCÉNIQUE (apparition, présage) : MÊME cascade de Tests de Calme que la
       // Psychologie de rencontre (`openScriptedPsych`, applier 'psychologieDeRencontre' partagé) — jamais un jet
@@ -267,7 +267,7 @@ export const EFFETS_DU_CORPS: Pick<EffectHandlerMap, 'ops' | 'zoneBlast' | 'fall
   waterExposure: {
     group: 'Afflictions', label: libelleEffet('waterExposure'), icon: 'voyage/vague',
     make: () => ({ type: 'waterExposure', mode: 'ingestion', target: 'heros' }),
-    refusDOuverture: (e, s) => refusSansCible(effectTargets(s, e.target ?? 'heros', e.heroId)),
+    refusDOuverture: (e, s, porteurId) => refusSansCible(ciblesDuFlow(s, porteurId, e.target ?? 'heros', e.heroId)),
     apply: (e, env) => openWaterExposure(env.get, env.set, env.targets(e.target ?? 'heros', e.heroId), e),
   },
 

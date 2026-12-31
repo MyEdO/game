@@ -20,7 +20,7 @@ import type { BattleState } from './etatDeBataille';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import { rendreAuxSiens, sansSaPlace } from './justiceFlow';
-import { inBattleId, porteurParId } from './monde/combatants';
+import { avecLaBataille, inBattleId, porteurParId } from './monde/combatants';
 import { poserPresDe } from './poursuiteDuCombat';
 
 /** Le crochet d'`applyOps` qui JOUE l'op `retirerDuJeu` (`OpsCtx.onRetraitDuJeu`) : la cible sort de la rencontre, ou le héros quitte
@@ -96,7 +96,7 @@ export function revenirEnJeu(get: Get, set: Set, c: Combatant, echus: readonly A
 /** Achève les retraits que retient `pred`, et joue leur fin (`jouerLesFinsDEffet`), `fin` au lieu de
  *  la leur quand elle est donnée. */
 function rappeler(get: Get, set: Set, pred: (e: ActiveEffect) => boolean, fin?: (e: ActiveEffect) => ActiveEffect['flowAtExpiry']): void {
-  for (const c of get().battle?.combatants ?? herosPlaces(get())) {
+  for (const c of avecLaBataille(get(), herosPlaces(get()))) {
     const entrees: Applique = [];
     const echus = removeActiveEffects(c, (e) => retire(e) && pred(e), entrees, get().catalogue);
     if (!echus.length) continue;

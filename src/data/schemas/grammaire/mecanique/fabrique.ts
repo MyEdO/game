@@ -1,3 +1,4 @@
+import { PARTICIPANTS_HORS_DU_TEST } from './tests';
 import { nommerChamps, nommerNoeud, variante } from '../meta';
 import { z } from 'zod';
 import { estObjet } from '../../../../lib/objet.mjs';
@@ -21,7 +22,7 @@ import {
   isFlowNode,
   walkFlow,
 } from '../../../../engine/flowCore';
-import { flowHasFreeAttack, flowHasImpureOp, flowJeteParLAuteur, PASSAGES_AU_PLUS } from '../../../../engine/marcheDuFlux';
+import { flowHasFreeAttack, flowHasImpureOp, flowJeteParLAuteur, PASSAGES_AU_PLUS, participantsHorsDeLeurTest } from '../../../../engine/marcheDuFlux';
 import type { CheminDeFlow, Flow } from '../../../../engine/flowCore';
 import { idDIconeSchema, enumNomme, genreDArmeSchema } from '../valeurs/enums';
 import {
@@ -533,7 +534,8 @@ type FermerFlow<S, out E, out T, out C, out D, N extends FormesDeFlow> = { [K in
  *  par défaut. */
 export type ArbreDeFlow<E, T, C, D = Condition, N extends FormesDeFlow = FormesDeFlow> = FermerFlow<N, E, T, C, D, N>;
 
-/** Construit un Flow dont les branches récursives composent les mêmes schémas ; `reserves`, ce que son régime lui ouvre. */
+/** Construit un Flow dont les branches récursives composent les mêmes schémas ; `reserves`, ce que son régime lui ouvre. Sa
+ *  racine prouve le placement de la cible « participants » (`participantsHorsDeLeurTest`). #4834 */
 export function arbreDeFlow<E, T, C, D, N extends FormesDeFlow = NoeudsCommuns>(
   feuille: z.ZodType<E>,
   condition: z.ZodType<D>,
@@ -545,7 +547,11 @@ export function arbreDeFlow<E, T, C, D, N extends FormesDeFlow = NoeudsCommuns>(
   let branches: z.ZodType<ArbreDeFlow<E, T, C, D, N>> | undefined;
   const flow: z.ZodType<ArbreDeFlow<E, T, C, D, N>> = z.lazy(() =>
     (branches ??= branchesDeFlow(feuille, condition, cout, test, flow, reserves) as unknown as z.ZodType<ArbreDeFlow<E, T, C, D, N>>));
-  return flow;
+  return flow.superRefine((v, ctx) => {
+    // Les paramètres de l'arbre sont génériques : seule la forme des nœuds est inspectée, celle que `flowCore.ts` déclare.
+    for (const chemin of participantsHorsDeLeurTest(v as ArbreDeFlow<unknown, { crewTestType?: unknown; chacun?: unknown }, unknown, unknown>))
+      ctx.addIssue({ code: 'custom', path: [...chemin, 'effet', 'on'], message: PARTICIPANTS_HORS_DU_TEST });
+  });
 }
 
 /** Le ciblage `on` rend-il au plus une cible ? */

@@ -28,7 +28,7 @@ import type { Echelle } from '../../geometry/grid';
 import { activeLoadout } from '../items/lots';
 import { objetDeSlot } from '../items/armesDuPorteur';
 import { isWeaponActive } from '../weaponLoad';
-import { armureAUser, deLaMatiereVisee, objetsDissous, objetsVisables, piecesADetruire } from '../items/usure';
+import { armureAReduire, armureAUser, deLaMatiereVisee, objetsDissous, objetsVisables, piecesADetruire } from '../items/usure';
 import { estMagique, griefsDeLObjet, hasQuality, resolveQualities } from '../qualities/dispatch';
 import { type ChoixDOp, cleDeSource } from '../opAChoix';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -297,8 +297,6 @@ export type RaisonSansObjet =
   | { motif: 'etatPendantLEtape'; etat: RefDesignee; activite: string }
   /** Aucun autre marché connu, ou une rumeur déjà entendue. MSRC 40 l.176 */
   | { motif: 'sansRumeurNeuve' }
-  /** Le sort tombe sur un marin sans fiche. */
-  | { motif: 'marinSansFiche' }
   /** La chute ramenée à 0 m. */
   | { motif: 'chuteSansDegat' }
   /** L'événement de port tiré puis écarté : relâche refusée, ou port au-delà de la Taille `tailleMax`. */
@@ -491,7 +489,7 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
     }
     case 'effetDurable': return !o.objet || exemplaireSansEffet(c, o.objet.id, o.effet) ? null : { op: 'effetDurable', objet: o.objet.id };
     case 'echecDExposition': return !o.remove || echecsDExpositionPoses(c, o.volet).length ? null : { op: 'echecDExposition', volet: o.volet };
-    case 'damageArmour': return (o.auHasard !== undefined ? paUnParUn(c, cat).length : o.bypass ? piecesADetruire(c, ctx.location ?? 'corps', o.bypass, cat).length
+    case 'damageArmour': return (o.auHasard !== undefined ? paUnParUn(c, cat).length : o.moitie ? armureAReduire(c, o.bypass!, cat) : o.bypass ? piecesADetruire(c, ctx.location ?? 'corps', o.bypass, cat).length
       : (!o.matiere && !o.objet) || armureAUser(c, o, cat, ctx.source?.exemplaire)) ? null : { op: 'damageArmour' };
     case 'suspendreLObjet': return !o.auChoix || sourcesASuspendre(c, cat).length ? null : { op: 'suspendreLObjet' };
     case 'interruptFocus': return focaliseEncore(c) ? null : { op: 'interruptFocus' };

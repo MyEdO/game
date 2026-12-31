@@ -153,7 +153,7 @@ const REPERE_DE_LA_NATURE: Readonly<Record<NatureDessinee, Repere>> = { embleme:
 
 /** Les parties du corps que couvre le dessin d'une pièce, et le repère de chacune : la tête à celui de la coiffure, les
  *  autres à celui de la figurine, sur le corps debout étalon (#6455). */
-export const REPERE_DE_LA_PARTIE = { dos: 'figurine', torse: 'figurine', jambes: 'figurine', epaules: 'figurine', tete: 'coiffure', main: 'figurine' } as const satisfies Record<string, Repere>;
+export const REPERE_DE_LA_PARTIE = { dos: 'figurine', torse: 'figurine', jambes: 'figurine', epaules: 'figurine', tete: 'coiffure', main: 'figurine', monture: 'figurine' } as const satisfies Record<string, Repere>;
 
 /** Une partie du corps que couvre le dessin d'une pièce. */
 export type PartieDuCorps = keyof typeof REPERE_DE_LA_PARTIE;
@@ -162,7 +162,7 @@ export type PartieDuCorps = keyof typeof REPERE_DE_LA_PARTIE;
 const NOM_DU_SOMMET = { tete: 'la tête', coiffure: 'la coiffure', piece: 'la pièce', variante: 'la variante' } as const;
 
 /** Une partie du corps que couvre le dessin d'une pièce. */
-const partieDuCorpsSchema = enumNomme({ ...LIBELLES_DU_TRONC, tete: 'Tête', main: 'Main libre' } satisfies Record<PartieDuCorps, string>);
+const partieDuCorpsSchema = enumNomme({ ...LIBELLES_DU_TRONC, tete: 'Tête', main: 'Main libre', monture: 'Monture' } satisfies Record<PartieDuCorps, string>);
 
 /** Le nom d'une nature dessinée dans un message de refus. */
 const NOM_DE_LA_NATURE: Readonly<Record<NatureDessinee, string>> = { embleme: 'l’emblème', corps: 'le corps', tete: 'la tête', coiffure: 'la coiffure' };
@@ -388,6 +388,8 @@ const doc = document(
               ctx.addIssue({ code: 'custom', path: ['dessins', 'tete'], message: `garde-robe : le corps de race « ${e.id} » ne dessine pas la tête, que dessine la tête de sa race.` });
             if (e.kind === 'corps-de-race' && estObjet(e.dessins) && e.dessins.epaules !== undefined)
               ctx.addIssue({ code: 'custom', path: ['dessins', 'epaules'], message: `garde-robe : le corps de race « ${e.id} » ne dessine pas les épaules, que couvrent les pièces portées.` });
+            if (e.kind === 'corps-de-race' && estObjet(e.dessins) && e.dessins.monture !== undefined)
+              ctx.addIssue({ code: 'custom', path: ['dessins', 'monture'], message: `garde-robe : le corps de race « ${e.id} » ne dessine pas de monture, que dessine une pièce portée.` });
             const coupes: [readonly string[], unknown][] = [[['dessins'], e.dessins], ...Object.entries(estObjet(e.allures) ? e.allures : {}).map(([allure, c]): [readonly string[], unknown] => [['allures', allure, 'dessins'], estObjet(c) ? c.dessins : undefined])];
             for (const [chemin, dessins] of coupes) {
               for (const [partie, svg] of Object.entries(estObjet(dessins) ? dessins : {}) as [PartieDuCorps, unknown][]) {

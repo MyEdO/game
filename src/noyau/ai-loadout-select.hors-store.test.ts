@@ -99,6 +99,17 @@ describe('IA — sélection de loadout tir/mêlée (Chasseur fronde)', () => {
     expect(weaponsOf(id)).not.toContain('distance');
   });
 
+  it.each([['vide', false], ['arme', true]] as const)('un set sans aucune arme, le set %s en main → ne lève pas et tient la mêlée (MyEdO/game#5040)', (_, armeEnMain) => {
+    const id = setup();
+    const ael = banc.getState().battle!.combatants.find((c) => c.id === id)!;
+    const arme = ael.loadouts!.find((lo) => lo.id === ael.activeLoadoutId)!;
+    ael.loadouts = armeEnMain ? [arme, { id: 'lo-vide' }] : [{ id: 'lo-vide' }, arme];
+    ael.activeLoadoutId = armeEnMain ? arme.id : 'lo-vide';
+    recomputeLoadout(ael, CAT);
+    expect(() => runEnemyAI(banc.getState, banc.setState, id)).not.toThrow();
+    expect(banc.getState().battle!.combatants.find((c) => c.id === id)!.activeLoadoutId).toBe(arme.id);
+  });
+
   it.each([['sigmar', true], ['shallya', false]] as const)('bénit de %s, hors contact : prend sa fronde, %s (LDB 40 l.25-31)', (spec, prise) => {
     const id = setup();
     const ael = banc.getState().battle!.combatants.find((c) => c.id === id)!;

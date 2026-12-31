@@ -2,8 +2,12 @@ import { journaliser } from '../combatLog';
 import { avecLesDus } from '../maladiesALaPorte';
 import { faitsDeCargaison } from '../carriers';
 import type { WorldMap } from '../worldMap';
-import { deDesPostesPerdus, deserter, contracterABord } from '../shipCrew';
+import {
+  deserter,
+  contracterABord,
+} from '../shipCrew';
 import { porteursABord } from '../conseilDeBord';
+import { deDesPostesPerdus } from '../registresDuBord';
 import { applyPerilEffectsNow } from '../authorPerils';
 import { entreeDe, regle } from '../../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
@@ -116,6 +120,7 @@ import { cloreLesTravaux, compterLUsure, resolveBoardEvent, subirLePeril, EMPETR
 import { jouerLEvenementDePort } from './escale';
 import {
   acheverLeVoyageRapide,
+  ouvrirLaTraverseeRapide,
   passerLaNuitEnMer,
   reprendreLeTempsEnMerApresEffet,
   ouvrirLaJournee,
@@ -163,6 +168,7 @@ export const TABLES = {
     compterLUsure: (get, set, { avant }) => compterLUsure(get, set, avant),
     evenementDePort: (get, set, { verbe: _verbe, ...evenement }) => jouerLEvenementDePort(get, set, evenement),
     acheverLeVoyageRapide: (get, set) => acheverLeVoyageRapide(get, set),
+    ouvrirLaTraverseeRapide,
     passerLaNuitEnMer,
     poursuivreLeJourEnMer: (get, set) => pushStep(set, coutureStep({
       id: idDansLaSequence(get, 'mer-suite-du-jour', 'travelDay'), kind: 'merProgressionChoix', label: t('sv.progression'), icon: 'voyage/ancre', meta: { suiteDuJour: true },

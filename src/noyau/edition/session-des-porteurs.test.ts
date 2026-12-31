@@ -1,4 +1,5 @@
 /** La session d'édition, le geste `valeur` : un champ de la scène, d'une entité, d'un navire, d'une coque. */
+import { FICHE_DE_HEROS_DE_TEST } from '../../data/schemas/grammaire/ficheDeHeros.testkit';
 import { describe, expect, it } from 'vitest';
 import { isWalkable, type Scene } from '../monde/scene';
 import { buildScene } from '../mapSpec';
@@ -13,7 +14,7 @@ import {
   type GesteDEdition,
   type SessionDEdition,
 } from './session';
-import { editer } from './gestes';
+import { editer, refusDuPatch } from './gestes';
 import { poserLesNavires, provenanceDesNavires } from '../planDeNavire';
 import { validateScene } from '../validateScene';
 import { flowFromEffects } from '../monde/flow';
@@ -676,6 +677,25 @@ describe('les postes d’une coque au formulaire tiré du schéma (#3606 M1f)', 
     expect(coque(choisie).postes![0].selectedAmmo).toEqual({ id: 'mitraille-et-poudre' });
     expect(refusDeLaValeur(choisie, valeur(['postes', 0, 'munitions', 'mitraille-et-poudre'], undefined)), 'la munition choisie quitte le coffre')
       .toEqual({ regle: expect.stringContaining('hors du coffre') });
+  });
+
+  it('le patch de l’inspecteur passe par le juge du schéma : ni créature sur une coque ou une fiche de héros, ni pièce qui ne charge pas son coffre (MyEdO/game#5723)', () => {
+    const { vehicule: _coque, postes: _postes, ...nu } = coque(cogue);
+    const scene = sceneEditee(cogue);
+    const heros = editer(ouverteSur({ ...scene, entities: scene.entities.map((e) => (e.id === nu.id ? { ...nu, heros: FICHE_DE_HEROS_DE_TEST } : e)) }), { geste: 'selectionner', porteur: { sorte: 'entite', id: nu.id } });
+    const creature = { geste: 'entite', patch: { ref: 'humain' } } as const;
+    for (const [s, regle] of [[cogue, 'corps EXCLUSIFS'], [heros, 'fiche de héros EXCLUSIVE']] as const) {
+      expect(refusDuPatch(s, creature)).toEqual({ regle: expect.stringContaining(regle) });
+      expect(editer(s, creature)).toBe(s);
+    }
+    const dote = jouer(cogue, valeur(['postes', 0, 'munitions', 'mitraille-et-poudre'], 3));
+    const baliste = { geste: 'poste', patch: { engin: 'baliste' } } as const;
+    expect(refusDuPatch(dote, baliste)).toEqual({ regle: expect.stringContaining('ne charge pas') });
+    expect(editer(dote, baliste)).toBe(dote);
+    const [poste, ...autres] = coque(cogue).postes!;
+    const videe = jouer(cogue, valeur(['postes'], [{ ...poste, munitions: undefined, selectedAmmo: undefined }, ...autres]));
+    expect(coque(jouer(videe, baliste)), 'la pièce change, la coque reste la même').toEqual({ ...coque(videe), postes: [{ ...coque(videe).postes![0], engin: { id: 'baliste' } }, ...autres] });
+    expect(refusDuPatch(cogue, { geste: 'entite', patch: { facing: 'E' } })).toBeNull();
   });
 
   it('seule une coque offre ses postes', () => {

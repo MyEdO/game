@@ -53,6 +53,7 @@ import { isOutOfAction } from '../engine/poseDesEtats';
 import { nomDe } from '../engine/nom';
 import { entreeDeGeste } from '../engine/journal';
 import { garanti } from '../lib/garanti';
+import { estDuBord } from './registresDuBord';
 import { idDEtiquetteDObjet } from '../lib/entityId';
 import { accueilDuGroupe } from './accueil';
 import { campDe } from './camps';
@@ -82,10 +83,10 @@ import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { type Applique } from '../engine/faits';
 
 /** Les fiches des PNJ « personnage » présents dans la scène (`ficheDuPnjDeScene` : groups/causesPeur/Terreur/size), sous
- *  l'`accueil` du groupe. Un embusqueur caché n'inspire pas la Peur avant le combat. */
+ *  l'`accueil` du groupe, hors des gens de son bord, avec qui il vit. Un embusqueur caché n'inspire pas la Peur avant le combat. */
 export function sceneFearSources(s: EtatDesFichesDePnj, accueil: AccueilDuGroupe | null): Combatant[] {
   return (s.scene?.entities ?? [])
-    .filter((e) => e.kind === 'personnage' && !enEmbuscade(e))
+    .filter((e) => e.kind === 'personnage' && !enEmbuscade(e) && !estDuBord(e.id))
     .map((e) => ficheExigeeDuPnjDeScene(s, e, accueil));
 }
 

@@ -1,4 +1,6 @@
 /** Le conseil de bord : la semaine du navire, la paie et la chanson. */
+import { tombesDuBord } from './gensDuBordEnBataille';
+import { shipboardSouls, blessuresDuBord, inscritsDuBord } from './registresDuBord';
 import { cielAlentour, cielSubiPar, type EtatDeLaMeteo, meteoDuLieu } from './meteoDuLieu';
 import { entreeDeRefus, type EntreeDuJournal } from '../engine/journal';
 import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
@@ -20,15 +22,13 @@ import {
   scoreDuMoral,
   maladieFaitRage,
   type ConstatDuBord,
-  type CrewHireATerme,
 } from '../engine/crewMorale';
 import { fromBrass } from '../engine/money';
 import { payerLesGages, porteursDeLaCotisation, refusDesPorteurs, refusDuMontant } from './bourseFlow';
 import { navireVise } from './navireOps';
 import { tonDuFait } from './recapLine';
 import { cadenceAutoCombat } from '../engine/cadence';
-import { REGISTRES_DU_BORD, type CampaignVessel, type Compagnie, type Jeu, type RegistreDuBord } from './etat';
-import { nombreDHommes, POSTES_DU_LIEU } from '../engine/effectifs';
+import { type CampaignVessel, type Jeu } from './etat';
 import type { NightEntry } from './restFlow';
 import type { PendingBase } from './fluxDeJet/contrat';
 import { voieEnVigueur, profilNavalDe } from '../engine/coque';
@@ -57,7 +57,6 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { t } from '../i18n';
 import type { Get, Set as SetFn } from './flowTypes';
 import { actorIn, equipageApte, inBattleId } from './monde/combatants';
-import { compagnieParId } from './compagnies';
 import { garanti } from '../lib/garanti';
 import type { Dir8 } from '../geometry/dir8';
 import { capEnCombat } from './planDeNavire';
@@ -123,20 +122,6 @@ export function propulsionEnJeu(get: () => Pick<JeuDuNoyau, 'vessel'> & EtatDuVe
   );
   const remorque = remorqueDuBord(ship, enVigueur, vent, cat);
   return remorque ? { ...enVigueur, competence: remorque.competence, remorque } : enVigueur;
-}
-
-/** Les hommes en nombre de la compagnie du groupe (`Compagnie.effectif`), qui embarquent avec lui. MyEdO/game#7672 */
-export const troupeDuGroupe = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>): Compagnie['effectif'] => compagnieParId(s, s.compagnieDuGroupe)?.effectif;
-
-/** Les gens à bord du navire de campagne : les héros vivants, les inscrits aux registres du bord (`nombreDInscrits`), et la
- *  troupe du groupe (`troupeDuGroupe`), qui y prend place, mange et prête ses bras sans être inscrite. L'équipage et la troupe
- *  mangent la cale le jour (`consumeCrewProvisions`), les héros à leur entretien (`runDailyUpkeep`). PUR.
- *  MDG 54 l.21 ; MDG 72 l.7, MDG 76 l.5, MDG 77 l.5, l.11-20 */
-export function shipboardSouls(s: Pick<JeuDuNoyau, 'party' | 'vessel' | 'compagnies' | 'compagnieDuGroupe'>): { heroes: number; crew: number; troupe: number; total: number } {
-  const heroes = s.party.filter((h) => !h.dead).length;
-  const crew = s.vessel ? nombreDInscrits(s.vessel) : 0;
-  const troupe = s.vessel ? nombreDHommes(troupeDuGroupe(s)) : 0;
-  return { heroes, crew, troupe, total: heroes + crew + troupe };
 }
 
 /** Un porteur de maladies à bord (`porteursABord`). */
@@ -220,7 +205,7 @@ export function effectifDuNavire(get: Get, ship: Combatant, combatants: Combatan
   const campagne = vessel && estLeNavireDeCampagne(ship, vessel) ? vessel : undefined;
   const minimum = propulsionEnJeu(get, ship).crew;
   const voie = voieEnVigueur(ship, etat.travelPlan, catalogue);
-  if (campagne) return { minimum, presents: brasDeLEquipage(equipageApte(party.map((h) => actorIn(etat, h.id) ?? h)), voie, catalogue) + shipboardSouls(etat).crew + shipboardSouls(etat).troupe - blessuresDuBord(etat).filter((reste) => !etat.battle || reste === 0).length };
+  if (campagne) return { minimum, presents: brasDeLEquipage(equipageApte(party.map((h) => actorIn(etat, h.id) ?? h)), voie, catalogue) + shipboardSouls(etat).crew + shipboardSouls(etat).troupe - blessuresDuBord(etat).filter((reste) => !etat.battle || reste === 0).length - tombesDuBord(etat.battle) };
   const nominal = profilNavalDe(ship, catalogue)?.crew ?? 0;
   const named = (ship.crewIds ?? []).map((id) => combatants.find((c) => c.id === id)).filter((c): c is Combatant => !!c && !tireLaCoque(c, catalogue));
   const valides = exposedCrew(named);
@@ -486,16 +471,3 @@ export function chansonsDuChanteur(s: Jeu & Partial<CatalogueDeLaPartie>): strin
   const chanteur = inBattleId(s.battle, etapeDeLaChanson(s)?.actorId ?? '');
   return chanteur ? chansonsConnues(chanteur, catalogueDu(s)) : [];
 }
-
-/** Les postes du bord dans leur ordre : les registres de l'équipage par rôle (`REGISTRES_DU_BORD`), chaque inscrit à son
- *  rôle. MDG 77 l.11-20 */
-export const inscritsDuBord = (s: { vessel: Pick<CampaignVessel, RegistreDuBord> | null }) => REGISTRES_DU_BORD.flatMap((registre) => (s.vessel?.[registre] ?? []).map((h: CrewHireATerme) => ({ ...h, registre })));
-
-/** Le nombre d'inscrits aux registres du bord. MDG 77 l.11-20 */
-export const nombreDInscrits = (vessel: Pick<CampaignVessel, RegistreDuBord>): number => inscritsDuBord({ vessel }).reduce((n, h) => n + h.count, 0);
-
-/** Ce qu'il reste de Blessures à chaque blessé des inscrits et de la troupe du groupe. */
-const blessuresDuBord = (s: Pick<Jeu, 'vessel' | 'compagnies' | 'compagnieDuGroupe'>): number[] => {
-  const troupe = troupeDuGroupe(s);
-  return [...inscritsDuBord(s), ...POSTES_DU_LIEU.flatMap((p) => troupe?.[p] ?? [])].flatMap((l) => l.blessures ?? []);
-};

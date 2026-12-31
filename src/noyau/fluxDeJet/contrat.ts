@@ -120,33 +120,6 @@ export function deDuJet(t: CibleMesuree & { roll: number; base?: number }, crita
   return { roll: t.roll, cible: cibleDe(t), ...(t.base != null ? { base: t.base } : {}), critable };
 }
 
-/**
- * Lentille de DÉRIVATION des verbes d'influence (Chance +1 DR / Résilience « Je ne faillirai pas ! » /
- * Résistance Menace). Ces règles sont GLOBALES (LDB 17 l.24/68) : quand un flux fournit sa lentille,
- * la fabrique compose `ajouterUnDR`/`forcerLaReussite`/`imposerLeResultat`/`deciderLIssue` DEPUIS elle — la mécanique vit
- * seulement ICI, le flux ne déclare que SA FORME. Un flux sans lentille retombe sur le chemin `resolve(forced)`
- * / `bonus.derive` (repli). Le `+1 DR` passe TOUJOURS par `bumpSL`, qui n'écrit jamais `success`
- * (LDB 17 l.24 ; succès du Test : LDB 12 l.11).
- */
-export interface RollFlowLens<P extends PendingBase, Slot extends PendingBase = P> {
-  /** TestResult ACTEUR courant du slot (post-jet), ou `null` (pas encore lancé / rien à re-dériver). */
-  actorTR: (slot: Slot) => TestResult | null;
-  /** Re-dérive le patch du slot depuis un TestResult acteur canonique — FINISHER PUR (aucun RNG) : re-oppose
-   *  contre le figé si opposé, projette vers la forme concrète. `null` = cas interdit (pas de dépense). */
-  applyRoll: (s: JeuLu, slot: Slot, actor: Combatant, get: Get, tr: TestResult, p: P) => Partial<Slot> | null;
-  /** Cible du dé de l'acteur (valeur ≤ = réussite) → source de `maxForcedRoll`/`evaluateTest`. ABSENT ⇒ le
-   *  flux ne construit jamais de dé forcé (opposé binaire → `forceWin` ; pas de picker → pas de setForcedRoll). */
-  dieTarget?: (slot: Slot, actor: Combatant, s?: JeuLu) => Cible | null;
-  /** Plancher de DR d'une réussite forcée (défaut 1 ; opposé attaque/défense : DR de l'opposant + 1). */
-  floorSL?: (slot: Slot, actor: Combatant) => number;
-  /** forceSuccess « sans re-dériver le dé » : opposé BINAIRE (→ issue « success ») ou flip-success simple.
-   *  PRÉSENT ⇒ forceSuccess l'utilise au lieu de `applyRoll(forcedTR(…))`. `null` = interdit / déjà réussi. */
-  forceWin?: (slot: Slot, actor: Combatant, tr: TestResult | null) => Partial<Slot> | null;
-  /** Ce que teste le dé de l'acteur (#4848), le sujet qui calcule sa cible : le jet que la fabrique construit
-   *  (`forcedTR`, `jeterLeDe`) le nomme. */
-  teste: (s: JeuLu, slot: Slot, actor: Combatant, p: P) => CeQueTeste;
-}
-
 /** Le jet que porte l'étape au curseur de la séquence, tant que rien ne l'a validée : ce qui l'y lit, `null` quand elle n'en
  *  porte pas, et l'étape qui le porte réécrit. */
 export interface AttenteDeLEtape<P> {
@@ -171,9 +144,11 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
      *  le dit (`refuserGeste`) et ne fait rien ; une lecture (`reverseAvailable`) n'en écrit rien. Absent : tout slot
      *  se joue. */
     refusDuSlot?: (s: JeuLu, pid: string, enFace?: boolean) => RaisonDuRefus | null;
+    /** Flux SÉQUENTIEL : le slot que vise un geste ou une lecture sans rangée. Absent : le premier. */
+    courante?: (p: P) => Slot | undefined;
     /** Le jet sans rangée de la fenêtre, quand il n'est pas celui de chaque rangée à lancer (`rangeesALancer`) : la
      *  séquence entière (« Tout résoudre », `cascade`). Absent : chaque rangée à lancer. */
-    sansRangee?: (get: Get, set: Set) => void;
+    sansRangee?: { jouer: (get: Get, set: Set) => void; fermeture: (p: P, s: Jeu) => FermetureDuJet | null };
     /** Ce qui ferme les verbes de jet du slot `pid` dont le jet n'est pas le sien (affichage, bande), ses réglages suivant leur
      *  phase ; `null` : le slot jette le sien, ou n'a pas la main. */
     fermetureSansJet?: (p: P, pid: string) => FermetureDuJet | null;
@@ -226,19 +201,13 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
      *  de l'aperçu et de l'application — `success` REFLÈTE le jet réel, jamais forcé. */
     evaluate: (s: JeuLu, slot: Slot, actor: Combatant, get: Get<Jeu>, tr: TestResult, p: P) => { patch: () => Partial<Slot>; issue: IssueDuDe } | null;
   };
-  /** Lentille de dérivation des verbes d'influence (cf. `RollFlowLens`). PRÉSENTE ⇒ la fabrique compose
-   *  bonusSL/forceSuccess/setForcedRoll/resist depuis elle (le `bonus` et la branche `if(forced)` de
-   *  `resolve` deviennent inutiles pour ce flux). ABSENTE ⇒ repli byte-identique sur le chemin actuel. */
-  lens?: RollFlowLens<P, Slot>;
   /**
    * ACCESSEUR DE DÉ — la SEULE chose qu'un flux déclare pour recevoir, du socle : le sélecteur de dé
    * (Résilience « vous choisissez le résultat », LDB 17 l.68), l'ÉVALUATION d'un dé FIXÉ (option de
    * confort) et son marquage. Aucune logique locale : `read` dit OÙ vivent `{roll, target}` du slot,
    * `write` PROJETTE un `TestResult` re-dérivé sur la forme de ce slot.
    *
-   * Un flux à `lens` l'obtient GRATUITEMENT (`actorTR` → `read`, `applyRoll` → `write`) : ne le déclarer
-   * que si la forme du résultat est propre au flux (attaque, incantation, étape de cascade…). Ajouter un
-   * flux demain = déclarer cet accesseur, rien d'autre — l'évaluation, elle, vit dans `makeRollFlow`.
+   * Ajouter un flux = déclarer cet accesseur, rien d'autre — l'évaluation, elle, vit dans `makeRollFlow`.
    *
    * `write` reçoit un `TestResult` NATUREL (issu d'`evaluateTest`) sans plancher de DR :
    * les planchers (DR +1 d'un Test opposé, NI d'une incantation) appartiennent au chemin RÉSILIENCE, pas
@@ -249,7 +218,7 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
     write: (s: JeuLu, slot: Slot, actor: Combatant | undefined, get: Get, tr: TestResult, p: P) => Partial<Slot> | null;
     /** LDB 12 l.28, l.77, l.102 */
     policy?: (s: JeuLu, p: P) => TestPolicy | undefined;
-    /** POLITIQUE Résilience : plancher de DR d'une réussite forcée (défaut 1). Un Test OPPOSÉ le porte à
+    /** POLITIQUE Résilience : plancher de DR d'une réussite forcée (défaut 0). Un Test OPPOSÉ le porte à
      *  « DR de l'opposant + 1 » — LDB 17 l.68 : « vous l'emportez avec au moins DR +1 ». PARAMÈTRE, pas
      *  une branche : il ne concerne QUE le dé choisi au titre de la Résilience (un dé FIXÉ n'a aucun
      *  plancher, son issue est celle du dé). */
@@ -276,7 +245,7 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
    * `forcerLaReussite` = dé par défaut, `imposerLeResultat` = dé choisi). Un flux qui NE pose PAS `forcer`
    * n'offre simplement pas la Résilience (`forcerLaReussite`/`imposerLeResultat` y sont des no-op : reload,
    * marchandage, évaluation…). Aucune dérive `force`/`forceRoll` séparée — cf. `ForcedResolve`.
-   * OÙ vit le dé du flux se déclare par l'ACCESSEUR (`die`) ou la lentille (`lens`), jamais ici.
+   * OÙ vit le dé du flux se déclare par l'ACCESSEUR (`die`), jamais ici.
    */
   caps?: {
     forcer?: boolean;

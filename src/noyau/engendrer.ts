@@ -156,7 +156,7 @@ export function rangeeDeLEtape(etape: Generateur['etapes'][number], rangees: Ran
   const { tableId } = tirageDeLEtape(etape, rangees, cat);
   const category = garanti(tableStepDef(tableId, cat)?.entryCategory, tableId, 'catégorie des rangées de la table');
   const id = rangees[etape.id];
-  return { cible: { category, id }, libelle: refLabel(category, { id }, undefined, cat) };
+  return { cible: { category, id }, libelle: refLabel<string>(category, { id }, undefined, cat) };
 }
 
 /** Une rangée tirée d'un générateur : l'étape, son libellé, et la rangée, sa cible au Codex et son libellé. */

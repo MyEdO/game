@@ -330,12 +330,12 @@ export const opposantDuCoup = ({ battle }: Pick<Jeu, 'battle'>, cible: Combatant
  * son Avantage (`avantagesAuJet`). Une Déviation qu'un humain tranche borne la touche à sa Localisation ; un dé de
  * sauvegarde ou une nouvelle Localisation à tirer, ou un Destin à trancher, la borne aussi, avec l'Avantage de la touche seul ;
  * rien tant que la Localisation à tirer décide de la touche (`toucheATrancher`). Une mort automatique perd les Blessures
- * courantes. PUR. LDB 13 l.161 ; LDB 14 l.157 ; LDB 16 l.113 ; LDB 18 l.53 ; LDB 60 l.50 ; LDB 62 l.305 ;
+ * courantes. `frappeEnRetour` : la frappe passive due au défenseur. PUR. LDB 13 l.161 ; LDB 14 l.157 ; LDB 16 l.113 ; LDB 18 l.53 ; LDB 60 l.50 ; LDB 62 l.305 ;
  * LDB 63 l.30, l.32 ; LDB 85 l.98, l.278 ; LDB 43 l.107.
  */
 export function faitsAuJet(
   s: Jeu & Partial<CatalogueDeLaPartie>, jete: AttackResult, arme: Weapon, attaquant: Combatant, cible: Combatant,
-  grapple: boolean | undefined, differe: boolean,
+  grapple: boolean | undefined, differe: boolean, frappeEnRetour = false,
 ): FaitApplique[] {
   const cat = catalogueDu(s);
   if (toucheATrancher(jete, cible, cat)) return [];
@@ -359,7 +359,7 @@ export function faitsAuJet(
   let d = deroulerLesCritiques(s, p, cat);
   for (; d.fenetre && !d.fenetre.deviable; d = deroulerLesCritiques(s, { ...p, decides: [...d.plan, {}] }, cat));
   const aTirer = { ...d.compte.compte, critiques: d.compte.compte.critiques.filter((_, i) => d.plan[i]?.deviation !== 'devier') };
-  const avantages = avantagesAuJet(s.battle, res, arme, attaquant, opposant, aTirer, differe, cat);
+  const avantages = avantagesAuJet(s.battle, res, arme, attaquant, opposant, aTirer, differe, cat, frappeEnRetour);
   if (!res.hit) return avantages;
   const { compte, lieu, coupCritique } = d.compte;
   if (d.fenetre) return [localisation(lieu), ...tiers, ...avantages];

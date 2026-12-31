@@ -1423,6 +1423,8 @@ export type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFene
   | 'renoncement'
   | 'renseigner'
   | 'renverse'
+  | 'renversement'
+  | 'renverser'
   | 'renvoi'
   | 'reparation'
   | 'repartie'

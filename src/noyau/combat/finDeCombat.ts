@@ -1,3 +1,4 @@
+import { balayerLesNavires } from './renforts';
 import { retirerLePoste } from '../../engine/items/lacher';
 import { isEngin } from '../../engine/structures';
 import { evacuerLesVehicules } from '../stationABord';
@@ -27,9 +28,7 @@ import type { TestResult } from '../../engine/tests';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { tenirLesBetesDuNavire } from '../navireOps';
 import { brulerHorsDuRound } from '../incendieDeCoque';
-import { monterLesVagues, resolveShipUnits } from '../shipCrew';
 import { adversesEnJeu, seFinitSansLeGroupe } from './blocsEnJeu';
-import { faireEntrerLaReserve, SANS_RENFORT, type RenfortsEntres } from '../entreeDesHeros';
 import { accueillirLesRenforts } from './entreeEnLice';
 import { beginShipwreck } from '../shipwreck';
 import { isInanimate } from '../../engine/structures';
@@ -545,16 +544,8 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
   if (defaireLesCouples(get, set)) verser(drainPendingLog(get, set).map((e) => e.entree));
   if (scene) verser(evacuerLesVehicules(battle, scene, { idNeuf: get().forgerUnId, catalogue: get().catalogue }));
   if (accorderLOrdreDesAppareils(get, set)) balaye = true;
-  // Les renforts, puis les navires comme UNITÉS (MDG 59-77) : une coque COULÉE emporte son équipage par-dessus bord, une coque sans équipage en
-  // état est PRISE et sort du combat. La réserve d'abordage d'une coque monte AVANT qu'elle soit déclarée prise. MDG 79 l.62, l.68
-  const balayerLesNavires = (b: BattleState): RenfortsEntres => {
-    const vagues = scene ? monterLesVagues(get(), b, scene) : SANS_RENFORT;
-    const reserve = b.round >= (b.scenario?.reserve?.auRound ?? Infinity) ? faireEntrerLaReserve(get, b) : SANS_RENFORT;
-    const journal = [...vagues.journal, ...reserve.journal, ...resolveShipUnits(b.combatants, get().catalogue)];
-    return { entrants: [...vagues.entrants, ...reserve.entrants], journal };
-  };
-  const renforts = balayerLesNavires(battle);
-  verser(renforts.journal);
+  const renforts = balayerLesNavires(get, battle);
+  verser(renforts.lignes);
   // Reddition à seuil de dommage (#215) : une cible sous le seuil de son objectif `woundsThreshold` sort du combat.
   verser(resolveSurrenderThreshold(battle, battle.victoryCondition, get().catalogue));
   // Les lignes de grappin rompues, et l'échappée. MSRC 43 l.70
@@ -570,8 +561,8 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
   if (enFuite.length) {
     const b = get().battle!;
     // MDG 65 l.68 ; MDG 79 l.62, l.68 ; MSRC 43 l.72-74
-    const navires = balayerLesNavires(b);
-    journaliser(get, set, [], 'information', { extra: [...evLines(enFuite, 'fuite'), ...evLines([...navires.journal], 'detail')] });
+    const navires = balayerLesNavires(get, b);
+    journaliser(get, set, [], 'information', { extra: [...evLines(enFuite, 'fuite'), ...evLines([...navires.lignes], 'detail')] });
     bus.emit(EVT.SCENE_DIRTY);
     accueillirLesRenforts(get, set, navires.entrants);
   }

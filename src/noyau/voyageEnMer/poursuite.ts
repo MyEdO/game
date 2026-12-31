@@ -1,7 +1,7 @@
+import { shipboardSouls } from '../registresDuBord';
 import { nomDuNavire } from '../carriers';
 import { ouvrirLeRepos } from '../ouvertureDuRepos';
 import type { TravelRecapDay } from '../devisDeTrajet';
-import { shipboardSouls } from '../conseilDeBord';
 import { entreeDe, regle } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';

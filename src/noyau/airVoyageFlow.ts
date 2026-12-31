@@ -1,4 +1,5 @@
 /** Le voyage en aéronef : le navire de campagne, sur une route de la voie de procédure `air`. EER 014 l.7-45 ; DPG 21 l.31-33 ; DPG 29 l.21-66 */
+import { nombreDInscrits } from './registresDuBord';
 import type { RiverWindDirId } from '../data/schemas/defs/voyage/river-navigation';
 import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
 import type { StakeRef } from '../data';
@@ -56,7 +57,7 @@ import { dieStep } from './etapesSansTest';
 import { tableStep } from './etapesATable';
 import { testeurPrevu } from './jetDeGroupe';
 import { peserLaCoque, voyageShip } from './voyageEnMer/coque';
-import { nombreDInscrits, propulsionEnJeu } from './conseilDeBord';
+import { propulsionEnJeu } from './conseilDeBord';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { GenreDEtape } from './tablesPosees';
 import { maladiesAuDepart } from './voyageursDuTrajet';

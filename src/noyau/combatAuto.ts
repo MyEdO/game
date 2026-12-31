@@ -49,7 +49,7 @@ import {
 } from './modalArbiter';
 import { porteursDeLEtape } from './cascade';
 import { stepReady } from './jetDeLEtape';
-import { FLOWS } from './rollFlowSpecs';
+import { FLOWS, fermetureDeToutResoudre } from './rollFlowSpecs';
 import { stepInteraction } from './interactionDEtape';
 import { FLOW_VERBS, NOM_DU_VERBE_DE_JET, type FlowKey, type FluxDuVerbe, type FlowVerbs } from './flowVerbs';
 import { aiDriven, decidingSeat, detientLAutoriteDuJeu, withActingSeat } from './netOwnership';
@@ -396,7 +396,7 @@ function autoResolveCascade(get: Get, set: Set, siege: number): void {
     return;
   }
   const avant = get();
-  jouerPourLeSiege(avant, siege, () => get().jetLancer('cascade'));
+  jouerPourLeSiege(avant, siege, () => { if (!fermetureDeToutResoudre(avant.pendingCascade!, avant)) avant.jetLancer('cascade'); });
   // Le bilan ou l'étape suivante ; un jet qu'un autre siège doit encore se réveille à son écriture (`planifierLeTickAuto`).
   if (get() !== avant) programmer(() => tickCombatAuto(get, set), beatHold(get, 'autoResolve'));
 }

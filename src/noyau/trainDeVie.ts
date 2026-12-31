@@ -17,7 +17,7 @@ import { choiceStep } from './rollSeam';
 import { startCascade } from './cascade';
 import { debitBourse, refusDeBourse } from './bourseFlow';
 import { ecrireActeur } from './monde/combatants';
-import { membreParId } from './compagnies';
+import { membreParId, membresDeLaCompagnieDuGroupe } from './compagnies';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { Get, Set } from './flowTypes';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
@@ -54,15 +54,16 @@ const avecLesJugees = ({ semaine, jours, depense, veilleNourrie }: TrainDeVie, j
  *  (`depenses`, héros → jour → sous de cuivre), et juge chaque semaine franchie (`avancerLeCompte`), puis applique les semaines tenues en tête de file (`appliquerLesTenues`) ; une semaine
  *  sous le seuil attend son règlement. Rend les lignes du bilan. EDO 84 l.13-22 */
 export function jugerLesTrainsDeVie(
-  get: Get, set: Set, heros: readonly { id: string; dernierJour: number; nourri: boolean }[], jour: number, depenses: ReadonlyMap<string, ReadonlyMap<number, number>>,
+  get: Get, set: Set, heros: readonly { id: string; dernierJour: number; nourri: (jour: number) => boolean }[], jour: number, depenses: ReadonlyMap<string, ReadonlyMap<number, number>>,
 ): { entree: EntreeDuJournal; actorId: string }[] {
   const lignes: { entree: EntreeDuJournal; actorId: string }[] = [];
   const ecrits: Record<string, { trainDeVie: TrainDeVie; activeEffects?: ActiveEffect[] }> = {};
   for (const { id, dernierJour, nourri } of heros) {
     const h = membreParId(get(), id);
-    if (!h || h.dead || !trainDeVieCompte(h)) continue;
+    const datees = depenses.get(id);
+    if (!h || h.dead || !trainDeVieCompte(h) || (jour <= dernierJour && !datees)) continue;
     const avant = compteOuvert(h, dernierJour);
-    const compte = avancerLeCompte(avant, dernierJour, jour, nourri, coutDUnJour(h), depenses.get(h.id) ?? new Map());
+    const compte = avancerLeCompte(avant, dernierJour, jour, nourri, coutDUnJour(h), datees ?? new Map());
     const a: Applique = [];
     for (const jugee of compte.jugees?.slice(avant.jugees?.length ?? 0) ?? []) {
       if (jugee.manque !== undefined) a.push(entreeDeFait(h, { genre: 'trainDeVie', cible: h.id, camp: campOf(h), valeur: -jugee.manque }));
@@ -95,12 +96,12 @@ function etapeDuTrainDeVie(h: Combatant): BuiltCascadeStep | undefined {
   });
 }
 
-/** L'étape du train de vie de chaque héros du groupe qui en a une (`etapeDuTrainDeVie`), sauf celle déjà offerte à la
+/** L'étape du train de vie de chaque membre de la compagnie du groupe, réserve comprise, qui en a une (`etapeDuTrainDeVie`), sauf celle déjà offerte à la
  *  cascade ouverte ou suspendue. */
 export function etapesDuTrainDeVie(get: Get): BuiltCascadeStep[] {
   const s = get();
   const offertes = new Set([s.pendingCascade, ...s.suspendedCascades].flatMap((c) => c?.participants.map((x) => x.id) ?? []));
-  return s.party.flatMap((h) => {
+  return membresDeLaCompagnieDuGroupe(s).flatMap((h) => {
     const etape = etapeDuTrainDeVie(h);
     return etape && !offertes.has(etape.id) ? [etape] : [];
   });

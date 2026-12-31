@@ -5,6 +5,7 @@
  * groupe entièrement à terre n'ouvre pas son campement : l'écran de défaite prend la main, le voyage et
  * la halte sont purgés.
  */
+import { carteDeMer } from './carteDeMer.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -21,7 +22,6 @@ import { buildScene } from './mapSpec';
 import { createHero, skillCharacteristicById } from '../engine/character';
 import { draineCascade } from './cascade.testkit';
 import { fixtureText } from '../i18n/fixtureText';
-import type { WorldMap } from './worldMap';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings/cascade';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
@@ -42,25 +42,16 @@ const aTerre = (party: Combatant[]): Combatant[] => party.map((h) => ({ ...h, co
 const issue = () => ({ partyWiped: get().partyWiped, travelPlan: get().travelPlan, pendingRest: get().pendingRest });
 const DEFAITE = { partyWiped: true, travelPlan: null, pendingRest: null };
 
-const seaMap: WorldMap = {
-  id: 'm', label: 'Mer',
-  places: [
-    { id: 'A', label: 'Salzenmund', pos: { x: 0, y: 0 }, scene: { id: 'port-a' } },
-    { id: 'B', label: 'Erengrad', pos: { x: 10, y: 0 }, scene: { id: 'port-b' }, port: { taille: 3, richesse: 3, production: ['bois-mer'] } },
-  ],
-  routes: [{ id: 'r1', a: { id: 'A' }, b: { id: 'B' }, km: 550, modes: ['mer'], voie: { id: 'maritime' }, seaHeading: 'est' }],
-} as never;
-
 function journeeDeMer(cadence: VoyageCadence): void {
   seedBattleRng(1);
   set({
     party: tousLesHerosDeScenario(idsDeTest).slice(0, 3),
     scene: { ...emptyScene('port-a', 2, 2), label: 'Port', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
-    battle: null, worldMap: seaMap, travelPlan: null, travelRecap: null, pendingRest: null,
+    battle: null, worldMap: carteDeMer, travelPlan: null, travelRecap: null, pendingRest: null,
     pendingCascade: null, suspendedCascades: [], gameTime: 8 * 60, lastUpkeepDay: 0,
     vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest() }, journal: [], partyWiped: false,
   } as never);
-  const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0] as never, { cadence })!;
+  const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0] as never, { cadence })!;
   set({ travelPlan: plan, party: aTerre(get().party) });
   runSeaDay(get, set);
   draineCascade(get, 80);
@@ -122,11 +113,11 @@ describe('#1595 — relâche à terre résolue sur place : un groupe à terre n�
     set({
       party: tousLesHerosDeScenario(idsDeTest).slice(0, 3),
       scene: { ...emptyScene('port-a', 2, 2), label: 'Port', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
-      battle: null, worldMap: seaMap, travelPlan: null, travelRecap: null, pendingRest: null, pendingShoreLeave: null,
+      battle: null, worldMap: carteDeMer, travelPlan: null, travelRecap: null, pendingRest: null, pendingShoreLeave: null,
       pendingCascade: null, suspendedCascades: [], gameTime: 8 * 60, lastUpkeepDay: 0,
       vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest({ score: 30 }), crew: [{ role: 'mousse', count: 15 }] }, journal: [], partyWiped: false,
     } as never);
-    const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0] as never)!;
+    const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0] as never)!;
     set({ travelPlan: { ...plan, kmDone: plan.km - 5, sea: { ...plan.sea!, daysAtSea: 5, milesToday: 5, weather: { ...plan.sea!.weather, vent: 'calme-plat' } } } });
     continueSeaDayAfterCascade(get, set);
     draineCascade(get, 80);

@@ -86,7 +86,7 @@ export const LEG: readonly HitLocation[] = ['jambeG', 'jambeD'];
 export function causeDure(c: Combatant, cause: NonNullable<ActiveEffect['tantQue']>): boolean {
   return 'sequelles' in cause
     ? cause.sequelles.some((uid) => (c.traumas ?? []).some((t) => t.uid === uid))
-    : (c.handGates ?? []).includes(cause.mainGatee);
+    : (c.handGates ?? []).some((g) => g.main === cause.mainGatee);
 }
 
 /** Une séquelle avant sa pose : son identité (`Trauma.uid`) lui vient de son porteur (`avecSequelles`). */

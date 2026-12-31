@@ -10,7 +10,7 @@ import type { NomDeDonnee, PlayerText } from '../../../i18n/playerText';
 import { garanti } from '../../../lib/garanti';
 import { estObjet } from '../../../lib/objet.mjs';
 import { dataLabel } from '../dataLabel';
-import { DATASET_DE_LA_CATEGORIE, DATASET_DE_L_ESPACE, type CategorieADataset } from '../_cles-de-dataset.generated';
+import { CLES_CODEX, DATASET_DE_LA_CATEGORIE, DATASET_DE_L_ESPACE, type CategorieADataset, type CleCodex } from '../_cles-de-dataset.generated';
 import { cleNichee, libelleDeLElement, lireCleDEspace, pasParId, suivreLeChemin } from '../grammaire/cle-d-espace';
 import type { Avancement } from '../grammaire/avancement';
 import type { RefASpecialisation } from '../grammaire/ref';
@@ -393,9 +393,9 @@ const libelleDeLaSomme = (s: Somme): string => formuleDeMonnaie('fixed' in s.cou
 /** CATÉGORIE CODEX de la collection nichée au bout de `suite` dans `fichier` (`[id].entries`, `tables.coque`) :
  *  celle dont le dataset porte l'espace `fichier#suite` (`DATASET_DE_L_ESPACE` → `DATASET_DE_LA_CATEGORIE`),
  *  tables générées depuis le `niche.categories` du def ; `undefined` pour une collection que le Codex n'expose pas. */
-export function categorieDeLaNiche(fichier: string, suite: string): string | undefined {
+export function categorieDeLaNiche(fichier: string, suite: string): CleCodex | undefined {
   const espace = cleNichee(fichier, suite);
   if (!Object.prototype.hasOwnProperty.call(DATASET_DE_L_ESPACE, espace)) return undefined;
   const { cle } = DATASET_DE_L_ESPACE[espace];
-  return Object.keys(DATASET_DE_LA_CATEGORIE).find((c) => DATASET_DE_LA_CATEGORIE[c].cle === cle);
+  return CLES_CODEX.find((c) => c in DATASET_DE_LA_CATEGORIE && DATASET_DE_LA_CATEGORIE[c].cle === cle);
 }

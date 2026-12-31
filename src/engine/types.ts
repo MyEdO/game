@@ -24,7 +24,7 @@ import type { Elan } from './elan';
 import type { Conservation } from './harvest';
 import type { BodyShape, CharKey, ContexteDeTest, Difficulty, MaximumDesBlessures } from './difficultes';
 import type { CastPenalty, EffectSource, OuvrageDeCoque } from './lignesDeModificateur';
-import type { ItemInstance, Main, ShipPoste, Weapon, WeaponLoadout } from './objetPossede';
+import type { ItemInstance, ShipPoste, Weapon, WeaponLoadout, GateDeMain } from './objetPossede';
 import type {
   CasesDuNiveau,
   CauseDuDeces,
@@ -272,9 +272,9 @@ export interface Combatant {
   /** Coque/navire (`bodyShape:'vehicule'`) : `id`s des Combattants d'ÉQUIPAGE exposés à bord (MDG 71-77).
    *  Un Critique « Équipage » et les Éclats reviennent à ces marins (Critiques de personnage / Dégâts). */
   crewIds?: string[];
-  /** Coque : les marins de la créature `ref` encore en RÉSERVE à bord, qui montent à l'abordage par vagues de
-   *  `vague` quand tout l'équipage exposé (`crewIds`) est hors de combat (`monterLesVagues`). MDG 79 l.62, l.68 */
-  reserveDAbordage?: { ref: string; restant: number; vague: number };
+  /** Coque : les marins encore en RÉSERVE à bord, de la créature `ref`, ou sans elle les gens du bord du navire de campagne, qui
+   *  montent à l'abordage par vagues de `vague` (`monterLesVagues`, `releverLesGensDuBord`). MDG 65 l.68 ; MDG 79 l.62, l.68 */
+  reserveDAbordage?: { ref?: string; restant: number; vague: number };
   /** Pièces d'artillerie MONTÉES sur ce Combattant-coque (source de vérité, MDG 54-70). Au spawn, chaque
    *  poste pose son arme sur le chef de pièce via `mannedPoste`. */
   postes?: ShipPoste[];
@@ -620,9 +620,8 @@ export interface Combatant {
   traumas?: Trauma[];
   /** Mains « ensanglantées » par un Critique Main ensanglantée (AA 46 l.49, op `handGate`) : chaque main
    *  gatée impose un Test de Dextérité (+20) AVANT toute Action employant l'arme qu'elle tient
-   *  (`attackHandGate`) ; sur un Échec, l'objet glisse (op `disarm`). Le gate tient TANT QUE l'État
-   *  Hémorragique tient — `retirerLEtat` purge ce marqueur dès que l'Hémorragique tombe à 0. */
-  handGates?: Main[];
+   *  (`attackHandGate`) ; sur un Échec, l'objet glisse (op `disarm`). */
+  handGates?: GateDeMain[];
   /** Points de Corruption (LDB 19) — dérive de l'âme vers le Chaos. Gagnés par expositions/
    *  Sombres Pactes/contrecoups magiques ; au-delà de BFM+BE : Test `corrompu` (LDB 19 l.70). Persisté. */
   corruption?: number;

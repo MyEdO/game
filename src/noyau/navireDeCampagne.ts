@@ -1,5 +1,6 @@
 /** Le navire de campagne pris et rendu : confié par le récit, armé à quai depuis le registre des possessions, désarmé pour
  *  y revenir. MyEdO/game#7899 */
+import { nombreDInscrits } from './registresDuBord';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { NavirePossede, Possession } from '../engine/possession';
 import { entreeDeGeste } from '../engine/journal';
@@ -16,7 +17,6 @@ import { ecrireLePorteur, rencontreEngagee } from './monde/combatants';
 import { refusAQuai } from './portFlow';
 import { refusDAcces, refusDeDetention } from './possessionsFlow';
 import { refuserGeste } from './refusVisible';
-import { nombreDInscrits } from './conseilDeBord';
 import { quaiDuGroupe } from './worldMap';
 
 type Partie = Jeu & Partial<CatalogueDeLaPartie>;

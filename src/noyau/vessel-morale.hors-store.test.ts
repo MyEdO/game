@@ -1,10 +1,11 @@
+import { deDesPostesPerdus, postesPerdus, nombreDInscrits } from './registresDuBord';
 import { enJours, auxDes, maladieAuxDes } from '../engine/maladie.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
-import { desDeLaDesertion, deserter, applyVesselCrewLoss, deDesPostesPerdus, postesPerdus, varierLaJaugeDuNavire } from './shipCrew';
-import { semainesDuConseil, choixDePaieOuverts, resolveVesselWeek, porteursABord, nombreDInscrits } from './conseilDeBord';
+import { desDeLaDesertion, deserter, applyVesselCrewLoss, varierLaJaugeDuNavire } from './shipCrew';
+import { semainesDuConseil, choixDePaieOuverts, resolveVesselWeek, porteursABord } from './conseilDeBord';
 import { pickActiveModalKey } from './modalArbiter';
 import { navireVise } from './navireOps';
 import { draineEtapes, poseLeMaximum, tomberLesDes, type PoseDe } from './cascade.testkit';

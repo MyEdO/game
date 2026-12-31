@@ -19,7 +19,7 @@ import { mouvementDeLaChute, type RefusFranchissement, metresRetenus, planFranch
 import { type Scene, isWalkable } from './monde/scene';
 import { escaladeDuPas } from './monde/escalade';
 import { echelleDe, echelleDuFait } from '../geometry/grid';
-import { inBattleId, meneurDeboutDuMonde, estDebout, porteurParId } from './monde/combatants';
+import { actorIn, inBattleId, meneurDeboutDuMonde, estDebout, porteurParId } from './monde/combatants';
 import { garanti } from '../lib/garanti';
 import { activeCombatant } from './combat/arme';
 import { mobileDuTour, refusDuTour } from './combat/deplacement';
@@ -174,9 +174,8 @@ export function gestesDeplacantsOuverts(s: Jeu & Partial<CatalogueDeLaPartie>): 
 function reglerLaChute(get: Get, set: Set, chute: ChuteVolontaire, rangees: readonly BatchParticipant[]): void {
   const { scene, mode, battle, catalogue } = get();
   if (!scene) return;
-  const pool = mode === 'battle' ? (battle?.combatants ?? []) : get().party;
   const chutes = chute.tombants.flatMap((d) => {
-    const c = pool.find((x) => x.id === d.id);
+    const c = actorIn(get(), d.id);
     const retenus = metresRetenus(chute, d);
     const jet = rangees.find((r) => r.id === d.id)?.result;
     const m = d.tenter && estJete(jet) ? fallFromTest(jet, retenus, catalogue).effectiveMetres : retenus;

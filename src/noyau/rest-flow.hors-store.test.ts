@@ -312,9 +312,7 @@ describe('régression T-bourse (#531, buildNightCascade) — gages débités CET
 
     // Les gages ont bien été prélevés cette nuit-là (le débit CLONE l'objet héros — `withBourseMoney`).
     expect(toBrass(partyMoneyTotal(banc.getState))).toBeLessThan(toBrass({ gold: 10, silver: 0, brass: 0 }));
-    // AVANT le fix : la dissipation d'Exténué (mutation eager, l.523/534 de buildNightCascade) s'appliquait
-    // sur la réf PÉRIMÉE (capturée avant le débit) et se perdait au commit final — le héros restait Exténué
-    // malgré une nuit de repos complète.
+    draineEtapes(banc.getState, 20, () => 1);
     expect(stacks(banc.getState().party[0], 'extenue')).toBe(0);
   });
 });
@@ -564,7 +562,7 @@ describe('CHEMIN RÉEL — la règle d’une étape de maladie est celle du SYMP
     expect(entreeDe('symptoms', stake.key.entryId, catalogue)?.id).toBe('blesse');
     // REPLI prouvé AU BÂTISSEUR, sur le MÊME chemin réel : une étape SANS entrée jouée (Récupération)
     // ne fabrique aucun `entryId` et garde la fiche de son `kind`.
-    const recovery = p!.participants.find((s) => s.kind === 'recuperation');
+    const recovery = draineEtapes(banc.getState, 20, () => 1).find((s) => s.kind === 'recuperation');
     expect(recovery, 'la nuit porte aussi le Test de Récupération').toBeTruthy();
     const enjeu = recovery?.stake;
     if (!enjeu || !('key' in enjeu)) throw new Error('Clé d’enjeu de la Récupération absente');

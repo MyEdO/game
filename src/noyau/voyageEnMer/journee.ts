@@ -29,6 +29,8 @@
  * l'effectif minimal → Manque de bras (MDG 72 l.50). En combat, l'équipage est réel
  * (`battle.combatants`) et le Manque de bras s'applique aussi (`shipCrew.ts`).
  */
+import { shipboardSouls } from '../registresDuBord';
+import { embarquer } from './bord';
 import { cielSubiPar, meteoDuLieu } from '../meteoDuLieu';
 import { pasDeLaReserve, reserveEpuisee } from '../clockHooks';
 import type { IdDeLieu } from '../../lib/idDeLieu';
@@ -44,7 +46,7 @@ import { finishRecap, segmentDuVoyage } from '../travelFlow';
 import { arriverAuTerme, soignerALArrivee } from '../arriveeDuVoyage';
 import { rangerLesEvenements } from '../evenementDuJour';
 import { equipageImplique, shipMoraleScore, desDeLaDesertion } from '../shipCrew';
-import { constatDeLaRelache, noterLeConstat, shipboardSouls, porteursABord, propulsionEnJeu } from '../conseilDeBord';
+import { constatDeLaRelache, noterLeConstat, porteursABord, propulsionEnJeu } from '../conseilDeBord';
 import { buildAuthorPerilSteps } from '../authorPerils';
 import { entreeDe, regle } from '../../data/schemas/catalogue/catalogue';
 import { momentDeLaRecuperation } from '../../engine/regimeDesBlessures';
@@ -258,11 +260,16 @@ export function startFastVoyage(
     flux: 'voyage', moment: 'depart', vers: designeLeLieu(get().worldMap, toPlaceId), distance: distanceDeRoute(plan.km, plan.mode === 'mer'),
     moyen: { navire: { id: plan.vehicle!.id, nom: nomDe(plan.vehicle!) }, eaux: 'mer', jours: days },
   })]);
+  cloturer(get, set, embarquer(get, set), [{ verbe: 'ouvrirLaTraverseeRapide' }]);
+  return true;
+}
+
+/** Ouvre le Test d'équipage du voyage rapide ; sans équipage apte, le palier se tire sans DR. MDG 78 l.21-37 */
+export function ouvrirLaTraverseeRapide(get: Get, set: Set): void {
   const faveur = reglerLesFacteursDuBord(get, set);
   const st = buildVoyageCrewStep(get, TEST_DU_VOYAGE_RAPIDE, 'equipage-voyage-rapide');
-  // Sans équipage apte au Test, le palier se tire sans DR.
+
   startCascade(get, set, { title: t('sv.fastTitle'), icon: 'voyage/vague', purpose: 'test', steps: [...(faveur ? [faveur] : []), st ?? calculDeLHumeur(get, PALIER_RAPIDE)] });
-  return true;
 }
 
 /** Le palier de la traversée rapide appliqué : l'eau des tonneaux, puis le temps de mer jusqu'à l'accostage. MDG 78 l.21-37 */

@@ -1,4 +1,5 @@
 /** Les notes de l'entretien, prises au fil des jours et débitées après l'écriture du groupe. */
+import { dayIndex } from '../../engine/clock';
 import { REGLE_DU_STATUT } from '../../engine/ruleRefs';
 import { t } from '../../i18n';
 import { type Carnet, type Entretien, type ServicesDuMembre, nourriParSonTravail } from './faits';
@@ -55,6 +56,7 @@ export const paieLaNote = (ent: Entretien, entree: ServicesDuMembre, lieu: Logem
   const prix = toBrass(noteDuService(h, garanti(entree.services.get(lieu), h.id, 'service du logement').nuit, prise, ent.cat));
   const quoi = prise.food === 'rien' ? 'couchage' : 'pitance';
   if (noter(ent, ent.notes, h, prix, h.id, { heros: h.id })) {
+    dater(ent, h.id, dayIndex(borne), prix);
     if (prix > 0) ent.lines.push({ entree: entreeDeFait(h, faitDeLogement(h, quoi, -prix)), actorId: h.id });
     return true;
   }
@@ -110,9 +112,9 @@ const lignesDuPaiement = ({ sommes, faits }: Paiement) => {
 
 /** Débite les carnets : notes de logement, couverts, frais des bêtes. */
 export const debiterLesCarnets = (ent: Entretien): void => {
-  // LDB 66 l.12-16 ; MyEdO/game#5906
+  // LDB 66 l.12-16 ; MyEdO/game#5906 ; MyEdO/game#7182
   for (const [cle, { cotisation, du, parts }] of ent.notes) {
-    garanti(payFromGroup(ent.get, ent.set, fromBrass(du), { motif: 'auberge', beneficiaires: fromBrassParCle(parts), source: sourceDuCouvert() }, cotisation), cle, 'note de logement couverte');
+    garanti(payFromGroup(ent.get, ent.set, fromBrass(du), { motif: 'trainDeVie', beneficiaires: fromBrassParCle(parts), source: sourceDuCouvert() }, cotisation), cle, 'note de logement couverte');
   }
   // LDB 57 l.36 ; MyEdO/game#7129
   for (const [cle, { cotisation, du, parts }] of ent.couverts) {

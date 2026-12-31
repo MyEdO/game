@@ -4,6 +4,7 @@
  * Exténué pendant elle ; celui qui recueille des informations apprend une rumeur de marché (MSRC 40 l.176), gardée par sa
  * compagnie.
  */
+import { stacks } from '../engine/pionsDEtat';
 import { beforeEach, describe, expect, it, onTestFinished } from 'vitest';
 import { campaignStart, dawnMinute, MINUTES_PER_DAY } from '../engine/clock';
 import { bonus, effectiveChar } from '../engine/characteristics';
@@ -132,6 +133,15 @@ describe('Récupérer rend le Bonus d’Endurance d’une journée de repos (EDO
       return hero().wounds.current - avant;
     });
     expect(nuits).toEqual(gains.map((g) => g * be(hero())));
+  });
+
+  it('l’Exténué d’une marche forcée ratée se dissipe dans la nuit, dormeur blessé ou non (LDB 51 l.195 ; LDB 16 l.92)', () => {
+    const indemne = combattantDeTest({ id: 'i', label: 'Indemne', camp: 'groupe', items: [0, 1, 2].map(() => itemFromTrappingById('ration', idsDeTest)!) });
+    const { get, derouler } = enRoute([blesse(), indemne], 'rester-aux-aguets', { km: 200, etapes: 1, hoursPerDay: 8 });
+    get().fenetreValider('repos');
+    const jets = derouler(1, { 'marche-forcee': 100 });
+    expect(jets.filter((e) => e.kind === 'marche-forcee').flatMap((e) => e.participants?.map((p) => p.id) ?? [e.actorId])).toEqual(['h', 'i']);
+    expect(get().party.map((h) => stacks(h, 'extenue', cat))).toEqual([0, 0]);
   });
 
   it('un Exténué souffert après l’arrivée n’annule pas l’Étape finie', () => {

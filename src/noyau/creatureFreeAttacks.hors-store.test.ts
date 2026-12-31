@@ -173,9 +173,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     const { H, E } = setup();
     E.traits = [{ id: 'vomissement', value: 0 }]; poserLElan(E, 3); E.characteristics['capacite-de-tir'] = 85; E.characteristics.endurance = 40; // BE 4 → BE+4 Dégâts
     H.characteristics.agilite = 1; H.skills = H.skills.filter((s) => s.id !== 'esquive');
-    // Corrosion = op `damageArmour {matiere:'cuir'}` (GameOp authoré) : endommage une pièce de CUIR portée
-    // (RAW « toute matière » non modélisée → cuir seul). On en équipe une pour l'observer : la pièce
-    // PORTÉE encaisse, jamais un décrément direct du champ plat `armour.corps`.
+
     poserLInventaire(H, [{ uid: 'jaque', name: 'Jaque de cuir', subType: 'cuir-bouilli', kind: 'armor', equipped: true, locs: ['corps'], pa: 2, enc: 1, qualities: [] } as never]);
     const before = H.wounds.current;
     aiCreatureFreeAttacks(banc.getState, E);
@@ -232,7 +230,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     jouerLAttaque(E, 'regard-petrifiant', H);
     banc.avancer(4000);
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
-    expect(h.conditions.some((c) => c.id === 'petrifie') || h.wounds.current === 0).toBe(true);
+    expect([h.conditions.some((c) => c.id === 'petrifie'), isOutOfAction(h)]).toEqual([true, true]);
     expect(banc.getState().battle!.combatants.find((c) => c.id === E.id)!.advantage).toBe(0); // tout dépensé
   });
 

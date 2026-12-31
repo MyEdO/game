@@ -1,3 +1,4 @@
+import { garanti } from '../../lib/garanti';
 import type { Id } from '../../data/schemas/grammaire/ref';
 import type { RectDeCases } from '../../data/schemas/grammaire/valeurs/plan';
 import type { Scene, ArchitectureBody, BuildingMass, RoofDefaults, SceneDesToits } from '../monde/scene';
@@ -420,12 +421,12 @@ export function gableSpanMaxTiles(scene: Pick<Scene, 'metresPerTile'>): number {
  *  fonction est IDEMPOTENTE et rejouable sur une scène déjà compilée — c'est ce qui permet à
  *  l'éditeur de faire suivre la toiture quand l'intention change (#841), sans repasser par `buildScene`.
  *  Note : plusieurs corps peuvent coexister sur la MÊME scène — `claimed` est un pool PARTAGÉ, rempli
- *  par les surcharges de TOUS les corps d'abord, puis par chaque dérivation dans l'ORDRE du tableau :
+ *  par les surcharges de TOUS les corps d'abord, puis par la dérivation des corps BORNÉS, puis des autres :
  *  un corps ne dérive JAMAIS une case déjà prise par un autre (surcharge ou dérivation précédente),
  *  sinon deux corps se disputeraient le même plancher et doubleraient le toit. L'ordre du tableau ne
- *  décide POURTANT de rien pour un corps à volumes DÉCLARÉS : il est BORNÉ à son emprise
+ *  décide de rien : un corps à volumes DÉCLARÉS est BORNÉ à son emprise
  *  (`bodyFootCells`, tous étages confondus — une colonne se lit du haut vers le bas) et, hors d'elle,
- *  ne revendique rien. Un corps SANS volume est non borné, donc ordre-dépendant : au plus UN par scène
+ *  ne revendique rien. Un corps SANS volume, non borné, prend le reste : au plus UN par scène
  *  (`validateArchitectureResiduals`, `noyau/validationDuDessin.ts`), sinon l'attribution serait un tirage au sort.
  *  Le reste du plancher réel d'un corps se
  *  regroupe par colonne `(topZ, levels)` — le sommet naturel de la colonne (première case non prise en
@@ -484,7 +485,7 @@ export function deriveArchitectureMasses(scene: SceneDesToits, cat: Catalogue = 
   for (const body of bodies)
     for (const cells of roofExclusionsByZ(body, cat).values()) for (const key of cells) sky.add(key);
 
-  return bodies.map((body) => {
+  const deriver = (body: ArchitectureBody): ArchitectureBody => {
     const overrides = body.masses.filter((mass) => !mass.derived);
     const defaults = toitureEffective(scene, body, cat);
     // BORNE d'emprise : un corps ne dérive que SUR SON PROPRE plancher (`bodyFootCells`), jamais sur
@@ -604,7 +605,10 @@ export function deriveArchitectureMasses(scene: SceneDesToits, cat: Catalogue = 
       }
     }
     return { ...body, masses: [...overrides, ...derived] };
-  });
+  };
+  const estBorne = (body: ArchitectureBody): boolean => bodyFootCells(body).size > 0;
+  const derives = new Map([...bodies.filter(estBorne), ...bodies.filter((body) => !estBorne(body))].map((body) => [body, deriver(body)]));
+  return bodies.map((body) => garanti(derives.get(body), body.id, 'corps dérivé'));
 }
 
 /** Corps d'architecture EFFECTIFS d'une scène — SOURCE UNIQUE lue au point de CONSOMMATION (#841) :

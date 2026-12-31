@@ -10,6 +10,7 @@
  * mutations passent par le tronc (`loadCargo`/`unloadCargo`/`transferCargo`) puis sont RE-PERSISTÉES sur
  * ces mêmes champs par `persistCarriersCargo` (patron `shipDamage.ts`).
  */
+import { shipboardSouls } from './registresDuBord';
 import { membreParId, navireAmarreAilleurs, positionDuGroupe, vueDeLaCompagnie } from './compagnies';
 import { porteurLocalise } from './monde/carrier';
 import { ficheDuVivant } from './monde/spawn';
@@ -60,7 +61,6 @@ import type { EntreeDuJournal, SourceDuFait } from '../engine/journal';
 import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { navireVise } from './navireOps';
 import { effectifNominal } from './shipCrew';
-import { shipboardSouls } from './conseilDeBord';
 
 /** Tranche d'état lue pour dresser les porteurs — évite de dépendre du store entier (testable à plat). */
 export type CarrierStateSlice = Pick<Jeu, 'party' | 'vessel' | 'possessions' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'>;

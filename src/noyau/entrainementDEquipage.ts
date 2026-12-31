@@ -31,7 +31,7 @@ import type { FormationDEquipage } from './pendings/etape';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { choiceStep, idDansLaSequence, monoStep, openSequence, sourceDeLaGraine } from './rollSeam';
 import { composeRollLabel } from './libellesDeJet';
-import { augmentationsEn, inscritsParRole, membreDuBord } from './shipCrew';
+import { augmentationsEn, inscritsParRole, membreDuBord } from './registresDuBord';
 import { noteSeaLine } from './voyageEnMer/journal';
 
 /** Une Compétence que l'instructeur peut enseigner : ses propres Augmentations, le plus grand écart qui en sépare un inscrit, et

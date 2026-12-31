@@ -1,4 +1,5 @@
 /** L'escale : services du port, événement de port et relâche à terre. MDG 79 l.164 */
+import { nombreDInscrits } from './registresDuBord';
 import { etatDeLaJauge } from '../engine/jauges';
 import { jaugeDuMoral } from '../engine/crewMorale';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -9,7 +10,6 @@ import { partyMoneyTotal } from './bourseFlow';
 import { verserEnBourse } from './bourse.testkit';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { jouerLesClotures } from './effets/suites';
-import { nombreDInscrits } from './conseilDeBord';
 import { avanceEtapeCascade, draineCascade, poseLeMaximum, tomberLesDes } from './cascade.testkit';
 import { attendreLEvenementDePort } from './evenementDePort.testkit';
 import type { EntreeDuJournal } from '../engine/journal';

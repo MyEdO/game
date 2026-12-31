@@ -5,6 +5,7 @@
  * § 3.2). Factions de fixture : `factionsDeTest.testkit.ts`. La partie s'ouvre chez l'hôte (`ouvrirLeLancement`), que le
  * noyau n'importe pas : chaque suite la lance sur `ENTREES`, `JEU` et les scènes de `sceneDu`.
  */
+import { refusDeRecruter } from './compositionDuGroupe';
 import massBattle from '../data/mass-battle.json';
 import { GUILDE } from '../engine/factionsDeTest.testkit';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
@@ -102,12 +103,17 @@ export const poser = (o: { partie: Partie }, label: string, membre: string, lieu
   poserSous(o, label, [membre], lieu, faction, pilotee ? 'conquerants' : undefined);
 
 /** Crée la compagnie `label` (pilotée sous le profil `profil`, s'il est donné), y recrute `membres`, tirés sous `sous`
- *  (`engage`), la pose à `lieu` et la rallie à `faction`. */
+ *  (`engage`), la pose à `lieu` et la rallie à `faction` ; lève si l'un d'eux se refuse (`refusDeRecruter`). */
 export function poserSous(o: { partie: Partie }, label: string, membres: readonly string[], lieu: string, faction: string | null, profil: string | undefined, sous?: Catalogue): string {
   o.partie.etat().creerLaCompagnie(label, profil);
   const { compagnies } = o.partie.etat();
   const id = compagnies[compagnies.length - 1].id;
-  for (const membre of membres) o.partie.etat().recruterLeHeros(engage(membre, undefined, sous), id);
+  for (const membre of membres) {
+    const recrue = engage(membre, undefined, sous);
+    const refus = refusDeRecruter(o.partie.etat(), recrue, id);
+    if (refus) throw new Error(`poserSous : « ${label} » n’engage pas « ${membre} » — ${JSON.stringify(refus)}`);
+    o.partie.etat().recruterLeHeros(recrue, id);
+  }
   jouerLesOps(o, { op: 'deplacerCompagnie', compagnie: { id }, vers: { lieu: { id: lieu } } } as GameOp, { op: 'changerDeFaction', compagnie: { id }, faction: faction && { id: faction } } as GameOp);
   return id;
 }

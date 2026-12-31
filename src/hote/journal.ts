@@ -582,7 +582,8 @@ function texteDuTour(f: FaitDuTour): string {
     }
     case 'issue': {
       const camp = f.vainqueurs && { camp: noms(f.vainqueurs), nb: nb(f.vainqueurs) };
-      const encore = f.vaincus && camp && { ...camp, vaincus: noms(f.vaincus), defaits: nb(f.vaincus) };
+      const enLice = [...f.vainqueurs ?? [], ...f.attendent ?? []];
+      const encore = f.vaincus && { camp: noms(enLice), nb: nb(enLice), vaincus: noms(f.vaincus), defaits: nb(f.vaincus) };
       const issue = (): string => {
         if (encore) return 'lieu' in f ? dire('tour.journal.enLice', { lieu: f.lieu.nom, ...encore }) : dire('tour.journal.enLiceEnRoute', { de: deElide(f.route[0].nom), a: f.route[1].nom, ...encore });
         if ('lieu' in f) return camp ? dire('tour.journal.victoire', { lieu: f.lieu.nom, ...camp }) : dire('tour.journal.impasse', { lieu: f.lieu.nom });
@@ -706,9 +707,12 @@ function texteDuTour(f: FaitDuTour): string {
       return gain.length ? dire('tour.journal.rapport', { lieu: f.lieu.nom, compagnie: f.compagnie.nom, gain: listeEt(gain) }) : dire('tour.journal.rapport.rien', { lieu: f.lieu.nom, compagnie: f.compagnie.nom });
     }
     case 'bras-de-fer': {
-      const sujet = { lieu: f.lieu.nom, camp: noms(f.camps[0]), nb: nb(f.camps[0]), adverse: noms(f.camps[1]), dr: f.dr[0], drAdverse: f.dr[1] };
-      if (!f.vainqueurs) return dire('tour.journal.brasDeFerNul', sujet);
-      const perdant = f.vainqueurs[0].id === f.camps[0][0].id ? f.camps[1] : f.camps[0];
+      const [camp, ...adverses] = f.camps;
+      const [dr, ...drAdverses] = f.dr;
+      const sujet = { lieu: f.lieu.nom, camp: noms(camp), nb: nb(camp), adverse: noms(adverses.flat()), dr, drAdverse: listeEt(drAdverses.map(String)) };
+      const { vainqueurs } = f;
+      if (!vainqueurs) return dire('tour.journal.brasDeFerNul', sujet);
+      const perdant = f.camps.flat().filter((c) => !vainqueurs.some((v) => v.id === c.id));
       return dire('tour.journal.brasDeFer', { ...sujet, perdant: noms(perdant), nbDuPerdant: nb(perdant) });
     }
     case 'croisement': return f.compagnies.length === 1 ? dire('tour.journal.croisement.seule', { lieu: f.lieu.nom, bande: f.compagnies[0].nom }) : dire(f.fouilles ? 'tour.journal.croisement.fouille' : 'tour.journal.croisement', { lieu: f.lieu.nom, bandes: noms(f.compagnies) });

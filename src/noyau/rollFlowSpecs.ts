@@ -100,14 +100,16 @@ import {
   deciderLEtape,
   issueEntiere,
   stepReady,
+  fermetureHoteDeToutResoudre,
 } from './jetDeLEtape';
-import { toutResoudre, annulerLEtapeCourante } from './piloteDeCascade';
+import { toutResoudre, annulerLEtapeCourante, resoutLaRangeeIci } from './piloteDeCascade';
 import { stepInteraction } from './interactionDEtape';
 import { designeGaranti } from './ligneDeJet';
 import { refusDeDecisionDeGroupe } from './netOwnership';
 import {
   chancesDuJet,
   seuilDuJet,
+  requeteDeLIntermede,
 } from './soldeDuJet';
 
 /** Ce que devient l'étape `st` quand son jet figé (`meta.opposed.aT`) se rejette : son `meta`, et la lecture d'un jet de défenseur
@@ -126,11 +128,11 @@ function rejeterLeJetFige(s: Partial<CatalogueDeLaPartie>, st: Pick<CascadeStep,
 }
 
 /** Plancher de DR du jet forcé d'une étape ou d'une rangée de cascade `p` : à emporter contre le jet figé `opposed`, sinon
- *  le DR exigé `requis`, au moins 1 ; `meta.modificateurDR` s'y ajoute après. LDB 17 l.68 ; LDB 12 l.92-94 */
+ *  le DR exigé `requis` ; `meta.modificateurDR` s'y ajoute après. LDB 17 l.68 ; LDB 12 l.92-94 */
 function plancherDeCascade(p: Pick<CibleMesuree, 'sources'> & Pick<CascadeStep, 'meta'>, opposed: ReturnType<typeof stepOpposedFreeze>, requis = 0): number {
   if (p.meta?.defense) return plancherDeLaDefense(p.meta.defense);
   const mod = p.meta?.modificateurDR;
-  return (opposed ? plancherOpposeForce(opposed.aT.sl, false) : Math.max(requis, 1)) - (typeof mod === 'number' ? drCompte(p, mod) : 0);
+  return (opposed ? plancherOpposeForce(opposed.aT.sl, false) : requis) - (typeof mod === 'number' ? drCompte(p, mod) : 0);
 }
 
 /** L'arme dont `actor` pare la défense `due` offre-t-elle d'en inverser le Test ? LSS 10 l.55 */
@@ -165,6 +167,18 @@ function fermetureDeLEtape(p: PendingCascade, s: Jeu): FermetureDuJet | null {
   return stepInteraction(etape) === 'choix' || etape.aEngager ? 'choixDu' : 'jetNonLance';
 }
 
+/** Ce qui ferme « tout résoudre » sur la cascade `p` : au bilan ou sur un choix que rien ne tranche à la place du joueur, ce qui
+ *  ferme la validation (`fermetureDeLEtape`) ; la fermeture de l'étape hôte ; sur une bande dont les rangées en attente ne sont
+ *  pas au siège qui décide (`resoutLaRangeeIci`, #1273), ses jets lancés. */
+export function fermetureDeToutResoudre(p: PendingCascade, s: Jeu): FermetureDuJet | null {
+  const etape = p.participants[p.cursor];
+  if (!etape || stepInteraction(etape) === 'choix') return fermetureDeLEtape(p, s);
+  const fermeture = fermetureHoteDeToutResoudre(s, etape);
+  if (fermeture) return fermeture;
+  const enAttente = stepInteraction(etape) === 'batch' ? etape.participants!.filter((r) => !r.result) : [];
+  return enAttente.length && !enAttente.some((r) => resoutLaRangeeIci(s, r.id)) ? 'jetLance' : null;
+}
+
 /** La cascade `p` où chaque étape de `etapes` remplace celle de même id. */
 const remplacerLEtape = (p: PendingCascade, etapes: CascadeStep[]): PendingCascade =>
   ({ ...p, participants: p.participants.map((x) => etapes.find((e) => e.id === x.id) ?? x) });
@@ -173,7 +187,7 @@ const remplacerLEtape = (p: PendingCascade, etapes: CascadeStep[]): PendingCasca
  *  Psychologique qu'elle résiste, le contexte que l'étape déclare (`CascadeStepCore.contexte`), et l'intermède ouvert. LDB 23 l.5 */
 function requeteDEtape(s: Pick<Jeu, 'interlude'>, st: CascadeStep, rangee: { teste?: CeQueTeste; menace?: MenaceId; psych?: string }): ReverseQuery {
   const t = rangee.teste;
-  return { skill: t?.skill, ...(t?.characteristic ? { characteristic: t.characteristic } : {}), ...contexteDuJet({ ...st, psych: rangee.psych, menace: rangee.menace ?? st.menace }), ...(s.interlude ? { horsAventure: true as const } : {}) };
+  return { skill: t?.skill, ...(t?.characteristic ? { characteristic: t.characteristic } : {}), ...contexteDuJet({ ...st, psych: rangee.psych, menace: rangee.menace ?? st.menace }), ...requeteDeLIntermede(s) };
 }
 
 // ── Les verbes de jet du noyau : un par verbe de `VERBES_DE_JET`, le flux en premier argument ──
@@ -349,7 +363,8 @@ export const FLOWS = paresseux({
     cloture: fermetureDeLEtape,
     annulation: (p) => { const e = p.participants[p.cursor]; return !e?.annulable ? 'nonOffert' : e.result || bandeEntamee(e) ? 'jetLance' : null; },
     onCancel: (get, set) => annulerLEtapeCourante(get, set),
-    multi: { slots: (p) => p.participants, idOf: (st) => st.id, replace: (p, parts) => ({ ...p, participants: parts }), refusDuSlot: refusDuJetDEtape, sansRangee: toutResoudre,
+    multi: { slots: (p) => p.participants, idOf: (st) => st.id, replace: (p, parts) => ({ ...p, participants: parts }), refusDuSlot: refusDuJetDEtape,
+      courante: (p) => p.participants[p.cursor], sansRangee: { jouer: toutResoudre, fermeture: fermetureDeToutResoudre },
       fermetureSansJet: (p, pid) => {
         const e = p.participants[p.cursor];
         const interaction = e?.id === pid ? stepInteraction(e) : null;
@@ -539,9 +554,8 @@ export const FLOWS = paresseux({
         const t = avecLaSeconde(jetDeLaRangee(r), r, tr, evaluerLeDeChoisi);
         return t.secondeLecture?.success === false ? null : { result: drDuJetDeCascade(r, t, currentStepFreeze(s)) };
       },
-      // Même plancher que l'étape MONO : sur une bande OPPOSÉE, le dé choisi par la Résilience EMPORTE
-      // l'opposition (LDB 17 l.68), il ne la retente pas.
-      floorSL: (r: BatchParticipant, _a: Combatant | undefined, p: PendingCascade) => plancherDeCascade(r, stepOpposedFreeze(p.participants[p.cursor])),
+      // Même plancher que l'étape MONO : le dé choisi par la Résilience emporte l'opposition, ou rend le DR exigé. LDB 17 l.68
+      floorSL: (r: BatchParticipant, _a: Combatant | undefined, { participants, cursor }: PendingCascade) => plancherDeCascade(r, stepOpposedFreeze(participants[cursor]), participants[cursor]?.requireSL),
       teste: (_s: Jeu, r: BatchParticipant) => r.teste,
     },
     multi: {
@@ -584,7 +598,7 @@ export const FLOWS = paresseux({
       // Résilience : le défenseur d'une opposition RÉSISTE (binaire, `forceBatchParticipant` rend
       // `success:true`) — l'attaquant figé ne l'emporte plus, comme sur l'étape MONO.
       const opposed = currentStepFreeze(s);
-      return { result: forced ? forceBatchParticipant(r, plancherDeCascade(r, opposed)) : rangeeJetee(r, opposed) };
+      return { result: forced ? forceBatchParticipant(r, plancherDeCascade(r, opposed, s.pendingCascade?.participants[s.pendingCascade.cursor]?.requireSL)) : rangeeJetee(r, opposed) };
     },
     // Rangée d'une étape OPPOSÉE : comme l'étape mono. LDB 12 l.13, l.160 ; LDB 17 l.68
     outcome: (r, s) => (currentStepFreeze(s) ? cleanRollOutcome(r.result) : testOutcome(issueEntiere(r))),

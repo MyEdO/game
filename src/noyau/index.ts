@@ -304,6 +304,7 @@ export {
 } from './edition/session';
 export { editer } from './edition/gestes';
 export { projetDuDepot, essaiDeLaScene, texteAEnregistrer } from './edition/enregistrement';
+export { refusDuPatch } from './edition/gestes';
 export { refusDeLaValeur, refusDeRetrait, refusDuRenommage, refusDuTirage, tirageOffert } from './edition/tirages';
 export {
   AMBIANCES,

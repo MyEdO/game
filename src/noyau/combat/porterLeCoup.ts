@@ -49,7 +49,7 @@ import { feinteDeLIA } from '../combatManeuvers';
 import { nomDe } from '../../engine/nom';
 import { spawnEnemy } from '../monde/spawn';
 import { type Applique, entreeEnPresence } from '../../engine/faits';
-import { membreDuBord } from '../shipCrew';
+import { membreDuBord } from '../registresDuBord';
 import { entreeEnRencontre } from '../../engine/persistence';
 import type { Jeu } from '../etat';
 import { gardeParFM, testAvantLHostilite, unTourDeMoins } from '../../engine/ops/contexte';

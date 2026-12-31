@@ -13,7 +13,6 @@ import type { ActionsDuNoyau } from './actionsDuNoyau';
 import { testeDeLaCle } from '../engine/skills';
 import type { IdDeVoie } from './designations';
 import type { CascadeStep, PendingCascade, ReprisePilote, SequenceDuPilote, RowSurface } from './pendings/cascade';
-import { refuserGeste } from './refusVisible';
 import { libelleDuReglage } from './libelles';
 import { gesteDuReglage, type ChoixNomme, type SelectionNommee } from './reglages';
 import type { BuiltCascadeStep } from './stepBrand';
@@ -54,7 +53,7 @@ import {
 } from './cascade';
 import { clotureDeCascade, deNuJete, liveTableDecl, tableStepResolved, tirageDeTable } from './tableDEtape';
 import { type BornesDuFragment, fenetreInsertion, fenetrePour, fusionnerLesBornes, poserLaFenetreDInsertion } from './sequenceOuverte';
-import { deStepResolved, etapeJetee, fermetureHoteDeToutResoudre, rollBatchParticipants, stepReady } from './jetDeLEtape';
+import { deStepResolved, etapeJetee, rollBatchParticipants, stepReady } from './jetDeLEtape';
 
 /** RÉSUME la tête de pile (`suspendedCascades`, LIFO) dans le slot `pendingCascade` — SEULEMENT si le
  *  slot est LIBRE (jamais un écrasement). Déclenchée par la couture universelle de teardown de combat
@@ -476,14 +475,7 @@ export function resolveRemainingCascade(get: Get, set: Set): PendingCascade | nu
 /** « Tout résoudre », la rangée omise de `jetLancer('cascade')` (`RollFlowSpec.multi.sansRangee`) : les étapes restantes
  *  (`resolveRemainingCascade`), puis le dénouement de la séquence qu'elles finalisent (`clotureDeCascade`). */
 export function toutResoudre(get: Get, set: Set): void {
-  const s = get();
-  const p = s.pendingCascade;
-  const etape = p?.participants[p.cursor];
-  const fermeture = etape && fermetureHoteDeToutResoudre(s, etape);
-  if (fermeture) {
-    refuserGeste(get, set, { motif: 'jetFerme', fermeture });
-    return;
-  }
+
   const done = resolveRemainingCascade(get, set);
   if (done) clotureDeCascade(done);
 }

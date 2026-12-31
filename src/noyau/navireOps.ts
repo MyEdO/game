@@ -4,6 +4,7 @@
  * `engine/ops.ts`) s'y résolvent ici, les autres passent par `applyLeafOps` sur cette coque, puis ses
  * Blessures sont persistées sur `vessel.wounds`. MDG 79 l.5-46, l.52-181
  */
+import { deDesPostesPerdus, postesPerdus, nombreDInscrits, shipboardSouls } from './registresDuBord';
 import { entreeDeConsequencePerdue, entreeDeSansObjet, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
 import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { garanti } from '../lib/garanti';
@@ -66,8 +67,7 @@ import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { applyVesselCrewLoss, deDesPostesPerdus, postesPerdus, resolveShipUnits, roleParDefaut } from './shipCrew';
-import { nombreDInscrits, shipboardSouls } from './conseilDeBord';
+import { applyVesselCrewLoss, resolveShipUnits, roleParDefaut } from './shipCrew';
 import { REGISTRES_DU_BORD, type CampaignVessel, type EtatObserve, type Jeu, type RegistreDuBord } from './etat';
 import { combattreEnMer } from './voyageEnMer/abordage';
 import { coqueDuNavireDeCampagne, ecrireLesEffetsDuNavire, peserLaCoque, persistHullWounds, voyageShip } from './voyageEnMer/coque';

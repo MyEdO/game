@@ -73,6 +73,7 @@ import {
   type Trajet,
   TRAJETS,
   vehiculeDuTrajet,
+  continueTravelAfterNight,
 } from './travelFlow';
 import { attendreLAube, joursParEtapeDe, type LandDayContext } from './devisDeTrajet';
 import { dansLaScene, etapeDeFinDEtape, etapeDeMeteo, etapesDuJour, kmAuSoir } from './meteoDuTrajet';
@@ -357,6 +358,7 @@ export const TABLES = {
   famillesTirables: [tablesDuCiel],
   clotures: {
     cloreLePasDeCourse,
+    poursuivreLaTraversee: continueTravelAfterNight,
     debarquer: (get, set) => {
       const plan = get().travelPlan;
       if (!plan) return;

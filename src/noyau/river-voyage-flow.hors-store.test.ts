@@ -1,10 +1,10 @@
+import { shipboardSouls } from './registresDuBord';
 import { entreeDeDonnee, entreeDeJalon } from '../engine/journal';
 import { redigerLEntree } from '../hote/journal';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDu } from '../engine/catalogueDu';
 import { ouvrirLeBanc } from './banc.testkit';
-import { shipboardSouls } from './conseilDeBord';
 import { coqueDeDescente, buildRiverPlan, hasBatelier } from './etatDeLaDescente';
 import { buildRiverDayCascade, runRiverDays, continueRiverDayAfterCascade, reparationDeCommande } from './riverVoyageFlow';
 import { hasCondition } from '../engine/conditions';

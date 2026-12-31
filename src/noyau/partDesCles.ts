@@ -72,7 +72,7 @@ export const PART_DES_CLES = {
   bank: 'bande', favors: 'bande', pendingOrders: 'bande', rumeurs: 'bande', meteosDuCiel: 'bande',
   etatDeContagion: 'bande',
   lastUpkeepDay: 'bande', derniereAubeDeLaReserve: 'bande', lastNightDay: 'bande',
-  merchantStocks: 'bande', etalsDuJour: 'bande', recherchesDuMilieu: 'bande', sitesVisites: 'bande', sceneInstances: 'bande', scenesNees: 'bande', fichesDesPnj: 'bande', objetsAuSol: 'bande', worldMap: 'bande',
+  merchantStocks: 'bande', etalsDuJour: 'bande', recherchesDuMilieu: 'bande', marchandagesDesLieux: 'bande', sitesVisites: 'bande', sceneInstances: 'bande', scenesNees: 'bande', fichesDesPnj: 'bande', objetsAuSol: 'bande', worldMap: 'bande',
 
   gameTime: 'monde', prochainId: 'monde', suiteDesBrouillons: 'monde', lignesAuJournal: 'monde', faitsDuTour: 'monde', combatsOuverts: 'monde',
   campaignDoc: 'monde', campaignSceneId: 'monde', contenuDuProjet: 'monde', chapitreDepuis: 'monde', clotureConsommee: 'monde',

@@ -1,4 +1,5 @@
 /** La traversée rapide et son interruption par une embuscade. MDG 78 l.21-37 */
+import { postesPerdus, nombreDInscrits, shipboardSouls } from './registresDuBord';
 import { enJours, auxDes, maladieAuxDes, ecouler } from '../engine/maladie.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
@@ -18,8 +19,7 @@ import { avecRencontres } from './monde/encounterAuthoring';
 import { type Scene } from './monde/scene';
 import type { WorldMap } from './worldMap';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
-import { applyVesselCrewLoss, postesPerdus } from './shipCrew';
-import { nombreDInscrits, shipboardSouls } from './conseilDeBord';
+import { applyVesselCrewLoss } from './shipCrew';
 import { feedFromMeal, rationCount } from '../engine/provisions';
 import { dayIndex, duskMinute, MINUTES_PER_DAY } from '../engine/clock';
 import { appliquerEnChaine, avanceEtapeCascade, draineEtapes, type PoseDe } from './cascade.testkit';

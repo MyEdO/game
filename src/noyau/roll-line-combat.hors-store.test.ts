@@ -119,7 +119,7 @@ describe('Rechargement — Test de Projectiles de la porte du Test de groupe (LD
 
 describe('Main ensanglantée (`testerLaMain`) — cible montée sur la valeur de Test', () => {
   it('le gate de Dextérité se jette sur sa valeur de Test (`testValue`, États compris, LDB 16 l.125), cible = valeur + Accessible', () => {
-    const brute = hero({ id: 'br', label: 'Brute', conditions: ETAT, handGates: ['main'] as never, weapons: [] });
+    const brute = hero({ id: 'br', label: 'Brute', conditions: ETAT, handGates: [{ main: 'main', tantQue: 'hemorragique' }] as never, weapons: [] });
     setBattle([brute], 'br');
     const dex = testValue(brute, { characteristic: 'dexterite' });
     expect(dex, 'l’État sépare la Dextérité nue de la valeur jetée').toBeLessThan(effectiveChar(brute, 'dexterite'));

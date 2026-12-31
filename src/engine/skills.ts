@@ -457,7 +457,7 @@ export function peutTenter(c: Combatant, sujet: SujetDuJet & Pick<SujetContextua
 /** Refus NOMMÉ du Test (par Compétence) ou de l'action que personne dans le groupe ne peut tenter
  *  (`peutTenter`). LDB 09 l.30. */
 export function refusPersonneNePeutTenter(quoi: QuoiRefuse): RefusNonTentable {
-  return { motif: 'nonTentable', qui: null, quoi };
+  return { motif: 'nonTentable', qui: null, quoi: structuredClone(quoi) };
 }
 
 /** Refus NOMMÉ, décliné par ACTEUR, d'un Test qu'il ne peut pas tenter (`peutTenter`), avec ce qui lui interdit sa
@@ -465,7 +465,7 @@ export function refusPersonneNePeutTenter(quoi: QuoiRefuse): RefusNonTentable {
 export function refusNePeutTenter(c: Combatant, quoi: QuoiRefuse, cat: Catalogue = catalogueDuProcessus()): RefusNonTentable {
   const skill = 'skill' in quoi ? quoi.skill : undefined;
   const source = skill && conditionGating(c, cat).competences.find((x) => refCouvre(x.skill, skill))?.source;
-  return { motif: 'nonTentable', qui: nomDe(c), quoi, ...(source ? { source } : {}) };
+  return { motif: 'nonTentable', qui: nomDe(c), quoi: structuredClone(quoi), ...(source ? { source } : {}) };
 }
 
 /** Le personnage a-t-il au moins `min` Augmentations, une par défaut, dans `ref` (spécialisation ciblée si `spec`) ?

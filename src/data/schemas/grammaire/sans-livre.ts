@@ -61,7 +61,7 @@ export const SANS_LIVRE_DEFINITIF: Readonly<Record<string, string>> = {
  * porte son `source: {book,page}` ; la racine, elle, ne doit JAMAIS en porter — `auditDataset`
  * (`scripts/guards/lib/citationCoverage.mjs`) rend `{total:1, cited:1}` dès qu'une racine cite,
  * ce qui ferait sortir ses sous-entrées du dénominateur de la garde de couverture. Verrouillé par
- * `src/data/source-racine-aveugle.test.ts`.
+ * `src/data/maison-sans-source.test.ts`.
  *
  * La fabrique les exempte comme `SANS_LIVRE_DEFINITIF` (même effet : aucune provenance exigée à l'entrée de
  * racine), mais le MOTIF n'est pas le même et les deux listes ne se soldent pas ensemble — d'où deux
@@ -69,9 +69,7 @@ export const SANS_LIVRE_DEFINITIF: Readonly<Record<string, string>> = {
  */
 export const SOURCE_EN_PROFONDEUR: Readonly<Record<string, string>> = {
   'sea-events': 'racine nue, citations par sous-entrée — une source racine rendrait le dataset aveugle',
-  'sea-navigation': 'racine nue, citations par sous-entrée — une source racine rendrait le dataset aveugle',
   'sea-perils': 'racine nue, citations par sous-entrée — une source racine rendrait le dataset aveugle',
-  'sea-cargo': 'racine nue, citations par sous-entrée — une source racine rendrait le dataset aveugle',
   'land-cargo': 'racine nue, citations par sous-entrée — une source racine rendrait le dataset aveugle',
   'river-perils': 'racine nue, citations par sous-entrée — une source racine rendrait le dataset aveugle',
   weather: 'racine nue, citations par sous-entrée — une source racine rendrait le dataset aveugle',

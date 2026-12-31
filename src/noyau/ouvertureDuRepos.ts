@@ -1,4 +1,5 @@
 /** Ouvrir un repos, en régler les choix et en enchaîner les nuits. */
+import type { PasDeNuit } from './pendings/repos';
 import { sceneLieu } from './lieuDuRepos';
 import type { Combatant } from '../engine/types';
 import { estJete, reverseRoll } from '../engine/tests';
@@ -102,7 +103,6 @@ import {
   foodOptions,
   lodgingOptions,
   pasDeNuit,
-  type PasDeNuit,
   protegerAuCoucher,
   reprendreLeRepos,
   type RepriseDeLaNuitReglee,
@@ -112,6 +112,7 @@ import {
   type ToitDeLaNuit,
   toitDuCouchage,
   deferredUpkeepSteps,
+  etapesDuSommeil,
 } from './restFlow';
 import {
   ANIMAL_NEGLIGE_SUITE,
@@ -563,7 +564,10 @@ export const TABLES = {
   },
   appliers: {
     suiteDuRepos: (get, set, step) => {
-      if (step.couture) return;
+      if (step.couture) {
+        const nuit = step.meta?.sommeil;
+        return nuit && { insert: etapesDuSommeil(get, set, nuit.p, nuit.pas) };
+      }
       const reprise = garanti(step.meta?.repriseDuRepos, step.id, 'suite du repos');
       if (!checkPartyWiped(get, set)) reprendreLeRepos(get, set, reprise);
     },

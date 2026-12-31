@@ -225,16 +225,19 @@ export function etapeDeConclusion(
 }
 
 /** L'étape de choix d'un ACHAT de cargaison, du genre `kind`, au marchandeur `porteur` : « Marchander », son défaut, ou
- *  « Acheter » au `prix` plein de la `decision`, qu'elle montre. Son `meta` porte la `transaction` et l'opposition figée
- *  du Marchandage. MSRC 40 l.124 ; MDG 81 l.29 */
-export function etapeDAchat(kind: GenreDEtape, porteur: Combatant, transaction: CascadeStepMeta, decision: { prix: Money; applique: Applique }): BuiltCascadeStep {
+ *  « Acheter » au `prix` plein de la `decision`, qu'elle montre ; `dejaMarchande`, « Acheter » à ce prix, son défaut, ou
+ *  « Refuser le marché ». Son `meta` porte la `transaction` et l'opposition figée du Marchandage. MSRC 40 l.124 ;
+ *  MDG 81 l.29 ; CRB 028 l.182 */
+export function etapeDAchat(kind: GenreDEtape, porteur: Combatant, transaction: CascadeStepMeta, decision: { prix: Money; applique: Applique }, dejaMarchande = false): BuiltCascadeStep {
+  const acheter = { key: 'acheter', label: t('cargo.acheterA', { prix: formatMoney(decision.prix) }) };
+  const options = dejaMarchande ? [acheter, { key: 'renoncer', label: t('cargo.refuserLeMarche') }] : [optionMarchander(), acheter];
   return garanti(choiceStep({
     id: kind,
     kind,
     label: t('cargo.achatDeCargaison'),
     actorId: porteur.id,
-    options: [optionMarchander(), { key: 'acheter', label: t('cargo.acheterA', { prix: formatMoney(decision.prix) }) }],
-    defaultChoice: 'marchander',
+    options,
+    defaultChoice: options[0].key,
     outcome: recapDe(decision.applique),
     meta: transaction,
   }), kind, 'étape d’achat');

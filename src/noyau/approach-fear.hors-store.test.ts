@@ -331,7 +331,7 @@ describe('Approche du HÉROS vers un ennemi qui le craint (LDB 21 l.27)', () => 
 
   it('CHARGE d’une main ensanglantée → le Test précède son premier dé, et la Charge ne s’annule plus (AA 46 l.49)', () => {
     const { H, E } = field();
-    H.handGates = ['main'];
+    H.handGates = [{ main: 'main', tantQue: 'hemorragique' }];
     poserLEtat(H, 'hemorragique', 2, banc.getState().catalogue, { auteur: null });
     H.characteristics.dexterite = 99;
     charger(E, false);

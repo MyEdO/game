@@ -30,6 +30,7 @@ import { heros } from '../noyau/herosDeRencontre.testkit';
 import type { CustomStatblock } from '../engine/statblock';
 import { type Combatant, type FlowDeScene, type Lisiere, type ResultatDeLAppel, type Scene } from '../noyau/index';
 import type { PropData } from '../data/schemas/props.types';
+import { baseSightTiles } from '../noyau/monde/vision';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue, documentDeRaceDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
@@ -71,6 +72,12 @@ describe('le combat d’une rencontre, capacité commune (#5200)', () => {
     expect(issue.groupe.map((c) => c.id)).toEqual(['h1', 'h2']);
     expect(issue.journal.map((l) => l.de === 'journal' && l.entree), 'le bilan du combat, écrit au journal de la partie (MyEdO/game#7558)')
       .toContainEqual(expect.objectContaining({ sorte: 'jalon', jalon: expect.objectContaining({ flux: 'combat', moment: 'bilan', issue: issue.issue }) }));
+  });
+
+  it('l’arène prend la lumière en option : au jour, minuit voit comme midi ; sans elle, l’arène suit l’horloge (MyEdO/game#4951)', () => {
+    const vue = (lumiere: string | undefined, heure: number) => baseSightTiles(areneDuCombat({ effectif: 1, adversaires: [], lumiere }), heure * 60);
+    expect(vue('jour', 0)).toBe(vue('jour', 12));
+    expect(vue(undefined, 0)).toBeLessThan(vue('jour', 0));
   });
 
   it('deux adversaires au même nom tiré se distinguent par un numéro (MyEdO/game#7945)', () => {

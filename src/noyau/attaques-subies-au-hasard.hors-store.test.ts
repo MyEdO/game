@@ -1,4 +1,5 @@
 /** Une série d'attaques subies : sur un membre tiré au hasard, au bout d'une victoire. */
+import { membreDuBord } from './registresDuBord';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { horsBataille } from './coupHorsBataille.testkit';
 import { avanceEtapeCascade, draineCascade, poseLeMaximum, poseSurDeNonTombe } from './cascade.testkit';
@@ -30,7 +31,6 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { faitsDe } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
 import { navireVise } from './navireOps';
-import { membreDuBord } from './shipCrew';
 import { sourceDeLaGraine } from './rollSeam';
 import { composerLeJeu } from '../hote/catalogue';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
@@ -136,7 +136,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
         faces = de.de!.spec.sides;
         avanceEtapeCascade(banc.getState, poseSurDeNonTombe(face));
         const etape = courante(banc);
-        const poste = etape.meta?.posteDuMembre;
+        const poste = etape.meta?.membreDuBord?.poste;
         const k = etape.actorId ? 'heros' : poste && 'role' in poste ? `${poste.role}@${poste.registre}` : '?';
         n[k] = (n[k] ?? 0) + 1;
       }

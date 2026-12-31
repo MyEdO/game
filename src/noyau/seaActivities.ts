@@ -1,4 +1,5 @@
 /** MDG 80 l.3-9 */
+import { nombreDInscrits } from './registresDuBord';
 import { activityById, activitiesFor, specsAuTest } from '../engine/activities';
 import { travelActivitySpec, travelActivitySpecs, type ActivityDef } from '../engine/equipageDEtape';
 import { appliquerIssueActivite, applyOpsDeLActivite, voiesDeLActivite } from './activityIssue';
@@ -12,7 +13,6 @@ import { campOf } from '../engine/relations';
 import { toBrass, fromBrass, PA_PER_CO } from '../engine/money';
 import { payFromGroup, debitBourse, distributeCredit, bourseDeLaCotisation } from './bourseFlow';
 import { ouvrirLaFormation, refusDeLaFormation } from './entrainementDEquipage';
-import { nombreDInscrits } from './conseilDeBord';
 import { currentPort, refusAQuai } from './portFlow';
 import { refuserGeste } from './refusVisible';
 import { cargoTotalEnc, removeCargo } from '../engine/cargo';

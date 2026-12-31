@@ -318,6 +318,15 @@ describe('la croisée des chemins (EDO 10 l.64-94)', () => {
     expect(get().flags['edo-ch1-reparti']).toBe(true);
   });
 
+  it('la semelle de Marie blesse qui la reçoit, et lui seul (l.323)', () => {
+    suivre('laisser', 'entrer');
+    repondre('descendre', 1);
+    const avant = blessures();
+    repondre('esquiver', 99);
+    expect(dialogue()).toBe('edo-ch1-semelle');
+    expect(blessures().map((b, i) => b < avant[i])).toEqual([true, false]);
+  });
+
   it('tomber de la voiture blesse, sans fermer la route (l.321)', () => {
     suivre('laisser', 'entrer');
     const avant = blessures();

@@ -53,7 +53,11 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { estNavire, metresParPoint, procedureDeLaVoie, voieEnVigueur } from '../engine/coque';
 import { riverDriftKm } from '../engine/riverNavigation';
-import { membresExposes, navigationDuNavire, withCrewActed } from './shipCrew';
+import { membresExposes } from './registresDuBord';
+import {
+  navigationDuNavire,
+  withCrewActed,
+} from './shipCrew';
 import { propulsionEnJeu, ventSurLaCoque } from './conseilDeBord';
 import { windAdjustedM, type WindEffectCell } from '../engine/navigationAuVent';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';

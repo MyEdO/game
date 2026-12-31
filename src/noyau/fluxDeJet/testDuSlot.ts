@@ -1,19 +1,16 @@
 /** Le Test que porte un slot : son dé, son jet, son verdict, et ce que son porteur y a pris. */
-import { type ForcedPick, type JeuLu, type LigneRangee, type PendingBase, type RollFlowSpec, type RollParticipant, deDuJet } from './contrat';
+import { type ForcedPick, type JeuLu, type LigneRangee, type PendingBase, type RollFlowSpec, type RollParticipant } from './contrat';
 import type { Jeu } from '../etat';
 import type { Get, Set } from '../flowTypes';
 import { surfaceOf } from '../surfaceDesJets';
 import type { Combatant } from '../../engine/types';
 import {
   type CeQueTeste,
-  type Cible,
   type JetDeTest,
   type MalusDuJet,
   type TestResult,
   avecLaSourceDuPorteur,
   avecLeDeImpose,
-  bestForcedRoll,
-  cibleDe,
   cibleDuTest,
   contexteDuJet,
   forcerSansDe,
@@ -95,28 +92,12 @@ export const reresolveOf = <P extends PendingBase, Slot extends PendingBase>(spe
 // `failed` séparé qui pourrait diverger de l'issue réelle du flux (`won`). `won` est lu sur un jet
 // EXISTANT — les consommateurs (opReroll/opDarkPact) court-circuitent tous sur `rolled` d'abord.
 export const isFailed = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>, slot: Slot, s: Jeu) => !spec.outcome(slot, s).won;
-// CIBLE du dé de l'acteur pour un flux à lentille. Le jet POSÉ fait foi (`actorTR().target`) : sa cible
-// reste vraie même une fois le Test réussi, alors que `dieTarget` encode « reste-t-il quelque chose à
-// forcer ? » et renvoie `null` sur une réussite — le joueur pourrait alors CHOISIR son dé de Résilience
-// (LDB 17 l.68) sur un Test qu'il vient de forcer, et le sélecteur disparaîtrait sous ses doigts.
-// Avant le jet, repli sur `dieTarget` (la cible n'existe encore nulle part ailleurs).
-export const lensDieTarget = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>, slot: Slot, actor: Combatant | undefined, s?: Jeu): Cible | null =>
-  (spec.lens?.actorTR(slot) ? cibleDe(spec.lens.actorTR(slot)!) : null) ?? (actor && spec.lens?.dieTarget ? spec.lens.dieTarget(slot, actor, s) : null);
-/** ACCESSEUR DE DÉ : déclaré par la spec, sinon obtenu de la lentille (le jet POSÉ fait
- *  foi — sa cible reste vraie une fois le Test réussi, là où `dieTarget` encode « reste-t-il à forcer ? »
- *  et s'éteint). */
-export const lireLeDe = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>, slot: Slot, actor: Combatant | undefined, p?: P, s?: Jeu): ForcedPick | null => {
-  if (spec.die?.read) return spec.die.read(slot, actor, p, s);
-  if (!spec.lens) return null;
-  const tr = spec.lens.actorTR(slot);
-  if (tr) return deDuJet(tr);
-  const tgt = lensDieTarget(spec, slot, actor, s);
-  return tgt == null ? null : { roll: bestForcedRoll(tgt.valeur), cible: tgt, critable: false };
-};
-/** Réécrit l'issue du slot sur le jet `tr`. Un écrivain de lentille exige un acteur LIVE ; l'accesseur déclaré, lui, peut
- *  s'en passer (étape MONDE d'une cascade : aucun acteur à porter). */
+/** ACCESSEUR DE DÉ que déclare la spec ; `null` : son dé ne se lit pas. */
+export const lireLeDe = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>, slot: Slot, actor: Combatant | undefined, p?: P, s?: Jeu): ForcedPick | null =>
+  spec.die?.read(slot, actor, p, s) ?? null;
+/** Réécrit l'issue du slot sur le jet `tr`, avec ou sans acteur (étape MONDE d'une cascade). */
 export const ecrireLeDe = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>, s2: Jeu, slot: Slot, a: Combatant | undefined, g: Get, tr: TestResult, p2: P): Partial<Slot> | null =>
-  (spec.die?.write ? spec.die.write(s2, slot, a, g, tr, p2) : a && spec.lens ? spec.lens.applyRoll(s2, slot, a, g, tr, p2) : null);
+  spec.die?.write(s2, slot, a, g, tr, p2) ?? null;
 /** Le jet d'un slot (#4848), composé ICI pour les trois constructions de la fabrique (dé par défaut de la Résilience,
  *  dé choisi ou fixé, issue décidée) : son porteur, l'acteur du slot (`spec.actor`, `null` sans acteur), ce qu'il teste, son cadre, son
  *  contexte et sa menace, celle du pending à défaut de celle du slot. */
@@ -134,10 +115,10 @@ export const contexteDuSlot = <P extends PendingBase, Slot extends PendingBase>(
   const { contexte, psych, domaine, chaosMagic, menace, vsStatus, competenceAdverse, autrePartie, enDefense, sense, vsGroups, psychGroups, etat, arme } = slot as Slot & Omit<ContexteDuJet, 'menace' | 'relanceOfferte' | 'attaque' | 'etendu'>;
   return contexteDuJet({ contexte, psych, domaine, chaosMagic, menace: menace ?? p2.menace, vsStatus, competenceAdverse, autrePartie, enDefense, sense, vsGroups, psychGroups, etat, arme, ...spec.die?.contexte?.(s2, slot, a, p2) });
 };
-/** Le jet du dé choisi ou fixé : ce qu'il teste vient de la source de l'écrivain (`die.teste`, sinon `lens.teste`).
+/** Le jet du dé choisi ou fixé : ce qu'il teste vient de `die.teste`.
  *  `null` : le dé n'est pas un Test. */
 export const jetDuDe = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>, s2: JeuLu, slot: Slot, a: Combatant | undefined, p2: P): JetDeTest | null => {
-  const teste = spec.die ? spec.die.teste(s2, slot, a, p2) : a && spec.lens ? spec.lens.teste(s2, slot, a, p2) : undefined;
+  const teste = spec.die?.teste(s2, slot, a, p2);
   return teste ? jetDuSlot(spec, s2, a, teste, slot, p2) : null;
 };
 /** Les DR que le porteur `a` ajoute à une réussite du slot (`lireLePorteur`). LDB 10 l.19 */
@@ -154,15 +135,16 @@ export const echoueraDOffice = <P extends PendingBase, Slot extends PendingBase>
   return !!jet && !('puissance' in jet.teste) && apportsDuPorteur(s2, { ...jet, teste: jet.teste }, a, cibleDuTest(0)).echec;
 };
 /** Ce flux sait-il RÉÉVALUER un dé saisi ? (lire où vit le dé ET réécrire l'issue re-dérivée.) */
-export const deReevaluable = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>): boolean => !!spec.lens || (!!spec.die?.read && !!spec.die.write);
-/** Plancher de DR d'une réussite forcée par la Résilience (défaut 1, cf. `die.floorSL`). */
+export const deReevaluable = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>): boolean => !!spec.die;
+/** Plancher de DR d'une réussite forcée par la Résilience (`die.floorSL`), nul hors d'un Test
+ *  opposé, où le dé choisi fait le DR. LDB 17 l.68 ; CRB 025 l.32 */
 export const dieFloor = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>, slot: Slot, actor: Combatant | undefined, p: P): number =>
-  spec.die?.floorSL?.(slot, actor, p) ?? (actor ? spec.lens?.floorSL?.(slot, actor) : undefined) ?? 1;
+  spec.die?.floorSL?.(slot, actor, p) ?? 0;
 /** Le jet de la fenêtre est POSÉ : chaque slot l'est (mono : le pending). */
 export const jetPose = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>, p: P, s: Jeu): boolean =>
   (spec.multi ? spec.jetPose?.(p) ?? spec.multi.slots(p, s).every((slot) => spec.rolled(slot, s)) : spec.rolled(p as unknown as Slot, s));
 /** Le verdict du slot est imposé : décidé par son porteur, ou en échec automatique (`TestResult.echecImpose`). CRB 038 l.302 */
-export const verdictImpose = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>, slot: Slot, s: Jeu): boolean => !!slot.decidee || !!spec.lens?.actorTR(slot)?.echecImpose || (spec.rolled(slot, s) && spec.outcome(slot, s).echecImpose);
+export const verdictImpose = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>, slot: Slot, s: Jeu): boolean => !!slot.decidee || (spec.rolled(slot, s) && spec.outcome(slot, s).echecImpose);
 /** Le jet du slot est imposé par le flux (`jetImpose`), ou son verdict (`verdictImpose`). */
 export const impose = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>, slot: Slot, s: Jeu): boolean => verdictImpose(spec, slot, s) || !!spec.jetImpose?.(slot);
 /** Le slot est-il le jet d'un porteur qu'aucun siège humain ne tient, montré au lanceur du Sort qui peut le faire relancer ? Ses
@@ -182,7 +164,7 @@ export const jetARelancer = <P extends PendingBase, Slot extends PendingBase>(sp
   const jet = jetDuDe(spec, s, slot, actor, p);
   return { teste: jet?.teste, psych: jet?.psych, domaine: jet?.domaine, contexte: jet?.contexte, relanceOfferte: jet?.relanceOfferte, ...voyageDuJet(s, actor?.id, jet), ...(spec.attaque ? { attaque: { manquee: !!spec.perdu?.(slot, s) } } : {}), relance: slot.rerolled };
 };
-/** Le flux offre « +1 DR » sur ce slot (lentille, ou `bonus` sans garde ou dont la garde l'admet). */
-export const bonusOffert = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>, slot: Slot): boolean => !!spec.lens || (!!spec.bonus && (!spec.bonus.guard || spec.bonus.guard(slot)));
+/** Le flux offre « +1 DR » sur ce slot (`bonus` sans garde ou dont la garde l'admet). */
+export const bonusOffert = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>, slot: Slot): boolean => !!spec.bonus && (!spec.bonus.guard || spec.bonus.guard(slot));
 /** Le forçage `fn` du slot, son Test neuf si aucun dé ne l'a jugé (`forcerSansDe`). LDB 17 l.68 */
 export const forcerLeJet = <P extends PendingBase, Slot extends PendingBase, T>(spec: RollFlowSpec<P, Slot>, s: JeuLu, slot: Slot, fn: () => T): T => (spec.rolled(slot, s) ? fn() : forcerSansDe(fn));

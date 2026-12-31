@@ -263,7 +263,7 @@ describe('bornage : jamais sur une attaque gratuite / enchaînée (LDB 10 l.763-
 
 describe('Main ensanglantée (AA 46 l.49) : l’Action « des deux armes » éprouve la main secondaire avant son jet', () => {
   const gatedHero = (hands: Main[]): Partial<Combatant> => ({
-    ...DEUX_ARMES, handGates: hands, activeLoadoutId: 'lo',
+    ...DEUX_ARMES, handGates: hands.map((main) => ({ main, tantQue: 'hemorragique' })), activeLoadoutId: 'lo',
     loadouts: [{ id: 'lo', main: 'm', secondaire: 'o' }] as never,
     items: [{ uid: 'm', name: 'Épée', kind: 'melee', qualities: [] }, { uid: 'o', name: 'Dague', kind: 'melee', qualities: [] }] as never,
   });
@@ -723,7 +723,7 @@ describe('Maniement de deux armes de la machine (LDB 10 l.763-769 ; LDB 14 l.136
 
   it('Main ensanglantée de la seule main secondaire, Échec : l’arme glisse avant l’Action, le coup part de la seule main principale (AA 46 l.49)', () => {
     const e = ennemiAuTalent();
-    e.handGates = ['secondaire'];
+    e.handGates = [{ main: 'secondaire', tantQue: 'hemorragique' }];
     arene(e, ...deuxPistolets(), [herosAuto('h1', { x: 5, y: 8 }), herosAuto('h2', { x: 6, y: 8 })], 2);
     vivant('e').characteristics.dexterite = 0;
     jouerLeTour('e');
@@ -735,7 +735,7 @@ describe('Maniement de deux armes de la machine (LDB 10 l.763-769 ; LDB 14 l.136
 
   it('Main ensanglantée de la seule main secondaire, Test réussi : la 2e frappe part, au jet de la 1re inversé (AA 46 l.49 ; LDB 10 l.769)', () => {
     const e = ennemiAuTalent();
-    e.handGates = ['secondaire'];
+    e.handGates = [{ main: 'secondaire', tantQue: 'hemorragique' }];
     arene(e, ...deuxPistolets(), [herosAuto('h1', { x: 5, y: 8 }), herosAuto('h2', { x: 6, y: 8 })], 1);
     vivant('e').characteristics.dexterite = 95;
     jouerLeTour('e');

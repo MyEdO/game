@@ -100,9 +100,9 @@ export function remettreAuVainqueur(get: Get, set: Set, issues: IssuesDesCamps):
   const vainqueurs = CAMPS_ADVERSES.filter((camp) => issues[camp] === 'victoire');
   const debout = () => vainqueurs.flatMap((camp) => get().battle!.combatants.find((c) => tientSonCamp(get(), c, camp, catalogue, bandeDe)) ?? [])[0];
   if (!debout() && vainqueurs.some((camp) => reserveDuCamp(get(), battle, camp, catalogue))) {
-    const { journal } = faireEntrerLaReserve(get, battle);
+    const { lignes } = faireEntrerLaReserve(get, battle);
     set({ battle: { ...battle } });
-    journaliser(get, set, [...journal], 'detail');
+    journaliser(get, set, [...lignes], 'detail');
   }
   const vainqueur = debout();
   if (!vainqueur?.pos) return;

@@ -1,4 +1,5 @@
 /** Les périls, les navires hostiles, le voyage rapide et la bourse du bord. */
+import { nombreDInscrits, shipboardSouls } from './registresDuBord';
 import { sortirDeLaRencontre } from '../engine/conditions';
 import { critiqueLu } from '../engine/shipCritical.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -22,7 +23,6 @@ import { lierLesTirages, tiragesDuFlow } from '../engine/marcheDuFlux';
 import { type Flow } from '../engine/flowCore';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { Difficulty } from '../engine/types';
-import { nombreDInscrits, shipboardSouls } from './conseilDeBord';
 import { weeklyCrewWageBrass } from '../engine/crewMorale';
 import { applyOps } from '../engine/ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';

@@ -6,6 +6,7 @@
  * étendu quand le temps presse (`etapeDeLOuvrage`). Chaque dé est à la porte. EER 014 l.115 ; DPG 28 l.25 ; MDG 70 l.41 ;
  * EDOC 044 l.72-105, EDOC 047 l.42-46 ; EW 17 l.24-36 ; EW 19 l.135-139 ; #7421 #7491
  */
+import { membreDuBord, membresExposes, porteurDuPoste, shipboardSouls } from './registresDuBord';
 import { cielSubiPar } from './meteoDuLieu';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -70,8 +71,7 @@ import { noteSeaLine } from './voyageEnMer/journal';
 import { fixerLesCritiquesDeLaCoque } from './voyageEnMer/coque';
 import { perdreLeTempsDuTrajet } from './voyageEnMer/jour';
 import { poursuivreApresLaReparation } from './voyageEnMer/journee';
-import { membreDuBord, membresExposes, navigationDuNavire, porteurDuPoste, estUnGrandNavire, shipCrewAssignments } from './shipCrew';
-import { shipboardSouls } from './conseilDeBord';
+import { navigationDuNavire, estUnGrandNavire, shipCrewAssignments } from './shipCrew';
 import { reparationMaritime } from '../engine/seaNavigation';
 import { SERVICE_CITE } from './worldMap';
 import { payerLesActions } from './combat/etapes';
@@ -123,7 +123,7 @@ type AuteurDeLaReparation = { membre: Combatant } | { equipage: true };
 function inscritQuiRepare(s: EtatAReparer, tests: readonly Pick<TestDeReparation, 'skill' | 'characteristic'>[]): Combatant | undefined {
   const cat = catalogueDu(s);
   const vus = new Set<string | undefined>();
-  for (const poste of membresExposes(s)) {
+  for (const { poste } of membresExposes(s)) {
     const { ref } = porteurDuPoste(poste, cat);
     if (vus.has(ref)) continue;
     vus.add(ref);
@@ -493,7 +493,7 @@ export function peutAvancerLOuvrage(get: Parameters<typeof navigationDuNavire>[0
 function collectifDuBord(s: EtatAReparer, coque: Combatant): CollectifDuBord | undefined {
   if (!estLeNavireDeCampagne(coque, s.vessel)) return undefined;
   const cat = catalogueDu(s);
-  const postes = membresExposes(s);
+  const postes = membresExposes(s).map((m) => m.poste);
   const parFiche = new Map<string | undefined, PosteDuBord[]>();
   for (const poste of postes) { const { ref } = porteurDuPoste(poste, cat); parFiche.set(ref, [...(parFiche.get(ref) ?? []), poste]); }
   const [nombreux] = [...parFiche.values()].sort((a, b) => b.length - a.length);

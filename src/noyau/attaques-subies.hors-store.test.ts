@@ -757,7 +757,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
   function serieMainEnsanglantee(...des: number[]) {
     const { banc, H } = serieOuverte([65, 23], 3);
     const s = banc.getState().serieSubie!;
-    const assaillant: Combatant = { ...s.assaillant, items: [{ ...itemFromTrappingById('arme-simple', idsDeTest)!, uid: 'lame', equipped: true }], loadouts: [{ id: 'lo', main: 'lame' }], activeLoadoutId: 'lo', handGates: ['main'] };
+    const assaillant: Combatant = { ...s.assaillant, items: [{ ...itemFromTrappingById('arme-simple', idsDeTest)!, uid: 'lame', equipped: true }], loadouts: [{ id: 'lo', main: 'lame' }], activeLoadoutId: 'lo', handGates: [{ main: 'main', tantQue: 'hemorragique' }] };
     recomputeLoadout(assaillant);
     banc.setState({ serieSubie: { ...s, assaillant } });
     banc.getState().jetLancer('cascade', idDeLaDefense(banc.getState()));

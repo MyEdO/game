@@ -37,6 +37,7 @@ import { generateName } from '../../engine/names';
 import { tirerLesDetails } from '../../engine/creation';
 import type { SourceDeDes } from '../../engine/dice';
 import { sourceDeLaGraine, sourceSousIdentite, sourceSansDe } from '../rollSeam';
+import { estDuBord, membreDuBord, posteDuBord, type EtatDuBord } from '../registresDuBord';
 
 /** Le porteur de fiche d'une entité et l'apparence qui l'accompagne — preset de PNJ nommé (#671),
  *  statbloc, sous l'espèce de sa créature s'il en porte une (#5766), fiche de héros (#5704), puis son corps : sa créature, portée à son parcours de carrière s'il en a un (`parcoursDe`, #773), sa
@@ -230,6 +231,7 @@ export function sceneNpc(
 
 /** Ce que lit la fiche d'un PNJ de scène : la scène, son narratif, les PNJ hébergés et le registre des fiches. */
 export type EtatDesFichesDePnj = Pick<Jeu, 'campaignNarratif' | 'pnjsHeberges' | 'fichesDesPnj'>
+  & EtatDuBord
   & { scene: Pick<Scene, 'id' | 'entities'> | null }
   & Partial<CatalogueDeLaPartie>;
 
@@ -258,14 +260,24 @@ export function registreAvecLesFiches(registre: Jeu['fichesDesPnj'], sceneId: st
   return [...registre.filter((g) => g.sceneId !== sceneId || !ids.has(g.fiche.id)), ...fiches.map((c) => ({ sceneId, fiche: structuredClone(c) }))];
 }
 
+/** La fiche du membre du bord `id` à sa case dans la scène : l'hébergé tel qu'il est en jeu, sinon celle de son poste
+ *  (`membreDuBord`). Une copie à chaque lecture. MDG 77 l.11-20 */
+function ficheDeLEmbarque(s: EtatDesFichesDePnj, id: string): Combatant | undefined {
+  const ent = s.scene?.entities.find((e) => e.id === id), poste = posteDuBord(s, id);
+  const heberge = s.pnjsHeberges.find((h) => h.sceneId === undefined && h.fiche.id === id)?.fiche;
+  const fiche = heberge ? structuredClone(heberge) : poste && membreDuBord(s, poste, id, sourceDeLaGraine);
+  return fiche && { ...fiche, ...(ent ? { pos: ent.z ? { ...ent.pos, z: ent.z } : { ...ent.pos } } : {}) };
+}
+
 /**
  * LA FICHE DU PNJ DE SCÈNE `id`, partout où la partie le lit : la fiche dérivée de son entité (`ficheDuPersonnage`) sous
  * sa fiche gardée (`ficheGardee`, `ficheSousLaGardee`), sa place sur la grille restant celle de l'entité. Une copie à
  * chaque lecture. `undefined` quand l'id ne désigne aucun `personnage` de la scène, ou un personnage sans fiche : chaque
- * lecteur le DIT. Ses Traits d'accueil sont ceux de l'`accueil` du moment (`poserLAccueil`) : `null`, aucun. #2333 ; #7489
+ * lecteur le DIT. Un membre du bord se lit de son poste (`ficheDeLEmbarque`). Ses Traits d'accueil sont ceux de l'`accueil` du moment (`poserLAccueil`) : `null`, aucun. #2333 ; #7489
  */
 export function ficheDuPnjDeScene(s: EtatDesFichesDePnj, id: string, accueil: AccueilDuGroupe | null): Combatant | undefined {
   const cat = catalogueDu(s);
+  if (estDuBord(id)) return ficheDeLEmbarque(s, id);
   const derivee = sceneNpc(s.scene, id, presetDuNarratif(s.campaignNarratif), sourceDeLaGraine, objetDuNarratif(s.campaignNarratif, cat), cat);
   const gardee = derivee && s.scene && ficheGardee(s, s.scene.id, id);
   const fiche = gardee ? ficheSousLaGardee(derivee, gardee, cat) : derivee;

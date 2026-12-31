@@ -152,11 +152,11 @@ export function areneDuCombat({ effectif, adversaires, lumiere, terrain, victoir
   const ennemis = adversaires.length - allies;
   const largeur = Math.max(6, Math.max(effectif, ennemis, allies) * 2);
   const hauteur = ECART + effectif + 2;
-  const scene = arena({ id: 'arene', label: 'Rencontre', w: largeur, h: hauteur, terrain, heroStart: { x: Math.floor(largeur / 2) + 1, y: ECART + 1 } });
+  const scene = arena({ id: 'arene', label: 'Rencontre', w: largeur, h: hauteur, terrain, ambientLight: lumiere, heroStart: { x: Math.floor(largeur / 2) + 1, y: ECART + 1 } });
   const auNord = ligne(ennemis, largeur, 1);
   const devantLeGroupe = ligne(allies, largeur, ECART);
   const rang = { allie: 0, ennemi: 0 };
-  const posee = avecRencontres(lumiere ? { ...scene, ambientLight: lumiere } : scene, [{
+  const posee = avecRencontres(scene, [{
     id: RENCONTRE_DE_L_ARENE,
     enemies: adversaires.map((a) => (allie(a)
       ? { ...a, pos: devantLeGroupe(rang.allie++), facing: a.facing ?? 'N' }

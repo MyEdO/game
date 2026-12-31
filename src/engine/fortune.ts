@@ -1,3 +1,4 @@
+import { estUnMarqueurNarratif } from './marqueursNarratifs';
 import { fortuneMax, valeurDeLaReserve, varierLaReserve, varierLIndice } from './talentEffects';
 import { chanceInterdite } from './skills';
 import { effetsAgissants } from './suspension';
@@ -169,7 +170,7 @@ export function survivreParLeDestin(
     applyZeroWounds(c, auteur, a, cat);
     return true;
   }
-  a.push(...purgerLesEtats(c, (x) => x.id === COND.hemorragique || x.id === COND.empoisonne, cat));
+  a.push(...purgerLesEtats(c, (x) => x.id === COND.hemorragique || x.id === COND.empoisonne || estUnMarqueurNarratif(x.id), cat));
   if (c.wounds.current < 1) applyHealWounds(c, 1 - c.wounds.current, a, { wake: false }, cat);
   a.push(...poserInconscientSiAbsent(c, auteur, cat));
   if (enRencontre) sortirDeLaRencontre(c, 'destin', auteur, a, cat);

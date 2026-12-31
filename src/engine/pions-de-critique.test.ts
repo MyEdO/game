@@ -16,9 +16,9 @@ describe('Pions de critique (CRB 038 l.111-117+132)', () => {
   it('libère la main au retrait de son pion, entre deux autres saignements', () => {
     const c = combattantDeTest();
     const h = { op: 'condition', id: { id: 'hemorragique' }, value: 1 } as const;
-    applyOps(c, [h, h, { op: 'handGate', dernierSaignement: true }, h], { ...ctx(), location: 'brasG' });
+    applyOps(c, [h, h, { op: 'handGate', tantQue: { id: 'hemorragique' }, dernierSaignement: true }, h], { ...ctx(), location: 'brasG' });
     retirerLEtat(c, 'hemorragique', 1, cat);
-    expect(c.handGates).toEqual(['secondaire']);
+    expect(c.handGates).toEqual([{ main: 'secondaire', tantQue: 'hemorragique' }]);
     retirerLEtat(c, 'hemorragique', 1, cat);
     expect(c.handGates).toBeUndefined();
     expect(stacks(c, 'hemorragique', cat)).toBe(1);

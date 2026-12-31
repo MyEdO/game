@@ -1,6 +1,8 @@
 import { nomDe } from '../../engine/nom';
 import type { Jeu } from '../etat';
 import type { BattleState } from '../etatDeBataille';
+import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
+import { catalogueDu } from '../../engine/catalogueDu';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { CascadeStep } from '../pendings/cascade';
 import type { ReactionDeBouclier } from '../pendings/test';
@@ -118,7 +120,7 @@ import { pushDie } from '../etapesSansTest';
 import { tableStep } from '../etapesATable';
 import { entreeDeDonnee, entreeDeSansObjet } from '../../engine/journal';
 import type { EntreeDuJournal } from '../../engine/journal';
-import { reactionDeBouclierDeclaree, riposteDeclaree, poserLeRecul } from './coup';
+import { reactionDeBouclierDeclaree, riposteDeclaree, poserLeRecul, type DefenseDuCoup } from './coup';
 import { etatDeTourNeuf, ecoulerLeTour } from './tour';
 import { checkBattleOver, jouerLeMouvementImpose } from './finDeCombat';
 import { fuiteDeLaMontureNonDressee } from './gratuites';
@@ -128,7 +130,7 @@ import { COND } from '../../engine/etatsNommes';
  *  (`reactionsDuBouclier`) sinon, au bouclier de sa défense (`bouclierDeLaDefense`) ; coût, réserve et défense gagnée
  *  jugés par `applyShieldReaction`, dont elle rend l'issue. AA 86 l.79 ; CRB 021 l.592 ; #1595. */
 export function reactionDuDefenseurAuBouclier(get: Get, set: SetFn, attacker: Combatant, target: Combatant, q: QueueDuCoup): ReturnType<typeof applyShieldReaction> {
-  const r = reactionDeBouclierDeclaree(get, attacker, target, q);
+  const r = reactionDeBouclierDeclaree(get(), attacker, target, q);
   return r && applyShieldReaction(get, set, target, attacker, r.reaction, r.bouclier, r.gagnee);
 }
 
@@ -136,10 +138,20 @@ export function reactionDuDefenseurAuBouclier(get: Get, set: SetFn, attacker: Co
  *  Porte-bouclier en Dégâts ? LDB 10 l.1033 ; AA 86 l.79 ; CRB 021 l.592 */
 export function frappePassiveChoisie(get: Get, attacker: Combatant, target: Combatant, q: QueueDuCoup): boolean {
   const cat = get().catalogue;
-  if (riposteDeclaree(get, attacker, target, q)) return !!contreSurDefenseGagnee(target, q.res.parryWeapon, cat)?.choisie;
-  const r = reactionDeBouclierDeclaree(get, attacker, target, q);
-  return r?.reaction === 'degats' && coutDeLaReactionDue(get, target, r.reaction, r.bouclier, r.gagnee) > 0;
+  if (riposteDeclaree(get(), attacker, target, q)) return !!contreSurDefenseGagnee(target, q.res.parryWeapon, cat)?.choisie;
+  return bouclierQuiFrappe(get(), attacker, target, q);
 }
+
+/** La réaction de Porte-bouclier en Dégâts que le défenseur a déclarée sur ce coup et peut payer. AA 86 l.79 */
+function bouclierQuiFrappe(s: Jeu & Partial<CatalogueDeLaPartie>, attacker: Combatant, target: Combatant, q: DefenseDuCoup): boolean {
+  const r = reactionDeBouclierDeclaree(s, attacker, target, q);
+  return r?.reaction === 'degats' && coutDeLaReactionDue(s, target, r.reaction, r.bouclier, r.gagnee) > 0;
+}
+
+/** Une frappe passive du défenseur `target` suit-elle ce coup : Riposte, Champion, ou bouclier en Dégâts ? LDB 10 l.1008, l.1033 ;
+ *  LDB 85 l.71 ; AA 86 l.79 */
+export const frappeEnRetourDue = (s: Jeu & Partial<CatalogueDeLaPartie>, attacker: Combatant, target: Combatant, q: DefenseDuCoup): boolean =>
+  riposteDeclaree(s, attacker, target, q) || bouclierQuiFrappe(s, attacker, target, q);
 
 /** L'arme `parryWeapon` dont `defender` pare, sans les Défauts qu'il en ignore. CRB 021 l.302 */
 export const armeDeLaParade = (defender: Combatant, parryWeapon: Weapon | undefined, cat: Catalogue): Weapon | undefined =>
@@ -670,8 +682,9 @@ export function demandesDeLaCasse(get: Get, casse: PendingCasseDArme): DemandeDe
 
 /** Le coût en Avantage de la réaction `kind` que `defender` peut prendre et payer maintenant, 0 sinon. AA 86 l.77, l.79 ;
  *  CRB 021 l.592 */
-function coutDeLaReactionDue(get: Get, defender: Combatant, kind: ReactionDeBouclier, parryWeapon: Weapon | undefined, defenseGagnee: boolean): number {
-  const { battle, catalogue: cat } = get();
+function coutDeLaReactionDue(s: Jeu & Partial<CatalogueDeLaPartie>, defender: Combatant, kind: ReactionDeBouclier, parryWeapon: Weapon | undefined, defenseGagnee: boolean): number {
+  const { battle } = s;
+  const cat = catalogueDu(s);
   if (!battle || isOutOfAction(defender, cat) || defender.usedShieldReactionRound) return 0;
   if (!reactionsDuBouclier(cat).includes(kind) || (!defenseGagnee && reactionSurDefenseGagnee(kind, cat))) return 0;
   const cout = shieldReactionCost(defender, parryWeapon, cat);
@@ -688,7 +701,7 @@ function coutDeLaReactionDue(get: Get, defender: Combatant, kind: ReactionDeBouc
  */
 export function applyShieldReaction(get: Get, set: SetFn, defender: Combatant, attacker: Combatant, kind: ReactionDeBouclier, parryWeapon: Weapon | undefined, defenseGagnee: boolean): 'degats' | typeof MAIN_RENDUE | undefined {
   const { battle, catalogue: cat } = get();
-  const cost = coutDeLaReactionDue(get, defender, kind, parryWeapon, defenseGagnee);
+  const cost = coutDeLaReactionDue(get(), defender, kind, parryWeapon, defenseGagnee);
   if (!battle || cost <= 0) return undefined;
   payerLaReaction(get, set, defender, cost);
   if (kind === 'degats') return 'degats';

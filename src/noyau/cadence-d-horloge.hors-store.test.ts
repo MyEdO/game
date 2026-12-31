@@ -72,6 +72,12 @@ const poserUneHeure = (h: Combatant, now: number, effects: TriggeredEffect[]): v
 };
 
 describe('`echeancesFranchies`', () => {
+  it('en jours à une heure dite : à cette heure de chaque jour, le départ exclu, l’arrivée comprise', () => {
+    const [H, J] = [60, MINUTES_PER_DAY];
+    expect(echeancesFranchies(8 * H, 2 * J + 8 * H, { jours: 1, heure: 8 })).toEqual([J + 8 * H, 2 * J + 8 * H]);
+    expect(echeancesFranchies(20 * H, J + 7 * H, { jours: 1, heure: 8 })).toEqual([]);
+  });
+
   it('en minutes : depuis le repère, borne d’arrivée comprise, borne de départ exclue', () => {
     expect(echeancesFranchies(100, 130, { minutes: 10 })).toEqual([110, 120, 130]);
     expect(echeancesFranchies(100, 130, { minutes: 10 }, 95)).toEqual([105, 115, 125]);

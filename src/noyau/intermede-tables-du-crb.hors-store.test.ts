@@ -13,14 +13,18 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { setRule, resetRule } from '../engine/policy';
 import { createHero } from '../engine/character';
 import { withBourseMoney, bourseOf } from '../engine/bourse';
-import { toBrass, toMoney } from '../engine/money';
+import { formatMoney, fromBrass, toBrass, toMoney } from '../engine/money';
 import { actorStatus } from '../engine/social';
 import { customTrapping } from '../engine/items/don';
-import { objetLePlusPrecieux } from '../engine/items/inventaire';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { objetLePlusPrecieux, prixListeDeLObjet } from '../engine/items/inventaire';
 import { activityById } from '../engine/activities';
 import { estOpDIntermede } from '../engine/famillesDOps';
 import { sourceDeRangee, type ActiveEffect, type Combatant } from '../engine/types';
+import type { ItemInstance } from '../engine/types';
 import { resolveStake } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { nomDe } from '../engine/nom';
 import { newDraft, withSpecies, withCareer } from './creation/tiragesDuBrouillon';
 import { buildHero } from './creation/choixDuBrouillon';
@@ -102,6 +106,45 @@ function intermede(party: Combatant[], des: Record<string, number>, choisir?: Ch
 const REG = 'interlude-regional';
 const ev = (id: string) => `interlude-event-${id}`;
 const calme = (tableId: string) => jetDe(rangee(tableId, sansEffet));
+
+describe('Is that an Original von Klapper? — la revente au double du prix listé (CRB 047 l.29)', () => {
+  const r = rangee(PERSONNAGE, (x) => opsDuFlux(x).some((o) => o.op === 'ecouler'));
+  const des = { [REG]: calme(REGIONAUX), [ev('A')]: jetDe(r) };
+  const cat = catalogueDuProcessus();
+  /** Le héros A et ses `objets`, à la rangée ; `reponse` à l'offre, puis l'objet `choisi`. */
+  function aLaRangee(objets: ItemInstance[], reponse: 'oui' | 'non', choisi?: string) {
+    const party = [{ ...heros('A', '5e'), items: [...(heros('A', '5e').items ?? []).filter((i) => i.money !== undefined), ...objets] }];
+    const avant = toBrass(bourseOf(party[0]));
+    const { etapes, h } = intermede(party, des, (e) => (e.kind === 'choixDOp' ? choisi : e.kind === 'choixDeFlux' ? reponse : undefined));
+    return { etapes, gain: toBrass(bourseOf(h('A'))) - avant, reste: (h('A').items ?? []).filter((i) => i.money === undefined) };
+  }
+  const objet = (id: string, uid: string, qty?: number) => ({ ...itemFromTrappingById(id, idsDeTest)!, uid, ...(qty ? { qty } : {}) });
+  const prixListe = (i: ItemInstance) => prixListeDeLObjet(i, entreeDe('trappings', i.trappingId, cat), cat);
+
+  it('le joueur choisit l’objet parmi ceux qui ont un prix, chacun offert au double ; il part et la bourse reçoit la somme', () => {
+    const [dague, corde] = [objet('dague', 'dague'), objet('corde', 'corde')];
+    const { etapes, gain, reste } = aLaRangee([dague, corde], 'oui', 'corde');
+    expect(prixListe(corde)).toBeGreaterThan(0);
+    expect(gain).toBe(2 * prixListe(corde));
+    expect(reste.map((i) => i.uid)).toEqual(['dague']);
+    expect(etapes.find((e) => e.kind === 'choixDOp')!.options!.map((o) => [o.key, o.detail]).sort()).toEqual(
+      [dague, corde].map((i) => [i.uid, formatMoney(fromBrass(2 * prixListe(i)))]).sort());
+  });
+
+  it('d’une pile, un seul de ses achats part, à son prix', () => {
+    const rations = objet('ration', 'rations', 10);
+    const { gain, reste } = aLaRangee([rations], 'oui', 'rations');
+    expect([gain, reste.map((i) => i.qty)]).toEqual([2 * prixListe({ ...rations, qty: 1 }), [9]]);
+  });
+
+  it('refusée, ou sans objet de prix, rien ne se vend', () => {
+    const refusee = aLaRangee([objet('dague', 'dague')], 'non');
+    expect([refusee.gain, refusee.reste.length]).toEqual([0, 1]);
+    const { etapes, gain } = aLaRangee([], 'non');
+    expect(gain).toBe(0);
+    expect(etapes.find((e) => e.kind === 'choixDeFlux')!.options!.map((o) => o.refus?.motif)).toEqual(['sansBienDePrix', undefined]);
+  });
+});
 
 describe('tirage de l’intermède 5e — régional unique, puis la table du modèle de chaque héros', () => {
   it('DoD : à graine fixe, deux héros créés en 5e tirent un événement régional et chacun un événement de personnage, leurs effets joués', () => {

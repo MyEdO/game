@@ -1,5 +1,6 @@
 /** Les postes épinglés, distincts des affectations automatiques au moment du Test ; un aéronef n'a que ses stations.
  *  MDG 59-81 ; EER 014 l.7, MyEdO/game#5236. */
+import { shipboardSouls } from './registresDuBord';
 import { texteDesIssues } from '../data/schemas/catalogue/enjeux';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -28,7 +29,6 @@ import { possessionLaOuEstLeGroupe } from './compagnies';
 import { possessionLabel } from '../engine/possession';
 import { nomDe } from '../engine/nom';
 import { navigationDuNavire, shipDefaultRoles } from './shipCrew';
-import { shipboardSouls } from './conseilDeBord';
 
 /** Les Tests d'équipage que la journée de mer jouera, chacun sous son enjeu. MDG 73 l.9, l.33, l.43-49, l.61-69 */
 const testsDeLaJournee = (infestation: { crewTestType: string } | undefined, coqueEntamee: boolean, immobile: boolean) => [

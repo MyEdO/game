@@ -1,3 +1,4 @@
+import { carteDeMer } from '../carteDeMer.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { draineCascade } from '../cascade.testkit';
@@ -13,7 +14,6 @@ import { drFixe, verdictFixe } from '../../engine/tests.testkit';
 import { lieuDeTest } from '../../engine/lieuDeTest.testkit';
 import { avecLaPosition } from '../compagnies';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
-import type { WorldMap } from '../worldMap';
 import { planEnMer } from '../aubeDeVoyage.testkit';
 import { moralDeTest } from '../../engine/moralDeTest.testkit';
 import { emptyScene } from '../monde/sceneNeuve';
@@ -36,15 +36,6 @@ const CAT = (() => {
   });
 })();
 
-const seaMap = {
-  id: 'm', label: 'Mer',
-  places: [
-    { id: lieuDeTest('A'), label: 'A', pos: { x: 0, y: 0 }, scene: { id: 'port-a' } },
-    { id: lieuDeTest('B'), label: 'B', pos: { x: 10, y: 0 }, scene: { id: 'port-b' } },
-  ],
-  routes: [{ id: 'r1', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], voie: { id: 'maritime' }, seaHeading: 'est' }],
-} as WorldMap;
-
 let banc: Banc;
 const get = () => banc.getState();
 const set: Banc['setState'] = (e) => banc.setState(e);
@@ -53,7 +44,7 @@ beforeEach(() => {
   seedBattleRng(1);
   const marin = (id: string) => combattantDeTest({ id, label: id, camp: 'groupe', skills: [{ id: 'athletisme', characteristic: 'agilite', advances: 20 }] });
   set({ party: [marin('m1'), marin('m2')], scene: { ...emptyScene('port-a', 2, 2), label: 'Port', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
-    battle: null, travelPlan: null, pendingCascade: null, suspendedCascades: [], flags: {}, journal: [], worldMap: seaMap, ...avecLaPosition(get(), { lieu: lieuDeTest('A') }), gameTime: 480,
+    battle: null, travelPlan: null, pendingCascade: null, suspendedCascades: [], flags: {}, journal: [], worldMap: carteDeMer, ...avecLaPosition(get(), { lieu: lieuDeTest('A') }), gameTime: 480,
     vessel: { uid: 'navire-1', vehicleId: NAVIRE, jauges: moralDeTest() } } as never);
 });
 const drapeau = (flag: string): Flow => ({ kind: 'effet', effet: { type: 'setFlag', flag, value: true } } as never);
@@ -61,7 +52,7 @@ const drapeau = (flag: string): Flow => ({ kind: 'effet', effet: { type: 'setFla
 /** Ouvre le Test d'équipage de la fixture, DR `bonusSL` accordé, chaque rangée réussie à DR `dr`, et le valide : rend
  *  le DR exigé de l'étape et les drapeaux posés par la branche jouée. */
 function jouer(requireSL: number | undefined, dr: number, bonusSL?: number) {
-  set({ travelPlan: planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])! } as never);
+  set({ travelPlan: planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0])! } as never);
   const test = { crewTestType: TYPE, stake: stakeRef('voyage', ENJEU, undefined, get().catalogue), ...(requireSL ? { drRequis: requireSL } : {}), ...(bonusSL ? { drAjoutes: [{ dr: bonusSL, label: 'Bonus de la fixture' }] } : {}) };
   expect(ouvrirLeTestDEquipage(get, set, { kind: 'test', test, reussite: drapeau('ok'), echec: drapeau('ko') } as never, 'DR exigé')).toBe(true);
   const p = get().pendingCascade!;

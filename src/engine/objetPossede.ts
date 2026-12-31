@@ -103,6 +103,8 @@ export const MAINS = ['main', 'secondaire'] as const;
 
 /** Une main du porteur : la directrice ou la secondaire. */
 export type Main = (typeof MAINS)[number];
+/** Une main gatée (op `handGate`) et l'État dont la sortie lève le gate. AA 46 l.49 */
+export interface GateDeMain { main: Main; tantQue: string }
 
 export interface Weapon extends ProprietesIntrinsequesDArme, Omit<WeaponLoadState, 'minuterie'> {
   label: string;

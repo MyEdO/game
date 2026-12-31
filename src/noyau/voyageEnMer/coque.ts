@@ -1,9 +1,10 @@
+import { shipboardSouls } from '../registresDuBord';
 import { chargeDuNavireDeCampagne, nomDuNavire } from '../carriers';
 import { estLeNavireDeCampagne, garderLaCoque, lierLaCoqueDeCampagne, reserveDeLaCoque } from '../monde/coqueDeCampagne';
 import type { CombattantDeRencontreOuTrajet } from '../monde/coqueDeCampagne';
 import type { TravelPlan } from '../devisDeTrajet';
 import { WORLD_STEP_OWNER } from '../pendings/cascade';
-import { shipboardSouls, porteursABord } from '../conseilDeBord';
+import { porteursABord } from '../conseilDeBord';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';

@@ -3,6 +3,7 @@
  * navire, mange et boit la cale, prête ses bras et peut mourir en mer ; un marin passe de l'équipage à la troupe ou à un lieu, et
  * retour, au même métier. MDG 54 l.21 ; MDG 72 l.7, l.50, MDG 76 l.5, MDG 77 l.11-20
  */
+import { membreDuBord, posteDuMembre, nombreDInscrits, shipboardSouls } from './registresDuBord';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { PartieAuGroupe } from '../hote/partie';
 import { auSiege } from '../hote/geste.testkit';
@@ -21,8 +22,8 @@ import { compagnieParId } from './compagnies';
 import type { CampaignVessel } from './etat';
 import { refusDAffecter, type Affectation } from './garde';
 import { heros } from './herosDeRencontre.testkit';
-import { membreDuBord, perdreUnMembreDuBord, posteDuMembre, shipUndercrew } from './shipCrew';
-import { nombreDInscrits, porteursABord, shipboardSouls } from './conseilDeBord';
+import { perdreUnMembreDuBord, shipUndercrew } from './shipCrew';
+import { porteursABord } from './conseilDeBord';
 import { navireVise } from './navireOps';
 import { rationsDeCale } from '../engine/provisions';
 import { sourceDeLaGraine } from './rollSeam';

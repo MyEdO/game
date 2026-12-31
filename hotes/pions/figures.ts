@@ -27,6 +27,7 @@ import { manche, mancheCoupee, plisDuBras, type Jointure, type Segment } from '.
 import { assombrir, BRONZE, C, cerne, ENCRE, n, p, rond, trait } from './trace';
 import { aLHumeur } from './humeurs';
 import { deFace, deTroisQuarts, dessinDeforme, postureDe, TROIS_QUARTS, type Attitude, type Deformation } from './posture';
+import { jambesSeparees } from './jambes';
 
 /** L'apparence d'un pion : ce qu'il porte et sa forme, et le dessin du véhicule entier qu'il est, s'il en est un
  *  (`CombattantProjete.vue`) : il remplace sa figure ; et l'`id` de qui il est, dont il tient ses traits (`traitDe`). */
@@ -40,7 +41,9 @@ type DessinDuCorps = NonNullable<ReturnType<typeof dessinDuCorpsPorte>>;
 type DessinDeLaPiece = ReturnType<typeof piecesDessineesPortees>[number];
 type CouleurDesManches = NonNullable<DessinDeLaPiece['manches']>;
 type ArmeDessinee = { arme: Arme; forme: string; modele: string; mains?: 1 | 2 };
-type Bouclier = 'rond' | 'grand';
+type Bouclier = 'rond' | 'targe' | 'grand';
+/** Le dessin de chaque bouclier, à la clé de son apparence. */
+const BOUCLIERS: ReadonlyMap<string, Bouclier> = new Map([['rond', 'rond'], ['targe', 'targe'], ['grand', 'grand'], ['pavois', 'grand']]);
 
 /** Un objet tenu en main : son dessin, ce que fait le bras qui le porte, et comment la main le prend. */
 interface ObjetTenu { dessin: string; geste: NonNullable<DessinDeLaPiece['geste']>; prise: PriseEnMain }
@@ -125,6 +128,11 @@ const dessinDeLArme = (p: Portee | undefined): ArmeDessinee | undefined => {
   return arme ? { arme, forme, modele: p.cle.id, ...(p.mains === undefined ? {} : { mains: p.mains }) } : undefined;
 };
 
+/** Un porteur en selle : sa monture dessine ses jambes et règle sa hauteur. */
+const enSelle = (pieces: readonly DessinDeLaPiece[]) => pieces.some(({ dessins }) => dessins?.monture !== undefined);
+
+const bouclierDe = (p: Portee | undefined): Bouclier | undefined => (p?.cle.champ === 'apparence' ? BOUCLIERS.get(p.cle.racine ?? p.cle.id) : undefined);
+
 const AU_DOS = new Set(['dos', 'charge_dos', 'bandouliere']);
 const A_LA_CEINTURE = new Set(['ceinture_d', 'ceinture_g', 'ceinture_avant', 'ceinture_avant_d', 'ceinture_arriere', 'cuisse_d', 'cuisse_g']);
 
@@ -136,7 +144,7 @@ const TAILLE_DE_LA_TETE = 0.94;
 /** Les proportions d'un corps vu en grand, campé de face : sa tête plus petite, ses jambes plus longues ; le corps entier des petits peuples, plus grand. */
 const ELANCE = { tete: 0.8, jambes: 1.16, petitsPeuples: 1.18 };
 /** La taille de la tête des petits peuples, grosse sur des jambes courtes (`legs`), en scène comme en pion. */
-const TETE_DES_PETITS_PEUPLES: ReadonlyMap<string, number> = new Map([['nain', 1.1], ['halfling', 1.38], ['gnome', 1.1]]);
+const TETE_DES_PETITS_PEUPLES: ReadonlyMap<string, number> = new Map([['nain', 1.1], ['halfling', 1.28], ['gnome', 1.1]]);
 
 /** Le trait `nom` du porteur `id` parmi `choix`, toujours le même ; le premier sans porteur. */
 const traitDe = <T>(id: string | undefined, nom: string, choix: readonly T[]): T => choix[id === undefined ? 0 : hash32(nom, id) % choix.length];
@@ -200,10 +208,8 @@ function gabaritDe({ portee: commune, forme, id, deFace: campe }: ApparenceDePio
   const armes = portees.filter(({ cle }) => cle.champ === 'apparence');
   const main = armes.find(({ point }) => point === 'main');
   const secondaire = armes.find(({ point }) => point === 'secondaire');
-  const rondache = secondaire?.cle.champ === 'apparence' ? secondaire.cle.racine ?? secondaire.cle.id : undefined;
   const arme = dessinDeLArme(main);
   const armeSecondaire = dessinDeLArme(secondaire);
-  const bouclier = rondache === 'grand' || rondache === 'rond' ? rondache : undefined;
   const creature = dessinDuCorpsPorte(forme);
   const palette = forme?.corps?.palette ?? portee?.palette;
   const tenue = palette?.vet1 ?? '#8a684d';
@@ -220,15 +226,18 @@ function gabaritDe({ portee: commune, forme, id, deFace: campe }: ApparenceDePio
   /** Un bras nu n'a pas de manche à couper. */
   const coupeDesManches = manches === 'peau' ? undefined : [...pieces].reverse().find((d) => d.manches !== undefined)?.coupeDesManches;
   const [enMain, autreEnMain] = [...pieces].reverse().flatMap(({ dessins, geste, prise }) => (dessins?.main !== undefined && geste && prise ? [{ dessin: dessins.main, geste, prise }] : []));
+  /** Une main prise par un objet n'empoigne plus un grand bouclier ; une targe reste sanglée à l'avant-bras. */
+  const auBras = bouclierDe(secondaire), bouclier = enMain && auBras === 'grand' ? undefined : auBras;
   const facteurs = portee?.facteurs;
   const petit = TETE_DES_PETITS_PEUPLES.get(portees.find(({ cle }) => cle.champ === 'tete')?.cle.id ?? '');
   const stature = portee?.stature ?? (portee ? traitDe(id, 'stature', STATURES) : 1);
   /** Un grand a la jambe longue et la tête petite, un petit la jambe courte et la tête grosse. */
   const elan = portee?.stature ?? 1;
+  const monte = enSelle(pieces);
   const teteDeSonCorps = petit ?? (campe ? ELANCE.tete : TAILLE_DE_LA_TETE);
 
   return {
-    taille: (forme?.echelle ?? 1) * (facteurs?.sl ?? 1) * stature * (campe && petit ? ELANCE.petitsPeuples : 1), carrure: (corpsDeRace ? 1 : facteurs?.st ?? 1) * (portee && portee.build === undefined ? traitDe(id, 'carrure', CARRURES_DES_GENS) : 1), jambes: (corpsDeRace && !petit ? 1 : facteurs?.legs ?? 1) * (campe ? ELANCE.jambes : 1) * elan, bras: facteurs?.arms ?? 1, corpulence: ((portee?.build ?? BUILD_NEUTRE) - BUILD_NEUTRE) / BUILD_NEUTRE, chef: (facteurs?.head ?? 1) * (creature ? 1 : teteDeSonCorps) / Math.sqrt(elan), ...(campe ? { deFace: true } : {}),
+    taille: (forme?.echelle ?? 1) * (facteurs?.sl ?? 1) * stature * (campe && petit ? ELANCE.petitsPeuples : 1), carrure: (corpsDeRace ? 1 : facteurs?.st ?? 1) * (portee && portee.build === undefined ? traitDe(id, 'carrure', CARRURES_DES_GENS) : 1), jambes: monte ? 1 : (corpsDeRace && !petit ? 1 : facteurs?.legs ?? 1) * (campe ? ELANCE.jambes : 1) * elan, bras: facteurs?.arms ?? 1, corpulence: ((portee?.build ?? BUILD_NEUTRE) - BUILD_NEUTRE) / BUILD_NEUTRE, chef: (facteurs?.head ?? 1) * (creature ? 1 : teteDeSonCorps) / Math.sqrt(elan), ...(campe ? { deFace: true } : {}),
     teinte: tenue, tenue: `url(#${idDuDegrade(tenue)})`, ombre: palette?.vet2 ?? assombrir(tenue), peau, accent: palette?.accent,
     manches: manches ? teinteDesManches(manches) : torseNu ? teinteDesManches(corpsDeRace?.manches ?? 'peau') : tenue, mains: mains ? couleur(mains) : peau,
     ...(coupeDesManches ? { coupeDesManches } : {}), ...(enMain ? { enMain } : {}), ...(autreEnMain ? { autreEnMain } : {}),
@@ -267,15 +276,17 @@ const emblemeEn = (svg: string, x: number, y: number, cote: number) => imbrique(
 const dessinDe = (g: Gabarit, { arme, forme, modele, mains }: ArmeDessinee, auFourreau = false) =>
   dessinDArme(arme, { forme, modele, ...(mains === undefined ? {} : { mains }), ...(g.facture ? { facture: g.facture } : {}), ...(g.accent ? { accent: g.accent } : {}) }, auFourreau);
 
-/** La rondache ou le pavois tenu au bras gauche. */
-function bouclier(g: Gabarit): string {
-  const x = -13 * g.carrure;
-  if (g.bouclier === 'rond') {
-    return `<ellipse cx="${x}" cy="-37" rx="10.6" ry="12.6" fill="${g.tenue}" ${C}/><ellipse cx="${x}" cy="-37" rx="7.6" ry="9.4" fill="none" stroke="${g.ombre}" stroke-width="1.1"/>`
-      + (g.embleme ? emblemeEn(g.embleme, x, -37, 12) : rond(x, -37, 2.8, '#9a9488', C));
+/** Le bouclier `forme` de `g`, son centre en (`x`, `y`). */
+function bouclier(g: Gabarit, forme: Bouclier, x: number, y: number): string {
+  if (forme === 'grand') {
+    return `<g transform="translate(${n(x)},${n(y - 1)}) scale(1.3) translate(0,38)">${p('M-9.4,-50Q0,-52.6 9.4,-50V-38C9.4,-30 0,-24.4 0,-24.4C0,-24.4 -9.4,-30 -9.4,-38Z', g.tenue)}${p('M0,-51.4V-24.4C0,-24.4 9.4,-30 9.4,-38V-50Q4.6,-51.2 0,-51.4Z', '#e9dcc0', 'opacity=".85"')}${g.embleme ? emblemeEn(g.embleme, 0, -40, 10) : rond(0, -40, 2, BRONZE, C)}</g>`;
   }
-  return `<g transform="translate(${x},0) translate(0,-38) scale(1.3) translate(0,38)">${p('M-9.4,-50Q0,-52.6 9.4,-50V-38C9.4,-30 0,-24.4 0,-24.4C0,-24.4 -9.4,-30 -9.4,-38Z', g.tenue)}${p('M0,-51.4V-24.4C0,-24.4 9.4,-30 9.4,-38V-50Q4.6,-51.2 0,-51.4Z', '#e9dcc0', 'opacity=".85"')}${g.embleme ? emblemeEn(g.embleme, 0, -40, 10) : rond(0, -40, 2, BRONZE, C)}</g>`;
+  const k = forme === 'targe' ? 0.74 : 1;
+  return `<ellipse cx="${n(x)}" cy="${y}" rx="${n(10.6 * k)}" ry="${n(12.6 * k)}" fill="${g.tenue}" ${C}/><ellipse cx="${n(x)}" cy="${y}" rx="${n(7.6 * k)}" ry="${n(9.4 * k)}" fill="none" stroke="${g.ombre}" stroke-width="1.1"/>`
+    + (g.embleme ? emblemeEn(g.embleme, x, y, 12 * k) : rond(x, y, 2.8, '#9a9488', C));
 }
+/** Où `g` porte son bouclier, au bras gauche. */
+const auBouclier = (g: Gabarit): [number, number] => [-13 * g.carrure, -37];
 
 /** Le dessin d'une tête, tel quel. */
 const dessinDroit = (svg: string) => svg.replace(/<\/?svg[^>]*>/g, '');
@@ -299,11 +310,11 @@ function teteDessinee({ tete, id, deFace: campe, corps, corpulence }: Gabarit): 
 }
 
 /** Les parties du corps qu'une pièce de garde-robe habille. */
-const PARTIES = ['tete', 'torse', 'dos', 'jambes', 'epaules'] as const;
+const PARTIES = ['tete', 'torse', 'dos', 'jambes', 'monture', 'epaules'] as const;
 type Partie = (typeof PARTIES)[number];
 
 /** La partie du tronc dont chaque partie du corps prend la pose (`pose`) ; la tête n'en prend aucune. */
-const TRONC_DE_LA_PARTIE = { tete: undefined, dos: 'torse', torse: 'torse', jambes: 'jambes', epaules: 'epaule' } as const satisfies Record<Partie, Tronc | undefined>;
+const TRONC_DE_LA_PARTIE = { tete: undefined, dos: 'torse', torse: 'torse', jambes: 'jambes', monture: 'jambes', epaules: 'epaule' } as const satisfies Record<Partie, Tronc | undefined>;
 
 /** La coupe de `piece` sur le corps de `g`, partie par partie : sa coupe de l'allure de `g` pour une partie qu'elle
  *  dessine, sinon sa coupe debout, chacune avec la pose qui la porte sur ce corps (`pose`), la tête sans pose ; ses
@@ -316,7 +327,7 @@ function coupeSurLeCorps(g: Gabarit, piece: DessinDeLaPiece) {
     return tronc ? pose(g, allure, tronc) : IDENTITE;
   };
   const dessin = (nom: Partie): [string, Pose] | undefined => {
-    const coupe = nom === 'tete' ? undefined : deLAllure?.dessins[nom];
+    const coupe = nom === 'tete' || nom === 'monture' ? undefined : deLAllure?.dessins[nom];
     if (coupe !== undefined) return [coupe, poseDe(nom, g.corps)];
     const debout = piece.dessins?.[nom];
     return debout === undefined ? undefined : [debout, poseDe(nom, 'debout')];
@@ -348,7 +359,7 @@ function partie(g: Gabarit, nom: Partie): string {
     if (dessin === undefined) continue;
     const point = piece.pose && pointOffert(g, piece.pose);
     if (piece.pose && !point) continue;
-    const trace = nom === 'tete' ? (g.deFace ? dessinDroit : deTroisQuarts)(dessin[0]) : posee(g, dessin[1], dessin[0], nom !== 'jambes');
+    const trace = nom === 'tete' ? (g.deFace ? dessinDroit : deTroisQuarts)(dessin[0]) : posee(g, dessin[1], dessin[0], TRONC_DE_LA_PARTIE[nom] !== 'jambes');
     s += point ? `<g transform="translate(${n(point.x)},${n(point.y)})">${trace}</g>` : trace;
     const embleme = coupe.points.embleme;
     if (embleme && coupe.taille && g.embleme && coupe.partieDesPoints === nom) s += emblemeEn(g.embleme, embleme.x, embleme.y, coupe.taille);
@@ -444,7 +455,7 @@ const CARRURES: Readonly<Record<Corps, Carrure>> = {
 
 /** Les pièces articulées d'une figurine campée de face, chacune sous celle qui la porte : `gauche` et `droite` à l'écran. */
 const PIECES = {
-  jambes: null, buste: null, dos: 'buste', tete: 'buste', epaules: 'buste',
+  jambes: null, 'jambe-gauche': null, 'jambe-droite': null, bassin: null, monture: null, buste: null, dos: 'buste', tete: 'buste', epaules: 'buste',
   'bras-gauche': 'buste', 'avant-bras-gauche': 'bras-gauche', 'main-gauche': 'avant-bras-gauche', 'arme-gauche': 'main-gauche', bouclier: 'avant-bras-gauche',
   'bras-droite': 'buste', 'avant-bras-droite': 'bras-droite', 'main-droite': 'avant-bras-droite', 'arme-droite': 'main-droite',
 } as const satisfies Record<string, string | null>;
@@ -572,7 +583,7 @@ function aLaCeinture(g: Gabarit): string {
   return g.rangees.filter(({ point }) => A_LA_CEINTURE.has(point)).map((a, rang) => {
     const cote = a.point === 'ceinture_g' || a.point === 'cuisse_g' ? -1 : 1, x = cote * (8 + rang * 4);
     const k = n(Math.min(ECHELLE_A_LA_CEINTURE, (-1 - CARRURES[g.corps].hanche) / Math.max(1, longueurDe(a.arme))));
-    return aLaHanche(x, `<g transform="translate(${n(x)},${ETALON.hanche}) rotate(${-9 * cote}) scale(${cote * k},${a.arme === 'fronde' ? k : -k})">${dessinDe(g, a, true)}</g>`);
+    return aLaHanche(x, `<g transform="translate(${n(x)},${ETALON.hanche}) rotate(${-9 * cote}) scale(${cote * k},${a.arme === 'fronde' ? k : -k})" data-rigide="">${dessinDe(g, a, true)}</g>`);
   }).join('');
 }
 
@@ -632,23 +643,23 @@ function enArmes(g: Gabarit): [Bras, Bras] {
       return `<g transform="translate(${n(x)},${n(y)}) scale(${n(-cote * k)},${n(k)})">${g.griffes ? griffes(ongles) : ''}${formes.map((d) => p(d, gant, contour)).join('')}${trait(plis, pli, 0.42)}</g>`;
     }
     const osseuse = g.corps === 'os' && gant === g.peau && !g.griffes;
-    /** Sur un bras nu, la peau efface le trait du poignet, de `a` à `b` au repère de la main. */
-    const peauDuPoignet = (a: readonly [number, number], b: readonly [number, number]) => (poignetNu ? `<path d="M${n(a[0] + 0.14 * (b[0] - a[0]))},${n(a[1] + 0.14 * (b[1] - a[1]))}L${n(b[0] - 0.14 * (b[0] - a[0]))},${n(b[1] - 0.14 * (b[1] - a[1]))}" stroke="${gant}" stroke-width="${n(1.5 / k)}" stroke-linecap="round"/>` : '');
+    /** Une main, le tracé `d` fermé à son poignet : au bout d'un bras nu, nul trait ne l'en sépare. */
+    const paumeDe = (d: string) => (poignetNu ? p(d, gant, '') + p(d.replace(/Z$/, ''), 'none', contour) : p(d, gant, contour));
     if (pente === undefined && osseuse) return `<g transform="translate(${n(x)},${n(y)}) rotate(${n(axe)}) scale(${n(k)},${n(-cote * k)})">${cerne(MAIN_D_OS.vide, gant, 0.8)}</g>`;
     if (pente === undefined) return `<g transform="translate(${n(x)},${n(y)}) rotate(${n(axe)}) scale(${n(k)},${n(-cote * k)})">${g.griffes ? GRIFFES_TENDUES : ''}${
-      p(MAIN_VIDE.paume, gant, contour) + p(MAIN_VIDE.ombre, creux, 'opacity=".5"') + trait(MAIN_VIDE.plis, pli, 0.42) + p(MAIN_VIDE.pouce, gant, contour) + peauDuPoignet(...MAIN_VIDE.poignet)}</g>`;
+      paumeDe(MAIN_VIDE.paume) + p(MAIN_VIDE.ombre, creux, 'opacity=".5"') + trait(MAIN_VIDE.plis, pli, 0.42) + p(MAIN_VIDE.pouce, gant, contour)}</g>`;
     /** Une arme pointée vers le bas par un bras qui croise le corps se tient le pouce au pommeau. */
     const auPouce = Math.cos((pente * Math.PI) / 180) < 0 && (x - cx) * cote < 0 ? pente + 180 : pente;
     const r = (auPouce * Math.PI) / 180, long = Math.hypot(cx - x, cy - y) || 1, enTravers = ((cx - x) * Math.cos(r) + (cy - y) * Math.sin(r)) / long;
     /** D'où vient l'avant-bras, au repère de la main : à sa gauche, plus ou moins vers le bas ou le haut de l'arme. */
     const [vx, vy] = [-Math.abs(enTravers), ((cy - y) * Math.cos(r) - (cx - x) * Math.sin(r)) / long];
-    const auPoignet = (bord: Cote) => [4.6 * vx + 1.9 * bord * vy, 4.6 * vy - 1.9 * bord * vx] as const, poignet = (bord: Cote) => auPoignet(bord).map(n).join(',');
+    const poignet = (bord: Cote) => `${n(4.6 * vx + 1.9 * bord * vy)},${n(4.6 * vy - 1.9 * bord * vx)}`;
     if (osseuse) return `<g transform="translate(${n(x)},${n(y)}) rotate(${n(auPouce)}) scale(${n((enTravers > 0 ? -1 : 1) * k)},${n(k)})">${
       cerne(MAIN_D_OS.phalanges.map(([a, b, c]) => `M${n(4.6 * vx)},${n(4.6 * vy)}L${a},${b}H${c}`).join('') + MAIN_D_OS.pouce, gant, 0.8)}</g>`;
     const { dos, paume } = POING, devant = g.griffes ? GRIFFES_REPLIEES : '';
     return `<g transform="translate(${n(x)},${n(y)}) rotate(${n(auPouce)}) scale(${n((enTravers > 0 ? -1 : 1) * k)},${n(k)})">${enTravers * cote < 0
-      ? p(`M${poignet(-1)}Q-2.6,-3.4 .6,-3.6V3.6Q-2.4,3.4 ${poignet(1)}Z`, gant, contour) + p(paume.doigts, gant, contour) + trait(paume.joints, pli, 0.5) + p(paume.pouce, gant, contour) + trait(paume.plis, pli, 0.4) + devant
-      : p(dos.pouce, gant, contour) + p(`M${poignet(-1)}${dos.doigts}${poignet(1)}Z`, gant, contour) + p(dos.ombre, creux, 'opacity=".55"') + trait(dos.joints, pli, 0.5) + devant}${peauDuPoignet(auPoignet(-1), auPoignet(1))}</g>`;
+      ? paumeDe(`M${poignet(-1)}Q-2.6,-3.4 .6,-3.6V3.6Q-2.4,3.4 ${poignet(1)}Z`) + p(paume.doigts, gant, contour) + trait(paume.joints, pli, 0.5) + p(paume.pouce, gant, contour) + trait(paume.plis, pli, 0.4) + devant
+      : p(dos.pouce, gant, contour) + paumeDe(`M${poignet(-1)}${dos.doigts}${poignet(1)}Z`) + p(dos.ombre, creux, 'opacity=".55"') + trait(dos.joints, pli, 0.5) + devant}</g>`;
   };
   const echelleDesArmes = n(Math.max(1, e * 0.82));
   /** L'arme `a` au poing (`x`, `y`), penchée de `pente` : une fronde toujours pendante, le pied d'une hampe dressée posé au
@@ -704,13 +715,14 @@ function enArmes(g: Gabarit): [Bras, Bras] {
     const gesteDe = ({ geste }: ObjetTenu) => ({ leve: DE_FACE.offerte, bas: DE_FACE.serre, hampe: haste, appui: DE_FACE.appui })[geste];
     /** Le bras gauche sans arme : au repos, ou l'objet de `enMain` en main. */
     const brasLibre = (): Bras => bras(-1, g.enMain ? gesteDe(g.enMain) : auRepos, undefined, 0, g.enMain);
+    const brasAuBouclier = (): Bras => (g.bouclier && !g.enMain ? bras(-1, DE_FACE[g.corps === 'debout' ? 'serre' : 'auBouclier']) : brasLibre());
     if (!a) return [brasLibre(), g.autreEnMain ? bras(1, gesteDe(g.autreEnMain), undefined, 0, g.autreEnMain) : bras(1, g.griffes ? DE_FACE.griffe : DE_FACE.ballant)];
     /** Ce qu'il reste sous l'épaule quand la pointe touche le sol : la longueur de l'arme ôtée de la hauteur de l'épaule. */
     const auSol = (redresse: number) => (-leve(g) - epaules[1][1] - longueurDe(a.arme) * echelleDesArmes * redresse) / ampleur;
     /** La tête d'un corps voûté ou d'une brute pend devant ses épaules : une arme y passe au large, ni en travers du visage ni sous le menton. */
     const auLarge = g.corps === 'voute' || g.corps === 'brute';
     if (g.prise === 'deux-mains' && a.arme !== 'arc' && !estUnBatonDArcane(a.modele)) return saisie(a, A_DEUX_MAINS[HASTES.has(a.arme) ? (auLarge ? 'hasteAuLarge' : 'haste') : a.arme === 'arbalete' || a.arme === 'fusil' ? (auLarge ? 'tirAuLarge' : 'tir') : 'enTravers']);
-    if (HASTES.has(a.arme)) return [g.bouclier ? bras(-1, DE_FACE[g.corps === 'debout' ? 'serre' : 'auBouclier']) : brasLibre(), bras(1, haste, a)];
+    if (HASTES.has(a.arme)) return [brasAuBouclier(), bras(1, haste, a)];
     if (a.arme === 'arc') return [brasLibre(), bras(1, DE_FACE.arc, a)];
     if (a.arme === 'arbalete' || a.arme === 'fusil') return [brasLibre(), bras(1, DE_FACE[auLarge ? 'offerte' : 'dressee'], a)];
     /** Plantée, une arme se tient au bout de son manche, qui ne dépasse pas des deux mains. */
@@ -721,14 +733,14 @@ function enArmes(g: Gabarit): [Bras, Bras] {
       const [mancheG, poingG] = bras(-1, { ...plantee, poing: [(epaules[-1][0] + 1.8) / ampleur, plantee.poing[1] + (epaules[1][1] - epaules[-1][1]) / ampleur] });
       return [[mancheG, ''], [mancheD, armee + poingG]];
     }
-    const autre = secondaire ? bras(-1, COURTES.has(secondaire.arme) ? traitDe(g.id, 'seconde', auLarge ? [DE_FACE.basse, DE_FACE.offerte] : [DE_FACE.basse, DE_FACE.enTravers, DE_FACE.offerte]) : DE_FACE.basse, secondaire) : g.bouclier ? bras(-1, DE_FACE[g.corps === 'debout' ? 'serre' : 'auBouclier']) : brasLibre();
-    /** Baissée ou en repos, une arme ne passe pas sous le sol : trop longue, elle s'épaule. */
-    const bas = auSol(Math.cos(((180 - DE_FACE.basse.pente) * Math.PI) / 180)) > DE_FACE.basse.poing[1] && a.arme !== 'fleau';
+    const autre = secondaire ? bras(-1, COURTES.has(secondaire.arme) ? traitDe(g.id, 'seconde', auLarge ? [DE_FACE.basse, DE_FACE.offerte] : [DE_FACE.basse, DE_FACE.enTravers, DE_FACE.offerte]) : DE_FACE.basse, secondaire) : brasAuBouclier();
+    /** Baissée ou en repos, une arme ne passe ni sous le sol ni en travers d'une monture : elle s'épaule. */
+    const bas = !enSelle(g.pieces) && auSol(Math.cos(((180 - DE_FACE.basse.pente) * Math.PI) / 180)) > DE_FACE.basse.poing[1] && a.arme !== 'fleau';
     const geste = garde === 'plantee' || (garde === 'epaulee' && COURTES.has(a.arme)) ? 'basse' : garde;
     const tenue = geste === 'basse' && !bas ? (COURTES.has(a.arme) ? 'offerte' : 'epaulee') : geste;
     return [autre, bras(1, DE_FACE[g.corps === 'os' && (tenue === 'offerte' || tenue === 'epaulee') ? 'offerteAuLarge' : auLarge && tenue === 'epaulee' ? 'offerte' : tenue], a)];
   }
-  const objet = g.bouclier ? undefined : g.enMain;
+  const objet = g.enMain;
   /** Le bras `cote` et l'objet `o` qu'il tient, à son coude et à son poing. */
   const tenir = (cote: Cote, o: ObjetTenu, coude: readonly [number, number], poing: readonly [number, number]): Bras => {
     const [auCoude, auPoing] = [depuis(cote, coude), depuis(cote, poing)];
@@ -785,7 +797,7 @@ function corps(g: Gabarit): Couches {
   const caches = [...new Set(g.pieces.flatMap(({ cacheDuCorps }) => cacheDuCorps ?? []))], jambesNues = peau('jambes', jambes(g));
   return {
     dos: peau('dos') + partie(g, 'dos') + auDos(g),
-    jambes: caches.reduce((s, c) => `<g clip-path="url(#f-sans-${c})">${s}</g>`, jambesNues) + partie(g, 'jambes'),
+    jambes: enSelle(g.pieces) ? '' : caches.reduce((s, c) => `<g clip-path="url(#f-sans-${c})">${s}</g>`, jambesNues) + partie(g, 'jambes'),
     tenue: peau('torse', tronc(g)) + partie(g, 'torse') + ombreDeLaTete(g) + aLaCeinture(g),
   };
 }
@@ -798,17 +810,18 @@ function humanoide(g: Gabarit): string {
   const [dessin, coiffures] = teteDessinee(g);
   const figure = `<g transform="translate(${n(hx)},${n(hy)}) rotate(${g.deFace ? 0 : g.prise ? 5 : 2}) scale(${n(g.chef * selonLaCorpulence(g, 'joues'))},${n(g.chef)})">${dessin}${coiffures}${partie(g, 'tete')}</g>`;
   const large = (s: string) => (c === 1 || s === '' ? s : `<g transform="scale(${c},1)">${s}</g>`);
-  const bas = c === 1 && g.jambes === 1 ? jambes : `<g transform="scale(${c},${g.jambes})">${jambes}</g>`;
-  const epaules = large(partie(g, 'epaules'));
+  const bas = (s: string) => (s === '' || (c === 1 && g.jambes === 1) ? s : `<g transform="scale(${c},${g.jambes})">${s}</g>`);
+  const epaules = large(partie(g, 'epaules')), monture = bas(partie(g, 'monture'));
   const [[mancheG, gauche], [mancheD, droit]] = enArmes(g);
   if (g.deFace) {
-    const taille = [0, hanche] as const;
-    return enPieceDuHaut(g, 'dos', taille, large(dos)) + enPiece(g, 'jambes', [0, hanche * g.jambes], bas) + enPieceDuHaut(g, 'buste', taille, large(tenue)) + mancheG + mancheD
+    const taille = [0, hanche] as const, ecart = { jambes: 0, bassin: 0, 'jambe-gauche': 0.13, 'jambe-droite': -0.13 };
+    const membres = jambesSeparees(jambes, hanche).map(({ nom, dessin }) => enPiece(g, nom, [ecart[nom] * hanche * c, hanche * g.jambes], bas(dessin))).join('');
+    return enPieceDuHaut(g, 'dos', taille, large(dos)) + membres + enPiece(g, 'monture', [0, hanche * g.jambes], monture) + enPieceDuHaut(g, 'buste', taille, large(tenue)) + mancheG + mancheD
       + enPieceDuHaut(g, 'epaules', [0, epaule[1]], epaules) + enPiece(g, 'tete', [hx, hy + 8 * g.chef], figure) + gauche
-      + (g.bouclier ? enPieceDuHaut(g, 'bouclier', [-13 * c, -37], bouclier(g)) : '') + droit;
+      + (g.bouclier ? enPieceDuHaut(g, 'bouclier', auBouclier(g), bouclier(g, g.bouclier, ...auBouclier(g))) : '') + droit;
   }
-  return sur(large(dos)) + bas + sur(mancheD + large(tenue)) + figure
-    + sur(mancheG + epaules + gauche + (g.bouclier ? bouclier(g) : '') + droit);
+  return sur(large(dos)) + bas(jambes) + monture + sur(mancheD + large(tenue)) + figure
+    + sur(mancheG + epaules + gauche + (g.bouclier ? bouclier(g, g.bouclier, ...auBouclier(g)) : '') + droit);
 }
 
 /** Le corps d'une créature, dans le repère de la figurine. */

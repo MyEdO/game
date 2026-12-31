@@ -730,10 +730,10 @@ export function emettreLeCritique(get: Get, set: SetFn, { subie, origine, cibleI
 /** L'Avantage du coup de `attacker` sur `target`, pris à `avantLeCoup`, à sa phase `phase` : appliqué, et confié au coup, qui le
  *  défait s'il est évité. LDB 13 l.123 ; LDB 14 l.217 ; LDB 17 l.32 */
 export function jouerLAvantageDuCoup(
-  get: Get, set: SetFn, phase: 'touche' | 'apresCoup', attacker: Combatant, target: Combatant, weapon: Weapon, res: AttackResult, differe: boolean, avantLeCoup: Combatant,
+  get: Get, set: SetFn, phase: 'touche' | 'apresCoup', attacker: Combatant, target: Combatant, weapon: Weapon, res: AttackResult, differe: boolean, avantLeCoup: Combatant, frappeEnRetour = false,
 ): AvantageDuCoup {
   const opposant = opposantDuCoup(get(), target, res);
-  const gain = avantageDuCoup(phase, res, weapon, attacker, opposant, etatDAvantage(get().battle, attacker, opposant), differe, get().catalogue);
+  const gain = avantageDuCoup(phase, res, weapon, attacker, opposant, etatDAvantage(get().battle, attacker, opposant), differe, get().catalogue, frappeEnRetour);
   appliquerLAvantage(get, gain.faits, [attacker, opposant]);
   confierLAvantage(get, set, avantLeCoup, gain.faits, res.hit, gain.aGagne ? (phase === 'touche' ? attacker : opposant) : null);
   return gain;

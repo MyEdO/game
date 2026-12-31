@@ -45,7 +45,7 @@ function maladieATestQuotidien(id: string, difficulty: 'difficile' | 'tresDiffic
     source: SOURCE,
   };
 }
-export const CATALOGUE = catalogueAvec({
+export const catalogueDuLieu = (composition?: Parameters<typeof catalogueAvec>[1]) => catalogueAvec({
   'lieux-services.json': [
     { id: HEBERGEMENT, type: 'lieux-services', label: 'Hébergement de test', hebergement: true },
     {
@@ -56,7 +56,8 @@ export const CATALOGUE = catalogueAvec({
     { id: CASERNE, type: 'lieux-services', label: 'Caserne de test', nourritLesSiens: true },
   ],
   'maladies.json': [maladieATestQuotidien('maladie-difficile-de-test', 'difficile'), maladieATestQuotidien('maladie-tres-difficile-de-test', 'tresDifficile')],
-});
+}, composition);
+export const CATALOGUE = catalogueDuLieu();
 const sorte = (id: string) => ({ id: idDeFixtureSousCatalogue('serviceDeLieu', id, undefined, CATALOGUE) });
 
 /** Un héros à 40 d'Endurance (Bonus 4) et trois rations au sac. */

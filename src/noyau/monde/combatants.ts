@@ -69,6 +69,10 @@ export function acteursEnJeu(s: Partial<Pick<Jeu, 'battle' | 'party' | 'compagni
   return [...places, ...battle.combatants.filter((c) => !ids.has(c.id)).map((c) => acteurApresLeReport({ battle, possessions, catalogue }, c))];
 }
 
+/** Ceux qui se tiennent sur le terrain, lus à leur case : la file de combat, report fait ou non, le groupe hors d'elle. Qui en écrit un
+ *  passe par son acteur (`actorIn`), sa copie de place après le report. #4879 */
+export const surLeTerrain = (s: { readonly battle?: FilePosee | null; readonly party?: readonly Combatant[] }): readonly Combatant[] => s.battle?.combatants ?? s.party ?? [];
+
 /** Ceux sur qui un Sort peut tenir : les acteurs en jeu (`acteursEnJeu`) et la coque du trajet. LDB 46 l.122, l.161 */
 export function porteursDeSorts(s: Parameters<typeof acteursEnJeu>[0]): readonly Combatant[] {
   const acteurs = acteursEnJeu(s);

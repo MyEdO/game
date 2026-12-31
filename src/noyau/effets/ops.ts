@@ -196,6 +196,8 @@ function inviteDuChoixDOp(o: OpAChoix, cat: Catalogue): Pick<Parameters<typeof c
   if (o.op === 'meteoImposee') return { label: t(`step.choixDOp.ciel.${o.auChoix[0]}`), icon: 'meteo/pluie' };
   if (o.op === 'perdreUnAcquis') return { label: t('step.choixDOp.acquis'), icon: 'magie/puissance' };
   if (o.op === 'objetPerdu') return { label: t(o.aLaTire ? 'step.choixDOp.objetVole' : 'step.choixDOp.objetPerdu'), icon: 'objet/divers' };
+  if (o.op === 'ecouler') return { label: t('step.choixDOp.vente'), icon: 'objet/divers' };
+  if (o.op === 'damageArmour') return { label: t('step.choixDOp.localisation'), icon: 'objet/divers' };
   if (o.op !== 'poserDesQualites') return { label: t('step.choixDOp.objet'), icon: 'objet/divers' };
   return { label: t(o.auChoix === 'atout' ? 'step.choixDOp.atout' : 'step.choixDOp.defaut'), icon: 'objet/divers' };
 }
@@ -207,7 +209,7 @@ export const crochetDeLOccupant = (get: Get, set: SetFn): Required<Pick<OpsCtx, 
 });
 
 /** Le crochet d'`applyOps` qui ouvre à l'humain qui tient la cible le choix qu'une op lui laisse (`OpsCtx.onChoixDOp`).
- *  EDOC 100 l.20, EDOC 103 l.15 ; LDB 85 l.207 ; ADE II 21 l.109, l.113, l.247 ; HEPG 42 l.35, l.79 ; LDB 40 l.80 */
+ *  EDOC 100 l.20, EDOC 103 l.15 ; LDB 85 l.207 ; ADE II 21 l.109, l.113, l.247 ; HEPG 42 l.35, l.79 ; LDB 40 l.80 ; LDB 47 l.236 */
 export function crochetDuChoixDOp(get: Get, set: SetFn): NonNullable<OpsCtx['onChoixDOp']> {
   return (cible, op, options, ctx) => {
     const decideur = choixDeLAuteur(op) ? ctx.caster ?? cible : cible;

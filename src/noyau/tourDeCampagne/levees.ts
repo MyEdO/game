@@ -71,7 +71,7 @@ function poserUneCompagnie(get: Get, set: Set, label: string, profil: IdDeProfil
 
 /** Pose les compagnies de départ de la carte de `get` (`MapPlace.compagnies`, admises par `refusDesCompagniesDeDepart`),
  *  chacune à son lieu : au premier départ de chaque faction `humaines`, dans leur ordre, une compagnie vide, sans profil,
- *  la compagnie du groupe pour la première ; puis, dans l'ordre de `worldMap.places` et de chaque liste, celle de l'IA
+ *  la compagnie du groupe à son nom pour la première ; puis, dans l'ordre de `worldMap.places` et de chaque liste, celle de l'IA
  *  aux autres départs (`poserUneCompagnie`), son Ambition de groupe
  *  (`CompagnieDeDepart.ambitionId`) posée par l'Effet `poserAmbition` au Flow de son premier membre ; une compagnie
  *  franche, si des compagnies se louent (`seLouent`). MyEdO/game#7020 ; MyEdO/game#5215 ; MyEdO/game#7860 */
@@ -79,7 +79,9 @@ export function poserLesCompagniesDeDepart(get: Get, set: Set, humaines: readonl
   const departs = departsDe(get().worldMap ?? { places: [] });
   const prises = humaines.map((f) => garanti(departDeLaFaction(departs, f), f, 'départ de la faction'));
   for (const [rang, { lieu, compagnie: { label, faction } }] of prises.entries()) {
-    rallierAuLieu(get, set, rang === 0 ? get().compagnieDuGroupe : creerUneCompagnie(get, set, label), faction?.id, lieu.id);
+    const id = rang === 0 ? get().compagnieDuGroupe : creerUneCompagnie(get, set, label);
+    if (rang === 0) set((s) => ({ compagnies: avecLaCompagnie(s.compagnies, id, (c) => ({ ...c, label })) }));
+    rallierAuLieu(get, set, id, faction?.id, lieu.id);
   }
   for (const { lieu, compagnie: { label, profil, faction, ambitionId, franche, hommes } } of departs.filter((d) => !prises.includes(d))) {
     if (franche !== undefined && !seLouent(get())) continue;
