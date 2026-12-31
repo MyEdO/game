@@ -225,7 +225,7 @@ describe('Rattraper le sauteur (CRB 032 l.21)', () => {
   const ATHLETE = { skills: [{ id: 'athletisme', characteristic: 'agilite', advances: 20 }] };
   const rattrapeur = (coeur: Coeur, ...autres: Combatant[]) => {
     const c = champ(coeur, [C('groupe', 'h', { x: 1, y: 1 }, { movement: 8 }), ...autres], gouffre());
-    for (const x of c.b().combatants) x.pos = { ...x.pos!, z: 1 };
+    for (const x of c.b().combatants) x.pos = { ...x.pos!, z: 1, h: 4 };
     const saut = sautsDuTour(c.banc.getState().scene, c.b(), c.ici('h'), c.cat).find((s) => s.arrivee.x === 3 && s.arrivee.y === 1);
     return /"testeur":"(\w+)"/.exec(JSON.stringify((saut!.plan as { flow?: { echec?: unknown } }).flow!.echec))?.[1];
   };
