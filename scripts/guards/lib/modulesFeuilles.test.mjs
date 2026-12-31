@@ -2,7 +2,7 @@
 // `os.tmpdir()`, et les cas portent les graphies qu'un prédicat écrit à la main rate.
 // Lancé par `npm run test:hooks`.
 import { test } from 'node:test'
-import { API, Snapshot } from 'typescript/sync'
+import { Snapshot } from 'typescript/sync'
 import assert from 'node:assert/strict'
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'

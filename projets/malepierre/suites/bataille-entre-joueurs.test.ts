@@ -26,7 +26,7 @@ import { garanti } from '../../../src/lib/garanti';
 import { memoParIdentite } from '../../../src/lib/memoParIdentite';
 import { chebyshev } from '../../../src/engine/grid';
 import type { Pt } from '../../../src/engine/scatter';
-import { changer as changerLaPartie } from '../../../src/noyau/bandesDeJoueurs.testkit';
+import { changer as changerLaPartie, neGarderQue } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import { bus, EVT } from '../../../src/noyau/bus';
 import { objetsDeLaLigne } from '../../../src/noyau/effets/butin';
 import { runFlow } from '../../../src/noyau/effets/effets';
@@ -111,7 +111,7 @@ const auRepos = (o: PartieAuGroupe) => {
 
 /** Le monde des trois bandes fondées, chacune chez son joueur, et son secret. */
 let fondees: SaveGame;
-beforeAll(() => { fondees = troisBandesFondees(QUAND); }, 240_000);
+beforeAll(() => { fondees = troisBandesFondees(QUAND, neGarderQue); }, 240_000);
 
 /** `save`, où nulle bande de joueur ne rompt au Test de déroute, où chacun tient vingt Blessures de plus, et où le premier de chacune connaît un Sort et sait le lancer ; à la première
  *  graine de tour où chaque vaincu laisse un mort. */
@@ -320,7 +320,7 @@ const emportes = (s: Jeu & CatalogueDeLaPartie): Set<string> => {
 };
 /** La table passe la bataille `d` en Auto, à ses réglages. */
 const passerEnAuto = (d: PartieAuGroupe): ResultatDeLAppel => jouerUnReglage(null, null, { type: 'preference', args: ['combat-cadence', 'auto'] }, d.partie)!;
-/** Laisse à l'ordinateur la fin de la bataille `d`, où chacun du camp `vaincu` n'a plus qu'une Blessure : l'hôte en Auto, qui répond aux fenêtres du monde, chaque siège d'un autre joueur fermé. */
+/** Laisse à l'ordinateur la fin de la bataille `d`, où chacun du camp `vaincu` est à une Blessure : l'hôte en Auto, qui répond aux fenêtres du monde, chaque siège d'un autre joueur fermé. */
 const finirParLOrdinateur = (d: PartieAuGroupe, vaincu: 'groupe' | 'ennemis' = 'ennemis'): void => {
   changerLaPartie(d.partie, ({ battle }) => ({ battle: { ...battle!, combatants: battle!.combatants.map((c) => (campOf(c) === vaincu ? { ...c, wounds: { ...c.wounds, current: Math.min(1, c.wounds.current) } } : c)) } }));
   etat(d).poserLeReseau(Object.keys(etat(d).net.seatNames).map(Number).filter((k) => k !== MARC).reduce(fermerLeSiege, etat(d).net));
