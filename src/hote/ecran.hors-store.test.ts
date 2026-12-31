@@ -58,6 +58,8 @@ import type { TravelRecapDay } from '../noyau/travelFlow';
 import { resetSceneRegistry } from '../noyau/monde/registreDesScenes';
 import { AUBERGE, LIVRE_DU_GENERATEUR, TAVERNE } from '../data/schemas/defs/regles/generateurDeTest.testkit';
 import { emptyScene } from '../noyau/monde/scene';
+import { registerScene } from '../noyau/monde/registreDesScenes';
+import type { MapPlace } from '../noyau/worldMap';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { testScene } from '../scenes/test-fixture';
@@ -583,17 +585,18 @@ it('un établissement à Échelon et à scène, sans offre, montre l’accueil d
 });
 
 describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => {
-  const corpsDuRecit = (travelRecap: Jeu['travelRecap'], structure?: 'palissade-de-pieux' | 'mur-en-pierre', net = ouvrirLeBanc().getState().net) => {
+  const corpsDuRecit = (travelRecap: Jeu['travelRecap'], structure?: 'palissade-de-pieux' | 'mur-en-pierre', net = ouvrirLeBanc().getState().net, destination: Pick<MapPlace, 'enceinte' | 'assaut'> = {}) => {
     const banc = ouvrirLeBanc();
     const scene = emptyScene('bourg', 2, 2);
     if (structure) scene.walls = [{ x: 0, y: 0, side: 'E', structure }];
+    if (destination.assaut) registerScene({ ...emptyScene(destination.assaut.id, 2, 2), walls: [{ x: 0, y: 0, side: 'E', structure: 'palissade-de-pieux' }] });
     banc.setState({
       scene, mode: 'exploration', battle: null, travelRecap, net,
       worldMap: {
         id: 'carte', label: 'Carte',
         places: [
           { id: lieuDeTest('pa'), label: 'Altdorf', pos: { x: 0, y: 0 }, scene: { id: 'bourg' } },
-          { id: lieuDeTest('pb'), label: 'Bourg B', pos: { x: 10, y: 0 }, scene: { id: 'bourg' } },
+          { id: lieuDeTest('pb'), label: 'Bourg B', pos: { x: 10, y: 0 }, scene: { id: 'bourg' }, ...destination },
         ],
         routes: [{ id: 'r1', a: { id: lieuDeTest('pa') }, b: { id: lieuDeTest('pb') }, km: 30, modes: ['pied'], ...(travelRecap?.mode === 'mer' ? { voie: { id: 'maritime' as const } } : {}) }],
       },
@@ -699,6 +702,12 @@ describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => 
       [t('ecran.voyage.bord', { variation: '−3', moral: 52, humeur: 4 }), 'neutre'],
       [t('ecran.voyage.restant', { jours: 2 }), 'neutre'], [t('ecran.voyage.eau', { litres: 0 }), 'neutre'],
     ]]);
+  });
+
+  it('l’arrivée dit l’enceinte que l’auteur donne au lieu, ou celle que montre la scène de son assaut, quand la scène où l’on entre n’en a pas (#4277)', () => {
+    const enceinteDe = (destination: Pick<MapPlace, 'enceinte' | 'assaut'>) => corpsDuRecit({ ...base, status: 'arrived', km: 30, kmDone: 30, days: [jour], dureeMin: 160 }, undefined, undefined, destination)
+      .find((e) => e.id.startsWith('arrivee/') && e.type === 'entite')?.id;
+    expect([enceinteDe({ enceinte: 'rempart' }), enceinteDe({ assaut: { id: 'plateau' } }), enceinteDe({})]).toEqual(['arrivee/rempart', 'arrivee/palissade', 'arrivee/aucune']);
   });
 
   it.each([[undefined, 'aucune'], ['palissade-de-pieux', 'palissade'], ['mur-en-pierre', 'rempart']] as const)(

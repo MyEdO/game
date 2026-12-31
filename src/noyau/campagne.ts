@@ -426,7 +426,7 @@ export function carnetEnVue(s: Jeu & Partial<CatalogueDeLaPartie>) {
  * Les affaires du carnet d'enquête (#4411). Seules les étapes effectivement franchies donnent accès à leur prose et au
  * document qu'elles croisent. Une lecture ne rejoue jamais la suite du document. La nouveauté appartient au siège.
  */
-function affairesDuCarnet(s: Pick<Jeu, 'campaignNarratif' | 'clues'> & Parameters<typeof decidingSeat>[0]) {
+function affairesDuCarnet(s: Pick<Jeu, 'campaignNarratif' | 'clues' | 'worldMap'> & Parameters<typeof decidingSeat>[0]) {
   const n = s.campaignNarratif;
   if (!n || !Object.keys(s.clues).length) return [];
   const document = documentDuNarratif(n);
@@ -443,6 +443,7 @@ function affairesDuCarnet(s: Pick<Jeu, 'campaignNarratif' | 'clues'> & Parameter
       });
       return [{
         id, titre: indice.titre, genre: indice.kind, ecarte: etat.statut === 'refute', epingle: !!etat.épinglé, lectures,
+        mene: indice.mene ? designeLeLieu(s.worldMap, indice.mene.id) : null,
         epingler: { verbe: 'epinglerLIndice', args: [id, !etat.épinglé] } satisfies GesteDuNoyau,
         nouveau: estNouveauPour(etat, siege) ? affichageDe(id, etat) : null,
       }];

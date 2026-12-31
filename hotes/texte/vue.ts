@@ -702,7 +702,7 @@ function lignesDeLIntrigue(i: IntrigueEnVue): string[] {
 export function rendreLeCarnet(etat: Jeu & Partial<CatalogueDeLaPartie>, depuis?: number): string[] {
   const { affaires, rumeurs, objectifs, choix, jauges } = carnetEnVue(etat);
   const lignes = [
-    ...affaires.flatMap((a) => [`affaire ${a.titre} (${a.id})`, ...a.indices.map((i) => `  indice ${i.titre} (${i.id})${i.epingle ? ' · épinglé' : ''}${i.ecarte ? ' · écarté' : ''}`)]),
+    ...affaires.flatMap((a) => [`affaire ${a.titre} (${a.id})`, ...a.indices.map((i) => `  indice ${i.titre} (${i.id})${i.epingle ? ' · épinglé' : ''}${i.ecarte ? ' · écarté' : ''}${i.mene ? ` · mène à ${i.mene.nom} (${i.mene.id})` : ''}`)]),
     ...rumeurs.map((r) => r.genre !== 'prix' ? `rumeur · jour ${r.jour}${r.neeA ? ` · ${r.neeA.nom}` : ''} : ${texteDuSujetDeRumeur(r.sujet)}` : `rumeur ${r.lieu.nom} · jour ${r.jour}${r.biens.length ? ` · ${r.biens.map((b) => b.nom).join(', ')}` : ''} : ${r.texte}`),
     ...objectifs.flatMap((o) => o.nature === 'objectif'
       ? [`objectif ${o.objectif.nom} (${o.objectif.id})${o.porteur ? ` · ${o.porteur.nom}` : ''}${o.secret ? ' · secret' : ''}${o.poseur ? ` · poseur ${o.poseur.nom}` : ''}${o.echeance === undefined ? '' : ` · échéance jour ${o.echeance}`}${o.montantAuSolde === undefined ? '' : ` · ${formatMoney(fromBrass(o.montantAuSolde))}`} · ${o.etat}`, ...(o.intrigue ? lignesDeLIntrigue(o.intrigue) : [])]

@@ -33,6 +33,7 @@ import { condCtx, prixHorsChoix } from './bourseFlow';
 import { testAnnonce, type TestAnnonce } from './dialogue';
 import type { IdDeCompagnie } from './designations';
 import { sceneDuRegistre } from './monde/registreDesScenes';
+import type { Scene } from './monde/scene';
 import { wallApp } from './monde/volume/structures';
 import type { RecitEnVue } from './recitEnVue';
 import { marcheursEnVue, type MarcheurEnVue } from './rolesDeMarche';
@@ -49,6 +50,7 @@ import { VERBE_DE_CHOIX } from './choixDesFenetres';
 import { nomEtNombre, t } from '../i18n';
 import { nomEnVue } from './visionDuGroupe';
 import { catalogueDu } from '../engine/catalogueDu';
+import { enceinteDuLieu } from './constructionsDuLieu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { montantAuSoldeDeLObjectif } from './effets/objectifs';
 import { gagesDeLaPersonne } from './creation/engagement';
@@ -112,22 +114,26 @@ function descriptionDuLieu(s: Jeu, ici: MapPlace, cat: Catalogue): string | null
   return prose ? nommer(prose, identitesResolues(s)) : null;
 }
 
-/** Aperçu du lieu pendant le récit, avant que ses commandes soient ouvertes (#4411).
- * La silhouette de la cour se lit sur les murs de la scène de destination. La pierre fortifiée
- * prime sur une clôture de bois. Sans mur déclaré, la route est ouverte. */
+/** Ce qui clôt le lieu `ici` : ce que son auteur en dit (`MapPlace.enceinte`), sinon ce qu'en montrent les murs de sa `scene`
+ *  et de celle où se défend son enceinte (`enceinteDuLieu`), la pierre fortifiée avant une clôture de bois. #4411 ; #4277 */
+function enceinteEnVue(s: Jeu, ici: MapPlace, scene: Scene | undefined, cat: Catalogue): NonNullable<MapPlace['enceinte']> | 'aucune' {
+  const defendue = enceinteDuLieu(s, ici);
+  const ouvrages = [scene, defendue && sceneDuRegistre(defendue.id)].flatMap((x) => x?.walls ?? []).flatMap((mur) => {
+    const ouvrage = mur.structure && entreeDe('structures', mur.structure, cat);
+    return ouvrage ? [{ mur, ouvrage }] : [];
+  });
+  return ici.enceinte
+    ?? (ouvrages.some(({ ouvrage }) => ouvrage.fortified) ? 'rempart'
+      : ouvrages.some(({ mur, ouvrage }) => ouvrage.kind === 'mur' && wallApp(mur, cat).kit === 'cloture') ? 'palissade' : 'aucune');
+}
+
+/** Aperçu du lieu pendant le récit, avant que ses commandes soient ouvertes (#4411). */
 export function accueilDeLArrivee(s: Jeu & Partial<CatalogueDeLaPartie>, r: RecitEnVue) {
   const map = s.worldMap;
   const ici = map && r.issue === 'arrivee' && placeById(map, r.arrivee);
   if (!map || !ici) return null;
   const cat = catalogueDu(s);
   const scene = s.scene?.id === ici.scene.id ? s.scene : sceneDuRegistre(ici.scene.id);
-  let enceinte: 'rempart' | 'palissade' | 'aucune' = 'aucune';
-  for (const mur of scene?.walls ?? []) {
-    if (!mur.structure) continue;
-    const ouvrage = entreeDe('structures', mur.structure, cat);
-    if (ouvrage?.fortified) { enceinte = 'rempart'; break; }
-    if (ouvrage?.kind === 'mur' && wallApp(mur, cat).kit === 'cloture') enceinte = 'palissade';
-  }
   const services = placeServices(ici, scene, cat).map((svc) => ({
     id: svc.id, nom: svc.label, icone: serviceIcon(svc), accueil: svc.hostLine,
   }));
@@ -136,7 +142,7 @@ export function accueilDeLArrivee(s: Jeu & Partial<CatalogueDeLaPartie>, r: Reci
     return destination ? [{ id: route.id, vers: destination.label, distance: distanceDeRoute(kmDeLaRoute(map, route), routeEnMer(route, cat)) }] : [];
   });
   return {
-    enceinte, services, routes, prose: descriptionDuLieu(s, ici, cat),
+    enceinte: enceinteEnVue(s, ici, scene, cat), services, routes, prose: descriptionDuLieu(s, ici, cat),
     plan: planDepuis(s, map, ici, ECRAN_DU_PLAN_DU_LIEU, cadreDe(map, { lieu: ici.id }), [r.depart, r.arrivee]),
   };
 }

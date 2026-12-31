@@ -143,6 +143,8 @@ export interface MapPlace extends ChampsDAmarrage {
   backdrop?: z.output<typeof mapPlaceSchema>['backdrop'];
   /** L'enceinte du lieu : la scène de son assaut. MyEdO/game#7566 */
   assaut?: z.output<typeof mapPlaceSchema>['assaut'];
+  /** Ce qui clôt le lieu quand les murs de ses scènes ne le montrent pas. #4277 */
+  enceinte?: z.output<typeof mapPlaceSchema>['enceinte'];
   /** Ce que le groupe voit et sait du lieu en y arrivant, lu à l'écran du lieu. */
   prose?: string;
   source?: SourceRef;

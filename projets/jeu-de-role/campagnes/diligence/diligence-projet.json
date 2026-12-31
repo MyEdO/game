@@ -67955,6 +67955,7 @@
      "id": "altdorf-porte-du-loup"
     },
     "motif": "lieu/capitale",
+    "enceinte": "rempart",
     "taille": 4,
     "octroi": {
      "id": "droit-d-entree"
