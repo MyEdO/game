@@ -42,8 +42,7 @@ test('une page ensachée rend chacun de ses fichiers depuis ses sacs, et ses ima
   const mur = createHash('sha256').update('mur').digest('hex')
   const { sacs, dehors } = await ensacher(page, sortie, 'rue', 'La « rue »', { [mur]: '/_blob/mur' })
   assert.deepEqual([sacs, dehors], [3, 0])
-  assert.deepEqual(readdirSync(sortie).sort(), ['assets', 'index.html', 'jeu.js', 'lzma.js', 'sac.js', 'sacs'])
-  assert.equal(readFileSync(join(sortie, 'assets/filDuBati-x.js'), 'utf8'), "import '../sac.js';\nfil")
+  assert.deepEqual(readdirSync(sortie).sort(), ['assets', 'filDesSacs.js', 'index.html', 'jeu.js', 'lzma.js', 'sac.js', 'sacs'])
   const racine = 'https://visite.test/v/', natif = async (adresse, init) => {
     if (adresse.startsWith('/_blob/')) return new Response('déposée')
     const octets = readFileSync(join(sortie, adresse.slice(racine.length))), [, debut, fin] = /bytes=(\d+)-(\d+)/.exec(init?.headers?.Range ?? '') ?? []
@@ -63,8 +62,11 @@ test('une page ensachée rend chacun de ses fichiers depuis ses sacs, et ses ima
   }
   const monde = { fetch: natif, URL: class extends URL {}, Response, Blob, XMLHttpRequest: Demande, location: { href: racine } }
   const sac = readFileSync(join(sortie, 'sac.js'), 'utf8').replace(/^import .*lzma.*$/m, '').replace('import.meta.url', JSON.stringify(`${racine}sac.js`))
-  new Function('globalThis', 'URL', 'XMLHttpRequest', 'deplierLzma', sac)(monde, monde.URL, Demande, deplierLzma)
-  const lire = async (chemin) => (await monde.fetch(racine + chemin)).text()
+  new Function('globalThis', 'URL', 'XMLHttpRequest', 'deplierLzma', 'setTimeout', sac)(monde, monde.URL, Demande, deplierLzma, () => 0)
+  const lire = async (chemin) => {
+    const reponse = await monde.fetch(racine + chemin)
+    return (chemin.includes('/releve/') && !reponse.headers.get('X-Deplie') ? new Response(reponse.body.pipeThrough(new DecompressionStream('gzip'))) : reponse).text()
+  }
   for (const nom of ['detail900.bin', 'ebauche5.bin']) assert.ok(await lire(`ville/releve/dessins/${nom}`) === `dessin ${nom} `.repeat(300) + nom, nom)
   assert.equal(await lire('textures/sol.jpg'), 'sol')
   for (const nom of ['a', 'b']) assert.equal(await lire(`complements/${nom}.json`), LONG)

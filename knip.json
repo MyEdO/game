@@ -9,6 +9,7 @@
     "src/**/*.generated.ts",
     "src/noyau/verrousDuLexique.ts",
     "hotes/immersion/filDesDessins.ts",
+    "hotes/immersion/filDesEbauches.ts",
     "hotes/immersion/filDuBati.ts",
     "hotes/texte/serveur.ts",
     "scripts/maquettes/rendre.mjs",

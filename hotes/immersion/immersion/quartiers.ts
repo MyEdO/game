@@ -12,8 +12,8 @@ import { meubleACharger } from './poses';
 import type { Servis } from './contrat';
 import { boiteDe } from '../../../src/geometry/indexDeBoites';
 
-/** Les quartiers dont le dessin se lit à la fois : le réseau de l'un pendant que l'autre se déplie. */
-const LECTURES = 6;
+/** Les quartiers dont le dessin se lit à la fois : le réseau des uns pendant que les autres se déplient. */
+const LECTURES = 12;
 const passant = (im: Immersion, zone: Parameters<Passant>[0]) => im.habitants?.occupe(zone) ?? false;
 /** Pose les battants des portes, que le visiteur ouvre et qu'un passant retient. */
 export const poserLesBattants = async (im: Immersion) => {

@@ -41,6 +41,8 @@ async function monter(racine: HTMLElement, etat: EtatVu, servis: Servis, reglage
   const document = racine.ownerDocument, toile = document.createElement('canvas'), vie = new AbortController();
   toile.addEventListener('webglcontextlost', couper, { once: true, signal: vie.signal });
   const rendu = new WebGLRenderer({ canvas: toile, antialias: reglages.controle }), images = imagesCompressees(rendu, servis.compressees, reglages.leger);
+  // Lire l'état d'un programme attend sa liaison : la carte graphique ne les lierait plus de front.
+  rendu.debug.checkShaderErrors = reglages.controle;
   const rendre = () => { vie.abort(); images.oublier(); rendu.dispose(); rendu.forceContextLoss(); };
   const { lieu, monde } = await (async () => {
     const { lieu, apports } = await lireLeLieu(etat, servis, reglages, ville, images.lire, respirer, avancer);

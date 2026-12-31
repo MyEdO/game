@@ -11,9 +11,10 @@ import {
   type WebGLRenderer,
 } from 'three';
 import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js';
+import { filsDeFront } from './filDeTravail';
 
-/** Les fils qui déplient les textures, chacun une instance du transcodeur. */
-const FILS = 2;
+/** Les fils qui déplient les textures, au plus, chacun une instance du transcodeur. */
+const FILS = 4;
 
 /** Lit l'image à une adresse, compressée si la page la sert ainsi. */
 export type LireUneImage = (adresse: string, fichier: string) => Promise<Texture>;
@@ -24,23 +25,15 @@ export function imagesDecodees(): LireUneImage {
   return (adresse, fichier) => chargeur.loadAsync(`${adresse}/${fichier}`);
 }
 
-/** `texture` sans son niveau le plus fin : le quart de sa mémoire. */
-export function sansSonPremierNiveau(texture: CompressedTexture): CompressedTexture {
-  texture.mipmaps!.shift();
-  const [{ width, height }] = texture.mipmaps!;
-  Object.assign(texture.image, { width, height });
-  return texture;
-}
-
-/** Les images que `rendu` montrera : celles des `compressees`, chacune avec sa couleur moyenne (`moyenneDe`), réduites sur un appareil `leger`, et les autres décodées ;
+/** Les images que `rendu` montrera : celles des `compressees`, chacune avec sa couleur moyenne (`moyenneDe`), de moitié moins de côté sur un appareil `leger`, et les autres décodées ;
  *  `oublier` rend le transcodeur. */
 export function imagesCompressees(rendu: WebGLRenderer, compressees: ReadonlyMap<string, string>, leger = false): { lire: LireUneImage; oublier: () => void } {
-  const decodees = imagesDecodees(), chargeur = new KTX2Loader().setWorkerLimit(FILS).detectSupport(rendu);
+  const decodees = imagesDecodees(), chargeur = new KTX2Loader().setWorkerLimit(filsDeFront(FILS)).detectSupport(rendu);
   return {
     lire: async (adresse, fichier) => {
       const moyenne = compressees.get(fichier);
       if (moyenne === undefined) return decodees(adresse, fichier);
-      const lue = await chargeur.loadAsync(`${adresse}/${fichier}.ktx2`), texture = rendreALEnvoi(leger ? sansSonPremierNiveau(lue) : lue);
+      const texture = rendreALEnvoi(await chargeur.loadAsync(`${adresse}/${leger ? 'legeres/' : ''}${fichier}.ktx2`));
       texture.userData.moyenne = moyenne;
       return texture;
     },
