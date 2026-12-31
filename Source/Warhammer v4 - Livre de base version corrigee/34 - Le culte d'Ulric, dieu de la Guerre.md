@@ -1,6 +1,6 @@
-*Pages PDF 215*
+*Pages PDF 214-215*
 
-# **LE CULTE D'ULRIC, DIEU DE LA GUERRE**
+# <span id="page-213-0" data-folio="212"></span>**LE CULTE D'ULRIC, DIEU DE LA GUERRE**
 
 <span id="page-214-0" data-folio="213"></span>**Siège du Pouvoir :** Middenheim, Middenland
 

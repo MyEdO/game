@@ -1,4 +1,4 @@
-/** LDB 05 l.758 */
+/** LDB 06 l.442 */
 import { document, sousTirage } from '../../grammaire/document';
 
 export const file = 'hairs.json';

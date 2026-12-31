@@ -26,7 +26,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
  * Critique de coque à l'Équipage : le marin encaisse LE coup qui porte le Critique, calculé contre LUI
- * (MDG 13 l.582 ; LDB 85 l.360-361 ; LDB 14 l.183 ; #1595 c.6228605059 (b), C12).
+ * (MDG 68 l.20 ; LDB 85 l.360-361 ; LDB 14 l.181 ; #1595 c.6228605059 (b), C12).
  */
 const CARAC = { 'capacite-de-combat': 31, 'capacite-de-tir': 31, force: 51, endurance: 31, initiative: 31, agilite: 36, dexterite: 36, intelligence: 31, 'force-mentale': 31, sociabilite: 36 };
 const perso = (id: string, over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
@@ -55,7 +55,7 @@ const poser = (combatants: Combatant[]): void => {
 };
 const enJeu = (id: string): Combatant => banc.getState().battle!.combatants.find((c) => c.id === id)!;
 
-/** Le Critique de coque à l'Équipage (d100 de Localisation posé à 5, MDG 13 l.574), porté par `coup` ; rend le journal du combat. */
+/** Le Critique de coque à l'Équipage (d100 de Localisation posé à 5, MDG 68 l.13), porté par `coup` ; rend le journal du combat. */
 const critiqueDEquipage = (seed: number, attaquant: Combatant, nav: Combatant, marin: Combatant, coup: CoupDeTouche): EntreeDuJournal[] => {
   poser([attaquant, nav, marin]);
   seedBattleRng(seed);
@@ -99,7 +99,7 @@ describe("Critique de coque à l'Équipage : le marin encaisse le coup, calculé
     expect(enJeu('marin').wounds.current).toBe(40 - attendu);
   });
 
-  it('Charge montée : la Force et la Taille de la monture portent jusqu’au marin (LDB 14 l.183)', () => {
+  it('Charge montée : la Force et la Taille de la monture portent jusqu’au marin (LDB 14 l.181)', () => {
     const att = perso('att');
     const marin = perso('marin', { important: true, wounds: blessuresDeBase(40) });
     const nav = navire(marin);

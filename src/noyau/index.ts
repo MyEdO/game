@@ -362,6 +362,7 @@ export { fabriqueLocale, type FabriqueDId, type FabriqueDuRoster } from '../engi
 export { bandeDe, campOf, CAMPS_ADVERSES, type Camp, type CampDeLaRencontre, type Equipe } from '../engine/relations';
 export {
   OPTIONAL_RULES,
+  lireSousLeCatalogue,
   memesRegles,
   refusDesSurcharges,
   type OptionalRule,
@@ -560,7 +561,8 @@ export { altitudeDeLaScene, type AltitudeDeLaScene } from './monde/altitude';
 export type { SolBati } from './monde/terrasses';
 export { lotsDuTerrain } from './monde/bati/ouvragesDeTerre';
 export { estUneVitre, type LotDeBati, type PointDeBati, type PorteeDeLot } from './monde/bati/atelier';
-export { atelierDuMorceau, reunirLeBati, sceneDuVolume, type BatiDUnMorceau } from './monde/bati/atelierDuMonde';
+export { porteeDe, trianglesDeLaFace } from './monde/bati/atelier';
+export { atelierDuMorceau, dehorsDuBati, reunirLeBati, sceneDuVolume, type BatiDUnMorceau } from './monde/bati/atelierDuMonde';
 export { morceauxDuBati, type MorceauDeBati } from './monde/bati/morceaux';
 export { empreinteDuBati, lireLeReleve, type ReleveServi } from './monde/bati/releve';
 export type { DessinDeMorceau } from './monde/bati/dessinsServis';
@@ -838,6 +840,7 @@ export {
   pnjDeSceneEnVue,
   porteurEnVue,
   visionDuMonde,
+  type FormeInapercue,
 } from './visionDuGroupe';
 export { blocDuCamp, blocDuGroupe, blocsDe, campDesigne, campDuGroupe, campsALEntree, campsDuBloc, campsPresents, issueEnVue, pertesEnVue } from './blocs';
 export type { CampDesigne, IssueDUnCamp } from '../engine/journal';
@@ -1209,6 +1212,7 @@ export { designationDeCompetence } from './partyFlow';
 export type { Gain } from './creation/procedure';
 export {
   elaguerLePersiste,
+  sansEntreeIllisible,
   lireLesRetraits,
   cumulerLesRetraits,
   DATASETS_A_ENTREE,
@@ -1248,7 +1252,16 @@ export {
   mondeOuvertPar,
 } from './partieDeLaBande';
 export { lotDeLObjet } from './monde/carrier';
-export { blocEnTete, butsAuSol, lieuxTenus, objetsDuScenarioAuSol, objetsDuScenarioPortes, pertesDesBlocs, type ButAuSol } from './objectifDeBataille';
+export {
+  blocEnTete,
+  butsAuSol,
+  estLaPersonneDuScenario,
+  lieuxTenus,
+  objetsDuScenarioPortes,
+  type ButAuSol,
+  objetsDuScenarioAuSol,
+  pertesDesBlocs,
+} from './objectifDeBataille';
 export { bandesQuiEnvahissent } from './tourDeCampagne/defense';
 export { DR_DU_CHEF_AGUERRI } from './entreeDesHeros';
 export { poseDuScenario, scenarioDeLaRencontre, sceneDuScenario } from './scenariosDeBataille';
@@ -1266,7 +1279,7 @@ export {
   type PrefValue,
 } from './preferences';
 export {
-  snapshotSave, nomDeLaScene, lireSave, exporterLaSauvegarde, chargerLaSave, refusDeSauvegarde, estUnPointDeReprise, pointDeRepriseAGarder,
+  snapshotSave, lireSave, exporterLaSauvegarde, chargerLaSave, refusDeSauvegarde, estUnPointDeReprise, pointDeRepriseAGarder,
   type SaveGame, type ObsoleteCause, type RefusDeSauvegarde, CAUSES_DE_REFUS_DE_SAVE,
 } from './persistance/save';
 export { FORMAT_DES_CONTENUS_DE_PROJET, FORMAT_EXPORT_HEROS } from './persistance/formats.generated';
@@ -1320,6 +1333,7 @@ export { nomDIndividu } from './monde/sceneNpc';
 export {
   coeurDeLaPartie,
   entreeDe,
+  libelleDe,
   regleDuPanneau,
   regleOffertePour,
   type Catalogue,

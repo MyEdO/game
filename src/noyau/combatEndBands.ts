@@ -9,7 +9,7 @@
  *
  * CLÉ d'une bande = (`kind`, ENTRÉE DE RÈGLE). L'entrée en fait partie, et la maladie SEULE ne suffit
  * pas : deux entrées DISTINCTES peuvent réclamer le MÊME id de maladie au MÊME personnage —
- * l'Infection Mineure d'après Blessure critique (LDB 20 l.90) et la Contagion d'une créature Infectée
+ * l'Infection Mineure d'après Blessure critique (LDB 20 l.86) et la Contagion d'une créature Infectée
  * (LDB 20 l.25/l.51) produisent toutes deux `infection-mineure` chez un blessé exposé. Les fondre
  * donnerait une bande à DEUX rangées de même id, injoignables (les surfaces de rangée keyent par id
  * nu : `fluxDeJet`, `CascadeModal`). Le dédoublement de clé du socle (`bandStepId`,
@@ -67,7 +67,7 @@ function bandable(step: CascadeStep): boolean {
  *
  * DÉCLARATION au socle (`makeBandFactory`, #1262 V2), comme `nightBands` : Map keyée, dédoublement de
  * clé (deux entrées DISTINCTES réclamant la même maladie au même personnage — Infection post-critique
- * `LDB 20 l.90` et Contagion `l.25`/`l.51` — ouvrent deux bandes), place réservée, `meta` commun et
+ * `LDB 20 l.86` et Contagion `l.25`/`l.51` — ouvrent deux bandes), place réservée, `meta` commun et
  * mint (`bandStep`, qui pose la POSSESSION : plusieurs porteurs → `groupOwner`, un seul → SON
  * `actorId`). Le `meta` ENTIER de l'étape voyage sur la rangée : ce qui diverge d'un porteur à l'autre
  * (l'incubation « Instantanée » d'un Contagieux) n'est lisible que là.

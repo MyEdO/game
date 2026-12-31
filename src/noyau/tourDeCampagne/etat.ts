@@ -68,7 +68,7 @@ export interface TourDeCampagne {
   readonly trajets: Readonly<Partial<Record<IdDeCompagnie, TrajetDuTour>>>;
   rencontres: RencontreDuTour[];
   mainRendue?: true;
-  /** Les soldats sans maître que sa clôture met en bande (`formerLesBandes`), par lieu où ils se sont dispersés. AA 02 l.103 ; MyEdO/game#7713 */
+  /** Les soldats sans maître que sa clôture met en bande (`formerLesBandes`), par lieu où ils se sont dispersés. AA 09 l.11 ; MyEdO/game#7713 */
   readonly disperses?: readonly { readonly lieu: IdDeLieu; readonly hommes: EffectifDuLieu }[];
 }
 

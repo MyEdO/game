@@ -7,9 +7,6 @@ import { nuitDeScene } from './nuitDeScene';
 import { taverneDeScene, type TenueDeLaTaverne } from './taverneDeScene';
 import { routeDeScene, type VueDeLaRoute } from './routeDeScene';
 
-/** L'écran en route en table : chacun de ceux qu'il monte nomme ses cadres. */
-export const EN_ROUTE = { cadres: [], socle: [] } as const;
-
 /** Ce que l'écran montre : les `zones` du panneau `disposition` de l'hôte, celles du jet qu'il attend, et ce que la page
  *  tient : les postes du bord ouverts sur un membre, la Scène de la bataille qu'on règle, la table
  *  de jeu ouverte. */

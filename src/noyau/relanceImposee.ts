@@ -1,5 +1,5 @@
 /** La relance qu'un lanceur impose au Test du porteur de son Sort (op `relanceImposee`) : il la paie d'un Point de Chance,
- *  une fois par jet ; sous `jusqua`, le plus bas des dés d'un porteur sans Chance se relance d'office. LDB 48 l.197 ; LDB 17 l.23 ; LDB 12 l.40 ; CRB 072 l.128 */
+ *  une fois par jet ; sous `jusqua`, le plus bas des dés d'un porteur sans Chance se relance d'office. LDB 48 l.195 ; LDB 17 l.23 ; LDB 12 l.40 ; CRB 072 l.128 */
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Jeu } from './etat';
 import type { CascadeStep } from './pendings/cascade';
@@ -45,7 +45,7 @@ export function payeurHumain(s: Partie, porteurId: string | null | undefined): C
   return c && tenuParUnHumain(s, c.id) ? c : null;
 }
 
-/** Le porteur du jet figé qui fait face à l'étape `st`. LDB 48 l.197 */
+/** Le porteur du jet figé qui fait face à l'étape `st`. LDB 48 l.195 */
 const adversaireFige = (st: CascadeStep | undefined): string | undefined => st?.meta?.opposed?.attackerId ?? st?.meta?.defense?.attackerId;
 
 /** Le payeur humain de l'étape `st` : celui qui a déjà payé, sinon celui du jet figé qui lui fait face, sinon celui de son acteur. */
@@ -62,7 +62,7 @@ function porteursDuFlux(s: Partie, flux: FlowKey, pid: string | undefined): (str
   return [adversaireFige(st), st?.actorId];
 }
 
-/** Celui qui paie la relance du jet de la rangée `pid` de `flux` ; `null` : personne. LDB 48 l.197 */
+/** Celui qui paie la relance du jet de la rangée `pid` de `flux` ; `null` : personne. LDB 48 l.195 */
 export function payeurDuFlux(s: Partie, flux: FlowKey, pid: string | undefined): Combatant | null {
   const vise = porteursDuFlux(s, flux, pid).find((id) => lanceursDeLaRelance(s, id).length > 0);
   return payeurDeLaRelance(s, vise);

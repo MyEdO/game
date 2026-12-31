@@ -1,7 +1,7 @@
 /**
  * BIJECTION couvert ⇄ Difficulté (`engine/cover.ts`). Le canon dit la même chose deux fois : la table
  * de difficulté du combat nomme le couvert par un ÉTALON d'objet (`LDB 14 l.72/81/86`), le « Tableau
- * des Structures Courantes » par la DIFFICULTÉ qu'un assaillant subit (`AA 10 l.23`, colonne l.28-51).
+ * des Structures Courantes » par la DIFFICULTÉ qu'un assaillant subit (`AA 76 l.15`, colonne l.19-42).
  * Ce fichier verrouille que les deux graphies sont la MÊME échelle : quatre rangs, un pour un.
  */
 import { describe, it, expect } from 'vitest';
@@ -28,7 +28,7 @@ describe('fusion et dégradation', () => {
     expect(couvertLePlusProtecteur('moyenne', 'moyenne')).toBe('moyenne');
   });
 
-  it('`cranDeCouvertEnMoins` descend d’EXACTEMENT un rang, et `none` est le plancher (AA 10 l.122)', () => {
+  it('`cranDeCouvertEnMoins` descend d’EXACTEMENT un rang, et `none` est le plancher (AA 77 l.30)', () => {
     expect(CLASSES.map(cranDeCouvertEnMoins)).toEqual(['none', 'none', 'imparfaite', 'moyenne']);
     // Le cas que le canon IMPRIME : Complexe (–10) devient Intermédiaire (+0).
     expect(cranDeCouvertEnMoins(couvertDepuisDifficulte('complexe'))).toBe(couvertDepuisDifficulte('intermediaire'));

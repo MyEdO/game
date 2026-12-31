@@ -31,7 +31,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /** Ce que la touche de `weapon` par `attaquant` à la `location` de `target` laisse déduire de ses Dégâts : le Bonus
- *  d'Endurance et les PA, sauf ceux que l'arme ignore. ACE 05 l.708 ; DPG 34 l.167 */
+ *  d'Endurance et les PA, sauf ceux que l'arme ignore. ACE 33 l.89 ; DPG 34 l.167 */
 export function mitigationDuCoup(weapon: Weapon | undefined, target: Combatant, location: HitLocation | undefined, attaquant: Combatant | undefined, cat: Catalogue): Exclude<MitigationDesBlessures, 'sans'> {
   const sansPA = !!weapon && [weapon.bypass, ...qualityArmourBypasses(weapon, cat)].includes('all') && !(location && paIrreductiblesA(target, location, cat));
   const sansBE = weaponPassiveOps(weapon, cat, { attaquant, cible: target }).some((op) => op.op === 'armourPierce' && op.ignoreBE);
@@ -41,25 +41,25 @@ export function mitigationDuCoup(weapon: Weapon | undefined, target: Combatant, 
 /**
  * Blessures infligées par un coup : `totalDamage` (Dégâts d'arme + DR + qualités) moins le Bonus
  * d'Endurance et les PA EFFECTIFS à la `location` (armure portée/naturelle + `extraAP`, dont `paMagiquesDuCoup`, matériau
- * ignoré PUIS retrait plat, LDB 62 l.270). `minWounds` = plancher (1 pour un PERSONNAGE — garantit
- * Robuste LDB 10 ; 0 pour un NAVIRE, MDG 13 l.603 : un coup trop faible peut ricocher sur la coque).
+ * ignoré PUIS retrait plat, LDB 62 l.268). `minWounds` = plancher (1 pour un PERSONNAGE — garantit
+ * Robuste LDB 10 ; 0 pour un NAVIRE, MDG 68 l.41 : un coup trop faible peut ricocher sur la coque).
  *
- * STRUCTURE de siège (ADE II 8) : on greffe l'Atout Siège data-driven (cf. `engine/structures`). Une arme
+ * STRUCTURE de siège (ADE II 29) : on greffe l'Atout Siège data-driven (cf. `engine/structures`). Une arme
  * IMPARABLE (Résistant/Impénétrable/Bélier hors-porte) inflige 0 ; sinon le TOTAL de Dégâts est doublé par
  * Siège AVANT le Bonus d'Endurance (RAW « le double des dégâts »), et le plancher passe à 0 (un coup trop
  * faible ne raye pas la structure — comme une coque). Sans PA, l'`effectiveArmour` d'une structure vaut 0.
  *
  * `dr` : le DR du coup, tout ce qu'en laisse une atténuation de mode `drSeul` ; un coup sans Test n'en a pas.
- * `attaquant` : sa Taille compte le Bonus d'Endurance d'une STRUCTURE (`structureEnduranceMult`, `AA 10 l.98`), ses
- * Groupes ce qu'un objet de la cible divise (`blessuresInfligeesPar`, ADE II 04 l.468). REQUIS (jamais omis à l'appel) :
- * `undefined` est une valeur qui se PASSE, et `effectiveSize` la rabat alors sur Moyenne (`LDB 14 l.128`).
+ * `attaquant` : sa Taille compte le Bonus d'Endurance d'une STRUCTURE (`structureEnduranceMult`, `AA 77 l.7`), ses
+ * Groupes ce qu'un objet de la cible divise (`blessuresInfligeesPar`, ADE II 21 l.466). REQUIS (jamais omis à l'appel) :
+ * `undefined` est une valeur qui se PASSE, et `effectiveSize` la rabat alors sur Moyenne (`LDB 14 l.126`).
  */
 export function woundsFromHit(
   weapon: Weapon | undefined, target: Combatant, location: HitLocation | undefined, totalDamage: number,
   extraAP = 0, minWounds = 1, attaquant: Combatant | undefined, cat: Catalogue = catalogueDuProcessus(),
   paMagiquesDuCoup = 0, dr = 0,
 ): number {
-  // Engin de siège INERTE (AA 10 l.136-193) : le RAW ne lui donne aucune Blessure → NON-DESTRUCTIBLE (immune).
+  // Engin de siège INERTE (AA 78 l.3-59) : le RAW ne lui donne aucune Blessure → NON-DESTRUCTIBLE (immune).
   // On le neutralise en tuant son équipage, jamais en le frappant. (≠ structure/véhicule, qui NE sont PAS `inert`.)
   if (target.inert) return 0;
   const source = sourceDuCoup(weapon, attaquant, cat);
@@ -70,8 +70,8 @@ export function woundsFromHit(
     if (weapon) totalDamage *= siegeMultiplier(weapon, target, cat);
     minWounds = 0;
   }
-  if (attenuationsSubies(target, 'drSeul', cat).some(({ op }) => joueContre(op.contre, source, cat))) return blessuresInfligeesPar(attaquant, target, Math.max(0, dr), cat); // VDM 04 l.495
-  // LDB 62 l.327 ; CRB 086 l.304
+  if (attenuationsSubies(target, 'drSeul', cat).some(({ op }) => joueContre(op.contre, source, cat))) return blessuresInfligeesPar(attaquant, target, Math.max(0, dr), cat); // VDM 27 l.242
+  // LDB 62 l.325 ; CRB 086 l.304
   const passifs = weaponPassiveOps(weapon, cat, { attaquant, cible: target });
   const dommages = passifs.filter((op): op is Extract<GameOp, { op: 'weaponDamageMod' }> => op.op === 'weaponDamageMod');
   if (dommages.some((op) => op.sansMinimumDeBlessure)) minWounds = 0;
@@ -80,17 +80,17 @@ export function woundsFromHit(
   const { degats, sansBlessure } = degatsReduits(target, totalDamage, source, cat);
   if (sansBlessure) return 0;
   totalDamage = degats;
-  // `AA 10 l.98` — le BE d'une Structure se compte une fois de plus par catégorie de Taille au-dessus de
+  // `AA 77 l.7` — le BE d'une Structure se compte une fois de plus par catégorie de Taille au-dessus de
   // l'attaquant (Atout Siège exempté) ; hors Structure le multiplicateur vaut 1.
   const tb = mitigationDuCoup(weapon, target, location, attaquant, cat).be === 'ignore' ? 0 : bonus(effectiveChar(target, 'endurance', cat)) * structureEnduranceMult(weapon, target, attaquant?.size, cat);
   // PA bruts = armure portée/naturelle + PA temporisés de sort + PA conférés par l'arme d'opposition
-  // (`extraAP`). `location` ABSENTE (STRUCTURE inanimée, ADE II 8 : pas de Localisation) → aucune armure
+  // (`extraAP`). `location` ABSENTE (STRUCTURE inanimée, ADE II 29 : pas de Localisation) → aucune armure
   // de pièce (une structure a 0 PA partout) : le terme d'armure vaut 0.
   const portes = location ? effectiveArmourAt(target, location, cat, weapon) : 0;
   const irreductibles = location ? paIrreductiblesA(target, location, cat) : 0; // DPG 34 l.167
   const reduits = (avant: number, apres: number): number => Math.max(0, Math.min(avant, irreductibles), apres);
   const rawAP = extraAP < 0 ? Math.max(Math.min(portes, irreductibles), portes + extraAP) : portes + extraAP;
-  // ORDRE (LDB 62 l.270) : bypass (`weapon.bypass` — Épée de justice → 'all', etc. — et les bypass de
+  // ORDRE (LDB 62 l.268) : bypass (`weapon.bypass` — Épée de justice → 'all', etc. — et les bypass de
   // qualité, ex. Perforante) sur le reliquat AVANT le retrait plat (`armourReduction`) — jamais l'inverse.
   let ap = rawAP;
   if (location && weapon) {
@@ -100,20 +100,20 @@ export function woundsFromHit(
   }
   if (weapon) ap = reduits(ap, ap - reductionDArmure(weapon, cat));
   if (location) ap = paContreLesTypes(target, location, { bruts: rawAP, restants: ap }, types, cat); // HEPG 09 l.82-85
-  const effAP = dommages.some((op) => op.armureDoublee) ? ap * 2 : ap; // LDB 62 l.327 ; CRB 086 l.304
+  const effAP = dommages.some((op) => op.armureDoublee) ? ap * 2 : ap; // LDB 62 l.325 ; CRB 086 l.304
   const blessures = passifs.reduce((n, op) => (op.op === 'multiplieLesBlessures' && n > 0 ? n * op.facteur + (op.plus ?? 0) : n),
-    Math.max(minWounds, totalDamage - (tb + effAP))); // ADE II 04 l.245 ; LSS 09 l.45
+    Math.max(minWounds, totalDamage - (tb + effAP))); // ADE II 21 l.243 ; LSS 09 l.45
   return blessuresInfligeesPar(attaquant, target, blessures, cat);
 }
 
-/** `arme` est-elle un objet qui vient à bout d'une porte ou d'un mur (`dissoutLObstacle`). VDM 03 l.750 */
+/** `arme` est-elle un objet qui vient à bout d'une porte ou d'un mur (`dissoutLObstacle`). VDM 21 l.129 */
 export function dissoutLObstacle(actor: Combatant, arme: Weapon | undefined): boolean {
   const objet = arme && objetSourceDeLArme(actor, arme);
   return !!objet && itemCapability(objet, 'dissoutLObstacle');
 }
 
 /** Les Blessures qu'inflige `actor` à un objet noté BE et B (une porte, une corde) au DR `sl`, au plancher 0 : le Bonus de
- *  Force à mains nues, la moitié des Dégâts de l'arme `arme` sinon. EDO 11 l.91-95 ; décision de l'orchestrateur
+ *  Force à mains nues, la moitié des Dégâts de l'arme `arme` sinon. EDO 80 l.13-17 ; décision de l'orchestrateur
  *  (2026-11-03, #3059) : avec une arme, ⌊dégâts de l'arme ÷ 2⌋ au lieu du Bonus de Force. */
 export function degatsDEnfoncement(actor: Combatant, arme: Weapon | undefined, sl: number, be: number, reste: number): number {
   if (dissoutLObstacle(actor, arme)) return reste;

@@ -1,7 +1,7 @@
 /**
  * PESER ET SIÉGER DANS UNE VILLE (MyEdO/game#7769, MyEdO/game#7791) : un héros gagne une voix par le Charme, l'Intimidation, un
  * pot-de-vin ou un mensonge, ou plusieurs d'un discours ; il brigue un siège de son conseil, y vote et y propose une affaire ; il perd son siège quand il meurt, quitte la partie, ou que la rue se soulève. Le seigneur du
- * lieu, s'il est de la partie, tranche seul. EERC 100 l.63 ; LDB 09 l.91-93, l.541 ; CRB 028 l.36-38 ; EERC 102 l.17 ; EDO 10 l.27-34 ; MSR 04 l.327
+ * lieu, s'il est de la partie, tranche seul. EERC 100 l.63 ; LDB 09 l.91-93, l.539 ; CRB 028 l.36-38 ; EERC 102 l.17 ; EDO 74 l.9-16 ; MSR 22 l.21
  */
 import type { EtatDeVille } from './etat';
 import type { Get, Set } from './flowTypes';
@@ -64,7 +64,7 @@ import { designeLeLieu, placeById } from './worldMap';
 export const REGLE_DES_VOIX = { kind: 'regle', id: 'peser-sur-un-conseil' } as const satisfies EffectSource;
 /** La règle du discours, qui s'adresse à toutes les voix. LDB 09 l.91-93 */
 const REGLE_DU_DISCOURS = { kind: 'regle', id: 'parler-en-public' } as const satisfies EffectSource;
-/** Les façons de peser sur une voix : les Tests de la règle. EERC 100 l.63 ; LDB 09 l.541 ; CRB 028 l.38 */
+/** Les façons de peser sur une voix : les Tests de la règle. EERC 100 l.63 ; LDB 09 l.539 ; CRB 028 l.38 */
 export const FACONS_DE_PESER = ['charme', 'intimidation', 'subornation', 'mensonge'] as const;
 export type FaconDePeser = (typeof FACONS_DE_PESER)[number];
 /** Les façons que chaque tentative essuyée durcit. EERC 100 l.63 */
@@ -75,7 +75,7 @@ const VALEURS_D_UN_NOTABLE = { caracteristique: 35, competence: 45 } as const;
 /** Les tentatives au bout desquelles une voix est hostile, et n'écoute plus. Valeur maison. EERC 100 l.63 */
 export const TENTATIVES_AVANT_L_HOSTILITE = 4;
 /** Le délai de l'élection d'un siège et celui entre deux propositions d'un même élu, en jours. Valeurs maison.
- *  EDO 10 l.27 ; MSR 04 l.327 */
+ *  EDO 74 l.9 ; MSR 22 l.21 */
 const DELAI_D_UNE_ELECTION = 16;
 const DELAI_ENTRE_PROPOSITIONS = 32;
 /** L'humeur des habitants au-dessous de laquelle un élu de la partie remet son siège en jeu. Valeur maison. EERC 108 l.17-23 */
@@ -155,11 +155,11 @@ export function refusDeVoter(s: VilleEnJeu, id: IdDeCompagnie, herosId: string, 
   return siege === undefined || d.candidat === herosId ? { motif: 'sansVoixAuConseil' } : null;
 }
 
-/** Les places du siège `siege` que des héros peuvent encore prendre : il se pourvoit par un choix, et vote. PUR. MSR 04 l.327 */
+/** Les places du siège `siege` que des héros peuvent encore prendre : il se pourvoit par un choix, et vote. PUR. MSR 22 l.21 */
 export const placesLibres = (s: VilleEnJeu, lieu: IdDeLieu, siege: Siege): number =>
   (siege.sansVote || siege.pourvu === 'fonction' || siege.pourvu === undefined ? 0 : (siege.poids ?? 1) - siegesTenus(s, lieu, siege.id).length);
 
-/** Ce qui refuse au héros `herosId` de briguer le siège `siege` ; `null` : l'élection s'ouvre. PUR. MSR 04 l.327 ; EDO 10 l.27-31 */
+/** Ce qui refuse au héros `herosId` de briguer le siège `siege` ; `null` : l'élection s'ouvre. PUR. MSR 22 l.21 ; EDO 74 l.9-13 */
 export function refusDeBriguer(s: VilleEnJeu, id: IdDeCompagnie, herosId: string, siege: string): RaisonDuRefus | null {
   const la = auConseil(s, id, herosId);
   if ('refus' in la) return la.refus;
@@ -175,7 +175,7 @@ export function refusDeBriguer(s: VilleEnJeu, id: IdDeCompagnie, herosId: string
 }
 
 /** Ce qui refuse au héros `herosId` de proposer l'affaire `affaire`, dont il défend l'issue `issue` ; `null` : le conseil l'aura à trancher. Seule une affaire qui ne naît pas
- *  d'elle-même se propose. PUR. EDO 10 l.27 */
+ *  d'elle-même se propose. PUR. EDO 74 l.9 */
 export function refusDeProposer(s: VilleEnJeu, id: IdDeCompagnie, herosId: string, affaire: string, issue: string): RaisonDuRefus | null {
   const la = auConseil(s, id, herosId);
   if ('refus' in la) return la.refus;
@@ -221,7 +221,7 @@ function rencontre(s: VilleEnJeu, lieu: IdDeLieu, g: Gouvernement, { deliberatio
 }
 
 /** Ce qui s'oppose au Test de la persuasion `p` : l'Intuition de qui l'on trompe, la Force Mentale d'une salle où une voix défend une autre
- *  issue, le Calme de toute salle au cœur 5e ; `null` : rien. CRB 028 l.36-38 ; LDB 09 l.91 ; LDB 10 l.796 */
+ *  issue, le Calme de toute salle au cœur 5e ; `null` : rien. CRB 028 l.36-38 ; LDB 09 l.91 ; LDB 10 l.792 */
 export function oppositionAuConseil(s: VilleEnJeu, lieu: IdDeLieu, g: Gouvernement, heros: Combatant, p: Persuasion): { valeur: number; test: CeQueTeste } | null {
   const { salle, test: { opposed, siReticente, skill, contexte } } = rencontre(s, lieu, g, p);
   if (!opposed || (siReticente && !salle.some((x) => x.penche !== undefined))) return null;
@@ -347,7 +347,7 @@ function persuasionDe(get: Get, step: CascadeStep): Approche | undefined {
 /** Le Test au conseil tombé : réussi, la voix soutient l'issue, ou se laisse percer, et un discours en gagne autant qu'il porte ; raté ou non,
  *  qui l'écoutait se lasse. Un mensonge démasqué, ou un discours stupéfiant de maladresse, rend hostile ; cru, il ne lasse pas ; un
  *  pot-de-vin deviné lasse ; une égalité parfaite ne fait rien. LDB 12 l.160 ;
- *  EERC 100 l.63 ; LDB 09 l.91-93, l.541 ; CRB 028 l.36-38 ; DSLF 096 l.22-28 */
+ *  EERC 100 l.63 ; LDB 09 l.91-93, l.539 ; CRB 028 l.36-38 ; DSLF 096 l.22-28 */
 function gagnerLaVoix(get: Get, set: Set, step: CascadeStep): void {
   const la = persuasionDe(get, step);
   if (!la) return;
@@ -381,7 +381,7 @@ function gagnerLaVoix(get: Get, set: Set, step: CascadeStep): void {
 
 type FaceAUneVoix = Approche & { voix: string };
 
-/** Le prix de la voix percée que `la` approche, celui de la majorité d'un siège à plusieurs, tel que son héros le négocie ; `null` : elle ne l'a pas dit. PUR. LDB 09 l.541 ; DSLF 096 l.7-18 */
+/** Le prix de la voix percée que `la` approche, celui de la majorité d'un siège à plusieurs, tel que son héros le négocie ; `null` : elle ne l'a pas dit. PUR. LDB 09 l.539 ; DSLF 096 l.7-18 */
 export function prixDeLaVoix(s: VilleEnJeu, { lieu, g, deliberation, issue, heros, voix }: FaceAUneVoix): PrixResolu | null {
   const { integrite, revenu } = villeDe(s, lieu).percees?.[voix] ?? {};
   if (integrite === undefined || revenu === undefined) return null;
@@ -425,7 +425,7 @@ function apprendreDeLaVoix(get: Get, set: Set, la: FaceAUneVoix, prixDit: boolea
   percerLaVoix(get, set, la, prixDit);
 }
 
-/** La voix que `la` approche dit son prix, que son héros paie ou non. LDB 09 l.541 */
+/** La voix que `la` approche dit son prix, que son héros paie ou non. LDB 09 l.539 */
 function offrirLePrix(get: Get, set: Set, la: FaceAUneVoix): void {
   const s = get();
   const { lieu, g, deliberation, issue, heros, voix } = la;
@@ -439,7 +439,7 @@ function offrirLePrix(get: Get, set: Set, la: FaceAUneVoix): void {
   });
 }
 
-/** Le pot-de-vin offert à une voix : versé, elle soutient l'issue. LDB 09 l.541 */
+/** Le pot-de-vin offert à une voix : versé, elle soutient l'issue. LDB 09 l.539 */
 function acheterLaVoix(get: Get, set: Set, step: CascadeStep): void {
   const la = persuasionDe(get, step);
   const prix = prixDeLEtape(get(), optionPrise(step), step.actorId);
@@ -490,7 +490,7 @@ export const GENRES_D_ETAPE = ['voix', 'voix-reaction', 'voix-percee', 'voix-a-v
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    /** Le Test qui pèse sur une voix d'un conseil, ou sur toutes. EERC 100 l.63 ; LDB 09 l.91-93, l.541 */
+    /** Le Test qui pèse sur une voix d'un conseil, ou sur toutes. EERC 100 l.63 ; LDB 09 l.91-93, l.539 */
     voix: (get, set, step) => gagnerLaVoix(get, set, step),
     /** La Réaction au Statut de la voix ou de la salle, puis le Test qui s'y mesure. LDB 08 l.38-46 */
     'voix-reaction': (get, _set, step) => {
@@ -506,7 +506,7 @@ export const TABLES = {
       const la = persuasionDe(get, { id, meta, ...step });
       if (la) apprendreDeLaVoix(get, set, { ...la, voix: garanti(la.voix, id, 'voix percée') }, meta?.prixDit === true, garanti(de?.result, id, 'dé tombé').total);
     },
-    /** Le prix que demande une voix. LDB 09 l.541 */
+    /** Le prix que demande une voix. LDB 09 l.539 */
     'voix-a-vendre': (get, set, step) => acheterLaVoix(get, set, step),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;

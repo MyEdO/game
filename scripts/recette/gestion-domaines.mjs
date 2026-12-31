@@ -50,7 +50,7 @@ try {
   assert.equal((await colonie()).colonie, true)
   assert.equal((await colonie()).faits.some((f) => f.libelle === 'Bois'), false)
   await clic('[data-id="repit/achats/port/importer-du-bois"]')
-  await page.getByText('Acheter à 10 CO', { exact: true }).click()
+  await page.locator('button', { hasText: 'Acheter à 10' }).click()
   await clic('[data-id="jetValider@cascade"]')
   assert.ok((await colonie()).faits.some((f) => f.libelle === 'Bois' && f.valeur === '10 Enc.'))
   await clic('[data-service="domaines"]')
@@ -66,6 +66,11 @@ try {
   await clic('.services [data-id="creancier/0"]')
   await capturer('financement')
   await clic('.services [data-id="pratiquer"]')
+  // Le véhicule du service puis son territoire : à chaque décision, la première offre.
+  for (let i = 0; i < 6 && !await page.locator('.interlude').count(); i++) {
+    const armee = page.locator('.vue [data-zone="fenetre.gestes"] .plaque.armee')
+    await (await armee.count() ? armee : page.locator('.vue [data-id^="jetRegler@cascade#choix/"]')).first().click()
+  }
   const entreprise = (await colonie()).etablissements.find((e) => e.entreprise)
   assert.equal(entreprise.sorte, 'Service de coursiers')
   assert.ok(entreprise.faits.some((f) => f.libelle === 'Dette' && f.valeur === '9 CO'))

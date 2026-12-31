@@ -185,7 +185,7 @@ describe('la page de l’atelier écrit l’entité et montre la fiche du noyau'
     expect(gardes()).toHaveLength(1);
   });
 
-  it('« Varier au hasard » se ferme, sa raison dite, sur la fiche d’un individu nommé ; s’offre sur une autre (LDB 77 l.85, MyEdO/game#5883)', () => {
+  it('« Varier au hasard » se ferme, sa raison dite, sur la fiche d’un individu nommé ; s’offre sur une autre (LDB 77 l.83, MyEdO/game#5883)', () => {
     const pose = (id: string): SceneEntity => ({ id: 'pnj-0', kind: 'personnage', pos: POS, creature: { id } });
     const varier = (id: string) => {
       const racine = page();

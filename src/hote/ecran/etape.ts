@@ -54,7 +54,7 @@ export function corruptionEnJeu(etat: Jeu & { readonly catalogue?: Catalogue }, 
 }
 
 /** La puce d'une désignation : l'option retenue pour l'emplacement de carrière, le composant et son Sort, la personne
- *  désignée. LDB 09 l.34-44 ; LDB 46 l.113 ; VDM 10 l.326 */
+ *  désignée. LDB 09 l.34-44 ; LDB 46 l.116 ; VDM 63 l.78 */
 function puceDeDesignation(d: Extract<FaitVisible, { genre: 'designation' }>['designe'], cle: string, ton: Ton): Puce {
   switch (d.quoi) {
     case 'creneau': return puce(cle, 'competence' in d ? refLabel('skills', d.competence) : refLabel('talents', d.talent), t('ecran.designation.creneau'), null, ton);
@@ -83,7 +83,7 @@ function puceDAcquis(a: Extract<FaitVisible, { genre: 'acquis' }>['acquis'], cle
   }
 }
 
-/** La valeur d'une étape de convalescence sur sa puce. LDB 18 l.204, l.222, l.231 */
+/** La valeur d'une étape de convalescence sur sa puce. LDB 18 l.202, l.220, l.229 */
 const texteDeLEtape = (e: EtapeDeConvalescence): string =>
   (e.etape === 'raccourcie' ? t('ecran.convalescence.raccourcie', { jours: e.jours, reste: e.reste })
     : e.etape === 'diagnostiquee' ? t('ecran.convalescence.diagnostiquee', { reste: e.reste })
@@ -192,7 +192,7 @@ export const proseDeLaRangee = (l: EntreeDuJournal): string | null => {
   return r ? codexLookupById(r.category, r.id)?.desc ?? null : null;
 };
 
-/** La rangée de table qu'une entrée de Critique désigne ; aucune pour le marin qui encaisse à l'Équipage (MDG 13 l.582). */
+/** La rangée de table qu'une entrée de Critique désigne ; aucune pour le marin qui encaisse à l'Équipage (MDG 68 l.20). */
 export function rangeeDuCritique(l: EntreeDuJournal) {
   switch (l.sorte) {
     case 'critique': case 'critiqueDeStructure': return l.critique.rangee;

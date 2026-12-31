@@ -1,5 +1,5 @@
 /**
- * Ciblage homogène — Ligne de Vue des SORTS (LDB 46 l.121 : « sauf indication contraire, vous
+ * Ciblage homogène — Ligne de Vue des SORTS (LDB 46 l.124 : « sauf indication contraire, vous
  * devez toujours être capable de voir – par exemple, avoir en Ligne de vue – votre cible ») :
  *  • castSpell refuse AVANT la modale (aucune étape d’incantation) — Projectile comme buff sur allié ;
  *  • ZdE : LdV vers la case CENTRE de la zone (clic-case) ;
@@ -65,7 +65,7 @@ beforeEach(() => {
   banc.getState().ensemencerLeTirage(23);
 });
 
-describe('castSpell — Ligne de Vue (LDB 46 l.121)', () => {
+describe('castSpell — Ligne de Vue (LDB 46 l.124)', () => {
   it('cible derrière un mur → refus dit à l’écran (ni au feed ni au journal), pas de modale', () => {
     const { w, hidden } = setup();
     castSpell(banc.getState, banc.setState, w, hidden, 'carreau', null);

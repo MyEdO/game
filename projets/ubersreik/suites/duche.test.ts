@@ -2,7 +2,7 @@
 /** Le duché d'Ubersreik (MyEdO/game#7553) : sa page passe de la ville au duché et du duché à la ville ; chaque fief a son
  *  seigneur, qui tient ses lieux, et la couleur de qui tient son chef-lieu ; un colporteur y achète et y revend une cargaison d'un bourg à l'autre, dans
  *  une charrette du foirail ; un hors-la-loi rejoint la bande des Buttes de Vongal ; un noble fonde son domaine ; des brigands y
- *  tendent une embuscade ; une tour s'y prend devant son enceinte. BI, « La province d'Ubersreik » ; Guide de Roche Noire, « Configuration du terrain » ; MSRC 13 l.127-131 ; ADE3 17 l.5-31 ; DSLF 098 l.5-7 */
+ *  tendent une embuscade ; une tour s'y prend devant son enceinte. BI, « La province d'Ubersreik » ; Guide de Roche Noire, « Configuration du terrain » ; MSRC 40 l.124-128 ; ADE3 17 l.5-31 ; DSLF 098 l.5-7 */
 import { describe, expect, it } from 'vitest';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { garanti } from '../../../src/lib/garanti';
@@ -65,12 +65,12 @@ describe('la carte du duché', () => {
     page.dataset.theme = 'campagne';
     document.body.append(page);
     const lieux = () => new Set([...page.querySelectorAll<SVGGElement>('svg.carte-du-monde .lieu[data-lieu]')].map((g) => g.dataset.lieu!));
-    const sortie = () => page.querySelector<HTMLElement>('.vues-de-la-carte [data-jeu]');
+    const sortie = () => page.querySelector<HTMLElement>('.gs-carte-vive .gs-barre [data-jeu]');
     try {
       demarrer(page, stockageEnMemoire());
       page.querySelector<HTMLElement>('[data-id="observer"]')!.click();
       const voisins = CARTE.routes.flatMap((r) => [[r.a.id, r.b.id], [r.b.id, r.a.id]]).filter(([a, b]) => DE_LA_VILLE.some((p) => p.id === a) && DU_DUCHE.some((p) => p.id === b)).map(([, b]) => b);
-      expect([lieux(), sortie()?.ariaLabel], 'la ville et les bouts des routes qui en sortent').toEqual([new Set([...DE_LA_VILLE.map((p) => p.id), ...voisins]), 'Sortir d’Ubersreik']);
+      expect([lieux(), sortie()?.textContent?.trim()], 'la ville et les bouts des routes qui en sortent').toEqual([new Set([...DE_LA_VILLE.map((p) => p.id), ...voisins]), 'Sortir d’Ubersreik']);
       sortie()!.click();
       expect([lieux(), sortie()], 'le duché').toEqual([new Set([...DU_DUCHE.map((p) => p.id), VILLE.id]), null]);
     } finally {

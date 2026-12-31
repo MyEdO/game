@@ -1,21 +1,19 @@
 /**
  * LA CRÉATION D'UN PERSONNAGE EN SCÈNE (MyEdO/game#7827 ; MyEdO/game#7875) : le personnage debout et ses étapes, chacune avec ce qu'elle a
  * retenu ; ce qui se choisit à l'étape ouverte ; à droite ce que dit le livre de ce qui est choisi ou regardé, et le geste qui avance.
- * Elle lit les zones de la création (`zonesDeLaCreation`) dans l'ordre de `CREATION`. Chaînes HTML que dessinent
+ * Elle lit les zones de la création (`zonesDeLaCreation`) dans l'ordre de `ETAPES_DE_LA_CREATION`. Chaînes HTML que dessinent
  * `piecesDeScene.css` et `grandeScene.css`.
  */
 import type { ZonesDeLaCreation } from '../../src/hote/creation';
 import type { Bouton, Element, Entite, Formulaire, Jet, Puce } from '../../src/hote/elements';
-import { CREATION } from './creation';
-import { designe, elementDe, elementsDeLaPlace, gesteDeLaPuce, gesteDuBouton, joue, type DessinsDeLHote } from './elements';
+import { dansLesPages, designe, elementDe, elementsDeLaPlace, gesteDeLaPuce, gesteDuBouton, joue, type DessinsDeLHote } from './elements';
 import { saisieDeScene } from './elementsDeScene';
 import { apercuDe, esc } from './kit';
-import type { DispositionDeLEtape, PlaceDuParcours } from './parcours';
+import { ETAPES_DE_LA_CREATION, GAINS_D_UNE_ETAPE, type EtapeDeLaCreation, type PlaceDeLEtape } from './etapesDeLaCreation';
 import { enLigne, prose } from './pages';
 import {
   appelDeScene, familleDeScene, fondDeLEmpire, jaugeDeScene, ligneDeScene, mesureDeScene, modesDeScene, pageDeScene, panneauDeScene, piedDeScene, pucesDeScene, scoresDeScene, tuileDeScene,
 } from './piecesDeScene';
-import { dansLesPages } from './pieces';
 
 export interface VueDeLaCreation {
   zones: Pick<ZonesDeLaCreation, 'groupe.gestes' | 'creation.titre' | 'creation.corps' | 'creation.gestes'>;
@@ -162,24 +160,23 @@ function personnage(porteur: Entite, corps: readonly Element[]): string {
 const titresDe = (e: Element): string[] => (aDesValeurs(e) ? [e.libelle] : e.type === 'formulaire' ? e.champs.flatMap((c) => ('libelle' in c && c.libelle ? [c.libelle] : [])) : []);
 
 /** Une place de l'étape et ses éléments. */
-interface Rubrique { nom: string; place: PlaceDuParcours; els: readonly Element[] }
+interface Rubrique { place: PlaceDeLEtape; els: readonly Element[] }
 
 /** Les rubriques de l'étape `x` sur les éléments `corps` : chaque place dans l'ordre de l'étape, ce qui dépend d'un élément à sa suite, puis ce qu'aucune ne prend. */
-function rubriquesDe(x: DispositionDeLEtape, corps: readonly Element[]): { rubriques: Rubrique[]; suivent: Set<Element> } {
+function rubriquesDe(x: EtapeDeLaCreation, corps: readonly Element[]): { rubriques: Rubrique[]; suivent: Set<Element> } {
   const lire = (ids: readonly string[]) => elementsDeLaPlace({ zone: 'corps', ids }, { corps });
-  const places = Object.entries(x.choix).filter(([, p]) => !p.lit);
   const pris = new Set<Element>(), suivent = new Set<Element>();
-  const dependants = new Set(lire(Object.values(x.detail.avec ?? {}).flat()));
+  const dependants = new Set(lire(Object.values(x.avec ?? {}).flat()));
   const prendre = (els: readonly Element[]) => els.filter((e) => !pris.has(e) && !dependants.has(e)).flatMap((e) => {
     pris.add(e);
-    const [cle, prefixes] = Object.entries(x.detail.avec ?? {}).find(([c]) => e.id === c || (c.endsWith('/') && e.id.startsWith(c))) ?? ['', []];
+    const [cle, prefixes] = Object.entries(x.avec ?? {}).find(([c]) => e.id === c || (c.endsWith('/') && e.id.startsWith(c))) ?? ['', []];
     const siens = prefixes.flatMap((p) => corps.filter((s) => s.id === `${p}${cle.endsWith('/') ? e.id.slice(cle.length) : ''}` && !pris.has(s)));
     for (const s of siens) { pris.add(s); suivent.add(s); }
     return [e, ...siens];
   });
-  const nommes = places.map(([nom, place]) => ({ nom, place, els: place.ids ? prendre(lire(place.ids)) : [] }));
-  const lus = new Set<Element>(lire(x.detail.ids).filter((e) => !aDesValeurs(e)));
-  const restes = [...prendre(corps.filter((e) => !lus.has(e) && !CREATION.gains.includes(e.id))), ...corps.filter((e) => dependants.has(e) && !pris.has(e))];
+  const nommes = x.places.map((place) => ({ place, els: place.ids ? prendre(lire(place.ids)) : [] }));
+  const lus = new Set<Element>(lire(x.regarde).filter((e) => !aDesValeurs(e)));
+  const restes = [...prendre(corps.filter((e) => !lus.has(e) && !GAINS_D_UNE_ETAPE.includes(e.id))), ...corps.filter((e) => dependants.has(e) && !pris.has(e))];
   const sansIds = nommes.find((r) => !r.place.ids) ?? nommes[nommes.length - 1];
   sansIds.els = [...sansIds.els, ...restes];
   return { rubriques: nommes.filter((r) => r.els.length), suivent };
@@ -188,15 +185,15 @@ function rubriquesDe(x: DispositionDeLEtape, corps: readonly Element[]): { rubri
 export function creationDeScene({ zones: z, regarde, refus, seule }: VueDeLaCreation, d: DessinsDeLHote): string {
   const [abandonner] = z['groupe.gestes'], porteur = abandonner.page!, etapes = z['creation.titre'][0].etapes!, corps = z['creation.corps'];
   const rang = etapes.findIndex((b) => b.presse), ouverte = etapes[rang];
-  const x: DispositionDeLEtape = CREATION.etapes[ouverte.id as keyof typeof CREATION.etapes];
+  const x = ETAPES_DE_LA_CREATION[ouverte.id as keyof typeof ETAPES_DE_LA_CREATION];
   const { rubriques, suivent } = rubriquesDe(x, corps);
-  const rendre = ({ nom, place, els }: Rubrique): string => `<section>${place.rubrique && !els.some((e) => titresDe(e).includes(place.rubrique!)) && !els.every((e) => e.type === 'bouton' || e.type === 'jet') ? h3(place.rubrique) : ''}${aLaSuite(els, regarde, suivent, nom.startsWith('colonne-'))}</section>`;
-  const [cotes, autres] = [rubriques.filter((r) => r.nom.startsWith('colonne-')), rubriques.filter((r) => !r.nom.startsWith('colonne-'))];
+  const rendre = ({ place, els }: Rubrique): string => `<section>${place.rubrique && !els.some((e) => titresDe(e).includes(place.rubrique!)) && !els.every((e) => e.type === 'bouton' || e.type === 'jet') ? h3(place.rubrique) : ''}${aLaSuite(els, regarde, suivent, !!place.cote)}</section>`;
+  const [cotes, autres] = [rubriques.filter((r) => r.place.cote), rubriques.filter((r) => !r.place.cote)];
   const milieu = cotes.length
     ? rubriques.flatMap((r) => (r === cotes[0] ? [`<div class="gs-colonnes">${cotes.map(rendre).join('')}</div>`] : autres.includes(r) ? [rendre(r)] : [])).join('')
     : rubriques.map(rendre).join('');
   const lisibles = [...corps, ...corps.flatMap((e) => (aDesValeurs(e) ? e.valeurs : [])), ...dansLesPages(corps)].filter((e) => seLit(pageDe(e)));
-  const retenus = elementsDeLaPlace({ zone: 'corps', ids: x.detail.ids }, { corps }).flatMap((e): Element[] => (aDesValeurs(e) ? [...e.valeurs.filter((v) => v.presse), e] : [e]));
+  const retenus = elementsDeLaPlace({ zone: 'corps', ids: x.regarde }, { corps }).flatMap((e): Element[] => (aDesValeurs(e) ? [...e.valeurs.filter((v) => v.presse), e] : [e]));
   const vu = lisibles.find((e) => e.id === regarde) ?? retenus.find((e) => e.id === 'bagage') ?? retenus.find((e) => lisibles.includes(e) && pageDe(e)!.elements.some((l) => l.type === 'ligne'));
   const page = vu && pageDe(vu);
   const px = elementDe(porteur.elements, 'puce', 'px');

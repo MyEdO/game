@@ -31,7 +31,7 @@ import { formatMoney, fromBrass } from '../../../src/engine/money';
 import { zonesDeLEtat } from '../../../src/hote/ecran.testkit';
 import { ICON_DEFS } from '../../../src/data/schemas/icons';
 import { DESSINS_DES_MOTIFS } from '../../../src/data/schemas/motifs';
-import { annoncesDuService, offresDe } from '../../../hotes/kit/carnet';
+import { annoncesDuService, offresDe } from '../../../hotes/kit/lectureDuCarnet';
 import { monterLeGabarit } from '../../../hotes/kit/gabarits';
 import type { Entite } from '../../../src/hote/elements';
 import type { DessinsDeLHote } from '../../../hotes/kit/elements';
@@ -347,8 +347,6 @@ const DESSINS: DessinsDeLHote = {
   decor: { largeur: 100, hauteur: 64 },
 };
 
-/** La page de l'entrée ouverte du carnet `carnet`. */
-const pageDuCarnet = (carnet: ParentNode): HTMLElement => [...carnet.querySelectorAll<HTMLElement>('.gs-panneau')][1];
 /** Le HTML `html` d'un gabarit du kit, monté dans un document jsdom. */
 function dansLeDom(html: string): HTMLElement {
   const page = new JSDOM().window.document.createElement('main');
@@ -360,7 +358,7 @@ function dansLeDom(html: string): HTMLElement {
 const zones = (x: typeof o) => zonesDeLEtat(x.partie.etat(), null);
 
 
-/** Le tableau d'annonces de la tour d'Eriksson et le carnet du groupe, montés par le kit depuis la partie (MyEdO/game#7024 ;
+/** Le tableau d'annonces de la tour d'Eriksson et le carnet du groupe, montés à `carnetDeScene` depuis la partie (MyEdO/game#7024 ;
  *  MyEdO/game#7025) : le tableau en page du carnet, l'annonce dit ce qu'elle engage et se prend par « Prendre » ;
  *  prise, l'objectif entre au carnet. */
 describe('le tableau de la place et le carnet du groupe, montés par le kit', () => {
@@ -374,9 +372,9 @@ describe('le tableau de la place et le carnet du groupe, montés par le kit', ()
       const service = z['fenetre.corps'].find((e): e is Entite => e.type === 'entite' && e.id === `service/${TABLEAU}`)!;
       const annonces = annoncesDuService(service, LIEU_DU_TABLEAU.label)!;
       const tableau = dansLeDom(monterLeGabarit('carnetDeScene', { zones: annonces, pressee: '', refus: null }, DESSINS));
-      expect(tableau.querySelector('header')?.textContent, 'le tableau et son lieu en tête').toContain(LIEU_DU_TABLEAU.label);
-      expect(tableau.querySelector(`[data-id="offre/${CHASSE}"]`)?.textContent, 'l’annonce à gauche').toBe(OFFRE.label);
-      const page = pageDuCarnet(tableau);
+      expect(tableau.querySelector('.gs-carnet > header')?.textContent, 'le tableau et son lieu au cartouche').toContain(LIEU_DU_TABLEAU.label);
+      expect(tableau.querySelector(`[data-cle="rail"] [data-id="offre/${CHASSE}"] b`)?.textContent, 'l’annonce au rail').toBe(OFFRE.label);
+      const page = tableau.querySelector('.gs-panneau:last-of-type')!;
       const faction = entreeDe('factions', 'bande-du-sterk', cat)!.label;
       const effet = OFFRE.flow.kind === 'effet' && OFFRE.flow.effet.type === 'setObjective' ? OFFRE.flow.effet : null;
       expect(page.textContent, 'son récit').toContain(effet!.desc);
@@ -389,11 +387,11 @@ describe('le tableau de la place et le carnet du groupe, montés par le kit', ()
       expect(services.flatMap(offresDe), 'prise, sa seule annonce quitte le tableau, et le tableau l’écran du lieu').toEqual([]);
       const debut = Math.floor(s.gameTime / MINUTES_PER_DAY);
       const carnet = dansLeDom(monterLeGabarit('carnetDeScene', { zones: zones(x), pressee: 'objectif/chasse-au-butin', refus: null }, DESSINS));
-      expect(carnet.querySelector('header')?.textContent).toContain(t('pont.carnet'));
+      expect(carnet.querySelector('.gs-carnet > header')?.textContent).toContain(t('pont.carnet'));
       const pris = x.partie.etat().objectives.find((o) => o.id === 'chasse-au-butin')!;
-      expect(carnet.querySelector('[data-id="objectif/chasse-au-butin"]')?.textContent, 'l’objectif à gauche, à son titre').toBe(pris.titre);
-      const contrat = pageDuCarnet(carnet).textContent;
-      expect(contrat, 'son récit sur la page').toContain(pris.texte);
+      expect(carnet.querySelector('[data-cle="rail"] [data-id="objectif/chasse-au-butin"] b')?.textContent, 'l’objectif au rail, à son titre').toBe(pris.titre);
+      expect(carnet.querySelector('.gs-panneau:last-of-type')?.textContent, 'son récit sur la page').toContain(pris.texte);
+      const contrat = carnet.querySelector('.gs-panneau:last-of-type')?.textContent;
       for (const texte of [formatJourImperial((debut + 64) * MINUTES_PER_DAY, cat), t('op.frag.jours', { n: 64, s: 's' }), t('carnet.etat.en-cours')]) expect(contrat).toContain(texte);
     } finally {
       x.partie.fermer();

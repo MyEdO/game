@@ -26,7 +26,7 @@ describe('persuader', () => {
     expect(potDeVinNegocie(1000, portant('suborneur'), CAT_5E)).toBe(1000);
   });
 
-  it('un discours gagne le Bonus de Sociabilité et ses DR, que l’Orateur multiplie au cœur 4e (LDB 09 l.91 ; LDB 10 l.866-884 ; CRB 021 l.490)', () => {
+  it('un discours gagne le Bonus de Sociabilité et ses DR, que l’Orateur multiplie au cœur 4e (LDB 09 l.91 ; LDB 10 l.862-880 ; CRB 021 l.490)', () => {
     expect([portant(), portant('orateur'), portant('orateur', 3), portant('orateur', 8), portant('orateur', 9)].map((c) => auditoireGagne(c, 2, cat))).toEqual([6, 30, 120, 6000, Infinity]);
     expect(auditoireGagne(portant('orateur'), 0, CAT_5E)).toBe(4);
   });

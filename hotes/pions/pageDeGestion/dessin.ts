@@ -1,9 +1,9 @@
 /** Dessine une vue de la page de gestion, et ce que la page en tient. */
 import { monterLeGabarit } from '../../kit/gabarits';
 import { combatOuvert } from '../combatALEcran';
-import { cadreDe, texteDeLaConsigne, type Cadre } from './cadre';
+import { cadreDe, type Cadre } from './cadre';
 import { dessinerLeCommerce } from './commerce';
-import { dessinerLeCodex, ficheOuParcours } from './fiche';
+import { dessinerLeCodex } from './codex';
 import { annoncesDe, nouvellesDuCarnet } from './nouvelles';
 import { dessinerLePanneau } from './panneau';
 import { poserLaPause, type Gestion } from './tenue';
@@ -50,11 +50,6 @@ function tenirLeMenu(g: Gestion, v: Vue): void {
   else poserLaPause(g, null);
 }
 
-function dessinerLaColonie(g: Gestion, v: Extract<Vue, { type: 'lieu' }>, c: Cadre): void {
-  const avis = (v.avis ?? '') + c.avis + (v.consigne ? texteDeLaConsigne(v.consigne) : '');
-  c.poser(monterLeGabarit('lieu', { ...v.zones, 'journal.lignes': v.zones['journal.lignes'] ?? [] }, g.dessins, { selection: { ...g.selection, colonie: v.colonie }, sortie: v.sortie, avis }));
-}
-
 function dessinerLEcran(g: Gestion, v: Exclude<Vue, { type: 'compendium' }>, c: Cadre): void {
   const { dessins } = g, seul = { sansCoin: true } as const;
   switch (v.type) {
@@ -64,7 +59,7 @@ function dessinerLEcran(g: Gestion, v: Exclude<Vue, { type: 'compendium' }>, c: 
     case 'table': return c.poser(monterLeGabarit('tableDeScene', v, dessins), undefined, seul);
     case 'faction': return c.poser(monterLeGabarit('factionDeScene', v, dessins), undefined, seul);
     case 'recitDeScene': return c.poser(monterLeGabarit('recitDeScene', { recit: v.recit, refus: v.refus }, dessins));
-    case 'lieu': return dessinerLaColonie(g, v, c);
+    case 'propre': return v.dessiner(c);
     case 'panneau': return dessinerLePanneau(g, v, c);
   }
 }
@@ -79,10 +74,8 @@ export function afficher(g: Gestion, v: Vue, suite?: () => void): void {
   const c = cadreDe(g, v, suite);
   if (v.type === 'panneau' && dessinerLeCommerce(g, v, c)) return;
   g.negoce = undefined;
-  const dessinerLaFeuille = ficheOuParcours(g, v, c);
   if (v.type === 'compendium') return dessinerLeCodex(g, v, v.zones, c);
   if (v.type === 'panneau' && v.zones['compendium.familles']) return dessinerLeCodex(g, v, v.zones, c);
   g.codex = undefined;
-  if (dessinerLaFeuille) return dessinerLaFeuille();
   dessinerLEcran(g, v, c);
 }

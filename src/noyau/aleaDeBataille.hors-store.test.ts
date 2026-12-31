@@ -1,6 +1,6 @@
 /**
  * Le facteur environnemental d'une bataille de masse dans ses combats (`mass-battle.json › hazards`) : les passifs qu'il
- * projette, la bande de terrain et son courant, la visibilité, la Maladresse et le déplacement. ADE II 08 l.311-322
+ * projette, la bande de terrain et son courant, la visibilité, la Maladresse et le déplacement. ADE II 29 l.202-213
  */
 import { describe, it, expect } from 'vitest';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
@@ -55,7 +55,7 @@ function ouvrir(effets: Effets, combattants: Combatant[], { alea = {}, scene = p
 const malusDeMelee = { op: 'testMod' as const, amount: -10, skills: [{ id: 'corps-a-corps' as const }] };
 const perte = (amount: number) => ({ kind: 'effet' as const, effet: { type: 'ops' as const, on: 'target' as const, ops: [{ op: 'wounds' as const, amount, ignoreTB: true, ignoreAP: true }] } });
 
-describe('les passifs du facteur (ADE II 08 l.313, l.318)', () => {
+describe('les passifs du facteur (ADE II 29 l.204, l.209)', () => {
   const LENT: Effets = { occupants: [
     { when: { kind: 'compare', subject: { who: 'target', field: 'size' }, op: '<', value: 4 }, passive: [malusDeMelee, { op: 'moveScale', num: 1, den: 2 }] },
   ] };
@@ -80,7 +80,7 @@ describe('les passifs du facteur (ADE II 08 l.313, l.318)', () => {
   });
 });
 
-describe('la bande de terrain (ADE II 08 l.319)', () => {
+describe('la bande de terrain (ADE II 29 l.210)', () => {
   const RIVIERE: Effets = {
     bande: { metres: 4, rendu: { id: 'souffle-de-froid' } },
     occupants: [{ passive: [malusDeMelee, { op: 'effetsDeclenches', effects: [{ trigger: 'onTurnEnd', on: 'soi', flow: {
@@ -117,7 +117,7 @@ describe('la bande de terrain (ADE II 08 l.319)', () => {
   });
 });
 
-describe('la visibilité, la Maladresse et le déplacement (ADE II 08 l.314, l.317-318, l.320)', () => {
+describe('la visibilité, la Maladresse et le déplacement (ADE II 29 l.205, l.208-209, l.211)', () => {
   it('le facteur donne sa visibilité au champ de bataille, jamais à un intérieur', () => {
     const NUAGE: Effets = { visibilite: { id: 'brouillard' } };
     expect(meteoDuLieu(ouvrir(NUAGE, [mk('h', 2, 3)]).banc.getState()).visibilite).toBe('brouillard');

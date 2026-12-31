@@ -10,13 +10,6 @@ import { ligneDeListe, puce } from './listes';
 export const segments = (options: (readonly [string, string, (string | null)?, string?])[], la: string, attrs: string | ((cle: string) => string), { egaux = false } = {}) =>
   `<span class="segments${egaux ? ' egaux' : ''}" role="group" data-primitive="segments">${options.map(([k, n, refus, detail]) => `<button type="button"${k === la ? ' class="la"' : ''} ${typeof attrs === 'string' ? attrs : attrs(k)} data-k="${esc(k)}" aria-pressed="${k === la}"${refus ? ' disabled' : ''}${refus || detail ? ` data-bulle="${esc([detail, refus].filter(Boolean).join('\n'))}"` : ''}>${n}</button>`).join('')}</span>`;
 
-/** Un choix parmi des valeurs trop nombreuses pour des segments, sur une ligne : la valeur tenue (`lue`) entre les pas
- *  vers celles d'`avant` et d'`apres`, chacun ses attributs, fermé sans eux ; `attrs`, ceux du choix. */
-export const pasAPas = (lue: string, { avant, apres, attrs = '' }: { avant?: string; apres?: string; attrs?: string }, d: { icone: (id: string) => DessinDIcone }): string => {
-  const pas = (joue: string | undefined, icone: string) => `<button type="button" class="pas" ${joue ?? 'disabled'}>${picto(d.icone(icone), 15, 'currentColor', 2)}</button>`;
-  return `<span class="pas-a-pas choix"${attrs && ` ${attrs}`} data-primitive="pasAPas">${pas(avant, 'interface/precedent')}<b class="rubrique">${lue}</b>${pas(apres, 'interface/suivant')}</span>`;
-};
-
 /** Un réglage de la page elle-même : son nom, le geste `a` que joue chaque valeur (`[clé, nom]`), sa clé en `data-k`, et
  *  la valeur tenue. */
 export interface ReglageDePage { nom: string; a: string; valeurs: readonly (readonly [string, string])[]; tenue: string }

@@ -292,7 +292,7 @@ describe('sans code (DPG 30 l.151-167)', () => {
   });
 });
 
-it('le Tube et la Torpille, Exotiques, se commandent (LDB 23 l.178-184)', () => {
+it('le Tube et la Torpille, Exotiques, se commandent (LDB 23 l.176-182)', () => {
   const prix = Object.fromEntries(orderCatalog(CAT).map(({ id, priceBrass }) => [id, priceBrass / 240]));
   expect([prix[TUBE], prix[TORPILLE]]).toEqual([250, 500]);
 });

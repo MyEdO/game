@@ -42,11 +42,11 @@ it('à Kemperbad, sans captif nul outil ; ceux du groupe s’enrôlent ou se rel
   Array.from(reprise.querySelectorAll('button')).find((b) => b.textContent?.includes('Continuer'))!.click();
   presser('[data-domaine=tenir]');
   presser('[data-domaine=garder]');
-  expect(lu('.gs-domaine')).toContain('Otto Krebs');
+  expect(lu('.gs-domaine .gs-rang')).toContain('Otto Krebs');
   presser('[data-commerce-voie=enrolement]');
   presser('.gs-domaine [data-jeu*="enrolement"]');
   for (const geste of ['jetLancer', 'jetValider']) presser(`[data-jeu*="${geste}"]:enabled`);
-  expect(lu('.gs-domaine .gs-tenue'), 'enrôlé, il n’est plus à garder').not.toContain('Otto Krebs');
+  expect(lu('.gs-domaine .gs-rang'), 'enrôlé, il n’est plus à garder').not.toContain('Otto Krebs');
   presser('.gs-domaine [data-jeu*="racheterLeSien"]');
   const { data } = JSON.parse(stockage.getItem(SAUVEGARDE)!);
   expect(data.detenus.filter((d: { heros: { id: string } }) => d.heros.id === pris.id), 'il est rentré').toEqual([]);

@@ -2,12 +2,12 @@
  * Schéma de `stations.json` — catalogue des stations à bord de tout véhicule, et seule cible de
  * `ShipCrewHit.crewTarget.stations` (`grammaire/mecanique/`).
  *
- * Une entrée par présence que les livres nomment : `pont` (`MDG 13 l.728`, `MSRC 07 l.78`), `greement`
- * (`MDG 13 l.712`), `nid-de-pie` (`MDG 13 l.678`, `MDG 12 l.303`), `avirons` (`MDG 13 l.749`,
- * `MSRC 07 l.82`), `cale` (`MSRC 07 l.94`), `machines` (`MDG 12 l.311`, `MSRC 12 l.255-260`),
+ * Une entrée par présence que les livres nomment : `pont` (`MDG 70 l.77`, `MSRC 29 l.35`), `greement`
+ * (`MDG 70 l.62`), `nid-de-pie` (`MDG 70 l.29`, `MDG 56 l.107`), `avirons` (`MDG 70 l.97`,
+ * `MSRC 29 l.39`), `cale` (`MSRC 29 l.51`), `machines` (`MDG 56 l.115`, `MSRC 39 l.248-253`),
  * `conduite` (`SWC 05 l.99`), `attelage` (`SWC 05 l.161`), `locomotion`, `chaudiere` et `tir` (`EW 16 l.17-31`), `tourelle` (`EW 19 l.5-9`),
  * `trappe` (`EW 19 l.11-15`), `toit` (`EW 16 l.13`), `plate-forme` (`SWC 05 l.153-157`),
- * `passager` (`EDOC 07 l.204`). Une station n'est JAMAIS déduite d'un rôle ni d'une Compétence : elle est tenue sur
+ * `passager` (`EDOC 044 l.23`). Une station n'est JAMAIS déduite d'un rôle ni d'une Compétence : elle est tenue sur
  * `Combatant.station`.
  *
  * Une station est ouverte à bord du véhicule qui la déclare (`vehicles.json › stations`), ou de celui

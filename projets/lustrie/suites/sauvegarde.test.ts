@@ -2,7 +2,7 @@
 /** La sauvegarde automatique de la colonie quand le noyau la refuse. MyEdO/game#7546 */
 import { afterEach, describe, expect, it } from 'vitest';
 import { quitterLAccueil } from '../../../hotes/pions/accueil.testkit';
-import { pageDeColonie } from '../../../hotes/pions/partieDeGestion';
+import { pageDeColonie } from '../../../hotes/ancien/colonie';
 import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import { AUTO_SLOT, cleDEmplacement } from '../../../src/hote/sauvegardes';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';

@@ -139,7 +139,7 @@ function pastilles(o: PartieDeLHote, lieu: string) {
 describe('ce que vaut un quartier (MyEdO/game#5215)', () => {
   const RATES = 'Sorts ratés plus graves : un petit raté devient grave';
 
-  it('la fiche dit ce qu’on y gagne, ses effets et ses dangers ; la carte en garde les signes qui le distinguent (EDOC 13 l.215)', () => {
+  it('la fiche dit ce qu’on y gagne, ses effets et ses dangers ; la carte en garde les signes qui le distinguent (EDOC 098 l.46)', () => {
     const o = campagne();
     for (const lieu of ['porte-sud', 'pont']) tenir(o, lieu, BANDE);
     expect(pastilles(o, 'executions')).toEqual({

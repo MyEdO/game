@@ -1,5 +1,5 @@
 /** #1853 sur les paquets livrés : une créature NÉE avec une mutation la porte comme celle qui l'a GAGNÉE en jeu
- *  (`src/noyau/spawnMutations.testkit.ts`). LDB 85 l.245 ; EDO 11 l.190-196. */
+ *  (`src/noyau/spawnMutations.testkit.ts`). LDB 85 l.245 ; EDO 82 l.21-27. */
 import { describe, expect, it } from 'vitest';
 import { listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
 import { lireProjetLivre } from '../../../scripts/source/projetLivre.mjs';
@@ -18,7 +18,7 @@ describe('mutations au spawn — garde de propriété sur les paquets livrés (#
     expect(porteurs.flatMap(fautesDuPorteur)).toEqual([]);
   });
 
-  it('(f) le spawn n’attache jamais deux fois : Knud Cratinx, Écailles épineuses (EDO 02 ; EDO 11 l.192-196)', () => {
+  it('(f) le spawn n’attache jamais deux fois : Knud Cratinx, Écailles épineuses (EDO 19 ; EDO 82 l.23-27)', () => {
     const knud = porteurs.find((p) => p.ou.includes('preset edo-knud-cratinx'))!;
     const c = knud.spawn();
     expect(effectiveChar(c, 'dexterite')).toBe(19);
@@ -26,7 +26,7 @@ describe('mutations au spawn — garde de propriété sur les paquets livrés (#
     attacherLaMutation(c, mutationById('ecailles-epineuses-edoc')!, [], []);
     expect(effectiveChar(c, 'dexterite'), 'contre-épreuve : une seconde attache se verrait').toBe(9);
   });
-  it('Mikael, Tête bestiale (Chien) : Morsure, arme Morsure, Sens aiguisé, Int 20 (EDO 02 ; EDO 11)', () => {
+  it('Mikael, Tête bestiale (Chien) : Morsure, arme Morsure, Sens aiguisé, Int 20 (EDO 19 ; EDO 11)', () => {
     const mikael = porteurs.find((p) => p.ou.includes('preset edo-mutant-mikael'))!;
     const c = mikael.spawn();
     const morsure = c.traits?.find((t) => t.id === 'morsure' && t.src?.id === 'tete-bestiale-chien');
@@ -37,7 +37,7 @@ describe('mutations au spawn — garde de propriété sur les paquets livrés (#
     expect(c.talents).toContainEqual({ talentId: 'sens-aiguise', spec: 'odorat', times: 1 });
     expect(effectiveChar(c, 'intelligence')).toBe(20);
   });
-  it('Terenz, Crétin : Int 30 − 40, jusqu’à un minimum de 10 (EDO 11 l.190 ; arbitrage #1853 du 2026-10-04)', () => {
+  it('Terenz, Crétin : Int 30 − 40, jusqu’à un minimum de 10 (EDO 82 l.21 ; arbitrage #1853 du 2026-10-04)', () => {
     const terenz = porteurs.find((p) => p.ou.includes('preset edo-mutant-terenz'))!;
     expect(terenz.traits.some((t) => t.id === 'mutation' && t.arg === 'cretin')).toBe(true);
     expect(effectiveChar(terenz.spawn(), 'intelligence')).toBe(10);

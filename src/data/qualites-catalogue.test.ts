@@ -8,7 +8,7 @@ import { describeQuality } from '../engine/qualities/describe';
 import { resolveQualities } from '../engine/qualities/dispatch';
 
 describe('mécaniques déclarées dans le catalogue des qualités', () => {
-  it('Taillade : sur Critique, Hémorragique AUTOMATIQUE puis choix d’un 2ᵉ au prix de l’Indice (AA 08 l.87)', () => {
+  it('Taillade : sur Critique, Hémorragique AUTOMATIQUE puis choix d’un 2ᵉ au prix de l’Indice (AA 49 l.11)', () => {
     const eff = findQualityById('taillade')?.effects?.[0];
     expect(eff?.trigger).toBe('onCrit');
     const flow = eff?.flow;
@@ -100,7 +100,7 @@ describe('Indice d’un Atout — il atteint le COÛT du choix et le libellé IM
   });
 
   it('l’UNITÉ vient de la donnée : avec unité → parenthèses, sans unité → valeur nue, sans Indice → rien', () => {
-    expect(findQualityById('taillade')?.indice?.unite, 'l’unité imprimée par AA 08 l.87 a quitté la donnée').toBe('A');
+    expect(findQualityById('taillade')?.indice?.unite, 'l’unité imprimée par AA 49 l.11 a quitté la donnée').toBe('A');
     expect(findQualityById('solide')?.indice?.unite).toBeUndefined();
     expect(qualityRefLabel({ id: 'taillade', value: 1 })).toBe('Taillade (1A)');
     expect(qualityRefLabel({ id: 'solide', value: 3 })).toBe('Solide 3');

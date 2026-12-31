@@ -9,7 +9,7 @@ import { planDeLaCarte, trajetEnEntite, expeditionEnEntite, domaineSurPlace } fr
 import { typeDuChoix } from './interlude';
 
 /** Le titre d'une affiche de recrutement, et son annonce ; dite par des Signes secrets, leur nom, et trois mots au plus.
- *  EDO 01 l.204-218 ; LDB 09 l.502 */
+ *  EDO 09 l.127-141 ; LDB 09 l.500 */
 export const titreDeLAffiche = ({ metier, signes, proposee }: AfficheEnVue): string => (signes !== null && !proposee ? signes : t('ecran.preparatifs.onRecherche', { metier }));
 export const annonceDeLAffiche = ({ metier, vers, parJour, contact, lieu, signes, proposee }: AfficheEnVue): string => {
   if (signes !== null && !proposee) return t('ecran.preparatifs.signe', { metier, lieu });
@@ -19,7 +19,7 @@ export const annonceDeLAffiche = ({ metier, vers, parJour, contact, lieu, signes
 
 /** Le geste `g` d'un service : une offre qui engage le groupe en entité `offre/<id>`, nommée par son libellé, ce qu'elle
  *  engage (le récit, le poseur, le montant et le délai de l'objectif, ou les gages de la semaine) puis le bouton `prendre`,
- *  fermé par sa raison, la forme d'une annonce du carnet (`carnet`, `hotes/kit/carnet.ts`) ; l'affiche d'une compagnie qui
+ *  fermé par sa raison, la forme d'une annonce du carnet (`carnetDeScene`) ; l'affiche d'une compagnie qui
  *  recrute, sous la même forme, son annonce en récit (`annonceDeLAffiche`), et `decliner` quand elle la propose au groupe ; tout autre geste, son
  *  bouton. MyEdO/game#7024 ; MyEdO/game#7025 */
 function gesteDuServiceEnElement(g: GesteDuService, cat: Catalogue): Element {

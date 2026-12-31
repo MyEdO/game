@@ -14,9 +14,6 @@ import { aDeux, pleinEcranDeScene, refusDeScene } from './pleinEcranDeScene';
 
 export interface VueDuChapitre { zones: Partial<Pick<ZonesDeLEcran, 'fenetre.titre' | 'fenetre.corps' | 'fenetre.gestes' | 'chapitre.campagne'>>; refus: string | null }
 
-/** Le gabarit du chapitre. */
-export const CHAPITRE_DE_SCENE = { cadres: [], socle: [], classe: 'gs-au-chapitre' } as const;
-
 /** Le chapitre que portent les lignes `chapitre/…` de la fenêtre ; vide sur une autre. */
 export function chapitreDeScene({ zones: z, refus }: VueDuChapitre, d: DessinsDeLHote): string {
   const corps = z['fenetre.corps'] ?? [], dit = (id: string): string => texteDe(corps, `chapitre/${id}`), titre = dit('titre');

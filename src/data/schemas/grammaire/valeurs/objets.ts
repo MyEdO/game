@@ -10,6 +10,7 @@ import type { PorteeLocale } from '../ref';
 import { entreeDe } from '../../catalogue/catalogue';
 import type { Catalogue } from '../../catalogue/catalogue';
 import { controlerSousPortee } from '../collection-cle';
+import { marquerProduit } from '../interne/produits';
 import { INSTANCIABLE_PAR_ID } from '../sousListes';
 import { enumNomme } from './enums';
 import type { couleursSchema } from './apparence';
@@ -21,6 +22,10 @@ export const entrainementDeProtheseSchema = nommerChamps(z.strictObject({ px: z.
   reduces: { label: 'Réductions' },
   grants: { label: 'Accorde' },
 });
+
+/** Des exemplaires d'un objet : `objet` le désigne, `count` les compte. */
+export const lotDObjetSchema = <O extends z.ZodType, N extends z.ZodType>(objet: O, count: N) =>
+  marquerProduit(nommerChamps(z.strictObject({ objet, count }), { objet: { label: 'objet' }, count: { label: 'nombre' } }), 'lotDObjetSchema', 'lot', { objet, count });
 
 /** La contenance d'un contenant (`container`). */
 export const contenantSchema = nommerChamps(z.strictObject({ capacity: z.number() }), { capacity: { label: 'Capacité' } });
@@ -41,14 +46,14 @@ export const OBJETS_DU_PROJET = {
 const idDObjetDonne = idDe('trapping', INSTANCIABLE_PAR_ID, { portee: OBJETS_DU_PROJET, nue: true });
 export const objetDonneSchema = ref(idDObjetDonne);
 /** L'objet que donne un `giveTrapping`, et la spécialisation qu'il reçoit (`ItemInstance.spec`), désignée dans le pool
- *  que son trapping déclare (`specsSource`). VDM 12 l.362 */
+ *  que son trapping déclare (`specsSource`). VDM 75 l.255 */
 export const objetDonneSpecialisableSchema = refOuSpec('trapping', undefined, 'specSeule', idDObjetDonne);
 
 export const familleDuSortTireSchema = enumNomme({ mineure: 'Magie Mineure', arcane: 'Arcane', chaos: 'Chaos' });
 const tableDuSortTire = ref('table', undefined, 'tiree');
 /** Le Sort qu'un objet donné porte par tirage (`tirerLeSort`, `engine/lecture.ts`) : de `famille` et de `domain`, un Sort
  *  d'Arcane commun sans `domain` ; `ni`, le Niveau d'Incantation au plus que sa rangée donne au second jet, tiré sur `table`.
- *  La `table` seule tire aussi le premier jet, sa rangée. ADE II 04 l.402-416, l.465 */
+ *  La `table` seule tire aussi le premier jet, sa rangée. ADE II 21 l.400-414, l.463 */
 export const sortTireSchema = z.union([nommerNoeud(nommerChamps(z.strictObject({ table: tableDuSortTire }), { table: { label: 'table tirée' } }), { label: 'Aux deux jets' }), nommerNoeud(nommerChamps(z.strictObject({
   famille: familleDuSortTireSchema,
   domain: ref('domain').optional(),

@@ -10,9 +10,9 @@ import {
   reprendreLePilotage,
 } from './noyau';
 import { charger, effacer, sauver, stockage } from './sauvegarde';
-import type { Vignette } from '../../../hotes/pions/compositionDAventure';
+import type { Vignette } from '../../../hotes/ancien/compositionDAventure';
 import { VIGNETTE_DE_SALLE } from './vignettes';
-import { apresLaPeinture, monterLAventure, toast } from '../../../hotes/pions/pageDAventure';
+import { apresLaPeinture, monterLAventure, toast } from '../../../hotes/ancien/pageDAventure';
 import { taille } from './ui/ecran';
 import { EMPLACEMENTS, panneauDeService, type Emplacement } from './ui/services';
 import {

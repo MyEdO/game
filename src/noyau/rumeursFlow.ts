@@ -1,7 +1,7 @@
 /**
  * LA VIE DES RUMEURS QUI VOYAGENT (MyEdO/game#7128) : une compagnie en apprend une en recueillant des informations, à
  * l'auberge (`innFlow.ts`) ou en route (`travelPostes.ts`), le dé du monde disant laquelle et si elle ment
- * (`entendreUneRumeur`). Leur passage d'une compagnie à l'autre : `passageDesRumeurs.ts` ; leurs lectures : `rumeurs.ts`. EDOC 08 l.149-153 ; Lustria 84 l.9-11
+ * (`entendreUneRumeur`). Leur passage d'une compagnie à l'autre : `passageDesRumeurs.ts` ; leurs lectures : `rumeurs.ts`. EDOC 053 l.23-27 ; Lustria 84 l.9-11
  */
 import { regleActive } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -97,7 +97,7 @@ const FACES_PAR_SUJET = 100;
 
 /** Le héros `auteur` rapporte une rumeur à sa compagnie `porteur`, née au lieu `neeA` (absent : en chemin) : un sujet qu'elle
  *  ne connaît pas (`sujetsInconnus`), tiré en secret par le dé du monde ou par le siège MJ (`deEnSilence`) ; sans aucun,
- *  une rumeur de prix (`entendreUneRumeurDePrix`). EDOC 08 l.149-153 ; LDB 23 l.203 ; MSRC 13 l.180 */
+ *  une rumeur de prix (`entendreUneRumeurDePrix`). EDOC 053 l.23-27 ; LDB 23 l.201 ; MSRC 40 l.176 */
 export function entendreUneRumeur(get: Get, set: Set, { auteur, porteur }: Oreille, neeA?: IdDeLieu): Applique {
   const sujets = sujetsInconnus(get(), porteur, neeA);
   if (!sujets.length) return entendreUneRumeurDePrix(get, set, { auteur, porteur }, neeA ?? null);
@@ -115,7 +115,7 @@ export function entendreUneRumeur(get: Get, set: Set, { auteur, porteur }: Oreil
 
 /** Au dé `jet`, une rumeur des sujets `sujets` se garde chez son porteur (`avecLaRumeur`) : le sujet de son rang, faux sous la
  *  chance de la règle `rumeur-fausse-chance` s'il peut mentir. Le groupe la lit à ses pistes, une autre compagnie au fait du
- *  tour. Valeur maison. LDB 23 l.203 ; Lustria 84 l.11 */
+ *  tour. Valeur maison. LDB 23 l.201 ; Lustria 84 l.11 */
 function retenirLaRumeur(get: Get, set: Set, sujets: readonly SujetInconnu[], jet: number): Applique {
   const [rang, pourCent] = [Math.floor((jet - 1) / FACES_PAR_SUJET), ((jet - 1) % FACES_PAR_SUJET) + 1];
   const { vraie, fausses } = garanti(sujets[rang], String(jet), 'sujet de la rumeur');

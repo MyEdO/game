@@ -1,4 +1,4 @@
-import { rendre } from '../../../../hotes/pions/renduDAventure';
+import { rendre } from '../../../../hotes/ancien/renduDAventure';
 import { describe, expect, it } from 'vitest';
 import { COND, poserLEtat } from '../../../../src/engine/conditions';
 import { voiesTentables } from '../noyau';
@@ -63,7 +63,7 @@ describe('le socle dit les chances de chaque héros avant de choisir', () => {
     expect(soignables).toBeGreaterThan(0);
   });
 
-  it('« Qui désarme ? » puis la voie : qui sait tenter Piégeage et Crochetage choisit sa Compétence, chaque carte à sa visée, la plus forte présélectionnée ; le Test se joue sur la voie choisie (EDOC 08 l.27 ; LDB 12 l.195)', () => {
+  it('« Qui désarme ? » puis la voie : qui sait tenter Piégeage et Crochetage choisit sa Compétence, chaque carte à sa visée, la plus forte présélectionnée ; le Test se joue sur la voie choisie (EDOC 050 l.9 ; LDB 12 l.195)', () => {
     const e = devant('tresor', 5, ['chasseur']);
     const h = herosDuGroupe(e).find(duProfil(e, 'chasseur'))!;
     h.c.skills.push({ id: 'crochetage', characteristic: 'dexterite', advances: 1 });

@@ -25,8 +25,8 @@ export interface VueDuSalon { zones: Pick<ZonesDuSalon, 'salon.etat' | 'salon.ge
 
 /** Le panneau du formulaire `f` : ce qu'il ouvre, ses champs, et son appel ou la raison qui le ferme. */
 const panneauDuFormulaire = (f: Formulaire, titre: string, aide: string, d: DessinsDeLHote): string => `<form ${designe('formulaire', f.id)} data-verbe="${esc(f.verbe)}">${panneauDeScene({
-  titre, corps: `<p>${esc(aide)}</p><div class="gs-formulaire">${f.champs.map((s) => (s.type !== 'saisieTexte' ? '' : saisieALaPlace(s, `<label><span>${esc(s.libelle)}</span><input type="text" value="${esc(s.valeur)}" ${s.nom === 'code'
-    ? `class="gs-code" required pattern=".{${LONGUEUR_DU_CODE}}" maxlength="${LONGUEUR_DU_CODE}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${MOTS.code}"` : `placeholder="${MOTS.nom}"`}></label>`))).join('')}</div>`,
+  titre, corps: `<p>${esc(aide)}</p><div class="gs-formulaire">${f.champs.map((s) => (s.type !== 'saisieTexte' ? '' : saisieALaPlace(s, `<label><span>${esc(s.libelle)}</span><input type="text" value="${esc(s.valeur)}" required ${s.nom === 'code'
+    ? `class="gs-code" pattern=".{${LONGUEUR_DU_CODE}}" maxlength="${LONGUEUR_DU_CODE}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${MOTS.code}"` : `placeholder="${MOTS.nom}"`}></label>`))).join('')}</div>`,
   pied: appelDeScene({ nom: f.libelle, attrs: 'data-a="formulaire"', fermee: f.refus }),
 }, d)}</form>`;
 

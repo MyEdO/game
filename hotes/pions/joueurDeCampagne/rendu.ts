@@ -152,7 +152,7 @@ export const rendre = (seance: Seance) => {
   }
   if (!seance.route.hidden) {
     const suivie = employeur?.id ?? s.compagnieDuGroupe;
-    seance.modele = surLaCarte(seance, monde!, suivie, vue['groupe.heros'], sequence, vue['fenetre.corps'].find((e): e is Entite => e.type === 'entite' && e.id === `compagnie/${suivie}`));
+    seance.modele = surLaCarte(seance, monde!, suivie, sequence, vue['fenetre.corps'].find((e): e is Entite => e.type === 'entite' && e.id === `compagnie/${suivie}`));
     montrerLaCarte(seance, suivie, seJoueEnScene(seance) && !employeur);
     seance.recusDits ||= !sequence;
     if (recit) return seance.afficher({ type: 'recitDeScene', refus: seance.refus, recit: aRepris ? { ...recit, suite: [...recit.suite, t('ecran.enScene.halte')] } : recit });

@@ -276,7 +276,7 @@ export function compagniesDuPlan(s: Jeu & Partial<CatalogueDeLaPartie>, { auPlan
   });
 }
 
-/** Le symbole de chaque Taille de lieu (`LIBELLES_DE_TAILLE`), MSRC 13 l.44-50. */
+/** Le symbole de chaque Taille de lieu (`LIBELLES_DE_TAILLE`), MSRC 40 l.43-49. */
 const MOTIF_DE_LA_TAILLE: Readonly<Record<number, IdDeMotifDe<'symbole'>>> = { 1: 'lieu/hameau', 2: 'lieu/village', 3: 'lieu/ville', 4: 'lieu/grande-ville' };
 
 /** Le symbole du lieu `p` de Taille `taille` : le sien (`MapPlace.motif`), sinon celui de sa Taille ; `undefined` sans
@@ -316,7 +316,7 @@ export interface TenueEnVue { tenant: TenantEnVue | null; presentes: { id: Id<'f
 export interface CarteEnVue { nom: string; plan: PlanMisEnPage; trajets: TrajetEnVue[]; reprendre: GesteDuNoyau | null }
 
 /** Les modes qu'un trajet offre : les siens, et en selle quand il se fait à pied et que tout le groupe est monté
- *  (EDOC 07 l.140), et chacun des `vehicules` du groupe sur cette même route (EDOC 07 l.229-249 ; #6875). */
+ *  (EDOC 043 l.5), et chacun des `vehicules` du groupe sur cette même route (EDOC 044 l.48-68 ; #6875). */
 export function modesDuTrajet(modes: readonly TravelMode[], groupeMonte: boolean, vehicules: readonly TravelMode[] = []): readonly TravelMode[] {
   return modes.includes('pied') ? [...new Set([...modes, ...(groupeMonte ? ['monture' as const] : []), ...vehicules])] : modes;
 }
@@ -327,7 +327,7 @@ function classesDuPassage(s: Jeu & Partial<CatalogueDeLaPartie>, route: MapRoute
   if (!offre || offre.couvert) return [];
   const noms = vehicleTravel(mode, catalogueDu(s))?.classes ?? [];
   return Object.keys(offre.tarif.price).map((id) => ({ id, prix: prixParPassager(offre.tarif, id, offre.issue) })).sort((a, b) => a.prix - b.prix).map(({ id, prix }) => ({
-    id, nom: noms.find((c) => c.id === id)?.label ?? id, prix: fromBrass(prix),
+    id, nom: garanti(noms.find((c) => c.id === id), id, 'classe de passage').label, prix: fromBrass(prix),
     geste: { verbe: 'partirEnVoyage', args: [route.id, mode, { classeId: id }] }, refus: refusDeDepart(s, route.id, mode, { classeId: id }),
   }));
 }

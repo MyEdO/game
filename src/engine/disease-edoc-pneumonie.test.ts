@@ -91,7 +91,7 @@ const hero = (p: Partial<Combatant>): Combatant =>
 const symptomIds = (c: Combatant) => c.diseases![0].symptoms.map((s) => s.symptom).sort();
 const fievre = (c: Combatant) => c.diseases!.find((d) => d.id === 'pneumonie')!.symptoms.find((s) => s.symptom === 'fievre')!;
 
-describe('Rhume commun → Pneumonie : la mue à 14 jours (EDOC 08 l.122)', () => {
+describe('Rhume commun → Pneumonie : la mue à 14 jours (EDOC 052 l.75)', () => {
   it('14 jours de symptômes : le rhume tient encore ; le 15ᵉ : il se transforme en pneumonie', () => {
     const c = hero({ diseases: [contractDisease('rhume-commun', { incubation: 'instant', duration: enJours(40) }, cat)!] });
     // Le rhume ne porte aucun Test de cycle (Toux et éternuements / Malaise n'ont pas d'`onTick`) : rien n'est tiré.
@@ -108,7 +108,7 @@ describe('Rhume commun → Pneumonie : la mue à 14 jours (EDOC 08 l.122)', () =
     ]);
   });
 
-  it('la pneumonie née de la mue démarre ACTIVE avec ses symptômes RAW (l.100-102)', () => {
+  it('la pneumonie née de la mue démarre ACTIVE avec ses symptômes RAW (EDOC 052 l.53-55)', () => {
     const c = hero({ diseases: [contractDisease('rhume-commun', { incubation: 'instant', duration: enJours(40) }, cat)!] });
     tickDisease(c, 15 * MINUTES_PER_DAY, auxDes(seq([4, 4, 4]), cat), ignore, undefined, cat);
     const pn = c.diseases![0];
@@ -128,9 +128,9 @@ describe('Rhume commun → Pneumonie : la mue à 14 jours (EDOC 08 l.122)', () =
   });
 });
 
-describe('Pneumonie : le Test de Résistance quotidien (EDOC 08 l.104-108)', () => {
+describe('Pneumonie : le Test de Résistance quotidien (EDOC 052 l.57-61)', () => {
   it('échec → le symptôme Fièvre devient Grave ; nouvel échec (Fièvre Grave en vigueur) → symptôme Toxine', () => {
-    // incubation « Instantanée » (l.100) → phase active d'emblée ; durée 3d10 → 5+5+5 = 15 jours.
+    // incubation « Instantanée » (EDOC 052 l.53) → phase active d'emblée ; durée 3d10 → 5+5+5 = 15 jours.
     const c = hero({ diseases: [maladieAuxDes('pneumonie', seq([5, 5, 5]), undefined, cat)!] });
     expect(c.diseases![0].phase).toBe('active');
 
@@ -175,7 +175,7 @@ describe('Pneumonie : le Test quotidien passe par le canal INFLUENÇABLE de l’
     tickDisease(c, MINUTES_PER_DAY, auxDes(seq([]), cat), defer, undefined, cat);
     expect(specs.map((s) => s.kind)).toEqual(['maladie-test-quotidien']);
     expect(specs[0].difficulty).toBe('intermediaire');
-    expect(specs[0].test, 'EDOC 08 l.104 — « Test de Résistance Intermédiaire (+0) »').toEqual({ skill: { id: 'resistance' } });
+    expect(specs[0].test, 'EDOC 052 l.57 — « Test de Résistance Intermédiaire (+0) »').toEqual({ skill: { id: 'resistance' } });
     expect(specs[0].base, 'aucune valeur maison : la porte la calcule').toBeUndefined();
     expect(specs[0].meta?.source).toEqual({ kind: 'maladie', id: 'pneumonie' });
     expect(specs[0].meta?.symptom, 'l’étape NOMME le symptôme mis en jeu').toBe('fievre');
@@ -199,7 +199,7 @@ describe('Pneumonie : le Test quotidien passe par le canal INFLUENÇABLE de l’
   });
 });
 
-describe('`aggravateSymptom` : TROIS issues distinctes, jamais un booléen (EDOC 08 l.104-108)', () => {
+describe('`aggravateSymptom` : TROIS issues distinctes, jamais un booléen (EDOC 052 l.57-61)', () => {
   const onFail = () => spellOps(diseaseDefs(cat)['pneumonie'].dailyTest!.test.echec, 'target');
   const fievreGrave = { op: 'aggravateSymptom', disease: { id: pneumonie }, symptom: { id: symptome('fievre') }, gravite: 'grave' } as const;
   /** L'issue de l'aggravation de la Fièvre en Grave sur `c`, et ce qu'elle a dit. */
@@ -227,7 +227,7 @@ describe('`aggravateSymptom` : TROIS issues distinctes, jamais un booléen (EDOC
     const dz = c.diseases![0];
     dz.symptoms = dz.symptoms.filter((s) => s.symptom !== 'fievre'); // aucune Fièvre portée
     expect(aggraver(c)).toEqual(['absent', []]);
-    // L'État *Exténué* que le Malaise PORTE (LDB 20 l.188) est posé d'avance : il n'appartient pas à
+    // L'État *Exténué* que le Malaise PORTE (LDB 20 l.182) est posé d'avance : il n'appartient pas à
     // la chaîne d'aggravation, et ce test-ci ne juge QU'elle.
     syncDerivedConditions(c, cat);
     const log = applyOps(c, onFail(), { auteurId: null, idNeuf: idsDeTest, catalogue: cat });
@@ -281,7 +281,7 @@ describe('MUE vers une maladie DÉJÀ portée : le journal ne ment pas (#674 R2)
   });
 });
 
-describe('RÉ-EXPOSITION : la prolongation est portée par la DONNÉE (`reExposition`, EDOC 08 l.122)', () => {
+describe('RÉ-EXPOSITION : la prolongation est portée par la DONNÉE (`reExposition`, EDOC 052 l.75)', () => {
   it('porteur d’une maladie qui porte `reExposition` → durée prolongée du temps authoré, dite par sa Durée allongée', () => {
     const dz = contractDisease('rhume-commun', { incubation: 'instant', duration: enJours(5) }, cat)!;
     dz.phase = 'active';

@@ -1,5 +1,5 @@
 /**
- * LES ÉLÉMENTS DE L'HÔTE EN SCÈNE (MyEdO/game#7875) : chaque élément d'une zone (`src/hote/elements.ts`) à la pièce qui le dit, pour un écran qui les
+ * LES ÉLÉMENTS DE L'HÔTE EN SCÈNE (MyEdO/game#7875) : chaque élément d'une zone à la pièce qui le dit, pour un écran qui les
  * reçoit sans les connaître d'avance, et ce qu'un formulaire y fait écrire ou choisir. Chaînes HTML que dessinent `piecesDeScene.css` et
  * `grandeScene.css` ; `brancherLesElements` les joue.
  */

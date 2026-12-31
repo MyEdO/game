@@ -61,7 +61,7 @@ Le MJ donne des PX à chaque joueur : (LDB 51 l.232)
 | À court terme | 50 PX | 50 PX chacun |
 | À long terme | 500 PX, ou la retraite | 500 PX chacun |
 
-(LDB 05 l.795, LDB 05 l.797-800, LDB 05 l.837, LDB 05 l.841)
+(LDB 06 l.477, LDB 06 l.479-482, LDB 06 l.519, LDB 06 l.523)
 
 ### Preuves
 
@@ -80,7 +80,7 @@ Les tomes de la campagne **L'Ennemi dans l'Ombre** et **Mort sur le Reik** donne
 
 **Lecture retenue** : le scénario déclenche la récompense et choisit la Performance et le bonus, arbitrage de Clément du 2026-11-29 (#5295, #5223). Le barème est la donnée du modèle de progression 4e ; un poste 5e lu pour un héros 4e vaut 0. En 5e : [`../5e/avancement.md`](../5e/avancement.md#awarding-xp--barème-de-récompense).
 
-**Sources RAW** : barème générique = `LDB 51 l.232-249` ; barème T3 = `PDT 13 l.3-59`.
+**Sources RAW** : barème générique = `LDB 51 l.232-249` ; barème T3 = `PDT 74 l.3-9, PDT 75 l.3-51`.
 
 **Implémente :** [État calculé](../implemente.generated.md#4eavancementgain-de-px-attribution-par-le-mj)
 
@@ -326,7 +326,7 @@ Ton niveau est fini quand tu as : (LDB 07 l.124)
 
 (LDB 07 l.126-131)
 
-**Une Carrière à plus de huit Compétences**, comme Frère Loup : huit suffisent. Pour finir le premier niveau, celle qui te fait gagner de l'argent, en italique, doit en être. (MCLB 09 l.63) <!-- 4e -->
+**Une Carrière à plus de huit Compétences**, comme Frère Loup : huit suffisent. Pour finir le premier niveau, celle qui te fait gagner de l'argent, en italique, doit en être. (MCLB 54 l.17) <!-- 4e -->
 
 **Rien ne t'oblige à monter** : tu peux garder ton niveau aussi longtemps que tu veux. (LDB 07 l.133)
 
@@ -395,18 +395,18 @@ Coût d'un saut accordé par le MJ : 100 PX si le Niveau courant est achevé, 20
 
 #### Monter de niveau › Guerrier de Tzeentch
 
-**Il faut aussi une offrande à chaque niveau** : un acte majeur de corruption et de changement, comme gagner un citoyen loyal à la cause ou soulever une région. Le MJ juge s'il suffit. (MSRC 17 l.303)
+**Il faut aussi une offrande à chaque niveau** : un acte majeur de corruption et de changement, comme gagner un citoyen loyal à la cause ou soulever une région. Le MJ juge s'il suffit. (MSRC 61 l.177)
 
 ### Preuves
 
-Propre à la Carrière de Guerrier de Tzeentch (`MSRC 17 l.297`, schéma `MSRC 17 l.321`) : monter d'un Niveau y exige, en plus des PX, une offrande.
+Propre à la Carrière de Guerrier de Tzeentch (`MSRC 61 l.171`, schéma `MSRC 61 l.197`) : monter d'un Niveau y exige, en plus des PX, une offrande.
 
 > « Il ne suffit pas de dépenser les Points d'Expérience requis pour progresser dans cette Carrière : les Puissances de la Ruine exigent davantage de leurs adeptes élus. Un acte majeur de corruption et de changement, faisant office d'offrande à Tzeentch, est nécessaire chaque fois que vous souhaitez passer à un niveau supérieur. Vous pouvez, par exemple, recruter un ancien citoyen loyal qui se dévouera à la cause du changement ou fomenter une rébellion qui verra des duchés entiers se détacher du giron de l'Empire. Les détails sont du ressort de votre MJ : lui seul peut juger de la satisfaction de Tzeentch à l'égard des exploits de votre Personnage. »
-> — MSRC 17 l.303
+> — MSRC 61 l.177
 
 Le jugement de l'acte est laissé au MJ : arbitrage maison à la règle optionnelle `ascension-vers-le-pouvoir`.
 
-**Sources RAW** : `MSRC 17 l.301-303`
+**Sources RAW** : `MSRC 61 l.175-177`
 
 **Implémente :** [État calculé](../implemente.generated.md#4eavancementascension-vers-le-pouvoir-msrc)
 
@@ -430,7 +430,7 @@ Le jugement de l'acte est laissé au MJ : arbitrage maison à la règle optionne
 
 #### Changer de Carrière › Entre deux aventures
 
-**Avec l'Activité *Changement de Carrière*** et l'accord du MJ, tu prends n'importe quel niveau qui colle à ton histoire. C'est gratuit si ton niveau est fini, 100 PX sinon. (LDB 23 l.108)
+**Avec l'Activité *Changement de Carrière*** et l'accord du MJ, tu prends n'importe quel niveau qui colle à ton histoire. C'est gratuit si ton niveau est fini, 100 PX sinon. (LDB 23 l.106)
 
 ### Preuves
 
@@ -442,7 +442,7 @@ Le jugement de l'acte est laissé au MJ : arbitrage maison à la règle optionne
 
 **Cas particulier — même Niveau dans une autre Carrière** : si le Niveau actuel est achevé et avec l'accord du MJ, il est possible de rejoindre le même Niveau de Carrière d'une autre Carrière de la même Classe pour 100 PX (`LDB 07 l.148`). Restrictions : certaines Carrières exigent les bases préalables (ex. Sorcier) ; les Talents des Niveaux non parcourus ne sont pas disponibles.
 
-**Activité « Changement de Carrière »** : entre deux aventures, le changement peut aussi s'effectuer via l'Activité Changement de Carrière (`LDB 23 l.104`).
+**Activité « Changement de Carrière »** : entre deux aventures, le changement peut aussi s'effectuer via l'Activité Changement de Carrière (`LDB 23 l.102`).
 
 **Récapitulatif des règles de cible** :
 
@@ -478,9 +478,9 @@ Verbatim depuis `LDB 07 l.152-159` (tableau « Coût des Changements de Carrièr
 Le **Pouvoir derrière le Trône** (Tome 3) propose en Annexe IV le barème de PX le plus structuré des tomes autorisés. Il s'agit d'une liste d'objectifs narratifs et de fourchettes d'attribution, non d'une règle générique — chaque scénario peut établir le sien.
 
 > « Les Points d'Expérience suivants peuvent être octroyés pendant l'aventure, en général à la fin de chaque session de jeu. Ces récompenses permettent aussi aux Joueurs d'avoir une idée de la progression du scénario. N'hésitez pas à attribuer des Points d'Expérience supplémentaires aux Personnages qui font preuve d'un grand sens de l'observation, proposent de bonnes idées, ou de façon générale, rendent le jeu plus agréable pour tout le monde. »
-> — PDT 13 l.5
+> — PDT 74 l.5
 
-**Barème T3 — Jeu de rôle** (`PDT 13 l.7-10`) :
+**Barème T3 — Jeu de rôle** (`PDT 74 l.7-10`) :
 
 | Type de session | PX attribués |
 |---|---|
@@ -488,7 +488,7 @@ Le **Pouvoir derrière le Trône** (Tome 3) propose en Annexe IV le barème de P
 | Session mixte (RP + action) | 30 à 50 PX |
 | Excellente interprétation individuelle | jusqu'à 70 PX supplémentaires par Personnage |
 
-**Barème T3 — Objectifs narratifs** (sélection représentative, `PDT 13 l.12-59`) :
+**Barème T3 — Objectifs narratifs** (sélection représentative, `PDT 75 l.4-51`) :
 
 | Objectif | PX |
 |---|---|
@@ -501,9 +501,9 @@ Le **Pouvoir derrière le Trône** (Tome 3) propose en Annexe IV le barème de P
 | Bonus documents secrets trouvés | +100 PX + 1 Point de Destin |
 
 > « Les Personnages reçoivent chacun 200 Points d'Expérience et 1 Point de Destin pour avoir déjoué un complot visant la chute de la ville. S'ils ont trouvé tous les documents secrets de Wasmeier, ils obtiennent 100 Points d'Expérience et 1 Point de Destin supplémentaires. »
-> — PDT 13 l.78
+> — PDT 75 l.70
 
-**Sources RAW** : `PDT 13 l.1-73`
+**Sources RAW** : `PDT 74 l.3-9, PDT 75 l.3-65`
 
 **Implémente :** [État calculé](../implemente.generated.md#4eavancementregles-optionnelles-de-scenario-t3-attribution-evenementielle)
 
@@ -536,10 +536,10 @@ Module principal : `src/engine/advancement.ts`
 | `validateCareerChange(hero, newCareer, newLevel, ctx)` | Règles de cible + surcoût Classe différente | `LDB 07 l.137`, `LDB 07 l.152-159` |
 | `changeCareer(hero, newCareer, newLevel, ctx)` | Application du changement (mute le héros) | `LDB 07 l.137`, `LDB 07 l.140` |
 
-**Refs code dans le fichier** (lignes exactes du source) :
-- `LDB 09 l.42` (Spécialisation = Compétence distincte) — commentaire l.70
-- `LDB 07 l.118` (coût de base : 100 PX si complété, 200 sinon) — commentaire l.159, l.184
-- `LDB 07 l.137` (Niveau suivant ou inférieur au sein de la même Carrière) — commentaire l.178, l.180
-- `LDB 07 l.140` (saut de Niveau accordé par le MJ) — commentaire l.171, l.181, l.202
-- `LDB 07 l.144` (1er Niveau d'une autre Carrière ; +100 PX si la Classe diffère) — commentaire l.167, l.182
-- `LDB 07 l.148` (même Niveau d'une autre Carrière de la Classe, accord du MJ) — commentaire l.171, l.183, l.207
+**Refs code dans le fichier** :
+- `LDB 09 l.42` (Spécialisation = Compétence distincte)
+- `LDB 07 l.118` (coût de base : 100 PX si complété, 200 sinon)
+- `LDB 07 l.137` (Niveau suivant ou inférieur au sein de la même Carrière)
+- `LDB 07 l.140` (saut de Niveau accordé par le MJ)
+- `LDB 07 l.144` (1er Niveau d'une autre Carrière ; +100 PX si la Classe diffère)
+- `LDB 07 l.148` (même Niveau d'une autre Carrière de la Classe, accord du MJ)

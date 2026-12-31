@@ -1,6 +1,6 @@
 /**
- * Plusieurs Domaines, Sorts à deux Vents et objets liés à un Vent, au moteur. LDB 46 l.20, l.130, l.150-152, l.177 ;
- * LDB 47 l.309 ; HEPG 35 l.23-35 ; HEPG 37 l.5-11 ; HEPG 41 l.13, l.29 ; VDM 02 l.131 ; VDM 12 l.23-50 ; #7492 ; #7503
+ * Plusieurs Domaines, Sorts à deux Vents et objets liés à un Vent, au moteur. LDB 46 l.20, l.133, l.153-155, l.180 ;
+ * LDB 47 l.307 ; HEPG 35 l.23-35 ; HEPG 37 l.5-11 ; HEPG 41 l.13, l.29 ; VDM 10 l.131 ; VDM 72 l.19-33, VDM 73 l.3-13 ; #7492 ; #7503
  */
 import { describe, it, expect } from 'vitest';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
@@ -72,7 +72,7 @@ describe('un Sort commun se retient sous un Domaine (HEPG 35 l.25-29)', () => {
     expect(domainesOuRetenir(w, sort(SORT_COMMUN.id), cat)).toEqual([A, B]);
   });
 
-  it('la Focalisation testée est celle du Domaine du lancement (LDB 46 l.130 ; LDB 47 l.309)', () => {
+  it('la Focalisation testée est celle du Domaine du lancement (LDB 46 l.133 ; LDB 47 l.307)', () => {
     const w = mageDeDeuxDomaines({ skills: [focalisation(A, 20)] });
     expect(focusSkillFor(w, lanceEn(SORT_COMMUN.id, A), cat)?.spec).toBe(A);
     expect(focusSkillFor(w, lanceEn(SORT_COMMUN.id, B), cat)).toBeUndefined();
@@ -117,7 +117,7 @@ describe('un Sort à deux Vents (HEPG 37 l.5-11)', () => {
     expect([dr(sort(SORT_A.id)), dr(lanceEn(SORT_A_B.id, A)), dr(lanceEn(SORT_A_B.id, B))]).toEqual([1, -1, -1]);
   });
 
-  it('sous l’option VDM, sa réserve ne sert pas un sort d’un seul de ses Vents, ni l’inverse (VDM 02 l.131)', () => {
+  it('sous l’option VDM, sa réserve ne sert pas un sort d’un seul de ses Vents, ni l’inverse (VDM 10 l.131)', () => {
     const w = (spell: string) => mageDeDeuxDomaines({ focus: { spell, dr: 2 } });
     expect([
       focalisationPour(w(SORT_A_B.id), lanceEn(SORT_A_B.id, B), vdm), focalisationPour(w(SORT_A_B.id), sort(SORT_A.id, vdm), vdm),
@@ -145,7 +145,7 @@ describe('l’armure ignorée est celle du Domaine lancé (HEPG 41 l.13)', () =>
   });
 });
 
-describe('un objet lié à un Domaine (VDM 12 l.23-50 ; HEPG 41 l.29)', () => {
+describe('un objet lié à un Domaine (VDM 72 l.19-33, VDM 73 l.3-13 ; HEPG 41 l.29)', () => {
   const dr = (w: Combatant, domaine: string) => castTestDRModsInconditionnels(w, 'focalisation', { spell: lanceEn(SORT_COMMUN.id, domaine), env: {} }, cat);
   it('la robe ne sert que son Domaine ; deux robes de Domaines différents servent chacune le leur ; sans Domaine, aucune', () => {
     const une = mageDeDeuxDomaines({ items: [objetDuVent(ROBE.id, A, cat)] });
@@ -155,7 +155,7 @@ describe('un objet lié à un Domaine (VDM 12 l.23-50 ; HEPG 41 l.29)', () => {
     expect(dr(mageDeDeuxDomaines({ items: [objetDuVent(ROBE.id, undefined, cat)] }), A)).toBe(0);
   });
 
-  it('la robe d’un Domaine non pratiqué coûte 1 DR à l’Incantation et à la Focalisation (VDM 12 l.23)', () => {
+  it('la robe d’un Domaine non pratiqué coûte 1 DR à l’Incantation et à la Focalisation (VDM 72 l.19)', () => {
     const malus = (spec: string, ...domaines: string[]) => (['incantation', 'focalisation'] as const).map((k) =>
       castTestDRModsInconditionnels(mageDeDeuxDomaines({ talents: arcanes(...domaines), items: [objetDuVent(ROBE.id, spec, cat)] }), k, { spell: sort(SORT_A.id), env: {} }, cat));
     expect(malus(B, A)).toEqual([-1, -1]);
@@ -163,7 +163,7 @@ describe('un objet lié à un Domaine (VDM 12 l.23-50 ; HEPG 41 l.29)', () => {
     expect(malus(B, A, NOIR), 'le Domaine noir se canalise au Vent B').toEqual([0, 0]);
   });
 
-  it('le bâton réduit de 1 le NI des sorts de son Domaine et des Sorts communs, jamais sous 0 (VDM 12 l.48)', () => {
+  it('le bâton réduit de 1 le NI des sorts de son Domaine et des Sorts communs, jamais sous 0 (VDM 73 l.11)', () => {
     const ni = (spec: string | undefined, spell: ReturnType<typeof sort>) =>
       castingNumberOf(spell, {}, [], mageDeDeuxDomaines({ items: [objetDuVent(BATON.id, spec, cat)] }), cat);
     expect([ni(A, sort(SORT_A.id)), ni(B, sort(SORT_A.id)), ni(B, lanceEn(SORT_COMMUN.id, A)), ni(undefined, sort(SORT_A.id))]).toEqual([1, 2, 1, 1]);

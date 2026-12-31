@@ -2,7 +2,7 @@
  * LA RENCONTRE D'UN VOYAGE PORTE SA SUITE, ET LE VOYAGE FINIT PAR SA PHASE D'ARRIVÉE (MyEdO/game#4005 ; MyEdO/game#4155) :
  * un trajet à pied sous la règle `voyage-etapes`, joué du départ au lieu d'arrivée, sous les profils et les tables d'Étape de
  * fixture ; puis chaque rangée de rencontre livrée, jouée jusqu'à l'arrivée.
- * EDOC 08 l.182-233 ; EDOC 09 l.19-23 ; LDB 51 l.208-221 ; CRB 076 l.158-213.
+ * EDOC 054 l.3-54 ; EDOC 055 l.11-15 ; LDB 51 l.208-221 ; CRB 076 l.158-213.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -47,7 +47,7 @@ const ops = (on: Ops['on'], ...liste: Ops['ops']): Flow => ({ kind: 'effet', eff
 const sous = (brass: number): Ops['ops'][number] => ({ op: 'money', montant: { brass } });
 const gagner = (brass: number) => ops('heros', sous(brass));
 
-/** Le héros `id`, qui réussit ses Activités à coup sûr : son Succès Impressionnant tire la Rencontre de l'Étape. EDOC 08 l.188 */
+/** Le héros `id`, qui réussit ses Activités à coup sûr : son Succès Impressionnant tire la Rencontre de l'Étape. EDOC 054 l.9 */
 const heros = (id: string, plus: Partial<Combatant> = {}): Combatant => {
   const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: id, seed: 1 });
   const aguerri = [{ id: 'perception', characteristic: 'initiative', advances: 60 }, { id: 'survie-en-exterieur', characteristic: 'intelligence', advances: 60 }] as Combatant['skills'];
@@ -107,12 +107,12 @@ function voyager({ catalogue, puis, groupe = [heros('anna'), heros('bert')], km 
 }
 
 describe('la suite d’une Rencontre lit son voyage (MyEdO/game#4005)', () => {
-  it('la dernière Étape se distingue des autres ; EDOC 08 l.230', () => {
+  it('la dernière Étape se distingue des autres ; EDOC 054 l.51', () => {
     voyager({ catalogue: catalogueALaRencontre({ kind: 'si', condition: { kind: 'derniereEtape' }, alors: gagner(1), sinon: gagner(100) }), etapes: 3, km: 120 });
     expect(gains()).toEqual({ anna: 201, bert: 0 });
   });
 
-  it.each([['approvisionnement', 1], ['rester-aux-aguets', 100]])('l’Activité menée dans l’Étape se lit chez tout le groupe : %s ; EDOC 08 l.228', (activityId, gain) => {
+  it.each([['approvisionnement', 1], ['rester-aux-aguets', 100]])('l’Activité menée dans l’Étape se lit chez tout le groupe : %s ; EDOC 054 l.49', (activityId, gain) => {
     const suite: Flow = { kind: 'si', condition: { kind: 'activiteDEtape', activite: { id: 'approvisionnement' } }, alors: gagner(1), sinon: gagner(100) };
     voyager({ catalogue: catalogueALaRencontre(suite), groupe: [heros('anna', { travelRole: { activityId: 'rester-aux-aguets' } }), heros('bert', { travelRole: { activityId } })] });
     expect(gains()).toEqual({ anna: gain, bert: 0 });
@@ -125,14 +125,14 @@ describe('la suite d’une Rencontre lit son voyage (MyEdO/game#4005)', () => {
     expect([parRenvoi, gains(), choix.filter((c) => c === 'oui|non')]).toEqual([{ anna: 7, bert: 0 }, { anna: 9, bert: 0 }, ['oui|non']]);
   });
 
-  it('la rumeur va à l’oreille de qui la porte ; EDOC 08 l.196', () => {
+  it('la rumeur va à l’oreille de qui la porte ; EDOC 054 l.17', () => {
     voyager({ catalogue: catalogueALaRencontre(ops('heros', { op: 'rumeur' })) });
     expect(get().journal.filter((e) => e.sorte === 'sansObjet')).toMatchObject([entreeDeSansObjet(nomDe(lu('anna')), { motif: 'sansRumeurNeuve' })]);
   });
 });
 
 describe('la Phase d’arrivée (MyEdO/game#4155)', () => {
-  it('ce qui attendait la fin du voyage s’y joue, puis l’arrivée du profil ; sans la règle « Voyage par Étapes », le profil se tait ; EDOC 09 l.23', () => {
+  it('ce qui attendait la fin du voyage s’y joue, puis l’arrivée du profil ; sans la règle « Voyage par Étapes », le profil se tait ; EDOC 055 l.15', () => {
     const enSuspens = ops('groupe', { op: 'effetsDeclenches', effet: 'recommandation', sansEcheance: true, effects: [{ trigger: 'onFinDuVoyage', on: 'soi', flow: ops('target', { op: 'leverLEffetDurable', effet: 'recommandation' }, sous(10)) }] } as never);
     voyager({ catalogue: catalogueALaRencontre(enSuspens, { arrivee: gagner(1) }), etapes: 1 });
     const parEtapes = gains();
@@ -140,13 +140,13 @@ describe('la Phase d’arrivée (MyEdO/game#4155)', () => {
     expect([parEtapes, gains()]).toEqual([{ anna: 11, bert: 10 }, { anna: 0, bert: 0 }]);
   });
 
-  it.each([[true, true, 5], [false, true, 0], [true, false, 0]])('l’effet de fin de voyage de la règle, dans une agglomération (%s), par Étapes (%s), ne touche que l’Exténué ; EDOC 09 l.19', (bourg, etapes, gain) => {
+  it.each([[true, true, 5], [false, true, 0], [true, false, 0]])('l’effet de fin de voyage de la règle, dans une agglomération (%s), par Étapes (%s), ne touche que l’Exténué ; EDOC 055 l.11', (bourg, etapes, gain) => {
     const finDuVoyage: Flow = { kind: 'si', condition: { kind: 'all', of: [{ kind: 'compare', subject: { who: 'target', etat: 'extenue' }, op: '>=', value: 1 }, { kind: 'agglomeration' }] }, alors: ops('target', sous(5)), sinon: RIEN };
     voyager({ catalogue: catalogueALaRencontre(RIEN, { etapes, finDuVoyage }), groupe: [heros('anna', { conditions: [{ id: 'extenue', value: 1 }] as never }), heros('bert')], bourg });
     expect(gains()).toEqual({ anna: gain, bert: 0 });
   });
 
-  it('la maladie prise en route s’y déclare, celle du départ non ; EDOC 09 l.21', () => {
+  it('la maladie prise en route s’y déclare, celle du départ non ; EDOC 055 l.13', () => {
     const verole = () => contractDisease('verole-urticante', { incubation: enJours(300), duration: enJours(5) })!;
     voyager({ catalogue: catalogueALaRencontre(ops('heros', { op: 'contractDisease', disease: { id: 'verole-urticante' } })), groupe: [heros('anna'), heros('bert', { diseases: [verole()] })] });
     expect(get().party.map((h) => h.diseases?.map((d) => d.phase))).toEqual([['active'], ['incubation']]);

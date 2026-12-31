@@ -106,6 +106,6 @@ export function dessinerLePanneau(g: Gestion, v: Panneau, c: Cadre): void {
   const lu: Lu = { v, disposition, tenues: { ...v.zones, ...v.duJet }, ici: v.monde?.lieux.find((l) => l.ici) };
   if (ECRANS.some((dessiner) => dessiner(g, lu, c))) return;
   const z = { 'journal.lignes': [], ...lu.tenues };
-  c.poser(v.etape ? monterLeGabarit('etape', z, g.dessins, { etape: v.etape, disposition, dessus: c.message })
-    : monterLeGabarit('panneaux', z, g.dessins, { dessus: c.coin + c.message }), undefined, { sansCoin: true });
+  if (!v.etape) throw new Error(`Aucun écran ne montre la disposition « ${disposition} »`);
+  v.etape.dessiner(z, c);
 }

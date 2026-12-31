@@ -12,19 +12,22 @@
 import { execFileSync } from 'node:child_process';
 import { build } from 'vite';
 import { copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { basename, dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { optionsDeVite, SORTIE_DE_VITE } from './options-de-vite.mjs';
 import { declarationsDeVille } from './declarationsDeVille.mjs';
 import { complements } from './complements.mjs';
+import { maisonsServies } from './maisons-servies.mjs';
 import { proseSource } from '../source/prose-source-plugin.mjs';
 import { assetsDuListage, chargerAssets } from '../../hotes/godot/asset/charger.mjs';
 import { DOSSIER_DES_MODELES, LISTAGE, listage } from '../../hotes/godot/listage.mjs';
+import { PROJETS_A_L_ANCIEN_KIT } from '../guards/lib/couches.mjs';
 import { DOSSIER_DES_TEXTURES as dossier } from '../../hotes/godot/asset/dossierDeProduction.ts';
 
 /** Le kit commun que toute page de projet lit à côté d'elle. */
-const KIT = join(dirname(fileURLToPath(import.meta.url)), '../../hotes/kit');
+const DEPOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
+const KIT = join(DEPOT, 'hotes/kit');
 
 /** La sortie d'une page : un paquet minifié pour le navigateur. */
 const SORTIE = { ...SORTIE_DE_VITE, target: 'es2022', minify: true };
@@ -32,29 +35,47 @@ const SORTIE = { ...SORTIE_DE_VITE, target: 'es2022', minify: true };
 /** Ce que pèse au plus, sous gzip, le code que l'entrée d'une page attend pour démarrer. #7810 */
 const POIDS_DU_DEMARRAGE = 4_500_000;
 
+/** Les feuilles qu'importe `feuille`, dans leur ordre. */
+const importees = (feuille) => [...readFileSync(feuille, 'utf8').matchAll(/@import url\(([^)]+)\)/g)].map(([, url]) => url);
+
 /** Les feuilles dans l'ordre de la cascade. Seul l'hôte choisit leurs chemins. */
 const page = 'page.css';
 const pions = '../pions/pions.css';
 const enScene = ['piecesDeScene.css', 'grandeScene.css', 'pauseDeScene.css', 'accueilDeScene.css'];
-const cadres = [page, 'ecran.css', pions, 'tour.css'];
-const edition = ['barreDEdition.css', 'voletsDEdition.css', 'inspecteurDEdition.css', '../pions/sceneDEdition.css', '../pions/carteDEdition.css'];
-const gestion = [...cadres, 'lieu.css', 'scene.css', 'paysage.css', 'dossier.css', 'heros.css', 'parcours.css', 'cote.css', 'colonie.css', 'themes/gestion.css', ...enScene, 'compendiumDeScene.css', 'devantLaScene.css', 'routeDeScene.css', 'carteDuMondeDeScene.css', 'comptoirDeScene.css'];
-const campagne = [...gestion, 'citeDeScene.css', 'guide.css', 'niveauDeScene.css', 'fenetresDeScene.css', 'combatDeScene.css', '../pions/pageDeCampagne.css', '../pions/immersion/immersion.css'];
+const plateau = [page, 'ecran.css', pions, 'tour.css'];
+const monde = ['paysage.css', ...enScene, 'compendiumDeScene.css', 'devantLaScene.css', 'routeDeScene.css', 'carteDuMondeDeScene.css', 'comptoirDeScene.css'];
+const partie = [...monde, 'citeDeScene.css', 'guide.css', 'niveauDeScene.css', 'fenetresDeScene.css', 'combatDeScene.css', '../pions/ecranDeLaCarte.css', '../pions/pageDeCampagne.css', '../pions/immersion/immersion.css'];
+/** L'ancien kit (`hotes/ancien`) : ses pièces, puis ce que chaque page restée à lui en ajoute, lus avant les écrans en scène qu'elle porte. */
+const ancien = (...feuilles) => feuilles.map((f) => `../ancien/${f}.css`);
+const pieces = importees(join(KIT, '../ancien/ancien.css')).map((f) => `../ancien/${f}`);
+const cadres = [...pieces, page, ...ancien('page'), 'ecran.css', ...ancien('ecran'), pions, ...ancien('pions'), 'tour.css', ...ancien('tour')];
+const comptoir = [...cadres, ...ancien('lieu', 'scene', 'paysage', 'dossier', 'carnet', 'heros', 'parcours', 'cote', 'colonie', 'themes/gestion')];
 const THEMES = {
-  edition: [...campagne, ...edition],
-  campagne,
-  gestion,
-  atelier: [...cadres, 'heros.css', 'parcours.css', ...edition, 'paysage.css', ...enScene, 'plancheDeScene.css', '../pions/plateaux/plateaux.css', 'devantLaScene.css', 'fenetresDeScene.css', 'combatDeScene.css', 'rencontreDeScene.css', 'personnageDeScene.css', 'themes/atelier.css', '../pions/ficheDePnj.css', 'themes/atelier/impression.css'],
+  campagne: [...plateau, ...partie],
+  compendium: [...plateau, ...monde],
+  atelier: [...plateau, '../pions/sceneDEdition.css', 'paysage.css', ...enScene, 'plancheDeScene.css', '../pions/plateaux/plateaux.css', 'devantLaScene.css', 'fenetresDeScene.css', 'combatDeScene.css', 'rencontreDeScene.css', 'personnageDeScene.css', 'themes/atelier.css', '../pions/ficheDePnj.css', 'themes/atelier/impression.css'],
   'atelier-de-ville': [page, 'ecran.css', ...enScene, '../pions/immersion/immersion.css', '../pions/immersion/atelierEmprises.css'],
-  aventure: [page, pions, 'tour.css', 'themes/aventure/base.css', 'ecran.css', 'themes/aventure/ecran.css', 'themes/aventure/pieces.css',
-    'fiche.css', 'themes/aventure/fiche.css', 'themes/aventure/services.css', 'themes/aventure/lieux.css', ...enScene],
+};
+/** Les thèmes des pages restées à l'ancien kit, que `construireUnePage` refuse à toute autre du dépôt. */
+const THEMES_ANCIENS = {
+  gestion: [...comptoir, ...monde],
+  edition: [...comptoir, ...partie, ...ancien('barreDEdition', 'voletsDEdition', 'inspecteurDEdition'), '../pions/sceneDEdition.css', ...ancien('carteDEdition')],
+  aventure: [...pieces, page, ...ancien('page'), pions, ...ancien('pions'), 'tour.css', ...ancien('tour', 'themes/aventure/base'), 'ecran.css', ...ancien('ecran', 'themes/aventure/ecran', 'themes/aventure/pieces',
+    'fiche', 'themes/aventure/fiche', 'themes/aventure/services', 'themes/aventure/lieux'), ...enScene],
 };
 
+/** Ce qui prend encore un thème de l'ancien kit : l'éditeur, les projets restés à lui, et les recettes de leurs pages. */
+const A_L_ANCIEN_KIT = ['hotes/ancien', 'scripts/recette', ...PROJETS_A_L_ANCIEN_KIT];
+
 /** La page d'un projet, sa façade et son entrée relatives à sa racine.
- * @param {{ racine: string, sortie: string, facade: string, entree: string, titre: string, theme: keyof typeof THEMES }} projet
+ * @param {{ racine: string, sortie: string, facade: string, entree: string, titre: string, theme: keyof typeof THEMES | keyof typeof THEMES_ANCIENS }} projet
  */
 export function construireUnePage({ racine, sortie, facade, entree, titre, theme }) {
-  if (!Object.hasOwn(THEMES, theme)) throw new Error(`Thème de page inconnu : ${theme}`);
+  const aLAncien = Object.hasOwn(THEMES_ANCIENS, theme);
+  if (!aLAncien && !Object.hasOwn(THEMES, theme)) throw new Error(`Thème de page inconnu : ${theme}`);
+  const chemin = relative(DEPOT, racine).replaceAll('\\', '/');
+  if (aLAncien && !chemin.startsWith('..') && !A_L_ANCIEN_KIT.some((d) => `${chemin}/`.startsWith(`${d}/`)))
+    throw new Error(`Le thème « ${theme} » est de l’ancien kit (hotes/ancien), fermé aux pages neuves : ${chemin} prend ${Object.keys(THEMES).join(', ')}`);
   const id = basename(racine);
   if (!/^[a-zA-Z0-9-]+$/.test(id)) throw new Error(`Identifiant de page invalide : ${id}`);
   const pleinEcran = theme === 'aventure';
@@ -69,10 +90,10 @@ ${pleinEcran ? '<meta name="claude:viewport-fit-sides" content="cover">\n' : ''}
 <link rel="stylesheet" href="pions.css">${facade ? '\n<link rel="modulepreload" href="noyau.js">' : ''}
 ${corps}
 <template id="echec-du-demarrage">
-  <main class="echec-du-demarrage" role="alert">
+  <main class="echec-du-demarrage gs-chrome gs-devant" role="alert">
     <h1>Impossible d’ouvrir la partie</h1>
     <p>Le chargement a échoué. Vérifiez votre connexion puis réessayez.</p>
-    <button type="button" class="plaque laiton armee"><div>Réessayer</div></button>
+    <button type="button" class="gs-appel"><span>Réessayer</span></button>
   </main>
 </template>
 <script type="module">
@@ -88,7 +109,7 @@ ${corps}
   }
 </script>
 `;
-  return construire({ racine, sortie, facade, entree }, html, 'pions.css', [...THEMES[theme], 'themes/uni.css'].map((f) => join(KIT, f)), [habillageDuKit]);
+  return construire({ racine, sortie, facade, entree }, html, 'pions.css', [...(aLAncien ? THEMES_ANCIENS : THEMES)[theme], 'themes/uni.css', ...(aLAncien ? ancien('themes/uni') : [])].map((f) => join(KIT, f)), [habillageDuKit]);
 }
 
 /** Les planches de l'hôte et l'accueil du site fournissent leur propre document. */
@@ -301,7 +322,7 @@ async function construire({ racine, sortie, facade, entree }, html, feuilleDePag
   const [{ output }] = await build({
     ...optionsDeVite(racine),
     base: './',
-    plugins: [proseSource(), ...complements(), pointDEntree(resolve(racine, entree)), ...greffons],
+    plugins: [proseSource(), maisonsServies(racine), ...complements(), pointDEntree(resolve(racine, entree)), ...greffons],
     // Un fil de fond ne garde du dépôt que ce que son module emploie. #7374
     worker: { format: 'es', plugins: () => [proseSource()], rolldownOptions: { treeshake: { moduleSideEffects: false } } },
     build: {
@@ -314,8 +335,7 @@ async function construire({ racine, sortie, facade, entree }, html, feuilleDePag
   peserLeDemarrage(output, sortie);
   writeFileSync(join(sortie, feuilleDePage), feuilles.map((f) => readFileSync(f, 'utf8')).join('\n'));
   writeFileSync(join(sortie, 'index.html'), enveloppe(html));
-  const kit = readFileSync(join(KIT, 'kit.css'), 'utf8');
-  for (const feuille of ['kit.css', ...[...kit.matchAll(/@import url\(([^)]+)\)/g)].map(([, url]) => url)]) copyFileSync(join(KIT, feuille), join(sortie, feuille));
+  for (const feuille of ['kit.css', ...importees(join(KIT, 'kit.css'))]) copyFileSync(join(KIT, feuille), join(sortie, feuille));
   cpSync(join(KIT, 'polices'), join(sortie, 'polices'), { recursive: true });
 }
 

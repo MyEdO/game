@@ -3,7 +3,7 @@
  * tire, par son lieu (`lieu`) et, à l'Étape, par la catégorie que tirent ses Activités (`categorie`), et le joueur unique
  * de la rangée tirée aux trois sites qui en tirent : l'Étape (`travelPostes.ts`), le jour à terre (`travelFlow.ts`) et
  * le jour sur la rivière (`riverVoyageFlow.ts`). La rangée se joue par `jouerLaRangee`, sa conséquence portée par le
- * référent des voyageurs pour eux tous. EDOC 08 l.182-233 ; LDB 51 l.208-221 ; CRB 076 l.183 ; Lustria 83 l.108, l.131
+ * référent des voyageurs pour eux tous. EDOC 054 l.3-54 ; LDB 51 l.208-221 ; CRB 076 l.183 ; Lustria 83 l.108, l.131
  */
 import { degreDuCiel } from '../engine/ciel';
 import type { CodexTarget } from '../engine/ruleRefs';
@@ -66,7 +66,7 @@ const tablesAuLieu = (ids: readonly string[], lieu: string, cat: Catalogue): Tab
   tablesNommees(ids, cat).filter((table) => vautAux(table, [lieu], cat));
 
 /** Les tables d'Étape `ids` qui valent au lieu `lieu` sous la catégorie `categorie` que tirent les Activités : une table
- *  sans catégorie se tire à chaque Étape, une table catégorisée à la seule sienne. EDOC 08 l.186 ; Lustria 83 l.108 */
+ *  sans catégorie se tire à chaque Étape, une table catégorisée à la seule sienne. EDOC 054 l.7 ; Lustria 83 l.108 */
 export function tablesDEtape(ids: readonly string[], lieu: string, categorie: CategorieDeRencontre | null, cat: Catalogue): TableDeRencontre[] {
   return tablesAuLieu(ids, lieu, cat).filter((table) => table.categorie === undefined || table.categorie === categorie);
 }
@@ -246,11 +246,11 @@ function deDuJour(jour: { de: DeDeTable; face: number } | undefined, tables: rea
   return etape ? [etape] : [];
 }
 
-/** Le ton d'un événement de rencontre, par la catégorie de sa table ; neutre sans elle. EDOC 08 l.186-233 */
+/** Le ton d'un événement de rencontre, par la catégorie de sa table ; neutre sans elle. EDOC 054 l.7-54 */
 const TON_DE_LA_CATEGORIE: Record<CategorieDeRencontre, RecapTone> = { positives: 'reussite', fortuites: 'neutre', dangereuses: 'echec' };
 
 /** La rangée de rencontre tirée ce jour, dernier événement d'une table de rencontre (`noteEvent`) : la donnée qui cause les
- *  conséquences qu'elle joue. EDOC 08 l.233 */
+ *  conséquences qu'elle joue. EDOC 054 l.54 */
 export function rangeeDeRencontreDuJour(s: Jeu & { catalogue: Catalogue }): CodexTarget | undefined {
   const evenements = s.travelPlan?.evenements ?? [];
   for (let k = evenements.length - 1; k >= 0; k--) {
@@ -302,7 +302,7 @@ const tablesDesCadences = memoParIdentite((cat: Catalogue) => new Map(collection
 /** Les `voyageurs` ne rencontrent plus rien : leur bateau a coulé, ou la journée du groupe s'interrompt déjà, sa suite en attente (`TravelPlan.interrupt`). PUR. */
 const neRencontrePlus = (s: Jeu, voyageurs: VoyageursDuTrajet): boolean => aCoule(s) || (voyageurs === 'groupe' && s.travelPlan?.interrupt !== undefined);
 
-/** Joue la rencontre `rangee` de la table `table`, tirée au jet `jet`, pour les `voyageurs`. EDOC 08 l.182-233 */
+/** Joue la rencontre `rangee` de la table `table`, tirée au jet `jet`, pour les `voyageurs`. EDOC 054 l.3-54 */
 function jouerLaRencontre(get: Get, set: Set, table: TableDeRencontre, id: string, jet: JetDeRencontre, voyageurs: VoyageursDuTrajet): { applique: Applique } | undefined {
   const rangee = table.entries.find((r) => r.id === id);
   if (!rangee) return undefined;
@@ -344,7 +344,7 @@ export const TABLES = {
       const suite = tirageDeLaTable(table, voyageursDuMeta(step.meta), String(step.meta?.tirageDeRencontre), step.meta?.deInverse === true);
       return { insert: suite ? [suite] : [] };
     },
-    /** EDOC 08 l.182-233 ; LDB 51 l.210-221 ; CRB 076 l.158-198 ; Lustria 83 l.110-147 ; LSS 35 l.35 */
+    /** EDOC 054 l.3-54 ; LDB 51 l.210-221 ; CRB 076 l.158-198 ; Lustria 83 l.110-147 ; LSS 35 l.35 */
     [RENCONTRE]: (get, set, step) => {
       const tiree = step.table?.result;
       const table = step.table && entreeDe('effectTables', step.table.tableId, get().catalogue);

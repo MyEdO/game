@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 /** La fenêtre d'une infraction en cartes, au kit 2D : l'acte, le dieu et le prix lus avant le clic. LDB 40 l.25-31 ; MyEdO/game#7680 */
 import { expect, it } from 'vitest';
-import { monterLeGabarit } from '../kit/gabarits';
+import { tourDeScene } from '../kit/combatDeScene';
 import type { DessinsDeLHote } from '../kit/elements';
-import { tourDeCombat } from '../kit/tour';
+import { fenetreDeScene } from '../kit/fenetreDeScene';
 import { zonesDeLEcran } from '../../src/hote/ecran/ensemble';
 import { fenetreDuCombat } from '../../src/hote/fenetreDeCombat';
 import { fenetreADessiner } from '../../src/hote/gestes';
@@ -26,10 +26,10 @@ it('chaque carte dit sous son nom ce qu’elle engage', () => {
   const etat = banc.getState();
   const p = projeter(etat, 0, 0, { autres: 9, offres: 99, cibles: 9, gestes: 9, entites: 9 });
   const fenetre = fenetreADessiner(etat)!;
-  document.body.innerHTML = monterLeGabarit('fenetreDeCombat', { ...zonesDeLEcran(etat, p, fenetre, null, null, []), 'journal.lignes': [], ...fenetreDuCombat(etat, p, fenetre, zonesDeLEcran(etat, p, fenetre, null, null, [])) }, DESSINS);
-  const cartes = [...document.querySelectorAll('[data-place="fenetre/reglages"] [data-jeu], [data-jeu*="persister"]')].map((c) => c.textContent);
+  document.body.innerHTML = fenetreDeScene({ zones: fenetreDuCombat(etat, p, fenetre, zonesDeLEcran(etat, p, fenetre, null, null, [])), rencontre: null, refus: null, sansAttendre: true }, DESSINS);
+  const cartes = [...document.querySelectorAll('[data-jeu]')].map((c) => c.textContent);
   expect(cartes.some((c) => c?.includes(PRIX_DU_NAIN)), document.body.textContent ?? '').toBe(true);
-  expect(document.querySelector<HTMLElement>('[data-jeu*="persister"]')?.dataset.bulle, 'le détail entier au survol').toBe(PRIX_DU_NAIN);
+  expect(document.querySelector<HTMLElement>('[data-jeu*="persister"]')?.outerHTML, 'le prix, avant le clic').toContain(PRIX_DU_NAIN);
 });
 
 it('la zone en pose, la barre offre de renoncer au sort jeté, la fin du tour fermée (LDB 47 l.15, l.28)', () => {
@@ -37,12 +37,12 @@ it('la zone en pose, la barre offre de renoncer au sort jeté, la fin du tour fe
   mettreUneZoneEnPose(banc);
   const etat = banc.getState();
   const p = projeter(etat, 0, 0, { autres: 9, offres: 99, cibles: 9, gestes: 9, entites: 9 });
-  document.body.innerHTML = tourDeCombat(zonesDeLEcran(etat, p, fenetreADessiner(etat), null, null, []), DESSINS);
-  const renoncer = document.querySelector<HTMLElement>('#tour-outils [data-jeu*="jetAnnuler"]')!;
-  expect([renoncer.outerHTML.includes('Renoncer au sort (il est perdu)'), renoncer.hasAttribute('disabled')]).toEqual([true, false]);
+  document.body.innerHTML = tourDeScene(zonesDeLEcran(etat, p, fenetreADessiner(etat), null, null, []), DESSINS);
+  const renoncer = document.querySelector<HTMLElement>('[data-jeu*="jetAnnuler"]')!;
+  expect([renoncer.outerHTML.includes('Renoncer au sort (il est perdu)'), renoncer.getAttribute('aria-disabled') === 'true']).toEqual([true, false]);
 });
 
-it('sur une scène à cases, chaque case où la zone se pose se clique, un combattant compris ; le clic la pose (LDB 47 l.15 ; LDB 46 l.121)', () => {
+it('sur une scène à cases, chaque case où la zone se pose se clique, un combattant compris ; le clic la pose (LDB 47 l.15 ; LDB 46 l.124)', () => {
   const banc = ouvrirLeBanc({ desFixes: true });
   mettreUneZoneEnPose(banc);
   const jeu = banc.getState;
@@ -59,7 +59,7 @@ it('sur une scène à cases, chaque case où la zone se pose se clique, un comba
   expect(valides.length).toBeGreaterThan(0);
   expect(jouables().map((c) => c.dataset.cle)).toEqual(valides);
   for (const { id } of combattants) expect(plateau.querySelector<HTMLElement>(`.pion[data-id="${id}"]`)!.dataset.jeu, id).toContain('cliquerLaCase');
-  expect(main.querySelector('.avis-de-la-scene.consigne')?.textContent, 'la carte dit ce qu’elle attend').toContain(t('consigne.poseDeLaZone'));
+  expect(main.querySelector('.gs-dit')?.textContent, 'la carte dit ce qu’elle attend').toContain(t('consigne.poseDeLaZone'));
   const nain = plateau.querySelector<HTMLElement>(`.pion[data-id="${combattants.find((c) => c.groups?.includes('nain'))!.id}"]`)!;
   const surLeNain = zoneSousLeCurseur(jeu, JSON.parse(nain.dataset.jeu!).args[0])!;
   montrerLaZone(plateau, jeu(), nain);

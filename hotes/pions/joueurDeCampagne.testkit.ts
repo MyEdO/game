@@ -66,7 +66,7 @@ export function partieJoueurA({ demarrer, partie }: PageDUnJeu, lieu: string, st
   demarrer(page, stockage, () => 1);
   clic('[data-id=observer]');
   clic('[data-panneau=lieux]');
-  Array.from(page.querySelectorAll<HTMLElement>('[data-resultats] .ligne-de-liste')).find((e) => e.textContent?.includes(lieu))!.querySelector('button')!.click();
+  Array.from(page.querySelectorAll<HTMLElement>('[data-resultats] .gs-ligne')).find((e) => e.textContent?.includes(lieu))!.click();
   clic('[data-jouer-ici]');
   return { page, $, clic };
 }
@@ -149,7 +149,7 @@ export function verifierLaPartieJoueur(jeu: PageDUnJeu, projet: string, lieu: st
       expect($(AU_LIEU)?.textContent).toBe(lieu);
       quitterParLeMenu(clic);
       expect($('.monde')?.hidden).toBe(false);
-      expect($('.cartouche .etiquette')?.textContent).toBe('Tour 1');
+      expect($('.monde .gs-lieu p > b')?.textContent).toBe('Tour 1');
       const avant = stockage.getItem(cle);
       clic('[data-jouer-ici]');
       clic('[data-nouvelle]');
@@ -275,7 +275,7 @@ export function pageDeLaFaction({ demarrer, jeu, partie }: PageDUnJeu & { jeu: J
     /** Engage le premier chef prêt de la faction choisie. */
     prendreUnChef() { cliquer($('.joueur-de-campagne [data-id^="recruter/chef-pret/"]:enabled')); },
     /** Engage des recrues jusqu'à `n` membres de plus, ou `tout` ce que la bourse paie, les moins chères d'abord ou du seul métier `metier`,
-     *  celle qui part avec son avance remplacée, sa fuite dite. AA 09 l.465 */
+     *  celle qui part avec son avance remplacée, sa fuite dite. AA 74 l.201 */
     engager(n: number | 'tout', metier = '') {
       const membres = () => Number(/(\d+) sur \d+$/.exec($('.joueur-de-campagne .gs-fondation .gs-devise')!.textContent!)![1]);
       for (const but = n === 'tout' ? Infinity : membres() + n; membres() < but;) {

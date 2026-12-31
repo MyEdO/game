@@ -4,7 +4,7 @@ import { verdictDuTirage } from './journal';
 
 const JET = { d100: 7, effectif: 7, ligne: 'de 7 à 15' };
 
-describe('verdictDuTirage : ce que dit un tirage sur table (NADJ 16 l.17)', () => {
+describe('verdictDuTirage : ce que dit un tirage sur table (NADJ 55 l.7)', () => {
   it.each([
     [{ wins: true }, t('seqPot.issueRafle')],
     [{ out: true }, t('seqPot.issueSort')],

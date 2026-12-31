@@ -967,8 +967,8 @@
     "type": "primitives.manifest",
     "label": "jugerLesComptes/refusDesComptes/verdictDesDetecteurs/baissesDuDetecteur/refusDesFauxPositifs/sitesDeDetteDOps/STRUCTURES_REDECLARATIONS/DETTE_OPS/FEUILLES_D_ID/SOUS_LA_PORTE/PORTEURS_SOUS_LA_PORTE",
     "fichier": "scripts/guards/lib/corpusDesComptes.mts",
-    "concept": "porte des comptes : volet STRUCTURES_REDECLARATIONS mesuré sur l’AST des defs, volet de un par site mesuré au schéma seul (DETTE_OPS : `OPS_NON_TYPEES` et refs à plat de `OP_DEFS`), volet STRUCTURES_LOCALES, volet SOURCE_FORMAT et plancher FEUILLES_D_ID (un chemin de schéma de document `idDe` à la base qui ne l’est plus à la tête, valeurs closes comprises, ou dont une alternative admet une valeur libre, refusé sans ligne de message qui l’admette), images de commits ou de l’index mesurées sous les détecteurs des deux bornes ; hausse et naissance refusées, un site né apparié à un disparu par le volet (`renommages`) n’est pas une naissance ; baisses dues au détecteur couvertes exactement par des trailers FAUX-POSITIF nommant collection, site canonique, ordinal et preuve",
-    "perimetre": "évolution des redéclarations dans les defs, des structures locales, des feuilles idDe, des ops et du format du Source entre deux images Git",
+    "concept": "porte des comptes : volet STRUCTURES_REDECLARATIONS mesuré sur l’AST des defs, volet de un par site mesuré au schéma seul (DETTE_OPS : `OPS_NON_TYPEES` et refs à plat de `OP_DEFS`), volet SOURCE_FORMAT et plancher FEUILLES_D_ID (un chemin de schéma de document `idDe` à la base qui ne l’est plus à la tête, valeurs closes comprises, ou dont une alternative admet une valeur libre, refusé sans ligne de message qui l’admette), images de commits ou de l’index mesurées sous les détecteurs des deux bornes ; hausse et naissance refusées ; baisses dues au détecteur couvertes exactement par des trailers FAUX-POSITIF nommant collection, site canonique, ordinal et preuve",
+    "perimetre": "évolution des redéclarations dans les defs, des feuilles idDe, des ops et du format du Source entre deux images Git",
     "verrou": "scripts/hooks/stocks-nominatifs.test.mjs"
   },
   {
@@ -981,13 +981,22 @@
     "verrou": "src/data/structures-contrat.test.ts"
   },
   {
-    "id": "structuresLocales",
+    "id": "cheminsDeSchema",
     "type": "primitives.manifest",
-    "label": "noeudsDeStructure/sitesDeStructure/cheminsDeDocument/cheminsDeSchema/pointsConjoints/nomDeBranche/empreinteDeSite/regenerations/MOTIF_STRUCTURES_LOCALES",
-    "fichier": "scripts/guards/lib/structuresLocales.mts",
-    "concept": "La mesure de dette de structure classe les nœuds objets, records ou non validants en D5, G, C, G1 et L. Le nom du schéma de document (`‹racine›#‹type›`, `nomDuDocument`) et le plus court chemin forment la clé, indépendamment du nombre de documents. Les branches sont nommées (`|<lazy>` en particulier) et la clé est injective. Une intersection ou un pipe et les enfants de même clé de leurs côtés forment des points conjoints (`pointsConjoints`). Chaque point se classe par ses objets et ses nœuds non validants ou, en leur absence, par ses records. G et C sont hors stock. La porte de `STRUCTURES_LOCALES` apparie les renommages par empreinte (`renommagesDeStructure` et `empreinteDeChamps` dans `occurrencesStock.mjs`).",
-    "perimetre": "toute mesure de dette qui doit rester stable à l’ajout d’une donnée conforme (#2995) : elle ne lit que les defs",
-    "verrou": "src/data/structures-locales.test.ts"
+    "label": "cheminsDeSchema/schemasNommes/pointsConjoints/nomDeBranche/cheminsDeDocument/cheminDEnveloppe",
+    "fichier": "scripts/guards/lib/cheminsDeSchema.mts",
+    "concept": "chemins d’un schéma : chaque nœud à son plus court chemin, les branches d’union nommées (`|<lazy>` en particulier) ; nom d’un schéma de document (`‹racine›#‹type›`), indépendant du nombre de documents ; points conjoints d’une intersection ou d’un pipe et de leurs enfants de même clé ; état d’un chemin de document (`idDe`, `ferme`, `libre`), que tient le plancher FEUILLES_D_ID",
+    "perimetre": "toute mesure qui doit rester stable à l’ajout d’une donnée conforme (#2995) : elle ne lit que les defs",
+    "verrou": "src/data/chemins-de-schema.test.ts"
+  },
+  {
+    "id": "formesDeNotion",
+    "type": "primitives.manifest",
+    "label": "ecartsDeForme",
+    "fichier": "scripts/guards/lib/formesDeNotion.mts",
+    "concept": "forme unique d’une notion (#1463) : deux structures de même forme, ou sous un même nom de champ, partagent les feuilles de la grammaire ; un nœud qui ne valide rien est un écart ; sans stock",
+    "perimetre": "tout nœud objet d’un schéma de document, hors racine, entrée, enveloppe et charge d’une op",
+    "verrou": "src/data/formes-de-notion.test.ts"
   },
   {
     "id": "stockDeSites",
@@ -1471,7 +1480,7 @@
     "type": "primitives.manifest",
     "label": "ganteletRetient/lacherLaTenue",
     "fichier": "src/engine/items/lacher.ts",
-    "concept": "lâcher forcé d'un objet tenu face au gantelet verrouillé (AA 08 l.236) : mains couvertes (`ganteletsAuxMains` : tenu et porté exclusifs, au plus un gantelet par main ; tenu : sa main ; portés : main d'arme puis secondaire), retenue posée en effet actif à `testModHand` pour le Round entamé et le suivant au moins, prolongée par `lierLaRetenue` tant que dure sa cause (`tantQue` : séquelle du Critique jusqu'à l'Aide Médicale, main gatée de Main ensanglantée) ; au second évènement, l'objet tombe et la retenue part, valeur lue en donnée (`regles.json` `retenue-du-gantelet-verrouille`), second évènement pendant la retenue : l'objet tombe ; la retenue rend le fait `effet` de son op `testMod` ; le lâcher passe par `lacherLaTenue` (l'objet tombé au crochet `onLacher`, sinon mains nues), qui rend le fait d'objet `lachee`",
+    "concept": "lâcher forcé d'un objet tenu face au gantelet verrouillé (AA 55 l.15) : mains couvertes (`ganteletsAuxMains` : tenu et porté exclusifs, au plus un gantelet par main ; tenu : sa main ; portés : main d'arme puis secondaire), retenue posée en effet actif à `testModHand` pour le Round entamé et le suivant au moins, prolongée par `lierLaRetenue` tant que dure sa cause (`tantQue` : séquelle du Critique jusqu'à l'Aide Médicale, main gatée de Main ensanglantée) ; au second évènement, l'objet tombe et la retenue part, valeur lue en donnée (`regles.json` `retenue-du-gantelet-verrouille`), second évènement pendant la retenue : l'objet tombe ; la retenue rend le fait `effet` de son op `testMod` ; le lâcher passe par `lacherLaTenue` (l'objet tombé au crochet `onLacher`, sinon mains nues), qui rend le fait d'objet `lachee`",
     "perimetre": "tout site qui fait lâcher l'objet tenu : op `disarm` (Critiques, Main ensanglantée par `glisseDeLaMain`, dont l'Action se poursuit si rien n'a glissé), Piège-lame (`applyBladeTrap`), bouclier du binôme en fuite forcée (`lacherLeBouclierDuBinome`)",
     "verrou": "src/noyau/locked-gauntlet.hors-store.test.ts"
   },
@@ -1498,7 +1507,7 @@
     "type": "primitives.manifest",
     "label": "sousPeur/indiceDePeur/pasDePeur/sansPeurFace",
     "fichier": "src/engine/psychology.ts",
-    "concept": "état de Peur (LDB 21 l.25 ; LDB 10 l.1051) : `sousPeur` seul lecteur du drapeau `surmontee`, `indiceDePeur` seul lecteur de l’Indice, `pasDePeur` seule arithmétique du Test étendu et de Sans Peur, `sansPeurFace` seule décision de la rangée allégée",
+    "concept": "état de Peur (LDB 21 l.25 ; LDB 10 l.1047) : `sousPeur` seul lecteur du drapeau `surmontee`, `indiceDePeur` seul lecteur de l’Indice, `pasDePeur` seule arithmétique du Test étendu et de Sans Peur, `sansPeurFace` seule décision de la rangée allégée",
     "perimetre": "lecteurs de la Peur (DR, approche, icône, vue d’acteur, re-test, IA), Test étendu des héros et de l’IA, portes de Psychologie en combat et à la rencontre",
     "verrou": "src/engine/psych-vise.test.ts, src/engine/sans-peur.test.ts, src/engine/psych-branch-ops.test.ts"
   },
@@ -1552,7 +1561,7 @@
     "type": "primitives.manifest",
     "label": "personnesCandidates/sontAmis/personneDuDecideurAuto/visePersonneChoisie/fluxDEnvers",
     "fichier": "src/noyau/personneChoisie.ts",
-    "concept": "la personne choisie d’un Trait psy accordé `envers: 'personneChoisie'` (VDM 10 l.326) : les personnes désignables (combattants en action, ou groupe et personnages de la scène hors combat), l’amitié (même camp), la désignation d’un décideur non surfacé (allié le plus proche de la cible), et le Flow qui pose le Trait derrière son Test de résistance ; l’étape `personneChoisie` de l’hôte de combat (`runCombatFlow`, `combat/triggeredTest.ts`) les compose — lectures révisables #3045",
+    "concept": "la personne choisie d’un Trait psy accordé `envers: 'personneChoisie'` (VDM 63 l.78) : les personnes désignables (combattants en action, ou groupe et personnages de la scène hors combat), l’amitié (même camp), la désignation d’un décideur non surfacé (allié le plus proche de la cible), et le Flow qui pose le Trait derrière son Test de résistance ; l’étape `personneChoisie` de l’hôte de combat (`runCombatFlow`, `combat/triggeredTest.ts`) les compose — lectures révisables #3045",
     "perimetre": "Sorts dont un `grantPsychTrait` vise une personne que le lanceur désigne (Colérique), en combat comme hors combat",
     "verrou": "src/noyau/colerique.hors-store.test.ts"
   },
@@ -1570,7 +1579,7 @@
     "type": "primitives.manifest",
     "label": "CiblesAcquises/ciblesDAnimositeAcquise/ciblesDePhobieDuNoir/ciblesDeTrauma/TRAITS_DE_TRAUMA/traitAcquis/traitsPsyPossedes/TypeAcquis",
     "fichier": "src/engine/psychology.ts",
-    "concept": "les Cibles d’un Trait psy acquis en cours de partie (ADE II 09 l.9, l.15, règle `psycho-acquisition-optionnelle`) : les candidats et la Cible par défaut (`CiblesAcquises`) de l’Animosité qu’offre le tueur (`ciblesDAnimositeAcquise`, Races de l’appartenance du porteur et vue perçue du tueur) de la Phobie du noir qu’offrent les Terreurs subies (`ciblesDePhobieDuNoir`, `Combatant.terreursSubies`) et du Trait d’un Trauma (`ciblesDeTrauma`, les Groupes d’appartenance, sans défaut ; `TRAITS_DE_TRAUMA`, ADE II 09 l.21, LDB 21 l.93), et le Trait acquis envers la Cible retenue avec les Traits possédés qu’il remplace (`traitAcquis`, `traitsPsyPossedes` : fiche et suspensions d’un effet) — lectures révisables #3045",
+    "concept": "les Cibles d’un Trait psy acquis en cours de partie (ADE II 31 l.5, ADE II 32 l.5, règle `psycho-acquisition-optionnelle`) : les candidats et la Cible par défaut (`CiblesAcquises`) de l’Animosité qu’offre le tueur (`ciblesDAnimositeAcquise`, Races de l’appartenance du porteur et vue perçue du tueur) de la Phobie du noir qu’offrent les Terreurs subies (`ciblesDePhobieDuNoir`, `Combatant.terreursSubies`) et du Trait d’un Trauma (`ciblesDeTrauma`, les Groupes d’appartenance, sans défaut ; `TRAITS_DE_TRAUMA`, ADE II 33 l.7, LDB 21 l.93), et le Trait acquis envers la Cible retenue avec les Traits possédés qu’il remplace (`traitAcquis`, `traitsPsyPossedes` : fiche et suspensions d’un effet) — lectures révisables #3045",
     "perimetre": "Animosité sur un Destin dépensé, Phobie du noir sur une Terreur ratée, Trauma sur une Ambition anéantie",
     "verrou": "src/engine/animosite-acquise.test.ts, src/engine/phobie-du-noir.test.ts, src/engine/psychology.test.ts"
   },

@@ -8,7 +8,7 @@ import type { RNG } from './dice';
 import { desEnSuite, desDe } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 
-/** L'entrée du coup au jet porte la Localisation relancée : LDB 18 l.53, l.55 ; AA 07 l.32. */
+/** L'entrée du coup au jet porte la Localisation relancée : LDB 18 l.53, l.55 ; AA 45 l.11. */
 
 const epee = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
 const combattant = (id: string): Combatant => (blessuresSurLeProfil({

@@ -3,7 +3,7 @@ import type { CalqueAffiche } from '../../src/hote/editeur/zones';
 import { ancrerLeCadre, CADRES, echelleDeLaScene } from '../kit/ecran';
 import type { DessinsDeLHote } from '../kit/elements';
 import { reconnaitreLesGestes, zoomDuChamp } from '../kit/gestes';
-import { rondsDuZoom } from '../kit/kit';
+import { reposerLesRondsDuZoom, rondsDuZoom } from '../kit/kit';
 
 /** Le cadre du plan en pixels d'écran, après l'ancrage du lieu. */
 export function planDeLEditeur() {
@@ -86,7 +86,7 @@ export function brancherLePointeur(champ: HTMLElement, pointDe: (ev: MouseEvent)
 export function monterLeZoom(surface: HTMLElement, champ: HTMLElement, dessins: DessinsDeLHote, bornes: { loin: number; pres: number }, poser: (k: number) => void, tient?: () => boolean, libre?: typeof planDeLEditeur) {
   const ronds = { zoomAvant: dessins.icone('interface/zoom-avant'), zoomArriere: dessins.icone('interface/zoom-arriere') };
   surface.insertAdjacentHTML('beforeend', rondsDuZoom(ronds));
-  const zoom = zoomDuChamp(champ, { bornes, poser, ronds });
+  const zoom = zoomDuChamp(champ, { bornes, poser, borner: (_, reste) => reposerLesRondsDuZoom(surface.querySelector('.ronds-du-zoom')!, rondsDuZoom(ronds, reste)) });
   const emplacement = () => {
     if (libre) return libre();
     const { x, y, width, height } = surface.getBoundingClientRect();

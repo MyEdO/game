@@ -94,12 +94,13 @@ describe('le sol d’un combat en ville', () => {
   });
 
   it('la Course armée se dessine autour de la Marche', async () => {
+    cliquer(ecran.querySelector('.main [data-id="autres-gestes"]')!);
     cliquer([...ecran.querySelectorAll('.main button')].find((b) => b.textContent!.includes('Course'))!);
     await vi.waitFor(() => expect([...ecran.querySelectorAll('.portees .aires path')].map((d) => d.classList.item(0))).toEqual(['zone-course', 'zone-marche']), { timeout: 60_000, interval: 20 });
   }, 90_000);
 
   it('le voile couvre ce que le groupe ne voit pas, et l’adversaire caché n’a pas de pion', () => {
-    expect(un('.sol-libre .voile')!.getAttribute('fill-opacity')).toBe('0.55');
+    expect(un('.sol-libre .voile')!.getAttribute('fill-opacity')).toBe('0.18');
     expect(un('#sol-vu .vu')!.getAttribute('d')).toMatch(/^M/);
     const [dehors, dedans, aSaFenetre] = ouverte.partie.etat().battle!.combatants.filter((c) => c.camp !== 'groupe');
     expect([dehors, dedans, aSaFenetre].map((c) => un(`.pion[data-id="${c.id}"]`) !== null)).toEqual([true, false, true]);

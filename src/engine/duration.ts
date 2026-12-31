@@ -8,7 +8,7 @@
  *  - `clock`      : échéance d'HORLOGE en minutes `gameTime` absolues — purgée par l'horloge
  *                   (`purgeClockEffects`). RAW LDB 47 : « (Bonus de FM) heures », « lever du soleil ».
  *  - `permanent`  : ne s'éteint pas seul (retiré explicitement : repos, soin, dissipation).
- *  - `adventure`  : « pour votre prochaine aventure » (LDB 23 l.209/218/234 : Entraînement au Combat,
+ *  - `adventure`  : « pour votre prochaine aventure » (LDB 23 l.207/216/232 : Entraînement au Combat,
  *                   Observer une cible, Réputation) — posée à la clôture d'un interlude (`fenetreValider('interlude')`),
  *                   purgée à l'OUVERTURE de l'interlude SUIVANT (`purgeAdventureEffects`, appelée par
  *                   `ouvrirLInterlude`) : la borne « fin d'aventure » n'a pas d'échéance CHIFFRABLE
@@ -70,7 +70,7 @@ export function tickRound(d: Duration): Duration {
  *  pendant son Turn, une sinon. CRB 021 l.63 */
 export const jusquALaFinDuProchainTourDe = (par: string, pendantSonTour: boolean): Duration => ({ scale: 'tours', par, left: pendantSonTour ? 2 : 1 });
 
-/** La durée qui court jusqu'à la fin du Turn de `par`. CRB 038 l.179-185 ; ADE II 04 l.466 */
+/** La durée qui court jusqu'à la fin du Turn de `par`. CRB 038 l.179-185 ; ADE II 21 l.464 */
 export const jusquALaFinDuTourDe = (par: string): Duration => ({ scale: 'tours', par, left: 1 });
 
 /** La durée qui court jusqu'au début du prochain Turn de `par`. CRB 071 l.219 */

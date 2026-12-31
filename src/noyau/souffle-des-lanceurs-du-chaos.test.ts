@@ -1,6 +1,6 @@
 /**
  * Le Type du Sort Souffle d'un lanceur de Magie du Chaos : celui de son dieu, à défaut de dieu celui du Domaine de la famille
- * du Chaos ; un Domaine des Arcanes garde le sien. Le Sort est une fixture à la forme de sa donnée. LDB 47 l.509 ; CRB 070 l.445-453 ; #7056
+ * du Chaos ; un Domaine des Arcanes garde le sien. Le Sort est une fixture à la forme de sa donnée. LDB 47 l.505 ; CRB 070 l.445-453 ; #7056
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, SANS_DEROUTE } from './banc.testkit';
@@ -38,7 +38,7 @@ function souffler(coeur: Coeur, talent: Omit<TalentInstance, 'times'>, sort = AV
 }
 const chaos = (spec?: string) => ({ talentId: 'magie-du-chaos', ...(spec ? { spec } : {}) });
 
-describe('un lanceur de Magie du Chaos (LDB 47 l.509 ; CRB 070 l.445-453)', () => {
+describe('un lanceur de Magie du Chaos (LDB 47 l.505 ; CRB 070 l.445-453)', () => {
   it.each([
     ['4e', 'tzeentch', 'feu', 4], ['4e', 'nurgle', 'poison', 4], ['4e', 'slaanesh', 'poison', 4], ['4e', undefined, 'poison', 4],
     ['5e', 'tzeentch', 'feu', 9], ['5e', 'nurgle', 'poison', 6], ['5e', undefined, 'poison', 6],

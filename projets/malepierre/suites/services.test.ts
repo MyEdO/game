@@ -1,6 +1,6 @@
 /** Les services des quartiers de Mordheim (MyEdO/game#5215), pris par le groupe au quartier que sa bande tient et refusés
- *  au même quartier libre : l'hospice et ses soins payants (LDB 75 l.19), la forge et ses réparations (LDB 63 l.64), les
- *  étals et ce qu'ils vendent, l'érudit et l'Activité d'interlude qu'il offre (ADE II 04 l.43-52), les recrues à gages (LDB 75 l.5). */
+ *  au même quartier libre : l'hospice et ses soins payants (LDB 75 l.19), la forge et ses réparations (LDB 63 l.62), les
+ *  étals et ce qu'ils vendent, l'érudit et l'Activité d'interlude qu'il offre (ADE II 21 l.43-52), les recrues à gages (LDB 75 l.5). */
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import {
   candidatsOfferts, carriereSousLEdition, catalogueDu, entreeDe, exporterLaSauvegarde, fenetreDuJeu, flowFromEffects, gestesDExploration, humanizeRefus, interludeEnVue, lieuEnVue, lireSave, paquetDuJeu, placeDuHeros, toBrass, totalDesBourses, type SaveGame,
@@ -186,7 +186,7 @@ describe('les services des quartiers de Mordheim (MyEdO/game#5215)', () => {
 
   it.each([['receleurs', 'receleur'], ['quais', 'comptoir']])('« %s », « %s » : la bande y vend son butin, le quartier tenu ; fermé sinon', (lieu, id) => {
     const ferme = auLieu(lieu, false);
-    expect(refusDesOffres(ferme, id)).toEqual([REFUS]);
+    expect(new Set(refusDesOffres(ferme, id))).toEqual(new Set([REFUS]));
     ferme.partie.fermer();
     const o = auLieu(lieu, true, [{ op: 'giveTrapping', objet: { id: 'joyau' } }] as GameOp[]);
     const joyau = () => o.partie.etat().party.flatMap((h) => h.items!).filter((i) => i.trappingId === 'joyau');
@@ -205,6 +205,8 @@ describe('les services des quartiers de Mordheim (MyEdO/game#5215)', () => {
     ['amphitheatre', 'recruteur', false, Array(3).fill('gladiateur'), ['gladiateur-a-louer']], ['porte-sud', 'recruteur', false, ['soldat', 'soldat', 'spadassin', 'spadassin'], []],
     ['palais', 'intendant', false, [], ['chevalier-solitaire']], ['quartier-nain', 'armurerie', false, [], ['tueur-de-trolls-a-louer']], ['baraquements', 'forge', false, [], ['ogre-a-louer']],
     ['bibliotheque', 'erudit', false, [], ['mage-a-louer']], ['marchands', 'magasin', false, [], ['eclaireur-elfe']],
+    ['porte-riviere', 'recruteur', false, [], ['vieux-prospecteur']], ['jardins', 'recruteur', false, [], ['garde-noir-a-louer']], ['quartier-riche', 'recruteur', false, [], ['barde-a-louer']],
+    ['porte-est', 'recruteur', false, [], ['tireur-d-elite-tileen']], ['receleurs', 'receleur', false, [], ['voleur-a-louer']], ['artisans', 'ateliers', false, [], ['pyromane-a-louer']],
   ] as const;
   const refusDeRecruter = (o: PartieDeLHote, service: string) => {
     const refus = vue(o).services.find((x) => x.id === service)!.gestes.find((g) => g.geste.args[1] === 'recruter')!.refus;
@@ -245,7 +247,7 @@ describe('les services des quartiers de Mordheim (MyEdO/game#5215)', () => {
       relever(noeud.effet);
     }));
     relever(paquetDuJeu(malepierre));
-    expect(profils, 'une offre par lieu qui recrute, une chez elle par bande, une par personnage célèbre').toHaveLength(RECRUTEURS.length + IDS_DES_BANDES.length + 5);
+    expect(profils, 'une offre par lieu qui recrute, une chez elle par bande, une par personnage célèbre, Ulli et Marquand ensemble').toHaveLength(RECRUTEURS.length + IDS_DES_BANDES.length + 8);
     expect(IDS_DES_BANDES.filter((id) => !profils.includes(`recrues-${id}`))).toEqual([]);
     expect(profils.filter((id) => !(id in PROFILS))).toEqual([]);
   });

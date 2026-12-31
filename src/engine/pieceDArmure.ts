@@ -1,4 +1,4 @@
-/** LDB 63 l.19-21 ; ADE II 04 l.343-371 ; DPG 33 l.19, 34 l.119 */
+/** LDB 63 l.19-21 ; ADE II 21 l.341-369 ; DPG 33 l.19, 34 l.119 */
 import type { Combatant, HitLocation, ItemInstance, Main, WeaponLoadout } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -19,7 +19,7 @@ type Porteur = { items?: readonly ItemInstance[]; weapons?: readonly { uid?: str
 type Piece = QualityCarrier & Pick<ItemInstance, 'pa' | 'usure'>;
 
 /** Les PA de la pièce neuve : ceux de sa fiche et la variation de ses Qualités (`paDelta`). SEULE somme des PA d'une
- *  pièce. LDB 63 l.19 ; ADE II 04 l.343 */
+ *  pièce. LDB 63 l.19 ; ADE II 21 l.341 */
 export function paDeLaPiece(it: QualityCarrier & Pick<ItemInstance, 'pa'>, cat: Catalogue = catalogueDuProcessus()): number {
   return it.pa ? resolveQualities(it, cat).reduce((n, { caps }) => n + (caps?.paDelta ?? 0), it.pa) : 0;
 }
@@ -65,7 +65,7 @@ export function armureUtilisableA(i: Piece & Pick<ItemInstance, 'destroyed'>, lo
   return !i.destroyed && paDeLaPiece(i, cat) - (i.usure?.[loc] ?? 0) >= 0;
 }
 
-/** La pièce d'armure `i` est-elle utilisable à l'un de ses Emplacements ? LDB 63 l.21, l.64 */
+/** La pièce d'armure `i` est-elle utilisable à l'un de ses Emplacements ? LDB 63 l.21, l.62 */
 export function armureUtilisable(i: ItemInstance, cat: Catalogue = catalogueDuProcessus()): boolean {
   return (i.locs ?? []).some((l) => armureUtilisableA(i, l, cat));
 }
@@ -77,7 +77,7 @@ export function piecesPorteesA(c: Porteur, loc: HitLocation, cat: Catalogue = ca
 }
 
 /** Les Qualités de l'objet `it` qui agissent chez son porteur `c` : toutes, hors celles d'une armure à porter complète
- *  (`armureComplete`) dont les pièces portées ne couvrent pas toutes les Localisations. ADE II 04 l.353, l.365 */
+ *  (`armureComplete`) dont les pièces portées ne couvrent pas toutes les Localisations. ADE II 21 l.351, l.363 */
 export function qualitesEnVigueur(c: Porteur, it: ItemInstance, cat: Catalogue = catalogueDuProcessus()): ResolvedQuality[] {
   const piece = pieceEtendue(c.items, it, cat);
   const qualites = resolveQualities(piece, cat);
@@ -93,7 +93,7 @@ export type PorteurDObjets = Porteur & { loadouts?: readonly WeaponLoadout[] };
 type QualiteDuCatalogue = EntreeDuDataset<'qualities'>;
 
 /** Lit si un objet a, en propre ou de famille, une Qualité que `retient` garde, ou qui en confère une (`confere`).
- *  ADE II 04 l.171, l.212, l.216 */
+ *  ADE II 21 l.171, l.210, l.214 */
 export function lecteurDeQualites(retient: (q: QualiteDuCatalogue) => boolean): (it: QualityCarrier, cat: Catalogue) => boolean {
   const retenues = memoParIdentite((cat: Catalogue): { ids: ReadonlySet<string>; groupes: ReadonlySet<string> } => {
     const qualites = collectionDuCatalogue('qualities', cat);
@@ -110,11 +110,11 @@ export function lecteurDeQualites(retient: (q: QualiteDuCatalogue) => boolean): 
   };
 }
 
-/** L'objet agit-il au fourreau ou au sac par une Qualité à portée (`agit`) ? ADE II 04 l.171, l.212 */
+/** L'objet agit-il au fourreau ou au sac par une Qualité à portée (`agit`) ? ADE II 21 l.171, l.210 */
 const agitHorsDuPort = lecteurDeQualites((q) => q.agit !== undefined);
 
 /** Les Qualités de l'objet `it` qui agissent sur `c` : toutes celles en vigueur s'il le porte ou le tient (`isHeld`), sinon
- *  celles que leur portée (`agit`) sert encore, au fourreau ou au sac. ADE II 04 l.171, l.212 */
+ *  celles que leur portée (`agit`) sert encore, au fourreau ou au sac. ADE II 21 l.171, l.210 */
 export function qualitesQuiServent(c: PorteurDObjets, it: ItemInstance, cat: Catalogue = catalogueDuProcessus()): ResolvedQuality[] {
   if (isHeld(c, it)) return qualitesEnVigueur(c, it, cat);
   if (!agitHorsDuPort(it, cat)) return [];
@@ -122,14 +122,14 @@ export function qualitesQuiServent(c: PorteurDObjets, it: ItemInstance, cat: Cat
   return resolveQualities(it, cat).filter(({ data }) => data?.agit === 'sac' || (rangee && data?.agit === 'fourreau'));
 }
 
-/** Les capacités en vigueur des pièces portées à `loc`. ADE II 04 l.353 */
+/** Les capacités en vigueur des pièces portées à `loc`. ADE II 21 l.351 */
 export const capacitesDeLArmureA = (c: Porteur, loc: HitLocation, cat: Catalogue = catalogueDuProcessus()): QualityCapabilities[] =>
   piecesPorteesA(c, loc, cat).flatMap((i) => qualitesEnVigueur(c, i, cat).flatMap((q) => q.caps ?? []));
 
 /** Les objets que `c` tient ou porte en service (`isHeld`), hors les pièces d'armure. */
 const objetsTenus = (c: Porteur): ItemInstance[] => (c.items ?? []).filter((i) => isHeld(c, i) && !i.destroyed && i.kind !== 'armor');
 
-/** Le DR que `c` gagne à dissiper un Projectile magique : celui du meilleur des objets qu'il tient, et la Qualité qui le donne. ADE II 04 l.395 */
+/** Le DR que `c` gagne à dissiper un Projectile magique : celui du meilleur des objets qu'il tient, et la Qualité qui le donne. ADE II 21 l.393 */
 export const drContreLesProjectilesMagiques = (c: Porteur, cat: Catalogue = catalogueDuProcessus()): { objet: ItemInstance; qualite: ResolvedQuality; dr: number } | undefined =>
   objetsTenus(c)
     .flatMap((objet) => qualitesEnVigueur(c, objet, cat).flatMap((q) => (q.caps?.drContreLesProjectilesMagiques
@@ -137,7 +137,7 @@ export const drContreLesProjectilesMagiques = (c: Porteur, cat: Catalogue = cata
     .sort((a, b) => b.dr - a.dr)[0];
 
 /** Les sauvegardes qu'offrent à `c` les objets qu'il porte contre un coup à `loc` : une pièce d'armure là où elle est
- *  portée, un autre objet partout ; chacune une fois par Qualité. ADE II 04 l.353, l.368, l.370, l.395 */
+ *  portée, un autre objet partout ; chacune une fois par Qualité. ADE II 21 l.351, l.366, l.368, l.393 */
 export function sauvegardesDesObjets(
   c: Porteur, loc: HitLocation, coup: CoupASauver, cat: Catalogue = catalogueDuProcessus(),
 ): { source: SourceDeSauvegarde; sauvegarde: NonNullable<QualityCapabilities['sauvegarde']> }[] {

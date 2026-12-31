@@ -220,7 +220,7 @@ describe('le Test de Corruption dû s’annonce par le jalon `corruption` (#7074
       expect([vise(undefined, b.id), vise('', b.id), vise(undefined), vise(a.id, b.id)]).toEqual([b.id, b.id, a.id, a.id]);
     });
 
-    it('sous un abri de deux crans, une Majeure s’ouvre en Mineure (VDM 05 l.269)', () => {
+    it('sous un abri de deux crans, une Majeure s’ouvre en Mineure (VDM 33 l.39)', () => {
       const { a, party } = party2();
       a.activeEffects = ABRI;
       banc.setState({ party });
@@ -228,7 +228,7 @@ describe('le Test de Corruption dû s’annonce par le jalon `corruption` (#7074
       expect(corruptionDue(banc.getState())).toMatchObject({ niveau: 'mineure' });
     });
 
-    it('sous un abri de deux crans, une Modérée est écartée par la protection (VDM 05 l.269)', () => {
+    it('sous un abri de deux crans, une Modérée est écartée par la protection (VDM 33 l.39)', () => {
       const { a, party } = party2();
       a.activeEffects = ABRI;
       banc.setState({ party });
@@ -268,7 +268,7 @@ describe('gainCorruption rend son fait de Corruption (#4574)', () => {
       .toEqual([{ genre: 'corruption', cible: a.id, camp: 'groupe', valeur: 1, total: 1 }]);
   });
 
-  // LDB 48 l.393
+  // LDB 48 l.391
   it('dans la Protection de Phâ : le gain est écarté, son fait le dit et rien n’est appliqué', () => {
     const { a, party } = party2();
     a.pos = { x: 5, y: 5 };

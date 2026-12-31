@@ -1,5 +1,5 @@
 /**
- * Les dépenses de la réserve d'Avantage du camp (AA 11 l.30-40), par le joueur et par l'IA : Battre et Coup tordu, Tests opposés
+ * Les dépenses de la réserve d'Avantage du camp (AA 84 l.29-39), par le joueur et par l'IA : Battre et Coup tordu, Tests opposés
  * payés d'un Avantage ; l'Effort supplémentaire sur un Test ; l'Action supplémentaire. Sans l'option, aucune ne s'offre.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
@@ -47,7 +47,7 @@ function duel(allies: number, adversaires = 0): { H: Combatant; E: Combatant } {
 }
 const verser = (allies: number, adversaires: number): void => verserLesReserves(banc, allies, adversaires);
 
-describe('l’option et ses offres (AA 11 l.5, l.30)', () => {
+describe('l’option et ses offres (AA 84 l.5, l.29)', () => {
   it('sans l’option, aucune dépense n’a lieu d’être', () => {
     duel(6);
     retablirLaPartie(OPTION);
@@ -62,7 +62,7 @@ describe('l’option et ses offres (AA 11 l.5, l.30)', () => {
   });
 });
 
-describe('Battre (AA 11 l.34)', () => {
+describe('Battre (AA 84 l.33)', () => {
   it('gagné : l’adversaire est À Terre, son camp perd 1 Avantage, le vainqueur n’en gagne pas, l’Action est prise', () => {
     const { E } = duel(2, 3);
     expect(offre('battre')?.gate).toEqual({ ok: true });
@@ -82,7 +82,7 @@ describe('Battre (AA 11 l.34)', () => {
   });
 });
 
-describe('Coup tordu (AA 11 l.35)', () => {
+describe('Coup tordu (AA 84 l.34)', () => {
   const jouer = (E: Combatant, cle?: string) => {
     imposerLesD100(99, 1);
     g().tenterUnCoup('coup-tordu', E.id);
@@ -117,7 +117,7 @@ describe('Coup tordu (AA 11 l.35)', () => {
   });
 });
 
-describe('l’Effort supplémentaire (AA 11 l.36)', () => {
+describe('l’Effort supplémentaire (AA 84 l.35)', () => {
   /** Ouvre la frappe de H sur E, l'étape de son Test courante. */
   const frapper = (E: Combatant) => {
     g().armerLAttaque('arme');
@@ -164,7 +164,7 @@ describe('l’Effort supplémentaire (AA 11 l.36)', () => {
   });
 });
 
-describe('l’Action supplémentaire (AA 11 l.38)', () => {
+describe('l’Action supplémentaire (AA 84 l.37)', () => {
   it('s’achète une fois par Tour, l’Action prise, et ne rapporte aucun Avantage de ce Tour', () => {
     const { H, E } = duel(9);
     expect(offre('action-supplementaire')?.gate).toMatchObject({ reason: { motif: 'actionIntacte' } });
@@ -184,7 +184,7 @@ describe('l’Action supplémentaire (AA 11 l.38)', () => {
   });
 });
 
-describe('gagner un Avantage (AA 11 l.17-26, l.92-94)', () => {
+describe('gagner un Avantage (AA 84 l.17-25, l.89-91)', () => {
   /** Joue le tour de H, la frappe de sa lame sur E, aux dés `des`, et rend la réserve des deux camps. */
   const frapper = (des: number[]) => {
     const { E } = duel(0);

@@ -43,9 +43,6 @@ export interface VueDeLaCite {
 /** Les lieux de la cité et le portrait du chef, `chef` : son id. */
 export interface VueDesLieuxDeLaCite { cite: Pick<CiteEnScene, 'lieux' | 'choisi'>; chef: string | undefined }
 
-/** Le gabarit de la cité vue du camp. */
-export const CITE_DE_SCENE = { cadres: [], socle: [], classe: 'cite' } as const;
-
 /** Un lieu à sa place : à son point, ce qu'on y gagne d'abord, et la menace qui le garde ; à son coin, l'écu des bandes de passage ; à côté, son nom ; à le survoler, sa plaque dit qui le tient, et les signes de ce qu'il rapporte ; le camp, au portrait `chef`. */
 function lieuDeLaCite({ id, nom, x, y, etat, sien, couleur, bandes, dessous, gain, signes }: LieuDeLaCite, choisi: boolean, chef: string | undefined, d: DessinsDeLHote): string {
   const classes = ['gs-quartier', etat, ...(sien ? ['sien'] : []), ...(choisi ? ['choisi'] : [])].join(' ');

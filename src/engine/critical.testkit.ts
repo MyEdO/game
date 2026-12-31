@@ -24,6 +24,6 @@ export const critiqueAuDe = (
   cible: Combatant, lieu: HitLocation, de: number, cat: Catalogue = catalogueDuProcessus(), { overkill = 0, garde = false } = {},
 ): CriticalResolved => resolveCritique(jeuDeCritique(garde, cat), cible, lieu, { overkill, forcedRoll: de }, cat);
 
-/** Le lancer du tableau des Critiques de `lieu` dans le `jeu`, au dé de sa table. LDB 18 l.53 ; AA 07 l.32 */
+/** Le lancer du tableau des Critiques de `lieu` dans le `jeu`, au dé de sa table. LDB 18 l.53 ; AA 45 l.11 */
 export const lancerDuTableau = (jeu: JeuDeCritique, lieu: HitLocation, rng: RNG, cat: Catalogue = catalogueDuProcessus()): number =>
   rollDice(critiqueDie(jeu, critTableKeyFor(lieu), cat), rng);

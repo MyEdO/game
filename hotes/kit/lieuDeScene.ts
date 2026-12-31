@@ -6,7 +6,7 @@
 import type { ZonesDeLaSuite } from '../../src/hote/ecran/ensemble';
 import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import type { Bouton, Element, Entite } from '../../src/hote/elements';
-import { offresDe } from './carnet';
+import { offresDe } from './lectureDuCarnet';
 import { designe, type DessinsDeLHote } from './elements';
 import { aLaSuite, gesteDe, ligneDuBouton } from './elementsDeScene';
 import { choixDe, de, textesDe } from './epreuve';
@@ -31,9 +31,6 @@ export interface VueDuLieu {
   surface: string;
   refus: string | null;
 }
-
-/** Le gabarit du lieu. */
-export const LIEU_DE_SCENE = { cadres: [], socle: [], classe: 'gs-au-lieu' } as const;
 
 /** Ce que le kit écrit lui-même au lieu. */
 const MOTS = { surPlace: 'Sur place', recit: 'Le lieu', partir: 'Partir', compagnies: 'Compagnies au lieu', parler: 'À qui parler', journal: 'Journal', roles: 'Rôles de marche', rien: 'Aucun service en ce lieu.' };

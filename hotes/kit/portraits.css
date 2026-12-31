@@ -4,8 +4,6 @@
 .portrait{position:relative;flex:none;border-radius:3px;box-shadow:0 3px 7px var(--ombre-forte),0 0 0 1px var(--contour)}
 .portrait>div{width:100%;height:100%;overflow:hidden;background:radial-gradient(90% 80% at 50% 28%,var(--toile-clair),var(--toile) 62%,var(--toile-sombre));box-shadow:inset 0 0 0 1px var(--ombre-forte),inset 0 0 12px var(--ombre)}
 .portrait svg{display:block;width:100%;height:100%;fill:var(--buste)}
-.portrait .s{fill:var(--chevelure)}
-.portrait .c{fill:var(--creme)}
 .portrait.ennemis{box-shadow:0 3px 7px var(--ombre-forte),0 0 0 1px var(--noir)}
 .portrait.ennemis>div{background:radial-gradient(90% 80% at 50% 28%,var(--ennemi-clair),var(--ennemi) 60%,var(--ennemi-sombre))}
 .portrait.ennemis svg{fill:var(--buste-ennemi)}
@@ -21,22 +19,12 @@
 .portrait.affiche{width:136px;height:168px;padding:5px}
 .portrait.esquisse>div{background:radial-gradient(90% 80% at 50% 28%,#efe1bc,#d6c296 62%,#b79e6c)}
 .portrait.esquisse svg{fill:none;stroke:var(--sanguine);stroke-width:1.3}
-.portrait.esquisse .s{fill:var(--sanguine-voile)}
 .portrait.esquisse .repere{stroke-dasharray:2 3;stroke-width:.7}
 .portrait.vide>div{display:grid;place-items:center;background:radial-gradient(90% 80% at 50% 28%,#2a2420,#14110e 70%);box-shadow:inset 0 0 0 1px var(--ombre)}
 .portrait.vide svg{width:36%;height:auto;fill:none;color:var(--creme-2)}
 /* le rang d'un personnage : son nom et son sous-titre passent à la ligne plutôt que de sortir de sa colonne */
 .rang{display:flex;align-items:center;gap:10px}
-.rang .qui{min-width:0}
 .rang .nom{font-size:13.5px;color:var(--creme-4);white-space:nowrap}
 .rang :is(.nom-propre,.sous-titre){white-space:normal}
 .rang.ennemi .nom{color:var(--braise-3)}
 .parchemin .rang .nom{color:var(--sepia);text-shadow:none}
-/* le rang hors de combat (`classe: 'hors'`) : le portrait désaturé, le nom voilé */
-.rang.hors .portrait{filter:grayscale(1);opacity:.6}
-.rang.hors :is(.nom,.nom-propre){opacity:.6}
-/* le groupe en bande (`bandeDuGroupe`, `elements.ts`) : sa rubrique puis ses rangs côte à côte, sur une ligne */
-.bande-du-groupe{display:flex;align-items:center;gap:22px;height:100%}
-.bande-du-groupe>.rub{flex:none}
-.bande-du-groupe .rang{gap:8px}
-.bande-du-groupe>[data-bulle]{flex:none}

@@ -24,7 +24,7 @@ import { type RencontreDuTour } from './tourDeCampagne/etat';
 
 const LIEU = lieuDeTest('scenario-a');
 const [LA, LB] = ['compagnie-a', 'compagnie-b'];
-const [FA, FB] = ['faction-a', 'faction-b'];
+const [FA, FB] = ['faction-a', 'faction-b'] as never as ['bande-du-sterk', 'bandits'];
 const scenario = (id: string, o: Partial<ScenarioDeBataille> = {}): ScenarioDeBataille =>
   ({ id, label: `Nom de ${id}`, annonce: { attaque: `${id}, à l’attaque.`, defense: `${id}, en défense.` }, situations: ['tenu', 'libre', 'chemin'], poids: 1, ...o });
 const scene = (lieux: string[] = []): Scene => {
@@ -133,7 +133,7 @@ describe('les objets et la réserve du scénario tiré (MyEdO/game#5215)', () =>
   const places = (objets: ObjetTire[], quoi: 'case' | 'porteur' | 'cache') => objets.map(({ ou }) => (quoi in ou ? (ou as Record<string, unknown>)[quoi] : undefined));
 
   it('au sol, à des cases distinctes de la moitié centrale, au nombre de la fourchette', () => {
-    const tires = GRAINES.map((graine) => places(tire({ objets: { objet: 'x', ou: 'sol', nombre: [3, 5] } }, graine).objets, 'case') as { x: number; y: number }[]);
+    const tires = GRAINES.map((graine) => places(tire({ objets: { objet: 'x', ou: 'sol', count: [3, 5] } }, graine).objets, 'case') as { x: number; y: number }[]);
     expect(new Set(tires.map((t) => t.length))).toEqual(new Set([3, 4, 5]));
     expect(tires.every((t) => new Set(t.map(({ x, y }) => `${x},${y}`)).size === t.length)).toBe(true);
     const colonnes = tires.flat().map(({ x }) => x);
@@ -142,19 +142,51 @@ describe('les objets et la réserve du scénario tiré (MyEdO/game#5215)', () =>
 
   it('sur des porteurs distincts de chaque camp, au nombre de la fourchette', () => {
     for (const graine of GRAINES) {
-      const porteurs = places(tire({ objets: { objet: 'x', ou: 'porteurs', nombre: [1, 3] } }, graine).objets, 'porteur') as string[];
+      const porteurs = places(tire({ objets: { objet: 'x', ou: 'porteurs', count: [1, 3] } }, graine).objets, 'porteur') as string[];
       expect(new Set(porteurs).size).toBe(porteurs.length);
       for (const camp of ['a', 'b']) expect([1, 2, 3]).toContain(porteurs.filter((id) => id.startsWith(camp)).length);
     }
   });
 
   it('caché dans un lieu, un autre d’une graine à l’autre, avec son contenu ; tous les lieux se fouillent ; sans lieu, il ne se tire pas', () => {
-    const cache: Partial<ScenarioDeBataille> = { fin: { genre: 'rapporter' }, objets: { objet: 'x', ou: 'cache', nombre: [1, 1], contenu: [{ objet: 'y', nombre: [2, 2] }] } };
+    const cache: Partial<ScenarioDeBataille> = { fin: { genre: 'rapporter' }, objets: { objet: 'x', ou: 'cache', count: [1, 1], contenu: [{ objet: 'y', count: [2, 2] }] } };
     const tires = GRAINES.map((graine) => tire(cache, graine));
     expect(new Set(tires.flatMap((t) => places(t.objets, 'cache')))).toEqual(new Set(['etal', 'puits', 'four']));
     expect(tires[0].objets.map((o) => o.contenu)).toEqual([['y', 'y']]);
     expect(poseDuScenario(tires[0]).aFouiller).toEqual(['etal', 'puits', 'four']);
     expect(scenarioDeLaRencontre(monde({ scenarios: [scenario('x', cache)] }), AU_LIEU, scene())).toBeNull();
+  });
+
+  it('en convoi, réparti entre les membres du défenseur seul ; au fond de l’eau, dans un seul des lieux qu’il nomme, et nulle part sans eux', () => {
+    for (const graine of GRAINES) {
+      const porteurs = places(tire({ objets: { objet: 'x', ou: 'convoi', count: [6, 6] } }, graine).objets, 'porteur') as string[];
+      const parMembre = [...new Set(porteurs)].map((id) => porteurs.filter((p) => p === id).length);
+      expect([porteurs.length, new Set(porteurs.map((id) => id[0])).size, Math.max(...parMembre) - Math.min(...parMembre)]).toEqual([6, 1, parMembre.length === 5 || parMembre.length === 4 ? 1 : 0]);
+    }
+    const fond: Partial<ScenarioDeBataille> = { objets: { objet: 'x', ou: 'fond', count: [4, 6], lieux: ['puits', 'mare'] } };
+    const tirer = (graine: number, s: Scene) => scenarioDeLaRencontre(monde({ graine, scenarios: [scenario('x', fond)] }), AU_LIEU, s);
+    const tires = GRAINES.map((graine) => new Set(tirer(graine, scene(['etal', 'puits', 'mare']))!.objets.map(({ ou }) => ('fond' in ou ? ou.fond : null))));
+    expect([tires.every((x) => x.size === 1), new Set(tires.flatMap((x) => [...x]))]).toEqual([true, new Set(['puits', 'mare'])]);
+    expect(tirer(1, scene(['etal']))).toBeNull();
+  });
+
+  it('la personne se pose au milieu, un chemin par tous les lieux ; attachée, au pied d’un autel, et seulement où ces factions défendent', () => {
+    const erre: Partial<ScenarioDeBataille> = { fin: { genre: 'ramener' }, personne: { preset: 'p', prime: [{ objet: 'y', count: [2, 2] }] } };
+    const liee: Partial<ScenarioDeBataille> = { fin: { genre: 'ramener' }, defenseurs: [FB], personne: { preset: 'p', liee: { decor: 'autel' as never, aSesPieds: 'cercle' as never, auRound: 6 } } };
+    const tirer = (o: Partial<ScenarioDeBataille>, graine: number, tenant: string) => scenarioDeLaRencontre(monde({ graine, tenant, scenarios: [scenario('x', o)] }), AU_LIEU, scene(['etal', 'puits']));
+    for (const graine of GRAINES) {
+      const seule = tirer(erre, graine, FB)!.personne!;
+      expect([seule.prime, [...seule.itineraire].sort(), seule.autel, seule.pos.x >= 5 && seule.pos.x < 15]).toEqual([['y', 'y'], ['etal', 'puits'], undefined, true]);
+      const t = tirer(liee, graine, FB)!;
+      expect([t.personne!.pos, t.personne!.itineraire]).toEqual([{ x: t.personne!.autel!.pos.x, y: t.personne!.autel!.pos.y + 1 }, []]);
+    }
+    expect(tirer(liee, 1, FA)).toBeNull();
+    const t = tirer(liee, 1, FB)!, posee = sceneDuScenario(scene(['etal', 'puits']), 'rencontre', t), { personne } = poseDuScenario(t);
+    expect(personne).toMatchObject({ lien: { camp: 'ennemis', auRound: 6, tient: true, autel: t.personne!.autel!.pos } });
+    expect(posee.encounters[0].members).toEqual([{ entityId: { id: personne!.id }, camp: 'neutre' }]);
+    expect(posee.encounters[0].victoryCondition).toMatchObject({ type: 'reachZone', arrivees: [{ camp: 'groupe', count: 1, avecLaPersonne: true }] });
+    expect(posee.entities.filter((e) => e.id === personne!.id || (e.kind === 'prop' && e.decor?.id === 'autel'))).toHaveLength(2);
+    expect(posee.entities.filter((e) => e.kind === 'prop' && e.decor?.id === 'cercle').map((e) => e.pos)).toEqual([t.personne!.pos]);
   });
 
   it('la moitié du défenseur, arrondie au-dessous, attend au loin ; un défenseur seul ne tire pas ce scénario', () => {
@@ -208,7 +240,7 @@ describe('la phrase du scénario dit le nombre qu’il faut à cet effectif (MyE
   const PHRASE = { attaque: 'Il vous en faut {nombre}.', defense: 'Il leur en faut {nombre}.' };
   const dite = (pour: 'attaquant' | 'tous', tenant: string, a: number, b: number) => {
     const bande = (id: string, n: number) => membres(...Array.from({ length: n }, (_, i) => `${id}${i}`));
-    const s = monde({ tenant, reserves: [bande('a', a), bande('b', b)], scenarios: [scenario('x', { annonce: PHRASE, fin: { genre: 'bords', pour, nombre: 2 } })] });
+    const s = monde({ tenant, reserves: [bande('a', a), bande('b', b)], scenarios: [scenario('x', { annonce: PHRASE, fin: { genre: 'bords', pour, count: 2 } })] });
     const tire = scenarioDeLaRencontre(s, AU_LIEU, scene())!;
     const { groupe, ennemis } = poseDuScenario(tire).annonce;
     expect(sceneDuScenario(scene(), 'rencontre', tire).startMessage?.texte, 'l’annonce et la ligne disent la même').toBe(`Nom de x. ${groupe}`);
@@ -237,7 +269,7 @@ describe('la scène du scénario (MyEdO/game#5215)', () => {
   });
 
   it('le bord à atteindre est celui de l’adversaire, pour l’attaquant seul ou pour les deux', () => {
-    const vc = (pour: 'attaquant' | 'tous', defenseur: 0 | 1) => posee({ fin: { genre: 'bords', pour, nombre: 2 } }, defenseur).encounters[0].victoryCondition;
+    const vc = (pour: 'attaquant' | 'tous', defenseur: 0 | 1) => posee({ fin: { genre: 'bords', pour, count: 2 } }, defenseur).encounters[0].victoryCondition;
     expect(vc('attaquant', 1)).toEqual({ type: 'reachZone', arrivees: [{ camp: 'groupe', rect: BORDS.ennemis, count: 2 }] });
     expect(vc('attaquant', 0)).toEqual({ type: 'reachZone', arrivees: [{ camp: 'ennemis', rect: BORDS.groupe, count: 2 }] });
     expect(vc('tous', 0)).toEqual({ type: 'reachZone', arrivees: [{ camp: 'groupe', rect: BORDS.ennemis, count: 2 }, { camp: 'ennemis', rect: BORDS.groupe, count: 2 }] });
@@ -261,7 +293,7 @@ describe('la scène du scénario (MyEdO/game#5215)', () => {
     auteur.encounters[0].victoryCondition = { type: 'surviveRounds', rounds: 4 };
     const avant = structuredClone(auteur);
     expect(posee({}, 0, auteur).encounters[0].victoryCondition).toEqual({ type: 'surviveRounds', rounds: 4 });
-    posee({ fin: { genre: 'bords', pour: 'tous', nombre: 2 } }, 0, auteur);
+    posee({ fin: { genre: 'bords', pour: 'tous', count: 2 } }, 0, auteur);
     expect(auteur).toEqual(avant);
   });
 });

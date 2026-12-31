@@ -1,6 +1,6 @@
 /**
  * Le Critique OBTENU au jet reste un fait du jet ; l'effet nul passe par `sansPrise` (#1595 c.6229550544).
- * LDB 13 l.183 ; LDB 62 l.248 ; LDB 85 l.98 ; LDB 85 l.134 ; LDB 14 l.159.
+ * LDB 13 l.183 ; LDB 62 l.246 ; LDB 85 l.98 ; LDB 85 l.134 ; LDB 14 l.157.
  */
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';

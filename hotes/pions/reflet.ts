@@ -53,7 +53,6 @@ export function ouvrirLeReflet({ campagne, jeu, envoyee: { id, save }, siege, se
     } },
     jetons, lignes: 0, jour: null,
   };
-  section.classList.toggle('en-scene', !!enScene);
   const { combat } = poserLesCouches(section, { combat: { classes: 'combat', cachee: true } });
   const { battle, gameTime } = etat();
   const controle = new AbortController();

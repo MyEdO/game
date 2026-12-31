@@ -51,11 +51,6 @@ export interface Gestion {
   surLeMonde?: { vue: Panneau; tenue: TenueDeLaCarte };
   /** La table de jeu ouverte à la taverne et celui qui y joue. */
   tableDeJeu: TenueDeLaTaverne;
-  selection: { membre?: string; service?: string };
-  /** La fiche montrée, sa section pressée, la chose qui y est ouverte et l'élément que tient pressé le dossier qu'elle montre. */
-  fiche?: { vue: Vue; porteur: string; pressee: string; ouverte: string | undefined; presseeAuDossier: string };
-  /** Le parcours montré, son étape ouverte et l'élément pressé. */
-  parcours?: { vue: Vue; etape: string; pressee: string; tire: string };
   /** Le carnet d'enquête, que sa pastille ouvre et sa croix ferme, et l'affaire qu'il tient ouverte. */
   readonly carnet: { ouvert: boolean; pressee: string };
   /** Le tableau d'annonces ouvert en page du carnet : l'id de son service et l'annonce qu'il tient ouverte. MyEdO/game#7025 */
@@ -78,7 +73,7 @@ export const ouvrirLaGestion = (racine: HTMLElement, dessins: DessinsDeLHote, po
   taille: typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => ajusterLaScene(720)),
   regler: () => undefined,
   bord: { postes: false, membre: '' },
-  scene: '', tableDeJeu: {}, selection: {},
+  scene: '', tableDeJeu: {},
   carnet: { ouvert: false, pressee: '' }, volet: 'surPlace', regard: REGARD_NEUF, neuves: [],
 });
 

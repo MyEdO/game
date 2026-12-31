@@ -9,7 +9,7 @@ import { COLONIE, COTE, LIVRE_DE_LUSTRIE } from './cote';
 
 /** La composition de Lustrie, valeur d'adaptation MyEdO/game#7006 : quatre héros, une réserve, le cœur 5e par défaut,
  *  que le joueur change à l'accueil (MyEdO/game#7000), les règles rapides
- *  d'armure (`armure-regles-rapides`, LDB 63 l.95-103), sans privation de sommeil (`voyage-privation-de-sommeil`,
+ *  d'armure (`armure-regles-rapides`, LDB 63 l.93-101), sans privation de sommeil (`voyage-privation-de-sommeil`,
  *  MyEdO/game#5121), les Étapes de la jungle (`voyage-etapes`, Lustria 83) et l'avancement pendant l'interlude
  *  (`interlude-avancement-par-endeavour`, CRB 048 l.45, l.72) ; les libellés d'espèce (MyEdO/game#5232) et le livre de
  *  la colonie (`LIVRE_DE_LUSTRIE`). */
@@ -53,7 +53,7 @@ function jouer(o: PartieDeLHote, resultat: ResultatDeLAppel): void {
 
 /** La colonie neuve à la graine `graine`, sous le cœur de règles `coeur` que le joueur a choisi (absent : celui du jeu),
  * MyEdO/game#7000. Valeurs d'adaptation du départ (#6497) : 30 CO, 200 Enc. de Bois, la cogue qui a amené les
- * colons avec vingt tonneaux d'eau et 735 rations de biscuits pour son équipage. MDG 14 l.242, l.250. */
+ * colons avec vingt tonneaux d'eau et 735 rations de biscuits pour son équipage. MDG 76 l.9, l.16. */
 export function ouvrir(graine: number, coeur?: unknown): PartieDeLHote {
   const o = tenue(ouvrirAuGroupe(entreesDuJeu(graine, JEU.composition.regles, coeur), JEU, sansPersistance));
   try {
@@ -69,7 +69,7 @@ export function ouvrir(graine: number, coeur?: unknown): PartieDeLHote {
         vehicleId: 'cogue',
         wounds: { current: 50, max: 50 }, waterLitres: 2900,
         // Valeur d'adaptation (#2853) : le minimum des voiles de la cogue moins les quatre colons, un inscrit aux rôles essentiels
-        // de la Manœuvre, de la Perception et de l'Affalage (`crew-test-types.json`), des mousses pour le reste. MDG 12 l.96 ; MDG 14 l.293-302
+        // de la Manœuvre, de la Perception et de l'Affalage (`crew-test-types.json`), des mousses pour le reste. MDG 54 l.95 ; MDG 77 l.11-20
         crew: [{ role: 'timonier', count: 1 }, { role: 'vigie', count: 1 }, { role: 'mousse', count: 2 }],
         provisions: [{ vivre: 'ration-biscuits-de-mer', entre: 0, rations: 735 }],
       },

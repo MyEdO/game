@@ -27,7 +27,7 @@
 | Liste des Dangers 21                     | Enquête sur les victimes 75           | Retour au Piquet128                         |
 |                                          | Protéger Eunice 76                    | Récompenses 128                             |
 | A-CHAT-RNEMENT                           | L'assassin 77                         |                                             |
-| L'exter-minet-tion 29                    | Récompenses 77                        | DANS LES MONTAGNES<br>DU MILIEU             |
+| L'exter-minet-tion 29                    | Récompenses 77                        | DANS LES MONTAGNES DU MILIEU                |
 | Découvrir le Rat-Koustikk 30             |                                       |                                             |
 |                                          | PARTISANS DE LA CONTROVERSE           | Réquisitions129                             |
 | ÉLÉMENTS DÉCLENCHEURS                    | Le point sur les faits 79             | Chevaux129<br>Un final explosif129          |

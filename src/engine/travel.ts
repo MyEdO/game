@@ -4,7 +4,7 @@
  *
  * RAW modélisé :
  *  - « Utilisez le Déplacement pour déterminer la vitesse du voyage en kilomètre par heure »
- *    (LDB 51 l.193 ; cf. aussi 05 l.479 « combien de kilomètres par heure vous pouvez aisément parcourir ») ;
+ *    (LDB 51 l.193 ; cf. aussi LDB 06 l.133 « combien de kilomètres par heure vous pouvez aisément parcourir ») ;
  *    à pied, c'est le Mouvement « le plus lent d'un groupe » (LDB 51 l.193) — Mouvement EFFECTIF
  *    (Encombrement compris, `effectiveMovement`).
  *  - « un groupe peut voyager l'équivalent de 6 heures par jour sans avoir besoin de Tests de
@@ -70,7 +70,7 @@ export const travelModeLabels = (cat: Catalogue = catalogueDuProcessus()): Recor
 export interface Distance { valeur: number; unite: 'km' | 'milles' }
 
 /** Distance d'une route : une route de procédure `mer` porte ses MILLES dans le même champ `km`
- *  (MDG 13/15 l.57-78, en-tête de `src/noyau/voyageEnMer/`). Source UNIQUE de l'unité. */
+ *  (MDG 59-70/78-81 EDO 08 l.42-57, EDO 09 l.3-6, en-tête de `src/noyau/voyageEnMer/`). Source UNIQUE de l'unité. */
 export function distanceDeRoute(km: number, enMer: boolean): Distance {
   return { valeur: km, unite: enMer ? 'milles' : 'km' };
 }
@@ -114,12 +114,12 @@ export function partyWalkSpeed(party: Combatant[]): number {
 
 /** Vitesse de voyage (km/h) selon le mode. `movementOverride` : le modèle rapide ou lent (LDB 51 l.178). `allure` (règle
  *  `voyage-allures`) : celle de la monture, ou de l'`attelage` (`vitesseDeLAttelage`), et sans elle celle du passage ; à pied, une
- *  bête Boiteuse menée ralentit le groupe. EDOC 07 l.140, l.157 */
+ *  bête Boiteuse menée ralentit le groupe. EDOC 043 l.5, l.22 */
 export function travelSpeed(
   party: Combatant[], possessions: Possession[], mode: TravelMode, movementOverride: number | undefined = undefined,
   allure: Allure | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), attelage: readonly BeteDeTrait[] = [],
 ): number {
-  // Traversée MARITIME : la vitesse est en MILLES/JOUR (vents, Tests d'équipage — MDG 13/15),
+  // Traversée MARITIME : la vitesse est en MILLES/JOUR (vents, Tests d'équipage — MDG 59-70/78-81),
   // résolue par `voyageEnMer/`, pas en km/h terrestre. 0 = « pas de km/h » (l'UI affiche l'estimation navale).
   if (mode === 'mer') return 0;
   if (mode === 'pied') {
@@ -129,7 +129,7 @@ export function travelSpeed(
   }
   if (mode === 'monture') return movementOverride ?? mountedSpeedKmh(partyMounts(party, possessions, cat), allure ?? 'pas', cat);
   if (allure && attelage.length) return vitesseDeLAttelage(attelage, allure, cat);
-  return movementOverride ?? vehicleTravel(mode, cat)?.movement ?? 0; // sans facette `travel` (coque de descente jouée, MSRC 7) : pas de km/h
+  return movementOverride ?? vehicleTravel(mode, cat)?.movement ?? 0; // sans facette `travel` (coque de descente jouée, MSRC 26-32) : pas de km/h
 }
 
 export interface TravelPlanCalc {
@@ -200,8 +200,8 @@ export function classeRetenue(tarif: TarifDePassage, classeId: string): string {
 }
 
 /** Prix d'UN passager dans la classe retenue (`classeRetenue`), arrondi au sou supérieur.
- *  Gagné avec `paliers` : le palier atteint par le DR net (`findTierEntry`, EDO 01 l.142), puis `NEGOTIATOR_PCT`
- *  (LDB 10 l.818 ; arbitrage #2547, 2026-10-09) ; gagné sans `paliers` : `bargainPct`. */
+ *  Gagné avec `paliers` : le palier atteint par le DR net (`findTierEntry`, EDO 09 l.67), puis `NEGOTIATOR_PCT`
+ *  (LDB 10 l.814 ; arbitrage #2547, 2026-10-09) ; gagné sans `paliers` : `bargainPct`. */
 export function prixParPassager(tarif: TarifDePassage, classeId: string, issue?: BargainOutcome): number {
   const classe = classeRetenue(tarif, classeId);
   const plein = tarif.price[classe]!;

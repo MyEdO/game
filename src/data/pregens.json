@@ -5,7 +5,7 @@
     "label": "Harbull Piedvelu",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "16",
+      "ch": "145",
       "parts": [
         {
           "kind": "blocs",
@@ -22,7 +22,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 115,
-      "note": "EDOC 16 l.540"
+      "note": "EDOC 145 l.496"
     },
     "species": {
       "id": "halflings"
@@ -207,7 +207,7 @@
     "label": "Werner Murrmann",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "16",
+      "ch": "145",
       "parts": [
         {
           "kind": "blocs",
@@ -224,7 +224,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 117,
-      "note": "EDOC 16 l.683"
+      "note": "EDOC 145 l.639"
     },
     "species": {
       "id": "humains-reiklander"
@@ -408,7 +408,7 @@
     "label": "Wanda Weltschmertz",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "16",
+      "ch": "145",
       "parts": [
         {
           "kind": "blocs",
@@ -425,7 +425,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 119,
-      "note": "EDOC 16 l.824"
+      "note": "EDOC 145 l.791"
     },
     "species": {
       "id": "humains-reiklander"
@@ -588,7 +588,7 @@
         }
       }
     },
-    "maison": "Un composant pour la « Besace contenant des ingrédients de sorts » (EDOC 16 l.769) : Wanda ne connaît que de la Magie mineure, sans composant (arbitrage du 2026-11-16) ; le composant attend le premier Sort d'Arcane qu'elle apprend. Valeur d'adaptation du ticket #4132 (https://github.com/MyEdO/game/issues/4132)."
+    "maison": "Un composant pour la « Besace contenant des ingrédients de sorts » (EDOC 145 l.728) : Wanda ne connaît que de la Magie mineure, sans composant (arbitrage du 2026-11-16) ; le composant attend le premier Sort d'Arcane qu'elle apprend. Valeur d'adaptation du ticket #4132 (https://github.com/MyEdO/game/issues/4132)."
   },
   {
     "id": "johann-dassbut",
@@ -596,7 +596,7 @@
     "label": "Johann « Dam’de nage » Dassbüt",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "16",
+      "ch": "145",
       "parts": [
         {
           "kind": "blocs",
@@ -613,7 +613,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 121,
-      "note": "EDOC 16 l.971"
+      "note": "EDOC 145 l.939"
     },
     "species": {
       "id": "humains-reiklander"
@@ -768,7 +768,7 @@
     "label": "Malmir Giluviel",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "16",
+      "ch": "145",
       "parts": [
         {
           "kind": "blocs",
@@ -785,7 +785,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 123,
-      "note": "EDOC 16 l.1119"
+      "note": "EDOC 145 l.1102"
     },
     "species": {
       "id": "elfes-sylvains"
@@ -965,7 +965,7 @@
     "label": "Kirsten Krank",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "16",
+      "ch": "145",
       "parts": [
         {
           "kind": "blocs",
@@ -974,7 +974,7 @@
           "b0": 0,
           "finSec": "historique",
           "finSecOcc": 6,
-          "b1": 2,
+          "b1": 1,
           "sum": "67754302297addf1"
         }
       ]
@@ -982,7 +982,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 125,
-      "note": "EDOC 16 l.1263"
+      "note": "EDOC 145 l.1259"
     },
     "species": {
       "id": "humains-reiklander"
@@ -1159,7 +1159,7 @@
     "label": "Sigrid Sommerfeld",
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "19",
+      "ch": "72",
       "parts": [
         {
           "kind": "blocs",
@@ -1176,7 +1176,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 127,
-      "note": "MSRC 19 l.610"
+      "note": "MSRC 72 l.373"
     },
     "species": {
       "id": "humains-reiklander"
@@ -1790,7 +1790,7 @@
     "label": "Erich Massenbach",
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "14",
+      "ch": "52",
       "parts": [
         {
           "kind": "blocs",
@@ -1805,7 +1805,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 123,
-      "note": "ZI 14 l.174"
+      "note": "ZI 52 l.124"
     },
     "species": {
       "id": "humains-reiklander"
@@ -2002,7 +2002,7 @@
     "label": "Jorunn Gromsdottir",
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "14",
+      "ch": "52",
       "parts": [
         {
           "kind": "blocs",
@@ -2019,7 +2019,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 125,
-      "note": "ZI 14 l.345"
+      "note": "ZI 52 l.294"
     },
     "species": {
       "id": "nains"
@@ -2226,7 +2226,7 @@
     "label": "Lynathryn Chantenuit",
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "14",
+      "ch": "52",
       "parts": [
         {
           "kind": "blocs",
@@ -2243,7 +2243,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 127,
-      "note": "ZI 14 l.474"
+      "note": "ZI 52 l.430"
     },
     "species": {
       "id": "elfes-sylvains"
@@ -2435,7 +2435,7 @@
     "label": "Theodosius Schreiber",
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "14",
+      "ch": "52",
       "parts": [
         {
           "kind": "blocs",
@@ -2452,7 +2452,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 129,
-      "note": "ZI 14 l.644"
+      "note": "ZI 52 l.598"
     },
     "species": {
       "id": "humains-reiklander"
@@ -2646,7 +2646,7 @@
     "label": "Vasya Ghorshkov",
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "14",
+      "ch": "52",
       "parts": [
         {
           "kind": "blocs",
@@ -2663,7 +2663,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 131,
-      "note": "ZI 14 l.788"
+      "note": "ZI 52 l.744"
     },
     "species": {
       "id": "humains-reiklander"
@@ -2832,7 +2832,7 @@
     "label": "Kistiane Brockdorf",
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "14",
+      "ch": "52",
       "parts": [
         {
           "kind": "blocs",
@@ -2849,7 +2849,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 133,
-      "note": "ZI 14 l.936"
+      "note": "ZI 52 l.881"
     },
     "species": {
       "id": "humains-reiklander"

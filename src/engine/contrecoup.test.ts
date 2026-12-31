@@ -1,5 +1,5 @@
-/** Le contrecoup d'un Vent : quels Tests le courent, ce que le dé y entraîne, ce que vaut le composant. EDOC 13 l.228-232 ;
- *  LDB 46 l.89, l.111 ; LDB 49 l.5 ; VDM 02 l.157 ; CRB 070 l.127 ; CRB 072 l.81 ; TOS 27 l.11-13 */
+/** Le contrecoup d'un Vent : quels Tests le courent, ce que le dé y entraîne, ce que vaut le composant. EDOC 100 l.3-7 ;
+ *  LDB 46 l.92, l.114 ; LDB 49 l.5 ; VDM 10 l.157 ; CRB 070 l.127 ; CRB 072 l.81 ; TOS 27 l.11-13 */
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
@@ -9,7 +9,7 @@ import { CONTRECOUP_DE_DHAR, CONTRECOUP_DE_SORCELLERIE } from './ventsDeTest.tes
 
 const DU_LIVRE = {
   ...LIVRE_D_INCANTATION,
-  'reglesOptionnelles.json': [...LIVRE_D_INCANTATION['reglesOptionnelles.json'], { type: 'reglesOptionnelles', id: 'magie-sorcellerie', label: 'Sorcellerie', ref: 'LDB 49 l.5', group: 'Magie', kind: 'flag', default: false }],
+  'reglesOptionnelles.json': [...LIVRE_D_INCANTATION['reglesOptionnelles.json'], { type: 'reglesOptionnelles', id: 'magie-sorcellerie', label: 'Sorcellerie', citation: 'LDB 49 l.5', group: 'Magie', kind: 'flag', default: false }],
   'domains.json': [
     { id: 'noir-temoin', label: 'Noir', type: 'domains', contrecoup: CONTRECOUP_DE_DHAR,
       variants: [{ when: { coeur: '5e' }, contrecoup: {
@@ -88,7 +88,7 @@ describe('ce que le dé entraîne', () => {
   });
 });
 
-describe('tirages près d’une Influence corruptrice, en Sorcellerie ou non (LDB 46 l.89 ; LDB 49 l.5 ; VDM 02 l.157)', () => {
+describe('tirages près d’une Influence corruptrice, en Sorcellerie ou non (LDB 46 l.92 ; LDB 49 l.5 ; VDM 10 l.157)', () => {
   type Severites = ('mineure' | 'majeure')[];
   const [m, M] = ['mineure', 'majeure'] as const;
   const TABLE: { propre: Test['propre']; sorcellerie: boolean; composant: boolean; calme: Severites; emballee: Severites }[] = [

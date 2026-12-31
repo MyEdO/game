@@ -2,8 +2,6 @@
  * LE BÂTI (MyEdO/game#7142) : l'emprise d'une scène, son bâtisseur, son toit et ses ajouts de façade, que composent la
  * scène (`defs-scenes/scene.ts › emprises`), la ville (`grammaire/ville.ts`) et l'exemplaire d'un modèle de bâtiment
  * (`modeles-de-batiment.json`) ; les quais et les pontons du relevé ; les plages qu'un type de bâtiment donne à ses emprises (`buildings.json`).
- *
- * Structures du domaine (`structureDuDomaine`) : les nœuds qu'un seul de ces documents compose.
  */
 import { z } from 'zod';
 import { metaDesChamps, nommerChamps, variante, type MetaDesChamps } from './meta';
@@ -11,7 +9,8 @@ import { verrousSchema } from './arete';
 import { couleurHexSchema } from './valeurs/apparence';
 import { emblemeSchema } from './valeurs/objets';
 import { enumNomme } from './valeurs/enums';
-import { plageEntiereSchema, plageSchema } from './valeurs/plages';
+import { axesDuSol } from './valeurs/plan';
+import { bornesDuDomaine, etendueMesureeSchema, plageSchema } from './valeurs/plages';
 import { sourceRefSchema } from './valeurs/source';
 import { ref } from './ref';
 import { contourSimpleSchema } from './decor';
@@ -28,12 +27,8 @@ import {
   PORTE_D_ECHAUGUETTE,
   PORTE_DE_PASSERELLE,
 } from './encombrementDesAjouts';
-import { structureDuDomaine } from './interne/domaine';
 import { aireOrientee, contourSeCroise, normalesDeCoupe } from '../../../geometry/contour';
 import { planDuPan, tDuPlan } from '../../../geometry/planDePan';
-
-const DU_MODELE = { raison: 'le modèle de bâtiment et son exemplaire, que seul `modeles-de-batiment.json` compose', ticket: 7142 } as const;
-const DU_TYPE = { raison: 'les plages où la graine d’une emprise tire ses étages et sa pente, que seul `buildings.json` compose', ticket: 7142 } as const;
 
 /**
  * PLAGE de pente d'une toiture, en DEGRÉS — source UNIQUE des deux portes qui la tiennent : le PARSE
@@ -45,17 +40,12 @@ const DU_TYPE = { raison: 'les plages où la graine d’une emprise tire ses ét
 export const PENTE_TOIT_DEG = { min: 5, max: 75 } as const;
 
 /** Les étages qu'une emprise d'un type de bâtiment tire de sa graine, rez compris. */
-export const etagesDEmpriseSchema = structureDuDomaine(
-  nommerChamps(z.strictObject(plageEntiereSchema.shape), metaDesChamps(plageEntiereSchema, { exigees: true })),
-  DU_TYPE,
-);
+export const etagesDEmpriseSchema = nommerChamps(z.strictObject(plageSchema.shape).superRefine(bornesDuDomaine({ min: 1 })), { min: { label: 'Minimum', neuve: 1 }, max: { label: 'Maximum', neuve: 1 } });
 
-const penteDeToit = plageSchema.shape.min.min(PENTE_TOIT_DEG.min).max(PENTE_TOIT_DEG.max);
+/** Une pente de toit, en degrés. */
+export const penteDeToitSchema = z.number().min(PENTE_TOIT_DEG.min).max(PENTE_TOIT_DEG.max);
 /** La pente de toit qu'une emprise d'un type de bâtiment tire de sa graine, en degrés. */
-export const penteDEmpriseSchema = structureDuDomaine(
-  nommerChamps(z.strictObject({ ...plageSchema.shape, min: penteDeToit, max: penteDeToit }), metaDesChamps(plageSchema, { exigees: true })),
-  DU_TYPE,
-);
+export const penteDEmpriseSchema = nommerChamps(z.strictObject(etendueMesureeSchema.shape).superRefine(bornesDuDomaine(PENTE_TOIT_DEG)), { min: { label: 'Minimum', neuve: PENTE_TOIT_DEG.min }, max: { label: 'Maximum', neuve: PENTE_TOIT_DEG.max } });
 
 /** TYPE de bâtiment d'un corps architectural ou d'une emprise : `ref('building')`, sortie élargie comme `couvertureSchema`
  *  (`defs-scenes/scene.ts`) : l'éditeur et l'authoring TS des scénarios la lisent. */
@@ -73,7 +63,7 @@ const rangsDeCotesSchema = z.array(rangDeCoteSchema).refine((rangs) => new Set(r
 /** Repère d'une emprise au plan relevé, en mètres (`Scene.origineDuReleve`) : centre (`x`, `z`), cap `a` en radians,
  *  largeur `w` et profondeur `d`, ceux que reçoivent `merchantHouse` et `house` du POC. */
 const repereDEmpriseSchema = nommerChamps(z.strictObject({
-  x: z.number(), z: z.number(), a: z.number(), w: z.number().positive(), d: z.number().positive(),
+  ...axesDuSol, a: z.number(), w: z.number().positive(), d: z.number().positive(),
 }), { x: { label: "abscisse" }, z: { label: "profondeur au plan" }, a: { label: "cap en radians" }, w: { label: "largeur", neuve: 3.23 }, d: { label: "profondeur", neuve: 6.68 } });
 
 /** Annexe `aile` de `merchantHouse` (`ailes-etroites.js`, `aile()`) : sens du rampant `pente` (0 = deux versants), rangs
@@ -338,6 +328,9 @@ const champsDuContour = {
   trousDuToit: z.array(nommerChamps(z.strictObject({ u: z.number(), v: z.number(), longM: z.number().min(0.3).max(6), largeM: z.number().min(0.3).max(4), fuite: z.literal(true).optional() }), {
     u: { label: 'abscisse locale' }, v: { label: 'profondeur locale' }, longM: { label: 'longueur le long de l’égout (m)', neuve: 1.4 }, largeM: { label: 'largeur dans la pente (m)', neuve: 1 }, fuite: { label: 'la pluie y tombe jusqu’au plancher' },
   })).min(1).optional(),
+  ruine: nommerChamps(z.strictObject({ lacet: z.number().min(0).lt(360), part: z.number().positive().max(1), resteM: z.number().positive() }), {
+    lacet: { label: 'côté tombé, en degrés, 0 au nord, 90 à l’est' }, part: { label: 'part de la maison tombée', neuve: 0.6 }, resteM: { label: 'hauteur des murs du côté tombé (m)', neuve: 1.4 },
+  }).optional(),
   toitsDeRetrait: z.array(nommerChamps(z.strictObject({ niveau: z.number().int().nonnegative(), hauteurM: z.number().positive() }), {
     niveau: { label: 'niveau couvert (0 pour le rez-de-chaussée)' }, hauteurM: { label: 'hauteur contre le mur du dessus (m)', neuve: 3 },
   })).min(1).optional(),
@@ -359,7 +352,7 @@ const champsDuContour = {
     departDeg: { label: 'angle de départ en degrés' }, toursComplets: { label: 'tours complets' }, largeurM: { label: 'largeur en mètres', neuve: 1.48 },
   }).optional(),
 } satisfies Record<string, z.ZodType> & Partial<Record<keyof typeof champsDesValeursDeMaison, never>>;
-const libellesDuContour: MetaDesChamps<typeof champsDuContour> = { aile: { label: "aile" }, gabarit: { label: "gabarit" }, toit: { label: "toit" }, tourelles: { label: "tourelles de toit" }, tourDeTreuil: { label: "tour de treuil" }, courtines: { label: "courtines vers les tours voisines" }, niveauDeRonde: { label: "étage du chemin de ronde" }, talus: { label: "talus au pied des murs" }, devers: { label: "dévers au-dessus de sa ronde" }, trousDuToit: { label: "trous du toit" }, ponton: { label: "ponton" }, retraitsDeNiveau: { label: "retraits de façade par niveau" }, toitsDeRetrait: { label: "toits des décrochements" }, fenetresManuelles: { label: "fenêtres tracées uniquement" }, visExterieure: { label: "escalier extérieur en vis" } };
+const libellesDuContour: MetaDesChamps<typeof champsDuContour> = { aile: { label: "aile" }, gabarit: { label: "gabarit" }, toit: { label: "toit" }, tourelles: { label: "tourelles de toit" }, tourDeTreuil: { label: "tour de treuil" }, courtines: { label: "courtines vers les tours voisines" }, niveauDeRonde: { label: "étage du chemin de ronde" }, talus: { label: "talus au pied des murs" }, devers: { label: "dévers au-dessus de sa ronde" }, trousDuToit: { label: "trous du toit" }, ruine: { label: "ruine" }, ponton: { label: "ponton" }, retraitsDeNiveau: { label: "retraits de façade par niveau" }, toitsDeRetrait: { label: "toits des décrochements" }, fenetresManuelles: { label: "fenêtres tracées uniquement" }, visExterieure: { label: "escalier extérieur en vis" } };
 
 /** Les valeurs d'une clôture, qui ne dépendent ni de sa nature ni de ses liaisons. */
 export const champsDesValeursDeCloture = {
@@ -542,7 +535,7 @@ export const formeDEmprise = nommerChamps(z.strictObject({
   contour: contourSimpleSchema,
   graine: z.number().int().nonnegative(),
   niveaux: z.number().int().min(1).optional(),
-  pitchDeg: z.number().min(PENTE_TOIT_DEG.min).max(PENTE_TOIT_DEG.max).optional(),
+  pitchDeg: penteDeToitSchema.optional(),
   ridgeDeg: z.number().optional(),
   hauteurDEtageM: z.number().positive().optional(),
   pansOuverts: rangsDeCotesSchema.optional(),
@@ -761,19 +754,19 @@ export const empriseSchema = formeDEmprise.superRefine((emprise, ctx) => {
 });
 
 /** Les valeurs de maison d'un modèle, toutes exigées. */
-export const valeursDuModeleSchema = structureDuDomaine(nommerChamps(z.strictObject(champsDesValeursDeMaison), libellesDesValeursDeMaison), DU_MODELE);
+export const valeursDuModeleSchema = nommerChamps(z.strictObject(champsDesValeursDeMaison), libellesDesValeursDeMaison);
 /** Les valeurs de maison qu'une déclinaison change. */
-const valeursDeDeclinaisonSchema = structureDuDomaine(nommerChamps(valeursDuModeleSchema.partial(), libellesDesValeursDeMaison), DU_MODELE);
+const valeursDeDeclinaisonSchema = nommerChamps(valeursDuModeleSchema.partial(), libellesDesValeursDeMaison);
 
 const { toit, tourelles, visExterieure, retraitsDeNiveau, fenetresManuelles, aile } = champsDuContour;
-const batisseurDePieceSchema = structureDuDomaine(nommerChamps(z.strictObject({ toit, tourelles, visExterieure, retraitsDeNiveau, fenetresManuelles, aile }), {
+const batisseurDePieceSchema = nommerChamps(z.strictObject({ toit, tourelles, visExterieure, retraitsDeNiveau, fenetresManuelles, aile }), {
   toit: libellesDuContour.toit,
   tourelles: libellesDuContour.tourelles,
   visExterieure: libellesDuContour.visExterieure,
   retraitsDeNiveau: libellesDuContour.retraitsDeNiveau,
   fenetresManuelles: libellesDuContour.fenetresManuelles,
   aile: libellesDuContour.aile,
-}), DU_MODELE);
+});
 
 type TypeDAjout = keyof typeof variantesDAjout;
 /** Chaque type d'ajout, admis ou non dans une pièce d'exemplaire : une enseigne appartient à un établissement, pas au
@@ -811,7 +804,7 @@ const ajoutDePieceSchema = z.discriminatedUnion('type', typesDAjoutDePiece.map((
 
 /** Une clé ajoutée à l'emprise entre dans la pièce par cet `omit` ; la table des libellés, clé par clé, ne compile
  *  alors plus tant qu'elle n'y est pas nommée ou retirée ici. */
-export const pieceDExemplaireSchema = structureDuDomaine(nommerChamps(
+export const pieceDExemplaireSchema = nommerChamps(
   z.strictObject({
     ...formeDEmprise.omit({ id: true, label: true, lieu: true, style: true, graine: true, batisseur: true }).shape,
     repere: repereDEmpriseSchema,
@@ -832,27 +825,27 @@ export const pieceDExemplaireSchema = structureDuDomaine(nommerChamps(
     sansAuvent: metaDEmprise.sansAuvent,
     ajouts: metaDEmprise.ajouts,
   },
-), DU_MODELE);
+);
 export type PieceDExemplaire = z.infer<typeof pieceDExemplaireSchema>;
 
 /** La façade désigne une pièce et un côté qui existent, comme les rangs de côtés d'une emprise. */
-export const exemplaireSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const exemplaireSchema = nommerChamps(z.strictObject({
   pieces: z.array(pieceDExemplaireSchema).min(1),
-  facade: structureDuDomaine(nommerChamps(z.strictObject({ piece: z.number().int().nonnegative(), cote: rangDeCoteSchema }), {
+  facade: nommerChamps(z.strictObject({ piece: z.number().int().nonnegative(), cote: rangDeCoteSchema }), {
     piece: { label: 'rang de la pièce' },
     cote: { label: 'côté' },
-  }), DU_MODELE),
+  }),
 }).superRefine(({ pieces, facade }, ctx) => {
   const piece = pieces[facade.piece];
   if (!piece)
     ctx.addIssue({ code: 'custom', path: ['facade', 'piece'], message: `pièce de façade ${facade.piece} hors de l’exemplaire, qui a ${pieces.length} pièces` });
   else if (facade.cote >= piece.contour.length)
     ctx.addIssue({ code: 'custom', path: ['facade', 'cote'], message: `côté de façade ${facade.cote} hors du contour, qui a ${piece.contour.length} côtés` });
-}), { pieces: { label: 'pièces' }, facade: { label: 'façade' } }), DU_MODELE);
+}), { pieces: { label: 'pièces' }, facade: { label: 'façade' } });
 export type Exemplaire = z.infer<typeof exemplaireSchema>;
 
 /** Une variante locale d'un modèle : ce qu'elle change, le reste venant du modèle. */
-export const declinaisonDeModeleSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const declinaisonDeModeleSchema = nommerChamps(z.strictObject({
   id: z.string().min(1),
   label: z.string().min(1),
   source: sourceRefSchema,
@@ -866,4 +859,4 @@ export const declinaisonDeModeleSchema = structureDuDomaine(nommerChamps(z.stric
   valeurs: { label: 'valeurs' },
   fonction: { label: 'fonction', hint: 'Absente, celle du modèle' },
   exemplaire: { label: 'exemplaire', hint: 'Absent, celui du modèle' },
-}), DU_MODELE);
+});

@@ -1,4 +1,4 @@
-import { rendre } from '../../../../hotes/pions/renduDAventure';
+import { rendre } from '../../../../hotes/ancien/renduDAventure';
 import { deTroisQuarts } from '../../../../hotes/pions/posture';
 import { describe, expect, it } from 'vitest';
 import { collectionDuCatalogue, entreeDe } from '../../../../src/noyau';

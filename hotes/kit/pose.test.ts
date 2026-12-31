@@ -1,19 +1,22 @@
 // @vitest-environment jsdom
 // MyEdO/game#7507
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ecran, menuDeGestes } from './ecran';
-import { monterLeGabarit } from './gabarits';
-import { plaque } from './kit';
+import { type EcranMonte, monterLeGabarit } from './gabarits';
 import { decorPose, poserLeDialogue, poserLEcran, poserLesCouches, poserLImpression, type OptionsDePose } from './pose';
 import { champ, installerLesListesAChoisir, listeAChoisir } from './saisies';
 
 const DESSINS = {
   icone: () => ({ trace: '' }), fond: () => '', paysage: () => '<i class="soir"></i>', portrait: () => '', motifs: { largeur: 1, hauteur: 1, dessins: {} }, decor: { largeur: 1, hauteur: 1 },
 };
-/** L'écran `dessus`, sans zone nommée. */
-const devant = (dessus: string) => monterLeGabarit('pageHorsScene', { page: dessus, fond: '' }, DESSINS);
+/** Une scène fixe et ses `cadres`, devant son `decor`. */
+const ecran = ({ decor = '', cadres }: { decor?: string; cadres: string }) =>
+  `<div class="ecran-plein">${decor && `<div class="decor-d-ecran">${decor}</div>`}<div class="scene-fixe">${cadres}</div></div>`;
+const geste = (nom: string, a: string) => `<button type="button" data-a="${a}">${nom}</button>`;
+/** `html`, tenu pour un écran monté. */
+function monte(html: string): EcranMonte;
+function monte(html: string): string { return html; }
 /** Un écran d'un seul cadre, sans zone nommée, devant un décor. */
-const annonce = (texte: string) => devant(ecran({ nom: 'Annonce', decor: DESSINS.paysage(), cadres: `<div class="fond">${texte}</div>` }));
+const annonce = (texte: string) => monte(ecran({ decor: DESSINS.paysage(), cadres: `<div class="fond">${texte}</div>` }));
 let racine: HTMLElement;
 beforeEach(() => {
   racine = document.createElement('main');
@@ -25,8 +28,8 @@ interface Etat { gauche?: string; cleGauche?: string; droite?: string; cleDroite
 /** Un écran à trois zones : un menu et deux corps, chacun l'identité de ce qu'il montre. */
 const troisZones = ({ gauche = '', cleGauche = 'liste', droite = '', cleDroite = 'greta', menu = '' }: Etat = {}) => {
   const corps = (nom: string, cle: string, html: string) => `<div class="defile" data-zone-posee="${nom}" data-cle="${cle}">${html}</div>`;
-  const dessus = ecran({ nom: 'Atelier', cadres: `<div data-zone-posee="menu">${menu}</div>${corps('gauche', cleGauche, gauche)}${corps('droite', cleDroite, droite)}` });
-  return monterLeGabarit('pageHorsScene', { page: dessus, fond: '' }, DESSINS);
+  const dessus = ecran({ cadres: `<div data-zone-posee="menu">${menu}</div>${corps('gauche', cleGauche, gauche)}${corps('droite', cleDroite, droite)}` });
+  return monte(dessus);
 };
 const poser = (e: Etat, o?: OptionsDePose) => poserLEcran(racine, troisZones(e), o);
 const zone = (nom: string) => racine.querySelector<HTMLElement>(`[data-zone-posee="${nom}"]`)!;
@@ -61,7 +64,7 @@ describe('la pose d’un écran', () => {
 
   it('un clic commencé sur ce qu’une frappe redessine n’est pas perdu : la pose attend qu’il finisse', () => {
     vi.useFakeTimers();
-    const gauche = (valeur: string) => champ('Nom', 'data-a="nom"', { valeur }) + plaque('Tirer', 'data-a="tirer"');
+    const gauche = (valeur: string) => champ('Nom', 'data-a="nom"', { valeur }) + geste('Tirer', 'tirer');
     poser({ gauche: gauche('Greta') });
     const joues: string[] = [];
     racine.addEventListener('change', () => poser({ gauche: gauche('Nora') }));
@@ -169,7 +172,7 @@ describe('la pose d’un écran', () => {
   });
 
   it('le focus reste au même geste ; si le geste a disparu, à sa zone', () => {
-    const bouton = (a: string, texte: string) => plaque(texte, `data-a="${a}" data-i="1"`);
+    const bouton = (a: string, texte: string) => `<button type="button" data-a="${a}" data-i="1">${texte}</button>`;
     poser({ gauche: bouton('ouvrir', 'Ouvrir') });
     nomme('ouvrir').focus();
     poser({ gauche: bouton('ouvrir', 'Ouvert') });
@@ -215,7 +218,7 @@ describe('la pose d’un écran', () => {
   });
 
   it('le paysage d’un écran en scène s’ouvre une fois : d’un geste à l’autre il tient, même quand son ciel change', () => {
-    const route = (ciel: string, classe = 'gs-route') => devant(`<div class="${classe} en-scene"><div class="gs-gravure"><svg data-ciel="${ciel}"></svg></div></div>`);
+    const route = (ciel: string, classe = 'gs-route') => monte(`<div class="${classe} en-scene"><div class="gs-gravure"><svg data-ciel="${ciel}"></svg></div></div>`);
     const ouvert = () => racine.querySelector<HTMLElement>('.gs-gravure')!.style.animation;
     const vus = [route('aube'), route('aube'), route('nuit'), route('quai', 'gs-commerce')].map((e) => { poserLEcran(racine, e, { forcer: true }); return ouvert(); });
     expect(vus).toEqual(['', 'none', 'none', '']);
@@ -263,38 +266,6 @@ describe('la pose d’un écran', () => {
   });
 });
 
-describe('le menu ⋮', () => {
-  const ouvrir = () => {
-    poser({ menu: menuDeGestes('Autres gestes', plaque('Imprimer', 'data-a="imprimer"')) });
-    const menu = racine.querySelector<HTMLDetailsElement>('details')!;
-    menu.open = true;
-    return menu;
-  };
-  it('son bouton est nommé et ses gestes sous lui', () => {
-    document.body.innerHTML = menuDeGestes('Fichiers', plaque('Importer', ''));
-    expect([document.querySelector('summary')!.getAttribute('aria-label'), document.querySelectorAll('details > .cadre .plaque').length]).toEqual(['Fichiers', 1]);
-  });
-  it('se ferme au clic dehors et après un geste, qui se joue', () => {
-    const joues: string[] = [];
-    racine.addEventListener('click', (ev) => { const a = (ev.target as Element).closest<HTMLElement>('[data-a]')?.dataset.a; if (a) joues.push(a); });
-    const menu = ouvrir();
-    souris(zone('gauche'), 'click');
-    expect(menu.open).toBe(false);
-    menu.open = true;
-    nomme('imprimer').focus();
-    souris(nomme('imprimer'), 'click');
-    expect([menu.open, joues, document.activeElement]).toEqual([false, ['imprimer'], menu.querySelector('summary')]);
-  });
-  it('se ferme par Échap, le focus à son bouton, sans fermer ce qui est derrière', () => {
-    const menu = ouvrir();
-    const derriere = vi.fn();
-    racine.addEventListener('keydown', derriere);
-    nomme('imprimer').focus();
-    nomme('imprimer').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    expect([menu.open, document.activeElement, derriere.mock.calls.length]).toEqual([false, menu.querySelector('summary'), 0]);
-  });
-});
-
 describe('les couches d’une page', () => {
   it('se posent vides, dans leur ordre, cachées au besoin', () => {
     const { vue, combat } = poserLesCouches(racine, { vue: { classes: 'vue' }, combat: { classes: 'combat', cachee: true } });
@@ -304,7 +275,7 @@ describe('les couches d’une page', () => {
 
   it('le dialogue prend le focus devant l’écran inerte, le garde redessiné, et le rend à ce qui l’a ouvert', () => {
     const { vue, dialogues } = poserLesCouches(racine, { vue: { classes: 'vue' }, dialogues: { classes: 'dialogues' } });
-    poserLEcran(vue, troisZones({ gauche: plaque('Supprimer', 'data-a="supprimer"') }));
+    poserLEcran(vue, troisZones({ gauche: geste('Supprimer', 'supprimer') }));
     nomme('supprimer').focus();
     const troupe = (n: string) => ({ titre: 'Garder en troupe', fermer: 'data-a="fermer"', corps: champ('Nombre', 'data-a="nombre"', { valeur: n }) });
     poserLeDialogue(dialogues, troupe('2'), vue);
@@ -312,14 +283,14 @@ describe('les couches d’une page', () => {
     nomme('nombre').focus();
     poserLeDialogue(dialogues, troupe('3'), vue);
     expect([document.activeElement, nomme('nombre').value]).toEqual([nomme('nombre'), '3']);
-    poserLEcran(vue, troisZones({ gauche: plaque('Supprimer !', 'data-a="supprimer"') }));
+    poserLEcran(vue, troisZones({ gauche: geste('Supprimer !', 'supprimer') }));
     poserLeDialogue(dialogues, undefined, vue);
     expect([vue.inert, dialogues.childElementCount, document.activeElement]).toEqual([false, 0, nomme('supprimer')]);
   });
 
   it('fermé alors que ce qui l’a ouvert a disparu, le dialogue rend le focus à l’écran', () => {
     const { vue, dialogues } = poserLesCouches(racine, { vue: { classes: 'vue' }, dialogues: { classes: 'dialogues' } });
-    poserLEcran(vue, troisZones({ gauche: plaque('Supprimer', 'data-a="supprimer"') }));
+    poserLEcran(vue, troisZones({ gauche: geste('Supprimer', 'supprimer') }));
     nomme('supprimer').focus();
     poserLeDialogue(dialogues, { titre: 'Supprimer ?', fermer: 'data-a="fermer"', corps: '' }, vue);
     poserLEcran(vue, troisZones());

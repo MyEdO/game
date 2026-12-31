@@ -62,7 +62,7 @@ export function progresDuRound(
 }
 
 /** Progrès d'une recharge après le jet `jet` de `tireur` : son DR et son `reloadDRBonus` sur `arme`, depuis le cumul
- *  `avant`, vers l'Indice `indice`. Lu par l'applier de la recharge. LDB 62 l.335 ; LDB 12 l.170-185 ; MDG 12 l.464 */
+ *  `avant`, vers l'Indice `indice`. Lu par l'applier de la recharge. LDB 62 l.333 ; LDB 12 l.170-185 ; MDG 58 l.27 */
 export function progresDeRecharge(
   jet: { success: boolean; sl: number; isDouble: boolean }, avant: number, indice: number, tireur: Combatant, arme: Weapon, cat: Catalogue = catalogueDuProcessus(),
 ): ReturnType<typeof extendedTestStep> {
@@ -72,7 +72,7 @@ export function progresDeRecharge(
 
 /** Progrès d'une dissipation du Sort `sort` après le jet `jet` de l'équipe `participants` (son jeteur en tête) : son DR,
  *  et +1 au jeteur qui dissipe son propre Sort, ajouté au plus haut cumul de ses participants sur ce Sort (maison :
- *  LDB 46 l.162, VDM 02 l.184). Lu par l'applier de la dissipation. LDB 46 l.160 ; VDM 02 l.182-186 ; LDB 12 l.170-185 */
+ *  LDB 46 l.165, VDM 10 l.184). Lu par l'applier de la dissipation. LDB 46 l.163 ; VDM 10 l.182-186 ; LDB 12 l.170-185 */
 export function progresDeDissipation(
   sort: { spellId: string; spellCasterId: string; ni: number }, participants: readonly Combatant[], jet: { success: boolean; sl: number; isDouble: boolean },
   cat: Catalogue = catalogueDuProcessus(),
@@ -89,7 +89,7 @@ export function progresDeLEtape(jet: NonNullable<CascadeStep['result']>, avant: 
 }
 
 /** Progrès d'un ouvrage après les Tests `jets` d'une même séance, agrégés en `jet` : un double ne compte que d'un Test au DR
- *  retenu. LDB 12 l.170-185 ; CRB 076 l.111-113 ; ADE II 04 l.98 */
+ *  retenu. LDB 12 l.170-185 ; CRB 076 l.111-113 ; ADE II 21 l.98 */
 export function progresDeLaSeance(
   jet: { success: boolean; sl: number }, jets: readonly CascadeStep['result'][], avant: number, cible: number, cat: Catalogue,
 ): ReturnType<typeof extendedTestStep> {
@@ -100,7 +100,7 @@ export function progresDeLaSeance(
 /** Progrès d'une Focalisation de `sort` par `lanceur` après son jet `res`, depuis la réserve du lanceur qui sert CE Sort
  *  (`focalisationPour`), vers son NI `ni` : une réussite cumule son `dr`, un échec son DR brut ; une réserve ajoutée au DR
  *  du Test (`parVentAuDr`) n'est pas un Test étendu, l'échec la laisse. Lu par l'applier de la Focalisation (`combat/`).
- *  LDB 46 l.130 ; VDM 02 l.131 ; LDB 12 l.170-185 ; CRB 070 l.59, l.63 */
+ *  LDB 46 l.133 ; VDM 10 l.131 ; LDB 12 l.170-185 ; CRB 070 l.59, l.63 */
 export function progresDeFocalisation(sort: SpellLike, res: Pick<FocusResult, 'success' | 'dr' | 'sl' | 'roll'>, lanceur: Combatant, ni: number, cat: Catalogue = catalogueDuProcessus()): ReturnType<typeof extendedTestStep> {
   const prev = lanceur.focus && focalisationPour(lanceur, sort, cat) ? lanceur.focus.dr : 0;
   if (politiqueDIncantation('reserve', cat) === 'parVentAuDr') {
@@ -114,7 +114,7 @@ export function progresDeFocalisation(sort: SpellLike, res: Pick<FocusResult, 's
  *  jet, son Soutien (`soutien`) compris : les cent dés de chaque Round (`issueModulee`), depuis chaque réserve atteinte, au pas que le jeu joue (`drDuJetDeFocalisation`,
  *  `progresDeFocalisation`, puis `focusCriticalDR` sur un Critique), la malepierre portée consommée Round par Round
  *  (`consumeMalepierre`). `null` sans Compétence Focalisation, ou quand une réserve atteinte ne mène jamais au NI.
- *  `modulation` : comme `castLandProbability`. LDB 46 l.128-136 ; LDB 12 l.174 ; VDM 02 l.131, l.145, l.163-165 */
+ *  `modulation` : comme `castLandProbability`. LDB 46 l.131-139 ; LDB 12 l.174 ; VDM 10 l.131, l.145, l.163-165 */
 export function roundsDeFocalisationAttendus(
   lanceur: Combatant, spell: SpellLike & { id: string }, ctx: Omit<CastTestModsContext, 'spell'>, cat: Catalogue = catalogueDuProcessus(),
   modulation?: ModulationDuJet | null,

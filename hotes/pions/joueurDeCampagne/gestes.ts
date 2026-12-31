@@ -367,8 +367,6 @@ export function brancherLaSeance(seance: Seance) {
   seance.brancher((jeu) => jouerLeGeste(seance, jeu), (reglage) => jouerLeReglageDuMenu(seance, reglage));
   addEventListener('keydown', (e) => {
     if (!section.hidden && !combatOuvert()) presserDevant(section, e);
-    if (e.key !== 'Enter' || e.defaultPrevented || section.hidden || seance.route.hidden || (e.target as Element | null)?.closest?.('button, a, input, textarea, select, dialog, .pause')) return;
-    seance.route.querySelector<HTMLElement>('[data-touche="Entrée"]:enabled')?.click();
   }, { signal: vie });
   section.addEventListener('click', (e) => { seance.regarde = (e.target as Element).closest<HTMLElement>('[data-detail]')?.dataset.detail ?? seance.regarde; }, { capture: true });
   const clics = [cliquerLaPage, cliquerLaSemaine, cliquerLeRecit, cliquerLeLieu, cliquerLOrigine, cliquerLaRoute];

@@ -1,6 +1,5 @@
-/* Les lignes et les listes du kit (#5236) : la ligne libellé-valeur et sa mesure, la note, l'étiquette, la mention, le filet, la
-   puce, la ligne de liste et ses options au bout, et le séparateur (`textes.ts`, `listes.ts`), et la racine de la mesure des Blessures
-   (`fiche.ts`). */
+/* Les lignes et les listes du kit (#5236) : la ligne libellé-valeur et sa mesure, la note, la puce, la ligne de liste et le
+   séparateur (`textes.ts`, `listes.ts`). */
 /* la ligne libellé-valeur : le libellé en rubrique, la valeur sur la ligne du libellé, en Fell 15 ou en chiffres 14 ;
    empilée, la valeur dessous ; la jauge d'une mesure sous les deux ; tabulaire, une entrée en Spectral 13,5 et sa
    valeur à droite, sur 24 */
@@ -24,41 +23,10 @@ tr.libelle-valeur>td.valeur.nombre{font-family:"Chiffres",sans-serif;font-weight
 /* la note : Spectral italique 12,5 / 16 ; sur parchemin, à l'encre brune ; la consigne 17 / 23 à l'encre, son filet à gauche ; l'avertissement en or, sur parchemin au sang */
 .glose{display:block;font-family:"Spectral",serif;font-style:italic;font-weight:400;font-size:12.5px;line-height:16px;letter-spacing:0;color:var(--creme-2)}
 .parchemin .glose{color:var(--encre-2)}
-.parchemin :is(.bois,.plaque) .glose{color:var(--creme-2)}
+.parchemin .bois .glose{color:var(--creme-2)}
 .glose.consigne{font-size:17px;line-height:23px;color:var(--encre);padding-left:24px;border-left:1px solid var(--filet-encre)}
-.glose.avertissement,.parchemin .plaque .glose.avertissement,.parchemin .bois .glose.avertissement{color:var(--or)}
+.glose.avertissement, .parchemin .bois .glose.avertissement{color:var(--or)}
 .parchemin .glose.avertissement{color:var(--encre-rouge)}
-/* l'étiquette : rectangle, pastille ou compte (en chiffres) ; au repos, le voile de son fond : sur bois, l'ivoire sur l'ombre au liseré d'or,
-   sur parchemin, l'encre sur le voile au trait d'encre ; teintes or, cire, fer ; la valeur qui suit le texte, en chiffres */
-.etiquette{display:inline-flex;align-items:center;gap:5px;flex:none;box-sizing:border-box;margin:0;white-space:nowrap;font-style:normal;text-shadow:none;text-transform:none;border:1px solid var(--filet-or-vif);color:var(--ivoire);background:var(--ombre)}
-:where(.parchemin) .etiquette{border-color:var(--trait-encre);color:var(--encre);background:var(--voile)}
-:where(.parchemin .bois) .etiquette{border-color:var(--filet-or-vif);color:var(--ivoire);background:var(--ombre)}
-.etiquette.or{border-color:var(--laiton-ombre);color:var(--sur-dorure);background:linear-gradient(180deg,var(--dorure-eclat),var(--dorure))}
-.etiquette.cire{border-color:var(--encre-rouge-3);color:var(--ivoire);background:linear-gradient(180deg,var(--cire-clair),var(--sang))}
-.etiquette.fer{border-color:var(--noir);color:var(--eteint);background:linear-gradient(180deg,var(--fer-clair),var(--fer-sombre))}
-.etiquette.rectangle{height:19px;padding:0 9px;border-radius:2px;font-family:"Fell SC",serif;font-weight:400;font-size:12.5px;line-height:15px;letter-spacing:1px}
-.etiquette.pastille{height:21px;padding:0 10px;border-radius:11px;font-family:"Fell SC",serif;font-weight:400;font-size:10.5px;line-height:15px;letter-spacing:.8px}
-.etiquette.compte{height:21px;padding:0 9px;border-radius:11px;font-family:"Chiffres",sans-serif;font-weight:600;font-size:11.5px;line-height:15px;letter-spacing:.2px}
-.puces-en-ligne{display:flex;align-items:center;gap:4px;min-width:0;overflow:hidden}
-.puces-en-ligne>*{flex:0 1 auto;min-width:0}
-.puces-en-ligne>.autres{flex:none}
-.puces-en-ligne .etiquette{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.puces-en-ligne .etiquette em{margin-left:5px}
-.etiquette em{font-family:"Chiffres",sans-serif;font-style:normal;font-weight:600;font-size:10.5px;letter-spacing:0;opacity:.75}
-/* la mention d'une chose de règle (`mention`) : une étiquette ; son rang à la taille de son nom ; ce qui dessert au sang,
-   sur le voile */
-.mention em{font-size:inherit;opacity:1}
-.mention.malus{border-color:var(--encre-rouge);color:var(--encre-rouge)}
-/* la mesure des Blessures ne fait pas de boîte : sa ligne se pose dans le flux de son hôte */
-.mesure-des-blessures{display:contents}
-/* le filet : deux traits, un losange au milieu s'il en porte un ; teinte du fond ; sans marge, son écart est du placement */
-.filet{display:flex;align-items:center;color:var(--creme-2)}
-.parchemin .filet{color:var(--encre-2)}
-.filet.or{color:var(--or)}
-.filet::before,.filet::after{content:"";flex:1;height:1px;background:currentColor;opacity:.5}
-.filet.fondu::before{background:linear-gradient(90deg,transparent,currentColor)}
-.filet.fondu::after{background:linear-gradient(90deg,currentColor,transparent)}
-.filet .losange{margin:0 10px}
 /* la puce : le losange plein de 7, la coche ; de la teinte du texte */
 .losange{flex:none;width:7px;height:7px;transform:rotate(45deg);background:currentColor}
 .coche{flex:none;display:flex}
@@ -69,10 +37,8 @@ tr.libelle-valeur>td.valeur.nombre{font-family:"Chiffres",sans-serif;font-weight
 :where(.bois) .ligne-de-liste{border-bottom-color:var(--filet-creme);color:var(--ivoire)}
 :where(.bois .parchemin) .ligne-de-liste{border-bottom-color:var(--filet-encre);color:var(--encre)}
 .ligne-de-liste:is(.a-precision,.a-deux-lignes){height:44px}
-/* une ligne qui porte une plaque : la plaque à 3 du filet, deux plaques voisines à 6 */
-.ligne-de-liste:has(>.plaque):not(.a-precision,.a-deux-lignes){height:34px}
 /* une ligne dont l'image distingue (un médaillon, un portrait) : 44, plaque ou non */
-.ligne-de-liste:has(>:is(.medaillon,.portrait,.champ,.liste-a-choisir)):not(.a-precision,.a-deux-lignes){height:44px}
+.ligne-de-liste:has(>:is(.portrait, .champ, .liste-a-choisir)):not(.a-precision,.a-deux-lignes){height:44px}
 /* une ligne dont le bout se saisit : le champ étroit, la liste à choisir à côté du nom ; un chiffre au-delà de son maximum, au sang */
 .ligne-de-liste>.champ{flex:none;width:64px}
 .ligne-de-liste>.liste-a-choisir{flex:0 1 220px;min-width:0}
@@ -96,31 +62,33 @@ tr.libelle-valeur>td.valeur.nombre{font-family:"Chiffres",sans-serif;font-weight
 :where(.bois) .ligne-de-liste>em.chiffres{color:var(--creme-2)}
 :where(.bois .parchemin) .ligne-de-liste>em.chiffres{color:var(--encre-2)}
 .ligne-de-liste.choisie>em.chiffres{color:var(--encre-2)}
-.ligne-de-liste>em.chiffres.depasse{color:var(--encre-rouge)}
 .ligne-de-liste.choisie{border:2px solid var(--laiton);border-radius:3px;background:var(--choisi);box-shadow:0 0 0 1px var(--contour),0 2px 5px var(--brou);color:var(--encre)}
 .ligne-de-liste.choisie>.n small{color:var(--encre-2)}
 /* une ligne ou une étiquette qui se presse s'éclaire au survol */
 .ligne-de-liste:is([data-jeu],[data-a]):hover:not(.choisie,.refusee){background:var(--reflet)}
 :where(.parchemin) .ligne-de-liste:is([data-jeu],[data-a]):hover:not(.choisie,.refusee){background:var(--voile)}
-.etiquette:is([data-jeu],[data-a]):hover{filter:brightness(1.25)}
 .ligne-de-liste.refusee{color:var(--encre-voile)}
 :where(.bois) .ligne-de-liste.refusee{color:var(--creme-voile)}
 :where(.bois .parchemin) .ligne-de-liste.refusee{color:var(--encre-voile)}
 .ligne-de-liste.choisie.refusee{color:var(--encre-2)}
 .ligne-de-liste.refusee .nom-propre{color:inherit}
-.ligne-de-liste.refusee :is(.etiquette,svg){opacity:.45}
-/* les options au bout d'une ligne de la fenêtre du bas (`fenetreDuBas`) : leurs plaques en rangée centrée, à 8, chacune
-   à 104 au moins */
-#jet .options{display:flex;justify-content:center;gap:8px}
-#jet .options .plaque{flex:none;min-width:104px}
+.ligne-de-liste.refusee svg{opacity:.45}
 /* le séparateur ne fait pas de boîte : son texte se lit avec celui qu'il sépare, dans une rangée flexible comme ailleurs */
 .separateur{display:contents}
-/* le journal dans un cadre (`journalAuPied`) : ses dernières lignes, le reste au défilement */
-[data-zone="journal.lignes"]>.defile.au-pied{max-height:168px}
 /* sous 900 px, un nom long se lit en entier, sa ligne à sa hauteur */
 @media (max-width:899px){
   .ligne-de-liste.a-deux-lignes{height:auto;min-height:44px;padding-block:3px}
   .ligne-de-liste.a-deux-lignes>.n{display:block}
   .ligne-de-liste.a-precision{height:auto;min-height:44px;padding-block:3px}
   .ligne-de-liste>.n>.precision{white-space:normal}
+}
+/* ce qui défile dans sa place, en hauteur seule, à la molette ou par la barre du kit (`jetons.css`) */
+.defile{min-height:0;overflow-x:hidden;overflow-y:auto}
+/* à l'étroit, une ligne qui se règle à un champ tient sur deux rangs, son nom et la liste où il se précise sur le premier */
+@media (max-width:899px){
+  .ligne-de-liste:has(>.champ){flex-wrap:wrap;row-gap:2px;height:auto;min-height:28px;padding-block:3px}
+  .ligne-de-liste:has(>.champ)>.n{flex:1 1 calc(100% - 60px);max-width:100%}
+  .ligne-de-liste:has(>.champ)>.n:first-child{flex-basis:100%}
+  .ligne-de-liste:has(>:is(.n,.liste-a-choisir)):has(>.champ){justify-content:flex-end}
+  .ligne-de-liste.ligne-de-liste:has(>.champ)>.liste-a-choisir{flex:1 1 calc(100% - 160px)}
 }

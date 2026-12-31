@@ -7,7 +7,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 103,
-      "note": "MDG 13 l.17-18, l.62, l.99-106"
+      "note": "MDG 60 l.7-8, MDG 61 l.26, l.62-67"
     },
     "skill": {
       "id": "voile"
@@ -33,7 +33,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 103,
-      "note": "MDG 13 l.19, l.62, l.99-106"
+      "note": "MDG 60 l.9, MDG 61 l.26, l.62-67"
     },
     "skill": {
       "id": "ramer"
@@ -63,9 +63,9 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 99,
-      "note": "MDG 12 l.311 ; MSRC 12 l.255"
+      "note": "MDG 56 l.115 ; MSRC 39 l.248"
     },
-    "maison": "MDG 13 l.571-580 n'imprime que trois colonnes de Localisation (Avirons, Voile, Avirons et Voile) : un bateau que seule la vapeur meut lit la colonne Avirons, celle d'un bateau sans gréement. #7491",
+    "maison": "MDG 68 l.9-18 n'imprime que trois colonnes de Localisation (Avirons, Voile, Avirons et Voile) : un bateau que seule la vapeur meut lit la colonne Avirons, celle d'un bateau sans gréement. #7491",
     "skill": {
       "id": "metier",
       "spec": "ingenieur"
@@ -88,7 +88,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 27,
-      "note": "EDOC 07 l.229-243 ; SWC 05 l.161"
+      "note": "EDOC 044 l.48-62 ; SWC 05 l.161"
     },
     "skill": {
       "id": "conduite-d-attelage"
@@ -108,9 +108,9 @@
     "source": {
       "book": "temple-of-spite",
       "page": 60,
-      "note": "TOS 24 l.7-11, l.41-47 ; MDG 13 l.273"
+      "note": "TOS 24 l.7-11, l.41-47 ; MDG 63 l.110"
     },
-    "maison": "TOS 24 l.11 ne donne ni colonne de Localisation ni emplacement à la bête : le navire lit la colonne Avirons, celle d’un bateau sans gréement, et ses bêtes tiennent le harnachement (EDOC 07 l.336-338). #7491",
+    "maison": "TOS 24 l.11 ne donne ni colonne de Localisation ni emplacement à la bête : le navire lit la colonne Avirons, celle d’un bateau sans gréement, et ses bêtes tiennent le harnachement (EDOC 047 l.27-29). #7491",
     "skill": {
       "id": "dressage"
     },
@@ -210,7 +210,7 @@
       "page": 112,
       "note": "DPG 30 l.27, l.37, l.109"
     },
-    "maison": "Le livre n’imprime pas de table de Localisation : la colonne Avirons, celle d’un bateau sans gréement, comme pour les roues à aubes. MDG 12 l.313 donne au moteur la Compétence de son ingénieur. #7491",
+    "maison": "Le livre n’imprime pas de table de Localisation : la colonne Avirons, celle d’un bateau sans gréement, comme pour les roues à aubes. MDG 56 l.117 donne au moteur la Compétence de son ingénieur. #7491",
     "skill": {
       "id": "voile"
     },
@@ -322,7 +322,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 33,
-      "note": "MDG 04 l.142-150"
+      "note": "MDG 21 l.31-39"
     },
     "maison": "Le livre ne dit pas comment la cloche se manœuvre : elle pend au bout d’un câble, ne se déplace pas d’elle-même, et son robinet demande la Compétence de ses Tests. Aucune table de Localisation : la colonne Avirons, celle d’une coque sans gréement. #7491",
     "skill": {

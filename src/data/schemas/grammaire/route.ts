@@ -1,12 +1,12 @@
 import { metaDesChamps, nommerChamps } from './meta';
 /**
  * BILLETS et PROVENANCES d'une route de la carte du monde (`worldMap.routes[]`, `defs-scenes/worldmap.ts`) :
- * les nœuds que les concepts du lexique des structures portent (`interne/poses.ts`, #3012). EDO 01 l.142 ; #2533.
+ * les nœuds que les concepts du lexique des structures portent (`interne/poses.ts`, #3012). EDO 09 l.67 ; #2533.
  */
 import { z } from 'zod';
 import { enumNomme } from './valeurs/enums';
 import { maisonSchema, sourceRefSchema } from './valeurs/source';
-import { ouReserve, palierSchema, plageEntiereSchema } from './valeurs/plages';
+import { bornesDuDomaine, ouReserve, palierSchema, plageSchema } from './valeurs/plages';
 import { refuserSansProvenance } from './document';
 import { marquerCollection, marqueDeRecord } from './collection-cle';
 import { idDe, ref, refs, type PorteeLocale } from './ref';
@@ -28,11 +28,10 @@ export const travelModeSchema = ouReserve(idDe('vehicle', undefined, { nue: true
 
 /** Mode d'un véhicule terrestre, ou remorquage d'une coque hors d'état (`reparationsDeCoqueSchema`) : ce qui le tire ou le porte,
  *  de combien à combien, et la part de son Encombrement et de sa charge qui pèse à ses porteurs ou à ses bêtes.
- *  EDOC 07 l.231-249 ; SWC 05 l.13 ; EW 19 l.139 */
+ *  EDOC 044 l.50-68 ; SWC 05 l.13 ; EW 19 l.139 */
 export const tractionSchema = nommerChamps(
-  z.strictObject({ ...plageEntiereSchema.shape, par: enumNomme({ animaux: 'Animaux', porteurs: 'Porteurs' }), part: z.number().positive().max(1) })
-    .refine((x) => x.min >= 1 && x.min <= x.max, { path: ['max'], message: 'le maximum est sous le minimum' }),
-  { ...metaDesChamps(plageEntiereSchema, { exigees: true }), par: { label: 'tiré ou porté par' }, part: { label: 'part du poids portée ou tirée' } },
+  z.strictObject({ ...plageSchema.shape, par: enumNomme({ animaux: 'Animaux', porteurs: 'Porteurs' }), part: z.number().positive().max(1) }).superRefine(bornesDuDomaine({ min: 1 })),
+  { ...metaDesChamps(plageSchema, { exigees: true }), par: { label: 'tiré ou porté par' }, part: { label: 'part du poids portée ou tirée' } },
 );
 
 /** Prix d'un passage par classe du véhicule (`vehicles.json` `travel.classes[].id`), en sous par passager. */
@@ -50,7 +49,7 @@ export const marchandageDeBilletSchema = nommerChamps(z.strictObject({
   paliers: z.array(palierDeBilletSchema).optional(),
 }), { presetId: { label: "vendeur (preset PNJ)" , texte: { regime: "technique"} }, paliers: { label: "paliers" } });
 
-/** `RouteBillet` (`noyau/worldMap.ts`) — billet d'auteur d'un passage payant (`EDO 01 l.142`). La
+/** `RouteBillet` (`noyau/worldMap.ts`) — billet d'auteur d'un passage payant (`EDO 09 l.67`). La
  *  contiguïté de `suite` se valide à la carte (`worldMapSchema`), les classes et `depuis` à la route. */
 export const routeBilletSchema = nommerChamps(z.strictObject({
   price: prixParClasseSchema,

@@ -48,13 +48,16 @@ const sections = (projets: readonly ProjetDesPlateaux[], designe: boolean): stri
 /** Vrai si la scène n'est qu'un sol nu, une seule couche d'une seule tuile : une étape où l'on passe, pas un terrain. */
 const solNu = ({ scene: { layers } }: PlateauDuProjet): boolean => layers.length === 1 && new Set(layers[0].tiles).size === 1;
 
-/** Les images des plateaux des `projets`, à fabriquer pour le site : le nom de chacune et le dessin de son terrain
+/** Les images des plateaux des `projets`, à fabriquer pour le site : le nom de chacune et ce qui dessine son terrain
  *  (`terrainDuPlateau`), à la largeur d'une carte. */
-export const imagesDesPlateaux = (projets: readonly ProjetDesPlateaux[]): { fichier: string; svg: string }[] =>
-  projets.flatMap((p) => p.plateaux.map((s) => {
-    const plateau = dessinerLePlateau(terrainDuPlateau(s));
-    return { fichier: fichierDeLImage(p.id, s.scene.id), svg: plateauCadre(plateau, LARGEUR_DU_PLATEAU / plateau.cadrage.largeur) };
-  }));
+export const imagesDesPlateaux = (projets: readonly ProjetDesPlateaux[]): { fichier: string; dessiner: () => string }[] =>
+  projets.flatMap((p) => p.plateaux.map((s) => ({
+    fichier: fichierDeLImage(p.id, s.scene.id),
+    dessiner: () => {
+      const plateau = dessinerLePlateau(terrainDuPlateau(s));
+      return plateauCadre(plateau, LARGEUR_DU_PLATEAU / plateau.cadrage.largeur);
+    },
+  })));
 
 /** Monte dans `racine` la page des `projets`, et sa recherche ; en mode « désigner », elle ne montre que de vrais terrains
  *  (`solNu`), et presser une carte passe son plateau à `designer`. */

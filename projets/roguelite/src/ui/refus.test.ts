@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 import { texteDe } from '../../../../src/lib/insecables.testkit';
-import { rendre } from '../../../../hotes/pions/renduDAventure';
+import { mettreEnForme } from '../../../../hotes/kit/survols';
+import { rendre } from '../../../../hotes/ancien/renduDAventure';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { determinationDe, varierLaReserve } from '../../../../src/engine/talentEffects';
 import * as J from '../jeu';
 import { poserLaBourse, poserLesTrophees } from '../jeu/bourse.testkit';
 import { poserLeNiveau } from '../jeu/hameau.testkit';
 import { tombeDeTest } from '../../../../src/engine/combattantDeTest.testkit';
-import { mettreEnForme } from '../../../../hotes/kit/survols';
-import { installerLesBulles, texteDeLApercu } from '../../../../hotes/pions/aventure.testkit';
+import { installerLesBulles, texteDeLApercu } from '../../../../hotes/ancien/aventure.testkit';
 import { ecranDuHeros, type Onglet } from './fiche';
 import { ecranDeLExpedition, ecranDuHameau, type ChoixDeSalle } from './lieux';
 import { panneauDeService, type Emplacement, type Service } from './services';
@@ -82,12 +82,12 @@ function ditAuSurvol(el: HTMLElement): string {
   return texteDe(bulle.hidden ? document.querySelector('.apercu-du-jeu .pied') : bulle) ?? '';
 }
 
-/** La raison `raison` telle que le survol l'écrit, ses sommes en pièces. */
-function ecrite(raison: string): string {
-  const hote = document.createElement('p');
-  hote.textContent = raison;
-  mettreEnForme(hote);
-  return texteDe(hote) ?? '';
+/** La raison `raison` telle que la bulle la montre, ses sommes en pièces. */
+function enPieces(raison: string): string {
+  const el = document.createElement('div');
+  el.textContent = raison;
+  mettreEnForme(el);
+  return texteDe(el)!;
 }
 
 /** Tout ce qu'un écran dit hors de la raison de ses gestes fermés : son texte, ses bulles et ses aperçus. */
@@ -120,7 +120,7 @@ describe('chaque geste fermé dit sa raison une fois, au survol', () => {
       const raison = el.dataset.bulle;
       const geste = `${el.className} « ${el.textContent?.trim().slice(0, 40)} »`;
       expect(raison, geste).toBeTruthy();
-      expect(ditAuSurvol(el), geste).toBe(ecrite(raison!));
+      expect(ditAuSurvol(el), geste).toBe(enPieces(raison!));
       expect(ditAilleurs(hote).filter((d) => d.includes(raison!)), `${geste} : « ${raison} » redit`).toEqual([]);
     }
     hote.remove();

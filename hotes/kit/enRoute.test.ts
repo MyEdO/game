@@ -11,7 +11,7 @@ const montrer = (disposition: string, zones: Zones, o: Partial<VueEnRoute> = {})
   poserPourLire(enRoute({ zones, disposition, refus: null, bord: { postes: false, membre: '' }, bataille: '', taverne: {}, ...o }, d));
 const jeux = (page: ParentNode, dans = '') => [...page.querySelectorAll(`${dans} [data-jeu]`)].map(jeuDuClic);
 const jauge = (id: string, courant: number, max: number, o: Partial<Jauge> = {}): Jauge => ({ type: 'jauge', id, ton: 'neutre', libelle: id, courant, max, texte: `${courant} / ${max}`, ...o });
-const partir = bouton('jetLancer@cascade*', 'Tout lancer', { type: 'jetLancer', args: ['cascade'] });
+const partir = bouton('jetLancer@cascade', 'Lancer', { type: 'jetLancer', args: ['cascade'] });
 const cadence = bouton('jourParJour', 'Jour par jour', { type: 'fixerLaCadence', args: ['jourParJour'] });
 const chemin = (paysage: Paysage['paysage'], ...plus: Element[]): Zones => ({
   'fenetre.titre': [ligne('titre', 'Voyage')], 'fenetre.gestes': [partir],

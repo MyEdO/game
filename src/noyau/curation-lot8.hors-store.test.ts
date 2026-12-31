@@ -41,7 +41,7 @@ describe('désambiguïsation et classification', () => {
     const choc = findSpellById('choc')!; // Magie mineure
     expect(spellSupportOf(choc)).toBe('mecanique');
     const lumiere = findSpellById('lumiere')!;
-    // LDB 47 l.192 : la luminosité au choix du lanceur, son Test de Focalisation compris.
+    // LDB 47 l.190 : la luminosité au choix du lanceur, son Test de Focalisation compris.
     expect(spellSupportOf(lumiere)).toBe('mecanique');
     // LDB 48 : le hurlement de douleur est un bruit (`bruit`) de l'échec au Test de Calme.
     const cauteriser = findSpellById('cauteriser')!;

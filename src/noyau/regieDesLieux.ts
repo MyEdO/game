@@ -1,6 +1,6 @@
 /**
  * LA RÉGIE DES LIEUX (MyEdO/game#6075) : à la clôture d'un tour, sous la règle optionnelle `regie-des-lieux`, ce que chaque lieu rapporte à qui le tient, puis, sous `cout-de-la-guerre`,
- * la solde de sa garnison : entière, à demi, ou due à des hommes qui partent. ADE II 08 l.55-56 ; EDOC 05 l.236-242
+ * la solde de sa garnison : entière, à demi, ou due à des hommes qui partent. ADE II 27 l.42 ; EDOC 027 l.3-9
  */
 import type { Get, Set } from './flowTypes';
 import type { EtatDesPostes, Jeu } from './etat';
@@ -58,7 +58,7 @@ type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;
 /** Les semaines de charges d'avance sans lesquelles nul n'engage d'homme ni d'ouvrage. Valeur maison. */
 const SEMAINES_DE_CHARGES = 2;
 
-/** Les postes du lieu `place` que paie qui le tient : les siens, hors du Guet que paie son conseil. PUR. EDOC 05 l.238 */
+/** Les postes du lieu `place` que paie qui le tient : les siens, hors du Guet que paie son conseil. PUR. EDOC 027 l.5 */
 function postesDuSeigneur(s: EnJeu, place: MapPlace): PosteDuLieu[] {
   const enseigne = enseigneDeLaGarde(s, place.id);
   return enseigne ? postesSousLEnseigne(s, place, enseigne).filter((p) => p !== 'guet' || !gouvernementEnPlace(s, place)) : [];
@@ -107,7 +107,7 @@ const dire = (get: Get, lieu: IdDeLieu, fait: { etat: 'demie' } | { etat: 'impay
   s.ecrireAuJournal({ sorte: 'tour', fait: { genre: 'solde-du-lieu', numero: s.tourDeCampagne!.numero, lieu: designeLeLieu(s.worldMap, lieu), ...fait } });
 };
 
-/** Les hommes impayés du lieu `lieu` partent (`disperser`) : ils y sont à remplacer, quand l'argent reviendra (`peutRecruter`). ADE II 08 l.56 */
+/** Les hommes impayés du lieu `lieu` partent (`disperser`) : ils y sont à remplacer, quand l'argent reviendra (`peutRecruter`). ADE II 27 l.42 */
 function laisserPartirLaGarnison(get: Get, set: Set, lieu: IdDeLieu): void {
   const s = get();
   const partent = hommesDuSeigneur(s, garanti(placeById(s.worldMap!, lieu), lieu, 'lieu impayé'));
@@ -119,7 +119,7 @@ function laisserPartirLaGarnison(get: Get, set: Set, lieu: IdDeLieu): void {
   dire(get, lieu, { etat: 'partie', ...(groupeVoitLaGarde(s, lieu) ? { hommes: nombreDHommes(partent) } : {}) });
 }
 
-/** L'issue du Test qui retient la garnison impayée du lieu `lieu` : réussi, elle tient autant de jours que son DR `sl` ; raté, elle part. ADE II 08 l.56 */
+/** L'issue du Test qui retient la garnison impayée du lieu `lieu` : réussi, elle tient autant de jours que son DR `sl` ; raté, elle part. ADE II 27 l.42 */
 function jugerLaSolde(get: Get, set: Set, lieu: IdDeLieu, { success, sl }: { success: boolean; sl: number }): void {
   if (!success) return laisserPartirLaGarnison(get, set, lieu);
   const s = get();
@@ -132,7 +132,7 @@ function jugerLaSolde(get: Get, set: Set, lieu: IdDeLieu, { success, sl }: { suc
 export const retenirLaGarnison = (get: Get, set: Set, lieu: IdDeLieu, step: CascadeStep): void =>
   jugerLaSolde(get, set, lieu, garanti(step.result, step.id, 'jet du capitaine'));
 
-/** Paie `jours` jours de la garnison du lieu `place`, entière, à demi, ou pas ; impayée deux jours, son chef la retient au Test, rendu s'il est un héros. ADE II 08 l.55-56 */
+/** Paie `jours` jours de la garnison du lieu `place`, entière, à demi, ou pas ; impayée deux jours, son chef la retient au Test, rendu s'il est un héros. ADE II 27 l.42 */
 function solderLaGarnison(get: Get, set: Set, place: MapPlace, jours: number): BuiltCascadeStep | undefined {
   const s = get();
   const { id: lieu } = place;

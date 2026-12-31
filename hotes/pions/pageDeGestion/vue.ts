@@ -2,7 +2,6 @@
 import type { ZonesDuCompendium } from '../../../src/hote/compendium';
 import type { TenueAuCommerce } from '../../../src/hote/commerce';
 import type { ComptoirEnScene, RegardAuComptoir } from '../../../src/hote/comptoirEnScene';
-import type { DomaineEnVue } from '../../../src/hote/domaines';
 import type { ZonesDeLaSuite } from '../../../src/hote/ecran/ensemble';
 import type { ZonesDeLEcran } from '../../../src/hote/ecran/zones';
 import type { RecitEnScene } from '../../../src/hote/recit';
@@ -10,16 +9,16 @@ import type { RencontreEnScene } from '../../../src/hote/rencontreEnScene';
 import type { VueDeLAccueil } from '../../kit/accueilDeScene';
 import type { VueDeLaTable, VueDuSalon } from '../../kit/enLigneDeScene';
 import type { VueDeLaFaction } from '../../kit/factionDeScene';
-import type { GesteEnRond } from '../../kit/kit';
 import type { VueDuLieu } from '../../kit/lieuDeScene';
 import type { MondeAMontrer } from '../carte';
 import type { DepartDuGroupe } from '../partieDeGestion';
 import type { MenuEnScene } from '../pauseDeScene';
+import type { Cadre } from './cadre';
 
 export type ZonesDuPanneau = ZonesDeLEcran & Partial<ZonesDeLaSuite>;
 
-/** La consigne du moment : l'objectif, et ce qui y mène. */
-export interface Consigne { objectif: string; aide: string }
+/** L'étape du moment d'une page qui en tient une : l'objectif, ce qui y mène, et ce qu'elle dessine elle-même des zones qu'aucun écran ne montre. */
+export interface Etape { objectif: string; aide: string; dessiner: (zones: ZonesDuPanneau & ZonesDeLaSuite, c: Cadre) => void }
 
 export type Vue = { refus: string | null; menu?: MenuEnScene } & (
   | { type: 'repos' }
@@ -29,8 +28,9 @@ export type Vue = { refus: string | null; menu?: MenuEnScene } & (
   | { type: 'salon' } & Omit<VueDuSalon, 'refus'>
   | { type: 'table' } & Omit<VueDeLaTable, 'refus'>
   | { type: 'compendium'; zones: ZonesDuCompendium }
-  | { type: 'lieu'; zones: ZonesDuPanneau; consigne?: Consigne; sortie?: GesteEnRond; avis?: string; colonie?: DomaineEnVue }
-  | { type: 'panneau'; disposition?: string; scene?: { rencontre: RencontreEnScene | null; gravure?: string | null }; garde?: true; monde: MondeAMontrer | null; auCarnet?: () => void; auLieu?: Pick<VueDuLieu, 'sortie' | 'appel' | 'nouvelles'>; comptoir?: (regard: RegardAuComptoir) => ComptoirEnScene | null; depart?: DepartDuGroupe | null; commerce?: (tenue: TenueAuCommerce) => Partial<ZonesDeLEcran> | null; duJet?: Partial<ZonesDeLEcran> | null; zones: ZonesDuPanneau; etape?: Consigne & { fond?: DomaineEnVue } }
+  /** Ce que la page dessine elle-même. */
+  | { type: 'propre'; dessiner: (c: Cadre) => void }
+  | { type: 'panneau'; disposition?: string; scene?: { rencontre: RencontreEnScene | null; gravure?: string | null }; monde: MondeAMontrer | null; auCarnet?: () => void; auLieu?: Pick<VueDuLieu, 'sortie' | 'appel' | 'nouvelles'>; comptoir?: (regard: RegardAuComptoir) => ComptoirEnScene | null; depart?: DepartDuGroupe | null; commerce?: (tenue: TenueAuCommerce) => Partial<ZonesDeLEcran> | null; duJet?: Partial<ZonesDeLEcran> | null; zones: ZonesDuPanneau; etape?: Etape }
 );
 
 export type Panneau = Extract<Vue, { type: 'panneau' }>;

@@ -1,101 +1,106 @@
-/** Ce qui se pose par-dessus la carte du monde : son cartouche, ses ronds, ses panneaux, sa mini-carte et son socle. */
-import { dessinDeLIcone } from '../../../src/hote/icones';
+/** Ce qui se pose par-dessus la carte du monde : ses deux panneaux, et au pied le groupe, où l'on est et ce qui s'y fait. */
 import { teintesDesFactions } from '../../../src/hote/projection';
-import { filtrerLesDomaines, nomDeLaFiche, registreDesDomaines } from '../../kit/domaines';
-import { ajusterLaScene, cadreA, CADRES, ecran, place, PLACES_SUR_LA_SURFACE } from '../../kit/ecran';
-import { carte, cartouche } from '../../kit/figures';
-import { cadre, croix, esc, gesteEnRond, plaque, rond, rondsDuZoom } from '../../kit/kit';
-import { defilerAuPied } from '../../kit/listes';
-import { glose } from '../../kit/textes';
-import { ecuDuPlan } from '../compagnies';
-import type { CarteOuverte, PanneauDeLaCarte } from './modele';
-import { apercuDeLaCompagnie, miniCarte, nomDuLieu, ouEst, panneauDeLaCompagnie, panneauDuLieu, sortieDeLaVille } from './panneaux';
+import { membresAuPied } from '../../kit/grandeScene';
+import { esc } from '../../kit/kit';
+import {
+  appelDeScene,
+  barreDeScene,
+  outilDeScene,
+  panneauDeScene,
+  type GesteDeScene,
+  type GroupeDeScene,
+  type OutilDeScene,
+} from '../../kit/piecesDeScene';
+import { filtrerLeRegistre, registreDeScene, type PageDuRegistre } from '../../kit/registreDeScene';
+import type { CarteOuverte } from './modele';
+import { ficheDeLaCompagnie, ficheDuLieu, listeDesCompagnies, registreDe, sortieDeLaVille } from './panneaux';
 
 export const panneauAGauche = (s: CarteOuverte) => s.m.panneaux.find((p) => p.aGauche);
 
 export const compagnieChoisie = (s: CarteOuverte) => (s.choix && 'compagnie' in s.choix ? s.choix.compagnie : null);
 
-const teinte = (s: CarteOuverte) => teintesDesFactions(s.m.monde);
+const LACHER: GesteDeScene = { nom: 'Fermer', touche: 'Échap', attrs: 'data-lacher' };
+/** Le panneau de la page `p`, `fermer` au bout de ses outils, dans la colonne `classe` ; `cle` garde son défilement. */
+const colonne = (s: CarteOuverte, classe: string, { titre, sousTitre, corps, pied }: PageDuRegistre, cle: string, fermer: GesteDeScene): string =>
+  `<div class="${classe}">${panneauDeScene({ titre, sousTitre, corps, cle, pied: pied + barreDeFermeture(fermer) }, s.dessins)}</div>`;
+const barreDeFermeture = (g: GesteDeScene): string => `<nav class="gs-outils">${outilDeScene(g)}</nav>`;
 
-const panneau = (s: CarteOuverte): string => {
-  if (!s.choix) return '';
-  const o = { classe: 'panneau-de-la-carte', tete: croix(s.m.icones.fermer, 'data-lacher', 'petit') };
-  if ('panneau' in s.choix) {
-    const p = s.m.panneaux.find((x) => x.id === (s.choix as { panneau: string }).panneau)!;
-    const lieu = s.choix.fiche?.lieu;
-    const contenu = typeof p.contenu === 'string' ? p.contenu : registreDesDomaines({ ...p.contenu, carte: s.m.monde.lieux.some((l) => l.id === lieu) }, s.choix.fiche, s.choix.filtre);
-    return cadreA(PLACES_SUR_LA_SURFACE.panneau, contenu, { ...o, ruban: esc((typeof p.contenu === 'string' ? undefined : nomDeLaFiche(p.contenu, s.choix.fiche)) ?? p.nom) });
-  }
-  if ('lieu' in s.choix) return cadreA(PLACES_SUR_LA_SURFACE.panneau, panneauDuLieu(s.m, s.choix.lieu, teinte(s)), { ...o, ruban: esc(nomDuLieu(s.m.monde, s.choix.lieu)) });
-  const c = s.m.monde.compagnies.find((x) => x.id === (s.choix as { compagnie: string }).compagnie)!;
-  return cadreA(PLACES_SUR_LA_SURFACE.panneau, panneauDeLaCompagnie(s.m, c, teinte(s)(c.faction)), { ...o, ruban: 'Compagnie' });
+/** La page que montre le choix du joueur, et sa clé ; `null` sans choix. */
+const pageDuChoix = (s: CarteOuverte): { page: PageDuRegistre; cle: string } | null => {
+  const { choix, m } = s;
+  if (!choix) return null;
+  const teinte = teintesDesFactions(m.monde);
+  if ('lieu' in choix) return { page: ficheDuLieu(m, choix.lieu, teinte), cle: `lieu/${choix.lieu}` };
+  if ('compagnie' in choix) return { page: ficheDeLaCompagnie(m, m.monde.compagnies.find((c) => c.id === choix.compagnie)!, teinte), cle: `compagnie/${choix.compagnie}` };
+  const p = m.panneaux.find((x) => x.id === choix.panneau)!, r = registreDe(p), { lieu, etablissement } = choix.fiche ?? {};
+  return {
+    page: typeof p.contenu === 'string' ? { titre: p.nom, sousTitre: '', corps: p.contenu, pied: '' }
+      : r ? registreDeScene({ ...r, carte: m.monde.lieux.some((l) => l.id === lieu) }, choix.fiche, choix.filtre) : listeDesCompagnies(m, teinte, choix.filtre),
+    cle: [p.id, lieu, etablissement].filter(Boolean).join('/'),
+  };
 };
 
-/** La colonne de gauche : l'avertissement, puis le panneau de gauche ouvert, sa liste seule, des lieux du plan montré
- *  sans ses sorties. */
-const colonneDeGauche = (s: CarteOuverte): string => {
-  const p = panneauAGauche(s);
+/** Le panneau de gauche ouvert : sa liste seule, des lieux du plan montré sans ses sorties. */
+const aGauche = (s: CarteOuverte): string => {
+  const p = panneauAGauche(s), r = p && registreDe(p);
+  if (!p || !r || !s.gauche.ouvert) return '';
   const surLePlan = new Set(s.m.monde.lieux.flatMap((l) => (l.sortie ? [] : [l.id])));
-  const avis = s.m.avertissement ? `<div class="avertissement-de-la-carte">${glose({ texte: esc(s.m.avertissement), variante: 'avertissement' })}</div>` : '';
-  const ouvert = p && s.gauche.ouvert
-    ? cadre(typeof p.contenu === 'string' ? p.contenu : registreDesDomaines({ ...p.contenu, domaines: p.contenu.domaines.filter((d) => surLePlan.has(d.id)) }, undefined, s.gauche.filtre), {
-      fond: 'parchemin', ruban: esc(p.nom), classe: 'pan panneau-a-gauche', tete: croix(s.m.icones.fermer, `data-panneau="${esc(p.id)}"`, 'petit'),
-    })
-    : '';
-  return avis || ouvert ? `<div class="place-cadre gauche-de-la-carte" ${place(PLACES_SUR_LA_SURFACE.gauche)}>${avis}${ouvert}</div>` : '';
+  const page = registreDeScene({ ...r, domaines: r.domaines.filter((d) => surLePlan.has(d.id)) }, undefined, s.gauche.filtre);
+  return colonne(s, 'panneau-a-gauche', page, p.id, { nom: 'Fermer', attrs: `data-panneau="${esc(p.id)}"` });
 };
 
 /** Chaque registre ouvert, filtré par sa recherche. */
 export const filtrer = (s: CarteOuverte) => {
   const a = s.hud.querySelector<HTMLElement>('.panneau-a-gauche');
   const d = s.hud.querySelector<HTMLElement>('.panneau-de-la-carte');
-  if (a) filtrerLesDomaines(a, s.gauche.filtre);
-  if (d && s.choix && 'panneau' in s.choix) filtrerLesDomaines(d, s.choix.filtre ?? '');
+  if (a) filtrerLeRegistre(a, s.gauche.filtre);
+  if (d && s.choix && 'panneau' in s.choix) filtrerLeRegistre(d, s.choix.filtre ?? '');
 };
 
 /** Pose le focus en tête du registre ouvert à droite. */
 export const viserLeRegistre = (s: CarteOuverte) => s.hud.querySelector<HTMLElement>('.panneau-de-la-carte :is([data-registre], [data-recherche-domaine])')?.focus();
 
-/** Les ronds du zoom, à leur place, chacun fermé au cran de sa borne. */
-export const zoom = (s: CarteOuverte) => rondsDuZoom(s.m.icones, { rapprocher: s.vue.niveau < s.m.monde.niveaux.length - 1, eloigner: s.vue.niveau > 0 }, place(PLACES_SUR_LA_SURFACE.zoom));
+/** Vrai quand le pas `pas` mène à un cran du plan. */
+const mene = (s: CarteOuverte, pas: number): boolean => s.m.monde.niveaux[s.vue.niveau + pas] !== undefined;
+const cran = (s: CarteOuverte, pas: 1 | -1): OutilDeScene => ({
+  ...(pas > 0 ? { nom: 'Rapprocher', touche: '+', icone: 'interface/zoom-avant' } : { nom: 'Éloigner', touche: '-', icone: 'interface/zoom-arriere' }),
+  designe: `data-zoom="${pas}"`, attrs: '', fermee: mene(s, pas) ? null : '',
+});
+/** Ferme ou rouvre les gestes du zoom au cran de la vue, sans redessiner la barre dont l'un tient le focus. */
+export const poserLesCrans = (s: CarteOuverte) => {
+  for (const b of s.hud.querySelectorAll<HTMLElement>('[data-zoom]')) {
+    if (mene(s, Number(b.dataset.zoom))) b.removeAttribute('aria-disabled');
+    else b.setAttribute('aria-disabled', 'true');
+  }
+};
 
-/** Les autres vues de la carte, en pile à côté du zoom : celles de la page, et la région d'où sort le plan d'une ville ;
- *  sur un écran étroit, le geste hors du jeu, qui quitte alors les ronds. */
-const vues = (s: CarteOuverte) => {
-  const sortie = sortieDeLaVille(s.m.monde);
-  const gestes = [...(s.m.vues ?? []), ...(sortie ? [{ ...sortie, icone: dessinDeLIcone('expedition/cartographie') }] : []), ...(s.m.aide ? [s.m.aide] : [])];
-  return gestes.length ? `<div class="vues-de-la-carte" ${place(PLACES_SUR_LA_SURFACE.vues)}>${gestes.map((g) => gesteEnRond(g, 'moyen')).join('')}</div>` : '';
+/** La barre : chaque panneau, le geste qui sort du plan de la ville, le zoom, puis les gestes de la page, sous « Menu » s'ils sont plusieurs. */
+const barre = (s: CarteOuverte): (OutilDeScene | GroupeDeScene)[] => {
+  const { choix, m } = s, sortie = sortieDeLaVille(m.monde);
+  const tient = (id: string, gauche?: true) => (gauche ? s.gauche.ouvert : !!choix && 'panneau' in choix && choix.panneau === id);
+  return [
+    ...m.panneaux.map((p) => ({ nom: p.nom, touche: p.touche, icone: p.icone, attrs: `data-panneau="${esc(p.id)}" aria-pressed="${tient(p.id, p.aGauche)}"` })),
+    ...(sortie ? [{ ...sortie, touche: '', icone: 'expedition/cartographie' }] : []),
+    cran(s, 1), cran(s, -1),
+    ...(m.gestes.length > 1 ? [{ nom: 'Menu', icone: 'interface/reglages', rubriques: [{ gestes: m.gestes }] }] : m.gestes),
+  ];
 };
 
 export const poserLeHud = (s: CarteOuverte) => {
-  const t = teinte(s);
-  const liste = () => s.hud.querySelector<HTMLElement>('.panneau-a-gauche > .fond');
-  const haut = liste()?.scrollTop ?? 0;
-  const ouvert = s.choix && 'panneau' in s.choix ? s.choix.panneau : null;
-  const arme = (p: PanneauDeLaCarte) => (p.aGauche ? s.gauche.ouvert : p.id === ouvert);
-  const cartes = s.m.socle ?? s.m.monde.compagnies.map((c) => carte({
-    nom: esc(c.nom), sous: esc('lieu' in c.ou ? ouEst(s.m.monde, c) : `Vers ${nomDuLieu(s.m.monde, c.ou.marche.vers)}`),
-    attrs: `data-choisir-compagnie="${esc(c.id)}"`, apercu: apercuDeLaCompagnie(s.m.monde, c),
-    portrait: `<div class="portrait-de-compagnie">${ecuDuPlan(c, t(c.faction), 44, s.m.motifs.emblemes)}</div>`,
-    choisie: c.id === compagnieChoisie(s),
-  }));
-  const neuf = ecran({
-    nom: s.m.titre.nom, classe: 'lieu',
-    cadres: `<div class="place-cadre" ${place(CADRES.cartouche)}>${cartouche({ icone: s.m.titre.icone, nom: esc(s.m.titre.nom), sous: esc(s.m.titre.sous), ...(s.m.titre.marque ? { marque: esc(s.m.titre.marque) } : {}), taille: 'titre' })}</div>`
-      + colonneDeGauche(s)
-      + `<div class="ronds-de-la-carte" ${place(PLACES_SUR_LA_SURFACE.ronds)}>${s.m.panneaux.map((p) => rond(p.icone, esc(p.nom), `data-panneau="${esc(p.id)}" aria-pressed="${arme(p)}"`, 'grand', { arme: arme(p) })).join('')}${[s.m.aide, s.m.sortie].flatMap((g) => (g ? [gesteEnRond(g)] : [])).join('')}</div>`
-      + panneau(s)
-      + cadreA(PLACES_SUR_LA_SURFACE.miniCarte, miniCarte(s.m, s.vue, t), { fond: 'bois', classe: 'mini-carte' })
-      + zoom(s)
-      + vues(s)
-      + (s.m.appel ? `<div class="appel-de-la-carte" ${place(PLACES_SUR_LA_SURFACE.appel)}>${plaque(esc(s.m.appel.libelle), s.m.appel.attrs, { icone: s.m.appel.icone, armee: !s.m.appel.fermee, fermee: s.m.appel.fermee, taille: 'appel' })}</div>` : ''),
-    socle: { cartes, vide: 'Aucune compagnie sur la carte.' },
-  });
+  const { titre, avertissement, appel, equipe } = s.m;
+  const choisi = pageDuChoix(s);
+  const neuf = `<div class="gs-chrome gs-carte-vive">${aGauche(s)}${choisi ? colonne(s, 'panneau-de-la-carte', choisi.page, choisi.cle, LACHER) : ''}
+    <div class="gs-au-pied">
+      <div class="gs-nouvelles">${avertissement ? `<p class="gs-refus" role="alert">${esc(avertissement)}</p>` : ''}</div>
+      ${equipe ? membresAuPied(equipe, s.dessins) : ''}
+      <div class="gs-lieu${equipe ? '' : ' seul'}"><h1>${esc(titre.nom)}</h1><p>${titre.marque ? `<b>${esc(titre.marque)}</b> · ` : ''}<span>${esc(titre.sous)}</span></p>${appel ? appelDeScene(appel) : ''}${barreDeScene(barre(s), s.dessins)}</div>
+    </div>
+  </div>`;
   if (neuf === s.pose) return filtrer(s);
+  const lus = new Map([...s.hud.querySelectorAll<HTMLElement>('.gs-corps[data-cle]')].map((c) => [c.dataset.cle!, c.scrollTop]));
   s.hud.innerHTML = s.pose = neuf;
   filtrer(s);
-  const relue = liste();
-  if (relue) relue.scrollTop = haut;
-  ajusterLaScene(720);
-  defilerAuPied(s.hud);
+  for (const c of s.hud.querySelectorAll<HTMLElement>('.gs-corps[data-cle]')) {
+    c.scrollTop = s.m.panneaux.some((p) => p.auPied && p.id === c.dataset.cle) ? c.scrollHeight : lus.get(c.dataset.cle!) ?? 0;
+  }
 };

@@ -369,7 +369,7 @@ scripts/web/                Construction de la page web d'un projet (`construire
                             écran (`complements.mjs`, `complement/`), le poids du démarrage borné (#7810),
                             lue par l'exception `outillage` de la ligne de `COUCHES` du projet ; le site
                             des pages du dépôt (`construire-le-site.mjs`, accueil sous `accueil/`, #5804 ; chaque
-                            page de `PAGES` nomme le script qui la construit, projet, guide des règles, planche du kit, galerie des pions ou planche avant/après, #5971 ;
+                            page de `PAGES` nomme le script qui la construit, projet, guide des règles, planche du kit ou galerie des pions, #5971 ;
                             les sons d'effet du registre une fois sous `sons/`, tirés par la voie des fichiers
                             épinglés, #5792 ; l'image de chaque plateau de combat une fois sous `images-des-plateaux/` ;
                             le bâti d'Ubersreik relevé et dessiné d'avance, un fichier par quartier et par vue,
@@ -461,7 +461,7 @@ src/engine/                 Règles WFRP4, PUR + testé, sans hôte (mur `murs/s
   corruption.ts               Corruption & mutations (LDB 19 : expositions, seuil, limites → damné)
   grimoire.ts                 apprentissage/mémorisation des sorts (coûts par Talent) + lecture au livre
   travel.ts                   voyage RAW (#T2) : vitesses km/h, 6 h/jour, marche forcée, coûts diligence/barge
-  provisions.ts               rations & Faim (LDB 18 l.337-342) : consommation/jour, Tests, malus, Brouet ; lots datés de la cale (MDG 14 l.238)
+  provisions.ts               rations & Faim (LDB 18 l.335-340) : consommation/jour, Tests, malus, Brouet ; lots datés de la cale (MDG 76 l.5)
   axes.ts                      axes de forces/faiblesses (#409, mécanique MAISON) : axisScore/axesProfile/
                                 partyCoverage/dominantAxes depuis `data/axes.json` (`derivation` en ids de
                                 skills/talents) — SOURCE UNIQUE du mini-radar, du rail de composition (#417)
@@ -556,7 +556,7 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                               (dé choisi, doit rester une réussite). PLUS de dérives `force`/`forceRoll`
                               séparées (l'ancien « code dérivé ») — la résolution forcée VIT dans le
                               résolveur du Test, à côté du jet normal. La localisation suit le dé inversé
-                              (attaque LDB 13 l.142, Projectile magique LDB 46 l.156) : choisir le dé la
+                              (attaque LDB 13 l.142, Projectile magique LDB 46 l.159) : choisir le dé la
                               re-dérive — il n'y a PAS de « coup ciblé » libre pour un Projectile (RAW).
   corruptionFlow.ts           gainCorruption (seuil → mutation → damnation, révélation 🧬) + cibles
   partyFlow.ts                équipement, avancement PX, consommables de fiche, butin
@@ -817,6 +817,9 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             survols de la page. L'Atelier (`hotes/pions/pageDAtelier.ts`) monte la même fiche en scène et la même
                             création que les jeux ; l'impression et la copie Word emportent leur propre charte par
                             `hotes/kit/encadreImprime.ts`, que joue `node scripts/recette/impression-atelier.mjs`.
+hotes/ancien/               Les écrans que la page de la colonie (`projets/lustrie`), Grisefosse (`projets/roguelite`) et l'éditeur de campagne
+                            (`editeur/`) gardent en attendant leur passage aux pièces en scène : fermé à tout autre projet
+                            (`PROJETS_A_L_ANCIEN_KIT`, `COUCHES`) et à toute autre page (`construireUnePage`). Rien n'y entre.
 hotes/godot/                OUTILLAGE DES MODÈLES 3D : modèles, textures et sons (`projet/`), leurs outils (`asset/`), le serveur du
                             poste (`servir.mjs` : l'Atelier des villes, l'éditeur et le Compendium lisent et écrivent par lui). Aucun hôte n'y vit (fiche `user-doctrine-godot-abandonne-pour-l-hote-web`).
   asset/                    le contrat d'asset d'un modèle 3D (lecteur GLB, manifeste, import par `importer.mjs`) ;
@@ -977,7 +980,7 @@ Deux restrictions posées en 0cd24a01 (#232/#91) sans ticket au moment du commit
   PASSIF continu (trait/mutation/qualité/trauma/maladie/faim/sort) = une liste de `GameOp` lue par UN
   collecteur `passiveMods(c)` (`engine/trauma.ts`), emballée en `PassiveMod{op, kind}` — le `kind` porte
   l'annulation ; la combinaison suit la SOURCE (`intrinsèque` = Σ dans la base ; États = pool LDB 16 l.13 ;
-  Sorts = pool LDB 46 l.119 ; même Prière = pool LDB 40 l.19 ; le reste = Σ, LDB 14 l.95). `charMod` =
+  Sorts = pool LDB 46 l.122 ; même Prière = pool LDB 40 l.19 ; le reste = Σ, LDB 14 l.93). `charMod` =
   SEUL op de modif de carac (passif ET sort) ; `moveMod` pour le Mouvement (≠ carac : `M` ∉ `CharKey`).
   Traits de profil appliqués `spawn→live` (`Combatant.liveTraits` + `caracDeProfil`, sans double-compte
   du profil bestiaire imprimé FINAL). **Édité en DONNÉES au Codex** : `TraitData`/`QualityData`/`Mutation`

@@ -146,7 +146,7 @@ export function toucherLaRancon(get: Get, set: Set, g: Garde, montant: number): 
 /** Les semaines de revenu que vaut un captif, selon l'Échelon de son Statut. Valeur maison. DSLF 086 l.11 */
 const SEMAINES_DE_RANCON = { bronze: 4, argent: 4, or: 12 } as const satisfies Record<Status['tier'], number>;
 
-/** Ce que vaut un homme du Statut `statut`, en sous : tant de semaines de son revenu moyen. PUR. LDB 08 l.115-119 */
+/** Ce que vaut un homme du Statut `statut`, en sous : tant de semaines de son revenu moyen. PUR. LDB 08 l.116-118 */
 function prixDuStatut({ tier, standing }: Status): number {
   const { de: { n, sides, plus = 0 }, unite } = gainDeStatut(tier, standing);
   return Math.max(1, Math.round(toBrass(enPieces(unite, 1)) * ((n * (sides + 1)) / 2 + plus) * SEMAINES_DE_RANCON[tier]));

@@ -18,8 +18,8 @@ const catalogue = catalogueDeTest({
   },
 });
 
-/** Option : Vents Tourbillonnants (LDB 46 l.179-189). Table verbatim l.183-189. */
-describe('windsOfMagic — Tableau des Vents Tourbillonnants (LDB 46 l.183-189)', () => {
+/** Option : Vents Tourbillonnants (LDB 46 l.182-192). Table verbatim l.186-192. */
+describe('windsOfMagic — Tableau des Vents Tourbillonnants (LDB 46 l.186-192)', () => {
   it('mappe chaque fourchette 1d10 sur son modificateur verbatim', () => {
     expect(windsModFromRoll(1, catalogue)).toBe(-30);
     expect(windsModFromRoll(2, catalogue)).toBe(-10);

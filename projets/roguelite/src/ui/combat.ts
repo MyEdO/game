@@ -5,7 +5,7 @@
  */
 import * as J from '../jeu';
 import { poserLesPreferencesDuJoueur, reprendreLePilotage, type IssueDuCombat } from '../noyau';
-import { combatDAventure } from '../../../../hotes/pions/pageDAventure';
+import { combatDAventure } from '../../../../hotes/ancien/pageDAventure';
 import { sauver, stockage } from '../sauvegarde';
 
 /** Sauve la partie `e` dont le `combat` de la salle est ouvert, puis ouvre son écran, à la cadence et aux dés fixés du joueur (`poserLesPreferencesDuJoueur`) : le combat entré y reprend

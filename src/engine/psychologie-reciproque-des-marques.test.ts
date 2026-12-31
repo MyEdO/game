@@ -1,6 +1,6 @@
 /**
  * Un Trait `psychReciproque` (Marque) fait porter son type psy, envers les Groupes qu'il accorde, à tout membre de sa
- * Cible psychologique, Marque ou non, sous l'édition de son livre. CRB 115 l.160-166 ; MDG 07 l.250 ; EDOC 13 l.522 ; #1816
+ * Cible psychologique, Marque ou non, sous l'édition de son livre. CRB 115 l.160-166 ; MDG 34 l.56 ; EDOC 104 l.131 ; #1816
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
@@ -26,7 +26,7 @@ const animosites = (coeur: Coeur, source: { book: string; page: number }, porteu
 
 const ENVERS_ELFE = identiteDeCiblage('animosite', ciblePsy.groupe('elfe'));
 
-describe('Animosité réciproque des Marques (CRB 115 l.160-166 ; MDG 07 l.250)', () => {
+describe('Animosité réciproque des Marques (CRB 115 l.160-166 ; MDG 34 l.56)', () => {
   it('5e : un membre de la Cible sans Marque porte l’Animosité envers le Groupe accordé', () => {
     expect(animosites('5e', sourceDuCoeur('5e'), { groups: ['nain'] })).toEqual([ENVERS_ELFE]);
   });

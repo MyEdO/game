@@ -1,5 +1,5 @@
 /** La côte de Lustrie sur la page commune de gestion. MyEdO/game#6497, MyEdO/game#7006 */
-import { pageDeColonie } from '../../hotes/pions/partieDeGestion';
+import { pageDeColonie } from '../../hotes/ancien/colonie';
 import { apres, cycle } from './cycle';
 import { JEU, ouvrir, recharger, sauver } from './partie';
 

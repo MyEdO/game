@@ -117,7 +117,7 @@ beforeEach(() => {
   setBattle([mage, cible]);
 });
 
-describe('Transmutation de Chamon — 3 États PORTÉS par l’effet actif du Sort (LDB 48 l.495)', () => {
+describe('Transmutation de Chamon — 3 États PORTÉS par l’effet actif du Sort (LDB 48 l.493)', () => {
   it('pose 3 pions DÉRIVÉS du Sort, sans aucune durée propre sur le pion', () => {
     lancerChamon(mage, cible);
     const c = vue(cible.id);
@@ -163,7 +163,7 @@ describe('Transmutation de Chamon — 3 États PORTÉS par l’effet actif du So
     expect(faitsDe(lignes), 'les trois États sont tombés sans un fait').toContainEqual(expect.objectContaining({ genre: 'etat', id: 'sonne', valeur: -1, porte: { src: SRC } }));
   });
 
-  it('la DISSIPATION (LDB 46 l.158-162) emporte les trois États, chacun par son fait, et la sortie du Sonné (LDB 16 l.129)', () => {
+  it('la DISSIPATION (LDB 46 l.161-165) emporte les trois États, chacun par son fait, et la sortie du Sonné (LDB 16 l.129)', () => {
     lancerChamon(mage, cible);
     const recueil: Applique = [];
     expect(dissipateSpell([vue(cible.id)], CHAMON, mage.id, recueil)).toHaveLength(1);

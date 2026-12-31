@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /** Un objet que le groupe n'a pas identifié ne montre de lui, à aucun écran, que ce qu'on en sait ; ce qu'un Test apprend s'y
- *  montre. ADE II 04 l.41-52 ; LDB 10 l.336 ; LDB 59 l.41 ; MyEdO/game#7305 */
+ *  montre. ADE II 21 l.41-52 ; LDB 10 l.334 ; LDB 59 l.41 ; MyEdO/game#7305 */
 import { describe, expect, it } from 'vitest';
 import { combattantDeTest } from '../../src/engine/combattantDeTest.testkit';
 import { idsDeTest } from '../../src/engine/idsDeTest.testkit';
@@ -23,7 +23,6 @@ import { gestesDeLObjet } from '../../src/noyau/gestesDeLObjet';
 import { rendreLaFiche } from '../texte/vue';
 import { comptoirDeScene } from './comptoirDeScene';
 import { ficheDeScene } from './ficheDeScene';
-import { ficheDuHeros } from './fiche';
 import type { DessinsDeLHote } from './elements';
 
 const DESSINS = { icone: () => ({ trace: '' }), portrait: (id: string) => `<i>${id}</i>`, figurine: () => '', table: () => null } as unknown as DessinsDeLHote;
@@ -113,14 +112,5 @@ describe('ce que le groupe apprend se montre', () => {
     expect(lame).toContain('Objet vampirique');
     expect(lame).not.toMatch(/Non identifié|échapper|soupçonnée/);
     expect(gestesDeLObjet(b.getState(), 'anna', 'lame')!.nourrir).not.toBeNull();
-  });
-
-  it('la fiche à cadres montre le même savoir : la note, puis chaque Qualité connue', () => {
-    const page = document.createElement('main');
-    page.innerHTML = ficheDuHeros(zonesDeLaFiche(banc().getState(), { porteur: 'anna', objet: 'lame' }), DESSINS);
-    const volet = page.querySelector('.chose-ouverte')!;
-    expect(volet.textContent).toContain('Non identifié : il peut cacher des Qualités.');
-    expect(volet.querySelector('.mentions')!.textContent).toBe('Laid');
-    expect(volet.innerHTML).not.toMatch(SECRETS);
   });
 });

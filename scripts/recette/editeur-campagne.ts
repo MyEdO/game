@@ -1,6 +1,6 @@
 /** Point d'entrée de la recette web de l'éditeur de campagne sur le projet publié. MyEdO/game#6789 */
 import { editer, ouvrirLEdition, projetDuDepot, sceneEditee } from '../../src/noyau/index';
-import { monterLEditeurDuPlateau } from '../../hotes/pions/editeurDuPlateau';
+import { monterLEditeurDuPlateau } from '../../hotes/ancien/editeurDuPlateau';
 import { dessinsDeLaPage, installerLaPage } from '../../hotes/pions/page';
 
 installerLaPage();

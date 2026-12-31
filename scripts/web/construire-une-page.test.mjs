@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { MARQUE, sortir, sortirLeCorps } from './complements.mjs'
+import { maisonsServies } from './maisons-servies.mjs'
 import { construireUnePage, construireUnePlanche, deposerLesRessourcesDImmersion } from './construire-une-page.mjs'
 import { clotureDImports } from '../guards/lib/importGraph.mjs'
 import { cheminDuDepot, fichiersAdresses } from '../source/adresses.mjs'
@@ -32,8 +33,7 @@ test('la page et la façade lisent le même état d’un module qu’elles tiren
     assert.deepEqual([...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), ['kit.css', 'pions.css', 'noyau.js'])
     const styles = readFileSync(join(sortie, 'pions.css'), 'utf8')
     assert.match(styles, /\.page-de-campagne/)
-    assert.match(styles, /main\[data-theme="gestion"\]/)
-    assert.match(styles, /\.interlude \.ecran-plein\.lieu/)
+    assert.doesNotMatch(styles, /\.interlude \.ecran-plein\.lieu/, 'l’ancien kit reste aux pages qui sont à lui')
     const { compte } = await import(pathToFileURL(join(sortie, 'jeu.js')).href)
     assert.deepEqual(compte(), [1, 2])
   } finally {
@@ -64,7 +64,7 @@ test('la page sert la prose adressée de la donnée qu’elle tire, chaque adres
     writeFileSync(join(racine, 'page.ts'), `export { default as donnee } from ${JSON.stringify(cheminDuDepot(fichier))};\n`)
     writeFileSync(join(racine, 'facade.ts'), 'export const facade = true;\n')
     const sortie = join(racine, 'dist')
-    await construireUnePage({ racine, sortie, facade: 'facade.ts', entree: 'page.ts', titre: 'Prose', theme: 'gestion' })
+    await construireUnePage({ racine, sortie, facade: 'facade.ts', entree: 'page.ts', titre: 'Prose', theme: 'compendium' })
     const { donnee } = await import(pathToFileURL(join(sortie, 'jeu.js')).href)
     const sansProse = adresses.filter(({ chemin }) => typeof auChemin(donnee, [...pasDuChemin(chemin), 'desc']) !== 'string').map(({ id }) => id)
     assert.deepEqual(sansProse, [], `${fichier} : prose adressée absente de la page`)
@@ -80,7 +80,7 @@ test('les longs textes et les dessins de la donnée sortent du paquet, et se lis
     writeFileSync(join(racine, 'page.ts'), `export { default as donnee } from ${JSON.stringify(source)};\n`)
     writeFileSync(join(racine, 'facade.ts'), 'export const facade = true;\n')
     const sortie = join(racine, 'dist')
-    await construireUnePage({ racine, sortie, facade: 'facade.ts', entree: 'page.ts', titre: 'Dessins', theme: 'gestion' })
+    await construireUnePage({ racine, sortie, facade: 'facade.ts', entree: 'page.ts', titre: 'Dessins', theme: 'compendium' })
     const attendue = JSON.parse(readFileSync(source, 'utf8'))
     const dessins = attendue.flatMap((e) => (e.svg ? [e.svg] : []))
     assert.ok(dessins.length > 50)
@@ -101,7 +101,7 @@ for (const [quoi, donnee, sorti] of [['les solides d’un décor', 'src/data/pro
     writeFileSync(join(racine, 'page.ts'), `export { default as donnee } from ${JSON.stringify(source)};\n`)
     writeFileSync(join(racine, 'facade.ts'), 'export const facade = true;\n')
     const sortie = join(racine, 'dist')
-    await construireUnePage({ racine, sortie, facade: 'facade.ts', entree: 'page.ts', titre: 'Décors', theme: 'gestion' })
+    await construireUnePage({ racine, sortie, facade: 'facade.ts', entree: 'page.ts', titre: 'Décors', theme: 'compendium' })
     assert.ok(!readFileSync(join(sortie, 'noyau.js'), 'utf8').concat(readFileSync(join(sortie, 'jeu.js'), 'utf8')).includes(sorti))
     const page = await import(pathToFileURL(join(sortie, 'jeu.js')).href)
     assert.deepEqual(page.donnee, JSON.parse(readFileSync(source, 'utf8')))
@@ -149,7 +149,7 @@ test('toute page qui porte l’écran de combat porte les feuilles du menu qu’
   const racine = mkdtempSync(join(tmpdir(), 'construire-une-page-'))
   try {
     for (const f of ['page.ts', 'facade.ts']) writeFileSync(join(racine, f), 'export const rien = true;\n')
-    for (const theme of ['edition', 'gestion', 'atelier', 'aventure']) {
+    for (const theme of ['campagne', 'compendium', 'atelier', 'gestion', 'edition', 'aventure']) {
       const sortie = join(racine, theme)
       await construireUnePage({ racine, sortie, facade: 'facade.ts', entree: 'page.ts', titre: theme, theme })
       const styles = readFileSync(join(sortie, 'pions.css'), 'utf8')
@@ -167,6 +167,12 @@ test('le projet choisit un thème du kit sans fournir de chemin de feuille', () 
   }
 })
 
+test('un thème de l’ancien kit se refuse à une page neuve du dépôt', () => {
+  for (const theme of ['gestion', 'edition', 'aventure']) {
+    assert.throws(() => construireUnePage({ racine: cheminDuDepot('projets/malepierre'), theme }), /ancien kit/)
+  }
+})
+
 test('un module de la page ne peut pas réintroduire de feuille ou de document par Vite', async () => {
   const racine = mkdtempSync(join(tmpdir(), 'habillage-'))
   try {
@@ -177,7 +183,7 @@ test('un module de la page ne peut pas réintroduire de feuille ou de document p
     for (const fichier of ['local.css', 'local.html?raw']) {
       writeFileSync(join(racine, 'commun.ts'), `import './${fichier}'`)
       await assert.rejects(construireUnePage({
-        racine, sortie: join(racine, 'dist'), facade: 'facade.ts', entree: 'page.ts', titre: 'Test', theme: 'gestion',
+        racine, sortie: join(racine, 'dist'), facade: 'facade.ts', entree: 'page.ts', titre: 'Test', theme: 'compendium',
       }), /Habillage réservé au kit/)
     }
   } finally {
@@ -249,4 +255,24 @@ test('le fil de fond du bâti se charge sans aucune donnée de règles : chaque 
 test('le fil des dessins servis ne charge du noyau que leur lecture (#7374)', () => {
   const modules = [...clotureDImports(['hotes/immersion/filDesDessins.ts'], { racine: fileURLToPath(new URL('../..', import.meta.url)), typesEffaces: true })]
   assert.deepEqual(modules.filter((m) => !m.startsWith('hotes/immersion/')), ['src/noyau/monde/bati/dessinsServis.ts'])
+})
+
+test('les maisons d’un projet se dessinent à la construction, et un projet sans maison n’en porte aucune', async () => {
+  const racine = mkdtempSync(join(tmpdir(), 'maisons-servies-')), deposes = []
+  const servir = (scenes) => {
+    writeFileSync(join(racine, 'essai-projet.json'), JSON.stringify({ scenes }))
+    return maisonsServies(racine).transform.call({ emitFile: (f) => { deposes.push(f); return 'ref' } }, '', '/hotes/pions/maisonsServies.json')
+  }
+  try {
+    assert.equal(await servir([{ id: 'nue' }]), undefined)
+    assert.deepEqual(deposes, [])
+    const { scenes } = JSON.parse(readFileSync('projets/malepierre/malepierre-projet.json', 'utf8'))
+    const rue = scenes.find((s) => s.emprises?.length)
+    const { code } = await servir([rue])
+    assert.match(code, /ROLLUP_FILE_URL_ref/)
+    const [maisons] = JSON.parse(deposes[0].source)
+    assert.ok(Object.keys(maisons).length > 0 && Object.keys(maisons).length <= rue.emprises.length)
+  } finally {
+    rmSync(racine, { recursive: true, force: true })
+  }
 })

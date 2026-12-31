@@ -74,15 +74,15 @@ describe('la carte de Skeggi et Pahuax', () => {
     page.dataset.theme = 'campagne';
     document.body.append(page);
     const lieux = () => [...new Set([...page.querySelectorAll<SVGGElement>('svg.carte-du-monde .lieu[data-lieu]')].map((g) => g.dataset.lieu!))].sort();
-    const sortie = () => page.querySelector<HTMLElement>('.vues-de-la-carte [data-jeu]');
+    const sortie = () => page.querySelector<HTMLElement>('.gs-carte-vive .gs-barre [data-jeu]');
     try {
       demarrer(page, stockageEnMemoire(), () => 1);
       page.querySelector<HTMLElement>('[data-id="observer"]')!.click();
-      expect([lieux(), sortie()?.ariaLabel], 'le plan de la ville et le bout de la piste qui en sort').toEqual([[...DE_LA_VILLE, PISTE.b.id].sort(), `Sortir de ${VILLE.label}`]);
+      expect([lieux(), sortie()?.textContent?.trim()], 'le plan de la ville et le bout de la piste qui en sort').toEqual([[...DE_LA_VILLE, PISTE.b.id].sort(), `Sortir de ${VILLE.label}`]);
       sortie()!.click();
       expect([lieux(), sortie()], 'l’arrière-pays, la ville en un symbole').toEqual([[...DU_MONDE.filter((id) => !ANNONCES.some((c) => c === id)), VILLE.id].sort(), null]);
       page.querySelector(`.lieu[data-lieu="${VILLE.id}"][data-jeu] .prise`)!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-      expect([lieux(), sortie()?.ariaLabel], 'le plan rouvert').toEqual([[...DE_LA_VILLE, PISTE.b.id].sort(), `Sortir de ${VILLE.label}`]);
+      expect([lieux(), sortie()?.textContent?.trim()], 'le plan rouvert').toEqual([[...DE_LA_VILLE, PISTE.b.id].sort(), `Sortir de ${VILLE.label}`]);
     } finally {
       page.remove();
     }

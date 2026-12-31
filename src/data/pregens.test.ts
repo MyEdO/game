@@ -48,8 +48,4 @@ describe('prétirés officiels — fiches imprimées figées (#3884)', () => {
     for (const id of GROUPE_VITRINE) expect(pregens.some((d) => d.id === id), id).toBe(true);
     expect(groupeVitrine(idsDeTest, cat).map((h) => h.id)).toEqual(GROUPE_VITRINE.map(idDuPretire));
   });
-
-  it('aucune dotation texte n’imprime une quantité aux dés (elle est un `count.roll`, tiré à l’engagement)', () => {
-    for (const d of pregens) for (const t of d.trappings) if ('texte' in t) expect(t.texte, d.id).not.toMatch(/\d+d\d+/);
-  });
 });

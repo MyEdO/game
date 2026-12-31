@@ -19,7 +19,7 @@ it('la visite qui charge ne redessine que ce qu’elle dit : son retour garde le
   const premier = retour();
   premier.focus();
   dire({ texte: 'Chargement', part: 0.5 });
-  expect([retour() === premier, document.activeElement === premier, !!barre.querySelector('[role="status"] [data-primitive="jauge"]')]).toEqual([true, true, true]);
+  expect([retour() === premier, document.activeElement === premier, !!barre.querySelector('[role="status"] .gs-jauge')]).toEqual([true, true, true]);
 });
 
 it('son échec s’annonce en alerte et garde le retour ; muette, il ne reste que lui', () => {

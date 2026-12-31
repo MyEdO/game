@@ -13,7 +13,7 @@ export function jete<T extends object>(r: T | EchecSansJet | null | undefined): 
 /** Le jet d'un test qui ne juge que le dé contre sa cible : sans porteur, la Caractéristique Capacité de Combat. */
 export const JET_DE_TEST: JetDeTest = { porteur: null, teste: { characteristic: 'capacite-de-combat' } };
 
-/** Le tir d'ORIGINE d'une touche déviée (LDB 14 l.116) : un jet de Projectiles Intermédiaire (+0), au dé `roll` sur la cible
+/** Le tir d'ORIGINE d'une touche déviée (LDB 14 l.114) : un jet de Projectiles Intermédiaire (+0), au dé `roll` sur la cible
  *  `cible`. */
 export const tirDOrigine = (roll: number, cible: number): RollBreakdown =>
   ({ label: 'Projectiles', base: cible, modifier: 0, ...evaluateTest(roll, cibleDuJetDeCombat(cible)), difficulty: 'intermediaire', mods: [] });

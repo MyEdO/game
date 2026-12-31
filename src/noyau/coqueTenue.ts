@@ -1,7 +1,7 @@
 /**
  * LA COQUE QUE LE GROUPE RÉPARE hors du combat, et ce qui la garde : le navire de campagne, ou, son `uid` donné, un véhicule
  * possédé. Lu par la réparation en route (`reparationEnRoute.ts`) et au chantier (`voyageEnMer/reparationPermanente.ts`).
- * EDOC 07 l.351-355 ; EW 19 l.135-139 ; DPG 28 l.25 ; #7491
+ * EDOC 047 l.42-46 ; EW 19 l.135-139 ; DPG 28 l.25 ; #7491
  */
 import { catalogueDu } from '../engine/catalogueDu';
 import type { Applique } from '../engine/faits';
@@ -57,7 +57,7 @@ export function garderLaCoqueTenue(get: Get, set: Set, { coque, vehicule }: Pick
   persistHullWounds(get, set, coque);
 }
 
-/** Rend `amount` Blessures à la coque tenue, sous le libellé `label`. EDOC 07 l.353 */
+/** Rend `amount` Blessures à la coque tenue, sous le libellé `label`. EDOC 047 l.44 */
 export function soignerLaCoque(get: Get, set: Set, uid: string | undefined, amount: number, label: PlayerText): Applique {
   const tenue = garanti(coqueTenue(get(), uid), uid ?? 'navire', 'coque réparée');
   if (!tenue.vehicule) return appliquerAuNavire(get, set, { type: 'ops', on: 'navire', ops: [{ op: 'heal', amount }] }, { idNeuf: get().forgerUnId, auteurId: null, label });

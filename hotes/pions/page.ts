@@ -6,12 +6,7 @@
  * de la page (`installerLaPage`) : ses préférences, les textures du kit, ses survols, son signalement
  * (`installerLeSignalement`), puis, à chaque vue rendue, son glossaire et sa scène posée à l'écran.
  */
-import {
-  apparenceDuCombattant,
-  combattantDeLEcran,
-  dessinDuPaysage,
-  apparenceEnVue,
-} from '../../src/hote/projection';
+import { apparenceDuCombattant, combattantDeLEcran, dessinDuPaysage, apparenceEnVue } from '../../src/hote/projection';
 import { banniereDuCombattant, campEnVue, type Banniere, type CampEnVue } from '../../src/hote/campDuCombattant';
 import { motifsDesPlans } from '../../src/hote/elements';
 import { dessinDeLIcone } from '../../src/hote/icones';
@@ -162,15 +157,4 @@ export async function apresLaPeinture(calcul: () => void): Promise<void> {
     else requestAnimationFrame(() => setTimeout(peinte));
   });
   calcul();
-}
-
-/** Joue `faire` au premier appel, puis plus rien ; un échec laisse l'appel suivant le rejouer. La partie neuve s'ouvre
- *  ainsi derrière l'écran titre une fois peint (`apresLaPeinture`), ou au premier geste s'il le devance. #7810 */
-export function uneFois(faire: () => void): () => void {
-  let fait = false;
-  return () => {
-    if (fait) return;
-    faire();
-    fait = true;
-  };
 }

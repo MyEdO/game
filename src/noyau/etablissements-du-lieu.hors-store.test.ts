@@ -157,7 +157,7 @@ describe('le lieu d’un port du catalogue naval', () => {
       id: 'carte', label: 'Carte',
       places: [
         { id: lieuDeTest('bourg'), label: 'Bourg', pos: { x: 0, y: 0 }, scene: { id: 'depart' } },
-        { id: lieuDeTest('quai'), label: 'Quai', pos: { x: 10, y: 0 }, scene: { id: 'quai' }, port: resolvePortRef({ ref: PORT }), ...champs },
+        { id: lieuDeTest('quai'), label: 'Quai', pos: { x: 10, y: 0 }, scene: { id: 'quai' }, port: resolvePortRef({ navalPort: { id: PORT } }), ...champs },
       ],
       routes: [{ id: 'route', a: { id: lieuDeTest('bourg') }, b: { id: lieuDeTest('quai') }, km: 12, modes: ['pied'], perilDie: 0 }],
     };

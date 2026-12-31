@@ -54,27 +54,6 @@ function retenir(racine: HTMLElement, refaire: () => void, forcer?: OptionsDePos
   return true;
 }
 
-/** Ferme chaque menu ⋮ (`menuDeGestes`) que `cible` quitte ou dont elle joue un geste, hors un pas de réglage (`pasAPas`) ; son bouton reprend le focus qu'il tenait. */
-function fermerLesMenus(cible?: Element): void {
-  for (const menu of document.querySelectorAll<HTMLElement>('.menu-de-gestes[open]')) {
-    if (cible && menu.contains(cible) && !cible.closest('button:not(.pas)')) continue;
-    if (menu.contains(document.activeElement)) menu.querySelector('summary')!.focus({ preventScroll: true });
-    menu.removeAttribute('open');
-  }
-}
-
-/** Fait vivre les menus ⋮ de la page : le clic dehors, un geste joué et Échap les ferment. Une fois par document. */
-export function installerLesMenus(): void {
-  if (document.documentElement.hasAttribute('data-menus-de-gestes')) return;
-  document.documentElement.setAttribute('data-menus-de-gestes', '');
-  document.addEventListener('click', (ev) => fermerLesMenus(ev.target as Element), true);
-  document.addEventListener('keydown', (ev) => {
-    if (ev.key !== 'Escape' || !document.querySelector('.menu-de-gestes[open]')) return;
-    ev.stopPropagation();
-    fermerLesMenus();
-  }, true);
-}
-
 /** Le nom du bouton `cible` : ce qu'il dit, sinon ce qu'il montre. */
 const nomDuBouton = (cible: Element): string => {
   const bouton = cible.closest('button');
@@ -95,7 +74,6 @@ function retenirLeDoubleClic(): void {
 
 let installee = false;
 function installer(): void {
-  installerLesMenus();
   if (installee) return;
   installee = true;
   retenirLeDoubleClic();
@@ -121,7 +99,7 @@ const NOMS = ['a', 'k', 'champ', 'i', 'sorte', 'id', 'geste', 'filtreVolet'] as 
 const listeDe = (el: Element) => el.closest<HTMLElement>('.liste-a-choisir');
 
 /** La clé de ce qui tient le focus, qui le retrouve après un redessin : sa liste à choisir, son menu, ou son geste et sa place. */
-function cleDuFocus(el: Element): string | undefined {
+export function cleDuFocus(el: Element): string | undefined {
   if (!(el instanceof HTMLElement)) return undefined;
   const rang = el.closest<HTMLElement>('[data-rang]')?.dataset.rang ?? '';
   const liste = listeDe(el);
@@ -132,7 +110,7 @@ function cleDuFocus(el: Element): string | undefined {
 }
 
 /** Ce que `cle` nomme sous `racine` ; d'une liste à choisir, son champ. */
-function retrouver(racine: ParentNode, cle: string): HTMLElement | undefined {
+export function retrouver(racine: ParentNode, cle: string): HTMLElement | undefined {
   const el = [...racine.querySelectorAll<HTMLElement>('[data-filtre], summary, button, input, textarea, select, [tabindex]')].find((x) => cleDuFocus(x) === cle);
   return (el && listeDe(el)?.querySelector<HTMLElement>('[data-filtre]')) ?? el;
 }
@@ -154,9 +132,9 @@ function parRepere<E extends HTMLElement>(racine: ParentNode, selecteur: string)
 
 /** L'état où chaque `details` a été dessiné : s'il en diffère, l'utilisateur l'a changé. */
 const dessines = new WeakMap<HTMLDetailsElement, boolean>();
-/** Le corps d'un panneau de scène, à la clé de ce qu'il montre. */
-const A_SA_CLE = '.gs-corps[data-cle]';
-const DEFILES = `.ecran-plein, .fond, .defile, .dialogue > .corps, ${A_SA_CLE}, .gs-lecture, .gs-page, .gs-rayons, .gs-ecran, .gs-galerie, .gs-toutes`;
+/** Le corps d'un panneau qui dit ce qu'il montre (`panneauDeScene`) : la même clé garde son défilement d'un écran à l'autre. */
+const A_CLE = '.gs-corps[data-cle]';
+const DEFILES = `${A_CLE}, .ecran-plein, .fond, .defile, .dialogue > .corps, .gs-lecture, .gs-page, .gs-rayons, .gs-ecran, .gs-galerie, .gs-toutes`;
 
 // ───────── le remplacement
 
@@ -211,14 +189,6 @@ function remplacerAutour(el: HTMLElement, neuf: DocumentFragment, champ: ChampDe
   return true;
 }
 
-/** Joue `refaire`, qui redessine `el` hors de `poserLEcran`, et rend le focus au geste ou au champ qui le tenait. #7810 */
-export function garderLeFocus(el: HTMLElement, refaire: () => void): void {
-  const actif = el.contains(document.activeElement) ? document.activeElement : null;
-  const cle = actif ? cleDuFocus(actif) : undefined;
-  refaire();
-  if (cle !== undefined) retrouver(el, cle)?.focus({ preventScroll: true });
-}
-
 /** Joue la pose `faire` d'un bloc, puis celles qu'elle a retenues. */
 function dUnBloc(faire: () => void): void {
   enPose = true;
@@ -238,7 +208,7 @@ function tenirLePaysage(el: HTMLElement, neuf: DocumentFragment): void {
 }
 
 /** Remplace le contenu de `el` par `html`. `memes` : il montre la même chose qu'avant, et garde ce que l'utilisateur y a
- *  déroulé et ouvert ; sinon il repart de son haut, sauf un corps à la même clé. L'appel d'une scène qui a changé d'objet passe le clavier au suivant de sa famille. */
+ *  déroulé et ouvert ; sinon il repart de son haut, hors un panneau à la même clé (`A_CLE`). L'appel d'une scène qui a changé d'objet passe le clavier au suivant de sa famille. */
 function remplacer(el: HTMLElement, html: string, memes: boolean, apres?: OptionsDePose['apres']): void {
   const neuf = fragment(html);
   const actif = el.contains(document.activeElement) ? document.activeElement : null;
@@ -246,7 +216,7 @@ function remplacer(el: HTMLElement, html: string, memes: boolean, apres?: Option
   const champ = estUnChamp(actif) ? actif : undefined;
   const frappe = champ && tientUneFrappe(champ) ? saisieDe(champ) : undefined;
   const changes = memes ? [...parRepere<HTMLDetailsElement>(el, 'details')].filter(([, d]) => d.open !== (dessines.get(d) ?? d.open)).map(([r, d]) => [r, d.open] as const) : [];
-  const defiles = [...(memes ? [['', el] as const] : []), ...parRepere(el, memes ? DEFILES : A_SA_CLE)].map(([r, d]) => [r, d.scrollLeft, d.scrollTop] as const);
+  const defiles = [...(memes ? [['', el] as const] : []), ...parRepere(el, memes ? DEFILES : A_CLE)].map(([r, d]) => [r, d.scrollLeft, d.scrollTop] as const);
 
   tenirLePaysage(el, neuf);
   if (!champ || !remplacerAutour(el, neuf, champ)) el.replaceChildren(neuf);

@@ -27,7 +27,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  *     l'entrée de règle mise en jeu) ;
  *  2. DÉTERMINATION par rangée (LDB 17 l.59) : `BatchParticipant.immune` marque LE porteur, les autres
  *     rangées gardant leur conséquence ;
- *  3. RÉSISTANCE (Menace) par rangée (LDB 10 l.1016-1020) : une bande dont le Test est tagué `menace`
+ *  3. RÉSISTANCE (Menace) par rangée (LDB 10 l.1012-1016) : une bande dont le Test est tagué `menace`
  *     se construit (plus de fail-fast) et chaque rangée peut jouer SON auto-succès.
  */
 
@@ -132,7 +132,7 @@ describe('DÉTERMINATION par rangée (LDB 17 l.59)', () => {
   });
 });
 
-describe('RÉSISTANCE (Menace) par rangée (LDB 10 l.1016-1020)', () => {
+describe('RÉSISTANCE (Menace) par rangée (LDB 10 l.1012-1016)', () => {
   it('le verbe agit sur LA rangée taguée : auto-succès à DR = Bonus d’Endurance, l’autre rangée intacte', () => {
     const talents = [{ talentId: 'resistance', spec: 'maladie', times: 1 }];
     const h1 = bandHero('h1', { talents }); const h2 = bandHero('h2', { talents });
@@ -180,7 +180,7 @@ describe('bande d’un Test tagué MENACE — la construction n’est plus refus
 
 /**
  * SEAM `onOwnTestFailed` d'une BANDE (#1117 L1, réparation au SOCLE) — `commitStep` l'émet PAR RANGÉE
- * PERDANTE. Le RAW ne scope pas : MSRC 16 l.146-152 (Crampes abdominales) dit « Lorsqu'un Test se solde
+ * PERDANTE. Le RAW ne scope pas : MSRC 56 l.9-15 (Crampes abdominales) dit « Lorsqu'un Test se solde
  * par un échec normal ou pire, il se plie en deux de douleur, incapable de bouger ou d'agir pendant le
  * prochain Round, et gagne l'État *Sonné*. » — TOUT Test. Les bandes préexistantes (voyage) étaient donc
  * en DETTE depuis leur naissance ; la réparation au socle les guérit du même geste.
@@ -203,7 +203,7 @@ const WIN = (target: number) => ({ roll: 1, target, sl: drFixe(2), success: verd
 const EXTENUE: Flow = { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] } };
 
 describe('SEAM `onOwnTestFailed` PAR RANGÉE — toute bande, pas seulement la Psychologie', () => {
-  it('bande d’un Test que chacun fait (`testDeChacun`, EDOC 8 l.86/127) : la rangée ratée déclenche les Crampes de SON porteur', () => {
+  it('bande d’un Test que chacun fait (`testDeChacun`, EDOC 052 l.39/80) : la rangée ratée déclenche les Crampes de SON porteur', () => {
     const h1 = bandHero('h1', { diseases: [{ ...COLIQUE }] });
     const h2 = bandHero('h2', { diseases: [{ ...COLIQUE }] });
     banc.setState({ party: [h1, h2] });
@@ -241,7 +241,7 @@ describe('SEAM `onOwnTestFailed` PAR RANGÉE — toute bande, pas seulement la P
   });
 });
 
-describe('agrégat `tous` : le Test que chaque participant fait (EDOC 08 l.227)', () => {
+describe('agrégat `tous` : le Test que chaque participant fait (EDOC 054 l.48)', () => {
   const jete = (id: string, sl: number, success: boolean): BatchParticipant => row(id, { result: { roll: 50, target: 50, sl: drFixe(sl), success: verdictFixe(success) } });
 
   it('réussi si chacun réussit, au pire DR', () => {

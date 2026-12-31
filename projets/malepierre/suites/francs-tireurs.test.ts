@@ -1,5 +1,5 @@
 /** Les francs-tireurs de Mordheim (MyEdO/game#5215) : leurs fiches et leurs primes, ce que chaque faction en engage, la
- *  recherche d'un personnage célèbre dans un camp (Test de Ragot, LDB 23 l.118 ; CRB 027 l.42), et l'IA qui les paie. */
+ *  recherche d'un personnage célèbre dans un camp (Test de Ragot, LDB 23 l.116 ; CRB 027 l.42), et l'IA qui les paie. */
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import {
   candidatsOfferts, catalogueDu, entreeDe, exporterLaSauvegarde, fenetreDuJeu, flowFromEffects, humanizeRefus, lieuEnVue, lireSave, MINUTES_PER_DAY, paquetDuJeu, placeDuHeros, toBrass, type SaveGame,
@@ -42,6 +42,17 @@ const FRANCS = {
   veskit: [10, ['clan-eshin']],
   'geolier-a-louer': [4, ['bande-de-mordheim', 'mercenaires-de-marienburg', 'soeurs-de-sigmar', 'repurgateurs']],
   luthor: [10, ['bande-de-mordheim', 'mercenaires-de-marienburg', 'repurgateurs']],
+  'vieux-prospecteur': [2, ['bande-de-mordheim', 'mercenaires-de-marienburg', 'soeurs-de-sigmar', 'repurgateurs', 'culte-des-possedes', 'clan-eshin', 'morts-vivants', 'peaux-vertes']],
+  'pilleur-de-tombes-a-louer': [4, ['morts-vivants']],
+  'garde-noir-a-louer': [4, ['bande-de-mordheim', 'mercenaires-de-marienburg', 'soeurs-de-sigmar', 'repurgateurs']],
+  'barde-a-louer': [4, ['bande-de-mordheim', 'mercenaires-de-marienburg', 'soeurs-de-sigmar', 'repurgateurs']],
+  'tireur-d-elite-tileen': [4, ['bande-de-mordheim', 'mercenaires-de-marienburg', 'soeurs-de-sigmar', 'repurgateurs', 'culte-des-possedes']],
+  'voleur-a-louer': [4, ['bande-de-mordheim', 'mercenaires-de-marienburg', 'soeurs-de-sigmar', 'repurgateurs', 'culte-des-possedes', 'clan-eshin', 'peaux-vertes']],
+  'pyromane-a-louer': [4, ['bande-de-mordheim', 'mercenaires-de-marienburg']],
+  marquand: [10, ['bande-de-mordheim', 'mercenaires-de-marienburg', 'culte-des-possedes', 'clan-eshin', 'morts-vivants', 'peaux-vertes']],
+  ulli: [10, ['bande-de-mordheim', 'mercenaires-de-marienburg', 'culte-des-possedes', 'clan-eshin', 'morts-vivants', 'peaux-vertes']],
+  nicodemus: [1, ['bande-de-mordheim', 'mercenaires-de-marienburg', 'soeurs-de-sigmar', 'peaux-vertes']],
+  'comtesse-marianna': [10, ['bande-de-mordheim', 'mercenaires-de-marienburg', 'culte-des-possedes', 'clan-eshin', 'peaux-vertes']],
 } as const;
 
 const SEMAINE = minutesParSemaine(CATALOGUE);
@@ -97,21 +108,24 @@ describe('les fiches des francs-tireurs', () => {
   });
 
   it('chacun se bâtit, sans monture, sa carrière et ses sorts en main, sa semaine sous l’Échelon Or', () => {
-    const o = auLieu('bourg');
-    for (const ref of Object.keys(FRANCS)) {
-      const recrue = Object.values(PROFILS).flatMap((p) => p.recrues).find((r) => 'fiche' in r && r.fiche.ref === ref) as { fiche: { ref: string } };
-      o.partie.envoyer({ type: 'recruterLeHeros', args: [recrue] } as never);
-    }
-    const s = o.partie.etat();
-    // Bertha et Veskit refusent la bande.
-    const venus = effectifDeLaCompagnie(s, s.compagnieDuGroupe).filter((h) => h.creatureId && h.creatureId in FRANCS);
+    // Bertha, Veskit et le pilleur de tombes refusent la bande.
+    const engages = (refs: readonly string[]) => {
+      const o = auLieu('bourg');
+      for (const ref of refs) o.partie.envoyer({ type: 'recruterLeHeros', args: [Object.values(PROFILS).flatMap((p) => p.recrues).find((r) => 'fiche' in r && r.fiche.ref === ref)] } as never);
+      const s = o.partie.etat();
+      expect(s.possessions.filter((p) => p.nature === 'bete')).toEqual([]);
+      return effectifDeLaCompagnie(s, s.compagnieDuGroupe).filter((h) => h.creatureId && h.creatureId in FRANCS);
+    };
+    const refs = Object.keys(FRANCS), venus = [...engages(refs.slice(0, 12)), ...engages(refs.slice(12))];
     expect(venus.map((h) => [h.creatureId, h.career])).toEqual([
       ['gladiateur-a-louer', 'gladiateur'], ['ogre-a-louer', 'mangeur-d-hommes'], ['halfling-a-louer', 'chasseur'], ['mage-a-louer', 'sorcier-dissident'], ['chevalier-solitaire', 'chevalier'],
       ['eclaireur-elfe', 'eclaireur'], ['tueur-de-trolls-a-louer', 'tueur'], ['aenur', 'duelliste'], ['johann-le-surin', 'ranconneur'], ['geolier-a-louer', 'ranconneur'], ['luthor', 'duelliste'],
+      ['vieux-prospecteur', 'mineur'], ['garde-noir-a-louer', 'garde'], ['barde-a-louer', 'artiste'], ['tireur-d-elite-tileen', 'archer'], ['voleur-a-louer', 'voleur'], ['pyromane-a-louer', 'ingenieur'],
+      ['marquand', 'spadassin'], ['ulli', 'soldat'], ['nicodemus', 'sorcier-dissident'], ['comtesse-marianna', 'spadassin'],
     ]);
-    // LDB 75 l.5 ; CRB 101 l.13 : 24 fois le Statut d'un Chevalier (Argent 5) et d'un Tueur à gages (Argent 4) ; HOW 05 l.7
+    // LDB 75 l.5 ; CRB 101 l.13 : 48 fois le Statut d'un Chevalier (Argent 5) et d'un Tueur à gages (Argent 4) ; HOW 05 l.7
     expect(venus.filter((h) => francTireur(h, CATALOGUE)!.weekly).map((h) => [h.creatureId, formatMoney(contratDe(h, actorStatus(h, CATALOGUE), CATALOGUE).semaine)]))
-      .toEqual([['ogre-a-louer', '6 CO'], ['chevalier-solitaire', '6 CO'], ['johann-le-surin', '4 CO 16/–']]);
+      .toEqual([['ogre-a-louer', '12 CO'], ['chevalier-solitaire', '12 CO'], ['johann-le-surin', '9 CO 12/–'], ['vieux-prospecteur', '3 CO'], ['nicodemus', '6 CO'], ['comtesse-marianna', '12 CO']]);
     expect(venus.find((h) => h.creatureId === 'mage-a-louer')!.spells).toEqual(['choc', 'flechette']);
     // Livre des règles de Mordheim, Hired Swords et Dramatis Personae, « Weapons/Armour ».
     const EN_MAIN: Partial<Record<keyof typeof FRANCS, readonly string[]>> = {
@@ -123,15 +137,16 @@ describe('les fiches des francs-tireurs', () => {
       'chevalier-solitaire': ['lance-de-cavalerie', 'arme-simple', 'bouclier'], aenur: ['plastron-en-ithilmar', 'cape-elfique'],
       // Son premier rang de Duelliste tire une arme de plus, qui peut passer en main.
       luthor: ['epee', 'dague'],
+      'vieux-prospecteur': ['tromblon', 'pioche-a-deux-mains'], 'garde-noir-a-louer': ['hallebarde', 'arbalete', 'plastron'], 'barde-a-louer': ['epee', 'instrument'], 'tireur-d-elite-tileen': ['epee', 'arbalete'],
+      'voleur-a-louer': ['dague'], 'pyromane-a-louer': ['bombe-incendiaire'], marquand: ['epee', 'couteau-de-lancer'], ulli: ['marteau-de-guerre'], nicodemus: ['baton-de-combat'], 'comtesse-marianna': ['rapiere', 'arbalete-de-poing', 'noctu'],
     };
     const portes = (qui: string) => venus.find((h) => h.creatureId === qui)!;
     for (const [qui, armes] of Object.entries(EN_MAIN)) expect(portes(qui).weapons.map((w) => w.trappingId), qui).toEqual(expect.arrayContaining([...armes]));
     for (const [qui, objets] of Object.entries(SUR_LUI)) expect(portes(qui).items!.map((i) => i.trappingId), qui).toEqual(expect.arrayContaining([...objets]));
     expect(portes('mage-a-louer').items!.map((i) => i.trappingId), 'il n’est d’aucun collège').not.toContain('licence-magique');
-    expect(s.possessions.filter((p) => p.nature === 'bete')).toEqual([]);
     for (const h of venus) {
       const { semaine, prime } = contratDe(h, actorStatus(h, CATALOGUE), CATALOGUE);
-      expect(toBrass(semaine), h.creatureId).toBeLessThanOrEqual(6 * 240);
+      expect(toBrass(semaine), h.creatureId).toBeLessThanOrEqual(12 * 240);
       expect(toBrass(prime!), h.creatureId).toBe(FRANCS[h.creatureId as keyof typeof FRANCS][0]! * toBrass(semaine));
     }
   });
@@ -155,12 +170,14 @@ describe('les fiches des francs-tireurs', () => {
 describe('la recherche d’un personnage célèbre', () => {
   sousLaCadence('auto');
 
-  it('chaque recherche dure un jour, sous un Test de Ragot Intermédiaire, Difficile pour Johann ; Luthor se présente à qui tient la porte Sud', () => {
+  it('chaque recherche dure un jour, sous un Test de Ragot Intermédiaire, Difficile pour Johann, Nicodemus et la comtesse ; Luthor se présente à qui tient la porte Sud', () => {
     const offres = paquetDuJeu(malepierre).worldMap!.places.flatMap((p) => (p.services ?? []).flatMap((x) => (x.offres ?? []).filter((f) => f.id.startsWith('chercher-')).map((f) => [p.id, f] as const)));
     expect(offres.map(([lieu, f]) => [lieu, f.id, f.temps!.minutes, JSON.stringify(f.flow).match(/"id":"ragot"\},"difficulty":"(\w+)"/)?.[1]])).toEqual([
       ['porte-sud', 'chercher-luthor', 0, undefined],
       ['brigandsburg', 'chercher-johann-le-surin', MINUTES_PER_DAY, 'difficile'], ['brigandsburg', 'chercher-bertha-bestraufrung', MINUTES_PER_DAY, 'intermediaire'],
-      ['havre', 'chercher-aenur', MINUTES_PER_DAY, 'intermediaire'], ['coupe-gorges', 'chercher-veskit', MINUTES_PER_DAY, 'intermediaire'],
+      ['brigandsburg', 'chercher-ulli-et-marquand', MINUTES_PER_DAY, 'intermediaire'],
+      ['havre', 'chercher-aenur', MINUTES_PER_DAY, 'intermediaire'], ['havre', 'chercher-nicodemus', MINUTES_PER_DAY, 'difficile'],
+      ['coupe-gorges', 'chercher-veskit', MINUTES_PER_DAY, 'intermediaire'], ['coupe-gorges', 'chercher-la-comtesse', MINUTES_PER_DAY, 'difficile'],
     ]);
   });
 
@@ -186,7 +203,7 @@ describe('la recherche d’un personnage célèbre', () => {
 
   it.each([[false], [true]])('trouvé : %s ; la recherche ferme le camp pour la semaine', (trouve) => {
     const o = aenurCherche(trouve, (x) =>
-      expect(refusDeLaRecherche(x)).toEqual({ 'chercher-aenur': null }));
+      expect(refusDeLaRecherche(x)).toEqual({ 'chercher-aenur': null, 'chercher-nicodemus': null }));
     expect([faite(o), refusDeLaRecherche(o)['chercher-aenur']]).toEqual([true, expect.stringContaining('déjà')]);
     if (trouve) {
       const c = candidatsOfferts(o.partie.etat()).find((x) => x.nom.startsWith('Aenur'))!;

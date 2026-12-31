@@ -1,25 +1,23 @@
-/** AA 06 l.556 ; AA 07 l.65-67 ; CRB 038 l.96-98 ; CRB 116 l.7 ; #6164 */
+/** AA 41 l.5 ; AA 45 l.43-45 ; CRB 038 l.96-98 ; CRB 116 l.7 ; #6164 */
 import { describe, expect, it } from 'vitest';
 import { bibliothequeDe, composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { AUX_ARMES_DE_TEST, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { t } from '../i18n';
 import { codexLookupById } from '../noyau/index';
 import { ouvrirLeBanc, partieDuBanc } from '../noyau/banc.testkit';
-import { elementsDesZones } from './ecran.testkit';
-import type { Entite } from './elements';
-import { jouerUnReglage, zonesDesReglages } from './reglages';
+import { jouerUnReglage, reglagesEnScene } from './reglages';
 
 const BLESSURES = 'combat-aa-blessures';
 const DECES = 'combat-mort-subite-deces';
 const MORT = 'combat-mort-subite';
 const reglesDuTemoin: typeof REGLES_DES_FLUX = REGLES_DES_FLUX.map((r) => {
   if (r.id === BLESSURES) return { ...r, variants: [{
-    when: { coeur: '5e' }, label: 'Blessures du témoin', ref: 'Référence des blessures', hint: 'Choix du livre',
+    when: { coeur: '5e' }, label: 'Blessures du témoin', citation: 'Référence des blessures', hint: 'Choix du livre',
     libelles: { ldb: 'Cœur du témoin', aa: 'Supplément du témoin' },
   }] };
-  if (r.id === MORT) return { ...r, ref: 'Référence 4e', hint: 'Aide 4e', variants: [
-    { when: { coeur: '5e', blessures: 'coeur' }, ref: 'Référence 5e', hint: 'Aide 5e' },
-    { when: { coeur: '5e', blessures: 'aa' }, ref: 'Référence du supplément', hint: 'Aide du supplément' },
+  if (r.id === MORT) return { ...r, citation: 'Référence 4e', hint: 'Aide 4e', variants: [
+    { when: { coeur: '5e', blessures: 'coeur' }, citation: 'Référence 5e', hint: 'Aide 5e' },
+    { when: { coeur: '5e', blessures: 'aa' }, citation: 'Référence du supplément', hint: 'Aide du supplément' },
   ] };
   return r;
 });
@@ -29,8 +27,7 @@ const complet = { ...AUX_ARMES_DE_TEST, ...avecOption };
 function reglages(catalogue: Catalogue) {
   const partie = partieDuBanc(ouvrirLeBanc({ catalogue }));
   let regles: Catalogue['composition']['regles'] = {};
-  const lire = (id: string) => elementsDesZones(zonesDesReglages(null, regles, partie.etat()))
-    .find((e): e is Entite => e.type === 'entite' && e.elements.some((c) => c.id === `regle/${id}`));
+  const lire = (id: string) => reglagesEnScene(null, regles, partie.etat(), {}).familles.flatMap((f) => f.regles).find((r) => r.id === id);
   const jouer = (type: string, ...args: unknown[]) => {
     regles = jouerUnReglage(null, regles, { type, args }, partie).regles;
     return regles;
@@ -54,33 +51,25 @@ describe.each(['4e', '5e'] as const)('les réglages de Blessures au cœur %s', (
     const refus = coeur === '5e' ? t('houseRules.refus.sansBlessuresCrb') : t('houseRules.refus.horsCoeur', { id: DECES, coeur });
     expect(() => jouer('regle', DECES, true)).toThrow(refus);
     expect(() => jouer('retablir', DECES)).toThrow(refus);
-    if (coeur === '5e') expect(lire(MORT)?.elements).toMatchObject([
-      { id: 'ref', texte: 'Référence du supplément' }, { id: 'aide', texte: 'Aide du supplément' }, { id: `regle/${MORT}` },
-    ]);
+    if (coeur === '5e') expect(lire(MORT)?.aide).toBe('Aide du supplément');
   });
 });
 
 it('au cœur 5e, le choix enregistré ldb désigne le CRB et le décès est réglable', () => {
   const { lire, jouer } = reglages(composer(complet, { coeur: '5e', regles: { [BLESSURES]: 'ldb' } }));
   expect(lire(BLESSURES)).toMatchObject({
-    nom: 'Blessures du témoin',
-    elements: expect.arrayContaining([
-      expect.objectContaining({ id: 'ref', texte: 'Référence des blessures' }),
-      expect.objectContaining({ id: 'aide', texte: 'Choix du livre' }),
-      expect.objectContaining({ id: `regle/${BLESSURES}`, valeurs: expect.arrayContaining([
-        expect.objectContaining({ libelle: 'Cœur du témoin', presse: true, jeu: { type: 'regle', args: [BLESSURES, 'ldb'] } }),
-      ]) }),
-    ]),
+    nom: 'Blessures du témoin', aide: 'Choix du livre',
+    controle: { valeurs: expect.arrayContaining([
+      expect.objectContaining({ libelle: 'Cœur du témoin', presse: true, jeu: { type: 'regle', args: [BLESSURES, 'ldb'] } }),
+    ]) },
   });
-  expect(lire(MORT)?.elements).toMatchObject([
-    { id: 'ref', texte: 'Référence 5e' }, { id: 'aide', texte: 'Aide 5e' }, { id: `regle/${MORT}` },
-  ]);
+  expect(lire(MORT)?.aide).toBe('Aide 5e');
   expect(lire(DECES)).toBeDefined();
   expect(jouer('regle', DECES, true)).toEqual({ [DECES]: true });
   jouer('regle', BLESSURES, 'aa');
   expect(lire(DECES)).toBeUndefined();
   expect(jouer('retablir', BLESSURES)).toEqual({ [DECES]: true });
-  expect(lire(DECES)).toMatchObject({ ton: 'alerte' });
+  expect(lire(DECES)).toMatchObject({ changee: true });
 });
 
 it.each([
@@ -94,22 +83,19 @@ it.each([
   const fiche = codexLookupById('reglesOptionnelles', MORT, bibliothequeDe(cat), cat);
   expect(fiche?.meta).toContainEqual(expect.objectContaining({ value: `Référence ${texte}` }));
   expect(fiche?.desc).toBe(`Aide ${texte}`);
-  expect(reglages(cat).lire(MORT)?.elements).toMatchObject([
-    { id: 'ref', texte: `Référence ${texte}` }, { id: 'aide', texte: fiche?.desc }, { id: `regle/${MORT}` },
-  ]);
+  expect(reglages(cat).lire(MORT)?.aide).toBe(fiche?.desc);
 });
 
 it('sans partie, le réglage de l’hôte accepte Aux Armes et conserve le cœur 4e', () => {
-  const zones = zonesDesReglages(null, {}, null);
-  const ids = elementsDesZones(zones).map((e) => e.id);
-  expect(ids).toContain(`regle/${BLESSURES}`);
-  expect(ids).not.toContain(`regle/${DECES}`);
+  const ids = reglagesEnScene(null, {}, null, {}).familles.flatMap((f) => f.regles.map((r) => r.id));
+  expect(ids).toContain(BLESSURES);
+  expect(ids).not.toContain(DECES);
   expect(jouerUnReglage(null, {}, { type: 'regle', args: [BLESSURES, 'aa'] }, null).regles).toEqual({ [BLESSURES]: 'aa' });
 });
 
-it('un combat en cours ferme les règles maison et en dit la raison en avis ; hors combat, aucun avis', () => {
+it('un combat en cours ferme les règles maison et en dit la raison ; hors combat, rien ne les ferme', () => {
   const etat = partieDuBanc(ouvrirLeBanc()).etat();
-  const avis = (battle: unknown) => zonesDesReglages(null, {}, { ...etat, battle } as typeof etat)['reglages.avis'].map((l) => [l.id, l.texte]);
-  expect(avis(null)).toEqual([]);
-  expect(avis({})).toEqual([['verrou', expect.stringContaining('Un combat est en cours')]]);
+  const verrou = (battle: unknown) => reglagesEnScene(null, {}, { ...etat, battle } as typeof etat, {}).verrou;
+  expect(verrou(null)).toBeNull();
+  expect(verrou({})).toContain('Un combat est en cours');
 });

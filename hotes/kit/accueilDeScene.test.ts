@@ -77,7 +77,7 @@ it('la table : son code, un siège par joueur, le mien nommé, une place libre d
   const page = lire(tableDeScene({
     zones: {
       'table.titre': [entite('table', 'La table', [ligne('attend', 'On attend Marc')])], 'table.code': [ligne('code', 'K7M2QX')],
-      'table.joueurs': [siege('Anna', ligne('etat', 'Prête', 'reussite'), { type: 'puce', id: 'vous', ton: 'neutre', libelle: 'Vous', valeur: null } as Element), siege('Marc', ligne('etat', 'Parti', 'alerte')), entite('siege/2', 'Place libre', [ligne('faction', 'Donnez le code')])],
+      'table.joueurs': [siege('Anna', ligne('etat', 'Prête', 'reussite'), { type: 'puce', id: 'vous', ton: 'neutre', libelle: 'Vous', valeur: null } as Element), siege('Marc', ligne('etat', 'Parti', 'alerte')), entite('libre/0', 'Place libre', [ligne('faction', 'Donnez le code')])],
       'table.gestes': [bouton('carte', 'Voir la carte', { quitter: true }), { ...bouton('entrer', 'Entrer', { quitter: true }, 'Marc fonde encore'), focus: true }],
     }, decor: [], retour: { id: 'quitter', libelle: 'Quitter', refus: null }, refus: null,
   }, DESSINS));

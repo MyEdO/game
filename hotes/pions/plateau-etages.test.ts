@@ -5,13 +5,15 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { CaseEnVue, TerrainEnVue } from '../../src/hote/projection';
+import { terrainDeLaScene } from '../../src/hote/projection';
+import { emptyScene } from '../../src/noyau';
 import { dessinerLePlateau } from './plateau';
 import { terrainDeTest } from './plateau.testkit';
 
 const TEINTES: [string, string] = ['#808080', '#606060'];
 const sol = (hauteurM = 0): Pick<CaseEnVue, 'terrain' | 'teintes' | 'bati' | 'hauteurM' | 'vue'> => ({ terrain: 'sol', teintes: TEINTES, bati: false, hauteurM, vue: 2 });
 /** Un plancher de 20 cm à 4 m au-dessus du sol. */
-const plancher = (): CaseEnVue => ({ ...sol(4), z: 1, piedM: 3.8, appareil: null, pente: null, sous: { ...sol(), z: 0, piedM: 0, appareil: null, pente: null, sous: null } });
+const plancher = (): CaseEnVue => ({ ...sol(4), priorite: 0, z: 1, piedM: 3.8, appareil: null, pente: null, sous: { ...sol(), priorite: 0, z: 0, piedM: 0, appareil: null, pente: null, sous: null } });
 
 /** Le plateau d'une rangée ou d'un pavé de `w` cases de large. */
 function plateau(w: number, cases: Parameters<typeof terrainDeTest>[0]['cases'], reste: Partial<Parameters<typeof terrainDeTest>[0]> = {}) {
@@ -62,11 +64,11 @@ describe('la hauteur d’un étage', () => {
     expect(levres([0, 1, 0])).toEqual([]);
   });
 
-  it('porte son ombre au pied des cases qu’il domine, devant lui seulement', () => {
-    const ombres = (hauteurs: number[]) => plateau(hauteurs.length, hauteurs.map((hM) => sol(hM))).vue.querySelectorAll('.ombre-du-massif').length;
-    expect(ombres([4, 0])).toBe(1);
-    expect(ombres([0, 4])).toBe(0);
-    expect(ombres([1, 0])).toBe(0);
+  it('porte son ombre sur les cases plus basses qu’elle, à l’est seulement', () => {
+    const ombres = (hauteurs: number[]) => plateau(hauteurs.length, hauteurs.map((hM) => sol(hM))).vue.querySelectorAll('.levee .ombre-portee').length;
+    expect(ombres([5, 1])).toBe(1);
+    expect(ombres([1, 5])).toBe(0);
+    expect(ombres([5, 5])).toBe(0);
   });
 });
 
@@ -127,7 +129,7 @@ describe('le décor en retrait de ce qui se joue', () => {
   });
 
   it('laisse un but au sol, sous ce qui s’y dresse', () => {
-    const { vue } = plateau(1, [sol()], { decors: [decor([0, 0])], buts: [{ cases: [[0, 0, 0]], camp: null, banniere: null, nom: 'Puits', icone: null }] });
+    const { vue } = plateau(1, [sol()], { decors: [decor([0, 0])], buts: [{ cases: [[0, 0, 0]], camp: null, banniere: null, nom: 'Puits', objets: [] }] });
     expect(vue.querySelector('.but')!.compareDocumentPosition(vue.querySelector('.decor')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(vue.querySelector('.decor')!.compareDocumentPosition(vue.querySelector('.nom-du-but')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
@@ -147,5 +149,40 @@ describe('le décor en retrait de ce qui se joue', () => {
   it('noie dans la brume les cases inconnues de la zone jouable, et elles seules', () => {
     expect(plateau(2, [sol(), sol()]).vue.querySelector('.brume')).toBeNull();
     expect(plateau(2, [sol(), null]).vue.querySelector('.brume')!.getAttribute('d')!.split('M')).toHaveLength(2);
+  });
+});
+
+describe('un décor sous un étage', () => {
+  it('se dessine avant le plancher qui le couvre, après ce qui est derrière lui', () => {
+    const { vue } = plateau(2, [sol(4), plancher()], { decors: [{ id: 'table', genre: 'prop', nom: null, pos: [1, 0, 0], faces: null, dessin: null, piedM: 0, surplombe: true }] });
+    const ordre = [...vue.querySelectorAll('.decor, .levee .case')].map((e) => (e as HTMLElement).dataset.cle);
+    expect(ordre).toEqual(['0,0', 'table', '1,0,1']);
+  });
+});
+
+describe('le dessus d’une case levée hors de la zone jouable', () => {
+  const fondus = (hauteurs: number[]) => [...plateau(hauteurs.length, hauteurs.map((hM) => sol(hM)), { zoneJouable: { x: 0, y: 0, w: 1, h: 1 } }).vue.querySelectorAll('.fondu')];
+  const parts = (el: Element) => [...el.parentElement!.querySelectorAll(`${el.getAttribute('fill')!.slice(4, -1)} stop`)].map((s) => nombre(s, 'stop-opacity'));
+
+  it('se perd dans la pénombre à mesure qu’il s’éloigne, sans palier d’une case à l’autre', () => {
+    const [pres, loin, ...autres] = fondus([3, 4, 5]).map(parts);
+    expect(autres).toEqual([]);
+    expect(pres).toEqual([...pres].sort((a, b) => a - b));
+    expect(loin[0]).toBeCloseTo(pres[2], 2);
+    expect(loin[2]).toBeGreaterThan(pres[2]);
+  });
+});
+
+describe('le pan d’un étage sans plancher', () => {
+  const mur = (z?: number) => ({ x: 1, y: 1, side: 'N' as const, ...(z ? { z } : {}), appearance: 'mur-en-pierre' });
+  const vide = emptyScene('pan-nu', 3, 3), etage = { z: 1, tiles: vide.layers[0].tiles.map(() => 'vide'), height: vide.layers[0].tiles.map(() => 4) };
+  const aretes = (murs: ReturnType<typeof mur>[]) => terrainDeLaScene({ ...vide, layers: [...vide.layers, etage], walls: murs }).aretes;
+
+  it('se voit du sol, et le mur dessous monte jusqu’à son pied', () => {
+    const [bas, haut] = aretes([mur(), mur(1)]).sort((a, b) => a.pied - b.pied);
+    expect(haut.pied).toBeGreaterThan(bas.pied);
+    expect(bas.etages).toBeGreaterThan(1);
+    expect(haut.etages).toBe(1);
+    expect(aretes([mur()]).map((a) => a.etages)).toEqual([1]);
   });
 });

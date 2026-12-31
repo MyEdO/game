@@ -1,7 +1,7 @@
 /**
  * DEUX VENTS DE FIXTURE pour la réserve de Focalisation : deux Domaines à deux Vents distincts et leurs Sorts d'Arcane,
  * plus un Sort d'Arcane commun, déclarés dans un livre de test étendu du catalogue `fond` (`catalogueDeTest`).
- * VDM 02 l.131
+ * VDM 10 l.131
  */
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Catalogue, Composition } from '../data/schemas/catalogue/catalogue';
@@ -36,7 +36,7 @@ export const SORT_COMMUN = sort('sort-commun-de-test');
 
 /** Le contrecoup de la Sorcellerie, sous sa règle optionnelle. LDB 49 l.5 */
 export const CONTRECOUP_DE_SORCELLERIE = { gatedByRule: { id: 'magie-sorcellerie' }, sansComposant: 'mineure', composantSansEffet: true, corruptionParTirage: 1 } as const satisfies Domaine['contrecoup'];
-/** Le contrecoup de Dhar à la 4e. EDOC 13 l.230-232 */
+/** Le contrecoup de Dhar à la 4e. EDOC 100 l.5-7 */
 export const CONTRECOUP_DE_DHAR = {
   toutSortCanalise: true, pasDeSurincantation: 1,
   chiffres: [

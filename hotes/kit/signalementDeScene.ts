@@ -1,5 +1,7 @@
-/** La fenêtre qui signale un problème : ce qui s'est passé, écrit par le joueur, l'image de son écran, et ce qui part avec
- *  eux ; ses gestes le copient, l'envoient ou enregistrent le fichier. Posée sur la page, qu'elle voile. MyEdO/game#7765 */
+/**
+ * LE SIGNALEMENT D'UN PROBLÈME EN SCÈNE (MyEdO/game#7765) : ce qui s'est passé, écrit par le joueur, l'image de son écran, et ce qui
+ * part avec eux. Ses gestes le copient, l'envoient ou enregistrent le fichier. Posé sur la page, qu'il voile.
+ */
 import type { DessinsDeLHote } from './elements';
 import { esc } from './kit';
 import { appelDeScene, outilDeScene, outilsDeScene, panneauDeScene, type GesteDeScene } from './piecesDeScene';

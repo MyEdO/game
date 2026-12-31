@@ -1,13 +1,13 @@
 /**
  * Schéma de `classes.json` — dérivé du contenu RÉEL et de `ClassData`
- * (`src/data/index.ts`). `trappings` : `dotationSansTexteSchema` (`grammaire/reference.ts`). #4053
+ * (`src/data/index.ts`). `trappings` : `dotationSansMentionSchema` (`grammaire/reference.ts`). #4053
  * L'`id` est le slug du libellé — cible de `CareerData.class`.
  * « Classes » est le titre du folio 46 (LDB 07 l.11). Le texte du même folio décrit le
  * classement des carrières et leur dotation par classe (LDB 07 l.13).
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
-import { dotationSansTexteSchema } from '../../grammaire/reference';
+import { dotationSansMentionSchema } from '../../grammaire/reference';
 import { refs } from '../../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../../grammaire/sousListes';
 
@@ -22,7 +22,7 @@ const doc = document(
      *  Absent = la Classe n'ouvre aucun Groupe d'appartenance. */
     grantGroups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
     /** Possessions de départ. */
-    trappings: z.array(dotationSansTexteSchema),
+    trappings: z.array(dotationSansMentionSchema),
   },
   {
     grantGroups: { label: 'Groupes accordés', hint: 'Groupes d’appartenance accordés à tout titulaire d’une carrière de cette Classe' },

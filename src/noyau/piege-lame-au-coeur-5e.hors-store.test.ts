@@ -2,7 +2,7 @@
  * Piège-lame sous le cœur 5e, joué depuis le Critique de parade : proposé seulement à Taille au moins égale ; piéger
  * arrache la lame sans Test, qui tombe au sol ou passe dans la main libre du défenseur qui la saisit au vol (Disarm,
  * Momentum) ; le Test de Force Très difficile, DR de la parade ajouté, la brise sauf Incassable ; l'IA défenseur piège.
- * Témoin 4e : le Test opposé, sans condition de Taille. CRB 086 l.270-272 ; CRB 021 l.195 ; LDB 62 l.278-280 ; #6968
+ * Témoin 4e : le Test opposé, sans condition de Taille. CRB 086 l.270-272 ; CRB 021 l.195 ; LDB 62 l.276-278 ; #6968
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
