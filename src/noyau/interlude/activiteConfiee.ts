@@ -28,7 +28,7 @@ import { activitiesFor, activityById } from '../../engine/activities';
 import { issueDeTest } from '../../engine/issueDeTest';
 import { peutTenter, refusNePeutTenter } from '../../engine/skills';
 import { resoudreFlowTest } from '../../engine/decisionDuTest';
-import { surLeDRDuJeteur } from '../combat/triggeredTest';
+import { surLeDRDuJeteur } from '../combat/jetDuTestDeclenche';
 import { offertASonEdition, regle } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';

@@ -55,15 +55,13 @@ function ouvrirLaSeance(jeu: Campagne, section: HTMLElement, lancement: Lancemen
     : tenue.bandeDeLaSemaine.get(id) ?? chargerLeRoster(tenue.roster ?? null, etat(tenue).catalogue).find((e) => e.hero.id === id)?.hero);
   const dessins = dessinsDeLaPage(() => etat(tenue), horsPartie);
   const { afficher, brancher, combat } = monterLaGestion(section, dessins, vie, jeu.poser);
-  const barre = document.createElement('header');
-  section.prepend(barre);
   const route = document.createElement('div');
   section.append(route);
   const scene = document.createElement('div');
   section.prepend(scene);
   const voile = monterLeVoile(section);
   const seance: Seance = Object.assign(tenue, {
-    section, controle, vie, dessins, horsPartie, afficher, brancher, combat, barre, route, voile,
+    section, controle, vie, dessins, horsPartie, afficher, brancher, combat, route, voile,
     grandeScene: monterLEcranDeScene(scene, dessins, { cliquer: (cible, id) => marcher(seance, cible, id), vie }),
   });
   brancherLaSeance(seance);
@@ -122,7 +120,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     if (!reprise) return ouvrir({ depart, graine: graine() });
     const accueil = document.createElement('div');
     section.append(accueil);
-    poserLEcran(accueil, monterLeGabarit('annonce', {
+    poserLEcran(accueil, monterLeGabarit('annonceDeScene', {
       titre: 'Partie joueur', texte: 'La partie joueur est distincte de votre observation. Un nouveau départ remplacera sa sauvegarde.',
       reponses: [{ nom: 'Reprendre', attrs: 'data-reprendre' }, { nom: 'Nouvelle partie à ' + nom, attrs: 'data-nouvelle' }, { nom: 'Retour à la carte', attrs: 'data-observer' }],
     }, dessinsDeLaPage(() => { throw new Error('annonce : aucune partie'); })));

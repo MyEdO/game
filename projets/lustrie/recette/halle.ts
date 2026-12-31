@@ -4,7 +4,7 @@
 import { NOM_DE_VERBE } from '../../../src/hote/verbes.generated';
 import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import { effetDArgentDuGroupe, fenetreDuJeu, flowFromEffects, marcheEnVue } from '../../../src/noyau';
-import { garder } from '../partie';
+import { garder } from '../garde.testkit';
 import { pilote } from '../pilote.testkit';
 import { premiere } from './graines';
 

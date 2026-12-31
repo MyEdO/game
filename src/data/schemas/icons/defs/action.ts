@@ -3,7 +3,7 @@ import type { IconFamily } from '../types';
 /* ═════════ CHARTE D'ICONOGRAPHIE — référence pour TOUTES les familles ═════════
    Grille 24×24, motif centré, ~2px de marge de respiration ; UNE seule métaphore par icône, pas de micro-détails,
    pas de texte. Couleur : currentColor (accent var(--gold) toléré avec parcimonie), jamais de couleur en dur.
-   Dessin au TRAIT NU (`trace`) : le tracé des pictogrammes des maquettes, sans fill ni stroke ni bouts
+   Dessin au TRAIT NU (`trace`) : le tracé des pictogrammes, sans fill ni stroke ni bouts
    (un stroke-width local reste permis). La primitive qui l'affiche le peint à son trait : fill="none",
    stroke="currentColor", terminaisons et jointures RONDES, trait 1.6 par défaut (`picto` de hotes/kit/kit.ts).
    PIÈCE PEINTE (`svg`) : elle déclare toute sa peinture sur chaque élément — trait principal 1.8,

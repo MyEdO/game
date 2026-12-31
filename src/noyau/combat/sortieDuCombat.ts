@@ -43,5 +43,5 @@ export function refusDeQuitterLeCombat({ scene, battle, active }: { scene: Scene
   if (battle.occasion?.proie === active.id || (battle.accules?.ids.includes(active.id) && battle.round <= battle.accules.jusqua)) return { motif: 'accule' };
   if (adversairesEngages({ battle, active }, cat).length) return { motif: 'alreadyEngaged' };
   if (!plateauAQuitter(scene) || !surUneIssue(scene, active, cat)) return { motif: 'horsDIssue' };
-  return refusDeFuirSousEffet(active) ?? refusDuBinome(scene, battle, active, cat) ?? refusDeMarcher(scene, battle, active, cat);
+  return refusDeFuirSousEffet(battle, active, cat) ?? refusDuBinome(scene, battle, active, cat) ?? refusDeMarcher(scene, battle, active, cat);
 }

@@ -5,8 +5,10 @@
  */
 import type { Appel } from '../../src/hote/elements';
 import { terrainDeLaScene } from '../../src/hote/projection';
-import type { ReglagesEnScene } from '../../src/hote/reglages';
+import { reglagesEnScene, type ReglagesEnScene } from '../../src/hote/reglages';
+import { reglesDuStockage } from '../../src/hote/reglesMaison';
 import { ouGarder, type AnySlot, type JeuQuiRelitSesSauvegardes, type SauvegardeEnScene } from '../../src/hote/sauvegardes';
+import type { Stockage } from '../../src/lib/stockage';
 import { jeuDuClic, jeuDuCurseur, type DessinsDeLHote, type GesteDePage } from '../kit/elements';
 import { monterLeGabarit } from '../kit/gabarits';
 import type { VueDuMenuDeScene } from '../kit/menuDeScene';
@@ -21,13 +23,19 @@ import { entreeDuSignalement, SIGNALER } from './signalement';
 import { lieuEnImage } from './solEnImage';
 import { gesteALaTouche, lacherALaSouris, nomDeLaTouche, repondAEntree } from './touches';
 
-type Catalogue = Parameters<typeof terrainDeLaScene>[1];
-
 /** Ce qu'une partie en scène dit à son menu : où elle s'est arrêtée, sa bourse, ses sauvegardes (`null` là où elle ne se garde pas), les règles
- *  que son jeu règle, le catalogue sous lequel leurs lieux se dessinent, et le geste qui la quitte, `null` sans lui. */
-export interface PartieEnPause { sous: string; niveau: (GesteDeScene & { precision: string }) | null; bourse: VueDuMenuDeScene['bourse']; garde: GardeDeLaPartie | null; reglesDuJeu: JeuQuiRelitSesSauvegardes['composition']['regles']; catalogue: Catalogue; sortie: (GesteDeScene & { precision: string | null }) | null }
+ *  que son jeu règle (`null` : il n'en laisse régler aucune), et le geste qui la quitte, `null` sans lui. */
+export interface PartieEnPause { sous: string; niveau: (GesteDeScene & { precision: string }) | null; bourse: VueDuMenuDeScene['bourse']; garde: GardeDeLaPartie | null; reglesDuJeu: JeuQuiRelitSesSauvegardes['composition']['regles'] | null; sortie: (GesteDeScene & { precision: string | null }) | null }
 /** Le menu d'une partie en scène, `null` sans partie, où les options s'ouvrent seules ; et ses réglages. */
 export interface MenuEnScene { partie: PartieEnPause | null; reglages(): ReglagesEnScene; raccourcis: readonly GesteDePage[] }
+
+/** Le menu de la partie `etat` du jeu `jeu` sur `stockage`, ce que `partie` en dit, `null` sans elle, puis les `raccourcis` de sa page ;
+ *  `etat` vaut `null` sans partie à lire (l'écran titre, un combat rejoué). */
+export const menuDeLaPage = (stockage: Stockage | null, jeu: Pick<JeuQuiRelitSesSauvegardes, 'composition'> | null, etat: Parameters<typeof reglagesEnScene>[2], partie: PartieEnPause | null, raccourcis: readonly GesteDePage[] = []): MenuEnScene =>
+  ({ partie, raccourcis, reglages: () => {
+    const reglages = reglagesEnScene(stockage, reglesDuStockage(stockage), etat, partie?.reglesDuJeu ?? jeu?.composition.regles ?? {});
+    return partie?.reglesDuJeu === null ? { ...reglages, familles: [], verrou: null, retraits: null } : reglages;
+  } });
 
 export type PageDeLaPause = 'menu' | 'options';
 
@@ -38,7 +46,7 @@ const MOTS = {
 
 const images = new Map<string, Promise<string | null>>();
 /** L'image du lieu où la sauvegarde `s` fut écrite, peinte une fois ; `null` hors de tout lieu, ou là où le navigateur n'en peint pas. */
-function imageDuLieu({ scene, ou }: SauvegardeEnScene, catalogue: Catalogue): Promise<string | null> {
+function imageDuLieu({ scene, ou }: SauvegardeEnScene, catalogue: GardeDeLaPartie['catalogue']): Promise<string | null> {
   if (!scene) return Promise.resolve(null);
   const cle = `${scene.id}/${ou.x}/${ou.y}`;
   const peinte = images.get(cle) ?? new Promise((rendre) => { setTimeout(rendre); }).then(() => {
@@ -115,7 +123,7 @@ export function ouvrirLaPauseDeScene(place: HTMLElement, page: PageDeLaPause, { 
   /** Peint l'une après l'autre les images des lieux gardés, que la page montre à mesure. */
   const peindre = async () => {
     for (const s of gardees) {
-      const image = await imageDuLieu(s, menu().partie!.catalogue);
+      const image = await imageDuLieu(s, garde().catalogue);
       if (signal.aborted) return;
       if (!image || peintes.get(s.slot) === image) continue;
       peintes.set(s.slot, image);

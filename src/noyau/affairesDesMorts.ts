@@ -1,7 +1,7 @@
 /**
  * LES AFFAIRES DES MORTS (MyEdO/game#7616) : les vivants d'une compagnie prennent à leurs morts ce qui leur sert encore,
  * l'armure et l'arme à qui s'en trouve mieux, les munitions à qui les tire, le matériel que leur route demande à qui en
- * manque ; le reste demeure sur les morts. L'IA le joue par les verbes du joueur (`transmettreLObjet`, `equiperLObjet`,
+ * manque, leurs montures, leurs véhicules et leurs engins ; le reste demeure sur les morts. L'IA le joue par les verbes du joueur (`transmettreLObjet`, `equiperLObjet`,
  * `garnirLaPanoplie`).
  */
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -15,18 +15,22 @@ import { estUneArmureDuPorteur } from '../engine/items/dotations';
 import { itemsEncumbrance, maxEncumbrance, totalEncumbrance } from '../engine/items/charge';
 import { loadoutSetSlot } from '../engine/items/lots';
 import { setADeuxMains } from '../engine/items/maniement';
+import { heroMount } from '../engine/mountTravel';
+import type { Possession } from '../engine/possession';
 import type { Combatant, ItemInstance, Main } from '../engine/types';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { lignesPareilles, objetsDeLaLigne } from './effets/butin';
-import { membreParId } from './compagnies';
+import { effectifDeLaCompagnie, membreParId } from './compagnies';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
-import type { Get } from './flowTypes';
+import type { IdDeCompagnie } from './designations';
+import type { Get, Set } from './flowTypes';
 import { gestesDeLObjet } from './gestesDeLObjet';
+import { tientSaBourse, type EtatDesRangs } from './lieutenants';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { expectedDamage } from './monde/aiSpellValue';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { Jeu } from './etat';
-import { applyEquip, refusDePorter, refusEmplacementDeMain } from './partyFlow';
+import { applyEquip, leguerLaPossession, refusDePorter, refusEmplacementDeMain } from './partyFlow';
 import type { LootGear } from './pendings/butin';
 import type { ObjetDuPreparatif, Preparatif } from './preparatifs';
 
@@ -182,6 +186,44 @@ export function repartirLeButin(s: Pick<Jeu, 'campaignNarratif'> & CatalogueDeLa
     }
   }
   return destinataires;
+}
+
+/** Les possessions que se passent `membres` : à chaque vivant sans monture (`heroMount`) celle d'un mort, ou d'un vivant qui en garde
+ *  une autre et ne tient pas sa bourse (`tientSaBourse`) ; puis au premier vivant ce que laissent les morts, une bête dételée
+ *  tant que les vivants en ont moins que la compagnie n'a de membres. Valeur maison. PUR. MyEdO/game#6407 */
+export function legsDesPossessions(s: EtatDesRangs & Pick<Jeu, 'possessions'> & CatalogueDeLaPartie, membres: readonly Combatant[]): Possession[] {
+  const cat = s.catalogue;
+  const porteurs = new Map(membres.map((h) => [h.id, h]));
+  let biens = s.possessions.filter((p) => porteurs.has(p.ownerId) && !p.destroyed);
+  const vivants = membres.filter((h) => !h.dead);
+  if (!vivants.length || !biens.length) return [];
+  const legs = new Map<string, Possession>();
+  const passer = (p: Possession, vers: string): void => {
+    const leguee = leguerLaPossession(p, porteurs.get(p.ownerId)!, vers, cat);
+    if (!leguee) return;
+    legs.set(p.uid, leguee);
+    biens = biens.map((b) => (b.uid === p.uid ? leguee : b));
+  };
+  const enTrop = (p: Possession): boolean => {
+    const h = porteurs.get(p.ownerId)!;
+    return !!h.dead || (!tientSaBourse(s, h) && !!heroMount(h, biens.filter((b) => b.uid !== p.uid), cat));
+  };
+  for (const h of vivants) {
+    if (heroMount(h, biens, cat)) continue;
+    const libre = biens.find((p) => p.ownerId !== h.id && enTrop(p) && heroMount(h, [{ ...p, ownerId: h.id }], cat));
+    if (libre) passer(libre, h.id);
+  }
+  const deteles = () => biens.filter((p) => p.nature === 'bete' && p.atteleeA === undefined && !porteurs.get(p.ownerId)!.dead).length;
+  for (const p of biens.filter((b) => porteurs.get(b.ownerId)!.dead)) {
+    if (p.nature !== 'bete' || p.atteleeA !== undefined || deteles() < membres.length) passer(p, vivants[0].id);
+  }
+  return [...legs.values()];
+}
+
+/** Les membres de la compagnie `id` se passent leurs possessions (`legsDesPossessions`). MyEdO/game#6407 */
+export function passerLesPossessions(get: Get, set: Set, id: IdDeCompagnie): void {
+  const legs = new Map(legsDesPossessions(get(), effectifDeLaCompagnie(get(), id)).map((p) => [p.uid, p]));
+  if (legs.size) set((s) => ({ possessions: s.possessions.map((p) => legs.get(p.uid) ?? p) }));
 }
 
 /** Porte l'objet `uid` de `heroId` s'il se porte (`gestesDeLObjet`). */

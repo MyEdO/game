@@ -132,7 +132,7 @@ describe('la page de Skeggi, à la tour d’Eriksson', () => {
     x.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'heros', heroId, ops: [{ op: 'delit', gravite: 'odieux' }, { op: 'rangeeDeTable', table: { id: 'sanction-du-guet' }, value: 1 }] }]) });
     partie.jouerLeTour(x);
     aLaTour(({ $, page, clic }) => {
-      expect(texteDe($('.gs-chrome'))).toContain('Captif : Les esclaves du sterk, La tour d’Eriksson, 10 CO pour sa liberté.');
+      expect(texteDe($('.gs-chrome'))).toContain('Captif : Les esclaves du sterk, La tour d’Eriksson, 10 couronnes pour sa liberté.');
       expect($('[data-ouvrir="carte"]') ?? $('[data-geste="nuit"]'), 'un captif ne voyage ni ne loge où il veut').toBeNull();
       clic('[data-interlude]');
       const missions = page.querySelector('.gs-semaine .gs-panneau')!;

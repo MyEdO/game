@@ -18,7 +18,8 @@ import type { IdDeCompagnie } from './designations';
 import type { Jeu } from './etat';
 import { parseRefKey } from '../engine/careerSlots';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { etalsDAilleurs, type PrixAuCoffre } from './merchantFlow';
+import { etalsDAilleurs } from './merchantFlow';
+import type { PrixAuCoffre } from './offreDuMarchand';
 import { equipementManquant, niveauxAEquiper, planDe } from './monde/planDuNiveau';
 
 type Etat = Jeu & Partial<CatalogueDeLaPartie>;

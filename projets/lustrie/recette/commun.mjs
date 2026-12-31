@@ -25,14 +25,14 @@ const recette = async (nom, jouer) => {
 
 /** Quitte l'écran titre de la page `p` : « Continuer » sur la sauvegarde du stockage, sinon « Jouer ». */
 const entrer = async (p) => {
-  await p.locator('[data-piece="entrees"]').waitFor();
-  await p.locator('[data-piece="entrees"] :is([data-id="continuer"], [data-id="jouer"])').first().click();
+  await p.locator('.gs-au-menu').waitFor();
+  await p.locator('.gs-au-menu :is([data-id="continuer"], [data-id="jouer"])').first().click();
 };
 
 /** Une page de la recette dans un contexte neuf (`pageServie`), sur le stockage `entrees` : ouverte sur son écran titre,
  *  quitté (`entrer`), prête quand `attendre` paraît. */
 const page = async (navigateur, taille, entrees, attendre) => {
-  const p = await pageServie(navigateur, { sortie: SORTIE, origine: BASE, erreurs }, taille, entrees, '[data-piece="entrees"]');
+  const p = await pageServie(navigateur, { sortie: SORTIE, origine: BASE, erreurs }, taille, entrees, '.gs-au-menu');
   await entrer(p);
   await p.waitForSelector(attendre);
   return p;

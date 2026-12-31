@@ -12,7 +12,7 @@ import { parserSousCatalogue } from '../../catalogue/references';
 import { ficheDeHerosSchema } from '../../grammaire/ficheDeHeros';
 import { CHAR_KEYS } from '../../../../engine/types';
 import { catalogueDuProcessus } from '../../../catalogueDuProcessus';
-import { findBookById, refLabel, specLabel } from '../../../index';
+import { findBookById, findCareerById, refLabel, specLabel } from '../../../index';
 import { rangDeLEmplacement } from '../../grammaire/avancement';
 import { versDisque } from '../../grammaire/prose';
 import type { RefASpecialisation } from '../../grammaire/ref';
@@ -199,17 +199,18 @@ describe('careerLevels — lignes de fixture : 1 à 5, 3 à 5, un alternatif de 
   });
 });
 
-type NiveauCite = { id: string; niveau: number; skills: RefASpecialisation[]; gain?: RefASpecialisation; source: { book: string; note?: string } };
+type NiveauCite = { id: string; carriere: { id: string }; niveau: number; skills: RefASpecialisation[]; gain?: RefASpecialisation; source: { book: string; note?: string } };
 
 /** Les entrées de la ligne des Compétences (`**Skills:**`, `**Skills**:`, `**Compétences :**`) qui suit la ligne `ligne` (1-based) :
- *  la ligne se recolle par-dessus ses coupures (fin en `,` ou `**or**`, suite qui s'ouvre sur une parenthèse) jusqu'au
+ *  ou qu'elle est, en liste (« - Athletics, … », DSLF 080 l.19) ; la ligne se recolle par-dessus ses coupures (fin en `,` ou `**or**`, suite qui s'ouvre sur une parenthèse) jusqu'au
  *  bloc des Talents ; une virgule happée par l'emphase (`*X,*`) se rend à la liste ; la liste se coupe aux virgules
  *  hors parenthèses, une entrée « (Deux au choix) » valant ses deux emplacements (VDM 83 l.216) ; `null` si aucune ligne des Compétences ne suit `ligne` dans le chapitre. */
 function competencesDuSource(lignes: readonly string[], ligne: number): string[] | null {
-  const ENTETE = /^\s*\*\*(Compétences|Skills)\s*(?::\s*\*\*|\*\*\s*:)/;
-  const i = lignes.findIndex((l, k) => k >= ligne - 1 && ENTETE.test(l));
+  const ENTETE = /^\s*(?:\*\*(Compétences|Skills)\s*(?::\s*\*\*|\*\*\s*:)|\*\*At Tier 1 \([^)]*\) they choose from the following Skills:\*\*)/;
+  const LISTE = /^- /;
+  const i = LISTE.test(lignes[ligne - 1]) ? ligne - 1 : lignes.findIndex((l, k) => k >= ligne - 1 && ENTETE.test(l));
   if (i === -1) return null;
-  const [tete, ...talents] = lignes[i].replace(ENTETE, '').split('**Talents');
+  const [tete, ...talents] = lignes[i].replace(ENTETE, '').replace(LISTE, '').split('**Talents');
   let texte = tete.trim();
   let close = talents.length > 0;
   for (let j = i + 1; !close; j++) {
@@ -261,6 +262,8 @@ describe('careerLevels — le `gain` de chaque Niveau 1 est la Compétence que l
       const texte = chapitres.find((c) => c.fichier === fichier)?.texte;
       if (texte === undefined) return [`${n.id} : aucun chapitre ${cite.chapter}`];
       const source = competencesDuSource(texte.split('\n'), cite.line);
+      const remplacee = findCareerById(n.carriere.id)?.aLaPlaceDe?.id;
+      if (source === null && remplacee) return JSON.stringify(n.gain) === JSON.stringify(niveaux.find((x) => x.carriere.id === remplacee)?.gain) ? [] : [`${n.id} : gain ${JSON.stringify(n.gain)}, autre que celui de « ${remplacee} »`];
       if (source === null) return [`${n.id} : aucune ligne des Compétences après la l.${cite.line} du chapitre ${cite.chapter}`];
       const marquees = source.flatMap((e, k) => (e.startsWith('*') ? [k] : []));
       const dit = `${n.id} : Source [${source.join(' | ')}], gain ${JSON.stringify(n.gain)}`;

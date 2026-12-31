@@ -6,9 +6,6 @@
  */
 import type { Jeu } from './etat';
 import { fenetreDuJeu, TOUT_RESOUDRE, type FenetreDuJeu } from './combatAuto';
-import { fermetureHoteDeToutResoudre, resoutLaRangeeIci } from './cascade';
-import { stepInteraction } from './interactionDEtape';
-import type { PendingCascade } from './pendings/cascade';
 import { estVerbeDeFenetre, verbeDeJetDe, viseUneRangee, type FlowKey, type RollVerb } from './flowVerbs';
 import { cleDuGeste, type CleDeRegistre, type FenetreAValider, type FenetreQuiSeFerme, type GesteDuJeu } from './modalArbiter';
 import { fermetureDeLaSortie } from './sortieDeFenetre';
@@ -16,7 +13,7 @@ import { fermetureDeLaValidation } from './validationDeFenetre';
 import { fenetreDeDetermination } from './determinationDuJet';
 import { fenetreDesSoinsDuRound } from './medicFlow';
 import { combattantsAPlacer } from './deploiement';
-import { FLOWS, fermetureDuReglage } from './rollFlowSpecs';
+import { FLOWS, fermetureDeToutResoudre, fermetureDuReglage } from './rollFlowSpecs';
 import type { FermetureDuJet } from '../engine/journal';
 import type { VerdictDuJet } from '../engine/tests';
 import type { JeuLu } from './fluxDeJet/contrat';
@@ -41,32 +38,16 @@ function verbeDuCycle(flux: FlowKey, g: GesteDuJeu): { verbe: RollVerb; enFenetr
   return deJet && g.flux === flux ? { verbe: deJet, enFenetre: estVerbeDeFenetre(deJet) } : null;
 }
 
-/** Ce qui ferme maintenant « tout résoudre » sur la cascade `pc` (`TOUT_RESOUDRE`) : rien à résoudre au-delà de l'étape
- *  courante ; la validation de l'étape
- *  (`jetValider('cascade')`) quand l'étape attend un choix que rien ne tranche à la place du joueur
- *  (`resolveRemainingCascade`), ou au bilan ; la fermeture de l’étape hôte ; sur une bande dont les rangées
- *  en attente ne sont pas au siège qui décide
- *  (`resoutLaRangeeIci`, #1273), ses jets lancés. */
-function fermetureDeToutResoudre(s: Jeu, pc: PendingCascade): FermetureDuJet | null {
-  if (pc.participants.length - pc.cursor <= 1) return 'nonOffert';
-  const etape = pc.participants[pc.cursor];
-  if (!etape || stepInteraction(etape) === 'choix') return fermeturesDuFlux(s, 'cascade').valider;
-  const fermeture = fermetureHoteDeToutResoudre(s, etape);
-  if (fermeture) return fermeture;
-  const enAttente = stepInteraction(etape) === 'batch' ? etape.participants!.filter((r) => !r.result) : [];
-  return enAttente.length && !enAttente.some((r) => resoutLaRangeeIci(s, r.id)) ? 'jetLance' : null;
-}
-
 /** Les fermetures des gestes qu'une fenêtre juge elle-même, par l'identité de chacun (`cleDuGeste`). */
 type FermeturesPropres = (s: Jeu) => Partial<Record<string, FermetureDuJet | null>> | null;
 
 /** Ce qui ferme maintenant les gestes qu'une fenêtre juge elle-même, par sa clé, chacun par son identité
- *  (`cleDuGeste`) : « tout résoudre » sur la cascade, la Détermination et le soin d'un Round hors de leur offre
+ *  (`cleDuGeste`) : « tout résoudre » sur la cascade (`fermetureDeToutResoudre`), qui ne s'offre pas sur sa dernière étape, la Détermination et le soin d'un Round hors de leur offre
  *  (`fenetreDeDetermination`, `fenetreDesSoinsDuRound`), qui juge leurs valeurs ; au début du Round, le clic du combattant
  *  sans visée armée (`preemptAiming`). Les valeurs d'un choix de fenêtre se ferment à `OUVERTS_DU_CHOIX`. */
 const FERMETURES_DES_VERBES: Partial<Record<string, FermeturesPropres>> = {
   cascade: (s) => s.pendingCascade && {
-    [cleDuGeste(TOUT_RESOUDRE)]: fermetureDeToutResoudre(s, s.pendingCascade),
+    [cleDuGeste(TOUT_RESOUDRE)]: s.pendingCascade.participants.length - s.pendingCascade.cursor > 1 ? fermetureDeToutResoudre(s.pendingCascade, s) : 'nonOffert',
     ...(fenetreDeDetermination(s) ? {} : { depenserLaDetermination: 'nonOffert' }),
     ...(fenetreDesSoinsDuRound(s) ? {} : { ouvrirLeMedecin: 'nonOffert' }),
   },

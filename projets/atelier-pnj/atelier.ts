@@ -475,7 +475,7 @@ export const portees = (ids: readonly string[]): Record<string, boolean> => tabl
  *  refusé. */
 export function ficheDuPersonnage(ent: SceneEntity): { fiche: FicheDuPorteur } | { fautes: readonly Faute[] } {
   const c = ficheEditee(ent, NARRATIF, catalogue());
-  return c ? { fiche: ficheDuCombattant(c, () => undefined, catalogue())! } : { fautes: fautesDeLEntite(ent, catalogue()) };
+  return c ? { fiche: ficheDuCombattant(c, () => undefined, catalogue()) } : { fautes: fautesDeLEntite(ent, catalogue()) };
 }
 
 /** La fiche en scène de `ent`, ouverte à sa chose `objet`, et sous ses pages les `notes` que l'Atelier en garde, chacune
@@ -852,7 +852,7 @@ export interface CaracteristiqueDeLaGrille { cle: CharKey; abrege: string; libel
 export function grilleDuPersonnage(ent: SceneEntity): { caracteristiques: CaracteristiqueDeLaGrille[]; mouvement: number; blessures: number } | undefined {
   const c = ficheEditee(ent, NARRATIF, catalogue());
   if (!c) return undefined;
-  const f = ficheDuCombattant(c, () => undefined, catalogue())!;
+  const f = ficheDuCombattant(c, () => undefined, catalogue());
   const { carrieres: _c, talentsDeCarriere: _t, competencesDeCarriere: _k, dotationsDeCarriere: _d, ...sansParcours } = ent;
   const base = ent.heros ? tableTotale(CHAR_KEYS, (k) => c.characteristics[k] - (c.charAdvances?.[k] ?? 0)) : ficheEditee(auCombat(sansParcours, 'charAdvances', undefined), NARRATIF, catalogue())?.characteristics ?? c.characteristics;
   const actuel = niveauActuel(ent);
@@ -872,7 +872,7 @@ export function grilleDuPersonnage(ent: SceneEntity): { caracteristiques: Caract
 export function sourcesDesModificateurs(ent: SceneEntity): { source: string; abrege: string; valeur: number }[] {
   const c = ficheEditee(ent, NARRATIF, catalogue());
   if (!c) return [];
-  return ficheDuCombattant(c, () => undefined, catalogue())!.caracteristiques.flatMap((x) => charModLines(c, x.cle, catalogue()).map((l) => ({ source: l.label, abrege: x.abrege, valeur: l.value })));
+  return ficheDuCombattant(c, () => undefined, catalogue()).caracteristiques.flatMap((x) => charModLines(c, x.cle, catalogue()).map((l) => ({ source: l.label, abrege: x.abrege, valeur: l.value })));
 }
 
 /** `ent`, hors statbloc, où la Caractéristique `k` a `voulues` augmentations : celles qu'écrit l'auteur, changées de
@@ -918,7 +918,7 @@ export function competencesDuPersonnage(ent: SceneEntity): CompetenceDuPersonnag
   const actuel = niveauActuel(ent);
   const deCarriere = new Set(actuel ? skillSlots(actuel.deCompetence, actuel.niveau, catalogue()).flatMap((s) => candidatsDuSlot(s, catalogue())) : []);
   const ecrites = competencesEcrites(ent);
-  return [...ficheDuCombattant(c, () => undefined, catalogue())!.competences].sort((a, b) => a.libelle.localeCompare(b.libelle, 'fr')).map((x) => ({
+  return [...ficheDuCombattant(c, () => undefined, catalogue()).competences].sort((a, b) => a.libelle.localeCompare(b.libelle, 'fr')).map((x) => ({
     id: x.id, ...(x.spec ? { spec: x.spec } : {}), libelle: x.libelle, caracteristique: x.caracteristique, augm: x.avances, valeur: x.valeur,
     deCarriere: deCarriere.has(refKey(x.id, x.spec)) || deCarriere.has(x.id), deLAuteur: ecrites.some((e) => e.id === x.id && e.spec === x.spec),
   }));
@@ -1187,7 +1187,7 @@ export function possessionsDuPersonnage(ent: SceneEntity): PossessionDuPersonnag
   const c = ficheEditee(ent, NARRATIF, catalogue());
   if (!c) return [];
   const toutes = new Map<string, PossessionDuPersonnage>();
-  for (const p of ficheDuCombattant(c, () => undefined, catalogue())!.possessions) {
+  for (const p of ficheDuCombattant(c, () => undefined, catalogue()).possessions) {
     if (p.argent) continue;
     const id = p.renvoi?.categorie === 'trappings' ? p.renvoi.id : undefined;
     const cle = id ? `id:${id}` : `texte:${p.libelle}`;

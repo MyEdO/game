@@ -13,7 +13,6 @@ import { sommeDesModificateursDR } from '../../engine/types';
 import { cibleImposee, refusActionIndisponible, refusDeMagieDuTour, doitFuir, refusDeLaMontureEmportee } from '../refusDuTour';
 import { adversaireDeReference, departLibre, voieDeDepartLibre, peutFuir, peutSacrifierLAvantage, refusDEsquiveDeDesengagement } from './desengagement';
 import { adversairesEngages } from './surnombre';
-import { footprintN } from '../monde/footprint';
 import { maneuverEffects } from '../triggeredEffects';
 import { portDe } from '../../engine/actesReconnus';
 import { agressionDe, enfreint } from '../infraction';
@@ -36,7 +35,7 @@ import { faitsDuLieu } from '../faitsDuLieu';
 import { prieresTenues } from '../effets/soins';
 import { opsDeLUsage } from '../verdictDeConsommation';
 import { effetsDeLaLecture, parcheminsSus } from '../../engine/lecture';
-import { sortsDisponibles } from '../../engine/sortsDuPnj';
+import { SANS_TEST, sortsAussiSansTest, sortsDisponibles, sortSansTest } from '../../engine/sortsDuPnj';
 import { cibleDuTest } from '../../engine/tests';
 import type { JetDeTest } from '../../engine/tests';
 import type { TestDesigne } from '../../engine/skills';
@@ -324,7 +323,7 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
   // par l'étape de Désengagement (`voieDuDesengagement`).
   const ctxDuContact = { active: enemy, battle, scene };
   const cloue = auContact && !departLibre(ctxDuContact, get().catalogue) && !peutSacrifierLAvantage(ctxDuContact, get().catalogue)
-    && !(doitFuir(battle, enemy, get().catalogue) && (!refusDEsquiveDeDesengagement(ctxDuContact, get().catalogue) || peutFuir(ctxDuContact)))
+    && !(doitFuir(battle, enemy, get().catalogue) && (!refusDEsquiveDeDesengagement(ctxDuContact, get().catalogue) || peutFuir(ctxDuContact, get().catalogue)))
     && !(engages.every((c) => interdites.has(c.id)) && !refusDEsquiveDeDesengagement(ctxDuContact, get().catalogue));
   // Le budget et la géométrie du geste du joueur (`mountMovement`, `moveEnv`) : Marche ou Vol sous les États, monture.
   const movement = cloue || refusDeLaMontureEmportee(battle, enemy, get().catalogue) || refusDuMouvement(battle, enemy, echelleDe(scene), get().catalogue) ? 0 : movementRemaining(battle, enemy, echelleDe(scene), get().catalogue);
@@ -352,6 +351,7 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
   const spells: CastableSpell[] = [];
   const lances: { id: string; supportUid?: string; prixDeLaLecture?: number; pose?: PoseDeZone['centre'] }[] = [
     ...sortsDisponibles(enemy, get().catalogue).map((id) => ({ id })),
+    ...sortsAussiSansTest(enemy, get().catalogue).map((id) => ({ id, supportUid: SANS_TEST })),
     ...parcheminsSus(enemy, resolveTrapping).map(({ item, sort }) => {
       const effets = effetsDeLaLecture(item, resolveTrapping, get().catalogue);
       return { id: sort, supportUid: item.uid, prixDeLaLecture: harmOfOps(enemy, enemy, (effets && opsDeLUsage(get(), enemy, effets, 'toutes')) ?? [], get().catalogue, faitsDuLieu(get)) };
@@ -362,7 +362,8 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
     const spell = resolveSpell(id, get().catalogue);
     if (!spell || spell.isRitual || (refusDeMagieDuTour(battle, spell) ?? refusDIncanter(get(), enemy, spell, supportUid) ?? refusDuSupport(get(), enemy, spell, supportUid))) continue; // `refusDuRituel`
     if (partsDuSort(spell, get().catalogue).length && !autrePart(get(), enemy, spell, get().catalogue)) continue; // seule, sa part reste sans effet. VDM 98 l.37
-    const data = supportUid === undefined ? spell : sortAuSupport(get(), enemy, spell, supportUid);
+    const sansTest = !!sortSansTest(enemy, id, supportUid, get().catalogue);
+    const data = supportUid === undefined && !sansTest ? spell : sortAuSupport(get(), enemy, spell, supportUid);
     const affects = filtreDeCiblesDuSort(data.target, undefined);
     const offensif = spellIsOffensive(data, get().catalogue);
     const ready = supportUid === undefined && focalisationAboutie(enemy, data, lieu, get().catalogue);
@@ -387,7 +388,7 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
     // et pose `spell.id` sur le lien → Unicité (plus de re-invocation en boucle). La zone d'un tel sort (Réanimation)
     // se centre alors sur le lanceur, d'où ses invoqués sortent (`applySummon`).
     const hasAllySummon = data.target?.kind !== 'navire' && spellOps(data.effects, 'caster').some((o) => o.op === 'summon' && (o.camp ?? 'lanceur') === 'lanceur');
-    const focalisee = !ready && supportUid === undefined && !refusDeFocalisation(enemy, data, get().catalogue) ? focalisationTestee(enemy, data, get().catalogue) : undefined;
+    const focalisee = !ready && supportUid === undefined && !sansTest && !refusDeFocalisation(enemy, data, get().catalogue) ? focalisationTestee(enemy, data, get().catalogue) : undefined;
     const naturel = focalisee ? jetNaturelDeFocalisation(get(), enemy, data, get().catalogue, false) : undefined;
     const rounds = focalisee && naturel
       ? roundsDeFocalisationAttendus(enemy, data, { ...naturel, soutien: soutienDeLaFocalisation(get(), enemy, data, get().catalogue) }, get().catalogue, modulationMagique({ teste: { skill: focalisee } }, naturel.sources)) : null;
@@ -423,9 +424,10 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
   // Une attaque qui atteindrait une cible interdite n'en atteint aucune. LDB 40 l.25-31
   const epargnerLesInterdites = (atteints: Combatant[]) => (atteints.some((c) => interdites.has(c.id)) ? [] : atteints);
   const paire = attackModesFor(enemy, get().catalogue).includes('dual-wield') ? paireDeLaDoubleFrappe(get, enemy) : undefined; // LDB 10 l.763-769
+  const env = moveEnv(scene, battle, geom, get().catalogue);
   return {
-    lieu: faitsDuLieu(get), echelleDeMarche: echelleDeMarche(battle, enemy, echelleDe(scene), get().catalogue), enemy, heroes, resolveTrapping, catalogue: get().catalogue, but: butDeLIA(get(), battle, scene, enemy, get().catalogue), ...(doitFuir(battle, enemy, get().catalogue) ? { doitFuir: true as const } : {}), ...(paire ? { paireDesDeuxArmes: paire } : {}), ...(pulsion.length ? { ciblesDePulsion: pulsion } : {}), scene, env: moveEnv(scene, battle, geom, get().catalogue), movement, spells,
-    ...(mouvementDeVol(geom) == null ? { sauts: sautsDeLaScene(scene, mouvementDeSaut(geom, get().catalogue), footprintN(geom, get().catalogue), get().catalogue), sautOuvert: (arrivee: Pt) => !prudent && !('refus' in sautVersLaCase(get, enemy, arrivee)) } : {}),
+    lieu: faitsDuLieu(get), echelleDeMarche: echelleDeMarche(battle, enemy, echelleDe(scene), get().catalogue), enemy, heroes, resolveTrapping, catalogue: get().catalogue, but: butDeLIA(get(), battle, scene, enemy, get().catalogue), ...(doitFuir(battle, enemy, get().catalogue) ? { doitFuir: true as const } : {}), ...(paire ? { paireDesDeuxArmes: paire } : {}), ...(pulsion.length ? { ciblesDePulsion: pulsion } : {}), scene, env, movement, spells,
+    ...(mouvementDeVol(geom) == null ? { sauts: sautsDeLaScene(scene, mouvementDeSaut(geom, get().catalogue), env, get().catalogue), sautOuvert: (arrivee: Pt) => !prudent && !('refus' in sautVersLaCase(get, enemy, arrivee)) } : {}),
     zones: zonesEnJeu(get()), prieresTenues: prieresTenues(get(), enemy.id),
     portes: portesMagiquesPour(battle.zones ?? [], enemy).map((p) => ({ ...p, arrivee: placeDArrivee(scene, battle, enemy, p.arrivee, get().catalogue) })),
     ...(battle.action === null && battle.reachable.size > 0 ? { zonePosee: battle.reachable } : auContact && movement > 0 ? zoneDuDesengagementAVenir(scene, battle, enemy, get().catalogue) : {}),
@@ -458,8 +460,8 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
     // impur a la liste complète des combattants). Vide en scène sans emplacement → aucun candidat (parité golden).
     servablePostes: servablePostes(get().scene, enemy, battle.combatants, get().catalogue).filter(({ hull, poste }) => !poste.station && !equipeComplete(poste, battle.combatants, get().catalogue)
       && !enfreint(enemy, [portDe([poste.item])], get().gameTime, get().catalogue)
-      && !(poste.item.kind === 'melee' && assiege(battle, enemy) && machineSansEmploi(battle, scene, hull.pos!, heroes, get().catalogue))).map(({ hull, poste }) => ({ hullId: hull.id, posteUid: poste.item.uid })),
-    // Les manœuvres sur soi et les gestes à son gré que la barre du joueur lui offre ouverts, désignés par leur argument
+      && !(poste.item.kind === 'melee' && assiege(battle, enemy) && machineSansEmploi(battle, scene, hull.pos!, heroes, get().catalogue))).map(({ poste }) => poste.item.uid),
+    // Les manœuvres sur soi et les gestes de ses effets que la barre du joueur lui offre ouverts, désignés par leur argument
     // (`maneuverId`, `gesteOffertId`) (#5042).
     manoeuvresSurSoiOffertes: surSoi,
     arriveesDesManoeuvres: Object.fromEntries(selfManeuversOf(enemy, get().catalogue).filter((m) => surSoi.includes(m.id)).map((m) =>
@@ -483,7 +485,7 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
       meleeDeStructure: {
         cibles, combattants: battle.combatants,
         profils: (cible) => armesDeMelee.map((arme) => arme.uid
-          ? firedWeapon(resolveTrapping, scene, enemy, cible, arme.uid, battle.combatants, undefined, undefined, get().catalogue)
+          ? firedWeapon(resolveTrapping, scene, enemy, cible, arme.uid, battle.combatants, undefined, undefined, get().catalogue, false, voile)
           : effectiveWeapon(arme, weaponContextOf(enemy, arme, cible, undefined, get().catalogue), get().catalogue)),
         ...(poussee ? { poussee: { coque: poussee.hull, arrivees: poussee.reachable } } : {}),
         ...(machineEnMarche(battle, scene, enemy, cibles, get().catalogue) ? { laisseLaPlace: true as const } : {}),

@@ -11,7 +11,7 @@ import { COMMANDES } from './commandes';
 import { rangDeCompagnons } from './compagnieDeScene';
 import { joue, type DessinsDeLHote } from './elements';
 import { enLettres } from './enLettres';
-import { aLaSuite } from './ficheDeScene';
+import { aLaSuite } from './elementsDeScene';
 import { esc, majuscule } from './kit';
 import {
   appelDeScene, attenteDeScene, bourseDeScene, familleDeScene, ligneDeScene, outilsDeScene, pageDeScene, panneauDeScene, piedDeScene, pucesDeScene, pxDeScene, rondDeScene, scoresDeScene, vieDeScene, type OutilDeScene,
@@ -82,7 +82,7 @@ function ordres(v: VueDeLaSemaine, d: DessinsDeLHote): string {
     corps: choisis.map((m) => ligneDeScene({ nom: m.nom, marques: `<em>${m.vie.join('/')}</em>`, attrs: choisir([m.id]) })).join(''),
   }, d);
   const { manque } = premier.mission ?? {};
-  const suite = `${manque ? `<p class="mal">${esc(manque)}</p>` : ''}${aLaSuite(choix.precisions)}`;
+  const suite = `${manque ? `<p class="mal">${esc(manque)}</p>` : ''}${aLaSuite(choix.precisions, d)}`;
   const horsListe = choisis.every((m) => m.mission?.id === premier.mission?.id) && ![...choix.missions, ...choix.familles.flatMap((f) => f.missions)].some((m) => m.tenue);
   return panneauDeScene({
     titre: plusieurs ? hommesDeMain(choisis) : premier.nom, rang: plusieurs ? undefined : premier.rang, cle,
@@ -90,7 +90,7 @@ function ordres(v: VueDeLaSemaine, d: DessinsDeLHote): string {
     corps: scoresDeScene(v.commun.scores, 6) + pucesDeScene(choix.maux.map((x) => ({ ...x, mal: true }))) + `<h3>${plusieurs ? MOTS.leur : MOTS.sienne}</h3>`
       + (horsListe ? ligneDeScene({ nom: missionDe(premier), precision: premier.mission?.effet, tenue: true }) + suite : '') + choix.missions.map((m) => ligneDeMission(m, suite)).join('')
       + choix.familles.map((f) => familleDeScene({ groupe: 'semaine', nom: f.nom, combien: f.missions.filter((m) => m.refus === null).length, precision: null, lignes: f.missions.map((m) => ligneDeMission(m, suite)).join(''), ouverte: f.missions.some((m) => m.tenue) })).join('')
-      + aLaSuite(choix.banque)
+      + aLaSuite(choix.banque, d)
       + (depots.length ? `<h3>${MOTS.banque}</h3>${depots.map((m) => ligneDeMission(m)).join('')}` : ''),
     pied: outilsDeScene(outils),
   }, d);

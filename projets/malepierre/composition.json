@@ -1102,14 +1102,6 @@
     ],
     "maison": "Au camp, l’arme dort dans une boîte doublée de plomb (LRCC 21 l.9) : une exposition par semaine, valeur d’adaptation MyEdO/game#5215."
    },
-   "boulet-et-chaine": {
-    "price": {
-     "gold": 3,
-     "silver": 0,
-     "brass": 0
-    },
-    "horsCommerce": true
-   },
    "porte-bonheur": {
     "price": {
      "gold": 10,
@@ -1523,6 +1515,14 @@
      "brass": 0
     },
     "availability": "rare"
+   },
+   "boulet": {
+    "price": {
+     "gold": 3,
+     "silver": 0,
+     "brass": 0
+    },
+    "horsCommerce": true
    }
   },
   "lieuxServices": {
@@ -2071,6 +2071,60 @@
      "unite": "days"
     },
     "maison": "Le sort prêté dure la semaine de la campagne, valeur d’adaptation MyEdO/game#5215."
+   }
+  },
+  "gardeRobe": {
+   "robe-de-sorcier-du-chaos": {
+    "carrieres": [
+     "sorcier-du-chaos"
+    ]
+   },
+   "robe-de-cultiste": {
+    "carrieres": [
+     "cultiste-du-chaos"
+    ]
+   },
+   "robe-de-necromancien": {
+    "carrieres": [
+     "necromancien"
+    ]
+   },
+   "habit-d-eshin": {
+    "carrieres": [
+     "coureur-nocturne",
+     "coureur-d-egouts"
+    ]
+   },
+   "habit-d-assassin-eshin": {
+    "carrieres": [
+     "assassin"
+    ]
+   },
+   "habit-de-chef-orc-sauvage": {
+    "carrieres": [
+     "chef-orc-sauvage"
+    ]
+   },
+   "habit-de-chamane-orc": {
+    "carrieres": [
+     "chamane-orc-sauvage"
+    ]
+   },
+   "habit-de-guerrier-orc": {
+    "carrieres": [
+     "guerrier-orc",
+     "costaud-orc"
+    ]
+   },
+   "habit-d-archer-orc": {
+    "carrieres": [
+     "archer-orc"
+    ]
+   },
+   "habit-de-fanatique-de-sigmar": {
+    "carrieres": [
+     "fanatique-religieux"
+    ]
    }
   }
  },
@@ -9456,7 +9510,9 @@
     "spells": [],
     "appearance": {
      "species": "humain",
-     "tenue": "villageois"
+     "habit": {
+      "id": "habit-de-geolier"
+     }
     },
     "followsCharacterRules": true,
     "embauche": {
@@ -10486,7 +10542,9 @@
     "spells": [],
     "appearance": {
      "species": "humain",
-     "tenue": "villageois"
+     "habit": {
+      "id": "habit-de-luthor"
+     }
     },
     "followsCharacterRules": true,
     "embauche": {
@@ -11872,8 +11930,7 @@
     "trappings": [],
     "spells": [],
     "appearance": {
-     "species": "humain",
-     "tenue": "nu"
+     "species": "possede"
     }
    },
    {
@@ -11949,7 +12006,9 @@
     "spells": [],
     "appearance": {
      "species": "humain",
-     "tenue": "flagellant"
+     "habit": {
+      "id": "armure-d-ame-damnee"
+     }
     },
     "followsCharacterRules": true
    },
@@ -12075,7 +12134,9 @@
     ],
     "appearance": {
      "species": "skaven",
-     "tenue": "sorcier"
+     "habit": {
+      "id": "robe-de-sorcier-eshin"
+     }
     }
    },
    {
@@ -12146,7 +12207,9 @@
     "spells": [],
     "appearance": {
      "species": "humain",
-     "tenue": "mendiant"
+     "habit": {
+      "id": "haillons-de-rebut"
+     }
     },
     "followsCharacterRules": true
    },
@@ -13218,6 +13281,331 @@
      "cape",
      "collier-d-or",
      "balafre"
+    ]
+   },
+   {
+    "id": "loques-de-possede",
+    "type": "garde-robe",
+    "label": "Loques de possédé",
+    "kind": "tenue",
+    "carrieres": [
+     "possede"
+    ],
+    "couleurs": {
+     "vet1": {
+      "id": "tissu-brun"
+     },
+     "vet2": {
+      "id": "tissu-gris"
+     }
+    }
+   },
+   {
+    "id": "loques-de-mutant",
+    "type": "garde-robe",
+    "label": "Loques de mutant",
+    "kind": "tenue",
+    "carrieres": [
+     "mutant"
+    ],
+    "couleurs": {
+     "vet1": {
+      "id": "tissu-gris"
+     },
+     "vet2": {
+      "id": "tissu-pourpre"
+     }
+    }
+   },
+   {
+    "id": "armure-d-ame-damnee",
+    "type": "garde-robe",
+    "label": "Armure d’âme damnée",
+    "kind": "tenue",
+    "carrieres": [
+     "ame-damnee"
+    ],
+    "couleurs": {
+     "vet1": {
+      "id": "tissu-anthracite"
+     },
+     "vet2": {
+      "id": "tissu-cramoisi"
+     }
+    },
+    "variantesPieces": {
+     "ceinture": {
+      "id": "ceinture-large"
+     }
+    }
+   },
+   {
+    "id": "robe-de-sorcier-eshin",
+    "type": "garde-robe",
+    "label": "Robe de sorcier Eshin",
+    "kind": "tenue",
+    "carrieres": [
+     "sorcier-eshin"
+    ],
+    "couleurs": {
+     "vet1": {
+      "id": "tissu-vert-sombre"
+     },
+     "vet2": {
+      "id": "tissu-olive"
+     }
+    }
+   },
+   {
+    "id": "armure-de-vermine-de-choc",
+    "type": "garde-robe",
+    "label": "Armure de vermine de choc",
+    "kind": "tenue",
+    "carrieres": [
+     "vermine-de-choc"
+    ],
+    "couleurs": {
+     "vet1": {
+      "id": "tissu-anthracite"
+     },
+     "vet2": {
+      "id": "tissu-cramoisi"
+     }
+    }
+   },
+   {
+    "id": "haillons-de-rebut",
+    "type": "garde-robe",
+    "label": "Haillons de rebut",
+    "kind": "tenue",
+    "carrieres": [
+     "rebut"
+    ],
+    "couleurs": {
+     "vet1": {
+      "id": "tissu-gris"
+     },
+     "vet2": {
+      "id": "tissu-brun"
+     }
+    },
+    "variantesPieces": {
+     "ceinture": {
+      "id": "cordeliere"
+     }
+    },
+    "coiffure": {
+     "id": "calvitie-et-barbe-rase"
+    }
+   },
+   {
+    "id": "habit-de-capitaine-mercenaire",
+    "type": "garde-robe",
+    "label": "Habit de capitaine mercenaire",
+    "kind": "tenue",
+    "variantesPieces": {
+     "chapeau": {
+      "id": "chapeau-a-large-bord"
+     },
+     "plumet": {
+      "id": "panache-a-pointes-rouges"
+     },
+     "pourpoint": {
+      "id": "pourpoint-a-creves"
+     },
+     "haut-de-chausses": {
+      "id": "braies-bouffantes-rayees"
+     },
+     "bottes": {
+      "id": "bottes-a-revers"
+     },
+     "cape": {
+      "id": "cape-bordee"
+     },
+     "ceinture": {
+      "id": "ceinture-a-boucle"
+     },
+     "baudrier": {
+      "id": "baudrier-sur-armure"
+     }
+    },
+    "barbe": {
+     "id": "bouc"
+    }
+   },
+   {
+    "id": "habit-de-capitaine-repurgateur",
+    "type": "garde-robe",
+    "label": "Habit de capitaine répurgateur",
+    "kind": "tenue",
+    "couleurs": {
+     "vet1": {
+      "id": "tissu-noir"
+     },
+     "vet2": {
+      "id": "tissu-cramoisi"
+     },
+     "plume": {
+      "id": "plume-rouge"
+     }
+    },
+    "variantesPieces": {
+     "plumet": {
+      "id": "toupet-de-plumes"
+     },
+     "bottes": {
+      "id": "bottes-a-revers"
+     },
+     "cape": {
+      "id": "cape-bordee"
+     },
+     "ceinture": {
+      "id": "ceinture-a-boucle"
+     }
+    },
+    "barbe": {
+     "id": "moustache"
+    }
+   },
+   {
+    "id": "tenue-loques-de-possede",
+    "type": "garde-robe",
+    "label": "Loques de possédé",
+    "kind": "ensemble",
+    "habille": {
+     "id": "loques-de-possede",
+     "type": "tenue"
+    },
+    "pieces": [
+     "bure-en-loques",
+     "chaines-en-sautoir",
+     "tatouages"
+    ]
+   },
+   {
+    "id": "tenue-loques-de-mutant",
+    "type": "garde-robe",
+    "label": "Loques de mutant",
+    "kind": "ensemble",
+    "habille": {
+     "id": "loques-de-mutant",
+     "type": "tenue"
+    },
+    "pieces": [
+     "bure-en-loques",
+     "foulard",
+     "ceinture"
+    ]
+   },
+   {
+    "id": "tenue-armure-d-ame-damnee",
+    "type": "garde-robe",
+    "label": "Armure d’âme damnée",
+    "kind": "ensemble",
+    "habille": {
+     "id": "armure-d-ame-damnee",
+     "type": "tenue"
+    },
+    "pieces": [
+     "masque-demoniaque",
+     "harnais-d-ecailles-demoniaques",
+     "haut-de-chausses",
+     "bottes",
+     "ceinture",
+     "pagne"
+    ]
+   },
+   {
+    "id": "tenue-robe-de-sorcier-eshin",
+    "type": "garde-robe",
+    "label": "Robe de sorcier Eshin",
+    "kind": "ensemble",
+    "habille": {
+     "id": "robe-de-sorcier-eshin",
+     "type": "tenue"
+    },
+    "pieces": [
+     "capuchon-de-sorcier-eshin",
+     "manteau-d-eshin"
+    ]
+   },
+   {
+    "id": "tenue-armure-de-vermine-de-choc",
+    "type": "garde-robe",
+    "label": "Armure de vermine de choc",
+    "kind": "ensemble",
+    "habille": {
+     "id": "armure-de-vermine-de-choc",
+     "type": "tenue"
+    },
+    "pieces": [
+     "casque-de-vermine-de-choc",
+     "plaques-de-vermine-de-choc",
+     "chausses-en-loques"
+    ]
+   },
+   {
+    "id": "tenue-haillons-de-rebut",
+    "type": "garde-robe",
+    "label": "Haillons de rebut",
+    "kind": "ensemble",
+    "habille": {
+     "id": "haillons-de-rebut",
+     "type": "tenue"
+    },
+    "pieces": [
+     "bosse-de-rebut",
+     "tunique-a-manches",
+     "haut-de-chausses",
+     "bandages",
+     "ceinture"
+    ]
+   },
+   {
+    "id": "tenue-habit-de-capitaine-mercenaire",
+    "type": "garde-robe",
+    "label": "Habit de capitaine mercenaire",
+    "kind": "ensemble",
+    "habille": {
+     "id": "habit-de-capitaine-mercenaire",
+     "type": "tenue"
+    },
+    "pieces": [
+     "chapeau",
+     "plumet",
+     "fraise",
+     "chemise",
+     "pourpoint",
+     "haut-de-chausses",
+     "bottes",
+     "gants",
+     "cape",
+     "ceinture",
+     "baudrier"
+    ]
+   },
+   {
+    "id": "tenue-habit-de-capitaine-repurgateur",
+    "type": "garde-robe",
+    "label": "Habit de capitaine répurgateur",
+    "kind": "ensemble",
+    "habille": {
+     "id": "habit-de-capitaine-repurgateur",
+     "type": "tenue"
+    },
+    "pieces": [
+     "capotain",
+     "plumet",
+     "manteau-long",
+     "plastron-consacre",
+     "chaines-en-sautoir",
+     "haut-de-chausses",
+     "bottes",
+     "gants",
+     "cape",
+     "ceinture",
+     "parchemins-de-ceinture",
+     "sceau-de-cire"
     ]
    }
   ],
@@ -31625,7 +32013,7 @@
     "equipement": {
      "1": [
       {
-       "id": "boulet-et-chaine"
+       "id": "boulet"
       },
       {
        "id": "champignons-de-folie"
@@ -34572,8 +34960,8 @@
      "justaucorps-de-cuir",
      "plastron-de-cuir",
      "filet-eshin",
-     "sarbacane",
-     "flechette-de-sarbacane",
+     "sarbacane-eshin",
+     "flechette-eshin",
      "talisman-a-malepierre",
      "breuvage-skaven",
      "skataplasme",
@@ -34905,7 +35293,7 @@
      "massue",
      "arme-simple",
      "lance",
-     "boulet-et-chaine",
+     "boulet",
      "arc-court",
      "arc",
      "fleche",
@@ -36836,131 +37224,6 @@
     }
    },
    {
-    "id": "sarbacane",
-    "type": "trappings",
-    "label": "Sarbacane d’Eshin",
-    "accord": "feminin",
-    "categorie": "distance",
-    "subType": {
-     "id": "fronde"
-    },
-    "enc": 0,
-    "availability": "rare",
-    "reach": null,
-    "range": 16,
-    "localisation": null,
-    "pa": null,
-    "damage": {
-     "aucun": true
-    },
-    "qualities": [],
-    "price": {
-     "gold": 8,
-     "silver": 0,
-     "brass": 0
-    },
-    "horsCommerce": true,
-    "reserveeA": {
-     "id": "clan-eshin"
-    },
-    "munitions": [
-     "flechette-de-sarbacane"
-    ],
-    "maison": "Arme de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215.",
-    "source": {
-     "book": "livre-de-base",
-     "page": 295,
-     "note": "Repère de l’Encombrement, sans l’objet"
-    },
-    "shape": {
-     "id": "fronde"
-    },
-    "rangement": {
-     "id": "ceinture_d"
-    },
-    "onHitEffects": [
-     {
-      "trigger": "onHit",
-      "on": "victime",
-      "flow": {
-       "kind": "test",
-       "test": {
-        "characteristic": "endurance",
-        "skill": {
-         "id": "resistance"
-        },
-        "difficulty": "complexe",
-        "when": {
-         "kind": "not",
-         "of": {
-          "kind": "has",
-          "who": "target",
-          "what": "immunity",
-          "ref": {
-           "id": "poison"
-          }
-         }
-        },
-        "menace": "poison"
-       },
-       "reussite": {
-        "kind": "sequence",
-        "etapes": []
-       },
-       "echec": {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "target",
-         "ops": [
-          {
-           "op": "condition",
-           "id": {
-            "id": "empoisonne"
-           },
-           "value": 1
-          }
-         ]
-        }
-       }
-      }
-     }
-    ]
-   },
-   {
-    "id": "flechette-de-sarbacane",
-    "type": "trappings",
-    "label": "Fléchettes de sarbacane",
-    "accord": "femininPluriel",
-    "packSize": 12,
-    "categorie": "ammunition",
-    "subType": {
-     "id": "fronde"
-    },
-    "enc": 0,
-    "availability": "rare",
-    "reach": null,
-    "localisation": null,
-    "pa": null,
-    "damage": null,
-    "qualities": [],
-    "price": {
-     "gold": 1,
-     "silver": 0,
-     "brass": 0
-    },
-    "horsCommerce": true,
-    "reserveeA": {
-     "id": "clan-eshin"
-    },
-    "maison": "Arme de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215.",
-    "source": {
-     "book": "livre-de-base",
-     "page": 296,
-     "note": "Repère de l’Encombrement, sans l’objet"
-    }
-   },
-   {
     "id": "epee-en-obsidienne",
     "type": "trappings",
     "label": "Épée en obsidienne",
@@ -37923,6 +38186,131 @@
       "mod": 5
      }
     ]
+   },
+   {
+    "id": "sarbacane-eshin",
+    "type": "trappings",
+    "label": "Sarbacane d’Eshin",
+    "accord": "feminin",
+    "categorie": "distance",
+    "subType": {
+     "id": "fronde"
+    },
+    "enc": 0,
+    "availability": "rare",
+    "reach": null,
+    "range": 16,
+    "localisation": null,
+    "pa": null,
+    "damage": {
+     "aucun": true
+    },
+    "qualities": [],
+    "price": {
+     "gold": 8,
+     "silver": 0,
+     "brass": 0
+    },
+    "horsCommerce": true,
+    "reserveeA": {
+     "id": "clan-eshin"
+    },
+    "munitions": [
+     "flechette-eshin"
+    ],
+    "maison": "Arme de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215.",
+    "source": {
+     "book": "livre-de-base",
+     "page": 295,
+     "note": "Repère de l’Encombrement, sans l’objet"
+    },
+    "shape": {
+     "id": "fronde"
+    },
+    "rangement": {
+     "id": "ceinture_d"
+    },
+    "onHitEffects": [
+     {
+      "trigger": "onHit",
+      "on": "victime",
+      "flow": {
+       "kind": "test",
+       "test": {
+        "characteristic": "endurance",
+        "skill": {
+         "id": "resistance"
+        },
+        "difficulty": "complexe",
+        "when": {
+         "kind": "not",
+         "of": {
+          "kind": "has",
+          "who": "target",
+          "what": "immunity",
+          "ref": {
+           "id": "poison"
+          }
+         }
+        },
+        "menace": "poison"
+       },
+       "reussite": {
+        "kind": "sequence",
+        "etapes": []
+       },
+       "echec": {
+        "kind": "effet",
+        "effet": {
+         "type": "ops",
+         "on": "target",
+         "ops": [
+          {
+           "op": "condition",
+           "id": {
+            "id": "empoisonne"
+           },
+           "value": 1
+          }
+         ]
+        }
+       }
+      }
+     }
+    ]
+   },
+   {
+    "id": "flechette-eshin",
+    "type": "trappings",
+    "label": "Fléchettes de sarbacane",
+    "accord": "femininPluriel",
+    "packSize": 12,
+    "categorie": "ammunition",
+    "subType": {
+     "id": "fronde"
+    },
+    "enc": 0,
+    "availability": "rare",
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+     "gold": 1,
+     "silver": 0,
+     "brass": 0
+    },
+    "horsCommerce": true,
+    "reserveeA": {
+     "id": "clan-eshin"
+    },
+    "maison": "Arme de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215.",
+    "source": {
+     "book": "livre-de-base",
+     "page": 296,
+     "note": "Repère de l’Encombrement, sans l’objet"
+    }
    }
   ],
   "groups.json": [

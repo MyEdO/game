@@ -63,7 +63,7 @@ describe('la fin d’une bande en ligne (MyEdO/game#5325)', () => {
     for (const j of invites) await j.mener();
     expect(invites.map((j) => j.$(AUX_ORDRES) !== null), 'la semaine 2 chez chaque invité').toEqual([true, true]);
     expect([marc.titre(), etats(marc)]).toEqual([t('ecran.table.semaine', { n: 2 }), [t('ecran.table.fini'), t('ecran.table.joue'), t('ecran.table.joue')]]);
-    expect(marc.tous('.gestes-de-la-table button').map((b) => b.textContent), 'aucune semaine à jouer').toEqual([]);
+    expect(marc.tous('.gs-table > footer button').map((b) => b.textContent), 'aucune semaine à jouer').toEqual([]);
 
     await anna.ordonner();
     expect(anna.dit()).toContain(t('ecran.table.finiePour', { noms: 'Marc' }));
@@ -85,7 +85,7 @@ describe('la fin d’une bande en ligne (MyEdO/game#5325)', () => {
     const { marc, anna, membresDeMarc } = await enCite();
     aneantirLeGroupe(recue());
     await lireSaFin(PERDUE, anna, marc);
-    expect(anna.tous('.gestes-de-la-table button').map((b) => b.textContent)).toEqual([]);
+    expect(anna.tous('.gs-table > footer button').map((b) => b.textContent)).toEqual([]);
     expect(marc.$(AUX_ORDRES), 'la semaine 1 de Marc').not.toBeNull();
     await marc.ordonner();
     await marc.mener();
@@ -98,7 +98,7 @@ describe('la fin d’une bande en ligne (MyEdO/game#5325)', () => {
     const elle = joueur(autreSoir, 'Anna', 0, anna.solo), lui = joueur(autreSoir, 'Marc', 1, marc.solo);
     await elle.repondre('reprendre');
     await elle.heberger();
-    expect(elle.sieges()[0]).toEqual(['Anna', '', t('ecran.table.fini')]);
+    expect(elle.sieges()[0]).toEqual(['Anna', t('ecran.table.sansBande'), t('ecran.table.fini')]);
     expect(elle.titre()).toBe(t('ecran.table.semaine', { n: 2 }));
     await lui.repondre('salon');
     await lui.rejoindre();

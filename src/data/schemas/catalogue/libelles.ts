@@ -10,7 +10,7 @@ import type { NomDeDonnee, PlayerText } from '../../../i18n/playerText';
 import { garanti } from '../../../lib/garanti';
 import { estObjet } from '../../../lib/objet.mjs';
 import { dataLabel } from '../dataLabel';
-import { DATASET_DE_LA_CATEGORIE, DATASET_DE_L_ESPACE, type CategorieADataset } from '../_cles-de-dataset.generated';
+import { CLES_CODEX, DATASET_DE_LA_CATEGORIE, DATASET_DE_L_ESPACE, type CategorieADataset, type CleCodex } from '../_cles-de-dataset.generated';
 import { cleNichee, libelleDeLElement, lireCleDEspace, pasParId, suivreLeChemin } from '../grammaire/cle-d-espace';
 import type { Avancement } from '../grammaire/avancement';
 import type { RefASpecialisation } from '../grammaire/ref';
@@ -24,6 +24,7 @@ import { VOCABULAIRES } from '../grammaire/vocabulaires';
 import { collectionDuCatalogue, entreeDuCoeurDe, entreeDe, libelleDe, entreeDeLaCollection, type Catalogue, type EntreeDuDataset } from './catalogue';
 import { carriereSousLEdition } from './carrieresAleatoires';
 import { findArcanePhenomenonById } from './arcanePhenomena';
+import { cibleCodex } from './references';
 import { rangeeDeSite } from './sites';
 import { rangeesNommees } from './effectTables';
 import { tablesDIncidentDeTir } from './oups';
@@ -363,17 +364,9 @@ export function advancementLabel(category: string, a: AdvancementRef, cat: Catal
 
 /** Clé du libellé d'un emplacement « Atouts au choix », par classe de qualité. */
 const CLE_DE_QUALITE_AU_CHOIX = { qualite: 'ref.qualiteAuChoix', haute: 'ref.hauteQualiteAuChoix', rune: 'ref.runeAuChoix', runeMaitresse: 'ref.runeMaitresseAuChoix', magique: 'ref.capaciteMagiqueAuChoix' } as const satisfies Record<ClasseDeQualite | 'magique', MsgKey>;
-/** Le libellé de catalogue d'une dotation de possession, au catalogue que nomme son `type`. */
-function libelleDeLaPossession(ref: DotationDePossession, cat: Catalogue): PlayerText {
-  switch (ref.type) {
-    case 'vehicle':
-      return libelleDe('vehicles', ref.id, cat);
-    case 'creature':
-      return libelleDe('creatures', ref.id, cat);
-    case 'engin':
-      return refLabel('siegeEngines', ref, undefined, cat);
-  }
-}
+/** Le libellé d'une dotation de possession : celui qu'elle imprime, sinon celui de sa fiche (`cibleCodex`). */
+const libelleDeLaPossession = (ref: DotationDePossession, cat: Catalogue): PlayerText =>
+  (ref.label ? dataLabel(ref.label) : refLabel(cibleCodex(ref).category, { id: ref.id }, undefined, cat));
 /** LDB 08 l.1154 */
 export function trappingRefLabel(ref: BrancheDeDotation | ObjetMagiqueOffert, cat: Catalogue): PlayerText {
   if ('pick' in ref) return libelleDuParmi(ref.pick, ref.of.map((option) => trappingRefLabel(option, cat)));
@@ -405,9 +398,9 @@ const libelleDeLaSomme = (s: Somme): string => formuleDeMonnaie('fixed' in s.cou
 /** CATÉGORIE CODEX de la collection nichée au bout de `suite` dans `fichier` (`[id].entries`, `tables.coque`) :
  *  celle dont le dataset porte l'espace `fichier#suite` (`DATASET_DE_L_ESPACE` → `DATASET_DE_LA_CATEGORIE`),
  *  tables générées depuis le `niche.categories` du def ; `undefined` pour une collection que le Codex n'expose pas. */
-export function categorieDeLaNiche(fichier: string, suite: string): string | undefined {
+export function categorieDeLaNiche(fichier: string, suite: string): CleCodex | undefined {
   const espace = cleNichee(fichier, suite);
   if (!Object.prototype.hasOwnProperty.call(DATASET_DE_L_ESPACE, espace)) return undefined;
   const { cle } = DATASET_DE_L_ESPACE[espace];
-  return Object.keys(DATASET_DE_LA_CATEGORIE).find((c) => DATASET_DE_LA_CATEGORIE[c].cle === cle);
+  return CLES_CODEX.find((c) => c in DATASET_DE_LA_CATEGORIE && DATASET_DE_LA_CATEGORIE[c].cle === cle);
 }

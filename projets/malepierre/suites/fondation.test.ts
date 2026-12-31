@@ -285,7 +285,7 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
   it('un chef prêt dit son profil entier, ses Blessures, ses armes et ses Talents avant d’être pris', () => {
     const { joueur, etat } = fonder('clan-eshin');
     const [offert] = prets(joueur);
-    const f = ficheDuCombattant(joueur.chef(offert!.id)!, () => undefined, etat().catalogue!)!;
+    const f = ficheDuCombattant(joueur.chef(offert!.id)!, () => undefined, etat().catalogue!);
     const dits = offert!.elements.flatMap((e) => (e.type === 'puce' ? [e.libelle] : e.type === 'entite' ? [e.nom] : []));
     expect(f.caracteristiques).toHaveLength(10);
     expect(dits).toEqual(expect.arrayContaining([...f.caracteristiques.map((x) => x.abrege), ...f.talents.map((x) => x.libelle), ...f.armes.map((x) => x.libelle)]));

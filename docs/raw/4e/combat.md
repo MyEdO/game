@@ -1968,15 +1968,19 @@ On observe que **Marche = 2 × M mètres** (soit M cases) et **Course = 4 × M m
 
 ---
 
-### Tenue sous un plafond plus bas que le corps (grille)
+### Tenue dans un lieu trop bas ou trop étroit pour le corps (grille)
 
-Le livre ne fixe aucune règle générale du déplacement sous un plafond plus bas que le corps : il en laisse le traitement au MJ, qui se garde d'exclure de la scène celui qui n'y tient pas debout.
+Sous terre, une règle existe : au couloir bas, à la mesure d'un ouvrier, une créature Grande ou plus n'entre qu'À Terre, et au trou de rat elle n'entre pas (`LSS 38 l.15-25`, § [Combattre à l'étroit](souterrain.md#combattre-à-létroit)) ; elle vaut aux terrains `passage-bas` et `boyau` (`src/data/terrains.json`). Ailleurs, aucun livre ne règle le déplacement sous un plafond plus bas que le corps, ni dans un passage plus étroit que lui : le traitement en est laissé au MJ, qui se garde d'exclure de la scène celui qui n'y tient pas debout.
 
 > « Les ogres sont grands. À vrai dire, ils sont même énormes. Si l'on considère que la taille moyenne d'un Reiklander est de 1,75 m, la majorité des bâtiments de l'Empire seront trop étroits pour les ogres, sans compter que de nombreuses aventures se déroulent dans des endroits étriqués, comme des égouts ou des tunnels. » — `ADE II 11 l.27`
 
 > « Dans la mesure du possible, essayez de tourner la taille d'un ogre en dérision. Nul besoin d'exclure votre Joueur ogre de certaines scènes juste parce qu'il ne peut pas entrer dans une pièce. Au lieu de cela, proposez-lui de se déplacer à quatre pattes ou décrivez la manière dont il se tord le cou et traîne les pieds dans une boutique naine exiguë. Assurez-vous de bien expliquer cette situation au Joueur avant qu'il ne choisisse de créer un Personnage ogre, sinon il pourrait très vite être agacé par son sort dans le Vieux Monde. Il est indispensable de s'assurer que tout le monde est prêt à relever les défis qui pourraient survenir lors d'un voyage en compagnie d'un ogre. » — `ADE II 11 l.29`
 
 **Arbitrage (#4106)** : un corps se tient là où il entre, à Mouvement entier ; **aucune bride de Mouvement sur la plage de vide 1,40-1,98 m** (sol à plafond). Règle de jeu tranchée au plus juste, valeur maison révisable jusqu'à la revue du module. La coque d'un navire posé, sous ses ponts, est un volume où l'on ne se tient ni à pied ni à la nage (terrain au rôle `coqueDeNavire`, `src/data/terrains.json`), les ponts restant des planchers.
+
+**Arbitrage (#5855)** : une grande créature occupe plusieurs cases (`LDB 15 l.12`), au même étage et reliées à pied entre elles : ni à cheval sur un mur, ni sur une falaise. Dans un goulet, passage ou seuil de porte où ses cases entières n'ont aucune place, et à son abord, elle **se serre** sur celles que son corps emplit (`src/data/sizes.json`, `radiusM`) : une Grande passe un couloir d'une case de 2 m, une Énorme n'en passe pas de plus étroit que deux cases. Serrée, elle garde son Mouvement et ne tient que ces cases. Elle ne se serre pas ailleurs : ni le long d'un mur, ni pour passer un autre corps. Au couloir bas, elle se serre de même, À Terre. Règle de jeu tranchée au plus juste, valeur maison révisable jusqu'à la revue du module, entre les deux passages des livres : l'ogre, Grand, que rien n'exclut des lieux trop étroits (`ADE II 11 l.29`), et l'horreur murine, Énorme, que les passages très étroits arrêtent.
+
+> « Cette seconde stratégie n'est possible qu'avec les passages très étroits où l'horreur murine ne peut pas s'engouffrer, mais à travers lesquels il est possible de la voir et de la viser. » — `LRCC 80 l.53`
 
 **Alternatives écartées**, chacune propre à un lieu de scénario, aucune générale :
 
@@ -2001,8 +2005,11 @@ Les tailles du corps, bornes de la plage :
 **Sources RAW** :
 - `ADE II 11 l.27-29` — les ogres trop grands pour les bâtiments, égouts et tunnels de l'Empire ; le MJ ne les exclut pas d'une scène, il les fait passer à quatre pattes ou courbés.
 - `LDB 06 l.408-412` — tailles moyennes et tirage de la taille par race.
+- `LDB 15 l.12` — les cases d'une grande créature, selon sa Taille.
+- `LSS 38 l.13-27` — trou de rat et couloir bas : qui y entre, debout ou À Terre.
+- `LRCC 80 l.53-57` — l'horreur murine ne passe pas les passages très étroits de la mine.
 
-**Implémente :** [État calculé](../implemente.generated.md#4ecombattenue-sous-un-plafond-plus-bas-que-le-corps-grille)
+**Implémente :** [État calculé](../implemente.generated.md#4ecombattenue-dans-un-lieu-trop-bas-ou-trop-etroit-pour-le-corps-grille)
 
 ---
 
@@ -6418,6 +6425,7 @@ Infliger un Critique à une Structure est bien plus difficile que contre un Pers
 - **Hors combat (permanent)** : Test de **Métier (Charpentier) Accessible (+20)** (bois) ou **Métier (Maçon) Accessible (+20)** (pierre). Chaque Test réussi prend **1d10 heures** et restaure **1d10 Blessures**. `AA 77 l.39`
 - **En plein combat (réparation de fortune)** : Test **étendu** de **Métier (Charpentier) Très Difficile (−30)** (bois) ou **Métier (Maçon) Très Difficile (−30)** (pierre), requérant **20 DR** ; restaure **1d10 Blessures** à l'achèvement. `AA 77 l.40-41`
 - La Compétence **Guérison n'a aucun effet** sur une Structure ; le MJ peut autoriser l'usage créatif de certains Sorts/Miracles à effet bénéfique. `AA 77 l.41`
+- **Lectures maison** (révisables, #1595) : un échec au calme prend les mêmes heures, sans rien rendre ; la herse, une grille de fer (`AA 76 l.60`), revient au Métier (Forgeron), le terrassement (`AA 76 l.82`) au Métier (Maçon). Une Structure effondrée ne se répare pas : elle n'est plus là (`AA 77 l.35`). Au combat, chacun de ceux qui se tiennent à son pied ajoute son DR au même total.
 
 ### 2. Les Armes de Siège
 
@@ -6432,6 +6440,8 @@ Catégorie d'armes vaste et diverse, conçue contre des **formations de troupes 
 **Munitions :** les armes de siège doivent utiliser des **munitions spéciales** dédiées — un canon ne tire pas de balle d'arquebuse, une baliste ne tire pas de carreau d'arbalète. `AA 78 l.17`
 
 **Canon à répétition (recul) :** chaque tir, le tireur fait un Test de **Résistance Accessible (+20)** et subit **1 Blessure par Degré d'échec** (l'arme s'enfonce dans son épaule) ; sur un **Échec Stupéfiant**, il subit un Coup Critique à l'épaule (table Blessures Critiques au bras, ajustée). Une balle + sa charge de poudre est consommée à chaque tir d'une salve. `AA 78 l.29` `AA 78 l.31`
+
+- **Briser une pièce posée au sol** (règle maison) : aucun livre ne donne d'Endurance ni de Blessures à une arme de siège. Chacune prend celles du véhicule de bois de son Encombrement, que nomme sa fiche ; les plus petites, celles d'une Charrette à bras. On la frappe comme un véhicule à l'arrêt, sans Blessure Critique. À 0 Blessure, elle est détruite et ses servants la lâchent ; abîmée sans être détruite, elle se remet en état après le combat. (AA 76 l.22-25)
 
 #### Tableau des Armes de Siège
 

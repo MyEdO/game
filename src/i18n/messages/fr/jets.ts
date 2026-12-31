@@ -22,8 +22,6 @@ export const jets = {
   'difficulty.combinee': 'Combinée ({mod})',
   // Test COMBINÉ (LDB 12 l.202-208) : la seconde valeur que le MÊME dé tranche, rendue sous la ligne
   // du jet (`ui/RollLine.tsx`) — la cellule du dé y dit qu'aucun second tirage n'a lieu.
-  'roll.secondeLecture': '{label} · 2ᵉ lecture',
-  'roll.memeDe': 'même dé',
   'roll.bonusDeDR': 'Bonus de DR',
   'roll.observateur': 'Observateur',
   // Le Round d'un Test étendu (entrée `etendu`, `texteDeLEtendu`, `hote/journal.ts`). LDB 12 l.174 ; CRB 076 l.111-113
@@ -353,6 +351,7 @@ export const jets = {
   'sansObjet.jauge.dejaCompte': '{name}, {jauge} : « {facteur} » ne joue qu’une fois, sans effet.',
   'sansObjet.jauge.nonTenue': '{name}, {jauge} : sans objet pour ce personnage.',
   'sansObjet.jauge.depasse': '{name}, {jauge} : « {facteur} » n’ajoute rien, un effet au moins aussi fort compte déjà.',
+  'sansObjet.victoireSansEmbuscade': '{name} : aucune embuscade n’a eu lieu, il n’y a rien à y gagner.',
   'sansObjet.embuscadeSansRencontre': 'Route de {name} : aucune embuscade ne s’y tient, l’alerte reste sans suite.',
   'sansObjet.dispenseDuTest': '{name} n’a pas à tenter ce Test ({talent}).',
   'sansObjet.perilEvite': '{name} évite {peril} ({par}).',
@@ -364,7 +363,6 @@ export const jets = {
   'sansObjet.invocationHorsRencontre': '{name} : aucune rencontre où placer son invocation, sans effet.',
   'sansObjet.etatPendantLEtape': '{name}, {etat} pendant cette Étape, ne peut pas {activite}.',
   'sansObjet.sansRumeurNeuve': '{name} n’apprend aucune rumeur neuve sur un marché connu.',
-  'sansObjet.marinSansFiche': '{name} tombe sur un marin de l’équipage, qui n’a pas de fiche : sans effet.',
   'sansObjet.guerisonReservee': '{name} ne se soigne pas ainsi : sa nature le lui interdit.',
   'sansObjet.soinMagiqueSeul': 'Seule la magie peut soigner {name}.',
   'sansObjet.salissuresAuPire': '{name} : les Salissures sont déjà au pire (niveau {niveau}).',
@@ -439,8 +437,6 @@ export const jets = {
   'seuil.evite': 'évité',
   'seuil.munitionRetrouvee': 'retrouvée intacte',
   'seuil.munitionPerdue': 'perdue ou brisée',
-  'seuil.sousLeSeuil': 'sous le seuil',
-  'seuil.auDessus': 'au-dessus du seuil',
   'opt.naissance.garder': 'Garder les choix proposés',
   'opt.naissance.garder.detail': '+5 : {plus5} ; +3 : {plus3} ; Talents : {talents}{armes}',
   'opt.naissance.garder.armes': ' ; Armes : {armes}',

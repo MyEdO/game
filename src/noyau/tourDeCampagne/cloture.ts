@@ -5,7 +5,7 @@ import type { IdDeCompagnie } from '../designations';
 import type { IdDeLieu } from '../../lib/idDeLieu';
 import type { RaisonDuRefus } from '../../engine/journal';
 import { changerLaCompagnie, compagnieParId, designeLaCompagnie, effectifDeLaCompagnie, estDUnJoueur } from '../compagnies';
-import { repartirLeButin } from '../affairesDesMorts';
+import { passerLesPossessions, repartirLeButin } from '../affairesDesMorts';
 import { jouerPourLIA } from '../cascade';
 import { butinDesVaincus, verserLesBourses } from '../effets/butin';
 import { solderCeQuiSEnVa } from '../effets/effets';
@@ -40,7 +40,7 @@ import { avancerLesChantiers } from '../chantierDuLieu';
 import { avancerLesTravaux } from '../travauxDuLieu';
 import { aUnMembreVivant } from './presence';
 import { journaliser, avecLeTour, deplacer } from './journal';
-import { sansLaCompagnie } from './deroule';
+import { quitterLeTrajet } from '../finDuTrajet';
 import { refusDOrdonner } from './ordres';
 import { TENIR } from './reglage';
 import { vaincreAuLieu } from './rencontre';
@@ -65,7 +65,7 @@ export function rentrerAuxCamps(get: Get, set: Set): void {
     if (repli !== undefined) journaliser(get, { genre: 'repli', numero: get().tourDeCampagne!.numero, compagnie: designeLaCompagnie(get(), id), repaire: designeLeLieu(get().worldMap, voulu), camp: designeLeLieu(get().worldMap, repli) });
     changerLaCompagnie(set, id, (x) => ({ ...x, camp }));
     if (c.position?.lieu === camp) continue;
-    avecLeTour(set, (tour) => ({ ...tour, trajets: sansLaCompagnie(tour.trajets, id) }));
+    quitterLeTrajet(get, set, { compagnie: id });
     gagner(get, set, id, camp);
   }
 }
@@ -118,10 +118,10 @@ export function fuirAuLieuVoisin(get: Get, set: Set, id: IdDeCompagnie): void {
   logerLaCompagnieASonLieu(get, set, id);
 }
 
-/** Chaque compagnie de l'IA arrivée à un lieu y laisse ses morts : ce qui sert (`partagerLesSacs`), leur Bourse (`verserLesBourses`)
- *  et ce que ses vivants peuvent porter (`repartirLeButin`) pris sur eux, leurs affaires soldées (`solderCeQuiSEnVa`), puis ils
+/** Chaque compagnie de l'IA arrivée à un lieu y laisse ses morts : ce qui sert (`partagerLesSacs`), leur Bourse (`verserLesBourses`),
+ *  leurs montures, véhicules et engins (`passerLesPossessions`), et ce que ses vivants peuvent porter (`repartirLeButin`) pris sur eux, leurs affaires soldées (`solderCeQuiSEnVa`), puis ils
  *  quittent l'état (`laisserPartirLeHeros`) ; sauf un mort recherché (`Casier.mandats`), dont la prime court.
- *  Valeur maison du tour. MyEdO/game#6363, MyEdO/game#7825 */
+ *  Valeur maison du tour. MyEdO/game#6363, MyEdO/game#7825, MyEdO/game#6407 */
 function laisserLesMorts(get: Get, set: Set): void {
   for (const { id, pilotage, position } of get().compagnies) {
     if (!pilotage || !position || estTenueParUnSiege(get(), id) || !aUnMembreVivant(get(), id)) continue;
@@ -129,6 +129,7 @@ function laisserLesMorts(get: Get, set: Set): void {
     if (!morts().length) continue;
     partagerLesSacs(get, id, () => materielDeLaRoute(get(), id));
     verserLesBourses(get, set, morts(), id);
+    passerLesPossessions(get, set, id);
     const lignes = butinDesVaincus(morts(), get().forgerUnId, get().catalogue);
     const receveurs = effectifDeLaCompagnie(get(), id).filter((h) => !h.dead && !sEquipeSeul(get(), h));
     const destinataires = Object.entries(repartirLeButin(get(), lignes, receveurs));

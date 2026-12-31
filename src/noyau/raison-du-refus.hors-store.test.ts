@@ -175,6 +175,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   magieEndormie: [{ objet: MULE, raison: null }, { objet: MULE, raison: { category: 'qualities', id: 'mot-de-commande' } }],
   coffreInsuffisant: [{ objet: { id: 'malepierre-brute' }, n: 3, stock: 1 }],
   objetAuDelaDuPlafond: [{ cout: toMoney({ gold: 21 }), plafond: toMoney({ gold: 20 }) }],
+  armureInterditeLa: [{ qui: HILDA, lieux: ['tete', 'corps'], source: MULE }],
   attaqueInterdite: [{ qui: HILDA, portee: 'melee', source: MULE }],
   detourneDeLaCible: [{ qui: HILDA, cible: MULE }, { qui: HILDA, cible: MULE, averti: true }],
   nonTentable: [{ qui: HILDA, quoi: { skill: { id: 'savoir' } } }, { qui: HILDA, quoi: { skill: { id: 'savoir' } }, source: MULE }, { qui: null, quoi: { action: CALFATAGE } }],
@@ -388,6 +389,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   ],
   consommableSansObjet: [{ qui: HILDA, objet: DAGUE, sansObjet: { op: 'augmentWeapon' } }],
   preparationRequise: [{ prerequis: 'planned' }, { prerequis: 'scouted' }],
+  combattantsSansPlace: [{ qui: [HILDA, MULE] }],
   postedCannot: [{ qui: [HILDA, MULE], action: CALFATAGE }],
   bourseDuHerosInsuffisante: [{ qui: HILDA, cout: { gold: 1, silver: 2, brass: 3 } }],
   piedATerreRequis: [{ action: { id: 'pied-a-terre' } }],
@@ -416,7 +418,6 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   reponseActiviteInconnue: [{ activite: 'absente' }],
   reponseProfilInconnu: [{ activite: 'absente', profil: 'absent' }],
   routeSansPlateau: [{ route: 'absente' }],
-  billetASuite: [{ route: 'absente' }],
   plateauDeRouteAbsent: [{ route: 'absente', scene: 'absente' }],
   routeSansRencontre: [{ route: 'absente', scene: 'absente', rencontre: 'absente' }],
   sceneDeLieuAbsente: [{ lieu: MULE, scene: 'absente' }],
@@ -566,7 +567,7 @@ describe('un Effet ou un flux refusé écrit au journal sa raison typée, jamais
 
   it('`castSpell` d’un lanceur absent : `lanceurAbsent`', () => {
     poserLeGroupe();
-    applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: 'absent', spell: { id: 'sort-absent' }, mode: 'jet' }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', caster: { kind: 'entite', entityId: { id: 'absent' } }, spell: { id: 'sort-absent' }, mode: 'jet' }]);
     expect(banc.getState().journal).toEqual([entreeDeRefus({ motif: 'lanceurAbsent', id: 'absent' })]);
   });
 
@@ -720,14 +721,6 @@ describe('les verdicts d’offre du registre rendent leur raison typée', () => 
       { motif: 'focusBlocked', par: dataLabel(vue.label) },
       null,
     ]);
-  });
-
-  it('la gate `navire-action` dit l’Action déjà dépensée', () => {
-    const navire = combattantDeTest({ id: 'navire', label: 'Charrette' });
-    poserLeCombat(banc, [navire], navire.id);
-    const battle = { ...banc.getState().battle!, acted: true };
-    expect(ACTION_GATES['navire-action']({ active: navire, battle, scene: null, gameTime: 0 }))
-      .toEqual({ ok: false, reason: { motif: 'actionSpent' } });
   });
 
   it('la table rédige les raisons du registre, la clé de Focalisation choisie par le Vent du sort', () => {

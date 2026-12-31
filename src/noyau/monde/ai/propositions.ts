@@ -248,8 +248,8 @@ export function proposerLaReposition(ia: Choix): void {
  *  tour. Un frénétique ne sert pas (LDB 21 l.33). */
 export function proposerLesPostes(ia: Choix): void {
   if (ia.frenzied) return;
-  for (const sp of ia.input.servablePostes ?? [])
-    ia.candidates.push({ action: { kind: 'servirLePoste', hullId: sp.hullId, posteUid: sp.posteUid }, kind: 'servirLePoste', utility: 0, targetId: sp.hullId, coord: null });
+  for (const posteUid of ia.input.servablePostes ?? [])
+    ia.candidates.push({ action: { kind: 'servirLePoste', posteUid }, kind: 'servirLePoste', utility: 0, targetId: posteUid, coord: null });
 }
 /** Le but de l'objectif : y ramasser, le tenir en agissant sur place, ou y marcher. */
 export function proposerLeBut(ia: Choix): void {

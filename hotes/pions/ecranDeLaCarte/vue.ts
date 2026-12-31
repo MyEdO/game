@@ -1,12 +1,13 @@
 /** La vue sur la carte du monde : son dessin au cran, son glisser et son zoom. */
-import { piedsDesPions } from '../../../src/hote/projection';
-import { ajusterLaScene } from '../../kit/ecran';
-import { reposerLesRondsDuZoom } from '../../kit/kit';
+import { piedsDesPions, pointDeLaCompagnie } from '../../../src/hote/pionsDeLaCarte';
 import { bornerLaVue, dessinerLaCarte, dessinerLeSol, viewBoxDeLaVue, type VueDeLaCarte } from '../carte';
 import { dessinerLesCompagnies } from '../compagnies';
-import { compagnieChoisie, filtrer, zoom } from './hud';
+import { compagnieChoisie, poserLesCrans } from './hud';
 import type { CarteOuverte } from './modele';
-import { apercuDeLaCompagnie, apercuDuLieu, boite } from './panneaux';
+import { apercuDeLaCompagnie, apercuDuLieu } from './panneaux';
+
+/** Les nombres d'une `viewBox`. */
+export const boite = (v: string): number[] => v.split(' ').map(Number);
 
 /** La durée d'un glissement de la vue, et celle du pas d'un pion au tour, en millisecondes. */
 const GLISSEMENT = 260;
@@ -47,13 +48,7 @@ export const poserLaCarte = (s: CarteOuverte, avecLeSol = false) => {
   else if (auCran !== s.lieux) ancienne.outerHTML = auCran;
   [s.sol, s.lieux] = [neuf, auCran];
   for (const c of couches(s)) c.setAttribute('viewBox', viewBox);
-};
-
-/** Le cadre de vue de la mini-carte, à la vue. */
-const poserLeCadreDeVue = (s: CarteOuverte) => {
-  const [x, y, l, h] = boite(viewBoxDeLaVue(s.m.monde, s.vue));
-  const r = s.hud.querySelector('.cadre-de-vue');
-  if (r) for (const [a, v] of [['x', x], ['y', y], ['width', l], ['height', h]] as const) r.setAttribute(a, String(v));
+  poserLeSuivi(s);
 };
 
 /** L'échelle (pixels par unité du cadre) et le décalage, en pixels, de la `viewBox` `b` dans le fond, qu'elle couvre
@@ -66,6 +61,15 @@ export const ecranDe = (s: CarteOuverte, b: number[]) => {
 
 /** La `viewBox` posée sur la carte. */
 export const boiteDeLaCarte = (s: CarteOuverte) => boite(svg(s).getAttribute('viewBox')!);
+
+/** La hauteur où la carte montre la compagnie suivie (`--pied-suivi`, `fenetresDeScene.css`) : une fenêtre ouverte en bas ne la pousse pas
+ *  hors de l'écran. */
+const poserLeSuivi = (s: CarteOuverte) => {
+  const suivie = s.m.monde.compagnies.find((c) => c.id === s.suivie);
+  if (!suivie || !s.fond.clientHeight) return s.fond.style.removeProperty('--pied-suivi');
+  const b = boiteDeLaCarte(s), { e, dy } = ecranDe(s, b);
+  return s.fond.style.setProperty('--pied-suivi', `${Math.round(dy + (pointDeLaCompagnie(s.m.monde, suivie).y * s.m.monde.cadre.h - b[1]) * e)}px`);
+};
 
 /** La transformation CSS qui montre la `viewBox` `a` avec le dessin de la `viewBox` `b` : le compositeur seul la
  *  joue, sans redessiner la carte. */
@@ -86,13 +90,13 @@ const transformer = (s: CarteOuverte, t: string, transition = 'none') => {
 export const montrer = (s: CarteOuverte, v: VueDeLaCarte) => {
   s.vue = bornerLaVue(s.m.monde, v);
   transformer(s, transformation(s, boite(viewBoxDeLaVue(s.m.monde, s.vue)), boiteDeLaCarte(s)));
-  poserLeCadreDeVue(s);
 };
 
 /** Pose la `viewBox` de la vue, sans transformation. */
 export const fixer = (s: CarteOuverte) => {
   const v = viewBoxDeLaVue(s.m.monde, s.vue);
   for (const c of couches(s)) c.setAttribute('viewBox', v);
+  poserLeSuivi(s);
   transformer(s, '');
 };
 
@@ -116,10 +120,7 @@ export const zoomer = (s: CarteOuverte, pas: number, p = s.vue.centre) => {
   s.vue = bornerLaVue(s.m.monde, { niveau, centre: { x: p.x + (s.vue.centre.x - p.x) * r, y: p.y + (s.vue.centre.y - p.y) * r } });
   poserLaCarte(s);
   glisser(s, de);
-  reposerLesRondsDuZoom(s.hud.querySelector('.ronds-du-zoom')!, zoom(s));
-  filtrer(s);
-  ajusterLaScene(720);
-  poserLeCadreDeVue(s);
+  poserLesCrans(s);
 };
 
 /** Centre la vue sur le point `p` du plan, glissée. */
@@ -127,16 +128,9 @@ export const centrer = (s: CarteOuverte, p: { x: number; y: number }) => {
   const de = boite(viewBoxDeLaVue(s.m.monde, s.vue));
   s.vue = bornerLaVue(s.m.monde, { ...s.vue, centre: p });
   glisser(s, de);
-  poserLeCadreDeVue(s);
 };
 
-/** Le point du plan, en fractions, sous le pointeur `(x, y)` de l'écran : dans la mini-carte, ou dans la carte, à sa
- *  `viewBox`. */
-export const sousLaMiniCarte = (s: CarteOuverte, x: number, y: number) => {
-  const p = new DOMPoint(x, y).matrixTransform(s.hud.querySelector<SVGSVGElement>('svg.mini-carte-du-monde')!.getScreenCTM()!.inverse());
-  return { x: p.x / s.m.monde.cadre.w, y: p.y / s.m.monde.cadre.h };
-};
-
+/** Le point du plan, en fractions, sous le pointeur `(x, y)` de l'écran, à la `viewBox` de la carte. */
 export const sousLePointeur = (s: CarteOuverte, x: number, y: number) => {
   const b = boiteDeLaCarte(s);
   const { e, dx, dy } = ecranDe(s, b);

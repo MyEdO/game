@@ -251,6 +251,7 @@
      "niveau": 2,
      "px": 600,
      "apparence": {
+      "tenue": "habit-de-capitaine-mercenaire",
       "apparencesObjets": {
        "arme-simple": {
         "id": "epee"
@@ -478,6 +479,7 @@
      "niveau": 2,
      "px": 600,
      "apparence": {
+      "tenue": "habit-de-capitaine-mercenaire",
       "apparencesObjets": {
        "arme-simple": {
         "id": "epee"
@@ -875,6 +877,7 @@
      "niveau": 2,
      "px": 600,
      "apparence": {
+      "tenue": "habit-de-capitaine-repurgateur",
       "apparencesObjets": {
        "arme-simple": {
         "id": "epee"

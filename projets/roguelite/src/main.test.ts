@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 /** Le premier lancement de Grisefosse : le choix des règles avant toute partie écrite, puis « Recommencer ». MyEdO/game#7000 */
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { tenirLeCombat } from '../../../hotes/pions/combatALEcran';
 import { preferenceDef } from '../../../src/noyau/index';
 import { demarrer } from './main';
 import { charger, CLE_DE_LA_SAUVEGARDE } from './sauvegarde';
@@ -87,12 +88,23 @@ describe('le premier lancement de Grisefosse', () => {
     const pressee = () => document.querySelector('.pause [data-id^="preference/combat-cadence/"][aria-pressed="true"]')?.textContent;
     presser('.carton [data-a="fermer"]');
     presser('[data-a="reglages"]');
-    presser('.pause [data-id="reglages"]');
+    presser('.pause [data-pause="options"]');
     expect(pressee()).toBe('Manuel');
     presser('.pause [data-id="preference/son-coupe/true"]');
     expect(JSON.parse(localStorage.getItem('wfrp4.prefs')!)).toEqual({ 'son-coupe': true });
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(cadence.get()).toBe('auto');
+  });
+
+  it('sous un combat, la page ne joue aucun de ses gestes ; le combat fermé, elle les rejoue (MyEdO/game#5826)', () => {
+    const ecran = document.createElement('div');
+    document.body.append(ecran);
+    tenirLeCombat(ecran);
+    presser('[data-a="reglages"]');
+    expect(document.querySelector<HTMLElement>('.pause')!.hidden).toBe(true);
+    ecran.remove();
+    presser('[data-a="reglages"]');
+    expect(document.querySelector<HTMLElement>('.pause')!.hidden).toBe(false);
   });
 
   it('retirée, la page laisse son échelle à celle qui la remplace (MyEdO/game#5041)', () => {

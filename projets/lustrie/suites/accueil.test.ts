@@ -5,11 +5,12 @@ import { entreeDeLAccueil, quitterLAccueil } from '../../../hotes/pions/accueil.
 import { AUTO_SLOT, cleDEmplacement } from '../../../src/hote/sauvegardes';
 import { t } from '../../../src/i18n';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
-import { pageDeColonie } from '../../../hotes/pions/partieDeGestion';
+import { pageDeColonie } from '../../../hotes/ancien/colonie';
 import { flowFromEffects } from '../../../src/noyau';
 import { apres, cycle } from '../cycle';
 import { demarrer } from '../page';
-import { garder, JEU, reprendre } from '../partie';
+import { reprendre } from '../garde.testkit';
+import { JEU, recharger, sauver } from '../partie';
 import { coucherUnMarcheur } from '../../../src/noyau/marcheurTombe.testkit';
 import { immobilises, premierePartie } from '../pilote.testkit';
 
@@ -21,7 +22,7 @@ afterEach(() => { document.body.innerHTML = ''; });
 describe('la colonie qui ne s’ouvre pas (MyEdO/game#7810)', () => {
   it('le démarrage échoue, que la page construite dit au joueur', async () => {
     const ouvrirEnEchec = () => { throw new Error('coupure'); };
-    const page = pageDeColonie({ titre: 'Lustrie', jeu: JEU, accueil: { sur: '', nom: 'Lustrie', campagne: '' }, introduction: '', ouvrir: ouvrirEnEchec, garder, reprendre, cycle, apres });
+    const page = pageDeColonie({ titre: 'Lustrie', jeu: JEU, accueil: { sur: '', nom: 'Lustrie', campagne: '' }, introduction: '', ouvrir: ouvrirEnEchec, sauver, recharger, cycle, apres });
     await expect(page(document.createElement('main'), stockageEnMemoire(), 9)).rejects.toThrow('coupure');
   });
 });
@@ -32,38 +33,36 @@ describe('l’écran titre de Lustrie (MyEdO/game#7160)', () => {
     demarrer(document.querySelector<HTMLElement>('#jeu')!, stockage, 7);
     return stockage;
   };
-  const entrees = () => [...document.querySelectorAll<HTMLButtonElement>('[data-piece="entrees"] button')].map((b) => [b.dataset.id, b.disabled]);
+  const entrees = () => [...document.querySelectorAll<HTMLButtonElement>('.gs-accueil .gs-au-menu > button')].map((b) => b.dataset.id);
+  const principale = () => document.querySelector<HTMLElement>('.gs-accueil .gs-appel')!.dataset.id;
 
-  it('la page s’ouvre sur le titre du jeu, « Jouer » armé, puis « Sauvegardes », « Options » aux outils ; « Jouer » ouvre la fondation', () => {
+  it('la page s’ouvre sur le titre du jeu, « Jouer » armé, « Options » à la barre ; « Jouer » ouvre la fondation', () => {
     ouvrir();
-    const titre = document.querySelector('[data-piece="titre-libre"]')!;
-    expect([titre.querySelector('.sur')!.textContent, titre.querySelector('.nom')!.textContent, titre.querySelector('.campagne')!.textContent]).toEqual(['Warhammer Fantasy', 'Lustrie', 'La colonie']);
-    expect(entrees(), 'aucune sauvegarde à continuer').toEqual([['jouer', false], ['sauvegardes', false]]);
-    expect(entreeDeLAccueil(document, 'jouer')!.classList.contains('armee'), '« Jouer » est l’entrée principale').toBe(true);
-    expect([...document.querySelectorAll<HTMLElement>('[data-piece="outils"] button')].map((b) => b.dataset.id)).toEqual(['reglages']);
+    const titre = document.querySelector('.gs-accueil > header')!;
+    expect(['small', 'h1', 'p'].map((sel) => titre.querySelector(sel)!.lastChild!.textContent)).toEqual(['Warhammer Fantasy', 'Lustrie', 'La colonie']);
+    expect(entrees(), 'aucune sauvegarde à continuer').toEqual(['jouer']);
+    expect(principale(), '« Jouer » est l’entrée principale').toBe('jouer');
+    expect(entreeDeLAccueil(document, 'reglages'), 'les options à la barre').not.toBeNull();
     expect(document.querySelector('.tableau-colonie [data-colonie="fonder"]'), 'la fondation attend derrière le titre').toBeNull();
     entreeDeLAccueil(document, 'jouer')!.click();
-    expect(document.querySelector('[data-piece="titre-libre"]'), 'le titre quitté').toBeNull();
+    expect(document.querySelector('.gs-accueil'), 'le titre quitté').toBeNull();
     expect(document.querySelector('.tableau-colonie [data-colonie="fonder"]')).not.toBeNull();
   });
 
-  it('une colonie fondée, la page rouverte offre « Continuer » sur sa sauvegarde, qui la charge ; « Sauvegardes » ouvre leur écran, « Options » les options', () => {
+  it('une colonie fondée, la page rouverte offre « Continuer » sur sa sauvegarde, qui la charge ; « Options » ouvre les options', () => {
     const stockage = ouvrir();
     quitterLAccueil(document);
     presser('[data-colonie="fonder"]');
     ouvrir(stockage);
-    expect(entrees()).toEqual([['continuer', false], ['jouer', false], ['sauvegardes', false]]);
-    expect(entreeDeLAccueil(document, 'continuer')!.classList.contains('armee'), '« Continuer » est l’entrée principale').toBe(true);
-    expect(document.querySelector('[data-piece="entrees"] .reprise')!.textContent, 'l’instant de la sauvegarde sous « Continuer »').not.toBe('');
-    entreeDeLAccueil(document, 'sauvegardes')!.click();
-    expect(document.querySelector('[data-piece="emplacements"]'), 'les sauvegardes, par leur gabarit').not.toBeNull();
-    expect(document.querySelector('[data-id^="sauvegarder/"]'), 'sans partie ouverte, rien à sauvegarder').toBeNull();
-    presser('[data-piece="fermer"]');
+    expect(entrees()).toEqual(['continuer', 'jouer']);
+    expect(principale(), '« Continuer » est l’entrée principale').toBe('continuer');
+    expect(document.querySelector('.gs-accueil .gs-appel small')!.textContent, 'l’instant de la sauvegarde sous « Continuer »').not.toBe('');
     entreeDeLAccueil(document, 'reglages')!.click();
-    expect(document.querySelector('[data-id^="preference/"]'), 'les options, par leur gabarit').not.toBeNull();
-    presser('[data-piece="fermer"]');
+    expect(document.querySelector('.gs-pause .gs-options'), 'les options en scène').not.toBeNull();
+    presser('.gs-options [data-touche="Échap"]');
+    expect(document.querySelector('.gs-pause .gs-options')).toBeNull();
     entreeDeLAccueil(document, 'continuer')!.click();
-    expect(document.querySelector('[data-piece="titre-libre"]'), 'la colonie chargée quitte le titre').toBeNull();
+    expect(document.querySelector('.gs-accueil'), 'la colonie chargée quitte le titre').toBeNull();
     expect(document.querySelector('.navigation-colonie .de-titre .sous-titre')!.textContent).not.toBe('Fondation de la colonie');
   });
 
@@ -144,15 +143,15 @@ describe('l’accueil de la colonie de Lustrie', () => {
     expect(document.querySelector('.navigation-colonie')!.children, 'l’en-tête couvert ne se dessine pas').toHaveLength(0);
     expect(document.querySelectorAll('[data-geste="menu"]'), 'un seul rond du menu de la partie').toHaveLength(1);
     presser('.interlude .scene-fixe > [data-primitive="coins"] > .coin-de-partie [data-geste="menu"]');
-    const entrees = () => [...document.querySelectorAll<HTMLElement>('.pause [data-piece="entrees"] button')].map((b) => b.dataset.geste ?? b.dataset.id);
-    expect(entrees(), 'reprendre, les sauvegardes, les options, les pages du comptoir, le signalement, puis quitter la partie').toEqual(['reprendre', 'sauvegardes', 'reglages', 'colonie', 'carte', 'journal', 'signaler', 'quitter']);
+    const entrees = () => [...document.querySelectorAll<HTMLElement>('.pause .gs-au-menu > button')].map((b) => b.dataset.pause ?? b.dataset.geste ?? b.dataset.id ?? b.dataset.jeu);
+    expect(entrees(), 'reprendre, sauvegarder, les options, les pages du comptoir, le signalement, puis quitter la partie').toEqual(['fermer', 'garder', 'options', 'colonie', 'carte', 'journal', 'signaler', '{"quitter":true}']);
     presser('.pause [data-geste="carte"]');
     expect(document.querySelector('.tableau-colonie .carte-de-la-partie [data-lieu]'), 'la carte s’ouvre depuis le menu').not.toBeNull();
     expect(entrees(), 'le menu se referme').toEqual([]);
     presser('.navigation-colonie .coin-de-partie [data-geste="menu"]');
-    expect(entrees(), 'hors de l’écran plein, l’en-tête porte les pages').toEqual(['reprendre', 'sauvegardes', 'reglages', 'signaler', 'quitter']);
-    presser('.pause [data-id="quitter"]');
-    expect(document.querySelector('[data-piece="titre-libre"] .nom')!.textContent, 'quitter la partie ramène à l’écran titre').toBe('Lustrie');
+    expect(entrees(), 'hors de l’écran plein, l’en-tête porte les pages').toEqual(['fermer', 'garder', 'options', 'signaler', '{"quitter":true}']);
+    presser(`.pause [data-jeu='{"quitter":true}']`);
+    expect(document.querySelector('.gs-accueil h1')!.lastChild!.textContent, 'quitter la partie ramène à l’écran titre').toBe('Lustrie');
     expect(document.querySelector('.navigation-colonie')!.children, 'l’écran titre couvre l’en-tête').toHaveLength(0);
     entreeDeLAccueil(document, 'jouer')!.click();
     expect(document.querySelector('.navigation-colonie .de-titre .sous-titre')!.textContent, '« Jouer » ouvre la fondation d’une colonie neuve').toBe('Fondation de la colonie');
@@ -167,7 +166,7 @@ describe('l’accueil de la colonie de Lustrie', () => {
     ]) });
     expect(partie.partie.etat().partyWiped).toBe(true);
     document.body.innerHTML = '<main id="jeu" data-theme="gestion"></main>';
-    pageDeColonie({ titre: 'Lustrie', jeu: JEU, accueil: { sur: '', nom: 'Lustrie', campagne: '' }, introduction: '', ouvrir: () => partie, garder, reprendre, cycle, apres })(document.querySelector<HTMLElement>('#jeu')!, stockageEnMemoire(), 9);
+    pageDeColonie({ titre: 'Lustrie', jeu: JEU, accueil: { sur: '', nom: 'Lustrie', campagne: '' }, introduction: '', ouvrir: () => partie, sauver, recharger, cycle, apres })(document.querySelector<HTMLElement>('#jeu')!, stockageEnMemoire(), 9);
     quitterLAccueil(document);
     presser('[data-colonie="fonder"]');
     const etape = () => document.querySelector('.etape-comptoir')?.textContent ?? '';

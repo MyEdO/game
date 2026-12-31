@@ -25,8 +25,6 @@ export const soins = {
   'dz.dureeDe': 'durée {n}',
   'dz.deTemps': ' de {n}',
   'dz.remainDays': '{n} j',
-  'dz.remainHours': '{n} h',
-  'dz.remainMinutes': '{n} min',
   // ── #1318 V8c₃ — GUÉRISON (`engine/healing.ts`, `heal.*`, LDB 09/16/18/62). Le moteur PUR résout par
   // `t()` : même voie que `engine/ops.ts` (`op.*`) et `engine/disease.ts` (`dz.*`). ──
   'heal.infectionPersiste': 'L’infection de la plaie persiste.',
@@ -75,13 +73,12 @@ export const soins = {
   // procès-verbal affichait son id (« Contagion (peste-noire) »). ──
   'rf.nightmaresLabel': 'Cauchemars',
   'rf.nuit': 'Nuit',
-  'rf.pleinAirDispense': 'Plein air réussi : aucun Test d’Exposition dû au mauvais temps cette nuit.',
+  'rf.pleinAirDispense': 'Nuit bien abritée : aucun Test d’Exposition dû au mauvais temps.',
   'rf.heat': 'la chaleur',
   'rf.nightInn': 'Nuit à l’auberge',
   'rf.nightHome': 'Nuit chez soi',
   'rf.nightAboard': 'Nuit à bord',
   'rf.nightCamp': 'Campement',
-  'rf.nightStars': 'À la belle étoile',
   'rf.tempsDeChien': 'Temps de chien',
   'rf.mauvaisTemps': 'Mauvais temps',
   'rf.tenteAbrite': 'la tente abritera le camp',

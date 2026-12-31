@@ -110,9 +110,9 @@ describe('Bourse', () => {
     const racine = page(undefined, () => GRAINE_DE_LA_BOURSE);
     choisir(racine, 'profil', profilDEspece);
     presser(racine, 'onglet', 'equipement');
-    expect(racine.querySelector<HTMLButtonElement>('[data-a="tirerBourse"]')!.disabled).toBe(true);
+    expect(racine.querySelector('.bourse-du-pnj .gs-outil')!.getAttribute('aria-disabled')).toBe('true');
     saisir(racine, 'bourse', 'gold', '1');
-    expect(pagesDeLaFiche(racine).possessions.querySelector('.gs-avoirs b')!.textContent).toMatch(/^1\s*CO/);
+    expect(pagesDeLaFiche(racine).possessions.querySelector('.gs-avoirs b')!.textContent).toMatch(/^1\s*couronne/);
     presser(racine, 'mode', 'carriere');
     presser(racine, 'onglet', 'equipement');
     presser(racine, 'tirerBourse');

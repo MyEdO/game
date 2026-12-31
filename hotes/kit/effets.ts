@@ -1411,7 +1411,7 @@ export function vignetteDuGeste(x: number, pied: number, texte: string, { couleu
       ctx.stroke();
       pinceau(ctx, [[x - demi - 6 * k, y + 10 * k], [x + demi + 6 * k, y + 11 * k]], 3 * k, melange(couleur, ENCRE, 0.35, 0.8 * vie));
       if (pose < 1) return;
-      ctx.font = `600 ${taille}px Georgia, serif`;
+      ctx.font = `700 ${taille}px "Alegreya Sans", sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = melange(ENCRE, ENCRE, 0, vie);

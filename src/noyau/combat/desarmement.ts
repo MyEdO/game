@@ -3,7 +3,8 @@
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { DispersionDifferee } from '../pendings/cloture';
 import { porteurParId } from '../monde/combatants';
-import { faireErrer, faireTomberLeSouffle } from './finDeCombat';
+import { faireErrer } from './deplacementImpose';
+import { faireTomberLeSouffle } from './finDeCombat';
 import { bornesDeLaScene, pointDeChute } from '../monde/espaceDeLaScene';
 import { scatter } from '../../engine/scatter';
 import { echelleDe } from '../../geometry/grid';
@@ -147,7 +148,7 @@ export function jouerLeDesarmer(get: Get, set: SetFn, attaquant: Combatant, port
  */
 export function jouerLeDesarmement(get: Get, set: SetFn, attacker: Combatant, target: Combatant, q: QueueDuCoup, suivant: QueueDuCoup): boolean {
   const cat = get().catalogue;
-  const arme = armeDeLaParadeOuDeLaMain(target, q.res.parryWeapon, objetDuNarratif(get().campaignNarratif, cat));
+  const arme = armeDeLaParadeOuDeLaMain(target, q.res.parryWeapon, objetDuNarratif(get().campaignNarratif, cat), cat);
   if (!arme) return false;
   const faits = faitsDeLaSaisie(attacker, target, arme, cat);
   const humain = tenuParUnHumain(get(), attacker.id);

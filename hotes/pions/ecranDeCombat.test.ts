@@ -21,7 +21,6 @@ import { combatOuvert } from './combatALEcran';
 import { ECHELLE_DES_FIGURINES, ouvertureDuPlateau, poserALEchelle, TETE } from './plateau';
 import { TH, TW } from '../../src/geometry/iso';
 import { TRAINEES, VISUELS } from '../kit/effets';
-import { CADRES } from '../kit/ecran';
 import { MARQUES, type NomDeMarque } from '../kit/etats';
 import { toileEnregistree } from '../kit/toileEnregistree.testkit';
 import { libelleDeLaSource } from '../../src/hote/desAuJournal';
@@ -257,24 +256,11 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     expect(cadrage.every((v) => /^\d+(\.\d+)?px$/.test(v)), cadrage.join(' × ')).toBe(true);
   });
 
-  it('les ronds du zoom se posent sur une scène fixe du kit, hors de tout rect du chrome du combat', () => {
-    ouvrir([]);
-    const [x, y, l, h] = ecran.querySelector<HTMLElement>('.zoom-du-combat > .scene-fixe > [data-rect]:has(> .ronds-du-zoom)')!.dataset.rect!.split(' ').map(Number);
-    const chrome = (['round', 'ordre', 'journal', 'journal-entier', 'fin-du-tour', 'socle', 'systeme'] as const).filter((r) => {
-      const [cx, cy, cl, ch] = CADRES[r];
-      return x < cx + cl && cx < x + l && y < cy + ch && cy < y + h;
-    });
-    expect(chrome).toEqual([]);
-  });
-
-  it('les ronds du zoom rapprochent et éloignent le plateau d’un cran du joueur, que le recadrage garde, chacun fermé à sa borne ; un combat neuf s’ouvre sans cran (#6549)', () => {
+  it('la molette rapproche et éloigne le plateau d’un cran du joueur, que le recadrage garde, jusqu’à sa borne ; un combat neuf s’ouvre sans cran (#6549)', () => {
     ouvrir([]);
     const E = ECHELLE_DES_FIGURINES;
     const k = () => Number(ecran.querySelector<HTMLElement>('.plateau-cadre')!.style.getPropertyValue('--k')) * E;
-    const rond = (pas: string) => ecran.querySelector<HTMLButtonElement>(`.ronds-du-zoom [data-zoom="${pas}"]`)!;
-    const presser = (pas: string) => rond(pas).dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    const fermes = () => [rond('1').disabled, rond('-1').disabled];
-    expect(fermes()).toEqual([false, false]);
+    const presser = (pas: string) => ecran.querySelector('.champ-de-bataille')!.dispatchEvent(new WheelEvent('wheel', { deltaY: -100 * Number(pas), cancelable: true }));
     expect(k(), 'jsdom ne donne aucune taille au champ : l’ouverture est la taille dessinée').toBeCloseTo(1);
     presser('1');
     expect(k()).toBeCloseTo(1.25);
@@ -282,10 +268,8 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     expect(k(), 'le recadrage garde le cran').toBeCloseTo(1.25);
     presser('1');
     presser('1');
-    expect(fermes()).toEqual([true, false]);
     expect(k()).toBeCloseTo(1.8);
     for (let n = 0; n < 5; n++) presser('-1');
-    expect(fermes()).toEqual([false, true]);
     expect(k()).toBeCloseTo(0.62);
     fermerLeCombat();
     fermerLeCombat();
@@ -333,7 +317,7 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     const marques = () => pion(b.id).querySelector('.calque-d-effets');
     expect([effets(), marques()].every(Boolean), 'un calque d’effets et un calque de marques').toBe(true);
     const avant = calques();
-    ecran.querySelector<HTMLElement>('[data-zoom="1"]')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    ecran.querySelector('.champ-de-bataille')!.dispatchEvent(new WheelEvent('wheel', { deltaY: -100, cancelable: true }));
     const apres = calques();
     expect(apres.map(([w]) => w), 'les toiles ont changé de finesse').not.toEqual(avant.map(([w]) => w));
     for (const [w, attendue] of apres) expect(w).toBe(attendue);
@@ -538,16 +522,15 @@ describe('l’écran de combat tient tous ses minuteurs et les annule ensemble (
     ['victoire', 'fenetre.victoire', 'La route est libre.'],
     ['defaite', 'fenetre.defaite', 'Le groupe se replie.'],
     ['impasse', 'ecran.issue.impasse', ''],
-  ] as const)('%s : l’issue figée se pose au récit du kit, sa bannière et sa suite, sans fenêtre du bas, et son geste la ferme', (genre, cle, suite) => {
+  ] as const)('%s : l’issue figée se pose en grande scène, son titre et sa suite, et son geste la ferme', (genre, cle, suite) => {
     vi.useFakeTimers();
     const ecran = document.body.appendChild(document.createElement('div'));
     const rendue = vi.fn();
     ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, issue: { ...issue, issue: genre }, suite, fin: rendue });
     fermerLeCombat();
-    const recit = ecran.querySelector<HTMLElement>('.ecran-plein')!;
-    expect([recit.querySelector('[data-piece="issue"] .banniere')!.textContent === t(cle), recit.querySelector('[data-place="issue/suite"]')?.textContent ?? '', !!recit.querySelector('#jet')],
-      'la bannière, la suite, aucune fenêtre du bas').toEqual([true, suite, false]);
-    expect(recit.querySelector('.scene-fixe')!.getAttribute('style'), 'la scène du récit posée à l’écran').toMatch(/scale\(/);
+    const recit = ecran.querySelector<HTMLElement>('.gs-recit')!;
+    expect([recit.querySelector('h1')!.textContent === t(cle), recit.querySelector('header p')?.textContent ?? '', recit.classList.contains('victoire')],
+      'le titre, la suite, la gravure de la victoire').toEqual([true, suite, genre === 'victoire']);
     expect(ecran.querySelector('.combat-ecran')!.classList.contains('recit-pose'), 'l’écran dit le récit posé (`pions.css`)').toBe(true);
     const geste = recit.querySelector<HTMLElement>(GESTE_DU_RECIT)!;
     expect([JSON.parse(geste.dataset.jeu!), document.activeElement === geste], 'le geste en focus, qui finit le combat').toEqual([{ finDuCombat: true }, true]);
@@ -682,13 +665,13 @@ describe('l’écran de combat joue les sons de ses effets et de ses marques, au
     const marque = { id: { kind: 'etat' as const, id: 'en-flammes' }, valeur: 1, perte: null, couleur: '#ff6a2a', visuel: null, famille: null, son: son('crepitement'), couche: false };
     const enFeu = { ...sansMarque, [b.id]: [marque] };
     ouvrir([pasAvec([], enFeu), pasAvec([{ quoi: 'son', son: son('pas'), fois: 1, ecartS: 0 }], enFeu), pasAvec([], enFeu)], stockage);
-    const valeur = () => ecran.querySelector('.pause [data-id="preference/volume-effets"] .val')!.textContent;
+    const valeur = () => ecran.querySelector('.pause [data-id="preference/volume-effets"] output')!.textContent;
     ouvrirLesOptions(ecran);
-    expect(valeur()).toBe('100 %');
+    expect(valeur()).toBe('100\u00a0%');
     reglerLaReglette(ecran, 'preference/volume-effets', 40);
     expect(gainDuSon(son('pas'))).toBeCloseTo(0.2);
     expect(audio.lus[0].volume, 'la boucle qui joue baisse').toBeCloseTo(0.2);
-    expect(valeur(), 'les options redessinées disent la valeur réglée').toBe('40 %');
+    expect(valeur(), 'les options redessinées disent la valeur réglée').toBe('40\u00a0%');
     fermerLesOptions(ecran);
     vi.advanceTimersByTime(1000);
     expect(audio.lus.map((l) => l.src.split('/').pop())).toEqual(['crepitement.ogg', 'pas.ogg']);

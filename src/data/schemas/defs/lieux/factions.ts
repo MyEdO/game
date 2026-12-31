@@ -10,6 +10,7 @@ import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { listeCle } from '../../grammaire/collection-cle';
 import { finsDeCaptiviteSchema } from '../../grammaire/captivite';
+import { variante } from '../../grammaire/meta';
 import { accueilSchema, relationSchema } from '../../grammaire/faction';
 import {
   recordDIds,
@@ -53,8 +54,8 @@ const doc = document(
      *  renvoyer ; ou les Activités `voies` qui finissent leur captivité, au choix de qui les garde, à la place de l'enrôlement et de la justice, la première menée
      *  par l'IA, sauf si elle les `renvoie` ; absente : elle n'en fait pas, et n'en est pas faite. DSLF 086 l.11 ; MyEdO/game#7707 ; MyEdO/game#5215 */
     captifs: z.union([
-      enumNomme({ rancon: 'Les renvoyer', enrolement: 'Les enrôler' }),
-      finsDeCaptiviteSchema,
+      variante('Un seul sort', enumNomme({ rancon: 'Les renvoyer', enrolement: 'Les enrôler' })),
+      variante('Des Activités au choix', finsDeCaptiviteSchema),
     ]).optional(),
     /** Les Activités par où une compagnie de la faction se sert de son coffre (`noyau/affairesDuCoffre.ts`) ; absentes : elle ne fait que le vendre. MyEdO/game#5215 */
     usages: refs('activity', { min: 1 }).optional(),

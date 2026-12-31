@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
-import { scanInBattleFind } from '../scripts/guards/lib/inBattleFind.mjs';
+import { scanInBattleFind, scanPoolALaMain } from '../scripts/guards/lib/inBattleFind.mjs';
 import { estFichierVitest, estKitDeTest } from '../scripts/guards/lib/fichierVitest.mjs';
 
 /**
@@ -58,5 +58,16 @@ describe('garde-fou « inBattleId » — find-par-id combattant EN COMBAT (cliqu
       if (n < baseline) stale.push(`${rel} : baseline ${baseline}, réel ${n} — ABAISSER la baseline`);
     }
     expect(stale, 'Baseline(s) PÉRIMÉE(s) — abaisser ces entrées de BASELINES').toEqual([]);
+  });
+});
+
+describe('le pool « la file de combat, sinon le groupe » a un seul foyer (#4879)', () => {
+  it('`src/noyau/monde/combatants.ts` le monte (`acteursEnJeu`, `surLeTerrain`), aucun autre fichier du noyau', () => {
+    const sites = readCorpus(SCAN_DIRS, { tests: true }).flatMap(({ rel, text }) => (EXCLUDED(rel) ? [] : scanPoolALaMain(text).map((site) => `${rel}:${site.line}`)));
+    expect(sites.map((site) => site.replace(/:\d+$/, ''))).toEqual(['src/noyau/monde/combatants.ts']);
+  });
+
+  it('le détecteur voit la forme refusée', () => {
+    expect(scanPoolALaMain('const pool = get().battle?.combatants ?? get().party;')).toHaveLength(1);
   });
 });

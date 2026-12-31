@@ -5,14 +5,19 @@ import type { Combatant } from '../../engine/types';
 import type { EffectOp, CibleDeRole, CibleDeVolontaires } from '../../engine/flowCore';
 import { groupeEnJeu, porteurParId } from '../monde/combatants';
 
-/** Cibles d'un EffectOp de scène (`ops` on=groupe/heros). `groupe` : le groupe engagé (`groupeEnJeu`). `heros` : le porteur
- *  désigné par `heroId`, où qu'il soit (`porteurParId`) ; défaut, le premier du `groupe`. SOURCE UNIQUE. */
-export function effectTargets(s: Jeu, target: 'groupe' | 'heros', heroId?: string): Combatant[] {
-  const groupe = groupeEnJeu(s);
-  if (target === 'groupe') return groupe;
-  if (!heroId) return groupe.slice(0, 1);
+/** Le héros que vise un Effet : le porteur que désigne `heroId`, où qu'il soit (`porteurParId`), aucun s'il est mort ; sans
+ *  lui, celui que `pick` choisit parmi les vivants du `groupe`, le premier par défaut. SOURCE UNIQUE. MyEdO/game#5176 */
+export function herosVise(s: Jeu, heroId: string | undefined, groupe: Combatant[] = groupeEnJeu(s), pick?: (heros: Combatant[]) => number): Combatant | null {
+  if (!heroId) return groupe[pick ? pick(groupe) : 0] ?? null;
   const designe = porteurParId(s, heroId);
-  return designe ? [designe] : [];
+  return designe && !designe.dead ? designe : null;
+}
+
+/** Cibles d'un EffectOp de scène (`ops` on=groupe/heros) : le groupe engagé (`groupeEnJeu`), ou le héros visé (`herosVise`). */
+export function effectTargets(s: Jeu, target: 'groupe' | 'heros', heroId?: string): Combatant[] {
+  if (target === 'groupe') return groupeEnJeu(s);
+  const vise = herosVise(s, heroId);
+  return vise ? [vise] : [];
 }
 
 /**
@@ -21,8 +26,10 @@ export function effectTargets(s: Jeu, target: 'groupe' | 'heros', heroId?: strin
  * par sa porte (`routeTriggeredTest`, `combat/triggeredTest.ts`) —, que le marcheur de scène ne connaît
  * pas. SOURCE UNIQUE de la LEVÉE du handler `ops`, de sa VALIDATION (`refs`, lue par `validateScene`)
  * et de l'entrée `scene` de `CIBLES_PAR_RACINE`.
+ * Les participants se résolvent par cuisson (`avecLesParticipants`) dans la branche d'un Test, à son placement prouvé à la racine
+ * de tout Flow (`arbreDeFlow`, `grammaire/mecanique/fabrique.ts`). #4834
  */
-const CIBLES_DU_MARCHEUR_DE_SCENE = [
+export const CIBLES_D_EFFET_DE_SCENE = [
   { on: 'groupe', label: libelleDeValeur(cibleDeFeuilleSchema, 'groupe') },
   { on: 'porteurs', label: libelleDeValeur(cibleDeFeuilleSchema, 'porteurs') },
   { on: 'morts', label: libelleDeValeur(cibleDeFeuilleSchema, 'morts') },
@@ -34,11 +41,6 @@ const CIBLES_DU_MARCHEUR_DE_SCENE = [
   { on: 'combattants', label: libelleDeValeur(cibleDeFeuilleSchema, 'combattants') },
   { on: 'combattantAuHasard', label: libelleDeValeur(cibleDeFeuilleSchema, 'combattantAuHasard') },
   { on: 'volontaires', label: 'Les héros volontaires' },
-] as const;
-/** Les participants se résolvent par cuisson (`avecLesParticipants`) dans la branche d'un Test de scène, à son placement
- *  prouvé par `sceneFlowSchema` (#4834). */
-export const CIBLES_D_EFFET_DE_SCENE = [
-  ...CIBLES_DU_MARCHEUR_DE_SCENE,
   { on: 'participants', label: libelleDeValeur(cibleDeFeuilleSchema, 'participants') },
 ] as const;
 export type CibleDEffetDeScene = (typeof CIBLES_D_EFFET_DE_SCENE)[number]['on'];
@@ -75,14 +77,12 @@ export const genreDeCible = (on: EffectOp['on']): string | undefined => (typeof 
  *    temps de `weather.json` (`etapeSuiteDuTemps`, `travelPostes.ts`),
  *    celle d'une bande d'issue de `activities.json` (`appliquerLeProduitFini`, `interlude/ouvrages.ts`), et la fin de Round et
  *    le Test de la troupe d'un facteur de `mass-battle.json` (`jouerPourLesHeros`, `massBattleFlow.ts`) — le
- *    marcheur de scène, donc sa table, sans les participants : sa grammaire (`mecaniqueDe(REGIMES_DE_SCENE).flow` en mer,
- *    au départ du voyage, à la suite d'un temps et aux tables `nature: rencontre`, `mecaniqueDe(REGIMES_DU_MONDE).flow` aux autres tables et aux
- *    Événements d'Entreprise, `mecaniqueDe(REGIMES_DES_HEROS_VISES).flow` à la température) n'en prouve pas le placement ;
+ *    marcheur de scène, donc sa table ;
  *  - `offre` : `conclureLaPrise` (`interactionsDExploration.ts`) sur le `flow` d'une entrée d'offre de `activities.json`
  *    (`pratiquer`, `interlude/`) et sur celui d'une offre de sorte d'établissement de `lieux-services.json`
  *    (`prendreLOffre`, `lieuFlow.ts`), prises par la même queue, et `runFlow` sur la `suiteDesRevenus` d'une carrière
  *    (`appliquerLActivite`, `interlude/resolution.ts`) — le marcheur de scène sous son porteur
- *    (`makeEffectEnv`), dont la grammaire (`sceneFlowSchema`) prouve le placement des participants.
+ *    (`makeEffectEnv`).
  */
 export const CIBLES_PAR_RACINE = {
   scene: CIBLES_D_EFFET_DE_SCENE,
@@ -92,7 +92,7 @@ export const CIBLES_PAR_RACINE = {
   maladie: [{ on: 'target', label: 'Le malade' }],
   consommable: [{ on: 'target', label: 'Le buveur' }],
   critiqueDeCoque: [{ on: 'target', label: 'Le marin touché' }],
-  consequenceDeRangee: CIBLES_DU_MARCHEUR_DE_SCENE,
+  consequenceDeRangee: CIBLES_D_EFFET_DE_SCENE,
   offre: CIBLES_D_EFFET_DE_SCENE,
 } as const;
 export type RacineDEffet = keyof typeof CIBLES_PAR_RACINE;

@@ -1,48 +1,51 @@
-/** Ce qu'une page de gestion lit d'une partie : ses zones, son panneau et son commerce, à chaque geste, et ce qu'un projet
- *  à une seule compagnie lui fournit. MyEdO/game#5236, #5742 */
+/** Ce qu'une page de gestion lit d'une partie : ses zones, son panneau et son commerce, à chaque geste. MyEdO/game#5236, #5742 */
 import { zonesDeLArrivee } from '../../src/hote/arrivee';
 import { zonesDuCommerce, type TenueAuCommerce } from '../../src/hote/commerce';
+import { comptoirEnScene, type RegardAuComptoir } from '../../src/hote/comptoirEnScene';
 import type { DomaineEnScene } from '../../src/hote/domaineEnScene';
 import { tenirEnScene } from '../../src/hote/lieuTenu';
+import { groupeEnScene } from '../../src/hote/enScene';
+import { preparatifsEnScene } from '../../src/hote/preparatifsEnScene';
 import { garderEnScene } from '../../src/hote/prisonniers';
 import { gouvernerEnScene } from '../../src/hote/villeGouvernee';
 import { refaireLesZones, zonesDeLEcran } from '../../src/hote/ecran/ensemble';
-import type { Element, Jeu, PanneauDeLHote } from '../../src/hote/elements';
+import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
+import type { Bouton, Element, Jeu, PanneauDeLHote } from '../../src/hote/elements';
 import type { PartieDeLHote } from '../../src/hote/jouerLeJeu';
-import { graineDEntropie } from '../../src/hote/entropie';
 import { fenetreADessiner } from '../../src/hote/gestes';
 import { fenetreDuCombat } from '../../src/hote/fenetreDeCombat';
 import { PROJECTION_SANS_BORNE, projeter } from '../../src/hote/projection';
 import { rosterAMontrer } from '../../src/hote/roster';
-import type { TitreDuJeu } from '../../src/hote/accueil';
-import type { AnySlot, JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
-import type { Stockage } from '../../src/lib/stockage';
-import { dansLaCarte } from '../kit/elements';
-import { racineDeLaPage, STOCKAGE_DE_LA_PAGE } from './page';
-import { demarrerLaColonie, type Colonie } from './colonie';
+import type { VueDuDepart } from '../kit/departDeScene';
+import { dansLaCarte, elementDe } from '../kit/elements';
+import type { VueDuRecrutement } from '../kit/recrutementDeScene';
 
 type Partie = PartieDeLHote;
 type Etat = ReturnType<Partie['partie']['etat']>;
-
-/** Ce qu'une page de gestion attend du projet qu'elle joue : sa partie, neuve ou reprise, sa garde, et ce qu'il refuse. */
-export interface GestionDeCompagnie {
-  ouvrir: (graine: number, coeur?: Extract<Jeu, { coeur: unknown }>['coeur']) => Partie;
-  reprendre: (stockage: Stockage | null, slot?: AnySlot) => Partie | null;
-  garder: (o: Partie, stockage: Stockage | null, date: string, slot?: AnySlot) => boolean;
-  jeu: JeuQuiRelitSesSauvegardes;
-  /** Le titre du jeu à son écran titre. */
-  accueil: TitreDuJeu;
-  refusDuJeu: (etat: Etat, jeu: Jeu) => string | null;
-}
 
 /** Les pages du domaine d'un groupe : le lieu qu'il tient, la ville qu'il gouverne, ses prisonniers. */
 const DOMAINE = { tenir: tenirEnScene, gouverner: gouvernerEnScene, garder: garderEnScene } as const;
 export type PageDuDomaine = keyof typeof DOMAINE;
 
+/** Le départ du groupe : ce qu'il lui faut avant la route, ou qui il y recrute. */
+export type DepartDuGroupe = { depart: Omit<VueDuDepart, 'refus' | 'outils'> } | { recrutement: Omit<VueDuRecrutement, 'refus'> };
+/** Le poste que la fenêtre `corps` recrute, ou la route qu'elle prépare et ses gestes. */
+function departDuGroupe(etat: Etat, { 'fenetre.corps': corps, 'fenetre.gestes': gestes }: Pick<ZonesDeLEcran, 'fenetre.corps' | 'fenetre.gestes'>): DepartDuGroupe | null {
+  const offre = corps.filter((e) => /^(recrutement|candidat)\/|^(affiche|retour)$/.test(e.id));
+  if (elementDe(offre, 'ligne', 'recrutement/poste')) {
+    const { membres, bourse, places } = groupeEnScene(etat);
+    return { recrutement: { offre, membres, bagages: [bourse, places] } };
+  }
+  const depart = preparatifsEnScene(etat);
+  if (!depart) return null;
+  const boutons = gestes.filter((b): b is Bouton => b.type === 'bouton'), partir = boutons.find((b) => b.focus);
+  return { depart: { depart, partir, rester: boutons.find((b) => b !== partir) } };
+}
+
 /** L'interlude garde seulement les liens vers les fiches. Ses panneaux, dont l'échoppe, couvrent le lieu. `commerce` : les
  *  zones de la halle, du port et du jet qui s'y joue, sur ce que la page en tient ; `null` ailleurs. `duJet` : la fenêtre
  *  d'un jet, aux places du kit (`fenetreDuCombat`) ; `null` sans dé. */
-export function vueDeGestion(o: Partie, panneau: PanneauDeLHote, refusDuJeu: GestionDeCompagnie['refusDuJeu'], montrerGroupe = false) {
+export function vueDeGestion(o: Partie, panneau: PanneauDeLHote, refusDuJeu: (etat: Etat, jeu: Jeu) => string | null, montrerGroupe = false) {
   const etat = o.partie.etat();
   const fenetre = etat.interlude && panneau ? null : fenetreADessiner(etat);
   const disposition = !panneau ? fenetre?.disposition : undefined;
@@ -60,6 +63,10 @@ export function vueDeGestion(o: Partie, panneau: PanneauDeLHote, refusDuJeu: Ges
   return {
     duJet: fenetre && zones['fenetre.corps'].some((e) => e.type === 'jet') ? fermer(fenetreDuCombat(etat, projection, fenetre, zones)) : null,
     lieu, disposition, monde: projection.monde, zones: fermer({ ...zones, ...(panneau ? null : zonesDeLArrivee(etat, projection)) }),
+    /** Le comptoir de l'échoppe ouverte, sous le regard `regard` du joueur ; `null` ailleurs. */
+    comptoir: (regard: RegardAuComptoir) => (disposition === 'marchand' ? comptoirEnScene(etat, regard) : null),
+    /** Le départ que le groupe prépare, ou celui qu'il y recrute ; `null` ailleurs. */
+    depart: disposition === 'preparatifs' ? departDuGroupe(etat, zones) : null,
     commerce: (tenue: TenueAuCommerce) => {
       const duCommerce = panneau ? null : zonesDuCommerce(etat, projection, fenetre, zones, tenue);
       return duCommerce && fermer(duCommerce);
@@ -72,10 +79,4 @@ export function vueDeGestion(o: Partie, panneau: PanneauDeLHote, refusDuJeu: Ges
       return { ...domaine, feuille: { ...feuille, ...fermer({ blocs: [...feuille.blocs], gestes: [...feuille.gestes ?? []], aCote: [...feuille.aCote ?? []] }) } };
     },
   };
-}
-
-/** Le même hôte local avec une carte, un comptoir et le cycle des expéditions. MyEdO/game#6497 */
-export function pageDeColonie(config: Colonie) {
-  return (racine = racineDeLaPage(), stockage: Stockage | null = STOCKAGE_DE_LA_PAGE, graine = graineDEntropie()) =>
-    demarrerLaColonie(racine, stockage, graine, config, vueDeGestion);
 }

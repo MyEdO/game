@@ -41,17 +41,17 @@ import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { altitudePerdue, perdreDeLAltitude } from './airVoyageFlow';
 import { accueilDuMonde, pushStep, type TableStepDef } from './cascade';
-import { cloturer, comptePorteursDeSuite } from './effets/suites';
+import { cloturer } from './effets/suites';
 import { drainPendingLog } from './effets/journal';
 import { emettreHorsSurete } from './effets/ops';
-import { rendreALEquipage } from './effets/equipage';
+import { jouerSurUnMembreDuBord } from './effets/equipage';
 import { journaliser } from './combatLog';
 import { apresLeCritiqueDe } from './combat/critiquesDuCoup';
 import { frapperLeMarin } from './combat/toucheSansJet';
 import { cloreLaReprise } from './combat/finDeCombat';
 import { degatsRecus, instantaneAvantLeCoup } from './combat/critique';
 import { touchActors } from './combatOrParty';
-import type { Jeu, PosteDuBord } from './etat';
+import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import { faitsDeCargaison } from './carriers';
 import { actorIn, coqueParId, equipageApte, possessionEnJeu } from './monde/combatants';
@@ -62,8 +62,9 @@ import type { CascadeStep } from './pendings/cascade';
 import type { CascadeStepMeta } from './pendings/etape';
 import type { DeviationCtx } from './pendings/critique';
 import { jouerLesVictimes, subirUnProbleme } from './problemeDeVehicule';
-import { anonymesDuNavire, membreDuBord, membresExposes, rangsTires } from './shipCrew';
-import { dieStep, sourceDeLaGraine, stepPrecision, tableStep, testeurPrevu } from './rollSeam';
+import { anonymesDuNavire } from './shipCrew';
+import { membresExposes, rangsTires, type MembreEmbarque } from './registresDuBord';
+import { dieStep, stepPrecision, tableStep, testeurPrevu } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import { stationsDOffice } from './stationABord';
 import { holeBoat } from './riverVoyageFlow';
@@ -137,21 +138,13 @@ function coqueDeLaFile(get: Get, { coqueId }: FileDeCritiques): { coque: Combata
 
 /** Ceux que les Éclats peuvent atteindre à bord de `coque` sans fiche en jeu : sur le navire de campagne ses inscrits et la troupe
  *  du groupe, à leur poste, sur un autre des marins que nul registre ne tient. MDG 68 l.20, MDG 70 l.17 */
-const aBordSansFiche = (etat: ReturnType<Get>, coque: Combatant, deCampagne: boolean, equipage: readonly Combatant[]): (PosteDuBord | undefined)[] =>
+const aBordSansFiche = (etat: ReturnType<Get>, coque: Combatant, deCampagne: boolean, equipage: readonly Combatant[]): (MembreEmbarque | undefined)[] =>
   (deCampagne ? membresExposes(etat) : Array.from({ length: anonymesDuNavire(coque, equipage, etat.catalogue) }, () => undefined));
 
-/** Les Éclats de la rangée `rangee` atteignent le membre du bord au `poste`, que sa ligne reprend une fois tombés les dés qu'il doit, le
- *  jeu l'hébergeant d'ici là (`pnjsHeberges`). MDG 70 l.17 */
-function eclatsSurUnMembre(get: Get, set: Set, poste: PosteDuBord, eclats: GameOp[], auteurId: string | null, rangee: string): Applique {
-  const { catalogue, forgerUnId, gameTime } = get();
-  const membre = membreDuBord(get(), poste, forgerUnId('membre-du-bord'), sourceDeLaGraine);
-  set({ pnjsHeberges: [...get().pnjsHeberges, { poste, fiche: membre }] });
-  const avant = comptePorteursDeSuite(get());
-  const dit = applyOps(membre, eclats, { idNeuf: forgerUnId, auteurId, effectId: rangee, catalogue, now: gameTime, ...crochetsDeBlessure(get, set) });
-  if (comptePorteursDeSuite(get()) > avant) return dit;
-  set({ pnjsHeberges: get().pnjsHeberges.filter((h) => h.fiche !== membre) });
-  return [...dit, ...rendreALEquipage(get, set, membre, poste)];
-}
+/** Les Éclats de la rangée `rangee` atteignent le `membre` du bord (`jouerSurUnMembreDuBord`). MDG 70 l.17 */
+const eclatsSurUnMembre = (get: Get, set: Set, membre: MembreEmbarque, eclats: GameOp[], auteurId: string | null, rangee: string): Applique =>
+  jouerSurUnMembreDuBord(get, set, membre, (c) =>
+    applyOps(c, eclats, { idNeuf: get().forgerUnId, auteurId, effectId: rangee, catalogue: get().catalogue, now: get().gameTime, ...crochetsDeBlessure(get, set) }));
 
 /** La coque `coqueId` tient-elle la scène ou la bataille ? Celle du trajet porte le groupe. */
 const enScene = (etat: Jeu, coqueId: string | undefined): coqueId is string => coqueId !== undefined && !!actorIn(etat, coqueId);
@@ -212,7 +205,7 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
   const parDefaut = table?.parDefaut && critiquesDeLaTable(table.id, table.parDefaut.id, cat);
   const critiques = table && (critiquesDeLaTable(table.id, tete.id, cat)
     ?? (parDefaut?.document.entries.some((r) => r.siVise?.some((v) => v.localisation.id === tete.id)) ? parDefaut : undefined));
-  if (!table || !critiques) return sansTable();
+  if (!table || !critiques) return parDefautAilleurs ? ailleurs(parDefautAilleurs) : sansTable();
   if (critiques.tirage && f.de === undefined && !tete.rangee) {
     const { document } = critiques;
     pousser(get, set, f, (commun, index) => tableStep({
@@ -298,7 +291,7 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
     poserLesDes(ops, des);
     applique.push(...ops.flatMap((o) => (estOpABord(o) ? appliquerOpDuNavire(get, set, coque, o, { ...ctx, label: dataLabel(crit.label) }, undefined, undefined) : [])));
   }
-  applique.push(...membres.flatMap((poste) => (poste ? eclatsSurUnMembre(get, set, poste, garanti(table.shrapnelHit, table.id, 'effet d’Éclats de la table de coque'), auteurId, crit.critique.rangee.id) : [])));
+  applique.push(...membres.flatMap((membre) => (membre ? eclatsSurUnMembre(get, set, membre, garanti(table.shrapnelHit, table.id, 'effet d’Éclats de la table de coque'), auteurId, crit.critique.rangee.id) : [])));
   applique.push(...perdreDeLAltitude(get, set, coque, des.get('altitudePerdue') ?? 0));
   set(touchActors(get()));
   if (!enScene(get(), f.coqueId)) persistHullWounds(get, set, coque);

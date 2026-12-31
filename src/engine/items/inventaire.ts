@@ -2,7 +2,7 @@ import type { Combatant, ItemInstance } from '../types';
 import { passifsPosesSur } from '../suspension';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
-import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import type { Catalogue, EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import type { TrappingData } from '../../data/schemas/trappings.types';
 import { matieresEmployees, prixDeLaFiche } from '../qualities/craftEconomy';
 import { facteurDePrixDeLObjet } from '../size';
@@ -48,6 +48,16 @@ export function unitesDuTrapping(porteurs: readonly { items?: readonly Pick<Item
   return porteurs.reduce((n, c) => n + objetsAuMonde(c).filter((i) => (trappingId === undefined || i.trappingId === trappingId) && !i.destroyed).reduce((u, i) => u + unitesDeLObjet(i), 0), 0);
 }
 
+/** L'objet `it` est-il de la nature `visee` : ce que dit sa fiche, `sauvage`, un aliment cueilli ou chassé (`ItemInstance.sauvage`), `cru`,
+ *  celui-là que nul état n'assainit ni n'altère (`etatsDObjet`), ou `alimentOuVetement` ? DSLF 079 l.25 ; DSLF 119 l.9 ; LRCC 23 l.399 */
+export function deLaNatureVisee(it: Pick<ItemInstance, 'trappingId' | 'sauvage' | 'etat' | 'subType'>, visee: NonNullable<NonNullable<EntreeDuDataset<'spells'>['cibleObjet']>['nature']>, cat: Catalogue): boolean {
+  const fiche = entreeDe('trappings', it.trappingId, cat);
+  if (visee === 'alimentOuVetement') return !!fiche?.aliment || it.subType === 'vetements-et-accessoires';
+  if (visee !== 'sauvage' && visee !== 'cru') return !!fiche?.[visee];
+  const etat = visee === 'cru' && it.etat ? entreeDe('etatsDObjet', it.etat.id, cat) : undefined;
+  return !!fiche?.aliment && !!it.sauvage && !etat?.sansMaladie && !etat?.repas;
+}
+
 /** Unités prises à chaque porteur, par uid d'objet. */
 export type PrisesDObjets = Record<string, Record<string, number>>;
 
@@ -81,6 +91,17 @@ export const valeurDeLObjet = (i: ItemInstance, cat: Catalogue): number => {
   if (i.valeurDeMarche || !fiche) return prixListeDeLObjet(i, fiche, cat);
   return prixListeDeLObjet(i, fiche, cat) * lotsDeLObjet(i, fiche);
 };
+
+/** Les unités d'un seul achat de l'objet `i` : le lot de sa fiche (`unitesDuLot`), au plus ce que compte la pile ; toutes sous son
+ *  prix d'instance (`valeurDInstance`), qui vaut pour elle entière. LDB 62 l.113 */
+export const unitesDUnAchat = (i: ItemInstance, cat: Catalogue): number => {
+  const fiche = entreeDe('trappings', i.trappingId, cat);
+  return !fiche || valeurDInstance(i, cat) ? unitesDeLObjet(i) : Math.min(unitesDeLObjet(i), unitesDuLot(fiche));
+};
+
+/** La valeur en sous de cuivre d'un seul achat de l'objet `i` (`unitesDUnAchat`). LDB 62 l.113 */
+export const valeurDUnAchat = (i: ItemInstance, cat: Catalogue): number =>
+  Math.min(valeurDeLObjet(i, cat), prixListeDeLObjet(i, entreeDe('trappings', i.trappingId, cat), cat));
 
 /** Les uids des objets de `c`, et les ids des décors, que nul ne perçoit : ceux des ops `inapercu` d'un effet qu'il porte, ou d'un `tantQue` tenu. LDB 42 l.201 ; VDM 51 l.296 */
 export const objetsInapercus = (c: Combatant): Set<string> => new Set(passifsPosesSur(c).flatMap((o) => (o.op === 'inapercu' && o.objet !== undefined ? [o.objet] : [])));
@@ -125,8 +146,7 @@ export const enMetal = (i: ItemInstance, cat: Catalogue): boolean => (entreeDe('
 /** L'objet le plus précieux de `c` parmi `parmi`, ceux qui ont un prix par défaut (le premier à valeur égale), ou `undefined` : une pile compte pour
  *  un seul de ses achats, dix jours de vivres pour un jour. LDB 22 l.107 ; Lustria 83 l.116 ; MyEdO/game#7967 */
 export function objetLePlusPrecieux(c: Combatant, cat: Catalogue = catalogueDuProcessus(), parmi: readonly ItemInstance[] = objetsAPrix(c, cat)): ItemInstance | undefined {
-  const valeur = (i: ItemInstance) => Math.min(valeurDeLObjet(i, cat), prixListeDeLObjet(i, entreeDe('trappings', i.trappingId, cat), cat));
-  return parmi.reduce<ItemInstance | undefined>((m, i) => (!m || valeur(i) > valeur(m) ? i : m), undefined);
+  return parmi.reduce<ItemInstance | undefined>((m, i) => (!m || valeurDUnAchat(i, cat) > valeurDUnAchat(m, cat) ? i : m), undefined);
 }
 
 /** L'objet est-il une ration de voyage : capacité `isRations` de l'objet, non gatée sur le port, lue par id au catalogue, que rien n'a

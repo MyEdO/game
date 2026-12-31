@@ -74,12 +74,14 @@ export const sansCommandement = (h: Combatant, cat: Catalogue): boolean =>
 /** Ce qu'il faut de la partie pour savoir qui y a un rang et qui y tient sa bourse (`estHommeDeMain`, `tientSaBourse`). */
 export type EtatDesRangs = EtatDesCompagniesEtPlaces & Partial<Pick<Jeu, 'reglageDuTour'>> & Partial<CatalogueDeLaPartie>;
 
-/** Le membre `h` tient-il sa propre bourse, sous la règle `solde-des-hommes-de-main` : vivant, à gages (`Combatant.gages`), non détaché d'une
- *  autre compagnie, et capable de commander (`sansCommandement`), quel que soit son rang. PUR. CRB 101 l.17, l.22 ; MyEdO/game#7875 */
-export function tientSaBourse(s: EtatDesRangs, h: Combatant): boolean {
-  const cat = catalogueDu(s);
-  return !h.dead && h.gages !== undefined && h.gages.detacheDe === undefined && regle('solde-des-hommes-de-main', cat) && !sansCommandement(h, cat);
-}
+/** Le membre `h` est-il à la solde de sa bande, sous la règle `solde-des-hommes-de-main` : vivant, à gages (`Combatant.gages`), non détaché d'une
+ *  autre compagnie. PUR. CRB 101 l.17, l.22 ; MyEdO/game#7875 */
+export const estALaSolde = (s: EtatDesRangs, h: Combatant): boolean =>
+  !h.dead && h.gages !== undefined && h.gages.detacheDe === undefined && regle('solde-des-hommes-de-main', catalogueDu(s));
+
+/** Le membre `h` tient-il sa propre bourse : à la solde de sa bande (`estALaSolde`) et capable de commander (`sansCommandement`), quel que soit son
+ *  rang. PUR. MyEdO/game#7875 */
+export const tientSaBourse = (s: EtatDesRangs, h: Combatant): boolean => estALaSolde(s, h) && !sansCommandement(h, catalogueDu(s));
 
 /** Le membre `h` tient-il sa bourse (`tientSaBourse`) sans rang dans sa bande (`rangsDeLaBande`) : ce qu'il porte est alors à lui.
  *  PUR. CRB 101 l.17 ; MyEdO/game#7875 */

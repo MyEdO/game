@@ -272,16 +272,17 @@ export const flammesNuesDe = (c: Combatant, cat: Catalogue, max = Infinity): { o
 export const porteUneFlamme = (c: Combatant, cat: Catalogue): boolean => Object.values(flammesNuesDe(c, cat)).some((l) => l.length > 0);
 
 /** Source de lumière PORTÉE par un combattant/groupe : le plus grand rayon parmi ses émetteurs, émis depuis
- *  `pos`. PUR. Deux canaux UNIFIÉS (op `light`) : (1) un OBJET portant un `passive` `op:'light'`, GATÉ sur
+ *  `pos`. PUR. Trois canaux UNIFIÉS (op `light`) : (1) un OBJET portant un `passive` `op:'light'`, GATÉ sur
  *  le port (`isHeld`) — porté (`it.equipped`) ou tenu dans le loadout actif (`c.weapons`) ; un objet RANGÉ dans le sac
  *  n'éclaire pas (RAW : on s'éclaire avec une lanterne en main, pas au fond du sac). (2) un SORT actif
- *  (`ActiveEffect.light`, ex. Lumière) pendant sa durée. */
+ *  (`ActiveEffect.light`, ex. Lumière) pendant sa durée. (3) une MUTATION du porteur, à demeure. EDOC 084 l.50 */
 export function combatantLights(c: {
   id?: string;
   pos?: Pt;
   items?: ({ uid?: string; trappingId?: string; equipped?: boolean; etat?: ItemInstance['etat'] } & Partial<QualityCarrier> & Parameters<typeof passifsDeLaFiche>[0])[];
   weapons?: { uid?: string }[];
   activeEffects?: readonly (EffetSuspendable & { light?: ActiveEffect['light'] })[];
+  mutations?: Combatant['mutations'];
 }, mpt: number, cat: Catalogue = catalogueDuProcessus()): LightSource[] {
   if (!c.pos) return [];
   // Le TON suit l'émetteur RETENU, jamais le dernier vu : c'est le plus grand rayon qui fait la source,
@@ -296,6 +297,9 @@ export function combatantLights(c: {
       if (op.op === 'light' && op.perceLesTenebres) perceM = Math.max(perceM, op.radiusM);
       if (op.op === 'light' && op.radiusM > rM) { rM = op.radiusM; tone = op.tone?.id; dirigee = op.dirigee; }
     }
+  }
+  for (const op of (c.mutations ?? []).flatMap((m) => m.passive ?? [])) {
+    if (op.op === 'light' && op.radiusM > rM) { rM = op.radiusM; tone = op.tone?.id; dirigee = op.dirigee; }
   }
   for (const e of effetsAgissants(c)) {
     const lr = e.light?.radiusM;
@@ -532,7 +536,7 @@ export function computeVisible(
   const opacite = occ ?? buildOpaque(scene, cat);
   const { w, h } = scene.dimensions;
   const plafonds = new Map(viewers.map((v) => [v, porteeDuVoile(v.voile ?? SANS_VOILE, echelleDe(scene))]));
-  const cotes = new Map(viewers.map((v) => [v, footprintN(v.pos, cat)]));
+  const cotes = new Map(viewers.map((v) => [v, footprintN({ ...v.pos, pos: v.pos }, cat)]));
   const maxZ = scene.layers.reduce((m, l) => Math.max(m, l.z), 0);
   const vis = new Set<string>();
   const couches = Array.from({ length: Math.max(maxZ, ...viewers.map((v) => v.z ?? 0)) + 1 }, (_, zr) => ({ sols: layerTiles(scene, zr), vues: new Uint8Array(w * h) }));

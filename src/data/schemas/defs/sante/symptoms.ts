@@ -12,6 +12,7 @@ import { estOpDuCycleCertain } from '../../../../engine/opsDuCycleCertain';
 import { incisionSchema } from '../../grammaire/maladie';
 import { difficultySchema } from '../../grammaire/valeurs/difficulte';
 import { dureeEnJoursSchema } from '../../grammaire/valeurs/durees';
+import { organeSchema } from '../../grammaire/valeurs/enums';
 import { hitLocationSchema } from '../../grammaire/valeurs/armure';
 
 export const file = 'symptoms.json';
@@ -96,6 +97,8 @@ const doc = document(
         grave: passifQuiSuspend().optional(),
       }), { moderee: { label: 'Modérée' }, grave: { label: 'Grave' } })
       .optional(),
+    /** Lustria 79 l.151-156 */
+    passiveParOrgane: z.partialRecord(organeSchema, passifQuiSuspend()).optional(),
     /** MSRC 53-56 */
     effects: z.array(triggeredEffectSchema).optional(),
     onTick: onTickSchema.optional(),
@@ -119,6 +122,7 @@ const doc = document(
   {
     passive: { label: 'Effets passifs' },
     passiveBySeverity: { label: 'Effets passifs (par palier)', hint: 'Effets passifs qui S’AJOUTENT à « Effets passifs » dès que l’instance atteint ce palier ; une pénalité s’y écrit en valeur ABSOLUE (la pire l’emporte)' },
+    passiveParOrgane: { label: 'Effets passifs (par organe)', hint: 'Effets passifs qui s’ajoutent à « Effets passifs » selon l’organe que nomme la maladie' },
     effects: { label: 'Effets déclenchés' },
     onTick: {
       label: 'Évolution périodique',

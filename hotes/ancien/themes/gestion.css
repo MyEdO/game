@@ -1,0 +1,37 @@
+body { margin: 0; min-height: 100vh; background: var(--tex-bois), linear-gradient(180deg, var(--bois), var(--chene-nuit)) fixed; background-blend-mode: multiply, normal; color: var(--ivoire); }
+main[data-theme="gestion"] { max-width: 1100px; margin: 0 auto; padding: 24px 12px; }
+main[data-theme="gestion"] .gestes { display: flex; flex-wrap: wrap; gap: 8px; }
+main[data-theme="gestion"] .refus { flex-basis: 100%; }
+main[data-theme="gestion"] .vue { position: relative; display: grid; gap: 12px; padding-top: 28px; }
+
+main[data-theme="gestion"] .vue:has(> .coin-de-partie) { grid-template-columns: minmax(0, 1fr); row-gap: 34px; }
+/* le rond du menu de la partie au coin haut droit de la page, hors de ses cadres, dans la marge que sa page lui réserve */
+main[data-theme="gestion"] :is(.vue, .navigation-colonie):has(> .coin-de-partie) { padding-top: 44px; }
+:is(.vue, .navigation-colonie) > .coin-de-partie { top: -16px; right: 0; }
+:is(.vue, .navigation-colonie) > .onglets { left: 0; top: -14px; }
+.cartes-du-groupe { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px; }
+.cartes-du-groupe .plaque.carte { min-width: 0; max-width: none; width: 100%; }
+.cartes-du-groupe [data-entite] { display: grid; gap: 4px; justify-items: start; min-width: 0; }
+.vue > .cadre [data-zone="journal.lignes"] > .defile { max-height: 228px; }
+/* sur un grand écran, la colonne suit la largeur */
+@media (min-width: 1500px) {
+  main[data-theme="gestion"] { max-width: 90vw; }
+  main[data-theme="gestion"] > :is(.vue:not(:has(.ecran-plein, .en-scene, .grande-scene)), .navigation-colonie, .tableau-colonie) { zoom: var(--grandeur); }
+}
+/* la page grandit avec l'écran, comme la scène fixe (`echelleDeLaScene`) */
+@media (min-width: 1500px) { main[data-theme="gestion"] { --grandeur: 1.2; } }
+@media (min-width: 1800px) { main[data-theme="gestion"] { --grandeur: 1.4; } }
+@media (min-width: 2400px) { main[data-theme="gestion"] { --grandeur: 1.9; } }
+@media (max-width: 899px) {
+  .navigation-colonie .de-titre .n { font-size: clamp(20px, 6.5vw, 29px); line-height: 36px; }
+  .navigation-colonie .de-titre .cartouche .sous-titre { white-space: normal; }
+  :is(.vue, .navigation-colonie) > .onglets { gap: 2px; }
+
+  main[data-theme="gestion"] .vue { grid-template-columns: minmax(0, 1fr); }
+  main[data-theme="gestion"] .vue > .cadre > .fond { min-width: 0; overflow-wrap: anywhere; }
+  main[data-theme="gestion"] .vue > .cadre .rang { flex-wrap: wrap; row-gap: 4px; margin-block: 8px; }
+  main[data-theme="gestion"] .vue > .cadre .rang > .qui { flex: 1 1 170px; }
+  main[data-theme="gestion"] .vue > .cadre :is(.plaque, input, select) { max-width: 100%; }
+  main[data-theme="gestion"] .vue > .cadre .plaque { height: auto; }
+  main[data-theme="gestion"] .vue > .cadre .plaque > div { min-height: inherit; white-space: normal; }
+}

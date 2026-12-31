@@ -5,7 +5,8 @@
  */
 import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import type { Element, Entite, Jet, Puce, Ton } from '../../src/hote/elements';
-import { dessinerLesElements, quiJette, type DessinsDeLHote } from './elements';
+import { quiJette, type DessinsDeLHote } from './elements';
+import { aLaSuite } from './elementsDeScene';
 import { courantDe, de, testeursDe } from './epreuve';
 import { apercuDe, esc, majuscule } from './kit';
 import { enLigne } from './pages';
@@ -79,7 +80,7 @@ export function jetDeScene(z: Zones, question: string, d: DessinsDeLHote): strin
     + (tombe ? '' : issuesDuTest(enjeux)) + enPuces(suites) + tables.map((e) => laTable(e, [titre, nom, ...libelles])).join('')
     + (presents.length ? `<ul class="gs-autres-jets">${presents.map((e) => auPres(e.id.split('/')[1], e.nom, de(e.elements, 'ligne').filter((l) => !l.id.startsWith('issue/')).map((l) => l.texte).join(' · '), enPuces(de(e.elements, 'puce').filter((p) => p.id === 'blessures')), d)).join('')}</ul>` : '')
     + autres(duel ? MOTS.enFace : MOTS.avec, enFace, defend ? coup.find((l) => l.id === 'arme')?.texte ?? '' : '', !duel, d)
-    + (reste.length ? `<div class="gs-pieces">${dessinerLesElements(reste, d)}</div>` : '');
+    + aLaSuite(reste, d);
 }
 
 export const paragraphes = (dits: readonly (string | null)[]): string => [...new Set(dits)].flatMap((x) => (x ? x.split(/\n+/) : [])).map((x) => `<p>${enLigne(x)}</p>`).join('');

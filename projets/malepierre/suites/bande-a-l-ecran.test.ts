@@ -17,7 +17,7 @@ const JOUEUR = { ...RESUMEE.jeu, id: `${RESUMEE.jeu.id}-joueur` };
 const ouvrirLaPage = (stockage?: Stockage) => pageDeLaFaction(RESUMEE, stockage);
 type Page = ReturnType<typeof ouvrirLaPage>;
 
-/** Une bande de la faction `faction`, aux recrues du métier `metier`, trois membres, son chef compris, entrée dans la cité. */
+/** Une bande de la faction `faction`, trois membres, son chef compris, aux recrues du métier `metier`, entrée dans la cité. */
 function enVille(faction = 'clan-eshin', metier = 'coureur-d-egouts'): Page {
   const p = ouvrirLaPage();
   p.choisir(faction);

@@ -13,7 +13,8 @@ import { gagesDeLaPersonne } from './creation/engagement';
 import { fermeALaFaction, walkFlow } from '../engine/flowCore';
 import { coutDesMateriaux } from './opsDIntermede';
 import type { RaisonDuRefus } from '../engine/journal';
-import { refLabel, specLabel } from '../data/schemas/catalogue/libelles';
+import { cibleCodex } from '../data/schemas/catalogue/references';
+import { libelleDeLaCible, refLabel, specLabel } from '../data/schemas/catalogue/libelles';
 import { nomEtNombre, t, type MsgKey } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
@@ -496,7 +497,7 @@ const ETABLISSEMENT: CibleDeLaComposition<EtablissementVise> = {
 /** Les possessions au choix de l'Activité (`possessionAuChoix`). Lustria 88 l.33 ; ADE3 69 l.7-11 */
 const POSSESSION: CibleDeLaComposition<{ id: string; type: 'creature' | 'vehicle' }> = {
   lue: (d) => possessionAuChoix(d) !== undefined, liste: (_h, def) => [...possessionAuChoix(def)?.parmi ?? []], valeur: ({ id }) => id,
-  libelle: ({ id, type }, cat) => garanti(entreeDe(type === 'creature' ? 'creatures' : 'vehicles', id, cat), id, 'possession au choix').label,
+  libelle: (ref, cat) => libelleDeLaCible(cibleCodex(ref), cat),
 };
 /** Les bornes du montant de l'Activité que compose le héros `pid` (`bornesDuMontant`). Lustria 88 l.33, l.76 */
 const bornesDeLaComposee = (s: Jeu, pid: IdDeHeros, cat: Catalogue) => {

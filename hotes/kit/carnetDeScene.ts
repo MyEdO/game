@@ -1,13 +1,13 @@
 /**
  * LE CARNET EN SCÈNE (#7801) : à gauche ce que le groupe suit, rangé sous ses rubriques, puis les documents qu'on lui a remis ; à droite
  * ce qui est ouvert, ce qu'il en sait et ses gestes ; derrière, le lieu assombri. Il lit les zones `carnet.*` de l'hôte (`zonesDuCarnet`),
- * aux mots et aux lectures du carnet (`carnet.ts`). Chaînes HTML que dessinent `piecesDeScene.css` et `grandeScene.css`.
+ * aux mots et aux lectures du carnet (`lectureDuCarnet.ts`). Chaînes HTML que dessinent `piecesDeScene.css` et `grandeScene.css`.
  */
 import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
-import type { Bouton, Entite, Puce } from '../../src/hote/elements';
+import type { Bouton, Entite, Ligne, Puce } from '../../src/hote/elements';
 import {
   MOTS, accomplie, boutonDe, choixDe, entreeOuverte, etapesDe, franchie, indicesDe, issuesDe, lecturesDe, pucesDe, texteDe,
-} from './carnet';
+} from './lectureDuCarnet';
 import { COMMANDES } from './commandes';
 import { designe, gesteDuBouton, presse, type DessinsDeLHote } from './elements';
 import { esc } from './kit';
@@ -21,9 +21,6 @@ export interface VueDuCarnetDeScene {
   pressee: string;
   refus: string | null;
 }
-
-/** Le gabarit du carnet en scène. */
-export const CARNET_DE_SCENE = { cadres: [], socle: [], classe: 'gs-devant' } as const;
 
 /** Ce qu'une entrée montre à droite : ce qu'elle est, ce qu'on en sait, ses gestes. */
 interface Ouverte { sousTitre: string | null; corps: string; pied: string }
@@ -109,6 +106,12 @@ function affaire(a: Entite, d: DessinsDeLHote): Ouverte {
   };
 }
 
+/** Une jauge de campagne : son palier, et ce qu'il change. */
+const jauge = (j: Entite): Ouverte => {
+  const effets = j.elements.filter((e): e is Ligne => e.type === 'ligne' && e.id.startsWith('effet/'));
+  return { sousTitre: pucesDe(j).map((p) => p.libelle).join(' · ') || null, corps: sousPartie(MOTS.change, effets.map((e) => ligneDeScene({ nom: e.texte }))), pied: '' };
+};
+
 /** Le carnet, vide sans rien à y lire. */
 export function carnetDeScene({ zones, pressee, refus }: VueDuCarnetDeScene, d: DessinsDeLHote): string {
   const tete = zones['carnet.titre']?.[0], entrees = zones['carnet.affaires'] ?? [];
@@ -123,7 +126,7 @@ export function carnetDeScene({ zones, pressee, refus }: VueDuCarnetDeScene, d: 
   const choix = ouverte.id.startsWith('choix/') ? ouverte : choixDe(ouverte);
   const auChoix = choix && (choix === ouverte || choix.id === pressee) ? choix : undefined;
   const { sousTitre, corps, pied } = auChoix ? choixDAmbition(auChoix, d) : /^(objectif|offre|rumeur)\//.test(ouverte.id) ? objectif(ouverte, d)
-    : ouverte.id.startsWith('ambition/') ? ambition(ouverte) : affaire(ouverte, d);
+    : ouverte.id.startsWith('ambition/') ? ambition(ouverte) : ouverte.id.startsWith('jauge/') ? jauge(ouverte) : affaire(ouverte, d);
   return pageDeScene({
     classe: 'gs-devant gs-carnet', titre: tete.nom, sous: `<p>${esc(texteDe(tete, 'sous') ?? MOTS.sous)}</p>`, refus,
     outils: [{ ...COMMANDES.menu, nom: 'Fermer', attrs: 'data-a="fermer-panneau"' }],
@@ -131,7 +134,7 @@ export function carnetDeScene({ zones, pressee, refus }: VueDuCarnetDeScene, d: 
       cle: 'rail', corps: [
         sousPartie(MOTS.affaires, lignes(entrees, 'affaire/')), sousPartie(MOTS.objectifs, lignes(enCours, 'objectif/')),
         sousPartie(MOTS.annonces, lignes(entrees, 'offre/')), sousPartie(MOTS.ambitions, lignes(entrees, 'ambition/', 'choix/')),
-        sousPartie(MOTS.rumeurs, lignes(entrees, 'rumeur/')), sousPartie(MOTS.finis, lignes([...reussis, ...manques], 'objectif/')),
+        sousPartie(MOTS.jauges, lignes(entrees, 'jauge/')), sousPartie(MOTS.rumeurs, lignes(entrees, 'rumeur/')), sousPartie(MOTS.finis, lignes([...reussis, ...manques], 'objectif/')),
         sousPartie(MOTS.documents, documents),
       ].join(''),
     }, d) + panneauDeScene({ titre: (auChoix ?? ouverte).nom, sousTitre, corps, pied, cle: (auChoix ?? ouverte).id }, d),

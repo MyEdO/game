@@ -7,5 +7,5 @@ import { construireUnePage } from '../../../scripts/web/construire-une-page.mjs'
 const ici = dirname(fileURLToPath(import.meta.url));
 
 if (import.meta.main) {
-  await construireUnePage({ racine: ici, sortie: join(ici, '../../../dist/compendium'), entree: 'page.ts', titre: 'Le Compendium', theme: 'gestion' });
+  await construireUnePage({ racine: ici, sortie: join(ici, '../../../dist/compendium'), entree: 'page.ts', titre: 'Le Compendium', theme: 'compendium' });
 }

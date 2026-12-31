@@ -9,9 +9,9 @@
 .gs-combat button:focus-visible { outline: 2px solid var(--gs-or); outline-offset: 1px; }
 
 /* le menu, son rouage peint, au rang de la chronique */
-[data-theme-du-kit] .en-scene .combat-ecran .coin-de-partie > .bouton-rond:not(:hover) { background: none; }
-[data-theme-du-kit] .en-scene .combat-ecran .coin-de-partie > .bouton-rond { box-shadow: none; }
-.en-scene .combat-ecran .coin-de-partie svg[data-primitive="picto"] { width: 34px; height: 34px; }
+[data-theme-du-kit] .en-scene :is(.combat-ecran, .gs-du-trajet) .coin-de-partie > .bouton-rond:not(:hover) { background: none; }
+[data-theme-du-kit] .en-scene :is(.combat-ecran, .gs-du-trajet) .coin-de-partie > .bouton-rond { box-shadow: none; }
+.en-scene :is(.combat-ecran, .gs-du-trajet) .coin-de-partie svg[data-primitive="picto"] { width: 34px; height: 34px; }
 
 /* en tête : le round, puis qui joue, dans l'ordre */
 .gs-tete-du-combat { position: absolute; left: 16px; top: 12px; right: 172px; display: flex; align-items: flex-start; gap: 14px; }
@@ -58,12 +58,11 @@
 .gs-combat .gs-journal > p:nth-last-of-type(2) { color: var(--gs-os-2); }
 .gs-combat > :is(.gs-liste, .gs-chronique) { position: absolute; z-index: 6; display: flex; flex-direction: column; text-shadow: none; pointer-events: auto; }
 .gs-combat > :is(.gs-liste, .gs-chronique) > .gs-panneau { flex: 0 1 auto; padding-top: 18px; background: rgba(var(--gs-fond), .95); }
-.gs-combat > :is(.gs-liste, .gs-chronique) > .gs-panneau > h2 { margin: 0 56px 0 18px; font-size: 24px; }
+.gs-combat > :is(.gs-liste, .gs-chronique) > .gs-panneau > h2 { margin: 0 18px; font-size: 24px; }
 .gs-combat > :is(.gs-liste, .gs-chronique) .gs-corps :is(h3, p) { margin: 8px 18px 2px; font-size: 16px; line-height: 21px; }
 .gs-combat > .gs-liste .gs-corps > p { white-space: pre-line; }
 .gs-combat > .gs-chronique { right: 16px; top: 66px; bottom: 120px; width: 400px; }
 .gs-combat > .gs-liste { left: 50%; bottom: 158px; width: 400px; max-height: calc(100% - 220px); transform: translateX(-50%); }
-.gs-combat > .gs-liste > .croix { position: absolute; right: 12px; top: 12px; z-index: 1; }
 .gs-combat .gs-liste .gs-ligne { align-items: center; text-align: left; min-height: 44px; padding: 6px 18px; font-size: 17px; }
 .gs-combat .gs-liste .gs-ligne > svg { margin-right: 12px; }
 .gs-combat .gs-liste .gs-ligne em { font-style: normal; color: var(--gs-or); }
@@ -115,16 +114,17 @@
 .gs-combat > :is(.gs-dit, .gs-refus) { position: absolute; z-index: 5; left: 50%; bottom: 158px; width: max-content; max-width: min(520px, 100% - 32px); box-sizing: border-box; padding: 7px 16px; transform: translateX(-50%); text-align: center; text-shadow: none; }
 .gs-combat:has(> .gs-liste) > :is(.gs-dit, .gs-refus) { display: none; }
 /* ce qu'on vise se lit au bord, jamais sur ce qu'on vise, et ne prend aucun clic */
-.gs-combat > #apercu-cible { position: absolute; z-index: 4; left: 16px; top: 104px; text-shadow: none; }
+.gs-combat > #apercu-cible { position: absolute; z-index: 4; left: 16px; top: 104px; text-shadow: none; width: 270px; }
 .gs-combat > #apercu-cible, .gs-combat > #apercu-cible * { pointer-events: none; }
-.gs-combat > #apercu-cible .apercu { position: static; }
-.gs-combat > #apercu-cible .apercu::before { display: none; }
+.gs-combat > #apercu-cible > .gs-panneau { padding: 14px 0 6px; background: rgba(var(--gs-fond), .95); }
+.gs-combat > #apercu-cible :is(h2, .gs-sous-titre, .gs-vie-visee, p) { margin: 0 16px 6px; }
+.gs-combat > #apercu-cible h2 { font-size: 22px; }
+.gs-combat > #apercu-cible :is(.gs-sous-titre, p) { font-size: 15px; line-height: 19px; }
+.gs-combat > #apercu-cible .gs-faits { margin: 0 16px 8px; font-size: 15px; line-height: 19px; }
+.gs-vie-visee { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; }
 /* ce qui vient de se passer, sous l'objectif */
-.en-scene .combat-ecran .annonce-du-coup { top: 142px; max-width: calc(100% - 32px); }
-
-/* on rapproche le champ à la molette, ou des deux doigts */
-.en-scene .zoom-du-combat { display: none; }
-
+.en-scene > .combat-ecran > .annonce-du-coup { top: 142px; width: max-content; max-width: min(520px, 100% - 32px); transform: translateX(-50%); }
+.annonce-du-coup > .gs-dit { margin: 0; font: 17px/22px "Alegreya Sans", sans-serif; text-align: center; }
 
 /* sur un téléphone droit : la console en trois rangs, à la largeur du pouce */
 @media (max-width: 899px) and (orientation: portrait) {
@@ -168,7 +168,6 @@
   .gs-combat > .gs-liste:has(.gs-autres) { left: 12px; width: calc(100% - 88px); transform: none; }
   .gs-combat > .gs-liste { bottom: 92px; max-height: calc(100% - 110px); }
   .gs-combat > :is(.gs-dit, .gs-refus) { bottom: 92px; }
-  .gs-combat > #apercu-cible .apercu { padding: 8px 12px; font-size: 14px; }
 }
 
 /* le nom d'un but au sol : à la taille d'une plaque, le champ agrandi */
@@ -182,42 +181,6 @@
 .en-scene .combat-ecran .flottant.critique { font-size: calc(30px * var(--net)); }
 .en-scene .combat-ecran .flottant.etat { font: 600 calc(17px * var(--net)) "Alegreya Sans", sans-serif; }
 
-@media (min-width: 900px), (orientation: landscape) {
-  /* le jet : la feuille du bas, à la hauteur de ce qu'elle dit ; un camp de chaque côté, ce qui se joue au milieu, les gestes dessous */
-  .en-scene .scene-fixe:has(> #jet) { overflow: visible; }
-  .en-scene .scene-fixe > #jet { position: absolute !important; left: 50% !important; top: auto !important; bottom: 12px; width: min(960px, 100% - 28px) !important; height: auto !important; max-height: calc(100% - 64px); margin: 0; transform: translateX(-50%); }
-  .en-scene .scene-fixe > #jet > i { display: none; }
-  .en-scene .scene-fixe > #jet > .fond { display: grid; grid-template-columns: 272px minmax(0, 1fr) 272px; gap: 2px 18px; align-content: start; height: auto; padding: 18px 18px 12px; }
-  .en-scene .scene-fixe > #jet > .fond:not(:has(> [data-place="fenetre/droite"])) { grid-template-columns: 272px minmax(0, 1fr); }
-  .en-scene .scene-fixe > #jet > .fond > .place { position: static !important; width: auto !important; height: auto !important; grid-column: 1 / -1; }
-  .en-scene .scene-fixe > #jet > .fond > .place:has(> .grille) { display: none; }
-  .en-scene .scene-fixe > #jet > .fond > [data-place="fenetre/gauche"] { grid-area: 1 / 1 / span 9; }
-  .en-scene .scene-fixe > #jet > .fond > [data-place="fenetre/droite"] { grid-area: 1 / 3 / span 9; }
-  .en-scene .scene-fixe > #jet > .fond:has(> [data-place="fenetre/gauche"]) > :is([data-place^="fenetre/reglage-"], [data-place^="fenetre/issue-"]) { grid-column: 2; text-align: center; }
-  .en-scene .scene-fixe > #jet > .fond > :is([data-place$="-phrase"]) > .glose { font-size: 16px; line-height: 21px; }
-  .en-scene .scene-fixe > #jet .plaque.carte { width: 100%; min-height: 46px; }
-  .en-scene .scene-fixe > #jet .plaque.carte .n { font: 500 21px/26px "Grenze Gotisch", serif !important; }
-  .en-scene .scene-fixe > #jet .plaque.carte .c { font-size: 16px; line-height: 20px; }
-  .en-scene .scene-fixe > #jet [data-texte="sorte"] { display: none; }
-  .en-scene .scene-fixe > #jet .place:is([data-place$="-sous"], [data-place$="-mot"]):not(:has(*:not(:empty))) { display: none; }
-  .en-scene .scene-fixe > #jet > .fond > #suites { position: static !important; order: 1; grid-column: 1 / -1; width: auto !important; height: auto !important; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; background: none; }
-  .en-scene .scene-fixe > #jet #suites > .defile { display: contents; }
-  .en-scene .scene-fixe > #jet #suites .place { position: static !important; width: auto !important; height: auto !important; }
-  .en-scene .scene-fixe > #jet #suites > [data-place^="fenetre/plaque-"] { flex: 0 1 auto; }
-  .en-scene .scene-fixe > #jet #suites .plaque { width: auto; min-width: 124px; height: 44px; }
-  .en-scene .scene-fixe > #jet #suites .plaque > div { min-height: 44px; padding: 0 16px; font: 500 21px/44px "Grenze Gotisch", serif; white-space: nowrap; }
-}
-@media (min-width: 900px) {
-  .en-scene .scene-fixe > #jet > .fond > :is([data-place="fenetre/gauche"], [data-place="fenetre/droite"]) { height: 124px !important; }
-}
-@media (max-width: 899px) and (orientation: landscape) {
-  .en-scene .scene-fixe:has(> #jet) { position: absolute; inset: 0; display: block; width: 100% !important; height: 100% !important; padding: 0; }
-  .en-scene .scene-fixe > #jet .camp { align-content: start; }
-  .en-scene .scene-fixe > #jet > .fond { grid-template-columns: 220px minmax(0, 1fr) 220px; gap: 0 12px; padding: 14px 14px 10px; }
-  .en-scene .scene-fixe > #jet > .fond:not(:has(> [data-place="fenetre/droite"])) { grid-template-columns: 220px minmax(0, 1fr); }
-  .en-scene .scene-fixe > #jet > .ruban { top: -38px !important; font-size: 28px !important; line-height: 34px !important; }
-}
-
 /* ce qui survient dans la bataille : annoncé en grand le Round où cela survient, puis gardé en petit sous l'objectif */
 .en-scene .combat-ecran #evenement { position: absolute; left: 16px; top: 136px; display: flex; align-items: center; gap: 8px; margin: 0; pointer-events: auto; cursor: help; font: 500 16px/21px Alegreya, serif; color: var(--encre-2); }
 .en-scene .combat-ecran #evenement svg { flex: none; width: 20px; height: 20px; color: var(--accent-ecrit); }
@@ -227,11 +190,3 @@
 .en-scene .combat-ecran #evenement.survient b { font: 400 26px/1.2 "Grenze Gotisch", serif; color: var(--encre-vive); }
 .en-scene .combat-ecran #evenement.survient span { font-size: 17px; line-height: 1.3; color: var(--encre); text-wrap: balance; }
 @keyframes survient { from { opacity: 0; } }
-
-/* un but au sol hors de la vue : une flèche au bord du champ, à la teinte du camp qui le tient */
-.fleches-des-buts { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.fleche-du-but { --teinte: var(--but-aucun); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 2px solid var(--teinte); border-radius: 50%; background: rgba(var(--gs-noir), .72); color: var(--teinte); pointer-events: auto; cursor: pointer; }
-.fleche-du-but[data-camp="groupe"] { --teinte: var(--but-groupe); }
-.fleche-du-but[data-camp="ennemis"] { --teinte: var(--but-ennemis); }
-.fleche-du-but:hover { background: var(--teinte); color: rgb(var(--gs-noir)); }
-.fleche-du-but > i { width: 0; height: 0; border: 9px solid transparent; border-left: 15px solid currentColor; border-right: 0; transform: rotate(var(--vers)); }

@@ -73,6 +73,10 @@ describe('le départ des factions humaines (MyEdO/game#5215)', () => {
     expect(bandesDesJoueurs(partie.etat()).map((b) => [b.participant, b.siege])).toEqual([[0, 0], [1, 1]]);
   });
 
+  it('chaque bande humaine porte le nom de son départ, celle du groupe comprise (MyEdO/game#5210)', () => {
+    expect(Object.fromEntries(partieSous([CHAPITRE, LIGUE]).etat().compagnies.map((c) => [c.faction, c.label]))).toEqual({ [CHAPITRE]: 'Chapitre', [LIGUE]: 'Ligue', [GUILDE]: 'Guilde' });
+  });
+
   it('sans humaine nommée, le groupe se tient au départ de la carte, sans faction, et l’IA a les siennes', () => {
     const compagnies = ouvrirSous(undefined);
     expect(compagnies).toHaveLength(4);

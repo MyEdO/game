@@ -8,7 +8,7 @@ import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { cadreDe, type WorldMap } from '../../../src/noyau/worldMap';
 import { COLONIE } from '../cote';
 import { demarrer } from '../page';
-import { reprendre } from '../partie';
+import { reprendre } from '../garde.testkit';
 
 const presser = (selecteur: string) => document.querySelector<HTMLElement | SVGElement>(selecteur)!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 const toucher = (selecteur: string, key: string) => document.querySelector<HTMLElement | SVGElement>(selecteur)!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));

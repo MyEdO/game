@@ -13,7 +13,8 @@ import type {
 import { vuesDuPlan, vuesDuTrace, type Batiment, type Emprise, type RepereTrace } from './documentEmprises';
 import type { ClimatDePartie, ClimatInitial } from './climatDeVisite';
 import { densiteDeLEcran } from '../kit/effets';
-import { esc, plaque } from '../kit/kit';
+import { esc } from '../kit/kit';
+import { outilDeScene } from '../kit/piecesDeScene';
 
 /** Les scénarios dont la planche a des vues (`vues/<id>.json`). */
 const SCENARIOS = ['rue-ornee', 'fenetre-ecuries'];
@@ -34,21 +35,23 @@ interface Manifeste {
   clips?: ModeleServi['clips'];
 }
 
-/** Les textures, kits d'arête et décors du listage des modèles, communs à la carte et à la planche. */
+/** Les textures, kits d'arête et décors du listage des modèles, communs à la carte et à la planche. Le site les range une fois pour
+ *  toutes ses pages, au dossier que dit leur `<meta name="communs">` (`scripts/web/communs.mjs`) ; une page seule les porte. */
 async function servis(signal?: AbortSignal): Promise<Servis> {
+  const communs = document.querySelector<HTMLMetaElement>('meta[name="communs"]')?.content ?? '';
   const [provenance, listage] = await Promise.all([
-    lire<Record<string, unknown>>('textures/provenance.json', signal),
+    lire<Record<string, unknown>>(`${communs}textures/provenance.json`, signal),
     lire<{ manifestes: Record<string, Manifeste> }>('modeles/listage.json', signal),
   ]);
   const kits = new Map<string, ModeleServi>(), decors = new Map<string, ModeleServi>();
   const vehicules = new Map<string, ModeleServi>();
   for (const [modele, m] of Object.entries(listage.manifestes)) {
-    const servi = { modele, fichier: `modeles/${modele}.glb?v=${m.glb.sha256}`, surfaces: m.surfaces, clips: m.clips };
+    const servi = { modele, fichier: `${communs}modeles/${modele}.glb?v=${m.glb.sha256}`, surfaces: m.surfaces, clips: m.clips };
     if (m.categorie === 'arete' && m.cle.kit) kits.set(m.cle.kit, servi);
     if (m.categorie === 'decor' && m.cle.prop && m.liaison?.mode === 'rigide') decors.set(m.cle.prop, { ...servi, selon: m.selon });
     if (m.categorie === 'vehicule' && m.cle.definition && m.liaison?.mode === 'rigide') vehicules.set(m.cle.definition, { ...servi, selon: m.selon });
   }
-  return { textures: 'textures', fichiers: new Set(Object.keys(provenance)), kits, decors, vehicules };
+  return { textures: `${communs}textures`, fichiers: new Set(Object.keys(provenance)), kits, decors, vehicules };
 }
 
 /** Les pixels de l'écran par pixel d'une immersion de `l` sur `h`. */
@@ -175,9 +178,9 @@ export async function ouvrirLaVisite(racine: HTMLElement, visite: Visite, signal
 }
 
 export function proposerLesVues(liens: HTMLElement, { vues, immersion, ciel, repere, selection }: Awaited<ReturnType<typeof ouvrirLaScene>>, signal: AbortSignal) {
-  liens.insertAdjacentHTML('beforeend', vues.map((v) => plaque(esc(v.nom), `data-vue="${esc(v.nom)}"`, { taille: 'petite' })).join(''));
+  liens.insertAdjacentHTML('beforeend', vues.map((v) => outilDeScene({ nom: v.nom, attrs: `data-vue="${esc(v.nom)}"` })).join(''));
   if (ciel) {
-    liens.insertAdjacentHTML('beforeend', plaque('Heure', 'data-horloge title="Heure et météo" aria-expanded="false"', { taille: 'petite' }));
+    liens.insertAdjacentHTML('beforeend', outilDeScene({ nom: 'Heure', attrs: 'data-horloge title="Heure et météo" aria-expanded="false"' }));
     ciel.monter(liens, signal);
   }
   liens.addEventListener('click', (e) => {
@@ -214,7 +217,7 @@ async function monter(racine: HTMLElement, parametres: URLSearchParams): Promise
   document.body.dataset.pret = 'oui';
   if (releve) return;
   const liens = document.createElement('nav');
-  liens.className = 'vues-de-l-immersion';
+  liens.className = 'vues-de-l-immersion en-scene gs-commandes';
   proposerLesVues(liens, scene, vie.signal);
   racine.append(liens);
 }

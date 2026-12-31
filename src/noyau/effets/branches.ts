@@ -16,7 +16,7 @@ import { cibleDe, cibleMesuree } from '../../engine/tests';
 import type { IssueDeTest } from '../../engine/issueDeTest';
 import { contexteDeQuiSOppose, resoudreFlowTest } from '../../engine/decisionDuTest';
 import { sourceCombattant } from '../../engine/psychology';
-import { objetsAPerdre } from '../../engine/items/inventaire';
+import { objetsAPerdre, objetsAPrix } from '../../engine/items/inventaire';
 import { cielSubiPar } from '../meteoDuLieu';
 import { maxBy } from '../../engine/pick';
 import { groupesDe, groupMatch } from '../../engine/groups';
@@ -27,7 +27,7 @@ import {
   ligneDeLOpposition,
   drAccordesALOpposition,
   lignesDuJeteur,
-} from '../combat/triggeredTest';
+} from '../combat/jetDuTestDeclenche';
 import { entrepriseDe, entrepriseDuHeros } from '../entreprises';
 import { ccDuTesteur, conditionCtxDe } from '../bourseFlow';
 import { spawnEnemy } from '../monde/spawn';
@@ -122,7 +122,7 @@ export const detailDeBranche = (f: Flow | undefined, cat: Catalogue): { detail?:
 };
 
 /** Ce qui empêche `decideur` de payer la branche `f`, `null` s'il le peut : un bien de prix (`objetPerdu`, hors ce qu'un peuple réclame et l'objet désigné) qu'il n'a pas
- *  (`objetsAPrix`), un allié (`alliePerdu`) quand il n'en a pas parmi les `allies`, plus de points d'une réserve (`gainResource` négatif) qu'il n'en a (`valeurDeLaReserve`), ou tout son
+ *  (`objetsAPrix`), ou à vendre (`ecouler`), un allié (`alliePerdu`) quand il n'en a pas parmi les `allies`, plus de points d'une réserve (`gainResource` négatif) qu'il n'en a (`valeurDeLaReserve`), ou tout son
  *  maximum de Blessures (`attrMod` négatif au total). `fois` : payée autant de fois. Un choix se paie dès que ses
  *  options, mélangées, se paient `fois` fois. Lustria 83 l.116-117 ; VDM 12 l.147, l.153, l.252 */
 export function refusDeLaBranche(f: Flow | undefined, decideur: Combatant, allies: readonly Combatant[], cat: Catalogue, fois = 1): RaisonDuRefus | null {
@@ -134,6 +134,7 @@ export function refusDeLaBranche(f: Flow | undefined, decideur: Combatant, allie
   }
   if (f?.kind !== 'effet' || f.effet.type !== 'ops') return null;
   if (f.effet.ops.some((o) => o.op === 'objetPerdu' && o.tirage !== 'reclames' && o.tirage !== 'designe' && o.tirage !== 'vise' && !objetsAPerdre(decideur, o, cat).length)) return { motif: 'sansBienDePrix' };
+  if (f.effet.ops.some((o) => o.op === 'ecouler' && o.objet === undefined) && !objetsAPrix(decideur, cat).length) return { motif: 'sansBienDePrix' };
   if (f.effet.ops.some((o) => o.op === 'alliePerdu') && allies.length < fois) return { motif: 'sansAllie' };
   for (const o of f.effet.ops) {
     const stock = o.op === 'gainResource' && !o.parDR ? valeurDeLaReserve(decideur, o.resource) : Infinity;
@@ -234,7 +235,7 @@ export function ouvrirLeChoixDuFlow(get: Get, set: SetFn, choix: Extract<Flow, {
  * Ouvre le Test d'un nœud `test` que chaque héros fait (`chacun`) : une bande (`openBand`) d'une rangée par héros du
  * `groupe` du Flow qu'admet le `when`, sous le contexte `cc` du Flow, chacune à la Difficulté que sa décision lui donne,
  * sur la voie que son joueur retient (`PorteurAVoies`) ; son applier `testDeChacun` joue la branche du verdict commun (`tous`,
- * `unSuffit`, ou `compter`, au DR du nombre de réussites) sous le `porteur` du Flow, ou celle de chacun sous lui (`pourSoi`), porteuse de la suite (`differeLaSuite`).
+ * `unSuffit`, ou `compter`, au DR du nombre de réussites) sous le `porteur` du Flow, celle de chacun sous lui (`pourSoi`), ou l'échec sous le premier qui échoue (`premierEchec`), porteuse de la suite (`differeLaSuite`).
  * `subis` : ce que l'autre camp leur impose, et qui leur fait face (`enFace`), l'interlocuteur du dialogue par défaut, son jet figé quand il s'oppose au leur (`opposed`). `false` : personne ne peut tenter. EDOC 054 l.48 ;
  * Lustria 83 l.114-127 ; MyEdO/game#7105
  */
@@ -263,11 +264,11 @@ export function ouvrirLeTestDeChacun(get: Get, set: SetFn, node: Extract<Flow, {
   if (!porteurs.length) return false;
   openBand(get, set, {
     id: idDansLaSequence(get, 'testDeChacun', 'test'), kind: 'testDeChacun', icon: 'navigation/des', label: dataLabel(node.test.label, testSkillLabel(node.test, cat) ?? label),
-    aggregate: node.test.chacun === 'pourSoi' ? 'none' : node.test.chacun,
+    aggregate: node.test.chacun === 'pourSoi' ? 'none' : node.test.chacun === 'premierEchec' ? 'tous' : node.test.chacun,
     difficulty: resoudreFlowTest(node.test, { cc, catalogue: cat }).difficulty, porteurs,
     stake: enjeuDuTestDeScene(node.test, porteur, cat),
     ...(node.test.drRequis ? { requireSL: node.test.drRequis } : {}),
-    meta: { ...metaDeBranche(node, label, porteur), ...(opposed ? { opposed } : {}) },
+    meta: { ...metaDeBranche(node, label, porteur), ...(opposed ? { opposed } : {}), ...(node.test.chacun === 'premierEchec' ? { echecAuPremier: true as const } : {}) },
     title: dataLabel(label), purpose: 'test',
   });
   return true;

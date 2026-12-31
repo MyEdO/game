@@ -412,6 +412,7 @@ export const CATEGORIES_MONDE = {
       sub: s.kind === 'porte' ? tr('codex.fiche.porte') : tr('codex.fiche.mur'),
       meta: facts(
         fact('BE', s.char.BE), fact(tr('codex.fiche.blessures'), s.char.B), fact(tr('codex.fiche.fortifiee'), s.fortified ? tr('codex.fiche.oui') : null),
+        fact(tr('codex.fiche.reparation'), refLabelAuCatalogue('skills', s.metier, undefined, cat)),
       ),
       sections: () => sections(chips(tr('codex.fiche.atouts'), traitRefRows(s.traits as unknown as TraitList, undefined, cat))),
     }, cat)),
@@ -714,7 +715,7 @@ export const CATEGORIES_MONDE = {
         }] : []),
         ...(r.passage ? sectionsDuPassage(r.passage, cat) : []),
         ...(r.integrite ? sectionsDeLIntegrite(r.integrite, cat) : []),
-        ...sectionsDesFlows(fichierRegles, r, ['faveurDuPacte', 'tenebres', 'degatsDeChute'], cat),
+        ...sectionsDesFlows(fichierRegles, r, ['geste', 'faveurDuPacte', 'tenebres', 'degatsDeChute'], cat),
       ];
       return depuisEnveloppe(r, sections(...blocs).length ? { sections: () => sections(...blocs) } : undefined, cat);
     }),

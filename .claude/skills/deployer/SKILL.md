@@ -6,11 +6,12 @@ description: Publier les pages web du dépôt (accueil, jeux, ateliers, guide) e
 # Publier les pages web (`pages.yml`)
 
 https://myedo.github.io/game/ : l'accueil et chaque page de `PAGES` (`scripts/web/accueil/accueil.ts`), celle de chaque
-projet, le guide des règles tiré de l'Atlas (`guide-des-regles/`), la planche du kit (`kit/`) et la galerie des pions (`pions/`) et la planche avant/après des pions et décors (`pions-avant-apres/`), construites par `node scripts/web/construire-le-site.mjs` sous `dist/site/`. `pages.yml` les publie sur GitHub Pages à
+projet, le guide des règles tiré de l'Atlas (`guide-des-regles/`), la planche du kit (`kit/`) et la galerie des pions (`pions/`), construites par `node scripts/web/construire-le-site.mjs` sous `dist/site/`. `pages.yml` les publie sur GitHub Pages à
 chaque push sur `main`, sans accord à demander : seul le dépôt committé part, jamais une illustration des livres, avec
 les sons d'effet du registre (CC0), une fois sous `sons/`, tirés de leur Release par la voie des fichiers épinglés
 (`recupererEpingles`, `deposerLesSons`), et l'image de chaque plateau de combat, une fois sous `images-des-plateaux/`,
-photographiée par le navigateur épinglé (`deposerLesPlateaux`). Le
+photographiée par le navigateur épinglé (`deposerLesPlateaux`). Ce que plusieurs pages portent (textes longs, polices,
+textures, modèles) va une fois sous `communs/` (`scripts/web/communs.mjs`), et la construction dit le poids du site, dossier par dossier. Le
 réglage du dépôt Settings → Pages → Source vaut « GitHub Actions ».
 
 Une page neuve entre au site par sa ligne de `PAGES` ; rien d'autre ne la publie. Un geste qui la relance à la main

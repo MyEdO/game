@@ -17,9 +17,8 @@ import {
   jetAVenir,
   jetDUnTiers,
   jetDuDe,
-  jetDuSlot,
   jetPose,
-  lensDieTarget,
+  bonusOffert,
   lireLeDe,
   reresolveOf,
   sousLesPrises,
@@ -28,13 +27,8 @@ import {
 } from './testDuSlot';
 import {
   ECHEC_SANS_JET,
-  bestForcedRoll,
-  bumpSL,
-  cibleDe,
   cibleDuTest,
-  deciderLeTest,
   evaluateTest,
-  forcedTR,
   jeterLeDe,
   maxForcedRoll,
   reussiteForcee,
@@ -90,22 +84,8 @@ export const forcer = <P extends PendingBase, Slot extends PendingBase>(spec: Ro
   const s = get(); const p = pendingOf(spec, s); if (!p) return false;
   const loc = locate(spec, set, get, p, pid); if (!loc) return false;
   const actor = spec.actor(s, loc.slot, p); if (!actor) return false;
-  // LDB 17 l.68 ; CRB 025 l.32. Lentille : opposé binaire ou flip → `forceWin` ; sinon `applyRoll(forcedTR au
-  // plancher)`. Repli = `resolve(…,{})`.
-  const { lens } = spec;
-  const resolveForced = lens
-    ? () => {
-        const cur = lens.actorTR(loc.slot);
-        if (lens.forceWin) return lens.forceWin(loc.slot, actor!, cur);
-        const aForcer = lens.dieTarget?.(loc.slot, actor!, s); if (aForcer == null) return null;
-        const tgt = cur ? cibleDe({ ...cur, drDAvantage: undefined }) : aForcer;
-        const floor = lens.floorSL?.(loc.slot, actor!) ?? 1;
-        // `bestForcedRoll` : le dé DR-max selon la policy. Le plancher de DR vient du flux (`floorSL`, défaut 1 ;
-        // 0 pour un Test rendu aux dés, #1000). LDB 17 l.68 ; CRB 025 l.32
-        const die = bestForcedRoll(tgt.valeur);
-        return lens.applyRoll(s, loc.slot, actor!, get, forcedTR(jetDuSlot(spec, s, actor, lens.teste(s, loc.slot, actor!, p), loc.slot, p), die, tgt, { plancher: floor }, cur?.base), p);
-      }
-    : () => spec.resolve(s, loc.slot, actor, get, {}, p);
+  // LDB 17 l.68 ; CRB 025 l.32
+  const resolveForced = () => spec.resolve(s, loc.slot, actor, get, {}, p);
   const reserve = garanti(actorInfluenceView(actor, undefined, undefined, catalogueDu(s)).forcerLaReussite?.reserve, actor.id, 'réserve du forçage');
   const force = opForceSuccess(actor, reserve, () => auChefDeGuerre(get, loc.slot, actor, () => sousLesPrises(spec, s, loc.slot, p, get, () => forcerLeJet(spec, s, loc.slot, resolveForced))), get, set, loc.commit);
   if (force) payerLEffortDuSlot(spec, s, loc.slot, p, get, set);
@@ -140,7 +120,7 @@ const viser = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSp
 export const lecturesDuFlux = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>): Pick<RollFlowHandlers, 'fermetures' | 'fermetureDeLIssue' | 'relanceGratuite' | 'slotOf' | 'rangees' | 'actorOf' | 'outcomeOf' | 'issuesDesTests' | 'picker' | 'fixable' | 'prisesEnAttente' | 'reverseAvailable' | 'compteLeDe' | 'reversePreview'> => ({
   fermetures(get, pid) { return fermeturesDuSlot(spec, get, pid); },
   fermetureDeLIssue(get, issue, pid) {
-    const s = get(); const p = pendingJouable(spec, s); const slot = p && (spec.multi && pid == null ? slotDe(spec, p, s) : slotLu(spec, get, p, pid));
+    const s = get(); const p = pendingJouable(spec, s); const slot = p && slotLu(spec, get, p, pid);
     if (!slot) return 'sansJet';
     return spec.jetFige?.(p) ? 'jetFige' : fermetureDeLOffre(spec, s, get, p, slot, spec.actor(s, slot, p), issue);
   },
@@ -216,7 +196,12 @@ export const gestesAvantLeJet = <P extends PendingBase, Slot extends PendingBase
     const s = get(); const p = pendingJouable(spec, s);
     if (!p || !spec.multi) return;
     const multi = spec.multi;
-    if (multi.sansRangee) { multi.sansRangee(get, set); return; }
+    if (multi.sansRangee) {
+      const fermee = multi.sansRangee.fermeture(p, s);
+      if (fermee) refuserFermeture(get, set, fermee);
+      else multi.sansRangee.jouer(get, set);
+      return;
+    }
     const aLancer = multi.slots(p, s)
       .filter((slot) => !spec.rolled(slot, s) && (!duSiege || (!!(slot as { interactive?: boolean }).interactive && influencesLocally(s, multi.idOf(slot)))))
       .map((slot) => multi.idOf(slot))
@@ -278,18 +263,12 @@ export const influencesSurLeJet = <P extends PendingBase, Slot extends PendingBa
     depenserLaChance(tiers.payeur, get, set, (depense) => loc.commit({ ...patch, relanceImposee: tiers.payeur.id }, { touch: true, depense, ...(tiers.enFace ? {} : { rerolled: true }) }));
   },
   ajouterUnDR(get, set, pid) {
-    const { lens } = spec;
-    if (!spec.bonus && !lens) return;
+    const { bonus } = spec;
+    if (!bonus) return;
     const vise = viser(spec, get, set, pid); if (!vise) return;
     const { s, p, loc, actor } = vise;
     if (verdictImpose(spec, loc.slot, s)) return;
-    const allowed = lens ? true : (!spec.bonus!.guard || spec.bonus!.guard(loc.slot));
-    // +1 DR de Chance (LDB 17 l.24) : lentille = `applyRoll(bumpSL)` — `bumpSL` n'écrit jamais `success`
-    // (celui-ci reste dérivé du d100, LDB 12 l.11). Repli = le `bonus.derive` du flux.
-    const derive = lens
-      ? () => { const cur = lens.actorTR(loc.slot); return cur ? lens.applyRoll(s, loc.slot, actor!, get, bumpSL(cur), p) : null; }
-      : () => spec.bonus!.derive(s, loc.slot, actor!, p);
-    opBonusSL(actor, spec.rolled(loc.slot, s), allowed, derive, get, set, loc.commit, jetARelancer(spec, s, loc.slot, actor, p), s.catalogue);
+    opBonusSL(actor, spec.rolled(loc.slot, s), bonusOffert(spec, loc.slot), () => bonus.derive(s, loc.slot, actor!, p), get, set, loc.commit, jetARelancer(spec, s, loc.slot, actor, p), s.catalogue);
   },
   pactiser(get, set, pid) {
     const vise = viser(spec, get, set, pid); if (!vise) return;
@@ -363,12 +342,7 @@ export const issuesDuJet = <P extends PendingBase, Slot extends PendingBase>(spe
     const offre = offreDeLIssue(spec, s, get, p, loc.slot, actor, issue);
     if (typeof offre === 'string') { refuserFermeture(get, set, offre); return; }
     const { de, sl } = offre;
-    const { lens } = spec;
-    const cur = lens?.actorTR(loc.slot);
-    // Le jet POSÉ fait foi (`lensDieTarget`) : `dieTarget` s'éteint sur un Test réussi.
-    const patch = auChefDeGuerre(get, loc.slot, actor, () => forcerLeJet(spec, s, loc.slot, () => (lens
-      ? lens.applyRoll(s, loc.slot, actor!, get, deciderLeTest(jetDuSlot(spec, s, actor, lens.teste(s, loc.slot, actor!, p), loc.slot, p), lensDieTarget(spec, loc.slot, actor, s) ?? cibleDuTest(0), { issue, sl }, cur?.base), p)
-      : spec.resolve(s, loc.slot, actor, get, { decidee: { issue, sl } }, p))));
+    const patch = auChefDeGuerre(get, loc.slot, actor, () => forcerLeJet(spec, s, loc.slot, () => spec.resolve(s, loc.slot, actor, get, { decidee: { issue, sl } }, p)));
     if (patch && loc.commit({ ...patch, decidee: { issue, de } }, { touch: true, ...(de ? { depense: () => prendreLUsageDeSeance(actor!, de) } : {}) }) && de) journaliser(get, set, [entreeDUsage(actor!, de)], 'information', { actorId: actor!.id });
   },
   annuler(get, set) {

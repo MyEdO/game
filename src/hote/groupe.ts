@@ -5,8 +5,7 @@
  * pré-tiré de la donnée en entité, avec le bouton qui le recrute, le cœur de règles à choisir, chaque héros du roster de
  * l'hôte en entité, avec le bouton qui le recrute et celui qui le retire du roster (`{ roster }`), et chaque campagne
  * que le jeu remet à l'affichage (`ContenuDUnJeu`, `contenu.ts`) en entité, avec le bouton qui la lance
- * (`{ lancer }`) ; à tout moment, ses gestes (`partie.gestes`) et le menu qui les offre (`partie.menu`). Le noyau juge
- * chaque refus.
+ * (`{ lancer }`). Le noyau juge chaque refus.
  */
 import {
   bourseDeLaCompagnie,
@@ -23,7 +22,6 @@ import {
   herosDuRosterOfferts,
   membresDeLaCompagnieDuGroupe,
   memoByRef,
-  nomDeLaScene,
   paquetDuJeu,
   partieEnCours,
   placeDuHeros,
@@ -51,7 +49,6 @@ import {
   bouton,
   choix,
   entite,
-  instantDeJeu,
   jauge,
   ligne,
   portraitDe,
@@ -135,17 +132,6 @@ export interface ZonesDeLaPartie {
    * `affiche/<id>` : le titre de l'ouverture en nom, son sur-titre et son chapitre en lignes.
    */
   'groupe.campagnes': Entite[];
-  /**
-   * « Sauvegardes », dont le `jeu` `{ sauvegardes: true }` ouvre le panneau des sauvegardes (méthode `sauvegardes`),
-   * « Options », dont le `jeu` `{ reglages: true }` ouvre le panneau des réglages (méthode `reglages`),
-   * « Jouer en ligne », dont le `jeu` `{ salon: true }` ouvre le panneau du salon (méthode `salon`), puis
-   * « Quitter la partie », dont le `jeu` `{ quitter: true }` appelle la méthode `quitter` ; chacun avec son dessin (`icone`).
-   */
-  'partie.gestes': Bouton[];
-  /** le menu qui offre les gestes du groupe et de la partie (`groupe.gestes`, `partie.gestes`) : son nom, que dit son
-   *  infobulle, et son icône ; en `page`, l'instant de la partie (`instantDeJeu` : sa scène, sans nom hors d'une
-   *  scène, sa date, son heure), absent tant qu'aucune partie n'est en cours et que la compagnie n'a aucun membre. */
-  'partie.menu': Entite[];
 }
 
 /** La carte d'un héros que le groupe recrute : son nom, son espèce et sa carrière, puis son portrait, ses puces et ses
@@ -167,7 +153,7 @@ const suite = (parts: readonly string[]) => parts.join(t('ecran.separateur'));
 /** Ce que vaut `h` avant qu'on le prenne (`ficheDuCombattant`) : ses Blessures et ses armes avec la valeur de leur Test
  *  (`faits`), son profil et ses Talents. */
 function valeursDuHeros(h: Combatant, cat: Catalogue) {
-  const f = garanti(ficheDuCombattant(h, () => undefined, cat), h.id, 'fiche du héros à prendre');
+  const f = ficheDuCombattant(h, () => undefined, cat);
   return {
     faits: suite([`${t('ecran.jauge.blessures')} ${f.blessures[1]}`, ...f.armes.map((a) => `${a.libelle} ${a.valeur}`)]),
     profil: f.caracteristiques,
@@ -199,18 +185,6 @@ const afficheDeLaCampagne = memoByRef((c: BuiltinCampaign): Entite | undefined =
     type: 'entite', id: `affiche/${c.id}`, ton: 'neutre', nom: o.titre,
     elements: [...(o.surtitre ? [ligne('sur', o.surtitre)] : []), ...(o.chapitre ? [ligne('chapitre', o.chapitre)] : [])],
   };
-});
-
-/** Le menu de la partie et ses gestes, sans partie à lire : l'entité qui le nomme, à son dessin, `instant`, celui de la
- *  partie qu'il reprend, en `page`, absent quand rien ne se reprend (un combat rejoué hors de toute partie). */
-export const zonesDuMenuDeLaPartie = (instant?: Entite): Pick<ZonesDeLaPartie, 'partie.gestes' | 'partie.menu'> => ({
-  'partie.gestes': [
-    { ...bouton('sauvegardes', t('ecran.partie.sauvegardes'), { sauvegardes: true }), icone: 'fichier/enregistrer' },
-    { ...bouton('reglages', t('ecran.partie.reglages'), { reglages: true }), icone: 'interface/reglages' },
-    { ...bouton('salon', t('coop.title.local'), { salon: true }), icone: 'navigation/en-ligne' },
-    { ...bouton('quitter', t('ecran.partie.quitter'), { quitter: true }), icone: 'interface/sortir' },
-  ],
-  'partie.menu': [{ ...entite('menu', t('ecran.partie.menu'), [{ type: 'icone', id: 'icone', icone: 'interface/reglages' }]), ...(instant ? { page: instant } : {}) }],
 });
 
 /** Combien des membres d'une bande l'écran du choix de la faction montre. */
@@ -265,9 +239,7 @@ export function zonesDeLaPartie(
   roster: RosterMontre | null,
   campagnes: ContenuDUnJeu['campagnes'],
 ): ZonesDeLaPartie {
-  const { 'partie.gestes': gestes, 'partie.menu': menu } = zonesDuMenuDeLaPartie(
-    partieEnCours(etat) || membresDeLaCompagnieDuGroupe(etat).length > 0 ? instantDeJeu('instant', nomDeLaScene(etat) ?? '', etat.gameTime, catalogueDu(etat)) : undefined);
-  if (partieEnCours(etat)) return { 'groupe.titre': [], 'groupe.coeur': [], 'groupe.factions': [], 'groupe.candidats': [], 'groupe.pretires': [], 'groupe.roster': [], 'groupe.import': [], 'groupe.avis': [], 'groupe.campagnes': [], 'partie.gestes': gestes, 'partie.menu': menu };
+  if (partieEnCours(etat)) return { 'groupe.titre': [], 'groupe.coeur': [], 'groupe.factions': [], 'groupe.candidats': [], 'groupe.pretires': [], 'groupe.roster': [], 'groupe.import': [], 'groupe.avis': [], 'groupe.campagnes': [] };
   const refus = humanizeRefus(refusDeLancer(etat), catalogueDu(etat));
   const coeur = coeurDeLaPartie(catalogueDu(etat));
   const refusDeRouvrir = etat.net.mode !== 'local' ? t('ecran.groupe.coeur.refus.salon')
@@ -275,8 +247,6 @@ export function zonesDeLaPartie(
   const compagnie = garanti(compagnieParId(etat, etat.compagnieDuGroupe), etat.compagnieDuGroupe, 'compagnie du groupe');
   const places = (compagnie.faction && entreeDe('factions', compagnie.faction, catalogueDu(etat))?.effectifMax) ?? etat.tailleDuGroupe;
   return {
-    'partie.gestes': gestes,
-    'partie.menu': menu,
     'groupe.titre': [{
       type: 'entite', id: 'compagnie', ton: 'neutre', nom: compagnie.label,
       elements: [ligne('sous', t('ecran.groupe.composer')), jauge('places', t('ecran.groupe.places'), [etat.party.length, places], t('ecran.groupe.places.texte', { courant: etat.party.length, max: places })),

@@ -363,7 +363,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   desertionALaRelache: 'horsCombat', refusDeServir: 'horsCombat', competenceDeBase: 'horsCombat', sortOuvert: 'horsCombat', retraitParDetermination: 'horsCombat',
   vivresAssures: 'horsCombat',
   muerLaMaladie: 'horsCombat', scheduleRespawn: 'horsCombat', intoxicate: 'horsCombat', diseaseTestMod: 'horsCombat',
-  incomingTestMod: 'horsCombat', poserLaSequelle: 'horsCombat', leverLEffetDurable: 'horsCombat', attenuateSymptom: 'horsCombat', aggravateSymptom: 'horsCombat', echecDExposition: 'horsCombat', grantCareerTalent: 'horsCombat', grantCareerSkill: 'horsCombat',
+  incomingTestMod: 'horsCombat', sequelleRefusee: 'horsCombat', coupsDetournes: 'horsCombat', caracteristiqueNulle: 'horsCombat', poserLaSequelle: 'horsCombat', leverLEffetDurable: 'horsCombat', attenuateSymptom: 'horsCombat', aggravateSymptom: 'horsCombat', echecDExposition: 'horsCombat', grantCareerTalent: 'horsCombat', grantCareerSkill: 'horsCombat',
   ouvrirDesTalents: 'horsCombat', giveTrapping: 'horsCombat', assistance: 'horsCombat', competenceALaPlace: 'horsCombat',
   // Un objet posé hors d'un Sort n'est pas nommé à la mesure.
   poserDesQualites: (op, m) => (m.objet === undefined ? 0 : op),
@@ -480,7 +480,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   chanceInterdite: () => -PART_DUNE_GARDE * POIDS_DUNE_RESSOURCE,
   maladresseIgnoree: () => PART_DUNE_GARDE * POIDS_DUN_CONTRETEMPS,
   maladresseEvitable: () => PART_DUNE_GARDE * POIDS_DUN_CONTRETEMPS,
-  gainMultiplie: (op, m) => PART_DUNE_GARDE * (op.etat ? -menaceDeLEtat(op.etat.id, m) : manqueDe(m.sujet)),
+  gainMultiplie: (op, m) => PART_DUNE_GARDE * (op.etat ?? op.blessuresDe ? -menaceDeLEtat((op.etat ?? op.blessuresDe)!.id, m) : op.soin ? manqueDe(m.sujet) : 0),
   // Tour, camp et Actions.
   loseTurn: { tour: (op, m) => ({ action: op.what === 'movement' ? m.action() : 0, immobile: op.what !== 'action' }) },
   prayerForAction: { tour: tourSansAction },

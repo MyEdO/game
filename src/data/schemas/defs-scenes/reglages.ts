@@ -37,7 +37,7 @@ const fourchetteSchema = z.tuple([z.int().min(0), z.int().min(0)]).refine(([min,
 export const situationDeBatailleSchema = enumNomme({ gardee: 'gardé par une menace', rentre: 'défendu au retour', tenu: 'tenu', libre: 'libre', chemin: 'en chemin' });
 
 /** La fin d'un scénario, en plus de l'élimination et de la déroute : `bords`, un camp gagne quand `count` de ses membres
- *  debout sont au bord adverse (`bordsDuDeploiement`), l'attaquant seul ou les deux (`pour`) ; `lieux`, à la fin du Round
+ *  debout sont au bord à atteindre (`bordsDuDeploiement`) : chaque attaquant à celui du défenseur, ou chaque camp à celui d'en face (`pour`) ; `lieux`, à la fin du Round
  *  `auRound`, gagne le camp qui tient le plus de lieux du plateau (`lieuxDuPlateau`), un seul tiré au sort ou tous
  *  (`combien`), le défenseur à égalité ; `rapporter`, le camp dont un porteur d'un objet du scénario est à son propre bord ;
  *  `butin`, à la fin du Round `auRound`, le camp qui porte le plus d'objets du scénario, le défenseur à égalité ; `ramener`, le camp

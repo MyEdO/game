@@ -2,8 +2,9 @@
  *  se règle au monde au départ du tour, comme la rançon qu'il paie. */
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { cleDuNoeud, compagnieParId, effectifDeLaCompagnie, joursParSemaine, type Combatant, type SaveGame } from '../../../src/noyau';
-import { bourseOf } from '../../../src/engine/bourse';
-import { toBrass } from '../../../src/engine/money';
+import { bourseOf, withBourseMoney } from '../../../src/engine/bourse';
+import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
+import { fromBrass, toBrass } from '../../../src/engine/money';
 import { captifsEnJeu, voiesDeCaptivite } from '../../../src/noyau/captifs';
 import { chefDeBande } from '../../../src/noyau/lieutenants';
 import { finirLaCaptivite, refusDeLaVoie } from '../../../src/noyau/prisonniers';
@@ -34,6 +35,7 @@ import { attabler, compagnieDe, recharger, sauver, troisBandesFondees } from './
 const QUAND = '2026-01-01T00:00:00.000Z';
 const [MARC, ANNA, CARL] = [0, 1, 2];
 const RANCON = 24;
+const SOLDE = fromBrass(20 * 240);
 const VENTE = 'vente-aux-esclavagistes';
 const parties: PartieDeLHote[] = [];
 afterEach(() => { for (const o of parties.splice(0)) o.partie.fermer(); });
@@ -46,14 +48,16 @@ let fondees: SaveGame;
 beforeAll(() => { fondees = troisBandesFondees(QUAND); }, 240_000);
 
 const DUREE_DU_TOUR = joursParSemaine(composerLeJeu(COMPOSITION)) * MINUTES_PER_DAY;
-/** Le monde des trois bandes, où la compagnie `gardien` tient le dernier membre de `compagnie`, à rançon `amende`, ses gardiens passés par `changer`. */
+/** Le monde des trois bandes, où la compagnie `gardien` tient le dernier membre de `compagnie`, à rançon `amende`, ses gardiens passés par `changer` ;
+ *  le chef de `compagnie` tient de quoi payer les gages de tous. */
 function mondeAuCaptif(prises: readonly { compagnie: string; gardien: string; amende?: number; semaines?: number }[], changer: (h: Combatant) => Combatant = (h) => h, monde = fondees): { o: PartieDeLHote; captifs: string[] } {
   const save = structuredClone(monde);
   save.data.compagnies = save.data.compagnies.map((c) => (prises.some((p) => p.gardien === c.id) ? { ...c, reserve: c.reserve.map((m) => ({ ...m, heros: changer(m.heros) })) } : c));
   const captifs = prises.map(({ compagnie, gardien, amende, semaines = 0 }) => {
     const heros = effectifDeLaCompagnie(save.data as unknown as Jeu, compagnie).reverse()[0]!;
     save.data.party = save.data.party.filter((h) => h.id !== heros.id);
-    save.data.compagnies = save.data.compagnies.map((c) => (c.id === compagnie ? { ...c, reserve: c.reserve.filter((m) => m.heros.id !== heros.id) } : c));
+    save.data.compagnies = save.data.compagnies.map((c) => (c.id !== compagnie ? c : { ...c, reserve: c.reserve.filter((m) => m.heros.id !== heros.id)
+      .map((m, i) => (i ? m : { ...m, heros: withBourseMoney(m.heros, SOLDE, idsDeTest, composerLeJeu(COMPOSITION)) })) }));
     const { lieu } = save.data.compagnies.find((c) => c.id === gardien)!.position!;
     save.data.detenus = [...save.data.detenus, { heros, compagnie, lieu: { lieu }, geole: 'poste', gravite: 'mineur', depuis: save.data.gameTime - semaines * DUREE_DU_TOUR, captif: { gardien }, ...(amende === undefined ? {} : { amende }) }];
     return heros.id;

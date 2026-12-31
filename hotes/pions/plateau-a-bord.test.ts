@@ -12,6 +12,7 @@ import { structureAppearances, terrains } from '../../src/data';
 import { poserLeDataset } from '../../src/data/datasetDeTest.testkit';
 import { coqueDesPonts } from '../../src/data/schemas/grammaire/carte-ascii';
 import { cadreDeLaCoque, cadreDeLEmpreinte } from '../../src/data/schemas/grammaire/svg';
+import { blessuresDeBase } from '../../src/engine/combattantDeTest.testkit';
 import { sousLaCadence } from '../../src/hote/cadence.testkit';
 import {
   casesAtteignables,
@@ -208,10 +209,9 @@ describe('l’embuscade fluviale sur l’écran de combat des pions (MyEdO/game#
       const barge = plateauEnVue(etat).find((c) => seMontreParLeMonde(etat.scene, c.id) && c.camp === 'groupe')!;
       expect(barge, 'la barge du groupe au plateau du pas').toBeDefined();
       jetonSansFigure(racine.querySelector(`.plateau .pion[data-id="${barge.id}"]`));
-      const rang = racine.querySelector(`.chrome-du-combat #ordre [data-entite][data-id="ordre/${barge.id}"]`);
+      const rang = racine.querySelector(`.chrome-du-combat .gs-ordre [data-entite][data-id="ordre/${barge.id}"]`);
       expect(rang?.getAttribute('data-ton'), 'la barge au rang des héros de l’ordre du tour').not.toBe('echec');
-      expect(rang?.querySelector('.qui > :first-child')?.textContent).toBe(barge.nom);
-      expect(rang?.querySelector('.pv')?.textContent).toBe(barge.pb.join(' / '));
+      expect(rang?.getAttribute('data-bulle')).toBe(`${barge.nom} · ${barge.pb.join(' / ')}`);
     } finally {
       o.partie.fermer();
     }
@@ -325,15 +325,14 @@ describe('une structure de siège sur l’écran de combat des pions (MyEdO/game
   it('réduit le pion de chaque structure à son jeton : le plateau la dessine par la pièce de son arête ; un corps sans Blessures ne porte aucune jauge', () => {
     const o = partieDuScenario('siege-enceinte', 1, 'auto');
     try {
-      const etat = o.partie.etat();
-      const structures = plateauEnVue(etat).filter((c) => etat.battle!.combatants.find((b) => b.id === c.id)?.structureEdge);
+      const lu = o.partie.etat(), [piece] = lu.battle!.combatants.filter((c) => c.bodyShape === 'engin');
+      const etat = { ...lu, battle: { ...lu.battle!, combatants: lu.battle!.combatants.map((c) => (c === piece ? { ...c, wounds: blessuresDeBase(0) } : c)) } };
+      const structures = plateauEnVue(etat).filter((c) => etat.battle.combatants.find((b) => b.id === c.id)?.structureEdge);
       expect(structures.length, 'les structures du scénario au plateau').toBeGreaterThan(0);
       const conteneur = document.createElement('div');
       poserLePas(conteneur, pasDe(etat));
       for (const c of structures) jetonSansFigure(conteneur.querySelector(`.pion[data-id="${c.id}"]`));
-      const sansBlessures = plateauEnVue(etat).filter((c) => c.pos && c.pb[1] === 0);
-      expect(sansBlessures.length, 'les engins du scénario, sans Blessures').toBeGreaterThan(0);
-      for (const c of sansBlessures) expect(conteneur.querySelector(`.pion[data-id="${c.id}"]`)!.classList, `${c.id} : aucune jauge à vider`).toContain('sans-blessures');
+      expect(conteneur.querySelector(`.pion[data-id="${piece.id}"]`)!.classList, 'aucune jauge à vider').toContain('sans-blessures');
     } finally {
       o.partie.fermer();
     }

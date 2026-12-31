@@ -34,12 +34,15 @@ describe('la page du jeu de rôle jouée au clic (MyEdO/game#5004)', () => {
     expect($('[data-id="observer"]')).toBeNull();
   }, 60_000);
 
+  /** Le geste qui mène la fenêtre des dés d'une recrue : chaque dé se lance, puis se continue. */
+  const DES = ['jetLancer', 'jetValider', 'fenetreFermer'].map((geste) => `[data-jeu*='"${geste}"']:enabled`).join(', ');
+
   it.each([['barge-du-sel', `${EN_SCENE} .gs-lieu h1`, 'Le quai de départ'], ['arene', '.gs-panneau h2', 'Le Bourg de l’Arène']])('%s : un héros recruté, le groupe commence au premier lieu de sa campagne, en scène et sans refus', (campagne, titre, lieu) => {
     const { $, clic } = ouvrir();
     clic(`[data-geste="${campagne}"]`);
     clic('[data-id="jouer"]');
     clic('[data-id^="recruter/"]');
-    for (const geste of ['jetLancer', 'fenetreFermer']) if ($(`[data-jeu*='"${geste}","args":["cascade"]']:enabled`)) clic(`[data-jeu*='"${geste}","args":["cascade"]']:enabled`);
+    for (let n = 0; n < 40 && $(DES); n++) clic(DES);
     clic('[data-geste="commencer"]:enabled');
     expect([$(titre)?.textContent, $('[role="alert"]')?.textContent]).toEqual([lieu, undefined]);
   }, 120_000);

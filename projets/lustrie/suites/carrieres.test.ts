@@ -13,7 +13,8 @@ import { bus, EVT } from '../../../src/noyau/bus';
 import { compagnieParId, effectifDeLaCompagnie, placeDuHeros, positionDuGroupe } from '../../../src/noyau/compagnies';
 import { refusHorsDEtatDAgir } from '../../../src/noyau/refusDuTour';
 import { placesOffertes } from '../../../src/noyau/creation/engagement';
-import { activityById, aggregateActivityOutcomes, travelActivitySpec } from '../../../src/engine/activities';
+import { activityById, travelActivitySpec } from '../../../src/engine/activities';
+import { aggregateActivityOutcomes } from '../../../src/engine/postesDEtape';
 import { bourseOf } from '../../../src/engine/bourse';
 import { faitsDe } from '../../../src/engine/faits';
 import { type Weather } from '../../../src/engine/travelStages';
@@ -285,7 +286,7 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
       const heros = effectifDeLaCompagnie(s, cie).find((m) => m.id === eclaireur)!;
       const cible = travelActivitySpec(heros, carte, { stages: tr.etapes }, s.catalogue)?.drTarget;
       if (cible == null) throw new Error(`aucune cible de la carte sur ${tr.route}`);
-      return { route: tr.route, index: stage.index, auPoste, jets, tenable: tenable(x, stage.weather, role), cible, progres: tr.extendedProgress ?? 0 };
+      return { route: tr.route, index: stage.index, auPoste, jets, tenable: tenable(x, stage.weather, role), cible, progres: tr.extendedProgress?.[role] ?? 0 };
     });
     const trace = JSON.stringify(etapes);
     // CRB 076 l.111-113
@@ -322,7 +323,7 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
       const siens = stage.results.filter((r) => r.actorId === medecin && r.activityId === role);
       return {
         tenable: tenable(x, stage.weather, role),
-        // CRB 024 l.26 ; `aggregateActivityOutcomes` (src/engine/activities.ts)
+        // CRB 024 l.26 ; `aggregateActivityOutcomes` (src/engine/postesDEtape.ts)
         jets: siens.map(({ success, sl }) => ({ success, sl })), aDepenser: siens.filter((r) => r.success).map(({ actorId, sl }) => ({ actorId, sl })),
         bilan: (aggregateActivityOutcomes(stage.results).aRepartir.campCare ?? []).map(({ actorId, sl }) => ({ actorId, sl })), releves: stage.relevesDuCamp.length,
       };

@@ -1,4 +1,5 @@
 import { echelleDesDeplacementsSubis } from '../../engine/trauma';
+import { voileDuLieu } from '../meteoDuLieu';
 import { traitsPortes } from '../../engine/talentsPossedes';
 import { nomDe } from '../../engine/nom';
 import { maxBy } from '../../engine/pick';
@@ -33,6 +34,7 @@ import { applyTriggeredEffects, maneuverEffects, freeAttackSourcesOf, ciblesDeLE
 import type { TriggerCtx } from '../triggeredEffects';
 import { agressionDe, enfreint, refuseParSonDieu } from '../infraction';
 import { fuitSansBrise, secondeArmeSansMomentum } from '../../engine/combatFeatures/dispatch';
+import { avantageDeCharge } from '../../engine/traits/dispatch';
 import { composantLie } from '../../engine/magic';
 import { flowHasFreeAttack, flowPorteUneOp } from '../../engine/flowCore';
 import type { DeclencheurDAttaqueGratuite, TriggeredEffect } from '../../engine/flowCore';
@@ -147,7 +149,7 @@ function corpsAPortee(get: Get, frappeur: Combatant, f: FileDeFrappes['frappes']
   if (!battle || !op) return [];
   return corps.flatMap((c) => {
     const arme = armeDeLaFrappeAccordee(get, frappeur, c, op);
-    if (arme?.type !== 'melee' || distanceDeLAttaque({ scene, battle }, frappeur, c, arme, cat) > reachTiles(arme, sceneMetresPerTile(scene))) return [];
+    if (arme?.type !== 'melee' || distanceDeLAttaque(get(), frappeur, c, arme, cat) > reachTiles(arme, sceneMetresPerTile(scene))) return [];
     const attendu = expectedDamage(frappeur, c, arme, { kind: 'melee' }, cat);
     return [{ c, attendu: Number.isFinite(attendu) ? attendu : 0 }];
   }).sort((x, y) => y.attendu - x.attendu).map(({ c }) => c);
@@ -246,7 +248,7 @@ export function fuiteDeLaMontureNonDressee(get: Get, set: SetFn, monture: Combat
   if (!battle || !monture.riderId || isOutOfAction(monture, cat) || !regleActive('monture-non-dressee-fuit', cat) || !montureNonDressee(monture, cat)) return;
   const ctx = { active: monture, battle, scene };
   const foe = adversaireDeReference(ctx, cat);
-  if (foe && peutFuir(ctx)) fuirDevant(get, set, monture, foe);
+  if (foe && peutFuir(ctx, get().catalogue)) fuirDevant(get, set, monture, foe);
 }
 
 /** Le cavalier piloté `actor` fait attaquer sa monture sans y mettre son Action, au geste du joueur. Rend vrai si une fenêtre tient la
@@ -305,7 +307,7 @@ export function armeDeLaFrappeAccordee(get: Get, actor: Combatant, target: Comba
       : op.enCharge ? pickAttackWeaponList(scene, battle?.combatants, actor, target, uid) : null;
   const sousSonContexte = choisie && { ...choisie, ...(op.enCharge ? { enCharge: true as const } : {}) };
   const arme = sousSonContexte ? effectiveWeapon(sousSonContexte, weaponContextOf(actor, sousSonContexte, target, undefined, cat), cat)
-    : firedWeapon(resolveTrapping, scene, actor, target, uid, battle?.combatants, undefined, undefined, cat);
+    : firedWeapon(resolveTrapping, scene, actor, target, uid, battle?.combatants, undefined, undefined, cat, false, voileDuLieu(get(), actor));
   const servie = armeSousLaConsequence(arme, supplementDeLaFrappe(op, actor, cat));
   return { ...servie, horsDeLAction: 'attaqueSupplementaire', ...(op.nue ? { resolveChar: servie.resolveChar ?? combatCharKey(servie.type === 'melee' ? 'melee' : 'distance') } : {}) };
 }
@@ -640,14 +642,16 @@ export const regimeDuSort = (caster: Combatant, contrecoups: readonly Contrecoup
   ({ ...regimeDeLImparfaite(caster, contrecoups, composant, entreeDe('domains', domaineDuLancement(caster, spell, cat), cat)?.composant?.jetMax), sort: spell.id });
 
 /** `chargeur` Charge `cible`, `adv` = l'Avantage de sa course (`chargeAdvantage`), que l'Avantage de groupe change en bonus de son
- *  premier Test de Corps à corps (`elanDeCharge`, AA 84 l.89) : SOURCE UNIQUE de la déclaration
+ *  premier Test de Corps à corps (`elanDeCharge`, AA 84 l.89) et que remplace celui de ses Traits (`avantageDeCharge`) : SOURCE UNIQUE de la déclaration
  *  d'une Charge, de l'IA comme du joueur, après le placement et avant la frappe. Rend `true` si la cible a répondu
  *  (`subirLaCharge`) ou si le chargeur, sans voir où il court, a dû faire son Test (`courirDansLeNoir`). LDB 15 l.35-37 ; LDB 85 l.83 ; LDB 62 l.317 */
 export function declarerLaCharge(get: Get, set: SetFn, chargeur: Combatant, cible: Combatant, adv: number): boolean {
   const enGroupe = groupAdvantage(get().catalogue);
-  const gain = adv && !enGroupe ? campGain(get, chargeur, adv, 'charge') : null;
-  if (adv) {
-    if (enGroupe) chargeur.elanDeCharge = true;
+  const duTrait = avantageDeCharge(chargeur.traits, get().catalogue);
+  const elan = duTrait || (enGroupe ? 0 : adv);
+  const gain = elan ? campGain(get, chargeur, elan, 'charge') : null;
+  if (enGroupe && adv) chargeur.elanDeCharge = true;
+  if (adv || duTrait) {
     chargeur.gainedAdvThisRound = true;
     chargeur.chargeAvecAvantage = true;
   }

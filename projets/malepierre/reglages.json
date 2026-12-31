@@ -283,7 +283,7 @@
      "count": 2
     },
     "annonce": {
-     "attaque": "Amenez des vôtres au bord opposé, marqué au sol : il en faut {nombre}.",
+     "attaque": "Amenez des vôtres au bord de l’adversaire, marqué au sol : il en faut {nombre}.",
      "defense": "Empêchez-les d’amener des leurs à votre bord : il leur en faut {nombre}."
     }
    },
@@ -300,8 +300,8 @@
      "count": 2
     },
     "annonce": {
-     "attaque": "Atteignez le bord opposé avant qu’ils n’atteignent le vôtre : il en faut {nombre}.",
-     "defense": "Atteignez le bord opposé avant qu’ils n’atteignent le vôtre : il en faut {nombre}."
+     "attaque": "Soyez les premiers à atteindre le bord opposé au vôtre : il en faut {nombre}.",
+     "defense": "Soyez les premiers à atteindre le bord opposé au vôtre : il en faut {nombre}."
     }
    },
    {

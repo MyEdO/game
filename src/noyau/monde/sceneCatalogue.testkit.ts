@@ -44,6 +44,7 @@ export const LIVRE_DE_SCENE = {
     cheminDeRonde: { id: 'pierre' },
     masse: { id: 'mur' },
     pont: { id: 'planches' },
+    large: { id: 'eau' },
     ouvrage: { id: 'ouvrage' },
     plancherDEmprise: { id: 'plancher' },
     enversDEmprise: { id: 'ombre' },
@@ -107,7 +108,7 @@ export const LIVRE_DU_PERSONNAGE = {
 export const structureDeTest = (
   id: string, kind: 'mur' | 'porte', edgeKind?: 'mur',
 ): NonNullable<LivreDeTest['structures.json']>[number] => ({
-  id, type: 'structures', label: id, kind, edgeKind, char: { BE: 2, B: 8 }, traits: [], size: 'grande',
+  id, type: 'structures', label: id, kind, edgeKind, char: { BE: 2, B: 8 }, traits: [], metier: { id: 'metier', spec: 'charpentier' }, size: 'grande',
   maison: 'Structure du plan de test.', source: { book: 'livre-de-base', page: 1 },
 });
 

@@ -49,9 +49,6 @@ export interface VueDeLaCompagnie {
   dit?: string | null;
 }
 
-/** Les gabarits de la compagnie et du fond d'une fenêtre. */
-export const COMPAGNIE_DE_SCENE = { cadres: [], socle: [], classe: 'grande-scene' } as const;
-
 /** Ce que le kit écrit lui-même à la page de la compagnie. */
 const MOTS = {
   titre: 'Votre compagnie', route: 'Qui fait quoi sur la route', changer: 'Lui donner un autre rôle', enChemin: 'Sur la route', bataille: 'Au départ d’une bataille', hommes: 'Un par un', garder: 'Garder', chef: 'Votre chef', lieutenant: 'Lieutenant', blesse: 'Blessé', charge: 'Encombrement', tropCharge: 'Trop chargé',

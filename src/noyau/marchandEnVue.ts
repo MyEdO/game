@@ -38,8 +38,8 @@ import {
   unitesDeLEtal,
   type LigneDAchat,
   type MerchantState,
-  type PrixAuCoffre,
 } from './merchantFlow';
+import type { PrixAuCoffre } from './offreDuMarchand';
 import { totalDesBourses } from './bourseFlow';
 import { fenetreDuJeu } from './combatAuto';
 import { VERBE_DE_CHOIX, type AxeDe, type ChoixDesFenetres } from './choixDesFenetres';

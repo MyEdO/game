@@ -167,7 +167,7 @@ export function comptesDeLaFondation(etat: EtatDeLaFondation) {
 }
 
 /** La fiche de `h` avant qu'on le prenne (`ficheEnBref`). */
-const ficheDe = (h: Combatant, cat: Catalogue): Element[] => ficheEnBref(garanti(ficheDuCombattant(h, () => undefined, cat), h.id, 'fiche du héros à prendre'), cat);
+const ficheDe = (h: Combatant, cat: Catalogue): Element[] => ficheEnBref(ficheDuCombattant(h, () => undefined, cat), cat);
 
 /** Le chef prêt `h` en entité, sa fiche, sous le geste `prendre` qui l'engage. */
 export const chefPretALaTete = (h: Combatant, prendre: Bouton, cat: Catalogue): Entite =>

@@ -2,7 +2,7 @@
 /** La sauvegarde automatique de la colonie quand le noyau la refuse. MyEdO/game#7546 */
 import { afterEach, describe, expect, it } from 'vitest';
 import { quitterLAccueil } from '../../../hotes/pions/accueil.testkit';
-import { pageDeColonie } from '../../../hotes/pions/partieDeGestion';
+import { pageDeColonie } from '../../../hotes/ancien/colonie';
 import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import { AUTO_SLOT, cleDEmplacement } from '../../../src/hote/sauvegardes';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
@@ -11,7 +11,7 @@ import { REGIMES_DE_SCENE } from '../../../src/data/schemas/grammaire/mecanique/
 import { jugerSousCatalogue } from '../../../src/data/schemas/catalogue/references';
 import { flowFromEffects } from '../../../src/noyau';
 import { apres, cycle } from '../cycle';
-import { garder, JEU, ouvrir, reprendre } from '../partie';
+import { JEU, ouvrir, recharger, sauver } from '../partie';
 import { pilote, premierePartie } from '../pilote.testkit';
 
 afterEach(() => { document.body.innerHTML = ''; });
@@ -38,7 +38,7 @@ describe('la sauvegarde automatique de la colonie', () => {
     });
     temoin.partie.fermer();
     pageDeColonie({
-      titre: 'Lustrie', jeu: JEU, accueil: { sur: '', nom: '', campagne: '' }, introduction: '', garder, reprendre, apres,
+      titre: 'Lustrie', jeu: JEU, accueil: { sur: '', nom: '', campagne: '' }, introduction: '', sauver, recharger, apres,
       ouvrir: (graine, coeur) => { o = ouvrir(graine, coeur); pilote(o).passer(); return o; },
       cycle: (p) => ({ ...cycle(p), commandes: [{ id: 'rats', titre: 'Rats', refus: null, jouer: () => rats(p) }] }),
     })(document.querySelector<HTMLElement>('#jeu')!, stockage, graine);
