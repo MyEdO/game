@@ -4,16 +4,21 @@
  * Lecteur PUR.
  */
 import type { RaisonDuRefus } from '../engine/journal';
-import type { Combatant, ItemInstance, Weapon } from '../engine/types';
+import type { Combatant, ItemInstance, VehicleData, Weapon } from '../engine/types';
 import type { Money } from '../engine/money';
 import { armeDeMainPrincipale, attackTestOf, hasWeaponGroupSkill } from '../engine/combat';
+import { catalogEntryOf } from '../engine/articles';
 import { effectiveArmourAt, forceDuPorteur } from '../engine/characteristics';
+import { chargementDuVehicule } from '../engine/coque';
 import { chargeLArme } from '../engine/items/munitions';
 import { isShieldItem, isUnarmed } from '../engine/items/arme';
 import { itemLabel } from '../engine/items/don';
 import { ficheDObjetPorte } from '../engine/items/naissance';
 import { unitesDeLObjet } from '../engine/items/inventaire';
 import { weaponFromItem } from '../engine/items/lots';
+import { hydratePoste } from '../engine/items/postes';
+import { mountProfileForCreature } from '../engine/mountTravel';
+import { contenanceDuNavire } from '../engine/navalTraits';
 import { profilDArme } from '../engine/weaponStats';
 import { testValue } from '../engine/skills';
 import { objetsAuMonde } from '../engine/capabilities';
@@ -51,6 +56,12 @@ export type SorteDObjet = 'melee' | 'distance' | 'bouclier' | 'armure' | 'muniti
 
 /** Ce qu'un objet montre de lui avant tout porteur : `groupe`, son groupe d'armes ou d'armures ; `manie`, quelqu'un de la bande s'en sert. */
 export interface ObjetAuComptoir { objet: ItemInstance; sorte: SorteDObjet; groupe: { id: string; nom: string } | null; manie: boolean }
+
+/** Ce qu'une unité vendue montre d'elle (`uniteAuComptoir`). */
+export type UniteAuComptoir =
+  | { nature: 'engin'; piece: ItemInstance }
+  | { nature: 'bete'; mouvement?: number; capacite?: number }
+  | { nature: 'navire' | 'vehicule'; vehicule: VehicleData; coque: NonNullable<VehicleData['hull']>['char'] | undefined; navire: VehicleData['ship']; capacite: number | undefined };
 
 /** Une chose que porte un membre : son nom et l'accord de son article. */
 export interface ChosePortee { nom: string; accord: ReturnType<typeof accordDeLObjet> }
@@ -116,6 +127,23 @@ export function objetAuComptoir(s: Jeu, m: MerchantState, id: string, cat: Catal
   const objet = objetALEtal(m, id, cat);
   if (!objet) return null;
   return { objet, sorte: sorteDeLObjet(objet), groupe: groupeDeLObjet(objet, cat), manie: destinatairesDesAchats(s, m, cat).some((h) => manie(s, h, objet, cat)) };
+}
+
+/** Ce que montre d'elle, neuve, l'unité de l'article `cle` : la fiche d'un véhicule ou d'un navire et ce qu'il charge, le Mouvement et le port
+ *  d'une bête adulte, la pièce d'un engin ; `null` pour ce qui n'en est pas une. PUR. */
+export function uniteAuComptoir(cle: string, cat: Catalogue): UniteAuComptoir | null {
+  const unite = catalogEntryOf(cle, cat)?.unit;
+  if (!unite || unite.jeune) return null;
+  if (unite.kind === 'engin') return { nature: 'engin', piece: hydratePoste({ engin: { id: unite.id } }, cle, cat).item };
+  if (unite.kind === 'bete') {
+    const monture = mountProfileForCreature(unite.id, cat);
+    return { nature: 'bete', mouvement: monture?.m ?? garanti(entreeDe('creatures', unite.id, cat), unite.id, 'bête au catalogue').char.M ?? undefined, capacite: monture?.encPortee };
+  }
+  const vehicule = garanti(entreeDe('vehicles', unite.id, cat), unite.id, 'véhicule au catalogue');
+  return {
+    nature: unite.kind === 'navire' ? 'navire' : 'vehicule', vehicule, coque: vehicule.hull?.char, navire: vehicule.ship,
+    capacite: vehicule.ship ? contenanceDuNavire(unite.id, undefined, cat) : chargementDuVehicule(vehicule),
+  };
 }
 
 /** Ce que `h`, qui emporte déjà `pris`, ferait de `it`. */

@@ -72,8 +72,9 @@ persistance — chaque combat spawn une coque fraîche.
   `sceneId` de son point d'intérêt et celle d'un effet `transition`, désigne une scène du projet par
   `{ id }` (`ref(portee)`, portée ouverte par la racine du projet). En MER, `at` (fraction 0-1, défaut 0.5)
   ANCRE l'embuscade de façon DÉTERMINISTE : elle se déclenche quand la distance franchit `at × km`, une
-  fois par traversée, hors RNG (#212). Sur une route de TERRE, une rencontre à
-  `adversaire` (un point d'entrée de la scène, sans participant) attend une bande tirée au hasard : les agresseurs du profil de voyage qui se trouvent dans les milieux
+  fois par traversée, hors RNG (#212). Une rencontre à
+  `adversaire` (un point d'entrée de la scène, sans participant) attend une bande : au tour de campagne, celle qui guette la route, sur terre comme en mer (#7467, #8024) ;
+  hors du tour, rien ne s'ouvre en mer (`embuscadeDuLarge`), et sur terre la bande est tirée au hasard : les agresseurs du profil de voyage qui se trouvent dans les milieux
   de la route ou dans ceux que ce profil donne à toute route (`milieuxDesRoutes`), d'un même peuple, sous la `valeurDesRencontres` de la région (`src/noyau/bandeDeRencontre.ts`, #7502).
 - `voie: { id: 'maritime' }` (`voies-de-deplacement.json`) → voyage joué sur le navire de campagne (`src/noyau/voyageEnMer/`, cap `seaHeading`) ;
   `voie: { id: 'fluvial' }` → descente jouée jour par jour (`src/noyau/riverVoyageFlow.ts`, `riverPerils`/
@@ -202,12 +203,11 @@ mention de la fiche. Démonstration : scénario de test `tenue-d-une-maison`.
 
 ## 6. Postes d'artillerie par référence (`poste`, #222)
 
-`poste(trappingId, side, crewIds?)` de la lib émet la forme de RÉFÉRENCE `{ trappingId, side,
-crewIds }` ; l'uid de la pièce se dérive de sa place sur son porteur au spawn (#2907). La base (Dégâts/Qualités/Enc/Portée) N'est PAS matérialisée : elle est HYDRATÉE au spawn
-depuis `trappingId` par `hydratePoste()` (`src/engine/items/postes.ts`). `trappingId` désigne une pièce
+`poste(trappingId, side)` de la lib émet la forme de RÉFÉRENCE `{ engin: { id }, side }` ; l'uid de la pièce se dérive de sa place sur son porteur au spawn (#2907). La base (Dégâts/Qualités/Enc/Portée) N'est PAS matérialisée : elle est HYDRATÉE au spawn
+depuis `engin` par `hydratePoste()` (`src/engine/items/postes.ts`). `engin` désigne une pièce
 posable de `siege-engines.json`, le même catalogue que le corps `engin` (§ 7). Le coffre `munitions` contient
 des munitions de `trappings.json` compatibles avec la pièce. `selectedAmmo` désigne une munition de ce coffre.
-Avec `crewIds` vide, un héros adjacent peut servir le poste (`serveAtPoste()`, `src/noyau/monde/shipPostes.ts`).
+Un poste nomme ses `servants`, le premier chef de pièce, en acteurs de scène (`ActeurDeScene`) : un personnage de la scène par son id, un héros par son rang dans le groupe. Sans `servants`, un héros adjacent peut servir le poste (`serveAtPoste()`, `src/noyau/monde/shipPostes.ts`).
 Garde-fou : les projets ne portent AUCUN poste en forme ancienne (base copiée), cf. la garde #222 de
 `src/data/refs-migrated.test.ts`.
 Formation des servants (#210) : un servant posé SUR la case de l'engin (ou sans position propre) est
@@ -220,11 +220,11 @@ Le corps d'une entité nomme son type (#2968) : `decor` (`props.json`), et d'un 
 `creature` (bestiaire), `vehicule` (`vehicles.json`, #218) et `engin` (engin de siège), chacun `{ id }`. Un `vehicule`
 (`cogue`/`langskip`/`loup-imperial`) passe en `encounters[].enemies[]` terse comme en `entities` BRUTES ; le générateur
 le valide dans son catalogue (`corpsValide`, `projets/jeu-de-role/campagnes/lib.mjs`).
-Une coque RICHE (équipage exposé `crewIds`, artillerie `postes`, améliorations `upgrades`) se pose en
+Une coque RICHE (équipage exposé `equipage`, artillerie `postes`, améliorations `upgrades`) se pose en
 `entities` + s'enrôle via `encounters[].members` (plus expressif que le terse).
 Un membre qui ouvre la rencontre blessé, *Surpris* ou sous un autre État le porte à ses `ops` (`encounterMember.ops`), jouées à
 l'ouverture, sans dé ni DR. Exemple : `edo-ch2-mutants` (`projets/jeu-de-role/campagnes/diligence/diligence-projet.json`).
-La bête qui tire un navire est une entité `creature` à la `station` `{ id: 'attelage' }`, nommée aux `crewIds` de la coque et enrôlée
+La bête qui tire un navire est une entité `creature` à la `station` `{ id: 'attelage' }`, nommée à l'`equipage` de la coque et enrôlée
 comme elle : posée sur sa case, elle prend place à l'eau devant la proue (`autoFormCrews`).
 
 **Échelle & modèle de combat naval — `metresPerTile` toggle `isMerScene`.** `metresPerTile≥4`

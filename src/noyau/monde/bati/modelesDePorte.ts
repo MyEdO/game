@@ -1,6 +1,6 @@
 /**
  * Les modèles de porte du bâti (`MODELES_DE_PORTE`, `data/schemas/grammaire/bati.ts`), posés au repère d'un côté, la rue en +z : un
- * dormant et ses marches, qui restent au mur, puis un battant, que `portesDuBati` fait pivoter. MyEdO/game#7142
+ * dormant et ses marches, qui restent au mur, puis un battant et l'emblème qu'on y a peint, que `portesDuBati` fait pivoter. MyEdO/game#7142
  */
 import { patine, type AtelierDeBati, type PointDeBati } from './atelier';
 import { NB_PANS_CINTRE } from './charniere';
@@ -9,13 +9,13 @@ import { couleur } from './lot';
 import type { Emprise, Verrou } from '../scene';
 
 /** Une porte à poser : son seuil en (`x`, `z`), son passage en mètres, les couleurs de sa pierre et de son bois. */
-export interface PorteAPoser { x: number; z: number; largeur: number; hauteur: number; pierre: number; bois: number; verrous?: readonly Verrou[] }
+export interface PorteAPoser { x: number; z: number; largeur: number; hauteur: number; pierre: number; bois: number; embleme?: string; verrous?: readonly Verrou[]; ouverteAuDepart?: boolean }
 
 /** L'ajout `porte` d'une emprise, prêt à poser. */
-export const porteAPoser = ({ x, z, largeurM: largeur, hauteurM: hauteur, couleur: pierre, teinte, verrous }: Extract<NonNullable<Emprise['ajouts']>[number], { type: 'porteDeFacade' }>): PorteAPoser =>
-  ({ x, z, largeur, hauteur, pierre: couleur(pierre), bois: couleur(teinte), ...(verrous && { verrous }) });
+export const porteAPoser = ({ x, z, largeurM: largeur, hauteurM: hauteur, couleur: pierre, teinte, embleme, verrous, ouverteAuDepart }: Extract<NonNullable<Emprise['ajouts']>[number], { type: 'porteDeFacade' }>): PorteAPoser =>
+  ({ x, z, largeur, hauteur, pierre: couleur(pierre), bois: couleur(teinte), ...(embleme && { embleme: embleme.id }), ...(verrous && { verrous }), ...(ouverteAuDepart && { ouverteAuDepart }) });
 
-const FER = 0x55493e, OR = 0xc28b46, SOMBRE = 0x523726, SEUIL = 0xc6ac88, BRONZE = 0xa97a3c;
+const FER = 0x55493e, ANNEAU = 0x6e5a45, OR = 0x8f6b3c, SOMBRE = 0x523726, SEUIL = 0xc6ac88, BRONZE = 0xa97a3c;
 /** Le plan (m) du parement des planches devant le point de pose, et celui de leur âme. */
 const PLANCHES_M = 0.102, AME_M = 0.097;
 const COTES = [-1, 1];
@@ -43,15 +43,15 @@ export function menuiserieDeVantail(atelier: AtelierDeBati) {
     const r = largeur / 2, gauche = x - r, longueur = largeur * part;
     box(gauche + longueur / 2, y, z + 0.139, longueur, 0.084, 0.057, 'iron', metal);
     cyl(gauche + 0.051, y - 0.096, z + 0.178, 0.038, 0.203, 'iron', metal);
-    for (let u = 0; u < clous; u++) box(gauche + 0.118 + (u * (longueur - 0.16)) / clous, y, z + 0.177, 0.032, 0.036, 0.023, 'iron', OR);
+    for (let u = 0; u < clous; u++) box(gauche + 0.118 + (u * (longueur - 0.16)) / clous, y, z + 0.177, 0.032, 0.036, 0.023, 'iron', patine(metal, 0.7));
     if (fourche) for (const s of COTES) rod([gauche + longueur * 0.76, y, z + 0.146], [gauche + longueur + 0.03, y + 0.148 * s, z + 0.146], 0.045, 0.044, metal, 'iron');
   }
 
   function anneau({ x, z, largeur }: PorteAPoser, y = 1.19) {
     const u = x + largeur * 0.275;
     box(u, y, z + 0.143, 0.166, 0.286, 0.067, 'iron', FER);
-    hoop(u, y - 0.063, z + 0.212, 0.088, OR, 0.016);
-    box(u, y + 0.035, z + 0.192, 0.057, 0.058, 0.099, 'iron', OR);
+    hoop(u, y - 0.063, z + 0.206, 0.08, ANNEAU, 0.011);
+    box(u, y + 0.022, z + 0.19, 0.045, 0.05, 0.08, 'iron', ANNEAU);
   }
 
   /** Un loquet : sa plaque, sa poignée en étrier et son pouce. */
@@ -204,8 +204,8 @@ export function poseDesPortes(atelier: AtelierDeBati) {
         panel('lattice', 0xffcb88, x, allege + 0.05, z + 0.07, w, hauteur - allege - 0.15);
         box(x, (allege + hauteur) / 2, z + 0.074, 0.04, hauteur - allege - 0.1, 0.05, 'ash', bois);
         box(x, allege + (hauteur - allege) * 0.55, z + 0.074, w, 0.04, 0.05, 'ash', bois);
-        for (const y of [0.34, hauteur - 0.3]) penture(porte, y, { part: 0.16, clous: 1, metal: OR, fourche: false });
-        loquet(porte, 1.06, OR);
+        for (const y of [0.34, hauteur - 0.3]) penture(porte, y, { part: 0.16, clous: 1, metal: ANNEAU, fourche: false });
+        loquet(porte, 1.06, ANNEAU);
       },
     },
     panneaux: {
@@ -301,7 +301,7 @@ export function poseDesPortes(atelier: AtelierDeBati) {
         const milieu = hauteur / 2, pointe = Math.min(0.42, hauteur * 0.24);
         for (const s of COTES) for (const t of COTES) rod([x + s * (r - 0.1), milieu, z + 0.122], [x, milieu + t * pointe, z + 0.122], 0.09, 0.034, BRONZE, 'iron');
         for (const s of COTES) for (const y of [0.13, hauteur - 0.13]) for (const u of [0.12, r - 0.08]) cyl(x + s * u, y - 0.028, z + 0.142, 0.03, 0.056, 'iron', 0xd7a45a, 0.03, 6);
-        hoop(x, milieu - 0.03, z + 0.175, 0.105, 0xd7a45a, 0.022);
+        hoop(x, milieu - 0.03, z + 0.175, 0.105, 0x9a7544, 0.022);
         box(x, milieu + 0.075, z + 0.15, 0.11, 0.11, 0.06, 'iron', FER);
       },
     },
@@ -321,8 +321,8 @@ export function poseDesPortes(atelier: AtelierDeBati) {
         box(x - 0.02, hauteur - 0.4, z + 0.12, largeur - 0.12, 0.12, 0.036, 'worn', patine(bois, 0.8));
         rod([x - r + 0.12, 0.5, z + 0.12], [x + r - 0.12, hauteur - 0.46, z + 0.12], 0.12, 0.036, patine(bois, 1.1), 'worn');
         box(x + r * 0.32, 1.32, z + 0.146, 0.34, 0.24, 0.022, 'worn', patine(bois, 1.4));
-        for (const y of [0.42, hauteur - 0.4]) box(x - r + 0.07, y, z + 0.15, 0.17, 0.09, 0.02, 'flat', 0x3a2a1e);
-        hoop(x + r - 0.13, 1.0, z + 0.13, 0.06, 0x8a6b45, 0.014);
+        for (const y of [0.42, hauteur - 0.4]) box(x - r + 0.07, y, z + 0.15, 0.17, 0.09, 0.02, 'iron', 0x3a2a1e);
+        hoop(x + r - 0.13, 1.0, z + 0.13, 0.06, ANNEAU, 0.014);
       },
     },
     defoncee: {
@@ -363,7 +363,11 @@ export function poseDesPortes(atelier: AtelierDeBati) {
     TRAITS[modele].dormant(porte);
     const battant = pieces.length;
     TRAITS[modele].battant(porte);
-    atelier.marquerSeuil(x, z, largeur, hauteur, debut, { naissance: modele === 'cintree' ? hauteur - largeur / 2 : hauteur, ...(porte.verrous && { verrous: porte.verrous }) });
+    if (porte.embleme) {
+      const r = 0.27 * largeur, y = 0.56 * hauteur, au = (u: number, v: number): PointDeBati => [x + u * r, y + v * r, z + PLANCHES_M + 0.006];
+      face(`embleme:${porte.embleme}`, 0xffffff, [au(-1, -1), au(1, -1), au(1, 1), au(-1, 1)], 1, 1, 0, 0, [[0, 0], [1, 0], [1, 1], [0, 1]], 'exacts');
+    }
+    atelier.marquerSeuil(x, z, largeur, hauteur, debut, { naissance: modele === 'cintree' ? hauteur - largeur / 2 : hauteur, ...(porte.verrous && { verrous: porte.verrous }), ...(porte.ouverteAuDepart && { ouverteAuDepart: true }) });
     for (let i = battant; i < pieces.length; i++) pieces[i].vantail = true;
   };
 }

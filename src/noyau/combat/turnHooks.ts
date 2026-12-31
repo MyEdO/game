@@ -129,6 +129,7 @@ function rompreLaFocalisationEnFinDeTour(get: Get, set: SetFn, c: Combatant): vo
   const { battle } = etat;
   const cat = catalogueDu(etat);
   if (!battle || isOutOfAction(c, cat)) return;
+  delete c.focus?.tenue;
   if (focalisationRompueParLeTour(c, battle.acted, battle.reserveTenue, cat)) checkFocusInterruption(get, set, c);
   else if (reserveAGarder(c, battle.reserveTenue, cat)) eprouverLaGardeDeLaReserve(get, set, c);
   else return;

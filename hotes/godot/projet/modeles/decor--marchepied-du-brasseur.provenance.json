@@ -1,0 +1,13 @@
+{
+  "model": "decor--marchepied-du-brasseur.glb",
+  "model_sha256": "651d9364fbc7f6ee8bbccdd1b30c9d0e92b79c850c5751327810a979884ccedd",
+  "importe_le": "2026-12-29",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

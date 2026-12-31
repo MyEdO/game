@@ -11,13 +11,14 @@ import { avecActiviteRecomposee, ouvrirLeBanc, type Banc } from './banc.testkit'
 import { emptyScene, type Scene } from './monde/scene';
 import type { WorldMap } from './worldMap';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
-import { activitiesFor, activityById, competencesAPratiquer, postingTenu, refusCandidatActivite, stageAssignmentFromRoles } from '../engine/activities';
+import { activitiesFor, activityById, competencesAPratiquer, refusCandidatActivite } from '../engine/activities';
+import { postingTenu, stageAssignmentFromRoles } from '../engine/postesDEtape';
 import { refusNePeutTenter } from '../engine/skills';
 import { entreeDeRefus } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { poolDeSpecs } from '../data/schemas/catalogue/ids';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { marcheursEnVue } from './travelPostes';
+import { marcheursEnVue } from './rolesDeMarche';
 import { avanceEtapeCascade } from './cascade.testkit';
 import type { Combatant } from '../engine/types';
 import type { BatchParticipant } from './pendings/cascade';

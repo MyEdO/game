@@ -1,0 +1,31 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "planches-sur-la-boue"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "grise",
+      "palette": "bois",
+      "matiere": "prop--bois-grise"
+    },
+    {
+      "nom": "fange",
+      "palette": "cuir",
+      "matiere": "prop--cuir-use"
+    },
+    {
+      "nom": "rouille",
+      "palette": "accent",
+      "matiere": "prop--pigment-rouille"
+    }
+  ],
+  "glb": {
+    "sha256": "988b4be377a0558bd5d11058a10adbed49cbe3479bd55626cbd6674f5b0d81b4",
+    "octets": 69568
+  }
+}

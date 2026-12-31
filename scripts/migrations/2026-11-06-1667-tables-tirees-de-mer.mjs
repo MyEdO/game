@@ -4,8 +4,8 @@
  * (`tableTiree`, `src/data/schemas/grammaire/document.ts`), la forme de `boardEvents` : le tableau de
  * rangées passe sous `entries`, son dé imprimé sous `die`.
  *
- *   `sea-events.json`  `.portEvents`  `2d10`  MDG 15 l.243 (colonne « 2d10 ») ; l.129 (« en lançant 2d10 »)
- *   `sea-events.json`  `.fastVoyage`  `d10`   MDG 15 l.32 (colonne « d10 »)
+ *   `sea-events.json`  `.portEvents`  `2d10`  MDG 79 l.164 (colonne « 2d10 ») ; l.50 (« en lançant 2d10 »)
+ *   `sea-events.json`  `.fastVoyage`  `d10`   MDG 78 l.32 (colonne « d10 »)
  *
  * `portEvents` (tableau) prend la place du nœud `{ die, entries }` au même rang. `fastVoyage`
  * (`{ paliers, source }`) devient `{ die, entries, source }` : ses paliers passent sous `entries`.
@@ -16,7 +16,7 @@
  * Un champ absent, une forme inattendue ou un document non canonique est un ARRÊT nominatif (exit 1),
  * AUCUNE écriture. Rejouée sur l'arbre migré : no-op byte-identique.
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
@@ -31,6 +31,10 @@ const estEscale = (v) => clesExactes(v, ['die', 'entries']) && estUnDeDeTirage(v
 const estVoyageRapide = (v) => clesExactes(v, ['die', 'entries', 'source']) && estUnDeDeTirage(v.die) && Array.isArray(v.entries);
 
 const chemin = join(ROOT, 'src/data', FICHIER);
+if (!existsSync(chemin)) {
+  console.log(`${FICHIER} : no-op (fichier absent)`);
+  process.exit(0);
+}
 const brut = readFileSync(chemin, 'utf8');
 const doc = JSON.parse(brut);
 const arret = (champ, motif) => {

@@ -1,3 +1,4 @@
+import { idsDesActeurs } from '../monde/acteurDeScene';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { refDeRegle } from '../../engine/reglesChiffrees';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -60,7 +61,7 @@ const GATE_COLS = [14, 15];
 
 /** Trouve l'emplacement (SceneEntity à poste) dont l'équipage inclut `crewId` (ids d'affûts auto-générés). */
 const emplWithCrew = (crewId: string): SceneEntity =>
-  scenarioConstruit.scene.entities.find((e) => e.postes?.[0]?.crewIds?.includes(crewId))!;
+  scenarioConstruit.scene.entities.find((e) => idsDesActeurs([], e.postes?.[0]?.servants).includes(crewId))!;
 
 it.each(GATE_COLS)('Siège, colonne %i : le joueur tire une flèche de la cour sur un assaillant à travers la herse', (x) => {
   const banc = ouvrirLeBanc({ desFixes: true });
@@ -504,7 +505,7 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
     const members = enc.members!;
     const by = (id: string) => members.find((m) => m.entityId.id === id);
     // Servants DÉRIVÉS de la donnée : `crew` du bind → `crewIds` du poste de l'affût (setPosteCrew).
-    const crewOf = (e: SceneEntity) => (e.postes ?? []).flatMap((p) => p.crewIds ?? []);
+    const crewOf = (e: SceneEntity) => (e.postes ?? []).flatMap((p) => idsDesActeurs([], p.servants));
     const crewAt = (z: number) => scenarioConstruit.scene.entities.filter((e) => e.postes?.length && (e.z ?? 0) === z).flatMap(crewOf);
     // Servants de REMPART (affûts du chemin de ronde, z1) : alliés pilotés par l'IA.
     const crewRempart = crewAt(1);

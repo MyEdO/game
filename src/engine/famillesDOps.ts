@@ -62,7 +62,7 @@ export function differeesDeRangeeInertes(ops: readonly OpParcourue[], auNavire: 
 
 /** Les ops d'INTERMÈDE jouées sur chaque héros visé, ou posées une fois par rangée source (`jouerLOpDIntermede`,
  *  `noyau/opsDIntermede.ts`). */
-const OPS_D_INTERMEDE_DES_HEROS = ['perteDeBourse', 'revenusDIntermede', 'revenusInterdits', 'depotsDIntermede', 'activitesDIntermede', 'planquePillee', 'failliteBancaire', 'coutDActivite', 'activiteOfferte', 'modificateurDActivite', 'depotsRestreints', 'argentParEchelon', 'reparerUnObjet', 'faveurAcquise', 'faveurAcquittee', 'inversionDuJet', 'devoirsDuPouvoirLeves', 'financerUneExpedition', 'retarderLOuvrage', 'recommencerLOuvrage', 'avancerLOuvrage', 'commanderUnOuvrage', 'rembourser', 'modificateurDuMarche', 'revenusObliges', 'financementInterdit', 'niveauProvisoire', 'interetOffert'] as const satisfies readonly GameOp['op'][];
+const OPS_D_INTERMEDE_DES_HEROS = ['perteDeBourse', 'revenusDIntermede', 'revenusInterdits', 'depotsDIntermede', 'activitesDIntermede', 'planquePillee', 'failliteBancaire', 'coutDActivite', 'activiteOfferte', 'modificateurDActivite', 'depotsRestreints', 'argentParEchelon', 'reparerUnObjet', 'faveurAcquise', 'faveurAcquittee', 'inversionDuJet', 'devoirsDuPouvoirLeves', 'financerUneExpedition', 'retarderLOuvrage', 'recommencerLOuvrage', 'avancerLOuvrage', 'commanderUnOuvrage', 'modificateurDuMarche', 'revenusObliges', 'financementInterdit', 'niveauProvisoire', 'interetOffert'] as const satisfies readonly GameOp['op'][];
 /** Les ops d'INTERMÈDE : jouées sur l'état de l'intermède en cours (`noyau/opsDuMonde.ts`), inertes dans `applyOps` ;
  *  `activitesDuGroupe` dépense le budget du groupe à chaque jeu. LDB 22 */
 const OPS_D_INTERMEDE = [...OPS_D_INTERMEDE_DES_HEROS, 'activitesDuGroupe'] as const satisfies readonly GameOp['op'][];
@@ -130,10 +130,10 @@ export const estOpDeLaTenue = (o: GameOp): o is OpDeLaTenue => (OPS_DE_LA_TENUE 
  *  #5474 */
 export type OpDeDeplacement = Extract<GameOp, { op: 'deplacerCompagnie' }> & { vers: object | null };
 export const estOpDeDeplacement = (o: GameOp): o is OpDeDeplacement => o.op === 'deplacerCompagnie' && o.vers !== ARG_TEMPLATE;
-/** Les ops de l'ENTREPRISE : jouées sur l'Entreprise de chaque héros visé (`entrepriseDuHeros`, `noyau/opsDuMonde.ts`),
+/** Les ops de l'ENTREPRISE : jouées sur l'Entreprise de chaque héros visé (`entrepriseDuHeros`, `noyau/opsDuMonde.ts`), ou sur son prêt,
  *  inertes dans `applyOps`. ADE3 07 l.27-29 ; ADE3 09 */
 const OPS_DE_L_ENTREPRISE = [
-  'interetMajore', 'entrepriseSaisie', 'faveurAuCreancier', 'interetMultiplie', 'niveauPerdu', 'detteReduite', 'entrepriseRachetee', 'bienDeLEntreprise', 'graceDuCulte', 'competenceAuChoix', 'creancierChange',
+  'rembourser', 'interetMajore', 'refuserLePret', 'entrepriseSaisie', 'faveurAuCreancier', 'interetMultiplie', 'niveauPerdu', 'detteReduite', 'entrepriseRachetee', 'bienDeLEntreprise', 'graceDuCulte', 'competenceAuChoix', 'creancierChange',
   'evenementDeLaSorte', 'statutDeSource', 'sourceInventee', 'modDeGain', 'suiteDEvenement', 'suiteLevee', 'faveurRabaissee', 'marquer', 'demarquer',
   'adherer', 'quotaAcquitte', 'mettreAuTravail', 'rivalite',
 ] as const satisfies readonly GameOp['op'][];
@@ -183,16 +183,16 @@ const OPS_DES_HEROS_VISES = [...OPS_D_INTERMEDE_DES_HEROS, ...OPS_DE_LA_BETE, 'p
 export type NomDOpDesHerosVises = (typeof OPS_DES_HEROS_VISES)[number];
 export const estNomDOpDesHerosVises = (op: string): boolean => (OPS_DES_HEROS_VISES as readonly string[]).includes(op);
 export const seJoueSurLesHerosVises = (o: GameOp): boolean => estNomDOpDesHerosVises(o.op);
-/** Les ops du TRAJET en cours jouées une fois pour le groupe : la Météo du prochain jet, le nombre d'Étapes, les vivres gâtés,
- *  l'Activité de voyage supplémentaire, l'embuscade de la route, la poursuite, l'Intégrité du lieu, le péril du bateau, le jour de retard, la bête malade, le Test étendu de chacun et la monture en fuite, retrouvée ou
- *  perdue. EDOC 050 l.9, EDOC 054 l.16, l.48, l.51, l.54 ; LDB 51 l.215 ; Lustria 83 l.119 ; LSS 35 l.65, l.77 ; SYL 09 l.137-139 */
-const OPS_DU_TRAJET_DU_GROUPE = ['meteoDuProchainJet', 'etapes', 'vivresGates', 'activiteDeVoyageSupplementaire', 'embuscadeDeRoute', 'poursuiteDeRoute', 'perilDuLieu', 'perilDuBateau', 'jourDeRetard', 'montureEnFuite', 'maladieDeBete', 'testEtenduDeChacun', 'montureRetrouvee', 'monturePerdue'] as const satisfies readonly GameOp['op'][];
+/** Les ops du TRAJET en cours jouées une fois pour le groupe : la Météo du prochain jet, l'événement dû, le nombre d'Étapes, les vivres gâtés,
+ *  l'Activité de voyage supplémentaire, l'embuscade de la route, la poursuite, l'Intégrité du lieu, le péril du bateau, le jour de retard, la bête malade, la suite de la victoire, le Test étendu, la porte à enfoncer, la bête à céder et la monture en fuite, retrouvée ou
+ *  perdue. EDOC 050 l.9, EDOC 054 l.16, l.48, l.51, l.54 ; LDB 51 l.215 ; Lustria 83 l.119 ; LSS 35 l.65, l.77 ; SYL 09 l.137-139 ; DSLF 114 l.7-75 ; DSLF 118 l.48 */
+const OPS_DU_TRAJET_DU_GROUPE = ['meteoDuProchainJet', 'evenementDu', 'etapes', 'vivresGates', 'activiteDeVoyageSupplementaire', 'embuscadeDeRoute', 'poursuiteDeRoute', 'perilDuLieu', 'perilDuBateau', 'jourDeRetard', 'montureEnFuite', 'maladieDeBete', 'aLaVictoireEnRoute', 'testEtenduDeChacun', 'testEtenduEnRoute', 'enfoncerEnRoute', 'cederUneBete', 'montureRetrouvee', 'monturePerdue'] as const satisfies readonly GameOp['op'][];
 /** Les ops du TRAJET en cours, jouées sans référent par `jouerLesOpsDuMonde` (`noyau/opsDuMonde.ts`), qui
  *  déclare le refus et le geste de chacune. */
 const OPS_DU_TRAJET = [...OPS_DU_TRAJET_DU_GROUPE, ...OPS_DU_TRAJET_DES_HEROS] as const satisfies readonly GameOp['op'][];
 /** Le nom d'une op du trajet (`OPS_DU_TRAJET`). */
 export type NomDOpDuTrajet = (typeof OPS_DU_TRAJET)[number];
-/** Une op du trajet, à son payload (`GESTES_DU_TRAJET`, `noyau/opsDuMonde.ts`). */
+/** Une op du trajet, à son payload (`GESTES_DU_TRAJET`, `noyau/opsDuTrajet.ts`). */
 export type OpDuTrajet = Extract<GameOp, { op: NomDOpDuTrajet }>;
 /** L'op `o` est-elle une op du trajet en cours ? Seul prédicat de la famille. */
 export const estOpDuTrajet = (o: GameOp): o is OpDuTrajet => (OPS_DU_TRAJET as readonly string[]).includes(o.op);

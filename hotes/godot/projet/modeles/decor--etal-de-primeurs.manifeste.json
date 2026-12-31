@@ -39,6 +39,11 @@
       "matiere": "prop--feuillage"
     },
     {
+      "nom": "chou-pale",
+      "palette": "vegetal",
+      "matiere": "prop--roseau"
+    },
+    {
       "nom": "oignon",
       "palette": "cuir",
       "matiere": "prop--croute"
@@ -50,7 +55,7 @@
     }
   ],
   "glb": {
-    "sha256": "cb55536fa6c754b94085d5eedff3271f14bff32f587ac373d84471ca97915aeb",
-    "octets": 400528
+    "sha256": "e99550d642da667b15029492437f4e8f7f58387d8afc37be0df902ab43fa0dd8",
+    "octets": 991932
   }
 }

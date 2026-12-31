@@ -6,6 +6,10 @@ import { pied } from './marche';
 import type { Lieu } from './lieu';
 import { lecteurDeDessins } from '../dessins';
 import { dessinerAutour } from '../autourDeLOeil';
+import { brulerLesFoyers } from '../flammes';
+import { meublerAutour } from '../mobilierAutour';
+import { meubleACharger } from './poses';
+import type { Servis } from './contrat';
 import { boiteDe } from '../../../src/geometry/indexDeBoites';
 
 /** Les quartiers dont le dessin se lit à la fois : le réseau de l'un pendant que l'autre se déplie. */
@@ -40,11 +44,23 @@ export const ouvrirLesQuartiers = async (im: Immersion, dessins: NonNullable<Lie
     },
     changer() {
       im.rendu.shadowMap.needsUpdate = true;
+      im.averses?.perimerLesAbris();
       im.aDessiner = true;
     },
   });
   await im.quartiers.ouvrir((part) => avancer(0.7 * part));
 };
+/** Meuble autour de l'œil les maisons que personne n'a décrites. */
+export function meublerLesMaisons(im: Immersion, servis: Servis) {
+  const delabrees = new Set((im.scene3d.emprises ?? []).filter(({ batisseur: b }) => b?.type === 'maisonMarchande' && b.delabrement === 'forte').map((e) => e.id));
+  const mobilier = im.mobilier = meublerAutour(im.maisonsDOffice, im.monde, {
+    origine: im.origine, altitudeDe: (emprise) => im.altitude?.deLEmprise(emprise) ?? 0, pauvre: (emprise) => delabrees.has(emprise),
+    charger: (prop, vieilli) => meubleACharger(prop, vieilli, im.cat, im.saison, servis, im.lire, im.milieu.atmosphere),
+    bruler: (foyers) => brulerLesFoyers(im.scene, foyers), changer() { im.aDessiner = true; },
+  });
+  im.portees.add(mobilier.suivre);
+  im.flammes.push(mobilier.flammes);
+}
 export function accorderLesPortes(im: Immersion, { flags }: EtatDesPortes) {
   if (im.demonte || flags === im.jouee.flags) return;
   im.jouee = { ...im.jouee, flags };

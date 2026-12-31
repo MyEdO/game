@@ -146,6 +146,8 @@ export interface TestResult {
   plafondDR?: number;
   /** Issue forcée (`OrigineDuJet.forcee`), absente sur un jet jeté. */
   forcee?: true;
+  /** Jet né d'une relance (`OrigineDuJet.relance`), absent d'un premier jet. */
+  relance?: true;
   /** Réussite d'office contre une menace : elle emporte le Test opposé quel que soit le DR adverse. CRB 021 l.514 */
   dOffice?: true;
   /** Réussite d'office, prise sans que le dé compte : celle d'un Trait (LDB 85 l.142 ; CRB 115 l.70) ou de Résistance
@@ -247,7 +249,7 @@ export function contexteDuJet(p: ContexteDuJet): ContexteDuJet {
 }
 
 /** Les contextes PLUS LARGES qui incluent un contexte (ACE 93 l.60-62 ; 2026-11-03 ; MDG 41 l.89, l.101 ; DPG 19 l.103 ; DPG 26 l.33 ; VDM 69 l.237 ; VDM 27 l.175). */
-const CONTEXTES_INCLUANTS: Partial<Record<ContexteDeTest, readonly ContexteDeTest[]>> = { amateurDeTheatre: ['amateurDArt'], apaiserLEquipage: ['equipage'], incantationBlessante: ['incantation', 'blesser'], poison: ['etat'], empetre: ['etat'], influence: ['oppose'], jeuDEsprit: ['oppose'], jeuDeCartes: ['jeuDEsprit', 'oppose'], marcheForcee: ['etat'], fuite: ['poursuite'], assommer: ['oppose'], etatBrise: ['etat', 'tenirSaPlace'], toxineSoporifique: ['toxineAmbiante', 'endormissement'] };
+const CONTEXTES_INCLUANTS: Partial<Record<ContexteDeTest, readonly ContexteDeTest[]>> = { amateurDeTheatre: ['amateurDArt'], apaiserLEquipage: ['equipage'], incantationBlessante: ['incantation', 'blesser'], poison: ['etat'], enFlammes: ['etat'], empetre: ['etat'], influence: ['oppose'], jeuDEsprit: ['oppose'], jeuDeCartes: ['jeuDEsprit', 'oppose'], marcheForcee: ['etat'], fuite: ['poursuite'], assommer: ['oppose'], etatBrise: ['etat', 'tenirSaPlace'], toxineSoporifique: ['toxineAmbiante', 'endormissement'] };
 
 /** Le contexte `vise` par une source (`testMod`, Talent, jeton) est-il celui du Test `q` ? Un Test d'un autre contexte vise
  *  aussi la Psychologie quand il résiste à un Trait Psychologique (LDB 21 l.9), et l'État quand l'échec en pose un
@@ -261,6 +263,8 @@ export function contexteTenu(vise: ContexteDeTest, q: Pick<JetDeTest, 'contexte'
 
 /** Comment l'issue d'un jet est née : relancée (Chance, Pacte), ou forcée (Résilience, Résistance). */
 export interface OrigineDuJet { readonly relance?: true; readonly forcee?: true }
+/** L'origine que porte le jet `r`, sous sa forme rangée comprise. */
+export const origineDuTest = (r: OrigineDuJet): OrigineDuJet => ({ ...(r.relance ? { relance: true } : {}), ...(r.forcee ? { forcee: true } : {}) });
 
 /** Ce qui regarde chaque jet de Test du moteur. Le moteur ne connaît pas ses lecteurs (règle 3 d'AGENTS.md) : le
  *  noyau le pose (`brancherLeJeu`). Absent ⇒ aucun lecteur. */
@@ -317,8 +321,9 @@ export function avecLeDeImpose<T>(porteur: string, de: number, fn: () => T): T {
 }
 
 function observer(jet: JetDeTest, r: TestResult): TestResult {
-  observateur?.(jet, r, { ...(enRelance ? { relance: true as const } : {}), ...(r.forcee ? { forcee: true as const } : {}) });
-  return r;
+  const rendu = enRelance ? { ...r, relance: true as const } : r;
+  observateur?.(jet, rendu, origineDuTest(rendu));
+  return rendu;
 }
 
 /** Ce que les sources d'Avantage et de Désavantage du porteur font d'un jet NEUF (CRB 024 l.50-54) : le dé retenu, les
@@ -768,7 +773,7 @@ export function cibleDe(p: CibleMesuree): Cible {
 /** Cible d'un jet telle que son constructeur l'a MESURÉE : la cible bornée, son écrêtage et ses composantes (DR comptés,
  *  combat, issue forcée) voyagent ENSEMBLE dans toute forme RANGÉE d'un jet — aucun stockage ne garde l'une sans
  *  l'autre. */
-export type CibleMesuree = Pick<TestResult, 'target' | 'clamped' | 'drComptes' | 'drDAvantage' | 'drDeSequelle' | 'drDeReussite' | 'echecImpose' | 'deNaturel' | 'deEcarte' | 'soldeDAvantage' | 'combat' | 'sources' | 'plafondDR' | 'forcee' | 'secondeLecture' | 'sansDe'>;
+export type CibleMesuree = Pick<TestResult, 'target' | 'clamped' | 'drComptes' | 'drDAvantage' | 'drDeSequelle' | 'drDeReussite' | 'echecImpose' | 'deNaturel' | 'deEcarte' | 'soldeDAvantage' | 'combat' | 'sources' | 'plafondDR' | 'forcee' | 'relance' | 'secondeLecture' | 'sansDe'>;
 /** Projection UNIQUE de la cible mesurée d'un jet vers une forme rangée ou affichée ; ses composantes absentes à 0. */
 export function cibleMesuree(t: CibleMesuree): CibleMesuree {
   return {
@@ -785,14 +790,14 @@ export function cibleMesuree(t: CibleMesuree): CibleMesuree {
     ...(t.combat ? { combat: true as const } : {}),
     ...(t.sources?.length ? { sources: t.sources } : {}),
     ...(t.plafondDR !== undefined ? { plafondDR: t.plafondDR } : {}),
-    ...(t.forcee ? { forcee: true as const } : {}),
+    ...origineDuTest(t),
     ...(t.sansDe ? { sansDe: true as const } : {}),
     ...(t.secondeLecture ? { secondeLecture: t.secondeLecture } : {}),
   };
 }
 
 const COMPOSANTES_MESUREES: readonly string[] = Object.keys({
-  target: true, clamped: true, drComptes: true, drDAvantage: true, drDeSequelle: true, drDeReussite: true, echecImpose: true, deNaturel: true, deEcarte: true, soldeDAvantage: true, combat: true, sources: true, plafondDR: true, forcee: true, secondeLecture: true, sansDe: true,
+  target: true, clamped: true, drComptes: true, drDAvantage: true, drDeSequelle: true, drDeReussite: true, echecImpose: true, deNaturel: true, deEcarte: true, soldeDAvantage: true, combat: true, sources: true, plafondDR: true, forcee: true, relance: true, secondeLecture: true, sansDe: true,
 } satisfies Record<keyof CibleMesuree, true>);
 /** `porteur` sans la cible mesurée du jet qu'il range : le jet qui le remplace n'en garde aucune composante. */
 export const sansCibleMesuree = <T extends object>(porteur: T): Omit<T, keyof CibleMesuree> =>

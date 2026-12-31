@@ -20,7 +20,7 @@ const get = () => banc.getState();
 const VIDE = catalogueDeTest({});
 const source = { book: 'sylvania', page: 20 };
 const PROFIL = idDeFixtureSousCatalogue('profilDeVoyage', 'profil-aux-tables-du-jour', undefined, VIDE);
-const table = (id: string) => idDeFixtureSousCatalogue('table', id, 'tiree', VIDE);
+const table = (id: string) => idDeFixtureSousCatalogue('table', id, 'rencontre', VIDE);
 const RIVIERE = table('jour-de-riviere');
 const MARAIS = table('jour-de-marais');
 const PARTOUT = table('jour-de-partout');
@@ -63,7 +63,7 @@ function poser(r: MapRoute, mode: TravelPlan['mode'] = 'pied', cadence = false):
   banc.setState({ party: [combattantDeTest({ id: 'h', label: 'h', camp: 'groupe' })], worldMap, travelPlan: { mode } as TravelPlan });
   return r;
 }
-const tablesTirees = (r: MapRoute) => rencontresDuJour(get, r, 'jour').map((e) => e.table?.tableId);
+const tablesTirees = (r: MapRoute) => rencontresDuJour(get, 'groupe', r, 'jour').map((e) => e.table?.tableId);
 
 describe('la table du jour est celle du lieu', () => {
   it.each([
@@ -94,12 +94,12 @@ describe('les tirages du jour', () => {
 });
 
 describe('la table que nomme la route (MapRoute.rencontres ; MSRC 37 l.5)', () => {
-  const nommee = { rencontres: { id: PARTOUT } };
+  const nommee = { rencontres: { id: idDeFixtureSousCatalogue('table', PARTOUT, 'tiree', VIDE) } };
   it.each([
     ['celle du profil', route({ ...nommee, voie: { id: 'fluvial' } }), false],
     ['le dé de l’Étape', route(nommee), true],
   ])('tient lieu de %s, au dé du jour', (_quoi, r, cadence) => {
-    const [de, ...reste] = rencontresDuJour(get, poser(r, 'pied', cadence), 'jour');
+    const [de, ...reste] = rencontresDuJour(get, 'groupe', poser(r, 'pied', cadence), 'jour');
     expect(reste).toEqual([]);
     expect(de.meta?.tablesDuJour).toEqual([PARTOUT]);
   });

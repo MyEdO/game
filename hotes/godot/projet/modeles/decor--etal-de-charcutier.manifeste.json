@@ -30,8 +30,18 @@
     },
     {
       "nom": "jambon",
+      "palette": "cuir",
+      "matiere": "prop--croute"
+    },
+    {
+      "nom": "lard",
       "palette": "corps",
-      "matiere": "prop--peau-morte"
+      "matiere": "prop--couenne"
+    },
+    {
+      "nom": "os",
+      "palette": "corps",
+      "matiere": "prop--os"
     },
     {
       "nom": "saucisse",
@@ -45,7 +55,7 @@
     }
   ],
   "glb": {
-    "sha256": "4a1d9defe05d717309b718eebeca4c421e268f02a4ba5c5c760108637e0915ce",
-    "octets": 248024
+    "sha256": "1fbe966e817bccfa32fef031b4d3c4cb7c8ee20a374e4df0cb01318cdf91d2a3",
+    "octets": 423708
   }
 }

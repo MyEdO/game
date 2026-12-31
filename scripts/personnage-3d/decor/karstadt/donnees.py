@@ -13,7 +13,7 @@ DECORS = {
     "chaise-de-banquet": ("bois or velours", 6000),
     "fauteuil-de-hellin": ("or velours noir", 16000),
     "grand-candelabre": ("argent cire flamme", 12000),
-    "portrait-de-famille": ("or noir brun rose blanc bois", 14000),
+    "portrait-de-famille": ("or brun peinture", 32000),
     "banniere-des-karstadt": ("noir jaune rouge bois or", 9000),
     "coffre-fort-des-karstadt": ("fer or bois noir", 12000),
     "table-sous-sa-nappe": ("ecru bois acier cire blanc", 9000),

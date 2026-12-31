@@ -30,7 +30,7 @@ import type { Dir4, Dir8 } from '../../geometry/dir8';
 import type { FireArc } from '../../engine/types';
 import type { CampDeLaRencontre } from '../../engine/relations';
 import type { ParcoursDeCarriere } from '../../engine/pnjDeCarriere';
-import type { SeatOccupant } from '../monde/seating';
+import type { ActeurDeScene } from '../../data/schemas/defs-scenes/communs';
 import { documentDeProjet, parseProject, ProjetRefuse, texteDuDepot, type ProjectDoc } from '../worldMap';
 import { refusDeLaPorteDuProjet, type GesteDePorte } from '../persistance/refusDeLaPorte';
 import {
@@ -479,7 +479,7 @@ export interface PatchDEntite {
   objet?: IntentionDObjet;
   /** Le parcours de carrière entier ; sans carrière, il est retiré. */
   parcours?: ParcoursDeCarriere;
-  crewIds?: string[];
+  equipage?: ActeurDeScene[];
   couvre?: string[] | null;
 }
 
@@ -491,7 +491,7 @@ export const BORNES_DE_LA_TROUPE = { min: 2, max: 30 } as const;
 export interface PatchDePoste {
   engin?: string;
   arc?: FireArc | null;
-  servants?: string[];
+  servants?: ActeurDeScene[];
 }
 
 /** Ce que l'inspecteur écrit sur l'appartenance du personnage sélectionné à la rencontre `rencontre` (`null` : une
@@ -624,7 +624,7 @@ export type GesteDEdition =
   | { geste: 'arete'; patch?: PatchDArete; brouillon?: BrouillonDArete | null }
   | { geste: 'entite'; patch: PatchDEntite }
   | { geste: 'poste'; patch: PatchDePoste }
-  | { geste: 'place'; place: string; occupant: SeatOccupant | null }
+  | { geste: 'place'; place: string; occupant: ActeurDeScene | null }
   | { geste: 'membre'; patch: PatchDeMembre }
   | { geste: 'zone'; patch: PatchDeZone }
   | { geste: 'selectionner'; porteur: { sorte: SorteDePorteur; id: string } }
@@ -695,6 +695,19 @@ export const vueDeLaScene = (s: SessionDEdition): Scene => sceneEnJeu(sceneEdite
 function contexteDesCopies(s: SessionDEdition) {
   const scene = sceneEditee(s);
   return { catalogue: s.catalogue, presetDe: presetDuNarratif(projetEdite(s).narratif), autres: idsDesAutresScenes(scenesEnProjet(s)), vue: poserLesNavires(scene, s.catalogue), flottaison: (entite: SceneEntity) => flottaisonDuNavire(scene, entite, s.catalogue) };
+}
+
+/** Les copies que le geste `g` pose de l'entité sélectionnée (`dupliquerLEntite`, `poserUneTroupe`) : la scène qui les porte et la
+ *  sélection qui suit ; `null` : rien à copier, ou aucune case où une copie tienne. #6653 */
+export function copiesDeLaSelection(s: SessionDEdition, g: Extract<GesteDEdition, { geste: 'dupliquer' | 'troupe' }>): { scene: Scene; sel: SessionDEdition['sel'] } | null {
+  const scene = sceneEditee(s), ent = entiteDeLaSelection(scene, s.sel);
+  if (!ent) return null;
+  if (g.geste === 'dupliquer') {
+    const { scene: posee, id } = dupliquerLEntite(scene, ent, contexteDesCopies(s));
+    return posee === scene ? null : { scene: posee, sel: { type: 'entity', id } };
+  }
+  const troupe = ent.kind === 'personnage' ? poserUneTroupe(scene, ent, g.nombre, contexteDesCopies(s)) : null;
+  return troupe?.ids.length ? { scene: troupe.scene, sel: s.sel } : null;
 }
 
 /** La couche `z` est-elle l'une de la vue de `scene` (`sceneEnJeu`) ? */
@@ -1124,7 +1137,7 @@ function ecrireSurLaSelection<T>(s: SessionDEdition, scene: Scene, lire: (sc: Sc
  *  sans action, un parcours sans carrière, et un inventaire, un équipage ou des entrées couvertes vides (`sansVide`) ;
  *  l'inventaire après l'intention sur un objet (`inventaireApres`). */
 function enPatchDEntite(ent: SceneEntity, patch: PatchDEntite, resolveTrapping: TrappingResolver, cat: Catalogue): Partial<SceneEntity> {
-  const { ref, z, light, assise, objet, parcours, crewIds, couvre, ...reste } = patch;
+  const { ref, z, light, assise, objet, parcours, equipage, couvre, ...reste } = patch;
   const avecCarrieres = parcours && Object.keys(parcours.carrieres).length ? parcours : undefined;
   const usable = { ...ent.usable, assise: assise || undefined };
   return {
@@ -1140,7 +1153,7 @@ function enPatchDEntite(ent: SceneEntity, patch: PatchDEntite, resolveTrapping: 
       dotationsDeCarriere: avecCarrieres?.dotationsDeCarriere,
     }),
     ...(objet === undefined ? {} : { inventaire: sansVide(inventaireApres(ent.inventaire ?? {}, objet, resolveTrapping, cat)) }),
-    ...(crewIds === undefined ? {} : { crewIds: sansVide(crewIds) }),
+    ...(equipage === undefined ? {} : { equipage: sansVide(equipage) }),
     ...(couvre === undefined ? {} : { couvre: sansVide(couvre) }),
   };
 }
@@ -1589,16 +1602,10 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
       const out = pasteEntity(scene, idsDesAutresScenes(scenesEnProjet(s)), collee, s.pointee, s.z, s.catalogue);
       return { ...ecrire(s, out.scene, { type: 'entity', id: out.id }), presse: collee };
     }
-    case 'dupliquer': {
-      const ent = entiteDeLaSelection(scene, s.sel);
-      if (!ent) return s;
-      const out = dupliquerLEntite(scene, ent, contexteDesCopies(s));
-      return out.scene === scene ? s : ecrire(s, out.scene, { type: 'entity', id: out.id });
-    }
+    case 'dupliquer':
     case 'troupe': {
-      const ent = entiteDeLaSelection(scene, s.sel);
-      const out = ent?.kind === 'personnage' ? poserUneTroupe(scene, ent, g.nombre, contexteDesCopies(s)) : null;
-      return out?.ids.length ? ecrire(s, out.scene, s.sel) : s;
+      const copies = copiesDeLaSelection(s, g);
+      return copies ? ecrire(s, copies.scene, copies.sel) : s;
     }
     case 'tirer':
     case 'relancer': {

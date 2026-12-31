@@ -6,7 +6,7 @@ import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 import { Combatant, Weapon } from '../../../engine/types';
 import type { Scene } from '../scene';
 import { echelleDe, sceneMetresPerTile, type Echelle } from '../../../geometry/grid';
-import { positionPosee } from '../spawn';
+import { poseEn, positionPosee } from '../poseDuCorps';
 import { franchissementsDeLaScene } from '../../aretes';
 import { distancesDeMarcheVers, manhattan, Pt, tileKey, tileFromKey, type DistancesDeMarche, type MoveEnv } from '../path';
 import { distanceDeContact } from '../footprint';
@@ -177,7 +177,7 @@ export const tirRetenu = (ctx: ContexteDeLaFrappe, tireur: Combatant, cible: Com
 export function frappeEsperee(input: EnemyTurnInput, action: EnemyAction, depuis?: Pt, gratuite?: true): number {
   if (action.kind !== 'melee' && action.kind !== 'tir') return 0;
   const cat = input.catalogue ?? catalogueDuProcessus();
-  const attaquant = depuis ? { ...input.enemy, pos: positionPosee(input.scene, depuis, cat, input.enemy.altitude) } : input.enemy;
+  const attaquant = depuis ? poseEn(input.scene, input.enemy, depuis, cat, input.enemy.altitude) : input.enemy;
   const cible = [...adversairesDe(input), ...(input.meleeDeStructure?.cibles ?? input.structures ?? [])].find((c) => c.id === action.targetId);
   const type = action.kind === 'tir' ? 'distance' : 'melee';
   const arme = attaquant.weapons.find((w) => (action.weaponUid ? w.uid === action.weaponUid : w.type === type)) ?? (type === 'melee' ? attaquant.weapons[0] : undefined);

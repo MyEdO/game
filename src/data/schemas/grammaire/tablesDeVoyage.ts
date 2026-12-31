@@ -1,21 +1,9 @@
-/**
- * Les TABLES DE VOYAGE (EDOC 043 l.15-39, EDOC 044 l.78-83) : les champs communs de leurs rangées et la séquelle d'un Incident
- * de monte.
- */
+/** La séquelle d'un Incident de monte. EDOC 043 l.22-39 */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { flowSchema } from './mecanique/opsRecursives';
 import { porteurDeTestFixe, testFixeSchema } from './mecanique/tests';
 import { ref } from './ref';
-import { plageSchema } from './valeurs/plages';
-
-/** Les champs communs d'une rangée de table de voyage : sa fourchette au dé de sa table, son identité. */
-export const champsDeRangeeDeVoyage = { ...plageSchema.shape, id: z.string(), label: z.string() };
-/** Méta des champs communs. */
-export const metaDeRangeeDeVoyage = {
-  min: { label: 'minimum' }, max: { label: 'maximum' }, id: { label: 'identifiant', texte: { regime: 'technique' } },
-  label: { label: 'libellé', texte: { regime: 'designation' } },
-} as const;
 
 /** Test du cavalier d'un Incident de monte, sous peine de chute de `fallM` mètres. EDOC 043 l.32, l.39 */
 const testDuCavalierSchema = porteurDeTestFixe(nommerChamps(z.strictObject({

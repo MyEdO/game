@@ -12,11 +12,10 @@ import { saisonDeLaRoute } from '../meteoDeLaRoute';
 import type { MapRoute } from '../worldMap';
 import { vitesseAPied } from '../travelFlow';
 import { minuteDeMarche } from '../voyageursDuTrajet';
-import type { TravelMode } from '../../engine/travel';
 import { toBrass } from '../../engine/money';
 import { unitesDuTrapping } from '../../engine/items/inventaire';
 import { garanti } from '../../lib/garanti';
-import type { FraisDeRoute } from '../negoceDesCompagnies';
+import type { CheminDuNegoce } from '../negoceDesCompagnies';
 import { lieuxDeLObjet } from '../lieuFlow';
 import type { Preparatif } from '../preparatifs';
 import { previsionsDeTrajet } from '../previsionsDeTrajet';
@@ -30,23 +29,24 @@ import { poidsDerriereLesMurs } from '../placeAssiegee';
 import { regardDe } from '../vueDesBandes';
 import type { ForcesHostiles } from './forces';
 import { aSaPlaceAuLieu } from './presence';
-import { modesDeLaCompagnie, devisDeMarche, routesOuvertes, marcheSurLeChamp } from './marche';
+import { faconsDeLaCompagnie, devisDeMarche, routesOuvertes, marcheSurLeChamp, type FaconDeMarcher } from './marche';
 import { joursDuTour } from './reglage';
 import { memoParIdentite, memoParValeur } from '../../lib/memoParIdentite';
 
-/** Ce que coûte à la compagnie `c`, à l'allure de son profil, d'aller d'un lieu à un autre (`routesDe`) : ses passages et ses péages prévus
+/** Le chemin de la compagnie `c`, à l'allure de son profil, d'un lieu à un autre (`routesDe`), ses passages et ses péages prévus
  *  (`previsionsDeTrajet`), chaque trajet lu une fois. PUR. MyEdO/game#7625 */
-export function fraisDeRoute(s: Jeu & CatalogueDeLaPartie, c: Compagnie): FraisDeRoute {
+export function cheminDuNegoce(s: Jeu & CatalogueDeLaPartie, c: Compagnie): CheminDuNegoce {
   const heures = c.pilotage && s.profilsDeCompagnie[c.pilotage.profil]?.ordres?.heuresParJour;
   const routes = routesDe(s, c.id, heures);
-  const frais = memoParValeur((depuis: IdDeLieu) => {
+  const chemins = memoParValeur((depuis: IdDeLieu) => {
     const { cheminVers } = routes(depuis);
     return memoParValeur((vers: IdDeLieu) => {
-      const { passages, peages } = previsionsDeTrajet(s, { compagnie: c.id }, { aller: cheminVers(vers), sejour: 0, retour: [] });
-      return passages + peages;
+      const aller = cheminVers(vers);
+      const { passages, peages } = previsionsDeTrajet(s, { compagnie: c.id }, { aller, sejour: 0, retour: [] });
+      return { cout: passages + peages, routes: aller.map(({ route }) => route) };
     });
   });
-  return (depuis, vers) => frais(depuis)(vers);
+  return (depuis, vers) => chemins(depuis)(vers);
 }
 
 /** Les lieux des recherchés que chasse la compagnie `id` (`lieuxDeLaCible`). PUR. MyEdO/game#7467 */
@@ -133,29 +133,29 @@ export function lieuxDuGrief(s: Jeu & Partial<CatalogueDeLaPartie>, c: Compagnie
 }
 
 /** Le mode où l'IA fait voyager la compagnie `id` par la route `route` depuis `depart`, à l'allure `heuresParJour` : parmi
- *  ses modes (`modesDeLaCompagnie`), l'arrivée la plus tôt (`minuteDeMarche` au plan du devis, `devisDeMarche`), puis le passage
+ *  ses modes et sur ses bateaux (`faconsDeLaCompagnie`), l'arrivée la plus tôt (`minuteDeMarche` au plan du devis, `devisDeMarche`), puis le passage
  *  le moins cher, puis l'ordre des modes. Plan § 3.18 ; aucun dé. PUR. */
-export function modeDeLIA(s: Jeu, id: IdDeCompagnie, route: MapRoute, depart: IdDeLieu, heuresParJour: number | undefined, aPied: number): TravelMode {
-  const cles = modesDeLaCompagnie(s, id, route, depart, heuresParJour, aPied).map((mode) => {
-    const { plan, hours, passage } = devisDeMarche(s, id, route, depart, mode, heuresParJour, aPied);
-    return { mode, arrivee: minuteDeMarche(garanti(plan, route.id, 'plan du mode ouvert').travelMinutes / 60, hours), prix: passage?.cost ? toBrass(passage.cost) : 0 };
+export function faconDeLIA(s: Jeu, id: IdDeCompagnie, route: MapRoute, depart: IdDeLieu, heuresParJour: number | undefined, aPied: number): FaconDeMarcher {
+  const cles = faconsDeLaCompagnie(s, id, route, depart, heuresParJour, aPied).map((facon) => {
+    const { plan, hours, passage } = devisDeMarche(s, id, route, depart, facon.mode, heuresParJour, aPied, facon.bateau);
+    return { facon, arrivee: minuteDeMarche(garanti(plan, route.id, 'plan du mode ouvert').travelMinutes / 60, hours), prix: passage?.cost ? toBrass(passage.cost) : 0 };
   });
   const [meilleur] = cles.sort((a, b) => a.arrivee - b.arrivee || a.prix - b.prix);
-  return garanti(meilleur, route.id, 'mode de la route ouverte').mode;
+  return garanti(meilleur, route.id, 'mode de la route ouverte').facon;
 }
 
 /** Pour chaque lieu `depuis`, les distances en kilomètres de la compagnie `id` depuis lui par ses routes ouvertes (`routesOuvertes`,
  *  `distancesDepuis`), et `cheminVers` : son chemin jusqu'à un lieu, au plus court, chaque route aux jours et au prix du
- *  passage de sa marche au mode de l'IA (`modeDeLIA`), aucun jour à celle qu'elle fait sur-le-champ (`marcheSurLeChamp`) ;
+ *  passage de sa marche au mode de l'IA (`faconDeLIA`), aucun jour à celle qu'elle fait sur-le-champ (`marcheSurLeChamp`) ;
  *  vide sans chemin. Une route partagée par deux chemins, d'où qu'ils partent, se devise une fois. PUR. MyEdO/game#5982 */
 export function routesDe(s: Jeu, id: IdDeCompagnie, heuresParJour?: number) {
   const aPied = vitesseAPied(s, { compagnie: id });
   const ouvertes = routesOuvertes(s, id, aPied);
   const tronconDepuis = memoParValeur((ici: IdDeLieu) => memoParIdentite((route: MapRoute): TronconPaye => {
     const vers = otherEnd(route, ici);
-    const mode = modeDeLIA(s, id, route, ici, heuresParJour, aPied);
-    const { plan, passage, peages, etapes } = devisDeMarche(s, id, route, ici, mode, heuresParJour, aPied);
-    return { route, mode, vers, jours: marcheSurLeChamp(s, id, route, vers) ? 0 : garanti(plan, route.id, 'plan de la route ouverte').days, passage: passage?.cost ? toBrass(passage.cost) : 0, peages, etapes };
+    const { mode, bateau } = faconDeLIA(s, id, route, ici, heuresParJour, aPied);
+    const { plan, passage, peages, etapes, contourne } = devisDeMarche(s, id, route, ici, mode, heuresParJour, aPied, bateau);
+    return { route, mode, ...(bateau ? { bateau } : {}), vers, jours: marcheSurLeChamp(s, id, route, vers) ? 0 : garanti(plan, route.id, 'plan de la route ouverte').days, passage: passage?.cost ? toBrass(passage.cost) : 0, billet: passage?.billet, peages, etapes, contourne };
   }));
   return (depuis: IdDeLieu) => {
     const atteints = distancesDepuis(depuis, (l) => arcsDesRoutes(ouvertes(l), l, (r) => r.km));

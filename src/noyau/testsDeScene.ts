@@ -35,6 +35,7 @@ import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
 import { estJete } from '../engine/tests';
 import { t } from '../i18n';
+import { jouerLesClotures } from './effets/suites';
 import { poserLaCourante, porteurDuJetDeGroupe } from './cascade';
 import { tablesPosees, type FragmentDeTables, type PartDeTable } from './tablesPosees';
 import { armesDEnfoncement, bilanDuRound, testDEnfoncement } from './enfoncerUnePorte';
@@ -92,10 +93,10 @@ const bandeDeLaPorte = (get: Get, label: CascadeStep['label'], porte: PorteAEnfo
 
 export function creerActionsDesTestsDeScene(get: Get, set: Set) {
   return {
-    ouvrirLeTestEtendu: ({ jet, label, drCible, stake, contexte, candidats, total = 0, ...reste }) => {
+    ouvrirLeTestEtendu: ({ jet, label, drCible, stake, contexte, candidats, sansRenoncement, total = 0, ...reste }) => {
       const etape = buildBand(get, {
         id: `${idDansLaSequence(get, 'test-etendu', 'test')}-1`, kind: TEST_ETENDU, label: dataLabel(label), stake: stake ?? stakeRef('flux', 'test-etendu', undefined, get().catalogue),
-        ...(reste.maladresse ? {} : { annulable: { par: jet.id } }), aLaMain: true, ...(contexte ? { contexte } : {}), ...(candidats ? { candidats } : {}),
+        ...(sansRenoncement ? {} : { annulable: { par: jet.id } }), aLaMain: true, ...(contexte ? { contexte } : {}), ...(candidats ? { candidats } : {}),
         rows: rangeesDuTestEtendu(jet, { extendedDrTarget: drCible, extendedDrDone: total }),
         meta: { differeLaSuite: true, testEtendu: { ...reste, drCible, total, round: 1, rates: [], impliques: [] } },
       });
@@ -233,11 +234,11 @@ export const TABLES = {
       const laTestee = (branche: Flow): Flow => (step.teste && !('puissance' in step.teste) ? avecLaTestee(branche, step.teste) : branche);
       const chute = escalade && denouerLEscalade(get, set, hero.id, escalade, issue, result.roll);
       if (test.subi) reprendreTestSubi(get, set, hero.id, test, issue);
-      else jouerFlowEntier(runFlow(get, set, avecLesParticipants(laTestee(chute ?? (issue.reussi ? test.onSuccess : test.onFailure)), participantsDuJet({ ...step, actorId: hero.id })), step.label, test.porteur, issue));
+      else jouerFlowEntier(runFlow(get, set, avecLesParticipants(laTestee(chute ?? (issue.reussi ? test.onSuccess : test.onFailure)), participantsDuJet({ ...step, actorId: hero.id })), step.meta?.flowLabel ?? step.label, test.porteur, issue));
       return { applique: [] };
     },
     /** Un Round du Test étendu : son cumul le clôt, l'épuise (`tentativesMax`, au plus `SEQUENCE_HARD_MAX_ROUNDS`), ou ouvre le
-     *  suivant, à qui passe la suite que le Test fait attendre ; une Maladresse que le Test nomme (`TestEtendu.maladresse`) le remet à zéro, et hors de combat il s'arrête. Arrêté avant son dé, un Test dont chaque Round prend du temps
+     *  suivant, à qui passe la suite que le Test fait attendre ; une Maladresse que le Test nomme (`TestEtendu.maladresse`) peut le remettre à zéro, et hors de combat il s'arrête. Arrêté avant son dé, un Test dont chaque Round prend du temps
      *  joue l'issue et le temps de ses Rounds clos. LDB 12 l.170-185 ; CRB 076 l.111-115 ; MDG 80 l.11-23 ; ADE3 24 l.17-24 */
     [TEST_ETENDU]: (get, set, step) => {
       const test = garanti(step.meta?.testEtendu, step.id, 'Test étendu de l’étape');
@@ -246,9 +247,10 @@ export const TABLES = {
       const issue = progresDuRound(test, rangees, (id) => porteurParId(get(), id), get().catalogue);
       if (issue && test.maladresse && estJete(rangees[0].result) && issueDeTest(rangees[0].result, { requis: 0 }, get().catalogue).maladresse) {
         const meneur = garanti(porteurParId(get(), nomme.meneur), nomme.meneur, 'meneur du Test étendu');
-        const subies = applyLeafOps(get, set, meneur, { type: 'ops', ops: [...test.maladresse] }, { idNeuf: get().forgerUnId, auteurId: null });
+        const subies = applyLeafOps(get, set, meneur, { type: 'ops', ops: [...test.maladresse.ops] }, { idNeuf: get().forgerUnId, auteurId: null });
         if (subies !== MAIN_RENDUE) get().ecrireAuJournal(subies);
-        Object.assign(issue, { total: 0, done: false, echoue: isOutOfAction(meneur, get().catalogue) });
+        if (test.maladresse.remetAZero) Object.assign(issue, { total: 0, done: false });
+        if (!issue.done) issue.echoue = isOutOfAction(meneur, get().catalogue);
       }
       if (!issue) {
         if (test.minutesParRound && test.round > 1) fermerLeTestEtendu(get, set, { ...test, ...nomme, round: test.round - 1 }, step, { atteint: false, echoue: false });
@@ -262,7 +264,7 @@ export const TABLES = {
       get().ecrireAuJournal(entreeDuTestEtendu({ ...joue, ...nomme }));
       return roundSuivant(get, step, { ...bandeDuTestEtendu(step, rangees.map((r) => rangeeDuRoundSuivant(r, joue.total))), meta: { ...step.meta, testEtendu: { ...joue, round: joue.round + 1 } } });
     },
-    /** Un Round à enfoncer la porte : elle cède, ou les héros la frappent encore. L'objet qui dissout l'obstacle se consomme.
+    /** Un Round à enfoncer la porte : elle cède et joue sa suite (`PorteAEnfoncer.reussite`), ou les héros la frappent encore. L'objet qui dissout l'obstacle se consomme.
      *  EDO 80 l.11-17 ; VDM 21 l.129 */
     [ENFONCER_LA_PORTE]: (get, set, step) => {
       const porte = garanti(step.meta?.porte, step.id, 'porte de l’étape');
@@ -282,6 +284,7 @@ export const TABLES = {
       if (reste) return roundSuivant(get, step, { ...bandeDeLaPorte(get, step.label, { ...porte, doorB: reste }, rangees.map((r) => r.id), step.meta), id: step.id });
       if (porte.flag) set({ flags: { ...get().flags, [porte.flag]: true } });
       if (porte.verrou) cederALaForce(get, set, porte.verrou);
+      if (porte.reussite) jouerLesClotures(get, set, [{ verbe: 'reprendreFlow', flow: porte.reussite.flow, label: porte.reussite.label, porteur: { heroId: porte.reussite.referent, pourSaCompagnie: true } }]);
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {

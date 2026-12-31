@@ -33,7 +33,7 @@ import {
 } from './monde/lineOfSight';
 import { baieDeLaPorte, cat, en, M, maison, villeDe } from '../scenes/fixtures/villeDEssai.testkit';
 import { basculerLaPorteBatie, emptyScene, type Scene, type SceneEntity } from './monde/scene';
-import { positionPosee } from './monde/spawn';
+import { positionPosee } from './monde/poseDuCorps';
 import { casesCouvrent, casesDeLaZdE, clampZoneTiles, discTiles, wallTiles, zoneTraversee, type BattleZone } from './monde/zones';
 import { connaissanceDuGroupe, corpsEnVue } from './visionDuGroupe';
 import { surLOccupant, traverseeGardee } from './monde/zones.testkit';
@@ -82,7 +82,7 @@ describe('le regard', () => {
   it('un plancher cache, sauf par sa trémie, et l’allège d’une fenêtre d’étage cache la rue', () => {
     const scene = bati([maison('m', [10, 10, 22, 20])]), [trou] = espaceDeLaScene(scene, cat).bati.plans[0].planchers[1].trous;
     const tremie = { x: trou.reduce((s, p) => s + p.x, 0) / trou.length, y: trou.reduce((s, p) => s + p.y, 0) / trou.length };
-    expect(vues(scene, en(18, 15, 1), en(18, 14.5), en(18, 13, 1), en(18, 6))).toEqual(['cachée', 'none', 'cachée']);
+    expect(vues(scene, en(18, 15, 1), en(18, 14.5), en(18, 13.6, 1), en(18, 6))).toEqual(['cachée', 'none', 'cachée']);
     expect(vues(scene, en(tremie.x, tremie.y, 1), en(tremie.x, tremie.y))).toEqual(['none']);
   });
 

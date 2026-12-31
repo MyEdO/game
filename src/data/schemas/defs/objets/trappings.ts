@@ -231,7 +231,7 @@ type EntreeDePossessionAAffiner = QualitesDuProfil & {
   consumableDuration?: unknown;
   preparation?: PreparationId;
   preparations?: readonly { id: PreparationId; consumable?: unknown; consumableDuration?: unknown }[];
-  lecture?: object;
+  lecture?: { spell?: unknown; spells?: readonly unknown[] };
   ecriture?: object;
   variants?: readonly (Partial<QualitesDuProfil> & Partial<Pick<EntreeDePossessionAAffiner, 'categorie' | 'subType' | 'remplace' | 'consumable' | 'consumableDuration' | 'preparation' | 'preparations' | 'incidentDeTir'>>)[];
 };
@@ -430,6 +430,8 @@ const doc = document(
     /** ADE II 21 l.418-420 ; VDM 74 l.11-15 */
     lecture: lectureDeSortSchema.optional(),
     ecriture: ecritureDeSortSchema.optional(),
+    /** Lustria 27 l.41 */
+    sortsEcrits: refs('spell', { min: 1 }).optional(),
     /** VDM 21 l.154-166 */
     refraction: z.array(refractionDObjetSchema).min(1, 'un prisme a au moins un usage').optional(),
     /** LDB 23 l.74 ; LDB 69 l.5-30 ; CRB 093 l.5-34 */
@@ -566,6 +568,7 @@ const doc = document(
     difficulteDesIngredients: { label: 'Difficulté des ingrédients', hint: 'Le modificateur du Test de Savoir (Herbes) qui réunit les ingrédients d’une cuvée' },
     specsSource: { label: 'Registre de spécialisations', hint: 'Les entrées que désigne la spécialisation de l’objet' },
     avantagesDuModele: { label: 'Avantages du modèle', hint: 'Ce que ce modèle de casque apporte à qui le porte, visière fermée' },
+    sortsEcrits: { label: 'Sorts du livre', hint: 'Ceux que contient tout exemplaire de ce grimoire' },
     lecture: { label: 'Lecture du Sort', hint: 'Le Test qui lance le Sort que l’objet porte, ou aucun ; le Sort lancé détruit l’objet, ou dépense sa recharge' },
     refraction: { label: 'Prisme de pouvoir', hint: 'Ses usages, une fois posé au lieu : chacun un Test étendu' },
     ecriture: { label: 'Écriture en cours de partie', hint: 'Le Test étendu qui prépare l’objet ; lancer ensuite son Sort l’y inscrit' },
@@ -620,8 +623,11 @@ const doc = document(
           // Le TYPE est la matière ; la SILHOUETTE est sa forme, racine du catalogue des apparences (#2948).
           if (e.shape === undefined && formes.some(({ categorie }) => categorie === 'armor'))
             ctx.addIssue({ code: 'custom', path: ['shape'], message: `${e.id} : une armure porte sa forme (\`shape\`, racine de apparences.json)` });
-          if (e.lecture && ('famille' in e.lecture || ('spell' in e.lecture && e.lecture.spell) ? e.specsSource !== undefined : e.specsSource !== 'sorts'))
-            ctx.addIssue({ code: 'custom', path: ['lecture'], message: `${e.id} : l'objet qui lance un Sort le tient de sa fiche (\`lecture.spell\`) ou de sa spécialisation (\`specsSource\` « sorts »), jamais des deux` });
+          const lecture = e.lecture;
+          if (lecture?.spell && lecture.spells)
+            ctx.addIssue({ code: 'custom', path: ['lecture', 'spells'], message: `${e.id} : l'objet lance un Sort (\`spell\`) ou l'un des siens (\`spells\`), jamais les deux` });
+          if (lecture && ('famille' in lecture || lecture.spell || lecture.spells ? e.specsSource !== undefined : e.specsSource !== 'sorts'))
+            ctx.addIssue({ code: 'custom', path: ['lecture'], message: `${e.id} : l'objet qui lance un Sort le tient de sa fiche (\`lecture.spell\`, \`lecture.spells\`) ou de sa spécialisation (\`specsSource\` « sorts »), jamais des deux` });
           if (e.ecriture && !e.lecture)
             ctx.addIssue({ code: 'custom', path: ['ecriture'], message: `${e.id} : un objet s’écrit quand il se lit (\`lecture\`)` });
           if (e.sousLaFlottaison !== undefined && e.categorie !== 'ammunition')

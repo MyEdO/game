@@ -292,11 +292,11 @@ export interface SemaineQuiPasse { titre: string; jour: string; nouvelles: Pasti
 const NOUVELLES_QUI_PASSENT = 5;
 
 /** Le tour de campagne de `s` dure une semaine, et non une journée. MyEdO/game#7801 */
-export const tourDUneSemaine = (s: Partie): boolean => typeof s.reglageDuTour?.duree === 'object';
+export const tourDUneSemaine = (s: Pick<Partie, 'reglageDuTour'>): boolean => typeof s.reglageDuTour?.duree === 'object';
 
 const SEMAINE = 'semaine';
 /** Le temps que prend un tour de `s`, comme l'écran le nomme. */
-export const tempsDuTour = (s: Partie): string => (s.tourDeCampagne && !tourDUneSemaine(s) ? 'journée' : SEMAINE);
+export const tempsDuTour = (s: Pick<Partie, 'reglageDuTour' | 'tourDeCampagne'>): string => (s.tourDeCampagne && !tourDUneSemaine(s) ? 'journée' : SEMAINE);
 
 /** La semaine, ou la journée, que le monde de `s` joue. PUR. */
 export const semaineQuiPasse = (s: Partie): SemaineQuiPasse => ({

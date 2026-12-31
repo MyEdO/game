@@ -1,5 +1,5 @@
-"""Données de la boulangerie (#7142, #7260) : un GLB par décor `four-a-pain`, `comptoir-de-boutique`,
-`etageres-de-pains` et `sacs-de-grain` de `src/data/props.json`, bâti dans l'enveloppe convexe des primitives de sa
+"""Données de la boulangerie (#7142, #7260) : un GLB par décor `four-a-pain`, `comptoir-de-boutique` et
+`etageres-de-pains` de `src/data/props.json`, bâti dans l'enveloppe convexe des primitives de sa
 recette (`gabarit.py`), dans son repère (x à l'est, le front de la recette vers -y, z vers le haut). Aucune illustration
 au corpus : proportions d'adaptation, chacune en fraction de la primitive qui la porte (son rang dans la recette).
 
@@ -10,7 +10,6 @@ au corpus : proportions d'adaptation, chacune en fraction de la primitive qui la
   planches ; dessus, une corbeille d'osier à deux pains longs et une tourte dans son plat.
 - `etageres-de-pains` : deux joues, un fond de planches, quatre tablettes à rive ; de bas en haut, des boules, des
   tourtes et des pains longs.
-- `sacs-de-grain` : deux sacs couchés côte à côte et un troisième posé sur eux, le col lié d'une corde.
 
 Écarts aux recettes, tenus dans leur enveloppe. `four-a-pain` : les deux gradins de la voûte sont un seul rampant
 enduit, le conduit descend jusque dans la voûte. `comptoir-de-boutique` : la corbeille a des rives.
@@ -28,13 +27,12 @@ MATERIAUX = {
                     "fer": ("metal", "fer-noirci"), "ombre": ("accent", "ombre"), "braises": ("accent", "braises")},
     "comptoir-de-boutique": {**BOIS, "osier": ("bois", "osier"), **FOURNEE},
     "etageres-de-pains": {**BOIS, **FOURNEE},
-    "sacs-de-grain": {"toile": ("vet1", "toile-de-jute"), "corde": ("accent", "corde")},
 }
 
-BUDGET_TRIANGLES = {"four-a-pain": 10000, "comptoir-de-boutique": 4000, "etageres-de-pains": 12000, "sacs-de-grain": 4500}
+BUDGET_TRIANGLES = {"four-a-pain": 10000, "comptoir-de-boutique": 4000, "etageres-de-pains": 12000}
 
 ANGLE_LISSE = {"pierre": 40, "brique": 40, "enduit": 60, "fer": 40, "ombre": 30, "emet": 40, "bois": 40, "osier": 40,
-               "croute": 60, "terre-cuite": 50, "fruits": 50, "toile": 70, "corde": 60}
+               "croute": 60, "terre-cuite": 50, "fruits": 50}
 """Angle (degrés) sous lequel deux faces voisines se lissent (`maille.objet`), par nœud."""
 
 RETRAIT = 0.0005
@@ -109,16 +107,4 @@ BOULE = {
 TOURTE = {
     "plat": ((0.0, 0.0), (0.0, 0.72), (0.2, 0.76), (0.85, 0.97), (1.0, 1.0), (1.0, 0.93), (0.4, 0.80), (0.35, 0.0)),
     "bord": (0.98, 0.10, 20), "fruits": (0.45, 0.95), "croisillon": (3, 0.15, 0.07), "cotes": 20,
-}
-
-# Sacs : rangs du corps, du lien et du col de chacun. `profil` de ses anneaux, du fond au col, (part de la longueur, part
-# du rayon, aplatissement de son dessus) ; `cotes` ; `plis`, leur nombre et leur creux au col, qui s'éteint au ventre ;
-# `bosse`, écart tiré ; `assise`, part du rayon où son dessous est aplati ; `lien` : tours de corde, grosseur (part du
-# rayon du lien) ; `col` : profil évasé, creux de ses plis.
-SACS = {
-    "sacs": ((0, 1, 2), (3, 4, 5), (6, 7, 8)),
-    "profil": ((0.0, 0.55, 0.9), (0.03, 0.80, 0.9), (0.10, 0.95, 0.92), (0.25, 1.0, 0.94), (0.45, 1.0, 0.95),
-               (0.65, 0.99, 0.95), (0.80, 0.90, 0.95), (0.90, 0.70, 0.98), (0.96, 0.48, 1.0), (1.0, 0.33, 1.0)),
-    "cotes": 24, "plis": (8, 0.16), "bosse": 0.03, "assise": 0.86,
-    "lien": (2, 0.14, 20, 6), "col": (((0.0, 0.52), (0.35, 0.72), (0.8, 0.96), (1.0, 0.90)), 0.22),
 }

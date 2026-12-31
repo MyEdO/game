@@ -3,6 +3,7 @@
  * Terreur 1, et `tortue-de-test`, Grande, sans Trait, d'une autre jauge, d'une autre conduite et d'autres chiffres.
  * EW 16 l.11-31 ; EW 18 l.31-41 ; EW 19 l.13-15, l.112-126 ; #7491
  */
+import { emplacementsDuGroupe, personnagesDeScene } from './monde/acteurDeScene';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { purgerLesEtats } from '../engine/conditions';
@@ -56,7 +57,7 @@ export function lancerLEngin({ type = 'belier-de-test', heros = ['locomotion'], 
   const party: Combatant[] = heros.map((station, i) => ({ ...heroDuDuel(), id: `h${i}`, label: `H${i}`, station,
     skills: [...heroDuDuel().skills, { id: 'conduite-d-attelage', characteristic: 'agilite', advances: 20 }, { id: 'chevaucher', characteristic: 'agilite', advances: 20 }, ...competences] }));
   banc.setState({ party });
-  const char: SceneEntity = { id: 'char', kind: 'personnage', vehicule: { id: type }, pos: { x: 5, y: 10 }, facing: 'E', crewIds: [...(camp === 'groupe' ? party.filter((h) => h.station).map((h) => h.id) : []), ...gens.filter((x) => 'station' in x).map((x) => x.id)] };
+  const char: SceneEntity = { id: 'char', kind: 'personnage', vehicule: { id: type }, pos: { x: 5, y: 10 }, facing: 'E', equipage: [...(camp === 'groupe' ? emplacementsDuGroupe(...party.flatMap((h, i) => (h.station ? [i + 1] : []))) : []), ...personnagesDeScene(...gens.filter((x) => 'station' in x).map((x) => x.id))] };
   g().lancerLaScene(buildScene({
     id: 's', label: 'S', size: [40, 24], metresPerTile: 2, terrain: 'herbe', heroStart: { x: 3, y: 20 }, entities: [char, homme('adversaire', 36, 22), ...gens],
     encounters: [{ id: 'e', members: [{ entityId: { id: 'char' }, ...(camp === 'groupe' ? { camp: 'groupe' as const } : {}) }, { entityId: { id: 'adversaire' } }, ...gens.map((x) => ({ entityId: { id: x.id }, ...(allies.includes(x.id) ? { camp: 'groupe' as const } : {}) }))] }],

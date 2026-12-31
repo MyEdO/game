@@ -689,7 +689,7 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
   };
   const accelerateur = entreeDe('spells', 'distorsion-temporelle', cat);
   const affut = (x: number, y: number, crewIds: string[] = []): Combatant => combattantDeTest({
-    id: 'affut', label: 'affut', camp: 'ennemis', pos: { x, y }, weapons: [], inert: true, wounds: blessuresDeBase(0), postes: [hydratePoste({ engin: { id: 'baliste' }, crewIds }, 'baliste', cat)],
+    id: 'affut', label: 'affut', camp: 'ennemis', pos: { x, y }, weapons: [], inert: true, wounds: blessuresDeBase(0), postes: [{ ...hydratePoste({ engin: { id: 'baliste' } }, 'baliste', cat), crewIds }],
   });
   /** Le duel naval, ses navires à portée de tir : la coque adverse, `retouche` faite. */
   const duel = (retouche?: (navire: Combatant, equipage: Combatant[]) => void) => (): string => {

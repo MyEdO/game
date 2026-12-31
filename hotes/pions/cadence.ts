@@ -9,5 +9,5 @@ const CHOIX_DE_LA_CADENCE = 'preference/combat-cadence';
 
 /** Seul le mode automatique se pilote comme la lecture d’un combat enregistré. */
 export function combatAutomatique(): boolean {
-  return zonesDesReglages(null, {}, null)['reglages.preferences'].some((e) => e.id === CHOIX_DE_LA_CADENCE && e.type === 'choix' && e.valeurs.some((v) => v.presse && v.id === `${CHOIX_DE_LA_CADENCE}/auto`));
+  return zonesDesReglages(null, null, null)['reglages.preferences'].some((e) => e.id === CHOIX_DE_LA_CADENCE && e.type === 'choix' && e.valeurs.some((v) => v.presse && v.id === `${CHOIX_DE_LA_CADENCE}/auto`));
 }

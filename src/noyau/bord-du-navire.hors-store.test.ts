@@ -13,6 +13,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { maladieAuxDes } from '../engine/maladie.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { isInanimate } from '../engine/structures';
+import { rangeeDeVoyage } from '../engine/travelTables';
 import { lotsDeCale } from '../engine/caleDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import { entreeDe, regle } from '../data/schemas/catalogue/catalogue';
@@ -76,7 +77,7 @@ const appareiller = (opts: Parameters<ReturnType<typeof get>['partirEnVoyage']>[
 /** Le nom d'un rôle de l'équipage au catalogue. */
 const role = (id: string) => garanti(entreeDe('crewRoles', id, get().catalogue), id, 'rôle').label;
 const aBord = () => get().scene!.entities.filter((e) => estDuBord(e.id));
-const consequence = (id: string): Flow => garanti(get().catalogue['sea-events.json'].boardEvents.entries.find((e) => e.id === id)?.consequence, id, 'conséquence');
+const consequence = (id: string): Flow => garanti(rangeeDeVoyage('bord', id, get().catalogue)?.consequence, id, 'conséquence');
 /** Les effets d'une feuille qui visent un membre du bord au hasard. */
 const effetsDe = (o: unknown): Effect[] => (o && typeof o === 'object'
   ? [...((o as { on?: string }).on === 'membreAuHasard' ? [o as Effect] : []), ...Object.values(o).flatMap(effetsDe)]

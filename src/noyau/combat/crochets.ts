@@ -8,7 +8,9 @@ import type { ScheduledEffect, ScheduledRespawn } from '../pendings/echeances';
 import type { CascadeStep, CascadeRoll } from '../pendings/cascade';
 import type { DispersionDifferee } from '../pendings/cloture';
 import type { SortJoue } from '../pendings/coup';
-import type { Combatant, Weapon, EffectSource } from '../../engine/types';
+import { memeLancer, type Combatant, type Weapon, type EffectSource } from '../../engine/types';
+import { memeCase } from '../monde/seating';
+import { enfilerAuJournal } from '../effets/journal';
 import { journaliser } from '../combatLog';
 import type { CombatEvent } from '../combatLog';
 import { t as tr } from '../../i18n';
@@ -64,15 +66,16 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Scene } from '../monde/scene';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { bornesDeLaScene } from '../monde/espaceDeLaScene';
-import { placerLeCouple, positionPosee, terrainSousLeCorps } from '../monde/spawn';
+import { poseEn } from '../monde/poseDuCorps';
+import { placerLeCouple, terrainSousLeCorps } from '../monde/spawn';
 import { mountOf, riderOf, dismount, desengagerLeCouple } from '../mount';
-import { trajetDegage, trajetSousTerre, trajetSubi } from '../monde/lineOfSight';
+import { losClear, pointDeVueDe, trajetDegage, trajetSousTerre, trajetSubi } from '../monde/lineOfSight';
 import { adversairesEnVue } from '../visee';
 import { canalSubi, idDeSource, libelleDeSource, sourceDejaAffrontee, sansPeurVs, isPsychImmune, PSY, sourceCombattant } from '../../engine/psychology';
 import type { SourceEnVue } from '../../engine/psychology';
 import { opPsy } from '../../engine/psych/opsPsy';
-import { voileDuLieu } from '../meteoDuLieu';
-import { flyReachable, porteeFiltree, reachable, sensDepuis, tileKey, tileFromKey } from '../monde/path';
+import { voileDuLieu, type EtatDeLaMeteo } from '../meteoDuLieu';
+import { flyReachable, porteeFiltree, reachable, sensDepuis, tientEn, tileKey, tileFromKey } from '../monde/path';
 import type { MoveEnv, pushAway, Pt } from '../monde/path';
 import { casesDansLaPortee, distanceEntre, porteeEnCases } from '../../engine/grid';
 import { harmOfOps, poidsDuMal, bestAttackEV } from '../monde/aiSpellValue';
@@ -89,7 +92,7 @@ import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import { pushStep } from '../cascade';
 import { surfaceOf, choiceStep, pushDie } from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
-import type { EntreeDuJournal } from '../../engine/journal';
+import { entreeDeSansObjet, type EntreeDuJournal } from '../../engine/journal';
 import { porteurDuFlow } from '../compagnies';
 import { avecLaMinuterie } from '../bandesDeJoueurs';
 import { DISTANCE_DU_DESARMEMENT, METRES_PAR_UNITE, DISTANCE_DE_DISPERSION } from './zoneDuSort';
@@ -324,9 +327,10 @@ export function crochetDeTeleportation(get: Get, set: SetFn): Required<Pick<OpsC
       const file = battle.teleportes ?? [], lanceur = ctx.caster ?? cible;
       const { devie, survolM, ...reste } = op;
       const jouee = { ...reste, ...(devie && effectivelyHostile(lanceur, cible) ? { devie } : {}), ...(survolM === undefined ? {} : { survolM: valeurSansTirage(survolM, lanceur, get().catalogue) }) };
-      const origine = op.depuisLeLanceur ? { ...garanti(ctx.caster?.pos, cible.id, 'case du lanceur') } : undefined;
+      const origine = op.depuisLeLanceur ? { ...garanti(ctx.caster?.pos, cible.id, 'case du lanceur') } : op.ensemble ? ctx.centreDeZone : undefined;
       const teleportes = [...file, structuredClone({ id: cible.id, cases: casesDansLaPortee(metres, echelleDe(scene)), op: jouee, label: nomDeSource(ctx), source: ctx.source, ...(origine ? { origine } : {}) })]; // #2097
-      set({ battle: { ...battle, ...teleportationEnTete(scene, { ...battle, teleportes }, get().catalogue) } });
+      set({ battle: { ...battle, ...teleportationEnTete({ ...get(), scene, battle: { ...battle, teleportes } }, get().catalogue) } });
+      suivreLeGroupe(get, set);
       if (!file.length && aiDriven(get(), lanceur)) while (get().battle?.teleportes) poserLeTeleporte(get, set, arriveeDuMoteur(get, lanceur));
       bus.emit(EVT.SCENE_DIRTY);
       return true;
@@ -362,14 +366,46 @@ export function etapeDeLArrivee(scene: Scene, index: number | string, actorId: s
   });
 }
 
-/** Le mode de la file `teleportes` de `b` : sa tête encore en jeu tient le mode `teleportation` et les cases qu'elle survole,
- *  ou, `terrain`, qu'elle atteint à la marche ; file vide, le mode se referme. HEPG 30 */
-export function teleportationEnTete(scene: Scene, b: BattleState, cat: Catalogue): Pick<BattleState, 'action' | 'reachable' | 'teleportes'> {
+/** Le mode de la file `teleportes` du combat de `s` : sa tête encore en jeu tient le mode `teleportation` et les cases qu'elle survole,
+ *  ou, `terrain`, qu'elle atteint à la marche, en vue du lanceur quand elle y mène son groupe (`ensemble`), ou la seule où son groupe est déjà parti ; file vide, le mode se
+ *  referme. HEPG 30 ; VDM 51 l.258 */
+export function teleportationEnTete(s: EtatDeLaTeleportation, cat: Catalogue): Pick<BattleState, 'action' | 'reachable' | 'teleportes'> {
+  const { scene, battle: b } = s;
   const [tete, ...reste] = b.teleportes ?? [];
   if (!tete) return { action: null, reachable: new Map(), teleportes: undefined };
   const enFile = inBattleId(b, tete.id), c = enFile ?? decorVise(scene, tete.id, cat);
-  if (!c?.pos || (enFile && isOutOfAction(enFile, cat))) return teleportationEnTete(scene, { ...b, teleportes: reste }, cat);
-  return { action: 'teleportation', reachable: arriveesPossibles(scene, b, c, tete.op, tete.cases, cat, tete.origine), teleportes: b.teleportes };
+  if (!c?.pos || (enFile && isOutOfAction(enFile, cat))) return teleportationEnTete({ ...s, battle: { ...b, teleportes: reste } }, cat);
+  const la = destinationDuGroupe(b, tete);
+  if (la) return { action: 'teleportation', reachable: new Map([[tileKey(la.x, la.y, la.z), 0]]), teleportes: b.teleportes };
+  const possibles = arriveesPossibles(scene, b, c, tete.op, tete.cases, cat, tete.origine);
+  const lanceur = tete.op.ensemble ? inBattleId(b, tete.source?.lancer?.parId) : undefined;
+  return { action: 'teleportation', reachable: lanceur?.pos ? porteeFiltree(possibles, (k) => enVue(s, lanceur, tileFromKey(k), cat)) : possibles, teleportes: b.teleportes };
+}
+
+/** L'état que lit une téléportation : la scène, son combat, et le ciel qui borne la vue. */
+export type EtatDeLaTeleportation = EtatDeLaMeteo & { scene: Scene; battle: BattleState };
+
+/** `pt` est-il dans la Ligne de Vue de `c` ? LDB 46 l.124 */
+const enVue = (s: EtatDeLaTeleportation, c: Combatant, pt: Pt, cat: Catalogue): boolean =>
+  !!c.pos && losClear(s.scene, pointDeVueDe(c, c.pos), pt, voileDuLieu(s, c), cat);
+
+/** La case où le groupe de la téléportation `t` (`ensemble`) est déjà parti, du même lancer et du même point. VDM 51 l.258 */
+const destinationDuGroupe = (b: BattleState, t: Teleportation): Pt | undefined =>
+  (t.op.ensemble ? b.zones?.find((z) => z.arrivee?.op.ensemble && memeLancer(z.arrivee.source, t.source) && (z.arrivee.origine === t.origine || (!!z.arrivee.origine && !!t.origine && memeCase(z.arrivee.origine, t.origine))))?.tiles[0] : undefined);
+
+/** Les compagnons de groupe (`ensemble`) en tête de file partent où le premier est parti ; sans case où partir, le premier reste.
+ *  VDM 51 l.258 */
+function suivreLeGroupe(get: Get, set: SetFn): void {
+  for (;;) {
+    const { battle, scene, catalogue: cat } = get(), tete = battle?.teleportes?.[0];
+    if (!battle || !scene || !tete?.op.ensemble) return;
+    const la = destinationDuGroupe(battle, tete);
+    if (la) return poserLeTeleporte(get, set, la);
+    if (battle.reachable.size) return;
+    enfilerAuJournal(get, set, [entreeDeSansObjet(nomDe(garanti(porteurParId(get(), tete.id), tete.id, 'téléporté du groupe')), { motif: 'zoneSansPlace' })], tete.id);
+    const suite = { ...battle, teleportes: battle.teleportes!.slice(1) };
+    set({ battle: { ...suite, ...teleportationEnTete({ ...get(), scene, battle: suite }, cat) } });
+  }
 }
 
 /** Les cases où l'op `op` peut faire arriver `c`, à `cases` cases au plus de la sienne ou d'`origine`, à la marche quand elle suit le `terrain` ; celles d'autrui comprises quand l'op dit ce
@@ -380,7 +416,7 @@ function arriveesPossibles(scene: Scene, b: BattleState, c: Combatant, op: OpDeT
   if (isStructure(c)) return arriveesDuBatiment(scene, b, c, cases, cat);
   const ici = garanti(c.pos, c.id, 'case du téléporté'), depart = origine ?? ici;
   const possibles = (op.terrain ? reachable : flyReachable)(scene, depart, cases, op.surLOccupant ? { ...env, ...barrieresContre(scene, b, c, cat), noStop: undefined, corpsTraverses: undefined } : env, cat);
-  if (origine && tileKey(origine.x, origine.y, origine.z) !== tileKey(ici.x, ici.y, ici.z)) possibles.delete(tileKey(origine.x, origine.y, origine.z));
+  if (origine && tileKey(origine.x, origine.y, origine.z) !== tileKey(ici.x, ici.y, ici.z) && (op.depuisLeLanceur || !tientEn(scene, origine, env, cat))) possibles.delete(tileKey(origine.x, origine.y, origine.z));
   const { survolM, terrainsFermes } = op;
   if (typeof survolM !== 'number' && !terrainsFermes) return possibles;
   return porteeFiltree(possibles, (k) => {
@@ -488,7 +524,7 @@ const hostilesDe = (battle: BattleState, c: Combatant, cat: Catalogue, filtre: (
 
 /** Les hostiles au contact de `c`, posé en `p`. LDB 13 l.169 */
 const hostilesAuContactDe = (scene: Scene, battle: BattleState, c: Combatant, p: Pt, cat: Catalogue): Combatant[] => {
-  const la = { ...(mountOf(battle, c) ?? c), pos: positionPosee(scene, p) };
+  const la = poseEn(scene, mountOf(battle, c) ?? c, p, cat);
   return hostilesDe(battle, c, cat, (o) => auContact(scene, la, o, cat));
 };
 
@@ -522,7 +558,7 @@ export function poserLeTeleporte(get: Get, set: SetFn, pt: Pt): void {
   if (isStructure(c) || !inBattleId(battle, c.id)) {
     (isStructure(c) ? teleporterLeBatiment : teleporterLeDecor)(get, set, c, pt);
     const suite = garanti(get().battle, undefined, 'combat du décor téléporté');
-    set({ battle: { ...suite, ...teleportationEnTete(garanti(get().scene, undefined, 'scène du décor téléporté'), { ...suite, teleportes: reste }, cat), preview: null } });
+    set({ battle: { ...suite, ...teleportationEnTete({ ...get(), scene: garanti(get().scene, undefined, 'scène du décor téléporté'), battle: { ...suite, teleportes: reste } }, cat), preview: null } });
     bus.emit(EVT.SCENE_DIRTY);
     return;
   }
@@ -534,10 +570,11 @@ export function poserLeTeleporte(get: Get, set: SetFn, pt: Pt): void {
     for (const corps of corpsEntraines(battle, c)) { delete corps.pos; clearEngagementOf(battle.combatants, corps.id); }
   } else faireArriver(get, set, t, pt);
   const apres = garanti(get().battle, undefined, 'combat du téléporté');
-  set({ battle: { ...apres, ...teleportationEnTete(scene, { ...apres, teleportes: reste }, cat), preview: null } });
+  set({ battle: { ...apres, ...teleportationEnTete({ ...get(), scene, battle: { ...apres, teleportes: reste } }, cat), preview: null } });
   if (t.op.surLesEngages) poserLesEtatsDeLaTeleportation(get, set, t, engages, t.op.surLesEngages.etats);
   if (t.op.devie) laisserDevier(get, set, t, t.op.devie);
   eprouverAuxBouts(get, set, t, depart);
+  suivreLeGroupe(get, set);
   bus.emit(EVT.SCENE_DIRTY);
 }
 
@@ -636,7 +673,7 @@ function valeurDeLArrivee(scene: Scene, battle: BattleState, c: Combatant, op: O
   const menace = (etats: OpEtats, sur: readonly Combatant[]): number =>
     sur.reduce((n, o) => n + harmOfOps(c, o, etats.map((id) => ({ op: 'condition', id: { id } })), cat, undefined), 0);
   const auContact = hostilesAuContactDe(scene, battle, c, p, cat);
-  const occupant = surLOccupant && battle.combatants.find((o) => o.id !== c.id && o.pos && !isOutOfAction(o, cat) && seChevauchent(scene, { ...(mountOf(battle, c) ?? c), pos: positionPosee(scene, p, cat) }, o, cat));
+  const occupant = surLOccupant && battle.combatants.find((o) => o.id !== c.id && o.pos && !isOutOfAction(o, cat) && seChevauchent(scene, poseEn(scene, mountOf(battle, c) ?? c, p, cat), o, cat));
   return (surLesEngages?.depart ? menace(surLesEngages.etats, hostilesDe(battle, c, cat, (o) => isEngagedWith(c, o, cat))) : 0)
     + (surLesEngages?.arrivee ? menace(surLesEngages.etats, auContact) : 0)
     + (occupant ? menace(surLOccupant.etats, [occupant]) * poidsDuMal(c, occupant) : 0)

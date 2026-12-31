@@ -9652,6 +9652,22 @@
     "maison": "Les Blessures suivent les Caractéristiques baissées, au lieu de perdre 3d10"
   },
   {
+    "id": "mort-sans-repos",
+    "type": "creatureTemplates",
+    "label": "Mort sans repos",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 121,
+      "note": "DSLF 114 l.68"
+    },
+    "characteristics": {},
+    "ajouteTraits": [
+      {
+        "id": "regeneration"
+      }
+    ]
+  },
+  {
     "id": "globes-de-vent-toxique",
     "type": "creatureTemplates",
     "label": "Globes de vent toxique",
@@ -9719,10 +9735,11 @@
       }
     ],
     "retireTraits": [
-      "armure"
+      "armure",
+      "a-distance"
     ],
     "seulement": [
-      "technomage-lrc"
+      "technomage"
     ]
   },
   {
@@ -9758,7 +9775,7 @@
       }
     ],
     "seulement": [
-      "technomage-lrc"
+      "technomage"
     ],
     "maison": "Le pistolet prend le profil de celui des chefs du clan (LRC 008 l.69)."
   }

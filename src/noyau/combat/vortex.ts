@@ -20,7 +20,7 @@ import type { SpellData } from '../../data';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../../engine/types';
 import { type EntreeDuJournal } from '../../engine/journal';
-import { deplacementDuVortex, findEffectTableById } from '../../data/schemas/catalogue/effectTables';
+import { deplacementDuVortex, rangeeNommee } from '../../data/schemas/catalogue/effectTables';
 import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { dir8Schema } from '../../data/schemas/grammaire/valeurs/enums';
@@ -485,7 +485,7 @@ export const TABLES = {
       const v = vortexDe(get, zoneId);
       if (!v || !step.table?.result) return {};
       const { id } = step.table.result;
-      const mouvement = garanti(findEffectTableById(step.table.tableId, get().catalogue).entries.find((r) => r.id === id)?.mouvementDuVortex, id, 'mouvement du vortex');
+      const mouvement = garanti(rangeeNommee(step.table.tableId, id, get().catalogue)?.mouvementDuVortex, id, 'mouvement du vortex');
       if (mouvement === 'disparition') return { applique: changerLaZone(get, set, v.zone, null) };
       if (mouvement === 'immobile') return { applique: deplacer(get, set, zoneId, null, 0) };
       ouvrirLaDistance(get, set, zoneId, mouvement);

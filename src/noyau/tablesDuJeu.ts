@@ -26,7 +26,11 @@ import { TABLES as pieceCoincee } from './pieceCoincee';
 import { TABLES as plongee } from './plongee';
 import { TABLES as rumeursDeCommerce } from './rumeursDeCommerce';
 import { TABLES as travelFlow } from './travelFlow';
+import { TABLES as etapesDuJour } from './etapesDuJour';
+import { TABLES as meteoPrevue } from './meteoPrevue';
+import { TABLES as campDuTrajet } from './campDuTrajet';
 import { TABLES as journeeEnSelle } from './journeeEnSelle';
+import { TABLES as planificationDuVoyage } from './planificationDuVoyage';
 import { TABLES as rencontresDeVoyage } from './rencontresDeVoyage';
 import { TABLES as restFlow } from './restFlow';
 import { TABLES as rituelFlow } from './rituelFlow';
@@ -232,6 +236,7 @@ function assembler() {
     problemeDeVehicule.appliers,
     machineEnRoute.appliers,
     pursuitFlow.appliers,
+    planificationDuVoyage.appliers,
     rencontresDeVoyage.appliers,
     restFlow.appliers,
     rituelFlow.appliers,
@@ -259,6 +264,9 @@ function assembler() {
     travailDesCompagnies.appliers,
     travelFlow.appliers,
     travelPostes.appliers,
+    campDuTrajet.appliers,
+    etapesDuJour.appliers,
+    meteoPrevue.appliers,
     triggeredTest.appliers,
     turnHooks.appliers,
     usureDArmure.appliers,
@@ -330,11 +338,9 @@ function assembler() {
       ...integrite.famillesTirables,
       ...interlude.famillesTirables,
       ...intrigueFlow.famillesTirables,
-      ...journeeEnSelle.famillesTirables,
       ...maladiesALaPorte.famillesTirables,
       ...massBattleFlow.famillesTirables,
       ...partyFlow.famillesTirables,
-      ...problemeDeVehicule.famillesTirables,
       ...rencontresDeVoyage.famillesTirables,
       ...restFlow.famillesTirables,
       ...riverVoyageFlow.famillesTirables,
@@ -342,7 +348,7 @@ function assembler() {
       ...voyageEnMer.famillesTirables,
       ...sites.famillesTirables,
       ...tavernFlow.famillesTirables,
-      ...travelFlow.famillesTirables,
+      ...etapesDuJour.famillesTirables,
       ...usureDArmure.famillesTirables,
     ],
     crochetsDeCombat: uniques('crochetsDeCombat', [...roundHooks.crochetsDeCombat, ...gages.crochetsDeCombat, ...deroute.crochetsDeCombat, ...integrite.crochetsDeCombat, ...grappins.crochetsDeCombat, ...plongee.crochetsDeCombat, ...pieceCoincee.crochetsDeCombat, ...navireOps.crochetsDeCombat, ...incendieDeCoque.crochetsDeCombat, ...objetsEnCombat.crochetsDeCombat]),

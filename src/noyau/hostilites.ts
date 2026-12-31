@@ -15,10 +15,10 @@ import { enVille, routeEnMer, type OuSurLaCarte } from './worldMap';
 /** Les parties `a` et `b` (une compagnie, ou la seule faction d'une compagnie à venir) se battent-elles à l'endroit `ou`
  *  du monde `s` : la faction de l'une réclame un objet à l'autre (`reclame`), même sans faction ; un
  *  membre de l'une a refusé de se rendre à l'autre, qui le chasse (`compagniesQuiRefusent`) ; ou, hors d'un camp en trêve (`enTreve`), leur cran
- *  (`cranEntre`) est `guerre`, ou `hostile` hors de la ville (`enVille`) ; jamais sur une route de mer (`routeEnMer`), où chacun est passager. Dans une ville attaquée (`unionDesVilles`), les siennes se battent avec qui
+ *  (`cranEntre`) est `guerre`, ou `hostile` hors de la ville (`enVille`) ; jamais sur une route de mer (`routeEnMer`), où chacun est passager. Dans une ville attaquée (`unionDesVilles`), ou que l'une des deux attaquerait en y venant, les siennes se battent avec qui
  *  l'attaque, sauf l'alliée d'une assaillante (`estAllieDe`), et jamais entre elles. Lu par les rencontres, les forces hostiles, le
  *  ralliement et la levée. Valeur maison. PUR. DSLF 060 l.49-51 ; Lustria 18 l.11-17 ; Lustria 20 l.9 ;
- *  MyEdO/game#6501 ; MyEdO/game#7191 */
+ *  MyEdO/game#6501 ; MyEdO/game#7191 ; MyEdO/game#8005 */
 export function seBattent(s: Jeu & Partial<CatalogueDeLaPartie>): (a: Partie, b: Partie, ou: OuSurLaCarte) => boolean {
   const cat = catalogueDu(s);
   const relations = relationsDe(s);
@@ -26,15 +26,15 @@ export function seBattent(s: Jeu & Partial<CatalogueDeLaPartie>): (a: Partie, b:
   const refus = new Map(s.compagnies.map((c) => [c.id, compagniesQuiRefusent(s, c.id)]));
   const chasse = (x: Partie, y: Partie) => x.id !== undefined && y.id !== undefined && refus.get(x.id)?.includes(y.id) === true;
   const reclameA = (x: Partie, y: Partie) => x.faction !== undefined && y.id !== undefined && reclamee(x.faction, y.id);
-  const union = unionDesVilles(s, (c) => enLice(s, c));
+  const unions = unionDesVilles(s, (c) => enLice(s, c));
   const enMer = new Set((s.worldMap?.routes ?? []).filter((r) => routeEnMer(r, cat)).map((r) => r.id));
   return (a, b, ou) => {
     if (!('lieu' in ou) && enMer.has(ou.route)) return false;
     if (reclameA(a, b) || reclameA(b, a) || chasse(a, b) || chasse(b, a)) return true;
     if ('lieu' in ou && enTreve(s, ou.lieu)) return false;
-    const rang = 'lieu' in ou && enVille(s.worldMap, ou, cat) ? union(ou.lieu) : null;
-    const [rangDeA, rangDeB] = [rang?.(a), rang?.(b)];
-    if (rangDeA && rangDeB) return rangDeA === rangDeB ? rangDeA === 'assaillante' && cranEntre(relations, a, b) === 'guerre' : !estAllieDe(relations, a, b) && !estAllieDe(relations, b, a);
+    const union = 'lieu' in ou && enVille(s.worldMap, ou, cat) ? unions(ou.lieu) : null;
+    const [rangDeA, rangDeB] = [union?.rang(a), union?.rang(b)];
+    if (rangDeA && rangDeB && (union!.attaquee || rangDeA === 'assaillante' || rangDeB === 'assaillante')) return rangDeA === rangDeB ? rangDeA === 'assaillante' && cranEntre(relations, a, b) === 'guerre' : !estAllieDe(relations, a, b) && !estAllieDe(relations, b, a);
     const cran = cranEntre(relations, a, b);
     return cran === 'guerre' || (cran === 'hostile' && !enVille(s.worldMap, ou, cat));
   };

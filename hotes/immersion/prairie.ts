@@ -15,6 +15,7 @@ import {
   SRGBColorSpace,
   Vector3,
 } from 'three';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Atmosphere } from './atmosphere';
 import type { ChampDuSol } from './champDuSol';
 import { VENT } from './feuillages';
@@ -26,7 +27,7 @@ export type NatureDuSol = 'pre' | 'chemin' | 'nappe' | 'terre' | 'boue';
 export const NATURES: Readonly<Record<string, NatureDuSol | undefined>> = { herbe: 'pre', route: 'chemin', eau: 'nappe', terre: 'terre', boue: 'boue' };
 
 /** Les deux couronnes de touffes autour de l'œil : leur maille (m), leur portée (m), leur largeur et leur hauteur (m). */
-const COURONNES = [{ mailleM: 0.42, deM: 0, aM: 28, largeurM: 0.72, hauteurM: 0.62 }, { mailleM: 1.35, deM: 24, aM: 120, largeurM: 2.1, hauteurM: 0.72 }] as const;
+const COURONNES = [{ mailleM: 0.34, deM: 0, aM: 26, largeurM: 0.66, hauteurM: 0.62 }, { mailleM: 1.35, deM: 24, aM: 120, largeurM: 2.1, hauteurM: 0.72 }] as const;
 /** L'œil avance d'autant (m) avant que les touffes se resèment. */
 const PAS_M = 4;
 /** Hors de cette distance (m) d'un mur, l'herbe n'est ni foulée ni broutée. */
@@ -50,10 +51,13 @@ const nuance = (x: number, z: number, pas: number, k: number) => {
   return (p * (1 - a) + q * a) * (1 - b) + (r * (1 - a) + t * a) * b;
 };
 
-/** La plante d'une touffe au point `x`, `z` du relevé, à `bordM` de la fin du pré et `murM` du mur le plus proche ; aucune où l'herbe est nue. */
-export function planteAu(x: number, z: number, bordM: number, murM: number, sort: number): { plante: Plante; taille: number } | null {
+/** L'usure d'où une herbe est une pelouse : rase, sans fleur haute ni ronce. */
+const TONDUE = 0.5;
+/** La plante d'une touffe au point `x`, `z` du relevé, à `bordM` de la fin du pré, sous une usure `usure`, et `murM` du mur le plus proche ; aucune où l'herbe est nue. */
+export function planteAu(x: number, z: number, bordM: number, murM: number, sort: number, usure: number): { plante: Plante; taille: number } | null {
   const haute = nuance(x, z, 27, 1) * 0.65 + nuance(x, z, 9, 2) * 0.35, fleurs = nuance(x, z, 17, 3), friche = nuance(x, z, 41, 4);
-  if (murM < LIBRE_M) return sort < 0.55 ? { plante: 'gazon', taille: 0.5 + 0.3 * haute } : null;
+  if (usure >= TONDUE) return { plante: sort < 0.1 ? 'trefle' : 'gazon', taille: 0.3 + 0.12 * haute + 0.08 * sort };
+  if (murM < LIBRE_M) return { plante: 'gazon', taille: sort < 0.55 ? 0.42 + 0.34 * haute : 0.2 + 0.24 * sort };
   const lisiere = bordM < 1.6;
   if (friche > 0.76 && sort > 0.55) return { plante: sort > 0.8 ? 'roncier' : 'orties', taille: 0.7 + 0.6 * haute };
   if (fleurs > 0.6 && sort > 0.72) return { plante: fleurs > 0.78 ? 'bleuets' : haute > 0.5 ? 'marguerites' : 'boutons-d-or', taille: 0.75 + 0.5 * haute };
@@ -87,9 +91,9 @@ function planteDeLaRive(x: number, z: number, bordM: number, sort: number): Retu
 /** À moins (m) d'un mur, dehors, une touffe le traverserait ; dedans, `murM` vaut zéro. */
 const MUR_M = 0.3;
 /** La touffe que le sol `sol` porte au point `x`, `z` du relevé, à `bordM` de sa limite et `murM` du mur le plus proche ; aucune dans une maison. */
-export function touffeAu(sol: NatureDuSol | undefined, { x, z, bordM, murM, sort }: { x: number; z: number; bordM: number; murM: number; sort: number }): ReturnType<typeof planteAu> {
+export function touffeAu(sol: NatureDuSol | undefined, { x, z, bordM, murM, sort, usure }: { x: number; z: number; bordM: number; murM: number; sort: number; usure: number }): ReturnType<typeof planteAu> {
   if (murM < MUR_M) return null;
-  if (sol === 'pre') return planteAu(x, z, bordM, murM, sort);
+  if (sol === 'pre') return planteAu(x, z, bordM, murM, sort, usure);
   if (sol === 'chemin') return planteDuChemin(x, z, bordM, sort);
   if (sol === 'nappe') return planteDeLaRive(x, z, bordM, sort);
   return sol === 'terre' ? planteDeLaTerre(x, z, bordM, murM, sort) : null;
@@ -100,10 +104,11 @@ const CAILLOUX = { mailleM: 0.62, aM: 45, pre: 0.012, chemin: 0.3, nappe: 0.75, 
 
 /** La planche des plantes, une par colonne, découpées à l'alpha. */
 function planche(): CanvasTexture {
-  const L = 256, H = 256, toile = document.createElement('canvas');
-  toile.width = L * PLANTES.length;
-  toile.height = H;
+  const L = 256, H = 256, NET = 2, toile = document.createElement('canvas');
+  toile.width = L * PLANTES.length * NET;
+  toile.height = H * NET;
   const c = toile.getContext('2d')!, rand = tirage(72);
+  c.scale(NET, NET);
   const brin = (x: number, haut: number, penche: number, demi: number, teinte: string) => {
     c.beginPath();
     c.moveTo(x - demi, H);
@@ -113,16 +118,16 @@ function planche(): CanvasTexture {
     c.fill();
   };
   const rond = (x: number, y: number, r: number, teinte: string) => { c.beginPath(); c.arc(x, y, r, 0, 2 * Math.PI); c.fillStyle = teinte; c.fill(); };
-  const vert = () => `hsl(${66 + rand() * 30} ${30 + rand() * 20}% ${15 + rand() * 18}%)`, paille = () => `hsl(${44 + rand() * 16} ${28 + rand() * 16}% ${34 + rand() * 16}%)`;
+  const vert = () => `hsl(${66 + rand() * 30} ${30 + rand() * 20}% ${15 + rand() * 18}%)`, paille = () => `hsl(${46 + rand() * 14} ${24 + rand() * 14}% ${22 + rand() * 12}%)`;
   PLANTES.forEach((plante, k) => {
     c.save();
     c.beginPath();
     c.rect(k * L, 0, L, H);
     c.clip();
     c.translate(k * L, 0);
-    const herbe = (n: number, h: number, sec = 0.12) => { for (let i = 0; i < n; i++) { const e = (rand() - 0.5) * 236; brin(128 + e, h * H * (0.35 + 0.6 * rand()) * (1 - Math.abs(e) / 330), (rand() - 0.5) * 64 - e * 0.12, 2 + 2.6 * rand(), rand() < sec ? paille() : vert()); } };
+    const herbe = (n: number, h: number, sec = 0.12) => { for (let i = 0; i < n; i++) { const e = (rand() - 0.5) * 236; brin(128 + e, h * H * (0.35 + 0.6 * rand()) * (1 - Math.abs(e) / 330), (rand() - 0.5) * 64 - e * 0.12, 0.8 + 1.3 * rand(), rand() < sec ? paille() : vert()); } };
     const tige = (haut: number) => { const x = 40 + 176 * rand(), p = (rand() - 0.5) * 46, h = haut * H * (0.7 + 0.28 * rand()); brin(x, h, p, 1.6, vert()); return [x + p, H - h] as const; };
-    if (plante === 'gazon') herbe(96, 0.98);
+    if (plante === 'gazon') herbe(240, 0.98);
     if (plante === 'graminees') { herbe(58, 0.68, 0.16); for (let i = 0; i < 13; i++) { const [x, y] = tige(0.97), t = `hsl(${50 + rand() * 18} ${26 + rand() * 14}% ${28 + rand() * 14}%)`; for (let j = 0; j < 10; j++) rond(x + (rand() - 0.5) * 6, y + 3 + j * 3.6, 2.1, t); } }
     if (plante === 'marguerites') { herbe(58, 0.62); for (let i = 0; i < 8; i++) { const [x, y] = tige(0.88); for (let j = 0; j < 9; j++) rond(x + 6 * Math.cos(j * 0.7), Math.max(10, y) + 4 * Math.sin(j * 0.7), 2.9, '#dcd8cc'); rond(x, Math.max(10, y), 3.4, '#c9981e'); } }
     if (plante === 'boutons-d-or') { herbe(52, 0.5); for (let i = 0; i < 14; i++) { const [x, y] = tige(0.85); rond(x, Math.max(9, y), 4.4, '#cda81a'); rond(x - 1, Math.max(9, y) - 1, 2, '#e8cf52'); } }
@@ -161,9 +166,9 @@ function gerbe(): BufferGeometry {
 
 /** Un caillou d'un mètre, aplati, ses sommets écartés au hasard. */
 function caillou(): BufferGeometry {
-  const g = new IcosahedronGeometry(0.5, 1), p = g.getAttribute('position');
+  const eclats = new IcosahedronGeometry(0.5, 2).deleteAttribute('normal').deleteAttribute('uv'), g = mergeVertices(eclats), p = g.getAttribute('position');
   for (let i = 0; i < p.count; i++) {
-    const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)], r = 0.72 + 0.5 * hasard(Math.round(x * 90), Math.round(y * 90), Math.round(z * 90));
+    const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)], r = 0.82 + 0.26 * hasard(Math.round(x * 90), Math.round(y * 90), Math.round(z * 90));
     p.setXYZ(i, x * r, y * r * 0.6, z * r);
   }
   g.computeVertexNormals();
@@ -225,10 +230,10 @@ export function prairie(champ: ChampDuSol, altitude: (x: number, z: number) => n
       if (d > aM) continue;
       const t = texelDe(x, z), sur = natures[champ.rangs[t]];
       if (!sur || !champ.distances[t] || hasard(i, j, 23) > CAILLOUX[sur] || (sur === 'nappe' && champ.bords[t] > RIVE_M * 1.6)) continue;
-      const taille = (sur === 'pre' ? 0.22 : sur === 'nappe' ? 0.1 : 0.05) + (sur === 'chemin' || sur === 'terre' ? 0.09 : 0.3) * hasard(i, j, 24) ** 3;
+      const taille = (sur === 'pre' ? 0.06 : sur === 'nappe' ? 0.08 : 0.05) + (sur === 'chemin' || sur === 'terre' ? 0.09 : sur === 'pre' ? 0.14 : 0.24) * hasard(i, j, 24) ** 3;
       pose.compose(new Vector3(x - origine.x, altitude(x, z) + taille * 0.08, z - origine.z), tourne.setFromAxisAngle(debout, 7 * hasard(i, j, 25)), new Vector3(taille, taille * (0.7 + 0.5 * hasard(i, j, 26)), taille * (0.7 + 0.5 * hasard(i, j, 27))));
       cailloux.setMatrixAt(n, pose);
-      cailloux.setColorAt(n++, teinte.setRGB(0.3, 0.28, 0.245).multiplyScalar(0.55 + 0.8 * hasard(i, j, 28)));
+      cailloux.setColorAt(n++, teinte.setRGB(0.118, 0.112, 0.098).multiplyScalar(0.55 + 0.8 * hasard(i, j, 28)));
     }
     cailloux.count = n;
     cailloux.instanceMatrix.needsUpdate = cailloux.instanceColor!.needsUpdate = true;
@@ -244,7 +249,7 @@ export function prairie(champ: ChampDuSol, altitude: (x: number, z: number) => n
       for (let j = Math.ceil((z0 - portee) / mailleM); j * mailleM < z0 + portee; j++) for (let i = Math.ceil((x0 - portee) / mailleM); i * mailleM < x0 + portee; i++) {
         const x = (i + hasard(i, j, 5) - 0.5) * mailleM, z = (j + hasard(i, j, 6) - 0.5) * mailleM, d = Math.hypot(x - x0, z - z0);
         if (d > portee || d < pres || n >= maillage.instanceMatrix.count) continue;
-        const t = texelDe(x, z), touffe = touffeAu(natures[champ.rangs[t]], { x, z, bordM: champ.bords[t], murM: champ.distances[t], sort: hasard(i, j, 7) });
+        const t = texelDe(x, z), touffe = touffeAu(natures[champ.rangs[t]], { x, z, bordM: champ.bords[t], murM: champ.distances[t], sort: hasard(i, j, 7), usure: champ.usures[t] });
         if (!touffe) continue;
         const { plante, taille } = touffe, cap = 2 * Math.PI * hasard(i, j, 8), l = largeurM * (0.75 + 0.5 * hasard(i, j, 9)) * Math.min(1, 0.2 + 0.95 * taille), h = hauteurM * taille * HAUTEURS[plante], [cs, sn] = [l * Math.cos(cap), l * Math.sin(cap)];
         m.set([cs, 0, -sn, 0, 0, h, 0, 0, sn, 0, cs, 0, x - origine.x, altitude(x, z) - 0.03, z - origine.z, 1], 16 * n);

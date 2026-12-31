@@ -59,7 +59,7 @@ import {
   harvestRaritySchema,
   harvestSizeSchema,
 } from '../../../data/schemas/grammaire/valeurs/recolte';
-import { formatMoney, libelleDuStatut } from '../../../engine/money';
+import { formatMoney, libelleDuStatut, toMoney } from '../../../engine/money';
 import {
   careerLabelFor,
   entryKey,
@@ -111,9 +111,16 @@ const equipementDeTemperature = (t: EntreeDuDataset<'weatherTemperatures'>): str
   return tr('codex.fiche.piecesEtRegles', { pieces: pieces.join(', '), regles: regles.join(' ; ') });
 };
 
-/** Les DR du Test étendu de l'Activité `a`, `null` sans Test étendu. EDOC 053 l.35 ; LDB 23 l.74-93 ; LSS 42 l.17, l.50 */
+/** Les DR du Test étendu de l'Activité `a`, `null` sans Test étendu. EDOC 053 l.35 ; LDB 23 l.74-93 ; LSS 42 l.17, l.50 ; DSLF 118 l.57 */
 function valeurDuTestEtendu(a: EntreeDuDataset<'activities'>, cat: Catalogue): string | null {
-  if (a.extended) return a.extended.drPerStage === undefined ? tr('codex.fiche.reussiteParEtape') : tr('codex.fiche.drEtape', { drPerStage: a.extended.drPerStage });
+  if (a.extended?.parTrajet) return tr('codex.fiche.unTestParTrajet');
+  if (a.extended) {
+    const { drPerStage, valeurParEtape, soin } = a.extended;
+    const dr = drPerStage === undefined ? tr('codex.fiche.reussiteParEtape') : tr('codex.fiche.drEtape', { drPerStage });
+    if (!valeurParEtape) return dr;
+    const valeur = { dr, prix: formatMoney(toMoney(valeurParEtape)) };
+    return soin?.facteur ? tr('codex.fiche.valeurParEtapeSoignee', { ...valeur, facteur: soin.facteur, drMin: soin.drMin }) : tr('codex.fiche.valeurParEtape', valeur);
+  }
   if (fabriqueDuCatalogue(a)) return tr('codex.fiche.drDuCatalogue');
   const o = ouvrageFixeDe(a);
   if (!o) return null;
@@ -159,7 +166,7 @@ function outcomeBandsSection(bands: OutcomeBand[] | undefined, cat: Catalogue): 
 //    restent des CATÉGORIES-tableau (une bande/un palier = une entité, id/label ajoutés en donnée pour
 //    l'exposition, #422) ; Disponibilité & Troc est une FICHE DE RÈGLE UNIQUE (dataset-objet, patron
 //    `waterExposure`) ; Accidents de Conduite / Ivresse restent des CATÉGORIES-tableau (id/name déjà
-//    en donnée, MÊME patron que `incidentsMonture`/`problemesVehicule`). ──
+//    en donnée). ──
 
 /** Valeur d'une règle optionnelle rendue LISIBLE (un booléen se lit « Activée »/« Désactivée », pas
  *  « true ») — `RuleValue` est une union fermée booléen | nombre | chaîne. */
@@ -478,6 +485,8 @@ export const CATEGORIES_TABLES = {
         fact(tr('codex.fiche.difficulte'), a.difficulty ? libelleDeDifficulte(a.difficulty, coeurDeLaPartie(cat)) : null),
         fact(tr('codex.fiche.activitesRequises'), typeof a.temps?.activites === 'number' && a.temps.activites > 1 ? String(a.temps.activites) : null),
         fact(tr('codex.fiche.testEtendu'), valeurDuTestEtendu(a, cat)),
+        fact(tr('codex.fiche.testSiEtat'), a.testSiEtat ? refLabelAuCatalogue('etats', a.testSiEtat, undefined, cat) : null),
+        fact(tr('codex.fiche.recuperationAuCamp'), a.recuperationAuCamp ? libelleDeDifficulte(a.recuperationAuCamp, coeurDeLaPartie(cat)) : null),
         ...[ouvrageFixeDe(a) ?? []].flat().flatMap((o) => [
           fact(tr('codex.fiche.rendement'), o.rendement ? tr('codex.fiche.rendementParDR', { parDR: o.rendement.parDR, max: o.rendement.max }) : null),
           ...(o.options ?? []).map((g) => fact(g.label, valeurDuGroupeDOptions(o, g, cat))),

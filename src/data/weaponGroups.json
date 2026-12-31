@@ -501,6 +501,36 @@
     ]
   },
   {
+    "id": "sarbacane",
+    "type": "weaponGroups",
+    "label": "Sarbacane",
+    "foundry": "throwing",
+    "munitionsFoundry": "throwing",
+    "icon": "action/tirer",
+    "kind": "weapon",
+    "combat": "distance",
+    "rendu": {
+      "id": "jet"
+    },
+    "sansAugmentation": {
+      "qualities": [
+        {
+          "id": "dangereuse"
+        }
+      ]
+    },
+    "maison": "« Les Compétences Métier appropriées » (LDB 23 l.74) ne sont pas nommées : ce sont celles dont ces objets sont l’ouvrage.",
+    "source": {
+      "book": "lustria",
+      "page": 163,
+      "note": "Lustria 67 l.139"
+    },
+    "metiers": [
+      "charpentier",
+      "sulpteur-sur-bois"
+    ]
+  },
+  {
     "id": "lancer",
     "type": "weaponGroups",
     "label": "Lancer",

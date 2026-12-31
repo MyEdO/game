@@ -60,14 +60,14 @@ export type EmblemeResolu = Pick<LigneDeGardeRobe<'embleme'>, 'id'>;
 export const dessinDeLEmbleme = ({ id }: EmblemeResolu, cat: Catalogue = catalogueDuProcessus()): string | undefined =>
   ligneDeGardeRobe('embleme', id, cat)?.svg;
 
-/** Le dessin d'un corps : son document SVG, au repère de la figurine, le point où se tient sa tête et le haut de son
- *  dessin. */
-export type DessinDuCorps = Pick<LigneDeGardeRobe<'corps'>, 'svg' | 'pointDeTete' | 'sommet'>;
+/** Le dessin d'un corps : son document SVG, au repère de la figurine, le point où se tient sa tête, le haut de son
+ *  dessin, et ses couches sous un cavalier, si on la monte. */
+export type DessinDuCorps = Pick<LigneDeGardeRobe<'corps'>, 'svg' | 'pointDeTete' | 'sommet' | 'montee'>;
 
 /** Le dessin du corps `corps` de la garde-robe. MyEdO/game#6433 */
 export function dessinDuCorps({ id }: { id: CorpsId }, cat: Catalogue = catalogueDuProcessus()): DessinDuCorps {
-  const { svg, pointDeTete, sommet } = garanti(ligneDeGardeRobe('corps', id, cat), id, 'corps de la garde-robe');
-  return { svg, pointDeTete, sommet };
+  const { svg, pointDeTete, sommet, montee } = garanti(ligneDeGardeRobe('corps', id, cat), id, 'corps de la garde-robe');
+  return { svg, pointDeTete, sommet, ...(montee && { montee }) };
 }
 
 /** L'humeur que la tenue `id` donne au visage de qui la porte. MyEdO/game#6425 */

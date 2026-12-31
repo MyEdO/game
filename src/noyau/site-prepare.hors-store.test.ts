@@ -11,6 +11,7 @@ import { itemFromTrappingById } from '../engine/items/gabarit';
 import { ouvrirLeBanc } from './banc.testkit';
 import { draineCascade, poseSurDeNonTombe } from './cascade.testkit';
 import { avecLaPosition } from './compagnies';
+import { siteIci } from './sites';
 import { OBJETS, RANGEES, ROUTE, RUINES, carteAuSite, poserLaTableDesSites } from './sites.testkit';
 
 const [ACTIVE, INACTIVE, BONUS] = ['preparation-active-de-fixture', 'preparation-inactive-de-fixture', 'bonus-de-fixture'];
@@ -42,7 +43,7 @@ function rangeeTiree(de: number, carriere: string, sujet?: string): string | und
   b.setState((s) => ({ worldMap, ...avecLaPosition(s, { lieu: RUINES }) }));
   b.actions.entrerAuSite();
   draineCascade(b.getState, 5, poseSurDeNonTombe(de));
-  return b.getState().site?.rangee;
+  return siteIci(b.getState())?.rangee;
 }
 
 describe('la préparation au dé du site (Lustria 84 l.11)', () => {

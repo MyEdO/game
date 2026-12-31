@@ -3,13 +3,12 @@ import { sansLOrdre } from './possessionsFlow';
 import { cleDeMaladieDeVoyage } from './expositionAMaladie';
 import { arriverAuLieu } from './lieuFlow';
 import { betesHorsRencontre } from './monde/combatants';
-import { emitCombatEvent } from './combatEvents';
+import { emettreLaFinDuVoyage } from './finDuTrajet';
 import { touchActors } from './combatOrParty';
 import { type MapPlace, profilDeVoyageDeLaRoute } from './worldMap';
 import { possessionLabel } from '../engine/possession';
 import { sequellesDeLaBete } from '../engine/travelTables';
 import { jouerLeFlowDeLaCompagnie } from './effets/effets';
-import { entreesDeLEmission } from './effets/journal';
 import { declareDisease } from '../engine/disease';
 import { regle } from '../data/schemas/catalogue/catalogue';
 import { cloreLEtapeDeRepos } from '../engine/rest';
@@ -20,12 +19,6 @@ import { effectifDesVoyageurs, type VoyageursDuTrajet } from './compagnies';
 import type { Get, Set } from './flowTypes';
 import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
-
-/** ÉMETTEUR UNIQUE d'`onFinDuVoyage` : le trajet des `voyageurs` s'achève à son lieu d'arrivée. DSLF 079 l.69 */
-function emettreLaFinDuVoyage(get: Get, set: Set, voyageurs: VoyageursDuTrajet): void {
-  const audience = effectifDesVoyageurs(get(), voyageurs).filter((h) => !h.dead);
-  get().ecrireAuJournal(entreesDeLEmission(get, set, (sink) => emitCombatEvent('onFinDuVoyage', { get, set, battle: null, audience, sink })));
-}
 
 /** Le groupe arrive au lieu `to` au terme de son trajet par la route `route` : il y entre (`arriverAuLieu`), et sa Phase
  *  d'arrivée se joue (`jouerLArrivee`). */
@@ -83,7 +76,7 @@ function travelArrivalCare(get: Get, set: Set, voyageurs: VoyageursDuTrajet): En
     if (p.nature !== 'bete' || !heroById.has(p.ownerId) || p.location.kind !== 'avec-son-proprietaire') return p;
     const soignees = sequellesDeLaBete(p, get().catalogue).filter((i) => !i.mount?.notHealedByCare).map((i) => i.id);
     if (!soignees.length) return p;
-    lines.push(...soignees.map((id) => entreeDeDonnee({ category: 'incidentsMonture', id }, { nature: 'sequelleDeMonte', animal: dataLabel(possessionLabel(p, get().catalogue)), levee: true })));
+    lines.push(...soignees.map((id) => entreeDeDonnee({ category: 'effectTableRows', id }, { nature: 'sequelleDeMonte', animal: dataLabel(possessionLabel(p, get().catalogue)), levee: true })));
     touched = true;
     return { ...p, mountInjuries: p.mountInjuries?.filter((id) => !soignees.includes(id)), forcage: sansLOrdre(p.forcage) };
   });

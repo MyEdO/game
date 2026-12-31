@@ -68,12 +68,12 @@ export interface LotDeCloture {
 }
 
 /** Ce qui se joue après le repos de la clôture : les lots différés, les Tests de gain, et le palier de chaque intérêt
- *  manqué, porté par un investisseur de l'Entreprise (clé de son nœud, `cleDuNoeud`). LDB 23 l.15-17 ; CRB 048 l.19 ;
+ *  manqué (`palierDeLImpaye`). LDB 23 l.15-17 ; CRB 048 l.19 ;
  *  ADE3 07 l.27-29 */
 export interface SuiteDuReposDInterlude {
   lots: { heroId: string; lots: LotDeCloture[] }[];
   testsDeGain: string[];
-  impayes: { heroId: string; entreprise: string }[];
+  impayes: import('../creances').Impaye[];
 }
 
 export interface InterludeState {

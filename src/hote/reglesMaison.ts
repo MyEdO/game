@@ -1,79 +1,85 @@
 /**
- * LES RÈGLES MAISON d'un hôte (#3041, #5081) : l'hôte les tient en valeur, les persiste au mieux sur le `Stockage` qu'il
- * fournit et les compose dans le catalogue de la partie ouverte (`composerLeJeu`, `Partie.recomposer`) ; le verrou est
- * celui du noyau (`reglesMaisonMutables`). Une lecture qui élague réécrit le jeu élagué et CUMULE son TÉMOIN dans le
- * même `Stockage` (#1463 LD.1, `hote/temoin.ts`) ; `prendreLeTemoinDesReglesMaison` le consomme. Un stockage absent
- * (`null`) ou qui lève : les règles restent celles de la session.
+ * LES RÈGLES MAISON d'un hôte (#3041, #5081, MyEdO/game#8053) : hors partie, le joueur règle celles d'un jeu, que l'hôte persiste au
+ * mieux sur le `Stockage` qu'il fournit et que chaque partie neuve de ce jeu prend (`reglesDUnePartieNeuve`) ; en partie, elles se
+ * composent dans son catalogue (`composerLeJeu`, `Partie.recomposer`), que sa sauvegarde garde, sous le verrou du noyau
+ * (`reglesMaisonMutables`). Une lecture qui élague réécrit le jeu élagué et CUMULE son TÉMOIN dans le même `Stockage`
+ * (#1463 LD.1, `hote/temoin.ts`) ; `prendreLeTemoinDesReglesMaison` le consomme.
  */
 import {
-  elaguerLePersiste, initialNet, memesRegles, OPTIONAL_RULES, reglesMaisonMutables, rienDElague,
-  type Partie, type RegleOptionnelleId, type RetraitsDElagage, type RuleValue,
+  elaguerLePersiste, memesRegles, OPTIONAL_RULES, reglesMaisonMutables, rienDElague,
+  type Partie, type RaisonDuRefus, type RegleOptionnelleId, type RetraitsDElagage, type RuleValue,
 } from '../noyau/index';
 import { regleActive, type Composition } from '../data/schemas/catalogue/catalogue';
+import { garanti } from '../lib/garanti';
 import { lireDictionnaire, type Stockage } from '../lib/stockage';
 import { composerLeJeu } from './catalogue';
+import type { JeuQuiRelitSesSauvegardes } from './sauvegardes';
 import { prendreLeTemoin, temoigner, TEMOIN_DES_RETRAITS } from './temoin';
 
-const CLE_DES_REGLES = 'wfrp4.house-rules';
-const CLE_DU_TEMOIN = 'wfrp4.house-rules.temoin';
+/** Le jeu dont l'hôte tient les règles maison hors partie. */
+export type JeuQuiSeRegle = Pick<JeuQuiRelitSesSauvegardes, 'id' | 'composition'>;
 
-/** Les règles maison d'un hôte. */
+const cleDesRegles = (jeu: JeuQuiSeRegle): string => `wfrp4.house-rules.${jeu.id}`;
+const cleDuTemoin = (jeu: JeuQuiSeRegle): string => `${cleDesRegles(jeu)}.temoin`;
+
+/** Les règles maison d'une partie, ou celles que le joueur en change. */
 type Regles = Composition['regles'];
 
 /** La partie ouverte que l'hôte règle. */
 export type PartieReglee = Pick<Partie, 'etat' | 'recomposer' | 'reprojeterLEquipement'>;
 
-/** Les règles maison que `stockage` persiste, aucune sans elles ; celles que le registre courant refuse sortent du
- *  stockage, et leur témoin y est cumulé (`hote/temoin.ts`). */
-export function reglesDuStockage(stockage: Stockage | null): Regles {
-  const persiste = lireDictionnaire(stockage, CLE_DES_REGLES);
+/** Les règles du jeu `jeu` que le joueur a changées hors partie, persistées à `stockage`, aucune sans elles ; celles que le
+ *  registre courant refuse sortent du stockage, et leur témoin y est cumulé (`hote/temoin.ts`). */
+export function reglesDuStockage(stockage: Stockage | null, jeu: JeuQuiSeRegle): Regles {
+  const persiste = lireDictionnaire(stockage, cleDesRegles(jeu));
   if (!persiste) return {};
   const { regles, retraits } = elaguerLePersiste({ regles: persiste });
   if (!rienDElague(retraits)) {
-    enregistrer(stockage, regles);
-    temoigner(stockage, CLE_DU_TEMOIN, TEMOIN_DES_RETRAITS, retraits);
+    enregistrer(stockage, jeu, regles);
+    temoigner(stockage, cleDuTemoin(jeu), TEMOIN_DES_RETRAITS, retraits);
   }
   return regles;
 }
 
-/** Le témoin des règles retirées par les lectures depuis la dernière prise, RETIRÉ de `stockage` : `null` sans
+/** Les règles d'une partie neuve du jeu `jeu` : celles de sa composition, sous celles que le joueur a changées. */
+export const reglesDUnePartieNeuve = (stockage: Stockage | null, jeu: JeuQuiSeRegle): Regles => ({ ...jeu.composition.regles, ...reglesDuStockage(stockage, jeu) });
+
+/** Le témoin des règles du jeu `jeu` retirées par les lectures depuis la dernière prise, RETIRÉ de `stockage` : `null` sans
  *  retrait. */
-export function prendreLeTemoinDesReglesMaison(stockage: Stockage | null): RetraitsDElagage | null {
-  return prendreLeTemoin(stockage, CLE_DU_TEMOIN, TEMOIN_DES_RETRAITS);
+export function prendreLeTemoinDesReglesMaison(stockage: Stockage | null, jeu: JeuQuiSeRegle): RetraitsDElagage | null {
+  return prendreLeTemoin(stockage, cleDuTemoin(jeu), TEMOIN_DES_RETRAITS);
 }
 
-/** Les règles `regles` de l'hôte, la règle `id` réglée à `valeur` sous le verrou de `partie` (hors partie : aucun),
- *  persistées et composées dans le catalogue de `partie` (`changerUneRegle`) ; `null` si le verrou refuse. */
-export function reglerUneRegleMaison(stockage: Stockage | null, regles: Regles, partie: PartieReglee | null, id: RegleOptionnelleId, valeur: RuleValue): Regles | null {
-  return changerUneRegle(stockage, regles, partie, id, (r) => ({ ...r, [id]: valeur }));
+/** Règle hors partie la règle `id` du jeu `jeu` à `valeur`, absente à son défaut, et la persiste ; celle qui revient à la
+ *  valeur du jeu quitte `stockage`. */
+export function reglerUneRegleDuJeu(stockage: Stockage | null, jeu: JeuQuiSeRegle, id: RegleOptionnelleId, valeur: RuleValue = defautDe(id)): void {
+  const { [id]: _, ...autres } = reglesDuStockage(stockage, jeu);
+  enregistrer(stockage, jeu, valeur === (jeu.composition.regles[id] ?? defautDe(id)) ? autres : { ...autres, [id]: valeur });
 }
 
-/** Les règles `regles` de l'hôte, la règle `id` remise à son défaut sous le verrou de `partie` (`changerUneRegle`) ;
- *  `null` si le verrou refuse. */
-export function remettreUneRegleMaison(stockage: Stockage | null, regles: Regles, partie: PartieReglee | null, id: RegleOptionnelleId): Regles | null {
-  return changerUneRegle(stockage, regles, partie, id, ({ [id]: _retiree, ...r }) => r);
+/** Règle la règle `id` de la partie `partie` à `valeur`, absente à son défaut, et recompose son catalogue si elle change ;
+ *  l'équipement se reprojette quand la règle le demande (`reprojetteEquipement`) et que sa valeur change. Rend le refus du verrou du
+ *  noyau, `null` sans refus. */
+export function reglerUneRegleDeLaPartie(partie: PartieReglee, id: RegleOptionnelleId, valeur?: RuleValue): RaisonDuRefus | null {
+  const verrou = reglesMaisonMutables(partie.etat());
+  if (!verrou.mutable) return verrou.reason;
+  const avant = partie.etat().catalogue;
+  const { [id]: _, ...autres } = avant.composition.regles;
+  const regles = valeur === undefined ? autres : { ...autres, [id]: valeur };
+  if (memesRegles(regles, avant.composition.regles)) return null;
+  const apres = composerLeJeu({ ...avant.composition, regles });
+  partie.recomposer(apres);
+  if (definition(id).reprojetteEquipement && regleActive(id, apres) !== regleActive(id, avant)) partie.reprojeterLEquipement();
+  return null;
 }
 
-/** Applique `changer` aux règles de l'hôte, qu'il persiste, et à celles du catalogue de la partie ouverte, qu'il
- *  recompose si elles changent ; l'équipement se reprojette quand la règle `id` le demande (`reprojetteEquipement`) et que sa valeur
- *  change. */
-function changerUneRegle(stockage: Stockage | null, regles: Regles, partie: PartieReglee | null, id: RegleOptionnelleId, changer: (r: Regles) => Regles): Regles | null {
-  if (!reglesMaisonMutables(partie?.etat() ?? { battle: null, net: initialNet() }).mutable) return null;
-  const miennes = changer(regles);
-  enregistrer(stockage, miennes);
-  const avant = partie?.etat().catalogue;
-  if (partie && avant && !memesRegles(changer(avant.composition.regles), avant.composition.regles)) {
-    const apres = composerLeJeu({ ...avant.composition, regles: changer(avant.composition.regles) });
-    partie.recomposer(apres);
-    if (OPTIONAL_RULES.find((r) => r.id === id)?.reprojetteEquipement && regleActive(id, apres) !== regleActive(id, avant)) partie.reprojeterLEquipement();
-  }
-  return miennes;
-}
+const definition = (id: RegleOptionnelleId) => garanti(OPTIONAL_RULES.find((r) => r.id === id), id, 'règle du registre');
+const defautDe = (id: RegleOptionnelleId): RuleValue => definition(id).default;
 
-function enregistrer(stockage: Stockage | null, regles: Regles): void {
+function enregistrer(stockage: Stockage | null, jeu: JeuQuiSeRegle, regles: Regles): void {
   try {
-    stockage?.setItem(CLE_DES_REGLES, JSON.stringify(regles));
+    stockage?.setItem(cleDesRegles(jeu), JSON.stringify(regles));
   } catch {
-    // quota plein / stockage indisponible : les règles restent celles de la session
+    // quota plein : la partie neuve prend les règles du jeu
   }
 }

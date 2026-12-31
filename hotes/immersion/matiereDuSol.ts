@@ -4,12 +4,13 @@
  * mousse montent au pied des murs. MyEdO/game#7264
  */
 import {
-  Color, DataArrayTexture, DataTexture, DataUtils, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, MeshStandardMaterial, NearestFilter, NoColorSpace, RepeatWrapping, RGFormat, SRGBColorSpace, type Texture,
-  Vector3,
+  Color, CompressedArrayTexture, type CompressedPixelFormat, CompressedTexture, DataArrayTexture, DataTexture, DataUtils, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, MeshStandardMaterial, NearestFilter, NoColorSpace, RepeatWrapping, RGFormat, SRGBColorSpace, type Texture,
+  Vector2, Vector3,
 } from 'three';
 import { ABRIS, FORME_DE_LA_RUE, type Atmosphere } from './atmosphere';
 import { BORD_AU_PLUS_M, type ChampDuSol } from './champDuSol';
 import { CHAMP } from './matieres';
+import { rendreALEnvoi } from './texturesCompressees';
 import { CHEMIN, type NatureDuSol, RIVE_M } from './prairie';
 
 /** Ce que la matière peint d'un terrain : ses images, sa teinte, s'il est dur (`terrains.built`), et sa nature : une nappe d'eau,
@@ -18,23 +19,41 @@ export interface TerrainPeint { albedo: Texture | null; relief: Texture | null; 
 
 const COTE_DES_IMAGES = 1024;
 
-/** Les images `images`, une par couche, `defaut` peignant celle qui manque. */
-function couches(images: readonly (Texture | null)[], defaut: string, couleur: boolean): DataArrayTexture {
+/** Les `images` décodées, une par couche, la première ligne en bas comme celle d'une texture lue seule. */
+function pileDecodee(images: readonly Texture[]): DataArrayTexture {
   const toile = document.createElement('canvas');
   toile.width = toile.height = COTE_DES_IMAGES;
   const pinceau = toile.getContext('2d', { willReadFrequently: true })!;
-  const taille = COTE_DES_IMAGES * COTE_DES_IMAGES * 4, octets = new Uint8Array(taille * images.length);
+  pinceau.setTransform(1, 0, 0, -1, 0, COTE_DES_IMAGES);
+  const taille = COTE_DES_IMAGES * COTE_DES_IMAGES * 4, octets = new Uint8Array(taille * Math.max(1, images.length));
   images.forEach((image, i) => {
-    pinceau.fillStyle = defaut;
-    pinceau.fillRect(0, 0, COTE_DES_IMAGES, COTE_DES_IMAGES);
-    if (image) pinceau.drawImage(image.image as CanvasImageSource, 0, 0, COTE_DES_IMAGES, COTE_DES_IMAGES);
+    pinceau.drawImage(image.image as CanvasImageSource, 0, 0, COTE_DES_IMAGES, COTE_DES_IMAGES);
     octets.set(pinceau.getImageData(0, 0, COTE_DES_IMAGES, COTE_DES_IMAGES).data, i * taille);
   });
-  const pile = new DataArrayTexture(octets, COTE_DES_IMAGES, COTE_DES_IMAGES, images.length);
+  const pile = new DataArrayTexture(octets, COTE_DES_IMAGES, COTE_DES_IMAGES, Math.max(1, images.length));
+  pile.generateMipmaps = true;
+  return pile;
+}
+
+/** Les `images` compressées, une par couche, toutes du même côté. */
+export function pileCompressee(images: readonly CompressedTexture[]): CompressedArrayTexture {
+  const [{ width: cote }] = images[0].mipmaps!;
+  if (images.some((t) => t.mipmaps![0].width !== cote)) throw new Error('Des images de sol de côtés différents : ' + images.map((t) => t.mipmaps![0].width).join(', '));
+  const mipmaps = images[0].mipmaps!.map(({ width, height }, i) => {
+    const couches = images.map((t) => t.mipmaps![i].data as unknown as Uint8Array), data = new Uint8Array(couches[0].length * couches.length);
+    couches.forEach((couche, rang) => data.set(couche, rang * couche.length));
+    return { data, width, height };
+  });
+  const { format, type } = images[0];
+  return rendreALEnvoi(new CompressedArrayTexture(mipmaps as unknown as ImageData[], cote, cote, images.length, format as CompressedPixelFormat, type));
+}
+
+/** Les `images` d'un sol, une par couche. */
+function pileDe(images: readonly Texture[], couleur: boolean): Texture {
+  const pile = images.length && images.every((t) => t instanceof CompressedTexture) ? pileCompressee(images) : pileDecodee(images);
   pile.wrapS = pile.wrapT = RepeatWrapping;
   pile.magFilter = LinearFilter;
   pile.minFilter = LinearMipmapLinearFilter;
-  pile.generateMipmaps = true;
   pile.anisotropy = 8;
   pile.colorSpace = couleur ? SRGBColorSpace : NoColorSpace;
   pile.needsUpdate = true;
@@ -56,7 +75,7 @@ function texturesDuChamp({ cote, distances, usures, rangs, bords }: ChampDuSol):
   terrains.minFilter = terrains.magFilter = NearestFilter;
   terrains.unpackAlignment = 1;
   deux.needsUpdate = terrains.needsUpdate = true;
-  return { mesures: deux, terrains };
+  return { mesures: rendreALEnvoi(deux), terrains: rendreALEnvoi(terrains) };
 }
 
 const SOMMETS = `
@@ -76,6 +95,8 @@ const FRAGMENTS = (n: number) => `
  uniform float pres[${n}];
  uniform float terres[${n}];
  uniform float boues[${n}];
+ /* La couche de l'albédo d'un terrain et celle de son relief, négative s'il n'en a pas. */
+ uniform vec2 rangs[${n}];
  vec3 couleurDuSol;
  vec3 bosseDuSol;
  float durDuSol;
@@ -90,11 +111,13 @@ const FRAGMENTS = (n: number) => `
  }
  /* Un sol meuble se lit deux fois, tourné, pour que son motif ne se répète pas à l'œil. */
  void couche(int k,float part,vec2 p,vec2 dx,vec2 dy) {
-   const mat2 biais=mat2(.79,.61,-.61,.79);
-   vec3 vu=textureGrad(albedos,vec3(p*.5,k),dx*.5,dy*.5).rgb,relief=textureGrad(reliefs,vec3(p*.5,k),dx*.5,dy*.5).xyz*2.-1.;
+   /* La première ligne des images est en bas. */
+   const mat2 droit=mat2(1.,0.,0.,-1.),biais=droit*mat2(.79,.61,-.61,.79);
+   vec2 rang=rangs[k];
+   vec3 vu=rang.x<0.?vec3(1.):textureGrad(albedos,vec3(droit*p*.5,rang.x),droit*dx*.5,droit*dy*.5).rgb,relief=rang.y<0.?vec3(0.,0.,1.):textureGrad(reliefs,vec3(droit*p*.5,rang.y),droit*dx*.5,droit*dy*.5).xyz*2.-1.;
    if(durs[k]<.5) {
      float autre=smoothstep(.35,.65,grain(p*.31));
-     vu=mix(vu,textureGrad(albedos,vec3(biais*p*.37,k),biais*dx*.37,biais*dy*.37).rgb,autre);
+     if(rang.x>=0.) vu=mix(vu,textureGrad(albedos,vec3(biais*p*.37,rang.x),biais*dx*.37,biais*dy*.37).rgb,autre);
      relief.xy*=1.-.5*autre;
    }
    couleurDuSol+=part*vu*teintes[k];
@@ -117,7 +140,9 @@ const PEINTURE = `
  vec2 versLaRue=vec2(murEtUsure(lieu+vec2(ECART,0.)).x-murEtUsure(lieu-vec2(ECART,0.)).x,murEtUsure(lieu+vec2(0.,ECART)).x-murEtUsure(lieu-vec2(0.,ECART)).x)/(2.*ECART);
  float net=smoothstep(.55,.9,length(versLaRue));
  vec2 dehors=versLaRue/max(length(versLaRue),.001);
- float leLong=dot(lieu,vec2(-dehors.y,dehors.x));
+ /* Le fil du mur, au seizième de demi-tour près : à mille mètres de l'origine, un rien sur sa direction brouillerait la mesure. */
+ float fil=floor(atan(dehors.y,dehors.x)*16./3.14159265+.5)*3.14159265/16.;
+ float leLong=dot(lieu,vec2(-sin(fil),cos(fil)));
  float large=grain(lieu*.17),moyen=grain(lieu*.9),menu=grain(lieu*3.7),fin=grain(lieu*14.);
  couleurDuSol=vec3(0.);bosseDuSol=vec3(0.);durDuSol=0.;nappeDuSol=0.;cheminDuSol=0.;preDuSol=0.;terreDuSol=0.;boueDuSol=0.;
  vec2 dansLeChamp=(lieu-cadreDuChamp.xy)/cadreDuChamp.z*vec2(textureSize(terrainsDuSol,0))-.5+(vec2(grain(lieu*1.9),grain(lieu*1.9+17.))-.5)*mix(.3,1.9,smoothstep(.1,.5,use));
@@ -136,20 +161,22 @@ const PEINTURE = `
  float siens=abs(autre-rang)<.5?1.:smoothstep(-fondu,fondu,versLaLimite);
  if(siens>0.) couche(int(rang+.5),siens,lieu,pasX,pasY);
  if(siens<1.) couche(int(autre+.5),1.-siens,lieu,pasX,pasY);
- vec3 terreux=texture2D(humus,lieu*.37).rgb*vec3(.98,.9,.74);
+ vec3 terreux=dot(texture2D(humus,lieu*.37).rgb,vec3(.3,.55,.15))*vec3(1.16,.92,.66);
  vec2 pente=vec2(0.);
  float presDeLOeil=1.-smoothstep(.02,.12,finesse);
+ /* Le grain de près : les miettes de terre, de deux centimètres à trois millimètres. */
+ float miettes=grainNet(lieu*53.,finesse*53.)*.6+grainNet(lieu*131.,finesse*131.)*.4;
  couleurDuSol*=(.56+.34*large+.26*moyen)*(.85+.3*menu);
  /* Un pré, sous ses touffes et au-delà d'elles : fauché, gras, brûlé de soleil. */
  float prairial=preDuSol*smoothstep(.3,2.5,mur),sec=smoothstep(.3,.7,grain(lieu*.021)*.7+grain(lieu*.07)*.3);
- couleurDuSol=mix(couleurDuSol,mix(vec3(.026,.041,.009),vec3(.056,.061,.016),sec)*(.32+.36*moyen+.3*menu+.26*fin),prairial*.94);
+ couleurDuSol=mix(couleurDuSol,mix(vec3(.036,.052,.014),vec3(.066,.07,.022),sec)*(.32+.36*moyen+.3*menu+.26*fin)*(.45+1.1*miettes),prairial*.94);
  /* Un chemin : la terre que les roues creusent, la bande d'herbe qu'elles épargnent, ses bords mangés, ses cailloux. */
  float versLeBord=abs(versLaLimite)+.3*(moyen-.5)+.22*(menu-.5);
  vec2 ornieres=vec2(versLeBord-.76,versLeBord-2.55)/.2;
  vec2 creux=exp(-ornieres*ornieres);
  float roues=cheminDuSol*(creux.x+creux.y)*(.55+.45*large);
  float enherbe=cheminDuSol*max(1.-smoothstep(${CHEMIN.bordM.toFixed(2)}-.2,${CHEMIN.bordM.toFixed(2)}+.05,versLeBord),smoothstep(${CHEMIN.bandeM[0].toFixed(2)},${CHEMIN.bandeM[0].toFixed(2)}+.2,versLeBord)*(1.-smoothstep(${CHEMIN.bandeM[1].toFixed(2)}-.2,${CHEMIN.bandeM[1].toFixed(2)},versLeBord))*smoothstep(.36,.52,grain(lieu*.23)));
- couleurDuSol=mix(couleurDuSol,vec3(.085,.057,.032)*(.6+.55*moyen+.4*menu)*(.8+.4*fin),max(cheminDuSol,terreDuSol*.8)*.92);
+ couleurDuSol=mix(couleurDuSol,vec3(.085,.057,.032)*(.6+.55*moyen+.4*menu)*(.8+.4*fin)*(.5+miettes),max(cheminDuSol,terreDuSol*.8)*.92);
  couleurDuSol=mix(couleurDuSol,vec3(.055,.072,.02)*(.55+.6*menu+.4*fin),enherbe*(.55+.45*menu));
  couleurDuSol*=1.-.62*roues;
  /* La boue d'une ruelle : des mottes piétinées, des pas qui gardent l'eau, une rigole au milieu, où les murs sont le plus loin. */
@@ -159,17 +186,17 @@ const PEINTURE = `
  float axe=petrie*(1.-smoothstep(.3,.85,length(versLaRue)+.35*(menu-.5)))*smoothstep(.55,.95,mur+.6*(moyen-.5))*(1.-smoothstep(3.,4.4,mur))*smoothstep(.3,.52,grain(lieu*.55+11.)*.7+menu*.3);
  float flanc=(mur+.5*(moyen-.5)+.22*(menu-.5))*11.4,creuse=petrie*smoothstep(.3,.6,grain(lieu*.31+23.))*smoothstep(.5,.9,mur);
  float sillon=creuse*smoothstep(.35,.95,-cos(flanc));
- couleurDuSol=mix(couleurDuSol,mix(vec3(.052,.034,.019),vec3(.118,.08,.047),menu*.6+fin*.4)*(.6+.75*moyen),petrie*.9);
- couleurDuSol*=(1.-.55*axe)*(1.-.5*sillon);
- pente+=petrie*(2.1*pas+1.3*motte*presDeLOeil)+.9*creuse*sin(flanc)*dehors;
+ couleurDuSol=mix(couleurDuSol,mix(vec3(.052,.034,.019),vec3(.118,.08,.047),menu*.35+fin*.65)*(.75+.45*moyen)*(.45+1.1*miettes),petrie*.9);
+ couleurDuSol*=(1.-.55*axe)*(1.-.22*sillon);
+ pente+=petrie*(.28*pas+.6*motte*presDeLOeil+.5*vec2(grainNet(lieu*37.,finesse*37.)-.5,grainNet(lieu*37.+19.,finesse*37.)-.5))+.3*creuse*sin(flanc)*dehors;
  /* Les galets et les cailloux, un par maille. */
- float rivage=nappeDuSol*(1.-smoothstep(${RIVE_M.toFixed(2)}-.1,${RIVE_M.toFixed(2)}+.5,versLeBord)),cailloute=max(max(cheminDuSol*(1.-enherbe)*.34,max(terreDuSol*.22*smoothstep(.35,.6,large),boueDuSol*.12)),rivage*.8);
+ float rivage=nappeDuSol*(1.-smoothstep(${RIVE_M.toFixed(2)}-.1,${RIVE_M.toFixed(2)}+.5,versLeBord)),cailloute=max(max(cheminDuSol*(1.-enherbe)*.34,max(terreDuSol*.22*smoothstep(.35,.6,large),boueDuSol*.04)),rivage*.8);
  vec2 roule=vec2(0.);
  if(cailloute>.01&&finesse<.05) for(int i=0;i<2;i++) {
    vec2 maille=lieu/(i==0?.13:.071)+float(i)*vec2(.37,.71),carre=floor(maille),au=fract(maille)-.5-.3*(vec2(rand2(carre),rand2(carre+3.))-.5);
-   float sort=rand2(carre+11.),gros=.16+.2*sort,d=length(au*vec2(1.,.8+.6*rand2(carre+5.)))/gros,la=step(rand2(carre+17.),cailloute)*(1.-smoothstep(.85,1.05+finesse*6.,d))*(1.-smoothstep(.02,.05,finesse));
-   couleurDuSol=mix(couleurDuSol,mix(vec3(.2,.185,.155),vec3(.12,.1,.08),fract(sort*9.))*(.7+.5*fin)*(1.-.35*d*d),la);
-   roule+=la*au/gros*.8;
+   float sort=rand2(carre+11.),gros=.16+.2*sort,d=length(au*vec2(1.,.8+.6*rand2(carre+5.)))/gros*(.72+.6*grain(au*7.+carre*3.7)),la=step(rand2(carre+17.),cailloute)*(1.-smoothstep(.85,1.05+finesse*6.,d))*(1.-smoothstep(.02,.05,finesse));
+   couleurDuSol=mix(couleurDuSol,mix(vec3(.15,.128,.095),vec3(.09,.072,.052),fract(sort*9.))*(.6+.7*fin)*(1.-.35*d*d),la*.85);
+   roule+=la*au/gros*.42;
  }
  pente+=roule;
  /* La crotte des rues : elle réchauffe la pierre, elle noircit la boue qu'on piétine. */
@@ -185,7 +212,8 @@ const PEINTURE = `
  float bordure=durDuSol*net*(1.-smoothstep(.55,.8,use))*smoothstep(.40-flou,.40+flou,mur)*(1.-smoothstep(.64-flou,.64+flou,mur));
  float pierre=leLong/.86,rangPierre=floor(pierre);
  float jointDePierre=smoothstep(.5-(.03+flou)/.86,.5-.01/.86,abs(fract(pierre)-.5));
- vec3 taille=vec3(.142,.122,.094)*(.62+.6*rand2(vec2(rangPierre,3.)))*(.5+.4*menu+.3*fin+.35*grain(lieu*41.));
+ vec3 taille=vec3(.142,.122,.094)*(.62+.6*rand2(vec2(rangPierre,3.)))*(.5+.4*menu+.3*fin+.35*grainNet(lieu*41.,finesse*41.));
+ taille=mix(taille,couleurDuSol*1.12,.45);
  taille*=1.-.65*jointDePierre*presDeLOeil;
  taille*=1.-.5*presDeLOeil*(1.-smoothstep(.0,.03,min(mur-.40,.64-mur)));
  couleurDuSol=mix(couleurDuSol,taille,bordure);
@@ -210,12 +238,14 @@ const PEINTURE = `
  couleurDuSol=mix(couleurDuSol,vec3(.052,.072,.022)*(.6+.9*fin),mousse*(.7-.5*bordure)*(1.-.75*petrie));
  /* La paille qu'on a perdue en route. */
  float eparse=(1.-.8*petrie)*smoothstep(.62,.9,grain(lieu*.37+5.)*.6+grain(lieu*1.3+9.)*.4+.22*use-.05)*smoothstep(.25,.6,use)*(1.-smoothstep(.006,.03,finesse));
- if(eparse>.01) for(int i=0;i<3;i++) {
+ /* Le pré garde entre ses touffes les brins couchés, verts et secs. */
+ float couches=max(eparse,prairial*(1.-smoothstep(.006,.03,finesse)));
+ if(couches>.01) for(int i=0;i<3+int(prairial*6.);i++) {
    vec2 maille=lieu/.17+float(i)*vec2(.37,.71),carre=floor(maille);
    float sort=rand2(carre+float(i)*31.),cap=6.283*sort;
    vec2 brin=mat2(cos(cap),sin(cap),-sin(cap),cos(cap))*(fract(maille)-.5);
-   float la=step(1.-eparse*.7,rand2(carre+7.+float(i)))*(1.-smoothstep(.028,.028+.17*finesse/.17+.012,abs(brin.y+.08*brin.x*brin.x)))*(1.-smoothstep(.3,.42,abs(brin.x)));
-   couleurDuSol=mix(couleurDuSol,vec3(.30,.225,.085)*(.5+.8*fract(sort*7.)),la*.9);
+   float la=step(1.-couches*mix(.7,.95,prairial),rand2(carre+7.+float(i)))*(1.-smoothstep(.028,.028+.17*finesse/.17+.012,abs(brin.y+.08*brin.x*brin.x)))*(1.-smoothstep(.3,.42,abs(brin.x)));
+   couleurDuSol=mix(couleurDuSol,mix(vec3(.30,.225,.085),mix(vec3(.05,.085,.018),vec3(.13,.105,.04),step(.72,fract(sort*13.))),prairial)*(.5+.8*fract(sort*7.)),la*.9);
  }
  /* L'ombre des murs, puis l'eau. */
  couleurDuSol*=mix(.42,1.,smoothstep(-.1,1.5,mur));
@@ -243,12 +273,13 @@ export function matiereDuSol(champ: ChampDuSol, terrains: readonly TerrainPeint[
   const { mesures, terrains: terrainsDuSol } = texturesDuChamp(champ);
   atmosphere.champDuSol.value = mesures;
   atmosphere.cadreDuChamp.value.set(champ.x, champ.z, champ.largeurM);
-  const albedos = couches(terrains.map((t) => t.albedo), '#fff', true), reliefs = couches(terrains.map((t) => t.relief), 'rgb(128,128,255)', false);
+  const peints = [...new Set(terrains.flatMap((t) => t.albedo ?? []))], bosses = [...new Set(terrains.flatMap((t) => t.relief ?? []))];
+  const albedos = pileDe(peints, true), reliefs = pileDe(bosses, false);
   const m = new MeshStandardMaterial({ name: 'sol', roughness: 0.9 });
   m.customProgramCacheKey = () => 'sol:' + terrains.length;
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, atmosphere, {
-      terrainsDuSol: { value: terrainsDuSol }, albedos: { value: albedos }, reliefs: { value: reliefs }, humus: { value: humus },
+      terrainsDuSol: { value: terrainsDuSol }, albedos: { value: albedos }, reliefs: { value: reliefs }, rangs: { value: terrains.map((t) => new Vector2(t.albedo ? peints.indexOf(t.albedo) : -1, t.relief ? bosses.indexOf(t.relief) : -1)) }, humus: { value: humus },
       origine: { value: new Vector3(origine.x, 0, origine.z) },
       teintes: { value: terrains.map((t) => new Color(t.teinte)) }, durs: { value: terrains.map((t) => Number(t.dur)) },
       ...Object.fromEntries((['nappe', 'chemin', 'pre', 'terre', 'boue'] as const).map((nature) => [`${nature}s`, { value: terrains.map((t) => Number(t.nature === nature)) }])),
@@ -256,7 +287,7 @@ export function matiereDuSol(champ: ChampDuSol, terrains: readonly TerrainPeint[
     s.vertexShader = 'uniform vec3 origine;\n' + SOMMETS + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n site=(modelMatrix*vec4(transformed,1.)).xyz+origine;');
     s.fragmentShader = 'uniform float wet,clock,rain;\n' + CHAMP + ABRIS + FORME_DE_LA_RUE + FRAGMENTS(terrains.length) + s.fragmentShader
       .replace('#include <map_fragment>', PEINTURE)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(.95,.62,moite),.09,eau);')
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(.95,.62,moite),mix(.09,.24,petrie),eau);')
       .replace('#include <normal_fragment_maps>', `
        vec3 debout=inverseTransformDirection(normal,viewMatrix);
        vec3 bosse=normalize(bosseDuSol);
@@ -264,10 +295,10 @@ export function matiereDuSol(champ: ChampDuSol, terrains: readonly TerrainPeint[
        debout=normalize(mix(debout,vec3(0.,1.,0.),eau*.92)+vec3(rides.x,0.,rides.y));
        normal=normalize((viewMatrix*vec4(debout,0.)).xyz);`)
       // L'herbe et la terre sèche ne renvoient presque rien du ciel, une eau vaseuse la moitié.
-      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n reflectedLight.indirectSpecular*=mix(.12,1.,max(durDuSol,max(eau,moite))*(1.-.55*nappeDuSol)*(1.-.85*petrie));')
+      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n reflectedLight.indirectSpecular*=mix(.12,1.,max(durDuSol,max(eau,moite))*(1.-.55*max(nappeDuSol,eau))*(1.-.85*petrie));\n reflectedLight.directSpecular*=1.-.8*petrie;')
       .replace('#include <opaque_fragment>', `
        float rasance=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);
-       outgoingLight+=mix(vec3(.23,.315,.38),vec3(.17,.155,.13),petrie)*eau*mix(.10+.76*rasance,.05+.55*rasance,nappeDuSol)*(.14+min(1.,dot(reflectedLight.indirectDiffuse,vec3(3.))));
+       outgoingLight+=mix(vec3(.23,.315,.38),vec3(.17,.155,.13),petrie)*eau*mix(.04+.6*rasance,.05+.55*rasance,nappeDuSol)*(.14+min(1.,dot(reflectedLight.indirectDiffuse,vec3(3.))));
        #include <opaque_fragment>`);
   };
   return m;

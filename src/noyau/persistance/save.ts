@@ -29,7 +29,6 @@ import { narratifDuPaquet } from '../monde/registreDesScenes';
 import { combattantsReecrits } from '../combattantsDeLEtat';
 import { competencesDeLAtelier, refusDeLEntrepriseDeDepart, type SuiteDEntreprise } from '../entreprises';
 import { designeLaCompagnie, herosPlaces } from '../compagnies';
-import { integriteDuLieuSchema } from '../../data/schemas/grammaire/integrite';
 import { geoleSchema, graviteSchema } from '../../data/schemas/grammaire/justice';
 import { relationDuContactSchema, serviceDuContactSchema } from '../../data/schemas/grammaire/contacts';
 import { estVivante, exemplairesDeLaPossession } from '../../engine/possession';
@@ -37,6 +36,7 @@ import { memeContact } from '../../engine/contacts';
 import { INTEGRITE } from '../../engine/persuasion';
 import { elaguerLePersiste, rienDElague, type RetraitsDElagage } from './elagage';
 import { sequenceRelue } from '../tavernFlow';
+import { champsDeLEtatDEtape, etatDEtapeIncoherent } from './etatDEtape';
 import { FORMAT_SAVE } from './formats.generated';
 import {
   exigerUnRefus,
@@ -47,6 +47,7 @@ import {
   type Region,
   type PlaceService,
 } from '../worldMap';
+import { seNavigue } from '../bateauDuVoyage';
 import { APPROCHES } from '../approches';
 import { allureRefusee } from '../tourDeCampagne/ordres';
 import { type OrdreDeCampagne, type RencontreDuTour, type IssuesDuTour } from '../tourDeCampagne/etat';
@@ -74,7 +75,7 @@ import {
 import { niveauDImpotSchema, soinDesRuesSchema } from '../../data/schemas/grammaire/affaire-de-ville';
 import { gouvernementSchema } from '../../data/schemas/grammaire/gouvernement';
 import { chefsDuLieuSchema, effectifDuLieuSchema, guetDuLieuSchema, posteDuLieuSchema } from '../../data/schemas/grammaire/effectif';
-import { coeurSchema, etatPoseAuLieuSchema } from '../../data/schemas/grammaire/valeurs/enums';
+import { coeurSchema, etatPoseAuLieuSchema, refusDeLaDetteSchema } from '../../data/schemas/grammaire/valeurs/enums';
 import { essaiDArmureSchema } from '../../data/schemas/grammaire/valeurs/armure';
 import { sizeCategorySchema } from '../../data/schemas/grammaire/valeurs/profil';
 import { statutSchema } from '../../data/schemas/grammaire/valeurs/recolte';
@@ -385,8 +386,10 @@ const travailSchema = z.strictObject({
   semaine: z.int().nonnegative(), depuis: z.record(z.string(), z.int().nonnegative()),
 }).optional();
 
-/** Les ventes à cours d'une compagnie (`Compagnie.ventes`) à la frontière de la save. MyEdO/game#5215 */
+/** Les ventes à cours d'une compagnie, son billet en main et ses Marchandages de billet à la frontière de la save. MyEdO/game#5215 ; MyEdO/game#6406 */
 const ventesSchema = z.strictObject({ semaine: z.int().nonnegative(), nombres: z.record(z.string(), z.int().positive()) }).optional();
+const billetSchema = z.strictObject({ routeId: z.string(), vehicule: z.string(), classeId: z.string(), routesRestantes: z.array(z.string()).min(1) }).optional();
+const marchandagesDeBilletSchema = z.record(z.string(), z.strictObject({ won: z.boolean(), drNet: z.number(), negotiator: z.boolean() })).optional();
 
 /** Les captifs qu'une compagnie laisse à régler au monde (`Compagnie.captifsARegler`) à la frontière de la save. MyEdO/game#5325 */
 const captifsAReglerSchema = z.array(z.union([
@@ -502,28 +505,33 @@ const tenueDuLieuSchema = tenueDuNoeudSchema.extend({ compagnies: z.array(compag
 
 /** Une fouille close appartient à la rangée du site et ne s'y répète pas. La découverte d'un lieu reste attachée
  *  au site déclaré sur la carte, même lorsque celui-ci n'imposait pas de rangée. Lustria 84 l.9-11, l.44 */
-const siteEnPartieSchema = z.strictObject({
-  lieu: z.string().optional(), rangee: z.string(), surPiste: z.boolean(), closes: z.array(z.string()), vaincues: z.array(z.string()).min(1).optional(),
-  vague: z.number().int().positive().optional(), voieLibre: z.boolean().optional(),
+const siteConnuSchema = z.strictObject({
+  rangee: z.string(), surPiste: z.boolean(), closes: z.array(z.string()), vaincues: z.array(z.string()).min(1).optional(),
 });
+const visiteDuGroupeSchema = z.strictObject({ vague: z.number().int().positive().optional(), voieLibre: z.boolean().optional() });
+const siteOuvertSchema = z.union([visiteDuGroupeSchema.extend({ lieu: z.string() }), visiteDuGroupeSchema.extend({ horsCarte: siteConnuSchema })]);
 
 function sitesRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
-  const valide = (site: unknown, id?: string) => {
-    const lecture = siteEnPartieSchema.safeParse(site);
-    if (!lecture.success) return false;
-    const { lieu, rangee, surPiste, closes } = lecture.data;
+  /** Le site connu `site`, du lieu `lieu` s'il est sur la carte ; `null` : refusé. */
+  const connu = (site: unknown, lieu?: string) => {
+    const lecture = siteConnuSchema.safeParse(site);
+    if (!lecture.success) return null;
+    const { rangee, surPiste, closes, vaincues = [] } = lecture.data;
     const def = rangeeDeSite(rangee, cat);
-    if (!def || new Set(closes).size !== closes.length || closes.some((f) => def.repetable || !def.fouilles.some((id) => id === f))) return false;
-    const { voieLibre, vague, vaincues = [] } = lecture.data;
-    if (new Set(vaincues).size !== vaincues.length || vaincues.some((f) => !entreeDe('activities', f, cat)?.defense || !def.fouilles.some((id) => id === f))) return false;
-    if (id !== undefined && (lieu !== id || voieLibre || vague)) return false;
-    if (voieLibre && !def.fouilles.some((f) => vague !== undefined && entreeDe('activities', f, cat)?.defense === vague)) return false;
-    if (lieu === undefined) return true;
+    if (!def || new Set(closes).size !== closes.length || closes.some((f) => def.repetable || !def.fouilles.some((id) => id === f))) return null;
+    if (new Set(vaincues).size !== vaincues.length || vaincues.some((f) => !entreeDe('activities', f, cat)?.defense || !def.fouilles.some((id) => id === f))) return null;
+    if (lieu === undefined) return def;
     const pose = data.worldMap?.places.find((p) => p.id === lieu)?.site;
-    return !!pose && (pose.rangee === undefined || pose.rangee === rangee) && (pose.surPiste ?? false) === surPiste;
+    return pose && (pose.rangee === undefined || pose.rangee === rangee) && (pose.surPiste ?? false) === surPiste ? def : null;
   };
-  return (data.site != null && !valide(data.site))
-    || Object.entries(data.sitesVisites ?? {}).some(([id, site]) => !valide(site, id));
+  const sites = data.sitesVisites ?? {};
+  if (Object.entries(sites).some(([lieu, site]) => !connu(site, lieu))) return true;
+  if (data.site == null) return false;
+  const ouvert = siteOuvertSchema.safeParse(data.site);
+  if (!ouvert.success) return true;
+  const def = 'lieu' in ouvert.data ? connu(new Map(Object.entries(sites)).get(ouvert.data.lieu), ouvert.data.lieu) : connu(ouvert.data.horsCarte);
+  const { voieLibre, vague } = ouvert.data;
+  return !def || (!!voieLibre && !def.fouilles.some((f) => vague !== undefined && entreeDe('activities', f, cat)?.defense === vague));
 }
 
 /** Le grief d'un objet (`ItemInstance.grief`) à la frontière de la save : son auteur (`GriefDeLObjet.auteur`) jugé par sa
@@ -664,7 +672,7 @@ function etatsParLieuRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
 }
 
 /** Une Entreprise (`EtatDeJeu.entreprises`) à la frontière de la save : ce que chaque héros y a investi, sa dette (sa
- *  majoration, son facteur, son niveau suspendu), le refus de l'intérêt ou de la dette, la Source que relève au choix
+ *  majoration, ce que refuse son débiteur, la minute d'où elle court, son facteur, son niveau suspendu), la Source que relève au choix
  *  chaque niveau (clé : le niveau), ce que ses Événements posent pour la période et sur le Statut de ses Sources, les
  *  Sources prises à l'interlude précédent, ses Sources inventées (leur nom, leur borne, le héros à qui elles sont
  *  ouvertes), le modificateur de ses Tests de gain, les suites de ses Événements, la Compétence de son atelier et le compte de ses biens.
@@ -674,9 +682,8 @@ const entrepriseSchema = z.strictObject({
   investi: z.record(z.string().min(1), z.int().nonnegative()),
   dette: z.strictObject({
     montant: z.int().positive(), creancier: z.string().min(1), impayes: z.int().nonnegative(), majoration: z.int().min(2).optional(),
-    facteur: z.int().min(2).optional(), niveauSuspendu: z.literal(true).optional(),
+    refus: refusDeLaDetteSchema.optional(), depuis: z.int().nonnegative().optional(), facteur: z.int().min(2).optional(), niveauSuspendu: z.literal(true).optional(),
   }).optional(),
-  refus: z.enum(['interet', 'dette']).optional(),
   relevesChoisis: z.record(z.string().regex(/^[1-9]\d*$/), z.string().min(1)).optional(),
   periode: z.array(z.strictObject({ op: z.looseObject({ op: z.string().min(1) }), jusqua: z.enum(['cloture', 'aventure', 'epuisement']) })).min(1).optional(),
   relevesDeStatut: z.array(z.strictObject({ source: z.string().min(1).optional(), standing: z.int().refine((n) => n !== 0), jusqua: z.enum(['cloture', 'aventure', 'durable']) })).min(1).optional(),
@@ -756,32 +763,6 @@ function evenementsDInterludeRefuses(data: DonneesDeSave, cat: Catalogue): boole
   });
 }
 
-/** Les champs de l'état des Étapes d'un trajet (`EtatDEtape`), à la frontière de la save : ceux d'un trajet du tour
- *  (`TrajetDuTour`) comme ceux du plan du groupe (`travelPlan`). EDOC 048 l.9, EDOC 052 l.43 ; EDOC 055 l.13 ; MyEdO/game#7127 */
-const champsDeLEtatDEtape = {
-  etapes: z.int().positive().optional(),
-  etapesOuvertes: z.int().nonnegative().optional(),
-  postes: z.record(z.string(), z.strictObject({ activityId: z.string(), freeSkill: refOuSpec('skill').optional(), gibier: z.string().optional() })).optional(),
-  stage: z.strictObject({
-    index: z.int().nonnegative(), weather: z.string(), season: z.string(), livingIds: z.array(z.string()),
-    results: z.array(z.looseObject({ activityId: z.string(), actorId: z.string() })), relevesDuCamp: z.array(z.string()),
-    ravitailles: z.record(z.string(), z.array(z.string())), integrite: integriteDuLieuSchema.optional(), close: z.literal(true).optional(),
-  }).optional(),
-  extendedProgress: z.number().nonnegative().optional(),
-  diseasesAtStart: z.array(z.string()),
-  vivresGates: z.literal(true).optional(),
-  etapeDesBetes: z.literal(true).optional(),
-  montureEnFuite: z.strictObject({ possessionUid: z.string(), cause: z.looseObject({ category: z.string(), id: z.string() }) }).optional(),
-};
-
-/** L'état des Étapes `e` est-il incohérent : plus d'Étapes ouvertes que d'Étapes, une Étape en cours qui n'est pas ouverte,
- *  ou un poste tenu par un héros hors de l'`effectif` de ses voyageurs. MyEdO/game#7127 */
-function etatDEtapeIncoherent(e: { etapes?: number; etapesOuvertes?: number; postes?: Record<string, unknown>; stage?: { index: number } }, effectif: ReadonlySet<string>): boolean {
-  const ouvertes = e.etapesOuvertes ?? 0;
-  return (e.etapes !== undefined && ouvertes > e.etapes) || (e.stage !== undefined && e.stage.index >= ouvertes)
-    || Object.keys(e.postes ?? {}).some((id) => !effectif.has(id));
-}
-
 /** Les états d'Étape de `data` sont-ils refusés : celui du plan du groupe (`travelPlan`) par la forme de ses champs
  *  (`champsDeLEtatDEtape`), lui ou celui d'un trajet du tour incohérent (`etatDEtapeIncoherent`) à l'effectif de sa
  *  compagnie, réserve comprise. MyEdO/game#7127 */
@@ -807,7 +788,7 @@ const ORDRES_DU_TOUR = {
   reperer: z.strictObject({ verbe: z.literal('reperer'), lieu: idDeLieuSchema }),
   infiltrer: z.strictObject({ verbe: z.literal('infiltrer'), lieu: idDeLieuSchema }),
   pister: z.strictObject({ verbe: z.literal('pister'), proie: z.string() }),
-  deplacer: z.strictObject({ verbe: z.literal('deplacer'), route: z.string(), vers: refDeLieuEtatSchema, mode: z.string(), heuresParJour: z.int().positive().optional() }),
+  deplacer: z.strictObject({ verbe: z.literal('deplacer'), route: z.string(), vers: refDeLieuEtatSchema, mode: z.string(), heuresParJour: z.int().positive().optional(), bateau: z.string().optional() }),
 } satisfies { [V in OrdreDeCampagne['verbe']]: z.ZodType<{ verbe: V }> };
 
 /** Un schéma par champ de `T`, les optionnels compris : un champ neuf du type s'écrit aussi à la frontière de la save. */
@@ -829,12 +810,14 @@ const tourDeCampagneSchema = z.strictObject({
     route: z.string(), mode: z.string(), depuis: refDeLieuEtatSchema, vers: refDeLieuEtatSchema, depart: z.number(), heures: z.number().positive(), H: z.number().positive(), arrivee: z.number(),
     aConfronterDepuis: z.number(), tranchesJugees: z.int().nonnegative(), faitDuDepart: z.int().nonnegative(), ...champsDeLEtatDEtape,
     contourne: z.literal(true).optional(),
-    piste: z.strictObject({ routes: z.array(z.string()).min(1), apres: z.number() }).optional(),
+    piste: z.strictObject({ routes: z.array(z.string()).min(1), apres: z.number() }).optional(), bateau: z.string().optional(),
     assaillants: z.array(z.strictObject({ profil: ref('creature'), effectif: z.int().positive(), gabarits: z.array(gabaritAppliqueSchema).min(1).optional() })).min(1).optional(),
+    surpris: z.literal(true).optional(),
+    victoire: sceneFlowSchema.optional(),
   }).refine(({ depart, arrivee, aConfronterDepuis }) => depart < arrivee && depart <= aConfronterDepuis)),
   rencontres: z.array(z.union([
     z.strictObject({ lieu: refDeLieuEtatSchema, rixe: z.literal(true).optional(), rase: z.literal(true).optional(), ...champsDeLaRencontre } satisfies ChampsDe<Extract<RencontreDuTour, { camps: unknown; lieu: unknown }>>),
-    z.strictObject({ route: z.string(), minute: z.number(), ...champsDeLaRencontre } satisfies ChampsDe<Extract<RencontreDuTour, { route: unknown }>>),
+    z.strictObject({ route: z.string(), minute: z.number(), surpris: z.literal(true).optional(), victoire: z.strictObject({ compagnie: z.string(), flow: sceneFlowSchema }).optional(), ...champsDeLaRencontre } satisfies ChampsDe<Extract<RencontreDuTour, { route: unknown }>>),
     z.strictObject({ visite: z.string(), lieu: refDeLieuEtatSchema, minute: z.number(), fait: z.int().nonnegative() } satisfies ChampsDe<Extract<RencontreDuTour, { visite: unknown }>>),
   ])),
   mainRendue: z.literal(true).optional(),
@@ -892,7 +875,7 @@ const expertsRefuses = (data: DonneesDeSave, cat: Catalogue): boolean =>
 const faitsDuTourSchema = z.array(z.strictObject({
   rang: z.int().nonnegative(),
   fait: z.looseObject({
-    genre: z.enum({ construction: 'construction', 'solde-du-lieu': 'solde-du-lieu', ordre: 'ordre', approche: 'approche', 'siege-d-une-place': 'siege-d-une-place', depart: 'depart', arrivee: 'arrivee', rencontre: 'rencontre', issue: 'issue', croisement: 'croisement', eclaireur: 'eclaireur', fouille: 'fouille', piste: 'piste', repli: 'repli', 'plans-suivis': 'plans-suivis', 'hommes-equipes': 'hommes-equipes', prise: 'prise', mort: 'mort', dissolution: 'dissolution', levee: 'levee', rumeur: 'rumeur', cloture: 'cloture', 'objectif-rempli': 'objectif-rempli', 'objectif-echoue': 'objectif-echoue', 'objectif-revele': 'objectif-revele', 'expedition-partie': 'expedition-partie', 'expedition-rentree': 'expedition-rentree', 'expedition-perdue': 'expedition-perdue', 'grief-deplace': 'grief-deplace', 'grief-eteint': 'grief-eteint', 'contrat-offert': 'contrat-offert', oubli: 'oubli', 'reponse-rentree': 'reponse-rentree', 'bras-de-fer': 'bras-de-fer', delit: 'delit', chasse: 'chasse', embuscade: 'embuscade', rapport: 'rapport', pertes: 'pertes', 'garnison-repliee': 'garnison-repliee', 'garnison-rejointe': 'garnison-rejointe', 'equipe-rentree': 'equipe-rentree', 'poste-vacant': 'poste-vacant', 'poste-pris': 'poste-pris', releve: 'releve', aguerris: 'aguerris', 'recrues-formees': 'recrues-formees', 'travail-fini': 'travail-fini', 'humeur-du-lieu': 'humeur-du-lieu', entente: 'entente', 'loyaute-d-un-chef': 'loyaute-d-un-chef', defection: 'defection', accord: 'accord', franche: 'franche', 'affaire-tranchee': 'affaire-tranchee', 'siege-de-ville': 'siege-de-ville', prisonniers: 'prisonniers', solde: 'solde', 'troupe-partie': 'troupe-partie', 'pays-du-lieu': 'pays-du-lieu', refugies: 'refugies', deserteurs: 'deserteurs', 'bande-partie': 'bande-partie' } satisfies { [G in FaitDuTour['genre']]: G }),
+    genre: z.enum({ construction: 'construction', 'solde-du-lieu': 'solde-du-lieu', ordre: 'ordre', approche: 'approche', 'siege-d-une-place': 'siege-d-une-place', depart: 'depart', arrivee: 'arrivee', rencontre: 'rencontre', issue: 'issue', croisement: 'croisement', eclaireur: 'eclaireur', fouille: 'fouille', piste: 'piste', repli: 'repli', 'plans-suivis': 'plans-suivis', 'hommes-equipes': 'hommes-equipes', prise: 'prise', mort: 'mort', dissolution: 'dissolution', levee: 'levee', rumeur: 'rumeur', cloture: 'cloture', 'objectif-rempli': 'objectif-rempli', 'objectif-echoue': 'objectif-echoue', 'objectif-revele': 'objectif-revele', 'expedition-partie': 'expedition-partie', 'expedition-rentree': 'expedition-rentree', 'expedition-perdue': 'expedition-perdue', 'grief-deplace': 'grief-deplace', 'grief-eteint': 'grief-eteint', 'contrat-offert': 'contrat-offert', oubli: 'oubli', 'reponse-rentree': 'reponse-rentree', 'bras-de-fer': 'bras-de-fer', delit: 'delit', chasse: 'chasse', embuscade: 'embuscade', rapport: 'rapport', pertes: 'pertes', 'garnison-repliee': 'garnison-repliee', 'garnison-rejointe': 'garnison-rejointe', 'equipe-rentree': 'equipe-rentree', 'poste-vacant': 'poste-vacant', 'poste-pris': 'poste-pris', releve: 'releve', aguerris: 'aguerris', 'recrues-formees': 'recrues-formees', 'travail-fini': 'travail-fini', 'humeur-du-lieu': 'humeur-du-lieu', entente: 'entente', politique: 'politique', 'loyaute-d-un-chef': 'loyaute-d-un-chef', defection: 'defection', accord: 'accord', franche: 'franche', 'affaire-tranchee': 'affaire-tranchee', 'siege-de-ville': 'siege-de-ville', prisonniers: 'prisonniers', solde: 'solde', 'troupe-partie': 'troupe-partie', 'pays-du-lieu': 'pays-du-lieu', refugies: 'refugies', deserteurs: 'deserteurs', 'bande-partie': 'bande-partie' } satisfies { [G in FaitDuTour['genre']]: G }),
     numero: z.int().positive(),
     origine: z.int().nonnegative().optional(),
     grief: z.strictObject({ objet: designeSchema, poursuite: designeSchema }).optional(),
@@ -908,7 +891,7 @@ const faitsDuTourSchema = z.array(z.strictObject({
  *  un lieu qu'il nomme (ordre, trajet, rencontre, visite) qui ne désigne aucun nœud de la carte de l'état (`resolu`), une
  *  route qu'il nomme (ordre, trajet, rencontre en chemin) absente de cette carte, un trajet parti dans l'avenir ou
  *  dont les lieux ne sont pas les deux bouts de sa route, un ordre ou un trajet à un mode que sa route ne dessert pas
- *  (`modeDesservi`, qui juge aussi le mode lui-même), ou un ordre de marche à une allure que cette carte refuse (`allureRefusee`) ? MyEdO/game#5753,
+ *  (`modeDesservi`, qui juge aussi le mode lui-même) et qu'aucun bateau de la save ne mène (`TrajetDuTour.bateau`), ou un ordre de marche à une allure que cette carte refuse (`allureRefusee`) ? MyEdO/game#5753,
  *  MyEdO/game#5585, MyEdO/game#5803, MyEdO/game#5956, MyEdO/game#5894, MyEdO/game#7015 */
 function tourRefuse(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean, cat: Catalogue): boolean {
   const archive = faitsDuTourSchema.safeParse(data.faitsDuTour);
@@ -942,7 +925,8 @@ function tourRefuse(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean, ca
   const routesNommees = [...voyages.map((v) => v.route), ...Object.values(trajets).flatMap((t) => t?.piste?.routes ?? []), ...Object.values(ordres).flatMap((o) => (o?.verbe === 'embusquer' && o.route !== undefined ? [o.route] : [])), ...rencontres.flatMap((r) => ('lieu' in r ? [] : [r.route]))];
   const modeNonDesservi = voyages.some((v) => {
     const route = routes.get(v.route);
-    return route !== undefined && !modeDesservi(route, v.mode);
+    if (v.bateau !== undefined) return !(data.possessions ?? []).some((q) => q.uid === v.bateau && q.nature === 'navire' && !q.destroyed && q.vehicleId === v.mode);
+    return route !== undefined && !modeDesservi(route, v.mode) && !('depart' in v && v.mode === 'pied' && seNavigue(route, cat));
   });
   const allureRefuseeParLaCarte = Object.values(ordres)
     .some((o) => o?.verbe === 'deplacer' && o.heuresParJour !== undefined && allureRefusee(o.heuresParJour, data.worldMap ?? null));
@@ -1062,6 +1046,7 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   for (const compagnie of data.compagnies ?? []) {
     if ((compagnie.position && !resolu(compagnie.position)) || !travailSchema.safeParse(compagnie.travail).success || !ventesSchema.safeParse(compagnie.ventes).success
       || !routesFiniesSchema.safeParse(compagnie.routesFinies).success || !captifsAReglerSchema.safeParse(compagnie.captifsARegler).success
+      || !billetSchema.safeParse(compagnie.billet).success || !marchandagesDeBilletSchema.safeParse(compagnie.marchandagesDeBillet).success
       || !parserSousCatalogue(refs('maladie').optional(), compagnie.maladiesDeLaRegion, cat).success) return true;
     if ([compagnie.vaincue, compagnie.cachee, compagnie.candidats].some((marque) => marque !== undefined && (marque !== true || !compagnie.position))) return true;
     if (compagnie.garde !== undefined && (compagnie.garde !== true || (!compagnie.position && !data.tourDeCampagne?.rencontres.some((r) => 'camps' in r && !('lieu' in r) && [...r.camps, ...r.vaincus ?? []].flat().includes(compagnie.id))))) return true;

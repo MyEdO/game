@@ -11,12 +11,12 @@
     {
       "nom": "robe",
       "palette": "corps",
-      "matiere": "prop--plume"
+      "matiere": "prop--pelage-blanc"
     },
     {
       "nom": "crins",
       "palette": "accent",
-      "matiere": "prop--laine"
+      "matiere": "prop--crin"
     },
     {
       "nom": "cuir",
@@ -30,7 +30,7 @@
     }
   ],
   "glb": {
-    "sha256": "512a7bf4ebaf1e78b0860e1026815f05f958cbeeb916ccdc988a1540083af295",
-    "octets": 49728
+    "sha256": "7be6e2582a15ff39965c2fa6a30cbf66fb66bd1a53ba888decf0ee993f3edfbd",
+    "octets": 739728
   }
 }

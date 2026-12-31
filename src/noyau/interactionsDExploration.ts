@@ -54,7 +54,8 @@ import { enEmbuscade, entiteConnue } from './visionDuGroupe';
 import { TIME_COST } from '../engine/timeCost';
 import { OCCUPER_LE_TOUR } from './tourDeCampagne/reglage';
 import { valeurSansTirage } from '../engine/formule';
-import { refuserGeste } from './refusVisible';
+import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
+import { champTenu } from './targetingHolder';
 import { refusDuService, servicesDuLieu } from './lieuFlow';
 import { refusDeDecisionDeGroupe } from './netOwnership';
 import { surfaceTientLaMain } from './modalArbiter';
@@ -550,7 +551,10 @@ export function fouilleOuverte(s: JeuDExploration): { scene: Scene; piece: RoomF
 export function creerActionsDInteraction(get: Get, set: Set) {
   return {
     cliquerLaCase: (pt, entite, opts) => {
-      if (get().battle) return void (entite ? get().cliquerLeCombattant(entite, opts) : get().cliquerLaCaseDuCombat(pt, opts));
+      if (get().battle) {
+        if (champTenu(get())) return void refuserGesteDuSiege(get, set, { motif: 'mainTenue' });
+        return void (entite ? get().cliquerLeCombattant(entite, opts) : get().cliquerLaCaseDuCombat(pt, opts));
+      }
       const refus = refusDeDecisionDeGroupe(get()) ?? (surfaceTientLaMain(get()) ? { motif: 'mainTenue' } : null);
       if (refus) return void refuserGeste(get, set, refus);
       const intention = intentionDuClicDExploration(get(), pt, entite ?? null);
