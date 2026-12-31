@@ -22,7 +22,7 @@ import { z } from 'zod';
 import { tableTotale } from '../../../lib/tableTotale';
 import { AVAILABILITIES } from '../../../engine/types';
 import { scenesSansRencontre } from '../../../engine/massBattle';
-import { avecApparenceDObjetDonne, objetDonneSpecialisableSchema } from '../grammaire/valeurs/objets';
+import { avecApparenceDObjetDonne, nombreDUnitesSchema, objetDonneSpecialisableSchema } from '../grammaire/valeurs/objets';
 import { favorLevelSchema } from '../grammaire/valeurs/recolte';
 import { jourDuCalendrierSchema } from '../grammaire/valeurs/plages';
 import { roleDansLaPoursuiteSchema } from '../grammaire/valeurs/poursuite';
@@ -54,7 +54,6 @@ import {
   executantSchema,
   compagnieDeLaPartieSchema,
   montantSansTirageSchema,
-  nombreDUnitesSchema,
   porteeDeCotisationSchema,
 } from '../grammaire/mecanique/valeursDOp';
 import { effectOpDeSceneSchema, executeesDe, extendedTestSchema } from '../grammaire/mecanique/opsRecursives';

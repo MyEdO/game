@@ -13,6 +13,7 @@ import { ACTION_PORTEURS, offreArmee, offreDeId, offresDeLActif, type Offre } fr
 import {
   cleEntree, CLE_D_ATTAQUE, CLE_DE_COMPETENCE, CLE_DE_MANOEUVRE, CLE_DE_PARCHEMIN, CLE_DE_SORT, CLE_D_OBJET, entreesPossedees, materialiserLaBarre, modeleDeParchemin, parcheminDuModele, RANGS_RAPIDES,
 } from './dispositionConsole';
+import { coutDeLAction } from './refusDuTour';
 import type { IconId } from '../data/schemas/icons';
 import type { SelecteurDAction } from '../data/schemas/defs/combat/actions';
 import type { Combatant, EntreeBarre } from '../engine/types';
@@ -37,6 +38,10 @@ export interface EmplacementRapide {
   geste: GesteDuNoyau | null;
   refus: RaisonDuRefus | null;
   armee: boolean;
+  /** Plusieurs candidats s'offrent à son action : sa pression les donne à choisir. */
+  aChoisir: boolean;
+  /** Ce qu'elle prend au Tour (`coutDeLAction`). */
+  economie: ActionDef['coutAction'];
 }
 
 /** Le MODÈLE qu'une case désigne, par le genre de candidat que son action déclare (`ActionDef.candidates`) : le préfixe
@@ -88,23 +93,29 @@ const SURFACES_RANGEES: ReadonlySet<ActionDef['surface']> = new Set<ActionDef['s
 
 const modeleDeLAction = (def: ActionDef): Modele | undefined => def.candidates && MODELES[def.candidates];
 
-/** L'entrée qui range l'offre `o` : le modèle qu'elle désigne, ou son action quand elle s'offre une seule fois ; `null`
+/** Les sélecteurs dont l'action se range une fois : sa case joue son premier candidat ouvert, ou les donne à choisir (`EmplacementRapide.aChoisir`). */
+const RANGES_UNE_FOIS: ReadonlySet<SelecteurDAction> = new Set<SelecteurDAction>(['armes-a-recharge', 'allies-a-encourager', 'allies-a-portee-de-voix']);
+
+/** L'entrée qui range l'offre `o` : le modèle qu'elle désigne, ou son action quand elle s'offre une seule fois (`RANGES_UNE_FOIS` compris) ; `null`
  *  pour une offre qui se joue sur l'entité ou l'objet d'un instant (`ACTION_PORTEURS` sans `MODELES`), qui ne se range pas. */
 function entreeDeLOffre(heros: Combatant, o: Offre): EntreeBarre | null {
   if (!SURFACES_RANGEES.has(o.def.surface)) return null;
   const m = modeleDeLAction(o.def);
-  if (!m) return o.def.candidates && ACTION_PORTEURS[o.def.candidates] ? null : { actionId: o.def.id, cle: o.def.id };
+  if (!m) return o.def.candidates && !RANGES_UNE_FOIS.has(o.def.candidates) && ACTION_PORTEURS[o.def.candidates] ? null : { actionId: o.def.id, cle: o.def.id };
   const modele = m.deLOffre(o, heros);
   return modele === undefined ? null : { actionId: o.def.id, cle: `${m.prefixe}${modele}` };
 }
 
-/** Les offres de l'actif `heros` qui se rangent (`entreeDeLOffre`), la première de chaque entrée, par sa clé. */
-function offresRangees(etat: Jeu & Partial<CatalogueDeLaPartie>, heros: Combatant): Map<string, { entree: EntreeBarre; offre: Offre }> {
+/** Les offres de l'actif `heros` qui se rangent (`entreeDeLOffre`), la première ouverte de chaque entrée, sinon sa première, par sa clé ; `aChoisir` : plusieurs candidats ouverts sous elle. */
+function offresRangees(etat: Jeu & Partial<CatalogueDeLaPartie>, heros: Combatant): Map<string, { entree: EntreeBarre; offre: Offre; aChoisir: boolean }> {
   const battle = garanti(etat.battle, heros.id, 'combat des emplacements rapides');
-  const parCle = new Map<string, { entree: EntreeBarre; offre: Offre }>();
+  const parCle = new Map<string, { entree: EntreeBarre; offre: Offre; aChoisir: boolean }>();
   for (const offre of offresDeLActif({ active: heros, battle, scene: etat.scene, netMode: etat.net.mode, gameTime: etat.gameTime, state: etat, catalogue: catalogueDu(etat) })) {
     const entree = entreeDeLOffre(heros, offre);
-    if (entree && !parCle.has(cleEntree(entree))) parCle.set(cleEntree(entree), { entree, offre });
+    if (!entree) continue;
+    const tenue = parCle.get(cleEntree(entree));
+    if (!tenue || (!tenue.offre.gate.ok && offre.gate.ok)) parCle.set(cleEntree(entree), { entree, offre, aChoisir: false });
+    else if (offre.gate.ok && offre.def.candidates && RANGES_UNE_FOIS.has(offre.def.candidates)) tenue.aChoisir = true;
   }
   return parCle;
 }
@@ -128,14 +139,14 @@ export function garnituresDe(etat: Jeu & Partial<CatalogueDeLaPartie>, heros: Co
 
 /** `heros` et la barre qu'il aura au combat : hors combat, matérialisée d'avance (`materialiserLaBarre`). */
 export const aSaBarre = (etat: Jeu & Partial<CatalogueDeLaPartie>, heros: Combatant): Combatant =>
-  (etat.battle ? heros : materialiserLaBarre(heros, objetDuNarratif(etat.campaignNarratif, catalogueDu(etat))));
+  (etat.battle ? heros : materialiserLaBarre(heros, objetDuNarratif(etat.campaignNarratif, catalogueDu(etat)), catalogueDu(etat)));
 
 /** Le nom de ce que porte l'entrée `e` de l'action `def` pour `heros` : son modèle au catalogue, sinon le candidat de son offre `o`,
  *  sinon l'action. */
 function nomDeLEntree(etat: Jeu & Partial<CatalogueDeLaPartie>, heros: Combatant, def: ActionDef, e: EntreeBarre, o: Offre | undefined): string {
   const cat = catalogueDu(etat);
   const m = modeleDeLAction(def);
-  return m?.libelle(e.cle.slice(m.prefixe.length), objetDuNarratif(etat.campaignNarratif, cat), cat, heros) ?? o?.candidat ?? def.label;
+  return m?.libelle(e.cle.slice(m.prefixe.length), objetDuNarratif(etat.campaignNarratif, cat), cat, heros) ?? (def.candidates && RANGES_UNE_FOIS.has(def.candidates) ? undefined : o?.candidat) ?? def.label;
 }
 
 /** Le sort que lance l'entrée `e` de l'action `def` ; `null` : un objet ou une action. */
@@ -155,9 +166,9 @@ export function emplacementsRapides(etat: Jeu & Partial<CatalogueDeLaPartie>, he
     const e = barre?.rangs[rang];
     if (!e) return null;
     const action = offreDeId(e.actionId, catalogue);
-    if (!action) return { entree: e, label: e.actionId, sort: null, icon: 'interface/interdit', geste: null, refus: { motif: 'plusEnMain' }, armee: false };
+    if (!action) return { entree: e, label: e.actionId, sort: null, icon: 'interface/interdit', geste: null, refus: { motif: 'plusEnMain' }, armee: false, aChoisir: false, economie: 'aucun' };
     const m = modeleDeLAction(action);
-    const o = offres?.get(cleEntree(e))?.offre;
+    const rangee = offres?.get(cleEntree(e)), o = rangee?.offre;
     const ouverte = possedees && (!m?.possede || possedees.has(cleEntree(e)));
     return {
       entree: e,
@@ -167,6 +178,8 @@ export function emplacementsRapides(etat: Jeu & Partial<CatalogueDeLaPartie>, he
       geste: o?.geste ?? null,
       refus: ouverte ? null : o ? refusDeLOffre(o) : m?.possede ? { motif: 'plusEnMain' } : { motif: 'offreAbsente', action: { id: action.id } },
       armee: o ? offreArmee(etat, o.def, o.args) : false,
+      aChoisir: rangee?.aChoisir ?? false,
+      economie: coutDeLAction(action, heros),
     };
   });
 }

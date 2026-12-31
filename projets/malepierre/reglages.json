@@ -1907,8 +1907,20 @@
    {
     "id": "charger",
     "serie": "combat",
-    "cible": ".main [data-id=\"charge\"]:enabled",
-    "texte": "**Charger** porte le premier coup, avec un bonus. Touchez-le, puis l’ennemi. Trop loin ? Avancez d’abord."
+    "cible": ".main .gs-rapides [aria-label=\"Charger\"]:not([aria-disabled=\"true\"])",
+    "texte": "**Charger** porte le premier coup, avec un bonus : touchez-le, puis l’ennemi."
+   },
+   {
+    "id": "gestes",
+    "quand": "ensuite",
+    "cible": ".main [data-id=\"autres-gestes\"]:enabled",
+    "texte": "**Gestes** ouvre tout le reste de ce qu’il sait faire."
+   },
+   {
+    "id": "rapides",
+    "quand": "ensuite",
+    "cible": ".main .gs-rapides .case-r:nth-child(4)",
+    "texte": "Ces raccourcis sont à vous. **Appuyez longtemps** sur l’un d’eux, ou au clic droit, pour y ranger un autre geste."
    },
    {
     "id": "attaquer",
@@ -1925,7 +1937,7 @@
    {
     "id": "fin-du-tour",
     "serie": "combat",
-    "cible": ".main:has(#etat [data-jouee]) [data-id=\"fin-de-tour\"]",
+    "cible": ".main:has(.gs-actif [data-jouee]) [data-id=\"fin-de-tour\"]",
     "texte": "Plus rien à faire ? **Fin du tour**, et c’est au suivant, en haut de l’écran."
    },
    {

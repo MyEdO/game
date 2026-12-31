@@ -26,6 +26,7 @@ import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { donnerUnTourNeuf, MELEE } from './combatDeTest.testkit';
 import { offresDeLActif } from './actionRegistry';
 import { gesteDIncantation } from './combat/gestes/magie';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { materialiserLaBarre } from './dispositionConsole';
 import { nomDe } from '../engine/nom';
 import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
@@ -358,7 +359,7 @@ describe('Sort lu au grimoire (LDB 46 l.135 ; LDB 47 l.21 ; VDM 76 l.26)', () =>
   });
 
   it('les emplacements rapides ne se garnissent pas d’un Sort lu au grimoire', () => {
-    const w = materialiserLaBarre({ ...lectrice(), barre: undefined }, () => undefined);
+    const w = materialiserLaBarre({ ...lectrice(), barre: undefined }, () => undefined, catalogueDuProcessus());
     const cles = Object.values(w.barre?.rangs ?? {}).map((e) => e?.cle);
     expect(cles).toContain(`sort-${PETIT.id}`);
     expect(cles).not.toContain(`sort-${GRAND.id}`);

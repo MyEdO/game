@@ -2072,6 +2072,20 @@
     "fate": 1
    }
   },
+  "talents": {
+   "seigneur-de-guerre": {
+    "label": "Meneur de bande",
+    "maison": "Seigneur de guerre dans Malepierre : Commandement entre aussi dans toute carrière de qui le porte, comme Artiste y met l’Art (CRB 021 l.51, l.720). MyEdO/game#5215",
+    "passive": [
+     {
+      "op": "grantCareerSkill",
+      "skill": {
+       "id": "commandement"
+      }
+     }
+    ]
+   }
+  },
   "spells": {
    "avantage-de-tzeentch": {
     "duration": {

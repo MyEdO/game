@@ -66,12 +66,28 @@ describe('le combat en scène', () => {
     expect(textes(poser(tourDeScene(tour(), dessins, { pressee: 'offre/sort' })), '[data-piece="liste"] .gs-ligne')).toEqual(['hate', 'bond']);
   });
 
+  it('le jeu d’armes se prend à côté de l’attaque, hors des gestes ; à plusieurs, sa liste s’ouvre (MyEdO/game#7778)', () => {
+    const jeux = (...noms: string[]) => ({ ...tour(), 'combat.offres': [...tour()['combat.offres'], { ...choix('offre/panoplie', 'Changer d’armes', noms.map((n) => offre(n, undefined))), place: 'gestes' as const }] });
+    const bouton2 = (z: ReturnType<typeof jeux>) => poser(tourDeScene(z, dessins)).querySelectorAll<HTMLElement>('.gs-attaque button')[1]!;
+    expect([bouton2(jeux('arc')).textContent, jeuDuClic(bouton2(jeux('arc')))]).toEqual(['Changer d’armes', { suite: [] }]);
+    expect(bouton2(jeux('arc', 'hache')).dataset.id).toBe('offre/panoplie');
+    expect(textes(poser(tourDeScene(jeux('arc'), dessins, { pressee: 'autres-gestes' })), '.gs-autres .gs-geste')).not.toContain('Changer d’armes');
+  });
+
+  it('un geste dit sous son nom ce qu’il prend au tour, une case comme une offre ; rien quand il n’y prend rien', () => {
+    const z = { ...tour(), 'combat.rapides': [{ ...bouton('rapide/0', 'Encourager', { suite: [] }), cout: 'Gratuit' }, bouton('rapide/1', 'Hâte', { suite: [] })], 'combat.offres': [choix('economie', 'Action', [{ ...offre('attaque', 'action'), icone: 'action/attaquer', cout: 'Action' }])] };
+    const page = poser(tourDeScene(z, dessins));
+    expect([textes(page, '.gs-attaque small'), [...page.querySelectorAll('.case-r')].map((c) => c.querySelector('small')?.textContent)]).toEqual([['Action'], ['Gratuit', undefined]]);
+  });
+
   it('un emplacement libre est une case creuse sans mot, qui s’ouvre pour se garnir ; un plein porte son nom et se joue', () => {
     const page = poser(tourDeScene(tour(), dessins));
     const cases = [...page.querySelectorAll<HTMLElement>('.case-r')].map((c) => [c.dataset.menu, c.querySelector('button')!]  as const);
     expect(cases.map(([, b]) => b.querySelector('span')?.textContent)).toEqual(['Hâte', undefined]);
     expect(cases.map(([menu, b]) => [menu, b.dataset.a, b.dataset.bulle?.split('\n')[0], b.querySelector('kbd')?.textContent])).toEqual([['rapide/0', undefined, MOTS_DU_COMBAT.changer, '1'], ['rapide/1', 'garnir', MOTS_DU_COMBAT.garnir, undefined]]);
     expect(jeuDuClic(page.querySelector('.case-r button')!)).toEqual({ suite: [] });
+    const aChoisir = { ...bouton('rapide/0', 'Transmettre', { suite: [] }), ouvre: 'offre/sort' };
+    expect(poser(tourDeScene({ ...tour(), 'combat.rapides': [aChoisir] }, dessins)).querySelector<HTMLElement>('.case-r button')!.dataset.id, 'plusieurs cibles : sa liste s’ouvre').toBe('offre/sort');
     const refusee = { ...bouton('mur', 'Mur', { suite: [] }, false, 'Pas maintenant') };
     const garnie = poser(tourDeScene(tour(), dessins, { garniture: { ...mira('neutre'), id: 'rapide/1', nom: 'Emplacement 2', elements: [refusee] } }));
     const ligneFermee = garnie.querySelector<HTMLElement>('[data-piece="liste"] .gs-ligne')!;

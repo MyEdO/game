@@ -246,10 +246,10 @@ describe('la page Rencontres', () => {
       const jouerJusquALaMain = async () => {
         await jouer(racine);
         vi.runAllTimers();
-        jouerAuClic(ecran, () => !!ecran.querySelector('.main [data-a="garnir"]'));
+        jouerAuClic(ecran, () => !!ecran.querySelector('.main .case-r > button'));
       };
       const ranger = (rang: number, action: string) => {
-        cliquer(ecran.querySelector(`.main .case-r:nth-child(${rang}) [data-a="garnir"]`)!);
+        ecran.querySelector(`.main .case-r:nth-child(${rang}) button`)!.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
         cliquer([...ecran.querySelectorAll('.main [data-piece="liste"] [data-jeu]')].find((b) => b.textContent === action)!);
       };
       const ecran = racine.querySelector<HTMLElement>('.combat')!;
@@ -272,7 +272,12 @@ describe('la page Rencontres', () => {
 
   it('quitter le combat revient à la rencontre, inchangée et sans bilan, prête à se rejouer (MyEdO/game#7797)', async () => {
     const racine = ouverte([], [duel()], 'Duel');
-    const avant = JSON.stringify(rencontresGardees());
+    const contenu = () => JSON.stringify(rencontresGardees(), (cle, valeur) => {
+      if (cle !== 'combat' || !valeur) return valeur;
+      const { barre: _rangee, ...reste } = valeur;
+      return Object.keys(reste).length ? reste : undefined;
+    });
+    const avant = contenu();
     await jouer(racine);
     vi.runAllTimers();
     const ecran = racine.querySelector<HTMLElement>('.combat')!;
@@ -281,7 +286,7 @@ describe('la page Rencontres', () => {
     quitter(ecran);
     expect(partir()).toBe(true);
     expect([combatOuvert(), racine.querySelector<HTMLElement>('.rencontres-en-scene')!.hidden, document.activeElement]).toEqual([false, false, bouton(racine, 'jouerLaRencontre')]);
-    expect([JSON.stringify(rencontresGardees()), bilan(racine)]).toEqual([avant, undefined]);
+    expect([contenu(), bilan(racine)]).toEqual([avant, undefined]);
     await jouer(racine);
     vi.runAllTimers();
     expect(combatOuvert()).toBe(true);

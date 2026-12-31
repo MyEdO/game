@@ -82,10 +82,15 @@
 .gs-combat :is(.gs-geste, #fin > button):not([aria-disabled="true"]):hover > .gs-medaillon, .gs-combat button.gs-medaillon:hover { transform: translateY(-2px); }
 .gs-combat :is(.gs-medaillon.tenu, .gs-geste.tenu > .gs-medaillon, #fin.pleine .gs-medaillon) { filter: drop-shadow(0 0 2px var(--gs-lueur)) drop-shadow(0 0 7px var(--gs-lueur)); }
 .gs-combat .gs-medaillon.vide.tenu { border-color: var(--gs-lueur); filter: none; }
+/* ce qu'un geste prend au tour, sous son nom */
+.gs-combat .gs-geste > small { margin-top: -3px; font: 500 11px/12px "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
 .gs-combat .gs-geste.tenu { color: var(--gs-or-vif); }
 .gs-combat :is(.gs-geste, .gs-medaillon)[aria-disabled="true"], .gs-combat #fin > [aria-disabled="true"] { filter: grayscale(.85); opacity: .5; }
 .gs-attaque .gs-medaillon, .gs-combat #fin .gs-medaillon { width: var(--g); height: var(--g); }
-.gs-attaque .objet-peint { width: 100%; height: 100%; clip-path: circle(47%); }
+.gs-attaque { display: flex; align-items: flex-end; gap: 4px; }
+.gs-attaque > .gs-geste + .gs-geste { max-width: 58px; }
+.gs-attaque > .gs-geste + .gs-geste > .gs-medaillon { width: var(--m); height: var(--m); }
+.gs-attaque > .gs-geste:first-child .objet-peint { width: 100%; height: 100%; clip-path: circle(47%); }
 .gs-console > .gs-rapides { display: grid; grid-template-columns: repeat(6, 62px); align-items: start; gap: 4px; }
 .gs-rapides > .case-r { display: grid; justify-items: center; }
 .gs-combat .gs-rapides .gs-geste { gap: 4px; font: 500 12.5px/13px "Alegreya Sans", sans-serif; hyphens: auto; }

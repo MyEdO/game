@@ -163,3 +163,8 @@ export const formeDeTeteSchema = enumNomme(LIBELLES_DES_FORMES_DE_TETE);
  *  déclaration pour `defs/personnages/presets-de-personnage.ts` et `defs/sante/mutations.ts`. */
 export const formesDeTeteSchema = z.partialRecord(formeDeTeteSchema, z.number().min(0).max(1));
 export type FormesDeTete = z.infer<typeof formesDeTeteSchema>;
+
+/** Un nombre d'unités d'un objet, que chaque champ borne à son sens. */
+export const nombreDUnitesSchema = z.number().int();
+/** Au moins une unité d'un objet. */
+export const unitesSchema = nombreDUnitesSchema.min(1);

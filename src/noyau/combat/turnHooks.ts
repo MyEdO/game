@@ -81,7 +81,7 @@ export function fireTurnStartTriggers(get: Get, set: SetFn, c: Combatant): void 
   const etat = get();
   const cat = catalogueDu(etat);
   if (!isOutOfAction(c, cat)) {
-    const { barre } = materialiserLaBarre(c, objetDuNarratif(etat.campaignNarratif, cat));
+    const { barre } = materialiserLaBarre(c, objetDuNarratif(etat.campaignNarratif, cat), cat);
     if (barre !== c.barre) c.barre = barre;
   }
   // LDB 19 l.40

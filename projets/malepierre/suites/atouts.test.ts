@@ -16,6 +16,7 @@ import { itemFromTrappingById } from '../../../src/engine/items/gabarit';
 import { recomputeLoadout } from '../../../src/engine/items/armesDuPorteur';
 import { effectiveMovement } from '../../../src/engine/encumbrance';
 import { testValue } from '../../../src/engine/skills';
+import { careerSkillAdditions } from '../../../src/engine/talentEffects';
 import { traitsPortes } from '../../../src/engine/talentsPossedes';
 import type { Combatant } from '../../../src/engine/types';
 import { composerLeJeu } from '../../../src/hote/catalogue';
@@ -47,6 +48,17 @@ beforeEach(() => {
   ennemi = combatReduit(banc, testScene(), ['h1', 'h2'].map((id) => ({ ...heroDuDuel(), id, label: id })), 1).E[0]!.id;
   for (const c of banc.getState().battle!.combatants) { c.wounds = blessuresDeBase(200, 200, c); c.talents = []; }
   poser('h1', 5); poser('h2', 6); poser(ennemi, 14);
+});
+
+it('le meneur de bande : Commandement entre dans sa carrière et ses ordres dans sa barre, sa voix contre la Peur gardée', () => {
+  const ranges = () => { fireTurnStartTriggers(banc.getState as never, banc.setState as never, lu('h1')); return Object.values(lu('h1').barre!.rangs).map((e) => e?.actionId); };
+  lu('h1').skills = [];
+  expect(ranges()).not.toContain('encourager');
+  doter('h1', 'seigneur-de-guerre');
+  delete lu('h1').barre;
+  expect(entreeDe('talents', 'seigneur-de-guerre', CATALOGUE)).toMatchObject({ label: 'Meneur de bande', chefDeGuerre: { resiste: { id: 'peur' } } });
+  expect(careerSkillAdditions(lu('h1'), CATALOGUE).map((s) => s.id)).toEqual(['commandement']);
+  expect(ranges()).toEqual(expect.arrayContaining(['encourager', 'transmettre-le-momentum']));
 });
 
 describe('la voix du chef', () => {

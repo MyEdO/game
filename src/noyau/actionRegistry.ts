@@ -64,7 +64,7 @@ import { passageARamper } from './monde/passages';
 import { desengagementSansAction, refusDEsquiveDeDesengagement } from './combat/desengagement';
 import { adversairesEngages } from './combat/surnombre';
 import { plateauAQuitter, refusDeQuitterLeCombat } from './combat/sortieDuCombat';
-import { isFrenzied, isFrenzyCapable } from '../engine/psychology';
+import { isFrenzied } from '../engine/psychology';
 import { isVehicle, seDeplace } from '../engine/coque';
 import { nomDuCritique, peutAvancerLOuvrage } from './reparationEnRoute';
 import { gestesDExtinction } from '../engine/feuDeCoque';
@@ -79,7 +79,6 @@ import { isUnarmed } from '../engine/items/arme';
 import { mannedPosteWeapon } from '../engine/items/postes';
 import { allongeDeLaPrise } from '../engine/items/reception';
 import { canPushback } from '../engine/qualities/dispatch';
-import { armeLeModeDeTouche, hasBattement, hasDesarmer, sourceDeLaCapacite } from '../engine/combatFeatures/dispatch';
 import { consommableDe, isConsumable, usageDeLObjet, usagesAuChoix, type UsageVise } from '../engine/consumables';
 import { refusDeLaRecuperation } from './combat/recover';
 import { refusDuGesteOffert, type GesteOffertPorte } from '../engine/gesteOffert';
@@ -93,7 +92,6 @@ import {
   animauxAInfluencer,
   battementFoes,
   distraireFoes,
-  meilleurTestDuDistraire,
   alliesDuRang,
   availableAttacks,
   attaqueImmediate,
@@ -104,6 +102,7 @@ import {
   adversairesSensibles,
   sensiblesACharmer,
 } from './combatManeuvers';
+import { aLeSavoir } from './gestesDeTalent';
 import { routeDuTrace } from './conduiteDeCoque';
 import { DIR8_ORDER, rotateDir8 } from '../geometry/dir8';
 import { selfManeuversOf } from '../engine/creatureAttacks';
@@ -111,7 +110,7 @@ import { peutTenter, possesses, refusPersonneNePeutTenter } from '../engine/skil
 import { estUneOuverture, ouvertureDuSoin } from './soin';
 import { campAuContact } from './monde/combatGeometry';
 import { hasWaterContainer, waterSprayCandidates } from '../engine/suffocation';
-import { alliesAPorteeDeVoix, canAidTeam } from './monde/commandTeam';
+import { alliesAEncourager, alliesAPorteeDeVoix, canAidTeam } from './monde/commandTeam';
 import { aUnAdversaireARenverser, spendableAdvantage } from './combat/advantagePool';
 import { adversairesDuCoup } from './combat/coupsDAvantage';
 import { groupAdvantage } from '../engine/advantagePool';
@@ -596,20 +595,20 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
       ? ok : no({ motif: 'noPushbackWeapon' });
   },
   /** CRB 021 l.63 */
-  'battement-de-lame-connu': (ctx) => (armeLeModeDeTouche(ctx.active, 'battement', catalogueDu(ctx)) ? ok : no({ motif: 'noBattement' })),
+  'battement-de-lame-connu': (ctx) => (aLeSavoir('battement-de-lame-connu', ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noBattement' })),
   /** Un adversaire Engagé qui n'est pas de Taille supérieure. CRB 021 l.63 ; CRB 115 l.204-215 */
   'adversaire-a-battre': (ctx) =>
     (engagesDe(ctx.active, ctx.battle.combatants, catalogueDu(ctx)).some((f) => sizeGap(f.size, ctx.active.size, catalogueDu(ctx)) <= 0) ? ok : no({ motif: 'adversairesPlusGrands' })),
   /** CRB 021 l.195 */
-  'desarmement-connu': (ctx) => (armeLeModeDeTouche(ctx.active, 'desarmement', catalogueDu(ctx)) ? ok : no({ motif: 'noDesarmement' })),
+  'desarmement-connu': (ctx) => (aLeSavoir('desarmement-connu', ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noDesarmement' })),
   /** CRB 021 l.191 */
-  'coup-bas-connu': (ctx) => (armeLeModeDeTouche(ctx.active, 'coupBas', catalogueDu(ctx)) ? ok : no({ motif: 'noCoupBas' })),
+  'coup-bas-connu': (ctx) => (aLeSavoir('coup-bas-connu', ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noCoupBas' })),
   /** Les Mains nues sont l'arme de sa main principale. CRB 021 l.191 */
   'a-mains-nues': (ctx) => (isUnarmed(armeDeMainPrincipale(ctx.active, catalogueDu(ctx))) ? ok : no({ motif: 'pasAMainsNues' })),
-  'renversement-connu': (ctx) => (sourceDeLaCapacite(ctx.active, 'stealAdvantage', catalogueDu(ctx)) || sourceDeLaCapacite(ctx.active, 'stealOne', catalogueDu(ctx)) ? ok : no({ motif: 'noRenversement' })),
+  'renversement-connu': (ctx) => (aLeSavoir('renversement-connu', ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noRenversement' })),
   'adversaire-a-renverser': (ctx) => (aUnAdversaireARenverser(ctx.battle, ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'aucunAvantageAPrendre' })),
   /** LDB 10 l.304 */
-  'desarmer-connu': (ctx) => (hasDesarmer(ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noDesarmement' })),
+  'desarmer-connu': (ctx) => (aLeSavoir('desarmer-connu', ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noDesarmement' })),
   /** Un adversaire à désarmer (`adversairesADesarmer`). LDB 10 l.304 ; CRB 021 l.195 ; CRB 115 l.204-215 */
   'adversaire-a-desarmer': (ctx) => adversairesADesarmer(ctx.active, ctx.battle.combatants, objetDuNarratif(ctx.campaignNarratif, catalogueDu(ctx)), catalogueDu(ctx))
     .some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no({ motif: 'aucuneArmeADesarmer' }),
@@ -638,9 +637,9 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   'animal-a-influencer': (ctx) => animauxAInfluencer(ctx.battle, ctx.scene, voileDuContexte(ctx), ctx.active, catalogueDu(ctx))
     .some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no({ motif: 'noEmpriseTarget' }),
   engage: (ctx) => (adversairesEngages(ctx, catalogueDu(ctx)).length ? ok : no({ motif: 'notEngaged' })),
-  'battement-connu': (ctx) => (hasBattement(ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noBattement' })),
-  'distraire-connu': (ctx) => (meilleurTestDuDistraire(ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noDistraire' })),
-  'frenesie-possible': (ctx) => (isFrenzyCapable(ctx.active, catalogueDu(ctx)) && !isFrenzied(ctx.active) ? ok : no({ motif: 'noFrenzy' })),
+  'battement-connu': (ctx) => (aLeSavoir('battement-connu', ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noBattement' })),
+  'distraire-connu': (ctx) => (aLeSavoir('distraire-connu', ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noDistraire' })),
+  'frenesie-possible': (ctx) => (aLeSavoir('frenesie-possible', ctx.active, catalogueDu(ctx)) && !isFrenzied(ctx.active) ? ok : no({ motif: 'noFrenzy' })),
   'equipe-a-aider': ({ active, battle, scene }) => (canAidTeam(scene, active, battle.combatants) ? ok : no({ motif: 'noTeamToAid' })),
   /** À descendre : en selle, ou à bord d'un véhicule sans ponts (`corpsQuiPorte`), hors d'une station `posee`. */
   monte: (ctx) => (corpsQuiPorte(ctx.battle.combatants, ctx.active) !== ctx.active && !stationTenue(ctx.battle.combatants, ctx.active, catalogueDu(ctx))?.posee ? ok : no({ motif: 'notMounted' })),
@@ -876,6 +875,11 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
   'cibles-aspersion': (ctx) =>
     ciblesAAsperger(ctx, catalogueDuSelecteur(ctx)),
   'allies-a-portee-de-voix': ({ active, battle, scene }) => alliesAPorteeDeVoix(scene, active, battle.combatants),
+  /** Ceux que l'encouragement touche. LDB 09 l.124 ; CRB 037 l.27 */
+  'allies-a-encourager': (ctx) => {
+    const cat = catalogueDuSelecteur(ctx);
+    return regleDElanJoue('commandementDuLDB', cat) ? alliesAPorteeDeVoix(ctx.scene, ctx.active, ctx.battle.combatants) : alliesAEncourager(ctx.scene, ctx.active, ctx.battle.combatants, etatDeclare(ctx.def), cat);
+  },
   'allies-sans-bouclier-adjacents': (ctx) => alliesSansBouclier(ctx.scene, ctx.battle, ctx.active, catalogueDuSelecteur(ctx)),
   /** Les adversaires que sa monture frappe (`ciblesDirigees`). AA 67 l.33-38 */
   'cibles-de-la-monture': (ctx) => ciblesDirigees(ctx.scene, ctx.battle, ctx.active, catalogueDuSelecteur(ctx)),
@@ -953,9 +957,9 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
    *  `activation` fixe la part du tour qu'elles prennent. */
   'manoeuvres-sur-soi': (ctx) => manoeuvresSurSoiJouables(ctx, 'action'),
   'manoeuvres-sur-soi-gratuites': (ctx) => manoeuvresSurSoiJouables(ctx, 'free'),
-  /** Les sets d'armes du porteur, chacun nommé par ses armes (`nomDeLaPanoplie`). */
+  /** Les sets d'armes que le porteur n'a pas en main, chacun nommé par ses armes (`nomDeLaPanoplie`). */
   'sets-d-armes': (ctx) =>
-    (ctx.active.loadouts ?? []).map((set) => ({ set, label: nomDeLaPanoplie(ctx.active, set, catalogueDuSelecteur(ctx)) })),
+    (ctx.active.loadouts ?? []).filter((set) => set.id !== activeLoadout(ctx.active)?.id).map((set) => ({ set, label: nomDeLaPanoplie(ctx.active, set, catalogueDuSelecteur(ctx)) })),
   'objets-au-sol': (ctx) => {
     const { active, state } = ctx;
     if (!state || !active.pos) return [];
@@ -1030,6 +1034,11 @@ const porteurDeGesteOffert = declarerPorteur(['gesteOffertId', 'targetId'], (c) 
     : { porteurId: id, args: { gesteOffertId: id }, label: effet.label };
 });
 
+const porteurDUnAllie = declarerPorteur(['targetId'], (c) => {
+  const allie = c as Combatant;
+  return { porteurId: allie.id, args: { targetId: allie.id } };
+});
+
 /** Les PORTEURS, par id de SÉLECTEUR (`candidates`) : une enveloppe NOMMÉE par sélecteur, qui traduit
  *  SON candidat en identité + arguments de son geste. Même patron qu'`ENTREES_PAR_RUN` (une entrée = une
  *  forme, jamais un aiguillage par type de candidat écrit dans une surface). Aucune
@@ -1096,11 +1105,9 @@ export const ACTION_PORTEURS: Partial<Record<SelecteurDAction, PorteurDeclare>> 
     const cible = c as Combatant;
     return { porteurId: cible.id, args: { targetId: cible.id } };
   }),
-  /** Un allié à qui transmettre le Momentum (`transmettreLeMomentum`). CRB 037 l.29 */
-  'allies-a-portee-de-voix': declarerPorteur(['targetId'], (c) => {
-    const allie = c as Combatant;
-    return { porteurId: allie.id, args: { targetId: allie.id } };
-  }),
+  /** Un allié à qui transmettre le Momentum (`transmettreLeMomentum`), ou à encourager (`encourager`). CRB 037 l.27-29 */
+  'allies-a-portee-de-voix': porteurDUnAllie,
+  'allies-a-encourager': porteurDUnAllie,
   /** Un allié adjacent sans bouclier à qui prêter les PA du sien (`transmettreLaProtection`). CRB 021 l.592 */
   'allies-sans-bouclier-adjacents': declarerPorteur(['targetId'], (c) => {
     const allie = c as Combatant;
@@ -1576,7 +1583,7 @@ function refusDeDesignation(def: ActionDef, lecture: LectureDuVerbe, ctx: Action
   if ((lecture.requis ?? []).some((cle) => args[cle] === undefined)) return { motif: 'sansCandidat' };
   const selecteur = def.candidates ? ACTION_CANDIDATES[def.candidates] : undefined;
   const porteur = def.candidates ? ACTION_PORTEURS[def.candidates] : undefined;
-  const candidats = selecteur ? selecteur(ctx) : [];
+  const candidats = selecteur ? selecteur({ ...ctx, def }) : [];
   const porteurs = porteur ? candidats.flatMap((c) => { const p = porteur(c, cat); return p ? [p] : []; }) : [];
   if (selecteur && !(porteur ? porteurs : candidats).length) return { motif: 'sansCandidat' };
   if (porteur && !porteurs.some((p) => designe(p.args, args))) return { motif: 'sansCandidatDuContexte' };
@@ -1732,7 +1739,7 @@ export function offresDeLActif(ctx: ActionSelectorCtx): Offre[] {
     if (!pertinente(def, contexte)) return [];
     const selecteur = def.candidates ? ACTION_CANDIDATES[def.candidates] : undefined;
     if (!selecteur) return [offre(def, {})];
-    const candidats = selecteur(contexte);
+    const candidats = selecteur({ ...contexte, def });
     const porteur = ACTION_PORTEURS[def.candidates!];
     if (!porteur) return candidats.length ? [offre(def, {})] : [];
     return candidats.flatMap((c) => {

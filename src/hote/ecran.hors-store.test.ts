@@ -1066,13 +1066,13 @@ describe('la fiche d’un sort au survol de sa case (`combat.rapides`, `Bouton.d
   it('son nom, puis la part du tour qu’il prend et chaque fait que sa donnée porte, un fait absent tu ; sa page en porte les mêmes', () => {
     const banc = ouvrirLeBanc();
     const jouer = banc.getState;
-    banc.setState({ party: [materialiserLaBarre({ ...heroDuDuel(), spells: [PROJECTILE_DE_ZONE.id, SANS_NI.id] }, () => undefined)] });
+    banc.setState({ party: [materialiserLaBarre({ ...heroDuDuel(), spells: [PROJECTILE_DE_ZONE.id, SANS_NI.id] }, () => undefined, jouer().catalogue)] });
     jouer().lancerLaScene(testScene());
     jouer().lancerLeCombat('enc-mutants');
     jouer().fenetreValider('debutDuRound');
     banc.abandonner();
     banc.setState(auContact(jouer()).patch);
-    const cases = zones(jouer())['combat.rapides'].filter((b): b is Bouton => b.type === 'bouton');
+    const cases = zones(jouer())['combat.rapides'].filter((b): b is Bouton => b.type === 'bouton').slice(0, 2);
     const fait = (cle: Parameters<typeof t>[0], valeur: string) => `${t(cle)} : ${valeur}`;
     const cout = fait('codex.fiche.cout2', t('ecran.economie.action'));
     expect(cases.map((b) => b.detail), 'chaque case, au détail de son sort').toEqual([

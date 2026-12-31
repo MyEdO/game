@@ -9,9 +9,12 @@
  */
 import { isConsumable } from '../engine/consumables';
 import { modeleSu } from '../engine/items/connaissance';
+import { careerSkillAdditions } from '../engine/talentEffects';
 import { parcheminsSus } from '../engine/lecture';
+import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { TrappingResolver } from '../data/schemas/trappings.types';
 import type { Combatant, DispositionConsole, EntreeBarre, RangRapide } from '../engine/types';
+import { saitLeGeste } from './gestesDeTalent';
 
 /** Les rangs des emplacements rapides, dans leur ordre (variante B de #3935, 2026-11-15). */
 export const RANGS_RAPIDES: readonly RangRapide[] = [0, 1, 2, 3, 4, 5];
@@ -70,13 +73,26 @@ export function entreesPossedees(c: Combatant, resolveTrapping: TrappingResolver
   ];
 }
 
-/** MATÉRIALISE la barre (fiche `user-arbitrage-barre-materialisee-et-sans-pages`) : chaque entrée possédée jamais posée
- *  (`DispositionConsole.connues`) s'écrit au premier rang LIBRE (absent), par `poserDansBarre` ;
+/** Les actions que la déduction range d'avance derrière ce que `c` possède (`ActionDef.rangeDAvance`), dans leur ordre : celles dont il a l'arme en main, l'une des
+ *  Compétences, augmentée ou ajoutée à sa carrière par un Talent (`careerSkillAdditions`), et le savoir qu'elles demandent (`saitLeGeste`). MyEdO/game#7778 */
+function gestesHabituels(c: Combatant, cat: Catalogue): EntreeBarre[] {
+  const tire = c.weapons.some((w) => w.type === 'distance');
+  const enMain = { distance: tire, melee: !tire, recharge: c.weapons.some((w) => (w.reload ?? 0) > 0) };
+  const competences = new Set<string>([...c.skills.filter((s) => s.advances > 0), ...careerSkillAdditions(c, cat)].map((s) => s.id));
+  return collectionDuCatalogue('actions', cat)
+    .flatMap((def) => (def.rangeDAvance ? [{ def, ...def.rangeDAvance }] : []))
+    .filter(({ def, arme, competences: siennes }) => (!arme || enMain[arme]) && (!siennes || siennes.some((id) => competences.has(id))) && saitLeGeste(def, c, cat))
+    .sort((a, b) => a.ordre - b.ordre)
+    .map(({ def }) => ({ actionId: def.id, cle: def.id }));
+}
+
+/** MATÉRIALISE la barre (fiche `user-arbitrage-barre-materialisee-et-sans-pages`) : chaque entrée possédée (`entreesPossedees`), puis chaque geste habituel
+ *  (`gestesHabituels`), jamais posé (`DispositionConsole.connues`) s'écrit au premier rang LIBRE (absent), par `poserDansBarre` ;
  *  une case posée ou vidée (`null`) n'est jamais réécrite, et sans rang libre, rien ne s'écrit. Rend le porteur tel
  *  quel quand rien ne s'écrit. */
-export function materialiserLaBarre(c: Combatant, resolveTrapping: TrappingResolver): Combatant {
+export function materialiserLaBarre(c: Combatant, resolveTrapping: TrappingResolver, cat: Catalogue): Combatant {
   let porteur = c;
-  for (const e of entreesPossedees(c, resolveTrapping)) {
+  for (const e of [...entreesPossedees(c, resolveTrapping), ...gestesHabituels(c, cat)]) {
     const { rangs, connues } = porteur.barre ?? BARRE_VIERGE;
     if (connues.includes(cleEntree(e))) continue;
     const libre = RANGS_RAPIDES.find((r) => rangs[r] === undefined);

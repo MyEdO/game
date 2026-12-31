@@ -339,6 +339,10 @@ export interface Bouton {
    *  outils ; à l'exploration, une chose de la scène (`champ`), un geste du groupe (`gestes`), un écran à ouvrir
    *  (`ecrans`) ou le retour au lieu (`retour`). */
   place?: 'action' | 'situation' | 'gestes' | 'outils' | 'champ' | 'etat' | 'fin' | 'ecrans' | 'retour';
+  /** ce que l'offre prend au tour de l'actif, en un mot ; absent : rien. */
+  cout?: string;
+  /** l'id du choix de la barre que sa pression ouvre, plusieurs cibles s'offrant à son geste. */
+  ouvre?: string;
   /** l'id de ce où s'ancre l'offre qu'il joue : l'entité du champ de sa pastille (`place` `champ`), l'État de l'actif
    *  (`place` `etat`), le lieu de la carte où mène un départ, le héros qu'il poste ou qui le joue à la bataille. */
   sur?: string;
@@ -382,6 +386,8 @@ export interface Choix {
   apercu?: Apercu;
   /** la famille de la catégorie dont il liste les entrées, qui la précède au fil du Compendium. */
   famille?: string;
+  /** ce que l'offre prend au tour de l'actif (`Bouton.cout`). */
+  cout?: string;
   /** la place de la barre de l'actif où se dessine l'offre qu'il choisit (`Bouton.place`). */
   place?: NonNullable<Bouton['place']>;
   /** le lieu de la ville où l'interlude le joue (`LieuDuGeste`). */

@@ -519,6 +519,7 @@ const NOMMES = [
   'ligne-de-force|pierre-gardienne|vortex|nexus|appui-arcanique|tempete|corruption|site',
   'melee|distance',
   'melee|distance|ammunition|armor|trapping',
+  'melee|distance|recharge',
   'metal|nonMagic',
   'might|startMight|allyTestMod|firstRoundBonus|planningBonus',
   'plus2|plus1|normal|minus1|half',

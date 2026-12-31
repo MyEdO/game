@@ -42,6 +42,10 @@ const AUTRES = 'autres-gestes';
 const PLACES_DES_AUTRES = ['action', 'champ', 'situation', 'gestes'] as const;
 const ICONES = { attaque: 'action/attaquer', journal: 'navigation/journal', autres: 'interface/ajouter', fin: 'interface/fin-du-tour' } as const;
 
+/** L'offre des jeux d'armes de l'actif, à côté de son attaque : une pression prend l'autre quand il n'en a que deux. MyEdO/game#7778 */
+const PANOPLIE = 'offre/panoplie';
+const panoplieDeScene = (o: Offre): Offre => ('valeurs' in o && o.valeurs.length === 1 ? { ...o.valeurs[0]!, libelle: o.libelle, icone: o.icone, cout: o.cout } : o);
+
 const fermee = (o: Offre): boolean => o.refus !== null;
 const armee = (o: Offre): boolean => ('valeurs' in o ? o.valeurs.some((b) => b.presse) : o.presse);
 const attrsDe = (o: Offre): string => ('valeurs' in o ? `${designe(o.type, o.id)}${fermee(o) ? ' aria-disabled="true"' : ''}` : gesteDuBouton(o));
@@ -52,8 +56,8 @@ const vieDe = (e: Entite) => e.elements.find((x) => x.type === 'jauge');
 const dessinDe = (o: Offre, d: DessinsDeLHote): string => ('dessin' in o && o.dessin && d.objet?.(o.dessin)) || (o.icone ? peinture(o.icone, d) : '');
 
 /** Un geste en médaillon : son objet peint, son nom dessous ; ce que `dit` sa bulle au survol ou à l'appui long. */
-const geste = (dessin: string, nom: string, attrs: string, { tenu = false, dit = null }: { tenu?: boolean; dit?: string | null } = {}): string =>
-  `<button type="button" class="gs-geste${tenu ? ' tenu' : ''}" aria-label="${esc(nom)}" aria-pressed="${tenu}"${dit === null ? '' : ` data-bulle="${esc(dit)}"`} ${attrs}><i class="gs-medaillon">${dessin}</i><span>${esc(nom)}</span></button>`;
+const geste = (dessin: string, nom: string, attrs: string, { tenu = false, dit = null, cout }: { tenu?: boolean; dit?: string | null; cout?: string } = {}): string =>
+  `<button type="button" class="gs-geste${tenu ? ' tenu' : ''}" aria-label="${esc(nom)}" aria-pressed="${tenu}"${dit === null ? '' : ` data-bulle="${esc(dit)}"`} ${attrs}><i class="gs-medaillon">${dessin}</i><span>${esc(nom)}</span>${cout ? `<small>${esc(cout)}</small>` : ''}</button>`;
 
 const comptee = ({ courant, max }: Jauge): string => `${courant} / ${max}`;
 
@@ -136,7 +140,7 @@ function reste(actif: Entite, surLesEtats: ReadonlyMap<string, Bouton>, d: Dessi
 const rapide = (e: Bouton | Ligne, k: number, garnie: string | undefined, d: DessinsDeLHote): string => {
   const touche = `<kbd class="gs-touche">${k + 1}</kbd>`, ouverte = e.id === garnie;
   const dedans = e.type === 'bouton'
-    ? geste(`${dessinDe(e, d)}${touche}`, e.libelle, gesteDuBouton(e), { tenu: e.presse || ouverte, dit: [e.refus ?? (e.detail === e.libelle ? null : e.detail), MOTS_DU_COMBAT.changer].filter(Boolean).join('\n') })
+    ? geste(`${dessinDe(e, d)}${touche}`, e.libelle, e.ouvre && !e.refus ? designe('choix', e.ouvre) : gesteDuBouton(e), { tenu: e.presse || ouverte, cout: e.cout, dit: [e.refus ?? (e.detail === e.libelle ? null : e.detail), MOTS_DU_COMBAT.changer].filter(Boolean).join('\n') })
     : `<button type="button" class="gs-medaillon vide${ouverte ? ' tenu' : ''}" ${designe('ligne', e.id)} data-a="garnir" aria-label="${esc(MOTS_DU_COMBAT.libre(k + 1))}" data-bulle="${esc(MOTS_DU_COMBAT.garnir)}"></button>`;
   return `<div class="case-r" data-menu="${esc(e.id)}">${dedans}</div>`;
 };
@@ -170,11 +174,12 @@ export function tourDeScene(z: Zones, d: DessinsDeLHote, { pressee, garniture, r
   const offres = (z['combat.offres'] ?? []).flatMap((c): Offre[] => (c.place ? [c] : c.valeurs.filter((b) => b.place !== 'fin')));
   const aLaPlace = (p: string) => offres.filter((o) => o.place === p);
   const attaque = aLaPlace('action').find((o) => o.icone === ICONES.attaque);
-  const autres = PLACES_DES_AUTRES.flatMap(aLaPlace).filter((o) => o !== attaque).sort((a, b) => Number(fermee(a)) - Number(fermee(b)));
+  const panoplie = offres.find((o) => o.id === PANOPLIE);
+  const autres = PLACES_DES_AUTRES.flatMap(aLaPlace).filter((o) => o !== attaque && o !== panoplie).sort((a, b) => Number(fermee(a)) - Number(fermee(b)));
   const surLesEtats = new Map(aLaPlace('etat').flatMap((o) => ('valeurs' in o ? o.valeurs : [o]).map((b) => [`etat/${b.sur}`, b] as const)));
   const jouee = actif?.elements.some((e) => e.type === 'puce' && e.id === 'action' && e.ton !== 'reussite') ?? false;
   const cases = z['combat.rapides'] ?? [], vie = actif && vieDe(actif), cible = z['combat.apercu']?.[0]?.page, visage = actif && visageDe(actif);
-  const enMedaillon = (o: Offre, dessin = dessinDe(o, d)) => geste(dessin, o.libelle, attrsDe(o), { tenu: armee(o) || o.id === pressee, dit: o.refus });
+  const enMedaillon = (o: Offre, dessin = dessinDe(o, d)) => geste(dessin, o.libelle, attrsDe(o), { tenu: armee(o) || o.id === pressee, cout: o.cout, dit: o.refus });
   const aCote = [
     ...(autres.length ? [geste(peinture(ICONES.autres, d), MOTS_DU_COMBAT.gestes, designe('choix', AUTRES), { tenu: pressee === AUTRES || (autres.some(armee) && !cases.some((e) => e.type === 'bouton' && e.presse)) })] : []),
     ...aLaPlace('outils').filter((o) => !fermee(o)).map((o) => enMedaillon(o)),
@@ -182,7 +187,7 @@ export function tourDeScene(z: Zones, d: DessinsDeLHote, { pressee, garniture, r
   const ouverte = offres.find((o): o is Choix => 'valeurs' in o && o.id === pressee);
   const pied = actif ? `<div data-piece="socle" class="gs-console${offres.length ? '' : ' adverse'}">
     <div class="gs-actif"><h2${actif.ton === 'echec' ? ' class="ennemi"' : ''}>${esc(actif.nom)}</h2><div class="gs-reste">${offres.length ? reste(actif, surLesEtats, d, pressee) : vie ? `<span class="jeton">${esc(comptee(vie))}</span>` : ''}</div></div>
-    ${attaque ? `<div class="gs-attaque">${enMedaillon(attaque, (visage && d.arme?.(visage.combattant)) ?? dessinDe(attaque, d))}</div>` : ''}${cases.length ? `<div class="gs-rapides">${cases.map((e, k) => rapide(e, k, garniture?.id, d)).join('')}</div>` : ''}${aCote ? `<nav class="gs-gestes-du-tour">${aCote}</nav>` : ''}${fin(z, jouee, d)}</div>` : fin(z, false, d);
+    ${attaque ? `<div class="gs-attaque">${enMedaillon(attaque, (visage && d.arme?.(visage.combattant)) ?? dessinDe(attaque, d))}${panoplie ? enMedaillon(panoplieDeScene(panoplie)) : ''}</div>` : ''}${cases.length ? `<div class="gs-rapides">${cases.map((e, k) => rapide(e, k, garniture?.id, d)).join('')}</div>` : ''}${aCote ? `<nav class="gs-gestes-du-tour">${aCote}</nav>` : ''}${fin(z, jouee, d)}</div>` : fin(z, false, d);
   const tenue = [...cases, ...offres.flatMap((o) => ('valeurs' in o ? o.valeurs : [o]))].find((b) => b.type === 'bouton' && b.presse);
   const dit = refus ? `<p class="gs-refus" role="alert">${esc(refus)}</p>` : consigne || tenue ? `<p class="gs-dit" role="status">${esc(consigne || (tenue as Bouton).libelle)}</p>` : '';
   return `<div class="gs-chrome gs-combat">${cible ? cibleDeScene(cible, d) : ''}${dit}${garniture ? garnitureDeScene(garniture, d)

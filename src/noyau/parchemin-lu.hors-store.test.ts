@@ -202,7 +202,7 @@ describe('le geste « lire »', () => {
     const p = parchemin(PROJECTILE);
     const h = lecteur(p);
     h.items!.push(parchemin(PROJECTILE), parchemin(SORT));
-    const garni = materialiserLaBarre(h, objetDuNarratif(null, banc.getState().catalogue));
+    const garni = materialiserLaBarre(h, objetDuNarratif(null, banc.getState().catalogue), banc.getState().catalogue);
     auCombat(garni);
     const cases = emplacementsRapides(banc.getState(), garni).filter((x) => x?.entree.actionId === 'lecture-de-parchemin');
     expect(cases.map((x) => x!.sort)).toEqual([PROJECTILE, SORT]);

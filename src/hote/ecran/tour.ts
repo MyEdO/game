@@ -279,6 +279,9 @@ const TOUCHE_DE_LA_SURFACE: Partial<Record<(typeof ACTIONS)[number]['surface'], 
 /** L'action d'une offre de la barre, par son id. */
 const actionDeLOffre = (id: string) => garanti(ACTIONS.find((a) => a.id === id), id, 'action de l’offre');
 
+/** Ce qu'une offre de la part `e` prend au tour, en un mot ; rien quand elle n'y prend rien. */
+const coutDe = (e: (typeof ACTIONS)[number]['coutAction']): Pick<Bouton, 'cout'> => (e === 'aucun' ? {} : { cout: t(`ecran.economie.${e}`) });
+
 /** Le choix d'une part de l'économie du tour `e`, de ses boutons, en `alerte` quand l'un est pressé. */
 function partDuTour(e: (typeof ACTIONS)[number]['coutAction'], valeurs: Bouton[]): Choix {
   const dessin: IconId | undefined = (DESSINS_DES_PARTS as Partial<Record<string, IconId>>)[e];
@@ -331,7 +334,7 @@ export function offresDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, c
   const jeuDe = (g: GesteDuNoyau): Bouton['jeu'] => ({ type: g.verbe, args: g.args });
   const bouton = (o: (typeof offres)[number]): Bouton => ({
     type: 'bouton', id: o.id, libelle: action(o).label, jeu: jeuDe(garanti(o.geste, o.id, 'geste de l’offre')), presse: o.armee, focus: false, detail: null, touche: TOUCHE_DE_LA_SURFACE[action(o).surface] ?? null, refus: humanizeRefus(o.refus, cat), icone: action(o).icon,
-    apercu: apercuDeLAction(action(o)), ...place(o), ...porteePar(o, o.porteur),
+    apercu: apercuDeLAction(action(o)), ...coutDe(o.economie), ...place(o), ...porteePar(o, o.porteur),
   });
   if (raison !== null) return [tourTenu(raison, offres.map(bouton))];
   const pageDuCandidat = (o: (typeof offres)[number], k: (typeof offres)[number]['candidats'][number]): Pick<Bouton, 'page' | 'detail' | 'dessin'> => {
@@ -349,9 +352,9 @@ export function offresDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, c
       ...porteePar(o, k.porteur),
     }] : []));
     return valeurs.length ? [{
-      type: valeurs.length > CHOIX_EN_BOUTONS ? 'liste' : 'choix', id: `offre/${o.id}`, ton: o.candidats.some((k) => k.armee) ? 'alerte' : 'neutre', libelle: nomDePastille(o.id), focus: false, refus: null, icone: action(o).icon, valeurs,
+      type: valeurs.length > CHOIX_EN_BOUTONS ? 'liste' : 'choix', id: idDuChoix(o.id), ton: o.candidats.some((k) => k.armee) ? 'alerte' : 'neutre', libelle: nomDePastille(o.id), focus: false, refus: null, icone: action(o).icon, valeurs,
       page: { type: 'entite', id: o.id, ton: 'neutre', nom: action(o).label, elements: [] },
-      ...place(o),
+      ...coutDe(o.economie), ...place(o),
     }] : [];
   };
   return [...new Set(offres.map((o) => o.economie))].flatMap((e): Choix[] => {
@@ -373,9 +376,12 @@ function nomSousLaCase(id: string, nom: string): string {
   return findSpellById(id)?.famille === 'beni' && nom.startsWith(genre) ? nom.slice(genre.length) : nom;
 }
 
+/** L'id du choix des candidats de l'action `id`, dans la zone des offres. */
+const idDuChoix = (id: string): string => `offre/${id}`;
+
 /** Les emplacements rapides de l'actif d'une barre ouverte (`etatDeLaBarre`, la condition des offres), rang par rang : une
  *  case pleine en bouton qui joue le geste de son offre (une suite vide sans offre), pressé quand elle est armée, refusé
- *  de sa raison, ouvert sur la page de son sort et détaillé d'elle (`ficheDuSort`), sinon détaillé de son nom entier ;
+ *  de sa raison, ouvert sur le choix de ses candidats s'ils sont plusieurs, sur la page de son sort et détaillé d'elle (`ficheDuSort`), sinon détaillé de son nom entier ;
  *  une case libre en ligne. Chaque case porte la touche de son rang (`toucheDuRang`), pas de son contenu. */
 export function rapidesDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }): (Bouton | Ligne)[] {
   const barre = etatDeLaBarre(etat);
@@ -383,7 +389,7 @@ export function rapidesDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }):
   const cat = catalogueDu(etat);
   return emplacementsRapides(etat, barre.active).map((r, i): Bouton | Ligne => (r
     ? {
-      type: 'bouton', id: `rapide/${i}`, libelle: r.sort ? nomSousLaCase(r.sort, r.label) : r.label, jeu: r.geste ? { type: r.geste.verbe, args: r.geste.args } : { suite: [] }, presse: r.armee, focus: false, touche: toucheDuRang(i), refus: humanizeRefus(r.refus, cat), icone: r.icon,
+      type: 'bouton', id: `rapide/${i}`, libelle: r.sort ? nomSousLaCase(r.sort, r.label) : r.label, jeu: r.geste ? { type: r.geste.verbe, args: r.geste.args } : { suite: [] }, presse: r.armee, focus: false, touche: toucheDuRang(i), refus: humanizeRefus(r.refus, cat), icone: r.icon, ...coutDe(r.economie), ...(r.aChoisir ? { ouvre: idDuChoix(r.entree.actionId) } : {}),
       ...(r.sort ? ficheDuSort(etat, barre.active, r.sort, actionDeLOffre(r.entree.actionId).coutAction, cat) : { detail: r.label }),
     }
     : { ...ligne(`rapide/${i}`, t('ecran.rapide.libre')), touche: toucheDuRang(i) }));
