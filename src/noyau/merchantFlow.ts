@@ -171,6 +171,7 @@ import {
   colonneDeDisponibiliteDuMarchand,
   lieuDeLaScene,
   lieuDuGroupe,
+  regionsDe,
   placeServiceMerchantId,
   regionDe,
   auNouveauMonde,
@@ -872,13 +873,15 @@ function tirerLeReassort(s: EtatDeLEtal, r: ReassortATirer, tirer: TirerAuLot): 
   const exclus = ent?.merchant?.exclus ?? arch.exclus;
   const offre = offreDuMarchand(ent, arch);
   const saison = currentSeason(now, cat);
+  const lieu = lieuDuGroupe(s, compagnie)?.id;
+  const regions = lieu ? regionsDe(s.worldMap, { lieu }) : [];
   const articles: CatalogItem[] = trappingsEnVente(cat)
     .filter((t) => vendLeTrapping(arch, { rayon, exclus }, t))
     .flatMap((t): CatalogItem[] => {
       const { availability } = sousLOffre(t.id, t, { tarifs: offre.tarifs }, cat);
       const base: CatalogItem['availability'] = isTradable(availability) && !t.horsCommerce ? disponibiliteEnSaison(availability, t.saisons, saison) : null;
       const av = guild && base ? shiftAvailability(base, { qualities: t.qualities }, { guild: true }, cat) : base;
-      return clesDeLObjet(t, cat).map((cle) => {
+      return clesDeLObjet(t, cat, regions).map((cle) => {
         const article = garanti(catalogEntryOf(cle, cat), cle, 'article du rayon');
         // Sans prix, aucun tirage au rayon.
         return { id: cle, label: article.label, availability: article.price ? av : null, deRoute: t.capabilities?.isRations === true || t.id === BANDAGES };

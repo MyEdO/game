@@ -201,6 +201,7 @@ import type { Scene } from './monde/scene';
 import { persisterLeHeros } from './plateforme';
 import {
   creditBourse,
+  debitBourse,
   faitsDesGagesPayes,
   patchDuCredit,
   payWithAllocation,
@@ -277,12 +278,14 @@ import { competencesDuTalent } from '../engine/skills';
 import { gainCorruption, ouvrirLaMutationDEntreeDeNiveau, type MutationDEntreeDeNiveau } from './corruptionFlow';
 import { touchActors } from './combatOrParty';
 import { applyEffects, runFlow } from './effets/effets';
+import { runCombatFlow } from './combat/triggeredTest';
+import { visePersonneChoisie } from './personneChoisie';
 import { cloturer } from './effets/suites';
 import { jouerFlowEntier, nePeutPasDifferer } from './effets/marche';
 import { desDeLaGrappe } from './effets/ops';
 import { jaugesALaBascule } from './jaugesDeCampagne';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
-import type { IdDeCompagnie, IdDeProfil } from './designations';
+import type { IdDeCompagnie, IdDePretire, IdDeProfil } from './designations';
 import {
   avecLaCompagnie,
   avecLaReserve,
@@ -1838,6 +1841,7 @@ export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagni
   const dotation = richesseDeLEngagement(heros, s.catalogue);
   if (!('monnaie' in dotation)) get().ecrireAuJournal(verserLaRichesse(get, set, recrute, dotation));
   ouvrirLesDesDeLEngage(get, set, recrute, [...possessionsDeLEngagement(heros, s.catalogue), ...('monnaie' in dotation ? [dotation] : [])]);
+  if ('pretire' in heros) offrirUnSecret(get, set, recrute, heros.pretire);
   const richesse = richesseDeLaCompagnie(s, compagnieDeLEntree(s, entree));
   seedStartingPossessions(get, set, [recrute]);
   if (richesse) {
@@ -1864,8 +1868,12 @@ const DOTATION_DE_L_ENGAGE = 'dotationDeLEngage';
 /** Le genre du choix de l'allié qui disparaît (`perdreUnAllie`). Lustria 83 l.116 */
 const ALLIE_PERDU = 'allieADesigner';
 
+/** Le genre du choix d'un secret du prétiré engagé (`offrirUnSecret`), et la clé de qui n'en prend plus. EDOC 145 l.510 */
+const SECRET_DU_PRETIRE = 'secretDuHeros';
+const AUCUN_SECRET = 'aucun';
+
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = [ESSAYAGE, DOTATION_DE_L_ENGAGE, ALLIE_PERDU] as const;
+export const GENRES_D_ETAPE = [ESSAYAGE, DOTATION_DE_L_ENGAGE, ALLIE_PERDU, SECRET_DU_PRETIRE] as const;
 
 /** Les jets de la dotation `ref`, dans l'ordre où `resoudreLesDotations` les lit : une somme se jette dé par dé, comme la
  *  bourse de la création (`facesDeLaBourse`), un nombre d'objets d'un seul jet ; aucun d'une dotation fixe. LDB 06 l.258-264 */
@@ -1876,8 +1884,9 @@ function jetsDeLaDotation(ref: TrappingRef): DiceSpec[] {
 }
 
 /** Donne à `heros` la dotation `ref`, ses jets tombés à `faces` (`jetsDeLaDotation`) : ses objets, nés pour lui, ses
- *  armures fondues (`armuresSousLesRegles`), ou sa somme versée (`verserLaRichesse`), dont il rend le fait. LDB 06 l.236, l.258 */
-function donnerLaDotation(get: Get, set: Set, heros: Combatant, ref: TrappingRef, faces: readonly number[]): EntreeDuJournal[] {
+ *  armures fondues (`armuresSousLesRegles`), ou sa somme versée (`verserLaRichesse`), prise à un compagnon si `volee` (`volerUnCompagnon`), dont il
+ *  rend le fait. LDB 06 l.236, l.258 */
+function donnerLaDotation(get: Get, set: Set, heros: Combatant, ref: TrappingRef, faces: readonly number[], volee = false): EntreeDuJournal[] {
   const { catalogue: cat, forgerUnId } = get();
   const restantes = [...faces];
   const { objets, sommes } = resoudreLesDotations([ref], (de) =>
@@ -1888,27 +1897,46 @@ function donnerLaDotation(get: Get, set: Set, heros: Combatant, ref: TrappingRef
     recomputeLoadout(porteur, cat);
     return porteur;
   }));
-  return sommes.map((montant) => verserLaRichesse(get, set, heros, montant));
+  return sommes.flatMap((montant) => [...(volee ? volerUnCompagnon(get, set, heros, montant) : []), verserLaRichesse(get, set, heros, montant)]);
 }
 
-/** Ouvre à `heros`, entré, une étape par jet de ses `dotations` (`jetsDeLaDotation`), dans leur ordre ; une dotation sans
- *  dé se donne aussitôt. LDB 06 l.236, l.258 ; #7589 */
-function ouvrirLesDesDeLEngage(get: Get, set: Set, heros: Combatant, dotations: readonly TrappingRef[]): void {
+/** Ouvre à `heros`, entré, une étape par jet de ses `dotations` (`jetsDeLaDotation`), dans leur ordre, dont la somme se prend
+ *  à un compagnon si `volee` (`volerUnCompagnon`) ; une dotation sans dé se donne aussitôt. LDB 06 l.236, l.258 ; #7589 */
+function ouvrirLesDesDeLEngage(get: Get, set: Set, heros: Combatant, dotations: readonly TrappingRef[], volee = false): void {
   const cat = get().catalogue;
   const steps = dotations.flatMap((ref, d) => {
     const jets = jetsDeLaDotation(ref);
     if (!jets.length) {
-      get().ecrireAuJournal(donnerLaDotation(get, set, heros, ref, []));
+      get().ecrireAuJournal(donnerLaDotation(get, set, heros, ref, [], volee));
       return [];
     }
     const grappe = idDansLaSequence(get, `${DOTATION_DE_L_ENGAGE}-${heros.id}-${d + 1}`, 'test');
     return jets.flatMap((spec, i) => dieStep({
       id: `${grappe}-${i + 1}`, kind: DOTATION_DE_L_ENGAGE, actorId: heros.id, spec,
       label: estDotationDArgent(ref) ? t('crea.etape.bourse', { rang: i + 1, n: jets.length }) : nomAuDeDeLaDotation(ref, cat),
-      meta: { dotationDeLEngage: [structuredClone(ref)], opsDeGroupe: grappe, opsDeCle: String(i + 1) },
+      meta: { dotationDeLEngage: [structuredClone(ref)], ...(volee && { dotationVolee: true as const }), opsDeGroupe: grappe, opsDeCle: String(i + 1) },
     }) ?? []);
   });
   openSequence(get, set, { title: nomDe(heros), purpose: 'test', steps });
+}
+
+/** Le plus riche compagnon de `heros` dans le groupe perd `montant`, ou ce qu'il en a. EDOC 145 l.1296 (maison) */
+function volerUnCompagnon(get: Get, set: Set, heros: Combatant, montant: Money): EntreeDuJournal[] {
+  const compagnon = get().party.filter((h) => h.id !== heros.id && !h.dead).reduce<Combatant | undefined>((a, h) => (a && toBrass(bourseOf(a)) >= toBrass(bourseOf(h)) ? a : h), undefined);
+  const perdu = Math.min(toBrass(montant), compagnon ? toBrass(bourseOf(compagnon)) : 0);
+  if (!compagnon || !perdu || !debitBourse(get, set, compagnon.id, fromBrass(perdu), { motif: 'perte' })) return [];
+  return [entreeDeFait(compagnon, faitDArgent(compagnon, -perdu), { libelle: t('pf.pochesFaites') })];
+}
+
+/** Offre au joueur de `heros` un secret au choix de son prétiré `pretire` (`EntreeDuDataset<'pregens'>.secrets`), hors des `pris`, tant qu'il en
+ *  reste. EDOC 145 l.508-518 ; MSRC 72 l.383-393 ; PDTP 01 l.167-177 ; ZI 52 l.148-160 */
+function offrirUnSecret(get: Get, set: Set, heros: Pick<Combatant, 'id' | 'label'>, pretire: IdDePretire, pris: readonly string[] = []): void {
+  const restants = entreeDe('pregens', pretire, get().catalogue)?.secrets?.auChoix.filter((x) => !pris.includes(x.id)) ?? [];
+  if (restants.length) pushStep(set, (i) => choiceStep({
+    id: `${SECRET_DU_PRETIRE}-${heros.id}-${i}`, kind: SECRET_DU_PRETIRE, actorId: heros.id, label: t('step.secretDuPretire', { name: nomDe(heros) }),
+    options: [...restants.map((x) => ({ key: x.id, label: dataLabel(x.label), ...(x.desc && { detail: x.desc }) })), { key: AUCUN_SECRET, label: t('step.aucunSecret') }],
+    defaultChoice: AUCUN_SECRET, meta: { secretDuPretire: pretire, secretsPris: [...pris] },
+  }), 'test');
 }
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
@@ -1937,7 +1965,21 @@ export const TABLES = {
       const [ref] = garanti(step.meta?.dotationDeLEngage, step.id, 'dotation à dés');
       const faces = [...desDeLaGrappe(step, ctx).values()];
       if (!heros || faces.length < jetsDeLaDotation(ref).length) return;
-      return { applique: donnerLaDotation(get, set, heros, ref, faces) };
+      return { applique: donnerLaDotation(get, set, heros, ref, faces, step.meta?.dotationVolee) };
+    },
+    /** Le secret pris donne sa somme et joue ses effets, puis le suivant s'offre (`offrirUnSecret`). EDOC 145 l.508-518 */
+    [SECRET_DU_PRETIRE]: (get, set, step) => {
+      const pretire = garanti(step.meta?.secretDuPretire, step.id, 'prétiré dont on choisit un secret');
+      const secrets = entreeDe('pregens', pretire, get().catalogue)?.secrets;
+      const secret = secrets?.auChoix.find((x) => x.id === step.chosen);
+      const heros = placeDuHeros(get(), garanti(step.actorId, step.id, 'héros au secret'))?.heros;
+      if (!secrets || !secret || !heros) return;
+      ouvrirLesDesDeLEngage(get, set, heros, [secrets.somme], secrets.volee === secret.id);
+      offrirUnSecret(get, set, heros, pretire, [...(step.meta?.secretsPris ?? []), secret.id]);
+      const [envers, siennes] = [true, false].map((v) => (secret.ops ?? []).filter((o) => visePersonneChoisie(o) === v));
+      if (siennes.length) runFlow(get, set, { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: heros.id, ops: siennes, label: secret.label } }, secret.label, { heroId: heros.id });
+      if (envers.length) runCombatFlow({ get, set, target: heros, caster: heros, label: dataLabel(secret.label), opsCtx: { label: dataLabel(secret.label) } }, { kind: 'effet', effet: { type: 'ops', on: 'target', ops: envers } });
+      return { applique: [{ sorte: 'secret', nom: nomDe(heros), secret: dataLabel(secret.label) }] };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {
@@ -2452,6 +2494,7 @@ export function remplacerLeHeros(get: Get, set: Set, heroId: string, heros: Remp
   poserLesContactsDeDepart(get, set, remplace.id);
   poserLEntrepriseDeDepart(get, set, remplace);
   ouvrirLesDesDeLEngage(get, set, remplace, [...possessionsDeLEngagement(heros, s.catalogue), ...('monnaie' in richesse ? [richesse] : [])]);
+  if ('pretire' in heros) offrirUnSecret(get, set, remplace, heros.pretire);
   if ('brouillon' in heros) ouvrirLesMutationsDeNaissance(get, set, remplace.id);
   return true;
 }

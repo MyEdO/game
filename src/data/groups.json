@@ -1888,5 +1888,71 @@
       "page": 20,
       "note": "ADE II 08 l.164"
     }
+  },
+  {
+    "id": "cuisiniers-halflings",
+    "type": "groups",
+    "label": "Cuisiniers halflings",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 115,
+      "note": "EDOC 145 l.512"
+    },
+    "maison": "Aucune règle ne le confère : seule une donnée d’auteur y range un combattant ou un lieu."
+  },
+  {
+    "id": "forets-profondes",
+    "type": "groups",
+    "label": "Forêts profondes",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 117,
+      "note": "EDOC 145 l.664"
+    },
+    "maison": "Aucune règle ne le confère : seule une donnée d’auteur y range un combattant ou un lieu."
+  },
+  {
+    "id": "eonir",
+    "type": "groups",
+    "label": "Éonir",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 123,
+      "note": "EDOC 145 l.1138"
+    },
+    "maison": "Aucune règle ne le confère : seule une donnée d’auteur y range un combattant ou un lieu."
+  },
+  {
+    "id": "etre-seul",
+    "type": "groups",
+    "label": "Être seule",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 125,
+      "note": "EDOC 145 l.1298"
+    },
+    "maison": "Aucune règle ne le confère : seule une donnée d’auteur y range un combattant ou un lieu."
+  },
+  {
+    "id": "chateaux",
+    "type": "groups",
+    "label": "Châteaux",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 127,
+      "note": "MSRC 72 l.391"
+    },
+    "maison": "Aucune règle ne le confère : seule une donnée d’auteur y range un combattant ou un lieu."
+  },
+  {
+    "id": "ceux-qui-nient-les-skavens",
+    "type": "groups",
+    "label": "Ceux qui nient l’existence des skavens",
+    "source": {
+      "book": "pretires-du-pouvoir-derriere-le-trone",
+      "page": 1,
+      "note": "PDTP 01 l.177"
+    },
+    "maison": "Aucune règle ne le confère : seule une donnée d’auteur y range un combattant ou un lieu."
   }
 ]

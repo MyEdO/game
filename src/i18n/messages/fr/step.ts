@@ -300,6 +300,8 @@ export const step = {
   'step.destinDeLaSurvivante': '{name} survit à son maître : dépenser un Point de Destin pour vivre en esprit de la nature ?',
   'step.choixDUnObjet': 'Quel objet confier à l’artisan ?',
   'step.choisirUneBete': 'Quel animal est touché ?',
+  'step.secretDuPretire': 'Un secret de plus pour {name} ?',
+  'step.aucunSecret': 'Pas d’autre secret',
   'step.choisirUnAllie': 'Quel allié disparaît ?',
   'step.evenementRegional': 'Événement régional',
   'step.expeditionFinancee': 'Expédition financée',

@@ -199,6 +199,102 @@
           "sides": 10
         }
       }
+    },
+    "secrets": {
+      "auChoix": [
+        {
+          "id": "cuisiniers",
+          "label": "Les cuisiniers halflings ont renoncé",
+          "descRef": {
+            "book": "ennemi-dans-l-ombre-compagnon",
+            "ch": "145",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 1,
+                "b0": 1,
+                "b1": 1,
+                "sum": "29d360d82bfbbc57"
+              }
+            ]
+          },
+          "ops": [
+            {
+              "op": "grantPsychTrait",
+              "psychType": {
+                "id": "prejuge"
+              },
+              "target": {
+                "id": "cuisiniers-halflings"
+              }
+            }
+          ]
+        },
+        {
+          "id": "humains",
+          "label": "Tous les humains se ressemblent",
+          "descRef": {
+            "book": "ennemi-dans-l-ombre-compagnon",
+            "ch": "145",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 1,
+                "b0": 2,
+                "b1": 2,
+                "sum": "874ace5c99e77a75"
+              }
+            ]
+          }
+        },
+        {
+          "id": "pere-mutile",
+          "label": "Un père mutilé",
+          "descRef": {
+            "book": "ennemi-dans-l-ombre-compagnon",
+            "ch": "145",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 1,
+                "b0": 3,
+                "b1": 3,
+                "sum": "ea4df0ebb88b8b9c"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ame-soeur",
+          "label": "Malmir, une âme sœur",
+          "descRef": {
+            "book": "ennemi-dans-l-ombre-compagnon",
+            "ch": "145",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 1,
+                "b0": 4,
+                "b1": 4,
+                "sum": "26634a0662e81877"
+              }
+            ]
+          }
+        }
+      ],
+      "somme": {
+        "monnaie": "brass",
+        "count": {
+          "roll": {
+            "n": 1,
+            "sides": 10
+          }
+        }
+      }
     }
   },
   {
@@ -224,7 +320,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 117,
-      "note": "EDOC 145 l.639"
+      "note": "EDOC 145 l.642"
     },
     "species": {
       "id": "humains-reiklander"
@@ -400,6 +496,114 @@
           "sides": 10
         }
       }
+    },
+    "secrets": {
+      "auChoix": [
+        {
+          "id": "amoureux",
+          "label": "Amoureux d’un compagnon",
+          "descRef": {
+            "book": "ennemi-dans-l-ombre-compagnon",
+            "ch": "145",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 2,
+                "b0": 1,
+                "b1": 1,
+                "sum": "3c555e198c8ee73e"
+              }
+            ]
+          }
+        },
+        {
+          "id": "fugueur",
+          "label": "Les prétendus ravisseurs",
+          "descRef": {
+            "book": "ennemi-dans-l-ombre-compagnon",
+            "ch": "145",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 2,
+                "b0": 2,
+                "b1": 2,
+                "sum": "59f4c1e440fe093d"
+              }
+            ]
+          }
+        },
+        {
+          "id": "forets",
+          "label": "La peur des forêts profondes",
+          "descRef": {
+            "book": "ennemi-dans-l-ombre-compagnon",
+            "ch": "145",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 2,
+                "b0": 3,
+                "b1": 3,
+                "sum": "858aa1082a548105"
+              }
+            ]
+          },
+          "ops": [
+            {
+              "op": "grantPsychTrait",
+              "psychType": {
+                "id": "phobie"
+              },
+              "target": {
+                "id": "forets-profondes"
+              }
+            }
+          ],
+          "maison": "Peur 0 : le Trait Phobie de cette Cible, qui en porte la règle."
+        },
+        {
+          "id": "sans-destinee",
+          "label": "Sans Destinée",
+          "descRef": {
+            "book": "ennemi-dans-l-ombre-compagnon",
+            "ch": "145",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 2,
+                "b0": 4,
+                "b1": 4,
+                "sum": "e047ff5e6ff59501"
+              }
+            ]
+          },
+          "ops": [
+            {
+              "op": "suppressTalents",
+              "talents": [
+                {
+                  "id": "destinee"
+                }
+              ],
+              "sansEcheance": true
+            }
+          ]
+        }
+      ],
+      "somme": {
+        "monnaie": "brass",
+        "count": {
+          "roll": {
+            "n": 1,
+            "sides": 10
+          }
+        }
+      }
     }
   },
   {
@@ -425,7 +629,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 119,
-      "note": "EDOC 145 l.791"
+      "note": "EDOC 145 l.797"
     },
     "species": {
       "id": "humains-reiklander"
@@ -588,7 +792,137 @@
         }
       }
     },
-    "maison": "Un composant pour la « Besace contenant des ingrédients de sorts » (EDOC 145 l.728) : Wanda ne connaît que de la Magie mineure, sans composant (arbitrage du 2026-11-16) ; le composant attend le premier Sort d'Arcane qu'elle apprend. Valeur d'adaptation du ticket #4132 (https://github.com/MyEdO/game/issues/4132)."
+    "maison": "Un composant pour la « Besace contenant des ingrédients de sorts » (EDOC 145 l.734) : Wanda ne connaît que de la Magie mineure, sans composant (arbitrage du 2026-11-16) ; le composant attend le premier Sort d'Arcane qu'elle apprend. Valeur d'adaptation du ticket #4132 (https://github.com/MyEdO/game/issues/4132).",
+    "secrets": {
+      "auChoix": [
+        {
+          "id": "sans-permission",
+          "label": "Partie sans permission",
+          "descRef": {
+            "book": "ennemi-dans-l-ombre-compagnon",
+            "ch": "145",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 3,
+                "b0": 1,
+                "b1": 1,
+                "sum": "ee53e319d4b7bca4"
+              }
+            ]
+          }
+        },
+        {
+          "id": "chaos",
+          "label": "Fascinée par le Chaos",
+          "descRef": {
+            "book": "ennemi-dans-l-ombre-compagnon",
+            "ch": "145",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 3,
+                "b0": 2,
+                "b1": 2,
+                "sum": "3ca9d6c603b38841"
+              }
+            ]
+          },
+          "ops": [
+            {
+              "op": "effetDurable",
+              "effet": "fascination-du-chaos",
+              "sansEcheance": true,
+              "passive": [
+                {
+                  "op": "testMod",
+                  "amount": 10,
+                  "skills": [
+                    {
+                      "id": "savoir",
+                      "spec": "chaos"
+                    }
+                  ]
+                },
+                {
+                  "op": "testMod",
+                  "amount": -10,
+                  "skills": [
+                    {
+                      "id": "calme"
+                    }
+                  ],
+                  "groupes": [
+                    "demon",
+                    "cultiste",
+                    "mutants"
+                  ]
+                }
+              ]
+            }
+          ],
+          "maison": "Le livre laisse concevoir le Trait « Fascination (Chaos) » : +10 aux Tests de Savoir (Chaos), -10 aux Tests de Calme face au Chaos."
+        },
+        {
+          "id": "elfes",
+          "label": "Fascinée par les elfes",
+          "descRef": {
+            "book": "ennemi-dans-l-ombre-compagnon",
+            "ch": "145",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 3,
+                "b0": 3,
+                "b1": 3,
+                "sum": "eb97ae13b9ebee56"
+              }
+            ]
+          }
+        },
+        {
+          "id": "gens-stupides",
+          "label": "Les gens stupides",
+          "descRef": {
+            "book": "ennemi-dans-l-ombre-compagnon",
+            "ch": "145",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 3,
+                "b0": 4,
+                "b1": 4,
+                "sum": "d672d7556b3c81ae"
+              }
+            ]
+          },
+          "ops": [
+            {
+              "op": "grantPsychTrait",
+              "psychType": {
+                "id": "prejuge"
+              },
+              "target": {
+                "id": "rustres-et-idiots"
+              }
+            }
+          ]
+        }
+      ],
+      "somme": {
+        "monnaie": "brass",
+        "count": {
+          "roll": {
+            "n": 1,
+            "sides": 10
+          }
+        }
+      }
+    }
   },
   {
     "id": "johann-dassbut",
@@ -613,7 +947,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 121,
-      "note": "EDOC 145 l.939"
+      "note": "EDOC 145 l.948"
     },
     "species": {
       "id": "humains-reiklander"
@@ -760,6 +1094,112 @@
           "sides": 10
         }
       }
+    },
+    "secrets": {
+      "auChoix": [
+        {
+          "id": "meurtrier",
+          "label": "Recherché pour meurtre",
+          "descRef": {
+            "book": "ennemi-dans-l-ombre-compagnon",
+            "ch": "145",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 4,
+                "b0": 1,
+                "b1": 1,
+                "sum": "3451df5a4fe19ea9"
+              }
+            ]
+          }
+        },
+        {
+          "id": "sorcieres",
+          "label": "Superstitieux",
+          "descRef": {
+            "book": "ennemi-dans-l-ombre-compagnon",
+            "ch": "145",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 4,
+                "b0": 2,
+                "b1": 2,
+                "sum": "bcdf3ca106f5b1a4"
+              }
+            ]
+          },
+          "ops": [
+            {
+              "op": "grantPsychTrait",
+              "psychType": {
+                "id": "prejuge"
+              },
+              "target": {
+                "id": "lanceurs-de-sorts"
+              }
+            }
+          ]
+        },
+        {
+          "id": "harbull",
+          "label": "Il admire Harbull",
+          "descRef": {
+            "book": "ennemi-dans-l-ombre-compagnon",
+            "ch": "145",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 4,
+                "b0": 3,
+                "b1": 3,
+                "sum": "2062c64eecbb830b"
+              }
+            ]
+          },
+          "ops": [
+            {
+              "op": "grantPsychTrait",
+              "psychType": {
+                "id": "camaraderie"
+              },
+              "envers": "personneChoisie"
+            }
+          ],
+          "maison": "Le joueur désigne Harbull ; sans lui dans le groupe, un autre compagnon."
+        },
+        {
+          "id": "kirsten",
+          "label": "Kirsten lui doit deux pistoles",
+          "descRef": {
+            "book": "ennemi-dans-l-ombre-compagnon",
+            "ch": "145",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 4,
+                "b0": 4,
+                "b1": 4,
+                "sum": "710b13a19510f27c"
+              }
+            ]
+          }
+        }
+      ],
+      "somme": {
+        "monnaie": "brass",
+        "count": {
+          "roll": {
+            "n": 1,
+            "sides": 10
+          }
+        }
+      }
     }
   },
   {
@@ -785,7 +1225,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 123,
-      "note": "EDOC 145 l.1102"
+      "note": "EDOC 145 l.1114"
     },
     "species": {
       "id": "elfes-sylvains"
@@ -957,6 +1397,102 @@
           "sides": 10
         }
       }
+    },
+    "secrets": {
+      "auChoix": [
+        {
+          "id": "reflet",
+          "label": "Un autre visage dans le reflet",
+          "descRef": {
+            "book": "ennemi-dans-l-ombre-compagnon",
+            "ch": "145",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 5,
+                "b0": 1,
+                "b1": 1,
+                "sum": "50032df4873db8d7"
+              }
+            ]
+          }
+        },
+        {
+          "id": "memento",
+          "label": "Le memento volé",
+          "descRef": {
+            "book": "ennemi-dans-l-ombre-compagnon",
+            "ch": "145",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 5,
+                "b0": 2,
+                "b1": 2,
+                "sum": "b06633bb85a8812e"
+              }
+            ]
+          }
+        },
+        {
+          "id": "eonir",
+          "label": "La haine des Éonir",
+          "descRef": {
+            "book": "ennemi-dans-l-ombre-compagnon",
+            "ch": "145",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 5,
+                "b0": 3,
+                "b1": 3,
+                "sum": "9f1391e29069f3f3"
+              }
+            ]
+          },
+          "ops": [
+            {
+              "op": "grantPsychTrait",
+              "psychType": {
+                "id": "haine"
+              },
+              "target": {
+                "id": "eonir"
+              }
+            }
+          ]
+        },
+        {
+          "id": "haut-elfe",
+          "label": "Un haut elfe en fuite",
+          "descRef": {
+            "book": "ennemi-dans-l-ombre-compagnon",
+            "ch": "145",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 5,
+                "b0": 4,
+                "b1": 4,
+                "sum": "b186367dfe37040a"
+              }
+            ]
+          }
+        }
+      ],
+      "somme": {
+        "monnaie": "brass",
+        "count": {
+          "roll": {
+            "n": 1,
+            "sides": 10
+          }
+        }
+      }
     }
   },
   {
@@ -982,7 +1518,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 125,
-      "note": "EDOC 145 l.1259"
+      "note": "EDOC 145 l.1274"
     },
     "species": {
       "id": "humains-reiklander"
@@ -1151,6 +1687,116 @@
           "sides": 10
         }
       }
+    },
+    "secrets": {
+      "auChoix": [
+        {
+          "id": "fille-du-graf",
+          "label": "La fille du graf",
+          "descRef": {
+            "book": "ennemi-dans-l-ombre-compagnon",
+            "ch": "145",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 6,
+                "b0": 1,
+                "b1": 1,
+                "sum": "65b646983527572f"
+              }
+            ]
+          },
+          "ops": [
+            {
+              "op": "grantPsychTrait",
+              "psychType": {
+                "id": "prejuge"
+              },
+              "target": {
+                "id": "noble"
+              }
+            }
+          ]
+        },
+        {
+          "id": "poches",
+          "label": "Les poches d’un compagnon",
+          "descRef": {
+            "book": "ennemi-dans-l-ombre-compagnon",
+            "ch": "145",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 6,
+                "b0": 2,
+                "b1": 2,
+                "sum": "1d4d9f6a8e2b1893"
+              }
+            ]
+          },
+          "maison": "Le compagnon volé est le plus riche du groupe, et la somme lui manque aussitôt."
+        },
+        {
+          "id": "seule",
+          "label": "La peur d’être seule",
+          "descRef": {
+            "book": "ennemi-dans-l-ombre-compagnon",
+            "ch": "145",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 6,
+                "b0": 3,
+                "b1": 3,
+                "sum": "2583b5c0f832e475"
+              }
+            ]
+          },
+          "ops": [
+            {
+              "op": "grantPsychTrait",
+              "psychType": {
+                "id": "phobie"
+              },
+              "target": {
+                "id": "etre-seul"
+              }
+            }
+          ],
+          "maison": "Peur 0 : le Trait Phobie de cette Cible, qui en porte la règle."
+        },
+        {
+          "id": "athee",
+          "label": "Athée convaincue",
+          "descRef": {
+            "book": "ennemi-dans-l-ombre-compagnon",
+            "ch": "145",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 6,
+                "b0": 4,
+                "b1": 4,
+                "sum": "d5785a6fb68f0ac2"
+              }
+            ]
+          }
+        }
+      ],
+      "somme": {
+        "monnaie": "brass",
+        "count": {
+          "roll": {
+            "n": 1,
+            "sides": 10
+          }
+        }
+      },
+      "volee": "poches"
     }
   },
   {
@@ -1378,6 +2024,123 @@
           "sides": 10
         }
       }
+    },
+    "secrets": {
+      "auChoix": [
+        {
+          "id": "slaanesh",
+          "label": "Initiée de Slaanesh",
+          "descRef": {
+            "book": "mort-sur-le-reik-compagnon",
+            "ch": "72",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 1,
+                "b0": 1,
+                "b1": 1,
+                "sum": "26dca57f869ac93e"
+              }
+            ]
+          },
+          "ops": [
+            {
+              "op": "grantTalent",
+              "talent": {
+                "id": "savoir-vivre",
+                "spec": "suivants-de-slaanesh"
+              }
+            }
+          ]
+        },
+        {
+          "id": "nobles",
+          "label": "Tous des Wittgenstein",
+          "descRef": {
+            "book": "mort-sur-le-reik-compagnon",
+            "ch": "72",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 1,
+                "b0": 2,
+                "b1": 2,
+                "sum": "7de97fd466d7aea1"
+              }
+            ]
+          },
+          "ops": [
+            {
+              "op": "grantPsychTrait",
+              "psychType": {
+                "id": "animosite"
+              },
+              "target": {
+                "id": "noble"
+              }
+            }
+          ]
+        },
+        {
+          "id": "chateaux",
+          "label": "La peur des châteaux",
+          "descRef": {
+            "book": "mort-sur-le-reik-compagnon",
+            "ch": "72",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 1,
+                "b0": 3,
+                "b1": 3,
+                "sum": "f11a7475dd6b79b4"
+              }
+            ]
+          },
+          "ops": [
+            {
+              "op": "grantPsychTrait",
+              "psychType": {
+                "id": "phobie"
+              },
+              "target": {
+                "id": "chateaux"
+              }
+            }
+          ],
+          "maison": "Peur 0 : le Trait Phobie de cette Cible, qui en porte la règle."
+        },
+        {
+          "id": "fille-de-ludwig",
+          "label": "La fille de Ludwig",
+          "descRef": {
+            "book": "mort-sur-le-reik-compagnon",
+            "ch": "72",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 1,
+                "b0": 4,
+                "b1": 4,
+                "sum": "224d89d75cb99a4a"
+              }
+            ]
+          }
+        }
+      ],
+      "somme": {
+        "monnaie": "silver",
+        "count": {
+          "roll": {
+            "n": 1,
+            "sides": 10
+          }
+        }
+      }
     }
   },
   {
@@ -1601,7 +2364,103 @@
         }
       }
     },
-    "maison": "Quatre composants pour la « Besace de composants » (PDTP 01 l.87) : un par Sort d'Arcane ou de Domaine connu. Valeur d'adaptation du ticket #4132 (https://github.com/MyEdO/game/issues/4132)."
+    "maison": "Quatre composants pour la « Besace de composants » (PDTP 01 l.87) : un par Sort d'Arcane ou de Domaine connu. Valeur d'adaptation du ticket #4132 (https://github.com/MyEdO/game/issues/4132).",
+    "secrets": {
+      "auChoix": [
+        {
+          "id": "valeur",
+          "label": "Prouver sa valeur",
+          "descRef": {
+            "book": "pretires-du-pouvoir-derriere-le-trone",
+            "ch": "01",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 1,
+                "b0": 1,
+                "b1": 1,
+                "sum": "7ac8808e246b7cb5"
+              }
+            ]
+          }
+        },
+        {
+          "id": "janna",
+          "label": "Sa sœur et rivale",
+          "descRef": {
+            "book": "pretires-du-pouvoir-derriere-le-trone",
+            "ch": "01",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 1,
+                "b0": 2,
+                "b1": 2,
+                "sum": "9c71f2f3abfad400"
+              }
+            ]
+          }
+        },
+        {
+          "id": "dame-du-monde",
+          "label": "Une dame du monde",
+          "descRef": {
+            "book": "pretires-du-pouvoir-derriere-le-trone",
+            "ch": "01",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 1,
+                "b0": 3,
+                "b1": 3,
+                "sum": "e7605d78902e70f9"
+              }
+            ]
+          }
+        },
+        {
+          "id": "skavens",
+          "label": "Elle a vu les skavens",
+          "descRef": {
+            "book": "pretires-du-pouvoir-derriere-le-trone",
+            "ch": "01",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 1,
+                "b0": 4,
+                "b1": 4,
+                "sum": "47049e7fe6b9b418"
+              }
+            ]
+          },
+          "ops": [
+            {
+              "op": "grantPsychTrait",
+              "psychType": {
+                "id": "prejuge"
+              },
+              "target": {
+                "id": "ceux-qui-nient-les-skavens"
+              }
+            }
+          ]
+        }
+      ],
+      "somme": {
+        "monnaie": "silver",
+        "count": {
+          "roll": {
+            "n": 3,
+            "sides": 10
+          }
+        }
+      }
+    }
   },
   {
     "id": "golthog",
@@ -1626,7 +2485,7 @@
     "source": {
       "book": "pretires-du-pouvoir-derriere-le-trone",
       "page": 3,
-      "note": "PDTP 01 l.355"
+      "note": "PDTP 01 l.358"
     },
     "alsoIn": [
       {
@@ -1782,6 +2641,118 @@
           "sides": 10
         }
       }
+    },
+    "secrets": {
+      "auChoix": [
+        {
+          "id": "sergent",
+          "label": "Un sergent de Baumann mangé",
+          "descRef": {
+            "book": "pretires-du-pouvoir-derriere-le-trone",
+            "ch": "01",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 2,
+                "b0": 1,
+                "b1": 1,
+                "sum": "0c3087bebb68e917"
+              }
+            ]
+          }
+        },
+        {
+          "id": "disgrace",
+          "label": "En disgrâce",
+          "descRef": {
+            "book": "pretires-du-pouvoir-derriere-le-trone",
+            "ch": "01",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 2,
+                "b0": 2,
+                "b1": 2,
+                "sum": "070260c81df7c075"
+              }
+            ]
+          }
+        },
+        {
+          "id": "cuisinier",
+          "label": "Le cuisinier de la bande",
+          "descRef": {
+            "book": "pretires-du-pouvoir-derriere-le-trone",
+            "ch": "01",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 2,
+                "b0": 3,
+                "b1": 3,
+                "sum": "31ffd6b57d17e6aa"
+              }
+            ]
+          }
+        },
+        {
+          "id": "la-gueule",
+          "label": "Le culte de la Grosse Panse",
+          "descRef": {
+            "book": "pretires-du-pouvoir-derriere-le-trone",
+            "ch": "01",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 2,
+                "b0": 4,
+                "b1": 4,
+                "sum": "513996c4c0f75b39"
+              }
+            ]
+          },
+          "ops": [
+            {
+              "op": "competenceDeBase",
+              "skill": {
+                "id": "savoir",
+                "spec": "la-gueule"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sorcier",
+          "label": "Être ce que l’on mange",
+          "descRef": {
+            "book": "pretires-du-pouvoir-derriere-le-trone",
+            "ch": "01",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 2,
+                "b0": 5,
+                "b1": 5,
+                "sum": "1d6889e687cb7c13"
+              }
+            ]
+          }
+        }
+      ],
+      "somme": {
+        "monnaie": "silver",
+        "count": {
+          "roll": {
+            "n": 1,
+            "sides": 10
+          }
+        }
+      }
     }
   },
   {
@@ -1797,8 +2768,10 @@
           "sec": "apparence-et-personnalite",
           "secOcc": 1,
           "b0": 0,
-          "b1": 2,
-          "sum": "18402ec6265766ab"
+          "finSec": "historique",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "9d19c0adc93391d6"
         }
       ]
     },
@@ -1994,6 +2967,109 @@
           "sides": 10
         }
       }
+    },
+    "secrets": {
+      "grand": {
+        "id": "pacifiste",
+        "label": "Pacifiste",
+        "descRef": {
+          "book": "zoo-imperial",
+          "ch": "52",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "secrets",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "454f9ba717870d08"
+            }
+          ]
+        }
+      },
+      "auChoix": [
+        {
+          "id": "confrerie",
+          "label": "La Confrérie de Ranald",
+          "descRef": {
+            "book": "zoo-imperial",
+            "ch": "52",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 1,
+                "b0": 2,
+                "b1": 2,
+                "sum": "e4db28e5e0f51cac"
+              }
+            ]
+          }
+        },
+        {
+          "id": "confiseries",
+          "label": "L’appel des confiseries",
+          "descRef": {
+            "book": "zoo-imperial",
+            "ch": "52",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 1,
+                "b0": 3,
+                "b1": 3,
+                "sum": "9eab8d2c1e6cbfd9"
+              }
+            ]
+          }
+        },
+        {
+          "id": "pigments",
+          "label": "Le sang de halfling",
+          "descRef": {
+            "book": "zoo-imperial",
+            "ch": "52",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 1,
+                "b0": 4,
+                "b1": 4,
+                "sum": "0c7f1bc69fd5f085"
+              }
+            ]
+          }
+        },
+        {
+          "id": "tahme",
+          "label": "Fugitif de Tahme",
+          "descRef": {
+            "book": "zoo-imperial",
+            "ch": "52",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 1,
+                "b0": 5,
+                "b1": 5,
+                "sum": "ea3425c3336a866c"
+              }
+            ]
+          }
+        }
+      ],
+      "somme": {
+        "monnaie": "silver",
+        "count": {
+          "roll": {
+            "n": 1,
+            "sides": 10
+          }
+        }
+      }
     }
   },
   {
@@ -2010,7 +3086,7 @@
           "secOcc": 2,
           "b0": 0,
           "finSec": "historique",
-          "finSecOcc": 1,
+          "finSecOcc": 2,
           "b1": 0,
           "sum": "a00aa302d1270f3d"
         }
@@ -2019,7 +3095,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 125,
-      "note": "ZI 52 l.294"
+      "note": "ZI 52 l.300"
     },
     "species": {
       "id": "nains"
@@ -2218,6 +3294,109 @@
           "sides": 10
         }
       }
+    },
+    "secrets": {
+      "grand": {
+        "id": "petrification",
+        "label": "Un corps qui se change en pierre",
+        "descRef": {
+          "book": "zoo-imperial",
+          "ch": "52",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "secrets",
+              "secOcc": 2,
+              "b0": 1,
+              "b1": 1,
+              "sum": "74049215bfaaa702"
+            }
+          ]
+        }
+      },
+      "auChoix": [
+        {
+          "id": "sigmarites",
+          "label": "La charité des sigmarites",
+          "descRef": {
+            "book": "zoo-imperial",
+            "ch": "52",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 2,
+                "b0": 2,
+                "b1": 2,
+                "sum": "c18363715a58c822"
+              }
+            ]
+          }
+        },
+        {
+          "id": "repurgateurs",
+          "label": "La haine des répurgateurs",
+          "descRef": {
+            "book": "zoo-imperial",
+            "ch": "52",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 2,
+                "b0": 3,
+                "b1": 3,
+                "sum": "d358b02e9eb21a55"
+              }
+            ]
+          }
+        },
+        {
+          "id": "poisons",
+          "label": "Des poisons mortels à vendre",
+          "descRef": {
+            "book": "zoo-imperial",
+            "ch": "52",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 2,
+                "b0": 4,
+                "b1": 4,
+                "sum": "40ff96b678d6306d"
+              }
+            ]
+          }
+        },
+        {
+          "id": "cheval",
+          "label": "La viande de cheval",
+          "descRef": {
+            "book": "zoo-imperial",
+            "ch": "52",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 2,
+                "b0": 5,
+                "b1": 5,
+                "sum": "ed9516b2df6c2de7"
+              }
+            ]
+          }
+        }
+      ],
+      "somme": {
+        "monnaie": "silver",
+        "count": {
+          "roll": {
+            "n": 1,
+            "sides": 10
+          }
+        }
+      }
     }
   },
   {
@@ -2234,7 +3413,7 @@
           "secOcc": 3,
           "b0": 0,
           "finSec": "historique",
-          "finSecOcc": 2,
+          "finSecOcc": 3,
           "b1": 0,
           "sum": "0de65c56b28f7b6b"
         }
@@ -2243,7 +3422,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 127,
-      "note": "ZI 52 l.430"
+      "note": "ZI 52 l.440"
     },
     "species": {
       "id": "elfes-sylvains"
@@ -2427,6 +3606,143 @@
           "sides": 10
         }
       }
+    },
+    "secrets": {
+      "grand": {
+        "id": "monde-condamne",
+        "label": "Un monde condamné",
+        "descRef": {
+          "book": "zoo-imperial",
+          "ch": "52",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "secrets",
+              "secOcc": 3,
+              "b0": 1,
+              "b1": 1,
+              "sum": "206fc3e6134bce45"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "effetsDeclenches",
+            "sansEcheance": true,
+            "effects": [
+              {
+                "trigger": "onOwnTestFailed",
+                "on": "soi",
+                "characteristic": "force-mentale",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "grantSymptom",
+                        "symptom": {
+                          "id": "malaise"
+                        },
+                        "durationHours": {
+                          "dice": {
+                            "n": 1,
+                            "sides": 10
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "auChoix": [
+        {
+          "id": "oeuvres",
+          "label": "L’amour des œuvres d’art",
+          "descRef": {
+            "book": "zoo-imperial",
+            "ch": "52",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 3,
+                "b0": 2,
+                "b1": 2,
+                "sum": "4272887b553aeec8"
+              }
+            ]
+          }
+        },
+        {
+          "id": "anath-raema",
+          "label": "Les rituels d’Anath Raema",
+          "descRef": {
+            "book": "zoo-imperial",
+            "ch": "52",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 3,
+                "b0": 3,
+                "b1": 3,
+                "sum": "cd3f2de62b4ea5fb"
+              }
+            ]
+          }
+        },
+        {
+          "id": "rapaces",
+          "label": "Les rapaces",
+          "descRef": {
+            "book": "zoo-imperial",
+            "ch": "52",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 3,
+                "b0": 4,
+                "b1": 4,
+                "sum": "59bcd0fd2d3b9e8c"
+              }
+            ]
+          }
+        },
+        {
+          "id": "mensonges",
+          "label": "La crédulité des hommes",
+          "descRef": {
+            "book": "zoo-imperial",
+            "ch": "52",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 3,
+                "b0": 5,
+                "b1": 5,
+                "sum": "d43c0f6ee788ecfd"
+              }
+            ]
+          }
+        }
+      ],
+      "somme": {
+        "monnaie": "silver",
+        "count": {
+          "roll": {
+            "n": 1,
+            "sides": 10
+          }
+        }
+      }
     }
   },
   {
@@ -2443,7 +3759,7 @@
           "secOcc": 4,
           "b0": 0,
           "finSec": "historique",
-          "finSecOcc": 3,
+          "finSecOcc": 4,
           "b1": 0,
           "sum": "cf496f2058f5a10f"
         }
@@ -2452,7 +3768,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 129,
-      "note": "ZI 52 l.598"
+      "note": "ZI 52 l.612"
     },
     "species": {
       "id": "humains-reiklander"
@@ -2638,6 +3954,127 @@
           "sides": 10
         }
       }
+    },
+    "secrets": {
+      "grand": {
+        "id": "baron",
+        "label": "Le baron von Loningbruck",
+        "descRef": {
+          "book": "zoo-imperial",
+          "ch": "52",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "secrets",
+              "secOcc": 4,
+              "b0": 1,
+              "b1": 1,
+              "sum": "1cfc462805c75fc3"
+            }
+          ]
+        }
+      },
+      "auChoix": [
+        {
+          "id": "athee",
+          "label": "Athée",
+          "descRef": {
+            "book": "zoo-imperial",
+            "ch": "52",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 4,
+                "b0": 2,
+                "b1": 2,
+                "sum": "c0d13913e2e9a9a0"
+              }
+            ]
+          }
+        },
+        {
+          "id": "principautes",
+          "label": "Les Principautés Frontalières",
+          "descRef": {
+            "book": "zoo-imperial",
+            "ch": "52",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 4,
+                "b0": 3,
+                "b1": 3,
+                "sum": "8ae8b7155f1f3b7a"
+              }
+            ]
+          },
+          "ops": [
+            {
+              "op": "corruption",
+              "amount": 4
+            }
+          ]
+        },
+        {
+          "id": "vices",
+          "label": "Tous les vices",
+          "descRef": {
+            "book": "zoo-imperial",
+            "ch": "52",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 4,
+                "b0": 4,
+                "b1": 4,
+                "sum": "85a6ca8fc3f9e278"
+              }
+            ]
+          },
+          "ops": [
+            {
+              "op": "grantPsychTrait",
+              "psychType": {
+                "id": "vice"
+              },
+              "target": {
+                "id": "stupefiants"
+              }
+            }
+          ],
+          "maison": "Le Trait Vice (Stupéfiants) porte le Test de Calme."
+        },
+        {
+          "id": "veterans",
+          "label": "Les vieux soldats",
+          "descRef": {
+            "book": "zoo-imperial",
+            "ch": "52",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 4,
+                "b0": 5,
+                "b1": 5,
+                "sum": "5fc3365636994a77"
+              }
+            ]
+          }
+        }
+      ],
+      "somme": {
+        "monnaie": "silver",
+        "count": {
+          "roll": {
+            "n": 1,
+            "sides": 10
+          }
+        }
+      }
     }
   },
   {
@@ -2654,7 +4091,7 @@
           "secOcc": 5,
           "b0": 0,
           "finSec": "historique",
-          "finSecOcc": 4,
+          "finSecOcc": 5,
           "b1": 0,
           "sum": "60eed5e954f78d76"
         }
@@ -2663,7 +4100,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 131,
-      "note": "ZI 52 l.744"
+      "note": "ZI 52 l.763"
     },
     "species": {
       "id": "humains-reiklander"
@@ -2824,6 +4261,209 @@
           "sides": 10
         }
       }
+    },
+    "secrets": {
+      "grand": {
+        "id": "femme-voilee",
+        "label": "La femme voilée",
+        "descRef": {
+          "book": "zoo-imperial",
+          "ch": "52",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "secrets",
+              "secOcc": 5,
+              "b0": 1,
+              "b1": 1,
+              "sum": "d45a410867c972ab"
+            }
+          ]
+        }
+      },
+      "auChoix": [
+        {
+          "id": "gladiateur",
+          "label": "Des combats sordides",
+          "descRef": {
+            "book": "zoo-imperial",
+            "ch": "52",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 5,
+                "b0": 2,
+                "b1": 2,
+                "sum": "037e39564c380479"
+              }
+            ]
+          },
+          "ops": [
+            {
+              "op": "corruption",
+              "amount": 3
+            }
+          ]
+        },
+        {
+          "id": "cicatrices",
+          "label": "Des cicatrices qui démangent",
+          "descRef": {
+            "book": "zoo-imperial",
+            "ch": "52",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 5,
+                "b0": 3,
+                "b1": 3,
+                "sum": "46fa9b09105c5e82"
+              }
+            ]
+          },
+          "ops": [
+            {
+              "op": "effetDurable",
+              "effet": "cicatrices-qui-demangent",
+              "sansEcheance": true,
+              "passive": [
+                {
+                  "op": "charMod",
+                  "characteristic": "initiative",
+                  "mod": -10
+                }
+              ]
+            },
+            {
+              "op": "effetsDeclenches",
+              "sansEcheance": true,
+              "effects": [
+                {
+                  "trigger": "onHit",
+                  "on": "soi",
+                  "flow": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "woundsDealt",
+                      "op": ">",
+                      "value": 0
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "effetDurable",
+                            "effet": "cicatrices-apaisees",
+                            "sansEcheance": true,
+                            "passive": [
+                              {
+                                "op": "charMod",
+                                "characteristic": "initiative",
+                                "mod": 15
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "trigger": "onHorloge",
+                  "tousLes": {
+                    "jours": 1
+                  },
+                  "on": "soi",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "leverLEffetDurable",
+                          "effet": "cicatrices-apaisees"
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "enfants",
+          "label": "Les enfants maltraités",
+          "descRef": {
+            "book": "zoo-imperial",
+            "ch": "52",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 5,
+                "b0": 4,
+                "b1": 4,
+                "sum": "be530fb860c5b39d"
+              }
+            ]
+          }
+        },
+        {
+          "id": "morts",
+          "label": "Les morts, c’est une autre affaire",
+          "descRef": {
+            "book": "zoo-imperial",
+            "ch": "52",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 5,
+                "b0": 5,
+                "b1": 5,
+                "sum": "893c4ee80c5d71eb"
+              }
+            ]
+          },
+          "ops": [
+            {
+              "op": "effetDurable",
+              "effet": "crainte-des-morts-vivants",
+              "sansEcheance": true,
+              "passive": [
+                {
+                  "op": "testMod",
+                  "amount": -10,
+                  "skills": [
+                    {
+                      "id": "calme"
+                    }
+                  ],
+                  "groupes": [
+                    "mort-vivant"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "somme": {
+        "monnaie": "silver",
+        "count": {
+          "roll": {
+            "n": 1,
+            "sides": 10
+          }
+        }
+      }
     }
   },
   {
@@ -2840,7 +4480,7 @@
           "secOcc": 6,
           "b0": 0,
           "finSec": "historique",
-          "finSecOcc": 5,
+          "finSecOcc": 6,
           "b1": 0,
           "sum": "4e2ba60da9e84e7e"
         }
@@ -2849,7 +4489,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 133,
-      "note": "ZI 52 l.881"
+      "note": "ZI 52 l.908"
     },
     "species": {
       "id": "humains-reiklander"
@@ -3025,6 +4665,84 @@
         "roll": {
           "n": 3,
           "sides": 10
+        }
+      }
+    },
+    "secrets": {
+      "grand": {
+        "id": "nobles",
+        "label": "La haine des nobles",
+        "descRef": {
+          "book": "zoo-imperial",
+          "ch": "52",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "secrets",
+              "secOcc": 6,
+              "b0": 1,
+              "b1": 1,
+              "sum": "48e4e13a5b81bd4d"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "grantPsychTrait",
+            "psychType": {
+              "id": "animosite"
+            },
+            "target": {
+              "id": "noble"
+            }
+          }
+        ]
+      },
+      "auChoix": [
+        {
+          "id": "rhya",
+          "label": "Un ancien avatar de Rhya",
+          "descRef": {
+            "book": "zoo-imperial",
+            "ch": "52",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 6,
+                "b0": 2,
+                "b1": 2,
+                "sum": "86ce138749474f60"
+              }
+            ]
+          }
+        },
+        {
+          "id": "magie-destructrice",
+          "label": "La magie destructrice",
+          "descRef": {
+            "book": "zoo-imperial",
+            "ch": "52",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "secrets",
+                "secOcc": 6,
+                "b0": 3,
+                "b1": 3,
+                "sum": "a28e1e6f72dd6400"
+              }
+            ]
+          }
+        }
+      ],
+      "somme": {
+        "monnaie": "silver",
+        "count": {
+          "roll": {
+            "n": 1,
+            "sides": 10
+          }
         }
       }
     }

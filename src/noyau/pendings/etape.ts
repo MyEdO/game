@@ -358,6 +358,11 @@ export interface CascadeStepMeta {
   jetDeDotation?: import('../../engine/adresseDeCreation').AdresseDeCreation;
   /** La dotation du héros engagé dont l'étape jette un dé (`partyFlow.ts`). LDB 06 l.236, l.258 */
   dotationDeLEngage?: [import('../../data/schemas/grammaire/reference').TrappingRef];
+  /** La somme de `dotationDeLEngage` se prend à un compagnon. EDOC 145 l.1296 */
+  dotationVolee?: true;
+  /** Le prétiré dont l'étape offre un secret, et ceux déjà pris. EDOC 145 l.510 */
+  secretDuPretire?: import('../designations').IdDePretire;
+  secretsPris?: string[];
   /** La levée dont l'étape tire le lieu où elle se cache (`tourDeCampagne/levees.ts`). MyEdO/game#7467 */
   leveeCachee?: [Extract<Cloture, { verbe: 'leverDesCompagnies' }>];
   /** Le plan de carrière que l'étape reprend à la chute de son dé, dont `opsDeCle` est la clé (`delegationDuPlan.ts`).

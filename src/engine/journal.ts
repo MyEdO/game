@@ -1236,6 +1236,8 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'repasDuTalent'; porteur: PlayerText; nourri: boolean; siens: readonly PlayerText[] }
   /** L'allié `allie` de `nom` disparu. Lustria 83 l.116 */
   | { sorte: 'alliePerdu'; nom: PlayerText; allie: PlayerText }
+  /** Le secret que `nom`, prétiré, prend à son engagement. EDOC 145 l.508 */
+  | { sorte: 'secret'; nom: PlayerText; secret: PlayerText }
   | { sorte: 'ravitaillementEchange'; lieu: PlayerText; n: number }
   /** Un enfant que conçoivent `mere` et `pere`, ou qui leur naît, de son `sexe`. LDB 43 l.50 */
   | { sorte: 'enfant'; mere: PlayerText; pere: PlayerText; sexe?: Sexe }

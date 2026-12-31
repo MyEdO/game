@@ -2536,6 +2536,8 @@ export const codex = {
   'codex.fiche.surincantationParSort': 'Surincantation par Sort',
   'codex.fiche.proprietesDePierreGardienne': 'Propriétés de pierre gardienne',
   'codex.fiche.tirages': 'Tirages',
+  'codex.fiche.grandSecret': 'Grand secret : {secret}',
+  'codex.fiche.secretAuChoix': 'Secret au choix : {secret}',
   'codex.fiche.modificateursDeNiveauDIncantation': 'Modificateurs de Niveau d’Incantation',
   'codex.fiche.tableAssociee': 'Table associée',
   'codex.fiche.rangeeS': '{length} rangée(s) · {die}',
