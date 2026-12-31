@@ -6,9 +6,8 @@
  * Valeurs d'adaptation : la Couronne Rouge au premier jour et la Maria Borger au premier jour du
  * Stir ; 120 km de Kemperbad à Grissenwald, 10 jusqu'à l'écluse ; le bateau laissé sans garde perd la moitié de ses Blessures.
  */
-import { carteEcrite, entreeDe, flowFromEffects, testFlow, type Catalogue, type Combatant, type FabriqueDId, type Scene } from '../../../src/noyau';
-import { groupeDeScenario, herosDeScenario } from '../../../src/scenes/test-scenarios/_heros';
-import { renforcerCompetence, type TestScenario } from '../../../src/scenes/test-scenarios/_shared';
+import { augmenterLaCompetence, carteEcrite, entreeDe, flowFromEffects, testFlow, type Catalogue, type Scene } from '../../../src/noyau';
+import { scenarioDuJeu } from '../../../src/hote/contenu';
 import { bergeDuReik } from './_berge-du-reik';
 import { construireMariaBorger, CROISEE, SCENE as MARIA_BORGER } from './_maria-borger';
 
@@ -17,22 +16,6 @@ const QUAI = 'reik-quai-de-kemperbad', EMBUSCADE = 'reik-embuscade', CAVALIERS =
 export const COURONNE_ROUGE = 'couronne-rouge-croisee';
 const NUIT_PASSEE = 'nuit-de-kemperbad-passee';
 const VEHICULE = 'barge-fluviale' as const;
-
-/** L'apothicaire à la barre, qui sait lire le fleuve. MSRC 25 l.9, l.33 */
-function batelier(idNeuf: FabriqueDId, cat: Catalogue): Combatant {
-  const heros = herosDeScenario(idNeuf, 'apothicaire');
-  renforcerCompetence(heros, 'voile', 40, 'chaland', cat);
-  renforcerCompetence(heros, 'savoir', 30, 'voies-fluviales', cat);
-  return heros;
-}
-
-/** Le prêtre, qui sait nommer une morsure et lire un blason. MSRC 15 l.25 ; MSRC 16 l.5 */
-function erudit(idNeuf: FabriqueDId, cat: Catalogue): Combatant {
-  const heros = herosDeScenario(idNeuf, 'pretre');
-  renforcerCompetence(heros, 'savoir', 20, 'mort-vivant', cat);
-  renforcerCompetence(heros, 'savoir', 20, 'heraldique', cat);
-  return heros;
-}
 
 /** Le quai de Kemperbad, où deux loubards viennent la nuit brûler le bateau. MSR 19 l.38-42 */
 const construireQuai = (cat: Catalogue, brulure: number): Scene => bergeDuReik({
@@ -147,7 +130,7 @@ const construireCarte = () => {
   });
 };
 
-export const scenario: TestScenario = {
+export const scenario = scenarioDuJeu({
   id: 'rencontres-du-reik',
   order: 45,
   category: 'naval',
@@ -158,10 +141,16 @@ export const scenario: TestScenario = {
     + 'cavaliers de la Couronne Rouge aperçus sur la berge et leurs incendiaires au quai de Kemperbad, et la Maria Borger, sa caisse et le '
     + 'comte qui y dort.',
   partyNote: 'Apothicaire (à la barre) · Soldat · Chasseur · Prêtre',
-  construire: (idNeuf, cat) => {
+  heros: ['apothicaire', 'soldat', 'chasseur', 'pretre'],
+  construire: ([batelier, , , erudit], cat) => {
+    // À la barre, il sait lire le fleuve. MSRC 25 l.9, l.33
+    augmenterLaCompetence(batelier.skills, { id: 'voile', spec: 'chaland' }, 40, cat);
+    augmenterLaCompetence(batelier.skills, { id: 'savoir', spec: 'voies-fluviales' }, 30, cat);
+    // Il sait nommer une morsure et lire un blason. MSRC 15 l.25 ; MSRC 16 l.5
+    augmenterLaCompetence(erudit.skills, { id: 'savoir', spec: 'mort-vivant' }, 20, cat);
+    augmenterLaCompetence(erudit.skills, { id: 'savoir', spec: 'heraldique' }, 20, cat);
     const max = entreeDe('vehicles', VEHICULE, cat)!.hull!.char.B;
     return {
-      party: [batelier(idNeuf, cat), ...groupeDeScenario(idNeuf, 'soldat', 'chasseur'), erudit(idNeuf, cat)],
       scene: construireQuai(cat, Math.ceil(max / 2)),
       extraScenes: [construireHalte('reik-grissenwald', 'Grissenwald, les quais', cat), construireHalte('reik-ecluse-du-stir', 'L’écluse du Stir', cat), construireHalte('reik-haut-stir', 'Le ravin du Stir', cat), construireEmbuscade(cat), construireCavaliers(cat), construireMariaBorger(cat)],
       worldMap: construireCarte(),
@@ -169,4 +158,4 @@ export const scenario: TestScenario = {
     };
   },
   money: { gold: 40, silver: 0, brass: 0 },
-};
+});
