@@ -2223,5 +2223,35 @@
       "page": 106,
       "note": "EDOC 137 l.14"
     }
+  },
+  {
+    "id": "personnes-minces",
+    "type": "groups",
+    "label": "Personnes minces",
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 31,
+      "note": "PDTC 20 l.18"
+    }
+  },
+  {
+    "id": "ceux-qui-nient-les-skavens",
+    "type": "groups",
+    "label": "Ceux qui nient l’existence des skavens",
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 96,
+      "note": "PDTC 66 l.21"
+    }
+  },
+  {
+    "id": "ceux-qui-ne-craignent-pas-graber",
+    "type": "groups",
+    "label": "Ceux qui ne craignent pas Hans Gräber",
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 118,
+      "note": "PDTC 78 l.202"
+    }
   }
 ]

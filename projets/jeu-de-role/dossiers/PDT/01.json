@@ -1,0 +1,1699 @@
+{
+  "lecture": {
+    "date": "2026-12-31",
+    "commit": "8e26ecb497be0895814b704411bb06ada9d49ddf"
+  },
+  "imperatifs": [
+    {
+      "id": "imp1",
+      "texte": "La caisse adressée au capitaine Scharlach doit arriver à Middenheim avant le Carnaval ; rien d'autre n'est payé si le contrat n'est pas rempli.",
+      "ref": [
+        "PDT 12 l.9"
+      ]
+    },
+    {
+      "id": "imp2",
+      "texte": "Les Personnages quittent Altdorf sans leur barge et sans s'y attarder.",
+      "ref": [
+        "PDT 10 l.9",
+        "PDT 11 l.5"
+      ]
+    },
+    {
+      "id": "imp3",
+      "texte": "Le nom et l'adresse de la caisse sont un code de la Main Pourpre, que les Personnages ne peuvent pas encore lire.",
+      "ref": [
+        "PDT 11 l.21",
+        "PDT 18 l.23"
+      ]
+    },
+    {
+      "id": "imp4",
+      "texte": "Les rumeurs de la route parlent des taxes et des conflits de Middenheim, et aussi de l'agitation de l'Empire, que les tomes 4 et 5 reprennent.",
+      "ref": [
+        "PDT 14 l.86"
+      ]
+    },
+    {
+      "id": "imp5",
+      "texte": "Les Clés croisées sont vides et condamnées : ses occupants ont été brûlés par des répurgateurs.",
+      "ref": [
+        "PDT 18 l.13",
+        "PDT 18 l.19"
+      ]
+    },
+    {
+      "id": "imp6",
+      "texte": "Un des Personnages est pris pour Kastor Lieberung, que la secte veut vivant ; ses compagnons sont sans importance.",
+      "ref": [
+        "PDT 18 l.44",
+        "PDT 17 l.90"
+      ]
+    },
+    {
+      "id": "imp7",
+      "texte": "Après la défaite des cultistes, la Main Pourpre n'attaque plus les Personnages à Middenheim.",
+      "ref": [
+        "PDT 19 l.65"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "Les adieux à la barge : la loi fluviale",
+      "statut": "optionnel",
+      "preuveDuStatut": "« certaines de ces options valent la peine d'être répétées ».",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "resume"
+      ],
+      "ref": [
+        "PDT 10 l.9",
+        "PDT 10 l.13",
+        "PDT 10 l.17"
+      ]
+    },
+    {
+      "id": "b2",
+      "titre": "Josef a perdu le Bérébéli et prend la barge en charge",
+      "statut": "optionnel",
+      "preuveDuStatut": "Une des options proposées.",
+      "mediasCandidats": [
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "PDT 10 l.21",
+        "PDT 10 l.23"
+      ]
+    },
+    {
+      "id": "b3",
+      "titre": "Le navire brûle à Altdorf",
+      "statut": "optionnel",
+      "preuveDuStatut": "« il se peut » ; une des options proposées.",
+      "mediasCandidats": [
+        "resume",
+        "scene-jouee",
+        "coupe"
+      ],
+      "ref": [
+        "PDT 10 l.28",
+        "PDT 10 l.30"
+      ]
+    },
+    {
+      "id": "b4",
+      "titre": "Vendre la barge au marché",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Les Personnages peuvent également décider de vendre la barge ».",
+      "mediasCandidats": [
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "PDT 10 l.34",
+        "PDT 10 l.36"
+      ]
+    },
+    {
+      "id": "b5",
+      "titre": "Garder la barge en cale sèche",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si c'est le seul moyen… alors prenez-vous au jeu ».",
+      "mediasCandidats": [
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "PDT 10 l.40",
+        "PDT 10 l.42"
+      ]
+    },
+    {
+      "id": "b6",
+      "titre": "Alex Eisen propose de voyager ensemble",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si les Personnages sont arrivés à Altdorf à bord du Saumon Bleu ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 10 l.48",
+        "PDT 10 l.50"
+      ]
+    },
+    {
+      "id": "b7",
+      "titre": "Deux cultistes reculent devant la caisse",
+      "statut": "optionnel",
+      "preuveDuStatut": "Rubrique « Événements optionnels ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 11 l.9",
+        "PDT 11 l.13"
+      ]
+    },
+    {
+      "id": "b8",
+      "titre": "Poursuivre et interroger les deux cultistes",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si les Personnages souhaitent parler aux cultistes ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 11 l.17",
+        "PDT 11 l.19"
+      ]
+    },
+    {
+      "id": "b9",
+      "titre": "Les avis de recherche ont disparu",
+      "statut": "optionnel",
+      "preuveDuStatut": "Rubrique « Événements optionnels ».",
+      "mediasCandidats": [
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "PDT 11 l.25"
+      ]
+    },
+    {
+      "id": "b10",
+      "titre": "L'employé de Blucher presse le groupe et offre les billets",
+      "statut": "optionnel",
+      "preuveDuStatut": "« un employé… pourrait croiser leur bateau ».",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDT 12 l.11"
+      ]
+    },
+    {
+      "id": "b11",
+      "titre": "La cargaison de Marienburg n'est que de la faïence",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si, par malchance, les Personnages ont réussi à garder… ».",
+      "mediasCandidats": [
+        "dialogue",
+        "coupe"
+      ],
+      "ref": [
+        "PDT 12 l.16"
+      ]
+    },
+    {
+      "id": "b12",
+      "titre": "Choisir sa compagnie de diligences au hangar",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre décrit trois compagnies sans qualifier la scène.",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDT 13 l.5",
+        "PDT 13 l.17"
+      ]
+    },
+    {
+      "id": "b13",
+      "titre": "Le voyage avec Alex Eisen",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Le nombre de compagnons possibles dépend de la taille du groupe ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 13 l.33",
+        "PDT 13 l.35"
+      ]
+    },
+    {
+      "id": "b14",
+      "titre": "Le voyage avec les sœurs Jung et Gunder",
+      "statut": "optionnel",
+      "preuveDuStatut": "Compagnon possible.",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 13 l.41",
+        "PDT 13 l.52"
+      ]
+    },
+    {
+      "id": "b15",
+      "titre": "Les pèlerins de l'Illustre pierre",
+      "statut": "optionnel",
+      "preuveDuStatut": "Compagnon possible.",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 13 l.56"
+      ]
+    },
+    {
+      "id": "b16",
+      "titre": "Le mercenaire de Baumann",
+      "statut": "optionnel",
+      "preuveDuStatut": "Compagnon possible.",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 13 l.60"
+      ]
+    },
+    {
+      "id": "b17",
+      "titre": "Le cartographe impérial",
+      "statut": "optionnel",
+      "preuveDuStatut": "Compagnon possible.",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 13 l.64",
+        "PDT 13 l.66"
+      ]
+    },
+    {
+      "id": "b18",
+      "titre": "La nonne de Shallya",
+      "statut": "optionnel",
+      "preuveDuStatut": "Compagnon possible.",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 13 l.70"
+      ]
+    },
+    {
+      "id": "b19",
+      "titre": "Les six étapes de la route",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre donne le trajet sans qualifier ses étapes.",
+      "mediasCandidats": [
+        "interlude",
+        "resume",
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDT 14 l.5",
+        "PDT 14 l.11"
+      ]
+    },
+    {
+      "id": "b20",
+      "titre": "La fête de la mi-trajet",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre décrit l'auberge sans qualifier la scène.",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "resume"
+      ],
+      "ref": [
+        "PDT 14 l.43",
+        "PDT 14 l.45"
+      ]
+    },
+    {
+      "id": "b21",
+      "titre": "Survivants et réfugiés sur la route",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Ces rencontres peuvent permettre d'ajouter de la variété ».",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDT 14 l.107",
+        "PDT 14 l.111"
+      ]
+    },
+    {
+      "id": "b22",
+      "titre": "Le barrage des Fils d'Ulric",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Ces rencontres peuvent permettre… ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 14 l.118",
+        "PDT 14 l.120"
+      ]
+    },
+    {
+      "id": "b23",
+      "titre": "L'arbre en travers et les bandits",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Ces rencontres peuvent permettre… ».",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDT 14 l.124",
+        "PDT 14 l.126"
+      ]
+    },
+    {
+      "id": "b24",
+      "titre": "Les hommes-bêtes de la Drakwald",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Ces rencontres peuvent permettre… ».",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDT 14 l.134",
+        "PDT 14 l.138"
+      ]
+    },
+    {
+      "id": "b25",
+      "titre": "Le cortège du Grand Théogoniste",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Le MJ peut sous-entendre… ».",
+      "mediasCandidats": [
+        "dialogue",
+        "resume",
+        "interlude"
+      ],
+      "ref": [
+        "PDT 14 l.149",
+        "PDT 14 l.151"
+      ]
+    },
+    {
+      "id": "b26",
+      "titre": "Le barrage des répurgateurs",
+      "statut": "optionnel",
+      "preuveDuStatut": "« pourrait établir un barrage routier ».",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDT 14 l.163",
+        "PDT 14 l.165"
+      ]
+    },
+    {
+      "id": "b27",
+      "titre": "La Pistole de l'Empereur",
+      "statut": "optionnel",
+      "preuveDuStatut": "« un problème plus grave pourrait survenir ».",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDT 14 l.171",
+        "PDT 14 l.173"
+      ]
+    },
+    {
+      "id": "b28",
+      "titre": "La première vue du Fauschlag, viaduc ou télésiège",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre raconte l'arrivée sans la qualifier.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 15 l.5",
+        "PDT 15 l.11"
+      ]
+    },
+    {
+      "id": "b29",
+      "titre": "La file d'attente : Rolfus et Hugnur",
+      "statut": "optionnel",
+      "preuveDuStatut": "« donne l'occasion de faire quelques rencontres mineures ».",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDT 15 l.17",
+        "PDT 15 l.21",
+        "PDT 15 l.29"
+      ]
+    },
+    {
+      "id": "b30",
+      "titre": "Le contrôle à la porte",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Finalement, le groupe atteint la tête de la file ».",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDT 15 l.46",
+        "PDT 15 l.52"
+      ]
+    },
+    {
+      "id": "b31",
+      "titre": "S'installer aux Armes du Templier",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Une des rares auberges décentes qui ait de la place.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 16 l.5",
+        "PDT 16 l.11"
+      ]
+    },
+    {
+      "id": "b32",
+      "titre": "Les Clés croisées, vides",
+      "statut": "obligatoire",
+      "preuveDuStatut": "« ils devront tout de même s'y rendre ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 18 l.5",
+        "PDT 18 l.13"
+      ]
+    },
+    {
+      "id": "b33",
+      "titre": "Le garçon des rues",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre enchaîne la scène sans la qualifier.",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDT 18 l.28",
+        "PDT 18 l.34"
+      ]
+    },
+    {
+      "id": "b34",
+      "titre": "L'embuscade de la ruelle",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre enchaîne la scène sans la qualifier.",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDT 18 l.36",
+        "PDT 18 l.40"
+      ]
+    },
+    {
+      "id": "b35",
+      "titre": "Captifs dans une cave",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si les Personnages sont défaits lors de cette rencontre ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 19 l.25",
+        "PDT 19 l.29"
+      ]
+    }
+  ],
+  "pointsAuMJ": [
+    {
+      "id": "mj1",
+      "texte": "Quelle fin donner à la barge, plus ou moins sévère.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDT 10 l.9"
+      ]
+    },
+    {
+      "id": "mj2",
+      "texte": "Un MJ cruel accuse les Personnages de meurtre et de piraterie ; l'option douce rend la barge aux héritiers.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "PDT 10 l.15",
+        "PDT 10 l.17"
+      ]
+    },
+    {
+      "id": "mj3",
+      "texte": "La barge qu'on revient chercher : la cale sèche est en flammes.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "PDT 10 l.44"
+      ]
+    },
+    {
+      "id": "mj4",
+      "texte": "La cible des bandits et leur nombre, de quatre à deux douzaines, selon la force du groupe.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDT 14 l.126"
+      ]
+    },
+    {
+      "id": "mj5",
+      "texte": "Les bandits sont des paysans, des brigands ou des mercenaires sans emploi.",
+      "type": "variante-pnj",
+      "ref": [
+        "PDT 14 l.126",
+        "PDT 14 l.128"
+      ]
+    },
+    {
+      "id": "mj6",
+      "texte": "Quelques compagnons de voyage parmi six.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDT 13 l.29"
+      ]
+    },
+    {
+      "id": "mj7",
+      "texte": "Les dix nouvelles de la route.",
+      "type": "veracite-rumeur",
+      "ref": [
+        "PDT 14 l.86",
+        "PDT 14 l.88"
+      ]
+    },
+    {
+      "id": "mj8",
+      "texte": "Les dix nouvelles de l'Empire entendues en ville.",
+      "type": "veracite-rumeur",
+      "ref": [
+        "PDT 15 l.79",
+        "PDT 15 l.81"
+      ]
+    },
+    {
+      "id": "mj9",
+      "texte": "Les treize nouvelles de Middenheim.",
+      "type": "veracite-rumeur",
+      "ref": [
+        "PDT 15 l.96",
+        "PDT 15 l.98"
+      ]
+    },
+    {
+      "id": "mj10",
+      "texte": "Les dix nouvelles pour les aventuriers.",
+      "type": "veracite-rumeur",
+      "ref": [
+        "PDT 15 l.116",
+        "PDT 15 l.118"
+      ]
+    },
+    {
+      "id": "mj11",
+      "texte": "Encart : les taxes sont repoussées après le Carnaval, de faux percepteurs en profitent.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDT 15 l.39",
+        "PDT 15 l.41"
+      ]
+    },
+    {
+      "id": "mj12",
+      "texte": "Encart : pas de contrôle à la porte, les percepteurs attendent dans les auberges.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDT 15 l.56",
+        "PDT 15 l.58"
+      ]
+    },
+    {
+      "id": "mj13",
+      "texte": "Ceux qui fuient les percepteurs sont rattrapés par deux visages familiers et leur remettent quelque chose de précieux.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "PDT 15 l.62",
+        "PDT 15 l.64",
+        "PDT 15 l.66",
+        "PDT 15 l.68"
+      ]
+    },
+    {
+      "id": "mj14",
+      "texte": "Visiter ou non le sanctuaire de l'Illustre pierre.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDT 14 l.145",
+        "PDT 14 l.147"
+      ]
+    },
+    {
+      "id": "mj15",
+      "texte": "Dormir dans un taudis donne une maladie mineure, au choix du MJ.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "PDT 16 l.7"
+      ]
+    },
+    {
+      "id": "mj16",
+      "texte": "La durée de la captivité, à ne pas laisser manger le Carnaval.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "PDT 19 l.31"
+      ]
+    }
+  ],
+  "indices": [
+    {
+      "id": "ind1",
+      "texte": "L'un des guetteurs porte une plume violette, l'autre une bourse mauve.",
+      "ref": [
+        "PDT 11 l.11"
+      ]
+    },
+    {
+      "id": "ind2",
+      "texte": "L'adresse de livraison, face aux cultistes, les a fait reculer.",
+      "ref": [
+        "PDT 11 l.15"
+      ]
+    },
+    {
+      "id": "ind3",
+      "texte": "Un cultiste tué porte une petite main pourpre tatouée sur le cœur.",
+      "ref": [
+        "PDT 11 l.17"
+      ]
+    },
+    {
+      "id": "ind4",
+      "texte": "Un cultiste pris croit parler à Kastor et le laisse à son plan.",
+      "ref": [
+        "PDT 11 l.19"
+      ]
+    },
+    {
+      "id": "ind5",
+      "texte": "La lettre de Gotthard dit que des gens influents rejoignent la cause à Middenheim.",
+      "ref": [
+        "PDT 12 l.28"
+      ]
+    },
+    {
+      "id": "ind6",
+      "texte": "Le portrait de Gotthard montre un bijou reconnaissable.",
+      "ref": [
+        "PDT 12 l.32"
+      ]
+    },
+    {
+      "id": "ind7",
+      "texte": "Des marques de hache sur l'arbre en travers de la route.",
+      "ref": [
+        "PDT 14 l.124"
+      ]
+    },
+    {
+      "id": "ind8",
+      "texte": "Le personnel de la Couronne Impériale parle de faire sécession.",
+      "ref": [
+        "PDT 14 l.66"
+      ]
+    },
+    {
+      "id": "ind9",
+      "texte": "Les voisins ne connaissent aucun capitaine Scharlach.",
+      "ref": [
+        "PDT 18 l.15"
+      ]
+    },
+    {
+      "id": "ind10",
+      "texte": "Les répurgateurs ont brûlé tout le monde aux Clés croisées.",
+      "ref": [
+        "PDT 18 l.19"
+      ]
+    },
+    {
+      "id": "ind11",
+      "texte": "Les ravisseurs parlent d'un « grand projet ».",
+      "ref": [
+        "PDT 19 l.27"
+      ]
+    },
+    {
+      "id": "ind12",
+      "texte": "Les Bork attendaient le Magister Impedimentae.",
+      "ref": [
+        "PDT 19 l.27"
+      ]
+    }
+  ],
+  "secrets": [
+    {
+      "id": "sec1",
+      "texte": "Demander le capitaine Scharlach veut dire : « je suis envoyé par la secte et je ne sais rien ».",
+      "ref": [
+        "PDT 11 l.21",
+        "PDT 18 l.23"
+      ]
+    },
+    {
+      "id": "sec2",
+      "texte": "Demander Herr Verandern veut dire qu'un membre de la secte en cherche d'autres.",
+      "ref": [
+        "PDT 18 l.23"
+      ]
+    },
+    {
+      "id": "sec3",
+      "texte": "Blucher a envoyé le groupe dans un piège.",
+      "ref": [
+        "PDT 17 l.92",
+        "PDT 18 l.21"
+      ]
+    },
+    {
+      "id": "sec4",
+      "texte": "La caisse de Marienburg ne contient que de la faïence, promise au feu.",
+      "ref": [
+        "PDT 12 l.16"
+      ]
+    },
+    {
+      "id": "sec5",
+      "texte": "Le serrurier Schlage était innocent.",
+      "ref": [
+        "PDT 18 l.19"
+      ]
+    },
+    {
+      "id": "sec6",
+      "texte": "Le Magister Magistri est occupé par un plan plus important.",
+      "ref": [
+        "PDT 17 l.92",
+        "PDT 19 l.25"
+      ]
+    },
+    {
+      "id": "sec7",
+      "texte": "Les skavens à la malepierre ne sont pas allés à Middenheim.",
+      "ref": [
+        "PDT 12 l.40"
+      ]
+    }
+  ],
+  "declencheurs": [
+    {
+      "id": "d1",
+      "evenement": "Deux cultistes s'avancent, voient la caisse et disparaissent dans la foule.",
+      "condition": "« à tout moment pendant que le groupe se trouve à Altdorf ».",
+      "ref": [
+        "PDT 11 l.9",
+        "PDT 11 l.13"
+      ]
+    },
+    {
+      "id": "d2",
+      "evenement": "La diligence de la Tour du Roc part à 7 h, un jour sur deux.",
+      "condition": "« Wellentag, Marktag, Bezahltag, et Angestag ».",
+      "ref": [
+        "PDT 13 l.21"
+      ]
+    },
+    {
+      "id": "d3",
+      "evenement": "La diligence des Quatre Saisons part chaque jour à 10 h.",
+      "condition": "« tous les jours de l'année ».",
+      "ref": [
+        "PDT 13 l.19"
+      ]
+    },
+    {
+      "id": "d4",
+      "evenement": "Les bandits encerclent la diligence.",
+      "condition": "« une fois que la diligence s'arrête ».",
+      "ref": [
+        "PDT 14 l.124"
+      ]
+    },
+    {
+      "id": "d5",
+      "evenement": "Une patrouille de Chevaliers Panthères arrive.",
+      "condition": "« Si les Personnages doivent être sauvés du combat ».",
+      "ref": [
+        "PDT 14 l.120"
+      ]
+    },
+    {
+      "id": "d6",
+      "evenement": "La Garde est appelée.",
+      "condition": "« Si les Personnages persistent à demander après lui ».",
+      "ref": [
+        "PDT 18 l.15"
+      ]
+    },
+    {
+      "id": "d7",
+      "evenement": "Le garçon des rues aborde le groupe.",
+      "condition": "« Dès qu'un Personnage attire son attention ».",
+      "ref": [
+        "PDT 18 l.28"
+      ]
+    },
+    {
+      "id": "d8",
+      "evenement": "Huit cultistes bloquent la ruelle.",
+      "condition": "« Alors qu'ils s'y engouffrent ».",
+      "ref": [
+        "PDT 18 l.36"
+      ]
+    },
+    {
+      "id": "d9",
+      "evenement": "Les cultistes attaquent.",
+      "condition": "« Si les Personnages n'obtempèrent pas ».",
+      "ref": [
+        "PDT 18 l.42"
+      ]
+    }
+  ],
+  "pnj": [
+    {
+      "id": "pnj1",
+      "nom": "Josef Quartjin",
+      "role": "Batelier, vieil ami sans bateau.",
+      "motivation": "Retrouver une barge pour ne pas servir sur celle d'un autre.",
+      "ref": [
+        "PDT 10 l.21",
+        "PDT 10 l.23"
+      ]
+    },
+    {
+      "id": "pnj2",
+      "nom": "Alex Eisen",
+      "role": "Batelier bavard et borné, voyageur du Carnaval.",
+      "motivation": "Voir le Carnaval en compagnie sûre.",
+      "ref": [
+        "PDT 10 l.50",
+        "PDT 13 l.33"
+      ]
+    },
+    {
+      "id": "pnj3",
+      "nom": "L'employé des Blucher à Altdorf",
+      "role": "Presse la livraison et offre les billets.",
+      "motivation": "Suivre les ordres de Matthias Blucher.",
+      "ref": [
+        "PDT 12 l.11"
+      ]
+    },
+    {
+      "id": "pnj4",
+      "nom": "Deux cultistes d'Altdorf",
+      "role": "Surveillent « Kastor » et reculent devant la caisse.",
+      "motivation": "Ne pas gêner un frère en mission.",
+      "ref": [
+        "PDT 11 l.11",
+        "PDT 11 l.19"
+      ]
+    },
+    {
+      "id": "pnj5",
+      "nom": "Ulrike et Bertha Jung",
+      "role": "Filles d'un marchand de laine, passagères.",
+      "motivation": "Rendre visite à leur sœur Kirsten, Dame à la Cour.",
+      "ref": [
+        "PDT 13 l.41",
+        "PDT 13 l.43"
+      ]
+    },
+    {
+      "id": "pnj6",
+      "nom": "Gunder",
+      "role": "Garde du corps des sœurs Jung.",
+      "motivation": "Protéger les deux sœurs.",
+      "ref": [
+        "PDT 13 l.41",
+        "PDT 13 l.50"
+      ]
+    },
+    {
+      "id": "pnj7",
+      "nom": "Des pèlerins de l'Illustre pierre",
+      "role": "Passagers jusqu'à Kutenholz.",
+      "motivation": "Prier au sanctuaire.",
+      "ref": [
+        "PDT 13 l.56"
+      ]
+    },
+    {
+      "id": "pnj8",
+      "nom": "Un officier à la retraite",
+      "role": "Passager, futur soldat de la compagnie de Baumann.",
+      "motivation": "Profiter du Carnaval avant la campagne.",
+      "ref": [
+        "PDT 13 l.60"
+      ]
+    },
+    {
+      "id": "pnj9",
+      "nom": "Bart ou Bella Kurz",
+      "role": "Cartographe du Service d'enquête impérial.",
+      "motivation": "Régler la place de villes contestées avec les cartographes ducaux.",
+      "ref": [
+        "PDT 13 l.64",
+        "PDT 13 l.66"
+      ]
+    },
+    {
+      "id": "pnj10",
+      "nom": "Une nonne de Shallya",
+      "role": "Passagère, soigne les blessés jusqu'à Frederheim.",
+      "motivation": "Rejoindre le Grand Hospice.",
+      "ref": [
+        "PDT 13 l.70"
+      ]
+    },
+    {
+      "id": "pnj11",
+      "nom": "Les Fils d'Ulric du barrage",
+      "role": "Fanatiques qui dépouillent les Sigmarites.",
+      "motivation": "Chasser la « racaille sigmarite ».",
+      "ref": [
+        "PDT 14 l.118",
+        "PDT 14 l.120"
+      ]
+    },
+    {
+      "id": "pnj12",
+      "nom": "Rolfus Haffenvest",
+      "role": "Sorcier qui quitte la ville.",
+      "motivation": "Fuir l'impôt-parchemin.",
+      "ref": [
+        "PDT 15 l.21",
+        "PDT 15 l.25"
+      ]
+    },
+    {
+      "id": "pnj13",
+      "nom": "Hugnur Barbebord",
+      "role": "Nain qui quitte la ville avec sa famille.",
+      "motivation": "Refuser l'insulte de la taxe.",
+      "ref": [
+        "PDT 15 l.29",
+        "PDT 15 l.33"
+      ]
+    },
+    {
+      "id": "pnj14",
+      "nom": "Le sergent de porte",
+      "role": "Contrôle les entrants et les sortants.",
+      "motivation": "Percevoir la taxe.",
+      "ref": [
+        "PDT 15 l.46",
+        "PDT 15 l.48"
+      ]
+    },
+    {
+      "id": "pnj15",
+      "nom": "Uli Breitner",
+      "role": "Aubergiste des Armes du Templier.",
+      "motivation": "Tenir un établissement paisible et heureux.",
+      "ref": [
+        "PDT 16 l.13",
+        "PDT 17 l.7"
+      ]
+    },
+    {
+      "id": "pnj16",
+      "nom": "Kurt Gruber",
+      "role": "Serveur, conteur de blagues.",
+      "motivation": "Faire rire, tout finira par s'arranger.",
+      "ref": [
+        "PDT 17 l.23"
+      ]
+    },
+    {
+      "id": "pnj17",
+      "nom": "Konrad Alpiger",
+      "role": "Homme à tout faire, veuf et taciturne.",
+      "motivation": "Faire son travail.",
+      "ref": [
+        "PDT 17 l.40"
+      ]
+    },
+    {
+      "id": "pnj18",
+      "nom": "Renata Hoeflehner",
+      "role": "Serveuse et femme de chambre.",
+      "motivation": "Voir les lumières de la ville ; elle a un faible pour Uli.",
+      "ref": [
+        "PDT 17 l.56"
+      ]
+    },
+    {
+      "id": "pnj19",
+      "nom": "Tiasmara Flarett",
+      "role": "Cuisinière halfling.",
+      "motivation": "Parler cuisine.",
+      "ref": [
+        "PDT 17 l.72"
+      ]
+    },
+    {
+      "id": "pnj20",
+      "nom": "Un garçon des rues",
+      "role": "Guide le groupe dans la ruelle.",
+      "motivation": "Être payé par « le Capitaine ».",
+      "ref": [
+        "PDT 18 l.28",
+        "PDT 18 l.32"
+      ]
+    },
+    {
+      "id": "pnj21",
+      "nom": "Le magus de la Main Pourpre",
+      "role": "Mène l'embuscade.",
+      "motivation": "Ramener Kastor vivant au Magister Magistri.",
+      "ref": [
+        "PDT 18 l.42",
+        "PDT 19 l.35"
+      ]
+    },
+    {
+      "id": "pnj22",
+      "nom": "Sept cultistes de la Main Pourpre",
+      "role": "Tendent l'embuscade.",
+      "motivation": "Prendre Kastor vivant, éliminer les autres.",
+      "ref": [
+        "PDT 18 l.44",
+        "PDT 19 l.7"
+      ]
+    }
+  ],
+  "lieux": [
+    {
+      "id": "lieu1",
+      "texte": "Les quais et le hangar à diligences d'Altdorf",
+      "ref": [
+        "PDT 11 l.9",
+        "PDT 12 l.11"
+      ]
+    },
+    {
+      "id": "lieu2",
+      "texte": "L'auberge La Colombe de Frederheim",
+      "ref": [
+        "PDT 14 l.26"
+      ]
+    },
+    {
+      "id": "lieu3",
+      "texte": "La Tête de Loup et le sanctuaire d'Ulric de Kutenholz",
+      "ref": [
+        "PDT 14 l.30"
+      ]
+    },
+    {
+      "id": "lieu4",
+      "texte": "L'auberge fortifiée du Cœur de la Forêt",
+      "ref": [
+        "PDT 14 l.35"
+      ]
+    },
+    {
+      "id": "lieu5",
+      "texte": "Bröckel, Les Armes de Bröckel et l'Auberge du Marché",
+      "ref": [
+        "PDT 14 l.39"
+      ]
+    },
+    {
+      "id": "lieu6",
+      "texte": "La Maison à Mi-Chemin de Mittelweg",
+      "ref": [
+        "PDT 14 l.43"
+      ]
+    },
+    {
+      "id": "lieu7",
+      "texte": "Delberz, Le Grand Chêne et La Roue et l'Ancre",
+      "ref": [
+        "PDT 14 l.56",
+        "PDT 14 l.58"
+      ]
+    },
+    {
+      "id": "lieu8",
+      "texte": "Sotturm, La Tour et La Harpie Dorée",
+      "ref": [
+        "PDT 14 l.62"
+      ]
+    },
+    {
+      "id": "lieu9",
+      "texte": "Malstedt, La Couronne Impériale",
+      "ref": [
+        "PDT 14 l.66"
+      ]
+    },
+    {
+      "id": "lieu10",
+      "texte": "Grubentreich, Les Armes des Bildhofen",
+      "ref": [
+        "PDT 14 l.70"
+      ]
+    },
+    {
+      "id": "lieu11",
+      "texte": "Schoninghagen, Le Crâne et la Croix",
+      "ref": [
+        "PDT 14 l.74"
+      ]
+    },
+    {
+      "id": "lieu12",
+      "texte": "Le pied du Fauschlag, ses viaducs et ses télésièges",
+      "ref": [
+        "PDT 15 l.5",
+        "PDT 15 l.7",
+        "PDT 15 l.15"
+      ]
+    },
+    {
+      "id": "lieu13",
+      "texte": "Les Armes du Templier",
+      "ref": [
+        "PDT 16 l.11"
+      ]
+    },
+    {
+      "id": "lieu14",
+      "texte": "Les Clés croisées, Hoffen Strasse",
+      "ref": [
+        "PDT 18 l.11",
+        "PDT 18 l.13"
+      ]
+    },
+    {
+      "id": "lieu15",
+      "texte": "Une ruelle d'Ostwald",
+      "ref": [
+        "PDT 18 l.36"
+      ]
+    },
+    {
+      "id": "lieu16",
+      "texte": "La cave d'une maison abandonnée",
+      "ref": [
+        "PDT 19 l.27"
+      ]
+    },
+    {
+      "id": "lieu17",
+      "texte": "Le sanctuaire de l'Illustre pierre",
+      "ref": [
+        "PDT 14 l.147",
+        "PDT 14 l.159"
+      ]
+    }
+  ],
+  "textes": [
+    {
+      "id": "txt1",
+      "texte": "La plaque du Traité de Schoninghagen.",
+      "nature": "document-verbatim",
+      "ref": [
+        "PDT 14 l.74"
+      ]
+    },
+    {
+      "id": "txt2",
+      "texte": "La carte des repas et des boissons des Armes du Templier.",
+      "nature": "document-verbatim",
+      "ref": [
+        "PDT 16 l.19",
+        "PDT 16 l.25"
+      ]
+    },
+    {
+      "id": "txt3",
+      "texte": "Dix nouvelles de la route.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "PDT 14 l.88",
+        "PDT 14 l.99"
+      ]
+    },
+    {
+      "id": "txt4",
+      "texte": "Dix nouvelles de l'Empire.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "PDT 15 l.81",
+        "PDT 15 l.91"
+      ]
+    },
+    {
+      "id": "txt5",
+      "texte": "Treize nouvelles de Middenheim.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "PDT 15 l.98",
+        "PDT 15 l.111"
+      ]
+    },
+    {
+      "id": "txt6",
+      "texte": "Dix nouvelles pour les aventuriers.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "PDT 15 l.118",
+        "PDT 15 l.129"
+      ]
+    },
+    {
+      "id": "txt7",
+      "texte": "La tirade d'Alex Eisen.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "PDT 10 l.50",
+        "PDT 13 l.35"
+      ]
+    },
+    {
+      "id": "txt8",
+      "texte": "Le cultiste pris pour confident par « Kastor ».",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "PDT 11 l.19"
+      ]
+    },
+    {
+      "id": "txt9",
+      "texte": "Le garde du viaduc, brusque et condescendant.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "PDT 15 l.11",
+        "PDT 15 l.13"
+      ]
+    },
+    {
+      "id": "txt10",
+      "texte": "Rolfus et l'impôt-parchemin.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "PDT 15 l.23"
+      ]
+    },
+    {
+      "id": "txt11",
+      "texte": "Hugnur et la tour de son grand-père.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "PDT 15 l.31"
+      ]
+    },
+    {
+      "id": "txt12",
+      "texte": "La question du sergent : sorcier ou prêtre ?",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "PDT 15 l.48"
+      ]
+    },
+    {
+      "id": "txt13",
+      "texte": "Le scribe met en garde contre l'est de la ville.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "PDT 15 l.52"
+      ]
+    },
+    {
+      "id": "txt14",
+      "texte": "Le garçon des rues et son Capitaine.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "PDT 18 l.30",
+        "PDT 18 l.32",
+        "PDT 18 l.34"
+      ]
+    },
+    {
+      "id": "txt15",
+      "texte": "Le magus appelle Kastor Lieberung.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "PDT 18 l.42"
+      ]
+    },
+    {
+      "id": "txt16",
+      "texte": "La première vue de Middenheim pavoisée.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "PDT 15 l.5"
+      ]
+    },
+    {
+      "id": "txt17",
+      "texte": "Les Clés croisées barricadées, couvertes de têtes de loup.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "PDT 18 l.13"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "test1",
+      "texte": "Prouver devant un magistrat que la barge était à la dérive.",
+      "competence": "Savoir (Loi) ou Divertissement (Discours)",
+      "difficulte": "Test étendu, sans difficulté écrite",
+      "ref": [
+        "PDT 10 l.15"
+      ]
+    },
+    {
+      "id": "test2",
+      "texte": "Remarquer les deux guetteurs.",
+      "competence": "Perception",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "PDT 11 l.11"
+      ]
+    },
+    {
+      "id": "test3",
+      "texte": "Voir que l'adresse de la caisse leur faisait face.",
+      "competence": "Perception",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "PDT 11 l.15"
+      ]
+    },
+    {
+      "id": "test4",
+      "texte": "Charger la caisse sur un cheval ou une mule.",
+      "competence": "Emprise sur les animaux",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "PDT 13 l.9"
+      ]
+    },
+    {
+      "id": "test5",
+      "texte": "Se rappeler le Traité de Schoninghagen.",
+      "competence": "Savoir (Histoire)",
+      "difficulte": "Intermédiaire (+0) pour un Middenlander, Difficile (-20) sinon",
+      "ref": [
+        "PDT 14 l.76"
+      ]
+    },
+    {
+      "id": "test6",
+      "texte": "Voir les marques de hache sur l'arbre.",
+      "competence": "Perception",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "PDT 14 l.124"
+      ]
+    },
+    {
+      "id": "test7",
+      "texte": "Connaître le site de l'Illustre pierre.",
+      "competence": "Savoir (Théologie)",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "PDT 14 l.157"
+      ]
+    },
+    {
+      "id": "test8",
+      "texte": "Dormir dans un taudis sans tomber malade.",
+      "competence": "Résistance",
+      "difficulte": "Facile (+40)",
+      "ref": [
+        "PDT 16 l.7"
+      ]
+    },
+    {
+      "id": "test9",
+      "texte": "Voir que le magus porte déjà le sort Effrayant.",
+      "competence": "Savoir (Magick)",
+      "difficulte": "Intermédiaire (+0), Talent Seconde vue",
+      "ref": [
+        "PDT 19 l.59"
+      ]
+    }
+  ],
+  "rencontres": [
+    {
+      "id": "renc1",
+      "texte": "Deux cultistes fuient dans la foule d'Altdorf, avance de 3.",
+      "ref": [
+        "PDT 11 l.17"
+      ]
+    },
+    {
+      "id": "renc2",
+      "texte": "Des Fils d'Ulric au barrage, séparés par une patrouille de Chevaliers Panthères.",
+      "ref": [
+        "PDT 14 l.118",
+        "PDT 14 l.120"
+      ]
+    },
+    {
+      "id": "renc3",
+      "texte": "Des bandits autour de la diligence.",
+      "ref": [
+        "PDT 14 l.124",
+        "PDT 14 l.126",
+        "PDT 14 l.130"
+      ]
+    },
+    {
+      "id": "renc4",
+      "texte": "Des gors et des ungors, menés par un chamane-bray, un minotaure ou un bestigor.",
+      "ref": [
+        "PDT 14 l.136",
+        "PDT 14 l.138"
+      ]
+    },
+    {
+      "id": "renc5",
+      "texte": "Des répurgateurs au barrage.",
+      "ref": [
+        "PDT 14 l.165"
+      ]
+    },
+    {
+      "id": "renc6",
+      "texte": "Des patrouilleurs routiers racoleurs.",
+      "ref": [
+        "PDT 14 l.173",
+        "PDT 14 l.175"
+      ]
+    },
+    {
+      "id": "renc7",
+      "texte": "Sept cultistes et leur magus dans la ruelle.",
+      "ref": [
+        "PDT 18 l.36",
+        "PDT 18 l.40",
+        "PDT 19 l.7",
+        "PDT 19 l.61"
+      ]
+    },
+    {
+      "id": "renc8",
+      "texte": "Les geôliers de la cave.",
+      "ref": [
+        "PDT 19 l.29"
+      ]
+    }
+  ],
+  "recompenses": [
+    {
+      "id": "rec1",
+      "texte": "La barge vendue : 225 CO en théorie, moins 10 % à l'intermédiaire et 5 % de frais.",
+      "ref": [
+        "PDT 10 l.34",
+        "PDT 10 l.36"
+      ]
+    },
+    {
+      "id": "rec2",
+      "texte": "Josef partage les bénéfices de la barge au retour.",
+      "ref": [
+        "PDT 10 l.23"
+      ]
+    },
+    {
+      "id": "rec3",
+      "texte": "Les sœurs Jung présentent le groupe à leur sœur Kirsten.",
+      "ref": [
+        "PDT 13 l.52"
+      ]
+    },
+    {
+      "id": "rec4",
+      "texte": "Uli accueille ses amis dans son arrière-salle.",
+      "ref": [
+        "PDT 16 l.17"
+      ]
+    }
+  ],
+  "etats": [
+    {
+      "id": "etat1",
+      "texte": "Ce qu'il est advenu de la barge.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "PDT 10 l.9"
+      ]
+    },
+    {
+      "id": "etat2",
+      "texte": "Josef Quartjin est en vie.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "PDT 10 l.21"
+      ]
+    },
+    {
+      "id": "etat3",
+      "texte": "Le groupe porte la caisse de Blucher et sa lettre.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "PDT 12 l.9",
+        "PDT 18 l.7"
+      ]
+    },
+    {
+      "id": "etat4",
+      "texte": "Un des Personnages est le sosie de Kastor Lieberung.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "PDT 17 l.90"
+      ]
+    },
+    {
+      "id": "etat5",
+      "texte": "Le groupe a lu la lettre de Gotthard et vu son portrait.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "PDT 12 l.24",
+        "PDT 12 l.32"
+      ]
+    },
+    {
+      "id": "etat6",
+      "texte": "Les skavens ont pris la malepierre du château.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "PDT 12 l.36"
+      ]
+    },
+    {
+      "id": "etat7",
+      "texte": "Qui garde la barge du groupe.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "PDT 10 l.23",
+        "PDT 10 l.42"
+      ]
+    },
+    {
+      "id": "etat8",
+      "texte": "Les sœurs Jung estiment le groupe.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "PDT 13 l.52"
+      ]
+    },
+    {
+      "id": "etat9",
+      "texte": "La caisse et la lettre ont été ouvertes.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "PDT 18 l.7",
+        "PDT 18 l.21"
+      ]
+    },
+    {
+      "id": "etat10",
+      "texte": "La secte a perdu ses cultistes, ou tient le groupe.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "PDT 19 l.25",
+        "PDT 19 l.65"
+      ]
+    },
+    {
+      "id": "etat11",
+      "texte": "Le groupe loge aux Armes du Templier.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "PDT 16 l.5"
+      ]
+    }
+  ],
+  "dureeEtDifficulte": [
+    {
+      "id": "dur1",
+      "texte": "Près de 400 milles et six jours de diligence.",
+      "ref": [
+        "PDT 14 l.5"
+      ]
+    },
+    {
+      "id": "dur2",
+      "texte": "Une heure de file d'attente à la porte.",
+      "ref": [
+        "PDT 15 l.17"
+      ]
+    },
+    {
+      "id": "dur3",
+      "texte": "Le Carnaval commence peu après l'arrivée ; la livraison en dépend.",
+      "ref": [
+        "PDT 12 l.9"
+      ]
+    }
+  ],
+  "matiereCompagnons": []
+}
