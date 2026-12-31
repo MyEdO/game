@@ -176,13 +176,13 @@ describe('la bande qui attaque au tour', () => {
     try {
       resoudreAuSiege(r);
       const s = r.partie.etat();
-      expect(faitsDuTour(r)).toEqual(expect.arrayContaining([expect.objectContaining({ genre: 'rencontre', idDeRoute: XY, camps: [[expect.anything()], [expect.objectContaining({ id })]] }), expect.objectContaining({ genre: 'issue' })]));
+      expect(faitsDuTour(r)).toEqual(expect.arrayContaining([expect.objectContaining({ genre: 'rencontre', idDeRoute: XY, camps: [[expect.objectContaining({ id })], [expect.anything()]] }), expect.objectContaining({ genre: 'issue' })]));
       expect([s.compagnies.filter((c) => c.garde), s.tourDeCampagne!.rencontres]).toEqual([[], []]);
     } finally { r.partie.fermer(); }
   });
 
   it.each([['de l’IA, sans bande à elle, la défend', 'ia', (un: string, deux: string) => [[[un, deux], [expect.any(String)]]]],
-    ['que sa propre bande attaque s’en défend seule', true, (un: string, deux: string) => [[[un], [expect.any(String)]], [[expect.any(String)], [deux]]]]] as const)('une compagnie de la faction de sa proie, au même pas, %s (MyEdO/game#5210)', (_cas, seconde, camps) => {
+    ['que sa propre bande attaque s’en défend seule', true, (un: string, deux: string) => [[[un], [expect.any(String)]], [[deux], [expect.any(String)]]]]] as const)('une compagnie de la faction de sa proie, au même pas, %s (MyEdO/game#5210)', (_cas, seconde, camps) => {
     const { r, id } = enMarche(AUX_BETES, { seconde });
     try {
       const deux = Object.keys(r.partie.etat().tourDeCampagne!.ordres).find((c) => c !== id)!;
