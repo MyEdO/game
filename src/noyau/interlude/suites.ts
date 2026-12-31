@@ -130,7 +130,7 @@ export function finishInterludeEvent(get: Get, set: Set, hero: Combatant, evenem
   const suites = (ref ? entrepriseDe(get(), ref)?.suites ?? [] : []).filter((x) => 'apres' in x && x.apres === evenement.tableId);
   const rangee = jouerLEvenementTire(get, set, ev, hero);
   for (const x of suites) pushStep(set, etapeDeLaSuite(hero, x.rangee), INTERLUDE_PURPOSE);
-  pousserLEvenementSuivant(get, set, hero);
+  pousserLEvenementSuivant(get, set);
   return [
     entreeDeDonnee({ category: 'effectTableRows', id: ev.id }, { nature: 'evenementDuHeros', nom: nomDe(hero) }),
     ...rangee,

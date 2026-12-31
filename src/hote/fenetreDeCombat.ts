@@ -251,7 +251,7 @@ function jets(etat: Partie, p: Projection, corps: readonly Element[], titre: str
     ...autres.map((e, k) => jetSous(marche && e.cible === null && !masque(e) ? { ...e, cible: t('ecran.jet.cibleTue') } : e, duel ? 'defense' : `rangee/${k}`, masque(e))),
     ...(marche ? marchandage(marche, corps, tombe) : []),
     ...corps.filter((e) => e.type === 'puce' && e.id.startsWith('jets/')).map((e, k) => ({ ...e, id: `modificateur/${k}` })),
-    ...(enjeux.length ? [entite('enjeu', premier.poste!.nom, enjeux.map(({ genre, titre, effet }, k) => puce(`enjeu/${k}`, titre || t(`ecran.jet.${genre === 'reussite' ? 'reussite' : 'echec'}`), effet)))] : []),
+    ...(enjeux.length ? [entite('enjeu', premier.poste!.nom, enjeux.map(({ genre, titre, effet }, k) => puce(`enjeu/${k}`, titre || (genre === 'reussite' ? t('ecran.jet.reussite') : genre === 'echec' || genre === 'echecCritique' ? t('ecran.jet.echec') : ''), effet)))] : []),
     ...corps.filter((e) => e.type === 'entite' && sous('enjeu')(e)),
     ...consequences(etat, p),
     ...opposition(p.jets[0], duel ? (premier === fige ? 0 : 1) : p.jets[0]?.lignes.findIndex((l) => l.qui === premier.combattant) ?? 0, premier.ton === 'reussite'),

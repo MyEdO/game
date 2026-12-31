@@ -237,10 +237,15 @@ const seReveiller = (jours: number, lieu: string, scene: string, personne: strin
     { kind: 'effet', effet: { type: 'startDialogue', dialogue: { id: `${personne}-reveil` }, speakerId: { id: personne } } },
   ],
 }) as NonNullable<ReglageDuTour['secours']>['ailleurs'];
-const AU_NAUFRAGE = seReveiller(3, 'cast-away', 'cast-away-salle', 'willsen', 'secouru_au_naufrage');
-/** Au-delà de la ville, la rameuse ramène le groupe au Naufragé ; en ville, on le porte chez Ása. Valeur d'adaptation MyEdO/game#7967 */
+const SECOURUS_AU_LOIN = [
+  { lieux: ['cast-away', 'pahuax', 'camp-des-skinks', 'camp-des-orcs', 'anse-aux-barques', 'ruines-de-la-rive', 'ruines-de-l-interieur'], flow: seReveiller(3, 'cast-away', 'cast-away-salle', 'willsen', 'secouru_au_naufrage') },
+  { lieux: ['swamp-town', 'la-concession', 'temple-du-fleuve'], flow: seReveiller(2, 'swamp-town', 'la-brasserie-commune', 'anneliese', 'secouru_a_swamp_town') },
+  { lieux: ['port-reaver'], flow: seReveiller(2, 'port-reaver', 'la-quille-en-l-air', 'oda', 'secouru_a_port_reaver') },
+];
+/** Au-delà de la ville, la rameuse ramène le groupe au Naufragé, les gens du sud le relèvent au port le plus proche ; en ville, on le porte chez Ása.
+ *  Valeur d'adaptation MyEdO/game#7967, MyEdO/game#7026 */
 const SECOURS: ReglageDuTour['secours'] = {
-  lieux: ['cast-away', 'pahuax', 'camp-des-skinks', 'camp-des-orcs', 'anse-aux-barques', 'ruines-de-la-rive', 'ruines-de-l-interieur'].map((id) => ({ lieu: idDeLieuSchema.parse(id), flow: AU_NAUFRAGE })),
+  lieux: SECOURUS_AU_LOIN.flatMap(({ lieux, flow }) => lieux.map((id) => ({ lieu: idDeLieuSchema.parse(id), flow }))),
   ailleurs: seReveiller(2, 'taudis', 'la-cahute-d-asa', 'asa', 'secouru_chez_asa'),
 };
 /** Le tour d'une semaine, la rencontre `rencontre` de chaque scène de lieu, les levées (`LEVEES`), les réponses aux
@@ -343,8 +348,8 @@ export const contenu: ContenuDUnJeu<typeof LIVRE_DE_SKEGGI> = {
 };
 
 /** Ce que chaque membre fait d'office de sa semaine, dans l'ordre : servir le maître qui le tient captif, guérir l'esprit qui souffre,
- *  s'entraîner au combat. Valeurs d'adaptation MyEdO/game#7658 ; MyEdO/game#7875 ; ADE II 21 l.218 ; CRB 048 l.74-76 */
-const SEMAINE = ['servir-le-sterk', 'convalescence', 'entrainement-au-combat-5e'];
+ *  couper le bois de sa colonie, s'entraîner au combat. Valeurs d'adaptation MyEdO/game#7658 ; MyEdO/game#7875 ; MyEdO/game#7026 ; ADE II 21 l.218 ; CRB 048 l.74-76 */
+const SEMAINE = ['servir-le-sterk', 'convalescence', 'deforestation', 'entrainement-au-combat-5e'];
 
 /** La partie de Skeggi et Pahuax. */
 export const partie = partieDeCampagne(paquet, contenu, { prets, semaine: SEMAINE });

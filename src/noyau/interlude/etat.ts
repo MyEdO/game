@@ -109,6 +109,13 @@ export interface InterludeState {
   inversion?: string;
 }
 
+/** Ce qu'une période entre deux aventures garde d'un interlude au suivant, sous un tour de campagne (`periode.ts`) : la minute
+ *  où elle s'est ouverte, les Événements tirés et ce qu'ils y tiennent. LDB 22 l.5 ; MyEdO/game#7026 */
+export interface PeriodeEntreDeuxAventures extends Pick<InterludeState, 'modificateurs' | 'regional' | 'tablesTirees' | 'biensTires' | 'contactsTires' | 'inversion'> {
+  ouverte: number;
+  perHero: Record<string, Pick<InterludeHeroState, 'evenement' | 'modificateurs'>>;
+}
+
 /** Dépôt bancaire (Opérations bancaires, LDB 23 l.162-174 ; `mecenat` = variante d'ACE 93 l.45-49,
  *  retrait résolu par un Test d'Évaluation Intermédiaire) — survit aux interludes et aventures. */
 export interface BankDeposit {

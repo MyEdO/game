@@ -11,7 +11,7 @@ export * from './vocabulaireDesModeles';
 export { creerPartie, type Partie, type Intention, type EntreesDeLaPartie } from './partie';
 export type { ResultatDeLAppel, Evenement, LigneDuJournal } from './partie/appels';
 export { EVT, type ChargeDAttaque, type TestJete } from './bus';
-export { lancementDuProjet, type EntreeEnScene, type LancementDeScenario } from './lancementDeScenario';
+export type { EntreeEnScene, LancementDeScenario } from './lancementDeScenario';
 export { campagneDuJeu, campagneDuPaquet, campagneEnPartie, paquetDisqueDuJeu, paquetDuJeu, type BuiltinCampaign } from './campagneLivree';
 export { etatInitialDuJeu, initialNet, objectifEnTete, objectifsDeLaPartie, type EtatDeJeu, type Jeu } from './etat';
 export {
@@ -71,7 +71,7 @@ export {
   type Status,
 } from '../engine/money';
 export { actorStatus } from '../engine/social';
-export { joursALaTable, rationCount, vivresAssuresParmi } from '../engine/provisions';
+export { joursALaTable, rationCount } from '../engine/provisions';
 export { isPrayerFamily } from '../engine/combatFeatures/types';
 export { designeDe, seuilDePerteBancaire, tauxDInteretBancaire } from '../engine/activities';
 export { nomDeLObjetOuvre } from '../engine/ouvrages';
@@ -894,9 +894,8 @@ export { atteintsDuCoup } from './combat/critique';
 export type { FaitAccompli } from '../engine/actesReconnus';
 export { gestesDeLObjet, gesteDeLaPanoplie, type GesteAChoix } from './gestesDeLObjet';
 export { objetsPrevusEnVue } from './objetPrevu';
-export { fenetreDesSoinsDuRound, gesteDeSoins, refusDeSoins, REGLAGES_DES_SOINS_DU_ROUND } from './medicFlow';
+export { fenetreDesSoinsDuRound, gesteDeSoins, REGLAGES_DES_SOINS_DU_ROUND } from './medicFlow';
 export { devisDeTrajet } from './travelFlow';
-export { vehiculeAuPas } from './problemeDeVehicule';
 export { gesteDeDetermination } from './combat/determination';
 export { gesteDIncantation } from './combat/gestes/magie';
 export { offresDesGestesOfferts } from './combat/gestes/offerts';
@@ -1016,18 +1015,13 @@ export {
 export { bordEnVue } from './bordEnVue';
 export { libreAuTerme } from './justiceFlow';
 export {
-  echoppesAchetables,
-  echoppesDuLieu,
   objectifsDeLOffre,
   refusDePrendreLOffre,
   hebergementsDuLieu,
   tenusALInterieur,
   servicesDuLieu,
 } from './lieuFlow';
-export { refusDeLaBoutique } from './merchantFlow';
-export { refusDuPort } from './portFlow';
 export { offresDuLot } from './etalLotFlow';
-export { refusDuMarche } from './landMarketFlow';
 export { activitesDeLaBete } from '../engine/traits/dispatch';
 export { arriveLieutenant, chefDeBande, lieutenantsDe, porteursDuPot, rangsDeLaBande, sansCommandement, type RangDuMembre } from './lieutenants';
 export { bandesCroisees, litLaReponse, type PresenceAuCroisement } from './croisement';

@@ -1,4 +1,4 @@
-/** La partie de Skeggi et Pahuax sur la page de campagne, à côté de la colonie. MyEdO/game#7024 */
+/** La partie de Skeggi et Pahuax sur la page de campagne. MyEdO/game#7024 */
 import { pageDeCampagne } from '../../hotes/pions/pageDeCampagne';
 import { contenu, partie } from './skeggi';
 

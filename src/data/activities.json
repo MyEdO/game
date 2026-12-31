@@ -13522,7 +13522,27 @@
       {
         "genre": "regle",
         "titre": "",
-        "effet": "10 Bois au fret de la colonie. Double quart, Test d’Endurance Accessible : +10 Bois sur une réussite, l’État Exténué sur un échec. Équipe de bûcherons, Test de Commandement Accessible : +20 Bois sur une réussite, +10 sur un échec. Chaque Déforestation repousse d’un cran la jungle qui avance."
+        "effet": "10 Bois au stock de la colonie, et la jungle qui avance recule d’un cran."
+      },
+      {
+        "genre": "reussite",
+        "titre": "Double quart réussi",
+        "effet": "10 Bois de plus."
+      },
+      {
+        "genre": "echec",
+        "titre": "Double quart raté",
+        "effet": "l’État Exténué au début de la prochaine aventure."
+      },
+      {
+        "genre": "reussite",
+        "titre": "Équipe bien menée",
+        "effet": "20 Bois de plus."
+      },
+      {
+        "genre": "echec",
+        "titre": "Équipe mal menée",
+        "effet": "10 Bois de plus."
       }
     ],
     "stakeForm": "descripteur"

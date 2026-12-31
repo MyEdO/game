@@ -12,7 +12,10 @@ import { ARG_TEMPLATE } from '../../../../engine/indiceDeLInstance';
 
 export const MOTS_DU_MONDE = {
   payerEnObjets: (o, cat) => t('codex.op.depenseDObjet', { n: o.count, objet: refLabel('trappings', o.objet, undefined, cat) }),
-  apporterDuFret: (o, cat) => t('codex.op.cargaisonAuLieu', { enc: humanizeFormula(o.enc, cat), cargo: refLabel('cargoes', o.cargo, undefined, cat) }),
+  apporterDuFret: (o, cat) => {
+    const lot = { enc: humanizeFormula(o.enc, cat), cargo: refLabel('cargoes', o.cargo, undefined, cat) };
+    return o.lieu ? t('codex.op.cargaisonAuLieu.nomme', { ...lot, lieu: lieuEcrit({ lieu: o.lieu }) }) : t('codex.op.cargaisonAuLieu', lot);
+  },
   echangerDuRavitaillement: (o) => t(o.n > 0 ? 'codex.op.ravitaillementImporte' : 'codex.op.ravitaillementVendu', { n: Math.abs(o.n), s: plural(o.n, '', 's') }),
   detruireDesStructures: (o, cat) => t(o.substitution === 'unique' ? 'codex.op.destructions.unique' : o.substitution === 'aucune' ? 'codex.op.destructions.aucune' : 'codex.op.destructions', {
     n: o.n, s: plural(o.n, '', 's'), sortes: o.sortes.map((id) => refLabel('lieuxServices', { id }, undefined, cat)).join(t('codex.ou')),
@@ -56,6 +59,7 @@ export const MOTS_DU_MONDE = {
     : t('codex.op.emprisonner.amende', { montant: montantEnSous(o.terme.amende.brass, cat) })),
   changerDeTenant: (o, cat) => o.tenant === null ? t('codex.op.tenantRetire', { lieu: lieuEcrit(o.lieu) }) : t('codex.op.changerDeTenant', { lieu: lieuEcrit(o.lieu), tenant: tenantEcrit(o.tenant, (id) => id, cat) }),
   presenceDeFaction: (o, cat) => t(o.presente ? 'codex.op.presenceDeFaction' : 'codex.op.absenceDeFaction', { faction: factionEcrite(o.faction, cat), lieu: lieuEcrit(o.lieu) }),
+  peuplerLeLieu: (o, cat) => t('codex.op.hommesAuLieu', { lieu: lieuEcrit({ lieu: o.lieu }), n: o.count, profil: refLabel('creatures', o.profil, undefined, cat) }),
   poserAttitude: (o, cat) => t('codex.op.poserAttitude', { faction: factionEcrite(o.faction, cat), ...relationEcrite(o.relation, cat) }),
   changerDeFaction: (o, cat) => o.faction === null ? t('codex.op.changerDeFaction.sansFaction', { compagnie: compagnieEcrite(o.compagnie) }) : t('codex.op.changerDeFaction', { compagnie: compagnieEcrite(o.compagnie), faction: factionEcrite(o.faction, cat) }),
   deplacerCompagnie: (o) => o.vers === null ? t('codex.op.deplacerCompagnie.horsDesLieux', { compagnie: compagnieEcrite(o.compagnie) }) : o.vers === ARG_TEMPLATE ? t('codex.op.deplacerCompagnie.auChoix', { compagnie: compagnieEcrite(o.compagnie) }) : t('codex.op.deplacerCompagnie', { compagnie: compagnieEcrite(o.compagnie), lieu: lieuEcrit(o.vers) }),

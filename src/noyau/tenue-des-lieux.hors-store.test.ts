@@ -121,6 +121,28 @@ describe('#5473 — `presenceDeFaction`', () => {
   });
 });
 
+describe('#7026 — `peuplerLeLieu`', () => {
+  const colons: GameOp = { op: 'peuplerLeLieu', lieu: { id: BOURG }, poste: 'milice', profil: { id: 'soldat' }, count: 12 };
+
+  it('installe ses hommes au lieu, et en ajoute à ceux qui y sont', () => {
+    jouer(colons);
+    const premiers = bourg()?.effectif;
+    jouer(colons);
+    expect([premiers, bourg()?.effectif]).toEqual([{ milice: [{ id: 'soldat', count: 12 }] }, { milice: [{ id: 'soldat', count: 24 }] }]);
+  });
+
+  it('pose la scène du lieu peuplé, là où il en a une pour chaque état', () => {
+    const scenesSelonSesHabitants = { peuple: { id: 'le-village' }, desert: { id: 'la-friche' } };
+    banc.setState((s) => ({ worldMap: { ...s.worldMap!, places: s.worldMap!.places.map((p) => (p.id === BOURG ? { ...p, scene: { id: 'la-friche' }, scenesSelonSesHabitants } : p)) } }));
+    jouer(colons);
+    expect(bourg()?.scene).toEqual({ id: 'le-village' });
+  });
+
+  it('refuse un lieu absent de la carte', () => {
+    expect([refusDe(colons), refusDe({ ...colons, lieu: { id: 'nulle-part' as never } })]).toEqual([null, expect.objectContaining({})]);
+  });
+});
+
 describe('#5473 — `poserAttitude`', () => {
   it('pose une attitude dans l’état, dans un seul sens', () => {
     jouer({ op: 'poserAttitude', faction: { id: LIGUE }, relation: { faction: { id: GUILDE }, attitude: 'allie' } });

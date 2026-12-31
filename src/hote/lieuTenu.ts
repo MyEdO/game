@@ -31,6 +31,7 @@ import {
   type Voie,
 } from './domaineEnScene';
 import { boutonDuNoyau, choix, entite, ligne, puce, type Bouton, type Ligne } from './elements';
+import { domainesDeLaPartie, type ColonieEnVue, type DomaineEnVue } from './domaines';
 import { figurant, foule } from './figurants';
 import { combattantDeLEcran } from './projection';
 
@@ -60,11 +61,14 @@ export function tenirEnScene(etat: Partie, tenue: TenueAuCommerce): DomaineEnSce
   const geste: Geste = (id, libelle, g, refus) =>
     ({ ...boutonDuNoyau(id, { ...g, libelle }, cat), refus: g.refus && (g.refus.motif === 'lieuNonCommande' ? t('ecran.lieuTenu.nonCommande') : refus ?? humanizeRefus(g.refus, cat)) });
   const { travaux, constructions, commandement, commandes } = lieu;
+  const ici = domainesDeLaPartie(etat).find((d) => d.ici);
+  const { colonie } = ici ?? {};
   return auServiceOuvert({ titre: dire('ecran.lieuTenu.titre', { lieu: lieu.nom }), faits: [
     sousDuLieu(lieu), commandes.length ? t('ecran.lieuTenu.commande', { postes: listeEt(commandes.map((p) => t(`tour.poste.${p}`))) })
       : lieu.enPropre ? t('ecran.lieuTenu.tient')
         : lieu.tenant ? t('ecran.lieuTenu.tenant', { tenant: lieu.tenant }) : t('ecran.lieuTenu.sansTenant'),
   ] }, [
+    ...(ici && colonie ? [{ id: 'colonie', nom: t('ecran.lieuTenu.service.colonie'), contenu: () => laColonie(ici, colonie) }] : []),
     ...(lieu.postes.length || lieu.enRang.length ? [{ id: 'hommes', nom: t('ecran.lieuTenu.service.hommes'), contenu: () => lesHommes(lieu, geste) }] : []),
     ...(travaux ? [{ id: 'travaux', nom: t('ecran.lieuTenu.service.travaux'), contenu: () => lesTravaux(lieu, travaux, geste) }] : []),
     ...(constructions ? [{ id: 'constructions', nom: t('ecran.lieuTenu.service.constructions'), contenu: () => lesConstructions(lieu, constructions, tenue, geste) }] : []),
@@ -72,6 +76,25 @@ export function tenirEnScene(etat: Partie, tenue: TenueAuCommerce): DomaineEnSce
     { id: 'habitants', nom: t('ecran.lieuTenu.service.habitants'), contenu: () => lesHabitants(lieu, geste) },
   ], tenue.service);
 }
+
+/** La colonie : ce qu'elle a en stock, ce que demande sa croissance, ses structures, et ce qui la menace. Lustria 86 l.30-40, l.64 */
+const laColonie = ({ faits, etablissements }: DomaineEnVue, { ravitaillement, stocks, paliers, menace }: ColonieEnVue): ServiceDuDomaine => ({
+  debout: [],
+  comptes: [
+    ...stocks.map((s): CompteDuDomaine => ({ id: `stock/${s.libelle}`, nom: s.libelle, valeur: s.valeur })),
+    { id: 'ravitaillement', nom: t('ecran.lieuTenu.ravitaillement'), valeur: nombre(ravitaillement) },
+    ...paliers.flatMap(({ libelle, mesure }): CompteDuDomaine[] => (mesure
+      ? [{ id: `palier/${libelle}`, nom: libelle, mesure: { nom: t('ecran.lieuTenu.structures'), dit: t('ecran.jauge', { courant: mesure[0], max: mesure[1] }), jauge: mesure } }] : [])),
+  ],
+  feuille: {
+    titre: t('ecran.lieuTenu.service.colonie'), sous: compte('nBaties', etablissements.length),
+    blocs: [
+      ...(menace ? [ligne('menace', menace, 'alerte')] : []),
+      ...etablissements.map((e) => puce(`etablissement/${e.id}`, e.nom, e.vacant ? t('ecran.lieuTenu.vacante') : t('ecran.lieuTenu.enFonction'))),
+      ...faits.map((f, i) => puce(`fait/${i}`, f.libelle, f.valeur)),
+    ],
+  },
+});
 
 type Geste = (id: string, libelle: string, g: Pick<Fermable, 'geste' | 'refus'>, refus?: string) => Bouton;
 

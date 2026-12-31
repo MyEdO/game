@@ -220,7 +220,7 @@ export const fiche = {
   'eff.destructions.aLaPlaceDeToutes': 'Détruire une seule structure à la place de toutes ({aLaPlace}) ?',
   'eff.ravitaillementEnPlus': '{sorte} de {lieu} apporte 1 ravitaillement de plus.',
   'eff.sinistreDesCoques.detruite': '{nom} est détruit à quai.',
-  'eff.etatDuLieu.ruineAnnoncee': 'La ruine de {lieu} est annoncée : elle tombera à l’ouverture du prochain interlude.',
+  'eff.etatDuLieu.ruineAnnoncee': 'La ruine de {lieu} est annoncée. Elle tombera si rien ne la conjure.',
   'eff.etatDuLieu.ruineTombee': '{lieu} est rasé.',
   'eff.etatDuLieu.ruineLevee': 'La ruine de {lieu} est conjurée.',
   'eff.etatDuLieu.blocus': 'Le port de {lieu} est bloqué jusqu’au prochain interlude.',

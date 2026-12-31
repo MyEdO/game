@@ -749,6 +749,10 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);
       return !!lieu && ctx.monde!.blocus[lieu.id] === true;
     }
+    case 'ruineAnnoncee': {
+      const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);
+      return !!lieu && ctx.monde!.ruinesAnnoncees[lieu.id] === true;
+    }
     case 'jungle': {
       const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);
       return !!lieu && (ctx.monde!.jungle[lieu.id] ?? 0) > 0;

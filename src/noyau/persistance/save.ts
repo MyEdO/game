@@ -19,6 +19,7 @@ import type { Coeur } from '../../engine/modeleDeProgression';
 import { biensDeLaRumeur, rangeeDeRumeur, SENS_DE_RUMEUR, TABLES_DE_RUMEURS } from '../../engine/landCargo';
 import { CATEGORY_BY_SOURCE_KIND, type Combatant } from '../../engine/types';
 import { etatInitialDuJeu, initialNet, type EtatDeJeu, type Objective } from '../etat';
+import type { InterludeState } from '../interlude/etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { avecLesZonesPosees } from '../monde/zones';
 import { pruneSeatAssignments } from '../monde/seating';
@@ -739,19 +740,22 @@ const bienDInterludeSchema = z.strictObject({
  *  interlude (`InterludeState.inversion`), un héros de l'intermède ; l'établissement dont l'Événement se joue (`bienEnJeu`) et
  *  les clés de ceux qui en ont tiré un (`biensTires`), de même des Contacts (`contactEnJeu`, `contactsTires`), et les tables
  *  que le groupe a tirées (`tablesTirees`).
- *  Lustria 86 l.100 ; Lustria 87 l.7 ; MyEdO/game#5480 ; DSLF 053 l.9 ; DSLF 060 l.5 */
-function evenementsDInterludeRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
-  const inversion = data.interlude?.inversion;
-  if (inversion !== undefined && !Object.prototype.hasOwnProperty.call(data.interlude?.perHero ?? {}, inversion)) return true;
-  const { bienEnJeu, biensTires, contactEnJeu, contactsTires, tablesTirees } = data.interlude ?? {};
+ *  La période entre deux aventures garde les mêmes. Lustria 86 l.100 ; Lustria 87 l.7 ; MyEdO/game#5480 ; DSLF 053 l.9 ; DSLF 060 l.5 */
+function evenementsDInterludeRefuses(itl: DonneesDeSave['interlude'] | DonneesDeSave['entreDeuxAventures'], cat: Catalogue): boolean {
+  const inversion = itl?.inversion;
+  if (inversion !== undefined && !Object.prototype.hasOwnProperty.call(itl?.perHero ?? {}, inversion)) return true;
+  const { bienEnJeu, biensTires, contactEnJeu, contactsTires, tablesTirees }: Partial<Pick<InterludeState, 'bienEnJeu' | 'biensTires' | 'contactEnJeu' | 'contactsTires' | 'tablesTirees'>> = itl ?? {};
   if (!bienDInterludeSchema.safeParse({ bienEnJeu, biensTires, contactEnJeu, contactsTires, tablesTirees }).success) return true;
-  return Object.values(data.interlude?.perHero ?? {}).some((st) => {
+  return Object.values(itl?.perHero ?? {}).some((st) => {
     const ev = st?.evenement;
     if (!ev) return false;
     if (!entreeDe('effectTables', ev.tableId, cat)) return true;
     return !Number.isInteger(ev.roll) || ev.roll < 1 || ev.roll > facesDuDe(effectTableDie(ev.tableId, cat));
   });
 }
+
+/** La période entre deux aventures (`EtatDeJeu.entreDeuxAventures`) s'est-elle ouverte à une minute qui n'est pas passée. MyEdO/game#7026 */
+const periodeRefusee = ({ entreDeuxAventures: periode, gameTime }: DonneesDeSave): boolean => !!periode && !(Number.isInteger(periode.ouverte) && periode.ouverte <= gameTime);
 
 /** Les champs de l'état des Étapes d'un trajet (`EtatDEtape`), à la frontière de la save : ceux d'un trajet du tour
  *  (`TrajetDuTour`) comme ceux du plan du groupe (`travelPlan`). EDOC 048 l.9, EDOC 052 l.43 ; EDOC 055 l.13 ; MyEdO/game#7127 */
@@ -1013,7 +1017,7 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
     || !z.record(z.string(), z.int().nonnegative()).safeParse(data.tresors ?? {}).success) return true;
   if (!parserSousCatalogue(accordsSchema, data.accords, cat).success || !parserSousCatalogue(pourparlersSchema, data.pourparlers, cat).success) return true;
   if (!factions.every((id) => entreeDe('factions', id, cat)) || tourRefuse(data, resolu, cat) || etatsDEtapeRefuses(data) || etatsParLieuRefuses(data, cat) || sitesRefuses(data, cat) || objetsRefuses(data, cat) || cargaisonsRefusees(data, cat) || piecesRefusees(data, cat) || rumeursRefusees(data, cat)
-    || evenementsDInterludeRefuses(data, cat) || entreprisesRefusees(data, cat)
+    || evenementsDInterludeRefuses(data.interlude, cat) || evenementsDInterludeRefuses(data.entreDeuxAventures, cat) || periodeRefusee(data) || entreprisesRefusees(data, cat)
     || entreprisesDeDepartRefusees(data, cat)) return true;
   if (!services.every((sv) => parserSousCatalogue(tenueDuNoeudSchema, sv, cat).success)
     || !lieux.every((p) => parserSousCatalogue(tenueDuLieuSchema, p, cat).success)) return true;

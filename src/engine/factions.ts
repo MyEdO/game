@@ -79,6 +79,7 @@ export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   readonly echelonDuLieu?: StatusTier;
   readonly mecenes: Readonly<Partial<Record<IdDeLieu, MeceneDuLieu>>>;
   readonly blocus: Readonly<Partial<Record<IdDeLieu, true>>>;
+  readonly ruinesAnnoncees: Readonly<Partial<Record<IdDeLieu, true>>>;
   readonly jungle: Readonly<Partial<Record<IdDeLieu, number>>>;
   /** Ce que la guerre a fait de chaque lieu (`paysDuLieu`). MyEdO/game#7713 */
   readonly pays: (lieu: IdDeLieu) => EffetsDuPays;

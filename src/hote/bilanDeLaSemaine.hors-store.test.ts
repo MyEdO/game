@@ -106,6 +106,14 @@ describe('le bilan de la semaine', () => {
     expect(ailleurs).toEqual([expect.not.objectContaining({ mal: true })]);
   });
 
+  it('une colonie dit son fret, un total par marchandise, et ce qui s’y est bâti (Lustria 86 l.40)', () => {
+    const alaColonie = (category: string, id: string, detail: object) => ({ sorte: 'donnee', cible: { category, id }, detail: { lieu: 'La Baie', ...detail } }) as unknown as EntreeDuJournal;
+    const [marchandise] = collectionDuCatalogue('cargoes', catalogueDuBanc()), [service] = collectionDuCatalogue('lieuxServices', catalogueDuBanc());
+    const bois = (enc: number) => alaColonie('cargoes', marchandise.id, { nature: 'fretApporte', enc });
+    expect(bilan([bois(10), alaColonie('lieuxServices', service.id, { nature: 'etablissementBati' }), bois(20)]).quartiers)
+      .toEqual([{ nom: 'La Baie', lignes: [`+30 ${marchandise.label}`, `bâti : ${service.label}`] }]);
+  });
+
   it('chaque ligne des comptes nomme sa cause', () => {
     const { comptes } = bilan([fait(faitDArgent(MIRA, 120), { libelle: 'Travail honnête' }), fait(faitDArgent(MIRA, -24), { libelle: 'Vivres des captifs' })]);
     expect(comptes.lignes.map((l) => [l.nom, l.signe])).toEqual([['Travail honnête', '+'], ['Vivres des captifs', '−']]);

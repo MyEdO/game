@@ -5,16 +5,21 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { MarqueDeSorte } from '../data/schemas/grammaire/etablissement';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { catalogueDu } from '../engine/catalogueDu';
-import { refusDAcces } from '../engine/flowCore';
+import { evalCondition, refusDAcces, type Condition } from '../engine/flowCore';
 import {
+  croissanceDuLieu,
   effectifsEnPlace,
   amenagementSert,
+  etablissementsBatis,
   marqueDeLaSorte,
   niveauEnVue,
   ravitaillementDuLieu,
   structuresVacantes,
 } from '../engine/croissances';
 import { garanti } from '../lib/garanti';
+import { humanizeCondition } from './codex/mots/conditions';
+import { finDeLaPeriode } from './interlude/periode';
+import { recitDeLaRuine } from './recitDeRangee';
 import { condCtx } from './bourseFlow';
 import { tenueDuNoeud } from './carteEnVue';
 import { biensDesHeros } from './developpement';
@@ -36,6 +41,7 @@ import {
   serviceIcon,
   tailleDuLieu,
   visiblePlaces,
+  type MapPlace,
   type PlaceService,
 } from './worldMap';
 
@@ -81,6 +87,19 @@ function marquesEnVue(s: Etat, bati: PlaceService, niveau: number) {
   return [...vues.values()];
 }
 
+/** Ce que demande une croissance : `min` établissements des `sortes`, dont `batis` le sont ; un mécène ; tout (`tous`) ou l'une (`une`) des
+ *  demandes `de` ; ou la Condition elle-même, en mots. Lustria 86 l.38, l.64, l.98 */
+export type DemandeDeCroissance = { genre: 'structures'; min: number; batis: number; sortes: string[] } | { genre: 'mecene' } | { genre: 'tous' | 'une'; de: DemandeDeCroissance[] } | { genre: 'condition'; texte: string };
+function demandeDeCroissance(s: Etat, lieu: MapPlace, c: Condition): DemandeDeCroissance {
+  const cat = catalogueDu(s);
+  switch (c.kind) {
+    case 'etablissements': return { genre: 'structures', min: c.min, batis: etablissementsBatis(lieu, c.sortes, cat).length, sortes: c.sortes.map((id) => refLabel('lieuxServices', { id }, undefined, cat)) };
+    case 'mecene': return { genre: 'mecene' };
+    case 'all': case 'any': return { genre: c.kind === 'all' ? 'tous' : 'une', de: c.of.map((x) => demandeDeCroissance(s, lieu, x)) };
+    default: return { genre: 'condition', texte: humanizeCondition(c, s.campaignNarratif?.etats ?? [], false, cat) };
+  }
+}
+
 /** Lustria 86 l.30-40, l.64 ; ADE3 06 l.22-46, 07 l.13-29, 09 l.11 ; DSLF 060 ; Salzenmund 65 l.57-95 */
 export function domainesEnVue(s: Etat) {
   if (!s.worldMap) return [];
@@ -95,6 +114,7 @@ export function domainesEnVue(s: Etat) {
     const vacants = structuresVacantes(lieu, vue);
     const fret = new Set((s.fretDesLieux[id] ?? []).map((lot) => lot.cargoId));
     const mecenat = s.mecenes[id];
+    const paliers = lieu.croissance ? croissanceDuLieu(lieu, cat)?.paliers.filter((p) => !evalCondition(p.prerequis, auLieu)) ?? [] : [];
     return {
       id, nom: lieu.label, ici: ici?.id === id, ...tenue(s, { lieu: id }),
       garde: gardeEnVue(s, id),
@@ -102,7 +122,9 @@ export function domainesEnVue(s: Etat) {
       colonie: lieu.croissance && {
         ravitaillement: ravitaillementDuLieu(lieu, vue), echange: s.ravitaillementEchange[id] ?? 0,
         commerce: commerceDuLieu(lieu, contexte), mecene: mecenat && s.favors.find((f) => f.id === mecenat.faveur)?.owedTo,
-        jungle: s.jungle[id], blocus: s.blocus[id], ruine: s.ruinesAnnoncees[id],
+        jungle: s.jungle[id], blocus: s.blocus[id],
+        ruine: s.ruinesAnnoncees[id] && { jour: finDeLaPeriode(s), recit: recitDeLaRuine(s) },
+        paliers: paliers.map(({ taille, richesse, prerequis }) => ({ taille, richesse, demande: demandeDeCroissance(s, lieu, prerequis) })),
       },
       fret: [...fret].map((cargo) => ({ nom: nomDeLaMarchandise(s, cargo), enc: fretDuLieu(s, id, cargo) })),
       etablissements: placeServices(lieu, undefined, cat, vue).map((service) => {

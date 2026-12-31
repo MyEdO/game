@@ -12,7 +12,6 @@ import { t } from '../../../src/i18n';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { entreeDe, flowFromEffects, PA_PER_CO, paquetDuJeu } from '../../../src/noyau';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
-import { PAGES } from '../../../scripts/web/accueil/accueil';
 import { contenu, partie } from '../skeggi';
 import { demarrer } from '../skeggi-page';
 import { leGroupeALaTour, leGroupeEnSceneALaTour, sauver } from './skeggi.testkit';
@@ -110,6 +109,7 @@ describe('la page de Skeggi, à la tour d’Eriksson', () => {
     }
     const bilan = $('.joueur-de-campagne')!.textContent;
     expect([bilan!.includes(t('ecran.bilan.auDepart')), bilan!.includes(t('ecran.bilan.ailleurs'))]).toEqual([true, true]);
+    expect(bilan, 'la course d’un instant jusqu’à la Playa n’est pas un voyage').not.toContain(t('ecran.depart.duree', { jours: 8 }));
     clic('[data-bilan-lu]');
     expect($('.gs-lieu h1')!.textContent, 'le groupe, resté sur place, revient à sa scène').toBe(lieu);
   }), 120000);
@@ -164,12 +164,4 @@ describe('la page de Skeggi, à la tour d’Eriksson', () => {
       expect($('.gs-chrome'), 'la scène rendue').not.toBeNull();
     }, x);
   }, 120000);
-});
-
-describe('l’accueil du site', () => {
-  it('mène à la page de Skeggi, que construit le script de Lustrie', () => {
-    const sansScript = PAGES.filter((p) => !p.construire).map((p) => p.dossier);
-    expect(sansScript).toContain('lustrie/skeggi');
-    expect(sansScript.filter((dossier) => !PAGES.some((p) => p.construire && dossier.startsWith(`${p.dossier}/`)))).toEqual([]);
-  });
 });

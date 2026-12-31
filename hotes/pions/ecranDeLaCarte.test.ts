@@ -208,7 +208,7 @@ describe('les emblèmes sur l’écran de la carte (#5638)', () => {
     const autre = document.createElement('main');
     document.body.append(autre);
     const domaines = [['bourg', 'Le Bourg'], ['gue', 'Le Gué']].map(([id, nom]) => ({
-      id, nom, colonie: false, ici: false, faits: [],
+      id, nom, colonie: null, ici: false, faits: [],
       etablissements: [{ id: `${id}-auberge`, nom: `L'auberge de ${nom}`, sorte: 'Auberge', entreprise: false, faits: [] }],
     }));
     const panneaux = [
@@ -244,7 +244,7 @@ describe('les emblèmes sur l’écran de la carte (#5638)', () => {
   it('la liste de gauche tait les sorties du plan ; un lieu qu’elles atteignent garde ses gestes, et celui d’un autre plan n’offre pas d’y centrer la carte (#7320)', () => {
     const autre = document.createElement('main');
     document.body.append(autre);
-    const domaines = ['bourg', 'port', 'ailleurs'].map((id) => ({ id, nom: id, colonie: false, ici: false, faits: [], etablissements: [{ id: `${id}-quai`, nom: `Quai ${id}`, sorte: 'Quai', entreprise: false, faits: [] }] }));
+    const domaines = ['bourg', 'port', 'ailleurs'].map((id) => ({ id, nom: id, colonie: null, ici: false, faits: [], etablissements: [{ id: `${id}-quai`, nom: `Quai ${id}`, sorte: 'Quai', entreprise: false, faits: [] }] }));
     const panneaux = [
       { id: 'lieux', nom: 'Lieux', icone: { trace: '' }, contenu: { domaines, entree: 'lieux' as const, joueur: true }, aGauche: true as const },
       { id: 'etablissements', nom: 'Établissements', icone: { trace: '' }, contenu: { domaines, entree: 'etablissements' as const } },

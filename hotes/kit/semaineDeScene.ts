@@ -61,7 +61,7 @@ const groupe = (hommes: readonly MembreEnSemaine[], choisis: readonly string[], 
 
 /** Une mission à sa place dans la liste, son effet au survol ; sous celle qui est tenue, son effet, ce que donne chaque issue et ce qu'il y reste à préciser, `suite`. */
 const ligneDeMission = (m: MissionEnVue, suite = ''): string => ligneDeScene({ nom: m.nom, ...(m.tenue ? { precision: m.effet } : { dit: m.effet }), fermee: m.refus, tenue: m.tenue, attrs: joue(m.jeu) })
-  + (m.tenue ? `<div class="gs-tenue">${m.issues.map((x) => `<p><b>${esc(x.nom)}</b> : ${esc(x.effet)}</p>`).join('')}${suite}</div>` : '');
+  + (m.tenue ? `<div class="gs-tenue">${m.issues.map((x) => `<p>${x.nom ? `<b>${esc(x.nom)}</b> : ` : ''}${esc(x.effet)}</p>`).join('')}${suite}</div>` : '');
 
 /** Le panneau de qui est choisi. */
 function ordres(v: VueDeLaSemaine, d: DessinsDeLHote): string {

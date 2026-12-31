@@ -68,9 +68,7 @@ describe('la page des plateaux de combat', () => {
     const designes: string[] = [];
     const designante = monter((p) => designes.push(p.scene.id));
     const cartes = [...designante.querySelectorAll<HTMLElement>('.plateau-de-projet')];
-    const nus = projets.flatMap((p) => p.plateaux).filter(({ scene: { layers } }) => layers.length === 1 && new Set(layers[0].tiles).size === 1);
-    expect(nus.length, 'des étapes sans terrain').toBeGreaterThan(0);
-    expect(cartes).toHaveLength(projets.flatMap((p) => p.plateaux).length - nus.length);
+    expect(cartes).toHaveLength(projets.flatMap((p) => p.plateaux).length);
     expect(cartes.every((c) => c.matches('[data-designer]') && c.querySelector('button')!.textContent === 'Choisir')).toBe(true);
     expect(designante.textContent).not.toMatch(/Routes|Lieux/);
     expect([designante.querySelector('code'), designante.querySelector<HTMLInputElement>('[data-recherche]')!.placeholder]).toEqual([null, 'un marché, une cave, un pont…']);

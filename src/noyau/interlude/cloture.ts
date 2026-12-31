@@ -72,6 +72,7 @@ import type { SuiteDuReposDInterlude } from './etat';
 import { acheverLOuvrageFixe, appliquerLeProduitFini } from './ouvrages';
 import { INTERLUDE_PURPOSE } from './budget';
 import { ouvrirLInterlude } from './ouverture';
+import { periodeALaCloture } from './periode';
 import { bankDeposit, bankWithdraw, appliquerLeDeBancaire, appliquerLIndiceBancaire } from './banque';
 import { orderItem } from './commande';
 import { reprendreAvecLeTuteur } from './entrainement';
@@ -200,7 +201,8 @@ export function cloreLInterlude(get: Get, set: Set): void {
   oublierLInterlude(set);
   // LDB 23 l.147 ; #509
   resetInterruptedFavorProgress(get, set);
-  set({ interlude: null, ambitionsSoldees: [], screen: 'campaign', ...touchActors(get()) });
+  const periode = get().entreDeuxAventures;
+  set({ interlude: null, entreDeuxAventures: periode && periodeALaCloture({ ...itl, ...get().interlude }, periode.ouverte), ambitionsSoldees: [], screen: 'campaign', ...touchActors(get()) });
   for (const l of lines) get().ecrireAuJournal(l);
   const suite: SuiteDuReposDInterlude = structuredClone({ lots: devis.lots, testsDeGain: devis.testsDeGain, impayes });
   sleepParty(get, set, devis.jours, { fedDaily: regle('argent-a-gaspiller', get().catalogue) ? 'offert' : 'paye', travail: true, suite: [{ verbe: 'terminerLInterlude', suite }] });
@@ -320,7 +322,7 @@ export const TABLES = {
       const { rangee } = garanti(rangeesNommees(get().catalogue).find((r) => r.rangee.id === id), id, 'rangée de l’Événement');
       return { applique: denouerLEvenementDuBien(get, set, hero, bien, rangee) };
     },
-    /** Le dé tombé chiffre un compte de l'exploitation du bien, l'étape sans dé la règle (`pousserLExploitation`).
+    /** Le dé tombé chiffre un compte de l'exploitation du bien, l'étape sans dé la règle (`etapeDeLExploitation`).
      *  Salzenmund 65 l.74-90 */
     exploitationDuBien: (get, set, step, acteur) => {
       const { bien, compte, heroId } = step.meta ?? {};
@@ -329,7 +331,7 @@ export const TABLES = {
       if (!hero || !bien) return;
       const applique = compte === undefined ? reglerLExploitation(get, set, bien, hero) : [];
       if (compte !== undefined && total !== undefined) chiffrerLExploitation(get, set, bien, compte, total);
-      pousserLEvenementSuivant(get, set, hero);
+      pousserLEvenementSuivant(get, set);
       return { applique };
     },
     /** La rangée tirée résout l'évolution du Contact (`denouerLEvolutionDuContact`). DSLF 053 l.9 */

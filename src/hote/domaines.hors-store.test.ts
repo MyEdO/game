@@ -7,6 +7,7 @@ import { creerPartie } from '../noyau/partie';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { scenario } from '../scenes/test-scenarios/colonie-de-lustrie';
 import { tirerSansEffet } from '../noyau/interlude.testkit';
+import { premierTour } from '../noyau/tourDeCampagne/reglage';
 import { zonesDeLEcran } from './ecran/ensemble';
 import { fenetreADessiner } from './gestes';
 import { projeter } from './projection';
@@ -62,7 +63,7 @@ function dansLaColonie() {
 it('le soldat choisit son bateau et le Bois à fournir depuis ses activités (Lustria 88 l.43-52)', () => {
   const { get, corps, choisir, regler, pratiquer } = dansLaColonie();
   const [colonie] = domainesDeLaPartie(get());
-  expect(colonie).toMatchObject({ ici: true, colonie: true, nom: 'Colonie' });
+  expect(colonie).toMatchObject({ ici: true, colonie: { ravitaillement: 0, stocks: [], paliers: [], menace: null }, nom: 'Colonie' });
   expect(colonie.etablissements).toHaveLength(8);
   expect(colonie.etablissements.every((x) => x.faits.some((f) => f.valeur === 'En fonction'))).toBe(true);
   const port = colonie.etablissements.find((e) => e.sorte === 'Port de colonie')!;
@@ -75,6 +76,24 @@ it('le soldat choisit son bateau et le Bois à fournir depuis ses activités (Lu
   regler('montant', 0);
   pratiquer();
   expect(get().possessions).toContainEqual(expect.objectContaining({ ownerId: soldat, vehicleId: 'barque-fluviale' }));
+});
+
+it('la colonie dit ce que demande sa croissance, et la ruine qui la menace (Lustria 86 l.64, l.98 ; Lustria 87 l.15)', () => {
+  const s = dansLaColonie().get();
+  const lieu = s.worldMap!.places[0];
+  const reste = (services: typeof lieu.services, ruine = false, tour: Partial<typeof s> = {}) => domainesDeLaPartie({
+    ...s, ...tour, worldMap: { ...s.worldMap!, places: [{ ...lieu, services }] }, ruinesAnnoncees: ruine ? { [lieu.id]: true } : {},
+  })[0].colonie!;
+  expect([reste(lieu.services).paliers, reste(lieu.services).menace]).toEqual([[], null]);
+  const naissante = reste(lieu.services!.slice(0, 2), true);
+  expect(naissante.paliers.map((p) => [p.libelle, p.mesure])).toEqual([['Pour une Taille de 2', [2, 5]], ['Pour une Richesse de 2', null]]);
+  expect(naissante.paliers.map((p) => p.valeur)).toEqual([
+    '5 structures (2 bâties)',
+    '3 structures parmi Port de colonie, Monument, Lieu de divertissement (0 bâtie), ou un mécène et 2 structures parmi Port de colonie, Monument, Lieu de divertissement (0 bâtie)',
+  ]);
+  expect(naissante.menace).toBe('La ruine de la colonie est annoncée.');
+  const auTour = { tourDeCampagne: premierTour(s.gameTime, 7), entreDeuxAventures: { ouverte: s.gameTime, modificateurs: [], perHero: {} } };
+  expect(reste(lieu.services, true, auTour).menace).toMatch(/^La ruine de la colonie est annoncée\. Vous avez jusqu’au .+\.$/);
 });
 
 it('une Entreprise fondée à crédit au comptoir expose sa dette, ses investisseurs et sa source (ADE3 06-07, 10)', () => {

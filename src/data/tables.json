@@ -9375,7 +9375,7 @@
             "op": "annoncerLaRuine"
           }
         ],
-        "maison": "Ruination of Cities : les structures détruites suivent la règle « Choix des destructions » ; chacune peut être remplacée par une Fortification bâtie, au choix du joueur (Lustria 86 l.48) ; la ruine annoncée tombe à l’ouverture du prochain interlude, où qu’il se tienne : toutes les structures du lieu sont détruites, ses compagnies posées et les présences de factions retirées, les héros saufs ; l’Effet de scène « Lever la ruine » l’écarte (l’aventure qui la conjure)"
+        "maison": "Ruination of Cities : les structures détruites suivent la règle « Choix des destructions » ; chacune peut être remplacée par une Fortification bâtie, au choix du joueur (Lustria 86 l.48) ; la ruine annoncée tombe à l’ouverture de la période suivante entre deux aventures, où que se tienne son interlude : toutes les structures du lieu sont détruites, ses compagnies posées, ses habitants, son tenant et les présences de factions retirés, les héros saufs ; l’Effet de scène « Lever la ruine » l’écarte (l’aventure qui la conjure)"
       },
       {
         "id": "lustrie-catastrophe-naturelle",

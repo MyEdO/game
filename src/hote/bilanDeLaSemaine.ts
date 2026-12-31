@@ -9,6 +9,7 @@ import {
   catalogueDu,
   compagnieParId,
   fromBrass,
+  libelleDeLaCible,
   lieuDuGroupe,
   membresDeLaCompagnieDuGroupe,
   objetPossede,
@@ -62,7 +63,7 @@ export interface BilanDeLaSemaine {
   hommes: CarteDuBilan[];
   /** Ce qui est arrivé à la bande entière, une pastille chacun. */
   bande: Pastille[];
-  /** Ce que chaque quartier tenu a rapporté, hors de l'argent. */
+  /** Ce que chaque quartier tenu a rapporté, hors de l'argent, et ce que la semaine a changé à chaque colonie. */
   quartiers: { nom: string; lignes: string[] }[];
   /** La bourse au premier jour, `null` quand le journal ne remonte plus jusque-là ; ce qui l'a changée, son signe et son montant ; et ce qu'il en reste. */
   comptes: { depart: Money | null; lignes: { nom: string; signe: string; depense: boolean; montant: Money }[]; reste: Money };
@@ -206,6 +207,19 @@ function quartiersDe(entrees: readonly EntreeDuJournal[], s: Partie): BilanDeLaS
   });
 }
 
+/** Ce que la semaine a changé à chaque colonie : le fret qu'on lui a apporté, un total par marchandise, puis ce qui s'y est bâti ou détruit. Lustria 86 l.40 */
+function coloniesDe(entrees: readonly EntreeDuJournal[]): BilanDeLaSemaine['quartiers'] {
+  const lieux = new Map<string, { fret: Map<string, number>; faits: string[] }>();
+  for (const e of entrees) {
+    if (e.sorte !== 'donnee' || (e.detail?.nature !== 'fretApporte' && e.detail?.nature !== 'etablissementBati' && e.detail?.nature !== 'etablissementDetruit')) continue;
+    const { detail } = e, nom = libelleDeLaCible(e.cible), vu = lieux.get(detail.lieu) ?? { fret: new Map<string, number>(), faits: [] };
+    lieux.set(detail.lieu, vu);
+    if (detail.nature === 'fretApporte') vu.fret.set(nom, (vu.fret.get(nom) ?? 0) + detail.enc);
+    else vu.faits.push(t(detail.nature === 'etablissementBati' ? 'ecran.bilan.bati' : 'ecran.bilan.detruit', { sorte: nom }));
+  }
+  return [...lieux].map(([nom, { fret, faits }]) => ({ nom, lignes: [...[...fret].map(([quoi, n]) => t('ecran.bilan.fret', { n, quoi })), ...faits] }));
+}
+
 /** Ce qui a rempli et vidé la bourse commune (`porteursDuPot`), par ce qui l'a payé ou versé (`de`), et ce que les autres membres en ont reçu en
  *  plus ; un partage entre ses porteurs s'y annule. L'avance d'une recrue, versée avant l'ouverture de la semaine, se compte à part des gages. */
 function mouvementsDe(entrees: readonly EntreeDuJournal[], s: Partie): { de: string; nom: string; sous: number }[] {
@@ -318,7 +332,7 @@ export function bilanDeLaSemaine(s: Partie, { entrees, depart }: SemaineVecue, a
   return {
     sous: [lieuDuGroupe(s)?.label, t('ecran.bilan.jour', { jour: jourDit(s.gameTime), an: toDate(s.gameTime).annee })].filter(Boolean).join(', '),
     meneurs: cartesDe(s, meneurs, auxMembres, heros, arrivee), hommes: cartesDe(s, hommes, auxMembres, heros, arrivee),
-    bande: [...lues.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'gages' && e.fait.depart && !heros.has(e.fait.cible) ? [{ nom: redigerLEntree(e)!, mal: true }] : [])), ...nouvelles(true), ...lues.flatMap((e) => portesFermees(s, e, nous))], ailleurs: nouvelles(false), quartiers: quartiersDe(lues, s),
+    bande: [...lues.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'gages' && e.fait.depart && !heros.has(e.fait.cible) ? [{ nom: redigerLEntree(e)!, mal: true }] : [])), ...nouvelles(true), ...lues.flatMap((e) => portesFermees(s, e, nous))], ailleurs: nouvelles(false), quartiers: [...quartiersDe(lues, s), ...coloniesDe(lues)],
     comptes: { depart: depart === null ? null : fromBrass(depart), reste: argent, lignes: lignes.map(({ nom, sous }) => ({ nom: enTete(nom), signe: avecSigne(sous, () => ''), depense: sous < 0, montant: fromBrass(Math.abs(sous)) })) },
     prets, membres: bande.length,
   };

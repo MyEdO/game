@@ -22,13 +22,12 @@ import { gagesHebdo } from '../../../src/engine/gages';
 import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';
 import { ouvrirLaRencontre } from '../../../src/hote/tour';
 import { drainerCeQuiArrete } from '../../../src/tourAuSiege.testkit';
-import { RATION } from '../colons';
 import { contenu, partie } from '../skeggi';
 import { actorStatus } from '../../../src/engine/social';
 import { t } from '../../../src/i18n';
 import { detenteur } from '../../../src/lib/detenteur.testkit';
 import { tableTotale } from '../../../src/lib/tableTotale';
-import { verserAuGroupe } from './skeggi.testkit';
+import { RATION, verserAuGroupe } from './skeggi.testkit';
 
 /** La graine de la partie, et celle des brouillons de ses héros. */
 const GRAINE = 5;

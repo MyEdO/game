@@ -9,7 +9,9 @@
  */
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
-import { carteAvecLeNoeud, refusDuNoeud, type WorldMap } from './worldMap';
+import { carteAvecLeNoeud, placeById, refusDuNoeud, type WorldMap } from './worldMap';
+import { majLieu } from './worldMapEdit';
+import { avecLesHommes } from '../engine/effectifs';
 import type { OpDeLaTenue } from '../engine/famillesDOps';
 import { cleDuNoeud, refDeLieuDe, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Tenant } from '../data/schemas/grammaire/faction';
@@ -64,6 +66,7 @@ export function refusDeLOpDeLaTenue(o: OpDeLaTenue, s: EtatDeLaTenue): RaisonDuR
       return refusDuNoeud(s, refDeLieuDe(o.lieu)) ?? (tenant !== null && 'faction' in tenant ? refusDeLaFaction(s, tenant.faction.id) : null);
     }
     case 'presenceDeFaction': return refusDuNoeud(s, refDeLieuDe(o.lieu)) ?? refusDeLaFaction(s, o.faction.id);
+    case 'peuplerLeLieu': return refusDuNoeud(s, { lieu: o.lieu.id });
     case 'poserAttitude': return refusDeLaFaction(s, o.faction.id) ?? refusDeLaFaction(s, o.relation.faction.id);
     case 'changerDeFaction': return refusDeLaCompagnieDeLOp(s, compagnieDeLOp(o, s)) ?? (o.faction === null ? null
       : refusDeLaFaction(s, o.faction.id) ?? refusDeLaBande(o.faction.id, effectifDeLaCompagnie(s, compagnieDeLOp(o, s)), catalogueDu(s)));
@@ -84,6 +87,10 @@ export function apresLOpDeLaTenue(o: OpDeLaTenue, s: EtatDeLaTenue): EcritDeLaTe
         const autres = presences.filter((f) => f !== id);
         return o.presente ? [...autres, id] : autres;
       }) };
+    }
+    case 'peuplerLeLieu': {
+      const { effectif = {}, scenesSelonSesHabitants } = placeById(worldMap!, o.lieu.id)!;
+      return { ...tel, worldMap: majLieu(worldMap!, o.lieu.id, { effectif: avecLesHommes(effectif, { poste: o.poste, id: o.profil.id }, o.count), ...(scenesSelonSesHabitants && { scene: scenesSelonSesHabitants.peuple }) }) };
     }
     case 'poserAttitude':
       return { ...tel, ententes: { ...ententes, [o.faction.id]: { ...ententes[o.faction.id], [o.relation.faction.id]: ententePosee(o.relation.attitude, s.gameTime, catalogueDu(s)) } } };

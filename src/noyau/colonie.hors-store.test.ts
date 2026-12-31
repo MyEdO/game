@@ -217,6 +217,14 @@ describe('le fret d’un lieu (Lustria 86 l.40)', () => {
     expect(ailleurs.getState().fretDesLieux).toEqual({});
   });
 
+  it('au lieu que l’op nomme, le fret y va sans que le groupe s’y tienne ; un lieu absent de la carte la refuse', () => {
+    const banc = monter({ ou: null });
+    const vers = (lieu: string) => ({ op: 'apporterDuFret', cargo: { id: BOIS }, enc: 10, lieu: { id: lieu } }) as never;
+    jouer(banc, { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [vers(AILLEURS)] } });
+    expect([boisIci(banc), fretDuLieu(banc.getState(), AILLEURS, BOIS)]).toEqual([0, 10]);
+    expect([AILLEURS, 'nulle-part'].map((lieu) => refusDOpDuMonde(banc.getState(), vers(lieu)) === null)).toEqual([true, false]);
+  });
+
   it('un prix en fret se refuse sur un Encombrement insuffisant sans rien prendre ; couvert, il se prend tout entier', () => {
     const prix: PrixSansTirage = { montant: { brass: 0 }, objets: [{ cargo: { id: BOIS_DE_FIXTURE }, enc: 60 }, { cargo: { id: BOIS_DE_FIXTURE }, enc: 20 }], payeur: 'groupe' };
     const court = monter({ bois: 70 });
@@ -654,7 +662,7 @@ describe('le Marchandage des imports et des exports (Lustria 86 l.40 ; LDB 59 l.
     expect(importe.getState().journal.slice(n), 'au prix écrit, l’argent, le geste et le fret, rien d’autre').toEqual([
       { sorte: 'fait', fait: { genre: 'argent', cible: 'colon', camp: 'groupe', valeur: -2400 }, nom: 'Colon', source: { libelle: 'Port de fixture' } },
       { sorte: 'geste', acteur: null, geste: { verbe: 'accepterLOffre', offre: 'Importer', lieu: 'Port de fixture' } },
-      { sorte: 'donnee', cible: { category: 'cargoes', id: 'bois-de-fixture' }, detail: { nature: 'fretApporte', enc: 10 } },
+      { sorte: 'donnee', cible: { category: 'cargoes', id: 'bois-de-fixture' }, detail: { nature: 'fretApporte', enc: 10, lieu: 'comptoir' } },
     ]);
     const exporte = colonie();
     const avantLExport = bourseDuColon(exporte);

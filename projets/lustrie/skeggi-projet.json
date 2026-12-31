@@ -2000,6 +2000,10 @@
    {
     "rangee": "destinee-5e-98",
     "prose": "Une jeune fille viendra te chercher. Tu la suivras sans discuter."
+   },
+   {
+    "rangee": "lustrie-ruine-des-cites",
+    "prose": "Le ciel devient vert, la terre s’ouvre, et deux de vos bâtiments disparaissent dedans. Un homme-lézard sort de l’eau et fait comprendre que ce sera bientôt le tour des autres. Leur prêtre parle votre langue, au temple du fleuve : allez le voir, avec un objet de son peuple si vous en avez un."
    }
   ]
  },
@@ -7506,7 +7510,7 @@
           "effet": {
            "type": "givePossession",
            "nature": "navire",
-           "ref": {
+           "possession": {
             "id": "knarr",
             "type": "vehicle"
            },
@@ -28934,7 +28938,7 @@
           "effet": {
            "type": "givePossession",
            "nature": "navire",
-           "ref": {
+           "possession": {
             "id": "barque-fluviale",
             "type": "vehicle"
            },
@@ -28960,7 +28964,7 @@
           "effet": {
            "type": "givePossession",
            "nature": "navire",
-           "ref": {
+           "possession": {
             "id": "esquif",
             "type": "vehicle"
            },
@@ -28986,7 +28990,7 @@
           "effet": {
            "type": "givePossession",
            "nature": "navire",
-           "ref": {
+           "possession": {
             "id": "knarr",
             "type": "vehicle"
            },
@@ -122503,6 +122507,29 @@
       "species": "humains-bjornling-norse",
       "sex": "M"
      }
+    },
+    {
+     "id": "faelwen",
+     "kind": "personnage",
+     "pos": {
+      "x": 2,
+      "y": 6
+     },
+     "label": "Faelwen, espionne",
+     "facing": "E",
+     "creature": {
+      "id": "elfe-haut-et-sylvain"
+     },
+     "carrieres": {
+      "espion-5e": 2
+     },
+     "appearance": {
+      "species": "hauts-elfes",
+      "sex": "F"
+     },
+     "dialogueId": {
+      "id": "faelwen"
+     }
     }
    ],
    "dialogues": [
@@ -122517,6 +122544,36 @@
        "desc": "« Bonsoir. La bière est aigre, le rhum est bon, et les hamacs sont propres. Enfin, presque. »",
        "relu": "« Encore soif ? »",
        "choix": [
+        {
+         "id": "r-releve",
+         "label": "« C’est vous qui m’avez relevé, l’autre jour ? »",
+         "when": {
+          "kind": "flag",
+          "expr": "secouru_a_port_reaver"
+         },
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "secouru_a_port_reaver",
+             "value": false
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "startDialogue",
+             "dialogue": {
+              "id": "oda-reveil"
+             }
+            }
+           }
+          ]
+         }
+        },
         {
          "id": "r1",
          "label": "« Servez-nous à boire. »",
@@ -122577,6 +122634,313 @@
         },
         {
          "id": "r2",
+         "label": "S’éloigner."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "oda-reveil",
+     "start": {
+      "id": "reveil"
+     },
+     "nodes": [
+      {
+       "id": "reveil",
+       "desc": "*Vous vous balancez dans un hamac. Quelqu’un chante faux, en bas.*\n\n« Ah, ça respire. Des marins sont entrés avec vous sur une planche il y a deux jours. J’ai parié que vous alliez vivre. Je viens de gagner trois pistoles. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« Merci. Combien je vous dois ? »",
+         "next": {
+          "id": "compte"
+         }
+        }
+       ]
+      },
+      {
+       "id": "compte",
+       "desc": "« Dix pistoles, moins les trois que j’ai gagnées. Ça fait sept. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "Payer.",
+         "price": {
+          "montant": {
+           "brass": 84
+          },
+          "payeur": "groupe"
+         },
+         "next": {
+          "id": "conseil"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Je n’ai pas cette somme. »",
+         "next": {
+          "id": "corvee"
+         }
+        }
+       ]
+      },
+      {
+       "id": "corvee",
+       "desc": "« Alors vous laverez les chopes demain. Toutes. Il y en a beaucoup. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« D’accord. »",
+         "note": "Vous travaillez pour elle jusqu’au lendemain matin",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "nourrir"
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setTime",
+             "phase": "soir"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setTime",
+             "phase": "nuit"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setTime",
+             "phase": "matin"
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "conseil"
+         }
+        }
+       ]
+      },
+      {
+       "id": "conseil",
+       "desc": "« La prochaine fois, tâchez de tomber avant midi. Il y a moins de monde pour vous faire les poches. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« J’essaierai. »"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "faelwen",
+     "start": {
+      "id": "accueil"
+     },
+     "nodes": [
+      {
+       "id": "accueil",
+       "desc": "« Asseyez-vous. Tout le monde parle trop fort, ici, et moi j’écoute. Trois couronnes, et je vous rapporte ce que vous voulez savoir. »",
+       "relu": "« Vous voulez savoir autre chose ? »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« Trouvez-moi les dernières nouvelles. »",
+         "note": "Elle s’en charge pendant votre prochaine semaine de repos",
+         "price": {
+          "montant": {
+           "brass": 720
+          },
+          "payeur": "groupe"
+         },
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "delayedEffect",
+           "auProchainInterlude": true,
+           "flow": {
+            "kind": "effet",
+            "effet": {
+             "type": "confierUneActivite",
+             "activite": {
+              "id": "dernieres-nouvelles-5e"
+             },
+             "executant": {
+              "profil": {
+               "id": "elfe-haut-et-sylvain"
+              },
+              "carriere": {
+               "id": "espion-5e"
+              },
+              "niveau": 2
+             },
+             "revers": {
+              "kind": "si",
+              "condition": {
+               "kind": "maladresse"
+              },
+              "alors": {
+               "kind": "effet",
+               "effet": {
+                "type": "journal",
+                "desc": "Faelwen s’est fait prendre, et elle a donné votre nom."
+               }
+              }
+             }
+            }
+           }
+          }
+         },
+         "next": {
+          "id": "payee"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Surveillez la colline du roi, à Skeggi. »",
+         "note": "Elle s’en charge pendant votre prochaine semaine de repos",
+         "price": {
+          "montant": {
+           "brass": 720
+          },
+          "payeur": "groupe"
+         },
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "delayedEffect",
+           "auProchainInterlude": true,
+           "flow": {
+            "kind": "effet",
+            "effet": {
+             "type": "confierUneActivite",
+             "activite": {
+              "id": "observer-une-cible-5e"
+             },
+             "target": {
+              "lieu": {
+               "id": "kings-hill"
+              }
+             },
+             "executant": {
+              "profil": {
+               "id": "elfe-haut-et-sylvain"
+              },
+              "carriere": {
+               "id": "espion-5e"
+              },
+              "niveau": 2
+             },
+             "revers": {
+              "kind": "si",
+              "condition": {
+               "kind": "maladresse"
+              },
+              "alors": {
+               "kind": "effet",
+               "effet": {
+                "type": "journal",
+                "desc": "Faelwen s’est fait prendre, et elle a donné votre nom."
+               }
+              }
+             }
+            }
+           }
+          }
+         },
+         "next": {
+          "id": "payee"
+         }
+        },
+        {
+         "id": "r3",
+         "label": "« Je le ferai moi-même. Montrez-moi comment. »",
+         "note": "Une aide de 20 quand vous observez quelqu’un ou cherchez des nouvelles, à votre prochaine semaine de repos",
+         "price": {
+          "montant": {
+           "brass": 108
+          },
+          "payeur": "groupe"
+         },
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "delayedEffect",
+           "auProchainInterlude": true,
+           "flow": {
+            "kind": "effet",
+            "effet": {
+             "type": "seFaireAider",
+             "carriere": {
+              "id": "espion-5e"
+             },
+             "aide": {
+              "kind": "effet",
+              "effet": {
+               "type": "ops",
+               "on": "heros",
+               "ops": [
+                {
+                 "op": "modificateurDActivite",
+                 "activites": [
+                  "observer-une-cible",
+                  "observer-une-cible-5e",
+                  "dernieres-nouvelles",
+                  "dernieres-nouvelles-5e"
+                 ],
+                 "mod": 20,
+                 "once": true
+                }
+               ]
+              }
+             }
+            }
+           }
+          }
+         },
+         "next": {
+          "id": "apprise"
+         }
+        },
+        {
+         "id": "r4",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "payee",
+       "desc": "« J’y vais demain. Je vous retrouverai quand vous vous reposerez. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "apprise",
+       "desc": "« Ne regardez jamais celui que vous suivez. Regardez ceux qui le saluent. Je passerai vous voir, le moment venu. »",
+       "choix": [
+        {
+         "id": "r1",
          "label": "S’éloigner."
         }
        ]
@@ -124186,6 +124550,29 @@
      "creature": {
       "id": "skinks"
      }
+    },
+    {
+     "id": "griet",
+     "kind": "personnage",
+     "pos": {
+      "x": 16,
+      "y": 12
+     },
+     "label": "Griet, charpentière",
+     "facing": "O",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "villageois-5e": 3
+     },
+     "appearance": {
+      "species": "humains-nordland",
+      "sex": "F"
+     },
+     "dialogueId": {
+      "id": "griet"
+     }
     }
    ],
    "dialogues": [
@@ -124469,6 +124856,530 @@
        ]
       }
      ]
+    },
+    {
+     "id": "griet",
+     "start": {
+      "id": "accueil"
+     },
+     "reprises": [
+      {
+       "when": {
+        "kind": "tenant",
+        "lieu": {
+         "lieu": {
+          "id": "la-concession"
+         }
+        },
+        "tenant": {
+         "compagnie": "groupe"
+        }
+       },
+       "noeud": {
+        "id": "tient"
+       }
+      },
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "concession_fondee"
+       },
+       "noeud": {
+        "id": "rasee"
+       }
+      }
+     ],
+     "nodes": [
+      {
+       "id": "accueil",
+       "desc": "*Elle ferme une caisse d’outils à coups de marteau. Il y en a six autres derrière elle.*\n\n« Griet, charpentière. On est douze familles à vouloir partir d’ici. Vous cherchez un endroit à vous ? »",
+       "relu": "« Les caisses sont toujours prêtes. Et vous ? »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« Pourquoi partir ? »",
+         "next": {
+          "id": "pourquoi"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Partir où ? »",
+         "next": {
+          "id": "ou"
+         }
+        },
+        {
+         "id": "r3",
+         "label": "« Qu’est-ce qu’il vous manque ? »",
+         "next": {
+          "id": "combien"
+         }
+        },
+        {
+         "id": "r4",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "pourquoi",
+       "desc": "« On vote le matin, on vote le soir, et entre les deux personne ne plante. Mes enfants ont faim. Je préfère bâtir une maison que lever la main. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« Partir où ? »",
+         "next": {
+          "id": "ou"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Qu’est-ce qu’il vous manque ? »",
+         "next": {
+          "id": "combien"
+         }
+        },
+        {
+         "id": "r3",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "ou",
+       "desc": "« Une baie, un peu plus loin sur la côte. Mon frère Joost l’a trouvée en chassant. Il y a de grands arbres, une rivière, et pas un voisin. Enfin, il a vu des traces de pattes. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« Pourquoi partir ? »",
+         "next": {
+          "id": "pourquoi"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Qu’est-ce qu’il vous manque ? »",
+         "next": {
+          "id": "combien"
+         }
+        },
+        {
+         "id": "r3",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "combien",
+       "desc": "« Quarante couronnes. Ça paie un bateau pour les petits, des haches, et de quoi manger jusqu’à la première récolte. On n’a pas cet argent. Si vous le mettez, l’endroit est à vous : vous décidez, et nous on bâtit. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« D’accord. Voilà quarante couronnes. »",
+         "when": {
+          "kind": "not",
+          "of": {
+           "kind": "tenant",
+           "lieu": {
+            "lieu": {
+             "id": "la-concession"
+            }
+           },
+           "tenant": {
+            "compagnie": "groupe"
+           }
+          }
+         },
+         "price": {
+          "montant": {
+           "brass": 9600
+          },
+          "payeur": "groupe"
+         },
+         "note": "Le lieu sera à vous, avec douze familles et le bois de la première ferme",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "changerDeTenant",
+               "lieu": {
+                "lieu": {
+                 "id": "la-concession"
+                }
+               },
+               "tenant": {
+                "compagnie": "groupe"
+               }
+              },
+              {
+               "op": "peuplerLeLieu",
+               "lieu": {
+                "id": "la-concession"
+               },
+               "poste": "milice",
+               "profil": {
+                "id": "villageois"
+               },
+               "count": 12
+              },
+              {
+               "op": "apporterDuFret",
+               "cargo": {
+                "id": "bois-mer"
+               },
+               "enc": 100,
+               "lieu": {
+                "id": "la-concession"
+               }
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "concession_fondee"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "pretre_du_fleuve_sourd",
+             "value": false
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "sauver-la-concession"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "rejoindre-la-concession",
+             "titre": "Rejoindre la Concession",
+             "desc": "Douze familles s’installent dans une baie, à une journée de marche de Swamp Town. On y va aussi en bateau. Parlez à Joost, et restez y travailler avec elles.",
+             "vers": {
+              "lieu": {
+               "id": "la-concession"
+              },
+              "who": "joost"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "paye"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Pourquoi vous ne commandez pas vous-même ? »",
+         "next": {
+          "id": "commander"
+         }
+        },
+        {
+         "id": "r3",
+         "label": "« Je vais y réfléchir. »"
+        }
+       ]
+      },
+      {
+       "id": "commander",
+       "desc": "« Parce qu’il faudrait voter pour savoir qui commande. On en vient, merci bien. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« D’accord. Voilà quarante couronnes. »",
+         "when": {
+          "kind": "not",
+          "of": {
+           "kind": "tenant",
+           "lieu": {
+            "lieu": {
+             "id": "la-concession"
+            }
+           },
+           "tenant": {
+            "compagnie": "groupe"
+           }
+          }
+         },
+         "price": {
+          "montant": {
+           "brass": 9600
+          },
+          "payeur": "groupe"
+         },
+         "note": "Le lieu sera à vous, avec douze familles et le bois de la première ferme",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "changerDeTenant",
+               "lieu": {
+                "lieu": {
+                 "id": "la-concession"
+                }
+               },
+               "tenant": {
+                "compagnie": "groupe"
+               }
+              },
+              {
+               "op": "peuplerLeLieu",
+               "lieu": {
+                "id": "la-concession"
+               },
+               "poste": "milice",
+               "profil": {
+                "id": "villageois"
+               },
+               "count": 12
+              },
+              {
+               "op": "apporterDuFret",
+               "cargo": {
+                "id": "bois-mer"
+               },
+               "enc": 100,
+               "lieu": {
+                "id": "la-concession"
+               }
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "concession_fondee"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "pretre_du_fleuve_sourd",
+             "value": false
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "sauver-la-concession"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "rejoindre-la-concession",
+             "titre": "Rejoindre la Concession",
+             "desc": "Douze familles s’installent dans une baie, à une journée de marche de Swamp Town. On y va aussi en bateau. Parlez à Joost, et restez y travailler avec elles.",
+             "vers": {
+              "lieu": {
+               "id": "la-concession"
+              },
+              "who": "joost"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "paye"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Je vais y réfléchir. »"
+        }
+       ]
+      },
+      {
+       "id": "paye",
+       "desc": "*Elle compte deux fois, puis siffle entre ses doigts. Des gens sortent des cabanes avec leurs ballots. Ils étaient déjà faits.*\n\n« Ils partent ce soir avec Joost. Moi, je reste ici pour leur envoyer ce qui manque. Rejoignez-les là-bas : ils auront coupé du bois. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "tient",
+       "desc": "« Alors, ça pousse, chez vous ? Joost m’écrit qu’il dort sous un vrai toit. Je n’y crois pas trop, il ment pour me rassurer. »",
+       "relu": "« Vous direz à Joost de manger. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "rasee",
+       "desc": "*Elle a les yeux rouges.*\n\n« Joost est rentré hier. Il m’a dit. Douze familles. Je connaissais tous les noms. »\n\n*Elle regarde les caisses.*\n\n« Il y a d’autres gens, ici, qui veulent essayer quand même. Je leur ai tout raconté et ils veulent toujours. »",
+       "relu": "« Ils attendent votre réponse. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« Il leur faudrait quoi ? »",
+         "next": {
+          "id": "recommencer"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Pas maintenant. »"
+        }
+       ]
+      },
+      {
+       "id": "recommencer",
+       "desc": "« La même chose : quarante couronnes, un bateau, des haches et du grain. Et cette fois, si un homme-lézard vient vous prévenir, écoutez-le. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« Voilà quarante couronnes. »",
+         "when": {
+          "kind": "not",
+          "of": {
+           "kind": "tenant",
+           "lieu": {
+            "lieu": {
+             "id": "la-concession"
+            }
+           },
+           "tenant": {
+            "compagnie": "groupe"
+           }
+          }
+         },
+         "price": {
+          "montant": {
+           "brass": 9600
+          },
+          "payeur": "groupe"
+         },
+         "note": "Le lieu sera à vous, avec douze familles et le bois de la première ferme",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "changerDeTenant",
+               "lieu": {
+                "lieu": {
+                 "id": "la-concession"
+                }
+               },
+               "tenant": {
+                "compagnie": "groupe"
+               }
+              },
+              {
+               "op": "peuplerLeLieu",
+               "lieu": {
+                "id": "la-concession"
+               },
+               "poste": "milice",
+               "profil": {
+                "id": "villageois"
+               },
+               "count": 12
+              },
+              {
+               "op": "apporterDuFret",
+               "cargo": {
+                "id": "bois-mer"
+               },
+               "enc": 100,
+               "lieu": {
+                "id": "la-concession"
+               }
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "concession_fondee"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "pretre_du_fleuve_sourd",
+             "value": false
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "sauver-la-concession"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "rejoindre-la-concession",
+             "titre": "Rejoindre la Concession",
+             "desc": "Douze familles s’installent dans une baie, à une journée de marche de Swamp Town. On y va aussi en bateau. Parlez à Joost, et restez y travailler avec elles.",
+             "vers": {
+              "lieu": {
+               "id": "la-concession"
+              },
+              "who": "joost"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "paye"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Pas maintenant. »"
+        }
+       ]
+      }
+     ]
     }
    ],
    "triggers": [],
@@ -124498,6 +125409,5214 @@
     "id": "rivage-de-skeggi"
    },
    "desc": "Un village sur pilotis, au bord d’un marais. Un champ de houblon d’un côté, un champ de chanvre de l’autre."
+  },
+  {
+   "type": "scene",
+   "id": "la-concession-place",
+   "label": "La Concession",
+   "dimensions": {
+    "w": 28,
+    "h": 22
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "eau",
+      "eau",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "eau",
+      "eau",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "eau",
+      "eau",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "eau",
+      "eau",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "eau",
+      "eau",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "eau",
+      "eau",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "eau",
+      "eau",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "eau",
+      "eau",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "eau",
+      "eau",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "eau",
+      "eau",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "eau",
+      "eau",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "eau",
+      "eau",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "boue",
+      "boue",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "herbe",
+      "herbe",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "herbe",
+      "herbe",
+      "herbe",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "boue",
+      "boue",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "tente-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tente"
+     },
+     "pos": {
+      "x": 5,
+      "y": 6
+     }
+    },
+    {
+     "id": "tente-2",
+     "kind": "prop",
+     "decor": {
+      "id": "tente"
+     },
+     "pos": {
+      "x": 8,
+      "y": 3
+     }
+    },
+    {
+     "id": "tente-3",
+     "kind": "prop",
+     "decor": {
+      "id": "tente"
+     },
+     "pos": {
+      "x": 14,
+      "y": 4
+     }
+    },
+    {
+     "id": "tente-4",
+     "kind": "prop",
+     "decor": {
+      "id": "tente"
+     },
+     "pos": {
+      "x": 18,
+      "y": 7
+     }
+    },
+    {
+     "id": "masure-de-bois-flotte-1",
+     "kind": "prop",
+     "decor": {
+      "id": "masure-de-bois-flotte"
+     },
+     "pos": {
+      "x": 11,
+      "y": 3
+     }
+    },
+    {
+     "id": "tas-de-bois-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tas-de-bois"
+     },
+     "pos": {
+      "x": 9,
+      "y": 10
+     }
+    },
+    {
+     "id": "tas-de-bois-2",
+     "kind": "prop",
+     "decor": {
+      "id": "tas-de-bois"
+     },
+     "pos": {
+      "x": 11,
+      "y": 10
+     }
+    },
+    {
+     "id": "tas-de-bois-3",
+     "kind": "prop",
+     "decor": {
+      "id": "tas-de-bois"
+     },
+     "pos": {
+      "x": 17,
+      "y": 10
+     }
+    },
+    {
+     "id": "scie-chevalet-1",
+     "kind": "prop",
+     "decor": {
+      "id": "scie-chevalet"
+     },
+     "pos": {
+      "x": 13,
+      "y": 10
+     }
+    },
+    {
+     "id": "tronc-couche-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tronc-couche"
+     },
+     "pos": {
+      "x": 15,
+      "y": 12
+     }
+    },
+    {
+     "id": "tronc-couche-2",
+     "kind": "prop",
+     "decor": {
+      "id": "tronc-couche"
+     },
+     "pos": {
+      "x": 19,
+      "y": 10
+     }
+    },
+    {
+     "id": "souche-1",
+     "kind": "prop",
+     "decor": {
+      "id": "souche"
+     },
+     "pos": {
+      "x": 4,
+      "y": 4
+     }
+    },
+    {
+     "id": "souche-2",
+     "kind": "prop",
+     "decor": {
+      "id": "souche"
+     },
+     "pos": {
+      "x": 6,
+      "y": 2
+     }
+    },
+    {
+     "id": "souche-3",
+     "kind": "prop",
+     "decor": {
+      "id": "souche"
+     },
+     "pos": {
+      "x": 12,
+      "y": 1
+     }
+    },
+    {
+     "id": "souche-4",
+     "kind": "prop",
+     "decor": {
+      "id": "souche"
+     },
+     "pos": {
+      "x": 17,
+      "y": 2
+     }
+    },
+    {
+     "id": "souche-5",
+     "kind": "prop",
+     "decor": {
+      "id": "souche"
+     },
+     "pos": {
+      "x": 20,
+      "y": 5
+     }
+    },
+    {
+     "id": "souche-6",
+     "kind": "prop",
+     "decor": {
+      "id": "souche"
+     },
+     "pos": {
+      "x": 21,
+      "y": 8
+     }
+    },
+    {
+     "id": "souche-7",
+     "kind": "prop",
+     "decor": {
+      "id": "souche"
+     },
+     "pos": {
+      "x": 3,
+      "y": 9
+     }
+    },
+    {
+     "id": "souche-8",
+     "kind": "prop",
+     "decor": {
+      "id": "souche"
+     },
+     "pos": {
+      "x": 19,
+      "y": 3
+     }
+    },
+    {
+     "id": "souche-9",
+     "kind": "prop",
+     "decor": {
+      "id": "souche"
+     },
+     "pos": {
+      "x": 5,
+      "y": 11
+     }
+    },
+    {
+     "id": "souche-10",
+     "kind": "prop",
+     "decor": {
+      "id": "souche"
+     },
+     "pos": {
+      "x": 15,
+      "y": 2
+     }
+    },
+    {
+     "id": "souche-11",
+     "kind": "prop",
+     "decor": {
+      "id": "souche"
+     },
+     "pos": {
+      "x": 21,
+      "y": 11
+     }
+    },
+    {
+     "id": "feu-camp-1",
+     "kind": "prop",
+     "decor": {
+      "id": "feu-camp"
+     },
+     "pos": {
+      "x": 11,
+      "y": 7
+     }
+    },
+    {
+     "id": "marmite-1",
+     "kind": "prop",
+     "decor": {
+      "id": "marmite"
+     },
+     "pos": {
+      "x": 12,
+      "y": 7
+     }
+    },
+    {
+     "id": "linge-tendu-1",
+     "kind": "prop",
+     "decor": {
+      "id": "linge-tendu"
+     },
+     "pos": {
+      "x": 16,
+      "y": 5
+     }
+    },
+    {
+     "id": "caisse-1",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "pos": {
+      "x": 8,
+      "y": 12
+     }
+    },
+    {
+     "id": "caisse-2",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "pos": {
+      "x": 8,
+      "y": 13
+     }
+    },
+    {
+     "id": "tonneaux-pile-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneaux-pile"
+     },
+     "pos": {
+      "x": 14,
+      "y": 13
+     }
+    },
+    {
+     "id": "rouleau-de-cordage-1",
+     "kind": "prop",
+     "decor": {
+      "id": "rouleau-de-cordage"
+     },
+     "pos": {
+      "x": 13,
+      "y": 14
+     }
+    },
+    {
+     "id": "bitte-d-amarrage-1",
+     "kind": "prop",
+     "decor": {
+      "id": "bitte-d-amarrage"
+     },
+     "pos": {
+      "x": 9,
+      "y": 17
+     }
+    },
+    {
+     "id": "barque-1",
+     "kind": "prop",
+     "decor": {
+      "id": "barque"
+     },
+     "pos": {
+      "x": 14,
+      "y": 16
+     }
+    },
+    {
+     "id": "pirogue-1",
+     "kind": "prop",
+     "decor": {
+      "id": "pirogue"
+     },
+     "pos": {
+      "x": 6,
+      "y": 16
+     }
+    },
+    {
+     "id": "filet-1",
+     "kind": "prop",
+     "decor": {
+      "id": "filet"
+     },
+     "pos": {
+      "x": 5,
+      "y": 13
+     }
+    },
+    {
+     "id": "sacs-de-grain-1",
+     "kind": "prop",
+     "decor": {
+      "id": "sacs-de-grain"
+     },
+     "pos": {
+      "x": 14,
+      "y": 12
+     }
+    },
+    {
+     "id": "fromager-1",
+     "kind": "prop",
+     "decor": {
+      "id": "fromager"
+     },
+     "pos": {
+      "x": 1,
+      "y": 1
+     }
+    },
+    {
+     "id": "fromager-2",
+     "kind": "prop",
+     "decor": {
+      "id": "fromager"
+     },
+     "pos": {
+      "x": 9,
+      "y": 0
+     }
+    },
+    {
+     "id": "fromager-3",
+     "kind": "prop",
+     "decor": {
+      "id": "fromager"
+     },
+     "pos": {
+      "x": 22,
+      "y": 1
+     }
+    },
+    {
+     "id": "fromager-4",
+     "kind": "prop",
+     "decor": {
+      "id": "fromager"
+     },
+     "pos": {
+      "x": 26,
+      "y": 8
+     }
+    },
+    {
+     "id": "fromager-5",
+     "kind": "prop",
+     "decor": {
+      "id": "fromager"
+     },
+     "pos": {
+      "x": 0,
+      "y": 6
+     }
+    },
+    {
+     "id": "fougere-arborescente-1",
+     "kind": "prop",
+     "decor": {
+      "id": "fougere-arborescente"
+     },
+     "pos": {
+      "x": 3,
+      "y": 2
+     }
+    },
+    {
+     "id": "fougere-arborescente-2",
+     "kind": "prop",
+     "decor": {
+      "id": "fougere-arborescente"
+     },
+     "pos": {
+      "x": 20,
+      "y": 1
+     }
+    },
+    {
+     "id": "fougere-arborescente-3",
+     "kind": "prop",
+     "decor": {
+      "id": "fougere-arborescente"
+     },
+     "pos": {
+      "x": 26,
+      "y": 4
+     }
+    },
+    {
+     "id": "fougere-arborescente-4",
+     "kind": "prop",
+     "decor": {
+      "id": "fougere-arborescente"
+     },
+     "pos": {
+      "x": 1,
+      "y": 10
+     }
+    },
+    {
+     "id": "fougere-arborescente-5",
+     "kind": "prop",
+     "decor": {
+      "id": "fougere-arborescente"
+     },
+     "pos": {
+      "x": 25,
+      "y": 11
+     }
+    },
+    {
+     "id": "bananier-1",
+     "kind": "prop",
+     "decor": {
+      "id": "bananier"
+     },
+     "pos": {
+      "x": 2,
+      "y": 4
+     }
+    },
+    {
+     "id": "bananier-2",
+     "kind": "prop",
+     "decor": {
+      "id": "bananier"
+     },
+     "pos": {
+      "x": 22,
+      "y": 6
+     }
+    },
+    {
+     "id": "bananier-3",
+     "kind": "prop",
+     "decor": {
+      "id": "bananier"
+     },
+     "pos": {
+      "x": 1,
+      "y": 12
+     }
+    },
+    {
+     "id": "fougeres-1",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 4,
+      "y": 0
+     }
+    },
+    {
+     "id": "fougeres-2",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 7,
+      "y": 1
+     }
+    },
+    {
+     "id": "fougeres-3",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 14,
+      "y": 0
+     }
+    },
+    {
+     "id": "fougeres-4",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 18,
+      "y": 0
+     }
+    },
+    {
+     "id": "fougeres-5",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 21,
+      "y": 3
+     }
+    },
+    {
+     "id": "fougeres-6",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 2,
+      "y": 7
+     }
+    },
+    {
+     "id": "fougeres-7",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 26,
+      "y": 10
+     }
+    },
+    {
+     "id": "fougeres-8",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 3,
+      "y": 12
+     }
+    },
+    {
+     "id": "fougeres-9",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 22,
+      "y": 9
+     }
+    },
+    {
+     "id": "fougeres-10",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 27,
+      "y": 6
+     }
+    },
+    {
+     "id": "paletuvier-1",
+     "kind": "prop",
+     "decor": {
+      "id": "paletuvier"
+     },
+     "pos": {
+      "x": 1,
+      "y": 15
+     }
+    },
+    {
+     "id": "paletuvier-2",
+     "kind": "prop",
+     "decor": {
+      "id": "paletuvier"
+     },
+     "pos": {
+      "x": 24,
+      "y": 15
+     }
+    },
+    {
+     "id": "paletuvier-3",
+     "kind": "prop",
+     "decor": {
+      "id": "paletuvier"
+     },
+     "pos": {
+      "x": 18,
+      "y": 15
+     }
+    },
+    {
+     "id": "roseaux-1",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
+     "pos": {
+      "x": 20,
+      "y": 14
+     }
+    },
+    {
+     "id": "roseaux-2",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
+     "pos": {
+      "x": 22,
+      "y": 13
+     }
+    },
+    {
+     "id": "roseaux-3",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
+     "pos": {
+      "x": 3,
+      "y": 15
+     }
+    },
+    {
+     "id": "roseaux-4",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
+     "pos": {
+      "x": 26,
+      "y": 14
+     }
+    },
+    {
+     "id": "roseaux-5",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
+     "pos": {
+      "x": 21,
+      "y": 12
+     }
+    },
+    {
+     "id": "nenuphars-1",
+     "kind": "prop",
+     "decor": {
+      "id": "nenuphars"
+     },
+     "pos": {
+      "x": 23,
+      "y": 14
+     }
+    },
+    {
+     "id": "nenuphars-2",
+     "kind": "prop",
+     "decor": {
+      "id": "nenuphars"
+     },
+     "pos": {
+      "x": 24,
+      "y": 3
+     }
+    },
+    {
+     "id": "blocs-moussus-1",
+     "kind": "prop",
+     "decor": {
+      "id": "blocs-moussus"
+     },
+     "pos": {
+      "x": 0,
+      "y": 3
+     }
+    },
+    {
+     "id": "blocs-moussus-2",
+     "kind": "prop",
+     "decor": {
+      "id": "blocs-moussus"
+     },
+     "pos": {
+      "x": 26,
+      "y": 12
+     }
+    },
+    {
+     "id": "tente-5",
+     "kind": "prop",
+     "decor": {
+      "id": "tente"
+     },
+     "pos": {
+      "x": 6,
+      "y": 9
+     }
+    },
+    {
+     "id": "souche-12",
+     "kind": "prop",
+     "decor": {
+      "id": "souche"
+     },
+     "pos": {
+      "x": 10,
+      "y": 6
+     }
+    },
+    {
+     "id": "souche-13",
+     "kind": "prop",
+     "decor": {
+      "id": "souche"
+     },
+     "pos": {
+      "x": 10,
+      "y": 8
+     }
+    },
+    {
+     "id": "caisse-3",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "pos": {
+      "x": 16,
+      "y": 8
+     }
+    },
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 11,
+      "y": 16
+     }
+    },
+    {
+     "id": "joost",
+     "kind": "personnage",
+     "pos": {
+      "x": 12,
+      "y": 11
+     },
+     "label": "Joost, bûcheron",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "defricheur": 2
+     },
+     "appearance": {
+      "species": "humains-nordland",
+      "sex": "M"
+     },
+     "dialogueId": {
+      "id": "joost"
+     }
+    },
+    {
+     "id": "colon-de-la-concession-1",
+     "kind": "personnage",
+     "pos": {
+      "x": 7,
+      "y": 8
+     },
+     "label": "Une fermière",
+     "facing": "E",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "villageois-5e": 1
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F"
+     }
+    },
+    {
+     "id": "colon-de-la-concession-2",
+     "kind": "personnage",
+     "pos": {
+      "x": 19,
+      "y": 9
+     },
+     "label": "Un bûcheron",
+     "facing": "O",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "defricheur": 1
+     },
+     "appearance": {
+      "species": "humains-nordland",
+      "sex": "M",
+      "couleurs": {
+       "cheveux": {
+        "id": "cheveux-gris"
+       }
+      }
+     }
+    },
+    {
+     "id": "colon-de-la-concession-3",
+     "kind": "personnage",
+     "pos": {
+      "x": 15,
+      "y": 10
+     },
+     "label": "Une charpentière",
+     "facing": "E",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "artisan-5e": 1
+     },
+     "appearance": {
+      "species": "humains-nordland",
+      "sex": "F"
+     }
+    },
+    {
+     "id": "colon-de-la-concession-4",
+     "kind": "personnage",
+     "pos": {
+      "x": 6,
+      "y": 13
+     },
+     "label": "Un pêcheur",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "villageois-5e": 1
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M"
+     }
+    }
+   ],
+   "dialogues": [
+    {
+     "id": "joost",
+     "start": {
+      "id": "accueil"
+     },
+     "reprises": [
+      {
+       "when": {
+        "kind": "ruineAnnoncee",
+        "lieu": {
+         "lieu": {
+          "id": "la-concession"
+         }
+        }
+       },
+       "noeud": {
+        "id": "menace"
+       }
+      }
+     ],
+     "nodes": [
+      {
+       "id": "accueil",
+       "desc": "*Il plante sa hache dans une souche et vient à votre rencontre.*\n\n« Joost, le frère de Griet. Les familles coupent déjà du bois. Par quoi on commence ? »",
+       "relu": "« On coupe, on scie, on cloue. Dites-moi. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« Que faut-il bâtir ? »",
+         "next": {
+          "id": "batir"
+         },
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "clearObjective",
+           "id": "rejoindre-la-concession"
+          }
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Il nous faut combien de bois ? »",
+         "next": {
+          "id": "bois"
+         },
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "clearObjective",
+           "id": "rejoindre-la-concession"
+          }
+         }
+        },
+        {
+         "id": "r3",
+         "label": "« Et plus tard ? »",
+         "next": {
+          "id": "plus-tard"
+         },
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "clearObjective",
+           "id": "rejoindre-la-concession"
+          }
+         }
+        },
+        {
+         "id": "r4",
+         "label": "S’éloigner.",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "clearObjective",
+           "id": "rejoindre-la-concession"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": "batir",
+       "desc": "« Une ferme, d’abord. Il y a douze familles à nourrir. Après, chaque chose qu’on bâtira fera venir des gens, et ces gens mangent aussi. Une ferme, un bâtiment, une ferme, un bâtiment. Si on en saute une, on aura faim. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« Il nous faut combien de bois ? »",
+         "next": {
+          "id": "bois"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Et plus tard ? »",
+         "next": {
+          "id": "plus-tard"
+         }
+        },
+        {
+         "id": "r3",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "bois",
+       "desc": "« Ce qu’on a coupé en arrivant suffit pour la première ferme. Pour la suite, il en faudra beaucoup plus. Restez une semaine avec nous et prenez une hache. Mais on n’est pas seuls dans cette forêt, alors ne coupez pas sans regarder derrière vous. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« Que faut-il bâtir ? »",
+         "next": {
+          "id": "batir"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "plus-tard",
+       "desc": "« Un port, pour vendre notre bois. Un endroit où boire le soir. Et puis un jour, un vrai conseil, avec un toit. Ce jour-là, on ne sera plus un campement. On sera une ville, et elle sera à vous. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« Que faut-il bâtir ? »",
+         "next": {
+          "id": "batir"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "menace",
+       "desc": "*Il ne lâche plus sa hache.*\n\n« Vous avez vu les dégâts ? Le ciel est devenu vert et la terre s’est ouverte. Le lendemain, un homme-lézard est sorti de l’eau. Il a montré le soleil, puis nos maisons, puis il a fait ça. » *Il passe son pouce sur sa gorge.*",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« Ça va recommencer ? »",
+         "next": {
+          "id": "recommencer"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "recommencer",
+       "desc": "« Oui, et cette fois il ne restera personne. Il y a un temple à deux jours d’ici, en remontant la rivière. Un de leurs prêtres y parle notre langue. Allez le voir. Si vous avez un objet à eux, prenez-le : ils veulent qu’on leur rende ce qu’on leur a pris. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« J’y vais. »",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "setObjective",
+           "id": "sauver-la-concession",
+           "titre": "Sauver la Concession",
+           "desc": "Les hommes-lézards veulent raser votre colonie. Parlez à leur prêtre, au temple du fleuve, à deux jours de la Concession. Apportez-lui un objet de son peuple si vous en avez un.",
+           "vers": {
+            "lieu": {
+             "id": "temple-du-fleuve"
+            },
+            "who": "xoloq"
+           }
+          }
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
+   "flags": {},
+   "entryPoints": {
+    "adverse": {
+     "x": 12,
+     "y": 5
+    }
+   },
+   "zoneJouable": {
+    "x": 3,
+    "y": 3,
+    "w": 22,
+    "h": 16
+   },
+   "lisiere": {
+    "id": "jungle-de-lustrie"
+   },
+   "desc": "Une baie où l’on a abattu les arbres jusqu’à l’eau. Une rivière arrive de la jungle, à droite."
+  },
+  {
+   "type": "scene",
+   "id": "la-concession-rasee-place",
+   "label": "La Concession",
+   "dimensions": {
+    "w": 28,
+    "h": 22
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "eau",
+      "eau",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "eau",
+      "eau",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "eau",
+      "eau",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "eau",
+      "eau",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "eau",
+      "eau",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "eau",
+      "eau",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "eau",
+      "eau",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "eau",
+      "eau",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "eau",
+      "eau",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "eau",
+      "eau",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "eau",
+      "eau",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "eau",
+      "eau",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "boue",
+      "boue",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "herbe",
+      "herbe",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "herbe",
+      "herbe",
+      "herbe",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "boue",
+      "boue",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "souche-1",
+     "kind": "prop",
+     "decor": {
+      "id": "souche"
+     },
+     "pos": {
+      "x": 4,
+      "y": 4
+     }
+    },
+    {
+     "id": "souche-2",
+     "kind": "prop",
+     "decor": {
+      "id": "souche"
+     },
+     "pos": {
+      "x": 6,
+      "y": 2
+     }
+    },
+    {
+     "id": "souche-3",
+     "kind": "prop",
+     "decor": {
+      "id": "souche"
+     },
+     "pos": {
+      "x": 12,
+      "y": 1
+     }
+    },
+    {
+     "id": "souche-4",
+     "kind": "prop",
+     "decor": {
+      "id": "souche"
+     },
+     "pos": {
+      "x": 17,
+      "y": 2
+     }
+    },
+    {
+     "id": "souche-5",
+     "kind": "prop",
+     "decor": {
+      "id": "souche"
+     },
+     "pos": {
+      "x": 20,
+      "y": 5
+     }
+    },
+    {
+     "id": "souche-6",
+     "kind": "prop",
+     "decor": {
+      "id": "souche"
+     },
+     "pos": {
+      "x": 21,
+      "y": 8
+     }
+    },
+    {
+     "id": "souche-7",
+     "kind": "prop",
+     "decor": {
+      "id": "souche"
+     },
+     "pos": {
+      "x": 3,
+      "y": 9
+     }
+    },
+    {
+     "id": "souche-8",
+     "kind": "prop",
+     "decor": {
+      "id": "souche"
+     },
+     "pos": {
+      "x": 19,
+      "y": 3
+     }
+    },
+    {
+     "id": "souche-9",
+     "kind": "prop",
+     "decor": {
+      "id": "souche"
+     },
+     "pos": {
+      "x": 5,
+      "y": 11
+     }
+    },
+    {
+     "id": "souche-10",
+     "kind": "prop",
+     "decor": {
+      "id": "souche"
+     },
+     "pos": {
+      "x": 15,
+      "y": 2
+     }
+    },
+    {
+     "id": "souche-11",
+     "kind": "prop",
+     "decor": {
+      "id": "souche"
+     },
+     "pos": {
+      "x": 21,
+      "y": 11
+     }
+    },
+    {
+     "id": "bitte-d-amarrage-1",
+     "kind": "prop",
+     "decor": {
+      "id": "bitte-d-amarrage"
+     },
+     "pos": {
+      "x": 9,
+      "y": 17
+     }
+    },
+    {
+     "id": "fromager-1",
+     "kind": "prop",
+     "decor": {
+      "id": "fromager"
+     },
+     "pos": {
+      "x": 1,
+      "y": 1
+     }
+    },
+    {
+     "id": "fromager-2",
+     "kind": "prop",
+     "decor": {
+      "id": "fromager"
+     },
+     "pos": {
+      "x": 9,
+      "y": 0
+     }
+    },
+    {
+     "id": "fromager-3",
+     "kind": "prop",
+     "decor": {
+      "id": "fromager"
+     },
+     "pos": {
+      "x": 22,
+      "y": 1
+     }
+    },
+    {
+     "id": "fromager-4",
+     "kind": "prop",
+     "decor": {
+      "id": "fromager"
+     },
+     "pos": {
+      "x": 26,
+      "y": 8
+     }
+    },
+    {
+     "id": "fromager-5",
+     "kind": "prop",
+     "decor": {
+      "id": "fromager"
+     },
+     "pos": {
+      "x": 0,
+      "y": 6
+     }
+    },
+    {
+     "id": "fougere-arborescente-1",
+     "kind": "prop",
+     "decor": {
+      "id": "fougere-arborescente"
+     },
+     "pos": {
+      "x": 3,
+      "y": 2
+     }
+    },
+    {
+     "id": "fougere-arborescente-2",
+     "kind": "prop",
+     "decor": {
+      "id": "fougere-arborescente"
+     },
+     "pos": {
+      "x": 20,
+      "y": 1
+     }
+    },
+    {
+     "id": "fougere-arborescente-3",
+     "kind": "prop",
+     "decor": {
+      "id": "fougere-arborescente"
+     },
+     "pos": {
+      "x": 26,
+      "y": 4
+     }
+    },
+    {
+     "id": "fougere-arborescente-4",
+     "kind": "prop",
+     "decor": {
+      "id": "fougere-arborescente"
+     },
+     "pos": {
+      "x": 1,
+      "y": 10
+     }
+    },
+    {
+     "id": "fougere-arborescente-5",
+     "kind": "prop",
+     "decor": {
+      "id": "fougere-arborescente"
+     },
+     "pos": {
+      "x": 25,
+      "y": 11
+     }
+    },
+    {
+     "id": "bananier-1",
+     "kind": "prop",
+     "decor": {
+      "id": "bananier"
+     },
+     "pos": {
+      "x": 2,
+      "y": 4
+     }
+    },
+    {
+     "id": "bananier-2",
+     "kind": "prop",
+     "decor": {
+      "id": "bananier"
+     },
+     "pos": {
+      "x": 22,
+      "y": 6
+     }
+    },
+    {
+     "id": "bananier-3",
+     "kind": "prop",
+     "decor": {
+      "id": "bananier"
+     },
+     "pos": {
+      "x": 1,
+      "y": 12
+     }
+    },
+    {
+     "id": "fougeres-1",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 4,
+      "y": 0
+     }
+    },
+    {
+     "id": "fougeres-2",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 7,
+      "y": 1
+     }
+    },
+    {
+     "id": "fougeres-3",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 14,
+      "y": 0
+     }
+    },
+    {
+     "id": "fougeres-4",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 18,
+      "y": 0
+     }
+    },
+    {
+     "id": "fougeres-5",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 21,
+      "y": 3
+     }
+    },
+    {
+     "id": "fougeres-6",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 2,
+      "y": 7
+     }
+    },
+    {
+     "id": "fougeres-7",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 26,
+      "y": 10
+     }
+    },
+    {
+     "id": "fougeres-8",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 3,
+      "y": 12
+     }
+    },
+    {
+     "id": "fougeres-9",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 22,
+      "y": 9
+     }
+    },
+    {
+     "id": "fougeres-10",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 27,
+      "y": 6
+     }
+    },
+    {
+     "id": "paletuvier-1",
+     "kind": "prop",
+     "decor": {
+      "id": "paletuvier"
+     },
+     "pos": {
+      "x": 1,
+      "y": 15
+     }
+    },
+    {
+     "id": "paletuvier-2",
+     "kind": "prop",
+     "decor": {
+      "id": "paletuvier"
+     },
+     "pos": {
+      "x": 24,
+      "y": 15
+     }
+    },
+    {
+     "id": "paletuvier-3",
+     "kind": "prop",
+     "decor": {
+      "id": "paletuvier"
+     },
+     "pos": {
+      "x": 18,
+      "y": 15
+     }
+    },
+    {
+     "id": "roseaux-1",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
+     "pos": {
+      "x": 20,
+      "y": 14
+     }
+    },
+    {
+     "id": "roseaux-2",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
+     "pos": {
+      "x": 22,
+      "y": 13
+     }
+    },
+    {
+     "id": "roseaux-3",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
+     "pos": {
+      "x": 3,
+      "y": 15
+     }
+    },
+    {
+     "id": "roseaux-4",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
+     "pos": {
+      "x": 26,
+      "y": 14
+     }
+    },
+    {
+     "id": "roseaux-5",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
+     "pos": {
+      "x": 21,
+      "y": 12
+     }
+    },
+    {
+     "id": "nenuphars-1",
+     "kind": "prop",
+     "decor": {
+      "id": "nenuphars"
+     },
+     "pos": {
+      "x": 23,
+      "y": 14
+     }
+    },
+    {
+     "id": "nenuphars-2",
+     "kind": "prop",
+     "decor": {
+      "id": "nenuphars"
+     },
+     "pos": {
+      "x": 24,
+      "y": 3
+     }
+    },
+    {
+     "id": "blocs-moussus-1",
+     "kind": "prop",
+     "decor": {
+      "id": "blocs-moussus"
+     },
+     "pos": {
+      "x": 0,
+      "y": 3
+     }
+    },
+    {
+     "id": "blocs-moussus-2",
+     "kind": "prop",
+     "decor": {
+      "id": "blocs-moussus"
+     },
+     "pos": {
+      "x": 26,
+      "y": 12
+     }
+    },
+    {
+     "id": "pan-de-toit-effondre-1",
+     "kind": "prop",
+     "decor": {
+      "id": "pan-de-toit-effondre"
+     },
+     "pos": {
+      "x": 11,
+      "y": 4
+     }
+    },
+    {
+     "id": "pan-de-toit-effondre-2",
+     "kind": "prop",
+     "decor": {
+      "id": "pan-de-toit-effondre"
+     },
+     "pos": {
+      "x": 18,
+      "y": 7
+     }
+    },
+    {
+     "id": "gravats-1",
+     "kind": "prop",
+     "decor": {
+      "id": "gravats"
+     },
+     "pos": {
+      "x": 5,
+      "y": 6
+     }
+    },
+    {
+     "id": "gravats-2",
+     "kind": "prop",
+     "decor": {
+      "id": "gravats"
+     },
+     "pos": {
+      "x": 14,
+      "y": 5
+     }
+    },
+    {
+     "id": "gravats-3",
+     "kind": "prop",
+     "decor": {
+      "id": "gravats"
+     },
+     "pos": {
+      "x": 9,
+      "y": 10
+     }
+    },
+    {
+     "id": "gravats-4",
+     "kind": "prop",
+     "decor": {
+      "id": "gravats"
+     },
+     "pos": {
+      "x": 17,
+      "y": 10
+     }
+    },
+    {
+     "id": "tas-de-charbon-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tas-de-charbon"
+     },
+     "pos": {
+      "x": 8,
+      "y": 3
+     }
+    },
+    {
+     "id": "tas-de-charbon-2",
+     "kind": "prop",
+     "decor": {
+      "id": "tas-de-charbon"
+     },
+     "pos": {
+      "x": 12,
+      "y": 7
+     }
+    },
+    {
+     "id": "tas-de-charbon-3",
+     "kind": "prop",
+     "decor": {
+      "id": "tas-de-charbon"
+     },
+     "pos": {
+      "x": 6,
+      "y": 9
+     }
+    },
+    {
+     "id": "etal-effondre-1",
+     "kind": "prop",
+     "decor": {
+      "id": "etal-effondre"
+     },
+     "pos": {
+      "x": 14,
+      "y": 13
+     }
+    },
+    {
+     "id": "tronc-couche-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tronc-couche"
+     },
+     "pos": {
+      "x": 15,
+      "y": 8
+     }
+    },
+    {
+     "id": "epave-carrosse-1",
+     "kind": "prop",
+     "decor": {
+      "id": "epave-carrosse"
+     },
+     "pos": {
+      "x": 7,
+      "y": 13
+     }
+    },
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 11,
+      "y": 16
+     }
+    },
+    {
+     "id": "joost-aux-ruines",
+     "kind": "personnage",
+     "pos": {
+      "x": 12,
+      "y": 11
+     },
+     "label": "Joost, bûcheron",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "defricheur": 2
+     },
+     "appearance": {
+      "species": "humains-nordland",
+      "sex": "M"
+     },
+     "dialogueId": {
+      "id": "joost-aux-ruines"
+     }
+    }
+   ],
+   "dialogues": [
+    {
+     "id": "joost-aux-ruines",
+     "start": {
+      "id": "rasee"
+     },
+     "nodes": [
+      {
+       "id": "rasee",
+       "desc": "*Il est assis devant des poutres brûlées. Il ne se lève pas.*\n\n« J’étais à Swamp Town pour acheter des clous. Quand je suis revenu, il n’y avait plus personne. Plus une maison, plus un bruit. Je les ai cherchés trois jours. »",
+       "relu": "« Il n’y a plus rien à voir, ici. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« On peut recommencer ? »",
+         "next": {
+          "id": "recommence"
+         },
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "clearObjective",
+           "id": "sauver-la-concession"
+          }
+         }
+        },
+        {
+         "id": "r2",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "recommence",
+       "desc": "« Griet dit que d’autres familles veulent essayer. Moi, je ne sais pas. Allez lui parler, elle est toujours à Swamp Town. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "S’éloigner."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
+   "flags": {},
+   "entryPoints": {
+    "adverse": {
+     "x": 12,
+     "y": 5
+    }
+   },
+   "zoneJouable": {
+    "x": 3,
+    "y": 3,
+    "w": 22,
+    "h": 16
+   },
+   "lisiere": {
+    "id": "jungle-de-lustrie"
+   },
+   "desc": "La baie où se tenaient les tentes. Il ne reste que des poutres et de la cendre."
+  },
+  {
+   "type": "scene",
+   "id": "temple-du-fleuve-place",
+   "label": "Le temple du fleuve",
+   "dimensions": {
+    "w": 28,
+    "h": 22
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "eau",
+      "eau",
+      "eau",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "eau",
+      "eau",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "tete-monolithique-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tete-monolithique"
+     },
+     "pos": {
+      "x": 10,
+      "y": 2
+     }
+    },
+    {
+     "id": "tete-monolithique-2",
+     "kind": "prop",
+     "decor": {
+      "id": "tete-monolithique"
+     },
+     "pos": {
+      "x": 18,
+      "y": 2
+     }
+    },
+    {
+     "id": "stele-glyphee-1",
+     "kind": "prop",
+     "decor": {
+      "id": "stele-glyphee"
+     },
+     "pos": {
+      "x": 14,
+      "y": 1
+     }
+    },
+    {
+     "id": "brasero-1",
+     "kind": "prop",
+     "decor": {
+      "id": "brasero"
+     },
+     "pos": {
+      "x": 12,
+      "y": 3
+     }
+    },
+    {
+     "id": "brasero-2",
+     "kind": "prop",
+     "decor": {
+      "id": "brasero"
+     },
+     "pos": {
+      "x": 16,
+      "y": 3
+     }
+    },
+    {
+     "id": "pilier-glyphe-1",
+     "kind": "prop",
+     "decor": {
+      "id": "pilier-glyphe"
+     },
+     "pos": {
+      "x": 10,
+      "y": 6
+     }
+    },
+    {
+     "id": "pilier-glyphe-2",
+     "kind": "prop",
+     "decor": {
+      "id": "pilier-glyphe"
+     },
+     "pos": {
+      "x": 18,
+      "y": 6
+     }
+    },
+    {
+     "id": "pilier-glyphe-3",
+     "kind": "prop",
+     "decor": {
+      "id": "pilier-glyphe"
+     },
+     "pos": {
+      "x": 10,
+      "y": 9
+     }
+    },
+    {
+     "id": "pilier-glyphe-4",
+     "kind": "prop",
+     "decor": {
+      "id": "pilier-glyphe"
+     },
+     "pos": {
+      "x": 18,
+      "y": 9
+     }
+    },
+    {
+     "id": "pilier-glyphe-5",
+     "kind": "prop",
+     "decor": {
+      "id": "pilier-glyphe"
+     },
+     "pos": {
+      "x": 10,
+      "y": 12
+     }
+    },
+    {
+     "id": "pilier-glyphe-6",
+     "kind": "prop",
+     "decor": {
+      "id": "pilier-glyphe"
+     },
+     "pos": {
+      "x": 18,
+      "y": 12
+     }
+    },
+    {
+     "id": "serpent-de-pierre-1",
+     "kind": "prop",
+     "decor": {
+      "id": "serpent-de-pierre"
+     },
+     "pos": {
+      "x": 11,
+      "y": 14
+     }
+    },
+    {
+     "id": "serpent-de-pierre-2",
+     "kind": "prop",
+     "decor": {
+      "id": "serpent-de-pierre"
+     },
+     "pos": {
+      "x": 17,
+      "y": 14
+     }
+    },
+    {
+     "id": "racines-etrangleuses-1",
+     "kind": "prop",
+     "decor": {
+      "id": "racines-etrangleuses"
+     },
+     "pos": {
+      "x": 8,
+      "y": 4
+     }
+    },
+    {
+     "id": "racines-etrangleuses-2",
+     "kind": "prop",
+     "decor": {
+      "id": "racines-etrangleuses"
+     },
+     "pos": {
+      "x": 20,
+      "y": 5
+     }
+    },
+    {
+     "id": "blocs-moussus-1",
+     "kind": "prop",
+     "decor": {
+      "id": "blocs-moussus"
+     },
+     "pos": {
+      "x": 8,
+      "y": 7
+     }
+    },
+    {
+     "id": "blocs-moussus-2",
+     "kind": "prop",
+     "decor": {
+      "id": "blocs-moussus"
+     },
+     "pos": {
+      "x": 20,
+      "y": 10
+     }
+    },
+    {
+     "id": "blocs-moussus-3",
+     "kind": "prop",
+     "decor": {
+      "id": "blocs-moussus"
+     },
+     "pos": {
+      "x": 6,
+      "y": 3
+     }
+    },
+    {
+     "id": "blocs-moussus-4",
+     "kind": "prop",
+     "decor": {
+      "id": "blocs-moussus"
+     },
+     "pos": {
+      "x": 22,
+      "y": 2
+     }
+    },
+    {
+     "id": "pirogue-1",
+     "kind": "prop",
+     "decor": {
+      "id": "pirogue"
+     },
+     "pos": {
+      "x": 8,
+      "y": 16
+     }
+    },
+    {
+     "id": "pirogue-2",
+     "kind": "prop",
+     "decor": {
+      "id": "pirogue"
+     },
+     "pos": {
+      "x": 20,
+      "y": 16
+     }
+    },
+    {
+     "id": "fromager-1",
+     "kind": "prop",
+     "decor": {
+      "id": "fromager"
+     },
+     "pos": {
+      "x": 3,
+      "y": 3
+     }
+    },
+    {
+     "id": "fromager-2",
+     "kind": "prop",
+     "decor": {
+      "id": "fromager"
+     },
+     "pos": {
+      "x": 24,
+      "y": 3
+     }
+    },
+    {
+     "id": "fromager-3",
+     "kind": "prop",
+     "decor": {
+      "id": "fromager"
+     },
+     "pos": {
+      "x": 2,
+      "y": 9
+     }
+    },
+    {
+     "id": "fromager-4",
+     "kind": "prop",
+     "decor": {
+      "id": "fromager"
+     },
+     "pos": {
+      "x": 25,
+      "y": 9
+     }
+    },
+    {
+     "id": "fromager-5",
+     "kind": "prop",
+     "decor": {
+      "id": "fromager"
+     },
+     "pos": {
+      "x": 6,
+      "y": 0
+     }
+    },
+    {
+     "id": "fougere-arborescente-1",
+     "kind": "prop",
+     "decor": {
+      "id": "fougere-arborescente"
+     },
+     "pos": {
+      "x": 5,
+      "y": 5
+     }
+    },
+    {
+     "id": "fougere-arborescente-2",
+     "kind": "prop",
+     "decor": {
+      "id": "fougere-arborescente"
+     },
+     "pos": {
+      "x": 22,
+      "y": 5
+     }
+    },
+    {
+     "id": "fougere-arborescente-3",
+     "kind": "prop",
+     "decor": {
+      "id": "fougere-arborescente"
+     },
+     "pos": {
+      "x": 4,
+      "y": 11
+     }
+    },
+    {
+     "id": "fougere-arborescente-4",
+     "kind": "prop",
+     "decor": {
+      "id": "fougere-arborescente"
+     },
+     "pos": {
+      "x": 23,
+      "y": 12
+     }
+    },
+    {
+     "id": "fougere-arborescente-5",
+     "kind": "prop",
+     "decor": {
+      "id": "fougere-arborescente"
+     },
+     "pos": {
+      "x": 8,
+      "y": 1
+     }
+    },
+    {
+     "id": "fougere-arborescente-6",
+     "kind": "prop",
+     "decor": {
+      "id": "fougere-arborescente"
+     },
+     "pos": {
+      "x": 21,
+      "y": 0
+     }
+    },
+    {
+     "id": "bananier-1",
+     "kind": "prop",
+     "decor": {
+      "id": "bananier"
+     },
+     "pos": {
+      "x": 7,
+      "y": 10
+     }
+    },
+    {
+     "id": "bananier-2",
+     "kind": "prop",
+     "decor": {
+      "id": "bananier"
+     },
+     "pos": {
+      "x": 21,
+      "y": 8
+     }
+    },
+    {
+     "id": "bananier-3",
+     "kind": "prop",
+     "decor": {
+      "id": "bananier"
+     },
+     "pos": {
+      "x": 1,
+      "y": 6
+     }
+    },
+    {
+     "id": "bananier-4",
+     "kind": "prop",
+     "decor": {
+      "id": "bananier"
+     },
+     "pos": {
+      "x": 26,
+      "y": 6
+     }
+    },
+    {
+     "id": "palmier-1",
+     "kind": "prop",
+     "decor": {
+      "id": "palmier"
+     },
+     "pos": {
+      "x": 3,
+      "y": 7
+     }
+    },
+    {
+     "id": "palmier-2",
+     "kind": "prop",
+     "decor": {
+      "id": "palmier"
+     },
+     "pos": {
+      "x": 24,
+      "y": 11
+     }
+    },
+    {
+     "id": "fougeres-1",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 1,
+      "y": 1
+     }
+    },
+    {
+     "id": "fougeres-2",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 4,
+      "y": 1
+     }
+    },
+    {
+     "id": "fougeres-3",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 26,
+      "y": 1
+     }
+    },
+    {
+     "id": "fougeres-4",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 23,
+      "y": 1
+     }
+    },
+    {
+     "id": "fougeres-5",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 6,
+      "y": 7
+     }
+    },
+    {
+     "id": "fougeres-6",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 9,
+      "y": 8
+     }
+    },
+    {
+     "id": "fougeres-7",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 19,
+      "y": 8
+     }
+    },
+    {
+     "id": "fougeres-8",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 7,
+      "y": 12
+     }
+    },
+    {
+     "id": "fougeres-9",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 21,
+      "y": 12
+     }
+    },
+    {
+     "id": "fougeres-10",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 2,
+      "y": 5
+     }
+    },
+    {
+     "id": "fougeres-11",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 25,
+      "y": 4
+     }
+    },
+    {
+     "id": "fougeres-12",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 5,
+      "y": 9
+     }
+    },
+    {
+     "id": "fougeres-13",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 27,
+      "y": 10
+     }
+    },
+    {
+     "id": "fougeres-14",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 0,
+      "y": 8
+     }
+    },
+    {
+     "id": "roseaux-1",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
+     "pos": {
+      "x": 3,
+      "y": 13
+     }
+    },
+    {
+     "id": "roseaux-2",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
+     "pos": {
+      "x": 6,
+      "y": 14
+     }
+    },
+    {
+     "id": "roseaux-3",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
+     "pos": {
+      "x": 8,
+      "y": 14
+     }
+    },
+    {
+     "id": "roseaux-4",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
+     "pos": {
+      "x": 21,
+      "y": 14
+     }
+    },
+    {
+     "id": "roseaux-5",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
+     "pos": {
+      "x": 24,
+      "y": 14
+     }
+    },
+    {
+     "id": "roseaux-6",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
+     "pos": {
+      "x": 1,
+      "y": 13
+     }
+    },
+    {
+     "id": "nenuphars-1",
+     "kind": "prop",
+     "decor": {
+      "id": "nenuphars"
+     },
+     "pos": {
+      "x": 5,
+      "y": 16
+     }
+    },
+    {
+     "id": "nenuphars-2",
+     "kind": "prop",
+     "decor": {
+      "id": "nenuphars"
+     },
+     "pos": {
+      "x": 23,
+      "y": 17
+     }
+    },
+    {
+     "id": "nenuphars-3",
+     "kind": "prop",
+     "decor": {
+      "id": "nenuphars"
+     },
+     "pos": {
+      "x": 3,
+      "y": 18
+     }
+    },
+    {
+     "id": "nenuphars-4",
+     "kind": "prop",
+     "decor": {
+      "id": "nenuphars"
+     },
+     "pos": {
+      "x": 25,
+      "y": 16
+     }
+    },
+    {
+     "id": "paletuvier-1",
+     "kind": "prop",
+     "decor": {
+      "id": "paletuvier"
+     },
+     "pos": {
+      "x": 1,
+      "y": 15
+     }
+    },
+    {
+     "id": "paletuvier-2",
+     "kind": "prop",
+     "decor": {
+      "id": "paletuvier"
+     },
+     "pos": {
+      "x": 26,
+      "y": 14
+     }
+    },
+    {
+     "id": "torche-plantee-1",
+     "kind": "prop",
+     "decor": {
+      "id": "torche-plantee"
+     },
+     "pos": {
+      "x": 12,
+      "y": 12
+     }
+    },
+    {
+     "id": "torche-plantee-2",
+     "kind": "prop",
+     "decor": {
+      "id": "torche-plantee"
+     },
+     "pos": {
+      "x": 16,
+      "y": 12
+     }
+    },
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 14,
+      "y": 16
+     }
+    },
+    {
+     "id": "xoloq",
+     "kind": "personnage",
+     "pos": {
+      "x": 14,
+      "y": 6
+     },
+     "label": "Xoloq, prêtre homme-lézard",
+     "facing": "S",
+     "creature": {
+      "id": "skinks"
+     },
+     "dialogueId": {
+      "id": "xoloq"
+     }
+    },
+    {
+     "id": "garde-du-temple-1",
+     "kind": "personnage",
+     "pos": {
+      "x": 12,
+      "y": 8
+     },
+     "label": "Un garde homme-lézard",
+     "facing": "S",
+     "creature": {
+      "id": "skinks"
+     }
+    },
+    {
+     "id": "garde-du-temple-2",
+     "kind": "personnage",
+     "pos": {
+      "x": 16,
+      "y": 8
+     },
+     "label": "Un garde homme-lézard",
+     "facing": "S",
+     "creature": {
+      "id": "skinks"
+     }
+    }
+   ],
+   "dialogues": [
+    {
+     "id": "xoloq",
+     "start": {
+      "id": "accueil"
+     },
+     "nodes": [
+      {
+       "id": "accueil",
+       "desc": "*Un petit homme-lézard couvert de plumes descend les marches. Les gardes baissent leurs lances quand il siffle.*\n\n« Homme chaud. J’ai appris ta langue avec un prisonnier. Il parlait beaucoup. Pourquoi tu viens ? »",
+       "relu": "« Homme chaud. Encore toi. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« Ne détruisez pas ma colonie. »",
+         "next": {
+          "id": "demande"
+         },
+         "when": {
+          "kind": "ruineAnnoncee",
+          "lieu": {
+           "lieu": {
+            "id": "la-concession"
+           }
+          }
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Qui commande, ici ? »",
+         "next": {
+          "id": "maitre"
+         }
+        },
+        {
+         "id": "r3",
+         "label": "« Que voulez-vous de nous ? »",
+         "next": {
+          "id": "veut"
+         }
+        },
+        {
+         "id": "r4",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "maitre",
+       "desc": "« Le maître. Il est là-haut. Il est plus vieux que la rivière. Il dort, il pense. Quand il pense à toi, tu le sais. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« Que voulez-vous de nous ? »",
+         "next": {
+          "id": "veut"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "veut",
+       "desc": "« Vous prenez l’or des temples. Vous prenez les pierres écrites. Vous prenez les œufs. Vous coupez la forêt pour faire des boîtes et vous dormez dedans. Rendez les choses. Pour les boîtes, le maître n’a pas encore décidé. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« Qui commande, ici ? »",
+         "next": {
+          "id": "maitre"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "demande",
+       "desc": "« Le maître a vu tes maisons en rêve. Elles sont au mauvais endroit. Il a cassé deux boîtes pour voir. Bientôt il cassera les autres, avec les gens. »\n\n*Il penche la tête.*\n\n« Donne une raison de penser à autre chose. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "Lui rendre une plaque sacrée.",
+         "when": {
+          "kind": "hasItem",
+          "objet": {
+           "id": "plaque-sacree"
+          }
+         },
+         "note": "Votre colonie est sauvée ; vous ne serez pas payé pour l’objet",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "payerEnObjets",
+               "objet": {
+                "id": "plaque-sacree"
+               },
+               "count": 1
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "leverLaRuine",
+             "lieu": {
+              "id": "la-concession"
+             }
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "pretre_du_fleuve_sourd",
+             "value": false
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "sauver-la-concession"
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "rendu"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "Lui rendre une pierre de stèle.",
+         "when": {
+          "kind": "hasItem",
+          "objet": {
+           "id": "pierre-de-stele"
+          }
+         },
+         "note": "Votre colonie est sauvée ; vous ne serez pas payé pour l’objet",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "payerEnObjets",
+               "objet": {
+                "id": "pierre-de-stele"
+               },
+               "count": 1
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "leverLaRuine",
+             "lieu": {
+              "id": "la-concession"
+             }
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "pretre_du_fleuve_sourd",
+             "value": false
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "sauver-la-concession"
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "rendu"
+         }
+        },
+        {
+         "id": "r3",
+         "label": "Lui rendre un plat d’or.",
+         "when": {
+          "kind": "hasItem",
+          "objet": {
+           "id": "or-plat-decoratif"
+          }
+         },
+         "note": "Votre colonie est sauvée ; vous ne serez pas payé pour l’objet",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "payerEnObjets",
+               "objet": {
+                "id": "or-plat-decoratif"
+               },
+               "count": 1
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "leverLaRuine",
+             "lieu": {
+              "id": "la-concession"
+             }
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "pretre_du_fleuve_sourd",
+             "value": false
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "sauver-la-concession"
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "rendu"
+         }
+        },
+        {
+         "id": "r4",
+         "label": "Lui rendre un œuf.",
+         "when": {
+          "kind": "hasItem",
+          "objet": {
+           "id": "oeuf-de-sang-froid"
+          }
+         },
+         "note": "Votre colonie est sauvée ; vous ne serez pas payé pour l’objet",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "payerEnObjets",
+               "objet": {
+                "id": "oeuf-de-sang-froid"
+               },
+               "count": 1
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "leverLaRuine",
+             "lieu": {
+              "id": "la-concession"
+             }
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "pretre_du_fleuve_sourd",
+             "value": false
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "sauver-la-concession"
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "rendu"
+         }
+        },
+        {
+         "id": "r5",
+         "label": "« On déposera ici tout ce qu’on trouvera à vous. »",
+         "when": {
+          "kind": "flag",
+          "expr": "!pretre_du_fleuve_sourd"
+         },
+         "note": "Raté : il n’écoutera plus que si vous rendez un objet",
+         "flow": {
+          "kind": "test",
+          "test": {
+           "skill": {
+            "id": "marchandage"
+           },
+           "difficulty": "intermediaire",
+           "stake": {
+            "authored": "Il accepte et votre colonie est sauvée ; raté, il ne vous croit pas."
+           }
+          },
+          "reussite": {
+           "kind": "sequence",
+           "etapes": [
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "leverLaRuine",
+              "lieu": {
+               "id": "la-concession"
+              }
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "pretre_du_fleuve_sourd",
+              "value": false
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "clearObjective",
+              "id": "sauver-la-concession"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "startDialogue",
+              "dialogue": {
+               "id": "xoloq-accepte"
+              },
+              "speakerId": {
+               "id": "xoloq"
+              }
+             }
+            }
+           ]
+          },
+          "echec": {
+           "kind": "sequence",
+           "etapes": [
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "pretre_du_fleuve_sourd"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "startDialogue",
+              "dialogue": {
+               "id": "xoloq-refuse"
+              },
+              "speakerId": {
+               "id": "xoloq"
+              }
+             }
+            }
+           ]
+          }
+         }
+        },
+        {
+         "id": "r6",
+         "label": "« Il y a des enfants, dans ces maisons. »",
+         "when": {
+          "kind": "flag",
+          "expr": "!pretre_du_fleuve_sourd"
+         },
+         "note": "Raté : il n’écoutera plus que si vous rendez un objet",
+         "flow": {
+          "kind": "test",
+          "test": {
+           "skill": {
+            "id": "charme"
+           },
+           "difficulty": "intermediaire",
+           "stake": {
+            "authored": "Il est touché et votre colonie est sauvée ; raté, il ne comprend pas où est le problème."
+           }
+          },
+          "reussite": {
+           "kind": "sequence",
+           "etapes": [
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "leverLaRuine",
+              "lieu": {
+               "id": "la-concession"
+              }
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "pretre_du_fleuve_sourd",
+              "value": false
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "clearObjective",
+              "id": "sauver-la-concession"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "startDialogue",
+              "dialogue": {
+               "id": "xoloq-accepte"
+              },
+              "speakerId": {
+               "id": "xoloq"
+              }
+             }
+            }
+           ]
+          },
+          "echec": {
+           "kind": "sequence",
+           "etapes": [
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "pretre_du_fleuve_sourd"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "startDialogue",
+              "dialogue": {
+               "id": "xoloq-refuse"
+              },
+              "speakerId": {
+               "id": "xoloq"
+              }
+             }
+            }
+           ]
+          }
+         }
+        },
+        {
+         "id": "r7",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "rendu",
+       "desc": "*Il prend l’objet à deux mains et le tourne vers le soleil. Les gardes se couchent par terre.*\n\n« Le maître est content. Il rêvera d’une montagne. Garde tes boîtes, homme chaud. Pour cette fois. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "S’éloigner."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "xoloq-accepte",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "*Il ne dit rien pendant un long moment. En haut des marches, quelque chose de très gros se retourne dans son sommeil.*\n\n« Le maître a entendu. Il pensera à une montagne. Garde tes boîtes, homme chaud. Pour cette fois. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "S’éloigner."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "xoloq-refuse",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "*Il siffle. Les gardes relèvent leurs lances.*\n\n« Des mots. Le prisonnier en avait beaucoup aussi. Rapporte une chose à nous. Une vraie. Après, on parle. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "S’éloigner."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
+   "flags": {},
+   "entryPoints": {
+    "adverse": {
+     "x": 14,
+     "y": 4
+    }
+   },
+   "zoneJouable": {
+    "x": 3,
+    "y": 3,
+    "w": 22,
+    "h": 16
+   },
+   "lisiere": {
+    "id": "jungle-de-lustrie"
+   },
+   "desc": "Des marches de pierre sortent de la rivière et montent vers la jungle. Tout est couvert de signes gravés."
   },
   {
    "type": "scene",
@@ -124979,6 +131098,36 @@
        "relu": "« Une autre ? »",
        "choix": [
         {
+         "id": "r-releve",
+         "label": "« C’est vous qui m’avez relevé, l’autre jour ? »",
+         "when": {
+          "kind": "flag",
+          "expr": "secouru_a_swamp_town"
+         },
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "secouru_a_swamp_town",
+             "value": false
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "startDialogue",
+             "dialogue": {
+              "id": "anneliese-reveil"
+             }
+            }
+           }
+          ]
+         }
+        },
+        {
          "id": "r1",
          "label": "« Une bière, alors. »",
          "offre": {
@@ -125039,6 +131188,115 @@
         {
          "id": "r2",
          "label": "S’éloigner."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "anneliese-reveil",
+     "start": {
+      "id": "reveil"
+     },
+     "nodes": [
+      {
+       "id": "reveil",
+       "desc": "*Vous ouvrez les yeux sur un banc. Il y a une cuve de bière au-dessus de votre tête.*\n\n« Ne bougez pas trop vite. Des pêcheurs sont venus avec vous sur leur barque il y a deux jours. L’assemblée a voté pour vous garder. De justesse. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« Merci. Combien je vous dois ? »",
+         "next": {
+          "id": "compte"
+         }
+        }
+       ]
+      },
+      {
+       "id": "compte",
+       "desc": "« Dix pistoles. Les bandages, la soupe, et le banc. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "Payer.",
+         "price": {
+          "montant": {
+           "brass": 120
+          },
+          "payeur": "groupe"
+         },
+         "next": {
+          "id": "conseil"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Je n’ai pas cette somme. »",
+         "next": {
+          "id": "corvee"
+         }
+        }
+       ]
+      },
+      {
+       "id": "corvee",
+       "desc": "« Alors vous brasserez avec moi demain. Il faut remuer la cuve toute la journée. Ça réveille. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« D’accord. »",
+         "note": "Vous travaillez pour elle jusqu’au lendemain matin",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "nourrir"
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setTime",
+             "phase": "soir"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setTime",
+             "phase": "nuit"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setTime",
+             "phase": "matin"
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "conseil"
+         }
+        }
+       ]
+      },
+      {
+       "id": "conseil",
+       "desc": "« Et si vous repartez par là-bas, partez à plusieurs. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« C’est noté. »"
         }
        ]
       }
@@ -127323,6 +133581,85 @@
      "page": 52,
      "note": "Lustria 23 l.11-13 ; Lustria 86 l.61"
     }
+   },
+   {
+    "id": "la-concession",
+    "label": "La Concession",
+    "pos": {
+     "x": 88.6,
+     "y": 94.3
+    },
+    "scene": {
+     "id": "la-concession-rasee-place"
+    },
+    "scenesSelonSesHabitants": {
+     "peuple": {
+      "id": "la-concession-place"
+     },
+     "desert": {
+      "id": "la-concession-rasee-place"
+     }
+    },
+    "motif": "lieu/hameau",
+    "market": {
+     "produits": [
+      "bois-terre"
+     ],
+     "demande": [
+      "vivres"
+     ]
+    },
+    "region": {
+     "id": "cote-des-colons"
+    },
+    "croissance": {
+     "id": "colonie"
+    },
+    "taille": 1,
+    "richesse": 1,
+    "when": {
+     "kind": "flag",
+     "expr": "concession_fondee"
+    },
+    "prose": "Une baie au bout d’une piste de terre. On y a abattu les arbres jusqu’au bord de l’eau."
+   },
+   {
+    "id": "temple-du-fleuve",
+    "label": "Le temple du fleuve",
+    "pos": {
+     "x": 92.6,
+     "y": 98.2
+    },
+    "scene": {
+     "id": "temple-du-fleuve-place"
+    },
+    "motif": "lieu/ruine",
+    "tenant": {
+     "faction": {
+      "id": "reseau-skink-d-hexoatl"
+     }
+    },
+    "region": {
+     "id": "cote-des-colons"
+    },
+    "when": {
+     "kind": "flag",
+     "expr": "concession_fondee"
+    },
+    "prose": "Des marches sortent de la rivière. En haut, entre les arbres, des dizaines d’yeux vous regardent monter.",
+    "effectif": {
+     "garnison": [
+      {
+       "id": "skinks",
+       "count": 24
+      }
+     ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "skinks"
+     }
+    }
    }
   ],
   "enceinteBatie": {
@@ -128089,6 +134426,163 @@
     "ambush": {
      "scene": {
       "id": "skeggi-plateau-mer"
+     },
+     "encounter": "rencontre"
+    }
+   },
+   {
+    "id": "piste-swamp-town-concession",
+    "a": {
+     "id": "swamp-town"
+    },
+    "b": {
+     "id": "la-concession"
+    },
+    "km": 20,
+    "etapes": 1,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "Une journée de marche le long de la côte ; valeur d’adaptation MyEdO/game#7026."
+     },
+     "etapes": {
+      "maison": "Deux lieux voisins, une Étape (Lustria 83 l.11) ; valeur d’adaptation MyEdO/game#7026."
+     }
+    },
+    "region": {
+     "id": "lustrie"
+    },
+    "when": {
+     "kind": "flag",
+     "expr": "concession_fondee"
+    },
+    "refus": {
+     "texte": "Personne ne s’est encore installé par là."
+    },
+    "ambush": {
+     "scene": {
+      "id": "skeggi-plateau-jungle"
+     },
+     "encounter": "rencontre"
+    }
+   },
+   {
+    "id": "mer-swamp-town-concession",
+    "a": {
+     "id": "swamp-town"
+    },
+    "b": {
+     "id": "la-concession"
+    },
+    "km": 20,
+    "etapes": 1,
+    "modes": [
+     "mer",
+     "knarr"
+    ],
+    "voie": {
+     "id": "maritime"
+    },
+    "seaHeading": "sud",
+    "provenances": {
+     "km": {
+      "maison": "En milles, le cabotage d’une baie à l’autre ; valeur d’adaptation MyEdO/game#7026."
+     },
+     "etapes": {
+      "maison": "Deux lieux voisins, une Étape (Lustria 83 l.11) ; valeur d’adaptation MyEdO/game#7026."
+     }
+    },
+    "region": {
+     "id": "cote-des-colons"
+    },
+    "when": {
+     "kind": "flag",
+     "expr": "concession_fondee"
+    },
+    "refus": {
+     "texte": "Personne ne s’est encore installé par là."
+    },
+    "ambush": {
+     "scene": {
+      "id": "skeggi-plateau-mer"
+     },
+     "encounter": "rencontre"
+    }
+   },
+   {
+    "id": "piste-concession-temple",
+    "a": {
+     "id": "la-concession"
+    },
+    "b": {
+     "id": "temple-du-fleuve"
+    },
+    "km": 40,
+    "etapes": 2,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "Deux jours de marche en remontant la rivière ; valeur d’adaptation MyEdO/game#7026."
+     },
+     "etapes": {
+      "maison": "Deux jours de jungle, deux Étapes (Lustria 83 l.11) ; valeur d’adaptation MyEdO/game#7026."
+     }
+    },
+    "region": {
+     "id": "lustrie"
+    },
+    "when": {
+     "kind": "flag",
+     "expr": "concession_fondee"
+    },
+    "refus": {
+     "texte": "Personne ne s’est encore installé par là."
+    },
+    "ambush": {
+     "scene": {
+      "id": "skeggi-plateau-jungle"
+     },
+     "encounter": "rencontre"
+    }
+   },
+   {
+    "id": "fleuve-concession-temple",
+    "a": {
+     "id": "la-concession"
+    },
+    "b": {
+     "id": "temple-du-fleuve"
+    },
+    "km": 40,
+    "etapes": 2,
+    "modes": [
+     "barque-fluviale"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "La rivière suit la piste ; valeur d’adaptation MyEdO/game#7026."
+     },
+     "etapes": {
+      "maison": "Autant d’Étapes que la piste, le bateau dit le reste (Lustria 83 l.11, l.15-16) ; valeur d’adaptation MyEdO/game#7026."
+     }
+    },
+    "region": {
+     "id": "lustrie"
+    },
+    "when": {
+     "kind": "flag",
+     "expr": "concession_fondee"
+    },
+    "refus": {
+     "texte": "Personne ne s’est encore installé par là."
+    },
+    "ambush": {
+     "scene": {
+      "id": "skeggi-plateau-lac"
      },
      "encounter": "rencontre"
     }

@@ -38,7 +38,7 @@ import { engagementDuPersonnage } from '../../../src/noyau/creation/engagement';
 import { griefsDuMonde } from '../../../src/noyau/griefs';
 import { catalogueDeLaPartie } from '../../../src/hote/contenu';
 import { enScene } from '../../../src/hote/enScene';
-import { RATION } from '../colons';
+import { RATION } from './skeggi.testkit';
 import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';
 import { contenu, partie } from '../skeggi';
 

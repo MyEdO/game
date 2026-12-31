@@ -7,8 +7,11 @@ import {
   domainesEnVue,
   formatMoney,
   fromBrass,
+  jourImperial,
   libelleDuStatut,
+  MINUTES_PER_DAY,
   tientSonPoste,
+  toDate,
   type EmploiEnArmes,
   type IconId,
   type Jeu,
@@ -17,7 +20,11 @@ import {
 interface FaitDuDomaine { libelle: string; valeur: string }
 /** `duGroupe` : le bien d'un héros du groupe (`biensDesHeros`). */
 export interface EtablissementEnVue { id: string; nom: string; sorte: string; icone?: IconId; vacant?: boolean; entreprise: boolean; duGroupe?: true; faits: FaitDuDomaine[] }
-export interface DomaineEnVue { id: string; nom: string; colonie: boolean; ici: boolean; faits: FaitDuDomaine[]; etablissements: EtablissementEnVue[] }
+/** Ce que demande la croissance suivante d'une colonie, et où elle en est si elle se compte. */
+export interface PalierEnVue extends FaitDuDomaine { mesure: [batis: number, min: number] | null }
+/** `stocks` : son fret, par marchandise ; `paliers` : ce que demandent ses croissances à venir ; `menace` : la ruine annoncée, et ce que la campagne en dit. Lustria 86 l.40, l.64 ; Lustria 87 l.15 */
+export interface ColonieEnVue { ravitaillement: number; stocks: FaitDuDomaine[]; paliers: PalierEnVue[]; menace: string | null }
+export interface DomaineEnVue { id: string; nom: string; colonie: ColonieEnVue | null; ici: boolean; faits: FaitDuDomaine[]; etablissements: EtablissementEnVue[] }
 
 const fait = (libelle: string, valeur: string | number): FaitDuDomaine => ({ libelle, valeur: String(valeur) });
 const somme = (n: number) => formatMoney(fromBrass(n));
@@ -54,6 +61,24 @@ const garde = ({ sue, postes, travaux, jauges }: GardeEnVue): FaitDuDomaine[] =>
   ...jauges.map(({ nom, palier }) => fait(nom, palier ?? '')),
 ];
 
+type Palier = NonNullable<ReturnType<typeof domainesEnVue>[number]['colonie']>['paliers'][number];
+const demande = (d: Palier['demande']): string => {
+  switch (d.genre) {
+    case 'structures': return `${d.min} structures${d.sortes.length > 3 ? '' : ` parmi ${d.sortes.join(', ')}`} (${d.batis} ${d.batis > 1 ? 'bâties' : 'bâtie'})`;
+    case 'mecene': return 'un mécène';
+    case 'condition': return d.texte;
+    default: return d.de.map(demande).join(d.genre === 'tous' ? ' et ' : ', ou ');
+  }
+};
+/** Ce que demande la croissance `p`. */
+const palier = ({ taille, richesse, demande: d }: Palier): PalierEnVue => ({
+  ...fait(taille === undefined ? `Pour une Richesse de ${richesse}` : `Pour une Taille de ${taille}`, demande(d)), mesure: d.genre === 'structures' ? [d.batis, d.min] : null,
+});
+/** La ruine annoncée : à partir de quand elle tombe, et ce que la campagne en dit. */
+const menaceDe = ({ jour, recit }: { jour?: number; recit?: string }, cat: Catalogue): string => [
+  recit ?? 'La ruine de la colonie est annoncée.', ...(jour === undefined ? [] : [`Vous avez jusqu’au ${jourImperial(toDate((jour - 1) * MINUTES_PER_DAY, cat))}.`]),
+].join(' ');
+
 export function domainesDeLaPartie(etat: Jeu & { readonly catalogue?: Catalogue }): DomaineEnVue[] {
   const cat = catalogueDu(etat);
   return domainesEnVue(etat).map((lieu) => {
@@ -68,11 +93,14 @@ export function domainesDeLaPartie(etat: Jeu & { readonly catalogue?: Catalogue 
       if (colonie.jungle) faits.push(fait('Déforestations nécessaires', colonie.jungle));
       if (colonie.blocus) faits.push(fait('Blocus', 'En cours'));
       if (colonie.ruine) faits.push(fait('Ruine', 'Annoncée'));
+      faits.push(...colonie.paliers.map(palier));
       if (!lieu.fret.length) faits.push(fait('Fret', 'Aucun stock'));
     }
-    for (const lot of lieu.fret) faits.push(fait(lot.nom, lot.enc + ' Enc.'));
+    const stocks = lieu.fret.map((lot) => fait(lot.nom, lot.enc + ' Enc.'));
+    faits.push(...stocks);
     return {
-      id: lieu.id, nom: lieu.nom, ici: lieu.ici, colonie: !!colonie, faits,
+      id: lieu.id, nom: lieu.nom, ici: lieu.ici, faits,
+      colonie: colonie ? { ravitaillement: colonie.ravitaillement, stocks, paliers: colonie.paliers.map(palier), menace: colonie.ruine ? menaceDe(colonie.ruine, cat) : null } : null,
       etablissements: lieu.etablissements.map(({ id, nom, sorte, icone, tenue, niveau, effectif, places, marques, vacant, refus, duGroupe, desc, entreprise, offres }) => {
         const lignes = tenue ? occupation(tenue) : [];
         if (desc) lignes.push(fait('Description', desc));

@@ -5,7 +5,7 @@ import type { DomaineEnVue } from '../../src/hote/domaines';
 import { panoramaDeLaColonie } from './cote';
 
 const colonie: DomaineEnVue = {
-  id: 'comptoir', nom: 'Le comptoir', ici: true, colonie: true, faits: [],
+  id: 'comptoir', nom: 'Le comptoir', ici: true, colonie: { ravitaillement: 1, stocks: [], paliers: [], menace: null }, faits: [],
   etablissements: ['premiere', 'seconde'].map((id, i) => ({
     id, nom: 'Ferme', icone: 'marchand/grain', sorte: 'Ferme', vacant: i === 1, faits: [], entreprise: false,
   })),

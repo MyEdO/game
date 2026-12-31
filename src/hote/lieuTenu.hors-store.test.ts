@@ -40,6 +40,24 @@ describe('le lieu à tenir en scène', () => {
     });
   });
 
+  it('un lieu qui croît en colonie ouvre d’abord la colonie : son ravitaillement, ce que demande sa croissance, la ruine annoncée', () => {
+    const o = tenue(milice(80, guet(3, garnison(10))), deJours(1), 0);
+    fermer(o, () => {
+      const s = o.partie.etat();
+      const colonie: Jeu = {
+        ...s, ruinesAnnoncees: { [A]: true },
+        worldMap: { ...s.worldMap!, places: s.worldMap!.places.map((p) => (p.id === A ? { ...p, croissance: { id: 'colonie' as never } } : p)) },
+      };
+      const vue = page(o, {}, colonie);
+      expect(services(vue)[0]).toBe('La colonie');
+      expect(vue.comptes).toEqual([
+        { id: 'ravitaillement', nom: 'Ravitaillement', valeur: '0' },
+        { id: 'palier/Pour une Taille de 2', nom: 'Pour une Taille de 2', mesure: { nom: 'Structures', dit: '0 / 5', jauge: [0, 5] } },
+      ]);
+      expect(vue.feuille.blocs![0]).toMatchObject({ id: 'menace', ton: 'alerte' });
+    });
+  });
+
   it('l’équipe à composer se voit debout avant de partir ; en place, son travail se ferme', () => {
     const o = tenue(guet(1, garnison(10)));
     fermer(o, () => {

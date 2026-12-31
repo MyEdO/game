@@ -43,9 +43,6 @@ export const pageDesPlateaux = (projets: readonly ProjetDesPlateaux[], designe =
   + projets.map((p) => cadre(`${rubrique({ texte: designe ? 'Terrains' : 'Scènes', note: String(p.plateaux.length) })}<div class="plateaux-de-projet">${p.plateaux.map((s) => carte(s, p.id, designe)).join('')}</div>`,
     { ruban: esc(p.libelle), classe: 'projet-des-plateaux', attrs: `data-projet="${esc(p.id)}"` })).join('');
 
-/** Vrai si la scène n'est qu'un sol nu, une seule couche d'une seule tuile : une étape où l'on passe, pas un terrain. */
-const solNu = ({ scene: { layers } }: PlateauDuProjet): boolean => layers.length === 1 && new Set(layers[0].tiles).size === 1;
-
 /** Les images des plateaux des `projets`, à fabriquer pour le site : le nom de chacune et le dessin de son terrain
  *  (`terrainDuPlateau`), à la largeur d'une carte. */
 export const imagesDesPlateaux = (projets: readonly ProjetDesPlateaux[]): { fichier: string; svg: string }[] =>
@@ -54,11 +51,10 @@ export const imagesDesPlateaux = (projets: readonly ProjetDesPlateaux[]): { fich
     return { fichier: fichierDeLImage(p.id, s.scene.id), svg: plateauCadre(plateau, LARGEUR_DU_PLATEAU / plateau.cadrage.largeur) };
   }));
 
-/** Monte dans `racine` la page des `projets`, et sa recherche ; en mode « désigner », elle ne montre que de vrais terrains
- *  (`solNu`), et presser une carte passe son plateau à `designer`. */
+/** Monte dans `racine` la page des `projets`, et sa recherche ; en mode « désigner », presser une carte passe son
+ *  plateau à `designer`. */
 export function monterLesPlateaux(racine: HTMLElement, projets: readonly ProjetDesPlateaux[], designer?: (plateau: PlateauDuProjet) => void): void {
-  const montres = designer ? projets.map((p) => ({ ...p, plateaux: p.plateaux.filter((s) => !solNu(s)) })) : projets;
-  racine.innerHTML = pageDesPlateaux(montres, designer !== undefined);
+  racine.innerHTML = pageDesPlateaux(projets, designer !== undefined);
   const plateaux = new Map(projets.flatMap((p) => p.plateaux.map((s) => [`${p.id}/${s.scene.id}`, s] as const)));
   racine.querySelector<HTMLInputElement>('[data-recherche]')!.addEventListener('input', (ev) => {
     const mots = motsDuFiltre((ev.target as HTMLInputElement).value);

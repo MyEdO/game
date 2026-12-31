@@ -110,7 +110,8 @@ export interface SemaineEnVue {
   commencee: boolean;
 }
 
-/** Ce que rapportent les Activités que la page met en avant, en mots de joueur ; `argent` : de quoi vivre. ADE II 21 l.218 ; LDB 23 l.17-83, l.108-124, l.176-203 ; CRB 048 l.74-96, l.139-157, l.180-182, l.214-226 */
+/** Ce que rapportent les Activités que la page met en avant, en mots de joueur ; `argent` : de quoi vivre. ADE II 21 l.218 ; LDB 23 l.17-83, l.108-124, l.176-203 ; CRB 048 l.74-96, l.139-157, l.180-182, l.214-226 ;
+ *  Lustria 86 l.38 ; Lustria 88 l.11-87 */
 const EFFETS: Readonly<Partial<Record<string, { dit: MsgKey; argent?: true }>>> = {
   convalescence: { dit: 'ecran.semaine.effet.convalescence' }, 'entrainement-au-combat': { dit: 'ecran.semaine.effet.entrainementAuCombatTeste' }, 'entrainement-au-combat-5e': { dit: 'ecran.semaine.effet.entrainementAuCombat' },
   entrainement: { dit: 'ecran.semaine.effet.entrainement' }, 'entrainement-5e': { dit: 'ecran.semaine.effet.entrainement' }, learn: { dit: 'ecran.semaine.effet.apprendre' },
@@ -120,6 +121,10 @@ const EFFETS: Readonly<Partial<Record<string, { dit: MsgKey; argent?: true }>>> 
   'grand-larcin': { dit: 'ecran.semaine.effet.grandLarcin', argent: true }, leitdorf: { dit: 'ecran.semaine.effet.leitdorf' }, punchausen: { dit: 'ecran.semaine.effet.punchausen', argent: true },
   'remaniement-contremaitre': { dit: 'ecran.semaine.effet.remaniement' }, 'dernieres-nouvelles': { dit: 'ecran.semaine.effet.nouvelles' }, 'dernieres-nouvelles-5e': { dit: 'ecran.semaine.effet.nouvelles' },
   revenus: { dit: 'ecran.semaine.effet.revenus', argent: true }, 'revenus-5e': { dit: 'ecran.semaine.effet.revenus', argent: true },
+  deforestation: { dit: 'ecran.semaine.effet.deforestation' }, construction: { dit: 'ecran.semaine.effet.construction' }, 'construction-navale': { dit: 'ecran.semaine.effet.constructionNavale' },
+  'communion-avec-les-anciens': { dit: 'ecran.semaine.effet.communion' }, 'divertir-les-colons': { dit: 'ecran.semaine.effet.divertir', argent: true },
+  'financer-une-expedition': { dit: 'ecran.semaine.effet.expedition', argent: true }, 'patrouille-de-la-frontiere': { dit: 'ecran.semaine.effet.patrouille' },
+  rationnement: { dit: 'ecran.semaine.effet.rationnement' }, 'courtiser-un-mecene': { dit: 'ecran.semaine.effet.mecene' },
 };
 
 /** L’activité `activite` se pratique-t-elle pour l'argent qu'elle rapporte ? */
@@ -428,7 +433,8 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
     lancer(): void { lancee = true; },
     lancee: () => lancee,
     /** Joue la semaine sous le panneau `panneau`, chaque coup remis à `poser`, jusqu'à ce qui demande le joueur (`false`) ou jusqu'à sa fin (`true`) ; qui a joué sa
-     *  mission et garde une Activité la reçoit à nouveau de la page. LDB 23 l.5 */
+     *  mission et garde une Activité la reçoit à nouveau de la page, celui à qui un Événement l'a ôtée n'en joue aucune ; une mission
+     *  qu'un Événement a fermée se refuse, et la page la redemande. LDB 22 l.5 ; LDB 23 l.5 */
     avancer(poser: (c: CoupJoue) => void, panneau: CoupJoue['panneau']): boolean {
       if (!ouverte && sansInterlude()) return true;
       const jouer = (jeu: Jeu) => poser(jouerLeJeu(o, jeu, panneau));
@@ -455,8 +461,14 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
         if (suivant) {
           const [id, { compose, direct }] = suivant;
           ordres.delete(id);
+          if (!s.interlude.perHero[id]?.left) continue;
           partis.add(id);
-          for (const jeu of direct ? [direct.jeu] : [...compose, gesteDe({ verbe: NOM_DE_VERBE.fenetreChoisir, args: ['interlude', 'pratiquer', true, id] })]) jouer(jeu);
+          try {
+            for (const jeu of direct ? [direct.jeu] : [...compose, gesteDe({ verbe: NOM_DE_VERBE.fenetreChoisir, args: ['interlude', 'pratiquer', true, id] })]) jouer(jeu);
+          } catch (refus) {
+            lancee = false;
+            throw refus;
+          }
           continue;
         }
         if (s.interlude.phase !== 'achats' && [...partis].some((id) => (s.interlude!.perHero[id]?.left ?? 0) > 0)) {

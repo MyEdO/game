@@ -17,7 +17,7 @@ import { cargoTotalEnc, nomDeLaCargaison, removeCargo, type CargoLot } from '../
 import { catalogueDu } from '../engine/catalogueDu';
 import { entreeDeDonnee, type EntreeDuJournal, type EtatDuLieuJournalise, type RaisonDuRefus } from '../engine/journal';
 import { positionDuGroupe } from './compagnies';
-import { nomDuLieu } from './worldMap';
+import { nomDuLieu, refusDuNoeud } from './worldMap';
 
 /** Le siège ferme-t-il les routes du lieu `lieu` (`EtatDesPostes.vivres`). PUR. MyEdO/game#7708 */
 export const estEnferme = (s: Pick<Jeu, 'postesDesLieux'>, lieu: IdDeLieu): boolean => s.postesDesLieux[lieu]?.vivres?.enfermee === true;
@@ -85,14 +85,13 @@ export function prendreLeFret(get: Get, set: Set, lignes: readonly FretDuPrix[])
   return null;
 }
 
-/** Apporte `enc` points d'Encombrement de la marchandise `cargo` au fret du lieu du groupe, en un lot neuf ; refusée
- *  (`refusDeLEtatDuLieu`), ou sous 1 point, elle ne pose rien. Lustria 86 l.40 */
-export function apporterDuFret(get: Get, set: Set, cargo: string, enc: number): EntreeDuJournal[] {
-  const lieu = lieuDuFret(get());
+/** Apporte `enc` points d'Encombrement de la marchandise `cargo` au fret du lieu `lieu`, celui du groupe par défaut, en un
+ *  lot neuf ; refusée (`refusDuFretApporte`), ou sous 1 point, elle ne pose rien. Lustria 86 l.40 */
+export function apporterDuFret(get: Get, set: Set, cargo: string, enc: number, lieu = lieuDuFret(get())): EntreeDuJournal[] {
   if (lieu === undefined || enc < 1) return [];
   const lot: CargoLot = { uid: get().forgerUnId('it'), cargoId: cargo, enc, basePriceGold: 0 };
   ecrireLeFret(get, set, lieu, (lots) => [...lots, lot]);
-  return [entreeDeDonnee({ category: 'cargoes', id: cargo }, { nature: 'fretApporte', enc })];
+  return [entreeDeDonnee({ category: 'cargoes', id: cargo }, { nature: 'fretApporte', enc, lieu: nomDuLieu(get().worldMap, lieu) })];
 }
 
 /** Ajoute `n` (signé : un import, une vente) à l'échange de ravitaillement du lieu du groupe, que `ravitaillementDuLieu`
@@ -104,8 +103,11 @@ export function echangerDuRavitaillement(get: Get, set: Set, n: number): EntreeD
   return [{ sorte: 'ravitaillementEchange', lieu: nomDuLieu(get().worldMap, lieu), n }];
 }
 
-/** Le refus d'une op au lieu du groupe, qui y apporte du fret (`apporterDuFret`), y échange du ravitaillement
- *  (`echangerDuRavitaillement`) ou y pose un état (`annoncerLaRuine`, `bloquerLePort`, `renforcerLeGuet`, `jungleQuiAvance`,
+/** Le refus d'une op qui apporte du fret au lieu `lieu`, absent de la carte, ou à celui du groupe (`refusDeLEtatDuLieu`). */
+export const refusDuFretApporte = (s: EtatDuFret & Pick<Jeu, 'worldMap'>, lieu: IdDeLieu | undefined): RaisonDuRefus | null =>
+  (lieu === undefined ? refusDeLEtatDuLieu(s) : refusDuNoeud(s, { lieu }));
+
+/** Le refus d'une op au lieu du groupe, qui y échange du ravitaillement (`echangerDuRavitaillement`) ou y pose un état (`annoncerLaRuine`, `bloquerLePort`, `renforcerLeGuet`, `jungleQuiAvance`,
  *  `defricher`) : le groupe ne se tient en aucun lieu ; `null` : elle se joue. Lustria 86 l.37, l.40 ; Lustria 87 l.15, l.75, l.91 */
 export const refusDeLEtatDuLieu = (s: EtatDuFret): RaisonDuRefus | null => (lieuDuFret(s) === undefined ? { motif: 'horsDesLieux' } : null);
 

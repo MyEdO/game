@@ -204,7 +204,7 @@ export type DetailDeDonnee =
   /** Les ensevelis d'un effondrement dégagés, ou non, à `dr` sur `cible`. LSS 38 l.104 */
   | { nature: 'degagement'; dr: number; cible: number; reussi: boolean }
   | { nature: 'diviniteTiree'; devots: readonly PlayerText[] }
-  | { nature: 'fretApporte'; enc: number }
+  | { nature: 'fretApporte'; enc: number; lieu: PlayerText }
   /** L'occupant d'un objet en prend la main, au `bruit` de sa lutte. ADE II 21 l.177 */
   | { nature: 'occupantEnMain'; bruit: string }
   | { nature: 'etablissementBati'; lieu: PlayerText }

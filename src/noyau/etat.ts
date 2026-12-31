@@ -37,7 +37,7 @@ import type {
   PartDeZone,
   Teleportation,
 } from './monde/zones';
-import type { InterludeState, BankDeposit } from './interlude/etat';
+import type { InterludeState, BankDeposit, PeriodeEntreDeuxAventures } from './interlude/etat';
 import type { Favor } from '../engine/favor';
 import type { VieDeChef } from '../engine/vieDeChef';
 import type { MassBattleState } from './massBattleFlow';
@@ -1267,6 +1267,8 @@ export interface EtatDeJeu {
   }) | null;
   /** Interlude « Entre deux aventures » (LDB 22-23, Jalon 5) — état + dépôts bancaires + commandes. */
   interlude: InterludeState | null;
+  /** La période entre deux aventures en cours sous un tour de campagne (`noyau/interlude/periode.ts`). MyEdO/game#7026 */
+  entreDeuxAventures: PeriodeEntreDeuxAventures | null;
   bank: BankDeposit[];
   /** Ce qui attend un interlude à venir : l'article commandé (`articleACommander`, LDB 23 l.180 ; ADE3 69 l.13), l'expédition financée et sa mise en CO
    *  (Lustria 88 l.76-78), l'ouvrage et le jour où il est prêt : achevé en retard (ADE II 21 l.111), ou commandé, son
@@ -1314,22 +1316,22 @@ export interface EtatDeJeu {
    *  prennent (`noyau/etatsDesLieux.ts`). Lustria 86 l.40 ; MyEdO/game#5480 */
   fretDesLieux: Record<import('../lib/idDeLieu').IdDeLieu, import('../engine/cargo').CargoLot[]>;
   /** L'échange de ravitaillement des lieux de la carte, par id de lieu, signé : les imports (+) et les ventes (−) de
-   *  l'op `echangerDuRavitaillement`, que `ravitaillementDuLieu` additionne ; purgé à l'ouverture de l'interlude
-   *  suivant (`purgeAdventureEffects`). Lustria 86 l.37, l.40 ; MyEdO/game#5480 */
+   *  l'op `echangerDuRavitaillement`, que `ravitaillementDuLieu` additionne ; purgé à l'ouverture de la période
+   *  suivante (`purgeAdventureEffects`). Lustria 86 l.37, l.40 ; MyEdO/game#5480 */
   ravitaillementEchange: Record<import('../lib/idDeLieu').IdDeLieu, number>;
   /** Les mécènes des colonies, par id de lieu : la Faveur due au mécène (op `faveurAcquise` à `mecene`), effacée quand elle
    *  est rompue (`breakFavor`). Lustria 86 l.38 ; MyEdO/game#5480 */
   mecenes: Record<import('../lib/idDeLieu').IdDeLieu, import('../engine/factions').MeceneDuLieu>;
   /** Les ruines annoncées des colonies, par id de lieu : posées par l'op `annoncerLaRuine`, elles tombent à l'ouverture
-   *  du prochain interlude (`tomberLesRuines`), où qu'il se tienne, à moins qu'un Effet `leverLaRuine` ne les lève.
+   *  de la période suivante (`tomberLesRuines`), où que se tienne son interlude, à moins qu'un Effet `leverLaRuine` ne les lève.
    *  Lustria 87 l.15 ; MyEdO/game#5480 */
   ruinesAnnoncees: Record<import('../lib/idDeLieu').IdDeLieu, true>;
   /** Les blocus des ports, par id de lieu : posés par l'op `bloquerLePort`, ils refusent l'appareillage depuis ce lieu et
-   *  la Condition `blocus` ; purgés à l'ouverture de l'interlude suivant (`purgeAdventureEffects`) ou levés par l'Effet
+   *  la Condition `blocus` ; purgés à l'ouverture de la période suivante (`purgeAdventureEffects`) ou levés par l'Effet
    *  `leverLeBlocus`. Lustria 87 l.75 ; MyEdO/game#5480 */
   blocus: Record<import('../lib/idDeLieu').IdDeLieu, true>;
   /** Les lieux dont le Guet est renforcé, posés par l'op `renforcerLeGuet`, lus au tirage de sa présence dans toute la ville
-   *  (`auTraitDuLieu`) ; purgés à l'ouverture de l'interlude suivant (`purgeAdventureEffects`). DSLF 084 l.18 */
+   *  (`auTraitDuLieu`) ; purgés à l'ouverture de la période suivante (`purgeAdventureEffects`). DSLF 084 l.18 */
   guetRenforce: Record<import('../lib/idDeLieu').IdDeLieu, true>;
   /** Les chefs que la partie a perdus ou remplacés et les morts à remplacer des lieux de la carte, par id de lieu
    *  (`noyau/garde.ts`, `noyau/chefsDePoste.ts`). MyEdO/game#7672 */
@@ -1550,6 +1552,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     critiquesSuspendus: [],
     campaignSceneId: null,
     interlude: null,
+    entreDeuxAventures: null,
     bank: [],
     favors: [],
     massBattle: null,
