@@ -8,7 +8,7 @@
  * HAUT si elle est horizontale, vers l'EXTÉRIEUR de la carte si elle est verticale (`orienterPoly`,
  * `./worldTris.ts`).
  */
-import type { CellSide, FacadeFeature } from '../scene';
+import type { CellSide } from '../scene';
 import type { MaterialRef } from '../../../data/schemas/materials.types';
 
 /** Point MONDE : (x,y) en unités de GRILLE continues (coins de case à ±0.5), `h` en MÈTRES.
@@ -23,8 +23,6 @@ export interface GP {
 export interface Face {
   poly: GP[];
   material: MaterialRef;
-  architectureFeatureId?: string;
-  architectureFeatureKind?: FacadeFeature['kind'];
   /** Arête de la case qui porte la face (relief/wedge/mur) — la cuisson en dérive la normale sans
    *  re-scanner la scène. */
   side?: CellSide;

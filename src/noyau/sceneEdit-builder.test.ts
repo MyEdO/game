@@ -21,7 +21,7 @@ import {
   addFacadeFeature,
   patchFacadeFeature,
   removeFacadeFeature,
-  BORNES_D_OUVERTURE,
+  POSITION_D_ORNEMENT,
   addBuildingMass,
 } from './sceneEdit/architecture';
 import { rederiveRoofMasses } from './sceneEdit/toitures';
@@ -293,21 +293,21 @@ describe('édition de scène — corps d’architecture : écrivains bornés du 
     expect(body(out, id).masses.find((m) => m.id === massId)).toMatchObject({ niveaux: 1, pitchDeg: PENTE_TOIT_DEG.max, footprint: [{ x: 2, y: 5, w: 4, h: 1 }] });
   });
 
-  it('une ouverture de façade se pose, se borne dans `BORNES_D_OUVERTURE` et se retire au noyau', () => {
+  it('un ornement de façade se pose, se borne dans `POSITION_D_ORNEMENT` et se retire au noyau', () => {
     const { scene, id } = corps();
     const pan = addFacadeSection(scene, id, { x: 1, y: 1, side: 'N' }, undefined, CAT)!;
     const pose = addFacadeFeature(pan.scene, id, pan.id)!;
-    const ouverture = (s: Scene) => body(s, id).facades.find((f) => f.id === pan.id)!.features?.find((f) => f.id === pose.id);
-    expect(ouverture(pose.scene)).toMatchObject({ kind: 'gable', edge: { x: 1, y: 1, side: 'N' } });
-    const hors = patchFacadeFeature(pose.scene, id, pan.id, pose.id, { offset: 3, width: 0 });
-    expect(ouverture(hors)).toMatchObject({ offset: BORNES_D_OUVERTURE.offset.max, width: BORNES_D_OUVERTURE.width.min });
+    const ornement = (s: Scene) => body(s, id).facades.find((f) => f.id === pan.id)!.features?.find((f) => f.id === pose.id);
+    expect(ornement(pose.scene)).toMatchObject({ kind: 'sign', edge: { x: 1, y: 1, side: 'N' } });
+    const hors = patchFacadeFeature(pose.scene, id, pan.id, pose.id, { offset: 3 });
+    expect(ornement(hors)).toMatchObject({ offset: POSITION_D_ORNEMENT.max });
     const vide = patchFacadeFeature(hors, id, pan.id, pose.id, { offset: undefined, appearance: undefined });
-    expect('offset' in ouverture(vide)!, 'vide = défaut de rendu : le champ quitte l’ouverture').toBe(false);
+    expect('offset' in ornement(vide)!, 'vide = défaut de rendu : le champ quitte l’ornement').toBe(false);
     const retire = removeFacadeFeature(vide, id, pan.id, pose.id);
     expect('features' in body(retire, id).facades.find((f) => f.id === pan.id)!).toBe(false);
   });
 
-  it('porter une façade à un étage y porte ses arêtes et celles de ses ouvertures', () => {
+  it('porter une façade à un étage y porte ses arêtes et celles de ses ornements', () => {
     const { scene, id } = corps();
     const pose = addFacadeSection(scene, id, { x: 1, y: 1, side: 'N' }, undefined, CAT)!;
     const out = setFacadeSectionZ(pose.scene, id, pose.id, 1);

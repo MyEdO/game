@@ -7,7 +7,7 @@
  * sélection ; les entités se posent, se nomment, s'orientent parmi les caps de leur type, changent de type ou de
  * couche, se copient, se collent sur la case pointée de la couche éditée et se dupliquent sur leur couche ; une entrée
  * se renomme d'un nom libre et change de couche. La scène écrit par ses écrivains dédiés (#3606) sa musique, son
- * message d'introduction et ses groupes ; une ouverture de façade, son apparence ; un personnage, son inventaire d'auteur,
+ * message d'introduction et ses groupes ; un ornement de façade, son décor ; un personnage, son inventaire d'auteur,
  * et sa troupe de copies posées en un cran. Une entité écrit au formulaire tiré du schéma de son type (geste `valeur`,
  * porteur `entite`, #3606 M1a) ce qu'il offre, ses options au contexte de sa fiche, et ses fautes croisées sont celles
  * de `refusDeLEntite`.
@@ -57,7 +57,6 @@ import { addArchitectureBody, addFacadeFeature, addFacadeSection } from '../scen
 import { avecLaValeurDuPorteur } from '../sceneEdit/porteurs';
 import { ECRITURES_DES_PORTEURS } from '../sceneEdit/registres';
 import { peripetieNeuve, portNeuf } from '../worldMapEdit';
-import { apparencesDeLOuverture } from '../monde/facades';
 import { allMusicDefs } from '../../data/schemas/sons/musique';
 import {
   capsOfferts,
@@ -113,6 +112,7 @@ import { ficheDEntite } from '../monde/sceneNpc';
 import { presetDuNarratif } from '../monde/resolveursDuNarratif';
 import { boutonDeLEdition, gesteDuFormulaire } from '../../hote/editeur/gestes';
 import { inspecteurDeLaSession } from '../../hote/editeur/scene';
+import { collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { catalogueDuBanc } from '../banc.testkit';
 import { FICHE_DE_HEROS_DE_TEST } from '../../data/schemas/grammaire/ficheDeHeros.testkit';
@@ -629,19 +629,18 @@ describe('session d’édition, les écrivains dédiés de la scène (#3606)', (
     expect('groupes' in sceneEditee(jouer(declares, sur({ scalaires: { groupes: null } })))).toBe(false);
   });
 
-  it('une ouverture de façade : son apparence parmi celles de sa sorte, puis le défaut du rendu ; une ouverture absente laisse la session', () => {
+  it('un ornement de façade : son décor, que sa sorte ne change pas, puis le défaut du rendu ; un ornement absent laisse la session', () => {
     const corps = addArchitectureBody(emptyScene('session', 6, 6), { id: 'maison' }, { x: 1, y: 1, w: 2, h: 2 });
     const pan = addFacadeSection(corps.scene, corps.id, { x: 1, y: 1, side: 'N' })!;
     const pose = addFacadeFeature(pan.scene, corps.id, pan.id)!;
     const s = { ...ouverteSur(pose.scene), sel: { type: 'facadeSection' as const, bodyId: corps.id, id: pan.id } };
-    const ouverture = (x: SessionDEdition) => sceneEditee(x).architecture![0].facades[0].features![0];
-    const [apparence] = apparencesDeLOuverture(ouverture(s).kind);
-    const habillee = jouer(s, { geste: 'baie', id: pose.id, patch: { apparence: apparence.id } });
-    expect(ouverture(habillee).appearance).toBe(apparence.id);
-    expect('appearance' in ouverture(jouer(habillee, { geste: 'baie', id: pose.id, patch: { apparence: null } }))).toBe(false);
-    expect(jouer(habillee, { geste: 'baie', id: 'absente', patch: { apparence: apparence.id } })).toBe(habillee);
-    const decor = (['sign', 'belfry', 'faitage'] as const).find((k) => !apparencesDeLOuverture(k).some((a) => a.id === apparence.id))!;
-    expect('appearance' in ouverture(jouer(habillee, { geste: 'baie', id: pose.id, patch: { sorte: decor } })), 'une sorte d’un autre catalogue retire l’apparence').toBe(false);
+    const ornement = (x: SessionDEdition) => sceneEditee(x).architecture![0].facades[0].features![0];
+    const [decor] = collectionDuCatalogue('props', s.catalogue);
+    const habille = jouer(s, { geste: 'ornement', id: pose.id, patch: { apparence: decor.id } });
+    expect(ornement(habille).appearance).toBe(decor.id);
+    expect('appearance' in ornement(jouer(habille, { geste: 'ornement', id: pose.id, patch: { apparence: null } }))).toBe(false);
+    expect(jouer(habille, { geste: 'ornement', id: 'absent', patch: { apparence: decor.id } })).toBe(habille);
+    expect(ornement(jouer(habille, { geste: 'ornement', id: pose.id, patch: { sorte: 'belfry' } }))).toMatchObject({ kind: 'belfry', appearance: decor.id });
   });
 });
 
