@@ -104,7 +104,7 @@ export function garnirLesPlaces(emprises: readonly Emprise[], ville: SolDeVille,
   const rives = (ville.fleuve ?? []).slice(1).map((est, i) => { const o = ville.fleuve![i]; return [{ x: o.x, y: o.nord }, { x: est.x, y: est.nord }, { x: est.x, y: est.sud }, { x: o.x, y: o.sud }]; });
   const bords = (ville.terrasses ?? []).flatMap((t) => cotesDe(t.contour.map(enReleve))).map(({ a, b }) => [a, b]);
   const interdits = [...montees, ...bords.filter(touche), ...rives.filter(touche)], sols = [...(ville.sols ?? [])].reverse();
-  const terrainSous = (p: Point) => { const q = enScene(p); return sols.find((s) => dansLeContour(q, s.contour))?.terrain.id; };
+  const terrainSous = (p: Point) => { const q = enScene(p); return entreeDe('terrains', sols.find((s) => dansLeContour(q, s.contour))?.terrain.id, cat); }, solNaturel = cat['semences-de-scene.json']?.terrain.id;
 
   const milieux: { p: Point; vide: number; maison: Emprise; face: number }[] = [];
   for (let y = zone.y0; y <= zone.y1; y += PAS_M) for (let x = zone.x0; x <= zone.x1; x += PAS_M) {
@@ -127,7 +127,7 @@ export function garnirLesPlaces(emprises: readonly Emprise[], ville: SolDeVille,
   for (const { p, maison, face } of milieux) {
     if (pris.some((c) => ecartAu(p, c) < PLACE.decor)) continue;
     const terrain = terrainSous(p), genre = maison.batisseur && 'genre' in maison.batisseur ? maison.batisseur.genre : undefined;
-    const choix = terrain === 'eau' ? [] : terrain === 'herbe' && genre !== 'villas' ? AU_PRE : genre ? GROUPES[genre] : [];
+    const choix = terrain?.eau ? [] : terrain && terrain.id === solNaturel && genre !== 'villas' ? AU_PRE : genre ? GROUPES[genre] : [];
     const dAlentour = poses.filter((d) => Math.hypot(d.p.x - p.x, d.p.y - p.y) < PLACE.quartier);
     const rangs = new Map(choix.map((g, i) => [g, dAlentour.filter((d) => d.prop === g[0][0]).length + hash32('place', maison.id, i) / 2 ** 33]));
     for (const groupe of [...choix].sort((a, b) => rangs.get(a)! - rangs.get(b)!)) {

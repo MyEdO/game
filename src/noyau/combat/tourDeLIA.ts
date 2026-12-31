@@ -51,6 +51,7 @@ import { tenirLaReserve } from '../endTurnGuard';
 import { mountableNear, refusDuMouvement } from '../mount';
 import { buildAiInput, ciblesDeStructureIA, prendreUnePlaceUtile } from './vueIA';
 import { acheteUneAction, effortDeLIA, prendSonActionDePlus } from '../depensesDeLIA';
+import { armeDuCoupDeGrace } from './resolution';
 import { gesteVoulu } from '../gestesDeLIA';
 import { decisionNotee } from '../monde/ai';
 import { etapeDIncantationCourante, reglerLIncantation } from '../etapeDIncantation';
@@ -375,14 +376,14 @@ function armerLaFrappeOuPoursuivre(get: Get, set: SetFn, enemy: Combatant, mv: E
 }
 
 /** Applique le Round de Focalisation jeté `step` : son DR (`drDuJetDeFocalisation`), cumulé à la réserve du lanceur
- *  (`progresDeFocalisation`), la malepierre et le composant consumés, celui-ci porté par la réserve,
+ *  (`progresDeFocalisation`), la malepierre et le composant consumés, celui-ci porté par la réserve (ceux d'un Rituel, payés à son début),
  *  ce que coûte le dé (`suitesDuTest`), et l'Action du lanceur (`payerLesActions`). Le Round d'une Activité
  *  cumule au Rituel du lanceur (`Combatant.ritual`), sans composant lié (#879). LDB 46 l.92, l.110-116, l.131-143, l.176 ; LDB 49 l.5 ; LDB 12 l.174 ;
  *  CRB 076 l.113 ; VDM 10 l.139, l.145-149, l.157-165, VDM 13 l.13 ; MDG 11 l.15 ; LDB 17 l.68 */
 export function appliquerLaFocalisation(get: Get, set: SetFn, step: CascadeStep & { result: CascadeRoll }): Applique {
   const cat = get().catalogue;
   const caster = garanti(actorIn(get(), step.actorId ?? ''), step.id, 'lanceur de la Focalisation');
-  const spell = auDomaineDuLancement(caster, sortDeLaFocalisation(step, cat), cat);
+  const spell = auDomaineDuLancement(caster, sortDeLaFocalisation(step, caster, cat), cat);
   const ni = garanti(step.extendedDrTarget, step.id, 'NI du Sort focalisé');
   const atSea = seaMagicContext(get()).atSea;
   const { roll, success, sl } = step.result;
@@ -395,7 +396,8 @@ export function appliquerLaFocalisation(get: Get, set: SetFn, step: CascadeStep 
   const testee = focalisationTestee(caster, spell, cat)?.spec;
   const canal = canauxOuverts(caster, spell).find((v) => v === testee);
   const lignes: EntreeDuJournal[] = [entreeDeFocalisation(caster, spell, res, cat)];
-  const composant = (avant?.spell === spell.id && !!avant.composant) || useSpellComponent(caster, spell.id, lignes, cat, get()); // LDB 46 l.112-116
+  const composant = step.meta?.rituel ? !!spell.ritual?.composants?.length // VDM 12 l.27
+    : (avant?.spell === spell.id && !!avant.composant) || useSpellComponent(caster, spell.id, lignes, cat, get()); // LDB 46 l.112-116
   const reserve = isCritical ? focusCriticalDR(caster, total, ni, cat) : total;
   // LDB 46 l.133, l.139
   caster.focus = echoue ? undefined : { spell: spell.id, ...domaineDe(spell), ...(canal === undefined ? {} : { canal }), dr: reserve, ...(composant ? { composant } : {}), ...(reserve >= ni ? { roundsLeft: roundsDeReserveAboutie(cat) } : {}), ...(!get().battle && roundsDeReserveAboutie(cat) === undefined ? { tenue: true } : {}) };
@@ -417,7 +419,7 @@ export function appliquerLaFocalisation(get: Get, set: SetFn, step: CascadeStep 
   const suites = suitesDuTest(get, caster, contrecoups, { propre, roll, reussi: success, composant: composant || !!perte });
   jouerLesOpsDuDe(get, set, caster, suites.ops);
   const regime = { ...regimeDuSort(caster, contrecoups, spell, composant, cat), dr };
-  for (const { severite, zone, sansRemede } of suites.tirages) lignes.push(...applyMiscast(get, set, caster, severite, { ...regime, ...sujetsDuTirage(get, caster, zone), sansRemede }));
+  for (const { severite, zone, sansRemede } of suites.tirages) lignes.push(...applyMiscast(get, set, caster, severite, { ...regime, ...sujetsDuTirage(get, set, caster, zone), sansRemede }));
   if (!success) lignes.push(...subirLEnergieEtrangere(get, set, caster, [spell.domain?.id, ...energiesManiees(caster, cat)], suites.tirages.length ? spell.domain?.id : undefined));
   const enCombat = get().battle;
   if (enCombat) set({ battle: tenirLaReserve(enCombat, 'focalisation') }); // VDM 10 l.139 ; CRB 070 l.59
@@ -493,7 +495,7 @@ export function runEnemyAI(get: Get, set: SetFn, enemyId: string) {
   const heroes = battle.combatants.filter((c) => seCombattent(campOf(enemy), campOf(c)) && !isOutOfAction(c, get().catalogue));
   if (heroes.length === 0) {
     if (checkBattleOver(get, set)) return;
-    if (!ciblesDeStructureIA(get().battle!, enemy, get().catalogue).length) return advanceTurn(get, set);
+    if (!ciblesDeStructureIA(get().battle!, enemy, get().catalogue).length && !battle.combatants.some((c) => armeDuCoupDeGrace(get, enemy, c))) return advanceTurn(get, set); // LDB 18 l.36
   }
   // Son véhicule brûle ou coule : il le secourt, par le geste du joueur. MDG 68 l.24, MDG 70 l.21-25
   const secours = secoursVoulu(get, enemy);

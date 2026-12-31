@@ -2,19 +2,20 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { initialNet } from './etat';
-import { choiceStep, displayStep } from './rollSeam';
-import { pushStep, runCascadeImmediate, startCascade } from './cascade';
+import { choiceStep, coutureStep, displayStep } from './rollSeam';
+import { franchirLesEtapesSansSiege, pushStep, runCascadeImmediate, startCascade } from './cascade';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { fixtureText } from '../i18n/fixtureText';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import * as travelFlow from './travelFlow';
-import * as journee from './voyageEnMer/journee';
+import { confierLaSuite } from './effets/suites';
 import * as passageDuTour from './combat/passageDuTour';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
 import type { PendingCascade } from './pendings/cascade';
+import type { Cloture } from './pendings/cloture';
 import type { GenreDeCascade } from './tablesPosees';
 import type { BuiltCascadeStep } from './stepBrand';
 
@@ -37,6 +38,8 @@ const KIND_POUSSE_PUIS_PILOTE = cleDeFixture('sonde-6173-pousse-puis-pilote');
 
 /** Ce que la fixture `KIND_TRACE` a vu à son application : le document encore ouvert, ou non. */
 let traces: { id: string; documentOuvert: boolean }[] = [];
+/** Les accostages finis, et ce qu'ils ont vu de même. */
+let accostages: { fin: Cloture; documentOuvert: boolean }[] = [];
 
 /** Une étape d'affichage portée par le dernier héros du groupe. */
 const etape = (id: string, kind: GenreDeCascade): BuiltCascadeStep =>
@@ -44,8 +47,12 @@ const etape = (id: string, kind: GenreDeCascade): BuiltCascadeStep =>
 
 beforeEach(() => {
   traces = [];
+  accostages = [];
   banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) });
-  avecLesTables({ appliers: {
+  avecLesTables({ clotures: {
+    ...tablesDuJeu().clotures,
+    finirLAccostage: (g, _s, fin) => { accostages.push({ fin, documentOuvert: !!g().document }); },
+  }, appliers: {
     ...tablesDuJeu().appliers,
     [KIND_INERTE]: () => ({}),
     [KIND_DOCUMENT]: (g) => { g().remettreLeDocument({ genre: 'auteur', title: fixtureText('Lettre'), text: fixtureText('…') }); return {}; },
@@ -67,19 +74,27 @@ beforeEach(() => {
 const valider = (n: number): void => { for (let i = 0; i < n; i++) get().jetValider('cascade'); };
 
 describe('#5640 — le dénouement d’une séquence dont la dernière étape ouvre un document suit la fermeture du document', () => {
-  it('accostage (`portArrival`) : joué une fois, après la fermeture du document', () => {
-    const accostage = vi.spyOn(journee, 'finalizePortArrival').mockImplementation(() => {
-      expect(get().document, 'l’accostage se joue document fermé').toBeNull();
-    });
+  it('accostage (`finirLAccostage`) : joué une fois, après la fermeture du document', () => {
     startCascade(get, set, { title: fixtureText('Escale'), purpose: 'test', steps: [etape('a', KIND_INERTE), etape('b', KIND_DOCUMENT)] });
-    const portArrival = { toPlaceId: lieuDeTest('port'), allow: true };
-    set({ pendingCascade: { ...get().pendingCascade!, portArrival } });
+    const fin: Extract<Cloture, { verbe: 'finirLAccostage' }> = { verbe: 'finirLAccostage', toPlaceId: lieuDeTest('port'), allow: true };
+    confierLaSuite(set, [fin]);
     valider(2);
     expect(get().pendingCascade, 'prémisse : la séquence est allée au bout').toBeNull();
     expect(get().document, 'prémisse : la dernière étape a ouvert le document').toBeTruthy();
-    expect(accostage, 'rien ne se dénoue sous le document').not.toHaveBeenCalled();
+    expect(accostages, 'rien ne se dénoue sous le document').toEqual([]);
     get().fenetreFermer('document');
-    expect(accostage.mock.calls.map(([, , p]) => p)).toEqual([portArrival]);
+    expect(accostages).toEqual([{ fin, documentOuvert: false }]);
+  });
+
+  it('couture : franchie après la fermeture du document que l’étape d’avant a ouvert (#4987)', () => {
+    const couture = coutureStep({ id: 'c', kind: KIND_TRACE, label: fixtureText('Couture'), icon: 'voyage/ancre' });
+    startCascade(get, set, { title: fixtureText('Suite'), purpose: 'test', steps: [etape('a', KIND_DOCUMENT), couture] });
+    valider(1);
+    franchirLesEtapesSansSiege(get, set);
+    expect([!!get().document, traces]).toEqual([true, []]);
+    get().fenetreFermer('document');
+    franchirLesEtapesSansSiege(get, set);
+    expect([get().pendingCascade, traces]).toEqual([null, [{ id: 'c', documentOuvert: false }]]);
   });
 
   it('halte de voyage (`travelHalt`) : la route reprend une fois, après la fermeture du document', () => {

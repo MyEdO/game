@@ -3173,6 +3173,117 @@
     "persistsAfterCombat": true
   },
   {
+    "id": "coque-percee",
+    "type": "etats",
+    "label": "Coque percée",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 30,
+      "note": "MSRC 29 l.57-61"
+    },
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "29",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "y-a-un-trou",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "e2fe88aad826f60d"
+        }
+      ]
+    },
+    "effects": [
+      {
+        "trigger": "onRoundEnd",
+        "on": "soi",
+        "flow": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "coque-percee"
+                    },
+                    "value": 1
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "etat": "coque-percee"
+                    },
+                    "op": ">=",
+                    "value": {
+                      "who": "target",
+                      "characteristic": "endurance",
+                      "facteur": 10
+                    }
+                  },
+                  {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "etat": "naufrage"
+                    },
+                    "op": "==",
+                    "value": 0
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "naufrage"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "marqueCouleur": "#4a8ad0",
+    "perStack": true,
+    "persistsAfterCombat": true,
+    "passive": [
+      {
+        "op": "moveScale",
+        "num": 99,
+        "den": 100
+      },
+      {
+        "op": "testMod",
+        "amount": -10
+      }
+    ],
+    "maison": "MSRC 29 l.59 compte en minutes, l.61 en Tours : le Round dure 6 secondes, soit dix par minute (#1882). Chaque pion vaut un Round passé sous l’eau, celui de la brèche compris, et chaque brèche de plus en vaut un. #2134"
+  },
+  {
     "id": "derive",
     "type": "etats",
     "label": "Dérive",

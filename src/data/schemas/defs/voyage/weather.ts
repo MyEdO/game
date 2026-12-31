@@ -98,6 +98,8 @@ const doc = document(
       visibiliteM: z.number().positive().optional(),
       /** Une tempête, que le Sort qui les révèle nomme. HEPG 46 l.111 */
       tempete: z.literal(true).optional(),
+      /** Brume ou vapeurs, que lit la Condition `dansLaBrume`. Lustria 83 l.48 */
+      brume: z.literal(true).optional(),
       /** Armes à distance INUTILES (blizzard). */
       rangedUseless: z.boolean().optional(),
       /** Poudre à canon exposée inutilisable (pluie diluvienne). */
@@ -150,6 +152,7 @@ const doc = document(
       movementWalkOnly: { label: 'Marche uniquement' },
       lightningNervous: { label: 'Nervosité face à la foudre' },
       tempete: META_DE_LA_TEMPETE,
+      brume: { label: 'Brume ou vapeurs', hint: 'Ce que voilent les airs de ce temps' },
       temperature: { label: 'Température' },
       attaque: { label: 'Règle d’attaque' },
       creneau: { label: 'Créneau des pénalités', hint: 'Les heures où ce temps pénalise les Tests et les attaques, hors d’une Étape ; absent, tout le jour' },

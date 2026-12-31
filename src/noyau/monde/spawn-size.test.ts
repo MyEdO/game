@@ -75,6 +75,12 @@ describe('creatureToCombatant — le B imprimé est celui du profil sans faculta
   it('Coriace facultatif : E 60 et FM 20, (5 + 12 + 2) × 2 = 38 (LDB 85 l.79)', () => {
     expect(destrier([{ id: 'coriace' }]).wounds).toEqual({ current: 38, max: 38, ecart: 0 });
   });
+  it('une Taille facultative remplace la Taille imprimée, sur un profil du livre comme sur un statbloc d’éditeur (LDB 85 l.340)', () => {
+    const tailles = (c: ReturnType<typeof destrier>) => [c.size, c.traits!.filter((t) => t.id === 'taille').map((t) => t.arg)];
+    const edite = (optionals: object[]) => statblockToCombatant({ type: 'statblock', label: 'X', char: {}, traits: [{ id: 'taille', arg: 'Grande' }] }, 'x', sourceDeLaGraine, { x: 0, y: 0 }, undefined, { optionals } as never, cat);
+    const enorme = [{ id: 'taille', arg: 'Énorme' }];
+    expect([destrier(), destrier(enorme), edite([]), edite(enorme)].map(tailles)).toEqual([['grande', ['grande']], ['enorme', ['Énorme']], ['grande', ['Grande']], ['enorme', ['Énorme']]]);
+  });
 });
 
 describe('Nuée au spawn : cinq fois les Blessures d’une créature type, écart du livre compris (LDB 85 l.253)', () => {

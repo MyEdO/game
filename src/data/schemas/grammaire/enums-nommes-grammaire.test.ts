@@ -12,6 +12,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
+import { readCorpus } from '../../../../scripts/guards/lib/sourceCorpus.mjs';
 import { valeursDe, libelleDeValeur, optionsDuNoeud } from './meta';
 import { armeAdverseSchema } from './valeurs/armure';
 import { specsSourceSchema, specsSourceDObjetSchema } from './valeurs/sources';
@@ -41,12 +42,12 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
   ['Condition.who (acteur désigné)', actorRefSchema, { target: 'la cible', caster: 'le lanceur', victime: 'la victime' }],
   ['Condition compare.subject.field', actorFieldSchema, {
     woundsCurrent: 'PB courants', woundsMax: 'PB max', altitude: 'Hauteur au-dessus du sol (m)', size: 'Taille', cranDeTaille: 'Cran de Taille', advantage: 'Avantage', blessuresRecues: 'Blessures reçues de la touche',
-    armureDuCorps: 'Armure portée au corps', armureDeMetal: 'Armure de métal portée', enCourse: 'En train de courir', meilleureArme: 'Dégâts de la meilleure arme', armesAPoudre: 'Armes à poudre portées', piecesEnEtat: 'Pièces en état', allonge: 'Allonge de l’arme de mêlée : 0 Personnelle, 3 Moyenne, 4 Longue, 6 Considérable', joursSansManger: 'Jours sans manger', initiativeDeCombat: 'Initiative de combat', age: 'Âge', blessuresCritiques: 'Blessures critiques portées', destin: 'Points de Destin', mouvement: 'Mouvement', altitudeEnPieds: 'Altitude en pieds, négative sous la surface', mats: 'Mâts du navire', excesDeProfondeur: 'Pieds sous la profondeur sûre', chance: 'Points de Chance', focalisation: 'DR de Focalisation en cours', minutesDepuisCorruption: 'Minutes depuis son dernier gain de Corruption',
+    armureDuCorps: 'Armure portée au corps', armureDeLaTete: 'Armure portée à la tête', armureTouchee: 'Armure portée à la Localisation touchée', armureDeLObjet: 'Armure de l’objet d’où vient l’effet, à la Localisation touchée', armureDeMetal: 'Armure de métal portée', enCourse: 'En train de courir', meilleureArme: 'Dégâts de la meilleure arme', armesAPoudre: 'Armes à poudre portées', piecesEnEtat: 'Pièces en état', allonge: 'Allonge de l’arme de mêlée : 0 Personnelle, 3 Moyenne, 4 Longue, 6 Considérable', joursSansManger: 'Jours sans manger', initiativeDeCombat: 'Initiative de combat', age: 'Âge', blessuresCritiques: 'Blessures critiques portées', destin: 'Points de Destin', mouvement: 'Mouvement', altitudeEnPieds: 'Altitude en pieds, négative sous la surface', mats: 'Mâts du navire', excesDeProfondeur: 'Pieds sous la profondeur sûre', chance: 'Points de Chance', focalisation: 'DR de Focalisation en cours', minutesDepuisCorruption: 'Minutes depuis son dernier gain de Corruption',
     heuresDepuisLaMort: 'Heures depuis sa mort', corruption: 'Points de Corruption', peche: 'Points de Péché', echelonDeStatut: 'Échelon de Statut : 0 Bronze, 1 Argent, 2 Or',
   }],
   ['Condition has.what', hasWhatSchema, {
     group: 'le Groupe', talent: 'le Talent', trait: 'le Trait', psych: 'l’état psy', immunity: 'l’Immunité', skill: 'la Compétence', possession: 'l’objet possédé', arme: 'l’arme tenue', objet: 'l’effet de l’objet',
-    effet: 'l’effet durable', sequelle: 'la séquelle', sort: 'le Sort connu',
+    effet: 'l’effet durable', sequelle: 'la séquelle', maladie: 'la maladie', sort: 'le Sort connu',
   }],
   ['Condition partyDead|skill|career|species|status.who', partyWhoSchema, {
     any: 'un héros au moins', majorite: 'plus de la moitié du groupe', all: 'tout le groupe',
@@ -66,7 +67,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
   }],
   ['TriggeredEffect.trigger', effectTriggerSchema, {
     onHit: 'À la touche', onCrit: 'Sur un Critique', onCritSubi: 'En subissant un Critique', onWoundLoss: 'En perdant des PB',
-    onSlain: 'À sa mise hors de combat', onDeath: 'À sa mort', onZeroWounds: 'À 0 Blessure', onBlessuresRegagnees: 'En regagnant des Blessures', onMutation: 'En gagnant une Mutation de Corruption', onMortDuMaitre: 'À la mort de son propriétaire', onRoundStart: 'Au début du Round',
+    onSlain: 'À sa mise hors de combat', onDeath: 'À sa mort', onMortDUnAffecte: 'À la mort d’un être que son Sort affecte', onZeroWounds: 'À 0 Blessure', onBlessuresRegagnees: 'En regagnant des Blessures', onMutation: 'En gagnant une Mutation de Corruption', onMortDuMaitre: 'À la mort de son propriétaire', onRoundStart: 'Au début du Round',
     onStartled: 'Surpris (magie / bruit)', onKill: 'En tuant un adversaire',
     onCorpseFound: 'En tombant sur un cadavre récent', onCharged: 'Quand Chargé', onHitTaken: 'Quand touché', onAttacked: 'Quand attaqué',
     onGainCondition: 'En gagnant un État', onEtatPsychologique: 'En entrant dans un état psychologique', onCombatStart: 'Au début du combat', onDegaine: 'En dégainant',
@@ -74,11 +75,11 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
     onTurnEnd: 'À la fin de son tour', onEntreeDansLAura: 'En entrant dans l’aura', onBruit: 'En faisant un bruit fort', onHorloge: 'À intervalle régulier', onDeplacement: 'En se déplaçant', onWake: 'Au réveil', onReveilDuDormeur: 'Réveillé de force',
     onTestDArmeGagne: 'En gagnant avec l’arme un Test opposé de Corps à corps',
     onAttackResolved: 'Après une attaque résolue', onAttaquePerdue: 'En perdant le Test opposé de son attaque', onCastResolved: 'Après une incantation résolue',
-    onMiscast: 'Sur une Imparfaite', onSonSortDissipe: 'Quand son Sort est dissipé', onRituelRompu: 'Quand son Rituel est rompu', onSortDissipe: 'En dissipant un Sort par sa Résistance à la Magie', onDistraction: 'En distrayant un adversaire', onAsperge: 'Arrosé d’eau',
+    onInvocation: 'À l’arrivée d’une créature qu’il a invoquée', onMiscast: 'Sur une Imparfaite', onSonSortDissipe: 'Quand son Sort est dissipé', onRituelRompu: 'Quand son Rituel est rompu', onSortDissipe: 'En dissipant un Sort par sa Résistance à la Magie', onSortAdverse: 'Quand un adversaire réussit un Sort', onDistraction: 'En distrayant un adversaire', onAsperge: 'Arrosé d’eau',
     onRencontre: 'À une rencontre du voyage', onFinDuVoyage: 'À la fin du voyage', onProieTrouvee: 'En trouvant sa proie',
     onBattement: 'En battant la lame d’un adversaire', onProtectionPretee: 'En prêtant la protection de son bouclier',
     onHorsSurete: 'Sa réserve hors de sa plage sûre', onVehiculeBrise: 'Son véhicule brisé en marche', onAllureForcee: 'Lancé plus vite que le pas',
-    onDesarmement: 'En désarmant un adversaire', onDepouille: 'Dépouillé, mort', onSaisieEnLAir: 'En saisissant au vol l’arme d’un adversaire désarmé',
+    onDesarmement: 'En désarmant un adversaire', onDesarme: 'En étant désarmé de cette arme', onDepouille: 'Dépouillé, mort', onSaisieEnLAir: 'En saisissant au vol l’arme d’un adversaire désarmé',
     onToucheMalgreLaDefense: 'Touché malgré sa défense réussie', onSauvegarde: 'En ignorant un coup par une sauvegarde', onOwnTestFailed: 'En échouant à un Test', onOwnTestPassed: 'En réussissant un Test',
     onObjetUtilise: 'En utilisant l’objet', onSortSubi: 'Quand un Sort le vise',
     onGainDeCorruption: 'En gagnant un Point de Corruption',
@@ -86,7 +87,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
     onAgression: 'En s’en prenant à quelqu’un', onAgresse: 'Quand on s’en prend à lui', onPort: 'En portant ou prenant en main un objet',
     onActivite: 'En accomplissant une Activité', onAugmentation: 'En augmentant une Caractéristique',
     onBoisson: 'En buvant de l’alcool', onIssueChoisie: 'Après un Test dont il a décidé l’issue',
-    onDelit: 'En commettant un délit',
+    onAvantDEntrer: 'Avant d’entrer', onDelit: 'En commettant un délit',
   }],
   ['op corruption.align', chaosAlignSchema, {
     toute: 'Toute Puissance', khorne: 'Khorne', nurgle: 'Nurgle', slaanesh: 'Slaanesh', tzeentch: 'Tzeentch',
@@ -137,5 +138,77 @@ describe('enums de GRAMMAIRE nommés (#1694 B2) — le libellé de chaque VALEUR
     // Aucun des nœuds de l'algèbre n'est identique à un autre : ils portent des univers distincts.
     const noeuds = MIGRES.map(([, n]) => n);
     expect(new Set(noeuds).size).toBe(noeuds.length);
+  });
+});
+
+type Fichier = { readonly chemin: string; readonly source: string };
+
+const sourcesDeSrc = (): Fichier[] =>
+  readCorpus(['src']).map(({ rel, text }) => ({ chemin: rel, source: text }));
+
+const RX_DECLARATION_NOMMEE = /(?:const|let|var)\s+([A-Za-z_$][\w$]*)[^=\n]*=\s*enumNomme\s*\(/g;
+/** Récepteur nommé, éventuellement CLONÉ en chemin (`X.describe(…).extract(…)`) — c'est justement le
+ *  clone qui échappe au refus posé sur l'instance. */
+const RX_SELECTION =
+  /([A-Za-z_$][\w$]*)((?:\s*\.\s*[A-Za-z_$][\w$]*\s*\([^()]*\))*)\s*\.\s*(extract|exclude)\s*\(/g;
+const RX_SELECTION_INLINE = /enumNomme\s*\(\s*\{[^{}]*\}\s*\)\s*\.\s*(extract|exclude)\s*\(/g;
+
+/**
+ * GARDE STRUCTURELLE (#1694) : `.extract(`/`.exclude(` posé sur un enum NOMMÉ. Le refus posé par
+ * `enumNomme` sur l'instance ne survit pas à un clone (`.describe(…)`, `.meta(…)` rendent un nœud
+ * neuf dont les méthodes zod sont intactes) — un sous-enum naîtrait alors SANS libellés, en silence.
+ * Le récepteur se reconnaît par sa DÉCLARATION `const X = enumNomme(` où qu'elle vive dans `src/**`
+ * (les deux sélections réelles, `defs/objets/disponibilite.ts` et `grammaire/valeurs/enums.ts`, portent sur
+ * `availabilitySchema`/`difficultySchema`, deux `z.enum` NUS : elles restent légitimes).
+ * Fonction PURE des sources — jouable sur une COPIE (contrôle positif).
+ */
+function selectionsSurEnumNomme(fichiers: readonly Fichier[]): string[] {
+  const nommes = new Set<string>();
+  for (const { source } of fichiers) {
+    RX_DECLARATION_NOMMEE.lastIndex = 0;
+    let d: RegExpExecArray | null;
+    while ((d = RX_DECLARATION_NOMMEE.exec(source))) nommes.add(d[1]);
+  }
+  const fautes: string[] = [];
+  for (const { chemin, source } of fichiers) {
+    for (const rx of [RX_SELECTION, RX_SELECTION_INLINE]) {
+      rx.lastIndex = 0;
+      let m: RegExpExecArray | null;
+      while ((m = rx.exec(source))) {
+        const inline = rx === RX_SELECTION_INLINE;
+        if (!inline && !nommes.has(m[1])) continue;
+        const ligne = source.slice(0, m.index).split('\n').length;
+        fautes.push(`${chemin}:${ligne} .${inline ? m[1] : m[3]}()`);
+      }
+    }
+  }
+  return fautes.sort();
+}
+
+describe('un sous-univers se déclare par son propre enumNomme, jamais par .extract/.exclude', () => {
+  it('aucune sélection posée sur un enum NOMMÉ dans src/**', () => {
+    expect(
+      selectionsSurEnumNomme(sourcesDeSrc()),
+      'zod rend un sous-enum SANS les libellés du parent : déclarer le sous-univers par son propre enumNomme',
+    ).toEqual([]);
+  });
+
+  it('contrôle positif : une sélection injectée dans une COPIE de source est VUE', () => {
+    const copie: Fichier[] = [
+      { chemin: 'a.ts', source: "export const nature = enumNomme({ physique: 'Physique', mentale: 'Mentale' });\n" },
+      { chemin: 'b.ts', source: 'const sous = nature.extract([\n  ‘physique’,\n]);\n' },
+      { chemin: 'c.ts', source: "const direct = enumNomme({ a: 'A', b: 'B' }).exclude(['b']);\n" },
+      { chemin: 'd.ts', source: "const clone = nature.describe('x').extract(['physique']);\n" },
+    ];
+    expect(selectionsSurEnumNomme(copie)).toEqual([
+      'b.ts:1 .extract()',
+      'c.ts:1 .exclude()',
+      'd.ts:1 .extract()',
+    ]);
+  });
+
+  it('une sélection sur un enum NU (jamais nommé) reste légitime', () => {
+    const copie: Fichier[] = [{ chemin: 'a.ts', source: "const s = nuSchema.extract(['a']);\n" }];
+    expect(selectionsSurEnumNomme(copie)).toEqual([]);
   });
 });

@@ -23,7 +23,7 @@ import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
 import { varierLIndice } from '../engine/talentEffects';
 import { porteeEnCases } from '../engine/grid';
 import { spellOps, type Flow } from '../engine/flowCore';
-import { DIFFICULTE_PAR_DEFAUT, type Combatant, type EffectSource, type RaisonDuRetrait } from '../engine/types';
+import { type Combatant, type EffectSource, type RaisonDuRetrait } from '../engine/types';
 import { issueDuRisqueSchema, type Integrite, type IntegriteDuLieu, type IssueDuRisque } from '../data/schemas/grammaire/integrite';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef, type SpellData } from '../data';
@@ -55,6 +55,8 @@ import { offreDesOptions, ouiOuNon } from './noeudDeChoix';
 import { conditionsTenues } from './soldeDuJet';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { ecrireLEtatDEtape, trajetDEtape, voyageursDuHeros } from './voyageursDuTrajet';
+import { entrepris } from './gardesDuTest';
+import { voiesDuTestAuChoix } from '../engine/voiesDuTest';
 import { actorIn, surLeTerrain } from './monde/combatants';
 
 /** Le lieu fragile où se tient `auteur` : sa règle, et l'Étape qui le porte, ou la scène (`undefined`). */
@@ -210,15 +212,13 @@ const presentsNommes = (s: Jeu, ids: readonly string[] = []): Combatant[] => pre
  *  peut le faire. LSS 38 l.104 */
 function degager(get: Get, set: Set, regle: string, ensevelis: readonly string[]): boolean {
   const { catalogue: cat } = get();
-  const { voies, drCible } = integriteDe(regle, cat).effondrement.degagement;
-  const [premiere] = voies;
-  const difficulte = premiere.difficulty ?? DIFFICULTE_PAR_DEFAUT;
+  const { test, drCible } = integriteDe(regle, cat).effondrement.degagement;
   const porteurs = presentsNommes(get(), ensevelis).filter((c) => !isOutOfAction(c, cat))
-    .map((actor) => ({ actor, voies: voies.map(({ difficulty, ...test }) => ({ test, difficulty })), ligne: { whenHolds: conditionsTenues(get()) } }));
+    .map((actor) => ({ actor, voies: voiesDuTestAuChoix(test), ligne: { whenHolds: conditionsTenues(get()) } }));
   if (!porteurs.length) return false;
   pushStep(set, (index) => {
     const bande = buildBand(get, {
-      id: `${DEGAGEMENT}-${index}`, kind: DEGAGEMENT, icon: 'journal/chute', label: t('integrite.degager'), aggregate: 'summed-dr', difficulty: difficulte, porteurs,
+      id: `${DEGAGEMENT}-${index}`, kind: DEGAGEMENT, icon: 'journal/chute', label: t('integrite.degager'), aggregate: 'summed-dr', difficulty: test.difficulty, porteurs,
       stake: combatStakeRef('combat-degagement', { entryId: regle, entryCategory: 'regles', values: { drCible } }), meta: { regleDuLieu: regle, ensevelis: [...ensevelis] },
     });
     return bande && { ...bande, extendedDrTarget: drCible };
@@ -305,13 +305,13 @@ export const TABLES = {
       return degager(get, set, garanti(step.meta?.regleDuLieu, step.id, 'règle du lieu'), ensevelis) ? {} : { applique: etouffer(get, set, ensevelis) };
     },
     /** LSS 38 l.104-106 */
-    [DEGAGEMENT]: (get, set, step) => {
+    [DEGAGEMENT]: entrepris((get, set, step) => {
       const cible = garanti(step.extendedDrTarget, step.id, 'DR du dégagement');
       const dr = garanti(step.result, step.id, 'jet du dégagement').sl;
       const bilan = entreeDeDonnee({ category: 'regles', id: garanti(step.meta?.regleDuLieu, step.id, 'règle du lieu') }, { nature: 'degagement', dr, cible, reussi: dr >= cible });
       const applique = [bilan, ...(dr >= cible ? [] : etouffer(get, set, step.meta?.ensevelis ?? []))];
       return { applique };
-    },
+    }),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   famillesTirables: [tablesDesRisques],
   crochetsDeCombat: [attaqueRisquee, sortRisque, renversementRisque],

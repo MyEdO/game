@@ -295,6 +295,7 @@ function assembler() {
     landMarketFlow.clotures,
     lienDeLaBete.clotures,
     medicFlow.clotures,
+    merchantFlow.clotures,
     partyFlow.clotures,
     poursuiteComplexe.clotures,
     poursuiteDuCombat.clotures,
@@ -323,7 +324,7 @@ function assembler() {
     tempsForts: disjointes('tempsForts', combatFlow.tempsForts),
     politiquesDeGarde: disjointes('politiquesDeGarde', combatFlow.politiquesDeGarde, corruptionFlow.politiquesDeGarde),
     reglesDeSucces: disjointes('reglesDeSucces', voyageEnMer.reglesDeSucces),
-    issuesDeTestEtendu: disjointes('issuesDeTestEtendu', seaActivities.issuesDeTestEtendu, voyageEnMer.issuesDeTestEtendu, reparationFlow.issuesDeTestEtendu, ecritureDeParchemin.issuesDeTestEtendu, prismeDePouvoir.issuesDeTestEtendu, evasionFlow.issuesDeTestEtendu, effets.issuesDeTestEtendu, verrous.issuesDeTestEtendu),
+    issuesDeTestEtendu: disjointes('issuesDeTestEtendu', seaActivities.issuesDeTestEtendu, voyageEnMer.issuesDeTestEtendu, reparationFlow.issuesDeTestEtendu, ecritureDeParchemin.issuesDeTestEtendu, prismeDePouvoir.issuesDeTestEtendu, evasionFlow.issuesDeTestEtendu, effets.issuesDeTestEtendu, verrous.issuesDeTestEtendu, rituelFlow.issuesDeTestEtendu),
     tablesTirables: disjointes('tablesTirables', combatFlow.tablesTirables),
     famillesTirables: [
       ...airVoyageFlow.famillesTirables,

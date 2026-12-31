@@ -23,6 +23,10 @@ const cat = catalogueDeTest({
     { id: 'morsure', type: 'traits', label: 'Morsure', source },
     { id: 'vol', type: 'traits', label: 'Vol', source },
   ],
+  'maneuvers.json': [{
+    id: 'arme', type: 'maneuvers', rendu: null, label: 'Arme / griffes de la fixture', kind: 'arme', activation: 'action', coutEnAvantage: 0,
+    stat: 'capacite-de-combat', defense: 'auto', ciblage: 'melee', effects: [], stake: 'Enjeu de la fixture.', source,
+  }],
   'qualities.json': ['defensive', 'percutante', 'imprecise'].map<NonNullable<LivreDeTest['qualities.json']>[number]>((id) => ({
     id, type: 'qualities', label: id, polarite: 'atout', subType: 'arme', desc: 'Qualité de la fixture.', source,
   })),
@@ -74,7 +78,8 @@ describe('creatureEquip — dérivation traits → armes (source unique de l’a
 
   it('trait « Arme » sans type ni Indice → arme de mêlée générique', () => {
     const w = weaponFromTrait(t({ id: 'arme' }), undefined, undefined, cat);
-    expect(w?.label).toBe('Arme');
+    expect(w?.label).toBe('Arme / griffes de la fixture');
+    expect(weaponFromTrait(t({ id: 'arme', value: 7, natural: true }), undefined, undefined, cat)?.label).toBe('Arme / griffes de la fixture');
     expect(w?.type).toBe('melee');
   });
 

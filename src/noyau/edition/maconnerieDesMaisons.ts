@@ -36,7 +36,7 @@ export function maconnerLesMaisons(emprises: readonly Emprise[], voisines: reado
     if (!parti) return e;
     const { murs, ajouts, portes, accrocher } = releve.de(e, maison), avant = ajouts.length;
     const poser = (modele: Applique['modele'], cote: number, x: number, w: number, bas: number, h: number, jour?: number) =>
-      accrocher({ type: 'applique', modele, cote, x: auCentieme(x), y: auCentieme(bas + pair(h) / 2), z: 0, w: pair(w), h: pair(h), graine: hash32('pierre', e.id, cote, modele) % 1000 }, jour);
+      accrocher({ type: 'applique', modele, cote, x: auCentieme(x), y: auCentieme(bas + pair(h) / 2), z: 0, w: pair(w), h: pair(h), graine: hash32('maconnerie', e.id, cote, modele) % 1000 }, jour);
     murs.forEach((mur, cote) => {
       const l = mur.longueur, libre = (x: number, loin: number) => releve.degage(e, mur, x, loin);
       if (!l || e.cotesAveugles?.includes(cote)) return;

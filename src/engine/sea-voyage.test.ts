@@ -3,7 +3,7 @@ import {
   rollRandomCargo,
   rollCargoAvailability,
   rollMerchantSkill,
-  buySellerDR,
+  drDesCampsALAchat,
   sellRelation,
   sellChance,
   offerPricePct,
@@ -58,7 +58,7 @@ const cat = catalogueDeTest({
     prixDuLivre: { encParPrix: 1, source },
     achat: {
       multiplicateurDeDisponibilite: 10, competenceDuMarchand: { d10: 3, plus: 40 }, competenceGrandPort: { d10: 3, plus: 55 },
-      drVendeurAchatPartiel: 1, drVendeurSurplus: 1, source,
+      drVendeurAchatPartiel: 1, drAcheteurSurplus: 1, source,
     },
     vente: {
       prixDOffre: [{ min: 1, max: 1, pct: -50 }, { min: 2, max: 2, pct: -25 }, { min: 3, max: 3, pct: -10 }, { min: 4, max: null, pct: 0 }],
@@ -120,7 +120,7 @@ it('la disponibilité, le Marchandage, le seuil de surcharge et le plafond de la
       achat: {
         multiplicateurDeDisponibilite: multiplicateur,
         competenceDuMarchand: { d10: 1, plus: 0 }, competenceGrandPort: { d10: 1, plus: 0 },
-        drVendeurAchatPartiel: 0, drVendeurSurplus: penalite, source,
+        drVendeurAchatPartiel: 0, drAcheteurSurplus: penalite, source,
       },
       vente: {
         prixDOffre: [{ min: 1, max: null, pct: 0 }], cibleParTailleSansProduction: 10, bonusDeCommerce: 0,
@@ -142,7 +142,7 @@ it('la disponibilité, le Marchandage, le seuil de surcharge et le plafond de la
     expect(cargoOverload(nominal, 100, 'mer', cat).palierId).toBeNull();
     expect(cargoOverload(nominal + 1, 100, 'mer', cat).palierId).toBe('surcharge-de-test');
     expect(rollCargoAvailability(salzenmund, 'bois-temoin', auxDes(seq(4)), cat)).toEqual({ d: 4, enc: disponible });
-    expect(buySellerDR(false, true, cat)).toBe(dr);
+    expect(drDesCampsALAchat(false, true, cat)).toEqual({ drDuVendeur: 0, drDeLAcheteur: dr });
     expect(cargoOverload(140, 100, 'mer', cat).canSail).toBe(appareil);
   }
 });
@@ -235,9 +235,9 @@ describe('commerce maritime (MDG 81 l.3-128)', () => {
     expect(rollMerchantSkill(true, auxDes(seq(10, 3, 2)), cat)).toEqual({ value: 70, negotiator: true });
   });
 
-  it('+DR du vendeur à l’achat : lot partiel +1, Surplus +1 (MDG 81 l.34-36)', () => {
-    expect(buySellerDR(true, true, cat)).toBe(2);
-    expect(buySellerDR(false, false, cat)).toBe(0);
+  it('DR des camps à l’achat : lot partiel, +1 au vendeur ; Surplus, +1 à l’acheteur (MDG 81 l.33-35)', () => {
+    expect(drDesCampsALAchat(true, true, cat)).toEqual({ drDuVendeur: 1, drDeLAcheteur: 1 });
+    expect(drDesCampsALAchat(false, false, cat)).toEqual({ drDuVendeur: 0, drDeLAcheteur: 0 });
   });
 
   it('vente (MDG 81 l.50-91) : relation du port au bien → nombre visé + DR du vendeur', () => {

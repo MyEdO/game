@@ -77,7 +77,7 @@ describe('ouvragesPoursuivis — ce que poursuit une Activité', () => {
 
 describe('coteDeLaRune — la gravure (DPG 33 l.7-19)', () => {
   const rune = (id: string, champs: object) => ({ id, type: 'qualities', label: id, desc: id, polarite: 'atout', subType: 'arme', source, capabilities: { objetMagique: true }, rune: champs });
-  const activite = (ouvrage: object) => ({ id: 'graver', type: 'activities', label: 'Graver', icon: 'navigation/activite', contexts: ['interlude'], tests: [{ skill: { id: 'metier' }, difficulty: 'intermediaire' }], ouvrage, source });
+  const activite = (ouvrage: object) => ({ id: 'graver', type: 'activities', label: 'Graver', icon: 'navigation/activite', contexts: ['interlude'], test: { skill: { id: 'metier' }, difficulty: 'intermediaire' }, ouvrage, source });
   const gravure = { cote: 'rune', difficulties: { ordinaire: 'accessible', majeure: 'complexe' }, outilsDe: { id: 'metier' } };
   const lu = (ouvrage: object) => catalogueDeTest({ ...livreDe(cat), 'qualities.json': [rune('simple', { dr: 7 }), rune('reine', { dr: 9, majeure: true })], 'activities.json': [activite(ouvrage)] } as never); // ids de fixture hors de l'index des ids
   it('les DR de la fiche de la rune, à la Difficulté de sa sorte', () => {

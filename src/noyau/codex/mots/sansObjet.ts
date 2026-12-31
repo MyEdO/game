@@ -132,10 +132,13 @@ function sansObjetDuFlux(r: Extract<RaisonSansObjet, { motif: string }>, name: P
     case 'meteoConjuree': return t('eff.meteoConjuree', { name, what: t(r.volet === 'froid' ? 'eff.protectionDuFroid' : 'rf.heat') });
     case 'sortRenonce': return t('cf.sortRenonce', { spell: name });
     case 'partDeSortSeule': return t('cf.partDeSortSeule', { spell: name });
+    case 'sortDetourne': case 'sortPerdu': case 'sortPartage': case 'sortDetourneSansCible': return t(`cf.${r.motif}`, { spell: name, par: r.par });
     case 'zoneSansCible': return t('cf.zoneSansCible', { spell: name });
     case 'zoneSansPlace': return t('cf.zonePersiste', { spell: name });
     case 'invocationSansCase': return t(estContinue(r.echelle) ? 'summon.noRoom.libre' : 'summon.noRoom', { name });
     case 'invocationHorsRencontre': return t('sansObjet.invocationHorsRencontre', { name });
+    case 'invocationDissipee': return t('sansObjet.invocationDissipee', { name, label: r.invoque });
+    case 'voixCouverte': return t('sansObjet.voixCouverte', { name, orateur: r.orateur });
     case 'invocationSansRenfort': return t('summon.personne', { name, label: r.invoque });
     case 'intrusSignale': case 'graveurPrevenu': return t(`sansObjet.${r.motif}`, { name, objet: r.objet }) + phraseRetenue(r.phrase);
     case 'surpriseDejouee': return t('sansObjet.surpriseDejouee', { name, objet: r.objet }) + (r.nombre === undefined ? '' : t('sansObjet.surpriseDejouee.nombre', { n: r.nombre })) + phraseRetenue(r.phrase);

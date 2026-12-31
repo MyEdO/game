@@ -24,7 +24,7 @@ import type * as miscastDef from '../../../data/schemas/defs/magie/miscast';
 import { type DiceSpec, formatDice } from '../../../engine/dice';
 import type { GameOp } from '../../../data/schemas/grammaire/mecanique/typesDesOps';
 import { LIBELLE_DE_GRAVITE, type OpAuPeche, contrecoupALier } from '../../../engine/miscast';
-import { lierLesTirages } from '../../../engine/flowCore';
+import { lierLesTirages } from '../../../engine/tiragesDeFlow';
 import { effetDeContrecoup, humanizeCastBonus, humanizeNiMod, humanizeScopeDeMagie } from '../mots/flux';
 import { humanizeCondition } from '../mots/conditions';
 import { humanizeFormula, humanizePerSL } from '../mots/nombres';
@@ -32,7 +32,7 @@ import { humanizeOp } from '../humanize';
 import { mentionDeLObjetVise } from '../mots/noms';
 import { libelleDAuteur, refLabel as refLabelAuCatalogue, testSkillLabel as testSkillLabelAuCatalogue } from '../../../data/schemas/catalogue/libelles';
 import type { Formula } from '../../../engine/ops/formules';
-import { DIFFICULTE_PAR_DEFAUT, libelleDeDifficulte, locationLabel, montantAffiche } from '../../../engine/types';
+import { libelleDeDifficulte, locationLabel, montantAffiche } from '../../../engine/types';
 import { bandeAuDe, deDeLaTableTiree, facesDuDe, fourchette } from '../../../engine/tables';
 import type { ArcanePhenomenon, ArcaneTable, PhenomenonTestMod } from '../../../data/arcanePhenomena';
 import { findArcanePhenomenonById } from '../../../data/schemas/catalogue/arcanePhenomena';
@@ -52,6 +52,7 @@ import { formatSpellDuration, formatSpellRange, formatSpellTarget } from '../../
 import { commandementsDe, penitencesDe } from '../../../engine/magic';
 import * as vents from '../../../data/schemas/defs/magie/vents-tourbillonnants';
 import type { CleCodex } from '../../../data/schemas/_cles-de-dataset.generated';
+import { voiesDuTestAuChoix } from '../../../engine/voiesDuTest';
 
 
 /** Rubriques d'ANATOMIE D'UN RITUEL (`VDM 12 l.19-35`) portées par `ritual` : rendues
@@ -84,7 +85,7 @@ const withReduced = (value: unknown, reduced: number | undefined): unknown =>
 
 /** Ce qu'il faut savoir du Sort `s` pour le lancer : les faits de sa fiche, dans son ordre. MyEdO/game#7945 */
 export const faitsDeLancement = (s: EntreeDuDataset<'spells'>, cat: Catalogue): Record<'ni' | 'portee' | 'cible' | 'duree', CodexFact | null> => ({
-  ni: fact('NI', s.parts ? s.parts.map((p) => `${p.cn} (${refLabelAuCatalogue('domains', p, undefined, cat)})`).join(', ') : withReduced(s.cn ?? s.ritual?.cnFrom, s.ritual?.reduced?.cn)),
+  ni: fact('NI', s.parts ? s.parts.map((p) => `${p.cn} (${refLabelAuCatalogue('domains', p, undefined, cat)})`).join(', ') : withReduced(s.cn ?? (s.ritual?.cnFrom === undefined ? null : tr('codex.fiche.niDeLaCreature', { formule: humanizeFormula(s.ritual.cnFrom, cat) })), s.ritual?.reduced?.cn)),
   portee: fact(tr('codex.fiche.portee'), s.range ? formatSpellRange(s.range) : null),
   cible: fact(tr('codex.fiche.cible'), s.target ? formatSpellTarget(s.target) : null),
   duree: fact(tr('codex.fiche.duree'), s.duration ? formatSpellDuration(s.duration, cat) : null),
@@ -268,7 +269,7 @@ function faitsDeLaTouche(s: SortDuCodex, cat: Catalogue): (CodexFact | null)[] {
     fact(tr('codex.fiche.imparfaite'), s.imparfaite ? tr('codex.fiche.imparfaite.detail', { sort: refLabelAuCatalogue('spells', s.imparfaite, undefined, cat) }) : null),
     fact(tr('codex.fiche.impactDiffere'), impact ? tr('codex.fiche.impactDiffere.detail', {
       rounds: impact.rounds,
-      tests: impact.tests.map((test) => tr('codex.fiche.impactDiffere.test', { sujet: testSkillLabelAuCatalogue(test, cat) ?? tr('codex.fiche.jet'), difficulte: libelleDeDifficulte(test.difficulty ?? DIFFICULTE_PAR_DEFAUT, coeurDeLaPartie(cat)) })).join(' / '),
+      tests: voiesDuTestAuChoix(impact.test).map(({ test, difficulty }) => tr('codex.fiche.impactDiffere.test', { sujet: testSkillLabelAuCatalogue(test, cat) ?? tr('codex.fiche.jet'), difficulte: libelleDeDifficulte(difficulty, coeurDeLaPartie(cat)) })).join(' / '),
       choix: humanizeFormula(impact.metresParDR, cat),
       hasard: typeof impact.metresParDRNegatif === 'object' && 'sides' in impact.metresParDRNegatif ? formatDice(impact.metresParDRNegatif) : humanizeFormula(impact.metresParDRNegatif, cat),
     }) : null),

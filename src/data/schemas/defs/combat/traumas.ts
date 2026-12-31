@@ -80,7 +80,7 @@ const doc = document(
   },
   {
     exiges: ['desc'],
-    espace: { marqueurs: ['kind'] },
+    espace: { marqueurs: ['kind', 'cosmetic'] },
     affinerEntree: (entree) =>
       entree.refine((e): e is CumulOuConvalescence => e.kind === undefined || e.cumul === undefined, {
         path: ['cumul'],
