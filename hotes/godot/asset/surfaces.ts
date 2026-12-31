@@ -11,7 +11,7 @@ import { estObjet } from '../../../src/lib/objet.mjs';
 import { SLOTS, type Slot } from '../../../src/lib/palette.ts';
 import { SEXES, type Sexe } from '../../../src/lib/sexe.ts';
 import type { ContenuGlb } from './glb.ts';
-import { enTexte } from '../../../src/lib/enTexte';
+import { enTexte } from '../../../src/lib/enTexte.ts';
 
 export interface Surface {
   readonly nom: string;

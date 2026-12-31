@@ -270,7 +270,7 @@ export function partieDeLaBande(monde: Monde, compagnie: IdDeCompagnie, ids: num
 
 /** La partie `partie` d'une rencontre aux dés du monde où le groupe n'est pas, sans rien de ce que le monde fait ailleurs pendant ce tour : la même,
  *  que ses autres affaires se jouent avant ou après elle. De la compagnie du groupe, vide, son nom et sa faction
- *  (`compagnieAuLoin`) ; les tenants de son lieu ; les ententes entre les factions de ses camps ; ses seuls faits (sa révélation, les
+ *  (`compagnieAuLoin`) ; aucun étal ; les tenants de son lieu ; les ententes entre les factions de ses camps ; ses seuls faits (sa révélation, les
  *  départs, les expéditions et les arrivées de ses camps, et leurs origines), renumérotés ; ses ids neufs au-delà de ceux du monde
  *  (`RANG_HORS_DU_MONDE`). PUR. MyEdO/game#7989 */
 function auxSeulsCamps(partie: SaveGame): SaveGame {
@@ -293,6 +293,7 @@ function auxSeulsCamps(partie: SaveGame): SaveGame {
     data: {
       ...data,
       prochainId: RANG_HORS_DU_MONDE,
+      merchantStocks: {},
       compagnies: data.compagnies.map((c) => {
         if (c.id === data.compagnieDuGroupe) return compagnieAuLoin(c);
         const { pilotage } = c;

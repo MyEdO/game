@@ -48,7 +48,7 @@ import type { ContenuGlb } from './glb.ts';
 import type { ManifesteDeBase } from './manifesteDeBase.ts';
 import type { TableDeClips } from './clips.ts';
 import { COUCHES, type Couche } from './couches.ts';
-import { enTexte } from '../../../src/lib/enTexte';
+import { enTexte } from '../../../src/lib/enTexte.ts';
 
 const VERSION_DU_SCHEMA_D_ELEMENT = 3;
 

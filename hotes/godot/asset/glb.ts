@@ -7,7 +7,7 @@
  */
 
 import { estObjet } from '../../../src/lib/objet.mjs';
-import { enTexte } from '../../../src/lib/enTexte';
+import { enTexte } from '../../../src/lib/enTexte.ts';
 
 /** Ce que le contrat d'asset lit d'un GLB. */
 export interface ContenuGlb {
