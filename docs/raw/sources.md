@@ -156,6 +156,7 @@ Ce que joue la campagne « diligence » au troisième tome (dossiers `PDT` et `P
 | `PDT 34 l.474` | le médaillon du champion de Middenheim |
 | `PDT 47 l.44` | l'or et les parures de la voleuse |
 | `PDT 50 l.25`, `PDT 50 l.124` | le sceau de Middenheim, les bijoux et l'amulette du sorcier |
+| `PDT 14 l.5`, `ADE I 06 l.19` | la route d'Altdorf à Middenheim et le pays qu'elle traverse |
 | `PDTC 11 l.114`, `PDTC 11 l.166` | l'invitation et le menu de la réception du Graf |
 | `PDTC 62 l.15`, `PDTC 62 l.23` | la tapisserie et le portrait de la maison Dralst |
 | `PDTC 75 l.38` | la bande de toile que le maître chanteur jette au village |
