@@ -16,6 +16,7 @@ import type { EntreeDuJournal } from '../engine/journal';
 import type { PossessionVivante } from '../engine/possession';
 import type { AnnonceDEtape, CascadeApplier, CascadeTableFold, ExtendedTestOutcomeApplier, TableStepDef, TableStepFamily } from './cascade';
 import type { CombatHook } from './combatHooks';
+import type { CombatEventKind } from './combatLog';
 import type { HitModifier } from './combat/hitModifiers';
 import type { CascadeStep } from './pendings/cascade';
 import type { Cloture } from './pendings/cloture';
@@ -120,6 +121,7 @@ import type * as deroute from './deroute';
 import type * as ecrasement from './ecrasement';
 import type * as incendieDeCoque from './incendieDeCoque';
 import type * as reparationEnRoute from './reparationEnRoute';
+import type * as reparationDesStructures from './reparationDesStructures';
 import type * as infraction from './infraction';
 import type * as integrite from './integrite';
 import type * as machineEnRoute from './machineEnRoute';
@@ -244,6 +246,7 @@ export type GenreDEtape =
   | (typeof ecrasement.GENRES_D_ETAPE)[number]
   | (typeof incendieDeCoque.GENRES_D_ETAPE)[number]
   | (typeof reparationEnRoute.GENRES_D_ETAPE)[number]
+  | (typeof reparationDesStructures.GENRES_D_ETAPE)[number]
   | (typeof machineEnRoute.GENRES_D_ETAPE)[number]
   | (typeof travelFlow.GENRES_D_ETAPE)[number]
   | (typeof journeeEnSelle.GENRES_D_ETAPE)[number]
@@ -280,6 +283,7 @@ interface EntreesDesTables {
   annonces: AnnonceDEtape;
   plis: CascadeTableFold;
   critiques: (s: Jeu, step: CascadeStep, cat: Catalogue) => boolean;
+  tempsForts: CombatEventKind;
   politiquesDeGarde: PolitiqueDeGarde;
   reglesDeSucces: (sl: number, cat: Catalogue) => boolean;
   issuesDeTestEtendu: ExtendedTestOutcomeApplier;
@@ -298,7 +302,7 @@ export type PartDeTable<T extends keyof EntreesDesTables, L extends readonly str
 /**
  * Les tables du jeu, telles que le socle les LIT. Trois sont TOTALES au type sur une union fermée :
  * `clotures` (verbes de `Cloture`), `sequences` (familles de `SequenceFamilies`) et `generateursDEtal`
- * (`CibleDEtal`). Treize sont FERMÉES à la déclaration : `appliers`, `annonces`, `plis`, `critiques`, `politiquesDeGarde`, `reglesDeSucces`,
+ * (`CibleDEtal`). Quatorze sont FERMÉES à la déclaration : `appliers`, `annonces`, `plis`, `critiques`, `tempsForts`, `politiquesDeGarde`, `reglesDeSucces`,
  * `issuesDeTestEtendu`, `tablesTirables`, `scoresDeSequence`, `departages`, `effetsDePot`, `lancers` et
  * `interruptionsDePeril` — chaque module y déclare une part TOTALE sur sa liste de clés (`PartDeTable`),
  * et leurs producteurs de production sont typés par l'union des listes (`GenreDEtape`…) ; leur lecteur
@@ -317,6 +321,8 @@ export interface TablesDuJeu {
   readonly plis: Readonly<Record<string, CascadeTableFold>>;
   /** Le jet posé d'une étape est-il critique, par `kind`. */
   readonly critiques: Readonly<Record<string, EntreesDesTables['critiques']>>;
+  /** L'évènement de combat que la conséquence d'une étape est au journal, par `kind` ; `information` sans entrée. */
+  readonly tempsForts: Readonly<Record<string, CombatEventKind>>;
   /** Le jet qu'une garde « deux jets, en garder un » retient d'office, par `kind` de l'étape doublée. */
   readonly politiquesDeGarde: Readonly<Record<string, PolitiqueDeGarde>>;
   /** Prédicat de succès d'une étape batch sommée, par id de règle d'agrégat. */

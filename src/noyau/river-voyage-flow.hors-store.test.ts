@@ -18,7 +18,7 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { catalogueDu } from '../engine/catalogueDu';
 import { fixtureText } from '../i18n/fixtureText';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { shipboardSouls } from './shipCrew';
+import { shipboardSouls } from './registresDuBord';
 import {
   coqueDeDescente,
   buildRiverDayCascade,

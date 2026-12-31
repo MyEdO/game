@@ -370,6 +370,9 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'soulever': return { op: 'soulever', metres: 2 };
     case 'sansDefense': return { op: 'sansDefense' };
     case 'conditionWard': return { op: 'conditionWard', etats: [''] };
+    case 'sequelleRefusee': return { op: 'sequelleRefusee', traumas: [''] };
+    case 'caracteristiqueNulle': return { op: 'caracteristiqueNulle', characteristic: 'dexterite' };
+    case 'coupsDetournes': return { op: 'coupsDetournes', de: 'corps', vers: 'tete' };
     case 'localisationAbsente': return { op: 'localisationAbsente', localisations: ['tete'] };
     case 'damageArmour': return { op: 'damageArmour', matiere: 'cuir' };
     case 'echecDExposition': return { op: 'echecDExposition', volet: 'froid' };
@@ -457,7 +460,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'maxWeaponHands': return { op: 'maxWeaponHands', hands: 1 };
     case 'detruireLObjet': return { op: 'detruireLObjet', vise: 'armeVisee' };
     case 'disarm': return { op: 'disarm' };
-    case 'handGate': return { op: 'handGate' };
+    case 'handGate': return { op: 'handGate', tantQue: { id: '' } };
     case 'senseLoss': return { op: 'senseLoss', sense: 'vue' };
     case 'loseTurn': return { op: 'loseTurn' };
     case 'removeShipPoste': return { op: 'removeShipPoste', familles: ['canon'] };

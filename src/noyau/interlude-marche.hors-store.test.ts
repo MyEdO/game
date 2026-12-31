@@ -171,6 +171,10 @@ describe('rabais personnel du marché d’intermède', () => {
       const recueil: Applique = [];
       sansRabaisDIntermede(partie.etat(), [TITULAIRE], recueil, partie.etat().catalogue);
       expect(recueil).toEqual([finDEffet(titulaire(partie), droit(partie)!)]);
+      const auCombat: Applique = [];
+      const etat = partie.etat();
+      sansRabaisDIntermede({ ...etat, battle: { combatants: [structuredClone(titulaire(partie))] } as never }, [TITULAIRE], auCombat, etat.catalogue);
+      expect(auCombat, 'la copie de la file de combat ne redit pas la fin (MyEdO/game#7045)').toEqual(recueil);
     } finally {
       partie.fermer();
     }

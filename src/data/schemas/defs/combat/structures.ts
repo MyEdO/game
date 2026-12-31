@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { couvertDifficultySchema } from '../../grammaire/valeurs/difficulte';
 import { sizeCategorySchema } from '../../grammaire/valeurs/profil';
 import { document } from '../../grammaire/document';
-import { ref } from '../../grammaire/ref';
+import { ref, refOuSpec } from '../../grammaire/ref';
 
 export const file = 'structures.json';
 export const famille = 'entite';
@@ -31,6 +31,8 @@ const doc = document(
     renforcee: ref('structure').optional(),
     /** LDB 13 l.114 ; #4105 */
     arreteLeCoup: z.literal(true).optional(),
+    /** AA 77 l.39 */
+    metier: refOuSpec('skill'),
     /** AA 77 l.7 ; LDB 85 l.344 */
     size: sizeCategorySchema,
   },
@@ -55,6 +57,7 @@ const doc = document(
       label: 'Arrête le coup de corps à corps',
       hint: 'Ne se pose qu’à « vrai », sur une Structure qui laisse voir à travers : tant qu’elle tient, nul n’est au contact par-dessus',
     },
+    metier: { label: 'Métier qui la répare', hint: 'Celui de sa matière : Charpentier pour le bois, Maçon pour la pierre' },
     size: {
       label: 'Taille de la Structure',
       hint: 'Compte son Bonus d’Endurance une fois de plus par catégorie au-dessus de l’attaquant ; exige un arbitrage maison',

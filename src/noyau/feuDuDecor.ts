@@ -33,6 +33,7 @@ import type { EntreeDuJournal } from '../engine/journal';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { caseDuRegard } from './visionState';
+import { actorIn, surLeTerrain } from './monde/combatants';
 
 /** Le temps de rallumer ce que l'on porte sur soi, en minutes. MyEdO/game#6255 */
 const MINUTES_POUR_RALLUMER = 1;
@@ -78,15 +79,20 @@ function influenceDe(it: ItemInstance, cat: Catalogue): ExposureLevel | undefine
   return [...EXPOSURE_LADDER].reverse().find((degre) => flows.some((f) => flowPorteUneOp(f, (o) => o.op === 'corruptionExposure' && o.niveau === degre)));
 }
 
+/** Les acteurs qui se tiennent sur `cases` (`surLeTerrain`), chacun à la copie qui s'écrit (`actorIn`). */
+const acteursSur = (get: Get, cases: readonly PartDeZone[], scene: Scene): Combatant[] => surLeTerrain(get())
+  .filter((c) => casesCouvrent(cases, { ...c, pos: caseDuRegard(get(), c) }, scene, get().catalogue))
+  .map((c) => actorIn(get(), c.id) ?? c);
+
 /** Consume les Influences corruptrices de degré `max` au plus qui se tiennent sur `cases` : les objets de ceux qui y sont, les objets au
  *  sol, et les déclencheurs de la scène qui y exposent, qui ne jouent plus. LDB 48 l.294 */
 function consumerLesInfluences(get: Get, set: Set, max: ExposureLevel, cases: readonly PartDeZone[]): EntreeDuJournal[] {
-  const { scene, battle, party, objetsAuSol, catalogue: cat } = get();
+  const { scene, objetsAuSol, catalogue: cat } = get();
   if (!scene || !cases.length) return [];
   const brule = (degre: ExposureLevel | undefined): boolean => !!degre && EXPOSURE_LADDER.indexOf(degre) <= EXPOSURE_LADDER.indexOf(max);
   const ici = (e: Pick<SceneEntity, 'pos' | 'z'>): boolean => casesContiennent(cases, { ...e.pos, z: e.z }, scene, cat);
   const lignes: EntreeDuJournal[] = [];
-  for (const c of (battle?.combatants ?? party).filter((x) => casesCouvrent(cases, { ...x, pos: caseDuRegard(get(), x) }, scene, cat)))
+  for (const c of acteursSur(get, cases, scene))
     for (const it of (c.items ?? []).filter((i) => !i.destroyed && !i.horsDuMonde && brule(influenceDe(i, cat)))) {
       const fait = detruireLObjetVise(c, it.uid, cat);
       if (fait) lignes.push(entreeDeFait(c, fait));
@@ -107,7 +113,7 @@ function consumerLesInfluences(get: Get, set: Set, max: ExposureLevel, cases: re
 export function crochetDuFeu(get: Get, set: Set): Required<Pick<OpsCtx, 'onFeuDuDecor'>> {
   return {
     onFeuDuDecor: (op, cible, ctx) => {
-      const { scene, battle, party, catalogue } = get();
+      const { scene, battle, catalogue } = get();
       if (op.influence) return consumerLesInfluences(get, set, op.influence, ctx.casesDeZone ?? [caseDuRegard(get(), cible) ?? []].flat());
       const point = ctx.centreDeZone ?? caseDuRegard(get(), cible);
       if (!scene || !point || (!decorDeLaScene(scene, cible.id) && fermetureDe(scene, cible.id, catalogue))) return [];
@@ -127,8 +133,8 @@ export function crochetDuFeu(get: Get, set: Set): Required<Pick<OpsCtx, 'onFeuDu
       for (const c of battle?.combatants ?? []) if (c.zoneTenue && brulees.some((z) => z.id === c.id)) c.effondree = true;
       const restent = liberees.filter((z) => !brulees.includes(z));
       const lieu = battle || restent.length === enJeu.length ? scene : avecLesZonesPosees(scene, restent);
-      const eteints = !op.portes ? 0 : (battle?.combatants ?? party)
-        .filter((c) => (ctx.casesDeZone || decorDeLaScene(scene, cible.id) || c.id === cible.id) && casesCouvrent(cases, { ...c, pos: caseDuRegard(get(), c) }, scene, catalogue))
+      const eteints = !op.portes ? 0 : acteursSur(get, cases, scene)
+        .filter((c) => ctx.casesDeZone || decorDeLaScene(scene, cible.id) || c.id === cible.id)
         .reduce((n, c) => n + eteindreSesFlammes(get, c, op.max ?? Infinity), 0);
       if (!feux.length && !eteints && !brulees.length) return [];
       set({ ...(feux.length || lieu !== scene ? { scene: poserLesFeux(lieu, feux.map((e) => e.id), allume) } : {}), ...(eteints ? touchActors(get()) : {}) });

@@ -42,12 +42,12 @@ export const GATES_D_ACTION = [
   'mouvement-intact', 'mouvement-restant-fantassin', 'deplacement-annulable', 'charge-possible', 'mouvement-restant', 'desengagement',
   'course-possible', 'depense-offerte', 'determination-en-reserve', 'pietinement-gratuit', 'set-commutable', 'etat-porte', 'sans-l-etat',
   'remede-atteignable', 'etat-recuperable-par-test', 'geste-offert-ouvert', 'secours-ouvert', 'sous-l-ivresse', 'avantage-sous-plafond', 'tir-immobile-armable', 'tir-dans-le-tas-armable',
-  'battement-cible-eligible', 'distraire-cible-eligible', 'sort-focalisable', 'magie-du-tour-ouverte', 'incantation-libre-ouverte', 'mains-pour-le-grimoire', 'consommable-prenable', 'ramassable-par-l-actif', 'coop', 'equipage-suffisant', 'navire-action',
+  'battement-cible-eligible', 'distraire-cible-eligible', 'sort-focalisable', 'magie-du-tour-ouverte', 'incantation-libre-ouverte', 'mains-pour-le-grimoire', 'consommable-prenable', 'ramassable-par-l-actif', 'coop', 'equipage-suffisant',
   'arme-a-recharger', 'piece-a-desamorcer', 'arme-qui-entrave', 'chanteur-disponible', 'pieces-au-navire', 'fantassin', 'pas-deja-en-joue', 'cible-a-viser', 'set-de-melee', 'tireur',
   'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu', 'frenesie-possible', 'equipe-a-aider', 'monte', 'monture-dans-l-etat', 'monture-a-diriger', 'poste-servi', 'poste-a-bord-servi', 'place-a-bord',
   'a-la-barre', 'appareil-au-sol', 'appareil-en-vol', 'altitude-a-prendre', 'altitude-a-perdre', 'appareil-a-manoeuvrer', 'coque-qui-plonge', 'plongee-ouverte', 'coque-en-plongee', 'bord-en-flammes', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', 'mouvement-non-entame',
   'momentum-transmissible', 'battement-de-lame-connu', 'adversaire-a-battre', 'porte-bouclier-du-crb', 'reaction-de-bouclier-disponible',
-  'desarmement-connu', 'coup-bas-connu', 'a-mains-nues', 'desarmer-connu', 'adversaire-a-desarmer', 'adversaire-a-intimider', 'dressage-en-combat', 'animal-a-dresser', 'emprise-en-combat', 'animal-a-influencer', 'charme-en-combat', 'adversaire-a-charmer', 'influence-ouverte', 'rang-a-transmettre', 'manoeuvre-ouverte', 'casque-a-visiere', 'rune-a-reveiller',
+  'desarmement-connu', 'coup-bas-connu', 'a-mains-nues', 'renversement-connu', 'adversaire-a-renverser', 'desarmer-connu', 'adversaire-a-desarmer', 'adversaire-a-intimider', 'dressage-en-combat', 'animal-a-dresser', 'emprise-en-combat', 'animal-a-influencer', 'charme-en-combat', 'adversaire-a-charmer', 'influence-ouverte', 'rang-a-transmettre', 'manoeuvre-ouverte', 'casque-a-visiere', 'rune-a-reveiller',
   'plateau-a-quitter', 'sortie-possible', 'passage-a-ramper', 'gouffre-a-sauter', 'saut-possible',
 ] as const;
 export type GateDAction = (typeof GATES_D_ACTION)[number];
@@ -55,7 +55,7 @@ export type GateDAction = (typeof GATES_D_ACTION)[number];
 /** Les SÉLECTEURS de candidats qu'une action nomme (`candidates`), implémentés par `ACTION_CANDIDATES`. */
 export const SELECTEURS_D_ACTION = [
   'montures-adjacentes', 'stations-a-prendre', 'pieces-servables', 'pieces-a-bord', 'piece-poussable', 'cibles-soin', 'cibles-aspersion', 'sorts-dissipables',
-  'sorts-a-dissiper', 'competences-avantage', 'attaques-de-trait', 'attaques-de-zone', 'sorts-du-heros', 'sorts-en-action-gratuite', 'parchemins', 'runes-a-frapper', 'etats-retirables', 'gestes-offerts', 'gestes-offerts-de-mouvement', 'gestes-offerts-gratuits', 'etats-de-la-coque',
+  'sorts-a-dissiper', 'competences-avantage', 'attaques-de-trait', 'attaques-de-zone', 'sorts-du-heros', 'sorts-en-action-gratuite', 'sorts-sans-test', 'parchemins', 'runes-a-frapper', 'etats-retirables', 'gestes-offerts', 'gestes-offerts-de-mouvement', 'gestes-offerts-gratuits', 'etats-de-la-coque',
   'consommables', 'objets-portes', 'armes-a-distance', 'armes-a-recharge', 'armes-qui-entravent', 'runes-a-reveiller', 'munitions-compatibles', 'manoeuvres-sur-soi',
   'manoeuvres-sur-soi-gratuites', 'sets-d-armes', 'objets-au-sol', 'allies-a-portee-de-voix', 'allies-sans-bouclier-adjacents', 'cibles-de-la-monture',
 ] as const;

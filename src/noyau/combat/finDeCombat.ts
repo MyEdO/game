@@ -21,6 +21,7 @@ import type { Applique } from '../../engine/faits';
 import { setVesselHull, persistHullWounds, coqueDuNavireDeCampagne, ecrireLesEffetsDuNavire } from '../voyageEnMer/coque';
 import { postesDeLaCoque } from '../../engine/vehicle';
 import { estLeNavireDeCampagne, garderLaCoque, rendreLesPieces } from '../monde/coqueDeCampagne';
+import { rendreLesGensDuBord } from '../gensDuBordEnBataille';
 import type { IssuesDesCamps } from '../../engine/combat';
 import { clearEngagementOf } from '../../engine/engagement';
 import { mouvementImpose, refusDeLaMontureEmportee } from '../refusDuTour';
@@ -42,12 +43,12 @@ import { dataLabel } from '../../data/schemas/dataLabel';
 import { synchroniserLesEtatsNavals } from '../../engine/shipCritical';
 import { tenirLesBetesDuNavire } from '../navireOps';
 import { brulerHorsDuRound, eteindreLeFeu, fixerLUsureDuMateriel } from '../incendieDeCoque';
-import { monterLesVagues, resolveShipUnits } from '../shipCrew';
+import { balayerLesNavires } from './renforts';
 import { adversesEnJeu, seFinitSansLeGroupe } from './blocsEnJeu';
-import { faireEntrerLaReserve, SANS_RENFORT, type RenfortsEntres } from '../entreeDesHeros';
 import { accueillirLesRenforts } from './entreeEnLice';
 import { beginShipwreck } from '../shipwreck';
-import { isInanimate } from '../../engine/structures';
+import { isEngin, isInanimate } from '../../engine/structures';
+import { retirerLePoste } from '../../engine/items/lacher';
 import {
   actorIn,
   apresLeReport,
@@ -77,7 +78,7 @@ import { ficheDuPnjDeScene } from '../monde/sceneNpc';
 import { garanti } from '../../lib/garanti';
 import { tableTotale } from '../../lib/tableTotale';
 import { touchActors } from '../combatOrParty';
-import { adverseAuGroupe, campOf, CAMPS_ADVERSES, estUnHeros, followsCharacterRules, type CampDeLaRencontre } from '../../engine/relations';
+import { adverseAuGroupe, campOf, CAMPS_ADVERSES, followsCharacterRules, type CampDeLaRencontre } from '../../engine/relations';
 import type { Camp } from '../../engine/relations';
 import { payerLesVictoires } from '../paieDesAmbitions';
 import {
@@ -110,7 +111,7 @@ import { combatStakeRef, derivedStake } from '../../data/schemas/catalogue/enjeu
 import { toBrass, fromBrass } from '../../engine/money';
 import { perdreUnHomme } from '../marques';
 import { partyMoneyTotal, condCtx } from '../bourseFlow';
-import type { Scene, VictoryCondition } from '../monde/scene';
+import { usurerLesStructures, type Scene, type VictoryCondition } from '../monde/scene';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { mouvementDonne, mountOf, reserveDeCourse, movementRemaining, desengagerLeCouple } from '../mount';
 import { distanceDeCombat } from '../monde/lineOfSight';
@@ -359,6 +360,7 @@ export function constaterLesMisesHorsDeCombat(get: Get, set: SetFn): void {
       touche = true;
     }
     if (retarderLaMort(battle, c, catalogue)) { touche = true; continue; }
+    if (battle && isEngin(c) && isOutOfAction(c, catalogue)) for (const poste of c.postes ?? []) retirerLePoste(c, poste, battle.combatants, catalogue);
     touche ||= !!c.reduitAZero || !!c.blessuresRegagnees;
     const gardes = [c.zeroNotifie, c.slainNotified, c.mortNotifiee];
     for (const { actorId, lines } of notifySlain(get, set, c)) if (lines.length) journaliser(get, set, lines, 'mort', { actorId });
@@ -474,7 +476,7 @@ export function castNearCorruption(get: Get, lanceur: Combatant): boolean {
   const { flags, scene, battle, catalogue: cat } = get();
   if (flags['corruption'] || (scene && expositionDesDecors(scene, null, cat))) return true;
   const horsDeCause = !politiqueDIncantation('influenceCorruptrice', cat).lanceurCompris;
-  if (battle && worstCorruptionExposure(horsDeCause ? battle.combatants.filter((c) => c.id !== lanceur.id) : battle.combatants, catalogueDu(get()))) return true;
+  if (battle && worstCorruptionExposure(battle.combatants, horsDeCause ? lanceur : null, cat)) return true;
   const combatants = battle ? battle.combatants : get().party;
   const horsDeCompte = maitriseLaMalepierre(lanceur, cat);
   return combatants.some((c) => (!horsDeCompte && !!malepierreItemOf(c)) || exposeChaqueJour(get, c));
@@ -589,13 +591,12 @@ export function ouvrirLesContagions(get: Get, set: SetFn, ids: readonly string[]
   for (const { id, aTirer } of epreuves) ouvrirLesEpreuves(get, set, id, aTirer);
 }
 
-/** Pire Degré d'EXPOSITION à la Corruption que portent les non-héros parmi les `combattants` de la rencontre, quel que
- *  soit leur camp, désigné par l'id de son Trait — `null` si aucun n'est corrompu.
- *  LDB 85 l.87 ; LDB 19 l.27, l.41 */
-function worstCorruptionExposure(combattants: readonly Combatant[], cat: Catalogue): ExposureLevel | null {
-  return pireExposition(combattants
-    .filter((c) => !estUnHeros(c))
-    .flatMap((c) => degresDExposition(c, cat)));
+/** Pire Degré d'EXPOSITION à la Corruption que `combattants`, quel que soit leur camp, font subir à `c`, et le premier qui le porte ;
+ *  `null` si aucun autre que lui n'est corrompu. LDB 85 l.87 ; LDB 19 l.27, l.41 */
+function worstCorruptionExposure(combattants: readonly Combatant[], c: Pick<Combatant, 'id'> | null, cat: Catalogue): { niveau: ExposureLevel; auteurId: string } | null {
+  const corrompus = combattants.filter((x) => x.id !== c?.id).map((x) => ({ auteurId: x.id, degres: degresDExposition(x, cat) }));
+  const niveau = pireExposition(corrompus.flatMap((x) => x.degres));
+  return niveau && { niveau, auteurId: garanti(corrompus.find((x) => x.degres.includes(niveau)), niveau, 'porteur du Degré').auteurId };
 }
 
 /**
@@ -658,7 +659,6 @@ export function openCombatEndCascade(get: Get, set: SetFn, issues: IssuesDesCamp
  * Les marqueurs sont consommés ici. La bataille donne ses issues `issues` à la séquence ouverte (`combatEndBoundary`).
  */
 export function ouvrirLaFinDeRencontre(get: Get, set: SetFn, combattants: readonly Combatant[], issues?: IssuesDesCamps): void {
-  const affrontee = worstCorruptionExposure(combattants, catalogueDu(get()));
   const steps: BuiltCascadeStep[] = [];
   const monos: BuiltCascadeStep[] = [];
   const inlineLines: EntreeDuJournal[] = [];
@@ -682,10 +682,11 @@ export function ouvrirLaFinDeRencontre(get: Get, set: SetFn, combattants: readon
     }
   }
   inlineLines.push(...drainPendingLog(get, set).map((e) => e.entree));
-  const exposes = new Map<string, { c: Combatant; niveau: NonNullable<ReturnType<typeof decideCombatEndHeroTests>['corruption']>; contenue?: Difficulty }>();
+  const exposes = new Map<string, { c: Combatant; niveau: NonNullable<ReturnType<typeof decideCombatEndHeroTests>['corruption']>; contenue?: Difficulty; auteurId?: string }>();
   for (const c of combattants) {
     if (c.dead || !(followsCharacterRules(c) || possessionEnJeu(get(), c.id)?.nature === 'bete')) continue; // LDB 18 l.5 ; LDB 20 l.14, l.25, l.200 ; #143 ; #6306
-    const decided = decideCombatEndHeroTests(c, affrontee, dayIndex(get().gameTime), get().catalogue);
+    const affrontee = worstCorruptionExposure(combattants, c, catalogueDu(get()));
+    const decided = decideCombatEndHeroTests(c, affrontee?.niveau ?? null, dayIndex(get().gameTime), get().catalogue);
     for (const d of decided.diseases) {
       // L'id porte l'ENTRÉE DE RÈGLE en plus de la maladie : l'Infection post-critique et la Contagion
       // peuvent viser la MÊME maladie chez le MÊME personnage (LDB 20 l.86 vs l.25/l.51) — deux étapes de
@@ -701,12 +702,12 @@ export function ouvrirLaFinDeRencontre(get: Get, set: SetFn, combattants: readon
       pousseSi(monos, step);
     }
     steps.push(...etapesDesEpreuves(c.id, decided.aTirer, steps.length, get().catalogue));
-    if (decided.corruption) exposes.set(c.id, { c, niveau: decided.corruption, contenue: decided.contenue });
+    if (decided.corruption) exposes.set(c.id, { c, niveau: decided.corruption, contenue: decided.contenue, ...(affrontee?.niveau === decided.corruption ? { auteurId: affrontee.auteurId } : {}) });
   }
   // ADE3 70 l.47
-  for (const { c, niveau, contenue } of [...exposes.values()]) for (const lie of liesParLaCorruption(get(), c)) if (!exposes.has(lie.id)) exposes.set(lie.id, { c: lie, niveau, contenue });
-  for (const { c, niveau, contenue } of exposes.values()) {
-    pousseSi(monos, etapeDExposition(c, { niveau }, 'physique', contenue, undefined, get().catalogue));
+  for (const { c, niveau, contenue, auteurId } of [...exposes.values()]) for (const lie of liesParLaCorruption(get(), c)) if (!exposes.has(lie.id)) exposes.set(lie.id, { c: lie, niveau, contenue, ...(auteurId === undefined || auteurId === lie.id ? {} : { auteurId }) });
+  for (const { c, niveau, contenue, auteurId } of exposes.values()) {
+    pousseSi(monos, etapeDExposition(c, { niveau, auteurId }, 'physique', contenue, undefined, get().catalogue));
   }
   // Rangée qui rejoint la cascade influençable : porteur SURFACÉ (#1262 — le héros d'un autre siège en
   // est, c'est SON joueur qui roule) et pas hors d'action, sinon par sa fuite. `isOutOfAction` est le critère MÉTIER du
@@ -853,6 +854,7 @@ export function finalizeBattle(get: Get, set: SetFn): void {
   // Une invocation née de la rencontre reste en scène pour sa durée d'horloge. LDB 46 l.96
   for (const c of battle.combatants) if (scene && !entIds.has(c.id) && c.pos && survitALaRencontre(c) && !isOutOfAction(c, cat)) poserEnScene(get, set, sortieDeRencontre(c, c, sortieDuReport, cat));
   garderLesAbsents(get, set, battle);
+  endLines.push(...rendreLesGensDuBord(get, set));
   // Possession en pièce (#618 SOCLE POSSESSIONS) — convention `Combatant.id === Possession.uid` (`pos-N`).
   // Morte → `destroyed:true` (items/cargo restent CO-LOCALISÉS sur la Possession, comme la bête abandonnée en
   // voyage, `travelFlow.ts`) ; une bête ou un serviteur, vif ou mort, garde son état de corps tel qu'il sort de la rencontre pour un
@@ -929,6 +931,10 @@ export function finalizeBattle(get: Get, set: SetFn): void {
     estNavire(c, cat) ? c.dead === true || ETATS_HORS_DE_COMBAT.vehicule.some((id) => hasCondition(c, id, cat)) : (isOutOfAction(c, cat) && !vaincuEnVie(c)) || !!enFuite(c) || emmenees.includes(c.id) || (!!c.summon && !survitALaRencontre(c));
   const fallen = battle.combatants.filter((c) => entIds.has(c.id) && (vehiculesPossedes.includes(c.id) || quitteLaScene(c))).map((c) => c.id);
   if (fallen.length) removeEntities(get, set, fallen);
+  const { scene: apres } = get();
+  if (!apres) return;
+  const usee = usurerLesStructures(apres, battle.combatants.flatMap(({ structureEdge: arete, wounds }) => (arete ? [{ arete, perdues: wounds.max - wounds.current }] : [])));
+  if (usee !== apres) set({ scene: usee });
 }
 
 /** SORTIE À SEUIL (#215) — sweep de `checkBattleOver` pour un objectif `woundsThreshold` : dès qu'une
@@ -1015,16 +1021,8 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
   if (defaireLesCouples(get, set)) verser(drainPendingLog(get, set).map((e) => e.entree));
   if (scene) verser(evacuerLesVehicules(battle, scene, { idNeuf: get().forgerUnId, catalogue: get().catalogue }));
   if (accorderLOrdreDesAppareils(get, set)) balaye = true;
-  // Les renforts, puis les navires comme UNITÉS (MDG 59-77) : une coque COULÉE emporte son équipage par-dessus bord, une coque sans équipage en
-  // état est PRISE et sort du combat. La réserve d'abordage d'une coque monte AVANT qu'elle soit déclarée prise. MDG 79 l.62, l.68
-  const balayerLesNavires = (b: BattleState): RenfortsEntres => {
-    const vagues = scene ? monterLesVagues(get(), b, scene) : SANS_RENFORT;
-    const reserve = b.round >= (b.scenario?.reserve?.auRound ?? Infinity) ? faireEntrerLaReserve(get, b) : SANS_RENFORT;
-    const journal = [...vagues.journal, ...reserve.journal, ...resolveShipUnits(b.combatants, get().catalogue)];
-    return { entrants: [...vagues.entrants, ...reserve.entrants], journal };
-  };
-  const renforts = balayerLesNavires(battle);
-  verser(renforts.journal);
+  const renforts = balayerLesNavires(get, battle);
+  verser(renforts.lignes);
   // Reddition à seuil de dommage (#215) : une cible sous le seuil de son objectif `woundsThreshold` sort du combat.
   verser(resolveSurrenderThreshold(battle, battle.victoryCondition, get().catalogue));
   // Les lignes de grappin rompues, et l'échappée. MSRC 43 l.70
@@ -1040,8 +1038,8 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
   if (enFuite.length) {
     const b = get().battle!;
     // MDG 65 l.68 ; MDG 79 l.62, l.68 ; MSRC 43 l.72-74
-    const navires = balayerLesNavires(b);
-    journaliser(get, set, [], 'information', { extra: [...evLines(enFuite, 'fuite'), ...evLines([...navires.journal], 'detail')] });
+    const navires = balayerLesNavires(get, b);
+    journaliser(get, set, [], 'information', { extra: [...evLines(enFuite, 'fuite'), ...evLines([...navires.lignes], 'detail')] });
     bus.emit(EVT.SCENE_DIRTY);
     accueillirLesRenforts(get, set, navires.entrants);
   }

@@ -191,6 +191,7 @@ import { phaseOfKind } from './recapLine';
 import { buildSeaPlan, millesDeCroisiere } from './voyageEnMer/traversee';
 import { refusDuDepartEnMer } from './voyageEnMer/croisiere';
 import { runSeaDay, startFastVoyage } from './voyageEnMer/journee';
+import { embarquer } from './voyageEnMer/bord';
 import { cloturer } from './effets/suites';
 import { zoneDuTrajet } from './voyageEnMer/meteo';
 import { syncHullWoundsFromVessel, synchroniserAvariesDuNavire, coqueDuNavireDeCampagne } from './voyageEnMer/coque';
@@ -608,7 +609,7 @@ export function devisDeTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageur
   const aSec = !passagePayant && !coqueFluviale && refusDuMontant(s, fromBrass(dus.postes + dus.octrois), cotisation) !== null;
   const attele = aSec && partyLandPossessions(groupe ? s : vueDeLaCompagnie(s, voyageurs.compagnie)).some((p) => p.nature === 'vehicule'); // EDOC 059 l.7
   const contourne = aSec && !attele && dus.postes > 0;
-  const kmh = vol ? vol.kmh : enPassager ? millesDeCroisiere(enPassager.movement, cat) / hours : coqueFluviale ? vitesseDeDescente(route, mode, coqueFluviale, cat)
+  const kmh = vol ? vol.kmh : enPassager ? millesDeCroisiere(enPassager.movement, regle('mer-voguer-de-nuit', cat), cat) / hours : coqueFluviale ? vitesseDeDescente(route, mode, coqueFluviale, cat)
     : vitesseSurLaRoute(map, solDeLaRoute(map, route, contourne, possede, cat), marcheurs, s.possessions, mode, allure, cat, mene, etapes === undefined ? undefined : { nombre: etapes, heures: hours }, aPied);
   const premierJour = enPassager ? hours : travelDayBudget(hours, prior);
   const plan = travelPlanCalc(route.km, kmh, hours, premierJour);
@@ -758,7 +759,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
       flux: 'voyage', moment: 'depart', vers: designeLeLieu(get().worldMap, to.id), distance: distanceDeRoute(route.km, routeEnMer(route, get().catalogue)),
       moyen: { navire: { id: seaPlan.vehicle!.id, nom: nomDe(seaPlan.vehicle!) }, eaux: 'mer' },
     })]);
-    runSeaDay(get, set);
+    cloturer(get, set, embarquer(get, set), [{ verbe: 'poursuivreLaTraversee' }]);
     return;
   }
 
@@ -786,8 +787,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
       flux: 'voyage', moment: 'depart', vers: designeLeLieu(get().worldMap, to.id), distance: distanceDeRoute(route.km, routeEnMer(route, get().catalogue)),
       moyen: { navire: { id: navirePlan.vehicle!.id, nom: nomDe(navirePlan.vehicle!) }, eaux },
     })]);
-    if (eaux === 'air') runAirDays(get, set);
-    else runRiverDays(get, set);
+    cloturer(get, set, embarquer(get, set), [{ verbe: 'poursuivreLaTraversee' }]);
     return;
   }
 
@@ -878,10 +878,8 @@ export function reprendreLeVoyage(get: Get, set: Set): void {
   // Mer (#275 Ronde 2 cran 3, Décision c) : `runSeaDay` ne ré-entre dans AUCUNE FSM — si une cascade de
   // voyage vit ENCORE (suspendue derrière le combat qui vient de finir), son garde de tête est un no-op
   // (l'arbitre la remontre) ; sinon elle enchaîne le jour suivant (`buildSeaDayCascade`).
-  if (plan.sea) { runSeaDay(get, set); return; }
-  if (plan.river) { runRiverDays(get, set); return; } // descente fluviale : résolution fluviale
-  if (plan.air) { runAirDays(get, set); return; }
-  runTravelDays(get, set);
+  if (plan.sea || plan.river || plan.air) cloturer(get, set, embarquer(get, set), [{ verbe: 'poursuivreLaTraversee' }]);
+  else runTravelDays(get, set);
 }
 
 /** Le récapitulatif du segment de voyage qui part de `plan`, ses journées `days`. PUR. */
@@ -1738,6 +1736,7 @@ export const TABLES = {
   famillesTirables: [tablesDuCiel],
   clotures: {
     cloreLePasDeCourse,
+    poursuivreLaTraversee: continueTravelAfterNight,
     debarquer: (get, set) => {
       const plan = get().travelPlan;
       if (!plan) return;

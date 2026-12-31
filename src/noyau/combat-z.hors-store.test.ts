@@ -97,6 +97,7 @@ describe('lancerLeCombat — partyPos.z (étage du groupe) se propage aux Combat
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
     banc.setState({ party: [hero] });
     const scene = structuredClone(testScene());
+    scene.layers.push({ ...structuredClone(scene.layers[0]), z: 1 });
     banc.getState().lancerLaScene(scene);
     banc.setState({ partyPos: { ...banc.getState().partyPos, z: 1 } });
     banc.getState().lancerLeCombat('enc-mutants');

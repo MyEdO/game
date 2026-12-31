@@ -32,15 +32,23 @@ export const pendingJouable = <P extends PendingBase, Slot extends PendingBase>(
 };
 /** L'annulation du pending est-elle ouverte par le prédicat de sa déclaration (`clotures.annuler`) ? */
 export const annulationLevee = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>, p: P): boolean => typeof spec.clotures?.annuler === 'function' && spec.clotures.annuler(p);
+/** La rangée que vise `pid`, ou, sans lui, celle que désigne un flux séquentiel (`multi.courante`). */
+export const pidVise = <P extends PendingBase, Slot extends PendingBase>({ multi }: RollFlowSpec<P, Slot>, p: P, pid?: string): string | undefined => {
+  const courante = pid === undefined ? multi?.courante?.(p) : undefined;
+  return courante ? multi!.idOf(courante) : pid;
+};
 /** Le SLOT ciblé, en LECTURE : un slot que le flux séquentiel refuse n'est pas lu, et rien ne s'écrit. */
 export const slotLu = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>, get: Get<Jeu>, p: P, pid?: string): Slot | null => {
   if (!spec.multi) return p as unknown as Slot;
-  if (pid != null && spec.multi.refusDuSlot?.(get(), pid)) return null;
-  return slotDe(spec, p, get(), pid);
+  const vise = pidVise(spec, p, pid);
+  if (vise != null && spec.multi.refusDuSlot?.(get(), vise)) return null;
+  return slotDe(spec, p, get(), vise);
 };
-/** Le slot `pid` (le premier sans `pid`) d'un flux séquentiel, sans juger son refus. */
+/** Le slot `pid` d'un flux à plusieurs jets, sans juger son refus ; sans `pid`, celui de `multi.courante` ou, sans elle, le premier. */
 export const slotDe = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>, p: P, s: Jeu, pid?: string): Slot | null => {
-  const slots = spec.multi!.slots(p, s);
+  const { slots: slotsDe, courante } = spec.multi!;
+  if (pid == null && courante) return courante(p) ?? null;
+  const slots = slotsDe(p, s);
   return (pid != null ? slots.find((x) => spec.multi!.idOf(x) === pid) : slots[0]) ?? null;
 };
 /** Le PREMIER jet du slot (non lancé, que le patch pose), quel que soit le geste qui le pose — lancer, dé choisi,
@@ -69,12 +77,13 @@ export const locate = <P extends PendingBase, Slot extends PendingBase>(spec: Ro
     } };
   }
   const s = get();
-  const refus = pid != null ? spec.multi.refusDuSlot?.(s, pid, enFace) : null;
+  const vise = pidVise(spec, p, pid);
+  const refus = vise != null ? spec.multi.refusDuSlot?.(s, vise, enFace) : null;
   if (refus) {
     refuserGeste(get, set, refus);
     return null;
   }
-  const slot = slotDe(spec, p, s, pid);
+  const slot = slotDe(spec, p, s, vise);
   if (!slot) return null;
   const slots = spec.multi.slots(p, s);
   return { slot, commit: (patch, opts) => {

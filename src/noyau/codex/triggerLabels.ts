@@ -31,6 +31,7 @@ export const onLabel = (on: TriggeredEffect['on'], cat: Catalogue): string =>
 export const libelleDePeriode = (tousLes: PeriodeDHorloge): string => {
   if ('minutes' in tousLes && tousLes.minutes > MINUTES_PER_DAY && tousLes.minutes % MINUTES_PER_DAY === 0) return t('codex.periode.jours', { n: tousLes.minutes / MINUTES_PER_DAY });
   if ('minutes' in tousLes) return tousLes.minutes === 1 ? t('codex.periode.minute') : t('codex.periode.minutes', { n: tousLes.minutes });
+  if ('jours' in tousLes && tousLes.heure !== undefined) return tousLes.jours === 1 ? t('codex.periode.jourA', { h: tousLes.heure }) : t('codex.periode.joursA', { n: tousLes.jours, h: tousLes.heure });
   if ('jours' in tousLes) return tousLes.jours === 1 ? t('codex.periode.jour') : t('codex.periode.jours', { n: tousLes.jours });
   if ('semaines' in tousLes) return tousLes.semaines === 1 ? t('codex.periode.semaine') : t('codex.periode.semaines', { n: tousLes.semaines });
   return tousLes.mois === 1 ? t('codex.periode.unMois') : t('codex.periode.mois', { n: tousLes.mois });
@@ -39,6 +40,6 @@ export const libelleDePeriode = (tousLes: PeriodeDHorloge): string => {
 /** Le moment d'un effet déclenché : la période de l'effet d'horloge, sinon le nom de son déclencheur. */
 export const momentLabel = ({ trigger, tousLes }: TriggeredEffect): string => (estPeriodeDHorloge(tousLes) ? libelleDePeriode(tousLes) : libelleDeValeur(effectTriggerSchema, trigger));
 
-/** L'en-tête d'un effet déclenché : son moment et le type d'attaque qui le filtre, puis la cible de son effet. */
+/** L'en-tête d'un effet déclenché : son moment et ce qui le filtre (type d'attaque, État psychologique, Caractéristique ou Compétences du Test, Sorts), puis la cible de son effet. */
 export const enteteDEffetDeclenche = (e: TriggeredEffect, cat: Catalogue): string =>
-  `${momentLabel(e)}${e.attackType ? ` (${libelleDeValeur(genreDArmeSchema, e.attackType)})` : ''}${e.psychType ? ` (${refLabel('psychologies', { id: e.psychType }, undefined, cat)})` : ''}${e.memeRange ? t('codex.trigger.memeRange') : ''}${e.surLeSortOuvert ? t('codex.declencheur.surLeSortOuvert') : ''}${e.spells ? ` (${e.spells.map((id) => refLabel('spells', { id }, undefined, cat)).join(', ')})` : ''}${e.parLeLanceur ? t('codex.declencheur.parLeLanceur') : ''} — ${onLabel(e.on, cat)}`;
+  `${momentLabel(e)}${e.attackType ? ` (${libelleDeValeur(genreDArmeSchema, e.attackType)})` : ''}${e.psychType ? ` (${refLabel('psychologies', { id: e.psychType }, undefined, cat)})` : ''}${e.characteristic ? ` (${refLabel('characteristics', { id: e.characteristic }, undefined, cat)})` : ''}${e.skills ? ` (${e.skills.map(({ id }) => refLabel('skills', { id }, undefined, cat)).join(', ')})` : ''}${e.memeRange ? t('codex.trigger.memeRange') : ''}${e.surLeSortOuvert ? t('codex.declencheur.surLeSortOuvert') : ''}${e.spells ? ` (${e.spells.map((id) => refLabel('spells', { id }, undefined, cat)).join(', ')})` : ''}${e.parLeLanceur ? t('codex.declencheur.parLeLanceur') : ''} — ${onLabel(e.on, cat)}`;

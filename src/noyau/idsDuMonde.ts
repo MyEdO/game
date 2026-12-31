@@ -4,7 +4,7 @@
  *  du `battle` courant. Les compteurs voyagent dans la save et dans l'instantané coop. Seul l'hôte
  *  les écrit. L'id d'un héros de roster vient de l'entropie de la plateforme, que l'hôte passe à `engagerLeHeros`
  *  (`hote/roster.ts`). */
-import { GENRES_D_ID, idDuGenre, type FabriqueDId, type GenreDId } from '../engine/fabriqueDId';
+import { GENRES_D_ID, idDuGenre, parOrdreDeForge, type FabriqueDId, type GenreDId } from '../engine/fabriqueDId';
 import { prefixeDId } from '../lib/idDeHerosDuRoster';
 import type { EtatDeJeu } from './etat';
 import type { Get, PatchDeFlux, SetDesClesReservees } from './flowTypes';
@@ -45,10 +45,10 @@ export const auCompteurDuMonde = <T>(valeur: T, prochainId: number): T => repren
 
 const OBJETS = new RegExp(`\\b${prefixeDId('it')}(?!1\\d{12}\\b)\\d+\\b`, 'g');
 
-/** Le texte JSON `json`, ses objets du monde désignés par leur rang dans `objets`, leurs ids dans l'ordre : deux états qui ne diffèrent que
+/** Le texte JSON `json`, ses objets du monde désignés par leur rang dans `objets`, leurs ids dans leur ordre de forge (`parOrdreDeForge`) : deux états qui ne diffèrent que
  *  par le compteur dont ils ont forgé les leurs donnent le même. PUR. MyEdO/game#7989 */
 export function sansLeCompteurDesObjets(json: string): { json: string; objets: readonly string[] } {
-  const objets = [...new Set(json.match(OBJETS))].sort();
+  const objets = [...new Set(json.match(OBJETS))].sort(parOrdreDeForge);
   const rangs = new Map(objets.map((id, i) => [id, `it#${i}`]));
   return { json: json.replace(OBJETS, (id) => rangs.get(id)!), objets };
 }

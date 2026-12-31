@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
 import { findTableEntry } from '../engine/tables';
 import { tableDesCritiquesDeStructure } from './schemas/catalogue/structureCriticals';
+import { rangee } from './schemas/defs/combat/structure-criticals';
 import { validateDataset } from './schemas/validate';
 import structureCriticalsJson from './structure-criticals.json';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
@@ -24,12 +25,10 @@ describe('Blessures critiques sur une Structure (AA 77 l.24-35) — 3ᵉ famille
   it('« T » = Blessure Triviale (0 PB, ne compte pas) ; « Effondrement » détruit', () => {
     const trivial = findTableEntry(tableDesCritiquesDeStructure(cat), 1); // Ébréchée
     expect(trivial.id).toBe('ebrechee');
-    expect(trivial.blessures).toBe(0);
-    expect(trivial.trivial).toBe(true);
+    expect(trivial.blessures).toBe('triviale');
     const destroyed = findTableEntry(tableDesCritiquesDeStructure(cat), 100); // Effondrement
     expect(destroyed.id).toBe('effondrement');
-    expect(destroyed.destroyed).toBe(true);
-    expect(destroyed.blessures).toBeNull();
+    expect(destroyed.blessures).toBe('detruite');
   });
 
   it('Blessures par sévérité (Secouée 1 → Effondrement partiel 3)', () => {
@@ -38,4 +37,7 @@ describe('Blessures critiques sur une Structure (AA 77 l.24-35) — 3ᵉ famille
     expect(findTableEntry(tableDesCritiquesDeStructure(cat), 85).id).toBe('effondrement-partiel');
     expect(findTableEntry(tableDesCritiquesDeStructure(cat), 85).blessures).toBe(3);
   });
+
+  it.each(['triviale', 'detruite', 1])('la case Blessures dit « %s »', (blessures) => expect(rangee.shape.blessures.safeParse(blessures).success).toBe(true));
+  it.each([0, -1, null, 'autre'])('la case Blessures refuse « %s »', (blessures) => expect(rangee.shape.blessures.safeParse(blessures).success).toBe(false));
 });

@@ -55,6 +55,9 @@ export const critiquesReparables = (coque: Pick<Combatant, 'bodyShape' | 'critEn
 /** Ce que le Critique `cle` a emporté se remplace-t-il au lieu de se réparer ? MDG 70 l.110-112. PUR. */
 export const aRemplacer = (cle: string, cat: Catalogue): boolean => entreeDuCritiqueDeNavire(cle, cat).entree.reparation === 'remplacer';
 
+/** Les heures que demande la réparation du Critique `cle` : le chiffre de sa rangée. MDG 70 l.41. PUR. */
+export const heuresDeReparation = (cle: string, cat: Catalogue): number => garanti(entreeDuCritiqueDeNavire(cle, cat).entree.min, cle, 'heures de la réparation');
+
 /** Les passifs des Critiques `cles` : ceux de leur rangée, ou, réparée de fortune, ceux de la réparation, une seule fois par rangée.
  *  MDG 70 l.58-102 ; MSRC 29 l.39. PUR. */
 export function passifsDesCritiques(cles: readonly string[] | undefined, cat: Catalogue): { op: OpPassive; entree: ShipCritEntry; deFortune: boolean }[] {
