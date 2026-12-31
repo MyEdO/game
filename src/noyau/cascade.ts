@@ -55,6 +55,8 @@ import type {
   CascadeTableResult,
   StepEvaluation,
 } from './pendings/cascade';
+import { apportsDuPorteur } from './soldeDuJet';
+import type { CandidatDuTest } from './pendings/test';
 import type { CascadeRollStep, CascadeTestStep } from './pendings/etape';
 import type { CascadeStepMeta } from './pendings/metaDEtape';
 import type { OpposedRowFreeze } from './pendings/gels';
@@ -128,6 +130,7 @@ import {
   jetPose,
   type IssueDecidee,
   auDRRequis,
+  seuilDeReussite,
   sommeDesDRComptes,
 } from '../engine/tests';
 import { issueDeTest } from '../engine/issueDeTest';
@@ -2301,13 +2304,21 @@ export function fenetreDesParticipants(s: Jeu & Partial<CatalogueDeLaPartie>): {
     const refusAvec = refus(avec);
     return refusAvec === null || refus([x]) !== null ? { valeur: avec, refus: refusAvec } : { valeur: [x], refus: null };
   };
+  const cat = catalogueDu(s);
+  // La cible de `c` s'il jette seul, les DR de sa fiche comptés comme à son dé (`apportsDuPorteur`). CRB 024 l.58-63
+  const cibleSeul = (c: CandidatDuTest): number => {
+    const [seul] = c.lignes;
+    const teste = c.teste ?? etape.teste;
+    const dr = teste && !('puissance' in teste) ? apportsDuPorteur(s, { ...contexteDuJet(etape), ...cadreRange(etape), teste }, porteurParId(s, c.id) ?? null, cibleDe(seul)).dr : 0;
+    return seuilDeReussite({ target: seul.target, drComptes: (seul.drComptes ?? 0) + dr }, undefined, cat);
+  };
   // Ce que chacun apporte au jet : sa cible seul, le Soutien qu'il donnerait au jeteur retenu. LDB 12 l.189 ; CRB 024 l.144
   const jeteur = candidats.find((c) => c.id === choisies[0]);
   const apportDe = (x: string): string => {
-    const seul = candidats.find((c) => c.id === x)?.lignes[0];
+    const seul = candidats.find((c) => c.id === x);
     const soutien = jeteur?.eligibles.some((a) => a.id === x) ? jeteur.lignes[1]?.support : undefined;
     return [
-      ...(seul ? [t('jet.participant.cible', { cible: seul.target })] : []),
+      ...(seul ? [t('jet.participant.cible', { cible: cibleSeul(seul) })] : []),
       ...(soutien ? [soutien.avantage ? t('jet.participant.avantage') : t('jet.participant.soutien', { bonus: avecSigne(soutien.bonus) })] : []),
     ].join(' · ');
   };

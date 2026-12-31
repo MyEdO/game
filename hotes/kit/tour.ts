@@ -640,7 +640,7 @@ function heroDuTest(b: Bouton, d: DessinsDeLHote): Testeur {
   const visage = b.page?.elements.find((e) => e.type === 'portrait');
   return {
     portrait: visage?.type === 'portrait' ? d.portrait(visage.combattant, 'menu', b.presse) : esc(b.libelle), choisi: b.presse,
-    attrs: `${b.refus === null ? `${gesteDuBouton(b)} role="button" tabindex="0" aria-pressed="${b.presse}" ` : ''}aria-label="${esc(b.libelle)}" data-bulle="${[b.libelle, b.refus].flatMap((x) => (x ? [esc(x)] : [])).join(' · ')}"`,
+    attrs: `${b.refus === null ? `${gesteDuBouton(b)} role="button" tabindex="0" aria-pressed="${b.presse}" ` : ''}aria-label="${esc(b.libelle)}" data-bulle="${[b.libelle, b.detail, b.refus].flatMap((x) => (x ? [esc(x)] : [])).join(' · ')}"`,
   };
 }
 

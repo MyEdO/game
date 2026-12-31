@@ -155,6 +155,16 @@ it('le Test tenté se choisit dans la bande des testeurs, hors des plaques du je
   expect(bande.textContent).toContain('Test tenté');
 });
 
+it('au réglage des participants, le survol d’un portrait dit le nom du héros et ce qu’il apporte au jet', () => {
+  const page = document.createElement('main');
+  const valeur = { ...bouton('jetRegler@cascade#participants/0', 'Gunnar', { type: 'jetRegler', args: ['cascade', 'participants', ['garde']] }, true), detail: '≤ 35 · Soutien +10' };
+  page.innerHTML = epreuveDuGroupe({
+    'fenetre.titre': [ligne('titre', 'Perception')],
+    'fenetre.reglages': [choix('jetRegler@cascade#participants', 'Participants', [valeur])], 'fenetre.corps': [jet()], 'fenetre.gestes': [partir],
+  }, dessins);
+  expect(page.querySelector('[data-primitive="testeurs"] [data-bulle]')?.getAttribute('data-bulle')).toBe('Gunnar · ≤ 35 · Soutien +10');
+});
+
 it('chaque rangée qui choisit son Test porte le nom de son testeur', () => {
   const page = document.createElement('main');
   page.innerHTML = epreuveDuGroupe({
