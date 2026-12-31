@@ -41,7 +41,6 @@ import {
   forceLImmunite,
   isPsychImmune,
   targetedTriggers,
-  psychologiesEclipsees,
   psychResolution,
   psychBranchFlow,
   cibleLabel,
@@ -238,10 +237,7 @@ function enregistrerLesPeursNeuves(get: Get, c: Combatant): EntreeDuJournal[] {
 
 /** Pose sans Test sur `c` les Peurs `neuves`, chacune nommant sa source, et rend ce que leurs poses ont fait. LDB 21 l.25 */
 export function poserLesPeurs(get: Get, c: Combatant, neuves: readonly SourceNeuve[]): EntreeDuJournal[] {
-  return [
-    ...neuves.flatMap((n) => applyOps(c, [opPsy.pose(PSY.peur, { indice: n.indice, sourceId: n.id, calmeDR: 0 })], { idNeuf: get().forgerUnId, auteurId: null, source: { kind: 'psychologie', id: PSY.peur }, label: n.label, catalogue: get().catalogue })),
-    ...psychologiesEclipsees(c, get().catalogue),
-  ];
+  return neuves.flatMap((n) => applyOps(c, [opPsy.pose(PSY.peur, { indice: n.indice, sourceId: n.id, calmeDR: 0 })], { idNeuf: get().forgerUnId, auteurId: null, source: { kind: 'psychologie', id: PSY.peur }, label: n.label, catalogue: get().catalogue }));
 }
 
 /** Verse les lignes de Psychologie `psy` (`psychology.json`) de `c` au journal de combat, à défaut de combat au journal. */
@@ -412,6 +408,5 @@ export function resolveCombatPsychRow(get: Get, set: SetFn, hero: Combatant, cp:
     const commun = { sorte: 'etendu', test: 'peur', porteur: nomDe(hero), objet: cp.sourceName, cumul: pas.calmeDR, cible: cp.indice } as const;
     progres.push(pas.echoue ? { ...commun, echoue: true } : commun);
   }
-  // Immunités croisées (LDB 21) : Animosité/Préjugé cèdent dès qu'on tombe sous un effet psy dominant.
-  return [...applique, ...valentPourLesAutres, ...progres, ...(phobie ? [phobie] : []), ...psychologiesEclipsees(hero, get().catalogue)];
+  return [...applique, ...valentPourLesAutres, ...progres, ...(phobie ? [phobie] : [])];
 }

@@ -8,6 +8,7 @@ import type { Availability } from '../engine/types';
  *  à la forme pronominale (`seRelever`). Trié, une action par ligne. */
 type ActionDuLexique =
   | 'acheter'
+  | 'achever'
   | 'actionner'
   | 'affecter'
   | 'affronter'
@@ -483,6 +484,7 @@ export type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFene
   | 'conscience'
   | 'conseil'
   | 'conserve'
+  | 'consigne'
   | 'constructeur'
   | 'consumer'
   | 'contact'
@@ -688,6 +690,7 @@ export type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFene
   | 'eloigne'
   | 'embuscade'
   | 'embusquer'
+  | 'evitement'
   | 'gemme'
   | 'pretire'
   | 'procede'

@@ -1505,7 +1505,7 @@ export function quantityStep(spec: QuantitySpec): BuiltCascadeStep | undefined {
 
 /** Ce qui est vrai de TOUTE étape mono : un porteur, un jet, sa situation. `actorId`/`base`/`mods`/
  *  `target` ne sont PAS des champs de déclaration — le mint les pose. */
-interface MonoBase extends Pick<CascadeStep, 'annulable' | 'decideur' | 'aLaMain' | 'enDefense' | 'autrePartie' | 'vsGroups' | 'vsStatus' | 'etat'> {
+interface MonoBase extends Pick<CascadeStep, 'annulable' | 'decideur' | 'aLaMain' | 'enDefense' | 'arme' | 'autrePartie' | 'vsGroups' | 'vsStatus' | 'etat'> {
   id: string;
   kind: GenreDEtape;
   label: PlayerText;

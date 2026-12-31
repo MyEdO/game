@@ -71,6 +71,30 @@ globalThis.fetch = async (demande, init) => {
   return rendre(chemin);
 };
 
+if (globalThis.XMLHttpRequest) {
+  // Un complément lu sur-le-champ (`complement/completer.ts`) : la page attend, sa part de sac aussi.
+  const { open, send } = XMLHttpRequest.prototype, entrees = new WeakMap();
+  XMLHttpRequest.prototype.open = function (methode, adresse, asynchrone = true, ...reste) {
+    const entree = asynchrone ? undefined : ENTREES[cheminDe(adresse)];
+    if (entree) entrees.set(this, entree);
+    else entrees.delete(this);
+    return open.call(this, methode, entree ? `${racine}sacs/${SACS[entree[0]][0]}` : adresse, asynchrone, ...reste);
+  };
+  XMLHttpRequest.prototype.send = function (corps) {
+    const entree = entrees.get(this);
+    if (!entree) return send.call(this, corps);
+    const [, debut, taille, longueur] = entree;
+    this.setRequestHeader('Range', `bytes=${debut}-${debut + taille - 1}`);
+    this.overrideMimeType('text/plain; charset=x-user-defined');
+    send.call(this, corps);
+    if (this.status !== 206 && this.status !== 200) return undefined;
+    const texte = this.status === 206 ? this.responseText : this.responseText.slice(debut, debut + taille);
+    const octets = Uint8Array.from(texte, (c) => c.charCodeAt(0) & 255);
+    Object.defineProperties(this, { status: { value: 200 }, responseText: { value: new TextDecoder().decode(longueur ? deplierLzma(octets, longueur) : octets) } });
+    return undefined;
+  };
+}
+
 const creer = URL.createObjectURL.bind(URL), revoquer = URL.revokeObjectURL.bind(URL);
 URL.createObjectURL = (objet) => {
   const adresse = creer(objet);

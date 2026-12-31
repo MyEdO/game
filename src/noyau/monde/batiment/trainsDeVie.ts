@@ -23,6 +23,12 @@ const CHAMBREE = [
 ] as const, RESERVE = [
   { choix: ['caisse', 'tonneaux-pile'] }, { choix: ['chandelle-au-clou'] }, { choix: ['etagere-de-planches', 'outils-muraux'] }, { choix: ['ballots-sous-scelles', 'pile-de-sacs'] }, { choix: ['caisse-a-claire-voie', 'tonneau'] },
   { choix: ['tas-de-bois', 'rouleau-de-cordage'] }, { choix: ['seaux-et-balai', 'tonneau-ouvert'] }, { choix: ['caisse', 'coffre-de-planches'], auSol: true },
+] as const, GRAIN = [
+  { choix: ['sacs-de-grain', 'pile-de-sacs'] }, { choix: ['chandelle-au-clou'] }, { choix: ['bac-a-grain'] }, { choix: ['pile-de-sacs'] }, { choix: ['sacs-de-grain'], auSol: true }, { choix: ['etagere-de-planches', 'outils-muraux'] }, { choix: ['chat', 'seaux-et-balai'], auSol: true, une: true },
+] as const, SALLE_DES_MALADES = [
+  { choix: ['lit-de-dispensaire'] }, { choix: ['chandelle-au-clou'] }, { choix: ['lit-de-dispensaire'] }, { choix: ['etagere-a-fioles'], une: true }, { choix: ['tabouret'], auSol: true }, { choix: ['lit-de-dispensaire'] }, { choix: ['rayonnage-a-linge', 'seaux-et-balai'] },
+] as const, SALLE_D_ARMES = [
+  { choix: ['heaumes-empanaches', 'vitrine-d-histoire-naturelle'] }, { choix: ['applique-murale'] }, { choix: ['trophee-de-piques', 'ecu-a-l-epee'] }, { choix: ['portrait-d-ancien', 'portrait-de-dame'] }, { choix: ['buste-sur-gaine'], auSol: true }, { choix: ['banc-a-dossier'], une: true }, { choix: ['etendard', 'trophee-de-cerf'] },
 ] as const, SELLERIE = [
   { choix: ['porte-selles'] }, { choix: ['chandelle-au-clou'] }, { choix: ['harnais-au-mur'] }, { choix: ['lit-de-planches'], une: true }, { choix: ['sacs-de-grain', 'bac-a-grain'] }, { choix: ['tas-foin'] }, { choix: ['coffre-de-planches'] },
 ] as const;
@@ -107,6 +113,16 @@ export const TRAINS_DE_VIE = {
       comble: [{ choix: ['caisse-de-livres'], auSol: true }, { choix: ['caisse', 'coffre'], auSol: true }, { choix: ['caisse-a-claire-voie'], auSol: true }],
     },
   },
+  dispensaire: {
+    label: 'Dispensaire', part: 0.32, besoins: {
+      rez: [{ choix: ['table-de-chirurgien'], auSol: true, une: true }, { choix: ['etagere-a-fioles', 'rayonnage-de-simples'] }, ...SALLE_DES_MALADES], etage: SALLE_DES_MALADES,
+      comble: [{ choix: ['malles-et-draps', 'coffre'], auSol: true }, { choix: ['paillasse'], auSol: true }, { choix: ['caisse'], auSol: true }],
+    },
+  },
+  musee: {
+    label: 'Musée', part: 0.24, besoins: { rez: SALLE_D_ARMES, etage: SALLE_D_ARMES, comble: [{ choix: ['malles-et-draps', 'caisse'], auSol: true }, { choix: ['tableaux-emballes'], auSol: true }] },
+  },
+  grenier: { label: 'Grenier à grain', part: 0.42, besoins: { rez: GRAIN, etage: GRAIN, comble: [{ choix: ['sacs-de-grain', 'pile-de-sacs'], auSol: true }] } },
   remise: {
     label: 'Remise', part: 0.4, besoins: { rez: [{ choix: ['charrette', 'brouette-du-fossoyeur', 'diable-de-debardeur'], auSol: true, une: true }, ...RESERVE], etage: RESERVE, comble: RESERVE },
   },

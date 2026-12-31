@@ -12,7 +12,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { francTireur } from '../engine/gages';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { horsDeCombatParMortSubite, isOutOfAction, partiDebout, sortirDeLaRencontre } from '../engine/conditions';
+import { estTue, isOutOfAction, partiDebout, sortirDeLaRencontre } from '../engine/conditions';
 import { isVehicle } from '../engine/coque';
 import type { Applique } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
@@ -46,9 +46,6 @@ const estMembre = (c: Combatant): boolean => !c.inert && !c.mountable && !isVehi
 
 /** Une perte qui compte au Test : tué, hors de combat ou réduit à 0 Blessure, jamais qui est parti debout. MSRC 43 l.72 */
 const estUnePerte = (c: Combatant, cat: Catalogue): boolean => !partiDebout(c) && (isOutOfAction(c, cat) || (!!c.wounds && c.wounds.current <= 0));
-
-/** Un abordeur tué : mort, ou mis hors de combat par la Mort subite (LDB 18 l.46 laisse ce choix au MJ). MSRC 43 l.74 */
-const estTue = (c: Combatant, cat: Catalogue): boolean => c.dead === true || horsDeCombatParMortSubite(c, cat);
 
 /** La morale de la bande `camp` : la sienne, celle de la rencontre pour les adversaires du groupe, sinon celle des règles
  *  optionnelles. MSRC 43 l.72-74 ; #5222 */
