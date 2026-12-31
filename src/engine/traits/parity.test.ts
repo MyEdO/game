@@ -19,6 +19,7 @@ import type { TraitInstance } from '../statEntry';
 // Traits dont la mécanique vit AILLEURS que dans les helpers de `dispatch` (la raison est documentée).
 const COUVERT_AILLEURS = new Map<string, string>([
   ['harmonise-a-la-magie', 'SWC 06 l.79 : ses effets sont rangés avec les Vents tourbillonnants, que tire `tirerLesVents`'],
+  ['venin-paralysant', 'Inconscient sur Blessures infligées, Test de Résistance : `effects` AUTHORÉ du trait (fireTriggers onHit)'],
   // Marques d'un Round posées par `grantTrait`, lues par la Condition `has` de l'ouverture et du DR des Dons (TOS 29 l.9).
   ['sang-verse-pour-khaine', 'ouverture ou DR d’un Don de Khaine (`ouverte`, `bonusSL`)'],
   ['mise-a-mort-pour-khaine', 'ouverture ou DR d’un Don de Khaine (`ouverte`, `bonusSL`)'],

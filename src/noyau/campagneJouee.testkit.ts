@@ -5,6 +5,7 @@ import { toBrass } from '../engine/money';
 import type { Combatant, Weapon } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { campsPresents } from './blocs';
 import { partyMoneyTotal } from './bourseFlow';
 import { poserLaCampagne } from './campagne.testkit';
 import { campagneDuJeu, paquetDuJeu } from './campagneLivree';
@@ -25,8 +26,8 @@ export let banc: Banc;
 export const get = () => banc.getState();
 
 /** Un héros sans Sixième Sens, qui devance les filatures. */
-export const heros = (label: string, seed: number, careerId: string) => {
-  const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId, label, seed });
+export const heros = (label: string, seed: number, careerId: string, speciesId = 'humains-reiklander') => {
+  const h = createHero({ idNeuf: idsDeTest, speciesId, careerId, label, seed });
   return { ...h, id: `h-${seed}`, talents: h.talents.filter((t) => t.talentId !== 'sixieme-sens') };
 };
 export const duo = (carriere = 'voleur') => [heros('Un', 1, carriere), heros('Deux', 2, 'soldat')];
@@ -48,11 +49,15 @@ export const aller = (x: number, y: number) => {
 };
 export const dialogue = () => get().dialogue?.dialogue.id;
 export const offertes = () => reponsesDuNoeud(get()).map((r) => r.id as string);
+/** Chaque Test en attente reçoit le dé suivant de `des`, le dernier valant pour la suite. */
+export function jouerLesTests(...des: number[]): void {
+  for (let i = 0; i < 40 && get().pendingCascade; i++) avanceEtapeCascade(banc.getState, () => des[Math.min(i, des.length - 1)] ?? 1);
+}
 /** Choisit la réponse `id` ; chaque Test qu'elle ouvre reçoit le dé suivant de `des`, le dernier valant pour la suite. */
 export function repondre(id: string, ...des: number[]): void {
   expect(offertes(), `« ${dialogue()} › ${get().dialogue?.nodeId} »`).toContain(id);
   get().fenetreChoisir('dialogue', 'reponse', id);
-  for (let i = 0; i < 40 && get().pendingCascade; i++) avanceEtapeCascade(banc.getState, () => des[Math.min(i, des.length - 1)] ?? 1);
+  jouerLesTests(...des);
   for (let i = 0; i < 3 && get().pendingLoot; i++) get().fenetreFermer('butin');
 }
 export const suivre = (...ids: string[]) => ids.forEach((id) => repondre(id));
@@ -69,12 +74,15 @@ export const sous = () => toBrass(partyMoneyTotal(banc.getState));
 export const heureDuJour = () => Math.floor((get().gameTime / 60) % 24);
 
 const MASSUE: Weapon = { ...MELEE, damage: { plusBF: false, flat: 60 } };
-/** Un coup décisif sur chacun de `ids`, puis les Rounds passent jusqu'à l'écran de la victoire. */
+/** Un coup décisif sur chacun de `ids`, renforts compris dès qu'ils entrent, puis les Rounds passent jusqu'à l'écran de la victoire. */
 export function vaincre(...ids: string[]): void {
   naitreDOffice(banc.getState);
   lancerLeRoundDu(banc);
-  for (const id of ids) { frapper(banc, combattant(get().party[1].id), combattant(id), [1, 99], MASSUE); draineCascade(banc.getState); vi.restoreAllMocks(); }
-  for (let round = 0; round < 15 && !get().battle!.over; round++) { franchirLeRound(banc, []); lancerLeRoundDu(banc); }
+  const debout = new Set(ids);
+  const frapperLesEntres = () => { for (const id of debout) if (get().battle!.combatants.some((c) => c.id === id)) { frapper(banc, combattant(get().party[1].id), combattant(id), [1, 99], MASSUE); draineCascade(banc.getState); vi.restoreAllMocks(); debout.delete(id); } };
+  frapperLesEntres();
+  for (let round = 0; round < 15 && !get().battle!.over; round++) { franchirLeRound(banc, []); lancerLeRoundDu(banc); frapperLesEntres(); }
+  expect([...debout], 'jamais entrés au combat').toEqual([]);
   expect(get().battle!.over?.groupe).toBe('victoire');
 }
 export const abattre = (...ids: string[]) => { vaincre(...ids); get().fenetreFermer('victoire'); };
@@ -82,7 +90,7 @@ export const abattre = (...ids: string[]) => { vaincre(...ids); get().fenetreFer
 export function tomber(): void {
   naitreDOffice(banc.getState);
   for (const h of get().party) combattant(h.id).wounds.current = 0;
-  finishCombatEnd(banc.getState, banc.setState, { groupe: 'defaite', ennemis: 'victoire' });
+  finishCombatEnd(banc.getState, banc.setState, { groupe: 'defaite', ennemis: 'victoire', ...Object.fromEntries(campsPresents(get().battle!).filter((camp) => camp !== 'groupe').map((camp) => [camp, 'victoire'])) });
   get().fenetreFermer('defaite');
   draineCascade(banc.getState);
 }

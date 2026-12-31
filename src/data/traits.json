@@ -6306,6 +6306,116 @@
     ]
   },
   {
+    "id": "venin-paralysant",
+    "type": "traits",
+    "label": "Venin paralysant",
+    "descRef": {
+      "book": "mort-sur-le-reik",
+      "ch": "24",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "venin-paralysant",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c9694f36206e6455"
+        }
+      ]
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "woundsDealt",
+                "op": ">",
+                "value": 0
+              },
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "immunity",
+                  "ref": {
+                    "id": "poison"
+                  }
+                }
+              }
+            ]
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "resistance"
+              },
+              "difficulty": "complexe",
+              "menace": "poison"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "inconscient"
+                    },
+                    "durationHours": {
+                      "minimum": 1,
+                      "of": {
+                        "sum": [
+                          {
+                            "dice": {
+                              "n": 1,
+                              "sides": 10
+                            }
+                          },
+                          {
+                            "times": {
+                              "of": {
+                                "bonusOf": "endurance"
+                              },
+                              "facteur": -1
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ],
+    "source": {
+      "book": "mort-sur-le-reik",
+      "page": 37
+    },
+    "rendu": null,
+    "value": {
+      "base": 100
+    },
+    "provenanceDeLaValeur": {
+      "maison": "équivalence : le Trait Venin ; valeur maison par équivalence, MyEdO/game#6609"
+    }
+  },
+  {
     "id": "vice",
     "type": "traits",
     "label": "Vice",

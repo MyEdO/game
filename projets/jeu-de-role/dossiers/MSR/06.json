@@ -1,0 +1,3837 @@
+{
+  "lecture": {
+    "date": "2026-12-31",
+    "commit": "43f0b6e25a8c4d5d0ad2bea63e774a235e8bab04"
+  },
+  "imperatifs": [
+    {
+      "id": "imp1",
+      "texte": "Deux lieux clés du village : la maison du médecin et le temple de Sigmar ; les chances de réussite sont grandement accrues si les PJ les ont explorés de fond en comble. Ce passage numérote la maison « Emplacement 5 », la description du village la numérote 3 (et 5 y désigne le moulin).",
+      "ref": [
+        "MSR 52 l.23",
+        "MSR 54 l.21",
+        "MSR 54 l.219"
+      ]
+    },
+    {
+      "id": "imp2",
+      "texte": "Comprendre la relation entre Rousseaux et dame Margritte est la clé de la réussite dans le village ; pour découvrir la vérité, les PJ devront parler à Rousseaux et aussi fouiller sa maison et sa cave.",
+      "ref": [
+        "MSR 54 l.23"
+      ]
+    },
+    {
+      "id": "imp3",
+      "texte": "La confiscation du bateau ne laisse aux PJ d'autre choix que de s'exécuter ; le bateau est amarré au quai de la porte d'écluse du château et tout paiement est rejeté.",
+      "ref": [
+        "MSR 53 l.59"
+      ]
+    },
+    {
+      "id": "imp4",
+      "texte": "Le temple de Sigmar renferme de nombreuses informations qui devraient aider les joueurs à comprendre ce qui se trame dans la baronnie de Wittgenstein.",
+      "ref": [
+        "MSR 54 l.139"
+      ]
+    },
+    {
+      "id": "imp5",
+      "texte": "Personne ne peut recevoir la Bénédiction de Sigmar plus d'une fois ; qui se moque, se montre irrespectueux ou n'annonce pas qu'il est prêt ne la recevra jamais.",
+      "ref": [
+        "MSR 54 l.159"
+      ]
+    },
+    {
+      "id": "imp6",
+      "texte": "Au Personnage béni qui répond oui, la voix annonce qu'elle enverra un signe et lui demande de trouver la source du Chaos qui gâte ses terres.",
+      "ref": [
+        "MSR 54 l.157"
+      ]
+    },
+    {
+      "id": "imp7",
+      "texte": "Barrakul : un Personnage qui échoue au Test de Force Mentale ne pourra jamais la dégainer.",
+      "ref": [
+        "MSR 54 l.211"
+      ]
+    },
+    {
+      "id": "imp8",
+      "texte": "Si les PJ évitent la capture, surtout en tuant ou blessant gravement Kratz ou un garde, tous les rechercheront et les attaqueront sans les défier au préalable.",
+      "ref": [
+        "MSR 54 l.135"
+      ]
+    },
+    {
+      "id": "imp9",
+      "texte": "Le récit indique que les hors-la-loi n'iront pas plus loin que les portes principales du château ; tout au plus Sigrid et deux autres accompagneront les PJ.",
+      "ref": [
+        "MSR 55 l.23"
+      ]
+    },
+    {
+      "id": "imp10",
+      "texte": "Sigrid aide les PJ à atteindre le château mais ne risque pas ses partisans dans une attaque tant que les PJ ne leur ont pas ouvert la voie (grotte secrète et cordes depuis les murs, ou portes principales).",
+      "ref": [
+        "MSR 57 l.94"
+      ]
+    },
+    {
+      "id": "imp11",
+      "texte": "À moins d'y être conduits par Hilda, les PJ ne trouvent le campement des hors-la-loi qu'après une fouille approfondie de la forêt.",
+      "ref": [
+        "MSR 55 l.5"
+      ]
+    },
+    {
+      "id": "imp12",
+      "texte": "Les hors-la-loi sont les alliés naturels des PJ et peuvent leur fournir des renforts indispensables ; le chapitre sert à les rencontrer et à tenter de les recruter pour l'attaque du château.",
+      "ref": [
+        "MSR 55 l.21",
+        "MSR 06 l.33"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "Amarrage à l'appontement de Wittgendorf et approche du village en ruines",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène ; le livre dit seulement que l'appontement est le seul endroit où amarrer sur ce tronçon.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "MSR 52 l.15",
+        "MSR 52 l.19"
+      ]
+    },
+    {
+      "id": "b2",
+      "titre": "Exploration du village et villageois méfiants",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre dit la réussite accrue si les deux lieux clés sont explorés, sans qualifier les échanges avec les villageois.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "MSR 52 l.23",
+        "MSR 52 l.27"
+      ]
+    },
+    {
+      "id": "b3",
+      "titre": "Les mendiants importunent et suivent le groupe",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie cette présence d'obligatoire ou d'optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "MSR 52 l.39",
+        "MSR 52 l.41"
+      ]
+    },
+    {
+      "id": "b4",
+      "titre": "Jour 1 — Bienvenue à Wittgendorf : la horde de mendiants",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Événement daté, à moment précis et ajustable, sans qualification obligatoire ou optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "MSR 53 l.5",
+        "MSR 53 l.11"
+      ]
+    },
+    {
+      "id": "b5",
+      "titre": "Jour 1 — La dame au teint pâle : dame Margritte enlève un villageois",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucune qualification ; seule l'intervention des PJ est conditionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "dialogue"
+      ],
+      "ref": [
+        "MSR 53 l.15",
+        "MSR 53 l.27",
+        "MSR 53 l.29"
+      ]
+    },
+    {
+      "id": "b6",
+      "titre": "Jour 1 — Il y a comme un os : mendiant contre chien",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie l'événement.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 53 l.33",
+        "MSR 53 l.35"
+      ]
+    },
+    {
+      "id": "b7",
+      "titre": "Jour 1 — L'observateur : première rencontre avec Jean Rousseaux",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucune qualification ; les PJ « peuvent » remarquer l'observateur (Sixième sens).",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude"
+      ],
+      "ref": [
+        "MSR 53 l.39"
+      ]
+    },
+    {
+      "id": "b8",
+      "titre": "Jour 2 — Une mère dans le besoin : Emrer et son « bébé » araignée",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie l'événement.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 53 l.45",
+        "MSR 53 l.47"
+      ]
+    },
+    {
+      "id": "b9",
+      "titre": "Jour 2 — Le mouton à deux têtes",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie l'événement ; il se termine avant que les PJ puissent intervenir.",
+      "mediasCandidats": [
+        "interlude",
+        "resume",
+        "scene-jouee",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 53 l.51"
+      ]
+    },
+    {
+      "id": "b10",
+      "titre": "Confisqué : Kratz et vingt gardes saisissent le bateau",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "La scène n'est pas qualifiée ; son issue l'est (pas d'autre choix que de s'exécuter).",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude"
+      ],
+      "ref": [
+        "MSR 53 l.55",
+        "MSR 53 l.59"
+      ]
+    },
+    {
+      "id": "b11",
+      "titre": "Jour 3 — Trois pintes et trois pailles : les gardes à l'auberge et le vieil homme",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucune qualification ; la scène survient à la prochaine visite à l'auberge et se répète jusqu'à intervention.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "MSR 53 l.65",
+        "MSR 53 l.67",
+        "MSR 53 l.69",
+        "MSR 53 l.71"
+      ]
+    },
+    {
+      "id": "b12",
+      "titre": "L'espionne des hors-la-loi : Hilda propose de guider les PJ",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucune qualification ; l'abord suit le combat contre les gardes.",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "resume"
+      ],
+      "ref": [
+        "MSR 53 l.75"
+      ]
+    },
+    {
+      "id": "b13",
+      "titre": "L'auberge L'Étoile Filante et Herbert Marcuse",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la visite ou le séjour.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "MSR 54 l.11",
+        "MSR 54 l.15",
+        "MSR 54 l.19"
+      ]
+    },
+    {
+      "id": "b14",
+      "titre": "Chez le médecin : accueil par Frau Blucher, entretien et fouille du cabinet",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre fait de la relation Rousseaux-Margritte la clé de la réussite et dit que les PJ devront parler à Rousseaux et fouiller pour découvrir la vérité ; il ne qualifie pas la scène elle-même d'obligatoire.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "MSR 54 l.23",
+        "MSR 54 l.27",
+        "MSR 54 l.39",
+        "MSR 54 l.43"
+      ]
+    },
+    {
+      "id": "b15",
+      "titre": "Le bureau de Rousseaux : eau-de-vie, secrétaire et bibliothèque secrète",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucune qualification propre à la pièce (la fouille de la maison est liée à la découverte de la vérité).",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "MSR 54 l.53",
+        "MSR 54 l.55",
+        "MSR 54 l.57"
+      ]
+    },
+    {
+      "id": "b16",
+      "titre": "La cave : cadavre aux mouches, poudre de malepierre et cadavre animé",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucune qualification propre à la pièce (le livre dit les PJ devoir fouiller la cave pour découvrir la vérité).",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "MSR 54 l.61",
+        "MSR 54 l.63",
+        "MSR 54 l.93",
+        "MSR 54 l.97"
+      ]
+    },
+    {
+      "id": "b17",
+      "titre": "Jardin et salle de distillation : l'alambic de tord-boyaux",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie l'exploration.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume"
+      ],
+      "ref": [
+        "MSR 54 l.101",
+        "MSR 54 l.105"
+      ]
+    },
+    {
+      "id": "b18",
+      "titre": "Le dîner avec dame Margritte",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Cet événement a lieu seulement si les aventuriers acceptent l'invitation ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 54 l.121",
+        "MSR 54 l.123",
+        "MSR 54 l.127",
+        "MSR 54 l.129"
+      ]
+    },
+    {
+      "id": "b19",
+      "titre": "Entrée dans le temple de Sigmar et rencontre des cannibales",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le temple est un lieu clé, mais la rencontre est aléatoire et non qualifiée.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "MSR 54 l.143",
+        "MSR 54 l.171"
+      ]
+    },
+    {
+      "id": "b20",
+      "titre": "Le temple consacré : parchemin, voix et Bénédiction de Sigmar",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucune qualification ; seule une récompense en PX est attachée.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "dialogue"
+      ],
+      "ref": [
+        "MSR 54 l.155",
+        "MSR 54 l.157",
+        "MSR 56 l.11"
+      ]
+    },
+    {
+      "id": "b21",
+      "titre": "La salle des archives : lecture des registres",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucune qualification ; récompense en PX.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume",
+        "interlude"
+      ],
+      "ref": [
+        "MSR 54 l.187",
+        "MSR 54 l.189",
+        "MSR 56 l.10"
+      ]
+    },
+    {
+      "id": "b22",
+      "titre": "Les cryptes : niche de Siegfried von Kesselring et épée Barrakul",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la découverte.",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "MSR 54 l.207",
+        "MSR 54 l.209",
+        "MSR 54 l.211"
+      ]
+    },
+    {
+      "id": "b23",
+      "titre": "Mausolée et cimetière profanés",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie l'exploration.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 54 l.217"
+      ]
+    },
+    {
+      "id": "b24",
+      "titre": "Le moulin de Hilda et Hans",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la visite.",
+      "mediasCandidats": [
+        "dialogue",
+        "resume",
+        "coupe",
+        "scene-jouee"
+      ],
+      "ref": [
+        "MSR 54 l.221"
+      ]
+    },
+    {
+      "id": "b25",
+      "titre": "Trajet à travers la forêt vers le campement (guide, champignon, pièges)",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucune qualification ; le campement s'atteint avec Hilda ou après une fouille approfondie.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "dialogue"
+      ],
+      "ref": [
+        "MSR 55 l.5",
+        "MSR 55 l.11",
+        "MSR 55 l.17",
+        "MSR 55 l.43"
+      ]
+    },
+    {
+      "id": "b26",
+      "titre": "Nuit dans la forêt : la horde bestiale",
+      "statut": "optionnel",
+      "preuveDuStatut": "Ne se joue que si les PJ s'aventurent de nuit malgré les mises en garde.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 52 l.11",
+        "MSR 55 l.37"
+      ]
+    },
+    {
+      "id": "b27",
+      "titre": "Au campement : hospitalité de Sigrid, grotte vers le château, carrière de Hors-la-loi",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène. L'effectif diffère : vingt hors-la-loi au campement ici, trente dans la bande selon les PNJ.",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "MSR 55 l.45",
+        "MSR 55 l.119",
+        "MSR 57 l.90"
+      ]
+    },
+    {
+      "id": "b28",
+      "titre": "Départ du campement : embuscade contre la patrouille de Kratz",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucune qualification ; l'embuscade dépend de la rapidité et de la prudence des PJ.",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "MSR 55 l.123",
+        "MSR 55 l.125"
+      ]
+    },
+    {
+      "id": "b29",
+      "titre": "Kratz et une douzaine de gardes fouillent le village maison par maison à la recherche des PJ",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène ; le livre dit seulement que rester au village serait une erreur, la fouille commençant au bout de 2 heures.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 53 l.71"
+      ]
+    },
+    {
+      "id": "b30",
+      "titre": "Poursuite du cadavre animé : tunnels des cannibales, cimetière, puis entrée secrète du château",
+      "statut": "optionnel",
+      "preuveDuStatut": "La scène n'existe que si le cadavre n'est pas arrêté et si les PJ choisissent de le suivre : « S'ils le suivent, il les mènera au cimetière ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 54 l.97"
+      ]
+    },
+    {
+      "id": "b31",
+      "titre": "PJ recherchés après avoir évité la capture : gardes hostiles à vue, Sigrid et quelques hors-la-loi sortent de leur cachette",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si les aventuriers ont besoin d'aide pour éviter d'être capturés, Sigrid et quelques hors-la-loi peuvent leur venir en aide ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 54 l.135"
+      ]
+    }
+  ],
+  "pointsAuMJ": [
+    {
+      "id": "mj1",
+      "texte": "Les événements datés ont un déroulement qui dépend des actes des PJ et peut être ajusté si nécessaire.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "MSR 53 l.5"
+      ]
+    },
+    {
+      "id": "mj2",
+      "texte": "On ne sait pas si l'araignée est l'enfant d'Emrer ou une araignée commune grossie par une malepierre.",
+      "type": "veracite-rumeur",
+      "ref": [
+        "MSR 53 l.47"
+      ]
+    },
+    {
+      "id": "mj3",
+      "texte": "Encart « Le médecin innocent » : si les joueurs veulent affronter Rousseaux trop tôt, c'est Herbert Marcuse qui distribue la malepierre (alambic dans la cave de l'auberge), Rousseaux est innocent et la correspondance change.",
+      "type": "variante-pnj",
+      "ref": [
+        "MSR 54 l.83",
+        "MSR 54 l.85",
+        "MSR 54 l.87",
+        "MSR 54 l.89"
+      ]
+    },
+    {
+      "id": "mj4",
+      "texte": "Encart « Les pires invités » : si l'attaque est trop anticipée, le dîner est innocent ; Margritte jauge les PJ puis, si elle les juge dangereux, les fait surveiller et capturer.",
+      "type": "variante-pnj",
+      "ref": [
+        "MSR 54 l.133"
+      ]
+    },
+    {
+      "id": "mj5",
+      "texte": "Sigrid et quelques hors-la-loi peuvent sortir de leur cachette si les PJ ont besoin d'aide pour éviter la capture.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "MSR 54 l.135"
+      ]
+    },
+    {
+      "id": "mj6",
+      "texte": "Le degré de vénération approprié à la lecture du parchemin est déterminé par le MJ.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSR 54 l.155"
+      ]
+    },
+    {
+      "id": "mj7",
+      "texte": "Barrakul : le MJ choisit Arme simple ou zweihänder selon les compétences du groupe (variante d'objet, type le plus proche).",
+      "type": "variante-pnj",
+      "ref": [
+        "MSR 54 l.213"
+      ]
+    },
+    {
+      "id": "mj8",
+      "texte": "Tests d'Athlétisme et/ou de Perception imposables à intervalles réguliers pour ne pas trébucher sur les racines.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 55 l.9"
+      ]
+    },
+    {
+      "id": "mj9",
+      "texte": "Les hors-la-loi peuvent être des mutants ou adeptes, voire de mèche avec les Wittgenstein et prêts à piéger les PJ pour Margritte.",
+      "type": "variante-pnj",
+      "ref": [
+        "MSR 55 l.25"
+      ]
+    },
+    {
+      "id": "mj10",
+      "texte": "Les hors-la-loi peuvent pactiser avec les skavens et se servir des PJ pour affaiblir le château et localiser la malepierre.",
+      "type": "variante-pnj",
+      "ref": [
+        "MSR 55 l.27"
+      ]
+    },
+    {
+      "id": "mj11",
+      "texte": "Les hors-la-loi peuvent se servir des PJ pour éliminer les Wittgenstein, tuer les épargnés (Ludwig, Fritz) et occuper le château.",
+      "type": "variante-pnj",
+      "ref": [
+        "MSR 55 l.29"
+      ]
+    },
+    {
+      "id": "mj12",
+      "texte": "Nombre de pièges du campement : un par Personnage et un de plus en cas de nécessité.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "MSR 55 l.43"
+      ]
+    },
+    {
+      "id": "mj13",
+      "texte": "Hommes-bêtes et mutants supplémentaires reprenables ou générés aléatoirement.",
+      "type": "variante-pnj",
+      "ref": [
+        "MSR 55 l.117"
+      ]
+    },
+    {
+      "id": "mj14",
+      "texte": "Le MJ est invité à attribuer aux mendiants une ou deux mutations tirées au dé.",
+      "type": "variante-pnj",
+      "ref": [
+        "MSR 57 l.7"
+      ]
+    },
+    {
+      "id": "mj15",
+      "texte": "PX attribuables librement pour toute autre action méritante.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSR 56 l.15"
+      ]
+    }
+  ],
+  "indices": [
+    {
+      "id": "ind1",
+      "texte": "Ressemblance familiale entre dame Margritte et les portraits du bureau de l'observatoire (Test d'Intelligence).",
+      "ref": [
+        "MSR 53 l.15"
+      ]
+    },
+    {
+      "id": "ind2",
+      "texte": "Les mendiants entrent dans le jardin du médecin et repartent avec des bouteilles bleues de tord-boyaux.",
+      "ref": [
+        "MSR 54 l.25"
+      ]
+    },
+    {
+      "id": "ind3",
+      "texte": "Lettre de dame Margritte (Document 12) dans le tiroir non verrouillé du cabinet.",
+      "ref": [
+        "MSR 54 l.43"
+      ]
+    },
+    {
+      "id": "ind4",
+      "texte": "Placard du cabinet : bouteille de tord-boyaux sans étiquette et jarre de sangsues du Chaos.",
+      "ref": [
+        "MSR 54 l.49"
+      ]
+    },
+    {
+      "id": "ind5",
+      "texte": "L'eau-de-vie prétendument apportée de Bretonnie n'a qu'un an ; pressé, Rousseaux avoue que c'est un cadeau de Margritte.",
+      "ref": [
+        "MSR 54 l.53"
+      ]
+    },
+    {
+      "id": "ind6",
+      "texte": "Secrétaire fermé : notes sur la poudre de malepierre (Document 13), lettre inachevée à Margritte (Document 14), chevalière au blason des Wittgenstein.",
+      "ref": [
+        "MSR 54 l.55"
+      ]
+    },
+    {
+      "id": "ind7",
+      "texte": "Un loquet dans la bibliothèque ouvre l'escalier de la cave, d'où monte une odeur de décomposition.",
+      "ref": [
+        "MSR 54 l.57"
+      ]
+    },
+    {
+      "id": "ind8",
+      "texte": "Cadavre à quatre bras sectionnés dans la cave, os et scie dans un seau.",
+      "ref": [
+        "MSR 54 l.63"
+      ]
+    },
+    {
+      "id": "ind9",
+      "texte": "Des couverts de qualité près du cadavre.",
+      "ref": [
+        "MSR 57 l.68"
+      ]
+    },
+    {
+      "id": "ind10",
+      "texte": "Portrait miniature de Margritte au-dessus du lit de Rousseaux ; pommade et poudre blanche pour sa peau.",
+      "ref": [
+        "MSR 54 l.69"
+      ]
+    },
+    {
+      "id": "ind11",
+      "texte": "Fiole de poudre verte dans la cave, identifiable comme poudre de malepierre (Test de Savoir Magie ou Chaos).",
+      "ref": [
+        "MSR 54 l.93"
+      ]
+    },
+    {
+      "id": "ind12",
+      "texte": "Le cadavre animé, si on le suit, mène par les tunnels au cimetière puis au château par l'entrée secrète.",
+      "ref": [
+        "MSR 54 l.97"
+      ]
+    },
+    {
+      "id": "ind13",
+      "texte": "Trappe vers les tunnels des cannibales sous le tas de bouteilles vides de la salle de distillation.",
+      "ref": [
+        "MSR 54 l.105"
+      ]
+    },
+    {
+      "id": "ind14",
+      "texte": "Rousseaux, surveillé, monte au château presque aussitôt après l'invitation au dîner.",
+      "ref": [
+        "MSR 54 l.121"
+      ]
+    },
+    {
+      "id": "ind15",
+      "texte": "Visage de Rousseaux vu la nuit sans maquillage.",
+      "ref": [
+        "MSR 57 l.62"
+      ]
+    },
+    {
+      "id": "ind16",
+      "texte": "Les cannibales, convaincus que les PJ ne sont pas du château, révèlent que Margritte a commandité des exhumations de corps.",
+      "ref": [
+        "MSR 54 l.171"
+      ]
+    },
+    {
+      "id": "ind17",
+      "texte": "Os rongés identifiables comme humains dans la cuisine du temple.",
+      "ref": [
+        "MSR 54 l.199"
+      ]
+    },
+    {
+      "id": "ind18",
+      "texte": "Registres : Dagmar von Wittgenstein, soupçonné de sorcellerie, revint des Collines Stériles avec une grande caisse plombée, puis les récoltes s'effondrèrent.",
+      "ref": [
+        "MSR 54 l.192"
+      ]
+    },
+    {
+      "id": "ind19",
+      "texte": "Registres : après la tempête d'il y a deux ans, le mal s'est nettement intensifié (mutations).",
+      "ref": [
+        "MSR 54 l.193",
+        "MSR 54 l.195"
+      ]
+    },
+    {
+      "id": "ind20",
+      "texte": "Sigrid indique une grotte qui, selon elle, mène au château.",
+      "ref": [
+        "MSR 55 l.45"
+      ]
+    },
+    {
+      "id": "ind21",
+      "texte": "Emrer raconte que Rousseaux ne lui a donné que du tord-boyaux, qui a aggravé l'état du bébé, dont la peau a pris une pâleur verdâtre.",
+      "ref": [
+        "MSR 53 l.45"
+      ]
+    },
+    {
+      "id": "ind22",
+      "texte": "Table de la cave : balances, pipette, flacon de poudre de malepierre, grande jarre de tord-boyaux, entonnoir et bouteilles bleues vides, soit l'atelier où la poudre est mêlée à la boisson.",
+      "ref": [
+        "MSR 54 l.61",
+        "MSR 54 l.65"
+      ]
+    },
+    {
+      "id": "ind23",
+      "texte": "Moisissure brune à minuscules vrilles tordues autour du robinet de l'alambic, trace de la malepierre.",
+      "ref": [
+        "MSR 54 l.107",
+        "MSR 54 l.109"
+      ]
+    },
+    {
+      "id": "ind24",
+      "texte": "L'inscription du plafond du temple raconte que Siegfried von Kesselring a été enterré dans la crypte avec Barrakul, son épée magique.",
+      "ref": [
+        "MSR 54 l.153"
+      ]
+    },
+    {
+      "id": "ind25",
+      "texte": "L'inscription de la seule niche encore fermée brille aux yeux des Personnages qui ont reçu la Bénédiction de Sigmar.",
+      "ref": [
+        "MSR 54 l.209",
+        "MSR 54 l.211"
+      ]
+    },
+    {
+      "id": "ind26",
+      "texte": "Un tunnel fraîchement creusé, derrière un lieu de sépulture des cryptes, mène au réseau de passages sous le village.",
+      "ref": [
+        "MSR 54 l.207"
+      ]
+    },
+    {
+      "id": "ind27",
+      "texte": "Tombes du cimetière creusées et cercueils du mausolée ouverts, corps enlevés.",
+      "ref": [
+        "MSR 54 l.217"
+      ]
+    },
+    {
+      "id": "ind28",
+      "texte": "Variante « Le médecin innocent » : à l'auberge, une ou deux notes concises donnent à Marcuse ses instructions sur les préparations.",
+      "ref": [
+        "MSR 54 l.89"
+      ]
+    }
+  ],
+  "secrets": [
+    {
+      "id": "sec1",
+      "texte": "L'arrivée de la malepierre a causé le déclin de Wittgendorf.",
+      "ref": [
+        "MSR 52 l.7"
+      ]
+    },
+    {
+      "id": "sec2",
+      "texte": "La tempête d'il y a deux ans était une maletempête issue des expériences de Margritte avec la malepierre de son ancêtre.",
+      "ref": [
+        "MSR 52 l.35"
+      ]
+    },
+    {
+      "id": "sec3",
+      "texte": "Des villageois sont emmenés au château pour les expériences de Margritte.",
+      "ref": [
+        "MSR 52 l.15",
+        "MSR 53 l.27"
+      ]
+    },
+    {
+      "id": "sec4",
+      "texte": "Le tord-boyaux contient de la poudre de malepierre fournie par Margritte ; elle seule le sait, Rousseaux la croit un produit médicinal.",
+      "ref": [
+        "MSR 52 l.47",
+        "MSR 57 l.66"
+      ]
+    },
+    {
+      "id": "sec5",
+      "texte": "Rousseaux est un charlatan au faux diplôme.",
+      "ref": [
+        "MSR 54 l.41",
+        "MSR 57 l.64"
+      ]
+    },
+    {
+      "id": "sec6",
+      "texte": "Rousseaux est épris de Margritte et lui rapporte tout des PJ.",
+      "ref": [
+        "MSR 57 l.66",
+        "MSR 57 l.70"
+      ]
+    },
+    {
+      "id": "sec7",
+      "texte": "Rousseaux mange des cadavres, que les cannibales lui apportent.",
+      "ref": [
+        "MSR 54 l.63",
+        "MSR 57 l.68"
+      ]
+    },
+    {
+      "id": "sec8",
+      "texte": "Les portions des PJ au dîner sont mêlées de belladone, pour les capturer et les mettre aux oubliettes.",
+      "ref": [
+        "MSR 54 l.127"
+      ]
+    },
+    {
+      "id": "sec9",
+      "texte": "Le droit d'amarrage invoqué pour la confiscation est un prétexte.",
+      "ref": [
+        "MSR 53 l.59"
+      ]
+    },
+    {
+      "id": "sec10",
+      "texte": "Des cannibales vivent dans le temple de Sigmar, circulent par des passages sous le village et vont s'en prendre aux vivants.",
+      "ref": [
+        "MSR 52 l.51",
+        "MSR 54 l.167"
+      ]
+    },
+    {
+      "id": "sec11",
+      "texte": "Herbert Marcuse connaît les tendances cannibales de certains villageois et refuse d'en parler.",
+      "ref": [
+        "MSR 54 l.19"
+      ]
+    },
+    {
+      "id": "sec12",
+      "texte": "La main levée de la statue de Sigmar est un levier qui abaisse l'autel vers la crypte.",
+      "ref": [
+        "MSR 54 l.151"
+      ]
+    },
+    {
+      "id": "sec13",
+      "texte": "Siegfried von Kesselring est inhumé dans la crypte avec son épée magique Barrakul.",
+      "ref": [
+        "MSR 54 l.153",
+        "MSR 54 l.211"
+      ]
+    },
+    {
+      "id": "sec14",
+      "texte": "Un fragment de malepierre se trouve sous le château.",
+      "ref": [
+        "MSR 54 l.97"
+      ]
+    },
+    {
+      "id": "sec15",
+      "texte": "Hilda est l'espionne des hors-la-loi dans le village.",
+      "ref": [
+        "MSR 53 l.75",
+        "MSR 57 l.112"
+      ]
+    },
+    {
+      "id": "sec16",
+      "texte": "La déesse Rhya protège la zone du campement de la malepierre, pour un temps seulement.",
+      "ref": [
+        "MSR 55 l.41"
+      ]
+    },
+    {
+      "id": "sec17",
+      "texte": "Sigrid, ancienne prêtresse de Rhya, a tué un garde et fui après que son mari a été emmené au château.",
+      "ref": [
+        "MSR 55 l.45",
+        "MSR 57 l.90"
+      ]
+    },
+    {
+      "id": "sec18",
+      "texte": "Les hors-la-loi surveillent les PJ depuis leur arrivée à Wittgendorf, signalée par Hilda.",
+      "ref": [
+        "MSR 54 l.135"
+      ]
+    },
+    {
+      "id": "sec19",
+      "texte": "Des cannibales se sont introduits dans la cave de l'auberge à l'insu d'Herbert Marcuse, qui en serait horrifié.",
+      "ref": [
+        "MSR 54 l.19"
+      ]
+    },
+    {
+      "id": "sec20",
+      "texte": "Hans dissimule la farine dans une cachette à la cave du moulin.",
+      "ref": [
+        "MSR 54 l.221"
+      ]
+    },
+    {
+      "id": "sec21",
+      "texte": "Certains des corps exhumés du cimetière ont été emmenés par dame Margritte pour ses expériences ; la plupart ont été dévorés.",
+      "ref": [
+        "MSR 54 l.217"
+      ]
+    }
+  ],
+  "declencheurs": [
+    {
+      "id": "d1",
+      "evenement": "Les mendiants suivent et importunent le groupe (1d10).",
+      "condition": "à tout moment, tout au long du séjour dans le village",
+      "ref": [
+        "MSR 52 l.41"
+      ]
+    },
+    {
+      "id": "d2",
+      "evenement": "Une horde de mendiants sort du hangar à bateaux et entoure l'embarcation.",
+      "condition": "lorsque les aventuriers arrivent",
+      "ref": [
+        "MSR 53 l.11"
+      ]
+    },
+    {
+      "id": "d3",
+      "evenement": "Dame Margritte et six gardes enlèvent un villageois.",
+      "condition": "alors que les aventuriers atteignent le haut du chemin depuis l'appontement",
+      "ref": [
+        "MSR 53 l.15",
+        "MSR 53 l.27"
+      ]
+    },
+    {
+      "id": "d4",
+      "evenement": "Le chien tue le mendiant, puis d'autres chiens et mendiants se disputent le corps, que les mendiants emportent pour le manger.",
+      "condition": "s'ils n'interviennent pas, après 3 Rounds, puis quelques Rounds plus tard",
+      "ref": [
+        "MSR 53 l.33"
+      ]
+    },
+    {
+      "id": "d5",
+      "evenement": "Jean Rousseaux observe les PJ.",
+      "condition": "en explorant le village (perceptible par le Talent Sixième sens)",
+      "ref": [
+        "MSR 53 l.39"
+      ]
+    },
+    {
+      "id": "d6",
+      "evenement": "Emrer aborde les PJ et demande de l'aide pour son enfant.",
+      "condition": "Jour 2",
+      "ref": [
+        "MSR 53 l.41",
+        "MSR 53 l.45"
+      ]
+    },
+    {
+      "id": "d7",
+      "evenement": "Un mouton à deux têtes traverse le village, poursuivi par huit mendiants.",
+      "condition": "Jour 2",
+      "ref": [
+        "MSR 53 l.51"
+      ]
+    },
+    {
+      "id": "d8",
+      "evenement": "Kratz et vingt gardes confisquent le bateau.",
+      "condition": "le soir suivant l'arrivée des aventuriers",
+      "ref": [
+        "MSR 53 l.55"
+      ]
+    },
+    {
+      "id": "d9",
+      "evenement": "Trois gardes entrent à l'auberge, menacent les habitants à propos des hors-la-loi et traînent dehors le plus vieux villageois.",
+      "condition": "la prochaine fois que les aventuriers se rendront à l'auberge de L'Étoile Filante (Jour 3)",
+      "ref": [
+        "MSR 53 l.65",
+        "MSR 53 l.69"
+      ]
+    },
+    {
+      "id": "d10",
+      "evenement": "Les gardes pendent le vieil homme à un arbre ; une scène similaire se répète.",
+      "condition": "s'ils ne sont pas arrêtés ; chaque jour jusqu'à ce que les aventuriers interviennent",
+      "ref": [
+        "MSR 53 l.69"
+      ]
+    },
+    {
+      "id": "d11",
+      "evenement": "Kratz et une douzaine de gardes fouillent le village maison par maison.",
+      "condition": "si les gardes sont chassés et que les PJ restent au village, au bout de 2 heures",
+      "ref": [
+        "MSR 53 l.71"
+      ]
+    },
+    {
+      "id": "d12",
+      "evenement": "Hilda aborde les PJ et propose de les mener au campement.",
+      "condition": "après avoir combattu les gardes du château",
+      "ref": [
+        "MSR 53 l.75"
+      ]
+    },
+    {
+      "id": "d13",
+      "evenement": "Un carrosse amène Margritte et quatre gardes chez Rousseaux.",
+      "condition": "à dix-huit heures, le jour du dîner (invitation acceptée)",
+      "ref": [
+        "MSR 54 l.123"
+      ]
+    },
+    {
+      "id": "d14",
+      "evenement": "Les gardes se précipitent pour maîtriser les PJ drogués et les emmènent aux oubliettes.",
+      "condition": "une fois que la belladone a fait effet",
+      "ref": [
+        "MSR 54 l.127"
+      ]
+    },
+    {
+      "id": "d15",
+      "evenement": "Rencontre de 1d10 cannibales.",
+      "condition": "25 % toutes les cinq minutes sous terre (40 % la nuit) ; la nuit, 25 % aussi dans les zones du temple non évitées",
+      "ref": [
+        "MSR 54 l.143"
+      ]
+    },
+    {
+      "id": "d16",
+      "evenement": "Les cannibales capturent et mangent des villageois, à commencer par les occupants de l'auberge.",
+      "condition": "après avoir dévoré tous les cadavres de la crypte et du cimetière (aucun délai écrit)",
+      "ref": [
+        "MSR 54 l.167",
+        "MSR 52 l.51"
+      ]
+    },
+    {
+      "id": "d17",
+      "evenement": "Un homme-bête solitaire attaque, suivi d'un petit groupe puis d'un groupe plus important ; les rencontres s'aggravent.",
+      "condition": "de nuit dans la forêt ; groupe en 15 minutes, puis quelques minutes plus tard, jusqu'à la sortie de la forêt ou au campement",
+      "ref": [
+        "MSR 55 l.37"
+      ]
+    },
+    {
+      "id": "d18",
+      "evenement": "Kratz à cheval, six gardes et un homme-bête pisteur arrivent sur le groupe.",
+      "condition": "au bout de 30 minutes de voyage au départ du campement ; la patrouille atteint la position dans 4 Rounds",
+      "ref": [
+        "MSR 55 l.123",
+        "MSR 55 l.125"
+      ]
+    },
+    {
+      "id": "d19",
+      "evenement": "L'homme-bête de la patrouille repère les PJ.",
+      "condition": "si les aventuriers n'attaquent pas, sur son passage",
+      "ref": [
+        "MSR 55 l.125"
+      ]
+    },
+    {
+      "id": "d20",
+      "evenement": "Rousseaux monte au château.",
+      "condition": "presque immédiatement après avoir invité les PJ au dîner et les avoir incités à partir",
+      "ref": [
+        "MSR 54 l.121"
+      ]
+    },
+    {
+      "id": "d21",
+      "evenement": "Rousseaux, occupé à la cave, laisse les PJ seuls dans le cabinet médical avant de se montrer.",
+      "condition": "lors de leur première visite, pendant plusieurs minutes",
+      "ref": [
+        "MSR 54 l.39"
+      ]
+    },
+    {
+      "id": "d22",
+      "evenement": "Le cadavre animé franchit la porte des tunnels et se dirige vers le château par le cimetière et l'entrée secrète, ignorant les PJ tant qu'ils gardent leurs distances.",
+      "condition": "s'il n'est pas arrêté",
+      "ref": [
+        "MSR 54 l.97"
+      ]
+    },
+    {
+      "id": "d23",
+      "evenement": "Kratz et ses gardes surveillent les PJ puis les prennent par surprise pour les capturer (variante « Les pires invités »).",
+      "condition": "si dame Margritte pense qu'ils représentent une menace ; à la première occasion",
+      "ref": [
+        "MSR 54 l.133"
+      ]
+    },
+    {
+      "id": "d24",
+      "evenement": "Les gardes appelés par l'hôte tentent de maîtriser les PJ, ou au moins de protéger Rousseaux et de couvrir la fuite de dame Margritte vers le château.",
+      "condition": "si les aventuriers refusent de manger ou deviennent agressifs",
+      "ref": [
+        "MSR 54 l.129"
+      ]
+    },
+    {
+      "id": "d25",
+      "evenement": "Tous les gardes recherchent les PJ et les attaquent sans les défier au préalable.",
+      "condition": "si les aventuriers parviennent à éviter d'être capturés, surtout s'ils tuent ou blessent gravement Kratz ou l'un de ses gardes",
+      "ref": [
+        "MSR 54 l.135"
+      ]
+    },
+    {
+      "id": "d26",
+      "evenement": "Les hors-la-loi ressentent à leur tour les effets de la malepierre, malgré la protection de Rhya.",
+      "condition": "« Ce n'est qu'une question de temps » (aucun délai écrit)",
+      "ref": [
+        "MSR 55 l.41"
+      ]
+    }
+  ],
+  "pnj": [
+    {
+      "id": "pnj1",
+      "nom": "Jean Rousseaux",
+      "role": "Médecin du village (charlatan bretonnien). Fournit le tord-boyaux, observe les aventuriers, organise le dîner avec dame Margritte. Variante « médecin innocent » : c'est Marcuse qui distribue la malepierre.",
+      "motivation": "Épris de dame Margritte, il réalise tous ses souhaits et lui rapporte chaque détail sur les aventuriers. Il joue le bienfaiteur, ignore que la poudre est de la malepierre et mange des cadavres depuis la pénurie.",
+      "ref": [
+        "MSR 57 l.64",
+        "MSR 57 l.66",
+        "MSR 57 l.68",
+        "MSR 57 l.70",
+        "MSR 54 l.23",
+        "MSR 54 l.83"
+      ]
+    },
+    {
+      "id": "pnj2",
+      "nom": "Dame Margritte von Wittgenstein",
+      "role": "Noble du château. Enlève des villageois pour ses expériences, fournit la malepierre à Rousseaux, peut venir au dîner.",
+      "motivation": "Convaincue que la matière tombée du ciel mène aux pouvoirs de la sorcellerie. Au dîner innocent, elle veut jauger si les nouveaux venus menacent ses projets, et les capturer pour ses expériences.",
+      "ref": [
+        "MSR 52 l.35",
+        "MSR 53 l.27",
+        "MSR 54 l.133",
+        "MSR 57 l.66"
+      ]
+    },
+    {
+      "id": "pnj3",
+      "nom": "Herbert Marcuse",
+      "role": "Aubergiste de L'Étoile Filante. Répond aux questions directes sur le village. Variante : distributeur de la malepierre pour dame Margritte.",
+      "motivation": "Déprimé depuis la mort de sa famille, très réservé avec les étrangers. Il évite le sujet du château, connaît le cannibalisme de certains et ne veut pas en discuter.",
+      "ref": [
+        "MSR 54 l.11",
+        "MSR 54 l.13",
+        "MSR 54 l.19",
+        "MSR 57 l.24",
+        "MSR 54 l.83"
+      ]
+    },
+    {
+      "id": "pnj4",
+      "nom": "Frau Blucher",
+      "role": "Gouvernante de Rousseaux, âgée, myope, malentendante. Accueille et conduit les visiteurs, annonce le dîner.",
+      "motivation": "Le livre n'en donne pas. Attaquée ou menacée, elle hurle et s'évanouit.",
+      "ref": [
+        "MSR 54 l.27",
+        "MSR 54 l.125"
+      ]
+    },
+    {
+      "id": "pnj5",
+      "nom": "Kurt Kutzmann",
+      "role": "Serviteur et distillateur de Rousseaux. Garde la salle de distillation, vend le tord-boyaux aux mendiants.",
+      "motivation": "Fidèle fanatique de Rousseaux, obéit sans discuter. Presque dérangé, il chante des absurdités en travaillant.",
+      "ref": [
+        "MSR 57 l.42",
+        "MSR 52 l.47",
+        "MSR 54 l.105"
+      ]
+    },
+    {
+      "id": "pnj6",
+      "nom": "Kratz, sergent de la Garde",
+      "role": "Confisque le bateau, fouille le village, mène la patrouille sur le chemin du retour, surveille et traque sur ordre de Margritte.",
+      "motivation": "Prend prétexte des frais d'amarrage et n'écoute aucune excuse ; recherche les aventuriers.",
+      "ref": [
+        "MSR 53 l.55",
+        "MSR 53 l.59",
+        "MSR 53 l.71",
+        "MSR 54 l.133",
+        "MSR 55 l.123"
+      ]
+    },
+    {
+      "id": "pnj7",
+      "nom": "Les gardes de Wittgenstein",
+      "role": "Escorte de Margritte (six), équipage de la confiscation (vingt avec Kratz), trois buveurs à la paille à l'auberge, gardes du dîner, patrouille.",
+      "motivation": "Trouver les hors-la-loi qui ont attaqué leurs patrouilles, en terrorisant les habitants ; obéir à Margritte et Kratz.",
+      "ref": [
+        "MSR 53 l.29",
+        "MSR 53 l.55",
+        "MSR 53 l.65",
+        "MSR 53 l.67",
+        "MSR 54 l.123"
+      ]
+    },
+    {
+      "id": "pnj8",
+      "nom": "Les mendiants de Wittgendorf (30)",
+      "role": "Suivent et importunent le groupe (1d10), se battent pour les aumônes, clients du tord-boyaux ; aucune information utile.",
+      "motivation": "Argent et nourriture. Santé et raison perdues à cause de la malepierre et du tord-boyaux ; ils s'enfuient si on les attaque, attaquent en groupe si l'un est tué.",
+      "ref": [
+        "MSR 52 l.39",
+        "MSR 52 l.41",
+        "MSR 52 l.45",
+        "MSR 53 l.11",
+        "MSR 57 l.7"
+      ]
+    },
+    {
+      "id": "pnj9",
+      "nom": "Les villageois",
+      "role": "Habitants méfiants, favorables aux hors-la-loi ; plus chaleureux si les gardes sont chassés.",
+      "motivation": "Crainte que les étrangers n'attirent la colère des Wittgenstein ; ils ne parlent des hors-la-loi qu'à des gens qui se sont montrés dignes de leur aide.",
+      "ref": [
+        "MSR 52 l.27",
+        "MSR 53 l.71"
+      ]
+    },
+    {
+      "id": "pnj10",
+      "nom": "Les cannibales",
+      "role": "Habitent le temple de Sigmar et les tunnels, apportent des corps à Rousseaux, peuvent révéler les exhumations commandées par Margritte.",
+      "motivation": "Survivre ; les cadavres épuisés, ils prévoient de capturer les villageois, à commencer par ceux de l'auberge. Ils ont honte et tentent de tuer l'étranger qui découvre leur secret.",
+      "ref": [
+        "MSR 52 l.51",
+        "MSR 54 l.63",
+        "MSR 54 l.167",
+        "MSR 54 l.169",
+        "MSR 54 l.171"
+      ]
+    },
+    {
+      "id": "pnj11",
+      "nom": "Emrer",
+      "role": "Jeune mère désespérée qui aborde le groupe au jour 2 ; épouse du jeune homme enlevé.",
+      "motivation": "Sauver sa fille mourante (la couverture contient une araignée).",
+      "ref": [
+        "MSR 53 l.45",
+        "MSR 53 l.47"
+      ]
+    },
+    {
+      "id": "pnj12",
+      "nom": "Le jeune homme enlevé (mari d'Emrer)",
+      "role": "Villageois emmené au château par Margritte à l'arrivée du groupe.",
+      "motivation": "Échapper aux gardes : il appelle les étrangers à l'aide.",
+      "ref": [
+        "MSR 53 l.27",
+        "MSR 53 l.45"
+      ]
+    },
+    {
+      "id": "pnj13",
+      "nom": "Le vieux villageois (le plus âgé à l'auberge)",
+      "role": "Frappé, traîné dehors et pendu à un arbre si personne n'intervient ; le sauver vaut des PX.",
+      "motivation": "Le livre n'en donne pas.",
+      "ref": [
+        "MSR 53 l.69",
+        "MSR 56 l.9"
+      ]
+    },
+    {
+      "id": "pnj14",
+      "nom": "Le mendiant à l'os",
+      "role": "Se bat avec un chien ; sauvé, il étreint un Personnage, emporte le chien et le cuisine avec six autres.",
+      "motivation": "La faim.",
+      "ref": [
+        "MSR 53 l.33",
+        "MSR 53 l.35"
+      ]
+    },
+    {
+      "id": "pnj15",
+      "nom": "Hilda Eysenck",
+      "role": "Meunière et espionne des hors-la-loi. Aborde le groupe après le combat contre les gardes, le guide au camp et au retour.",
+      "motivation": "Courageuse mais prudente : prête à risquer sa couverture pour mener le groupe au camp ; accompagne la reconnaissance du château seulement si on le lui demande. Veut que la patrouille n'échappe pas.",
+      "ref": [
+        "MSR 53 l.75",
+        "MSR 57 l.112",
+        "MSR 55 l.125",
+        "MSR 54 l.221"
+      ]
+    },
+    {
+      "id": "pnj16",
+      "nom": "Hans, grand-père d'Hilda",
+      "role": "Meunier du moulin à vent, cache la farine à la cave.",
+      "motivation": "Peur d'attirer l'attention des gardes ; les Personnages ne sont pas les bienvenus.",
+      "ref": [
+        "MSR 54 l.221",
+        "MSR 57 l.112"
+      ]
+    },
+    {
+      "id": "pnj17",
+      "nom": "Sigrid",
+      "role": "Ancienne prêtresse de Rhya, chef des hors-la-loi. Offre l'hospitalité, indique la grotte, peut secourir le groupe au dîner.",
+      "motivation": "Venger son mari emmené au château ; protéger sa bande. Contre un assaut direct, elle aide le groupe à atteindre le château mais n'y engage les siens que si la voie est ouverte.",
+      "ref": [
+        "MSR 55 l.45",
+        "MSR 54 l.135",
+        "MSR 57 l.90",
+        "MSR 57 l.94"
+      ]
+    },
+    {
+      "id": "pnj18",
+      "nom": "Les hors-la-loi",
+      "role": "Bande du camp (30 selon les PNJ, 20 au camp selon la description) ; renforts possibles. Variantes : mutants, adeptes, alliés des Wittgenstein ou des skavens.",
+      "motivation": "Se débarrasser de la famille Wittgenstein et de ses domestiques ; fuir son règne. Les motivations des variantes sont au choix du livre.",
+      "ref": [
+        "MSR 55 l.21",
+        "MSR 55 l.23",
+        "MSR 55 l.25",
+        "MSR 55 l.29",
+        "MSR 55 l.45",
+        "MSR 57 l.90"
+      ]
+    },
+    {
+      "id": "pnj19",
+      "nom": "La voix de Sigmar (statue du temple)",
+      "role": "Parle au seul lecteur du parchemin et accorde la Bénédiction.",
+      "motivation": "Que le Personnage trouve la source du Chaos qui gâte ses terres.",
+      "ref": [
+        "MSR 54 l.157",
+        "MSR 54 l.159"
+      ]
+    },
+    {
+      "id": "pnj20",
+      "nom": "Le cadavre du Chaos (ancien mutant à quatre bras)",
+      "role": "Corps dans la cave de Rousseaux, que la poudre de malepierre anime ; peut mener au cimetière puis au château.",
+      "motivation": "Attiré par le fragment de malepierre sous le château.",
+      "ref": [
+        "MSR 54 l.63",
+        "MSR 54 l.73",
+        "MSR 54 l.93",
+        "MSR 54 l.97"
+      ]
+    },
+    {
+      "id": "pnj21",
+      "nom": "L'homme-bête pisteur de la patrouille",
+      "role": "Accompagne Kratz et six gardes à la recherche des PJ ; repère le groupe à l'odorat s'il n'attaque pas. Profil du Gor avec Sens aiguisé (Odorat).",
+      "motivation": "Le livre n'en donne pas.",
+      "ref": [
+        "MSR 55 l.123",
+        "MSR 55 l.125",
+        "MSR 55 l.127"
+      ]
+    },
+    {
+      "id": "pnj22",
+      "nom": "Le mari de Sigrid",
+      "role": "Emmené au château il y a dix-huit mois, sans nouvelles depuis ; raison de la révolte de Sigrid. Absent du chapitre.",
+      "motivation": "Le livre n'en donne pas.",
+      "ref": [
+        "MSR 57 l.90"
+      ]
+    },
+    {
+      "id": "pnj23",
+      "nom": "Le prêtre de Sigmar (mort)",
+      "role": "Mort six mois plus tôt, transpercé par une pique décorative tombée du toit pendant une tempête soudaine, selon Rousseaux ; sa mort a laissé le temple à l'abandon.",
+      "motivation": "Le livre n'en donne pas.",
+      "ref": [
+        "MSR 54 l.139"
+      ]
+    },
+    {
+      "id": "pnj24",
+      "nom": "Siegfried von Kesselring (mort)",
+      "role": "Templier de Sigmar mort en défendant le temple contre des hommes-bêtes ; son squelette repose dans la seule niche encore fermée, avec Barrakul.",
+      "motivation": "Défendre le temple de Sigmar.",
+      "ref": [
+        "MSR 54 l.153",
+        "MSR 54 l.209",
+        "MSR 54 l.211"
+      ]
+    },
+    {
+      "id": "pnj25",
+      "nom": "Dagmar von Wittgenstein (figure des registres)",
+      "role": "Frère du baron local et astronome réputé, revenu seul des Collines Stériles avec une grande caisse plombée ; le déclin des récoltes suit son retour.",
+      "motivation": "Soupçonné de conduire des recherches sur la sorcellerie.",
+      "ref": [
+        "MSR 54 l.192"
+      ]
+    }
+  ],
+  "lieux": [
+    {
+      "id": "lieu1",
+      "texte": "Village de Wittgendorf : rues encombrées de débris, bâtiments en ruines, chiens errants, rive ouest du Reik à environ un kilomètre du château.",
+      "ref": [
+        "MSR 52 l.7",
+        "MSR 52 l.15"
+      ]
+    },
+    {
+      "id": "lieu2",
+      "texte": "Appontement (Emplacement 1), seul amarrage de ce tronçon ; arrivée, puis confiscation du bateau.",
+      "ref": [
+        "MSR 54 l.7",
+        "MSR 52 l.19",
+        "MSR 53 l.55"
+      ]
+    },
+    {
+      "id": "lieu3",
+      "texte": "Chemin de berge montant de l'appontement : mendiants, puis dame Margritte et son enlèvement.",
+      "ref": [
+        "MSR 53 l.11",
+        "MSR 53 l.15"
+      ]
+    },
+    {
+      "id": "lieu4",
+      "texte": "Auberge L'Étoile Filante (Emplacement 2) : salle, chambres, jardin aux poulets, cave (cannibales ou alambic de la variante).",
+      "ref": [
+        "MSR 54 l.11",
+        "MSR 54 l.15",
+        "MSR 54 l.19",
+        "MSR 54 l.83",
+        "MSR 53 l.65"
+      ]
+    },
+    {
+      "id": "lieu5",
+      "texte": "Dehors, près de l'auberge : arbre où les gardes pendent le vieil homme.",
+      "ref": [
+        "MSR 53 l.69"
+      ]
+    },
+    {
+      "id": "lieu6",
+      "texte": "Maison du médecin, vue d'ensemble (dite Emplacement 3 aux Événements et au Village, mais Emplacement 5 au début du chapitre, numéro qui désigne ailleurs le moulin).",
+      "ref": [
+        "MSR 54 l.21",
+        "MSR 54 l.25",
+        "MSR 53 l.39",
+        "MSR 52 l.23",
+        "MSR 54 l.219"
+      ]
+    },
+    {
+      "id": "lieu7",
+      "texte": "Maison du médecin, A. Entrée (banc des patients).",
+      "ref": [
+        "MSR 54 l.31"
+      ]
+    },
+    {
+      "id": "lieu8",
+      "texte": "Maison du médecin, B. Salle à manger et cuisine : Frau Blucher, dîner drogué, gardes postés.",
+      "ref": [
+        "MSR 54 l.35",
+        "MSR 54 l.123",
+        "MSR 54 l.125"
+      ]
+    },
+    {
+      "id": "lieu9",
+      "texte": "Maison du médecin, C. Cabinet médical : bureau au tiroir contenant la lettre, placard (tord-boyaux, sangsues du Chaos), squelette, faux diplôme.",
+      "ref": [
+        "MSR 54 l.41",
+        "MSR 54 l.43",
+        "MSR 54 l.49"
+      ]
+    },
+    {
+      "id": "lieu10",
+      "texte": "Maison du médecin, D. Bureau : secrétaire fermé, bibliothèque cachant la cave ; accueil du dîner.",
+      "ref": [
+        "MSR 54 l.53",
+        "MSR 54 l.55",
+        "MSR 54 l.57",
+        "MSR 54 l.125"
+      ]
+    },
+    {
+      "id": "lieu11",
+      "texte": "Maison du médecin, E. Cave : table de mélange, cadavre aux mouches, porte vers les tunnels.",
+      "ref": [
+        "MSR 54 l.61",
+        "MSR 54 l.63",
+        "MSR 54 l.65"
+      ]
+    },
+    {
+      "id": "lieu12",
+      "texte": "Maison du médecin, F-H. Chambres de Rousseaux, Frau Blucher et Kurt.",
+      "ref": [
+        "MSR 54 l.69"
+      ]
+    },
+    {
+      "id": "lieu13",
+      "texte": "Maison du médecin, I. Jardin clôturé où défilent les mendiants.",
+      "ref": [
+        "MSR 54 l.101"
+      ]
+    },
+    {
+      "id": "lieu14",
+      "texte": "Maison du médecin, J. Salle de distillation : alambic, bouteilles, trappe vers les tunnels.",
+      "ref": [
+        "MSR 54 l.105",
+        "MSR 54 l.107",
+        "MSR 54 l.109"
+      ]
+    },
+    {
+      "id": "lieu15",
+      "texte": "Tunnels et passages des cannibales sous le village.",
+      "ref": [
+        "MSR 52 l.51",
+        "MSR 54 l.61",
+        "MSR 54 l.207"
+      ]
+    },
+    {
+      "id": "lieu16",
+      "texte": "Temple de Sigmar (Emplacement 4), A. Vestibule.",
+      "ref": [
+        "MSR 54 l.139",
+        "MSR 54 l.147"
+      ]
+    },
+    {
+      "id": "lieu17",
+      "texte": "Temple, B. Temple consacré : autel descendant vers la crypte, statue, lanternes, inscription au plafond, parchemin, clé.",
+      "ref": [
+        "MSR 54 l.151",
+        "MSR 54 l.153",
+        "MSR 54 l.155"
+      ]
+    },
+    {
+      "id": "lieu18",
+      "texte": "Temple, C. Chambre du prêtre saccagée.",
+      "ref": [
+        "MSR 54 l.175"
+      ]
+    },
+    {
+      "id": "lieu19",
+      "texte": "Temple, D. Salle des archives (serrure magique, registres).",
+      "ref": [
+        "MSR 54 l.187",
+        "MSR 54 l.189"
+      ]
+    },
+    {
+      "id": "lieu20",
+      "texte": "Temple, E. Cuisine et réserve (rats, os humains).",
+      "ref": [
+        "MSR 54 l.199"
+      ]
+    },
+    {
+      "id": "lieu21",
+      "texte": "Temple, F. Salle de préparation des cadavres.",
+      "ref": [
+        "MSR 54 l.203"
+      ]
+    },
+    {
+      "id": "lieu22",
+      "texte": "Temple, G. Cryptes : niches ouvertes, tombe de Siegfried von Kesselring et Barrakul, tunnel frais.",
+      "ref": [
+        "MSR 54 l.207",
+        "MSR 54 l.209",
+        "MSR 54 l.211"
+      ]
+    },
+    {
+      "id": "lieu23",
+      "texte": "H et I. Mausolée et cimetière sous brume permanente, tombes vidées.",
+      "ref": [
+        "MSR 54 l.217"
+      ]
+    },
+    {
+      "id": "lieu24",
+      "texte": "Moulin à vent d'Hilda et Hans (Emplacement 5), avec cache à farine à la cave.",
+      "ref": [
+        "MSR 54 l.221"
+      ]
+    },
+    {
+      "id": "lieu25",
+      "texte": "Commerce fermé, livré aux rats (Emplacement 6).",
+      "ref": [
+        "MSR 54 l.225"
+      ]
+    },
+    {
+      "id": "lieu26",
+      "texte": "Hangar à bateaux, abri des mendiants (Emplacement 7).",
+      "ref": [
+        "MSR 54 l.229",
+        "MSR 53 l.33"
+      ]
+    },
+    {
+      "id": "lieu27",
+      "texte": "Forêt environnante, de jour : champignons, racines, faune déformée ; trajet d'une demi-heure avec Hilda.",
+      "ref": [
+        "MSR 52 l.9",
+        "MSR 55 l.5",
+        "MSR 55 l.9",
+        "MSR 55 l.15"
+      ]
+    },
+    {
+      "id": "lieu28",
+      "texte": "Forêt de nuit : rencontres d'hommes-bêtes et de mutants jusqu'à la sortie ou au camp.",
+      "ref": [
+        "MSR 52 l.11",
+        "MSR 55 l.35",
+        "MSR 55 l.37"
+      ]
+    },
+    {
+      "id": "lieu29",
+      "texte": "Zone protégée par Rhya et pièges (collets, propulseurs de lances) autour du camp.",
+      "ref": [
+        "MSR 55 l.41",
+        "MSR 55 l.43"
+      ]
+    },
+    {
+      "id": "lieu30",
+      "texte": "Campement des hors-la-loi, à un peu plus d'un kilomètre du village.",
+      "ref": [
+        "MSR 55 l.5",
+        "MSR 55 l.45",
+        "MSR 55 l.119"
+      ]
+    },
+    {
+      "id": "lieu31",
+      "texte": "Chemin au retour du camp : embuscade possible contre la patrouille de Kratz.",
+      "ref": [
+        "MSR 55 l.123",
+        "MSR 55 l.125"
+      ]
+    },
+    {
+      "id": "lieu32",
+      "texte": "Sorties vers le château nommées dans le chapitre (porte d'écluse, oubliettes, grotte indiquée par Sigrid, entrée secrète) ; lieux détaillés hors de ces six fichiers.",
+      "ref": [
+        "MSR 53 l.59",
+        "MSR 54 l.127",
+        "MSR 55 l.45",
+        "MSR 54 l.97"
+      ]
+    }
+  ],
+  "textes": [
+    {
+      "id": "txt1",
+      "texte": "Document 12, lettre de dame Margritte (tiroir du cabinet). Le chapitre la nomme sans en donner le texte ; l'annexe des aides de jeu porte seulement la légende « Aide de jeux 12 » (MSR 88 l.344), sans le texte de la lettre.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 54 l.43"
+      ]
+    },
+    {
+      "id": "txt2",
+      "texte": "Document 13, notes de Rousseaux sur les effets de la poudre de malepierre (secrétaire). Texte non donné dans les .md du livre (même recherche).",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 54 l.55"
+      ]
+    },
+    {
+      "id": "txt3",
+      "texte": "Document 14, lettre inachevée de Rousseaux à dame Margritte (secrétaire). Texte non donné dans les .md du livre (même recherche).",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 54 l.55"
+      ]
+    },
+    {
+      "id": "txt4",
+      "texte": "Parchemin en classique prédisant le retour de Sigmar, sous le livre de l'autel. Annoncé « voir le document ci-dessous », mais aucun texte ne suit dans le fichier.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 54 l.155"
+      ]
+    },
+    {
+      "id": "txt5",
+      "texte": "Plaque de la niche : « Ci-gît le corps de Siegfried von Kesselring, fidèle Serviteur de Sigmar… ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 54 l.209"
+      ]
+    },
+    {
+      "id": "txt6",
+      "texte": "Notes à Marcuse (variante médecin innocent) : « une nouvelle préparation arrive demain… » et « votre homme devra diluer tous les lots à venir… ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 54 l.89"
+      ]
+    },
+    {
+      "id": "txt7",
+      "texte": "Réplique des villageois : « Si vous avez la moindre décence, laissez-nous tranquilles… ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 52 l.27"
+      ]
+    },
+    {
+      "id": "txt8",
+      "texte": "Répliques de Kratz à la confiscation : ordre de débarquer, explication du droit d'amarrage, « le grand boulier ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 53 l.55",
+        "MSR 53 l.57",
+        "MSR 53 l.59"
+      ]
+    },
+    {
+      "id": "txt9",
+      "texte": "Répliques des gardes à l'auberge : « Restez où vous êtes ! » et menace en traînant le vieil homme.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 53 l.67",
+        "MSR 53 l.69"
+      ]
+    },
+    {
+      "id": "txt10",
+      "texte": "Répliques de Rousseaux : soulager les souffrances ; « J'aide du mieux que je peux » ; défense du tord-boyaux ; sarcasme sur les voyageurs bien éduqués.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 53 l.39",
+        "MSR 57 l.70",
+        "MSR 57 l.72"
+      ]
+    },
+    {
+      "id": "txt11",
+      "texte": "Protestation des cannibales : « ne peuvent plus se passer de nourriture » ; et l'excuse des villageois sur le temple, « des affaires urgentes ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 54 l.171",
+        "MSR 54 l.139"
+      ]
+    },
+    {
+      "id": "txt12",
+      "texte": "Voix de Sigmar : « L'heure est proche. Êtes-vous prêt ? » puis « Je vous enverrai un signe… ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 54 l.157"
+      ]
+    },
+    {
+      "id": "txt13",
+      "texte": "Mise en garde de Sigrid sur la grotte, « repaire de la folie et de la mort », avec le récit des bredouillements entendus.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 55 l.45"
+      ]
+    },
+    {
+      "id": "txt14",
+      "texte": "Demandes d'argent et de nourriture et divagations des mendiants.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 52 l.39",
+        "MSR 53 l.11"
+      ]
+    },
+    {
+      "id": "txt15",
+      "texte": "Réponses d'Herbert et des habitants : directions, refus de parler du château, maigres provisions, premiers clients depuis trois ans.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 54 l.11",
+        "MSR 54 l.13",
+        "MSR 54 l.15",
+        "MSR 54 l.19"
+      ]
+    },
+    {
+      "id": "txt16",
+      "texte": "Appel à l'aide du jeune homme enlevé.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 53 l.27"
+      ]
+    },
+    {
+      "id": "txt17",
+      "texte": "Présentation de Rousseaux : bienvenue, excuses, rendez-vous du lendemain.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 53 l.39"
+      ]
+    },
+    {
+      "id": "txt18",
+      "texte": "Supplique d'Emrer pour sa fille.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 53 l.45",
+        "MSR 53 l.47"
+      ]
+    },
+    {
+      "id": "txt19",
+      "texte": "Accueil de Frau Blucher, ignorant les remarques sauf les plus bruyantes, et annonce du dîner.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 54 l.27",
+        "MSR 54 l.125"
+      ]
+    },
+    {
+      "id": "txt20",
+      "texte": "Conversation de Rousseaux sur l'eau-de-vie (rapportée de Bretonnie, puis cadeau de Margritte).",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 54 l.53"
+      ]
+    },
+    {
+      "id": "txt21",
+      "texte": "Récit par Rousseaux de la mort du prêtre (pique décorative pendant une tempête).",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 54 l.139"
+      ]
+    },
+    {
+      "id": "txt22",
+      "texte": "Justification de Rousseaux sur le cadavre de la cave (dissection).",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 57 l.68"
+      ]
+    },
+    {
+      "id": "txt23",
+      "texte": "Invitation au dîner et conversation polie de Rousseaux et Margritte, qui évitent la situation du village.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 54 l.121",
+        "MSR 54 l.125",
+        "MSR 57 l.70"
+      ]
+    },
+    {
+      "id": "txt24",
+      "texte": "Cannibales convaincus par Charme : dame Margritte a commandité les exhumations.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 54 l.171"
+      ]
+    },
+    {
+      "id": "txt25",
+      "texte": "Chants absurdes et paroles de Kurt au travail.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 57 l.42"
+      ]
+    },
+    {
+      "id": "txt26",
+      "texte": "Propositions et propos d'Hilda : mener au camp, avertir d'autres gardes, parler de la forêt, pousser à ne laisser fuir personne.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 53 l.71",
+        "MSR 53 l.75",
+        "MSR 55 l.11",
+        "MSR 55 l.125"
+      ]
+    },
+    {
+      "id": "txt27",
+      "texte": "Sigrid : hospitalité, position sur l'assaut du château, explication de la surveillance après un sauvetage.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 55 l.45",
+        "MSR 57 l.94",
+        "MSR 54 l.135"
+      ]
+    },
+    {
+      "id": "txt28",
+      "texte": "Arrivée au village : bourgade déchue, forêt oppressante, appontement délaissé, ville fantôme.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 52 l.7",
+        "MSR 52 l.9",
+        "MSR 52 l.13",
+        "MSR 52 l.15",
+        "MSR 54 l.7"
+      ]
+    },
+    {
+      "id": "txt29",
+      "texte": "Aspect des mendiants.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 52 l.43",
+        "MSR 52 l.45"
+      ]
+    },
+    {
+      "id": "txt30",
+      "texte": "Histoire de la tempête et de la pluie noire (la cause, la maletempête de Margritte, est inconnue des villageois).",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 52 l.31",
+        "MSR 52 l.33",
+        "MSR 52 l.35"
+      ]
+    },
+    {
+      "id": "txt31",
+      "texte": "Apparition de la dame au teint pâle, ressemblance avec les portraits, puanteur des gardes, enlèvement.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 53 l.15",
+        "MSR 53 l.27",
+        "MSR 53 l.29"
+      ]
+    },
+    {
+      "id": "txt32",
+      "texte": "Scènes de rue : combat pour l'os, mouton à deux têtes, sentiment d'être observé.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 53 l.33",
+        "MSR 53 l.35",
+        "MSR 53 l.39",
+        "MSR 53 l.51"
+      ]
+    },
+    {
+      "id": "txt33",
+      "texte": "Découverte de l'araignée dans la couverture.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 53 l.47"
+      ]
+    },
+    {
+      "id": "txt34",
+      "texte": "Trois gardes buvant à la paille, violences et pendaison ; puis fouille de maison en maison.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 53 l.65",
+        "MSR 53 l.69",
+        "MSR 53 l.71"
+      ]
+    },
+    {
+      "id": "txt35",
+      "texte": "Intérieur de la maison du médecin : cabinet, faux diplôme, cave, portrait de Margritte.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 54 l.41",
+        "MSR 54 l.49",
+        "MSR 54 l.57",
+        "MSR 54 l.69"
+      ]
+    },
+    {
+      "id": "txt36",
+      "texte": "Masse bourdonnante, corps à quatre bras sectionnés, table aux fioles.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 54 l.61",
+        "MSR 54 l.63",
+        "MSR 54 l.65"
+      ]
+    },
+    {
+      "id": "txt37",
+      "texte": "Poudre de malepierre vivante, visage, mouches, cadavre qui se redresse ; vrilles étrangleuses.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 54 l.93",
+        "MSR 54 l.95"
+      ]
+    },
+    {
+      "id": "txt38",
+      "texte": "Visage de Rousseaux sans maquillage.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 57 l.62"
+      ]
+    },
+    {
+      "id": "txt39",
+      "texte": "Distillerie : alambic, moisissure à vrilles, seau de baies.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 54 l.105",
+        "MSR 54 l.107",
+        "MSR 54 l.109"
+      ]
+    },
+    {
+      "id": "txt40",
+      "texte": "Dîner : empoisonnement à la belladone, irruption des gardes, capture ou fuite de Margritte.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 54 l.127",
+        "MSR 54 l.129"
+      ]
+    },
+    {
+      "id": "txt41",
+      "texte": "Temple : vestibule, autel, lanternes, inscription du plafond (histoire du temple et de Siegfried, donnée en résumé).",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 54 l.147",
+        "MSR 54 l.151",
+        "MSR 54 l.153"
+      ]
+    },
+    {
+      "id": "txt42",
+      "texte": "Éveil de la statue et Bénédiction.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 54 l.157"
+      ]
+    },
+    {
+      "id": "txt43",
+      "texte": "Indices des registres : anciennes récoltes et vins, retour de Dagmar avec la caisse plombée, tempête d'il y a deux ans.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 54 l.191",
+        "MSR 54 l.192",
+        "MSR 54 l.193",
+        "MSR 54 l.195"
+      ]
+    },
+    {
+      "id": "txt44",
+      "texte": "Pièces profanées du temple : chambre du prêtre, cuisine aux os, salle de préparation.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 54 l.175",
+        "MSR 54 l.199",
+        "MSR 54 l.203"
+      ]
+    },
+    {
+      "id": "txt45",
+      "texte": "Cryptes, inscription qui brille, épée Barrakul et ses runes ; mausolée et cimetière dans la brume.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 54 l.207",
+        "MSR 54 l.211",
+        "MSR 54 l.213",
+        "MSR 54 l.217"
+      ]
+    },
+    {
+      "id": "txt46",
+      "texte": "Forêt de jour, champignon aux visages, nuit et surgissement de l'homme-bête.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 55 l.9",
+        "MSR 55 l.15",
+        "MSR 55 l.35",
+        "MSR 55 l.37"
+      ]
+    },
+    {
+      "id": "txt47",
+      "texte": "Entrée dans la zone protégée, pièges et arrivée au camp.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 55 l.41",
+        "MSR 55 l.43",
+        "MSR 55 l.45"
+      ]
+    },
+    {
+      "id": "txt48",
+      "texte": "Patrouille de Kratz à cheval avec un homme-bête pisteur.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 55 l.123",
+        "MSR 55 l.125"
+      ]
+    },
+    {
+      "id": "txt49",
+      "texte": "Propos de Rousseaux sur les malformations des villageois (résultat inévitable de la consanguinité dans une communauté isolée) et éloge de la famille Wittgenstein.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 57 l.70"
+      ]
+    },
+    {
+      "id": "txt50",
+      "texte": "Interrogatoire des habitants de l'auberge par les trois gardes, qui exigent de savoir où se cachent les hors-la-loi.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 53 l.67",
+        "MSR 53 l.69"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "test1",
+      "texte": "Reconnaître en dame Margritte la ressemblance avec les portraits du bureau de l'observatoire.",
+      "competence": "Intelligence",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 53 l.15"
+      ]
+    },
+    {
+      "id": "test2",
+      "texte": "Contracter les poux après un contact rapproché avec une personne infectée (contraction sur échec).",
+      "competence": "Résistance",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "MSR 53 l.21"
+      ]
+    },
+    {
+      "id": "test3",
+      "texte": "Toute personne à moins de 2 mètres d'un garde malodorant ; sur échec, -10 en CC pour tout le combat.",
+      "competence": "Résistance",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 53 l.29"
+      ]
+    },
+    {
+      "id": "test4",
+      "texte": "Regarder sous la couverture du bébé d'Emrer (une araignée).",
+      "competence": "Exposition à la Corruption",
+      "difficulte": "Mineure",
+      "ref": [
+        "MSR 53 l.47"
+      ]
+    },
+    {
+      "id": "test5",
+      "texte": "Rousseaux, traité poliment, invite les aventuriers dans son bureau pour une eau-de-vie.",
+      "competence": "Charme",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "MSR 54 l.53"
+      ]
+    },
+    {
+      "id": "test6",
+      "texte": "Avec le Talent Lire/Écrire, constater que l'eau-de-vie n'a qu'un an.",
+      "competence": "Intelligence",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 54 l.53"
+      ]
+    },
+    {
+      "id": "test7",
+      "texte": "Intrusion nocturne dans le bureau pour ouvrir le secrétaire, Rousseaux dormant au-dessus.",
+      "competence": "Discrétion / Perception",
+      "difficulte": "Test opposé (aucun modificateur écrit)",
+      "ref": [
+        "MSR 54 l.55"
+      ]
+    },
+    {
+      "id": "test8",
+      "texte": "Ouvrir la caisse fermée à clé du secrétaire.",
+      "competence": "Serrure (compétence non nommée)",
+      "difficulte": "D -10, DR 2",
+      "ref": [
+        "MSR 54 l.55"
+      ]
+    },
+    {
+      "id": "test9",
+      "texte": "Trouver le loquet de la bibliothèque qui ouvre la cave.",
+      "competence": "Perception",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 54 l.57"
+      ]
+    },
+    {
+      "id": "test10",
+      "texte": "Porte de la cave vers les tunnels des cannibales (BE 2, B 15), verrouillée.",
+      "competence": "Serrure (compétence non nommée)",
+      "difficulte": "D +20, DR 0",
+      "ref": [
+        "MSR 54 l.61"
+      ]
+    },
+    {
+      "id": "test11",
+      "texte": "Identifier la poudre de malepierre dans la fiole.",
+      "competence": "Savoir (Magie ou Chaos)",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 54 l.93"
+      ]
+    },
+    {
+      "id": "test12",
+      "texte": "S'écarter des vrilles de la fiole ouverte sans cadavre à portée ; sur échec, 3 Blessures par Round sans Armure jusqu'à la mort.",
+      "competence": "Esquive",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 54 l.95"
+      ]
+    },
+    {
+      "id": "test13",
+      "texte": "Un autre Personnage arrache les vrilles.",
+      "competence": "Force",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 54 l.95"
+      ]
+    },
+    {
+      "id": "test14",
+      "texte": "Porte du jardin de Rousseaux, fermée à clé la nuit.",
+      "competence": "Serrure (compétence non nommée)",
+      "difficulte": "D +0, DR 0",
+      "ref": [
+        "MSR 54 l.101"
+      ]
+    },
+    {
+      "id": "test15",
+      "texte": "Salle de distillation, fermée à clé la nuit.",
+      "competence": "Serrure (compétence non nommée)",
+      "difficulte": "D +0, DR 0",
+      "ref": [
+        "MSR 54 l.105"
+      ]
+    },
+    {
+      "id": "test16",
+      "texte": "Contact d'une heure ou plus avec les vrilles de l'alambic.",
+      "competence": "Exposition à la Corruption",
+      "difficulte": "Majeure",
+      "ref": [
+        "MSR 54 l.107"
+      ]
+    },
+    {
+      "id": "test17",
+      "texte": "Reconnaître les baies de genièvre fermentées du seau.",
+      "competence": "Compétence appropriée, comme Métier (Brasseur) ou Savoir (Herbes)",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "MSR 54 l.109"
+      ]
+    },
+    {
+      "id": "test18",
+      "texte": "Boire du tord-boyaux ; sur échec, crampes cinq minutes (-30 à tous les Tests) et Test à répéter à chaque prise jusqu'à réussite.",
+      "competence": "Résistance",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 54 l.113",
+        "MSR 54 l.115"
+      ]
+    },
+    {
+      "id": "test19",
+      "texte": "Chaque gorgée de tord-boyaux (16 par bouteille).",
+      "competence": "Exposition à la Corruption",
+      "difficulte": "Mineure",
+      "ref": [
+        "MSR 54 l.117"
+      ]
+    },
+    {
+      "id": "test20",
+      "texte": "Comprendre l'inscription du plafond du temple.",
+      "competence": "Langue (Classique)",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "MSR 54 l.153"
+      ]
+    },
+    {
+      "id": "test21",
+      "texte": "Se souvenir des informations sur Boris l'Avide.",
+      "competence": "Savoir (Histoire)",
+      "difficulte": "non précisée",
+      "ref": [
+        "MSR 54 l.153"
+      ]
+    },
+    {
+      "id": "test22",
+      "texte": "Convaincre les cannibales, une fois clair que le groupe est étranger au château, d'expliquer les exhumations commanditées par Margritte.",
+      "competence": "Charme",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 54 l.171"
+      ]
+    },
+    {
+      "id": "test23",
+      "texte": "Identifier les os de la cuisine du temple comme humains (guérison).",
+      "competence": "Guérison",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 54 l.199"
+      ]
+    },
+    {
+      "id": "test24",
+      "texte": "Identifier les os comme humains par un métier approprié (alternative).",
+      "competence": "Métier (Apothicaire ou Embaumeur)",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "MSR 54 l.199"
+      ]
+    },
+    {
+      "id": "test25",
+      "texte": "Dégainer Barrakul ; sur échec, ce Personnage ne pourra jamais la dégainer.",
+      "competence": "Force Mentale",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 54 l.211"
+      ]
+    },
+    {
+      "id": "test26",
+      "texte": "Trouver sans Hilda les traces cachées menant au campement.",
+      "competence": "Pistage",
+      "difficulte": "Complexe (-10)",
+      "ref": [
+        "MSR 55 l.5"
+      ]
+    },
+    {
+      "id": "test27",
+      "texte": "Tests imposables à intervalles réguliers dans la forêt pour ne pas trébucher.",
+      "competence": "Athlétisme et/ou Perception",
+      "difficulte": "non précisée",
+      "ref": [
+        "MSR 55 l.9"
+      ]
+    },
+    {
+      "id": "test28",
+      "texte": "Manger le champignon ; sur échec 2 Rounds de vomissements, et même en cas de réussite, douleurs après 30 minutes pendant 1d10 heures (-20 à tous les Tests).",
+      "competence": "Résistance",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 55 l.17",
+        "MSR 55 l.31"
+      ]
+    },
+    {
+      "id": "test29",
+      "texte": "Remarquer les pièges du campement quand les Personnages y vont seuls (50 % d'activation d'un piège non remarqué).",
+      "competence": "Perception",
+      "difficulte": "Complexe (-10)",
+      "ref": [
+        "MSR 55 l.43"
+      ]
+    },
+    {
+      "id": "test30",
+      "texte": "Éviter la lance d'un propulseur activé (11 dégâts).",
+      "competence": "Esquive",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 55 l.43"
+      ]
+    },
+    {
+      "id": "test31",
+      "texte": "Les gardes de la patrouille, si Kratz est tué, ou fuient vers le château.",
+      "competence": "Calme",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 55 l.125"
+      ]
+    },
+    {
+      "id": "test32",
+      "texte": "Contact physique, même bref, avec un mendiant.",
+      "competence": "Exposition à la Corruption",
+      "difficulte": "Mineure",
+      "ref": [
+        "MSR 57 l.7"
+      ]
+    },
+    {
+      "id": "test33",
+      "texte": "Voir le vrai visage de Rousseaux sans maquillage, la nuit.",
+      "competence": "Exposition à la Corruption",
+      "difficulte": "Mineure",
+      "ref": [
+        "MSR 57 l.62"
+      ]
+    },
+    {
+      "id": "test34",
+      "texte": "Rousseaux, obligé de se battre, lance le bocal de sangsues sur l'ennemi le plus proche (jusqu'à 2 mètres) ; en cas de réussite, DR +1 sangsues touchent.",
+      "competence": "Lancer (compétence non nommée)",
+      "difficulte": "non précisée",
+      "ref": [
+        "MSR 54 l.47"
+      ]
+    }
+  ],
+  "rencontres": [
+    {
+      "id": "renc1",
+      "texte": "Nuit en forêt : groupes de mutants et d'hommes-bêtes (renvoi à Nuit dans la forêt).",
+      "ref": [
+        "MSR 52 l.11"
+      ]
+    },
+    {
+      "id": "renc2",
+      "texte": "Mendiants (30 au total) : le groupe est suivi par 1d10 d'entre eux ; attaqués ils fuient puis reviennent, et si l'un est tué les autres attaquent en groupe. Profil B 12, Corruption (Mineure), Parasité.",
+      "ref": [
+        "MSR 52 l.41",
+        "MSR 52 l.45",
+        "MSR 57 l.14",
+        "MSR 57 l.20"
+      ]
+    },
+    {
+      "id": "renc3",
+      "texte": "Jour 1, enlèvement (si les aventuriers interviennent) : six gardes (Sentinelle humain) et dame Margritte qui lance des sorts et fuit si la défaite semble certaine ; panique des mendiants, -10 à toutes les Initiatives, les gardes en fuite s'échappent automatiquement.",
+      "ref": [
+        "MSR 53 l.29"
+      ]
+    },
+    {
+      "id": "renc4",
+      "texte": "Un mendiant et un chien se disputent un os ; sans intervention le mendiant meurt après 3 Rounds, puis d'autres chiens et mendiants se disputent le corps.",
+      "ref": [
+        "MSR 53 l.33"
+      ]
+    },
+    {
+      "id": "renc5",
+      "texte": "Jour 2 au soir, confiscation : 20 gardes menés par le sergent Kratz, huit montent à bord, douze tiennent les Personnages en joue à l'arbalète ; le livre impose de s'exécuter.",
+      "ref": [
+        "MSR 53 l.55",
+        "MSR 53 l.59"
+      ]
+    },
+    {
+      "id": "renc6",
+      "texte": "Jour 3, auberge : trois gardes du château ; ils se défendent si attaqués et fuient si l'un est mis hors de combat ; non arrêtés, ils pendent le vieil homme.",
+      "ref": [
+        "MSR 53 l.65",
+        "MSR 53 l.69",
+        "MSR 53 l.71"
+      ]
+    },
+    {
+      "id": "renc7",
+      "texte": "Si les aventuriers restent au village après avoir chassé les trois gardes : Kratz et une douzaine de gardes fouillent maison par maison au bout de 2 heures.",
+      "ref": [
+        "MSR 53 l.71"
+      ]
+    },
+    {
+      "id": "renc8",
+      "texte": "Rousseaux, s'il est obligé de se battre, lance un bocal de cinq sangsues du Chaos (jusqu'à 2 mètres) : DR +1 sangsues touchent, puis 1 Blessure par sangsue et par Round à partir du deuxième ; retrait au feu ou à la dague (dégâts normaux sauf Talent Chirurgie).",
+      "ref": [
+        "MSR 54 l.47",
+        "MSR 54 l.49"
+      ]
+    },
+    {
+      "id": "renc9",
+      "texte": "Cadavre du Chaos animé par la poudre : un, M 4, CC 60, F 50, E 50, B 20, 4 Tentacules +7, Peur 2, Mort-vivant, Instable ; frappe dans un rayon de 2 mètres et, non arrêté, part vers le château.",
+      "ref": [
+        "MSR 54 l.73",
+        "MSR 54 l.77",
+        "MSR 54 l.79",
+        "MSR 54 l.93",
+        "MSR 54 l.97"
+      ]
+    },
+    {
+      "id": "renc10",
+      "texte": "Fiole de poudre ouverte sans cadavre à portée : deux vrilles étranglent celui qui l'a ouverte.",
+      "ref": [
+        "MSR 54 l.95"
+      ]
+    },
+    {
+      "id": "renc11",
+      "texte": "Dîner drogué à la belladone : quatre gardes postés dans la cuisine tentent de maîtriser les aventuriers, qui en cas de capture sont enfermés aux oubliettes ; dame Margritte fuit en cas d'agression.",
+      "ref": [
+        "MSR 54 l.123",
+        "MSR 54 l.127",
+        "MSR 54 l.129"
+      ]
+    },
+    {
+      "id": "renc12",
+      "texte": "Si les aventuriers échappent à la capture, surtout en tuant ou blessant Kratz ou un garde, tous les gardes les attaquent à vue ; Sigrid et quelques hors-la-loi peuvent les aider.",
+      "ref": [
+        "MSR 54 l.135"
+      ]
+    },
+    {
+      "id": "renc13",
+      "texte": "Cannibales (une dizaine au total ; profils proches des mendiants, armes improvisées) : sous terre, 25 % de chances de 1d10 toutes les cinq minutes de jeu (40 % la nuit, plus 25 % dans les zones non évitées du temple) ; ils tentent de tuer qui découvre leur secret.",
+      "ref": [
+        "MSR 52 l.15",
+        "MSR 54 l.143",
+        "MSR 54 l.165",
+        "MSR 54 l.169"
+      ]
+    },
+    {
+      "id": "renc14",
+      "texte": "Nuit en forêt : un homme-bête seul, puis un petit groupe d'hommes-bêtes et de mutants en 15 minutes, puis un autre un peu plus gros ; rencontres croissantes jusqu'à la sortie de la forêt ou au campement. Profils : Gor (B 17), mutants à tête de porc (B 15), chèvre (B 12), décharné (B 11), grandes oreilles (B 13), fourrure verte (B 13), trois yeux (B 14) ; effectifs non chiffrés.",
+      "ref": [
+        "MSR 55 l.37",
+        "MSR 55 l.49",
+        "MSR 55 l.57",
+        "MSR 55 l.67",
+        "MSR 55 l.77",
+        "MSR 55 l.87",
+        "MSR 55 l.97",
+        "MSR 55 l.107",
+        "MSR 55 l.117"
+      ]
+    },
+    {
+      "id": "renc15",
+      "texte": "Pièges du campement (collets et propulseurs de lances) : un par Personnage et un de plus au besoin.",
+      "ref": [
+        "MSR 55 l.43"
+      ]
+    },
+    {
+      "id": "renc16",
+      "texte": "Départ du campement : Kratz à cheval, six gardes et un homme-bête pisteur (Sens aiguisé Odorat) ; embuscade possible, la patrouille arrive dans 4 Rounds ; sans attaque, l'homme-bête repère le groupe.",
+      "ref": [
+        "MSR 55 l.123",
+        "MSR 55 l.125",
+        "MSR 55 l.127"
+      ]
+    },
+    {
+      "id": "renc17",
+      "texte": "Alliés et profils de PNJ : Sigrid (B 13), Hilda (B 12), 30 hors-la-loi (B 12), dont vingt au campement.",
+      "ref": [
+        "MSR 55 l.45",
+        "MSR 57 l.90",
+        "MSR 57 l.100",
+        "MSR 57 l.118",
+        "MSR 57 l.126"
+      ]
+    },
+    {
+      "id": "renc18",
+      "texte": "PNJ opposables chez le médecin : Jean Rousseaux (B 12, Rapière +7) et Kurt Kutzmann (B 12, Gourdin +7, Armure 1) ; Frau Blucher s'évanouit si menacée.",
+      "ref": [
+        "MSR 54 l.27",
+        "MSR 57 l.48",
+        "MSR 57 l.78",
+        "MSR 57 l.84"
+      ]
+    },
+    {
+      "id": "renc19",
+      "texte": "Variante « Les pires invités » : Kratz et ses gardes (effectif non chiffré) surveillent les PJ puis les prennent par surprise pour les enfermer aux oubliettes.",
+      "ref": [
+        "MSR 54 l.133"
+      ]
+    },
+    {
+      "id": "renc20",
+      "texte": "Herbert Marcuse, opposable surtout dans la variante « Le médecin innocent » : B 15, Gourdin +7 (manche de pioche caché sous le bar).",
+      "ref": [
+        "MSR 54 l.83",
+        "MSR 57 l.32",
+        "MSR 57 l.36",
+        "MSR 57 l.38"
+      ]
+    }
+  ],
+  "recompenses": [
+    {
+      "id": "rec1",
+      "texte": "30 PX : avoir sauvé le vieux villageois.",
+      "ref": [
+        "MSR 56 l.9"
+      ]
+    },
+    {
+      "id": "rec2",
+      "texte": "10 PX : lecture des registres du temple de Sigmar.",
+      "ref": [
+        "MSR 56 l.10"
+      ]
+    },
+    {
+      "id": "rec3",
+      "texte": "30 PX : Bénédiction de Sigmar obtenue.",
+      "ref": [
+        "MSR 56 l.11"
+      ]
+    },
+    {
+      "id": "rec4",
+      "texte": "30 PX : tord-boyaux de Rousseaux détruit.",
+      "ref": [
+        "MSR 56 l.12"
+      ]
+    },
+    {
+      "id": "rec5",
+      "texte": "30 PX : poudre de malepierre détruite ou libérée.",
+      "ref": [
+        "MSR 56 l.13"
+      ]
+    },
+    {
+      "id": "rec6",
+      "texte": "PX libres pour l'interprétation, les idées et toute action méritante.",
+      "ref": [
+        "MSR 56 l.7",
+        "MSR 56 l.15"
+      ]
+    },
+    {
+      "id": "rec7",
+      "texte": "Caisse du secrétaire : chevalière aux armes Wittgenstein (5 CO), 8 CO et 10/6 en pièces.",
+      "ref": [
+        "MSR 54 l.55"
+      ]
+    },
+    {
+      "id": "rec8",
+      "texte": "Possessions de Rousseaux : 6 CO 8/4, montre de poche en or (15 CO), tabatière, rapière, trousse médicale ; de Kurt : 30 sous de cuivre, gourdin, tablier.",
+      "ref": [
+        "MSR 57 l.56",
+        "MSR 57 l.86"
+      ]
+    },
+    {
+      "id": "rec9",
+      "texte": "Bénédiction de Sigmar : toutes les Blessures guéries et +10 aux Tests de Peur pendant 24 heures ; une seule fois par Personnage, jamais aux moqueurs ou à qui ne se dit pas prêt.",
+      "ref": [
+        "MSR 54 l.157",
+        "MSR 54 l.159"
+      ]
+    },
+    {
+      "id": "rec10",
+      "texte": "Épée runique Barrakul (tombe de Siegfried) : Arme simple ou zweihänder au choix du MJ, ignore les PA non magiques, Incassable, Inoffensive contre un nain.",
+      "ref": [
+        "MSR 54 l.211",
+        "MSR 54 l.213"
+      ]
+    },
+    {
+      "id": "rec11",
+      "texte": "Gardes chassés : villageois plus chaleureux et Hilda propose de mener au campement.",
+      "ref": [
+        "MSR 53 l.71",
+        "MSR 53 l.75"
+      ]
+    },
+    {
+      "id": "rec12",
+      "texte": "Campement : hospitalité, indications de Sigrid sur la grotte menant au château ; Carrière de Hors-la-loi ouverte pour 100 PX (quelle que soit la Classe ou la Carrière en cours) et entraînement ultérieur si l'amitié dure.",
+      "ref": [
+        "MSR 55 l.45",
+        "MSR 55 l.119"
+      ]
+    },
+    {
+      "id": "rec13",
+      "texte": "Auberge : chambres, provisions partagées sans effet néfaste ; mendiant secouru : restes de viande offerts.",
+      "ref": [
+        "MSR 54 l.15",
+        "MSR 53 l.35"
+      ]
+    },
+    {
+      "id": "rec14",
+      "texte": "Fourreau de Barrakul, incrusté de pierres précieuses et impeccable (valeur non donnée).",
+      "ref": [
+        "MSR 54 l.211"
+      ]
+    }
+  ],
+  "etats": [
+    {
+      "id": "etat1",
+      "texte": "Le groupe arrive avec son propre bateau, amarré à l'appontement de Wittgendorf.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "MSR 53 l.11",
+        "MSR 52 l.19"
+      ]
+    },
+    {
+      "id": "etat2",
+      "texte": "Les portraits vus dans le bureau de l'observatoire en ruines (chapitre antérieur) permettent de reconnaître la famille de Margritte.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "MSR 53 l.15"
+      ]
+    },
+    {
+      "id": "etat3",
+      "texte": "Bateau confisqué et amarré à la porte d'écluse du château ; la suite le relit : il est entreposé à la porte fluviale depuis la confiscation, la herse empêche de le reprendre, et les PJ peuvent le rejoindre pour fuir l'écroulement du château.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 53 l.59",
+        "MSR 60 l.95",
+        "MSR 60 l.130",
+        "MSR 72 l.5"
+      ]
+    },
+    {
+      "id": "etat4",
+      "texte": "Intervention ou non lors de l'enlèvement du mari d'Emrer par Margritte (la demande d'Emrer au jour 2 s'y rattache).",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 53 l.29",
+        "MSR 53 l.45"
+      ]
+    },
+    {
+      "id": "etat5",
+      "texte": "Vieux villageois sauvé ou pendu.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 53 l.69",
+        "MSR 56 l.9"
+      ]
+    },
+    {
+      "id": "etat6",
+      "texte": "Gardes de l'auberge chassés : ouvre l'aide des villageois et de Hilda, et déclenche la fouille par Kratz si le groupe reste.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 53 l.71",
+        "MSR 53 l.75"
+      ]
+    },
+    {
+      "id": "etat7",
+      "texte": "Invitation au dîner acceptée ou non ; capture (droguée ou par les gardes) et détention aux oubliettes du château.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 54 l.121",
+        "MSR 54 l.127",
+        "MSR 54 l.133"
+      ]
+    },
+    {
+      "id": "etat8",
+      "texte": "Alerte : après évasion de la capture, surtout avec Kratz ou un garde tué ou gravement blessé, les gardes recherchent le groupe et l'attaquent sans sommation.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 54 l.135"
+      ]
+    },
+    {
+      "id": "etat9",
+      "texte": "Variante « Le médecin innocent » : Marcuse, et non Rousseaux, distribue la malepierre ; change le coupable, l'emplacement de l'alambic et la correspondance.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 54 l.83",
+        "MSR 54 l.87",
+        "MSR 54 l.89"
+      ]
+    },
+    {
+      "id": "etat10",
+      "texte": "Poudre de malepierre détruite, libérée ou emportée (la fiole emportée reste active plus tard).",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 54 l.95",
+        "MSR 56 l.13"
+      ]
+    },
+    {
+      "id": "etat11",
+      "texte": "Tord-boyaux de Rousseaux détruit ou non.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 56 l.12"
+      ]
+    },
+    {
+      "id": "etat12",
+      "texte": "Registres du temple lus (indices sur Dagmar et la maletempête).",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 54 l.189",
+        "MSR 56 l.10"
+      ]
+    },
+    {
+      "id": "etat13",
+      "texte": "Bénédiction de Sigmar reçue (par Personnage) : révèle l'inscription de la niche de Siegfried ; la voix promet un signe et charge de trouver la source du Chaos.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 54 l.157",
+        "MSR 54 l.159",
+        "MSR 54 l.211"
+      ]
+    },
+    {
+      "id": "etat14",
+      "texte": "Barrakul tirée ou définitivement indégainable pour un Personnage ; objet conservé (le nom ne reparaît dans aucun autre chapitre VF de la campagne).",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 54 l.211",
+        "MSR 54 l.213"
+      ]
+    },
+    {
+      "id": "etat15",
+      "texte": "Relation avec Sigrid et ses hors-la-loi (bonne impression, survivants) : aide à l'attaque du château, attitude des habitants au départ.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 55 l.45",
+        "MSR 55 l.119",
+        "MSR 59 l.7",
+        "MSR 76 l.11"
+      ]
+    },
+    {
+      "id": "etat16",
+      "texte": "Mari de Sigrid emmené au château il y a dix-huit mois : posé ici, retrouvé vivant et torturé au donjon.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 57 l.90",
+        "MSR 63 l.90"
+      ]
+    },
+    {
+      "id": "etat17",
+      "texte": "Indications de Sigrid sur la grotte menant au château, reprises pour la reconnaissance.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 55 l.45",
+        "MSR 60 l.5"
+      ]
+    },
+    {
+      "id": "etat18",
+      "texte": "Kratz vivant ou mort : lu à la porte du château et au donjon.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 55 l.125",
+        "MSR 61 l.27",
+        "MSR 63 l.5"
+      ]
+    },
+    {
+      "id": "etat19",
+      "texte": "Survivants de la patrouille rentrés au château (ou gardes tués) : ajustent les effectifs de la garnison.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 55 l.125",
+        "MSR 58 l.35"
+      ]
+    },
+    {
+      "id": "etat20",
+      "texte": "Hilda accompagne la reconnaissance du château, seulement si on le lui demande.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 57 l.112"
+      ]
+    },
+    {
+      "id": "etat21",
+      "texte": "Carrière de Hors-la-loi entamée au campement.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 55 l.119"
+      ]
+    },
+    {
+      "id": "etat22",
+      "texte": "Séquelles portées par les Personnages : poux (jusqu'au traitement) et expositions à la Corruption.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 53 l.23",
+        "MSR 54 l.117",
+        "MSR 57 l.7"
+      ]
+    },
+    {
+      "id": "etat23",
+      "texte": "Les PJ arrivent après être allés aux Collines Stériles et être retournés à la tour à signaux : le livre tient à ce qu'ils ne puissent pas atteindre Wittgendorf autrement.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "MSR 27 l.35"
+      ]
+    },
+    {
+      "id": "etat24",
+      "texte": "Un skaven du clan Eshin suit les PJ jusqu'à Wittgendorf, puis retourne faire son rapport à son maître ; ils ne doivent ni l'apercevoir ni le capturer.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "MSR 44 l.11",
+        "MSR 44 l.13"
+      ]
+    },
+    {
+      "id": "etat25",
+      "texte": "Selon l'issue de la tour à signaux, l'expédition de la Couronne Rouge peut s'être mise en route pour Wittgendorf avec les indices de la bibliothèque secrète ; le chapitre 6 ne la mentionne pas.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "MSR 49 l.41"
+      ]
+    },
+    {
+      "id": "etat26",
+      "texte": "L'accostage du groupe à Wittgendorf est vu par un agent secret chargé de surveiller sa barge ; Matthias Blucher s'en sert au chapitre 8.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 52 l.19",
+        "MSR 75 l.13"
+      ]
+    }
+  ],
+  "dureeEtDifficulte": [
+    {
+      "id": "dur1",
+      "texte": "Événements à moments fixes, datés Jour 1 (arrivée), Jour 2 et Jour 3, ajustables selon les actions ; la scène des gardes à l'auberge se répète chaque jour jusqu'à intervention. Aucun nombre de séances n'est donné dans les six fichiers du chapitre (seule mention de « session » : l'attribution des PX).",
+      "ref": [
+        "MSR 53 l.5",
+        "MSR 53 l.7",
+        "MSR 53 l.41",
+        "MSR 53 l.61",
+        "MSR 53 l.69",
+        "MSR 56 l.7"
+      ]
+    },
+    {
+      "id": "dur2",
+      "texte": "Dîner : invitation à dix-neuf heures le lendemain ; dame Margritte arrive à dix-huit heures.",
+      "ref": [
+        "MSR 54 l.121",
+        "MSR 54 l.123"
+      ]
+    },
+    {
+      "id": "dur3",
+      "texte": "Distances et temps : village à environ un kilomètre du château ; campement à un peu plus d'un kilomètre du village, environ une demi-heure avec Hilda.",
+      "ref": [
+        "MSR 52 l.7",
+        "MSR 55 l.5"
+      ]
+    },
+    {
+      "id": "dur4",
+      "texte": "Temps de fouille : un indice par heure dans les registres du temple (Talent Lire/Écrire).",
+      "ref": [
+        "MSR 54 l.189"
+      ]
+    },
+    {
+      "id": "dur5",
+      "texte": "Dangerosité : forêt à éviter la nuit, rencontres de plus en plus dangereuses ; d'après Hilda, pas dangereuse normalement de jour.",
+      "ref": [
+        "MSR 52 l.11",
+        "MSR 55 l.11",
+        "MSR 55 l.37"
+      ]
+    },
+    {
+      "id": "dur6",
+      "texte": "Les chances de réussite sont grandement accrues si la maison du médecin et le temple de Sigmar ont été explorés à fond.",
+      "ref": [
+        "MSR 52 l.23"
+      ]
+    },
+    {
+      "id": "dur7",
+      "texte": "Dangerosité du château : Sigrid est contre un assaut direct, dont la seule issue possible est la défaite.",
+      "ref": [
+        "MSR 57 l.94"
+      ]
+    },
+    {
+      "id": "dur8",
+      "texte": "Pression après l'incident de l'auberge : rester dans le village serait une erreur, Kratz et une douzaine de gardes arrivant au bout de 2 heures.",
+      "ref": [
+        "MSR 53 l.71"
+      ]
+    }
+  ],
+  "matiereCompagnons": [],
+  "trous": {
+    "lentillesSansRendu": [],
+    "completudeSansRendu": [],
+    "anomaliesDeCorrection": []
+  },
+  "corrections": [
+    {
+      "type": "ref-fausse",
+      "famille": "etats",
+      "id": "etat3",
+      "avant": [
+        "MSR 53 l.59",
+        "MSR 60 l.130",
+        "MSR 76 l.31"
+      ],
+      "apres": [
+        "MSR 53 l.59",
+        "MSR 60 l.95",
+        "MSR 60 l.130",
+        "MSR 72 l.5"
+      ],
+      "motif": "MSR 76 l.31 parle d'un incendie possible du bateau à l'étape suivante, pas du bateau confisqué ni du départ de Wittgendorf. Le bateau entreposé depuis la confiscation est à MSR 60 l.95, la herse à MSR 60 l.130, la fuite en bateau à MSR 72 l.5."
+    },
+    {
+      "type": "contenu-faux",
+      "famille": "etats",
+      "id": "etat3",
+      "attribut": "texte",
+      "avant": "Bateau confisqué et amarré à la porte d'écluse du château ; la suite le relit (herse de la porte fluviale, départ de Wittgendorf).",
+      "apres": "Bateau confisqué et amarré à la porte d'écluse du château ; la suite le relit : il est entreposé à la porte fluviale depuis la confiscation, la herse empêche de le reprendre, et les PJ peuvent le rejoindre pour fuir l'écroulement du château.",
+      "ref": "MSR 60 l.95"
+    },
+    {
+      "type": "contenu-faux",
+      "famille": "etats",
+      "id": "etat14",
+      "attribut": "portee",
+      "avant": "campagne",
+      "apres": "chapitre",
+      "ref": "MSR 54 l.211"
+    },
+    {
+      "type": "contenu-faux",
+      "famille": "pointsAuMJ",
+      "id": "mj8",
+      "attribut": "type",
+      "avant": "rythme-deblocage",
+      "apres": "encart-optionnel",
+      "ref": "MSR 55 l.9"
+    },
+    {
+      "type": "contenu-faux",
+      "famille": "textes",
+      "id": "txt1",
+      "attribut": "texte",
+      "avant": "Document 12, lettre de dame Margritte (tiroir du cabinet). Le chapitre la nomme sans en donner le texte ; une recherche « Document 1x » sur tous les .md du dossier Source/ de Mort sur le Reik ne trouve que la mention.",
+      "apres": "Document 12, lettre de dame Margritte (tiroir du cabinet). Le chapitre la nomme sans en donner le texte ; l'annexe des aides de jeu porte seulement la légende « Aide de jeux 12 » (MSR 88 l.344), sans le texte de la lettre.",
+      "ref": "MSR 88 l.344"
+    },
+    {
+      "type": "oubli",
+      "famille": "imperatifs",
+      "id": "imp11",
+      "entree": {
+        "id": "imp11",
+        "texte": "À moins d'y être conduits par Hilda, les PJ ne trouvent le campement des hors-la-loi qu'après une fouille approfondie de la forêt.",
+        "ref": [
+          "MSR 55 l.5"
+        ]
+      }
+    },
+    {
+      "type": "oubli",
+      "famille": "imperatifs",
+      "id": "imp12",
+      "entree": {
+        "id": "imp12",
+        "texte": "Les hors-la-loi sont les alliés naturels des PJ et peuvent leur fournir des renforts indispensables ; le chapitre sert à les rencontrer et à tenter de les recruter pour l'attaque du château.",
+        "ref": [
+          "MSR 55 l.21",
+          "MSR 06 l.33"
+        ]
+      }
+    },
+    {
+      "type": "oubli",
+      "famille": "beats",
+      "id": "b29",
+      "entree": {
+        "id": "b29",
+        "titre": "Kratz et une douzaine de gardes fouillent le village maison par maison à la recherche des PJ",
+        "statut": "non-qualifie",
+        "preuveDuStatut": "Aucun passage ne qualifie la scène ; le livre dit seulement que rester au village serait une erreur, la fouille commençant au bout de 2 heures.",
+        "mediasCandidats": [
+          "scene-jouee",
+          "interlude",
+          "resume",
+          "coupe"
+        ],
+        "ref": [
+          "MSR 53 l.71"
+        ]
+      }
+    },
+    {
+      "type": "oubli",
+      "famille": "beats",
+      "id": "b30",
+      "entree": {
+        "id": "b30",
+        "titre": "Poursuite du cadavre animé : tunnels des cannibales, cimetière, puis entrée secrète du château",
+        "statut": "optionnel",
+        "preuveDuStatut": "La scène n'existe que si le cadavre n'est pas arrêté et si les PJ choisissent de le suivre : « S'ils le suivent, il les mènera au cimetière ».",
+        "mediasCandidats": [
+          "scene-jouee",
+          "interlude",
+          "resume",
+          "coupe"
+        ],
+        "ref": [
+          "MSR 54 l.97"
+        ]
+      }
+    },
+    {
+      "type": "oubli",
+      "famille": "beats",
+      "id": "b31",
+      "entree": {
+        "id": "b31",
+        "titre": "PJ recherchés après avoir évité la capture : gardes hostiles à vue, Sigrid et quelques hors-la-loi sortent de leur cachette",
+        "statut": "optionnel",
+        "preuveDuStatut": "« Si les aventuriers ont besoin d'aide pour éviter d'être capturés, Sigrid et quelques hors-la-loi peuvent leur venir en aide ».",
+        "mediasCandidats": [
+          "scene-jouee",
+          "dialogue",
+          "interlude",
+          "coupe"
+        ],
+        "ref": [
+          "MSR 54 l.135"
+        ]
+      }
+    },
+    {
+      "type": "oubli",
+      "famille": "indices",
+      "id": "ind21",
+      "entree": {
+        "id": "ind21",
+        "texte": "Emrer raconte que Rousseaux ne lui a donné que du tord-boyaux, qui a aggravé l'état du bébé, dont la peau a pris une pâleur verdâtre.",
+        "ref": [
+          "MSR 53 l.45"
+        ]
+      }
+    },
+    {
+      "type": "oubli",
+      "famille": "indices",
+      "id": "ind22",
+      "entree": {
+        "id": "ind22",
+        "texte": "Table de la cave : balances, pipette, flacon de poudre de malepierre, grande jarre de tord-boyaux, entonnoir et bouteilles bleues vides, soit l'atelier où la poudre est mêlée à la boisson.",
+        "ref": [
+          "MSR 54 l.61",
+          "MSR 54 l.65"
+        ]
+      }
+    },
+    {
+      "type": "oubli",
+      "famille": "indices",
+      "id": "ind23",
+      "entree": {
+        "id": "ind23",
+        "texte": "Moisissure brune à minuscules vrilles tordues autour du robinet de l'alambic, trace de la malepierre.",
+        "ref": [
+          "MSR 54 l.107",
+          "MSR 54 l.109"
+        ]
+      }
+    },
+    {
+      "type": "oubli",
+      "famille": "indices",
+      "id": "ind24",
+      "entree": {
+        "id": "ind24",
+        "texte": "L'inscription du plafond du temple raconte que Siegfried von Kesselring a été enterré dans la crypte avec Barrakul, son épée magique.",
+        "ref": [
+          "MSR 54 l.153"
+        ]
+      }
+    },
+    {
+      "type": "oubli",
+      "famille": "indices",
+      "id": "ind25",
+      "entree": {
+        "id": "ind25",
+        "texte": "L'inscription de la seule niche encore fermée brille aux yeux des Personnages qui ont reçu la Bénédiction de Sigmar.",
+        "ref": [
+          "MSR 54 l.209",
+          "MSR 54 l.211"
+        ]
+      }
+    },
+    {
+      "type": "oubli",
+      "famille": "indices",
+      "id": "ind26",
+      "entree": {
+        "id": "ind26",
+        "texte": "Un tunnel fraîchement creusé, derrière un lieu de sépulture des cryptes, mène au réseau de passages sous le village.",
+        "ref": [
+          "MSR 54 l.207"
+        ]
+      }
+    },
+    {
+      "type": "oubli",
+      "famille": "indices",
+      "id": "ind27",
+      "entree": {
+        "id": "ind27",
+        "texte": "Tombes du cimetière creusées et cercueils du mausolée ouverts, corps enlevés.",
+        "ref": [
+          "MSR 54 l.217"
+        ]
+      }
+    },
+    {
+      "type": "oubli",
+      "famille": "indices",
+      "id": "ind28",
+      "entree": {
+        "id": "ind28",
+        "texte": "Variante « Le médecin innocent » : à l'auberge, une ou deux notes concises donnent à Marcuse ses instructions sur les préparations.",
+        "ref": [
+          "MSR 54 l.89"
+        ]
+      }
+    },
+    {
+      "type": "oubli",
+      "famille": "secrets",
+      "id": "sec18",
+      "entree": {
+        "id": "sec18",
+        "texte": "Les hors-la-loi surveillent les PJ depuis leur arrivée à Wittgendorf, signalée par Hilda.",
+        "ref": [
+          "MSR 54 l.135"
+        ]
+      }
+    },
+    {
+      "type": "oubli",
+      "famille": "secrets",
+      "id": "sec19",
+      "entree": {
+        "id": "sec19",
+        "texte": "Des cannibales se sont introduits dans la cave de l'auberge à l'insu d'Herbert Marcuse, qui en serait horrifié.",
+        "ref": [
+          "MSR 54 l.19"
+        ]
+      }
+    },
+    {
+      "type": "oubli",
+      "famille": "secrets",
+      "id": "sec20",
+      "entree": {
+        "id": "sec20",
+        "texte": "Hans dissimule la farine dans une cachette à la cave du moulin.",
+        "ref": [
+          "MSR 54 l.221"
+        ]
+      }
+    },
+    {
+      "type": "oubli",
+      "famille": "secrets",
+      "id": "sec21",
+      "entree": {
+        "id": "sec21",
+        "texte": "Certains des corps exhumés du cimetière ont été emmenés par dame Margritte pour ses expériences ; la plupart ont été dévorés.",
+        "ref": [
+          "MSR 54 l.217"
+        ]
+      }
+    },
+    {
+      "type": "oubli",
+      "famille": "declencheurs",
+      "id": "d20",
+      "entree": {
+        "id": "d20",
+        "evenement": "Rousseaux monte au château.",
+        "condition": "presque immédiatement après avoir invité les PJ au dîner et les avoir incités à partir",
+        "ref": [
+          "MSR 54 l.121"
+        ]
+      }
+    },
+    {
+      "type": "oubli",
+      "famille": "declencheurs",
+      "id": "d21",
+      "entree": {
+        "id": "d21",
+        "evenement": "Rousseaux, occupé à la cave, laisse les PJ seuls dans le cabinet médical avant de se montrer.",
+        "condition": "lors de leur première visite, pendant plusieurs minutes",
+        "ref": [
+          "MSR 54 l.39"
+        ]
+      }
+    },
+    {
+      "type": "oubli",
+      "famille": "declencheurs",
+      "id": "d22",
+      "entree": {
+        "id": "d22",
+        "evenement": "Le cadavre animé franchit la porte des tunnels et se dirige vers le château par le cimetière et l'entrée secrète, ignorant les PJ tant qu'ils gardent leurs distances.",
+        "condition": "s'il n'est pas arrêté",
+        "ref": [
+          "MSR 54 l.97"
+        ]
+      }
+    },
+    {
+      "type": "oubli",
+      "famille": "declencheurs",
+      "id": "d23",
+      "entree": {
+        "id": "d23",
+        "evenement": "Kratz et ses gardes surveillent les PJ puis les prennent par surprise pour les capturer (variante « Les pires invités »).",
+        "condition": "si dame Margritte pense qu'ils représentent une menace ; à la première occasion",
+        "ref": [
+          "MSR 54 l.133"
+        ]
+      }
+    },
+    {
+      "type": "oubli",
+      "famille": "declencheurs",
+      "id": "d24",
+      "entree": {
+        "id": "d24",
+        "evenement": "Les gardes appelés par l'hôte tentent de maîtriser les PJ, ou au moins de protéger Rousseaux et de couvrir la fuite de dame Margritte vers le château.",
+        "condition": "si les aventuriers refusent de manger ou deviennent agressifs",
+        "ref": [
+          "MSR 54 l.129"
+        ]
+      }
+    },
+    {
+      "type": "oubli",
+      "famille": "declencheurs",
+      "id": "d25",
+      "entree": {
+        "id": "d25",
+        "evenement": "Tous les gardes recherchent les PJ et les attaquent sans les défier au préalable.",
+        "condition": "si les aventuriers parviennent à éviter d'être capturés, surtout s'ils tuent ou blessent gravement Kratz ou l'un de ses gardes",
+        "ref": [
+          "MSR 54 l.135"
+        ]
+      }
+    },
+    {
+      "type": "oubli",
+      "famille": "declencheurs",
+      "id": "d26",
+      "entree": {
+        "id": "d26",
+        "evenement": "Les hors-la-loi ressentent à leur tour les effets de la malepierre, malgré la protection de Rhya.",
+        "condition": "« Ce n'est qu'une question de temps » (aucun délai écrit)",
+        "ref": [
+          "MSR 55 l.41"
+        ]
+      }
+    },
+    {
+      "type": "oubli",
+      "famille": "pnj",
+      "id": "pnj21",
+      "entree": {
+        "id": "pnj21",
+        "nom": "L'homme-bête pisteur de la patrouille",
+        "role": "Accompagne Kratz et six gardes à la recherche des PJ ; repère le groupe à l'odorat s'il n'attaque pas. Profil du Gor avec Sens aiguisé (Odorat).",
+        "motivation": "Le livre n'en donne pas.",
+        "ref": [
+          "MSR 55 l.123",
+          "MSR 55 l.125",
+          "MSR 55 l.127"
+        ]
+      }
+    },
+    {
+      "type": "oubli",
+      "famille": "pnj",
+      "id": "pnj22",
+      "entree": {
+        "id": "pnj22",
+        "nom": "Le mari de Sigrid",
+        "role": "Emmené au château il y a dix-huit mois, sans nouvelles depuis ; raison de la révolte de Sigrid. Absent du chapitre.",
+        "motivation": "Le livre n'en donne pas.",
+        "ref": [
+          "MSR 57 l.90"
+        ]
+      }
+    },
+    {
+      "type": "oubli",
+      "famille": "pnj",
+      "id": "pnj23",
+      "entree": {
+        "id": "pnj23",
+        "nom": "Le prêtre de Sigmar (mort)",
+        "role": "Mort six mois plus tôt, transpercé par une pique décorative tombée du toit pendant une tempête soudaine, selon Rousseaux ; sa mort a laissé le temple à l'abandon.",
+        "motivation": "Le livre n'en donne pas.",
+        "ref": [
+          "MSR 54 l.139"
+        ]
+      }
+    },
+    {
+      "type": "oubli",
+      "famille": "pnj",
+      "id": "pnj24",
+      "entree": {
+        "id": "pnj24",
+        "nom": "Siegfried von Kesselring (mort)",
+        "role": "Templier de Sigmar mort en défendant le temple contre des hommes-bêtes ; son squelette repose dans la seule niche encore fermée, avec Barrakul.",
+        "motivation": "Défendre le temple de Sigmar.",
+        "ref": [
+          "MSR 54 l.153",
+          "MSR 54 l.209",
+          "MSR 54 l.211"
+        ]
+      }
+    },
+    {
+      "type": "oubli",
+      "famille": "pnj",
+      "id": "pnj25",
+      "entree": {
+        "id": "pnj25",
+        "nom": "Dagmar von Wittgenstein (figure des registres)",
+        "role": "Frère du baron local et astronome réputé, revenu seul des Collines Stériles avec une grande caisse plombée ; le déclin des récoltes suit son retour.",
+        "motivation": "Soupçonné de conduire des recherches sur la sorcellerie.",
+        "ref": [
+          "MSR 54 l.192"
+        ]
+      }
+    },
+    {
+      "type": "oubli",
+      "famille": "textes",
+      "id": "txt49",
+      "entree": {
+        "id": "txt49",
+        "texte": "Propos de Rousseaux sur les malformations des villageois (résultat inévitable de la consanguinité dans une communauté isolée) et éloge de la famille Wittgenstein.",
+        "nature": "motivation-a-authorer",
+        "ref": [
+          "MSR 57 l.70"
+        ]
+      }
+    },
+    {
+      "type": "oubli",
+      "famille": "textes",
+      "id": "txt50",
+      "entree": {
+        "id": "txt50",
+        "texte": "Interrogatoire des habitants de l'auberge par les trois gardes, qui exigent de savoir où se cachent les hors-la-loi.",
+        "nature": "motivation-a-authorer",
+        "ref": [
+          "MSR 53 l.67",
+          "MSR 53 l.69"
+        ]
+      }
+    },
+    {
+      "type": "oubli",
+      "famille": "tests",
+      "id": "test34",
+      "entree": {
+        "id": "test34",
+        "texte": "Rousseaux, obligé de se battre, lance le bocal de sangsues sur l'ennemi le plus proche (jusqu'à 2 mètres) ; en cas de réussite, DR +1 sangsues touchent.",
+        "competence": "Lancer (compétence non nommée)",
+        "difficulte": "non précisée",
+        "ref": [
+          "MSR 54 l.47"
+        ]
+      }
+    },
+    {
+      "type": "oubli",
+      "famille": "rencontres",
+      "id": "renc19",
+      "entree": {
+        "id": "renc19",
+        "texte": "Variante « Les pires invités » : Kratz et ses gardes (effectif non chiffré) surveillent les PJ puis les prennent par surprise pour les enfermer aux oubliettes.",
+        "ref": [
+          "MSR 54 l.133"
+        ]
+      }
+    },
+    {
+      "type": "oubli",
+      "famille": "rencontres",
+      "id": "renc20",
+      "entree": {
+        "id": "renc20",
+        "texte": "Herbert Marcuse, opposable surtout dans la variante « Le médecin innocent » : B 15, Gourdin +7 (manche de pioche caché sous le bar).",
+        "ref": [
+          "MSR 54 l.83",
+          "MSR 57 l.32",
+          "MSR 57 l.36",
+          "MSR 57 l.38"
+        ]
+      }
+    },
+    {
+      "type": "oubli",
+      "famille": "recompenses",
+      "id": "rec14",
+      "entree": {
+        "id": "rec14",
+        "texte": "Fourreau de Barrakul, incrusté de pierres précieuses et impeccable (valeur non donnée).",
+        "ref": [
+          "MSR 54 l.211"
+        ]
+      }
+    },
+    {
+      "type": "oubli",
+      "famille": "etats",
+      "id": "etat23",
+      "entree": {
+        "id": "etat23",
+        "texte": "Les PJ arrivent après être allés aux Collines Stériles et être retournés à la tour à signaux : le livre tient à ce qu'ils ne puissent pas atteindre Wittgendorf autrement.",
+        "sens": "lu",
+        "portee": "campagne",
+        "ref": [
+          "MSR 27 l.35"
+        ]
+      }
+    },
+    {
+      "type": "oubli",
+      "famille": "etats",
+      "id": "etat24",
+      "entree": {
+        "id": "etat24",
+        "texte": "Un skaven du clan Eshin suit les PJ jusqu'à Wittgendorf, puis retourne faire son rapport à son maître ; ils ne doivent ni l'apercevoir ni le capturer.",
+        "sens": "lu",
+        "portee": "campagne",
+        "ref": [
+          "MSR 44 l.11",
+          "MSR 44 l.13"
+        ]
+      }
+    },
+    {
+      "type": "oubli",
+      "famille": "etats",
+      "id": "etat25",
+      "entree": {
+        "id": "etat25",
+        "texte": "Selon l'issue de la tour à signaux, l'expédition de la Couronne Rouge peut s'être mise en route pour Wittgendorf avec les indices de la bibliothèque secrète ; le chapitre 6 ne la mentionne pas.",
+        "sens": "lu",
+        "portee": "campagne",
+        "ref": [
+          "MSR 49 l.41"
+        ]
+      }
+    },
+    {
+      "type": "oubli",
+      "famille": "etats",
+      "id": "etat26",
+      "entree": {
+        "id": "etat26",
+        "texte": "L'accostage du groupe à Wittgendorf est vu par un agent secret chargé de surveiller sa barge ; Matthias Blucher s'en sert au chapitre 8.",
+        "sens": "produit",
+        "portee": "campagne",
+        "ref": [
+          "MSR 52 l.19",
+          "MSR 75 l.13"
+        ]
+      }
+    },
+    {
+      "type": "oubli",
+      "famille": "dureeEtDifficulte",
+      "id": "dur7",
+      "entree": {
+        "id": "dur7",
+        "texte": "Dangerosité du château : Sigrid est contre un assaut direct, dont la seule issue possible est la défaite.",
+        "ref": [
+          "MSR 57 l.94"
+        ]
+      }
+    },
+    {
+      "type": "oubli",
+      "famille": "dureeEtDifficulte",
+      "id": "dur8",
+      "entree": {
+        "id": "dur8",
+        "texte": "Pression après l'incident de l'auberge : rester dans le village serait une erreur, Kratz et une douzaine de gardes arrivant au bout de 2 heures.",
+        "ref": [
+          "MSR 53 l.71"
+        ]
+      }
+    }
+  ],
+  "synthese_markdown": "# MSR 06 — Wittgendorf : synthèse du jugement\n\nLes six fichiers du chapitre ont été relus en entier. Les renvois de la fiche vers d'autres chapitres ont été contrôlés. La fiche est solide : peu d'erreurs, surtout des oublis. Aucun compagnon n'était fourni, donc aucune matière de compagnon.\n\n## Impératifs\n- **Deux lieux clés** : la maison du médecin et le temple de Sigmar (MSR 52 l.23). Le livre numérote la maison 5 à cet endroit, puis 3 dans la description du village.\n- **Clé de la réussite** : comprendre la relation entre Rousseaux et dame Margritte, en lui parlant et en fouillant maison et cave (MSR 54 l.23).\n- **Bateau** : la confiscation est imposée (MSR 53 l.59).\n- **Temple** : une seule Bénédiction par Personnage ; Barrakul est perdue pour qui échoue au Test (MSR 54 l.159, MSR 54 l.211).\n- **Hors-la-loi** : ils ne dépassent pas les portes principales et n'attaquent que si la voie est ouverte (MSR 55 l.23, MSR 57 l.94).\n- **Ajoutés** : le campement ne se trouve qu'avec Hilda ou après une fouille approfondie (MSR 55 l.5) ; les hors-la-loi sont des renforts indispensables (MSR 55 l.21).\n\n## Beats et médias candidats\n| Moment | Beats | Médias candidats dominants |\n|---|---|---|\n| Arrivée, Jour 1 | Amarrage, village, mendiants, enlèvement par Margritte, os, observateur | scène jouée, interlude, dialogue |\n| Jour 2 | Emrer, mouton à deux têtes, confiscation | scène jouée, dialogue, interlude |\n| Jour 3 | Trois gardes à l'auberge, Hilda | scène jouée, dialogue |\n| Lieux libres | Auberge, maison du médecin (cabinet, bureau, cave, distillation), temple, cryptes, cimetière, moulin | scène jouée, dialogue, résumé |\n| Dîner | Optionnel : seulement si l'invitation est acceptée (MSR 54 l.121) | scène jouée, dialogue, coupe |\n| Forêt et campement | Trajet, nuit (optionnelle), hospitalité de Sigrid, embuscade contre Kratz | scène jouée, dialogue, interlude |\n\n**Beats ajoutés**\n- Fouille du village par Kratz (MSR 53 l.71), non qualifiée.\n- Poursuite du cadavre animé jusqu'à l'entrée secrète (MSR 54 l.97), optionnelle.\n- PJ recherchés et secours de Sigrid (MSR 54 l.135), optionnel.\n\n## États lus\n- Bateau du groupe ; portraits de l'observatoire.\n- **Ajoutés** : passage préalable par les Collines Stériles et la tour à signaux (MSR 27 l.35) ; skaven qui suit le groupe jusqu'au village (MSR 44 l.13) ; Couronne Rouge peut-être en route (MSR 49 l.41).\n\n## États produits\n- **Lus par la suite** : bateau confisqué, capture aux oubliettes, relation avec Sigrid, mari de Sigrid, indications sur la grotte, Kratz vivant ou mort, survivants de la patrouille, Hilda en reconnaissance.\n- **Ajouté** : accostage vu par un agent secret, exploité par Blucher (MSR 75 l.13).\n- **Propres au chapitre** : vieux villageois, gardes chassés, alerte, variante du médecin innocent, tord-boyaux, registres, Bénédiction, Barrakul.\n\n## Corrections\n- **etat3** : la réf MSR 76 l.31 parle d'un incendie possible du bateau, pas de la confiscation. Réfs et texte refaits sur MSR 60 l.95, MSR 60 l.130 et MSR 72 l.5.\n- **etat14** : portée ramenée à « chapitre ». Une recherche de « Barrakul » et « Kesselring » dans le Compagnon de Mort sur le Reik et les tomes VF 3 à 5 avec leurs compagnons ne rend rien.\n- **mj8** : les Tests de racines sont une option que le MJ joue ou non, donc `encart-optionnel`.\n- **txt1** : l'annexe porte la légende « Aide de jeux 12 » (MSR 88 l.344), sans le texte de la lettre.\n\n## Autres oublis comblés\n- **Indices** : témoignage d'Emrer, atelier de la cave, vrilles de l'alambic, inscription du plafond, plaque qui brille, tunnel frais, tombes vidées, notes à Marcuse.\n- **Secrets** : surveillance par les hors-la-loi, cannibales dans la cave de l'auberge, farine cachée, corps pris par Margritte.\n- **Sept déclencheurs**, dont le départ de Rousseaux pour le château et la marche du cadavre.\n- **Cinq PNJ** : homme-bête pisteur, mari de Sigrid, prêtre mort, Siegfried, Dagmar.\n- **Divers** : deux textes, le lancer de sangsues, deux rencontres, le fourreau de Barrakul, deux entrées de difficulté.\n\n## Points à surveiller à l'adaptation\n- Les textes des Documents 12, 13 et 14 et du parchemin de Sigmar manquent dans les fichiers VF : une recherche de « Document » et « Aide de jeu » dans tout le dossier du livre ne trouve que les mentions et la légende du 12.\n- L'effectif des hors-la-loi diverge : vingt au campement (MSR 55 l.45), trente dans la bande (MSR 57 l.90).\n- **etat10** reste de portée « campagne » : aucun chapitre suivant ne relit la fiole, mais le livre prévoit qu'elle soit emportée et ouverte plus tard (MSR 54 l.95).",
+  "agents": {
+    "lecture": 3,
+    "completude": 1,
+    "total": 4
+  }
+}
