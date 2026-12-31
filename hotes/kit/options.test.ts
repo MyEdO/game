@@ -13,7 +13,7 @@ const DESSINS: DessinsDeLHote = {
   icone: () => ({ trace: '' }), fond: () => '', paysage: () => '', portrait: () => '',
   motifs: { largeur: 100, hauteur: 100, dessins: {} }, decor: { largeur: 100, hauteur: 64 },
 };
-const zones = (regles: Record<string, boolean | number | string> = {}) => ({ ...zonesDesReglages(null, regles, null), ...zonesDeLaPageDesReglages() });
+const zones = (regles: Record<string, boolean | number | string> = {}) => ({ ...zonesDesReglages(null, { id: 'essai', composition: { regles } }, null), ...zonesDeLaPageDesReglages() });
 const monter = (o: Parameters<typeof monterLeGabarit<'options'>>[3] = {}, regles = {}): HTMLElement => {
   document.body.innerHTML = monterLeGabarit('options', zones(regles), DESSINS, o);
   return document.body;
@@ -59,7 +59,7 @@ describe('le gabarit des options (#4411, #7160)', () => {
     prise.dispatchEvent(new Event('change', { bubbles: true }));
     const [jeu] = jeux;
     expect(jeu).toEqual({ type: 'pourcent', args: ['volume-musique', 30] });
-    jouerUnReglage(null, {}, jeu as { type: unknown; args: unknown }, null);
+    jouerUnReglage(null, { id: 'essai', composition: { regles: {} } }, jeu as { type: unknown; args: unknown }, null);
     expect(monter().querySelector('[data-id="preference/volume-musique"] .val')!.textContent).toBe('30 %');
     expect(document.querySelectorAll('.pas-a-pas .pas:not(button)'), 'un pas est un bouton').toHaveLength(0);
   });

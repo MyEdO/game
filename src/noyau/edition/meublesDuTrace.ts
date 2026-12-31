@@ -5,22 +5,19 @@ import { angleDuDecor, encombrementDuProp } from '../../data/schemas/props.types
 import { aireOrientee, dansLeContour, enveloppeConvexe } from '../../geometry/contour';
 import { DIR4_ORDER } from '../../geometry/dir8';
 import type { RepereTrace } from '../monde/bati/tracerEmprise';
-import { type Paroi, type PlancherDuPlan, plancherSous } from '../monde/batiment/plan';
+import { JEU_AU_MUR_M, poseContreLeMur, type PoseDeMeuble } from '../monde/batiment/mobilier';
+import { type PlancherDuPlan, plancherSous } from '../monde/batiment/plan';
 import { ancreDuDecor } from '../monde/footprint';
 import { appuiSous, portePar } from '../monde/poseDuDecor';
 import { reperesDuReleve } from '../monde/reperesDuReleve';
 import { emptyScene, type Emprise } from '../monde/scene';
 import { contourAuNiveau } from '../monde/volume/partsDesCases';
 import { buildPropVolumes, decorEnVolume } from '../monde/volume/propVolumes';
+import { auMillieme } from '../../lib/auMillieme';
 
 type Decors = readonly DecorPose[];
 type IdDeDecor = NonNullable<DecorPose['decor']>['id'];
-/** L'ancre d'un meuble au relevé (m), son cap (degrés, 0 au nord, 90 à l'est) et son niveau, −1 à la cave. */
-export interface PoseDeMeuble { x: number; z: number; lacet: number; niveau: number }
 
-/** Le jeu (m) entre un mur et le dos du meuble qui s'y adosse. */
-const JEU_AU_MUR_M = 0.02;
-const auMillieme = (v: number) => Math.round(v * 1e3) / 1e3;
 const tourPlein = (degres: number) => ((degres % 360) + 360) % 360;
 
 /** Où est posé le meuble `d`. */
@@ -72,16 +69,9 @@ export function remplacerLesMeubles(decors: Decors, de: string, par: IdDeDecor, 
   });
 }
 
-/** La pose du type `prop` au point `p` du relevé, dos tourné au mur `mur`, et contre lui si son dos en est à moins de `porteeM` ; du côté de `p`, ou de
- *  celui que `contour` enferme quand `p` est dans l'épaisseur du mur. */
-export function poseAdossee(prop: string, p: { x: number; z: number }, niveau: number, { a, b, epaisseur, contour }: Pick<Paroi, 'a' | 'b' | 'epaisseur'> & { contour?: readonly { x: number; y: number }[] }, porteeM: number, cat: Catalogue): PoseDeMeuble {
-  const long = Math.hypot(b.x - a.x, b.y - a.y), n = { x: -(b.y - a.y) / long, z: (b.x - a.x) / long };
-  const ecart = (p.x - a.x) * n.x + (p.z - a.y) * n.z, cote = ecart < 0 ? -1 : 1, nu = cote * (epaisseur / 2 + JEU_AU_MUR_M) - ecart;
-  const sens = contour && Math.abs(ecart) < epaisseur / 2 && !dansLeContour({ x: p.x + n.x * nu, y: p.z + n.z * nu }, contour) ? -cote : cote;
-  const dos = -encombrement(prop, cat).y0;
-  const recul = sens * ecart - epaisseur / 2 - dos < porteeM ? sens * (epaisseur / 2 + dos + JEU_AU_MUR_M) - ecart : 0;
-  return { x: auMillieme(p.x + n.x * recul), z: auMillieme(p.z + n.z * recul), lacet: Math.round(tourPlein(Math.atan2(sens * n.x, -sens * n.z) * 180 / Math.PI) * 100) / 100, niveau };
-}
+/** `poseContreLeMur`, du type `prop`. */
+export const poseAdossee = (prop: string, p: { x: number; z: number }, niveau: number, mur: Parameters<typeof poseContreLeMur>[3], porteeM: number, cat: Catalogue): PoseDeMeuble =>
+  poseContreLeMur(encombrement(prop, cat), p, niveau, mur, porteeM);
 
 const encombrement = (prop: string, cat: Catalogue) => encombrementDuProp(entreeDe('props', prop, cat)!);
 /** La hauteur (m) du décor `prop` sur ses pieds. */

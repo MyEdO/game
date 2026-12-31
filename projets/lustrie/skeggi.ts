@@ -20,10 +20,21 @@ const surLeHeros = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops',
 const PECULE = surLeHeros({ op: 'money', montant: { brass: { times: { of: { sum: [2, { dr: true }] }, facteur: PA_PER_CO } } } });
 const auService = (skill: object) => ({ kind: 'test', test: { skill, difficulty: 'intermediaire' }, reussite: PECULE, echec: { kind: 'sequence', etapes: [] } });
 
-/** Le livre de Skeggi : ses peuples (`PEUPLES_DE_SKEGGI`), et le service du thrall, qui se bat pour son sterk ou endure,
+/** Le plan du marin de drakkar, qui apprend d'abord la voile du knarr : ses Compétences offertes par la carrière de Marin dans les deux éditions, niveau
+ *  par niveau (careerLevels.json `marin-1` à `-4`, `marin-5e-1` à `-4`). MDG 54 l.93 ; valeur d'adaptation MyEdO/game#8024 */
+const PLAN_DU_MARIN = {
+  id: 'marin-de-drakkar', type: 'plans-de-carriere', label: 'Marin de drakkar', maison: 'plan du marin de drakkar des équipages de Skeggi et de Port Reaver, MyEdO/game#8024', carriere: { id: 'marin' },
+  talents: {},
+  skills: { 1: [{ id: 'voile', spec: 'drakkar' }, { id: 'ramer' }, { id: 'corps-a-corps', spec: 'bagarre' }], 2: [{ id: 'corps-a-corps', spec: 'base' }, { id: 'esquive' }], 3: [{ id: 'commandement' }], 4: [{ id: 'orientation' }] },
+  characteristics: { 1: ['agilite', 'dexterite'], 2: ['capacite-de-combat'], 3: ['initiative'], 4: ['intelligence'] },
+  equipement: { 1: [{ id: 'arme-simple' }, { id: 'ration' }, { id: 'ration' }, { id: 'ration' }], 2: [{ id: 'plastron-de-cuir' }] },
+} as const;
+
+/** Le livre de Skeggi : ses peuples (`PEUPLES_DE_SKEGGI`), le plan de ses marins (`PLAN_DU_MARIN`), et le service du thrall, qui se bat pour son sterk ou endure,
  *  et gagne de quoi se racheter. Valeur d'adaptation MyEdO/game#7658 */
 const LIVRE_DE_SKEGGI = {
   'especesCrb.json': PEUPLES_DE_SKEGGI,
+  'plans-de-carriere.json': [PLAN_DU_MARIN],
   'activities.json': [{
     id: 'servir-le-sterk', type: 'activities', label: 'Servir le sterk', icon: 'repos/chope', contexts: ['interlude'],
     source: { book: 'lustria', page: 41 }, maison: 'Le livre montre les thralls des jakkers sans dire qu’ils gagnent quoi que ce soit : deux couronnes d’or pour une semaine réussie, et une de plus par DR, sur les dix de la liberté.',
@@ -44,6 +55,9 @@ type Recrue = Profils[string]['recrues'][number];
  *  Statut (`richesseDeLEngagement`). */
 const recrues = (n: number, carriere: Extract<Recrue, { carriere: unknown }>['carriere'], or = 0): Recrue[] =>
   Array.from({ length: n }, () => ({ carriere, budget: { px: 0, argent: { gold: or, silver: 0, brass: 0 } } }));
+
+/** `n` marins de drakkar (`PLAN_DU_MARIN`), 50 PX chacun, de quoi savoir la voile, et `or` couronnes d'or (absent : aucune). Valeur d'adaptation MyEdO/game#8024 */
+const marins = (n: number, or = 0): Recrue[] => Array.from({ length: n }, () => ({ carriere: 'marin', plan: 'marin-de-drakkar', budget: { px: 50, argent: { gold: or, silver: 0, brass: 0 } } }));
 
 /** `n` recrues de la créature `ref` du bestiaire. */
 const creatures = (n: number, ref: Extract<Recrue, { fiche: unknown }>['fiche']['ref']): Recrue[] =>
@@ -75,16 +89,31 @@ const PROFILS_DES_LEZARDS: Profils = {
 
 /** La bande de quatre Orcs sauvages et de leur chamane, la taille d'une rencontre de jungle (Lustria 78 l.19, l.169) : elle chasse qui
  *  se montre autour de son camp si elle ne lui cède pas en nombre, guette les pistes et le garde, sans jamais tenir un lieu ni commercer, et ne remplace un des
- *  siens que toutes les quatre semaines et demie. Valeur d'adaptation MyEdO/game#7820 */
+ *  siens que toutes les quatre semaines. Valeur d'adaptation MyEdO/game#7820 */
 const PROFILS_DES_ORCS: Profils = {
   'bande-d-orcs-sauvages': profil({ chasser: 1, detrousser: 0.25, defendre: 0.4 }, [...creatures(4, 'orc-sauvage'), ...creatures(1, 'chamane-orc-sauvage')], ['vivres'], [], { portee: 22, jours: 32, rapportMin: 1 }),
+};
+
+/** La bande de six corsaires et de l'Elfe de haute naissance qui les mène, une petite bande de pillards débarquée de ses barques (Lustria 39 l.13, l.41),
+ *  un chirurgien captif à leur service (Lustria 39 l.49) : elle fouille les cités-temples (Lustria 54 l.47), attaque qui passe à sa portée si elle ne lui cède pas en nombre, guette les pistes et garde ses barques, et
+ *  ne remplace un des siens que toutes les quatre semaines. Valeur d'adaptation MyEdO/game#8019 */
+const PROFILS_DES_ELFES_NOIRS: Profils = {
+  'corsaires-de-karond-kar': profil({ explorer: 1, chasser: 0.6, detrousser: 0.4, defendre: 0.2 }, [...creatures(6, 'elfe-noir'), ...creatures(1, 'elfe-noir-de-haute-naissance'), ...recrues(1, 'medecin', 2)], undefined, [], { portee: 40, jours: 32, rapportMin: 1 }),
+};
+
+/** Les équipages de la côte, chacun à bord de son knarr (Lustria 86 l.52, l.72) : quatre marins de Skeggi, de quoi voguer jour et nuit (MDG 78 l.75), chacun de quoi payer d'avance une commande, qui servent et portent
+ *  celles des ports du sud ; quatre pirates de Port Reaver (Lustria 23 l.7), qui guettent la route de la mer et gardent leur port, un des leurs remplacé toutes les quatre
+ *  semaines. Valeur d'adaptation MyEdO/game#8024 */
+const PROFILS_DES_EQUIPAGES: Profils = {
+  'marins-marchands': { ...profil({ servir: 1 }, marins(4, 8), undefined, [], { portee: 340 }), vehicules: ['knarr'] },
+  'equipage-de-pirates': { ...profil({ detrousser: 1, defendre: 0.3 }, marins(4), undefined, [], { portee: 340, jours: 32 }), vehicules: ['knarr'] },
 };
 
 /** Les profils, un par puissance : la garnison de la Dodvakt, quatre marins (Lustria 17 l.61) ; la bande du sterk, six
  *  jakkers, le moins qu'en compte une bande (Lustria 18 l.11) ; le négociant de la Playa, seul à son comptoir, à 40 couronnes d'or de plus, la plus haute Value d'une prise
  *  (Lustria 85 l.7, l.17) ; le sterk de la tour, seul à la sienne ; la compagnie de trois Défricheurs (Lustria 82 l.386) et de
  *  leur médecin, qui soigne la route de retour. La
- *  garnison défend et chasse, la bande conquiert, chasse et défend ses places (Lustria 18 l.13), le négociant et le sterk
+ *  garnison défend et chasse, la bande conquiert, chasse et défend ses places (Lustria 18 l.13), le négociant, qui revend ses trésors aux navires de passage (Lustria 85 l.7), et le sterk
  *  tiennent leur place, ceux qui la gardent étant du lieu (`MapPlace.effectif`), les Défricheurs explorent d'abord les
  *  sites, vendent leurs prises (Lustria 85 l.7), servent, puis chassent et conquièrent (Lustria 82 l.390) ;
  *  un déserteur, un jakker sorti des rangs, se terre au Naufragé (Lustria 22 l.17). La garnison prend un soldat qui s'y
@@ -94,7 +123,7 @@ const PROFILS_DES_ORCS: Profils = {
 const PROFILS: Profils = {
   'garnison-de-la-dodvakt': { ...profil({ defendre: 1, chasser: 0.8 }, recrues(4, 'marin')), accueille: ['soldat'] },
   'bande-du-sterk': profil({ conquerir: 1, chasser: 0.6, defendre: 0.5 }, recrues(6, 'ranconneur')),
-  'negociant-de-la-playa': profil({ defendre: 1 }, recrues(1, 'marchand', 40)),
+  'negociant-de-la-playa': profil({ defendre: 1, commercer: 0.2 }, recrues(1, 'marchand', 40)),
   'sterk-de-la-tour': profil({ defendre: 1 }, recrues(1, 'ranconneur')),
   'compagnie-de-defricheurs': { ...profil({ explorer: 1, commercer: 0.8, servir: 0.6, chasser: 0.6, conquerir: 0.2 }, [...recrues(3, 'defricheur'), ...recrues(1, 'medecin')], ['vivres', 'abri', 'pansement', 'carte', 'orientation'],
     [{ poste: 'soigner-au-camp-en-jungle' }, { poste: 'trouver-un-abri', valeur: 45 }, { poste: 'eviter-les-guetteurs', valeur: 45 }, { poste: 'fouiller-la-cite', valeur: 45 }]),
@@ -102,6 +131,8 @@ const PROFILS: Profils = {
   'deserteur': profil({ defendre: 1 }, recrues(1, 'ranconneur')),
   ...PROFILS_DES_LEZARDS,
   ...PROFILS_DES_ORCS,
+  ...PROFILS_DES_ELFES_NOIRS,
+  ...PROFILS_DES_EQUIPAGES,
 };
 
 /** La levée des navires de chaque semaine (Lustria 04 l.7) : une compagnie de chacune des deux factions de Défricheurs
@@ -112,16 +143,23 @@ const PROFILS: Profils = {
  *  et le sterk de la tour posés au départ (Lustria 04 l.7 ; Lustria 18 l.19) ; un déserteur par semaine au Naufragé, au plafond d'un, sorti des rangs du sterk, que la bande
  *  du sterk recherche vivant pour 5 couronnes d'or au tableau de la tour (Lustria 22 l.17 ; DSLF 104 l.83) ; une
  *  patrouille du camp des Skinks par mois de quatre semaines, au plafond d'une compagnie d'Hexoatl (Lustria 17 l.31 ;
- *  Lustria 65 l.19) ; une bande du camp des Orcs sauvages toutes les huit semaines, au plafond d'une (Lustria 78 l.9).
+ *  Lustria 65 l.19) ; une bande du camp des Orcs sauvages toutes les huit semaines, au plafond d'une (Lustria 78 l.9) ;
+ *  une bande d'Elfes noirs à leur anse toutes les dix semaines, au plafond d'une (Lustria 39 l.13) ;
+ *  un équipage de marins de Skeggi à la Playa toutes les deux semaines, au plafond de deux, un de pirates à Port Reaver toutes les quatre, au plafond d'un (Lustria 23 l.7) ;
+ *  la garnison de la Dodvakt, perdue, relevée à la Palissade toutes les quatre semaines (Lustria 18 l.13).
  *  Valeur d'adaptation MyEdO/game#7011, MyEdO/game#7129, MyEdO/game#7007, MyEdO/game#7210, MyEdO/game#7467,
- *  MyEdO/game#7770, MyEdO/game#7820 */
+ *  MyEdO/game#7770, MyEdO/game#7820, MyEdO/game#8011, MyEdO/game#8019, MyEdO/game#8024 */
 const LEVEES: NonNullable<ReglageDuTour['levees']> = {
   'defricheurs-du-cap': { profil: 'compagnie-de-defricheurs', label: 'Les Défricheurs du Cap', rythme: { semaines: 1 }, plafond: 2 },
   'defricheurs-de-la-baie': { profil: 'compagnie-de-defricheurs', label: 'Les Défricheurs de la Baie', rythme: { semaines: 1 }, plafond: 2 },
   'maisonnee-du-negociant': { profil: 'negociant-de-la-playa', label: 'Le négociant de la Playa', rythme: { semaines: 1 }, plafond: 1 },
   'bande-du-sterk': { profil: 'bande-du-sterk', label: 'La bande du sterk', rythme: { semaines: 1 }, plafond: 2 },
+  'dodvakt': { profil: 'garnison-de-la-dodvakt', label: 'La garnison de la Dodvakt', rythme: { semaines: 4 }, plafond: 1 },
   'reseau-skink-d-hexoatl': { profil: 'patrouille-de-skinks', label: 'La patrouille de Skinks', rythme: { semaines: 4 }, plafond: 1 },
   'orcs-sauvages-de-lustrie': { profil: 'bande-d-orcs-sauvages', label: 'La bande d’Orcs sauvages', rythme: { semaines: 8 }, plafond: 1 },
+  'elfes-noirs-de-karond-kar': { profil: 'corsaires-de-karond-kar', label: 'Les corsaires de Karond Kar', rythme: { semaines: 10 }, plafond: 1 },
+  'marins-de-skeggi': { profil: 'marins-marchands', label: 'Les marins de Skeggi', rythme: { semaines: 2 }, plafond: 2 },
+  'pirates-de-port-reaver': { profil: 'equipage-de-pirates', label: 'Les pirates de Port Reaver', rythme: { semaines: 4 }, plafond: 1 },
   'deserteurs': {
     profil: 'deserteur', label: 'Le déserteur', rythme: { semaines: 1 }, plafond: 1, transfugeDe: 'bande-du-sterk',
     puis: [{ op: 'mandat', vivant: { brass: 1200 }, poseur: { id: 'bande-du-sterk' } }],
@@ -138,6 +176,52 @@ const REPONSES: NonNullable<ReglageDuTour['reponses']> = {
   'defendre-la-colonie': { profil: 'armee-de-la-cite', label: 'L’armée de la cité-temple' },
   'proteger-la-plaque': { profil: 'armee-de-la-cite', label: 'L’armée de la cité-temple' },
 };
+
+const PILLAGE_CONNU = { kind: 'grief', lese: { id: 'reseau-skink-d-hexoatl' } };
+const vivants = (faction: string, min: number) => ({ kind: 'membresVivants', faction: { id: faction }, min });
+
+/** Ce que chaque puissance poursuit de mois en mois, et les buts que ses bandes y gagnent : la Dodvakt renforce sa garde dès qu'un pillage de Pahuax
+ *  est connu et enrôle quand sa garnison n'est plus de quatre ; la bande du sterk convoite le butin de Pahuax (Lustria 85 l.7), prend des
+ *  rues à ses rangs pleins, le sterk compris (Lustria 18 l.13), et se refait sinon ; le négociant fait livrer la commande du mois ; les Skinks
+ *  sortent chercher les pilleurs (Lustria 85 l.27) et rentrent quand ils perdent des leurs ; les Orcs sauvages sortent à cinq au moins ; les Elfes noirs pillent une
+ *  cité-temple, ou des passants quand la cité est déjà sur ses gardes (Lustria 39 l.49), et se refont sous cinq. Une menace passe avant tout. Valeur
+ *  d'adaptation MyEdO/game#8011, MyEdO/game#8019 */
+const POLITIQUES = {
+  dodvakt: [
+    { valeur: 'defendre', urgent: true, siMenacee: true, buts: { 'garnison-de-la-dodvakt': { defendre: 1 } } },
+    { valeur: 'renforcer', urgent: true, when: PILLAGE_CONNU, buts: { 'garnison-de-la-dodvakt': { defendre: 1, chasser: 0.4 } } },
+    { valeur: 'enroler', when: { kind: 'not', of: vivants('dodvakt', 4) }, buts: { 'garnison-de-la-dodvakt': { defendre: 1 } } },
+    { valeur: 'tenir' },
+  ],
+  'bande-du-sterk': [
+    { valeur: 'defendre', urgent: true, siMenacee: true, buts: { 'bande-du-sterk': { defendre: 1, chasser: 0.3 } } },
+    { valeur: 'racheter', urgent: true, when: PILLAGE_CONNU, buts: { 'bande-du-sterk': { chasser: 1, conquerir: 0.6, defendre: 0.5 } } },
+    { valeur: 'conquerir', when: vivants('bande-du-sterk', 7) },
+    { valeur: 'se-refaire', buts: { 'bande-du-sterk': { defendre: 1 } } },
+  ],
+  'maisonnee-du-negociant': [
+    { valeur: 'fermer', urgent: true, siMenacee: true },
+    { valeur: 'livrer', when: { kind: 'not', of: { kind: 'etat', etat: 'commande-du-cast-away', value: 'confiee' } } },
+    { valeur: 'vendre' },
+  ],
+  'reseau-skink-d-hexoatl': [
+    { valeur: 'defendre', urgent: true, siMenacee: true, buts: { 'patrouille-de-skinks': { defendre: 1 } } },
+    { valeur: 'reprendre', urgent: true, when: PILLAGE_CONNU, buts: { 'patrouille-de-skinks': { chasser: 1, defendre: 0.4 } } },
+    { valeur: 'se-refaire', when: { kind: 'not', of: vivants('reseau-skink-d-hexoatl', 5) }, buts: { 'patrouille-de-skinks': { defendre: 1 } } },
+    { valeur: 'surveiller' },
+  ],
+  'orcs-sauvages-de-lustrie': [
+    { valeur: 'defendre', urgent: true, siMenacee: true, buts: { 'bande-d-orcs-sauvages': { defendre: 1 } } },
+    { valeur: 'chasser', when: vivants('orcs-sauvages-de-lustrie', 5) },
+    { valeur: 'garder', buts: { 'bande-d-orcs-sauvages': { defendre: 1, detrousser: 0.25 } } },
+  ],
+  'elfes-noirs-de-karond-kar': [
+    { valeur: 'defendre', urgent: true, siMenacee: true, buts: { 'corsaires-de-karond-kar': { defendre: 1 } } },
+    { valeur: 'se-refaire', when: { kind: 'not', of: vivants('elfes-noirs-de-karond-kar', 5) }, buts: { 'corsaires-de-karond-kar': { defendre: 1 } } },
+    { valeur: 'prendre', urgent: true, when: PILLAGE_CONNU, buts: { 'corsaires-de-karond-kar': { chasser: 1, detrousser: 0.8, defendre: 0.2 } } },
+    { valeur: 'piller' },
+  ],
+} as ReglageDuTour['politiques'];
 
 const pourTous = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'groupe', ops } });
 /** Le groupe à terre se réveille `jours` jours plus tard au lieu `lieu`, dans la scène `scene`, soigné et nourri par celui qui lui parle, `personne`.
@@ -156,15 +240,15 @@ const seReveiller = (jours: number, lieu: string, scene: string, personne: strin
 const AU_NAUFRAGE = seReveiller(3, 'cast-away', 'cast-away-salle', 'willsen', 'secouru_au_naufrage');
 /** Au-delà de la ville, la rameuse ramène le groupe au Naufragé ; en ville, on le porte chez Ása. Valeur d'adaptation MyEdO/game#7967 */
 const SECOURS: ReglageDuTour['secours'] = {
-  lieux: ['cast-away', 'pahuax', 'camp-des-skinks', 'camp-des-orcs', 'ruines-de-la-rive', 'ruines-de-l-interieur'].map((id) => ({ lieu: idDeLieuSchema.parse(id), flow: AU_NAUFRAGE })),
+  lieux: ['cast-away', 'pahuax', 'camp-des-skinks', 'camp-des-orcs', 'anse-aux-barques', 'ruines-de-la-rive', 'ruines-de-l-interieur'].map((id) => ({ lieu: idDeLieuSchema.parse(id), flow: AU_NAUFRAGE })),
   ailleurs: seReveiller(2, 'taudis', 'la-cahute-d-asa', 'asa', 'secouru_chez_asa'),
 };
-/** Le tour d'une semaine, la rencontre `rencontre` de chaque scène de lieu, les levées (`LEVEES`) et les réponses aux
- *  griefs (`REPONSES`) ; une rencontre de route se joue au plateau de son paysage (`MapRoute.ambush` : rue, jungle, rive
- *  du lac) ; une compagnie qui ne tient rien depuis 99 jours est oubliée (`oubli`). Valeur d'adaptation MyEdO/game#7011,
+/** Le tour d'une semaine, la rencontre `rencontre` de chaque scène de lieu, les levées (`LEVEES`), les réponses aux
+ *  griefs (`REPONSES`) et les politiques (`POLITIQUES`) ; une rencontre de route se joue au plateau de son paysage (`MapRoute.ambush` : rue, jungle, rive
+ *  du lac) ; une compagnie qui ne tient rien depuis 99 jours est oubliée (`oubli`) ; seize compagnies au plus à la fois (`compagniesAuPlus`, MyEdO/game#8005). Valeur d'adaptation MyEdO/game#7011,
  *  MyEdO/game#6501, MyEdO/game#7022, MyEdO/game#7129 ; ses
  *  dés et son entretien tombent sans fenêtre, et nul n'y reste à terre (`SECOURS`), MyEdO/game#7967 ; le groupe n'y sait d'une autre bande que ce qu'il voit, éclaire ou file, MyEdO/game#7801 */
-const REGLAGE_DU_TOUR: ReglageDuTour = { duree: { semaines: 1 }, rencontre: 'rencontre', levees: LEVEES, reponses: REPONSES, rencontres: 'resumees', oubli: 99, rendLaMain: true, trajets: 'locaux', entretienDOffice: true, desDuMondeDOffice: true, secours: SECOURS, vue: 'sur-place', eclaireurs: true, pistage: true };
+const REGLAGE_DU_TOUR: ReglageDuTour = { duree: { semaines: 1 }, rencontre: 'rencontre', compagniesAuPlus: 16, levees: LEVEES, reponses: REPONSES, politiques: POLITIQUES, rencontres: 'resumees', oubli: 99, rendLaMain: true, trajets: 'locaux', entretienDOffice: true, desDuMondeDOffice: true, secours: SECOURS, vue: 'sur-place', eclaireurs: true, pistage: true };
 
 const enchaine = (jours: number) => ({ op: 'emprisonner', geole: 'poste', terme: { jours, puis: [{ op: 'liberer', auTerme: true }] } });
 
@@ -211,7 +295,31 @@ const JUSTICE_DE_SKEGGI = {
       },
     }],
   },
+  // Lustria 18 l.21 ; Lustria 21 l.69-71 ; ADE3 07 l.23-29
+  'impayes-d-un-pret': {
+    label: 'La dette impayée', source: { book: 'archives-de-l-empire-3', page: 8 },
+    maison: 'À Skeggi, l’intérêt vaut chaque mois un vingtième de ce qu’on a emprunté, et une dette ne se règle pas par une Faveur. Le premier intérêt manqué triple le suivant ; au deuxième, le prêteur fait prendre ce que le débiteur a de plus cher ; au troisième, ou s’il renie sa dette, il perd tout ce qu’il porte et sa liberté : sept jours enchaîné au Keðja Nes, puis vendu à un sterk, jusqu’à son rachat pour dix couronnes d’or, et la dette s’éteint.',
+    entries: [
+      { id: 'pret-interet-triple', min: 1, max: 1, label: 'L’intérêt triplé', ops: [], consequence: surLeHeros({ op: 'interetMajore', facteur: 3, pret: true }) },
+      { id: 'pret-saisie', min: 2, max: 2, label: 'La saisie', ops: [], consequence: surLeHeros({ op: 'objetPerdu', tirage: 'plusPrecieux' }) },
+      {
+        id: 'pret-asservi', min: 3, max: null, label: 'Vendu pour dette', ops: [],
+        consequence: surLeHeros(
+          { op: 'confisquer', tout: true }, { op: 'leverLEffetDurable', effet: 'pret' },
+          { op: 'emprisonner', geole: 'prison', terme: { jours: 7, puis: [{ op: 'emprisonner', geole: 'maitre', terme: { amende: { brass: RACHAT } } }] } },
+        ),
+      },
+    ],
+  },
 } as NonNullable<ContenuDUnJeu['composition']['modifications']>['effectTables'];
+
+/** Le Lieu de divertissement de Skeggi se trouve être une taverne, dont le comptoir sert à boire. Lustria 86 l.19, l.86 */
+const TAVERNE_DE_COLONIE: NonNullable<ContenuDUnJeu['composition']['modifications']>['lieuxServices'] = {
+  'lieu-de-divertissement': {
+    merchantArchetype: { id: 'taverniere' },
+    offres: [{ id: 'entrer', flow: { kind: 'effet', effet: { type: 'ouvrirLEtablissement', ecran: 'boutique' } }, temps: { minutes: 0 } }],
+  },
+};
 
 /** Un groupe de quatre, le héros du joueur et ceux qui s'engagent auprès de lui en route, aucun contenu de projet, aucune succession de patron, une réserve, où le héros se détache auprès d'une
  *  compagnie (valeur d'adaptation MyEdO/game#7015), une richesse de départ de 20 couronnes
@@ -227,8 +335,9 @@ export const contenu: ContenuDUnJeu<typeof LIVRE_DE_SKEGGI> = {
   offreLesPretires: true,
   richesseDeDepartDeCompagnie: { gold: 20, silver: 0, brass: 0 },
   profilsDeCompagnie: PROFILS, reglageDuTour: REGLAGE_DU_TOUR,
-  composition: { proseVO: 'enClair', regles: { 'voyage-etapes': true, 'avancement-reconnu-en-jeu': true, 'caractere-des-compagnons': true, 'jeux-de-taverne': true, 'jeux-de-taverne-rapides': true, 'nouveau-monde-prix': 50, 'mort-heroique': true }, coeur: '5e', livre: LIVRE_DE_SKEGGI, modifications: { effectTables: { ...JUSTICE_DE_SKEGGI, ...CARACTERES_DE_SKEGGI }, activities: { 'payer-l-amende': { label: 'Racheter sa liberté' } }, ...TEXTES_COURTS } },
+  composition: { proseVO: 'enClair', regles: { 'voyage-etapes': true, 'avancement-reconnu-en-jeu': true, 'caractere-des-compagnons': true, 'jeux-de-taverne': true, 'jeux-de-taverne-rapides': true, 'nouveau-monde-prix': 50, 'mort-heroique': true }, coeur: '5e', livre: LIVRE_DE_SKEGGI, modifications: { effectTables: { ...JUSTICE_DE_SKEGGI, ...CARACTERES_DE_SKEGGI }, lieuxServices: TAVERNE_DE_COLONIE, activities: { 'payer-l-amende': { label: 'Racheter sa liberté' } }, ...TEXTES_COURTS } },
   tailleDuGroupe: 4,
+  rejeu: true,
   campagnes: [paquet],
   scenarios: [],
 };

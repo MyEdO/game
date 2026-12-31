@@ -427,7 +427,7 @@ def table_de_copiste(g):
         g.bougie(x, -.2, .77, h, .015)
 
 
-def panier_de_rouleaux(g):
+def panier_de_parchemins(g):
     """Un grand panier d'où dépassent les parchemins roulés."""
     panier(g, 0, 0, 0, .27, .42, n=14); g.tore("ble", "z", 0, 0, .42, .262, .02, (16, 5))
     for k in range(13):
@@ -562,15 +562,20 @@ def cousoir(g):
     g.t("ecru", .1, .22, .82, [(0, .035), (.012, .035), (.014, .022), (.06, .022), (.062, .035), (.074, .035)], 9)
 
 
+PEAU = ((0, .055), (.05, .075), (.11, .1), (.16, .2), (.2, .215), (.25, .15), (.4, .135), (.56, .14), (.7, .16), (.78, .21), (.84, .225), (.88, .15), (.93, .06), (.97, .02), (1, .012))
+"""La demi-largeur (m) d'une peau pendue par le cou, du cou à la queue."""
+
+
 def cuirs_pendus(g):
-    """Cinq peaux de couleur pendues à une barre, prêtes à couper."""
+    """Cinq peaux entières pendues par le cou à une barre, leurs pattes et leur queue : trois tannées, une crue, une dans son poil."""
     g.fil("bois", (-.9, -.16, 2.0), (.9, -.16, 2.0), .024, 7)
     for x in (-.8, 0, .8):
         g.b("bois", x, -.225, 1.95, .05, .03, .14, .005); g.fil("fer", (x, -.235, 2.0), (x, -.16, 2.0), .01, 5)
-    for k, m in enumerate(("rouge", "ocre", "canard", "brun", "cuir")):
-        x = -.68 + .34 * k; h = 1.12 + .16 * math.sin(k * 1.6); w = lambda t: .145 * (1 + .1 * math.sin(6 * t + k)) * (1.12 if t > .85 else 1)
-        rang = lambda t, f: [(x + w(t) * u, f + .012 * math.sin(3 * u + k), 2.02 - h * t - (.05 * (1 - abs(u)) if t == 1 else 0)) for u in (-1, -.5, 0, .5, 1)]
-        g.nappe(m, [[(x + .13 * u, -.186, 1.86) for u in (-1, -.5, 0, .5, 1)], rang(0, -.16)] + [rang(t, -.128) for t in (.12, .35, .6, .85, 1)], (0, -.007, 0))
+    for k, m in enumerate(("cuir", "chair", "cuir", "poil", "cuir")):
+        x = -.68 + .34 * k; h = 1.14 + .14 * math.sin(k * 1.6); o = k * 2.1
+        def point(t, w, u): return x + w * .82 * u * (1 + .08 * math.sin(9 * t + o + u)) + .012 * math.sin(4 * t + o), -.128 + (.008 + .016 * t) * math.sin(4.2 * u + 5 * t + o) + .03 * u * u * (w - .1), 2.02 - h * t - (.03 * abs(u) if w > .18 else 0) + .02 * math.sin(6 * u + o) * t * (w > .1)
+        us = [j / 4 - 1 for j in range(9)]
+        g.nappe(m, [[(x + .05 * u, -.19, 1.88) for u in us], [(x + .052 * u, -.186, 1.98) for u in us], [(x + .054 * u, -.16, 2.028) for u in us]] + [[point(t, w, u) for u in us] for t, w in PEAU], (0, -.007, 0))
 
 
 # la tresseuse de fleurs

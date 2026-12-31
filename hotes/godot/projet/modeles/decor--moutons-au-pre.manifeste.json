@@ -1,0 +1,31 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "moutons-au-pre"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "toison",
+      "palette": "corps",
+      "matiere": "prop--toison"
+    },
+    {
+      "nom": "robe",
+      "palette": "vet2",
+      "matiere": "prop--toison"
+    },
+    {
+      "nom": "truffe",
+      "palette": "accent",
+      "matiere": "prop--ombre"
+    }
+  ],
+  "glb": {
+    "sha256": "b335ab280ff95d2adeb2d0c7a710ae7d8e70404997c94eab8ac06c0fb48aa5d8",
+    "octets": 2760336
+  }
+}

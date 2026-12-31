@@ -2175,6 +2175,20 @@
     "hint": "Une Prière murmurée, discrète ou sans conviction, est plus difficile d’un cran. Le priant choisit alors, à l’incantation, entre prier à voix haute et prier discrètement. Désactivée par défaut."
   },
   {
+    "id": "miracles-facultatifs",
+    "type": "reglesOptionnelles",
+    "label": "Miracles facultatifs",
+    "citation": "PDTC 35 l.5",
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 50
+    },
+    "group": "Prières",
+    "kind": "flag",
+    "default": false,
+    "hint": "Activée, un prêtre peut aussi apprendre les Miracles que le livre de son culte dit facultatifs, comme les sept Miracles d’Ulric du Pouvoir derrière le trône. Désactivée par défaut."
+  },
+  {
     "id": "priere-petites",
     "type": "reglesOptionnelles",
     "label": "Petites Prières",

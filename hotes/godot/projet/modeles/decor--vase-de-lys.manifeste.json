@@ -1,0 +1,36 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "vase-de-lys"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "cuivre",
+      "palette": "metal2",
+      "matiere": "prop--cuivre"
+    },
+    {
+      "nom": "vegetal",
+      "palette": "vegetal",
+      "matiere": "prop--feuillage"
+    },
+    {
+      "nom": "blanc",
+      "palette": "vet2",
+      "matiere": "prop--petale"
+    },
+    {
+      "nom": "jaune",
+      "palette": "cuir",
+      "matiere": "prop--petale-jaune"
+    }
+  ],
+  "glb": {
+    "sha256": "a7ef790810ce298e6691ce64ffb76f8ece5a71a42f5398deb3c078775eab17ab",
+    "octets": 189256
+  }
+}

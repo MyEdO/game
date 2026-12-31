@@ -5,9 +5,9 @@ repère normal à un axe, le point d'une boîte de la recette compté en demi-c�
 plan à un angle, les normales d'une tangente, le point d'un chemin à une hauteur, la courbe lissée par des points, le
 facteur d'un relief, l'anneau régulier, la section bosselée et la coque close d'une suite d'anneaux ; les pièces que
 les familles partagent
-(coque bosselée, pièce fuselée et bête, pièce équarrie, planche, planche rampante, pièce profilée, son profil de poteau à chanfreins arrêtés
+(coque bosselée, pièce fuselée, bête et peau soudée, pièce équarrie, planche, planche rampante, pièce profilée, son profil de poteau à chanfreins arrêtés
 et la pièce profilée dans une boîte de la recette, pièce tournée, son profil droit, le fil droit et la pièce tournée
-dans un cylindre de la recette, prolongée dans ses voisines, étoffe froncée et le point de sa surface, pièce ronde
+dans un cylindre de la recette, prolongée dans ses voisines, cordage à trois torons et sa glène, étoffe froncée et le point de sa surface, pièce ronde
 courbée, feuille en lame, cheville et ses cotes, clou, anneau plat de section rectangulaire, chaîne pendue, bougie sur
 sa bobèche, roue à rais et train sans ses roues, que partagent les véhicules à roues (`vehicule/roulant.py`), étoffe
 plissée et dais, rampe d'escalier, pierre taillée, assise et massif harpé, charbons, ardoises,
@@ -16,6 +16,7 @@ famille, avec ses nœuds par matériau et la construction d'un décor dont les n
 import math
 
 import bmesh
+import bpy
 from mathutils import Vector
 
 import habillage
@@ -213,6 +214,38 @@ def bete(m, lieu, demi, B, mat):
                     pointe and lieu((pointe[0], cote * pointe[1], pointe[2])))
 
 
+def adoucie(stations, pas=4):
+    """Les `stations` [(position, rayon, rayon)] d'une pièce fuselée, resserrées `pas` fois sur la courbe lisse qui passe
+    par chacune (Catmull-Rom)."""
+    fil = [(*p, ru, rv) for p, ru, rv in stations]
+    if len(fil) < 3:
+        return stations
+    bords = [fil[0], *fil, fil[-1]]
+    lisses = [tuple((2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3) / 2
+                    for a, b, c, d in zip(*bords[i:i + 4])) for i in range(len(fil) - 1) for t in (k / pas for k in range(pas))]
+    return [(q[:3], max(q[3], 1e-3), max(q[4], 1e-3)) for q in (*lisses, fil[-1])]
+
+
+def souder(m, maillon):
+    """Fond les pièces de la maille `m`, d'un seul matériau, en une peau sans couture, remaillée au pas `maillon` (m)
+    puis adoucie."""
+    source = bpy.data.meshes.new("peau")
+    source.from_pydata(m.v, [], m.f)
+    o = bpy.data.objects.new("peau", source)
+    bpy.context.scene.collection.objects.link(o)
+    peau = o.modifiers.new("peau", "REMESH")
+    peau.mode, peau.voxel_size = "VOXEL", maillon
+    lisse = o.modifiers.new("lisse", "SMOOTH")
+    lisse.factor, lisse.iterations = 0.5, 4
+    bpy.context.view_layer.update()
+    fondue = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).data
+    m.v = [tuple(s.co) for s in fondue.vertices]
+    m.f = [list(p.vertices) for p in fondue.polygons]
+    m.m, m.uv = [m.m[0]] * len(m.f), [None] * len(m.f)
+    bpy.data.objects.remove(o)
+    bpy.data.meshes.remove(source)
+
+
 def octogone(c, u, v, du, dv, chanfrein):
     """Le rectangle de centre `c` et de demi-côtés `du` sur `u`, `dv` sur `v`, ses coins abattus de `chanfrein`."""
     return [c + u * x + v * y for x, y in ((du - chanfrein, -dv), (du, -dv + chanfrein), (du, dv - chanfrein),
@@ -301,6 +334,48 @@ def tourne(m, primitive, profil, cotes, mat, ancrage=(0.0, 0.0)):
     a, b = a - (b - a) * ancrage[0], b + (b - a) * ancrage[1]
     tournee(m, a, b, u, w, apotheme(primitive), profil, cotes, mat)
     return a, b
+
+
+TORONS = [(math.radians(120 * k + d), part) for k in range(3) for d, part in ((-34, 0.97), (0, 1.0), (34, 0.97), (60, 0.72))]
+"""La section d'un cordage à trois torons (`cordage`) : l'azimut et la part du rayon de ses sommets."""
+
+
+def cordage(m, chemin, rayon, mat="corde"):
+    """Un cordage à trois torons de `rayon` le long de `chemin`, un tour de torsion tous les huit rayons, ses UV au fil : la
+    longueur, puis le tour."""
+    anneaux, longs, k = [], [], len(TORONS)
+    u, long = None, 0.0
+    for i, p in enumerate(chemin):
+        t = (chemin[min(i + 1, len(chemin) - 1)] - chemin[max(i - 1, 0)]).normalized()
+        u = normales(t)[0] if u is None else (u - t * u.dot(t)).normalized()
+        long += (p - chemin[i - 1]).length if i else 0.0
+        tord = 2 * math.pi * long / (8 * rayon)
+        anneaux.append([p + autour(u, t.cross(u), angle + tord) * (rayon * part) for angle, part in TORONS])
+        longs.append(long)
+    premier = len(m.f)
+    coque(m, anneaux, mat)
+    tour = 2 * math.pi * rayon / k
+    for i in range(len(chemin) - 1):
+        for j in range(k):
+            m.uv[premier + i * k + j] = [(longs[i], j * tour), (longs[i], (j + 1) * tour), (longs[i + 1], (j + 1) * tour), (longs[i + 1], j * tour)]
+
+
+def glene(m, a, b, rayon, brin, alea, mat="corde"):
+    """Des tours de cordage de rayon `brin` serrés autour d'un pieu, de `a` à `b`, le dehors du cordage à `rayon` de l'axe ;
+    chaque tour s'écarte d'un rien tiré de `alea`, et le bout libre se couche en travers du dessus."""
+    axe, u = (b - a).normalized(), normales((b - a).normalized())[0]
+    w, pas = axe.cross(u), 26
+    haut = (b - a).length - 2 * brin
+    tours = max(1, round(haut / (1.86 * brin)))
+    ecarts = [alea.uniform(-0.22, 0.0) * brin for _ in range(tours + 2)]
+    chemin = []
+    for i in range(tours * pas + 1):
+        t = i / pas
+        k, f = int(t), t - int(t)
+        chemin.append(a + axe * (brin + haut * t / tours) + autour(u, w, 2 * math.pi * t) * (rayon - brin + ecarts[k] * (1 - f) + ecarts[k + 1] * f))
+    fin = 2 * math.pi * tours
+    chemin += [a + axe * (brin + haut + brin * 0.5 * s) + autour(u, w, fin + 0.24 * s) * (rayon - brin * (1 + 0.45 * s)) for s in (1, 2, 3)]
+    cordage(m, chemin, brin, mat)
 
 
 def froncee(m, stations, plis, pas, a, mat, pointe=None):

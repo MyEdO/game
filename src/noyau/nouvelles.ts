@@ -23,6 +23,7 @@ function sujetDe(f: FaitDuTour): { sujet: SujetDeNouvelle; de: string } | null {
     case 'siege-d-une-place': return ['enfermee', 'liberee', 'affamee', 'dispersee', 'rendue'].includes(f.suite) ? { sujet: 'places', de: f.lieu.id } : null;
     case 'accord': return f.suite === 'conclu' || f.suite === 'trahi' ? { sujet: 'places', de: [f.par.id, f.envers.id].sort().join('/') } : null;
     case 'defection': return { sujet: 'places', de: f.chef };
+    case 'politique': return { sujet: 'places', de: f.faction.id };
     case 'issue': return 'lieu' in f ? { sujet: 'places', de: f.lieu.id } : { sujet: 'routes', de: f.route.map((x) => x.id).sort().join('/') };
     case 'embuscade': return { sujet: 'routes', de: f.route.map((x) => x.id).sort().join('/') };
     case 'expedition-partie': case 'expedition-rentree': case 'expedition-perdue': return { sujet: 'routes', de: f.site.id };

@@ -119,10 +119,15 @@ export function niveauSousLesMarques(s: Pick<EtablissementCompte, 'kind' | 'marq
   return niveau <= 0 || ecart === 0 ? niveau : Math.max(1, niveau + ecart);
 }
 
+/** Un lieu dont le ravitaillement se compte : son id et ses établissements. */
+type LieuCompte = Pick<LieuQuiCroit, 'id' | 'services'>;
+
 /** Ce que lit le ravitaillement d'un lieu hors de sa carte : le catalogue de la partie (l'ordre de vacance) et l'échange
- *  de ravitaillement de chaque lieu (`EtatDeJeu.ravitaillementEchange`), signé. */
+ *  de ravitaillement de chaque lieu (`EtatDeJeu.ravitaillementEchange`), signé, et les lieux d'une même colonie. */
 export interface VueDuRavitaillement {
   readonly cat: Catalogue;
+  /** Les lieux d'une même colonie que le lieu, lui compris : ceux de sa ville (`lieuxDeLaVille`), dont le ravitaillement se compte ensemble. Lustria 86 l.19, l.30 */
+  readonly colonie: (lieu: IdDeLieu) => readonly LieuCompte[];
   readonly ravitaillementEchange: Readonly<Partial<Record<IdDeLieu, number>>>;
   /** Le niveau dont chaque établissement d'Entreprise a les avantages, par clé de nœud (`cleDuNoeud`), que le noyau
    *  dérive de l'état (`niveauxEffectifs`) ; absent, le niveau bâti. ADE3 09 l.11, l.115 */
@@ -298,31 +303,32 @@ export const apportDuNiveau = (s: Pick<EtablissementCompte, 'kind' | 'niveau'>, 
 const apportDe = (s: EtablissementCompte, lieu: IdDeLieu, vue: VueDuRavitaillement): number =>
   apportDuNiveau(s, vue.cat, niveauEnVue(vue, lieu, s)) + (s.ravitaillementEnPlus ?? 0);
 
-/** Les établissements vacants du lieu `place`, par id : tant que la somme des apports des établissements en fonction et
- *  de l'échange du lieu est négative, la consommatrice suivante dans l'ordre de la règle `ordre-de-vacance` (la dernière
- *  bâtie, ou la première) est vacante. Lustria 86 l.30 */
-export function structuresVacantes(place: Pick<LieuQuiCroit, 'id' | 'services'>, vue: VueDuRavitaillement): ReadonlySet<string> {
-  const services = place.services ?? [];
-  const consommatrices = services.filter((s) => apportDe(s, place.id, vue) < 0);
+/** Le ravitaillement de la colonie du lieu `place` : la somme des apports de ses établissements en fonction et de ses échanges, et les vacants de chaque lieu.
+ *  Tant que cette somme est négative, la consommatrice suivante dans l'ordre de la règle `ordre-de-vacance` (la dernière bâtie, ou la première ; d'un lieu
+ *  à l'autre, l'ordre de la carte) est vacante. Lustria 86 l.30 */
+function bilanDeLaColonie(place: LieuCompte, vue: VueDuRavitaillement): { somme: number; vacants: ReadonlySet<string> } {
+  const lieux = vue.colonie(place.id).map((l) => (l.id === place.id ? place : l));
+  const apports = lieux.flatMap((l) => (l.services ?? []).map((s) => ({ lieu: l.id, id: s.id, n: apportDe(s, l.id, vue) })));
+  const consommatrices = apports.filter(({ n }) => n < 0);
   const ordre = regle('ordre-de-vacance', vue.cat) === 'premiere-batie' ? consommatrices : [...consommatrices].reverse();
-  let somme = services.reduce((t, s) => t + apportDe(s, place.id, vue), vue.ravitaillementEchange[place.id] ?? 0);
+  let somme = apports.reduce((t, { n }) => t + n, lieux.reduce((t, l) => t + (vue.ravitaillementEchange[l.id] ?? 0), 0));
   const vacants = new Set<string>();
-  for (const s of ordre) {
+  for (const { lieu, id, n } of ordre) {
     if (somme >= 0) break;
-    vacants.add(s.id);
-    somme -= apportDe(s, place.id, vue);
+    if (lieu === place.id) vacants.add(id);
+    somme -= n;
   }
-  return vacants;
+  return { somme, vacants };
 }
+
+/** Les établissements vacants du lieu `place`, par id (`bilanDeLaColonie`). Lustria 86 l.30 */
+export const structuresVacantes = (place: LieuCompte, vue: VueDuRavitaillement): ReadonlySet<string> =>
+  (place.services?.some((s) => apportDe(s, place.id, vue) < 0) ? bilanDeLaColonie(place, vue).vacants : new Set());
 
 /** L'établissement `etablissement` du lieu `place` est-il en fonction : il n'est pas vacant (`structuresVacantes`).
  *  Lustria 86 l.30 */
-export const enFonction = (place: Pick<LieuQuiCroit, 'id' | 'services'>, etablissement: Pick<EtablissementCompte, 'id'>, vue: VueDuRavitaillement): boolean =>
+export const enFonction = (place: LieuCompte, etablissement: Pick<EtablissementCompte, 'id'>, vue: VueDuRavitaillement): boolean =>
   !structuresVacantes(place, vue).has(etablissement.id);
 
-/** Le ravitaillement du lieu `place` : la somme des apports de ses établissements en fonction et de son échange de
- *  ravitaillement (imports et ventes). Lustria 86 l.30, l.37, l.40 */
-export function ravitaillementDuLieu(place: Pick<LieuQuiCroit, 'id' | 'services'>, vue: VueDuRavitaillement): number {
-  const vacants = structuresVacantes(place, vue);
-  return (place.services ?? []).reduce((somme, s) => somme + (vacants.has(s.id) ? 0 : apportDe(s, place.id, vue)), vue.ravitaillementEchange[place.id] ?? 0);
-}
+/** Le ravitaillement de la colonie du lieu `place` (`bilanDeLaColonie`), imports et ventes compris. Lustria 86 l.30, l.37, l.40 */
+export const ravitaillementDuLieu = (place: LieuCompte, vue: VueDuRavitaillement): number => bilanDeLaColonie(place, vue).somme;

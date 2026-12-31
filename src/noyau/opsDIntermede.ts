@@ -15,7 +15,7 @@ import { activitesNettes } from './verdictsDInterlude/cloture';
 import { modificateursDeLActivite } from './verdictsDInterlude/periode';
 import { rangeeDuModificateur } from './verdictsDInterlude/tirage';
 import { type Chantier } from './verdictsDInterlude/ouvrages';
-import { nomDe, nomOuAbsence } from '../engine/nom';
+import { nomDe } from '../engine/nom';
 import {
   entreeDeFait,
   faitDArgent,
@@ -28,7 +28,7 @@ import { rangeesNommees } from '../data/effectTables';
 import { objetLePlusPrecieux, prisesEntieres, retirerLesUnites, unitesDeLObjet } from '../engine/items/inventaire';
 import { objetTenu } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
-import { extendedTestStep } from '../engine/tests';
+import { extendedTestStep } from '../engine/testEtendu';
 import { getTestPolicy } from '../engine/testPolicy';
 import { degatsSubis, isRepairable, reprendreLObjet } from '../engine/repair';
 import { nomDeLOuvrage } from '../engine/ouvrages';
@@ -61,7 +61,7 @@ import { ouvrirLesNaissancesPuis } from './naissances';
 import { porteurDeLExecutant } from './creation/engagement';
 import { dansLaRegion, lieuDuGroupe, ouSeTient, regionDe, type Region } from './worldMap';
 import {
-  avecLEntreprise, ecrireLesEntreprises, entrepriseAvecEffet, entrepriseDe, entrepriseDuHeros, entrepriseRemboursee, sorteDeLEntreprise, sourceLaPlusPrise,
+  avecLEntreprise, ecrireLesEntreprises, entrepriseAvecEffet, entrepriseDe, entrepriseDuHeros, sourceLaPlusPrise,
   type EtatDesEntreprises, type IdDeSource,
 } from './entreprises';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
@@ -77,7 +77,7 @@ import { t } from '../i18n';
 /** Les ops d'intermède qui MODULENT la période (toutes, sauf celles jouées sur-le-champ : la planque pillée, les
  *  Activités du groupe, l'argent par Échelon, l'objet amélioré, la Faveur acquise, la Faveur acquittée, l'expédition financée, l'ouvrage
  *  commandé, retardé, perdu ou avancé et la dette remboursée). */
-type OpModulante = Exclude<OpDIntermede, { op: 'planquePillee' | 'activitesDuGroupe' | 'argentParEchelon' | 'reparerUnObjet' | 'faveurAcquise' | 'faveurAcquittee' | 'modificateurDuMarche' | 'financerUneExpedition' | 'retarderLOuvrage' | 'recommencerLOuvrage' | 'avancerLOuvrage' | 'commanderUnOuvrage' | 'rembourser' }>;
+type OpModulante = Exclude<OpDIntermede, { op: 'planquePillee' | 'activitesDuGroupe' | 'argentParEchelon' | 'reparerUnObjet' | 'faveurAcquise' | 'faveurAcquittee' | 'modificateurDuMarche' | 'financerUneExpedition' | 'retarderLOuvrage' | 'recommencerLOuvrage' | 'avancerLOuvrage' | 'commanderUnOuvrage' }>;
 
 type OpDuMarcheDIntermede = Extract<OpDIntermede, { op: 'modificateurDuMarche' }>;
 
@@ -176,7 +176,6 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
     return heroIds.flatMap((id) => reprendreLOuvrage(get, set, id, enJeu, o, sourceDuLot({ label })));
   }
   if (o.op === 'avancerLOuvrage') return heroIds.flatMap((id) => avancerLOuvrage(get, set, id, garanti(ouvrage, o.op, 'ouvrage du Flow'), o));
-  if (o.op === 'rembourser') return heroIds.flatMap((id) => rembourserLaDette(get, set, o, id));
   if (o.op === 'activiteOfferte' && o.auFamilier) return heroIds.map((id) => offrirAuFamilier(get, set, id, source));
   if (o.op === 'revenusInterdits' && o.auLieu) {
     interdireLesRevenusIci(get, set, heroIds);
@@ -351,18 +350,6 @@ function avancerLOuvrage(get: Get, set: Set, heroId: string, uid: string, o: Ext
   const lignes = done ? poserLaRune(get, set, chantier) : [cumulerLOuvrage(chantier, total, echoue, cat)];
   set(ecrireActeur(get(), heroId, () => h));
   return lignes;
-}
-
-/** Le héros `heroId` rembourse la dette de son Entreprise (`entrepriseDuHeros`) du montant que la composition de
- *  l'Activité a figé et que sa prise a payé (`entrepriseRemboursee`) ; rend l'entrée du journal qui le dit, aucune sans
- *  Entreprise. ADE3 07 l.15 */
-function rembourserLaDette(get: Get, set: Set, o: Extract<OpDIntermede, { op: 'rembourser' }>, heroId: string): EntreeDuJournal[] {
-  const montant = garanti(o.montant, o.op, 'montant posé par la composition (`flowDeLActivite`)');
-  const ref = entrepriseDuHeros(get(), heroId);
-  if (!ref) return [];
-  ecrireLesEntreprises(get, set, (es) => avecLEntreprise(es, ref, (e) => entrepriseRemboursee(e, heroId, montant)));
-  const remboursee = garanti(entrepriseDe(get(), ref), cleDuNoeud(ref), 'Entreprise remboursée');
-  return [entreeDeDonnee({ category: 'lieuxServices', id: sorteDeLEntreprise(get(), ref) }, { nature: 'detteRemboursee', nom: nomOuAbsence(herosDeLInterlude(get()).find((h) => h.id === heroId), 'heros', heroId), montant, reste: remboursee.dette?.montant ?? 0 })];
 }
 
 /** La Faveur que doit le héros `heroId` et que son créancier rappelle (`faveursDe`, la plus haute, ex aequo la plus

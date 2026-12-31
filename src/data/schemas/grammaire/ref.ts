@@ -147,9 +147,9 @@ export const TYPES = {
   seaHazard: { espace: 'sea-perils.json#hazards', catalogue: 'périls en mer' },
   fallHeightTable: { espace: 'tables-de-coque.json#[navire].tablesDeChute', catalogue: 'tables de hauteur de chute' },
   // EDOC 043 l.22-39 : la séquelle d'une monte (`Possession.mountInjuries`) et l'op `sequelleDeMonte` résolvent AU PARSE.
-  incidentDeMonte: { espace: 'incidents-monture.json#entries', catalogue: 'incidents de monte' },
+  incidentDeMonte: { espace: 'tables.json#[incidents-monte].entries', catalogue: 'incidents de monte' },
   // EDOC 044 l.78-83 ; SWC 05 l.91-95, l.169-174 : le problème qu'une op `subirUnProbleme` ou un Critique de coque nomme.
-  problemeDeVehicule: { espace: 'problemes-vehicule.json#entries', catalogue: 'problèmes de véhicule' },
+  problemeDeVehicule: { espace: 'tables.json#[problemes-vehicule].entries', catalogue: 'problèmes de véhicule' },
   tourbillon: { espace: 'sea-perils.json#tourbillons', catalogue: 'tourbillons' },
   detroit: { espace: 'sea-perils.json#detroits', catalogue: 'Détroits' },
   // MDG 63 l.11, l.28-83 : les axes d'un ciel écrit (`cielEcritSchema`) résolvent AU PARSE.

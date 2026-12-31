@@ -57,17 +57,18 @@ const SIGRUN = 'sigrun';
 const PAQUETAGE = [[RATION, 72], ['tente', 1], [BANDAGES, 6], ['cataplasme-de-guerison', 3]].map(([id, n]) => ({ ref: { id }, n }));
 /** Ses règles : le voyage sans Étapes, dont les hasards ont leurs suites et tuent un voyageur seul à presque toute graine. */
 const REGLES = { 'voyage-etapes': false };
-/** La première graine essayée, les graines essayées au plus, et les tours de fouille au plus. */
+/** La première graine essayée, les graines essayées au plus, les tours d'une marche au plus et les tours de fouille au plus. */
 const PREMIERE = 8;
 const GRAINES = 10;
 const TOURS = 16;
+const FOUILLES = 4;
 
-/** Le brouillon d'un pilleur de tombes de la partie, sous son édition et d'une espèce qui l'offre, levé d'une partie à part. */
-function brouillonDuPilleur() {
-  const x = ouvrirAuDepartRetenu(partie)(1);
+/** Le brouillon d'un pilleur de tombes de la partie à la graine `graine`, sous son édition et d'une espèce qui l'offre, levé d'une partie à part. */
+function brouillonDuPilleur(graine: number) {
+  const x = ouvrirAuDepartRetenu(partie)(graine);
   try {
     const cat = x.partie.etat().catalogue;
-    const depart = brouillonDeLaPartie(7, 0, cat);
+    const depart = brouillonDeLaPartie(graine, 0, cat);
     const carriere = carriereSousLEdition('pilleur-de-tombes' as never, cat)!;
     const espece = especesOffertes(depart, cat).find((e) => careersForSpecies(e, false, cat).some((c) => c.id === carriere))!;
     const d = x.partie.leverLeBrouillon(withCareer(withSpecies(depart, espece.id), carriere), 'presentation');
@@ -89,7 +90,8 @@ function jouerLaTranche(graine: number, brouillon: ReturnType<typeof brouillonDu
     if (pilleur !== undefined && placeDuHeros(etat(), pilleur)?.heros.dead) throw new Error('le pilleur est mort');
   };
   const lieu = () => positionDuGroupe(etat())?.lieu;
-  const ouverts = (fouilles: ReturnType<typeof poursuitesEnVue>) => fouilles.flatMap((f) => f.gestes)
+  /** Les gestes ouverts, chaque fouille par le mieux placé des siens. */
+  const ouverts = (fouilles: ReturnType<typeof poursuitesEnVue>) => fouilles.flatMap((f) => [...f.gestes].sort((a, b) => (b.test?.chances ?? 0) - (a.test?.chances ?? 0)))
     .filter(({ geste, refus }) => !refus && !refusDuSiege(etat(), { type: geste.verbe, args: geste.args }));
   /** Un des siens porte un objet pris à la cité-temple : le contrat que la prise ouvre tient tant qu'il le garde. */
   const butin = () => griefsDuMonde(etat()).some((g) => etat().party.some((m) => m.id === g.porteur));
@@ -132,7 +134,7 @@ function jouerLaTranche(graine: number, brouillon: ReturnType<typeof brouillonDu
     allerA(NAUFRAGE);
     for (const personne of EXPEDITION) jouer('recruterLeHeros', engagementDuPersonnage(personne, etat().catalogue));
     allerA(PAHUAX);
-    for (let n = 0; n < TOURS && !butin(); n++) {
+    for (let n = 0; n < FOUILLES && !butin(); n++) {
       if (n) tour();
       fouiller();
     }
@@ -150,10 +152,9 @@ function jouerLaTranche(graine: number, brouillon: ReturnType<typeof brouillonDu
 
 /** La première partie, de la graine `PREMIERE` en montant, où l'expédition ramène le pilleur. MyEdO/game#7188 */
 function laTrancheJouee() {
-  const brouillon = brouillonDuPilleur();
   let cause: unknown;
   for (let graine = PREMIERE; graine < PREMIERE + GRAINES; graine++) {
-    try { return jouerLaTranche(graine, brouillon); } catch (e) { cause = e; }
+    try { return jouerLaTranche(graine, brouillonDuPilleur(graine)); } catch (e) { cause = e; }
   }
   throw new Error(`Aucune des ${GRAINES} graines ne ramène le pilleur.`, { cause });
 }

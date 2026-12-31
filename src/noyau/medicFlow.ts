@@ -15,7 +15,8 @@ import { applyOps } from '../engine/ops';
 import type { PlayerText } from '../i18n/playerText';
 import type { CascadeApplier } from './cascade';
 import type { Cloture } from './pendings/cloture';
-import { estJete, extendedTestStep, isDoubleRoll, ISSUE_AVANT_LE_JET, jetPose, type JetPose } from '../engine/tests';
+import { estJete, isDoubleRoll, ISSUE_AVANT_LE_JET, jetPose, type JetPose } from '../engine/tests';
+import { extendedTestStep } from '../engine/testEtendu';
 import { issueDeTest } from '../engine/issueDeTest';
 import { getTestPolicy } from '../engine/testPolicy';
 import { COND, hasCondition, poserLEtat, releaseConditionLocks } from '../engine/conditions';
@@ -494,7 +495,7 @@ function userLaFourniture(s: JeuDuNoyau, uid: string | null, log: EntreeDuJourna
 
 /** La sortie d'un soin, en combat comme hors de lui : l'Action du soigneur, et son tour dans le Round de l'infirmerie. */
 function finirLeSoin(get: Get, set: Set, ph: SoinJoue, log: EntreeDuJournal[]): void {
-  finishPlayerAction(get, set, { auteur: ph.healerId, action: 'soins' }, log, 'soin');
+  finishPlayerAction(get, set, { auteur: ph.healerId, action: 'soins' }, log, 'soin', false, [ph.healerId, ph.targetId]);
   const { medic } = get();
   if (medic?.soigneursDuRound) set({ medic: { ...medic, soigneurId: undefined, soigneursDuRound: [...medic.soigneursDuRound, ph.healerId] } });
 }

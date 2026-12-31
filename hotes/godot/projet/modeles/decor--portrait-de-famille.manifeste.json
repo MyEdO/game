@@ -14,33 +14,18 @@
       "matiere": "prop--or-fin"
     },
     {
-      "nom": "noir",
-      "palette": "corne",
-      "matiere": "prop--encre-noire"
-    },
-    {
       "nom": "brun",
       "palette": "bois",
       "matiere": "prop--noyer"
     },
     {
-      "nom": "rose",
-      "palette": "accent",
-      "matiere": "prop--petale-rose"
-    },
-    {
-      "nom": "blanc",
+      "nom": "peinture",
       "palette": "vet2",
-      "matiere": "prop--petale"
-    },
-    {
-      "nom": "bois",
-      "palette": "bois",
-      "matiere": "prop--bois-chene"
+      "matiere": "prop--toile-ecrue"
     }
   ],
   "glb": {
-    "sha256": "1f42416a0c3a673383117dc13f611c06b529d7b0e2882aad617e9d2c687ed1f3",
-    "octets": 109980
+    "sha256": "fbb5ee2397a58f3096c160d4f6d20e3a18e8638d6fcbe4b3d5c3663318bb2c58",
+    "octets": 738136
   }
 }

@@ -117,43 +117,7 @@ def tapis(D, G, pieces, a):
                      HAUT, (0.0, 0.006), 0.0015, "ecru")
 
 
-def portrait(D, G, pieces, a):
-    """Le portrait d'après `PORTRAIT`."""
-    T, P = D["PORTRAIT"], G.primitives
-    c, (lx, ly, lz) = pave(P[T["toile"]])
-    piece(pieces["fond"], P[T["toile"]], 0.003, "fond")
-    face, dx, dz = c + FRONT * (ly / 2), lx / 2, lz / 2
-
-    def aplat(nom, points, haut):
-        decoupee(pieces[nom], [face + X * (x * dx) + HAUT * (z * dz) for x, z in points], FRONT, (-0.004, haut), min(0.004, haut * 0.6), nom)
-
-    def ovale(cle):
-        x, z, u, w = T[cle]
-        n = D["OVALE"]
-        return [(x + u * math.cos(2 * math.pi * k / n), z + w * math.sin(2 * math.pi * k / n)) for k in range(n)]
-
-    aplat("habit", T["habit"], 0.006)
-    aplat("poil", ovale("cheveux"), 0.006)
-    aplat("ecru", ovale("fraise"), 0.011)
-    aplat("peau", ovale("visage"), 0.012)
-    aplat("poil", ovale("barbe"), 0.0145)
-    aplat("nuit", T["toque"], 0.0155)
-    aplat("ecru", T["plume"], 0.0175)
-    x, z, u, w = T["yeux"]
-    for cote in COTES:
-        aplat("nuit", [(cote * x + u * sx, z + w * sz) for sx, sz in ((1, 0), (0, 1), (-1, 0), (0, -1))], 0.0135)
-    aplat("peau", [(-0.035, 0.03), (0.035, 0.03), (0.0, 0.2)], 0.018)
-    chaine = [face + FRONT * 0.007 + X * (px * dx) + HAUT * (pz * dz) for px, pz in T["chaine"]]
-    courbee(pieces["or"], geometrie.lisse(chaine, 4), Y, (0.006, 0.006), 6, "or")
-    for rang in T["cadre"]:
-        q, (qx, qy, qz) = pave(P[rang])
-        sens, travers, long, e = (X, HAUT, qx, qz) if qx > qz else (HAUT, X, qz, qx)
-        for retrait, demi, prof in ((0.0, 0.5, 0.62), (0.0, 0.3, 0.82), (0.0, 0.12, 1.0)):
-            m = q - FRONT * (qy * (1 - prof) / 2)
-            planche(pieces["or"], m - sens * (long / 2), m + sens * (long / 2), travers, Y, e * demi, qy * prof / 2, 0.004, "or")
-
-
-BATIR = {"comptoir-de-marchand": comptoir, "tapis": tapis, "portrait-au-mur": portrait}
+BATIR = {"comptoir-de-marchand": comptoir, "tapis": tapis}
 
 
 def construire(D, id_):

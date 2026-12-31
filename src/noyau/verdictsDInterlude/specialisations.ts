@@ -1,4 +1,5 @@
 import { milieuxAuSite } from '../milieuxDeLaCarte';
+import { magieDeLaRegion } from '../magieDuLieu';
 import { ouSeTient } from '../worldMap';
 import { trouveDans } from '../../engine/milieux';
 import { nomDeLaSourceDeSpecs } from '../../engine/traits/dispatch';
@@ -45,9 +46,9 @@ export function ouvragesASpecialiser(def: Pick<ActivityDef, 'flow'>, cat: Catalo
   return objet ? poolDeSpecs({ specsSource: objet.specsSource }, cat).map((id) => ({ id, source: objet.specsSource })) : [];
 }
 
-/** Refus de la spécialisation `ouvrage` que vise l'objet `objet` : à choisir (`conclue`), hors du
- *  pool de l'objet, puis, pour une potion et sous `ingredients-a-proximite`, un ouvrage dont aucun milieu ne se trouve là où se
- *  tient le groupe (`milieuxAuSite`) — sans milieu, il n'en a aucun. VDM 75 l.40, l.255 ; VDM 13 l.36 */
+/** Refus de l'ouvrage `ouvrage` que vise la spécialisation de l'objet `objet` : ouvrage à choisir (`conclue`), hors du
+ *  pool de l'objet, puis, pour une potion et sous `ingredients-a-proximite`, un ouvrage dont ni un milieu (`milieuxAuSite`) ni un palier de
+ *  Saturation (`magieDeLaRegion`) ne se trouve là où se tient le groupe — sans l'un ni l'autre, il n'en a aucun. VDM 75 l.40, l.255, l.441, l.471 ; VDM 13 l.36 */
 export function refusDeLOuvrageASpecialiser(
   s: EtatDInterlude, objet: EntreeDuDataset<'trappings'> & { specsSource: SpecsSource }, ouvrage: string | undefined, conclue: boolean,
 ): RaisonDuRefus | null {
@@ -56,8 +57,9 @@ export function refusDeLOuvrageASpecialiser(
   if (!poolDeSpecs({ specsSource: objet.specsSource }, cat).includes(ouvrage)) return { motif: 'ouvrageHorsDuRegistre', objet: { id: ouvrage } };
   if (objet.specsSource !== 'potions' || !regle('ingredients-a-proximite', cat)) return null;
   const choisi = garanti(entreeDe('trappings', ouvrage, cat), ouvrage, 'ouvrage à spécialiser');
-  if (!choisi.milieux) return { motif: 'ingredientsSansEmplacement', objet: dataLabel(choisi.label) };
-  return trouveDans(milieuxAuSite(s.worldMap, ouSeTient(s), cat), choisi.milieux, cat) ? null : { motif: 'ingredientsLoin', objet: dataLabel(choisi.label) };
+  if (!choisi.milieux && !choisi.saturations) return { motif: 'ingredientsSansEmplacement', objet: dataLabel(choisi.label) };
+  const saturation = choisi.saturations && magieDeLaRegion(s).saturationLevelId;
+  return (choisi.milieux && trouveDans(milieuxAuSite(s.worldMap, ouSeTient(s), cat), choisi.milieux, cat)) || choisi.saturations?.some((p) => p === saturation) ? null : { motif: 'ingredientsLoin', objet: dataLabel(choisi.label) };
 }
 
 /** Le Savoir (Magie) qu'exige l'identification d'un artefact, ou `undefined`. ADE II 21 l.41 */

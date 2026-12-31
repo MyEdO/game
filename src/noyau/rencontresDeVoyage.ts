@@ -47,7 +47,8 @@ import { trouveDans } from '../engine/milieux';
 import { compagnieParId, effectifDesVoyageurs, type VoyageursDuTrajet } from './compagnies';
 import { jetSurfaced, tenuParUnHumain } from './sieges';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { enPleineNature, metaDesVoyageurs, trajetDEtape, voyageursDuMeta } from './voyageursDuTrajet';
+import { enPleineNature, metaDesVoyageurs, seuilDEtape, seuilPasse, trajetDEtape, voyageursDuMeta } from './voyageursDuTrajet';
+import { suffixeDEtape } from './etapesDuTrajet';
 import type { ActiveEffect, Combatant } from '../engine/types';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { consommerLaRelance, relanceDeTable } from '../engine/activeFlags';
@@ -148,7 +149,7 @@ const tableDuDeEnPleineNature = (profil: string) => `rencontre-en-pleine-nature-
 
 /** Le dé de l'Étape des `voyageurs` sous le `profil` de voyage qui en porte un (`cadence`), qui fait tirer l'une des
  *  `tables` à l'adresse `id`, son dé `inverse` ou non ; aucun sans table. LSS 37 l.5 ; Lustria 83 l.80 */
-export function deDeRencontreDeLEtape(profil: ProfilDeVoyage, voyageurs: VoyageursDuTrajet, tables: readonly TableDeRencontre[], id: string, cat: Catalogue, inverse = false): BuiltCascadeStep | undefined {
+function deDeRencontreDeLEtape(profil: ProfilDeVoyage, voyageurs: VoyageursDuTrajet, tables: readonly TableDeRencontre[], id: string, cat: Catalogue, inverse = false): BuiltCascadeStep | undefined {
   if (!tables.length) return undefined;
   return tableStep({
     id: `${id}-de`, kind: DU_JOUR, worldOwner: true, icon: 'interface/attention', label: t('step.rencontreDeLEtape'),
@@ -157,6 +158,11 @@ export function deDeRencontreDeLEtape(profil: ProfilDeVoyage, voyageurs: Voyageu
     meta: { enjeu: ENJEU_DE_L_ETAPE, survenue: SURVENUE, tablesDuJour: tables.map((table) => table.id), tirageDeRencontre: id, ...(inverse ? { deInverse: true } : {}), ...metaDesVoyageurs(voyageurs) },
   });
 }
+
+/** La rencontre d'une Étape des `voyageurs` parmi les `tables` du `profil` de voyage, à l'adresse `id` : à son dé s'il en a un
+ *  (`cadence`), sinon à chaque Étape ; son dé `inverse` ou non. LSS 37 l.5 ; Lustria 83 l.80, l.108, l.131 */
+export const rencontreDeLEtape = (get: Get, voyageurs: VoyageursDuTrajet, profil: ProfilDeVoyage, tables: readonly TableDeRencontre[], id: string, inverse = false): BuiltCascadeStep | undefined =>
+  profil.cadence ? deDeRencontreDeLEtape(profil, voyageurs, tables, id, get().catalogue, inverse) : etapeDeRencontre(get, voyageurs, tables, id, inverse);
 
 /** L'id de la table du dé du jour au dé `de` pour la face `face`. */
 const tableDuDeDuJour = (de: DeDeTable, face: number) => `rencontre-du-jour-d${facesDuDe(de)}-${face}`;
@@ -238,18 +244,25 @@ function tableDuTerrain(s: Jeu & { catalogue: Catalogue }, voyageurs: VoyageursD
   return tablesNommees(ids, s.catalogue).filter((table) => vautAux(table, terrain === undefined ? [] : [terrain], s.catalogue)).slice(0, 1);
 }
 
-/** Les rencontres du jour de rang `jour` des `voyageurs` sur la route `route` : celle de la ville dont ils sortent (`sortentDUneVille`), puis celles
+/** Les rencontres du jour de rang `jour` des `voyageurs` sur la route `route` : celle de la ville dont ils sortent (`rencontreDeLaVille`), puis celles
  *  de la route (`rencontresDeLaRoute`). CRB 076 l.183 */
 export function rencontresDuJour(get: Get, voyageurs: VoyageursDuTrajet, jour: number, route: MapRoute, id: string): BuiltCascadeStep[] {
-  const { catalogue, worldMap } = get();
+  const voyage = voyageDuModele(get, voyageurs);
+  return voyage ? [...rencontreDeLaVille(get, voyageurs, jour, route, id), ...rencontresDeLaRoute(get, voyageurs, voyage, route, id)] : [];
+}
+
+/** Le `voyage` du modèle de progression des `voyageurs` ; aucun sans vivant. */
+function voyageDuModele(get: Get, voyageurs: VoyageursDuTrajet): ModeleDeProgression['voyage'] | undefined {
   const referent = effectifDesVoyageurs(get(), voyageurs).find((h) => !h.dead);
-  if (!referent) return [];
-  const { voyage } = modeleDe(referent);
-  const enVille = jour === 0 && sortentDUneVille(get, voyageurs) ? perilDuJour(voyage, worldMap, route, catalogue, 'ville') : undefined;
-  return [
-    ...deDuJour(enVille, enVille?.tables ?? [], voyageurs, `${id}-ville`, catalogue),
-    ...rencontresDeLaRoute(get, voyageurs, voyage, route, id),
-  ];
+  return referent && modeleDe(referent).voyage;
+}
+
+/** Le dé de la ville dont les `voyageurs` sortent (`sortentDUneVille`) le jour de rang `jour` ; aucun les jours suivants. CRB 076 l.183 */
+function rencontreDeLaVille(get: Get, voyageurs: VoyageursDuTrajet, jour: number, route: MapRoute, id: string): BuiltCascadeStep[] {
+  const voyage = jour === 0 && sortentDUneVille(get, voyageurs) ? voyageDuModele(get, voyageurs) : undefined;
+  const { catalogue, worldMap } = get();
+  const enVille = voyage && perilDuJour(voyage, worldMap, route, catalogue, 'ville');
+  return enVille ? deDuJour(enVille, enVille.tables, voyageurs, `${id}-ville`, catalogue) : [];
 }
 
 /** Les rencontres du jour des `voyageurs` sur la route `route` elle-même : le dé du jour sur la table qu'elle nomme (`MapRoute.rencontres`), seule ; hors des routes, le seul dé de la pleine nature (`deEnPleineNature`) ; sinon les tirages de la table de son profil de voyage (`tableDuJourDuProfil`),
@@ -281,6 +294,27 @@ function sortentDUneVille(get: Get, voyageurs: VoyageursDuTrajet): boolean {
   const depuis = voyageurs === 'groupe' ? s.travelPlan?.fromPlaceId : s.tourDeCampagne?.trajets[compagnie]?.depuis.lieu;
   const depart = s.worldMap && depuis !== undefined ? placeById(s.worldMap, depuis) : undefined;
   return !!depart && atteintLaColonne(depart, conditionCtxDe(s, compagnie), 'ville', s.catalogue);
+}
+
+/** Les rencontres du jour de descente sur `route`, `kmFin` km parcourus au soir : celle de la ville dont il part (`rencontreDeLaVille`) et
+ *  celle de chaque Étape qu'il ouvre, aux tables que le profil de voyage de la route tire à chaque Étape, sinon celles du jour (`rencontresDuJour`). Note au
+ *  trajet les Étapes ouvertes. LDB 51 l.208 ; CRB 076 l.183 ; Lustria 83 l.108, l.131 */
+export function rencontresDeDescente(get: Get, set: Set, route: MapRoute, kmFin: number, id: string): BuiltCascadeStep[] {
+  const { catalogue, worldMap } = get();
+  const plan = get().travelPlan!;
+  const jour = plan.log?.length ?? 0;
+  if (!plan.etapes) return rencontresDuJour(get, 'groupe', jour, route, id);
+  const profil = profilDeVoyageDeLaRoute(worldMap, route.id, catalogue);
+  const tables = tablesDEtape(profil.tablesDEtape ?? [], lieuDeLaRoute(route, catalogue, plan.mode), null, catalogue);
+  if (!tables.length) return rencontresDuJour(get, 'groupe', jour, route, id);
+  const steps = rencontreDeLaVille(get, 'groupe', jour, route, id);
+  let ouvertes = plan.etapesOuvertes ?? 0;
+  for (; ouvertes < plan.etapes && (ouvertes === 0 || seuilPasse(seuilDEtape(plan, ouvertes), kmFin)); ouvertes += 1) {
+    const rencontre = rencontreDeLEtape(get, 'groupe', profil, tables, `${id}${suffixeDEtape(ouvertes)}`);
+    if (rencontre) steps.push(rencontre);
+  }
+  set({ travelPlan: { ...plan, etapesOuvertes: ouvertes } });
+  return steps;
 }
 
 /** Le dé du jour `jour` des `voyageurs`, qui fait tirer l'une des `tables` à l'adresse `id` ; aucun sans lui. LDB 51 l.208 ; CRB 076 l.183 */

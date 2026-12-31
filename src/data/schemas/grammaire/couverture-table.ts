@@ -47,13 +47,14 @@ export function ecartsDeCouvertureDeclaree<R extends Rangee>(
     : ecartsDeBorneHaute(table.entries, jusqua, (r) => nom(r as R));
 }
 
-/** Le contrôle de couverture d'une table et de chaque variante qui republie ses rangées. */
+/** Le contrôle de couverture d'une table et de chaque variante qui republie ses rangées ; `tirees`, celles que le dé atteint. */
 export function couvertureDeclareeDuDe<T extends TableTiree>(
   fichier: string,
   borneHaute: (table: T) => 'ouverte' | 'fermee',
   portee: 'de' | 'borne-haute' = 'de',
   borneBasse: (table: T) => 'ouverte' | 'fermee' = () => 'fermee',
   debord?: (table: T) => number,
+  tirees: (table: T) => readonly Rangee[] = (table) => table.entries,
 ): (entree: z.ZodObject<z.ZodRawShape>) => z.ZodType<unknown> {
   return (entree) => entree.superRefine((valeur, ctx) => {
     const table = valeur as T;
@@ -70,7 +71,7 @@ export function couvertureDeclareeDuDe<T extends TableTiree>(
         });
       }
     };
-    juger(table.entries, ['entries']);
+    juger(tirees(table), ['entries']);
     table.variants?.forEach((v, i) => { if (v.entries) juger(v.entries, ['variants', i, 'entries']); });
   });
 }

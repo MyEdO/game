@@ -10,11 +10,11 @@ import { cat, en, espace, M, maison, monter, villeDe } from '../../scenes/fixtur
 describe('les chemins', () => {
   it('monte de la rue au deuxième étage d’une maison, et n’y monte plus la porte close', () => {
     const scene = monter(rueDu48), rue = { x: 29.7, y: 41, z: 0 };
-    // Relevé au plan, en cases : la porte, puis le pied et la tête de chaque volée.
-    const jalons = [[29.7, 41], [29.932, 39.117], [30.516, 35.472], [32.166, 35.472], [28.888, 38.566], [30.095, 38.707]];
+    // Relevé au plan, en cases : la porte, puis le pied et la tête de chaque volée, et la porte de la pièce qui y mène.
+    const jalons = [[29.7, 41], [29.932, 39.117], [29.724, 38.025], [30.516, 35.472], [32.166, 35.472], [30.483, 36.08], [28.888, 38.566], [30.095, 38.707]];
     const chambre = { x: 30.313, y: 38.733, z: 2 };
     const aVol = [...jalons, [chambre.x, chambre.y]].slice(1).reduce((s, [x, y], i) => s + M * Math.hypot(x - jalons[i][0], y - jalons[i][1]), 0);
-    expect(aVol).toBeCloseTo(26.36, 1);
+    expect(aVol).toBeCloseTo(27.02, 1);
     const chemins = espace(scene).pour(HOMME_M).cheminsDepuis(rue), points = chemins.vers(chambre)!;
     const longueur = points.slice(1).reduce((s, p, i) => s + M * Math.hypot(p.x - points[i].x, p.y - points[i].y), 0);
     expect(chemins.cout(chambre)).toBeCloseTo(longueur, 6);
@@ -26,7 +26,7 @@ describe('les chemins', () => {
 
   it('prend l’autre porte quand la première est fermée, aucune quand les deux le sont', () => {
     const scene = villeDe([maison('m', [10, 10, 22, 20], [0, 2])]);
-    const cout = (...ouvertes: string[]) => espace(scene, (id) => ouvertes.some((o) => id.includes(o))).pour(HOMME_M).cheminsDepuis(en(16, 6)).cout(en(16, 13));
+    const cout = (...ouvertes: string[]) => espace(scene, (id) => ['m|baie-', ...ouvertes].some((o) => id.includes(o))).pour(HOMME_M).cheminsDepuis(en(16, 6)).cout(en(16, 13));
     expect(cout('m|0|', 'm|2|')).toBeCloseTo(7, 6);
     // Par les coins ouest (écart 0,37), puis le montant de la porte du sud : 7,33 + 10,74 + 6,13 + 7,37.
     expect(cout('m|2|')).toBeCloseTo(31.57, 1);

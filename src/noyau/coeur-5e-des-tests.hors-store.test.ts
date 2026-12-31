@@ -8,9 +8,21 @@ import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, catalogueDuBanc, catalogueDuJeu5e } from './banc.testkit';
 import { FLOWS } from './rollFlowSpecs';
 import {
-  cibleBrute, cibleDuJetDeCombat, cibleDuTest, evaluateTest, extendedTestStep, opposedReasons, poserLeModulateurDesJets, resolveOpposed,
-  reverseRoll, seuilDeReussite, slTier, jetPose, jeterLeDe, type TestResult,
+  cibleBrute,
+  cibleDuJetDeCombat,
+  cibleDuTest,
+  evaluateTest,
+  opposedReasons,
+  poserLeModulateurDesJets,
+  resolveOpposed,
+  reverseRoll,
+  seuilDeReussite,
+  slTier,
+  jetPose,
+  jeterLeDe,
+  type TestResult,
 } from '../engine/tests';
+import { extendedTestStep } from '../engine/testEtendu';
 import { setDesFixes } from '../engine/fixedDie';
 import { jetsEnVue } from './jetsEnVue';
 import { rollLine } from './ligneDeJet';

@@ -49,6 +49,8 @@ const doc = document(
     spells: sortsDeGabaritSchema.optional(),
     /** TT 10 l.227 */
     sortsConnus: refs('spell', { min: 1 }).optional(),
+    /** TT 10 l.195 */
+    joursSansManger: z.number().int().positive().optional(),
     /** TT 03 l.425, l.443 */
     options: listeCle(optionDeGabaritSchema, 'id').optional(),
     /** TT 03 l.110, l.220, l.276, l.324 */
@@ -72,6 +74,7 @@ const doc = document(
     movement: { label: 'Mouvement', hint: 'Bonus ajouté au Mouvement de la créature de base' },
     ajouteTraits: { label: 'Traits ajoutés', hint: 'Traits posés sur la créature ; un Trait qu’elle porte déjà prend les champs que le gabarit pose et garde les autres' },
     sortsConnus: { label: 'Sorts connus', hint: 'Sorts que le gabarit donne à la créature' },
+    joursSansManger: { label: 'Jours sans manger', hint: 'La créature n’a pas mangé depuis ce nombre de jours : la faim suit son cours tant qu’elle porte ce gabarit' },
     options: { label: 'Options', hint: 'Ce que l’auteur peut prendre en plus, option par option' },
     exclut: { label: 'Créatures exclues', hint: 'Créatures auxquelles le gabarit ne s’applique pas' },
     moitie: { label: 'Réduit de moitié', hint: 'Caractéristiques et Indices de Traits de la créature de base, arrondis à l’inférieur' },

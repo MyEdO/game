@@ -68,7 +68,7 @@ import { itemLabel } from '../engine/items/don';
 import { evalCondition } from '../engine/flowCore';
 import { conditionCtxDe } from './bourseFlow';
 import { previsualiserLeTest } from './effets/branches';
-import { refusDOpDuMonde } from './opsDuMonde';
+import { jouerLesOpsDuMonde, refusDOpDuMonde } from './opsDuMonde';
 import { mecaniqueDe } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { REGIMES_DE_SCENE } from '../data/schemas/grammaire/mecanique/regimes';
 import { testeDeLaCle } from '../engine/skills';
@@ -670,7 +670,7 @@ describe('le Test au départ est d’Orientation ou du Savoir du lieu, jeté sur
   });
 });
 
-describe('l’op `etapes` du trajet terrestre en cours ; EDOC 050 l.9', () => {
+describe('l’op `etapes` du trajet en cours ; EDOC 050 l.9', () => {
   const op = { op: 'etapes', n: -1 } as const;
 
   it('`n` est un entier non nul', () => {
@@ -695,6 +695,16 @@ describe('l’op `etapes` du trajet terrestre en cours ; EDOC 050 l.9', () => {
     ]);
     expect(refusDOpDuMonde(get(), { op: 'etapes', n: -2 }), 'les Étapes qui restent à ouvrir se sautent (LSS 37 l.22)').toBeNull();
     expect(refusDOpDuMonde(get(), { op: 'etapes', n: 1 }), 'une Étape de plus se joue en route (Lustria 83 l.122, l.127)').toBeNull();
+  });
+
+  it('sur une descente, une Étape de plus l’allonge de la longueur d’une Étape, ses autres à leur place (Lustria 83 l.139)', () => {
+    poser({ ...enEtapes(3), km: 300 });
+    partir();
+    banc.setState((s) => ({ travelPlan: { ...s.travelPlan!, land: undefined, river: { day: undefined }, kmDone: 100 } as never }));
+    const plus = { op: 'etapes', n: 1 } as const;
+    expect(refusDOpDuMonde(get(), plus)).toBeNull();
+    jouerLesOpsDuMonde(get, banc.setState, [plus], { referent: () => get().party[0], heros: () => get().party.map((h) => h.id) });
+    expect(get().travelPlan).toMatchObject({ km: 400, etapes: 4, kmDone: 100 });
   });
 });
 

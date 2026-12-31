@@ -9,7 +9,7 @@ import { Combatant, DIFFICULTE_PAR_DEFAUT, type Difficulty, type EffectSource, t
 import { refCouvre, type Id, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { idsDeLaSousListe } from '../data/schemas/catalogue/ids';
 import { CIBLE_D_APPARTENANCE } from '../data/schemas/grammaire/sousListes';
-import { extendedTestStep } from './tests';
+import { extendedTestStep } from './testEtendu';
 import { getTestPolicy } from './testPolicy';
 import { bonusDe } from './characteristics';
 import { testValue, type TestDesigne } from './skills';

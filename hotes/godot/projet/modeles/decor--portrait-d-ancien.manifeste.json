@@ -19,33 +19,13 @@
       "matiere": "prop--or-fin"
     },
     {
-      "nom": "noir",
-      "palette": "corne",
-      "matiere": "prop--encre-noire"
-    },
-    {
-      "nom": "ivoire",
-      "palette": "corps",
-      "matiere": "prop--os"
-    },
-    {
-      "nom": "ecru",
+      "nom": "peinture",
       "palette": "vet2",
       "matiere": "prop--toile-ecrue"
-    },
-    {
-      "nom": "rouge",
-      "palette": "accent",
-      "matiere": "prop--toile-ecarlate"
-    },
-    {
-      "nom": "laine",
-      "palette": "corps",
-      "matiere": "prop--laine"
     }
   ],
   "glb": {
-    "sha256": "9b2babdf4a596af3c47be62124a24f24bd0d795826afb7b08d1de8cade37b0b8",
-    "octets": 50528
+    "sha256": "d5729e8cc1e49e58564f7627ee4a4acc5d5541d131ffa3681d8b2c9e385a3b75",
+    "octets": 333920
   }
 }

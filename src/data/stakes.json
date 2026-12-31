@@ -1766,9 +1766,9 @@
   {
     "id": "etape-rencontre-hauts-fonds-traitres",
     "type": "stakes",
-    "label": "Hauts-fonds traîtres — garder la barque à flot",
+    "label": "Hauts-fonds traîtres — garder le bateau à flot",
     "cascade": "voyage",
-    "template": "Réussi : la barque passe. Échec : elle s’échoue, et chacun doit descendre la pousser.",
+    "template": "Réussi : le bateau passe. Échec : il s’échoue, abîmé, et chacun doit descendre le pousser.",
     "form": "descripteur",
     "rule": {
       "id": "rencontres-de-voyage",
@@ -1783,9 +1783,9 @@
   {
     "id": "etape-rencontre-barque-echouee",
     "type": "stakes",
-    "label": "Barque échouée — la remettre à l’eau",
+    "label": "Bateau échoué — le remettre à l’eau",
     "cascade": "voyage",
-    "template": "Réussi : la barque repart. Échec : le Personnage reçoit un État Exténué.",
+    "template": "Réussi : le bateau repart. Échec : le Personnage reçoit un État Exténué.",
     "form": "descripteur",
     "rule": {
       "id": "rencontres-de-voyage",
@@ -1795,6 +1795,40 @@
       "book": "lustria",
       "page": 206,
       "note": "Lustria 83 l.142"
+    }
+  },
+  {
+    "id": "etape-rencontre-rapides-de-la-riviere",
+    "type": "stakes",
+    "label": "Rapides — passer entre les rochers",
+    "cascade": "voyage",
+    "template": "Réussi : le bateau passe. Échec : les rochers frappent la coque, 15 Dégâts.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lustria",
+      "page": 206,
+      "note": "Lustria 83 l.143"
+    }
+  },
+  {
+    "id": "etape-rencontre-debris-genants",
+    "type": "stakes",
+    "label": "Débris gênants — passer à côté",
+    "cascade": "voyage",
+    "template": "Réussi : le bateau passe. Échec : les débris frappent la coque deux fois, 10 Dégâts à chaque coup.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lustria",
+      "page": 206,
+      "note": "Lustria 83 l.145"
     }
   },
   {
@@ -2000,7 +2034,7 @@
       "page": 25,
       "note": "EDOC 043 l.24"
     },
-    "entryCategory": "incidentsMonture"
+    "entryCategory": "effectTableRows"
   },
   {
     "id": "route-incident-de-monte",

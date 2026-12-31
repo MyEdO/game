@@ -334,7 +334,7 @@ describe('Codex registry — #157 (audit d’exposition : datasets de contenu ma
       'traumas', 'criticalsTete', 'criticalsBras', 'criticalsCorps', 'criticalsJambe',
       'aaCriticalsTete', 'aaCriticalsBras', 'aaCriticalsCorps', 'aaCriticalsJambe',
       'crbCriticalsTete', 'crbCriticalsBras', 'crbCriticalsCorps', 'crbCriticalsJambe',
-      'incidentsMonture', 'problemesVehicule', 'montures', 'tavernGames', 'obsessions', 'structureCriticals',
+      'montures', 'tavernGames', 'obsessions', 'structureCriticals',
       'cargoes', 'riverPerils', 'crewMorale', 'jauges',
     ];
     for (const key of keys) {
@@ -366,9 +366,9 @@ describe('Codex registry — #157 (audit d’exposition : datasets de contenu ma
 });
 
 describe('Codex registry — #157 (suite) : 5 derniers catalogues de CONTENU (Critiques de coque, Longs voyages en mer, Exposition hydrique)', () => {
-  it('les 6 catégories sont exposées, peuplées et ÉDITABLES au Codex', () => {
+  it('les catégories sont exposées, peuplées et ÉDITABLES au Codex', () => {
     const keys = [
-      'localisationsDeCoque', 'tablesDeCoque', 'critiquesDeCoque', 'jauges', 'seaBoardEvents', 'seaPortEvents',
+      'localisationsDeCoque', 'tablesDeCoque', 'critiquesDeCoque', 'jauges', 'effectTables',
     ];
     for (const key of keys) {
       const cat = categoryByKey(key);
@@ -428,7 +428,7 @@ describe('Codex registry — #157 (suite) : 5 derniers catalogues de CONTENU (Cr
   });
 
   it('un Événement de bord (MDG 79) porte sa plage de jet + son texte verbatim', () => {
-    const items = categoryByKey('seaBoardEvents')!.items;
+    const items = categoryByKey('effectTableRows')!.items;
     const triton = items.find((i) => i.id === 'triton')!;
     expect(triton, 'événement Triton').toBeTruthy();
     expect(triton.sub).toBe('≤−65');
@@ -436,7 +436,7 @@ describe('Codex registry — #157 (suite) : 5 derniers catalogues de CONTENU (Cr
   });
 
   it('une bande d’Événement de bord s’écrit sur les faces du d100, comme au tableau (MDG 79 l.71) et dans la cascade', () => {
-    const collision = categoryByKey('seaBoardEvents')!.items.find((i) => i.id === 'collision-soudaine')!;
+    const collision = categoryByKey('effectTableRows')!.items.find((i) => i.id === 'collision-soudaine')!;
     expect(collision, 'événement collision-soudaine').toBeTruthy();
     expect(collision.sub).toBe('00–05');
   });

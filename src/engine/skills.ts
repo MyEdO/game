@@ -77,6 +77,7 @@ import { effectiveTalents } from './talentsPossedes';
 import { hasActiveFlag } from './activeFlags';
 import { effectivePsychTraits, isPsychImmune, vise, type SourcePsy } from './psychology';
 import { maxBy } from './pick';
+import { surFichesFigees } from './fichesFigees';
 import { nomDe } from './nom';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { issueDeReactionSchema } from '../data/schemas/defs/personnages/reaction-au-statut';
@@ -212,22 +213,24 @@ export function testValue(
 ): number {
   const { skill: ref, characteristic } = sujet;
   if (!ref && !characteristic) return 0;
-  // `ref.id` = skillId STABLE (multilingue : jamais un libellé). La compétence possédée est trouvée par id ;
-  // `ref.spec` cible une spécialisation précise (Savoir (Magie), Métier (Forgeron)…) quand le héros en possède
-  // plusieurs avec des avances différentes — sinon (spec absent) la première instance de l'id suffit.
-  const skill = ref?.id;
-  // Caractéristique : POINT UNIQUE partagé avec castingValue (carac d'instance data-driven + carac alternative).
-  const contexte = contexteDuNiveau(c, sujet, sense, cat);
-  const niveau = niveauAuTest(c, sujetEmploye(c, sujet, cat), contexte, cat);
-  const states = testStatePenalty(c, ref, contexte, cat);
-  // La Compétence nommée (`skillModSum` : séquelle, mutation, port d'armure, objet, effet posé). Les mods de Test
-  // char-qualifiés (`passiveTestMod` : mutation Visage inversé −20 Soc, objet Laid −Soc) vivent dans le niveau (`niveauAuTest`).
-  // Mods de Test char-QUALIFIÉS d'effets ACTIFS (op `testMod{characteristic}` exécutée — Mystracine « +10 aux
-  // Tests d'E et de FM, −10 Ag/I/Int », LDB 71 l.33) : sommés pour la seule carac testée ; les mods
-  // GLOBAUX (sans char) sont déjà comptés via `testStatePenalty`. `movementOnly`
-  // (#193, Genou démis « Tests impliquant cette jambe ») restreint aux Tests classés « déplacement ».
-  const situation = modificateursDeSituation(c, sujet, cat).reduce((n, l) => n + l.value, 0);
-  return niveau + states + skillModSum(c, ref, sense, cat) + skillToolMod(c, skill, cat) + situation;
+  return surFichesFigees([c], () => {
+    // `ref.id` = skillId STABLE (multilingue : jamais un libellé). La compétence possédée est trouvée par id ;
+    // `ref.spec` cible une spécialisation précise (Savoir (Magie), Métier (Forgeron)…) quand le héros en possède
+    // plusieurs avec des avances différentes — sinon (spec absent) la première instance de l'id suffit.
+    const skill = ref?.id;
+    // Caractéristique : POINT UNIQUE partagé avec castingValue (carac d'instance data-driven + carac alternative).
+    const contexte = contexteDuNiveau(c, sujet, sense, cat);
+    const niveau = niveauAuTest(c, sujetEmploye(c, sujet, cat), contexte, cat);
+    const states = testStatePenalty(c, ref, contexte, cat);
+    // La Compétence nommée (`skillModSum` : séquelle, mutation, port d'armure, objet, effet posé). Les mods de Test
+    // char-qualifiés (`passiveTestMod` : mutation Visage inversé −20 Soc, objet Laid −Soc) vivent dans le niveau (`niveauAuTest`).
+    // Mods de Test char-QUALIFIÉS d'effets ACTIFS (op `testMod{characteristic}` exécutée — Mystracine « +10 aux
+    // Tests d'E et de FM, −10 Ag/I/Int », LDB 71 l.33) : sommés pour la seule carac testée ; les mods
+    // GLOBAUX (sans char) sont déjà comptés via `testStatePenalty`. `movementOnly`
+    // (#193, Genou démis « Tests impliquant cette jambe ») restreint aux Tests classés « déplacement ».
+    const situation = modificateursDeSituation(c, sujet, cat).reduce((n, l) => n + l.value, 0);
+    return niveau + states + skillModSum(c, ref, sense, cat) + skillToolMod(c, skill, cat) + situation;
+  });
 }
 
 /** Le contexte où se juge la Condition d'un modificateur de Test : le testeur `c`, l'interlocuteur du Test (`vsGroups`,
@@ -455,7 +458,7 @@ export const testInterdit = (c: Combatant, skill: NonNullable<SujetDuJet['skill'
  *  Compétence. DPG 34 l.301 */
 export function peutTenter(c: Combatant, sujet: SujetDuJet & Pick<SujetContextualise, 'contexte' | 'adversaire'> = {}, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (entreeDe('skills', sujet.skill?.id, cat)?.sollicitation === 'appuisIndispensables' && sansEsquive(c)) return false;
-  return !isOutOfAction(c, cat) && peutLancerLeTest(c, sujet) && (!sujet.skill || (possesses(c, sujet.skill, cat, sujet.contexte, sujet.adversaire) && !testInterdit(c, sujet.skill, cat)));
+  return surFichesFigees([c], () => !isOutOfAction(c, cat) && peutLancerLeTest(c, sujet) && (!sujet.skill || (possesses(c, sujet.skill, cat, sujet.contexte, sujet.adversaire) && !testInterdit(c, sujet.skill, cat))));
 }
 
 /** Refus NOMMÉ du Test (par Compétence) ou de l'action que personne dans le groupe ne peut tenter
@@ -732,9 +735,8 @@ export function testValueSplit(
   // Rien à décomposer (côté MONDE, Test sans compétence ni caractéristique) : la valeur EST la base,
   // il n'y a aucune reconstruction à rater.
   if (!c || !sujet || (!sujet.skill && !sujet.characteristic)) return { ...sup, exact: true };
-  const parts = testValueParts(c, sujet, opts.sense, cat);
+  const [parts, nu] = surFichesFigees([c], () => [testValueParts(c, sujet, opts.sense, cat), skillBaseValue(c, sujet, cat)] as const);
   const sum = parts.reduce((s, p) => s + p.value, 0);
-  const nu = skillBaseValue(c, sujet, cat);
   if (nu + sum + (opts.fused ?? 0) !== sup.base) return { ...sup, exact: false };
   return { base: sup.base - sum, mods: [...sup.mods, ...parts], exact: true };
 }

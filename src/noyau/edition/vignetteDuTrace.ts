@@ -30,13 +30,13 @@ function coteMontre(e: Emprise, { metresPerTile: m }: RepereTrace, rang?: number
 
 /** L'étendue (m) de l'ajout au mur : `x` du milieu du côté, `y` du sol. */
 function placeDeLAjout(e: Emprise, a: NonNullable<Emprise['ajouts']>[number]) {
-  const maison = e.batisseur?.type === 'maisonMarchande' ? e.batisseur : {}, x = 'x' in a && typeof a.x === 'number' ? a.x : 0;
-  if (estHabillageDeMur(a)) {
-    const { bas, haut, demi, decalage = 0 } = encombrementDHabillage(a, maison);
+  const x = 'x' in a && typeof a.x === 'number' ? a.x : 0;
+  if (e.batisseur?.type === 'maisonMarchande' && estHabillageDeMur(a)) {
+    const { bas, haut, demi, decalage = 0 } = encombrementDHabillage(a, e.batisseur);
     return { x: x + decalage, y: (bas + haut) / 2, taille: max(2 * demi, haut - bas) };
   }
   const y = 'y' in a && typeof a.y === 'number' ? a.y : 1.5;
-  return { x, y, taille: max('w' in a && typeof a.w === 'number' ? a.w : 1, 'h' in a && typeof a.h === 'number' ? a.h : 1) };
+  return { x, y, taille: max('w' in a && typeof a.w === 'number' ? a.w : 1, 'h' in a && typeof a.h === 'number' ? a.h : 1, 'hauteurM' in a && typeof a.hauteurM === 'number' ? a.hauteurM : 1) };
 }
 
 /** D'où se regarde l'emprise, bâtie en `lots`, ou son ajout de rang `rang`. */

@@ -22,7 +22,7 @@ const sort = (id: string) => ({
   range: { kind: 'distance' as const, value: 6, unite: 'm' as const }, target: { kind: 'count' as const, n: 1 }, duration: { kind: 'rounds' as const, value: 3 }, desc: '', source,
 });
 const CAT = catalogueDeTest({ ...LIVRE_DES_COMPETENCES, 'spells.json': [sort('sort-a'), sort('sort-b')] });
-const CAT_5E = catalogueDeTest({ ...livreDe(CAT), coeur: '5e' });
+const CAT_5E = catalogueDeTest({ ...livreDe(CAT), coeur: '5e', 'traits.json': [{ id: 'trait-a', type: 'traits', label: 'Trait A', source }] });
 
 const TALENT = 'talent-de-fixture';
 const CAT_ENTIER = catalogueAvec({ 'talents.json': [{ id: TALENT, type: 'talents', label: 'Talent de fixture', source, max: 3 }] });
@@ -97,6 +97,13 @@ describe('deux Sorts qui donnent des DR au même Test ne s’additionnent pas (L
     expect(drs(avec(global(1), borne(3)), 'charme')).toEqual([3]);
     expect(drs(avec(global(3), borne(1)), 'charme')).toEqual([3]);
     expect(drs(avec(global(2), borne(2)), 'charme')).toEqual([2]);
+  });
+
+  it('la pire pénalité d’aura de Sort vaut seule, et s’ajoute à celle d’une aura de Trait (LDB 85 l.262)', () => {
+    const aura = (category: 'traits' | 'spells', id: string) => ({ op: { op: 'testMod', amount: -2, unite: 'dr' }, src: { category, id } });
+    const sous = (...auras: unknown[]) => { const c = hero(); c.passifsProjetes = auras as never; return drs(c, 'charme'); };
+    expect(sous(aura('spells', 'sort-a'), aura('spells', 'sort-b'))).toEqual([-2]);
+    expect(sous(aura('spells', 'sort-a'), aura('traits', 'trait-a'))).toEqual([-2, -2]);
   });
 
   it('un bonus et une pénalité restent tous deux, et le global seul vaut hors de la Compétence', () => {

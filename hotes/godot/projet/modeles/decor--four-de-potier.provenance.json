@@ -1,0 +1,13 @@
+{
+  "model": "decor--four-de-potier.glb",
+  "model_sha256": "decd5970a110eb89030661aaa162e5b41d280c5529406aa25389d53c5574ea7f",
+  "importe_le": "2026-12-30",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

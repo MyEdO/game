@@ -2,6 +2,7 @@
  * Un véhicule attelé avance en combat : sa conduite, ses gens et ses bêtes, ce qui l'arrête, qui a un tour. Joué par les
  * gestes du noyau sur la diligence livrée et sur un second véhicule de fixture. SWC 05 l.31-43, l.101-111, l.139-141, l.157-161 ; #7491
  */
+import { TABLES_DE_VOYAGE } from '../engine/travelTables';
 import { emplacementsDuGroupe, personnagesDeScene } from './monde/acteurDeScene';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
@@ -23,6 +24,7 @@ import { actionGate, offresDeLActif } from './actionRegistry';
 import { lesDesA } from './battleRng.testkit';
 import { catalogueDuBanc, catalogueDuJeu5e, mettreLeMJ, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
+import { tableStepDef } from './cascade';
 import { heroDuDuel, donnerUnTourNeuf, MELEE } from './combatDeTest.testkit';
 import { bus, EVT } from './bus';
 import { humanizeRefus } from './codex/refus';
@@ -42,7 +44,6 @@ import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { chebyshev } from '../engine/grid';
 import { armeDeChoc } from './conduiteDeCoque';
 import { capEnCombat } from './planDeNavire';
-import { tableDesProblemes } from './problemeDeVehicule';
 import type { SceneEntity } from './monde/scene';
 import { t } from '../i18n';
 import { HORIZON_DE_BENEFICE, valeurDeLaManoeuvre } from './monde/aiSpellValue';
@@ -74,9 +75,9 @@ poserLeDataset('traits', (l) => [...l, { id: 'sort-de-test', type: 'traits', lab
     effects: [{ trigger: 'onVehiculeBrise', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'subirUnProbleme', id: { id: 'patinage-de-test' } }] } } }] },
   { id: 'bete-de-joug-de-test', type: 'traits', label: 'Bête de joug', source: SOURCE, effects: [{ trigger: 'onSlain', on: { station: { id: 'nacelle-de-test' }, enMarche: true }, flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'subirUnProbleme', id: { id: 'glissade-de-test' } }] } } }] }] as never);
 poserLeDataset('etats', (l) => [...l, { id: 'patine-de-test', type: 'etats', label: 'Patine', source: SOURCE, nonCumulable: true, aLEcheance: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'subirUnProbleme', id: { id: 'glissade-de-test' } }] } } }] as never);
-poserLeDataset('problemesVehicule', (l) => [...l,
-  { id: 'patinage-de-test', label: 'Patinage', source: SOURCE, vehicleOps: [{ op: 'condition', id: { id: 'patine-de-test' }, durationRounds: 1 }] },
-  { id: 'glissade-de-test', label: 'Glissade', source: SOURCE, victimes: [{ crewTarget: { stations: ['nacelle-de-test'] }, ops: [{ op: 'wounds', amount: 4, ignoreTB: true, ignoreAP: true }] }] }] as never);
+poserLeDataset('effectTables', (l) => l.map((table) => (table.id !== TABLES_DE_VOYAGE.vehicule ? table : { ...table, entries: [...table.entries,
+  { id: 'patinage-de-test', label: 'Patinage', min: null, max: null, desc: 'Fixture.', ops: [{ op: 'condition', id: { id: 'patine-de-test' }, durationRounds: 1 }] },
+  { id: 'glissade-de-test', label: 'Glissade', min: null, max: null, desc: 'Fixture.', ops: [], victimes: [{ crewTarget: { stations: ['nacelle-de-test'] }, ops: [{ op: 'wounds', amount: 4, ignoreTB: true, ignoreAP: true }] }] }] })) as never);
 poserLeDataset('stations', (l) => [...l,
   { id: 'nacelle-de-test', type: 'stations', label: 'Nacelle', desc: 'Fixture.', source: SOURCE, passive: [{ op: 'grantTrait', trait: { id: 'menage-de-test' } }] },
   { id: 'banc-de-test', type: 'stations', label: 'Banc', desc: 'Fixture.', source: SOURCE },
@@ -1097,7 +1098,7 @@ describe('un second véhicule, son propre problème et son propre attelage, sans
   });
 
   it('une rangée sans fourchette se nomme et ne se tire pas', () => {
-    expect(tableDesProblemes(cat()).get('problemes-vehicule')!.rows.map((r) => r.id)).toEqual(['incontrolable', 'endommage', 'casse', 'accident']);
+    expect(tableStepDef(TABLES_DE_VOYAGE.vehicule, cat())!.rows.map((r) => r.id)).toEqual(['incontrolable', 'endommage', 'casse', 'accident']);
   });
 
   it.each([[4, 85, 1, 5], [8, 85, 5, 8], [8, 60, 0, 0]])('un problème tiré à l’allure %i, au dé %i', (allure, d100, heros, coque) => {

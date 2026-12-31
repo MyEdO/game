@@ -8,6 +8,7 @@ import math
 from mathutils import Vector
 
 import geometrie
+from gestes import chou
 from geometrie import (ANGLES, COTES, FRONT, HAUT, MAT, POTEAU, X, Y, autour, bordage, bougie, cercle, chaine, clou, coque,
                        courbee, decoupee, feuille, fil, froncee, lisse, pave, piece, planche, profilee, rond, tore, tour, tourne, tournee)
 from gabarit import NOEUD_EMISSIF
@@ -197,7 +198,8 @@ def cuisine(D, G, pieces, a):
     fil(bois, plan + X * (droite - 0.01) + Y * (hy * 0.08) + HAUT * 0.012, plan + X * (hx / 2) + Y * (hy * 0.08) + HAUT * 0.014, 0.012, 8)
     poterie(pieces["gres"], G.primitives[C["jatte"]], D["JATTE"], 18, "gres")
     for rang in C["choux"]:
-        poterie(pieces["chou"], G.primitives[rang], D["CHOU"], 9, "chou")
+        c, r, haut = rond(G.primitives[rang])
+        chou(pieces, a, c, min(r, haut / 2) * 0.95)
     pied, r, haut = poterie(pieces["osier"], G.primitives[C["panier"]], D["PANIER"], 14, "osier")
     for k in range(1, 5):
         tore(pieces["osier"], "z", pied + HAUT * (haut * 0.17 * k), r * (0.77 + 0.043 * k), 0.007, 14, 4, "osier")

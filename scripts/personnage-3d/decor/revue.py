@@ -54,7 +54,7 @@ def main():
     p.add_argument("--sortie", required=True, type=Path)
     p.add_argument("--saison")
     args = p.parse_args()
-    saisons = [s["id"] for s in json.loads((habillage.DEPOT / "src" / "data" / "weather.json").read_text(encoding="utf-8"))["seasons"]]
+    saisons = [s["id"] for s in json.loads((habillage.DEPOT / "src" / "data" / "weather.json").read_text(encoding="utf-8"))["saisons"]]
     if args.saison is not None and args.saison not in saisons:
         raise ValueError(f"--saison {args.saison} : {saisons} attendue")
     sortie = args.sortie.resolve()

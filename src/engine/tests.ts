@@ -146,6 +146,8 @@ export interface TestResult {
   plafondDR?: number;
   /** Issue forcée (`OrigineDuJet.forcee`), absente sur un jet jeté. */
   forcee?: true;
+  /** Jet né d'une relance (`OrigineDuJet.relance`), absent d'un premier jet. */
+  relance?: true;
   /** Réussite d'office contre une menace : elle emporte le Test opposé quel que soit le DR adverse. CRB 021 l.514 */
   dOffice?: true;
   /** Réussite d'office, prise sans que le dé compte : celle d'un Trait (LDB 85 l.142 ; CRB 115 l.70) ou de Résistance
@@ -260,6 +262,8 @@ export function contexteTenu(vise: ContexteDeTest, q: Pick<JetDeTest, 'contexte'
 
 /** Comment l'issue d'un jet est née : relancée (Chance, Pacte), ou forcée (Résilience, Résistance). */
 export interface OrigineDuJet { readonly relance?: true; readonly forcee?: true }
+/** L'origine que porte le jet `r`, sous sa forme rangée comprise. */
+export const origineDuTest = (r: OrigineDuJet): OrigineDuJet => ({ ...(r.relance ? { relance: true } : {}), ...(r.forcee ? { forcee: true } : {}) });
 
 /** Ce qui regarde chaque jet de Test du moteur. Le moteur ne connaît pas ses lecteurs (règle 3 d'AGENTS.md) : le
  *  noyau le pose (`brancherLeJeu`). Absent ⇒ aucun lecteur. */
@@ -316,8 +320,9 @@ export function avecLeDeImpose<T>(porteur: string, de: number, fn: () => T): T {
 }
 
 function observer(jet: JetDeTest, r: TestResult): TestResult {
-  observateur?.(jet, r, { ...(enRelance ? { relance: true as const } : {}), ...(r.forcee ? { forcee: true as const } : {}) });
-  return r;
+  const rendu = enRelance ? { ...r, relance: true as const } : r;
+  observateur?.(jet, rendu, origineDuTest(rendu));
+  return rendu;
 }
 
 /** Ce que les sources d'Avantage et de Désavantage du porteur font d'un jet NEUF (CRB 024 l.50-54) : le dé retenu, les
@@ -779,7 +784,7 @@ export function cibleDe(p: CibleMesuree): Cible {
 /** Cible d'un jet telle que son constructeur l'a MESURÉE : la cible bornée, son écrêtage et ses composantes (DR comptés,
  *  combat, issue forcée) voyagent ENSEMBLE dans toute forme RANGÉE d'un jet — aucun stockage ne garde l'une sans
  *  l'autre. */
-export type CibleMesuree = Pick<TestResult, 'target' | 'clamped' | 'drComptes' | 'drDAvantage' | 'drDeSequelle' | 'drDeReussite' | 'echecImpose' | 'deNaturel' | 'deEcarte' | 'soldeDAvantage' | 'combat' | 'sources' | 'plafondDR' | 'forcee' | 'secondeLecture' | 'sansDe'>;
+export type CibleMesuree = Pick<TestResult, 'target' | 'clamped' | 'drComptes' | 'drDAvantage' | 'drDeSequelle' | 'drDeReussite' | 'echecImpose' | 'deNaturel' | 'deEcarte' | 'soldeDAvantage' | 'combat' | 'sources' | 'plafondDR' | 'forcee' | 'relance' | 'secondeLecture' | 'sansDe'>;
 /** Projection UNIQUE de la cible mesurée d'un jet vers une forme rangée ou affichée ; ses composantes absentes à 0. */
 export function cibleMesuree(t: CibleMesuree): CibleMesuree {
   return {
@@ -796,14 +801,14 @@ export function cibleMesuree(t: CibleMesuree): CibleMesuree {
     ...(t.combat ? { combat: true as const } : {}),
     ...(t.sources?.length ? { sources: t.sources } : {}),
     ...(t.plafondDR !== undefined ? { plafondDR: t.plafondDR } : {}),
-    ...(t.forcee ? { forcee: true as const } : {}),
+    ...origineDuTest(t),
     ...(t.sansDe ? { sansDe: true as const } : {}),
     ...(t.secondeLecture ? { secondeLecture: t.secondeLecture } : {}),
   };
 }
 
 const COMPOSANTES_MESUREES: readonly string[] = Object.keys({
-  target: true, clamped: true, drComptes: true, drDAvantage: true, drDeSequelle: true, drDeReussite: true, echecImpose: true, deNaturel: true, deEcarte: true, soldeDAvantage: true, combat: true, sources: true, plafondDR: true, forcee: true, secondeLecture: true, sansDe: true,
+  target: true, clamped: true, drComptes: true, drDAvantage: true, drDeSequelle: true, drDeReussite: true, echecImpose: true, deNaturel: true, deEcarte: true, soldeDAvantage: true, combat: true, sources: true, plafondDR: true, forcee: true, relance: true, secondeLecture: true, sansDe: true,
 } satisfies Record<keyof CibleMesuree, true>);
 /** `porteur` sans la cible mesurée du jet qu'il range : le jet qui le remplace n'en garde aucune composante. */
 export const sansCibleMesuree = <T extends object>(porteur: T): Omit<T, keyof CibleMesuree> =>
@@ -1117,47 +1122,6 @@ export function clampTarget(
     ...(cible.sources.length ? { sources: cible.sources } : {}),
     ...(cible.plafondDR !== undefined ? { plafondDR: cible.plafondDR } : {}),
   };
-}
-
-/** Un Round d'un Test ÉTENDU ; `sl` est le DR que le Round apporte au cumul, planché par `policy.etendu.drMinimum`
- *  (`isDouble` : le double du jet du Round, plancher `policy.paliers.stupefiant` sous `policy.etendu.critique`), `total` le cumul que garde le Round
- *  suivant, réglés par `policy.etendu` : un cumul sous 0 `repart` de 0 ou `echoue`, et garde ce que dit sa `rupture`, d'où il `repart` si l'acquis reste ; `drDouble`, le DR
- *  d'une réussite s'ajoute deux fois. LDB 12 l.170-185 ; CRB 076 l.111-113 ; CRB 021 l.608 */
-export function extendedTestStep(
-  prev: number,
-  r: { success: boolean; sl: number; isDouble: boolean; drDouble?: boolean },
-  drCible: number,
-  policy: TestPolicy,
-): { total: number; done: boolean; repart: boolean; echoue: boolean; sl: number } {
-  const plancher = r.isDouble && policy.etendu.critique ? policy.paliers.stupefiant : 1;
-  const compte = policy.etendu.drMinimum ? (r.success ? Math.max(plancher, r.sl) : Math.min(-plancher, r.sl)) : r.sl;
-  const sl = r.drDouble && r.success ? 2 * compte : compte;
-  const brut = prev + sl;
-  if (policy.etendu.sousZero === 'echoue') {
-    const echoue = brut < 0;
-    const acquis = policy.etendu.rupture === 'acquis';
-    return { total: echoue ? (acquis ? prev : 0) : brut, done: brut >= drCible, repart: echoue && acquis, echoue, sl };
-  }
-  const total = Math.max(0, brut);
-  return { total, done: total >= drCible, repart: brut < 0, echoue: false, sl };
-}
-
-/** Les Rounds `jets` d'un Test étendu, dans l'ordre, depuis `prev` : le Test s'arrête à la cible ou à l'échec ; `cloture`,
- *  l'indice dans `jets` du jet qui atteint la cible, absent quand aucun ne l'atteint. LDB 12 l.170-185 ; CRB 076 l.111-113 */
-export function extendedTestSteps(
-  prev: number,
-  jets: readonly Parameters<typeof extendedTestStep>[1][],
-  drCible: number,
-  policy: TestPolicy,
-): { total: number; done: boolean; repart: boolean; echoue: boolean; cloture?: number } {
-  let cur = { total: prev, done: prev >= drCible, repart: false, echoue: false };
-  let cloture: number | undefined;
-  jets.forEach((r, i) => {
-    if (cur.done || cur.echoue) return;
-    cur = extendedTestStep(cur.total, r, drCible, policy);
-    if (cur.done) cloture = i;
-  });
-  return { total: cur.total, done: cur.done, repart: cur.repart, echoue: cur.echoue, ...(cloture === undefined ? {} : { cloture }) };
 }
 
 // Tableau des Résultats (`TestPolicy.paliers`). LDB 12 l.104-114 ; CRB 024 l.97-108

@@ -33,7 +33,8 @@ import {
 } from './sequenceContract';
 import { runCascadeImmediate, stepReady } from './cascade';
 import { stepInteraction } from './interactionDEtape';
-import { estJete, extendedTestStep } from '../engine/tests';
+import { estJete } from '../engine/tests';
+import { extendedTestStep } from '../engine/testEtendu';
 import { getTestPolicy } from '../engine/testPolicy';
 import { findTableEntry, findTableEntryIndex, tableOuverte } from '../engine/tables';
 import { bonus, bonusDe } from '../engine/characteristics';

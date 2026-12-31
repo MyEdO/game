@@ -303,6 +303,23 @@ describe('le contenu d’un grimoire (VDM 76 l.21-29 ; VDM 10 l.23, VDM 12 l.9-1
   });
 });
 
+describe('Miracles facultatifs d’un culte (PDTC 35 l.5)', () => {
+  const livre = livreDe(CAT);
+  const facultatif = { ...livre,
+    'gods.json': livre['gods.json']!.map((g) => (g.id === 'ulric' ? { ...g, miraclesFacultatifs: ['bondissant-comme-un-cerf' as const] } : g)),
+    'reglesOptionnelles.json': [...livre['reglesOptionnelles.json']!, { type: 'reglesOptionnelles' as const, id: 'miracles-facultatifs' as const, label: 'Miracles facultatifs', citation: 'PDTC 35 l.5', group: 'Prières', kind: 'flag' as const, default: false }],
+  };
+  const FERME = catalogueDeTest(facultatif);
+  const OUVERT = catalogueDeTest({ ...facultatif, regles: { ...FERME.composition.regles, 'miracles-facultatifs': true } });
+
+  it('la règle les ouvre au prêtre du culte, et à lui seul', () => {
+    const appris = (spec: string, cat: typeof CAT) => learnableSpells(hero({ talents: [{ talentId: 'invocation', spec, times: 1 }] }), cat).map((x) => x.spell.id);
+    expect(appris('ulric', FERME)).toEqual(['frisson-du-givre']);
+    expect(appris('ulric', OUVERT)).toEqual(['frisson-du-givre', 'bondissant-comme-un-cerf']);
+    expect(appris('sigmar', OUVERT)).not.toContain('bondissant-comme-un-cerf');
+  });
+});
+
 describe('listes propres d’un Groupe (LRCC 23 l.15, l.37) — MyEdO/game#5888', () => {
   const SKAVEN_OUVERT = catalogueDeTest({ ...livreDe(CAT), regles: { ...CAT.composition.regles, 'magie-skaven-sorts-ordinaires': true } });
   const mineur = (groups: string[] = []) => hero({ groups, talents: [{ talentId: TALENT_MINEUR, times: 1 }] });

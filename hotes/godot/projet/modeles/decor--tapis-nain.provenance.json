@@ -1,0 +1,13 @@
+{
+  "model": "decor--tapis-nain.glb",
+  "model_sha256": "6705e5484a0fca2eb30b3502132d1e4bc0931ff3ef1250d26bb3851c621ac5d0",
+  "importe_le": "2026-12-29",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

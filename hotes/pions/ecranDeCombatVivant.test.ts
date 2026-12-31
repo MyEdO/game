@@ -49,8 +49,8 @@ const DESSINS: DessinsDeLHote = {
 
 /** Le scénario `scenario` (« La salle et le réduit » sans lui) à la graine `graine`, en cadence `cadence`, sous la variante `variante`, ouverte à l'écran de combat en source vivante dans un écran
  *  du document ; `close`, lue à chaque appel, la rencontre close que l'écran de combat a rendue au projet (`fin`), `null` avant ;
- *  `poses`, les éléments posés dans l'écran depuis son ouverture, par classe. */
-function ouvrir(cadence: Entete['cadence'], graine = 3, variante: Variante = {}, scenario = 'salle-et-reduit') {
+ *  `rejouer`, ce qui rejoue le combat fini, s'il se rejoue ; `poses`, les éléments posés dans l'écran depuis son ouverture, par classe. */
+function ouvrir(cadence: Entete['cadence'], graine = 3, variante: Variante = {}, scenario = 'salle-et-reduit', rejouer?: () => void) {
   const ouverte = partieDuScenario(scenario, graine, cadence, variante);
   const ecran = document.createElement('div');
   document.body.replaceChildren(ecran);
@@ -59,7 +59,7 @@ function ouvrir(cadence: Entete['cadence'], graine = 3, variante: Variante = {},
   const garder = (rs: MutationRecord[]) => rs.forEach((r) => ajoutes.push(...r.addedNodes));
   const observateur = new MutationObserver(garder);
   observateur.observe(ecran, { childList: true, subtree: true });
-  ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, partie: { ...ouverte, lignes: 0, jour: null }, recus: [ouverte.lancement], dessins: DESSINS, stockage: null, fin: (c) => { close = c; } });
+  ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, partie: { ...ouverte, lignes: 0, jour: null }, recus: [ouverte.lancement], dessins: DESSINS, stockage: null, fin: (c) => { close = c; }, ...(rejouer ? { rejouer } : {}) });
   const racine = ecran.firstElementChild as HTMLElement;
   const poses = (classe: string) => {
     garder(observateur.takeRecords());
@@ -103,6 +103,29 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
       }
     });
   }
+
+  it('le combat fini se rejoue par la main de son récit, l’écran retiré et l’issue jamais rendue ; sans rejeu, rien ne le propose (MyEdO/game#8041)', () => {
+    const REJOUER = '.main [data-id="rejouer"][data-jeu]';
+    const rejouer = vi.fn();
+    const t = ouvrir('rapide', 3, {}, 'salle-et-reduit', rejouer);
+    try {
+      jouerAuClic(t.ecran, () => !!t.close() || !!t.racine.querySelector(REJOUER));
+      expect(t.racine.querySelector(GESTE_DU_RECIT), 'l’issue s’accepte aussi').not.toBeNull();
+      cliquer(t.racine.querySelector(REJOUER)!);
+      vi.runAllTimers();
+      expect([rejouer.mock.calls.length, t.close(), t.ecran.hidden, combatOuvert()]).toEqual([1, null, true, false]);
+    } finally {
+      t.fermer();
+    }
+    const sans = ouvrir('rapide');
+    try {
+      let propose = false;
+      jouerAuClic(sans.ecran, () => { propose ||= !!sans.racine.querySelector(REJOUER); return !!sans.close(); });
+      expect(propose).toBe(false);
+    } finally {
+      sans.fermer();
+    }
+  });
 
   it('une cible se vise à son rang de l’ordre du tour comme à son pion ; un héros qui n’en est pas une ne désarme rien (#7160)', () => {
     const t = ouvrir('manuel');

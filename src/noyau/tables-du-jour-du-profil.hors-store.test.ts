@@ -21,7 +21,7 @@ const get = () => banc.getState();
 const VIDE = catalogueDeTest({});
 const source = { book: 'sylvania', page: 20 };
 const PROFIL = idDeFixtureSousCatalogue('profilDeVoyage', 'profil-aux-tables-du-jour', undefined, VIDE);
-const table = (id: string) => idDeFixtureSousCatalogue('table', id, 'tiree', VIDE);
+const table = (id: string) => idDeFixtureSousCatalogue('table', id, 'rencontre', VIDE);
 const RIVIERE = table('jour-de-riviere');
 const MARAIS = table('jour-de-marais');
 const PARTOUT = table('jour-de-partout');
@@ -95,7 +95,7 @@ describe('les tirages du jour', () => {
 });
 
 describe('la table que nomme la route (MapRoute.rencontres ; MSRC 37 l.5)', () => {
-  const nommee = { rencontres: { id: PARTOUT } };
+  const nommee = { rencontres: { id: idDeFixtureSousCatalogue('table', PARTOUT, 'tiree', VIDE) } };
   it.each([
     ['celle du profil', route({ ...nommee, voie: { id: 'fluvial' } }), false],
     ['le dé de l’Étape', route(nommee), true],

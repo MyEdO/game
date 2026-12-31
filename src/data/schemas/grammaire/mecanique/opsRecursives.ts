@@ -665,7 +665,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
     /** Une seconde zone, la même, s'ouvre devant le lanceur : qui entre dans l'une ressort par l'autre. TOS 28 l.31 */
     jumelle: z.literal(true).optional(),
     vortex: marquerProduit(nommerChamps(z.strictObject({
-      mouvements: ref('table').optional(),
+      mouvements: ref('table', undefined, 'tiree').optional(),
       /** Son lanceur le mène à la fin de son Tour : `metres` au cap qu'il choisit, à chaque Round ou, `auxRoundsAjoutes`, à ceux seuls
        *  que la Surincantation ajoute à la Durée ; `balayage` : elle touche chacun sur son passage et qui y entre ; `effects` : ce que subit qui elle rejoint, à la place des effets du Sort. HEPG 46 l.133, l.243 ; Lustria 53 l.113 */
       dirige: marquerProduit(nommerChamps(z.strictObject({ metres: z.union([deDeTirageSchema, formuleSansTirageSchema]), /** LRCC 23 l.171 */ pendantRounds: formuleSansTirageSchema.optional(), auxRoundsAjoutes: z.literal(true).optional(), /** LRCC 23 l.497 */ balayage: z.literal(true).optional(), effects: liens.flow().optional() }), {

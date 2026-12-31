@@ -180,23 +180,6 @@ def expedition(D, G, pieces, a):
             tournee(pieces["cuir"], o - X * 0.014, o + X * 0.014, Y, HAUT, r + 0.006, ((0.0, 1.0), (1.0, 1.0)), 14, "cuir")
 
 
-def sacs(D, G, pieces, a):
-    """La pile de sacs : un par cylindre de la recette, couché le long de son axe, le col au plus près du front."""
-    S = D["SACS"]
-    for i, primitive in enumerate(G.primitives):
-        c, (lx, ly, lz) = pave(primitive)
-        axe, travers = (X, Y) if primitive["axis"] == "x" else (Y, X)
-        long, r = (lx, lz / 2) if primitive["axis"] == "x" else (ly, lz / 2)
-        sens = axe * (1 if i % 2 else -1)
-        depart, bosses = c - sens * (long / 2), [a.uniform(0.94, 1.04) for _ in range(S["cotes"])]
-        rang = [[depart + sens * (long * t) + travers * (r * part * bosses[j] * math.cos(u)) + HAUT * (r * (S["aplati"] if part > 0.6 else 1.0) * part * math.sin(u) - r * (1 - S["aplati"]) * (1 if part > 0.6 else 0.8))
-                 for j, u in enumerate(2 * math.pi * k / S["cotes"] for k in range(S["cotes"]))] for t, part in S["profil"]]
-        coque(pieces["toile"], rang, "toile")
-        t, part = S["lien"]
-        col = depart + sens * (long * t) - HAUT * (r * (1 - S["aplati"]) * 0.8)
-        tournee(pieces["corde"], col - sens * 0.014, col + sens * 0.014, travers, HAUT, r * part * 1.1, ((0.0, 0.9), (0.5, 1.05), (1.0, 0.9)), 10, "corde")
-
-
 def poteau(D, G, pieces, a):
     """Le poteau d'après `POTEAU`."""
     I, P, bois = D["POTEAU"], G.primitives, pieces["bois"]
@@ -339,7 +322,7 @@ def eventaire(D, G, pieces, a):
             fiole(D, pieces, forme, mat, lieu(sol, x, y), r, h)
 
 
-BATIR = {**dict.fromkeys(("eventaire-de-livres", "eventaire-d-herbes", "eventaire-de-curiosites"), eventaire), "chevalet-de-menu": chevalet, "poteau-de-halle": poteau, "alambic": alambic, "etagere-a-fioles": fioles, "etagere-a-tissus": tissus, "mur-de-masques": masques, "presentoir-d-expedition": expedition, "pile-de-sacs": sacs}
+BATIR = {**dict.fromkeys(("eventaire-de-livres", "eventaire-d-herbes", "eventaire-de-curiosites"), eventaire), "chevalet-de-menu": chevalet, "poteau-de-halle": poteau, "alambic": alambic, "etagere-a-fioles": fioles, "etagere-a-tissus": tissus, "mur-de-masques": masques, "presentoir-d-expedition": expedition}
 
 
 def construire(D, id_):

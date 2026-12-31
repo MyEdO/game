@@ -145,15 +145,8 @@
     "id": "4e/lustrie#colonie-fortifications-ports-monuments-venues-capitols",
     "type": "raw.manifest",
     "label": "Colonie : Fortifications, Ports, Monuments, Venues, Capitols",
-    "ticket": "#6516",
-    "bloque": "Lustria 86 l.72 : le bateau laissé au Port ne sert à aucun voyage fluvial en aventure, le voyage fluvial n'ayant pas encore les règles de Lustria 83 l.129-158 (#6516)."
-  },
-  {
-    "id": "4e/lustrie#activites-lustriennes-new-endeavours",
-    "type": "raw.manifest",
-    "label": "Activités lustriennes (New Endeavours)",
-    "ticket": "#6516",
-    "bloque": "Lustria 88 l.35, l.60 : le bateau construit en voyage fluvial et Patrolling the Border sur une Rencontre fluviale attendent le voyage fluvial (#6516)."
+    "ticket": "#7026",
+    "bloque": "Lustria 86 l.72 et 88 l.35 : le bateau bâti au chantier d'une colonie ne sert à aucune descente, aucune route de rivière ne partant d'un Port de colonie des cartes du jeu, avant la colonie du groupe (#7026)."
   },
   {
     "id": "4e/lustrie",
@@ -162,39 +155,6 @@
     "ticket": "#5358"
   },
   {
-    "id": "5e/bestiaire#gabarits-de-troll",
-    "type": "raw.manifest",
-    "label": "Gabarits de Troll",
-    "ticket": "#6170",
-    "bloque": "Non joués : Rassasié et Affamé à mort (TT 10 l.195), MyEdO/game#6170."
-  },
-  {
-    "id": "4e/lustrie#expedition-dans-la-jungle-etapes",
-    "type": "raw.manifest",
-    "label": "Expédition dans la jungle : Étapes",
-    "ticket": "#6516",
-    "bloque": "Non joués : le Mouvement du bateau (Lustria 83 l.15) et les barques à rames sans voile (l.16)."
-  },
-  {
-    "id": "4e/lustrie#expedition-dans-la-jungle-meteo",
-    "type": "raw.manifest",
-    "label": "Expédition dans la jungle : Météo",
-    "ticket": "#6498",
-    "bloque": "Non joués : la mauvaise humeur des Averses, sans valeur (l.52), et les sons sous un cri qu’elle couvre (l.56), le jeu ne graduant pas la force d’un son."
-  },
-  {
-    "id": "4e/lustrie#expedition-dans-la-jungle-activites-de-voyage-endeavours",
-    "type": "raw.manifest",
-    "label": "Expédition dans la jungle : Activités de voyage (Endeavours)",
-    "ticket": "#6516",
-    "bloque": "Non joués : Repair a Boat (Lustria 83 l.96), qui attend le voyage fluvial (#6516), et les Activités d’entre deux aventures que le MJ peut admettre en route (l.100)."
-  },
-  {
-    "id": "4e/lustrie#expedition-dans-la-jungle-voyage-fluvial-et-bateaux",
-    "type": "raw.manifest",
-    "label": "Expédition dans la jungle : voyage fluvial et bateaux",
-    "ticket": "#6516",
-    "bloque": "Rangées tirées au choix du joueur sur une Étape en bateau, sans effet joué : Lustria 83 l.139-146 ; une descente de rivière en bateau propre n’ouvre aucune Étape, ni jungle ni rivière (#6598)."
   },
   {
     "id": "4e/chasse#chasse-noble-a-noble-pursuit",

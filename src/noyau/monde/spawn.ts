@@ -101,7 +101,7 @@ import { itemCapability } from '../../engine/capabilities';
 import { estUnTraitDArmure } from '../../engine/armourBypass';
 import { lierLesComposants } from '../../engine/magic';
 import { ecrireLesGrimoires } from '../../engine/grimoire';
-import { sortsDuPnj } from '../../engine/sortsDuPnj';
+import { sortsSousSesGabarits } from '../../engine/sortsDuPnj';
 import { bonus, blessuresReconciliees, blessuresPosees, blessuresDUneCreatureType } from '../../engine/characteristics';
 import { indiceSurLeProfil } from '../../engine/formule';
 import { resizeBySteps, SIZE_ORDER, SizeCategory, sizeFromTraits } from '../../engine/size';
@@ -142,7 +142,13 @@ import { planDeLEspece } from '../../data/schemas/catalogue/planDeBestiaire';
 import { garanti } from '../../lib/garanti';
 import { estPoseParSesPonts } from '../planDeNavire';
 import type { GabaritApplique } from '../../data/schemas/grammaire/gabaritDeCreature';
-import { completerLaPose, memePose, deplierLeProfil, deplierLesDotations, quotasDesGabarits, sortsConnusDesGabarits } from '../../engine/gabaritsDeCreature';
+import {
+  completerLaPose,
+  memePose,
+  deplierLeProfil,
+  deplierLesDotations,
+  faimDesGabarits,
+} from '../../engine/gabaritsDeCreature';
 
 /** Ce que lit de la bataille la pose d'un corps : ses zones, et leurs poseurs. */
 type BatailleDeLaPose = Pick<BattleState, 'combatants'> & Partial<Pick<BattleState, 'zones'>>;
@@ -923,9 +929,10 @@ export function spawnEnemy(
     : ficheDuCorps(porteur, cat, id, des, pos, extras);
   c.porteurDeFiche = porteur;
   if (opts?.mutations?.length) porterLesMutationsChoisies(c, opts.mutations, des, cat);
-  const desGabarits = sortsConnusDesGabarits(gabarits, cat); // TT 10 l.227 ; MyEdO/game#6016
-  const sorts = desGabarits.length ? [...new Set([...c.spells ?? [], ...desGabarits])] : sortsDuPnj(c, opts?.spells ?? [], des, cat, quotasDesGabarits(gabarits, cat));
+  const sorts = sortsSousSesGabarits(c, opts?.spells ?? [], des, cat, gabarits);
   if (sorts.length) c.spells = sorts;
+  const faim = faimDesGabarits(gabarits, cat);
+  if (faim) c.hunger = faim;
   const vehicule = porteur.vehicule === undefined ? undefined : fichePossedee({ vehicleId: porteur.vehicule, upgrades: opts?.upgrades }, cat);
   const pieces = postesDeLaCoque(opts?.postes, vehicule);
   if (pieces) c.postes = hydraterLesPostes(pieces, id, cat); // #222 — réf catalogue → base HYDRATÉE (couture unique)

@@ -55,6 +55,7 @@ import { TABLES as manoeuvreDuNavire } from './combat/manoeuvreDuNavire';
 import { TABLES as conduiteDeCoque } from './conduiteDeCoque';
 import { TABLES as shipManeuver } from './shipManeuver';
 import { TABLES as shipwreck } from './shipwreck';
+import { TABLES as prolongations } from './combat/prolongations';
 import { TABLES as roundHooks } from './combat/roundHooks';
 import { TABLES as initiativeDeCombat } from './combat/initiativeDeCombat';
 import { TABLES as turnHooks } from './combat/turnHooks';
@@ -242,6 +243,7 @@ function assembler() {
     rituelFlow.appliers,
     riverVoyageFlow.appliers,
     rollSeam.appliers,
+    prolongations.appliers,
     roundHooks.appliers,
     seaActivities.appliers,
     entrainementDEquipage.appliers,
@@ -338,11 +340,9 @@ function assembler() {
       ...integrite.famillesTirables,
       ...interlude.famillesTirables,
       ...intrigueFlow.famillesTirables,
-      ...journeeEnSelle.famillesTirables,
       ...maladiesALaPorte.famillesTirables,
       ...massBattleFlow.famillesTirables,
       ...partyFlow.famillesTirables,
-      ...problemeDeVehicule.famillesTirables,
       ...rencontresDeVoyage.famillesTirables,
       ...restFlow.famillesTirables,
       ...riverVoyageFlow.famillesTirables,

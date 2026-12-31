@@ -39,8 +39,8 @@ import {
   type TestResult,
   estJete,
   hydrateTR,
-  extendedTestStep,
 } from '../../engine/tests';
+import { extendedTestStep } from '../../engine/testEtendu';
 import { issueDeTest, type IssueDeTest } from '../../engine/issueDeTest';
 import { hullNavalTraits } from '../../engine/navalTraits';
 import {

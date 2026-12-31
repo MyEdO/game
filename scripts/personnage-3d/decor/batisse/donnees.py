@@ -81,8 +81,8 @@ MATERIAUX = {
                 "ombre": ("accent", "ombre")},
     "atre-a-chaudron": {**PIERRE, **FER, **BOIS, "potage": ("vet1", "croute"), "braises": ("accent", "braises")},
     "atre-a-broche": {**PIERRE, **FER, "chair": ("corps", "peau-morte"), "corde": ("vet1", "corde"), "braises": ("accent", "braises")},
-    "fourneau-de-cuisine": {**PIERRE, **FER, **BOIS, "brique": ("vet2", "brique"), "cuivre": ("metal2", "cuivre"), "gres": ("vet1", "terre-cuite"),
-                            "ombre": ("cuir", "ombre"), "braises": ("accent", "braises")},
+    "fourneau-de-cuisine": {**PIERRE, **FER, "brique": ("vet2", "brique"), "cuivre": ("metal2", "cuivre"), "gres": ("vet1", "terre-cuite"),
+                            "braises": ("accent", "braises")},
     "porte-des-egouts": {**PIERRE, **FER, **BOIS, "ombre": ("accent", "ombre")},
 }
 

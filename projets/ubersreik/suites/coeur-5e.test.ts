@@ -11,7 +11,7 @@ import { ouvrir } from '../partie';
 /** Chaque compagnie au cœur `coeur`, hors celle du groupe, au départ et une fois levée celle du Baron : la progression de ses
  *  membres. */
 const compagniesDe = (coeur: '4e' | '5e') => {
-  const { partie } = ouvrir(7, coeur);
+  const { partie } = ouvrir(7, { coeur });
   const progressions = () => {
     const s = partie.etat();
     return s.compagnies.filter((c) => c.id !== s.compagnieDuGroupe)

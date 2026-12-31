@@ -34,16 +34,22 @@ export type GriefDetenu = ObjetDuMonde & { grief: GriefDeLObjet };
  *  la place du héros (`compagnieDeLaPlace`), ou celle du propriétaire d'une possession, où qu'elle se trouve
  *  (`compagnieDeLaPossession`), charrette remisée comprise, cherchée pour les seuls objets que `retenu` garde.
  *  Lustria 85 l.51 */
-function objetsDuMonde(s: EtatDesPorteurs, retenu: (objet: ItemInstance) => boolean = () => true): ObjetDuMonde[] {
+function objetsDuMonde(s: EtatDesPorteurs, retenu: (objet: ItemInstance) => boolean): ObjetDuMonde[] {
+  /** Les uids qu'une copie au moins fait retenir. */
+  const cherches = new Set<string>();
   const vus = new Set<string>();
   const objets: ObjetDuMonde[] = [];
   const parcourir = (porteur: string, items: readonly ItemInstance[] | undefined, detenteur: () => IdDeCompagnie | undefined) => {
-    const gardes = (items ?? []).filter((objet) => !vus.has(objet.uid) && vus.add(objet.uid) && retenu(objet));
+    if (!items?.some((objet) => cherches.has(objet.uid))) return;
+    const gardes = items.filter((objet) => cherches.has(objet.uid) && !vus.has(objet.uid) && vus.add(objet.uid) && retenu(objet));
     if (!gardes.length) return;
     const compagnie = detenteur();
     for (const objet of gardes) objets.push({ objet, porteur, ...(compagnie === undefined ? {} : { compagnie }) });
   };
-  for (const c of [...(s.battle?.combatants ?? []), ...herosPlaces(s)]) {
+  const combattants = [...(s.battle?.combatants ?? []), ...herosPlaces(s)];
+  for (const { items } of [...combattants, ...s.possessions]) for (const objet of items ?? []) if (retenu(objet)) cherches.add(objet.uid);
+  if (!cherches.size) return [];
+  for (const c of combattants) {
     parcourir(c.id, c.items, () => {
       const place = placeDuHeros(s, c.id);
       return place && compagnieDeLaPlace(s, place);
@@ -110,8 +116,11 @@ export function reclame(s: EtatDesPorteurs & Parameters<typeof dansSaPortee>[0])
 export function faitsDesGriefs(avant: EtatDesPorteurs & Pick<Jeu, 'tourDeCampagne'>, apres: EtatDesPorteurs): EntreeDuJournal[] {
   const numero = avant.tourDeCampagne?.numero;
   if (numero === undefined) return [];
-  const ensuite = new Map(objetsDuMonde(apres).map((o) => [o.objet.uid, o]));
-  return griefsDuMonde(avant).flatMap(({ objet, compagnie: de }): EntreeDuJournal[] => {
+  const detenus = griefsDuMonde(avant);
+  if (!detenus.length) return [];
+  const uids = new Set(detenus.map(({ objet }) => objet.uid));
+  const ensuite = new Map(objetsDuMonde(apres, ({ uid }) => uids.has(uid)).map((o) => [o.objet.uid, o]));
+  return detenus.flatMap(({ objet, compagnie: de }): EntreeDuJournal[] => {
     const suite = ensuite.get(objet.uid);
     if (de === undefined || suite?.compagnie === undefined) return [];
     const designe = { id: objet.uid, nom: objet.label };

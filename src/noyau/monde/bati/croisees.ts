@@ -62,20 +62,16 @@ function coinsDe(f: FaceDeBati, n: V3): [V3, V3, V3, V3] {
 
 const milieuDe = (coins: readonly V3[]): V3 => coins.reduce((s, q): V3 => [s[0] + q[0] / 4, s[1] + q[1] / 4, s[2] + q[2] / 4], [0, 0, 0]);
 
-/** De combien (m) la croisée posée peut s'écarter de sa baie vue de loin. */
-const JEU_DE_CROISEE_M = 0.6;
-
-/** Ce que la baie `f` de la pièce `p` montre de loin : un cadre de bois et sa vitre, éclairée si l'une des `chandelles` de sa maison y brûle. */
-export function vitreAuLoin(f: FaceDeBati, p: PieceDeBati, e: Emprise3 | undefined, chandelles: readonly Readonly<V3>[]): FaceDeBati[] {
+/** Ce que la baie `f` de la pièce `p` montre de loin : un cadre de bois et sa vitre sombre. */
+export function vitreAuLoin(f: FaceDeBati, p: PieceDeBati, e: Emprise3 | undefined): FaceDeBati[] {
   const n = dehorsDe(f, p.cote, e);
   if (!n) return [];
-  const coins = coinsDe(f, n), c = milieuDe(coins), axe: V3 = [n[2], 0, -n[0]], [demi, haut] = [norme(sous(coins[1], coins[0])) / 2, norme(sous(coins[3], coins[0])) / 2];
+  const coins = coinsDe(f, n), axe: V3 = [n[2], 0, -n[0]];
   const pan = (mat: string, hex: number, avance: number, bord: number): FaceDeBati => ({
     mat, ...teinteDe(hex), uv: [[0, 0], [0.4, 0], [0.4, 0.5], [0, 0.5]],
     pts: coins.map(([x, y, z], i): V3 => { const s = i === 0 || i === 3 ? -bord : bord; return [x + axe[0] * s + n[0] * avance, y + (i < 2 ? -bord : bord), z + axe[2] * s + n[2] * avance]; }),
   });
-  const eclairee = chandelles.some((q) => { const d = sous([...q], c); return Math.abs(scal(d, axe)) < demi && Math.abs(scal(d, n)) < JEU_DE_CROISEE_M && Math.abs(d[1]) < haut + JEU_DE_CROISEE_M; });
-  return [pan('oak', 0x5a4230, 0.03, 0.1), eclairee ? pan('glow', 0x8a5a26, 0.05, 0) : pan('flat', 0x2a3438, 0.05, 0)];
+  return [pan('oak', 0x5a4230, 0.03, 0.1), pan('iron', 0x2a3438, 0.05, 0)];
 }
 
 /** La baie conserve le plus large intervalle libre entre les huisseries de son mur. */
@@ -221,6 +217,7 @@ export function poserLesCroisees(
       : a.type === 'porteDeCharge' || a.type === 'guichet' ? Math.floor((a.y + a.hauteurM / 2) / story)
         : a.type === 'cabane' ? niveauDeLaCabane(a, story) : estUneGueriteDeMur(a) ? niveauDeLaGuerite(a, story) : undefined;
     if (niveau !== undefined && 'cote' in a) habilles.add(`${e.id}|${a.cote}|${niveau}`);
+    if (a.type === 'oriel' || a.type === 'galerie') for (let k = 0; k < a.niveaux; k++) habilles.add(`${e.id}|${a.cote}|${a.niveau + k}`);
   }
   const parEmprise = new Map<string, number[]>();
   pieces.forEach((p, i) => {
