@@ -1,6 +1,7 @@
 /** L'ouverture d'un combat : ses camps formés, ses corps posés, sa bataille à l'écran, puis la phase d'Initiative. */
 import type { Get, Set } from '../flowTypes';
 import { estNavire, isVehicle } from '../../engine/coque';
+import { flowALaSuite } from '../../engine/flowALaSuite';
 import { adverseAuGroupe, campOf, bandeDe, CAMPS_ADVERSES, seCombattent, type CampDeLaRencontre } from '../../engine/relations';
 import { assautDuCamp, blocDuCamp, campsALEntree, projeterLesBlocs } from '../blocs';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
@@ -292,7 +293,7 @@ export function faireEntrerLaRencontre(get: Get, set: Set, encounterId: string):
     flags: ouverteUneFois(get().flags, garanti(rencontreDeLaScene(get(), encounterId), encounterId, 'rencontre de la scène')),
     battle: {
       ...battle, auRound: [...battle.auRound ?? [], ...auRound],
-      ...(onVictory ? { onVictory: battle.onVictory ? { kind: 'sequence', etapes: [battle.onVictory, onVictory] } : onVictory } : {}),
+      ...(onVictory ? { onVictory: flowALaSuite(battle.onVictory, onVictory) } : {}),
       log: prolonger(get(), battle.log, evLines([...corps.map((c) => entreeEnPresence(c, 'renfort')), ...o.sortie, ...loges], 'etat')),
     },
     scene: releaseSeatsOfCombatants(get().scene, corps, get().party),

@@ -119,7 +119,7 @@ export function marcheursEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): MarcheurE
   const ou = [...sitesAUneJournee(s), ...routesAuDepart(s)];
   const gibier = gibierAuxSites(s, ou);
   const ici = ouEnChemin(s);
-  const activites = activitesEnVue(s, ici && 'route' in ici ? [ici] : ou, cat);
+  const activites = activitesEnVue(s, ici && !('lieu' in ici) ? [ici] : ou, cat);
   const marcheurs = s.party.filter((h) => !h.dead);
   const nourris = stageAssignmentFromRoles(marcheurs, activites, cat);
   const sansVivres = stageAssignmentFromRoles(marcheurs, activites, cat, aCourtDeVivres(marcheurs, Infinity, cat).length);

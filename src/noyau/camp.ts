@@ -4,7 +4,6 @@ import { severiteDExposition, type Ciel } from '../engine/ciel';
 import type { IconId } from '../data/schemas/icons';
 import type { Combatant, Difficulty, EffectSource } from '../engine/types';
 import { type EntreeDuJournal } from '../engine/journal';
-import { porteurParId } from './monde/combatants';
 import { peutTenter, testValue } from '../engine/skills';
 import { infectionsActives } from '../engine/cycleDesMaladies';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
@@ -13,7 +12,7 @@ import { issueDeTest } from '../engine/issueDeTest';
 import { testDeLInfection } from './entretien/tests';
 import { exposureTestCount, fixerLEcheanceDExposition, heaviestPossession, mettreALAbri, partyHasTent, type ExposureKind } from '../engine/exposure';
 import { testDeRegle } from '../engine/reglesChiffrees';
-import { bandeDeNuit, nextExposureWave, exposureWaveBand } from './nightBands';
+import { bandeDeNuit, campeursVivants, nextExposureWave, exposureWaveBand } from './nightBands';
 import { idDansLaSequence, monoStep, choiceStep } from './rollSeam';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { type BuiltCascadeStep } from './stepBrand';
@@ -23,7 +22,6 @@ import { entreeOfferteDe, regle, type Catalogue } from '../data/schemas/catalogu
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { jouerDesOps } from './effets/ops';
-import { attendSonDestin } from './combat/hitModifiers';
 import { appliquerLEchecDePrivation } from './echecDePrivation';
 import { appliquerLEchecDExposition } from './echecDExposition';
 import { expositionDeLaNuit } from './combat/meteo';
@@ -35,12 +33,6 @@ import { milieuxDuTest } from './milieuxDeLaCarte';
 
 /** Libellé de la Compétence lancée, lu à la DONNÉE par id STABLE — jamais un littéral au call-site (#1341). */
 export const SKILL_RESISTANCE = (cat: Catalogue): string => refLabel('skills', { id: 'resistance' }, undefined, cat);
-
-/** Les campeurs vivants d'ids `ids`, relus dans l'état courant ; ni qui attend son Destin (`attendSonDestin`). */
-export const campeursVivants = (get: Get, ids: readonly string[]): Combatant[] => ids.flatMap((id) => {
-  const h = porteurParId(get(), id);
-  return h && !h.dead && !attendSonDestin(get(), h) ? [h] : [];
-});
 
 /** Bande d'Exposition dehors, au camp ou en attendant, à l'adresse `id` (la route par défaut). LDB 18 l.324-332, CRB 037 l.55 */
 export function buildExposureBand(

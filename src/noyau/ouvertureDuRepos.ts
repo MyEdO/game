@@ -24,7 +24,7 @@ import { exposureTestCount, mettreALAbri, perilDExposition, dropHeaviestPossessi
 import { applyForcedMarch } from '../engine/travel';
 import { startCascade } from './cascade';
 import { confierLaBorne } from './sequenceOuverte';
-import { nightBands, bandeDeNuit } from './nightBands';
+import { campeursVivants, nightBands, bandeDeNuit } from './nightBands';
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
 import { monoStep } from './rollSeam';
 import { pousseSi } from './bandes';
@@ -118,7 +118,6 @@ import {
   ANIMAL_NEGLIGE_SUITE,
   appliquerLaPrivationDeLaNuit,
   appliquerLExposition,
-  campeursVivants,
   type ChaineDuCamp,
   etapeDeResistanceDuCamp,
   etapeDuCamp,

@@ -45,7 +45,7 @@ import { type DeferredUpkeepTest, differe } from './entretien/tests';
 import { runDailyUpkeep } from './upkeep';
 import { mettreALAbri, perilDExposition } from '../engine/exposure';
 import { runCascadeImmediate } from './piloteDeCascade';
-import { nightBands, ISSUES_DUES, type NightRowApplier } from './nightBands';
+import { campeursVivants, nightBands, ISSUES_DUES, type NightRowApplier } from './nightBands';
 import { coutureStep, dieStep, displayStep } from './etapesSansTest';
 import { monoStep } from './rollSeam';
 import { ligneReportee } from './jetDeGroupe';
@@ -105,7 +105,6 @@ import {
   type SceneRestPlaces,
 } from './chambresDuRepos';
 import {
-  campeursVivants,
   etapeDeResistanceDuCamp,
   etapesDeLaMarche,
   etapesDuCampDuGroupe,

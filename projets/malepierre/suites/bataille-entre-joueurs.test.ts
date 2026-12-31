@@ -547,7 +547,8 @@ describe('la bataille entre deux joueurs', () => {
       expect(autres.length).toBeGreaterThan(0);
       expect(vue.battle!.combatants.filter((c) => campEnVue(vue, c) === 'groupe').map((c) => c.id).sort(), 'les siens au camp des siens').toEqual(vue.party.map((h) => h.id).sort());
       for (const c of vue.battle!.combatants) {
-        const vrai = s.battle!.combatants.find((x) => x.id === c.id)!;
+        // L'instantané part sans les passifs projetés, que l'invité reprojette (`snapshotSave`).
+        const { passifsProjetes: _derives, ...vrai } = s.battle!.combatants.find((x) => x.id === c.id)!;
         if (!autres.some((h) => h.id === c.id)) { expect(c).toEqual(JSON.parse(JSON.stringify(vrai))); continue; }
         expect([c.pos, c.weapons, c.skills, c.talents, c.items], `${vrai.label} derrière les murs`).toEqual([undefined, [], [], [], undefined]);
         expect(brut).not.toContain(JSON.stringify(vrai.label));

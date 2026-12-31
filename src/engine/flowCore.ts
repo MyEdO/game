@@ -291,9 +291,6 @@ export const optionDOffice = <O>(options: readonly O[]): O => options[options.le
 export const parOption = <E, T, C, D>(noeud: Extract<ArbreDeFlow<E, T, C, D>, { kind: 'choix' }>, f: (flow: ArbreDeFlow<E, T, C, D>) => ArbreDeFlow<E, T, C, D>): ArbreDeFlow<E, T, C, D> =>
   ({ ...noeud, options: noeud.options.map((o) => (o.flow ? { ...o, flow: f(o.flow) } : o)) });
 
-/** `suite` jouée après `avant`, seule sans lui. PUR. */
-export const flowALaSuite = <E, T, C, D>(avant: Flow<E, T, C, D> | undefined, suite: Flow<E, T, C, D>): Flow<E, T, C, D> => (avant ? { kind: 'sequence', etapes: [avant, suite] } : suite);
-
 /** Flow vide (séquence sans étape) — neutre, sûr comme valeur par défaut d'un consommateur. Partagé
  *  par la donnée comme par l'état : gelé à sa définition (#2097). */
 export const EMPTY_FLOW = gelerLaConstante<{ kind: 'sequence'; etapes: [] }>({ kind: 'sequence', etapes: [] });

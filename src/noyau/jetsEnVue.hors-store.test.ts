@@ -289,10 +289,12 @@ it('un jet individuel expose les quatre paliers de navigation avant le lancer, y
   const [vue] = jetsEnVue({ ...BASE, pendingCascade: cascade(etape) });
   expect(JSON.parse(JSON.stringify(vue.lignes[0]))).toMatchObject({
     etat: 'aJouer', jet: null, poste: { enjeux: [
-      { genre: 'palier', titre: '+3 DR ou plus', effet: 'une étape de moins.' },
+      { genre: 'palier', titre: '+3 DR ou plus', effet: 'un raccourci : une Étape de moins.' },
       { genre: 'palier', titre: '+0 à +2' },
       { genre: 'palier', titre: '−0 à −2' },
       { genre: 'palier', titre: '−3 ou moins' },
+      { genre: 'regle', titre: 'Personne à la boussole' },
+      { genre: 'regle', titre: 'En route et au camp' },
     ] },
   });
 });

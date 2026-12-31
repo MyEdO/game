@@ -224,6 +224,12 @@ export function splitBandRows(band: CascadeStep, keep: (rowId: string) => boolea
   return { ...(kept ? { kept } : {}), ...(others ? { others } : {}) };
 }
 
+/** Les campeurs vivants d'ids `ids`, relus dans l'état courant ; ni qui attend son Destin (`attendSonDestin`). */
+export const campeursVivants = (get: Get, ids: readonly string[]): Combatant[] => ids.flatMap((id) => {
+  const h = porteurParId(get(), id);
+  return h && !h.dead && !attendSonDestin(get(), h) ? [h] : [];
+});
+
 /**
  * VAGUE SUIVANTE d'Exposition, matérialisée quand la précédente est tranchée (délestages compris) : la fabrique
  * `exposureWaveBand` rappelée, sur les porteurs vivants des rangées de la vague courante relus dans l'état courant, avec
@@ -235,11 +241,7 @@ export function nextExposureWave(get: Get, band: CascadeStep): BuiltCascadeStep[
   const wave = Number(m.wave ?? 0) + 1;
   const vagues = Number(m.waves ?? 1);
   if (wave >= vagues || !band.stake) return [];
-  const etat = get();
-  const heros = (band.participants ?? []).flatMap((r) => {
-    const h = porteurParId(etat, r.id);
-    return h && !h.dead && !attendSonDestin(etat, h) ? [h] : [];
-  });
+  const heros = campeursVivants(get, (band.participants ?? []).map((r) => r.id));
   const { bande, applique } = exposureWaveBand(heros, {
     route: band.kind as (typeof EXPOSURE_BAND_KINDS)[number], id: String(m.id), volet: m.kind as ExposureKind,
     difficulte: m.difficulte as Difficulty, vagues, stake: band.stake,
@@ -248,8 +250,8 @@ export function nextExposureWave(get: Get, band: CascadeStep): BuiltCascadeStep[
     ...(typeof m.temperature === 'string' ? { temperature: m.temperature } : {}),
     ...(m.differeLaSuite ? { differeLaSuite: true } : {}),
     ...(typeof m.auRepos === 'boolean' ? { auRepos: m.auRepos } : {}),
-  }, etat.catalogue);
-  for (const l of applique) etat.ecrireAuJournal(l);
+  }, get().catalogue);
+  for (const l of applique) get().ecrireAuJournal(l);
   const id = `${String(band.id).split('#w')[0]}#w${wave}`;
   return bande.flatMap((b) => {
     const suivante = bandStep({ ...bandSpecOf(b), id, meta: { ...b.meta, wave } }, b.participants ?? []);

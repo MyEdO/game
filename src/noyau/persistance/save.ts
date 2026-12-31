@@ -12,6 +12,7 @@
  * qui nomme une règle, un État, la Cible d'un Trait psychologique ou une entrée de dataset hors du catalogue de la
  * partie qui la reprend se charge élaguée de ces ids (`elaguerSave`, #1463 LD.1, MyEdO/game#5081).
  */
+import { champsDeLEtatDEtape } from './etatDEtape';
 import type { RuleValue } from '../../engine/policy';
 import { jaugeDuCatalogue } from '../../engine/jauges';
 import { CONDITIONS_DE_REDDITION } from '../../engine/siegeDUnePlace';
@@ -80,7 +81,6 @@ import {
   ambitionsSoldeesSchema,
   cargaisonsRefusees,
   type ChampsDe,
-  champsDeLEtatDEtape,
   designeSchema,
   type DonneesDeSave,
   echangeDuLieuSchema,

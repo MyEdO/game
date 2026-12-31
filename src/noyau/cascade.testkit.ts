@@ -216,6 +216,16 @@ export function avanceEtapeCascade(get: () => Jeu, poser?: PoseDe, choisir?: Cho
   return cur?.kind;
 }
 
+/** Renonce à l'étape au curseur, si elle s'annule et que son rang (le nombre qui finit son id) passe `rounds` ; rend s'il y a
+ *  renoncé. */
+export function renonceApres(get: () => Jeu, rounds: number): boolean {
+  const p = get().pendingCascade;
+  const cur = p?.participants[p.cursor];
+  if (!cur?.annulable || !(Number(/-(\d+)$/.exec(cur.id)?.[1]) > rounds)) return false;
+  get().jetAnnuler('cascade');
+  return true;
+}
+
 /** Fait naître les PNJ de la scène à la face de leur graine, dés fixés ou non ; sans naissance ouverte, rien. #7589 */
 export function naitreDOffice(get: () => Jeu): void {
   while (get().pendingCascade?.participants[get().pendingCascade!.cursor]?.kind === 'naissance') avanceEtapeCascade(get);
