@@ -4,6 +4,7 @@ import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { IdDeCompagnie } from '../designations';
 import type { Designe, EntreeDuJournal } from '../../engine/journal';
 import type { Combatant, EffectSource, ModLine } from '../../engine/types';
+import { CAMPS_ADVERSES } from '../../engine/relations';
 import { idDeRosterDuMembre } from '../persistance/roster';
 import { ecrireActeur } from '../monde/combatants';
 import { nomDe } from '../../engine/nom';
@@ -23,12 +24,14 @@ import { parReprise } from '../reprises';
 import { bandesDesJoueurs, drapeauxDeLaBande, estTenueParUnSiege, tenuParUnHumain } from '../sieges';
 import { avecLaBande, memoireAvec, memoireDeLaCompagnie, minuteriesNeuves, parParticipant } from '../partDesCles';
 import { pourLeLecteur, sansLesNoms } from '../visionDuGroupe';
-import { journalAvec } from '../journal';
+import { journalAvec, vueParLaCompagnie } from '../journal';
 import type { JournalTenu } from '../journal';
 import { metaDesVoyageurs } from '../voyageursDuTrajet';
 import { libelleDuTeste, monoStep, openSequence } from '../rollSeam';
 import { touchActors } from '../combatOrParty';
 import { garanti } from '../../lib/garanti';
+import { jouerLeFlowDeLaCompagnie } from '../effets/effets';
+import { referentDesVoyageurs } from '../rencontresDeVoyage';
 import { cloturer, comptePorteursDeSuite, confierLaSuite, sequenceEnAttente } from '../effets/suites';
 import { MAIN_RENDUE } from '../effets/marche';
 import { partagerLesSacs } from '../partageDesSacs';
@@ -131,6 +134,11 @@ export function reprendreLeTour(get: Get, set: Set, morts: ReadonlySet<string> =
   const suite = (): void => confierLaSuite(set, [{ verbe: 'reprendreLeTour', morts: [...morts] }]);
   for (;;) {
     if (get().pendingCascade || get().suspendedCascades.length) return suite();
+    // Une rencontre attend encore, derrière la séquence qu'a ouverte l'issue de la précédente. DSLF 114 l.7-75
+    if (get().tourDeCampagne!.rencontres.length) {
+      journaliserLesMorts(get, morts);
+      return resumerLaRencontre(get, set);
+    }
     const pisteuse = prochainePisteuse(get());
     if (pisteuse) {
       prendreLaPiste(get, set, pisteuse);
@@ -331,7 +339,7 @@ function payerLeCombat(get: Get, set: Set, { camps }: Extract<RencontreDuTour, {
  *  Plusieurs camps sont encore en lice (`campsEncoreEnLice`) : les vaincus quittent la place (`vaincreAuLieu`), et la rencontre reste en tête, entre ces seuls camps (`disputerEncore`).
  *  Un seul, ou aucun : la restitution des objets réclamés (`restituer`), avant toute dissolution, la détrousse d'une embuscade (`apresLEmbuscade`), les vaincus pris (`capturerLesVaincus`), la rencontre retirée, la prise du lieu d'une rencontre de lieu et
  *  le repli de ses vaincus (`apresLaRencontreDeLieu` ; aucune prise sur une route), les fouilles qu'elle ouvre à
- *  ses camps (`ouvrirLaFouille`), le choix de celles que seule l'alliance a mises du même camp vainqueur (`ouvrirLesCroisements`, MyEdO/game#7875). Puis la suivante résumée si elle peut l'être (`resumerLaRencontre`), et quand aucune
+ *  ses camps (`ouvrirLaFouille`), le choix de celles que seule l'alliance a mises du même camp vainqueur (`ouvrirLesCroisements`, MyEdO/game#7875). Puis la suivante résumée si elle peut l'être (`resumerLaRencontre`), ce que sa victoire vaut à la compagnie assaillie (`RencontreDuTour.victoire`), et quand aucune
  *  n'attend plus, la reprise du pas après une rencontre en chemin (`reprendreLeTour`), celle du tour après une
  *  rencontre de lieu (`apresLaDerniereAffaire`). MyEdO/game#5221, MyEdO/game#7010, MyEdO/game#7430, MyEdO/game#5274, MyEdO/game#5210 */
 export function suivreLIssue(get: Get, set: Set, rencontre: Extract<RencontreDuTour, { camps: unknown }>, issues: IssuesDuTour, avant: MondeDAvant, enfuis: readonly string[], cause?: typeof REGLE_DE_L_ESCARMOUCHE): void {
@@ -386,6 +394,13 @@ export function suivreLIssue(get: Get, set: Set, rencontre: Extract<RencontreDuT
     if (fouilles) ouvrirLaFouille(get, set, rencontre.lieu, fouilles, fait);
   }
   if ('lieu' in rencontre && alaFin && get().reglageDuTour!.croisement && croisementAuLieu(get(), rencontre.lieu.lieu, alaFin.vainqueurs)) return ouvrirLesCroisements(get, set, [rencontre.lieu.lieu], alaFin.vainqueurs);
+  if (!('lieu' in rencontre) && rencontre.victoire && alaFin?.vainqueurs.includes(rencontre.victoire.compagnie)) {
+    const { compagnie, flow } = rencontre.victoire;
+    const depuis = comptePorteursDeSuite(get());
+    const { applique } = jouerLeFlowDeLaCompagnie(get, set, referentDesVoyageurs(get(), { compagnie }), flow, t('tour.victoireEnRoute'));
+    if (applique.length) get().ecrireAuJournal(applique);
+    if (comptePorteursDeSuite(get()) > depuis) return cloturer(get, set, MAIN_RENDUE, [{ verbe: 'reprendreLeTour', morts: [...mortsDesCompagnies(get())] }]);
+  }
   if (get().tourDeCampagne!.rencontres.length) resumerLaRencontre(get, set);
   else ('lieu' in rencontre ? apresLaDerniereAffaire : reprendreLeTour)(get, set);
 }
@@ -614,7 +629,7 @@ function bandesDuRapport(s: Jeu, rapport: RapportDeRencontre): { compagnie: IdDe
 }
 
 /** Le journal du rapport `rapport`, joué depuis le monde `s`, que garde la bande de compagnie `compagnie`, qui a vu `personnesVues` : sans ce qu'un membre
- *  d'un autre joueur y prend ou perd, ni le nom de ceux qu'elle n'a jamais vus (`sansLesNoms`), l'introduction du scénario
+ *  d'un autre joueur y prend ou perd, ni le nom de ceux qu'elle n'a jamais vus (`sansLesNoms`), le camp des faits vu du sien (`vueParLaCompagnie`), l'introduction du scénario
  *  à son rôle. PUR. MyEdO/game#6358 */
 function journalDeLaBande(s: Jeu, rapport: RapportDeRencontre, compagnie: IdDeCompagnie, personnesVues: Jeu['personnesVues']): EntreeDuJournal[] {
   if (!('compagnies' in rapport)) return rapport.journal;
@@ -632,7 +647,11 @@ function journalDeLaBande(s: Jeu, rapport: RapportDeRencontre, compagnie: IdDeCo
   const { rencontres: [rencontre] } = garanti(s.tourDeCampagne, compagnie, 'tour de l’affaire');
   const rang = 'camps' in rencontre ? rencontre.camps.findIndex((camp) => camp.some((id) => participantDeLaCompagnie(s, id) === participant)) : 0;
   const { introductions = [] } = rapport;
-  return pourLeLecteur(rapport.journal.filter((e) => !aUnAutre(e)), sansLesNoms(autres.filter((h) => inconnus.has(h.id)), connus, rang > 0 && introductions[rang] !== undefined ? [[introductions[0], introductions[rang]]] : []));
+  // Le camp de rang 0 se bat sous le nom `groupe` : un autre lit son propre camp à sa place, et celui-là comme ennemi.
+  const deSonCote = (e: EntreeDuJournal): EntreeDuJournal => (rang > 0 && e.sorte === 'fait' && (e.fait.camp === 'groupe' || e.fait.camp === CAMPS_ADVERSES[rang])
+    ? { ...e, fait: { ...e.fait, camp: e.fait.camp === 'groupe' ? 'ennemis' : 'groupe' } } : e);
+  const duSien = rapport.bande?.compagnieDuGroupe === compagnie ? rapport.journal : rapport.journal.map((e) => vueParLaCompagnie(s, deSonCote(e), compagnie));
+  return pourLeLecteur(duSien.filter((e) => !aUnAutre(e)), sansLesNoms(autres.filter((h) => inconnus.has(h.id)), connus, rang > 0 && introductions[rang] !== undefined ? [[introductions[0], introductions[rang]]] : []));
 }
 
 /** Le monde `s` aux compagnies et au groupe `rendus` de l'affaire du rapport `rapport`, où sa bande rend ce qu'elle porte

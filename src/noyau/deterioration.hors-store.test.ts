@@ -667,9 +667,9 @@ describe('ce qui retient un Test hors combat (VDM 75 l.86, l.211, l.391)', () =>
   it('le Marchandage : le Calme raté le perd, et le joueur choisit devant ce prix', () => {
     const [tenu, manque] = [5, 90].map((calme) => {
       const banc = vapeurs();
-      ouvrirMarchandage(banc.getState, banc.setState, { kind: 'billet', titre: dataLabel('Marchander'), routeId: 'r', vehicule: 'v', depuis: 'd' }, { label: dataLabel('Vendeur'), valeur: 1 }, [lui(banc)]);
+      ouvrirMarchandage(banc.getState, banc.setState, { kind: 'billet', compagnie: banc.getState().compagnieDuGroupe, titre: dataLabel('Marchander'), routeId: 'r', vehicule: 'v', depuis: 'd' }, { label: dataLabel('Vendeur'), valeur: 1 }, [lui(banc)]);
       const vus = mener(banc, calme);
-      return [vus, Object.values(banc.getState().marchandagesDeBillet)[0]?.won];
+      return [vus, Object.values(banc.getState().compagnies.find((c) => c.id === banc.getState().compagnieDuGroupe)?.marchandagesDeBillet ?? {})[0]?.won];
     });
     expect([tenu, manque]).toEqual([[['marchandage', 'calme'], true], [['marchandage', 'calme'], false]]);
   });

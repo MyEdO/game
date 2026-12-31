@@ -583,11 +583,16 @@ function contenuDeGrimoire(lancer: LancerDuGrimoire, cat: Catalogue): string[] |
   return domaine === undefined ? undefined : sortsTires(domaine, lancer, cat);
 }
 
-/** L'objet `objet`, écrit par les jets de `lancer` (`contenuDeGrimoire`) si c'est un grimoire vierge et qu'ils sont tous tombés.
+/** Les Sorts que contient tout exemplaire de la fiche de `objet`, `undefined` sans eux. Lustria 27 l.41 */
+const sortsImprimes = ({ trappingId }: Pick<ItemInstance, 'trappingId'>, cat: Catalogue): string[] | undefined =>
+  entreeDe('trappings', trappingId, cat)?.sortsEcrits;
+
+/** L'objet `objet`, écrit par les jets de `lancer` (`contenuDeGrimoire`) si c'est un grimoire vierge et qu'ils sont tous tombés,
+ *  ou des Sorts de sa fiche (`sortsImprimes`).
  *  VDM 76 l.21-29 */
-export function ecrireLeGrimoire<T extends Pick<ItemInstance, 'capabilities' | 'sortsEcrits'>>(objet: T, lancer: LancerDuGrimoire, cat: Catalogue): T {
+export function ecrireLeGrimoire<T extends Pick<ItemInstance, 'capabilities' | 'sortsEcrits' | 'trappingId'>>(objet: T, lancer: LancerDuGrimoire, cat: Catalogue): T {
   if (!itemCapability(objet, 'isGrimoire') || objet.sortsEcrits) return objet;
-  const sortsEcrits = contenuDeGrimoire(lancer, cat);
+  const sortsEcrits = sortsImprimes(objet, cat) ?? contenuDeGrimoire(lancer, cat);
   return sortsEcrits?.length ? { ...objet, sortsEcrits } : objet;
 }
 
@@ -603,7 +608,7 @@ export function ecrireLesGrimoires(c: Combatant, cat: Catalogue = catalogueDuPro
   const domaine = casterTalents(c, cat).find((t) => t.kind === 'arcane' && t.spec)?.spec;
   for (const it of vierges) {
     const fixe = jetsDeLIdentite(`${c.id}:${it.uid}`);
-    const ecrits = domaine ? sortsTires(domaine, fixe, cat) : c.camp === 'groupe' ? [] : contenuDeGrimoire(fixe, cat);
+    const ecrits = sortsImprimes(it, cat) ?? (domaine ? sortsTires(domaine, fixe, cat) : c.camp === 'groupe' ? [] : contenuDeGrimoire(fixe, cat));
     if (ecrits?.length) it.sortsEcrits = ecrits;
   }
 }

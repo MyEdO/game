@@ -36,13 +36,13 @@
  */
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { t } from '../../i18n';
-import type { PlayerText } from '../../i18n/playerText';
 import { caseDe, cransDuDecor, placesLocalesDuProp } from '../../data/schemas/props.types';
 import { chebyshev } from '../../engine/grid';
 import { DIR8_DELTA, DIR8_ORDER, rotateDir8, type Dir8 } from '../../geometry/dir8';
 import { solPraticable, wallBetween, type Scene, type SceneEntity } from './scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
+import type { ActeurDeScene } from '../../data/schemas/defs-scenes/communs';
+import { idDeLActeur, labelEmplacement, memeActeur } from './acteurDeScene';
 import { espaceDeLaScene } from './espaceDeLaScene';
 import { rayonDuCorps } from './footprint';
 import { memoByRefDeps } from './sceneMemo';
@@ -50,27 +50,11 @@ import type { Pt } from './path';
 import { piedDuDecor } from './poseDuDecor';
 import type { Combatant } from '../../engine/types';
 
-/**
- * Qui occupe une place : un EMPLACEMENT du groupe, ou un PNJ de la scène (authoré).
- *
- * Côté groupe, l'occupant est un RANG (1, 2…), jamais un id de héros : le document
- * d'une scène ne peut pas nommer un personnage que le joueur créera plus tard. « Héros 1 » désigne
- * l'emplacement ; le runtime y résout `party[rang - 1]`, et un rang qu'aucun héros n'occupe est
- * simplement élagué au chargement — jamais une erreur de document.
- */
-export type SeatOccupant =
-  | { kind: 'groupe'; rang: number }
-  | { kind: 'entite'; entityId: { id: string } };
-
 /** Emplacement du MENEUR corporel — le seul héros qui ait un corps en exploration aujourd'hui. */
 export const RANG_MENEUR = 1;
 
-/** Libellé d'AFFICHAGE d'un emplacement du groupe — un seul, partagé par le champ d'authoring et
- *  par les messages du validateur : l'auteur lit le même mot des deux côtés. */
-export const labelEmplacement = (rang: number): PlayerText => t('compo.emplacementDuGroupe', { rang });
-
 /** Occupation persistée d'une Scène : `propId → slotId → occupant`. */
-export type SeatAssignments = Record<string, Record<string, SeatOccupant>>;
+export type SeatAssignments = Record<string, Record<string, ActeurDeScene>>;
 
 /**
  * Place assise d'un meuble POSÉ : ancre monde du corps, cap du corps assis, case d'abord EFFECTIVE.
@@ -91,17 +75,11 @@ export interface ResolvedSeatSlot {
 }
 
 /** Une place résolue et son occupant. */
-export interface SeatPose extends ResolvedSeatSlot { occupant: SeatOccupant }
+export interface SeatPose extends ResolvedSeatSlot { occupant: ActeurDeScene }
 
 export type SeatAssignmentResult =
   | { ok: true; scene: Scene; pose: SeatPose }
   | { ok: false; scene: Scene; reason: 'prop-absent' | 'slot-absent' | 'occupant-absent' | 'occupant-assis' | 'slot-occupe' | 'approche-invalide' };
-
-/** Deux occupants désignent-ils le même corps ? */
-function sameOccupant(a: SeatOccupant, b: SeatOccupant): boolean {
-  if (a.kind !== b.kind) return false;
-  return a.kind === 'groupe' ? a.rang === (b as { rang: number }).rang : a.entityId.id === (b as { entityId: { id: string } }).entityId.id;
-}
 
 /** Le meuble POSÉ (entité `prop` de la scène) qui porte les places de `propId`. */
 const propEntity = (scene: Scene, propId: string): SceneEntity | undefined =>
@@ -282,7 +260,7 @@ export function placesJouables(scene: Scene, propId: string, cat: Catalogue = ca
 
 /** Parcours DÉTERMINISTE de l'occupation : entités de la scène dans leur ordre, puis places du
  *  catalogue dans leur ordre. Base commune de `seatPoseOf` et de `pruneSeatAssignments`. */
-function* placesOccupees(scene: Scene, cat: Catalogue): Generator<{ slot: ResolvedSeatSlot; occupant: SeatOccupant }> {
+function* placesOccupees(scene: Scene, cat: Catalogue): Generator<{ slot: ResolvedSeatSlot; occupant: ActeurDeScene }> {
   const assignments = scene.seatAssignments;
   if (!assignments) return;
   for (const ent of scene.entities) {
@@ -296,9 +274,9 @@ function* placesOccupees(scene: Scene, cat: Catalogue): Generator<{ slot: Resolv
 }
 
 /** La place que tient cet occupant, résolue dans le monde — `null` s'il est debout. */
-export function seatPoseOf(scene: Scene, occupant: SeatOccupant, cat: Catalogue = catalogueDuProcessus()): SeatPose | null {
+export function seatPoseOf(scene: Scene, occupant: ActeurDeScene, cat: Catalogue = catalogueDuProcessus()): SeatPose | null {
   for (const { slot, occupant: assis } of placesOccupees(scene, cat)) {
-    if (sameOccupant(assis, occupant)) return { ...slot, occupant: assis };
+    if (memeActeur(assis, occupant)) return { ...slot, occupant: assis };
   }
   return null;
 }
@@ -326,7 +304,7 @@ export const rangDeGroupeValide = (rang: number): boolean =>
 
 /** L'occupant désigne-t-il un corps RÉELLEMENT présent ? `partySize` = taille du groupe COURANT
  *  (0 hors partie, à l'éditeur) : un emplacement au-delà ne tient personne. */
-function occupantExiste(scene: Scene, occupant: SeatOccupant, partySize: number): boolean {
+function occupantExiste(scene: Scene, occupant: ActeurDeScene, partySize: number): boolean {
   return occupant.kind === 'groupe'
     ? rangDeGroupeValide(occupant.rang) && occupant.rang <= partySize
     : scene.entities.some((e) => e.id === occupant.entityId.id && e.kind === 'personnage');
@@ -341,7 +319,7 @@ export function assignSeat(
   scene: Scene,
   propId: string,
   slotId: string,
-  occupant: SeatOccupant,
+  occupant: ActeurDeScene,
   partySize: number,
   cat: Catalogue = catalogueDuProcessus(),
 ): SeatAssignmentResult {
@@ -359,15 +337,15 @@ export function assignSeat(
 
 /** Lève `occupant` de sa place — les meubles qui se vident perdent leur objet. Scène INCHANGÉE
  *  (même référence) s'il était déjà debout. */
-export function releaseSeat(scene: Scene, occupant: SeatOccupant): Scene {
+export function releaseSeat(scene: Scene, occupant: ActeurDeScene): Scene {
   const assignments = scene.seatAssignments;
   if (!assignments) return scene;
   let touche = false;
   const seatAssignments: SeatAssignments = {};
   for (const [propId, parMeuble] of Object.entries(assignments)) {
-    const restant: Record<string, SeatOccupant> = {};
+    const restant: Record<string, ActeurDeScene> = {};
     for (const [slotId, assis] of Object.entries(parMeuble)) {
-      if (sameOccupant(assis, occupant)) { touche = true; continue; }
+      if (memeActeur(assis, occupant)) { touche = true; continue; }
       restant[slotId] = assis;
     }
     if (Object.keys(restant).length) seatAssignments[propId] = restant;
@@ -381,7 +359,7 @@ export function releaseSeat(scene: Scene, occupant: SeatOccupant): Scene {
  * seul à connaître le groupe et le combat en cours (ce module ne lit que la Scène).
  * Rend la scène d'entrée, MÊME RÉFÉRENCE, si tout le monde tient encore sa place.
  */
-export function releaseUnavailableSeats(scene: Scene, disponible: (occupant: SeatOccupant) => boolean): Scene {
+export function releaseUnavailableSeats(scene: Scene, disponible: (occupant: ActeurDeScene) => boolean): Scene {
   const assignments = scene.seatAssignments;
   if (!assignments) return scene;
   let scèneCourante = scene;
@@ -413,8 +391,8 @@ export function releaseRecomposedRanks(
   if (!scene.seatAssignments) return scene;
   return releaseUnavailableSeats(scene, (occupant) => {
     if (occupant.kind !== 'groupe') return true;
-    const corpsAvant = avant[occupant.rang - 1]?.id;
-    return corpsAvant === undefined || corpsAvant === apres[occupant.rang - 1]?.id;
+    const corpsAvant = idDeLActeur(avant, occupant);
+    return corpsAvant === undefined || corpsAvant === idDeLActeur(apres, occupant);
   });
 }
 
@@ -474,10 +452,10 @@ export function seatAssignmentDefects(scene: Scene, cat: Catalogue = catalogueDu
  */
 export function pruneSeatAssignments(scene: Scene, partySize: number, cat: Catalogue = catalogueDuProcessus()): SeatAssignments {
   const out: SeatAssignments = {};
-  const vus: SeatOccupant[] = [];
+  const vus: ActeurDeScene[] = [];
   for (const { slot, occupant } of placesOccupees(scene, cat)) {
     if (!occupantExiste(scene, occupant, partySize)) continue;
-    if (vus.some((v) => sameOccupant(v, occupant))) continue;
+    if (vus.some((v) => memeActeur(v, occupant))) continue;
     vus.push(occupant);
     (out[slot.propId] ??= {})[slot.slotId] = occupant;
   }

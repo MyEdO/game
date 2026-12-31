@@ -1310,6 +1310,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
       [{ op: 'marcheDuPort', cause: 'sansAutrePort' }, 'Cobaye : aucun autre port connu sur la carte, la rumeur ne mène nulle part.'],
     ],
     embuscadeDeRoute: [[{ op: 'embuscadeDeRoute' }, 'Route de Cobaye : aucune embuscade ne s’y tient, l’alerte reste sans suite.']],
+    aLaVictoireEnRoute: [[{ op: 'aLaVictoireEnRoute' }, 'Cobaye : aucune embuscade n’a eu lieu, il n’y a rien à y gagner.']],
     perilDeMer: [[{ op: 'perilDeMer', peril: PERIL.id, evitePar: fixtureText('Talisman') }, `Cobaye évite ${PERIL.label} (Talisman).`]],
     navireHostile: [[{ op: 'navireHostile' }, 'Cobaye : le navire ne lui paraît pas une cible vulnérable, il passe son chemin.']],
     retirerLIvresse: [[{ op: 'retirerLIvresse' }, 'Cobaye n’est pas sous les effets de l’alcool.']],

@@ -1,3 +1,4 @@
+import { personnagesDeScene } from './noyau/monde/acteurDeScene';
 import { HORS_PROJET } from './noyau/monde/idsDEntites';
 import { ast } from '../scripts/guards/lib/dialecte.mjs';
 import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
@@ -218,7 +219,7 @@ describe('INVARIANT #2 — un seul seam d’assise pour toute mutation d’entit
       'editEntity — MONTE le meuble d’un étage': (s) => editEntity(s, 'table-1', { z: 1 }),
       'editEntity — renomme le corps': (s) => editEntity(s, 'pnj-1', { label: 'Aubergiste' }),
       'editEntityCombat — cache le corps jusqu’au combat': (s) => editEntityCombat(s, 'pnj-1', { hiddenUntilCombat: true }),
-      'setPosteCrew — arme l’affût': (s) => setPosteCrew(s, 'affut-1', ['pnj-1']),
+      'setPosteCrew — arme l’affût': (s) => setPosteCrew(s, 'affut-1', personnagesDeScene('pnj-1')),
       'setPosteSide — pose l’arc de tir': (s) => setPosteSide(s, 'affut-1', 'babord'),
       'setPosteEngine — change l’engin': (s) => setPosteEngine(s, 'affut-1', 'canon-petit'),
       'seatOccupant — rassoit le corps': (s) => seatOccupant(s, 'table-1', 'place-2', { kind: 'entite', entityId: { id: 'pnj-1' } }, HORS_PARTIE).scene,

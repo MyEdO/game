@@ -4,6 +4,7 @@ import { applyOps } from '../engine/ops';
  * Un véhicule sous la surface, sans code qui le nomme : plonger, avancer, remonter, qui l'atteint, sa coque sous la pression, sa
  * traversée par pas de dix minutes. DPG 30 l.107-119 ; MDG 69 l.15 ; MDG 82 l.17 ; #7491
  */
+import { personnagesDeScene } from './monde/acteurDeScene';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -76,7 +77,7 @@ const CARTE: WorldMap = {
   id: 'm', label: 'Eaux', routes: [MER],
   places: [{ id: lieuDeTest('A'), label: 'Amont', pos: { x: 0, y: 0 }, scene: { id: 'port-a' } }, { id: lieuDeTest('B'), label: 'Aval', pos: { x: 10, y: 0 }, scene: { id: 'port-b' } }],
 };
-const postes = (engin: string) => [{ engin: { id: engin }, side: 'tribord' as const, crewIds: [] }];
+const postes = (engin: string) => [{ engin: { id: engin }, side: 'tribord' as const }];
 interface Mise { altitude?: number; piece?: string; adverse?: { type?: string; altitude?: number; piece?: string; pos?: { x: number; y: number } } }
 /** Une mer de 24 cases : la coque du groupe en (10, 10) au cap E, l'adverse en (10, 13), un rocher émergé en (20, 10). */
 const scene = ({ altitude, piece, adverse: a = {} }: Mise): Scene => {
@@ -86,7 +87,7 @@ const scene = ({ altitude, piece, adverse: a = {} }: Mise): Scene => {
     ...emptyScene('s', 24, 24, CAT), metresPerTile: 4, layers: [{ z: 0, tiles }],
     entities: [
       { id: 'coque', kind: 'personnage', vehicule: { id: NAUTILE }, pos: { x: 10, y: 10 }, facing: 'E', ...(altitude ? { altitude } : {}), ...(piece ? { postes: postes(piece) } : {}) },
-      { id: 'adverse', kind: 'personnage', vehicule: { id: a.type ?? NEF }, pos: a.pos ?? { x: 10, y: 13 }, facing: 'O', crewIds: ['corsaire'], ...(a.altitude ? { altitude: a.altitude } : {}), ...(a.piece ? { postes: postes(a.piece) } : {}) },
+      { id: 'adverse', kind: 'personnage', vehicule: { id: a.type ?? NEF }, pos: a.pos ?? { x: 10, y: 13 }, facing: 'O', equipage: personnagesDeScene('corsaire'), ...(a.altitude ? { altitude: a.altitude } : {}), ...(a.piece ? { postes: postes(a.piece) } : {}) },
       { id: 'corsaire', kind: 'personnage', creature: { id: 'gobelin' }, pos: a.pos ?? { x: 10, y: 13 } },
     ],
     encounters: [{ id: 'enc', members: [

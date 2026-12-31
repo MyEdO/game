@@ -231,13 +231,13 @@ export function testValue(
 }
 
 /** Le contexte où se juge la Condition d'un modificateur de Test : le testeur `c`, l'interlocuteur du Test (`vsGroups`,
- *  `vsStatus`, `autrePartie`), absent d'un Test qui n'en a aucun, et le monde du Test. LDB 08 l.57-83 */
+ *  `vsStatus`, `autrePartie`), absent d'un Test qui n'en a aucun, le monde du Test, et la compagnie qu'il évalue. LDB 08 l.57-83 */
 export function contexteDuTesteur(c: Combatant, sujet: Pick<EtatTestCtx, 'vsGroups' | 'vsStatus' | 'monde' | 'autrePartie' | 'activite'>, cat: Catalogue, statut?: ActorView['statut']): ConditionCtx {
   const vue = garanti(buildActorView(c, cat), c.id, 'vue du testeur');
   if (statut && vue.statut) vue.statut = statut;
   const { autrePartie, vsGroups, vsStatus } = sujet;
   return {
-    flags: {}, gameTime: 0, target: vue, caster: vue, party: [c], monde: sujet.monde, activiteDuTest: sujet.activite,
+    flags: {}, gameTime: 0, target: vue, caster: vue, party: [c], compagnie: sujet.monde?.evaluee, monde: sujet.monde, activiteDuTest: sujet.activite,
     ...(autrePartie !== undefined || vsGroups || vsStatus
       ? { interlocuteur: { ...(autrePartie !== undefined ? { id: autrePartie } : {}), groups: vsGroups ?? [], statut: vsStatus, ...(statut ? { prete: statut } : {}) } } : {}),
   };

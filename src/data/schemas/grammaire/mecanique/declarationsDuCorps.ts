@@ -24,11 +24,12 @@ export const DECLARATIONS_DU_CORPS = {
   /** CRB 021 l.618-620 */
   nourriParLeFourrage: nommerChamps(z.strictObject({ op: z.literal('nourriParLeFourrage') }), { op: { label: "opération"  } }),
   /** `gainMultiplie` — passif : chaque gain de l'État `etat` en pose `facteur` fois les pions (`pionsDuGain`), ou, sous `soin`, chaque
-   *  regain de Blessures en rend `facteur` fois autant (`applyHealWounds`), ou chaque échec d'Exposition de volet `exposition` inflige
-   *  `facteur` fois ses effets (`applyExposureFailure`). RM 48 l.380 ; VDM 11 l.27 ; EDOC 084 l.42 */
-  gainMultiplie: nommerChamps(z.strictObject({ op: z.literal('gainMultiplie'), etat: ref('etat').optional(), soin: z.literal(true).optional(), exposition: genreDExpositionSchema.optional(), facteur: z.number().int().min(2) })
-    .refine((o) => [o.etat, o.soin, o.exposition].filter((x) => x !== undefined).length === 1, { path: ['etat'], message: 'gainMultiplie : un État, le soin ou l’Exposition, l’un des trois.' }), {
-    op: { label: 'opération' }, soin: { label: 'Blessures regagnées' }, exposition: { label: 'effets de l’Exposition' }, etat: { label: 'État gagné', texte: { regime: 'technique', usage: 'référence mécanique résolue au catalogue' } }, facteur: { label: 'gain multiplié par' },
+   *  regain de Blessures en rend `facteur` fois autant (`applyHealWounds`), ou l'État `blessuresDe` lui en ôte `facteur` fois autant
+   *  (`ops/blessures.ts`), ou chaque échec d'Exposition de volet `exposition` inflige `facteur` fois ses effets
+   *  (`applyExposureFailure`). RM 48 l.380 ; VDM 11 l.27 ; Lustria 69 l.9 ; EDOC 084 l.42 */
+  gainMultiplie: nommerChamps(z.strictObject({ op: z.literal('gainMultiplie'), etat: ref('etat').optional(), soin: z.literal(true).optional(), blessuresDe: ref('etat').optional(), exposition: genreDExpositionSchema.optional(), facteur: z.number().int().min(2) })
+    .refine((o) => [o.etat, o.soin, o.blessuresDe, o.exposition].filter((x) => x !== undefined).length === 1, { path: ['etat'], message: 'gainMultiplie : un État gagné, le soin, les Blessures d’un État ou l’Exposition, l’un des quatre.' }), {
+    op: { label: 'opération' }, soin: { label: 'Blessures regagnées' }, exposition: { label: 'effets de l’Exposition' }, etat: { label: 'État gagné', texte: { regime: 'technique', usage: 'référence mécanique résolue au catalogue' } }, blessuresDe: { label: 'Blessures perdues de l’État', texte: { regime: 'technique', usage: 'référence mécanique résolue au catalogue' } }, facteur: { label: 'gain multiplié par' },
   }),
   /** Passif : la Caractéristique du porteur vaut 0, quoi qui la hausse (`caracteristiqueTenueANul`). EDOC 084 l.20 */
   caracteristiqueNulle: nommerChamps(z.strictObject({ op: z.literal('caracteristiqueNulle'), characteristic: charKeySchema }), { op: { label: "opération" }, characteristic: { label: "caractéristique" } }),

@@ -52,8 +52,6 @@ import {
   dureeDuLancer,
   filtreHorsPoseDuSort,
   lieuDuContact,
-  mesuresDuRebond,
-  opDeChaine,
   resteDuBatiment,
   runCastFlow,
   sourceDuSort,
@@ -110,12 +108,11 @@ import type { MiscastSeverity } from '../../engine/miscast';
 import { chatierLeProfanateur } from '../../engine/fauxEtMorts';
 import { entreeDeFait } from '../../engine/faits';
 import { regleActive } from '../../data/schemas/catalogue/catalogue';
-import { appliquerLeLancerSurCible, appliquerTouchePourCible, jouerLeRebond } from './sortSurCible';
+import { appliquerLeLancerSurCible, appliquerTouchePourCible, jouerLeRebond, rebondDeclare } from './sortSurCible';
 import type { Jeu } from '../etat';
 import { avecLesCapsDuGeste } from '../orientation';
 import { isOutOfAction } from '../../engine/conditions';
 import { emitCombatEvent } from '../combatEvents';
-import type { RebondDeChaine } from '../pendings/critique';
 import { inBattleId } from '../monde/combatants';
 import { collapseStructure } from './critiqueDeStructure';
 import { EVT, bus } from '../bus';
@@ -355,7 +352,7 @@ function employerLesComposants({ get, set, cat, caster, spell, res, isSort, comp
   if (spell.lecture && 'fortune' in spell.lecture) depenserLaChance(caster, get, set, (depense) => depense(), spell.lecture.fortune);
   const parchemin = spell.lecture?.uid !== undefined && (res.cast || res.dispelled) ? caster.items?.find((i) => i.uid === spell.lecture!.uid) : undefined;
   if (parchemin) {
-    const { perdu, suites } = payerLUsage(get, set, caster, parchemin);
+    const { perdu, suites } = payerLUsage(get, set, caster, parchemin, undefined, spell.id);
     lignes.push(...perdu, ...suites);
     const effets = effetsDeLaLecture(parchemin, objetDuNarratif(get().campaignNarratif, cat), cat);
     if (effets) runConsumable(get, set, caster, parchemin, { flow: effets });
@@ -453,7 +450,7 @@ function toucherAuProjectile(l: Lancement): void {
   const { get, set, cat, caster, res, targets, ancre, frappees, zoneMod, contactDe, objetDe } = l;
   const [premiere, ...autres] = frappees;
   const lance = l.lancer();
-  const rebond = premiere && rebondDeclare(l, premiere);
+  const rebond = premiere && rebondDeclare(get, caster, lance, targets, premiere);
   if (ancre && caster.pos && ancre.pos && caster.id !== ancre.id) set((s: Jeu) => avecLesCapsDuGeste(s, [[caster, ancre], [ancre, caster]]));
   const toucheInitiale = premiere && { ...toucheDuLancer(lance, premiere, res, zoneMod(premiere), contactDe(premiere)), ...objetDe(premiere), ...(rebond ? { rebond } : {}) };
   const initiale = premiere && toucheInitiale && frapperAuProjectile(l, premiere, toucheInitiale);
@@ -470,18 +467,6 @@ function toucherAuProjectile(l: Lancement): void {
   // Suspendue, la touche initiale rebondit à sa reprise, sur des Blessures à jour.
   if (rebond && toucheInitiale && initiale?.issue === 'appliquee') l.lignes.push(...jouerLeRebond(get, set, toucheInitiale, initiale.blessures));
   poserSaZone(l);
-}
-
-/** Le rebond que déclare un Projectile en chaîne parti de `premiere` ; aucun hors du combat. LDB 47 l.338 ; CRB 070 l.467 */
-function rebondDeclare({ get, cat, caster, spell, res, battle, targets, drDOption }: Lancement, premiere: Combatant): RebondDeChaine | undefined {
-  const op = opDeChaine(spell);
-  if (!op || !res.cast || !battle || !caster.pos) return undefined;
-  return {
-    hitIds: targets.map((t) => t.id), bounce: 0,
-    maxBounces: Math.max(0, valeurSansTirage(op.maxBounces, caster, cat)) + slBonus({ issue: issueDeMarge(res.sl), drDOption }, op.ciblesParDR),
-    when: structuredClone(op.when), ...(op.degatsParSaut ? { degatsParSaut: op.degatsParSaut } : {}),
-    ...mesuresDuRebond(get, caster, spell, op, premiere), res,
-  };
 }
 
 /** Le Sort agit sur ses cibles sans Projectile : ses effets, le bâtiment qu'il emmène, son Souffle, sa zone. */

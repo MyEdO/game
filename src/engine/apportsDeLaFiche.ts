@@ -56,11 +56,11 @@ export interface PartsDeDR { readonly toute: LigneDeDR[]; readonly reussite: Lig
  *  MDG 41 l.85 ; CRB 024 l.58-63 ; CRB 042 l.13 ; CRB 087 l.85 */
 export function drDuPorteur(
   c: Combatant, jet: Pick<JetDUneFiche, 'teste' | 'contexte' | 'psych' | 'domaine' | 'chaosMagic' | 'menace' | 'vsGroups' | 'vsStatus' | 'autrePartie' | 'cadre' | 'composeSonDR'>, combat: boolean,
-  { whenHolds = () => false, milieux = () => [], aLaReussite = [] }: Omit<PartieDuPorteur, 'monture'>, cat: Catalogue,
+  { whenHolds = () => false, milieux = () => [], monde, aLaReussite = [] }: Omit<PartieDuPorteur, 'monture'>, cat: Catalogue,
   { carac, sequelles } = lectureDuJet(c, jet, combat, cat),
 ): PartsDeDR {
   const { teste, contexte, psych, domaine, chaosMagic, menace, vsGroups, vsStatus, autrePartie } = jet;
-  const ctx = { skill: teste.skill, characteristic: carac, contexte, psych, domaine, menace, vsGroups, vsStatus, autrePartie, activite: jet.cadre?.activite };
+  const ctx = { skill: teste.skill, characteristic: carac, contexte, psych, domaine, menace, vsGroups, vsStatus, autrePartie, activite: jet.cadre?.activite, get monde() { return monde?.(); } };
   const nus = [
     ...drDesTestsBruts(c, teste), ...drDeForceOpposee(c, { ...teste, contexte }, cat), ...(sequelles?.drs ?? []), ...(sequelles ? activeDRDuBras(c, sequelles.prise) : []),
     ...(combat ? [] : [...drDesEtats(c, ctx, cat), ...drPassifs(c, ctx, cat, milieux)]),

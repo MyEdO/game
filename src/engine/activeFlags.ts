@@ -35,9 +35,9 @@ export function consumeActiveFlag(c: Combatant, flag: ActiveFlag): string | null
   return porteur.label;
 }
 
-/** Un effet de `c` lui laisse-t-il refaire son tirage sur la table `tableId` ? DSLF 022 l.11 */
-export const relanceDeTable = (c: Combatant, tableId: string): boolean =>
-  effetsAgissants(c).some((e) => e.regimeDeRelance?.tables?.some((id) => id === tableId));
+/** L'effet qui laisse `c` refaire un tirage sur la table `tableId`, que joue `consommerLaRelance` ; `undefined` sans lui. DSLF 022 l.11 ; DSLF 115 l.34 */
+export const relanceDeTable = (c: Combatant, tableId: string): ActiveEffect | undefined =>
+  effetsAgissants(c).find((e) => e.regimeDeRelance?.tables?.some((id) => id === tableId));
 
 /** Ce qu'une relance gratuite lit du jet, hors de sa Compétence : l'attaque qu'il porte, manquée ou non, s'il est déjà
  *  relancé, le Trait Psychologique (id) auquel il résiste, le Domaine (id) du Sort dont il sert le lancer, et son contexte. PDTC 35 l.13 ; EDOC 104 l.90 ;
@@ -77,13 +77,14 @@ export function freeRerollOf(c: Combatant | null | undefined, competence: string
   return !!c && relanceGratuite(c, competence, echec, jet) !== undefined;
 }
 
-/** Joue la relance gratuite `e` de `c` : éteinte, ou à cadence, jouée pour ce Round (`round`) ou laissée ouverte ; d'une réserve, retirée des `restantes`. Rend si
+/** Joue la relance gratuite `e` de `c` : éteinte, ou à cadence, jouée pour ce Round (`round`) ou laissée ouverte ; celle d'une table, sans réserve, laissée ouverte ; d'une réserve, retirée des `restantes`. Rend si
  *  elle s'est éteinte. PDTC 35 l.13 ; EDOC 104 l.90 */
 export function consommerLaRelance(c: Combatant, e: ActiveEffect): boolean {
   if (e.regimeDeRelance?.cadence) {
     if (e.regimeDeRelance.cadence === 'round') e.regimeDeRelance = { ...e.regimeDeRelance, jouee: true };
     return false;
   }
+  if (e.regimeDeRelance?.tables && e.regimeDeRelance.restantes === undefined) return false;
   if ((e.regimeDeRelance?.restantes ?? 0) > 1) {
     e.regimeDeRelance = { ...e.regimeDeRelance, restantes: e.regimeDeRelance!.restantes! - 1 };
     return false;

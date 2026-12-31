@@ -31,16 +31,16 @@ import type {
   Terrain,
 } from '../../data/schemas/defs-scenes/scene';
 import type { ParcoursDeCarriere } from '../../engine/pnjDeCarriere';
+import { sansLesAbsents } from './acteurDeScene';
 import type { TirageDuGenerateur } from '../../data/schemas/grammaire/generateur';
 import type { FicheDeHerosEcrite } from '../../data/schemas/grammaire/ficheDeHeros';
 import type {
   architectureBodySchema, architectureEdgeRefSchema, architecturePartSchema,
   architectureStoreySchema, buildingMassSchema, dialogueChoiceSchema, dialogueNodeSchema,
   dialogueSchema, encounterDefSchema, encounterMemberSchema, facadeFeatureSchema,
-  facadeSectionSchema, layerSchema, marchandDeSceneSchema, roofDefaultsSchema, sceneEffectZoneSchema, sceneSchema, triggerSchema,
-  victoryConditionSchema, zoneAreaSchema, messageIntroductionSchema, PORTEURS_DU_TYPE,
+  facadeSectionSchema, layerSchema, marchandDeSceneSchema, roofDefaultsSchema, sceneEffectZoneSchema, sceneSchema, triggerSchema, victoryConditionSchema, zoneAreaSchema, messageIntroductionSchema, PORTEURS_DU_TYPE,
 } from '../../data/schemas/defs-scenes/scene';
-import type { offreDeTaverneSchema } from '../../data/schemas/defs-scenes/communs';
+import type { ActeurDeScene, offreDeTaverneSchema } from '../../data/schemas/defs-scenes/communs';
 import { VERROUS_AU_PLUS, type verrouSchema } from '../../data/schemas/grammaire/arete';
 import type { faceDAreteSchema, wallClimbSchema, wallSecretSchema, wallSegSchema, wallSideSchema } from '../../data/schemas/grammaire/arete';
 import type { empriseSchema } from '../../data/schemas/grammaire/bati';
@@ -115,7 +115,7 @@ export interface SceneEntity {
   veilleLesMalades?: true;
   /** PERSONNAGE : la faction dont il est membre (`factions.json`), recopiée sur son combattant (`Combatant.faction`). */
   faction?: { id: Id<'faction'> };
-  /** PERSONNAGE : la station qu'il tient à bord du véhicule qui l'a dans ses `crewIds`, posée sur son combattant
+  /** PERSONNAGE : la station qu'il tient à bord du véhicule qui l'a dans son `equipage`, posée sur son combattant
    *  (`Combatant.station`). #7491 */
   station?: { id: Id<'station'> };
   /** PERSONNAGE : la hauteur de vol de son véhicule, en pieds, recopiée sur son combattant (`Combatant.altitude`) et portée à
@@ -138,8 +138,8 @@ export interface SceneEntity {
    *  et non depuis son corps ou `statblock` — frontière RÉFÉRENCE vs NARRATIF (le PNJ nommé vit dans le
    *  paquet de campagne, réfère la règle globale par id). Résolu par `resolvePresetCreature`. */
   presetId?: string;
-  /** Coque/navire : `id`s des entités d'ÉQUIPAGE exposées à bord (MDG 71-77) — posés sur le Combattant au spawn. */
-  crewIds?: string[];
+  /** Coque/navire : l'ÉQUIPAGE exposé à bord (MDG 71-77), que `embarquer` (`sceneNpc.ts`) pose sur le Combattant. */
+  equipage?: ActeurDeScene[];
   /** Coque/navire : pièces d'artillerie MONTÉES (postes AUTHORÉS par réf catalogue, MDG 54-70) —
    *  HYDRATÉES au spawn (`hydratePoste`) sur le Combattant-coque, puis `applyShipPostes` sert chaque poste
    *  à son chef de pièce. La base n'est PAS matérialisée dans la scène (#222). */
@@ -584,7 +584,7 @@ export function enrolledEntityIds(scene: Scene): Set<string> {
 
 /** La scène sans les entités `ids` ni les références de ses rencontres à leurs membres : chacune perd son membre, le
  *  membre qui la chevauchait sa monture (`ridesEntityId`), et la rencontre dont elle était la cible de l'objectif
- *  (`victoryCondition.targetId`) cet objectif. PURE. MyEdO/game#5632 */
+ *  (`victoryCondition.targetId`) cet objectif ; une coque et un poste, les leurs (`sansLesAbsents`). PURE. MyEdO/game#5632 */
 export function sansLesEntites<S extends Scene>(scene: S, ids: ReadonlySet<string>): S {
   const encounters = scene.encounters.map((e) => {
     const members = (e.members ?? []).filter((m) => !ids.has(m.entityId.id));
@@ -597,7 +597,7 @@ export function sansLesEntites<S extends Scene>(scene: S, ids: ReadonlySet<strin
       members: members.map((m) => (m.ridesEntityId && ids.has(m.ridesEntityId.id) ? { ...m, ridesEntityId: undefined } : m)),
     };
   });
-  return { ...scene, entities: scene.entities.filter((e) => !ids.has(e.id)), encounters };
+  return { ...scene, entities: scene.entities.filter((e) => !ids.has(e.id)).map((e) => sansLesAbsents(e, (id) => ids.has(id))), encounters };
 }
 
 /** Position du `heroStart` de la scène (départ par défaut du groupe), ou `null` si absent. */

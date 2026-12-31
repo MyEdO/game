@@ -9823,6 +9823,44 @@
     "id": "inflammable",
     "type": "traits",
     "label": "Inflammable",
+    "source": {
+      "book": "lustria",
+      "page": 165,
+      "note": "Lustria 69 l.7-9"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "69",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "new-trait-flammable",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "be15063a76e2e105"
+        }
+      ]
+    },
+    "passive": [
+      {
+        "op": "testMod",
+        "amount": -20,
+        "contexte": "enFlammes"
+      },
+      {
+        "op": "gainMultiplie",
+        "blessuresDe": {
+          "id": "en-flammes"
+        },
+        "facteur": 2
+      }
+    ]
+  },
+  {
+    "id": "inflammable-bno",
+    "type": "traits",
+    "label": "Inflammable",
     "desc": "Que la créature soit enveloppée dans un bandage ou du tissu, qu'elle soit aspergée d'huile ou qu'elle soit particulièrement sensible au feu (comme les plantes), une créature inflammable subit le maximum de dommages causés par les Etats En Flamme et ne peut pas les éliminer sans utiliser de l'eau.",
     "source": {
       "book": "bestiaire-non-officiel",
@@ -15274,6 +15312,153 @@
     "rendu": null
   },
   {
+    "id": "charge-inarretable",
+    "type": "traits",
+    "label": "Charge inarrêtable",
+    "source": {
+      "book": "lustria",
+      "page": 177,
+      "note": "Lustria 76 l.27"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "76",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "stegadon",
+          "secOcc": 1,
+          "b0": 8,
+          "b1": 8,
+          "sum": "009f9d7ca102b439"
+        }
+      ]
+    },
+    "capabilities": {
+      "avantageDeCharge": 3
+    },
+    "horsDeLaCreation": true
+  },
+  {
+    "id": "frenesie-du-sang",
+    "type": "traits",
+    "label": "Frénésie du sang",
+    "source": {
+      "book": "lustria",
+      "page": 180,
+      "note": "Lustria 77 l.43"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "77",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "carnosaur",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "4f15d1821caf7e9f"
+        }
+      ]
+    },
+    "horsDeLaCreation": true,
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "woundsDealt",
+            "op": ">",
+            "value": 0
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "beginPsych",
+                  "psychType": {
+                    "id": "frenesie"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "rendu": null
+  },
+  {
+    "id": "danger-ardent",
+    "type": "traits",
+    "label": "Danger ardent",
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 117,
+      "note": "PDTC 78 l.161"
+    },
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "78",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-cranes-volants",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "968baec7b4ddd472"
+        }
+      ]
+    },
+    "horsDeLaCreation": true,
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "attackKind",
+                "is": "morsure"
+              },
+              {
+                "kind": "woundsDealt",
+                "op": ">",
+                "value": 0
+              }
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "en-flammes"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "rendu": null
+  },
+  {
     "id": "guide-son-invocation",
     "type": "traits",
     "descRef": {
@@ -15487,6 +15672,92 @@
       }
     ],
     "maison": "Le chaman des Gobelins des Forêts est celui qui a la Focalisation. Le bonus de 2d10 se tire à part pour chacune des deux Compétences. Il lui suffit d’être blessé, Empoisonné ou non (TT 11 l.292). Lecture révisable.",
+    "rendu": null
+  },
+  {
+    "id": "effondrement-du-fanatique",
+    "type": "traits",
+    "label": "Effondrement du fanatique",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 144,
+      "note": "EER 079 l.315"
+    },
+    "descRef": {
+      "book": "empire-en-ruine",
+      "ch": "079",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fanatiques",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "433c76a4be1a573f"
+        }
+      ]
+    },
+    "maison": "Le livre dit « s’effondrer » sans nommer d’État : le fanatique devient Inconscient, d’épuisement. La chance se tire à la fin de chacun de ses tours, après le premier où il a tournoyé.",
+    "horsDeLaCreation": true,
+    "effects": [
+      {
+        "trigger": "onTurnEnd",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "effetDurable",
+            "id": "tournoiement-du-fanatique"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "rollThreshold",
+                  "sides": 100,
+                  "seuils": [
+                    {
+                      "atLeast": 81,
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "inconscient"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "si",
+            "condition": {
+              "kind": "aBougeOuAgi"
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "effetDurable",
+                    "effet": "tournoiement-du-fanatique",
+                    "finDeRencontre": true
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ],
     "rendu": null
   }
 ]

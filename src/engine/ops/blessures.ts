@@ -37,6 +37,7 @@ import {
   echeanceTombee,
   estPlaieAmputation,
   guerirLaSequelle,
+  opsDuPorteur,
   permanentAmputations,
   plaieDAmputation,
   poserDesSequellesPassageres,
@@ -56,6 +57,12 @@ import { garanti } from '../../lib/garanti';
 import type { Duration } from '../duration';
 import { MINUTES_PER_DAY, dayIndex } from '../clock';
 import type { JoueursDOps } from './application';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import type { Combatant, EffectSource } from '../types';
+
+/** Le facteur dont le passif du porteur multiplie les Blessures d'une perte de `source` (`gainMultiplie.blessuresDe`), 1 sans lui. */
+const facteurDesBlessuresDe = (c: Combatant, source: EffectSource | undefined, cat: Catalogue): number =>
+  source?.kind === 'etat' ? opsDuPorteur(c, 'gainMultiplie', cat).reduce((n, o) => (o.blessuresDe?.id === source.id ? n * o.facteur : n), 1) : 1;
 
 /** Les Blessures : prises, rendues, critiques, mort et retour. */
 export const OPS_DE_BLESSURES = {
@@ -119,7 +126,7 @@ export const OPS_DE_BLESSURES = {
     // LDB 13 l.159 ; EDO 80 l.17
     const plancher = ctx.attackKind != null && isStructure(touche) ? 0 : o.min ?? 0;
     // CRB 042 l.53
-    const brut = Math.min(o.jusquAZero ? touche.wounds.current : Infinity, sansBlessure ? 0 : blessuresInfligeesPar(ctx.caster, touche, Math.max(plancher, degats - tb - ap), cat, miracle));
+    const brut = facteurDesBlessuresDe(touche, ctx.source, cat) * Math.min(o.jusquAZero ? touche.wounds.current : Infinity, sansBlessure ? 0 : blessuresInfligeesPar(ctx.caster, touche, Math.max(plancher, degats - tb - ap), cat, miracle));
     if (miracle && brut > 0) ctx.miracleCompte = true;
     const subie = ctx.pertesDeFinDeRound ? target.perteDeFinDeRound ?? 0 : 0;
     const nues = Math.max(0, brut - subie);

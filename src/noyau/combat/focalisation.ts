@@ -8,7 +8,7 @@ import { faitsDeLArmeAdverse } from '../triggeredEffects';
 import type { LaissezPasser } from '../../engine/actesReconnus';
 import { focaliseEncore } from '../../engine/magic';
 import { EMPTY_FLOW, testFlow } from '../../engine/flowCore';
-import { politiqueDIncantation } from '../../engine/politiqueDIncantation';
+import { politiqueDIncantation, reserveGardeeParTest } from '../../engine/politiqueDIncantation';
 import { ECHEC_SANS_JET, hydrateTR } from '../../engine/tests';
 import { porteurParId } from '../monde/combatants';
 import { hasActiveFlag } from '../../engine/activeFlags';
@@ -79,6 +79,9 @@ export function encaisserLAire(get: Get, set: SetFn, passe: LaissezPasser, attac
   }, battleAreaTargets(get)).lines;
 }
 
+/** Rien n'interrompt la Focalisation de `c`. HEPG 46 l.71 */
+export const sansInterruption = (c: Combatant, cat: Catalogue): boolean => opsDuPorteur(c, 'magieSure', cat).some((o) => o.contre === 'interruption');
+
 /**
  * Interruption de Focalisation (LDB 46 l.147), Test de la fiche `interruption-de-focalisation`.
  *
@@ -93,7 +96,7 @@ export function encaisserLAire(get: Get, set: SetFn, passe: LaissezPasser, attac
  */
 export function checkFocusInterruption(get: Get, set: SetFn, target: Combatant): void {
   if (!focaliseEncore(target)) return; // LDB 46 l.147
-  if (opsDuPorteur(target, 'magieSure', get().catalogue).some((o) => o.contre === 'interruption')) return; // HEPG 46 l.71
+  if (sansInterruption(target, get().catalogue)) return;
   if (!eprouverUneFois(target.id)) return;
   // Branche d'échec : marqueur `interruptFocus` sur la cible (le focaliseur) → hook injecté. Succès = rien
   // (concentration maintenue, DR conservés). Le nœud `test` est résolu cadence-aware par `runCombatFlow`.
@@ -127,6 +130,14 @@ export function eprouverLaGardeDeLaReserve(get: Get, set: SetFn, c: Combatant): 
     EMPTY_FLOW,
     { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'interruptFocus', sansContrecoup: true }] } },
   ));
+}
+
+/** Un Round passe hors combat sur la réserve sans borne de `c` (`reserveSansBorne`) : focalisée ce Round, elle reste ; sinon `c` a
+ *  fait autre chose, et le Test qui la garde ou celui de l'Interruption se joue, comme à la fin d'un tour. VDM 10 l.139, l.153 ; CRB 070 l.59 */
+export function passerUnRoundSurLaReserve(get: Get, set: SetFn, c: Combatant): void {
+  if (c.focus?.tenue) delete c.focus.tenue;
+  else if (reserveGardeeParTest(get().catalogue)) eprouverLaGardeDeLaReserve(get, set, c);
+  else checkFocusInterruption(get, set, c);
 }
 
 /** Le genre de l'étape qui tire les DR qu'une Focalisation perd. */

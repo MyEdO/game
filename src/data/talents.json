@@ -10135,6 +10135,7 @@
                 },
                 "milieux": [
                   "prairie",
+                  "clairiere",
                   "foret",
                   "colline",
                   "marais"
@@ -10187,13 +10188,14 @@
       "book": "livre-de-base",
       "page": 142
     },
-    "maison": "Les régions giboyeuses sont les terrains de DSLF 118 l.17 (« Light Woodland, Hills, Deep Forest, Temperate Plains or Wetland ») : prairies, forêts, collines et marais ; un seul de ces terrains sur la route suffit, et une route au terrain inconnu n’en a aucun. L’équipement est celui de Chasser et pêcher, hors pêche, ou un piège à animal. Le Talent nourrit chaque jour passé sur la route, celui de l’arrivée compris, sauf un jour de marche forcée, qui en prend le temps : son porteur, puis ceux qui ont le moins de vivres. Au cœur 4e, le Test de Chasser et pêcher compte sur ces mêmes terrains, sauf s’il vise le poisson, et celui de Piéger partout ; au petit gibier, ce bonus et celui de Pêcheur se cumulent. Valeurs maison révisables.",
+    "maison": "Les régions giboyeuses sont les terrains de DSLF 118 l.17 (« Light Woodland, Hills, Deep Forest, Temperate Plains or Wetland ») : prairies, clairières, forêts, collines et marais ; un seul de ces terrains sur la route suffit, et une route au terrain inconnu n’en a aucun. L’équipement est celui de Chasser et pêcher, hors pêche, ou un piège à animal. Le Talent nourrit chaque jour passé sur la route, celui de l’arrivée compris, sauf un jour de marche forcée, qui en prend le temps : son porteur, puis ceux qui ont le moins de vivres. Au cœur 4e, le Test de Chasser et pêcher compte sur ces mêmes terrains, sauf s’il vise le poisson, et celui de Piéger partout ; au petit gibier, ce bonus et celui de Pêcheur se cumulent. Valeurs maison révisables.",
     "passive": [
       {
         "op": "nourrirLesSiens",
         "autres": 1,
         "milieux": [
           "prairie",
+          "clairiere",
           "foret",
           "colline",
           "marais"
@@ -10246,6 +10248,7 @@
             },
             "milieux": [
               "prairie",
+              "clairiere",
               "foret",
               "colline",
               "marais"
@@ -10645,6 +10648,7 @@
                 "gibier": null,
                 "milieux": [
                   "prairie",
+                  "clairiere",
                   "foret",
                   "colline",
                   "marais",
@@ -10664,6 +10668,7 @@
                 },
                 "milieux": [
                   "prairie",
+                  "clairiere",
                   "foret",
                   "colline",
                   "marais",

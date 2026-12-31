@@ -7,14 +7,14 @@ import { entreeDeNarration } from '../../engine/journal';
 import { groupeDisponible, metiersAccueillis, postesSansTitulaire, recruesCherchees } from '../besoinsDeCompagnie';
 import type { Besoin } from '../besoinsDeCompagnie';
 import { aCourtDeVivres, vivresAssuresParmi } from '../../engine/provisions';
-import { activitesDeVoyage } from '../../engine/activities';
+import { activitesDeVoyage } from '../../engine/postesDEtape';
 import { maxBy } from '../../engine/pick';
 import { dayIndex } from '../../engine/clock';
 import { compagnieParId, designeLaCompagnie, membresDebout } from '../compagnies';
-import { designeLeLieu, placeById, profilDeVoyageDeLaRoute } from '../worldMap';
+import { designeLeLieu, placeById } from '../worldMap';
 import { nourrieAuLieu } from '../travailDesCompagnies';
 import { cotisationDeLaCompagnie, refusDuMontant } from '../bourseFlow';
-import { joursANourrir } from '../voyageursDuTrajet';
+import { joursANourrir, profilDuTrajet } from '../voyageursDuTrajet';
 import { fromBrass, priceToMoney, toBrass } from '../../engine/money';
 import { catalogEntryOf } from '../../engine/articles';
 import { garanti } from '../../lib/garanti';
@@ -52,7 +52,7 @@ function postesAPourvoir(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, depuis
   const cat = s.catalogue;
   const aFouiller = motif.but === 'explorer' ? placeById(s.worldMap!, motif.cible.lieu) : undefined;
   const demandees = new Map([
-    ...cheminVers(s, id, depuis, motif.cible.lieu, ordres.heuresParJour).flatMap(({ route }) => activitesDeVoyage([profilDeVoyageDeLaRoute(s.worldMap, route.id, cat)], cat)),
+    ...cheminVers(s, id, depuis, motif.cible.lieu, ordres.heuresParJour).flatMap(({ route, contourne }) => activitesDeVoyage([profilDuTrajet(s.worldMap, route.id, contourne, cat)], cat)),
     ...(aFouiller ? activitesDuSite(s, aFouiller) : []),
   ].map((def) => [def.id, def] as const));
   return [...duConvoi, ...postesSansTitulaire(s, id).filter(({ poste }) => demandees.has(poste.activite))];

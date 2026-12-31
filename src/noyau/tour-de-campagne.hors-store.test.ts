@@ -186,7 +186,7 @@ describe('le tour de campagne à zéro siège (MyEdO/game#5753, #5695)', () => {
 
   it('le groupe en scène : l’ordre se donne, `resoudreLeTour` est refusé ; à l’écran de son lieu, le tour se résout ; le groupe part par son ordre, l’écran du lieu fermé et hors scène, et arrive, l’écran du lieu ouvert (MyEdO/game#5221, plan du lot B § « Rencontre du groupe (G3) », test 7)', () => {
     const scenes = [...LIEUX, 'route'].map((l) => sceneDu(l));
-    const longue: WorldMap = { ...carte(), routes: carte().routes.map((r) => (r.id === 'route-0' ? { ...r, km: 80 } : r)) };
+    const longue: WorldMap = { ...carte(), params: { perilDie: 0 }, routes: carte().routes.map((r) => (r.id === 'route-0' ? { ...r, km: 80 } : r)) };
     const o = ouvrirLeLancement(ENTREES, JEU, () => lancementDuProjet({ scenes, worldMap: longue, narratif: emptyNarratif() }, [heros('meneur', 40, [])], scenes[0].id, null), () => {});
     try {
       const groupe = o.partie.etat().compagnieDuGroupe;

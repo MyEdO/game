@@ -51,6 +51,7 @@ function profilDInvocation(o: Extract<GameOp, { op: 'summon' }>, cat: Catalogue)
   const profil = [
     ...Object.entries(o.characteristics ?? {}).map(([k, f]) => t('codex.op.invocation.caracteristique', { nom: CHAR_LABELS[k as CharKey], valeur: typeof f === 'number' ? String(f) : t('codex.op.invocation.duLanceur', { valeur: humanizeFormula(f, cat) }) })),
     ...(o.movement ? [t('codex.op.invocation.mouvement')] : []),
+    ...(o.acquis ? [t('codex.op.invocation.acquis')] : []),
     ...(o.perceptionDe ? [t('codex.op.invocation.perception', { nom: refLabel('skills', o.perceptionDe, undefined, cat) })] : []),
   ];
   const traits = [...(o.facultatifs ?? []), ...(o.addTraits ?? [])].map(({ indiceParDR, ...trait }: NonNullable<typeof o.addTraits>[number]) => `${traitOctroyeLisible({ op: 'grantTrait', trait }, humanizeFormula, cat)}${indiceParDR ? ` (${humanizePerSL(indiceParDR, cat)})` : ''}`);

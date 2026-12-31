@@ -818,7 +818,7 @@ function etapeDesVents(get: Get, lanceur: Combatant, pc: IncantationDue): BuiltC
     id: idDansLaSequence(get, `vents-${lanceur.id}`, 'combat'), kind: 'ventsDuLancement', actorId: lanceur.id, icon: 'magie/puissance',
     label: tr('step.ventsDuLancement'), table: { tableId: documentDesVents(catalogue).id },
     stake: combatStakeRef('vents-tourbillonnants-table', undefined, catalogue),
-    meta: { incantationRetenue: pc },
+    meta: { incantationRetenue: pc, differeLaSuite: true },
   });
 }
 

@@ -252,13 +252,14 @@ export const MOTS_DE_LA_DUREE = {
   severiteSubie: (o) => t('codex.op.severiteSubie', { mod: avecSigne(o.amount) }),
   psychDevient: (o, cat) => t('codex.op.psyDevient', { de: refLabel('psychologies', o.de, undefined, cat), vers: refLabel('psychologies', o.vers, undefined, cat) }),
   retraitDiffere: (o, cat) => t('codex.op.retraitDiffere', { etat: refLabel('etats', o.etat, undefined, cat) }),
-  gainMultiplie: (o, cat) => o.etat ? t('codex.op.gainMultiplie', { etat: refLabel('etats', o.etat, undefined, cat), facteur: o.facteur }) : o.exposition ? t(`codex.op.gainMultiplie.exposition.${o.exposition}`, { facteur: o.facteur }) : t('codex.op.gainMultiplie.soin', { facteur: o.facteur }),
+  gainMultiplie: (o, cat) => o.blessuresDe ? t('codex.op.gainMultiplie.blessures', { etat: refLabel('etats', o.blessuresDe, undefined, cat), facteur: o.facteur }) : o.etat ? t('codex.op.gainMultiplie', { etat: refLabel('etats', o.etat, undefined, cat), facteur: o.facteur }) : o.exposition ? t(`codex.op.gainMultiplie.exposition.${o.exposition}`, { facteur: o.facteur }) : t('codex.op.gainMultiplie.soin', { facteur: o.facteur }),
   fuiteSansRiposte: () => t('codex.op.fuiteSansRiposte'),
   relanceImposee: (o) => o.jusqua === undefined ? t('codex.op.relanceImposee') : t('codex.op.relanceImposee.jusqua', { n: String(o.jusqua).padStart(2, '0') }),
   reserveDeChance: () => t('codex.op.reserveDeChance'),
   jaugeSurete: (o, cat) => t('codex.op.jaugeSurete', { jauge: refLabel('jauges', o.jauge, undefined, cat), max: avecSigne(o.amount) }),
   reserveFermee: (o) => t('codex.op.reserveFermee', { reserve: libelleDeValeur(reserveVarieeSchema, o.reserve) }),
-  restriction: (o, cat) => t('codex.op.restriction', { actes: actesInterdits(o.gating, cat).join(', ') }),
+  restriction: (o, cat) => t('codex.op.restriction', { actes: actesInterdits(o.gating, cat).join(', ') })
+    + (o.sauf ? t('codex.op.restriction.sauf', { noms: porteursDe(o.sauf.groupes, o.sauf.traits, cat) + (o.sauf.invisible ? t('codex.op.restriction.sauf.invisible') : '') }) : ''),
   tourImpose: (o, cat) => (o.geste === 'attaquer' ? t(`codex.op.tourImpose.attaquer.${o.acharne ? 'toujours' : o.proiesDAbord ? 'cibles' : o.parmi}`) : o.geste === 'rejoindre' ? t(`codex.op.tourImpose.rejoindre.${o.who}`) : t(o.sansSorcier ? 'codex.op.tourImpose.errer.sansMaitre' : 'codex.op.tourImpose.errer')) + ('durationRounds' in o ? pendant(o, cat) : ''),
   detourneDeLAuteur: (o, cat) => {
     const interdit = o.manoeuvre ? t(o.finDeRencontre ? 'codex.op.detourneDeLAuteur.manoeuvre.rencontre' : 'codex.op.detourneDeLAuteur.manoeuvre', { manoeuvre: refLabel('maneuvers', o.manoeuvre, undefined, cat) }) : t(o.jusquALaChute ? 'codex.op.detourneDeLAuteur.jusquALaChute' : o.connu ? 'codex.op.detourneDeLAuteur.connu' : 'codex.op.detourneDeLAuteur');

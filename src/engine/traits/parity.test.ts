@@ -69,6 +69,11 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['etreinte-gluante', '`capabilities.issuesDEmpoignade` lu par la prise tenue (VDM 69 l.266-274)'],
   ['indestructible', '`mitigateIncoming` sans exception lu par `incomingDamageNullified` (VDM 63 l.151)'],
   ['ombre-insaisissable', '`capabilities.inattaquable` et passif `inapercu` lus par le ciblage et `apercoit` (VDM 57 l.197)'],
+  ['charge-inarretable', '`capabilities.avantageDeCharge` lu par `declarerLaCharge` : +3 Avantage au lieu de celui de la Charge (Lustria 76 l.27)'],
+  ['frenesie-du-sang', 'Frénésie sur PB infligés — `effects` AUTHORÉ du trait (op `beginPsych`, fireTriggers onHit) (Lustria 77 l.43)'],
+  ['effondrement-du-fanatique', 'Une chance sur cinq d’être Inconscient à chaque fin de tour après le premier où il a tournoyé — `effects` AUTHORÉ du trait (onTurnEnd, EER 079 l.315)'],
+  ['danger-ardent', 'En flammes sur PB infligés par Morsure — `effects` AUTHORÉ du trait (fireTriggers onHit, PDTC 78 l.161)'],
+  ['inflammable', '`passive` : −20 aux Tests contre En flammes (`testMod`, contexte `enFlammes`) et Blessures de cet État doublées (`gainMultiplie.blessuresDe`) (Lustria 69 l.7-9)'],
   ['flammes-vives', 'En flammes sur PB infligés — `effects` AUTHORÉ du trait (fireTriggers onHit, VDM 63 l.65)'],
   ['guide-son-invocation', 'marqueur du lanceur lu par la Condition `has` des Épées sanguines et de l’Ombre errante (VDM 51 l.209 ; VDM 63 l.151)'],
   ['prive-d-avantage', '`capabilities.pasDeGainDElan` lu par `peutGagnerLElan` (LDB 48 l.528)'],
@@ -230,8 +235,8 @@ const DISPATCH = new Set<string>([
   'vomi-corrupteur', 'regeneration-pourrie', 'pas-une-butte', 'sage-des-eaux',
   // `wardSaveLostToEngaged`, lu par `seuilsDeSauvegarde`. TOS 17 l.35
   'proie-du-prince-noir',
-  // Bestiaire non officiel, formes d'`intelligent` et `toile` : fiche `user-arbitrage-contenu-fan-sans-code-neuf`.
-  'studieux-bno', 'enflammee',
+  // Bestiaire non officiel, formes d'`intelligent`, `toile` et `inflammable` : fiche `user-arbitrage-contenu-fan-sans-code-neuf`.
+  'studieux-bno', 'enflammee', 'inflammable-bno',
   // Atouts de STRUCTURE de siège (ADE II 29) : capabilities `structResistant`/`structImpenetrable`
   // (donnée), lues par `hasCapability` dans `engine/structures` (`structureImmune`) — canal dispatch.
   'resistant', 'impenetrable-structure',

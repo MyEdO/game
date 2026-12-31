@@ -7,6 +7,7 @@ import { vaSurLEau } from '../engine/coque';
 import type { TravelMode } from '../engine/travel';
 import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';
+import { prixDesPassages, type BilletEnMain } from './billetFlow';
 import { avecLaPosition, effectifDesVoyageurs, type VoyageursDuTrajet } from './compagnies';
 import { cargaisonDe } from './convoi';
 import type { IdDeCompagnie } from './designations';
@@ -20,8 +21,8 @@ import { joursANourrir, marcheursDe } from './voyageursDuTrajet';
 import { placeById, type MapRoute } from './worldMap';
 
 /** Un tronçon du chemin d'une compagnie : son mode de voyage, le lieu où il mène, et le prix de son passage et de ses péages, en
- *  sous de cuivre. */
-export interface TronconPaye extends Troncon { mode: TravelMode; vers: IdDeLieu; passage: number; peages: number }
+ *  sous de cuivre, et le billet qui lui en reste en main (`DevisDeTrajet.passage`). */
+export interface TronconPaye extends Troncon { mode: TravelMode; vers: IdDeLieu; passage: number; peages: number; billet?: BilletEnMain }
 
 /** Une échoppe du lieu `lieu` vend-elle des vivres à la compagnie `id` ? */
 export const ravitaille = (s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, lieu: IdDeLieu): boolean => {
@@ -55,7 +56,7 @@ export function previsionsDeTrajet(s: Jeu & CatalogueDeLaPartie, voyageurs: Voya
     aNourrir: joursANourrir(s, marcheursDe(s, voyageurs), chemin),
     allerRetour,
     preparatifs: preparatifsDuTrajet(s, voyageurs, chemin),
-    passages: [...aller, ...retour].reduce((n, { passage }) => n + passage, 0),
+    passages: prixDesPassages([...aller, ...retour]),
     peages: [...aller, ...retour].reduce((n, { peages }) => n + peages, 0),
     auberges: haltes.reduce((n, { vers }) => n + noteDeLaHalte(vers), 0),
   };

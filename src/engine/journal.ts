@@ -647,7 +647,7 @@ type RefusPourLAuteur =
   | { motif: 'scenarioPoidsNonEntier'; scenario: string; poids: number }
   | { motif: 'reponseActiviteInconnue'; activite: string }
   | { motif: 'reponseProfilInconnu'; activite: string; profil: string }
-  | { motif: 'routeSansPlateau' | 'billetASuite'; route: string }
+  | { motif: 'routeSansPlateau'; route: string }
   | { motif: 'plateauDeRouteAbsent'; route: string; scene: string }
   | { motif: 'routeSansRencontre'; route: string; scene: string; rencontre: string }
   | { motif: 'sceneDeLieuAbsente'; lieu: NomDeDonnee; scene: string }
@@ -866,7 +866,7 @@ export type RaisonDuRefus =
   | { motif: 'ciblePleine'; porteur: NomDeDonnee }
   | { motif: 'paiementEnObjetsRefuse'; objet: NomDeDonnee; n: number; stock: number }
   | { motif: 'horsDesAchatsDInterlude' | 'absentDesEtals' | 'panierVide' | 'panierFige' | 'rienAVendre' | 'repartitionSansMembre' | 'trocSansPrix'
-      | 'trocSansStock' | 'rechercheSansDisponibilite' | 'rechercheHorsDuGroupe' | 'rechercheDejaFaite' | 'commandeSansNom' | 'aucunMarcheARefuser' | 'marchandageOte'
+      | 'trocSansStock' | 'rechercheSansDisponibilite' | 'journeeDeRecherchePassee' | 'rechercheDejaFaite' | 'commandeSansNom' | 'aucunMarcheARefuser' | 'marchandageOte'
       | 'marchandMefiant' | 'marchandageVerrouille' | 'dejaMarchande' | 'sansNegociateur' }
   | { motif: 'stockEpuise' | 'sansPrix' | 'preneurSansInteret' | 'irreparable' | 'bourseInsuffisantePourLaReparation' | 'bourseInsuffisantePourLAjustement' | 'detectionDejaTentee'; objet: NomDeDonnee }
   | { motif: 'evaluationARetenter'; objet: NomDeDonnee; jours: number }
@@ -1345,6 +1345,7 @@ export type JalonDeFlux =
   | { flux: 'voyage'; moment: 'reprise' }
   /** LDB 51 l.215 */
   | { flux: 'voyage'; moment: 'retard' }
+  | { flux: 'voyage'; moment: 'rencontreInevitable'; rencontre: Designe }
   | { flux: 'voyage'; moment: 'interruption'; vers: Designe; rapide?: true }
   | { flux: 'voyage'; moment: 'arrivee'; lieu: Designe; eaux?: Extract<ProcedureDeVoie, 'fleuve' | 'air'> }
   | { flux: 'voyage'; moment: 'arrivee'; lieu: Designe; eaux: Extract<ProcedureDeVoie, 'mer'>; jours?: number }

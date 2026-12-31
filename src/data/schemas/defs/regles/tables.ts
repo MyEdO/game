@@ -16,7 +16,7 @@ import { estNomDOpDuGroupe, estOpDeLaBourseDuGroupe } from '../../../../engine/f
 import type { GameOp } from '../../grammaire/mecanique/typesDesOps';
 import { flowPorteUneOp, type Flow } from '../../../../engine/flowCore';
 import { MODELES_DE_PROGRESSION } from '../../../../engine/modeleDeProgression';
-import { dir8Schema, enumNomme } from '../../grammaire/valeurs/enums';
+import { dir8Schema, enumNomme, rencontreDefavorableSchema } from '../../grammaire/valeurs/enums';
 import { ecartsDeCouverture } from '../../grammaire/ecarts-de-couverture';
 import { maisonSchema, sourceRefSchema } from '../../grammaire/valeurs/source';
 import { flowDeConsommableSchema } from '../../grammaire/mecanique/usages';
@@ -57,19 +57,20 @@ export const mouvementDeVortexSchema = z.union([dir8Schema, enumNomme({ immobile
  *  MÉCANIQUE en grammaire (`Flow`, Test et choix compris) de la famille `conseq`, comme la rangée d'événement de mer
  *  (`sea-events.json`), jouée par `runFlow` sous le porteur que nomme le site qui tire la rangée (`jouerLaRangee`),
  *  `pourTous`, une fois l'intermède pour chacun de ses participants (`finishInterludeEvent`, LSS 41 l.41) ;
+ *  `defavorable`, la rencontre qui s'annonce hors des routes (`rencontreDefavorableSchema`) ;
  *  `gagne`, le feu qui prend à une autre partie de la coque (`noyau/incendieDeCoque.ts`, MDG 68 l.37) ;
  *  `conscience`, ce que la rangée change au travail de l'employé qui la tire (`conscienceSchema`) ;
  *  `foisLeRevenu`, ce que multiplie du revenu, selon la gravité, le pot-de-vin de qui la tire ; une gravité absente se refuse. DSLF 096 l.13-18 ;
  *  `maison`, la raison des valeurs que ses ops et sa conséquence posent là où le livre laisse la main au MJ (AGENTS.md
  *  règle 7) ; `source`, la ligne du livre d'une rangée dont aucune adresse unique ne rend le texte (`descRef`). */
 function rangeeDeConsequence<C extends z.ZodType>(conseq: C) {
-  const champsDeRangee = { ...plageOuverteSchema.shape, id: z.string().optional(), label: z.string().optional(), ops: opsDeRangee, consequence: conseq.optional(), obstacle: obstacleDePoursuiteSchema.optional(), enGeole: evenementEnGeoleSchema.optional(), pourTous: z.literal(true).optional(), gagne: z.literal(true).optional(), mouvementDuVortex: mouvementDeVortexSchema.optional(), conscience: conscienceSchema.optional(), foisLeRevenu: z.partialRecord(graviteSchema, z.number().int().positive()).optional(), effetVoulu: effetVouluSchema.optional(), maison: maisonSchema.optional(), source: sourceRefSchema.optional() };
+  const champsDeRangee = { ...plageOuverteSchema.shape, id: z.string().optional(), label: z.string().optional(), ops: opsDeRangee, consequence: conseq.optional(), obstacle: obstacleDePoursuiteSchema.optional(), enGeole: evenementEnGeoleSchema.optional(), pourTous: z.literal(true).optional(), defavorable: rencontreDefavorableSchema.optional(), gagne: z.literal(true).optional(), mouvementDuVortex: mouvementDeVortexSchema.optional(), conscience: conscienceSchema.optional(), foisLeRevenu: z.partialRecord(graviteSchema, z.number().int().positive()).optional(), effetVoulu: effetVouluSchema.optional(), maison: maisonSchema.optional(), source: sourceRefSchema.optional() };
   const rangeeAdressee = proseAdressable(z.strictObject(champsDeRangee), { type: 'tables', exigeProse: false, porteurs: ['descRef'] }) as unknown as
     z.ZodObject<typeof champsDeRangee & ReturnType<typeof champsProse>, z.core.$strict>;
   return nommerChamps(rangeeAdressee.refine(({ ops }) => ops.length === 1 || !ops.some((op) => op.op === 'grantTrait' && op.choix), {
     path: ['ops'],
     message: 'L’octroi d’un Trait avec un choix est la seule opération de sa rangée.',
-  }), { ...metaDesChamps(plageOuverteSchema, { exigees: true }), id: { label: 'identifiant' }, label: { label: 'Libellé' }, ...META_PROSE, ops: { label: 'Opérations' }, consequence: { label: 'Conséquence' }, obstacle: { label: 'Obstacle de poursuite' }, enGeole: { label: 'En prison' }, pourTous: { label: 'Conséquence pour tous' }, gagne: { label: 'Le feu gagne une autre partie' }, mouvementDuVortex: { label: 'Mouvement du vortex' }, conscience: { label: 'Conscience professionnelle' }, foisLeRevenu: { label: 'Prix, en fois le revenu', hint: 'Par gravité de ce qu’on demande ; une gravité absente se refuse' }, effetVoulu: { label: 'Effet voulu', hint: 'Ce que devient l’effet de la potion ; absent, le risque en décide' }, maison: { label: 'Arbitrage maison' }, source: { label: 'source' } });
+  }), { ...metaDesChamps(plageOuverteSchema, { exigees: true }), id: { label: 'identifiant' }, label: { label: 'Libellé' }, ...META_PROSE, ops: { label: 'Opérations' }, consequence: { label: 'Conséquence' }, obstacle: { label: 'Obstacle de poursuite' }, enGeole: { label: 'En prison' }, pourTous: { label: 'Conséquence pour tous' }, defavorable: { label: 'Rencontre défavorable', hint: 'Elle s’annonce avant de se jouer hors des routes, à qui peut l’éviter ou la relancer ; vide, elle se joue aussitôt' }, gagne: { label: 'Le feu gagne une autre partie' }, mouvementDuVortex: { label: 'Mouvement du vortex' }, conscience: { label: 'Conscience professionnelle' }, foisLeRevenu: { label: 'Prix, en fois le revenu', hint: 'Par gravité de ce qu’on demande ; une gravité absente se refuse' }, effetVoulu: { label: 'Effet voulu', hint: 'Ce que devient l’effet de la potion ; absent, le risque en décide' }, maison: { label: 'Arbitrage maison' }, source: { label: 'source' } });
 }
 
 /** La rangée d'une table de `tables.json` : sa conséquence dans la famille de scène, restreinte hors rencontre (`formeDeLaNature`). */
@@ -118,14 +119,15 @@ const formeDeLAccueil = (entree: z.ZodType<unknown>) => entree.superRefine((vale
  *  (`categorie`), et la famille de scène de ses conséquences ; toute autre, ni l'un ni l'autre, et la famille du monde.
  *  EDOC 054 l.3-54 ; LDB 51 l.208 ; CRB 076 l.183 ; Lustria 83 l.108, l.131 */
 const formeDeLaNature = (entree: z.ZodType<unknown>) => entree.superRefine((valeur, ctx) => {
-  const table = valeur as { nature?: string; lieu?: unknown; categorie?: unknown; entries: readonly { consequence?: unknown; effetVoulu?: unknown }[] };
+  const table = valeur as { nature?: string; lieu?: unknown; categorie?: unknown; entries: readonly { consequence?: unknown; effetVoulu?: unknown; defavorable?: unknown }[] };
   if (table.nature === 'rencontre') return;
   const famille = table.nature === 'deterioration' ? flowDeConsommableSchema : conseqDuMonde;
   for (const champ of ['lieu', 'categorie'] as const) {
     if (table[champ] !== undefined) ctx.addIssue({ code: 'custom', path: [champ], message: `« ${champ} » n’appartient qu’à une table de rencontre (nature « rencontre »).` });
   }
-  table.entries.forEach(({ consequence, effetVoulu }, i) => {
+  table.entries.forEach(({ consequence, effetVoulu, defavorable }, i) => {
     if (effetVoulu !== undefined && table.nature !== 'deterioration') ctx.addIssue({ code: 'custom', path: ['entries', i, 'effetVoulu'], message: '« effetVoulu » n’appartient qu’à une table de détérioration (nature « deterioration »).' });
+    if (defavorable !== undefined) ctx.addIssue({ code: 'custom', path: ['entries', i, 'defavorable'], message: '« defavorable » n’appartient qu’à une rangée de rencontre (nature « rencontre »).' });
     const jugee = consequence === undefined ? undefined : famille.safeParse(consequence);
     if (jugee && !jugee.success && jugee.error.issues.some(estUneFaute))
       ctx.addIssue({ code: 'custom', path: ['entries', i, 'consequence'], message: table.nature === 'deterioration' ? 'La conséquence d’une détérioration se joue comme l’usage d’un consommable.' : 'Hors d’une table de rencontre, la conséquence d’une rangée se joue dans la famille du monde : aucune op de navire, attaque subie ni op différée.' });

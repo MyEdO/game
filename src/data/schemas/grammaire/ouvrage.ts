@@ -10,7 +10,7 @@ import { champsDAcces, META_DE_L_ACCES, refuserLAccesMuet } from './acces';
 import { listeCle } from './collection-cle';
 import { sujetDuJetSchema } from './mecanique/valeursDOp';
 import { nommerChamps, variante } from './meta';
-import { ref, refOuSpec } from './ref';
+import { ref, refOuSpec, refs } from './ref';
 import { availabilitySchema, enumNomme } from './valeurs/enums';
 import { difficultySchema } from './valeurs/difficulte';
 import { echelonDeStatutSchema, favorLevelSchema } from './valeurs/recolte';
@@ -18,6 +18,15 @@ import { moneyPartialSchema } from './valeurs/monnaie';
 
 const gammeDArtisanatSchema = nommerChamps(z.strictObject({ gamme: echelonDeStatutSchema, dr: z.number().int().positive() }), {
   gamme: { label: 'Gamme', hint: 'La plus forte pièce du prix listé' }, dr: { label: 'DR' },
+});
+
+/** Ce que gagne l'objet d'un Test étendu d'Étape quand chaque Étape a réussi à `drMin` DR au moins. DSLF 118 l.57 */
+export const soinDeLAchevementSchema = nommerChamps(z.strictObject({
+  drMin: z.number().int().positive(),
+  facteur: z.number().int().positive(),
+  qualities: refs('quality', { min: 1 }).optional(),
+}), {
+  drMin: { label: 'DR de chaque Étape, au moins' }, facteur: { label: 'Multiple de la valeur' }, qualities: { label: 'Atouts de l’objet' },
 });
 
 /** Ce que cote un ouvrage d'Artisanat. LDB 23 l.74-93 ; CRB 048 l.100-127 */

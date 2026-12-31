@@ -305,7 +305,8 @@ export const OPS_DE_LA_DUREE = {
     }
     const duration: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : o.sansEcheance ? { scale: 'permanent' } : dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx));
     const memeFin = (d: Duration): boolean => d.scale === duration.scale && (d.scale !== 'tours' || (duration.scale === 'tours' && d.par === duration.par));
-    const pose = o.cumul ? [] : (target.activeEffects ?? []).filter((e) => estLEffet(e, o.effet, o.target) && (!!o.target || !e.cible) && e.surLeSort === o.surLeSort?.id && e.localisation === o.localisation && e.groupe === o.groupe?.id && memeFin(e.duration));
+    // Le déclencheur du même nom (`effetsDeclenches`) demeure : il fait finir celui-ci. DSLF 118 l.55, l.61
+    const pose = o.cumul ? [] : (target.activeEffects ?? []).filter((e) => estLEffet(e, o.effet, o.target) && !e.effects?.length && (!!o.target || !e.cible) && e.surLeSort === o.surLeSort?.id && e.localisation === o.localisation && e.groupe === o.groupe?.id && memeFin(e.duration));
     if (duration.scale === 'permanent' && pose.length && !o.surPlace) return;
     const remplaces: Applique = [];
     removeActiveEffects(target, (e) => pose.includes(e), remplaces, cat);

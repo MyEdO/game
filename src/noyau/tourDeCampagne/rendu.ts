@@ -7,7 +7,7 @@ import { ecrireActeur } from '../monde/combatants';
 import { avecLaReserve, effectifDeLaCompagnie } from '../compagnies';
 import { garanti } from '../../lib/garanti';
 import { ecrireLesMarques } from '../marques';
-import { finirLaVisite } from '../sites';
+import { ecrireLeSite, finirLaVisite } from '../sites';
 import { auCompteurDuMonde } from '../idsDuMonde';
 import type { RapportDeRencontre } from './rencontre';
 import { auGroupeDuMonde, refusDeRendreLaRencontre, gardes, compagniesDe, membresDe } from './rencontre';
@@ -39,8 +39,8 @@ function reprendreCourage(get: Get, set: Set, ids: readonly IdDeCompagnie[]): vo
  *  rend pas à leur compagnie retirés (`retirerLesAbsents`). D'une
  *  visite (MyEdO/game#7015) : chaque héros de la réserve de sa compagnie remplacé par celui du rapport, à son logement
  *  et à son rang, les possessions de ses membres vivants remplacées, le compteur d'ids avancé au-delà des ids portés
- *  (`marquerLesIdsPortes`), son journal ajouté, ses morts (`journaliserLesMorts`), la fin de la visite au site du
- *  rapport (`finirLaVisite`), la visite retirée, puis la suivante résumée si elle peut l'être (`resumerLaRencontre`),
+ *  (`marquerLesIdsPortes`), son journal ajouté, ses morts (`journaliserLesMorts`), le site du rapport à son lieu (`ecrireLeSite`), la fin
+ *  de la visite (`finirLaVisite`), la visite retirée, puis la suivante résumée si elle peut l'être (`resumerLaRencontre`),
  *  et quand aucune n'attend plus, la reprise du pas (`reprendreLeTour`). D'une rencontre : la réserve de ses
  *  compagnies (jamais leur position ni leur faction), le groupe engagé (`party`) quand la compagnie du groupe en est,
  *  et les possessions de leurs membres (`membresDe`) remplacés, le compteur d'ids avancé, son journal ajouté, puis la
@@ -68,7 +68,8 @@ export function rendreLaRencontre(get: Get, set: Set, rendu: RapportDeRencontre)
     ecrireLeJournalDuRapport(get, monde, rapport);
     direLesRevelations(get, faits);
     journaliserLesMorts(get, morts);
-    finirLaVisite(set, rencontre.visite, site);
+    ecrireLeSite(set, rencontre.lieu.lieu, site);
+    finirLaVisite(set, rencontre.visite, rencontre.lieu.lieu);
     avecLeTour(set, (tour) => ({ ...tour, rencontres: tour.rencontres.slice(1) }));
     if (get().tourDeCampagne!.rencontres.length) resumerLaRencontre(get, set);
     else reprendreLeTour(get, set);

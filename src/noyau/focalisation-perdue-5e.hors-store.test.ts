@@ -17,6 +17,7 @@ import { catalogueDesVents, DOMAINE_A, SORT_A, SORT_COMMUN } from '../engine/ven
 import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { MELEE } from './combatDeTest.testkit';
 import { emptyScene } from './monde/scene';
+import { TIME_COST } from '../engine/timeCost';
 import type { BattleState } from './etat';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
@@ -200,6 +201,16 @@ describe('la garde : un Test d’Endurance à la fin d’un Tour sans Focalisati
     ouvrirLeTourSuivant(banc, 'w', 'e');
     draineCascade(banc.getState);
     expect(vivant('w').focus?.dr).toBe(4);
+  });
+});
+
+describe('la garde hors combat : le Test à chaque Round passé sans focaliser, jusqu’à la perte (CRB 070 l.59)', () => {
+  it.each([{ de: 1, reste: 4, joues: 3 }, { de: 100, reste: undefined, joues: 1 }])('dé $de, 3 Rounds : $joues Test(s), reste $reste', ({ de, reste, joues }) => {
+    banc.setState({ mode: 'exploration', battle: null, party: [mage(4)], pendingCascade: null });
+    deDeCombat(de);
+    g().avancerLeTemps(3 * TIME_COST.combatRound);
+    const vues = draineEtapes(banc.getState);
+    expect([testsDuMage(vues).length, g().party[0].focus?.dr, imparfaites(vues)]).toEqual([joues, reste, []]);
   });
 });
 

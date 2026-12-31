@@ -10,7 +10,8 @@ import { parserSousCatalogue } from '../../catalogue/references';
 import { catalogueDeTest, livreDe } from '../../catalogue/catalogueDeTest.testkit';
 import { catalogueDuProcessus } from '../../../catalogueDuProcessus';
 import { regionDeTest } from '../../../../engine/lieuDeTest.testkit';
-import { activitesDeVoyage, activitiesFor } from '../../../../engine/activities';
+import { activitiesFor } from '../../../../engine/activities';
+import { activitesDeVoyage } from '../../../../engine/postesDEtape';
 import { EMPIRE, LIVRE_DES_PROFILS, tablesDEtapeDeFixture } from '../../../../engine/profilsDeVoyageDeTest.testkit';
 
 const PROFILS = LIVRE_DES_PROFILS['profils-de-voyage.json'];
@@ -36,9 +37,9 @@ describe('le schéma des profils de voyage (MyEdO/game#6498)', () => {
     expect(messages(profils(doc([...duLieu, 'printemps'])))).toBe('');
   });
 
-  it('chaque Activité de voyage livrée est tenue sous un profil livré au moins ; EDOC 053 l.5 ; LSS 36 l.7', () => {
+  it('chaque Activité de voyage livrée est tenue sous un profil livré au moins, sur ses routes, hors d’elles ou au camp ; EDOC 053 l.5 ; LSS 36 l.7 ; DSLF 118', () => {
     const cat = catalogueDuProcessus();
-    const offertes = activitesDeVoyage(cat['profils-de-voyage.json'], cat).map((a) => a.id);
+    const offertes = activitesDeVoyage(cat['profils-de-voyage.json'].flatMap((p) => [p, ...(p.enPleineNature?.activites ? [p.enPleineNature.activites.route, p.enPleineNature.activites.camp ?? []].map((activites) => ({ activites })) : [])]), cat).map((a) => a.id);
     expect(activitiesFor('voyage', cat).map((a) => a.id).filter((id) => !offertes.includes(id))).toEqual([]);
   });
 

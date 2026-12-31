@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { buildScene, type MapSpec } from './mapSpec';
 import { sceneToAscii } from './monde/sceneToAscii';
-import { labelEmplacement, type SeatAssignments } from './monde/seating';
+import { labelEmplacement } from './monde/acteurDeScene';
+import type { SeatAssignments } from './monde/seating';
 import { validateScene } from './validateScene';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { PropData } from '../data/schemas/props.types';

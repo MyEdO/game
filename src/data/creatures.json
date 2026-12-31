@@ -6100,6 +6100,137 @@
     ]
   },
   {
+    "id": "caracaillasse",
+    "type": "creatures",
+    "label": "Caracaillasse",
+    "titre": "Troll de pierre",
+    "named": true,
+    "folder": "Bestiaire du Rat Cornu",
+    "char": {
+      "M": 6,
+      "capacite-de-combat": 35,
+      "capacite-de-tir": 15,
+      "force": 60,
+      "endurance": 45,
+      "initiative": 20,
+      "agilite": 15,
+      "dexterite": 15,
+      "intelligence": 10,
+      "force-mentale": 25,
+      "sociabilite": 5,
+      "B": 32
+    },
+    "traits": [
+      {
+        "id": "affame"
+      },
+      {
+        "id": "arme",
+        "value": 10,
+        "arg": "massue"
+      },
+      {
+        "id": "armure",
+        "value": 2
+      },
+      {
+        "id": "coriace"
+      },
+      {
+        "id": "increvable"
+      },
+      {
+        "id": "infecte"
+      },
+      {
+        "id": "morsure",
+        "value": 8
+      },
+      {
+        "id": "regeneration"
+      },
+      {
+        "id": "resistance-a-la-magie",
+        "value": 2
+      },
+      {
+        "id": "stupide"
+      },
+      {
+        "id": "taille",
+        "arg": "grande"
+      },
+      {
+        "id": "vomissement"
+      }
+    ],
+    "skills": [
+      {
+        "id": "calme",
+        "value": 35
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 45
+      },
+      {
+        "id": "esquive",
+        "value": 25
+      }
+    ],
+    "talents": [
+      {
+        "id": "combat-instinctif"
+      },
+      {
+        "id": "determine"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "massue"
+      }
+    ],
+    "source": {
+      "book": "rat-cornu",
+      "page": 134,
+      "note": "LRC 087 l.53-75"
+    },
+    "appearance": {
+      "species": "troll",
+      "tenue": "nu"
+    },
+    "grantGroups": [
+      "bete",
+      "monstres",
+      "trolls"
+    ],
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Troll, comme le Troll des rivières (ZI 46 l.117)."
+    },
+    "provenanceDesMilieux": {
+      "maison": "Personnage d’une scène du Rat Cornu : jamais rencontré au hasard."
+    },
+    "optionals": [],
+    "spells": [],
+    "descRef": {
+      "book": "rat-cornu",
+      "ch": "087",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "caracaillasse-se-reveille",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "bcb13497c3c895e2"
+        }
+      ]
+    }
+  },
+  {
     "id": "vouivre",
     "type": "creatures",
     "label": "Vouivre",
@@ -6818,6 +6949,84 @@
       "maison": "Le LDB ne place pas le snotling ; il suit les gobelins et les orcs (LDB 80 l.41)."
     },
     "variants": [
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "profils-empire-en-ruine",
+          "equals": true
+        },
+        "char": {
+          "M": 4,
+          "capacite-de-combat": 25,
+          "capacite-de-tir": 15,
+          "force": 25,
+          "endurance": 20,
+          "initiative": 20,
+          "agilite": 30,
+          "dexterite": null,
+          "intelligence": 15,
+          "force-mentale": 30,
+          "sociabilite": null,
+          "B": 7
+        },
+        "traits": [
+          {
+            "id": "arme",
+            "value": 3,
+            "arg": "couteau"
+          },
+          {
+            "id": "bestial"
+          },
+          {
+            "id": "effraye",
+            "arg": "elfe"
+          },
+          {
+            "id": "infecte"
+          },
+          {
+            "id": "taille",
+            "arg": "petite"
+          },
+          {
+            "id": "venin",
+            "arg": "accessible"
+          },
+          {
+            "id": "vision-nocturne"
+          }
+        ],
+        "optionals": [],
+        "trappings": [
+          {
+            "id": "couteau"
+          },
+          {
+            "label": "Champignons vénéneux",
+            "nature": "intangible"
+          }
+        ],
+        "source": {
+          "book": "empire-en-ruine",
+          "page": 144,
+          "note": "EER 079 l.349-357"
+        },
+        "descRef": {
+          "book": "empire-en-ruine",
+          "ch": "079",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "snotlings",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "f6453f0e0776c927"
+            }
+          ]
+        }
+      },
       {
         "when": {
           "coeur": "5e"
@@ -7694,6 +7903,72 @@
     "variants": [
       {
         "when": {
+          "coeur": "4e",
+          "rule": "profils-empire-en-ruine",
+          "equals": true
+        },
+        "char": {
+          "M": 6,
+          "capacite-de-combat": 30,
+          "capacite-de-tir": null,
+          "force": 30,
+          "endurance": 30,
+          "initiative": 10,
+          "agilite": 30,
+          "dexterite": 20,
+          "intelligence": 15,
+          "force-mentale": 15,
+          "sociabilite": null,
+          "B": 50
+        },
+        "traits": [
+          {
+            "id": "arme",
+            "value": 6
+          },
+          {
+            "id": "ethere"
+          },
+          {
+            "id": "infravision"
+          },
+          {
+            "id": "instable"
+          },
+          {
+            "id": "mort-vivant"
+          },
+          {
+            "id": "nuee"
+          },
+          {
+            "id": "peur",
+            "value": 2
+          }
+        ],
+        "optionals": [],
+        "source": {
+          "book": "empire-en-ruine",
+          "page": 151,
+          "note": "EER 084 l.65-71"
+        },
+        "descRef": {
+          "book": "empire-en-ruine",
+          "ch": "084",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "les-morts-et-les-damnes",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "e2eb6e033122a488"
+            }
+          ]
+        }
+      },
+      {
+        "when": {
           "coeur": "5e"
         },
         "descRef": {
@@ -7774,6 +8049,96 @@
         ]
       }
     ]
+  },
+  {
+    "id": "fantome-vengeur",
+    "type": "creatures",
+    "label": "Fantôme vengeur",
+    "titre": null,
+    "folder": "Bestiaire du Rat Cornu",
+    "char": {
+      "M": 6,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": null,
+      "force": 30,
+      "endurance": 30,
+      "initiative": 10,
+      "agilite": 30,
+      "dexterite": 20,
+      "intelligence": 15,
+      "force-mentale": 15,
+      "sociabilite": null,
+      "B": 10
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 6
+      },
+      {
+        "id": "ethere"
+      },
+      {
+        "id": "infravision"
+      },
+      {
+        "id": "instable"
+      },
+      {
+        "id": "mort-vivant"
+      },
+      {
+        "id": "peur",
+        "value": 2
+      },
+      {
+        "id": "rage"
+      },
+      {
+        "id": "territorial"
+      }
+    ],
+    "source": {
+      "book": "rat-cornu",
+      "page": 132,
+      "note": "LRC 086 l.79-90"
+    },
+    "appearance": {
+      "species": "fantome"
+    },
+    "grantGroups": [
+      "mort-vivant",
+      "morts-vivants-etheres"
+    ],
+    "milieux": [
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "rat-cornu",
+        "page": 132,
+        "note": "LRC 086 l.81"
+      }
+    },
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "descRef": {
+      "book": "rat-cornu",
+      "ch": "086",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fantome-vengeur",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1b3ed4bef7b85835"
+        }
+      ]
+    }
   },
   {
     "id": "goule-de-crypte",
@@ -10260,6 +10625,66 @@
     "variants": [
       {
         "when": {
+          "coeur": "4e",
+          "rule": "profils-empire-en-ruine",
+          "equals": true
+        },
+        "char": {
+          "M": 4,
+          "capacite-de-combat": 30,
+          "capacite-de-tir": 30,
+          "force": 30,
+          "endurance": 30,
+          "initiative": 30,
+          "agilite": 30,
+          "dexterite": 30,
+          "intelligence": 30,
+          "force-mentale": 30,
+          "sociabilite": 25,
+          "B": 12
+        },
+        "traits": [
+          {
+            "id": "arme",
+            "value": 7,
+            "arg": "epee"
+          },
+          {
+            "id": "arme",
+            "value": 7,
+            "arg": "massue"
+          },
+          {
+            "id": "corruption",
+            "arg": "mineure"
+          },
+          {
+            "id": "mutation"
+          }
+        ],
+        "optionals": [],
+        "source": {
+          "book": "empire-en-ruine",
+          "page": 175,
+          "note": "EER 093 l.65-71"
+        },
+        "descRef": {
+          "book": "empire-en-ruine",
+          "ch": "093",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "mutants",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "9e3e6792784ced9b"
+            }
+          ]
+        }
+      },
+      {
+        "when": {
           "coeur": "5e"
         },
         "descRef": {
@@ -11734,6 +12159,110 @@
     ]
   },
   {
+    "id": "horreur-bleue-de-bhar",
+    "type": "creatures",
+    "label": "Horreur bleue de Bhar",
+    "titre": null,
+    "named": true,
+    "folder": "Bestiaire du Rat Cornu",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 35,
+      "endurance": 30,
+      "initiative": 35,
+      "agilite": 30,
+      "dexterite": 35,
+      "intelligence": 25,
+      "force-mentale": 30,
+      "sociabilite": 10,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "Griffes",
+        "natural": true
+      },
+      {
+        "id": "corruption",
+        "arg": "moderee"
+      },
+      {
+        "id": "demoniaque",
+        "value": 9
+      },
+      {
+        "id": "feu-de-tzeentch"
+      },
+      {
+        "id": "instable"
+      },
+      {
+        "id": "langue-prehensile",
+        "value": 3,
+        "range": 3
+      },
+      {
+        "id": "peur",
+        "value": 1
+      }
+    ],
+    "skills": [
+      {
+        "id": "focalisation",
+        "spec": "dhar",
+        "value": 55
+      },
+      {
+        "id": "langue",
+        "spec": "magick",
+        "value": 50
+      }
+    ],
+    "spells": [
+      "attaques-en-chaine",
+      "carreau",
+      "explosion"
+    ],
+    "source": {
+      "book": "rat-cornu",
+      "page": 56,
+      "note": "LRC 042 l.46-58"
+    },
+    "appearance": {
+      "species": "horreur-bleue",
+      "tenue": "nu"
+    },
+    "grantGroups": [
+      "demon",
+      "tzeentch",
+      "demons-de-tzeentch"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
+    },
+    "optionals": [],
+    "talents": [],
+    "trappings": [],
+    "descRef": {
+      "book": "rat-cornu",
+      "ch": "042",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "l-horreur-bleue-de-bhar",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "d61bc46b7b969336"
+        }
+      ]
+    }
+  },
+  {
     "id": "slenderthigh-whiptongue",
     "type": "creatures",
     "label": "Slenderthigh Whiptongue",
@@ -12099,6 +12628,20 @@
           "book": "rat-cornu",
           "page": 7,
           "note": "LRC 008 l.5, l.23-33"
+        },
+        "descRef": {
+          "book": "rat-cornu",
+          "ch": "008",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "guerriers-skavens",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "2183ffc7297e9142"
+            }
+          ]
         }
       },
       {
@@ -12234,6 +12777,146 @@
         "page": 7
       }
     ]
+  },
+  {
+    "id": "eclaireur-skaven",
+    "type": "creatures",
+    "label": "Éclaireur skaven",
+    "titre": null,
+    "folder": "Bestiaire du Rat Cornu",
+    "char": {
+      "M": 5,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 30,
+      "endurance": 30,
+      "initiative": 40,
+      "agilite": 35,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 20,
+      "sociabilite": 20,
+      "B": 11
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 7,
+        "shape": {
+          "id": "epee"
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+      },
+      {
+        "id": "armure",
+        "value": 2
+      },
+      {
+        "id": "infecte"
+      },
+      {
+        "id": "vision-nocturne"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 45
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "armes-d-hast",
+        "value": 35
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 35
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine",
+        "value": 45
+      },
+      {
+        "id": "esquive",
+        "value": 40
+      },
+      {
+        "id": "perception",
+        "value": 65
+      }
+    ],
+    "talents": [
+      {
+        "id": "rat-d-egout"
+      },
+      {
+        "id": "combattant-en-espace-clos"
+      },
+      {
+        "id": "fuite"
+      }
+    ],
+    "source": {
+      "book": "rat-cornu",
+      "page": 24,
+      "note": "LRC 019 l.97-99 ; LRC 008 l.5, l.23-33"
+    },
+    "appearance": {
+      "species": "skaven",
+      "armurePortee": true
+    },
+    "grantGroups": [
+      "skaven"
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "rat-cornu",
+        "page": 24,
+        "note": "LRC 019 l.99"
+      }
+    },
+    "trappings": [
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "epee"
+          },
+          {
+            "id": "lance"
+          }
+        ]
+      },
+      {
+        "id": "veste-de-cuir"
+      },
+      {
+        "id": "jambieres-en-cuir"
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "rat-cornu",
+      "ch": "019",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "eclaireur-skaven",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "a06f811503e1dc16"
+        }
+      ]
+    }
   },
   {
     "id": "rat-ogre",
@@ -12638,6 +13321,20 @@
           "book": "rat-cornu",
           "page": 7,
           "note": "LRC 008 l.5, l.35-45"
+        },
+        "descRef": {
+          "book": "rat-cornu",
+          "ch": "008",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "guerriers-skavens",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "2183ffc7297e9142"
+            }
+          ]
         }
       },
       {
@@ -14846,7 +15543,264 @@
     },
     "grantGroups": [
       "gobelins-de-la-nuit"
+    ],
+    "variants": [
+      {
+        "when": {
+          "rule": "profils-empire-en-ruine",
+          "equals": true
+        },
+        "char": {
+          "M": 4,
+          "capacite-de-combat": 31,
+          "capacite-de-tir": 40,
+          "force": 30,
+          "endurance": 36,
+          "initiative": 20,
+          "agilite": 39,
+          "dexterite": 30,
+          "intelligence": 30,
+          "force-mentale": 26,
+          "sociabilite": 20,
+          "B": 11
+        },
+        "traits": [
+          {
+            "id": "a-distance",
+            "value": 5,
+            "arg": "arc-court",
+            "range": 20
+          },
+          {
+            "id": "animosite",
+            "arg": "tout"
+          },
+          {
+            "id": "arme",
+            "value": 7,
+            "arg": "epee"
+          },
+          {
+            "id": "arme",
+            "value": 7,
+            "arg": "lance"
+          },
+          {
+            "id": "armure",
+            "value": 1
+          },
+          {
+            "id": "effraye",
+            "arg": "elfe"
+          },
+          {
+            "id": "infecte"
+          },
+          {
+            "id": "vision-nocturne"
+          }
+        ],
+        "optionals": [],
+        "skills": [
+          {
+            "id": "athletisme",
+            "value": 44
+          },
+          {
+            "id": "calme",
+            "value": 31
+          },
+          {
+            "id": "corps-a-corps",
+            "spec": "base",
+            "value": 36
+          },
+          {
+            "id": "corps-a-corps",
+            "spec": "armes-d-hast",
+            "value": 36
+          },
+          {
+            "id": "escalade",
+            "value": 40
+          },
+          {
+            "id": "esquive",
+            "value": 44
+          },
+          {
+            "id": "projectiles",
+            "spec": "arc",
+            "value": 45
+          },
+          {
+            "id": "resistance",
+            "value": 46
+          }
+        ],
+        "trappings": [
+          {
+            "id": "epee"
+          },
+          {
+            "id": "lance"
+          },
+          {
+            "id": "bouclier"
+          },
+          {
+            "id": "arc-court"
+          },
+          {
+            "id": "fleche",
+            "count": {
+              "fixed": 10
+            }
+          },
+          {
+            "id": "robes"
+          }
+        ],
+        "source": {
+          "book": "empire-en-ruine",
+          "page": 143,
+          "note": "EER 079 l.287-301"
+        },
+        "descRef": {
+          "book": "empire-en-ruine",
+          "ch": "079",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "gobelins-de-la-nuit-du-clan-jabo-fou",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "92843e6f391023ee"
+            }
+          ]
+        }
+      }
     ]
+  },
+  {
+    "id": "gobelin-de-la-nuit-mal-nourri",
+    "type": "creatures",
+    "label": "Gobelin de la nuit mal nourri",
+    "titre": null,
+    "folder": "Bestiaire du Rat Cornu",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 25,
+      "capacite-de-tir": 35,
+      "force": 30,
+      "endurance": 30,
+      "initiative": 20,
+      "agilite": 35,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 20,
+      "sociabilite": 20,
+      "B": 7
+    },
+    "traits": [
+      {
+        "id": "affame"
+      },
+      {
+        "id": "animosite",
+        "arg": "tout"
+      },
+      {
+        "id": "arme",
+        "value": 7,
+        "arg": "epee"
+      },
+      {
+        "id": "effraye",
+        "arg": "elfe"
+      },
+      {
+        "id": "infecte"
+      },
+      {
+        "id": "vision-nocturne"
+      }
+    ],
+    "skills": [
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 35
+      },
+      {
+        "id": "discretion",
+        "spec": "souterrains",
+        "value": 45
+      },
+      {
+        "id": "esquive",
+        "value": 45
+      }
+    ],
+    "talents": [
+      {
+        "id": "combattant-en-espace-clos"
+      },
+      {
+        "id": "rat-d-egout"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "epee"
+      },
+      {
+        "id": "bouclier"
+      }
+    ],
+    "source": {
+      "book": "rat-cornu",
+      "page": 135,
+      "note": "LRC 087 l.89-109"
+    },
+    "appearance": {
+      "species": "gobelin"
+    },
+    "genre": {
+      "id": "gobelin"
+    },
+    "grantGroups": [
+      "gobelins-de-la-nuit"
+    ],
+    "milieux": [
+      "souterrain",
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "rat-cornu",
+        "page": 135,
+        "note": "LRC 087 l.87"
+      }
+    },
+    "maison": "Le livre tire les Blessures, 1d10+1 (LRC 087 l.93) : 7 en est la moyenne, arrondie au supérieur.",
+    "optionals": [],
+    "spells": [],
+    "descRef": {
+      "book": "rat-cornu",
+      "ch": "087",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bataille-au-sommet",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "be17219524421eee"
+        }
+      ]
+    }
   },
   {
     "id": "dragon-de-la-foret",
@@ -15945,6 +16899,20 @@
           "book": "rat-cornu-compagnon",
           "page": 28,
           "note": "LRCC 18 l.75-85"
+        },
+        "descRef": {
+          "book": "rat-cornu-compagnon",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "chefs-de-meute",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "2d6dcd8cfffea8ef"
+            }
+          ]
         }
       }
     ],
@@ -16189,9 +17157,193 @@
           "book": "rat-cornu-compagnon",
           "page": 52,
           "note": "LRCC 25 l.71-88"
+        },
+        "descRef": {
+          "book": "rat-cornu-compagnon",
+          "ch": "25",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "rat-ogre-briseur-d-os",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "701a9231732214e6"
+            }
+          ]
         }
       }
     ]
+  },
+  {
+    "id": "pwa-niar",
+    "type": "creatures",
+    "label": "Pwa-Niar",
+    "titre": "Rat ogre",
+    "named": true,
+    "folder": "Bestiaire du Rat Cornu",
+    "char": {
+      "M": 5,
+      "capacite-de-combat": 50,
+      "capacite-de-tir": 15,
+      "force": 60,
+      "endurance": 50,
+      "initiative": 40,
+      "agilite": 45,
+      "dexterite": 30,
+      "intelligence": 11,
+      "force-mentale": 30,
+      "sociabilite": 15,
+      "B": 38
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 10,
+        "arg": "epee"
+      },
+      {
+        "id": "armure",
+        "value": 1
+      },
+      {
+        "id": "attaque-caudale",
+        "value": 9
+      },
+      {
+        "id": "infecte"
+      },
+      {
+        "id": "maladie",
+        "arg": "fievre-du-rongeur"
+      },
+      {
+        "id": "taille",
+        "arg": "grande"
+      },
+      {
+        "id": "vision-nocturne"
+      }
+    ],
+    "skills": [
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 65
+      },
+      {
+        "id": "savoir",
+        "spec": "poignarder",
+        "value": 22
+      }
+    ],
+    "trappings": [
+      {
+        "id": "epee"
+      }
+    ],
+    "source": {
+      "book": "rat-cornu",
+      "page": 74,
+      "note": "LRC 055 l.29-37"
+    },
+    "appearance": {
+      "species": "rat-ogre"
+    },
+    "grantGroups": [
+      "skaven",
+      "rats-ogres"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnage d’une scène du Rat Cornu : jamais rencontré au hasard."
+    },
+    "optionals": [],
+    "talents": [],
+    "spells": []
+  },
+  {
+    "id": "trois-zyeux",
+    "type": "creatures",
+    "label": "Trois-Zyeux",
+    "titre": "Rat ogre, sonneur de cloche et garde du corps",
+    "named": true,
+    "folder": "Bestiaire du Rat Cornu",
+    "char": {
+      "M": 5,
+      "capacite-de-combat": 45,
+      "capacite-de-tir": 10,
+      "force": 55,
+      "endurance": 45,
+      "initiative": 35,
+      "agilite": 45,
+      "dexterite": 25,
+      "intelligence": 10,
+      "force-mentale": 25,
+      "sociabilite": 15,
+      "B": 30
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 11,
+        "arg": "marteau-de-guerre"
+      },
+      {
+        "id": "corruption",
+        "arg": "mineure"
+      },
+      {
+        "id": "infecte"
+      },
+      {
+        "id": "stupide"
+      },
+      {
+        "id": "taille",
+        "arg": "grande"
+      },
+      {
+        "id": "vision-nocturne"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "marteau-de-guerre"
+      }
+    ],
+    "source": {
+      "book": "rat-cornu",
+      "page": 148,
+      "note": "LRC 094 l.287-301"
+    },
+    "appearance": {
+      "species": "rat-ogre"
+    },
+    "grantGroups": [
+      "skaven",
+      "rats-ogres"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnage d’une scène du Rat Cornu : jamais rencontré au hasard."
+    },
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "spells": [],
+    "descRef": {
+      "book": "rat-cornu",
+      "ch": "094",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "trois-zyeux-rat-ogre-sonneur-de-cloche-et-garde-du-corps",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "b0e22ccbe4fcecb8"
+        }
+      ]
+    }
   },
   {
     "id": "rat-loup",
@@ -16403,6 +17555,20 @@
           "book": "rat-cornu-compagnon",
           "page": 50,
           "note": "LRCC 25 l.18-33"
+        },
+        "descRef": {
+          "book": "rat-cornu-compagnon",
+          "ch": "25",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "rat-loup",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "8d2c43220a9c2111"
+            }
+          ]
         }
       }
     ]
@@ -18135,6 +19301,98 @@
     "variants": [
       {
         "when": {
+          "rule": "profils-du-rat-cornu",
+          "equals": "lrcc",
+          "sauf": "betes-d-ulthuan-swc"
+        },
+        "char": {
+          "M": 2,
+          "capacite-de-combat": 65,
+          "capacite-de-tir": null,
+          "force": 44,
+          "endurance": 43,
+          "initiative": 55,
+          "agilite": 52,
+          "dexterite": null,
+          "intelligence": 38,
+          "force-mentale": 43,
+          "sociabilite": 25,
+          "B": 32
+        },
+        "traits": [
+          {
+            "id": "nerveux"
+          },
+          {
+            "id": "peur",
+            "value": 1
+          },
+          {
+            "id": "taille",
+            "arg": "grande"
+          },
+          {
+            "id": "vol",
+            "value": 100
+          },
+          {
+            "id": "arme",
+            "value": 6,
+            "arg": "Griffes",
+            "natural": true
+          },
+          {
+            "id": "morsure",
+            "value": 8,
+            "arg": "Bec"
+          }
+        ],
+        "optionals": [
+          {
+            "id": "immunite-psychologique"
+          },
+          {
+            "id": "intelligent"
+          },
+          {
+            "id": "taille",
+            "arg": "enorme"
+          },
+          {
+            "id": "territorial"
+          }
+        ],
+        "skills": [],
+        "talents": [
+          {
+            "id": "sens-aiguise",
+            "spec": "vue"
+          }
+        ],
+        "spells": [],
+        "trappings": [],
+        "source": {
+          "book": "rat-cornu-compagnon",
+          "page": 73,
+          "note": "LRCC 62 l.58-70"
+        },
+        "descRef": {
+          "book": "rat-cornu-compagnon",
+          "ch": "62",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "grand-aigle",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "325634b319c57878"
+            }
+          ]
+        }
+      },
+      {
+        "when": {
           "rule": "betes-d-ulthuan-swc",
           "equals": true
         },
@@ -18191,6 +19449,20 @@
           "book": "sea-wardens-of-cothique",
           "page": 82,
           "note": "SWC 06 l.29"
+        },
+        "descRef": {
+          "book": "sea-wardens-of-cothique",
+          "ch": "06",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "great-eagle",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "6b3c602dffec7f34"
+            }
+          ]
         }
       }
     ]
@@ -19839,7 +21111,122 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Bête de Lustrie que le Zoo impérial ramène de la jungle (ZI 38 l.16), lue en jungle."
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "profils-de-lustria",
+          "equals": true
+        },
+        "char": {
+          "M": 6,
+          "capacite-de-combat": 35,
+          "capacite-de-tir": null,
+          "force": 56,
+          "endurance": 65,
+          "initiative": 21,
+          "agilite": 15,
+          "dexterite": null,
+          "intelligence": 18,
+          "force-mentale": 35,
+          "sociabilite": 10,
+          "B": 80
+        },
+        "traits": [
+          {
+            "id": "armure",
+            "value": 6,
+            "matiere": "peau"
+          },
+          {
+            "id": "bestial"
+          },
+          {
+            "id": "a-sang-froid"
+          },
+          {
+            "id": "redoutable",
+            "value": 2
+          },
+          {
+            "id": "immunite-psychologique"
+          },
+          {
+            "id": "vision-nocturne"
+          },
+          {
+            "id": "insensible-a-la-douleur"
+          },
+          {
+            "id": "taille",
+            "arg": "enorme"
+          },
+          {
+            "id": "limicole"
+          },
+          {
+            "id": "charge-inarretable"
+          },
+          {
+            "id": "morsure",
+            "value": 9
+          },
+          {
+            "id": "cornes",
+            "value": 9
+          },
+          {
+            "id": "attaque-caudale",
+            "value": 11
+          },
+          {
+            "id": "arme",
+            "value": 10,
+            "arg": "Pattes",
+            "natural": true
+          }
+        ],
+        "optionals": [
+          {
+            "id": "taille",
+            "arg": "monstrueuse"
+          },
+          {
+            "id": "territorial"
+          },
+          {
+            "id": "dresse-garde"
+          },
+          {
+            "id": "dresse-monture"
+          },
+          {
+            "id": "dresse-guerre"
+          }
+        ],
+        "skills": [],
+        "talents": [],
+        "source": {
+          "book": "lustria",
+          "page": 177,
+          "note": "Lustria 76 l.17-29"
+        },
+        "descRef": {
+          "book": "lustria",
+          "ch": "76",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "stegadon",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 3,
+              "sum": "46638c1c7e193a8d"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "cornu",
@@ -19968,7 +21355,123 @@
         "page": 175,
         "note": "Lustria 74 l.33"
       }
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "profils-de-lustria",
+          "equals": true
+        },
+        "char": {
+          "M": 8,
+          "capacite-de-combat": 42,
+          "capacite-de-tir": null,
+          "force": 42,
+          "endurance": 45,
+          "initiative": 25,
+          "agilite": 30,
+          "dexterite": null,
+          "intelligence": 15,
+          "force-mentale": 35,
+          "sociabilite": null,
+          "B": 30
+        },
+        "traits": [
+          {
+            "id": "armure",
+            "value": 2,
+            "matiere": "peau"
+          },
+          {
+            "id": "bestial"
+          },
+          {
+            "id": "a-sang-froid"
+          },
+          {
+            "id": "redoutable",
+            "value": 1
+          },
+          {
+            "id": "taille",
+            "arg": "grande"
+          },
+          {
+            "id": "foulee"
+          },
+          {
+            "id": "territorial"
+          },
+          {
+            "id": "pisteur"
+          },
+          {
+            "id": "morsure",
+            "value": 8
+          },
+          {
+            "id": "cornes",
+            "value": 9
+          },
+          {
+            "id": "arme",
+            "value": 8,
+            "arg": "Griffes",
+            "natural": true
+          }
+        ],
+        "optionals": [
+          {
+            "id": "arboricole"
+          },
+          {
+            "id": "belliqueux"
+          },
+          {
+            "id": "furtif"
+          },
+          {
+            "id": "stupide"
+          },
+          {
+            "id": "limicole"
+          },
+          {
+            "id": "dresse-dompte"
+          },
+          {
+            "id": "dresse-garde"
+          },
+          {
+            "id": "dresse-monture"
+          },
+          {
+            "id": "dresse-guerre"
+          }
+        ],
+        "skills": [],
+        "talents": [],
+        "source": {
+          "book": "lustria",
+          "page": 175,
+          "note": "Lustria 74 l.37-47"
+        },
+        "descRef": {
+          "book": "lustria",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "horned-one",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "1df47c8483728c25"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "carnosaure",
@@ -20117,7 +21620,124 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Bête de Lustrie que le Zoo impérial ramène de la jungle (ZI 38 l.16), lue en jungle."
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "profils-de-lustria",
+          "equals": true
+        },
+        "char": {
+          "M": 7,
+          "capacite-de-combat": 65,
+          "capacite-de-tir": null,
+          "force": 75,
+          "endurance": 55,
+          "initiative": 20,
+          "agilite": 20,
+          "dexterite": null,
+          "intelligence": 25,
+          "force-mentale": 55,
+          "sociabilite": null,
+          "B": 88
+        },
+        "traits": [
+          {
+            "id": "armure",
+            "value": 4,
+            "matiere": "peau"
+          },
+          {
+            "id": "belliqueux"
+          },
+          {
+            "id": "bestial"
+          },
+          {
+            "id": "a-sang-froid"
+          },
+          {
+            "id": "redoutable",
+            "value": 2
+          },
+          {
+            "id": "vision-nocturne"
+          },
+          {
+            "id": "taille",
+            "arg": "enorme"
+          },
+          {
+            "id": "foulee"
+          },
+          {
+            "id": "frenesie-du-sang"
+          },
+          {
+            "id": "morsure",
+            "value": 13
+          },
+          {
+            "id": "attaque-caudale",
+            "value": 11
+          },
+          {
+            "id": "arme",
+            "value": 11,
+            "arg": "Griffes",
+            "natural": true
+          }
+        ],
+        "optionals": [
+          {
+            "id": "arboricole"
+          },
+          {
+            "id": "champion"
+          },
+          {
+            "id": "insensible-a-la-douleur"
+          },
+          {
+            "id": "taille",
+            "arg": "monstrueuse"
+          },
+          {
+            "id": "dresse-garde"
+          },
+          {
+            "id": "dresse-monture"
+          },
+          {
+            "id": "dresse-guerre"
+          },
+          {
+            "id": "pisteur"
+          }
+        ],
+        "skills": [],
+        "talents": [],
+        "source": {
+          "book": "lustria",
+          "page": 180,
+          "note": "Lustria 77 l.33-45"
+        },
+        "descRef": {
+          "book": "lustria",
+          "ch": "77",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "carnosaur",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "f6c2f416e7ecdd5d"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "chat-sauvage",
@@ -20537,6 +22157,20 @@
           "book": "sea-wardens-of-cothique",
           "page": 81,
           "note": "SWC 06 l.13"
+        },
+        "descRef": {
+          "book": "sea-wardens-of-cothique",
+          "ch": "06",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "white-lion",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "37900fe1fc97073e"
+            }
+          ]
         }
       }
     ]
@@ -26203,6 +27837,20 @@
           "book": "rat-cornu",
           "page": 56,
           "note": "LRC 042 l.20-42"
+        },
+        "descRef": {
+          "book": "rat-cornu",
+          "ch": "042",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "vizir-bhar",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "e432a4dfa2539534"
+            }
+          ]
         }
       }
     ]
@@ -26582,6 +28230,20 @@
           "book": "rat-cornu",
           "page": 46,
           "note": "LRC 036 l.79-91"
+        },
+        "descRef": {
+          "book": "rat-cornu",
+          "ch": "036",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "alfric-demi-nez-brisenclume",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "db23b8a2f261615f"
+            }
+          ]
         }
       }
     ]
@@ -27605,7 +29267,699 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
+    ],
+    "variants": [
+      {
+        "when": {
+          "rule": "profils-empire-en-ruine",
+          "equals": true
+        },
+        "titre": "Frère loup (Bronze 1)",
+        "traits": [
+          {
+            "id": "arme",
+            "value": 8,
+            "shape": {
+              "id": "hache"
+            }
+          },
+          {
+            "id": "armure",
+            "parLocalisation": {
+              "tete": 0,
+              "brasG": 0,
+              "brasD": 0,
+              "corps": 2,
+              "jambeG": 0,
+              "jambeD": 0
+            }
+          }
+        ],
+        "skills": [
+          {
+            "id": "athletisme",
+            "value": 43
+          },
+          {
+            "id": "calme",
+            "value": 55
+          },
+          {
+            "id": "charme",
+            "value": 47
+          },
+          {
+            "id": "commandement",
+            "value": 49
+          },
+          {
+            "id": "corps-a-corps",
+            "spec": "base",
+            "value": 51
+          },
+          {
+            "id": "divertissement",
+            "value": 44,
+            "spec": "narration"
+          },
+          {
+            "id": "escalade",
+            "value": 54
+          },
+          {
+            "id": "esquive",
+            "value": 44
+          },
+          {
+            "id": "intuition",
+            "value": 49
+          },
+          {
+            "id": "marchandage",
+            "value": 44
+          },
+          {
+            "id": "perception",
+            "value": 49
+          },
+          {
+            "id": "priere",
+            "value": 57
+          },
+          {
+            "id": "ragot",
+            "value": 45
+          },
+          {
+            "id": "resistance",
+            "value": 56
+          },
+          {
+            "id": "resistance-a-l-alcool",
+            "value": 56
+          },
+          {
+            "id": "savoir",
+            "value": 47,
+            "spec": "betes-sauvages"
+          },
+          {
+            "id": "savoir",
+            "value": 51,
+            "spec": "politique"
+          },
+          {
+            "id": "savoir",
+            "value": 58,
+            "spec": "theologie"
+          },
+          {
+            "id": "survie-en-exterieur",
+            "value": 52
+          }
+        ],
+        "talents": [
+          {
+            "id": "baratiner"
+          },
+          {
+            "id": "beni",
+            "spec": "ulric"
+          },
+          {
+            "id": "chat-de-gouttiere"
+          },
+          {
+            "id": "destinee",
+            "prediction": "Morr deviendra ton ami lorsque tu seras abandonné et seul"
+          },
+          {
+            "id": "dur-a-cuire"
+          },
+          {
+            "id": "ergoteur"
+          },
+          {
+            "id": "ferveur-ardente"
+          },
+          {
+            "id": "lire-ecrire"
+          },
+          {
+            "id": "nomade"
+          },
+          {
+            "id": "orateur"
+          },
+          {
+            "id": "sociable"
+          },
+          {
+            "id": "visions-sacrees"
+          },
+          {
+            "id": "invocation",
+            "spec": "ulric"
+          }
+        ],
+        "spells": [
+          "benediction-de-bataille",
+          "benediction-de-courage",
+          "benediction-de-puissance",
+          "benediction-de-sauvagerie",
+          "benediction-de-tenacite",
+          "benediction-de-vigueur",
+          "frisson-du-givre",
+          "fureur-d-ulric",
+          "morsure-de-l-hiver"
+        ],
+        "source": {
+          "book": "empire-en-ruine",
+          "page": 66,
+          "note": "EER 037 l.11-27"
+        },
+        "descRef": {
+          "book": "empire-en-ruine",
+          "ch": "037",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "beate-moser",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "d6620e316ad5aae8"
+            }
+          ]
+        }
+      }
     ]
+  },
+  {
+    "id": "wolfgang-holswig-abenauer",
+    "type": "creatures",
+    "label": "Wolfgang Holswig-Abenauer",
+    "titre": "Le Champion des Ombres",
+    "named": true,
+    "folder": "Cultistes, les égarés et les damnés",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 57,
+      "capacite-de-tir": 31,
+      "force": 54,
+      "endurance": 58,
+      "initiative": 68,
+      "agilite": 57,
+      "dexterite": 58,
+      "intelligence": 65,
+      "force-mentale": 65,
+      "sociabilite": 65,
+      "B": 21
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 11,
+        "arg": "lame-de-corruption-du-champion"
+      },
+      {
+        "id": "armure",
+        "value": 4
+      },
+      {
+        "id": "attaque-caudale",
+        "value": 8
+      },
+      {
+        "id": "mutation",
+        "arg": "bec"
+      },
+      {
+        "id": "mutation",
+        "arg": "cri-assourdissant"
+      },
+      {
+        "id": "mutation",
+        "arg": "exophtalmie"
+      },
+      {
+        "id": "mutation",
+        "arg": "plumes-eparses"
+      },
+      {
+        "id": "mutation",
+        "arg": "queue"
+      },
+      {
+        "id": "mutation",
+        "arg": "visage-difforme"
+      },
+      {
+        "id": "perturbant"
+      },
+      {
+        "id": "peur",
+        "value": 1
+      },
+      {
+        "id": "regeneration"
+      }
+    ],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 77
+      },
+      {
+        "id": "calme",
+        "value": 85
+      },
+      {
+        "id": "charme",
+        "value": 80
+      },
+      {
+        "id": "chevaucher",
+        "spec": "cheval",
+        "value": 77
+      },
+      {
+        "id": "commandement",
+        "value": 85
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 77
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "escrime",
+        "value": 77
+      },
+      {
+        "id": "discretion",
+        "spec": "rurale",
+        "value": 77
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine",
+        "value": 72
+      },
+      {
+        "id": "divertissement",
+        "spec": "comedie",
+        "value": 75
+      },
+      {
+        "id": "divertissement",
+        "spec": "narration",
+        "value": 75
+      },
+      {
+        "id": "escamotage",
+        "value": 78
+      },
+      {
+        "id": "esquive",
+        "value": 77
+      },
+      {
+        "id": "focalisation",
+        "spec": "dhar",
+        "value": 85
+      },
+      {
+        "id": "guerison",
+        "value": 75
+      },
+      {
+        "id": "intimidation",
+        "value": 74
+      },
+      {
+        "id": "intuition",
+        "value": 88
+      },
+      {
+        "id": "langue",
+        "spec": "bretonnien",
+        "value": 75
+      },
+      {
+        "id": "langue",
+        "spec": "classique",
+        "value": 80
+      },
+      {
+        "id": "langue",
+        "spec": "khazalid",
+        "value": 80
+      },
+      {
+        "id": "langue",
+        "spec": "langue-sombre",
+        "value": 85
+      },
+      {
+        "id": "langue",
+        "spec": "magick",
+        "value": 85
+      },
+      {
+        "id": "marchandage",
+        "value": 75
+      },
+      {
+        "id": "pari",
+        "value": 80
+      },
+      {
+        "id": "perception",
+        "value": 88
+      },
+      {
+        "id": "ragot",
+        "value": 75
+      },
+      {
+        "id": "recherche",
+        "value": 85
+      },
+      {
+        "id": "resistance",
+        "value": 78
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 73
+      },
+      {
+        "id": "savoir",
+        "spec": "geologie",
+        "value": 75
+      },
+      {
+        "id": "savoir",
+        "spec": "heraldique",
+        "value": 80
+      },
+      {
+        "id": "savoir",
+        "spec": "histoire",
+        "value": 80
+      },
+      {
+        "id": "savoir",
+        "spec": "ingenierie",
+        "value": 75
+      },
+      {
+        "id": "savoir",
+        "spec": "loi",
+        "value": 75
+      },
+      {
+        "id": "savoir",
+        "spec": "magick",
+        "value": 85
+      },
+      {
+        "id": "savoir",
+        "spec": "politique",
+        "value": 75
+      },
+      {
+        "id": "savoir",
+        "spec": "reikland",
+        "value": 85
+      },
+      {
+        "id": "savoir",
+        "spec": "science",
+        "value": 80
+      },
+      {
+        "id": "savoir",
+        "spec": "theologie",
+        "value": 80
+      },
+      {
+        "id": "savoir",
+        "spec": "tzeentch",
+        "value": 85
+      },
+      {
+        "id": "subornation",
+        "value": 70
+      }
+    ],
+    "talents": [
+      {
+        "id": "assaut-feroce"
+      },
+      {
+        "id": "attirant"
+      },
+      {
+        "id": "baratiner",
+        "times": 3
+      },
+      {
+        "id": "benediction-de-tzeentch"
+      },
+      {
+        "id": "chanceux",
+        "times": 2
+      },
+      {
+        "id": "corruption-choisie"
+      },
+      {
+        "id": "coup-puissant",
+        "times": 2
+      },
+      {
+        "id": "destinee",
+        "prediction": "Une coquille abritant une entité embryonnaire, libérée lors d’un rite, entrant par des incantations répétées"
+      },
+      {
+        "id": "diction-instinctive",
+        "times": 4
+      },
+      {
+        "id": "distraire"
+      },
+      {
+        "id": "doigts-de-fee"
+      },
+      {
+        "id": "effrayant"
+      },
+      {
+        "id": "ergoteur"
+      },
+      {
+        "id": "exaltant"
+      },
+      {
+        "id": "feinte"
+      },
+      {
+        "id": "ferveur-ardente"
+      },
+      {
+        "id": "frappe-blessante"
+      },
+      {
+        "id": "grand-orateur"
+      },
+      {
+        "id": "intrigant"
+      },
+      {
+        "id": "lecture-rapide"
+      },
+      {
+        "id": "linguistique"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "mage-de-guerre"
+      },
+      {
+        "id": "magie-mineure"
+      },
+      {
+        "id": "maitre-en-deguisement"
+      },
+      {
+        "id": "menacant"
+      },
+      {
+        "id": "menteur"
+      },
+      {
+        "id": "magie-du-chaos",
+        "spec": "tzeentch"
+      },
+      {
+        "id": "negociateur"
+      },
+      {
+        "id": "noblesse"
+      },
+      {
+        "id": "orateur"
+      },
+      {
+        "id": "perception-de-la-magie"
+      },
+      {
+        "id": "perseverant"
+      },
+      {
+        "id": "presence-imposante",
+        "times": 5
+      },
+      {
+        "id": "renversement"
+      },
+      {
+        "id": "resistance",
+        "spec": "maladie"
+      },
+      {
+        "id": "savant",
+        "spec": "tzeentch"
+      },
+      {
+        "id": "savoir-vivre",
+        "spec": "cultistes"
+      },
+      {
+        "id": "savoir-vivre",
+        "spec": "demons"
+      },
+      {
+        "id": "savoir-vivre",
+        "spec": "erudits"
+      },
+      {
+        "id": "savoir-vivre",
+        "spec": "hommes-betes"
+      },
+      {
+        "id": "savoir-vivre",
+        "spec": "nobles",
+        "times": 2
+      },
+      {
+        "id": "savoir-vivre",
+        "spec": "serviteurs",
+        "times": 2
+      },
+      {
+        "id": "savoir-vivre",
+        "spec": "soldats"
+      },
+      {
+        "id": "seigneur-de-guerre"
+      },
+      {
+        "id": "sociable"
+      },
+      {
+        "id": "studieux",
+        "times": 2
+      },
+      {
+        "id": "tour-des-souvenirs"
+      },
+      {
+        "id": "tueur"
+      },
+      {
+        "id": "volonte-de-fer"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "plastron",
+        "spec": "du Chaos",
+        "decritLeTraitArmure": true
+      },
+      {
+        "id": "amulette-de-jade"
+      },
+      {
+        "id": "lame-de-corruption-du-champion"
+      }
+    ],
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 53,
+      "note": "EERC 068 l.17-43, l.13"
+    },
+    "appearance": {
+      "species": "humain",
+      "armurePortee": true
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "cultiste"
+    ],
+    "optionals": [],
+    "spells": [
+      "alerte",
+      "bruits",
+      "drain",
+      "flechette",
+      "serrure-ouverte",
+      "tendre-l-oreille",
+      "carreau",
+      "enchevetrement",
+      "envol",
+      "explosion",
+      "perturbant",
+      "protection",
+      "sang-corrosif",
+      "teleportation",
+      "manifestation-de-demon-mineur",
+      "octogramme",
+      "aura-doree-de-tzeentch",
+      "avantage-de-tzeentch",
+      "eclair-du-changement",
+      "feu-bleu-de-tzeentch",
+      "feu-rose-de-tzeentch",
+      "feu-spirituel",
+      "flammes-vacillantes-du-capricieux-destin",
+      "la-main-pourpre",
+      "malediction-de-tzeentch",
+      "parole-de-tzeentch",
+      "percevoir-l-echeveau",
+      "tempete-de-feu-de-tzeentch",
+      "trahison-de-tzeentch",
+      "transformation-de-tzeentch",
+      "illusion"
+    ],
+    "descRef": {
+      "book": "empire-en-ruine-compagnon",
+      "ch": "068",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sorts",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "9a593fb8ba779307"
+        }
+      ]
+    }
   },
   {
     "id": "le-vieil-otto",
@@ -36573,7 +38927,202 @@
     "carriere": {
       "id": "milicien",
       "niveau": 2
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "profils-deft-steps",
+          "equals": true
+        },
+        "titre": null,
+        "char": {
+          "M": 4,
+          "capacite-de-combat": 45,
+          "capacite-de-tir": 30,
+          "force": 40,
+          "endurance": 30,
+          "initiative": 30,
+          "agilite": 30,
+          "dexterite": 30,
+          "intelligence": 35,
+          "force-mentale": 40,
+          "sociabilite": 40,
+          "B": 14
+        },
+        "traits": [
+          {
+            "id": "armure",
+            "value": 1
+          },
+          {
+            "id": "arme",
+            "value": 6,
+            "arg": "dague"
+          },
+          {
+            "id": "arme",
+            "value": 8,
+            "arg": "epee"
+          }
+        ],
+        "optionals": [],
+        "skills": [
+          {
+            "id": "athletisme",
+            "value": 40
+          },
+          {
+            "id": "escalade",
+            "value": 50
+          },
+          {
+            "id": "charme",
+            "value": 48
+          },
+          {
+            "id": "calme",
+            "value": 50
+          },
+          {
+            "id": "resistance-a-l-alcool",
+            "value": 40
+          },
+          {
+            "id": "esquive",
+            "value": 40
+          },
+          {
+            "id": "resistance",
+            "value": 40
+          },
+          {
+            "id": "evaluation",
+            "value": 38
+          },
+          {
+            "id": "pari",
+            "value": 45
+          },
+          {
+            "id": "ragot",
+            "value": 50
+          },
+          {
+            "id": "marchandage",
+            "value": 38
+          },
+          {
+            "id": "intimidation",
+            "value": 45
+          },
+          {
+            "id": "intuition",
+            "value": 35
+          },
+          {
+            "id": "savoir",
+            "spec": "local",
+            "value": 40
+          },
+          {
+            "id": "corps-a-corps",
+            "spec": "base",
+            "value": 60
+          },
+          {
+            "id": "perception",
+            "value": 40
+          }
+        ],
+        "talents": [
+          {
+            "id": "imperturbable"
+          },
+          {
+            "id": "coude-a-coude"
+          },
+          {
+            "id": "vision-nocturne"
+          },
+          {
+            "id": "perspicace"
+          },
+          {
+            "id": "guerrier-ne"
+          }
+        ],
+        "trappings": [
+          {
+            "id": "manteau"
+          },
+          {
+            "id": "vetements"
+          },
+          {
+            "id": "insigne",
+            "spec": "cuivre"
+          },
+          {
+            "id": "dague"
+          },
+          {
+            "id": "chapeau"
+          },
+          {
+            "id": "huile-de-lampe"
+          },
+          {
+            "id": "lanterne"
+          },
+          {
+            "id": "perche"
+          },
+          {
+            "id": "veste-de-cuir"
+          },
+          {
+            "id": "bourse"
+          },
+          {
+            "monnaie": "silver",
+            "count": {
+              "fixed": 5
+            }
+          },
+          {
+            "id": "besace"
+          },
+          {
+            "id": "dejeuner"
+          },
+          {
+            "id": "epee"
+          },
+          {
+            "id": "uniforme"
+          }
+        ],
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 92,
+          "note": "DSLF 084 l.5, l.49-63"
+        },
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "084",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "who-enforces-the-law",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "fea96336b844bc97"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "sergent-du-guet",
@@ -36781,7 +39330,228 @@
     "carriere": {
       "id": "milicien",
       "niveau": 3
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "profils-deft-steps",
+          "equals": true
+        },
+        "titre": null,
+        "char": {
+          "M": 4,
+          "capacite-de-combat": 50,
+          "capacite-de-tir": 30,
+          "force": 45,
+          "endurance": 30,
+          "initiative": 35,
+          "agilite": 30,
+          "dexterite": 30,
+          "intelligence": 35,
+          "force-mentale": 45,
+          "sociabilite": 45,
+          "B": 14
+        },
+        "traits": [
+          {
+            "id": "armure",
+            "value": 3
+          },
+          {
+            "id": "arme",
+            "value": 6,
+            "arg": "dague"
+          },
+          {
+            "id": "arme",
+            "value": 8,
+            "arg": "epee"
+          }
+        ],
+        "optionals": [],
+        "skills": [
+          {
+            "id": "athletisme",
+            "value": 45
+          },
+          {
+            "id": "escalade",
+            "value": 60
+          },
+          {
+            "id": "charme",
+            "value": 58
+          },
+          {
+            "id": "calme",
+            "value": 60
+          },
+          {
+            "id": "resistance-a-l-alcool",
+            "value": 45
+          },
+          {
+            "id": "esquive",
+            "value": 45
+          },
+          {
+            "id": "resistance",
+            "value": 45
+          },
+          {
+            "id": "divertissement",
+            "spec": "narration",
+            "value": 50
+          },
+          {
+            "id": "evaluation",
+            "value": 38
+          },
+          {
+            "id": "pari",
+            "value": 50
+          },
+          {
+            "id": "ragot",
+            "value": 60
+          },
+          {
+            "id": "marchandage",
+            "value": 43
+          },
+          {
+            "id": "intimidation",
+            "value": 55
+          },
+          {
+            "id": "intuition",
+            "value": 45
+          },
+          {
+            "id": "commandement",
+            "value": 55
+          },
+          {
+            "id": "savoir",
+            "spec": "local",
+            "value": 45
+          },
+          {
+            "id": "savoir",
+            "spec": "loi",
+            "value": 40
+          },
+          {
+            "id": "corps-a-corps",
+            "spec": "base",
+            "value": 70
+          },
+          {
+            "id": "perception",
+            "value": 50
+          }
+        ],
+        "talents": [
+          {
+            "id": "imperturbable"
+          },
+          {
+            "id": "coude-a-coude"
+          },
+          {
+            "id": "vision-nocturne"
+          },
+          {
+            "id": "flairer-les-ennuis"
+          },
+          {
+            "id": "perspicace"
+          },
+          {
+            "id": "guerrier-ne"
+          }
+        ],
+        "trappings": [
+          {
+            "id": "plastron"
+          },
+          {
+            "id": "heaume"
+          },
+          {
+            "id": "manteau"
+          },
+          {
+            "id": "vetements"
+          },
+          {
+            "id": "insigne",
+            "spec": "cuivre"
+          },
+          {
+            "id": "dague"
+          },
+          {
+            "id": "chapeau"
+          },
+          {
+            "id": "huile-de-lampe"
+          },
+          {
+            "id": "lanterne"
+          },
+          {
+            "id": "perche"
+          },
+          {
+            "id": "veste-de-cuir"
+          },
+          {
+            "id": "bourse"
+          },
+          {
+            "monnaie": "silver",
+            "count": {
+              "fixed": 15
+            }
+          },
+          {
+            "id": "besace"
+          },
+          {
+            "id": "dejeuner"
+          },
+          {
+            "id": "epee"
+          },
+          {
+            "id": "uniforme"
+          },
+          {
+            "id": "symbole-de-grade"
+          }
+        ],
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 93,
+          "note": "DSLF 084 l.65-79"
+        },
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "084",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "watch-patrols",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "6464803fe70a904c"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "capitaine-du-guet",
@@ -46446,7 +49216,200 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Pègre des villes."
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "profils-deft-steps",
+          "equals": true
+        },
+        "titre": "Contact",
+        "char": {
+          "M": 4,
+          "capacite-de-combat": 30,
+          "capacite-de-tir": 30,
+          "force": 30,
+          "endurance": 30,
+          "initiative": 40,
+          "agilite": 40,
+          "dexterite": 40,
+          "intelligence": 35,
+          "force-mentale": 30,
+          "sociabilite": 45,
+          "B": 12
+        },
+        "traits": [
+          {
+            "id": "arme",
+            "value": 5,
+            "arg": "dague"
+          },
+          {
+            "id": "arme",
+            "value": 7,
+            "arg": "epee"
+          }
+        ],
+        "optionals": [],
+        "skills": [
+          {
+            "id": "charme",
+            "value": 60
+          },
+          {
+            "id": "calme",
+            "value": 33
+          },
+          {
+            "id": "resistance-a-l-alcool",
+            "value": 40
+          },
+          {
+            "id": "esquive",
+            "value": 50
+          },
+          {
+            "id": "evaluation",
+            "value": 50
+          },
+          {
+            "id": "intimidation",
+            "value": 35
+          },
+          {
+            "id": "intuition",
+            "value": 45
+          },
+          {
+            "id": "pari",
+            "value": 45
+          },
+          {
+            "id": "ragot",
+            "value": 60
+          },
+          {
+            "id": "marchandage",
+            "value": 58
+          },
+          {
+            "id": "corps-a-corps",
+            "spec": "base",
+            "value": 43
+          },
+          {
+            "id": "perception",
+            "value": 45
+          },
+          {
+            "id": "signes-secrets",
+            "spec": "voleur",
+            "value": 40
+          },
+          {
+            "id": "metier",
+            "spec": "graveur",
+            "value": 45
+          }
+        ],
+        "talents": [
+          {
+            "id": "fuite"
+          },
+          {
+            "id": "sociable"
+          },
+          {
+            "id": "doigts-de-fee"
+          },
+          {
+            "id": "numismate"
+          },
+          {
+            "id": "perspicace"
+          },
+          {
+            "id": "affable"
+          }
+        ],
+        "trappings": [
+          {
+            "id": "vetements"
+          },
+          {
+            "id": "dague"
+          },
+          {
+            "id": "monocle"
+          },
+          {
+            "id": "capuchon"
+          },
+          {
+            "id": "bourse"
+          },
+          {
+            "monnaie": "silver",
+            "count": {
+              "fixed": 10
+            }
+          },
+          {
+            "id": "besace"
+          },
+          {
+            "id": "bougie",
+            "count": {
+              "fixed": 2
+            }
+          },
+          {
+            "id": "allumette",
+            "count": {
+              "fixed": 5
+            }
+          },
+          {
+            "id": "epee"
+          },
+          {
+            "id": "outils-professionnels-graveur"
+          },
+          {
+            "id": "necessaire-d-ecriture"
+          },
+          {
+            "id": "marchandises",
+            "spec": "objets volés",
+            "value": {
+              "monnaie": "silver",
+              "count": {
+                "fixed": 15
+              }
+            }
+          }
+        ],
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 47,
+          "note": "DSLF 044 l.3-17"
+        },
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "043",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "fences",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 3,
+              "sum": "6b7a6ffbb3f63b14"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "racoleur",
@@ -47696,7 +50659,211 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Escroc des communautés."
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "profils-deft-steps",
+          "equals": true
+        },
+        "titre": "Contact",
+        "char": {
+          "M": 4,
+          "capacite-de-combat": 30,
+          "capacite-de-tir": 30,
+          "force": 30,
+          "endurance": 30,
+          "initiative": 40,
+          "agilite": 30,
+          "dexterite": 45,
+          "intelligence": 35,
+          "force-mentale": 35,
+          "sociabilite": 45,
+          "B": 12
+        },
+        "traits": [
+          {
+            "id": "arme",
+            "value": 5,
+            "arg": "dague"
+          }
+        ],
+        "optionals": [],
+        "skills": [
+          {
+            "id": "subornation",
+            "value": 55
+          },
+          {
+            "id": "resistance-a-l-alcool",
+            "value": 40
+          },
+          {
+            "id": "charme",
+            "value": 60
+          },
+          {
+            "id": "calme",
+            "value": 43
+          },
+          {
+            "id": "esquive",
+            "value": 35
+          },
+          {
+            "id": "divertissement",
+            "spec": "comedie",
+            "value": 50
+          },
+          {
+            "id": "divertissement",
+            "spec": "narration",
+            "value": 55
+          },
+          {
+            "id": "evaluation",
+            "value": 45
+          },
+          {
+            "id": "pari",
+            "value": 45
+          },
+          {
+            "id": "ragot",
+            "value": 60
+          },
+          {
+            "id": "marchandage",
+            "value": 58
+          },
+          {
+            "id": "intuition",
+            "value": 45
+          },
+          {
+            "id": "corps-a-corps",
+            "spec": "base",
+            "value": 33
+          },
+          {
+            "id": "perception",
+            "value": 45
+          },
+          {
+            "id": "escamotage",
+            "value": 55
+          }
+        ],
+        "talents": [
+          {
+            "id": "fuite"
+          },
+          {
+            "id": "chanceux"
+          },
+          {
+            "id": "doigts-de-fee"
+          },
+          {
+            "id": "perspicace"
+          },
+          {
+            "id": "identite-secrete",
+            "choix": true
+          },
+          {
+            "id": "affable"
+          }
+        ],
+        "trappings": [
+          {
+            "id": "sac-a-dos"
+          },
+          {
+            "id": "dague"
+          },
+          {
+            "id": "paquet-de-cartes"
+          },
+          {
+            "id": "des"
+          },
+          {
+            "id": "document-legal",
+            "spec": "contrefait"
+          },
+          {
+            "id": "capuchon"
+          },
+          {
+            "id": "bourse"
+          },
+          {
+            "monnaie": "brass",
+            "count": {
+              "fixed": 25
+            }
+          },
+          {
+            "id": "besace"
+          },
+          {
+            "id": "bougie",
+            "count": {
+              "fixed": 2
+            }
+          },
+          {
+            "id": "allumette",
+            "count": {
+              "fixed": 5
+            }
+          },
+          {
+            "id": "vetements",
+            "count": {
+              "fixed": 2
+            }
+          },
+          {
+            "id": "vetements",
+            "qualities": [
+              {
+                "id": "raffine"
+              }
+            ],
+            "count": {
+              "fixed": 2
+            }
+          },
+          {
+            "id": "poudres-colorees"
+          },
+          {
+            "id": "colifichet"
+          }
+        ],
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 49,
+          "note": "DSLF 049 l.3-17"
+        },
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "048",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "imposters",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 3,
+              "sum": "b5cf64215dc3d766"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "escroc",
@@ -48042,7 +51209,178 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Pègre des villes."
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "profils-deft-steps",
+          "equals": true
+        },
+        "titre": "Contact",
+        "char": {
+          "M": 4,
+          "capacite-de-combat": 30,
+          "capacite-de-tir": 30,
+          "force": 30,
+          "endurance": 40,
+          "initiative": 40,
+          "agilite": 30,
+          "dexterite": 45,
+          "intelligence": 40,
+          "force-mentale": 30,
+          "sociabilite": 35,
+          "B": 14
+        },
+        "traits": [
+          {
+            "id": "arme",
+            "value": 5,
+            "arg": "dague"
+          }
+        ],
+        "optionals": [],
+        "skills": [
+          {
+            "id": "art",
+            "spec": "calligraphie",
+            "value": 55
+          },
+          {
+            "id": "art",
+            "spec": "peinture",
+            "value": 40
+          },
+          {
+            "id": "subornation",
+            "value": 40
+          },
+          {
+            "id": "charme",
+            "value": 45
+          },
+          {
+            "id": "calme",
+            "value": 43
+          },
+          {
+            "id": "resistance-a-l-alcool",
+            "value": 50
+          },
+          {
+            "id": "evaluation",
+            "value": 50
+          },
+          {
+            "id": "pari",
+            "value": 45
+          },
+          {
+            "id": "ragot",
+            "value": 50
+          },
+          {
+            "id": "marchandage",
+            "value": 48
+          },
+          {
+            "id": "intuition",
+            "value": 50
+          },
+          {
+            "id": "corps-a-corps",
+            "spec": "base",
+            "value": 33
+          },
+          {
+            "id": "perception",
+            "value": 50
+          },
+          {
+            "id": "discretion",
+            "spec": "urbaine",
+            "value": 40
+          },
+          {
+            "id": "signes-secrets",
+            "spec": "voleur",
+            "value": 45
+          }
+        ],
+        "talents": [
+          {
+            "id": "artiste",
+            "choix": true
+          },
+          {
+            "id": "fuite"
+          },
+          {
+            "id": "doigts-de-fee"
+          },
+          {
+            "id": "perspicace"
+          },
+          {
+            "id": "affable"
+          }
+        ],
+        "trappings": [
+          {
+            "id": "vetements"
+          },
+          {
+            "id": "dague"
+          },
+          {
+            "id": "capuchon"
+          },
+          {
+            "id": "bourse"
+          },
+          {
+            "id": "besace"
+          },
+          {
+            "id": "bougie",
+            "count": {
+              "fixed": 2
+            }
+          },
+          {
+            "id": "allumette",
+            "count": {
+              "fixed": 5
+            }
+          },
+          {
+            "id": "outils-professionnels-artiste"
+          },
+          {
+            "label": "Moule à pièces",
+            "nature": "intangible"
+          }
+        ],
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 47,
+          "note": "DSLF 045 l.3-17"
+        },
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "044",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "forgers-and-counterfeiters",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "3949f0b5c2f00a38"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "maistre-faussaire",
@@ -71723,6 +75061,20 @@
           "book": "rat-cornu",
           "page": 7,
           "note": "LRC 008 l.5, l.73-83"
+        },
+        "descRef": {
+          "book": "rat-cornu",
+          "ch": "008",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "chefs-skavens",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "dcb7111cf332bf6b"
+            }
+          ]
         }
       }
     ]
@@ -73060,9 +76412,135 @@
           "book": "rat-cornu",
           "page": 7,
           "note": "LRC 008 l.5, l.85-95"
+        },
+        "descRef": {
+          "book": "rat-cornu",
+          "ch": "008",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "chefs-skavens",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "dcb7111cf332bf6b"
+            }
+          ]
         }
       }
     ]
+  },
+  {
+    "id": "krat-krotordu",
+    "type": "creatures",
+    "label": "Krat Krotordu",
+    "titre": "Apprenti technomage",
+    "named": true,
+    "folder": "Bestiaire du Rat Cornu",
+    "char": {
+      "M": 5,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 45,
+      "force": 30,
+      "endurance": 30,
+      "initiative": 40,
+      "agilite": 45,
+      "dexterite": 30,
+      "intelligence": 40,
+      "force-mentale": 30,
+      "sociabilite": 20,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "a-distance",
+        "value": 8,
+        "arg": "pistolet-a-malepierre",
+        "range": 30
+      },
+      {
+        "id": "arme",
+        "value": 7,
+        "arg": "arme-simple"
+      },
+      {
+        "id": "armure",
+        "value": 2
+      },
+      {
+        "id": "infecte"
+      },
+      {
+        "id": "vision-nocturne"
+      }
+    ],
+    "skills": [
+      {
+        "id": "projectiles",
+        "spec": "poudre-noire",
+        "value": 60
+      }
+    ],
+    "trappings": [
+      {
+        "label": "Pieds à coulisse ésotériques",
+        "nature": "intangible"
+      },
+      {
+        "id": "arme-simple"
+      },
+      {
+        "id": "pistolet-a-malepierre"
+      },
+      {
+        "id": "poudre-et-balles-en-malepierre",
+        "count": {
+          "fixed": 12
+        }
+      },
+      {
+        "label": "Compteur à malepierre",
+        "nature": "intangible"
+      }
+    ],
+    "source": {
+      "book": "rat-cornu",
+      "page": 106,
+      "note": "LRC 077 l.48-58 ; LRC 008 l.5"
+    },
+    "appearance": {
+      "species": "skaven"
+    },
+    "grantGroups": [
+      "skaven"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnage d’une scène du Rat Cornu : jamais rencontré au hasard."
+    },
+    "optionals": [],
+    "talents": [
+      {
+        "id": "rat-d-egout"
+      },
+      {
+        "id": "combattant-en-espace-clos"
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "rat-cornu",
+      "ch": "077",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "l-apprenti-technomage-krat-krotordu",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "b7091fa1e1b08bbc"
+        }
+      ]
+    }
   },
   {
     "id": "technomage-experimente",
@@ -90080,7 +93558,150 @@
     "harvest": {
       "rarity": "exotique",
       "maison": "Serpent de Lustrie, comme l’Amphisbaena (ZI 46 l.71)."
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "profils-de-lustria",
+          "equals": true
+        },
+        "char": {
+          "M": 2,
+          "capacite-de-combat": 51,
+          "capacite-de-tir": null,
+          "force": 35,
+          "endurance": 55,
+          "initiative": 35,
+          "agilite": 20,
+          "dexterite": null,
+          "intelligence": 75,
+          "force-mentale": 85,
+          "sociabilite": 20,
+          "B": 42
+        },
+        "traits": [
+          {
+            "id": "arboricole"
+          },
+          {
+            "id": "armure",
+            "value": 4,
+            "matiere": "peau"
+          },
+          {
+            "id": "morsure",
+            "value": 10
+          },
+          {
+            "id": "a-sang-froid"
+          },
+          {
+            "id": "vol",
+            "value": 90
+          },
+          {
+            "id": "redoutable",
+            "value": 1
+          },
+          {
+            "id": "magique"
+          },
+          {
+            "id": "vision-nocturne"
+          },
+          {
+            "id": "taille",
+            "arg": "grande"
+          },
+          {
+            "id": "lanceur-de-sorts",
+            "arg": "cieux"
+          },
+          {
+            "id": "lanceur-de-sorts",
+            "arg": "vie"
+          },
+          {
+            "id": "lanceur-de-sorts",
+            "arg": "lumiere"
+          },
+          {
+            "id": "telepathie"
+          },
+          {
+            "id": "territorial"
+          },
+          {
+            "id": "terreur",
+            "value": 1
+          },
+          {
+            "id": "protection",
+            "value": 8
+          }
+        ],
+        "optionals": [
+          {
+            "id": "constricteur"
+          },
+          {
+            "id": "cornes",
+            "value": 6
+          },
+          {
+            "id": "taille",
+            "arg": "enorme"
+          },
+          {
+            "id": "lanceur-de-sorts",
+            "arg": "feu"
+          },
+          {
+            "id": "lanceur-de-sorts",
+            "arg": "metal"
+          },
+          {
+            "id": "lanceur-de-sorts",
+            "arg": "bete"
+          },
+          {
+            "id": "lanceur-de-sorts",
+            "arg": "mort"
+          },
+          {
+            "id": "lanceur-de-sorts",
+            "arg": "ombres"
+          },
+          {
+            "id": "furtif"
+          },
+          {
+            "id": "venin"
+          }
+        ],
+        "skills": [],
+        "talents": [],
+        "source": {
+          "book": "lustria",
+          "page": 152,
+          "note": "Lustria 63 l.15-21, l.51-59"
+        },
+        "descRef": {
+          "book": "lustria",
+          "ch": "63",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "coatl",
+              "secOcc": 1,
+              "b0": 5,
+              "b1": 8,
+              "sum": "b979a9f2afdeb94d"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "troglodytes",
@@ -90349,7 +93970,98 @@
     "harvest": {
       "rarity": "exotique",
       "maison": "Bête de Lustrie, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 46 l.77)."
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "profils-de-lustria",
+          "equals": true
+        },
+        "char": {
+          "M": 8,
+          "capacite-de-combat": 45,
+          "capacite-de-tir": null,
+          "force": 55,
+          "endurance": 45,
+          "initiative": 45,
+          "agilite": 52,
+          "dexterite": null,
+          "intelligence": 14,
+          "force-mentale": 38,
+          "sociabilite": 10,
+          "B": 32
+        },
+        "traits": [
+          {
+            "id": "bestial"
+          },
+          {
+            "id": "peur",
+            "value": 1
+          },
+          {
+            "id": "redoutable",
+            "value": 1
+          },
+          {
+            "id": "taille",
+            "arg": "grande"
+          },
+          {
+            "id": "foulee"
+          },
+          {
+            "id": "pisteur"
+          },
+          {
+            "id": "morsure",
+            "value": 9,
+            "arg": "Bec"
+          },
+          {
+            "id": "arme",
+            "value": 8,
+            "arg": "Griffes",
+            "natural": true
+          }
+        ],
+        "optionals": [
+          {
+            "id": "affame"
+          },
+          {
+            "id": "territorial"
+          },
+          {
+            "id": "dresse-garde"
+          },
+          {
+            "id": "dresse-monture"
+          }
+        ],
+        "skills": [],
+        "talents": [],
+        "source": {
+          "book": "lustria",
+          "page": 173,
+          "note": "Lustria 73 l.11-21"
+        },
+        "descRef": {
+          "book": "lustria",
+          "ch": "73",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "culchan",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "8a99b6f9406ce3fc"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "grenouilles-geantes",
@@ -90546,7 +94258,107 @@
     "harvest": {
       "rarity": "rare",
       "maison": "Fauve des contrées lointaines, comme le Trégara (ZI 46 l.116)."
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "profils-de-lustria",
+          "equals": true
+        },
+        "char": {
+          "M": 8,
+          "capacite-de-combat": 55,
+          "capacite-de-tir": null,
+          "force": 43,
+          "endurance": 35,
+          "initiative": 50,
+          "agilite": 60,
+          "dexterite": null,
+          "intelligence": 15,
+          "force-mentale": 30,
+          "sociabilite": 5,
+          "B": 26
+        },
+        "traits": [
+          {
+            "id": "armure",
+            "value": 1,
+            "matiere": "peau"
+          },
+          {
+            "id": "bestial"
+          },
+          {
+            "id": "redoutable",
+            "value": 1
+          },
+          {
+            "id": "vision-nocturne"
+          },
+          {
+            "id": "taille",
+            "arg": "grande"
+          },
+          {
+            "id": "foulee"
+          },
+          {
+            "id": "furtif"
+          },
+          {
+            "id": "pisteur"
+          },
+          {
+            "id": "morsure",
+            "value": 6
+          },
+          {
+            "id": "arme",
+            "value": 6,
+            "arg": "Griffes",
+            "natural": true
+          }
+        ],
+        "optionals": [
+          {
+            "id": "amphibie"
+          },
+          {
+            "id": "arboricole"
+          },
+          {
+            "id": "limicole"
+          },
+          {
+            "id": "territorial"
+          },
+          {
+            "id": "dresse-garde"
+          }
+        ],
+        "skills": [],
+        "talents": [],
+        "source": {
+          "book": "lustria",
+          "page": 173,
+          "note": "Lustria 73 l.59-69"
+        },
+        "descRef": {
+          "book": "lustria",
+          "ch": "73",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "jaguar",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "8b11de4f26d3b088"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "kroxigor",
@@ -90624,6 +94436,121 @@
     },
     "grantGroups": [
       "hommes-lezards"
+    ],
+    "variants": [
+      {
+        "when": {
+          "rule": "profils-de-lustria",
+          "equals": true
+        },
+        "char": {
+          "M": 6,
+          "capacite-de-combat": 30,
+          "capacite-de-tir": 5,
+          "force": 45,
+          "endurance": 45,
+          "initiative": 15,
+          "agilite": 20,
+          "dexterite": 20,
+          "intelligence": 20,
+          "force-mentale": 30,
+          "sociabilite": 15,
+          "B": 30
+        },
+        "traits": [
+          {
+            "id": "amphibie"
+          },
+          {
+            "id": "armure",
+            "value": 4,
+            "matiere": "peau"
+          },
+          {
+            "id": "morsure",
+            "value": 5
+          },
+          {
+            "id": "a-sang-froid"
+          },
+          {
+            "id": "redoutable",
+            "value": 1
+          },
+          {
+            "id": "vision-nocturne"
+          },
+          {
+            "id": "taille",
+            "arg": "grande"
+          },
+          {
+            "id": "stupide"
+          },
+          {
+            "id": "attaque-caudale",
+            "value": 7
+          },
+          {
+            "id": "arme",
+            "value": 10,
+            "shape": {
+              "id": "massue"
+            }
+          }
+        ],
+        "optionals": [
+          {
+            "id": "arboricole"
+          },
+          {
+            "id": "bestial"
+          },
+          {
+            "id": "perturbant"
+          },
+          {
+            "id": "affame"
+          },
+          {
+            "id": "insensible-a-la-douleur"
+          },
+          {
+            "id": "limicole"
+          }
+        ],
+        "skills": [
+          {
+            "id": "resistance",
+            "value": 55
+          },
+          {
+            "id": "corps-a-corps",
+            "spec": "deux-mains",
+            "value": 40
+          }
+        ],
+        "talents": [],
+        "source": {
+          "book": "lustria",
+          "page": 148,
+          "note": "Lustria 61 l.35-45"
+        },
+        "descRef": {
+          "book": "lustria",
+          "ch": "61",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "kroxigor",
+              "secOcc": 1,
+              "b0": 5,
+              "b1": 9,
+              "sum": "f66139e3192a19ba"
+            }
+          ]
+        }
+      }
     ]
   },
   {
@@ -90816,7 +94743,106 @@
     "harvest": {
       "rarity": "exotique",
       "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.115)."
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "profils-de-lustria",
+          "equals": true
+        },
+        "char": {
+          "M": 6,
+          "capacite-de-combat": 43,
+          "capacite-de-tir": 48,
+          "force": 44,
+          "endurance": 46,
+          "initiative": 28,
+          "agilite": 26,
+          "dexterite": null,
+          "intelligence": 14,
+          "force-mentale": 32,
+          "sociabilite": null,
+          "B": 30
+        },
+        "traits": [
+          {
+            "id": "amphibie"
+          },
+          {
+            "id": "armure",
+            "value": 2,
+            "matiere": "peau"
+          },
+          {
+            "id": "bestial"
+          },
+          {
+            "id": "souffle",
+            "value": 12,
+            "arg": "feu"
+          },
+          {
+            "id": "a-sang-froid"
+          },
+          {
+            "id": "redoutable",
+            "value": 1
+          },
+          {
+            "id": "taille",
+            "arg": "grande"
+          },
+          {
+            "id": "limicole"
+          },
+          {
+            "id": "morsure",
+            "value": 6
+          },
+          {
+            "id": "arme",
+            "value": 6,
+            "arg": "Griffes",
+            "natural": true
+          }
+        ],
+        "optionals": [
+          {
+            "id": "infecte"
+          },
+          {
+            "id": "furtif"
+          },
+          {
+            "id": "pisteur"
+          },
+          {
+            "id": "dresse-guerre"
+          }
+        ],
+        "skills": [],
+        "talents": [],
+        "source": {
+          "book": "lustria",
+          "page": 175,
+          "note": "Lustria 74 l.73-83"
+        },
+        "descRef": {
+          "book": "lustria",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "salamander",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "701038dc671d00c1"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "saurus",
@@ -90897,6 +94923,96 @@
     },
     "grantGroups": [
       "hommes-lezards"
+    ],
+    "variants": [
+      {
+        "when": {
+          "rule": "profils-de-lustria",
+          "equals": true
+        },
+        "char": {
+          "M": 4,
+          "capacite-de-combat": 35,
+          "capacite-de-tir": 5,
+          "force": 45,
+          "endurance": 45,
+          "initiative": 15,
+          "agilite": 20,
+          "dexterite": 18,
+          "intelligence": 25,
+          "force-mentale": 65,
+          "sociabilite": 20,
+          "B": 18
+        },
+        "traits": [
+          {
+            "id": "armure",
+            "value": 3,
+            "matiere": "peau"
+          },
+          {
+            "id": "morsure",
+            "value": 4
+          },
+          {
+            "id": "a-sang-froid"
+          },
+          {
+            "id": "vision-nocturne"
+          },
+          {
+            "id": "attaque-caudale",
+            "value": 7
+          },
+          {
+            "id": "arme",
+            "value": 8,
+            "shape": {
+              "id": "massue"
+            }
+          }
+        ],
+        "optionals": [
+          {
+            "id": "belliqueux"
+          },
+          {
+            "id": "limicole"
+          }
+        ],
+        "skills": [
+          {
+            "id": "corps-a-corps",
+            "spec": "base",
+            "value": 50
+          },
+          {
+            "id": "corps-a-corps",
+            "spec": "armes-d-hast",
+            "value": 50
+          }
+        ],
+        "talents": [],
+        "source": {
+          "book": "lustria",
+          "page": 143,
+          "note": "Lustria 59 l.21-31"
+        },
+        "descRef": {
+          "book": "lustria",
+          "ch": "59",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "saurus",
+              "secOcc": 1,
+              "b0": 4,
+              "b1": 7,
+              "sum": "aa902663b5c5c4c6"
+            }
+          ]
+        }
+      }
     ]
   },
   {
@@ -90957,7 +95073,7 @@
       {
         "id": "a-distance",
         "value": 4,
-        "arg": "Sarbacane",
+        "arg": "sarbacane",
         "range": 9
       },
       {
@@ -90984,6 +95100,101 @@
     },
     "grantGroups": [
       "hommes-lezards"
+    ],
+    "variants": [
+      {
+        "when": {
+          "rule": "profils-de-lustria",
+          "equals": true
+        },
+        "char": {
+          "M": 6,
+          "capacite-de-combat": 20,
+          "capacite-de-tir": 35,
+          "force": 30,
+          "endurance": 25,
+          "initiative": 40,
+          "agilite": 40,
+          "dexterite": 30,
+          "intelligence": 30,
+          "force-mentale": 25,
+          "sociabilite": 25,
+          "B": 6
+        },
+        "traits": [
+          {
+            "id": "amphibie"
+          },
+          {
+            "id": "arboricole"
+          },
+          {
+            "id": "armure",
+            "value": 2,
+            "matiere": "peau"
+          },
+          {
+            "id": "a-sang-froid"
+          },
+          {
+            "id": "vision-nocturne"
+          },
+          {
+            "id": "taille",
+            "arg": "petite"
+          },
+          {
+            "id": "arme",
+            "value": 7,
+            "shape": {
+              "id": "lance"
+            }
+          }
+        ],
+        "optionals": [
+          {
+            "id": "champion"
+          },
+          {
+            "id": "furtif"
+          },
+          {
+            "id": "limicole"
+          }
+        ],
+        "skills": [
+          {
+            "id": "corps-a-corps",
+            "spec": "base",
+            "value": 30
+          },
+          {
+            "id": "projectiles",
+            "spec": "lancer",
+            "value": 45
+          }
+        ],
+        "talents": [],
+        "source": {
+          "book": "lustria",
+          "page": 136,
+          "note": "Lustria 56 l.23-33"
+        },
+        "descRef": {
+          "book": "lustria",
+          "ch": "56",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "skinks",
+              "secOcc": 1,
+              "b0": 4,
+              "b1": 8,
+              "sum": "a79aa4586f23a0c7"
+            }
+          ]
+        }
+      }
     ]
   },
   {
@@ -91025,11 +95236,8 @@
       {
         "id": "a-distance",
         "value": 4,
-        "arg": "Sarbacane",
-        "range": 9,
-        "shape": {
-          "id": "flechette"
-        }
+        "arg": "sarbacane",
+        "range": 9
       },
       {
         "id": "taille",
@@ -91080,6 +95288,121 @@
     },
     "grantGroups": [
       "hommes-lezards"
+    ],
+    "variants": [
+      {
+        "when": {
+          "rule": "profils-de-lustria",
+          "equals": true
+        },
+        "char": {
+          "M": 6,
+          "capacite-de-combat": 20,
+          "capacite-de-tir": 45,
+          "force": 30,
+          "endurance": 25,
+          "initiative": 40,
+          "agilite": 45,
+          "dexterite": 30,
+          "intelligence": 30,
+          "force-mentale": 25,
+          "sociabilite": 20,
+          "B": 6
+        },
+        "traits": [
+          {
+            "id": "amphibie"
+          },
+          {
+            "id": "arboricole"
+          },
+          {
+            "id": "armure",
+            "value": 2,
+            "matiere": "peau"
+          },
+          {
+            "id": "a-sang-froid"
+          },
+          {
+            "id": "cameleon"
+          },
+          {
+            "id": "vision-nocturne"
+          },
+          {
+            "id": "taille",
+            "arg": "petite"
+          },
+          {
+            "id": "furtif"
+          },
+          {
+            "id": "a-distance",
+            "value": 1,
+            "arg": "sarbacane",
+            "range": 20
+          }
+        ],
+        "optionals": [
+          {
+            "id": "champion"
+          },
+          {
+            "id": "intelligent"
+          },
+          {
+            "id": "limicole"
+          },
+          {
+            "id": "pisteur"
+          },
+          {
+            "id": "grimpant"
+          }
+        ],
+        "skills": [
+          {
+            "id": "esquive",
+            "value": 50
+          },
+          {
+            "id": "projectiles",
+            "spec": "sarbacane",
+            "value": 55
+          },
+          {
+            "id": "discretion",
+            "spec": "rurale",
+            "value": 55
+          }
+        ],
+        "talents": [
+          {
+            "id": "sens-aiguise",
+            "spec": "vue"
+          }
+        ],
+        "source": {
+          "book": "lustria",
+          "page": 142,
+          "note": "Lustria 58 l.17-27"
+        },
+        "descRef": {
+          "book": "lustria",
+          "ch": "58",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "chameleon-skinks",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 5,
+              "sum": "8622eb84e26eb36b"
+            }
+          ]
+        }
+      }
     ]
   },
   {
@@ -91153,7 +95476,1465 @@
     },
     "grantGroups": [
       "hommes-lezards"
-    ]
+    ],
+    "variants": [
+      {
+        "when": {
+          "rule": "profils-de-lustria",
+          "equals": true
+        },
+        "titre": "Cinquième génération",
+        "char": {
+          "M": 4,
+          "capacite-de-combat": 45,
+          "capacite-de-tir": 35,
+          "force": 35,
+          "endurance": 55,
+          "initiative": 20,
+          "agilite": 15,
+          "dexterite": 30,
+          "intelligence": 85,
+          "force-mentale": 85,
+          "sociabilite": 30,
+          "B": 42
+        },
+        "traits": [
+          {
+            "id": "a-sang-froid"
+          },
+          {
+            "id": "taille",
+            "arg": "grande"
+          },
+          {
+            "id": "lanceur-de-sorts"
+          },
+          {
+            "id": "arme",
+            "value": 5,
+            "arg": "Griffes",
+            "natural": true
+          },
+          {
+            "id": "vol",
+            "value": 16
+          },
+          {
+            "id": "protection",
+            "value": 8
+          },
+          {
+            "id": "telepathie"
+          }
+        ],
+        "optionals": [],
+        "skills": [
+          {
+            "id": "focalisation",
+            "spec": "haute-magie",
+            "value": 105
+          },
+          {
+            "id": "calme",
+            "value": 105
+          },
+          {
+            "id": "intuition",
+            "value": 40
+          },
+          {
+            "id": "langue",
+            "spec": "magick",
+            "value": 105
+          },
+          {
+            "id": "savoir",
+            "spec": "chaos",
+            "value": 95
+          },
+          {
+            "id": "savoir",
+            "spec": "histoire",
+            "value": 135
+          },
+          {
+            "id": "savoir",
+            "spec": "lustrie",
+            "value": 105
+          },
+          {
+            "id": "savoir",
+            "spec": "magie",
+            "value": 105
+          },
+          {
+            "id": "savoir",
+            "spec": "science",
+            "value": 115
+          },
+          {
+            "id": "savoir",
+            "spec": "guerre",
+            "value": 105
+          },
+          {
+            "id": "corps-a-corps",
+            "spec": "bagarre",
+            "value": 55
+          },
+          {
+            "id": "perception",
+            "value": 50
+          },
+          {
+            "id": "recherche",
+            "value": 100
+          }
+        ],
+        "talents": [
+          {
+            "id": "harmonisation-aethyrique"
+          },
+          {
+            "id": "magie-des-arcanes",
+            "choix": true
+          },
+          {
+            "id": "studieux"
+          },
+          {
+            "id": "detection-d-artefact"
+          },
+          {
+            "id": "mains-agiles"
+          },
+          {
+            "id": "haute-magie"
+          },
+          {
+            "id": "diction-instinctive",
+            "times": 2
+          },
+          {
+            "id": "chanceux",
+            "times": 2
+          },
+          {
+            "id": "perception-de-la-magie"
+          },
+          {
+            "id": "magie-mineure"
+          },
+          {
+            "id": "lire-ecrire"
+          },
+          {
+            "id": "savant",
+            "spec": "magie"
+          },
+          {
+            "id": "seconde-vue"
+          },
+          {
+            "id": "sixieme-sens"
+          },
+          {
+            "id": "lecture-rapide"
+          },
+          {
+            "id": "doue-en-calcul"
+          },
+          {
+            "id": "tour-des-souvenirs"
+          },
+          {
+            "id": "mage-de-guerre"
+          }
+        ],
+        "spells": [
+          "alerte",
+          "amitie-animale",
+          "bruits",
+          "choc",
+          "conservation",
+          "coup-de-vent",
+          "creer-un-petit-animal",
+          "drain",
+          "eblouissant",
+          "en-catimini",
+          "feux-follets",
+          "flamme-magique",
+          "flechette",
+          "lumiere",
+          "murmures",
+          "pas-leger",
+          "protection-contre-la-pluie",
+          "purification-de-l-eau",
+          "putrefaction",
+          "reperes",
+          "secousse",
+          "serrure-ouverte",
+          "sommeil",
+          "source",
+          "tendre-l-oreille",
+          "arme-aethyrique",
+          "armure-aethyrique",
+          "attaques-en-chaine",
+          "aura-ordinaire",
+          "bouclier-anti-fleches",
+          "bouclier-magique",
+          "carreau",
+          "chute",
+          "deplacement-d-objet",
+          "dome",
+          "effrayant",
+          "enchevetrement",
+          "envol",
+          "explosion",
+          "perturbant",
+          "pont",
+          "poussee",
+          "protection",
+          "sang-corrosif",
+          "souffle",
+          "teleportation",
+          "terrifiant",
+          "vision-dans-l-obscurite",
+          "arc-de-t-essla",
+          "bouclier-ceruleen",
+          "comete-de-cassandora",
+          "ironie-du-destin",
+          "le-premier-signe-d-amul",
+          "le-second-signe-d-amul",
+          "le-troisieme-signe-d-amul",
+          "maudit",
+          "deflagration-mentale",
+          "deraciner-les-montagnes"
+        ],
+        "source": {
+          "book": "lustria",
+          "page": 123,
+          "note": "Lustria 52 l.37-49"
+        },
+        "descRef": {
+          "book": "lustria",
+          "ch": "52",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "slann-of-the-fifth-generation",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "8b6b9b0ba5fc8ff2"
+            }
+          ]
+        }
+      }
+    ],
+    "maison": "Sorts choisis au plus près du minimum du livre (Lustria 52 l.19-31) : le reste est laissé à la table. Le palanquin (Lustria 52 l.165) donne le Vol et la Protection."
+  },
+  {
+    "id": "slann-de-la-quatrieme-generation",
+    "type": "creatures",
+    "label": "Slann de la Quatrième Génération",
+    "titre": null,
+    "folder": "Bestiaire lustrien",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 45,
+      "capacite-de-tir": 35,
+      "force": 35,
+      "endurance": 60,
+      "initiative": 15,
+      "agilite": 15,
+      "dexterite": 30,
+      "intelligence": 95,
+      "force-mentale": 95,
+      "sociabilite": 35,
+      "B": 48
+    },
+    "traits": [
+      {
+        "id": "a-sang-froid"
+      },
+      {
+        "id": "taille",
+        "arg": "grande"
+      },
+      {
+        "id": "lanceur-de-sorts"
+      },
+      {
+        "id": "arme",
+        "value": 5,
+        "arg": "Griffes",
+        "natural": true
+      },
+      {
+        "id": "vol",
+        "value": 16
+      },
+      {
+        "id": "protection",
+        "value": 8
+      },
+      {
+        "id": "telepathie"
+      }
+    ],
+    "skills": [
+      {
+        "id": "focalisation",
+        "spec": "haute-magie",
+        "value": 115
+      },
+      {
+        "id": "calme",
+        "value": 120
+      },
+      {
+        "id": "intuition",
+        "value": 40
+      },
+      {
+        "id": "langue",
+        "spec": "magick",
+        "value": 120
+      },
+      {
+        "id": "savoir",
+        "spec": "chaos",
+        "value": 110
+      },
+      {
+        "id": "savoir",
+        "spec": "histoire",
+        "value": 155
+      },
+      {
+        "id": "savoir",
+        "spec": "lustrie",
+        "value": 115
+      },
+      {
+        "id": "savoir",
+        "spec": "magie",
+        "value": 120
+      },
+      {
+        "id": "savoir",
+        "spec": "science",
+        "value": 130
+      },
+      {
+        "id": "savoir",
+        "spec": "guerre",
+        "value": 115
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "bagarre",
+        "value": 55
+      },
+      {
+        "id": "perception",
+        "value": 45
+      },
+      {
+        "id": "recherche",
+        "value": 115
+      }
+    ],
+    "talents": [
+      {
+        "id": "harmonisation-aethyrique",
+        "times": 2
+      },
+      {
+        "id": "magie-des-arcanes",
+        "choix": true
+      },
+      {
+        "id": "studieux"
+      },
+      {
+        "id": "detection-d-artefact"
+      },
+      {
+        "id": "mains-agiles"
+      },
+      {
+        "id": "haute-magie"
+      },
+      {
+        "id": "diction-instinctive",
+        "times": 3
+      },
+      {
+        "id": "chanceux",
+        "times": 3
+      },
+      {
+        "id": "perception-de-la-magie"
+      },
+      {
+        "id": "magie-mineure"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "savant",
+        "spec": "magie"
+      },
+      {
+        "id": "seconde-vue"
+      },
+      {
+        "id": "sixieme-sens"
+      },
+      {
+        "id": "lecture-rapide"
+      },
+      {
+        "id": "doue-en-calcul"
+      },
+      {
+        "id": "tour-des-souvenirs"
+      },
+      {
+        "id": "mage-de-guerre"
+      }
+    ],
+    "spells": [
+      "alerte",
+      "amitie-animale",
+      "bruits",
+      "choc",
+      "conservation",
+      "coup-de-vent",
+      "creer-un-petit-animal",
+      "drain",
+      "eblouissant",
+      "en-catimini",
+      "feux-follets",
+      "flamme-magique",
+      "flechette",
+      "lumiere",
+      "murmures",
+      "pas-leger",
+      "protection-contre-la-pluie",
+      "purification-de-l-eau",
+      "putrefaction",
+      "reperes",
+      "secousse",
+      "serrure-ouverte",
+      "sommeil",
+      "source",
+      "tendre-l-oreille",
+      "arme-aethyrique",
+      "armure-aethyrique",
+      "attaques-en-chaine",
+      "aura-ordinaire",
+      "bouclier-anti-fleches",
+      "bouclier-magique",
+      "carreau",
+      "chute",
+      "deplacement-d-objet",
+      "dome",
+      "effrayant",
+      "enchevetrement",
+      "envol",
+      "explosion",
+      "perturbant",
+      "pont",
+      "poussee",
+      "protection",
+      "sang-corrosif",
+      "souffle",
+      "teleportation",
+      "terrifiant",
+      "vision-dans-l-obscurite",
+      "arc-de-t-essla",
+      "bouclier-ceruleen",
+      "comete-de-cassandora",
+      "ironie-du-destin",
+      "le-premier-signe-d-amul",
+      "le-second-signe-d-amul",
+      "le-troisieme-signe-d-amul",
+      "maudit",
+      "bannissement",
+      "clarte-d-esprit",
+      "fauche-demon",
+      "filet-d-amyntok",
+      "lumiere-aveuglante",
+      "lumiere-de-guerison",
+      "pensee-rapide",
+      "protection-de-pha",
+      "deflagration-mentale",
+      "deraciner-les-montagnes",
+      "ligne-tellurique",
+      "ruine-des-cites"
+    ],
+    "source": {
+      "book": "lustria",
+      "page": 123,
+      "note": "Lustria 52 l.55-67"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "52",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "slann-of-the-fourth-generation",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1b77f290c98d293f"
+        }
+      ]
+    },
+    "appearance": {
+      "species": "slann"
+    },
+    "milieux": [
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Prêtre-mage d’une cité-temple de la jungle lustrienne (Lustria 82 l.9)."
+    },
+    "grantGroups": [
+      "hommes-lezards"
+    ],
+    "maison": "Sorts choisis au plus près du minimum du livre (Lustria 52 l.19-31) : le reste est laissé à la table. Le palanquin (Lustria 52 l.165) donne le Vol et la Protection.",
+    "optionals": [],
+    "trappings": []
+  },
+  {
+    "id": "slann-de-la-troisieme-generation",
+    "type": "creatures",
+    "label": "Slann de la Troisième Génération",
+    "titre": null,
+    "folder": "Bestiaire lustrien",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 45,
+      "capacite-de-tir": 35,
+      "force": 35,
+      "endurance": 65,
+      "initiative": 15,
+      "agilite": 10,
+      "dexterite": 30,
+      "intelligence": 100,
+      "force-mentale": 100,
+      "sociabilite": 35,
+      "B": 50
+    },
+    "traits": [
+      {
+        "id": "a-sang-froid"
+      },
+      {
+        "id": "taille",
+        "arg": "grande"
+      },
+      {
+        "id": "lanceur-de-sorts"
+      },
+      {
+        "id": "arme",
+        "value": 5,
+        "arg": "Griffes",
+        "natural": true
+      },
+      {
+        "id": "vol",
+        "value": 16
+      },
+      {
+        "id": "protection",
+        "value": 8
+      },
+      {
+        "id": "telepathie"
+      }
+    ],
+    "skills": [
+      {
+        "id": "focalisation",
+        "spec": "haute-magie",
+        "value": 125
+      },
+      {
+        "id": "calme",
+        "value": 130
+      },
+      {
+        "id": "intuition",
+        "value": 45
+      },
+      {
+        "id": "langue",
+        "spec": "magick",
+        "value": 130
+      },
+      {
+        "id": "savoir",
+        "spec": "chaos",
+        "value": 120
+      },
+      {
+        "id": "savoir",
+        "spec": "histoire",
+        "value": 170
+      },
+      {
+        "id": "savoir",
+        "spec": "lustrie",
+        "value": 120
+      },
+      {
+        "id": "savoir",
+        "spec": "magie",
+        "value": 130
+      },
+      {
+        "id": "savoir",
+        "spec": "science",
+        "value": 140
+      },
+      {
+        "id": "savoir",
+        "spec": "guerre",
+        "value": 130
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "bagarre",
+        "value": 45
+      },
+      {
+        "id": "perception",
+        "value": 40
+      },
+      {
+        "id": "recherche",
+        "value": 125
+      }
+    ],
+    "talents": [
+      {
+        "id": "harmonisation-aethyrique",
+        "times": 3
+      },
+      {
+        "id": "magie-des-arcanes",
+        "choix": true
+      },
+      {
+        "id": "studieux",
+        "times": 2
+      },
+      {
+        "id": "detection-d-artefact",
+        "times": 2
+      },
+      {
+        "id": "mains-agiles"
+      },
+      {
+        "id": "haute-magie"
+      },
+      {
+        "id": "diction-instinctive",
+        "times": 4
+      },
+      {
+        "id": "chanceux",
+        "times": 4
+      },
+      {
+        "id": "perception-de-la-magie"
+      },
+      {
+        "id": "magie-mineure"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "savant",
+        "spec": "chaos"
+      },
+      {
+        "id": "savant",
+        "spec": "histoire"
+      },
+      {
+        "id": "savant",
+        "spec": "magie"
+      },
+      {
+        "id": "seconde-vue"
+      },
+      {
+        "id": "sixieme-sens",
+        "times": 2
+      },
+      {
+        "id": "lecture-rapide"
+      },
+      {
+        "id": "doue-en-calcul"
+      },
+      {
+        "id": "tour-des-souvenirs"
+      },
+      {
+        "id": "mage-de-guerre"
+      }
+    ],
+    "spells": [
+      "alerte",
+      "amitie-animale",
+      "bruits",
+      "choc",
+      "conservation",
+      "coup-de-vent",
+      "creer-un-petit-animal",
+      "drain",
+      "eblouissant",
+      "en-catimini",
+      "feux-follets",
+      "flamme-magique",
+      "flechette",
+      "lumiere",
+      "murmures",
+      "pas-leger",
+      "protection-contre-la-pluie",
+      "purification-de-l-eau",
+      "putrefaction",
+      "reperes",
+      "secousse",
+      "serrure-ouverte",
+      "sommeil",
+      "source",
+      "tendre-l-oreille",
+      "arme-aethyrique",
+      "armure-aethyrique",
+      "attaques-en-chaine",
+      "aura-ordinaire",
+      "bouclier-anti-fleches",
+      "bouclier-magique",
+      "carreau",
+      "chute",
+      "deplacement-d-objet",
+      "dome",
+      "effrayant",
+      "enchevetrement",
+      "envol",
+      "explosion",
+      "perturbant",
+      "pont",
+      "poussee",
+      "protection",
+      "sang-corrosif",
+      "souffle",
+      "teleportation",
+      "terrifiant",
+      "vision-dans-l-obscurite",
+      "arc-de-t-essla",
+      "bouclier-ceruleen",
+      "comete-de-cassandora",
+      "ironie-du-destin",
+      "le-premier-signe-d-amul",
+      "le-second-signe-d-amul",
+      "le-troisieme-signe-d-amul",
+      "maudit",
+      "bannissement",
+      "clarte-d-esprit",
+      "fauche-demon",
+      "filet-d-amyntok",
+      "lumiere-aveuglante",
+      "lumiere-de-guerison",
+      "pensee-rapide",
+      "protection-de-pha",
+      "configuration-du-terrain",
+      "don-de-vie",
+      "eau-de-la-terre",
+      "ecorce",
+      "foret-d-epines",
+      "graisse-de-la-terre",
+      "regeneration",
+      "sang-de-la-terre",
+      "deflagration-mentale",
+      "deraciner-les-montagnes",
+      "ligne-tellurique",
+      "ruine-des-cites",
+      "bouclier-de-saphery",
+      "drain-de-magie",
+      "deforgeage-arcanique",
+      "apotheose"
+    ],
+    "source": {
+      "book": "lustria",
+      "page": 124,
+      "note": "Lustria 52 l.73-85"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "52",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "slann-of-the-third-generation",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f996b10be2981e98"
+        }
+      ]
+    },
+    "appearance": {
+      "species": "slann"
+    },
+    "milieux": [
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Prêtre-mage d’une cité-temple de la jungle lustrienne (Lustria 82 l.9)."
+    },
+    "grantGroups": [
+      "hommes-lezards"
+    ],
+    "maison": "Sorts choisis au plus près du minimum du livre (Lustria 52 l.19-31) : le reste est laissé à la table. Le palanquin (Lustria 52 l.165) donne le Vol et la Protection.",
+    "optionals": [],
+    "trappings": []
+  },
+  {
+    "id": "slann-de-la-deuxieme-generation",
+    "type": "creatures",
+    "label": "Slann de la Deuxième Génération",
+    "titre": null,
+    "folder": "Bestiaire lustrien",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 40,
+      "capacite-de-tir": 35,
+      "force": 35,
+      "endurance": 65,
+      "initiative": 15,
+      "agilite": 10,
+      "dexterite": 30,
+      "intelligence": 105,
+      "force-mentale": 105,
+      "sociabilite": 35,
+      "B": 50
+    },
+    "traits": [
+      {
+        "id": "a-sang-froid"
+      },
+      {
+        "id": "taille",
+        "arg": "grande"
+      },
+      {
+        "id": "lanceur-de-sorts"
+      },
+      {
+        "id": "arme",
+        "value": 5,
+        "arg": "Griffes",
+        "natural": true
+      },
+      {
+        "id": "vol",
+        "value": 16
+      },
+      {
+        "id": "protection",
+        "value": 8
+      },
+      {
+        "id": "telepathie"
+      }
+    ],
+    "skills": [
+      {
+        "id": "focalisation",
+        "spec": "haute-magie",
+        "value": 135
+      },
+      {
+        "id": "calme",
+        "value": 140
+      },
+      {
+        "id": "intuition",
+        "value": 50
+      },
+      {
+        "id": "langue",
+        "spec": "magick",
+        "value": 140
+      },
+      {
+        "id": "savoir",
+        "spec": "chaos",
+        "value": 130
+      },
+      {
+        "id": "savoir",
+        "spec": "histoire",
+        "value": 180
+      },
+      {
+        "id": "savoir",
+        "spec": "lustrie",
+        "value": 130
+      },
+      {
+        "id": "savoir",
+        "spec": "magie",
+        "value": 140
+      },
+      {
+        "id": "savoir",
+        "spec": "science",
+        "value": 150
+      },
+      {
+        "id": "savoir",
+        "spec": "guerre",
+        "value": 140
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "bagarre",
+        "value": 45
+      },
+      {
+        "id": "perception",
+        "value": 35
+      },
+      {
+        "id": "recherche",
+        "value": 135
+      }
+    ],
+    "talents": [
+      {
+        "id": "harmonisation-aethyrique",
+        "times": 3
+      },
+      {
+        "id": "magie-des-arcanes",
+        "choix": true
+      },
+      {
+        "id": "studieux",
+        "times": 2
+      },
+      {
+        "id": "detection-d-artefact",
+        "times": 2
+      },
+      {
+        "id": "mains-agiles"
+      },
+      {
+        "id": "dur-a-cuire"
+      },
+      {
+        "id": "haute-magie"
+      },
+      {
+        "id": "diction-instinctive",
+        "times": 4
+      },
+      {
+        "id": "chanceux",
+        "times": 5
+      },
+      {
+        "id": "perception-de-la-magie"
+      },
+      {
+        "id": "magie-mineure"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "savant",
+        "spec": "chaos"
+      },
+      {
+        "id": "savant",
+        "spec": "histoire"
+      },
+      {
+        "id": "savant",
+        "spec": "magie"
+      },
+      {
+        "id": "seconde-vue"
+      },
+      {
+        "id": "sixieme-sens",
+        "times": 2
+      },
+      {
+        "id": "lecture-rapide"
+      },
+      {
+        "id": "doue-en-calcul"
+      },
+      {
+        "id": "tour-des-souvenirs"
+      },
+      {
+        "id": "mage-de-guerre"
+      }
+    ],
+    "spells": [
+      "alerte",
+      "amitie-animale",
+      "bruits",
+      "choc",
+      "conservation",
+      "coup-de-vent",
+      "creer-un-petit-animal",
+      "drain",
+      "eblouissant",
+      "en-catimini",
+      "feux-follets",
+      "flamme-magique",
+      "flechette",
+      "lumiere",
+      "murmures",
+      "pas-leger",
+      "protection-contre-la-pluie",
+      "purification-de-l-eau",
+      "putrefaction",
+      "reperes",
+      "secousse",
+      "serrure-ouverte",
+      "sommeil",
+      "source",
+      "tendre-l-oreille",
+      "arme-aethyrique",
+      "armure-aethyrique",
+      "attaques-en-chaine",
+      "aura-ordinaire",
+      "bouclier-anti-fleches",
+      "bouclier-magique",
+      "carreau",
+      "chute",
+      "deplacement-d-objet",
+      "dome",
+      "effrayant",
+      "enchevetrement",
+      "envol",
+      "explosion",
+      "perturbant",
+      "pont",
+      "poussee",
+      "protection",
+      "sang-corrosif",
+      "souffle",
+      "teleportation",
+      "terrifiant",
+      "vision-dans-l-obscurite",
+      "arc-de-t-essla",
+      "bouclier-ceruleen",
+      "comete-de-cassandora",
+      "ironie-du-destin",
+      "le-premier-signe-d-amul",
+      "le-second-signe-d-amul",
+      "le-troisieme-signe-d-amul",
+      "maudit",
+      "bannissement",
+      "clarte-d-esprit",
+      "fauche-demon",
+      "filet-d-amyntok",
+      "lumiere-aveuglante",
+      "lumiere-de-guerison",
+      "pensee-rapide",
+      "protection-de-pha",
+      "configuration-du-terrain",
+      "don-de-vie",
+      "eau-de-la-terre",
+      "ecorce",
+      "foret-d-epines",
+      "graisse-de-la-terre",
+      "regeneration",
+      "sang-de-la-terre",
+      "arme-enchantee",
+      "creuset-de-chamon",
+      "ecaille-d-acier",
+      "forge-de-chamon",
+      "l-or-des-fous",
+      "metal-changeant",
+      "plume-de-plomb",
+      "transmutation-de-chamon",
+      "deflagration-mentale",
+      "deraciner-les-montagnes",
+      "ligne-tellurique",
+      "ruine-des-cites",
+      "bouclier-de-saphery",
+      "drain-de-magie",
+      "deforgeage-arcanique",
+      "apotheose",
+      "tempete",
+      "fortune-capricieuse"
+    ],
+    "source": {
+      "book": "lustria",
+      "page": 124,
+      "note": "Lustria 52 l.91-103"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "52",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "slann-of-the-second-generation",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1870ccf5eab572c6"
+        }
+      ]
+    },
+    "appearance": {
+      "species": "slann"
+    },
+    "milieux": [
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Prêtre-mage d’une cité-temple de la jungle lustrienne (Lustria 82 l.9)."
+    },
+    "grantGroups": [
+      "hommes-lezards"
+    ],
+    "maison": "Sorts choisis au plus près du minimum du livre (Lustria 52 l.19-31) : le reste est laissé à la table. Le palanquin (Lustria 52 l.165) donne le Vol et la Protection.",
+    "optionals": [],
+    "trappings": []
+  },
+  {
+    "id": "slann-de-la-premiere-generation",
+    "type": "creatures",
+    "label": "Slann de la Première Génération",
+    "titre": null,
+    "folder": "Bestiaire lustrien",
+    "char": {
+      "M": 0,
+      "capacite-de-combat": 25,
+      "capacite-de-tir": null,
+      "force": 35,
+      "endurance": 65,
+      "initiative": 15,
+      "agilite": null,
+      "dexterite": null,
+      "intelligence": 110,
+      "force-mentale": 110,
+      "sociabilite": 35,
+      "B": 58
+    },
+    "traits": [
+      {
+        "id": "a-sang-froid"
+      },
+      {
+        "id": "ethere"
+      },
+      {
+        "id": "inflammable"
+      },
+      {
+        "id": "taille",
+        "arg": "grande"
+      },
+      {
+        "id": "lanceur-de-sorts"
+      },
+      {
+        "id": "vol",
+        "value": 16
+      },
+      {
+        "id": "protection",
+        "value": 8
+      },
+      {
+        "id": "telepathie"
+      }
+    ],
+    "skills": [
+      {
+        "id": "focalisation",
+        "spec": "haute-magie",
+        "value": 140
+      },
+      {
+        "id": "calme",
+        "value": 145
+      },
+      {
+        "id": "intuition",
+        "value": 50
+      },
+      {
+        "id": "langue",
+        "spec": "magick",
+        "value": 145
+      },
+      {
+        "id": "savoir",
+        "spec": "chaos",
+        "value": 135
+      },
+      {
+        "id": "savoir",
+        "spec": "histoire",
+        "value": 185
+      },
+      {
+        "id": "savoir",
+        "spec": "lustrie",
+        "value": 135
+      },
+      {
+        "id": "savoir",
+        "spec": "magie",
+        "value": 145
+      },
+      {
+        "id": "savoir",
+        "spec": "science",
+        "value": 155
+      },
+      {
+        "id": "savoir",
+        "spec": "guerre",
+        "value": 145
+      },
+      {
+        "id": "perception",
+        "value": 20
+      },
+      {
+        "id": "recherche",
+        "value": 140
+      }
+    ],
+    "talents": [
+      {
+        "id": "harmonisation-aethyrique",
+        "times": 3
+      },
+      {
+        "id": "magie-des-arcanes",
+        "choix": true
+      },
+      {
+        "id": "studieux",
+        "times": 2
+      },
+      {
+        "id": "detection-d-artefact",
+        "times": 2
+      },
+      {
+        "id": "mains-agiles"
+      },
+      {
+        "id": "dur-a-cuire"
+      },
+      {
+        "id": "haute-magie"
+      },
+      {
+        "id": "diction-instinctive",
+        "times": 5
+      },
+      {
+        "id": "chanceux",
+        "times": 6
+      },
+      {
+        "id": "perception-de-la-magie"
+      },
+      {
+        "id": "magie-mineure"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "savant",
+        "spec": "chaos"
+      },
+      {
+        "id": "savant",
+        "spec": "histoire"
+      },
+      {
+        "id": "savant",
+        "spec": "magie"
+      },
+      {
+        "id": "seconde-vue"
+      },
+      {
+        "id": "sixieme-sens",
+        "times": 2
+      },
+      {
+        "id": "lecture-rapide"
+      },
+      {
+        "id": "doue-en-calcul"
+      },
+      {
+        "id": "tour-des-souvenirs"
+      },
+      {
+        "id": "mage-de-guerre"
+      }
+    ],
+    "spells": [
+      "alerte",
+      "amitie-animale",
+      "bruits",
+      "choc",
+      "conservation",
+      "coup-de-vent",
+      "creer-un-petit-animal",
+      "drain",
+      "eblouissant",
+      "en-catimini",
+      "feux-follets",
+      "flamme-magique",
+      "flechette",
+      "lumiere",
+      "murmures",
+      "pas-leger",
+      "protection-contre-la-pluie",
+      "purification-de-l-eau",
+      "putrefaction",
+      "reperes",
+      "secousse",
+      "serrure-ouverte",
+      "sommeil",
+      "source",
+      "tendre-l-oreille",
+      "arme-aethyrique",
+      "armure-aethyrique",
+      "attaques-en-chaine",
+      "aura-ordinaire",
+      "bouclier-anti-fleches",
+      "bouclier-magique",
+      "carreau",
+      "chute",
+      "deplacement-d-objet",
+      "dome",
+      "effrayant",
+      "enchevetrement",
+      "envol",
+      "explosion",
+      "perturbant",
+      "pont",
+      "poussee",
+      "protection",
+      "sang-corrosif",
+      "souffle",
+      "teleportation",
+      "terrifiant",
+      "vision-dans-l-obscurite",
+      "arc-de-t-essla",
+      "bouclier-ceruleen",
+      "comete-de-cassandora",
+      "ironie-du-destin",
+      "le-premier-signe-d-amul",
+      "le-second-signe-d-amul",
+      "le-troisieme-signe-d-amul",
+      "maudit",
+      "bannissement",
+      "clarte-d-esprit",
+      "fauche-demon",
+      "filet-d-amyntok",
+      "lumiere-aveuglante",
+      "lumiere-de-guerison",
+      "pensee-rapide",
+      "protection-de-pha",
+      "configuration-du-terrain",
+      "don-de-vie",
+      "eau-de-la-terre",
+      "ecorce",
+      "foret-d-epines",
+      "graisse-de-la-terre",
+      "regeneration",
+      "sang-de-la-terre",
+      "arme-enchantee",
+      "creuset-de-chamon",
+      "ecaille-d-acier",
+      "forge-de-chamon",
+      "l-or-des-fous",
+      "metal-changeant",
+      "plume-de-plomb",
+      "transmutation-de-chamon",
+      "deflagration-mentale",
+      "deraciner-les-montagnes",
+      "ligne-tellurique",
+      "ruine-des-cites",
+      "bouclier-de-saphery",
+      "drain-de-magie",
+      "deforgeage-arcanique",
+      "apotheose",
+      "tempete",
+      "fortune-capricieuse"
+    ],
+    "source": {
+      "book": "lustria",
+      "page": 124,
+      "note": "Lustria 52 l.111-123"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "52",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "slann-of-the-first-generation",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "351a4ca94b0661c8"
+        }
+      ]
+    },
+    "appearance": {
+      "species": "slann"
+    },
+    "milieux": [
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Prêtre-mage d’une cité-temple de la jungle lustrienne (Lustria 82 l.9)."
+    },
+    "grantGroups": [
+      "hommes-lezards"
+    ],
+    "maison": "Sorts choisis au plus près du minimum du livre (Lustria 52 l.19-31) : le reste est laissé à la table. Le palanquin (Lustria 52 l.165) donne le Vol et la Protection. Le Mouvement de l’esprit, « – » au livre, est nul : seul son palanquin le déplace.",
+    "optionals": [],
+    "trappings": []
   },
   {
     "id": "terradons",
@@ -91244,7 +97025,100 @@
     "harvest": {
       "rarity": "exotique",
       "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.115)."
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "profils-de-lustria",
+          "equals": true
+        },
+        "char": {
+          "M": 2,
+          "capacite-de-combat": 45,
+          "capacite-de-tir": null,
+          "force": 42,
+          "endurance": 38,
+          "initiative": 36,
+          "agilite": 42,
+          "dexterite": null,
+          "intelligence": 12,
+          "force-mentale": 38,
+          "sociabilite": null,
+          "B": 26
+        },
+        "traits": [
+          {
+            "id": "bestial"
+          },
+          {
+            "id": "a-sang-froid"
+          },
+          {
+            "id": "peur",
+            "value": 1
+          },
+          {
+            "id": "vol",
+            "value": 100
+          },
+          {
+            "id": "taille",
+            "arg": "grande"
+          },
+          {
+            "id": "morsure",
+            "value": 5,
+            "arg": "Bec"
+          },
+          {
+            "id": "arme",
+            "value": 6,
+            "arg": "Griffes",
+            "natural": true
+          },
+          {
+            "id": "arme",
+            "value": 5,
+            "arg": "Crocs",
+            "natural": true
+          }
+        ],
+        "optionals": [
+          {
+            "id": "dresse-monture"
+          },
+          {
+            "id": "dresse-guerre"
+          }
+        ],
+        "skills": [],
+        "talents": [
+          {
+            "id": "sens-aiguise",
+            "spec": "vue"
+          }
+        ],
+        "source": {
+          "book": "lustria",
+          "page": 176,
+          "note": "Lustria 75 l.31-41"
+        },
+        "descRef": {
+          "book": "lustria",
+          "ch": "75",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "terradon",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "4b273b5ff9fd6a8e"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "horreur-de-la-couvee",
@@ -92092,7 +97966,85 @@
     "harvest": {
       "rarity": "limitee",
       "maison": "Petite bête devenue géante, comme l’Arachnarok parmi les araignées (ZI 46 l.72)."
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "profils-de-lustria",
+          "equals": true
+        },
+        "char": {
+          "M": 1,
+          "capacite-de-combat": 33,
+          "capacite-de-tir": null,
+          "force": 36,
+          "endurance": 32,
+          "initiative": 30,
+          "agilite": 34,
+          "dexterite": null,
+          "intelligence": 14,
+          "force-mentale": 24,
+          "sociabilite": null,
+          "B": 8
+        },
+        "traits": [
+          {
+            "id": "bestial"
+          },
+          {
+            "id": "infravision"
+          },
+          {
+            "id": "taille",
+            "arg": "petite"
+          },
+          {
+            "id": "pisteur"
+          },
+          {
+            "id": "arme",
+            "value": 5,
+            "arg": "Crocs",
+            "natural": true
+          }
+        ],
+        "optionals": [
+          {
+            "id": "affame"
+          },
+          {
+            "id": "infecte"
+          },
+          {
+            "id": "furtif"
+          },
+          {
+            "id": "nuee"
+          }
+        ],
+        "skills": [],
+        "talents": [],
+        "source": {
+          "book": "lustria",
+          "page": 173,
+          "note": "Lustria 73 l.43-53"
+        },
+        "descRef": {
+          "book": "lustria",
+          "ch": "73",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "giant-bat",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "d4fb38a778296af2"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "ronce-de-sang",
@@ -92129,7 +98081,7 @@
         "id": "increvable"
       },
       {
-        "id": "inflammable"
+        "id": "inflammable-bno"
       },
       {
         "id": "endurant"
@@ -93338,7 +99290,7 @@
     },
     "traits": [
       {
-        "id": "inflammable"
+        "id": "inflammable-bno"
       },
       {
         "id": "endurant"
@@ -93485,7 +99437,7 @@
         "id": "infravision"
       },
       {
-        "id": "inflammable"
+        "id": "inflammable-bno"
       },
       {
         "id": "endurant"
@@ -94661,7 +100613,7 @@
         "id": "bestial"
       },
       {
-        "id": "inflammable"
+        "id": "inflammable-bno"
       },
       {
         "id": "vision-nocturne"
@@ -94777,7 +100729,7 @@
         "matiere": "peau"
       },
       {
-        "id": "inflammable"
+        "id": "inflammable-bno"
       },
       {
         "id": "endurant"
@@ -98046,7 +103998,7 @@
         "value": 2
       },
       {
-        "id": "inflammable"
+        "id": "inflammable-bno"
       },
       {
         "id": "endurant"
@@ -99686,7 +105638,7 @@
         "id": "constricteur"
       },
       {
-        "id": "inflammable"
+        "id": "inflammable-bno"
       },
       {
         "id": "endurant"
@@ -100060,6 +106012,9 @@
     },
     "traits": [
       {
+        "id": "inflammable"
+      },
+      {
         "id": "insensible-a-la-douleur"
       },
       {
@@ -100158,6 +106113,9 @@
     "traits": [
       {
         "id": "constricteur"
+      },
+      {
+        "id": "inflammable"
       },
       {
         "id": "insensible-a-la-douleur"
@@ -100264,6 +106222,9 @@
       "B": 10
     },
     "traits": [
+      {
+        "id": "inflammable"
+      },
       {
         "id": "insensible-a-la-douleur"
       },
@@ -110871,6 +116832,20 @@
           "book": "sea-wardens-of-cothique",
           "page": 47,
           "note": "SWC 03 l.841"
+        },
+        "descRef": {
+          "book": "sea-wardens-of-cothique",
+          "ch": "03",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "swiftfeather-roc",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "e2c35f397cc6768a"
+            }
+          ]
         }
       }
     ]
@@ -114136,6 +120111,166 @@
     "harvest": {
       "rarity": "rare",
       "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.109)."
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "profils-du-pouvoir-derriere-le-trone",
+          "equals": true
+        },
+        "traits": [
+          {
+            "id": "arme",
+            "value": 5,
+            "arg": "Crâne",
+            "natural": true
+          },
+          {
+            "id": "fabrique"
+          },
+          {
+            "id": "morsure",
+            "value": 4
+          },
+          {
+            "id": "mort-vivant"
+          },
+          {
+            "id": "peur",
+            "value": 2
+          },
+          {
+            "id": "taille",
+            "arg": "tresPetite"
+          },
+          {
+            "id": "vision-nocturne"
+          },
+          {
+            "id": "vol",
+            "value": 100
+          }
+        ],
+        "optionals": [
+          {
+            "id": "infecte"
+          }
+        ],
+        "source": {
+          "book": "pouvoir-derriere-le-trone-compagnon",
+          "page": 117,
+          "note": "PDTC 78 l.143-152"
+        },
+        "descRef": {
+          "book": "pouvoir-derriere-le-trone-compagnon",
+          "ch": "78",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "les-cranes-volants",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "44e822ad1670b698"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "crane-volant-ardent",
+    "type": "creatures",
+    "label": "Crâne volant ardent",
+    "titre": null,
+    "folder": "Les morts sans repos",
+    "char": {
+      "M": 0,
+      "capacite-de-combat": 65,
+      "capacite-de-tir": null,
+      "force": 45,
+      "endurance": 37,
+      "initiative": 41,
+      "agilite": 34,
+      "dexterite": 30,
+      "intelligence": null,
+      "force-mentale": null,
+      "sociabilite": null,
+      "B": 10
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "Crâne",
+        "natural": true
+      },
+      {
+        "id": "fabrique"
+      },
+      {
+        "id": "morsure",
+        "value": 5
+      },
+      {
+        "id": "mort-vivant"
+      },
+      {
+        "id": "peur",
+        "value": 2
+      },
+      {
+        "id": "taille",
+        "arg": "petite"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "vol",
+        "value": 100
+      },
+      {
+        "id": "danger-ardent"
+      }
+    ],
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 117,
+      "note": "PDTC 78 l.154-161"
+    },
+    "appearance": {
+      "species": "squelette"
+    },
+    "grantGroups": [
+      "mort-vivant"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Créé par un rituel et mené par son maître : jamais rencontré au hasard."
+    },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.110)."
+    },
+    "maison": "Le livre imprime deux « Crânes volants » : le second, plus fort, prend le nom de son Danger ardent (PDTC 78 l.161).",
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "78",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-cranes-volants",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "44e822ad1670b698"
+        }
+      ]
     }
   },
   {
@@ -114296,7 +120431,67 @@
     "harvest": {
       "rarity": "exotique",
       "maison": "Mort-vivant puissant dont il reste peu de pièces, plus rare que le Revenant (ZI 46 l.109)."
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "profils-du-rat-cornu",
+          "equals": "lrcc"
+        },
+        "traits": [
+          {
+            "id": "arme",
+            "value": 12,
+            "arg": "Griffes",
+            "natural": true
+          },
+          {
+            "id": "armure",
+            "value": 2,
+            "matiere": "peau"
+          },
+          {
+            "id": "morsure",
+            "value": 10
+          },
+          {
+            "id": "mort-vivant"
+          },
+          {
+            "id": "peur",
+            "value": 2
+          },
+          {
+            "id": "taille",
+            "arg": "enorme"
+          },
+          {
+            "id": "vol",
+            "value": 75
+          }
+        ],
+        "optionals": [],
+        "source": {
+          "book": "rat-cornu-compagnon",
+          "page": 120,
+          "note": "LRCC 93 l.27-34"
+        },
+        "descRef": {
+          "book": "rat-cornu-compagnon",
+          "ch": "93",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "terreur-abyssale",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "b2554b91c191534e"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "tintamarre-vert",
@@ -115773,7 +121968,7 @@
       {
         "id": "arme",
         "value": 9,
-        "arg": "boulet-et-chaine"
+        "arg": "boulet"
       },
       {
         "id": "effraye",
@@ -115784,6 +121979,9 @@
       },
       {
         "id": "vision-nocturne"
+      },
+      {
+        "id": "effondrement-du-fanatique"
       }
     ],
     "optionals": [],
@@ -115824,7 +122022,7 @@
         "id": "robes"
       },
       {
-        "id": "boulet-et-chaine"
+        "id": "boulet"
       },
       {
         "id": "bonnet-de-fou",
@@ -131648,97 +137846,96 @@
         "page": 9,
         "note": "LRC 009 l.31"
       }
-    }
-  },
-  {
-    "id": "cultiste-du-croc-jaune-lrc",
-    "type": "creatures",
-    "label": "Cultiste du Croc Jaune",
-    "titre": null,
-    "folder": "Cultistes, les égarés et les damnés",
-    "char": {
-      "M": 4,
-      "capacite-de-combat": 30,
-      "capacite-de-tir": 30,
-      "force": 30,
-      "endurance": 30,
-      "initiative": 30,
-      "agilite": 30,
-      "dexterite": 30,
-      "intelligence": 30,
-      "force-mentale": 30,
-      "sociabilite": 30,
-      "B": 12
     },
-    "traits": [
+    "variants": [
       {
-        "id": "arme",
-        "value": 5,
-        "arg": "dague"
-      },
-      {
-        "id": "armure",
-        "parLocalisation": {
-          "tete": 0,
-          "brasG": 1,
-          "brasD": 1,
-          "corps": 1,
-          "jambeG": 0,
-          "jambeD": 0
+        "when": {
+          "rule": "profils-du-rat-cornu",
+          "equals": "lrc"
         },
-        "matiere": "leather"
+        "char": {
+          "M": 4,
+          "capacite-de-combat": 30,
+          "capacite-de-tir": 30,
+          "force": 30,
+          "endurance": 30,
+          "initiative": 30,
+          "agilite": 30,
+          "dexterite": 30,
+          "intelligence": 30,
+          "force-mentale": 30,
+          "sociabilite": 30,
+          "B": 12
+        },
+        "traits": [
+          {
+            "id": "arme",
+            "value": 5,
+            "arg": "dague"
+          },
+          {
+            "id": "armure",
+            "parLocalisation": {
+              "tete": 0,
+              "brasG": 1,
+              "brasD": 1,
+              "corps": 1,
+              "jambeG": 0,
+              "jambeD": 0
+            },
+            "matiere": "leather"
+          }
+        ],
+        "skills": [
+          {
+            "id": "corps-a-corps",
+            "spec": "base",
+            "value": 45
+          },
+          {
+            "id": "esquive",
+            "value": 40
+          },
+          {
+            "id": "savoir",
+            "spec": "skavens",
+            "value": 40
+          }
+        ],
+        "talents": [],
+        "trappings": [
+          {
+            "id": "veste-de-cuir"
+          },
+          {
+            "id": "dague"
+          },
+          {
+            "label": "Fiole de musc skaven",
+            "nature": "intangible"
+          }
+        ],
+        "source": {
+          "book": "rat-cornu",
+          "page": 9,
+          "note": "LRC 009 l.31-45"
+        },
+        "descRef": {
+          "book": "rat-cornu",
+          "ch": "009",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "cultiste-de-la-main-pourpre",
+              "secOcc": 1,
+              "b0": 3,
+              "b1": 3,
+              "sum": "3d2142cdf6771f48"
+            }
+          ]
+        }
       }
-    ],
-    "optionals": [],
-    "skills": [
-      {
-        "id": "corps-a-corps",
-        "spec": "base",
-        "value": 45
-      },
-      {
-        "id": "esquive",
-        "value": 40
-      },
-      {
-        "id": "savoir",
-        "spec": "skavens",
-        "value": 40
-      }
-    ],
-    "talents": [],
-    "trappings": [
-      {
-        "id": "veste-de-cuir"
-      },
-      {
-        "id": "dague"
-      }
-    ],
-    "spells": [],
-    "source": {
-      "book": "rat-cornu",
-      "page": 9,
-      "note": "LRC 009 l.33"
-    },
-    "appearance": {
-      "species": "humain"
-    },
-    "followsCharacterRules": true,
-    "grantGroups": [
-      "cultiste"
-    ],
-    "milieux": [
-      "ville",
-      "egouts"
-    ],
-    "provenanceDesMilieux": {
-      "source": {
-        "book": "rat-cornu",
-        "page": 9,
-        "note": "LRC 009 l.31"
-      }
-    }
+    ]
   },
   {
     "id": "esclave-skaven",
@@ -131817,120 +138014,6 @@
       "book": "rat-cornu",
       "page": 7,
       "note": "LRC 008 l.11"
-    },
-    "appearance": {
-      "species": "skaven"
-    },
-    "grantGroups": [
-      "skaven"
-    ],
-    "milieux": [
-      "souterrain",
-      "egouts"
-    ],
-    "provenanceDesMilieux": {
-      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
-    }
-  },
-  {
-    "id": "technomage-lrc",
-    "type": "creatures",
-    "label": "Technomage",
-    "titre": null,
-    "folder": "Les ignobles hommes-rats",
-    "char": {
-      "M": 5,
-      "capacite-de-combat": 30,
-      "capacite-de-tir": 45,
-      "force": 30,
-      "endurance": 30,
-      "initiative": 45,
-      "agilite": 35,
-      "dexterite": 45,
-      "intelligence": 40,
-      "force-mentale": 30,
-      "sociabilite": 20,
-      "B": 12
-    },
-    "traits": [
-      {
-        "id": "arme",
-        "value": 7,
-        "arg": "arme-simple"
-      },
-      {
-        "id": "armure",
-        "value": 3
-      },
-      {
-        "id": "infecte"
-      },
-      {
-        "id": "vision-nocturne"
-      }
-    ],
-    "optionals": [],
-    "skills": [
-      {
-        "id": "athletisme",
-        "value": 45
-      },
-      {
-        "id": "corps-a-corps",
-        "spec": "base",
-        "value": 35
-      },
-      {
-        "id": "discretion",
-        "spec": "souterrains",
-        "value": 45
-      },
-      {
-        "id": "esquive",
-        "value": 40
-      },
-      {
-        "id": "metier",
-        "spec": "ingenieur",
-        "value": 60
-      }
-    ],
-    "talents": [
-      {
-        "id": "rat-d-egout"
-      },
-      {
-        "id": "combattant-en-espace-clos"
-      }
-    ],
-    "trappings": [
-      {
-        "id": "outils-professionnels",
-        "spec": "ingenieur"
-      },
-      {
-        "id": "epee"
-      }
-    ],
-    "spells": [],
-    "descRef": {
-      "book": "rat-cornu",
-      "ch": "008",
-      "parts": [
-        {
-          "kind": "blocs",
-          "sec": "chefs-skavens",
-          "secOcc": 1,
-          "b0": 0,
-          "b1": 0,
-          "sum": "dcb7111cf332bf6b"
-        }
-      ]
-    },
-    "source": {
-      "book": "rat-cornu",
-      "page": 7,
-      "note": "LRC 008 l.85"
     },
     "appearance": {
       "species": "skaven"
