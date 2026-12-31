@@ -2617,6 +2617,7 @@ export const ecran = {
   'ecran.table.confier': 'Confier {nom} à l’ordinateur',
   'ecran.table.retour': 'Retour à la table',
   'ecran.visite.decouverte': 'Lieu découvert : {nom}',
+  'ecran.visite.evenement': 'En ce moment : {nom}',
   'ecran.visite.autreQuartier': 'Cet établissement est dans un autre quartier : le groupe n’y est pas.',
   'ecran.visite.ecouter': '« Et puis ? »',
   'ecran.visite.horsDAtteinte': 'Le groupe reste où il est : ce quartier ne se rejoint pas à pied.',

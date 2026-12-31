@@ -14,6 +14,7 @@ import type { VueDeLOeil } from '../oeil';
 import type { AdresseDeVille } from '../adresses';
 import type { Panorama } from '../panorama';
 import type { EtatDesPortes } from '../portes';
+import type { EvenementEnVue } from '../evenements';
 import type { Habitant, Parole, Presence, PresenceAuPoste } from '../habitants';
 import type { InstantDuCiel } from '../atmosphere';
 import type { respiration } from '../respiration';
@@ -71,6 +72,8 @@ export interface ImmersionMontee {
   reprendre(place: PlaceDuVisiteur): void;
   /** Les habitants de la ville ; aucun tant qu'ils ne sont pas chargés. */
   habitants(): readonly Presence[];
+  /** Les événements de la ville, tenus en ce moment ou non ; aucun tant que ses habitants ne sont pas chargés. */
+  evenements(): readonly EvenementEnVue[];
   /** Suspend la marche et les gestes du visiteur, qui lit autre chose. */
   attendre(pause: boolean): void;
   /** Arrête le visiteur devant qui lui parle ; `null` lui rend la rue. */
@@ -92,8 +95,10 @@ export interface Ville {
   adresses: readonly AdresseDeVille[];
   signal: AbortSignal;
   auPoste?: PresenceAuPoste;
-  /** Le visiteur aborde cet habitant, à l'adresse où il se tient. */
-  aborder: (habitant: Habitant, adresse: AdresseDeVille | undefined) => void;
+  /** Le visiteur aborde cet habitant, à l'adresse où il se tient, ou l'adresse que nul ne tient. */
+  aborder: (habitant: Habitant | undefined, adresse: AdresseDeVille | undefined) => void;
+  /** Vrai si quoi que ce soit se fait à cette adresse sans y trouver personne. */
+  sOffre?: (adresse: AdresseDeVille) => boolean;
 }
 
 export type Respirer = ReturnType<typeof respiration>;

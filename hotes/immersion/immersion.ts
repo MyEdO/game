@@ -29,6 +29,8 @@ export type { AdresseDeVille } from './adresses';
 export type { Panorama } from './panorama';
 export type { Habitant, Modele, Presence, PresenceAuPoste } from './habitants';
 export { gardeRobeDuModele, modelesDesHabitants, verifierHabitant } from './habitants';
+export { auxHeuresDe, lireLesEvenements, type EvenementDeVille, type EvenementEnVue } from './evenements';
+export { lireAuReleve } from './releve';
 export type { InstantDuCiel } from './atmosphere';
 export { fxDuLieu, MINUTES_PER_DAY, type Catalogue, type MeteoDuLieu } from '../../src/noyau/index';
 
@@ -80,7 +82,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
       rendu, scene, camera, adresses: seuils.adresses, dessiner: () => dessiner(im), poser: (vue) => poser(im, vue), place: () => place(im), reprendre: (ici) => reprendre(im, ici),
       poserAdresse: (arrivee, emprise, vue) => poserAdresse(im, arrivee, emprise, vue), survoler: (vue) => survoler(im, vue),
       plonger: (centre, hauteurM, coupe) => plonger(im, centre, hauteurM, coupe), accorderLesPortes: (portes) => accorderLesPortes(im, portes), demonter: () => demonter(im),
-      habitants: () => im.habitants?.presences() ?? [], attendre: (pause) => attendre(im, pause), converser: (parole) => converser(im, parole), pousser: (droite, avant) => im.oeil?.pousser(droite, avant),
+      habitants: () => im.habitants?.presences() ?? [], evenements: () => im.habitants?.evenements() ?? [], attendre: (pause) => attendre(im, pause), converser: (parole) => converser(im, parole), pousser: (droite, avant) => im.oeil?.pousser(droite, avant),
     };
   } catch (erreur) {
     demonter(im);

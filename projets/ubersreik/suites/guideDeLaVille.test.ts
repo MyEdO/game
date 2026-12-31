@@ -5,12 +5,14 @@ import { resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { CarnetDeVisite } from '../../../src/hote/carnetDeVisite';
 import { preparerVilleDuCommun } from '../../../src/hote/partieDuCommun';
+import { journeeDe, lireLesEvenements, lireLesMoments } from '../../../hotes/immersion/evenements';
 import type { AdresseDeVille, ImmersionMontee, Panorama, Presence } from '../../../hotes/immersion/immersion';
 import { bilanDuCarnet, choisieAuGuide, CLES, pointsDuPlan, rubriquesDuGuide, type VilleDuGuide } from '../../../hotes/pions/ficheDeVille';
 import { monterLeGuide } from '../../../hotes/pions/guideDeVille';
 import { dessinDeVille } from '../../../src/hote/dessinDeVille';
 import type { Scene } from '../../../src/noyau';
 import adressesDUbersreik from '../adresses.json';
+import evenementsDUbersreik from '../releve/evenements.json';
 import habitantsDUbersreik from '../releve/habitants.json';
 import panoramasDUbersreik from '../panoramas.json';
 
@@ -21,26 +23,30 @@ function ville(id: string): Scene {
   ouvertes.set(id, scene);
   return scene;
 }
-const presences = (fiches: readonly unknown[]): Presence[] => (fiches as (Presence['fiche'] & Pick<Presence, 'horaires'>)[]).map((fiche) => {
-  const { x, z } = fiche.horaires[0].tournee[0];
-  return { fiche, horaires: fiche.horaires, ici: { x: x!, z: z! } } as Presence;
+const presences = (fiches: readonly unknown[], adresses: readonly AdresseDeVille[], evenements: Parameters<typeof lireLesEvenements>[0] = []): Presence[] => (fiches as Presence['fiche'][]).map((fiche) => {
+  const lieux = new Map(adresses.map((a) => [a.id, a])), horaires = journeeDe(fiche.id, lireLesMoments(fiche.id, fiche.horaires, lieux, lireLesEvenements(evenements, lieux)));
+  const { x, z } = horaires[0].tournee[0];
+  return { fiche, horaires, ici: { x, z } };
 });
+const AU_VAL = [
+  { id: 'auberge', numero: 1, nom: 'L’Aulne', lieu: 'bourg', arrivee: { x: 10, z: 12 } }, { id: 'puits', nom: 'Le puits', arrivee: { x: -14, z: 3 } },
+] as AdresseDeVille[];
 interface Ville { scene: string; adresses: readonly AdresseDeVille[]; habitants: readonly Presence[]; panoramas: readonly Panorama[]; adresse: string; habitant: string }
 const VILLES: Record<string, Ville> = {
   'Val des Aulnes': {
     scene: 'val-des-aulnes', adresse: 'auberge', habitant: 'odo', panoramas: [{ id: 'haut', nom: 'Haut' } as Panorama],
-    adresses: [
-      { id: 'auberge', numero: 1, nom: 'L’Aulne', lieu: 'bourg', arrivee: { x: 10, z: 12 } }, { id: 'puits', nom: 'Le puits', arrivee: { x: -14, z: 3 } },
-    ] as AdresseDeVille[],
-    habitants: presences([{ id: 'odo', nom: 'Odo', metier: 'Charron', modele: 'homme', repliques: ['…'], horaires: [{ debut: 360, fin: 1110, tournee: [{ x: 8, z: 11, adresse: 'auberge' }] }] }]),
+    adresses: AU_VAL,
+    habitants: presences([{ id: 'odo', nom: 'Odo', metier: 'Charron', modele: 'homme', repliques: ['…'], horaires: [{ debut: 360, fin: 1110, tournee: [{ x: 8, z: 11 }] }] }], AU_VAL),
   },
   Ubersreik: {
     scene: 'ubersreik', adresse: 'cite-de-karak-azgaraz', habitant: 'lotte', panoramas: panoramasDUbersreik as unknown as Panorama[],
-    adresses: adressesDUbersreik as unknown as AdresseDeVille[], habitants: presences(habitantsDUbersreik),
+    adresses: adressesDUbersreik as unknown as AdresseDeVille[], habitants: presences(habitantsDUbersreik, adressesDUbersreik as unknown as AdresseDeVille[], evenementsDUbersreik),
   },
 };
 VILLES.Ubersreik.adresse = VILLES.Ubersreik.adresses.find((a) => a.numero !== undefined)!.id;
-const VIDE: CarnetDeVisite = { place: null, portes: {}, adresses: [], habitants: [] };
+/** La fête de l'adresse `adresse`, en cours. */
+const FETES = (adresse: string) => [{ id: 'fete', nom: 'La fête du pain', adresse, debut: 1080, fin: 1410, enCours: true }];
+const VIDE: CarnetDeVisite = { place: null, portes: {}, adresses: [], habitants: [], evenements: [] };
 
 let vie = new AbortController();
 afterEach(() => {
@@ -61,7 +67,7 @@ describe.each(Object.entries(VILLES))('%s', (nom, { scene, adresses, habitants, 
     let ici = { x: 0, z: 0, solM: 0, couche: 0, lacet: 90, tangage: 0 };
     const attendre = vi.fn(), survoler = vi.fn();
     const rejoindre = vi.fn((a: AdresseDeVille) => { ici = { ...ici, ...a.arrivee }; });
-    const immersion = { adresses, habitants: () => habitants, place: () => ici, attendre } as unknown as ImmersionMontee;
+    const immersion = { adresses, habitants: () => habitants, evenements: () => FETES(adresse), place: () => ici, attendre } as unknown as ImmersionMontee;
     monterLeGuide({ racine, immersion, trace: dessinDeVille(ville(scene), adresses), ville: nom, panoramas, carnet: () => carnet, nommer: (lieu) => `Quartier ${lieu}`, rejoindre, survoler, signal: vie.signal });
     const chercher = <T extends HTMLElement>(selecteur: string) => racine.querySelector<T>(selecteur);
     return {
@@ -126,22 +132,24 @@ describe.each(Object.entries(VILLES))('%s', (nom, { scene, adresses, habitants, 
   });
 
   it('ne nomme un habitant qu’une fois rencontré, et le retrouve au carnet, ses heures et sa place', () => {
-    const lue = (carnet: CarnetDeVisite): VilleDuGuide => ({ adresses, habitants, panoramas, carnet, nommer: () => undefined, ici: { x: 0, z: 0 } });
+    const lue = (carnet: CarnetDeVisite): VilleDuGuide => ({ adresses, habitants, evenements: FETES(adresse), panoramas, carnet, nommer: () => undefined, ici: { x: 0, z: 0 } });
     expect(rubriquesDuGuide(lue(VIDE), 'habitants', '')).toEqual([]);
     expect(choisieAuGuide(lue(VIDE), CLES.habitant(habitant))).toBeNull();
-    const apres = lue({ ...VIDE, adresses: [adresse], habitants: [habitant] });
+    const apres = lue({ ...VIDE, adresses: [adresse], habitants: [habitant], evenements: ['fete'] });
     expect(rubriquesDuGuide(apres, 'habitants', '').flatMap((r) => r.lignes).map((l) => l.nom)).toEqual([connu.fiche.nom]);
     const fiche = choisieAuGuide(apres, CLES.habitant(habitant))!;
     expect(fiche.fiche.sousTitre).toBe(connu.fiche.metier);
     expect(fiche.place).toEqual(connu.ici);
     expect(bilanDuCarnet(apres)).toContain(`Habitants rencontrés : 1 sur ${habitants.length}`);
+    expect(bilanDuCarnet(apres)).toContain('Événements vus : 1 sur 1');
+    expect(choisieAuGuide(apres, CLES.adresse(adresse))!.fiche.dits).toEqual(['La fête du pain, tous les jours de 18 h à 23 h 30 : c’est en ce moment.']);
     const numerotees = adresses.filter((a) => a.numero !== undefined).length;
     expect(bilanDuCarnet(apres)).toContain(`Lieux du guide : 1 sur ${numerotees}`);
   });
 
   it('pose ses adresses au plan sous leurs ids, aux coordonnées de la ville, dans son cadre', () => {
     const { cadre, maisons } = dessinDeVille(ville(scene), adresses);
-    const points = pointsDuPlan({ adresses, habitants, panoramas, carnet: null, nommer: () => undefined, ici: null }, () => false);
+    const points = pointsDuPlan({ adresses, habitants, evenements: FETES(adresse), panoramas, carnet: null, nommer: () => undefined, ici: null }, () => false);
     expect(points.map(({ cle }) => cle)).toEqual(adresses.map(({ id }) => CLES.adresse(id)));
     for (const [i, { x, z }] of points.entries()) {
       expect({ x, z }).toEqual({ x: adresses[i].arrivee.x, z: adresses[i].arrivee.z });

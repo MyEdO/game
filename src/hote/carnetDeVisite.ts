@@ -5,18 +5,19 @@ import type { Appel } from './elements';
 import { NOM_DE_VERBE } from './verbes.generated';
 
 /** Ce que le groupe laisse de lui dans une ville : où il s'y tient (mètres du relevé, `hautM` au-dessus de la rue, angles en degrés), ses portes
- *  telles qu'il les laisse (`Scene.flags`), et, dans leur ordre, les adresses qu'il a vues et les habitants à qui il a parlé, par leur id. */
+ *  telles qu'il les laisse (`Scene.flags`), et, dans leur ordre, les adresses qu'il a vues, les habitants à qui il a parlé et les événements auxquels il a assisté, par leur id. */
 export type CarnetDeVisite = {
   place: { x: number; z: number; hautM: number; lacet: number; tangage: number } | null;
   portes: Record<string, boolean>;
   adresses: string[];
   habitants: string[];
+  evenements: string[];
 };
 
 /** Le contenu d'un projet dont le groupe visite les villes : leurs carnets, par l'id de leur scène. */
 export type CarnetsDeVisite = { villes: Record<string, CarnetDeVisite> };
 
-const NEUF: CarnetDeVisite = { place: null, portes: {}, adresses: [], habitants: [] };
+const NEUF: CarnetDeVisite = { place: null, portes: {}, adresses: [], habitants: [], evenements: [] };
 
 const carnets = ({ contenuDuProjet }: Pick<EtatDeJeu, 'contenuDuProjet'>) => (contenuDuProjet?.donnees as CarnetsDeVisite | undefined)?.villes ?? {};
 

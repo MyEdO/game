@@ -7,7 +7,7 @@ import { type GroupeQuiParle, tenirLesParoles } from './parolesEnVille';
 
 poserLEcranDeJsdom();
 const HANNE = { id: 'hanne', nom: 'Hanne', metier: 'Potière', repliques: ['« Un ». ', '« Deux ».'] } as Habitant;
-const ETAL = { id: 'etal', service: 'etal' } as AdresseDeVille;
+const ETAL = { id: 'etal', nom: 'Le tableau', service: 'etal' } as AdresseDeVille;
 type Conversation = NonNullable<ReturnType<GroupeQuiParle['conversation']>>;
 const dit = (id: string, refus: string | null = null) => ({ id, texte: id, marques: [], note: null, refus, jeu: { sujet: null } });
 
@@ -18,7 +18,7 @@ function rue(groupe?: Pick<GroupeQuiParle, 'conversation' | 'aborder' | 'repondr
   const racine = document.createElement('div'), vie = new AbortController(), converser = vi.fn();
   document.body.append(racine);
   let relire = () => {};
-  const aborder = tenirLesParoles(racine, { converser }, groupe && { ...groupe, suivre: (f) => { relire = f; } }, vie.signal);
+  const aborder = tenirLesParoles(racine, { converser }, groupe && { ...groupe, sOffre: () => true, suivre: (f) => { relire = f; } }, vie.signal);
   finir = () => { vie.abort(); racine.remove(); };
   const reponses = () => [...racine.querySelectorAll<HTMLElement>('[data-reponse]')].map((b) => b.dataset.reponse);
   const presser = (key: string, code = key) => {
@@ -68,6 +68,18 @@ describe('Les paroles en ville', () => {
     expect(reponses(), 'un choix qui attend ne s’esquive pas').toEqual(['suivre']);
     tenue = null;
     relire();
+    expect([converser.mock.lastCall, reponses()]).toEqual([[null], []]);
+  });
+
+  it('une adresse que nul ne tient dit ce qu’elle offre sous son nom, sans personne en face ; ce que la partie refuse n’ouvre rien', () => {
+    let tenue: Conversation | null = { orateur: null, replique: 'Des annonces sont clouées au panneau.', reponses: [dit('lire'), dit('laisser')] };
+    const { racine, converser, aborder, relire, reponses } = rue({ conversation: () => tenue, aborder: () => {}, repondre: () => {} });
+    aborder(undefined, ETAL);
+    expect([racine.textContent?.includes(ETAL.nom), racine.textContent?.includes('Des annonces'), reponses()]).toEqual([true, true, ['lire', 'laisser']]);
+    expect(converser).toHaveBeenLastCalledWith({ avec: undefined });
+    tenue = null;
+    relire();
+    aborder(undefined, ETAL);
     expect([converser.mock.lastCall, reponses()]).toEqual([[null], []]);
   });
 });

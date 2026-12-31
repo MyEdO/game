@@ -160,13 +160,13 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
     let ecouter: ReturnType<typeof tenirLesParoles> | undefined;
     /** Un habitant se note une fois, à son premier mot. */
     const aborder: Ville['aborder'] = (habitant, adresse) => {
-      const { id } = habitant, { habitants } = visite.groupe?.carnet() ?? { habitants: [id] };
-      if (!habitants.includes(id)) visite.groupe!.noter({ habitants: [...habitants, id] });
+      const id = habitant?.id, connus = visite.groupe?.carnet().habitants;
+      if (id !== undefined && connus && !connus.includes(id)) visite.groupe!.noter({ habitants: [...connus, id] });
       ecouter?.(habitant, adresse);
     };
     if (apercu && visite.ville && !autonome && !ville) ressources.releve = dossierDuReleve(visite.ville);
     const montee = immersion = await monterLImmersion(rue, projection, ressources, reglages,
-      ville && { base: ville.base, adresses: ville.adresses, habitants: trace?.habitants, signal, auPoste: visite.auPoste, aborder }, avancer);
+      ville && { base: ville.base, adresses: ville.adresses, habitants: trace?.habitants, signal, auPoste: visite.auPoste, aborder, sOffre: visite.groupe?.sOffre }, avancer);
     await respirer();
     signal.throwIfAborted();
     montee.poser(vue);
@@ -193,7 +193,7 @@ export async function ouvrirLaVilleDuCombat(racine: HTMLElement, etat: NonNullab
 export async function ouvrirLaVisite(racine: HTMLElement, visite: Visite, signal: AbortSignal, avancer: (part: number) => void, annoncer: (texte: string) => void): Promise<() => void> {
   const { immersion } = await ouvrirLaScene(racine, visite, 'aucune', false, signal, false, undefined, avancer);
   if (!visite.groupe) return () => {};
-  return suivreLeGroupe(immersion, visite.groupe, () => !racine.closest('[hidden]'), ({ nom }) => annoncer(t('ecran.visite.decouverte', { nom })), signal);
+  return suivreLeGroupe(immersion, visite.groupe, () => !racine.closest('[hidden]'), (vus) => annoncer(vus.map(({ quoi, nom }) => t(`ecran.visite.${quoi}`, { nom })).join('. ')), signal);
 }
 
 export function proposerLesVues(liens: HTMLElement, { vues, immersion, ciel, repere, selection }: Awaited<ReturnType<typeof ouvrirLaScene>>, signal: AbortSignal) {

@@ -43,7 +43,7 @@ export function monterLeGuide({ racine, immersion, trace: dessin, ville: nom, pa
   let ici = immersion.place(), onglet: OngletDuGuide = 'adresses', cherche = '', choisi: string | null = null, repere: string | null = null;
   let loupe = LOUPES.length - 2, centre = { x: cadre.x + cadre.largeur / 2, z: cadre.z + cadre.hauteur / 2 };
 
-  const lue = (): VilleDuGuide => ({ adresses: immersion.adresses, habitants: immersion.habitants(), panoramas, carnet: carnet?.() ?? null, nommer, ici });
+  const lue = (): VilleDuGuide => ({ adresses: immersion.adresses, habitants: immersion.habitants(), evenements: immersion.evenements(), panoramas, carnet: carnet?.() ?? null, nommer, ici });
   const estRepere = (cle: string) => cle === repere;
   const part = (): CadreDuPlan => {
     const largeur = cadre.largeur * LOUPES[loupe], hauteur = cadre.hauteur * LOUPES[loupe];

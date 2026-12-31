@@ -143,7 +143,7 @@ describe('Les courses d’Ubersreik', () => {
     const lieuDeLaScene = new Map(projet.worldMap.places.flatMap((p) => scenesDuLieu(p).map((q) => [q?.id, p.id] as const)));
     const enRue = projet.scenes.flatMap((s) => (s.entities as { id: string; kind: string }[]).filter((e) => e.kind === 'personnage' && habitants.some((h) => h.id === e.id)).map((e) => [e.id, lieuDeLaScene.get(s.id)] as const));
     expect(enRue.length).toBeGreaterThan(0);
-    expect(enRue.map(([id]) => [id, [...new Set(habitants.find((h) => h.id === id)!.horaires.flatMap((h) => (h.tournee as Parameters<typeof quartier>[0][]).map(quartier)))]]))
+    expect(enRue.map(([id]) => [id, [...new Set(habitants.find((h) => h.id === id)!.horaires.flatMap((h) => ((h as { tournee?: Parameters<typeof quartier>[0][] }).tournee ?? []).map(quartier)))]]))
       .toEqual(enRue.map(([id, lieu]) => [id, [lieu]]));
   });
 });

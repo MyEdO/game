@@ -3,7 +3,7 @@ import type { Jeu } from '../../../src/hote/elements';
 import type { AdresseDeVille } from '../../immersion/immersion';
 import type { GroupeEnVisite } from '../groupeEnVille';
 import { carnetDeLaVille, ecrireAuCarnet } from '../../../src/hote/carnetDeVisite';
-import { SANS_TENANCIER, conversationParSujet, departEnScene, enScene } from '../../../src/hote/enScene';
+import { SANS_TENANCIER, conversationParSujet, departEnScene, enScene, serviceQuiSOffre } from '../../../src/hote/enScene';
 import { jouerLeJeu } from '../../../src/hote/jouerLeJeu';
 import { t } from '../../../src/i18n';
 import { combatOuvert } from '../combatALEcran';
@@ -16,23 +16,23 @@ import { garder, poserLeCoup, tenter } from './tour';
 
 type Jouer = (seance: Seance, jeu: Jeu) => void;
 
-/** La conversation du groupe ; l'habitant qui tient un établissement ouvert l'accueille de ses propres mots. */
-const conversation = (seance: Seance): ReturnType<GroupeQuiParle['conversation']> => {
+/** La conversation du groupe ; l'habitant `tenu` à l'établissement ouvert qu'il tient l'accueille de ses propres mots. */
+const conversation = (seance: Seance, tenu = false): ReturnType<GroupeQuiParle['conversation']> => {
   const s = etat(seance), c = enScene(s, seance.aborde)?.conversation;
-  const accueille = !!c && !s.dialogue && !seance.sujet && !!seance.aborde?.startsWith(SANS_TENANCIER) && c.reponses.length > 1;
+  const accueille = tenu && !!c && !s.dialogue && !seance.sujet && !!seance.aborde?.startsWith(SANS_TENANCIER) && c.reponses.length > 1;
   return c ? { ...conversationParSujet(c, seance.sujet), ...(accueille ? { replique: null } : {}) } : null;
 };
 
 /** Le groupe va à l'habitant `qui` si la scène où il se tient l'a ; vrai s'il l'a. */
-const allerA = (seance: Seance, qui: string): boolean => {
+const allerA = (seance: Seance, qui: string | undefined): boolean => {
   const present = etat(seance).scene?.entities.find((e) => e.id === qui && e.kind === 'personnage');
   if (present) marcher(seance, { ...present.pos, z: present.z ?? 0 }, qui);
   return !!present;
 };
 
-/** Le groupe aborde l'habitant `qui` : à sa place dans la scène où il se tient ou dans celle du quartier, sinon à l'établissement de son
- *  `adresse`, dont il passe la porte s'il en a une. */
-const aborder = (seance: Seance, qui: string, adresse: AdresseDeVille | undefined) => {
+/** Le groupe aborde l'habitant `qui` à sa place, dans la scène où il se tient ou dans celle du quartier, sinon à l'établissement de son `adresse`, dont
+ *  il passe la porte s'il en a une ; sans `qui`, l'établissement que nul ne tient. */
+const aborder = (seance: Seance, qui: string | undefined, adresse: AdresseDeVille | undefined) => {
   if (allerA(seance, qui)) return;
   const lieu = seance.joueur.lieu(), sortie = lieu === undefined ? null : departEnScene(etat(seance), lieu);
   if (sortie) {
@@ -79,7 +79,7 @@ const passer = (seance: Seance, lieu: string) => {
 
 /** Ce que la séance prête à la visite de la ville `ville` : le lieu du groupe et le carnet que garde sa partie, en ligne celui de cette promenade. */
 function groupeEnVisite(seance: Seance, ville: string, jouer: Jouer): GroupeEnVisite {
-  let carnet = carnetDeLaVille(seance.o.partie.etat(), ville);
+  let carnet = carnetDeLaVille(seance.o.partie.etat(), ville), tenu = false;
   return {
     lieu: () => seance.joueur.lieu(),
     dedans() {
@@ -94,8 +94,12 @@ function groupeEnVisite(seance: Seance, ville: string, jouer: Jouer): GroupeEnVi
       garder(seance);
     },
     passer: (lieu) => passer(seance, lieu),
-    conversation: () => conversation(seance),
-    aborder: (qui, adresse) => aborder(seance, qui, adresse),
+    conversation: () => conversation(seance, tenu),
+    aborder(qui, adresse) {
+      tenu = qui !== undefined;
+      aborder(seance, qui, adresse);
+    },
+    sOffre: ({ lieu, service }) => lieu === seance.joueur.lieu() && service !== undefined && serviceQuiSOffre(etat(seance), service),
     repondre: (id) => repondre(seance, id, jouer),
     suivre: (relire) => { if (seance.balade) seance.balade.relire = relire; },
   };

@@ -268,7 +268,7 @@ describe('servir, les villes de l’Atelier', () => {
     const route = 'villes/bourg/habitants';
     const adresse = url + route;
     const poste = { x: 1, z: 2, lacet: 30, poste: true, solM: 4 };
-    const horaires = (position = poste) => [{ debut: 0, fin: 480, tournee: ['auberge', position] }];
+    const horaires = (position = poste) => [{ debut: 0, fin: 480, tournee: ['auberge', position] }, { evenement: 'ronde' }];
     const fiche = { id: 'a', nom: 'A', modele: 'homme', pieces: ['robe', 'bottes'], coiffure: { id: 'barbe-courte' }, horaires: horaires(), repliques: ['Bonjour'] };
     const voisin = { ...fiche, id: 'b' };
     const initial = [{ ...fiche, emploi: 'guet' }, voisin];

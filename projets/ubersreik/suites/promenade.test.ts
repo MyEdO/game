@@ -43,10 +43,10 @@ describe('La promenade du groupe', () => {
     const { $, section, villes, etat, stockage } = enVille('La Marktplatz');
     expect(section.hidden).toBe(true);
     const { groupe } = villes[0].visite;
-    groupe!.noter({ portes: { __door_a: true }, adresses: ['a'] });
+    groupe!.noter({ portes: { __door_a: true }, adresses: ['a'], evenements: ['fete'] });
     villes[0].quitter();
     expect(section.hidden).toBe(false);
-    const carnet = { place: PLACE, portes: { __door_a: true }, adresses: ['a'], habitants: [] };
+    const carnet = { place: PLACE, portes: { __door_a: true }, adresses: ['a'], habitants: [], evenements: ['fete'] };
     expect(carnetDeLaVille(etat(), 'rue-du-48')).toEqual(carnet);
     expect(stockage.getItem('wfrp4.save.ubersreik-joueur.auto'), 'sauvé').toContain('__door_a');
     $(`${EN_SCENE} [data-parcourir]`)!.click();

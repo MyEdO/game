@@ -8,7 +8,7 @@ import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
 const poste = { poste: true, x: 8, z: 7, lacet: 10, solM: 4, adresse: 'pont', assise: { sur: 'siege', hautM: 0.6 } };
 const original = {
   id: 'margot', nom: 'Margot', metier: 'Tisserande', modele: 'adulte', repliques: ['Bonjour.'], pieces: ['robe'],
-  horaires: [{ debut: 360, fin: 600, tournee: ['pont', poste] }, { debut: 720, fin: 780, tournee: [{ ...poste, z: 5 }] }],
+  horaires: [{ debut: 360, fin: 600, tournee: ['pont', poste] }, { evenement: 'foire', tournee: [{ ...poste, z: 5 }] }, { evenement: 'ronde' }],
 };
 const champ = (sel: string) => document.querySelector<HTMLInputElement>(sel)!;
 const statut = () => document.querySelector('[role="status"]')!.textContent;
@@ -25,6 +25,7 @@ async function monter(conflit = false) {
     if (url === 'bourg/releve/habitants/index.json') return Response.json({ modeles: [{
       id: 'adulte', fichier: 'adulte.glb', formesDeTete: ['nez_fort'], groupesDePieces: [{ pieces: ['robe', 'chemise'], obligatoire: true }],
     }] });
+    if (url === 'bourg/releve/evenements.json') return Response.json([{ id: 'foire', nom: 'La foire', adresse: 'pont', debut: 720, fin: 780 }, { id: 'ronde', nom: 'La ronde', adresse: 'pont', debut: 800, fin: 820, tournee: [{ x: 1, z: 2, lacet: 3, poste: true }] }]);
     if (url !== 'villes/ville-test/habitants') throw new Error(url);
     if (init?.method !== 'PUT') return Response.json({ habitants: [habitant], empreinte });
     const corps = JSON.parse(String(init.body));
@@ -113,7 +114,7 @@ it('relit la fiche écrite sous empreinte, garde les adresses et les propriété
   expect(recu).toHaveBeenCalledWith({ empreinte: 17, habitant: {
     ...original, nom: 'Marguerite', repliques: ['Salut !', 'À demain.'], appel: '« Du lin ! »', coiffure: { id: 'moustache' },
     pieces: ['chemise', 'tablier'], variantesPieces: { tablier: { id: 'tablier-de-cuir' } }, formesDeTete: { nez_fort: 0.32 },
-    horaires: [{ debut: 360, fin: 600, tournee: ['pont', { ...poste, x: 4.3 }] }, { debut: 720, fin: 780, tournee: [{ ...poste, z: 5, lacet: -15 }] }],
+    horaires: [{ debut: 360, fin: 600, tournee: ['pont', { ...poste, x: 4.3 }] }, { evenement: 'foire', tournee: [{ ...poste, z: 5, lacet: -15 }] }, { evenement: 'ronde' }],
   } });
   expect(document.querySelector('select')!.textContent).toContain('Marguerite');
   expect(champ('[value="tablier-de-cuir"]').checked).toBe(true);

@@ -38,9 +38,9 @@ export function placeDuGroupe(groupe: GroupeEnVisite, adresses: readonly Adresse
   return place && lieuAutour(adresses, place, lieu) === lieu ? place : null;
 }
 
-/** Suit le groupe dans la ville montée : ses adresses vues se notent, dites à `annoncer`, le lieu voisin où il entre devient le sien,
+/** Suit le groupe dans la ville montée : ses adresses vues et les événements en cours où il passe se notent, dits à `annoncer`, le lieu voisin où il entre devient le sien,
  *  et l'établissement où il entre le mène à son adresse. Rend ce qui note sa place. */
-export function suivreLeGroupe({ adresses, place, poserAdresse }: Pick<ImmersionMontee, 'adresses' | 'place' | 'poserAdresse'>, groupe: GroupeEnVisite, visible: () => boolean, annoncer: (adresse: AdresseDeVille) => void, signal: AbortSignal): () => void {
+export function suivreLeGroupe({ adresses, evenements, place, poserAdresse }: Pick<ImmersionMontee, 'adresses' | 'evenements' | 'place' | 'poserAdresse'>, groupe: GroupeEnVisite, visible: () => boolean, annoncer: (vus: { quoi: 'decouverte' | 'evenement'; nom: string }[]) => void, signal: AbortSignal): () => void {
   let demande: string | undefined, dedans = groupe.dedans();
   const noterSaPlace = () => {
     const ici = place();
@@ -49,10 +49,11 @@ export function suivreLeGroupe({ adresses, place, poserAdresse }: Pick<Immersion
   const relire = () => {
     const ici = visible() ? place() : null;
     if (!ici) return;
-    const { adresses: vues } = groupe.carnet(), neuves = adresses.filter((a) => ecart(a, ici) <= DECOUVERTE_M && !vues.includes(a.id));
-    if (neuves.length) {
-      groupe.noter({ place: ici, adresses: [...vues, ...neuves.map(({ id }) => id)] });
-      annoncer(neuves[0]);
+    const { adresses: vues, evenements: assistes } = groupe.carnet(), autour = adresses.filter((a) => ecart(a, ici) <= DECOUVERTE_M);
+    const neuves = autour.filter((a) => !vues.includes(a.id)), nouveaux = evenements().filter((e) => e.enCours && !assistes.includes(e.id) && autour.some((a) => a.id === e.adresse));
+    if (neuves.length || nouveaux.length) {
+      groupe.noter({ place: ici, adresses: [...vues, ...neuves.map(({ id }) => id)], evenements: [...assistes, ...nouveaux.map(({ id }) => id)] });
+      annoncer([...neuves.slice(0, 1).map(({ nom }) => ({ quoi: 'decouverte' as const, nom })), ...nouveaux.map(({ nom }) => ({ quoi: 'evenement' as const, nom }))]);
     }
     if (groupe.dedans() !== dedans) {
       dedans = groupe.dedans();

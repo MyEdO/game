@@ -8,7 +8,7 @@ import { Group } from 'three';
 import { installerLesHabitants, type Parole } from '../habitants';
 
 /** Le plus long chemin qu'un habitant prenne : `facteur` fois la ligne droite, et `jeuM` mètres. */
-const DETOUR = { facteur: 2, jeuM: 40 };
+export const DETOUR = { facteur: 2, jeuM: 40 };
 const pauseDuDialogue = (im: Immersion, pause: boolean) => {
   im.discussions = Math.max(0, im.discussions + (pause ? 1 : -1));
   im.oeil?.suspendre(!!im.survol || im.discussions > 0);
@@ -43,7 +43,7 @@ export function accueillirLesHabitants(im: Immersion, ville: Ville, { adresses, 
     return !im.espace.regard({ ...enVille(de), h: cote(de) }, { ...enVille(vers), cotes: [cote(vers)] }).blocked;
   }
   void installerLesHabitants(im.racine, im.camera, foule, ville.base, im.vie.signal, {
-    cat: im.cat, origine: im.origine, adresses, habitants: ville.habitants, minute: () => instantDuCiel(im).minute, auPoste: ville.auPoste, aborder: ville.aborder,
+    cat: im.cat, origine: im.origine, adresses, habitants: ville.habitants, minute: () => instantDuCiel(im).minute, auPoste: ville.auPoste, aborder: ville.aborder, sOffre: ville.sOffre,
     libre: (x, z) => horsDuVisiteur(x, z) && libreEnMetres(im, x, z), arriveeLibre: (x, z) => arriveeLibre(im, x, z), seuils,
     stationnement: (x, z) => {
       const point = { x, y: z };

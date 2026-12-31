@@ -1,7 +1,7 @@
-/** CE QUE LE GUIDE D'UNE VILLE SAIT (MyEdO/game#7261) : les adresses, les habitants et les vues que sert sa donnée, ce que le visiteur en connaît, et
+/** CE QUE LE GUIDE D'UNE VILLE SAIT (MyEdO/game#7261) : les adresses, les habitants, les événements et les vues que sert sa donnée, ce que le visiteur en connaît, et
  *  la fiche de chacun, à leurs ids. PUR. */
 import type { CarnetDeVisite } from '../../src/hote/carnetDeVisite';
-import type { AdresseDeVille, Panorama, Presence } from '../immersion/immersion';
+import type { AdresseDeVille, EvenementEnVue, Panorama, Presence } from '../immersion/immersion';
 import type { FicheDuGuide, LigneDuGuide, PointDuGuide, RubriqueDuGuide } from '../kit/guideDeVille';
 import { pourLeFiltre } from '../kit/saisies';
 
@@ -10,6 +10,7 @@ type Point = { x: number; z: number };
 export interface VilleDuGuide {
   adresses: readonly AdresseDeVille[];
   habitants: readonly Presence[];
+  evenements: readonly EvenementEnVue[];
   panoramas: readonly Panorama[];
   carnet: CarnetDeVisite | null;
   nommer: (lieu: string) => string | undefined;
@@ -35,7 +36,8 @@ export function bilanDuCarnet(v: VilleDuGuide): string {
   if (!v.carnet) return '';
   const compte = (parmi: readonly AdresseDeVille[]) => `${parmi.filter((a) => vue(v, a)).length} sur ${parmi.length}`;
   const lieux = v.adresses.filter((a) => a.numero !== undefined), reperes = v.adresses.filter((a) => a.numero === undefined);
-  return [lieux.length && `Lieux du guide : ${compte(lieux)}`, reperes.length && `Repères : ${compte(reperes)}`, v.habitants.length && `Habitants rencontrés : ${rencontres(v).length} sur ${v.habitants.length}`].filter(Boolean).join(' · ');
+  return [lieux.length && `Lieux du guide : ${compte(lieux)}`, reperes.length && `Repères : ${compte(reperes)}`, v.habitants.length && `Habitants rencontrés : ${rencontres(v).length} sur ${v.habitants.length}`,
+    v.evenements.length && `Événements vus : ${v.evenements.filter((e) => v.carnet!.evenements.includes(e.id)).length} sur ${v.evenements.length}`].filter(Boolean).join(' · ');
 }
 
 /** Les lignes des `choses`, chacune sous la rubrique de son titre, dans leur ordre. */
@@ -63,7 +65,8 @@ function ficheDAdresse(v: VilleDuGuide, a: AdresseDeVille): Fiche {
   const passants = rencontres(v).flatMap((h) => h.horaires.filter(({ tournee }) => tournee.some((e) => e.adresse === a.id)).map(({ debut, fin }) => ligneDHabitant(h, `${h.fiche.metier}, de ${heure(debut)} à ${heure(fin)}`)));
   return {
     titre: a.nom, sousTitre: joindre(a.numero ? `nᵒ ${a.numero}` : null, a.lieu !== undefined && v.nommer(a.lieu) || null, aDistance(v, a.arrivee)),
-    dits: v.carnet && !vue(v, a) ? ['Vous n’y êtes pas encore passé.'] : [],
+    dits: [...(v.carnet && !vue(v, a) ? ['Vous n’y êtes pas encore passé.'] : []),
+      ...v.evenements.filter((e) => e.adresse === a.id).map((e) => `${e.nom}, tous les jours de ${heure(e.debut)} à ${heure(e.fin)}${e.enCours ? ' : c’est en ce moment' : ''}.`)],
     rubriques: passants.length ? [{ titre: 'On y croise', lignes: passants }] : [],
   };
 }

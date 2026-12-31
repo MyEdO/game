@@ -86824,7 +86824,20 @@
       "dieu": {
        "id": "sigmar"
       },
-      "label": "Le Grand Temple de Sigmar"
+      "label": "Le Grand Temple de Sigmar",
+      "offres": [
+       {
+        "id": "attendre-les-vepres",
+        "label": "Attendre les prochaines vêpres",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "setTime",
+          "heure": 19
+         }
+        }
+       }
+      ]
      },
      {
       "id": "temple-de-shallya",
@@ -87138,6 +87151,17 @@
          "effet": {
           "type": "document",
           "documentId": "affiche-des-varietes"
+         }
+        }
+       },
+       {
+        "id": "attendre-le-lever-du-rideau",
+        "label": "Attendre le prochain lever du rideau",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "setTime",
+          "heure": 18
          }
         }
        }

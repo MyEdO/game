@@ -82,6 +82,8 @@
   {"id":"quai-du-graal","nom":"Quai du Graal","position":{"x":1102.15,"z":684.75},"arrivee":{"x":1102.15,"z":684.75,"lacet":-82,"tangage":-4}},
   {"id":"ponton-sud-898","nom":"Embarcadère · rive sud","position":{"x":895.5,"z":673.24},"arrivee":{"x":895.5,"z":673.24,"lacet":0,"tangage":-11}},
   {"id":"ponton-nord-850","nom":"Ponton du Teufel · rive nord","position":{"x":850,"z":580.6},"arrivee":{"x":850,"z":580.6,"lacet":180,"tangage":-9}},
+  {"id":"tableau-de-la-marktplatz","nom":"Tableau d’annonces","lieu":"marktplatz","service":"tableau-de-la-marktplatz","position":{"x":955,"z":866},"arrivee":{"x":955,"z":866,"lacet":60,"tangage":4}},
+  {"id":"parvis-de-l-hotel-de-ville","nom":"Parvis de l’Hôtel de Ville","lieu":"marktplatz","service":"parvis-de-l-hotel-de-ville","position":{"x":967,"z":862},"arrivee":{"x":967,"z":862,"lacet":45,"tangage":8}},
   {"id":"marktplatz","nom":"La Marktplatz","lieu":"marktplatz","service":"marktplatz","position":{"x":930,"z":854},"arrivee":{"x":930,"z":854,"lacet":42,"tangage":6}},
   {"id":"pains-de-voyage","nom":"Pains de voyage","lieu":"teubrucke","service":"pains-de-voyage","position":{"x":956.748,"z":543.106},"arrivee":{"x":957.024,"z":546.094,"lacet":-5.274,"tangage":7}},
   {"id":"vis-du-grenier","nom":"Escalier extérieur du Vieux Grenier","lieu":"marchands","position":{"x":1043.386,"z":992.143},"arrivee":{"x":1044.386,"z":992.443,"lacet":-74,"tangage":9}},

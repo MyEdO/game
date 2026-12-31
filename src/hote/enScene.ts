@@ -330,6 +330,9 @@ export function offresDuLieu(s: Partie): OffreDuLieu[] {
   ];
 }
 
+/** Vrai si l'établissement `service` du lieu du groupe a un geste à lui offrir, ouvert ou non. */
+export const serviceQuiSOffre = (s: Partie, service: string): boolean => !!lieuEnVue({ ...s, lieuOuvert: true })?.services.find((x) => x.id === service)?.gestes.some((g) => !g.jamais);
+
 /** Ce que propose qui se tient dans la scène (`interlocuteursEnScene`), l'établissement que tient l'entité `aborde` ou celui que nul n'y tient, ses routes à guetter, l'écran du lieu ouvert ; `null`
  *  sans l'un ni l'autre. MyEdO/game#7827 ; MyEdO/game#7712 */
 function abordeEnScene(s: Partie, aborde: string | null, cat: Catalogue): EnScene['conversation'] {
