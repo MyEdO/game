@@ -38,6 +38,8 @@ const visibles = ({ s }: Raconte) => visiblePlaces(s().worldMap!, conditionCtxDe
 const bourse = ({ s }: Raconte) => toBrass(bourseDeLaCompagnie(s(), s().compagnieDuGroupe));
 const tenue = ({ s }: Raconte) => s().tenants[ICI];
 const nous = ({ s }: Raconte) => ({ compagnie: { id: s().compagnieDuGroupe } });
+/** Les habitants du lieu mis à l'abattage. */
+const auBois = ({ s }: Raconte) => (s().postesDesLieux[ICI]?.travaux?.abattage?.equipe?.milice ?? []).reduce((n, l) => n + l.count, 0);
 const reponses = ({ s }: Raconte) => enScene(s())!.conversation!.reponses.map((x) => x.id);
 
 /** Le groupe paie à Griet ce qui manque aux familles, puis la quitte. */
@@ -77,7 +79,7 @@ describe('la Concession', () => {
     expect(visibles(r)).not.toEqual(expect.arrayContaining([ICI]));
     const avant = bourse(r);
     fonder(r);
-    expect([bourse(r) - avant, tenue(r), lieu(r).effectif, bois(r)]).toEqual([-PRIX, nous(r), { milice: [{ id: 'villageois', count: 12 }] }, 100]);
+    expect([bourse(r) - avant, tenue(r), auBois(r), bois(r)]).toEqual([-PRIX, nous(r), 12, 100]);
     expect(visibles(r)).toEqual(expect.arrayContaining([ICI, TEMPLE]));
     r.parler('swamp-town-place', 'griet');
     expect(reponses(r), 'Griet ne vend pas deux fois').toEqual(['r1']);
@@ -102,6 +104,33 @@ describe('la Concession', () => {
     r.allerA('swamp-town');
     expect(mission()).not.toBe('deforestation');
   }), 120_000);
+
+  it('le premier toit bâti, des défricheurs de Skeggi demandent à rester ; accueillis, ils peuplent le lieu et leurs compagnies y ont leur place', () => aSwampTown((r) => {
+    fonder(r);
+    r.allerA(ICI);
+    r.parler(PLACE, 'joost');
+    expect(reponses(r), 'rien n’est bâti').toHaveLength(4);
+    r.clore();
+    semaine(r, 'construction', { batiment: 'ferme' });
+    r.parler(PLACE, 'joost', 'r2', 'r3');
+    expect([auBois(r), lieu(r).presences ?? []], 'on peut en parler plus tard').toEqual([12, []]);
+    r.clore();
+    r.parler(PLACE, 'joost', 'r1');
+    r.clore();
+    expect([auBois(r), lieu(r).presences]).toEqual([24, ['defricheurs-du-cap', 'defricheurs-de-la-baie']]);
+    r.parler(PLACE, 'joost');
+    expect(reponses(r), 'ils ne redemandent pas').toHaveLength(4);
+    r.clore();
+  }), 120_000);
+
+  it('prise par d’autres, elle n’est pas rasée : Griet le dit et ne la revend pas', () => aSwampTown((r) => {
+    fonder(r);
+    r.ops({ op: 'changerDeTenant', lieu: { lieu: { id: ICI } }, tenant: { faction: { id: 'pirates-de-port-reaver' as never } } });
+    r.parler('swamp-town-place', 'griet', 'r1');
+    expect(reponses(r)).toEqual(['r1']);
+    r.clore();
+    expect(auBois(r)).toBe(12);
+  }), 60_000);
 
   it('un ordre que rien ne permet plus se refuse, et la semaine le redemande', () => aSwampTown((r) => {
     fonder(r);

@@ -1241,8 +1241,8 @@ export const DECLARATIONS_D_OPS = {
    *  (`noyau/tenueFlow.ts`). MSRC 40 l.180 ; #5473 */
   changerDeTenant: nommerChamps(z.strictObject({ op: z.literal('changerDeTenant'), lieu: refDeLieuSchema, tenant: tenantDesigneSchema.nullable() }), { op: { label: "opération" }, lieu: { label: "lieu" }, tenant: { label: "tenant" } }),
   presenceDeFaction: nommerChamps(z.strictObject({ op: z.literal('presenceDeFaction'), lieu: refDeLieuSchema, faction: ref('faction'), presente: z.boolean() }), { op: { label: "opération" }, lieu: { label: "lieu" }, faction: { label: "faction" }, presente: { label: "présente" } }),
-  /** `count` hommes du profil `profil` rejoignent le poste `poste` du lieu `lieu` (`MapPlace.effectif`). MyEdO/game#7672 */
-  peuplerLeLieu: nommerChamps(z.strictObject({ op: z.literal('peuplerLeLieu'), lieu: ref(LIEUX_DU_PROJET), poste: posteDuLieuSchema, profil: ref('creature'), count: nombreDHommesSchema }), { op: { label: "opération" }, lieu: { label: "lieu" }, poste: { label: "poste" }, profil: { label: "profil" }, count: { label: "nombre" } }),
+  /** `count` hommes du profil `profil` rejoignent le poste `poste` du lieu `lieu` (`MapPlace.effectif`), ou l'équipe que ce poste met au travail `travail`. MyEdO/game#7672 */
+  peuplerLeLieu: nommerChamps(z.strictObject({ op: z.literal('peuplerLeLieu'), lieu: ref(LIEUX_DU_PROJET), poste: posteDuLieuSchema, profil: ref('creature'), count: nombreDHommesSchema, travail: ref('travail').optional() }), { op: { label: "opération" }, lieu: { label: "lieu" }, poste: { label: "poste" }, profil: { label: "profil" }, count: { label: "nombre" }, travail: { label: "au travail" } }),
   poserAttitude: nommerChamps(z.strictObject({ op: z.literal('poserAttitude'), faction: ref('faction'), relation: relationSchema }), { op: { label: "opération" }, faction: { label: "faction" }, relation: { label: "relation" } }),
   /** La faction de la compagnie `compagnie` (absente : la compagnie du groupe) ; `null` : elle quitte la sienne. #5474 ;
    *  #5753 */

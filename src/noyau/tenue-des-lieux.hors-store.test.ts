@@ -138,6 +138,16 @@ describe('#7026 — `peuplerLeLieu`', () => {
     expect(bourg()?.scene).toEqual({ id: 'le-village' });
   });
 
+  it('met ses hommes au travail nommé, que le lieu une fois peuplé accueille ; ailleurs, l’op se refuse', () => {
+    const auBois: GameOp = { ...colons, travail: { id: 'abattage' as never } };
+    expect(refusDe(auBois)).toEqual({ motif: 'horsDeLaColonie' });
+    const scenesSelonSesHabitants = { peuple: { id: 'le-village' }, desert: { id: 'la-friche' } };
+    banc.setState((s) => ({ worldMap: { ...s.worldMap!, places: s.worldMap!.places.map((p) => (p.id === BOURG ? { ...p, croissance: { id: 'colonie' as never }, scene: { id: 'la-friche' }, scenesSelonSesHabitants } : p)) } }));
+    expect(refusDe(auBois)).toBeNull();
+    jouer(auBois);
+    expect([bourg()?.effectif?.milice ?? [], g().postesDesLieux[BOURG]?.travaux]).toEqual([[], { abattage: { journees: 0, equipe: { milice: [{ id: 'soldat', count: 12 }] } } }]);
+  });
+
   it('refuse un lieu absent de la carte', () => {
     expect([refusDe(colons), refusDe({ ...colons, lieu: { id: 'nulle-part' as never } })]).toEqual([null, expect.objectContaining({})]);
   });

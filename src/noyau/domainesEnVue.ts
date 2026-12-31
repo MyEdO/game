@@ -24,6 +24,7 @@ import { condCtx } from './bourseFlow';
 import { tenueDuNoeud } from './carteEnVue';
 import { biensDesHeros } from './developpement';
 import { entrepriseDe, interetDu, niveauxEffectifs, sourcesDeLEntreprise } from './entreprises';
+import { ravitaillementApporte } from './recoltes';
 import type { Jeu } from './etat';
 import { gardeEnVue } from './gardeEnVue';
 import { fretDuLieu, nomDeLaMarchandise } from './etatsDesLieux';
@@ -107,19 +108,20 @@ export function domainesEnVue(s: Etat) {
   const contexte = condCtx(() => s);
   const cat = catalogueDu(s);
   const duGroupe = new Set(biensDesHeros(s).map(({ ref }) => cleDuNoeud(ref)));
-  const vue = { cat, colonie: (lieu: IdDeLieu) => lieuxDeLaVille(s.worldMap, lieu), ravitaillementEchange: s.ravitaillementEchange, niveauxEffectifs: niveauxEffectifs(s) };
+  const vue = { cat, colonie: (lieu: IdDeLieu) => lieuxDeLaVille(s.worldMap, lieu), ravitaillementApporte: ravitaillementApporte(s), niveauxEffectifs: niveauxEffectifs(s) };
   return visiblePlaces(s.worldMap, contexte).map((lieu) => {
     const { id } = lieu;
     const auLieu = contexte.monde ? { ...contexte, monde: { ...contexte.monde, lieuEvalue: id } } : contexte;
     const vacants = structuresVacantes(lieu, vue);
     const fret = new Set((s.fretDesLieux[id] ?? []).map((lot) => lot.cargoId));
     const mecenat = s.mecenes[id];
-    const paliers = lieu.croissance ? croissanceDuLieu(lieu, cat)?.paliers.filter((p) => !evalCondition(p.prerequis, auLieu)) ?? [] : [];
+    const croissance = lieu.croissance && croissanceDuLieu(lieu, cat);
+    const paliers = croissance?.paliers.filter((p) => !evalCondition(p.prerequis, auLieu)) ?? [];
     return {
       id, nom: lieu.label, ici: ici?.id === id, ...tenue(s, { lieu: id }),
       garde: gardeEnVue(s, id),
       taille: tailleDuLieu(lieu, contexte), richesse: richesseDuLieu(lieu, contexte),
-      colonie: lieu.croissance && {
+      colonie: croissance && {
         ravitaillement: ravitaillementDuLieu(lieu, vue), echange: s.ravitaillementEchange[id] ?? 0,
         commerce: commerceDuLieu(lieu, contexte), mecene: mecenat && s.favors.find((f) => f.id === mecenat.faveur)?.owedTo,
         jungle: s.jungle[id], blocus: s.blocus[id],

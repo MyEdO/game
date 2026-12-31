@@ -202,7 +202,7 @@ export function cloreLInterlude(get: Get, set: Set): void {
   // LDB 23 l.147 ; #509
   resetInterruptedFavorProgress(get, set);
   const periode = get().entreDeuxAventures;
-  set({ interlude: null, entreDeuxAventures: periode && periodeALaCloture({ ...itl, ...get().interlude }, periode.ouverte), ambitionsSoldees: [], screen: 'campaign', ...touchActors(get()) });
+  set({ interlude: null, entreDeuxAventures: periode && periodeALaCloture({ ...itl, ...get().interlude }, periode), ambitionsSoldees: [], screen: 'campaign', ...touchActors(get()) });
   for (const l of lines) get().ecrireAuJournal(l);
   const suite: SuiteDuReposDInterlude = structuredClone({ lots: devis.lots, testsDeGain: devis.testsDeGain, impayes });
   sleepParty(get, set, devis.jours, { fedDaily: regle('argent-a-gaspiller', get().catalogue) ? 'offert' : 'paye', travail: true, suite: [{ verbe: 'terminerLInterlude', suite }] });

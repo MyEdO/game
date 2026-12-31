@@ -124881,11 +124881,39 @@
       },
       {
        "when": {
+        "kind": "all",
+        "of": [
+         {
+          "kind": "flag",
+          "expr": "concession_fondee"
+         },
+         {
+          "kind": "not",
+          "of": {
+           "kind": "croissance",
+           "lieu": {
+            "lieu": {
+             "id": "la-concession"
+            }
+           },
+           "croissance": {
+            "id": "colonie"
+           }
+          }
+         }
+        ]
+       },
+       "noeud": {
+        "id": "rasee"
+       }
+      },
+      {
+       "when": {
         "kind": "flag",
         "expr": "concession_fondee"
        },
        "noeud": {
-        "id": "rasee"
+        "id": "prise"
        }
       }
      ],
@@ -124980,14 +125008,14 @@
          "when": {
           "kind": "not",
           "of": {
-           "kind": "tenant",
+           "kind": "croissance",
            "lieu": {
             "lieu": {
              "id": "la-concession"
             }
            },
-           "tenant": {
-            "compagnie": "groupe"
+           "croissance": {
+            "id": "colonie"
            }
           }
          },
@@ -125027,7 +125055,10 @@
                "profil": {
                 "id": "villageois"
                },
-               "count": 12
+               "count": 12,
+               "travail": {
+                "id": "abattage"
+               }
               },
               {
                "op": "apporterDuFret",
@@ -125108,14 +125139,14 @@
          "when": {
           "kind": "not",
           "of": {
-           "kind": "tenant",
+           "kind": "croissance",
            "lieu": {
             "lieu": {
              "id": "la-concession"
             }
            },
-           "tenant": {
-            "compagnie": "groupe"
+           "croissance": {
+            "id": "colonie"
            }
           }
          },
@@ -125155,7 +125186,10 @@
                "profil": {
                 "id": "villageois"
                },
-               "count": 12
+               "count": 12,
+               "travail": {
+                "id": "abattage"
+               }
               },
               {
                "op": "apporterDuFret",
@@ -125268,14 +125302,14 @@
          "when": {
           "kind": "not",
           "of": {
-           "kind": "tenant",
+           "kind": "croissance",
            "lieu": {
             "lieu": {
              "id": "la-concession"
             }
            },
-           "tenant": {
-            "compagnie": "groupe"
+           "croissance": {
+            "id": "colonie"
            }
           }
          },
@@ -125315,7 +125349,10 @@
                "profil": {
                 "id": "villageois"
                },
-               "count": 12
+               "count": 12,
+               "travail": {
+                "id": "abattage"
+               }
               },
               {
                "op": "apporterDuFret",
@@ -125376,6 +125413,34 @@
         {
          "id": "r2",
          "label": "« Pas maintenant. »"
+        }
+       ]
+      },
+      {
+       "id": "prise",
+       "desc": "*Elle serre son marteau.*\n\n« Vous êtes au courant ? D’autres ont pris la Concession. Joost et les familles sont toujours là-bas, mais ce n’est plus vous qui décidez. »",
+       "relu": "« Joost est encore là-bas. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« Je vais la reprendre. »",
+         "next": {
+          "id": "reprendre"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "reprendre",
+       "desc": "« Alors allez-y avec du monde. Et ne brûlez pas les maisons, s’il vous plaît. On vient de les finir. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "S’éloigner."
         }
        ]
       }
@@ -127005,6 +127070,58 @@
        "noeud": {
         "id": "menace"
        }
+      },
+      {
+       "when": {
+        "kind": "all",
+        "of": [
+         {
+          "kind": "tenant",
+          "lieu": {
+           "lieu": {
+            "id": "la-concession"
+           }
+          },
+          "tenant": {
+           "compagnie": "groupe"
+          }
+         },
+         {
+          "kind": "etablissements",
+          "lieu": {
+           "lieu": {
+            "id": "la-concession"
+           }
+          },
+          "sortes": [
+           "ferme",
+           "fortification",
+           "port-de-colonie",
+           "monument",
+           "lieu-de-divertissement",
+           "capitole"
+          ],
+          "min": 1
+         },
+         {
+          "kind": "not",
+          "of": {
+           "kind": "presente",
+           "lieu": {
+            "lieu": {
+             "id": "la-concession"
+            }
+           },
+           "faction": {
+            "id": "defricheurs-du-cap"
+           }
+          }
+         }
+        ]
+       },
+       "noeud": {
+        "id": "arrivants"
+       }
       }
      ],
      "nodes": [
@@ -127165,6 +127282,167 @@
            }
           }
          }
+        }
+       ]
+      },
+      {
+       "id": "arrivants",
+       "desc": "*Il montre trois barques tirées sur la berge.*\n\n« Elles sont arrivées ce matin. Des gens de Skeggi. Ils ont vu de la fumée et un toit neuf, et ils demandent s’ils peuvent s’installer chez nous. »",
+       "relu": "« Ils attendent toujours près des barques. On leur dit quoi ? »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« Qu’ils restent. »",
+         "note": "Douze habitants de plus, et deux compagnies de défricheurs qui passeront par ici",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "presenceDeFaction",
+             "lieu": {
+              "lieu": {
+               "id": "la-concession"
+              }
+             },
+             "faction": {
+              "id": "defricheurs-du-cap"
+             },
+             "presente": true
+            },
+            {
+             "op": "presenceDeFaction",
+             "lieu": {
+              "lieu": {
+               "id": "la-concession"
+              }
+             },
+             "faction": {
+              "id": "defricheurs-de-la-baie"
+             },
+             "presente": true
+            },
+            {
+             "op": "peuplerLeLieu",
+             "lieu": {
+              "id": "la-concession"
+             },
+             "poste": "milice",
+             "profil": {
+              "id": "villageois"
+             },
+             "count": 12,
+             "travail": {
+              "id": "abattage"
+             }
+            }
+           ]
+          }
+         },
+         "next": {
+          "id": "restent"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Qui sont-ils ? »",
+         "next": {
+          "id": "qui"
+         }
+        },
+        {
+         "id": "r3",
+         "label": "« Parlons d’autre chose. »",
+         "next": {
+          "id": "accueil"
+         }
+        }
+       ]
+      },
+      {
+       "id": "qui",
+       "desc": "« Des défricheurs, avec leurs familles. Ils ont leurs haches et de quoi manger pour commencer. Ils cherchent un endroit où revenir entre deux voyages dans la jungle. Skeggi leur prend trop cher. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« Qu’ils restent. »",
+         "note": "Douze habitants de plus, et deux compagnies de défricheurs qui passeront par ici",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "presenceDeFaction",
+             "lieu": {
+              "lieu": {
+               "id": "la-concession"
+              }
+             },
+             "faction": {
+              "id": "defricheurs-du-cap"
+             },
+             "presente": true
+            },
+            {
+             "op": "presenceDeFaction",
+             "lieu": {
+              "lieu": {
+               "id": "la-concession"
+              }
+             },
+             "faction": {
+              "id": "defricheurs-de-la-baie"
+             },
+             "presente": true
+            },
+            {
+             "op": "peuplerLeLieu",
+             "lieu": {
+              "id": "la-concession"
+             },
+             "poste": "milice",
+             "profil": {
+              "id": "villageois"
+             },
+             "count": 12,
+             "travail": {
+              "id": "abattage"
+             }
+            }
+           ]
+          }
+         },
+         "next": {
+          "id": "restent"
+         }
+        },
+        {
+         "id": "r3",
+         "label": "« Parlons d’autre chose. »",
+         "next": {
+          "id": "accueil"
+         }
+        }
+       ]
+      },
+      {
+       "id": "restent",
+       "desc": "*Il siffle vers la berge. On commence à décharger.*\n\n« Ça fait douze personnes de plus au bois. Si la ferme ne suffit plus, on peut en envoyer chasser. Dites-moi qui fait quoi. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« Que faut-il bâtir ? »",
+         "next": {
+          "id": "batir"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "S’éloigner."
         }
        ]
       }

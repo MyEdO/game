@@ -737,16 +737,17 @@ const bienDInterludeSchema = z.strictObject({
 
 /** L'événement tiré d'un héros d'intermède (`InterludeHeroState.evenement`) à la frontière de la save : sa table, au
  *  catalogue de la partie, et son jet, un entier dans les faces du dé de la table ; et le héros qui a inversé son jet cet
- *  interlude (`InterludeState.inversion`), un héros de l'intermède ; l'établissement dont l'Événement se joue (`bienEnJeu`) et
+ *  interlude (`InterludeState.inversion`), un héros de l'intermède ou de la période `periode` qu'il poursuit ; l'établissement dont l'Événement se joue (`bienEnJeu`) et
  *  les clés de ceux qui en ont tiré un (`biensTires`), de même des Contacts (`contactEnJeu`, `contactsTires`), et les tables
  *  que le groupe a tirées (`tablesTirees`).
  *  La période entre deux aventures garde les mêmes. Lustria 86 l.100 ; Lustria 87 l.7 ; MyEdO/game#5480 ; DSLF 053 l.9 ; DSLF 060 l.5 */
-function evenementsDInterludeRefuses(itl: DonneesDeSave['interlude'] | DonneesDeSave['entreDeuxAventures'], cat: Catalogue): boolean {
+function evenementsDInterludeRefuses(itl: DonneesDeSave['interlude'] | DonneesDeSave['entreDeuxAventures'], cat: Catalogue, periode?: DonneesDeSave['entreDeuxAventures']): boolean {
   const inversion = itl?.inversion;
-  if (inversion !== undefined && !Object.prototype.hasOwnProperty.call(itl?.perHero ?? {}, inversion)) return true;
+  if (inversion !== undefined && ![itl, periode].some((x) => Object.prototype.hasOwnProperty.call(x?.perHero ?? {}, inversion))) return true;
   const { bienEnJeu, biensTires, contactEnJeu, contactsTires, tablesTirees }: Partial<Pick<InterludeState, 'bienEnJeu' | 'biensTires' | 'contactEnJeu' | 'contactsTires' | 'tablesTirees'>> = itl ?? {};
   if (!bienDInterludeSchema.safeParse({ bienEnJeu, biensTires, contactEnJeu, contactsTires, tablesTirees }).success) return true;
   return Object.values(itl?.perHero ?? {}).some((st) => {
+    if (!z.array(z.string()).optional().safeParse(st?.sejours).success) return true;
     const ev = st?.evenement;
     if (!ev) return false;
     if (!entreeDe('effectTables', ev.tableId, cat)) return true;
@@ -1017,7 +1018,7 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
     || !z.record(z.string(), z.int().nonnegative()).safeParse(data.tresors ?? {}).success) return true;
   if (!parserSousCatalogue(accordsSchema, data.accords, cat).success || !parserSousCatalogue(pourparlersSchema, data.pourparlers, cat).success) return true;
   if (!factions.every((id) => entreeDe('factions', id, cat)) || tourRefuse(data, resolu, cat) || etatsDEtapeRefuses(data) || etatsParLieuRefuses(data, cat) || sitesRefuses(data, cat) || objetsRefuses(data, cat) || cargaisonsRefusees(data, cat) || piecesRefusees(data, cat) || rumeursRefusees(data, cat)
-    || evenementsDInterludeRefuses(data.interlude, cat) || evenementsDInterludeRefuses(data.entreDeuxAventures, cat) || periodeRefusee(data) || entreprisesRefusees(data, cat)
+    || evenementsDInterludeRefuses(data.interlude, cat, data.entreDeuxAventures) || evenementsDInterludeRefuses(data.entreDeuxAventures, cat) || periodeRefusee(data) || entreprisesRefusees(data, cat)
     || entreprisesDeDepartRefusees(data, cat)) return true;
   if (!services.every((sv) => parserSousCatalogue(tenueDuNoeudSchema, sv, cat).success)
     || !lieux.every((p) => parserSousCatalogue(tenueDuLieuSchema, p, cat).success)) return true;

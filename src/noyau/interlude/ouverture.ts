@@ -15,6 +15,7 @@ import { lieuDuGroupe } from '../worldMap';
 import { ecrireLesEntreprises, etablissementsDEntreprise, entreprisesPurgees } from '../entreprises';
 import { evalCondition } from '../../engine/flowCore';
 import { apportAtteint, avecLaBenediction, etablissementsBatis, niveauEnVue, structuresVacantes } from '../../engine/croissances';
+import { cleDuNoeud } from '../../data/schemas/grammaire/lieu';
 import { contexteDeNaissanceDObjet } from '../../engine/items/naissance';
 import { recevoirLObjet } from '../../engine/items/reception';
 import { unitesDeLObjet } from '../../engine/items/inventaire';
@@ -156,7 +157,8 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
       continue;
     }
     if (o.genre === 'expedition') {
-      if (hero) expeditions.push(etapeDeLExpedition(hero, o));
+      if (periode) enAttente.push(o); // Lustria 88 l.78
+      else if (hero) expeditions.push(etapeDeLExpedition(hero, o));
       continue;
     }
     if (!hero) continue;
@@ -212,7 +214,8 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
 /** Les séjours que vaut l'interlude ouvert au lieu où se tient le groupe : pour chaque établissement bâti en fonction du
  *  lieu, la rangée `auSejour` de son niveau atteint (`apportAtteint`), la Bénédiction de l'établissement nommée dans ses ops
  *  (`avecLaBenediction`), jouée une fois par `jouerLaRangee` sur les participants quand son `when` est vrai au lieu, toutes
- *  évaluées avant d'en jouer aucune. Rend les lignes du journal. Lustria 86 l.82, l.90, l.100 */
+ *  évaluées avant d'en jouer aucune ; ce qu'elle vaut pour la prochaine aventure se donne une fois par période à chacun
+ *  (`InterludeHeroState.sejours`). Rend les lignes du journal. Lustria 86 l.82, l.90, l.100 */
 function jouerLesSejours(get: Get, set: Set): EntreeDuJournal[] {
   const ici = lieuDuGroupe(get());
   const ctx = conditionCtxDe(get());
@@ -223,8 +226,14 @@ function jouerLesSejours(get: Get, set: Set): EntreeDuJournal[] {
     const sorte = entreeDe('lieuxServices', sv.kind.id, cat);
     const sejour = vacants.has(sv.id) ? undefined : apportAtteint(sorte?.niveaux, niveauEnVue(ctx.monde!, ici.id, sv), 'auSejour');
     const ops = sv.benediction ? avecLaBenediction(sejour?.ops ?? [], sv.benediction.id, sv.dieu?.id) : sejour?.ops ?? [];
-    return sejour && (!sejour.when || evalCondition(sejour.when, ctx, cat)) ? [{ label: sv.label ?? sorte?.label, ops }] : [];
+    return sejour && (!sejour.when || evalCondition(sejour.when, ctx, cat)) ? [{ cle: cleDuNoeud({ lieu: ici.id, etablissement: sv.id }), label: sv.label ?? sorte?.label, ops }] : [];
   });
-  const heros = get().party.filter((h) => !h.dead && get().interlude?.perHero[h.id]);
-  return dus.flatMap((rangee) => jouerLaRangee(get, set, rangee, heros, 'chaqueHeros'));
+  const { interlude } = get();
+  const heros = get().party.filter((h) => !h.dead && interlude?.perHero[h.id]);
+  const lignes = dus.flatMap(({ cle, label, ops }) => {
+    const [deja, neufs] = [true, false].map((l) => heros.filter((h) => (interlude?.perHero[h.id].sejours?.includes(cle) ?? false) === l));
+    return [...jouerLaRangee(get, set, { label, ops }, neufs, 'chaqueHeros'), ...jouerLaRangee(get, set, { label, ops: ops.filter((o) => !('pourLaProchaineAventure' in o)) }, deja, 'chaqueHeros')];
+  });
+  set((s) => ({ interlude: s.interlude && { ...s.interlude, perHero: Object.fromEntries(Object.entries(s.interlude.perHero).map(([id, st]) => [id, dus.length && heros.some((h) => h.id === id) ? { ...st, sejours: [...new Set([...st.sejours ?? [], ...dus.map(({ cle }) => cle)])] } : st])) } }));
+  return lignes;
 }

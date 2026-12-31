@@ -8,6 +8,7 @@ import type { Combatant } from '../engine/types';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ChefDePoste, Compagnie, Jeu, LotDePrisonniers, MembreDeLaReserve } from './etat';
 import { enceinteDuLieu } from './constructionsDuLieu';
+import { refusDuTravailAuLieu } from './recoltes';
 import type { Get, Set } from './flowTypes';
 import type { IdDeCompagnie } from './designations';
 import type { IdDeLieu } from '../lib/idDeLieu';
@@ -472,26 +473,27 @@ function refusDuBord(s: Jeu & CatalogueDeLaPartie, c: Compagnie, a: Affectation)
   return a.vers.role !== undefined && a.de.lieu !== undefined && postesRecrutables(s, s.catalogue) < a.nombre ? { motif: 'equipageComplet' } : null;
 }
 
-/** Ce qui refuse l'affectation `a` où un bout est un travail de défense : l'autre bout n'est pas le même poste du même lieu ; un travail que ce lieu ouvert n'a
- *  pas (`enceinteDuLieu`), ou qu'il a fini ; plus de bras qu'il n'en occupe par jour ; `null` : les hommes y vont, ou en reviennent. PUR. EERC 103 l.13, l.39 */
+/** Ce qui refuse l'affectation `a` où un bout est un travail : l'autre bout n'est pas le même poste du même lieu ; un travail qui ne s'y fait
+ *  pas (`seFaitAuLieu`), ou qui est fini ; plus de bras qu'il n'en occupe par jour ; `null` : les hommes y vont, ou en reviennent. PUR. EERC 103 l.13, l.39 */
 function refusDuTravail(s: Jeu & CatalogueDeLaPartie, { de, vers, nombre }: Affectation): RaisonDuRefus | null {
   if (de.travail === undefined && vers.travail === undefined) return null;
   if (de.lieu !== vers.lieu || de.poste !== vers.poste || de.travail === vers.travail) return { motif: 'travailAuLieu' };
   if (vers.travail === undefined) return null;
-  const { journees, parJour = Infinity } = garanti(entreeDe('massBattleTravaux', vers.travail, s.catalogue), vers.travail, 'travail de défense');
+  const travail = garanti(entreeDe('massBattleTravaux', vers.travail, s.catalogue), vers.travail, 'travail'), { journees, parJour = Infinity } = travail;
   const chantier = s.postesDesLieux[vers.lieu]?.travaux?.[vers.travail];
-  if (enceinteDuLieu(s, placeById(s.worldMap!, vers.lieu)) === undefined) return { motif: 'lieuOuvert' };
+  const pasIci = refusDuTravailAuLieu(s, vers.lieu, travail);
+  if (pasIci) return pasIci;
   if ((chantier?.journees ?? 0) >= journees) return { motif: 'travailFini', travail: { id: vers.travail } };
   const places = parJour - nombreDHommes(chantier?.equipe);
   return places < nombre ? { motif: 'equipeComplete', travail: { id: vers.travail }, places } : null;
 }
 
 /** Combien d'hommes du profil `profil` sont en armes au bout `{ lieu, poste, travail }` : au travail où les a mis le poste, au poste du lieu, ou, sans lieu,
- *  dans les rangs de la compagnie `c`. PUR. */
-function auPoste(s: Jeu & CatalogueDeLaPartie, c: Compagnie, profil: HommeDuLieu['id'], { lieu, poste, travail }: Exclude<BoutDAffectation, { role: Id<'crewRole'> }>): number {
+ *  dans les rangs de la compagnie `c` ; `aLaRecolte`, où la milice va en toute saison. PUR. MSRC 40 l.269 */
+function auPoste(s: Jeu & CatalogueDeLaPartie, c: Compagnie, profil: HommeDuLieu['id'], { lieu, poste, travail }: Exclude<BoutDAffectation, { role: Id<'crewRole'> }>, aLaRecolte: boolean): number {
   if (travail !== undefined) return troupesDe(s.postesDesLieux[lieu]?.travaux?.[travail]?.equipe).find((t) => t.poste === poste && t.id === profil)?.nombre ?? 0;
-  const source = lieu === undefined ? c.effectif : placeById(s.worldMap!, lieu)?.effectif;
-  return troupesDe(effectifEnArmes(source ?? {}, currentSeason(s.gameTime, catalogueDu(s)))).find((t) => t.poste === poste && t.id === profil)?.nombre ?? 0;
+  const source = (lieu === undefined ? c.effectif : placeById(s.worldMap!, lieu)?.effectif) ?? {};
+  return troupesDe(aLaRecolte ? source : effectifEnArmes(source, currentSeason(s.gameTime, catalogueDu(s)))).find((t) => t.poste === poste && t.id === profil)?.nombre ?? 0;
 }
 
 /** Ce qui refuse l'affectation `a` à la compagnie `id` : en combat, sous une rencontre révélée, inconnue, en route ou hors carte ; un lieu hors de la
@@ -520,7 +522,8 @@ export function refusDAffecter(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, 
   }
   if (rangs.some(({ lieu, poste }) => chefRival(s, lieu, poste, id))) return { motif: 'chefRival' };
   if (a.de.lieu !== undefined && a.de.travail === undefined && postesRefuses(s, a.de.lieu).includes(a.de.poste)) return { motif: 'posteRefuseDeServir', poste: a.de.poste };
-  const hommes = a.de.role === undefined ? auPoste(s, c, a.profil, a.de) : (s.vessel?.crew ?? []).reduce((n, h) => n + (h.role === a.de.role ? h.count : 0), 0);
+  const aLaRecolte = a.vers.travail !== undefined && entreeDe('massBattleTravaux', a.vers.travail, s.catalogue)?.recolte !== undefined;
+  const hommes = a.de.role === undefined ? auPoste(s, c, a.profil, a.de, aLaRecolte) : (s.vessel?.crew ?? []).reduce((n, h) => n + (h.role === a.de.role ? h.count : 0), 0);
   return refusDuBord(s, c, a) ?? refusDuTravail(s, a) ?? (hommes < a.nombre ? { motif: 'hommesManquants', hommes } : null);
 }
 

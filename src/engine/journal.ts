@@ -1135,7 +1135,7 @@ export type RaisonDuRefus =
   | { motif: 'approcheFaite'; compagnie: NomDeDonnee; lieu: NomDeDonnee }
   | { motif: 'statutTropBas'; statut: Status }
   | { motif: 'siegeDUneAutreClasse'; classes: readonly string[] }
-  | { motif: 'affectationVide' | 'miliceAuLieu' | 'guetNonCommande' | 'posteTenu' | 'sansPoste' | 'travailAuLieu' | 'lieuOuvert' | 'habitantsCalmes' | 'dejaIndemnises' }
+  | { motif: 'affectationVide' | 'miliceAuLieu' | 'guetNonCommande' | 'posteTenu' | 'sansPoste' | 'travailAuLieu' | 'lieuOuvert' | 'horsDeLaColonie' | 'habitantsCalmes' | 'dejaIndemnises' }
   | { motif: 'travailFini'; travail: { id: string } }
   | { motif: 'equipeComplete'; travail: { id: string }; places: number }
   | { motif: 'posteRefuseDeServir'; poste: PosteDuLieu }

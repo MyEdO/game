@@ -1267,7 +1267,7 @@ export interface EtatDeJeu {
   }) | null;
   /** Interlude « Entre deux aventures » (LDB 22-23, Jalon 5) — état + dépôts bancaires + commandes. */
   interlude: InterludeState | null;
-  /** La période entre deux aventures en cours sous un tour de campagne (`noyau/interlude/periode.ts`). MyEdO/game#7026 */
+  /** La période entre deux aventures en cours (`noyau/interlude/periode.ts`). MyEdO/game#7026 */
   entreDeuxAventures: PeriodeEntreDeuxAventures | null;
   bank: BankDeposit[];
   /** Ce qui attend un interlude à venir : l'article commandé (`articleACommander`, LDB 23 l.180 ; ADE3 69 l.13), l'expédition financée et sa mise en CO

@@ -25,8 +25,11 @@ import type { Combatant } from '../engine/types';
 import type { RaisonDuRefus } from '../engine/journal';
 import { avecLaCompagnie, compagnieDeLOp, effectifDeLaCompagnie, refusDeLaCompagnieDeLOp } from './compagnies';
 import { batir } from './developpement';
+import { mettreAuTravail } from './travauxDuLieu';
+import { refusDuTravailAuLieu } from './recoltes';
 import { entrepriseDuHeros } from './entreprises';
 import { ecrireActeur } from './monde/combatants';
+import { garanti } from '../lib/garanti';
 
 type ChangerDeTenant = Extract<OpDeLaTenue, { op: 'changerDeTenant' }>;
 type EtatDeLaTenue = Pick<Jeu, 'worldMap' | 'tenants' | 'ententes' | 'etats' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'gameTime'> & Partial<CatalogueDeLaPartie>;
@@ -55,6 +58,12 @@ export const avecLeTenant = (tenants: TenantsPoses, ref: RefDeLieu, tenant: Tena
 const tenantPose = (o: ChangerDeTenant, s: Pick<Jeu, 'etats' | 'compagnies' | 'compagnieDuGroupe'>): Tenant | null | undefined =>
   (o.tenant === null ? null : tenantDesigne(o.tenant, s));
 
+/** La carte `carte` où les hommes de `o` rejoignent leur poste, le lieu dans sa scène peuplée. */
+function cartePeuplee(carte: WorldMap, { lieu, poste, profil, count }: Extract<OpDeLaTenue, { op: 'peuplerLeLieu' }>): WorldMap {
+  const { effectif = {}, scenesSelonSesHabitants } = placeById(carte, lieu.id)!;
+  return majLieu(carte, lieu.id, { effectif: avecLesHommes(effectif, { poste, id: profil.id }, count), ...(scenesSelonSesHabitants && { scene: scenesSelonSesHabitants.peuple }) });
+}
+
 /** Le refus pur de l'op de la tenue `o` sur l'état `s` : un nœud absent de la carte de l'état, une faction inconnue du
  *  catalogue de la partie ou qui n'admet pas les membres de la compagnie qui s'y rallie (`refusDeLaBande`,
  *  MyEdO/game#5215), un héros ou une compagnie que l'état ne désigne pas ; `null` : elle se joue. */
@@ -66,7 +75,7 @@ export function refusDeLOpDeLaTenue(o: OpDeLaTenue, s: EtatDeLaTenue): RaisonDuR
       return refusDuNoeud(s, refDeLieuDe(o.lieu)) ?? (tenant !== null && 'faction' in tenant ? refusDeLaFaction(s, tenant.faction.id) : null);
     }
     case 'presenceDeFaction': return refusDuNoeud(s, refDeLieuDe(o.lieu)) ?? refusDeLaFaction(s, o.faction.id);
-    case 'peuplerLeLieu': return refusDuNoeud(s, { lieu: o.lieu.id });
+    case 'peuplerLeLieu': return refusDuNoeud(s, { lieu: o.lieu.id }) ?? (o.travail ? refusDuTravailAuLieu({ ...s, worldMap: cartePeuplee(s.worldMap!, o) }, o.lieu.id, garanti(entreeDe('massBattleTravaux', o.travail.id, catalogueDu(s)), o.travail.id, 'travail')) : null);
     case 'poserAttitude': return refusDeLaFaction(s, o.faction.id) ?? refusDeLaFaction(s, o.relation.faction.id);
     case 'changerDeFaction': return refusDeLaCompagnieDeLOp(s, compagnieDeLOp(o, s)) ?? (o.faction === null ? null
       : refusDeLaFaction(s, o.faction.id) ?? refusDeLaBande(o.faction.id, effectifDeLaCompagnie(s, compagnieDeLOp(o, s)), catalogueDu(s)));
@@ -88,10 +97,7 @@ export function apresLOpDeLaTenue(o: OpDeLaTenue, s: EtatDeLaTenue): EcritDeLaTe
         return o.presente ? [...autres, id] : autres;
       }) };
     }
-    case 'peuplerLeLieu': {
-      const { effectif = {}, scenesSelonSesHabitants } = placeById(worldMap!, o.lieu.id)!;
-      return { ...tel, worldMap: majLieu(worldMap!, o.lieu.id, { effectif: avecLesHommes(effectif, { poste: o.poste, id: o.profil.id }, o.count), ...(scenesSelonSesHabitants && { scene: scenesSelonSesHabitants.peuple }) }) };
-    }
+    case 'peuplerLeLieu': return { ...tel, worldMap: cartePeuplee(worldMap!, o) };
     case 'poserAttitude':
       return { ...tel, ententes: { ...ententes, [o.faction.id]: { ...ententes[o.faction.id], [o.relation.faction.id]: ententePosee(o.relation.attitude, s.gameTime, catalogueDu(s)) } } };
     case 'changerDeFaction': {
@@ -103,7 +109,9 @@ export function apresLOpDeLaTenue(o: OpDeLaTenue, s: EtatDeLaTenue): EcritDeLaTe
 
 /** Joue l'op de la tenue `o` sur l'état de la partie. */
 export function jouerLOpDeLaTenue(get: Get, set: Set, o: OpDeLaTenue): [] {
+  const refusee = refusDeLOpDeLaTenue(o, get()) !== null;
   set(apresLOpDeLaTenue(o, get()));
+  if (o.op === 'peuplerLeLieu' && o.travail && !refusee) mettreAuTravail(get, set, o.lieu.id, o.travail.id, { poste: o.poste, id: o.profil.id }, o.count);
   return [];
 }
 

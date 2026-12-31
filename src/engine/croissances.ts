@@ -122,13 +122,13 @@ export function niveauSousLesMarques(s: Pick<EtablissementCompte, 'kind' | 'marq
 /** Un lieu dont le ravitaillement se compte : son id et ses établissements. */
 type LieuCompte = Pick<LieuQuiCroit, 'id' | 'services'>;
 
-/** Ce que lit le ravitaillement d'un lieu hors de sa carte : le catalogue de la partie (l'ordre de vacance) et l'échange
- *  de ravitaillement de chaque lieu (`EtatDeJeu.ravitaillementEchange`), signé, et les lieux d'une même colonie. */
+/** Ce que lit le ravitaillement d'un lieu hors de sa carte : le catalogue de la partie (l'ordre de vacance), ce que chaque lieu
+ *  reçoit d'ailleurs que de ses structures (`ravitaillementApporte`, `noyau/recoltes.ts`), signé, et les lieux d'une même colonie. */
 export interface VueDuRavitaillement {
   readonly cat: Catalogue;
   /** Les lieux d'une même colonie que le lieu, lui compris : ceux de sa ville (`lieuxDeLaVille`), dont le ravitaillement se compte ensemble. Lustria 86 l.19, l.30 */
   readonly colonie: (lieu: IdDeLieu) => readonly LieuCompte[];
-  readonly ravitaillementEchange: Readonly<Partial<Record<IdDeLieu, number>>>;
+  readonly ravitaillementApporte: Readonly<Partial<Record<IdDeLieu, number>>>;
   /** Le niveau dont chaque établissement d'Entreprise a les avantages, par clé de nœud (`cleDuNoeud`), que le noyau
    *  dérive de l'état (`niveauxEffectifs`) ; absent, le niveau bâti. ADE3 09 l.11, l.115 */
   readonly niveauxEffectifs?: Readonly<Partial<Record<string, number>>>;
@@ -143,7 +143,12 @@ export interface LieuQuiCroit {
   readonly richesse?: number;
   readonly croissance?: { readonly id: Id<'croissance'> };
   readonly services?: readonly EtablissementCompte[];
+  readonly scene?: { readonly id: string };
+  readonly scenesSelonSesHabitants?: { readonly desert: { readonly id: string } };
 }
+
+/** Le lieu `place` est-il sans habitants : dans la scène que la carte lui donne alors. Lustria 87 l.15 */
+export const estDesert = ({ scene, scenesSelonSesHabitants: selon }: Pick<LieuQuiCroit, 'scene' | 'scenesSelonSesHabitants'>): boolean => selon !== undefined && scene?.id === selon.desert.id;
 
 /** Une croissance du catalogue. */
 export type Croissance = EntreeDuDataset<'croissances'>;
@@ -160,8 +165,9 @@ export const richesseEcrite = (place: Pick<LieuQuiCroit, 'port' | 'richesse'>): 
 export const estUneAgglomeration = (place: Pick<LieuQuiCroit, 'port' | 'taille'>): boolean => tailleEcrite(place) !== undefined;
 
 /** La croissance du lieu `place` sous `cat` : celle qu'il déclare, sinon, pour une agglomération, la première du catalogue
- *  dont la règle `partoutSous` est active ; `undefined` : aucune. Lustria 86 l.5 */
-export function croissanceDuLieu(place: Pick<LieuQuiCroit, 'port' | 'taille' | 'croissance'>, cat: Catalogue): Croissance | undefined {
+ *  dont la règle `partoutSous` est active ; `undefined` : aucune, ou un lieu sans habitants (`estDesert`). Lustria 86 l.5 */
+export function croissanceDuLieu(place: Pick<LieuQuiCroit, 'port' | 'taille' | 'croissance' | 'scene' | 'scenesSelonSesHabitants'>, cat: Catalogue): Croissance | undefined {
+  if (estDesert(place)) return undefined;
   if (place.croissance) return entreeDe('croissances', place.croissance.id, cat);
   if (!estUneAgglomeration(place)) return undefined;
   return collectionDuCatalogue('croissances', cat).find((c) => c.partoutSous !== undefined && regleActive(c.partoutSous.id, cat) === true);
@@ -303,7 +309,7 @@ export const apportDuNiveau = (s: Pick<EtablissementCompte, 'kind' | 'niveau'>, 
 const apportDe = (s: EtablissementCompte, lieu: IdDeLieu, vue: VueDuRavitaillement): number =>
   apportDuNiveau(s, vue.cat, niveauEnVue(vue, lieu, s)) + (s.ravitaillementEnPlus ?? 0);
 
-/** Le ravitaillement de la colonie du lieu `place` : la somme des apports de ses établissements en fonction et de ses échanges, et les vacants de chaque lieu.
+/** Le ravitaillement de la colonie du lieu `place` : la somme des apports de ses établissements en fonction et de ce qu'il reçoit d'ailleurs, et les vacants de chaque lieu.
  *  Tant que cette somme est négative, la consommatrice suivante dans l'ordre de la règle `ordre-de-vacance` (la dernière bâtie, ou la première ; d'un lieu
  *  à l'autre, l'ordre de la carte) est vacante. Lustria 86 l.30 */
 function bilanDeLaColonie(place: LieuCompte, vue: VueDuRavitaillement): { somme: number; vacants: ReadonlySet<string> } {
@@ -311,7 +317,7 @@ function bilanDeLaColonie(place: LieuCompte, vue: VueDuRavitaillement): { somme:
   const apports = lieux.flatMap((l) => (l.services ?? []).map((s) => ({ lieu: l.id, id: s.id, n: apportDe(s, l.id, vue) })));
   const consommatrices = apports.filter(({ n }) => n < 0);
   const ordre = regle('ordre-de-vacance', vue.cat) === 'premiere-batie' ? consommatrices : [...consommatrices].reverse();
-  let somme = apports.reduce((t, { n }) => t + n, lieux.reduce((t, l) => t + (vue.ravitaillementEchange[l.id] ?? 0), 0));
+  let somme = apports.reduce((t, { n }) => t + n, lieux.reduce((t, l) => t + (vue.ravitaillementApporte[l.id] ?? 0), 0));
   const vacants = new Set<string>();
   for (const { lieu, id, n } of ordre) {
     if (somme >= 0) break;

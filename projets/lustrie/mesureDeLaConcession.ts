@@ -13,8 +13,8 @@ import { enFils } from './enFils';
 import { contenu, partie } from './skeggi';
 
 type Tache = { graine: number; mois: number; repart: boolean };
-/** Le relevé d'une partie : ses ruines annoncées, toutes levées au prix d'une semaine, les structures debout à chaque fin de mois, le mois du Capitole. */
-export interface ReleveDeLaConcession { graine: number; repart: boolean; ruines: number; structures: number[]; capitole: number | null; valides: number }
+/** Le relevé d'une partie : ses ruines annoncées, toutes levées au prix d'une semaine, les structures debout à chaque fin de mois, le mois du Capitole, celui où la bande entière est tombée. */
+export interface ReleveDeLaConcession { graine: number; repart: boolean; ruines: number; structures: number[]; capitole: number | null; valides: number; perdue: number | null }
 
 const PAQUET = paquetDuJeu(contenu.campagnes[0]);
 const ICI = idDeLieuSchema.parse('la-concession'), PORT = idDeLieuSchema.parse('swamp-town'), TEMPLE = idDeLieuSchema.parse('temple-du-fleuve');
@@ -50,7 +50,7 @@ export function mesurerLaConcession({ graine, mois, repart }: Tache): ReleveDeLa
     for (const reponse of ['r3', 'r1']) repondre(reponse);
     for (let dites = reponses(); dites.length; dites = reponses()) repondre(dites[dites.length - 1]);
     allerA(ICI);
-    const releve: ReleveDeLaConcession = { graine, repart, ruines: 0, structures: [], capitole: null, valides: 0 };
+    const releve: ReleveDeLaConcession = { graine, repart, ruines: 0, structures: [], capitole: null, valides: 0, perdue: null };
     const bati = (id: string) => s().worldMap!.places.find((p) => p.id === ICI)!.services?.some((x) => x.kind.id === id) ?? false;
     let moisCourant = toDate(s().gameTime).mois?.index;
     for (let semaine = 0; releve.structures.length < mois; semaine++) {
@@ -64,7 +64,12 @@ export function mesurerLaConcession({ graine, mois, repart }: Tache): ReleveDeLa
       const chantiers = !ici ? [] : vue!.ravitaillement < 1 ? ['ferme'] : CHANTIERS.filter((id) => !bati(id));
       passerLaSemaine(o, chantiers);
       o.partie.envoyer({ type: NOM_DE_VERBE.ouvrirLeLieu, args: [] });
-      jouerLeTourDeCampagne(o, contenu, { choisir });
+      try {
+        jouerLeTourDeCampagne(o, contenu, { choisir });
+      } catch (e) {
+        if (fenetreDuJeu(s())?.cle !== 'aneantissement') throw e;
+        return { ...releve, perdue: releve.structures.length + 1 };
+      }
       o.partie.envoyer({ type: NOM_DE_VERBE.fenetreFermer, args: ['ecranDuLieu'] });
       if (bati('capitole')) releve.capitole ??= releve.structures.length + 1;
       const m = toDate(s().gameTime).mois?.index;
@@ -126,11 +131,11 @@ else if (import.meta.main) {
   if (![graines, mois].every((n) => Number.isSafeInteger(n) && n > 0)) throw new Error('graines et mois : des entiers positifs attendus');
   const releves = await enFils<Tache, ReleveDeLaConcession>(import.meta.url, [false, true].flatMap((repart) => Array.from({ length: graines }, (_, i) => ({ graine: i + 1, mois, repart }))));
   for (const r of releves) console.log(JSON.stringify(r));
-  console.log(`\n${graines} graines, ${mois} mois\n\n| Groupe | Parties où une ruine s’annonce | Ruines annoncées par partie | Structures debout à la fin | Parties au Capitole | Mois du Capitole |\n|---|---|---|---|---|---|`);
+  console.log(`\n${graines} graines, ${mois} mois\n\n| Groupe | Parties où une ruine s’annonce | Ruines annoncées par partie | Structures debout à la fin | Parties au Capitole | Mois du Capitole | Bandes tombées |\n|---|---|---|---|---|---|---|`);
   for (const repart of [false, true]) {
     const lus = releves.filter((r) => r.repart === repart);
     const moyenne = (ns: number[]) => (ns.length ? (ns.reduce((a, b) => a + b, 0) / ns.length).toFixed(1) : '—');
     const capitoles = lus.flatMap((r) => r.capitole ?? []);
-    console.log(`| ${repart ? 'parti une semaine sur trois' : 'à demeure'} | ${lus.filter((r) => r.ruines).length}/${graines} | ${moyenne(lus.map((r) => r.ruines))} | ${moyenne(lus.map((r) => r.structures[mois - 1]))} | ${capitoles.length}/${graines} | ${moyenne(capitoles)} |`);
+    console.log(`| ${repart ? 'parti une semaine sur trois' : 'à demeure'} | ${lus.filter((r) => r.ruines).length}/${graines} | ${moyenne(lus.map((r) => r.ruines))} | ${moyenne(lus.flatMap((r) => r.structures[mois - 1] ?? []))} | ${capitoles.length}/${graines} | ${moyenne(capitoles)} | ${lus.filter((r) => r.perdue !== null).length} |`);
   }
 }

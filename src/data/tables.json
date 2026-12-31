@@ -9910,7 +9910,7 @@
             "op": "bloquerLePort"
           }
         ],
-        "maison": "Blockade : aucun navire du groupe n’appareille du lieu et la colonie n’exporte plus jusqu’au prochain interlude ; l’Effet de scène « Lever le blocus » le lève plus tôt (l’aventure qui repousse la menace)"
+        "maison": "Blockade : aucun navire du groupe n’appareille du lieu et la colonie n’exporte plus jusqu’à la prochaine période entre deux aventures ; l’Effet de scène « Lever le blocus » le lève plus tôt (l’aventure qui repousse la menace)"
       },
       {
         "id": "lustrie-guerre-au-crime",
@@ -36531,7 +36531,7 @@
             }
           ]
         },
-        "maison": "Conscience professionnelle (AA 74 l.198) : la réputation ternie vaut 1 Standing de moins à l’employeur qui le renvoie, jusqu’à l’ouverture du prochain interlude ; à chaque investisseur, quand son Entreprise congédie."
+        "maison": "Conscience professionnelle (AA 74 l.198) : la réputation ternie vaut 1 Standing de moins à l’employeur qui le renvoie, jusqu’à la prochaine période entre deux aventures ; à chaque investisseur, quand son Entreprise congédie."
       },
       {
         "id": "conscience-diligent",

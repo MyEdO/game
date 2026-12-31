@@ -65,6 +65,7 @@ import { colonneDeLaTaille } from '../engine/disponibilite';
 import {
   apportsActifs,
   croissanceDuLieu,
+  estDesert,
   estUneAgglomeration,
   niveauEnVue,
   richesseEcrite,
@@ -454,9 +455,10 @@ function valeurEnJeu(place: MapPlace, ctx: ConditionCtx, cle: 'taille' | 'riches
 
 /** Le lieu `place` commerce-t-il avec l'extérieur sous `ctx` : la Condition `commerce` de la croissance qu'il déclare
  *  (`MapPlace.croissance`), évaluée au lieu, est vraie ; sans elle, rien ne le restreint, ni la croissance qu'il reçoit
- *  d'une règle (`partoutSous`). Lustria 86 l.5, l.74 */
+ *  d'une règle (`partoutSous`). Nul ne commerce dans un lieu sans habitants (`estDesert`). Lustria 86 l.5, l.74 */
 export function commerceDuLieu(place: MapPlace, ctx: ConditionCtx): boolean {
   const monde = ctx.monde;
+  if (estDesert(place)) return false;
   const commerce = monde && place.croissance && croissanceDuLieu(place, monde.cat)?.commerce;
   return !commerce || evalCondition(commerce, { ...ctx, monde: { ...monde, lieuEvalue: place.id } }, monde.cat);
 }

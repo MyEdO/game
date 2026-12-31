@@ -26,13 +26,13 @@ export const finDeLaPeriode = (s: Pick<Jeu, 'tourDeCampagne' | 'entreDeuxAventur
 /** Ce qu'un Événement a posé et qui vaut le reste de la période. */
 const quiDurent = (ms: readonly ModificateurDIntermede[] = []): ModificateurDIntermede[] => ms.filter((m) => m.source !== undefined && !joueeAuDenouement(m.op));
 
-/** Ce que l'interlude `itl` laisse à la suite de la période ouverte à la minute `ouverte`. PUR. */
-export function periodeALaCloture(itl: InterludeState, ouverte: number): PeriodeEntreDeuxAventures {
+/** Ce que l'interlude `itl` laisse à la suite de la période `periode` : un héros qui n'en était pas garde ce qu'elle tenait de lui. PUR. LDB 22 l.5 */
+export function periodeALaCloture(itl: InterludeState, { ouverte, perHero: absents }: PeriodeEntreDeuxAventures): PeriodeEntreDeuxAventures {
   const { perHero, regional, tablesTirees, biensTires, contactsTires, inversion } = itl;
-  const duHeros = ({ evenement, modificateurs }: InterludeHeroState): PeriodeEntreDeuxAventures['perHero'][string] => ({ ...(evenement && { evenement }), modificateurs: quiDurent(modificateurs) });
+  const duHeros = ({ evenement, sejours, modificateurs }: InterludeHeroState): PeriodeEntreDeuxAventures['perHero'][string] => ({ ...(evenement && { evenement }), ...(sejours && { sejours }), modificateurs: quiDurent(modificateurs) });
   return structuredClone({
     ouverte, modificateurs: quiDurent(itl.modificateurs),
-    perHero: Object.fromEntries(Object.entries(perHero).map(([id, st]) => [id, duHeros(st)])),
+    perHero: { ...absents, ...Object.fromEntries(Object.entries(perHero).map(([id, st]) => [id, duHeros(st)])) },
     ...(regional && { regional }), ...(tablesTirees && { tablesTirees }), ...(biensTires && { biensTires }), ...(contactsTires && { contactsTires }), ...(inversion !== undefined && { inversion }),
   });
 }

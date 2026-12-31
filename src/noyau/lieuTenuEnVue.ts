@@ -18,7 +18,7 @@ import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { testValue } from '../engine/skills';
 import { catalogueDu } from '../engine/catalogueDu';
-import { dayIndex } from '../engine/clock';
+import { dayIndex, joursParSemaine } from '../engine/clock';
 import { nombreDHommes, POSTES_DU_LIEU, troupesDe, type HommeDuLieu, type PosteDuLieu } from '../engine/effectifs';
 import {
   etatDeLaJauge,
@@ -51,6 +51,7 @@ import { chefDuPoste, commandeLePoste, equipesDuLieu, hommesDuLieuEntier, refusD
 import { facteursAttendus, indemniteDuLieu, refusDIndemniser } from './humeurDesLieux';
 import { soldeDuJour } from './soldeDesTroupes';
 import { puissanceDesTravaux } from './travauxDuLieu';
+import { seFaitAuLieu, type TravailDuLieu } from './recoltes';
 import { chefDeLaCompagnie, chefsLoyaux, leChef, lesChefs, type RefDeChef } from './viesDesChefs';
 import { nomEnVue } from './visionDuGroupe';
 import { placeById, regionDe } from './worldMap';
@@ -105,13 +106,19 @@ function mouvement(s: Partie, lieu: IdDeLieu, auLieu: readonly TroupeEnVue[], en
   };
 }
 
-/** Les travaux de défense du lieu clos `place`, et l'équipe `hommes` de la troupe `troupe` qui s'y compose. EERC 103 l.11-41 */
+/** Ce que rend une récolte (`TravailDuLieu.recolte`) de `journees` journées : son fret, ou le ravitaillement que vaut une équipe de `bras` hommes. */
+const recolteEnVue = (s: Partie, { fret, ravitaillement = 0 }: NonNullable<TravailDuLieu['recolte']>, journees: number) => (fret
+  ? { sorte: 'fret' as const, enc: fret.enc, nom: refLabel('cargoes', fret.cargo, undefined, s.catalogue) }
+  : { sorte: 'ravitaillement' as const, n: ravitaillement, bras: Math.ceil(journees / joursParSemaine(catalogueDu(s))) });
+
+/** Les travaux qui se font au lieu `place` (`seFaitAuLieu`), et l'équipe `hommes` de la troupe `troupe` qui s'y compose. EERC 103 l.11-41 ; Lustria 88 l.19 */
 function travaux(s: Partie, place: MapPlace, siennes: readonly TroupeEnVue[], { troupe: id, hommes, travail }: CompositionAuLieu) {
   const troupe = siennes.find((t) => t.id === id) ?? siennes[0];
-  if (enceinteDuLieu(s, place) === undefined || !troupe) return null;
+  const offerts = collectionDuCatalogue('massBattleTravaux', s.catalogue).filter((x) => seFaitAuLieu(s, place, x));
+  if (!offerts.length || !troupe) return null;
   const { homme } = troupe;
   const chantiers = s.postesDesLieux[place.id]?.travaux ?? {};
-  const catalogue = collectionDuCatalogue('massBattleTravaux', s.catalogue).map((x) => {
+  const catalogue = offerts.map((x) => {
     const { journees = 0, equipe } = chantiers[x.id] ?? {};
     const auTravail = troupesDe(equipe).find((t) => t.poste === homme.poste && t.id === homme.id)?.nombre ?? 0;
     return { ...x, faites: journees, reste: x.journees - journees, equipe: nombreDHommes(equipe), auTravail };
@@ -131,16 +138,17 @@ function travaux(s: Partie, place: MapPlace, siennes: readonly TroupeEnVue[], { 
   const ecart = choisi ? cible - choisi.auTravail : 0;
   const equipe = choisi ? Math.min(choisi.equipe + ecart, choisi.parJour ?? Infinity) : 0;
   return {
-    troupe, puissance: puissanceDesTravaux(s, place.id), ecart,
+    troupe, puissance: enceinteDuLieu(s, place) === undefined ? null : puissanceDesTravaux(s, place.id), ecart,
     ouvrages: catalogue.map((x) => {
       const facteur = x.mecontente && facteurDeLaJauge(jaugeDuCatalogue(x.mecontente.jauge.id, s.catalogue), x.mecontente.facteur.id);
       return {
-        id: x.id, nom: x.label, ouvrage: x.ouvrage, icone: x.icon, faites: x.faites, journees: x.journees, reste: x.reste, parJour: x.parJour ?? null, puissance: x.puissance,
+        id: x.id, nom: x.label, ouvrage: x.ouvrage, icone: x.icon, faites: x.faites, journees: x.journees, reste: x.reste, parJour: x.parJour ?? null, puissance: x.puissance ?? null,
+        recolte: x.recolte ? recolteEnVue(s, x.recolte, x.journees) : null,
         mecontente: x.mecontente && facteur ? { jauge: refLabel('jauges', x.mecontente.jauge, undefined, s.catalogue), effet: facteur.effet } : null,
         choisi: x === choisi, affecter: affecter(x, x === choisi ? cible : x.auTravail + 1),
       };
     }),
-    hommes: cible, max, equipe, jours: choisi && equipe > 0 ? Math.ceil(choisi.reste / equipe) : null,
+    hommes: cible, max, equipe, jours: choisi && equipe > 0 && !choisi.recolte?.ravitaillement ? Math.ceil(choisi.reste / equipe) : null,
   };
 }
 

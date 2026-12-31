@@ -58,6 +58,19 @@ describe('le lieu à tenir en scène', () => {
     });
   });
 
+  it('une colonie ouverte offre ses récoltes : le bois dit ce qu’il rend et quand, la chasse ce qu’elle nourrit', () => {
+    const o = tenue(guet(3, garnison(48)), deJours(1), 0);
+    fermer(o, () => {
+      const s = o.partie.etat();
+      const colonie: Jeu = { ...s, worldMap: { ...s.worldMap!, places: s.worldMap!.places.map(({ assaut: _, ...p }) => (p.id === A ? { ...p, croissance: { id: 'colonie' as never } } : p)) } };
+      const bois = page(o, { service: 'travaux', voie: 'abattage', hommes: 48 }, colonie);
+      expect(bois.feuille.titre).toBe('Les travaux');
+      expect(voies(bois).map((b) => [b.libelle, b.prix, b.exige])).toEqual([['Abattre la forêt', '+10', 'Bois · 96 journées à faire'], ['Chasser pour la colonie', '+1', 'Ravitaillement · 12 hommes à plein temps']]);
+      expect(dits(bois)).toContain('10 Bois dans 2 jours');
+      expect(dits(page(o, { service: 'travaux', voie: 'chasse', hommes: 25 }, colonie))).toContain('Ravitaillement +2');
+    });
+  });
+
   it('l’équipe à composer se voit debout avant de partir ; en place, son travail se ferme', () => {
     const o = tenue(guet(1, garnison(10)));
     fermer(o, () => {

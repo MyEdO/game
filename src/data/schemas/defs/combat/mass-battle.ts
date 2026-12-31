@@ -10,7 +10,7 @@ import { mecaniqueDe } from '../../grammaire/mecanique/opsRecursives';
 import { REGIMES_DE_SCENE } from '../../grammaire/mecanique/regimes';
 import { occupantSchema } from '../../grammaire/passage';
 import { bandeDeFacteurSchema, finDeFacteurSchema, testDeLaTroupeSchema } from '../../grammaire/facteurDeBataille';
-import { travailDeDefenseSchema } from '../../grammaire/travail';
+import { travailDuLieuSchema } from '../../grammaire/travail';
 import { ref, refs } from '../../grammaire/ref';
 import { listeCle } from '../../grammaire/collection-cle';
 import { provenanceDeValeurSchema } from '../../grammaire/route';
@@ -129,7 +129,7 @@ const doc = document(
     mightModifiers: listeCle(mightModifierRowSchema, 'id'),
     warMachines: refs('engin'),
     structures: listeCle(structureRowSchema, 'id'),
-    travaux: listeCle(travailDeDefenseSchema, 'id', { espace: {} }),
+    travaux: listeCle(travailDuLieuSchema, 'id', { espace: {} }),
     /** ADE II 29 l.202 */
     hazards: tableTiree(hazardRowSchema),
   },

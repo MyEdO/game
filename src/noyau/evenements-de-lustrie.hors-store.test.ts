@@ -49,6 +49,8 @@ import { sauverLeBanc } from './persistance/save.testkit';
 import { catalogueDu } from '../engine/catalogueDu';
 import { minutesParSemaine } from '../engine/clock';
 import { premierTour } from './tourDeCampagne/reglage';
+import { commerceDuLieu } from './worldMap';
+import { domainesEnVue } from './domainesEnVue';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { Combatant } from '../engine/types';
 import type { MapPlace, PlaceService, WorldMap } from './worldMap';
@@ -68,6 +70,7 @@ const POXES = 'poxes-de-fixture';
 const LUSTRIE = 'lustrie-de-fixture';
 const CHANTIER = 'chantier-de-fixture';
 const CAPITOLE = 'capitole-de-fixture';
+const SALLE = 'salle-de-fixture';
 const PIRATES = 'pirates-de-fixture';
 const ALLIES = 'allies-de-fixture';
 const DU_GROUPE = 'faction-du-groupe-de-fixture';
@@ -101,6 +104,7 @@ const LIVRE = {
   'lieux-services.json': [
     { id: FERME, type: 'lieux-services', label: 'Ferme de fixture', niveaux: [niveau(1)] },
     { id: HALLE, type: 'lieux-services', label: 'Halle de fixture', niveaux: [niveau(-1, RAVITAILLE)] },
+    { id: SALLE, type: 'lieux-services', label: 'Salle de fixture', niveaux: [niveau(undefined, undefined, { ops: [{ op: 'retraitParDetermination', etat: { id: 'extenue' }, pourLaProchaineAventure: 'pendant' }] })] },
     { id: FORT, type: 'lieux-services', label: 'Fort de fixture', detruiteALaPlace: true, niveaux: [niveau()] },
     {
       id: CAPITOLE, type: 'lieux-services', label: 'Capitole de fixture',
@@ -713,6 +717,51 @@ describe('une période entre deux aventures tient trois semaines du tour de camp
     semaine(banc);
     jouer(banc, auGroupe({ op: 'annoncerLaRuine' }));
     expect([1, 2, 3].map(() => { semaine(banc); return restantes(banc).length; })).toEqual([1, 1, 0]);
+  });
+
+  it.each(['mort', 'à la réserve'] as const)('le héros qui a inversé son jet, %s ensuite, laisse une partie qui se relit', (sort) => {
+    const party = ['colon', 'second'].map((id) => combattantDeTest({ id, label: id, camp: 'groupe' }));
+    const banc = debut(true, { party });
+    jouer(banc, { kind: 'effet', effet: { type: 'batir', sorte: { id: sorte(CAPITOLE) } } } as Flow);
+    ouvrir(banc);
+    draineEtapes(banc.getState, 80, poser(60), (e) => (e.kind !== 'inversionDEvenement' ? undefined : e.actorId === 'second' ? 'inverser' : 'garder'));
+    if (banc.getState().interlude!.phase === 'achats') banc.getState().fenetreValider('interlude');
+    const lue = () => typeof lireSave(sauverLeBanc(banc), null, catalogueDu(banc.getState()));
+    banc.getState().fenetreValider('interlude');
+    draineCascade(banc.getState, 80, poser());
+    if (sort === 'mort') banc.setState((s) => ({ party: s.party.map((h) => (h.id === 'second' ? { ...h, dead: true } : h)) }));
+    else banc.getState().mettreEnReserve('second' as never);
+    const pendant = [1, 2].map(() => { ouvrir(banc); const l = lue(); banc.setState({ interlude: null, pendingCascade: null }); return l; });
+    semaine(banc);
+    expect([banc.getState().entreDeuxAventures!.inversion, pendant, lue()]).toEqual(['second', ['object', 'object'], 'object']);
+  });
+
+  it('un héros absent une semaine garde l’Événement qu’il a tiré dans la période', () => {
+    const party = ['colon', 'second'].map((id) => combattantDeTest({ id, label: id, camp: 'groupe' }));
+    const banc = debut(true, { party });
+    semaine(banc, 60);
+    banc.getState().mettreEnReserve('second' as never);
+    semaine(banc);
+    banc.getState().engagerLeHeros('second' as never);
+    ouvrir(banc);
+    expect([banc.getState().interlude!.perHero.second?.evenement?.roll, etapes(banc).filter((e) => e.kind === 'evenementDInterlude')]).toEqual([60, []]);
+  });
+
+  it('un séjour vaut une fois par période pour la prochaine aventure (Lustria 86 l.90)', () => {
+    const banc = debut(true, { services: etablissements(SALLE, 1) });
+    const effets = () => { semaine(banc); return banc.getState().party[0].activeEffects?.length; };
+    expect([1, 2, 3, 4].map(effets)).toEqual([1, 1, 1, 1]);
+  });
+
+  it('un lieu rasé, dans sa scène déserte, n’est plus une colonie : ni Événement de colonie, ni commerce, ni page (Lustria 87 l.15)', () => {
+    const banc = debut(true, { services: etablissements(FERME, 1) });
+    const scenesSelonSesHabitants = { peuple: { id: 'le-hameau' }, desert: { id: 'la-friche' } };
+    banc.setState((s) => ({ worldMap: { ...s.worldMap!, places: s.worldMap!.places.map((p) => (p.id === ICI ? { ...p, scene: { id: 'le-hameau' }, scenesSelonSesHabitants } : p)) } }));
+    const etat = () => [evalCondition({ kind: 'croissance', croissance: { id: idDeFixtureSousCatalogue('croissance', CROISSANCE, undefined, DES_IDS) } }, conditionCtxDe(banc.getState())), commerceDuLieu(colonie(banc), conditionCtxDe(banc.getState())), domainesEnVue(banc.getState()).find((d) => d.id === ICI)?.colonie !== undefined];
+    const avant = etat();
+    banc.setState({ ruinesAnnoncees: { [ICI]: true } });
+    semaine(banc);
+    expect([avant, etat(), colonie(banc).scene]).toEqual([[true, true, true], [false, false, false], { id: 'la-friche' }]);
   });
 
   it('la sauvegarde garde la période ; une période ouverte dans l’avenir est refusée', () => {

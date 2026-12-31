@@ -209,15 +209,15 @@ function quartiersDe(entrees: readonly EntreeDuJournal[], s: Partie): BilanDeLaS
 
 /** Ce que la semaine a changé à chaque colonie : le fret qu'on lui a apporté, un total par marchandise, puis ce qui s'y est bâti ou détruit. Lustria 86 l.40 */
 function coloniesDe(entrees: readonly EntreeDuJournal[]): BilanDeLaSemaine['quartiers'] {
-  const lieux = new Map<string, { fret: Map<string, number>; faits: string[] }>();
+  const lieux = new Map<string, { fret: Map<string, { quoi: string; n: number }>; faits: string[] }>();
   for (const e of entrees) {
     if (e.sorte !== 'donnee' || (e.detail?.nature !== 'fretApporte' && e.detail?.nature !== 'etablissementBati' && e.detail?.nature !== 'etablissementDetruit')) continue;
-    const { detail } = e, nom = libelleDeLaCible(e.cible), vu = lieux.get(detail.lieu) ?? { fret: new Map<string, number>(), faits: [] };
+    const { detail } = e, nom = libelleDeLaCible(e.cible), vu = lieux.get(detail.lieu) ?? { fret: new Map<string, { quoi: string; n: number }>(), faits: [] };
     lieux.set(detail.lieu, vu);
-    if (detail.nature === 'fretApporte') vu.fret.set(nom, (vu.fret.get(nom) ?? 0) + detail.enc);
+    if (detail.nature === 'fretApporte') vu.fret.set(e.cible.id, { quoi: nom, n: (vu.fret.get(e.cible.id)?.n ?? 0) + detail.enc });
     else vu.faits.push(t(detail.nature === 'etablissementBati' ? 'ecran.bilan.bati' : 'ecran.bilan.detruit', { sorte: nom }));
   }
-  return [...lieux].map(([nom, { fret, faits }]) => ({ nom, lignes: [...[...fret].map(([quoi, n]) => t('ecran.bilan.fret', { n, quoi })), ...faits] }));
+  return [...lieux].map(([nom, { fret, faits }]) => ({ nom, lignes: [...[...fret.values()].map(({ quoi, n }) => t('ecran.bilan.fret', { n, quoi })), ...faits] }));
 }
 
 /** Ce qui a rempli et vidé la bourse commune (`porteursDuPot`), par ce qui l'a payé ou versé (`de`), et ce que les autres membres en ont reçu en

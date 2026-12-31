@@ -60,6 +60,8 @@ export interface InterludeHeroState {
   favorProgress?: string[];
   /** L'Activité que le héros compose (`fenetreChoisir('interlude', …)`), que le choix `pratiquer` conclut. */
   composition?: CompositionDActivite;
+  /** Les établissements (`cleDuNoeud`) dont le séjour vaut déjà au héros pour la prochaine aventure (`jouerLesSejours`). Lustria 86 l.82, l.90 */
+  sejours?: string[];
   /** A fait une Opération bancaire pendant l'interlude. DSLF 040 l.17 */
   aBanque?: true;
 }
@@ -113,7 +115,7 @@ export interface InterludeState {
  *  où elle s'est ouverte, les Événements tirés et ce qu'ils y tiennent. LDB 22 l.5 ; MyEdO/game#7026 */
 export interface PeriodeEntreDeuxAventures extends Pick<InterludeState, 'modificateurs' | 'regional' | 'tablesTirees' | 'biensTires' | 'contactsTires' | 'inversion'> {
   ouverte: number;
-  perHero: Record<string, Pick<InterludeHeroState, 'evenement' | 'modificateurs'>>;
+  perHero: Record<string, Pick<InterludeHeroState, 'evenement' | 'sejours' | 'modificateurs'>>;
 }
 
 /** Dépôt bancaire (Opérations bancaires, LDB 23 l.162-174 ; `mecenat` = variante d'ACE 93 l.45-49,
