@@ -40,7 +40,7 @@ try {
       await page.locator('[data-tour]').click()
       await page.waitForFunction((numero) => document.querySelector('.hud .cartouche .etiquette')?.textContent === `Tour ${numero}`, tour)
     }
-    await page.goto(new URL('index.html', dossier).href)
+    await page.goto(new URL('index.html?jeu', dossier).href)
     await page.locator('[data-piece="entrees"] [data-id="observer"]').click()
     const cartouche = page.locator('.hud .cartouche')
     await cartouche.waitFor()

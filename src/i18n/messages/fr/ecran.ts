@@ -2682,6 +2682,7 @@ export const ecran = {
   'ecran.table.aideDeLHote': 'Chacun mène sa bande sur son propre écran ; le vôtre tient le monde.',
   'ecran.accueil.jouer': 'Jouer',
   'ecran.accueil.observer': 'Observer le monde',
+  'ecran.accueil.visiter': 'Visiter en 3D',
   'ecran.accueil.observer.reprise': 'Ce monde est déjà observé : l’observation gardée peut reprendre, ou laisser sa place à une neuve.',
   'ecran.accueil.observer.reprendre': 'Reprendre l’observation',
   'ecran.accueil.observer.nouvelle': 'Nouvelle observation',
