@@ -22,6 +22,7 @@ import {
   lire,
   objectifs,
   offertes,
+  portes,
   px,
   repondre,
   sonner,
@@ -42,7 +43,6 @@ const DEDANS = { 'msr-brunhilde-apparue': true, 'msr-ch4-cuvette-atteinte': true
 const su = (id: string) => get().flags[`msr-${id}`] === true;
 const ou = () => get().scene?.id;
 const refus = () => JSON.stringify(get().refus);
-const portes = (id: string) => get().party.flatMap((h) => h.items ?? []).filter((x) => x.trappingId === id).length;
 const tous = (n: number) => get().party.map(() => n);
 function a(scene: string, flags: Record<string, boolean> = {}, heure = 12, membres = duo()): void {
   lancer(membres, scene, { ...EN_ROUTE, ...flags }); sonner(heure); unPas(); lire();

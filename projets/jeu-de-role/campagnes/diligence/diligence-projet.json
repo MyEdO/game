@@ -161561,6 +161561,150 @@
    ],
    "triggers": [
     {
+     "id": "msr-suite-tour-battus-au-bout-du-chemin",
+     "rect": {
+      "x": 30,
+      "y": 6,
+      "w": 3,
+      "h": 3
+     },
+     "once": false,
+     "when": {
+      "kind": "flag",
+      "expr": "msr-suite-tour-battus"
+     },
+     "flow": {
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-suite-tour-battus",
+         "value": false
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "startDialogue",
+         "dialogue": {
+          "id": "msr-tour-battus"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": "msr-suite-tour-sans-patrons-au-bout-du-chemin",
+     "rect": {
+      "x": 30,
+      "y": 6,
+      "w": 3,
+      "h": 3
+     },
+     "once": false,
+     "when": {
+      "kind": "flag",
+      "expr": "msr-suite-tour-sans-patrons"
+     },
+     "flow": {
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-suite-tour-sans-patrons",
+         "value": false
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "startDialogue",
+         "dialogue": {
+          "id": "msr-tour-sans-patrons"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": "msr-suite-tour-en-vue-au-bout-du-chemin",
+     "rect": {
+      "x": 30,
+      "y": 6,
+      "w": 3,
+      "h": 3
+     },
+     "once": false,
+     "when": {
+      "kind": "flag",
+      "expr": "msr-suite-tour-en-vue"
+     },
+     "flow": {
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-suite-tour-en-vue",
+         "value": false
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "startDialogue",
+         "dialogue": {
+          "id": "msr-tour-en-vue"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": "msr-suite-tour-en-vue-seuls-au-bout-du-chemin",
+     "rect": {
+      "x": 30,
+      "y": 6,
+      "w": 3,
+      "h": 3
+     },
+     "once": false,
+     "when": {
+      "kind": "flag",
+      "expr": "msr-suite-tour-en-vue-seuls"
+     },
+     "flow": {
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-suite-tour-en-vue-seuls",
+         "value": false
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "startDialogue",
+         "dialogue": {
+          "id": "msr-tour-en-vue-seuls"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
      "id": "msr-tour-minak-n-est-plus-la",
      "rect": {
       "x": 1,
@@ -161961,150 +162105,6 @@
      "when": {
       "kind": "flag",
       "expr": "msr-ch5-sorciers-en-fuite,!msr-ch5-couronne-rouge-reglee,!msr-ch5-couronne-rouge-devant"
-     }
-    },
-    {
-     "id": "msr-suite-tour-en-vue-seuls-au-bout-du-chemin",
-     "rect": {
-      "x": 30,
-      "y": 6,
-      "w": 3,
-      "h": 3
-     },
-     "once": false,
-     "when": {
-      "kind": "flag",
-      "expr": "msr-suite-tour-en-vue-seuls"
-     },
-     "flow": {
-      "kind": "sequence",
-      "etapes": [
-       {
-        "kind": "effet",
-        "effet": {
-         "type": "setFlag",
-         "flag": "msr-suite-tour-en-vue-seuls",
-         "value": false
-        }
-       },
-       {
-        "kind": "effet",
-        "effet": {
-         "type": "startDialogue",
-         "dialogue": {
-          "id": "msr-tour-en-vue-seuls"
-         }
-        }
-       }
-      ]
-     }
-    },
-    {
-     "id": "msr-suite-tour-en-vue-au-bout-du-chemin",
-     "rect": {
-      "x": 30,
-      "y": 6,
-      "w": 3,
-      "h": 3
-     },
-     "once": false,
-     "when": {
-      "kind": "flag",
-      "expr": "msr-suite-tour-en-vue"
-     },
-     "flow": {
-      "kind": "sequence",
-      "etapes": [
-       {
-        "kind": "effet",
-        "effet": {
-         "type": "setFlag",
-         "flag": "msr-suite-tour-en-vue",
-         "value": false
-        }
-       },
-       {
-        "kind": "effet",
-        "effet": {
-         "type": "startDialogue",
-         "dialogue": {
-          "id": "msr-tour-en-vue"
-         }
-        }
-       }
-      ]
-     }
-    },
-    {
-     "id": "msr-suite-tour-sans-patrons-au-bout-du-chemin",
-     "rect": {
-      "x": 30,
-      "y": 6,
-      "w": 3,
-      "h": 3
-     },
-     "once": false,
-     "when": {
-      "kind": "flag",
-      "expr": "msr-suite-tour-sans-patrons"
-     },
-     "flow": {
-      "kind": "sequence",
-      "etapes": [
-       {
-        "kind": "effet",
-        "effet": {
-         "type": "setFlag",
-         "flag": "msr-suite-tour-sans-patrons",
-         "value": false
-        }
-       },
-       {
-        "kind": "effet",
-        "effet": {
-         "type": "startDialogue",
-         "dialogue": {
-          "id": "msr-tour-sans-patrons"
-         }
-        }
-       }
-      ]
-     }
-    },
-    {
-     "id": "msr-suite-tour-battus-au-bout-du-chemin",
-     "rect": {
-      "x": 30,
-      "y": 6,
-      "w": 3,
-      "h": 3
-     },
-     "once": false,
-     "when": {
-      "kind": "flag",
-      "expr": "msr-suite-tour-battus"
-     },
-     "flow": {
-      "kind": "sequence",
-      "etapes": [
-       {
-        "kind": "effet",
-        "effet": {
-         "type": "setFlag",
-         "flag": "msr-suite-tour-battus",
-         "value": false
-        }
-       },
-       {
-        "kind": "effet",
-        "effet": {
-         "type": "startDialogue",
-         "dialogue": {
-          "id": "msr-tour-battus"
-         }
-        }
-       }
-      ]
      }
     }
    ],
@@ -255381,6 +255381,114 @@
    ],
    "triggers": [
     {
+     "id": "msr-suite-witt-au-fond-par-le-chateau",
+     "rect": {
+      "x": 31,
+      "y": 2,
+      "w": 3,
+      "h": 3
+     },
+     "once": false,
+     "when": {
+      "kind": "flag",
+      "expr": "msr-suite-witt-au-fond"
+     },
+     "flow": {
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-suite-witt-au-fond",
+         "value": false
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "startDialogue",
+         "dialogue": {
+          "id": "msr-witt-au-fond"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": "msr-suite-witt-au-fosse-par-les-bois",
+     "rect": {
+      "x": 2,
+      "y": 28,
+      "w": 3,
+      "h": 3
+     },
+     "once": false,
+     "when": {
+      "kind": "flag",
+      "expr": "msr-suite-witt-au-fosse"
+     },
+     "flow": {
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-suite-witt-au-fosse",
+         "value": false
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "startDialogue",
+         "dialogue": {
+          "id": "msr-witt-au-fosse"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": "msr-suite-witt-par-la-trappe-dans-la-salle",
+     "rect": {
+      "x": 47,
+      "y": 21,
+      "w": 3,
+      "h": 3
+     },
+     "once": false,
+     "when": {
+      "kind": "flag",
+      "expr": "msr-suite-witt-par-la-trappe"
+     },
+     "flow": {
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-suite-witt-par-la-trappe",
+         "value": false
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "startDialogue",
+         "dialogue": {
+          "id": "msr-witt-par-la-trappe"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
      "id": "msr-witt-arrivee",
      "rect": {
       "x": 1,
@@ -256550,114 +256658,6 @@
         "id": "msr-witt-la-brume"
        }
       }
-     }
-    },
-    {
-     "id": "msr-suite-witt-par-la-trappe-dans-la-salle",
-     "rect": {
-      "x": 47,
-      "y": 21,
-      "w": 3,
-      "h": 3
-     },
-     "once": false,
-     "when": {
-      "kind": "flag",
-      "expr": "msr-suite-witt-par-la-trappe"
-     },
-     "flow": {
-      "kind": "sequence",
-      "etapes": [
-       {
-        "kind": "effet",
-        "effet": {
-         "type": "setFlag",
-         "flag": "msr-suite-witt-par-la-trappe",
-         "value": false
-        }
-       },
-       {
-        "kind": "effet",
-        "effet": {
-         "type": "startDialogue",
-         "dialogue": {
-          "id": "msr-witt-par-la-trappe"
-         }
-        }
-       }
-      ]
-     }
-    },
-    {
-     "id": "msr-suite-witt-au-fosse-par-les-bois",
-     "rect": {
-      "x": 2,
-      "y": 28,
-      "w": 3,
-      "h": 3
-     },
-     "once": false,
-     "when": {
-      "kind": "flag",
-      "expr": "msr-suite-witt-au-fosse"
-     },
-     "flow": {
-      "kind": "sequence",
-      "etapes": [
-       {
-        "kind": "effet",
-        "effet": {
-         "type": "setFlag",
-         "flag": "msr-suite-witt-au-fosse",
-         "value": false
-        }
-       },
-       {
-        "kind": "effet",
-        "effet": {
-         "type": "startDialogue",
-         "dialogue": {
-          "id": "msr-witt-au-fosse"
-         }
-        }
-       }
-      ]
-     }
-    },
-    {
-     "id": "msr-suite-witt-au-fond-par-le-chateau",
-     "rect": {
-      "x": 31,
-      "y": 2,
-      "w": 3,
-      "h": 3
-     },
-     "once": false,
-     "when": {
-      "kind": "flag",
-      "expr": "msr-suite-witt-au-fond"
-     },
-     "flow": {
-      "kind": "sequence",
-      "etapes": [
-       {
-        "kind": "effet",
-        "effet": {
-         "type": "setFlag",
-         "flag": "msr-suite-witt-au-fond",
-         "value": false
-        }
-       },
-       {
-        "kind": "effet",
-        "effet": {
-         "type": "startDialogue",
-         "dialogue": {
-          "id": "msr-witt-au-fond"
-         }
-        }
-       }
-      ]
      }
     }
    ],
@@ -297846,6 +297846,42 @@
    ],
    "triggers": [
     {
+     "id": "msr-suite-grot-la-herse-tombe-sur-le-quai",
+     "rect": {
+      "x": 55,
+      "y": 33,
+      "w": 3,
+      "h": 3
+     },
+     "once": false,
+     "when": {
+      "kind": "flag",
+      "expr": "msr-suite-grot-la-herse-tombe"
+     },
+     "flow": {
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-suite-grot-la-herse-tombe",
+         "value": false
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "startDialogue",
+         "dialogue": {
+          "id": "msr-grot-la-herse-tombe"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
      "id": "msr-grot-entree",
      "rect": {
       "x": 1,
@@ -298226,42 +298262,6 @@
      "when": {
       "kind": "flag",
       "expr": "!msr-ch7-quai-pris"
-     }
-    },
-    {
-     "id": "msr-suite-grot-la-herse-tombe-sur-le-quai",
-     "rect": {
-      "x": 55,
-      "y": 33,
-      "w": 3,
-      "h": 3
-     },
-     "once": false,
-     "when": {
-      "kind": "flag",
-      "expr": "msr-suite-grot-la-herse-tombe"
-     },
-     "flow": {
-      "kind": "sequence",
-      "etapes": [
-       {
-        "kind": "effet",
-        "effet": {
-         "type": "setFlag",
-         "flag": "msr-suite-grot-la-herse-tombe",
-         "value": false
-        }
-       },
-       {
-        "kind": "effet",
-        "effet": {
-         "type": "startDialogue",
-         "dialogue": {
-          "id": "msr-grot-la-herse-tombe"
-         }
-        }
-       }
-      ]
      }
     }
    ],
@@ -312778,6 +312778,42 @@
    ],
    "triggers": [
     {
+     "id": "msr-suite-lice-tout-tombe-devant-la-porte",
+     "rect": {
+      "x": 38,
+      "y": 52,
+      "w": 3,
+      "h": 3
+     },
+     "once": false,
+     "when": {
+      "kind": "flag",
+      "expr": "msr-suite-lice-tout-tombe"
+     },
+     "flow": {
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-suite-lice-tout-tombe",
+         "value": false
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "startDialogue",
+         "dialogue": {
+          "id": "msr-lice-tout-tombe"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
      "id": "msr-lice-la-route",
      "rect": {
       "x": 30,
@@ -314155,42 +314191,6 @@
      "when": {
       "kind": "flag",
       "expr": "msr-ch7-hegel-sorti,!msr-ch7-hegel-vaincu,!msr-ch7-ecroulement"
-     }
-    },
-    {
-     "id": "msr-suite-lice-tout-tombe-devant-la-porte",
-     "rect": {
-      "x": 38,
-      "y": 52,
-      "w": 3,
-      "h": 3
-     },
-     "once": false,
-     "when": {
-      "kind": "flag",
-      "expr": "msr-suite-lice-tout-tombe"
-     },
-     "flow": {
-      "kind": "sequence",
-      "etapes": [
-       {
-        "kind": "effet",
-        "effet": {
-         "type": "setFlag",
-         "flag": "msr-suite-lice-tout-tombe",
-         "value": false
-        }
-       },
-       {
-        "kind": "effet",
-        "effet": {
-         "type": "startDialogue",
-         "dialogue": {
-          "id": "msr-lice-tout-tombe"
-         }
-        }
-       }
-      ]
      }
     }
    ],
@@ -342939,6 +342939,114 @@
    ],
    "triggers": [
     {
+     "id": "msr-suite-foss-elle-les-a-rendus-au-bord-de-la-fosse",
+     "rect": {
+      "x": 38,
+      "y": 35,
+      "w": 3,
+      "h": 3
+     },
+     "once": false,
+     "when": {
+      "kind": "flag",
+      "expr": "msr-suite-foss-elle-les-a-rendus"
+     },
+     "flow": {
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-suite-foss-elle-les-a-rendus",
+         "value": false
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "startDialogue",
+         "dialogue": {
+          "id": "msr-foss-elle-les-a-rendus"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": "msr-suite-logi-gonfles-devant-le-quartier",
+     "rect": {
+      "x": 60,
+      "y": 18,
+      "w": 3,
+      "h": 3
+     },
+     "once": false,
+     "when": {
+      "kind": "flag",
+      "expr": "msr-suite-logi-gonfles"
+     },
+     "flow": {
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-suite-logi-gonfles",
+         "value": false
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "startDialogue",
+         "dialogue": {
+          "id": "msr-logi-gonfles"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": "msr-suite-slan-jetes-dehors-devant-le-temple",
+     "rect": {
+      "x": 20,
+      "y": 29,
+      "w": 3,
+      "h": 3
+     },
+     "once": false,
+     "when": {
+      "kind": "flag",
+      "expr": "msr-suite-slan-jetes-dehors"
+     },
+     "flow": {
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-suite-slan-jetes-dehors",
+         "value": false
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "startDialogue",
+         "dialogue": {
+          "id": "msr-slan-jetes-dehors"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
      "id": "msr-haut-le-pont-sud",
      "rect": {
       "x": 38,
@@ -343360,114 +343468,6 @@
        },
        "entry": "dans-le-vestibule"
       }
-     }
-    },
-    {
-     "id": "msr-suite-slan-jetes-dehors-devant-le-temple",
-     "rect": {
-      "x": 20,
-      "y": 29,
-      "w": 3,
-      "h": 3
-     },
-     "once": false,
-     "when": {
-      "kind": "flag",
-      "expr": "msr-suite-slan-jetes-dehors"
-     },
-     "flow": {
-      "kind": "sequence",
-      "etapes": [
-       {
-        "kind": "effet",
-        "effet": {
-         "type": "setFlag",
-         "flag": "msr-suite-slan-jetes-dehors",
-         "value": false
-        }
-       },
-       {
-        "kind": "effet",
-        "effet": {
-         "type": "startDialogue",
-         "dialogue": {
-          "id": "msr-slan-jetes-dehors"
-         }
-        }
-       }
-      ]
-     }
-    },
-    {
-     "id": "msr-suite-logi-gonfles-devant-le-quartier",
-     "rect": {
-      "x": 60,
-      "y": 18,
-      "w": 3,
-      "h": 3
-     },
-     "once": false,
-     "when": {
-      "kind": "flag",
-      "expr": "msr-suite-logi-gonfles"
-     },
-     "flow": {
-      "kind": "sequence",
-      "etapes": [
-       {
-        "kind": "effet",
-        "effet": {
-         "type": "setFlag",
-         "flag": "msr-suite-logi-gonfles",
-         "value": false
-        }
-       },
-       {
-        "kind": "effet",
-        "effet": {
-         "type": "startDialogue",
-         "dialogue": {
-          "id": "msr-logi-gonfles"
-         }
-        }
-       }
-      ]
-     }
-    },
-    {
-     "id": "msr-suite-foss-elle-les-a-rendus-au-bord-de-la-fosse",
-     "rect": {
-      "x": 38,
-      "y": 35,
-      "w": 3,
-      "h": 3
-     },
-     "once": false,
-     "when": {
-      "kind": "flag",
-      "expr": "msr-suite-foss-elle-les-a-rendus"
-     },
-     "flow": {
-      "kind": "sequence",
-      "etapes": [
-       {
-        "kind": "effet",
-        "effet": {
-         "type": "setFlag",
-         "flag": "msr-suite-foss-elle-les-a-rendus",
-         "value": false
-        }
-       },
-       {
-        "kind": "effet",
-        "effet": {
-         "type": "startDialogue",
-         "dialogue": {
-          "id": "msr-foss-elle-les-a-rendus"
-         }
-        }
-       }
-      ]
      }
     }
    ],
@@ -382401,6 +382401,42 @@
    ],
    "triggers": [
     {
+     "id": "msr-suite-oubl-la-cellule-dans-la-cellule-c",
+     "rect": {
+      "x": 25,
+      "y": 19,
+      "w": 3,
+      "h": 3
+     },
+     "once": false,
+     "when": {
+      "kind": "flag",
+      "expr": "msr-suite-oubl-la-cellule"
+     },
+     "flow": {
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-suite-oubl-la-cellule",
+         "value": false
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "startDialogue",
+         "dialogue": {
+          "id": "msr-oubl-la-cellule"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
      "id": "msr-oubl-couloir",
      "rect": {
       "x": 6,
@@ -382555,42 +382591,6 @@
      "when": {
       "kind": "flag",
       "expr": "!msr-ch7-chose-detruite,!msr-ch7-ecroulement"
-     }
-    },
-    {
-     "id": "msr-suite-oubl-la-cellule-dans-la-cellule-c",
-     "rect": {
-      "x": 25,
-      "y": 19,
-      "w": 3,
-      "h": 3
-     },
-     "once": false,
-     "when": {
-      "kind": "flag",
-      "expr": "msr-suite-oubl-la-cellule"
-     },
-     "flow": {
-      "kind": "sequence",
-      "etapes": [
-       {
-        "kind": "effet",
-        "effet": {
-         "type": "setFlag",
-         "flag": "msr-suite-oubl-la-cellule",
-         "value": false
-        }
-       },
-       {
-        "kind": "effet",
-        "effet": {
-         "type": "startDialogue",
-         "dialogue": {
-          "id": "msr-oubl-la-cellule"
-         }
-        }
-       }
-      ]
      }
     }
    ],
@@ -395433,6 +395433,78 @@
    ],
    "triggers": [
     {
+     "id": "msr-suite-khazid-jetes-a-l-ouest",
+     "rect": {
+      "x": 2,
+      "y": 17,
+      "w": 3,
+      "h": 3
+     },
+     "once": false,
+     "when": {
+      "kind": "flag",
+      "expr": "msr-suite-khazid-jetes"
+     },
+     "flow": {
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-suite-khazid-jetes",
+         "value": false
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "startDialogue",
+         "dialogue": {
+          "id": "msr-khazid-jetes"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": "msr-suite-khazid-a-la-porte-a-l-ouest",
+     "rect": {
+      "x": 2,
+      "y": 17,
+      "w": 3,
+      "h": 3
+     },
+     "once": false,
+     "when": {
+      "kind": "flag",
+      "expr": "msr-suite-khazid-a-la-porte"
+     },
+     "flow": {
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-suite-khazid-a-la-porte",
+         "value": false
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "startDialogue",
+         "dialogue": {
+          "id": "msr-khazid-a-la-porte"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
      "id": "msr-gris-arrivee",
      "rect": {
       "x": 1,
@@ -395518,78 +395590,6 @@
         "id": "msr-gris-ouest"
        }
       }
-     }
-    },
-    {
-     "id": "msr-suite-khazid-a-la-porte-a-l-ouest",
-     "rect": {
-      "x": 2,
-      "y": 17,
-      "w": 3,
-      "h": 3
-     },
-     "once": false,
-     "when": {
-      "kind": "flag",
-      "expr": "msr-suite-khazid-a-la-porte"
-     },
-     "flow": {
-      "kind": "sequence",
-      "etapes": [
-       {
-        "kind": "effet",
-        "effet": {
-         "type": "setFlag",
-         "flag": "msr-suite-khazid-a-la-porte",
-         "value": false
-        }
-       },
-       {
-        "kind": "effet",
-        "effet": {
-         "type": "startDialogue",
-         "dialogue": {
-          "id": "msr-khazid-a-la-porte"
-         }
-        }
-       }
-      ]
-     }
-    },
-    {
-     "id": "msr-suite-khazid-jetes-a-l-ouest",
-     "rect": {
-      "x": 2,
-      "y": 17,
-      "w": 3,
-      "h": 3
-     },
-     "once": false,
-     "when": {
-      "kind": "flag",
-      "expr": "msr-suite-khazid-jetes"
-     },
-     "flow": {
-      "kind": "sequence",
-      "etapes": [
-       {
-        "kind": "effet",
-        "effet": {
-         "type": "setFlag",
-         "flag": "msr-suite-khazid-jetes",
-         "value": false
-        }
-       },
-       {
-        "kind": "effet",
-        "effet": {
-         "type": "startDialogue",
-         "dialogue": {
-          "id": "msr-khazid-jetes"
-         }
-        }
-       }
-      ]
      }
     }
    ],
@@ -417127,6 +417127,114 @@
    ],
    "triggers": [
     {
+     "id": "msr-suite-etage-au-bois-par-le-sud",
+     "rect": {
+      "x": 14,
+      "y": 26,
+      "w": 3,
+      "h": 3
+     },
+     "once": false,
+     "when": {
+      "kind": "flag",
+      "expr": "msr-suite-etage-au-bois"
+     },
+     "flow": {
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-suite-etage-au-bois",
+         "value": false
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "startDialogue",
+         "dialogue": {
+          "id": "msr-etage-au-bois"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": "msr-suite-tour-au-bois-par-le-sud",
+     "rect": {
+      "x": 14,
+      "y": 26,
+      "w": 3,
+      "h": 3
+     },
+     "once": false,
+     "when": {
+      "kind": "flag",
+      "expr": "msr-suite-tour-au-bois"
+     },
+     "flow": {
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-suite-tour-au-bois",
+         "value": false
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "startDialogue",
+         "dialogue": {
+          "id": "msr-tour-au-bois"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": "msr-suite-cretes-au-fosse-par-le-sud",
+     "rect": {
+      "x": 14,
+      "y": 26,
+      "w": 3,
+      "h": 3
+     },
+     "once": false,
+     "when": {
+      "kind": "flag",
+      "expr": "msr-suite-cretes-au-fosse"
+     },
+     "flow": {
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "msr-suite-cretes-au-fosse",
+         "value": false
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "startDialogue",
+         "dialogue": {
+          "id": "msr-cretes-au-fosse"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
      "id": "msr-sentier-arrivee",
      "rect": {
       "x": 1,
@@ -417213,114 +417321,6 @@
         "id": "msr-sentier-monter"
        }
       }
-     }
-    },
-    {
-     "id": "msr-suite-cretes-au-fosse-par-le-sud",
-     "rect": {
-      "x": 14,
-      "y": 26,
-      "w": 3,
-      "h": 3
-     },
-     "once": false,
-     "when": {
-      "kind": "flag",
-      "expr": "msr-suite-cretes-au-fosse"
-     },
-     "flow": {
-      "kind": "sequence",
-      "etapes": [
-       {
-        "kind": "effet",
-        "effet": {
-         "type": "setFlag",
-         "flag": "msr-suite-cretes-au-fosse",
-         "value": false
-        }
-       },
-       {
-        "kind": "effet",
-        "effet": {
-         "type": "startDialogue",
-         "dialogue": {
-          "id": "msr-cretes-au-fosse"
-         }
-        }
-       }
-      ]
-     }
-    },
-    {
-     "id": "msr-suite-tour-au-bois-par-le-sud",
-     "rect": {
-      "x": 14,
-      "y": 26,
-      "w": 3,
-      "h": 3
-     },
-     "once": false,
-     "when": {
-      "kind": "flag",
-      "expr": "msr-suite-tour-au-bois"
-     },
-     "flow": {
-      "kind": "sequence",
-      "etapes": [
-       {
-        "kind": "effet",
-        "effet": {
-         "type": "setFlag",
-         "flag": "msr-suite-tour-au-bois",
-         "value": false
-        }
-       },
-       {
-        "kind": "effet",
-        "effet": {
-         "type": "startDialogue",
-         "dialogue": {
-          "id": "msr-tour-au-bois"
-         }
-        }
-       }
-      ]
-     }
-    },
-    {
-     "id": "msr-suite-etage-au-bois-par-le-sud",
-     "rect": {
-      "x": 14,
-      "y": 26,
-      "w": 3,
-      "h": 3
-     },
-     "once": false,
-     "when": {
-      "kind": "flag",
-      "expr": "msr-suite-etage-au-bois"
-     },
-     "flow": {
-      "kind": "sequence",
-      "etapes": [
-       {
-        "kind": "effet",
-        "effet": {
-         "type": "setFlag",
-         "flag": "msr-suite-etage-au-bois",
-         "value": false
-        }
-       },
-       {
-        "kind": "effet",
-        "effet": {
-         "type": "startDialogue",
-         "dialogue": {
-          "id": "msr-etage-au-bois"
-         }
-        }
-       }
-      ]
      }
     }
    ],

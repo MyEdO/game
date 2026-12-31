@@ -26,6 +26,7 @@ import {
   lire,
   objectifs,
   offertes,
+  portes,
   px,
   repondre,
   sonner,
@@ -46,7 +47,6 @@ const NORD = [...[1, 2, 3, 4].map((i) => `gobelin-nord-${i}`), ...[1, 2, 3, 4, 5
 const su = (id: string) => get().flags[`msr-${id}`] === true;
 const ou = () => get().scene?.id;
 const refus = () => JSON.stringify(get().refus);
-const portes = (id: string) => get().party.flatMap((h) => h.items ?? []).filter((x) => x.trappingId === id).reduce((n, x) => n + (x.qty ?? 1), 0);
 /** Une partie avancée jusqu'à la scène `scene`, à l'heure `heure`, sa page d'arrivée lue. */
 function a(scene: string, flags: Record<string, boolean> = {}, heure = 12, membres = duo()): void {
   lancer(membres, scene, { ...EN_ROUTE, ...flags }); sonner(heure); unPas(); lire();

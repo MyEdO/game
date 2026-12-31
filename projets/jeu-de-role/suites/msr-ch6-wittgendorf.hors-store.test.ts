@@ -12,6 +12,7 @@ import {
   dialogue,
   duo,
   entite,
+  gagner,
   gagnes,
   get,
   jouerLaCampagne,
@@ -33,8 +34,6 @@ import { diligenceCampaign } from '../campagnes';
 
 jouerLaCampagne(diligenceCampaign);
 afterEach(() => { resetDesFixes(); vi.restoreAllMocks(); });
-/** Tous ceux que le groupe combat tombent. */
-const gagner = () => abattre(...get().battle!.combatants.filter((c) => c.camp !== 'groupe').map((c) => c.id));
 const RATE = 99, V = 'wittgendorf', BOIS = 'bois-de-wittgendorf';
 const ICI = { 'edo-ch9-clos': true, 'msr-ch5-clos': true, 'msr-ch6-arrivee': true };
 const su = (id: string) => get().flags[`msr-ch6-${id}`] === true;

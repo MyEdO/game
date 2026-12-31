@@ -19,6 +19,7 @@ import {
   objectifs,
   offertes,
   passerLaNuit,
+  portes,
   px,
   repondre,
   sonner,
@@ -38,7 +39,6 @@ const SAUVES = { 'msr-ch2-goule-vaincue': true, 'msr-tour-breche': true, 'msr-ch
 const troupe = (lieu: string) => ({ E: `etelka-${lieu}`, H: `heidlemann-${lieu}`, Q: [1, 2, 3, 4].map((i) => `coupe-jarret-${lieu}-${i}`) }), CH = troupe('au-chantier'), OB = troupe('a-l-observatoire');
 const su = (id: string) => get().flags[`msr-${id}`] === true;
 const ou = () => get().scene?.id;
-const portes = (id: string) => get().party.flatMap((h) => h.items ?? []).filter((x) => x.trappingId === id).reduce((k, x) => k + (x.qty ?? 1), 0);
 const tous = (n: number) => get().party.map(() => n);
 const surpris = (...ids: string[]) => ids.some((id) => combattant(id).conditions?.some((x) => x.id === 'surpris'));
 const jusque = (id: string) => { for (let i = 0; i < 5 && dialogue() !== id; i++) { lire(); unPas(); } expect(dialogue()).toBe(id); };

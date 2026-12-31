@@ -22,6 +22,7 @@ import {
   objectifs,
   offertes,
   passerLaNuit,
+  portes,
   repondre,
   sonner,
   sous,
@@ -41,7 +42,6 @@ const EN_ROUTE = { 'edo-ch9-clos': true, 'msr-ch1-clos': true, 'msr-ch2-clos': t
 const su = (id: string) => get().flags[`msr-${id}`] === true;
 const ou = () => get().scene?.id;
 const refus = () => JSON.stringify(get().refus);
-const portes = (id: string) => get().party.flatMap((h) => h.items ?? []).filter((x) => x.trappingId === id).length;
 /** Une partie avancée jusqu'à la scène `scene`, à l'heure `heure`, sa page d'arrivée lue. */
 function a(scene: string, flags: Record<string, boolean> = {}, heure = 12, membres = duo()): void {
   lancer(membres, scene, { ...EN_ROUTE, ...flags }); sonner(heure); unPas(); lire();

@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { resetDesFixes } from '../../../src/engine/fixedDie';
 import { creditBourse } from '../../../src/noyau/bourseFlow';
 import {
-  abattre, aller, banc, combattant, dialogue, duo, entite, gagnes, get, heureDuJour, jouerLaCampagne, lancer, objectifs, offertes, px, repondre, sous, suivre, toucher, tomber, unPas, voir, derniere,
+  abattre, aller, banc, combattant, dialogue, duo, entite, gagnes, get, heureDuJour, jouerLaCampagne, lancer, objectifs, offertes, portes, px, repondre, sous, suivre, toucher, tomber, unPas, voir, derniere,
 } from '../../../src/noyau/campagneJouee.testkit';
 import { diligenceCampaign } from '../campagnes';
 
@@ -16,7 +16,6 @@ const RATE = 99, COUR = 'auberge-des-sept-rayons', LANCES = 'lances-croisees', C
 const su = (id: string) => get().flags[`edoc-${id}`] === true;
 const ou = () => get().scene?.id;
 const vies = () => get().party.map((h) => h.wounds.current);
-const possede = (id: string) => get().party.flatMap((h) => h.items ?? []).filter((i) => i.trappingId === id).length;
 /** `scene`, une partie avancée jusqu'aux drapeaux `flags`, dix couronnes en poche. */
 function a(scene: string, flags: Record<string, boolean> = {}): void {
   lancer(duo(), scene, flags);
@@ -38,7 +37,7 @@ describe('l’avis et l’auberge (EDOC, pages 90 à 95)', () => {
     voir('lauengram'); suivre('travail'); expect(ouvre()).toBe('edoc-lances-kellerman');
     suivre('muets', 'oui', 'vous', 'accepter'); expect([ouvre(), su('joyau-accepte')]).toEqual(['edoc-lances-la-chambre', true]);
     repondre('suivre'); expect(ouvre()).toBe('edoc-lances-le-comte'); suivre('ecouter', 'attraper');
-    expect([ouvre(), possede('plateau-des-drakensberg'), su('joyau-prime')]).toEqual(['edoc-lances-la-nuit', 1, true]);
+    expect([ouvre(), portes('plateau-des-drakensberg'), su('joyau-prime')]).toEqual(['edoc-lances-la-nuit', 1, true]);
   });
 
   /** La nuit ouverte dans la chambre, l'engagement pris. */
@@ -158,16 +157,16 @@ describe('le comte et la vieille pierre (EDOC, page 100)', () => {
 
   it('seuls contre le comte, Bruno et quatre lances : la Flamme bleue change de sac', () => {
     laPierre(); expect(offertes()).toEqual(['donner', 'battre']); repondre('battre'); abattre('comte-a-la-cave');
-    expect([dialogue(), possede('flamme-bleue')]).toEqual(['edoc-lances-cave-gagnee', 1]); repondre('fin'); expect([su('joyau-regle'), objectifs().includes('edoc-joyau')]).toEqual([true, false]);
+    expect([dialogue(), portes('flamme-bleue')]).toEqual(['edoc-lances-cave-gagnee', 1]); repondre('fin'); expect([su('joyau-regle'), objectifs().includes('edoc-joyau')]).toEqual([true, false]);
   });
 
   it('les Flèches sortent d’un tonneau ; la pierre se garde ou se donne', () => {
     laPierre({ 'edoc-joyau-alliee': true, 'edoc-joyau-rase': true }); repondre('annalisa'); expect(get().dialogue?.nodeId).toBe('fleche'); repondre('battre');
     expect(combattant('annalisa-a-la-cave')).toBeTruthy(); abattre('comte-a-la-cave'); expect(dialogue()).toBe('edoc-lances-cave-partage'); repondre('garder');
-    expect([possede('flamme-bleue'), su('joyau-regle')]).toEqual([1, true]);
+    expect([portes('flamme-bleue'), su('joyau-regle')]).toEqual([1, true]);
   });
 
   it('assommés dans le noir, on se réveille sans la pierre', () => {
-    laPierre(); repondre('battre'); tomber(); expect([dialogue(), possede('flamme-bleue'), su('joyau-regle')]).toEqual(['edoc-lances-cave-perdue', 0, true]);
+    laPierre(); repondre('battre'); tomber(); expect([dialogue(), portes('flamme-bleue'), su('joyau-regle')]).toEqual(['edoc-lances-cave-perdue', 0, true]);
   });
 });

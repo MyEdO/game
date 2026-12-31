@@ -30,6 +30,7 @@ import {
   objectifs,
   offertes,
   passerLaNuit,
+  portes,
   px,
   repondre,
   sous,
@@ -50,7 +51,6 @@ const ZOMBIES = [1, 2, 3, 4, 5].map((i) => `zombie-de-dagmar-${i}`), GOULE = 'go
 const su = (id: string) => get().flags[`msr-${id}`] === true;
 const ou = () => get().scene?.id;
 const refus = () => JSON.stringify(get().refus);
-const portes = (id: string) => get().party.flatMap((h) => h.items ?? []).filter((x) => x.trappingId === id).reduce((n, x) => n + (x.qty ?? 1), 0);
 /** Une partie avancée jusqu'à la scène `scene`, dix couronnes en poche. */
 function a(scene: string, flags: Record<string, boolean> = {}): void {
   lancer(duo(), scene, { ...EN_ROUTE, ...flags });

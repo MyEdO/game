@@ -9,7 +9,7 @@ import { naitreDOffice } from '../../../src/noyau/cascade.testkit';
 import { franchirLeRound, lancerLeRoundDu } from '../../../src/noyau/ouvertureDuTour.testkit';
 import { positionDuGroupe } from '../../../src/noyau/compagnies';
 import {
-  abattre, agir, aller, banc, cachee, combattant, contre, dialogue, duo, entite, gagnes, get, jouerLaCampagne, jouerLesTests, lancer, lire, objectifs, offertes, passerLaNuit, px,
+  abattre, agir, aller, banc, cachee, combattant, contre, dialogue, duo, entite, gagnes, get, jouerLaCampagne, jouerLesTests, lancer, lire, objectifs, offertes, passerLaNuit, portes, px,
   repondre, sonner, suivre, tomber, toucher, unPas, vaincre, voir,
 } from '../../../src/noyau/campagneJouee.testkit';
 import { diligenceCampaign } from '../campagnes';
@@ -20,7 +20,6 @@ const PAUMES = [[18, 26], [9, 20], [30, 21]] as const;
 const RATE = 99, BARGE = 'un-bateau-a-la-derive', QUAI = 'weissbruck-cote-canal', GRANGE = 'la-grange-rouge';
 const su = (id: string) => get().flags[`msr-${id}`] === true;
 const ou = () => get().scene?.id;
-const possede = (id: string) => get().party.flatMap((h) => h.items ?? []).filter((i) => i.trappingId === id).reduce((n, i) => n + (i.qty ?? 1), 0);
 /** Une partie avancée jusqu'à la scène `scene`, vingt couronnes en poche. */
 function a(scene: string, flags: Record<string, boolean> = {}): void {
   lancer(duo(), scene, { 'edo-ch9-clos': true, ...flags });
@@ -59,7 +58,7 @@ describe('un bateau à la dérive (MSR, pages 9 à 13)', () => {
     contre('la-barque'); agir('la-barque', 'ramer'); repondre(offertes()[0]); expect(dialogue()).toBe('msr-derive-pont');
     repondre('entrer'); mettreEnFuite();
     expect([dialogue(), su('derive-libre'), MUTANTS.some((m) => entite(m))]).toEqual(['msr-derive-silence', true, false]);
-    lire(); toucher('morts-de-la-barge', 'fouiller'); expect(dialogue()).toBe('msr-derive-fouille'); lire(); get().fenetreFermer('butin'); expect([possede('cotte-de-mailles'), possede('carreau')]).toEqual([2, 13]);
+    lire(); toucher('morts-de-la-barge', 'fouiller'); expect(dialogue()).toBe('msr-derive-fouille'); lire(); get().fenetreFermer('butin'); expect([portes('cotte-de-mailles'), portes('carreau')]).toEqual([2, 13]);
     toucher('la-cale', 'descendre'); suivre('ouvrir'); expect([dialogue(), cachee('renate-hausier')]).toEqual(['msr-derive-renate', false]);
     const avant = px(); suivre('morts', 'bateau', 'prendre', 'heidi');
     expect([su('ch1-bateau'), dialogue(), get().vessel?.label, objectifs().includes('msr-ch1-weissbruck') || objectifs().length > 0]).toEqual([true, 'msr-derive-josef', expect.any(String), true]);
@@ -115,7 +114,7 @@ describe('Weissbruck, côté canal (MSR, pages 14 à 18)', () => {
   it('l’armoire d’Elvyra se cherche avant de se crocheter', () => {
     a('cave-d-elvyra', { ...AU_QUAI, 'msr-ch1-liza-calme': true }); unPas(); toucher('armoire-pharmaceutique', 'sonder'); jouerLesTests(1); expect(dialogue()).toBe('msr-cave-armoire'); lire();
     banc.setState((s) => ({ flags: { ...s.flags, 'msr-cave-ouverte': true } })); agir('armoire-pharmaceutique', 'sonder'); suivre('servir', 'faxtoryll');
-    expect([su('cave-servi'), possede('faxtoryll')]).toEqual([true, 1]);
+    expect([su('cave-servi'), portes('faxtoryll')]).toEqual([true, 1]);
   });
 
   it('au lendemain huit heures, Elvyra est partie avec ses acheteurs', () => {
@@ -142,7 +141,7 @@ describe('la Grange rouge (MSR, pages 18 et 19)', () => {
     toucher('echelle-du-grenier', 'monter'); unPas(); expect(dialogue()).toBe('msr-grange-otage');
     const avant = px(); repondre('menacer', 1); suivre('parler');
     expect([dialogue(), su('ch1-elvyra-libre'), gagnes(avant).every((n) => n >= 50)]).toEqual(['msr-grange-aveux', true, true]);
-    suivre('detacher', 'va-bien', 'fin'); toucher('grenier-paillasses', 'fouiller'); get().fenetreFermer('butin'); expect(possede('coup-de-poing')).toBe(2);
+    suivre('detacher', 'va-bien', 'fin'); toucher('grenier-paillasses', 'fouiller'); get().fenetreFermer('butin'); expect(portes('coup-de-poing')).toBe(2);
   });
 
   it('forcé de se battre au grenier, on la sauve encore', () => {

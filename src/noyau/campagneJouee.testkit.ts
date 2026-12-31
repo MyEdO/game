@@ -71,6 +71,8 @@ export const objectifs = () => get().objectives.map((o) => o.id);
 export const px = () => get().party.map((h) => h.xp ?? 0);
 export const gagnes = (avant: number[]) => px().map((n, i) => n - avant[i]);
 export const sous = () => toBrass(partyMoneyTotal(banc.getState));
+/** Combien le groupe porte de `id`. */
+export const portes = (id: string) => get().party.flatMap((h) => h.items ?? []).filter((i) => i.trappingId === id).reduce((n, i) => n + (i.qty ?? 1), 0);
 export const heureDuJour = () => Math.floor((get().gameTime / 60) % 24);
 
 const MASSUE: Weapon = { ...MELEE, damage: { plusBF: false, flat: 60 } };
@@ -86,6 +88,8 @@ export function vaincre(...ids: string[]): void {
   expect(get().battle!.over?.groupe).toBe('victoire');
 }
 export const abattre = (...ids: string[]) => { vaincre(...ids); get().fenetreFermer('victoire'); };
+/** Tous ceux que le groupe combat tombent, `dabord` les premiers. */
+export const gagner = (...dabord: string[]) => abattre(...dabord, ...get().battle!.combatants.filter((c) => c.camp !== 'groupe' && !dabord.includes(c.id)).map((c) => c.id));
 /** Le groupe tombe jusqu'au dernier, et l'écran de sa défaite se ferme. */
 export function tomber(): void {
   naitreDOffice(banc.getState);

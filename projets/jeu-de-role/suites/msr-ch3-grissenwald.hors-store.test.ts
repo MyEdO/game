@@ -28,6 +28,7 @@ import {
   objectifs,
   offertes,
   passerLaNuit,
+  portes,
   px,
   repondre,
   sonner,
@@ -47,7 +48,6 @@ const EN_ROUTE = { 'edo-ch9-clos': true, 'msr-ch1-bateau': true, 'msr-ch1-peage-
 const IVRES = ['nain-ivre-1', 'nain-ivre-2'], CHEZ_GORIM = { 'msr-khazid-audience': true };
 const su = (id: string) => get().flags[`msr-${id}`] === true;
 const ou = () => get().scene?.id;
-const portes = (id: string) => get().party.flatMap((h) => h.items ?? []).filter((x) => x.trappingId === id).reduce((n, x) => n + (x.qty ?? 1), 0);
 const avecUnNain = () => [heros('Un', 1, 'voleur', 'nains'), heros('Deux', 2, 'soldat')], avecUnElfe = () => [heros('Un', 1, 'voleur', 'hauts-elfes'), heros('Deux', 2, 'soldat')];
 /** Une partie avancée jusqu'à la scène `scene`, à midi, dix couronnes en poche. */
 function a(scene: string, flags: Record<string, boolean> = {}, membres = duo()): void {
@@ -111,7 +111,7 @@ describe('Khazid Slumbol (MSR, page 42)', () => {
   });
 
   it('qui les accuse finit à la porte', () => {
-    a(KHAZID, CHEZ_GORIM); unPas(); lire(); voir('gorim-grandmarteau'); repondre('accuser'); repondre('sortir'); expect(ou()).toBe(GRIS); unPas(); expect(dialogue()).toBe('msr-gris-hameau'); expect(su('khazid-audience')).toBe(false);
+    a(KHAZID, CHEZ_GORIM); unPas(); lire(); voir('gorim-grandmarteau'); repondre('accuser'); repondre('sortir'); expect(ou()).toBe(GRIS); unPas(); expect(dialogue()).toBe('msr-khazid-a-la-porte'); expect(su('khazid-audience')).toBe(false);
   });
 
   it('la rancune : trois sorties, dont la bonne', () => {

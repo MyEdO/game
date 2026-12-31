@@ -5,12 +5,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { resetDesFixes } from '../../../src/engine/fixedDie';
 import {
-  abattre,
   aller,
   cachee,
   dialogue,
   duo,
   entite,
+  gagner,
   gagnes,
   get,
   jouerLaCampagne,
@@ -31,8 +31,6 @@ import { diligenceCampaign } from '../campagnes';
 
 jouerLaCampagne(diligenceCampaign);
 afterEach(() => { resetDesFixes(); vi.restoreAllMocks(); });
-/** Tous ceux que le groupe combat tombent, `dabord` les premiers : un cavalier que sa chute achève n'est l'œuvre de personne. */
-const gagner = (...dabord: string[]) => abattre(...dabord, ...get().battle!.combatants.filter((c) => c.camp !== 'groupe' && !dabord.includes(c.id)).map((c) => c.id));
 const RATE = 99, V = 'wittgendorf', TEMPLE = 'temple-de-wittgendorf', DESSOUS = 'sous-wittgendorf', BOIS = 'bois-de-wittgendorf';
 const ICI = { 'edo-ch9-clos': true, 'msr-ch5-clos': true, 'msr-ch6-arrivee': true };
 const su = (id: string) => get().flags[`msr-ch6-${id}`] === true;
