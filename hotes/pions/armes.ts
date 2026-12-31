@@ -68,7 +68,13 @@ function epee(d: Dessin, auFourreau: boolean): string {
 }
 const garde = (d: Dessin) => (FINES.has(d.forme ?? '') ? trait('M-5,-4.6H5', BRONZE, 1.4) : p('M-6.8,-6.4Q-7.4,-4.4 -5.6,-4Q0,-2.8 5.6,-4Q7.4,-4.4 6.8,-6.4Q0,-4.6 -6.8,-6.4Z', BRONZE));
 
-function dague(d: Dessin): string {
+/** Une dague : au clair, ou dans son fourreau à bout ferré, sa garde et sa poignée au-dessus. */
+function dague(d: Dessin, auFourreau: boolean): string {
+  if (auFourreau) {
+    const garde = d.facture ? cerne('M-3.6,-3.8H3.6', FER, 1.4) : cerne('M-4,-4H4', BRONZE, 1.3);
+    return p('M-2.6,-4L-2.3,-15.6L0,-20.6L2.3,-15.6L2.6,-4Z', CUIR) + dedans('M.2,-4V-20L1.9,-15.6L2.2,-4Z', assombrir(CUIR, 0.7)) + p('M-2.3,-15.4L0,-20.6L2.3,-15.4Z', d.facture ? FER : BRONZE) + garde
+      + (d.facture === 'brutale' ? cerne('M0,-4V4', CUIR, 2.4) + liens(1.5, CORDE, 2.4, -3) : poignee(-3, 3.2) + rond(0, 4.4, 1.4, d.facture ? FER : BRONZE, C));
+  }
   if (d.facture === 'rongee') {
     return lame(d, 'M-1.6,-4C-3.4,-8 .2,-11 -1.4,-15C-1.6,-18 0,-20 2.6,-21.4C1.6,-17 3.4,-14 2,-10.4C1.2,-8 2.2,-6 1.8,-4Z', 'M.4,-4C-.4,-8 1.6,-13 2.6,-21.4C1.6,-17 3.4,-14 2,-10.4C1.2,-8 2.2,-6 1.8,-4Z')
       + tache('M-.6,-12l.6,-3', 'rongee') + cerne('M-3.4,-3.6H3.6', FER, 1.3) + poignee(-3, 3.4);
@@ -290,7 +296,7 @@ const bombe = () => cerne('M0,-8.6Q1,-12.4 4.4,-12.6', CORDE, 1) + rond(5, -12.8
  *  garde (la plus basse, puis la plus haute, depuis la poignée), et son dessin. */
 const ARMES = {
   epee: { longueur: 38, deuxMains: [5.4, -0.6], dessin: (d: Dessin, auFourreau: boolean) => epee(d, auFourreau) },
-  dague: { longueur: 19.4, dessin: dague },
+  dague: { longueur: 19.4, dessin: (d: Dessin, auFourreau: boolean) => dague(d, auFourreau) },
   'grande-epee': { longueur: 60, deuxMains: [3.8, -5.2], dessin: grandeEpee },
   hache: { longueur: 35, manche: 10, dessin: (d: Dessin) => (d.forme === 'grande_hache' || d.forme === 'hache_armes'
     ? hampe(14, -47, 2.4) + `<g transform="scale(-1,1)">${ferDeHache(d, -40, true)}</g>` + ferDeHache(d, -40, true) + (d.facture ? liens(2.4, CORDE, -45.4, -35.4, 5, -1) : '') + p('M-1.8,-46L0,-52L1.8,-46Z', METAUX[d.facture ?? 'ordinaire'].clair) + liens(1.7, CUIR, 9, 3, -3)
@@ -314,7 +320,7 @@ const ARMES = {
 } as const;
 export type Arme = keyof typeof ARMES;
 
-/** L'arme `arme` dessinée debout, le poing à l'origine ; `auFourreau` : une épée rangée dans son fourreau. */
+/** L'arme `arme` dessinée debout, le poing à l'origine ; `auFourreau` : une épée ou une dague rangée dans son fourreau. */
 export const dessinDArme = (arme: Arme, d: Dessin, auFourreau = false): string => ARMES[arme].dessin(d, auFourreau);
 /** Ce que le manche de l'arme `arme` dépasse sous sa poignée. */
 export const mancheSousLaMain = (arme: Arme): number => { const a = ARMES[arme]; return 'manche' in a ? a.manche : 0; };

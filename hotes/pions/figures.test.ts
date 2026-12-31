@@ -350,7 +350,7 @@ describe('figurines depuis l’apparence de l’hôte', () => {
     });
 
     const ARMES_AU_COTE = {
-      epee: 'epee', rapiere: 'epee', sabre: 'epee', dague: 'dague', hache: 'hache', marteau_guerre: 'marteau', pique_armes: 'lance', zweihander: 'grande-epee', hallebarde: 'hallebarde',
+      epee: 'epee', rapiere: 'epee', sabre: 'epee', dague: 'dague', pique_armes: 'lance', zweihander: 'grande-epee', hallebarde: 'hallebarde',
     } as const satisfies Record<string, Arme>;
     it.each(ALLURES.flatMap((allure) => (Object.keys(ARMES_AU_COTE) as (keyof typeof ARMES_AU_COTE)[]).map((id) => [allure, id] as const)))(
       'l’allure %s porte au côté l’arme %s la poignée à la hanche, le bout en bas, au-dessus du sol (MyEdO/game#5215)', (allure, id) => {
@@ -364,6 +364,19 @@ describe('figurines depuis l’apparence de l’hôte', () => {
           expect(bout, 'le bout sous la hanche').toBeGreaterThan(hanche + 8);
         }
       });
+
+    it.each(ALLURES)('l’allure %s passe à la ceinture le manche d’une hache, d’un marteau, d’une masse, la tête au-dessus (MyEdO/game#7875)', (allure) => {
+      for (const id of ['hache', 'marteau_guerre', 'masse']) {
+        const [, k, glisse] = /scale\(-?[\d.]+,(-?[\d.]+)\)" data-rigide=""><g transform="translate\(0,(-?[\d.]+)\)">/.exec(pion(race(allure), [{ cle: { champ: 'apparence', id }, label: 'Arme', point: 'ceinture_g' }]))!;
+        expect([+k! > 0, +glisse! > 10], id).toEqual([true, true]);
+      }
+    });
+
+    it('une dague rangée est au fourreau, sa lame cachée (MyEdO/game#7875)', () => {
+      const [rangee, tiree] = [true, false].map((auFourreau) => dessinDArme('dague', { forme: 'dague', modele: 'dague' }, auFourreau));
+      expect(rangee).not.toBe(tiree);
+      expect(pion(race('debout'), [{ cle: { champ: 'apparence', id: 'dague' }, label: 'Dague', point: 'ceinture_d' }])).toContain(rangee);
+    });
 
     it.each(ALLURES)('l’allure %s, sans arme, porte des manches de la couleur du nuancier que déclare sa pièce (#6485)', (allure) => {
       expect(pion(race(allure), [porte('manches-fixes')])).toMatch(new RegExp(`(fill|stroke)="${TEINTE_FIXE}"`));
