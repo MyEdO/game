@@ -10,8 +10,8 @@ import { creerPartie } from '../../../src/noyau/partie';
 import { tousLesHerosDeScenario } from '../../../src/scenes/test-scenarios/_heros';
 import { routesFrom, visiblePlaces } from '../../../src/noyau/worldMap';
 import { campagnes } from '../campagnes';
-import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
-import { campagneDuJeu, paquetDuJeu } from '../../../src/noyau/campagneLivree';
+import { poserLaCampagneLivree } from '../../../src/noyau/campagne.testkit';
+import { paquetDuJeu } from '../../../src/noyau/campagneLivree';
 import { poserLeGroupe } from '../../../src/noyau/marcheDuGroupe';
 import { lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
 
@@ -28,7 +28,7 @@ const get = () => banc.getState();
 const ctx = (): ConditionCtx => ({ flags: get().flags, gameTime: get().gameTime });
 
 beforeEach(() => {
-  expect(poserLaCampagne(banc.getState, campagneDuJeu(campagnes.find((c) => c.id === 'barge-du-sel')!), barge.scenes[0].id)).toBeNull();
+  expect(poserLaCampagneLivree(banc.getState, campagnes.find((c) => c.id === 'barge-du-sel')!, barge.scenes[0].id)).toBeNull();
 });
 
 describe('chapitre « La Barge du Sel » — de l’ouverture à la clôture, sur la donnée committée', () => {

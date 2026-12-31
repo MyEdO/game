@@ -6,8 +6,8 @@ import type { Combatant, Weapon } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { partyMoneyTotal } from './bourseFlow';
-import { poserLaCampagne } from './campagne.testkit';
-import { campagneDuJeu, paquetDuJeu } from './campagneLivree';
+import { poserLaCampagneLivree } from './campagne.testkit';
+import type { BuiltinCampaign } from './campagneLivree';
 import { avanceEtapeCascade, draineCascade, naitreDOffice } from './cascade.testkit';
 import { finishCombatEnd } from './combat/finDeCombat';
 import { MELEE } from './combatDeTest.testkit';
@@ -18,7 +18,7 @@ import { poserLeGroupe } from './marcheDuGroupe';
 import { createHero, idsDeTest } from './moteur.testkit';
 import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 
-let campagne: Parameters<typeof campagneDuJeu>[0];
+let campagne: BuiltinCampaign;
 /** Nomme la campagne que `lancer` ouvre, avant tout autre geste de la suite. */
 export const jouerLaCampagne = (livree: typeof campagne): void => { campagne = livree; };
 export let banc: Banc;
@@ -33,10 +33,9 @@ export const duo = (carriere = 'voleur') => [heros('Un', 1, carriere), heros('De
 
 /** La campagne lancée avec `membres`, puis, si l'une est dite, la scène `scene` et les drapeaux `flags` d'une partie déjà avancée. */
 export function lancer(membres = duo(), scene?: string, flags: Record<string, boolean> = {}): void {
-  const [ouverture] = paquetDuJeu(campagne).scenes;
   banc = ouvrirLeBanc({ desFixes: false });
   get().fixerLeGroupe(membres);
-  expect(poserLaCampagne(banc.getState, campagneDuJeu(campagne), ouverture.id)).toBeNull();
+  expect(poserLaCampagneLivree(banc.getState, campagne)).toBeNull();
   get().fenetreValider('ouverture');
   banc.setState({ flags: { ...get().flags, ...flags } });
   if (scene) get().quitterLaScene(scene);
