@@ -128,9 +128,10 @@ export interface ZonesDeLEditeur {
    * son plan (`OUTILS_DE_LA_CARTE`) : `outil/select`, l'appui sur un lieu le sélectionne et son glissé le déplace
    * (`majLieu`, borné, un cran pour le glissé), sur une route la sélectionne ; `outil/lieu`, l'appui sur le fond pose
    * un lieu neuf au point (`ajouterLieu`), sélectionné ; `outil/chemin`, l'appui sur un lieu tire une route que le
-   * relâché sur un autre lieu pose (`lierLieux`), sélectionnée ; à la sélection encore, l'appui sur une pose du décor,
-   * un sommet du contour d'une zone ou d'une région ou un point d'un tracé le sélectionne et son glissé le déplace
-   * (`deplacerPose`, `deplacerSommet`, `deplacerSommetDeRegion`, `deplacerPoint`, un cran pour le glissé), sur un tracé,
+   * relâché sur un autre lieu pose (`lierLieux`), sélectionnée, et sur une route y pose un point qu'il glisse
+   * (`ajouterPassage`, `deplacerPassage`), retiré sur un bout ou un point voisin (`retirerPassage`) ; à la sélection encore, l'appui sur une pose du décor,
+   * un sommet du contour d'une zone ou d'une région ou un point d'un tracé ou d'une route le sélectionne et son glissé le déplace
+   * (`deplacerPose`, `deplacerSommet`, `deplacerSommetDeRegion`, `deplacerPoint`, `deplacerPassage`, un cran pour le glissé), sur un tracé,
    * dans une zone ou dans le contour d'une région la sélectionne ;
    * `outil/motif`, l'appui pose une pose neuve du motif de l'outil (`ajouterPose`), sélectionnée ; `outil/etendue`,
    * chaque appui ajoute un sommet au contour esquissé, l'appui sur son premier sommet le ferme en zone neuve

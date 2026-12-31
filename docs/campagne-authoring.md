@@ -63,7 +63,13 @@ persistance — chaque combat spawn une coque fraîche.
 
 ## 3. Routes et voyage (`worldMap.routes`, `MapRoute`)
 
-- `a`/`b` bidirectionnels, `km` (MILLES si `sea`), `modes`, `perils` (péripéties d'auteur `chance`),
+- `points` : les points par où passe la route, au cadre où ses deux lieux se séparent. À l'éditeur, l'outil Chemin
+  en pose un sur la route touchée et le glisse ; la sélection le glisse ; glissé sur un bout ou un point voisin, il
+  se retire.
+- `km` : absent, il se mesure le long du tracé à l'`echelle` de la carte (`WorldMap.echelle`, kilomètres par
+  centième de sa largeur) ; posé, il l'emporte (`kmDeLaRoute`). Une route de mer, une route du plan d'une ville et
+  une carte sans échelle l'exigent.
+- `a`/`b` bidirectionnels, `km` (MILLES par la mer), `modes`, `perils` (péripéties d'auteur `chance`),
   `perilDie` (seuil d10 RAW). `a`, `b`, `from` et le `depuis` d'un billet désignent un lieu de
   `worldMap.places` par `{ id }`, la `suite` d'un billet des routes par leurs ids (`ref(portee)`, portée
   ouverte par `worldMapSchema`). DEUX routes entre les mêmes lieux sont OK (seul `id` est une clé) ;

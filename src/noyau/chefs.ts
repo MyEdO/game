@@ -84,7 +84,8 @@ import {
   type RefDeChef,
 } from './viesDesChefs';
 import { noterLEntente, partiesDe } from './ententes';
-import { designeLeLieu, lieuxParDistance, placeById } from './worldMap';
+import { lieuxParDistance } from './mesureDesRoutes';
+import { designeLeLieu, placeById } from './worldMap';
 import { t } from '../i18n';
 import { entrepris } from './gardesDuTest';
 

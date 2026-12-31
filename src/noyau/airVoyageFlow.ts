@@ -67,7 +67,8 @@ import { quitterLeTrajet } from './finDuTrajet';
 import { maladiesAuDepart } from './voyageursDuTrajet';
 import { avancerLeTrajet, type TravelPlan, type TravelRecapDay } from './travelFlow';
 import { DEFAULT_VOYAGE_ORDERS, type VoyageCadence } from './voyageCadence';
-import type { MapRoute } from './worldMap';
+import { kmDeLaRoute } from './mesureDesRoutes';
+import { type MapRoute } from './worldMap';
 import { contenanceDuNavire } from '../engine/navalTraits';
 import { entrepris } from './gardesDuTest';
 
@@ -240,7 +241,8 @@ export function refusDePrendreLAir(s: EtatDuVol, route: MapRoute, fromId: IdDeLi
   const pretes = propulsionsPretes(s, AU_DEPART);
   if (!pretes.length) return { motif: 'immobile' };
   const portee = Math.max(...pretes.map((p) => (p.minutes / 60) * p.m));
-  return portee >= route.km ? null : { motif: 'autonomieTropCourte', distance: route.km, autonomie: Math.floor(portee) };
+  const distance = kmDeLaRoute(s.worldMap, route);
+  return portee >= distance ? null : { motif: 'autonomieTropCourte', distance, autonomie: Math.floor(portee) };
 }
 
 /** L'aéronef de campagne sur sa route, sa vitesse et ses heures de vol par jour, hors de tout refus. EER 014 l.35, l.41-43 ; PUR. */
@@ -262,7 +264,7 @@ export function buildAirPlan(get: Get, routeId: string, fromPlaceId: IdDeLieu, t
   if (!devis) return null;
   const { windForces, windDirections } = navigationFluviale(etat.catalogue);
   return {
-    routeId, fromPlaceId, toPlaceId, mode, hoursPerDay: devis.heures, km: route.km, kmDone: 0, interrupted: false, diseasesAtStart: maladiesAuDepart(etat, 'groupe'),
+    routeId, fromPlaceId, toPlaceId, mode, hoursPerDay: devis.heures, km: kmDeLaRoute(etat.worldMap, route), kmDone: 0, interrupted: false, diseasesAtStart: maladiesAuDepart(etat, 'groupe'),
     orders: { cadence: opts.cadence ?? DEFAULT_VOYAGE_ORDERS.cadence },
     vehicle: devis.coque,
     air: { windForce: windForces.entries[0].id, windDir: windDirections.entries[0].id, altitude: 0, minutesDeMarche: 0 },

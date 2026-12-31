@@ -46,7 +46,7 @@ import {
 import { refuserGeste } from './refusVisible';
 import { monoStep, openSequence } from './rollSeam';
 import { chefDeLaCompagnie, factionDuPoste } from './viesDesChefs';
-import { lieuxParDistance } from './worldMap';
+import { lieuxParDistance } from './mesureDesRoutes';
 import { t } from '../i18n';
 
 type EnJeu = Jeu & CatalogueDeLaPartie;

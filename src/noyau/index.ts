@@ -1291,6 +1291,7 @@ export {
   type EntreeListee,
   type SavedProject,
 } from './persistance/bibliotheque';
+export { kmDuTrace } from './mesureDesRoutes';
 export {
   CADRE,
   carteEcrite,
