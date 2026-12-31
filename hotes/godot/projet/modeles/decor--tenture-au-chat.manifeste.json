@@ -1,0 +1,36 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "tenture-au-chat"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "jade",
+      "palette": "vegetal",
+      "matiere": "prop--toile-bleu-vert"
+    },
+    {
+      "nom": "or",
+      "palette": "metal2",
+      "matiere": "prop--or-fin"
+    },
+    {
+      "nom": "cuivre",
+      "palette": "metal2",
+      "matiere": "prop--cuivre"
+    }
+  ],
+  "glb": {
+    "sha256": "ec01266ef58b85b1ff7cba9bcc2cef2b3c40585ad0969f0ac41fc46841abcdb6",
+    "octets": 89844
+  }
+}

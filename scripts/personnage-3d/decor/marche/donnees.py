@@ -19,28 +19,29 @@ OSIER = {"osier": ("bois", "osier")}
 ORANGE = {"rayure": ("vet1", "toile-orange"), "fond": ("vet2", "toile-ecrue")}
 BLEU = {"rayure": ("vet1", "toile-bleu-vert"), "fond": ("vet2", "toile-ecrue")}
 MATERIAUX = {
-    "etal-de-primeurs": {**BOIS, **ORANGE, **OSIER, "pomme": ("accent", "chapeau-rouge"), "chou": ("vegetal", "feuillage"),
+    "etal-de-primeurs": {**BOIS, **ORANGE, **OSIER, "pomme": ("accent", "chapeau-rouge"), "chou": ("vegetal", "feuillage"), "chou-pale": ("vegetal", "roseau"),
                          "oignon": ("cuir", "croute"), "navet": ("corps", "petale")},
     "etal-de-drapier": {**BOIS, **BLEU, "rouge": ("accent", "toile-rouge"), "ocre": ("cuir", "toile-orange"),
                         "sombre": ("vegetal", "drap-terne"), "laine": ("corps", "laine")},
     "etal-de-charcutier": {**BOIS, **FER, "rayure": ("vet1", "toile-rouge"), "fond": ("vet2", "toile-ecrue"),
-                           "jambon": ("corps", "peau-morte"), "saucisse": ("accent", "chapeau-rouge"), "corde": ("cuir", "corde")},
+                           "jambon": ("cuir", "croute"), "lard": ("corps", "couenne"), "os": ("corps", "os"),
+                           "saucisse": ("accent", "chapeau-rouge"), "corde": ("cuir", "corde")},
     "etal-de-potier": {**BOIS, **ORANGE, "gres": ("accent", "terre-cuite"), "emaille": ("corps", "emaille"), "paille": ("vegetal", "paille")},
     "grande-tente-de-marche": {**BOIS, **BLEU, **OSIER, "laiton": ("metal2", "laiton-dore"), "fromage": ("corps", "cire"),
                                "pain": ("cuir", "croute"), "pomme": ("accent", "chapeau-rouge")},
     "etal-nappe": {**BOIS, **OSIER, "nappe": ("vet1", "toile-ecrue"), "pain": ("cuir", "croute"), "fromage": ("corps", "cire"),
                    "gres": ("accent", "terre-cuite"), "pomme": ("vet2", "chapeau-rouge"), "paille": ("vegetal", "paille")},
     "etal-pavillon": {**BOIS, "rayure": ("vet1", "toile-rouge"), "fond": ("vet2", "toile-ecrue"), "pomme": ("accent", "chapeau-rouge"),
-                      "chou": ("vegetal", "feuillage"), "pain": ("cuir", "croute"), "fromage": ("corps", "cire")},
+                      "chou": ("vegetal", "feuillage"), "chou-pale": ("vegetal", "roseau"), "pain": ("cuir", "croute"), "fromage": ("corps", "cire")},
     "souche-geante": {"ecorce": ("bois", "ecorce"), "coeur": ("bois", "bois-mort")},
     "banniere-au-laurier": {**BOIS, "drap": ("vet1", "encre-noire"), "or": ("metal2", "or-fin"), "pierre": ("corps", "pierre-atre")},
 }
 
-BUDGET_TRIANGLES = {"etal-de-primeurs": 15500, "etal-de-drapier": 9200, "etal-de-charcutier": 9500, "etal-de-potier": 10600,
-                    "grande-tente-de-marche": 13700, "etal-nappe": 9000, "etal-pavillon": 11000, "souche-geante": 5200, "banniere-au-laurier": 3900}
+BUDGET_TRIANGLES = {"etal-de-primeurs": 52000, "etal-de-drapier": 9200, "etal-de-charcutier": 15000, "etal-de-potier": 10600,
+                    "grande-tente-de-marche": 13700, "etal-nappe": 9000, "etal-pavillon": 40000, "souche-geante": 5200, "banniere-au-laurier": 3900}
 
-ANGLE_LISSE = {"nappe": 60, "bois": 30, "fer": 40, "osier": 40, "rayure": 60, "fond": 60, "pomme": 70, "chou": 70, "oignon": 70, "navet": 70,
-               "rouge": 60, "ocre": 60, "sombre": 60, "laine": 60, "jambon": 70, "saucisse": 70, "corde": 60, "gres": 50,
+ANGLE_LISSE = {"nappe": 60, "bois": 30, "fer": 40, "osier": 40, "rayure": 60, "fond": 60, "pomme": 70, "chou": 70, "chou-pale": 70, "oignon": 70, "navet": 70,
+               "rouge": 60, "ocre": 60, "sombre": 60, "laine": 60, "jambon": 70, "lard": 40, "os": 60, "saucisse": 40, "corde": 60, "gres": 50,
                "emaille": 50, "paille": 50, "laiton": 60, "fromage": 40, "pain": 70, "ecorce": 45, "coeur": 30, "drap": 60, "or": 40,
                "pierre": 30}
 """Angle (degrés) sous lequel deux faces voisines se lissent (`maille.objet`), par nœud."""
@@ -63,7 +64,10 @@ COMPTOIR = {"madriers": {"planches": 4, "ecart": 0.12, "jour": 0.003, "bout": (0
             "panneau": {"planches": 5, "ecart": 0.14, "jour": 0.004, "bout": (0.0, 0.0)}, "epais": 0.025}
 CAGEOT = {"haut": 0.13, "ais": 0.012, "pente": 14}
 PANIER = ((0.0, 0.0), (0.0, 0.72), (0.12, 0.8), (0.55, 0.94), (0.92, 1.0), (1.0, 1.05), (1.0, 0.9), (0.8, 0.86), (0.8, 0.0))
-JAMBON = ((0.0, 0.3), (0.1, 0.7), (0.3, 1.0), (0.5, 0.9), (0.72, 0.42), (0.88, 0.22), (1.0, 0.18))
+# Jambon : ses `cotes`, son `profil` du jarret à la coupe (part de la longueur, part du rayon, déport du ventre en rayons), son épaisseur (part
+# de sa largeur), les disques de sa `coupe` (matière, part du bord, saillie en part de la longueur), le rayon de l'`os` (part du sien).
+JAMBON = {"cotes": 20, "epais": 0.7, "os": 0.13, "coupe": (("lard", 0.93, 0.004), ("saucisse", 0.78, 0.01), ("os", 0.13, 0.016)),
+          "profil": ((0.0, 0.24, 0.12), (0.1, 0.27, 0.12), (0.22, 0.36, 0.1), (0.36, 0.56, 0.04), (0.5, 0.79, 0.0), (0.66, 0.96, -0.04), (0.8, 1.0, -0.04), (0.92, 0.93, 0.0), (0.98, 0.8, 0.02), (1.0, 0.72, 0.02))}
 PAIN = ((0.0, 0.3), (0.1, 0.72), (0.3, 0.98), (0.7, 0.98), (0.9, 0.72), (1.0, 0.3))
 ROULEAU = ((0.0, 0.9), (0.01, 1.0), (0.99, 1.0), (1.0, 0.9))
 POTS = {

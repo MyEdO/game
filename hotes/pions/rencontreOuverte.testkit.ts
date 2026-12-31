@@ -15,8 +15,8 @@ export const DESSINS: DessinsDeLHote = {
 
 /** Le scénario `scenario` (« La salle et le réduit » sans lui) à la graine `graine`, en cadence `cadence`, sous la variante `variante`, ouverte à l'écran de combat en source vivante, à l'`habit` donné, dans un écran
  *  du document ; `close`, lue à chaque appel, la rencontre close que l'écran de combat a rendue au projet (`fin`), `null` avant ;
- *  `poses`, les éléments posés dans l'écran depuis son ouverture, par classe. */
-export function ouvrirLaRencontre(cadence: Entete['cadence'], graine = 3, variante: Variante = {}, scenario = 'salle-et-reduit', habit?: HabitDuCombat) {
+ *  `rejouer`, ce qui rejoue le combat fini, s'il se rejoue ; `poses`, les éléments posés dans l'écran depuis son ouverture, par classe. */
+export function ouvrirLaRencontre(cadence: Entete['cadence'], graine = 3, variante: Variante = {}, scenario = 'salle-et-reduit', habit?: HabitDuCombat, rejouer?: () => void) {
   const ouverte = partieDuScenario(scenario, graine, cadence, variante);
   const ecran = document.createElement('div');
   document.body.replaceChildren(ecran);
@@ -25,7 +25,7 @@ export function ouvrirLaRencontre(cadence: Entete['cadence'], graine = 3, varian
   const garder = (rs: MutationRecord[]) => rs.forEach((r) => ajoutes.push(...r.addedNodes));
   const observateur = new MutationObserver(garder);
   observateur.observe(ecran, { childList: true, subtree: true });
-  ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, partie: { ...ouverte, lignes: 0, jour: null }, recus: [ouverte.lancement], dessins: DESSINS, stockage: null, habit, fin: (c) => { close = c; } });
+  ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, partie: { ...ouverte, lignes: 0, jour: null }, recus: [ouverte.lancement], dessins: DESSINS, stockage: null, habit, fin: (c) => { close = c; }, ...(rejouer ? { rejouer } : {}) });
   const racine = ecran.firstElementChild as HTMLElement;
   const poses = (classe: string) => {
     garder(observateur.takeRecords());

@@ -1,0 +1,36 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "claies-de-malt"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "clair",
+      "palette": "bois",
+      "matiere": "prop--bois-blond"
+    },
+    {
+      "nom": "ble",
+      "palette": "cuir",
+      "matiere": "prop--paille"
+    },
+    {
+      "nom": "corde",
+      "palette": "cuir",
+      "matiere": "prop--corde"
+    }
+  ],
+  "glb": {
+    "sha256": "6d7c759c5970219145820d31e3c1c7140da486dd1bc8525fa559f992d670427c",
+    "octets": 260896
+  }
+}

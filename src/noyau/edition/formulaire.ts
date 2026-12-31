@@ -33,6 +33,7 @@ import { memoByRefDeps } from '../monde/sceneMemo';
 import { memoParIdentite } from '../../lib/memoParIdentite';
 import { adresseRecalee, adresseRescellee, adressesScellees, estCheminDerive, type SourceDeLEdition } from './adresseDeProse';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
+import { estControleDeMesure } from '../../data/schemas/grammaire/ref';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /** Un pas du chemin d'un champ dans sa donnée : une clé d'objet, ou un rang de liste. */
@@ -79,11 +80,11 @@ export function ecritureOfferte(offerts: CheminsOfferts, chemin: readonly Segmen
   return entrees.every(([cle, v]) => v === undefined || ecritureOfferte(offerts, [...chemin, cle], v));
 }
 
-/** Le nœud `noeud` est-il un record qui peut exiger une clé : zod en exige (`recordDuNoeud`), ou un contrôle ou une
- *  transformation le juge entier ? */
+/** Le nœud `noeud` est-il un record qui peut exiger une clé : zod en exige (`recordDuNoeud`), ou un contrôle, hors de
+ *  ceux du parse de mesure (`estControleDeMesure`), ou une transformation le juge entier ? */
 const peutExigerUneCle = (noeud: unknown): boolean => {
   const record = recordDuNoeud(noeud);
-  return record !== undefined && (record.exigees.length > 0 || ouverts([noeud]).some((n) => defDe(n)?.type === 'transform' || !!defDe(n)?.checks?.length));
+  return record !== undefined && (record.exigees.length > 0 || ouverts([noeud]).some((n) => defDe(n)?.type === 'transform' || !!defDe(n)?.checks?.some((c) => !estControleDeMesure(c))));
 };
 
 /** La clé présente au bout du chemin `chemin` de la donnée que lit `lire` (`lecteurDesPoints`) est-elle exigée par le

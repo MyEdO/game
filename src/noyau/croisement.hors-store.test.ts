@@ -146,6 +146,21 @@ describe('deux bandes hostiles au même lieu (MyEdO/game#7875)', () => {
     expect(etape.options!.every((x) => !!x.detail)).toBe(true);
   }, 60_000);
 
+  it.each<[number, number, string]>([
+    [2, 1, 'Puissance de bataille : 50 pour vous, 10 pour eux. Vous avez largement le dessus.'],
+    [1, 2, 'Puissance de bataille : 10 pour vous, 50 pour eux. Ils sont bien plus forts que vous. Vous avez toutes les chances d’y mourir.'],
+    [1, 1, 'Puissance de bataille : 50 pour vous, 50 pour eux. Ils sont au moins aussi forts que vous.'],
+  ])(
+    'à %i contre %i, « Attaquer » dit d’avance les deux Puissances de bataille et ce qu’elles valent (ADE II 08 ; MyEdO/game#8041)', (nous, eux, prevision) => {
+      const o = lancee();
+      duJoueur(o, GUILDE, 'Guilde', nous);
+      auxRuines(o, LIGUE, 'Ligue', eux);
+      jusquAuxChoix(o);
+      const [etape] = etat(o).pendingCascade!.participants;
+      expect(etape.options!.map(({ key, detail }) => [key, detail!.includes('Puissance')])).toEqual([['attaquer', true], ['laisserPasser', false]]);
+      expect(etape.options![0].detail).toBe(`${t('opt.croisement.attaquer.detail')} ${prevision}`);
+    }, 60_000);
+
   it('l’écran du groupe distingue la bande qui garde les lieux, celle qui y fouille, et celle qui n’en a pas après lui', () => {
     const o = lancee();
     duJoueur(o, GUILDE, 'Guilde');

@@ -6,6 +6,7 @@ import { combattantDeTest } from '../../src/engine/combattantDeTest.testkit';
 import { idsDeTest } from '../../src/engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../../src/engine/items/gabarit';
 import { fromBrass } from '../../src/engine/money';
+import { mountProfileForCreature } from '../../src/engine/mountTravel';
 import { comptoirEnScene, REGARD_NEUF, type RegardAuComptoir } from '../../src/hote/comptoirEnScene';
 import type { Appel } from '../../src/hote/elements';
 import { garanti } from '../../src/lib/garanti';
@@ -53,7 +54,7 @@ function auComptoir(sous = 24000, jeu = catalogueDuBanc, cherche?: 'forgeron') {
   const tous = (sel: string) => [...page.querySelectorAll<HTMLElement>(sel)];
   const par = (sel: string, texte: string) => tous(sel).find((b) => b.textContent!.includes(texte));
   const suite = () => page.querySelector<HTMLElement>('[data-touche="Entrée"]')!;
-  return { banc, page, tous, par, cliquer, suite, lui: (id: string) => banc.getState().party.find((h) => h.id === id)! };
+  return { banc, page, montrer, tous, par, cliquer, suite, lui: (id: string) => banc.getState().party.find((h) => h.id === id)! };
 }
 
 it('l’étal montre d’abord ce que la bande manie, puis tout ce qu’il a', () => {
@@ -103,6 +104,16 @@ it('un outil dit, une fois choisi, ce qu’il donne à qui l’a sur lui (MyEdO/
   p.cliquer(p.par('[data-regard]', 'Divers'));
   p.cliquer(p.page.querySelector<HTMLElement>('[data-id="chose/boussole"]'));
   expect(p.page.textContent).toMatch(/Orientation/);
+});
+
+it('une bête à vendre dit son Mouvement et ce qu’elle porte', () => {
+  const p = auComptoir(), CHEVAL = 'cheval-de-trait';
+  const { m, encPortee } = garanti(mountProfileForCreature(CHEVAL, p.banc.getState().catalogue), CHEVAL, 'monture de test');
+  p.banc.setState((s) => ({ merchant: { ...s.merchant!, stock: [{ id: CHEVAL, qty: 1 }] } }));
+  p.montrer();
+  p.cliquer(p.par('[data-regard]', 'Montures'));
+  expect(p.page.textContent).toMatch(new RegExp(`${m}\\s*Mouvement|Mouvement\\s*${m}`));
+  expect(p.page.textContent).toMatch(new RegExp(`Enc de charge\\s*${encPortee}|${encPortee}\\s*Enc de charge`));
 });
 
 it('les armures se rangent par partie du corps, chacune à sa colonne', () => {

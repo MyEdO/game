@@ -3,7 +3,6 @@
  *  clic et aux touches. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { jouerUnReglage, reglagesEnScene } from '../../src/hote/reglages';
-import { reglesDuStockage } from '../../src/hote/reglesMaison';
 import { AUTO_SLOT, ecrireLaSauvegarde, lireLaSauvegarde, type AnySlot } from '../../src/hote/sauvegardes';
 import { stockageEnMemoire } from '../../src/lib/stockage.testkit';
 import { etatInitialDuJeu, snapshotSave } from '../../src/noyau/index';
@@ -35,8 +34,8 @@ function pause(page: PageDeLaPause, { ecrits = [], aJour = true, refus = null }:
   document.body.addEventListener('click', aLaPage);
   const garde = gardeDeLaPartie(stockage, JEU, { refus, aJour, auJourLeJour: false, catalogue: partie.etat().catalogue, sauver: () => sauver('2026-12-27T01:00:00.000Z'), reprendre });
   ouverte = ouvrirLaPauseDeScene(place, page, {
-    menu: () => ({ partie: { sous: 'Le camp', niveau: null, bourse: null, garde, reglesDuJeu: {}, catalogue: partie.etat().catalogue, sortie: { nom: 'Partir', touche: 'T', attrs: 'data-jeu=\'{"quitter":true}\'', precision: null } }, raccourcis: [], reglages: () => reglagesEnScene(stockage, reglesDuStockage(stockage), null, {}) }),
-    dessins, fermer, regler: (r) => { jouerUnReglage(stockage, reglesDuStockage(stockage), r, null); },
+    menu: () => ({ partie: { sous: 'Le camp', niveau: null, bourse: null, garde, reglesDuJeu: {}, catalogue: partie.etat().catalogue, sortie: { nom: 'Partir', touche: 'T', attrs: 'data-jeu=\'{"quitter":true}\'', precision: null } }, raccourcis: [], reglages: () => reglagesEnScene(stockage, JEU, null) }),
+    dessins, fermer, regler: (r) => { jouerUnReglage(stockage, JEU, r, null); },
   });
   const presser = (motif: string) => place.querySelector<HTMLElement>(motif)!.click();
   const touche = (key: string) => (document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));

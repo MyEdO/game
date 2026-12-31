@@ -9,7 +9,7 @@
 //   * couloir <largeur> x,z x,z … | label=… | voute=true
 //                                             une pièce le long d'un axe, raccordée aux murs qui portent ses bouts ;
 //   * porte x,z | largeurM=… | battant=…       une porte au mur le plus proche ;
-//   * mur x,z ouverte|gardeCorps               le mur entre deux pièces, ouvert ou réduit à un garde-corps ;
+//   * mur x,z ouverte|gardeCorps|arcade        le mur entre deux pièces, ouvert, réduit à un garde-corps ou percé d'une arcade ;
 //   * escalier x,z x,z … | largeurM=… | …      une volée, du pied à l'arrivée ;
 //   * meuble <modèle> x,z | cap=90 | en=x,z | hauteur=… | ton=… | rayon=…
 //                                               un meuble, adossé au mur proche, tourné, haussé, puis tiré en `en` ;
@@ -21,19 +21,24 @@
 //   * vider                                     les pièces, les passages et les meubles de la maison ouverte, retirés ;
 //   * cloisonner <train de vie>                 les niveaux d'une seule pièce de la maison ouverte, coupés en pièces à ce train de vie ;
 //   * meubler <train de vie>                    les niveaux vides de la maison ouverte, meublés à ce train de vie (`misere`, `modeste`, `aise`) ;
-//   * ajout <type>|#rang | x=… | …             un ajout de façade neuf, ou celui de ce rang, réglé dans l'ordre écrit ;
+//   * ranger                                    les meubles de la maison ouverte que le dedans signale, à la place libre la plus proche ;
+//   * ajout <type>|#rang | x=… | …             un ajout de façade neuf, ou celui de ce rang, réglé dans l'ordre écrit, une valeur refusée rejouée après les autres ;
 //                                               un ajout neuf dont une valeur est refusée est retiré ; `* sansAjout #rang` ;
 //   * decaler <niveau> <retrait> x,z            le mur cliqué là, rentré de `retrait` mètres à ce niveau, ou avancé s'il est négatif ;
-//   * tourelle #rang | ouverte=true | fut=… | fleche=…   la tourelle ou la coupole de ce rang, réglée par son outil ;
+//   * tourelle #rang | ouverte=true | fut=… | fleche=… | heritage-coiffe=false | teinte-coiffe=#…   la tourelle, la coupole ou la cheminée de ce rang, réglée par son outil ;
 //   * sol <terrain> <usure en %> x,z x,z x,z …  un sol tracé au secteur du titre ; `* sansSol <id>` en retire un ;
+//   * reglerSol <id> <terrain> <usure en %>     le sol tracé `<id>` prend ce terrain et cette usure ;
+//   * ponton <largeur> x,z x,z … | hauteur=… | abri=… | estacade=legere|forte | marches=depart|arrivee|deux   un ponton tracé au secteur du titre, de la rive au large ; `* sansPonton <id>` en retire un ;
 //   * vue <nom>                                 le plan du niveau montré, en `<sortie>/<nom>.png` ; un geste refusé laisse la page en `echec.png`.
 import { join } from 'node:path';
 
 /** Les pixels d'un mètre sous lesquels le pilote rapproche la vue avant un clic. */
 const PIXELS_PAR_METRE = 80;
+/** L'écart, en mètres, sous lequel la place qu'une façade donne à un meuble vaut la place demandée. */
+const LA_FACADE_LE_TIENT_M = 0.5;
 
 const GESTES = {
-  ouvrir: 1, reunir: 1, mur: 2, batiment: 0, niveau: 1, piece: 3, couloir: 3, vide: 3, porte: 1, escalier: 2, meuble: 2, enFacade: 4, prendre: 1, retirer: 0, remplacer: 1, vider: 0, cloisonner: 1, meubler: 1, ajout: 1, sansAjout: 1, decaler: 3, tourelle: 1, sol: 5, sansSol: 1, vue: 1,
+  ouvrir: 1, reunir: 1, mur: 2, batiment: 0, niveau: 1, piece: 3, couloir: 3, vide: 3, porte: 1, escalier: 2, meuble: 2, enFacade: 4, prendre: 1, retirer: 0, remplacer: 1, vider: 0, cloisonner: 1, meubler: 1, ranger: 0, ajout: 1, sansAjout: 1, decaler: 3, tourelle: 1, sol: 5, sansSol: 1, reglerSol: 3, ponton: 3, sansPonton: 1, vue: 1,
 };
 
 /** Le geste de la ligne `l` (`* geste arguments | valeurs`) ; `refuser` lève le refus du lot. */
@@ -107,11 +112,13 @@ export function dedansDeLaPage(p, { x: ox, z: oz, m }, communs, sortie) {
     await champ.dispatchEvent('change');
   }
   async function reglerLeMeuble(quoi, valeurs) {
+    if (valeurs.some(([cle]) => cle === 'cap') && !await dansLeVolet('lacet').isVisible()) {
+      const en = valeurs.find(([cle]) => cle === 'en'), la = await milieuDuMeuble(), voulu = en && auReleve(en[1]);
+      if (!voulu || Math.hypot(la.x - voulu.x, la.z - voulu.z) > LA_FACADE_LE_TIENT_M) throw new Error(`${quoi} : posé contre la façade, il en garde le cap et la place`);
+      valeurs = valeurs.filter(([cle]) => cle !== 'cap' && cle !== 'en');
+    }
     for (const [cle, valeur] of valeurs) {
-      if (cle === 'cap') {
-        if (!await dansLeVolet('lacet').isVisible()) throw new Error(`${quoi} : posé contre la façade, il en garde le cap et la place`);
-        await ecrireAuChamp(dansLeVolet('lacet'), valeur);
-      }
+      if (cle === 'cap') await ecrireAuChamp(dansLeVolet('lacet'), valeur);
       else if (cle === 'ton') await dansLeVolet('ton-du-meuble').selectOption(valeur);
       else if (cle === 'rayon') await ecrireAuChamp(dansLeVolet('rayon-du-meuble'), valeur);
       else if (cle === 'hauteur') await ecrireAuChamp(dansLeVolet('surelevation-meuble'), valeur);
@@ -125,9 +132,11 @@ export function dedansDeLaPage(p, { x: ox, z: oz, m }, communs, sortie) {
       await refus(`${quoi} ${cle}=${valeur}`);
     }
   }
-  /** Le milieu du meuble ouvert, au relevé : le pied de son bras. */
+  /** Le milieu du meuble ouvert, au relevé : le pied de son bras, ou, tenu par la façade et sans bras, le milieu de son contour. */
   async function milieuDuMeuble() {
-    const v = await vue(), [a, b] = await p.locator('.ae-dessin line.ae-montee').last().evaluate((l) => [l.x1.baseVal.value, l.y1.baseVal.value]);
+    const v = await vue(), [a, b] = await dansLeVolet('lacet').isVisible()
+      ? await p.locator('.ae-dessin line.ae-montee').last().evaluate((l) => [l.x1.baseVal.value, l.y1.baseVal.value])
+      : await p.locator('.ae-dessin .ae-meuble.ae-ouverte').evaluate((l) => { const { x, y, width, height } = l.getBBox(); return [x + width / 2, y + height / 2]; });
     return { x: (a / v.k + v.x) * m + ox, z: (b / v.k + v.y) * m + oz };
   }
   async function ouvrirLAjout(rang) {
@@ -157,7 +166,8 @@ export function dedansDeLaPage(p, { x: ox, z: oz, m }, communs, sortie) {
       await p.locator(`[data-choix] option[value="${id}"]`).waitFor({ state: 'attached', timeout: 3000 });
       await p.locator('[data-choix]').selectOption(id);
       await p.locator('.atelier-emprises').evaluate((cadre) => { for (const d of cadre.querySelectorAll('details')) if (d.querySelector('[data-interieur], [data-ajouts], [data-formulaire-du-batiment]') || d.matches('[data-interieur]')) d.open = true; });
-      await dansLeVolet('niveau-interieur').waitFor({ timeout: 30_000 });
+      await dansLeVolet('niveau-interieur').waitFor({ timeout: 120_000 });
+      await joues.niveau({ arguments: ['0'] });
       await p.locator('[data-centrer]').click();
     },
     async reunir(g) {
@@ -166,7 +176,7 @@ export function dedansDeLaPage(p, { x: ox, z: oz, m }, communs, sortie) {
       await quitterLOutil(g.ligne);
     },
     async mur(g) {
-      const [point, forme] = g.arguments, clics = ['ouverte', 'gardeCorps'].indexOf(forme) + 1;
+      const [point, forme] = g.arguments, clics = ['ouverte', 'gardeCorps', 'arcade'].indexOf(forme) + 1;
       if (!clics) throw new Error(`un mur ne devient pas « ${forme} »`);
       await outil('mur');
       for (let i = 0; i < clics; i++) await cliquer(point);
@@ -206,7 +216,8 @@ export function dedansDeLaPage(p, { x: ox, z: oz, m }, communs, sortie) {
       await reglerLeMeuble(g.ligne, g.valeurs);
     },
     async prendre(g) {
-      const ligne = p.locator(`[data-dedans] [data-dedans-id="${g.arguments[0]}"]`), liste = await ligne.getAttribute('data-dedans-liste', { timeout: 30_000 });
+      const ligne = p.locator(`[data-dedans] [data-dedans-id="${g.arguments[0]}"]`), liste = await ligne.getAttribute('data-dedans-liste', { timeout: 30_000 })
+        .catch(() => { throw new Error(`« ${g.arguments[0]} » n'est pas au niveau ouvert du bâtiment`); });
       if (await ligne.getAttribute('aria-pressed') !== 'true') await ligne.click();
       await (liste === 'meubles' ? reglerLeMeuble : reglerLOuvert)(g.ligne, g.valeurs);
     },
@@ -227,6 +238,7 @@ export function dedansDeLaPage(p, { x: ox, z: oz, m }, communs, sortie) {
       await dansLeVolet('meubler').click({ timeout: 120_000 });
       await refus(g.ligne);
     },
+    async ranger(g) { await dansLeVolet('ranger').click({ timeout: 300_000 }); await refus(g.ligne); },
     async retirer(g) { await dansLeVolet('retirer-du-dedans').click(); await refus(g.ligne); },
     async ajout(g) {
       const [quoi] = g.arguments;
@@ -234,12 +246,21 @@ export function dedansDeLaPage(p, { x: ox, z: oz, m }, communs, sortie) {
       const neuf = Number.isNaN(rang);
       if (neuf) {
         rang = await p.locator('[data-ajouts] [data-ajout]').count();
-        await p.locator(`[data-id^="valeur/ajouts/ajouter/"][data-id*='"type":"${quoi}"']`).first().evaluate((el) => el.click(), undefined, { timeout: 3000 });
+        const refuse = await p.locator(`[data-id^="valeur/ajouts/ajouter/"][data-id*='"type":"${quoi}"']`).first()
+          .evaluate((el) => { el.click(); return el.getAttribute('aria-disabled') === 'true' && (el.dataset.bulle || el.title || 'refusé'); }, undefined, { timeout: 3000 });
+        if (refuse) throw new Error(`${g.ligne} : ${refuse}`);
         await refus(g.ligne);
       }
       await ouvrirLAjout(rang);
       try {
-        for (const [chemin, valeur] of g.valeurs) await regler(g.ligne, `ajouts.${rang}.${chemin}`, valeur);
+        // une valeur que les autres rendent possible (un étage libre du côté visé) se rejoue après elles
+        for (let reste = g.valeurs; reste.length;) {
+          const refusees = [];
+          let faute;
+          for (const [chemin, valeur] of reste) try { await regler(g.ligne, `ajouts.${rang}.${chemin}`, valeur); } catch (e) { refusees.push([chemin, valeur]); faute ??= e; }
+          if (refusees.length === reste.length) throw faute;
+          reste = refusees;
+        }
       } catch (refuse) {
         if (neuf) await retirerLAjout(g.ligne, rang);
         throw refuse;
@@ -274,10 +295,35 @@ export function dedansDeLaPage(p, { x: ox, z: oz, m }, communs, sortie) {
       await p.keyboard.press('Enter');
       await quitterLOutil(g.ligne);
     },
+    async reglerSol(g) {
+      const [id, terrain, usure] = g.arguments;
+      await outil('sol');
+      await p.locator('[data-sols]').selectOption(id, { timeout: 2000 });
+      await p.locator('[data-terrain]').selectOption(terrain, { timeout: 2000 });
+      await p.locator('[data-usure]').fill(usure);
+      await p.locator('[data-regler-sol]').click();
+      await quitterLOutil(g.ligne);
+    },
     async sansSol(g) {
       await outil('sol');
       await p.locator('[data-sols]').selectOption(g.arguments[0], { timeout: 2000 });
       await p.locator('[data-retirer-sol]').click();
+      await quitterLOutil(g.ligne);
+    },
+    async ponton(g) {
+      const [largeur, ...axe] = g.arguments, { hauteur = '0', abri = '0', estacade = '', marches = '' } = Object.fromEntries(g.valeurs);
+      await outil('ponton');
+      await p.locator('[data-pontons]').selectOption('', { timeout: 2000 });
+      for (const [cle, valeur] of [['largeur', largeur], ['hauteur', hauteur], ['abri', abri]]) await p.locator(`[data-${cle}-du-ponton]`).fill(valeur);
+      for (const [cle, valeur] of [['estacade', estacade], ['marches', marches]]) await p.locator(`[data-${cle}-du-ponton]`).selectOption(valeur);
+      for (const q of axe) await cliquer(q);
+      await p.keyboard.press('Enter');
+      await quitterLOutil(g.ligne);
+    },
+    async sansPonton(g) {
+      await outil('ponton');
+      await p.locator('[data-pontons]').selectOption(g.arguments[0], { timeout: 2000 });
+      await p.locator('[data-retirer-ponton]').click();
       await quitterLOutil(g.ligne);
     },
     async vue({ arguments: [nom] }) {
@@ -305,6 +351,9 @@ export function dedansDeLaPage(p, { x: ox, z: oz, m }, communs, sortie) {
         throw new Error(`« ${g.ligne} » : ${cause.message}`, { cause });
       }
     },
-    signalements: () => p.locator('[data-signalements] li').allInnerTexts(),
+    signalements: async () => {
+      await p.locator('[data-signalements]:not([aria-busy="true"])').waitFor({ state: 'attached', timeout: 120000 });
+      return p.locator('[data-signalements] li').allInnerTexts();
+    },
   };
 }

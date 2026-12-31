@@ -27,8 +27,6 @@ import { libelleDeLaSource } from '../../src/hote/desAuJournal';
 import { texteDeLaMarque } from '../../src/hote/journal';
 import type { CombattantProjete } from '../../src/hote/projection';
 import { chargerLesPreferences, gainDuSon, reglerUnePreference } from '../../src/hote/preferences';
-import { OPTIONAL_RULES } from '../../src/noyau/index';
-import { reglerUneRegleMaison, reglesDuStockage } from '../../src/hote/reglesMaison';
 import { stockageEnMemoire } from '../../src/lib/stockage.testkit';
 import { audioEnregistre } from '../kit/audioEnregistre.testkit';
 import type { Son } from '../kit/sons';
@@ -681,15 +679,9 @@ describe('l’écran de combat joue les sons de ses effets et de ses marques, au
     expect(gainDuSon(son('pas')), 'rechargée depuis le stockage').toBeCloseTo(0.2);
   });
 
-  it('une règle maison réglée pendant un combat revu garde les autres règles du stockage (#7160)', () => {
-    const stockage = stockageEnMemoire();
-    const [une, autre] = OPTIONAL_RULES.filter((r) => r.kind === 'flag');
-    for (const r of [une, autre]) reglerUneRegleMaison(stockage, reglesDuStockage(stockage), null, r.id, !r.default);
-    ouvrir([pasAvec([]), pasAvec([])], stockage);
-    const offerte = [...ouvrirLesOptions(ecran).querySelectorAll<HTMLButtonElement>('[data-jeu*="\\"regle\\""]:enabled')].find((b) => b.getAttribute('aria-pressed') === 'false')!;
-    cliquer(offerte);
-    const reglees = Object.entries(reglesDuStockage(stockage)).filter(([id, v]) => [une, autre].some((r) => r.id === id && v === !r.default));
-    expect([JSON.parse(offerte.dataset.jeu!), reglees.length], 'la règle pressée n’en efface aucune autre').toEqual([expect.anything(), 2]);
+  it('un combat revu, sans partie ni jeu, n’offre aucune règle maison à régler (MyEdO/game#8053)', () => {
+    ouvrir([pasAvec([]), pasAvec([])], stockageEnMemoire());
+    expect(ouvrirLesOptions(ecran).querySelectorAll('[data-jeu*="\\"regle\\""]')).toHaveLength(0);
   });
 
   it('la coupure de l’écran de combat (#6000) rend le gain nul, tait la boucle qui joue et persiste ; rétablie, la boucle reprend son gain', () => {

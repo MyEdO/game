@@ -80,7 +80,7 @@ import {
   uneSeuleEcheance,
 } from '../modsDuPorteur';
 import { posteDuLieuSchema } from '../effectif';
-import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR, SANS_CONVALESCENCE } from '../sousListes';
+import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR, HORS_DU_VOYAGE, SANS_CONVALESCENCE } from '../sousListes';
 import { customStatblockSchema } from '../../defs-scenes/communs';
 import {
   enversDuPassifDArmeSchema,
@@ -185,6 +185,7 @@ import {
   conditionDuTestSchema,
   menaceSchema,
 } from './tests';
+import { DECLARATIONS_DE_LA_DETTE } from './opsDeLaDette';
 import { porteUneOpSansMaladie } from './regimes';
 import { conditionSurLaVue, conditionSchema } from './conditions';
 import { DECLARATIONS_DU_CORPS } from './declarationsDuCorps';
@@ -1133,9 +1134,6 @@ export const DECLARATIONS_D_OPS = {
    *  `pct` pour cent de sa valeur (`valeurDeLObjet`). `unSeulAchat` : d'une pile, un seul de ses achats. `clientele` : des seuls objets qui ont la leur,
    *  là où le lieu compte au moins cette Taille, à la Difficulté qu'elle dit. DSLF 040 l.11 ; VDM 21 l.60-84 ; CRB 047 l.29 */
   ecouler: declarerPayload({ op: z.literal('ecouler'), pct: formulaSchema, clientele: settlementSchema.optional(), unSeulAchat: z.literal(true).optional(), objet: reserve(z.string().optional()) }, { op: { label: "opération" }, unSeulAchat: { label: "un seul achat d’une pile" }, clientele: { label: "à sa clientèle", hint: "Dès cette Taille du lieu" }, pct: { label: "part de la valeur (%)", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, objet: { label: "objet", texte: { regime: "technique" } } }),
-  /** `dette` — la cible doit `montant` sous de cuivre : sa bourse en paie ce qu'elle peut, le reste lui est réclamé à la
-   *  clôture de chaque intermède (`ActiveEffect.dette`, `devisDeCloture`). DSLF 040 l.19 */
-  dette: nommerChamps(z.strictObject({ op: z.literal('dette'), montant: formulaSchema }), { op: { label: "opération" }, montant: { label: "montant (sous de cuivre)", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
   /** `identiteDEmprunt` — le Statut `statut` de l'identité que choisit la composition de l'Activité, qui l'écrit avec la
    *  région où elle s'établit (`flowDeLActivite`) : le porteur peut le compter aux Tests sociaux (`identitesDEmprunt`,
    *  `engine/social.ts`). DSLF 040 l.29 ; LDB 10 l.566-568 */
@@ -1196,7 +1194,7 @@ export const DECLARATIONS_D_OPS = {
   rumeur: nommerChamps(z.strictObject({ op: z.literal('rumeur') }), { op: { label: "opération" } }),
   /** `rangeeDeTable` — op du MONDE : la rangée que lit la valeur `value` dans la table `table`, sans dé, jouée pour chaque
    *  héros visé, ou, d'une table de rencontre, une fois sous le premier pour sa compagnie (`jouerLaRangee`). */
-  rangeeDeTable: nommerChamps(z.strictObject({ op: z.literal('rangeeDeTable'), table: ref('table'), value: z.number().int().min(1) }), { op: { label: "opération" }, table: { label: "table", texte: { regime: "technique" } }, value: { label: "valeur lue" } }),
+  rangeeDeTable: nommerChamps(z.strictObject({ op: z.literal('rangeeDeTable'), table: ref('table', undefined, HORS_DU_VOYAGE), value: z.number().int().min(1) }), { op: { label: "opération" }, table: { label: "table", texte: { regime: "technique" } }, value: { label: "valeur lue" } }),
   /** `payerEnObjets` — paiement en objets du groupe, tout ou rien : `count` unités du trapping `objet` prises dans les
    *  inventaires des héros (`payerEnObjets`, `noyau/bourseFlow.ts`). */
   payerEnObjets: nommerChamps(z.strictObject({ op: z.literal('payerEnObjets'), objet: objetDonneSchema, count: z.number().int().min(1), portee: porteeDeCotisationSchema.optional() }), { op: { label: "opération"  }, objet: { label: "objet" }, count: { label: "nombre" }, ...metaDeLaCotisation }),
@@ -1584,19 +1582,7 @@ export const DECLARATIONS_D_OPS = {
     ouvrage: refOuSpec('trapping', { qualities: nommerNoeud(listeSansCle(z.array(qualityRefSchema).min(1)), { nom: 'Qualités' }) }).optional(),
   }).refine((o) => (o.qualities === undefined) !== (o.ouvrage === undefined), { message: 'commanderUnOuvrage : exactement l’une de `qualites` (en donnée) ou `ouvrage` (posé par la composition).' }),
   { op: { label: "opération" }, facteurDeDelai: { label: "multiple du temps de création" }, artisans: { label: "artisans" }, qualities: { label: "Qualités ajoutées aux capacités" }, ouvrage: { label: "ouvrage commandé" } }),
-  /** Le héros visé rembourse `montant` sous de cuivre de la dette de son Entreprise, que la composition de l'Activité pose
-   *  (`flowDeLActivite`) et que sa prise a payé : la dette diminuée, effacée soldée, le remboursement investi
-   *  (`entrepriseRemboursee`). ADE3 07 l.15 ; ADE3 12 l.19 */
-  rembourser: nommerChamps(z.strictObject({ op: z.literal('rembourser'), montant: z.number().int().min(1).optional() }), { op: { label: "opération" }, montant: { label: "montant (sous de cuivre)" } }),
-  /** Ops de l'ENTREPRISE (`OPS_DE_L_ENTREPRISE`, `engine/famillesDOps.ts`) : jouées sur l'Entreprise de chaque héros visé
-   *  (`entrepriseDuHeros`). L'intérêt suivant de sa dette multiplié par `facteur` jusqu'au premier payé. ADE3 07 l.27 */
-  interetMajore: nommerChamps(z.strictObject({ op: z.literal('interetMajore'), facteur: z.number().int().min(2) }), { op: { label: "opération" }, facteur: { label: "facteur" } }),
-  /** L'Entreprise saisie par son créancier : son établissement retiré, sa dette éteinte avec elle. ADE3 07 l.29 */
-  entrepriseSaisie: nommerChamps(z.strictObject({ op: z.literal('entrepriseSaisie') }), { op: { label: "opération" } }),
-  /** Une Faveur de niveau `niveau` due au créancier de la dette de l'Entreprise (`accorderLaFaveur`). ADE3 07 l.27-29 */
-  faveurAuCreancier: nommerChamps(z.strictObject({ op: z.literal('faveurAuCreancier'), niveau: favorLevelSchema }), { op: { label: "opération" }, niveau: { label: "niveau" } }),
-  /** L'intérêt de sa dette multiplié par `facteur` tant qu'elle court (`DetteDEntreprise.facteur`). ADE3 09 l.23 */
-  interetMultiplie: nommerChamps(z.strictObject({ op: z.literal('interetMultiplie'), facteur: z.number().int().min(2) }), { op: { label: "opération" }, facteur: { label: "facteur" } }),
+  ...DECLARATIONS_DE_LA_DETTE,
   /** Le dernier niveau atteint perdu, par l'Entreprise du héros, ou par l'établissement de la sorte `sorte` qu'il tient dans la
    *  ville du groupe (`etablissementDuHeros`) ; `suspenduSousDette` : une dette courant, ses avantages seuls perdus jusqu'à ce
    *  qu'elle soit soldée (`DetteDEntreprise.niveauSuspendu`) ; `tous` : l'établissement de `sorte` perd tous ses niveaux.
@@ -1660,8 +1646,6 @@ export const DECLARATIONS_D_OPS = {
   }), { op: { label: "opération" }, sorte: { label: "sorte de l’établissement" } }),
   /** Les Ambitions en cours de la sorte `sorte` que porte le héros visé, perdues (Effet `ambitionLost`). HEPG 17 l.46 */
   abandonnerLAmbition: nommerChamps(z.strictObject({ op: z.literal('abandonnerLAmbition'), sorte: ref('sorteDAmbition') }), { op: { label: "opération" }, sorte: { label: "sorte d’Ambition" } }),
-  /** La dette réduite de `pct` pour cent, soldée à zéro (`entrepriseDesendettee`). ADE3 09 l.79, l.95 */
-  detteReduite: nommerChamps(z.strictObject({ op: z.literal('detteReduite'), pct: z.number().int().min(1).max(100) }), { op: { label: "opération" }, pct: { label: "part de la dette (%)" } }),
   /** L'Entreprise rachetée : retirée avec sa dette, le double de son coût de référence (`coutDeReference`) partagé
    *  entre ses investisseurs ; ou l'établissement de la sorte `sorte` que tient le héros visé (`bienDuHeros`), détruit contre
    *  le double du dernier coût payé pour lui. ADE3 09 l.139 ; DSLF 060 l.53 */
@@ -2214,13 +2198,14 @@ export const DECLARATIONS_D_OPS = {
    *  emmène au sortir de la rencontre jusqu'au terme du voyage (`emmenerLesBetesDeCharge`, `noyau/lienDeLaBete.ts`). VDM 51 l.310 ; DSLF 022 l.13 ; LDB 47 l.61 ; LDB 48 l.68 ; ADE3 34 l.29 */
   allegeance: nommerChamps(z.strictObject({ op: z.literal('allegeance'), conduite: conduiteDuCombattantSchema, prudent: prudenceDuConduitSchema.optional(), portage: z.literal(true).optional() }), { op: { label: 'opération' }, conduite: { label: 'conduite' }, prudent: { label: 'refuse' }, portage: { label: 'porte la charge du voyage' } }),
   /** `tourImpose` — passif : ce que l'effet impose au tour du porteur. `attaquer` : le plus proche, ou la `designee`
-   *  (`ActiveEffect.cibleDesignee`, la personne `connu` ou la cible du Sort), seule cible ouverte (`cibleImposee`, `noyau/refusDuTour.ts`) ; `errer`, `rejoindre` : son Mouvement, joué à l'ouverture de son tour
+   *  (`ActiveEffect.cibleDesignee`, la personne `connu` ou la cible du Sort), seule cible ouverte (`cibleImposee`, `noyau/refusDuTour.ts`) ; `errer`, `rejoindre`, `fuir` : son Mouvement, joué à l'ouverture de son tour
    *  (`jouerLeMouvementImpose`, `noyau/combat/deplacementImpose.ts`). AA 40 l.69 ; PDTC 27 l.15, l.192, l.267, l.383 ; RM 48 l.261 ; VDM 51 l.107-108 ;
-   *  VDM 69 l.40-41 */
+   *  VDM 69 l.40-41 ; MSR 54 l.183 */
   tourImpose: z.union([
     nommerNoeud(nommerChamps(z.strictObject({ ...nomDOpTourImpose, geste: z.literal('attaquer'), parmi: enumNomme({ adversaires: 'le plus proche de ses adversaires', tous: 'la plus proche des créatures, alliées comprises', allies: 'le plus proche de ses alliés', designee: 'celle que son invocateur désigne' }), connu: z.string().min(1).optional(), durationRounds: formulaSchema.optional() }).refine((o) => !o.connu || o.parmi === 'designee', { path: ['connu'], message: 'La personne connue se désigne à `designee`.' }), { connu: { label: 'personne connue désignée', hint: 'Vide : la cible du Sort', texte: { regime: 'technique' } }, op: { label: 'opération' }, geste: { label: 'geste' }, parmi: { label: 'cible' }, durationRounds: { label: 'durée en Rounds', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } } }), { label: 'attaquer' }),
     nommerNoeud(nommerChamps(z.strictObject({ ...nomDOpTourImpose, geste: z.literal('errer'), durationRounds: formulaSchema.optional() }), { op: { label: 'opération' }, geste: { label: 'geste' }, durationRounds: { label: 'durée en Rounds' } }), { label: 'errer au hasard' }),
     nommerNoeud(nommerChamps(z.strictObject({ ...nomDOpTourImpose, geste: z.literal('rejoindre'), who: enumNomme({ plusProche: 'la créature la plus proche', lanceur: 'le lanceur', objet: 'qui tient l’objet du Sort', point: 'le point où se tient le Sort' }), durationRounds: formulaSchema.optional() }), { op: { label: 'opération' }, geste: { label: 'geste' }, who: { label: 'qui' }, durationRounds: { label: 'durée en Rounds' } }), { label: 'rejoindre quelqu’un' }),
+    nommerNoeud(nommerChamps(z.strictObject({ ...nomDOpTourImpose, geste: z.literal('fuir') }), { op: { label: 'opération' }, geste: { label: 'geste' } }), { label: 's’éloigner du lanceur' }),
   ]),
   /** `detourneDeLAuteur` — passif : le porteur n'attaque plus l'auteur de l'op, la cible du Sort s'il en est l'auteur, ou la personne `connu` (`detourneDe`, `engine/engagement.ts`) ;
    *  `effet` : l'effet durable qu'il porte alors ;
@@ -2230,6 +2215,11 @@ export const DECLARATIONS_D_OPS = {
    *  `permises` : les Rounds où il l'attaque encore. ADE3 34 l.37 */
   detourneDeLAuteur: nommerChamps(z.strictObject({ op: z.literal('detourneDeLAuteur'), connu: z.string().min(1).optional(), effet: effetDurableSchema.optional(), jusquALaChute: z.literal(true).optional(), avertit: z.literal(true).optional(), sansEcheance: z.literal(true).optional(), manoeuvre: ref('maneuver').optional(), finDeRencontre: z.literal(true).optional(), permises: formulaSchema.optional() }), {
     op: { label: 'opération' }, connu: { label: 'personne connue désignée', hint: 'Vide : l’auteur', texte: { regime: 'technique' } }, effet: { label: 'effet durable' }, jusquALaChute: { label: 'prend fin quand tombe sa nouvelle cible' }, avertit: { label: 'l’en avertit une fois, puis le laisse faire' }, sansEcheance: { label: 'jusqu’à ce qu’il soit levé' }, manoeuvre: { label: 'par cette seule manœuvre' }, finDeRencontre: { label: 'prend fin avec la rencontre' }, permises: { label: 'attaques encore permises', hint: 'Vide : aucune', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
+  }),
+  /** `inattaquable` — passif : aucune attaque de qui est des `groupes` ne prend le porteur pour cible (`inattaquable`, `engine/conditions.ts`) ; une
+   *  zone le couvre encore. MSR 54 l.183 */
+  inattaquable: nommerChamps(z.strictObject({ op: z.literal('inattaquable'), groupes: refs('groupe', { min: 1, sousListe: CIBLE_D_APPARTENANCE }) }), {
+    op: { label: 'opération' }, groupes: { label: 'pour ces Groupes', texte: { regime: 'technique' } },
   }),
   /** `retraitDiffere` — passif : le porteur garde l'État `etat` la première fois qu'il devrait le perdre après chaque gain
    *  (`retirerLEtat`). CRB 115 l.62 ; ZI 47 l.169 */
@@ -2807,7 +2797,7 @@ export const DECLARATIONS_D_OPS = {
     ecart: z.literal(true).optional(),
   }).refine((o) => o.virage !== undefined || o.allure !== undefined || !!o.arret || !!o.ecart, 'conduire : au moins un changement (« virage », « allure », « arret » ou « ecart »)'),
   { op: { label: "opération" }, virage: { label: "virage (degrés au plus)" }, allure: { label: "allure" }, arret: { label: "arrêt" }, ecart: { label: "écart" } }),
-  /** Le véhicule de l'auteur, ou la coque elle-même, subit avec ceux qu'il porte une rangée de `problemes-vehicule.json`,
+  /** Le véhicule de l'auteur, ou la coque elle-même, subit avec ceux qu'il porte une rangée des Problèmes de véhicule,
    *  nommée ou tirée (`subirUnProbleme`, `noyau/problemeDeVehicule.ts`). SWC 05 l.95, l.171-174 ; EDOC 044 l.72-83 */
   subirUnProbleme: nommerChamps(z.strictObject({
     op: z.literal('subirUnProbleme'),

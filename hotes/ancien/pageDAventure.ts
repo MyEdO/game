@@ -5,7 +5,6 @@ import type { PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import type { Appel } from '../../src/hote/elements';
 import { quandDuMonde } from '../../src/hote/projection';
 import { jouerUnReglage } from '../../src/hote/reglages';
-import { reglesDuStockage } from '../../src/hote/reglesMaison';
 import { t } from '../../src/i18n';
 import { COMBAT_EN_PANNEAUX } from './combat';
 import { installerLesMenus, ajusterLaScene, tenirLaScene } from './ecran';
@@ -87,7 +86,7 @@ export function monterLAventure<const C extends Catalogue>({ taille: preference,
   };
   const regler = (reglage: Appel): void => {
     try {
-      jouerUnReglage(STOCKAGE_DE_LA_PAGE, reglesDuStockage(STOCKAGE_DE_LA_PAGE), reglage, null);
+      jouerUnReglage(STOCKAGE_DE_LA_PAGE, null, reglage, null);
     } catch (e) {
       if (!(e instanceof ErreurDeGeste)) throw e;
     }

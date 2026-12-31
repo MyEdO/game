@@ -183,12 +183,17 @@ describe('projection d’une bête-compagnon (#4804)', () => {
     try {
       banc.getState().lancerLaScene(testScene());
       banc.getState().lancerLeCombat('enc-mutants');
-      const vue = projeter(banc.getState(), 0, 0, { autres: 100, offres: 100, cibles: 100, gestes: 100, entites: 100 });
+      const bornes = { autres: 100, offres: 100, cibles: 100, gestes: 100, entites: 100 }, vue = projeter(banc.getState(), 0, 0, bornes);
       const combattants = banc.getState().battle!.combatants.filter((c) => vue.combat!.voisins.liste.some((p) => p.id === c.id));
       expect(combattants.some((c) => formeDuCombattant(c)?.corps)).toBe(true);
       for (const c of combattants) {
         expect(vue.combat!.voisins.liste.find((p) => p.id === c.id), c.id).toMatchObject({ forme: formeDuCombattant(c), portee: porteeDuCombattant(c) });
       }
+      const [cavalier, bete] = [combattants.find((c) => c.id === hero.id)!, combattants.find((c) => formeDuCombattant(c)?.corps)!];
+      const etat = banc.getState(), enSelle = { ...etat, battle: { ...etat.battle!, combatants: etat.battle!.combatants.map((c) => (c.id === cavalier.id ? { ...c, mountId: bete.id } : c.id === bete.id ? { ...c, riderId: cavalier.id } : c)) } };
+      const celui = (v: typeof vue, id: string) => v.combat!.voisins.liste.find((p) => p.id === id)!;
+      expect(celui(projeter(enSelle, 0, 0, bornes), cavalier.id).monture, 'la bête chevauchée').toEqual(formeDuCombattant(bete));
+      expect(celui(vue, cavalier.id), 'à pied').not.toHaveProperty('monture');
     } finally {
       banc.abandonner();
     }

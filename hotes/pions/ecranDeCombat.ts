@@ -15,7 +15,16 @@
  * quand le joueur quitte le combat (`SourceVivante.quitter`). Le projet lui donne ses mots, le
  * stockage de ses préférences et sa fin. Aucune règle n'y entre.
  */
-import { offreDePasser, recitDeLIssueEnScene, releveDuCombat, type Coup, type FaitDuCombat, type IssueDuCombat, type Pas } from '../../src/hote/combat';
+import {
+  offreDePasser,
+  offreDeRejouer,
+  recitDeLIssueEnScene,
+  releveDuCombat,
+  type Coup,
+  type FaitDuCombat,
+  type IssueDuCombat,
+  type Pas,
+} from '../../src/hote/combat';
 import { bouton, choix, type Appel, type Bouton, type Choix, type Entite, type Jeu, type PanneauDeLHote } from '../../src/hote/elements';
 import { jouerLAppel } from '../../src/hote/geste';
 import { jouerLeJeu, resultatParReprise, type CoupJoue, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
@@ -107,12 +116,12 @@ import {
   dureeDeLaMarche,
 } from './tempsDesEffets';
 import { CALQUES_DU_SOL, villeVueDeHaut } from './villeVueDeHaut';
+import { glisserLesNavires } from './glisseDesNavires';
 import { buste, figurine, hauteurDeLaFigurine, jeton, teteDeLaFigurine } from './figures';
 import { dessinsDeLaPage, gloserLeLivre, STOCKAGE_DE_LA_PAGE } from './page';
 import { combatAutomatique, gainDuSon, vitesseDuCombat } from '../../src/hote/preferences';
 import { ErreurDeGeste } from '../../src/hote/partie';
 import { jouerUnReglage } from '../../src/hote/reglages';
-import { reglesDuStockage } from '../../src/hote/reglesMaison';
 import { lecteurDeSons, type Son } from '../kit/sons';
 import { musique } from './musique';
 import { menuDeLaPage, ouvrirLaPauseDeScene, type PartieEnPause } from './pauseDeScene';
@@ -135,7 +144,7 @@ export const pionsDu = (p: Pick<Pas, 'plateau'>): CombattantProjete[] => p.plate
 
 /** Pose sur le pion `el` la figurine de `c`, ou son jeton si le monde le porte, redessinée quand change ce dont elle se dessine. */
 function poserLaFigurine(el: HTMLElement, c: CombattantProjete, parLeMonde: boolean): void {
-  const source = parLeMonde ? jeton(c) : JSON.stringify([c.camp, c.portee, c.forme, c.vue]);
+  const source = parLeMonde ? jeton(c) : JSON.stringify([c.camp, c.portee, c.forme, c.monture, c.vue]);
   if (sourcesDesFigurines.get(el) === source) return;
   const dessin = parLeMonde ? source : figurine(c, c.camp);
   const svg = el.querySelector(':scope > svg.figurine');
@@ -171,30 +180,6 @@ function reconcilier(parent: Element, neufs: readonly Element[]): void {
   for (const e of gardes) {
     if (e === curseur) curseur = curseur.nextElementSibling;
     else parent.insertBefore(e, curseur);
-  }
-}
-
-/** Chaque navire du plateau `apres` du conteneur `conteneur` que le plateau `avant` dessinait ailleurs au même dessin
- *  (`TerrainEnVue.coques`, son `centre`) : chacun de ses éléments (`data-navire`) reposé d'un coup à son ancienne
- *  place, puis glissé à la nouvelle (`.glisse`, `pions.css`), comme les pions ; un navire qui a viré change de dessin et
- *  se pose à son arrivée. Rien ne glisse sous `prefers-reduced-motion`. */
-function glisserLesNavires(conteneur: HTMLElement, avant: SolDuCombat, apres: SolDuCombat): void {
-  if (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-  for (const coque of apres.terrain.coques) {
-    const ancienne = avant.terrain.coques.find((c) => c.id === coque.id);
-    if (!ancienne || ancienne.dessin.svg !== coque.dessin.svg || ancienne.dessin.miroir !== coque.dessin.miroir) continue;
-    const [[ax, ay], [bx, by]] = [apres.pied(...ancienne.centre, 1), apres.pied(...coque.centre, 1)];
-    if (ax === bx && ay === by) continue;
-    const elements = conteneur.querySelectorAll<SVGGElement>(`:scope > .plateau-sol [data-navire="${CSS.escape(coque.id)}"]`);
-    for (const g of elements) g.style.transform = `translate(${+(ax - bx).toFixed(2)}px, ${+(ay - by).toFixed(2)}px)`;
-    void conteneur.getBoundingClientRect();
-    requestAnimationFrame(() => {
-      for (const g of elements) {
-        g.classList.add('glisse');
-        g.style.transform = '';
-        g.addEventListener('transitionend', () => g.classList.remove('glisse'), { once: true });
-      }
-    });
   }
 }
 
@@ -338,6 +323,8 @@ export interface SourceVivante {
   dessins: DessinsDeLHote;
   fin: (issue: IssueDuCombat & RencontreClose) => void;
   quitter?: (faits: FaitDuCombat[]) => void;
+  /** Rejoue le combat fini, l'écran retiré ; absent, il ne se rejoue pas. MyEdO/game#8041 */
+  rejouer?: () => void;
   /** Les règles que règle un jeu qui se joue en scène : la pause du combat est celle de la scène (`ouvrirLaPauseDeScene`). */
   enScene?: PartieEnPause['reglesDuJeu'];
   /** Joue un geste à la table en ligne d'où vient la partie. */
@@ -732,6 +719,10 @@ function brancherLesClics(ecran: HTMLElement, vie: AbortSignal) {
     if (enCours.pause !== null) return;
     if ('finDuCombat' in jeu) return fermerLeCombat();
     const v = enCours.vivant;
+    if ('rejouerLeCombat' in jeu) {
+      retirerLEcran();
+      return v?.rejouer?.();
+    }
     if ('table' in jeu) return v?.aLaTable?.(jeu);
     if (v?.aRetenir.has(cleDuJeu(jeu)) && v.retenue !== cleDuJeu(jeu)) {
       v.retenue = cleDuJeu(jeu);
@@ -964,14 +955,14 @@ function demanderDeQuitter(ouverte: boolean) {
   } : undefined, $('.pause'));
 }
 
-/** Joue le réglage `reglage` pressé dans les options de la pause, persisté au stockage de l'écran (`jouerUnReglage`), un
+/** Joue le réglage `reglage` pressé dans les options de la pause, une préférence persistée au stockage de l'écran (`jouerUnReglage`), un
  *  geste refusé restant sans effet : la cadence changée reprend la rencontre de la source vivante, sa reprise jouée dans
  *  la partie ; le mixage et la vitesse du calque suivent. */
 function regler(reglage: Appel) {
   const r = enCours!;
   const v = r.vivant;
   try {
-    const reprise = jouerUnReglage(r.stockage, reglesDuStockage(r.stockage), reglage, v?.partie.partie ?? null).reprise;
+    const reprise = jouerUnReglage(r.stockage, null, reglage, v?.partie.partie ?? null);
     if (v && reprise) jouerDansLaPartie(() => suivreLeResultat(v, reprise));
   } catch (e) {
     if (!(e instanceof ErreurDeGeste)) throw e;
@@ -1155,7 +1146,7 @@ function rattraper() {
     const actif = r.pas[r.i]?.actif ?? null;
     if (v.barre.actif !== actif) v.barre = { actif, onglet: null, liste: null, garnie: null };
     if (!$('.main').querySelector('[data-jeu]')) r.mainPosee = performance.now();
-    const { jeteurs, aRetenir } = poserLaMain($('.plateau'), $('.chrome-du-combat'), $('.main'), v.partie, v.panneau, v.refus, v.dessins, v.retenue, v.barre.liste ?? v.barre.onglet ?? undefined, v.barre.garnie, v.page, r.habit);
+    const { jeteurs, aRetenir } = poserLaMain($('.plateau'), $('.chrome-du-combat'), $('.main'), v.partie, v.panneau, v.refus, v.dessins, v.retenue, v.barre.liste ?? v.barre.onglet ?? undefined, v.barre.garnie, v.page, r.habit, v.rejouer ? [offreDeRejouer()] : []);
     v.aRetenir = aRetenir;
     offrirLesPortes($('.pions'), plateau!, v.partie.partie.etat());
     offrirLesAretes($('.pions'), plateau!, v.partie.partie.etat(), v.dessins);

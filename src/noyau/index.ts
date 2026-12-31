@@ -15,6 +15,7 @@ export { lancementDuProjet, type EntreeEnScene, type LancementDeScenario } from 
 export { campagneDuJeu, campagneDuPaquet, campagneEnPartie, paquetDisqueDuJeu, paquetDuJeu, type BuiltinCampaign } from './campagneLivree';
 export { etatInitialDuJeu, initialNet, objectifEnTete, objectifsDeLaPartie, type EtatDeJeu, type Jeu } from './etat';
 export {
+  avecLaPosition,
   compagnieParId,
   compagniesQuiTiennent,
   effectifDeLaCompagnie,
@@ -451,7 +452,6 @@ export { distanceDeCombat } from './monde/lineOfSight';
 export {
   bonusDe,
   charModLines,
-  effectiveArmourAt,
   effectiveChar,
   effectiveMaxWounds,
   forceDuPorteur,
@@ -589,7 +589,7 @@ export {
 } from './monde/bati/escaliersDuBati';
 export { arretsDeLAscenseur, equipageDeLAscenseur } from './monde/batiment/ascenseur';
 export { pleinDe } from './monde/batiment/espaceLibre';
-export type { PlanDuBatiment } from './monde/batiment/plan';
+export { convexesDe, estUneFosse, type PlanDuBatiment } from './monde/batiment/plan';
 export { carreDeLaDistanceAuSegment, dansLeContour } from '../geometry/contour';
 export { RETOUR_DE_POSE_M } from '../data/schemas/piecesDArete';
 export { angleDuDecor } from '../data/schemas/props.types';
@@ -638,6 +638,7 @@ export {
   refusDeRetrait,
   refusDuPatch,
   refusDuRenommage,
+  copiesDeLaSelection,
   refusDuTirage,
   tirageOffert,
   idDeLaSceneEditee,
@@ -731,8 +732,14 @@ export {
   retirerLeMeuble,
   surelevationMaximale,
 } from './edition/meublesDuTrace';
-export { meublerLesNiveauxVides, TRAINS_DE_VIE } from './edition/mobilierDuTrace';
+export { meublerLesNiveauxVides } from './edition/mobilierDuTrace';
+export { TRAINS_DE_VIE } from './monde/batiment/trainsDeVie';
+export { mobilierDOffice } from './monde/batiment/mobilierDOffice';
+export type { MaisonDOffice, MeubleDOffice } from './monde/batiment/mobilierDOffice';
+export { habillerLesMaisons, refaireLeDevant } from './edition/habillageDesMaisons';
+export { DISPOSITIONS, planterLeSol } from './edition/plantationDesSols';
 export { cloisonnerLesNiveaux } from './edition/piecesDuTrace';
+export { rangerLesMeubles } from './edition/rangementDuTrace';
 export { vignetteDuTrace } from './edition/vignetteDuTrace';
 export {
   atelierIdentifiable,
@@ -828,6 +835,7 @@ export {
   horsCarteVuDeHaut,
   lumiereDeLaScene,
   sourceDuBati,
+  sourceDuDecor,
   sourcesPoseesDeLaScene,
   terrainDuPourtour,
   type SourceDeLumiere,
@@ -884,6 +892,7 @@ export {
   estEquipee,
   ficheDuCombattant,
   ficheDuPorteur,
+  paDeLaFiche,
   iconeDeLObjet,
   foiDe,
   mauxDe,
@@ -1000,9 +1009,11 @@ export {
   objetDuCatalogue,
   essaiDUnMembre,
   preferencesDuBien,
+  uniteAuComptoir,
   type EssaiDeLArticle,
   type EssaiDUnMembre,
   type ObjetAuComptoir,
+  type UniteAuComptoir,
 } from './comptoirEnVue';
 export { secoursDu } from './secours';
 export { candidatsDuDepart, departEnVue, type DepartEnVue, type ExpeditionEnVue, type PreparatifEnVue, type RecrutementEnVue } from './preparerLeDepart';
@@ -1254,6 +1265,7 @@ export { campDe } from './camps';
 export { estUnePersonneEnScene, etablissementTenu, metierEnVue } from './metiers';
 export { campEnVue, eclaireursEnVue, ouverturesAuGroupe, type CampEnVue, type EclaireurAuLieu, type LieuVuDuCamp } from './campEnVue';
 export { departVers } from './tourDeCampagne/gestes';
+export { prendLeTour } from './tourDeCampagne/ordres';
 export { gesteDeResoudreLeTour, ordresDuSiege, siegesEnAttente, tourADerouler } from './tourDeCampagne/sieges';
 export { joursDuTour, premierTour } from './tourDeCampagne/reglage';
 export { nomDuLieuDe } from './tourDeCampagne/croisements';
@@ -1327,6 +1339,7 @@ export {
   UNITES_DU_PLAN_DE_CARTE,
   documentDeProjet,
   lieuDuGroupe,
+  noeudsDuCadre,
   nomDeLaRoute,
   nomDuLieu,
   nomDuPoi,
@@ -1392,6 +1405,7 @@ export { scoreDuMoral } from '../engine/crewMorale';
 export { taverneEnVue } from './tavernFlow';
 export { enCourse, roleDansLaPoursuite } from './coureurs';
 export { pursuitOf } from './pursuitFlow';
+export { poursuiteEnVue } from './embuscade';
 export { courseEnPointsOf, ecartAuPlusProche, type CourseEnPoints } from './poursuiteComplexe';
 export { presencesRevelees, type PresenceRevelee } from './revelation';
 export { fenetreDeManoeuvre } from './combat/manoeuvreDuNavire';

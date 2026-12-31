@@ -1,0 +1,13 @@
+{
+  "model": "decor--autel-du-seigneur-de-la-peste.glb",
+  "model_sha256": "9e4059e6d147595cd9b64aecf8973826bf0e32750c329cb89be1644817909206",
+  "importe_le": "2026-12-31",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

@@ -23,7 +23,7 @@ const composee = (bibliotheque: Parameters<typeof composerLaComposition>[0]) => 
 describe('les vivres de la cale après une édition de la fiche de navigation (#4560)', () => {
   it('retirer un vivre qu’un événement de mer désigne est refusé, l’événement nommé', () => {
     const refus = avecLesVivres(vivresDeCale.filter(({ id }) => id !== BISCUITS));
-    expect(refus).toMatchObject({ ok: false, erreurs: expect.arrayContaining([expect.stringContaining('sea-events.json')]) });
+    expect(refus).toMatchObject({ ok: false, erreurs: expect.arrayContaining([expect.stringContaining('vaisseau-de-pestiferes')]) });
   });
 
   it('le port, l’ordre des repas et la valeur neuve de l’op suivent la même liste éditée', () => {

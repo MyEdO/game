@@ -44,7 +44,7 @@ const tenue = (o: Pick<PartieDeLHote, 'partie' | 'jetons'>): PartieDeLHote => ({
 /** La campagne neuve de la graine `graine`, chaque bande de `humaines` à un joueur, son ouverture jouée, le groupe sans
  *  membre dans la scène de son lieu. */
 export function ouvrirLaCampagne(graine: number, humaines: readonly Bande[]): PartieDeLHote {
-  const o = ouvrirAuDepartRetenu(partie)(graine, undefined, humaines);
+  const o = ouvrirAuDepartRetenu(partie)(graine, { humaines });
   partie.jouerLOuverture(o);
   return tenue(o);
 }

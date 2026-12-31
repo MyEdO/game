@@ -20,6 +20,7 @@ import {
   type ObsoleteCause,
   type RefusDeSauvegarde,
   type SaveGame,
+  hashSeed,
 } from '../noyau/index';
 import { t, type MsgKey } from '../i18n';
 import type { Livre } from '../data/schemas/catalogue/composition';
@@ -28,6 +29,9 @@ import { composerLeJeu } from './catalogue';
 import { ecrireLeTexte, lireLeTexte, retirerLaCle, type Stockage } from '../lib/stockage';
 import { ligne, type Ligne } from './elements';
 import { prendreLeTemoin, temoigner, type FormeDeTemoin } from './temoin';
+
+/** La sauvegarde `save`, sous une graine de tirage tirée de la sienne : le même état, d'autres dés. PUR. MyEdO/game#8041 */
+export const aDesDesNeufs = (save: SaveGame): SaveGame => ({ ...save, tirage: hashSeed(`rejeu/${save.tirage}`) });
 
 export type SaveSlot = 1 | 2 | 3;
 export const SAVE_SLOTS: readonly SaveSlot[] = [1, 2, 3];

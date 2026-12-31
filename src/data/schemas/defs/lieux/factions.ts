@@ -50,11 +50,11 @@ const doc = document(
     /** La table des délits que tire une compagnie de la faction qui sévit (`noyau/justiceDuTour.ts`) ; absente : ses membres ne
      *  relèvent pas de la justice. DSLF 091 */
     delits: ref('table', undefined, 'tiree').optional(),
-    /** Ce que la faction fait de ses prisonniers au bout du temps qu'elle attend leur rançon (`noyau/captifs.ts`) : les enrôler ou les
-     *  renvoyer ; ou les Activités `voies` qui finissent leur captivité, au choix de qui les garde, à la place de l'enrôlement et de la justice, la première menée
-     *  par l'IA, sauf si elle les `renvoie` ; absente : elle n'en fait pas, et n'en est pas faite. DSLF 086 l.11 ; MyEdO/game#7707 ; MyEdO/game#5215 */
+    /** Ce que la faction fait de ses prisonniers au bout du temps qu'elle attend leur rançon (`noyau/captifs.ts`) : les enrôler, les
+     *  vendre sans demander rançon, ou les renvoyer ; ou les Activités `voies` qui finissent leur captivité, au choix de qui les garde, à la place de l'enrôlement et de la justice, la première menée
+     *  par l'IA, sauf si elle les `renvoie` ; absente : elle n'en fait pas, et n'en est pas faite. DSLF 086 l.11 ; Lustria 39 l.49 ; MyEdO/game#7707 ; MyEdO/game#8019 ; MyEdO/game#5215 */
     captifs: z.union([
-      variante('Un seul sort', enumNomme({ rancon: 'Les renvoyer', enrolement: 'Les enrôler' })),
+      variante('Un seul sort', enumNomme({ rancon: 'Les renvoyer', enrolement: 'Les enrôler', vente: 'Les vendre' })),
       variante('Des Activités au choix', finsDeCaptiviteSchema),
     ]).optional(),
     /** Les Activités par où une compagnie de la faction se sert de son coffre (`noyau/affairesDuCoffre.ts`) ; absentes : elle ne fait que le vendre. MyEdO/game#5215 */

@@ -146,19 +146,20 @@ function distinctesParRef<T>(rangees: readonly T[], refDe: (rangee: T) => RefDes
 /** L'Augmentation de la rangée `r` s'offre-t-elle : de la carrière du porteur, ou toute rangée à qui n'en a pas. LDB 07 l.91 ; CRB 018 l.69 */
 const sOffre = (vue: VueDAvancement, r: { inCareer: boolean }): boolean => r.inCareer || !vue.career;
 
-/** Les Compétences de carrière de la vue (`sOffre`), celles des emplacements à désigner comprises, une fois chacune. */
-export function offresDeCompetence(vue: VueDAvancement) {
-  return distinctesParRef([
-    ...vue.skills.filter((r) => sOffre(vue, r)).map((r) => ({
-      ref: r.skill, label: r.label, points: r.advances, cout: r.nextCost, caracteristique: r.characteristic,
-      geste: r.geste, refus: r.refus, dansUnEmplacement: r.dansUnEmplacement,
-    })),
-    ...vue.skillSlotsOpen.flatMap((r) => r.options.map((o) => ({
-      ref: o.skill, label: o.display, points: o.ownedAdvances, cout: o.nextCost, caracteristique: o.characteristic,
-      geste: o.geste, refus: o.refus, dansUnEmplacement: true,
-    }))),
-  ], (r) => r.ref);
-}
+/** Les Compétences de carrière de la vue (`sOffre`), chacune à sa rangée. */
+const offresDesRangees = (vue: VueDAvancement) => vue.skills.filter((r) => sOffre(vue, r)).map((r) => ({
+  ref: r.skill, label: r.label, points: r.advances, cout: r.nextCost, caracteristique: r.characteristic,
+  geste: r.geste, refus: r.refus, dansUnEmplacement: r.dansUnEmplacement,
+}));
+
+/** Les Compétences des emplacements à désigner de la vue. */
+const offresDesEmplacements = (vue: VueDAvancement): ReturnType<typeof offresDesRangees> => vue.skillSlotsOpen.flatMap((r) => r.options.map((o) => ({
+  ref: o.skill, label: o.display, points: o.ownedAdvances, cout: o.nextCost, caracteristique: o.characteristic,
+  geste: o.geste, refus: o.refus, dansUnEmplacement: true,
+})));
+
+/** Les Compétences de carrière de la vue, celles des emplacements à désigner comprises, une fois chacune. */
+export const offresDeCompetence = (vue: VueDAvancement) => distinctesParRef([...offresDesRangees(vue), ...offresDesEmplacements(vue)], (r) => r.ref);
 
 /** Les Talents de la vue, les options d'un emplacement à choix comprises, une fois chacun. */
 export function offresDeTalent(vue: VueDAvancement): OffreDeTalent[] {
@@ -195,9 +196,12 @@ export type CibleDuPas = { genre: 'carac'; id: CharKey } | { genre: 'competence'
 
 /** L'offre de la cible d'un pas dans la vue `vue` : sa Caractéristique (`offresDeCarac`) ou sa Compétence
  *  (`offresDeCompetence`), spécialisation comprise ; `undefined` hors carrière. */
-export const offreDuPas = (vue: VueDAvancement, cible: CibleDuPas) => cible.genre === 'carac'
-  ? offresDeCarac(vue).find((r) => r.id === cible.id)
-  : offresDeCompetence(vue).find((r) => r.ref.id === cible.ref.id && memeSpecialisation(r.ref.spec, cible.ref.spec));
+export function offreDuPas(vue: VueDAvancement, cible: CibleDuPas) {
+  if (cible.genre === 'carac') return offresDeCarac(vue).find((r) => r.id === cible.id);
+  const { id, spec } = cible.ref;
+  const visee = (r: { ref: RefDesignee }): boolean => r.ref.id === id && memeSpecialisation(r.ref.spec, spec);
+  return offresDesRangees(vue).find(visee) ?? offresDesEmplacements(vue).find(visee);
+}
 
 /** Les points que les Augmentations de `cible` ont ajoutés à sa valeur chez `c` (0 pour une Compétence inconnue). */
 export function pointsDe(c: Combatant, cible: CibleDuPas): number {
@@ -417,11 +421,13 @@ export const estUnTalentDePriere = (id: string, cat: Catalogue = catalogueDuProc
   isPrayerFamily(entreeDe('talents', id, cat)?.combat?.castingKind);
 
 /** Les dieux que la carrière `carriere` offre : les spécialisations de ses Talents de Prière « (Au choix) »
- *  (`estUnTalentDePriere`, `poolDuJoker`), tous Niveaux, chacun une fois. LDB 10 l.109 ; LDB 10 l.623 */
+ *  (`estUnTalentDePriere`, `poolDuJoker`), tous Niveaux, que chacun d'eux prend (`diviniteDuTalentDePriere`), une fois.
+ *  LDB 10 l.109 ; LDB 10 l.623 ; Lustria 35 l.103 */
 export function divinitesDeLaCarriere(carriere: string, cat: Catalogue = catalogueDuProcessus()): string[] {
-  return [...new Set(levelsForCareer(carriere, cat).flatMap((l) => l.talents).flatMap((ref) => (
-    'id' in ref && ref.choix != null && estUnTalentDePriere(ref.id, cat) ? poolDuJoker('talent', ref, cat) : []
-  )))];
+  const offres = levelsForCareer(carriere, cat).flatMap((l) => l.talents).flatMap((ref) => (
+    'id' in ref && ref.choix != null && estUnTalentDePriere(ref.id, cat) ? [{ id: ref.id, dieux: poolDuJoker('talent', ref, cat) }] : []
+  ));
+  return [...new Set(offres.flatMap(({ dieux }) => dieux))].filter((dieu) => offres.every(({ id, dieux }) => dieux.includes(diviniteDuTalentDePriere(id, dieu, cat))));
 }
 
 /** La divinité que nomme le Talent de Prière `id` d'un fidèle de `divinite` : au Talent des Bénédictions (`castingKind`
@@ -806,10 +812,11 @@ export type LanceurDuPlan<R> = (jet: JetDeSource, reprise: RepriseDuPlan<R>) => 
  *  continuent. Rend les étapes prises, objets compris (la dernière peut l'être en partie, à ses PX et points réels), les
  *  PX débités, le refus de PX qui l'a arrêté (au dernier tour, sans étape, le refus du niveau suivant) et celui de
  *  l'objet refusé. Un Talent dont l'achat est admis (`offreDAchat`) à la face de la graine tire d'abord ses dés et ceux de
- *  ses sorts inclus, un à un, par `lancer` ; `enAttente` : l'un d'eux attend un siège. `rangDAbord` : le niveau suivant dès le courant achevé ; refusé, ses PX se gardent et le surplus suit le plan. MyEdO/game#5600 ; MyEdO/game#5601 ;
- *  #7589 */
+ *  ses sorts inclus, un à un, par `lancer` ; `enAttente` : l'un d'eux attend un siège. `objetsSeuls` : sans une étape de PX ; `rangDAbord` : le niveau suivant
+ *  dès le courant achevé ; refusé, ses PX se gardent et le surplus suit le plan. MyEdO/game#5600 ; MyEdO/game#5601 ; #7589 */
 export function suivreLePlan<R>(
-  canal: CanalDAchat<R>, heroId: string, lancer: LanceurDuPlan<R>, selection?: SelectionDuJeu, reprise: RepriseDuPlan<R> = { faces: {}, refusDObjet: null }, rangDAbord = false,
+  canal: CanalDAchat<R>, heroId: string, lancer: LanceurDuPlan<R>, selection?: SelectionDuJeu, reprise: RepriseDuPlan<R> = { faces: {}, refusDObjet: null },
+  { objetsSeuls = false, rangDAbord = false }: { objetsSeuls?: boolean; rangDAbord?: boolean } = {},
 ): { achats: EtapeDuPlan[]; cout: number; refus: R | RaisonDuRefus | null; refusDObjet: R | null; enAttente: boolean } {
   const membre = (): Combatant => {
     const c = membreParId(canal.etat(), heroId);
@@ -832,6 +839,7 @@ export function suivreLePlan<R>(
       if (refusDObjet) break;
       achats.push({ genre: 'objet', ref, label: garanti(entreeDe('trappings', ref.id, cat), ref.id, 'objet du plan').label, fois: 1, cout: (avant.xp ?? 0) - (membre().xp ?? 0) });
     }
+    if (objetsSeuls) return fin(null);
     let achete = false;
     let passage: { cout: number; refus: R } | undefined;
     const plan = etapesDuNiveau(membre(), des, selection, cat, rangDAbord);

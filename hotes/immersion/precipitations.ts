@@ -102,6 +102,8 @@ function carteDesAbris(scene: Scene, rendu: WebGLRenderer, ensemble: Group, atmo
   }
   return {
     profondeur: cible.depthTexture, hauteur: vue.far - vue.near, actualiser,
+    /** Les toits ont changé : la carte se relève à la prochaine image. */
+    perimer() { dernierX = undefined; },
     demonter() { cible.dispose(); profondeur.dispose(); },
   };
 }
@@ -127,7 +129,7 @@ function nappe(scene: Scene, rendu: WebGLRenderer, ensemble: Group, atmosphere: 
   gouttes.renderOrder = 20;
   scene.add(gouttes);
   return {
-    gouttes,
+    gouttes, perimerLesAbris: abris.perimer,
     actualiser(camera: PerspectiveCamera, pluie: NonNullable<ReturnType<typeof meteoSurLesBandes>['pluie']>) {
       const bande = pluie.averses[0];
       abris.actualiser(camera.position);
@@ -172,6 +174,7 @@ export function precipitations(scene: Scene, rendu: WebGLRenderer, ensemble: Gro
       active ??= nappe(scene, rendu, ensemble, atmosphere);
       active.actualiser(camera, pluie);
     },
+    perimerLesAbris() { active?.perimerLesAbris(); },
     demonter() { desactiverLesAbris(); active?.demonter(); active = undefined; },
   };
 }

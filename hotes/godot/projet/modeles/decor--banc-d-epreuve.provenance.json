@@ -1,0 +1,13 @@
+{
+  "model": "decor--banc-d-epreuve.glb",
+  "model_sha256": "93f838c7c2404218888d7142e685f8671007dfa188d81f296383a5a3f1ea228c",
+  "importe_le": "2026-12-29",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

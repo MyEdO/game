@@ -44,21 +44,27 @@ const RIDES = `
     float t=clock*.43;
     vec2 p1=mat2(.91,.41,-.41,.91)*p;
     float a=grain(p*vec2(.31,1.35)+vec2(t,-t*.54))-.5;
-    float b=grain(p1*vec2(.93,4.2)+vec2(t,t*.75)+1.4*a)-.5;
-    float c=grain(p*vec2(3.1,10.6)+vec2(1.9*t,-t)+2.*b)-.5;
+    float b=grain(p1*vec2(.72,1.9)+vec2(t,t*.75)+1.4*a)-.5;
+    // Le clapot, du plus large au plus fin, chacun effacé là où il passe sous le pixel.
+    float loin=length(site-cameraPosition),moyen=exp(-loin*.012),fin=exp(-loin*.05);
+    float c=moyen*(grain(p*vec2(2.3,4.7)+vec2(1.9*t,-t)+2.*b)-.5);
+    float d=fin*(grain(p1*vec2(6.1,9.7)+vec2(-1.7*t,2.6*t)+3.*c)-.5);
+    float e=fin*(grain(p*vec2(14.3,19.1)+vec2(3.1*t,-2.3*t)+3.*d)-.5);
     vec3 ray=normalize(site-cameraPosition);
-    vec3 n=normalize(vec3(.11*a+.09*c,1.-.24*rain,.22*b+.069*c));
+    vec3 n=normalize(vec3(.08*a+.12*c+.17*d+.13*e,1.-.24*rain,.12*b+.15*c+.15*d+.14*e));
     vec3 rebond=reflect(ray,n);
     float incidence=dot(rebond,soleil);
     vec3 env=brume*(.43+.12*rebond.y+.08*incidence+.09*b+.05*c);
     if(reflet>0.) {
       vec2 uv=projection.xy/projection.w;
-      vec2 flow=vec2(.008*(b+c),.024*(a+b)+.006*c);
-      env=mix(env,texture2D(tDiffuse,clamp(uv+flow,.002,.998)).rgb*vec3(1.,.88,.77),reflet);
+      vec2 flow=vec2(.16,.34)*n.xz;
+      vec3 image=vec3(0.);
+      for(int i=0;i<4;i++)image+=texture2D(tDiffuse,clamp(uv+flow*(.55+.35*float(i))+vec2(0.,.005*(float(i)-1.5)),.002,.998)).rgb*.25;
+      env=mix(env,image*vec3(.93,.94,.92),reflet);
     }
-    float f=pow(1.-clamp(-ray.y,0.,1.),3.);
-    vec3 silt=vec3(.205,.118,.071)*(.82+.39*a+.24*c)*lumiere;
-    vec3 col=mix(silt,env,.17+.6*f);
+    float f=.03+.9*pow(1.-clamp(dot(-ray,n),0.,1.),5.);
+    vec3 silt=vec3(.038,.04,.029)*(.9+.4*a+.5*c+.5*d)*lumiere;
+    vec3 col=mix(silt,env,f);
     float glint=clamp(incidence,.001,1.);
     float sunset=1.-smoothstep(.18,.48,soleil.y);
     vec3 tint=mix(mix(vec3(1.,.79,.55),vec3(1.,.68,.42),sunset),vec3(.46,.64,1.),night);
@@ -66,7 +72,7 @@ const RIDES = `
     col+=tint*lumiere*(smoothstep(.985,.9997,glint)*radiance+.15*smoothstep(.90,1.,glint));
     if(reflet>0.) {
       float ciel=smoothstep(.036,.32,dot(env,vec3(.30,.59,.11)));
-      float rides=grain(p*vec2(.073,.72)+vec2(-t,.67*t)+a*.5);
+      float rides=grain(p*vec2(.19,.83)+vec2(-t,.67*t)+a*.5);
       float eclats=smoothstep(.36,.79,rides+.36*b+.17*c);
       float bande=smoothstep(.917,.997,glint);
       vec3 nacre=mix(mix(vec3(.74,.79,.88),vec3(1.,.77,.55),sunset),tint,night);
@@ -80,7 +86,7 @@ const RIDES = `
 
 export function miroirDuPanorama(rendu: WebGLRenderer, { plan, fleuve }: EauDuPanorama, atmosphere: Atmosphere, brume: FogExp2, direction: Vector3, origine: { x: number; z: number }) {
   const miroir = new Reflector(new ShapeGeometry(new Shape(contourDuFleuve(fleuve, plan.centre))), {
-    textureWidth: 768, textureHeight: 432, multisample: 0,
+    textureWidth: 1024, textureHeight: 576, multisample: 0,
     shader: {
       name: 'Rides',
       uniforms: { textureMatrix: { value: null }, color: { value: null }, tDiffuse: { value: null } },

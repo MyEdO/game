@@ -8,7 +8,7 @@ import type { ModeleDApplique, ModeleDeTraverse } from '../../../data/schemas/gr
 import { corpsDEchauguette } from '../../../data/schemas/grammaire/encombrementDesAjouts';
 import { hash32, seedStream } from '../../../lib/hash';
 import { enveloppeConvexe } from '../../../geometry/contour';
-import { BRIS, LUEUR, patine, PERCEE, trianglesDeLaFace, type AtelierDeBati, type PointDeBati } from './atelier';
+import { BRIS, patine, PERCEE, trianglesDeLaFace, type AtelierDeBati, type PointDeBati } from './atelier';
 import { poseDesPlaies } from './delabrement';
 import { poseDesBardeaux, poseDesChandelles } from './garnitures';
 import { LINGES, poseDesLoques } from './loques';
@@ -129,7 +129,7 @@ export function poseDesAppliques(atelier: AtelierDeBati) {
       };
       for (let k = 1; k < anneaux.length; k++) for (let i = 0; i < 6; i++)
         face('stone', patine(OS, k > 5 ? 0.72 : 1), [p(k, i), p(k, i + 1), p(k - 1, i + 1), p(k - 1, i)], 0.1, 0.1);
-      const creux = (u: number, v: number, a: number, b: number, d = 0.56) => aplat('flat', NUIT, Array.from({ length: 6 }, (_, i): Coin => [a * cos((i * PI) / 3), b * sin((i * PI) / 3)]), x + u * large, bas + v * h, z + haut * d, 1);
+      const creux = (u: number, v: number, a: number, b: number, d = 0.56) => aplat('platre', NUIT, Array.from({ length: 6 }, (_, i): Coin => [a * cos((i * PI) / 3), b * sin((i * PI) / 3)]), x + u * large, bas + v * h, z + haut * d, 1);
       if (bete) {
         for (const s of [-1, 1]) {
           creux(0.46 * s, 0.7, large * 0.2, h * 0.07, 0.52);
@@ -140,8 +140,8 @@ export function poseDesAppliques(atelier: AtelierDeBati) {
         }
       } else {
         for (const s of [-1, 1]) creux(0.42 * s, 0.53, large * 0.27, h * 0.095);
-        aplat('flat', NUIT, [[-0.13 * large, -0.05 * h], [0.13 * large, -0.05 * h], [0, 0.06 * h]], x, bas + 0.36 * h, z + haut * 0.55, 1);
-        for (let i = -2; i <= 2; i++) box(x + i * large * 0.13, bas + 0.19 * h, z + haut * 0.46, large * 0.02, 0.12 * h, 0.02, 'flat', NUIT);
+        aplat('platre', NUIT, [[-0.13 * large, -0.05 * h], [0.13 * large, -0.05 * h], [0, 0.06 * h]], x, bas + 0.36 * h, z + haut * 0.55, 1);
+        for (let i = -2; i <= 2; i++) box(x + i * large * 0.13, bas + 0.19 * h, z + haut * 0.46, large * 0.02, 0.12 * h, 0.02, 'platre', NUIT);
       }
       rod([x, bas + 0.86 * h, z], [x, bas + 0.95 * h, z + haut * 0.62], 0.035, 0.035, FER, 'iron');
     },
@@ -179,11 +179,14 @@ export function poseDesAppliques(atelier: AtelierDeBati) {
       loque({ a: [x - w / 2, haut, z + 0.22], b: [x + w / 2, haut - 0.04, z + 0.22], chute: h, teinte: LINGES[graine % LINGES.length], graine });
     },
     lierre({ x, y, z, w, h, graine }) {
-      const de = seedStream(graine), n = max(3, round(w * h / 0.55));
+      const de = seedStream(graine), n = max(4, round((w * h) / 0.16));
       for (let i = 0; i < n; i++) {
-        const v = (i + 0.5) / n, du = (de() - 0.5) * (1 - 0.55 * v) * w, a = 0.34 + 0.3 * de(), b = a * 0.9;
-        const tenu = (d: number, demi: number, rayon: number) => { const jeu = max(0, demi + 0.34 - rayon); return max(-jeu, min(jeu, d)); };
-        aplat('ivy', patine(0xe2c893, 0.72 + 0.4 * de()), tache(8, a, b, de), x + tenu(du, w / 2, a), y + tenu((v - 0.5) * h, h / 2, b), z + 0.05 + 0.05 * de(), 2.4, [0.42 + 0.16 * de(), 0.38 + 0.2 * de()]);
+        // Un rameau de l'image, tourné sur lui-même et décollé du mur d'un côté.
+        const v = (i + 0.5) / n, r = 0.26 + 0.2 * de(), du = (de() - 0.5) * (1 - 0.55 * v) * w, cap = 2 * PI * de(), leve = 0.03 + 0.13 * de(), [k, l] = [Math.floor(2 * de()), Math.floor(2 * de())];
+        const tenu = (d: number, demi: number) => { const jeu = max(0, demi + 0.34 - 1.42 * r); return max(-jeu, min(jeu, d)); };
+        const [cx, cy] = [x + tenu(du, w / 2), y + tenu((v - 0.5) * h, h / 2)], coins = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+        const pts = coins.map(([p, q]): PointDeBati => [cx + r * (p * cos(cap) - q * sin(cap)), cy + r * (p * sin(cap) + q * cos(cap)), z + 0.05 + leve * (0.5 + 0.5 * p) + 0.012 * (i % 5)]);
+        face('ivy', patine(0xd9dcc4, 0.72 + 0.4 * de()), pts, 1, 1, 0, 0, coins.map(([p, q]): [number, number] => [(k + 0.5 + 0.49 * p) / 2, (l + 0.5 + 0.49 * q) / 2]));
       }
     },
     /** Une tourelle de bois où l'on se tient : ses consoles, son plancher, ses pans vitrés à hauteur d'appui et sa flèche de planches. */
@@ -204,7 +207,7 @@ export function poseDesAppliques(atelier: AtelierDeBati) {
         // Une vitre sur cinq a cédé la place à des planches.
         if (i !== veillee && de() < 0.2) { pan('worn', patine(PLANCHE, 0.8), i, appui, 0.98 * r, linteau, 0.98 * r); continue; }
         const [p, q] = [coin(i, r, appui, 0.03), coin(i + 1, r, appui, 0.03)], au = (t: number, v: number): PointDeBati => [p[0] + t * (q[0] - p[0]), v, p[2] + t * (q[2] - p[2])];
-        face(i === veillee ? LUEUR : 'lattice', 0xffcb88, [au(0, appui), au(1, appui), au(1, linteau), au(0, linteau)]);
+        face('lattice', 0xffcb88, [au(0, appui), au(1, appui), au(1, linteau), au(0, linteau)]);
         for (const t of [1 / 3, 2 / 3]) rod(au(t, appui), au(t, linteau), 0.03, 0.03, bois(), 'oak');
         rod(au(0, (appui + linteau) / 2), au(1, (appui + linteau) / 2), 0.03, 0.03, bois(), 'oak');
         if (i !== veillee) continue;
@@ -468,7 +471,7 @@ export function poseDesAppliques(atelier: AtelierDeBati) {
       }
       pan(0, appui);
       pan(linteau, h);
-      face(LUEUR, 0xffcb88, [au(a, appui, -0.03), au(b, appui, -0.03), au(b, linteau, -0.03), au(a, linteau, -0.03)]);
+      face('lattice', 0xffcb88, [au(a, appui, -0.03), au(b, appui, -0.03), au(b, linteau, -0.03), au(a, linteau, -0.03)]);
       rod(au(a, appui - 0.02, -0.13), au(b, appui - 0.02, -0.13), 0.03, 0.2, bois(), 'worn');
       const [p, q, c] = au((a + b) / 2, appui, -0.05);
       chandelle(p, q, c);

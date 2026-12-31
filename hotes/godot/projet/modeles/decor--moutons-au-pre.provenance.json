@@ -1,0 +1,13 @@
+{
+  "model": "decor--moutons-au-pre.glb",
+  "model_sha256": "b335ab280ff95d2adeb2d0c7a710ae7d8e70404997c94eab8ac06c0fb48aa5d8",
+  "importe_le": "2026-12-30",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

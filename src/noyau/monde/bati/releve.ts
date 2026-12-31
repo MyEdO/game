@@ -11,6 +11,7 @@ import type { MorceauDeBati } from './morceaux';
 
 /** Les parts d'un mètre qu'un relevé garde. */
 const FINESSE = 1e5;
+/** Un morceau relevé : ses `plans` y sont ceux qu'aucun de ses `batiments` ne porte. */
 type ReleveEcrit = Omit<BatiDUnMorceau, 'vitres'> & { vitres: [string, unknown][] };
 /** Le fichier servi : l'empreinte de la scène relevée (`empreinteDuBati`), le relevé de chacun de ses morceaux, et le nom des fichiers
  *  de leurs dessins, de loin et de près. */
@@ -27,7 +28,8 @@ const enJson = (releve: BatiDUnMorceau): string => JSON.stringify(releve, (cle, 
 /** Ce qui se sert de `morceau` : son relevé en JSON, les octets de son dessin de loin et ceux de son dessin de près. */
 export function ecrireLeMorceau(morceau: MorceauDeBati) {
   const { releve, ebauche, detail } = preparerLeMorceau(morceau);
-  return { releve: enJson(releve), ebauche: ecrireLeDessin(ebauche), detail: ecrireLeDessin(detail) };
+  const portes = new Set(releve.batiments.map((b) => b.plan));
+  return { releve: enJson({ ...releve, plans: releve.plans.filter((p) => !portes.has(p)) }), ebauche: ecrireLeDessin(ebauche), detail: ecrireLeDessin(detail) };
 }
 
 /** Les parts d'un mètre que compte une empreinte : deux moteurs JavaScript ne rendent pas le même dernier bit d'un cosinus. */
@@ -40,4 +42,6 @@ export const empreinteDuBati = (scene: Scene, decors: DecorsDuBati): number => h
 
 /** Le bâti que porte le relevé `servi`, sans un lot. */
 export const lireLeReleve = (servi: Pick<ReleveServi, 'morceaux'>): BatiDUnMorceau =>
-  reunirLeBati(servi.morceaux.map((m) => ({ ...m, vitres: new Map(m.vitres) as BatiDUnMorceau['vitres'] })));
+  reunirLeBati(servi.morceaux.map((m) => ({
+    ...m, plans: [...m.batiments.map((b) => b.plan), ...m.plans], vitres: new Map(m.vitres) as BatiDUnMorceau['vitres'],
+  })));

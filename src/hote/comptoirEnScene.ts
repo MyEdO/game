@@ -37,6 +37,7 @@ import {
   membreParId,
   nomDuMembre,
   objetAuComptoir,
+  uniteAuComptoir,
   objetDuNarratif,
   objetsAReparer,
   parseRefKey,
@@ -60,6 +61,7 @@ import {
   qualitesSues,
   besoinsDeLaBande,
   type BesoinDeLaBande,
+  type UniteAuComptoir,
 } from '../noyau/index';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
@@ -71,6 +73,7 @@ import { chargeDuMembre, type ChargeDuMembre } from './charge';
 import type { Apercu, Appel, Jeu as JeuDeLHote } from './elements';
 import { apercuDuRenvoyable } from './ficheDePnj';
 import type { Pastille } from './pastille';
+import { ecrireLaTraction, profilDuVehicule } from './profilDuVehicule';
 import { NOM_DE_VERBE } from './verbes.generated';
 
 type Partie = Jeu & { readonly catalogue?: Catalogue };
@@ -187,6 +190,16 @@ const enSelle = ({ mouvement, blessures, traits }: BeteEnVue, cat: Catalogue): P
   ...(blessures === null ? [] : [{ icone: 'ressource/blessures', nom: t('ecran.jauge.blessures'), valeur: String(blessures) }]),
   ...traits.map((x) => ({ icone: 'interface/etoile', nom: x.libelle, apercu: apercuDuRenvoyable(x, cat) })),
 ];
+/** Ce qu'une unité dit d'elle une fois choisie. */
+function mesuresDeLUnite(u: UniteAuComptoir, cat: Catalogue): Pastille[] {
+  if (u.nature === 'engin') return enDetail({ objet: u.piece, sorte: 'distance', groupe: null }, cat);
+  if (u.nature === 'bete') return u.capacite === undefined ? [] : [{ nom: t('ecran.bien.compteur.charge'), valeur: String(u.capacite) }];
+  const traction = u.vehicule.traction;
+  return [
+    ...profilDuVehicule(u, undefined).map((p) => ({ nom: p.detail!, valeur: p.valeur! })),
+    ...(traction ? [{ nom: t(`ecran.bien.traction.${traction.par}.dit`, ecrireLaTraction(traction)) }] : []),
+  ];
+}
 
 /** Ce que l'essai `e` montre d'un membre. */
 export function membre(e: EssaiDUnMembre, { sorte, groupe }: Pick<ObjetAuComptoir, 'sorte' | 'groupe'>, cat: Catalogue): Pick<MembreAuComptoir, 'id' | 'nom' | 'porte' | 'charge' | 'chiffres'> {
@@ -314,6 +327,7 @@ function acheter(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogu
         : inconnu(a) ? t('ecran.comptoir.magiqueInconnue') : estUneRarete(m, a.id, cat) ? t('ecran.comptoir.rarete') : arrivages?.includes(a.id) ? t('ecran.comptoir.trouve') : null,
   }), parZone ? ZONES.map(duRayon) : []);
   const plein = m.cart.length > 0;
+  const unite = choisi && !choisi.chose ? uniteAuComptoir(choisi.id, cat) : null;
   const essais = choisi ? essaisDeLArticle(s, m, choisi.id, cat) : [];
   const veulent = recommande && choisi ? quiVeut(choisi) : [], offre = veulent.length > 0 && !plein;
   const servi = premierServi(essais, cat);
@@ -350,7 +364,7 @@ function acheter(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogu
     choisi: choisi ? {
       cle: choisi.id, nom: choisi.nom,
       faits: choisi.surCommande ? t('ecran.comptoir.delai') : inconnu(choisi) ? t('ecran.comptoir.magiqueSansGarantie') : null,
-      mesures: offre ? [] : choisi.bete ? enSelle(choisi.bete, cat) : choisi.chose && !inconnu(choisi) ? enDetail(choisi.chose, cat) : [],
+      mesures: offre || inconnu(choisi) ? [] : choisi.chose ? enDetail(choisi.chose, cat) : [...(choisi.bete ? enSelle(choisi.bete, cat) : []), ...(unite ? mesuresDeLUnite(unite, cat) : [])],
       ...(choisi.chose?.sorte === 'autre' && choisi.chose.objet.trappingId && !inconnu(choisi) ? { texte: entreeDe('trappings', choisi.chose.objet.trappingId, cat)?.desc } : {}),
       membres: offre ? {
         titre: t('ecran.comptoir.offrir'),

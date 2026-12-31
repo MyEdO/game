@@ -3,7 +3,7 @@
  * joue un tour par période échue depuis son dernier tour (`jouerLesToursDesCompagnies`). Un tour reçoit d'abord la
  * récompense de sa période, un fait du monde (l'op `px`, `jouerLesOpsDuMonde`), puis son pilote joue par les seuls verbes
  * du joueur (`jouerPourLIA`) : il engage les recrues manquantes que le recrutement admet, une par renfort de son profil, puis fait suivre son plan à
- * chaque membre (`suivreLePlanDuHeros`). Une compagnie de départ naît à son effectif par la même porte
+ * chaque membre (`suivreLePlanDuHeros`, ou ses seuls objets sans PX : `acheterLesObjetsDuPlan`). Une compagnie de départ naît à son effectif par la même porte
  * (`engagerLEffectifDeDepart`), comme les candidats qu'un lieu présente au groupe (`offreDeRecrues.ts`).
  */
 import type { RaisonDuRefus } from '../engine/journal';
@@ -68,6 +68,7 @@ import { emplacementsDeDotation, estEmplacementRacine, resolveTrappingChoices, v
 import { archetypesDe } from '../data/schemas/catalogue/libelles';
 import { planDe } from './monde/planDuNiveau';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
+import { acheterLesObjetsDuPlan } from './delegationDuPlan';
 import { logerLaCompagnieASonLieu } from './lieuDeLaReserve';
 import { optionsDuMembre, type OptionsDeRecrutement } from './partyFlow';
 import { hommesAMobiliser, mobiliser, mobiliserLaTroupe } from './garde';
@@ -269,7 +270,7 @@ export function* toursDesCompagnies(get: Get, set: Set): Generator<void, void> {
       for (const h of vivantsDe(get(), id)) {
         const soin = auCamp ? soinAuCamp(get(), id, h) : undefined;
         if (soin) jouerFlowEntier(runFlow(get, set, soin.flow, dataLabel(soin.label), { heroId: h.id, activite: soin.id }));
-        else jouer(h.id, (actions) => actions.suivreLePlanDuHeros(h.id));
+        else jouer(h.id, (actions) => (h.xp ? actions.suivreLePlanDuHeros(h.id) : acheterLesObjetsDuPlan(get, set, h.id)));
       }
       const recrues = membres().filter((m) => !avant.has(m));
       logerLaCompagnieASonLieu(get, set, id, recrues);

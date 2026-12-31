@@ -1,6 +1,7 @@
 import type { Get, Set } from '../flowTypes';
 import type { Compagnie, Jeu } from '../etat';
 import type { IdDeCompagnie, IdDeRoute } from '../designations';
+import { etatDePolitique, valeursDeclarees } from '../../data/schemas/defs-scenes/formes-d-etat';
 import type { RefDeLieu } from '../../data/schemas/grammaire/lieu';
 import type { IdDeLieu } from '../../lib/idDeLieu';
 import type { EntreeDuJournal, RaisonDuRefus } from '../../engine/journal';
@@ -11,7 +12,7 @@ import { emettreLaFinDuVoyage } from '../finDuTrajet';
 import { idDeRosterDuMembre } from '../persistance/roster';
 import { etatDuHerosRetire } from '../succession';
 import type { Id } from '../../data/schemas/grammaire/ref';
-import { refusDuProfil } from '../profilsDeCompagnie';
+import { refusDesButs, refusDuProfil } from '../profilsDeCompagnie';
 import { memeTenant, tenantDe } from '../../engine/factions';
 import { griefsDuMonde } from '../griefs';
 import { lotDeLObjet, patchDuTransfert, resolveCarrier } from '../monde/carrier';
@@ -22,12 +23,11 @@ import { ecrireLePorteur } from '../monde/combatants';
 import { enceinteDuLieu } from '../constructionsDuLieu';
 import type { EtatDesCompagnies } from '../compagnies';
 import { estTenueParUnSiege, joueursDeLaRencontre, nomDuSiege, siegesDeLaRencontre, tenuParUnHumain } from '../sieges';
-import { placeById, routeEnMer } from '../worldMap';
+import { placeById } from '../worldMap';
 import { bandeRendue } from '../partDesCles';
 import type { BandeRendue } from '../partDesCles';
 import type { MarquePosee } from '../../engine/croissances';
-import { minuteDeMarche } from '../voyageursDuTrajet';
-import { heuresMarchees } from '../../engine/travel';
+import { bateauPerdu, rebrousse, trajetSansBateau } from '../voyageursDuTrajet';
 import { garanti } from '../../lib/garanti';
 import { artefactsDe } from '../../engine/items/inventaire';
 import { meneurParmi } from '../lieutenants';
@@ -50,11 +50,13 @@ import { prendreDeForce } from '../priseDuLieu';
 import { preneurDuCamp, chasserLaGarnison } from '../prisonniers';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
+import { conditionSchema } from '../../data/schemas/grammaire/mecanique/conditions';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { sceneAuteurDuRegistre } from '../monde/registreDesScenes';
 import type { Scene } from '../monde/scene';
 import type { IssuesDuTour, ReglageDuTour, OuDeLaRencontre, RencontreDuTour, TrajetDuTour } from './etat';
-import { dureeDuTour, leveesDu, reponsesDu, equipesDu } from './reglage';
+import { dureeDuTour, leveesDu, politiquesDu, reponsesDu, equipesDu } from './reglage';
 import { campDeLaPlace, preneusesAuLieu, aPrendre, aUnMembreVivant } from './presence';
 import { nomDuLieuDe, memeLieu } from './croisements';
 import { ouDeLaRencontre, avecLeTour } from './journal';
@@ -62,17 +64,17 @@ import { refusSansTour } from './ordres';
 
 /** Ce qui refuse le réglage `r` sur la carte, les profils de compagnie et le catalogue de `s` et les scènes de la partie
  *  (`sceneDe`) : une durée non entière ou nulle, la scène d'un lieu qui manque aux scènes de la partie ou ne porte pas la
- *  rencontre du réglage à ancre `adversaire`, une route hors mer (`routeEnMer`) sans combat (`MapRoute.ambush`) ou dont la scène manque ou ne
+ *  rencontre du réglage à ancre `adversaire`, une route sans combat (`MapRoute.ambush`) ou dont la scène manque ou ne
  *  porte pas la rencontre de son combat à ancre `adversaire` (MyEdO/game#6082), une levée d'une
  *  faction absente du catalogue, d'un profil que le jeu ne déclare pas ou dont elle n'engage pas une recrue
  *  (`refusDuProfil`, MyEdO/game#5215), ou d'un rythme ou d'un plafond non entier ou nul
  *  (MyEdO/game#5959), une réponse d'une activité absente du catalogue ou sans poursuite, ou d'un profil que le jeu ne
  *  déclare pas (MyEdO/game#6501), l'équipe d'une sorte sans le poste où elle prend ses hommes, ou d'une faction ou d'un profil
- *  inconnus (MyEdO/game#7728), la bande des déserteurs d'une faction ou d'un profil inconnus (MyEdO/game#7713), un délai d'oubli non entier ou nul (MyEdO/game#7022), des paliers de victoire dont le
+ *  inconnus (MyEdO/game#7728), la politique d'une faction ou d'un profil inconnus, d'une valeur que le narratif ne déclare pas ou prise deux fois, d'une condition ou de buts refusés (`refusDesButs`), ou sans dernier choix toujours recevable (MyEdO/game#8011), la bande des déserteurs d'une faction ou d'un profil inconnus (MyEdO/game#7713), un délai d'oubli non entier ou nul (MyEdO/game#7022), des paliers de victoire dont le
  *  premier rapport n'est pas 0, qui ne croissent pas ou dont le terme de barème est refusé (`refusDuTermeDeBareme`,
  *  MyEdO/game#7430), un modificateur de fouille qui n'est pas un entier positif ou nul (Lustria 84 l.11), un scénario de poids non entier ou nul (MyEdO/game#5215), un terme refusé des PX du combat (MyEdO/game#5204) ; `null` s'il est admis. Jugé à l'ouverture d'une partie
  *  (`ouvrirAuGroupe`, son registre des scènes) et au lancement d'un projet (`chargerLeProjet`, ses scènes). */
-export function refusDuReglageDuTour(r: ReglageDuTour, s: Pick<Jeu, 'worldMap' | 'profilsDeCompagnie'> & { readonly catalogue?: Catalogue }, sceneDe: (id: string) => Scene | undefined): RaisonDuRefus | null {
+export function refusDuReglageDuTour(r: ReglageDuTour, s: Pick<Jeu, 'worldMap' | 'profilsDeCompagnie'> & Partial<Pick<Jeu, 'campaignNarratif'>> & { readonly catalogue?: Catalogue }, sceneDe: (id: string) => Scene | undefined): RaisonDuRefus | null {
   const entier = (n: number) => Number.isInteger(n) && n > 0;
   const duree = dureeDuTour(r, catalogueDu(s));
   if (!entier(duree)) return { motif: 'dureeDuTourNonEntiere', duree };
@@ -85,6 +87,22 @@ export function refusDuReglageDuTour(r: ReglageDuTour, s: Pick<Jeu, 'worldMap' |
     if (raison) return { motif: 'leveeRecrueRefusee', faction, raison };
     if (!entier(rythme)) return { motif: 'leveeRythmeNonEntier', faction, rythme };
     if (!entier(plafond)) return { motif: 'leveePlafondNonEntier', faction, plafond };
+  }
+  for (const [faction, choix] of politiquesDu(r)) {
+    if (!entreeDe('factions', faction, catalogueDu(s))) return { motif: 'leveeFactionInconnue', faction };
+    const valeurs = valeursDeclarees(etatDePolitique(s.campaignNarratif?.etats, faction));
+    const absente = choix.find(({ valeur }, i) => !valeurs.some((v) => v.id === valeur) || choix.findIndex((c) => c.valeur === valeur) !== i);
+    if (absente) return { motif: 'politiqueInconnue', faction, valeur: absente.valeur };
+    const profil = choix.flatMap(({ buts }) => Object.keys(buts ?? {})).find((p) => !Object.keys(s.profilsDeCompagnie).includes(p));
+    if (profil !== undefined) return { motif: 'leveeProfilInconnu', faction, profil };
+    const illisible = choix.find(({ when }) => when && !parserSousCatalogue(conditionSchema, when, catalogueDu(s)).success);
+    if (illisible) return { motif: 'politiqueCondition', faction, valeur: illisible.valeur };
+    for (const { valeur, buts = {} } of choix) for (const siens of Object.values(buts)) {
+      const raison = siens ? refusDesButs(siens) : null;
+      if (raison) return { motif: 'politiqueButs', faction, valeur, raison };
+    }
+    const dernier = choix[choix.length - 1];
+    if (!dernier || dernier.siMenacee || dernier.when) return { motif: 'politiqueSansRepli', faction };
   }
   const oubli = r.oubli === undefined ? undefined : dureeEnJours(r.oubli, catalogueDu(s));
   if (oubli !== undefined && !entier(oubli)) return { motif: 'delaiDOubliNonEntier', oubli };
@@ -113,7 +131,7 @@ export function refusDuReglageDuTour(r: ReglageDuTour, s: Pick<Jeu, 'worldMap' |
     if (!Object.keys(s.profilsDeCompagnie).includes(profil)) return { motif: 'leveeProfilInconnu', faction, profil };
   }
   const porte = (doc: Scene, rencontre: string) => doc.encounters?.some((e) => e.id === rencontre && e.adversaire !== undefined);
-  for (const route of (s.worldMap?.routes ?? []).filter((x) => !routeEnMer(x, catalogueDu(s)))) {
+  for (const route of s.worldMap?.routes ?? []) {
     if (!route.ambush) return { motif: 'routeSansPlateau', route: route.id };
     const { scene: { id: scene }, encounter: rencontre } = route.ambush;
     const doc = sceneDe(scene);
@@ -180,9 +198,13 @@ export const membresDe = (s: EtatDesCompagnies, ids: readonly IdDeCompagnie[]): 
  *  `EncounterDef.adversaire`). PUR. MyEdO/game#7566 */
 const rencontreDAssaut = (doc: Scene, assaillant: 'groupe' | 'ennemis') => doc.encounters.find((e) => e.siege === assaillant && e.adversaire !== undefined);
 
+type SansLeFait<R> = R extends unknown ? Omit<R, 'fait' | 'minute'> : never;
+/** Deux camps ou plus qui s'affrontent à un lieu ou sur une route, que la rencontre ait eu lieu ou non. */
+export type AffrontementDuTour = SansLeFait<Extract<RencontreDuTour, { camps: unknown }>>;
+
 /** L'assaut que donne la rencontre `r` à l'enceinte de son lieu (`enceinteDuLieu`) : son plateau, le rang du camp de la place
  *  (`campDeLaPlace`), et le premier de ceux qui l'assaillent ; `undefined` : aucun, ou l'on se bat en rase campagne, ou l'on s'y rosse. PUR. MyEdO/game#7566 */
-export function assautDuLieu(s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }>): { enceinte: string; defenseur: number; assaillant: 'groupe' | 'ennemis' } | undefined {
+export function assautDuLieu(s: Jeu, r: AffrontementDuTour): { enceinte: string; defenseur: number; assaillant: 'groupe' | 'ennemis' } | undefined {
   if (!('lieu' in r) || r.rase || r.rixe) return undefined;
   const enceinte = enceinteDuLieu(s, placeById(s.worldMap!, r.lieu.lieu));
   const defenseur = enceinte && campDeLaPlace(s, r.camps.map((camp) => camp.map((id) => garanti(compagnieParId(s, id), id, 'compagnie de la rencontre'))), r.lieu.lieu);
@@ -258,7 +280,7 @@ type PartieDeLAffaire = Parameters<typeof bandeRendue>[0] & Pick<Jeu, 'tourDeCam
 /** Ce que rend au monde la compagnie du groupe d'une partie dérivée (`bandeRendue`), hors ses possessions et ses détenus :
  *  les unes se jugent avec les membres du rapport, les autres sont restés au monde. PUR. */
 function bandeDeLAffaire(partie: PartieDeLAffaire): BandeRendue {
-  const { possessions: _possessions, detenus: _detenus, journal: _journal, ...bande } = bandeRendue(partie, (id) => id === partie.compagnieDuGroupe);
+  const { possessions: _possessions, detenus: _detenus, journal: _journal, reperesDuJournal: _reperes, ...bande } = bandeRendue(partie, (id) => id === partie.compagnieDuGroupe);
   return { ...bande, scheduledEffects: bande.scheduledEffects.filter((e) => e.detenu === undefined && (e.participant === undefined || estDuGroupeRendu(partie, e))) };
 }
 
@@ -481,20 +503,18 @@ export function vaincreAuLieu(get: Get, set: Set, vainqueur: readonly IdDeCompag
 
 /** L'après de la rencontre en chemin `r`, que perdent les compagnies `vaincus`, à sa minute `m` (`RencontreDuTour.minute`) : chaque trajet
  *  de ses compagnies reste à confronter depuis `m` (`aConfronterDepuis`) ; chaque trajet vaincu d'une compagnie
- *  à membre vivant perd sa piste (`piste`), garde `depart`, `heures`, `H` et `tranchesJugees`, échange `depuis` et `vers`, et arrive à la
- *  minute où ses heures marchées (`heuresMarchees`) atteignent le double de celles marchées jusqu'à `m`
- *  (`minuteDeMarche`), le voyage qu'il fait demi-tour finit (`emettreLaFinDuVoyage`) ; une bande au guet vaincue (`bandesAuGuet`) l'est à son lieu (`vaincreAuLieu`). Valeur maison du tour, plan § 3.13. */
+ *  à membre vivant rebrousse chemin (`rebrousse`), sans le bateau que le vainqueur lui a pris (`trajetSansBateau`), le voyage qu'il fait demi-tour finit (`emettreLaFinDuVoyage`) ; une bande au guet vaincue (`bandesAuGuet`) l'est à son lieu (`vaincreAuLieu`). Valeur maison du tour, plan § 3.13. */
 export function apresLaRencontreEnChemin(get: Get, set: Set, r: Extract<RencontreDuTour, { camps: unknown }> & { route: IdDeRoute; minute: number }, vaincus: readonly IdDeCompagnie[]): void {
   const s = get();
   const m = r.minute;
   const { trajets } = s.tourDeCampagne!;
+  const route = garanti(s.worldMap?.routes.find((x) => x.id === r.route), r.route, 'route de la rencontre');
   const apres = compagniesDe(r).flatMap((id): [IdDeCompagnie, TrajetDuTour][] => {
     const tr = trajets[id];
     if (!tr) return [];
     if (!vaincus.includes(id) || !aUnMembreVivant(s, id)) return [[id, { ...tr, aConfronterDepuis: m }]];
-    const w = heuresMarchees(m - tr.depart, tr.H);
-    const { piste: _perdue, ...retour } = tr;
-    return [[id, { ...retour, depuis: tr.vers, vers: tr.depuis, arrivee: tr.depart + minuteDeMarche(2 * w, tr.H), aConfronterDepuis: m }]];
+    const sien = tr.bateau !== undefined && bateauPerdu(s, id, tr.bateau) ? trajetSansBateau(tr, route, catalogueDu(s)) : tr;
+    return [[id, rebrousse(sien, m)]];
   });
   avecLeTour(set, (tour) => ({ ...tour, trajets: { ...tour.trajets, ...Object.fromEntries(apres) } }));
   vaincreAuLieu(get, set, [], bandesAuGuet(get(), vaincus));

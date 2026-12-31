@@ -51,8 +51,8 @@ describe('sauvegarde éditeur — chaque clé de dataset résout un fichier REGI
     expect(datasetFile('crewRoles')).toBe('crew-roles.json');
     expect(datasetFile('navalTraits')).toBe('naval-traits.json');
     // Deux clés nichées du MÊME document y résolvent le même fichier.
-    expect(datasetFile('seaPortEvents')).toBe('sea-events.json');
-    expect(datasetFile('seaBoardEvents')).toBe('sea-events.json');
+    expect(datasetFile('weatherConditions')).toBe('weather.json');
+    expect(datasetFile('weatherTemperatures')).toBe('weather.json');
   });
 
   it('un dataset SANS route d’édition déclarée n’a pas de fichier de sauvegarde — refus nominatif', () => {
@@ -61,7 +61,7 @@ describe('sauvegarde éditeur — chaque clé de dataset résout un fichier REGI
   });
 
   it('la racine sérialisée d’un tableau NICHÉ est le DOCUMENT entier (l’enveloppe survit au save)', () => {
-    for (const k of ['weather', 'crewTestTypes', 'riverPerils', 'seaPortEvents'] as const) {
+    for (const k of ['weather', 'crewTestTypes', 'riverPerils', 'massBattleHazards'] as const) {
       const root = datasetSerializeRoot(k) as Record<string, unknown>;
       expect(Array.isArray(root), `${k} : racine sérialisée NUE — l’enveloppe du document serait écrasée`).toBe(false);
       expect(typeof root.id, `${k} : racine sans \`id\` d’enveloppe`).toBe('string');

@@ -279,6 +279,8 @@ export interface CombattantProjete {
   portee: PorteeDeComposition | null;
   /** La forme de son corps (`formeDuCombattant`) ; `null` : son espèce n'a aucun plan de bestiaire, ou y est omise. */
   forme: FormeDuCombattant | null;
+  /** La forme de la bête qu'il chevauche (`mountId`), que son pion dessine sous lui ; absente : aucune. */
+  monture?: FormeDuCombattant;
   /** Le véhicule ou l'engin qu'il est (`vehiculeDuCombattant`) ; `null` : ni l'un ni l'autre. */
   vehicule: VehiculeDuCombattant | null;
   /** Le dessin du véhicule entier qu'il est, à son cap, et son sommet (`vueDuVehicule`) ; `null` : ni véhicule, ni
@@ -730,11 +732,12 @@ export function apparenceDuCombattant(c: Combatant, cat: Catalogue = catalogueDu
 /** Les armes sont au poing dans l'état `etat` : en combat, et partout hors d'une scène qui se parcourt en paix. */
 export const armesAuPoing = (etat: { battle?: unknown; scene?: unknown }): boolean => !!etat.battle || !etat.scene;
 
-/** L'apparence de `c` dans l'état `etat` (`apparenceDuCombattant`), ses armes au poing ou rangées (`armesAuPoing`), et, d'un véhicule, son dessin entier à son cap (`capEnCombat`). */
-export function apparenceEnVue(etat: Parameters<typeof capEnCombat>[0] & Parameters<typeof armesAuPoing>[0], c: Combatant): Pick<CombattantProjete, 'id' | 'portee' | 'forme' | 'vue'> {
+/** L'apparence de `c` dans l'état `etat` (`apparenceDuCombattant`), ses armes au poing ou rangées (`armesAuPoing`) ; d'un cavalier, la forme de sa monture ; d'un véhicule, son dessin entier à son cap (`capEnCombat`). */
+export function apparenceEnVue(etat: Parameters<typeof capEnCombat>[0] & Parameters<typeof armesAuPoing>[0] & Parameters<typeof actorIn>[0], c: Combatant): Pick<CombattantProjete, 'id' | 'portee' | 'forme' | 'monture' | 'vue'> {
   const cat = catalogueDu(etat);
   const vehicule = vehiculeDuCombattant(c, capEnCombat(etat, c.id), cat);
-  return { ...apparenceDuCombattant(c, cat, armesAuPoing(etat)), vue: vehicule && vueDuVehicule(vehicule, cat) };
+  const bete = c.mountId && actorIn(etat, c.mountId), monture = bete && formeDuCombattant(bete, cat);
+  return { ...apparenceDuCombattant(c, cat, armesAuPoing(etat)), ...(monture && { monture }), vue: vehicule && vueDuVehicule(vehicule, cat) };
 }
 
 

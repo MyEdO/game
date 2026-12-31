@@ -1,0 +1,13 @@
+{
+  "model": "decor--caisse-de-la-vente.glb",
+  "model_sha256": "63eb69e7693bc4fd33554e48198f7f5506ef53e0bba82828c85b26560a72cc49",
+  "importe_le": "2026-12-29",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

@@ -75,7 +75,7 @@ import { t } from '../i18n';
 import type { Formula } from './ops/formules';
 import type { IssueDeTest } from './issueDeTest';
 import type { CibleEnVue } from './psychology';
-import type { GroupeEnRoute, SaisonDeMeteo } from './travelStages';
+import type { BateauDesVoyageurs, GroupeEnRoute, SaisonDeMeteo } from './travelStages';
 import { refCouvre, type Id, type RefDesignee } from '../data/schemas/grammaire/ref';
 import type { StakeRef } from '../data';
 import { actorStatus, ecartDeStatuts, statusMeets, statutTenu } from './social';
@@ -438,6 +438,9 @@ export interface ConditionCtx {
    *  ouvertes, lues par `issueDEtape`, les Activités qu'on y a tentées, lues par `activiteDEtape`, et `derniere`, l'Étape qui finit le trajet, lue par `derniereEtape`. Absents → elles sont fausses. EDOC 050 l.7, EDOC 052 l.5, l.45, EDOC 053 l.31 ; Lustria 83 l.72 ;
    *  LSS 36 l.21 ; MyEdO/game#6498 */
   enRoute?: { groupe?: GroupeEnRoute; etape?: { saison: SaisonDeMeteo['id']; issues: readonly StageOutcome[]; activites: readonly string[]; derniere: boolean }; betes?: Readonly<Record<string, readonly string[]>> };
+  /** Le bateau du groupe en route (`stageCount`), ou de la compagnie, en route ou à quai (`conditionCtxDe`) ; lu par la Condition
+   *  `bateau`, fausse sans lui. Lustria 83 l.15-16, l.96, l.131-146 */
+  bateau?: BateauDesVoyageurs;
   /** Acteurs du Flow lus par la Condition `compare` (`conditions` = stacks par nom d'État, 0 si absent).
    *  `target` = l'unité affectée (la « cible » du sous-Flow) ; `caster` = le lanceur/porteur. */
   target?: ActorView;
@@ -734,6 +737,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     }
     case 'mouvementDuGroupe': return !!ctx.enRoute?.groupe && applyCompareOp(ctx.enRoute.groupe.mouvementMin, cond.op, cond.value);
     case 'groupeEnSelle': return ctx.enRoute?.groupe?.enSelle === true;
+    case 'bateau': return !!ctx.bateau && (!cond.possede || ctx.bateau.possede) && (!cond.voile || ctx.bateau.voile) && (!cond.abime || ctx.bateau[cond.abime]);
     case 'beteAuTrait': return (ctx.party ?? []).some((m) => m.id !== undefined && !m.dead && ctx.enRoute?.betes?.[m.id]?.includes(cond.trait.id));
     case 'abattu': return (ctx.abattus ?? []).some((combat) => abattusVises(combat, cibleDeRef(cond.target), cat).length >= (cond.min ?? 1));
     case 'faveurDue': {
@@ -1121,7 +1125,7 @@ export type JetFixe<K extends 'skill' | 'difficulty' = never> = z.output<typeof 
  *  - `repartition` : l'auteur du Flow désigne une cible, `count` + `parDR` fois, et `effects` se joue sur elle, ou, sans
  *    eux, les effets du sort sur sa Zone d'Effet autour d'elle ; seul un sort en porte, joué une fois par lancer. VDM 39 l.186 ; VDM 45 l.230 ;
  *  - `pourChaque` : un sous-Flow contre chaque adversaire Engagé, d'une manœuvre (`parAdversaireEngage`) ;
- *  - `repeter`  : `faire` joué `fois` fois, en passages ordinaires (`passagesDuFlow`), d'un Sort (`repetitions`).
+ *  - `repeter`  : `faire` joué `fois` fois, en passages ordinaires (`passagesDuFlow`), d'un Sort ou d'une rencontre (`repetitions`).
  */
 export type Flow<E = EffectOp, T = FlowTest, C = CoutDuChoix, D = Condition> = ArbreDeFlow<E, T, C, D>;
 
@@ -2051,7 +2055,7 @@ export interface HoteDeFlow<E, R> {
   pourChaque?(noeud: Extract<Flow<E>, { kind: 'pourChaque' }>, reste: ResteDuFlow<E>): PasDeFlow<E, R>;
   /** La quantité que choisit l'auteur : le seul combat la joue ; ailleurs, le nœud lève. #7491 */
   quantite?(noeud: Extract<Flow<E>, { kind: 'quantite' }>, reste: ResteDuFlow<E>): PasDeFlow<E, R>;
-  /** Les passages d'un corps répété : le seul walker de combat les compte ; ailleurs, le nœud lève. #6231 */
+  /** Les passages d'un corps répété : les walkers de combat et de scène les comptent ; ailleurs, le nœud lève. #6231 */
   repeter?(noeud: Extract<Flow<E>, { kind: 'repeter' }>, reste: ResteDuFlow<E>): PasDeFlow<E, R>;
   /** Avant chaque DÉCISION (`si`, `test`, `choix`, `repartition`) ; le nœud, non consommé, n'est pas dans `reste()`. */
   avantDecision?(noeud: Flow<E>, reste: ResteDuFlow<E>): ArretDeFlow<R> | undefined;
@@ -2080,16 +2084,13 @@ export function executerFlow<E, R>(flow: Flow<E>, hote: HoteDeFlow<E, R>, cat: C
       case 'repartition': pas = hote.avantDecision?.(noeud, reste) ?? hote.repartition(noeud, reste); break;
       case 'pourChaque':
         if (!hote.pourChaque) throw new Error('executerFlow : « pourChaque » ne se joue qu’en combat.');
-        pas = hote.pourChaque(noeud, reste);
-        break;
+        pas = hote.pourChaque(noeud, reste); break;
       case 'quantite':
         if (!hote.quantite) throw new Error('executerFlow : « quantite » ne se joue qu’en combat.');
-        pas = hote.quantite(noeud, reste);
-        break;
+        pas = hote.quantite(noeud, reste); break;
       case 'repeter':
-        if (!hote.repeter) throw new Error('executerFlow : « repeter » ne se joue qu’au walker de combat.');
-        pas = hote.repeter(noeud, reste);
-        break;
+        if (!hote.repeter) throw new Error('executerFlow : « repeter » ne se joue qu’aux walkers de combat et de scène.');
+        pas = hote.repeter(noeud, reste); break;
       default: return noeud satisfies never;
     }
     if (pas && 'arret' in pas) return pas.arret;

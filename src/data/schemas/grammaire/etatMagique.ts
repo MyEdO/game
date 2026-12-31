@@ -1,6 +1,6 @@
 /**
  * L'ÉTAT MAGIQUE D'UN LIEU : son palier de Saturation, ses Vents prépondérants et ses phénomènes arcaniques, que
- * la scène déclare (`Scene.magie`) et que lit `engine/magicEnvironment.ts`. VDM 84 l.7-11, VDM 85 l.3-14 ; EER 084 l.7
+ * la scène déclare (`Scene.magie`) et que lit `engine/magicEnvironment.ts`, et celui d'une région (`Region.magie`). VDM 84 l.7-11, VDM 85 l.3-14 ; EER 084 l.7
  */
 import { z } from 'zod';
 import { listeCle } from './collection-cle';
@@ -38,4 +38,16 @@ export const etatMagiqueSchema = nommerChamps(z.strictObject({
   dominantWinds: { label: 'Vents dominants', texte: { regime: 'technique' } },
   phenomena: { label: 'phénomènes arcaniques' },
   refraction: { label: 'prisme de pouvoir' },
+});
+
+/** La magie d'une région : son palier de Saturation à la première minute du calendrier de la campagne, ses Vents prépondérants, et les
+ *  phénomènes qui font évoluer ce palier (`saturationDeLaRegion`, `engine/magicEnvironment.ts`). VDM 85 l.3-14 ; VDM 86 l.22 */
+export const magieDeRegionSchema = nommerChamps(z.strictObject({
+  saturationLevelId: idDe('palierDeSaturation', undefined, { nue: true }),
+  dominantWinds: refs('domain').optional(),
+  phenomena: refs('phenomeneArcanique', { min: 1 }).optional(),
+}), {
+  saturationLevelId: { label: 'palier de Saturation au départ', texte: { regime: 'technique' } },
+  dominantWinds: { label: 'Vents dominants', texte: { regime: 'technique' } },
+  phenomena: { label: 'phénomènes de la région', hint: 'Ils ne jouent que sur la Saturation ; ceux qui aident ou gênent un Sort se posent à la scène' },
 });

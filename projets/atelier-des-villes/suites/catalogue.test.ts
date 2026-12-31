@@ -131,3 +131,13 @@ it('un habillage neuf se pose au-dessus du sol, à une place libre du mur, et la
   });
   expect(poses.filter(Boolean).length).toBeGreaterThan(10);
 });
+
+it('un mascaron neuf descend sous le haut d’un mur bas et se loge à côté d’un portail, sur un mur de 4 m', () => {
+  const neuve = formulaire.empriseNeuve(catalogue);
+  if (neuve.batisseur?.type !== 'maisonMarchande') throw new Error('la maison neuve n’est plus marchande');
+  const passage = trace.creerEmprise('passage', [{ x: 10, y: 10 }, { x: 12, y: 10 }, { x: 12, y: 13 }, { x: 10, y: 13 }], repere, { ...neuve, batisseur: { ...neuve.batisseur, floors: 1, story: 2.9, h: 3.22 } });
+  const e: Emprise = { ...passage, ajouts: [{ type: 'portail', cote: 0, x: 0, largeurM: 1.9, hauteurM: 2.4, teinte: '#6a4930' }], cotesAveugles: [1, 2, 3] };
+  const bouton = elementsDuTrace(e.id, formulaire.formulaireDEmprise(e, catalogue, 2), () => ['valeur/ajouts/ajouter']).flatMap((el) => (el.type === 'choix' || el.type === 'liste' ? el.valeurs : []))
+    .find((b) => b.id.includes('"type":"mascaron"'))!;
+  expect(bouton.refus ?? null).toBeNull();
+});

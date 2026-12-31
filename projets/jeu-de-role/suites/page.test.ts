@@ -11,6 +11,7 @@ import { brouillonComplet } from '../../../src/noyau/creation/engagement.testkit
 import { engagement } from '../../../src/noyau/creation/engagement';
 import { rosterExport } from '../../../src/noyau/persistance/roster';
 import { t } from '../../../src/i18n';
+import { quiComprime } from '../../../src/lib/stockage';
 
 /** La page neuve, et ce qu'un clic y presse ou y lit. */
 function ouvrir() {
@@ -36,15 +37,39 @@ describe('la page du jeu de rôle jouée au clic (MyEdO/game#5004)', () => {
 
   /** Le geste qui mène la fenêtre des dés d'une recrue : chaque dé se lance, puis se continue. */
   const DES = ['jetLancer', 'jetValider', 'fenetreFermer'].map((geste) => `[data-jeu*='"${geste}"']:enabled`).join(', ');
+  /** Mène à son bout la fenêtre des dés qu'ouvre une recrue. */
+  const lancerLesDes = ({ $, clic }: Pick<ReturnType<typeof ouvrir>, '$' | 'clic'>) => { for (let n = 0; n < 40 && $(DES); n++) clic(DES); };
 
   it.each([['barge-du-sel', `${EN_SCENE} .gs-lieu h1`, 'Le quai de départ'], ['arene', '.gs-panneau h2', 'Le Bourg de l’Arène']])('%s : un héros recruté, le groupe commence au premier lieu de sa campagne, en scène et sans refus', (campagne, titre, lieu) => {
     const { $, clic } = ouvrir();
     clic(`[data-geste="${campagne}"]`);
     clic('[data-id="jouer"]');
     clic('[data-id^="recruter/"]');
-    for (let n = 0; n < 40 && $(DES); n++) clic(DES);
+    lancerLesDes({ $, clic });
     clic('[data-geste="commencer"]:enabled');
     expect([$(titre)?.textContent, $('[role="alert"]')?.textContent]).toEqual([lieu, undefined]);
+  }, 120_000);
+
+  it('une règle maison réglée à l’écran titre vaut dans la partie que le joueur ouvre ensuite, et dans ce jeu seul (MyEdO/game#8053)', () => {
+    const REGLE = 'penurie-d-eau';
+    const aLAccueil = (campagne: string) => {
+      const vue = ouvrir();
+      vue.clic(`[data-geste="${campagne}"]`);
+      vue.clic('[data-id="reglages"]');
+      const presse = () => vue.$(`[data-jeu*='"regle","args":["${REGLE}",true]']`)!.getAttribute('aria-pressed');
+      return { ...vue, presse };
+    };
+    const { $, clic, presse } = aLAccueil('arene');
+    expect(presse(), 'la valeur du projet').toBe('false');
+    clic(`[data-jeu*='"regle","args":["${REGLE}",true]']`);
+    clic('[data-id="reglages"]');
+    expect(presse(), 'la règle réglée').toBe('true');
+    clic('[data-id="jouer"]');
+    clic('[data-id^="recruter/"]');
+    lancerLesDes({ $, clic });
+    clic('[data-geste="commencer"]:enabled');
+    expect(quiComprime(localStorage)!.getItem('wfrp4.save.jeu-de-role-arene-joueur.auto'), 'la partie ouverte la joue').toContain(`"${REGLE}":true`);
+    expect(aLAccueil('barge-du-sel').presse(), 'l’autre campagne garde les siennes').toBe('false');
   }, 120_000);
 
   it('un personnage importé se garde pour toutes ses campagnes : recruté dans l’une, exporté puis retiré dans l’autre', async () => {

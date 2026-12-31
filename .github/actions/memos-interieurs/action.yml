@@ -1,0 +1,24 @@
+name: Verdicts des intérieurs
+description: >-
+  Restaure les verdicts des intérieurs de ville (`CACHE`, scripts/web/interieurs-des-villes.mjs), adressés par contenu : à clé
+  neuve, ceux du dernier `main` servent, et seuls les secteurs changés se rejugent (#5041).
+  Posé APRÈS `npm ci`, qui efface `node_modules`. Rien n'est sauvé ici : un cache ne se lit que depuis sa ref ou depuis
+  `main`, et `caches.yml` le remplit sur `main`.
+
+outputs:
+  complets:
+    description: "`true` quand les verdicts sont trouvés à leur clé exacte."
+    value: ${{ steps.verdicts.outputs.cache-hit == 'true' }}
+  cle:
+    description: La clé exacte, sous laquelle `caches.yml` sauve.
+    value: ${{ steps.verdicts.outputs.cache-primary-key }}
+
+runs:
+  using: composite
+  steps:
+    - id: verdicts
+      uses: actions/cache/restore@v6
+      with:
+        path: node_modules/.cache/interieurs-des-villes
+        key: interieurs-${{ hashFiles('src/**/*.ts', 'src/scenes/villes/*.json', 'src/data/*.json', 'scripts/web/*interieurs*', 'scripts/web/paquet-du-noyau.mjs', 'package-lock.json') }}
+        restore-keys: interieurs-
