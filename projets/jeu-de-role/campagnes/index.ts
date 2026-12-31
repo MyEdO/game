@@ -8,6 +8,7 @@ import ceSontTesFuneraillesProjet from './ce-sont-tes-funerailles/ce-sont-tes-fu
 import colisMortelProjet from './colis-mortel/colis-mortel-projet.json';
 import leRetourDuFreuxPecheurProjet from './le-retour-du-freux-pecheur/le-retour-du-freux-pecheur-projet.json';
 import troublesEnDoubleProjet from './troubles-en-double/troubles-en-double-projet.json';
+import benedictionSanglanteProjet from './benediction-sanglante/benediction-sanglante-projet.json';
 import diligenceProjet from './diligence/diligence-projet.json';
 import ceQuiFrappeProjet from './ce-qui-frappe/ce-qui-frappe-projet.json';
 import lEnferDeferleSurHalltProjet from './l-enfer-deferle-sur-hallt/l-enfer-deferle-sur-hallt-projet.json';
@@ -41,6 +42,9 @@ export const leRetourDuFreuxPecheurCampaign: BuiltinCampaign = campagneDuPaquet(
 /** « Troubles en double », aventure de deux ou trois jours : une auberge d’Ubersreik et un manoir de la Colline. #5922 */
 export const troublesEnDoubleCampaign: BuiltinCampaign = campagneDuPaquet(troublesEnDoubleProjet, 'troubles-en-double-projet.json');
 
+/** « Bénédiction sanglante », enquête de deux jours : la Marktplatz d’Ubersreik, ses temples, ses quais. #5922 */
+export const benedictionSanglanteCampaign: BuiltinCampaign = campagneDuPaquet(benedictionSanglanteProjet, 'benediction-sanglante-projet.json');
+
 /** Les campagnes du jeu, dans l'ordre de la bibliothèque et de « Ouvrir » de l'éditeur (#367). Ajouter une campagne =
  *  un item ICI, jamais un chemin parallèle. */
 export const campagnes: readonly BuiltinCampaign[] = [
@@ -55,4 +59,5 @@ export const campagnes: readonly BuiltinCampaign[] = [
   colisMortelCampaign,
   leRetourDuFreuxPecheurCampaign,
   troublesEnDoubleCampaign,
+  benedictionSanglanteCampaign,
 ];

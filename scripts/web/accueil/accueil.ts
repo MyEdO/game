@@ -15,7 +15,7 @@ export const PAGES: readonly PageDuSite[] = [
   { dossier: 'lustrie/skeggi', titre: 'Lustrie', dit: 'Montez votre compagnie à Skeggi, équipez-la, et partez en expédition dans la jungle jusqu’à Pahuax.' },
   { dossier: 'lustrie', construire: 'projets/lustrie/construire.mjs', titre: 'Lustrie, la colonie', dit: 'Fondez une colonie, explorez les cités de la jungle et commercez avec les cinq ports de la côte.' },
   { dossier: 'roguelite', construire: 'projets/roguelite/construire.mjs', titre: 'Grisefosse', dit: 'Le hameau de Grisefosse : engagez une compagnie, explorez les ruines, rentrez soigner et équiper vos héros.' },
-  { dossier: 'jeu-de-role', construire: 'projets/jeu-de-role/construire.mjs', titre: 'Le jeu de rôle', dit: 'Quatre aventuriers, quatre campagnes : l’auberge de La Diligence, l’Arène, la barge du sel et la mer aux loups.' },
+  { dossier: 'jeu-de-role', construire: 'projets/jeu-de-role/construire.mjs', titre: 'Le jeu de rôle', dit: 'Quatre aventuriers, et leurs campagnes : l’auberge de La Diligence, l’Arène, la barge du sel, la mer aux loups, et les aventures des recueils.' },
   { dossier: 'chroniques', construire: 'projets/chroniques/construire.mjs', titre: 'Chroniques du Reikland', dit: 'La carte illustrée du Reikland, et le tour de campagne qui s’y joue.' },
   { dossier: 'ubersreik', construire: 'projets/ubersreik/construire.mjs', titre: 'Ubersreik', dit: 'La ville d’Ubersreik, ses quartiers et ses puissances : le Guet, les gangs et les cultes s’y disputent la rue.' },
   { dossier: 'atelier-pnj', construire: 'projets/atelier-pnj/construire.mjs', titre: 'Atelier des PNJ', dit: 'Créez et éditez vos PNJ, avec la fiche que calculent les règles, puis exportez-les.' },
