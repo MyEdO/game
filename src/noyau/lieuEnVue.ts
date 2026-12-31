@@ -12,6 +12,7 @@ import { visiteursEnVue, type VisiteurEnVue } from './accueil';
 import type { Compagnie, Jeu } from './etat';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import {
+  kmDeLaRoute,
   cadreDe,
   designeLeLieu,
   lieuDuGroupe,
@@ -132,7 +133,7 @@ export function accueilDeLArrivee(s: Jeu & Partial<CatalogueDeLaPartie>, r: Reci
   }));
   const routes = routesCliquables(map, ici.id, condCtx(() => s)).flatMap(({ route, ouverte }) => {
     const destination = ouverte && placeById(map, otherEnd(route, ici.id));
-    return destination ? [{ id: route.id, vers: destination.label, distance: distanceDeRoute(route.km, routeEnMer(route, cat)) }] : [];
+    return destination ? [{ id: route.id, vers: destination.label, distance: distanceDeRoute(kmDeLaRoute(map, route), routeEnMer(route, cat)) }] : [];
   });
   return {
     enceinte, services, routes, prose: descriptionDuLieu(s, ici, cat),

@@ -9,11 +9,13 @@ import {
   dansLeContour,
   croisement,
 } from '../geometry/contour';
-import { longueurHorsDe, traceDansLaMer } from './decorDeCarte';
+import { longueurHorsDe, pointsDuTrace } from './decorDeCarte';
 import { nourrisParLesSiens, type OpDeSubsistance } from '../engine/provisions';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import type { Combatant } from '../engine/types';
 import {
+  kmDeLaRoute,
+  longueurTracee,
   auCadre,
   cadreDe,
   milieuxDe,
@@ -26,14 +28,13 @@ import {
   type PartDeRoute,
   type WorldMap,
 } from './worldMap';
-import type { IdDeLieu } from '../lib/idDeLieu';
+import type { IdDeLieu, IdDeRegion } from '../lib/idDeLieu';
 import type { IdDeCompagnie } from './designations';
 import { partFaite } from '../engine/travel';
 import { milieuDuTerrain, terrainDuMilieu, trouveDans } from '../engine/milieux';
 import { maxBy } from '../engine/pick';
 import { couperLaTrace } from '../lib/couperLaTrace';
 import type { DecorDeCarte } from '../data/schemas/grammaire/decor';
-import { procedureDeLaVoie } from '../engine/coque';
 import type { ActiviteDuTest } from '../engine/flowCore';
 import { catalogueDu } from '../engine/catalogueDu';
 import { estUneAgglomeration } from '../engine/croissances';
@@ -70,17 +71,17 @@ function portionDeLaTrace(trace: readonly Point[], [de, a]: PartDeRoute): readon
 }
 
 /** Le décor où se lit le site `ou` de la carte `carte`, celui de son cadre (`cadreDe`), les nœuds de ce cadre et les points du
- *  site : le lieu, ou le tracé de la route, celle de mer par la mer (`traceDansLaMer`), coupé à la portion du site ; aucun
+ *  site : le lieu, ou le tracé de la route (`pointsDuTrace`), coupé à la portion du site ; aucun
  *  sans décor ni nœud. */
 function dessinDuSite(carte: WorldMap, ou: OuSurLaCarte, cat: Catalogue) {
   const cadre = cadreDe(carte, ou);
   const decor = cadre === null ? carte.decor : carte.regions?.find((r) => r.id === cadre)?.plan?.decor;
   const route = 'lieu' in ou ? undefined : carte.routes.find((r) => r.id === ou.route);
   const noeuds = noeudsDuCadre(carte, cadre);
-  const bouts = ('lieu' in ou ? [ou.lieu] : route ? [route.a.id, route.b.id] : []).flatMap((lieu) => noeuds.get(lieu)?.pos ?? []).map(auCadre);
-  if (!decor || !bouts.length) return undefined;
-  const trace = procedureDeLaVoie(route?.voie?.id, cat) === 'mer' ? traceDansLaMer(decor, bouts[0], bouts[1]) : bouts;
-  return { decor, noeuds, points: 'part' in ou && ou.part && trace.length > 1 ? portionDeLaTrace(trace, ou.part) : trace };
+  const [a, b] = ('lieu' in ou ? [ou.lieu] : route ? [route.a.id, route.b.id] : []).flatMap((lieu) => noeuds.get(lieu)?.pos ?? []);
+  if (!decor || !a) return undefined;
+  const trace = (route && b ? [a, ...pointsDuTrace(carte, route, cadre, decor, [a, b], cat), b] : [a]).map(auCadre);
+  return { cadre, decor, noeuds, points: 'part' in ou && ou.part && trace.length > 1 ? portionDeLaTrace(trace, ou.part) : trace };
 }
 
 /** Les zones du décor `decor` qui dessinent un milieu, le leur ou celui de leur motif, et leur contour en points du cadre. */
@@ -103,13 +104,13 @@ function terresDuSite(carte: WorldMap | null | undefined, ou: OuSurLaCarte | und
   return [...new Set([...touchees.map((z) => z.milieu).filter((m) => !entreeDe('milieux', m, cat)?.portee), ...nu])];
 }
 
-/** Les kilomètres d'une unité du cadre dont les nœuds sont `noeuds` : la médiane, sur les routes de la carte `carte` tracées
- *  dans ce cadre, de leur longueur (`MapRoute.km`) par unité ; aucun sans route. */
-function kmParUnite(carte: WorldMap, noeuds: ReturnType<typeof noeudsDuCadre>): number | undefined {
+/** Les kilomètres d'une unité du cadre `cadre` de la carte `carte`, dont les nœuds sont `noeuds` : au monde, l'échelle de la carte (`WorldMap.echelle`) ; sinon la médiane, sur les
+ *  routes tracées dans ce cadre, de leur distance (`kmDeLaRoute`) par unité de leur tracé (`longueurTracee`) ; aucun sans route. */
+function kmParUnite(carte: WorldMap, cadre: IdDeRegion | null, noeuds: ReturnType<typeof noeudsDuCadre>): number | undefined {
+  if (cadre === null && carte.echelle !== undefined) return carte.echelle;
   const rapports = carte.routes.flatMap((r) => {
-    const [a, b] = [noeuds.get(r.a.id), noeuds.get(r.b.id)].map((n) => n && auCadre(n.pos));
-    const trait = a && b ? Math.hypot(b.x - a.x, b.y - a.y) : 0;
-    return trait > 0 ? [r.km / trait] : [];
+    const trait = longueurTracee(carte, r, cadre, noeuds);
+    return trait > 0 ? [kmDeLaRoute(carte, r) / trait] : [];
   }).sort((x, y) => x - y);
   return rapports[Math.floor(rapports.length / 2)];
 }
@@ -123,8 +124,8 @@ const cotesDe = (points: readonly Point[]): { a: Point; b: Point }[] =>
 function milieuxDessines(carte: WorldMap, ou: OuSurLaCarte, porteeDe: (milieu: EntreeDuDataset<'milieux'>) => number | undefined, cat: Catalogue): string[] {
   const dessin = dessinDuSite(carte, ou, cat);
   if (!dessin) return [];
-  const { decor, noeuds, points } = dessin;
-  const echelle = kmParUnite(carte, noeuds);
+  const { cadre, decor, noeuds, points } = dessin;
+  const echelle = kmParUnite(carte, cadre, noeuds);
   const site = cotesDe(points);
   const zones = zonesAMilieu(decor, cat).map((z) => ({ ...z, trait: [...z.contour, z.contour[0]] }));
   const traces = [...decor.traces, ...decor.poses.map((p) => ({ motif: p.motif, points: [p.pos] }))].map((t) => ({ milieu: milieuDuMotif(t.motif, cat), contour: [], trait: t.points.map(auCadre) }));
@@ -148,8 +149,9 @@ function eauxDuSite(carte: WorldMap | null | undefined, ou: OuSurLaCarte | undef
 
 /** Les lieux de la carte `carte` à `km` au plus, à vol d'oiseau (`kmParUnite`), du lieu `depuis`, lui compris, du plus proche au plus lointain. DSLF 018 l.33 */
 export function lieuxALaRonde(carte: WorldMap, depuis: IdDeLieu, km: number): MapPlace[] {
-  const noeuds = noeudsDuCadre(carte, cadreDe(carte, { lieu: depuis }));
-  const echelle = kmParUnite(carte, noeuds) ?? Infinity;
+  const cadre = cadreDe(carte, { lieu: depuis });
+  const noeuds = noeudsDuCadre(carte, cadre);
+  const echelle = kmParUnite(carte, cadre, noeuds) ?? Infinity;
   const centre = noeuds.get(depuis);
   const ecart = (p: MapPlace): number => {
     const noeud = noeuds.get(p.id);

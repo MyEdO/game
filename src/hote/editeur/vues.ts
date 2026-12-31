@@ -10,7 +10,16 @@
  * que l'hôte pose sur le monde, et le calque du plan ouvert, à l'affichage du calque (`calqueAffiche`), avec la planche
  * qu'il garde (`cheminDeLaPlanche`) et ce qu'il garde des calques (`memoireDesCalques`).
  */
-import { casesDuRect, projetEdite, sceneEditee, avertissementsDeLaSession, PLAN_DEFECT_FAMILIES, versLaFautive, procedureDeLaVoie } from '../../noyau/index';
+import {
+  casesDuRect,
+  projetEdite,
+  sceneEditee,
+  avertissementsDeLaSession,
+  PLAN_DEFECT_FAMILIES,
+  versLaFautive,
+  procedureDeLaVoie,
+  kmDuTrace,
+} from '../../noyau/index';
 import type { Scene, SessionDEdition, SorteDeDocument } from '../../noyau/index';
 import { t } from '../../i18n';
 import { ligne } from '../elements';
@@ -52,7 +61,7 @@ export function reperesDuPlan(s: SessionDEdition) {
   const carte = s.document === 'carte' && projetEdite(s).worldMap;
   if (!carte) return {};
   const { places, routes, label, id } = carte;
-  return { titre: label || id, routes: routes.map((r) => ({ ...r, mer: procedureDeLaVoie(r.voie?.id) === 'mer' })), taille: `${places.length} lieu${places.length > 1 ? 'x' : ''} · ${routes.length} route${routes.length > 1 ? 's' : ''}` };
+  return { titre: label || id, routes: routes.flatMap((r) => { const km = r.km ?? kmDuTrace(carte, r); return km === undefined ? [] : [{ ...r, km, mer: procedureDeLaVoie(r.voie?.id) === 'mer' }]; }), taille: `${places.length} lieu${places.length > 1 ? 'x' : ''} · ${routes.length} route${routes.length > 1 ? 's' : ''}` };
 }
 
 /** Les zones de l'éditeur de la session `s` : l'historique, le menu Fichier, la logique, l'inspecteur et la validation,

@@ -1,3 +1,4 @@
+import { kmDeLaRoute } from './worldMap';
 import { describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
@@ -19,7 +20,7 @@ describe('la voie d’un trajet en vue', () => {
     const carte = scenario.construire(idsDeTest, CAT).worldMap!;
     const voie = (mode: string) => {
       const route = carte.routes.find((r) => r.modes.includes(mode))!;
-      banc.setState({ worldMap: carte, travelPlan: { routeId: route.id, fromPlaceId: route.a.id, toPlaceId: route.b.id, mode, departAt: 0, hoursPerDay: 6, km: route.km, kmDone: 12, diseasesAtStart: [], interrupted: false } });
+      banc.setState({ worldMap: carte, travelPlan: { routeId: route.id, fromPlaceId: route.a.id, toPlaceId: route.b.id, mode, departAt: 0, hoursPerDay: 6, km: kmDeLaRoute(carte, route), kmDone: 12, diseasesAtStart: [], interrupted: false } });
       return voyageEnVue(banc.getState())!.voie;
     };
     expect([voie('barge-fluviale'), voie('pied')]).toEqual(['fluvial', 'terrestre']);
@@ -81,7 +82,7 @@ describe('la cadence d’un trajet en vue', () => {
     const route = carte.routes.find((r) => r.modes.includes('pied'))!;
     banc.setState({
       worldMap: carte, net: { ...banc.getState().net, mode },
-      travelPlan: { routeId: route.id, fromPlaceId: route.a.id, toPlaceId: route.b.id, mode: 'pied', departAt: 0, hoursPerDay: 6, km: route.km, kmDone: 0, diseasesAtStart: [], interrupted: false, ...(orders ? { orders } : {}) },
+      travelPlan: { routeId: route.id, fromPlaceId: route.a.id, toPlaceId: route.b.id, mode: 'pied', departAt: 0, hoursPerDay: 6, km: kmDeLaRoute(carte, route), kmDone: 0, diseasesAtStart: [], interrupted: false, ...(orders ? { orders } : {}) },
     });
     const v = voyageEnVue(banc.getState())!;
     return { joue: v.cadence, gestes: v.cadences };

@@ -1,6 +1,6 @@
 import type { IdDeLieu } from '../../lib/idDeLieu';
 import { chargeDuNavireDeCampagne } from '../carriers';
-import { designeLeLieu } from '../worldMap';
+import { kmDeLaRoute, designeLeLieu } from '../worldMap';
 import type { WorldMap, MapRoute } from '../worldMap';
 import type { TravelPlan } from '../travelFlow';
 import { varierLaJaugeDuNavire } from '../shipCrew';
@@ -34,7 +34,7 @@ import { openAuthoredSeaAmbush } from './abordage';
  *  navire ; une coque à 0 Blessure navigue (MDG 70 l.5, l.23). La coque de trajet repart des Blessures PERSISTÉES (#30). */
 export function buildSeaPlan(
   get: Get, routeId: string, fromPlaceId: IdDeLieu, toPlaceId: IdDeLieu,
-  route: Pick<MapRoute, 'km' | 'seaHeading' | 'voie'>,
+  route: Pick<MapRoute, 'id' | 'km' | 'seaHeading' | 'voie'>,
   opts: { pace?: number; cadence?: VoyageCadence } = {},
 ): TravelPlan | null {
   const ship = voyageShip(get, route.voie?.id);
@@ -44,9 +44,10 @@ export function buildSeaPlan(
   // ORDRES permanents (couche `voyageCadence`) : `DEFAULT_VOYAGE_ORDERS` faute de cadence passée ;
   // l'écran de départ passe COMMANDÉE (son défaut d'affichage) hors traversée rapide.
   const orders: VoyageOrders = { cadence: opts.cadence ?? DEFAULT_VOYAGE_ORDERS.cadence };
-  const zone = zoneDuTrajet(get, fromPlaceId, toPlaceId, route.km);
+  const km = kmDeLaRoute(get().worldMap, route);
+  const zone = zoneDuTrajet(get, fromPlaceId, toPlaceId, km);
   return {
-    routeId, fromPlaceId, toPlaceId, mode: 'mer', hoursPerDay: 24, km: route.km, kmDone: 0, interrupted: false, diseasesAtStart: maladiesAuDepart(get(), 'groupe'),
+    routeId, fromPlaceId, toPlaceId, mode: 'mer', hoursPerDay: 24, km, kmDone: 0, interrupted: false, diseasesAtStart: maladiesAuDepart(get(), 'groupe'),
     orders,
     vehicle: ship.hull,
     sea: {

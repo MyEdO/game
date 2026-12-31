@@ -6,6 +6,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import {
+  kmDeLaRoute,
   parseProject,
   parseSceneDeProjet,
   documentDeProjet,
@@ -626,7 +627,7 @@ describe('distancesDepuis — distances depuis un lieu sur un ensemble de routes
     ],
   });
   const depuis = (cout: (r: MapRoute) => number) => (lieu: IdDeLieu) => arcsDesRoutes(carte.routes.filter((r) => r.a.id === lieu || r.b.id === lieu), lieu, cout);
-  const km = (r: { km: number }) => r.km;
+  const km = (r: MapRoute) => kmDeLaRoute(carte, r);
 
   it('le plus court chemin de chaque lieu, au coût de la route, et la route du premier pas', () => {
     const { distance, premierPas } = distancesDepuis(lieuDeTest('a'), depuis(km));
@@ -635,7 +636,7 @@ describe('distancesDepuis — distances depuis un lieu sur un ensemble de routes
   });
 
   it('le coût est celui que l’appelant donne, et un lieu évité n’est jamais traversé', () => {
-    const enHeures = distancesDepuis(lieuDeTest('a'), depuis((r) => (r.id === 'bc' ? 10 : r.km / 2)));
+    const enHeures = distancesDepuis(lieuDeTest('a'), depuis((r) => (r.id === 'bc' ? 10 : km(r) / 2)));
     expect(Object.fromEntries(enHeures.distance)).toEqual({ a: 0, b: 2, c: 4.5, d: 5.5 });
     const sansB = distancesDepuis(lieuDeTest('a'), depuis(km), new Set([lieuDeTest('b')]));
     expect(Object.fromEntries(sansB.distance)).toEqual({ a: 0, c: 9, d: 11 });

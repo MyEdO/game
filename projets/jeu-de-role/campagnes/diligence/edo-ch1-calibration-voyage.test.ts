@@ -13,7 +13,7 @@ import { baseHoursPerDay } from '../../../../src/noyau/travelFlow';
 import { dangersDeLaRoute, EFFECTIF_MAX, placeDeLAdversaire, tirerUneBande } from '../../../../src/noyau/bandeDeRencontre';
 import { sourceDeLaGraine } from '../../../../src/noyau/rollSeam';
 import { catalogueDuProcessus } from '../../../../src/data/catalogueDuProcessus';
-import { parseProject, ProjetRefuse, type ProjectDoc } from '../../../../src/noyau/worldMap';
+import { kmDeLaRoute, parseProject, ProjetRefuse, type ProjectDoc } from '../../../../src/noyau/worldMap';
 
 /**
  * CALIBRATION DE DONNÉE de la route du chapitre 1 de jeu : le paquet de campagne RÉEL est chargé, et la
@@ -63,7 +63,7 @@ const heures = baseHoursPerDay(map);
 function jours(mode: string): number {
   const minutes = troncons.reduce((n, r) => {
     const kmh = travelSpeed(party, [], mode, r.speed?.[mode]);
-    return n + travelPlanCalc(r.km, kmh, heures)!.travelMinutes;
+    return n + travelPlanCalc(kmDeLaRoute(map, r), kmh, heures)!.travelMinutes;
   }, 0);
   return minutes / 60 / heures;
 }
@@ -78,7 +78,7 @@ describe('Chapitre 1 de jeu (EDO) — la chaîne La Diligence → Altdorf tient 
     ]);
     for (const r of troncons) expect(r.modes, r.id).toEqual(['pied', 'diligence']);
     expect(troncons.map((r) => r.km)).toEqual([10, 30, 35, 115]);
-    expect(troncons.reduce((n, r) => n + r.km, 0)).toBe(190);
+    expect(troncons.reduce((n, r) => n + kmDeLaRoute(map, r), 0)).toBe(190);
   });
 
   it('en diligence : 2,11 journées, dans la fourchette 1,5 à 2,5 (EDO 07 l.7)', () => {

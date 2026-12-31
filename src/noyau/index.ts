@@ -1300,6 +1300,7 @@ export {
   type ProjectDoc,
   type ReposDAuberge,
   type WorldMap,
+  kmDuTrace,
 } from './worldMap';
 export { cleDuNoeud, idDeLieuSchema, idDEtablissementSchema, idDeRegionSchema, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 export { placeServiceSchema } from '../data/schemas/defs-scenes/worldmap';

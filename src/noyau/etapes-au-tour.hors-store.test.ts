@@ -41,7 +41,7 @@ import { lireSave, snapshotSave, type SaveGame } from './persistance/save';
 import { COMPTOIR, RANGEES, ROUTE, RUINES, carteAuSite } from './sites.testkit';
 import { REGLAGE, poserSous } from './tourDeCampagne.testkit';
 import { avecSesReprises, resoudreAuSiege } from '../tourAuSiege.testkit';
-import type { WorldMap } from './worldMap';
+import { kmDeLaRoute, type WorldMap } from './worldMap';
 import type { PartieAuGroupe } from '../hote/partie';
 import { GUILDE } from '../engine/factionsDeTest.testkit';
 import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
@@ -288,7 +288,7 @@ describe('une compagnie, tenue ou non, joue la même chaîne d’Étape ; sans s
     try {
       resoudreLeTour(o);
       const get = () => o.partie.etat();
-      const km = get().worldMap!.routes.find((r) => r.id === trajetDe(o, c)!.route)!.km;
+      const km = kmDeLaRoute(get().worldMap, get().worldMap!.routes.find((r) => r.id === trajetDe(o, c)!.route)!);
       const etapes = etapesDuJour(get, { compagnie: c }, km);
       expect(etapes.length, 'prémisse : une Étape à ouvrir').toBeGreaterThan(0);
       expect(surfaceDesEtapes(get, etapes)).toBe(TENUE[porteur][0] ? 'M' : 'I');

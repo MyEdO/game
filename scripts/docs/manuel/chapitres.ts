@@ -15,7 +15,7 @@ import { humanizeFlow } from '../../../src/noyau/codex/mots/flux';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import type { ContenuDUnJeu } from '../../../src/hote/contenu';
 import { paquetDuJeu } from '../../../src/noyau';
-import type { ProjectDoc } from '../../../src/noyau/worldMap';
+import { kmDeLaRoute, type ProjectDoc } from '../../../src/noyau/worldMap';
 import { DIFFICULTE_PAR_DEFAUT, libelleDeDifficulte } from '../../../src/engine/types';
 
 export interface Chapitre { id: string; partie: 'joueur' | 'solution'; titre: string; corps: string }
@@ -184,7 +184,7 @@ export function chapitresDeLaCampagne({ scenes, worldMap, narratif }: Paquet, ca
     id: 'ambitions', partie: 'joueur', titre: 'Que voulez-vous ?',
     corps: narratif.ambitions!.map((a) => [`### ${a.titre}`, a.desc, a.etapes.map((e) => `- ${e.desc}`).join('\n')].filter(Boolean).join('\n\n')).join('\n\n'),
   }] : [];
-  const voyages = (l: Lieu): string => enListe((worldMap?.routes ?? []).flatMap((r) => (r.a.id === l.id ? [[r.b.id, r.km] as const] : r.b.id === l.id ? [[r.a.id, r.km] as const] : [])).map(([id, km]) => `${contracter('à', nomDuLieu(id))} (${km} km)`), 'et');
+  const voyages = (l: Lieu): string => enListe((worldMap?.routes ?? []).flatMap((r) => (r.a.id === l.id ? [[r.b.id, kmDeLaRoute(worldMap!, r)] as const] : r.b.id === l.id ? [[r.a.id, kmDeLaRoute(worldMap!, r)] as const] : [])).map(([id, km]) => `${contracter('à', nomDuLieu(id))} (${km} km)`), 'et');
   const guide: Chapitre = {
     id: 'lieux', partie: 'joueur', titre: 'Les lieux et les gens',
     corps: lieux.map((l) => [
