@@ -323,7 +323,7 @@ type DepartOffert = { mode: TravelMode; conduite?: Partial<ConduiteDeRoute>; uid
 
 /** L'id d'un mode de la route parmi les siens : son véhicule, et l'allure qui n'est pas le pas, le rythme forcé de sa machine ou de la rame, ou le bateau de la compagnie. */
 const idDuMode = ({ mode, uid, rame, conduite: { allure, rythme } = {} }: DepartOffert): IdDeModeDuDepart =>
-  [mode, uid ?? (allure === 'pas' ? undefined : allure) ?? (rythme ? `${rame ? 'rame' : 'vapeur'}-${rythme}` : undefined)].filter(Boolean).join('/');
+  [mode, uid ?? (allure === 'pas' ? undefined : allure) ?? (rythme ? (rame ? `rame-${rythme}` : `vapeur-${rythme}`) : undefined)].filter(Boolean).join('/');
 
 /** Chaque façon de prendre la route `route` depuis le lieu `ici` : ses modes, puis chaque bateau de la compagnie du groupe sur la rivière (`bateauxDeLaRoute`, Lustria 86 l.72), refusée par la raison
  *  de son départ (`refusDeDepart`), sauf celle que nul ordre du tour ne prend ; un trajet qui se prépare (`sePrepare`) ouvre ses préparatifs ; sinon l'offre de marcher (`gesteDeMarcher`). PUR. */

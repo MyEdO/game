@@ -312,6 +312,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/testOutcome.ts', 'Issue de test (Degrés de Réussite)'],
   ['src/engine/testPolicy.ts', 'Politique de test'],
   ['src/engine/politiqueDuCoeur.ts', 'Politique de test'],
+  ['src/engine/testEtendu.ts', 'Test étendu (cumul de DR sur plusieurs Rounds)'],
   ['src/engine/tests.ts', 'Tests (jets de caractéristique)'],
   ['src/engine/tetesMultiples.ts', 'Créatures à plusieurs têtes'],
   ['src/engine/timeCost.ts', 'Coût en temps'],
