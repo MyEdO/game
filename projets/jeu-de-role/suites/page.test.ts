@@ -3,7 +3,7 @@
  *  scène. */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
-import { EN_SCENE } from '../../../hotes/pions/joueurDeCampagne.testkit';
+import { EN_SCENE, recruterUnPretire } from '../../../hotes/pions/joueurDeCampagne.testkit';
 import { demarrer } from '../page';
 import { JEUX } from '../partie';
 import { rosterDeTest } from '../../../src/engine/idsDeTest.testkit';
@@ -35,11 +35,10 @@ describe('la page du jeu de rôle jouée au clic (MyEdO/game#5004)', () => {
   }, 60_000);
 
   it.each([['barge-du-sel', `${EN_SCENE} .gs-lieu h1`, 'Le quai de départ'], ['arene', '.gs-panneau h2', 'Le Bourg de l’Arène']])('%s : un héros recruté, le groupe commence au premier lieu de sa campagne, en scène et sans refus', (campagne, titre, lieu) => {
-    const { $, clic } = ouvrir();
+    const { page, $, clic } = ouvrir();
     clic(`[data-geste="${campagne}"]`);
     clic('[data-id="jouer"]');
-    clic('[data-id^="recruter/"]');
-    for (const geste of ['jetLancer', 'fenetreFermer']) if ($(`[data-jeu*='"${geste}","args":["cascade"]']:enabled`)) clic(`[data-jeu*='"${geste}","args":["cascade"]']:enabled`);
+    recruterUnPretire(page);
     clic('[data-geste="commencer"]:enabled');
     expect([$(titre)?.textContent, $('[role="alert"]')?.textContent]).toEqual([lieu, undefined]);
   }, 120_000);
