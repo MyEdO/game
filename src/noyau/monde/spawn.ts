@@ -669,11 +669,13 @@ export function creatureToCombatant(creature: CreatureData, id: string, des: Sou
  *  `creatureToCombatant` rend `c` sous cet `id` (#5762, #5766) : son profil imprimé (« – » gardé) ramené au profil de
  *  base, ôté de ce que le spawn du statbloc réapplique (`traitPassiveMods`, `apportsDesTalents`, `CONSTRUCTION_DE_NUEE`), les
  *  Blessures d'une Nuée à celles d'une créature type (`blessuresDUneCreatureType`), ses Compétences et Talents
- *  désignés pour `id` (`imprimesDesignes`), les premières à leur valeur sur ce profil ; ses Traits, sorts et sa dotation, par id. */
+ *  désignés pour `id` (`imprimesDesignes`), les premières à leur valeur sur ce profil ; ses Traits, sorts et sa dotation, par id ;
+ *  ses Groupes et ceux de son genre (`groupsFor`). */
 export function statblockDeLaCreature(c: CreatureData, id: string, des: SourceDeDes, cat: Catalogue = catalogueDuProcessus()): CustomStatblock {
   const { skills, talents } = imprimesDesignes(c, id, undefined, des, cat);
   const retire = modsDuProfilImprime(c.traits, talents, cat);
   const nuee = isSwarm(c.traits, cat);
+  const groupes = groupsFor({ creature: c }, cat);
   const char: CustomStatblock['char'] = {};
   const imprimee = (k: CharKey) => typeof c.char[k] === 'number';
   for (const k of CHAR_KEYS) char[k] = imprimee(k) ? c.char[k]! - (retire[k] ?? 0) : null;
@@ -689,6 +691,7 @@ export function statblockDeLaCreature(c: CreatureData, id: string, des: SourceDe
     ...(talents.length ? { talents } : {}),
     ...(c.spells.length ? { spells: c.spells } : {}),
     ...(c.trappings.length ? { trappings: c.trappings } : {}),
+    ...(groupes.length ? { groupes } : {}),
     ...(c.followsCharacterRules ? { followsCharacterRules: true } : {}),
     ...(isNamed(c) ? { named: true } : {}),
   };

@@ -4,7 +4,7 @@
  * par eux, et leur nom au `meta` d'une étape de la chaîne d'Étape. EDOC 048 l.9 ; Lustria 83 l.9
  */
 import { degreDuCiel, refDuDegre } from '../engine/ciel';
-import { abriTrouve, activitesDeVoyage, stageAssignmentFromRoles } from '../engine/activities';
+import { abriTrouve, activitesDeVoyage, aggregateActivityOutcomes, stageAssignmentFromRoles, type TravelActivityResult } from '../engine/activities';
 import { catalogueDu } from '../engine/catalogueDu';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { terrainDuMilieu } from '../engine/milieux';
@@ -15,8 +15,8 @@ import type { PassiveMod } from '../engine/ops/passifs';
 import { aCourtDeVivres, etapesAssurees } from '../engine/provisions';
 import { abriterDeLExposition, fixerLEcheanceDExposition } from '../engine/exposure';
 import { type Weather } from '../engine/travelStages';
-import type { Combatant, ContexteDeTest, ReverseQuery } from '../engine/types';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { Combatant, ContexteDeTest, Difficulty, ReverseQuery } from '../engine/types';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { compagnieDeLaPlace, effectifDesVoyageurs, placeDuHeros, type VoyageursDuTrajet } from './compagnies';
@@ -51,6 +51,12 @@ export function trajetDEtape(s: Pick<EtatObserve, 'travelPlan' | 'tourDeCampagne
   const route = tr && s.worldMap?.routes.find((r) => r.id === tr.route);
   return tr && route ? { ...tr, routeId: tr.route, km: route.km } : undefined;
 }
+
+/** La Difficulté du Test de récupération de qui dort dehors, après les issues `results` de l'Étape : celle d'une Activité qui
+ *  la donne (`ActivityDef.recuperationAuCamp`), hors d'un camp reposant. PUR. DSLF 119 l.33 */
+export const recuperationAuCamp = (results: TravelActivityResult[], cat: Catalogue): Difficulty | undefined =>
+  (aggregateActivityOutcomes(results).gates.includes('campReposant')
+    ? undefined : collectionDuCatalogue('activities', cat).find((a) => a.recuperationAuCamp)?.recuperationAuCamp);
 
 /** Les voyageurs dont est le héros `heroId` : hors tour, le groupe ; au tour de campagne, la compagnie de sa place
  *  (`compagnieDeLaPlace`). MyEdO/game#7127 */

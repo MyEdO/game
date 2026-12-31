@@ -7532,7 +7532,8 @@
             "skill": {
               "id": "esquive"
             },
-            "difficulty": "intermediaire"
+            "difficulty": "intermediaire",
+            "contexte": "enFlammes"
           },
           "reussite": {
             "kind": "sequence",

@@ -1600,6 +1600,53 @@
     ]
   },
   {
+    "id": "fourrage-de-deft-steps",
+    "type": "regles",
+    "label": "Fourrage de Deft Steps, Light Fingers",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "118",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "forage-endeavour",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ced89870935d037d"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 125,
+      "note": "DSLF 118 l.7, l.15 ; DSLF 119 l.47"
+    },
+    "fourrage": {
+      "recherche": {
+        "aLaReussite": 0,
+        "parDR": {
+          "every": 1,
+          "amount": 1
+        }
+      },
+      "chasse": {
+        "aLaReussite": 0,
+        "parDR": {
+          "every": 1,
+          "amount": 2
+        }
+      },
+      "piegeage": {
+        "aLaReussite": 0,
+        "parDR": {
+          "every": 1,
+          "amount": 1
+        }
+      }
+    }
+  },
+  {
     "id": "faim-et-soif",
     "type": "regles",
     "label": "Faim et Soif",

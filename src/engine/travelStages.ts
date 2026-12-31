@@ -18,6 +18,7 @@ import { evalCondition, type ConditionCtx } from './flowCore';
 import { slBonus, valeurSansActeur } from './formule';
 import { issueDeMarge } from './issueDeTest';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import { toBrass, toMoney } from './money';
 
 /** EDOC 052 l.7-14 */
 export type Season = (typeof saisonSchema.options)[number];
@@ -130,25 +131,33 @@ export function weatherLightningNervous(w: Weather, cat: Catalogue = catalogueDu
 /** LDB 09 l.560-562 */
 export type ForageMethod = (typeof methodeDeFourrageSchema.options)[number];
 
-/** Le rendement de la méthode `methode`, à la fiche `trouver-de-la-nourriture` sous `cat`. LDB 09 l.560-562 ;
- *  CRB 030 l.25, l.27 */
-const rendementDuFourrage = (methode: ForageMethod, cat: Catalogue) =>
-  garanti(entreeDe('regles', 'trouver-de-la-nourriture', cat)?.fourrage, 'trouver-de-la-nourriture', 'rendement du fourrage')[methode];
+/** Le rendement de la méthode `methode`, à la fiche de règle `regle` sous `cat`. LDB 09 l.560-562 ; CRB 030 l.25, l.27 ; DSLF 118 l.7, l.15 */
+const rendementDuFourrage = (methode: ForageMethod, cat: Catalogue, regle = 'trouver-de-la-nourriture') =>
+  garanti(entreeDe('regles', regle, cat)?.fourrage, regle, 'rendement du fourrage')[methode];
 
-/** Les personnes que nourrit le Test `test` par la méthode `methode` (`rendementDuFourrage`). LDB 09 l.560-562 ;
- *  CRB 030 l.25, l.27 */
-export function forageYield(test: { success: boolean; sl: number }, methode: ForageMethod, cat: Catalogue): number {
+/** Les personnes que nourrit le Test `test` par la méthode `methode`, à la règle `regle` de l'Activité (`rendementDuFourrage`).
+ *  LDB 09 l.560-562 ; CRB 030 l.25, l.27 */
+export function forageYield(test: { success: boolean; sl: number }, methode: ForageMethod, cat: Catalogue, regle?: string): number {
   if (!test.success) return 0;
-  const { aLaReussite, parDR } = rendementDuFourrage(methode, cat);
+  const { aLaReussite, parDR } = rendementDuFourrage(methode, cat, regle);
   return aLaReussite + slBonus({ issue: issueDeMarge(test.sl) }, parDR);
 }
 
 /** Ce que rapporte au chasseur un Test réussi de la méthode `methode`, au DR du Test : le `gibier` visé, autant de bêtes que
  *  le rendement (`rendementDuFourrage`) nourrit ses jours, une au moins ; sans lui, le rendement en rations.
  *  DSLF 121 l.13-15 ; MyEdO/game#7466 */
-export function priseDeChasse(methode: ForageMethod, gibier: string | undefined, cat: Catalogue): Extract<GameOp, { op: 'giveTrapping' }> {
-  const { aLaReussite: count, parDR } = rendementDuFourrage(methode, cat);
+export function priseDeChasse(methode: ForageMethod, gibier: string | undefined, cat: Catalogue, regle?: string): Extract<GameOp, { op: 'giveTrapping' }> {
+  const { aLaReussite: count, parDR } = rendementDuFourrage(methode, cat, regle);
   if (gibier === undefined) return { op: 'giveTrapping', objet: { id: 'ration' }, count, parDR, provenance: 'nature' };
   const { jours } = garanti(entreeDe('trappings', gibier, cat)?.gibier, gibier, 'gibier');
   return { op: 'giveTrapping', objet: { id: gibier }, count, parDR, parTranche: jours };
+}
+
+/** Les ops que l'Activité `def` déclare à l'achèvement de son Test étendu (`extended.acheve`), l'objet donné au prix de ses
+ *  `etapes` (`extended.prixParEtape`), doublé au dernier DR `sl` positif. PUR. EDOC 053 l.35 ; DSLF 118 l.57 */
+export function opsDeLAchevement(def: Pick<EntreeDuDataset<'activities'>, 'extended'>, etapes: number, sl: number): readonly GameOp[] | undefined {
+  const { acheve, prixParEtape } = def.extended ?? {};
+  if (!prixParEtape) return acheve;
+  const montant = { brass: toBrass(toMoney(prixParEtape)) * etapes * (sl > 0 ? 2 : 1) };
+  return acheve?.map((o) => (o.op === 'giveTrapping' ? { ...o, montant } : o));
 }

@@ -42,7 +42,7 @@ import { deDuFigurant, naitreAuxTraits, placerLeCouple } from './monde/spawn';
 import { bus, EVT } from './bus';
 import { addEntity } from './sceneEdit/entites';
 import { posesOctroyees } from '../engine/traitOctroye';
-import { effectiveChar } from '../engine/characteristics';
+import { effectiveChar, prendreLesAcquis } from '../engine/characteristics';
 import { effectiveMovement } from '../engine/encumbrance';
 import { testValue } from '../engine/skills';
 import { areGrappling, peutEtreEmpoigne } from '../engine/grapple';
@@ -277,6 +277,7 @@ function convoquer(get: Get, set: SetFn, caster: Combatant, summon: Invocation, 
     if (summon.conduite === 'soi') c.aiControlled = true;
     if (summon.size) c.size = summon.size;
     if (summon.movement) c.movement = effectiveMovement(caster, cat);
+    if (summon.acquis) prendreLesAcquis(c, caster);
     if (summon.perceptionDe) c.skills = [...(c.skills ?? []).filter((s) => !refCouvre(PERCEPTION, s)), { ...PERCEPTION, characteristic: 'initiative', advances: testValue(caster, { skill: summon.perceptionDe }, undefined, cat) - effectiveChar(c, 'initiative', cat) }];
     for (const t of traits) grantTrait(c, t, undefined, cat);
     if ('blessures' in summon && summon.blessures !== undefined) c.wounds.current = Math.min(c.wounds.max, summon.blessures);

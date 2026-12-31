@@ -68,8 +68,7 @@ import {
 import {
   talentSlotsUpTo,
   designationsFor,
-  skillSlots,
-  refKey,
+  skillSlots, refKey,
   slotCovers,
   parseRefKey,
   refusDeLaPrise,
@@ -78,7 +77,7 @@ import { contexteDeCarriere, coutDuTalent, coutDeLAugmentation, inCareerChar, se
 import { cleDeProgression, modeleDe } from './modeleDeProgression';
 import { competenceEnCarriere, talentEnCarriere, talentsVendusParListe } from './talentEffects';
 import { CHAR_KEYS, DIFFICULTE_PAR_DEFAUT, sommeDesModificateursDR } from './types';
-import { drDesEffets } from './conditions';
+import { drDesEffets, stacks } from './conditions';
 import { drDuPorteur } from './apportsDeLaFiche';
 import { isTradable } from './disponibilite';
 import { forageYield, type ProfilDeVoyage, type Weather } from './travelStages';
@@ -138,7 +137,7 @@ export type BattleOutcome = NonNullable<OutcomeBand['battle']>[number];
 /** Issue de portée Étape d'une Activité de voyage, interprétée par la boucle de voyage :
  *  `suppressExposure` EDOC 053 l.15, `gatherInfo` l.27, `noSurprise` l.31, `mapMade` l.35,
  *  `reverseToken` EDOC 053 l.46, `countsAsRest` l.50, `campCare` l.54, `abri` Lustria 83 l.72, `rencontreInversee`
- *  Lustria 83 l.80. */
+ *  Lustria 83 l.80, `campReposant` DSLF 119 l.33. */
 export type StageOutcome = (typeof stageOutcomeSchema.options)[number];
 
 /**
@@ -511,8 +510,8 @@ export function travelActivitySpecs(actor: Combatant, def: ActivityDef, opts: Op
   const skillMod = opts.skillMod ?? 0;
   const voies: readonly VoieDActivite[] = opts.voies
     ?? (def.freeSkill ? [{ test: { skill: opts.freeSkill! } }] : (def.tests ?? []).map((o: TestDOption) => ({ test: designeDe(o), difficulty: o.difficulty })));
-  // Activité SANS Test (Récupérer) : pas d'étape-jet.
-  if (!voies.length) return [{ activityId: def.id, actorId: actor.id, value: 0, target: null, skillMod, drTarget }];
+  // Activité SANS Test (Récupérer) : pas d'étape-jet. DSLF 119 l.55
+  if (!voies.length || (def.testSiEtat && !stacks(actor, def.testSiEtat.id))) return [{ activityId: def.id, actorId: actor.id, value: 0, target: null, skillMod, drTarget }];
   const policy = getTestPolicy(cat);
   const lire = (voie: VoieDActivite, refus?: RefusNonTentable) => {
     const { test } = voie;
@@ -618,7 +617,7 @@ export function applyTravelActivityResult(
 // ── Postes d'une Étape : héros → 1 Activité (jamais deux) ; un poste a 0..N titulaires ──────────
 
 /** Agrégation d'une issue d'Activité quand 0..N héros tiennent le poste (EDOC 053 l.5) :
- *  - `gate` : un SEUL succès suffit à dispenser/protéger tout le groupe (Plein air, Aux aguets, Trouver un abri) ;
+ *  - `gate` : un SEUL succès suffit à dispenser/protéger tout le groupe (Plein air, Aux aguets, Trouver un abri, camp reposant) ;
  *  - `spend` : DR à répartir sur chaque succès, porteur conservé (Monter un camp) ;
  *  - `extended` : Test ÉTENDU, chaque jet compte, réussi ou non (Établir des cartes, EDOC 053 l.35 ; LDB 12 l.170-185) ;
  *  - `revers` : un SEUL échec qui la porte la vaut à tout le groupe (guet raté, Lustria 83 l.80). */
@@ -633,6 +632,7 @@ export const STAGE_OUTCOME_AGG: Record<StageOutcome, StageOutcomeAgg | null> = {
   campCare: 'spend',
   mapMade: 'extended',
   rencontreInversee: 'revers',
+  campReposant: 'gate',
   countsAsRest: null,
   reverseToken: null,
   gatherInfo: null,
@@ -744,9 +744,9 @@ export function defaultTravelRole(hero: Combatant, activites: readonly ActivityD
   return m && !renonce ? m.option.id : null;
 }
 
-/** Les bouches que nourrit la réussite de justesse de l'Activité `def` ; 0 hors d'un fourrage. PUR. LDB 09 l.560-562 */
-const bouchesNourries = (def: Pick<ActivityDef, 'fourrage'> | undefined, cat: Catalogue): number =>
-  (def?.fourrage ? forageYield({ success: true, sl: 0 }, def.fourrage, cat) : 0);
+/** Les bouches que nourrit la réussite de l'Activité `def` au premier DR qui en nourrit ; 0 hors d'un fourrage. PUR. LDB 09 l.560-562 ; DSLF 118 l.7 */
+const bouchesNourries = (def: Pick<ActivityDef, 'fourrage' | 'rule'> | undefined, cat: Catalogue): number =>
+  (def?.fourrage ? forageYield({ success: true, sl: 0 }, def.fourrage, cat, def.rule?.id) || forageYield({ success: true, sl: 1 }, def.fourrage, cat, def.rule?.id) : 0);
 
 /** La cible du Test sous laquelle un héros n'est pas envoyé d'office fourrager. Valeur maison MyEdO/game#7616 */
 export const CIBLE_A_TENTER = 30;

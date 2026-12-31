@@ -35,6 +35,7 @@ import { entreeDeGeste, entreeDeJalon, type EntreeDuJournal, type RaisonDuRefus,
 import { fireWakeTriggers, reposSansReserve } from './clockHooks';
 import { betesHorsRencontre, porteurParId, possessionEnJeu } from './monde/combatants';
 import { placeDuPorteur } from './compagnies';
+import { recuperationAuCamp, trajetDEtape } from './voyageursDuTrajet';
 import { touchActors } from './combatOrParty';
 import { reposDeLaScene } from './monde/scene';
 import { peutTenter, testValue } from '../engine/skills';
@@ -375,7 +376,7 @@ function reprendreLeRepos(get: Get, set: Set, reprise: RepriseDuRepos): void {
     const { camp } = phase;
     if (quotidien) reveillerLeGroupe(get, set);
     const { catalogue } = get();
-    const { etapes, journal } = etapesDesDormeurs(get, { jour: dayIndex(get().gameTime) - 1, reposDepuis }, rang > 0 ? (h) => epuiserLesRoundsHorsCombat(h, catalogue) : undefined);
+    const { etapes, journal } = etapesDesDormeurs(get, { jour: dayIndex(get().gameTime) - 1, reposDepuis }, () => false, rang > 0 ? (h) => epuiserLesRoundsHorsCombat(h, catalogue) : undefined);
     set(touchActors(get()));
     if (journal.length) get().ecrireAuJournal(journal);
     if (camp) etapes.push(...etapesDuCampDuGroupe(get, campeursVivants(get, camp.campeurs), camp.jour));
@@ -390,11 +391,12 @@ function reprendreLeRepos(get: Get, set: Set, reprise: RepriseDuRepos): void {
 }
 
 /** La nuit des dormeurs du groupe, de ses bêtes et de ses serviteurs (`nuitDuDormeur`) : un Test, une étape ; ce qui s'applique sans Test se
- *  dit au journal rendu. `avant` : ce que chacun passe avant sa nuit. LDB 18 l.294 ; LDB 21 l.95 ; #4804 */
-function etapesDesDormeurs(get: Get, journee: Parameters<typeof nuitDuDormeur>[2], avant?: (h: Combatant) => EntreeDuJournal[]): { etapes: BuiltCascadeStep[]; journal: EntreeDuJournal[] } {
+ *  dit au journal rendu. `dehors` : qui dort dehors. `avant` : ce que chacun passe avant sa nuit. LDB 18 l.294 ; LDB 21 l.95 ; DSLF 119 l.33 ; #4804 */
+function etapesDesDormeurs(get: Get, journee: Parameters<typeof nuitDuDormeur>[2], dehors: (h: Combatant) => boolean, avant?: (h: Combatant) => EntreeDuJournal[]): { etapes: BuiltCascadeStep[]; journal: EntreeDuJournal[] } {
   const { party, catalogue } = get();
   const etapes: BuiltCascadeStep[] = [];
   const journal: EntreeDuJournal[] = [];
+  const auCamp = recuperationAuCamp(trajetDEtape(get(), 'groupe')?.stage?.results ?? [], catalogue);
   for (const h of [...party, ...betesHorsRencontre(get())]) {
     if (h.dead || attendSonDestin(get(), h)) continue;
     if (avant) journal.push(...avant(h));
@@ -404,7 +406,7 @@ function etapesDesDormeurs(get: Get, journee: Parameters<typeof nuitDuDormeur>[2
         rollLabel: garanti(testSkillLabel(test, catalogue), spec.kind, 'compétence du Test du dormeur'), difficulty: garanti(spec.difficulty, spec.kind, 'Difficulté du Test du dormeur'),
         stake: stakeRef('nuit', spec.kind, undefined, catalogue),
         ligne: { test }, meta: spec.meta as CascadeStepMeta }, catalogue));
-    }, journee, catalogue));
+    }, journee, catalogue, dehors(h) ? auCamp : undefined));
   }
   return { etapes, journal };
 }
@@ -850,7 +852,7 @@ function construireLesEtapesDeLaNuitReglee(
 function etapesDuSommeil(get: Get, set: Set, p: PendingRest, pas: PasDeNuit): BuiltCascadeStep[] {
   const log: EntreeDuJournal[] = [];
   const { catalogue } = get();
-  const dormeurs = etapesDesDormeurs(get, { jour: dayIndex(pas.fin) - 1, reposDepuis: pas.debut });
+  const dormeurs = etapesDesDormeurs(get, { jour: dayIndex(pas.fin) - 1, reposDepuis: pas.debut }, (h) => p.perHero[h.id]?.lodging === 'dehors');
   const steps = [...dormeurs.etapes];
   log.push(...dormeurs.journal);
 

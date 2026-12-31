@@ -73462,7 +73462,7 @@
                           "id": "calme"
                         },
                         "adversaire": {
-                          "id": "technomage-lrc"
+                          "id": "technomage"
                         }
                       },
                       "stake": {
@@ -74081,7 +74081,7 @@
                           "id": "calme"
                         },
                         "adversaire": {
-                          "id": "cultiste-du-croc-jaune-lrc"
+                          "id": "cultiste-du-croc-jaune"
                         }
                       },
                       "stake": {
@@ -74435,7 +74435,7 @@
                 "surpris": false,
                 "bande": [
                   {
-                    "id": "cultiste-du-croc-jaune-lrc",
+                    "id": "cultiste-du-croc-jaune",
                     "count": 4
                   }
                 ]
@@ -74461,7 +74461,7 @@
                 "surpris": false,
                 "bande": [
                   {
-                    "id": "technomage-lrc",
+                    "id": "technomage",
                     "count": 1,
                     "gabarits": [
                       {
@@ -74495,7 +74495,7 @@
                 "surpris": false,
                 "bande": [
                   {
-                    "id": "technomage-lrc",
+                    "id": "technomage",
                     "count": 1,
                     "gabarits": [
                       {

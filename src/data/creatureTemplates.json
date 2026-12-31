@@ -9718,10 +9718,11 @@
       }
     ],
     "retireTraits": [
-      "armure"
+      "armure",
+      "a-distance"
     ],
     "seulement": [
-      "technomage-lrc"
+      "technomage"
     ]
   },
   {
@@ -9757,7 +9758,7 @@
       }
     ],
     "seulement": [
-      "technomage-lrc"
+      "technomage"
     ],
     "maison": "Le pistolet prend le profil de celui des chefs du clan (LRC 008 l.69)."
   }

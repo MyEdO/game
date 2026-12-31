@@ -32,6 +32,7 @@ import { qualiteACapacite } from '../engine/qualities/dispatch';
 import { reparationParUnHeros } from '../engine/repair';
 import { domainesPratiques } from '../engine/grimoire';
 import { refLabel } from '../data/schemas/catalogue/libelles';
+import { t } from '../i18n';
 import {
   attendUnPoison,
   consommableDe,
@@ -109,7 +110,7 @@ export interface GestesDeLObjet {
    *  (`usagesAuChoix`) ; un objet qui s'ouvre sur un Test de soin (`testDeSoinDe`) : ouvrir l'infirmerie ; un prisme de pouvoir : chacun de
    *  ses usages (`refusDeRefracter`). MSRC 09 l.7-23 ; LDB 67 l.13 ; VDM 21 l.150 */
   utiliser: (GesteFermable & { depece: boolean }) | GesteAChoix<UsageVise | UsageDuPrisme['voie']> | null;
-  /** Un parchemin d'un héros, que le groupe connaît (`parcheminDe`, `modeleSu`) : chaque membre du groupe sur qui son Sort se lance. ADE II 21 l.418 */
+  /** Un parchemin d'un héros, que le groupe connaît (`parcheminDe`, `modeleSu`) : chaque membre du groupe sur qui un de ses Sorts se lance. ADE II 21 l.418 ; LRCC 21 l.334 */
   lire: GesteAChoix<Combatant> | null;
   /** Un support vierge d'un héros (`ecritureSur`) : chaque Sort qu'il peut y lier (`sortsLiables`) ; un écrit à achever :
    *  le Sort qu'il y lance pour l'inscrire. VDM 74 l.19-27 */
@@ -192,7 +193,7 @@ export function gestesDeLObjet(
     : { collection: 'spells' as const, ids: hero.spells ?? [] };
   const aLier = liens?.ids.filter((id) => !refusDeDesignation(hero!, uid, id, cat)) ?? [];
   const parchemin = hero && modeleSu(it) !== undefined && parcheminDe(it, resoudre);
-  const lectures = parchemin ? s.party.map((cible) => ({ cible, ...gesteDIncantation(s, hero.id, parchemin.sort, cible.id, uid)! })) : [];
+  const lectures = parchemin ? parchemin.sorts.flatMap((sort) => s.party.map((cible) => ({ cible, libelle: parchemin.recueil ? t('offre.gesteSurCible', { geste: refLabel('spells', { id: sort }, undefined, cat), cible: nomDe(cible) }) : nomDe(cible), ...gesteDIncantation(s, hero.id, sort, cible.id, uid)! }))) : [];
   const prisme = hero ? entreeDe('trappings', it.trappingId, cat)?.refraction : undefined;
   const vierge = hero && ecritureSur(it, cat);
   const aAchever = hero && it.ebauche ? entreeDe('spells', it.spec, cat) : undefined;
@@ -213,7 +214,7 @@ export function gestesDeLObjet(
       : consommable ? utiliser(hero, consommable) : usage && testDeSoinDe(usage) ? { ...sur('ouvrirLeMedecin', [], refusDeSoins(s)), depece: false } : null,
     lire: parchemin ? {
       refus: verrou ?? (lectures.some((l) => !l.refus) ? null : lectures.find((l) => l.cible.id === hero.id)?.refus ?? null),
-      choix: lectures.filter((l) => !l.refus).map(({ cible, geste }) => ({ cible, libelle: nomDe(cible), geste })),
+      choix: lectures.filter((l) => !l.refus).map(({ cible, libelle, geste }) => ({ cible, libelle, geste })),
     } : null,
     ecrire: vierge ? { refus: verrou ?? refusDEcrire(hero, vierge.ecriture, undefined, cat), choix: sortsLiables(hero, cat).map((x) => ({ cible: x, libelle: dataLabel(x.label), geste: { verbe: 'ecrireLeParchemin', args: [uid, x.id] } })) }
       : inscription && aAchever ? { refus: inscription.refus, choix: [{ cible: aAchever, libelle: dataLabel(aAchever.label), geste: inscription.geste }] } : null,

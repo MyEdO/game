@@ -195,7 +195,7 @@ export const flowDuRetour = (c: Chasse): Flow => (c.terresGardees ? surLeChasseu
 export function flowDeLaChasse(chasseur: Combatant, c: Chasse, choix: string, cat: Catalogue): Flow {
   const gibier = gibierDuChoix(choix);
   const { def, spec } = testDeChasse(chasseur, c, gibier, cat);
-  const prise = surLeChasseur(priseDeChasse(garanti(def.fourrage, def.id, 'méthode de fourrage'), gibier, cat));
+  const prise = surLeChasseur(priseDeChasse(garanti(def.fourrage, def.id, 'méthode de fourrage'), gibier, cat, def.rule?.id));
   const delit = delitDeLaPrise(c, gibier);
   const suite: Flow = c.tests > 1 ? { kind: 'effet', effet: { ...c, tests: c.tests - 1 } } : flowDuRetour(c);
   return { kind: 'sequence', etapes: [
