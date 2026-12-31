@@ -104,6 +104,7 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { fenetreDuJeu } from './combatAuto';
 import { incantationDeLEtape } from './etapeDIncantation';
 import { faitsAnnonces, resoudreOppositionDeCascade, secondReadOf, stepOpposedFreeze, tableStepDef } from './cascade';
+import type { CascadeRollStep } from './pendings/etape';
 import { tablesPosees } from './tablesPosees';
 import { opposedAttackerLabel } from './rollSeam';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
@@ -1162,6 +1163,9 @@ function lireLaDefense(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep,
   return vue('cascade', lignes, null, undefined, d.renonce ? 'simple' : 'oppose');
 }
 
+/** Le Test d'une étape, précisé du DR qu'il exige. ZI 13 l.51 */
+const libelleDuTest = ({ rollLabel, requireSL }: CascadeRollStep): string => (requireSL ? t('step.sujetPrecision', { sujet: rollLabel, precision: t('step.auDR', { n: requireSL }) }) : rollLabel);
+
 /** Les jets d'une étape de cascade, courante puis au bilan. */
 function lireEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, courante: boolean, cat: Catalogue): JetLuEnVue[] {
   if (step.meta?.defense) return [lireLaDefense(s, step, cat)].flatMap((v) => v ?? []);
@@ -1189,7 +1193,7 @@ function lireEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, cou
     const reussi = r && { ...r, success: auDRRequis(r, step.requireSL ?? 0) };
     const annoncee = etapeAnnoncee(s, step, cat);
     const poste = step.actorId && porteurEnVue(s, step.actorId) ? posteDeLEtape(step.stake, cat) : undefined;
-    const reponse = [{ slot: step.id, ...(poste ? { poste } : {}), ...(step.porteurDuMonde ? { porteur: step.porteurDuMonde } : {}), ...ligne(step.actorId, step.rollLabel, jetPropre(reussi, !!step.meta?.opposed, step.forcee, cat), annoncee, { reference: referenceDuSujet(step.teste), ...(step.evaluation === 'seuil' ? { seuil: step.verdict } : {}), mods: annoncee.mods, modsDR: surLeDR(s, step.actorId, step, r, cat), sources: cibleMesuree(step).sources, support: step.support, forcee: step.forcee, ...(annoncee.difficultyParts ? { composition: compositionDuJet({ ...annoncee, base: annoncee.base ?? null }) } : {}), critique: !!r && tablesPosees().critiques[step.kind]?.(s, step, cat) }, cat), ...cumulDe(step), ...faitsPublies(s, step, faitsDeLEtape(s, step)) },
+    const reponse = [{ slot: step.id, ...(poste ? { poste } : {}), ...(step.porteurDuMonde ? { porteur: step.porteurDuMonde } : {}), ...ligne(step.actorId, libelleDuTest(step), jetPropre(reussi, !!step.meta?.opposed, step.forcee, cat), annoncee, { reference: referenceDuSujet(step.teste), ...(step.evaluation === 'seuil' ? { seuil: step.verdict } : {}), mods: annoncee.mods, modsDR: surLeDR(s, step.actorId, step, r, cat), sources: cibleMesuree(step).sources, support: step.support, forcee: step.forcee, ...(annoncee.difficultyParts ? { composition: compositionDuJet({ ...annoncee, base: annoncee.base ?? null }) } : {}), critique: !!r && tablesPosees().critiques[step.kind]?.(s, step, cat) }, cat), ...cumulDe(step), ...faitsPublies(s, step, faitsDeLEtape(s, step)) },
       ...(step.second ? [ligne(step.actorId, step.second.label, secondReadOf(step.second, r) ?? null, step.second, { reference: referenceDuSujet(step.second.teste), forcee: step.forcee }, cat)] : [])];
     const { jetSubi } = step.meta ?? {};
     if (jetSubi) reponse.push(ligneDuDetail('attaquant', jetSubi.qui, jetSubi.detail, null, cat));

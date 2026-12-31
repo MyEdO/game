@@ -114,6 +114,10 @@ function entraveLaPlusDure(cond: ConditionInstance | undefined, combattants: rea
 const memeEntrave = (a: Entrave, b: Entrave | undefined): boolean =>
   a.sourceId === b?.sourceId && a.escapeStrength === b?.escapeStrength && a.escapeThreshold === b?.escapeThreshold;
 
+/** Les pions de l'État `etat` de `porteur` que tient l'entrave `entrave`. */
+const pionsDeLEntrave = (porteur: Combatant, etat: string, entrave: Entrave): number =>
+  (porteur.conditions.find((x) => x.id === etat)?.pionsLies ?? []).filter((p) => memeEntrave(entrave, p.entrave)).length;
+
 /**
  * Résout les paramètres du Test de récupération d'un État pour `actor` — depuis `EtatData.recover`.
  * `opposedBy:'source'` (Empêtré) : contre l'entrave la plus dure (`entraveLaPlusDure`), son `escapeThreshold` d'abord (ZI 13 l.51),
@@ -186,7 +190,9 @@ export function appliquerLaRecuperation(get: Get, set: Set, porteur: Combatant, 
   const { catalogue, forgerUnId } = get();
   const { entrave } = tentative;
   const recover = entreeDe('etats', etat, catalogue)?.recover;
-  const retires = recoveredStacks(tentative.netSL, stacks(porteur, etat, catalogue), tentative.success, recover?.parDR, recover?.aLaReussite);
+  const retires = entrave?.escapeThreshold === undefined
+    ? recoveredStacks(tentative.netSL, stacks(porteur, etat, catalogue), tentative.success, recover?.parDR, recover?.aLaReussite)
+    : tentative.success ? pionsDeLEntrave(porteur, etat, entrave) : 0; // ZI 13 l.51
   if (entrave && retires > 0) mettreEnTete(porteur, etat, (p) => memeEntrave(entrave, p.entrave));
   const { sourceId = sourceDeLEtat(porteur, etat), ...imposee } = entrave ?? {};
   const ops: GameOp[] = [

@@ -11,6 +11,7 @@ import { deplacerLeNavire } from './monde/sceneInstance';
 import { casesDeLArete, doorIsOpen, setDoorOpen, type CellSide, type Scene, type SceneEntity } from './monde/scene';
 import { registerScene, resetSceneRegistry } from './monde/registreDesScenes';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { draineCascade } from './cascade.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -18,6 +19,7 @@ import { applyShipManeuver, viragesAdmis, type ManeuverResult } from './shipMane
 import { bus, EVT } from './bus';
 import { effetsDeLAppel } from './effetsDeLAppel';
 import type { Evenement } from './partie/appels';
+import type { Dir8 } from '../geometry/dir8';
 import { sauverLeBanc, chargerSurLeBanc } from './persistance/save.testkit';
 import { sortirDeLaRencontre, poserLEtat } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
@@ -115,9 +117,9 @@ describe('le combat manœuvre le navire posé et son bord le suit (#6523)', () =
     banc.getState().ensemencerLeTirage(7);
   });
   /** La rade au combat : `n` et `m` membres de la rencontre, le héros posé sur le pont de `n`. */
-  const auCombat = (m: { x: number; y: number }) => {
+  const auCombat = (m: { x: number; y: number }, capDeM: Dir8 = 'O') => {
     banc.setState({ party: [createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 })] });
-    const auteur = rade([navire('n', 8, 6), navire('m', m.x, m.y), { id: 'depart', kind: 'heroStart', pos: { x: 9, y: 7 } }]);
+    const auteur = rade([navire('n', 8, 6), { ...navire('m', m.x, m.y), facing: capDeM }, { id: 'depart', kind: 'heroStart', pos: { x: 9, y: 7 } }]);
     auteur.encounters = [{ id: 'enc', members: [{ entityId: { id: 'n' } }, { entityId: { id: 'm' } }] }];
     banc.getState().lancerLaScene(auteur);
     banc.getState().lancerLeCombat('enc', undefined, { noSurprise: true });
@@ -172,10 +174,11 @@ describe('le combat manœuvre le navire posé et son bord le suit (#6523)', () =
     expect(ponts(scene!, 'm')).toEqual([]);
   });
 
-  it('avance sur un autre navire posé : la course s’arrête au contact, les deux coques encaissent', () => {
-    const { coque } = auCombat({ x: 2, y: 6 });
+  it('avance sur un autre navire posé qui vient vers lui : la course s’arrête au contact, les deux coques encaissent', () => {
+    const { coque } = auCombat({ x: 2, y: 6 }, 'E');
     const avant = { n: coque('n').wounds.current, m: coque('m').wounds.current };
     expect(banc.getState().avancerLeNavire('n', 3)).toBe(1);
+    draineCascade(banc.getState, 20, undefined, () => 'laisser');
     expect(coque('n').wounds.current).toBeLessThan(avant.n);
     expect(coque('m').wounds.current).toBeLessThan(avant.m);
   });

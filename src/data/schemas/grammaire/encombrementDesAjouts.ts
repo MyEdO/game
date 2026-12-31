@@ -11,7 +11,8 @@ const DORMANTS: Readonly<Record<ModeleDePorte, { cote: number; dessus: number }>
   panneaux: { cote: 0.44, dessus: 1.11 }, cloutee: { cote: 0.37, dessus: 0.4 }, naine: { cote: 0.4, dessus: 0.42 }, fortune: { cote: 0.25, dessus: 0.19 }, defoncee: { cote: 0.29, dessus: 0.21 },
 };
 /** Les appliques qui couvrent ce qu'elles usent ou condamnent, et celles qui se dressent devant le mur. */
-const APPLIQUES_SANS_PLACE: ReadonlySet<ModeleDApplique> = new Set(['barreaux', 'planches', 'porteCondamnee', 'vitreBrisee', 'lierre', 'breche', 'clayonnage', 'trou', 'fissure', 'colonne', 'arcade', 'ailes', 'voile', 'corne', 'pignonNain']);
+const SANS_PLACE = ['barreaux', 'planches', 'porteCondamnee', 'vitreBrisee', 'lierre', 'breche', 'clayonnage', 'trou', 'fissure', 'colonne', 'arcade', 'ailes', 'voile', 'corne', 'pignonNain'] as const satisfies readonly ModeleDApplique[];
+const APPLIQUES_SANS_PLACE: ReadonlySet<ModeleDApplique> = new Set(SANS_PLACE);
 
 /** Une échauguette où l'on se tient : son plancher et la tête de son mur, son rayon et celui de son dedans, et l'axe de sa ronde devant le mur (m). */
 export function corpsDEchauguette({ y, w, h }: { y: number; w: number; h: number }) {
@@ -65,7 +66,7 @@ export function escalierDePasserelle({ x, largeurM: largeur, escalier, matiere }
 export const encombrementDePorte = ({ modele, largeurM, hauteurM }: { modele: ModeleDePorte; largeurM: number; hauteurM: number }) =>
   ({ demi: largeurM / 2 + DORMANTS[modele].cote, haut: hauteurM + DORMANTS[modele].dessus });
 /** Les ajouts plaqués à un mur, qui ne peuvent s'y recouvrir. */
-export type HabillageDeMur = Extract<AjoutDEmprise, { type: 'porteDeFacade' | 'portail' | 'fenetre' | 'volet' | 'lanterne' | 'auvent' | 'enseignePeinte' | 'enseigneSuspendue' | 'banniereMurale' | 'mascaron' | 'etai' | 'cabane' | 'oriel' | 'galerie' | 'portique' | 'traverse' | 'passageCouvert' | 'porteDeCharge' | 'guichet' }> | (Extract<AjoutDEmprise, { type: 'applique' }> & { modele: 'levage' | 'ancre' | 'crane' | 'toile' | 'cordage' | 'feuillage' | 'tronc' | 'guirlande' });
+export type HabillageDeMur = Extract<AjoutDEmprise, { type: 'porteDeFacade' | 'portail' | 'fenetre' | 'volet' | 'lanterne' | 'auvent' | 'enseignePeinte' | 'enseigneSuspendue' | 'banniereMurale' | 'mascaron' | 'etai' | 'cabane' | 'oriel' | 'galerie' | 'portique' | 'traverse' | 'passageCouvert' | 'porteDeCharge' | 'guichet' }> | (Extract<AjoutDEmprise, { type: 'applique' }> & { modele: Exclude<ModeleDApplique, (typeof SANS_PLACE)[number]> });
 export const estHabillageDeMur = (a: AjoutDEmprise): a is HabillageDeMur => a.type !== 'boite' && a.type !== 'partiesDuChantier' && a.type !== 'echafaudage' && a.type !== 'passerelle' && a.type !== 'abri' && !(a.type === 'applique' && APPLIQUES_SANS_PLACE.has(a.modele));
 /** Ce que l'entourage d'une fenêtre couvre du mur au-delà d'elle (m). */
 const ENTOURAGES: Readonly<Record<ModeleDeFenetre, { cote: number; dessous: number; dessus: number }>> = {

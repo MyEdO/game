@@ -19,6 +19,8 @@ const { PI, sin, cos, hypot, max, min, round } = Math;
 const ANNEAUX_DE_LA_CORNE = [[0, 0, 0.51], [2.3, -0.5, 0.76], [4.1, -0.57, 0.93], [5.62, 0.01, 1.07], [7.77, 1.46, 1.29], [10.81, 3.62, 1.54], [14, 5.92, 1.92], [15.97, 7.3, 2.42]] as const;
 /** Du nu d'une fenêtre jusque devant son verre (m). */
 const VERRE_M = 0.16;
+/** Le débord des sablières et des cordons d'étage sur le nu du mur (m). */
+const DEVANT_L_ETAGE = 0.2;
 const FER = 0x2f2a27, OS = 0xcfc3a4, NUIT = 0x15110f, PLANCHE = 0x8a7357, LIN = 0x9c8f78;
 type Coin = [number, number];
 interface Place extends PlaceAuMur { graine: number }
@@ -86,7 +88,10 @@ export function poseDesAppliques(atelier: AtelierDeBati) {
       // Une étoile, par triangles : son contour rentre.
       trou.forEach((p, i) => aplat(BRIS, NUIT, [[0, 0], p, trou[(i + 1) % trou.length]], x, y, z + VERRE_M, 1));
     },
-    ancre({ x, y, z, w, h, graine }) {
+    ancre({ x, y, z: mur, w, h, graine }) {
+      // Au bout de son tirant, qui traverse le mur et passe la sablière ou le cordon de l'étage.
+      const z = mur + DEVANT_L_ETAGE;
+      rod([x, y, mur], [x, y, z + 0.09], 0.05, 0.05, FER, 'iron');
       const branche = (pts: Coin[], de = 0.06) => brin(pts.map(([u, v]): PointDeBati => [x + u, y + v, z + 0.05]), (i) => de - 0.004 * i, 0.05, 'iron', FER);
       const fer = [
         // Deux crosses opposées en S.

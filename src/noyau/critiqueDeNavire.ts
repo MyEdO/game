@@ -68,7 +68,7 @@ import { dieStep, stepPrecision, tableStep, testeurPrevu } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import { stationsDOffice } from './stationABord';
 import { holeBoat } from './riverVoyageFlow';
-import { fixerLesCritiquesDeLaCoque, persistHullWounds, VOIE_D_EAU } from './voyageEnMer/coque';
+import { COQUE_PERCEE, fixerLesCritiquesDeLaCoque, persistHullWounds, VOIE_D_EAU } from './voyageEnMer/coque';
 import { noteSeaLine } from './voyageEnMer/journal';
 import { tableDeLocalisationDeNavire, tablesDeLocalisationDeNavire } from './tablesDeLocalisation';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
@@ -261,7 +261,8 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
   }
   if (enScene(get(), f.coqueId)) coque.criticalWounds = (coque.criticalWounds ?? 0) + 1;
   const dejaSubis = coque.critEntriesSuffered?.length ?? 0;
-  const voiesAvant = stacks(coque, VOIE_D_EAU, cat);
+  const breches = () => stacks(coque, VOIE_D_EAU, cat) + stacks(coque, COQUE_PERCEE, cat);
+  const brechesAvant = breches();
   const auMoteur = mecanicienDOffice(coque, equipage, tete.id, cat);
   const { conditions, jauges } = structuredClone({ conditions: coque.conditions, jauges: coque.jauges });
   const touches = crit.shrapnel && !f.equipageEpargne ? rangsTires(aBord, crit.shrapnel, des.get(DE_DES_ECLATS)) : undefined;
@@ -320,7 +321,7 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
     apresLeCritiqueDe({ get, set, auteur, cible: coque, lieu: f.coup.lieu, log: applique, ctx: f.coup.ctx, avantLeCoup: instantaneAvantLeCoup(coque) })('subie', f.coup.origine);
   }
   applique.push(...drainPendingLog(get, set).map((e) => e.entree));
-  if (stacks(coque, VOIE_D_EAU, cat) > voiesAvant) applique.push(...holeBoat(get, set, coque));
+  if (breches() > brechesAvant) applique.push(...holeBoat(get, set, coque));
   const enPlus = Array.from({ length: des.get(DE_DES_CRITIQUES_DE_COQUE) ?? 0 }, () => 'parDefaut' as const);
   const ebranles = entreeDe('localisationsDeCoque', tete.id, cat)?.ebranleLeMoteur
     ? moteursDuNavire(coque, cat).map(({ id }) => ({ id })) : [];

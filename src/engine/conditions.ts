@@ -2344,7 +2344,7 @@ export function usesSuddenDeath(c: Combatant, cat: Catalogue = catalogueDuProces
 
 /** Mort subite qui met hors de combat à 0 Blessure, sans Inconscient : `aa` seulement (AA 45 l.43). En
  *  `ldb`, la sortie passe par le dépassement (LDB 18 l.46), qui pose l'Inconscient. */
-export function horsDeCombatParMortSubite(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+function horsDeCombatParMortSubite(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   return !!c.wounds && c.wounds.current <= 0 && regimeDesBlessures(cat).regime === 'aa' && usesSuddenDeath(c, cat);
 }
 
@@ -2360,6 +2360,13 @@ export function estTerrasse(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   if (isObjet(c)) return c.wounds.current <= 0;
   return porteEtat(c, ETATS_HORS_DE_COMBAT.personne) || horsDeCombatParMortSubite(c, cat)
     || (c.wounds?.current <= 0 && traitCapability(c.traits, 'horsDeCombatAZero', cat)); // LDB 85 l.98 ; CRB 115 l.88, l.362
+}
+
+/** Tué : mort ; hors du régime `crb`, sorti par la Mort subite à 0 Blessure, sauf par un coup `retenu` ; renvoyé à 0 Blessure (lecture
+ *  maison) ; ou détruit, pour ce qui ne meurt pas. LDB 14 l.9 ; LDB 18 l.30, l.46 ; LDB 85 l.98 ; AA 45 l.43 ; CRB 038 l.96 ; MSRC 43 l.74 */
+export function estTue(c: Combatant, cat: Catalogue, { retenu }: { retenu?: true } = {}): boolean {
+  if (c.dead || isInanimate(c)) return estTerrasse(c, cat);
+  return c.wounds.current <= 0 && estTerrasse(c, cat) && (traitCapability(c.traits, 'horsDeCombatAZero', cat) || (!retenu && regimeDesBlessures(cat).regime !== 'crb' && usesSuddenDeath(c, cat)));
 }
 
 /** Hors de combat : sorti de la rencontre, sa mort en suspens, ou terrassé. LDB 17 l.29 */

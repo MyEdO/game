@@ -8,12 +8,12 @@ tournée, une planche, un poteau et une cheville, ceux de `geometrie`. Chaque ma
 L'aléa est semé des codes de caractères de l'id du décor : deux constructions rendent les mêmes octets."""
 import math
 
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 import geometrie
 from geometrie import (ANGLES, COTES, CYLINDRE, FRONT, HAUT, MAT, POTEAU, X, Y, apotheme, appareil, autour, barre, cap, cercle,
                        cheville, coque, decoupee, lisse, octogone, partage, pave, planche, profile, profilee, rampant,
-                       rampante, rond, roue, tournee)
+                       rampante, rond, roue, tertre, tournee)
 from gabarit import VERSANTS
 from maille import poutre, tube
 
@@ -364,10 +364,11 @@ def sarcophage(D, G, pieces, a):
 
 
 def tombe(D, G, pieces, a):
-    """Une tombe d'après `TOMBE` : socle, stèle épaulée à tête cintrée et son cartouche, tertre."""
+    """Une tombe d'après `TOMBE` : socle, stèle épaulée à tête cintrée et son cartouche, versée, tertre repris par l'herbe."""
     T, m = D["TOMBE"], pieces["pierre"]
     s, (sx, sy, sz) = pave(G.primitives[T["socle"]])
     dalle(m, s - HAUT * (sz / 2), (sx / 2, sy / 2), sz, D["PLINTHE"], "pierre")
+    debout = len(m.v)
     c, (lx, ly, lz) = pave(G.primitives[T["stele"]])
     fronton = G.primitives[T["fronton"]]
     _, (_, _, haut_f) = pave(fronton)
@@ -383,10 +384,11 @@ def tombe(D, G, pieces, a):
     decoupee(m, [milieu.lerp(p, part) for p in contour], Y, (dos + devant * ly * fond, dos + devant * ly * saillie),
              arete, "pierre")
 
-    Te = T["tertre_forme"]
-    base = t - HAUT * (tz / 2)
-    anneaux = [ovale(base + HAUT * (tz * h), tx / 2 * part, ty / 2 * part, Te, a) for h, part in Te["anneaux"]]
-    coque(pieces["terre"], anneaux, "terre", base + HAUT * (tz * Te["sommet"]))
+    # la dalle a cédé avec la terre : elle penche autour de son pied
+    versee = Matrix.Rotation(math.radians(T["penche"][0]), 4, "X") @ Matrix.Rotation(math.radians(T["penche"][1]), 4, "Y")
+    pied = Vector((c.x, c.y, c.z - lz / 2 + sz))
+    m.v[debout:] = [tuple(pied + versee @ (Vector(p) - pied)) for p in m.v[debout:]]
+    tertre(pieces["terre"], pieces["herbe"], t - HAUT * (tz / 2), tx / 2 * 0.94, ty / 2 * 0.96, tz * T["terre"], T["touffes"], a, ("terre", "herbe"))
 
 
 def cannele(centre, rayon, C):

@@ -87,6 +87,7 @@ const cat = catalogueDeTest({
     { id: MELEE, type: 'skills', label: 'Mêlée de test', characteristic: 'capacite-de-combat', acces: 'avancee', specs: [], source, compteALaValeur: true, provenanceDeLaValeur: maison },
     { id: SAVOIR, type: 'skills', label: 'Savoir de test', characteristic: 'intelligence', acces: 'avancee', specs: [], source },
   ],
+  'maneuvers.json': [{ id: 'arme', type: 'maneuvers', rendu: null, label: 'Arme de test', kind: 'arme', activation: 'action', coutEnAvantage: 0, stat: 'capacite-de-combat', defense: 'auto', ciblage: 'melee', effects: [], source }],
   'traits.json': [
     trait('arme', { indice: { label: 'Indice' }, specsSource: 'weaponsMelee', specsOpen: true, attaque: true, bfInclus: true, value: { base: 0, parPoint: 20 }, provenanceDeLaValeur: maison }),
     trait('armure', { indice: { label: 'Indice' }, specsOpen: true, parLocalisation: true, value: { base: 0, parPoint: 30 }, provenanceDeLaValeur: maison }),

@@ -105,6 +105,16 @@ class Coque:
                 return w0 + (w1 - w0) * (z - z0) / (z1 - z0)
         return pts[-1][0]
 
+    def lignes(self, u, zs):
+        """Les points (demi-largeur, y, z) du bordé à la station u, aux hauteurs `zs` ramenées sous le plat-bord."""
+        rangs = [(z, w, f) for w, f, z in (self.niveau(k, u) for k in range(len(self.D["NIVEAUX"])))]
+        sortie = []
+        for z in (min(z, rangs[-1][0]) for z in zs):
+            (za, wa, fa), (zb, wb, fb) = next((p for p in zip(rangs, rangs[1:]) if p[0][0] <= z <= p[1][0]))
+            t = (z - za) / (zb - za) if zb > za else 0.0
+            sortie.append((wa + (wb - wa) * t, self.y(fa + (fb - fa) * t), z))
+        return sortie
+
     def normale(self, f, z, signe):
         """Normale horizontale-et-verticale du bordé du bord `signe` (1 bâbord, -1 tribord) en (f, z)."""
         h = 0.005
@@ -169,6 +179,32 @@ def enceinte(maille, anneaux, partage, retrait, z_pont, mat):
     bande(r_pont)
     bande(rangs[0])
     maille.ajouter(sommets, faces, mat)
+
+
+def virures(maille, C, mat):
+    """Les virures du bordé (`VIRURES` : hauteurs de leurs bords, épaisseur au bas et au haut), planches à clin qui ceignent la coque du
+    bord avant au tableau ; chacune s'arrête où elle passe le plat-bord."""
+    V, stations = C.D["VIRURES"], C.D["STATIONS"]
+    for z0, z1 in V["bords"]:
+        babord = [C.lignes(u, (z0, z1)) for u in stations]
+        tour = [(1, i) for i in range(len(stations))] + [(-1, i) for i in reversed(range(len(stations)))]
+        rangs = []
+        for k, (signe, i) in enumerate(tour):
+            (sa, a), (sb, b) = tour[k - 1], tour[(k + 1) % len(tour)]
+            (xa, ya, _), (xb, yb, _), = (babord[a][0], babord[b][0])
+            tangente = Vector((sb * xb - sa * xa, yb - ya, 0))
+            normale = Vector((tangente.y, -tangente.x, 0)).normalized()
+            bas, haut = (Vector((signe * x, y, z)) for x, y, z in babord[i])
+            bas_dehors, haut_dehors = bas + normale * V["epaisseur"][0], haut + normale * V["epaisseur"][1]
+            rangs.append([bas - normale * 0.02, bas_dehors, haut_dehors, haut - normale * 0.02])
+        sommets = [p for r in rangs for p in r]
+        faces = []
+        for k in range(len(rangs)):
+            m = (k + 1) % len(rangs)
+            if max((rangs[i][3] - rangs[i][0]).z for i in (k, m)) < 0.01:
+                continue
+            faces += [[4 * k + i, 4 * m + i, 4 * m + j, 4 * k + j] for i, j in ((0, 1), (1, 2), (2, 3), (3, 0))]
+        maille.ajouter(sommets, faces, mat)
 
 
 def repere(d):

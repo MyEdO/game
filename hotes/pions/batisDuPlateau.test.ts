@@ -74,6 +74,7 @@ describe('les maisons du format des villes au plateau (MyEdO/game#5217)', () => 
 
   it('garde le faîte d’une maison dans la vue du plateau', () => {
     const vide = { w: 12, h: 12, metresParCase: 2, palier: 1, zoneJouable: { x: 4, y: 4, w: 8, h: 8 }, aretes: [], motifs: {}, decors: [], lueurs: [], horsCarte: { sol: null, fonduCases: 6, penombre: '#0f1013' }, cases: Array.from({ length: 144 }, () => null) };
+    const [bati] = batisDeLaScene(posee(5, 4));
     const [seul, borde] = [[], [{ ...bati, vue: 2 as const }]].map((batis) => dessinerLePlateau(terrainDeTest({ ...vide, batis })));
     const faite = borde.projete(bati.ancre.x, bati.ancre.y, 0)[1] + dessinDuBati(bati).cadre[1];
     expect(faite).toBeLessThan(seul.cadrage.y);

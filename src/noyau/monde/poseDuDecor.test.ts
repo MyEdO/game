@@ -108,6 +108,12 @@ describe('dessus d’un décor', () => {
     expect(dessusSous(lit, { facing: 'S' }, -0.8, 0)).toBeCloseTo(0.66);
   });
 
+  it('un toit au-dessus des têtes ne porte rien, et laisse porter ce qu’il couvre', () => {
+    const stand = avecVolume('coffre', boite(1, 0.5, 0.8, -1), { ...boite(4, 2, 0.2), center: { xM: 0, yM: 0, hM: 2.3 } });
+    expect(dessusSous(stand, { facing: 'S' }, 1, 0)).toBeUndefined();
+    expect(dessusSous(stand, { facing: 'S' }, -1, 0)).toBeCloseTo(0.8);
+  });
+
   it('un couvercle bombé ne porte rien', () => {
     expect(dessusSous(coffre, { facing: 'S' }, 0, 0)).toBeUndefined();
   });

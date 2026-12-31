@@ -6,7 +6,7 @@
 import { hash32 } from '../../../lib/hash';
 import { type AtelierDeBati, type PointDeBati } from './atelier';
 import { porteEnRuine } from './fenetresEnRuine';
-import type { Plan } from './lot';
+import { couleur, type Plan } from './lot';
 import { poseDesAuvents, poseDesEnseignesPeintes, poseDesLanternes } from './garnitures';
 import { fenetreDuRez, poseDesFenetres, type PoseDeFenetre } from './modelesDeFenetre';
 import { poseDesPortes } from './modelesDePorte';
@@ -37,8 +37,8 @@ export interface Menuiserie {
   /** D'une maison à ossature de bois, `narrow` et `bay` ne posent que le rez-de-chaussée : sa porte, sa fenêtre, son étal. `porte` impose la porte. */
   narrow(w: number, story: number, floors: number, h: number, seed: number, modeles?: ModelesDuLogis, porte?: boolean): void;
   /** `toile` faux : sans le bloc d'auvent de boutique (toile, chevrons, aisseliers, lisse), quand le côté porte un `auvent`. */
-  bay(x: number, w: number, story: number, floors: number, h: number, type: string, seed: number, market?: boolean, toile?: boolean, modeles?: ModelesDuLogis): void;
-  verge(len: number, profil: readonly { p: Plan; y: number }[], h: number, color: number, seed: number, depth: number | RiveTracee, sansFenetres?: boolean, riveSeule?: boolean, fenetres?: ModelesDuLogis['fenetres']): void;
+  bay(x: number, w: number, story: number, floors: number, h: number, type: string, seed: number, market: boolean, toile: boolean, modeles: ModelesDuLogis & Pick<MaisonMarchande, 'enduit'>): void;
+  verge(len: number, profil: readonly { p: Plan; y: number }[], h: number, color: number, enduit: number, seed: number, depth: number | RiveTracee, sansFenetres?: boolean, riveSeule?: boolean, fenetres?: ModelesDuLogis['fenetres']): void;
   comet(u: number, y: number, z: number, width: number, colour: number, plain?: boolean): void;
   lantern: ReturnType<typeof poseDesLanternes>;
   /** L'auvent de bardeaux, de `chute` et de `portee` données. */
@@ -141,9 +141,9 @@ export function joinery(atelier: AtelierDeBati, { canvasRoof, delabrementDe, est
     }
   }
 
-  function bay(x: number, w: number, story: number, floors: number, h: number, type: string, seed: number, market = false, toile = true, { fenetres, auvents, ossatureBois }: ModelesDuLogis = {}) {
+  function bay(x: number, w: number, story: number, floors: number, h: number, type: string, seed: number, market: boolean, toile: boolean, { fenetres, auvents, ossatureBois, enduit }: ModelesDuLogis & Pick<MaisonMarchande, 'enduit'>) {
     const L = x - w / 2;
-    const plaster = [0xe8c69e, 0xd19b6b, 0xeee4ca, 0xd0c3a9, 0xc37854, 0xc4b698][seed % 6];
+    const wash = couleur(enduit);
     const paint = [0x675549, 0x825049, 0x3e6258, 0x775236, 0x78442f, 0x506355, 0x655737][seed % 7];
     const post = seed % 2 === 0 ? 0x62412d : 0x493227;
     const door = x + w * 0.248, H = story + 0.23,
@@ -198,12 +198,10 @@ export function joinery(atelier: AtelierDeBati, { canvasRoof, delabrementDe, est
     const principal = seed % 2 ? count - 1 : 0;
     const cabinet = projecting ? principal : -1;
     const blind = count > 2 && seed % 5 !== 2 ? (principal === 0 ? count - 1 : 0) : -1;
-    const shade = [0xd3cabc, 0xd1d4be, 0x9ca7a9, 0xf6deae, 0xb9684c, 0xbcab8f, 0xf2daac][Math.floor(113 * Math.abs(sin(seed * 4.141 + w * 0.921))) % 7];
     for (let j = 1; j < floors; j++) {
       const y = j * story + 0.23, top = j === floors - 1 ? h : y + story, HH = top - y;
       const z = over + (j - 1) * jetty;
       const prev = j === 1 ? 0.11 : z - jetty;
-      const wash = merchant || type === 'place' || seed % 3 !== 2 ? shade : plaster;
       box(x, y + HH * 0.5, z * 0.5, w - 0.02, HH, z, 'torchis', wash, 3.64);
       box(x, y, z + 0.03, w, 0.234, 0.265, 'ash', timber);
       box(x, top - 0.142, z + 0.04, w, 0.172, 0.186, 'ash', timber);
@@ -245,7 +243,7 @@ export function joinery(atelier: AtelierDeBati, { canvasRoof, delabrementDe, est
             const len = Math.hypot(plan[i + 1][0] - plan[i][0], plan[i + 1][1] - plan[i][1]);
             for (const [lo, hi, mat, colour] of [
               [y - 0.035, y + 0.157, 'ash', timber],
-              [y + 0.157, bayTop - 0.159, 'torchis', shade],
+              [y + 0.157, bayTop - 0.159, 'torchis', wash],
               [bayTop - 0.159, bayTop, 'ash', timber],
             ] as [number, number, string, number][])
               face(mat, colour, [A(i, lo), A(i + 1, lo), A(i + 1, hi), A(i, hi)], len / 2, (hi - lo) / 2);
@@ -359,7 +357,7 @@ export function joinery(atelier: AtelierDeBati, { canvasRoof, delabrementDe, est
     }
   }
 
-  function verge(len: number, profil: readonly { p: Plan; y: number }[], h: number, color: number, seed: number, depth: number | RiveTracee, sansFenetres?: boolean, riveSeule?: boolean, fenetres?: ModelesDuLogis['fenetres']) {
+  function verge(len: number, profil: readonly { p: Plan; y: number }[], h: number, color: number, enduit: number, seed: number, depth: number | RiveTracee, sansFenetres?: boolean, riveSeule?: boolean, fenetres?: ModelesDuLogis['fenetres']) {
     // le côté p → q du profil court de +len/2 (p) à −len/2 (q) au repère du côté ; un seul sommet intérieur : le pignon
     const points = profilVuDehors(len, profil), A = points[0], B = points[points.length - 1];
     const mid: Plan | undefined = points.length === 3 ? points[1] : undefined;
@@ -388,7 +386,7 @@ export function joinery(atelier: AtelierDeBati, { canvasRoof, delabrementDe, est
         const [x, y] = points[i - 1], [X, T] = points[i];
         if (X - x < 0.07) continue;
         const n = Math.max(1, Math.round((X - x) / 1.53));
-        face('torchis', seed % 2 ? 0xe4c49c : 0xc9a676, [[x, h, z], [X, h, z], [X, T, z], [x, y, z]], 1, 1, 0, 0, [[x / 3, 0], [X / 3, 0], [X / 3, (T - h) / 3], [x / 3, (y - h) / 3]]);
+        face('torchis', enduit, [[x, h, z], [X, h, z], [X, T, z], [x, y, z]], 1, 1, 0, 0, [[x / 3, 0], [X / 3, 0], [X / 3, (T - h) / 3], [x / 3, (y - h) / 3]]);
         rod([x, y - 0.125, z + 0.029], [X, T - 0.125, z + 0.029], 0.197, 0.176, oak);
         for (let k = 0; k <= n; k++) {
           const u = x + ((X - x) * k) / n, ht = y + ((T - y) * k) / n - h;
@@ -409,7 +407,7 @@ export function joinery(atelier: AtelierDeBati, { canvasRoof, delabrementDe, est
     const offset = depth - 0.228, wid = Math.min(span * 0.56, 1.51), wh = Math.min(1.59, rise * 0.351), sill = h + rise * 0.183;
     for (const s of sides) {
       const X = s < 0 ? A[0] : B[0], T = s < 0 ? A[1] : B[1];
-      face('torchis', seed % 3 === 0 ? 0xc99c6d : 0xedd3a9, [[x, h, offset], [X, h, offset], [X, T, offset], [x, y, offset]], 1, 1, 0, 0, [[x / 3, 0], [X / 3, 0], [X / 3, (T - h) / 3], [x / 3, rise / 3]]);
+      face('torchis', enduit, [[x, h, offset], [X, h, offset], [X, T, offset], [x, y, offset]], 1, 1, 0, 0, [[x / 3, 0], [X / 3, 0], [X / 3, (T - h) / 3], [x / 3, rise / 3]]);
       face('ash', oak, [[X, h, 0], [X, T, 0], [X, T, offset], [X, h, offset]], 0.21, (T - h) / 3);
       rod([x, y - 0.158, offset + 0.02], [X, T - 0.105, offset + 0.02], 0.162, 0.184, oak);
       const u = x + s * (wid * 0.5 + 0.131);

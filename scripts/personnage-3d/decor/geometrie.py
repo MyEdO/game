@@ -839,3 +839,38 @@ def elements(D, decors, construire):
     for id_ in decors:
         yield {"glb": id_, "cles": [("decor", {"prop": id_})], "materiaux": D["MATERIAUX"][id_], "blasons": (),
                "construire": lambda id_=id_: construire(D, id_)}
+
+
+# Tertre (`tertre`) : anneaux et côtés de sa terre ; mottes, leur grosseur (part de sa hauteur) ; brins d'une touffe, leur longueur (m).
+TERTRE = {"anneaux": 9, "cotes": 30, "mottes": 22, "grosseur": (0.14, 0.34), "brins": 5, "long": (0.07, 0.17)}
+
+
+def tertre(terre, herbe, centre, du, dv, haut, touffes, a, mats):
+    """La terre rejetée sur une fosse, de demi-côtés `du` (x) et `dv` (y) autour de `centre`, haute de `haut` : tassée au milieu, bosselée, ses
+    mottes éboulées au bord, et ses `touffes` d'herbe, serrées vers le pied. `mats` : la terre, puis l'herbe."""
+    T = TERTRE
+    phases = [(a.uniform(3, 6), a.uniform(3, 6), a.uniform(0, 2 * math.pi)) for _ in range(5)]
+    bruit = lambda x, y: sum(math.sin(p * (1 + 0.7 * k) * x + q * (1 + 0.5 * k) * y + t) / (1 + 0.6 * k) for k, (p, q, t) in enumerate(phases)) / 2.6
+    bords = [a.uniform(0.9, 1.04) for _ in range(T["cotes"])]
+
+    def au(j, r):
+        t, garde = 2 * math.pi * j / T["cotes"], bords[int(j) % T["cotes"]]
+        x, y = r * garde * math.cos(t), r * garde * math.sin(t)
+        dos = max(0.0, 1 - r ** 2.6) ** 0.85 * (1 - 0.2 * math.exp(-(r / 0.4) ** 2))
+        return centre + X * (du * x) + Y * (dv * y) + HAUT * (haut * dos * (1 + 0.3 * bruit(2 * du * x / haut / 3, 2 * dv * y / haut / 3)))
+
+    rayons = [1 - (k / T["anneaux"]) ** 1.25 for k in range(T["anneaux"])]
+    coque(terre, [[au(j, r) for j in range(T["cotes"])] for r in rayons], mats[0], au(0, 0.0))
+    for _ in range(T["mottes"]):
+        r = haut * a.uniform(*T["grosseur"])
+        pied = au(a.uniform(0, T["cotes"]), a.uniform(0.55, 1.0)) - HAUT * (r * 0.3)
+        section = bosselee(a, tuple(X), tuple(Y), 7, (0.7, 1.1))
+        coque(terre, [section(pied + HAUT * (r * h), r * g) for h, g in ((-0.4, 0.8), (0.35, 1.0), (0.85, 0.6))], mats[0])
+    for _ in range(touffes):
+        pied = au(a.uniform(0, T["cotes"]), a.uniform(0.05, 1.05) ** 0.45)
+        for _ in range(T["brins"]):
+            sens, long = autour(X, Y, a.uniform(0, 2 * math.pi)), a.uniform(*T["long"])
+            couche = a.uniform(0.25, 0.8)
+            depart = pied + sens * a.uniform(0, 0.03) - HAUT * 0.01
+            fuselee(herbe, [depart, depart + sens * (long * couche * 0.35) + HAUT * (long * 0.6), depart + sens * (long * couche) + HAUT * (long * 0.85)],
+                    [(0.0045, 0.0045), (0.0035, 0.0035), (0.0006, 0.0006)], 3, mats[1])
