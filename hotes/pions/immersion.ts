@@ -233,7 +233,7 @@ async function monter(racine: HTMLElement, parametres: URLSearchParams): Promise
   const courbe = (parametres.get('courbe') ?? 'aucune') as keyof typeof COURBES;
   const controle = parametres.has('controle');
   const visite = { scenario: id, ville: base, releve, vue: parametres.get('vue') ?? '', panorama: location.hash.slice(1) };
-  const scene = await ouvrirLaScene(racine, visite, courbe, controle, vie.signal, true);
+  const scene = await ouvrirLaScene(racine, visite, courbe, controle, vie.signal, true, undefined, (part) => { document.body.dataset.part = String(part); });
   Object.assign(globalThis, { immersion: scene.immersion });
   document.body.dataset.pret = 'oui';
   if (releve) return;

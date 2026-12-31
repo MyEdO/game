@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CompressedTexture, RGBA_BPTC_Format, Texture } from 'three';
 import { pileCompressee } from './matiereDuSol';
-import { auMotif, rendreALEnvoi, sansSonPremierNiveau } from './texturesCompressees';
+import { auMotif, rendreALEnvoi } from './texturesCompressees';
 
 /** Une image compressée de `cote` texels, chaque niveau empli de `valeur`. */
 const compressee = (cote: number, valeur: number) => {
@@ -26,13 +26,6 @@ describe('auMotif', () => {
     const image = rendreALEnvoi(compressee(8, 1)), autre = auMotif(image, 2);
     autre.onUpdate!(autre);
     expect(image.mipmaps!.map((n) => n.data)).toEqual([null, null, null, null]);
-  });
-});
-
-describe('sansSonPremierNiveau', () => {
-  it('laisse à un appareil léger une image de moitié moins de côté', () => {
-    const image = sansSonPremierNiveau(compressee(8, 1));
-    expect([image.image.width, image.image.height, image.mipmaps!.map((n) => n.width)]).toEqual([4, 4, [4, 2, 1]]);
   });
 });
 

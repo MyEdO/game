@@ -1,7 +1,8 @@
 // Une page de visite 3D construite, rangée en quelques dizaines de sacs qu'un Artifact accepte : au plus `SAC_MO` par sac, nommé de
-// son contenu, pour qu'une mise à jour n'envoie que les sacs changés. `sac.js`, lu avant la page et dans ses fils, rend chaque
-// fichier depuis son sac, par une lecture partielle quand le serveur la permet. MyEdO/game#7949
-// Tout s'y comprime en LZMA (`xz` requis), que `lzma.js` déplie, et les modèles y perdent les décimales que l'œil ne voit pas.
+// son contenu, pour qu'une mise à jour n'envoie que les sacs changés. `sac.js`, lu avant la page, rend chaque
+// fichier depuis son sac, lu par blocs quand le serveur le permet. MyEdO/game#7949
+// Tout s'y comprime en LZMA (`xz` requis), que `lzma.js` déplie, sauf le bâti de l'ouverture, qui garde la compression que le navigateur
+// déplie seul ; les modèles y perdent les décimales que l'œil ne voit pas.
 // Une image déposée en pièce de l'Artifact (`upload_asset`) ne pèse plus dans sa version : `<images>`, un JSON de leur adresse par empreinte
 // sha256 (ce que rend `list_assets`), dit celles qui le sont ; les autres vont aux sacs.
 // Ce qui passe `ARTEFACT_O` reste dehors : les dessins de près des maisons les plus éloignées de la première vue du scénario, que la page laisse alors
@@ -51,13 +52,18 @@ export function arrondirLeModele(glb) {
   return octets
 }
 
-/** Les octets de chaque fichier de `chemins`, en LZMA brut s'ils y gagnent, avec leur taille déplié ; les mêmes ne se compriment pas deux fois. */
-async function comprimer(page, chemins) {
+/** Les octets de chaque fichier de `chemins`, en LZMA brut s'ils y gagnent et hors `telsQuels`, avec leur taille déplié ; les mêmes ne se compriment pas deux fois. */
+async function comprimer(page, chemins, telsQuels) {
   const faits = new Map(), reste = [...chemins]
   mkdirSync(CACHE, { recursive: true })
   await Promise.all(Array.from({ length: availableParallelism() }, async () => {
     for (let chemin; (chemin = reste.pop());) {
-      const servi = readFileSync(join(page, chemin)), contenu = chemin.endsWith('.glb') ? arrondirLeModele(servi) : estPlie(chemin) ? gunzipSync(servi) : servi
+      const servi = readFileSync(join(page, chemin))
+      if (telsQuels.has(chemin)) {
+        faits.set(chemin, { octets: servi, longueur: 0 })
+        continue
+      }
+      const contenu = chemin.endsWith('.glb') ? arrondirLeModele(servi) : estPlie(chemin) ? gunzipSync(servi) : servi
       const garde = join(CACHE, empreinte(contenu))
       if (!existsSync(`${garde}.xz`)) {
         // deux fichiers au même contenu se compriment de front
@@ -76,10 +82,10 @@ async function comprimer(page, chemins) {
 const fichiersDe = (dossier) => readdirSync(dossier, { recursive: true, withFileTypes: true })
   .filter((f) => f.isFile()).map((f) => relative(dossier, join(f.parentPath, f.name)).split(sep).join('/')).sort()
 
-/** Les fichiers à ensacher, ceux qui se lisent ensemble côte à côte : l'ouverture, les dessins de loin, les décors que la ville ne pose
- *  pas, puis ceux de près, des plus proches du départ aux plus lointains. */
+/** Les fichiers à ensacher, ceux qui se lisent ensemble côte à côte, et ceux du bâti que l'ouverture lit : l'ouverture d'un téléphone,
+ *  dessins de loin compris, ce que la page lit au besoin, les décors que la ville ne pose pas, puis ceux de près, des plus proches du départ aux plus lointains. */
 function rangerLesFichiers(page, chemins, scenario) {
-  const reste = new Set(chemins), suite = [[], [], []]
+  const reste = new Set(chemins), suite = [[], [], [], []]
   for (const releve of chemins.filter((c) => c.endsWith('releve/bati.bin'))) {
     const dossier = releve.slice(0, -'bati.bin'.length)
     const { dessins, morceaux } = JSON.parse(gunzipSync(readFileSync(join(page, releve))).toString())
@@ -102,7 +108,11 @@ function rangerLesFichiers(page, chemins, scenario) {
       }
     }
   }
-  return [[...reste], suite[0], suite[2], suite[1]]
+  for (const chemin of [...reste].filter((c) => /^complements\/|^textures\/[^/]*$|\/(?:habitants|enseignes)\//.test(c))) {
+    reste.delete(chemin)
+    suite[3].push(chemin)
+  }
+  return { groupes: [[...reste, ...suite[0]], suite[3], suite[2], suite[1]], ouverture: new Set([...suite[0], ...chemins.filter((c) => c.endsWith('releve/bati.bin'))]) }
 }
 
 /** Dépose sous `sortie` la page `page`, ses données en sacs, ses images à leurs adresses `deposees`. Rend le nombre de sacs, le poids de tout, en octets, le nombre de fichiers laissés dehors, et la place qui reste. */
@@ -115,14 +125,14 @@ export async function ensacher(page, sortie, scenario, titre, deposees) {
   rmSync(sortie, { recursive: true, force: true })
   mkdirSync(join(sortie, 'sacs'), { recursive: true })
   const sacs = [], entrees = {}
-  let poids = 0, dehors = 0
+  let poids = 0, dehors = 0, ouverts
   for (const c of nus) {
     if (extname(c) === '.map' || c === 'index.html') continue
     cpSync(join(page, c), join(sortie, c))
     poids += statSync(join(page, c)).size
   }
-  const aEnsacher = chemins.filter((c) => !nus.includes(c) && !(c in images)), comprimes = await comprimer(page, aEnsacher)
-  for (const groupe of rangerLesFichiers(page, aEnsacher, scenario)) {
+  const aEnsacher = chemins.filter((c) => !nus.includes(c) && !(c in images)), { groupes, ouverture } = rangerLesFichiers(page, aEnsacher, scenario), comprimes = await comprimer(page, aEnsacher, ouverture)
+  for (const groupe of groupes) {
     let parts = [ENTETE], taille = ENTETE.length
     const fermer = () => {
       if (parts.length === 1) return
@@ -145,14 +155,11 @@ export async function ensacher(page, sortie, scenario, titre, deposees) {
       taille += octets.length
     }
     fermer()
+    ouverts ??= sacs.length
   }
-  cpSync(new URL('./lzma.js', import.meta.url), join(sortie, 'lzma.js'))
+  for (const f of ['lzma.js', 'filDesSacs.js']) cpSync(new URL(`./${f}`, import.meta.url), join(sortie, f))
   const modele = readFileSync(new URL('./sac.js', import.meta.url), 'utf8')
-  writeFileSync(join(sortie, 'sac.js'), modele.replace('/* SACS */ []', JSON.stringify(sacs)).replace('/* ENTREES */ {}', JSON.stringify(entrees)).replace('/* IMAGES */ {}', JSON.stringify(images)))
-  // un fil de la page lit les mêmes sacs qu'elle
-  for (const c of nus.filter((n) => /(^|\/)fil[A-Z][^/]*\.js$/.test(n))) {
-    writeFileSync(join(sortie, c), `import '${'../'.repeat(c.split('/').length - 1) || './'}sac.js';\n${readFileSync(join(page, c), 'utf8')}`)
-  }
+  writeFileSync(join(sortie, 'sac.js'), modele.replace('/* SACS */ []', JSON.stringify(sacs)).replace('/* OUVERTURE */ 0', ouverts).replace('/* ENTREES */ {}', JSON.stringify(entrees)).replace('/* IMAGES */ {}', JSON.stringify(images)))
   const accueil = readFileSync(new URL('./visite-ensachee.html', import.meta.url), 'utf8')
   writeFileSync(join(sortie, 'index.html'), accueil.replaceAll('{{titre}}', echappe(titre)).replaceAll('{{scenario}}', encodeURIComponent(scenario)))
   return { sacs: sacs.length, poids, dehors, reste: ARTEFACT_O - poids }
