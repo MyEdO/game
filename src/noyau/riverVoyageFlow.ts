@@ -30,13 +30,18 @@ import { effectTargets } from './effets/cibles';
 import { etapesDExpositionHydrique } from './effets/exposition';
 import { ouvrirLeRepos, placesOfKind, routeLieu } from './restFlow';
 import { auCourant, sensDuCourant } from './courantDeRiviere';
-import { etatsAReparer, mouvementForceALaRame, riverPropulsion } from './propulsionDeRiviere';
+import { calfatee, etatsAReparer, mouvementForceALaRame, riverNavSkill, riverPropulsion } from './propulsionDeRiviere';
 import { etapeDeLaRameForcee, RAME_FORCEE } from './rameForcee';
 import { kmDeLaRoute } from './mesureDesRoutes';
 import { designeLeLieu, estBateauFluvial, placeById, type MapPlace, type MapRoute, type WorldMap } from './worldMap';
 import { estLeNavireDeCampagne, lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
 import { COQUE_PERCEE, damageVesselHull, healVesselHull, VOIE_D_EAU, aCoule, persistHullWounds, rechargerLesAvariesDuNavire } from './voyageEnMer/coque';
-import { reparationTemporaireFluviale, reparationTemporaireTient, appliquerLaReparationTemporaire, poserLaReparationTemporaire } from './voyageEnMer/reparationTemporaire';
+import {
+  reparationTemporaireFluviale,
+  reparationTemporaireTient,
+  appliquerLaReparationTemporaire,
+  poserLaReparationTemporaire,
+} from './voyageEnMer/reparationTemporaire';
 import { estUnAeronef } from '../engine/airNavigation';
 import { quitterLeTrajet } from './finDuTrajet';
 import { buildAuthorPerilSteps } from './authorPerils';
@@ -52,7 +57,7 @@ import {
 import { arriverAuTerme, soignerALArrivee } from './arriveeDuVoyage';
 import type { TravelPlan, TravelRecapDay } from './travelFlow';
 import type { TravelMode } from '../engine/travel';
-import { vehicleCombatant, type CombatantEnVoie } from '../engine/vehicle';
+import { vehicleCombatant } from '../engine/vehicle';
 import { propulsionsDuNavire } from '../engine/shipBuild';
 import { ligneDeSurcharge, premiereVoie, procedureDeLaVoie } from '../engine/coque';
 import { navalMoveMod } from '../engine/navalTraits';
@@ -84,7 +89,19 @@ import { type Combatant, type ContexteDeTest, type Difficulty, type LigneDeDR, t
 import { accueilDuMonde, jouerLaJournee, pushStep, type CascadeApplier } from './cascade';
 import { checkPartyWiped } from './partyWipe';
 import { beginShipwreck } from './shipwreck';
-import { composeRollLabel, monoStep, choiceStep, dieStep, coutureStep, displayStep, idDansLaSequence, pousseSi, testeurPrevu, worldStep, type GroupeDuTest } from './rollSeam';
+import {
+  composeRollLabel,
+  monoStep,
+  choiceStep,
+  dieStep,
+  coutureStep,
+  displayStep,
+  idDansLaSequence,
+  pousseSi,
+  testeurPrevu,
+  worldStep,
+  type GroupeDuTest,
+} from './rollSeam';
 import { etapeDeRencontre, rencontresDeDescente, tablesNommees } from './rencontresDeVoyage';
 import { etapesDuTrajet } from './etapesDuTrajet';
 import { marcheursDe } from './voyageursDuTrajet';
@@ -408,9 +425,6 @@ function ventDeDerive(get: Get): number {
   return louvoyage || !estHorsDeControle(get) ? 0 : pourcentage;
 }
 
-/** `coque` une fois sa brèche calfatée : le jour de descente ne se barre qu'après. MSRC 29 l.61 */
-const calfatee = <C extends Pick<Combatant, 'conditions'>>(coque: C): C => ({ ...coque, conditions: coque.conditions.filter(({ id }) => id !== COQUE_PERCEE) });
-
 /** Une étape du Test de Navigation (`barreDuJour`), à la Difficulté `difficulty`, aux modificateurs `surLaCible` et à ceux des eaux (`MapRoute.navPenalty`) :
  *  qui tient la barre se désigne sur l'étape (régime de groupe de `monoStep`) ; `undefined` si personne ne peut tenter.
  *  MSRC 27 l.7-9 ; MSR 40 l.9 */
@@ -428,11 +442,6 @@ function etapeDeBarre(
   const cale = surchargeDuBateau(get(), coque, catalogue);
   const deLaCale = cale ? ligneDeSurcharge(cale, { category: 'riverNavigation', id: 'river-navigation' }) : []; // MSRC 32 l.31
   return monoStep({ ...etape, meta: { ...etape.meta, hullId: coque.id, ...(modificateurDR ? { modificateurDR } : {}) }, groupe, test, ligne: { surLaCible: [...lignesDeLaBarre(coque, catalogue), ...desEaux, ...(surLaCible ?? [])], surLeDR: (barreur) => [...drDuSavoirFluvial(barreur, catalogue), ...desEtats, ...deLaCale, ...surLeDR], whenHolds: conditionsTenues(get()) } }, catalogue);
-}
-
-/** Compétence de Navigation de la coque `hull`, celle de sa propulsion en vigueur (MSRC 27 l.5-7 ; MDG 55 l.26). PUR. */
-function riverNavSkill(hull: CombatantEnVoie | undefined, cat: Catalogue): RefDesignee {
-  return riverPropulsion(hull, cat).competence;
 }
 
 /** Les Compétences de pilote du bateau fluvial `vehicleId` aux améliorations `upgrades`, une par propulsion

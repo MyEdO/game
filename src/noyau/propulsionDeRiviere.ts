@@ -3,6 +3,7 @@
 import { aUneDuree } from '../engine/dureeDesEtats';
 import { entreeDe, entreeOfferteDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { testDeRegle } from '../engine/reglesChiffrees';
+import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Combatant } from '../engine/types';
 import type { CombatantEnVoie } from '../engine/vehicle';
 import { garanti } from '../lib/garanti';
@@ -13,6 +14,14 @@ import { COQUE_PERCEE } from './voyageEnMer/coque';
 export function riverPropulsion(hull: CombatantEnVoie | undefined, cat: Catalogue): PropulsionEnVigueur {
   return garanti(propulsionAvarieeDuNavire(hull?.creatureId, hull?.upgrades, hull?.voie, hull, undefined, cat), hull?.creatureId, 'propulsion de l’embarcation');
 }
+
+/** Compétence de Navigation de la coque `hull`, celle de sa propulsion en vigueur (MSRC 27 l.5-7 ; MDG 55 l.26). PUR. */
+export function riverNavSkill(hull: CombatantEnVoie | undefined, cat: Catalogue): RefDesignee {
+  return riverPropulsion(hull, cat).competence;
+}
+
+/** `coque` une fois sa brèche calfatée : le jour de descente ne se barre qu'après. MSRC 29 l.61 */
+export const calfatee = <C extends Pick<Combatant, 'conditions'>>(coque: C): C => ({ ...coque, conditions: coque.conditions.filter(({ id }) => id !== COQUE_PERCEE) });
 
 /** Les États de `coque` qui bloquent à eux seuls sa propulsion en vigueur ou gênent sa barre (`malusDeBarreDesEtats`), sans échéance ni Test propre, hors la brèche et ceux du
  *  harnachement de ses bêtes (`propulsions.json › station`), qu'aucune réparation ne rend. MSRC 28 l.22, MSRC 29 l.35-43 ; MSRC 39 l.253-257 */
