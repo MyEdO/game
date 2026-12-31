@@ -49,7 +49,7 @@ import { conditionSchema } from '../../data/schemas/grammaire/mecanique/conditio
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { sceneAuteurDuRegistre } from '../monde/registreDesScenes';
 import type { Scene } from '../monde/scene';
-import type { CampsDuTour, IssuesDuTour, ReglageDuTour, OuDeLaRencontre, RencontreDuTour, TrajetDuTour } from './etat';
+import type { IssuesDuTour, ReglageDuTour, OuDeLaRencontre, RencontreDuTour, TrajetDuTour } from './etat';
 import { dureeDuTour, leveesDu, politiquesDu, reponsesDu, equipesDu } from './reglage';
 import { campDeLaPlace, preneusesAuLieu, aPrendre, aUnMembreVivant } from './presence';
 import { nomDuLieuDe, memeLieu } from './croisements';
