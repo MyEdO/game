@@ -7,6 +7,17 @@ import { type DessinDIcone, picto, type TailleDeRond, type EtatDuRond, habitDuRo
 
 const FERRURES = '<i class="ferrure hg"></i><i class="ferrure hd"></i><i class="ferrure bg"></i><i class="ferrure bd"></i>';
 
+type TailleDeSceau = 'menu' | 'petit' | 'moyen' | 'grand' | 'maitre';
+/** Le sceau de cire : un pictogramme gravé (`picto`) ou un chiffre, nombre ou chiffres écrits (`05` d'un d100), rien pour
+ *  une chaîne vide ; `etat` : réussite, réussite critique (cerclée d'or) ou empreinte vide ; `de` : le dé dont le chiffre
+ *  est le jet, écrit dessous. */
+export const sceau = (contenu: DessinDIcone | string | number, taille: TailleDeSceau = 'petit', { etat = '', de = '' }: { etat?: '' | 'reussite' | 'critique' | 'vide'; de?: string } = {}) =>
+  `<div class="sceau ${taille}${etat === 'critique' ? ' reussite critique' : etat ? ` ${etat}` : ''}${de ? ' de' : ''}" data-primitive="sceau">${typeof contenu === 'object' ? picto(contenu, { menu: 12, petit: 15, moyen: 20, grand: 26, maitre: 32 }[taille], '', 1.9) : contenu === '' ? '' : `<b>${contenu}</b>`}${de ? `<i>${de}</i>` : ''}</div>`;
+
+/** Le rond en marque : une image nommée `libelle` à l'habit du rond, qui ne se presse pas ; `arme` : son laiton vif. */
+export const rondEnMarque = (dessin: DessinDIcone, libelle: string, taille: TailleDeRond, arme = false): string =>
+  `<span class="${habitDuRond(taille, { arme })}" role="img" aria-label="${libelle}" data-primitive="rond">${coeurDuRond(dessin, taille)}</span>`;
+
 /** Le ruban : le titre d'un cadre, ou l'onglet ouvert. */
 export const ruban = (texte: string): string => `<div class="ruban gothique" data-primitive="ruban">${texte}</div>`;
 

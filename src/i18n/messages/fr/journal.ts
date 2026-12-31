@@ -400,6 +400,7 @@ export const journal = {
   'journal.jalon.voyage.depart.fleuve': '— {navire} descend le fleuve vers {vers} ({distance}, navigation fluviale) —',
   'journal.jalon.voyage.depart.air': '— {navire} décolle vers {vers} ({distance}) —',
   'journal.jalon.voyage.reprise': '— Le voyage reprend —',
+  'journal.jalon.voyage.rencontreInevitable': 'L’éclaireur a vu venir la rencontre « {rencontre} », mais aucun détour ne l’évite.',
   'journal.jalon.voyage.retard': 'Le détour coûte une journée entière au groupe.',
   'journal.jalon.voyage.interruption': '(Voyage vers {vers} interrompu — il pourra reprendre depuis la carte.)',
   'journal.jalon.voyage.interruption.rapide': "La traversée rapide est rompue : une voile hostile surgit sans que la vigie l'ait vue venir (Surprise) !",

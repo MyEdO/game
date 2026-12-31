@@ -52,14 +52,18 @@ async function partir(page, quartier) {
 const FINI = `${JOUEUR} .gs-sieges > [aria-current]:has-text("Campagne finie"):visible`
 /** Le siège de la page quand une autre bande de joueur tient la semaine du lieu. */
 const ENSUITE = `${JOUEUR} .gs-sieges > [aria-current]:has-text("Attend son tour"):visible`
-/** Le geste mis en avant de la fenêtre qui tient la main au combat, sa fin, et les lignes d'un choix qu'elle laisse à trancher. */
-const GESTE_ARME = '.main .gs-devant .gs-appel[data-jeu], .main .gs-fenetre .gs-ligne.tenu[data-jeu]'
+/** Le geste mis en avant de la fenêtre qui tient la main au combat, sa ligne armée quand elle n'a pas d'appel, et les lignes d'un choix
+ *  qu'elle laisse à trancher : une ligne déjà choisie sous un appel ne se represse pas. */
+const GESTE_ARME = '.main .gs-devant .gs-appel[data-jeu], .main .gs-fenetre:not(:has(.gs-appel[data-jeu])) .gs-ligne.tenu[data-jeu]'
 const CARTE_A_CHOISIR = '.main .gs-fenetre .gs-ligne[data-jeu]'
 /** Le rond qui saute à la fin de ce qui se déroule, redessiné à chaque pas du combat. */
 const PASSER = `${JOUEUR} .combat :is(.chrome-du-combat, .attente-du-tour) #fin [data-jeu]`
 /** Les gestes qui mènent une fenêtre du groupe hors combat ; une bande croisée s'attaque ; une carte déjà retenue ne se represse pas. */
 const SUITE = [`${JOUEUR} .vue [data-jeu*='"attaquer"']:not(.armee):visible`, `${JOUEUR} .vue :is([data-zone], [data-place]) .plaque.armee:not(.carte)[data-jeu]:not([data-jeu*='"jetRegler"']):enabled:visible`,
   ...['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `${JOUEUR} .vue [data-jeu*="${v}"]:enabled:visible`)].join(', ')
+
+/** La ligne qui poursuit la sortie de la bande, quand un quartier à elle, autre que `quartier`, est envahi pendant sa semaine. */
+const poursuivreVers = (quartier) => `${JOUEUR} .vue .gs-fenetre:not(:has-text("Défendre ${quartier}")) .gs-ligne[data-jeu*='"continuer"']:visible`
 
 /** Une ligne du choix que la fenêtre du groupe laisse à trancher, quand rien d'autre ne la mène. */
 const CARTE = `${JOUEUR} .vue .gs-fenetre .gs-ligne[data-jeu]:visible`
@@ -86,16 +90,21 @@ const debordements = (page) => page.evaluate(() => {
   const { scrollWidth, scrollHeight } = document.documentElement
   if (scrollWidth > innerWidth || scrollHeight > innerHeight) maux.push(`la page défile : ${scrollWidth}×${scrollHeight}`)
   const textes = []
-  // Une liste qui défile coupe le texte au-delà de sa fenêtre : seul s'y mesure ce qui s'y montre.
-  const fenetreDe = (e, cadre) => {
-    for (let p = e; p !== cadre.parentElement; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowY)) return p.getBoundingClientRect()
+  // Une liste, ou la page au téléphone, qui défile coupe le texte au-delà de sa fenêtre : seul s'y mesure ce qui s'y montre. Une rangée ne défile qu'en largeur.
+  const horsDeSaFenetre = (e, r) => {
+    for (let p = e; p !== scene.parentElement; p = p.parentElement) {
+      const { overflowX, overflowY } = getComputedStyle(p), f = p.getBoundingClientRect()
+      if (/auto|scroll/.test(overflowY)) return r.top < f.top || r.bottom > f.bottom
+      if (/auto|scroll/.test(overflowX)) return r.left < f.left || r.right > f.right
+    }
+    return false
   }
   for (const cadre of scene.querySelectorAll(fixe ? ':scope > [data-rect]' : ':scope > *')) {
     const c = cadre.getBoundingClientRect()
     const marche = document.createTreeWalker(cadre, NodeFilter.SHOW_TEXT)
     for (let n = marche.nextNode(); n; n = marche.nextNode()) {
       const e = n.parentElement
-      if (!n.data.trim() || e.closest('svg, .hors-vue') || !e.checkVisibility({ opacityProperty: true })) continue
+      if (!n.data.trim() || e.closest('svg, .piece > i') || !e.checkVisibility({ opacityProperty: true })) continue
       const etendue = document.createRange()
       etendue.selectNodeContents(n)
       if (!etendue.getClientRects().length) continue
@@ -103,8 +112,7 @@ const debordements = (page) => page.evaluate(() => {
       const boite = etendue.getBoundingClientRect(), dit = n.data.trim().slice(0, 40)
       const blanc = Math.max(0, etendue.getClientRects()[0].height - parseFloat(getComputedStyle(e).fontSize) * k) / 2
       const r = { left: boite.left, right: boite.right, top: boite.top + blanc, bottom: boite.bottom - blanc }
-      const fenetre = fenetreDe(e, cadre)
-      if (fenetre && (r.top < fenetre.top || r.bottom > fenetre.bottom)) continue
+      if (horsDeSaFenetre(e, r)) continue
       if (r.left < -jeu || r.top < -jeu || r.right > innerWidth + jeu || r.bottom > innerHeight + jeu) maux.push(`« ${dit} » hors de la vue`)
       if (r.left < c.left - jeu * k || r.right > c.right + jeu * k || r.top < c.top - jeu * k || r.bottom > c.bottom + jeu * k) maux.push(`« ${dit} » hors de son cadre`)
       for (let p = e; p !== cadre; p = p.parentElement) if (getComputedStyle(p).overflow !== 'visible' && p.scrollWidth > p.clientWidth + 1) maux.push(`« ${dit} » coupé`)
@@ -281,8 +289,8 @@ async function campagne(page, clic) {
   assert.equal(await page.locator(LANCER).count(), 0, 'sans chef, la cité ne s’offre pas')
   await toutTient(page, 'les chefs')
   await clic(`${JOUEUR} [data-id^="recruter/chef-pret/"]:enabled`)
+  assert.equal(await page.locator(`${LANCER}:not([aria-disabled="true"])`).count(), 1, 'le chef engagé, la cité s’offre')
   await engagerJusqua(page, 2)
-  assert.equal(await page.locator(LANCER).getAttribute('aria-disabled'), 'true', 'deux membres ne partent pas')
   await page.reload()
   await entrer(page, clic, 'continuer')
   assert.equal(await effectif(page), 2, 'la fondation reprise')
@@ -395,6 +403,12 @@ async function ouvrirLeJoueur(nom, relay, erreurs, { cadence, garde = {}, densit
       await clic(`${JOUEUR} .gs-rang-d-ecus [data-regarde="faction/${faction}"]`)
       await clic(`${JOUEUR} .gs-faction [data-id="choisir/${faction}"]:not([aria-disabled="true"])`)
     },
+    /** Choisit `faction` : l'hôte la refuse au motif `motif`, et sa réponse traverse le relay. */
+    seVoirRefuser: async (faction, motif) => {
+      await clic(`${JOUEUR} .rang-des-ecus [data-id="faction/${faction}"]`)
+      await page.locator(`${JOUEUR} .fonder [data-id="choisir/${faction}"]:enabled`).first().click()
+      await page.locator(`${JOUEUR} .refus`).filter({ hasText: motif }).waitFor({ timeout: 60_000 })
+    },
     fonder: async (membres) => {
       await clic(`${JOUEUR} [data-id^="recruter/chef-pret/"]:enabled`)
       await engagerJusqua(page, membres)
@@ -451,6 +465,25 @@ async function menerJusquAuCombat(combattant, ...autres) {
   }
   assert.ok(await combat.count(), `${combattant.nom} attend sa bataille`)
   return true
+}
+
+/** Répond au tour chez chacun des `joueurs` jusqu'à la bataille de `quartier` qui les réunit, son tenant le défendant et les autres poursuivant leur sortie ; celle qu'un seul a sous les yeux, contre l’ordinateur, se
+ *  joue d'abord chez lui. */
+async function menerALaMelee(joueurs, quartier) {
+  const poursuivre = poursuivreVers(quartier)
+  const tours = joueurs.map(() => ({ cle: '', n: 0 }))
+  const enBataille = (j) => j.page.locator(`${JOUEUR} .combat:visible`).count()
+  for (const limite = Date.now() + 900_000; Date.now() < limite;) {
+    if ((await Promise.all(joueurs.map(enBataille))).every(Boolean)) return
+    assert.ok(!(await Promise.all(joueurs.map((j) => j.page.locator(ORDRES).count()))).every(Boolean), 'la semaine s’achève sans leur bataille')
+    for (const [i, j] of joueurs.entries()) {
+      if (await enBataille(j)) tours[i] = await seBattre(j.page, tours[i])
+      else if (await j.page.locator(poursuivre).count()) await j.clic(poursuivre)
+      else await avancer(j.page)
+    }
+    await joueurs[0].page.waitForTimeout(250)
+  }
+  assert.fail('les joueurs ne se rencontrent pas')
 }
 
 /** Presse sur l'écran de combat de `page` ce qu'un joueur qui se bat presserait : sa fenêtre, sinon, au tour d'un des siens, un ennemi
@@ -590,8 +623,8 @@ async function enLigne() {
     await invite.salon('salon')
     await invite.rejoindre(nouveau)
     if (attendu) await invite.choisir('repurgateurs')
-    else await assert.rejects(invite.choisir('repurgateurs'), ({ actual }) => /^Une partie commencée ne s’ouvre qu’à une bande que son joueur a quittée/.test(actual?.[0]))
-    await hote.presser(confier)
+    else await invite.seVoirRefuser('repurgateurs', 'Une partie commencée ne s’ouvre qu’à une bande que son joueur a quittée')
+    if (await siege('Carl').count()) await hote.presser(confier)
     if (enJeu) await hote.presser('Jouer ma semaine')
     const presents = [...enJeu ? [hote] : [], ...attendu ? [invite] : []]
     for (const j of presents) await j.ordonner()
@@ -605,36 +638,50 @@ async function enLigne() {
   }
 }
 
-/** Marc héberge, à la cadence Auto, Anna le rejoint ; ils marchent la même semaine sur un quartier voisin des deux et s'y battent jusqu'à l'issue. */
-async function duel() {
+/** Marc héberge, à la cadence Auto, Anna et Carl le rejoignent ; ils marchent la même semaine sur un quartier voisin des trois et s'y battent, un camp chacun, jusqu'à l'issue. */
+async function melee() {
   const relay = await leRelayLocal()
   const erreurs = []
-  const joueurs = [await ouvrirLeJoueur('Marc', relay, erreurs, { cadence: 'auto', densite: 2 }), await ouvrirLeJoueur('Anna', relay, erreurs, { cadence: 'rapide', densite: 2 })]
-  const [marc, anna] = joueurs
+  const joueurs = [
+    await ouvrirLeJoueur('Marc', relay, erreurs, { cadence: 'auto', densite: 2 }),
+    await ouvrirLeJoueur('Anna', relay, erreurs, { cadence: 'rapide', densite: 2 }),
+    await ouvrirLeJoueur('Carl', relay, erreurs, { cadence: 'rapide', densite: 2 }),
+  ]
+  const [marc, anna, carl] = joueurs
   try {
     assert.deepEqual(relay.erreurs, [])
     await marc.salon()
     const code = await marc.heberger()
-    await anna.salon()
-    await anna.rejoindre(code)
+    for (const j of [anna, carl]) {
+      await j.salon()
+      await j.rejoindre(code)
+    }
     await marc.presser('Choisir ma faction')
-    await marc.choisir('soeurs-de-sigmar')
-    await anna.choisir(FACTION)
-    await marc.page.locator(`${JOUEUR} .gs-sieges > [data-ton="reussite"]`).nth(1).waitFor()
+    // La porte Sud, voisine du clan Eshin et des Morts-Vivants, est aux mercenaires de Mordheim : Marc et Carl y attaquent Anna, que défendre son quartier retient.
+    await marc.choisir(FACTION)
+    await anna.choisir('bande-de-mordheim')
+    await carl.choisir('morts-vivants')
+    await marc.page.locator(`${JOUEUR} .gs-sieges > [data-ton="reussite"]`).nth(2).waitFor()
     await marc.presser('Fonder les bandes')
     await Promise.all(joueurs.map((j) => j.fonder(9)))
-    for (const j of [marc, anna]) await j.clic(`${JOUEUR} [data-geste="commencer"]:enabled`)
-    await marc.page.locator(`${JOUEUR} .gs-sieges > [data-ton="reussite"]`).nth(1).waitFor()
+    for (const j of joueurs) await j.clic(`${JOUEUR} [data-geste="commencer"]:enabled`)
+    await marc.page.locator(`${JOUEUR} .gs-sieges > [data-ton="reussite"]`).nth(2).waitFor()
     await marc.presser('Entrer dans la cité')
-    for (const j of joueurs) await j.partir('La porte Sud')
-    assert.deepEqual(await Promise.all(joueurs.map((j) => menerJusquAuCombat(j))), [true, true])
+    await menerALaScene(anna.page)
+    await anna.clic(ORDRES)
+    await anna.clic(`${CITE} [data-interlude]`)
+    for (const j of [marc, carl]) await j.partir('La porte Sud')
+    await menerALaMelee(joueurs, 'la porte Sud')
     // Au même instant, chacun a les siens et un ennemi sous les yeux.
     await seBattreJusqua(joueurs, (page) => page.evaluate(() => {
       const ecran = [...document.querySelectorAll('.combat-ecran')].find((e) => e.getClientRects().length)
-      if (!ecran) throw new Error('la bataille a fini sans que les deux joueurs se voient')
+      if (!ecran) throw new Error('la bataille a fini sans que les trois joueurs se voient')
       const vus = (sel) => [...ecran.querySelectorAll(sel)].filter((p) => { const { x, y } = p.getBoundingClientRect(); return x > 300 && x < 950 && y > 100 && y < 600 })
       return vus('.pion:not(.camp-groupe)').length > 0 && vus('.pion.camp-groupe').length > 0
     }))
+    for (const { nom, page } of joueurs) {
+      assert.ok(await page.locator('.combat-ecran .pion.camp-ennemis[class*=" du-"]').count(), `${nom} ne voit aucune bannière : la bataille n’oppose pas les trois camps`)
+    }
     await Promise.all([marc.photo('bataille-hote'), anna.photo('bataille-invite')])
 
     // Anna recharge au milieu de la bataille : elle la retrouve où elle en est.
@@ -647,7 +694,7 @@ async function duel() {
 
     await seBattreJusqua(joueurs, async (page) => !await page.locator(`${JOUEUR} .combat:visible`).count())
     // La semaine reprend, fût-ce pour une bande sans survivant.
-    await finirLeTour(marc, anna)
+    await finirLeTour(...joueurs)
     sansErreur(erreurs)
     await Promise.all(joueurs.map((j) => j.page.context().close()))
   } finally {
@@ -661,7 +708,7 @@ async function etats() {
     racine: dirname(fileURLToPath(import.meta.url)), sortie: ETATS, facade: '../../projets/malepierre/partie.ts',
     entree: 'etats-de-malepierre.ts', titre: 'Malepierre', theme: 'campagne',
   })
-  const page = await pageServie(navigateur, { sortie: ETATS, origine, erreurs }, [1280, 720], {}, '.vue')
+  const page = await pageServie(navigateur, { sortie: ETATS, origine, erreurs }, [1280, 720], {}, 'body')
   await page.waitForFunction(() => window.montrer)
   const cas = [
     ...[1, 5, 9, 15, 20].flatMap((n) => [4, 7, 10].map((offres) => ['bande', { n, offres }])),
@@ -686,6 +733,6 @@ await jouerLaRecette(navigateur, { nom: 'malepierre', dossier: SIGNALEMENTS, jeu
   const debut = performance.now()
   await enLigne()
   console.log(`Partie en ligne de trois joueurs, deux semaines, une bataille chez son joueur, un départ et la reprise par une invitée vérifiés en ${Math.round((performance.now() - debut) / 1000)} s.`)
-  await duel()
-  console.log('Bataille entre deux joueurs, chacun sur son écran, jusqu’à l’issue et la semaine suivante vérifiés.')
+  await melee()
+  console.log('Bataille entre trois joueurs, un camp chacun, chacun sur son écran, jusqu’à l’issue et la semaine suivante vérifiés.')
 })

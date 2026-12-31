@@ -15,7 +15,7 @@ export function monterLEditeur(page: HTMLElement, lu: { id: string }, depot: Dep
   const ouverte = editionDuDepot(lu, depot.manifeste, calques.gardes(lu.id));
   if (!ouverte.ok) throw new Error(ouverte.refus);
   let { session } = ouverte;
-  const poser = installerLaPage();
+  const poser = installerLaPage('bois');
   const plateau = page.appendChild(document.createElement('div'));
   monterLEditeurDuPlateau(plateau, session, {
     dessins: dessinsSansPartie(), calques, chapitre: depot.chapitre,

@@ -7,11 +7,12 @@
  * sélection ; les entités se posent, se nomment, s'orientent parmi les caps de leur type, changent de type ou de
  * couche, se copient, se collent sur la case pointée de la couche éditée et se dupliquent sur leur couche ; une entrée
  * se renomme d'un nom libre et change de couche. La scène écrit par ses écrivains dédiés (#3606) sa musique, son
- * message d'introduction, ses ancres de bataille et ses groupes ; une ouverture de façade, son apparence ; un personnage, son inventaire d'auteur,
+ * message d'introduction et ses groupes ; une ouverture de façade, son apparence ; un personnage, son inventaire d'auteur,
  * et sa troupe de copies posées en un cran. Une entité écrit au formulaire tiré du schéma de son type (geste `valeur`,
  * porteur `entite`, #3606 M1a) ce qu'il offre, ses options au contexte de sa fiche, et ses fautes croisées sont celles
  * de `refusDeLEntite`.
  */
+import { emplacementsDuGroupe, personnagesDeScene } from '../monde/acteurDeScene';
 import { describe, expect, it } from 'vitest';
 import type { SourceDeLEdition } from './adresseDeProse';
 import { emptyNarratif } from '../monde/campaignNarratif';
@@ -57,7 +58,6 @@ import { addArchitectureBody, addFacadeFeature, addFacadeSection } from '../scen
 import { avecLaValeurDuPorteur } from '../sceneEdit/porteurs';
 import { ECRITURES_DES_PORTEURS } from '../sceneEdit/registres';
 import { peripetieNeuve, portNeuf } from '../worldMapEdit';
-import { ciblesDAncreDeBataille } from '../massBattleFlow';
 import { apparencesDeLOuverture } from '../monde/facades';
 import { allMusicDefs } from '../../data/schemas/sons/musique';
 import {
@@ -80,7 +80,7 @@ import { emptyStatblock } from '../../data/valeursNeuves';
 import { statblockDeLaCreature } from '../monde/spawn';
 import { valeurNeuveDe } from '../valeursNeuves';
 import { refusDAccesSchema } from '../../data/schemas/grammaire/acces';
-import { refusDeLaValeur, refusDeRetrait, refusDuRenommage } from './session';
+import { refusDeLaValeur, refusDeRetrait, refusDuPatch, refusDuRenommage } from './session';
 import { identiteNeuve } from '../../data/schemas/defs-scenes/ecritures-du-narratif';
 import { projetSchema } from '../../data/schemas/defs-scenes/projet';
 import { objetDeCampagne } from '../../scenes/fixtures/objetDeCampagne.testkit';
@@ -116,6 +116,7 @@ import { boutonDeLEdition, gesteDuFormulaire } from '../../hote/editeur/gestes';
 import { inspecteurDeLaSession } from '../../hote/editeur/scene';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { catalogueDuBanc } from '../banc.testkit';
+import { FICHE_DE_HEROS_DE_TEST } from '../../data/schemas/grammaire/ficheDeHeros.testkit';
 import { prixSchema } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import { etablissementDeTest, lieuDeTest } from '../../engine/lieuDeTest.testkit';
 import { sourceDeLaGraine } from '../rollSeam';
@@ -139,7 +140,7 @@ const point = (x: number, y: number) => ({ case: { x, y }, f: { x, y } });
 const RADE: Scene = {
   ...emptyScene('rade', 24, 14),
   entities: [
-    { id: 'cogue-pirate', kind: 'personnage', vehicule: { id: 'cogue' }, pos: { x: 18, y: 7 }, facing: 'O', upgrades: [{ id: 'renforce', value: 1 }], postes: [{ engin: { id: 'canon-moyen' }, side: 'tribord', crewIds: [], munitions: { 'boulet-et-poudre': 12 }, selectedAmmo: { id: 'boulet-et-poudre' } }] },
+    { id: 'cogue-pirate', kind: 'personnage', vehicule: { id: 'cogue' }, pos: { x: 18, y: 7 }, facing: 'O', upgrades: [{ id: 'renforce', value: 1 }], postes: [{ engin: { id: 'canon-moyen' }, side: 'tribord', munitions: { 'boulet-et-poudre': 12 }, selectedAmmo: { id: 'boulet-et-poudre' } }] },
     { id: 'louve', kind: 'personnage', vehicule: { id: 'loup-imperial' }, pos: { x: 3, y: 7 }, facing: 'E' },
     { id: 'pirate-1', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 11, y: 2 } },
     { id: 'pirate-2', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 11, y: 11 } },
@@ -403,13 +404,13 @@ describe('session d’édition', () => {
     const reglee = jouer(pose,
       { geste: 'poste', patch: { engin: 'catapulte-petite' } },
       { geste: 'poste', patch: { arc: 'tribord' } },
-      { geste: 'poste', patch: { servants: [a, b] } },
-      { geste: 'poste', patch: { servants: [b, a] } });
-    expect(ent(reglee)).toMatchObject({ engin: { id: 'catapulte-petite' }, postes: [{ engin: { id: 'catapulte-petite' }, side: 'tribord', crewIds: [b, a] }] });
+      { geste: 'poste', patch: { servants: personnagesDeScene(a, b) } },
+      { geste: 'poste', patch: { servants: personnagesDeScene(b, a) } });
+    expect(ent(reglee)).toMatchObject({ engin: { id: 'catapulte-petite' }, postes: [{ engin: { id: 'catapulte-petite' }, side: 'tribord', servants: personnagesDeScene(b, a) }] });
     expect(ent(jouer(reglee, { geste: 'poste', patch: { arc: null } }))?.postes?.[0].side, 'omni').toBeUndefined();
-    const equipage = jouer(pose, { geste: 'entite', patch: { crewIds: [a] } });
-    expect(ent(equipage)?.crewIds).toEqual([a]);
-    expect(ent(jouer(equipage, { geste: 'entite', patch: { crewIds: [] } }))?.crewIds).toBeUndefined();
+    const equipage = jouer(pose, { geste: 'entite', patch: { equipage: personnagesDeScene(a) } });
+    expect(ent(equipage)?.equipage).toEqual(personnagesDeScene(a));
+    expect(ent(jouer(equipage, { geste: 'entite', patch: { equipage: [] } }))?.equipage).toBeUndefined();
     expect(jouer(pnjs, { geste: 'poste', patch: { arc: 'proue' } }), 'un personnage sans poste').toBe(pnjs);
   });
 
@@ -618,19 +619,6 @@ describe('session d’édition, les écrivains dédiés de la scène (#3606)', (
     const auto = jouer(posee, sur({ musique: { piste: 'ambient' } }));
     expect(sceneEditee(auto).music).toEqual({ combat: null });
     expect('music' in sceneEditee(jouer(auto, sur({ musique: { piste: 'combat' } }))), 'aucune piste : le champ quitte la scène').toBe(false);
-  });
-
-  it('les ancres de bataille : ajoutées vers une Scène de Round, repointées, posées à une case, retirées ; la dernière retirée, le champ quitte la scène ; un rang absent laisse la session', () => {
-    const [a, b] = ciblesDAncreDeBataille();
-    const posee = jouer(ouverte(), sur({ stations: { ajouter: a.id } }), sur({ stations: { ajouter: a.id } }));
-    expect(sceneEditee(posee).stations).toEqual([{ sceneId: a.id, pos: { x: 0, y: 0 } }, { sceneId: a.id, pos: { x: 0, y: 0 } }]);
-    const reglee = jouer(posee, sur({ stations: { rang: 1, sceneId: b.id } }), sur({ stations: { rang: 1, pos: { x: 2, y: 3 } } }));
-    expect(sceneEditee(reglee).stations?.[1]).toEqual({ sceneId: b.id, pos: { x: 2, y: 3 } });
-    expect(jouer(reglee, sur({ stations: { rang: 5, sceneId: a.id } })), 'un rang absent ne se patche pas').toBe(reglee);
-    expect(jouer(reglee, sur({ stations: { retirer: 5 } })), 'un rang absent ne se retire pas').toBe(reglee);
-    const une = jouer(reglee, sur({ stations: { retirer: 0 } }));
-    expect(sceneEditee(une).stations).toEqual([{ sceneId: b.id, pos: { x: 2, y: 3 } }]);
-    expect('stations' in sceneEditee(jouer(une, sur({ stations: { retirer: 0 } }))), 'la dernière retirée : le champ quitte la scène').toBe(false);
   });
 
   it('les groupes du lieu : choisis parmi ceux qu’un porteur déclare, puis retirés', () => {
@@ -1020,7 +1008,7 @@ describe('le porteur `entite` du geste `valeur` (#3606 M1a à M1d)', () => {
 
   it.each([
     [{ type: 'setVessel', navire: { id: 'cogue' } }, 'navire', 'loup-imperial', ['diligence', 'navire-inconnu']],
-    [{ type: 'castSpell', casterId: 'lanceur', spell: { id: 'chute' } }, 'spell', 'flechette', ['sort-inconnu']],
+    [{ type: 'castSpell', caster: { kind: 'entite', entityId: { id: 'lanceur' } }, spell: { id: 'chute' } }, 'spell', 'flechette', ['sort-inconnu']],
     [{ type: 'learnSpell', spell: { id: 'chute' } }, 'spell', 'flechette', ['sort-inconnu']],
   ] as const satisfies readonly (readonly [Effect, string, string, readonly string[]])[])(
     'la référence de l’effet %j se choisit et s’écrit dans son catalogue',
@@ -1410,13 +1398,14 @@ describe('les postes d’une coque au formulaire tiré du schéma (#3606 M1f)', 
     expect(refusDeLaValeur(ajoute, valeur(['postes', postes.length, 'engin', 'id'], 'dague')), 'un objet existant hors catalogue des engins').toEqual({ regle: '« dague » est absent du catalogue des engins de siège (siege-engines.json).' });
     const entites = sceneEditee(cogue).entities;
     expect(entites.some((e) => e.vehicule && e.id !== coque(cogue).id), 'la scène pose une autre coque').toBe(true);
-    const equipage = entites.filter((e) => e.kind === 'personnage' && !e.vehicule).map((e) => e.id);
-    expect(equipage.length, 'la scène pose des personnages sans coque').toBeGreaterThan(1);
-    expect(choix(ajoute, ['postes', postes.length, 'crewIds', 0])).toEqual(equipage);
-    const servi = jouer(ajoute, valeur(['postes', postes.length, 'crewIds'], [equipage[0]]));
-    expect(choix(servi, ['postes', postes.length, 'crewIds', 1]), 'un servant ne sert qu’une fois le poste').toEqual(equipage.slice(1));
-    expect(choix(servi, ['postes', 0, 'crewIds', 0]), 'ni un autre poste de la coque').toEqual(equipage.slice(1));
-    expect(choix(servi, ['postes', postes.length, 'crewIds', 0]), 'le servant courant reste offert').toEqual(equipage);
+    const personnages = entites.filter((e) => e.kind === 'personnage' && !e.vehicule);
+    expect(personnages.length, 'la scène pose des personnages sans coque').toBeGreaterThan(1);
+    const equipage = [...personnagesDeScene(...personnages.map((e) => e.id)), ...emplacementsDuGroupe(1)];
+    expect(choix(ajoute, ['postes', postes.length, 'servants', 0])).toEqual(equipage);
+    const servi = jouer(ajoute, valeur(['postes', postes.length, 'servants'], [equipage[0]]));
+    expect(choix(servi, ['postes', postes.length, 'servants', 1]), 'un servant ne sert qu’une fois le poste').toEqual(equipage.slice(1));
+    expect(choix(servi, ['postes', 0, 'servants', 0]), 'ni un autre poste de la coque').toEqual(equipage.slice(1));
+    expect(choix(servi, ['postes', postes.length, 'servants', 0]), 'le servant courant reste offert').toEqual(equipage);
     expect(coque(cogue).postes![0].engin.id).toBe('canon-moyen');
     expect([...(choix(cogue, ['postes', 0, 'munitions']) as string[])].sort(), 'canon → boulet et mitraille seulement').toEqual(['boulet-et-poudre', 'mitraille-et-poudre']);
     expect(choix(jouer(ajoute, valeur(['postes', postes.length, 'engin', 'id'], 'belier-ade2')), ['postes', postes.length, 'munitions']), 'bélier → aucune').toEqual([]);
@@ -1432,6 +1421,25 @@ describe('les postes d’une coque au formulaire tiré du schéma (#3606 M1f)', 
     expect(coque(choisie).postes![0].selectedAmmo).toEqual({ id: 'mitraille-et-poudre' });
     expect(refusDeLaValeur(choisie, valeur(['postes', 0, 'munitions', 'mitraille-et-poudre'], undefined)), 'la munition choisie quitte le coffre')
       .toEqual({ regle: expect.stringContaining('hors du coffre') });
+  });
+
+  it('le patch de l’inspecteur passe par le juge du schéma : ni créature sur une coque ou une fiche de héros, ni pièce qui ne charge pas son coffre (MyEdO/game#5723)', () => {
+    const { vehicule: _coque, postes: _postes, ...nu } = coque(cogue);
+    const scene = sceneEditee(cogue);
+    const heros = editer(ouverteSur({ ...scene, entities: scene.entities.map((e) => (e.id === nu.id ? { ...nu, heros: FICHE_DE_HEROS_DE_TEST } : e)) }), { geste: 'selectionner', porteur: { sorte: 'entite', id: nu.id } });
+    const creature = { geste: 'entite', patch: { ref: 'humain' } } as const;
+    for (const [s, regle] of [[cogue, 'corps EXCLUSIFS'], [heros, 'fiche de héros EXCLUSIVE']] as const) {
+      expect(refusDuPatch(s, creature)).toEqual({ regle: expect.stringContaining(regle) });
+      expect(editer(s, creature)).toBe(s);
+    }
+    const dote = jouer(cogue, valeur(['postes', 0, 'munitions', 'mitraille-et-poudre'], 3));
+    const baliste = { geste: 'poste', patch: { engin: 'baliste' } } as const;
+    expect(refusDuPatch(dote, baliste)).toEqual({ regle: expect.stringContaining('ne charge pas') });
+    expect(editer(dote, baliste)).toBe(dote);
+    const [poste, ...autres] = coque(cogue).postes!;
+    const videe = jouer(cogue, valeur(['postes'], [{ ...poste, munitions: undefined, selectedAmmo: undefined }, ...autres]));
+    expect(coque(jouer(videe, baliste)), 'la pièce change, la coque reste la même').toEqual({ ...coque(videe), postes: [{ ...coque(videe).postes![0], engin: { id: 'baliste' } }, ...autres] });
+    expect(refusDuPatch(cogue, { geste: 'entite', patch: { facing: 'E' } })).toBeNull();
   });
 
   it('seule une coque offre ses postes', () => {
@@ -1881,7 +1889,6 @@ describe('les renommages de scène, d’entrée et de dialogue du projet (#3483)
   const val: Scene = {
     ...emptyScene('val', 4, 4),
     entryPoints: { quai: { x: 1, y: 1 } },
-    stations: [{ sceneId: 'charge', pos: { x: 2, y: 2 } }],
     dialogues: [dialogue('accueil')],
     triggers: [{ id: 'passage', rect: { x: 1, y: 2, w: 1, h: 1 }, flow: flowFromEffects([
       transition('charge'), transition('val'), { type: 'startDialogue', dialogue: { id: 'accueil' } },
@@ -1922,7 +1929,6 @@ describe('les renommages de scène, d’entrée et de dialogue du projet (#3483)
     expect(voisine.triggers[0].flow).toEqual(flowFromEffects([
       transition(cible, entree), transition('val'), { type: 'startDialogue', dialogue: { id: 'accueil' } },
     ]));
-    expect(voisine.stations).toEqual(val.stations);
     const [lieu, autreLieu] = worldMap!.places;
     expect(lieu).toMatchObject({ scene: { id: cible }, entry: entree });
     expect(autreLieu).toMatchObject({ scene: { id: 'val' }, entry: 'quai', poi: [{ sceneId: { id: cible } }] });

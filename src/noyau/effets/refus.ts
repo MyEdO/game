@@ -34,7 +34,6 @@ import type { RaisonDuRefus } from '../../engine/journal';
 import { choisirHeros, ciblesDuFlow } from './environnement';
 import type { EffectEnv } from './environnement';
 import { porteeDeLOpDuMonde } from './opsDuMonde';
-import { effectTargets } from './cibles';
 import type { SpellData } from './contratDesEffets';
 
 /** Les écrans d'un établissement du lieu (`ouvrirLEtablissement`) : le refus de l'ouvrir pour la compagnie `compagnie` (par
@@ -96,7 +95,7 @@ export function refusDesOps(s: Jeu & Partial<CatalogueDeLaPartie>, e: EffectOp, 
   if (e.ops.some((o) => estOpDuMonde(o) && !seJoueSurLesHerosVises(o) && (!exigeUnReferent(o) || referentDeScene(s, porteeDeLOpDuMonde(o))))) return null;
   const on = e.on ?? 'groupe';
   if (on === 'navire') return navireVise(s) ? null : { motif: 'sansNavire' };
-  if (typeof on === 'object' && 'role' in on) return marinsDuRole(effectTargets(s, 'groupe'), on.role.id).length ? null : { motif: 'roleSansTitulaire', role: { id: on.role.id } };
+  if (typeof on === 'object' && 'role' in on) return marinsDuRole(ciblesDuFlow(s, porteurId, 'groupe'), on.role.id).length ? null : { motif: 'roleSansTitulaire', role: { id: on.role.id } };
   if (on === 'combattants' || on === 'combattantAuHasard') return refusSansCible(combattantsDebout(s));
   return on === 'groupe' || on === 'porteurs' || on === 'heros' ? refusSansCible(ciblesDesOperations(s, on, e, e.heroId, (o, h) => ciblesDuFlow(s, porteurId, o, h))) : null;
 }

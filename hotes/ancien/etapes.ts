@@ -5,8 +5,8 @@
  */
 import type { Bouton, Element, Entite, Puce } from '../../src/hote/elements';
 import { gesteDuBouton, gesteOuRefus, type DessinsDeLHote } from '../kit/elements';
-import { croix, plaque, ruban } from './primitives';
-import { esc, picto, rond } from '../kit/kit';
+import { croix, plaque, ruban, rondEnMarque } from './primitives';
+import { esc, picto } from '../kit/kit';
 import { filet } from './primitives';
 import { etiquette } from './primitives';
 import { ligne, nom } from '../kit/textes';
@@ -24,7 +24,7 @@ const ABANDON = 'Tout ce que vous avez choisi sera perdu : cliquez encore pour a
 export function friseDesEtapes(etapes: readonly Bouton[], fermer: Bouton | undefined, d: DessinsDeLHote, garde = false): string {
   const rang = etapes.findIndex((b) => b.presse);
   const etape = (b: Bouton, k: number) => (k < rang
-    ? `<div class="etape faite" ${gesteOuRefus(b)}>${rond(d.icone('interface/fait'), 'Fait', '', 'menu', { marque: true })}<span class="rubrique">${esc(b.libelle)}</span></div>`
+    ? `<div class="etape faite" ${gesteOuRefus(b)}>${rondEnMarque(d.icone('interface/fait'), 'Fait', 'menu')}<span class="rubrique">${esc(b.libelle)}</span></div>`
     : k === rang ? `<div class="etape en-cours" ${gesteOuRefus(b)}>${ruban(`${esc(b.libelle)}<small class="chiffres">${rang + 1}/${etapes.length}</small>`)}</div>`
       : `<div class="etape a-venir" ${gesteOuRefus(b)}><i class="clou"></i>${k === rang + 1 ? `<span class="rubrique">${esc(b.libelle)}</span>` : ''}</div>`);
   return `<div class="suite-d-etapes"><i class="rail"></i><i class="rail fait"></i>${etapes.map(etape).join('')}</div>${croix(d.icone('interface/fermer'), fermer ? `${gesteDuBouton(fermer)}${rang > 0 && !garde ? ` data-confirme="${ABANDON}"` : ''}` : '')}`;

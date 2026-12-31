@@ -22,7 +22,7 @@ import { combatOuvert } from '../pions/combatALEcran';
 import { COMBAT_EN_PANNEAUX } from './combat';
 import { ouvrirLeCombat } from '../pions/ecranDeCombat';
 import { sortieDeLaVille } from '../pions/ecranDeLaCarte/panneaux';
-import { dessinsDeLaPage, racineDeLaPage, STOCKAGE_DE_LA_PAGE, VIE_DE_LA_PAGE, apresLaPeinture } from '../pions/page';
+import { dessinsDeLaPage, installerLaPage, racineDeLaPage, STOCKAGE_DE_LA_PAGE, VIE_DE_LA_PAGE, apresLaPeinture } from '../pions/page';
 import { uneFois } from './primitives';
 import { gardeDeLaPartie } from '../pions/gardeDeLaPartie';
 import { monterLaGestion, vueDeLAccueil } from '../pions/pageDeGestion';
@@ -91,7 +91,7 @@ function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null, grain
     coeur = o.partie.etat().catalogue.composition.coeur;
   });
   const dessins = dessinsDeLaPage(() => { ouvrirLaPartie(); return o.partie.etat(); });
-  const { afficher, brancher, combat } = monterLaGestion(racine, dessins, VIE_DE_LA_PAGE);
+  const { afficher, brancher, combat } = monterLaGestion(racine, dessins, VIE_DE_LA_PAGE, installerLaPage('bois'));
   const feuilles = feuillesDeLaPage(racine, dessins, () => rendre(), (jeu) => tenter(() => agir(() => jeu)));
   const barre = document.createElement('header');
   barre.className = 'navigation-colonie';

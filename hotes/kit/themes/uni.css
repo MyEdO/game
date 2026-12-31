@@ -32,14 +32,13 @@
   }
   [data-theme-du-kit] body { background: var(--page-unie); color: var(--encre-vive); font-family: var(--police-unie); }
   [data-theme-du-kit] :is(.bois, .parchemin, .gs-personnages, .dialogue, [id="toast"], .deroulant) {
-    --encre: var(--encre-vive); --encre-2: var(--encre-pale); --encre-3: var(--encre-pale); --sepia: var(--encre-vive); --rouille: var(--encre-pale);
-    --ivoire: var(--encre-vive); --ivoire-doux: var(--encre-vive); --creme: var(--encre-vive); --creme-2: var(--encre-pale); --creme-3: var(--encre-vive); --creme-4: var(--encre-vive); --creme-5: var(--encre-vive); --creme-6: var(--encre-pale); --creme-7: var(--encre-pale); --creme-8: var(--encre-pale); --creme-9: var(--encre-pale); --creme-voile: var(--encre-pale); --encre-voile: var(--encre-pale); --encre-4: var(--encre-pale);
-    --encre-5: var(--encre-vive); --encre-6: var(--encre-pale); --encre-7: var(--encre-pale); --encre-8: var(--encre-pale); --encre-9: var(--encre-vive); --encre-voile-2: var(--encre-pale); --encre-voile-3: var(--encre-pale); --rouille-voile: var(--encre-pale);
-    --encre-verte: var(--bonne); --encre-verte-2: var(--bonne); --encre-verte-3: var(--bonne); --encre-verte-4: var(--bonne); --encre-verte-5: var(--bonne);
-    --encre-rouge: var(--mauvaise); --encre-rouge-2: var(--mauvaise); --encre-rouge-3: var(--mauvaise); --cire-encre: var(--mauvaise);
-    --zone: color-mix(in srgb, var(--encre-vive) 25%, transparent); --zone-trait: var(--encre-pale);
-    --braise: var(--accent-ecrit); --braise-2: var(--accent-ecrit); --braise-3: var(--accent-ecrit); --braise-4: var(--accent-ecrit); --braise-5: var(--accent-ecrit); --braise-6: var(--accent-ecrit); --or-clair: var(--accent-ecrit); --or: var(--accent-ecrit); --or-eclat: var(--accent-ecrit); --or-moyen: var(--accent-ecrit); --or-sombre: var(--accent-ecrit); --laiton-ombre: var(--accent-ecrit);
-    --dorure-or: var(--accent); --dorure-eclat: var(--accent); --dorure: var(--accent); --dorure-laiton: var(--accent); --dorure-sombre: var(--accent); --sur-dorure: var(--sur-accent);
+    --encre: var(--encre-vive); --encre-2: var(--encre-pale); --sepia: var(--encre-vive); --rouille: var(--encre-pale);
+    --ivoire: var(--encre-vive); --creme: var(--encre-vive); --creme-2: var(--encre-pale); --creme-4: var(--encre-vive); --creme-voile: var(--encre-pale); --encre-voile: var(--encre-pale);
+
+    --encre-rouge: var(--mauvaise);
+    --zone: color-mix(in srgb, var(--encre-vive) 25%, transparent);
+    --braise-3: var(--accent-ecrit); --or: var(--accent-ecrit); --or-eclat: var(--accent-ecrit); --or-moyen: var(--accent-ecrit); --laiton-ombre: var(--accent-ecrit);
+    --dorure-eclat: var(--accent); --dorure: var(--accent); --dorure-laiton: var(--accent); --dorure-sombre: var(--accent); --sur-dorure: var(--sur-accent);
     --parchemin: var(--papier); --lit: var(--feuille); --bois: var(--papier); --chene: var(--papier); --chene-nuit: var(--papier); --eteint: var(--encre-pale);
     --voile: var(--feuille); --voile-fort: var(--feuille); --reflet: var(--feuille); --choisi: var(--feuille);
     --filet-encre: var(--ligne); --trait-encre: var(--ligne); --filet-creme: var(--ligne); --filet-or: var(--ligne); --filet-or-vif: var(--ligne-vive);

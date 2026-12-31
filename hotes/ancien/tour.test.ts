@@ -2,7 +2,7 @@
 // MyEdO/game#5236, #5742, #5209
 import { describe, expect, it } from 'vitest';
 import { bouton, choix, jauge, ligne, puce, type Bouton, type Element, type Entite, type Jet, type Ligne, type Puce } from '../../src/hote/elements';
-import { CADRES } from '../kit/ecran';
+import { CADRES } from './ecran';
 import { brancherLesElements, jeuDuClic, type DessinsDeLHote } from '../kit/elements';
 import { monterEnPanneaux } from './gabarits';
 import { tourDeCombat } from './tour';
@@ -553,6 +553,11 @@ describe('la fenêtre place par place', () => {
     expect(tirage.querySelector('[data-primitive="d10"]')?.textContent).toBe('');
     expect(tirage.querySelector('.rubrique')?.innerHTML).toBe('Tableau des Oups !<br>à tirer au d100');
     expect(page.querySelector('[data-place="fenetre/large"] .defile p')?.textContent).toBe('Tirez.');
+  });
+
+  it('pose sur deux colonnes le texte d’une table plus long que sa place, et lui seul', () => {
+    const colonnes = (n: number) => places([table([ligne('texte', Array.from({ length: n }, (_, k) => `Ligne ${k}`).join('\n'))])]).querySelector('.defile p')!.classList.contains('en-deux');
+    expect([colonnes(4), colonnes(5)]).toEqual([false, true]);
   });
 
   it('pose un dé sans seuil au large, ce qu’il lit et ce que l’étape en dit à côté (#7160)', () => {

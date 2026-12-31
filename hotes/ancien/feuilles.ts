@@ -5,7 +5,7 @@ import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import type { Jeu } from '../../src/hote/elements';
 import type { DessinsDeLHote } from '../kit/elements';
 import { tracerLaFrise } from './etapes';
-import { installerLesMenus } from './ecran';
+import { installerLesMenus, tenirLaScene } from './ecran';
 import { monterEnPanneaux } from './gabarits';
 import { bulle, esc } from '../kit/kit';
 import { deALancer } from './pieces';
@@ -29,6 +29,7 @@ export function feuillesDeLaPage(racine: HTMLElement, dessins: DessinsDeLHote, r
   let parcours: { etape: string; pressee: string; tire: string } | undefined;
   const selection: { membre?: string; service?: string } = {};
   installerLesMenus();
+  tenirLaScene();
   const vue = racine.querySelector<HTMLElement>('.vue')!;
   const desDuParcours = (): Element[] => [...vue.querySelectorAll('.parcours-par-etapes [data-piece="choix"] .des-tires')];
 

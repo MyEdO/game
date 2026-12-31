@@ -22,32 +22,30 @@
 @font-face{font-family:"Spectral";src:url(polices/Spectral-SemiBold.ttf);font-weight:600}
 @font-face{font-family:"Chiffres";src:url(polices/OpenSans-SemiBold.ttf);font-weight:600}
 :root{
-  --creme:#e9dcc0; --creme-2:#c9b995; --encre:#2a1d12; --encre-2:#5a4530; --encre-3:#4a3420; --cire-encre:#6b1c10;
-  --or:#e2c06a; --or-sombre:#8a6a26; --cire:#9c2a1a; --cire-clair:#c8452c;
-  --bois:#2a1a10; --fer:#1a1917;
-  --ivoire:#f3e6c6; --ivoire-doux:#f0e2c2; --or-eclat:#f3dc93; --or-moyen:#c39c44; --laiton:#a8842f; --laiton-ombre:#4a3410;
-  --dorure-or:#e2c06a; --dorure-eclat:#f3dc93; --dorure:#c39c44; --dorure-laiton:#a8842f; --dorure-sombre:#8a6a26; --sur-dorure:var(--encre);
-  --creme-3:#e6dabd; --creme-4:#eadfc4; --creme-5:#f4e8ca; --creme-6:#cfc2a4; --creme-7:#d9ccac; --creme-8:#a8997a; --creme-9:#e2d5b6; --encre-voile:rgba(42,29,18,.42); --creme-voile:rgba(243,230,198,.42); --braise:#e08a6a; --braise-2:#d98a6a; --braise-3:#f0a48e; --braise-4:#f0c8b4; --braise-5:#f0a890; --braise-6:#ffb9a3; --or-clair:#f0d48a; --encre-4:#8a7a5c;
-  --encre-5:#3a2a18; --encre-6:#4a2f16; --encre-7:#7a6548; --encre-8:#6f6048; --encre-9:#2b1a3a; --encre-voile-2:rgba(42,29,18,.5); --encre-voile-3:rgba(42,29,18,.4); --rouille-voile:rgba(90,58,28,.55); --encre-verte:#3d5a26; --encre-verte-2:#2f5a26; --encre-verte-3:#284b2e; --encre-verte-4:#22361a; --encre-verte-5:#4c6a30; --encre-rouge:#7c1f14; --encre-rouge-2:#8a1c0b; --encre-rouge-3:#5a130b; --zone:rgba(74,52,32,.3); --zone-trait:#3a2815;
+  --creme:#e9dcc0; --creme-2:#c9b995; --encre:#2a1d12; --encre-2:#5a4530;
+  --or:#e2c06a; --cire:#9c2a1a; --cire-clair:#c8452c;
+  --bois:#2a1a10;
+  --ivoire:#f3e6c6; --or-eclat:#f3dc93; --or-moyen:#c39c44; --laiton:#a8842f; --laiton-ombre:#4a3410;
+  --dorure-eclat:#f3dc93; --dorure:#c39c44; --dorure-laiton:#a8842f; --dorure-sombre:#8a6a26; --sur-dorure:var(--encre);
+  --creme-4:#eadfc4; --encre-voile:rgba(42,29,18,.42); --creme-voile:rgba(243,230,198,.42); --braise-3:#f0a48e;
+  --encre-rouge:#7c1f14; --zone:rgba(74,52,32,.3);
   --sepia:#3a1a10; --rouille:#5a2a12; --chene:#3b2718; --chene-nuit:#1b100a; --lit:#0d0806;
   --fer-clair:#3a3833; --fer-eclat:#4a4740; --fer-mat:#26231f; --fer-sombre:#131210; --eteint:#8d8474;
-  --cire-sombre:#5a130b; --sang:#7c1f14; --encre-cire:#3a0c06; --lie:#5b1d14; --lie-sombre:#3c110b;
+  --cire-sombre:#5a130b; --sang:#7c1f14; --encre-cire:#3a0c06; --lie-sombre:#3c110b;
   --cire-creux:rgba(60,10,5,.45); --cire-reflet:rgba(255,170,140,.35);
-  --vert-clair:#86a35a; --vert:#4c6a30; --vert-sombre:#22361a; --vert-creux:rgba(15,35,8,.45); --vert-reflet:rgba(210,240,170,.35);
-  --empreinte-clair:#bfa97a; --empreinte:#a08a5c; --empreinte-sombre:#7a6540;
+
   --parchemin-clair:#e6d5ad; --parchemin:#d6c196; --parchemin-sombre:#b89f6e;
   --toile-clair:#d9c69b; --toile:#a58d62; --toile-sombre:#6d5a3c;
   --carte-parchemin:#e6d5ad; --carte-terre:#b3b06e; --carte-encre:#1f1a1c; --carte-pin-clair:#5d7a45; --carte-pin-sombre:#33502f; --carte-feuillu-clair:#93ab5c; --carte-feuillu-sombre:#5f7f3e; --carte-herbe-clair:#b3b06e; --carte-herbe-sombre:#84894e; --carte-bois-clair:#9a7648; --carte-bois-sombre:#5e4329; --carte-roche-clair:#bdb7a6; --carte-roche:#928c7c; --carte-roche-sombre:#5c574b; --carte-neige:#f6f1e4; --carte-neige-sombre:#b7c0c3; --carte-eau-clair:#9cc0c4; --carte-eau-sombre:#5d8794; --carte-mur-clair:#efe2c2; --carte-mur-sombre:#b5a383; --carte-toit-clair:#b5472f; --carte-toit-sombre:#7a2a1e; --carte-ardoise-clair:#727988; --carte-ardoise-sombre:#454a59; --carte-cendre-clair:#c9c2ae; --carte-cendre:#9c937c; --carte-cendre-sombre:#5b5852; --carte-suie:#2a2524; --carte-malepierre-clair:#8cff5a; --carte-malepierre:#3fa83c; --carte-malepierre-sombre:#123318; --carte-or:#e2c06a; --carte-teinte-0:#9c2a1a; --carte-teinte-1:#5b2a6e; --carte-teinte-2:#24497a; --carte-teinte-3:#2f5e33; --carte-teinte-4:#2b2624; --carte-teinte-5:#a8801f; --carte-teinte-6:#1f6b66; --carte-teinte-7:#c0621c; --carte-teinte-8:#8e2f63; --carte-teinte-9:#3f86b0; --carte-teinte-10:#6f7a1d; --carte-teinte-11:#6e4526; --carte-sans-faction:#6b6157;
-  --ennemi-clair:#9a4030; --ennemi:#6a2015; --ennemi-sombre:#2e0c08; --ennemi-vif:#e07a62; --nom-ennemi:#f6b9a6;
+  --ennemi-clair:#9a4030; --ennemi:#6a2015; --ennemi-sombre:#2e0c08; --ennemi-vif:#e07a62;
   --camp-3:#9a6ac8; --camp-4:#7ea34a; --camp-5:#c07a2c; --camp-6:#5f86b8;
   --socle-groupe:#8ec5f2; --plateau-groupe:#24496b; --socle-ennemis:#ff6a4a; --plateau-ennemis:#7a2416; --socle-neutre:#d8cfb8; --plateau-neutre:#2a211b; --but-groupe:#6fa8d8; --but-ennemis:#d4604c; --but-aucun:#f2bf3f;
   --pnj-clair:#8f8672; --pnj:#5f5747; --pnj-sombre:#37322a;
-  --buste:#2a1f17; --buste-ennemi:#170a08; --buste-pnj:#14100c; --chevelure:#1c1410; --sanguine:#8f2a1a; --sanguine-voile:rgba(143,42,26,.25);
-  --clou-clair:#a39c8c; --clou:#33302a; --clou-sombre:#0a0908;
+  --buste:#2a1f17; --buste-ennemi:#170a08; --buste-pnj:#14100c; --chevelure:#1c1410;
   --contour:#150d04; --filet-or:rgba(226,192,106,.35); --filet-or-vif:rgba(226,192,106,.8);
   --filet-encre:rgba(60,40,20,.45); --trait-encre:rgba(60,40,20,.7); --filet-creme:rgba(201,185,149,.45);
   --halo:rgba(255,214,140,.5); --halo-vif:rgba(255,214,140,.75); --halo-ennemi:rgba(224,85,58,.6);
-  --reflet:rgba(255,220,160,.12); --reflet-vif:rgba(255,245,200,.7); --voile:rgba(255,245,215,.25); --voile-fort:rgba(255,248,222,.55);
+  --reflet:rgba(255,220,160,.12); --voile:rgba(255,245,215,.25); --voile-fort:rgba(255,248,222,.55);
   --choisi:linear-gradient(180deg,rgba(255,246,208,.9),rgba(228,203,134,.8));
   --brou:rgba(70,40,10,.5); --ombre:rgba(0,0,0,.6); --ombre-forte:rgba(0,0,0,.8); --noir:#000;
 }

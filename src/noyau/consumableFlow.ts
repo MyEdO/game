@@ -18,7 +18,8 @@ import type { EntreeDuJournal } from '../engine/journal';
 import { usageCapricieux } from '../engine/defautDeRune';
 import { depenserLaChance } from './corruptionFlow';
 import { revelerLesDefauts } from './defautsDeRune';
-import type { Combatant, ItemInstance, EffectSource } from '../engine/types';
+import { effectRef, type Combatant, type ItemInstance, type EffectSource } from '../engine/types';
+import { memeSource } from '../engine/suspension';
 import {
   flowDUsage,
   dureeDeLUsage,
@@ -65,7 +66,8 @@ import { garanti } from '../lib/garanti';
 import { valeurLiee } from '../engine/formule';
 import { porteurParId } from './monde/combatants';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
-import { runCombatFlow, withDerivedStake } from './combat/triggeredTest';
+import { runCombatFlow } from './combat/triggeredTest';
+import { withDerivedStake } from './combat/jetDuTestDeclenche';
 import { utiliserLObjetPorte } from './triggeredEffects';
 import { openSkillTest, ouvrirEtConfier } from './effets/testDuFlux';
 import { runFlow } from './effets/effets';
@@ -165,11 +167,11 @@ function usageCompteDe(s: EtatDeConsommation, item: ItemInstance, vise: UsageVis
 const payerLeCaprice = (get: Get, set: SetFn, porteur: Combatant): void =>
   depenserLaChance(porteur, get, set, (depense) => { depense(); set(touchActors(get())); });
 
-/** PAIE l'usage de `item` `vise` par `hero`, PORTE UNIQUE de l'usage d'un objet : l'objet à `consumable`
+/** PAIE l'usage de `item` `vise` par `hero`, ou du `sort` qu'il y lit, PORTE UNIQUE de l'usage d'un objet : l'objet à `consumable`
  *  quitte son porteur sauf s'il lui reste (`usageConsommeLObjet`), une pièce récoltée pour les unités de son usage (`usageBrutDe`), son pouvoir entre en recharge et la dose de cet usage se
  *  consigne, puis ce que son usage déclenche joue (`utiliserLObjetPorte`). Rend ce que le porteur perd et les suites de
  *  l'usage. LDB 72 l.22-30 ; ADE II 21 l.162, l.463-466 ; ZI 47 l.27-30 */
-export function payerLUsage(get: Get, set: SetFn, hero: Combatant, item: ItemInstance, vise?: UsageVise): { perdu: Applique; suites: EntreeDuJournal[] } {
+export function payerLUsage(get: Get, set: SetFn, hero: Combatant, item: ItemInstance, vise?: UsageVise, sort?: string): { perdu: Applique; suites: EntreeDuJournal[] } {
   const s = get();
   const resoudre = objetDuNarratif(s.campaignNarratif, catalogueDu(s));
   const perdu: Applique = [];
@@ -178,7 +180,7 @@ export function payerLUsage(get: Get, set: SetFn, hero: Combatant, item: ItemIns
     const unites = ficheDObjetPorte(item, resoudre)?.doses ? 1 : usageBrutDe(item, catalogueDu(s), vise)?.unites ?? unitesDeLObjet(item);
     retirerLesUnites(hero, { [item.uid]: unites }, perdu, { entite: entiteDAction('usage-objet')! }, catalogueDu(s));
   }
-  const pouvoir = pouvoirDeLObjet(item, resoudre, catalogueDu(s));
+  const pouvoir = pouvoirDeLObjet(item, resoudre, catalogueDu(s), sort);
   const capricieux = !!pouvoir && usageCapricieux(item, pouvoir, s.gameTime);
   if (pouvoir) decharger(item, pouvoir, s.gameTime);
   consignerLaDose(s, hero, item, vise);
@@ -257,14 +259,15 @@ function jouerSurSonPorteur(
 }
 
 /** `porteur` joue le geste que lui offre `effet` (`refusDuGesteOffert` l'admet), sur `cible` quand le geste en vise une, sur la coque qui l'offre à son équipage,
- *  sur lui-même sinon : ce que le geste pose tient ses minutes, sans survivre à l'effet, et son résultat, quel qu'il soit,
+ *  sur la Structure à réparer, sur lui-même sinon : ce que le geste pose tient ses minutes, sans survivre à l'effet, et son résultat, quel qu'il soit,
  *  le ferme d'autant (op `fermerLeGesteOffert`) ; sans minutes, il se rejoue aussitôt ;
  *  l'être qu'il inspecte se consigne pour l'heure (`consignerLInspection`) ;
- *  un geste à cumul ajoute son DR au total de l'effet, et passe ses minutes à l'horloge ; celui d'une zone ou d'une
- *  aura se joue au nom de qui la tient (`de`). VDM 39 l.150 ; MSRC 10 l.113 ; ZI 49 l.109 ; VDM 63 l.149 ; RM 48 l.83 */
-export function lancerLeGesteOffert(get: Get, set: SetFn, porteur: Combatant, { effet, de, coque }: GesteOffertPorte, cible: Combatant | undefined): void {
+ *  un geste à cumul ajoute son DR au total de l'effet, que la Structure qui l'offre garde, et passe ses minutes à l'horloge ; celui d'une zone ou d'une
+ *  aura se joue au nom de qui la tient (`de`). VDM 39 l.150 ; MSRC 10 l.113 ; ZI 49 l.109 ; VDM 63 l.149 ; RM 48 l.83 ; AA 77 l.41 */
+export function lancerLeGesteOffert(get: Get, set: SetFn, porteur: Combatant, { ref, effet, de, coque }: GesteOffertPorte, cible: Combatant | undefined): void {
   const { gesteOffert: { flow: geste, minutes, cumul }, duration, label, source, sourceSpellId, spell } = effet;
   const { battle, gameTime } = get();
+  if (coque && cumul && !coque.activeEffects?.some((e) => e.gesteOffert && memeSource(effectRef(e), ref))) (coque.activeEffects ??= []).push(structuredClone(effet));
   if (effet.gesteOffert.viseUnEtre && cible) consignerLInspection(porteur, cible.id, effet, gameTime);
   const tenant = de === undefined ? undefined : actorIn(get(), de);
   const echeance = Math.min(minutes === undefined ? Infinity : gameTime + minutes, duration.scale === 'clock' ? duration.until : Infinity);

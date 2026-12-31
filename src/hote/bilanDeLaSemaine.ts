@@ -229,11 +229,11 @@ function mouvementsDe(entrees: readonly EntreeDuJournal[], s: Partie): { de: str
     if (pot.has(e.fait.cible)) duPot.set(de, (duPot.get(de) ?? 0) + e.fait.valeur);
     else if (!gages && membres.has(e.fait.cible)) desAutres.set(de, (desAutres.get(de) ?? 0) + e.fait.valeur);
   }
-  for (const h of bande) if (pot.has(h.id) && !avant.has(h.id)) {
+  const bourses = bande.filter((h) => pot.has(h.id) && !avant.has(h.id)).map((h): [string, number] => {
     const recu = entrees.reduce((n, e) => n + (e.sorte === 'fait' && (e.fait.genre === 'argent' || e.fait.genre === 'logement') && e.fait.cible === h.id ? e.fait.valeur : 0), 0);
-    duPot.set(t('ecran.bilan.bourseDe', { nom: dataLabel(h.label) }), toBrass(totalDesBourses([h])) - recu);
-  }
-  return [...duPot].flatMap(([de, sous]) => {
+    return [t('ecran.bilan.bourseDe', { nom: dataLabel(h.label) }), toBrass(totalDesBourses([h])) - recu];
+  });
+  return [...duPot, ...bourses].flatMap(([de, sous]) => {
     const autres = desAutres.get(de) ?? 0;
     return sous ? [{ de, sous, nom: sous > 0 && autres > 0 ? t('ecran.bilan.aVosHommes', { nom: de, montant: argentEnMots(fromBrass(autres)) }) : de }] : [];
   });

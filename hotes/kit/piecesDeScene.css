@@ -79,7 +79,7 @@
 .gs-medaillon > .objet-peint { display: block; width: 84%; height: 84%; }
 /* la barre des gestes : le médaillon sur le nom */
 .gs-barre { --m: max(46px, calc(66 * var(--u))); display: flex; flex-wrap: wrap; align-items: flex-start; gap: calc(8 * var(--u)); }
-.gs-chrome .gs-icone { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(4 * var(--u)); width: max(72px, calc(104 * var(--u))); min-height: 48px; padding: calc(8 * var(--u)) calc(4 * var(--u)); font: 700 max(14px, calc(17 * var(--u)))/1.05 "Alegreya Sans", sans-serif; text-align: center; text-shadow: 0 0 5px rgb(var(--gs-contour)), 0 1px 3px rgb(var(--gs-contour)); }
+.gs-chrome .gs-icone { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(4 * var(--u)); width: max(72px, calc(104 * var(--u))); min-width: min-content; min-height: 48px; padding: calc(8 * var(--u)) calc(4 * var(--u)); font: 700 max(14px, calc(17 * var(--u)))/1.05 "Alegreya Sans", sans-serif; text-align: center; text-shadow: 0 0 5px rgb(var(--gs-contour)), 0 1px 3px rgb(var(--gs-contour)); }
 /* un groupe de la barre : son bouton, et son panneau au-dessus du pied */
 .gs-tiroir > summary { box-sizing: border-box; list-style: none; cursor: pointer; }
 .gs-tiroir > summary::-webkit-details-marker { display: none; }
@@ -190,6 +190,9 @@ button.gs-ligne[aria-pressed="true"]:not(.tenu) > b { color: var(--gs-or); }
 .gs-scores { display: grid; grid-template-columns: repeat(var(--par-rang), minmax(0, 1fr)); gap: calc(6 * var(--u)); }
 .gs-chrome .gs-scores > * { box-sizing: border-box; padding: calc(8 * var(--u)) calc(2 * var(--u)); border: calc(2 * var(--u)) solid transparent; background: rgba(var(--gs-fond), .9); text-align: center; font: 700 max(16px, calc(25 * var(--u)))/1 "Alegreya Sans", sans-serif; color: var(--gs-marque); }
 .gs-scores small { display: block; margin-top: calc(4 * var(--u)); font-size: max(14px, calc(16 * var(--u))); line-height: 1.15; overflow-wrap: anywhere; }
+/* dans un panneau, une case prend au moins son mot le plus long */
+.gs-panneau .gs-scores { grid-template-columns: repeat(var(--par-rang), minmax(min-content, 1fr)); }
+.gs-panneau .gs-scores small { overflow-wrap: break-word; }
 .gs-panneau .gs-scores > * { background: rgba(var(--gs-relief), .063); }
 .gs-chrome .gs-scores > button:hover { background: var(--gs-survol); }
 .gs-chrome .gs-scores > [aria-pressed="true"] { border-color: var(--gs-or); }

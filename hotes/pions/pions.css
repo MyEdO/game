@@ -1,4 +1,8 @@
-/* Le plateau des pions (`plateau.ts`, `ecranDeCombat.ts`) : son sol dans le repère du plateau, ses pions posés par-dessus ; puis l'écran de combat (`ouvrirLeCombat`) : sa scène, qui couvre la fenêtre quel que soit le projet qui la donne, son champ qui défile et ses ronds du zoom, le chrome du combat dans sa scène fixe, la vitesse, la coupure et les réglages du son, les marques des pions et leurs coups, les textes flottants (le récit de la fin, au gabarit du kit : `ecran.css`, `recit.css` ; posé, il retire le décor du combat), et en source vivante la main du joueur (`mainDuJoueur.ts`) : ses cases jouables, ses pions désignés et ses zones ; puis l'écran de la bande (`bande.ts`) ; puis la carte du monde (`carte.ts`), ses compagnies (`compagnies.ts`) et son écran (`ecranDeLaCarte.ts`). */
+/* Le plateau des pions (`plateau.ts`, `ecranDeCombat.ts`) : son sol dans le repère du plateau, ses pions posés par-dessus. Puis l'écran
+   de combat (`ouvrirLeCombat`) : son champ qui défile, la vitesse, la coupure et les réglages du son, les marques des pions et leurs
+   coups, les textes flottants, le récit de la fin qui, posé, retire le décor du combat, et la main du joueur (`mainDuJoueur.ts`) : ses
+   cases jouables, ses pions désignés et ses zones. Puis l'écran de la bande (`bande.ts`), la carte du monde (`carte.ts`) et son écran
+   (`ecranDeLaCarte.ts`). */
 .plateau { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .plateau-sol { position: absolute; display: block; overflow: visible; }
 .champ-de-bataille .plateau-sol { will-change: transform; }
@@ -140,14 +144,12 @@
   max-height: 100%; display: flex; flex-direction: column; align-items: center; pointer-events: none;
 }
 .combat-ecran > .main > * { pointer-events: auto; }
-.combat-ecran > .main:not(:has(> .scene-fixe)):not(:empty) { max-height: 80%; overflow: auto; pointer-events: auto; }
+.combat-ecran > .main.main:not(:empty) { max-height: 80%; overflow: auto; pointer-events: auto; }
 .combat-ecran > .main:has(> .gs-moment:not(.a-gravure)), .combat-ecran > .main > .gs-moment:not(.a-gravure) { pointer-events: none; }
-/* Le chrome du combat (`poserLeChrome`), les ronds du zoom et le tour de l'actif (`GABARITS.combat`), chacun dans sa
-   scène fixe du kit (`ajusterLaScene`) au-dessus du plateau : seul ce qui s'y dessine (cadre, portrait, plaque, rond, rang) prend
-   le pointeur, le reste le laisse au plateau. */
+/* le chrome du combat (`poserLeChrome`) au-dessus du plateau : seul ce qui s'y dessine prend le pointeur */
 .chrome-du-combat { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
 @media (max-width: 899px) {
-  /* les scènes dans le flux (`ecran.css`) : le chrome en haut, le tour au pied, chacun défile */
+  /* le chrome en haut, le tour au pied, chacun défile */
   .chrome-du-combat { inset: 56px 0 auto; max-height: calc(48% - 108px); overflow-y: auto; }
   .annonce-du-coup { top: 126px; }
   /* les ferrures d'un cadre débordent son bord : la main leur laisse la place */
@@ -226,6 +228,3 @@ g.trajet.choisie .sous-trait { stroke-width: 9; stroke: var(--or-eclat); opacity
 .combat-ecran > .attente-du-tour:empty,
 .combat-ecran > .main:empty:has(+ .attente-du-tour:not(:empty)) { display: none; }
 
-.camp-du-jet { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 3px 8px; }
-.camp-du-jet .portrait { width: 74px; height: 92px; }
-.camp-du-jet .nom-propre { white-space: normal; }

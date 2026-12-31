@@ -3,5 +3,5 @@
 .pion-de-galerie .poses { display: flex; align-items: flex-end; gap: 6px; }
 .pion-de-galerie .pose { width: calc(var(--l) * var(--s) * 1px); height: calc(var(--h) * var(--s) * 1px); display: flex; justify-content: center; align-items: flex-end; }
 .pion-de-galerie .figurine { flex: none; width: calc(100px * var(--s)); height: calc(150px * var(--s)); overflow: visible; }
-.pion-de-galerie .buste { width: 60px; height: 69px; }
+.pion-de-galerie .buste { width: 60px; height: 69px; overflow: hidden; border: 1px solid var(--gs-rond); background: rgba(var(--gs-relief), .06); }
 .pion-de-galerie .buste-fig { width: 100%; height: 100%; }

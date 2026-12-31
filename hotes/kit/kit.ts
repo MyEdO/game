@@ -25,13 +25,13 @@ export const TRAIT_DU_PICTO = 1.6;
 export const picto = (dessin: DessinDIcone, taille = 22, couleur = '', trait = TRAIT_DU_PICTO): string =>
   `<svg width="${taille}" height="${taille}" viewBox="0 0 24 24" aria-hidden="true"${couleur ? ` style="color:${couleur}"` : ''}${dessin.trace === undefined ? '' : ` ${PEINTURE_DU_PICTO} stroke-width="${trait}"`} data-primitive="picto">${dessin.trace ?? dessin.svg}</svg>`;
 
-/** Ce que montre un portrait : le `groupe` ou une `esquisse` en laiton, les `ennemis` ou un `neutre` en fer, une place `libre`. */
-export type Camp = 'groupe' | 'ennemis' | 'neutre' | 'esquisse' | 'libre';
+/** Ce que montre un portrait : le `groupe` en laiton, les `ennemis` ou un `neutre` en fer. */
+export type Camp = 'groupe' | 'ennemis' | 'neutre';
 
-/** Le cadre de portrait du kit autour d'un buste (un `<svg>` complet ; d'une place libre, son pictogramme), à sa `taille` ;
+/** Le cadre de portrait du kit autour d'un buste (un `<svg>` complet), à sa `taille` ;
  *  `choisi` : le halo de qui agit ; `sien` : le camp nommé où il se bat, à sa teinte (`camps.css`) ; `classe` : un état du projet (`hors`). `voie` : le signe de la spécialisation et son nom éventuel. */
 export const portrait = (buste: string, camp: Camp, { taille = 'moyen', classe = '', choisi = false, sien, voie }: { sien?: string; voie?: { signe: string; nom?: string }; taille?: 'menu' | 'petit' | 'moyen' | 'grand' | 'maitre' | 'affiche'; classe?: string; choisi?: boolean } = {}): string =>
-  `<div class="portrait ${camp === 'libre' ? 'fer vide' : `${camp === 'groupe' || camp === 'esquisse' ? 'laiton' : 'fer'} ${camp}${sien ? ` du-${sien}` : ''}`} ${taille}${choisi ? ' choisi' : ''} ${classe}" data-primitive="portrait"><div>${buste}</div>${voie ? `<span class="voie-au-portrait">${voie.signe}${voie.nom ? `<b>${esc(voie.nom)}</b>` : ''}</span>` : ''}</div>`;
+  `<div class="portrait ${camp === 'groupe' ? 'laiton' : 'fer'} ${camp}${sien ? ` du-${sien}` : ''} ${taille}${choisi ? ' choisi' : ''} ${classe}" data-primitive="portrait"><div>${buste}</div>${voie ? `<span class="voie-au-portrait">${voie.signe}${voie.nom ? `<b>${esc(voie.nom)}</b>` : ''}</span>` : ''}</div>`;
 
 /** Les textures de bois et de parchemin, posées en variables CSS (`--tex-bois`, `--tex-parchemin`). */
 export function poserLesTextures(): void {
@@ -42,8 +42,8 @@ export function poserLesTextures(): void {
 
 export type TailleDeRond = 'menu' | 'petit' | 'moyen' | 'grand' | 'maitre';
 /** L'état d'un rond : `ferme` (désactivé), `arme` (l'appel, ou l'écran qu'il ouvre est posé), `survol` (l'allure du survol,
- *  que la planche montre), `marque` (une image nommée, qui ne se presse pas : une coche, une pastille). */
-export interface EtatDuRond { ferme?: boolean; arme?: boolean; survol?: boolean; marque?: boolean; bulle?: string }
+ *  que la planche montre). */
+export interface EtatDuRond { ferme?: boolean; arme?: boolean; survol?: boolean; bulle?: string }
 /** L'habit du rond : sa matière, sa taille et son état. */
 export const habitDuRond = (taille: TailleDeRond, { ferme = false, arme = false, survol = false }: EtatDuRond) =>
   `bouton-rond ${ferme ? 'fer ferme' : 'laiton'} ${taille}${arme ? ' arme' : ''}${survol ? ' survol' : ''}`;
@@ -51,11 +51,9 @@ export const habitDuRond = (taille: TailleDeRond, { ferme = false, arme = false,
 export const coeurDuRond = (contenu: DessinDIcone | number, taille: TailleDeRond) =>
   `<div>${typeof contenu === 'number' ? `<b>${contenu}</b>` : picto(contenu, { menu: 11, petit: 18, moyen: 20, grand: 24, maitre: 44 }[taille], '', taille === 'menu' ? 3 : TRAIT_DU_PICTO)}</div>`;
 
-/** Le bouton rond du kit, sans libellé écrit : son pictogramme (`picto`) ou son chiffre, son nom en bulle, ou ce que `bulle` en dit ;
- *  `marque` : le même habit en image nommée, sans geste. */
-export const rond = (contenu: DessinDIcone | number, libelle: string, attrs: string, taille: TailleDeRond = 'grand', etat: EtatDuRond = {}): string => etat.marque
-  ? `<span class="${habitDuRond(taille, etat)}" role="img" aria-label="${libelle}" data-primitive="rond">${coeurDuRond(contenu, taille)}</span>`
-  : `<button type="button" class="${habitDuRond(taille, etat)}" ${attrs} aria-label="${libelle}" data-bulle="${etat.bulle ?? libelle}"${etat.ferme ? ' disabled' : ''} data-primitive="rond">${coeurDuRond(contenu, taille)}</button>`;
+/** Le bouton rond du kit, sans libellé écrit : son pictogramme (`picto`) ou son chiffre, son nom en bulle, ou ce que `bulle` en dit. */
+export const rond = (contenu: DessinDIcone | number, libelle: string, attrs: string, taille: TailleDeRond = 'grand', etat: EtatDuRond = {}): string =>
+  `<button type="button" class="${habitDuRond(taille, etat)}" ${attrs} aria-label="${libelle}" data-bulle="${etat.bulle ?? libelle}"${etat.ferme ? ' disabled' : ''} data-primitive="rond">${coeurDuRond(contenu, taille)}</button>`;
 
 /** Un geste de la page porté par un rond : son libellé, ses attributs, son dessin, s'il ne se presse pas, et s'il
  *  ouvre la page montrée. */

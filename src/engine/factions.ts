@@ -16,6 +16,7 @@ import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset }
 import { francTireur } from './gages';
 import type { RaisonDuRefus } from './journal';
 import type { Combatant } from './types';
+import type { ConditionCtx } from './flowCore';
 import { catalogueDu } from './catalogueDu';
 import { attitudeSousAccord, type AccordConclu, type PartieDAccord } from './accords';
 import { attitudeDuScore, gravite } from './entente';
@@ -109,6 +110,8 @@ export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   readonly intrigues: readonly IntrigueEnLecture[];
   /** Les jauges de campagne de la compagnie évaluée. MyEdO/game#7486 */
   readonly jauges: JaugesPortees;
+  /** La compagnie évaluée, pour les Conditions qui la déclarent (`ConditionCtx.compagnie`). MyEdO/game#5251 */
+  readonly evaluee: NonNullable<ConditionCtx['compagnie']>;
   /** Le trajet du groupe en route ; absent hors trajet. */
   readonly trajet?: TrajetEnLecture;
   /** Les spécialisations de Savoir que déclarent les régions où se tient la compagnie évaluée, à un lieu ou en route

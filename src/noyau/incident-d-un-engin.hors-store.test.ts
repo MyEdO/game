@@ -3,6 +3,7 @@
  * gestes du noyau, sur un engin à vapeur et un second engin sans vapeur ni réserve, tous deux de fixture.
  * EW 17 l.5-40 ; EW 18 l.13-15 ; EW 19 l.118-124 ; #7491
  */
+import { personnagesDeScene } from './monde/acteurDeScene';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -109,7 +110,7 @@ interface Mise { type?: string; pieces?: string[]; equipage?: readonly (readonly
 /** Le combat au tour de `h0`, au contact de l'engin ennemi (réserve `n`), son équipage à bord. */
 function lancer(n: number, { type = 'tank-de-test', pieces = [], equipage = EQUIPAGE }: Mise = {}): void {
   banc.setState({ party: [{ ...heroDuDuel(), id: 'h0' as never, label: 'H0' }] as Combatant[] });
-  const char = { id: 'char', kind: 'personnage', vehicule: { id: type }, pos: { x: 5, y: 10 }, facing: 'E', crewIds: equipage.map(([id]) => id),
+  const char = { id: 'char', kind: 'personnage', vehicule: { id: type }, pos: { x: 5, y: 10 }, facing: 'E', equipage: personnagesDeScene(...(equipage.map(([id]) => id))),
     postes: pieces.map((id) => ({ engin: { id }, loaded: true, munitions: { [MUNITION]: 9 }, station: { id: 'tir' } })) } as unknown as SceneEntity;
   const gens = equipage.map(([id, station]) => homme(id, station));
   g().lancerLaScene(buildScene({

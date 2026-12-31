@@ -17,10 +17,9 @@ import {
 } from '../kit/elements';
 import { listeAChoisir, segments, champ } from '../kit/saisies';
 import { rubrique, glose, nom, ligne } from '../kit/textes';
-import { sceau } from '../kit/marques';
 import { sensDuJet } from './jet';
 import { separateur } from '../kit/listes';
-import { type GenreDeChose, mention, type Reserve, plaque, d10, etiquette, jauge } from './primitives';
+import { type GenreDeChose, mention, type Reserve, plaque, d10, etiquette, jauge, sceau } from './primitives';
 
 /** La teinte du kit d'un ton. */
 export const TEINTE: Record<Ton, '' | 'or' | 'cire' | 'fer'> = { neutre: '', reussite: 'or', echec: 'cire', alerte: 'cire', ferme: 'fer' };

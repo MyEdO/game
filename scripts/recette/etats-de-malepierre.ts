@@ -95,11 +95,10 @@ const vue = page.querySelector<HTMLElement>('.vue')!;
 const poser = installerLaPage('malepierre');
 const dessins = dessinsDeLaPage(etat);
 const ECRANS = { faction, bande, table };
-addEventListener('resize', () => poser(vue, 720));
 
 Object.assign(window, {
   montrer: <E extends keyof typeof ECRANS>(ecran: E, etatDeLEcran: Parameters<(typeof ECRANS)[E]>[0]) => {
     vue.innerHTML = (ECRANS[ecran] as (e: typeof etatDeLEcran) => string)(etatDeLEcran);
-    poser(vue, 720);
+    poser(vue);
   },
 });

@@ -7,12 +7,13 @@
  * `poserLesCouches`, `poserLeDessin`, `poserLeDialogue` et `poserLImpression` posent le reste d'une page.
  */
 import { dialogue } from './dialogues';
-import { ajusterLaScene } from './ecran';
 import type { EcranMonte } from './gabarits';
 import { coins } from './kit';
 
-/** La hauteur de vue, en pixels logiques. */
-const HAUTEUR = 720;
+/** L'événement du document à chaque écran posé, sa scène en place et avant que rien ne s'y mesure. */
+export const ECRAN_POSE = 'ecran-pose';
+/** Dit qu'un écran vient d'être posé. */
+export const direLEcranPose = (): void => void document.dispatchEvent(new Event(ECRAN_POSE));
 
 /** `forcer` : les zones à redessiner même si leur chaîne est la même (un champ dont la valeur a été refusée au `change`
  *  la montre encore), ou `true`, toutes ; `coin` : les ronds que la page pose au coin de la scène, sous les siens ;
@@ -88,8 +89,6 @@ function installer(): void {
   }, true);
   document.addEventListener('input', (ev) => { enFrappe = ev.target; }, true);
   for (const fin of ['change', 'focusout']) document.addEventListener(fin, (ev) => { if (ev.target === enFrappe) enFrappe = null; }, true);
-  // Vidée, une racine laisse son échelle à l'écran qui la remplace.
-  addEventListener('resize', () => { if (document.querySelector('[data-ecran-pose] > *')) ajusterLaScene(HAUTEUR); });
 }
 
 // ───────── retrouver après un redessin ce qui était là avant
@@ -316,8 +315,7 @@ function poserLesZones(racine: HTMLElement, ecran: string, forcees: readonly str
   racine.dataset.ecranPose = '';
   const posee = avant && avant.premier === racine.firstElementChild ? avant : undefined;
   if (posee?.squelette === squelette && zones.size) {
-    // Un autre écran de la page a pu poser son échelle entre-temps.
-    ajusterLaScene(HAUTEUR);
+    direLEcranPose();
     for (const [nom, { html, cle }] of zones) {
       const ancienne = posee.zones.get(nom)!;
       const memes = ancienne.cle === cle;
@@ -330,7 +328,7 @@ function poserLesZones(racine: HTMLElement, ecran: string, forcees: readonly str
     const identiteAvant = identite(racine);
     const neuve = fragment(ecran);
     remplacer(racine, ecran, !repartir && !!posee && identiteAvant === identite(neuve), (r) => {
-      ajusterLaScene(HAUTEUR);
+      direLEcranPose();
       apres?.(r);
     });
   }

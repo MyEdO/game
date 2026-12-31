@@ -191,6 +191,8 @@ const parLaCorruption: Ouverture = (banc) => pushStep(banc.setState, () => table
   id: 'mutation-a-cible', kind: 'mutationTable', label: t('step.mutation'), actorId: 'h', table: { tableId: TABLE_CIBLEE },
   mutation: { heroId: 'h', tableId: TABLE_CIBLEE }, stake: combatStakeRef('mutation-tableau', undefined, CATALOGUE),
 }), 'test');
+/** Venue sans dé, comme celle d'une source qui la nomme. SYL 35 l.97 */
+const parSonNom: Ouverture = ({ getState, setState }, h) => { applyMutation(getState, setState, h, {}, undefined, CIBLEE as never); };
 /** Par une op, dont l'appelant attend la fin pour avancer l'horloge. */
 const parUneOp: Ouverture = ({ getState, setState }, h) => {
   const op = { op: 'rollMutation', table: { id: TABLE_CIBLEE } } as never; // table de fixture
@@ -233,6 +235,13 @@ describe('la Cible d’un Trait qu’octroie la mutation se tire par la porte de
     const { bas } = OBSESSIONS;
     expect(tirerLaMutationACible(false, [5, ...bas.faces])).toEqual({
       genres: ['mutationTable', 'mutationCible', 'mutation'], cible: { libelle: LIBELLE_CIBLE, jet: bas.roll, ligne: bas.id }, des: [], arg: bas.id,
+    });
+  });
+
+  it('la mutation venue sans dé tire sa Cible par la même porte (SYL 35 l.97)', () => {
+    const { bas } = OBSESSIONS;
+    expect(tirerLaMutationACible(false, bas.faces, parSonNom)).toEqual({
+      genres: ['mutationCible', 'mutation'], cible: { libelle: LIBELLE_CIBLE, jet: bas.roll, ligne: bas.id }, des: [], arg: bas.id,
     });
   });
 

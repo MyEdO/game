@@ -8,8 +8,7 @@
 import type { Jet } from '../../src/hote/elements';
 import { auxPlaces, PLACES, type AuxPlaces } from './ecran';
 import { moinsPlus, type Reglage } from '../kit/kit';
-import { d10 } from './primitives';
-import { sceau } from '../kit/marques';
+import { d10, sceau } from './primitives';
 import { etiquette } from './primitives';
 import { glose, nom, sousTitre } from '../kit/textes';
 

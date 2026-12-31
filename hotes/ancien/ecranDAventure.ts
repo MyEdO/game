@@ -1,8 +1,7 @@
 /** Les écrans d'aventure au socle commun. MyEdO/game#5236 */
 import { dessinDeLIcone } from '../../src/hote/icones';
 import { choixGarde } from '../../src/hote/stockageWeb';
-import { CADRES } from '../kit/ecran';
-import { cadreA, ecran, fondDeCarton, type FondDeCarton } from './ecran';
+import { cadreA, ecran, fondDeCarton, type FondDeCarton, CADRES } from './ecran';
 
 export interface CartonDAventure<V> extends Omit<FondDeCarton, 'vignette'> { ruban: string; vignette: V }
 export function cartonDAventure<V>(o: CartonDAventure<V>, dessiner: (vignette: V) => string): string {

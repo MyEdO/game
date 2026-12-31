@@ -6,3 +6,6 @@ import type { IconId } from '../data/schemas/icons';
 export const NARRATIVE_MARKERS: readonly { id: string; label: string; gravite: number; icon: IconId }[] = [
   { id: 'petrifie', label: 'Pétrifié', gravite: 95, icon: 'etat/petrifie' },
 ];
+
+/** `id` est-il un marqueur narratif (`NARRATIVE_MARKERS`) ? */
+export const estUnMarqueurNarratif = (id: string): boolean => NARRATIVE_MARKERS.some((marqueur) => marqueur.id === id);

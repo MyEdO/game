@@ -13,13 +13,13 @@
  * MyEdO/game#5652, MyEdO/game#5728
  */
 import { motifsDesPlans } from '../../src/hote/elements';
+import type { Projection } from '../../src/hote/projection';
 import {
   etiquetteAuNiveau,
   HERALDIQUE_DE_LA_CARTE,
   marqueAuNiveau,
   teinteDeLEcu,
-  type Projection,
-} from '../../src/hote/projection';
+} from '../../src/hote/pionsDeLaCarte';
 import {
   flecheDeSortie, groupeDuDecor, joue, lieuDesigne, pointsAuCadre, poseDuSymbole, refDesMotifs, symbolesDesMotifs, type MotifsDuProjet,
 } from '../kit/elements';

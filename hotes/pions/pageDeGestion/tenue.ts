@@ -4,7 +4,6 @@ import { REGARD_NEUF, type RegardAuComptoir } from '../../../src/hote/comptoirEn
 import type { Appel, Jeu } from '../../../src/hote/elements';
 import type { TenueDeLaCarte } from '../../kit/carteDuMondeDeScene';
 import type { TenueDuCompendium } from '../../kit/compendiumDeScene';
-import { ajusterLaScene } from '../../kit/ecran';
 import type { DessinsDeLHote } from '../../kit/elements';
 import type { VoletDuLieu } from '../../kit/lieuDeScene';
 import type { TenueDeLaTaverne } from '../../kit/taverneDeScene';
@@ -31,7 +30,6 @@ export interface Gestion {
   readonly combat: HTMLElement;
   readonly dessins: DessinsDeLHote;
   readonly poserLaVue: ReturnType<typeof installerLaPage>;
-  readonly taille: ResizeObserver | null;
   montree?: Vue;
   menu?: MenuEnScene;
   /** Le menu ouvert, ou ses options. */
@@ -70,7 +68,6 @@ export interface Gestion {
 export const ouvrirLaGestion = (racine: HTMLElement, dessins: DessinsDeLHote, poserLaVue: Gestion['poserLaVue']): Gestion => ({
   racine, dessins, poserLaVue,
   ...poserLesCouches(racine, { vue: { classes: 'vue' }, pause: { classes: 'pause', cachee: true }, combat: { classes: 'combat', cachee: true } }),
-  taille: typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => ajusterLaScene(720)),
   regler: () => undefined,
   bord: { postes: false, membre: '' },
   scene: '', tableDeJeu: {},

@@ -14,18 +14,18 @@ import type { FileDeFrappes } from '../pendings/fuite';
 import type { LootGear } from '../pendings/butin';
 import type { Combatant, Difficulty, DiseaseExposure } from '../../engine/types';
 import { DIFFICULTE_PAR_DEFAUT } from '../../engine/types';
-import { entiteDAction, ev, evDuGeste, evLines, journaliser, prolonger } from '../combatLog';
+import { entiteDAction, ev, evLines, journaliser, prolonger } from '../combatLog';
 import type { AuteurDuGeste, CombatEventKind } from '../combatLog';
 import { t as tr } from '../../i18n';
 import type { Applique } from '../../engine/faits';
 import { setVesselHull, persistHullWounds, coqueDuNavireDeCampagne, ecrireLesEffetsDuNavire } from '../voyageEnMer/coque';
 import { postesDeLaCoque } from '../../engine/vehicle';
 import { estLeNavireDeCampagne, garderLaCoque, rendreLesPieces } from '../monde/coqueDeCampagne';
+import { rendreLesGensDuBord } from '../gensDuBordEnBataille';
 import type { IssuesDesCamps } from '../../engine/combat';
 import { clearEngagementOf } from '../../engine/engagement';
-import { mouvementImpose, refusDeLaMontureEmportee } from '../refusDuTour';
 import { adversairesEngages } from './surnombre';
-import { expositionDesDecors, distanceAuSol, porteeDuContact } from '../monde/footprint';
+import { expositionDesDecors, distanceAuSol } from '../monde/footprint';
 import { freeAttackSourcesOf, exposeChaqueJour } from '../triggeredEffects';
 import { maitriseLaMalepierre, malepierreItemOf } from '../../engine/magic';
 import { flattenFlow } from '../../engine/flowCore';
@@ -42,12 +42,12 @@ import { dataLabel } from '../../data/schemas/dataLabel';
 import { synchroniserLesEtatsNavals } from '../../engine/shipCritical';
 import { tenirLesBetesDuNavire } from '../navireOps';
 import { brulerHorsDuRound, eteindreLeFeu, fixerLUsureDuMateriel } from '../incendieDeCoque';
-import { monterLesVagues, resolveShipUnits } from '../shipCrew';
+import { balayerLesNavires } from './renforts';
 import { adversesEnJeu, seFinitSansLeGroupe } from './blocsEnJeu';
-import { faireEntrerLaReserve, SANS_RENFORT, type RenfortsEntres } from '../entreeDesHeros';
 import { accueillirLesRenforts } from './entreeEnLice';
 import { beginShipwreck } from '../shipwreck';
-import { isInanimate } from '../../engine/structures';
+import { isEngin, isInanimate } from '../../engine/structures';
+import { retirerLePoste } from '../../engine/items/lacher';
 import {
   actorIn,
   apresLeReport,
@@ -57,7 +57,6 @@ import {
   possessionEnJeu,
   acteursEnJeu,
   betesSuivies,
-  corpsDuCouple,
 } from '../monde/combatants';
 import { ecrireLeCorpsDeLaBete, estVivante } from '../../engine/possession';
 import { detruireLaPossession } from '../possessionsFlow';
@@ -69,9 +68,7 @@ import {
   issueDeLObjectif,
   issuesDesCamps,
   sortieDuGroupe,
-  autourDe,
 } from '../objectifDeBataille';
-import { sceneZoneTiles } from '../monde/zones';
 import { blocDuCamp, campDesigne, campsPresents } from '../blocs';
 import type { FinDeLObjectif } from '../objectifDeBataille';
 import { payerLOffrande, remettreAuVainqueur, tenirLesObjetsDuScenario } from '../objetsDuScenario';
@@ -79,7 +76,7 @@ import { ficheDuPnjDeScene } from '../monde/sceneNpc';
 import { garanti } from '../../lib/garanti';
 import { tableTotale } from '../../lib/tableTotale';
 import { touchActors } from '../combatOrParty';
-import { adverseAuGroupe, campOf, CAMPS_ADVERSES, estUnHeros, followsCharacterRules, type CampDeLaRencontre } from '../../engine/relations';
+import { adverseAuGroupe, campOf, CAMPS_ADVERSES, followsCharacterRules, type CampDeLaRencontre } from '../../engine/relations';
 import type { Camp } from '../../engine/relations';
 import { payerLesVictoires } from '../paieDesAmbitions';
 import {
@@ -112,26 +109,23 @@ import { combatStakeRef, derivedStake } from '../../data/schemas/catalogue/enjeu
 import { toBrass, fromBrass } from '../../engine/money';
 import { perdreUnHomme } from '../marques';
 import { partyMoneyTotal, condCtx } from '../bourseFlow';
-import type { Scene, VictoryCondition } from '../monde/scene';
-import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
-import { mouvementDonne, mountOf, reserveDeCourse, movementRemaining, desengagerLeCouple } from '../mount';
-import { distanceDeCombat } from '../monde/lineOfSight';
+import { usurerLesStructures, type Scene, type VictoryCondition } from '../monde/scene';
+import { sceneMetresPerTile } from '../../geometry/grid';
+import { movementRemaining, desengagerLeCouple } from '../mount';
 import { poserLAltitude } from '../monde/shipPostes';
 import { estNavire } from '../../engine/coque';
 import { ETATS_HORS_DE_COMBAT } from '../../engine/etatsHorsDeCombat';
 import { refreshAllDefendedPsych, clearPsychOf } from '../../engine/psychology';
 import { meteoDuLieu, cielSubiPar } from '../meteoDuLieu';
-import { distancesDeMarcheVers, placesAPortee, moveReachFor, pushAway, tileKey, tileFromKey, arretSurLeChemin } from '../monde/path';
 import type { Pt } from '../monde/path';
-import { casesDansLaPortee } from '../../engine/grid';
 import { bus, EVT } from '../bus';
 import { emitCombatEvent } from '../combatEvents';
 import { peserLesBandes } from '../deroute';
 import { emmenerLesBetesDeCharge } from '../lienDeLaBete';
 import { offrirLaPoursuite, poursuivreLesFuyards } from '../poursuiteDuCombat';
 import { balayerLesGrappins } from '../grappins';
-import { moveEnv } from '../monde/combatGeometry';
 import { garderLesFichesDesPnj, removeEntities } from '../combatPlacement';
+import { herosALEmplacement } from '../monde/acteurDeScene';
 import { releaseSeat, releaseUnavailableSeats } from '../monde/seating';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { applyEffects, EFFECT_HANDLERS, echoirLesReconstitutions } from '../effets/effets';
@@ -166,14 +160,9 @@ import {
   laFuite,
   poserLeBrise,
   casesDeLaFuite,
-  casesDuMouvement,
-  tenantDeLObjetDuSort,
-  milieuDuSort,
-  cheminDuDeplacement,
   disparuDeLaRencontre,
   opDeLaFrappe,
 } from './deplacement';
-import { ouvrirLaDispersion, menerLeCouple } from './crochets';
 import { crediterLAuteur, auteurEnVictime, eprouverLeLien, exploser, finirLesCritiques } from './critique';
 import { collapseStructure } from './critiqueDeStructure';
 import { activeCombatant } from './arme';
@@ -204,93 +193,6 @@ export function completeFlee(get: Get, set: SetFn, moverId: string, foeId: strin
   bus.emit(EVT.SCENE_DIRTY);
   checkBattleOver(get, set);
   return brise;
-}
-
-/** Joue à l'ouverture de son tour le déplacement que son tour impose à `c` (`mouvementImpose`) : tout son Mouvement y passe.
- *  `errer` le mène dans une direction de la Dispersion, tirée à la porte des dés (`ouvrirLaDispersion`, `faireErrer`) ;
- *  `rejoindre`, à la case de sa Course (`reserveDeCourse`) la plus proche du contact de sa cible, ou du milieu du Sort (`milieuDuSort`). Engagé, il ne bouge pas.
- *  LDB 15 l.43-49, l.68 ; VDM 51 l.107 ; VDM 69 l.40 ; PDTC 27 l.192 */
-export function jouerLeMouvementImpose(get: Get, set: SetFn, c: Combatant): void {
-  const { battle, scene, catalogue: cat } = get();
-  const impose = battle && !isOutOfAction(c, cat) ? mouvementImpose(battle, c, cat) : undefined;
-  if (!battle || !scene || !c.pos || !impose || refusDeLaMontureEmportee(battle, c, cat)) return;
-  const cases = casesDuTour(battle, scene, c, impose.op.geste === 'rejoindre', cat);
-  const metres = movementRemaining(battle, c, echelleDe(scene), cat) * sceneMetresPerTile(scene);
-  set({ battle: { ...battle, ...mouvementDonne(scene, battle, c, cat), moveSnapshot: null } });
-  if (!cases.size || adversairesEngages({ active: c, battle }, cat).length) return;
-  journaliser(get, set, [], 'deplacement', { extra: [evDuGeste('deplacement', { id: c.id, nom: nomDe(c) }, { verbe: 'subirLeMouvement', source: impose.source })] });
-  if (impose.op.geste === 'errer') {
-    ouvrirLaDispersion(set, { depuis: { ...c.pos }, vers: { ...c.pos }, distance: { n: 0, sides: 1 }, unite: 'm', distancePosee: metres, chute: { genre: 'errance', marcheurId: c.id } }, cat);
-    return;
-  }
-  const couple = corpsDuCouple(battle, c);
-  const lanceur = inBattleId(battle, impose.lanceurId);
-  const cible = impose.op.geste === 'rejoindre' && impose.op.who === 'lanceur' ? lanceur && !isOutOfAction(lanceur, cat) ? lanceur : undefined
-    : impose.op.geste === 'rejoindre' && impose.op.who === 'objet' ? tenantDeLObjetDuSort(battle, impose)
-    : battle.combatants.filter((k) => k.pos && !couple.includes(k) && !isInanimate(k) && !isOutOfAction(k, cat))
-      .sort((a, b) => distanceDeCombat(scene, c, a, cat) - distanceDeCombat(scene, c, b, cat))[0];
-  const but = impose.op.geste === 'rejoindre' && impose.op.who === 'point' ? milieuDuSort(battle, impose) : cible?.pos && { ...cible, pos: cible.pos };
-  if (!but) return;
-  const geom = mountOf(battle, c) ?? c;
-  const chemin = cheminAuPlusPres(battle, scene, c, cases, placesAPortee(scene, geom, but, porteeDuContact(scene), cat), cat);
-  if (chemin) acheverLeMouvementImpose(get, set, c, chemin);
-}
-
-/** Les cases que `c` gagne de son Mouvement, ou, `enCourse`, de sa Course (`reserveDeCourse`). */
-const casesDuTour = (battle: BattleState, scene: Scene, c: Combatant, enCourse: boolean, cat: Catalogue): Map<string, number> =>
-  casesDuMouvement(scene, enCourse ? { ...battle, runBudget: reserveDeCourse(battle, c, 0, echelleDe(scene), cat).total } : battle, c, cat);
-
-/** Le chemin de `c` à la case de `cases` la plus proche, à la marche, de l'une des places `places` ; `null` s'il y est déjà. */
-function cheminAuPlusPres(battle: BattleState, scene: Scene, c: Combatant, cases: ReadonlyMap<string, number>, places: Pt[], cat: Catalogue): Pt[] | null {
-  const geom = mountOf(battle, c) ?? c, pos = garanti(c.pos, c.id, 'case du mobile');
-  const { vers } = distancesDeMarcheVers(scene, places, moveEnv(scene, battle, geom, cat), cat);
-  const reste = (k: string) => vers(k) ?? Infinity;
-  const ici = tileKey(pos.x, pos.y, pos.z ?? 0);
-  const arrivee = [...cases.keys()].reduce((mieux, k) => (reste(k) < reste(mieux) ? k : mieux), ici);
-  return arrivee === ici ? null : cheminDuDeplacement(scene, battle, c, pos, tileFromKey(arrivee), cat);
-}
-
-/** Joue le tour de la personne du scénario `c` (`PersonneEnBataille`), qui ne fait que marcher : attachée, elle ne bouge pas ; menée, elle court au
- *  côté de son escorte ; seule, elle marche vers le lieu suivant de son itinéraire, celui où elle arrive passant au bout. MyEdO/game#5215 */
-export function promenerLaPersonne(get: Get, set: SetFn, c: Combatant): void {
-  const { battle, scene, catalogue: cat } = get();
-  const personne = battle?.scenario?.personne;
-  if (!battle || !scene || !personne || !c.pos || personne.lien?.tient) return;
-  const guide = personne.escorte ? inBattleId(battle, personne.escorte) : undefined;
-  const casesDuLieu = (id: string): Pt[] => sceneZoneTiles(garanti(scene.effectZones?.find((z) => z.id === id), id, 'lieu de l’itinéraire'));
-  const [ici, ...suivants] = personne.itineraire;
-  const yEst = !guide && !!ici && casesDuLieu(ici).some((p) => p.x === c.pos!.x && p.y === c.pos!.y && (p.z ?? 0) === (c.pos!.z ?? 0));
-  const itineraire = yEst ? [...suivants, ici] : personne.itineraire;
-  const but = guide?.pos ? autourDe(guide.pos) : itineraire.length ? casesDuLieu(itineraire[0]) : [];
-  const cases = casesDuTour(battle, scene, c, !!guide, cat);
-  const chemin = but.length ? cheminAuPlusPres(battle, scene, c, cases, but, cat) : null;
-  set({ battle: { ...battle, ...mouvementDonne(scene, battle, c, cat), moveSnapshot: null, ...(yEst ? { scenario: { ...battle.scenario!, personne: { ...personne, itineraire } } } : {}) } });
-  if (chemin) acheverLeMouvementImpose(get, set, c, chemin);
-}
-
-/** `c` erre de `metres` au plus dans la direction de la rangée `direction` de la Dispersion : il s'arrête à l'obstacle, à
- *  l'occupant, au bord d'une chute et où son Mouvement s'épuise (`arretSurLeChemin`). VDM 51 l.107 */
-export function faireErrer(get: Get, set: SetFn, c: Combatant, direction: number, metres: number): void {
-  const { battle, scene, catalogue: cat } = get();
-  if (!battle || !scene || !c.pos || isOutOfAction(c, cat)) return;
-  const geom = mountOf(battle, c) ?? c;
-  const env = moveEnv(scene, battle, geom, cat);
-  const { dx, dy } = rangeeDeDispersion(direction, cat);
-  const cases = casesDansLaPortee(metres, echelleDe(scene));
-  const portee = moveReachFor(geom, scene, c.pos, cases, env, cat);
-  const { chemin, chute } = pushAway(scene, { gx: dx, gy: dy }, c.pos, cases, env, cat);
-  const { x, y } = c.pos;
-  const pas = (chute === undefined ? chemin : chemin.slice(0, -1)).filter((p) => p.x !== x || p.y !== y);
-  const arret = arretSurLeChemin(scene, [{ ...c.pos }, ...pas], portee, cases, env, cat);
-  if (arret && arret.chemin.length > 1) acheverLeMouvementImpose(get, set, c, arret.chemin);
-}
-
-/** Mène `c` au bout de `chemin` (`menerLeCouple`) et juge l'issue du combat que ses traversées ont pu clore. */
-function acheverLeMouvementImpose(get: Get, set: SetFn, c: Combatant, chemin: Pt[]): void {
-  menerLeCouple(get, set, c, chemin, chemin.slice(1));
-  set(touchActors(get()));
-  bus.emit(EVT.SCENE_DIRTY);
-  checkBattleOver(get, set);
 }
 
 /** Émet `onBlessuresRegagnees` quand `c` vient d'en regagner (`blessuresRegagnees`), puis `onZeroWounds` UNE fois par chute des Blessures de `c` à 0 : celle que la bascule a notée avec sa cause
@@ -388,6 +290,7 @@ export function constaterLesMisesHorsDeCombat(get: Get, set: SetFn): void {
       touche = true;
     }
     if (retarderLaMort(battle, c, catalogue)) { touche = true; continue; }
+    if (battle && isEngin(c) && isOutOfAction(c, catalogue)) for (const poste of c.postes ?? []) retirerLePoste(c, poste, battle.combatants, catalogue);
     touche ||= !!c.reduitAZero || !!c.blessuresRegagnees;
     const gardes = [c.zeroNotifie, c.slainNotified, c.mortNotifiee];
     for (const { actorId, lines } of notifySlain(get, set, c)) if (lines.length) journaliser(get, set, lines, 'mort', { actorId });
@@ -503,7 +406,7 @@ export function castNearCorruption(get: Get, lanceur: Combatant): boolean {
   const { flags, scene, battle, catalogue: cat } = get();
   if (flags['corruption'] || (scene && expositionDesDecors(scene, null, cat))) return true;
   const horsDeCause = !politiqueDIncantation('influenceCorruptrice', cat).lanceurCompris;
-  if (battle && worstCorruptionExposure(horsDeCause ? battle.combatants.filter((c) => c.id !== lanceur.id) : battle.combatants, catalogueDu(get()))) return true;
+  if (battle && worstCorruptionExposure(battle.combatants, horsDeCause ? lanceur : null, cat)) return true;
   const combatants = battle ? battle.combatants : get().party;
   const horsDeCompte = maitriseLaMalepierre(lanceur, cat);
   return combatants.some((c) => (!horsDeCompte && !!malepierreItemOf(c)) || exposeChaqueJour(get, c));
@@ -618,13 +521,12 @@ export function ouvrirLesContagions(get: Get, set: SetFn, ids: readonly string[]
   for (const { id, aTirer } of epreuves) ouvrirLesEpreuves(get, set, id, aTirer);
 }
 
-/** Pire Degré d'EXPOSITION à la Corruption que portent les non-héros parmi les `combattants` de la rencontre, quel que
- *  soit leur camp, désigné par l'id de son Trait — `null` si aucun n'est corrompu.
- *  LDB 85 l.87 ; LDB 19 l.27, l.41 */
-function worstCorruptionExposure(combattants: readonly Combatant[], cat: Catalogue): ExposureLevel | null {
-  return pireExposition(combattants
-    .filter((c) => !estUnHeros(c))
-    .flatMap((c) => degresDExposition(c, cat)));
+/** Pire Degré d'EXPOSITION à la Corruption que `combattants`, quel que soit leur camp, font subir à `c`, et le premier qui le porte ;
+ *  `null` si aucun autre que lui n'est corrompu. LDB 85 l.87 ; LDB 19 l.27, l.41 */
+function worstCorruptionExposure(combattants: readonly Combatant[], c: Pick<Combatant, 'id'> | null, cat: Catalogue): { niveau: ExposureLevel; auteurId: string } | null {
+  const corrompus = combattants.filter((x) => x.id !== c?.id).map((x) => ({ auteurId: x.id, degres: degresDExposition(x, cat) }));
+  const niveau = pireExposition(corrompus.flatMap((x) => x.degres));
+  return niveau && { niveau, auteurId: garanti(corrompus.find((x) => x.degres.includes(niveau)), niveau, 'porteur du Degré').auteurId };
 }
 
 /**
@@ -687,7 +589,6 @@ export function openCombatEndCascade(get: Get, set: SetFn, issues: IssuesDesCamp
  * Les marqueurs sont consommés ici. La bataille donne ses issues `issues` à la séquence ouverte (`combatEndBoundary`).
  */
 export function ouvrirLaFinDeRencontre(get: Get, set: SetFn, combattants: readonly Combatant[], issues?: IssuesDesCamps): void {
-  const affrontee = worstCorruptionExposure(combattants, catalogueDu(get()));
   const steps: BuiltCascadeStep[] = [];
   const monos: BuiltCascadeStep[] = [];
   const inlineLines: EntreeDuJournal[] = [];
@@ -711,10 +612,11 @@ export function ouvrirLaFinDeRencontre(get: Get, set: SetFn, combattants: readon
     }
   }
   inlineLines.push(...drainPendingLog(get, set).map((e) => e.entree));
-  const exposes = new Map<string, { c: Combatant; niveau: NonNullable<ReturnType<typeof decideCombatEndHeroTests>['corruption']>; contenue?: Difficulty }>();
+  const exposes = new Map<string, { c: Combatant; niveau: NonNullable<ReturnType<typeof decideCombatEndHeroTests>['corruption']>; contenue?: Difficulty; auteurId?: string }>();
   for (const c of combattants) {
     if (c.dead || !(followsCharacterRules(c) || possessionEnJeu(get(), c.id)?.nature === 'bete')) continue; // LDB 18 l.5 ; LDB 20 l.14, l.25, l.200 ; #143 ; #6306
-    const decided = decideCombatEndHeroTests(c, affrontee, dayIndex(get().gameTime), get().catalogue);
+    const affrontee = worstCorruptionExposure(combattants, c, catalogueDu(get()));
+    const decided = decideCombatEndHeroTests(c, affrontee?.niveau ?? null, dayIndex(get().gameTime), get().catalogue);
     for (const d of decided.diseases) {
       // L'id porte l'ENTRÉE DE RÈGLE en plus de la maladie : l'Infection post-critique et la Contagion
       // peuvent viser la MÊME maladie chez le MÊME personnage (LDB 20 l.86 vs l.25/l.51) — deux étapes de
@@ -730,12 +632,12 @@ export function ouvrirLaFinDeRencontre(get: Get, set: SetFn, combattants: readon
       pousseSi(monos, step);
     }
     steps.push(...etapesDesEpreuves(c.id, decided.aTirer, steps.length, get().catalogue));
-    if (decided.corruption) exposes.set(c.id, { c, niveau: decided.corruption, contenue: decided.contenue });
+    if (decided.corruption) exposes.set(c.id, { c, niveau: decided.corruption, contenue: decided.contenue, ...(affrontee?.niveau === decided.corruption ? { auteurId: affrontee.auteurId } : {}) });
   }
   // ADE3 70 l.47
-  for (const { c, niveau, contenue } of [...exposes.values()]) for (const lie of liesParLaCorruption(get(), c)) if (!exposes.has(lie.id)) exposes.set(lie.id, { c: lie, niveau, contenue });
-  for (const { c, niveau, contenue } of exposes.values()) {
-    pousseSi(monos, etapeDExposition(c, { niveau }, 'physique', contenue, undefined, get().catalogue));
+  for (const { c, niveau, contenue, auteurId } of [...exposes.values()]) for (const lie of liesParLaCorruption(get(), c)) if (!exposes.has(lie.id)) exposes.set(lie.id, { c: lie, niveau, contenue, ...(auteurId === undefined || auteurId === lie.id ? {} : { auteurId }) });
+  for (const { c, niveau, contenue, auteurId } of exposes.values()) {
+    pousseSi(monos, etapeDExposition(c, { niveau, auteurId }, 'physique', contenue, undefined, get().catalogue));
   }
   // Rangée qui rejoint la cascade influençable : porteur SURFACÉ (#1262 — le héros d'un autre siège en
   // est, c'est SON joueur qui roule) et pas hors d'action, sinon par sa fuite. `isOutOfAction` est le critère MÉTIER du
@@ -805,7 +707,7 @@ export function releaseSeatsOfDowned(get: Get, set: SetFn): void {
   const combattants = get().battle?.combatants;
   const next = releaseUnavailableSeats(scene, (o) => {
     if (o.kind === 'groupe') {
-      const hero = party[o.rang - 1];
+      const hero = herosALEmplacement(party, o);
       return !!hero && !hero.dead && !isOutOfAction(hero, get().catalogue);
     }
     const c = combattants?.find((x) => x.id === o.entityId.id);
@@ -882,10 +784,11 @@ export function finalizeBattle(get: Get, set: SetFn): void {
   // Une invocation née de la rencontre reste en scène pour sa durée d'horloge. LDB 46 l.96
   for (const c of battle.combatants) if (scene && !entIds.has(c.id) && c.pos && survitALaRencontre(c) && !isOutOfAction(c, cat)) poserEnScene(get, set, sortieDeRencontre(c, c, sortieDuReport, cat));
   garderLesAbsents(get, set, battle);
+  endLines.push(...rendreLesGensDuBord(get, set));
   // Possession en pièce (#618 SOCLE POSSESSIONS) — convention `Combatant.id === Possession.uid` (`pos-N`).
   // Morte → `destroyed:true` (items/cargo restent CO-LOCALISÉS sur la Possession, comme la bête abandonnée en
   // voyage, `travelFlow.ts`) ; une bête ou un serviteur, vif ou mort, garde son état de corps tel qu'il sort de la rencontre pour un
-  // héros (`carryOverState`, `ecrireLeCorpsDeLaBete`), et sa Focalisation et sa Dissipation d'avant la rencontre ; un engin reprend sa pièce telle que son poste la rend (MyEdO/game#7464) ;
+  // héros (`carryOverState`, `ecrireLeCorpsDeLaBete`), et sa Dissipation d'avant la rencontre ; un engin reprend sa pièce telle que son poste la rend (MyEdO/game#7464) ;
   // une autre possession qui porte `wounds` l'écrit, clampé à SON max. #6143
   const possessions = get().possessions;
   if (possessions.length) {
@@ -894,7 +797,7 @@ export function finalizeBattle(get: Get, set: SetFn): void {
       const c = inBattleId(battle, p.uid);
       if (!c) return p;
       if (estVivante(p)) {
-        const suivante = ecrireLeCorpsDeLaBete(p, { ...c, ...carryOverState(c, sortieDuReport, cat), focus: p.corps?.focus, dispel: p.corps?.dispel }, cat);
+        const suivante = ecrireLeCorpsDeLaBete(p, { ...c, ...carryOverState(c, sortieDuReport, cat), dispel: p.corps?.dispel }, cat);
         if (suivante !== p) changed = true;
         return suivante;
       }
@@ -958,6 +861,10 @@ export function finalizeBattle(get: Get, set: SetFn): void {
     estNavire(c, cat) ? c.dead === true || ETATS_HORS_DE_COMBAT.vehicule.some((id) => hasCondition(c, id, cat)) : (isOutOfAction(c, cat) && !vaincuEnVie(c)) || !!enFuite(c) || emmenees.includes(c.id) || (!!c.summon && !survitALaRencontre(c));
   const fallen = battle.combatants.filter((c) => entIds.has(c.id) && (vehiculesPossedes.includes(c.id) || quitteLaScene(c))).map((c) => c.id);
   if (fallen.length) removeEntities(get, set, fallen);
+  const { scene: apres } = get();
+  if (!apres) return;
+  const usee = usurerLesStructures(apres, battle.combatants.flatMap(({ structureEdge: arete, wounds }) => (arete ? [{ arete, perdues: wounds.max - wounds.current }] : [])));
+  if (usee !== apres) set({ scene: usee });
 }
 
 /** SORTIE À SEUIL (#215) — sweep de `checkBattleOver` pour un objectif `woundsThreshold` : dès qu'une
@@ -1044,16 +951,8 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
   if (defaireLesCouples(get, set)) verser(drainPendingLog(get, set).map((e) => e.entree));
   if (scene) verser(evacuerLesVehicules(battle, scene, { idNeuf: get().forgerUnId, catalogue: get().catalogue }));
   if (accorderLOrdreDesAppareils(get, set)) balaye = true;
-  // Les renforts, puis les navires comme UNITÉS (MDG 59-77) : une coque COULÉE emporte son équipage par-dessus bord, une coque sans équipage en
-  // état est PRISE et sort du combat. La réserve d'abordage d'une coque monte AVANT qu'elle soit déclarée prise. MDG 79 l.62, l.68
-  const balayerLesNavires = (b: BattleState): RenfortsEntres => {
-    const vagues = scene ? monterLesVagues(get(), b, scene) : SANS_RENFORT;
-    const reserve = b.round >= (b.scenario?.reserve?.auRound ?? Infinity) ? faireEntrerLaReserve(get, b) : SANS_RENFORT;
-    const journal = [...vagues.journal, ...reserve.journal, ...resolveShipUnits(b.combatants, get().catalogue)];
-    return { entrants: [...vagues.entrants, ...reserve.entrants], journal };
-  };
-  const renforts = balayerLesNavires(battle);
-  verser(renforts.journal);
+  const renforts = balayerLesNavires(get, battle);
+  verser(renforts.lignes);
   // Reddition à seuil de dommage (#215) : une cible sous le seuil de son objectif `woundsThreshold` sort du combat.
   verser(resolveSurrenderThreshold(battle, battle.victoryCondition, get().catalogue));
   // Les lignes de grappin rompues, et l'échappée. MSRC 43 l.70
@@ -1069,8 +968,8 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
   if (enFuite.length) {
     const b = get().battle!;
     // MDG 65 l.68 ; MDG 79 l.62, l.68 ; MSRC 43 l.72-74
-    const navires = balayerLesNavires(b);
-    journaliser(get, set, [], 'information', { extra: [...evLines(enFuite, 'fuite'), ...evLines([...navires.journal], 'detail')] });
+    const navires = balayerLesNavires(get, b);
+    journaliser(get, set, [], 'information', { extra: [...evLines(enFuite, 'fuite'), ...evLines([...navires.lignes], 'detail')] });
     bus.emit(EVT.SCENE_DIRTY);
     accueillirLesRenforts(get, set, navires.entrants);
   }

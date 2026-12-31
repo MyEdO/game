@@ -1,7 +1,7 @@
 /**
  * LE CARNET EN SCÈNE (#7801) : à gauche ce que le groupe suit, rangé sous ses rubriques, puis les documents qu'on lui a remis ; à droite
  * ce qui est ouvert, ce qu'il en sait et ses gestes ; derrière, le lieu assombri. Il lit les zones `carnet.*` de l'hôte (`zonesDuCarnet`),
- * aux mots et aux lectures du carnet (`carnet.ts`). Chaînes HTML que dessinent `piecesDeScene.css` et `grandeScene.css`.
+ * aux mots et aux lectures du carnet (`lectureDuCarnet.ts`). Chaînes HTML que dessinent `piecesDeScene.css` et `grandeScene.css`.
  */
 import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import type { Bouton, Entite, Ligne, Puce } from '../../src/hote/elements';

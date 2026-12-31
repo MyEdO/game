@@ -1,6 +1,5 @@
 /** Les deux gabarits d'une aventure, les lieux sur leur panorama et la route au-dessus du terrain. MyEdO/game#5236 */
-import { CADRES } from '../kit/ecran';
-import { cadreA, cartoucheAuTitre, place } from './ecran';
+import { cadreA, cartoucheAuTitre, place, CADRES } from './ecran';
 import { actionDeCoin, caseObjet, medaillon, plaque } from './primitives';
 import { esc, rond, type Apercu, type DessinDIcone } from '../kit/kit';
 import { rangDePas } from './primitives';

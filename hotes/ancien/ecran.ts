@@ -1,12 +1,110 @@
 /** La scène en panneaux de l'ancien kit : ses cadres à leur rôle (`cadreA`), les places de leur intérieur (`PLACES`), la fenêtre
  *  du bas, l'issue, le carton et la croix. MyEdO/game#5805, #7875 */
-import { type Rect, type Etirement, CADRES } from '../kit/ecran';
+import { ancrerLeCadre, echelleDeLaScene, PLAN, type Etirement, type Rect } from '../pions/surfaceDEdition';
+import { ECRAN_POSE } from '../kit/pose';
 import { cadre, type PartsDeLaColonne, colonne, clouer, issue, croix } from './primitives';
 import { calque } from '../kit/paysage';
 import { cartouche } from './figures';
 import { defile } from '../kit/pages';
 import { releve, glose } from '../kit/textes';
 import { type DessinDIcone, bulle, rond, esc } from '../kit/kit';
+
+/** La table rôle → rectangle de la scène fixe (`Rect`) : chaque cadre récurrent
+ *  y a sa ligne, la même dans tous les états et sur tous les écrans, et son contenu s'y adapte (fiche
+ *  `user-doctrine-boites-fixes-d-un-ecran-a-l-autre`). Ce qui suit ce
+ *  qu'il désigne n'y figure pas (`data-mobile`). */
+export const CADRES = {
+  /* l'aventure : le bâtiment au-dessus du socle, le carnet sous le cartouche et les gestes en haut à droite */
+  batiment: [24, 20, 1232, 524], 'coins-du-hameau': [1150, 18, 108, 52], 'carnet-du-hameau': [30, 124, 360, 112],
+  /* le bas : le socle (bandeau, barre de l'actif), la fenêtre qui le remplace, le carton et l'issue au-dessus ; les coins */
+  socle: [160, 560, 960, 152], fenetre: [160, 500, 960, 212], carton: [160, 222, 960, 278], issue: [360, 190, 560, 150],
+  retour: [30, 592, 124, 94], coins: [1198, 579, 52, 118], 'action-de-coin': [1120, 603, 136, 89],
+  /* le lieu et la route : le cartouche, les colonnes, la page, le journal */
+  cartouche: [24, 20, 372, 96], 'colonne-gauche': [24, 136, 372, 304], note: [24, 456, 372, 100],
+  page: [776, 20, 480, 480], 'colonne-droite': [896, 20, 360, 420], journal: [956, 316, 300, 132],
+  'gestes-du-groupe': [30, 376, 188, 180], frise: [180, 508, 920, 44], 'carte-de-la-ville': [412, 20, 468, 420],
+  /* le combat */
+  round: [22, 16, 214, 66], objectif: [250, 16, 420, 66], ordre: [22, 96, 134, 616], 'fin-du-tour': [1133, 582, 104, 116],
+  'journal-entier': [856, 70, 400, 236],
+  /* la fiche : l'identité, le profil, ses panneaux ; celle du héros, son identité et ses sections sous leurs onglets,
+     que la croix borde ; le parcours par étapes : sa frise, le choix de l'étape ouverte, son détail, le registre des
+     étapes, le groupe en bande sous ses panneaux, les gestes de pas au coin, à côté des ronds du système */
+  identite: [26, 20, 340, 536], profil: [384, 20, 800, 96], figure: [384, 136, 180, 420], sections: [582, 136, 674, 420],
+  'identite-du-heros': [26, 20, 300, 536], 'sections-du-heros': [344, 38, 862, 518],
+  'progression-gauche': [384, 136, 470, 420], 'progression-droite': [872, 136, 384, 420],
+  etapes: [26, 12, 1228, 74], choix: [26, 96, 484, 532], detail: [527, 96, 370, 532], 'registre-des-etapes': [914, 96, 340, 472],
+  'groupe-en-bande': [26, 640, 871, 68], 'pas-du-parcours': [914, 580, 272, 128],
+  /* l'outil d'édition */
+  'barre-d-outils': [12, 10, 1256, 66], volets: [12, 92, 240, 616], plan: PLAN, pied: [264, 672, 692, 36], inspecteur: [968, 84, 300, 624],
+} satisfies Record<string, Rect>;
+
+/** Pose la scène fixe sur l'écran, à l'échelle où il montre `hauteur` pixels logiques (720 par défaut), sans
+ *  jamais dépasser la vue de référence 1280 × 720. La scène prend toute la vue ; chaque pièce à `data-rect` s'ancre en
+ *  hauteur au bord le plus proche de son centre (le socle en bas partout). En largeur, un lieu ancre chaque pièce au
+ *  bord le plus proche, ou la centre si elle l'est, et le décor prend la place gagnée (`dispositions.md`, « Vue de
+ *  référence et ancrages » ; `placeDe` de `rendu.js`) ; un autre écran garde ses cadres groupés au centre. Une pièce à
+ *  `data-etire` garde son haut et prend la hauteur, et la largeur sauf à `hauteur`, que la vue gagne sur 1280 × 720 ;
+ *  `--gain-de-hauteur` la dit aux places de son intérieur (`PARTS_DU_GAIN`). Sous 900 px de large, les
+ *  cadres s'empilent. */
+export function ajusterLaScene(hauteur: number): void {
+  const k = echelleDeLaScene(hauteur);
+  const scenes = [...document.querySelectorAll<HTMLElement>('.scene-fixe')];
+  scenes.forEach((s) => ajuster(s, k));
+  scenes.forEach(serrerLesTitres);
+  // Le décor des lieux s'arrête au haut du socle (`--bas`, en pixels de l'écran).
+  document.documentElement.style.setProperty('--bas', `${window.innerWidth < 900 ? 0 : Math.round((720 - CADRES.socle[1]) * k)}px`);
+  // Les survols de bois, posés hors de la scène, se lisent à l'échelle de celle qu'on voit, à la leur sans elle (`--echelle`).
+  document.documentElement.style.setProperty('--echelle', String(scenes.some((s) => !s.closest('[hidden]')) ? k : 1));
+}
+
+/** Le corps sous lequel le nom d'un cartouche ne se serre plus, en pixels. */
+const PLUS_PETIT_NOM = 20;
+
+/** Le nom de chaque cartouche de titre de `racine` tient sur sa ligne : son corps se réduit, jamais sa place ne croît ; repris
+ *  quand les polices arrivent. */
+export function serrerLesTitres(racine: ParentNode): void {
+  for (const n of racine.querySelectorAll<HTMLElement>('.cadre.de-titre .n')) {
+    n.style.fontSize = '';
+    for (let t = parseFloat(getComputedStyle(n).fontSize); n.scrollWidth > n.clientWidth && t > PLUS_PETIT_NOM; t -= 1) n.style.fontSize = `${t - 1}px`;
+  }
+  if (document.fonts?.status === 'loading') void document.fonts.ready.then(() => serrerLesTitres(racine));
+}
+
+function ajuster(s: HTMLElement, k: number): void {
+  if (window.innerWidth < 900) return void Object.assign(s.style, { transform: '', width: '', height: '' });
+  const largeur = window.innerWidth / k;
+  const hauteur = window.innerHeight / k;
+  const ancreLaLargeur = !!s.closest('.lieu');
+  Object.assign(s.style, { transform: `scale(${k})`, width: `${largeur}px`, height: `${hauteur}px` });
+  s.style.setProperty('--gain-de-hauteur', `${hauteur - 720}px`);
+  s.querySelectorAll<HTMLElement>('[data-rect]').forEach((el) => {
+    const [x, y, l = 0, h = 0] = (el.dataset.rect ?? '').split(' ').map(Number);
+    const extension = el.dataset.extension;
+    if (extension) {
+      const dx = largeur - 1280;
+      const dy = hauteur - 720;
+      const etendX = extension.includes('x');
+      const etendY = extension.includes('y');
+      Object.assign(el.style, {
+        left: `${!etendX && x + l / 2 > 640 ? x + dx : x}px`, top: `${!etendY && y + h / 2 > 360 ? y + dy : y}px`,
+        width: `${etendX ? l + dx : l}px`, height: `${etendY ? h + dy : h}px`,
+      });
+      return;
+    }
+    const etire = el.dataset.etire === 'hauteur' ? 'hauteur' : el.dataset.etire != null || undefined;
+    const [gauche, haut, w, hEtiree] = ancrerLeCadre([x, y, l, h], largeur, hauteur, ancreLaLargeur, etire);
+    if (etire) Object.assign(el.style, { width: `${w}px`, height: `${hEtiree}px` });
+    el.style.left = `${gauche}px`;
+    el.style.top = `${haut}px`;
+  });
+}
+
+const aLaTailleDeReference = () => ajusterLaScene(720);
+/** Tient la scène fixe de la page à son échelle : à chaque écran posé (`ECRAN_POSE`) et à chaque taille de la fenêtre. */
+export function tenirLaScene(): void {
+  document.addEventListener(ECRAN_POSE, aLaTailleDeReference);
+  window.addEventListener('resize', aLaTailleDeReference);
+}
 
 /** Les places d'un écran à surface (`.ecran-a-surface`), où une carte prend tout l'écran sous ses pièces : à côté du
  *  cartouche et du socle de `CADRES`, les ronds qui ouvrent, le panneau à droite, l'appel au-dessus du coin du socle, la
@@ -47,6 +145,8 @@ const prefixees = (prefixe: string, table: Record<string, number[]>): Record<str
 
 /** Le nombre de plaques que tient un rang des gestes de la fenêtre. */
 const PLAQUES_PAR_RANG = 6;
+/** Le rect de la plaque de rang `k` (dès 0) des gestes de la fenêtre, six par rang, les rangs l'un sous l'autre. */
+const placeDeLaPlaque = (k: number): Rect => [246 + 114 * (k % PLAQUES_PAR_RANG), 141 + 46 * Math.floor(k / PLAQUES_PAR_RANG), 105, 40];
 
 /** La table place → rect (x, y, largeur, hauteur) dans le fond de son cadre (`<cadre>/<place>`), la même dans tous les
  *  états et sur tous les écrans : ce qui manque à un état laisse sa place vide, rien ne glisse (fiche
@@ -75,12 +175,14 @@ export const PLACES: Readonly<Record<string, Rect>> = {
   'fenetre/pleine-gauche': [16, 14, 272, 172], 'fenetre/pleine-centre': [300, 14, 342, 172], 'fenetre/pleine-droite': [654, 14, 272, 172], 'fenetre/pleine-large': [300, 14, 626, 172],
   'fenetre/rubrique-1': [300, 14, 200, 16], 'fenetre/rubrique-2': [513, 14, 200, 16], 'fenetre/rubrique-3': [726, 14, 200, 16],
   'fenetre/carte-1': [300, 32, 200, 92], 'fenetre/carte-2': [513, 32, 200, 92], 'fenetre/carte-3': [726, 32, 200, 92],
+  /* le menu des autres moyens au bout de la tête d'une bande, au-dessus de ses cases */
+  'fenetre/autres-moyens': [880, 2, 46, 46],
   'fenetre/cible': [726, 14, 200, 112],
   /* ce que le choix vise, à la place du troisième emplacement : le portrait au rect de celui du camp de droite,
      l'identité et sa rangée à sa gauche */
   'fenetre/cible-portrait': [852, 14, 74, 92], 'fenetre/cible-identite': [726, 14, 116, 64], 'fenetre/cible-des': [726, 78, 116, 50], 'fenetre/cible-issue': [726, 112, 200, 14],
   'fenetre/gestes': [20, 141, 902, 40], 'fenetre/reserve': [20, 140, 214, 42], 'fenetre/testeurs': [702, 141, 219, 40], 'fenetre/saisie': [702, 141, 219, 40],
-  ...Object.fromEntries(Array.from({ length: 12 }, (_, k) => [`fenetre/plaque-${k + 1}`, [246 + 114 * (k % PLAQUES_PAR_RANG), 141 + 46 * Math.floor(k / PLAQUES_PAR_RANG), 105, 40] as Rect])),
+  ...Object.fromEntries(Array.from({ length: 12 }, (_, k) => [`fenetre/plaque-${k + 1}`, placeDeLaPlaque(k)])),
   'issue/suite': [0, 168, 560, 26], 'issue/geste': [153, 214, 254, 52],
   'carton/vignette': [20, 24, 140, 140], 'carton/tete': [184, 22, 734, 34], 'carton/texte': [184, 60, 734, 154],
   'identite-du-heros/portrait': [19, 15, 136, 168], 'identite-du-heros/reserves': [165, 15, 98, 168], 'identite-du-heros/nom': [19, 189, 244, 76],
@@ -94,8 +196,6 @@ export const PLACES: Readonly<Record<string, Rect>> = {
      le panneau n'en a pas (`plein`), sur celle du geste quand rien ne s'y décide (`corps-sans-geste`), le geste au pied */
   'colonne-droite/tete': [14, 20, 314, 48], 'colonne-droite/corps': [14, 74, 314, 262], 'colonne-droite/corps-sans-geste': [14, 74, 314, 312], 'colonne-droite/geste': [14, 346, 314, 40],
   'colonne-gauche/tete': [15, 20, 324, 50], 'colonne-gauche/corps': [15, 76, 324, 204], 'colonne-gauche/plein': [15, 20, 324, 232],
-  /* le geste qui commet un feuillet de la gestion, au pied fixe de son cadre */
-  'colonne-gestion/geste': [12, 490, 330, 40],
   /* la barre de l'actif (`tourDeCombat`) : ses onglets, une place par onglet, la rangée de l'onglet ouvert, ses plaques, trois
      par rang, ou ses gestes, cinq par rang, l'un sous l'autre, ce qu'elle ne tient pas défilant (`tourDeCombat`) ; autant de places que la plus grande
      surface d'`actions.json` en offre (`situation`, 27 ; `gestes`, 12) */
@@ -139,9 +239,10 @@ export const cartoucheAuTitre = (o: { icone: DessinDIcone; nom: string; sous: st
 /** Ce qu'un cadre porte à ses places, par nom de place ; une place sans contenu n'est pas posée. */
 export type AuxPlaces = Readonly<Record<string, string | false | null | undefined>>;
 
-/** Le rect de la place `nom` (`PLACES`). */
+/** Le rect de la place `nom` (`PLACES`) ; les plaques de la fenêtre au-delà de la table défilent sur des rangs de plus. */
 function rectDeLaPlace(nom: string): Rect {
-  const rect = PLACES[nom];
+  const [, rang] = /^fenetre\/plaque-(\d+)$/.exec(nom) ?? [];
+  const rect = PLACES[nom] ?? (rang && placeDeLaPlaque(Number(rang) - 1));
   if (!rect) throw new Error(`place ${nom} : hors de la table des places`);
   return rect;
 }

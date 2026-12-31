@@ -59,7 +59,7 @@ describe('le salon', () => {
   });
   it('rejoindre et héberger, celui qui se refuse fermé de sa raison ; « Rejoindre » joue le code et le nom', () => {
     const zones = { 'salon.etat': [], 'salon.gestes': [formulaire('heberger', 'Aucun réseau.', ['nom']), formulaire('rejoindre', null, ['code', 'nom']), bouton('fermer', 'Fermer', { salon: false })] };
-    const page = lire(salonDeScene({ zones, aide: 'Chacun sur son écran.', refus: null }, DESSINS));
+    const page = lire(salonDeScene({ zones, aide: 'Chacun sur son écran.', refus: null, decor: [] }, DESSINS));
     const heberger = page.querySelector<HTMLElement>('[data-verbe="heberger"] [data-a="formulaire"], [data-verbe="heberger"] .gs-appel')!;
     expect([ferme(heberger), heberger.querySelector('small')!.textContent]).toEqual([true, 'Aucun réseau.']);
     const joues: unknown[] = [];

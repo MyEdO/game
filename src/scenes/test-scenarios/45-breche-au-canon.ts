@@ -1,4 +1,5 @@
 import { groupeDeScenario } from './_heros';
+import { personnagesDeScene } from '../../noyau/monde/acteurDeScene';
 import { buildScene, type MapSpec } from '../../noyau/mapSpec';
 import { crewFormationSlots } from '../../noyau/monde/shipPostes';
 import type { AuthoredEnemy } from '../../noyau/monde/encounterAuthoring';
@@ -11,7 +12,7 @@ import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue
  * BRÈCHE AU CANON — une BATTERIE assaillante abat une porte de ville. Carte courte (14×18, 2 couches), authorée
  * comme `siege-enceinte` (`buildScene` + recette `cells`) :
  *  - au NORD, la batterie : des CANONS servis chacun par une ÉQUIPE COMPLÈTE (AA 79 l.11-16), le chef de pièce
- *    en `crewIds[0]`, les servants en FORMATION autour de l'affût (`crewFormationSlots`), tous qualifiés
+ *    en `servants[0]`, les servants en FORMATION autour de l'affût (`crewFormationSlots`), tous qualifiés
  *    (`projForPiece`, AA 79 l.5) ; l'IA cible la structure (rencontre `siege`) ;
  *  - quatre fantassins sur les flancs, prêts à passer la brèche ;
  *  - l'ENCEINTE, bande `#` de 2 cases d'épaisseur (rangées 9-10) percée d'UNE case de porte `D` (x7) : une seule
@@ -37,8 +38,8 @@ function batterie(cat: Catalogue): AuthoredEnemy[] {
   return AFFUTS.flatMap((pos, n) => {
     const i0 = n * (equipe + 1);
     const crewIds = Array.from({ length: equipe }, (_, k) => `enemy-${ENC}-${i0 + 1 + k}`);
-    const slots = crewFormationSlots({ pos, footprint: 2 }, { crewIds }, { heading: 'S' });
-    const affut: AuthoredEnemy = { engin: { id: PIECE }, pos, facing: 'S', postes: [{ engin: { id: PIECE }, crewIds }] };
+    const slots = crewFormationSlots({ pos, footprint: 2 }, {}, { heading: 'S' });
+    const affut: AuthoredEnemy = { engin: { id: PIECE }, pos, facing: 'S', postes: [{ engin: { id: PIECE }, servants: personnagesDeScene(...crewIds) }] };
     const servants: AuthoredEnemy[] = crewIds.map((_, k) => ({
       creature: { id: 'wolfgard-hohmann' }, pos: slots[k], facing: 'S', label: k === 0 ? 'Chef de pièce' : 'Servant de canon',
       skills: projForPiece(PIECE, cat),
@@ -108,7 +109,7 @@ export const scenario: TestScenario = {
   title: 'Brèche au canon',
   tests:
     "Brèche d'une porte de ville par une batterie menée par l'IA : trois canons à équipes complètes et qualifiées " +
-    "(postes `crewIds`, servants en formation), à bout portant d'une porte à une seule arête (recette `cells`) ; " +
+    "(postes servis, équipe en formation), à bout portant d'une porte à une seule arête (recette `cells`) ; " +
     "rencontre `siege` (l'IA cible la structure), `combat-aa-blessures: 'aa'` ; la porte passe en brèche en " +
     "3 Rounds au plus, les fantassins passent le tunnel.",
   partyNote: 'Groupe pré-tiré (Soldat / Chasseur / Sorcier / Tueur) dans la cour, derrière la porte.',

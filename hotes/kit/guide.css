@@ -13,7 +13,7 @@
 .gs-guide > .gs-parole { position: absolute; width: min(calc(100vw - 24px), max(330px, calc(600 * var(--u)))); box-shadow: 0 calc(10 * var(--u)) calc(40 * var(--u)) #000a; }
 .gs-guide > .gs-pointe { position: absolute; width: calc(26 * var(--u)); height: calc(26 * var(--u)); margin: calc(-13 * var(--u)); transform: rotate(45deg); background: var(--gs-precieux); z-index: -1; }
 /* sans bulle, la semaine 0 garde de quoi la passer */
-.gs-guide.gs-chrome:not(.gs-ecran) > .gs-outils { left: calc(24 * var(--u)); right: auto; top: max(26vh, 128px); }
+.gs-guide.gs-chrome:not(.gs-ecran) > .gs-outils { position: absolute; left: calc(24 * var(--u)); right: auto; top: max(26vh, 128px); }
 .gs-guide.gs-chrome > .gs-outils > .gs-outil { padding: calc(6 * var(--u)) calc(16 * var(--u)); background: rgba(var(--gs-fond), .85); border: 1px solid var(--gs-precieux); color: var(--gs-precieux); }
 @keyframes gs-guide { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .gs-guide.gs-chrome { animation: none; } }

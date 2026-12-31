@@ -56,7 +56,7 @@ const THEMES = {
   atelier: [...plateau, '../pions/sceneDEdition.css', 'paysage.css', ...enScene, 'plancheDeScene.css', '../pions/plateaux/plateaux.css', 'devantLaScene.css', 'fenetresDeScene.css', 'combatDeScene.css', 'rencontreDeScene.css', 'personnageDeScene.css', 'themes/atelier.css', '../pions/ficheDePnj.css', 'themes/atelier/impression.css'],
   'atelier-de-ville': [page, 'ecran.css', ...enScene, '../pions/immersion/immersion.css', '../pions/immersion/atelierEmprises.css'],
 };
-/** Les thèmes des pages restées à l'ancien kit, que `construireUnePage` refuse à toute autre du dépôt. */
+/** Les thèmes des pages restées à l'ancien kit. */
 const THEMES_ANCIENS = {
   gestion: [...comptoir, ...monde],
   edition: [...comptoir, ...partie, ...ancien('barreDEdition', 'voletsDEdition', 'inspecteurDEdition'), '../pions/sceneDEdition.css', ...ancien('carteDEdition')],
@@ -64,8 +64,18 @@ const THEMES_ANCIENS = {
     'fiche', 'themes/aventure/fiche', 'themes/aventure/services', 'themes/aventure/lieux'), ...enScene],
 };
 
-/** Ce qui prend encore un thème de l'ancien kit : l'éditeur, les projets restés à lui, et les recettes de leurs pages. */
-const A_L_ANCIEN_KIT = ['hotes/ancien', 'scripts/recette', ...PROJETS_A_L_ANCIEN_KIT];
+/** Les entrées qui prennent encore une feuille de l'ancien kit : l'éditeur, les projets restés à lui, et les recettes de leurs pages. */
+const A_L_ANCIEN_KIT = [...['hotes/ancien', ...PROJETS_A_L_ANCIEN_KIT].map((d) => `${d}/`), 'scripts/recette/editeur-campagne.ts', 'scripts/recette/gestion-domaines.ts'];
+
+/** Refuse une feuille de l'ancien kit à toute autre entrée du dépôt.
+ * @param {string} entree le chemin absolu de l'entrée
+ * @param {string[]} feuilles les chemins absolus des feuilles de la page */
+function refuserLAncienKit(entree, feuilles) {
+  const chemin = relative(DEPOT, entree).replaceAll('\\', '/');
+  const ancienne = feuilles.map((f) => relative(DEPOT, f).replaceAll('\\', '/')).find((f) => f.startsWith('hotes/ancien/'));
+  if (ancienne && !chemin.startsWith('..') && !A_L_ANCIEN_KIT.some((d) => chemin.startsWith(d)))
+    throw new Error(`${ancienne} est de l’ancien kit, fermé aux pages neuves : ${chemin} prend un thème parmi ${Object.keys(THEMES).join(', ')}`);
+}
 
 /** La page d'un projet, sa façade et son entrée relatives à sa racine.
  * @param {{ racine: string, sortie: string, facade: string, entree: string, titre: string, theme: keyof typeof THEMES | keyof typeof THEMES_ANCIENS }} projet
@@ -73,9 +83,6 @@ const A_L_ANCIEN_KIT = ['hotes/ancien', 'scripts/recette', ...PROJETS_A_L_ANCIEN
 export function construireUnePage({ racine, sortie, facade, entree, titre, theme }) {
   const aLAncien = Object.hasOwn(THEMES_ANCIENS, theme);
   if (!aLAncien && !Object.hasOwn(THEMES, theme)) throw new Error(`Thème de page inconnu : ${theme}`);
-  const chemin = relative(DEPOT, racine).replaceAll('\\', '/');
-  if (aLAncien && !chemin.startsWith('..') && !A_L_ANCIEN_KIT.some((d) => `${chemin}/`.startsWith(`${d}/`)))
-    throw new Error(`Le thème « ${theme} » est de l’ancien kit (hotes/ancien), fermé aux pages neuves : ${chemin} prend ${Object.keys(THEMES).join(', ')}`);
   const id = basename(racine);
   if (!/^[a-zA-Z0-9-]+$/.test(id)) throw new Error(`Identifiant de page invalide : ${id}`);
   const pleinEcran = theme === 'aventure';
@@ -182,7 +189,7 @@ export function deposerLesVillesDImmersion(sortie, villes = villesDImmersion()) 
   for (const { scenario, document, source, base, geometrie, label } of villes) {
     const destination = join(sortie, base);
     mkdirSync(destination, { recursive: true });
-    copyFileSync(geometrie, join(destination, 'ville.json'));
+    writeFileSync(join(destination, 'ville.json'), JSON.stringify(JSON.parse(readFileSync(geometrie, 'utf8'))));
     chemins[scenario] = { base, label, releve: !!source, document };
   }
   mkdirSync(join(sortie, 'vues'), { recursive: true });
@@ -316,7 +323,17 @@ const habillageDuKit = {
   },
 };
 
+/** Le texte de la feuille `f`. Une accolade non fermée y emboîterait toutes les feuilles collées après elle, sans erreur au navigateur.
+ * @param {string} f */
+function lireLaFeuille(f) {
+  const texte = readFileSync(f, 'utf8'), regles = texte.replace(/\/\*[\s\S]*?\*\//g, '');
+  if (regles.split('{').length !== regles.split('}').length) throw new Error(`Accolades mal fermées dans ${relative(DEPOT, f)}`);
+  return texte;
+}
+
 async function construire({ racine, sortie, facade, entree }, html, feuilleDePage, feuilles, greffons = []) {
+  refuserLAncienKit(resolve(racine, entree), feuilles);
+  const styles = feuilles.map(lireLaFeuille).join('\n');
   mkdirSync(sortie, { recursive: true });
   // Un seul paquet aux deux entrées, dont la façade exporte de plus ce que la page tire du dépôt avec elle. #5547
   const [{ output }] = await build({
@@ -333,7 +350,7 @@ async function construire({ racine, sortie, facade, entree }, html, feuilleDePag
     },
   });
   peserLeDemarrage(output, sortie);
-  writeFileSync(join(sortie, feuilleDePage), feuilles.map((f) => readFileSync(f, 'utf8')).join('\n'));
+  writeFileSync(join(sortie, feuilleDePage), styles);
   writeFileSync(join(sortie, 'index.html'), enveloppe(html));
   for (const feuille of ['kit.css', ...importees(join(KIT, 'kit.css'))]) copyFileSync(join(KIT, feuille), join(sortie, feuille));
   cpSync(join(KIT, 'polices'), join(sortie, 'polices'), { recursive: true });

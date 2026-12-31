@@ -748,7 +748,7 @@ describe('le journal rédige un Critique de Structure (#4574)', () => {
   it('chaque rangée de la table livrée se dit par son libellé, au tirage', () => {
     const cat = catalogueDuProcessus();
     const lignes = tableDesCritiquesDeStructure(cat).map((r) => redigerLEntree({ sorte: 'critiqueDeStructure', critique: lireCritiqueDeStructure(r.min, cat).critique }));
-    expect(lignes).toEqual(tableDesCritiquesDeStructure(cat).map((r) => `Critique de Structure : ${r.label}${r.trivial ? ' (Triviale).' : r.destroyed ? ' — Effondrement !' : '.'}`));
+    expect(lignes).toEqual(tableDesCritiquesDeStructure(cat).map((r) => `Critique de Structure : ${r.label}${r.blessures === 'triviale' ? ' (Triviale).' : r.blessures === 'detruite' ? ' — Effondrement !' : '.'}`));
   });
 
   it('la forme refuse une rangée sans sa table et une phrase à la place du Critique', () => {
@@ -1310,6 +1310,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
       [{ op: 'marcheDuPort', cause: 'sansAutrePort' }, 'Cobaye : aucun autre port connu sur la carte, la rumeur ne mène nulle part.'],
     ],
     embuscadeDeRoute: [[{ op: 'embuscadeDeRoute' }, 'Route de Cobaye : aucune embuscade ne s’y tient, l’alerte reste sans suite.']],
+    aLaVictoireEnRoute: [[{ op: 'aLaVictoireEnRoute' }, 'Cobaye : aucune embuscade n’a eu lieu, il n’y a rien à y gagner.']],
     perilDeMer: [[{ op: 'perilDeMer', peril: PERIL.id, evitePar: fixtureText('Talisman') }, `Cobaye évite ${PERIL.label} (Talisman).`]],
     navireHostile: [[{ op: 'navireHostile' }, 'Cobaye : le navire ne lui paraît pas une cible vulnérable, il passe son chemin.']],
     retirerLIvresse: [[{ op: 'retirerLIvresse' }, 'Cobaye n’est pas sous les effets de l’alcool.']],
@@ -1376,7 +1377,6 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     bourseIntacte: [[{ motif: 'bourseIntacte' }, t('if.noPurseEvent')]],
     etatPendantLEtape: [[{ motif: 'etatPendantLEtape', etat: { id: 'extenue' }, activite: 'Récupérer' }, 'Cobaye, Exténué pendant cette Étape, ne peut pas Récupérer.']],
     sansRumeurNeuve: [[{ motif: 'sansRumeurNeuve' }, 'Cobaye n’apprend aucune rumeur neuve sur un marché connu.']],
-    marinSansFiche: [[{ motif: 'marinSansFiche' }, 'Cobaye tombe sur un marin de l’équipage, qui n’a pas de fiche : sans effet.']],
     chuteSansDegat: [[{ motif: 'chuteSansDegat' }, t('fall.jumpSafe', { name: 'Cobaye' })]],
     guerisonReservee: [[{ motif: 'guerisonReservee' }, 'Cobaye ne se soigne pas ainsi : sa nature le lui interdit.']],
     soinMagiqueSeul: [[{ motif: 'soinMagiqueSeul' }, 'Seule la magie peut soigner Cobaye.']],

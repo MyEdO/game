@@ -136,8 +136,9 @@ describe.each([
     const servant = combattantDeTest({ id: 'servant', camp, pos: { x: 5, y: 5 } });
     const P = porteur('partenaire', camp, { x: 6, y: 5 }, [BOUCLIER]);
     const affut = spawnEnemy({ engin: 'baliste' }, 'affut', { x: 5, y: 4 }, sourceDeLaGraine, {
-      postes: [{ engin: { id: 'baliste' }, crewIds: [servant.id] }],
+      postes: [{ engin: { id: 'baliste' } }],
     });
+    affut.postes![0].crewIds = [servant.id];
     const tous = [affut, servant, P];
     applyShipPostes(tous);
     expect(tenu(servant, 'baliste')).toBeDefined();
@@ -151,11 +152,11 @@ describe.each([
     for (const X of [T, P]) {
       X.engagedWith = [ennemi.id];
       ennemi.engagedWith = [...(ennemi.engagedWith ?? []), X.id];
-      expect(peutFuir({ active: X, battle, scene: null })).toBe(false);
+      expect(peutFuir({ active: X, battle, scene: null }, catalogueDuProcessus())).toBe(false);
       expect(refusDEsquiveDeDesengagement({ active: X, battle, scene: null }, catalogueDuProcessus())).toBeNull();
       poserLEtat(X, COND.brise, 1, catalogueDuProcessus());
       expect(refusDuBinome(null, battle, X)).toBeNull();
-      expect(peutFuir({ active: X, battle, scene: null })).toBe(true);
+      expect(peutFuir({ active: X, battle, scene: null }, catalogueDuProcessus())).toBe(true);
     }
   });
 

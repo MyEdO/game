@@ -11,13 +11,12 @@ import { designe, gesteDuBouton, gesteOuRefus, presse, saisieALaPlace, type Dess
 import { caseDeCarac, mesureDesBlessures } from './fiche';
 import { cartouche } from './figures';
 import { bascule } from './jet';
-import { apercuDe, esc, moinsPlus, picto, rond, type Reglage } from '../kit/kit';
-import { medaillon, plaque } from './primitives';
+import { apercuDe, esc, moinsPlus, picto, type Reglage } from '../kit/kit';
+import { medaillon, plaque, sceau, rondEnMarque } from './primitives';
 import { filet, mention, type GenreDeChose } from './primitives';
 import { ligneDeListe, puce as puceDeListe, separateur } from '../kit/listes';
 import { champ } from '../kit/saisies';
 import { d10, disque, rangDePas, reserves } from './primitives';
-import { sceau } from '../kit/marques';
 import { defile, prose } from '../kit/pages';
 import { de, etiquette, titre } from './primitives';
 import { glose, ligne, nom as nomme, rubrique, sousTitre } from '../kit/textes';
@@ -250,7 +249,7 @@ export const PIECES = {
   },
   /** Chaque Talent acquis en ligne cochée, en deux colonnes, sous la rubrique de la place. */
   acquis: (els: readonly Element[], p: MotsDeLaPiece, d: DessinsDeLHote) =>
-    `${rubrique({ texte: esc(p.rubrique ?? '') })}<div class="deux">${els.map((e) => ligneDeListe({ marque: rond(d.icone('interface/fait'), 'Fait', '', 'menu', { arme: true, marque: true }), nom: nomPrecise(pageDe(e)), cle: esc(pageDe(e)?.nom ?? ''), apercu: e.type === 'puce' ? e.apercu : undefined, fin: `<span class="raison">${MOTS.acquis}</span>` })).join('')}</div>`,
+    `${rubrique({ texte: esc(p.rubrique ?? '') })}<div class="deux">${els.map((e) => ligneDeListe({ marque: rondEnMarque(d.icone('interface/fait'), 'Fait', 'menu', true), nom: nomPrecise(pageDe(e)), cle: esc(pageDe(e)?.nom ?? ''), apercu: e.type === 'puce' ? e.apercu : undefined, fin: `<span class="raison">${MOTS.acquis}</span>` })).join('')}</div>`,
   /** Les Talents tirés, sous leur compte au dé de leur table : chacun son jet au dé, son nom, son état, son
    *  utilisation (à la cire tant qu'elle reste à préciser) et sa relance ; chacun se presse, ce qui ouvre son détail ;
    *  avant le dé, le geste qui les tire ; à leur suite, ce qu'aucun tiré n'apparie (l'utilisation d'un Talent octroyé). */

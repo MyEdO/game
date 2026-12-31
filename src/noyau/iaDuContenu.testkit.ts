@@ -687,7 +687,7 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
   };
   const accelerateur = entreeDe('spells', 'distorsion-temporelle', cat);
   const affut = (x: number, y: number, crewIds: string[] = []): Combatant => combattantDeTest({
-    id: 'affut', label: 'affut', camp: 'ennemis', pos: { x, y }, weapons: [], inert: true, wounds: blessuresDeBase(0), postes: [hydratePoste({ engin: { id: 'baliste' }, crewIds }, 'baliste', cat)],
+    id: 'affut', label: 'affut', camp: 'ennemis', pos: { x, y }, weapons: [], inert: true, wounds: blessuresDeBase(0), postes: [{ ...hydratePoste({ engin: { id: 'baliste' } }, 'baliste', cat), crewIds }],
   });
   /** Le duel naval, ses navires à portée de tir : la coque adverse, `retouche` faite. */
   const duel = (retouche?: (navire: Combatant, equipage: Combatant[]) => void) => (): string => {
@@ -711,9 +711,13 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
   const durable = sortDurable(cat);
   const projectiles = sortsDuCombat(cat).filter((x) => x.missile).sort((a, b) => (b.cn ?? 0) - (a.cn ?? 0));
   const projectile = garanti(projectiles[0], 'projectile', 'sort');
+  /** Une Mutation qui ouvre un Sort sans Test, et ce Sort, que son porteur connaît aussi. */
+  const ouvrante = garanti(collectionDuCatalogue('mutations', cat).flatMap((mutation) =>
+    (mutation.passive ?? []).flatMap((o) => (o.op === 'sortOuvert' && o.sansTest && o.spell ? [{ mutation, sort: sortNomme(o.spell.id) }] : [])))[0], 'sortOuvert', 'Mutation');
   const lanceur = (over: SurchargeDeCombattant = {}) => expert({ spells: [projectile.id], talents: [...talents, ...exigencesDuSort(projectile, talentsDeLanceur(cat), cat).talents], ...over });
   return {
     lanceur: { combattants: () => [lanceur(), adversaire(1, 9, 5)] },
+    sortOuvertSansTest: { combattants: () => [expert({ spells: [ouvrante.sort.id], mutations: [ouvrante.mutation], talents: [...talents, ...exigencesDuSort(ouvrante.sort, talentsDeLanceur(cat), cat).talents] }), adversaire(1, 5, 5)] },
     reserveFaite: { combattants: () => [pret(lanceur(), projectile), adversaire(1, 9, 5)] },
     sousUnSort: {
       combattants: () => [lanceur(), allie(3, 6), adversaire(1, 9, 5)],

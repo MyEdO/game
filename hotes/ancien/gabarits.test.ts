@@ -5,8 +5,7 @@ import { zonesDeLEditeur } from '../../src/hote/editeur/vues';
 import type { Bouton, Choix, Element, Entite, Jeu, Ligne } from '../../src/hote/elements';
 import { emptyNarratif, emptyScene, ouvrirLEdition } from '../../src/noyau/index';
 import type { ProjetDEdition } from '../../src/noyau/sceneEditLecture';
-import { CADRES } from '../kit/ecran';
-import { PLACES } from './ecran';
+import { PLACES, CADRES } from './ecran';
 import { jeuDuClic, type DessinsDeLHote } from '../kit/elements';
 import { GABARITS, monterEnPanneaux } from './gabarits';
 

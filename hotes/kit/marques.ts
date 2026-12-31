@@ -1,12 +1,8 @@
 /** Les marques du kit (#5220) : le sceau de cire et la réglette. Chaînes HTML que dessine `kit.css`. */
 import { picto, type DessinDIcone } from './kit';
 
-type TailleDeSceau = 'menu' | 'petit' | 'moyen' | 'grand' | 'maitre';
-/** Le sceau de cire : un pictogramme gravé (`picto`) ou un chiffre, nombre ou chiffres écrits (`05` d'un d100), rien pour
- *  une chaîne vide ; `etat` : réussite, réussite critique (cerclée d'or) ou empreinte vide ; `de` : le dé dont le chiffre
- *  est le jet, écrit dessous. */
-export const sceau = (contenu: DessinDIcone | string | number, taille: TailleDeSceau = 'petit', { etat = '', de = '' }: { etat?: '' | 'reussite' | 'critique' | 'vide'; de?: string } = {}) =>
-  `<div class="sceau ${taille}${etat === 'critique' ? ' reussite critique' : etat ? ` ${etat}` : ''}${de ? ' de' : ''}" data-primitive="sceau">${typeof contenu === 'object' ? picto(contenu, { menu: 12, petit: 15, moyen: 20, grand: 26, maitre: 32 }[taille], '', 1.9) : contenu === '' ? '' : `<b>${contenu}</b>`}${de ? `<i>${de}</i>` : ''}</div>`;
+/** Le sceau de cire où se grave le pictogramme `dessin`. */
+export const sceau = (dessin: DessinDIcone): string => `<div class="sceau" data-primitive="sceau">${picto(dessin, 12, '', 1.9)}</div>`;
 
 /** La réglette : la part `part` (de 0 à 1) d'une valeur réglée ; `largeur` en px, ou celle de son hôte (`null`) ;
  *  `prise`, les attributs du champ qu'elle porte quand elle se règle (ses bornes, sa valeur, son nom), à la souris, au

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { expect, it } from 'vitest';
 import { dessinDeLIcone } from '../../src/hote/icones';
-import { CADRES } from '../kit/ecran';
+import { CADRES } from './ecran';
 import { GABARITS, monterEnPanneaux } from './gabarits';
 import { lieuDAventure } from './lieuxDAventure';
 import { attributsDAventure } from './piecesDAventure';

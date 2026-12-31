@@ -1,5 +1,5 @@
 /**
- * Règles des gabarits de Troll jouées par le noyau (TT 10 l.153, l.167, l.181, l.227) : le Trait que l'attaque de zone
+ * Règles des gabarits de Troll jouées par le noyau (TT 10 l.153, l.167, l.181, l.227), et l'Effondrement du fanatique (EER 079 l.315) : le Trait que l'attaque de zone
  * confère tire à ses touches (`appliquerLaManoeuvreSurCible`), le dé d'un Trait divisé par un passif (`jetDeTraitDivise`), un Trait
  * accordé tant que le porteur n'a ni bougé ni agi (`aBougeOuAgi`), un Trait accordé hors de son terrain
  * (`horsDeSonTerrain`). Les Traits du livre sont des fixtures de même forme, posées au catalogue du banc.
@@ -150,6 +150,30 @@ describe('Pas une butte — Furtif tant que le Troll n’a ni bougé ni agi (TT 
     const troll = ouvrir([{ id: 'discret-de-test' }, { id: 'butte-de-test' }]);
     expect(discretion(troll)).toBe(bonus(troll.characteristics.agilite));
     expect(discretion(finirLeTour({ movementUsed: 2 }))).toBe(bonus(troll.characteristics.agilite));
+  });
+});
+
+describe('Effondrement du fanatique — une chance sur cinq par tour, après le premier où il a tournoyé (EER 079 l.315)', () => {
+  const effondre = () => (relu('t').conditions ?? []).some((c) => c.id === 'inconscient');
+  /** Un combat de `tours` fins de tour, le fanatique y agissant ou non : s'est-il effondré, tour par tour ? */
+  const jouer = (tours: number, acted: boolean) => {
+    combat([{ id: 'effondrement-du-fanatique' }]);
+    return Array.from({ length: tours }, () => {
+      banc.setState({ battle: { ...get().battle!, acted } });
+      fireTurnEndTriggers(get, banc.setState, relu('t'));
+      draineEtapes(get);
+      return effondre();
+    });
+  };
+
+  it('jamais au premier tour, ni sans avoir agi', () => {
+    expect(Array.from({ length: 60 }, () => [jouer(1, true), jouer(4, false)].flat().some(Boolean)).some(Boolean)).toBe(false);
+  });
+
+  it('au deuxième, environ un sur cinq', () => {
+    const chutes = Array.from({ length: 200 }, () => jouer(2, true)[1]).filter(Boolean).length;
+    expect(chutes).toBeGreaterThan(20);
+    expect(chutes).toBeLessThan(60);
   });
 });
 

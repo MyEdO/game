@@ -481,8 +481,7 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             pistes de musique), `mapQC.ts` (harnais d'atteignabilité d'une carte),
                             `planDefects.ts`, `dialogueLibelle.ts` (le libellé d'une réponse qui recopie
                             ce que la fenêtre annonce, lu aussi par `scripts/guards/lib/dialogueLabelTest.mjs`).
-                            Modèles-vues que tout hôte dessine : `poste.ts` (l'assignation à un poste),
-                            `stations.ts` (les stations d'une scène pour la vue du dessus). Sans hôte (mur `murs/sans-hote`) : le RNG de bataille
+                            Modèles-vues que tout hôte dessine : `poste.ts` (l'assignation à un poste). Sans hôte (mur `murs/sans-hote`) : le RNG de bataille
                             (`battleRng.ts`) naît de la graine fixe `GRAINE_INITIALE_DE_BATAILLE`, que
                             l’hôte ré-ensemence (`seedBattleRng`). Les ACTIONS de jeu (`ActionsDuNoyau`) naissent de fabriques
                             `(get, set) => actions`, une par concept, rangées dans le module du concept
@@ -562,9 +561,13 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
   partyFlow.ts                équipement, avancement PX, consommables de fiche, butin
   merchantFlow.ts             marchand : réassort, panier, achat/vente/réparation, Marchandage, Évaluation
   travelFlow.ts               voyage jour par jour (temps, fatigue, péripéties d10+auteur, interruption/reprise)
+  etapesDuJour.ts             les Étapes qu'un jour ouvre ou clôt : Météo, postes, camp, fin ; meteoPrevue.ts, le temps tombé d'avance
+  travelPostes.ts             postes d'une Étape, bande et bilan ; rolesDeMarche.ts, les postes offerts et le rôle de chacun
+  campDuTrajet.ts             Activité de plus et camp du soir : la fenêtre du convenu, le choix de chacun, la nuit
+  finDuTrajet.ts              porte unique d'un trajet qui se retire (`quitterLeTrajet`, `onFinDuVoyage`)
   evenementDuJour.ts          l'événement raconté du jour d'un trajet, tous milieux : `noteEvent`, seul écrivain de
                               `TravelPlan.evenements`, et `rangerLesEvenements`, appelé par chaque sortie de jour
-  billetFlow.ts               billet d'un passage payant : offre de départ (estimation = débit), billet en main, Marchandage du billet
+  billetFlow.ts               billet d'un passage payant : offre de départ (estimation = débit), billet en main d'une compagnie, Marchandage du billet
   upkeep.ts, entretien/       entretien QUOTIDIEN (#T3 cascade : rations/faim + maladies + convalescence
                               des critiques, jours CALENDAIRES) + purge des effets a duree d'horloge
                               (castPenalties/ActiveEffect.untilTime) — anti-double-comptage lastUpkeepDay
@@ -578,8 +581,8 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             ne lisent ni ne posent d'état de combat ni de flux : IA (`ai.ts`), apparition
                             (`spawn.ts`), navires (`ship*.ts`), narratif de
                             campagne, pièces, vision, authoring ASCII (`asciiMap.ts`, et son export inverse `sceneToAscii.ts`).
-  monde/scene.ts            SCÈNE : fonctions PURES (tuiles, murs, portes, relief) + 42 types exportés,
-                            dont 25 `z.infer` des schémas de `data/schemas/defs-scenes/`. Restent 17
+  monde/scene.ts            SCÈNE : fonctions PURES (tuiles, murs, portes, relief) + 41 types exportés,
+                            dont 24 `z.infer` des schémas de `data/schemas/defs-scenes/`. Restent 17
                             MANUSCRITS : `Scene`, `SceneDeLaPartie` (la scène et ce que la partie y change),
                             `SolPose`, `BatimentDeplace`, `PorteurDeVerrous`, `SceneEntity`, `SceneDuVolume` (la scène vue par son
                             volume, tirée de `CHAMPS_DU_VOLUME`), `SceneDesToits`, `SceneDuBati` et
@@ -788,8 +791,7 @@ hotes/pions/                LE PLATEAU DES PIONS ET SES ÉCRANS (#5200, #5220, z
                             le portrait d'un combattant au buste de son pion, trouvé par son id dans la partie que
                             le projet donne à lire (`combattantDeLEcran`) ; `gloserLeLivre`, le glossaire des abréviations du livre, ici et
                             non au kit, qui n'écrit aucun libellé ; `installerLaPage`, les survols de la page et ce qui
-                            pose chaque vue rendue, son glossaire et sa scène à la hauteur d'un gabarit,
-                            `ajusterLaScene`), `pions.css` (assemblé selon le thème de la page).
+                            pose chaque vue rendue, son glossaire), `pions.css` (assemblé selon le thème de la page).
 hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : sans aucun import hors des types de `hote`. Tout écran d'un
                             jeu ou d'un outil se compose de ses pièces en scène (`*DeScene.ts`, classes `gs-…`) ; quelle page, quel
                             écran déjà fait et quelle pièce prendre : [faire un écran](ecrans.md). `piecesDeScene.ts` porte les

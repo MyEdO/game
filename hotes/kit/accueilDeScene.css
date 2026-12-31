@@ -109,7 +109,7 @@ body:has(.gs-pause) .gs-hors-partie > .gs-chrome { visibility: hidden; }
   .gs-salon { justify-content: flex-start; }
   .gs-salon > :is(form, .gs-panneau) { flex: none; align-self: stretch; width: auto; }
   .gs-table > .gs-code-de-la-table { align-self: flex-start; }
-  .gs-sieges { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gs-sieges { flex: none; grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .gs-table > footer { flex-direction: column-reverse; align-items: stretch; margin-top: auto; }
   .gs-signalement .gs-formulaire { grid-template-columns: minmax(0, 1fr); }
 }
@@ -121,7 +121,11 @@ body:has(.gs-pause) .gs-hors-partie > .gs-chrome { visibility: hidden; }
   .gs-accueil > .gs-au-menu > * { flex: none; }
   .gs-accueil > .gs-au-menu > .gs-lisere { display: none; }
   .gs-accueil > .gs-barre { grid-area: 2 / 1; justify-self: start; }
+  .gs-rang-d-ecus { overflow: auto hidden; pointer-events: auto; scrollbar-width: thin; padding-top: calc(12 * var(--u)); }
+  .grande-scene .gs-rang-d-ecus > button { flex: 1 0 88px; }
+  .gs-rang-d-ecus > :disabled .ecu { width: 46px; height: 54px; }
   .gs-ecran:is(.gs-salon, .gs-table) { overflow: auto; pointer-events: auto; grid-template-rows: none; }
+  .gs-ecran.gs-table { grid-template-rows: auto auto max-content auto; }
   .gs-signalement textarea { min-height: 80px; }
   .gs-image > img { max-height: 90px; }
 }

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { apercuDe, esc, moinsPlus, portrait, reposerLesRondsDuZoom, rond, rondsDuZoom } from './kit';
 import { ligneDeListe, plierLesLignes, defilerAuBesoin, montrerLesCochees } from './listes';
 import { defile } from './pages';
-import { reglette, sceau } from './marques';
+import { reglette } from './marques';
 import { champ, segments } from './saisies';
 import { glose } from './textes';
 
@@ -24,13 +24,6 @@ describe('les primitives du kit', () => {
     const ferme = poser(rond({ trace: '<path d="M1 1h2"/>' }, 'Journal', 'data-a="journal"', 'moyen', { ferme: true })).querySelector('button')!;
     expect([ferme.disabled, ferme.getAttribute('aria-label'), ferme.dataset.a]).toEqual([true, 'Journal', 'journal']);
     expect(poser(rond(2, 'Deux', '')).querySelector('button > div > b')?.textContent).toBe('2');
-  });
-
-  it('le rond en marque est une image nommée à l’habit du rond, qui ne se presse pas', () => {
-    const r = poser(rond({ trace: '<path d="M1 1h2"/>' }, 'Fait', '', 'menu', { arme: true, marque: true }));
-    const m = r.querySelector<HTMLElement>('.bouton-rond')!;
-    expect([r.querySelector('button'), m.tagName, m.getAttribute('role'), m.getAttribute('aria-label'), m.dataset.bulle]).toEqual([null, 'SPAN', 'img', 'Fait', undefined]);
-    expect(m.className).toBe(poser(rond({ trace: '<path d="M1 1h2"/>' }, 'Fait', '', 'menu', { arme: true })).querySelector('button')!.className);
   });
 
   it('les ronds du zoom reposés gardent le focus sur le rond qui le tenait, sauf fermé à sa borne (#6549)', () => {
@@ -110,15 +103,7 @@ describe('les primitives du kit', () => {
     expect(listes.map((l) => l.scrollTop)).toEqual([60, 20, 20, 0]);
   });
 
-  it('le sceau écrit un chiffre, nombre ou chiffres écrits, et grave un pictogramme', () => {
-    const contenu = (c: Parameters<typeof sceau>[0]) => poser(sceau(c, 'grand')).querySelector('.sceau')!;
-    expect([contenu(7), contenu('05')].map((e) => e.querySelector('b')?.textContent)).toEqual(['7', '05']);
-    expect(contenu({ trace: '<path d="M0 0"/>' }).querySelector('svg[data-primitive="picto"]')).not.toBeNull();
-    expect(contenu('').children.length).toBe(0);
-  });
-
-  it('le portrait d’une place libre est de fer, vide ; choisi, il porte son halo', () => {
-    expect(poser(portrait('<svg></svg>', 'libre', { taille: 'grand' })).querySelector('.portrait.fer.vide')).not.toBeNull();
+  it('le portrait choisi porte son halo', () => {
     expect(poser(portrait('<svg></svg>', 'groupe', { taille: 'grand', choisi: true })).querySelector('.portrait.laiton.groupe.choisi')).not.toBeNull();
   });
 

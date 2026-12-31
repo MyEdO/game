@@ -4,7 +4,7 @@ import type { ZonesDeLaSuite } from '../../src/hote/ecran/ensemble';
 import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import type { Entite, Ligne } from '../../src/hote/elements';
 import { panoramaDeLaColonie } from './cote';
-import type { CADRES } from '../kit/ecran';
+import type { CADRES } from './ecran';
 import { champ } from '../kit/saisies';
 import { type DessinsDeLHote, type GesteDePage, dansLaCarte } from '../kit/elements';
 import { carteDeLEntite, dessinerLesElements } from './elements';

@@ -252,7 +252,7 @@ export {
   leDieuReprouveLePort,
 } from '../engine/magic';
 export { dureJusquALaMort, formatDiseaseTime, sansEcheance } from '../engine/disease';
-export { corruptionThreshold } from '../engine/corruption';
+export { avecSesLocalisations, corruptionThreshold } from '../engine/corruption';
 export { HEAL_SKILL, actesDeSoin, libelleDeLActe, retraitParSoins, type HealMode } from '../engine/healing';
 export type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs/enums';
 export type { Prix, PrixSansTirage, SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
@@ -538,7 +538,9 @@ export {
   aAgiCeRound,
 } from './monde/combatants';
 export { chanceDisponible } from './reserveCommune';
-export { labelEmplacement, seatSlotsOf, type SeatOccupant } from './monde/seating';
+export { seatSlotsOf } from './monde/seating';
+export { acteursOfferts, memeActeur } from './monde/acteurDeScene';
+export type { ActeurDeScene } from '../data/schemas/defs-scenes/communs';
 export { assoirALaPlace } from './sceneEdit/entites';
 export { ECRITURES_DES_PORTEURS } from './sceneEdit/registres';
 export { retraitOffert, type PatchDeZone } from './sceneEdit/porteurs';
@@ -632,6 +634,7 @@ export {
   refusDOuvrage,
   refusDeLaValeur,
   refusDeRetrait,
+  refusDuPatch,
   refusDuRenommage,
   refusDuTirage,
   tirageOffert,
@@ -756,7 +759,6 @@ export { faitsDeLancement } from './codex/categories/magie';
 export { tokenizeLinks } from './codex/relations';
 export { buildingsMeta } from './monde/buildings';
 export { FACADE_APPEARANCE_IDS, apparencesDeLOuverture } from './monde/facades';
-export { ciblesDAncreDeBataille } from './massBattleFlow';
 export { allMusicDefs } from '../data/schemas/sons/musique';
 export { musiqueDeLaPartie } from './musiqueDeLaPartie';
 export { BORNES_D_OUVERTURE, DEFAUTS_D_OUVERTURE } from './sceneEdit/architecture';
@@ -788,6 +790,7 @@ export {
   secretAuteur,
   verrousAuteur,
   type Verrou,
+  type WallSeg,
   setDoorOpen,
   setStructureDown,
   startOf,
@@ -1007,7 +1010,7 @@ export { coutDeReparation, objetsAReparer, prixDAchat } from './merchantFlow';
 export { acheteurDeLEtal } from './preneurDeLEtal';
 export { bourseDeLaCompagnie, orDeLaPartie, refusDuMontant, totalDesBourses } from './bourseFlow';
 export { marcheEnVue, marcheSousLaSequence, partsDuGroupe, type MarcheEnVue, type PartDuGroupe } from './marcheEnVue';
-export { marcheursEnVue, type MarcheurEnVue } from './travelPostes';
+export { marcheursEnVue, type MarcheurEnVue } from './rolesDeMarche';
 export {
   avitaillementEnVue,
   escaleEnVue,

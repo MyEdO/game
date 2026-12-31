@@ -4,9 +4,9 @@
  * les points de Chance qu'il peut y mettre, et les Tests entre lesquels il choisit. Chaînes HTML que dessine `devantLaScene.css`.
  */
 import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
-import type { Bouton, Choix, Element, Jet } from '../../src/hote/elements';
+import type { Bouton, Choix, Jet } from '../../src/hote/elements';
 import { designe, joue, quiJette, type DessinsDeLHote } from './elements';
-import { de } from './epreuve';
+import { de, deLaRangee } from './epreuve';
 import { enjeuxDe, issuesDuTest, calcul, paragraphes, TUS } from './jetDeScene';
 import { esc, majuscule } from './kit';
 import { pucesDeScene, rondDeScene, type PuceDeScene } from './piecesDeScene';
@@ -22,9 +22,6 @@ export function rangeesDeLaBande(z: Zones): Jet[] {
   const seul = jets.filter((j) => j.reserves).length < 2 && !de(z['fenetre.corps'] ?? [], 'ligne').some((l) => l.id === VERDICT);
   return jets.length > 1 && !seul && jets.every((j) => j.combattant !== null && /^(jet|rangee\/\d+|jets\/\d+\/\d+)$/.test(j.id)) ? jets : [];
 }
-
-/** L'élément `e`, bouton ou choix, ne joue-t-il que la rangée de l'un de `jets` ? */
-export const deLaRangee = (e: Element, jets: readonly Jet[]): boolean => jets.some((j) => e.id.endsWith(`/${j.combattant}`));
 
 const puceDuBouton = (b: Bouton, tenue?: boolean): PuceDeScene => ({ nom: b.libelle, attrs: `${designe('bouton', b.id)} ${joue(b.jeu)}`, ...(tenue === undefined ? {} : { tenue }) });
 

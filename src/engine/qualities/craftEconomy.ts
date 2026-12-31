@@ -2,11 +2,14 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { qualitesDArtisanat } from '../../data/schemas/catalogue/objets';
 import type { Id } from '../../data/schemas/grammaire/ref';
+import type { factureSchema } from '../../data/schemas/grammaire/valeurs/enums';
 import type { ClasseDeQualite, ClasseDeRune } from '../../data/schemas/grammaire/reference';
 import { encDeLObjet, qualitesDeLObjet, type QualityCarrier } from './dispatch';
 import { AVAILABILITIES, type Availability, type LigneDeDR, type QualityInstance } from '../types';
 import { fromBrass, priceToMoney, toBrass, type Money } from '../money';
 import { groupMatch } from '../groups';
+
+type Facture = (typeof factureSchema.options)[number];
 
 /** La Qualité `id` est-elle celle d'une matière, dont le prix (`facteurDePrix`) compte déjà ce qu'elle confère. DPG 23 l.107 */
 const prixDUneMatiere = (id: string, cat: Catalogue): boolean => {
@@ -26,6 +29,10 @@ export function craftAtoutCount(c: QualityCarrier | undefined, cat: Catalogue = 
 export function craftDefautCount(c: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   return craftDefs(c, cat).filter((r) => r.data?.polarite === 'defaut').length;
 }
+
+/** La facture de `c` : `defectueuse` avec un Défaut, `soignee` avec un Atout, `ordinaire` sinon. LDB 60 l.11, l.42 */
+export const factureDe = (c: QualityCarrier | undefined, cat: Catalogue): Facture =>
+  (craftDefautCount(c, cat) > 0 ? 'defectueuse' : craftAtoutCount(c, cat) > 0 ? 'soignee' : 'ordinaire');
 
 /** LDB 60 l.11, l.42 ; HEPG 09 l.76, l.89 */
 export function craftPriceFactor(c: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number {

@@ -370,6 +370,9 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'soulever': return { op: 'soulever', metres: 2 };
     case 'sansDefense': return { op: 'sansDefense' };
     case 'conditionWard': return { op: 'conditionWard', etats: [''] };
+    case 'sequelleRefusee': return { op: 'sequelleRefusee', traumas: [''] };
+    case 'caracteristiqueNulle': return { op: 'caracteristiqueNulle', characteristic: 'dexterite' };
+    case 'coupsDetournes': return { op: 'coupsDetournes', de: 'corps', vers: 'tete' };
     case 'localisationAbsente': return { op: 'localisationAbsente', localisations: ['tete'] };
     case 'damageArmour': return { op: 'damageArmour', matiere: 'cuir' };
     case 'echecDExposition': return { op: 'echecDExposition', volet: 'froid' };
@@ -457,7 +460,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'maxWeaponHands': return { op: 'maxWeaponHands', hands: 1 };
     case 'detruireLObjet': return { op: 'detruireLObjet', vise: 'armeVisee' };
     case 'disarm': return { op: 'disarm' };
-    case 'handGate': return { op: 'handGate' };
+    case 'handGate': return { op: 'handGate', tantQue: { id: '' } };
     case 'senseLoss': return { op: 'senseLoss', sense: 'vue' };
     case 'loseTurn': return { op: 'loseTurn' };
     case 'removeShipPoste': return { op: 'removeShipPoste', familles: ['canon'] };
@@ -479,6 +482,9 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'shipCritical': return { op: 'shipCritical', localisation: 'aleatoire', count: 1 };
     case 'navireMod': return { op: 'navireMod', m: -1, jusqua: 'carenage' };
     case 'testEtenduDeChacun': return { op: 'testEtenduDeChacun', ...testNeuf({ characteristic: 'force' }), label: 'Test étendu', drCible: 10, stake: { key: { dataset: 'flux', kind: 'test-etendu' } }, maladresse: [{ op: 'wounds', amount: 1 }] };
+    case 'testEtenduEnRoute': return { op: 'testEtenduEnRoute', ...testNeuf({ characteristic: 'force' }), label: 'Test étendu', drCible: 10, stake: { key: { dataset: 'flux', kind: 'test-etendu' } }, reussite: { kind: 'sequence', etapes: [] } };
+    case 'enfoncerEnRoute': return { op: 'enfoncerEnRoute', label: 'Porte', doorBE: 3, doorB: 10, reussite: { kind: 'sequence', etapes: [] } };
+    case 'cederUneBete': return { op: 'cederUneBete', taille: 'moyenne', sinon: { kind: 'sequence', etapes: [] } };
     case 'meteoImposee': return { op: 'meteoImposee', jours: { dice: { n: 1, sides: 10 } }, meteo: { vent: { id: 'calme-plat' } } };
     case 'cargaison': return { op: 'cargaison', enc: { dice: { n: 1, sides: 100 } } };
     case 'provisions': {

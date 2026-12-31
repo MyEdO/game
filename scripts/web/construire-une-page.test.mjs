@@ -9,7 +9,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync }
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { MARQUE, sortir, sortirLeCorps } from './complements.mjs'
+import { CORPS, MARQUE, sortir, sortirLeCorps } from './complements.mjs'
 import { maisonsServies } from './maisons-servies.mjs'
 import { construireUnePage, construireUnePlanche, deposerLesRessourcesDImmersion } from './construire-une-page.mjs'
 import { clotureDImports } from '../guards/lib/importGraph.mjs'
@@ -125,8 +125,24 @@ test('le volume d’un décor et les listes de noms d’une race sortent, si cou
 
 test('le corps d’un paquet de campagne sort dans l’ordre de ses clés, son identité reste (#5004)', () => {
   const paquet = { narratif: { objectifs: ['but'] }, id: 'arene', scenes: ['cour'], label: 'L’Arène', worldMap: { places: ['bourg'] } }
-  assert.deepEqual(sortirLeCorps(paquet), [{ objectifs: ['but'] }, ['cour'], { places: ['bourg'] }])
+  assert.deepEqual(sortirLeCorps(paquet, CORPS[0].cles), [{ objectifs: ['but'] }, ['cour'], { places: ['bourg'] }])
   assert.deepEqual(paquet, { narratif: MARQUE, id: 'arene', scenes: MARQUE, label: 'L’Arène', worldMap: MARQUE })
+})
+
+test('les secteurs d’une ville sortent du paquet, et se lisent à leur place (#8044)', async () => {
+  const racine = mkdtempSync(join(tmpdir(), 'construire-une-page-'))
+  try {
+    const source = cheminDuDepot('src/scenes/villes/batiments-du-reikland.json')
+    writeFileSync(join(racine, 'page.ts'), `export { default as ville } from ${JSON.stringify(source)};\n`)
+    writeFileSync(join(racine, 'facade.ts'), 'export const facade = true;\n')
+    const sortie = join(racine, 'dist')
+    await construireUnePage({ racine, sortie, facade: 'facade.ts', entree: 'page.ts', titre: 'Ville', theme: 'gestion' })
+    assert.ok(!readFileSync(join(sortie, 'noyau.js'), 'utf8').concat(readFileSync(join(sortie, 'jeu.js'), 'utf8')).includes('emprises'))
+    const { ville } = await import(pathToFileURL(join(sortie, 'jeu.js')).href)
+    assert.deepEqual(ville, JSON.parse(readFileSync(source, 'utf8')))
+  } finally {
+    rmSync(racine, { recursive: true, force: true })
+  }
 })
 
 test('une page dont l’entrée attend un paquet trop lourd ne se construit pas (#7810)', async () => {
@@ -167,9 +183,27 @@ test('le projet choisit un thème du kit sans fournir de chemin de feuille', () 
   }
 })
 
-test('un thème de l’ancien kit se refuse à une page neuve du dépôt', () => {
+test('une feuille de l’ancien kit se refuse à une page neuve du dépôt, par son thème ou nommée dans une planche', async () => {
+  const sortie = join(tmpdir(), 'construire-une-page-refusee')
   for (const theme of ['gestion', 'edition', 'aventure']) {
-    assert.throws(() => construireUnePage({ racine: cheminDuDepot('projets/malepierre'), theme }), /ancien kit/)
+    for (const [racine, entree] of [['projets/malepierre', 'page.ts'], ['scripts/recette', 'etats-de-malepierre.ts']])
+      await assert.rejects(construireUnePage({ racine: cheminDuDepot(racine), sortie, entree, titre: theme, theme }), /ancien kit/)
+  }
+  await assert.rejects(construireUnePlanche({ racine: cheminDuDepot('hotes/pions/galerie'), sortie, entree: '../galerie.ts', feuilles: ['../../ancien/ronds.css'] }), /ancien kit/)
+})
+
+test('une feuille aux accolades mal fermées se refuse, celles d’un commentaire n’y comptent pas', async () => {
+  const racine = mkdtempSync(join(tmpdir(), 'accolades-'))
+  try {
+    writeFileSync(join(racine, 'page.ts'), 'export const page = true')
+    writeFileSync(join(racine, 'index.html'), '<p></p>')
+    const page = { racine, sortie: join(racine, 'dist'), entree: 'page.ts', feuilles: ['page.css'] }
+    writeFileSync(join(racine, 'page.css'), 'body { color: red;\n.a { color: blue; }')
+    await assert.rejects(construireUnePlanche(page), /Accolades mal fermées/)
+    writeFileSync(join(racine, 'page.css'), '/* { */ body { color: red; }')
+    await construireUnePlanche(page)
+  } finally {
+    rmSync(racine, { recursive: true, force: true })
   }
 })
 

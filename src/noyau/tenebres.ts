@@ -16,6 +16,7 @@ import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { ambientScalar, combatantLights, mapLights } from './monde/vision';
 import { caseDuRegard, eclairagePourLePorteur } from './visionState';
+import { surLeTerrain } from './monde/combatants';
 
 type RegleDeTenebres = EntreeDuDataset<'regles'> & { tenebres: NonNullable<EntreeDuDataset<'regles'>['tenebres']> };
 const regleDesTenebres = (s: Pick<Jeu, 'scene'> & Partial<CatalogueDeLaPartie>): RegleDeTenebres | undefined => {
@@ -42,7 +43,7 @@ export function passifsDuSeulPorteur(s: EtatObserve & Partial<CatalogueDeLaParti
   const regle = regleDesTenebres(s);
   const cat = catalogueDu(s);
   if (!scene || !regle || ambientScalar(scene, s.gameTime, s.lightLevel, cat) > 0 || mapLights(scene, cat).length) return new Map();
-  const portees = (s.battle?.combatants ?? s.party).flatMap((c) =>
+  const portees = surLeTerrain(s).flatMap((c) =>
     combatantLights({ ...c, pos: caseDuRegard(s, c) }, sceneMetresPerTile(scene)).map((source) => ({ source, id: c.id })));
   const [seule] = portees;
   if (portees.length !== 1 || seule.source.dirigee) return new Map();

@@ -23,6 +23,9 @@ import { distanceDeCombat, type VoileDeVue } from './monde/lineOfSight';
 import { sourcesEnVue } from './monde/porteurs';
 import { decorVise } from './monde/decorVise';
 import { faitsDuLieu, type EtatDuLieu } from './faitsDuLieu';
+import { auContact } from './monde/footprint';
+import { structuresDressees } from './monde/structuresDeLaScene';
+import { gesteDeReparation } from '../engine/reparationDesStructures';
 import type { Scene } from './monde/scene';
 
 /** Ce que fait un combattant qui vise : une Action, un Mouvement de son tour, que l'annulation défait, ou tout autre geste
@@ -83,10 +86,19 @@ function gestesDesRegles(s: EtatDuLieu, c: Combatant, cat: Catalogue): GesteOffe
 }
 
 /** Les gestes que `c` joue à son gré : ceux que lui offrent ses effets, ceux que les effets de la coque qui le porte offrent à
- *  l'équipage, et, au combat, ceux des règles (`gestesDesRegles`). MSRC 10 l.113 ; MDG 11 l.31 ; CRB 027 l.31 */
+ *  l'équipage, la réparation de chaque Structure à son contact (`gesteDeReparation`), au combat comme hors combat, et, au combat, ceux
+ *  des règles (`gestesDesRegles`). MSRC 10 l.113 ; MDG 11 l.31 ; AA 77 l.38-41 ; CRB 027 l.31 */
 export function gestesAuGreDe(s: EtatDuLieu, c: Combatant, cat: Catalogue): GesteOffertPorte[] {
-  const coque = shipOfCrew(s.battle?.combatants ?? [], c.id);
-  return [...gestesDesEffets(c, cat), ...(coque ? gestesDesEffets(coque, cat).map((g) => ({ ...g, coque })) : []), ...(s.battle ? gestesDesRegles(s, c, cat) : [])];
+  const { battle, scene, partyPos } = s;
+  const coque = shipOfCrew(battle?.combatants ?? [], c.id);
+  const pos = battle ? c.pos : partyPos ?? undefined;
+  const structures = !pos || !scene ? [] : battle ? battle.combatants : structuresDressees(scene, cat);
+  return [
+    ...gestesDesEffets(c, cat),
+    ...(coque ? gestesDesEffets(coque, cat).map((g) => ({ ...g, coque })) : []),
+    ...structures.filter((x) => x.structureEdge && (x.structureEdge.z ?? 0) === (pos?.z ?? 0) && auContact(scene, { ...c, pos }, x, cat)).flatMap((x) => gesteDeReparation(x, c, !!battle, cat)),
+    ...(battle ? gestesDesRegles(s, c, cat) : []),
+  ];
 }
 
 /** Le corps est-il à portée du geste `offert` de `porteur` (`porteeDuGeste`) ? DSLF 018 l.23 */

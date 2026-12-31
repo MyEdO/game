@@ -10,7 +10,6 @@ import { afficher } from './pageDeGestion/dessin';
 import { cliquerSurLaVue, jouerSurLaPage } from './pageDeGestion/gestes';
 import { ouvrirLaGestion, poserLaPause, type Gestion } from './pageDeGestion/tenue';
 import type { Vue } from './pageDeGestion/vue';
-import { installerLaPage } from './page';
 import { menuDeLaPage } from './pauseDeScene';
 import { presserDevant } from './touches';
 
@@ -34,7 +33,7 @@ function presser(g: Gestion, ev: KeyboardEvent): void {
 }
 
 /** Une seule installation des gestes et des survols pour toutes les vues de la page, dont les écoutes finissent avec `vie`. */
-export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, vie: AbortSignal, poserLaVue = installerLaPage()) {
+export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, vie: AbortSignal, poserLaVue: Gestion['poserLaVue']) {
   const g = ouvrirLaGestion(racine, dessins, poserLaVue);
   // Le rond du coin ouvre le menu de la partie ; « Reprendre », son rond et Échap le referment, comme tout geste qui s'y joue.
   racine.addEventListener('click', (ev) => {
@@ -43,7 +42,6 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, vi
     if (geste && !geste.disabled) poserLaPause(g, geste.dataset.geste === OUVRIR_LE_MENU ? 'menu' : null);
   });
   document.addEventListener('keydown', (ev) => presser(g, ev), { signal: vie });
-  vie.addEventListener('abort', () => g.taille?.disconnect(), { once: true });
   g.vue.addEventListener('click', (ev) => cliquerSurLaVue(g, ev));
   return {
     combat: g.combat,

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /** L'écran de combat des pages restées à l'ancien kit (`COMBAT_EN_PANNEAUX`), joué au clic sur une rencontre ouverte. MyEdO/game#7875 */
 import { readFileSync } from 'node:fs';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '../../src/i18n';
 import { texteDe } from '../../src/lib/insecables.testkit';
 import { sousLaCadence } from '../../src/hote/cadence.testkit';
@@ -15,13 +15,15 @@ import { installerLaPage, VIE_DE_LA_PAGE } from '../pions/page';
 import { partieDuScenario, type Variante } from '../pions/partie.testkit';
 import { TETE } from '../pions/plateau';
 import type { Entete } from '../../src/hote/partieDeTest';
-import { CADRES } from '../kit/ecran';
+import { CADRES, tenirLaScene } from './ecran';
 import { installerLesListesAChoisir } from '../kit/saisies';
 import { COMBAT_EN_PANNEAUX } from './combat';
 
 const ouvrirEnPanneaux = (cadence: Entete['cadence'], graine?: number, variante?: Variante, scenario?: string) => ouvrirLaRencontre(cadence, graine, variante, scenario, COMBAT_EN_PANNEAUX);
 
 describe('la rencontre ouverte à l’écran de combat en panneaux', () => {
+  beforeAll(tenirLaScene);
+
   sousLaCadence();
   poserLEcranDeJsdom();
   beforeEach(() => {
@@ -188,7 +190,7 @@ describe('la rencontre ouverte à l’écran de combat en panneaux', () => {
   });
 
   it('la fenêtre de victoire se monte au récit du kit, ses trois places dans la fenêtre du bas ; choisir le destinataire d’un objet le joue et le coche ; « Reprendre » la ferme et rend l’issue au projet', () => {
-    installerLaPage();
+    installerLaPage('bois');
     const v = ouvrirEnPanneaux('auto', 3, { butin: ['Hache', 'Arc'] });
     try {
       for (let n = 0; n < 5 && !v.racine.querySelector('.main .ecran-plein'); n++) {

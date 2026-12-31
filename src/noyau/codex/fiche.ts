@@ -21,7 +21,7 @@ import { type Money, formatMoney, priceToMoney } from '../../engine/money';
 import { CHAR_LABELS, type CharKey, type Difficulty, libelleDeDifficulte } from '../../engine/types';
 import { type BibliothequeDuCodex, libelleDUnEnginAuCodex, reverseGroups } from './relations';
 import type { FoyerDeRegle } from '../../data/schemas/grammaire/valeurs/enjeu';
-import { cibleCodex } from '../../data/schemas/catalogue/references';
+import { cibleCodex, cibleDeLaDotation } from '../../data/schemas/catalogue/references';
 import { refLueSous } from '../../data/schemas/catalogue/ids';
 import type { TrappingRef } from '../../data/schemas/grammaire/reference';
 import { estMention, mentionsParNature } from '../../data/schemas/catalogue/objets';
@@ -248,22 +248,11 @@ export const advancementRow = (category: 'skills' | 'talents', brut: Advancement
 /** Section de pastilles (skip si vide). */
 export const chips = (title: string, rows: CodexRow[]): CodexSection | null =>
   rows.length ? { title, layout: 'chips', rows } : null;
-/** Ligne cross-réf d'une `TrappingRef` STRUCTURÉE (#904) : la FORME de la référence désigne SON
- *  foyer — `id`→Possessions, `{id, type}`→Créatures, Véhicules ou Engins de siège selon `type` — jamais une
- *  re-résolution par libellé. Une somme, une mention et un `{text}` ne désignent aucune entité ;
- *  `pick`/`wildcard` restent un texte composite (pas de `t:'choice'` multi-catégorie ici). */
+/** Ligne cross-réf d'une `TrappingRef` : la fiche qu'elle désigne (`cibleDeLaDotation`), sinon son texte en pastille. #904 */
 const trappingRefRow = (ref: TrappingRef, cat: Catalogue): CodexRow => {
   const show = trappingRefLabel(ref, cat);
-  if ('type' in ref)
-    switch (ref.type) {
-      case 'creature':
-        return idRefRow('creatures', ref.id, undefined, show, cat);
-      case 'vehicle':
-        return { t: 'ref', category: 'vehicles', id: ref.id, label: libelleDe('vehicles', ref.id, cat), show };
-      case 'engin':
-        return idRefRow('siegeEngines', ref.id, undefined, show, cat);
-    }
-  if ('id' in ref) return idRefRow('trappings', ref.id, undefined, show, cat);
+  const cible = cibleDeLaDotation(ref);
+  if (cible) return idRefRow(cible.category, cible.id, undefined, show, cat);
   // PASTILLE NUE, jamais de la prose : une somme, une mention ou un `{text}` est un NOM (« Grand hôtel particulier avec
   // jardins » y ferait lier « Grand »), et `pick`/`wildcard` sont des libellés composites. Aucune
   // entité du Codex n'est désignée — donc pas de `t:'ref'` non plus, et aucun porteur : le libellé

@@ -49,19 +49,17 @@ import { conditionSchema } from '../grammaire/mecanique/conditions';
 import {
   controleDesMethodesDIntrigue,
   rangeeDeMethodeSchema,
-  controleDuVivreDeCale,
   coutChiffreSchema,
   executantSchema,
   compagnieDeLaPartieSchema,
   montantSansTirageSchema,
+  nombreDUnitesSchema,
   porteeDeCotisationSchema,
-  refuserLeVivreDuNavire,
 } from '../grammaire/mecanique/valeursDOp';
 import { effectOpDeSceneSchema, executeesDe, extendedTestSchema } from '../grammaire/mecanique/opsRecursives';
 import { testDeSceneSchema, PARTICIPANTS_HORS_DU_TEST } from '../grammaire/mecanique/tests';
 import { designerHerosSchema, documentSchema, poserEtatSchema, revealClueSchema } from '../grammaire/campagne';
 import {
-  idDActeur,
   idDe,
   raffinementDeCatalogue,
   recordDIds,
@@ -78,8 +76,10 @@ import { typeDePossessionSchema } from '../grammaire/reference';
 import { graviteSchema } from '../grammaire/justice';
 import { LIEUX_DU_PROJET } from '../grammaire/route';
 import {
+  acteurDeSceneSchema,
   customStatblockSchema,
   DIALOGUES_DE_LA_SCENE,
+  emplacementDuGroupeSchema,
   ENTITES_DE_LA_SCENE,
   MARCHANDS_DE_LA_SCENE,
   offreDeTaverneSchema,
@@ -93,11 +93,12 @@ import { idDeLieuSchema, idDEtablissementSchema, refDeLieuSchema } from '../gram
 import type { IdDeLieu } from '../../../lib/idDeLieu';
 import { tenantDeFactionSchema } from '../grammaire/faction';
 import { waterAppliesToSchema } from '../defs/voyage/water-exposure';
-import { participantsHorsDeLeurTest, type EffectOp, type Flow as CoreFlow } from '../../../engine/flowCore';
+import type { EffectOp, Flow as CoreFlow } from '../../../engine/flowCore';
 import type { ScheduleSpec } from '../../../engine/clock';
 import type { ActeDuCorps } from '../../../engine/healing';
 import { dataLabel } from '../dataLabel';
 import type { PlayerText } from '../../../i18n/playerText';
+import { adjustVesselSchema, setVesselSchema } from './effets-du-navire';
 
 // ── Vocabulaire des effets ──────────────────────────────────────────────────────────────────────
 
@@ -110,8 +111,6 @@ export const livingRefSchema: z.ZodType<{ id: string } | z.infer<typeof statbloc
 /** `WaterExposureMode` (`src/data/index.ts`) — `MSRC 53-56` : boire, ou être immergé. MÊME vocabulaire
  *  que `waterExposure.modificateurs[].appliesTo` : la const NOMMÉE du def de règle est partagée (#1694). */
 export const waterExposureModeSchema = waterAppliesToSchema;
-/** `CrewHire` (`engine/crewMorale.ts`) — un rôle d'équipage salarié et son effectif. */
-export const crewHireSchema = nommerChamps(z.strictObject({ role: idDe('crewRole', undefined, { nue: true }), count: z.number() }), { role: { label: "rôle" , texte: { regime: "technique"} }, count: { label: "nombre" } });
 /** LDB 15 l.94. */
 export const pursuitPolicySchema = nommerChamps(z.strictObject({
   sacrifice: z.enum(['jamais', 'toujours', 'si-ecart']).optional(),
@@ -119,8 +118,8 @@ export const pursuitPolicySchema = nommerChamps(z.strictObject({
   ecartM: z.number().optional(),
   arret: z.enum(['le-plus-lent', 'aucun']).optional(),
   /** LDB 15 l.94. */
-  prioritaires: z.array(z.string()).optional(),
-}), { sacrifice: { label: "sacrifice"  }, ecartM: { label: "écart de Mouvement" }, arret: { label: "arrêt"  }, prioritaires: { label: "cibles prioritaires" , texte: { regime: "technique"} } });
+  prioritaires: z.array(emplacementDuGroupeSchema).optional(),
+}), { sacrifice: { label: "sacrifice"  }, ecartM: { label: "écart de Mouvement" }, arret: { label: "arrêt"  }, prioritaires: { label: "cibles prioritaires" } });
 /** ADE II 26-29. */
 const scenesDeBatailleSchema: z.ZodType<string[], string[]> = refs('sceneDeBataille');
 
@@ -183,7 +182,7 @@ export const giveTrappingSchema = nommerChamps(avecApparenceDObjetDonne(z.strict
   type: z.literal('giveTrapping'),
   objet: objetDonneSpecialisableSchema.optional(),
   /** Unités du lot donné (`ItemInstance.qty`). */
-  count: z.number().int().positive().optional(),
+  count: nombreDUnitesSchema.positive().optional(),
   custom: z.string().optional(),
   /** ADE II 21 l.418 ; VDM 74 l.11-13 */
   langue: specDe('skill', 'langue').optional(),
@@ -606,10 +605,10 @@ export const learnSpellSchema = nommerChamps(z.strictObject({
 }), { type: { label: "type"  }, spell: { label: "sort" }, heroId: { label: "héros" , texte: { regime: "technique"} } });
 
 /** Incantation SCRIPTÉE (#98) : rituel scénique, piège magique, PNJ qui lance à un beat précis (dialogue,
- *  trigger, effet différé). `casterId`/`targetId` = id STABLE d'un combattant (`idDActeur`, #5403) — un combattant EN COMBAT
- *  (`Combatant.id === SceneEntity.id`) ou un héros du GROUPE hors combat (`actorIn`, noyau/combatOrParty) ;
- *  `casterId` désigne aussi, hors rencontre, un personnage de la scène à fiche, hébergé le temps de son
- *  incantation (`EtatDeJeu.pnjsHeberges`), sans bataille ouverte. `targetId` absent = le lanceur (soi/zone). `mode:'jet'`
+ *  trigger, effet différé). `caster`/`target` = un acteur de la scène (`acteurDeSceneSchema`) : un personnage EN COMBAT
+ *  (`Combatant.id === SceneEntity.id`) ou un rang du GROUPE ; `caster` désigne aussi, hors rencontre, un personnage de la
+ *  scène à fiche, hébergé le temps de son incantation (`EtatDeJeu.pnjsHeberges`), sans bataille ouverte. `target` absent =
+ *  le lanceur (soi/zone). `mode:'jet'`
  *  (défaut) route par le flux d'incantation STANDARD (`castSpell`, cadence-aware ; modale influençable
  *  si le lanceur est piloté par un humain — jamais un jet silencieux). `mode:'forcerLaReussite'` = arbitrage
  *  D'AUTEUR explicite (rituel garanti, sans jet) : le sort réussit à DR = NI et son Flow se joue par le
@@ -617,11 +616,11 @@ export const learnSpellSchema = nommerChamps(z.strictObject({
  *  jamais un défaut. */
 export const castSpellSchema = nommerChamps(z.strictObject({
   type: z.literal('castSpell'),
-  casterId: idDActeur(PERSONNAGES_DE_LA_SCENE),
+  caster: acteurDeSceneSchema,
   spell: sortSchema,
-  targetId: idDActeur(PERSONNAGES_DE_LA_SCENE).optional(),
+  target: acteurDeSceneSchema.optional(),
   mode: z.enum(['jet', 'forcerLaReussite']).optional(),
-}), { type: { label: "type"  }, casterId: { label: "lanceur" , texte: { regime: "technique"} }, spell: { label: "sort" }, targetId: { label: "cible" , texte: { regime: "technique"} }, mode: { label: "mode"  } });
+}), { type: { label: "type"  }, caster: { label: "lanceur" }, spell: { label: "sort" }, target: { label: "cible" }, mode: { label: "mode"  } });
 
 /** LDB 06 l.475-523 ; LDB 17 l.81 */
 export const sessionEndSchema = nommerChamps(z.strictObject({ type: z.literal('sessionEnd') }), { type: { label: "type"  } });
@@ -668,7 +667,7 @@ export const leverLeBlocusSchema = nommerChamps(z.strictObject({ type: z.literal
 
 /** Change de `count` exemplaires de `objet` le coffre (`Compagnie.coffre`) de la compagnie du porteur du Flow, sinon de celle du groupe ; négatif, il
  *  se refuse si elle ne les a pas. MyEdO/game#5215 */
-export const changerLeCoffreSchema = nommerChamps(z.strictObject({ type: z.literal('changerLeCoffre'), objet: ref('trapping'), count: z.number().int().refine((n) => n !== 0, { message: 'changerLeCoffre : un nombre non nul.' }) }), { type: { label: "type" }, objet: { label: "objet" }, count: { label: "nombre", hint: "Négatif : retiré du coffre" } });
+export const changerLeCoffreSchema = nommerChamps(z.strictObject({ type: z.literal('changerLeCoffre'), objet: ref('trapping'), count: nombreDUnitesSchema.refine((n) => n !== 0, { message: 'changerLeCoffre : un nombre non nul.' }) }), { type: { label: "type" }, objet: { label: "objet" }, count: { label: "nombre", hint: "Négatif : retiré du coffre" } });
 
 /** Un Effet `engendrer` désigne ce que rend son générateur, et rien d'autre : un personnage pour un PNJ, un lieu, facultatif,
  *  pour un établissement, un compagnon pour un tirage qui lie deux héros ; ses dés imposés sont ceux d'étapes du générateur,
@@ -756,42 +755,6 @@ export const openTavernGamesSchema = nommerChamps(z.strictObject({ type: z.liter
 /** Ouvre la CARTE DU MONDE (#T2) — à poser sur la porte/route d'un lieu (« partir en voyage »).
  *  Sans effet si le projet n'a pas de carte ou en combat. */
 export const openWorldMapSchema = nommerChamps(z.strictObject({ type: z.literal('openWorldMap') }), { type: { label: "type"  } });
-
-/** Dote le groupe d'un NAVIRE DE CAMPAGNE (`state.vessel`, `MDG 59-81`) — à poser quand le groupe
- *  reçoit/achète un bateau (don d'un patron, chantier). `navire` désigne une entrée de `vehicles.json`
- *  (facette `ship`) ; Moral et Blessures de coque INITIAUX authorés (coque neuve = pas de `blessures`).
- *  Le navire survit aux jours et aux combats (le voyage maritime et le Port en repartent). */
-export const setVesselSchema = nommerChamps(z.strictObject({
-  type: z.literal('setVessel'),
-  navire: ref(idDe('navire', undefined, { nue: true })),
-  label: z.string().optional(),
-  morale: z.number().optional(),
-  hullCurrent: z.number().optional(),
-  hullMax: z.number().optional(),
-  saboteurDR: z.number().optional(),
-  waterLitres: z.number().optional(),
-  vivre: ref('trapping').optional(),
-  provisions: z.number().int().min(0).optional(),
-  crew: z.array(crewHireSchema).optional(),
-}).superRefine(refuserLeVivreDuNavire).check(controleDuVivreDeCale), { type: { label: "type"  }, navire: { label: "navire" }, label: { label: "libellé" , texte: { regime: "designation"} }, morale: { label: "moral" }, hullCurrent: { label: "coque actuelle" }, hullMax: { label: "coque maximale" }, saboteurDR: { label: "DR de sabotage" }, waterLitres: { label: "eau en litres" }, vivre: { label: "vivre de la cale", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, provisions: { label: "rations (jours-homme)" }, crew: { label: "équipage" } });
-
-/** AJUSTE le navire de campagne EXISTANT (#233) — patch des SEULS champs fournis, contrairement à
- *  `setVessel` (remplacement total : effacerait Humeur de Manann/dégâts/Moral accumulés). À poser
- *  sur un événement narratif qui touche PARTIELLEMENT le navire (ex. démasquage d'un saboteur qui
- *  remet `saboteurDR` à 0 sans réinitialiser le reste). Sans navire de campagne → no-op journalisé. */
-export const adjustVesselSchema = nommerChamps(z.strictObject({
-  type: z.literal('adjustVessel'),
-  label: z.string().optional(),
-  morale: z.number().optional(),
-  hullCurrent: z.number().optional(),
-  hullMax: z.number().optional(),
-  saboteurDR: z.number().optional(),
-  waterLitres: z.number().optional(),
-  vivre: ref('trapping').optional(),
-  provisions: z.number().int().min(0).optional(),
-  crew: z.array(crewHireSchema).optional(),
-}).refine(({ type: _type, label, crew, ...valeurs }) => !!label?.trim() || !!crew?.length || Object.values(valeurs).some((v) => v !== undefined),
-  { message: 'Un ajustement du navire porte au moins un champ à ajuster.' }).superRefine(refuserLeVivreDuNavire).check(controleDuVivreDeCale), { type: { label: "type"  }, label: { label: "libellé" , texte: { regime: "designation"} }, morale: { label: "moral" }, hullCurrent: { label: "coque actuelle" }, hullMax: { label: "coque maximale" }, saboteurDR: { label: "DR de sabotage" }, waterLitres: { label: "eau en litres" }, vivre: { label: "vivre de la cale", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, provisions: { label: "rations (jours-homme)" }, crew: { label: "équipage" } });
 
 export const endDialogueSchema = nommerChamps(z.strictObject({ type: z.literal('endDialogue') }), { type: { label: "type"  } });
 
@@ -1069,9 +1032,7 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
 /** L'arbre `arbreDeFlow` (`grammaire/mecanique/fabrique.ts`) de feuille l'union `Effect`, de Test `testDeSceneSchema`
  *  et de coût de `choix` littéral (le template `$indice` n'a pas de porteur en scène) : sa sortie est
  *  `FlowDeScene`. */
-export const sceneFlowSchema = arbreDeFlow(effectSchema, conditionSchema, coutChiffreSchema, testDeSceneSchema).superRefine((flow, ctx) => {
-  for (const chemin of participantsHorsDeLeurTest(flow)) ctx.addIssue({ code: 'custom', path: [...chemin, 'effet', 'on'], message: PARTICIPANTS_HORS_DU_TEST });
-});
+export const sceneFlowSchema = arbreDeFlow(effectSchema, conditionSchema, coutChiffreSchema, testDeSceneSchema);
 
 /** Pose ou met à jour un OBJECTIF de la pile (`EtatDeJeu.objectives`, #238), porté par la compagnie du porteur du Flow
  *  (`porteurDuFlow`), par la partie pour le groupe : re-poser la même clé (porteur, `id`) met à jour sa prose (`desc`).

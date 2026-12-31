@@ -68,7 +68,6 @@ function dessinerLEcran(g: Gestion, v: Exclude<Vue, { type: 'compendium' }>, c: 
 export function afficher(g: Gestion, v: Vue, suite?: () => void): void {
   // Le combat ouvert tient l'écran et la main : la vue ne dessine rien sous lui.
   if (combatOuvert()) return g.vue.replaceChildren();
-  g.taille?.disconnect();
   tenirLaVue(g, v);
   tenirLeMenu(g, v);
   const c = cadreDe(g, v, suite);

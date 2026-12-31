@@ -6,7 +6,7 @@ import type { Entete } from '../../src/hote/partieDeTest';
 /** Le geste qui ferme le récit de la fin du combat : l'appel de sa scène ; en panneaux, le rond de la fin ou la plaque sous la bannière d'issue. */
 export const GESTE_DU_RECIT = ':is(.gs-recit .gs-appel, .ecran-plein :is(#fin, [data-piece="issue"]) *)[data-jeu]';
 /** Ce qu'une fenêtre ou un récit en scène met en avant, sinon les choix qu'elle laisse à trancher (`fenetreDeScene`, `recitDeScene`). */
-const EN_AVANT = ':is(.gs-devant .gs-appel, .gs-fenetre .gs-ligne.tenu, .gs-fenetre:not(:has(.gs-appel, .gs-ligne.tenu)) .gs-ligne)[data-jeu]';
+const EN_AVANT = ':is(.gs-devant .gs-appel, .gs-fenetre:not(:has(.gs-appel[data-jeu])) .gs-ligne.tenu, .gs-fenetre:not(:has(.gs-appel, .gs-ligne.tenu)) .gs-ligne)[data-jeu]';
 
 /** Le plafond des clics d'une rencontre jouée par l'automate. */
 const PLAFOND = 800;

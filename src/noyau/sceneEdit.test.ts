@@ -34,7 +34,7 @@ import { validateScene } from './validateScene';
 import { estAbsent, terrainAbsent } from './monde/terrain';
 import { perimeterWallSegs } from './sceneEdit.testkit';
 import { stairFlightCells } from './planDefects';
-import { relaisAEtage } from '../scenes/fixtures/plans.testkit';
+import { relaisAEtage, REMISE } from '../scenes/fixtures/plans.testkit';
 import { decorBoiteDeTest, LIVRE_DE_SCENE, LIVRE_DU_PERSONNAGE, PERSONNAGE_DE_SCENE, structureDeTest, TABLE_DU_BANC } from './monde/sceneCatalogue.testkit';
 
 const AUTRE_PERSONNAGE = 'autre-personnage-de-scene-test';
@@ -669,26 +669,26 @@ describe('deriveArchitectureMasses — les trémies d’une volée sont TOITÉES
 });
 
 /**
- * L'ATTRIBUTION du plancher résiduel ne doit rien devoir à l'ORDRE du tableau `architecture` (#1172) : deux corps
- * non bornés se disputeraient le plancher. C'est l'ÉGALITÉ des deux sens qui se mesure ici (#1709).
+ * L'ATTRIBUTION du plancher résiduel ne doit rien devoir à l'ORDRE du tableau `architecture` (#1172) : un corps non borné
+ * placé avant un corps borné lui laisse son emprise (MyEdO/game#4942). C'est l'ÉGALITÉ des deux sens qui se mesure ici (#1709).
  */
 describe('deriveArchitectureMasses — l’ORDRE du tableau `architecture` ne décide de rien', () => {
-  const scene = relaisAEtage(CAT);
+  const relais = relaisAEtage(CAT);
+  const [nonBorne] = relais.architecture!;
+  const remise: ArchitectureBody = { ...nonBorne, id: 'remise', masses: [], storeys: [{ id: 'rez', z: 0, roomZoneIds: [], parts: [{ id: 'part-0', foot: REMISE }] }] };
+  const scene: Scene = { ...relais, architecture: [nonBorne, remise] };
   const bilan = (s: Scene) => deriveArchitectureMasses(s, CAT)
     .map((body) => `${body.id}:${body.masses.length}:${cellsOf(body.masses.flatMap((mass) => mass.footprint)).size}`)
     .sort();
 
   it('au plus UN corps NON BORNÉ : deux résiduels se disputeraient le plancher', () => {
     const nonBornes = (scene.architecture ?? []).filter((body) => bodyFootCells(body).size === 0);
-    // Flanc à zéro assumé : un plan SANS résiduel passe ici, et c'est la non-vacuité de l'`it` suivant
-    // (au moins une masse dérivée) qui refuse un plan devenu muet.
-    expect(nonBornes.map((body) => body.id).length).toBeLessThanOrEqual(1);
+    expect(nonBornes.map((body) => body.id)).toEqual(['relais']);
   });
 
   it('le MÊME bilan à l’endroit comme à l’envers', () => {
     const endroit = bilan(scene);
-    // NON-VACUITÉ : un plan qui ne dériverait aucune masse rendrait l'égalité muette.
-    expect(endroit.some((ligne) => !ligne.endsWith(':0:0')), 'aucune masse dérivée : rien à comparer').toBe(true);
+    expect(endroit, 'le corps borné tient son emprise').toContain('remise:1:9');
     expect(bilan({ ...scene, architecture: [...(scene.architecture ?? [])].reverse() })).toEqual(endroit);
   });
 });

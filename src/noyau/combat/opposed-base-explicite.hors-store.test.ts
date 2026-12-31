@@ -11,15 +11,15 @@ import { hasCondition, projeterLesEtats } from '../../engine/conditions';
 import { REPLIS_DEUX_CIBLES, evaluateTest, resolveOpposed, bumpSL, type TestResult, cibleDuTest } from '../../engine/tests';
 import { jete, drFixe } from '../../engine/tests.testkit';
 import { testValue, skillBaseValue } from '../../engine/skills';
+import { resolveFlowTest } from './triggeredTest';
 import {
   frozenOpposedBatchStep,
-  resolveFlowTest,
   type TestAEnjeu,
   rollFrozenOpposedAttacker,
   simpleTriggeredTestStep,
   simpleBatchTestStep,
   withDerivedStake,
-} from './triggeredTest';
+} from './jetDuTestDeclenche';
 import { heroFaceAUnEnnemi } from '../combatDeTest.testkit';
 import { combatConditionCtx } from './flowEval';
 import { resolveRecoverTest } from './recover';

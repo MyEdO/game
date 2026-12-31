@@ -55,7 +55,7 @@ const FAMILLES: Record<string, Famille> = {
       banc.setState({
         party: [heros(['metier', 'cartographe', 30], ['art', 'dessin', 5])],
         worldMap: carteDe('foret'),
-        travelPlan: { routeId: 'r', fromPlaceId: 'pa', toPlaceId: 'pb', mode: 'pied', hoursPerDay: 6, kmDone: 0, interrupted: false, km: 24, etapes: 1, postes: { [JOUEUR]: { activityId: 'etablir-cartes' } }, extendedProgress: 0 } as never,
+        travelPlan: { routeId: 'r', fromPlaceId: 'pa', toPlaceId: 'pb', mode: 'pied', hoursPerDay: 6, kmDone: 0, interrupted: false, km: 24, etapes: 1, postes: { [JOUEUR]: { activityId: 'etablir-cartes' } } } as never,
       });
       const poste = buildStageSteps(banc.getState, banc.setState, 'groupe', 'beau', 'ete', 0).filter((e) => e.kind === 'etapePosteEnBande');
       startCascade(banc.getState, banc.setState, { title: fixtureText('Étape'), purpose: 'test', steps: poste });

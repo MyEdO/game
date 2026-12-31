@@ -28,7 +28,7 @@ const direLAttente = (ligne: PartieEnLigne, montre: Reflet): void => {
 export function rendre(ligne: PartieEnLigne): void {
   if (ligne.reflet) return direLAttente(ligne, ligne.reflet);
   if (ligne.ecran === 'session') return;
-  if (ligne.ecran === 'salon' || !ligne.table) return ligne.afficher({ type: 'salon', zones: duSalon(ligne), refus: ligne.avis, aide: t('ecran.table.aideDeLHote') });
+  if (ligne.ecran === 'salon' || !ligne.table) return ligne.afficher({ type: 'salon', decor: ligne.decor, zones: duSalon(ligne), refus: ligne.avis, aide: t('ecran.table.aideDeLHote') });
   const vue = tableVue(ligne);
   if (ligne.ecran === 'factions') {
     return ligne.afficher({ type: 'faction', decor: ligne.decor, regardee: ligne.regardee, refus: ligne.avis, zones: factionsEnLigne(ligne.neutre.etat(), vue), retour: { id: 'table', libelle: t('ecran.table.retour'), refus: null } });

@@ -273,17 +273,18 @@ it('sous la 4e, vend un joyau à Swamp Town au prix annoncé (Lustria 85 l.7, #6
   } finally { o.partie.fermer(); }
 }, 60_000);
 
-/** Les trois chantiers bâtis à la première semaine, le domaine à ses deux paliers. */
-function batitLesTroisChantiers(o: PartieDeLHote): boolean {
+/** Quatre chantiers bâtis à la première semaine, le domaine à ses deux paliers ; les deux Fermes ravitaillent les deux autres
+ *  (Lustria 86 l.30). */
+function batitLesQuatreChantiers(o: PartieDeLHote): boolean {
   const { passer, agir } = pilote(o);
   passer();
   agir(o.partie.jouerLeFlowDeScene({
-    label: 'Livraison de bois pour les trois chantiers',
-    flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'apporterDuFret', cargo: { id: 'bois-mer' }, enc: 200 }] }]),
+    label: 'Livraison de bois pour les quatre chantiers',
+    flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'apporterDuFret', cargo: { id: 'bois-mer' }, enc: 300 }] }]),
   }));
   agir(ouvrirLInterlude(o));
   passer(() => o.partie.etat().interlude?.phase === 'activities');
-  for (const [i, batiment] of ['ferme', 'monument', 'lieu-de-divertissement'].entries()) {
+  for (const [i, batiment] of ['ferme', 'ferme', 'monument', 'lieu-de-divertissement'].entries()) {
     expect(cycle(o).issue).toBeNull();
     const id = o.partie.etat().party[i]!.id;
     const choisir = (axe: string, valeur: string | boolean) =>
@@ -298,7 +299,7 @@ function batitLesTroisChantiers(o: PartieDeLHote): boolean {
 }
 
 it('établit la colonie quand les constructions franchissent les deux paliers', () => {
-  const { o } = premierePartie(batitLesTroisChantiers);
+  const { o } = premierePartie(batitLesQuatreChantiers);
   const { passer, agir } = pilote(o);
   try {
     expect(cycle(o).issue).toBe('victoire');

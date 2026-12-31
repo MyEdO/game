@@ -112,13 +112,13 @@ export function refusDEsquiveDeDesengagement({ active, battle, scene }: CtxDeFui
 }
 
 /** Ce qui ferme la Fuite à l'Engagé `ctx.active`. LDB 15 l.61 ; LDB 16 l.125 ; ZI 44 l.55 ; VDM 57 l.117 */
-export function refusDeFuir({ active, battle, scene }: CtxDeFuite): RaisonDuRefus | null {
-  const mouvement = refusDuMouvement(battle, active, echelleDe(scene));
-  return refusDeFuirSousEffet(active) ?? (mouvement && raisonDuMouvementRefuse(active, mouvement)) ?? refusDuBinome(scene, battle, active) ?? refusDeLaMontureEmportee(battle, active);
+export function refusDeFuir({ active, battle, scene }: CtxDeFuite, cat: Catalogue): RaisonDuRefus | null {
+  const mouvement = refusDuMouvement(battle, active, echelleDe(scene), cat);
+  return refusDeFuirSousEffet(battle, active, cat) ?? (mouvement && raisonDuMouvementRefuse(active, mouvement)) ?? refusDuBinome(scene, battle, active, cat) ?? refusDeLaMontureEmportee(battle, active, cat);
 }
 
 /** `ctx.active` est-il Engagé, et la Fuite lui est-elle ouverte (`refusDeFuir`) ? */
-export const peutFuir = (ctx: CtxDeFuite): boolean => adversairesEngages(ctx).length > 0 && !refusDeFuir(ctx);
+export const peutFuir = (ctx: CtxDeFuite, cat: Catalogue): boolean => adversairesEngages(ctx, cat).length > 0 && !refusDeFuir(ctx, cat);
 
 /** La voie que prend d'office celui qui quitte le contact : l'Avantage s'il est ouvert, sinon l'Esquive, ou Représentation
  *  (Acrobaties) quand elle vaut mieux ou que l'Esquive est fermée, sinon la Fuite ; `null` sans voie. LDB 15 l.43-61 ; CRB 035 l.47-49 */
@@ -126,10 +126,10 @@ export type VoieDuDesengagement = 'sacrifier' | 'esquive' | 'acrobaties' | 'fuir
 export function voieDuDesengagement(ctx: CtxDeFuite, cat: Catalogue): VoieDuDesengagement | null {
   if (peutSacrifierLAvantage(ctx, cat)) return 'sacrifier';
   if (!refusDEsquiveDeDesengagement(ctx, cat)) return esquiveInterdite(ctx.active) || acrobatiesMeilleures(ctx.active, cat) ? 'acrobaties' : 'esquive';
-  return peutFuir(ctx) ? 'fuir' : null;
+  return peutFuir(ctx, cat) ? 'fuir' : null;
 }
 
 /** Une option qui ne coûte pas l'Action reste-t-elle ouverte (Avantage, départ libre ou Fuite) ? */
 export function desengagementSansAction(ctx: CtxDeFuite, cat: Catalogue): boolean {
-  return peutSacrifierLAvantage(ctx, cat) || departLibre(ctx, cat) || peutFuir(ctx);
+  return peutSacrifierLAvantage(ctx, cat) || departLibre(ctx, cat) || peutFuir(ctx, cat);
 }

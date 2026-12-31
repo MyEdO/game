@@ -3,7 +3,7 @@ import { editer, ouvrirLEdition, projetDuDepot, sceneEditee } from '../../src/no
 import { monterLEditeurDuPlateau } from '../../hotes/ancien/editeurDuPlateau';
 import { dessinsDeLaPage, installerLaPage } from '../../hotes/pions/page';
 
-installerLaPage();
+installerLaPage('bois');
 const projet = projetDuDepot(await fetch('./diligence.json').then((r) => r.json()));
 if (!projet.ok) throw new Error(projet.refus);
 const depart = ouvrirLEdition(projet.valeur, { duDepot: false });

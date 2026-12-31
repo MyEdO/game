@@ -1,0 +1,10 @@
+/* Les teintes que seul l'ancien kit lit, en plus de celles du kit (`hotes/kit/jetons.css`). */
+:root{
+  --encre-3:#4a3420; --or-sombre:#8a6a26; --ivoire-doux:#f0e2c2; --dorure-or:#e2c06a; --creme-3:#e6dabd; --creme-7:#d9ccac;
+  --creme-9:#e2d5b6; --braise-6:#ffb9a3; --encre-4:#8a7a5c; --encre-7:#7a6548; --encre-9:#2b1a3a; --encre-voile-2:rgba(42,29,18,.5);
+  --encre-voile-3:rgba(42,29,18,.4); --rouille-voile:rgba(90,58,28,.55); --encre-verte:#3d5a26; --encre-verte-4:#22361a;
+  --encre-verte-5:#4c6a30; --encre-rouge-3:#5a130b; --zone-trait:#3a2815; --lie:#5b1d14; --vert-clair:#86a35a; --vert:#4c6a30;
+  --vert-sombre:#22361a; --vert-creux:rgba(15,35,8,.45); --vert-reflet:rgba(210,240,170,.35); --empreinte-clair:#bfa97a;
+  --empreinte:#a08a5c; --empreinte-sombre:#7a6540; --nom-ennemi:#f6b9a6; --sanguine-voile:rgba(143,42,26,.25); --clou-clair:#a39c8c;
+  --clou:#33302a; --clou-sombre:#0a0908; --reflet-vif:rgba(255,245,200,.7);
+}

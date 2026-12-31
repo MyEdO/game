@@ -1,3 +1,4 @@
+import { carteDeMer } from './carteDeMer.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { acheterAuMarche, lotOuvert } from './cargaison.testkit';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
@@ -63,14 +64,11 @@ function fund(id: string, m: { gold: number; silver: number; brass: number }): v
 const get = () => banc.getState();
 const set: Banc['setState'] = (e) => banc.setState(e);
 
-const seaMap: WorldMap = {
-  id: 'm', label: 'Mer des Griffes',
-  places: [
-    { id: lieuDeTest('A'), label: 'Salzenmund', pos: { x: 0, y: 0 }, scene: { id: 'port-a' }, port: { taille: 4, richesse: 4, production: ['bois-mer'], surplus: { 'produits-de-luxe-mer': 1 } } },
-    { id: lieuDeTest('B'), label: 'Marienburg', pos: { x: 10, y: 0 }, scene: { id: 'port-b' }, port: { taille: 4, richesse: 5, production: ['commerce-mer'], demande: { 'bois-mer': 1 }, cosmopolite: true } },
-  ],
-  routes: [{ id: 'r1', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], voie: { id: 'maritime' }, seaHeading: 'est' }],
-};
+const PORTS: NonNullable<WorldMap['places'][number]['port']>[] = [
+  { taille: 4, richesse: 4, production: ['bois-mer'], surplus: { 'produits-de-luxe-mer': 1 } },
+  { taille: 4, richesse: 5, production: ['commerce-mer'], demande: { 'bois-mer': 1 }, cosmopolite: true },
+];
+const seaMap: WorldMap = { ...carteDeMer, places: carteDeMer.places.map((lieu, i) => ({ ...lieu, port: PORTS[i] })) };
 
 function freshState() {
   seedBattleRng(7);
@@ -369,7 +367,7 @@ describe('#30 Écran Port — commerce maritime (MDG 81 l.3-92)', () => {
     const vessel = get().vessel!;
     expect((vessel.cargo ?? []).length).toBe(1);
     expect(partyMoneyTotal(get).gold).toBeLessThanOrEqual(before);
-    // Vente dans un autre port : on pose le navire à Marienburg (« commerce ») et on solde le lot.
+    // Vente dans un autre port : on pose le navire au port B (« commerce ») et on solde le lot.
     set({ vessel: { ...get().vessel!, lastVoyageMilles: 550, escale: lieuDeTest('B') }, port: null, ...avecLaPosition(get(), { lieu: lieuDeTest('B') }) });
     entrerAuPort();
     const cargoLen = (get().vessel!.cargo ?? []).length;

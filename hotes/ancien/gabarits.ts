@@ -15,10 +15,9 @@ import type { ZonesDuRecit } from '../../src/hote/recit';
 import { barreDEdition } from './barreDEdition';
 import { voletsDEdition } from './voletsDEdition';
 import { inspecteurDEdition } from './inspecteurDEdition';
-import { CADRES } from '../kit/ecran';
-import { cadreA, cartoucheAuTitre, ecran, fenetreDuBas, issueAuxPlaces, place, PLACES_SUR_LA_SURFACE, rondDeFin } from './ecran';
+import { cadreA, cartoucheAuTitre, ecran, fenetreDuBas, issueAuxPlaces, place, PLACES_SUR_LA_SURFACE, rondDeFin, CADRES } from './ecran';
 import { bouton, choixDeroule, dessinerLesElements, rangDeLEntite } from './elements';
-import { elementsDeLaPlace, gesteDuBouton, type DessinsDeLHote, type GesteDePage } from '../kit/elements';
+import { elementsDeLaPlace, gesteDuBouton, type DessinsDeLHote } from '../kit/elements';
 import { options } from './jet';
 import { cadre, plaque } from './primitives';
 import { esc, picto, type GesteEnRond } from '../kit/kit';
@@ -43,7 +42,6 @@ import { CREATION } from './creation';
 import { parcoursParEtapes } from './parcours';
 import { FICHE, ficheDuHeros } from './fiche';
 import { HAMEAU, VOYAGE, hameauDuKit, voyageDuKit, type DessinsDuVoyage, type VuesDuVoyage } from './voyage';
-import type { ReglageDePage } from '../kit/saisies';
 import { glose, releve, rubrique } from '../kit/textes';
 
 /** Les zones que les gabarits nomment, de chaque projection de l'hôte. */
@@ -240,7 +238,7 @@ function piedDuPlan(z: Partial<ZonesDeLEditeur>, d: DessinsDeLHote, plan: PlanDE
 
 /** Ce que la page tient d'un écran, hors de ses zones ; `dessus`, ce qu'elle pose au-dessus de lui (le rond du menu, le
  *  refus du dernier geste). */
-type Options = { page?: ReglageDePage; geste?: GesteDePage; retour?: GesteDePage; raccourcis?: readonly GesteDePage[]; aide?: GesteDePage; fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string; aideDeLHote?: string; roles?: string; pressee?: string; tire?: string; garde?: true; rang?: number; survol?: string; garniture?: Entite; disposition?: string; coin?: string; decor?: string; auJet?: boolean; duJet?: Partial<ZonesDeLEcran> | null; } & { sortie?: GesteEnRond; dessus?: string; etape?: TenueDeLEtape };
+type Options = { fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string; pressee?: string; tire?: string; garde?: true; garniture?: Entite; disposition?: string; coin?: string; decor?: string; sortie?: GesteEnRond; dessus?: string; etape?: TenueDeLEtape };
 
 type Montage<N extends keyof Gabarits> = N extends keyof VuesDuVoyage
   ? [nom: N, vue: VuesDuVoyage[N], d: DessinsDuVoyage]

@@ -85,6 +85,11 @@ ${ecrans.map(({ f, titre, montre }) => `| \`${f}\` | ${titre} | ${montre.replace
    montre. », sa vue typée, son entrée à la table \`Gabarits\` (\`hotes/kit/gabarits.ts\`) que \`monterLeGabarit\` lit, puis sa
    pose (\`poserLEcran\`, \`hotes/kit/pose.ts\`).
 3. L'écran se regarde construit, à 1280 × 720 et à 390 × 844, à côté d'un écran déjà fait (\`.claude/rules/maquettes.md\`).
+
+**Périmètre mesuré / angles morts** — sont DÉRIVÉS à chaque génération : les ${ecrans.length} écrans, un par \`${KIT}/*DeScene.ts\`, et les
+${pieces.length} exports de \`${PIECES}\` ; chaque fichier que ce texte nomme existe. Ne sont PAS mesurés : ce que dessine chaque écran (seule
+la première phrase de son en-tête est lue), les états d'une pièce (\`hotes/kit/planche.ts\`), et la part éditoriale
+(couches, page de départ, comment ajouter), écrite dans le script.
 `
   for (const [, chemin] of out.matchAll(/`((?:src|hotes|projets|scripts|\.claude)\/[\w./-]+\.(?:ts|mjs|md))`/g)) if (!existsSync(chemin)) abandon(`« ${chemin} » introuvable (renommé ou déplacé ?)`)
   return {
