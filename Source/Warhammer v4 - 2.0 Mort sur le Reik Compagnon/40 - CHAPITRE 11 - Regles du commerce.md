@@ -111,7 +111,7 @@ Le vin et l'eau-de-vie sont des cas particuliers, car leur qualité varie consid
 
 **Métal :** cargaison composée de minerai précieux ou de lingots traités de cuivre, de fer, d'acier ou d'autres matériaux utiles purifiés. Généralement, le prix est stable tout au long de l'année, mais un supplément de 10 % est ajouté au prix de vente si l'emplacement mentionne le Travail des métaux dans la colonne Produits.
 
-**Produits de luxe :** cette catégorie est essentiellement un fourretout pour les objets qui ne sont produits que dans des endroits spécifiques (par exemple, les textiles, la poterie, le verre, les briques) et les véritables objets de luxe importés (comme les épices, les soies, etc.) ou des exemples particulièrement raffinés d'autres matériaux, comme le mithril ou la fameuse bière XXXXXX de Bugman.
+**Produits de luxe :** cette catégorie est essentiellement un fourre-tout pour les objets qui ne sont produits que dans des endroits spécifiques (par exemple, les textiles, la poterie, le verre, les briques) et les véritables objets de luxe importés (comme les épices, les soies, etc.) ou des exemples particulièrement raffinés d'autres matériaux, comme le mithril ou la fameuse bière XXXXXX de Bugman.
 
 **Subsistance :** certains petits emplacements ne produisent presque rien de valeur à échanger.
 

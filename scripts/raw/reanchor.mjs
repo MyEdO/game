@@ -52,7 +52,7 @@ import { sansBr } from '../../src/data/schemas/source/normalize.ts'
 import { ecartDuVolet } from '../guards/lib/stock.mjs'
 import { SOUS_LOT, lireEntreesDeSite } from '../guards/lib/stockDeSites.mjs'
 import { lancerDepuisCLI } from '../docs/lib/ecriture-derives.mjs'
-import { carteDuFichier, destinEnTexte } from './lib/carte-lignes.mjs'
+import { carteDeLignes, carteDuFichier, destinEnTexte } from './lib/carte-lignes.mjs'
 import { depotDe, etatDeLArbre, imageDeHead, lireEnLot } from '../guards/lib/gitPorte.mjs'
 import { porteDeTousLesProjets } from '../guards/lib/porteDesProjets.mjs'
 import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs'
@@ -134,11 +134,16 @@ function allOccurrences(hay, needle) {
 
 // ---------- carte de lignes HEAD → arbre (pour --remap) ----------
 // Carte d'un chapitre, ou `null` s'il n'a pas de fichier ou est absent de `HEAD`. Cache par chemin.
+// Un chapitre identique à `HEAD` a la carte identité, sans lancer git (`cheminsModifies`).
 const mapCache = new Map()
+const IDENTITE = carteDeLignes([])
+let modifies = null
 export function carteDuChapitre(abbr, ch) {
   const cf = chapterFile(abbr, ch)
   if (!cf) return null
-  if (!mapCache.has(cf.path)) mapCache.set(cf.path, carteDuFichier(`${cf.dir}/${cf.file}`)?.carte ?? null)
+  const chemin = `${cf.dir}/${cf.file}`
+  modifies ??= cheminsModifies(depotDe(process.cwd(), { porte: porteDeTousLesProjets }))
+  if (!mapCache.has(cf.path)) mapCache.set(cf.path, modifies.has(chemin) ? carteDuFichier(chemin)?.carte ?? null : IDENTITE)
   return mapCache.get(cf.path)
 }
 
@@ -183,23 +188,49 @@ const sansCr = (s) => s.replace(/\r$/, '')
 /** Un citant modifié, de texte `HEAD` `texteHead` : `{ lignesHead }`. PUR. */
 export const citantDeHead = (texteHead) => ({ lignesHead: texteHead.split('\n').map(sansCr) })
 
+/** Les chemins modifiés ou non suivis du dépôt (`etatDeLArbre`). */
+const cheminsModifies = (depot) => new Set(etatDeLArbre(depot).map((e) => e.chemins[0]))
+
 /** Les citants du DÉPÔT : `(chemin) => null` pour un fichier identique à `HEAD`, sinon `citantDeHead` ; un fichier
  *  absent de `HEAD` n'a aucune ligne. Les fichiers modifiés ou non suivis (`etatDeLArbre`) se lisent UNE fois, au
  *  premier appel : un rejeu se juge contre l'état d'avant son passage. */
 export function citantsDuDepot() {
-  let depot = null, modifies = null
+  let depot = null, modifies = null, textes = null
   return (chemin) => {
     const posix = String(chemin).split('\\').join('/')
     depot ??= depotDe(process.cwd(), { porte: porteDeTousLesProjets })
-    modifies ??= new Set(etatDeLArbre(depot).map((e) => e.chemins[0]))
+    modifies ??= cheminsModifies(depot)
     if (!modifies.has(posix)) return null
-    return citantDeHead(lireEnLot(depot, imageDeHead(depot), [posix]).get(posix) ?? '')
+    textes ??= lireEnLot(depot, imageDeHead(depot), [...modifies])
+    return citantDeHead(textes.get(posix) ?? '')
   }
 }
 
+/** Les paires `[i, j]` d'une plus longue sous-suite commune de `a` et `b` parmi celles qui s'écartent de la diagonale de
+ *  `bande` lignes au plus. Une sous-suite qui laisse au plus `bande` lignes seules des deux côtés tient dans cette bande :
+ *  elle est alors la plus longue de toutes. PUR. */
+function parLaBande(a, b, bande) {
+  const large = Math.min(bande, Math.max(a.length, b.length))
+  const pas = 2 * large + 3
+  const table = new Uint32Array((a.length + 1) * pas)
+  const cle = (i, j) => i * pas + j - i + large + 1
+  const dedans = (i, j) => i <= a.length && j <= b.length && Math.abs(j - i) <= large
+  const lire = (i, j) => (dedans(i, j) ? table[cle(i, j)] : 0)
+  for (let i = a.length - 1; i >= 0; i--) for (let j = Math.min(b.length - 1, i + large); j >= Math.max(0, i - large); j--) {
+    table[cle(i, j)] = a[i] === b[j] ? lire(i + 1, j + 1) + 1 : Math.max(lire(i + 1, j), lire(i, j + 1))
+  }
+  const paires = []
+  for (let i = 0, j = 0; i < a.length && j < b.length;) {
+    if (a[i] === b[j] && lire(i, j) === lire(i + 1, j + 1) + 1) paires.push([i++, j++])
+    else if (dedans(i + 1, j) && (lire(i + 1, j) >= lire(i, j + 1) || !dedans(i, j + 1))) i++
+    else j++
+  }
+  return paires
+}
+
 /** Pour chaque ligne de `a`, l'indice de sa vis-à-vis dans `b` le long d'une plus longue sous-suite commune de `a` et
- *  `b`, appariée par POSITION, ou `-1` : préfixe et suffixe communs, puis table des suffixes du milieu, parcourue
- *  depuis son début. PUR. */
+ *  `b`, appariée par POSITION, ou `-1` : préfixe et suffixe communs, puis le milieu par une bande autour de la
+ *  diagonale (`parLaBande`), doublée tant qu'elle peut en cacher une plus longue. PUR. */
 export function apparieesALaSuite(a, b) {
   const vis = a.map(() => -1)
   let debut = 0
@@ -210,18 +241,12 @@ export function apparieesALaSuite(a, b) {
   let finA = a.length, finB = b.length
   while (finA > debut && finB > debut && a[finA - 1] === b[finB - 1]) vis[--finA] = --finB
   const n = finA - debut, m = finB - debut
-  const table = new Uint32Array((n + 1) * (m + 1))
-  const cle = (i, j) => i * (m + 1) + j
-  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) {
-    table[cle(i, j)] = a[debut + i] === b[debut + j] ? table[cle(i + 1, j + 1)] + 1 : Math.max(table[cle(i + 1, j)], table[cle(i, j + 1)])
+  for (let bande = Math.abs(n - m) + 64; ; bande *= 2) {
+    const paires = parLaBande(a.slice(debut, finA), b.slice(debut, finB), bande)
+    if (n + m - 2 * paires.length > bande && bande < Math.max(n, m)) continue
+    for (const [i, j] of paires) vis[debut + i] = debut + j
+    return vis
   }
-  for (let i = 0, j = 0; i < n && j < m;) {
-    if (a[debut + i] === b[debut + j] && table[cle(i, j)] === table[cle(i + 1, j + 1)] + 1) {
-      vis[debut + i++] = debut + j++
-    } else if (table[cle(i + 1, j)] >= table[cle(i, j + 1)]) i++
-    else j++
-  }
-  return vis
 }
 
 /** L'ÉTAT de rejeu des lignes `lignes` d'un citant (`citantsDuDepot`), `(n) => { etat, raisons?, head? }` de la ligne

@@ -170,7 +170,7 @@ export function jouerSansLeJoueur(o: PartieDeLHote, panneau: CoupJoue['panneau']
   }
 }
 
-/** Ce que coûte la semaine à la bande : ses repas quand le tour les paie, et ses gages. LDB 57 l.36 ; LDB 75 l.5 */
+/** Ce que coûte la semaine à la bande : ses repas quand le tour les paie, et ses gages. LDB 58 l.36 ; LDB 75 l.5 */
 const coutDe = (s: Partie): Money => coutDeLaSemaine(s) ?? gagesDuGroupe(s);
 
 /** Les maux de `membres` : ce que la semaine rend aux blessés, ce qui empêche les autres de guérir, et les séquelles d'un membre seul. PUR. LDB 18 l.294 ; CRB 038 l.13 */

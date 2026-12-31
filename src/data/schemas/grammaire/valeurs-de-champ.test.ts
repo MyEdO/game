@@ -400,7 +400,7 @@ const NOMMES = [
   // `couchageDAubergeSchema` (#4277) : les couchages d'auberge d'un hébergement (LDB 66 l.12-16, l.28).
   'commune|chambre|grande|belle|repas',
   // `availabilitySchema`, `dispoPctAvailabilitySchema`, `harvestRaritySchema`, `harvestDangerSchema` (#3691),
-  // `harvestSizeSchema`, `conservationSchema`, `etatDeRecolteSchema` (#738) : Disponibilité (LDB 59) et récolte (ZI 46 l.36-58, l.123-140), en ids nommés.
+  // `harvestSizeSchema`, `conservationSchema`, `etatDeRecolteSchema` (#738) : Disponibilité (LDB 59) et récolte (ZI 46 l.34-56, l.121-138), en ids nommés.
   'commune|limitee|rare|exotique',
   'limitee|rare',
   'commune|limitee|rare|exotique|unique',
@@ -408,7 +408,7 @@ const NOMMES = [
   'inf-moyenne|moyenne|grande|enorme|monstrueuse',
   'frais|conserve|faisande|pourri',
   'frais|conserve|faisande|pourri|perdu',
-  // `giveTrappingSchema.recolte` (#738) : la pièce donnée vient d'une dépouille. ZI 46 l.123-129
+  // `giveTrappingSchema.recolte` (#738) : la pièce donnée vient d'une dépouille. ZI 46 l.121-127
   'fraiche|conservee',
   // `settlementSchema` (LDB 59 l.25-34) et `marketModeSchema` (#3606) : la taille d'agglomération d'un
   // marché et le mode de marché d'un marchand de scène.
@@ -730,7 +730,7 @@ const NOMMES = [
   // `faceDAreteSchema` (#700) : la face d'une arête d'où se découvre une porte secrète (`WallSeg.secret.face`).
   'portee|duree',
   'porteuse|voisine|les-deux',
-  // `specsSourceDObjetSchema` : le registre que désigne la spécialisation d'un objet (`trappings.specsSource`). VDM 75 l.255 ; LDB 69 l.5-30 ; ADE II 21 l.466 ; ZI 46 l.25
+  // `specsSourceDObjetSchema` : le registre que désigne la spécialisation d'un objet (`trappings.specsSource`). VDM 75 l.255 ; LDB 69 l.5-30 ; ADE II 21 l.466 ; ZI 46 l.23
   'arcaneDomains|sorts|potions|remedes|poisons|metiers|lieuxDeLaCarte|creaturesVisees|creatures|difficulties',
   // `outillageSchema` : le rôle d'une possession au Métier (`trappings.outillage.role`). LDB 23 l.74
   'outils|atelier',

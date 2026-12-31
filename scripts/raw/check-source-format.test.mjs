@@ -43,6 +43,7 @@ import {
 import { gabaritTitreDe, livreExtraitDe, livresATitres, livresDecoupes, nomsDeLaListe, ongletsDe } from './_lib.mjs'
 import { mobilierDuDossier } from './lib/mobilier.mjs'
 import { sitesImperatifSoude } from '../guards/lib/imperatifSoude.mjs'
+import { variantesDe } from '../guards/lib/typographie.mjs'
 import { nomPdf } from '../guards/lib/pdfHorsCouture.mjs'
 import { cleDeSite, naissanceDu, remedeDeNaissance, sitesEnEntrees } from '../guards/lib/stock.mjs'
 import { estSeparateur, ligne1DePlage, titreDuFichier } from '../../src/data/schemas/source/decoupe.ts'
@@ -564,7 +565,7 @@ test('mobilier : un chiffre d’onglet réinjecté rougit à sa ligne ; exempté
 test('exemptions : une exemption dont le fichier ne tombe dans AUCUN dossier mesuré rougit, à son fichier et à sa famille', () => {
   const dedans = { fichier: `${DIR}/01 - X.md`, ancre: /^dedans$/, jetons: 1, raison: 'banc' }
   const voisin = { fichier: `${DIR}-Voisin/01 - X.md`, ancre: /^voisin$/, jetons: 2, raison: 'banc' }
-  const sans = { 'compose-soude': [], 'espace-ponctuation': [] }
+  const sans = { 'compose-soude': [], 'espace-ponctuation': [], 'espace-de-trop': [] }
   assert.deepEqual(exemptionsOrphelines([DIR], { ...sans, mobilier: [dedans, voisin] }), [{ famille: 'mobilier', fichier: voisin.fichier, ref: 'exemption qui couvre 0 site(s) pour 2 déclaré(s) : /^voisin$/' }])
   assert.deepEqual(mesureAll([], { ...sans, mobilier: [voisin] }), [{ famille: 'mobilier', fichier: voisin.fichier, ref: 'exemption qui couvre 0 site(s) pour 2 déclaré(s) : /^voisin$/' }])
   assert.deepEqual(exemptionsOrphelines([DIR], { ...sans, mobilier: [], 'compose-soude': [voisin] }), [{ famille: 'compose-soude', fichier: voisin.fichier, ref: 'exemption qui couvre 0 site(s) pour 2 déclaré(s) : /^voisin$/' }])
@@ -632,7 +633,7 @@ test('corps-en-titre : l’étiquette d’un champ et la suite d’une phrase ro
     '# **Possessions :** arc et dix flèches', '#### <span id="page-3-0"></span>veste en cuir, chapeau',
     '#### h **Archer – Argent 3**', '#### **c. 300 CI**', '#### v. -50 CI', '## **Élimination**', '**Talents :** Obstiné',
   ].join('\n')
-  const lus = (langue) => mesureDuDossier(DIR, [{ fichier: '01 - X.md', texte }], { mobilier: [], 'compose-soude': [], 'espace-ponctuation': [] }, [{ id: 'livre', abbr: 'LIV', dir: DIR, langue, pdf: nomPdf('Livre') }])
+  const lus = (langue) => mesureDuDossier(DIR, [{ fichier: '01 - X.md', texte }], { mobilier: [], 'compose-soude': [], 'espace-ponctuation': [], 'espace-de-trop': [] }, [{ id: 'livre', abbr: 'LIV', dir: DIR, langue, pdf: nomPdf('Livre') }])
     .filter((s) => s.famille === 'corps-en-titre').map((s) => s.ref.split(' : ')[0])
   assert.deepEqual(lus('VF'), ['l.1 champ', 'l.2 suite'])
   assert.deepEqual(lus('VO'), ['l.1 champ'])
@@ -656,7 +657,7 @@ test('imperatif-soude : un trait d’union RETIRÉ ou DÉTACHÉ rougit, nommé �
 test('imperatif-soude : le dossier d’un livre VO n’est pas jugé — `rendezvous` est un mot anglais (MyEdO/game#6016)', () => {
   const lus = [{ fichier: '01 - X.md', texte: 'As they get closer to the\nrendezvous, they gather.' }]
   const registre = (langue) => [{ id: 'livre', abbr: 'LIV', dir: DIR, langue, pdf: nomPdf('Livre') }]
-  const rouges = (langue) => mesureDuDossier(DIR, lus, { mobilier: [], 'compose-soude': [], 'espace-ponctuation': [] }, registre(langue))
+  const rouges = (langue) => mesureDuDossier(DIR, lus, { mobilier: [], 'compose-soude': [], 'espace-ponctuation': [], 'espace-de-trop': [] }, registre(langue))
     .filter((s) => s.famille === 'imperatif-soude').map((s) => s.ref.split(' : ')[0])
   assert.deepEqual(rouges('VO'), [])
   assert.deepEqual(rouges('VF'), ['l.2 soude « rendezvous »'])
@@ -668,16 +669,16 @@ test('imperatif-soude : les mots du livre et le trait d’union présent ne sont
   assert.deepEqual(sitesImperatifSoude('a\nSuivezmoi, allonsy.').map((s) => [s.ligne, s.classe, s.jeton]), [[2, 'soude', 'Suivezmoi'], [2, 'soude', 'allonsy']])
 })
 
-// --- TYPOGRAPHIE (#5526 #5536) : les familles `compose-soude` et `espace-ponctuation`, rouges nommés sans stock ---
+// --- TYPOGRAPHIE (#5526 #5536 #5557) : les familles `compose-soude`, `espace-ponctuation` et `espace-de-trop`, rouges nommés sans stock ---
 
 const FICHIER_TYPO = `${DIR}/01 - X.md`
-const lusTypo = [{ fichier: '01 - X.md', texte: 'Il le fit luimême, «Lors» de\nlui-même et lui-même.' }]
+const lusTypo = [{ fichier: '01 - X.md', texte: 'Il le fit luimême, «Lors» de\nlui-même et lui-même.\nLentement , il part.' }]
 /** Un registre d'un livre au dossier `DIR`, ses champs surchargés par `champs`. */
 const registreTypo = (champs = {}) => [{ id: 'livre', abbr: 'LIV', dir: DIR, langue: 'VF', pdf: nomPdf('Livre'), ...champs }]
 const exemptionTypo = (ancre, jetons) => ({ fichier: FICHIER_TYPO, ancre, jetons, raison: 'PDF p.3 : imprimé tel quel', date: '2026-12-02' })
 /** Les rouges de la famille `famille` de la mesure du dossier `DIR` (`mesureDuDossier`), `{ fichier, ref }`. */
-const rougesTypo = (famille, { compose = [], espace = [], registre = registreTypo() } = {}) =>
-  mesureDuDossier(DIR, lusTypo, { mobilier: [], 'compose-soude': compose, 'espace-ponctuation': espace }, registre)
+const rougesTypo = (famille, { compose = [], espace = [], deTrop = [], registre = registreTypo() } = {}) =>
+  mesureDuDossier(DIR, lusTypo, { mobilier: [], 'compose-soude': compose, 'espace-ponctuation': espace, 'espace-de-trop': deTrop }, registre)
     .filter((s) => s.famille === famille)
     .map(({ fichier, ref }) => ({ fichier, ref }))
 
@@ -689,10 +690,20 @@ test('typographie : un livre au registre, VF, à `pdf`, rougit chaque site nomm�
     'l.1 c.19 « «L » : Il le fit luimême, «Lors» de',
     'l.1 c.24 « s» » : Il le fit luimême, «Lors» de',
   ])
+  assert.deepEqual(rougesTypo('espace-de-trop').map((r) => r.ref), ['l.3 c.9 « t , » : Lentement , il part.'])
+  assert.deepEqual(rougesTypo('espace-de-trop', { deTrop: [exemptionTypo(/^Lentement/, 1)] }), [])
+})
+
+test('typographie : une soudure seule dans son dossier se juge à la majoritaire du corpus, un mot à trait d’union jamais', () => {
+  const corpus = variantesDe(['passe-temps, passe-temps, passetemps, plateforme, plateforme, plate-forme, sous-main, sousmain'])
+  const lus = [{ fichier: '01 - X.md', texte: 'Un passetemps, une plateforme, une plate-forme, un sousmain.' }, { fichier: '02 - Y.md', texte: 'Une plateforme.' }]
+  const refs = mesureDuDossier(DIR, lus, { mobilier: [], 'compose-soude': [], 'espace-ponctuation': [], 'espace-de-trop': [] }, registreTypo(), corpus)
+    .filter((s) => s.famille === 'compose-soude').map((s) => s.ref.split(' : ')[0])
+  assert.deepEqual(refs, ['l.1 pour « plateforme » « plate-forme »', 'l.1 pour « passe-temps » « passetemps »'])
 })
 
 test('typographie : un dossier VO, sans `pdf` ou hors registre n’est pas jugé', () => {
-  for (const famille of ['compose-soude', 'espace-ponctuation']) {
+  for (const famille of ['compose-soude', 'espace-ponctuation', 'espace-de-trop']) {
     assert.deepEqual(rougesTypo(famille, { registre: registreTypo({ langue: 'VO' }) }), [])
     assert.deepEqual(rougesTypo(famille, { registre: registreTypo({ pdf: undefined }) }), [])
     assert.deepEqual(rougesTypo(famille, { registre: [] }), [])

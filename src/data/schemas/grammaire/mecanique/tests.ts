@@ -474,7 +474,7 @@ export const voieDuTestSchema = nommerChamps(z.strictObject({
 
 /** Les voies au choix des Tests de flux du monde et de scène, du Test d'un consommable et du Test de scène : le Test se jette sur l'une, que les joueurs
  *  retiennent (réglage `voie`), la plus sûre présélectionnée (`candidatsDuTest`). EDOC 050 l.9 ;
- *  ZI 46 l.64 ; LDB 12 l.195 */
+ *  ZI 46 l.62 ; LDB 12 l.195 */
 const champsDesVoies = { ou: z.array(voieDuTestSchema).min(1).optional() };
 const metaDesVoies: MetaDesChamps<typeof champsDesVoies> = { ou: { label: 'ou un Test de' } };
 

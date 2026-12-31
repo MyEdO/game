@@ -1,7 +1,7 @@
 /**
  * Conserver les apparences au fil des jours : la semaine du train de vie se juge à l'entretien quotidien
  * (`jugerLesTrainsDeVie`, `upkeep.ts`), et une semaine sous le seuil s'offre à régler au héros, à son siège
- * (`etapesDuTrainDeVie`), là où l'entretien en a un. Règle `conserver-les-apparences`. LDB 08 l.93-101 ; LDB 57 l.36
+ * (`etapesDuTrainDeVie`), là où l'entretien en a un. Règle `conserver-les-apparences`. LDB 08 l.93-101 ; LDB 58 l.36
  */
 import type { ActiveEffect, Combatant } from '../engine/types';
 import { avancerLeCompte, compteOuvert, coutDUnJour, effetsApresLaSemaine, trainDeVieCompte, type SemaineJugee, type TrainDeVie } from '../engine/trainDeVie';

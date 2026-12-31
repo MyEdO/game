@@ -86,7 +86,7 @@ const munitionsReservees = memoParIdentite((cat: Catalogue) =>
     .flatMap((arme) => arme.munitions ?? [])),
 );
 
-/** LDB 62 l.129 · AA 64 l.5, l.9, l.21 · AA 78 l.17 · MDG 57 l.45-59 · ADE II 12 l.41-42, l.67, l.75 · #4360 */
+/** LDB 62 l.129 · AA 64 l.5, l.9, l.21 · AA 78 l.17 · MDG 57 l.45-59 · ADE II 12 l.43-44, l.67, l.75 · #4360 */
 export function chargeLArme(
   resolveTrapping: TrappingResolver,
   munition: { trappingId?: string; subType?: string },

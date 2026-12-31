@@ -1,4 +1,4 @@
-*Pages PDF 8*
+*Pages PDF 8-9*
 
 ### <span id="page-7-0" data-folio="7"></span>**NOMS**
 
@@ -23,4 +23,4 @@ En voici quelques exemples, mais il y en a tant !
 
 - Le nom Elvyra Kleinestun signifie littéralement « Dolittle » d'après Eliza Doolittle du film de 1964 (et la comédie musicale de Broadway qui l'a précédé) *My Fair Lady*. Phil l'a citée dans un lien avec *Mort sur*
 
-Certains noms sont juste des blagues. Gustav Fondleburger l'aubergiste qui « mignote les hamburgers », Dame Isolde von Strudeldorf (un endroit sûrement célèbre pour ses pâtisseries, les *strudels*) et le cabinet d'avocats « *Lock, Stock, and Barl* » figurant sur la lettre qui envoie les Personnages à Bögenhafen, fait allusion aux trois étapes du chargement d'une arme. Ce qui n'est guère mieux que « *Sue, Grabbit, and Runne* » (une firme fictive : « Poursuis en justice, prend l'oseille et tire-toi »). Et le nom de la barge de Josef, le *Bérébéli* se prononçait *beer-belly* (bedaine de buveur de bière).
+<span id="page-8-0" data-folio="8"></span>Certains noms sont juste des blagues. Gustav Fondleburger l'aubergiste qui « mignote les hamburgers », Dame Isolde von Strudeldorf (un endroit sûrement célèbre pour ses pâtisseries, les *strudels*) et le cabinet d'avocats « *Lock, Stock, and Barl* » figurant sur la lettre qui envoie les Personnages à Bögenhafen, fait allusion aux trois étapes du chargement d'une arme. Ce qui n'est guère mieux que « *Sue, Grabbit, and Runne* » (une firme fictive : « Poursuis en justice, prend l'oseille et tire-toi »). Et le nom de la barge de Josef, le *Bérébéli* se prononçait *beer-belly* (bedaine de buveur de bière).

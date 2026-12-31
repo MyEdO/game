@@ -99,6 +99,9 @@ ${P1}
  *  qui a été relu, alors que la normalisation de comparaison, elle, ne voit aucune différence. */
 const CHAPITRE_REHABILLE = CHAPITRE_DEPLACE.replace(P1, P1.replace('perturbantes', '**perturbantes**'));
 
+/** Le passage est resté à sa place ; seuls un trait d'union et une espace y ont été corrigés. */
+const CHAPITRE_RETOUCHE = CHAPITRE_V1.replace(P1, P1.replace('perturbantes', 'per-turbantes').replace('route.', 'route .'));
+
 const V1 = parseChapitre(CHAPITRE_V1);
 
 const adresse = (parts: unknown[]): DescRef => ({ book: LIVRE, ch: CH, parts } as DescRef);
@@ -223,6 +226,15 @@ describe('réparation d’adresse — un défaut d’extraction corrigé à la m
       expect(apres).not.toBe(avant);
       expect(apres.split('"id"').length).toBe(avant.split('"id"').length);
       expect(apres).toContain('"label": "Race de la tête"');
+    });
+  });
+
+  it('RETOUCHÉE : à sa place, le même texte aux espaces et traits d’union près ; `--apply` scelle le texte corrigé', () => {
+    surCorrection(CHAPITRE_RETOUCHE, (jouer, racine) => {
+      expect(jouer().cassees.map((c) => [c.id, c.verdict])).toEqual([['terreur', 'RETOUCHÉE']]);
+      const applique = jouer(true);
+      expect([applique.ecrits, applique.echecs, applique.restantes]).toEqual([1, [], []]);
+      expect(texteRendu(racine, 'terreur')).toContain('per-turbantes');
     });
   });
 

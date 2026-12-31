@@ -86,7 +86,7 @@ export function joursSurLesSacs(membres: readonly Combatant[], cat: Catalogue): 
 }
 
 /** Ce que la bourse commune de la compagnie du groupe de `s` perd en une semaine quand le tour paie ses repas (`repasPayes`) : ceux de ses
- *  vivants (`coutDUnJour`), aux jours que leurs sacs ne tiennent pas (`joursSurLesSacs`), et les gages de qui tient la sienne (`porteursDuPot`) ; `null` ailleurs. PUR. LDB 57 l.36 ; LDB 75 l.5 ; MyEdO/game#7875 */
+ *  vivants (`coutDUnJour`), aux jours que leurs sacs ne tiennent pas (`joursSurLesSacs`), et les gages de qui tient la sienne (`porteursDuPot`) ; `null` ailleurs. PUR. LDB 58 l.36 ; LDB 75 l.5 ; MyEdO/game#7875 */
 export function coutDeLaSemaine(s: EtatDesRangs & Pick<Jeu, 'reglageDuTour'>): Money | null {
   if (!repasPayes(s)) return null;
   const cat = catalogueDu(s), membres = membresDeLaCompagnieDuGroupe(s), pot = porteursDuPot(s, membres);

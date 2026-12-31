@@ -164,7 +164,7 @@ localisations) ; critique « Coup percutant » verbatim de `src/data/criticals.j
 - Verbes : le destinataire d'une ligne, `fenetreChoisir('victoire', 'ligne', …)`, reprenable jusqu'à la fermeture, qui
   livre chaque ligne à son destinataire, à défaut au premier héros (`destinerLaLigne`, `livrerLeButin`) ; « Dépecer », `fenetreChoisir('victoire', 'depecer',
   creatureId)` ; « Reprendre », `fenetreFermer('victoire')`.
-- Réfs : dépeçage ZI 46 l.52-64, offert aux seules créatures à profil de récolte (`creaturesDeLaRecolte`,
+- Réfs : dépeçage ZI 46 l.50-62, offert aux seules créatures à profil de récolte (`creaturesDeLaRecolte`,
   `src/noyau/effets/butin.ts`) : ni l'Orc ni le Gobelin n'en ont, d'où le Grand Loup de l'exemple.
 - Valeurs d'exemple (donnée de scène) : 20 PX, 14/6, les pertes, les trois objets et leurs destinataires ; « Reprendre »
   (charte), le libellé du jeu (`verbe.victoire.fermer`).

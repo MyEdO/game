@@ -223,7 +223,7 @@ describe('une arme et une protection, une fois par combat', () => {
   });
 });
 
-/** ZI 48 l.31 */
+/** ZI 48 l.29 */
 describe('la dague funeste', () => {
   const dague = () => enCombat(heros([porte('dague-funeste', 'o', 'solide', { qualities: [] })]));
   const lame = () => acteur('h').items!.find((i) => i.uid === 'o')!;
@@ -295,7 +295,7 @@ describe('les munitions à poudre noire d’Aux Armes', () => {
   });
 });
 
-/** ZI 48 l.83 */
+/** ZI 48 l.81 */
 it.each([['1 Blessure', TOUCHE, true], ['aucune Blessure', { ...TOUCHE, damage: 0, woundsLost: 0 }, false]])('les pointes barbelées : %s', (_cas, res, saigne) => {
   enCombat(heros([porte('arc', 'arc', 'solide', { qualities: [] }), porte('pointes-barbelees', 'f', 'solide', { qty: 3, qualities: [] })], { loadouts: [{ main: 'arc' }] as unknown as Combatant['loadouts'] }));
   tirerLaMunition(res);

@@ -90,9 +90,9 @@ L'armure possèdent de petits Points faibles où une lame peut facilement se gli
 \*\* Porter n'importe quelle maille ou plate confère chaque fois une pénalité de -10 en Discrétion.
 
 
-# OPTION : ARMURE, RÈGLES RAPIDES
+# <span id="page-302-0" data-folio="301"></span>OPTION : ARMURE, RÈGLES RAPIDES
 
-<span id="page-302-0" data-folio="301"></span>Pour ceux qui souhaitent des règles rapides et simples pour les armures, utiliser ce qui suit. Les Armures sont séparées en trois groupes : Légères, Moyennes et Lourdes. Les Légères sont principalement en cuir, les Moyennes en maille et les Lourdes en plate.
+Pour ceux qui souhaitent des règles rapides et simples pour les armures, utiliser ce qui suit. Les Armures sont séparées en trois groupes : Légères, Moyennes et Lourdes. Les Légères sont principalement en cuir, les Moyennes en maille et les Lourdes en plate.
 
 | Armure         | Prix | Enc | Disponibilité | Pénalité                                  | Emplacements | PA | Atouts et Défauts            |
 |----------------|------|-----|---------------|-------------------------------------------|--------------|----|------------------------------|

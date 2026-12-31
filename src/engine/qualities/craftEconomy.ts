@@ -12,7 +12,7 @@ import { groupMatch } from '../groups';
 type Facture = (typeof factureSchema.options)[number];
 
 /** Les Qualités d'artisanat de `c`, sans celles que lui confère une matière, qui a son prix, ni sa malédiction. LDB 60 l.11 ;
- *  ZI 48 l.63, l.101 ; VDM 78 l.13 */
+ *  ZI 48 l.61, l.99 ; VDM 78 l.13 */
 const craftDefs = (c: QualityCarrier | undefined, cat: Catalogue) =>
   qualitesDeLObjet(c && { ...c, qualities: (c.qualities ?? []).filter((q) => { const fiche = entreeDe('qualities', q.id, cat); return !fiche?.matiere && !fiche?.malediction; }) }, cat).filter((r) => r.data?.subType === 'objet');
 
@@ -43,7 +43,7 @@ export function prixDeLaFiche(t: { price: Partial<Money> | 'ND' | null; qualitie
   return Number.isFinite(brass) ? fromBrass(Math.round(brass)) : null;
 }
 
-/** Ce dont se tire une matière d'ouvrage : des pièces d'une des créatures, ou un objet. ZI 48 l.11-21 ; HEPG 09 l.186 */
+/** Ce dont se tire une matière d'ouvrage : des pièces d'une des créatures, ou un objet. ZI 48 l.11-19 ; HEPG 09 l.186 */
 export type OrigineDeLaMatiere = { creatures: Id<'creature'>[]; objet?: undefined } | { objet: { id: Id<'trapping'> }; creatures?: undefined };
 
 /** Les DR nommés que les matières `qualites` d'un ouvrage ajoutent à chacun de ses Tests. HEPG 09 l.186 */
@@ -54,7 +54,7 @@ export const drDesMatieres = (qualites: readonly string[], cat: Catalogue): Lign
   });
 
 /** Les matières employées à l'objet `i` (`qualities.json`, `matiere`), chacune aux unités que demande son Encombrement, une au
- *  moins, ou un exemplaire de l'objet dont elle se tire, et leur prix en sous de cuivre. ZI 48 l.11-21, l.55-65, l.101 */
+ *  moins, ou un exemplaire de l'objet dont elle se tire, et leur prix en sous de cuivre. ZI 48 l.11-19, l.53-63, l.99 */
 export function matieresEmployees(i: Parameters<typeof encDeLObjet>[0], cat: Catalogue): (OrigineDeLaMatiere & { unites: number; prix: number })[] {
   const unites = Math.max(1, encDeLObjet(i, cat));
   return (i.qualities ?? []).flatMap((q) => {

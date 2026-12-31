@@ -76,7 +76,7 @@ export const preparationDObjetSchema = nommerChamps(z.strictObject({
   consumable: flowDeConsommableSchema.optional(),
   consumableDuration: consumableDurationSchema.optional(),
   dose: periodeDeDoseSchema.optional(),
-  /** ZI 47 l.151 */
+  /** ZI 47 l.149 */
   dosesParUsage: z.number().int().min(1).optional(),
 }), {
   id: { label: 'Préparation' },

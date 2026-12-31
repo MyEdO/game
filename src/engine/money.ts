@@ -1,8 +1,8 @@
 /**
- * Monnaie impériale (pur). RAW LDB 57 « La monnaie » p.290 : 1 couronne d'or (CO) = 20 pistoles
+ * Monnaie impériale (pur). RAW LDB 58 « La monnaie » p.290 : 1 couronne d'or (CO) = 20 pistoles
  * d'argent = 240 sous de cuivre ; 1 pistole = 12 sous. Le champ `brass` du store = le sou de cuivre
  * (= `price.brass` des catalogues). SOURCE UNIQUE du type `Money` : le state (`pendings/`) le
- * ré-importe d'ici (sens autorisé state→engine), pas de copie. Affichage canon (LDB 57) : CO
+ * ré-importe d'ici (sens autorisé state→engine), pas de copie. Affichage canon (LDB 58) : CO
  * (couronne d'or), notation `/` pour les
  * pistoles d'argent (« 6/8 », « 20/– »), sc (sou de cuivre). `formatMoney` = SOURCE UNIQUE d'affichage.
  */
@@ -125,7 +125,7 @@ export function formuleDeMonnaie(de: DiceSpec, unite: keyof Money): string {
   return t(`money.${unite}`, de.n > 0 ? { n: formatDice(de), s: 's' } : { n: fixe, s: fixe > 1 ? 's' : '' });
 }
 
-/** Affichage canon de la monnaie (LDB 57 « La monnaie », LDB 57 l.7/11/13). Abréviations canon : couronne
+/** Affichage canon de la monnaie (LDB 58 « La monnaie », LDB 58 l.7/11/13). Abréviations canon : couronne
  *  d'or = `CO`, sou de cuivre = `sc`, pistole d'argent = la notation `/` (PAS « pa »). Les pistoles
  *  et les sous se combinent en `S/C` — « 6/8 » = 6 pistoles 8 sous, « 20/– » = 20 pistoles sans sou
  *  (le livre écrit « si la monnaie est un peu mélangée : 6/8 »). Sous seuls = `N sc` ; or = `N CO`.
@@ -134,7 +134,7 @@ export function formatMoney(m: Money): string {
   const parts: string[] = [];
   if (m.gold) parts.push(`${m.gold} CO`);
   if (m.silver) parts.push(`${m.silver}/${m.brass || '–'}`); // pistoles (+ sous) : notation canon « S/C »
-  else if (m.brass) parts.push(`${m.brass} sc`); // sous seuls (LDB 57 « 240sc »)
+  else if (m.brass) parts.push(`${m.brass} sc`); // sous seuls (LDB 58 « 240sc »)
   return parts.length ? parts.join(' ') : '0 sc';
 }
 

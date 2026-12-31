@@ -82,9 +82,9 @@ Tout le monde sait qu'il y en a trois, et qu'ils conseillent le Graf sur les suj
 
 On les voit rarement hors du Palais ou des quartiers nobles de la ville.
 
-### POUR LES GROGNARDS : L'ANTAGONISTE
+### <span id="page-43-0" data-folio="41"></span>POUR LES GROGNARDS : L'ANTAGONISTE
 
-<span id="page-43-0" data-folio="41"></span>Les Joueurs vétérans savent déjà que Wasmeier est l'antagoniste de l'histoire. Vous pouvez donc décider de corser les choses pour eux et de donner ce rôle à un autre PNJ. Voici quelques possibilités.
+Les Joueurs vétérans savent déjà que Wasmeier est l'antagoniste de l'histoire. Vous pouvez donc décider de corser les choses pour eux et de donner ce rôle à un autre PNJ. Voici quelques possibilités.
 
 #### LE CHANCELIER
 
@@ -160,9 +160,9 @@ Les fiançailles de Kirsten et Dieter laisseraient également place à une possi
 
 Notez bien que si vous choisissez Katarina Todbringer ou Ulrich Schutzmann comme remplaçant de Joachim Hoflich, vous devez faire en sorte qu'il survive d'une manière ou d'une autre. Ils auront un rôle à jouer dans **le** *Rat Cornu*, la suite de *L'Ennemi Intérieur*.
 
-# POUR LES VÉTÉRANS : LE DOPPELGÄNGER
+# <span id="page-45-0" data-folio="43"></span>POUR LES VÉTÉRANS : LE DOPPELGÄNGER
 
-<span id="page-45-0" data-folio="43"></span>Peut-être que le changeur de forme qui joue le rôle du Seigneur des Lois assassiné n'est finalement pas un doppelgänger, mais un autre genre de créature qui va mettre les Personnages en difficulté d'une toute nouvelle manière, surtout s'ils s'attendent à ce que ce soit un doppelgänger. Seules quelques options sont listées sur cette page. Un MJ créatif saura en trouver de nombreuses autres.
+Peut-être que le changeur de forme qui joue le rôle du Seigneur des Lois assassiné n'est finalement pas un doppelgänger, mais un autre genre de créature qui va mettre les Personnages en difficulté d'une toute nouvelle manière, surtout s'ils s'attendent à ce que ce soit un doppelgänger. Seules quelques options sont listées sur cette page. Un MJ créatif saura en trouver de nombreuses autres.
 
 ### **Un serviteur de Tzeentch**
 

@@ -713,7 +713,7 @@ export function enVille(carte: WorldMap | null | undefined, ou: OuSurLaCarte | u
 }
 
 /** Le lieu `lieu` de la carte `carte` est-il habité : une agglomération (`estUneAgglomeration`), ou un quartier de ville
- *  (`enVille`). LDB 57 l.36 ; MyEdO/game#6083, MyEdO/game#7616 */
+ *  (`enVille`). LDB 58 l.36 ; MyEdO/game#6083, MyEdO/game#7616 */
 export const estHabite = (carte: WorldMap | null | undefined, lieu: MapPlace, cat: Catalogue): boolean =>
   estUneAgglomeration(lieu) || enVille(carte, { lieu: lieu.id }, cat);
 

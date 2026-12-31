@@ -2383,7 +2383,7 @@
         }
       }
     ],
-    "maison": "ZI 46 l.142 : le sort garde 2 points d’Encombrement de pièces de créature au plus, les plus précieuses d’abord ; il ne touche pas au-delà, le lanceur est avisé. La journée de vivres se choisit parmi ceux de la cible (LDB 47 l.97), #6255."
+    "maison": "ZI 46 l.140 : le sort garde 2 points d’Encombrement de pièces de créature au plus, les plus précieuses d’abord ; il ne touche pas au-delà, le lanceur est avisé. La journée de vivres se choisit parmi ceux de la cible (LDB 47 l.97), #6255."
   },
   {
     "id": "coup-de-vent",

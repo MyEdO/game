@@ -35,7 +35,7 @@ Grand, d'âge mûr, avec un peu d'embonpoint et fort peu enclin à discuter, Bru
 
 **Compétences :** Athlétisme 42, Calme 46, Corps à corps (Bagarre) 61, Projectiles (Explosifs) 63, Projectiles (Poudre noire) 58, Résistance 64, Résistance à l'alcool 69
 
-**Traits :** À distance (Tromblon) (20) +8, Arme (Coup-de-poing) +6, Armure ( Justaucorps en cuir) 1, Préjugés (Étrangers), Préjugés (personnes qui posent des questions)
+**Traits :** À distance (Tromblon) (20) +8, Arme (Coup-de-poing) +6, Armure (Justaucorps en cuir) 1, Préjugés (Étrangers), Préjugés (personnes qui posent des questions)
 
 **Talents :** Combat déloyal, Menaçant, Vigilance **Possessions :** coup-de-poing, justaucorps en cuir, pochette de ceinture avec 17 pistoles d'argent, tromblon (derrière le bar)
 
@@ -46,7 +46,7 @@ Grand, d'âge mûr, avec un peu d'embonpoint et fort peu enclin à discuter, Bru
 
 **Compétences :** Calme 33, Corps à corps (Base) 48, Esquive 45, Intimidation 46, Intuition 40, Perception 45, Résistance 46, Savoir (Torture) 39
 
-**Traits :** Arme (Gourdin et dague) +8, Armure ( Justaucorps en cuir) 1, Préjugés (tous ceux qui se croient supérieur à lui)
+**Traits :** Arme (Gourdin et dague) +8, Armure (Justaucorps en cuir) 1, Préjugés (tous ceux qui se croient supérieur à lui)
 
 **Talents :** Coup puissant, Frappe assommante
 

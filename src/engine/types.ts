@@ -190,7 +190,7 @@ export interface OuvrageEnCours {
   fait: number;
   cible: number;
   /** `spec`, le Sort ou le Groupe qu'il portera ; `composant`, l'état des pièces versées et si l'une fut prise sur une
-   *  dépouille (ZI 47 l.15-33, ZI 48 l.51) ; une invention y vit aussi, son Plan réussi : `aConstruire` jusqu'à
+   *  dépouille (ZI 47 l.15-33, ZI 48 l.49) ; une invention y vit aussi, son Plan réussi : `aConstruire` jusqu'à
    *  l'engagement de sa Construction, `drDuPlan` les DR du Plan ajoutés à chacun de ses Tests (CRB 048 l.163-170) ;
    *  `concoction`, le Talent qui le mène sans atelier (`ItemInstance.concoction`) ; `brassage`, la voie d'une potion (VDM 75 l.238-245) ; `sort`, `enc` et `sansAleas`, ce qu'y laisse
    *  l'op `ouvrageEnCours`. CRB 021 l.149 ; HEPG 45 l.87-215 */
@@ -1020,7 +1020,7 @@ export interface ActiveEffect {
    *  (`prochaineIncantation`), la mort du lanceur jouant alors `siLanceurMort`. VDM 45 l.25 ; VDM 57 l.148-154 */
   retireDuJeu?: { prochaineIncantation?: true; siLanceurMort?: import('./flowCore').Flow };
   /** La manœuvre que le porteur joue une fois sans dépenser d'Avantage, et le Flow qui la suit (op `manoeuvreOfferte`), lus
-   *  par `freeAttackCost` et `jouerLaManoeuvre`. ZI 47 l.183 */
+   *  par `freeAttackCost` et `jouerLaManoeuvre`. ZI 47 l.177 */
   manoeuvreOfferte?: { manoeuvre: string; flow: import('./flowCore').Flow };
   /** Le Test que le porteur passe avant tout geste qui trahit un commandement de `dieu` (op `gardeDesCommandements`), lu par
    *  `gardesDesCommandements`. LDB 41 l.76 ; CRB 066 l.77 */
@@ -1088,7 +1088,7 @@ export interface ActiveEffect {
   /** Les séquelles (`Trauma.uid`) que l'effet porte, retirées avec lui (`leverLesSequellesPassageres`). RM 48 l.405 ; CRB 070 l.198 */
   sequelles?: string[];
   /** Le combattant `de` que le porteur n'attaque plus (op `detourneDeLAuteur`), et celui `vers` qui il s'est reporté quand
-   *  l'op prend fin avec lui (`jusquALaChute`), `averti` : l'avertissement donné, `manoeuvre` : la seule dont il ne le vise plus. Lu par `detourneDe`. LDB 09 l.219 ; RM 48 l.257-259, l.373 ; ZI 47 l.225 */
+   *  l'op prend fin avec lui (`jusquALaChute`), `averti` : l'avertissement donné, `manoeuvre` : la seule dont il ne le vise plus. Lu par `detourneDe`. LDB 09 l.219 ; RM 48 l.257-259, l.373 ; ZI 47 l.219 */
   detournement?: { de: string; vers?: string; averti?: true; manoeuvre?: string; permises?: number };
   /** L'adversaire que l'invocateur désigne au porteur (op `tourImpose` `designee`). LDB 49 l.85 */
   cibleDesignee?: string;
@@ -1214,7 +1214,7 @@ export interface ActiveEffect {
   retraitParDetermination?: string;
   /** Le porteur ne prononce aucun mot (op `sansVoix`), lu par `sansVoix` (engine/voix). ZI 49 l.43 */
   sansVoix?: true;
-  /** État (id) dont aucun pion ne se retire tant que CET effet dure (op `etatRetenu`), lu par `raisonVerrouEtat`. ZI 47 l.193, ZI 49 l.109 */
+  /** État (id) dont aucun pion ne se retire tant que CET effet dure (op `etatRetenu`), lu par `raisonVerrouEtat`. ZI 47 l.187, ZI 49 l.109 */
   etatRetenu?: string;
   /** Instance NATIVE d'un État qu'une dépense de réserve a retirée (`EtatData.revientSiSaCauseTient`), reposée telle
    *  quelle à l'échéance de l'effet si son verrou tient encore (`raisonVerrouEtat`, `removeActiveEffects`) ; un acte de
@@ -1662,7 +1662,7 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet, Omit<WeaponL
   /** L'objet a déjà ignoré son premier Dégât du jour (`premierDegatDuJourIgnore`) ; effacé au jour suivant
    *  (`purgeClockEffects`). ADE II 21 l.347 */
   premierDegatDuJour?: true;
-  /** L'arme a perdu ses effets à la touche : sa prochaine attaque la brise (`epuisement` de sa fiche). ZI 48 l.31 */
+  /** L'arme a perdu ses effets à la touche : sa prochaine attaque la brise (`epuisement` de sa fiche). ZI 48 l.29 */
   epuisee?: true;
   /** Arme détruite (Incident de Tir) : non équipable. */
   destroyed?: boolean;
@@ -1725,7 +1725,7 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet, Omit<WeaponL
    *  tête de `c.weapons` par recomputeLoadout) et retiré à l'expiration du Sort. */
   conjured?: boolean;
   /** Une pièce récoltée sur une dépouille : la minute de sa récolte, si elle fut conservée ou se maintient à jamais (`maintenirLesPieces`), et son état, écrit par le seul
-   *  `synchroniserLesPiecesRecoltees`. ZI 46 l.123-135 */
+   *  `synchroniserLesPiecesRecoltees`. ZI 46 l.121-133 */
   recolte?: { le: number; conservee?: true; maintenue?: true; etat: EtatDeRecolte };
   /** Une préparation : sa minute, l'état qu'avait son composant (ZI 47 l.15-33), et d'une cuvée brassée ses DR et sa voie (VDM 75 l.48-94) ; des ingrédients de potion, la minute où ils furent réunis (VDM 75 l.259) */
   preparee?: { le: number; etat?: Conservation; dr?: number; voie?: string };
@@ -2416,7 +2416,7 @@ export interface Combatant {
   thirst?: import('./provisions').ThirstState;
   /** Compte de la semaine du train de vie (règle `conserver-les-apparences`). Absent = aucun compte ouvert. LDB 08 l.93-101 */
   trainDeVie?: import('./trainDeVie').TrainDeVie;
-  /** Le dernier jour dont sa compagnie a payé le gîte et le couvert. LDB 57 l.36 */
+  /** Le dernier jour dont sa compagnie a payé le gîte et le couvert. LDB 58 l.36 */
   gitePaye?: number;
   /** Maladies dont le porteur est guéri ou accoutumé, et qui déclarent ce qui suit (`apresGuerison`) : immunité, ou Test une fois par jour
    *  avec Avantage. LDB 20 l.123 ; CRB 039 l.27-29 */

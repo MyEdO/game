@@ -173,7 +173,7 @@ export const CATEGORIES_EQUIPEMENT = {
         caps?.isRations ? tr('codex.fiche.rationDeVoyage') : null,
         caps?.isGrimoire ? tr('codex.fiche.grimoireLectureDeSorts') : null,
         t.traverse ? tr('codex.fiche.traverseUneFile') : null, // EW 19 l.58
-        t.epuisement ? tr('codex.fiche.epuisement', { de: formatDice(t.epuisement.dice), n: t.epuisement.auPlus }) : null, // ZI 48 l.31
+        t.epuisement ? tr('codex.fiche.epuisement', { de: formatDice(t.epuisement.dice), n: t.epuisement.auPlus }) : null, // ZI 48 l.29
         caps?.preventForcedDrop ? tr('codex.fiche.empecheLeLacherForceGanteletVerrouille') : null,
         t.derivedWeapon ? tr('codex.fiche.armeDerivee', { label: t.derivedWeapon.label, v: damageString(t.derivedWeapon.damage) }) : null,
       ].filter(Boolean) as string[];

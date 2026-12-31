@@ -26,7 +26,7 @@ import { immobilises, pilote, premierePartie } from '../pilote.testkit';
 import { ouvrir, ouvrirLInterlude } from '../partie';
 import { jouerLeCombat } from '../../../src/hote/combat';
 
-it('sans « Argent à gaspiller », n’annonce aucune perte et la clôture ne retire de la bourse que les jours de repos payés, sans que personne ait faim (LDB 57 l.36 ; MyEdO/game#7129)', () => {
+it('sans « Argent à gaspiller », n’annonce aucune perte et la clôture ne retire de la bourse que les jours de repos payés, sans que personne ait faim (LDB 58 l.36 ; MyEdO/game#7129)', () => {
   const o = ouvrir(9);
   const { passer } = pilote(o);
   const bourse = () => toBrass(totalDesBourses(o.partie.etat().party));

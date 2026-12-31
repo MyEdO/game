@@ -149,7 +149,7 @@ export const objets = {
   'cargo.de.competence': 'Marchandage du marchand',
   'cargo.de.competenceAuRang': 'Marchandage du marchand, dé {n}',
   'cargo.de.opposition': 'Jet de Marchandage : {qui}',
-  // ── #1318 V8c₅ — ÉPELLATION de la monnaie (`engine/money.ts`, `money.*`, LDB 57 l.11/13). Le
+  // ── #1318 V8c₅ — ÉPELLATION de la monnaie (`engine/money.ts`, `money.*`, LDB 58 l.11/13). Le
   // pluriel est porté par l'appelant (`{s}`), comme `op.corruptionAjoutee`.
   'money.gold': "{n} couronne{s} d'or",
   'money.silver': "{n} pistole{s} d'argent",

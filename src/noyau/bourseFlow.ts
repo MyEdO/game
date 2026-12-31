@@ -427,7 +427,7 @@ export interface Depense {
   beneficiaires?: Readonly<Record<string, Money>>;
 }
 
-/** LDB 57 l.30-36 */
+/** LDB 58 l.30-36 */
 function ecrireBourses(
   s: Jeu, idNeuf: FabriqueDId, montants: Record<string, (actuel: Money) => Money>,
   cat: Catalogue, compte?: { beneficiaires: Readonly<Record<string, Money>>; motif: MotifDeDepense; sens: 1 | -1 },

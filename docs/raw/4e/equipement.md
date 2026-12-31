@@ -221,7 +221,7 @@ L'effet Encombrement des Atouts/Défauts est intégré ci-dessus (§ Objets port
 | Long sommeil | = | = |
 | Sibilance | = | = |
 
-(ZI 47 l.285-289)
+(ZI 47 l.277-281)
 
 **En avoir n'est pas illégal**, mais on te demandera pourquoi. (LDB 71 l.5)
 
@@ -357,7 +357,7 @@ Sève d'une plante des jungles des Terres du Sud. Utilisée pour enduire les lam
 
 #### Poisons du Zoo impérial (`ZI 47 l.37-81`)
 
-Vendus déjà préparés (`ZI 47 l.281-288`) : leur emploi n'exige pas la Compétence de préparation. L'onguent n'est pas un cataplasme (`ZI 47 l.19`) ; il enduit une arme.
+Vendus déjà préparés (`ZI 47 l.273-280`) : leur emploi n'exige pas la Compétence de préparation. L'onguent n'est pas un cataplasme (`ZI 47 l.19`) ; il enduit une arme.
 
 | Poison | Coût | Disponibilité | Forme | Effet | Réf |
 |---|---|---|---|---|---|
@@ -569,7 +569,7 @@ Branche écrasée maintenue sous le nez.
 | Potion à deux têtes | = | = | Sang d'amphisbaena (1 Enc) |
 | Solvant à bézoard | = | = | Estomac de chèvre (1 Enc) |
 
-(ZI 47 l.89, ZI 47 l.109, ZI 47 l.291, ZI 47 l.293)
+(ZI 47 l.89, ZI 47 l.109, ZI 47 l.283, ZI 47 l.285)
 
 - **Potion à deux têtes** (potion, onguent ou crue) : +40 pour résister à n'importe quel poison. (ZI 47 l.89, ZI 47 l.93)
 - **Solvant à bézoard** (potion) : verses-y une goutte d'un poison, et il devient l'antidote de ce poison. Il faut exactement la même préparation, pas une autre de la même recette. Une fois fait, il ne sert contre aucun autre. (ZI 47 l.107, ZI 47 l.113, ZI 47 l.115)
@@ -577,7 +577,7 @@ Branche écrasée maintenue sous le nez.
 
 #### Soigner un empoisonné › Prévenir
 
-**Protection du cerf** (potion, 3 CO, Rare) : bue avant, elle immunise une heure contre tout poison. Bue après, elle ne fait rien. (ZI 47 l.243, ZI 47 l.247, ZI 47 l.307)
+**Protection du cerf** (potion, 3 CO, Rare) : bue avant, elle immunise une heure contre tout poison. Bue après, elle ne fait rien. (ZI 47 l.237, ZI 47 l.241, ZI 47 l.299)
 
 ### Preuves
 
@@ -587,9 +587,9 @@ Branche écrasée maintenue sous le nez.
 
 > « Cela ne pose pas de problème lorsqu'il s'agit de traiter la morsure d'un animal venimeux, car il est souvent possible de capturer la créature concernée et d'en extraire le venin. Cependant, il est plus difficile de soigner les empoisonnements criminels, car le coupable ne conserve généralement pas de preuves aussi flagrantes qu'un échantillon du poison utilisé. Quand une goutte du poison ciblé est ajoutée à une potion de solvant à bézoard, celle-ci ne doit pas être utilisée pour en traiter un autre. L'incorporation d'autres substances toxiques ne fait que rendre le mélange légèrement néfaste. » — `ZI 47 l.115`
 
-> « Cette potion, préparée à partir des organes d'un grand cerf, est souvent considérée, à tort, comme un antidote universel. Pourtant, la protection du cerf n'est d'aucune utilité pour le traitement de poisons qui ont déjà été ingérés. Au contraire, elle prend effet lorsqu'elle est bue avant toute exposition à un poison d'origine naturelle ou surnaturelle. Pendant une heure après avoir consommé cette préparation, l'utilisateur est immunisé contre tous les États *Empoisonné*, ainsi que contre tout autre effet d'un poison. » — `ZI 47 l.247`
+> « Cette potion, préparée à partir des organes d'un grand cerf, est souvent considérée, à tort, comme un antidote universel. Pourtant, la protection du cerf n'est d'aucune utilité pour le traitement de poisons qui ont déjà été ingérés. Au contraire, elle prend effet lorsqu'elle est bue avant toute exposition à un poison d'origine naturelle ou surnaturelle. Pendant une heure après avoir consommé cette préparation, l'utilisateur est immunisé contre tous les États *Empoisonné*, ainsi que contre tout autre effet d'un poison. » — `ZI 47 l.241`
 
-Prix : `ZI 47 l.290-293`.
+Prix : `ZI 47 l.282-285`.
 
 ---
 
@@ -619,98 +619,98 @@ Prix : `ZI 47 l.290-293`.
 | Sang-douleur | = | Potion, crue | Bile de squig (1 Enc) |
 | Sang de la mer | = | Potion | Sang de wyrm des mers (1 Enc) |
 
-(ZI 47 l.123-279, ZI 47 l.292-310)
+(ZI 47 l.121-271, ZI 47 l.284-302)
 
-**Disponibilité** : Rare. Le remède de Lurek est Limité, le dernier souffle Exotique. (ZI 47 l.292-310)
+**Disponibilité** : Rare. Le remède de Lurek est Limité, le dernier souffle Exotique. (ZI 47 l.284-302)
 
 #### Les concoctions › Attaquer
 
-- **Acide de troll** : perce 8 points d'Encombrement d'équipement, et inflige +9 Dégâts. Jeté comme arme de fortune : Atout *Perforante*, Défaut *Dangereuse*. (ZI 47 l.127)
-- **Feu de Carroburg** : tu gagnes une fois le Trait *Souffle (Feu)*, à 10 Dégâts, sans dépenser d'Avantage. Aussitôt après, Test de Résistance Difficile (−20), ou 1 État *En flammes*. (ZI 47 l.183)
-- **Feu liquide** : brûle sur n'importe quoi, même un marais. Jeté, il compte comme une bombe incendiaire, et ses États *En flammes* ne peuvent pas s'éteindre pendant 3 Rounds. (ZI 47 l.193)
-- **Razorflamme**, dans une bombe incendiaire : ses flammes comptent comme une attaque Magique. (ZI 47 l.259)
-- **Razorflamme**, sur une arme qu'on enflamme : pendant 1d10 Rounds, 1 État *En flammes* à chaque coup, et l'Atout *Magique*. En être pris avec peut valoir le bûcher. (ZI 47 l.261, ZI 47 l.263)
-- **Malveillance** : Test de Résistance Complexe (−10). Réussi, tu as le Trait *Sang corrosif* pendant 3 Rounds plus ton DR : une créature *Bestiale* qui s'y brûle en te mordant ne te mord plus du combat. Raté, 2 États *Empoisonné*. (ZI 47 l.225)
+- **Acide de troll** : perce 8 points d'Encombrement d'équipement, et inflige +9 Dégâts. Jeté comme arme de fortune : Atout *Perforante*, Défaut *Dangereuse*. (ZI 47 l.125)
+- **Feu de Carroburg** : tu gagnes une fois le Trait *Souffle (Feu)*, à 10 Dégâts, sans dépenser d'Avantage. Aussitôt après, Test de Résistance Difficile (−20), ou 1 État *En flammes*. (ZI 47 l.177)
+- **Feu liquide** : brûle sur n'importe quoi, même un marais. Jeté, il compte comme une bombe incendiaire, et ses États *En flammes* ne peuvent pas s'éteindre pendant 3 Rounds. (ZI 47 l.187)
+- **Razorflamme**, dans une bombe incendiaire : ses flammes comptent comme une attaque Magique. (ZI 47 l.251)
+- **Razorflamme**, sur une arme qu'on enflamme : pendant 1d10 Rounds, 1 État *En flammes* à chaque coup, et l'Atout *Magique*. En être pris avec peut valoir le bûcher. (ZI 47 l.253, ZI 47 l.255)
+- **Malveillance** : Test de Résistance Complexe (−10). Réussi, tu as le Trait *Sang corrosif* pendant 3 Rounds plus ton DR : une créature *Bestiale* qui s'y brûle en te mordant ne te mord plus du combat. Raté, 2 États *Empoisonné*. (ZI 47 l.219)
 
 #### Les concoctions › Tenir au combat
 
-- **Furie du preyton** : *Frénésie* pendant 1d10 Rounds, que rien ne calme avant. (ZI 47 l.211)
-- **Sang-douleur** : pendant une heure, le Trait *Insensible à la douleur*, et la plupart des effets des Blessures Critiques ne comptent plus, sauf une amputation. Tu peux quand même en mourir, et tout revient ensuite. (ZI 47 l.269, ZI 47 l.271)
-- **Bouclier de la forge**, sur le corps et l'équipement : pendant une heure, 4 PA contre tout feu, même magique, pas d'État *En flammes*, mais −20 d'Agilité et d'Initiative. S'enlève à l'alcool. (ZI 47 l.137, ZI 47 l.139)
-- **Fléau de la sorcière** : pendant une heure, le Trait *Résistance à la Magie 3* : 3 DR de moins à tout sort qui te touche. (ZI 47 l.203)
-- **Le fléau en plusieurs doses** : chacune ajoute 1 à l'Indice et une heure. Pour chaque dose après la première, Test de Résistance Intermédiaire (+0), ou, pendant 10 Rounds, 1 État *Empoisonné* par Round pour toi et pour qui te touche à main nue. (ZI 47 l.205)
+- **Furie du preyton** : *Frénésie* pendant 1d10 Rounds, que rien ne calme avant. (ZI 47 l.205)
+- **Sang-douleur** : pendant une heure, le Trait *Insensible à la douleur*, et la plupart des effets des Blessures Critiques ne comptent plus, sauf une amputation. Tu peux quand même en mourir, et tout revient ensuite. (ZI 47 l.261, ZI 47 l.263)
+- **Bouclier de la forge**, sur le corps et l'équipement : pendant une heure, 4 PA contre tout feu, même magique, pas d'État *En flammes*, mais −20 d'Agilité et d'Initiative. S'enlève à l'alcool. (ZI 47 l.135, ZI 47 l.137)
+- **Fléau de la sorcière** : pendant une heure, le Trait *Résistance à la Magie 3* : 3 DR de moins à tout sort qui te touche. (ZI 47 l.197)
+- **Le fléau en plusieurs doses** : chacune ajoute 1 à l'Indice et une heure. Pour chaque dose après la première, Test de Résistance Intermédiaire (+0), ou, pendant 10 Rounds, 1 État *Empoisonné* par Round pour toi et pour qui te touche à main nue. (ZI 47 l.199)
 
 #### Les concoctions › Soigner
 
-- **Poudre de veine**, onguent : retire tous les États *Hémorragique*, sans Test de Guérison. (ZI 47 l.233)
-- **Poudre de veine**, potion : pendant une heure, retire 1 État *Hémorragique* à la fin de chacun de tes Rounds. Un vampire qui te mord n'en tire aucune Blessure. (ZI 47 l.235, ZI 47 l.239)
-- **Une seconde dose de poudre de veine** pendant la première : Test de Résistance Intermédiaire (+0), ou 1d10 Blessures perdues et 1 État *Exténué*. (ZI 47 l.237)
-- **Sang de la mer** : 3 États *Empoisonné* sans Test pour les éviter, ton Bonus d'Endurance en Blessures rendues, et le Trait *Régénération* tant qu'il te reste un *Empoisonné*. (ZI 47 l.279)
+- **Poudre de veine**, onguent : retire tous les États *Hémorragique*, sans Test de Guérison. (ZI 47 l.227)
+- **Poudre de veine**, potion : pendant une heure, retire 1 État *Hémorragique* à la fin de chacun de tes Rounds. Un vampire qui te mord n'en tire aucune Blessure. (ZI 47 l.229, ZI 47 l.233)
+- **Une seconde dose de poudre de veine** pendant la première : Test de Résistance Intermédiaire (+0), ou 1d10 Blessures perdues et 1 État *Exténué*. (ZI 47 l.231)
+- **Sang de la mer** : 3 États *Empoisonné* sans Test pour les éviter, ton Bonus d'Endurance en Blessures rendues, et le Trait *Régénération* tant qu'il te reste un *Empoisonné*. (ZI 47 l.271)
 - **Remède de Lurek** : dans la minute, efface les malus de l'alcool et l'État *Ivre*. Ensuite, 1 État *Exténué* pendant 10 heures moins ton Bonus d'Endurance, que seuls le temps et le repos retirent. (ZI 47 l.103)
-- **Protection du cerf**, bue avant : une heure sans craindre aucun poison. (ZI 47 l.247)
+- **Protection du cerf**, bue avant : une heure sans craindre aucun poison. (ZI 47 l.241)
 
 #### Les concoctions › Savoir et se cacher
 
-- **Camouflarbre**, sur tout le corps : +40 aux Tests de Discrétion contre la vue. Sur le visage et les mains : +10, pour un quart de dose. L'odeur, elle, se sent. (ZI 47 l.147, ZI 47 l.151)
-- **Dernier souffle**, dans la gorge d'un mort de moins d'un jour : pose-lui trois questions. Il peut se taire, pas mentir. À la quatrième, il devient une chose du Bois mort et attaque tout le monde. (ZI 47 l.159)
-- **Esprit clair** : le Trait *À sang-froid*, et tu peux inverser un Test raté de Force Mentale. Mais un État *Surpris* ne part pas dès la première occasion. (ZI 47 l.169)
-- **Liqueur de serpent du prophète** : des visions, au choix du MJ, et un Test de Résistance à l'alcool. Réussi : dans l'heure, un point de Chance inverse les dés de n'importe quel Test raté. (ZI 47 l.217)
+- **Camouflarbre**, sur tout le corps : +40 aux Tests de Discrétion contre la vue. Sur le visage et les mains : +10, pour un quart de dose. L'odeur, elle, se sent. (ZI 47 l.145, ZI 47 l.149)
+- **Dernier souffle**, dans la gorge d'un mort de moins d'un jour : pose-lui trois questions. Il peut se taire, pas mentir. À la quatrième, il devient une chose du Bois mort et attaque tout le monde. (ZI 47 l.157)
+- **Esprit clair** : le Trait *À sang-froid*, et tu peux inverser un Test raté de Force Mentale. Mais un État *Surpris* ne part pas dès la première occasion. (ZI 47 l.165)
+- **Liqueur de serpent du prophète** : des visions, au choix du MJ, et un Test de Résistance à l'alcool. Réussi : dans l'heure, un point de Chance inverse les dés de n'importe quel Test raté. (ZI 47 l.211)
 
 ### Preuves
 
 > « Dans la minute qui suit l'ingestion, les pénalités de Caractéristique dues à des Tests de **Résistance à l'alcool** échoués ou à l'État *Ivre,* ainsi que décrit dans **WFJDR** p. 129. Le buveur subit alors un État *Exténué* pendant un nombre d'heures égal à 10 moins son Bonus d'Endurance. Cette pénalité ne pourra disparaître qu'avec du temps et du repos. » — `ZI 47 l.103`
 
-> « Les sécrétions particulièrement caustiques du système digestif d'un troll sont souvent transportées et vendues dans des fioles prévues à cet effet. L'acide de troll est prisé des alchimistes, des sorciers, des forgerons pour la gravure et des ingénieurs pour la découpe de précision dans des endroits difficiles à atteindre. Extrêmement durable, il doit être manipulé avec précaution, sous peine d'y laisser quelques doigts. Une seule flasque suffit pour traverser 8 points d'Encombrement d'Équipement et inflige +9 Dégâts de base. Si l'acide de troll est utilisé comme une arme de fortune, il possède l'Atout Perforante et le Défaut Dangereuse. » — `ZI 47 l.127`
+> « Les sécrétions particulièrement caustiques du système digestif d'un troll sont souvent transportées et vendues dans des fioles prévues à cet effet. L'acide de troll est prisé des alchimistes, des sorciers, des forgerons pour la gravure et des ingénieurs pour la découpe de précision dans des endroits difficiles à atteindre. Extrêmement durable, il doit être manipulé avec précaution, sous peine d'y laisser quelques doigts. Une seule flasque suffit pour traverser 8 points d'Encombrement d'Équipement et inflige +9 Dégâts de base. Si l'acide de troll est utilisé comme une arme de fortune, il possède l'Atout Perforante et le Défaut Dangereuse. » — `ZI 47 l.125`
 
-> « Cette substance gélatineuse, dérivée de la bave de gueule d'effroi, est parfois utilisée par les nains quand ils doivent manipuler des matériaux particulièrement chauds ou bien s'occuper d'un dragon. En effet, il suffit de recouvrir son équipement et son propre corps avec cet onguent pour se préserver temporairement des effets néfastes du feu. Un flacon de bouclier de la forge confère 4 PA contre les Dégâts de feu de toutes sortes, y compris ceux d'origine magique, et immunise contre l'État *En flammes*. En revanche, l'utilisateur subit aussi une pénalité de -20 à l'Agilité et l'Initiative, car il doit veiller constamment à ne pas perdre l'équilibre à cause du produit » — `ZI 47 l.137`
+> « Cette substance gélatineuse, dérivée de la bave de gueule d'effroi, est parfois utilisée par les nains quand ils doivent manipuler des matériaux particulièrement chauds ou bien s'occuper d'un dragon. En effet, il suffit de recouvrir son équipement et son propre corps avec cet onguent pour se préserver temporairement des effets néfastes du feu. Un flacon de bouclier de la forge confère 4 PA contre les Dégâts de feu de toutes sortes, y compris ceux d'origine magique, et immunise contre l'État *En flammes*. En revanche, l'utilisateur subit aussi une pénalité de -20 à l'Agilité et l'Initiative, car il doit veiller constamment à ne pas perdre l'équilibre à cause du produit » — `ZI 47 l.135`
 
-> « glissant dont il est recouvert. Le contenu d'un flacon agit pendant une heure, mais il peut être éliminé avant ce délai en frottant avec de l'alcool. » — `ZI 47 l.139`
+> « glissant dont il est recouvert. Le contenu d'un flacon agit pendant une heure, mais il peut être éliminé avant ce délai en frottant avec de l'alcool. » — `ZI 47 l.137`
 
-> « Le camouflarbre est parfois préparé et utilisé par les elfes sylvains, quand même leur fameuse habilité à arpenter leurs forêts discrètement ne suffit plus à les dissimuler aux proies aux aguets. Étalé sur n'importe quelle surface, il prend lentement l'aspect de son environnement, afin de permettre à son utilisateur de mieux se fondre dans le paysage. Cette substance se distingue toutefois par son odeur nauséabonde. Elle est donc réservée à la traque de créatures à l'odorat peu développé, comme des intrus humains rôdant dans les bois. » — `ZI 47 l.147`
+> « Le camouflarbre est parfois préparé et utilisé par les elfes sylvains, quand même leur fameuse habilité à arpenter leurs forêts discrètement ne suffit plus à les dissimuler aux proies aux aguets. Étalé sur n'importe quelle surface, il prend lentement l'aspect de son environnement, afin de permettre à son utilisateur de mieux se fondre dans le paysage. Cette substance se distingue toutefois par son odeur nauséabonde. Elle est donc réservée à la traque de créatures à l'odorat peu développé, comme des intrus humains rôdant dans les bois. » — `ZI 47 l.145`
 
-> « Quand un individu se recouvre entièrement de camouflarbre, il bénéficie d'un bonus de +40 pour tous les Tests de **Discrétion** basés sur la vue. Une utilisation plus modeste, par exemple en se limitant au visage et aux mains, confère un bonus de +10 et ne consomme qu'un quart de dose. » — `ZI 47 l.151`
+> « Quand un individu se recouvre entièrement de camouflarbre, il bénéficie d'un bonus de +40 pour tous les Tests de **Discrétion** basés sur la vue. Une utilisation plus modeste, par exemple en se limitant au visage et aux mains, confère un bonus de +10 et ne consomme qu'un quart de dose. » — `ZI 47 l.149`
 
-> « Si on déverse cette potion dans la gorge d'un cadavre frais de moins d'un jour, elle permet de le ramener brièvement à la vie. Il peut à peine bouger et s'exprime dans un chuchotement funeste presque inaudible. Il est alors possible de lui poser trois questions. La personne ranimée n'est pas obligée de répondre, mais elle ne peut pas mentir, comme avec le sort *Dernières paroles*. Malheureusement, cette concoction alchimique est instable. Si on ne pose que trois questions à la créature, elle retrouve le repos éternel après quelques minutes. Cependant, si on lui en pose une quatrième, le cadavre se transforme en une chose du Bois mort et s'attaque à toutes les personnes présentes. » — `ZI 47 l.159`
+> « Si on déverse cette potion dans la gorge d'un cadavre frais de moins d'un jour, elle permet de le ramener brièvement à la vie. Il peut à peine bouger et s'exprime dans un chuchotement funeste presque inaudible. Il est alors possible de lui poser trois questions. La personne ranimée n'est pas obligée de répondre, mais elle ne peut pas mentir, comme avec le sort *Dernières paroles*. Malheureusement, cette concoction alchimique est instable. Si on ne pose que trois questions à la créature, elle retrouve le repos éternel après quelques minutes. Cependant, si on lui en pose une quatrième, le cadavre se transforme en une chose du Bois mort et s'attaque à toutes les personnes présentes. » — `ZI 47 l.157`
 
-> « Après avoir ingéré cette potion, le consommateur gagne le Trait de créature À sang-froid et peut inverser les Tests échoués basés sur la Force Mentale. S'il reçoit un État *Surpris*, ce dernier n'est pas perdu lors de la première occasion (en général, à la fin du Round ou si la victime est attaquée). » — `ZI 47 l.169`
+> « Après avoir ingéré cette potion, le consommateur gagne le Trait de créature À sang-froid et peut inverser les Tests échoués basés sur la Force Mentale. S'il reçoit un État *Surpris*, ce dernier n'est pas perdu lors de la première occasion (en général, à la fin du Round ou si la victime est attaquée). » — `ZI 47 l.165`
 
-> « Après avoir bu cette potion, l'utilisateur gagne le Trait de créature Souffle +10 (Feu) (**WFJDR**, p. 341). Il peut activer ce Trait une fois sans dépenser d'Avantage, et les effets de la boisson se dissipent ensuite. Immédiatement après avoir craché du feu, l'utilisateur doit faire un Test de **Résistance Difficile (-20)**. S'il échoue, il subit un État *En flammes*. » — `ZI 47 l.183`
+> « Après avoir bu cette potion, l'utilisateur gagne le Trait de créature Souffle +10 (Feu) (**WFJDR**, p. 341). Il peut activer ce Trait une fois sans dépenser d'Avantage, et les effets de la boisson se dissipent ensuite. Immédiatement après avoir craché du feu, l'utilisateur doit faire un Test de **Résistance Difficile (-20)**. S'il échoue, il subit un État *En flammes*. » — `ZI 47 l.177`
 
-> « Le sang de grand taurus traité par un procédé alchimique est mis en bouteille dans de petites fioles hermétiquement fermées. Lorsqu'il est déversé, il prend feu et brûle pendant un certain temps sur *n'importe quelle surface*, même un sol gelé ou un marais, mais il finira par s'éteindre en l'absence de combustible. Ce liquide est généralement trop rare et précieux pour être utilisé comme une arme, mais si c'est le cas, il est considéré comme une bombe incendiaire (**WFJDR**, p. 295). Cependant, les États *En flammes* dus à cette attaque *ne peuvent pas* être annulés pendant 3 Rounds, même si la cible est complètement plongée dans l'eau. » — `ZI 47 l.193`
+> « Le sang de grand taurus traité par un procédé alchimique est mis en bouteille dans de petites fioles hermétiquement fermées. Lorsqu'il est déversé, il prend feu et brûle pendant un certain temps sur *n'importe quelle surface*, même un sol gelé ou un marais, mais il finira par s'éteindre en l'absence de combustible. Ce liquide est généralement trop rare et précieux pour être utilisé comme une arme, mais si c'est le cas, il est considéré comme une bombe incendiaire (**WFJDR**, p. 295). Cependant, les États *En flammes* dus à cette attaque *ne peuvent pas* être annulés pendant 3 Rounds, même si la cible est complètement plongée dans l'eau. » — `ZI 47 l.187`
 
-> « C'est cette particularité qui permet aux alchimistes de créer la potion du nom de fléau de la sorcière. Préparée à partir de dents broyées, elle confère une protection modérée contre la magie. Après ingestion, l'utilisateur gagne le Trait de créature Résistance à la Magie 3, qui réduit de 3 le DR de tout sort qui l'affecte. Cet effet dure une heure. » — `ZI 47 l.203`
+> « C'est cette particularité qui permet aux alchimistes de créer la potion du nom de fléau de la sorcière. Préparée à partir de dents broyées, elle confère une protection modérée contre la magie. Après ingestion, l'utilisateur gagne le Trait de créature Résistance à la Magie 3, qui réduit de 3 le DR de tout sort qui l'affecte. Cet effet dure une heure. » — `ZI 47 l.197`
 
-> « Il est possible de consommer plusieurs doses à la fois, chacune augmentant de 1 la valeur de Résistance à la Magie et prolongeant d'une heure la durée de l'effet. On raconte que cette protection pourrait devenir permanente en buvant suffisamment de potions de fléau de la sorcière. C'est cependant une pratique peu judicieuse. L'utilisateur doit faire un Test de **Résistance Intermédiaire (+0)** pour chaque dose ingérée après la première. En cas d'échec, il commence à sécréter la bave visqueuse et toxique qui recouvre chaque gueule d'effroi. Il subit un État *Empoisonné* par Round, tout comme quiconque le touche sans prendre les précautions qui s'imposent, par exemple en portant des gants épais. Cet effet dure pendant dix Rounds. Si l'utilisateur est encore vivant, la potion se dissipe et tous les États *Empoisonné* liés à sa consommation disparaissent. » — `ZI 47 l.205`
+> « Il est possible de consommer plusieurs doses à la fois, chacune augmentant de 1 la valeur de Résistance à la Magie et prolongeant d'une heure la durée de l'effet. On raconte que cette protection pourrait devenir permanente en buvant suffisamment de potions de fléau de la sorcière. C'est cependant une pratique peu judicieuse. L'utilisateur doit faire un Test de **Résistance Intermédiaire (+0)** pour chaque dose ingérée après la première. En cas d'échec, il commence à sécréter la bave visqueuse et toxique qui recouvre chaque gueule d'effroi. Il subit un État *Empoisonné* par Round, tout comme quiconque le touche sans prendre les précautions qui s'imposent, par exemple en portant des gants épais. Cet effet dure pendant dix Rounds. Si l'utilisateur est encore vivant, la potion se dissipe et tous les États *Empoisonné* liés à sa consommation disparaissent. » — `ZI 47 l.199`
 
-> « Le preyton est une créature habitée par un état de rage permanent, que de nombreux mythes tentent d'expliquer. Cependant, une chose est sûre : il est extrêmement facile d'extraire cette fureur de son corps. Quand une personne boit cette potion, elle entre immédiatement dans un État de *Frénésie* (**WFJDR**, p. 190), qui dure 1d10 Rounds et ne peut pas être calmée avant ce délai. » — `ZI 47 l.211`
+> « Le preyton est une créature habitée par un état de rage permanent, que de nombreux mythes tentent d'expliquer. Cependant, une chose est sûre : il est extrêmement facile d'extraire cette fureur de son corps. Quand une personne boit cette potion, elle entre immédiatement dans un État de *Frénésie* (**WFJDR**, p. 190), qui dure 1d10 Rounds et ne peut pas être calmée avant ce délai. » — `ZI 47 l.205`
 
-> « Ce breuvage extrêmement puissant a été distillé avec de petites quantités de venin d'amphisbaena, et permettrait à celui qui l'ingère d'avoir des visions précises d'événements passés et futurs. L'utilisateur n'a plus aucun contrôle sur ce qu'il perçoit, si tant est qu'il perçoive quoi que ce soit. Les informations obtenues ainsi sont laissées à la discrétion du MJ. Il doit effectuer un Test de **Résistance à l'alcool**. En cas de succès, grâce aux avenirs potentiels qui défilent devant lui, il pourra dépenser un point de Chance dans l'heure qui suit pour inverser les dés de n'importe quel Test échoué. » — `ZI 47 l.217`
+> « Ce breuvage extrêmement puissant a été distillé avec de petites quantités de venin d'amphisbaena, et permettrait à celui qui l'ingère d'avoir des visions précises d'événements passés et futurs. L'utilisateur n'a plus aucun contrôle sur ce qu'il perçoit, si tant est qu'il perçoive quoi que ce soit. Les informations obtenues ainsi sont laissées à la discrétion du MJ. Il doit effectuer un Test de **Résistance à l'alcool**. En cas de succès, grâce aux avenirs potentiels qui défilent devant lui, il pourra dépenser un point de Chance dans l'heure qui suit pour inverser les dés de n'importe quel Test échoué. » — `ZI 47 l.211`
 
-> « Ce breuvage légendaire serait préparé en mélangeant du sang de chimère avec de nombreux ingrédients exotiques et de la bière naine extra forte. Cette substance transforme alors le sang de celui qui l'ingère en une arme mortelle. Son buveur doit effectuer un Test de **Résistance Complexe (-10)**. En cas de succès, il obtient le Trait de créature Sang corrosif pendant 3+DR Rounds. S'il échoue, il subit deux États *Empoisonné*. Toute créature possédant le Trait de créature Bestial mordant l'utilisateur et recevant des Dégâts en conséquence ne le mordra plus pendant le combat, mais elle pourra toujours attaquer avec d'autres méthodes. » — `ZI 47 l.225`
+> « Ce breuvage légendaire serait préparé en mélangeant du sang de chimère avec de nombreux ingrédients exotiques et de la bière naine extra forte. Cette substance transforme alors le sang de celui qui l'ingère en une arme mortelle. Son buveur doit effectuer un Test de **Résistance Complexe (-10)**. En cas de succès, il obtient le Trait de créature Sang corrosif pendant 3+DR Rounds. S'il échoue, il subit deux États *Empoisonné*. Toute créature possédant le Trait de créature Bestial mordant l'utilisateur et recevant des Dégâts en conséquence ne le mordra plus pendant le combat, mais elle pourra toujours attaquer avec d'autres méthodes. » — `ZI 47 l.219`
 
-> « Ce mélange n'est pas aussi populaire que le faxtoryll, mais il est parfois utilisé pour traiter les saignements abondants dans les régions où cette herbe se fait rare. Lorsqu'on la prépare comme un onguent, la poudre de veine peut être étalée sur une plaie pour dissiper tous les États *Hémorragique* sans nécessiter de Test de **Guérison**. » — `ZI 47 l.233`
+> « Ce mélange n'est pas aussi populaire que le faxtoryll, mais il est parfois utilisé pour traiter les saignements abondants dans les régions où cette herbe se fait rare. Lorsqu'on la prépare comme un onguent, la poudre de veine peut être étalée sur une plaie pour dissiper tous les États *Hémorragique* sans nécessiter de Test de **Guérison**. » — `ZI 47 l.227`
 
-> « Sous forme de potion, l'effet est moins radical, mais il dure plus longtemps. Après avoir bu une potion de poudre de veine, un Personnage peut annuler un État *Hémorragique* à la fin de chacun de ses Rounds pendant une heure. Cette mixture est parfois utilisée par les gladiateurs et autres lutteurs professionnels en préparation d'un combat difficile. » — `ZI 47 l.235`
+> « Sous forme de potion, l'effet est moins radical, mais il dure plus longtemps. Après avoir bu une potion de poudre de veine, un Personnage peut annuler un État *Hémorragique* à la fin de chacun de ses Rounds pendant une heure. Cette mixture est parfois utilisée par les gladiateurs et autres lutteurs professionnels en préparation d'un combat difficile. » — `ZI 47 l.229`
 
-> « Cependant, la poudre de veine peut être dangereuse, quelle que soit la façon dont on s'en sert. Si un Personnage utilise une deuxième dose de potion ou d'onguent alors qu'il est déjà sous l'effet de la poudre de veine, il doit réussir un Test de **Résistance Intermédiaire (+0)** ou perdre 1d10 Blessures et subir un État *Exténué*, car son sang commence à coaguler dans ses propres veines. » — `ZI 47 l.237`
+> « Cependant, la poudre de veine peut être dangereuse, quelle que soit la façon dont on s'en sert. Si un Personnage utilise une deuxième dose de potion ou d'onguent alors qu'il est déjà sous l'effet de la poudre de veine, il doit réussir un Test de **Résistance Intermédiaire (+0)** ou perdre 1d10 Blessures et subir un État *Exténué*, car son sang commence à coaguler dans ses propres veines. » — `ZI 47 l.231`
 
-> « Les potions de poudre de veine ont une fonction alternative bien moins connue, dans les combats contre les vampires et autres morts-vivants. En effet, il est impossible pour un vampire ou un monstre avec le Trait de créature Vampirique de se nourrir du sang d'une personne sous l'effet de la poudre de veine. Ils ne récupèrent pas de Blessures lorsqu'ils mordent des victimes ayant récemment ingéré une potion de poudre de veine. » — `ZI 47 l.239`
+> « Les potions de poudre de veine ont une fonction alternative bien moins connue, dans les combats contre les vampires et autres morts-vivants. En effet, il est impossible pour un vampire ou un monstre avec le Trait de créature Vampirique de se nourrir du sang d'une personne sous l'effet de la poudre de veine. Ils ne récupèrent pas de Blessures lorsqu'ils mordent des victimes ayant récemment ingéré une potion de poudre de veine. » — `ZI 47 l.233`
 
-> « Cette potion, préparée à partir des organes d'un grand cerf, est souvent considérée, à tort, comme un antidote universel. Pourtant, la protection du cerf n'est d'aucune utilité pour le traitement de poisons qui ont déjà été ingérés. Au contraire, elle prend effet lorsqu'elle est bue avant toute exposition à un poison d'origine naturelle ou surnaturelle. Pendant une heure après avoir consommé cette préparation, l'utilisateur est immunisé contre tous les États *Empoisonné*, ainsi que contre tout autre effet d'un poison. » — `ZI 47 l.247`
+> « Cette potion, préparée à partir des organes d'un grand cerf, est souvent considérée, à tort, comme un antidote universel. Pourtant, la protection du cerf n'est d'aucune utilité pour le traitement de poisons qui ont déjà été ingérés. Au contraire, elle prend effet lorsqu'elle est bue avant toute exposition à un poison d'origine naturelle ou surnaturelle. Pendant une heure après avoir consommé cette préparation, l'utilisateur est immunisé contre tous les États *Empoisonné*, ainsi que contre tout autre effet d'un poison. » — `ZI 47 l.241`
 
-> « Cette préparation, produite à partir des fluides corporels impurs des razorgors, est une forme puissante et corrompue du naphte naturel. La razorflamme est utilisée pour fabriquer des dispositifs explosifs inflammables particulièrement dangereux. Les bombes incendiaires créées à l'aide de razorflamme produisent des flammes surnaturelles qui consument l'esprit comme la chair et comptent comme une attaque Magique. » — `ZI 47 l.259`
+> « Cette préparation, produite à partir des fluides corporels impurs des razorgors, est une forme puissante et corrompue du naphte naturel. La razorflamme est utilisée pour fabriquer des dispositifs explosifs inflammables particulièrement dangereux. Les bombes incendiaires créées à l'aide de razorflamme produisent des flammes surnaturelles qui consument l'esprit comme la chair et comptent comme une attaque Magique. » — `ZI 47 l.251`
 
-> « Un onguent de razorflamme peut être étalé sur n'importe quelle arme puis enflammé. L'arme inflige alors un État *En flammes* à chaque coup. Ce feu brûle pendant 1d10 Rounds. Pendant cette période, l'arme est également considérée comme ayant l'Atout Magique. » — `ZI 47 l.261`
+> « Un onguent de razorflamme peut être étalé sur n'importe quelle arme puis enflammé. L'arme inflige alors un État *En flammes* à chaque coup. Ce feu brûle pendant 1d10 Rounds. Pendant cette période, l'arme est également considérée comme ayant l'Atout Magique. » — `ZI 47 l.253`
 
-> « L'utilisation de la razorflamme comme une arme est perçue comme une hérésie par de nombreuses religions du Vieux Monde, en particulier par le culte de Morr, qui a pu constater directement les pitoyables vestiges spirituels qui s'échappent des personnes tuées de cette manière. Dans certaines provinces, quiconque est surpris en possession d'une fiole de cette substance est condamnée au bûcher. La razorflamme confisquée est bien entendu utilisée pour en allumer le feu. » — `ZI 47 l.263`
+> « L'utilisation de la razorflamme comme une arme est perçue comme une hérésie par de nombreuses religions du Vieux Monde, en particulier par le culte de Morr, qui a pu constater directement les pitoyables vestiges spirituels qui s'échappent des personnes tuées de cette manière. Dans certaines provinces, quiconque est surpris en possession d'une fiole de cette substance est condamnée au bûcher. La razorflamme confisquée est bien entendu utilisée pour en allumer le feu. » — `ZI 47 l.255`
 
-> « La plupart des gens qui boivent du Sang-douleur n'en reprennent jamais plus. En dépit de son utilité indéniable, le prix à payer est souvent trop élevé. Ingérer cette substance permet d'obtenir le Trait de créature Insensible à la douleur et d'ignorer les effets de la plupart des Blessures Critiques, à l'exception d'une amputation. Ainsi, on a déjà observé des utilisateurs continuer de se battre alors qu'ils étaient transpercés par une dizaine de flèches ou d'une pâleur cadavérique à force de perdre du sang. Cet effet dure une heure. Passé ce délai, il se dissipe et toutes les blessures subies se font soudain sentir. » — `ZI 47 l.269`
+> « La plupart des gens qui boivent du Sang-douleur n'en reprennent jamais plus. En dépit de son utilité indéniable, le prix à payer est souvent trop élevé. Ingérer cette substance permet d'obtenir le Trait de créature Insensible à la douleur et d'ignorer les effets de la plupart des Blessures Critiques, à l'exception d'une amputation. Ainsi, on a déjà observé des utilisateurs continuer de se battre alors qu'ils étaient transpercés par une dizaine de flèches ou d'une pâleur cadavérique à force de perdre du sang. Cet effet dure une heure. Passé ce délai, il se dissipe et toutes les blessures subies se font soudain sentir. » — `ZI 47 l.261`
 
-> « Veuillez noter que cette préparation n'empêche pas son utilisateur de subir une Blessure Critique ou d'en mourir, mais simplement d'en ignorer la plupart des effets. » — `ZI 47 l.271`
+> « Veuillez noter que cette préparation n'empêche pas son utilisateur de subir une Blessure Critique ou d'en mourir, mais simplement d'en ignorer la plupart des effets. » — `ZI 47 l.263`
 
-> « Le sang de la mer est un des « remèdes » les plus tristement célèbres du Vieux Monde. Son ingrédient principal, qui est à l'origine de son nom, est du sang extrait du foie d'un wyrm des mers adulte, ainsi que des fragments d'autres organes. Il possède d'incroyables capacités régénératives, mais il se distingue aussi par sa toxicité très élevée. L'utilisateur subit immédiatement 3 États *Empoisonné* auxquels il est impossible de résister initialement. Il récupère autant de Blessures que son Bonus d'Endurance et obtient le Trait de créature Régénération. C'est alors à Ranald de choisir si la régénération agira plus rapidement que l'effet du poison. Quand tous les États *Empoisonné* sont dissipés, le Trait de créature Régénération disparaît également. » — `ZI 47 l.279`
+> « Le sang de la mer est un des « remèdes » les plus tristement célèbres du Vieux Monde. Son ingrédient principal, qui est à l'origine de son nom, est du sang extrait du foie d'un wyrm des mers adulte, ainsi que des fragments d'autres organes. Il possède d'incroyables capacités régénératives, mais il se distingue aussi par sa toxicité très élevée. L'utilisateur subit immédiatement 3 États *Empoisonné* auxquels il est impossible de résister initialement. Il récupère autant de Blessures que son Bonus d'Endurance et obtient le Trait de créature Régénération. C'est alors à Ranald de choisir si la régénération agira plus rapidement que l'effet du poison. Quand tous les États *Empoisonné* sont dissipés, le Trait de créature Régénération disparaît également. » — `ZI 47 l.271`
 
-Prix et formes : `ZI 47 l.294-310`.
+Prix et formes : `ZI 47 l.286-302`.
 
 ---
 
@@ -813,7 +813,7 @@ Table BREUVAGE SKAVEN : `LRCC 21 l.316-322`.
 
 (LRC 073 l.47-52)
 
-- **Mitrailleuse ratling** : lance 1d10 au premier tir qui suit la recharge. C'est l'Indice d'À répétition de la cartouchière. (LRCC 21 l.274, LRCC 21 l.288)
+- **Mitrailleuse ratling** : lance 1d10 au premier tir qui suit la recharge. C'est l'Indice d'À répétition de la cartouchière. (LRCC 21 l.278, LRCC 21 l.288)
 - **Fusée-funeste, sur une Maladresse** : lance 1d100. Pétard mouillé, tir dévié de 2d10 mètres, ou explosion sur le tireur. (LRCC 21 l.133-139)
 
 ### Preuves
@@ -838,7 +838,7 @@ Table BREUVAGE SKAVEN : `LRCC 21 l.316-322`.
 
 > « \*\* Générez ce nombre la première fois que vous tirez avec une Mitrailleuse ratling après l'avoir rechargée. » — `LRCC 21 l.288`
 
-Tables : armes à distance `LRC 008 l.131-136` et `LRCC 21 l.245-264`, foreuse `LRC 073 l.41-52`, munitions `LRCC 21 l.271-282`.
+Tables : armes à distance `LRC 008 l.131-136` et `LRCC 21 l.245-264`, foreuse `LRC 073 l.41-52`, munitions `LRCC 21 l.275-286`.
 
 ---
 
@@ -848,9 +848,9 @@ Tables : armes à distance `LRC 008 l.131-136` et `LRCC 21 l.245-264`, foreuse `
 
 #### Dépecer un monstre › Quels morceaux garder
 
-1. **Fais un Test de Savoir (Bêtes) ou de Savoir (Remèdes).** Pour une bête venimeuse, Métier (Empoisonneur) va aussi ; pour une bête mystique, Savoir (Magie). (ZI 46 l.64)
-2. **Réussi** : tu sais quoi garder, quel que soit ton DR. (ZI 46 l.64)
-3. **Raté** : la quantité baisse d'un cran par DR d'échec. (ZI 46 l.64)
+1. **Fais un Test de Savoir (Bêtes) ou de Savoir (Remèdes).** Pour une bête venimeuse, Métier (Empoisonneur) va aussi ; pour une bête mystique, Savoir (Magie). (ZI 46 l.62)
+2. **Réussi** : tu sais quoi garder, quel que soit ton DR. (ZI 46 l.62)
+3. **Raté** : la quantité baisse d'un cran par DR d'échec. (ZI 46 l.62)
 
 | Taille | Ce qu'on en tire |
 |---|---|
@@ -860,13 +860,13 @@ Tables : armes à distance `LRC 008 l.131-136` et `LRCC 21 l.245-264`, foreuse `
 | Énorme | 8 Enc |
 | Monstrueuse | 16 Enc |
 
-(ZI 46 l.54-58)
+(ZI 46 l.52-56)
 
 #### Dépecer un monstre › Garder la viande
 
-**Le jour même**, un Test de Survie en extérieur et de quoi saler, fumer ou mettre en bocal conservent les morceaux. Raté, ils sont perdus. (ZI 46 l.129)
+**Le jour même**, un Test de Survie en extérieur et de quoi saler, fumer ou mettre en bocal conservent les morceaux. Raté, ils sont perdus. (ZI 46 l.127)
 
-**Un organe à venin** : Survie en extérieur Complexe (−10), ou Métier (Empoisonneur). (ZI 46 l.131)
+**Un organe à venin** : Survie en extérieur Complexe (−10), ou Métier (Empoisonneur). (ZI 46 l.129)
 
 | État | Sans rien faire | Conservé | Prix |
 |---|---|---|---|
@@ -876,29 +876,29 @@ Tables : armes à distance `LRC 008 l.131-136` et `LRCC 21 l.245-264`, foreuse `
 | Pourri | Après 5 jours | Après 9 jours | 1/8, seulement si Exotique ou Unique |
 | Sans valeur | Après 7 jours | Après 12 jours | Rien |
 
-(ZI 46 l.127, ZI 46 l.129, ZI 46 l.133, ZI 46 l.135, ZI 46 l.137-140)
+(ZI 46 l.125, ZI 46 l.127, ZI 46 l.131, ZI 46 l.133, ZI 46 l.135-138)
 
-**Le sort *Conservation*** garde sans limite 1 ou 2 points d'Encombrement. Au-delà, les morceaux perdent sans doute leur pouvoir. (ZI 46 l.142)
+**Le sort *Conservation*** garde sans limite 1 ou 2 points d'Encombrement. Au-delà, les morceaux perdent sans doute leur pouvoir. (ZI 46 l.140)
 
 #### Vendre les morceaux › Le prix
 
-1. **Prends le prix de base** d'un point d'Encombrement, selon la rareté : (ZI 46 l.32, ZI 46 l.34-37)
+1. **Prends le prix de base** d'un point d'Encombrement, selon la rareté : (ZI 46 l.30, ZI 46 l.32-35)
 
 | Commune | Limitée | Rare | Exotique | Unique |
 |---|---|---|---|---|
 | 80 sous | 10/– | 1 CO | 3 CO | 5 CO ou plus |
 
-(ZI 46 l.34-37)
+(ZI 46 l.32-35)
 
-2. **Multiplie-le** selon le danger que court le chasseur : (ZI 46 l.41, ZI 46 l.43)
+2. **Multiplie-le** selon le danger que court le chasseur : (ZI 46 l.39, ZI 46 l.41)
 
 | Inoffensive | Inquiétante | Menaçante | Mortelle |
 |---|---|---|---|
 | × 0,5 | × 1 | × 2 | × 3 |
 
-(ZI 46 l.45-48)
+(ZI 46 l.43-46)
 
-3. **Multiplie-le** selon l'état des morceaux. (ZI 46 l.125)
+3. **Multiplie-le** selon l'état des morceaux. (ZI 46 l.123)
 
 #### Vendre les morceaux › Trouver un acheteur
 
@@ -908,11 +908,11 @@ Tables : armes à distance `LRC 008 l.131-136` et `LRCC 21 l.245-264`, foreuse `
 | Ville | Intermédiaire (+0) |
 | Village | Très difficile (−30) |
 
-(ZI 46 l.160)
+(ZI 46 l.156)
 
-- **Des morceaux connus pour leur poison** attirent des acheteurs louches. Un Test de Ragot raté alerte les autorités. (ZI 46 l.162)
-- **Une commande** : un acheteur qui veut du Frais paie en général la chasse. (ZI 46 l.158)
-- **Entre deux aventures**, la vente peut être une Activité. (ZI 46 l.164)
+- **Des morceaux connus pour leur poison** attirent des acheteurs louches. Un Test de Ragot raté alerte les autorités. (ZI 46 l.158)
+- **Une commande** : un acheteur qui veut du Frais paie en général la chasse. (ZI 46 l.154)
+- **Entre deux aventures**, la vente peut être une Activité. (ZI 46 l.160)
 
 #### Vendre les morceaux › Créature par créature
 
@@ -970,45 +970,45 @@ Tables : armes à distance `LRC 008 l.131-136` et `LRCC 21 l.245-264`, foreuse `
 | Vieux Dos-de-pus | Unique, Énorme, Menaçante | 10 CO | Son sang rend frénétique |
 | Vouivre | Rare, Énorme, Menaçante | 2 CO | Son venin tue n'importe quoi |
 
-(ZI 46 l.66-120)
+(ZI 46 l.64-118)
 
-**Une créature qui n'y est pas** suit la règle du prix. Ces usages sont des rumeurs, souvent sans fondement. (ZI 46 l.15, ZI 46 l.30)
+**Une créature qui n'y est pas** suit la règle du prix. Ces usages sont des rumeurs, souvent sans fondement. (ZI 46 l.15, ZI 46 l.28)
 
 ### Preuves
 
 > « Vous trouverez ci-après quelques règles concernant l'étrange marché, pouvant s'avérer lucratif, des « pièces de monstre » qui se développe dans l'Empire et d'autres pays du Vieux Monde. Elles couvrent spécifiquement les organes de créatures prélevés pour d'autres raisons que la préparation du prochain repas. Le plus souvent, on sera intéressé par leurs propriétés inhabituelles, même si parfois infondées. Comme le dit si bien Gromsdottir, la valeur est le produit de la demande, même si cette dernière repose sur des faits discutables. » — `ZI 46 l.15`
 
-> « Le coût de base des pièces de monstres brutes est déterminé par la rareté et la dangerosité de la bête en question. Toutes les créatures sont considérées comme étant « plutôt » dangereuses, mais celles qui possèdent des capacités inhabituelles valent deux fois plus que la moyenne. Bien entendu, certains monstres sont si répugnants que personne n'envisagerait de faire quoi que ce soit de leurs cadavres, sauf peut-être les brûler. Ainsi, le foie de skaven peut avoir une certaine utilité alchimique (en dehors de la fonction qu'il remplissait pour son propriétaire d'origine), mais aucun chercheur n'a encore eu le courage de s'y intéresser. » — `ZI 46 l.30`
+> « Le coût de base des pièces de monstres brutes est déterminé par la rareté et la dangerosité de la bête en question. Toutes les créatures sont considérées comme étant « plutôt » dangereuses, mais celles qui possèdent des capacités inhabituelles valent deux fois plus que la moyenne. Bien entendu, certains monstres sont si répugnants que personne n'envisagerait de faire quoi que ce soit de leurs cadavres, sauf peut-être les brûler. Ainsi, le foie de skaven peut avoir une certaine utilité alchimique (en dehors de la fonction qu'il remplissait pour son propriétaire d'origine), mais aucun chercheur n'a encore eu le courage de s'y intéresser. » — `ZI 46 l.28`
 
-> « L'unité de mesure de base est 1 point d'Encombrement. On considère que les parties de créature plus légères comptent tout de même pour 1 Enc, car elles doivent sûrement être manipulées avec précaution. » — `ZI 46 l.32`
+> « L'unité de mesure de base est 1 point d'Encombrement. On considère que les parties de créature plus légères comptent tout de même pour 1 Enc, car elles doivent sûrement être manipulées avec précaution. » — `ZI 46 l.30`
 
-> « Certains monstres sont si redoutables que les chasseurs sont en droit d'exiger une prime de risque. À l'inverse, d'autres bêtes sont relativement inoffensives, et le prix diminue en conséquence. Les valeurs attribuées à chaque créature reflètent la menace qu'elle représente pour l'habitant moyen du Vieux Monde. Elles ne doivent pas servir pour préparer des rencontres pour vos Joueurs. En effet, la dangerosité réelle des monstres varie d'un groupe à un autre, et les circonstances d'un tel affrontement doivent également être prises en compte. Un rhinox qui charge en direction de héros équipés d'armes à poudre noire en pleine prairie constitue, au mieux, une menace modérée. Cependant, si le même animal était rencontré dans une clairière au beau milieu de la nuit, la situation risquerait de tourner au désastre pour les aventuriers. » — `ZI 46 l.41`
+> « Certains monstres sont si redoutables que les chasseurs sont en droit d'exiger une prime de risque. À l'inverse, d'autres bêtes sont relativement inoffensives, et le prix diminue en conséquence. Les valeurs attribuées à chaque créature reflètent la menace qu'elle représente pour l'habitant moyen du Vieux Monde. Elles ne doivent pas servir pour préparer des rencontres pour vos Joueurs. En effet, la dangerosité réelle des monstres varie d'un groupe à un autre, et les circonstances d'un tel affrontement doivent également être prises en compte. Un rhinox qui charge en direction de héros équipés d'armes à poudre noire en pleine prairie constitue, au mieux, une menace modérée. Cependant, si le même animal était rencontré dans une clairière au beau milieu de la nuit, la situation risquerait de tourner au désastre pour les aventuriers. » — `ZI 46 l.39`
 
-> « Multipliez le coût de base par point d'Encombrement par le nombre donné ci-dessous pour déterminer le prix final pour chaque morceau de créature. » — `ZI 46 l.43`
+> « Multipliez le coût de base par point d'Encombrement par le nombre donné ci-dessous pour déterminer le prix final pour chaque morceau de créature. » — `ZI 46 l.41`
 
-> « Ce n'est pas tout de tuer un monstre, il faut encore savoir identifier les parties qui intéresseront les acheteurs potentiels. Il peut s'agir d'un ou plusieurs organes ou bien de son sang qui auraient, selon la rumeur, des propriétés médicinales. Les Personnages doivent faire un Test de **Savoir** approprié pour déterminer ce qui doit être conservé sur le cadavre qui gît à leurs pieds. » — `ZI 46 l.62`
+> « Ce n'est pas tout de tuer un monstre, il faut encore savoir identifier les parties qui intéresseront les acheteurs potentiels. Il peut s'agir d'un ou plusieurs organes ou bien de son sang qui auraient, selon la rumeur, des propriétés médicinales. Les Personnages doivent faire un Test de **Savoir** approprié pour déterminer ce qui doit être conservé sur le cadavre qui gît à leurs pieds. » — `ZI 46 l.60`
 
-> « Ainsi, un Test de **Savoir (Bêtes ou Remèdes)** permet de reconnaître les parties prisées chez la plupart des créatures. Un Test de **Métier (Empoisonneur)** ou similaire peut être effectué s'il s'agit d'une espèce vénéneuse, venimeuse ou les deux ! **Savoir (Magie)** peut également être utilisé pour les créatures qui possèdent des propriétés « mystiques » susceptibles d'intéresser les sorciers. Si le Test est réussi, le Personnage aura une bonne idée des morceaux à conserver, qu'importe son DR. Pour chaque Degré d'échec, diminuez d'un cran la quantité exploitable qui peut être prélevée sur le paragraphe Quantité exploitable. Par exemple, si un groupe est perplexe quant aux organes prisés sur une bête Énorme et obtient -2 DR sur son Test de Savoir, il ne pourra collecter que 2 points d'Encombrement de parties du monstre. » — `ZI 46 l.64`
+> « Ainsi, un Test de **Savoir (Bêtes ou Remèdes)** permet de reconnaître les parties prisées chez la plupart des créatures. Un Test de **Métier (Empoisonneur)** ou similaire peut être effectué s'il s'agit d'une espèce vénéneuse, venimeuse ou les deux ! **Savoir (Magie)** peut également être utilisé pour les créatures qui possèdent des propriétés « mystiques » susceptibles d'intéresser les sorciers. Si le Test est réussi, le Personnage aura une bonne idée des morceaux à conserver, qu'importe son DR. Pour chaque Degré d'échec, diminuez d'un cran la quantité exploitable qui peut être prélevée sur le paragraphe Quantité exploitable. Par exemple, si un groupe est perplexe quant aux organes prisés sur une bête Énorme et obtient -2 DR sur son Test de Savoir, il ne pourra collecter que 2 points d'Encombrement de parties du monstre. » — `ZI 46 l.62`
 
-> « **Conservé** : la plupart des pièces peuvent être conservées avec un Test de **Survie en extérieur** et un accès au matériel approprié. Il faut par exemple disposer de sel, de grandes quantités de saumure ou d'alcool et d'un contenant de taille appropriée, d'un fumoir, etc. En cas d'échec au Test, la chair est contaminée et inutilisable. La conservation doit avoir lieu quand les parties sont encore fraîches. Les pièces conservées paraîtront encore « acceptables » pour un observateur inexpérimenté, mais elles deviennent « Faisandées » après 6 jours, « Pourries » après 9 jours et perdent toute leur valeur après 12 jours pour les acheteurs avisés. » — `ZI 46 l.129`
+> « **Conservé** : la plupart des pièces peuvent être conservées avec un Test de **Survie en extérieur** et un accès au matériel approprié. Il faut par exemple disposer de sel, de grandes quantités de saumure ou d'alcool et d'un contenant de taille appropriée, d'un fumoir, etc. En cas d'échec au Test, la chair est contaminée et inutilisable. La conservation doit avoir lieu quand les parties sont encore fraîches. Les pièces conservées paraîtront encore « acceptables » pour un observateur inexpérimenté, mais elles deviennent « Faisandées » après 6 jours, « Pourries » après 9 jours et perdent toute leur valeur après 12 jours pour les acheteurs avisés. » — `ZI 46 l.127`
 
-> « Il est bien plus difficile de conserver les organes réputés pour leur venin ou leur toxicité. Il faudra alors réussir un Test de **Survie en extérieur Complexe (-10)** ou un Test de **Métier (Empoisonneur)**. » — `ZI 46 l.131`
+> « Il est bien plus difficile de conserver les organes réputés pour leur venin ou leur toxicité. Il faudra alors réussir un Test de **Survie en extérieur Complexe (-10)** ou un Test de **Métier (Empoisonneur)**. » — `ZI 46 l.129`
 
-> « **Faisandé** : les pièces ont commencé à se décomposer, mais elles sont encore utilisables. Celles non conservées deviennent Faisandées en 2 jours. » — `ZI 46 l.133`
+> « **Faisandé** : les pièces ont commencé à se décomposer, mais elles sont encore utilisables. Celles non conservées deviennent Faisandées en 2 jours. » — `ZI 46 l.131`
 
-> « **Pourri** : les pièces sont rances et viciées. Seules les parties Exotiques et Uniques ont encore de la valeur lorsqu'elles sont pourries. Les parties non conservées deviennent Pourries en 5 jours. Après 7 jours, les parties Pourries n'ont plus aucune valeur et se transforment en un amas de viande impure et infestée de larves. » — `ZI 46 l.135`
+> « **Pourri** : les pièces sont rances et viciées. Seules les parties Exotiques et Uniques ont encore de la valeur lorsqu'elles sont pourries. Les parties non conservées deviennent Pourries en 5 jours. Après 7 jours, les parties Pourries n'ont plus aucune valeur et se transforment en un amas de viande impure et infestée de larves. » — `ZI 46 l.133`
 
-> « **Remarque** : les sorciers peuvent utiliser le sort *Conservation* pour maintenir indéfiniment 1 à 2 points d'Encombrement de parties à l'État *Conservé*. Si un sorcier mal avisé tentait de préserver ainsi davantage de pièces, cela provoquerait des perturbations dans les Vents de Magie et la probable disparition des propriétés ésotériques qui font l'intérêt de ces produits pour la plupart des acheteurs. » — `ZI 46 l.142`
+> « **Remarque** : les sorciers peuvent utiliser le sort *Conservation* pour maintenir indéfiniment 1 à 2 points d'Encombrement de parties à l'État *Conservé*. Si un sorcier mal avisé tentait de préserver ainsi davantage de pièces, cela provoquerait des perturbations dans les Vents de Magie et la probable disparition des propriétés ésotériques qui font l'intérêt de ces produits pour la plupart des acheteurs. » — `ZI 46 l.140`
 
-> « Il est bien entendu difficile de se procurer des parties de monstre Fraîches, mais il arrive parfois que ce soit exactement ce dont un acheteur a besoin et qu'aucune alternative ni aucun autre degré de conservation ne fasse l'affaire. Dans une telle situation, celui-ci financera généralement la traque de cet animal ou des composants en question. Les prix indiqués ici peuvent vous donner une idée des organes à cibler et de la somme qu'un commanditaire serait prêt à offrir à un groupe de Personnages déterminés à accomplir cette mission. Les sorciers peuvent disposer de contenants inhabituels capables de conserver des éléments selon leurs desiderata (*« Quand vous aurez tué le ver des marais, placez son foie dans cette boîte »*), mais d'autres acheteurs voudront accompagner les Personnages ou exigeront que la créature soit amenée vivante dans le lieu de leur choix. » — `ZI 46 l.158`
+> « Il est bien entendu difficile de se procurer des parties de monstre Fraîches, mais il arrive parfois que ce soit exactement ce dont un acheteur a besoin et qu'aucune alternative ni aucun autre degré de conservation ne fasse l'affaire. Dans une telle situation, celui-ci financera généralement la traque de cet animal ou des composants en question. Les prix indiqués ici peuvent vous donner une idée des organes à cibler et de la somme qu'un commanditaire serait prêt à offrir à un groupe de Personnages déterminés à accomplir cette mission. Les sorciers peuvent disposer de contenants inhabituels capables de conserver des éléments selon leurs desiderata (*« Quand vous aurez tué le ver des marais, placez son foie dans cette boîte »*), mais d'autres acheteurs voudront accompagner les Personnages ou exigeront que la créature soit amenée vivante dans le lieu de leur choix. » — `ZI 46 l.154`
 
-> « Il faut réussir un Test de **Ragot Facile (+40)** pour trouver un acheteur potentiel dans une cité, un Test de **Ragot Intermédiaire (+0)** pour en identifier un dans une ville et un Test de **Ragot Très Difficile (-30)** pour en dénicher un dans un village. Les acheteurs peuvent être des apothicaires, des alchimistes, des sorciers ou même des nantis désireux d'essayer des remèdes supposés ou des propriétés inhabituelles attribuées à certaines créatures. » — `ZI 46 l.160`
+> « Il faut réussir un Test de **Ragot Facile (+40)** pour trouver un acheteur potentiel dans une cité, un Test de **Ragot Intermédiaire (+0)** pour en identifier un dans une ville et un Test de **Ragot Très Difficile (-30)** pour en dénicher un dans un village. Les acheteurs peuvent être des apothicaires, des alchimistes, des sorciers ou même des nantis désireux d'essayer des remèdes supposés ou des propriétés inhabituelles attribuées à certaines créatures. » — `ZI 46 l.156`
 
-> « Sachez que si vous cherchez à vendre des pièces de monstres réputées pour être particulièrement toxiques, vos acheteurs seront certainement des individus sans scrupules, avec tout ce que cela implique. De tels clients pourraient être prêts à payer la somme requise sans poser de questions, mais un Test de **Ragot** échoué alors que les Personnages cherchent des acheteurs Criminels attirera l'attention des autorités locales. » — `ZI 46 l.162`
+> « Sachez que si vous cherchez à vendre des pièces de monstres réputées pour être particulièrement toxiques, vos acheteurs seront certainement des individus sans scrupules, avec tout ce que cela implique. De tels clients pourraient être prêts à payer la somme requise sans poser de questions, mais un Test de **Ragot** échoué alors que les Personnages cherchent des acheteurs Criminels attirera l'attention des autorités locales. » — `ZI 46 l.158`
 
-> « Selon les circonstances, la vente de parties de monstres peut être traitée comme une Activité. Il est également possible de créer un acheteur spécifique ou d'utiliser un PNJ approprié et de jouer la transaction avec toutes ses discussions, contrepropositions et négociations. » — `ZI 46 l.164`
+> « Selon les circonstances, la vente de parties de monstres peut être traitée comme une Activité. Il est également possible de créer un acheteur spécifique ou d'utiliser un PNJ approprié et de jouer la transaction avec toutes ses discussions, contrepropositions et négociations. » — `ZI 46 l.160`
 
-Tables : coût de base `ZI 46 l.34-37`, dangerosité `ZI 46 l.45-48`, quantité `ZI 46 l.54-58`, créatures `ZI 46 l.66-120`, état `ZI 46 l.137-140`.
+Tables : coût de base `ZI 46 l.32-35`, dangerosité `ZI 46 l.43-46`, quantité `ZI 46 l.52-56`, créatures `ZI 46 l.64-118`, état `ZI 46 l.135-138`.
 
 ## Marché et armurerie d'Ulthuan (HEPG 09)
 

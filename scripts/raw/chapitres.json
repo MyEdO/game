@@ -38,7 +38,7 @@
     },
     {
       "book": "livre-de-base",
-      "ch": 58,
+      "ch": 57,
       "motif": "ouverture « • GUIDE DE L'ÉQUIPEMENT • » : intro + index des listes (renvois de pages)"
     },
     {
@@ -2395,7 +2395,7 @@
     },
     {
       "book": "livre-de-base",
-      "ch": 57,
+      "ch": 58,
       "catalogue": "equipement"
     },
     {
@@ -2505,12 +2505,12 @@
     },
     {
       "book": "livre-de-base",
-      "ch": 80,
+      "ch": 81,
       "catalogue": "creatures"
     },
     {
       "book": "livre-de-base",
-      "ch": 81,
+      "ch": 80,
       "catalogue": "creatures"
     },
     {

@@ -1,7 +1,7 @@
 /**
  * Conserver les apparences : le compte de la semaine d'un héros, ce que coûte un jour de son Statut tenu, et le
  * Standing perçu qu'il perd ou regagne. Règle optionnelle `conserver-les-apparences`. LDB 08 l.93-101 ;
- * LDB 57 l.26-36 ; LDB 59 l.11 ; EDO 84 l.13-22
+ * LDB 58 l.26-36 ; LDB 59 l.11 ; EDO 84 l.13-22
  */
 import type { ActiveEffect, Combatant } from './types';
 import { t } from '../i18n';
@@ -15,7 +15,7 @@ import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /** Ce qu'une dépense paie, et si `ecrireBourses` (`noyau/bourseFlow.ts`) la porte au compte ouvert de la semaine :
  *  `false` hors train de vie, ou pour `trainDeVie`, que le compte date lui-même (`depenses` d'`avancerLeCompte`).
- *  LDB 57 l.30-36 ; LDB 23 l.15-17 */
+ *  LDB 58 l.30-36 ; LDB 23 l.15-17 */
 export const MOTIFS_DE_DEPENSE = {
   achat: true,
   reparation: true,
@@ -63,7 +63,7 @@ export function trainDeVieCompte(h: Pick<Combatant, 'progression'>, cat: Catalog
   return regle('conserver-les-apparences', cat) && !regle('marche-tenir-comptes', cat) && modeleDe(h).conserverLesApparences;
 }
 
-/** Ce que coûte un jour du Statut tenu, en sous de cuivre, arrondi au sou supérieur. LDB 57 l.36 */
+/** Ce que coûte un jour du Statut tenu, en sous de cuivre, arrondi au sou supérieur. LDB 58 l.36 */
 export function coutDUnJour(h: PorteurDeStatut, cat: Catalogue = catalogueDuProcessus()): number {
   const { tier, standing } = statutTenu(h, cat);
   return Math.ceil(statusBudgetBrass(tier, standing) / 2);
@@ -83,7 +83,7 @@ export function compterLaDepense(compte: TrainDeVie, brass: number): TrainDeVie 
 /** Le compte après les jours `dernierJour + 1` à `jour`, chacun nourri si `nourri(jour)`, avec sa dépense datée (`depenses`,
  *  jour → sous de cuivre), celle d'un jour déjà compté à la semaine ouverte : chaque semaine franchie se juge sur ses
  *  jours comptés (`jours × cout`) et rejoint `jugees`, sauf sans jour compté ou finie sur un jour nourri (celui de cet
- *  appel, ou `veilleNourrie` pour `dernierJour`), puis se rouvre. LDB 23 l.15-17 ; LDB 57 l.36 ; EDO 84 l.13-22 */
+ *  appel, ou `veilleNourrie` pour `dernierJour`), puis se rouvre. LDB 23 l.15-17 ; LDB 58 l.36 ; EDO 84 l.13-22 */
 export function avancerLeCompte(
   compte: TrainDeVie, dernierJour: number, jour: number, nourri: (jour: number) => boolean, cout: number, depenses: ReadonlyMap<number, number>,
   cat: Catalogue = catalogueDuProcessus(),

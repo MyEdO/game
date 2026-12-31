@@ -205,9 +205,9 @@ Thomas est un homme puissant habitué à tout contrôler, que ce soit ses bateau
 
 Les cultistes de l'*Ordo Ultima* sont loin de leur terrain de jeu habituel de Nuln. Donc, ils sirotent leurs boissons, essayant de leur mieux de ne pas paraître suspects quand ils observent Rechtshandler, marmonnant occasionnellement des prières inventées à Verena pour renforcer leur couverture d'érudits voyageurs. Chaque cultiste porte une lettre O jointe avec une lettre U tatouées sur le sein gauche et ils parlent tous avec des accents citadins de Nuln.
 
-#### ALLRELLA, ELPHOISE ET HELGA - CULTISTES DE SLAANESH (ARGENT 1)
+#### <span id="page-22-0" data-folio="21"></span>ALLRELLA, ELPHOISE ET HELGA - CULTISTES DE SLAANESH (ARGENT 1)
 
-<span id="page-22-0" data-folio="21"></span>| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
 | 4 | 34 | 31 | 39 | 51 | 25 | 32 | 43  | 45  | 41 | 43  | 17 |
 

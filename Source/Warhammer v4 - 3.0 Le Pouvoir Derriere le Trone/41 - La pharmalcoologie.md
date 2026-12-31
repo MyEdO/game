@@ -21,7 +21,7 @@ La Fosse est une taverne tristement célèbre située dans le quartier sordide e
 **Karl Matthaus** et ses gamins des rues (p. 64) conduiront les Personnages à La Fosse moyennant finance : au départ, il demandera 1 CO, qui peut être marchandé jusqu'à une pistole. Cependant, il est possible qu'il essaye d'abord d'emmener les Personnages dans d'autres endroits, où il prétend que les choses sont meilleures et moins chères. En réalité, il s'agit de lieux dont il connaît les fournisseurs et où il espère obtenir une récompense pour leur avoir apporté de nouveaux clients.
 
 
-### GROGNARDS : SOMMES-NOUS AU BON ENDROIT ?
+### <span id="page-95-0" data-folio="93"></span>GROGNARDS : SOMMES-NOUS AU BON ENDROIT ?
 
 Les Joueurs aguerris peuvent se mettre à chercher une taverne appelée La Fosse ainsi qu'un fournisseur de poisons appelé Bruno Kohl dès que les Personnages arrivent à Middenheim, et avant même d'avoir eu l'occasion d'entendre parler de l'un ou l'autre de manière légitime. Ce problème est assez simple à résoudre pour vous. C'est aussi l'occasion de leur infliger un retournement de situation embarrassant qui leur servira de leçon et les incitera à ne plus tenter de court-circuiter l'aventure à l'avenir.
 
@@ -31,7 +31,7 @@ Bruno Kohl peut très bien être un fournisseur d'herbes illicites, auquel cas l
 
 Il se peut également que les Personnages soient simplement frappés et jetés hors de La Fosse, pour découvrir bien plus tard que l'endroit qu'ils cherchent se trouve en réalité à l'autre bout de la ville et qu'ils sont à la recherche d'une tout autre personne.
 
-<span id="page-95-0" data-folio="93"></span>Les Personnages peuvent aussi suivre Brunhilde Klaglich jusqu'à La Fosse après avoir surveillé le Chancelier et l'avoir vue effectuer une livraison. La taverne a un rez-de-chaussée et un étage. Des caves contiennent également quelques barils de bière et beaucoup de toiles d'araignée. Les pièces de l'étage abritent plusieurs des divertissements douteux qui abondent à La Fosse et dans le quartier en général.
+Les Personnages peuvent aussi suivre Brunhilde Klaglich jusqu'à La Fosse après avoir surveillé le Chancelier et l'avoir vue effectuer une livraison. La taverne a un rez-de-chaussée et un étage. Des caves contiennent également quelques barils de bière et beaucoup de toiles d'araignée. Les pièces de l'étage abritent plusieurs des divertissements douteux qui abondent à La Fosse et dans le quartier en général.
 
 Le bar est dégoûtant. Les murs et les plafonds sont couverts de crasse et le sol est recouvert de sciure de bois dans laquelle de la bière et d'autres substances s'accumulent en caillots et en flaques. L'air est bleu de fumée et il est préférable d'imaginer l'odeur plutôt que de la décrire. En résumé, La Fosse porte bien son nom.
 

@@ -282,7 +282,7 @@ export function perdreLesConcoctions(h: Combatant, cat: Catalogue): Applique {
 }
 
 /** Ce que l'ouvrage retient des `pieces` versées : l'état de la moins bien gardée, et si l'une vient d'une dépouille. Une
- *  pièce qu'aucune récolte ne date est conservée. ZI 46 l.123-135, ZI 47 l.15-33, ZI 48 l.51 */
+ *  pièce qu'aucune récolte ne date est conservée. ZI 46 l.121-133, ZI 47 l.15-33, ZI 48 l.49 */
 function composantVerse(pieces: readonly ItemInstance[]): Pick<NonNullable<OuvrageEnCours['objet']>, 'composant'> {
   if (!pieces.length) return {};
   const etats = pieces.map((p) => p.recolte?.etat ?? 'conserve');
@@ -355,7 +355,7 @@ function livrerLOuvrage(get: Get, set: Set, h: Combatant, uid: string, activite:
 
 /** L'objet de l'ouvrage achevé `ouvrage` de `h` naît chez lui, à ses Atouts et Défauts et à ce que lui laisse son composant, sous l'Activité `activite`, et
  *  l'ouvrage s'éteint ; de son Métier `metier`, aux doses que ses Talents y ajoutent (`dosesEnPlusDeLOuvrage`) ; rend l'objet et la ligne qui le dit.
- *  LDB 23 l.76 ; ADE II 21 l.102 ; ZI 47 l.15-33, ZI 48 l.51 ; CRB 021 l.149, l.482 */
+ *  LDB 23 l.76 ; ADE II 21 l.102 ; ZI 47 l.15-33, ZI 48 l.49 ; CRB 021 l.149, l.482 */
 function naitreLOuvrage(get: Get, { proprietaire: h, ouvrage }: Chantier, activite: EffectSource | undefined, metier: RefDesignee | undefined): { objet: ItemInstance; ligne: EntreeDuJournal } | undefined {
   const cat = get().catalogue;
   const { id, spec, atouts, defauts, composant, concoction, enc } = garanti(ouvrage.objet, h.id, 'objet de l’ouvrage');

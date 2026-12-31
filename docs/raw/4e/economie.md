@@ -38,19 +38,19 @@
 
 ## Possessions — ce que le Guide de l'équipement range sous ce nom
 
-**Source : LDB 58 l.9-27**
+**Source : LDB 57 l.9-27**
 
-Un Personnage reçoit des Possessions par sa Classe et sa Carrière, et en acquiert d'autres en jeu (LDB 58 l.9). Les listes du chapitre rangent sous ce nom les objets, mais aussi les animaux, les véhicules et les mercenaires (LDB 58 l.11-27).
+Un Personnage reçoit des Possessions par sa Classe et sa Carrière, et en acquiert d'autres en jeu (LDB 57 l.9). Les listes du chapitre rangent sous ce nom les objets, mais aussi les animaux, les véhicules et les mercenaires (LDB 57 l.11-27).
 
-> Verbatim LDB 58 l.9 : « Les Possessions que vous recevez grâce à votre Classe et votre Carrière (voir Chapitre 2 : Personnages) sont suffisantes pour vous lancer, mais vous pouvez désirer plus d'équipement. »
+> Verbatim LDB 57 l.9 : « Les Possessions que vous recevez grâce à votre Classe et votre Carrière (voir Chapitre 2 : Personnages) sont suffisantes pour vous lancer, mais vous pouvez désirer plus d'équipement. »
 
-> Verbatim LDB 58 l.11, l.23, l.27 : « LISTES DES POSSESSIONS » · « Animaux et véhicules : page 306 Drogues et poisons : page 306 Herbes et potions : page 307 » · « Possessions diverses : page 308 Mercenaires : page 309 »
+> Verbatim LDB 57 l.11, l.23, l.27 : « LISTES DES POSSESSIONS » · « Animaux et véhicules : page 306 Drogues et poisons : page 306 Herbes et potions : page 307 » · « Possessions diverses : page 308 Mercenaires : page 309 »
 
 ---
 
 ## Monnaie — conversions et nomenclature
 
-**Source : LDB 57 l.3-26**
+**Source : LDB 58 l.3-26**
 
 ### Règle
 
@@ -62,23 +62,23 @@ Un Personnage reçoit des Possessions par sa Classe et sa Carrière, et en acqui
 | Pistole d'argent (/–) | 12 sous | Lune, Radis, Blafarde |
 | Sou de cuivre (sc) | | Pfennig, Cliquet, Mitraille |
 
-(LDB 57 l.11-13, LDB 57 l.42-44)
+(LDB 58 l.11-13, LDB 58 l.42-44)
 
-- **Lire un prix** : 6/8 veut dire 6 pistoles et 8 sous. 5/– veut dire 5 pistoles. (LDB 57 l.15-21)
-- **Le noble**, une pièce courante, vaut 80 sous. (LDB 57 l.21)
-- **Une pièce étrangère** vaut son poids, environ 30 grammes d'habitude. Elle attire les soupçons. (LDB 57 l.7)
+- **Lire un prix** : 6/8 veut dire 6 pistoles et 8 sous. 5/– veut dire 5 pistoles. (LDB 58 l.15-21)
+- **Le noble**, une pièce courante, vaut 80 sous. (LDB 58 l.21)
+- **Une pièce étrangère** vaut son poids, environ 30 grammes d'habitude. Elle attire les soupçons. (LDB 58 l.7)
 
 #### L'argent › Fausse monnaie
 
-**La repérer.** Test d'Évaluation, sur le poids et la dureté de la pièce, le plus souvent opposé aux DR du faussaire. (LDB 57 l.52, LDB 09 l.243)
+**La repérer.** Test d'Évaluation, sur le poids et la dureté de la pièce, le plus souvent opposé aux DR du faussaire. (LDB 58 l.52, LDB 09 l.243)
 
-**En fabriquer :** (LDB 57 l.54)
+**En fabriquer :** (LDB 58 l.54)
 
-1. **Test d'Art (Gravure)** pour la matrice. (LDB 57 l.54)
-2. **Test de Métier (Forgeron)** pour frapper les pièces, en général avec un aide. (LDB 57 l.54)
+1. **Test d'Art (Gravure)** pour la matrice. (LDB 58 l.54)
+2. **Test de Métier (Forgeron)** pour frapper les pièces, en général avec un aide. (LDB 58 l.54)
 
-- **Avec plus de métal précieux**, elle est plus dure à repérer. Avec moins d'un cinquième, bien plus facile. (LDB 57 l.54)
-- **Rogner une pièce**, c'est limer un peu d'or ou d'argent sur son bord. Un Test d'Évaluation le voit, plus facile si elle est très rognée. (LDB 57 l.58)
+- **Avec plus de métal précieux**, elle est plus dure à repérer. Avec moins d'un cinquième, bien plus facile. (LDB 58 l.54)
+- **Rogner une pièce**, c'est limer un peu d'or ou d'argent sur son bord. Un Test d'Évaluation le voit, plus facile si elle est très rognée. (LDB 58 l.58)
 
 ### Preuves
 
@@ -87,7 +87,7 @@ Un Personnage reçoit des Possessions par sa Classe et sa Carrière, et en acqui
 1 pistole (/)         =  12 sous de cuivre (sc)
 ```
 
-> Verbatim LDB 57 : « 1 pistole d'argent (1/–) = 12 sous de cuivre (12sc). 1CO = 20/– = 240sc »
+> Verbatim LDB 58 : « 1 pistole d'argent (1/–) = 12 sous de cuivre (12sc). 1CO = 20/– = 240sc »
 
 Pièce habituelle : ~30 g. La valeur est déterminée par le poids — les pièces étrangères s'évaluent à la balance mais attirent les soupçons.
 
@@ -101,27 +101,27 @@ Pièce habituelle : ~30 g. La valeur est déterminée par le poids — les pièc
 
 ## Le coût de la vie
 
-**Source : LDB 57 l.26-36**
+**Source : LDB 58 l.26-36**
 
 ### Règle
 
 #### Train de vie › Ce qu'il coûte
 
-**Environ la moitié de ton Standing chaque jour**, dans la monnaie de ton Échelon. À Argent 4, 2 pistoles par jour pour le gîte et le couvert. À Bronze 2, 1 sou. (LDB 57 l.36)
+**Environ la moitié de ton Standing chaque jour**, dans la monnaie de ton Échelon. À Argent 4, 2 pistoles par jour pour le gîte et le couvert. À Bronze 2, 1 sou. (LDB 58 l.36)
 
-- **Bronze** : une nourriture simple, une chambre partagée. (LDB 57 l.32)
-- **Argent** : de bons repas, un lit confortable, de bons vêtements. (LDB 57 l.33)
-- **Or** : ce qu'il y a de mieux, et que cela se voie. (LDB 57 l.34)
+- **Bronze** : une nourriture simple, une chambre partagée. (LDB 58 l.32)
+- **Argent** : de bons repas, un lit confortable, de bons vêtements. (LDB 58 l.33)
+- **Or** : ce qu'il y a de mieux, et que cela se voie. (LDB 58 l.34)
 
 ### Preuves
 
-> « Pour les MJ préférant les chiffres précis, dépenser environ la moitié de votre Standing chaque jour est généralement suffisant pour préserver les apparences, bien que vous puissiez vivre un peu plus simplement. Donc, si vous avez un Statut Argent 4, il faut dépenser au moins 2 pistoles par jour pour le gîte et le couvert, alors que pour un Statut Bronze 2, un sou de cuivre par jour doit être dépensé. » — LDB 57 l.36
+> « Pour les MJ préférant les chiffres précis, dépenser environ la moitié de votre Standing chaque jour est généralement suffisant pour préserver les apparences, bien que vous puissiez vivre un peu plus simplement. Donc, si vous avez un Statut Argent 4, il faut dépenser au moins 2 pistoles par jour pour le gîte et le couvert, alors que pour un Statut Bronze 2, un sou de cuivre par jour doit être dépensé. » — LDB 58 l.36
 
-Préserver son apparence, c'est s'habiller, manger et utiliser les biens de son rang ; le détail est laissé au MJ, guidé par les trois Échelons (LDB 57 l.30-34). Le chiffre précis : la moitié du Standing, en pièces de l'Échelon, par jour (LDB 57 l.36). Sans ces dépenses, le Statut perçu baisse d'un Standing par semaine (LDB 08 l.93-101, [`carrieres.md`](carrieres.md#statut)).
+Préserver son apparence, c'est s'habiller, manger et utiliser les biens de son rang ; le détail est laissé au MJ, guidé par les trois Échelons (LDB 58 l.30-34). Le chiffre précis : la moitié du Standing, en pièces de l'Échelon, par jour (LDB 58 l.36). Sans ces dépenses, le Statut perçu baisse d'un Standing par semaine (LDB 08 l.93-101, [`carrieres.md`](carrieres.md#statut)).
 
 Arbitrage maison, règle optionnelle `conserver-les-apparences` (#5225, verbatims datés au champ `maison`) : les achats, réparations, Composants, auberges, soins et passages du héros comptent, répartis sur leurs bénéficiaires ; la semaine compte 8 jours (EDO 84 l.13-22) ; le seuil est la moitié du Standing tenu par jour compté, arrondie au sou supérieur ; l'interlude est neutre sous la règle `argent-a-gaspiller` (LDB 23 l.15-17) ; « Tenir les comptes » tient chaque jour (LDB 59 l.11). En fin de semaine, le héros peut compléter ce qui manque.
 
-**Preuve d’implémentation :** LDB 57 l.36
+**Preuve d’implémentation :** LDB 58 l.36
 
 **Implémente :** [État calculé](../implemente.generated.md#4eeconomiele-cout-de-la-vie)
 
@@ -150,7 +150,7 @@ Arbitrage maison, règle optionnelle `conserver-les-apparences` (#5225, verbatim
 - **Exotique** : le MJ dit si on en trouve. Sinon, fais-le faire ou fabrique-le. (LDB 59 l.21)
 - **Tu cherches bien** : ajoute 10 ou 20 au chiffre du tableau. Il faut une journée entière d'achats et de Tests de Ragot, ou une Carrière qui s'y prête, comme Marchand ou Receleur. (LDB 59 l.50)
 - **Le lieu compte** : dans un village de pêcheurs, une barque se trouve toujours. (LDB 59 l.49)
-- **Pendant la création** de ton Personnage, tu achètes sans restriction. (LDB 58 l.9)
+- **Pendant la création** de ton Personnage, tu achètes sans restriction. (LDB 57 l.9)
 
 **Combien en stock ?** Un au village, 1d10 en ville, autant que le MJ veut dans une cité. Le double pour un objet Commun, la moitié pour un Rare, arrondie au-dessus. (LDB 59 l.34)
 
@@ -698,7 +698,7 @@ Ces règles s'appliquent principalement dans le contexte du **voyage en barge su
 | Ville | Jusqu'à 10 000 | 3 |
 | Grande ville | > 10 000 | 4 |
 
-> Les prix du commerce de cargaison sont exprimés entièrement **en Couronnes d'or** pour simplifier les calculs (convertir avec LDB 57 si nécessaire).
+> Les prix du commerce de cargaison sont exprimés entièrement **en Couronnes d'or** pour simplifier les calculs (convertir avec LDB 58 si nécessaire).
 
 ### Étape 1 — Disponibilité d'une cargaison
 

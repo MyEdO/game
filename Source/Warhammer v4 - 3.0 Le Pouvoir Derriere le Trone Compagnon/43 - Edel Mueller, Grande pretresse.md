@@ -72,7 +72,7 @@ Mueller voudrait faire abroger les taxes, car celles-ci ont un impact négatif �
 
 La grande prêtresse Mueller fréquente principalement les classes supérieures éduquées de Middenheim, mais en tant que personnalité publique importante, elle est assez connue dans le reste de la cité.
 
-**Josef Sparsam , Chancelier :** il l'a déjà aperçue en compagnie des Seigneurs des Lois, mais n'a pas vraiment d'opinion sur elle et la trouve un peu intimidante.
+**Josef Sparsam, Chancelier :** il l'a déjà aperçue en compagnie des Seigneurs des Lois, mais n'a pas vraiment d'opinion sur elle et la trouve un peu intimidante.
 
 **Dieter Schmiedehammer, Champion :** leur relation est étonnamment amicale. En effet, le Champion de Justice possède techniquement un rôle juridique, et Dieter est suffisamment curieux pour avoir questionné Mueller à ce sujet au moment de sa nomination en tant que Champion. Il pense qu'elle est un peu trop acerbe, mais plus engageante qu'il n'y paraît.
 

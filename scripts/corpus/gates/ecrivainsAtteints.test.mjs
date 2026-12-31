@@ -848,6 +848,10 @@ const ATTENDU = {
     // son unique `writeFileSync` vit dans `main()`, derrière `import.meta.main` ET `--apply` ; le banc n'appelle
     // que ses fonctions PURES sur des textes en mémoire, l'arbre n'est jamais écrit.
     'scripts/raw/reparer-mobilier.mjs',
+    // +1 le 2026-12-31 (#5461) : la sonde des ancres de page, ACQUISE par l'import de son banc — son unique
+    // `writeFileSync` vit dans `main()`, derrière `import.meta.main` ET `--apply` ; le banc n'appelle que ses
+    // fonctions PURES sur des textes en mémoire, l'arbre n'est jamais écrit.
+    'scripts/raw/sonde-ancres.mjs',
     // +1 le 2026-09-23 (#1739) : la sonde des titres d'entrée, ACQUISE par l'import de son banc — elle
     // lit le PDF dans un dossier `mkdtempSync` d'os.tmpdir(), et son `--json` refuse tout chemin sous
     // le dépôt ; le banc n'appelle que ses fonctions PURES sur des fixtures, l'arbre n'est jamais écrit.

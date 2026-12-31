@@ -212,7 +212,7 @@ export const giveTrappingSchema = nommerChamps(avecApparenceDObjetDonne(affinerA
   appraiseTriedDay: z.number().optional(),
   /** Valeur de marché propre posée sur l'instance (ex. pièces de monstre récoltées, `ZI`). */
   price: moneyPartialSchema.optional(),
-  /** ZI 46 l.123-129 */
+  /** ZI 46 l.121-127 */
   recolte: enumNomme({ fraiche: 'Fraîche', conservee: 'Conservée' }).optional(),
 }), (lire) => {
   const cat = lire.catalogueLu('trapping');

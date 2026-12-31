@@ -114,8 +114,6 @@ Le solvant à bézoard est une préparation extrêmement utile, dont le nom est 
 
 Cela ne pose pas de problème lorsqu'il s'agit de traiter la morsure d'un animal venimeux, car il est souvent possible de capturer la créature concernée et d'en extraire le venin. Cependant, il est plus difficile de soigner les empoisonnements criminels, car le coupable ne conserve généralement pas de preuves aussi flagrantes qu'un échantillon du poison utilisé. Quand une goutte du poison ciblé est ajoutée à une potion de solvant à bézoard, celle-ci ne doit pas être utilisée pour en traiter un autre. L'incorporation d'autres substances toxiques ne fait que rendre le mélange légèrement néfaste.
 
-**106**
-
 #### **Concoctions utiles**
 
 Vous trouverez ci-après différentes concoctions utilisées dans le Vieux Monde. Le secret de leur création est le fruit de longues recherches et reste jalousement gardé. Cependant, de nombreuses recettes sont transmises à travers les contes populaires et les pratiques des sorciers de village. Quelques préparations ont été officialisées par les alchimistes d'Altdorf, de Middenheim et d'ailleurs, mais la plupart des sorciers agréés estiment que la fabrication de tels mélanges est indigne d'une personne de leur rang.
@@ -158,8 +156,6 @@ Quand un individu se recouvre entièrement de camouflarbre, il bénéficie d'un 
 
 Si on déverse cette potion dans la gorge d'un cadavre frais de moins d'un jour, elle permet de le ramener brièvement à la vie. Il peut à peine bouger et s'exprime dans un chuchotement funeste presque inaudible. Il est alors possible de lui poser trois questions. La personne ranimée n'est pas obligée de répondre, mais elle ne peut pas mentir, comme avec le sort *Dernières paroles*. Malheureusement, cette concoction alchimique est instable. Si on ne pose que trois questions à la créature, elle retrouve le repos éternel après quelques minutes. Cependant, si on lui en pose une quatrième, le cadavre se transforme en une chose du Bois mort et s'attaque à toutes les personnes présentes.
 
-**107**
-
 #### <span id="page-110-0" data-folio="108"></span>**Esprit clair Préparation :** Potion
 
 **Composant essentiel :** Sang de cornu (1 Enc)
@@ -171,8 +167,6 @@ Après avoir ingéré cette potion, le consommateur gagne le Trait de créature 
 #### **Feu de Carroburg**
 
 **Préparation :** Potion
-
-**108**
 
 **Composant essentiel :** Gelée d'amibe (2 Enc)
 
@@ -249,8 +243,6 @@ Cette potion, préparée à partir des organes d'un grand cerf, est souvent cons
 Le grand cerf est considéré comme une créature sacrée dans de nombreuses cultures, surtout chez les Éonirs de la Laurelorn et leurs cousins d'Athel Loren. Les personnes connues pour préparer cette potion sont souvent condamnées à mort par les elfes sylvains qui ont vent de leur existence.
 
 #### **Razorflamme**
-
-**110**
 
 **Préparation :** Potion, onguent
 

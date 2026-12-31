@@ -1116,7 +1116,7 @@ const carteALaVille = (): WorldMap => {
   return { ...carte, places: [...carte.places, { ...placeDeTest(VILLE, []), taille: 2 }] };
 };
 
-describe('le gîte et le couvert d’un lieu habité sans établissement (LDB 57 l.36, MyEdO/game#6083)', () => {
+describe('le gîte et le couvert d’un lieu habité sans établissement (LDB 58 l.36, MyEdO/game#6083)', () => {
   it('le membre de la réserve du groupe logé à la ville dort sous son toit, paie à minuit un jour de son Statut tenu et y mange sans ration', () => {
     const loge = aLaBourse('loge', 100, { items: [], wounds: blessuresDeBase(12, 3) });
     const banc = bancALaReserve([hero('temoin')], [loge], carteALaVille());
@@ -1132,7 +1132,7 @@ describe('le gîte et le couvert d’un lieu habité sans établissement (LDB 57
     expect(membre(banc, 'loge').lieu?.noeud).toEqual({ lieu: VILLE });
   });
 
-  describe('conserver les apparences en réserve (LDB 57 l.36, EDO 84 l.13-22, MyEdO/game#7182)', () => {
+  describe('conserver les apparences en réserve (LDB 58 l.36, EDO 84 l.13-22, MyEdO/game#7182)', () => {
     const catalogue = catalogueDuLieu({ regles: { 'conserver-les-apparences': true } });
     /** La réserve tient `loge` (Argent 4, un Point de Standing perdu), au jour 0 d'une semaine ; `installe` le loge en ville. */
     function semaineEnReserve(installe: boolean) {

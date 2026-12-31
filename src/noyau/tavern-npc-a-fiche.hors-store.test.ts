@@ -3,7 +3,7 @@
  * valeur nue recopiée.
  *
  * Le RAW authore ce cas deux fois, et c'est un PNJ NOMMÉ qui propose la partie, jamais une abstraction :
- *  · `NADJ 14 l.84` — « Elle jouera une partie de L'Impératrice écarlate avec quiconque lui propose,
+ *  · `NADJ 14 l.82` — « Elle jouera une partie de L'Impératrice écarlate avec quiconque lui propose,
  *    la mise de départ étant d'1 pistole par partie. »
  *  · `EDO 09 l.123` — « il leur propose une partie d'Impératrice Écarlate, un jeu de cartes populaire
  *    dans l'Empire, pour passer le temps. »
@@ -109,7 +109,7 @@ describe('#1279 S4-b — l’adversaire de taverne à FICHE', () => {
     expect(seq.chargeUtile.opponentValue).not.toBe(tavernGameValue(challenger, jeu));
   });
 
-  it('la SCÈNE décide : `tavernGame` sur l’entité déclare le jeu et la mise de départ (patron `NADJ 14 l.84`)', () => {
+  it('la SCÈNE décide : `tavernGame` sur l’entité déclare le jeu et la mise de départ (patron `NADJ 14 l.82`)', () => {
     poseScene([
       pnjDeScene('pnj-plantule', 'Plantule', 55, { id: 'dominos', stakeBrass: 12 }),
       pnjDeScene('pnj-muet', 'Un buveur', 35),

@@ -577,7 +577,7 @@ export const weaponSchema = nommerChamps(z.strictObject({
 });
 
 /** Une somme : `count` pièces de `monnaie` (`Somme`, tirée par `sommeTiree`, `engine/possessionGrants.ts`). Dotation
- *  d'argent, valeur d'un objet doté, Richesse de départ d'un prétiré. LDB 57 */
+ *  d'argent, valeur d'un objet doté, Richesse de départ d'un prétiré. LDB 58 */
 export const sommeSchema = nommerNoeud(nommerChamps(z.strictObject({ monnaie: monnaieSchema, count: countSpecSchema }), { monnaie: { label: 'monnaie' }, count: { label: 'nombre de pièces' } }), { label: 'somme d’argent' });
 export type Somme = z.infer<typeof sommeSchema>;
 

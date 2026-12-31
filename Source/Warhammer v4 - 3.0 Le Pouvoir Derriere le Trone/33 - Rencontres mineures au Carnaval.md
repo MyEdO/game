@@ -34,7 +34,7 @@ Plus grand et plus musclé que la moyenne, même pour un nain, Glugnur a l'air s
 
 **Talents :** Costaud, Déterminé, Frénésie, Impitoyable, Résistance à la Magie, Sans peur (Tous), Tueur, Vision nocturne
 
-**Traits :** Animosité (elfes, ou tout le monde une fois sous influence du stimulant), Arme (Hache) +8, Haine (Peauxvertes), Préjugé (non guerriers), Rage
+**Traits :** Animosité (elfes, ou tout le monde une fois sous influence du stimulant), Arme (Hache) +8, Haine (Peaux-vertes), Préjugé (non guerriers), Rage
 
 **Possessions :** arme simple (Hache), 3 doses de Délice de Ranald, bourse contenant 2 CO et 15/–
 

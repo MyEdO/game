@@ -33,7 +33,7 @@ describe('#61 — armes de corps à corps des ogres (ADE II 12 l.10-18)', () => 
   });
 });
 
-describe('#61 — armes à distance des ogres (ADE II 12 l.22-33, reconstituées du PDF)', () => {
+describe('#61 — armes à distance des ogres (ADE II 12 l.24-35, reconstituées du PDF)', () => {
   it('Lance-harpon : 8 CO, Enc 5, Exotique, Portée 20, +10, Entraves (→ Immobilisante) + Recharge 2', () => {
     const e = q('lance-harpon');
     expect(e.subType?.id).toBe('entraves');
@@ -68,7 +68,7 @@ describe('#61 — armes à distance des ogres (ADE II 12 l.22-33, reconstituées
   });
 });
 
-describe('#61 — munitions & armure des ogres (ADE II 12 l.37-54)', () => {
+describe('#61 — munitions & armure des ogres (ADE II 12 l.39-56)', () => {
   it('Harpon (6) : Empaleuse, portée comme l\'arme (pas d\'ammoRangeMod)', () => {
     const e = q('harpon');
     expect(e.packSize).toBe(6);

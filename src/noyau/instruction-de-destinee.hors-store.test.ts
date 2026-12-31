@@ -188,7 +188,7 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
     const lotsPoses = () => pointsDesEffets(survivant()).filter((n) => n === 1).length;
     const etape = () => fenetreDuJeu(getState())?.etape;
     /** La bourse sans la règle `argent-a-gaspiller` : la sienne et ses Revenus, moins chaque jour de repos de clôture déjà
-     *  entretenu, payé par sa compagnie au coût d'un jour de son Statut d'avant les lots. LDB 57 l.36 ; MyEdO/game#7129 */
+     *  entretenu, payé par sa compagnie au coût d'un jour de son Statut d'avant les lots. LDB 58 l.36 ; MyEdO/game#7129 */
     const coutDuJour = coutDUnJour(survivant(), getState().catalogue);
     const bourseAttendue = () => bourseDeDepart + revenus - (getState().lastUpkeepDay - dayIndex(depart)) * coutDuJour;
 

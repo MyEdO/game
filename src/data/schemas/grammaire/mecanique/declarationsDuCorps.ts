@@ -9,7 +9,7 @@ import { charKeySchema } from '../valeurs/profil';
 /** Les payloads STRICTS des ops qui touchent au corps du porteur : ses Localisations, son souffle, sa faim, les intempéries, les
  *  États. Étalés dans `DECLARATIONS_D_OPS`. */
 export const DECLARATIONS_DU_CORPS = {
-  /** Les États que le porteur ne reçoit pas (`immuniseALEtat`). EERC 008 l.41 ; ZI 47 l.137, l.247 ; AA 40 l.57 */
+  /** Les États que le porteur ne reçoit pas (`immuniseALEtat`). EERC 008 l.41 ; ZI 47 l.135, l.241 ; AA 40 l.57 */
   conditionWard: nommerChamps(z.strictObject({ op: z.literal('conditionWard'), etats: refs('etat', { min: 1 }) }), { op: { label: "opération" }, etats: { label: "États refusés", texte: { regime: "technique" } } }),
   /** Les Localisations que le porteur n'a pas : le coup d'arme qui y tombe rate (`localisationsAbsentes`). EERC 030 l.39 ; EDOC 084 l.51 */
   localisationAbsente: nommerChamps(z.strictObject({ op: z.literal('localisationAbsente'), localisations: listeSansCle(z.array(hitLocationSchema).min(1)) }), { op: { label: "opération" }, localisations: { label: "Localisations absentes" } }),

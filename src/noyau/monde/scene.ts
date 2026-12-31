@@ -182,7 +182,7 @@ export interface SceneEntity {
    *  fiche (`TavernOpponent` `nature: 'pnj'` — ses Caractéristiques et ses Compétences avec avances,
    *  jamais une valeur recopiée). RÔLE optionnel, au même titre que `dialogue`/`merchant`.
    *
-   *  Le patron est AUTHORÉ dans la source, pas inventé : `NADJ 14 l.84` — « Elle jouera une partie de
+   *  Le patron est AUTHORÉ dans la source, pas inventé : `NADJ 14 l.82` — « Elle jouera une partie de
    *  L'Impératrice écarlate avec quiconque lui propose, la mise de départ étant d'1 pistole par
    *  partie. » Un jeu, une mise de départ : c'est exactement ce que ces deux champs portent.
    *  `EDO 09 l.125` en donne le second exemple (Phillipe Descartes, « quelle que soit la mise, mais

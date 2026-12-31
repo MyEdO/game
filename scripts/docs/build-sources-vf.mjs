@@ -93,7 +93,7 @@ Au moindre doute, **lire le \`.md\` et citer**
   15 Déplacement · **16 États** · **17 Destin et Résistance** (« Résilience/Détermination ») ·
   **18 Traumatisme** (critiques) · 19 Corruption · 20 Maladies · **21 Psychologie** ·
   40-43 Prières/Bénédictions/Miracles · 46-51 Règles magiques/Sorts/Magie des Couleurs/Sorcellerie ·
-  57 Monnaie · 59 Faire son marché · 60 Fabrication · 61 Encombrement · **62 Les armes** ·
+  58 Monnaie · 59 Faire son marché · 60 Fabrication · 61 Encombrement · **62 Les armes** ·
   **63 Armures** · 71 Drogues et poisons · **76 Point d'Impact des Créatures** · 77-83 bestiaire ·
   **85 Traits de créature**. Index : \`00 - Index.md\`.
 - **${abbr('archives-de-l-empire-1')}** = \`${dir('archives-de-l-empire-1')}\`.

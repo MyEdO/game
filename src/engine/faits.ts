@@ -450,10 +450,10 @@ export type FaitDObjet = FaitSurUneCible & { genre: 'objet' } & (
 export const surUnePieceDArmure = (f: FaitDObjet): f is Extract<FaitDObjet, { objet: { armure: HitLocation } }> => 'armure' in f.objet;
 
 /** Un bien d'un propriétaire, tel que le fait le nomme à sa naissance : un objet du catalogue ou de la campagne, un objet
- *  personnalisé, ou une Possession du registre (bête, serviteur, véhicule, navire). LDB 58 l.11, l.23, l.27 */
+ *  personnalisé, ou une Possession du registre (bête, serviteur, véhicule, navire). LDB 57 l.11, l.23, l.27 */
 export type ObjetPossede = { trapping: string; nom: PlayerText } | { custom: PlayerText } | { possession: Designe };
 
-/** Un bien entré dans les biens de la cible (+) ou sorti (−). LDB 58 l.9 ; LDB 59 l.54 */
+/** Un bien entré dans les biens de la cible (+) ou sorti (−). LDB 57 l.9 ; LDB 59 l.54 */
 export interface FaitDePossession extends FaitSurUneCible {
   genre: 'possession';
   objet: ObjetPossede;

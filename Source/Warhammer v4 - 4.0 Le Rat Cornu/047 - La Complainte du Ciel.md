@@ -85,6 +85,6 @@ De plus, il ne dispose pas des deux cents couronnes promises à chaque Personnag
 
 **Talents** : Baratiner, Chanceux, Destinée (*La menace apparente t'obsède, la menace cachée te possède*), Escroquer, Identité Secrète, Insignifiant, Lire/Écrire, Négociateur, Noblesse, Noctambule, Savoir-vivre (Criminels, Guildes, Nobles), Sociable, Suborneur
 
-**Traits :** Arme (Rapière) +7, Corruption mentale (Accro à l'adrénaline), Préjugé (Indigents présomptueux, Rabatjoie, Régisseurs snobinards)
+**Traits :** Arme (Rapière) +7, Corruption mentale (Accro à l'adrénaline), Préjugé (Indigents présomptueux, Rabat-joie, Régisseurs snobinards)
 
 **Possessions :** vêtements de qualité ou miteux, selon le contexte, nécessaire de déguisement, sacoche contenant des pièces d'une valeur de 1 couronne, 1d10 doses de Délice de Ranald, fleur de lune et/ou mystracine, 1d10 bougies et un morceau de gingembre pelé

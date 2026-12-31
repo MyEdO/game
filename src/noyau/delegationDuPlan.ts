@@ -93,7 +93,7 @@ function sansLotEntame(c: Combatant, cat: Catalogue): Combatant {
 
 /** Le membre `heroId`, qui tient sa bourse (`tientSaBourse`), porte et prend en main ce qu'il possède (`porterSiPossible`, `tenirSiMieux`), fait
  *  réparer ce qu'il a d'abîmé (`faireReparer`) puis achète aux étals du lieu chaque objet qui manque à son plan (`objetsManquants`), une munition sous son lot plein comprise (`sansLotEntame`), dans l'ordre du plan, porté ou tenu, tant que sa bourse
- *  garde une semaine de vie (`coutDUnJour`) ; un objet absent ou trop cher attend. LDB 57 l.36 ; MyEdO/game#7875 */
+ *  garde une semaine de vie (`coutDUnJour`) ; un objet absent ou trop cher attend. LDB 58 l.36 ; MyEdO/game#7875 */
 export function sEquiperDeSaBourse(actions: ActionsDuNoyau, get: Get, heroId: string): void {
   const membre = () => garanti(membreParId(get(), heroId), heroId, 'membre à gages');
   const { catalogue } = get();

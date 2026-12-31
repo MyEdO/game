@@ -21188,7 +21188,7 @@
           "secOcc": 1,
           "b0": 7,
           "b1": 7,
-          "sum": "18e436724c54af61"
+          "sum": "8bddfd5a04853faf"
         }
       ]
     },
@@ -27730,7 +27730,7 @@
         ]
       }
     },
-    "maison": "ZI 47 l.41 demande un dard de vouivre ; une pièce de créature ne dit pas de quel organe elle vient : toute pièce de vouivre en tient lieu. ZI 47 l.43 : le Test de Résistance n’a pas de Difficulté imprimée ; valeur maison révisable : Intermédiaire (+0), la Difficulté par défaut. ZI 47 l.281-288 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 07 l.11).",
+    "maison": "ZI 47 l.41 demande un dard de vouivre ; une pièce de créature ne dit pas de quel organe elle vient : toute pièce de vouivre en tient lieu. ZI 47 l.43 : le Test de Résistance n’a pas de Difficulté imprimée ; valeur maison révisable : Intermédiaire (+0), la Difficulté par défaut. ZI 47 l.273-280 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 07 l.11).",
     "preparation": "onguent",
     "fabrication": {
       "composant": {
@@ -27816,7 +27816,7 @@
         }
       }
     },
-    "maison": "ZI 47 l.55 : « applique automatiquement 1d10 Blessures supplémentaires » ; lecture maison révisable : des Blessures, que ni l’Endurance ni l’Armure ne réduisent, et dont l’Immunité (Poison) protège. ZI 47 l.47 nomme aussi une préparation crue, que la table ne vend pas (l.286) : elle n’est pas offerte. ZI 47 l.281-288 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 07 l.11).",
+    "maison": "ZI 47 l.55 : « applique automatiquement 1d10 Blessures supplémentaires » ; lecture maison révisable : des Blessures, que ni l’Endurance ni l’Armure ne réduisent, et dont l’Immunité (Poison) protège. ZI 47 l.47 nomme aussi une préparation crue, que la table ne vend pas (l.278) : elle n’est pas offerte. ZI 47 l.273-280 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 07 l.11).",
     "preparation": "potion",
     "preparations": [
       {
@@ -28011,7 +28011,7 @@
     "consumableDuration": {
       "heures": 8
     },
-    "maison": "ZI 47 l.63-71 : le livre ne dit pas quand la victime s’endort ; valeur maison révisable : 8 heures après la prise, le second Test se joue alors et l’antidote ne vaut qu’avant. ZI 47 l.281-288 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 07 l.11).",
+    "maison": "ZI 47 l.63-71 : le livre ne dit pas quand la victime s’endort ; valeur maison révisable : 8 heures après la prise, le second Test se joue alors et l’antidote ne vaut qu’avant. ZI 47 l.273-280 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 07 l.11).",
     "preparation": "potion",
     "fabrication": {
       "composant": {
@@ -28430,7 +28430,7 @@
         }
       }
     },
-    "maison": "ZI 47 l.79-81 : le livre inflige l’État Exténué à toute tâche physique ; valeur maison révisable : un par heure, six heures au plus, chaque heure en comptant au moins une, puis le Test qui y met fin. Le doublement des Exténués d’autres causes n’est pas joué. ZI 47 l.281-288 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 07 l.11).",
+    "maison": "ZI 47 l.79-81 : le livre inflige l’État Exténué à toute tâche physique ; valeur maison révisable : un par heure, six heures au plus, chaque heure en comptant au moins une, puis le Test qui y met fin. Le doublement des Exténués d’autres causes n’est pas joué. ZI 47 l.273-280 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 07 l.11).",
     "preparation": "potion",
     "fabrication": {
       "composant": {
@@ -28513,7 +28513,7 @@
     "consumableDuration": {
       "heures": 1
     },
-    "maison": "ZI 47 l.93 ne dit pas combien de temps agit la préparation ; valeur maison révisable : une heure, comme ses voisines (ZI 47 l.203, l.241, l.269)."
+    "maison": "ZI 47 l.93 ne dit pas combien de temps agit la préparation ; valeur maison révisable : une heure, comme ses voisines (ZI 47 l.197, l.235, l.261)."
   },
   {
     "id": "remede-de-lurek",
@@ -28791,7 +28791,7 @@
         ]
       }
     },
-    "maison": "ZI 47 l.127 ne donne ni Groupe ni Portée à la flasque lancée ; valeurs maison révisables : armes de jet, BF × 3 mètres, comme les autres fioles du jeu."
+    "maison": "ZI 47 l.125 ne donne ni Groupe ni Portée à la flasque lancée ; valeurs maison révisables : armes de jet, BF × 3 mètres, comme les autres fioles du jeu."
   },
   {
     "id": "bouclier-de-la-forge",
@@ -28951,7 +28951,7 @@
         }
       }
     ],
-    "maison": "ZI 47 l.151 ne dit pas combien de temps agit la préparation ; valeur maison révisable : une heure, comme ses voisines (ZI 47 l.203, l.241, l.269). Le livre borne le bonus aux Tests de Discrétion basés sur la vue : aucun Test de Discrétion du jeu ne se joue contre un autre sens.",
+    "maison": "ZI 47 l.149 ne dit pas combien de temps agit la préparation ; valeur maison révisable : une heure, comme ses voisines (ZI 47 l.197, l.235, l.261). Le livre borne le bonus aux Tests de Discrétion basés sur la vue : aucun Test de Discrétion du jeu ne se joue contre un autre sens.",
     "preparation": "onguent",
     "fabrication": {
       "composant": {
@@ -29128,7 +29128,7 @@
     "consumableDuration": {
       "heures": 1
     },
-    "maison": "ZI 47 l.167-169 ne dit pas combien de temps agit la préparation ; valeur maison révisable : une heure, comme ses voisines (ZI 47 l.203, l.241, l.269)."
+    "maison": "ZI 47 l.163-165 ne dit pas combien de temps agit la préparation ; valeur maison révisable : une heure, comme ses voisines (ZI 47 l.197, l.235, l.261)."
   },
   {
     "id": "feu-de-carroburg",
@@ -29158,8 +29158,8 @@
           "kind": "blocs",
           "sec": "feu-de-carroburg",
           "secOcc": 1,
-          "b0": 3,
-          "b1": 6,
+          "b0": 2,
+          "b1": 5,
           "sum": "326aa1f7adf5a026"
         }
       ]
@@ -29252,7 +29252,7 @@
     "consumableDuration": {
       "heures": 1
     },
-    "maison": "ZI 47 l.183 fait durer l’effet « un court instant » (l.181), jusqu’au premier souffle ; valeur maison révisable : sans souffle, une heure."
+    "maison": "ZI 47 l.177 fait durer l’effet « un court instant » (l.175), jusqu’au premier souffle ; valeur maison révisable : sans souffle, une heure."
   },
   {
     "id": "feu-liquide",
@@ -29916,7 +29916,7 @@
         }
       ]
     },
-    "maison": "ZI 47 l.217 ne chiffre pas la Difficulté du Test ; valeur maison révisable : Intermédiaire (+0), la Difficulté par défaut. « n’importe quel Test échoué » de l’heure : chacun, au prix d’un point de Chance ; lecture maison révisable."
+    "maison": "ZI 47 l.211 ne chiffre pas la Difficulté du Test ; valeur maison révisable : Intermédiaire (+0), la Difficulté par défaut. « n’importe quel Test échoué » de l’heure : chacun, au prix d’un point de Chance ; lecture maison révisable."
   },
   {
     "id": "malveillance",
@@ -30090,7 +30090,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 109,
-      "note": "ZI 47 l.227"
+      "note": "ZI 47 l.221"
     },
     "qualities": [],
     "consumable": {
@@ -30386,8 +30386,8 @@
           "kind": "blocs",
           "sec": "razorflamme",
           "secOcc": 1,
-          "b0": 3,
-          "b1": 5,
+          "b0": 2,
+          "b1": 4,
           "sum": "7045d5e7238ad56c"
         }
       ]
@@ -30410,7 +30410,7 @@
         ]
       }
     },
-    "maison": "ZI 47 l.259 ne dit pas combien de bombes une potion charge ; valeur maison révisable : celles que l’utilisateur tient prêtes.",
+    "maison": "ZI 47 l.251 ne dit pas combien de bombes une potion charge ; valeur maison révisable : celles que l’utilisateur tient prêtes.",
     "preparations": [
       {
         "id": "onguent",
@@ -30804,7 +30804,7 @@
       },
       "auPlus": 1
     },
-    "maison": "« Chaque fois que la lame est utilisée » (ZI 48 l.31) : chaque attaque portée avec elle, qu’elle touche ou non."
+    "maison": "« Chaque fois que la lame est utilisée » (ZI 48 l.29) : chaque attaque portée avec elle, qu’elle touche ou non."
   },
   {
     "id": "lame-a-poignee-en-bois-de-cerf",
@@ -30871,7 +30871,7 @@
         ]
       }
     },
-    "maison": "ZI 48 l.49 : la lame ne se brise jamais tant qu’on la manie ; hors du combat, sa rouille et ses chutes ne se jouent pas."
+    "maison": "ZI 48 l.47 : la lame ne se brise jamais tant qu’on la manie ; hors du combat, sa rouille et ses chutes ne se jouent pas."
   },
   {
     "id": "surin-de-l-aigle",
@@ -32876,7 +32876,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 29,
-      "note": "ADE II 12 l.42"
+      "note": "ADE II 12 l.44"
     }
   },
   {
@@ -32912,7 +32912,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 29,
-      "note": "ADE II 12 l.44"
+      "note": "ADE II 12 l.46"
     },
     "metauxEtGemmes": [
       "plomb"
@@ -42234,7 +42234,7 @@
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 38,
-      "note": "LRCC 21 l.274 ; À répétition 1d10 : LRCC 21 l.288"
+      "note": "LRCC 21 l.278 ; À répétition 1d10 : LRCC 21 l.288"
     },
     "chargeurTire": {
       "n": 1,
@@ -42269,7 +42269,7 @@
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 38,
-      "note": "LRCC 21 l.275 ; Résistance ou En flammes : LRCC 21 l.282"
+      "note": "LRCC 21 l.279 ; Résistance ou En flammes : LRCC 21 l.286"
     },
     "onHitEffects": [
       {
@@ -42333,7 +42333,7 @@
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 38,
-      "note": "LRCC 21 l.276"
+      "note": "LRCC 21 l.280"
     }
   },
   {
@@ -42468,11 +42468,11 @@
         ]
       }
     },
-    "maison": "Aucune table n'imprime les munitions du mortier (LRCC 21 l.211 : « des globes de vent toxiques plus lourds » ; l.255, l.286 : « Voir Globe de vent toxique et Sphère de mort ») : Encombrement et effets du globe qu'on lance à la main. Valeur maison révisable.",
+    "maison": "Aucune table n'imprime les munitions du mortier (LRCC 21 l.211 : « des globes de vent toxiques plus lourds » ; l.255, l.271 : « Voir Globe de vent toxique et Sphère de mort ») : Encombrement et effets du globe qu'on lance à la main. Valeur maison révisable.",
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 36,
-      "note": "LRCC 21 l.209-211, l.255, l.286"
+      "note": "LRCC 21 l.209-211, l.255, l.271"
     },
     "variants": [
       {
@@ -42686,11 +42686,11 @@
         ]
       }
     },
-    "maison": "Aucune table n'imprime les munitions du mortier (LRCC 21 l.211 : « des globes de vent toxiques plus lourds » ; l.255, l.286 : « Voir Globe de vent toxique et Sphère de mort ») : Encombrement et effets de la sphère qu'on lance à la main. Valeur maison révisable.",
+    "maison": "Aucune table n'imprime les munitions du mortier (LRCC 21 l.211 : « des globes de vent toxiques plus lourds » ; l.255, l.271 : « Voir Globe de vent toxique et Sphère de mort ») : Encombrement et effets de la sphère qu'on lance à la main. Valeur maison révisable.",
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 36,
-      "note": "LRCC 21 l.209-211, l.255, l.286"
+      "note": "LRCC 21 l.209-211, l.255, l.271"
     }
   },
   {
@@ -42721,7 +42721,7 @@
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 38,
-      "note": "LRCC 21 l.278"
+      "note": "LRCC 21 l.282"
     }
   },
   {
@@ -42757,7 +42757,7 @@
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 38,
-      "note": "LRCC 21 l.279"
+      "note": "LRCC 21 l.283"
     }
   },
   {
@@ -42797,7 +42797,7 @@
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 38,
-      "note": "LRCC 21 l.280"
+      "note": "LRCC 21 l.284"
     }
   },
   {
@@ -49825,7 +49825,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 99,
-      "note": "ZI 46 l.25-64"
+      "note": "ZI 46 l.23-62"
     },
     "specsSource": "creatures"
   },

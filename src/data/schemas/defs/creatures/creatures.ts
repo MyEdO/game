@@ -141,7 +141,7 @@ const champs = {
      *  marais : LDB 79 l.21, republiée verbatim par VDM 81 folio 179). L'ANCRE `source` reste seule
      *  à porter la `desc` ; jamais une seconde entrée. */
     appearance: entityAppearanceSchema.optional(),
-    /** La ligne imprimée du livre (`danger`, `uses`), ou une rareté `maison`. ZI 46 l.66-120 ; MyEdO/game#738 */
+    /** La ligne imprimée du livre (`danger`, `uses`), ou une rareté `maison`. ZI 46 l.64-118 ; MyEdO/game#738 */
     harvest: nommerChamps(z.strictObject({
       rarity: harvestRaritySchema,
       danger: harvestDangerSchema.optional(),

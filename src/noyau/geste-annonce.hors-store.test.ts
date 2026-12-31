@@ -423,7 +423,7 @@ describe('la traversée d’une zone se dit par les faits de ses ops, sourcés p
   });
 });
 
-describe('donner un objet se dit par le geste quand aucun fait de possession ne le dit (C14 ; LDB 58 l.9)', () => {
+describe('donner un objet se dit par le geste quand aucun fait de possession ne le dit (C14 ; LDB 57 l.9)', () => {
   const h = () => combattant({ id: 'h', label: 'Hans', items: [objet('e', EPEE, 'melee')] });
   const avec = (destinataire: object) => banc.setState({ mode: 'exploration', battle: null, ...destinataire });
 

@@ -160,7 +160,7 @@ Kratz est né de la même portée que le grandes-griffes Rikkhin, qui a été pi
 
 #### **Que se passerait-il si nous vous libérions ?**
 
-*« Rassembler esclaves skavens Galeux, trouver Maliss, serrer-serrer le cou jusqu'à tête explose. Donner à manger tête à rats-loups. Non... Donner à manger tête à esclaves Galeux. Ou manger tête moimême... Décider plus tard. »*
+*« Rassembler esclaves skavens Galeux, trouver Maliss, serrer-serrer le cou jusqu'à tête explose. Donner à manger tête à rats-loups. Non... Donner à manger tête à esclaves Galeux. Ou manger tête moi-même... Décider plus tard. »*
 
 #### **Et ensuite ?**
 

@@ -3238,7 +3238,7 @@ Les Rançonneurs extorquent de l'argent aux citoyens et aux marchands respectueu
 
 #### *« SI TU NE PEUX PAS PAYER LE PRIX, FAIS PAS LE PARI. »*
 
-– Inscription aux Os de Bosco (tripot d'Altdorf )
+– Inscription aux Os de Bosco (tripot d'Altdorf)
 
 *« ou bosco t'cassera t' jambes. »*
 
@@ -3405,7 +3405,7 @@ Les Voleurs dérobent toutes sortes de richesses et de biens à leurs prochains.
 
 – Leonora Nithardt, Juge
 
-Les Voleurs ayant des démêlés avec la justice sont obligés de se cacher ou de fuir, avec donc toujours plus de potentiels détenus en cavale. Parfois, les objets dérobés par les Voleurs sont d' une valeur exorbitante ou d'une qualité surnaturelle qui semblent attirer les ennuis comme un corps en décomposition attire les mouches. Ce qui peut conduire à toutes sortes d'aventures inattendues. Évidemment, les talents d'un Cambrioleur sont toujours utiles aux aventuriers, et des individus fiables peuvent espérer être bien rémunérés pour leurs compétences.
+Les Voleurs ayant des démêlés avec la justice sont obligés de se cacher ou de fuir, avec donc toujours plus de potentiels détenus en cavale. Parfois, les objets dérobés par les Voleurs sont d'une valeur exorbitante ou d'une qualité surnaturelle qui semblent attirer les ennuis comme un corps en décomposition attire les mouches. Ce qui peut conduire à toutes sortes d'aventures inattendues. Évidemment, les talents d'un Cambrioleur sont toujours utiles aux aventuriers, et des individus fiables peuvent espérer être bien rémunérés pour leurs compétences.
 
 #### **Schéma de progression du Voleur**
 

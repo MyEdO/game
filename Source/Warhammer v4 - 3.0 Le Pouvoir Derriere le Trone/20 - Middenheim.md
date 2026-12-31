@@ -21,7 +21,7 @@ Les premiers dirigeants de la cité ont également encouragé des sorciers à s'
 Le bois dur et solide de la Drakwald et la pierre gris foncé du Fauschlag, le grand plateau rocheux sur lequel la ville fut érigée, donnent à l'architecture de Middenheim un aspect assez uniforme. La cité est reconnue pour le talent de ses maçons et bâtisseurs, et pour ces hommes (et ces nains), il n'y a pas plus grande fierté que de construire un édifice fait pour durer : on dit qu'il n'y a pas un bâtiment dans Middenheim sans une plaque où figure le nom de celui qui l'a érigé.
 
 
-#### Une blague d'Altdorf s'amuse de cette tradition :
+#### <span id="page-32-0" data-folio="30"></span>Une blague d'Altdorf s'amuse de cette tradition :
 
 *Q : Quelle est la plus grande qualité d'un bâtiment de Middenheim ?*
 
@@ -31,7 +31,7 @@ Le bois dur et solide de la Drakwald et la pierre gris foncé du Fauschlag, le g
 
 *R : C'est qu'il durera toujours.*
 
-<span id="page-32-0" data-folio="30"></span>Les habitants de Middenheim rétorquent que les bâtisseurs d'Altdorf préfèrent la forme au fond, et aiment déclarer d'un ton pince-sans-rire : *« Les nôtres durent plus longtemps ! »*.
+Les habitants de Middenheim rétorquent que les bâtisseurs d'Altdorf préfèrent la forme au fond, et aiment déclarer d'un ton pince-sans-rire : *« Les nôtres durent plus longtemps ! »*.
 
 La montagne sur laquelle se dresse Middenheim est criblée de mines et de tunnels creusés par les premières générations de nains. La Cité souterraine est le domaine des nains, qui forment une première ligne de défense contre toute menace qui viendrait d'en bas.
 
@@ -190,7 +190,7 @@ Dans les rues et les tavernes de Middenheim, des démagogues prêchent avec viru
 
 <span id="page-37-0" data-folio="35"></span>et de Shallya seraient alors en mesure de soigner tous les malades et les blessés gratuitement. Le Middenland serait libre de traiter avec Marienburg, Kislev et d'autres nations, ce qui accroîtrait encore davantage son essor. Les marchandises en provenance du reste de l'Empire seraient taxées, et les étrangers des autres provinces seraient bannis des guildes, de manière à ce que tous les véritables Middenlanders aient une chance de prospérer.
 
-*« Le Middenland aux Middenlanders ! »* est devenu le slogan d'un ensemble d'initiatives embrassées avec entrain par les pauvres de Middenheim, qui s'en servent comme d'un prétexte pour attaquer et voler les Altdorfers, les Sigmarites, les étrangers et d'autres groupes de personnes, y compris des Middenlanders modérés qu'ils qualifient de traîtres et de « Sigminus ». Les Fils d'Ulric, autrefois un petit groupe d'extrémistes que personne ne prenait vraiment au sérieux, se sont imposés comme une organisation faîtière regroupant divers groupes, allant des suprémacistes humains aux fondamentalistes ulricains. Leurs dirigeants restent dans l'ombre, mais les démagogues comme les prospectus répandent à travers la ville leur doctrine semicohérente d'indépendance, de haine et de blâme éternels.
+*« Le Middenland aux Middenlanders ! »* est devenu le slogan d'un ensemble d'initiatives embrassées avec entrain par les pauvres de Middenheim, qui s'en servent comme d'un prétexte pour attaquer et voler les Altdorfers, les Sigmarites, les étrangers et d'autres groupes de personnes, y compris des Middenlanders modérés qu'ils qualifient de traîtres et de « Sigminus ». Les Fils d'Ulric, autrefois un petit groupe d'extrémistes que personne ne prenait vraiment au sérieux, se sont imposés comme une organisation faîtière regroupant divers groupes, allant des suprémacistes humains aux fondamentalistes ulricains. Leurs dirigeants restent dans l'ombre, mais les démagogues comme les prospectus répandent à travers la ville leur doctrine semi-cohérente d'indépendance, de haine et de blâme éternels.
 
 Progressivement, le conflit a pris une dimension religieuse. La bureaucratie impériale sans visage, dont les décisions égoïstes maintiennent les Middenlanders dans la pauvreté (du moins, d'après leur rhétorique) est désormais associée au culte de Sigmar, alors que les « vrais Middenlanders » se rassemblent autour du culte d'Ulric. Ar-Ulric et les prêtres ulricains s'abstiennent de participer au débat. Mais des ulricains militants murmurent que Sigmar, né mortel, ne serait en réalité pas plus divin que Magnus le Pieux, et que son culte officiel n'est autre qu'une ruse des sudistes pour empêcher les honnêtes ulricains d'accéder à des positions de pouvoir. La légende de Mandred le Tueur de Rats est devenue un symbole du passé glorieux du Middenland, et une théorie particulièrement explosive prétend que son assassinat est le résultat d'un complot sigmarite, qui préféra plonger l'Empire dans des siècles de guerres plutôt que de voir un Middenlander sur le trône impérial.
 

@@ -303,7 +303,7 @@ describe('reposerLeGroupe (store) — « Dormir jusqu’à l’aube »', () => {
   });
 });
 
-describe('sleepParty — le couvert du jour, offert ou payé par la compagnie (LDB 23 l.17 ; LDB 57 l.36 ; LDB 66 ; MyEdO/game#7129)', () => {
+describe('sleepParty — le couvert du jour, offert ou payé par la compagnie (LDB 23 l.17 ; LDB 58 l.36 ; LDB 66 ; MyEdO/game#7129)', () => {
   const NUITS = 3;
   /** Trois nuits d'un riche et d'un fauché de la compagnie du groupe ; le riche porte `jours` jours d'un Statut. */
   function reposDeTroisNuits(couvert: CouvertDuJour, jours: number) {

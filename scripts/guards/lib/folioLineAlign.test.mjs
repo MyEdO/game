@@ -134,7 +134,7 @@ test('citedEntries ne retient que les entrées portant À LA FOIS `source` et un
 })
 
 test('citedEntries nomme une sous-entrée sans id depuis l\'id de son ancêtre, jamais par un index (MyEdO/game#6550)', () => {
-  const data = [{ id: 'vouivre', provenanceDesMilieux: { source: { book: 'livre-de-base', page: 325, note: 'LDB 81 l.5' } } }]
+  const data = [{ id: 'vouivre', provenanceDesMilieux: { source: { book: 'livre-de-base', page: 325, note: 'LDB 80 l.5' } } }]
   assert.deepEqual(citedEntries(data, 'fixture.json').map((e) => e.id), ['vouivre.provenanceDesMilieux'])
 })
 

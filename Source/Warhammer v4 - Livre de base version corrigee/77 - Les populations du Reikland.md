@@ -102,8 +102,8 @@ Pol pensait qu'il suivrait les traces de ses parents, dirigeant la boulangerie B
 
 **Traits :** Arme +5, Coriace, Intelligent, Lanceur de Sorts (Sorcellerie), Préjugé (sigmarites), Rusé
 
-#### CRÉATURES ALÉATOIRES ET RACES DE PJ PERSONNALISÉES
+#### <span id="page-315-0" data-folio="314"></span>CRÉATURES ALÉATOIRES ET RACES DE PJ PERSONNALISÉES
 
-<span id="page-315-0" data-folio="314"></span>Le Bestiaire présente les Caractéristiques sous forme d'un nombre rond, comme 20, 25 ou 30. En pratique, bien entendu, les nombres varient considérablement d'un individu à un autre. Si vous souhaitez créer des Caractéristiques aléatoires, soustrayez -10 et ajoutez 2d10. Une Caractéristique de 30 se traduit donc par 2d10+20. Si une Caractéristique vaut 5, lancez juste 1d10 pour la rendre aléatoire.
+Le Bestiaire présente les Caractéristiques sous forme d'un nombre rond, comme 20, 25 ou 30. En pratique, bien entendu, les nombres varient considérablement d'un individu à un autre. Si vous souhaitez créer des Caractéristiques aléatoires, soustrayez -10 et ajoutez 2d10. Une Caractéristique de 30 se traduit donc par 2d10+20. Si une Caractéristique vaut 5, lancez juste 1d10 pour la rendre aléatoire.
 
 Cette méthode peut aussi être utilisée pour créer des PJ à partir de races généralement réservées aux PNJ, en utilisant les Caractéristiques aléatoires et en ajoutant une Carrière appropriée, créant, par exemple, un Soldat ogre, un Ingénieur skaven ou un Noble vampire. Cela demandera bien sûr une petite adaptation des règles pour fonctionner, mais si vous désirez jouer avec ce genre de personnages, ce n'est pas bien difficile à faire.

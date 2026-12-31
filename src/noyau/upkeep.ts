@@ -176,7 +176,7 @@ const suitesDeLEntretien = (ent: Entretien, gardees: ReturnType<typeof fichesGar
   payerLeTravail(ent.get, ent.set);
 };
 /** Les trains de vie de ceux que l'entretien suit, engagés et réserve de chaque bande d'un joueur, avec leurs dépenses datées.
- *  LDB 57 l.36 ; LDB 08 l.112 ; MyEdO/game#7182 */
+ *  LDB 58 l.36 ; LDB 08 l.112 ; MyEdO/game#7182 */
 const tenirLesTrainsDeVie = (ent: Entretien): void => {
   ent.lines.push(...jugerLesTrainsDeVie(ent.get, ent.set, ent.bandes.flatMap(({ compagnie, membres }) => {
     const dernierJour = Math.min(Math.max(ent.last, vecuParLaCompagnie(ent, compagnie).jour), ent.today);
@@ -229,7 +229,7 @@ export function runDailyUpkeep(get: Get, set: Set, opts: OptionsDeLEntretien): L
   const etat = get();
   const bornes = bornesDeLEntretien(etat, opts);
   const { last, derniereAube, today, jourDeLaDerniereAube, entretienDu, nuitSansMinuit } = bornes;
-  // LDB 57 l.36 ; MyEdO/game#7129
+  // LDB 58 l.36 ; MyEdO/game#7129
   const { nuitPayee } = opts;
   if (!entretienDu && nuitPayee) {
     set((s) => ecrireActeur(s, Object.keys(nuitPayee), (h) => (h.dead || !trainDeVieCompte(h, etat.catalogue) ? h

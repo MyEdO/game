@@ -151,7 +151,7 @@ const effetsDObjetPorte = restreindreSousPortee(z.array(triggeredEffectSchema), 
 const effetDeConsommation = restreindreSousPortee(z.lazy(() => flowDeConsommableSchema), OBJETS_DU_PROJET, (branche) =>
   refusDeLObjetHorsInventaire(branche.parent?.valeur));
 
-/** Le dé que tire chaque attaque de l'arme, et la valeur sous laquelle ou à laquelle elle s'épuise. ZI 48 l.31 */
+/** Le dé que tire chaque attaque de l'arme, et la valeur sous laquelle ou à laquelle elle s'épuise. ZI 48 l.29 */
 const epuisementDArmeSchema = nommerChamps(z.strictObject({ dice: diceSpecSchema, auPlus: z.number().int().positive() }), {
   dice: { label: 'dé' }, auPlus: { label: 'au plus' },
 });
@@ -378,7 +378,7 @@ const doc = document(
     reutilisable: z.literal(true).optional(),
     /** HEPG 09 l.152 */
     doses: z.number().int().min(2).optional(),
-    /** ZI 47 l.151 */
+    /** ZI 47 l.149 */
     dosesParUsage: z.number().int().min(2).optional(),
     /** TOS 21 l.23 */
     permanentAuNiemeUsage: z.number().int().min(1).optional(),
@@ -415,7 +415,7 @@ const doc = document(
     liquide: z.literal(true).optional(),
     /** SYL 16 l.72 */
     lassitude: lassitudeDuVivreSchema.optional(),
-    /** ZI 48 l.31 */
+    /** ZI 48 l.29 */
     epuisement: epuisementDArmeSchema.optional(),
     /** LDB 68 l.25, l.48 */
     licenceDeGuilde: z.literal(true).optional(),

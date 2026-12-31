@@ -284,7 +284,7 @@ const auPalier = (cle: 'oui' | 'non'): ChoisitCle => (e) => (e.kind === 'choixDe
 const faveurs = (banc: Banc) => banc.getState().favors.map((f) => [f.heroId, f.niveau, f.owedTo]);
 const bourse = (banc: Banc, id: string) => toBrass(bourseOf(banc.getState().party.find((h) => h.id === id)!));
 /** Ce que la compagnie du groupe paie, en sous, pour `jours` jours de repos de clôture sans la règle `argent-a-gaspiller`.
- *  LDB 57 l.36 ; MyEdO/game#7129 */
+ *  LDB 58 l.36 ; MyEdO/game#7129 */
 const reposPaye = (banc: Banc, jours: number) => jours * banc.getState().party.reduce((n, h) => n + coutDUnJour(h, banc.getState().catalogue), 0);
 const restantes = (banc: Banc, id = MENEUR) => banc.getState().interlude!.perHero[id].left;
 /** L'Entreprise que gère le héros `id`. */

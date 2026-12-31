@@ -15,7 +15,7 @@ import { entreeDeFait, faitDeLogement } from '../../engine/faits';
 import { ecrireActeur } from '../monde/combatants';
 
 
-/** Ce sous quoi le journal dit le couvert payé par la compagnie. LDB 57 l.36 */
+/** Ce sous quoi le journal dit le couvert payé par la compagnie. LDB 58 l.36 */
 const sourceDuCouvert = () => ({ entite: { kind: 'regle', id: REGLE_DU_STATUT }, libelle: t('upkeep.couvert') }) as const;
 export const dater = (ent: Entretien, id: string, jour: number, brass: number) => {
   const parJour = ent.depensesDatees.get(id) ?? new Map<number, number>();
@@ -40,7 +40,7 @@ const noter = (ent: Entretien, carnet: Carnet, h: Pick<Combatant, 'id'>, prix: n
   return true;
 };
 /** Le jour `jour` de `h` payé par sa compagnie (`cotisationDeLaCompagnie`), au coût d'un jour de son Statut tenu, daté de
- *  ce jour ; `surLesSacs` : la table le tient, la bourse n'en paie rien. LDB 57 l.36 ; LDB 66 ; MyEdO/game#7129 ; MyEdO/game#5215 */
+ *  ce jour ; `surLesSacs` : la table le tient, la bourse n'en paie rien. LDB 58 l.36 ; LDB 66 ; MyEdO/game#7129 ; MyEdO/game#5215 */
 export const payeParSaCompagnie = (ent: Entretien, h: Combatant, jour: number, surLesSacs = false): boolean => {
   const compagnie = garanti(ent.compagnieParHeros.get(h.id), h.id, 'compagnie du héros');
   const cout = coutDUnJour(h, ent.cat);
@@ -109,7 +109,7 @@ export const debiterLesCarnets = (ent: Entretien): void => {
   for (const [cle, { cotisation, du, parts }] of ent.notes) {
     garanti(payFromGroup(ent.get, ent.set, fromBrass(du), { motif: 'trainDeVie', beneficiaires: fromBrassParCle(parts) }, cotisation), cle, 'note de logement couverte');
   }
-  // LDB 57 l.36 ; MyEdO/game#7129
+  // LDB 58 l.36 ; MyEdO/game#7129
   for (const [cle, { cotisation, du, parts }] of ent.couverts) {
     const debits = garanti(payFromGroup(ent.get, ent.set, fromBrass(du), { motif: 'trainDeVie', beneficiaires: fromBrassParCle(parts) }, cotisation), cle, 'couvert payé par la compagnie');
     const payeurs = Object.keys(debits);

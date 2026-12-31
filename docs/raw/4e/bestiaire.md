@@ -585,7 +585,7 @@ Les chapitres suivants du LDB listent les profils de créatures individuelles. I
 | `LDB 77` | Les populations du Reikland | Humains, halflings, nains, elfes — PNJ de civilisation + règle carac. aléatoires |
 | `LDB 78` | Les Bêtes du Reikland | Faune commune (loup, sanglier, cheval, griffon, etc.) |
 | `LDB 79` | Les bêtes monstrueuses du Reikland | Géants, trolls, ogres, araignées géantes… |
-| `LDB 80` | Les hordes de peaux-vertes | Gobelins, orques, trolls verts, chamans |
+| `LDB 81` | Les hordes de peaux-vertes | Gobelins, orques, trolls verts, chamans |
 | `LDB 82` | Les morts sans repos | Zombies, squelettes, fantômes, vampires, nécromancers |
 | `LDB 83` | Esclaves des Ténèbres | Skavens, cultistes du Chaos, hommes-bêtes, démons |
 | **ZI** | Le Zoo Impérial | Créatures exotiques (tigre à dents de sabre, etc.) + trait Redoutable |

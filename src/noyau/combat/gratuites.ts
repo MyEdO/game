@@ -581,12 +581,12 @@ export function servirLeTir(get: Get, set: SetFn, tireur: Combatant, weapon: Wea
     ouvrirLaRecuperationDeMunition(get, set, tireur, { objet: { ...structuredClone(firedAmmo), uid: get().forgerUnId('it'), qty: 1 }, pos: { ...coup.cible.pos } });
   }
   if (coup) coup.res.munition = { ...firedAmmo, qty: 1 };
-  if (!chargeurTire || videe) consumeAmmo(tireur, firedAmmo, log, { libelle: dataLabel(weapon.label) }, cat, 1 + (ciblesPayees ?? 0)); // LRCC 21 l.274, l.288
+  if (!chargeurTire || videe) consumeAmmo(tireur, firedAmmo, log, { libelle: dataLabel(weapon.label) }, cat, 1 + (ciblesPayees ?? 0)); // LRCC 21 l.278, l.288
   if (premierTir) jeterLeChargeur(set, tireur, weapon, chargeurTire);
   return { firedAmmo, ...(ciblesPayees !== undefined ? { ciblesPayees } : {}) };
 }
 
-/** Achève l'`offre` de manœuvre que `attaquant` vient de jouer, et joue sur lui le Flow qui la suit. ZI 47 l.183 */
+/** Achève l'`offre` de manœuvre que `attaquant` vient de jouer, et joue sur lui le Flow qui la suit. ZI 47 l.177 */
 export function suivreLaManoeuvreOfferte(get: Get, set: SetFn, attaquant: Combatant, offre: ActiveEffect): void {
   const lignes: Applique = [];
   removeActiveEffects(attaquant, (e) => e === offre, lignes, get().catalogue);

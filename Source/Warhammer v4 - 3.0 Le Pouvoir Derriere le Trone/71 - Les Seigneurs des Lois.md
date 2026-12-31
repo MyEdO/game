@@ -90,7 +90,7 @@ Interroger Hoflich ou Wasmeier éveillera leur suspicion. Hoflich leur demandera
 
 ### **Idées fausses**
 
-Les Seigneurs des Lois savent qui influence le Graf, mais sousestiment l'influence que la « Princesse » pourrait avoir si elle décidait de s'exprimer.
+Les Seigneurs des Lois savent qui influence le Graf, mais sous-estiment l'influence que la « Princesse » pourrait avoir si elle décidait de s'exprimer.
 
 ### **Objectifs**
 

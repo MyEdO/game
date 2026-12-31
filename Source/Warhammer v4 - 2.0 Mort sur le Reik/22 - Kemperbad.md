@@ -14,7 +14,7 @@ L'utilisation du monte-charge coûte 2sc par personne sur les plateformes à pas
 
 Les pauvres, les radins et les sportifs qui veulent se rendre en ville peuvent gravir les 1111 marches creusées en zigzag le long de la falaise.
 
-Un service de bac, accessible depuis les quais, est le moyen le plus sûr de traverser le Reik entre Nuln et Altdorf. Il relie la Grand Route du nord à Grünburg et Altdorf. Le bac coûte 2sc par passager, et 4sc par cheval. Pour plaisanter, les gens de la région appellent ça la taxe par jambe. La compagnie de diligence des Quatre Saisons possède une grande aubergerelais et une écurie dans le village voisin de Jungbach.
+Un service de bac, accessible depuis les quais, est le moyen le plus sûr de traverser le Reik entre Nuln et Altdorf. Il relie la Grand Route du nord à Grünburg et Altdorf. Le bac coûte 2sc par passager, et 4sc par cheval. Pour plaisanter, les gens de la région appellent ça la taxe par jambe. La compagnie de diligence des Quatre Saisons possède une grande auberge-relais et une écurie dans le village voisin de Jungbach.
 
 ### **Gouvernement**
 

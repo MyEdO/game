@@ -965,7 +965,7 @@ describe('le porteur `entite` du geste `valeur` (#3606 M1a à M1d)', () => {
     expect(marchand(jouer(ecrit, valeur(id, ['merchant'])))).toBeUndefined();
   });
 
-  it('le jeu de taverne se choisit au catalogue des jeux, sa mise de départ en sous (NADJ 14 l.84), entière et jamais négative ; un jeu hors du catalogue ou une mise négative ou fractionnaire est refusé (#3606 M1d)', () => {
+  it('le jeu de taverne se choisit au catalogue des jeux, sa mise de départ en sous (NADJ 14 l.82), entière et jamais négative ; un jeu hors du catalogue ou une mise négative ou fractionnaire est refusé (#3606 M1d)', () => {
     const pose = poser('humain', 1);
     const id = idDe(pose);
     const [premier, second] = TAVERN_GAMES;

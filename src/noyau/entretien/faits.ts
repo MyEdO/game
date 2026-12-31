@@ -145,7 +145,7 @@ export function faitsDeLEntretien(get: Get, set: Set, opts: OptionsDeLEntretien,
     lines: [] as LigneDEntretien[],
     /** Les notes de logement. LDB 66 l.12-16 ; MyEdO/game#5906 */
     notes: new Map() as Carnet,
-    /** Les couverts. LDB 57 l.36 ; MyEdO/game#7129 */
+    /** Les couverts. LDB 58 l.36 ; MyEdO/game#7129 */
     couverts: new Map() as Carnet,
     /** La pitance des bêtes. AA 70 l.29 */
     pitances: new Map() as Carnet,

@@ -781,7 +781,9 @@ export const ECRIT_LU = {
         'son livre et ses doublures sous un mkdtempSync d’os.tmpdir(), retiré par rmSync ; `reparer-typographie.test.mjs` IMPORTE la réparation typographique (#5526), dont ' +
         'les `writeFileSync` vivent dans `main()`, derrière sa porte `import.meta.main` ET `--apply` (`main` de ' +
         'scripts/raw/reparer-typographie.mjs) — le banc appelle ses fonctions PURES, `refusDe` et la CLI sans `--apply`, sur une racine ' +
-        'JETABLE d’os.tmpdir()',
+        'JETABLE d’os.tmpdir() ; `sonde-ancres.test.mjs` IMPORTE la sonde des ancres de page (#5461), dont l’unique ' +
+        '`writeFileSync` vit dans `main()`, derrière sa porte `import.meta.main` ET `--apply` — le banc n’appelle que ' +
+        'ses fonctions PURES sur des textes en mémoire',
       'scripts/raw/*-stock.json':
         'même porte, même module : le recalage des stocks nominatifs (`recalerStock`) rend un TEXTE, ' +
         'que le seul `main()` écrit derrière `import.meta.main` (`main` de scripts/raw/recouper-source.mjs)',

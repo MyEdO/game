@@ -33,10 +33,11 @@ registre ; pour un livre du registre, `folio-bootstrap` et `anchor-fill` prennen
 | découper un livre neuf | `node scripts/raw/split-livre.mjs <clé> [--dry]` | § 2 |
 | re-découper un livre déjà servi | `node scripts/raw/recouper-source.mjs <id> [--dry]` | § 2 |
 | poser les folios d'un livre sans ancre | `node scripts/raw/folio-bootstrap.mjs <clé> --apply` | § 7, étape 5 |
+| retrouver et remonter les ancres de page mal posées | `node scripts/raw/sonde-ancres.mjs <clé> [--apply]` | § 7, étape 5 |
 | retirer les onglets et folios mêlés au texte | `node scripts/raw/reparer-mobilier.mjs <id> [--apply]` | § 0 |
 | remettre les titres à leur place | `node scripts/raw/sonde-titres.mjs <id>`, puis `node scripts/raw/reparer-titres.mjs <id> [--apply]` | § 2 |
 | rendre les tirets longs perdus | `node scripts/raw/sonde-titres.mjs <clé> --formes T --json <t.json>`, puis `node scripts/raw/reparer-titres.mjs <clé> --sites <t.json> --apply` ; sonde à relancer après chaque passage | § 2 |
-| rendre les traits d'union perdus | `node scripts/raw/reparer-typographie.mjs <clé> [--apply]` | § 0 |
+| rendre les traits d'union perdus, ôter les espaces de trop | `node scripts/raw/reparer-typographie.mjs <clé> [--apply]` | § 0 |
 | retirer le code des puces (`- 0 Texte`) | `node scripts/raw/reparer-puces.mjs <clé> [--jeton <c>] [--apply]` | « Gardes » |
 | retirer les colonnes et rangées vides des tables | `node scripts/raw/reparer-tables-vides.mjs <clé> [--apply]` | § 7 |
 | remettre en table les profils à plat | `node scripts/raw/reparer-profils.mjs <clé> [--apply]` | § 0 |
@@ -91,8 +92,9 @@ LDB compris ; la garde imprime le compte de dossiers hors format à chaque exéc
 | Tête de carrière | un titre au nom de la carrière, seul sur sa ligne (`# **ARCHER**`), ses races en paragraphe dessous | toute carrière de la donnée : `sansTitre` de `scripts/data/check-progression-schemas.mjs`, rouge nommé, sans stock |
 | Corps de texte | aucune marque de titre sur l'étiquette d'un champ de carrière (`**Possessions :**`), ni, hors VO, sur la suite d'une phrase, ouverte en minuscule (les dates `c.` et `v.` d'une chronologie exceptées) | tout dossier suivi : `corps-en-titre`, rouge nommé, sans stock |
 | Trait d'union verbe-pronom | aucun pronom soudé à son verbe (`rappelezvous`) ni détaché d'une espace (`rappelez- vous`) ; la portée du prédicat (`scripts/guards/lib/imperatifSoude.mjs`) écarte les mots du livre, sans exemption | tout dossier FR : `imperatif-soude`, rouge nommé, sans stock |
-| Mot composé | une seule graphie par mot composé dans un dossier, sa majoritaire (`luimême` → `lui-même`, `sac-rée` → `sacrée`) ; une forme que le PDF imprime s'exempte AU SITE dans `scripts/guards/lib/typographieExemptions.mjs` (`EXEMPTIONS_COMPOSE`) | livre au registre, hors VO, à `pdf` : `compose-soude`, rouge nommé, sans stock |
+| Mot composé | une seule graphie par mot composé dans un dossier, sa majoritaire (`luimême` → `lui-même`, `sac-rée` → `sacrée`), celle du corpus quand le dossier ne l'écrit que soudée (`passetemps` → `passe-temps`) ; une forme que le PDF imprime s'exempte AU SITE dans `scripts/guards/lib/typographieExemptions.mjs` (`EXEMPTIONS_COMPOSE`) | livre au registre, hors VO, à `pdf` : `compose-soude`, rouge nommé, sans stock |
 | Espace de ponctuation | aucune espace perdue avant `? ! ; : »`, après `«`, ni après `:` et `;` (prédicat de `scripts/guards/lib/typographie.mjs`) ; une forme que le PDF imprime collée s'exempte AU SITE dans `scripts/guards/lib/typographieExemptions.mjs` (`EXEMPTIONS_ESPACE`) | livre au registre, hors VO, à `pdf` : `espace-ponctuation`, rouge nommé, sans stock |
+| Espace de trop | aucune espace devant `,` `.` ou `)`, après une apostrophe d'élision ou `(`, ni d'un seul côté d'un trait d'union entre deux mots (même module) ; une espace que le PDF imprime s'exempte AU SITE dans `scripts/guards/lib/typographieExemptions.mjs` (`EXEMPTIONS_DE_TROP`) | livre au registre, hors VO, à `pdf` : `espace-de-trop`, rouge nommé, sans stock |
 
 **Le GRAIN, et son régime.** Un fichier par section majeure (#1739). Le grain d'un livre est sa **LISTE DE DÉCOUPE**
 (§ 2, `scripts/raw/decoupes/<id>.json`) — jamais un seuil deviné, jamais une comparaison du titre au NOM du fichier.
@@ -142,8 +144,8 @@ rend fausse (titre soudé, bandeau lu comme table), jamais un mot. Un prédicat,
   jetons de ses sites, en gagne un, ou si une suppression collait deux lignes non vides. Ensuite, le
   recalage du § 7, étape 2 : `reanchor.mjs --remap` puis `--apply`, et `recouper-source.mjs <id>
   --suivre-diff`.
-- **La garde** : la famille `mobilier` de `raw:check-source-format`, pour tout livre dont la liste porte
-  des `onglets`. Un mot du livre qui tombe sous le prédicat (le pronom `I`, « Appendix I », une
+- **La garde** : la famille `mobilier` de `raw:check-source-format` ; les onglets se jugent aux livres dont la
+  liste en porte, un folio nu à tous. Un mot du livre qui tombe sous le prédicat (le pronom `I`, « Appendix I », une
   colonne Caractéristique) s'exempte AU SITE dans `scripts/guards/lib/mobilierExemptions.mjs` :
   `{ fichier, ancre, jetons, raison, date }`, l'ancre tenant au TEXTE de la ligne, jamais à son numéro,
   `jetons` au NOMBRE de sites qu'elle couvre sur cette ligne : un chiffre d'onglet de plus y reste
@@ -207,10 +209,12 @@ prédicats, `scripts/guards/lib/typographie.mjs`, deux consommateurs :
 - **La réparation** : `node scripts/raw/reparer-typographie.mjs <clé> --apply`, puis, au registre,
   `npm run raw:reanchor -- --apply`. Hors du français, elle ne juge que les mots composés, au regard du seul livre, et
   LISTE les coupures de fin de ligne qu'il n'atteste nulle part (`coupure sans attestation`). Un site que le PDF ne
-  situe pas est nommé (`introuvable au PDF`) : à trancher à la main.
-- **La garde** : les familles `compose-soude` et `espace-ponctuation` de `raw:check-source-format`, sur
+  situe pas est nommé (`introuvable au PDF`) : à trancher à la main. Une espace devant une ponctuation se juge à
+  l'écart mesuré entre les deux signes du PDF : ôtée s'il est nul, gardée s'il est imprimé.
+- **La garde** : les familles `compose-soude`, `espace-ponctuation` et `espace-de-trop` (une espace que la page
+  imprime vraiment s'exempte, comme une forme imprimée telle quelle) de `raw:check-source-format`, sur
   tout livre au registre, hors VO, qui déclare un `pdf`. La majoritaire d'un mot composé se lit au
-  DOSSIER du livre. Une forme que le PDF imprime telle quelle s'exempte AU SITE dans
+  DOSSIER du livre, au corpus pour une soudure que le dossier n'écrit jamais à trait d'union. Une forme que le PDF imprime telle quelle s'exempte AU SITE dans
   `scripts/guards/lib/typographieExemptions.mjs`, une liste par famille, au régime des exemptions de
   mobilier (`scripts/guards/lib/exemptionsAuSite.mjs`) ; sa `raison` commence par `PDF p.<N> : `.
 
@@ -333,7 +337,8 @@ pas un titre : en-têtes de statbloc) ; `null` pour un livre non sondé, dont se
 forme **T** se sonde (`--formes T`). La sonde,
 `node scripts/raw/sonde-titres.mjs <clé> [--formes <F,…>] [--boites <boites.json>] [--json <sites.json>]`, lit le PDF
 par `python scripts/raw/lib/pdf-lignes.py <id> <boites.json>` : l'analyse de mise en page de pdfminer
-(paramètres de pdfminer à `all_texts=True` — ses défauts, plus le texte des figures où vivent les encadrés) rend
+(`all_texts=True`, pour le texte des figures où vivent les encadrés, et `boxes_flow=None`, qui rend les boîtes dans
+le même ordre à chaque passage) rend
 boîtes et lignes avec leurs spans typographiques ; `scripts/raw/lib/colonnes.mjs` ne fait qu'ORDONNER
 ces boîtes (colonnes par grappes d'abscisses de boîte, pur et joué en CI sur des pages réelles
 réduites, `scripts/raw/lib/fixtures/pages-crb/`). Chaque titre imprimé s'apparie à la ligne qui précède
@@ -946,12 +951,13 @@ stock et rougit la garde — c'est ainsi qu'un geste non canonique se voit.
    consommateurs impactés : ni plus, ni moins.
 4. `node scripts/source/reparer-adresses.mjs` puis `--apply` — relocalise chaque adresse cassée par
    son **texte d'origine** (la même adresse résolue sur la version `--depuis`, lue par `git show`) et
-   propose l'adresse corrigée. Quatre verdicts : `RECALÉE` (un seul emplacement, et l'adresse neuve
-   re-rend le texte d'origine à l'octet), `AMBIGUË` (plusieurs emplacements, listés), `PERDUE` (le
+   propose l'adresse corrigée. Cinq verdicts : `RECALÉE` (un seul emplacement, et l'adresse neuve
+   re-rend le texte d'origine à l'octet), `RETOUCHÉE` (à sa place, le même texte aux espaces et traits d'union près :
+   la correction typographique du § 0, dont l'empreinte se repose), `AMBIGUË` (plusieurs emplacements, listés), `PERDUE` (le
    texte n'est plus là), `IRRÉCUPÉRABLE` (l'adresse ne résolvait déjà pas à `--depuis`). Sur un
    montage, c'est le verdict le plus coûteux qui gouverne : un fragment `PERDUE` rend l'adresse
    entière `PERDUE`, même si un autre fragment n'était qu'`AMBIGUË`. **`--apply` n'écrit que les
-   `RECALÉE`** ; les trois autres se règlent à la main, au PDF. Le relevé de rappel
+   `RECALÉE` et les `RETOUCHÉE`** ; les trois autres se règlent à la main, au PDF. Le relevé de rappel
    (`scripts/raw/releve-rappel.json`) se rejoue de même, hors des racines par défaut :
    `--racine scripts/raw --dataset releve-rappel --cle adresse`.
 5. Un livre SANS ancre : `node scripts/raw/folio-bootstrap.mjs <clé> --apply` lit le folio imprimé (l'unique nombre
@@ -976,6 +982,9 @@ stock et rougit la garde — c'est ainsi qu'un geste non canonique se voit.
    - `--replacer F[,F…]` retire les ancres des folios nommés, mal posées (un témoin de folio les a
      relevées), et les replace par le même alignement ; un fichier dont une ancre retirée ne retrouve
      pas sa tête est laissé tel quel.
+   - `node scripts/raw/sonde-ancres.mjs <clé>` confronte chaque ligne à l'ancre qui la précède : une ancre posée après
+     l'ouverture de sa page (`ancre-tardive`) remonte par `--apply` ; un encadré qui s'écarte de sa page
+     (`hors-page`) se relit au PDF, et peut être voulu.
    Le banc des têtes de page réelles, étiquetées au PDF, est `scripts/raw/lib/fixtures/tetes-de-page.json`.
 6. `npm run gates && git commit` — tout dans le même commit.
 

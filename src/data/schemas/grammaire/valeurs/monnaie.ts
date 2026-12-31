@@ -25,7 +25,7 @@ export const pitanceDeBeteSchema = nommerChamps(z.strictObject({ parSemaine: mon
 /** Ce que vaut une bête vendue jeune. ADE3 69 l.13 */
 export const venteDeJeuneSchema = nommerChamps(z.strictObject({ price: moneySchema }), { price: { label: 'prix' } });
 
-/** La pièce d'une somme (`keyof Money`), ses libellés au pluriel. LDB 57 */
+/** La pièce d'une somme (`keyof Money`), ses libellés au pluriel. LDB 58 */
 export const monnaieSchema = enumNomme({ gold: 'couronnes d’or', silver: 'pistoles d’argent', brass: 'sous de cuivre' } satisfies Record<keyof Money, string>);
 
 /** La nature d'une mention (`DotationDeMention`), son libellé de rubrique. #4053 */

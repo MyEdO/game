@@ -54,7 +54,7 @@ export interface ConsumableDuration {
 }
 
 /** Un usage de consommable d'un objet : sa préparation, son Flow, sa durée, sa Dose et les doses de l'unité qu'il prend ; sans
- *  `preparation`, l'usage par défaut. MSRC 09 l.7-23 ; ZI 47 l.151 */
+ *  `preparation`, l'usage par défaut. MSRC 09 l.7-23 ; ZI 47 l.149 */
 export interface UsageDeConsommable {
   preparation?: PreparationId;
   consumable: Flow;
@@ -249,7 +249,7 @@ export function compterLUsage(c: Pick<Combatant, 'usagesComptes'>, cle: string, 
 export const usagePermanent = (c: Pick<Combatant, 'usagesComptes'>, cle: string, t: Pick<TrappingData, 'permanentAuNiemeUsage'> | undefined): boolean =>
   t?.permanentAuNiemeUsage !== undefined && (c.usagesComptes?.[cle] ?? 0) >= t.permanentAuNiemeUsage;
 
-/** Prend `n` doses de `item` : une unité en est-elle épuisée ? Sans `doses`, un usage l'épuise. HEPG 09 l.152 ; ZI 47 l.151 */
+/** Prend `n` doses de `item` : une unité en est-elle épuisée ? Sans `doses`, un usage l'épuise. HEPG 09 l.152 ; ZI 47 l.149 */
 export function prendreDesDoses(item: Pick<ItemInstance, 'trappingId' | 'dosesPrises'>, resolveTrapping: TrappingResolver, n = 1): boolean {
   const doses = ficheDObjetPorte(item, resolveTrapping)?.doses ?? 1;
   const prises = (item.dosesPrises ?? 0) + n;

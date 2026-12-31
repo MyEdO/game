@@ -3,7 +3,7 @@
  * carte de l'état où le projet le loge (`Logement`). Le temps qui passe lui joue l'entretien, le repas, la veille et la
  * nuit de cet établissement, dont il paie la note de sa bourse (`runDailyUpkeep`, MyEdO/game#5906) : son repos se lit dans
  * la `worldMap` de l'état, ses veilleurs dans la scène de l'établissement (`PlaceService.scene`). Logé à un lieu habité
- * sans établissement, il y a le gîte et le couvert au train de vie (`nuitDuLogement`, LDB 57 l.36, MyEdO/game#6083).
+ * sans établissement, il y a le gîte et le couvert au train de vie (`nuitDuLogement`, LDB 58 l.36, MyEdO/game#6083).
  */
 import type { Combatant } from '../engine/types';
 import type { RaisonDuRefus } from '../engine/journal';
@@ -71,7 +71,7 @@ export const sceneDuLogement = (ref: RefDeLieu, s: EtatDesEntreprises): string |
 
 /** Ce qu'un logement sert à un membre : la nuit qu'il offre, le couchage sous toit et la pitance que le membre y prend. */
 export interface ServiceDuLieu {
-  /** `auTrainDeVie` : la nuit se paie au prix d'un jour du Statut tenu (`coutDUnJour`), à la pitance, LDB 57 l.36 ;
+  /** `auTrainDeVie` : la nuit se paie au prix d'un jour du Statut tenu (`coutDUnJour`), à la pitance, LDB 58 l.36 ;
    *  `offerte` : elle ne se paie pas, aux hommes de qui tient l'établissement (`nourritLesSiens`). */
   nuit: Pick<PendingRest, 'places' | 'couchages' | 'quality'> & { auTrainDeVie?: true; offerte?: true };
   /** Le couchage sous toit le moins cher ; `null` : le logement n'offre aucun toit, le membre n'y dort pas. */
@@ -82,7 +82,7 @@ export interface ServiceDuLieu {
 
 /** Ce que le membre vivant `h` paie pour la prise `prise` de la nuit `nuit` : rien, `offerte` ; un jour de son Statut tenu à la pitance
  *  d'une nuit au train de vie (`coutDUnJour`), sinon sa part du repos (`partsDuRepos`). LDB 66 l.12-16, l.28 ;
- *  LDB 57 l.36 ; MyEdO/game#6083 */
+ *  LDB 58 l.36 ; MyEdO/game#6083 */
 export function noteDuService(h: Combatant, nuit: ServiceDuLieu['nuit'], prise: PendingRest['perHero'][string], cat: Catalogue): Money {
   if (nuit.offerte) return fromBrass(0);
   if (nuit.auTrainDeVie) return fromBrass(prise.food === 'rien' ? 0 : coutDUnJour(h));
@@ -119,7 +119,7 @@ export const couvreSaNote = (s: EtatDesCompagniesEtPlaces, h: Combatant, note: M
 
 const NUIT_SANS_SERVICE: ServiceDuLieu['nuit'] = { places: {}, quality: 'normale', couchages: [] };
 
-/** Le gîte et le couvert d'un lieu habité : le logis et sa table, au train de vie. LDB 57 l.36 ; MyEdO/game#6083 */
+/** Le gîte et le couvert d'un lieu habité : le logis et sa table, au train de vie. LDB 58 l.36 ; MyEdO/game#6083 */
 const NUIT_AU_TRAIN_DE_VIE: ServiceDuLieu['nuit'] = { places: { maison: true }, quality: 'normale', couchages: [], auTrainDeVie: true };
 
 /** Le gîte et le couvert d'un établissement qui nourrit les siens (`nourritLesSiens`). MyEdO/game#7616 */
@@ -326,7 +326,7 @@ export function installerLeReserviste(get: Get, set: Set, membreIds: readonly st
 /** Le logement de la compagnie `id` au lieu `lieu` : le premier établissement qui la nourrit
  *  (`nourritLaCompagnie`), sinon, hors d'un lieu que tient un hostile (`tenuParUnHostile`, MyEdO/game#6364), le premier établissement d'hébergement déclaré du lieu
  *  (`placeServices`, sans la scène du lieu) ouvert à elle (`refusDuService`), sinon, à un lieu habité (`estHabite`), le
- *  lieu lui-même, son gîte et son couvert (`nuitDuLogement`), hors de qui l'assiège (`Compagnie.assiege`) et d'un lieu affamé (`lieuAffame`) ; `undefined` : aucun. LDB 57 l.36 ; MyEdO/game#6083 */
+ *  lieu lui-même, son gîte et son couvert (`nuitDuLogement`), hors de qui l'assiège (`Compagnie.assiege`) et d'un lieu affamé (`lieuAffame`) ; `undefined` : aucun. LDB 58 l.36 ; MyEdO/game#6083 */
 export function logementDuLieu(s: Jeu & CatalogueDeLaPartie, lieu: MapPlace, id: IdDeCompagnie): RefDeLieu | undefined {
   const compagnie = garanti(compagnieParId(s, id), id, 'compagnie à loger');
   const desSiens = (lieu.services ?? []).find((svc) => nourritLaCompagnie(s, compagnie, { lieu: lieu.id, etablissement: svc.id }, svc));

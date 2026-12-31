@@ -1250,7 +1250,7 @@ function dormir(get: Get, set: Set): void {
   // 1. La note d'auberge (LDB 66) — dépense de BANDE tirée gloutonnement des bourses, au profit de chaque dormeur
   //    pour sa part (`partsDuRepos`), couverte par la validation (`FERMETURES_DE_LA_VALIDATION.rest`) ; la part de
   //    chaque nuit compte au train de vie au jour que la nuit ouvre, une fois, au pas qui finit à l'aube (`nuitPayee`).
-  //    LDB 57 l.36 ; MyEdO/game#7129
+  //    LDB 58 l.36 ; MyEdO/game#7129
   const cost = restCost(p, s.party, s.catalogue);
   if (toBrass(cost) > 0) payFromGroup(get, set, cost, { motif: 'trainDeVie', beneficiaires: partsDuRepos(p, s.party, s.catalogue) });
 

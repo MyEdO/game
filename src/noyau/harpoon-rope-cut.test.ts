@@ -35,7 +35,7 @@ describe('Mode de tir « corde séparée » (Lance-harpon, ADE II 12 l.75, #476)
     const w = firedWeapon(findTrappingById, null, atk, target, 'hp', undefined, true);
     expect(w.range).toBe(60);
     expect(w.qualities.some((q) => q.id === 'immobilisante')).toBe(false);
-    expect(w.qualities.some((q) => q.id === 'recharge')).toBe(true); // ADE II 12 l.27 ; l.75
+    expect(w.qualities.some((q) => q.id === 'recharge')).toBe(true); // ADE II 12 l.29 ; l.75
   });
 
   it('toggle NON posé (même arme éligible) → profil de base inchangé (Portée 20, Immobilisante conservée)', () => {

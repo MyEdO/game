@@ -558,7 +558,7 @@ export const OPS_DES_OBJETS = {
       appliquer(appliquee, ...tenir(weaponItem(specDArmeInvoquee(resoudreTrapping, o, flat, appliquee.range, source, forme, uid, cat))));
     }
   },
-  // ZI 46 l.142
+  // ZI 46 l.140
   piecesMaintenues: (o, { target, ctx, cat, appliquer }) => {
     const enc = maintenirLesPieces(target, o.enc, ctx.idNeuf, cat);
     if (enc) appliquer({ ...o, enc });

@@ -355,7 +355,7 @@ describe('une compagnie sans le sou s’arrête et travaille (MyEdO/game#5906, L
     }
   });
 
-  it('à une agglomération sans auberge, elle loge au lieu même ; ses bourses ne couvrant pas un jour de son gîte et de son couvert, elle se met au travail à la semaine courante (LDB 57 l.36, MyEdO/game#6083)', () => {
+  it('à une agglomération sans auberge, elle loge au lieu même ; ses bourses ne couvrant pas un jour de son gîte et de son couvert, elle se met au travail à la semaine courante (LDB 58 l.36, MyEdO/game#6083)', () => {
     const o = lancerSur(carteSansAuberge(), sansCible(JEU_D_UN_JOUR));
     const { c, m } = guildeDe(o);
     expect(reserveDuHeros(o.partie.etat(), m)?.membre.lieu?.noeud, 'logée au lieu à la pose').toEqual({ lieu: X });
@@ -371,7 +371,7 @@ describe('une compagnie sans le sou s’arrête et travaille (MyEdO/game#5906, L
     }
   });
 
-  it('à une agglomération sans auberge, ses bourses couvrant son gîte et son couvert, chaque membre en paie chaque jour le coût de son Statut tenu et y mange (LDB 57 l.36, MyEdO/game#6083)', () => {
+  it('à une agglomération sans auberge, ses bourses couvrant son gîte et son couvert, chaque membre en paie chaque jour le coût de son Statut tenu et y mange (LDB 58 l.36, MyEdO/game#6083)', () => {
     const o = lancerSur(carteSansAuberge(), sansCible(JEU_D_UN_JOUR));
     const { c, m } = guildeDe(o);
     const r = rouvertAvec(o, aSous(100), sansCible(JEU_D_UN_JOUR));
@@ -387,7 +387,7 @@ describe('une compagnie sans le sou s’arrête et travaille (MyEdO/game#5906, L
     }
   });
 
-  it.each([['payes', 0, false], [undefined, 1, true]] as const)('hors de toute agglomération, sous un gîte et un couvert « %s » au réglage du tour, ses membres sans provisions finissent le jour à %s jour de faim, payés de leur bourse au coût de leur Statut tenu, et campent : %s (LDB 57 l.36 ; LDB 09 l.552)', (giteEtCouvert, faim, campent) => {
+  it.each([['payes', 0, false], [undefined, 1, true]] as const)('hors de toute agglomération, sous un gîte et un couvert « %s » au réglage du tour, ses membres sans provisions finissent le jour à %s jour de faim, payés de leur bourse au coût de leur Statut tenu, et campent : %s (LDB 58 l.36 ; LDB 09 l.552)', (giteEtCouvert, faim, campent) => {
     const jeuDuTour = sansCible(jeu({ ...REGLAGE, duree: MINUTES_PER_DAY, giteEtCouvert }));
     const o = lancerSur(carteAAuberge(Y, true), jeuDuTour);
     const { m } = guildeDe(o);

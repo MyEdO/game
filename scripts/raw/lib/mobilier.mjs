@@ -45,12 +45,31 @@ const estNumeroDeChapitre = (ligne, debut) => /(?:^|[^\p{L}])chapitre(?:\*\*)?[ 
  *  restent celles de la ligne) : un jeton collé derrière une ancre (`<span …></span>I`) est un mot. PURE. */
 const horsGras = (ligne) => ligne.replace(/\*\*[^*]*\*\*/g, (m) => ' '.repeat(m.length)).replace(/<[^>]*>/g, (m) => (stripSpans(m) === '' ? ' '.repeat(m.length) : m))
 
+/** Une ligne réduite à un nombre, sous ses ancres et son gras : `**98**`, `<span …></span>50`. */
+const NOMBRE_SEUL = /^\s*(?:<span[^>]*><\/span>)*((?:\*\*)?(\d{1,3})(?:\*\*)?)\s*$/
+
+/** Le nombre seul de la ligne `i` tient-il à trois nombres seuls d'affilée, blancs sautés : une COLONNE de chiffres d'un sommaire, jamais un folio ? PURE. */
+const dansUneColonne = (lignes, i) => {
+  const suite = (pas) => {
+    let n = 0
+    for (let j = i + pas; lignes[j]?.trim() === '' || NOMBRE_SEUL.test(lignes[j] ?? ''); j += pas) if (lignes[j].trim()) n++
+    return n
+  }
+  return suite(-1) + suite(1) >= 2
+}
+
+/** L'étendue `[lo, hi]` des folios qu'un fichier peut porter : ses pages, et les folios de ses ancres, élargis d'une page. PURE. */
+const foliosDe = (texte, entree) => {
+  const lus = [...texte.matchAll(/data-folio="(\d+)"/g)].map((m) => +m[1])
+  return [Math.min(entree.page, ...lus) - 1, Math.max(entree.pageFin, ...lus) + 1]
+}
+
 /**
  * Sites de mobilier d'un texte — PUR. `O` = chiffres d'onglet du fichier ; `folios` = `[lo, hi]`
  * des nombres qu'une tête de ligne peut porter comme folio.
  *  (a) une ligne réduite à un élément de O (`romain-seul`) ;
  *  (b) une tête de ligne (après ses `#`) faite de 1 à 3 nombres, TOUS de `folios` (le folio seul, la
- *      paire d'une double page) : un site par nombre, à sa position `debut` — `folio-nu` si rien ne
+ *      paire d'une double page ; seul, son gras et ses ancres admis, hors d'une colonne de chiffres) : un site par nombre, à sa position `debut` — `folio-nu` si rien ne
  *      les suit, `folio-tete` s'ils précèdent du texte ;
  *  (c) un élément de O comme MOT ISOLÉ hors gras (`mot`, avec sa position `debut`) — mot = suite
  *      sans blanc, `|` ni balise `<span>` ; l'en-tête d'un PROFIL (`estEnTeteDeProfil`) et le numéro qui
@@ -63,6 +82,11 @@ export function sitesDeMobilier(texte, { O, folios, abreviations = ABREVIATIONS 
   lignes.forEach((l, i) => {
     const t = l.trim()
     const site = { ligne: i + 1, texte: l }
+    const nu = NOMBRE_SEUL.exec(l)
+    if (nu) {
+      if (+nu[2] >= folios[0] && +nu[2] <= folios[1] && !dansUneColonne(lignes, i)) out.push({ ...site, classe: 'folio-nu', jeton: nu[1], debut: l.indexOf(nu[1], l.lastIndexOf('>') + 1) })
+      return
+    }
     if (O.has(t)) { out.push({ ...site, classe: 'romain-seul', jeton: t }); return }
     const tete = /^(\s*(?:#{1,6} +)?)((?:\d{1,3} +){0,2}\d{1,3})(?=\s|$)/.exec(l)
     const seul = tete && !l.slice(tete[0].length).trim()
@@ -80,20 +104,21 @@ export function sitesDeMobilier(texte, { O, folios, abreviations = ABREVIATIONS 
   return out
 }
 
-/** Sites d'UN fichier de la liste de découpe, O tiré de `onglets` sur sa fenêtre ; ses folios, de
- *  `page - 1` (folio de gauche de la double page où il s'ouvre) à `pageFin + 1`. PURE. */
-export const sitesDuFichier = (texte, entree, onglets) =>
-  sitesDeMobilier(texte, { O: chiffresDes(onglets, fenetreDe(entree)), folios: [entree.page - 1, entree.pageFin + 1] })
+/** Sites d'UN fichier de la liste de découpe, O tiré de `onglets` sur sa fenêtre, ses folios de `foliosDe`.
+ *  Un livre sans onglet (`onglets` null) ne rend que ses folios nus. PURE. */
+export const sitesDuFichier = (texte, entree, onglets) => {
+  const sites = sitesDeMobilier(texte, { O: chiffresDes(onglets, fenetreDe(entree)), folios: foliosDe(texte, entree) })
+  return onglets == null ? sites.filter((s) => s.classe === 'folio-nu') : sites
+}
 
 /**
  * Sites de mobilier d'un DOSSIER de livre, fichier par fichier dans l'ordre de sa liste de découpe,
  * chacun avec son `fichier` POSIX, son `nnn` (préfixe du nom) et son exemption éventuelle — PUR :
- * `texteDe(nom)` rend le texte d'un fichier. `[]` pour un livre sans onglet (`onglets` null).
+ * `texteDe(nom)` rend le texte d'un fichier.
  * @param {string} dir chemin POSIX du dossier @param {(nom: string) => string} texteDe
  * @param {{ page: number, pageFin: number }[]} liste @param {object[] | null} onglets
  */
 export function mobilierDuDossier(dir, texteDe, liste, onglets, { exemptions = EXEMPTIONS_MOBILIER } = {}) {
-  if (onglets == null) return []
   return nomsDeLaListe(liste).flatMap((nom, i) => {
     const fichier = `${dir}/${nom}`
     const texte = texteDe(nom)

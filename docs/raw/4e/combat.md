@@ -270,7 +270,7 @@ L'État *Surpris* signifie : « Vous avez été pris au dépourvu et vous n'ête
 - `LDB 16 l.131-139` — État *Surpris* : ni Mouvement ni Action, pas de défense en Test opposé, +20 CC à l'attaquant en mêlée, non-cumul, retiré en fin de Round ou après la première tentative pour vous toucher.
 - `LDB 17 l.61` — option générique « Retirez un État » de la dépense de Détermination.
 - `NADJ 21 l.98` — embuscade des gamins : 3 attaques le même Round + supériorité numérique, CC 20, Perception Très difficile (-30) sinon État *Surpris* (sauf Talent approprié).
-- `NADJ 14 l.228` — réveil en sursaut : Perception Très difficile (-30) → réveil Fatigué ; États *Inconscient* + *À terre* au Round 1 et *Surpris* au Round du réveil.
+- `NADJ 14 l.226` — réveil en sursaut : Perception Très difficile (-30) → réveil Fatigué ; États *Inconscient* + *À terre* au Round 1 et *Surpris* au Round du réveil.
 
 > « Tout adversaire qui tente de vous frapper en Combat au Corps à corps gagne +20 à la CC. » — `LDB 16 l.135`
 
@@ -2637,7 +2637,7 @@ Les armes à distance sont regroupées par **Groupe d'armes à distance** : Arba
 
 ### Table Armes à Distance — toutes les valeurs verbatim
 
-Colonnes : **Arme · Prix · Enc · Disponibilité · Portée · Dégâts · Atouts et Défauts**. Le `(2M)` en tête signale une arme à deux mains. Le prix `5/–` se lit « 5 sous, 0 couronne » ; `5CO` se lit « 5 couronnes » (cf. monnaie LDB 57).
+Colonnes : **Arme · Prix · Enc · Disponibilité · Portée · Dégâts · Atouts et Défauts**. Le `(2M)` en tête signale une arme à deux mains. Le prix `5/–` se lit « 5 sous, 0 couronne » ; `5CO` se lit « 5 couronnes » (cf. monnaie LDB 58).
 
 **Groupe ARBALÈTE**
 
@@ -3112,7 +3112,7 @@ La fabrication de munitions magiques est encore plus rare que celle des armes ma
 - `ADE II 21 l.216-251` — **tableau d100 complet des Atouts d'armes magiques** (28 entrées) : 01-19 sans particularité, 20-23 Dissimulée dans l'ombre, 24-27 Embrasée, 28-31 Funeste, 32-35 D'argent vif, 36-39 Taillée dans la rage, 40-43 Robuste, 44-47 Liée au destin, 48-51 De colère implacable, 52-54 De sorcellerie inflexible, 55-57 Déroutante, 58-60 D'aplomb, 61-63 De l'immense gueule du loup, 64-66 D'habileté et de ruse, 67-69 De sel et de saumure, 70-72 De plaies atroces, 73-75 De crocs et de griffes, 76-78 Du bannissement le plus profond, 79-81 De matière excessive, 82-84 De mort languissante, 85-87 Du bord le plus tranchant, 88-90 De féau, 91-92 De coupure infinie, 93-94 D'or vif, 95-96 De blessure grave, 97-98 D'apparence évolutive, 99 Lame du givre, 00 Arme légendaire.
 - `ADE II 21 l.276` — récupération des munitions magiques (90 % terrain propice, 50 % rocheux/marécageux ; détruite si elle touche).
 - `ADE II 21 l.278-285` — **tableau d100 des Munitions magiques** : 01-54 Flèche magique (+1 Dégât, blesse l'immunisé), 55-74 Flèche de puissance (+1d10 ignorant Armure/Endurance), 75-91 Flèche de vol infaillible (+30 CT), 92-00 Flèches de grêle funeste (1d10 flèches, cibles secondaires à ≤1,50 m en LdV).
-- `ZI 48 l.7-90` — Dague funeste, Lame à poignée bois de cerf, Trempe au sang de dragon (Atout Solide), Sève de trégara (Perforante), Empennage de griffon, Pointes barbelées (Hémorragique).
+- `ZI 48 l.7-88` — Dague funeste, Lame à poignée bois de cerf, Trempe au sang de dragon (Atout Solide), Sève de trégara (Perforante), Empennage de griffon, Pointes barbelées (Hémorragique).
 - `NADJ 29 l.122-123` — Pétard improvisé (Explosion 1, Dangereuse, 5 % En flammes).
 - `ADE II 21 l.237` — effet magique « De plaies atroces » (70-72 du tableau d100) = Dévastatrice.
 
@@ -3649,7 +3649,7 @@ Le texte ouvre sur un principe, que les règles par matière bornent ensuite :
 
 Contradiction interne : le principe de `ADE3 25 l.54` nie la superposition que `ADE3 25 l.26`, `l.58`, `l.60`, `l.64` et l'exemple `l.66` autorisent. La règle spécifique l'emporte sur la générale : les paires nommées se superposent, les autres non.
 
-**Lecture du jeu** (lectures de l'orchestrateur, révisables, #7468). La pansière ogre (`ADE II 12 l.54`), absente de la table d'ADE3, est une plate du Corps : sous la règle optionnelle, elle reçoit *Overcoat* comme le plastron (`ADE3 25 l.26`, `ADE3 25 l.64`).
+**Lecture du jeu** (lectures de l'orchestrateur, révisables, #7468). La pansière ogre (`ADE II 12 l.56`), absente de la table d'ADE3, est une plate du Corps : sous la règle optionnelle, elle reçoit *Overcoat* comme le plastron (`ADE3 25 l.26`, `ADE3 25 l.64`).
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecombatsuperposition-d-ade3-et-exemple-d-alphonse-ade3-25-l-52-66)
 
@@ -7856,7 +7856,7 @@ Les ogres forgent et utilisent leurs **propres armes et armures**, distinctes de
 
 - **L'Encombrement n'est PAS doublé.** Contrairement aux versions « taille ogre » des possessions humaines (qui valent deux fois l'Enc. classique et coûtent deux fois plus cher), ces armes propres aux ogres portent l'Enc. tel qu'indiqué dans les tables ci-dessous — pas de doublement ([ADE II 12 l.7], cf. l.106).
 - **Inutilisables par les races Moyennes et Petites.** « Ces armes sont pratiquement inutilisables entre les mains des créatures de Taille Moyenne et […] la plupart des Petites créatures auront même du mal à les soulever. » ([ADE II 12 l.7]).
-- **La disponibilité indiquée vaut pour l'Empire**, où certaines de ces armes sont plus rares que dans les Montagnes des Larmes ([ADE II 12 l.20], l.35).
+- **La disponibilité indiquée vaut pour l'Empire**, où certaines de ces armes sont plus rares que dans les Montagnes des Larmes ([ADE II 12 l.20], l.37).
 
 Le topic [armes-melee-tables] écarte explicitement ces armes (« relèvent de l'équipement de créature, hors périmètre de cette entrée ») ; cette entrée les transcrit verbatim, à l'instar des tables d'armes d'Aux Armes / Zoo Impérial déjà rattachées au domaine Combat.
 
@@ -7876,7 +7876,7 @@ Le topic [armes-melee-tables] écarte explicitement ces armes (« relèvent de l
 
 *La disponibilité est indiquée pour l'Empire, où certaines armes sont plus rares que dans les Montagnes des Larmes.
 **Les massues des ogres sont toujours personnalisées en fonction des préférences de leur utilisateur. Voir la description des armes.
-— `ADE II 12 l.10-20`, l.58
+— `ADE II 12 l.10-22`
 
 ### Armes à distance des ogres
 
@@ -7892,7 +7892,7 @@ Le topic [armes-melee-tables] écarte explicitement ces armes (« relèvent de l
 | Pistolet ogre | 9 CO | 3 | Exotique | 20 | +8 | Pistolet, Recharge 1 |
 
 *La disponibilité est indiquée pour l'Empire, où certaines armes sont plus rares que dans les Montagnes des Larmes.
-— `ADE II 12 l.23-36`
+— `ADE II 12 l.25-38`
 
 ### Munitions des ogres
 
@@ -7905,7 +7905,7 @@ Le topic [armes-melee-tables] écarte explicitement ces armes (« relèvent de l
 | Boulet crache-plomb (1) | 1 CO* | 0 | Limitée | Comme l'arme | +4 | Empaleuse, Percutante, Perforante |
 
 *« Fondamentalement, il s'agit d'un boulet de canon. Le prix indiqué pour un boulet crache-plomb comprend 2/- pour la quantité de poudre suffisante pour tirer un seul coup. Le boulet peut souvent être récupéré. En le tirant à nouveau, vous dépensez uniquement le prix de la poudre. »
-— `ADE II 12 l.39-48`
+— `ADE II 12 l.41-50`
 
 ### Armures des ogres
 
@@ -7915,7 +7915,7 @@ Le topic [armes-melee-tables] écarte explicitement ces armes (« relèvent de l
 | Pansière ogre* | 20 CO | 4 | Rare | – | Corps | 3 | Impénétrable |
 
 *« Les pansières des ogres sont particulièrement adaptées à leur anatomie. Même si elles étaient réduites, elles n'offriraient qu'une protection partielle aux races dont les organes vitaux ne se trouvent pas dans leur ventre. »
-— `ADE II 12 l.49-56`
+— `ADE II 12 l.51-58`
 
 ### Personnalisations de massue
 
@@ -7946,10 +7946,10 @@ Un ogre subit **-20 à tous les Tests** lorsqu'il tente d'utiliser des possessio
 
 **Sources RAW** :
 - `ADE II 12 l.5-7` — Équipement des ogres : armes/armures propres aux ogres, réservées aux ogres, Enc. non doublé, inutilisables par Moyens/Petits (CONSOLIDE).
-- `ADE II 12 l.10-20`, l.58 — Table « Armes de Corps à corps des ogres » verbatim (Massue ogre, Poing de fer, Grande massue ogre 2M) + notes de disponibilité et de personnalisation.
-- `ADE II 12 l.22-35` — Table « Armes à distance des ogres » verbatim (Lance-harpon, Piège à chaînes, Grande lance, Canon crache-plomb 2M, Pistolet ogre).
-- `ADE II 12 l.37-47` — Table « Munitions des ogres » verbatim (Harpon, Balle crache-plomb, Boulet crache-plomb) + note de récupération du boulet.
-- `ADE II 12 l.49-56` — Table « Armures des ogres » verbatim (Pansière ogre, PA 3, Impénétrable).
+- `ADE II 12 l.10-22` — Table « Armes de Corps à corps des ogres » verbatim (Massue ogre, Poing de fer, Grande massue ogre 2M) + notes de disponibilité et de personnalisation.
+- `ADE II 12 l.24-37` — Table « Armes à distance des ogres » verbatim (Lance-harpon, Piège à chaînes, Grande lance, Canon crache-plomb 2M, Pistolet ogre).
+- `ADE II 12 l.39-49` — Table « Munitions des ogres » verbatim (Harpon, Balle crache-plomb, Boulet crache-plomb) + note de récupération du boulet.
+- `ADE II 12 l.51-58` — Table « Armures des ogres » verbatim (Pansière ogre, PA 3, Impénétrable).
 - `ADE II 12 l.75` — Lance-harpon : Projectiles (Arbalète/Entraves) sans pénalité ; corde séparée → portée 60 et perte de l'Atout Immobilisante.
 - `ADE II 12 l.79-81` — Description des massues + 3 personnalisations (Plaques de métal → Assommante ; Pointes rouillées → Perforante ; Lames récupérées → Taille).
 - `ADE II 12 l.69-93` — Règles spéciales par arme (Grande lance, Piège à chaînes, Lance-harpon, Pistolet ogre incassable sauf Maladresse, Poing de fer non désarmable).
@@ -8424,7 +8424,7 @@ Passages de combat repérés au survey mais hors des topics ci-dessus (à reclas
 - `NADJ 40 l.21-29` (NADJ) — Griffes de Tigre (nouvelle arme) : même profil que la Dague mais utilisent Corps à corps (Bagarre) ; sur un Test réussi, les blessures semblent causées par un gros félin. Suggestion topicId : 'armes-melee-tables' (ou 'aa-armes-melee-tables' si le topic vise les nouvelles armes des suppléments).
 - `NADJ 51 l.53-55` (NADJ) — Nouveau Talent 'Empreint d'Ulgu' (max 1) : permet d'utiliser Focalisation (Ulgu) à la place de Discrétion pour tous les Tests qui y font appel. Toute incantation réussie de sort du Domaine des Ombres à moins de 8 mètres gagne +1 DR (bonus non cumulable). Suggestion topicId : 'aa-talents-combat' (talent non-combat mais affecte les jets de compétence).
 - `NADJ 57 l.7` (NADJ) — Bras de fer : Test opposé étendu de Force Intermédiaire (+0) ; ajouter Bonus de Force au nombre de DR à chaque tour ; le gagnant de chaque tour gagne +1 Avantage utilisable selon les règles normales d'Avantage ; premier à 10 DR remporte. Par tranche de BE tours sans vainqueur, les deux gagnent +1 État Exténué (récupérable après 5 minutes de repos). Suggestion topicId : 'avantage'.
-- `NADJ 14 l.114, l.181` (NADJ) — Si des armes sont dégainées ou que le combat dure plus de 2 Rounds, le propriétaire et le personnel interviennent, aidés de clients (NADJ 06 l.3). Si la bagarre atteint l'étage et y dure plus de 3 Rounds, trois gardes de la Gravin, désarmés et sans armure, se joignent au personnel et aux clients pour calmer la nuisance (l.70). Règle de gestion du combat en lieu public (intervention d'innocents). Suggestion topicId : 'resolution-attaque-melee-distance'.
+- `NADJ 14 l.112, l.179` (NADJ) — Si des armes sont dégainées ou que le combat dure plus de 2 Rounds, le propriétaire et le personnel interviennent, aidés de clients (NADJ 06 l.3). Si la bagarre atteint l'étage et y dure plus de 3 Rounds, trois gardes de la Gravin, désarmés et sans armure, se joignent au personnel et aux clients pour calmer la nuisance (l.70). Règle de gestion du combat en lieu public (intervention d'innocents). Suggestion topicId : 'resolution-attaque-melee-distance'.
 
 ---
 
