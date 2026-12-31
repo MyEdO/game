@@ -26,7 +26,7 @@ import {
 import { traitSeesInDark } from '../engine/traits/dispatch';
 import { lancerDe } from '../engine/dispel';
 import { passiveMods } from '../engine/trauma';
-import { memoByRef, memoByRefDeps } from './monde/sceneMemo';
+import { lieuNu, memoByRef, memoByRefDeps } from './monde/sceneMemo';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import { versionDesDatasets } from '../data/versionDataset';
 import { corpsDuCouple, meneurDuMonde } from './monde/combatants';
@@ -96,14 +96,14 @@ export function sceneLightSources(s: Pick<VisionInput, 'scene' | 'battle' | 'par
 
 type EntreesDeLaVue = { ambient: number; sources: LightSource[]; voile: VoileDeVue; tenebres: readonly PartDeZone[] };
 
-/** Les champs de lumière d'une scène, un par extension des rayons, retenus sur leurs entrées écrites en JSON et le
+/** Les champs de lumière d'un lieu (`lieuNu`), un par extension des rayons, retenus sur leurs entrées écrites en JSON et le
  *  catalogue : le survol de chaque cible, chaque perception de l'IA et la vue du groupe lisent le même calcul. */
-const champsDeLaScene = memoByRefDeps<Scene, Map<number, LightField>>();
+const champsDuLieu = memoByRefDeps<Scene, Map<number, LightField>>();
 
-/** Le champ de lumière de `scene` sous ses `entrees`, chaque rayon majoré de `extensionTiles` (`Viewer.extensionTiles`). */
+/** Le champ de lumière du lieu nu `scene` sous ses `entrees`, chaque rayon majoré de `extensionTiles` (`Viewer.extensionTiles`). */
 function champDeLumiere(scene: Scene, entrees: EntreesDeLaVue, cat: Catalogue, extensionTiles: number): LightField {
   const { ambient, sources, voile: { fumee }, tenebres } = entrees;
-  const champs = champsDeLaScene(scene, [JSON.stringify([ambient, sources, fumee, tenebres]), cat], () => new Map());
+  const champs = champsDuLieu(scene, [JSON.stringify([ambient, sources, fumee, tenebres]), cat], () => new Map());
   const connu = champs.get(extensionTiles);
   if (connu) return connu;
   const champ = sousLesTenebres(scene, computeLightField(scene, ambient, sources, fumee, undefined, cat, extensionTiles), tenebres, sources, cat);
@@ -114,7 +114,7 @@ function champDeLumiere(scene: Scene, entrees: EntreesDeLaVue, cat: Catalogue, e
 /** Champ de lumière de la scène (SOURCE UNIQUE pour la vue du groupe, la perception ennemie et l'éclairage du
  *  combat) : plancher ambiant + `sceneLightSources`, chaque rayon majoré de `extensionTiles` (`Viewer.extensionTiles`). */
 export function sceneLightField(s: VisionInput, cat: Catalogue = s.catalogue ?? catalogueDuProcessus(), extensionTiles = 0): { light: LightField } {
-  return { light: champDeLumiere(s.scene!, entreesDeLaVue(s, cat), cat, extensionTiles) };
+  return { light: champDeLumiere(lieuNu(s.scene!), entreesDeLaVue(s, cat), cat, extensionTiles) };
 }
 
 /** Les entrées de la vue de `s` : plancher ambiant, `sceneLightSources`, voile du lieu (`voileDuLieu`) et cases
@@ -316,7 +316,7 @@ type VueEtLumiere = { visible: Set<string>; light: LightField };
  *  jeu et le rendu lisent le MÊME calcul. */
 const vuesDeLaScene = memoByRefDeps<Scene, Map<number, VueEtLumiere>>();
 
-/** Les vues d'une scène, une par altitude, mémoïsées sur ses entrées écrites en JSON (celles de `computeLightField` et de `computeVisible`,
+/** Les vues d'un lieu (`lieuNu`), une par altitude, mémoïsées sur leurs entrées écrites en JSON (celles de `computeLightField` et de `computeVisible`,
  *  et les cases du camp du groupe, `casesDuCampDuGroupe`) et le catalogue : un pas qui ne change ni lumière, ni fumée,
  *  ni regard ni case du groupe la retrouve. */
 const vuesDesEntrees = memoByRefDeps<Scene, Map<number, VueEtLumiere>>();
@@ -334,10 +334,10 @@ export function computeStateVisibleAndLight(s: VisionInput, altitude = 0): VueEt
     const { ambient, sources, voile, tenebres } = entrees, vise = voile.fumee.length ? altitude : 0;
     const viewers = regardsDuGroupe(scene, s, cat);
     const siens = [...casesDuCampDuGroupe(s, cat), ...casesVuesParUneZone(s, s.battle ? yeuxDuGroupe(s, cat) : s.party ?? [])];
-    const vues = vuesDesEntrees(scene, [JSON.stringify([ambient, sources, voile, tenebres, viewers, siens]), cat], () => new Map());
+    const lieu = lieuNu(scene), vues = vuesDesEntrees(lieu, [JSON.stringify([ambient, sources, voile, tenebres, viewers, siens]), cat], () => new Map());
     const connue = vues.get(vise);
     if (connue) return connue;
-    const vue = { visible: vueDesRegards(scene, entrees, viewers, siens, cat, vise), light: champDeLumiere(scene, entrees, cat, 0) };
+    const vue = { visible: vueDesRegards(lieu, entrees, viewers, siens, cat, vise), light: champDeLumiere(lieu, entrees, cat, 0) };
     vues.set(vise, vue);
     return vue;
   };
@@ -348,7 +348,7 @@ export function computeStateVisibleAndLight(s: VisionInput, altitude = 0): VueEt
 }
 
 /** La perception d'un combattant, mémoïsée par son IDENTITÉ (combattant muté en place, jamais gelé : `memoByRef` ne
- *  convient pas) sur la scène, le catalogue, la version des datasets et les entrées écrites en JSON (celles de
+ *  convient pas) sur le lieu (`lieuNu`), le catalogue, la version des datasets et les entrées écrites en JSON (celles de
  *  `computeLightField` et son regard) : un tour d'IA qui ne change ni lumière, ni fumée, ni regard la retrouve. */
 const perceptionDuCombattant = memoParIdentiteEtDeps<Combatant, ReadonlySet<string>>();
 
@@ -362,9 +362,9 @@ export function perceivedTiles(s: VisionInput, viewer: Combatant, altitude = 0):
   const { ambient, sources, voile, tenebres } = entrees;
   const regards = regardsDe(scene, s, viewer, cat);
   const vise = regards.some((r) => r.voile?.fumee.length) ? altitude : 0;
-  const siens = casesVuesParUneZone(s, [viewer]);
-  return perceptionDuCombattant(viewer, [scene, cat, versionDesDatasets(), JSON.stringify([ambient, sources, voile.fumee, tenebres, regards, siens, vise])], () =>
-    vueDesRegards(scene, entrees, regards, siens, cat, vise));
+  const siens = casesVuesParUneZone(s, [viewer]), lieu = lieuNu(scene);
+  return perceptionDuCombattant(viewer, [lieu, cat, versionDesDatasets(), JSON.stringify([ambient, sources, voile.fumee, tenebres, regards, siens, vise])], () =>
+    vueDesRegards(lieu, entrees, regards, siens, cat, vise));
 }
 
 /** L'exploré de `s` où les cases `keys` sont fondues dans celui de la scène courante (union persistante, ne perd

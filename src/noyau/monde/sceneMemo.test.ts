@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { memoByRef, memoByRefDeps } from './sceneMemo';
+import { lieuNu, memoByRef, memoByRefDeps } from './sceneMemo';
 import { memoByDeps } from '../../lib/memoParIdentite';
 import { emptyScene, type Scene } from './scene';
 import { seatSlotsOf } from './seating';
@@ -119,5 +119,27 @@ describe('memoByDeps — une variante, par identité de ses dépendances', () =>
     expect(recus[1]).toEqual({ deps: [a], value: premier });
     expect((recus[1] as { value: unknown }).value).toBe(premier);
     expect((recus[1] as { deps: unknown[] }).deps[0]).toBe(a);
+  });
+});
+
+describe('lieuNu — le lieu sans ses personnes', () => {
+  const personnage = { kind: 'personnage', id: 'pnj', pos: { x: 1, y: 0 } } as Scene['entities'][number];
+  const decor = { kind: 'prop', id: 'decor', pos: { x: 2, y: 0 } } as Scene['entities'][number];
+  const depart: Scene = { ...emptyScene('lieu', 4, 1), entities: [personnage, decor] };
+
+  it('un personnage qui part, bouge ou s’assied laisse le même lieu', () => {
+    const lieu = lieuNu(depart);
+    expect(lieu.entities).toEqual([decor]);
+    expect(lieuNu({ ...depart, entities: [decor] })).toBe(lieu);
+    expect(lieuNu({ ...depart, entities: [{ ...personnage, pos: { x: 3, y: 0 } }, decor] })).toBe(lieu);
+    expect(lieuNu({ ...depart, seatAssignments: {} })).toBe(lieu);
+  });
+
+  it('un décor changé, un drapeau levé ou un sol refait font un autre lieu', () => {
+    const lieu = lieuNu(depart);
+    expect(lieuNu({ ...depart, entities: [personnage, { ...decor, pos: { x: 3, y: 0 } }] })).not.toBe(lieu);
+    expect(lieuNu({ ...depart, entities: [personnage] })).not.toBe(lieu);
+    expect(lieuNu({ ...depart, flags: { ...depart.flags, ouverte: true } })).not.toBe(lieu);
+    expect(lieuNu({ ...depart, layers: [...depart.layers] })).not.toBe(lieu);
   });
 });

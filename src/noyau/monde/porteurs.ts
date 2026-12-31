@@ -18,10 +18,15 @@ import { isWeaponActive } from '../../engine/weaponLoad';
 import { sourceCombattant, type SourceEnVue } from '../../engine/psychology';
 import type { BattleState } from '../etat';
 import type { Scene } from './scene';
+import { lieuNu, memoByRefDeps } from './sceneMemo';
 import type { Pt } from './path';
 import { etiquetteDeLaZone, milieuDeLaZone } from './zones';
-import { cibleDegagee, makeLosMemo, pointDeVueDe, type VoileDeVue } from './lineOfSight';
+import { cibleDegagee, makeLosMemo, pointDeVueDe, type LosMemo, type VoileDeVue } from './lineOfSight';
 import { inBattleId } from './combatants';
+
+/** Les Lignes de Vue d'un lieu (`lieuNu`) sous un voile et un catalogue : les passes de Psychologie d'un Round, qui jugent
+ *  chaque paire de combattants, lisent le même tracé. */
+const lignesDeVue = memoByRefDeps<Scene, LosMemo>();
 
 /** Les combattants en Ligne de Vue de `porteur` (lui exclu), qu'il aperçoit (`apercoit`), que `retenu` garde, jugé AVANT la Ligne de Vue :
  *  chaque lecteur dit lesquels comptent (un déclencheur écarte les hors d'action, la fin d'une affliction garde
@@ -33,8 +38,8 @@ export function* sourcesEnVue(
 ): Generator<Combatant, void, undefined> {
   if (!porteur.pos) return;
   const depuis = pointDeVueDe(porteur, porteur.pos);
-  const voit = makeLosMemo(scene, voile, cat).clear;
-  for (const s of battle.combatants) if (s.id !== porteur.id && s.pos && retenu(s) && apercoit(porteur, s, cat) && cibleDegagee(scene, depuis, s, voit, cat)) yield s;
+  const lieu = lieuNu(scene), voit = lignesDeVue(lieu, [JSON.stringify(voile), cat], () => makeLosMemo(lieu, voile, cat)).clear;
+  for (const s of battle.combatants) if (s.id !== porteur.id && s.pos && retenu(s) && apercoit(porteur, s, cat) && cibleDegagee(lieu, depuis, s, voit, cat)) yield s;
 }
 
 /** Les sources psychologiques en vue de `porteur` : les combattants de `sourcesEnVue` que `retenu` garde, puis
