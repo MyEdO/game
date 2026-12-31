@@ -31,7 +31,7 @@ function poser(H: Combatant, du: Du): void {
   if (du === 'loseNextAction') H.loseNextAction = { kind: 'regle', id: 'maladresse-tableau-des-oups', cause: 'perdue' };
   else if (du === 'loseNextMovement') H.loseNextMovement = { kind: 'regle', id: 'maladresse-tableau-des-oups' };
   else if (du === 'dualStrikeDefensePenalty') H.dualStrikeDefensePenalty = -10;
-  else H.activeEffects = [{ label: 'Racine de mandragore', bonus: 0, duration: { scale: 'rounds', left: 9 }, testDAgir: { test: { characteristic: 'force-mentale', difficulty: 'intermediaire' } } }];
+  else H.activeEffects = [{ label: 'Racine de mandragore', source: { kind: 'objet', id: 'racine-de-mandragore' }, bonus: 0, duration: { scale: 'rounds', left: 9 }, testDAgir: { test: { characteristic: 'force-mentale', difficulty: 'intermediaire' } } }];
 }
 
 /** Le budget du tour du héros, ses dus relus. */
@@ -48,7 +48,7 @@ function budget(id: string) {
 function attendu(du: Du, H: Combatant) {
   const plein = mountMovement(g().battle!, relu(H.id), sceneMetresPerTile(g().scene));
   return {
-    actif: true, acted: du === 'loseNextAction',
+    actif: true, acted: du === 'loseNextAction' || du === 'testDAgir',
     movementUsed: du === 'loseNextMovement' || du === 'testDAgir' ? plein : 0,
     loseNextAction: false, loseNextMovement: false, dualStrike: undefined,
   };

@@ -134,14 +134,14 @@ declare const verse: unique symbol;
 export type JournalDeCombat = readonly [] | (readonly CombatEvent[] & { readonly [verse]: true });
 
 /**
- * Le journal `log` prolongé des `evenements`, marqués `deFixe` sous un jet saisi (`fixedJetOpen`) : la seule écriture du
+ * Le journal `log` prolongé des `evenements`, marqués `deFixe` sous un jet saisi (`fixedJetOpen`), sauf ceux qu'un jet tiré cause : la seule écriture du
  * `battle.log`. Trois formes : `journaliser` ; `log: prolonger(get(), b.log, …)` dans un `set` qui écrit d'autres champs
  * de `battle` (`drainPendingLog`) ; `vivante.log = prolonger(get(), vivante.log, …)` sur la bataille du store au moment
  * de l'écriture (`get().battle`), qu'un appelant publie ensuite. Sans évènement, le journal est rendu tel quel.
  */
 export function prolonger(jeu: Jeu, log: JournalDeCombat, evenements: readonly CombatEvent[]): JournalDeCombat {
   if (!evenements.length) return log;
-  const dits = fixedJetOpen(jeu) ? evenements.map((e) => ({ ...e, entree: { ...e.entree, deFixe: true as const } })) : evenements;
+  const dits = fixedJetOpen(jeu) ? evenements.map((e) => ({ ...e, entree: { ...e.entree, deFixe: e.entree.deFixe ?? true } })) : evenements;
   // eslint-disable-next-line murs/marques -- #7071 : l'unique cast de la marque — verser au journal EST le corps de métier de `prolonger` (cf. JSDoc de `JournalDeCombat`).
   return [...log, ...dits] as readonly CombatEvent[] as JournalDeCombat;
 }

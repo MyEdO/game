@@ -18,15 +18,14 @@ import { sourceNommee, stateItal } from './noms';
 
 /** DURÉE PROPRE d'une op à trois échelles exclusives (`condition`, `charMod` — `durationFromOp`,
  *  engine/ops) : « 3 heures », « 1 minute », « 2 Rounds » ; `undefined` sans durée propre (celle du
- *  contexte). SOURCE UNIQUE de la pastille (`opRows`) et du résumé d'atelier (`opSummary`). */
+ *  contexte). */
 export function dureePropre(o: { durationRounds?: Formula; durationMinutes?: Formula; durationHours?: Formula; durationDays?: Formula; jusquALAube?: true }, cat: Catalogue = catalogueDuProcessus()): string | undefined {
   if (o.jusquALAube) return t('codex.jusquALAube');
   const echelle = (f: Formula | undefined, un: MsgKey, plusieurs: MsgKey) => (f != null ? `${humanizeFormula(f, cat)} ${plural(f, t(un), t(plusieurs))}` : undefined);
   return echelle(o.durationRounds, 'codex.unite.round', 'codex.unite.rounds') ?? echelle(o.durationMinutes, 'codex.unite.minute', 'codex.unite.minutes') ?? echelle(o.durationHours, 'codex.unite.heure', 'codex.unite.heures') ?? echelle(o.durationDays, 'codex.unite.jour', 'codex.unite.jours');
 }
 
-/** PLANCHER d'un `charMod` (EDO 82 l.21) : « min 10 », `undefined` sans plancher. SOURCE UNIQUE de la
- *  pastille (`opRows`) et du résumé d'atelier (`opSummary`). */
+/** PLANCHER d'un `charMod` (EDO 82 l.21) : « min 10 », `undefined` sans plancher. */
 export const plancher = (o: { min?: number }): string | undefined => (o.min != null ? t('codex.plancher', { min: o.min }) : undefined);
 
 /** Libellé du plafond de la valeur obtenue ; undefined sans plafond. VDM 69 l.180 */

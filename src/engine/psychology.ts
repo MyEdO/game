@@ -573,6 +573,7 @@ export function peurTerreurFromSize(foe: SizeCategory | undefined, self: SizeCat
 /**
  * Immunité à la Psychologie — PRÉDICAT CENTRAL (toute source d'immunité passe par ici) :
  * - trait « Immunité (Psychologie) » (`psychImmune`, LDB 85 l.179) ;
+ * - objet inanimé (`isInanimate`) ;
  * - Frénésie active (LDB 21 l.33) ;
  * - Détermination « immunisé à Psychologie jusqu'à la fin du prochain Round » (LDB 17 l.59), via le
  *   compteur `psychImmuneRoundsLeft` (décrémenté au passage de Round) → l'immunité ne fait que RETARDER :
@@ -588,7 +589,7 @@ export function isPsychImmune(c: Combatant, foesMaxAdvantage: number | undefined
   // Immunité par DONNÉE : trait « Immunité (Psychologie) » (`c.psychImmune`), Détermination temporaire
   // (`ActiveEffect.psychImmune`), OU un état psy porté qui l'accorde (Frénésie → `psychology.json`
   // `psychImmune:true`, LDB 21 l.33) — lu GÉNÉRIQUEMENT, jamais par-nom.
-  return !!c.psychImmune
+  return !!c.psychImmune || isInanimate(c)
     || effetsAgissants(c).some((e) => e.psychImmune)
     || (c.psychState ?? []).some((p) => entreeDe('psychologies', p.type, cat)?.psychImmune);
 }

@@ -323,6 +323,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   elanInsuffisant: [{ qui: HILDA, cout: 2, avantage: 1 }],
   reserveInsuffisante: [{ qui: HILDA, reserve: 'determination', n: 1, stock: 0 }],
   bordeeNoArc: [{ navire: MULE, cote: 'babord' }],
+  bordeeDechargee: [{ navire: MULE, cote: 'babord' }],
   tirHorsArc: [{ arme: DAGUE, cote: 'babord' }],
   enCombat: [{ effet: 'startMassBattle' }],
   horsCombat: [{ effet: 'changerDeBloc' }],

@@ -141,11 +141,11 @@ for (const [f, { data }] of documents) {
 if (!choix) anomalies.push('nœuds Flow `choix` porteurs d’un coût : AUCUN — périmètre déplacé');
 
 // RESHAPE 2 — op `grantFreeAttack` : le sous-objet `cost` est APLATI sur l'op. Ce passage possède la forme qu'il
-// écrit (`avantageOuMouvement`) ; une op authorée depuis avec `coutEnAvantage` n'est pas la sienne (#1812).
+// écrit (`avantageOuMouvement`) et celle qui l'a remplacée (`coutEnMouvement`, #2998) ; une op authorée depuis avec `coutEnAvantage` n'est pas la sienne (#1812).
 let gratuites = 0;
 for (const [f, { data }] of documents) {
   for (const op of partout(data, (o) => o.op === 'grantFreeAttack')) {
-    if (Object.hasOwn(op, 'avantageOuMouvement')) { gratuites++; continue; }
+    if (Object.hasOwn(op, 'avantageOuMouvement') || Object.hasOwn(op, 'coutEnMouvement')) { gratuites++; continue; }
     if (!Object.hasOwn(op, 'cost')) continue;
     const c = op.cost;
     if (!c || typeof c !== 'object' || c.advantageOrMovement !== true || Object.keys(c).length !== 1) {

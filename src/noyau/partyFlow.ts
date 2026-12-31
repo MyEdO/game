@@ -136,6 +136,7 @@ import {
 import {
   applyTalentAcquisition,
   competenceEnCarriere,
+  retenirLAjout,
   talentEnCarriere,
   prixDuTalentOuvert,
   maximaDesReserves,
@@ -1015,6 +1016,7 @@ function resoudreAchatDeCompetence(s: EtatDAvancement, heros: Combatant, skill: 
     const slot = freeSlotFor(ctx.skillSlots, ctx.designations, skillId, spec, slots, cat);
     if (slot) designateSlot(clone, ctx.career, slot, skillId, spec, slots, cat);
   }
+  if (status === 'ajout') retenirLAjout(clone, ctx.career, skill, cat);
   return { heros: clone, cout: r.cost, acquis: faitDAcquis(clone, { quoi: 'competence', competence: skill }, !inC) };
 }
 

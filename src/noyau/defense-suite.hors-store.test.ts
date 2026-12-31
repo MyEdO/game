@@ -241,7 +241,7 @@ describe('Suite de la fenêtre de défense — UNE valeur, posée à l’ouvertu
     poserLElan(enemy, 1);
     banc.getState().battle!.balayagesDuTour = [enemy.id]; // la chaîne de ce Tour est ouverte
     accorderLAttaqueGratuite(banc.getState, banc.setState, enemy,
-      { op: 'grantFreeAttack', weapon: 'held', when: 'immediate', avantageOuMouvement: true }, { targetId: heros[0].id, cap: 1, key: 'assaut-feroce' }, {});
+      { op: 'grantFreeAttack', weapon: 'held', when: 'immediate', coutEnAvantage: 1 }, { targetId: heros[0].id, cap: 1, key: 'assaut-feroce' }, {});
     expect(defenseEnCours(banc.getState())!.defenderId, 'la gratuite attend la défense de sa cible').toBe(heros[0].id);
     const chaine = { mode: 'chaine', hitIds: [heros[0].id, heros[1].id], n: 1, bcc: 9, fm: false } as const;
     expect(jouerLApresCoup(banc.getState, banc.setState, { attackerId: enemy.id, targetId: heros[1].id, weapon: sword, res: toucheQuiBalaie(), suite: { passe: PASSE, enchainement: { ...chaine, hitIds: [...chaine.hitIds] } }, depuis: 'suite' })).toBe(true);
@@ -399,7 +399,7 @@ describe('Héros qui balaie sur une gratuite : l’Action d’origine au bout de
     h.characteristics['capacite-de-combat'] = 95; poserLElan(h, 1);
     e1.characteristics['capacite-de-combat'] = 5; e1.characteristics.agilite = 5;
     accorderLAttaqueGratuite(banc.getState, banc.setState, h,
-      { op: 'grantFreeAttack', weapon: 'held', when: 'immediate', avantageOuMouvement: true }, { targetId: e1.id, cap: 1, key: 'assaut-feroce' }, {});
+      { op: 'grantFreeAttack', weapon: 'held', when: 'immediate', coutEnAvantage: 1 }, { targetId: e1.id, cap: 1, key: 'assaut-feroce' }, {});
     jouerLaFrappe(banc.getState, 12);
     expect(banc.getState().battle!.combatants.find((c) => c.id === e1.id)!.wounds.current, 'la gratuite a touché e1').toBeLessThan(200);
     expect(banc.getState().pendingCleave?.attackerId, 'la chaîne est offerte au héros').toBe('h');
@@ -423,7 +423,7 @@ describe('Héros qui balaie sur une gratuite : l’Action d’origine au bout de
     banc.setState({ pendingCleave: { attackerId: 'h', hitIds: ['e1'], count: 0, fm: false, restitution: { prevActed: false } } });
     banc.setState({ battle: { ...banc.getState().battle!, acted: true } });
     accorderLAttaqueGratuite(banc.getState, banc.setState, h,
-      { op: 'grantFreeAttack', weapon: 'held', when: 'immediate', avantageOuMouvement: true }, { targetId: e1.id, cap: 1, key: 'assaut-feroce' }, {});
+      { op: 'grantFreeAttack', weapon: 'held', when: 'immediate', coutEnAvantage: 1 }, { targetId: e1.id, cap: 1, key: 'assaut-feroce' }, {});
     jouerLaFrappe(banc.getState, 12);
     expect(banc.getState().battle!.combatants.find((c) => c.id === e1.id)!.wounds.current, 'la gratuite a touché e1').toBeLessThan(200);
     expect(banc.getState().pendingCleave?.restitution, 'la restitution d’ouverture reste celle de la chaîne').toEqual({ prevActed: false });

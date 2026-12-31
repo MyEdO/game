@@ -13,7 +13,6 @@ export const systeme = {
   'menu.options.title': 'Clavier, audio, confort de jeu et règles optionnelles (Livre de base et suppléments)',
   'houseRules.refus.horsCoeur': 'règle optionnelle « {id} » non offerte sous le cœur {coeur}',
   'houseRules.refus.sansAuxArmes': 'Les règles de Blessures d’Aux Armes sont indisponibles dans cette partie.',
-  'houseRules.refus.sansBlessuresCrb': 'Ce choix exige les règles de Blessures du CRB.',
   'houseRules.retirees': 'Règles maison enregistrées que cette version du jeu refuse, retirées : {liste}. Les autres restent appliquées.',
   'menu.compendium': 'Compendium',
   'menu.compendium.title': 'Consulter les règles, sorts, talents, bestiaire et lore (sourcés du Livre de base)',

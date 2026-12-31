@@ -22,7 +22,7 @@ import { datasetArray, datasetObject, entreesDuDataset, deDeLaTable } from '../.
 import { noeudDeLEntree, noeudsDesEntrees } from '../../data/schemas/validate';
 import { enregistrerEntree } from '../../data/atelierDuCodex';
 import { champsDeclares, champsOfferts, choixDuNoeud, elementDuNoeud } from './editFields';
-import { cleDuChapitre } from '../edition/adresseDeProse';
+import { PHRASE_REFUS, cleDuChapitre } from '../edition/adresseDeProse';
 import { valeurNeuveDe } from '../valeursNeuves';
 import { apparencesChoisissablesDObjet, findTrappingById, objetsAApparenceChoisie } from '../../data/apparencesObjets';
 import { armesDEntite } from '../equipementDessine';
@@ -280,6 +280,12 @@ describe('le chapitre que l’atelier demande', () => {
     expect([introuvable.source.chapitreEnAttente, introuvable.source.chapitres[cleDuChapitre('livre-de-base', ch)]]).toEqual([null, null]);
     expect(compendium(introuvable, { geste: 'valeur', chemin: ['label'], valeur: 'x' }).source.chapitreEnAttente).toBeNull();
     expect(jouer(ouvert('psychologies', adressee.id, cat), { geste: 'modifier' }).source.chapitreEnAttente, 'sans Source servi, rien ne se demande').toBeNull();
+  });
+
+  it('une adresse que son chapitre ne résout pas refuse l’enregistrement, sa raison d’auteur dite (#2320)', () => {
+    const s = jouer(ouvrirLeCompendium(MANIFESTE, [], { categorie: 'psychologies', id: adressee.id }, cat, null), { geste: 'modifier' }, { geste: 'chapitre', book: 'livre-de-base', ch, texte: '# Autre section\n\nUn paragraphe.\n' });
+    const refusee = compendium(s, { geste: 'enregistrer' });
+    expect([refusee.refus, refusee.atelier?.enCours]).toEqual([PHRASE_REFUS['section-inconnue'], null]);
   });
 });
 

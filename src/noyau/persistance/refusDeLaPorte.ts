@@ -23,7 +23,7 @@ const PROJET_SANS_NOM = 'ce projet n’a pas de nom';
 /** Ce qu'un refus HORS SCHÉMA dit à l'auteur, par CAUSE, selon ce que le geste LIT : le rapport
  *  technique reste en détail. `IMPORT_FORME_DEPOT` ne vaut que pour un geste qui lit un FICHIER ;
  *  ailleurs, la cause se dit sous le terme de l'autre format (#2404). */
-type PhrasesDeCause = Readonly<Record<Exclude<CauseDeRefus, 'schema'>, string>>;
+type PhrasesDeCause = Readonly<Record<Exclude<CauseDeRefus, 'schema' | 'contenu'>, string>>;
 const PROJET_EN_MEMOIRE: PhrasesDeCause = {
   'prose-non-materialisee': `${PROJET_AUTRE_FORMAT}.`,
   entree: 'Sa scène de départ n’existe pas dans le projet.',
@@ -53,6 +53,11 @@ function lieuDAuteur(lieu: readonly SegmentDeLieu[]): string {
   return cheminLisible(lieu, element => element.libelle ?? element.cle);
 }
 
+/** Le compte des fautes qui suivent la première, à la suite de sa phrase ; vide s'il n'y en a qu'une. */
+function autresFautes({ length }: readonly Faute[]): string {
+  return length > 1 ? ` ${t('projet.refus.autresFautes', { n: length - 1, s: length > 2 ? 's' : '' })}` : '';
+}
+
 /**
  * Traduit en refus d'ÉCRAN le refus que la porte oppose à un geste — UN traducteur pour tous les
  * gestes, qui lit la CAUSE et les fautes (`ProjetRefuse`), jamais le texte du rapport. Un document
@@ -66,6 +71,7 @@ export function refusDeLaPorteDuProjet(erreur: unknown, geste: GesteDePorte): Re
   const { verbe, consequence, sansNom, autreFormat: terme, causes } = GESTES_DE_PORTE[geste];
   const phrase = (cause: string): string =>
     consequence === null ? `${verbe} : ${cause.charAt(0).toLocaleLowerCase('fr') + cause.slice(1)}` : `${verbe} : ${consequence}. ${cause}`;
+  if (erreur.cause === 'contenu') return { message: `${verbe} : ${erreur.fautes[0].message}${autresFautes(erreur.fautes)}`, detail: erreur.message };
   if (erreur.cause !== 'schema') {
     return { message: phrase(causes[erreur.cause]), detail: erreur.message };
   }
@@ -74,9 +80,8 @@ export function refusDeLaPorteDuProjet(erreur: unknown, geste: GesteDePorte): Re
   if (erreur.fautes.some(estSansNom)) return { message: `${verbe} : ${sansNom}.`, detail: erreur.message };
   if (consequence === null) return autreFormat;
   const [premiere, ...autres] = erreur.fautes;
-  const suite = autres.length > 0 ? ` ${t('projet.refus.autresFautes', { n: autres.length, s: autres.length > 1 ? 's' : '' })}` : '';
   // Une phrase reprend en MAJUSCULE après le point : `lieuDAuteur` rend un fragment (« Scènes … »),
   // il est donc INTRODUIT au lieu d'être recollé nu derrière la ponctuation.
-  const message = `${verbe} : ${consequence}. Faute : ${lieuDAuteur(premiere.lieu)} — ${premiere.message}${suite}`;
+  const message = `${verbe} : ${consequence}. Faute : ${lieuDAuteur(premiere.lieu)} — ${premiere.message}${autresFautes(erreur.fautes)}`;
   return autres.length > 0 ? { message, detail: erreur.message } : { message };
 }

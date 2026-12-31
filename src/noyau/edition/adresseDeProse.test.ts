@@ -57,6 +57,13 @@ describe('les choix d’une adresse de prose', () => {
     ]);
   });
 
+  it('les colonnes d’une table sans en-têtes s’offrent par leur rang', () => {
+    const chapitre = parseChapitre('# Les Dés\n\n| | |\n|---|---|\n| 01 | Un fou |\n');
+    const source: SourceDeLEdition = { manifeste: MANIFESTE, chapitres: { [cleDuChapitre(LIVRE, '01')]: chapitre } };
+    const cellule = avecJournal({ book: LIVRE, ch: '01', parts: [{ ...DAGUE, sec: 'les-des', row: '01', col: '#2' } as Fragment] });
+    expect(valeursAuChemin(cellule, [...ICI, 'parts', 0, 'col'], source)).toEqual(['#1', '#2']);
+  });
+
   it('sans chapitre chargé, aucun fragment ne se choisit ; l’empreinte n’est jamais offerte', () => {
     const cellule = avecJournal({ book: LIVRE, ch: '01', parts: [DAGUE] });
     expect(valeursAuChemin(cellule, [...ICI, 'parts', 1], { manifeste: MANIFESTE, chapitres: {} })).toEqual([]);

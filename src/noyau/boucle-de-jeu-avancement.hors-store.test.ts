@@ -72,6 +72,17 @@ describe('Avancement par PX (store) — câblage moteur', () => {
     expect(h0().wounds.current).toBe(14);
   });
 
+  it('Voyageur aguerri : la région achetée est de carrière, 10 PX, et ferme les autres (LDB 11 l.204)', () => {
+    set1(mkHero({ xp: 1000, talents: [{ talentId: 'voyageur-aguerri', times: 1 }] }));
+    const regions = () => buildAdvancementView(banc.getState(), h0()).skills.flatMap((r) => (r.skill.id === 'savoir' && r.inCareer ? [r.skill.spec] : []));
+    expect(regions()).toEqual(expect.arrayContaining(['altdorf', 'reikland']));
+    expect(regions()).not.toContain('region');
+    banc.getState().acheterLaCompetence('h', { id: 'savoir', spec: 'altdorf' });
+    expect([h0().xp, regions().includes('altdorf'), regions().includes('reikland')]).toEqual([990, true, false]);
+    banc.getState().acheterLaCompetence('h', { id: 'savoir', spec: 'reikland' });
+    expect([h0().xp, h0().skills.filter((x) => x.id === 'savoir').map((x) => x.spec)]).toEqual([990, ['altdorf']]);
+  });
+
   it('acheterLaCompetence : Compétence connue in-carrière (Charme) +1, coût 10', () => {
     set1(mkHero({ xp: 1000 }));
     banc.getState().acheterLaCompetence('h', { id: 'charme' });

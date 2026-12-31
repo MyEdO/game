@@ -3,7 +3,7 @@
  *  MyEdO/game#7680 */
 import { issueDeMarge } from '../engine/issueDeTest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { capterLesEntrees, catalogueDuBanc, ENTREES_DU_BANC, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { capterLesEntrees, catalogueDuBanc, catalogueDuJeu5e, ENTREES_DU_BANC, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avecLaPosition, membreParId } from './compagnies';
 import { creerPartie } from './partie';
 import { pratiquer, tirerSansEffet, issueDActivite, idDeLActivite } from './interlude.testkit';
@@ -42,7 +42,7 @@ import { echelleDe } from '../geometry/grid';
 import { makeRNG } from '../engine/dice';
 import type { Combatant } from '../engine/types';
 
-const CAT = catalogueDuBanc();
+const CAT = catalogueDuBanc(), CAT_5E = catalogueDuJeu5e();
 const CARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 40 };
 const ARME = [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [], uid: 'epee' }] as never;
 
@@ -470,7 +470,36 @@ describe('151+ : le jugement dernier (LDB 40 l.86)', () => {
   });
 });
 
-it('chaque rangée de la Colère porte ce qu’elle fait : ops, ops sur les cibles, ou Test (LDB 40 l.52-86)', () => {
-  const { entries } = CAT['miscast.json']!.find((t) => t.gravite === 'colere')!;
-  expect(entries.filter((r) => !r.ops?.length && !r.targetOps?.length && !r.test).map((r) => r.id)).toEqual([]);
+it('chaque rangée de la Colère porte ce qu’elle fait, en 4e et en 5e : ops, ops sur les cibles, ou Test (LDB 40 l.52-86 ; CRB 065 l.43-73)', () => {
+  const rangees = [CAT, CAT_5E].flatMap((cat) => cat['miscast.json']!.find((t) => t.gravite === 'colere')!.entries);
+  expect(new Set(rangees.map((r) => r.source!.book)).size).toBe(2);
+  expect(rangees.filter((r) => !r.ops?.length && !r.targetOps?.length && !r.test).map((r) => r.id)).toEqual([]);
+});
+
+it('101-105 : l’Inconscient ne se retire pas avant une Blessure regagnée (LDB 40 l.76)', () => {
+  horsCombat(pretre('sigmar'));
+  subirSousPeche(103, 6);
+  const porte = () => vif().conditions.some((c) => c.id === 'inconscient');
+  const retirer = () => applyOps(vif(), [{ op: 'removeCondition', id: { id: 'inconscient' }, value: 1 }], { idNeuf: idsDeTest, catalogue: CAT, auteurId: null });
+  expect([vif().wounds.current, porte()]).toEqual([0, true]);
+  retirer();
+  expect(porte()).toBe(true);
+  vif().wounds.current = 1;
+  retirer();
+  expect(porte()).toBe(false);
+});
+
+describe('la Colère de la 5e (CRB 065 l.60, l.67)', () => {
+  beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT_5E }); });
+  it('88 : un seul démon', () => {
+    bataille(pretre('sigmar'), combattant({ id: 'e', camp: 'ennemis', pos: { x: 30, y: 30 } }));
+    subir(88);
+    expect(renforts()).toHaveLength(1);
+  });
+  it('121-125 : le prochain regain de Chance ne rend qu’un point', () => {
+    horsCombat(pretre('sigmar', { fate: 3, fortune: 0 }));
+    subirSousPeche(123, 6);
+    expect(vif().psychTraits ?? []).toEqual([]);
+    expect(vif().activeEffects?.map((e) => e.regainDeFortune)).toEqual([{ plafond: 1, jusqua: 'prochainRegain' }]);
+  });
 });

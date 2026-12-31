@@ -6,6 +6,7 @@
 import { z } from 'zod';
 import { parseProject, refusDeForme, ProjetRefuse, type ProjectDoc } from '../worldMap';
 import type { EtatDeJeu } from '../etat';
+import { exigerUnContenuJouable } from '../validateScene';
 import { validateDocument, rapportDeFautes } from '../../data/schemas/validate';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { nommerChamps } from '../../data/schemas/grammaire/meta';
@@ -101,10 +102,13 @@ export function projetDUneEntree(p: EntreeListee): ProjectDoc {
   return parseProject(p.project);
 }
 
-/** La campagne lancée depuis l'entrée `p` (`campagneDuDocument`) : le document passe la porte (`projetDUneEntree`),
+/** La campagne lancée depuis l'entrée `p` (`campagneDuDocument`) : le document passe la porte (`projetDUneEntree`), puis
+ *  celle de son contenu (`exigerUnContenuJouable`) ;
  *  l'`id` et la scène d'entrée sont ceux de l'ENTRÉE. */
 export function campagneDUneEntree(p: EntreeListee): CampagneLancee {
-  return campagneDuDocument(projetDUneEntree(p), p.id, p.startSceneId);
+  const campagne = campagneDuDocument(projetDUneEntree(p), p.id, p.startSceneId);
+  exigerUnContenuJouable(campagne.scenes, campagne.worldMap, campagne.narratif);
+  return campagne;
 }
 
 /** La campagne lancée du document `doc`, déjà passé par la porte, sous l'id `id`, à la scène d'entrée `startSceneId` :

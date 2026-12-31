@@ -28375,6 +28375,10 @@
                 "creature": {
                   "id": "zombie"
                 },
+                "corps": [
+                  "cadavre",
+                  "corps-sous-linceul"
+                ],
                 "count": {
                   "bonusOf": "force-mentale"
                 },
@@ -28421,6 +28425,10 @@
                     "creature": {
                       "id": "zombie"
                     },
+                    "corps": [
+                      "cadavre",
+                      "corps-sous-linceul"
+                    ],
                     "count": {
                       "bonusOf": "force-mentale"
                     },

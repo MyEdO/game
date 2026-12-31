@@ -16,7 +16,7 @@ import { capacitesDuPas, caseOpposee, estDeplacant, type AreteUtilisable, type G
 import { mouvementDeLaChute, type RefusFranchissement, metresRetenus, planFranchissement, mouvementDeLEnjambee, mouvementDEscalade } from './fallMove';
 import { type Scene, escaladeDuPas, isWalkable } from './monde/scene';
 import { echelleDe, echelleDuFait } from '../geometry/grid';
-import { actorIn, inBattleId, meneurDeboutDuMonde, estDebout, porteurParId } from './monde/combatants';
+import { actorIn, corpsDuCouple, inBattleId, meneurDeboutDuMonde, estDebout, porteurParId } from './monde/combatants';
 import { garanti } from '../lib/garanti';
 import { activeCombatant } from './combat/arme';
 import { mobileDuTour, refusDuTour } from './combat/deplacement';
@@ -25,6 +25,8 @@ import {
   depenserLeMouvement,
   isMount,
   isRider,
+  mountOf,
+  testDuCavalier,
   echelleDeMarche,
   movementRemaining,
   refusDuMouvement,
@@ -49,7 +51,7 @@ import { openSkillTest } from './effets/testDuFlux';
 import { condCtx } from './bourseFlow';
 import { combatConditionCtx } from './combat/flowEval';
 import { faitsDuLieu } from './faitsDuLieu';
-import { placeCombatant } from './monde/spawn';
+import { placeCombatant, placerLeCouple } from './monde/spawn';
 import { applyZoneCrossings } from './combatPlacement';
 import { t } from '../i18n';
 import { touchActors } from './combatOrParty';
@@ -95,7 +97,7 @@ export type VerdictGeste = { mobile: Combatant; case: Pt } | { refus: RaisonDuRe
 /** Geste accordé : le mobile, sa case, et le monde où il se joue — `battle` nul hors combat. */
 export type GesteOuvert = { mobile: Combatant; case: Pt; scene: Scene; battle: BattleState | null };
 
-/** Le geste d'arête exige d'être à pied : ni monté, ni à bord. */
+/** Le geste d'arête exige d'être à pied : ni monté, ni à bord ; seule la chute à dessein se joue en selle. */
 const PIED_A_TERRE = { motif: 'piedATerreRequis', action: { id: 'pied-a-terre' } } as const satisfies RaisonDuRefus;
 
 /** Le motif d'un plan de franchissement refusé (`fallMove.ts:RefusFranchissement`). */
@@ -122,6 +124,9 @@ function porteurDeCombat(s: Jeu & Partial<CatalogueDeLaPartie>, battle: BattleSt
   return 'refus' in tour ? { refus: refusDuTour(tour) } : tour;
 }
 
+/** Le corps que le geste déplace : la monture du mobile monté, sinon lui. LDB 14 l.177 */
+export const corpsDuGeste = ({ battle, mobile }: GesteOuvert): Combatant => (battle && mountOf(battle, mobile)) ?? mobile;
+
 /** Le geste `geste` du mobile ; sans lui, tout geste déplaçant. */
 export function gesteDArete(s: Jeu & Partial<CatalogueDeLaPartie>, geste?: GesteDeplacant): GesteOuvert | { refus: RaisonDuRefus } {
   const { scene } = s;
@@ -132,7 +137,7 @@ export function gesteDArete(s: Jeu & Partial<CatalogueDeLaPartie>, geste?: Geste
     : battle ? porteurDeCombat(s, battle, geste === 'escalade') : { refus: { motif: 'niExplorationNiCombat' } };
   if ('refus' in v) return v;
   // LDB 14 l.177 ; CRB 032 l.53 ; #2205
-  if (isRider(v.mobile) || isMount(v.mobile)) return { refus: PIED_A_TERRE };
+  if ((isRider(v.mobile) && geste !== 'chute') || isMount(v.mobile)) return { refus: PIED_A_TERRE };
   return { ...v, scene, battle };
 }
 
@@ -165,7 +170,7 @@ export function gestesDeplacantsOuverts(s: Jeu & Partial<CatalogueDeLaPartie>): 
  * (`metresRetenus`) sans Test, celle de sa rangée jetée dans `rangees` sinon (`fallFromTest`) ; à 0 m ou moins, AUCUN
  * Dégât (bypass EXPLICITE : `applyFall(c,0,rng)` ne garantit PAS 0 dégât seul, cf. son d10). Le Test TENTÉ consomme
  * l'Action (LDB 13 l.86-88, patron de l'`escalade` « surface »). Exploration : le PAS du groupe (`poserLeGroupe`, ses
- * déclencheurs) d'abord, puis une chute par tombant ; combat : le seul tombant.
+ * déclencheurs) d'abord, puis une chute par tombant ; combat : le seul tombant, et sa monture avec lui, du même Test. LDB 14 l.177
  */
 function reglerLaChute(get: Get, set: Set, chute: ChuteVolontaire, rangees: readonly BatchParticipant[]): void {
   const { scene, mode, battle, catalogue } = get();
@@ -175,7 +180,7 @@ function reglerLaChute(get: Get, set: Set, chute: ChuteVolontaire, rangees: read
     const retenus = metresRetenus(chute, d);
     const jet = rangees.find((r) => r.id === d.id)?.result;
     const m = d.tenter && estJete(jet) ? fallFromTest(jet, retenus, catalogue).effectiveMetres : retenus;
-    return c ? [{ c, m: Math.max(0, m) }] : [];
+    return c ? corpsDuCouple(battle, c).map((corps) => ({ c: corps, m: Math.max(0, m) })) : [];
   });
   // Le tour se solde À LA TENTATIVE (LDB 13 l.86-88 : c'est le Test tenté qui consomme l'Action), donc
   // AVANT l'atterrissage : ce coût ne dépend pas de ce que dira le 1d10 de chute (#1508). Combat : le
@@ -188,10 +193,11 @@ function reglerLaChute(get: Get, set: Set, chute: ChuteVolontaire, rangees: read
   }
   bus.emit(EVT.SCENE_DIRTY);
   if (mode === 'battle') {
-    const departs = chutes.map(({ c }) => ({ c, depart: { ...garanti(c.pos, c.id, 'case du sauteur') } }));
-    for (const { c } of departs) placeCombatant(c, scene, chute.to, catalogue);
+    const sauteur = garanti(inBattleId(battle, chute.initiateurId), chute.initiateurId, 'sauteur');
+    const depart = { ...garanti(sauteur.pos, sauteur.id, 'case du sauteur') };
+    placerLeCouple(battle, scene, sauteur, chute.to, catalogue);
     set(touchActors(get()));
-    for (const { c, depart } of departs) applyZoneCrossings(get, set, c, depart, [{ ...chute.to }]);
+    applyZoneCrossings(get, set, sauteur, depart, [{ ...chute.to }]);
   } else poserLeGroupe(get, set, { ...chute.to });
   // Les 1d10 de TOUS les tombants s'ouvrent ENSEMBLE (`ouvrirLesDegatsDeChute`, patron de l'Effet `fall` à plusieurs
   // cibles et de `collapseStructure`) : la séquence compte d'emblée chaque dé de la chute.
@@ -262,7 +268,7 @@ function suiteDeLaChute(get: Get, chute: ChuteVolontaire): ((index: number) => B
   return (index) => buildBand(get, {
     id: `${CHUTE_VOLONTAIRE_KIND}-${chute.initiateurId}-${index}`, kind: CHUTE_VOLONTAIRE_KIND, label: dataLabel(test.label),
     difficulty: test.difficulty,
-    porteurs: sauteurs.map(({ actor }) => ({ actor, ligne: { test } })),
+    porteurs: sauteurs.map(({ actor }) => ({ actor, ligne: { test: s.battle ? testDuCavalier(s.battle, actor, test, s.catalogue) : test } })),
     stake,
     meta: { chute },
   });
@@ -363,9 +369,10 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
   chute: (get, set, verdict, from, to) => {
     const { mobile: mover, scene, battle } = verdict;
     const cat = get().catalogue;
-    const plan = planFranchissement(scene, from, to, cat, mover);
+    const corps = corpsDuGeste(verdict);
+    const plan = planFranchissement(scene, from, to, cat, corps);
     if (plan.kind !== 'fall') throw new Error(`franchirLArete : l'arête de chute ne planifie pas de chute (${plan.kind})`);
-    if (battle && arriveeOccupee(scene, battle, mover, plan.to, get().catalogue)) return void refuserGeste(get, set, { motif: 'arriveeOccupee', qui: nomDe(mover) });
+    if (battle && arriveeOccupee(scene, battle, corps, plan.to, get().catalogue)) return void refuserGeste(get, set, { motif: 'arriveeOccupee', qui: nomDe(mover) });
     // Le pas, et l'allège d'une arête franchissable (`mouvementDeLaChute`, patron de l'`enjamber`).
     const echelle = echelleDe(scene);
     const cout = battle ? mouvementDeLaChute(plan, false, echelleDeMarche(battle, mover, echelle, cat)) : 0;
@@ -378,7 +385,7 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
     const s = get();
     const saut: ChuteVolontaire = {
       to: plan.to, metres: plan.metres, initiateurId: mover.id,
-      ...(plan.suspendu !== undefined ? { suspendu: plan.suspendu } : {}),
+      ...(plan.suspendu !== undefined && corps === mover ? { suspendu: plan.suspendu } : {}),
       ...(plan.allege !== undefined ? { allege: plan.allege } : {}),
       tombants: [],
     };
@@ -428,8 +435,8 @@ export function creerActionsDeFranchissement(get: Get, set: Set) {
       const { escalade } = verdict.mobile;
       if (escalade) return memeCase(vers, de) || (vers.x === escalade.arrivee.x && vers.y === escalade.arrivee.y) ? CORPS_DU_FRANCHISSEMENT.escalade(get, set, verdict, de, vers) : void refuserGeste(get, set, { motif: 'surLaParoi', qui: nomDe(verdict.mobile) });
       if (!verdict.battle && barreAuGroupe(get(), vers)) return void refuserGeste(get, set, { motif: 'horsDePas' });
-      if (capacitesDuPas(verdict.scene, de, vers, verdict.mobile).includes(geste)) return CORPS_DU_FRANCHISSEMENT[geste](get, set, verdict, de, vers);
-      const plan = planFranchissement(verdict.scene, de, vers, get().catalogue, verdict.mobile);
+      if (capacitesDuPas(verdict.scene, de, vers, corpsDuGeste(verdict)).includes(geste)) return CORPS_DU_FRANCHISSEMENT[geste](get, set, verdict, de, vers);
+      const plan = planFranchissement(verdict.scene, de, vers, get().catalogue, corpsDuGeste(verdict));
       refuserGeste(get, set, { motif: plan.kind === 'none' ? REFUS_FRANCHISSEMENT[plan.raison] : 'franchissementNonOffert' });
     },
   } satisfies FabriqueDuNoyau;

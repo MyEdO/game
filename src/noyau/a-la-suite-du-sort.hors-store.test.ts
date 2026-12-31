@@ -280,7 +280,7 @@ describe('Tuée par le Sort', () => {
   });
 
   it('les Dégâts du début de son tour ont le Sort pour cause', () => {
-    const banc = ouvrirLeCombat({ porteurDeFiche: FICHE_DE_TEST }, { regles: { 'combat-mort-subite': 'tous', 'combat-mort-subite-deces': true }, coeur: '5e' });
+    const banc = ouvrirLeCombat({ porteurDeFiche: FICHE_DE_TEST, meurtSubitement: true }, { regles: {}, coeur: '5e' });
     lancer(banc, EXPLOSE);
     draineCascade(banc.getState);
     fireTurnStartTriggers(banc.getState, banc.setState, vivant(banc, 'cible'));

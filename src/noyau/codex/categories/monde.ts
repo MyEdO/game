@@ -86,6 +86,7 @@ import { libelleDuBord } from '../../monde/fireArc';
 import { couvertDepuisDifficulte } from '../../../engine/cover';
 import { formatDice } from '../../../engine/dice';
 import { isEchangeable } from '../../../engine/cargo';
+import { dataLabel } from '../../../data/schemas/dataLabel';
 import { file as fichierCargaisons } from '../../../data/schemas/defs/commerce/cargoes';
 import { rangeesEnVigueur } from '../../../engine/reglesChiffrees';
 import type { CleCodex } from '../../../data/schemas/_cles-de-dataset.generated';
@@ -676,15 +677,12 @@ export const CATEGORIES_MONDE = {
       ),
     }, cat)),
   },
-  // Cargaisons (#1684) : le DATASET éditable est le tableau brut du JSON (marqueurs de l'Index compris,
-  // cf. `data/overrides.ts`), la VUE Compendium n'en montre que les marchandises — un marqueur n'a ni
-  // prix ni disponibilité, donc aucune fiche à ouvrir. Le filtre est ICI, pas dans la donnée. Les
-  // marchandises se groupent par voie, la table du livre qui les porte.
+  // Cargaisons (#1684), marqueurs de l'Index compris, groupées par voie, la table du livre qui les porte. MDG 81 l.15 ; MSRC 40 l.23
   cargoes: {
     label: 'codex.fiche.cargaisons', genre: 'codex.genre.cargaisons', group: 'monde',
-    build: (_bibliotheque, cat) => collectionDuCatalogue('cargoes', cat).filter(isEchangeable).map((c) => {
+    build: (_bibliotheque, cat) => collectionDuCatalogue('cargoes', cat).map((c) => {
       const voie = valeurFR(fichierCargaisons, 'voie', c.voie);
-      return depuisEnveloppe(c, { group: voie, sub: voie, meta: facts(fact(tr('codex.fiche.vin'), c.wine ? tr('codex.fiche.oui') : null)) }, cat);
+      return depuisEnveloppe(c, { group: voie, sub: isEchangeable(c) || !c.hint ? voie : dataLabel(c.hint), meta: facts(fact(tr('codex.fiche.vin'), isEchangeable(c) && c.wine ? tr('codex.fiche.oui') : null)) }, cat);
     }),
   },
   riverPerils: {

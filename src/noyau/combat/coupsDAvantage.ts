@@ -26,12 +26,11 @@ import { entiteDAction } from '../combatLog';
 import { touchActors } from '../combatOrParty';
 import { inBattleId } from '../monde/combatants';
 import { harmOfOps } from '../monde/aiSpellValue';
-import { choiceStep, idDansLaSequence, monoStep, openChoice, ouvrirLEtape, participantsDuJet } from '../rollSeam';
-import { conditionsTenues } from '../soldeDuJet';
+import { choiceStep, idDansLaSequence, openChoice, ouvrirLEtape, participantsDuJet } from '../rollSeam';
 import { campGain, campSpend } from './advantagePool';
 import { opsDeLAction } from './coup';
 import { payerLesActions } from './etapes';
-import { rollFrozenOpposedAttacker } from './triggeredTest';
+import { etapeOpposee } from './testOppose';
 
 /** La source des faits du coup `id`. */
 const sourceDuCoup = (id: ActionId): EffectSource => ({ kind: 'action', id });
@@ -122,17 +121,16 @@ function choixDeLEtat(get: Get, battle: BattleState, mover: Combatant, foe: Comb
 /** Le titre des fenêtres du coup `id` : le libellé de son action. */
 const titreDuCoup = (id: ActionId, cat: Catalogue) => dataLabel(garanti(entreeDe('actions', id, cat), id, 'coup payé en Avantage').label);
 
-/** L'étape du Test opposé du coup `id` de `mover` contre `foe`, dont le jet est figé à la construction. AA 84 l.33-34 */
+/** L'étape du Test opposé du coup `id` de `mover` contre `foe` (`etapeOpposee`). AA 84 l.33-34 */
 function etapeDuCoup(get: Get, id: ActionId, mover: Combatant, foe: Combatant): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
   const { test, enjeu } = coupDe(id);
-  const aT = rollFrozenOpposedAttacker(foe, test, DIFFICULTE_PAR_DEFAUT, conditionsTenues(get()), cat);
-  return monoStep({
+  return etapeOpposee(get, {
     id: idDansLaSequence(get, 'coupDAvantage'), kind: 'coupDAvantage', label: titreDuCoup(id, cat), actor: mover,
     ligne: { test }, difficulty: DIFFICULTE_PAR_DEFAUT, stake: stakeRef('flux', enjeu, undefined, cat),
-    meta: { source: entiteDAction(id), opposed: { aT, attackerId: foe.id, attackerName: nomDe(foe), test, difficulty: DIFFICULTE_PAR_DEFAUT, defenderMustWin: true, issueDuFige: true } },
+    meta: { source: entiteDAction(id) },
     annulable: {},
-  }, cat);
+  }, { adversaire: foe, sujet: test, difficulty: DIFFICULTE_PAR_DEFAUT, issueDuFige: true });
 }
 
 /** Ouvre le coup `id` de `mover` parmi les adversaires `candidats` (`adversairesDuCoup`) : l'étape de son Test contre le seul,

@@ -4564,7 +4564,8 @@
           "skill": {
             "id": "charme"
           },
-          "difficulty": "accessible"
+          "difficulty": "accessible",
+          "contexte": "plaidoirie"
         }
       },
       {
@@ -4663,7 +4664,7 @@
             "id": "charme"
           },
           "difficulty": "accessible",
-          "contexte": "foule",
+          "contexte": "plaidoirieEnPublic",
           "opposed": {
             "attacker": "force-mentale",
             "defenderMustWin": true
@@ -4692,7 +4693,7 @@
                 "id": "charme"
               },
               "difficulty": "accessible",
-              "contexte": "foule",
+              "contexte": "plaidoirieEnPublic",
               "opposed": {
                 "attacker": "force-mentale",
                 "attackerSkill": {

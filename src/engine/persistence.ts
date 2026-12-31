@@ -137,7 +137,7 @@ export const REPORT_DE_COMBATTANT = {
   marquesDeDose: PERSISTE, // LDB 72 l.22, l.28
   usagesComptes: PERSISTE, // TOS 21 l.23
   dosesDuJour: PERSISTE, // MSRC 10 l.55, l.77, l.141
-  dead: PERSISTE, deces: PERSISTE, slainNotified: { sort: true, raison: SUIT_LA_BASCULE }, important: PERSISTE, nemesis: PERSISTE,
+  dead: PERSISTE, deces: PERSISTE, slainNotified: { sort: true, raison: SUIT_LA_BASCULE }, important: PERSISTE, meurtSubitement: PERSISTE, nemesis: PERSISTE,
   mortNotifiee: { sort: true, raison: SUIT_LA_BASCULE },
   zeroNotifie: { sort: true, raison: SUIT_LA_BASCULE },
   blessuresRegagnees: { sort: true, raison: SUIT_LA_BASCULE },
@@ -165,7 +165,7 @@ export const REPORT_DE_COMBATTANT = {
   tache: rencontre(REGLE), // MDG 70 l.25
   ciel: rencontre(REGLE), // EDOC 052 l.35 ; MDG 63 l.26
   bloc: rencontre(RELATION), // MyEdO/game#5275
-  engagedWith: rencontre(RELATION, []), engagesDuRoundPasse: rencontre(RELATION), meleeThisRound: rencontre(RELATION, []), attackedThisRound: rencontre(RELATION),
+  engagedWith: rencontre(RELATION, []), engagesDuRoundPasse: rencontre(RELATION), meleeThisRound: rencontre(RELATION, []), attackedThisRound: rencontre(RELATION), observation: rencontre(TOUR),
   contactWith: rencontre(RELATION), grapplingWith: rencontre(RELATION), prisesParMembre: rencontre(RELATION),
   limiteDEncombrement: rencontre('Limite d’une Structure, que porte la rencontre'), // AA 77 l.33
   materielUse: rencontre('usure du matériel d’un véhicule, que garde `CampaignVessel.materielUse`'),

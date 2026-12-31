@@ -2420,12 +2420,12 @@ function entreeDuCoup(res: Pick<AttackResult, 'issue' | 'incidents' | 'sansPrise
   return { sorte: 'coup', issue: res.issue, chiffres: { ...chiffres, ...(res.emplacement ? { emplacement: res.emplacement } : {}) }, ...(res.sansPrise ? { sansPrise: res.sansPrise } : {}), ...incidents };
 }
 
-/** Le coup au jet `res` tel que l'appelant le passe : son entrée de journal et `compteDuCoup`, sans les
+/** Le coup au jet `res` tel que l'appelant le passe : son entrée de journal et son compte `compteDuJet`, sans les
  *  `runHitModifiers` de l'application (`src/noyau/combat/hitModifiers.ts`). LDB 18 l.44 ; AA 45 l.43. */
 export function coupAuJet(
-  cible: Combatant, res: AttackResult, arme: Weapon, attaquant: Combatant, cat: Catalogue = catalogueDuProcessus(),
+  cible: Combatant, res: AttackResult, arme: Weapon, attaquant: Combatant, cat: Catalogue = catalogueDuProcessus(), compteDuJet: CompteDuCoup = compteDuCoup(res, arme, attaquant, cible, 0, cat),
 ): { entree: EntreeDuCoup; compte: CompteDesCritiques } {
-  const { compte, lieu, lieuDuDouble, lieuATirer } = compteDuCoup(res, arme, attaquant, cible, 0, cat);
+  const { compte, lieu, lieuDuDouble, lieuATirer } = compteDuJet;
   const relance = !lieuDuDouble && localisationRelanceeDe(res) !== undefined;
   const location = relance ? lieu : res.location;
   const chiffres: ChiffresDuCoup = { ...(location && !lieuATirer ? { lieu: location } : {}), relance: lieuATirer ? 'aTirer' : relance, critique: compte.critiques.length > 0, degats: res.damage ?? 0, blessures: compte.blessures };

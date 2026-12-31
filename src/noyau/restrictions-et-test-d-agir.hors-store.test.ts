@@ -244,16 +244,16 @@ describe('le Test qui garde le tour', () => {
   it.each([
     ['trouble', 1, false, false], ['trouble', 100, true, false],
     ['hebetude', 1, false, false], ['hebetude', 100, true, true],
-    ['racine', 1, false, false], ['racine', 100, false, true],
+    ['racine', 1, false, true], ['racine', 100, true, true],
   ] as const)('%s, dé %i : Action perdue %s, Mouvement perdu %s', (id, de, acted, bouge) => {
     lancer(id, 'h1');
     expect(ouvrir('h1', de)).toEqual({ tour: 'h1', acted, bouge, genres: ['testDAgir'] });
   });
 
-  it.each([['trouble', true, false, []], ['hebetude', true, true, []], ['racine', false, true, ['choixDAgir']]] as const)('cadence rapide, %s raté : Action perdue %s, Mouvement perdu %s, seul le choix attend le joueur', (id, acted, bouge, genres) => {
+  it.each([['trouble', 100, true, false, []], ['hebetude', 100, true, true, []], ['racine', 100, true, true, []], ['racine', 1, false, true, ['choixDAgir']]] as const)('cadence rapide, %s, dé %i : Action perdue %s, Mouvement perdu %s, seul le choix attend le joueur', (id, de, acted, bouge, genres) => {
     lancer(id, 'h1');
     setCadence('rapide');
-    expect(ouvrir('h1', 100)).toEqual({ tour: 'h1', acted, bouge, genres });
+    expect(ouvrir('h1', de)).toEqual({ tour: 'h1', acted, bouge, genres });
   });
 
   it('deux voies : la meilleure se propose, l’autre reste offerte', () => {

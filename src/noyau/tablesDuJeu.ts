@@ -38,6 +38,7 @@ import { TABLES as voyageEnMer } from './voyageEnMer/tables';
 import { TABLES as combatArea } from './combatArea';
 import { TABLES as combatManeuvers } from './combatManeuvers';
 import { TABLES as coupsDAvantage } from './combat/coupsDAvantage';
+import { TABLES as testOppose } from './combat/testOppose';
 import { TABLES as encounterPsychFlow } from './encounterPsychFlow';
 import { TABLES as tavernFlow } from './tavernFlow';
 import { TABLES as pursuitFlow } from './pursuitFlow';
@@ -181,6 +182,7 @@ function assembler() {
     combatFlow.appliers,
     combatManeuvers.appliers,
     coupsDAvantage.appliers,
+    testOppose.appliers,
     bordee.appliers,
     conduiteDeCoque.appliers,
     manoeuvreDuNavire.appliers,

@@ -12,7 +12,9 @@
  * OUVERT porte `fixed`, les lignes émises sont les conséquences de CE jet — c'est exactement ce qu'il
  * faut marquer. Hors modale, aucun pending n'est ouvert : aucune ligne n'est touchée.
  */
+import type { EntreeDuJournal } from '../engine/journal';
 import type { Jeu } from './etat';
+import { idDeLEtapeEnValidation } from './cascade';
 
 /**
  * Le jet qui ÉMET la ligne porte-t-il la provenance « dé fixé » ? (#973)
@@ -43,8 +45,15 @@ function slotFixed(v: unknown): boolean {
   return slotFixed(o.fuir) || slotFixed(o.lot);
 }
 
-/** Un jet SAISI par le joueur est-il ouvert (donc en cours d'application) ? */
+/** Un jet SAISI par le joueur est-il ouvert (donc en cours d'application) ? L'étape en cours de validation que le slot ne porte
+ *  pas est celle d'un pilote immédiat : ses dés sont tirés, ses lignes aussi. #4911 */
 export function fixedJetOpen(s: Jeu): boolean {
+  const validee = idDeLEtapeEnValidation();
+  if (validee !== null && !s.pendingCascade?.participants.some((e) => e.id === validee)) return false;
   const st = s as unknown as Record<string, unknown>;
   return Object.keys(st).some((k) => k.startsWith('pending') && slotFixed(st[k]));
 }
+
+/** Les lignes d'un jet que le noyau tire, même sous un dé saisi ouvert (`fixedJetOpen`) : elles ne sont pas d'un dé fixé. #4911 */
+export const lignesDUnDeTire = (s: Jeu, entrees: EntreeDuJournal[]): EntreeDuJournal[] =>
+  (fixedJetOpen(s) ? entrees.map((e) => ({ ...e, deFixe: false })) : entrees);

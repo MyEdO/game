@@ -179,7 +179,7 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
       vif(C).influencesDeRencontre = { charmer: 'sansIncidence' };
       tourDeLIA(C, 1);
       const [defense] = banc.getState().pendingCascade!.participants;
-      expect([defense.kind, defense.actorId, defense.result, peurs(H)], 'le tour attend le Calme du héros').toEqual(['defenseDIntimidation', H.id, null, []]);
+      expect([defense.kind, defense.actorId, defense.result, peurs(H)], 'le tour attend le Calme du héros').toEqual(['adverseDuTestOppose', H.id, null, []]);
       banc.getState().jetLancer('cascade', defense.id);
       banc.getState().jetValider('cascade');
       banc.jusquA((s) => !tientLeTour(s.battle, C.id));
@@ -200,7 +200,7 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
       const etapes = banc.getState().pendingCascade?.participants ?? [];
       const [defense] = etapes;
       expect([defense.kind, defense.actorId, contexteTenu('psych', defense, cat), 'teste' in defense && defense.teste, defense.result, etapes.length], 'sa rangée, seule, non jetée')
-        .toEqual(['defenseDIntimidation', H.id, true, { skill: { id: 'calme' } }, null, 1]);
+        .toEqual(['adverseDuTestOppose', H.id, true, { skill: { id: 'calme' } }, null, 1]);
       jouer(defense.id);
       imposerLesD100(suite);
       banc.getState().jetValider('cascade');

@@ -262,7 +262,7 @@ it('en 5e le voyage à pied attend le jet de minuit avant les trois heures resta
 // CRB 042 l.53-55, CRB 038 l.13. La perte de sang précède la récupération.
 it('en route, deux Rounds puis un effet programmé rendent la main avant le seul entretien de minuit', () => {
   const catalogue = composer(livreDe(get().catalogue), { coeur: '5e', regles: {
-    'maladie-mode': 'off', 'voyage-heure-de-depart': false, 'combat-mort-subite': 'off',
+    'maladie-mode': 'off', 'voyage-heure-de-depart': false,
   } });
   banc = ouvrirLeBanc({ catalogue, cadence: 'manuel', desFixes: true });
   const malade = hero({ wounds: blessuresDeBase(12, 1), fate: 0, progression: '5e',

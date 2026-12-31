@@ -77,7 +77,7 @@ export interface FragmentBlocs {
   sum: string;
 }
 
-/** Fragment de CELLULE : case d'une table, adressée par clé de ligne × en-tête de colonne. `table`
+/** Fragment de CELLULE : case d'une table, adressée par clé de ligne × nom de colonne (`colonnesDe`). `table`
  *  (`TableDeSection.cle`) n'est posé que si la clé de ligne est ambiguë entre les tables de la section. */
 export interface FragmentCellule {
   kind: 'cellule';
@@ -228,7 +228,6 @@ export type CodeErreur =
   | 'empreinte-divergente'
   | 'ligne-introuvable'
   | 'ligne-ambigue'
-  | 'table-sans-en-tetes'
   | 'colonne-inconnue'
   | 'fragment-trop-court'
   | 'fragment-ambigu'
@@ -787,7 +786,11 @@ function lireTables(section: Section): TableDeSection[] {
   });
 }
 
-/** Ligne de table dont une cellule vaut la clé cherchée, et son rang parmi les rangées de sa table. */
+/** Les noms des colonnes d'une table : ses en-têtes ; sans aucun en-tête imprimé, leurs rangs (`#1`, `#2`…). LDB 46 l.36 ; VDM 10 l.220 */
+export const colonnesDe = ({ headers }: Pick<TableParse, 'headers'>): string[] =>
+  headers.some((h) => normText(h)) ? headers : headers.map((_, i) => `#${i + 1}`);
+
+/** Ligne de table dont une cellule vaut la clé cherchée, les noms de ses colonnes (`colonnesDe`), et son rang parmi les rangées de sa table. */
 interface LigneTrouvee { block: Bloc; table?: string; headers: string[]; row: string[]; rangee: number; cols: number[] }
 
 /** Recherche d'une CLÉ DÉJÀ NORMALISÉE : la case (ou l'en-tête) brute vaut-elle `cle` ? La clé ne se
@@ -806,7 +809,7 @@ function rowsMatching(section: Section, target: string, table?: string): LigneTr
     if (table != null && t.cle !== table) return;
     t.table.rows.forEach((row, rangee) => {
       const cols = normes[k][rangee].flatMap((n, i) => (n === target ? [i] : []));
-      if (cols.length) out.push({ block: t.block, ...(t.cle == null ? {} : { table: t.cle }), headers: t.table.headers, row, rangee, cols });
+      if (cols.length) out.push({ block: t.block, ...(t.cle == null ? {} : { table: t.cle }), headers: colonnesDe(t.table), row, rangee, cols });
     });
   });
   return out;
@@ -994,7 +997,7 @@ function colonneDeCellule(hit: LigneTrouvee, col: string): number {
 
 /**
  * Unité d'un fragment de CELLULE (empreinte NON vérifiée) : la case de la ligne dont une cellule vaut
- * `row` (recherche dans TOUTES les colonnes de la section), croisée avec l'en-tête `col`.
+ * `row` (recherche dans TOUTES les colonnes de la section), croisée avec la colonne `col` (`colonnesDe`).
  */
 function celluleBrute(chapitre: ChapitreParse, frag: FragmentCellule): UnitesResolues | ErreurResolution {
   const section = sectionDe(chapitre, frag);
@@ -1004,7 +1007,6 @@ function celluleBrute(chapitre: ChapitreParse, frag: FragmentCellule): UnitesRes
   if (hits.length === 0) return { error: 'ligne-introuvable', detail: ou };
   if (hits.length > 1) return { error: 'ligne-ambigue', detail: `${ou} : ${hits.length} lignes` };
   const hit = hits[0];
-  if (!hit.headers.some((h) => normText(h))) return { error: 'table-sans-en-tetes', detail: ou };
   const c = colonneDeCellule(hit, String(frag.col ?? ''));
   if (c < 0) return { error: 'colonne-inconnue', detail: `${ou} : en-têtes = ${hit.headers.join(' / ')}` };
   // Le `<br>` de la cellule REDEVIENT le saut de ligne qu'il imprime (`brEnSaut`) : la chaîne
@@ -1065,7 +1067,7 @@ export function scelle<F extends Fragment>(chapitre: ChapitreParse, frag: F): F 
  *  n'est pas celle du départ. */
 export type ChoixDeBlocs = Pick<FragmentBlocs, 'sec' | 'secOcc' | 'b0' | 'finSec' | 'finSecOcc' | 'b1'>;
 
-/** Ce que désigne un fragment de CELLULE : sa section, sa clé de ligne, son en-tête de colonne et,
+/** Ce que désigne un fragment de CELLULE : sa section, sa clé de ligne, son nom de colonne et,
  *  posée, la clé de sa table. */
 export type ChoixDeCellule = Pick<FragmentCellule, 'sec' | 'secOcc' | 'row' | 'col' | 'table'>;
 
@@ -1188,7 +1190,7 @@ export function findCells(chapitre: ChapitreParse, targetNorm: string): CelluleT
  * Bâtit le fragment de cellule d'un `findCells` : clé de ligne = première cellule de la ligne qui la
  * désigne SANS AMBIGUÏTÉ dans sa section, les clés positionnelles (fourchette d100) passant en
  * dernier recours ; à défaut, dans SA table (`table`, #1739) ; à défaut, la case visée elle-même. Le
- * fragment retenu rend la même case (`memeTexte`). Rend `null` si la ligne n'a pas de clé sûre ou la table pas d'en-têtes.
+ * fragment retenu rend la même case (`memeTexte`). Rend `null` si la ligne n'a pas de clé sûre ou la colonne pas de nom.
  */
 export function cellRefFor(chapitre: ChapitreParse, hit: CelluleTrouvee): FragmentCellule | null {
   const col = sansBr(hit.headers[hit.col] ?? '');

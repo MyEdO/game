@@ -71,7 +71,7 @@ const doc = document(
     hint: z.string().optional(),
     reprojetteEquipement: z.boolean().optional(),
     coeur: coeurSchema.optional(),
-    offreBlessures: enumNomme({ supplement: 'Supplément de blessures disponible', crb: 'Blessures du livre de base 5e en vigueur' }).optional(),
+    offreBlessures: enumNomme({ supplement: 'Supplément de blessures disponible' }).optional(),
     /** Joués sur chaque personnage joueur tant que la règle est active (`sourcesDesRegles`). GMB 23 l.23 */
     effects: z.array(triggeredEffectSchema).optional(),
     action: nommerChamps(z

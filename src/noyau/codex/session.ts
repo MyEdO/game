@@ -76,11 +76,13 @@ import {
   type Segment,
 } from '../edition/formulaire';
 import {
+  PHRASE_REFUS,
   adressesDe,
   avecLeChapitreDemande,
   avecLeChapitreRecu,
   choixSousUneAdresse,
   estCheminDerive,
+  etatDeLAdresse,
   sourceServie,
   type SourceServie,
 } from '../edition/adresseDeProse';
@@ -552,6 +554,13 @@ function identifierLElement(s: SessionDuCompendium, a: AtelierDuCompendium, chem
   });
 }
 
+/** Ce que dit à l'auteur chaque adresse de prose du brouillon de `a` que son chapitre chargé ne résout pas. */
+const adressesRefusees = (s: SessionDuCompendium, a: AtelierDuCompendium): string[] =>
+  adressesDe(formeDeLAtelier(a, s.catalogue).noeud, a.entree).flatMap(({ adresse }) => {
+    const lue = etatDeLAdresse(s.source, adresse);
+    return lue.etat === 'refusee' ? [PHRASE_REFUS[lue.erreur.error]] : [];
+  });
+
 /** La session `s` où le geste d'atelier `g` est joué sur l'atelier `a` ; refusé pendant une transaction demandée. */
 function travailler(s: SessionDuCompendium, a: AtelierDuCompendium, g: Extract<GesteDuCompendium, { geste: 'valeur' | 'monter' | 'resceller' | 'identifier' | 'enTete' | 'enregistrer' | 'supprimer' }>): SessionDuCompendium {
   if (a.enCours) return refusee(s, tr('ecran.compendium.refus.enCours'));
@@ -584,6 +593,8 @@ function travailler(s: SessionDuCompendium, a: AtelierDuCompendium, g: Extract<G
       return avec({ enTete: g.valeur.n === imprime.n && g.valeur.sides === imprime.sides ? [] : [{ ancetre, champ: 'die', valeur: g.valeur }] });
     }
     case 'enregistrer': {
+      const adresse = adressesRefusees(s, a)[0];
+      if (adresse) return refusee(s, adresse);
       const erreurs = ds ? validateEntry(a.categorie, a.entree, a.index, s.catalogue) : [];
       return erreurs.length ? refusee(s, tr('ecran.compendium.refus.invalide', { erreurs: erreurs.join(' ; ') })) : avec({ enCours: 'enregistrer' });
     }

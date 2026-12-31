@@ -26,10 +26,15 @@ import type { Jeu } from './etat';
 import { inBattleId, porteurParId } from './monde/combatants';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { positionPosee } from './monde/poseDuCorps';
-import { sceneMetresPerTile } from '../geometry/grid';
+import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
+import { porteeEnCases } from '../engine/grid';
+import { effetsAgissants } from '../engine/suspension';
+import { isOutOfAction } from '../engine/conditions';
 import {
+  discTiles,
   semisDeLaPart,
   zonesEnJeu,
+  type PartDeZone,
   type BattleZone,
   type PoseDeZone,
 } from './monde/zones';
@@ -406,10 +411,25 @@ function caseCentrale(cases: readonly CaseDEffet[]): CaseDEffet {
   return cases.reduce((m, c) => (Math.hypot(c.x - mx, c.y - my) < Math.hypot(m.x - mx, m.y - my) ? c : m));
 }
 
-/** Les zones qui durent de `etat` (`zonesEnJeu`) telles que le groupe les voit (`caseDeZoneEnVue`) : `vue.zonesQuiDurent`. */
+/** Les zones des gardes que portent les combattants debout (`arrowWard`, `domeWard`), chacune centrée sur son porteur.
+ *  LDB 47 l.354, l.408 */
+const zonesDesGardes = ({ battle, scene }: Pick<Jeu, 'battle' | 'scene'>): BattleZone[] =>
+  (battle?.combatants ?? []).flatMap((c) => (!c.pos || isOutOfAction(c) ? [] : effetsAgissants(c).flatMap((e): BattleZone[] => {
+    const garde = e.domeWard ?? e.arrowWard;
+    return garde ? [{
+      id: `garde/${c.id}/${e.source?.id ?? e.label}`, label: e.label, duration: e.duration, altitude: c.altitude, source: e.source,
+      tiles: discTiles(c.pos!, porteeEnCases(garde.radiusM, echelleDe(scene)), c.pos!.z, echelleDe(scene), scene?.dimensions),
+    }] : [];
+  })));
+
+/** Les zones qui durent de `etat` (`zonesEnJeu`, `zonesDesGardes`) telles que le groupe les voit (`caseDeZoneEnVue`) : `vue.zonesQuiDurent`. */
 export function zonesQuiDurentEnVue(etat: Jeu & Partial<CatalogueDeLaPartie>): ZoneQuiDure[] {
-  return zonesQuiDurent(zonesEnJeu(etat), caseDeZoneEnVue(etat), catalogueDu(etat));
+  return zonesQuiDurent([...zonesEnJeu(etat), ...zonesDesGardes(etat)], caseDeZoneEnVue(etat), catalogueDu(etat));
 }
+
+/** Ce qui s'étend au sol de `etat`, à sa teinte : chaque zone qui dure (`zonesQuiDurentEnVue`), et celle que vise le geste d'un adversaire (`EtatDeJeu.actorAoe`, `null`). */
+export const nappesEnVue = (etat: Jeu & Partial<CatalogueDeLaPartie>): { cases: readonly PartDeZone[]; couleur: string | null }[] =>
+  [...zonesQuiDurentEnVue(etat), ...(etat.actorAoe ? [{ cases: etat.actorAoe.cases, couleur: null }] : [])];
 
 /** Celles des zones persistantes `zones` (`zonesEnJeu`) qui se voient, chacune à son rendu, réduite à ses cases que
  *  `montree` montre : la nappe de son rendu (son visuel de zone, à défaut celui de son impact) et son son de zone qui

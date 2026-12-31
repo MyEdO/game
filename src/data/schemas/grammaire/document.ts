@@ -298,7 +298,7 @@ type ExpositionNiche = { readonly niche: { readonly categories: Readonly<Record<
  * (`CLES_DE_DATASET`, `schemas/_cles-de-dataset.generated.ts`).
  *
  * `niche.categories` associe chaque clé de catégorie Codex de CE document routée comme dataset
- * (`CodexEdit.CATEGORY_DATASET`) à la SUITE NICHÉE de la collection qu'elle édite
+ * (`CATEGORY_DATASET_DERIVE`) à la SUITE NICHÉE de la collection qu'elle édite
  * (`grammaire/cle-d-espace.ts`, `entries`, `[criticals-ldb-tete].entries`), jamais le document
  * entier ; le fichier PARENT est réécrit au save. Ses clés SONT les clés Codex du document : la
  * fabrique les pose en `codex.keys`, où un def à route niche n'ajoute que des `vues`.

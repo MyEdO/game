@@ -2,9 +2,7 @@
  * Couche `describe` du Codex — projette les données MÉCANIQUES d'une fiche (modificateurs passifs,
  * profil de manœuvre, effets déclenchés) en `CodexSection` lisibles. SOURCE UNIQUE réutilisée par
  * toutes les catégories porteuses (traits, mutations, qualités…) : enrichir une fiche = composer ces
- * sections, pas réécrire un rendu. Réutilise `opRows` (ref #495, renderer JOUEUR — chips codex-liées,
- * jamais le résumeur d'atelier `opSummary`), `humanizeCondition` (ref #495, renderer JOUEUR — jamais
- * le résumeur d'atelier `condSummary`).
+ * sections, pas réécrire un rendu. Réutilise `opRows` et `humanizeCondition`. #495
  */
 import type { CodexRow, CodexSection } from './fiche';
 import { opRows } from './opRows';

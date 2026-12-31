@@ -384,8 +384,8 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     H.wounds = blessuresDeBase(50, 50, H);
     empoigner(E, H, 'tentacules'); // prise de son Tentacule, établie au tour précédent
     const before = H.wounds.current;
-    const suspended = aiCreatureFreeAttacks(banc.getState, E);
-    expect(suspended).toBe(false);
+    expect(aiCreatureFreeAttacks(banc.getState, E), 'la proie du joueur jette sa part').toBe(true);
+    draineCascade(banc.getState);
     const st = banc.getState();
     expect(st.battle!.acted).toBe(false); // résolution GRATUITE : la créature CONSERVE son Action (PAS verrouillée)
     expect(st.battle!.combatants.find((c) => c.id === H.id)!.wounds.current).toBeLessThan(before); // Dégâts d'Empoignade (BF+DR, PA ignorés)
@@ -402,7 +402,10 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     H.wounds = blessuresDeBase(300, 300, H);
     projeterLesEtats(H, []); // la proie se défendrait d'une frappe : toute frappe ouvrirait sa défense
     empoigner(E, H, 'tentacules');
-    expect(aiCreatureFreeAttacks(banc.getState, E), 'aucune défense ouverte').toBe(false);
+    expect(aiCreatureFreeAttacks(banc.getState, E), 'la proie du joueur jette sa part').toBe(true);
+    expect(defenseEnCours(banc.getState()) ?? null, 'aucune défense ouverte').toBeNull();
+    draineCascade(banc.getState);
+    expect(aiCreatureFreeAttacks(banc.getState, activeCombatant(banc.getState().battle!)!), 'la file reprend sans rien ouvrir').toBe(false);
     const e = banc.getState().battle!.combatants.find((c) => c.id === E.id)!;
     expect(e.freeAttacksThisTurn?.tentacules, 'une gratuite par tentacule').toBe(1);
     expect(defenseEnCours(banc.getState()) ?? null, 'aucune frappe de tentacule en plus').toBeNull();

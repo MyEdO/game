@@ -600,6 +600,16 @@ describe('resoudreFragment — cellules, empreinte, bornes', () => {
     expect(['Un témoin', 'Un fou'].map((texte) => findCells(c, normText(texte)).map(({ row }) => row[0]))).toEqual([['01'], ['01', '03']]);
   });
 
+  it('C : une table sans en-têtes nomme ses colonnes par leur rang, à la résolution comme à la recherche', () => {
+    const c = parseChapitre('# Essais\n\n| | |\n|---|---|\n| 01 | Un fou |\n| 02 | Un roi |\n');
+    const choix = { sec: 'essais', secOcc: 1, row: '02', col: '#2' };
+    const adresse = fragmentCellule(c, choix);
+    expect((resoudreFragment(c, adresse) as Resolu).md).toBe('Un roi');
+    expect(findCells(c, normText('Un roi')).map((trouvee) => cellRefFor(c, trouvee))).toEqual([adresse]);
+    expect(resoudreFragment(c, { ...adresse, col: '#3' })).toMatchObject({ error: 'colonne-inconnue' });
+    expect(resoudreFragment(c, { ...adresse, col: '' })).toMatchObject({ error: 'colonne-inconnue' });
+  });
+
   it('D : empreinte — une adresse juste passe, une adresse falsifiée est refusée', () => {
     const ok = blocs('psy', 'mefiance-cible', 0, 1);
     expect(estErreur(ok)).toBe(false);

@@ -36,7 +36,7 @@ export const MOTS_DE_L_ESPRIT = {
   grantPsychTrait: (o, cat) => `${o.auChoix ? t('codex.op.octroiDeTraitPsychologique.auChoix', { noms: traitsPsyAuChoix(o, undefined, cat).map(({ octroi }) => libelleDuTraitOctroye(octroi, cat)).join(', '), duree: pendant(o, cat) }) : t('codex.op.octroiDeTraitPsychologique', { nom: libelleDuTraitOctroye(o, cat), duree: pendant(o, cat) })}${o.remplacant ? t('codex.op.octroiDeTraitPsychologique.remplacant', { nom: refLabel('psychologies', o.remplacant, undefined, cat) }) : ''}${o.resistanceSiAmis ? t('codex.op.octroiDeTraitPsychologique.amis') : ''}`,
   removePsychTrait: (o, cat) => t('codex.op.perd', { quoi: o.psychType ? t('codex.op.psychologie', { nom: refLabel('psychologies', { id: o.psychType.id }, undefined, cat) }) : t('codex.op.psychologieAuChoix') }),
   deitySkillMod: (o, cat) => t(o.pick === 'all' ? 'codex.op.competenceDeDivinite.toutes' : 'codex.op.competenceDeDivinite.une', { mod: o.unite === 'dr' ? montantAffiche({ dr: o.mod }) : avecSigne(o.mod), duree: pendant(o, cat) }),
-  fortuneCorruptrice: () => t('codex.op.fortuneCorruptrice'),
+  fortuneCorruptrice: (o, cat) => (o.points === undefined ? t('codex.op.fortuneCorruptrice') : t('codex.op.fortuneCorruptrice.nombre', { n: humanizeFormula(o.points, cat) })),
   deityBan: (o, cat) => t('codex.op.interditDivin', { duree: pendant(o, cat) }),
   prayerForAction: (o, cat) => t('codex.op.priereContreAction', { duree: pendant(o, cat) }),
   echecDExposition: (o) => o.remove ? t('codex.op.echecDExposition.retire', { volet: t(`step.${o.volet}`) }) : t(o.volet === 'froid' ? 'codex.op.echecDExposition.froid' : 'codex.op.echecDExposition.chaleur'),

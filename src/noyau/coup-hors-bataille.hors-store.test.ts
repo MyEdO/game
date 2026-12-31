@@ -56,13 +56,13 @@ describe('coup encaissé hors bataille, assaillant par valeur (#3892)', () => {
     expect(H.dead).toBeFalsy();
   });
 
-  it('Mort subite d’un figurant frappé par le héros : LDB 18 l.46', () => {
+  it.each([['ldb', undefined], ['ldb', true], ['aa', undefined], ['aa', true]] as const)('Mort subite, sous %s, d’un figurant frappé par le héros, qui en meurt : %s (LDB 18 l.46 ; AA 45 l.43)', (blessures, meurtSubitement) => {
     const { banc, H } = horsBataille(testScene());
-    banc.recomposer(catalogueDuBanc({ 'combat-mort-subite': 'figurants' }));
-    const figurant = blesseDeTest(3, { id: 'figurant', camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, label: 'Figurant' });
+    banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': blessures }));
+    const figurant = blesseDeTest(3, { id: 'figurant', camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, label: 'Figurant', meurtSubitement });
     const res = frapper(banc, H, figurant, [23, 95]);
     expect(res.woundsLost!).toBeGreaterThan(3);
-    expect(isOutOfAction(figurant)).toBe(true);
+    expect([isOutOfAction(figurant, banc.getState().catalogue), !!figurant.dead]).toEqual([true, !!meurtSubitement]);
   });
 
   it('perte de Surpris après la première tentative de toucher : LDB 16 l.139', () => {

@@ -139,7 +139,7 @@ import { relanceTenueDe } from '../../engine/relanceTenue';
 import { entreeDeDeplacement, casesDeLaZdE, casesCouvrent, zonesEnJeu, milieuDeLaZone, surLaCarte } from '../monde/zones';
 import type { BattleZone, PoseCouverte, PoseDeZone, PartDeZone, VortexDeZone } from '../monde/zones';
 import { decorDeLaScene, fermetureDe } from '../monde/decorVise';
-import { minutesDuCorpsPerdu } from '../../engine/fortune';
+import { corpsInterditAuSort } from '../../engine/fortune';
 import { issueDeMarge } from '../../engine/issueDeTest';
 import { dispellableSpellsOn, isFromSpell, lancerDe, sortsActifs, isSpellActive } from '../../engine/dispel';
 import type { DispellableSpell } from '../../engine/dispel';
@@ -343,7 +343,7 @@ export function castTargetBlock(get: Get<JeuAvecCatalogue>, caster: Combatant, s
   if (spell.unSeulParCible && sortsActifs([target], [], cat).some((a) => a.spellId === spell.id && a.casterId === caster.id)) {
     return { reason: 'cible-invalide', refus: { motif: 'sortDejaActif', qui: nomDe(caster), sort: { id: spell.id } } };
   }
-  if (target.dead && (minutesDuCorpsPerdu(target, s.gameTime) > 0 || (spell.domain && target.corpsConsacre?.includes(spell.domain.id)))) {
+  if (target.dead && corpsInterditAuSort(target, spell.domain?.id, s.gameTime)) {
     return { reason: 'cible-invalide', refus: { motif: 'corpsConsacre', qui: nomDe(target), sort: { id: spell.id } } };
   }
   const refuse = refusSelonLaCible(s, caster, spell, target);

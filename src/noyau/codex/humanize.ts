@@ -1,9 +1,6 @@
 /**
  * REGISTRE JOUEUR — traduit les structures de LOGIQUE authorée (`Flow`/`Condition`/`GameOp`/`Formula`)
- * en phrases FRANÇAISES NATURELLES lisibles par un joueur qui ne connaît PAS le moteur. Pendant JOUEUR du
- * registre d'ATELIER (`flowSummary`/`condSummary`/`opSummary`, éditeur) : là où l'atelier crache la forme
- * technique (« si … → … », « NON( … ) », ids bruts), ce module rend « Les ennemis touchés s'embrasent,
- * sauf les lanceurs du Domaine du Feu ».
+ * en phrases FRANÇAISES NATURELLES lisibles par un joueur qui ne connaît PAS le moteur.
  *
  * Le vocabulaire est FINI : la phrase de chaque op vit dans une table totale (`mots/ops/`), celle de chaque nœud et de chaque
  * condition dans un switch exhaustif (`mots/flux.ts`, `mots/conditions.ts`) ; un genre neuf sans phrase ne compile pas. Les

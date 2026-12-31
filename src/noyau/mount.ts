@@ -225,7 +225,7 @@ export const attackGeomOf = (battle: BattleState, c: Combatant, weapon: Weapon |
 export function meleeWeaponInRangeList(scene: Scene | null, combatants: Combatant[], attacker: Combatant, target: Combatant, weapons: Weapon[] = attacker.weapons, cat: Catalogue = catalogueDuProcessus()): Weapon | undefined {
   const tGeom = combatGeomOfList(combatants, target);
   const inRange = weapons.filter((w) => w.type === 'melee' && distanceDeContact(scene, attackGeomOfList(combatants, attacker, w), tGeom, cat) <= reachTiles(w, echelleDe(scene)));
-  return inRange.find((w) => !structureImmune(w, target)) ?? inRange[0];
+  return inRange.find((w) => !structureImmune(w, target, cat)) ?? inRange[0];
 }
 export function meleeWeaponInRange(scene: Scene | null, battle: BattleState, attacker: Combatant, target: Combatant): Weapon | undefined {
   return meleeWeaponInRangeList(scene, battle.combatants, attacker, target);

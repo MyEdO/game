@@ -36,8 +36,8 @@ import {
   type ModificateursDuTest,
   type TestIds,
   type ActiveEffect,
-  type TransmetteurDeMaladie,
 } from './types';
+import type { TransmetteurDeMaladie } from './expositionDeMaladie';
 import type { Duration } from './duration';
 import { formatDice, type DiceSpec } from './dice';
 import { MINUTES_PER_DAY, dayIndex, dureeEnJours, minutesParSemaine } from './clock';

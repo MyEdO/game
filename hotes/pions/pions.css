@@ -89,7 +89,9 @@
 .portees .aires path { fill: var(--zone); stroke: var(--zone); }
 .portees .bord { fill: none; stroke: var(--zone); stroke-width: calc(var(--joint) + 4px / var(--k, 1)); stroke-linejoin: round; }
 .nappe { fill: currentColor; fill-opacity: .34; stroke: currentColor; stroke-width: calc(2px / var(--k, 1)); }
-.nappe.menace { color: #d11a1a; }
+.nappe-de-cases { fill: currentColor; fill-opacity: .34; }
+.nappe-de-cases .bord { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: square; }
+.nappe.menace, .nappe-de-cases.menace { color: #d11a1a; }
 .zone-visee { fill: #3fd0c9; fill-opacity: .34; stroke: #3fd0c9; stroke-width: calc(2.5px / var(--k, 1)); }
 .zone-visee.invalide { fill: #777777; stroke: #777777; }
 .chemin path { fill: none; stroke-linecap: round; }

@@ -25,7 +25,7 @@ import {
 import { distanceDeCombat } from '../monde/lineOfSight';
 import { porteeDeTir } from '../../engine/items/munitions';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
-import { sceneMetresPerTile } from '../../geometry/grid';
+import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { reglesIgnorees } from '../../engine/combatFeatures/dispatch';
 import { provenanceDuCoup } from '../planDeNavire';
 import { applyZeroWounds, estTue, isOutOfAction } from '../../engine/conditions';
@@ -40,7 +40,7 @@ import type { Combatant, Weapon } from '../../engine/types';
 import { enSecondeMain, firedWeapon } from './arme';
 import { atteintsDeLAttaque, atteintsDuCoup, breakBacleArmour, croireLeCritique, devierALaReprise, reprendreLeCritiqueSuspendu } from './critique';
 import { agressionDe, enfreint, franchirLaConscience, franchirLaPorte } from '../infraction';
-import { auteurDeLActe } from '../mount';
+import { auteurDeLActe, prendreToutLeMouvement } from '../mount';
 import { coupNonParti, porterLeCoup, poursuivreLaSerie } from './porterLeCoup';
 import { EVT, bus } from '../bus';
 import { aiDriven } from '../netOwnership';
@@ -58,6 +58,7 @@ import {
   applyFreeAttackEffects,
   armeDeLaFrappeAccordee,
   attaqueGratuiteOffrable,
+  toucheOffreSesGratuites,
   coutDeLAttaqueGratuite,
   direLeGeste,
   lacherLaCible,
@@ -302,9 +303,9 @@ export function jouerLaSuiteDuCoup(get: Get, set: SetFn, attacker: Combatant, ta
   }
   if (suspendu) return true;
   if (restitution && !portee) set({ battle: rendreLAction(get().battle!, restitution.prevActed) });
-  // Gratuites `onHit` du coup principal (LDB 10 l.72), sur la touche RÉELLE : après la restitution, sauf chaîne
+  // Gratuites `onHit` (LDB 10 l.78), sur la touche RÉELLE : après la restitution, sauf chaîne
   // ouverte (`portee`), qui la garde jusqu'à sa fermeture.
-  if (!suite?.gratuitesALaTouche || !touche.hit) return false;
+  if (!touche.hit || !toucheOffreSesGratuites(get, attacker, suite)) return false;
   resolveFreeAttacks(get, set, attacker, 'onHit', target, { weapon, attackType: weapon.type });
   return coupEnCours(get());
 }
@@ -341,6 +342,7 @@ export function applyTalentFreeAttack(get: Get, set: SetFn, actor: Combatant, op
   const passe = franchirLaPorte(get, set, actor, atteintsDuCoup(get, actor, target, arme).map(agressionDe), coup, fa.apresLeCoup ? { enchaine: true } : {});
   if (passe === 'attend' || passe === 'perdu') return coupNonParti(get, set, actor, coup, passe);
   if (!acheterUneAttaque(get, actor, coutDeLAttaqueGratuite(op))) return undefined;
+  if (op.coutEnMouvement) { const b = garanti(get().battle, actor.id, 'combat de la frappe'); set({ battle: { ...b, ...prendreToutLeMouvement(b, actor, echelleDe(get().scene), cat), reachable: new Map() } }); }
   const uses = actor.freeAttacksThisRound ?? {};
   actor.freeAttacksThisRound = { ...uses, [fa.key]: (uses[fa.key] ?? 0) + 1, ...(op.perChargerOncePerRound ? { [`${fa.key}:${target.id}`]: 1 } : {}) };
   if (source) direLeGeste(get, set, actor, source);

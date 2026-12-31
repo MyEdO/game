@@ -269,7 +269,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
       return slot.needsChoice ? [] : candidatsDuSlot(slot, cat).map(parseRefKey);
     });
     const refsProjetees = new Set(skills.map(({ skill }) => refKey(skill.id, skill.spec)));
-    for (const skill of [...competencesDeCarriere, ...competencesAjouteesALaCarriere(hero, cat, ici), ...competencesDuTalent(hero, cat)]) {
+    for (const skill of [...competencesDeCarriere, ...competencesAjouteesALaCarriere(hero, cat, ici).filter((r) => competenceEnCarriere(hero, sSlots, designations, r.id, r.spec, cat, ici).statut != null), ...competencesDuTalent(hero, cat)]) {
       const cle = refKey(skill.id, skill.spec);
       if (refsProjetees.has(cle) || interditALEspece(hero, 'skill', skill, cat)) continue;
       refsProjetees.add(cle);

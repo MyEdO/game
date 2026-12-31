@@ -219,3 +219,21 @@ describe('La source hors de combat : la sortie de la Peur se dit au journal (LDB
     expect(psys).toEqual([[expect.objectContaining({ fait: psy(H, 'peur', -1) }), H]]);
   });
 });
+
+describe('le Talent d’un Groupe au Test de Psychologie que ce Groupe impose (LDB 10 l.544 ; ADE II 08 l.162 ; LDB 21 l.9)', () => {
+  it.each(['haine', 'vice'])('%s : +1 DR face à ce Groupe, rien face à un autre', (talentId) => {
+    const dr = (spec?: string) => {
+      const { H } = combat((h, e) => {
+        h.talents = spec ? [{ talentId, spec, times: 1 }] : [];
+        h.psychTraits = [{ type: 'animosite', cible: ciblePsy.groupe('mort-vivant') }];
+        e.groups = ['mort-vivant'];
+      });
+      openRoundStartPsych(g, banc.setState);
+      const { rangee, dr: jet } = jouerLaRangee(H, () => 1);
+      expect(rangee.psychGroups).toContain('mort-vivant');
+      return jet;
+    };
+    const nu = dr();
+    expect([dr('mort-vivant') - nu, dr('bete') - nu]).toEqual([1, 0]);
+  });
+});

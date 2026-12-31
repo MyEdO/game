@@ -200,18 +200,18 @@ describe('Les lectures de Psychologie suivent le catalogue de leur partie', () =
     ...livrePrive,
     ...AUX_ARMES_DE_TEST,
     regles: {
-      'combat-aa-blessures': 'aa', 'combat-mort-subite': 'tous', 'test-etendu-dr-minimum': true,
+      'combat-aa-blessures': 'aa', 'test-etendu-dr-minimum': true,
       'psycho-acquisition-optionnelle': true, 'test-bandes-auto': 'inverted',
     },
   });
   const b = catalogueDeTest({
     ...livrePrive,
     regles: {
-      'combat-aa-blessures': 'ldb', 'combat-mort-subite': 'tous', 'test-etendu-dr-minimum': false,
+      'combat-aa-blessures': 'ldb', 'test-etendu-dr-minimum': false,
       'psycho-acquisition-optionnelle': true, 'test-bandes-auto': 'normal',
     },
   });
-  const c = catalogueDeTest({ ...livrePrive, regles: { 'combat-mort-subite': 'off', 'test-bandes-auto': 'off' } });
+  const c = catalogueDeTest({ ...livrePrive, regles: { 'test-bandes-auto': 'off' } });
   const lireC = vi.fn(() => c);
   let precedent: Catalogue | null;
   const catalogues = [a, b, a];

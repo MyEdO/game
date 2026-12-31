@@ -229,6 +229,7 @@ export const TABLES = {
       if (gain && battle) {
         const c = inBattleId(battle, gain.combatantId);
         if (c && issue.reussi && !elanAuPlafond(c, gain.cap, get().catalogue)) campGain(get, c, gainDeLaCompetence(result.sl, get().catalogue), 'contenu');
+        if (c && issue.reussi) c.observation = 'suivie';
         const b = markActed(get, set);
         set({ battle: { ...b, action: null, log: c ? prolonger(get(), b.log, [evDuGeste('information', { id: c.id, nom: nomDe(c) }, { verbe: 'joue', entite: { kind: 'action', id: 'avantage' } })]) : b.log } });
       }

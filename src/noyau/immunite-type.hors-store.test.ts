@@ -485,13 +485,14 @@ describe('Immunité à une classe de coups : retenue et mise à mort d’office'
 });
 
 /** Une victime au contact du héros, telle que le jeu la fait naître, à `pb` Blessures sur 60. */
-const ouvrirSur = (coeur: Coeur, quoi: string, { pb = 60, regles = {}, gabarits, traits = [] }: { pb?: number; regles?: Record<string, string | boolean>; gabarits?: SpawnExtras['gabarits']; traits?: { id: string; arg?: string; value?: number; matiere?: string }[] } = {}) => {
-  const cat = jeu(coeur, { ...SANS_DEROUTE, 'combat-mort-subite': 'off', 'combat-deviation-critique': false, ...regles });
+const ouvrirSur = (coeur: Coeur, quoi: string, { pb = 60, important = true, regles = {}, gabarits, traits = [] }: { pb?: number; important?: boolean; regles?: Record<string, string | boolean>; gabarits?: SpawnExtras['gabarits']; traits?: { id: string; arg?: string; value?: number; matiere?: string }[] } = {}) => {
+  const cat = jeu(coeur, { ...SANS_DEROUTE, 'combat-deviation-critique': false, ...regles });
   banc = ouvrirLeBanc({ catalogue: cat });
   const { H, E } = heroFaceAUnEnnemi(banc, testScene());
   const v = spawnEnemy({ presetCreature: entreeDe('creatures', quoi, cat)!, presetId: quoi, gabarits }, E.id, { ...E.pos! }, sourceDeLaGraine, undefined, cat);
   v.traits = [...(v.traits ?? []), ...traits] as never;
   v.wounds = blessuresDeBase(60, pb, v);
+  if (important) v.important = true;
   const b = banc.getState().battle!;
   banc.setState({ battle: { ...b, combatants: b.combatants.map((c) => (c.id === E.id ? v : c)) } });
   return { cat, H, v };
@@ -549,7 +550,7 @@ describe.each(COEURS)('Immunité aux Critiques, %s (EERC 030 l.17 ; LDB 85 l.174
   });
 
   it('sous la Mort subite, le dépassement met hors de combat le figurant immunisé (LDB 18 l.44, l.46 ; CRB 038 l.96-98)', () => {
-    const { apres } = doubleALEpee(ouvrirSur(coeur, 'orc', { pb: 1, traits: [CRITIQUES], regles: { 'combat-mort-subite': 'tous' } }), JET);
+    const { apres } = doubleALEpee(ouvrirSur(coeur, 'orc', { pb: 1, traits: [CRITIQUES], important: false }), JET);
     expect(hasCondition(apres, COND.inconscient)).toBe(true);
   });
 

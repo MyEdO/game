@@ -201,7 +201,7 @@ const doc = document(
   },
   {
     codex: { keys: ['actions'] },
-    edit: { none: 'registre de routage édité au fichier — absent de `CodexEdit.CATEGORY_DATASET`', dataset: 'actions' },
+    edit: { none: 'registre de routage édité au fichier', dataset: 'actions' },
   },
   {
     exiges: ['icon'],

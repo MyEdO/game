@@ -65,7 +65,7 @@ function siege() {
 
 /** L'entrée du Test d'agir (`resolveActGates`) que `c` jette sous un effet qui l'exige. */
 function entreeDuTestDAgir(banc: ReturnType<typeof siege>['banc'], c: Combatant): EntreeDuJournal {
-  c.activeEffects = [{ label: 'Racine de mandragore', bonus: 0, duration: { scale: 'clock', until: 99999 }, testDAgir: { test: { characteristic: 'force-mentale', difficulty: 'intermediaire' } } }];
+  c.activeEffects = [{ label: 'Racine de mandragore', source: { kind: 'objet', id: 'racine-de-mandragore' }, bonus: 0, duration: { scale: 'clock', until: 99999 }, testDAgir: { test: { characteristic: 'force-mentale', difficulty: 'intermediaire' } } }];
   const avant = banc.getState().battle!.log.length;
   resolveActGates(banc.getState, banc.setState, c);
   return banc.getState().battle!.log.slice(avant).map((e) => e.entree).find((e) => e.sorte === 'jet')!;

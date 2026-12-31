@@ -66,7 +66,7 @@ import { marqueDeRencontre } from '../monde/usable';
 import { poserLeScenario } from '../objetsDuScenario';
 import { EVT, bus } from '../bus';
 import { vehiculeEnRencontre } from '../attelage';
-import { sceneZonesToBattle, structuresDesZones, zonesEnJeu } from '../monde/zones';
+import { structuresDesZones, zonesEnJeu } from '../monde/zones';
 import { bandeDeLAlea } from '../aleaDeBataille';
 import { type Batterie, betesDesHeros, formerLesHeros, membresEngages } from '../entreeDesHeros';
 import { poserLesGrappins } from '../grappins';
@@ -313,7 +313,7 @@ function enrolerLesCombattants(avant: OuvertureDuCombat): Pick<BattleState, 'com
   const poses = [...heros, ...adverses, ...rencontre];
   projeterLesBlocs(avant, poses);
   autoFormCrews(poses, avant.scene, capALaPose(avant, poses), cat);
-  const zones = [...sceneZonesToBattle(avant.scene.effectZones, avant.scene.dimensions), ...structuredClone(zonesEnJeu({ scene: avant.scene })), ...bandeDeLAlea(get(), avant.scene, poses)];
+  const zones = [...structuredClone(zonesEnJeu({ scene: avant.scene })), ...bandeDeLAlea(get(), avant.scene, poses)];
   const { entite, vehicule, attelage } = placerLeVehiculeDuTrajet(avant, heros, { combatants: [...heros, ...adverses, ...machines, ...rencontre], zones });
   const scene = avecLeVehicule(avant.scene, entite), o: OuvertureDuCombat = { ...avant, scene };
   machines.push(...vehicule);

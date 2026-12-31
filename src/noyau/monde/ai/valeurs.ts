@@ -157,7 +157,7 @@ export const tourDesInvocations = (ia: Choix, auteur: Combatant): number => (ia.
 // === SORTS : un seul calcul du meilleur lancer, pour toute forme et toute polarité, lues des OPS (`spellActionValue`). Un
 // sort se mesure abouti, une fois par décision et par cible (`MemoDeLaDecision.lancers`) ; sa chance s'y applique, celle de son
 // incantation d'un jet ou celle du NI 0 de sa Focalisation. Un frénétique ne lance rien (LDB 21 l.33).
-const evaluation = (ia: Choix, sp: CastableSpell) => ({ landProb: 1, refEnemy: ia.refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: ia.input.catalogue, lieu: ia.input.lieu, arrivee: sp.arrivee, combatants: ia.combattants, scene: ia.scene });
+const evaluation = (ia: Choix, sp: CastableSpell) => ({ landProb: 1, refEnemy: ia.refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: ia.input.catalogue, lieu: ia.input.lieu, arrivee: sp.arrivee, corps: sp.corps, combatants: ia.combattants, scene: ia.scene });
 /** Ce que vaut `sp` abouti (`mesure`), prix de sa lecture déduit, sur ce que nomme `cle`. */
 const abouti = (ia: Tour, sp: CastableSpell, cle: string, mesure: () => LancerAbouti): LancerAbouti => {
   const k = `${sp.id}|${sp.supportUid ?? ''}|${cle}`;

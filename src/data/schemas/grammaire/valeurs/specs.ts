@@ -25,8 +25,10 @@ const specEntrySchema = nommerChamps(z.strictObject({
   races: refs('race', { min: 1 }).optional(),
   isolee: z.literal(true).optional(),
   horsDesMurs: z.literal(true).optional(),
+  /** La sœur, générique, dont elle est un cas : « (Région) » pour « (Reikland) ». LDB 11 l.204 */
+  generique: z.string().optional(),
   maison: maisonSchema.optional(),
-}).superRefine((entree, ctx) => refuserSansProvenance(entree, ctx, 'de la spécialisation')), { id: { label: "identifiant" }, label: { label: "libellé" }, source: { label: "source" }, alsoIn: { label: "autres sources" }, pool: { label: "réserve" }, races: { label: "races", hint: "Seules ces races l’apprennent ; vide : toutes" }, isolee: { label: "isolée de ses sœurs" }, horsDesMurs: { label: "se joue hors des agglomérations" }, maison: { label: "arbitrage maison" } });
+}).superRefine((entree, ctx) => refuserSansProvenance(entree, ctx, 'de la spécialisation')), { id: { label: "identifiant" }, label: { label: "libellé" }, source: { label: "source" }, alsoIn: { label: "autres sources" }, pool: { label: "réserve" }, races: { label: "races", hint: "Seules ces races l’apprennent ; vide : toutes" }, isolee: { label: "isolée de ses sœurs" }, horsDesMurs: { label: "se joue hors des agglomérations" }, generique: { label: "cas de", hint: "La spécialisation générique qu’un livre imprime pour elle : « (Région) » pour « (Reikland) »" }, maison: { label: "arbitrage maison" } });
 
 /**
  * CATALOGUE DE SPÉCIALISATIONS d'une entrée (`specs[]`) : un ESPACE DE NOMS, clé `id`, désigné par

@@ -142,6 +142,7 @@ import { counterspellCandidates, contreLanceurPrevu, passeLeContreSortDe } from 
 import { jetNaturelDeFocalisation } from './etapes';
 import { opDeChaine, centreDirectDeLaZone, prochainRebond, mesuresDuRebond } from './lancer';
 import { arriveeEsperee, estDisparu } from './crochets';
+import { corpsALever } from '../summonFlow';
 import { valeurDuSouffleDuSort } from './contexteDuSort';
 import { atteintsDuCoup } from './critique';
 import { attackEnv, firedAttackBlock } from './environnement';
@@ -385,6 +386,7 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
     // et pose `spell.id` sur le lien → Unicité (plus de re-invocation en boucle). La zone d'un tel sort (Réanimation)
     // se centre alors sur le lanceur, d'où ses invoqués sortent (`applySummon`).
     const hasAllySummon = data.target?.kind !== 'navire' && spellOps(data.effects, 'caster').some((o) => o.op === 'summon' && (o.camp ?? 'lanceur') === 'lanceur');
+    const aRelever = spellOps(data.effects, 'caster').flatMap((o) => (o.op === 'summon' && o.corps ? [o] : []))[0];
     const focalisee = !ready && supportUid === undefined && !sansTest && !refusDeFocalisation(enemy, data, get().catalogue) ? focalisationTestee(enemy, data, get().catalogue) : undefined;
     const naturel = focalisee ? jetNaturelDeFocalisation(get(), enemy, data, get().catalogue, false) : undefined;
     const rounds = focalisee && naturel
@@ -400,7 +402,7 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
           : 'single';
     spells.push({
       id: data.id, ...(supportUid !== undefined ? { supportUid } : {}), ...(prixDeLaLecture ? { prixDeLaLecture } : {}), data: typeof shape === 'object' ? sortDansSaZone(data) : data, range: porteePropreDuSort(enemy, data, echelleDe(scene), get().catalogue) ?? porteeDeLaVisee(forme, data, enemy, 0, echelleDe(scene), get().catalogue), shape, landProb, focusState,
-      ...arriveeEsperee(get, enemy, spellOps(data.effects, 'caster')), ...(spellAffinity(data, get().catalogue) === 'tout' ? { pourLesDeuxCamps: true as const } : {}),
+      ...arriveeEsperee(get, enemy, spellOps(data.effects, 'caster')), ...(aRelever ? { corps: corpsALever(get, enemy, aRelever, { spellId: data.id }).length } : {}), ...(spellAffinity(data, get().catalogue) === 'tout' ? { pourLesDeuxCamps: true as const } : {}),
       ...(data.voisins ? { voisins: (t: Combatant) => voisinsDeLaZone(get, enemy, data, centreDirectDeLaZone(get, data, enemy, t), [t], 0) } : {}),
       ...(data.breathAttack ? { souffle: valeurDuSouffleDuSort(get, enemy, data, data.breathAttack) } : {}),
       ...(chaine ? { rebond: (de: Combatant, touchees: readonly string[]) => prochainRebond(get, enemy, de, touchees, mesuresDuRebond(get, enemy, data, chaine, inBattleId(battle, touchees[0])), data) } : {}),

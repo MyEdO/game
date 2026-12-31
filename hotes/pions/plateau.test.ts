@@ -83,6 +83,22 @@ describe('les buts au sol de l’objectif (MyEdO/game#5215)', () => {
   });
 });
 
+describe('les nappes au sol d’une scène à cases : une zone qui dure, la visée d’un adversaire', () => {
+  it('chaque case à la teinte de sa zone, son contour sans trait entre ses cases ; la visée adverse en menace ; rien sans nappe', () => {
+    const dessine = (nappes: TerrainEnVue['nappes']) => {
+      const el = document.createElement('div');
+      el.innerHTML = dessinerLePlateau(terrainDeTest({ w: 4, h: 1, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 4, h: 1 }, aretes: [], motifs: {}, decors: [], lueurs: [], horsCarte: SANS_SOL, nappes, cases: Array.from({ length: 4 }, (_, x) => ({ terrain: 'sol', teintes: ['#888', '#777'] as [string, string], bati: false, hauteurM: x === 1 ? 1 : 0, vue: 2 as const })) })).svg;
+      return el;
+    };
+    const el = dessine([{ cases: [[0, 0, 0], [1, 0, 0], [2, 0, 0]], couleur: '#123456' }, { cases: [[3, 0, 0]], couleur: null }]);
+    const nappe = (cle: string) => el.querySelector<SVGElement>(`.nappe-de-cases[data-cle="${cle}"]`)!;
+    expect(['0,0', '3,0'].map((cle) => [nappe(cle).getAttribute('style'), nappe(cle).classList.contains('menace')])).toEqual([['color:#123456', false], [null, true]]);
+    expect(['0,0', '1,0', '2,0', '3,0'].map((cle) => nappe(cle).querySelector('.bord')!.getAttribute('d')!.split('M').length - 1)).toEqual([3, 2, 3, 4]);
+    expect(!!nappe('1,0').closest('.levee'), 'la case haute la porte à sa hauteur').toBe(true);
+    expect(dessine([]).querySelector('.nappe-de-cases')).toBeNull();
+  });
+});
+
 describe('le sol du plateau (#6426)', () => {
   /** Une rangée de vingt cases d'un même terrain, bâti ou non, de tons `teintes`. */
   const sol = (teintes: [string, string], bati: boolean) => {

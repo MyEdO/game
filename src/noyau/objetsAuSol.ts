@@ -37,6 +37,7 @@ import { acteursEnJeu, meneurDuMonde } from './monde/combatants';
 import { decorInapercu } from './visionDuGroupe';
 import { removeEntity } from './combatPlacement';
 import { etatDeLaBarre } from './actionRegistry';
+import { refusHorsDAction } from './refusDuTour';
 import { entiteDAction, ev, evLines, journaliser, prolonger } from './combatLog';
 import { bouclierDuBinome } from './combat/surnombre';
 import { bus, EVT } from './bus';
@@ -71,11 +72,13 @@ export function refusDePoser(s: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'd
   return (porteur.nature === 'heros' ? refusDePrendreALHomme(s, porteur.hero, lotDeLObjet(porteur.hero.items ?? [], uid)) : null) ?? refusDOter(objet, cat);
 }
 
-/** Pourquoi l'objet `uid` ne se pose pas au sol en combat, la barre ouverte à l'actif `actif`, `null` s'il se pose : il
- *  n'est pas à l'actif ; une arme conjurée ; l'équipement d'un franc-tireur (`estIncessible`), le bien d'un homme de main (`refusDePrendreALHomme`) ; une pièce que son mécanisme
+/** Pourquoi l'objet `uid` ne se pose pas au sol en combat, la barre ouverte à l'actif `actif`, `null` s'il se pose : l'actif
+ *  est hors de combat (LDB 16 l.113) ; il n'est pas à lui ; une arme conjurée ; l'équipement d'un franc-tireur (`estIncessible`), le bien d'un homme de main (`refusDePrendreALHomme`) ; une pièce que son mécanisme
  *  retient (`refusDOter`). */
 function refusDePoserEnCombat(s: Jeu & CatalogueDeLaPartie, actif: Combatant, uid: string): RaisonDuRefus | null {
   const cat = s.catalogue;
+  const horsDeCombat = refusHorsDAction(actif, cat);
+  if (horsDeCombat) return horsDeCombat;
   const objet = (actif.items ?? []).find((i) => i.uid === uid);
   if (!objet) return { motif: 'poserHorsDuTour', qui: nomDe(actif) };
   if (objet.conjured) return { motif: 'poserConjure', objet: dataLabel(itemLabel(objet, cat)) };

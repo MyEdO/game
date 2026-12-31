@@ -2,7 +2,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { narratifSchema, type NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import { sceneSchema } from '../data/schemas/defs-scenes/scene';
-import { rapportDeFautes } from '../data/schemas/validate';
+import { rapportDeFautes, type Faute } from '../data/schemas/validate';
 import type { Scene } from './monde/scene';
 import { PLAN_DEFECT_FAMILIES, scenePlanDefects } from './planDefects';
 import { validerLArchitecture } from './validateScene/architecture';
@@ -26,6 +26,14 @@ export function architectureSelectionForWarning(warning: Warning): ArchitectureW
 export function exigerUnProjetJouable(project: Scene[], worldMap: WorldMap | null | undefined = undefined, narratif: NarratifBlock | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): void {
   const fautes = fautesDeFormeDuProjet(project, cat, worldMap, narratif);
   if (fautes.length) throw new ProjetRefuse('schema', fautes, rapportDeFautes(PROJET_AUTRE_FORMAT, fautes));
+}
+
+/** Refuse de jouer le projet `project` dont l'éditeur signale une erreur (`validateScene`), par la même phrase, en
+ *  `ProjetRefuse` de cause `contenu`. #1977 */
+export function exigerUnContenuJouable(project: Scene[], worldMap: WorldMap | null | undefined, narratif: NarratifBlock | undefined, cat: Catalogue = catalogueDuProcessus()): void {
+  const fautes = validateScene(project, worldMap, narratif, cat).filter((w) => w.level === 'error')
+    .map(({ sceneId, message }): Faute => ({ chemin: ['scenes', sceneId], lieu: [{ genre: 'element', liste: 'scenes', cle: sceneId, nom: 'scène' }], message, code: 'contenu' }));
+  if (fautes.length) throw new ProjetRefuse('contenu', fautes, `Projet injouable : ${fautes.map((f) => f.message).join(' ; ')}`);
 }
 
 /** Les défauts de plan (`noyau/planDefects`, la détection de `npm run map:check`), chacun à sa famille et à son endroit. */

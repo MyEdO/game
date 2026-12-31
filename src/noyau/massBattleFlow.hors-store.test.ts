@@ -6,6 +6,7 @@ import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, refusAuSiegeDuMonde, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
+import { isPsychImmune } from '../engine/psychology';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import {
   armyMight,
@@ -511,6 +512,26 @@ describe('Test combiné d\'Activité (ADE II 28 l.19/46) — un jet vs deux comp
     jeter(haut);
     expect(mbState().modificateurAllie).toBe(modBefore); // aucun gain
     expect(mbState().activitiesDone).toContain('infiltration');
+  });
+
+  it('le Test de la préparation dit son Activité à la ligne « Tests » d’un Talent (LDB 10 l.747 ; ADE II 28)', () => {
+    const livre = livreDe(catalogueDeBataille);
+    const talent = { id: 'talent-du-banc', type: 'talents', label: 'Talent', source, max: 1, test: { matches: [{ skill: { id: 'discretion' }, donne: 'drParNiveau', when: { kind: 'testDActivite', activite: { id: 'infiltration' } } }] } };
+    const catalogue = catalogueDeTest({ ...livre, 'talents.json': [...(livre['talents.json'] ?? []), talent] } as LivreDeTest);
+    const dr = (id: string, prealable: string, talents: Combatant['talents']) => {
+      banc = ouvrirLeBanc({ catalogue });
+      start({}, partyWithWarLore().map((h) => ({ ...h, talents })));
+      prep(prealable);
+      jeterAuDR(2);
+      prep(id);
+      const e = etape()!;
+      expect([e.meta?.activite, e.teste]).toEqual([id, { skill: { id: 'discretion' } }]);
+      banc.getState().jetLancer('cascade', e.id);
+      banc.getState().jetImposerLeResultat('cascade', 1, e.id);
+      return (etape()!.result as CascadeRoll).sl;
+    };
+    const apport = (id: string, prealable: string) => dr(id, prealable, [{ talentId: 'talent-du-banc', times: 1 }]) - dr(id, prealable, []);
+    expect([apport('infiltration', 'planification'), apport('sabotage', 'reperage')]).toEqual([1, 0]);
   });
 });
 
@@ -1529,7 +1550,7 @@ describe('Modèle Combattant-armée (Blessures = Puissance)', () => {
     expect(ally.wounds.current).toBe(50);
     expect(ally.wounds.max).toBe(50);
     expect(ally.inert).toBe(true);
-    expect(ally.psychImmune).toBe(true);
+    expect(isPsychImmune(ally)).toBe(true);
   });
 
   it('un gain de Scène est plafonné NATURELLEMENT à la Puissance de départ (ADE II 29 l.26)', () => {
