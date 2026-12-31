@@ -9,6 +9,7 @@
  */
 import { avecSesLocalisations, localisationsDeLaMutation } from '../engine/corruption';
 import { accueilDuGroupe } from './accueil';
+import type { Enfant } from '../engine/enfant';
 import type { Jeu } from './etat';
 import { estLeMJ } from './sieges';
 import { enfantsEnVue } from './enfants';
@@ -59,7 +60,6 @@ import {
   type CharKey,
   type Combatant,
   type Destinee,
-  type Enfant,
   type HitLocation,
   type ItemInstance,
   type Weapon,

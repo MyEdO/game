@@ -1965,10 +1965,6 @@ export interface EntrepriseDeDepart { sorte: IdsParEspace['lieux-services.json']
 /** CRB 021 l.203 ; CRB 047 l.53 */
 export type Destinee = { nature: 'proposee' | 'convenue'; texte: string } | { nature: 'table'; rangee: string };
 
-/** Un enfant conçu : la minute de sa conception, son terme, l'autre parent (nommé au jour de la conception), l'id de sa mère, puis,
- *  né, la minute de sa naissance, son sexe et, si une aura l'a changée, la part de son espérance de vie. LDB 43 l.50 ; VDM 55 l.20 */
-export interface Enfant { concuLe: number; terme: number; avec: { id: string; nom: import('../i18n/playerText').PlayerText }; mere: string; neLe?: number; sexe?: import('../data/schemas/grammaire/valeurs/apparence').Sexe; longevite?: number }
-
 export interface Combatant {
   id: string;
   /** L'id de l'entrée de roster du héros, quand son `id` n'en est pas un (un pré-tiré, un héros de save ou de scénario
@@ -2270,7 +2266,7 @@ export interface Combatant {
    *  (`ActivityDef.expert`) et par l'Effet `engagerAGages`. LDB 23 l.124 ; CRB 048 l.80, l.88 ; LDB 75 l.5-7 */
   expertConnu?: import('../data/schemas/grammaire/mecanique/valeursDOp').ExpertConnu;
   /** Les enfants qu'il a conçus, nés ou à naître (`noyau/enfants.ts`). LDB 43 l.50 */
-  enfants?: Enfant[];
+  enfants?: import('./enfant').Enfant[];
   /** Ce que la justice retient de lui (`engine/justice.ts`), lu par la Condition `casier`. DSLF 085 ; MyEdO/game#7420 */
   casier?: import('./justice').Casier;
   /** Les lieux dont la ville lui interdit ses Revenus, jusqu'à ceux qu'il prend dans une autre (op `revenusInterdits`

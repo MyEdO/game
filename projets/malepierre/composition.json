@@ -2605,14 +2605,12 @@
      "page": 208
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "tests": [
-     {
-      "skill": {
-       "id": "perception"
-      },
-      "difficulty": "accessible"
-     }
-    ],
+    "test": {
+     "skill": {
+      "id": "perception"
+     },
+     "difficulty": "accessible"
+    },
     "reussite": [
      {
       "op": "rollTable",
@@ -2690,14 +2688,12 @@
      "page": 208
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "tests": [
-     {
-      "skill": {
-       "id": "commandement"
-      },
-      "difficulty": "intermediaire"
-     }
-    ],
+    "test": {
+     "skill": {
+      "id": "commandement"
+     },
+     "difficulty": "intermediaire"
+    },
     "reussite": [
      {
       "op": "money",
@@ -3431,14 +3427,12 @@
      "page": 208
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "tests": [
-     {
-      "skill": {
-       "id": "perception"
-      },
-      "difficulty": "accessible"
-     }
-    ],
+    "test": {
+     "skill": {
+      "id": "perception"
+     },
+     "difficulty": "accessible"
+    },
     "reussite": [
      {
       "op": "money",
