@@ -476,7 +476,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  visée à ce Niveau, absent pour celle d'origine. #7492 */
   changerDeCarriere: (acheteurId: IdDePorteurDAvancement, newCareer: IdDeCarriere, newLevel: number, alternatif?: IdDeNiveau) => void;
   /** Le clic de la case `pt`, sur ce que le geste y désigne (`entite`), le combat lu dans `battle`. En combat, un
-   *  combattant désigné se joue par `cliquerLeCombattant` (le mode de ciblage, le Tir rapide de la pause de Round), une
+   *  combattant désigné se joue par `cliquerLeCombattant` (le mode de ciblage, la visée armée d'un Tir rapide), une
    *  case libre par `cliquerLaCaseDuCombat` ; `opts` porte la confirmation et l'intention du clic (`OptionsDuClic`).
    *  En exploration, sur l'entité de scène désignée, ce qu'il joue est `intentionDuClicDExploration` (interagir, jouer
    *  l'offre, rejoindre, marcher, refuser, annuler) ; la marche se joue en une passe, pas à pas, sauts compris

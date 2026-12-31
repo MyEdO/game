@@ -382,6 +382,7 @@ export function lineOfSightCover(
     const terr = tileAt(scene, t.x, t.y, 0, cat);
     if (TERRAIN_COVER[terr]) cover = worst(cover, TERRAIN_COVER[terr]);
     for (const decor of decorsEnCase(scene, t.x, t.y, cat)) {
+      if (![from.z ?? 0, to.z ?? 0].includes(decor.z ?? 0)) continue;
       const dcov = decorCover(decor.decor?.id, cat);
       if (dcov) cover = worst(cover, dcov);
     }

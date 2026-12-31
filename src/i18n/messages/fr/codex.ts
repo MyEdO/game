@@ -1689,6 +1689,7 @@ export const codex = {
   'codex.op.deuxJets': 'jette deux fois le dé et garde le moins bon',
   'codex.op.issueDuTest.attaque': 'd’attaque {portee}',
   'codex.op.severiteSubie': '{mod} au Tableau des Critiques de chaque Blessure critique subie',
+  'codex.op.severiteSubie.coupCritique': '{mod} au Tableau des Critiques de chaque Coup Critique subi',
   'codex.op.psyDevient': 'son Trait psychologique {de} devient {vers}',
   'codex.op.gainMultiplie.blessures': 'perd {facteur} fois les Blessures de l’État {etat}',
   'codex.op.gainMultiplie.exposition.froid': 'subit {facteur} fois les effets de l’Exposition au froid',

@@ -279,7 +279,7 @@ const LOC_PAR_TABLE: Record<string, HitLocation> = { tete: 'tete', bras: 'brasD'
 /**
  * Les enjeux RÉELLEMENT posés par `resolveCritique` sur les nœuds `test` de `criticals.json` : ceux de
  * la rangée et de son/ses Test(s) d'Amputation (dé FORCÉ sur son propre `min` → c'est bien SA ligne qui
- * sort), celui du nœud ARMÉ sur le marqueur d'amputation DIFFÉRÉE (`Trauma.pendingAmputation`), et ceux
+ * sort), celui du nœud ARMÉ dans l'amputation DIFFÉRÉE (`CriticalResolved.amputationsDues`), et ceux
  * des nœuds d'escalade armés sur la séquelle (`Trauma.critTrigger` et `perRound.testAuCumul`,
  * posés par `stampCriticalEscalation`).
  * Un nœud produit SANS enjeu est un jet muet : il rougit ici, quelle que soit sa place dans le Flow.
@@ -292,7 +292,7 @@ function enjeuxDesRangeesDeCritique(): { entryId: string; stake: StakeRef | unde
       const cumul = e.escalation?.perRound?.testAuCumul;
       if (!e.test && !e.amputation && !e.escalation?.onNextCritWhileCondition && !cumul) continue;
       const crit = resolveCritique(doc.jeu, hero(), loc, { forcedRoll: e.min ?? 1 });
-      const differee = crit.traumas.find((t) => t.pendingAmputation)?.pendingAmputation;
+      const differee = crit.amputationsDues?.[0].flow;
       // La perte de la main au dernier doigt arme un second Test sur la plaie (CRB 038 l.144).
       const seuil = crit.traumas.flatMap((t) => noeudsTestDe(t.perRound?.testAuCumul));
       expect(seuil.length, `${e.id} : Tests armés au seuil du cumul`).toBe(noeudsTestDe(cumul).length);

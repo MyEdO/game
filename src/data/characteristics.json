@@ -304,11 +304,24 @@
     "abr": "",
     "label": "Destin",
     "nature": "extra",
-    "desc": "Chaque Personnage possède une destinée. Alors même si ce futur reste mystérieux et qu'il n'y a aucune garantie quant au fait qu'il soit glorieux, héroïque ou même agréable, il est voué a accomplir quelque chose d'important.\n\nPour réprésenter cela, vous commencez la partie avec un certain nombre de Points de Destin. Ce sont ces Points qui vous différencient du reste des habitants du Vieux Monde. Ils vont vous permettre de survivre même lorsque toutes les chances sont contre voous et de l'emporter là où les gens normaux échouerraient\n\nLe Destin détermine le nombre de Points de Chance dont vous pouvez disposer et qui peuvent être sacrifiés lors des circonstances les plus difficiles afin d'éviter une mort certaine.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "destin-et-chance",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "15e48ae42eec1e87"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
-      "page": 34,
-      "note": "LDB 06 l.104"
+      "page": 170,
+      "note": "LDB 17 l.13-17"
     },
     "options": [
       {
@@ -589,11 +602,24 @@
     "abr": "",
     "label": "Résilience",
     "nature": "extra",
-    "desc": "Alors que les Points de Destin représentent votre destinée, peut-être tracée par une divinité mystérieuse, la Résilience représente votre volonté et votre détermination à endurer les événements et à vous dépasser quels que soient les obstacles auxquels vous faite face.\n\nLa Résilience détermine votre limite maximale de Détermination et elle peut être sacrifiée pour vous permettre de surmonter des situations à priori impossibles.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "resilience-et-determination",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "bcb91c3dd73e8764"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
-      "page": 34,
-      "note": "LDB 06 l.108"
+      "page": 171,
+      "note": "LDB 17 l.51-53"
     },
     "options": [
       {

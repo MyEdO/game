@@ -29,7 +29,7 @@ import { elanDe, poserLElan, regleDElanJoue } from '../engine/elan';
 import { sansEsquive } from '../engine/jambes';
 import { nomDe } from '../engine/nom';
 import { attelageComplet, marcheDe, routeDuTrace, routeVers } from './conduiteDeCoque';
-import { bordQuiSepare, motifDeSeparation, posteDeLaBataille, stationTenue, vehiculeDeBord } from './monde/shipPostes';
+import { bordQuiSepare, motifDeSeparation, piecesDuChef, posteDeLaBataille, stationTenue, vehiculeDeBord } from './monde/shipPostes';
 import { vehiculeHorsDUsage } from './problemeDeVehicule';
 import { etatAZeroTenu } from '../engine/shipBuild';
 import { etatDeLaJauge, jaugeDuCatalogue, tientLaJauge } from '../engine/jauges';
@@ -71,7 +71,17 @@ import {
 } from '../engine/tests';
 import { issueDeMarge, issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
 import { effectiveChar, bonus, bonusDe } from '../engine/characteristics';
-import { effectiveSkillCharKey, hasSkillAdvance, meilleurTestDe, membreAuTest, testValue, possesses, peutTenter, type TestDesigne } from '../engine/skills';
+import {
+  effectiveSkillCharKey,
+  hasSkillAdvance,
+  meilleurTestDe,
+  membreAuTest,
+  testValue,
+  possesses,
+  peutTenter,
+  type TestDesigne,
+  type VoieDuTest,
+} from '../engine/skills';
 import {
   isOutOfAction,
   peutPrendrePourCible,
@@ -120,7 +130,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { jetDeLOpposition, oppositionDeLEtape } from './cascade';
 import { tenuParUnHumain } from './sieges';
-import { idDansLaSequence, jouerLaSequence, monoStep, openChoice, openSequence, ouvrirLEtape } from './rollSeam';
+import { groupeDUnSeul, idDansLaSequence, jouerLaSequence, monoStep, openChoice, openSequence, ouvrirLEtape } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import { maxBy } from '../engine/pick';
 import { garanti } from '../lib/garanti';
@@ -244,7 +254,6 @@ import {
 } from '../engine/journal';
 import type { TrappingResolver } from '../data/schemas/trappings.types';
 import { mannedPosteWeapon } from '../engine/items/postes';
-import { piecesDuChef } from './monde/shipPostes';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 
 type ManeuverDef = EntreeDuDataset<'maneuvers'>;
@@ -920,8 +929,7 @@ export function reactionDe(tgt: Combatant, defense: ReactionDeManoeuvre, cat: Ca
   const teste = choisie ? designeGaranti(defenseTestOf(tgt, choisie.mode, undefined, choisie.competenceSubstituee, cat), tgt.id) : { characteristic: 'initiative' as const };
   if (cannotDefend(tgt, cat) || !peutLancerLeTest(tgt, teste)) return null;
   if (!choisie) {
-    const valeur = effectiveChar(tgt, 'initiative', cat);
-    return { teste, valeur, base: valeur, libelle: CHAR_LABELS.initiative };
+    return { teste, valeur: testValue(tgt, teste, undefined, cat), base: effectiveChar(tgt, 'initiative', cat), libelle: CHAR_LABELS.initiative };
   }
   const { mode } = choisie, sub = substitutionDe(tgt, choisie, cat);
   return { teste, valeur: defenseValue(tgt, mode, undefined, sub, cat), base: defenseBaseValue(tgt, mode, undefined, sub, cat), libelle: sub?.label ?? DEFENSE_LABEL[mode === 'substituee' ? 'parade' : mode] };
@@ -1164,7 +1172,8 @@ const defenseContreLaManoeuvre = (tgt: Combatant, defense: Exclude<ReactionDeMan
   (defense === 'auto' ? defenseDeMelee(tgt, undefined, cat, combatants) : { mode: defense });
 
 /** L'étape où se défend chacune des `cibles` de la manœuvre `def` qui peut lui réagir (`reactionDe`), contre le jet figé `atk` de
- *  l'attaquant. LDB 16 l.135 */
+ *  l'attaquant ; qui peut lancer un Contre-sort choisit entre l'Initiative et sa Langue (Magick) (`voieDuContreSort`).
+ *  LDB 16 l.135 ; LDB 85 l.290 ; CRB 115 l.198 */
 function etapesDeDefense(
   attacker: Combatant, def: ManoeuvreComposee, defense: ReactionDeManoeuvre,
   { indice, atk, spent, projectile }: { indice: number; atk: TestResult; spent: number; projectile?: IncantationDuProjectile }, cibles: readonly Combatant[], cat: Catalogue, combatants: readonly Combatant[],
@@ -1174,15 +1183,28 @@ function etapesDeDefense(
   const test: TestDesigne = typeof def.stat === 'object' ? { skill: structuredClone(def.stat) } : attackTestOf(attacker, arme && freeAttackWeapon(arme, cat), def.stat === 'capacite-de-combat' ? 'melee' : 'distance', { cat });
   return cibles.flatMap((actor) => {
     const reaction = isOutOfAction(actor, cat) ? null : reactionDe(actor, defense, cat, combatants);
-    return reaction ? monoStep({
-      id: `maneuverDef-${actor.id}`, kind: 'defenseDeManoeuvre', actor, enDefense: true, label, rollLabel: reaction.libelle,
-      teste: reaction.teste, difficulty: 'intermediaire', montee: rollLine({ actor, test: reaction.teste, difficulty: 'intermediaire', valeur: reaction.valeur, valeurEtrangere: true, ...colonnesDeLaGarde(actor, reaction.teste, cat) }, cat),
+    if (!reaction) return [];
+    const etape = {
+      id: `maneuverDef-${actor.id}`, kind: 'defenseDeManoeuvre', enDefense: true, label, difficulty: 'intermediaire',
       stake: combatStakeRef('combat-manoeuvre-defense', { entryId: def.id, ...(def.enjeu ? { values: def.enjeu } : {}) }, cat),
       meta: {
         opposed: { aT: atk, attackerId: attacker.id, attackerName: nomDe(attacker), test, attackerLabel: label },
         defenseDeManoeuvre: { attackerId: attacker.id, def: structuredClone(def), indice, spent, ...(projectile ? { projectile: structuredClone(projectile) } : {}) },
       },
-    }, cat) ?? [] : [];
+    } as const;
+    // LDB 85 l.290 ; CRB 115 l.198
+    const contreSort = defense === 'init' && peutDissiper(actor, cat) ? voieDuContreSort(actor, cat) : undefined;
+    if (contreSort?.skill) {
+      const voie = (sujet: VoieDuTest['test']): VoieDuTest => {
+        const { surLaCible, surLeDR = [] } = colonnesDeLaGarde(actor, sujet, cat);
+        return { test: sujet, surLaCible, surLeDR: () => surLeDR };
+      };
+      return monoStep({ ...etape, groupe: groupeDUnSeul(actor), test: [{ ...voie(reaction.teste), valeur: reaction.valeur }, voie(contreSort)] }, cat) ?? [];
+    }
+    return monoStep({
+      ...etape, actor, rollLabel: reaction.libelle, teste: reaction.teste,
+      montee: rollLine({ actor, test: reaction.teste, difficulty: 'intermediaire', valeur: reaction.valeur, valeurEtrangere: true, ...colonnesDeLaGarde(actor, reaction.teste, cat) }, cat),
+    }, cat) ?? [];
   });
 }
 

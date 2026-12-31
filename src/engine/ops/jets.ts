@@ -30,11 +30,11 @@ import type { JoueursDOps } from './application';
 export const OPS_DES_TESTS = {
   castPenalty: (o, { target, ctx, cat, sujets, source, appliquer }) => {
     const { rounds: _rounds, minutes: _minutes, heures: _hours, jours: _days, semaines: _weeks, ...charge } = o;
-    const now = ctx.now ?? 0;
+    const dans = (minutes: number): Duration => ({ scale: 'clock', until: garanti(ctx.now, o.op, 'heure de jeu') + minutes });
     const duree: Duration | undefined = o.rounds != null ? { scale: 'rounds', left: formuleDuCtx(o.rounds, sujets, ctx) }
-      : o.minutes != null ? { scale: 'clock', until: now + formuleDuCtx(o.minutes, sujets, ctx) }
-      : o.heures != null ? { scale: 'clock', until: now + formuleDuCtx(o.heures, sujets, ctx) * 60 }
-      : o.jours != null || o.semaines != null ? { scale: 'clock', until: now + (formuleDuCtx(o.jours ?? 0, sujets, ctx) + formuleDuCtx(o.semaines ?? 0, sujets, ctx) * joursParSemaine(cat)) * MINUTES_PER_DAY }
+      : o.minutes != null ? dans(formuleDuCtx(o.minutes, sujets, ctx))
+      : o.heures != null ? dans(formuleDuCtx(o.heures, sujets, ctx) * 60)
+      : o.jours != null || o.semaines != null ? dans((formuleDuCtx(o.jours ?? 0, sujets, ctx) + formuleDuCtx(o.semaines ?? 0, sujets, ctx) * joursParSemaine(cat)) * MINUTES_PER_DAY)
       : o.pourLaProchaineAventure ? { scale: 'adventure' } : undefined;
     // LDB 46 l.163 ; VDM 69 l.229
     if (ctx.sourceSpellId || !duree) {

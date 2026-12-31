@@ -495,7 +495,7 @@ export const OPS_DES_OBJETS = {
       if (cuvee) objet.preparee = { ...cuvee.preparee };
       if (cuvee?.concoction !== undefined) objet.concoction = cuvee.concoction;
       if (o.etat) objet.etat = { id: o.etat.id };
-      daterLesIngredients(objet, ctx.now ?? 0, cat);
+      daterLesIngredients(objet, ctx.now, cat);
       if (o.replique) objet.replique = true;
       if (o.etat) objet.etat = { id: o.etat.id };
       if (o.provenance === 'nature') objet.sauvage = true;

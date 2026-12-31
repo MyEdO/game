@@ -1,3 +1,4 @@
+import { tirerEnPremier } from './tirRapide.testkit';
 import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -115,7 +116,8 @@ describe('#997 — Tir rapide du héros (`pa.interrupt`) : le défenseur surfac�
     h1.talents = [{ talentId: 'tir-rapide', times: 1 }];
     h1.weapons = [ARC()];
     advanceTurn(banc.getState, banc.setState);
-    g().declencherLeTirPreventif('h1', 'e1');
+    for (const id of ['e1', 'e2']) de(id).talents = [];
+    tirerEnPremier(g, 'h1', 'e1');
     expect(attaqueEnCours(g())?.interrupt).toBe(true);
     lancerLAttaque(g());
     g().jetValider('cascade');
@@ -124,8 +126,8 @@ describe('#997 — Tir rapide du héros (`pa.interrupt`) : le défenseur surfac�
     jouerLaDefense(g);
     expect(defenseEnCours(g())).toBeNull();
     expect(attaqueEnCours(g())).toBeNull();
-    expect(de('h1').loseNextAction, 'le tir est payé').toEqual({ kind: 'talent', id: 'tir-rapide', cause: 'prise' });
-    expect(g().pendingRoundStart, 'toujours à la pause de début de Round').not.toBeNull();
+    expect(tirsDe('h1'), 'le tir est payé').toBe(1);
+    expect([g().pendingRoundStart, g().battle!.order[g().battle!.turn]], 'la boucle finie, le Round s’ouvre').toEqual([null, 'h1']);
   });
 });
 

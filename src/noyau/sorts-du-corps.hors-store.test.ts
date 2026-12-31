@@ -31,7 +31,8 @@ import { auCombat, incanter, valider } from './optionsDeSurincantation.testkit';
 import { jet, pion, mage, loin, ouvrir, lu, cat, jouer, lancer, finDuRound, tourDe } from './sortsJoues.testkit';
 import { fireTriggers } from './triggeredEffects';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { attackModifiers, ligneDeLocalisationVisee, psychDRAdjust } from '../engine/combat';
+import { attackModifiers, ligneDeLocalisationVisee } from '../engine/combat';
+import { psychDRAdjust } from '../engine/psych/drDuCoup';
 import { elanFixe } from '../engine/elan.testkit';
 import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
@@ -569,7 +570,7 @@ describe('Vaincre les impies au cœur 5e (CRB 067 l.358)', () => {
     const vert = { groups: ['peau-verte'] } as never;
     const b = ouvrir('5e', [mage(), pion('orc', 'ennemis', 6, { ...vert as object, wounds: blessuresDeBase(1) }), pion('gob', 'ennemis', 7, vert), pion('homme', 'ennemis', 8), loin()]);
     lancer(b, 'vaincre-les-impies', { sur: ['mage'] });
-    const dr = (id: string) => psychDRAdjust(lu(b, 'mage'), lu(b, id), cat(b)) + sommeDesModificateursDR(attackModifiers(lu(b, 'mage'), lu(b, id), armeDeTest('epee'), { kind: 'melee' }, cat(b)).modsDR);
+    const dr = (id: string) => sommeDesModificateursDR(psychDRAdjust(lu(b, 'mage'), lu(b, id), cat(b))) + sommeDesModificateursDR(attackModifiers(lu(b, 'mage'), lu(b, id), armeDeTest('epee'), { kind: 'melee' }, cat(b)).modsDR);
     const avant = [dr('gob'), dr('homme')];
     applyLeafOps(b.getState, b.setState, lu(b, 'orc'), { type: 'ops', ops: [{ op: 'kill' }] } as never, { catalogue: cat(b), auteurId: 'mage', idNeuf: b.getState().forgerUnId });
     constaterLesMisesHorsDeCombat(b.getState, b.setState);

@@ -271,7 +271,7 @@ export interface OpsCtx {
   /** DR du surplus alloués à l'option du Sort (`AllocationDeSurincantation.option`), lus par `de: 'option'` ; 0 sans allocation.
    *  LDB 47 l.17 ; LDB 42 l.13 */
   drDOption?: number;
-  /** PAS de Surincantation alloués à l'axe Durée (`AllocationDeSurincantation.duration`) — alimente
+  /** PAS de +2 DR de Surincantation alloués à l'axe Durée, quel que soit le coût du pas (`ctxDuLancer`) — alimente
    *  `rollTable.extraRollsPerStep` (LDB 47 l.13-17, EDOC 100 l.5, EDOC 103 l.9-15). */
   overcastDurationSteps?: number;
   /** DR alloués à la colonne « Dégât en plus », versés au Projectile que le Flow émet (`missileOvercastDamageBonus`). VDM 10 l.198 */
@@ -562,7 +562,7 @@ export function aUneHorloge(o: OpDuree): boolean {
  *  d'horloge. */
 export function minutesDHorloge(o: OpDuree, sujets: SujetsDeFormule, ctx: OpsCtx): number | undefined {
   if (!aUneHorloge(o)) return undefined;
-  if (o.jusquALAube) return minutesJusquALAube(ctx.now ?? 0, catalogueDu(ctx));
+  if (o.jusquALAube) return minutesJusquALAube(garanti(ctx.now, 'jusquALAube', 'heure de jeu'), catalogueDu(ctx));
   return formuleDuCtx(o.durationMinutes ?? 0, sujets, ctx) + formuleDuCtx(o.durationHours ?? 0, sujets, ctx) * 60
     + formuleDuCtx(o.durationDays ?? 0, sujets, ctx) * MINUTES_PER_DAY
     + formuleDuCtx(o.durationWeeks ?? 0, sujets, ctx) * minutesParSemaine(catalogueDu(ctx));
@@ -600,7 +600,7 @@ export function durationFromOp(o: OpDuree, ctx: OpsCtx, sujets: SujetsDeFormule)
   if (o.durationRounds != null) return { scale: 'rounds', left: formuleDuCtx(o.durationRounds, sujets, ctx) };
   if (o.penitences != null) return { scale: 'penitences', left: o.penitences };
   const minutes = minutesDHorloge(o, sujets, ctx);
-  if (minutes != null) return { scale: 'clock', until: (ctx.now ?? 0) + minutes };
+  if (minutes != null) return { scale: 'clock', until: garanti(ctx.now, 'échéance', 'heure de jeu') + minutes };
   return durationFromCtx(ctx);
 }
 
@@ -817,8 +817,8 @@ export function gelerOpsCtx(ctx: OpsCtx): OpsCtxGele {
 }
 
 /** La minute de jeu où finit la durée `duree` d'une op sur un objet, comptée du contexte ; `undefined`, à demeure. */
-export const minuteDeFin = (duree: Duration, { now = 0 }: Pick<OpsCtx, 'now'>): number | undefined =>
-  (duree.scale === 'clock' ? duree.until : duree.scale === 'rounds' ? now + duree.left * TIME_COST.combatRound : undefined);
+export const minuteDeFin = (duree: Duration, { now }: Pick<OpsCtx, 'now'>): number | undefined =>
+  (duree.scale === 'clock' ? duree.until : duree.scale === 'rounds' ? garanti(now, 'échéance', 'heure de jeu') + duree.left * TIME_COST.combatRound : undefined);
 
 /** L'entité qui joue les ops du contexte `ctx` : sa `source`, sinon le sort `sourceSpellId` ; aucune sans l'une ni l'autre. */
 export const sourceDuCtx = (ctx: Pick<OpsCtx, 'source' | 'sourceSpellId'>): EffectSource | undefined =>

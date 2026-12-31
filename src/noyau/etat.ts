@@ -12,8 +12,9 @@ import type { PlayerText } from '../i18n/playerText';
 import type { Abattu } from '../engine/abattus';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import type { TenueDeLaReserve } from '../engine/magic';
-import type { CauseDuDeces, Combatant, ItemInstance } from '../engine/types';
-import type { IssuesDesCamps } from '../engine/combat';
+import type { CauseDuDeces, Combatant, ItemInstance, Weapon } from '../engine/types';
+import type { AttackResult, IssuesDesCamps } from '../engine/combat';
+import type { LaissezPasser } from '../engine/actesReconnus';
 import type { Cadence } from '../engine/cadence';
 import type { Money } from '../engine/money';
 import type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
@@ -221,6 +222,13 @@ export interface ScenarioEnBataille {
   renforce?: CampDeLaRencontre;
 }
 
+/** Un Tir rapide jeté dont les effets attendent les autres jets de son rang. LDB 11 l.103 */
+export interface TirRetenu { arme: Weapon; res: AttackResult; victimeId: string; passe: LaissezPasser }
+
+/** Un participant au Tir rapide du Round : son rang venu (`auRang`), sa `cible`, puis son tir, `parti` tant qu'il se joue, ou
+ *  jeté et retenu. LDB 11 l.103 */
+export interface TireurRapide { id: string; auRang?: true; cible?: string; tir?: 'parti' | TirRetenu }
+
 export interface BattleState {
   combatants: import('./monde/coqueDeCampagne').CombattantDeRencontreOuTrajet[];
   order: string[];
@@ -300,9 +308,9 @@ export interface BattleState {
    *  sa seule garde, `maybeRunEnemyTurn` son seul point de reprise (`combat/passageDuTour.ts`). Porté par `battle` : il naît
    *  et meurt avec le combat. */
   tourEnCours?: TourEnCours;
-  /** La boucle des Tirs rapides de l'IA en cours (`runPreemptShots`, repris par `reprendreLesTirsRapides`) : les tireurs déjà
-   *  passés, le dernier étant celui qui tire. LDB 11 l.97-103 ; LDB 17 l.29-32 */
-  tirsRapides?: string[];
+  /** Les participants au Tir rapide du Round, déclarés à la pause (`debutDuRound.viser`) et par l'IA au lancement, qui n'ont
+   *  pas fini leur tir (`runPreemptShots`, repris par `reprendreLesTirsRapides`). LDB 11 l.97-103 ; LDB 17 l.29-32 */
+  tirsRapides?: TireurRapide[];
   /** Les Actions de plus déjà prises ce Tour (`prendreLActionDePlus`). ADE II 21 l.236 */
   actionsDePlus?: number;
   /** L'une d'elles a été achetée à la réserve d'Avantage (`acheterUneAction`). AA 84 l.37 */
@@ -1240,8 +1248,8 @@ export interface EtatDeJeu {
   // (Psychologie de combat : cascade de Round, cf. openRoundStartPsych/openRoundEndCascade.)
   /** Modale d'ordre de Round en attente (Chance, 3e usage : pré-emption d'initiative). */
   pendingRoundStart: { round: number; readyBySeat?: Record<number, boolean> } | null;
-  /** Tir rapide (LDB 10) : id du héros dont la visée d'interruption est ARMÉE pendant la pause (badge de la
-   *  frise) — le prochain clic sur un adversaire (carte OU frise) déclenche `declencherLeTirPreventif`. `null` = aucune. */
+  /** Tir rapide (LDB 11 l.103) : le tireur dont le rang est venu et qui choisit sa cible, `pendingRoundStart` posé — le
+   *  prochain clic sur un adversaire (carte OU frise) la lui donne (`declencherLeTirPreventif`). `null` = aucune. */
   preemptAiming: string | null;
   /** Sauvetage par le Destin en attente, TÊTE de sa file (LDB 17 l.29-32) ; avant les Dégâts, la touche suspendue que sa
    *  reprise rejoue, coup ou Projectile magique (CRB 025 l.25 ; CRB 070 l.31). Posé par `ouvrirLaFenetreDuDestin`. */

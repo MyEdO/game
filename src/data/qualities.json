@@ -1785,6 +1785,7 @@
         },
         "capabilities": {
           "paDeBouclier": true,
+          "drDuBouclier": 1,
           "sangle": {
             "groupe": {
               "id": "armes-d-hast"

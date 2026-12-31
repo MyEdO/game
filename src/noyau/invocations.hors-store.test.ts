@@ -1,6 +1,7 @@
 /** Les créatures qu'un Sort invoque : profil tiré du lanceur, nombre et Indice par DR plafonnés, arrivée dans la zone visée ou
  *  sur la cible qu'elles empoignent, issues de leur prise, capacités qui les mettent hors d'atteinte. LDB 50 l.94, l.106 ;
  *  LDB 85 l.134 ; VDM 27 l.228-230 ; VDM 51 l.136, l.209 ; VDM 57 l.197 ; VDM 63 l.65, l.149 ; VDM 69 l.266-274 */
+import { tirerEnPremier } from './tirRapide.testkit';
 import { chebyshev } from '../engine/grid';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { SpellData } from '../data';
@@ -564,10 +565,12 @@ describe('une même lecture de l’adversaire qu’on peut prendre pour cible (V
     Object.assign(lu('lanceur'), { weapons: [arc], talents: [{ talentId: 'tir-rapide', times: 1 }] });
     lu('cible').pos = { x: 4, y: 1 };
     banc.setState({ pendingRoundStart: { round: 1 } } as never);
-    const ouvre = (): boolean => { g().declencherLeTirPreventif('lanceur', 'cible'); const ouvert = !!attaqueEnCours(g()); banc.setState({ pendingCascade: null }); return ouvert; };
-    const libre = ouvre();
+    const ouvre = (): boolean => { g().declencherLeTirPreventif('lanceur', 'cible'); return !!attaqueEnCours(g()); };
     lu('cible').traits = [{ id: 'hors-d-atteinte-du-banc' }] as never;
-    expect([libre, ouvre()]).toEqual([true, false]);
+    tirerEnPremier(g, 'lanceur', 'cible');
+    const inattaquable = !!attaqueEnCours(g());
+    lu('cible').traits = [];
+    expect([inattaquable, ouvre()]).toEqual([false, true]);
   });
 
   it('l’attaquant est un paramètre : son propre camp n’est pas un adversaire, sauf sous sa pulsion', () => {

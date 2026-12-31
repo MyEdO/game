@@ -115,9 +115,9 @@ describe('le symptôme octroyé dans le noyau', () => {
 
 describe('réveil forcé d’un dormeur', () => {
   it('l’attaque qui réveille émet `onReveilDuDormeur` : son Test raté pose trois Exténués', () => {
-    banc.setState({ party: [combattantDeTest({ id: 'h', camp: 'groupe', label: 'Héros', conditions: [{ id: 'inconscient', value: 1, untilTime: 240 }] })] });
+    banc.setState({ party: [combattantDeTest({ id: 'h', camp: 'groupe', label: 'Héros' })] });
     const h = heros();
-    applyOps(h, [{ op: 'effetsDeclenches', effects: [{ trigger: 'onReveilDuDormeur', on: 'soi', flow: {
+    applyOps(h, [{ op: 'condition', id: { id: 'inconscient' }, carried: true } as GameOp, { op: 'effetsDeclenches', effects: [{ trigger: 'onReveilDuDormeur', on: 'soi', flow: {
       kind: 'test', test: { characteristic: 'endurance', skill: { id: 'resistance' }, difficulty: 'intermediaire' }, reussite: rien, echec: etat('extenue', 3),
     } }] } as GameOp], { auteurId: null, idNeuf: idsDeTest, now: 0, defaultUntilTime: 240, source: POISON, label: 'Poison de fixture', catalogue: cat });
     const brute = combattantDeTest({ id: 'a', camp: 'ennemis', label: 'Brute' });

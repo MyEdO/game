@@ -249,12 +249,12 @@ export function tableDeSeverite(jeu: JeuDeCritique, key: CritTableKey, cat: Cata
 
 /** LDB 18 l.17+53 ; LDB 41 l.170 ; CRB 038 l.45-53 ; AA 45 l.15 */
 export function critSeverityDecl(
-  target: Combatant, location: HitLocation, overkill: number, twice: boolean | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), severite = 0,
+  target: Combatant, location: HitLocation, overkill: number, twice: boolean | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), severite = 0, origine?: OrigineCritique,
 ): CascadeTableDecl {
   const jeu = jeuDeCritique(twice, cat);
   return {
     tableId: tableDeSeverite(jeu, critTableKeyFor(location), cat),
-    mod: severiteDuPorteur(jeu, target, overkill, cat) + severite, clamp: 'minimum',
+    mod: severiteDuPorteur(jeu, target, overkill, cat, origine) + severite, clamp: 'minimum',
     ...(hasActiveFlag(target, 'critiqueFatal') ? { forcedRoll: DE_DU_CRITIQUE_FATAL } : {}),
   };
 }
@@ -564,6 +564,7 @@ export function applyCriticalToTarget(
   const occurrence = critiqueId ?? `${crit.critique.rangee.id}#${target.critEntriesSuffered.length - 1}`;
   const duCritique = estDeFeu(nature.typesDesDegats ?? [], cat) ? {} : { regenerable: occurrence };
   const sequelles = poserLesSequelles(target, sequellesDuCoup(crit.traumas, nature, cat, occurrence), cat, critiqueId);
+  if (crit.amputationsDues) target.amputationsDues = [...(target.amputationsDues ?? []), ...crit.amputationsDues.map((a) => ({ ...a, ...(critiqueId ? { critiqueId } : {}), ...duCritique }))];
   // `now` : horloge de jeu — sans elle, un effet d'HORLOGE (durée en jours, #153) calculerait son
   // échéance depuis 0 → expirerait immédiatement au tick suivant (`purgeClockEffects` compare à `get().gameTime`
   // réel). `location` : main affectée par l'op `disarm` (#153, convention DROITIER `brasD`→main/`brasG`→off).
@@ -709,7 +710,7 @@ export function pushDeviationStep(get: Get, set: SetFn, spec: DeviationStepSpec,
   // distinguaient plus. L'INDEX d'append est le discriminant canonique de la porte (`rollSeam`, forme
   // FABRIQUE : « il distingue deux étapes de MÊME clé dans une séquence »).
   if (spec.severite) {
-    const { location, overkill, attackerId, ctx } = spec.severite;
+    const { location, overkill, origine, attackerId, ctx } = spec.severite;
     const cible = garanti(porteurParId(get(), spec.targetId), spec.targetId, 'cible de la Blessure critique');
     const auteur = porteurParId(get(), attackerId);
     pushStep(set, (index) => etapeDeSeverite(get, {
@@ -717,7 +718,7 @@ export function pushDeviationStep(get: Get, set: SetFn, spec: DeviationStepSpec,
       // Le titre d'étape porte la LOCALISATION : c'est elle qui dit sur QUELLE table le dé se pose.
       kind: 'deviation', actorId: spec.targetId, icon: 'journal/critique',
       label: stepPrecision(tr('step.blessureCritique'), locationLabel(location, cible.bodyShape)),
-      table: critSeverityDecl(cible, location, overkill, !!ctx.critTwice, cat, ctx.severite),
+      table: critSeverityDecl(cible, location, overkill, !!ctx.critTwice, cat, ctx.severite, origine),
       critSeverity: spec.severite,
       meta: { differeLaSuite: true },
       ...(options ? { options, defaultChoice: 'devier' } : {}),

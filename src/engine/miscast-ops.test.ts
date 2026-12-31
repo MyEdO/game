@@ -20,7 +20,8 @@ import {
   incantationArcane, focalisationValue, type CastInfo,
 } from './magic';
 import { testValue } from './skills';
-import { endOfRound, hasCondition, isMagicallyAsleep } from './conditions';
+import { endOfRound, hasCondition } from './conditions';
+import { isMagicallyAsleep } from './sommeil';
 import { ouvrirLeBanc } from '../noyau/banc.testkit';
 import { TIME_COST } from './timeCost';
 import type { Flow } from './flowCore';

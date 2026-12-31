@@ -429,7 +429,7 @@ function preparerNoeudDAmputation(n: Noeud, sujet: Combatant): Noeud {
   if (crit.critique.rangee.id !== rangee.id) throw new Error(`Critique « ${crit.critique.rangee.id} » produit pour la rangée « ${rangee.id} »`);
   const testFlow = crit.testFlow;
   const flow = rangee.amputation.timing === 'postEncounter'
-    ? crit.traumas.find((t) => t.pendingAmputation)?.pendingAmputation
+    ? crit.amputationsDues?.[0].flow
     : rangee.test && testFlow?.kind === 'sequence' ? testFlow.etapes[1] : testFlow;
   let node: Noeud['node'] | undefined;
   if (flow) {

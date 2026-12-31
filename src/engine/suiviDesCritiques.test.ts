@@ -4,12 +4,13 @@ import { composer } from '../data/schemas/catalogue/catalogue';
 import { REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { removeActiveEffects, poserLEtat, retirerLEtat } from './conditions';
-import { jeuDeCritique } from './critical';
+import { jeuDeCritique, prendreAmputationsDifferees } from './critical';
 import { idsDeTest } from './idsDeTest.testkit';
 import { applyOps } from './ops';
 import { gelerOpsCtx } from './ops/contexte';
 import { carryOverState } from './persistence';
 import { faitsDe } from './faits';
+import { regenererLesCritiques } from './regeneration';
 import { cloreLeCritique, ouvrirLeCritique, solderLesCritiques } from './suiviDesCritiques';
 import { cureCriticalWounds, poserLesSequelles, recoverDisabledLimb, removeSurgicalTrauma, tickTraumaRecovery } from './trauma';
 import { TAILLES_DU_BANC } from './tailles.testkit';
@@ -62,6 +63,24 @@ describe('Guérison par occurrence de Blessure critique', () => {
     expect(c.criticalWounds).toBe(id === 'unique' ? 4 : 5);
     retirerLEtat(c, id, 1, cat);
     expect(c.criticalWounds).toBe(4);
+  });
+
+  // CRB 038 l.76+188 ; LDB 18 l.171 ; CRB 115 l.202
+  it.each([
+    ['prise à la fin de la rencontre', (c: ReturnType<typeof blesse>, id: string) => { expect(prendreAmputationsDifferees(c)).toHaveLength(1); cloreLeCritique(c, id, cat); }],
+    ['régénérée avec sa blessure', (c: ReturnType<typeof blesse>) => { expect(faitsDe(regenererLesCritiques(c, 1, cat)).map((f) => f.genre)).toEqual(['sequelle']); }],
+  ])('une amputation due retient sa blessure sans être une séquelle, jusqu’à ce qu’elle soit %s', (_, lever) => {
+    const c = blesse();
+    const id = ouvrirLeCritique(c, 'rang', jeu)!;
+    c.amputationsDues = [{ label: 'Orteil', location: 'jambeG', flow: { kind: 'sequence', etapes: [] }, critiqueId: id, regenerable: id }];
+    cloreLeCritique(c, id, cat);
+    expect(cureCriticalWounds(c, 1, cat)).toEqual([]);
+    expect([c.criticalWounds, c.traumas ?? []]).toEqual([5, []]);
+    expect(carryOverState(c, [], cat).amputationsDues).toEqual(c.amputationsDues);
+    lever(c, id);
+    expect(c.amputationsDues ?? []).toEqual([]);
+    expect(c.criticalWounds).toBe(4);
+    expect(c.critiquesEnCours).toBeUndefined();
   });
 
   it('copie les pions à la sortie, jusque dans leurs rattachements', () => {

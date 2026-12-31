@@ -103,31 +103,48 @@ describe('#1050 — hotbar : le geste de l’invité sur SON héros actif attein
   });
 });
 
-describe('#1050 — Tir rapide (Talent) : l’invité arme sa visée et tire pendant la pause de Round', () => {
+describe('#1050 — Tir rapide (Talent) : l’invité se déclare à la pause de Round et vise à son rang', () => {
   const pause = () => {
     setup({}, -1);
     banc.setState({ pendingRoundStart: { round: 2 } as never });
   };
 
-  it('roundStart.viser : le siège du TIREUR arme ; l’hôte (que le repli désignait) est refusé', () => {
+  const viser = (siege: number, valeur: string | null) => applyIntent(siege, 'fenetreChoisir', ['debutDuRound', 'viser', valeur]);
+  const lancer = () => { for (const siege of [0, 1, 2]) applyIntent(siege, 'fenetreValider', ['debutDuRound']); };
+  const participants = () => banc.getState().battle!.tirsRapides?.map((x) => x.id) ?? [];
+
+  it('roundStart.viser : le siège du TIREUR le déclare et le rétracte ; l’hôte (que le repli désignait) est refusé', () => {
     pause();
-    expect(applyIntent(2, 'fenetreChoisir', ['debutDuRound', 'viser', 'h2']), 'un tiers armait la visée d’autrui').toBe('refusee');
-    expect(applyIntent(0, 'fenetreChoisir', ['debutDuRound', 'viser', 'h2']), 'sans route, le repli rendait l’hôte (aucun actif en pause)').toBe('refusee');
-    expect(banc.getState().preemptAiming).toBeNull();
-    expect(applyIntent(1, 'fenetreChoisir', ['debutDuRound', 'viser', 'h2'])).toBe('appliquee');
-    expect(banc.getState().preemptAiming).toBe('h2');
+    expect(viser(2, 'h2'), 'un tiers déclarait le tireur d’autrui').toBe('refusee');
+    expect(viser(0, 'h2'), 'sans route, le repli rendait l’hôte (aucun actif en pause)').toBe('refusee');
+    expect(participants()).toEqual([]);
+    expect(viser(1, 'h2')).toBe('appliquee');
+    expect([participants(), banc.getState().preemptAiming, attaqueEnCours(banc.getState())]).toEqual([['h2'], null, null]);
+    expect(viser(1, 'h2')).toBe('appliquee');
+    expect(participants()).toEqual([]);
   });
 
-  it('clic-token sous visée armée : le tir d’interruption s’ouvre pour le TIREUR, pas pour un tiers', () => {
+  it('le rang venu, le TIREUR seul prend sa cible au clic-token', () => {
     pause();
-    expect(applyIntent(1, 'fenetreChoisir', ['debutDuRound', 'viser', 'h2'])).toBe('appliquee');
+    viser(1, 'h2');
+    lancer();
+    expect(banc.getState().preemptAiming).toBe('h2');
     expect(applyIntent(2, 'cliquerLaCase', [{ x: 3, y: 0 }, 'e1']), 'un tiers déclenchait le Tir rapide d’autrui').toBe('refusee');
+    applyIntent(1, 'fenetreValider', ['debutDuRound']);
+    expect([banc.getState().preemptAiming, participants()], 'le Round attend la cible').toEqual(['h2', ['h2']]);
     expect(attaqueEnCours(banc.getState())).toBeNull();
     expect(applyIntent(1, 'cliquerLaCase', [{ x: 3, y: 0 }, 'e1'])).toBe('appliquee');
-    const pa = attaqueEnCours(banc.getState());
-    expect(pa?.attackerId).toBe('h2');
-    expect(pa?.targetId).toBe('e1');
-    expect(pa?.interrupt, 'le tir hors de l’ordre d’Initiative').toBe(true);
+    expect(attaqueEnCours(banc.getState()), 'le tir hors de l’ordre d’Initiative').toMatchObject({ attackerId: 'h2', targetId: 'e1', interrupt: true });
+  });
+
+  it('le rang venu, le TIREUR seul renonce', () => {
+    pause();
+    viser(1, 'h2');
+    lancer();
+    expect([viser(0, null), viser(2, null)]).toEqual(['refusee', 'refusee']);
+    expect(viser(1, null)).toBe('appliquee');
+    const s = banc.getState();
+    expect([s.preemptAiming, s.pendingRoundStart, s.battle!.tirsRapides, s.battle!.order[s.battle!.turn], s.battle!.acted]).toEqual([null, null, undefined, 'h2', false]);
   });
 
   it('declencherLeTirPreventif est la machinerie du clic (#3370) : hors allowlist, même pour le tireur', () => {
@@ -145,6 +162,7 @@ describe('#1050 — Tir rapide (Talent) : l’invité arme sa visée et tire pen
     setup({ mode: 'local', mySeat: 0, ownership: {}, slots: [0, 0, 0, 0] }, -1);
     banc.setState({ pendingRoundStart: { round: 2 } as never });
     banc.getState().fenetreChoisir('debutDuRound', 'viser', 'h2');
+    banc.getState().fenetreValider('debutDuRound');
     expect(banc.getState().preemptAiming).toBe('h2');
     cliquerSurLeCombattant(banc.getState, 'e1');
     expect(attaqueEnCours(banc.getState())?.interrupt).toBe(true);

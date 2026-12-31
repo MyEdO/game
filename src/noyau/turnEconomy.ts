@@ -28,7 +28,7 @@ export function canActFirst(c: Combatant, battle: BattleState, cat: Catalogue = 
  *  contrôle (`controlsCombatant`) et qui peuvent agir en premier (`canActFirst`). Vide hors pause. LDB 17 l.25. */
 export function actFirstIds(s: Jeu & Partial<CatalogueDeLaPartie>): string[] {
   const battle = s.battle;
-  if (!battle || battle.over || !s.pendingRoundStart) return [];
+  if (!battle || battle.over || !s.pendingRoundStart || s.preemptAiming) return [];
   return battle.order.filter((id) => {
     const c = inBattleId(battle, id);
     return !!c && controlsCombatant(s, c) && canActFirst(c, battle, catalogueDu(s));

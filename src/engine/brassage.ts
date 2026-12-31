@@ -57,8 +57,8 @@ const estIngredient = (it: Pick<ItemInstance, 'trappingId'>, cat: Catalogue): bo
   it.trappingId !== undefined && it.trappingId === entreeDe('regles', 'brassage-de-potion', cat)?.brassage?.ingredients.id;
 
 /** Date à la minute `le` les ingrédients de potion `it` ; un autre objet reste tel quel. Mute `it`. VDM 75 l.259 */
-export function daterLesIngredients(it: ItemInstance, le: number, cat: Catalogue): void {
-  if (estIngredient(it, cat)) it.preparee = { le };
+export function daterLesIngredients(it: ItemInstance, le: number | undefined, cat: Catalogue): void {
+  if (estIngredient(it, cat)) it.preparee = { le: garanti(le, it.uid, 'heure de jeu') };
 }
 
 /** Les ingrédients de la potion `potion` que `h` porte et que la voie `voie` admet à la minute `maintenant` : ni gâtés, ni récoltés sans

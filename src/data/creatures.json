@@ -587,7 +587,7 @@
     "traits": [
       {
         "id": "animosite",
-        "arg": "deux au choix"
+        "arg": "un au choix"
       },
       {
         "id": "arme",
@@ -1086,6 +1086,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "F",
       "tenue": "hors-la-loi",
       "armurePortee": true
     },
@@ -1169,6 +1170,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "sorcier"
     },
     "followsCharacterRules": true,
@@ -1357,6 +1359,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "F",
       "tenue": "sorcier"
     },
     "followsCharacterRules": true,
@@ -6199,6 +6202,7 @@
     },
     "appearance": {
       "species": "troll",
+      "sex": "M",
       "tenue": "nu"
     },
     "grantGroups": [
@@ -11351,6 +11355,7 @@
     "spells": [],
     "appearance": {
       "species": "humain",
+      "sex": "F",
       "tenue": "spadassin",
       "armurePortee": true
     },
@@ -24319,6 +24324,7 @@
     },
     "appearance": {
       "species": "ogre",
+      "sex": "M",
       "armurePortee": true,
       "habit": {
         "id": "atours-d-isrogdal"
@@ -24862,6 +24868,7 @@
     },
     "appearance": {
       "species": "ogre",
+      "sex": "M",
       "habit": {
         "id": "habit-d-artur"
       }
@@ -25316,6 +25323,7 @@
     },
     "appearance": {
       "species": "skaven",
+      "sex": "M",
       "armurePortee": true,
       "habit": {
         "id": "armure-de-gnawretch"
@@ -25459,6 +25467,7 @@
     },
     "appearance": {
       "species": "skaven",
+      "sex": "M",
       "habit": {
         "id": "habit-de-kanker-flett"
       }
@@ -25616,6 +25625,7 @@
     },
     "appearance": {
       "species": "skaven",
+      "sex": "M",
       "habit": {
         "id": "habit-de-skree"
       },
@@ -25771,6 +25781,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "garde",
       "armurePortee": true
     },
@@ -25929,6 +25940,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "F",
       "tenue": "garde",
       "armurePortee": true
     },
@@ -26162,6 +26174,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "chevalier",
       "armurePortee": true
     },
@@ -26308,6 +26321,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "medecin"
     },
     "followsCharacterRules": true,
@@ -26465,6 +26479,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "F",
       "tenue": "bailli"
     },
     "followsCharacterRules": true,
@@ -26558,6 +26573,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "marchand"
     },
     "followsCharacterRules": true,
@@ -26683,6 +26699,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "F",
       "tenue": "apothicaire"
     },
     "followsCharacterRules": true,
@@ -26817,6 +26834,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "F",
       "tenue": "charlatan"
     },
     "followsCharacterRules": true,
@@ -26964,6 +26982,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "intendant"
     },
     "followsCharacterRules": true,
@@ -27063,6 +27082,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "F",
       "tenue": "artisan"
     },
     "followsCharacterRules": true,
@@ -27213,6 +27233,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "F",
       "tenue": "sorcier"
     },
     "followsCharacterRules": true,
@@ -27333,6 +27354,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "sorcier-dissident"
     },
     "followsCharacterRules": true,
@@ -27451,6 +27473,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "pretre"
     },
     "followsCharacterRules": true,
@@ -27689,6 +27712,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "sorcier"
     },
     "followsCharacterRules": true,
@@ -27971,6 +27995,7 @@
     },
     "appearance": {
       "species": "halfling",
+      "sex": "M",
       "habit": {
         "id": "manteau-aux-clefs"
       },
@@ -28131,6 +28156,7 @@
     },
     "appearance": {
       "species": "nain",
+      "sex": "M",
       "habit": {
         "id": "robe-d-alfric"
       },
@@ -28533,6 +28559,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "ranconneur",
       "armurePortee": true
     },
@@ -28650,6 +28677,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "F",
       "tenue": "agitateur"
     },
     "followsCharacterRules": true,
@@ -28816,6 +28844,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "F",
       "tenue": "conseiller"
     },
     "followsCharacterRules": true,
@@ -28951,6 +28980,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "entremetteur"
     },
     "followsCharacterRules": true,
@@ -29073,6 +29103,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "F",
       "tenue": "flagellant"
     },
     "followsCharacterRules": true,
@@ -29245,6 +29276,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "F",
       "tenue": "pretre"
     },
     "followsCharacterRules": true,
@@ -29889,6 +29921,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "armurePortee": true
     },
     "followsCharacterRules": true,
@@ -30092,6 +30125,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "artisan"
     },
     "followsCharacterRules": true,
@@ -30227,6 +30261,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "F",
       "tenue": "agitateur"
     },
     "followsCharacterRules": true,
@@ -30551,6 +30586,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "receleur"
     },
     "followsCharacterRules": true,
@@ -30701,6 +30737,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "saltimbanque"
     },
     "followsCharacterRules": true,
@@ -30857,6 +30894,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "F",
       "tenue": "colporteur"
     },
     "followsCharacterRules": true,
@@ -31008,6 +31046,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "F",
       "tenue": "marin"
     },
     "followsCharacterRules": true,
@@ -33130,6 +33169,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "marin",
       "armurePortee": true
     },
@@ -33474,6 +33514,7 @@
     },
     "appearance": {
       "species": "nain",
+      "sex": "M",
       "habit": {
         "id": "habit-de-long-drong"
       }
@@ -33819,6 +33860,7 @@
     ],
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "armurePortee": true,
       "habit": {
         "id": "habit-de-champion-norse"
@@ -34197,6 +34239,7 @@
     },
     "appearance": {
       "species": "skaven",
+      "sex": "M",
       "armurePortee": true,
       "habit": {
         "id": "armure-de-vrisk"
@@ -34442,6 +34485,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "marin",
       "armurePortee": true
     },
@@ -76508,7 +76552,8 @@
       "note": "LRC 077 l.48-58 ; LRC 008 l.5"
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "sex": "M"
     },
     "grantGroups": [
       "skaven"
@@ -112302,6 +112347,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "chevalier"
     },
     "followsCharacterRules": true,
@@ -112471,6 +112517,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "habit": {
         "id": "robe-de-pretre-de-morr"
       }
@@ -112855,6 +112902,7 @@
     },
     "appearance": {
       "species": "nain",
+      "sex": "M",
       "habit": {
         "id": "habit-de-bouffon"
       }
@@ -113035,6 +113083,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "cavalier"
     },
     "followsCharacterRules": true,
@@ -114475,6 +114524,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "receleur"
     },
     "followsCharacterRules": true,
@@ -114740,6 +114790,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "habit": {
         "id": "peaux-de-pretre-de-taal"
       }
@@ -115308,6 +115359,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "chasseur-de-primes"
     },
     "followsCharacterRules": true,
@@ -115539,6 +115591,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "habit": {
         "id": "peaux-de-vitki"
       }
@@ -115809,6 +115862,7 @@
     },
     "appearance": {
       "species": "skaven",
+      "sex": "M",
       "habit": {
         "id": "robe-de-lord-skrolk"
       }
@@ -116275,7 +116329,8 @@
       ]
     },
     "appearance": {
-      "species": "skink"
+      "species": "skink",
+      "sex": "M"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -116454,7 +116509,8 @@
       ]
     },
     "appearance": {
-      "species": "homme-lezard"
+      "species": "homme-lezard",
+      "sex": "M"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -117503,6 +117559,7 @@
     },
     "appearance": {
       "species": "goule",
+      "sex": "M",
       "habit": {
         "id": "robe-de-black-jens"
       }
@@ -117885,7 +117942,8 @@
       ]
     },
     "appearance": {
-      "species": "vampire"
+      "species": "vampire",
+      "sex": "M"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -118200,6 +118258,7 @@
     },
     "appearance": {
       "species": "haut-elfe",
+      "sex": "M",
       "tenue": "maitre-des-epees"
     },
     "followsCharacterRules": true,
@@ -118464,6 +118523,7 @@
     },
     "appearance": {
       "species": "haut-elfe",
+      "sex": "M",
       "couleurs": {
         "cheveux": {
           "id": "cheveux-noirs"
@@ -118689,7 +118749,8 @@
       ]
     },
     "appearance": {
-      "species": "skink"
+      "species": "skink",
+      "sex": "M"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -119515,6 +119576,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "naufrageur"
     },
     "followsCharacterRules": true,
@@ -119678,6 +119740,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "naufrageur"
     },
     "followsCharacterRules": true,
@@ -124589,6 +124652,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "contrebandier"
     },
     "followsCharacterRules": true,
@@ -128305,6 +128369,7 @@
     },
     "appearance": {
       "species": "nain",
+      "sex": "M",
       "tenue": "brise-fer"
     },
     "followsCharacterRules": true,
@@ -129944,6 +130009,7 @@
     },
     "appearance": {
       "species": "gor",
+      "sex": "M",
       "habit": {
         "id": "habit-de-skrakk"
       },
@@ -130112,6 +130178,7 @@
     },
     "appearance": {
       "species": "gor",
+      "sex": "M",
       "habit": {
         "id": "armure-d-ungrakk"
       }
@@ -130265,6 +130332,7 @@
     },
     "appearance": {
       "species": "gor",
+      "sex": "M",
       "habit": {
         "id": "habit-de-chamane-bray"
       }
@@ -130394,6 +130462,7 @@
     },
     "appearance": {
       "species": "ungor",
+      "sex": "M",
       "habit": {
         "id": "habit-de-guzgog"
       }
@@ -132426,6 +132495,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "garde",
       "armurePortee": true
     },
@@ -132598,6 +132668,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "garde",
       "armurePortee": true
     },
@@ -133847,6 +133918,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "habit": {
         "id": "robe-de-necromancien"
       }
@@ -135738,7 +135810,8 @@
       "note": "MSRC 37 l.27"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "M"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -135850,7 +135923,8 @@
       "note": "MSRC 37 l.49"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "F"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -135974,7 +136048,8 @@
       "note": "MSRC 37 l.77"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "F"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -136086,7 +136161,8 @@
       "note": "MSRC 37 l.105"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "M"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -136215,7 +136291,8 @@
       "note": "MSRC 37 l.127"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "F"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -136333,7 +136410,8 @@
       "note": "MSRC 37 l.165"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "F"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -136443,7 +136521,8 @@
       "note": "MSRC 37 l.187"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "M"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -136597,7 +136676,8 @@
       "note": "MSRC 37 l.217"
     },
     "appearance": {
-      "species": "nain"
+      "species": "nain",
+      "sex": "M"
     },
     "grantGroups": [
       "nain"
@@ -136716,7 +136796,8 @@
       "note": "MSRC 37 l.255"
     },
     "appearance": {
-      "species": "halfling"
+      "species": "halfling",
+      "sex": "F"
     },
     "grantGroups": [
       "halfling"
@@ -136830,7 +136911,8 @@
       "note": "MSRC 37 l.281"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "M"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -136943,7 +137025,8 @@
       "note": "MSRC 37 l.309"
     },
     "appearance": {
-      "species": "nain"
+      "species": "nain",
+      "sex": "F"
     },
     "grantGroups": [
       "nain"
@@ -137123,7 +137206,8 @@
       "note": "MSRC 17 l.11"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "M"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -137395,7 +137479,8 @@
       "note": "MSRC 17 l.53"
     },
     "appearance": {
-      "species": "vampire"
+      "species": "vampire",
+      "sex": "M"
     },
     "grantGroups": [
       "mort-vivant"
@@ -137573,7 +137658,8 @@
       "page": 46
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "M"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -137716,7 +137802,8 @@
       "page": 53
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "M"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -138171,7 +138258,8 @@
       "note": "LRC 093 l.77"
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "sex": "M"
     },
     "grantGroups": [
       "skaven"

@@ -1180,7 +1180,7 @@ export const ecran = {
   'ecran.compendium.familles': 'Familles',
   'ecran.compendium.fermer': 'Fermer',
   'ecran.compendium.identifiant': 'Identifiant',
-  'ecran.compendium.maison': 'Maison : {raison}',
+  'ecran.compendium.maison': 'Valeur maison',
   'ecran.compendium.modifier': 'Modifier',
   'ecran.compendium.rechercher': 'Rechercher dans tout le Compendium',
   'ecran.compendium.resultats': 'Résultats',

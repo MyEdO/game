@@ -34,10 +34,8 @@ export interface DefenseDue {
   /** Contexte d'OPPOSITION de l'attaque figée, transporté À L'IDENTIQUE de l'appel inline
    *  (`resolveAttack` → `resolveMelee`/`finishMelee`) : sans lui, la MÊME attaque n'infligerait pas les
    *  mêmes Dégâts selon qu'elle traverse ou non la fenêtre.
-   *  `env` = modificateurs de scène/situation du breakdown d'attaque ; `withhold` = « Retenir ses coups »
-   *  (AA 45 l.37-39) ; `dmgProxy` = ce qui change les Dégâts sans toucher au jet (`dmgProxyDuCoup`, LDB 14 l.181 ; CRB 115 l.220). */
+   *  `env` = modificateurs de scène/situation du breakdown d'attaque ; `dmgProxy` = ce qui change les Dégâts sans toucher au jet (`dmgProxyDuCoup`, LDB 14 l.181 ; CRB 115 l.220). */
   env?: LigneDeModificateur[];
-  withhold?: boolean;
   dmgProxy?: AttackOptions['dmgProxy'];
   /** Difficulté FIGÉE du jet d'attaque (#1153 L4), jeté avec un contexte (flanc, dos, distance) que l'étape ne rejoue pas. */
   atkCompo?: AttackComposition;

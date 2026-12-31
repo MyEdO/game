@@ -578,12 +578,13 @@ function saignementRetientLeReveil(c: Combatant, cat: Catalogue): boolean {
   return pionsPortes(c, COND.hemorragique) > 0 && regimeDesBlessures(cat).regime === 'crb';
 }
 
-/** Consomme la durée du sommeil sans annoncer un réveil empêché. CRB 042 l.55+135 */
+/** Consomme la durée du sommeil, ou l'effet qui le porte, sans annoncer un réveil empêché. CRB 042 l.55+135 */
 export function differerReveilDuDormeur(c: Combatant, echu: (x: ConditionInstance) => boolean, cat: Catalogue): boolean {
   const inc = inscriptible(c).conditions?.find((x) => x.id === COND.inconscient);
   if (!inc || !echu(inc) || !saignementRetientLeReveil(c, cat)) return false;
   delete inc.roundsLeft;
   delete inc.untilTime;
+  delete inc.derivedFrom;
   inc.reveilALArretDuSaignement = true;
   return true;
 }
@@ -1231,7 +1232,7 @@ function reconcilierEtatsDerives(c: Combatant, cat: Catalogue, maintenant: numbe
       if (immuniseALEtat(c, id, cat)) continue;
       inscriptible(c).conditions = portees; // la liste EXISTE dès qu'on y pose (porteur forgé sans `conditions`)
       const suites: Applique = [];
-      const perte = poserEtat(c, id, cibleN - porteN, null, { derivedFrom: { stacks: cibleN, ...marque } }, undefined, cat, suites);
+      const perte = poserEtat(c, id, cibleN - porteN, null, { derivedFrom: { stacks: cibleN, ...marque }, ...(src?.category === 'spells' && { causeDInconscience: 'sort' }) }, undefined, cat, suites); // CRB 038 l.92
       // #4948
       const r = voulu?.reste;
       sortie.push(entreeDeFait(c, { ...fait, valeur: cibleN - porteN, ...(r ? { duree: r.unite === 'rounds' ? { rounds: r.reste } : { minutes: r.reste } } : {}) }));
@@ -1249,12 +1250,11 @@ function reconcilierEtatsDerives(c: Combatant, cat: Catalogue, maintenant: numbe
   return sortie;
 }
 
-/** `c` dort : son Inconscient porte une durée (`aUneDuree`) et il a des Blessures. Lu par le réveil à
- *  l'attaque. LDB 47 l.267 ; LDB 72 l.18 */
-export function isMagicallyAsleep(c: Combatant): boolean {
-  const inc = c.conditions.find((x) => x.id === COND.inconscient);
-  return !!inc && aUneDuree(inc) && c.wounds.current > 0;
-}
+const porteLEtat = (e: ActiveEffect, id: string): boolean => !!e.passive?.some((o) => o.op === 'condition' && o.id.id === id);
+
+/** Les effets actifs venus de `source` qui portent l'État `id` de `c` (op `condition { carried }`). LDB 48 l.493 */
+export const porteursDeLEtat = (c: Combatant, id: string, source: EffectSource | undefined): ActiveEffect[] =>
+  (c.activeEffects ?? []).filter((e) => porteLEtat(e, id) && memeProvenance(e.source, source));
 
 /** Ce qu'un `testMod` lit du Test pour sa portée (`porteeDuTestMod`). */
 export type PorteeDuTest = Pick<EtatTestCtx, 'skill' | 'contexte' | 'psych' | 'vsGroups' | 'psychGroups' | 'domaine' | 'menace' | 'auToucher' | 'attaque'>;
@@ -2068,7 +2068,9 @@ export function echoirLesEffets(
   if (!effets?.length) return { echus: [], geles: [] };
   const geles = effets.filter((e) => echu(e) && !e.awaitingExtension && spellDurationPlusSource(e, cat));
   for (const e of geles) e.awaitingExtension = true;
-  return { geles, echus: removeActiveEffects(c, (e) => echu(e) && !e.awaitingExtension, recueil, cat) };
+  const finit = (e: ActiveEffect): boolean => echu(e) && !e.awaitingExtension;
+  if (effets.some((e) => finit(e) && porteLEtat(e, COND.inconscient))) differerReveilDuDormeur(c, (x) => !!x.derivedFrom?.stacks, cat);
+  return { geles, echus: removeActiveEffects(c, finit, recueil, cat) };
 }
 
 /** Un effet à Durée d'horloge échu à la minute `a` : seule comparaison d'échéance d'horloge. */
