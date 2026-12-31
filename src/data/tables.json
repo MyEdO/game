@@ -256,7 +256,8 @@
                 "entryId": "chambre-commune-voleur",
                 "entryCategory": "effectTableRows"
               }
-            }
+            },
+            "subi": true
           },
           "reussite": {
             "kind": "sequence",
@@ -7429,7 +7430,10 @@
                     ],
                     "avantUnTest": {
                       "sauf": [
-                        "calme"
+                        "calme",
+                        "resistance",
+                        "resistance-a-l-alcool",
+                        "esquive"
                       ]
                     }
                   }
@@ -7438,7 +7442,7 @@
             ]
           }
         },
-        "maison": "Hors combat, le Test de Calme se jette après le Test qu’il garde : raté, il le fait manquer. Le résultat est le même. En combat, il se passe une fois, au début du tour."
+        "maison": "Hors combat, le Test de Calme se jette après le Test qu’il garde : raté, il le fait manquer. Le résultat est le même. En combat, il se passe une fois, au début du tour. Résistance, Résistance à l’alcool et Esquive ne servent qu’à se défendre : aucun Test de Calme devant elles."
       },
       {
         "id": "mineure-vents-impetueux",
@@ -8896,7 +8900,10 @@
                     ],
                     "avantUnTest": {
                       "sauf": [
-                        "calme"
+                        "calme",
+                        "resistance",
+                        "resistance-a-l-alcool",
+                        "esquive"
                       ]
                     }
                   }
@@ -8905,7 +8912,7 @@
             ]
           }
         },
-        "maison": "Hors combat, le Test de Calme se jette après le Test qu’il garde : raté, il le fait manquer. Le résultat est le même. En combat, il se passe une fois, au début du tour."
+        "maison": "Hors combat, le Test de Calme se jette après le Test qu’il garde : raté, il le fait manquer. Le résultat est le même. En combat, il se passe une fois, au début du tour. Résistance, Résistance à l’alcool et Esquive ne servent qu’à se défendre : aucun Test de Calme devant elles."
       },
       {
         "id": "moderee-vents-impetueux",
@@ -23651,7 +23658,8 @@
                 "entryId": "voleurs",
                 "entryCategory": "effectTableRows"
               }
-            }
+            },
+            "subi": true
           },
           "reussite": {
             "kind": "sequence",
@@ -24190,7 +24198,8 @@
                 "entryId": "nature-hostile",
                 "entryCategory": "effectTableRows"
               }
-            }
+            },
+            "subi": true
           },
           "reussite": {
             "kind": "sequence",
@@ -24347,7 +24356,8 @@
                 "entryId": "equipement-endommage",
                 "entryCategory": "effectTableRows"
               }
-            }
+            },
+            "subi": true
           },
           "reussite": {
             "kind": "sequence",
@@ -25013,7 +25023,8 @@
                 "entryId": "attaques",
                 "entryCategory": "effectTableRows"
               }
-            }
+            },
+            "subi": true
           },
           "reussite": {
             "kind": "effet",
@@ -26477,7 +26488,8 @@
                 "entryCategory": "effectTableRows"
               }
             },
-            "contexte": "rencontreDExpedition"
+            "contexte": "rencontreDExpedition",
+            "subi": true
           },
           "reussite": {
             "kind": "sequence",
@@ -26518,7 +26530,8 @@
                       "entryCategory": "effectTableRows"
                     }
                   },
-                  "contexte": "rencontreDExpedition"
+                  "contexte": "rencontreDExpedition",
+                  "subi": true
                 },
                 "reussite": {
                   "kind": "sequence",
@@ -26582,7 +26595,8 @@
                 "entryCategory": "effectTableRows"
               }
             },
-            "contexte": "rencontreDExpedition"
+            "contexte": "rencontreDExpedition",
+            "subi": true
           },
           "reussite": {
             "kind": "sequence",
@@ -26695,7 +26709,8 @@
                 "entryCategory": "effectTableRows"
               }
             },
-            "contexte": "rencontreDExpedition"
+            "contexte": "rencontreDExpedition",
+            "subi": true
           },
           "reussite": {
             "kind": "sequence",
@@ -26836,7 +26851,8 @@
                 "entryCategory": "effectTableRows"
               }
             },
-            "contexte": "rencontreDExpedition"
+            "contexte": "rencontreDExpedition",
+            "subi": true
           },
           "reussite": {
             "kind": "sequence",
@@ -27435,7 +27451,8 @@
                 "entryCategory": "effectTableRows"
               }
             },
-            "contexte": "rencontreDExpedition"
+            "contexte": "rencontreDExpedition",
+            "subi": true
           },
           "reussite": {
             "kind": "sequence",
@@ -35552,7 +35569,8 @@
                   "mod": 30
                 }
               ]
-            }
+            },
+            "subi": true
           },
           "reussite": {
             "kind": "sequence",
@@ -39526,7 +39544,8 @@
                   "adversaire": {
                     "id": "chien-de-chasse"
                   }
-                }
+                },
+                "subi": true
               },
               "reussite": {
                 "kind": "sequence",
@@ -39577,7 +39596,8 @@
                 "skill": {
                   "id": "survie-en-exterieur"
                 },
-                "difficulty": "difficile"
+                "difficulty": "difficile",
+                "subi": true
               },
               "reussite": {
                 "kind": "sequence",
@@ -41835,7 +41855,8 @@
                 "entryId": "marche-penible",
                 "entryCategory": "effectTableRows"
               }
-            }
+            },
+            "subi": true
           },
           "reussite": {
             "kind": "sequence",
@@ -42027,7 +42048,8 @@
                 "entryId": "gouffre-beant",
                 "entryCategory": "effectTableRows"
               }
-            }
+            },
+            "subi": true
           },
           "reussite": {
             "kind": "sequence",
@@ -64436,7 +64458,8 @@
                 "entryId": "piege-assommoir",
                 "entryCategory": "effectTableRows"
               }
-            }
+            },
+            "subi": true
           },
           "reussite": {
             "kind": "sequence",
@@ -64520,7 +64543,8 @@
                 "entryId": "piege-assommoir-au-filet",
                 "entryCategory": "effectTableRows"
               }
-            }
+            },
+            "subi": true
           },
           "reussite": {
             "kind": "sequence",
@@ -64599,7 +64623,8 @@
                 "entryId": "piege-fosse-a-pieux",
                 "entryCategory": "effectTableRows"
               }
-            }
+            },
+            "subi": true
           },
           "reussite": {
             "kind": "sequence",
@@ -64619,7 +64644,8 @@
                   "entryId": "piege-fosse-a-pieux",
                   "entryCategory": "effectTableRows"
                 }
-              }
+              },
+              "subi": true
             },
             "reussite": {
               "kind": "sequence",
@@ -64683,7 +64709,8 @@
                 "entryId": "piege-collet",
                 "entryCategory": "effectTableRows"
               }
-            }
+            },
+            "subi": true
           },
           "reussite": {
             "kind": "sequence",
@@ -65558,7 +65585,8 @@
                 "entryId": "sylvanie-observateur",
                 "entryCategory": "effectTableRows"
               }
-            }
+            },
+            "subi": true
           },
           "reussite": {
             "kind": "sequence",
@@ -66269,7 +66297,8 @@
                 "entryId": "sylvanie-esprits-maudits",
                 "entryCategory": "effectTableRows"
               }
-            }
+            },
+            "subi": true
           },
           "reussite": {
             "kind": "sequence",
@@ -76132,7 +76161,8 @@
                 "entryId": "nature-betes-en-chasse",
                 "entryCategory": "effectTableRows"
               }
-            }
+            },
+            "subi": true
           },
           "reussite": {
             "kind": "sequence",
@@ -79277,7 +79307,8 @@
                     "entryId": "reik-fete-sur-l-eau",
                     "entryCategory": "effectTableRows"
                   }
-                }
+                },
+                "subi": true
               },
               "reussite": {
                 "kind": "sequence",
@@ -79756,7 +79787,8 @@
                     "entryId": "reik-prototype-nain",
                     "entryCategory": "effectTableRows"
                   }
-                }
+                },
+                "subi": true
               },
               "reussite": {
                 "kind": "sequence",
@@ -81757,7 +81789,8 @@
                     "entryId": "skygg-colonie-de-rats",
                     "entryCategory": "effectTableRows"
                   }
-                }
+                },
+                "subi": true
               },
               "reussite": {
                 "kind": "sequence",

@@ -82,6 +82,7 @@ export const magie = {
   'incantation.issue.maladresse': 'Maladresse — Incantation Imparfaite / Colère des dieux',
   'incantation.issue.tropFaible': 'Réussite trop faible : DR {dr} < NI {ni}',
   'incantation.issue.echec': 'Incantation échouée',
+  'incantation.issue.retenue': 'Le Sort n’est pas lancé, faute d’avoir gardé ses moyens',
   'incantation.issue.nonMaitrisee': 'Incantation impossible : {competence} non maîtrisée',
   'rune.inconnue': 'une rune',
   'rune.defaut.consumee': 'elle agit encore une minute, puis détruit l’objet et toutes ses runes',

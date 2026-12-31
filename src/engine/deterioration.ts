@@ -16,7 +16,7 @@ import { valeurAuxDes } from './formule';
 import type { Formula } from './ops/formules';
 import type { Combatant, ItemInstance } from './types';
 
-/** Ce qu'une potion détériorée fait de plus : `flow`, sous le nom `label`, `apres` minutes. VDM 75 l.82 */
+/** Ce qu'une potion détériorée fait de plus : `flow`, sous le nom `label`, `apres` minutes. VDM 75 l.84 */
 export interface SuiteDeDeterioration { label: ReturnType<typeof dataLabel>; flow: Flow; apres?: number }
 
 /** La détérioration d'une potion bue : l'effet voulu joue-t-il, et ce qui s'y ajoute. VDM 75 l.60 */
@@ -44,7 +44,7 @@ function issueDuRisque(item: ItemInstance, { maintenant, lancer, cat }: Prise): 
 }
 
 /** Les ops `ops` jouées à la minute `debut`, leurs tables dépliées et leurs temps tirés ; et ce que leurs rangées à conséquence
- *  font de leur côté, `apres` minutes. VDM 75 l.82, l.190 */
+ *  font de leur côté, `apres` minutes. VDM 75 l.84, l.190 */
 function opsLiees(ops: readonly GameOp[], debut: number, apres: number, prise: Prise): { feuilles: { ops: GameOp[]; untilTime?: number }[]; suites: SuiteDeDeterioration[] } {
   const { buveur, lancer, cat } = prise;
   const lire = (f: Formula | undefined): number => (f === undefined ? 0 : valeurAuxDes(f, buveur, lancer, cat));

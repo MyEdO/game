@@ -590,7 +590,7 @@ describe('chaque potion du catalogue n’agit qu’après son temps de réaction
   });
 });
 
-describe('ce qui retient un Test hors combat (VDM 75 l.82, l.211, l.391)', () => {
+describe('ce qui retient un Test hors combat (VDM 75 l.86, l.211, l.391)', () => {
   const pose = (effet: string): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'effetDurable', effet } as never] } });
   const REUSSI = 'bonne-impression', RATE = 'mauvaise-humeur';
   /** Le buveur entreprend le Test `spec`, réussi ; puis la garde, si elle s'ouvre, tombe sur `calme`. */
@@ -608,11 +608,12 @@ describe('ce qui retient un Test hors combat (VDM 75 l.82, l.211, l.391)', () =>
   };
   const vapeurs = () => subir('mineure', 77);
   const CHARME = { skill: { id: 'charme' } };
-  it('les Vapeurs : un Test de Compétence réussi attend le Calme, dont l’échec le fait manquer ; ni le Calme, ni une Caractéristique', () => {
+  it('les Vapeurs : un Test de Compétence réussi attend le Calme, dont l’échec le fait manquer ; ni le Calme, ni une défense, ni une Caractéristique', () => {
     expect(entreprendre(vapeurs(), CHARME, 1)).toEqual([['charme intermediaire', 'calme accessible'], true, false]);
     expect(entreprendre(vapeurs(), CHARME, 90)).toEqual([['charme intermediaire', 'calme accessible'], false, true]);
     expect(entreprendre(vapeurs(), { skill: { id: 'calme' } }, 90)).toEqual([['calme intermediaire'], true, false]);
     expect(entreprendre(vapeurs(), { characteristic: 'force' }, 90)).toEqual([['force intermediaire'], true, false]);
+    for (const id of ['resistance', 'resistance-a-l-alcool', 'esquive']) expect(entreprendre(vapeurs(), { skill: { id } }, 90), id).toEqual([[`${id} intermediaire`], true, false]);
   });
   it('l’Ahurissement ne garde que les Tests Complexes ou plus durs', () => {
     expect(entreprendre(subir('extreme', 47), CHARME, 90)).toEqual([['charme intermediaire'], true, false]);

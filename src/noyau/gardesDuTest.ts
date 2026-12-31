@@ -1,7 +1,7 @@
 /**
  * LES GARDES D'UN TEST (`testDAgir.avantUnTest`) : ce que ses effets exigent de son porteur avant un Test de Compétence qu'il
  * entreprend hors combat. `entrepris`, à la déclaration d'un genre d'étape, les passe seul.
- * VDM 75 l.82, l.211, l.391
+ * VDM 75 l.86, l.211, l.391
  */
 import { aggregateBatchStep } from './agregatDeBande';
 import { deciderLEtape, jetDeLaRangee, jetDeLEtape, purposeDeLaCascadeEnCours, pushStep, type CascadeApplier } from './cascade';
@@ -49,7 +49,7 @@ function testsDeLEtape(get: Get, etape: CascadeStep): (Pick<CascadeStep, 'result
 }
 
 /** Les gardes que les Tests jetés de `etape` rencontrent chez leurs porteurs, hors combat ; aucune devant un Test subi, celui
- *  de l'étape ou d'une rangée, ni devant un Test simple déjà manqué. VDM 75 l.82, l.211, l.391 */
+ *  de l'étape ou d'une rangée, ni devant un Test simple déjà manqué. VDM 75 l.86, l.211, l.391 */
 export function gardesDe(get: Get, etape: CascadeStep): GardeDeTest[] {
   if (etape.meta?.gardes || etape.meta?.subi || etape.meta?.testDeScene?.subi || get().battle) return [];
   const { catalogue } = get();
@@ -128,7 +128,7 @@ function rendreLesRangees(steps: readonly CascadeStep[], jugee: CascadeStep): vo
 /**
  * L'applier d'un genre dont le Test de Compétence est ENTREPRIS : les gardes de ses porteurs se jettent une fois par Test, puis
  * `applier` juge le Test, manqué par qui a manqué la sienne. Un Test manqué qui laisse un choix le rend à son joueur.
- * VDM 75 l.82, l.211, l.391
+ * VDM 75 l.86, l.211, l.391
  */
 export function entrepris(applier: CascadeApplier): CascadeApplier {
   return (get, set, step, hero, ctx) => {

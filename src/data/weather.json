@@ -1138,7 +1138,8 @@
               "entryId": "pluie-torrentielle",
               "entryCategory": "weatherConditions"
             }
-          }
+          },
+          "subi": true
         },
         "reussite": {
           "kind": "sequence",
@@ -1313,7 +1314,8 @@
                   "entryId": "tempete-tropicale",
                   "entryCategory": "weatherConditions"
                 }
-              }
+              },
+              "subi": true
             },
             "reussite": {
               "kind": "sequence",
@@ -1539,7 +1541,8 @@
               "entryId": "tunnel-delabre",
               "entryCategory": "weatherConditions"
             }
-          }
+          },
+          "subi": true
         },
         "reussite": {
           "kind": "sequence",
