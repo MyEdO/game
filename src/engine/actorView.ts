@@ -35,12 +35,14 @@ import { estAVoiles } from './shipBuild';
 import { competencesTenues } from './competencesTenues';
 import { possesses, skillBaseValue } from './skills';
 import { sourcesDArmureA } from './armourBypass';
+import { paDeLaPiece, piecesPorteesA } from './pieceDArmure';
 import { LOCALISATIONS_DE_COUP } from './localisations';
 import { effectiveWeaponDamage } from './weaponDamage';
 import { armeAPoudre } from './oups';
 import { weaponIdentity } from './items/arme';
+import { isHeld } from './weaponLoad';
 import { sortsConnus } from './sortsDuPnj';
-import { effetsAgissants } from './suspension';
+import { effetsAgissants, sequellesAgissantes } from './suspension';
 import { champParesseux } from '../lib/paresseux';
 import { effectiveMovement } from './encumbrance';
 import { meleeReachRank } from './engagement';
@@ -59,7 +61,7 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
   if (!c) return undefined;
   const chaosDomain = chaosDomainOf(c, cat);
   const sortsDesEtats = sortsDesEtatsDe(c);
-  const vue: ActorView = {
+  const immediats: Omit<ActorView, 'chars'> = {
     id: c.id, woundsCurrent: c.wounds.current, woundsMax: c.wounds.max, size: SIZE_ORDER[effectiveSize(c.size)],
     cranDeTaille: cranDeTaille(c.size, cat),
     advantage: elanDe(c), camp: campOf(c),
@@ -71,7 +73,6 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
     ...(chaosDomain ? { chaosDomain } : {}),
     // États psy ACTIFS : ni un trait ciblé RÉSISTÉ (`active:false`), ni une Peur surmontée. LDB 21 l.25
     psych: afflictionsDe(c, cat).filter((p) => (p.type === PSY.peur ? sousPeur(p) : p.active !== false)).map((p) => p.type),
-    chars: caracteristiquesEffectives(c, cat),
     navire: estNavire(c, cat),
     voiles: estAVoiles(c, cat),
     structure: isStructure(c),
@@ -80,10 +81,14 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
     ...(c.bodyShape ? { forme: c.bodyShape } : {}),
     ...(c.dosesDuJour ? { dosesDuJour: c.dosesDuJour } : {}),
   };
+  const vue = immediats as ActorView;
+  champParesseux(vue, 'chars', () => caracteristiquesEffectives(c, cat));
+  champParesseux(vue, 'objetsPortes', () => (c.items ?? []).filter((it) => isHeld(c, it)));
   champParesseux(vue, 'sorts', () => sortsConnus(c, cat));
   champParesseux(vue, 'objetsAgissants', () => effetsAgissants(c).flatMap((e) => (e.source?.kind === 'objet' ? [e.source.id] : [])));
   champParesseux(vue, 'effetsDurables', () => effetsAgissants(c).flatMap((e) => (e.effectId ? [{ effet: e.effectId, surLeSort: e.surLeSort, localisation: e.localisation, groupe: e.groupe }] : [])));
-  champParesseux(vue, 'sequelles', () => (c.traumas ?? []).flatMap((x) => (x.traumaId ? [x.traumaId] : [])));
+  champParesseux(vue, 'sequelles', () => sequellesAgissantes(c).flatMap((x) => (x.traumaId ? [x.traumaId] : [])));
+  champParesseux(vue, 'maladies', () => (c.diseases ?? []).flatMap((d) => (d.phase === 'sequelle' ? [] : [d.id])));
   // `aPassifVisible` rebalaie tout le collecteur `passiveMods` (séquelles, maladies, faim/soif, ivresse…).
   champParesseux(vue, 'visiblePassive', () => aPassifVisible(c, cat));
   champParesseux(vue, 'immunitePsychologique', () => isPsychImmune(c, undefined, cat)); // CRB 115 l.136
@@ -98,7 +103,9 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
     return Math.max(0, ...possedees({ id }).map((r) => skillBaseValue(c, { skill: r }, cat, (k) => vue.chars[k])));
   }));
   vue.possede = (ref) => possedees(ref).length > 0;
-  champParesseux(vue, 'armureDuCorps', () => sourcesDArmureA(c, 'corps', cat).filter((a) => a.portee).reduce((n, a) => n + a.pa, 0));
+  vue.armureA = (loc, uid) => uid !== undefined ? piecesPorteesA(c, loc, cat).reduce((n, p) => (p.uid === uid ? n + paDeLaPiece(p, cat) : n), 0) : sourcesDArmureA(c, loc, cat).filter((a) => a.portee).reduce((n, a) => n + a.pa, 0);
+  champParesseux(vue, 'armureDuCorps', () => vue.armureA!('corps'));
+  champParesseux(vue, 'armureDeLaTete', () => vue.armureA!('tete'));
   champParesseux(vue, 'armureDeMetal', () => LOCALISATIONS_DE_COUP.flatMap((loc) => sourcesDArmureA(c, loc, cat)).filter((a) => a.portee && a.matiere === 'metal').reduce((n, a) => n + a.pa, 0));
   champParesseux(vue, 'altitude', () => Math.max(altitudeDe(c, cat), (c.altitude ?? 0) * METRES_PAR_PIED));
   champParesseux(vue, 'enCourse', () => (c.aCouru ? 1 : 0));

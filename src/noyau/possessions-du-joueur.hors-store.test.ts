@@ -7,7 +7,7 @@
  */
 import { activiteOuverte } from './interlude.testkit';
 import { describe, it, expect } from 'vitest';
-import { creerPartie, type EntreesDeLaPartie, type EtatDeJeu, type Intention, type Partie } from './index';
+import { creerPartie, type EntreesDeLaPartie, type EtatDeJeu, type Intention } from './index';
 import { initialNet, type Jeu, type NetState } from './etat';
 import { ACTIONS_INVITEES, type ActionDeClasse } from './classesDesActions';
 import { refusDeLIntention, refusDuSiege } from './intentionsDeSiege';
@@ -16,7 +16,7 @@ import { siegeDe } from './sieges';
 import { resoutLaRangeeIci } from './cascade';
 import { ditParLAppel, ouvrirLeBanc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import { etatAttable, ALDO, BRUNA } from './taverneAttablee.testkit';
+import { etatAttable, ALDO, BRUNA, horsJournal } from './taverneAttablee.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
@@ -56,15 +56,13 @@ const CIBLE_DE_BRUNA: Readonly<Partial<Record<VerbeDuProprietaire, string>>> = {
   prendreLaPanoplie: BRUNA.id,
   donnerDesPx: CHIEN.uid, renommerLaPossession: MULE.uid, remiserLaPossession: CHIEN.uid, recupererLaPossession: MULE.uid, debarquer: MULE.uid,
   monterLaBete: CHIEN.uid, quitterLaSelle: CHIEN.uid, attelerLaBete: CHIEN.uid, detelerLaBete: CHIEN.uid, forcerLaBete: CHIEN.uid, menagerLaBete: CHIEN.uid, cederLaPossession: CHIEN.uid, embarquer: CHIEN.uid,
-  equiperLObjet: OBJET_DE_BRUNA.uid, rangerLObjet: OBJET_DE_LA_MULE.uid, poserLApparence: OBJET_DE_BRUNA.uid, designerLObjet: OBJET_DE_BRUNA.uid, nourrirLObjet: OBJET_DE_BRUNA.uid, libererLOccupant: OBJET_DE_BRUNA.uid,
+  equiperLObjet: OBJET_DE_BRUNA.uid, rangerLObjet: OBJET_DE_LA_MULE.uid, poserLApparence: OBJET_DE_BRUNA.uid, poserLeRangement: OBJET_DE_BRUNA.uid, designerLObjet: OBJET_DE_BRUNA.uid, nourrirLObjet: OBJET_DE_BRUNA.uid, libererLOccupant: OBJET_DE_BRUNA.uid,
   entrainerLaProthese: OBJET_DE_BRUNA.uid, transmettreLObjet: OBJET_DE_LA_MULE.uid, evaluerLObjet: OBJET_DE_BRUNA.uid,
 };
 const VERBES = Object.keys(CIBLE_DE_BRUNA) as VerbeDuProprietaire[];
 /** La même cible côté Aldo, pour un verbe du héros : Aldo lui-même. */
 const surAldo = (verbe: VerbeDuProprietaire): string | undefined => (CIBLE_DE_BRUNA[verbe] === BRUNA.id ? ALDO.id : undefined);
 
-/** L'état sans journal ni bannière de refus : ce qu'un geste refusé ne doit pas changer. */
-const horsJournal = (partie: Partie): string => JSON.stringify({ ...partie.etat(), journal: undefined, lignesAuJournal: undefined, faitsDuTour: undefined, refus: undefined });
 const intention = (verbe: string, args: unknown[], siege?: number): Intention => ({ type: verbe, args, ...(siege === undefined ? {} : { siege }) }) as unknown as Intention;
 
 /** Chaque régime : la session et le siège de Bruna. */
@@ -98,7 +96,7 @@ describe('#5287 — chaque verbe de ce que possède un héros, au siège de son 
         const avant = horsJournal(partie);
         const appel = partie.envoyer(intention(verbe, [CIBLE_DE_BRUNA[verbe]]));
         expect([appel.issue, ditParLAppel(partie, appel)], verbe).toEqual(['appliquee', { journal: [], refus: { motif: 'jetFerme', fermeture: 'horsSiege' } }]);
-        expect(horsJournal(partie), `${verbe} s’est joué chez l’hôte sur Bruna`).toBe(avant);
+        expect(horsJournal(partie), `${verbe} s’est joué chez l’hôte sur Bruna`).toEqual(avant);
         const aldo = surAldo(verbe);
         if (aldo) expect(refusDeLIntention(partie.etat(), { type: verbe, args: [aldo] }), `${verbe} sur Aldo`).toBeNull();
       }
@@ -177,7 +175,7 @@ describe('#5287 — chaque verbe de ce que possède un héros, au siège de son 
       expect(activiteOuverte(partie.etat())?.heroId, 'le siège du héros a ouvert son Activité').toBe(h.id);
       const avant = horsJournal(partie);
       expect(ditParLAppel(partie, partie.envoyer(intention('jetLancer', ['activite'])))).toEqual({ journal: [], refus: { motif: 'jetFerme', fermeture: 'horsSiege' } });
-      expect(horsJournal(partie), 'l’hôte a lancé le jet du héros d’un autre siège').toBe(avant);
+      expect(horsJournal(partie), 'l’hôte a lancé le jet du héros d’un autre siège').toEqual(avant);
     } finally {
       partie.fermer();
     }

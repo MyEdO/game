@@ -47,6 +47,9 @@ const CAT = catalogueDuProcessus();
 const CONTEXTE = { auteurId: null, idNeuf: idsDeTest, catalogue: CAT };
 const poser = (c: Combatant, ...ops: GameOp[]) => applyOps(c, ops, { ...CONTEXTE, label: 'Sort de fixture', defaultDurationRounds: 3 });
 
+/** Un Péché à chaque délit du porteur. */
+const PECHE_AU_DELIT = { op: 'effetsDeclenches', effects: [{ trigger: 'onDelit', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'sinMod', amount: 1 }] } } }] } as unknown as GameOp;
+
 describe('`reportDesBlessures` (DSLF 024 l.11)', () => {
   const EPEE = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [] } as unknown as Weapon;
   const touche = (woundsLost: number): AttackResult => ({
@@ -76,7 +79,7 @@ describe('`reportDesBlessures` (DSLF 024 l.11)', () => {
   });
 
   it('frapper un inconscient est un délit, de qui frappe et de qui l’a rendu inconscient (LDB 43 l.281)', () => {
-    poser(H, { op: 'effetsDeclenches', effects: [{ trigger: 'onDelit', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'sinMod', amount: 1 }] } } }] } as unknown as GameOp);
+    poser(H, PECHE_AU_DELIT);
     const allie = banc.getState().battle!.combatants.find((c) => c.id !== H.id && c.id !== E.id)!, peches = () => reluDans(banc.getState, H).sinPoints ?? 0;
     frapper(H, E, 1);
     const avant = peches();
@@ -85,6 +88,14 @@ describe('`reportDesBlessures` (DSLF 024 l.11)', () => {
     const siens = peches();
     frapper(allie, E, 1);
     expect([avant, siens, peches()]).toEqual([0, 1, 2]);
+  });
+
+  it('le tuer d’office l’est aussi (LDB 43 l.281)', () => {
+    poser(H, PECHE_AU_DELIT);
+    const lu = (c: Combatant) => reluDans(banc.getState, c);
+    applyOps(lu(E), [{ op: 'condition', id: { id: 'inconscient' } }], { ...CONTEXTE, auteurId: null, label: 'Sort de fixture', defaultDurationRounds: 9 });
+    applyAttackResult(banc.getState, banc.setState, lu(H), lu(E), EPEE, { ...touche(1), autoKill: true }, { suite: { passe: PASSE } });
+    expect([lu(E).dead, lu(H).sinPoints]).toEqual([true, 1]);
   });
 
   it('une perte d’après la reddition se garde à son tour', () => {
@@ -344,6 +355,20 @@ describe('`concevoir` (LDB 43 l.50 ; CRB 067 l.258)', () => {
     expect([enfant.sexe, enfant.neLe, naissances(relu)]).toEqual(['F', enfant.terme, 0]);
     expect(relu.getState().journal.some((l) => JSON.stringify(l).includes('"sorte":"enfant"') && JSON.stringify(l).includes('"sexe":"F"'))).toBe(true);
     expect(ficheDuPorteur(relu.getState(), 'm')?.enfants).toEqual([enfant]);
+  });
+
+  it('né près de qui porte la Malédiction du vieillissement, l’enfant vit un quart de moins, sa fiche le garde et le dit (VDM 55 l.20)', () => {
+    const ne = (aura?: object) => {
+      const banc = unir(M('p'), F('m'));
+      if (aura) applyOps(membre(banc, 'p'), [aura as never], { idNeuf: idsDeTest, auteurId: null, catalogue: banc.getState().catalogue, now: 0 });
+      banc.setState({});
+      auTerme(banc, 1);
+      const relu = groupe();
+      chargerSurLeBanc(relu, sauverLeBanc(banc));
+      return ficheDuPorteur(relu.getState(), 'm')!.enfants!.map((e) => e.longevite);
+    };
+    const { ops } = groupe().getState().catalogue['tables.json'].flatMap((t) => ('entries' in t ? t.entries : [])).find((r) => 'id' in r && r.id === 'marque-mort-malediction-du-vieillissement') as { ops: object[] };
+    expect([ne(), ne(ops[0]), ne({ op: 'aura', rangeM: 5, affects: 'tous', passive: [{ op: 'facteurDeTemps', de: 'vie', facteur: 0.5 }] })]).toEqual([[undefined], [0.75], [0.5]]);
   });
 
   it('la mort de la mère avant terme éteint la naissance', () => {

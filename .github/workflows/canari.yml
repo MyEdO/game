@@ -157,6 +157,19 @@ jobs:
         with:
           name: godot-maquettes
           path: dist/maquettes-passe
+      # Ce qu'une image de la visite d'Ubersreik demande à la carte graphique, aux lieux les plus chargés (#7374) : la ville entière
+      # relevée puis ouverte sans carte graphique, une vingtaine de minutes, trop lourd pour le budget de `ci.yml`.
+      - id: immersion-plafond
+        continue-on-error: true
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/chromium-epingle
+        run: |
+          npx playwright install chromium
+          node hotes/godot/asset/recuperer-modeles.mjs
+          node hotes/pions/immersion/construire.mjs
+          node scripts/web/releves-du-bati.mjs dist/immersion projets/ubersreik
+          npm run immersion:plafond
       # La chaîne 3D reconstruite en entier (`WFRP_3D_TOUT=1`, scripts/personnage-3d/entrees.py, #3412) : la file de
       # fusion ne reconstruit que les éléments et les modèles de véhicule dont une entrée a changé.
       - id: python-3d
@@ -241,6 +254,7 @@ jobs:
             server-install=${{ steps.server-install.outcome }}
             server-typecheck=${{ steps.server-typecheck.outcome }}
             godot-maquettes=${{ steps.godot-maquettes.outcome }}
+            immersion-plafond=${{ steps.immersion-plafond.outcome }}
             python-3d=${{ steps.python-3d.outcome }}
             personnage-3d-tout=${{ steps.personnage-3d-tout.outcome }}
             arbre-inchange=${{ steps.arbre-inchange.outcome }}

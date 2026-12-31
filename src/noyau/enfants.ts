@@ -8,6 +8,7 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import { nomDe } from '../engine/nom';
 import type { OpsCtx } from '../engine/ops/contexte';
 import type { ActiveEffect, Combatant, Enfant } from '../engine/types';
+import { facteurDeTemps } from '../engine/suspension';
 import { t } from '../i18n';
 import { touchActors } from './combatOrParty';
 import type { Jeu } from './etat';
@@ -95,7 +96,8 @@ export const TABLES = {
     /** L'enfant naît, sa pièce tombée. */
     naitre: (get, set, { naissance, terme, sexe: piece }) => {
       const sexe = piece === 1 ? 'F' : 'M';
-      ecrireLEnfant(get, set, naissance, terme, (e) => ({ ...e, neLe: terme, sexe }));
+      const longevite = facteurDeTemps(parent(get(), naissance.mere.id) ?? {}, 'vie'); // VDM 55 l.20
+      ecrireLEnfant(get, set, naissance, terme, (e) => ({ ...e, neLe: terme, sexe, ...(longevite === 1 ? {} : { longevite }) }));
       get().ecrireAuJournal({ sorte: 'enfant', mere: naissance.mere.nom, pere: naissance.pere.nom, sexe });
     },
   },

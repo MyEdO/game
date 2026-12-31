@@ -7,6 +7,9 @@ import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { resetCadence, setCadence } from '../engine/cadence';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { applyOps } from '../engine/ops';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
@@ -14,6 +17,8 @@ import { willAutoResolve } from './combatAuto';
 import { jetsEnVue } from './jetsEnVue';
 import { jetSeul, jouerLeRound, testEtendu } from './testEtendu.testkit';
 
+/** Les Vapeurs. VDM 75 l.211 */
+const VAPEURS = { op: 'testDAgir', test: { skill: { id: 'calme' }, difficulty: 'accessible' }, avantUnTest: { sauf: ['calme'] } } as unknown as GameOp;
 type Talent = NonNullable<LivreDeTest['talents.json']>[number];
 const source = sourceDuCoeur('5e');
 const [TRICHE, LECTURE, FORCE] = ['triche-de-test', 'lecture-de-test', 'force-de-test'];
@@ -92,6 +97,22 @@ describe('relanceAdverseSurDouble', () => {
     avanceEtapeCascade(get, undefined, () => 'relancer');
     expect(vainqueur()).toBe('joueur');
   });
+  /** MUTATION : la garde ôtée de `relancerLAdverse`, `decidee` de `jetsDesCamps`, ou la condition du premier jet réussi
+   *  (`noyau/tavernFlow.ts`) : rouge. */
+  it.each([[95, 1, ['calme'], 'adversaire'], [95, 99, ['calme'], 'joueur'], [58, 1, ['calme'], 'adversaire']] as const)(
+    'le compagnon aux Vapeurs, au premier jet %i, relancé à 05, ses Calmes au dé %i : gardes %j, l’emporte « %s » (CRB 021 l.97 ; VDM 75 l.211)', (premier, calme, gardes, issue) => {
+      attables([[TRICHE, 1]]);
+      applyOps(get().party[1], [VAPEURS], { idNeuf: idsDeTest, auteurId: null });
+      imposerLesD100(...Array<number>(20).fill(5));
+      get().jouerALaTaverne('a', { gameId: CARTES, opponent: { nature: 'heros', id: 'b' } });
+      const vues: string[] = [];
+      for (let i = 0; i < 8 && courante(); i++) {
+        const e = courante()!;
+        if (e.teste?.skill) vues.push(e.teste.skill.id);
+        avanceEtapeCascade(get, (_e, rangee) => (rangee ? (rangee.id === 'a' ? 55 : premier) : calme), () => 'relancer');
+      }
+      expect([vues, vainqueur()]).toEqual([gardes, issue]);
+    });
 });
 
 describe('forceOpposee à la table', () => {

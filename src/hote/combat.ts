@@ -16,6 +16,7 @@ import {
   EVT,
   isOutOfAction,
   porteurEnVue,
+  surFichesFigees,
   type AuthoredEnemy,
   type ChargeDAttaque,
   type Effet,
@@ -199,7 +200,7 @@ export function releveDesPas(o: PartieAuGroupe): { relever: (resultat: ResultatD
     const e = o.partie.etat();
     const b = e.battle;
     if (!b) return;
-    const { plateau, marques, terrain: vu, actif, ordre, ici, ...tour } = enVue([e], () => {
+    const { plateau, marques, terrain: vu, actif, ordre, ici, ...tour } = enVue([e], () => surFichesFigees(b.combatants, () => {
       const plateau = plateauEnVue(e);
       const tour = b.order[b.turn];
       const actif = tour !== undefined && porteurEnVue(e, tour) ? tour : null;
@@ -211,7 +212,7 @@ export function releveDesPas(o: PartieAuGroupe): { relever: (resultat: ResultatD
         ...zonesDuTour(e, decompose && { ...decompose, actif: actif === null ? null : { id: actif } }, null),
         ici: { plateau: JSON.stringify(plateau), marques: JSON.stringify(marques) },
       };
-    });
+    }));
     const precedent = pas[pas.length - 1];
     const memePlateau = precedent && precedent.actif === actif && precedent.terrain === vu && empreintes?.plateau === ici.plateau && empreintes.marques === ici.marques;
     if (memePlateau && lignes.length === 0 && coups.length === 0 && etats.length === 0 && effets.length === 0) return;

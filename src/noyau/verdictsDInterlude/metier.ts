@@ -10,6 +10,7 @@ import { t } from '../../i18n';
 import { ateliersDuHeros } from '../entreprises';
 import { refusNePeutTenter } from '../../engine/skills';
 import { maxBy } from '../../engine/pick';
+import { enEtatDeServir } from '../../engine/items/etat';
 import { sertLeMetier } from '../../engine/items/gabarit';
 import { concoctionsDe, talentViseLOuvrage } from '../../engine/combatFeatures/dispatch';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
@@ -38,7 +39,7 @@ export interface MetierDeLOuvrage { metier: RefDesignee; voies: VoieDuMetier[]; 
 export interface VoieDuMetier { test: { skill: RefDesignee }; surLaCible: ModLine[] }
 
 /** Ce que lit de son Activité le Métier d'un ouvrage. */
-export type DefDeLOuvrage = Pick<ActivityDef, 'id' | 'tests' | 'ouvrage'>;
+export type DefDeLOuvrage = Pick<ActivityDef, 'id' | 'test' | 'ouvrage'>;
 
 /** Le Talent qui mène sans atelier l'ouvrage en cours `objet` de `h`, tant que l'Activité `activiteId` qu'il lui offre
  *  (`offreDe`) n'est pas prise. CRB 021 l.149 */
@@ -70,7 +71,7 @@ export function metierDeLOuvrage(
     const voie = maxBy(admis.filter((v) => v.metier === skill.spec), (v) => v.mod ?? 0)?.item;
     return voie ? [voieDe(skill, voie.mod ? [modDeLaPreparation(voie.mod, cat)] : [])] : [];
   }) : connus.map(({ skill }) => voieDe(skill));
-  const outilles = appris.filter(({ test: { skill } }) => deLEntreprise(outille(skill)) || objetsAuMonde(h).some((i) => sertLeMetier({ id: i.trappingId, spec: i.spec }, 'outils', outille(skill), cat)));
+  const outilles = appris.filter(({ test: { skill } }) => deLEntreprise(outille(skill)) || objetsAuMonde(h).some((i) => enEtatDeServir(i, cat) && sertLeMetier({ id: i.trappingId, spec: i.spec }, 'outils', outille(skill), cat)));
   const atelierDe = (skill: RefDesignee) => (concoction !== undefined || deLEntreprise(outille(skill)) ? 'libre' : atelierAccessible(s, h, def.id, outille(skill)));
   const voies = outilles.filter(({ test: { skill } }) => atelierDe(skill) !== null);
   const retenu = meilleure(voies);

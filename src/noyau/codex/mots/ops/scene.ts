@@ -12,6 +12,7 @@ import { CHAR_LABELS, type CharKey, libelleDeDifficulte } from '../../../../engi
 import { etatsNommes, mentionDeLObjetVise, traitOctroyeLisible, ouLesLibelles } from '../noms';
 import type { PlayerText } from '../../../../i18n/playerText';
 import { SERVITEUR_DIVIN } from '../../../../engine/ops/contexte';
+import { ARG_TEMPLATE } from '../../../../engine/indiceDeLInstance';
 import { libelleDeValeur } from '../../../../data/schemas/grammaire/meta';
 import { champsRevelesSchema, natureDesLieuxSchema, zoneShapeSchema } from '../../../../data/schemas/grammaire/mecanique/valeursDOp';
 import { pendant } from '../portees';
@@ -42,6 +43,7 @@ const barriereDite = (b: NonNullable<Extract<GameOp, { op: 'zone' }>['barriere']
   t(b.deuxSens ? 'codex.op.zone.barriere.deuxSens' : 'codex.op.zone.barriere')
   + (b.test ? t('codex.op.zone.barriere.test', { test: testSkillLabel(b.test, cat) ?? t('codex.flow.unTest') }) : '')
   + (b.reussite ? t('codex.op.zone.barriere.reussite', { effet: humanizeFlow(b.reussite, [], cat) }) : '')
+  + (b.echec ? t('codex.op.zone.barriere.echec', { effet: humanizeFlow(b.echec, [], cat) }) : '')
   + (b.when ? t('codex.op.zone.barriere.si', { condition: humanizeCondition(b.when, [], false, cat) }) : '');
 
 /** Ce qu'une invocation change au profil de sa créature : les Caractéristiques et le Mouvement tirés du lanceur, les Traits ajoutés. */
@@ -52,7 +54,7 @@ function profilDInvocation(o: Extract<GameOp, { op: 'summon' }>, cat: Catalogue)
     ...(o.acquis ? [t('codex.op.invocation.acquis')] : []),
     ...(o.perceptionDe ? [t('codex.op.invocation.perception', { nom: refLabel('skills', o.perceptionDe, undefined, cat) })] : []),
   ];
-  const traits = (o.addTraits ?? []).map(({ indiceParDR, ...trait }) => `${traitOctroyeLisible({ op: 'grantTrait', trait }, humanizeFormula, cat)}${indiceParDR ? ` (${humanizePerSL(indiceParDR, cat)})` : ''}`);
+  const traits = [...(o.facultatifs ?? []), ...(o.addTraits ?? [])].map(({ indiceParDR, ...trait }: NonNullable<typeof o.addTraits>[number]) => `${traitOctroyeLisible({ op: 'grantTrait', trait }, humanizeFormula, cat)}${indiceParDR ? ` (${humanizePerSL(indiceParDR, cat)})` : ''}`);
   return `${profil.length ? ` ; ${profil.join(', ')}` : ''}${traits.length ? t('codex.op.invocation.traits', { traits: traits.join(', ') }) : ''}`;
 }
 
@@ -63,7 +65,7 @@ const laisseDite = ({ metres, autour, sursis, retour }: NonNullable<Extract<Game
 
 /** Le nom de ce qu'une op `summon` invoque. */
 const nomDeLInvoque = (o: Extract<GameOp, { op: 'summon' }>, cat: Catalogue): PlayerText =>
-  (o.creature.id === SERVITEUR_DIVIN ? t('codex.op.invocation.serviteur') : refLabel('creatures', { id: o.creature.id }, undefined, cat));
+  (o.creature.id === SERVITEUR_DIVIN ? t('codex.op.invocation.serviteur') : o.creature.id === ARG_TEMPLATE ? t('codex.op.invocation.duRituel') : refLabel('creatures', { id: o.creature.id }, undefined, cat));
 
 /** Ce que l'op `reveler` dit, et à qui. */
 function revelation(o: Extract<GameOp, { op: 'reveler' }>, cat: Catalogue): string {
@@ -90,13 +92,19 @@ function revelation(o: Extract<GameOp, { op: 'reveler' }>, cat: Catalogue): stri
 }
 
 export const MOTS_DE_LA_SCENE = {
-  phenomene: (o, cat) => (o.pose
-    ? t('codex.op.phenomene.pose', { phenomene: refLabel('arcanePhenomena', { id: o.pose.id }, undefined, cat) })
-      + (o.pose.dr === undefined ? '' : t('codex.op.phenomene.dr', { dr: humanizeFormula(o.pose.dr, cat) }))
-      + (o.pose.ventsDeMagie ? t('codex.op.phenomene.vents', { vents: listeEt(o.pose.ventsDeMagie.map((id) => refLabel('domains', { id }, undefined, cat))) }) : '')
-      : o.fluxSansMaitre ? t('codex.op.phenomene.fluxSansMaitre')
-    : t('codex.op.phenomene.neutralise', { phenomenes: listeEt((o.neutralise ?? []).map((id) => refLabel('arcanePhenomena', { id }, undefined, cat))) }))
-    + (o.auLieu ? t('codex.op.phenomene.auLieu') : '') + pendant(o, cat),
+  phenomene: (o, cat) => {
+    const noms = (ids: readonly string[]) => listeEt(ids.map((id) => refLabel('arcanePhenomena', { id }, undefined, cat)));
+    const clauses = [
+      ...(o.remove ? [t('codex.op.phenomene.retire', { phenomenes: noms(o.remove) })] : []),
+      ...(o.pose ? [t('codex.op.phenomene.pose', { phenomene: noms([o.pose.id]) })
+        + (o.pose.dr === undefined ? '' : t('codex.op.phenomene.dr', { dr: humanizeFormula(o.pose.dr, cat) }))
+        + (o.pose.ventsDeMagie ? t('codex.op.phenomene.vents', { vents: listeEt(o.pose.ventsDeMagie.map((id) => refLabel('domains', { id }, undefined, cat))) }) : '')] : []),
+      ...(o.fluxSansMaitre ? [t('codex.op.phenomene.fluxSansMaitre')] : []),
+      ...(o.neutralise ? [t('codex.op.phenomene.neutralise', { phenomenes: noms(o.neutralise) })] : []),
+    ];
+    return listeEt(clauses) + (o.auLieu ? t('codex.op.phenomene.auLieu') : '') + (o.aDemeure ? t(o.voisin ? `codex.op.phenomene.voisin.${o.voisin.sens}` : 'codex.op.phenomene.aDemeure') : '')
+      + (o.dansJours === undefined ? '' : t('codex.op.phenomene.dansJours', { n: humanizeFormula(o.dansJours, cat) })) + pendant(o, cat);
+  },
   lierLaBete: (o, cat) => t('codex.op.lierLaBete', { trait: traitLisible(o.trait, undefined, cat) }),
   naitreLeFamilier: (o, cat) => o.creation ? t('codex.op.naitreLeFamilier.creature', {
     creature: refLabel('creatures', o.creation.creature, undefined, cat), domaine: refLabel('domains', o.creation.domain, undefined, cat),
@@ -135,11 +143,12 @@ export const MOTS_DE_LA_SCENE = {
     + (o.auxDeuxBouts ? t('codex.op.teleportation.autour', { n: humanizeFormula(o.auxDeuxBouts.radiusM, cat), test: testSkillLabel(o.auxDeuxBouts.test, cat) ?? '', ops: o.auxDeuxBouts.echec.map((op) => humanizeOp(op, cat)).join(', ') }) : ''),
   donnerUnOrdre: (o, cat) => t(o.count === undefined ? 'codex.op.donnerUnOrdre' : 'codex.op.donnerUnOrdre.nombre', { n: o.count === undefined ? '' : humanizeFormula(o.count, cat) }) + (o.once ? t('codex.op.donnerUnOrdre.uneFois') : ''),
   deplacerLaZone: (o) => o.entendueAM !== undefined ? t('codex.op.deplacerLaZone.entendue', { n: o.entendueAM }) : t('codex.op.deplacerLaZone'),
+  detournerLeSort: (o, cat) => t(`codex.op.detournerLeSort.${o.par}`, { puis: o.puis ? t('codex.op.detournerLeSort.puis', { flow: humanizeFlow(o.puis, [], cat) }) : '' }),
   retirerDuJeu: (o, cat) => t('codex.op.retirerDuJeu', {
     terme: o.jusqua ? t(`codex.op.retirerDuJeu.${o.jusqua}`) : t(o.durationRounds === undefined ? 'codex.op.retirerDuJeu.duree.autre' : 'codex.op.retirerDuJeu.duree.round', { n: humanizeFormula(o.durationRounds ?? o.durationHours ?? 0, cat) }),
     retour: (o.retour ? t('codex.op.retirerDuJeu.retour', { flow: humanizeFlow(o.retour, [], cat) }) : '') + (o.siLanceurMort ? t('codex.op.retirerDuJeu.siLanceurMort', { flow: humanizeFlow(o.siLanceurMort, [], cat) }) : ''),
   }),
-  summon: (o, cat) => `${t('codex.op.invocation', { n: humanizeFormula(o.count, cat), nom: nomDeLInvoque(o, cat) })}${o.aDistance != null ? t('codex.op.invocation.aDistance', { n: humanizeFormula(o.aDistance, cat) }) : ''}${o.envers ? t('codex.op.invocation.envers', { psy: refLabel('psychologies', o.envers, undefined, cat) }) : ''}${o.countParDR ? ` (${humanizePerSL(o.countParDR, cat)})` : ''}${profilDInvocation(o, cat)}${o.camp && o.camp !== 'lanceur' ? t(`codex.op.invocation.${o.camp}`) : ''}${o.conduite === 'soi' ? t('codex.op.invocation.soi') : ''}${o.etats ? t('codex.op.invocation.etat', { etats: etatsNommes(o.etats, cat) }) : ''}${o.demeure ? t('codex.op.invocation.demeure') : ''}${o.traitsSuspendus ? t('codex.op.invocation.traitsSuspendus', { traits: o.traitsSuspendus.map((id) => refLabel('traits', { id }, undefined, cat)).join(', ') }) : ''}${o.empoigne ? t('codex.op.invocation.empoigne') : ''}${o.engage ? t('codex.op.invocation.engage') : ''}${o.poste ? t('codex.op.invocation.poste') : ''}${o.laisse ? laisseDite(o.laisse, cat) : ''}${o.ciblesDistinctes ? t('codex.op.invocation.ciblesDistinctes') : ''}`,
+  summon: (o, cat) => `${t('codex.op.invocation', { n: humanizeFormula(o.count, cat), nom: nomDeLInvoque(o, cat) })}${o.aDistance != null ? t('codex.op.invocation.aDistance', { n: humanizeFormula(o.aDistance, cat) }) : ''}${o.envers ? t('codex.op.invocation.envers', { psy: refLabel('psychologies', o.envers, undefined, cat) }) : ''}${o.countParDR ? ` (${humanizePerSL(o.countParDR, cat)})` : ''}${profilDInvocation(o, cat)}${o.camp && o.camp !== 'lanceur' ? t(`codex.op.invocation.${o.camp}`) : ''}${o.conduite === 'soi' ? t('codex.op.invocation.soi') : ''}${o.etats ? t('codex.op.invocation.etat', { etats: etatsNommes(o.etats, cat) }) : ''}${o.dureeDouble ? t('codex.op.invocation.dureeDouble', { condition: humanizeCondition(o.dureeDouble, [], false, cat) }) : ''}${o.dansLaZone ? t('codex.op.invocation.dansLaZone', { sort: refLabel('spells', o.dansLaZone, undefined, cat) }) : ''}${o.demeure ? t('codex.op.invocation.demeure') : ''}${o.traitsSuspendus ? t('codex.op.invocation.traitsSuspendus', { traits: o.traitsSuspendus.map((id) => refLabel('traits', { id }, undefined, cat)).join(', ') }) : ''}${o.empoigne ? t('codex.op.invocation.empoigne') : ''}${o.engage ? t('codex.op.invocation.engage') : ''}${o.poste ? t('codex.op.invocation.poste') : ''}${o.laisse ? laisseDite(o.laisse, cat) : ''}${o.ciblesDistinctes ? t('codex.op.invocation.ciblesDistinctes') : ''}`,
   zone: (o, cat) => {
     const { mouvements, dirige, auPoint, horde, evite, count: nombre, petits, duration: duree } = o.vortex ?? {};
     const dirigee = dirige ? zoneDirigee(dirige, !!mouvements, cat) : '';
@@ -182,10 +191,10 @@ export const MOTS_DE_LA_SCENE = {
     ].join(', '),
     n: humanizeFormula(o.jours ?? o.heures ?? o.minutes ?? 0, cat), s: plural(o.jours ?? o.heures ?? o.minutes ?? 0, '', 's'),
   }),
-  porteDuDecor: (o, cat) => o.geste === 'fermer' ? t('codex.op.porteDuDecor.fermer')
+  porteDuDecor: (o, cat) => o.geste !== 'deverrouiller' ? t(`codex.op.porteDuDecor.${o.geste}`)
     : t('codex.op.porteDuDecor.deverrouiller', { n: humanizeFormula(o.count ?? 1, cat) }) + (o.saufMagique ? t('codex.op.porteDuDecor.saufMagique') : ''),
   bruit: () => t('codex.op.bruit'),
-  feuDuDecor: (o) => t(`codex.op.feuDuDecor.${o.geste}`) + (o.influence ? t('codex.op.feuDuDecor.influence', { degre: libelleDeValeur(exposureLevelSchema, o.influence) }) : '') + (o.max ? t('codex.op.feuDuDecor.max', { n: o.max }) : '') + (o.portes ? t('codex.op.feuDuDecor.portes') : '') + (o.inextinguible && o.geste !== 'consumer' ? t(`codex.op.feuDuDecor.inextinguible.${o.geste}`) : ''),
+  feuDuDecor: (o) => t(`codex.op.feuDuDecor.${o.geste}`) + (o.influence ? t('codex.op.feuDuDecor.influence', { degre: libelleDeValeur(exposureLevelSchema, o.influence) }) : '') + (o.max ? t('codex.op.feuDuDecor.max', { n: o.max }) : '') + (o.portes ? t('codex.op.feuDuDecor.portes') : '') + (o.abritees ? t('codex.op.feuDuDecor.abritees') : '') + (o.inextinguible && o.geste !== 'consumer' ? t(`codex.op.feuDuDecor.inextinguible.${o.geste}`) : ''),
   agrandirLeDecor: (o) => t('codex.op.agrandirLeDecor', { n: o.facteur }),
   reveler: (o, cat) => revelation(o, cat),
   concevoir: () => t('codex.op.concevoir'),

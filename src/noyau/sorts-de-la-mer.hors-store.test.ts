@@ -60,7 +60,7 @@ function enMer(tous: Combatant[], humeur = 0, enCombat = false): Banc {
   const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE), desFixes: true });
   const order = tous.map((c) => c.id);
   banc.setState({
-    mode: enCombat ? 'battle' : 'exploration', scene: { ...emptyScene('scene-test', 30, 11), metresPerTile: 1 }, gameTime: 720, journal: [], partyPos: { x: 5, y: 5 },
+    mode: enCombat ? 'battle' : 'exploration', scene: { ...emptyScene('scene-test', 30, 11), metresPerTile: 1 }, gameTime: 720, enSceneDepuis: 720, journal: [], partyPos: { x: 5, y: 5 },
     party: tous.filter((c) => c.camp === 'groupe' && !c.creatureId),
     vessel: { uid: 'n', vehicleId: 'cogue', jauges: { [HUMEUR]: { score: humeur } }, crew: [] } as never, travelPlan: { vehicle: coque() } as never,
     battle: enCombat ? { ...etatDeTourNeuf(), combatants: tous, order, baseOrder: order, turn: 0, round: 1, log: [], over: null } : null,

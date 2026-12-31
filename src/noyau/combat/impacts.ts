@@ -37,7 +37,7 @@ import type { BuiltCascadeStep } from '../stepBrand';
 import { garanti } from '../../lib/garanti';
 import { isOutOfAction } from '../../engine/conditions';
 import { choiceStep, idDansLaSequence, monoStep } from '../rollSeam';
-import { type Combatant, DIFFICULTE_PAR_DEFAUT } from '../../engine/types';
+import { type Combatant } from '../../engine/types';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import type { CascadeStep } from '../pendings/cascade';
 import type { Suite } from '../pendings/cloture';
@@ -46,6 +46,7 @@ import { valeurSansTirage } from '../../engine/formule';
 import { porteeEnCases } from '../../engine/grid';
 import { echelleDe } from '../../geometry/grid';
 import { confierLaSuiteDeLEtape } from './attaque';
+import { voiesDuTestAuChoix } from '../../engine/voiesDuTest';
 
 
 /** L'impact de la zone `zoneId` tombe à la case `point` : la zone part, le lancer figé touche chaque occupant de l'aire
@@ -102,7 +103,7 @@ export function impactsDus(get: Get, set: SetFn): BuiltCascadeStep[] {
     const step = caster && !isOutOfAction(caster, cat) ? monoStep({
       id: `guidageDeLImpact-${zone.id}`, kind: 'guidageDeLImpact', label: dataLabel(spell.label),
       groupe: { membres: [caster] },
-      test: attente.tests.map(({ difficulty = DIFFICULTE_PAR_DEFAUT, duTrajet: _, ...test }) => ({ test, difficulty })), difficulty: DIFFICULTE_PAR_DEFAUT,
+      test: voiesDuTestAuChoix(attente.test), difficulty: attente.test.difficulty,
       stake: stakeRef('flux', 'impact-differe-test', undefined, cat),
       meta: { source: { kind: 'sort', id: spell.id }, zoneDImpact: zone.id },
     }, cat) : undefined;

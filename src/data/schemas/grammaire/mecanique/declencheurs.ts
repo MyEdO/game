@@ -95,6 +95,8 @@ export const effectTriggerSchema = enumNomme({
   onWoundLoss: 'En perdant des PB',
   onSlain: 'À sa mise hors de combat',
   onDeath: 'À sa mort',
+  /** Un être meurt en portant un État (`etat`) dû à un Sort du PORTEUR, quel que soit le tueur (`notifySlain`). VDM 55 l.25 */
+  onMortDUnAffecte: 'À la mort d’un être que son Sort affecte',
   onZeroWounds: 'À 0 Blessure',
   /** Le PORTEUR vient de regagner des Blessures (`applyHealWounds`), au balayage qui suit. ADE2 13 l.110 */
   onBlessuresRegagnees: 'En regagnant des Blessures',
@@ -134,6 +136,8 @@ export const effectTriggerSchema = enumNomme({
   /** Le Test opposé de l'attaque du PORTEUR est remporté par sa cible. AA 85 l.30 */
   onAttaquePerdue: 'En perdant le Test opposé de son attaque',
   onCastResolved: 'Après une incantation résolue',
+  /** Une créature que le PORTEUR a invoquée (victime) vient d'arriver (`accueillirLesInvoques`). VDM 12 l.295 ; LDB 50 l.94 */
+  onInvocation: 'À l’arrivée d’une créature qu’il a invoquée',
   onMiscast: 'Sur une Imparfaite',
   /** Le Sort du PORTEUR vient d'être dissipé, à son lancer (`applyCast`) ou plus tard (`appliquerLaDissipation`). TOS 27 l.19 */
   onSonSortDissipe: 'Quand son Sort est dissipé',
@@ -141,6 +145,8 @@ export const effectTriggerSchema = enumNomme({
   onRituelRompu: 'Quand son Rituel est rompu',
   /** Le PORTEUR vient de dissiper par la Force Mentale le Sort (`sortDissipe`) de la victime. DPG 34 l.225 */
   onSortDissipe: 'En dissipant un Sort par sa Résistance à la Magie',
+  /** Un adversaire, en `victime`, vient de réussir un Sort (`sortLance`), ses Contre-sorts joués, avant qu'il n'agisse (`eprouverLeSortAcquis`). VDM 96 l.101 */
+  onSortAdverse: 'Quand un adversaire réussit un Sort',
   /** Le PORTEUR vient de gagner son Distraire contre la victime (`resolveDistraire`). LDB 10 l.362 ; CRB 021 l.199 */
   onDistraction: 'En distrayant un adversaire',
   /** Le PORTEUR vient d'être arrosé à pleine contenance (`aspergerDEau`). VDM 63 l.65 */
@@ -165,6 +171,7 @@ export const effectTriggerSchema = enumNomme({
   onAllureForcee: 'Lancé plus vite que le pas',
   /** Le PORTEUR vient de désarmer la victime, dont l'arme tenue (`armeVisee`) tombe par `onLacher` (`jouerLeDesarmement`). CRB 021 l.195 */
   onDesarmement: 'En désarmant un adversaire',
+  onDesarme: 'En étant désarmé de cette arme',
   /** Le premier à prendre sur le corps du PORTEUR mort, en `victime` (`jouerLaDepouille`). VDM 57 l.179 */
   onDepouille: 'Dépouillé, mort',
   /** Le PORTEUR vient de désarmer la victime et saisit au vol son arme tenue (`armeVisee`). CRB 021 l.195 */
@@ -207,10 +214,16 @@ export const effectTriggerSchema = enumNomme({
   /** Le PORTEUR a décidé l'issue d'un Test (op `issueDeSeance`), le Test clos : ne joue que les effets de l'entité dont vient
    *  l'usage (`jouerLIssueChoisie`). HEPG 17 l.21 */
   onIssueChoisie: 'Après un Test dont il a décidé l’issue',
+  /** Le PORTEUR va entrer dans un lieu de la nature `entree` (`noyau/entree.ts`). VDM 61 l.21 ; VDM 67 l.20 */
+  onAvantDEntrer: 'Avant d’entrer',
   /** Le PORTEUR vient de commettre un délit (op `delit`, `commettre`, `noyau/justiceFlow.ts`). GF p.120 */
   onDelit: 'En commettant un délit',
 });
 
+
+/** La nature d'un lieu où entre un porteur (`onAvantDEntrer`). VDM 61 l.21 ; VDM 67 l.20 */
+export const natureDEntreeSchema = enumNomme({ batiment: 'un bâtiment', eaux: 'un bateau, ou une grande étendue d’eau' });
+export type NatureDEntree = z.output<typeof natureDEntreeSchema>;
 
 /** Le marin ÉPINGLÉ à un rôle d'équipage (`Combatant.shipRole`) : cible d'un coup d'équipage, et d'une
  *  feuille `ops` de scène (`EffectOp.on`, `CibleDeRole`). MSRC 29 l.43 ; MDG 79 l.94 */

@@ -123,14 +123,12 @@ import {
   refusDuPrudent,
 } from './deplacement';
 import {
-  contreLanceurPrevu,
   runesAPortee,
   refusDIncanter,
   autrePart,
   refusDuSupport,
   sortAuSupport,
   jetNaturelDIncantation,
-  passeLeContreSortDe,
   soutienDeLaFocalisation,
   SANS_PALIER,
   porteePropreDuSort,
@@ -140,7 +138,7 @@ import {
   meilleureZone,
   zonesDuLancer,
 } from './incantation';
-import { counterspellCandidates } from './contreSort';
+import { counterspellCandidates, contreLanceurPrevu, passeLeContreSortDe } from './contreSort';
 import { jetNaturelDeFocalisation } from './etapes';
 import { opDeChaine, centreDirectDeLaZone, prochainRebond, mesuresDuRebond } from './lancer';
 import { arriveeEsperee, estDisparu } from './crochets';

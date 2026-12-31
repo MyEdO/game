@@ -19,6 +19,7 @@ import { perdreDesBlessures, subirUneBlessureCritique } from './critiquesDuCoup'
 import { porterUneTouche } from './toucheSansJet';
 import { instantaneAvantLeCoup } from './critique';
 import { leverLeSort } from './etapes';
+import { renvoyerLInvoque } from '../summonFlow';
 import { etapeDeDissipation } from './incantation';
 import { forcerLaRemontee } from '../plongee';
 import { coupDeLaPerte } from './effetsDuCoup';
@@ -52,9 +53,11 @@ export function crochetsDeBlessure(get: Get, set: Set): Required<Pick<OpsCtx, 'o
         return;
       }
       for (const sort of vises) sortie.push(...leverLeSort(get, set, [cible], sort, true));
+      if (op.service) sortie.push(...renvoyerLInvoque(get, set, cible.id));
+      if (op.spell) sortie.push(...leverLeSort(get, set, get().battle?.combatants ?? [cible], { spellId: op.spell.id, casterId: cible.id }, false));
       for (const { porteur, echus } of op.prieres ? dissiperLesPrieres(cible, sortie, cat) : []) sortie.push(...jouerLesFinsDEffet(get, set, porteur, echus));
     },
-    onTestImpose: (cible, epreuve, source) => routeTriggeredTest(get, set, cible, cible, epreuve, { idNeuf: get().forgerUnId, auteurId: null, source }),
+    onTestImpose: (cible, epreuve, source, label) => routeTriggeredTest(get, set, cible, cible, epreuve, { idNeuf: get().forgerUnId, auteurId: null, source, now: get().gameTime, ...(label === undefined ? {} : { label }) }),
     onPieceMenacee: (cible, fait) => ouvrirLUsure(get, set, cible, fait),
     ...crochetDeMaladie(get, set),
     onCoqueEnFlammes: (coque, n, ctx) => prendreFeu(get, coque, n, ctx),

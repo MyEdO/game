@@ -5,6 +5,7 @@
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';
 import {
+  attaqueDuTest,
   jetDAttaque,
   attaqueSansOpposition,
   defaultParryWeapon,
@@ -13,6 +14,7 @@ import {
   finishRanged,
   hydrateAttackTR,
   porteeDuTir,
+  type PorteeDuCoup,
   rederivePassiveAttack,
   substitutionJetee,
   tueDOffice,
@@ -99,7 +101,7 @@ function coupOppose(s: Partie, attacker: Combatant, jeteur: Combatant, p: Defens
  *  ou non selon la portée du tir (`porteeDuTir`). CRB 036 l.187 */
 export function coupSansOpposition(s: LectureDuCoup, attacker: Combatant, defender: Combatant, p: DefenseDue): AttackResult {
   const cat = catalogueDu(s);
-  const portee = p.weapon.type === 'distance' ? porteeDuCoup(s, attacker, defender, p, p.weapon, cat) : 'melee';
+  const portee = porteeDuCoup(s, attacker, defender, p, p.weapon, cat);
   return attaqueSansOpposition(attacker, defender, p.weapon, p.atk, portee, { fige: p.critLocation, ...provenanceDuCoup(s, attacker, defender), catalogue: cat }, p.location ?? undefined, !!(p.withhold || s.battle?.coupsRetenus), p.atkCompo, p.dmgProxy);
 }
 
@@ -107,14 +109,14 @@ export function coupSansOpposition(s: LectureDuCoup, attacker: Combatant, defend
  *  LDB 16 l.113 */
 export function coupNonOppose(s: LectureDuCoup, attacker: Combatant, defender: Combatant, p: DefenseDue): AttackResult {
   const cat = catalogueDu(s);
-  const portee = p.weapon.type === 'distance' ? porteeDuCoup(s, attacker, defender, p, p.weapon, cat) : 'melee';
+  const portee = porteeDuCoup(s, attacker, defender, p, p.weapon, cat);
   const res = rederivePassiveAttack(attacker, defender, p.weapon, p.atk, p.weapon.type === 'distance' ? 'distance' : 'melee', { fige: p.critLocation, ...provenanceDuCoup(s, attacker, defender), catalogue: cat }, p.location ?? undefined, !!p.withhold, p.atkCompo, p.dmgProxy);
   return res.hit && tueDOffice(defender, portee, cat) ? { ...res, autoKill: true } : res;
 }
 
-/** La portée du tir de `attaquant` sur `cible` à l'arme `arme`, à la distance figée par `p`. CRB 036 l.183 */
-export const porteeDuCoup = (s: Pick<Jeu, 'scene' | 'campaignNarratif'>, attaquant: Combatant, cible: Combatant, p: Pick<AttaqueDue, 'distanceTiles'>, arme: Weapon, cat: Catalogue): ReturnType<typeof porteeDuTir> =>
-  porteeDuTir(p.distanceTiles, porteeDeTir(objetDuNarratif(s.campaignNarratif, cat), attaquant, arme, cat), sceneMetresPerTile(s.scene), attaquant, cible, cat, reglesIgnorees(attaquant, arme, cat));
+/** La portée du coup de `attaquant` sur `cible` à l'arme `arme`, un tir à la distance figée par `p`. CRB 036 l.183 */
+export const porteeDuCoup = (s: Pick<Jeu, 'scene' | 'campaignNarratif'>, attaquant: Combatant, cible: Combatant, p: Pick<AttaqueDue, 'distanceTiles'>, arme: Weapon, cat: Catalogue): PorteeDuCoup =>
+  arme.type !== 'distance' ? 'melee' : porteeDuTir(p.distanceTiles, porteeDeTir(objetDuNarratif(s.campaignNarratif, cat), attaquant, arme, cat), sceneMetresPerTile(s.scene), attaquant, cible, cat, reglesIgnorees(attaquant, arme, cat));
 
 /** L'attaquant a-t-il dépensé « Je ne faillirai pas ! » sur l'attaque figée de `p` ? Seule l'attaque pilotée le porte. LDB 17 l.68 */
 const attaquantForce = (p: Pick<DefenseDue, 'suite'>): boolean => p.suite.mode === 'pilotee' && !!p.suite.pa.forcee;
@@ -151,11 +153,10 @@ export function attaqueEnFace(s: Partie, p: DefenseDue): { porteur: string; ferm
     porteur: p.attackerId,
     fermeture: attaquantForce(p) ? 'jetImpose' : p.suite.mode === 'pilotee' && p.suite.pa.rerolled ? 'dejaRelance' : null,
     rejeter: () => {
-      const attaquant = porteurParId(s, p.attackerId);
-      if (!attaquant) return null;
+      const [attaquant, cible] = [porteurParId(s, p.attackerId), cibleDeLaDefense(s, p)];
+      if (!attaquant || !cible) return null;
       const cat = catalogueDu(s);
-      const mode = p.weapon.type === 'distance' ? 'distance' : 'melee';
-      return { ...p, atk: rejeter({ ...jetDAttaque(attaquant, p.weapon, mode, cat), attaque: { mode, contre: p.defenderId } }, p.atk, cat) };
+      return { ...p, atk: rejeter({ ...jetDAttaque(attaquant, p.weapon, p.weapon.type === 'distance' ? 'distance' : 'melee', cat), attaque: attaqueDuTest(porteeDuCoup(s, attaquant, cible, p, p.weapon, cat), cible, p.location) }, p.atk, cat) };
     },
   };
 }

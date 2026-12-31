@@ -102,6 +102,11 @@ export const STRUCTURES_CIBLES = [
   // #6255 — le Test de repérage (`testDeReperageSchema`) dont le `+…` ne replie que `contre` et `talent`, sous un schéma strict.
   { concept: "test", signature: "difficulty,skill+…", pose: "test-de-reperage", date: "2026-12-26" },
   { concept: "test", signature: "characteristic,difficulty+…", pose: "test-de-reperage", date: "2026-12-26" },
+  // #6643 — le Test au choix (`testAuChoixSchema`, `sujetAuChoixSchema`) dont le `+…` ne replie que `ou`, sous un schéma strict.
+  { concept: "test", signature: "difficulty,skill+…", pose: "test-au-choix", date: "2026-12-31" },
+  { concept: "test", signature: "characteristic,difficulty+…", pose: "test-au-choix", date: "2026-12-31" },
+  { concept: "test", signature: "skill+…", pose: "sujet-au-choix", date: "2026-12-31" },
+  { concept: "test", signature: "characteristic+…", pose: "sujet-au-choix", date: "2026-12-31" },
   // #2662 (2026-10-17) — la forme d'un état passe à ses clés RÉELLES, au seul site des projets.
   { concept: "forme-d-etat", signature: "kind", date: "2026-10-17" },
   { concept: "forme-d-etat", signature: "kind,valeurs", date: "2026-10-17" },

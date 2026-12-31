@@ -73,7 +73,7 @@ import { applyVesselCrewLoss, effectifNominal, inscrireLesRecrues } from './ship
 import { t } from '../i18n';
 import { soldeDuRole, weeklyCrewWageBrass } from '../engine/crewMorale';
 import {
-  rollCargoAvailability, buySellerDR, rollRandomCargo,
+  rollCargoAvailability, drDesCampsALAchat, rollRandomCargo,
   sellChance, offerPricePct, dumpingPricePct,
   alterationsDuPort, profilDuMarche,
   type PortProfile, type AlterationDuMarche,
@@ -115,6 +115,7 @@ import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { PlayerText } from '../i18n/playerText';
 import { entreeDeCompte, entreeDeDonnee, entreeDeRefus, entreeDeSansObjet, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
+import { entrepris } from './gardesDuTest';
 
 /** Une offre d'achat générée à l'escale (MDG 81 l.14-26) — Enc disponible + prix de base NOTÉ (le Vin fige son 3d10). */
 export interface PortOffer {
@@ -382,7 +383,7 @@ function issueDAchatAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeS
 
 /** L'étape de Marchandage d'achat sur la transaction et l'opposition `meta`. MDG 81 l.29-35 */
 const marchandageDAchatAuPort = (s: Jeu & Partial<CatalogueDeLaPartie>, meta: CascadeStepMeta) => etapeDeMarchandage(s, s.party, PORT_BUY_BARGAIN_KIND, t('port.actionBuy'),
-  combatStakeRef(PORT_BUY_BARGAIN_KIND, { values: { drDuVendeur: avecSigne(Number(meta.drDuVendeur ?? 0)) } }, catalogueDu(s)), meta, {}, catalogueDu(s));
+  combatStakeRef(PORT_BUY_BARGAIN_KIND, { values: { drDuVendeur: avecSigne(Number(meta.drDuVendeur ?? 0)), drDeLAcheteur: avecSigne(Number(meta.drDeLAcheteur ?? 0)) } }, catalogueDu(s)), meta, {}, catalogueDu(s));
 
 /** ACHAT d'une cargaison : refus du devis, puis Marchandage opposé contre le commerçant (MDG 81 l.13-43), son jet
  *  et son DR de camp figés à l'ouverture (MDG 81 l.29-35). Le marchandeur marchande ou achète au prix plein
@@ -409,10 +410,10 @@ function genererLAchatAuPort(s: EtatDeLEtal, { porteurId, cargoId, want, basePri
   if (!st || !offre) return null;
   const achat: AchatAuPort = { porteurId, cargoId, want, basePrice };
   const { label, jet, negociateur } = opposantMaritime(!!st.port.cosmopolite, t('cargo.leMarchand'), tirer, s.catalogue);
-  const drDuVendeur = buySellerDR(want < offre.enc, offre.surplus, s.catalogue);
+  const { drDuVendeur, drDeLAcheteur } = drDesCampsALAchat(want < offre.enc, offre.surplus, s.catalogue);
   return { poser: (get, set) => {
     const best = garanti(marchandeurDuGroupe(get().party, get().catalogue), cargoId, 'marchandeur de l’achat');
-    const meta = { ...achat, merchantNegotiator: negociateur, drDuVendeur, opposed: oppositionDuMarchand(bumpSL(jet, drDuVendeur), label) };
+    const meta = { ...achat, merchantNegotiator: negociateur, drDuVendeur, drDeLAcheteur, opposed: oppositionDuMarchand(bumpSL(jet, drDuVendeur), label, drDeLAcheteur) };
     const plein = decisionDAchatAuPort(get(), achat, sansMarchander(best));
     if (plein.refus) ouvrirLEtape(get, set, marchandageDAchatAuPort(get(), meta), t('port.actionBuy'));
     else ouvrirLeChoixDeNegoce(get, set, etapeDAchat(PORT_BUY_CHOICE_KIND, best, meta, plein), t('port.actionBuy'));
@@ -898,7 +899,7 @@ export const TABLES = {
     [PORT_BUY_CHOICE_KIND]: (get, set, step) => appliqueDuChoixDeNegoce(step, 'acheter',
       () => conclureLAchatAuPort(get, set, achatDeLEtape(step), sansMarchander(porteurDuChoix(get(), step))),
       (meta) => marchandageDAchatAuPort(get(), meta)),
-    [PORT_BUY_BARGAIN_KIND]: (get, set, step) => {
+    [PORT_BUY_BARGAIN_KIND]: entrepris((get, set, step) => {
       if (!estJete(step.result)) return {};
       const a = achatDeLEtape(step);
       const issue = issueDAchatAuPort(get(), step);
@@ -906,13 +907,13 @@ export const TABLES = {
       const st = get().port;
       if (st) set({ port: { ...st, offers: st.offers.map((o) => (o.cargoId === a.cargoId ? { ...o, marchandage: { pct: issue.pct } } : o)) } });
       return { applique };
-    },
-    [PORT_SELL_BARGAIN_KIND]: (get, set, step) => {
+    }),
+    [PORT_SELL_BARGAIN_KIND]: entrepris((get, set, step) => {
       if (!estJete(step.result) || step.chosen !== 'conclure') return {};
       const issue = issueDeVenteAuPort(get(), step);
       const prix = appliqueDuMarchandageDeVente(issue, prixDuMarchandageDeVenteAuPort(get(), step));
       return { applique: [...prix, ...conclureLaVenteAuPort(get, set, venteDeLEtape(step), issue)] };
-    },
+    }),
     [PORT_SELL_CONCLUSION_KIND]: (get, set, step) => appliqueDuChoixDeNegoce(step, 'conclure',
       () => conclureLaVenteAuPort(get, set, venteDeLEtape(step), issueFigee(step)),
       (meta) => marchandageDeVenteAuPort(get(), meta, porteurDuChoix(get(), step))),
@@ -939,14 +940,14 @@ export const TABLES = {
       }
       return {};
     },
-    [PORT_SELL_GOSSIP_KIND]: (get, set, step) => {
+    [PORT_SELL_GOSSIP_KIND]: entrepris((get, set, step) => {
       if (!step.result) return {};
       const lotId = String(step.meta?.lotId ?? '');
       const cale = lotALaCale(get(), lotId);
       if (!cale) return {};
       if (step.result.success) chainStep(get, () => openPortSellBuyerStep(get, set, lotId, cale.lot.enc, false, 1));
       return {};
-    },
+    }),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   annonces: {
     [PORT_BUY_BARGAIN_KIND]: (s, step) => decisionDAchatAuPort(s, achatDeLEtape(step), issueDAchatAuPort(s, step)).applique,

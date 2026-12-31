@@ -742,7 +742,15 @@
           "book": "livre-de-base",
           "page": 114,
           "note": "LDB 08 l.3748"
-        }
+        },
+        "alsoIn": [
+          {
+            "book": "ennemi-dans-l-ombre-compagnon",
+            "page": 111,
+            "note": "EDOC 145 l.136",
+            "quote": "Divertissement (Divination)"
+          }
+        ]
       },
       {
         "id": "beuglement",
@@ -1924,7 +1932,15 @@
           "book": "livre-de-base",
           "page": 305,
           "note": "LDB 69 l.20"
-        }
+        },
+        "alsoIn": [
+          {
+            "book": "ennemi-dans-l-ombre",
+            "page": 40,
+            "note": "EDO 28 l.18",
+            "quote": "Métier (Charpentier de marine)"
+          }
+        ]
       },
       {
         "id": "cirier",
@@ -2447,7 +2463,7 @@
         "source": {
           "book": "ennemi-dans-l-ombre-compagnon",
           "page": 122,
-          "note": "EDOC 145 l.1040"
+          "note": "EDOC 145 l.1052"
         },
         "pool": false
       },
@@ -3756,7 +3772,7 @@
         "source": {
           "book": "zoo-imperial",
           "page": 130,
-          "note": "ZI 52 l.694"
+          "note": "ZI 52 l.713"
         },
         "pool": false
       },
@@ -4025,6 +4041,16 @@
           "note": "LRC 055 l.35"
         },
         "pool": false
+      },
+      {
+        "id": "philosophie",
+        "label": "Philosophie",
+        "source": {
+          "book": "ennemi-dans-l-ombre",
+          "page": 112,
+          "note": "EDO 71 l.70"
+        },
+        "pool": false
       }
     ],
     "descRef": {
@@ -4248,7 +4274,15 @@
           "book": "ennemi-dans-l-ombre",
           "page": 143,
           "note": "EDO 77 l.56"
-        }
+        },
+        "alsoIn": [
+          {
+            "book": "ennemi-dans-l-ombre",
+            "page": 112,
+            "note": "EDO 71 l.70",
+            "quote": "Signes secrets (Culte)"
+          }
+        ]
       },
       {
         "id": "main-pourpre",

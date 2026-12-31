@@ -11,6 +11,8 @@ export function accesseursDuFichier(chemin: string, src: string, vivants: Set<st
 export function declarationsDeNiveauModule(src: string): { ligne: number; texte: string; boucle?: boolean }[];
 export function indexFiges(chemin: string, src: string, parBinding: Map<string, string>, vivants?: Set<string>, sourceFile?: SourceFile): string[];
 export function resolveursDentree(): Set<string>;
+export function litLeCatalogue(src: string): boolean;
+export function peutToucherLeVivant(chemin: string, src: string, parBinding: Map<string, string>, resolveurs?: Set<string>): boolean;
 export function ecrituresHorsSeam(chemin: string, src: string, parBinding: Map<string, string>, resolveurs?: Set<string>, sourceFile?: SourceFile): string[];
 export function fichiersSources(): string[];
 export function fichiersDuSeam(): Set<string>;

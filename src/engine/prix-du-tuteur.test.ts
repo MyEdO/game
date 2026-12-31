@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { prixDuTuteur } from './activities';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { totalDuDe, type DiceSpec } from './dice';
-import { lierLesTirages } from './flowCore';
+import { lierLesTirages } from './tiragesDeFlow';
 import { valeurAuxDes, valeurLiee } from './formule';
 import type { Combatant } from './types';
 import type { CleDeProgression } from './modeleDeProgression';

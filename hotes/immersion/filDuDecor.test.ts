@@ -1,6 +1,6 @@
 import { BoxGeometry, BufferAttribute, BufferGeometry, CylinderGeometry, Quaternion, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { geometrieAuFil } from './filDuDecor';
+import { estSansMotif, geometrieAuFil } from './filDuDecor';
 
 /** Par triangle, ses arêtes : leur direction et le déplacement du motif qui va avec. */
 const aretes = (g: BufferGeometry) => {
@@ -44,6 +44,13 @@ describe('le fil d’un décor (`geometrieAuFil`)', () => {
     const fil = geometrieAuFil(g), teintes = fil.getAttribute('color'), lieux = fil.getAttribute('position');
     expect(teintes.count).toBe(lieux.count);
     for (let i = 0; i < lieux.count; i++) expect([teintes.getX(i), teintes.getY(i), teintes.getZ(i)]).toEqual([lieux.getX(i), lieux.getY(i), lieux.getZ(i)].map((v) => +(v > 0)));
+  });
+
+  it('des UV toutes au même point ne disent pas de motif', () => {
+    const boite = new BoxGeometry(), sans = new BoxGeometry(), point = new BoxGeometry();
+    sans.deleteAttribute('uv');
+    point.setAttribute('uv', new BufferAttribute(new Float32Array(2 * point.getAttribute('position').count).fill(1), 2));
+    expect([boite, sans, point].map(estSansMotif)).toEqual([false, true, true]);
   });
 
   it('une même géométrie se déroule une fois', () => {

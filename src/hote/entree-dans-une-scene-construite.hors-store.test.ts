@@ -14,7 +14,6 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { heros } from '../noyau/herosDeRencontre.testkit';
 import { brouillonComplet } from '../noyau/creation/engagement.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { TIME_COST } from '../engine/timeCost';
 import { t } from '../i18n';
 import { composerLeJeu } from './catalogue';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -47,7 +46,7 @@ describe('Partie.entrer — le groupe entre dans une scène construite, le monde
       expect(salle1.issue).toBe('appliquee');
       const s1 = partie.etat();
       expect([s1.scene?.id, s1.campaignSceneId, s1.mode], 'le groupe n’est pas entré dans la scène construite').toEqual(['salle-1', 'salle-1', 'exploration']);
-      expect(s1.gameTime, 'le temps ne suit pas celui du monde').toBe(avant + TIME_COST.sceneTransition);
+      expect(s1.gameTime, 'le temps ne suit pas celui du monde').toBe(avant);
       expect(s1.flags.pose, 'le drapeau du monde cède au défaut de la scène').toBe(true);
       expect(s1.party.map((h) => h.id), 'le groupe a changé').toEqual(groupe);
 
@@ -58,7 +57,7 @@ describe('Partie.entrer — le groupe entre dans une scène construite, le monde
       expect(jouerLaRencontre(o, [o.lancement, attendre, salle1, entree]).issue, 'le combat direct n’est pas gagné').toBe('victoire');
       const s2 = partie.etat();
       expect(s2.flags, 'l’`onVictory` n’a pas posé son drapeau, ou le monde est perdu').toMatchObject({ pose: true, vaincu: true });
-      expect(s2.gameTime, 'le temps ne suit pas celui du monde').toBeGreaterThanOrEqual(s1.gameTime + TIME_COST.sceneTransition);
+      expect(s2.gameTime, 'le temps ne suit pas celui du monde').toBeGreaterThanOrEqual(s1.gameTime);
     } finally {
       partie.fermer();
     }

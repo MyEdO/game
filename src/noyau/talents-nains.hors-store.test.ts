@@ -27,7 +27,7 @@ import { avanceEtapeCascade } from './cascade.testkit';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { openAttackCascade } from './combat/attaque';
 import { previewAttack } from './combat/apercu';
-import { handleConditionGained } from './combat/triggeredTest';
+import { handleConditionGained } from './combat/etatGagne';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { aurasDuCombat } from './monde/auras';
 import { faitsDeLArmeAdverse, fireBoisson, applyTriggeredEffects } from './triggeredEffects';

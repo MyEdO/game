@@ -109,7 +109,7 @@ import { refDeLieuDe, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { avancerLaPiste } from './chasse';
-import { jouerLaRangee } from './rangeesDeTable';
+import { consequenceDeLaRangee, jouerLaRangee } from './rangeesDeTable';
 import { amenager } from './amenagements';
 import { jouerSurUnBien, livrerLeBien, modelesAAcquerir, nomDuModele } from './biensDEntreprise';
 import { choiceStep, sourceAuxFaces } from './rollSeam';
@@ -177,6 +177,7 @@ export interface ContexteDuMonde {
   /** Les ops de la liste ont leur objet en jeu (`OpsCtx.objet`) : `applyOps` y répare. VDM 33 l.256 */
   surObjet?: boolean;
   ouvrage?: PorteurDuFlow['ouvrage'];
+  cuvee?: PorteurDuFlow['cuvee'];
   des?: ReadonlyMap<string, number>;
   groupe?: string;
   issue?: IssueDeTest;
@@ -641,14 +642,14 @@ function auTraitDuLieu(s: Jeu & CatalogueDeLaPartie, table: ReturnType<typeof fi
 /** Le tirage de `heroId` sur la table `tableId` : son dé (clé `cleDeDe(0, 'tirage')`) et la rangée de son total au trait du
  *  lieu (`auTraitDuLieu`), ou le dé qui manque, dit `libelle` ; celui qu'un effet lui laisse refaire (`relanceDeTable`), il le
  *  garde ou le relance, le second tient. Une table qui déclare son enjeu (`stake`), sans trait du lieu, se tire à sa fenêtre (`tableStep`), qui dit sa rangée. DSLF 022 l.11 */
-function tirageAuLieu(get: Get, tableId: string, heroId: string, des: ContexteDuMonde['des'], libelle: (table: PlayerText) => PlayerText): { jet: number; rangee: ReturnType<typeof findEffectTableById>['entries'][number] } | DemandeDe {
+function tirageAuLieu(get: Get, tableId: string, heroId: string, des: ContexteDuMonde['des'], libelle: (table: PlayerText) => PlayerText, mod = 0): { jet: number; rangee: ReturnType<typeof findEffectTableById>['entries'][number] } | DemandeDe {
   const cat = catalogueDu(get());
   const table = findEffectTableById(tableId, cat);
   const cle = cleDeDe(0, 'tirage');
   const jet = des?.get(cle);
   const enjeu = table.modDuLieu || !tableStepDef(tableId, cat) ? undefined : table.stake;
-  const demande = (champ: string): DemandeDe => ({ cle: champ, spec: effectTableDie(tableId, cat), libelle: libelle(dataLabel(table.label)), ...(enjeu && { table: { tableId, mod: 0, enjeu: structuredClone(enjeu) } }) }); // #2097
-  const tire = (face: number) => ({ jet: face, rangee: findTableEntry(table.entries, auTraitDuLieu(get(), table, heroId, face)) });
+  const demande = (champ: string): DemandeDe => ({ cle: champ, spec: effectTableDie(tableId, cat), libelle: libelle(dataLabel(table.label)), ...(enjeu && { table: { tableId, mod, enjeu: structuredClone(enjeu) } }) }); // #2097
+  const tire = (face: number) => ({ jet: face, rangee: findTableEntry(table.entries, auTraitDuLieu(get(), table, heroId, face + mod)) });
   if (jet === undefined) return demande(cle);
   const heros = membreParId(get(), heroId);
   const relance = heros && relanceDeTable(heros, tableId);
@@ -692,7 +693,10 @@ function connaitreUnExpert(get: Get, set: Set, o: Extract<GameOp, { op: 'expertT
  *  (`jouerLaRangee`) sous la cible `heros`, sans table sur celle de ses Événements (`tableDuHeros`), pour un autre participant vivant de l'interlude sous `autreHeros`, tiré au dé
  *  (clé `cleDeDe(0, 'autreHeros')`) quand ils sont plusieurs, rien quand il est seul ; sous `chance`, un d100 (clé `cleDeDe(0, 'chance')`) en décide d'abord. Lustria 87 l.51 ; ADE3 18 l.31 ;
  *  DSLF 060 l.27 ; MyEdO/game#7127 */
-function jouerLeTirageCommun(get: Get, set: Set, o: Extract<GameOp, { op: 'tirageCommun' }>, ctx: ContexteDuMonde): EntreeDuJournal[] {
+function jouerLeTirageCommun(get: Get, set: Set, lue: Extract<GameOp, { op: 'tirageCommun' }>, ctx: ContexteDuMonde): EntreeDuJournal[] {
+  const { drAjoute, ...sansDR } = lue;
+  const mod = (lue.mod ?? 0) + (drAjoute ? Math.max(0, -(ctx.issue?.sl ?? 0)) : 0);
+  const o: typeof lue = mod ? { ...sansDR, mod } : sansDR; // VDM 75 l.280 : l'issue ne suit pas le dé
   if (o.chance !== undefined) {
     const cle = cleDeDe(0, 'chance');
     const de = ctx.des?.get(cle);
@@ -709,13 +713,15 @@ function jouerLeTirageCommun(get: Get, set: Set, o: Extract<GameOp, { op: 'tirag
   }
   const heroId = o.target === 'autreHeros' ? garanti(autres[garanti(rang, o.op, 'rang tiré') - 1], o.op, 'autre héros tiré').id : vise;
   const tableId = o.table?.id ?? tableDuHeros(garanti(membreParId(get(), heroId), heroId, 'héros visé'), get());
-  const tirage = tirageAuLieu(get, tableId, heroId, ctx.des, (table) => t('op.tirageCommun.de', { table }));
+  const tirage = tirageAuLieu(get, tableId, heroId, ctx.des, (table) => t('op.tirageCommun.de', { table }), mod);
   if ('cle' in tirage) return lignesOuDe(get, set, o, ctx, tirage);
   const { jet, rangee } = tirage;
-  if (o.target) for (const e of jouerLaRangee(get, set, rangee, [garanti(membreParId(get(), heroId), heroId, 'héros visé')], 'chaqueHeros')) get().ecrireAuJournal(e);
+  const enJeu = { ...(ctx.objet ? { objet: ctx.objet } : {}), ...(ctx.cuvee ? { cuvee: ctx.cuvee } : {}) };
+  if (o.target) for (const e of jouerLaRangee(get, set, rangee, [garanti(membreParId(get(), heroId), heroId, 'héros visé')], 'chaqueHeros', undefined, enJeu)) get().ecrireAuJournal(e);
   else {
-    jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'porteurs', heroId, ops: rangee.ops, ...(ctx.label ? { label: ctx.label } : {}) }], undefined, undefined, { heroId, ...(ctx.source ? { source: ctx.source } : {}) }));
-    jouerLaRangee(get, set, { ...rangee, ops: [] }, [garanti(membreParId(get(), heroId), heroId, 'héros visé')], { referent: heroId, issue: ctx.issue });
+    const consequence = consequenceDeLaRangee(rangee, get().catalogue);
+    cloturer(get, set, applyEffects(get, set, [{ type: 'ops', on: 'porteurs', heroId, ops: rangee.ops, ...(ctx.label ? { label: ctx.label } : {}) }], undefined, undefined, { heroId, ...(ctx.source ? { source: ctx.source } : {}) }),
+      consequence ? [{ verbe: 'reprendreFlow', flow: consequence, porteur: { heroId, ...(rangee.id ? { source: rangee.id } : {}), pourSaCompagnie: true }, ...(rangee.label ? { label: rangee.label } : {}), ...(ctx.issue === undefined ? {} : { issue: ctx.issue }) }] : []);
   }
   return [entreeDeDonnee({ category: 'effectTableRows', id: garanti(rangee.id, tableId, 'id de rangée') }, { nature: 'rangeeCommune', jet, libelle: dataLabel(garanti(rangee.label, tableId, 'libellé de rangée')) })];
 }

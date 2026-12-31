@@ -14,8 +14,8 @@ import { volDesOiseaux } from '../volDesOiseaux';
 /** Ce que le sol dessiné déborde des tracés, en mètres. */
 const BORD_DU_SOL_M = 80;
 
-/** Pose dans `ensemble` le sol plat hors du volume : il couvre les tracés, la marche (`bornes`) et le plan d'eau, moins le lit du fleuve. Rend sa prairie. */
-export async function poserLeTerrain({ scene3d, cat, mpc, milieu, sceneDuVolume, eau, origine, altitude, portes, matieres, lire, poserLeSol }: Lieu, fichiers: ReadonlySet<string>, bornes: ReturnType<typeof espaceDeLaScene>['bornes'], ensemble: Group) {
+/** Pose dans `ensemble` le sol plat hors du volume, rangé par `ranger` : il couvre les tracés, la marche (`bornes`) et le plan d'eau, moins le lit du fleuve. Rend sa prairie. */
+export async function poserLeTerrain({ scene3d, cat, mpc, milieu, sceneDuVolume, eau, origine, altitude, portes, matieres, lire, poserLeSol }: Lieu, fichiers: ReadonlySet<string>, bornes: ReturnType<typeof espaceDeLaScene>['bornes'], ensemble: Group, ranger: (sol: Mesh) => void) {
   const etendue = new Box3();
   for (const anneau of milieu.contours) for (const p of anneau) etendue.expandByPoint(new Vector3(p.x, 0, p.z));
   etendue.expandByScalar(BORD_DU_SOL_M);
@@ -42,6 +42,7 @@ export async function poserLeTerrain({ scene3d, cat, mpc, milieu, sceneDuVolume,
   for (const nom of ['street', `terrain--${solDeVille}`]) matieres.set(nom, Promise.resolve(sous));
   const sol = new Mesh(poserLeSol(solDeLaVille({ x0: min.x, z0: min.z, x1: max.x, z1: max.z }, lit).translate(0, -0.02, 0)), sous);
   sol.receiveShadow = true;
+  ranger(sol);
   rendreSesTableaux(sol.geometry);
   ensemble.add(sol);
   ensemble.add(maillageDesTouffes(touffesAuPiedDesMurs(milieu.contours.map(auReleve), champ, portes.filter((p) => p.baseM === undefined)), (x, z) => altitude?.rue(x, z) ?? 0, origine));

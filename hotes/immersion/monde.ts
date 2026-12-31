@@ -5,7 +5,7 @@
  */
 import { BufferAttribute, BufferGeometry, Color, SRGBColorSpace } from 'three';
 import { resteSansConvexes } from '../../src/geometry/contour';
-import type { MorceauDuMonde } from '../../src/noyau/index';
+import type { LotDeBati, MorceauDuMonde } from '../../src/noyau/index';
 
 /** Une géométrie du monde : un morceau, une nappe ou une couronne. */
 type GeometrieDuMonde = Pick<MorceauDuMonde, 'positions' | 'normales' | 'couleurs' | 'uv' | 'surfaces'>;
@@ -40,6 +40,19 @@ export function geometrieDuMaillage(g: GeometrieDuMonde): { geometrie: BufferGeo
   geometrie.setAttribute('uv', new BufferAttribute(new Float32Array(g.uv), 2));
   geometrie.setAttribute('color', new BufferAttribute(couleurs, 3));
   return { geometrie, matieres: peintes.map((s) => s.matiere) };
+}
+
+/** Les lots, un par groupe, de `geometrie`, sans indices, que peignent les `matieres`. */
+export function lotsDeLaGeometrie(geometrie: BufferGeometry, matieres: readonly string[]): LotDeBati[] {
+  const [positions, normales, couleurs, uv] = ['position', 'normal', 'color', 'uv'].map((nom) => geometrie.getAttribute(nom).array);
+  return geometrie.groups.filter(({ count }) => count).map(({ start, count, materialIndex }) => ({
+    tranche: 0, portee: 'loin', mat: matieres[materialIndex!],
+    positions: Float32Array.from(positions.slice(3 * start, 3 * (start + count))),
+    normales: Int8Array.from({ length: 4 * count }, (_, i) => (i % 4 === 3 ? 0 : Math.round(127 * normales[3 * (start + (i >> 2)) + i % 4]))),
+    couleurs: Uint16Array.from(couleurs.slice(3 * start, 3 * (start + count)), (c) => Math.round(65535 * Math.min(1, c))),
+    uv: Float32Array.from(uv.slice(2 * start, 2 * (start + count))),
+    indices: Uint32Array.from({ length: count }, (_, i) => i),
+  }));
 }
 
 type Attribut = ReturnType<BufferGeometry['getAttribute']>;

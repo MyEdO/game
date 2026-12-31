@@ -72,7 +72,7 @@ describe('garnir un emplacement rapide hors combat (#7779)', () => {
     expect(emplacementsRapides(banc.getState(), hero()).map((r) => r && [cleEntree(r.entree), r.refus, r.geste])).toEqual([[FLECHETTE, null, null], null, null, null, null, null]);
     const offertes = garnituresDe(banc.getState(), hero());
     expect(offertes.map((g) => g.id)).toEqual(expect.arrayContaining([FLECHETTE, DEFENSIVE]));
-    expect(offertes.filter((g) => g.refus !== null || g.def.candidates && g.def.id !== 'incantation')).toEqual([]);
+    expect(offertes.filter((g) => g.refus !== null || g.def.candidates && !['incantation', 'defensive'].includes(g.def.id))).toEqual([]);
   });
 
   it('désigne à tout hôte les garnitures du groupe, chacune une fois', () => {

@@ -10,8 +10,13 @@ import { draineCascade } from './cascade.testkit';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { emptyScene, type Scene } from './monde/scene';
 import { carteEcrite, ouSeTient, type MapRouteTrace, type Region, type WorldMap } from './worldMap';
-import { daysPerYear, MINUTES_PER_DAY } from '../engine/clock';
-import { magieDuLieu } from './magieDuLieu';
+import { magieDuLieu, phenomenesALaRonde } from './magieDuLieu';
+import { applyEffects } from './effets/effets';
+import {
+  campaignStart,
+  MINUTES_PER_DAY,
+  daysPerYear,
+} from '../engine/clock';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { incantationEnCours } from './etapeDIncantation';
 
@@ -107,7 +112,7 @@ describe('magieDuLieu — l’état magique du lieu où se tient le groupe', () 
       get().partirEnVoyage('r1', 'pied');
       draineCascade(get);
       expect(ouSeTient(get()), 'en route').toEqual({ route: 'r1' });
-      banc.setState({ gameTime: daysPerYear(get().catalogue) * MINUTES_PER_DAY });
+      banc.setState({ gameTime: campaignStart(get().catalogue) + daysPerYear(get().catalogue) * MINUTES_PER_DAY });
       expect(magieDuLieu(get(), LANCEUR)).toEqual({ saturationLevelId: 'elevee', dominantWinds: ['feu'] });
     });
 
@@ -119,7 +124,6 @@ describe('magieDuLieu — l’état magique du lieu où se tient le groupe', () 
 
     it('une Tempête de Magie sur un autre lieu de la région élève la Saturation de toute la région', () => {
       ouvrirEnRegion({ saturationLevelId: 'normale' }, [scene('depart'), scene('arrivee', { phenomena: [{ id: 'tempete-de-magie' }] })]);
-      banc.setState({ gameTime: 0 });
       expect(magieDuLieu(get(), LANCEUR)).toEqual({ saturationLevelId: 'elevee' });
     });
   });
@@ -149,6 +153,40 @@ describe('magieDuLieu — l’état magique du lieu où se tient le groupe', () 
       expect(ids()).toEqual([]);
       get().entrerDansLaScene(scene('nue', { phenomena: [{ id: PHENOMENE.id }] }));
       expect(ids()).toEqual([]);
+    });
+  });
+
+  describe('à demeure, l’op `phenomene` change le lieu (VDM 12 l.56-68)', () => {
+    const DHAR = 'reserve-de-dhar';
+    const poser = (plus: object = {}) => applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'groupe', ops: [{ op: 'phenomene', aDemeure: true, pose: { id: DHAR }, ...plus }] }] as never);
+    const ici = () => (magieDuLieu(get(), LANCEUR).phenomena ?? []).map((o) => o.id);
+    const lointains = () => phenomenesALaRonde(get(), 100);
+
+    it('lu de loin comme sur place, né à son jour, gardé au retour et par la sauvegarde', () => {
+      ouvrir();
+      poser({ dansJours: 2 });
+      get().quitterLaScene('arrivee');
+      expect(lointains()).not.toContain(DHAR);
+      banc.setState((s) => ({ gameTime: s.gameTime + 2 * MINUTES_PER_DAY }));
+      expect(lointains()).toContain(DHAR);
+      expect(ici()).not.toContain(DHAR);
+      const lue = lireSave(exporterLaSauvegarde(snapshotSave(get(), '2026-12-22T00:00:00Z')), null, get().catalogue);
+      if (typeof lue === 'string') throw new Error(`sauvegarde refusée : ${lue}`);
+      expect(chargerLaSave(lue, get().catalogue).etat.sceneInstances.depart.magie?.phenomena?.map((o) => o.id)).toContain(DHAR);
+      get().quitterLaScene('depart');
+      expect(ici()).toContain(DHAR);
+    });
+
+    it('en intermède, écrit la scène du lieu où le groupe séjourne ; en route, il n’en est aucune', () => {
+      ouvrir({ km: 60 });
+      get().ouvrirLInterlude(1);
+      poser();
+      expect(get().scene?.magie?.phenomena?.map((o) => o.id)).toContain(DHAR);
+      banc.setState({ interlude: null });
+      get().partirEnVoyage('r1', 'pied');
+      draineCascade(get);
+      poser({ pose: { id: 'faille-du-warp' } });
+      expect(get().scene?.magie?.phenomena?.map((o) => o.id)).not.toContain('faille-du-warp');
     });
   });
 

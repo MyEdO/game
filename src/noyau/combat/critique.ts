@@ -18,7 +18,10 @@ import type {
 import type { AttaqueDue } from '../pendings/attaque';
 import type { SouffleAuPoint, Suite, Cloture } from '../pendings/cloture';
 import type { CascadeTableDecl, CascadeStep, PendingCascade } from '../pendings/cascade';
-import type { SortJoue } from '../pendings/coup';
+import type {
+  SauvegardeSuite,
+  SortJoue,
+} from '../pendings/coup';
 import type { PendingAmorti, EffetDuCoup, QueueDuCoup } from '../pendings/suiteDuCoup';
 import type { Combatant, HitLocation, Weapon, EffectSource } from '../../engine/types';
 import { t as tr } from '../../i18n';
@@ -36,6 +39,7 @@ import {
   toucheATrancher,
   toucheAvecPrise,
   localisationATirer,
+  toucheAuJetPose,
 } from '../../engine/combat';
 import type { CompteDuCoup, AttackResult } from '../../engine/combat';
 import { engagesDe, setContact, setEngaged } from '../../engine/engagement';
@@ -60,7 +64,8 @@ import type { AmortiParTest } from '../../engine/mitigation';
 import { critiqueDoc } from '../../data/schemas/catalogue/criticals';
 import type { JeuDeCritique } from '../../data/schemas/catalogue/criticals';
 import { auDomaineDuLancement } from '../../engine/grimoire';
-import { ECHEC_SANS_JET } from '../../engine/tests';
+import { ECHEC_SANS_JET, issueAgregee, reverseRoll } from '../../engine/tests';
+import { hitLocationByShape } from '../../engine/localisationDuCoup';
 import { ouvrirLesCritiques } from '../critiqueDeNavire';
 import { isInanimate } from '../../engine/structures';
 import { actorIn, autresDuLien, inBattleId, porteurParId, possessionEnJeu, rencontreEngagee } from '../monde/combatants';
@@ -68,7 +73,7 @@ import { estLieeAuMaitre, partageLaVie } from '../../engine/possession';
 import { detruireLaPossession } from '../possessionsFlow';
 import { garanti } from '../../lib/garanti';
 import { campOf, effectivelyHostile } from '../../engine/relations';
-import { recomputeLoadout } from '../../engine/items/armesDuPorteur';
+import { rederiverSesArmes } from '../../engine/items/lacher';
 import { weaponWithAmmo, loadedAmmo } from '../../engine/items/munitions';
 import { blessuresDeCritiqueEnMoins, damageArmour, deviatableArmourAt, casserLaPieceBaclee } from '../../engine/items/usure';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
@@ -992,6 +997,16 @@ export const coupDeLAmorti = (suite: PendingAmorti['suite']): { attackerId: stri
 export const avecLaTouche = (suite: PendingAmorti['suite'], res: AttackResult): PendingAmorti['suite'] =>
   (suite.mode === 'sansJet' ? { ...suite, sansJet: { ...suite.sansJet, res } } : { ...suite, res });
 
+/** Le coup manqué de `suite`, fait touche à `dr` DR par le même jet, à la Localisation du jet et sans Coup Critique. VDM 78 l.89 */
+export function rattraperLeCoup(s: Jeu & Partial<CatalogueDeLaPartie>, suite: Extract<SauvegardeSuite, { mode: 'melee' }>, dr: number): typeof suite {
+  const cat = catalogueDu(s);
+  const [attaquant, cible] = [porteurParId(s, suite.attackerId), porteurParId(s, suite.targetId)];
+  const jet = suite.res.attackerDetail;
+  if (!attaquant || !cible || !jet) return suite;
+  const res = toucheAuJetPose(attaquant, cible, suite.weapon, { ...jet, ...issueAgregee(dr, true) }, dr, { ...provenanceDuCoup(s, attaquant, cible), catalogue: cat }, !!suite.res.retenu, suite.res.dmgProxy, hitLocationByShape(reverseRoll(jet.roll), cible.bodyShape, cat));
+  return { ...suite, res: { ...res, rattrape: true } };
+}
+
 /** Le rayon où se renvoie un tir, en mètres. VDM 69 l.50 */
 const RAYON_DU_RENVOI_M = 2;
 
@@ -1236,7 +1251,7 @@ export function croireLeCritique(get: Get, set: SetFn, porteur: Combatant, lieu:
   const avant = new Set(porteur.activeEffects);
   log.push(...poserDesSequellesPassageres(porteur, crit.traumas, durationFromCtx(ctx), crit.label, sourceDuCtx(ctx), cat));
   attribuerLesEffetsPoses(porteur, avant, ctx);
-  if (porteur.items?.length) recomputeLoadout(porteur, cat);
+  rederiverSesArmes(porteur, cat);
   if (auxDes.length) ouvrirLesDes(get, set, porteur, auxDes, ctx);
   if (crit.testFlow) routeTriggeredTest(get, set, porteur, porteur, reecrireLesOps(crit.testFlow, (o) => opsIllusoires([o], sauf, rounds)), ctx);
 }

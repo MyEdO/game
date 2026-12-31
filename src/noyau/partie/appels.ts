@@ -9,6 +9,7 @@ import { constaterLesMisesHorsDeCombat } from '../combat/finDeCombat';
 import { acheverLesEffetsSansEtat } from '../combat/triggeredTest';
 import { entiteDeLaLigne, type CombatEvent } from '../combatLog';
 import { appliquerLInstantane, type InstantaneApplique } from '../coop';
+import { libererLesEspritsDesObjetsBrises } from '../espritsDesObjets';
 import { relireLesConditionsDEtat } from '../effets/effets';
 import type { EtatDeJeu } from '../etat';
 import type { JeuDuNoyau } from '../machinerieDuNoyau';
@@ -209,6 +210,7 @@ function acheverLAppel({ proprietaire: { get, set } }: AppelsDeLaPartie): void {
   if (!travailEnCours(get)) {
     if (autorite) franchirLesEtapesSansSiege(get, set);
     acheverLesEffetsSansEtat(get, set);
+    libererLesEspritsDesObjetsBrises(get, set);
     constaterLesMisesHorsDeCombat(get, set);
     jouerLesAppelsEnAttente(get, set);
     relireLesConditionsDEtat(get, set);

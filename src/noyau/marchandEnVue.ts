@@ -21,15 +21,13 @@ import { type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { catalogEntryOf } from '../engine/articles';
 import { refLabel } from '../data/schemas/catalogue/libelles';
+import { betesDuRayon, dressagesReconnus, refusDeJugerLeDressage } from './dressageAuMarche';
 import {
-  betesDuRayon,
   ficheDeLArticle,
   contexteDAchat,
   devisDeVente,
   devisDuPanier,
-  dressagesReconnus,
   lignesDAchat,
-  refusDeJugerLeDressage,
   sellGain,
   sellRefusal,
   unitesDeLEtal,

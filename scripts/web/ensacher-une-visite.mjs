@@ -8,7 +8,7 @@
 // dans leur dessin de loin. Usage : node scripts/web/ensacher-une-visite.mjs dist/<page> <sortie> <scénario> <titre> <images>
 import { execFile } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { availableParallelism, tmpdir } from 'node:os'
 import { extname, join, relative, resolve, sep } from 'node:path'
 import { promisify } from 'node:util'
@@ -22,8 +22,8 @@ const ARTEFACT_O = 256 * 1024 ** 2 - 2e6
 const ENTETE = Buffer.from('sac-de-visite\n')
 /** Ce que la visite d'une ville n'ouvre jamais : la partie jouée d'un scénario (`hotes/pions/immersion.ts`). */
 const estHorsDeLaVisite = (chemin) => /^partieDeScenario-[^/]*\.js$/.test(chemin)
-/** Ce que la page lit sans `fetch` ni image : les fichiers du navigateur, et les compléments, qu'elle peut lire sur-le-champ. */
-const estNu = (chemin) => ['.js', '.css', '.html', '.ttf', '.woff2', '.map'].includes(extname(chemin)) || chemin.startsWith('complements/')
+/** Ce que la page lit sans `fetch`, image ni demande : les fichiers du navigateur. */
+const estNu = (chemin) => ['.js', '.css', '.html', '.ttf', '.woff2', '.map'].includes(extname(chemin))
 
 /** Ce que la page déplie elle-même (`hotes/immersion/depliage.ts`). */
 const estPlie = (chemin) => chemin.includes('/releve/') && chemin.endsWith('.bin')
@@ -60,8 +60,11 @@ async function comprimer(page, chemins) {
       const servi = readFileSync(join(page, chemin)), contenu = chemin.endsWith('.glb') ? arrondirLeModele(servi) : estPlie(chemin) ? gunzipSync(servi) : servi
       const garde = join(CACHE, empreinte(contenu))
       if (!existsSync(`${garde}.xz`)) {
-        writeFileSync(garde, contenu)
-        await promisify(execFile)('xz', ['--force', '--format=raw', '--suffix=.xz', '--lzma1=preset=6,lc=0,lp=0,pb=0', garde])
+        // deux fichiers au même contenu se compriment de front
+        const sien = `${garde}-${reste.length}`
+        writeFileSync(sien, contenu)
+        await promisify(execFile)('xz', ['--force', '--format=raw', '--suffix=.xz', '--lzma1=preset=6,lc=0,lp=0,pb=0', sien])
+        renameSync(`${sien}.xz`, `${garde}.xz`)
       }
       const octets = readFileSync(`${garde}.xz`)
       faits.set(chemin, estPlie(chemin) || octets.length < contenu.length * 0.9 ? { octets, longueur: contenu.length } : { octets: contenu, longueur: 0 })
@@ -105,7 +108,7 @@ function rangerLesFichiers(page, chemins, scenario) {
   return [[...reste], suite[0], suite[2], suite[1]]
 }
 
-/** Dépose sous `sortie` la page `page`, ses données en sacs, ses images à leurs adresses `deposees`. Rend le nombre de sacs, le poids de tout, en octets, et le nombre de fichiers laissés dehors. */
+/** Dépose sous `sortie` la page `page`, ses données en sacs, ses images à leurs adresses `deposees`. Rend le nombre de sacs, le poids de tout, en octets, le nombre de fichiers laissés dehors, et la place qui reste. */
 export async function ensacher(page, sortie, scenario, titre, deposees) {
   const chemins = fichiersDe(page).filter((c) => !estHorsDeLaVisite(c)), nus = chemins.filter(estNu), images = {}
   for (const c of chemins.filter(estImage)) {
@@ -155,12 +158,12 @@ export async function ensacher(page, sortie, scenario, titre, deposees) {
   }
   const accueil = readFileSync(new URL('./visite-ensachee.html', import.meta.url), 'utf8')
   writeFileSync(join(sortie, 'index.html'), accueil.replaceAll('{{titre}}', echappe(titre)).replaceAll('{{scenario}}', encodeURIComponent(scenario)))
-  return { sacs: sacs.length, poids, dehors }
+  return { sacs: sacs.length, poids, dehors, reste: ARTEFACT_O - poids }
 }
 
 if (import.meta.main) {
   const [page, sortie, scenario, titre, images] = process.argv.slice(2)
   if (!images || !existsSync(join(page, 'index.html'))) throw new Error('Usage : node scripts/web/ensacher-une-visite.mjs dist/<page> <sortie> <scénario> <titre> <images>')
-  const { sacs, poids, dehors } = await ensacher(resolve(page), resolve(sortie), scenario, titre, JSON.parse(readFileSync(images, 'utf8')))
-  console.log(`${sacs} sacs, ${Math.round(poids / 1e6)} Mo, ${dehors} fichiers laissés dehors`)
+  const { sacs, poids, dehors, reste } = await ensacher(resolve(page), resolve(sortie), scenario, titre, JSON.parse(readFileSync(images, 'utf8')))
+  console.log(`${sacs} sacs, ${Math.round(poids / 1e6)} Mo, ${dehors} fichiers laissés dehors, ${Math.floor(reste / 1e6)} Mo de place`)
 }

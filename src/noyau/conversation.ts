@@ -2,6 +2,7 @@
 import type { DialogueTransition } from './pendings/dialogue';
 import { TIME_COST } from '../engine/timeCost';
 import { runFlow, refusDOuvrirLeFlow } from './effets/effets';
+import { jouerFlowEntier } from './effets/marche';
 import { cloturer } from './effets/suites';
 import { devisDeReponse, nomDeLInterlocuteur, repliqueDuNoeud } from './dialogue';
 import { prendreLOffreDuService } from './lieuFlow';
@@ -21,8 +22,8 @@ function applyDialogueTransition(get: Get, set: Set, tr: DialogueTransition): vo
   const { dialogue } = get();
   if (dialogue && dialogue.session !== ('close' in tr ? tr.close : tr.session)) return;
   if ('close' in tr) {
-    if (dialogue) get().avancerLeTemps(TIME_COST.dialogue); // clôture (no-op si un Effect a déjà fermé)
     set({ dialogue: null });
+    if (dialogue) jouerFlowEntier(get().avancerLeTemps(TIME_COST.dialogue));
     return;
   }
   set({ dialogue: dialogue ? { ...tr, speakerId: dialogue.speakerId } : tr });

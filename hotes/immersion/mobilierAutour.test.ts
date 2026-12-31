@@ -1,4 +1,4 @@
-import { BoxGeometry, Group, InstancedMesh, Matrix4, MeshBasicMaterial, Vector3 } from 'three';
+import { BoxGeometry, Matrix4, MeshBasicMaterial, Vector3 } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import type { MaisonDOffice, MeubleDOffice, SourceDeLumiere } from '../../src/noyau/index';
 import type { FoyerPose } from './flammes';
@@ -14,35 +14,28 @@ const maison = (emprise: string, x: number, meubles: MeubleDOffice[]): MaisonDOf
 const CHANDELLE: FoyerPose = { place: new Vector3(0, 1, 0), largeurM: 0.02, genre: 'flammeche', abrite: true, couleur: '#ffbf66' };
 const SOURCE: SourceDeLumiere = { cle: 'posee/table', x: 0, y: 0, z: 0, hM: 0, rayonCases: 10, couleur: '#ffbf66', energie: 1, scintillement: null, visuel: null, son: null };
 const monter = (maisons: MaisonDOffice[]) => {
-  const groupe = new Group(), changer = vi.fn(), charger = vi.fn(async () => ({
-    maillages: [{ place: new Matrix4(), dessins: [{ dessin: new InstancedMesh(new BoxGeometry(1, 0.8, 1), new MeshBasicMaterial(), 1), deM: 0, aM: 300 }] }], foyers: [CHANDELLE], source: SOURCE,
+  const poses: number[][] = [], decors = { decor: () => ({ placer: (toutes: ArrayLike<number>) => { poses.splice(0, Infinity, ...Array.from({ length: toutes.length / 16 }, (_, i) => [12, 13, 14].map((k) => toutes[16 * i + k]))); }, oublier: () => {} }) }, changer = vi.fn(), charger = vi.fn(async () => ({
+    maillages: [{ place: new Matrix4(), dessins: [{ geometrie: new BoxGeometry(1, 0.8, 1), matiere: new MeshBasicMaterial(), peint: true, ombre: true, deM: 0, aM: 300 }] }], foyers: [CHANDELLE], source: SOURCE,
   }));
   const flammes = { tenir: vi.fn(), animer: vi.fn(), demonter: vi.fn() };
-  return { groupe, changer, charger, flammes, mobilier: meublerAutour(maisons, groupe, { origine: ORIGINE, altitudeDe: () => 2, pauvre: () => false, charger, changer, bruler: () => flammes }) };
+  return { poses, changer, charger, flammes, mobilier: meublerAutour(maisons, decors, { origine: ORIGINE, altitudeDe: () => 2, pauvre: () => false, charger, changer, bruler: () => flammes }) };
 };
-const poses = (groupe: Group) => groupe.children.flatMap((o) => Array.from({ length: (o as InstancedMesh).count }, (_, i) => {
-  const m = new Matrix4();
-  (o as InstancedMesh).getMatrixAt(i, m);
-  return new Vector3().setFromMatrixPosition(m).toArray();
-}));
 
 describe('meublerAutour', () => {
   it('pose les meubles à portée de l’œil, à l’altitude de leur maison, et les retire quand il s’éloigne', async () => {
-    const { groupe, changer, charger, mobilier } = monter([maison('a', 100, [table(101, 200), table(99, 201)]), maison('b', 160, [table(160, 200)])]);
+    const { poses, changer, charger, mobilier } = monter([maison('a', 100, [table(101, 200), table(99, 201)]), maison('b', 160, [table(160, 200)])]);
     mobilier.suivre(new Vector3(0, 3.6, 0));
-    await vi.waitFor(() => expect(groupe.children).toHaveLength(1));
-    expect(changer).toHaveBeenCalled();
-    expect(mobilier.suivre(new Vector3(0, 3.6, 0))).toBe(true);
-    expect(poses(groupe)).toEqual([[1, 2, 0], [-1, 2, 1]]);
-    expect(mobilier.suivre(new Vector3(1, 3.6, 0))).toBe(false);
+    await vi.waitFor(() => expect(changer).toHaveBeenCalled());
+    mobilier.suivre(new Vector3(0, 3.6, 0));
+    expect(poses).toEqual([[1, 2, 0], [-1, 2, 1]]);
     mobilier.suivre(new Vector3(60, 3.6, 0));
-    expect(poses(groupe)).toEqual([[60, 2, 0]]);
+    expect(poses).toEqual([[60, 2, 0]]);
     expect(charger).toHaveBeenCalledTimes(1);
   });
   it('allume la chandelle d’un meuble montré, la garde la même d’un tri à l’autre, et l’éteint quand l’œil s’éloigne', async () => {
-    const { groupe, flammes, mobilier } = monter([maison('a', 100, [table(101, 200)])]);
+    const { flammes, changer, mobilier } = monter([maison('a', 100, [table(101, 200)])]);
     mobilier.suivre(new Vector3(0, 3.6, 0));
-    await vi.waitFor(() => expect(groupe.children).toHaveLength(1));
+    await vi.waitFor(() => expect(changer).toHaveBeenCalled());
     mobilier.suivre(new Vector3(0, 3.6, 0));
     const [feu] = mobilier.feux();
     expect([feu.place.toArray(), feu.solM(), feu.abrite]).toEqual([[1, 3, 0], 2, true]);
