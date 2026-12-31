@@ -514,7 +514,7 @@ describe('le lieu changé à demeure (VDM 86 l.41-89, VDM 87 l.3-26)', () => {
   const change = (presents: Parameters<typeof lieuChange>[0], c: Parameters<typeof lieuChange>[1], des = 100) => lieuChange(presents, c, 100, des, cat);
 
   it('ce qui cesse à l’échéance y reste jusque-là ; ce qui naît alors n’y est pas encore', () => {
-    const apres = change([{ id: ATTRACTION }], { retire: [ATTRACTION], pose: { id: RESERVE } }, 200);
+    const apres = change([{ id: ATTRACTION }], { remove: [ATTRACTION], pose: { id: RESERVE } }, 200);
     const ids = (minute: number) => apres.filter((o) => phenomeneEnCours(o, minute)).map((o) => o.id);
     expect([ids(199), ids(200)]).toEqual([[ATTRACTION], [RESERVE]]);
   });
@@ -528,13 +528,13 @@ describe('le lieu changé à demeure (VDM 86 l.41-89, VDM 87 l.3-26)', () => {
 
   it('revenu, un phénomène reprend le temps qu’il a déjà passé au lieu (VDM 86 l.64)', () => {
     const AMPLIFICATION = 'pierre-gardienne-amplification';
-    const otee = change([{ id: AMPLIFICATION, des: 40 }], { retire: [AMPLIFICATION] });
+    const otee = change([{ id: AMPLIFICATION, des: 40 }], { remove: [AMPLIFICATION] });
     expect(otee).toEqual([{ id: AMPLIFICATION, des: 40, jusquA: 100 }]);
     expect(lieuChange(otee, { pose: { id: AMPLIFICATION } }, 500, 500, cat)).toEqual([{ id: AMPLIFICATION, pose: true, des: 440 }]);
   });
 
   it('une pierre gardienne ôtée reste écrite, finie, pour le temps où elle a tenu une faille ; elle ne borne plus les propriétés (VDM 87 l.63)', () => {
-    const otee = change([{ id: 'cercle-d-oghams' }, { id: ATTRACTION }], { retire: ['cercle-d-oghams'] });
+    const otee = change([{ id: 'cercle-d-oghams' }, { id: ATTRACTION }], { remove: ['cercle-d-oghams'] });
     expect(otee).toEqual([{ id: 'cercle-d-oghams', jusquA: 100 }, { id: ATTRACTION }]);
     expect(change(otee, { pose: { id: REFRACTION } }).filter((o) => phenomeneEnCours(o, 100)).map((o) => o.id)).toEqual([ATTRACTION, REFRACTION]);
   });

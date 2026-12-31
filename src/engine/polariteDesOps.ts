@@ -133,7 +133,7 @@ const POLARITE_DES_OPS: { readonly [K in NomDOpDuCombattant]: Polarite | ((op: E
   echecDExposition: (op) => (op.remove ? 'benefique' : 'hostile'),
   paliersDeCharge: (op) => (op.aucun ? 'benefique' : 'hostile'),
   gainMultiplie: (op) => (op.soin ? 'benefique' : 'hostile'),
-  dissiper: (op) => (op.sort ? 'neutre' : op.spells === 'hostiles' ? 'benefique' : 'hostile'),
+  dissiper: (op) => (op.spell ? 'neutre' : op.spells === 'hostiles' ? 'benefique' : 'hostile'),
   suspendreLObjet: (op) => (op.origine || op.effetsDurables || op.sequels ? 'benefique' : 'hostile'),
   fouleComptee: (op) => (!op.isole && !op.brutAuxImparfaites ? 'benefique' : 'neutre'),
   freeReroll: (op) => (op.contreLui ? 'hostile' : 'benefique'),

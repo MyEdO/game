@@ -304,7 +304,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
       const sujet = sujetDuGroupe(c.who);
       return `${t(neg ? 'codex.c.skill.non' : 'codex.c.skill', { sujet, nom: refLabel('skills', { id: c.id, spec: c.spec }, undefined, cat) })}${c.advances ? ` (≥${c.advances})` : ''}`;
     }
-    case 'talent': return c.nombre !== undefined ? t(neg ? 'codex.c.talent.nombre.non' : 'codex.c.talent.nombre', { nombre: c.nombre, nom: refLabel('talents', { id: c.id, spec: c.spec }, undefined, cat) }) : t(neg ? 'codex.c.talent.non' : 'codex.c.talent', { sujet: sujetDuGroupe(c.who), nom: c.rang === undefined ? refLabel('talents', { id: c.id, spec: c.spec }, undefined, cat) : t('codex.c.talent.rang', { nom: refLabel('talents', { id: c.id, spec: c.spec }, undefined, cat), rang: c.rang }) });
+    case 'talent': return c.count !== undefined ? t(neg ? 'codex.c.talent.nombre.non' : 'codex.c.talent.nombre', { nombre: c.count, nom: refLabel('talents', { id: c.id, spec: c.spec }, undefined, cat) }) : t(neg ? 'codex.c.talent.non' : 'codex.c.talent', { sujet: sujetDuGroupe(c.who), nom: c.rang === undefined ? refLabel('talents', { id: c.id, spec: c.spec }, undefined, cat) : t('codex.c.talent.rang', { nom: refLabel('talents', { id: c.id, spec: c.spec }, undefined, cat), rang: c.rang }) });
     case 'sorts':
       if (c.domain) return t(neg ? 'codex.c.sorts.domaine.non' : 'codex.c.sorts.domaine', { sujet: sujetDuGroupe(c.who), min: c.min, domaine: refLabel('domains', c.domain, undefined, cat) })
         + (c.hors ? t('codex.c.sorts.hors', { sorts: c.hors.map((id) => refLabel('spells', { id }, undefined, cat)).join(', ') }) : '');

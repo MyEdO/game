@@ -193,7 +193,7 @@ describe('La Saturation du lieu avance (VDM 86 l.64, VDM 87 l.9, l.57)', () => {
     const b = ouvrir(LIGNE, ATTRACTION);
     reglerLaPartie('magie-vdm-environnementale', true);
     accomplir(b, CREER, { propriete: 'amplification', choix: ['toutes'] });
-    applyEffects(b.getState, b.setState, [{ type: 'ops', on: 'groupe', ops: [{ op: 'phenomene', aDemeure: true, retire: [LIGNE] }] }] as never);
+    applyEffects(b.getState, b.setState, [{ type: 'ops', on: 'groupe', ops: [{ op: 'phenomene', aDemeure: true, remove: [LIGNE] }] }] as never);
     const tient = () => conditionTenue(b.getState(), morwen(b), { kind: 'phenomene', saturation: ['elevee'] });
     attendre(b, AN - MINUTES_PER_DAY);
     expect([palier(b), tient()]).toEqual([undefined, false]);
@@ -206,7 +206,7 @@ describe('La Saturation du lieu avance (VDM 86 l.64, VDM 87 l.9, l.57)', () => {
     reglerLaPartie('magie-vdm-environnementale', true);
     attendre(b, 2 * AN);
     expect(palier(b)).toBeUndefined();
-    applyEffects(b.getState, b.setState, [{ type: 'ops', on: 'groupe', ops: [{ op: 'phenomene', aDemeure: true, retire: [ATTRACTION] }] }] as never);
+    applyEffects(b.getState, b.setState, [{ type: 'ops', on: 'groupe', ops: [{ op: 'phenomene', aDemeure: true, remove: [ATTRACTION] }] }] as never);
     expect(palier(b)).toBeUndefined();
     attendre(b, AN / 12 + MINUTES_PER_DAY);
     expect(palier(b)).toBe('elevee');

@@ -65715,7 +65715,7 @@
                   "op": "phenomene",
                   "aDemeure": true,
                   "dansJours": 7,
-                  "retire": [
+                  "remove": [
                     "pierre-gardienne-attraction"
                   ],
                   "pose": {
@@ -65744,7 +65744,7 @@
                   "op": "phenomene",
                   "aDemeure": true,
                   "dansJours": 4,
-                  "retire": [
+                  "remove": [
                     "pierre-gardienne-amplification"
                   ],
                   "pose": {
@@ -65773,7 +65773,7 @@
                   "op": "phenomene",
                   "aDemeure": true,
                   "dansJours": 1,
-                  "retire": [
+                  "remove": [
                     "pierre-gardienne-refraction"
                   ],
                   "pose": {
@@ -65801,7 +65801,7 @@
                 {
                   "op": "phenomene",
                   "aDemeure": true,
-                  "retire": [
+                  "remove": [
                     "pierre-gardienne-attenuation"
                   ],
                   "pose": {
@@ -65836,7 +65836,7 @@
                       {
                         "op": "phenomene",
                         "aDemeure": true,
-                        "retire": [
+                        "remove": [
                           "pierre-gardienne-isolation"
                         ],
                         "pose": {
@@ -65859,7 +65859,7 @@
                       {
                         "op": "phenomene",
                         "aDemeure": true,
-                        "retire": [
+                        "remove": [
                           "pierre-gardienne-isolation"
                         ],
                         "pose": {
@@ -65890,7 +65890,7 @@
                 {
                   "op": "phenomene",
                   "aDemeure": true,
-                  "retire": [
+                  "remove": [
                     "ligne-de-force-artificielle"
                   ]
                 },
@@ -65917,7 +65917,7 @@
                     "sens": "amont"
                   },
                   "dansJours": 400,
-                  "retire": [
+                  "remove": [
                     "jonction-saturee"
                   ],
                   "pose": {
@@ -67294,7 +67294,7 @@
         {
           "kind": "talent",
           "id": "seconde-vue",
-          "nombre": 2,
+          "count": 2,
           "portee": "compagnie"
         }
       ]
@@ -67398,7 +67398,7 @@
                       {
                         "op": "phenomene",
                         "aDemeure": true,
-                        "retire": [
+                        "remove": [
                           "pierre-gardienne-amplification"
                         ],
                         "pose": {
@@ -67431,7 +67431,7 @@
                             {
                               "op": "phenomene",
                               "aDemeure": true,
-                              "retire": [
+                              "remove": [
                                 "pierre-gardienne-amplification"
                               ],
                               "pose": {
@@ -67473,7 +67473,7 @@
                                 {
                                   "op": "phenomene",
                                   "aDemeure": true,
-                                  "retire": [
+                                  "remove": [
                                     "pierre-gardienne-amplification"
                                   ],
                                   "pose": {
@@ -67611,7 +67611,7 @@
                 {
                   "op": "phenomene",
                   "aDemeure": true,
-                  "retire": [
+                  "remove": [
                     "jonction-saturee"
                   ],
                   "pose": {
@@ -67693,7 +67693,7 @@
                       {
                         "op": "phenomene",
                         "aDemeure": true,
-                        "retire": [
+                        "remove": [
                           "pierre-gardienne-refraction"
                         ],
                         "pose": {
@@ -67726,7 +67726,7 @@
                             {
                               "op": "phenomene",
                               "aDemeure": true,
-                              "retire": [
+                              "remove": [
                                 "pierre-gardienne-refraction"
                               ],
                               "pose": {
@@ -67768,7 +67768,7 @@
                                 {
                                   "op": "phenomene",
                                   "aDemeure": true,
-                                  "retire": [
+                                  "remove": [
                                     "pierre-gardienne-refraction"
                                   ],
                                   "pose": {
@@ -68222,7 +68222,7 @@
                 {
                   "op": "phenomene",
                   "aDemeure": true,
-                  "retire": [
+                  "remove": [
                     "jonction-saturee"
                   ],
                   "pose": {
@@ -68571,7 +68571,7 @@
                                           "ops": [
                                             {
                                               "op": "dissiper",
-                                              "sort": {
+                                              "spell": {
                                                 "id": "octogramme"
                                               }
                                             }
@@ -68622,7 +68622,7 @@
                                           "ops": [
                                             {
                                               "op": "dissiper",
-                                              "sort": {
+                                              "spell": {
                                                 "id": "octogramme"
                                               }
                                             }
@@ -68673,7 +68673,7 @@
                                           "ops": [
                                             {
                                               "op": "dissiper",
-                                              "sort": {
+                                              "spell": {
                                                 "id": "octogramme"
                                               }
                                             }
@@ -69211,7 +69211,7 @@
                                       "ops": [
                                         {
                                           "op": "dissiper",
-                                          "sort": {
+                                          "spell": {
                                             "id": "invocation-de-l-elementaire-incarne-de-la-mort"
                                           }
                                         }
@@ -69458,7 +69458,7 @@
                                       "ops": [
                                         {
                                           "op": "dissiper",
-                                          "sort": {
+                                          "spell": {
                                             "id": "invocation-de-jack-des-cendres"
                                           }
                                         }
@@ -69698,7 +69698,7 @@
                                       "ops": [
                                         {
                                           "op": "dissiper",
-                                          "sort": {
+                                          "spell": {
                                             "id": "invocation-du-predateur-sanglant"
                                           }
                                         }
@@ -69859,7 +69859,7 @@
         "ops": [
           {
             "op": "poserDesQualites",
-            "retire": {
+            "remove": {
               "malediction": true,
               "qualities": [
                 "maudit"
@@ -70450,7 +70450,7 @@
                                 "ops": [
                                   {
                                     "op": "dissiper",
-                                    "sort": {
+                                    "spell": {
                                       "id": "materialiser-le-marais-vivant"
                                     }
                                   }
@@ -97774,7 +97774,7 @@
           {
             "op": "phenomene",
             "aDemeure": true,
-            "retire": [
+            "remove": [
               "idole-de-gork",
               "idole-de-mork"
             ]

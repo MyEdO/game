@@ -255,7 +255,7 @@ function clausesALObjet(q: QualityData | undefined, w: QualityCarrier, cat: Cata
   const type = genre && CATEGORIES[genre as ItemInstance['kind']];
   const groupe = groupeDeLArme(w, cat);
   return q.selonLObjet.filter((c) => (c.exemplaires === undefined || exemplaires >= c.exemplaires) && (c.exemplairesMax === undefined || exemplaires <= c.exemplairesMax) && (c.type === undefined || c.type === type) && (c.groupes === undefined || c.groupes.some((g) => g === groupe))
-    && (c.etat === undefined || c.etat.id === w.etat?.id) && (c.domaine === undefined || c.domaine.id === arg));
+    && (c.etat === undefined || c.etat.id === w.etat?.id) && (c.domain === undefined || c.domain.id === arg));
 }
 
 /** Ce qui empêche l'objet `w` de recevoir la Qualité `id`, ou `null` : son Groupe l'exclut, ou une de ses Qualités, ou les

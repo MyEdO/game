@@ -71,7 +71,7 @@ import {
 import { detenteursDuGrief } from './griefs';
 import { lieuxDits } from './rumeurs';
 import { valeurDeLaBande } from './valeurDuCombattant';
-import type { Id } from '../data/schemas/grammaire/ref';
+import { refCouvre, type Id } from '../data/schemas/grammaire/ref';
 import { paysDuLieu } from './paysDuLieu';
 import { forceDuCamp } from './blocs';
 import type { CampDeLaRencontre } from '../engine/relations';
@@ -589,7 +589,7 @@ function refusDesObjets(s: EtatDesObjets, porteurs: readonly Combatant[], prix: 
 }
 
 /** L'exemplaire `i` paie-t-il l'objet du prix ? */
-const paie = ({ objet, spec }: ObjetsDuPrix) => (i: ItemInstance): boolean => i.trappingId === objet && (spec === undefined || i.spec === spec);
+const paie = ({ objet, spec }: ObjetsDuPrix) => (i: ItemInstance): boolean => refCouvre({ id: objet, spec }, { id: i.trappingId, spec: i.spec });
 
 /** Prend les objets `prix` dans les inventaires de `porteurs`, dans leur ordre, chacun jusqu'à son stock,
  *  que `refusDesObjets` a laissé passer ; rend le fait de possession de chaque payeur, sous `source`. */

@@ -60,12 +60,12 @@ export const OPS_DE_LA_SCENE = {
     appliquer(o, duree);
   },
   phenomene: (o, { target, ctx, sujets, sortie, appliquer }) => {
-    const { op, durationRounds: _duree, pose: brute, aDemeure, retire, dansJours, voisin, ...portee } = o;
+    const { op, durationRounds: _duree, pose: brute, aDemeure, remove, dansJours, voisin, ...portee } = o;
     const pose = brute && { ...brute, dr: brute.dr === undefined ? undefined : formuleDuCtx(brute.dr, sujets, ctx) };
     if (aDemeure) {
       if (!ctx.onPhenomeneADemeure) return;
       const jours = dansJours === undefined ? undefined : Math.max(0, formuleDuCtx(dansJours, sujets, ctx));
-      const change = { ...(pose ? { pose } : {}), ...(retire ? { retire } : {}), ...(voisin ? { voisin } : {}) };
+      const change = { ...(pose ? { pose } : {}), ...(remove ? { remove } : {}), ...(voisin ? { voisin } : {}) };
       const refus = ctx.onPhenomeneADemeure(change, (jours ?? 0) * MINUTES_PER_DAY, target);
       if (refus.length) sortie.push(...refus);
       else appliquer({ op, aDemeure, ...change, ...(jours === undefined ? {} : { dansJours: jours }) });

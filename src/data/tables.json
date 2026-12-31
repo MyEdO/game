@@ -2151,9 +2151,9 @@
         "ops": [
           {
             "op": "amplifieLesLumieres",
-            "rayonM": 20,
+            "radiusM": 20,
             "plusM": 2,
-            "rayonEnLumiereM": 22
+            "radiusEnLumiereM": 22
           }
         ],
         "maison": "VDM 25 l.22 ne dit ni quelles Marques améliorent l’aura ni de combien. Valeur maison, révisable : celles qui font luire le porteur lui-même, telle l’Autoluminescence, portent l’aura 2 mètres plus loin, la seule distance que donne la Marque."

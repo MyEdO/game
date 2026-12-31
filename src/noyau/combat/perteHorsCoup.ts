@@ -54,7 +54,7 @@ export function crochetsDeBlessure(get: Get, set: Set): Required<Pick<OpsCtx, 'o
       }
       for (const sort of vises) sortie.push(...leverLeSort(get, set, [cible], sort, true));
       if (op.service) sortie.push(...renvoyerLInvoque(get, set, cible.id));
-      if (op.sort) sortie.push(...leverLeSort(get, set, get().battle?.combatants ?? [cible], { spellId: op.sort.id, casterId: cible.id }, false));
+      if (op.spell) sortie.push(...leverLeSort(get, set, get().battle?.combatants ?? [cible], { spellId: op.spell.id, casterId: cible.id }, false));
       for (const { porteur, echus } of op.prieres ? dissiperLesPrieres(cible, sortie, cat) : []) sortie.push(...jouerLesFinsDEffet(get, set, porteur, echus));
     },
     onTestImpose: (cible, epreuve, source, label) => routeTriggeredTest(get, set, cible, cible, epreuve, { idNeuf: get().forgerUnId, auteurId: null, source, now: get().gameTime, ...(label === undefined ? {} : { label }) }),

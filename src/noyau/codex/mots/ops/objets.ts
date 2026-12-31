@@ -110,8 +110,8 @@ export const MOTS_DES_OBJETS = {
   taillerLObjet: (o) => o.pour ? t('codex.op.objetTaille', { taille: SIZE_LABEL[o.pour] }) : t(o.armures ? 'codex.op.objetTaille.armure' : 'codex.op.objetTaille.porteur'),
   poserDesQualites: (o, cat) => {
     if (o.auChoix) return t(`codex.op.qualite.pose.${o.auChoix}AuChoix`);
-    const { retire } = o;
-    const retraits = [...(retire?.malediction ? [t('codex.op.qualite.retire.malediction')] : []), ...(retire?.qualities ? [t('codex.op.qualite.retire', { qualites: retire.qualities.map((id) => refLabel('qualities', { id }, undefined, cat)).join(', ') })] : [])];
+    const { remove } = o;
+    const retraits = [...(remove?.malediction ? [t('codex.op.qualite.retire.malediction')] : []), ...(remove?.qualities ? [t('codex.op.qualite.retire', { qualites: remove.qualities.map((id) => refLabel('qualities', { id }, undefined, cat)).join(', ') })] : [])];
     if (retraits.length) return [...retraits, ...(o.qualities ? [t('codex.op.qualite.pose', { qualites: o.qualities.map((q) => qualityRefLabel(q, cat)).join(', ') })] : [])].join(', ');
     return o.qualities?.length ? t('codex.op.qualite.pose', { qualites: o.qualities.map((q) => qualityRefLabel(q, cat)).join(', ') + cibleLisible(o.target) }) + (o.jours === undefined ? '' : t('codex.op.qualite.pose.jours', { n: humanizeFormula(o.jours, cat) })) + (o.defaut ? t('codex.op.qualite.pose.defaut') : '') : t('codex.op.qualite.pose.aCacher');
   },

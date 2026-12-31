@@ -408,11 +408,11 @@ export const DECLARATIONS_D_OPS = {
     domains: refs('domain', { min: 1 }).optional(),
     chaos: z.literal(true).optional(),
     essai: z.literal(true).optional(),
-    sort: ref('spell').optional(),
+    spell: ref('spell').optional(),
     service: z.literal(true).optional(),
   }).refine((o) => o.spells || !(o.domains || o.chaos || o.essai), { path: ['spells'], message: '« domains », « chaos » et « essai » précisent les « spells » dissipés.' })
-    .refine((o) => o.spells || o.prieres || o.sort || o.service, { message: 'une dissipation nomme ce qu’elle ôte : « spells », « prieres », « sort » ou « service ».' }),
-  { op: { label: "opération" }, spells: { label: 'Sorts' }, prieres: { label: 'Bénédictions et Miracles' }, domains: { label: 'Domaines des Sorts', texte: { regime: "technique" } }, chaos: { label: 'Sorts du Chaos' }, essai: { label: 'par une tentative gratuite de l’auteur' }, service: { label: 'la cible invoquée s’en va' }, sort: { label: 'Sort que la cible a lancé', hint: 'Il prend fin avec ce qu’il a posé et les créatures qu’il a invoquées', texte: { regime: 'technique' } } }),
+    .refine((o) => o.spells || o.prieres || o.spell || o.service, { message: 'une dissipation nomme ce qu’elle ôte : « spells », « prieres », « spell » ou « service ».' }),
+  { op: { label: "opération" }, spells: { label: 'Sorts' }, prieres: { label: 'Bénédictions et Miracles' }, domains: { label: 'Domaines des Sorts', texte: { regime: "technique" } }, chaos: { label: 'Sorts du Chaos' }, essai: { label: 'par une tentative gratuite de l’auteur' }, service: { label: 'la cible invoquée s’en va' }, spell: { label: 'Sort que la cible a lancé', hint: 'Il prend fin avec ce qu’il a posé et les créatures qu’il a invoquées', texte: { regime: 'technique' } } }),
   /** `severite` : ce que le jet du Tableau des Critiques ajoute, ou le prix en CO de l'objet que la composition de l'Activité
    *  a choisi (`giveTrapping.aComposer`), figé par `flowDeLActivite`. `entree` : la Blessure que la règle nomme, sans jet.
    *  CRB 037 l.45 ; AA 85 l.56 ; ZI 47 l.55 ; AA 83 l.89 */
@@ -1093,13 +1093,13 @@ export const DECLARATIONS_D_OPS = {
     target: tirageDeCibleSchema.optional(),
     auChoix: z.union([variante('Un Atout ou un Défaut d’ouvrage', polariteSchema), variante('Une part d’une malédiction', partDeMaledictionSchema)]).optional(),
     /** VDM 12 l.334-346 */
-    retire: nommerChamps(z.strictObject({ malediction: z.literal(true).optional(), qualities: refs('quality', { min: 1 }).optional() }), { malediction: { label: 'tout Bienfait et tout Méfait' }, qualities: { label: 'Qualités retirées', texte: { regime: 'technique' } } }).optional(),
+    remove: nommerChamps(z.strictObject({ malediction: z.literal(true).optional(), qualities: refs('quality', { min: 1 }).optional() }), { malediction: { label: 'tout Bienfait et tout Méfait' }, qualities: { label: 'Qualités retirées', texte: { regime: 'technique' } } }).optional(),
     /** DPG 33 l.49 */
     defaut: z.literal('latent').optional(),
     jours: formulaSchema.optional(),
     enMunitions: nommerChamps(z.strictObject({ count: formulaSchema, objets: refs('trapping', { min: 1 }) }), { count: { label: "nombre", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, objets: { label: "munitions", texte: { regime: "technique" } } }).optional(),
   })
-    .refine((o) => (o.retire && o.auChoix === undefined) || (o.qualities === undefined) !== (o.auChoix === undefined), { message: 'poserDesQualites : exactement l’une de `qualites` ou `auChoix`, ou un retrait.' }), (lire) => {
+    .refine((o) => (o.remove && o.auChoix === undefined) || (o.qualities === undefined) !== (o.auChoix === undefined), { message: 'poserDesQualites : exactement l’une de `qualites` ou `auChoix`, ou un retrait.' }), (lire) => {
     const { specAuCatalogue } = lire.specialisations('quality');
     const cat = lire.catalogueLu('quality', 'obsessions.json', 'tables.json');
     return ({ qualities: qualites, target: cible }, ctx) => {
@@ -1112,7 +1112,7 @@ export const DECLARATIONS_D_OPS = {
       const refuse = groupeTirableRefuse(cible.table.id, q.id, specAuCatalogue, cat());
       if (refuse) ctx.addIssue({ code: 'custom', path: ['target'], message: `Qualité « ${q.id} » : la table de Cibles « ${cible.table.id} » tire un Groupe absent de sa source d’arguments (« ${refuse} »…).` });
     };
-  }), { op: { label: "opération" }, qualities: { label: "Qualités posées" }, target: { label: "Cible tirée" }, auChoix: { label: "Qualité au choix" }, retire: { label: "Qualités retirées d’abord", hint: "Celles posées ensuite le sont si elles vont à l’objet" }, defaut: { label: "défaut de la rune posée" }, enMunitions: { label: "en munitions" }, jours: { label: "durée en jours", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
+  }), { op: { label: "opération" }, qualities: { label: "Qualités posées" }, target: { label: "Cible tirée" }, auChoix: { label: "Qualité au choix" }, remove: { label: "Qualités retirées d’abord", hint: "Celles posées ensuite le sont si elles vont à l’objet" }, defaut: { label: "défaut de la rune posée" }, enMunitions: { label: "en munitions" }, jours: { label: "durée en jours", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
   /** `revelerLeDefaut` — l'issue du défaut caché de la rune (`OpsCtx.source`) qu'a l'objet en jeu (`OpsCtx.objet`). DPG 33 l.51-60 */
   revelerLeDefaut: nommerChamps(z.strictObject({ op: z.literal('revelerLeDefaut'), issue: issueDeDefautSchema }), { op: { label: "opération" }, issue: { label: "issue du défaut" } }),
   /** `taillerLObjet` — la Taille pour laquelle est fait l'objet en jeu (`OpsCtx.objet`), ou chaque armure du porteur qui
@@ -2246,9 +2246,9 @@ export const DECLARATIONS_D_OPS = {
     op: z.literal('porteeDeVoix'), facteur: z.number().positive(),
     dansLeBruit: nommerChamps(z.strictObject({ skill: refOuSpec('skill'), sense: senseSchema.optional(), difficulty: difficultySchema }), { skill: { label: 'Compétence' }, sense: { label: 'sens' }, difficulty: { label: 'Difficulté' } }).optional(),
   }), { op: { label: "opération" }, facteur: { label: 'portée multipliée par' }, dansLeBruit: { label: 'Test pour l’entendre dans le bruit', hint: 'Absent : on l’entend sans Test' } }),
-  /** Les sources de lumière à `rayonM` mètres du porteur éclairent `plusM` mètres plus loin, et celles à `rayonEnLumiereM` mètres quand un effet le fait
+  /** Les sources de lumière à `radiusM` mètres du porteur éclairent `plusM` mètres plus loin, et celles à `radiusEnLumiereM` mètres quand un effet le fait
    *  luire lui-même ; lu par `sceneLightSources` (`noyau/visionState.ts`). VDM 25 l.22 */
-  amplifieLesLumieres: nommerChamps(z.strictObject({ op: z.literal('amplifieLesLumieres'), rayonM: z.number().positive(), plusM: z.number().positive(), rayonEnLumiereM: z.number().positive().optional() }), { op: { label: "opération" }, rayonM: { label: 'autour de lui (m)' }, plusM: { label: 'rayon ajouté (m)' }, rayonEnLumiereM: { label: 'autour de lui quand il luit (m)', hint: 'Quand un effet lui fait émettre de la lumière ; vide : même distance' } }),
+  amplifieLesLumieres: nommerChamps(z.strictObject({ op: z.literal('amplifieLesLumieres'), radiusM: z.number().positive(), plusM: z.number().positive(), radiusEnLumiereM: z.number().positive().optional() }), { op: { label: "opération" }, radiusM: { label: 'autour de lui (m)' }, plusM: { label: 'rayon ajouté (m)' }, radiusEnLumiereM: { label: 'autour de lui quand il luit (m)', hint: 'Quand un effet lui fait émettre de la lumière ; vide : même distance' } }),
   /** Le lien du porteur avec ses bêtes liées tient à `metres` : leurs auras à leur maître l'atteignent jusque-là, sauf leur Assistance ;
    *  lu par `projeterLesAuras` (`noyau/monde/auras.ts`). HEPG 47 l.127 */
   porteeDuLien: nommerChamps(z.strictObject({ op: z.literal('porteeDuLien'), metres: formuleSansTirageSchema }), { op: { label: "opération" }, metres: { label: 'distance (m)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } } }),
@@ -2859,7 +2859,7 @@ export const DECLARATIONS_D_OPS = {
     parDR: formuleParDRSchema.optional(),
   }), { op: { label: "opération" }, radiusM: { label: "rayon" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, mod: { label: "modificateur" }, spells: { label: "Sorts gênés", hint: "Absent : tous", texte: { regime: "technique" } }, parDR: { label: "rayon par DR" } }),
   /** Un phénomène arcanique posé, ceux dont le bonus d'Incantation et de Focalisation est neutralisé, ou le Flux magique que nul ne choisit plus : pour les Tests du
-   *  porteur, ou `auLieu` pour ceux de quiconque s'y trouve ; `aDemeure`, le lieu lui-même gagne `pose` et perd `retire`, sur-le-champ ou
+   *  porteur, ou `auLieu` pour ceux de quiconque s'y trouve ; `aDemeure`, le lieu lui-même gagne `pose` et perd `remove`, sur-le-champ ou
    *  `dansJours` jours plus tard (`Scene.magie`) ; `voisin`, c'est le lieu de la pierre gardienne la plus proche sur la même ligne qui change (`megalitheVoisin`, `noyau/magieDuLieu.ts`). HEPG 42 l.51-53, l.71, l.81 ; TOS 27 l.44 ; VDM 12 l.56-68 ; VDM 87 l.20-26 */
   phenomene: nommerChamps(z.strictObject({
     op: z.literal('phenomene'),
@@ -2871,14 +2871,14 @@ export const DECLARATIONS_D_OPS = {
     fluxSansMaitre: z.literal(true).optional(),
     auLieu: z.literal(true).optional(),
     aDemeure: z.literal(true).optional(),
-    retire: refs('phenomeneArcanique', { min: 1 }).optional(),
+    remove: refs('phenomeneArcanique', { min: 1 }).optional(),
     dansJours: formulaSchema.optional(),
     voisin: nommerChamps(z.strictObject({ ligne: ref('phenomeneArcanique'), sens: enumNomme({ amont: 'en amont', aval: 'en aval' }) }), { ligne: { label: 'ligne de force' }, sens: { label: 'sens' } }).optional(),
     durationRounds: formulaSchema.optional(),
   }).refine((o) => o.aDemeure || [o.pose, o.neutralise, o.fluxSansMaitre].filter((x) => x !== undefined).length === 1, 'pose un phénomène, en neutralise, ou laisse le Flux sans maître')
-    .refine((o) => o.aDemeure ? (o.pose || o.retire) && !o.neutralise && !o.fluxSansMaitre && !o.auLieu && o.durationRounds === undefined : !o.retire && !o.voisin && o.dansJours === undefined, 'à demeure, le lieu gagne `pose` ou perd `retire`, sans autre portée ni durée ; hors de là, ni `retire`, ni `dansJours`, ni `voisin`'), {
+    .refine((o) => o.aDemeure ? (o.pose || o.remove) && !o.neutralise && !o.fluxSansMaitre && !o.auLieu && o.durationRounds === undefined : !o.remove && !o.voisin && o.dansJours === undefined, 'à demeure, le lieu gagne `pose` ou perd `remove`, sans autre portée ni durée ; hors de là, ni `remove`, ni `dansJours`, ni `voisin`'), {
     op: { label: "opération" }, pose: { label: "phénomène posé" }, neutralise: { label: "phénomènes neutralisés", texte: { regime: "technique" } }, fluxSansMaitre: { label: "Flux magique sans maître", hint: "Nul ne le choisit depuis un appui arcanique" },
-    auLieu: { label: "pour tout le lieu", hint: "Absent : pour les Tests de son porteur" }, aDemeure: { label: "à demeure", hint: "Le lieu lui-même change, sans terme" }, retire: { label: "phénomènes qui cessent", texte: { regime: "technique" } },
+    auLieu: { label: "pour tout le lieu", hint: "Absent : pour les Tests de son porteur" }, aDemeure: { label: "à demeure", hint: "Le lieu lui-même change, sans terme" }, remove: { label: "phénomènes qui cessent", texte: { regime: "technique" } },
     dansJours: { label: "délai en jours", hint: "Vide : sur-le-champ", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, voisin: { label: "au mégalithe voisin", hint: "Vide : au lieu du porteur" }, durationRounds: META_D_ECHEANCE.durationRounds,
   }),
   incomingAdvantage: nommerChamps(z.strictObject({

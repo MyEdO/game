@@ -266,14 +266,14 @@ export const OPS_DES_OBJETS = {
   poserDesQualites: (o, { target, ctx, cat, sujets, source, sortie, emettre, appliquer, uidsEnJeu, lecteurDe, auMoinsUnObjetEnJeu, applyOps }, rang) => {
     if (uidsEnJeu()?.length === 0) return;
     const enJeu = auMoinsUnObjetEnJeu(o.op);
-    if (o.retire) {
-      const { malediction, qualities: ids = [] } = o.retire;
+    if (o.remove) {
+      const { malediction, qualities: ids = [] } = o.remove;
       for (const objet of enJeu) {
         const retirees = objet.qualities.filter((q) => ids.some((id) => id === q.id) || (malediction && entreeDe('qualities', q.id, cat)?.malediction));
         if (!retirees.length) continue;
         objet.qualities = objet.qualities.filter((q) => !retirees.includes(q));
         recomputeLoadout(target, cat);
-        appliquer({ op: o.op, retire: { qualities: retirees.map((q) => q.id as Id<'quality'>) } }, undefined, objetTenu(objet));
+        appliquer({ op: o.op, remove: { qualities: retirees.map((q) => q.id as Id<'quality'>) } }, undefined, objetTenu(objet));
       }
     }
     if (estOpAChoix(o)) {
@@ -295,7 +295,7 @@ export const OPS_DES_OBJETS = {
       const posees = tirees.filter((q) => {
         const gravee = ctx.now !== undefined && entreeDe('qualities', q.id, cat)?.rune !== undefined;
         const instance: QualityInstance = Object.assign(qualityInstance(q), jusquA === undefined ? {} : { jusquA }, gravee ? { rune: { le: ctx.now, ...(o.defaut ? { defaut: o.defaut } : {}), ...ctx.gravure } } : {});
-        if (o.retire ? !vaALObjet(objet, instance, cat) : qualiteSuperflue(objet, instance, cat)) return false;
+        if (o.remove ? !vaALObjet(objet, instance, cat) : qualiteSuperflue(objet, instance, cat)) return false;
         const inconnue = objet.identified === false && jusquA === undefined && !ctx.gravure;
         objet.qualities = avecLaQualite(objet.qualities, inconnue ? poseeSurLInconnu(instance, cat) : instance, cat);
         return true;

@@ -15122,7 +15122,7 @@
         "etat": {
           "id": "habite"
         },
-        "domaine": {
+        "domain": {
           "id": "cieux"
         },
         "passive": [
@@ -15138,7 +15138,7 @@
         "etat": {
           "id": "habite"
         },
-        "domaine": {
+        "domain": {
           "id": "mort"
         },
         "passive": [
@@ -15154,7 +15154,7 @@
         "etat": {
           "id": "habite"
         },
-        "domaine": {
+        "domain": {
           "id": "bete"
         },
         "passive": [
@@ -15170,7 +15170,7 @@
         "etat": {
           "id": "habite"
         },
-        "domaine": {
+        "domain": {
           "id": "lumiere"
         },
         "passive": [
@@ -15186,7 +15186,7 @@
         "etat": {
           "id": "habite"
         },
-        "domaine": {
+        "domain": {
           "id": "feu"
         },
         "passive": [
@@ -15202,7 +15202,7 @@
         "etat": {
           "id": "habite"
         },
-        "domaine": {
+        "domain": {
           "id": "metal"
         },
         "passive": [
@@ -15218,7 +15218,7 @@
         "etat": {
           "id": "habite"
         },
-        "domaine": {
+        "domain": {
           "id": "ombres"
         },
         "passive": [
@@ -15234,7 +15234,7 @@
         "etat": {
           "id": "habite"
         },
-        "domaine": {
+        "domain": {
           "id": "vie"
         },
         "passive": [

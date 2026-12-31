@@ -144,7 +144,7 @@ describe('poserDesQualites : maudire et lever (VDM 12 l.52, l.334-346 ; VDM 78 l
     const c = porteur({ id: 'laid' });
     applyOps(c, [{ op: 'poserDesQualites', qualities: [{ id: 'maudit' }] }, { op: 'poserDesQualites', auChoix: 'bienfait' }, { op: 'poserDesQualites', auChoix: 'mefait' }], ctx);
     expect(qualitesDe(c)).toEqual([{ id: 'laid' }, { id: 'maudit' }, { id: 'adresse-maudite', value: 10 }, { id: 'empathie-sanglante' }]);
-    applyOps(c, [{ op: 'poserDesQualites', retire: { malediction: true, qualities: ['maudit'] }, qualities: [{ id: 'magique' }] }], ctx);
+    applyOps(c, [{ op: 'poserDesQualites', remove: { malediction: true, qualities: ['maudit'] }, qualities: [{ id: 'magique' }] }], ctx);
     expect(qualitesDe(c)).toEqual([{ id: 'laid' }, { id: 'magique' }]);
   });
 });

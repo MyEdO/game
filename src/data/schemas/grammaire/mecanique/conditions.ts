@@ -215,7 +215,7 @@ const conditionDeTalentSchema = refOuSpec('talent', {
   /** AA 85 l.42 ; HEPG 45 l.71 */
   rang: nommerNoeud(z.number().int().min(2).optional(), { nom: 'rang au moins' }),
   /** VDM 12 l.181 */
-  nombre: nommerNoeud(z.number().int().min(1).optional(), { nom: 'membres valides au moins, sans le lanceur' }),
+  count: nommerNoeud(z.number().int().min(1).optional(), { nom: 'membres valides au moins, sans le lanceur' }),
   who: nommerNoeud(partySelectorSchema.optional(), { nom: 'acteur' }),
   portee: nommerNoeud(porteeDeCotisationSchema.optional(), { nom: 'Cotisation de la compagnie' }),
 });

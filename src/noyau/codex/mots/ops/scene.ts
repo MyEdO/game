@@ -94,7 +94,7 @@ export const MOTS_DE_LA_SCENE = {
   phenomene: (o, cat) => {
     const noms = (ids: readonly string[]) => listeEt(ids.map((id) => refLabel('arcanePhenomena', { id }, undefined, cat)));
     const clauses = [
-      ...(o.retire ? [t('codex.op.phenomene.retire', { phenomenes: noms(o.retire) })] : []),
+      ...(o.remove ? [t('codex.op.phenomene.retire', { phenomenes: noms(o.remove) })] : []),
       ...(o.pose ? [t('codex.op.phenomene.pose', { phenomene: noms([o.pose.id]) })
         + (o.pose.dr === undefined ? '' : t('codex.op.phenomene.dr', { dr: humanizeFormula(o.pose.dr, cat) }))
         + (o.pose.ventsDeMagie ? t('codex.op.phenomene.vents', { vents: listeEt(o.pose.ventsDeMagie.map((id) => refLabel('domains', { id }, undefined, cat))) }) : '')] : []),

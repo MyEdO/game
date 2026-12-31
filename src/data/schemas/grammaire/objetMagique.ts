@@ -127,7 +127,7 @@ export const clauseDObjetDe = <C,>(capacites: z.ZodType<C>) => marquerProduit(no
   /** VDM 77 l.27-28 */
   etat: ref('etatDObjet').optional(),
   /** Celui de l'argument de l'instance. VDM 77 l.27 */
-  domaine: ref('domain').optional(),
+  domain: ref('domain').optional(),
   capabilities: capacites.optional(),
   ...donsDeLaQualite(),
   remove: refs('quality', { min: 1 }).optional(),
@@ -138,7 +138,7 @@ export const clauseDObjetDe = <C,>(capacites: z.ZodType<C>) => marquerProduit(no
   exemplaires: { label: 'Exemplaires au moins', hint: 'La clause joue une seule fois, dès que l’objet a ce nombre d’exemplaires de la Qualité' },
   exemplairesMax: { label: 'Exemplaires au plus', hint: 'Au-delà de ce nombre d’exemplaires, la clause ne joue plus' },
   etat: { label: 'État de l’objet' },
-  domaine: { label: 'Domaine de la Qualité' },
+  domain: { label: 'Domaine de la Qualité' },
   capabilities: { label: 'Capacités mécaniques' },
   ...LIBELLES_DES_DONS,
   remove: { label: 'Qualités retirées' },

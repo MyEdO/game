@@ -110,12 +110,12 @@ export function palierDuLieu(env: MagicEnvironment, minute: number, cat: Catalog
 
 /** Ce qu'une op `phenomene` `aDemeure` change au lieu : le phénomène qu'il gagne, ceux qu'il perd ; `voisin`, au lieu de la pierre gardienne voisine
  *  sur la ligne de force `ligne`. VDM 12 l.68 */
-export interface ChangementDuLieu { pose?: ArcaneOccurrence; retire?: readonly string[]; voisin?: { ligne: { id: string }; sens: 'amont' | 'aval' } }
+export interface ChangementDuLieu { pose?: ArcaneOccurrence; remove?: readonly string[]; voisin?: { ligne: { id: string }; sens: 'amont' | 'aval' } }
 
-/** Les phénomènes `presents` d'un lieu une fois `retire` partis et `pose` venu à la minute `des`, à demeure. Déjà là, il garde sa naissance
+/** Les phénomènes `presents` d'un lieu une fois `remove` partis et `pose` venu à la minute `des`, à demeure. Déjà là, il garde sa naissance
  *  la plus proche et réunit ses Vents, tous dès qu'il n'en restreint aucun ; fini, il reste écrit s'il compte au palier (`palierDuLieu`), et reprend, reposé, le temps qu'il a duré ; à venir, il ne naît que si dure jusque-là l'un de ceux qu'il `remplace` ; où les propriétés de pierre ont un plafond
  *  (`stonePropertySlots`), la nouvelle chasse les plus anciennes (valeur maison). PUR. VDM 86 l.41-72, VDM 87 l.20-28, l.57 */
-export function lieuChange(presents: readonly ArcaneOccurrence[], { pose, retire = [] }: ChangementDuLieu, maintenant: number, des: number, cat: Catalogue): ArcaneOccurrence[] {
+export function lieuChange(presents: readonly ArcaneOccurrence[], { pose, remove = [] }: ChangementDuLieu, maintenant: number, des: number, cat: Catalogue): ArcaneOccurrence[] {
   const fiche = (o: ArcaneOccurrence): ArcanePhenomenon | undefined => findArcanePhenomenonById(o.id, cat);
   const annulables = cat['arcane-phenomena.json']?.phenomena ?? [];
   const compte = (o: ArcaneOccurrence): boolean => {
@@ -127,7 +127,7 @@ export function lieuChange(presents: readonly ArcaneOccurrence[], { pose, retire
     liste.map((o) => (ids.includes(o.id) ? { ...o, jusquA: Math.min(o.jusquA ?? Infinity, des) } : o)).filter((o) => (o.jusquA ?? Infinity) > Math.max(maintenant, o.des ?? -Infinity) || (compte(o) && o.jusquA! > (o.des ?? -Infinity)));
   const naitront = (liste: ArcaneOccurrence[]): ArcaneOccurrence[] =>
     liste.filter((o) => !o.remplace || (o.des ?? 0) <= maintenant || liste.some((x) => o.remplace!.includes(x.id) && x.jusquA === o.des));
-  const restent = naitront(sans(presents, retire));
+  const restent = naitront(sans(presents, remove));
   if (!pose) return restent;
   const plafond = (o: ArcaneOccurrence): number | undefined => fiche(o)?.stonePropertySlots?.max;
   const estUnePropriete = (o: ArcaneOccurrence): boolean => fiche(o)?.kind === 'pierre-gardienne' && plafond(o) === undefined;
@@ -139,7 +139,7 @@ export function lieuChange(presents: readonly ArcaneOccurrence[], { pose, retire
   const vecu = ancien?.jusquA === undefined || deja || des > maintenant ? 0 : ancien.jusquA - (ancien.des ?? campaignStart(cat));
   const naissance = deja ? ne !== undefined && ne > maintenant ? Math.min(ne, des) : ne : des - Math.max(0, vecu);
   const reunis = vents && pose.ventsDeMagie && [...new Set([...vents, ...pose.ventsDeMagie])];
-  const remplace = naissance === undefined || naissance <= maintenant ? [] : restent.filter((o) => [...causes, ...retire].includes(o.id) && o.jusquA === naissance).map((o) => o.id);
+  const remplace = naissance === undefined || naissance <= maintenant ? [] : restent.filter((o) => [...causes, ...remove].includes(o.id) && o.jusquA === naissance).map((o) => o.id);
   return naitront([...sans(restent, chassees).filter((o) => o.id !== pose.id), {
     ...garde, ...(pose.dr === undefined ? {} : { dr: pose.dr }), pose: true, ...(reunis ? { ventsDeMagie: reunis } : {}), ...(naissance === undefined ? {} : { des: naissance }), ...(remplace.length ? { remplace } : {}),
   }]);
