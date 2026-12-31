@@ -40,7 +40,7 @@ import {
   psychBranchOps,
   psychBranchFlow,
   type PsychStake,
-  psychologiesEclipsees,
+  pasDePeur,
   isPsychImmune,
   refreshAllDefendedPsych,
   endEncounterPsych,
@@ -69,7 +69,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { applyOps } from '../engine/ops';
 import { eviterLePremier } from '../engine/premierEvite';
 import { issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
-import type { EchecSansJet, JetPose } from '../engine/tests';
+import { isDoubleRoll, type EchecSansJet, type JetPose } from '../engine/tests';
 import { startCascade, denouerLaRangee, libererLesPnjsHeberges } from './cascade';
 import { makeBandFactory, openSequence, rollStep, surfaceRow, stepDetail, stepPsych, stepSansPeur } from './rollSeam';
 import { porteurParId } from './monde/combatants';
@@ -98,13 +98,15 @@ const duGroupe = (get: Get, c: Combatant): boolean => get().party.some((h) => h.
 
 /** RANGÉE d'une bande : le Test de CE porteur, `psychTest` (mêmes données que le combat), monté par le
  *  monteur canonique (`rollStep`) : base nue, pénalité d'États nommée (LDB 16 l.90, l.125), cible bornée. */
-function psychRow({ porteur, decl: { kind }, groupes, sansPeur = false }: PsychDue, cat: Catalogue): BatchParticipant {
+function psychRow({ porteur, decl: { kind, indice }, groupes, sansPeur = false }: PsychDue, cat: Catalogue): BatchParticipant {
   const { skill, difficulty } = psychTest(kind, sansPeur, cat);
   const label = refLabel('skills', skill, undefined, cat);
+  const etendu = psychResolution(kind, cat).mode === 'etendu'; // LDB 21 l.25 ; LDB 12 l.174
   return {
     id: porteur.id, interactive: true, result: null,
     label: sansPeur ? stepSansPeur(label, cat) : label, teste: { skill: structuredClone(skill) }, difficulty, // #2097
     ...rollStep({ actor: porteur, test: { skill, contexte: 'psych', psych: kind, psychGroups: groupes }, difficulty }, cat), // LDB 21 l.9 ; CRB 028 l.218
+    ...(etendu ? { extendedDrTarget: indice, extendedDrDone: 0 } : {}),
     ...(sansPeur ? { meta: { sansPeur: true } } : {}),
   };
 }
@@ -151,12 +153,18 @@ export function openEncounterPsych(get: Get, set: Set): void {
   // re-croisée plus tard se re-teste. Survivent : les Traits POSSÉDÉS, les poses AUTHORÉES, et la Peur
   // héritée d'une Terreur (mémoire « déjà affrontée », l.54). En combat, la borne équivalente est déjà
   // tenue par `carryOverState` (qui ne reporte pas `psychState`).
-  const party = get().party.map((h) => ({ ...h }));
-  if (party.some(endEncounterPsych)) set({ party });
+  const avant = get().party;
+  const party = avant.map((h) => ({ ...h }));
+  const sorties = party.flatMap((h) => endEncounterPsych(h, get().catalogue));
+  if (party.some((h, i) => h.psychState !== avant[i].psychState)) set({ party });
+  get().ecrireAuJournal(sorties);
   if (!get().scene) return;
   const npcs = sceneFearSources(get(), accueilDuGroupe(get()));
-  const bornes = npcs.filter(endEncounterPsych);
+  const etats = npcs.map((n) => n.psychState);
+  const sortiesDesPnj = npcs.flatMap((n) => endEncounterPsych(n, get().catalogue));
+  const bornes = npcs.filter((n, i) => n.psychState !== etats[i]);
   if (bornes.length) garderLesFichesDesPnj(get, set, bornes);
+  get().ecrireAuJournal(sortiesDesPnj);
   const s = get();
   if (s.pendingCascade || !s.scene) return;
   const cat = s.catalogue;
@@ -305,17 +313,15 @@ function aJouer(get: Get, set: Set, dues: readonly PsychDue[]): PsychDue[] {
  * de la scène (`sceneFearSources`) ; elle peut ajouter son étape `cibleAcquise`.
  */
 function resolvePsychRow(get: Get, set: Set, hero: Combatant, ep: PsychBandDecl, r: JetPose | EchecSansJet, immune: boolean, sansPeur: boolean): Applique {
-  // DÉTERMINATION (LDB 17 l.59) : immunité TEMPORAIRE (« Demeurer immunisé à Psychologie jusqu'à la fin
-  // du prochain Round »). Pour un Test de rencontre ONE-SHOT (pas de Test étendu), « immune » ≈ « inerte »
-  // = même état final qu'un succès (la source ne se re-déclenche pas) : on applique les ops de la branche
-  // de RÉUSSITE ; la dépense de Détermination se journalise à son verbe. La Peur héritée d'une Terreur se
-  // pose à PLEIN Indice, NON surmontée (LDB 21 l.56).
-  if (immune) return appliquerLaBrancheDePsychologie(get, hero, ep, { success: true, calmeDR: ep.indice, surmontee: true }, undefined, ep.sourceName);
   const cat = get().catalogue;
-  const applique = appliquerLaBrancheDePsychologie(get, hero, ep, { success: r.success, calmeDR: r.success ? ep.indice : 0, surmontee: r.success, sansPeur }, issueDeTest(r, { requis: 0 }, cat), ep.sourceName);
-  const phobie = psychResolution(ep.kind, cat).mode === 'terreur' ? subirLaTerreur(get, set, hero, applique, sceneFearSources(get(), null).find((n) => n.id === ep.sourceId)) : null;
-  // Immunités croisées (LDB 21) : un effet psy dominant (Peur/Terreur) annule l'Animosité/Préjugé.
-  return [...applique, ...(phobie ? [phobie] : []), ...psychologiesEclipsees(hero, cat), ...gesteDAccueil(get, hero, ep, r.success)];
+  const { mode } = psychResolution(ep.kind, cat);
+  // LDB 17 l.59 ; LDB 21 l.56
+  if (immune) return appliquerLaBrancheDePsychologie(get, hero, ep, { success: mode !== 'etendu', calmeDR: 0, surmontee: false }, undefined, ep.sourceName);
+  // LDB 21 l.25 ; LDB 10 l.1047
+  const pas = mode === 'etendu' ? pasDePeur(0, { ...r, isDouble: r.roll != null && isDoubleRoll(r.roll) }, ep.indice, sansPeur, cat) : undefined;
+  const applique = appliquerLaBrancheDePsychologie(get, hero, ep, { success: r.success, calmeDR: pas?.calmeDR, surmontee: pas?.surmontee, sansPeur }, issueDeTest(r, { requis: 0 }, cat), ep.sourceName);
+  const phobie = mode === 'terreur' ? subirLaTerreur(get, set, hero, applique, sceneFearSources(get(), null).find((n) => n.id === ep.sourceId)) : null;
+  return [...applique, ...(phobie ? [phobie] : []), ...gesteDAccueil(get, hero, ep, r.success)];
 }
 
 /** Ce que fait au visiteur un personnage du lieu, son Calme `contenu` ou non : il le toise et se tait, ou l'insulte ; rien

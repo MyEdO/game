@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { findSeaHazard, findWhirlpool, strandingPenalty, perilManagement } from './seaPerils';
+import { findSeaHazard, findWhirlpool, strandingPenalty, chancesDeReperage } from './seaPerils';
 
 const DANGER = 'danger-de-test';
 const DEBRIS = 'debris-de-test';
@@ -50,15 +50,15 @@ const catB = catalogueDeTest({
 });
 
 describe('lectures de périls sous catalogue', () => {
-  it('les mêmes ids et la même distance se relisent dans A, puis B, puis A', () => {
+  it('les mêmes ids se relisent dans A, puis B, puis A', () => {
     const lire = (cat: Catalogue) => ({
       danger: findSeaHazard(DANGER, cat)?.ic,
       tourbillon: findWhirlpool(TOURBILLON, cat)?.ic,
-      gestion: perilManagement(50, cat),
+      gestion: chancesDeReperage(cat).slice(-1)[0]?.avoid,
     });
-    const attenduA = { danger: 5, tourbillon: 4, gestion: { spot: 'difficile', avoid: 'complexe' } };
+    const attenduA = { danger: 5, tourbillon: 4, gestion: 'difficile' };
     expect(lire(catA)).toEqual(attenduA);
-    expect(lire(catB)).toEqual({ danger: 11, tourbillon: 9, gestion: { spot: 'facile', avoid: 'intermediaire' } });
+    expect(lire(catB)).toEqual({ danger: 11, tourbillon: 9, gestion: 'intermediaire' });
     expect(lire(catA)).toEqual(attenduA);
   });
 
@@ -80,22 +80,10 @@ describe('strandingPenalty', () => {
   });
 });
 
-describe('perilManagement', () => {
-  it('choisit la première borne suffisante ou la dernière, sans réordonner le document', () => {
-    expect(perilManagement(5, catA)).toEqual({ spot: 'accessible', avoid: 'difficile' });
-    expect(perilManagement(10, catA)).toEqual({ spot: 'accessible', avoid: 'difficile' });
-    expect(perilManagement(11, catA)).toEqual({ spot: 'difficile', avoid: 'complexe' });
-    expect(perilManagement(50, catA)).toEqual({ spot: 'difficile', avoid: 'complexe' });
-    expect(perilManagement(100, catA)).toEqual({ spot: 'tresDifficile', avoid: 'facile' });
-    expect(perilManagement(101, catA)).toEqual({ spot: 'tresDifficile', avoid: 'facile' });
+describe('chancesDeReperage', () => {
+  // MDG 66 l.7-17
+  it('va de la plus lointaine à la plus proche, sans réordonner le document', () => {
+    expect(chancesDeReperage(catA).map((c) => [c.distanceM, c.spot, c.avoid])).toEqual([[100, 'tresDifficile', 'facile'], [50, 'difficile', 'complexe'], [10, 'accessible', 'difficile']]);
     expect(catA['sea-perils.json'].gestionDesPerils.map((r) => r.distanceM)).toEqual([50, 100, 10]);
-  });
-
-  it('nomme la table quand le document est absent ou que la table est vide', () => {
-    const absent = catalogueDeTest({});
-    const vide = catalogueDeTest({ 'sea-perils.json': { ...documentA, gestionDesPerils: [] } });
-    const refus = 'sea-perils.json › gestionDesPerils';
-    expect(() => perilManagement(50, absent)).toThrow(refus);
-    expect(() => perilManagement(50, vide)).toThrow(refus);
   });
 });

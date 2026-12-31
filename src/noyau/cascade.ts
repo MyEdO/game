@@ -823,10 +823,12 @@ function rollBatchParticipants(step: CascadeStep, autoResolved = false, resout: 
   }));
 }
 
-/** L'entrée d'un Test qu'aucune surface n'a montré : ce qu'il teste à sa Difficulté, précisé de `precision`. */
-function entreeDuTest(nom: PlayerText | null, test: { teste: CeQueTeste; difficulty: Difficulty }, jet: CascadeRoll, precision?: PlayerText): EntreeDuJournal {
+/** L'entrée d'un Test qu'aucune surface n'a montré : ce qu'il teste à sa Difficulté, précisé de `situation` et du DR qu'il
+ *  exige (`requis`), que juge son verdict. ZI 13 l.51 */
+function entreeDuTest(nom: PlayerText | null, test: { teste: CeQueTeste; difficulty: Difficulty }, jet: CascadeRoll, situation?: PlayerText, requis = 0): EntreeDuJournal {
+  const precision = requis ? (situation ? t('step.situationAuDR', { situation, n: requis }) : t('step.auDR', { n: requis })) : situation;
   const sujet = { teste: test.teste, difficulte: test.difficulty, ...(precision ? { precision: { libelle: precision } } : {}) };
-  return { sorte: 'jet', camp: campDuJet(nom, sujet, jet), reussi: jet.success };
+  return { sorte: 'jet', camp: campDuJet(nom, sujet, jet), reussi: auDRRequis(jet, requis) };
 }
 
 /** L'entrée du jet d'une étape mono selon la LECTURE du dé (`LectureDuDe`, #2389) : un seuil pur nomme sa situation, ne
@@ -840,19 +842,19 @@ function entreeDuJetMono(step: CascadeRollStep, nom: PlayerText | null, jet: Cas
   }
   const opp = step.meta?.opposed;
   const opposition = oppositionDeLEtape(step, jet);
-  if (!opp || !opposition) return entreeDuTest(nom, step, jet, nom ? undefined : step.label);
+  if (!opp || !opposition) return entreeDuTest(nom, step, jet, nom ? undefined : step.label, step.requireSL);
   const defenseur = campDuJet(garanti(nom, step.id, 'défenseur d’une étape opposée'), { teste: step.teste, difficulte: step.difficulty }, jet);
   return entreeDOppositionFigee(opp, defenseur, opposition.winner, cat);
 }
 
 /** La TRACE du jet d'une rangée de bande qu'aucune surface n'a montré, que l'hôte rédige : la ligne de son refus sans
- *  jet, l'entrée `jet` de son dé précisée de la situation de sa bande (`situation`, son libellé), rien pour une rangée non
+ *  jet, l'entrée `jet` de son dé précisée de la situation de sa bande (`situation`, son libellé) et du DR exigé (`requis`), rien pour une rangée non
  *  jetée. #5790 */
-export function traceDeLaRangee(get: Get, row: BatchParticipant, situation?: PlayerText): EntreeDuJournal | null {
+export function traceDeLaRangee(get: Get, row: BatchParticipant, situation?: PlayerText, requis?: number): EntreeDuJournal | null {
   const refus = refusSansJet(row);
   if (refus != null) return entreeDeRefus(refus);
   if (!estJete(row.result)) return null;
-  return entreeDuTest(nomDuPorteurDeTrace(get(), row.id), row, row.result, situation);
+  return entreeDuTest(nomDuPorteurDeTrace(get(), row.id), row, row.result, situation, requis);
 }
 
 /** Le nom du porteur `id` d'une trace : un porteur de la partie (`porteurParId`), sinon le PNJ de scène hors rencontre
@@ -904,7 +906,7 @@ function unwitnessedTraceLines(get: Get, step: CascadeStep, unwitnessed: boolean
   const out: TraceDeJet[] = [];
   for (const row of rowSurface ? [] : step.participants ?? []) {
     if (!(row.meta?.autoResolved || (unwitnessed && row.interactive === false && nomDuPorteurDeTrace(get(), row.id) != null)) || !row.result) continue;
-    const trace = traceDeLaRangee(get, row, step.label);
+    const trace = traceDeLaRangee(get, row, step.label, step.requireSL);
     if (trace) out.push({ entree: trace, porteur: row.id });
   }
   const refusMono = refusSansJet(step);
@@ -1313,12 +1315,13 @@ export function purposeDeLaCascadeEnCours(s: Pick<Jeu, 'pendingCascade'>): Pendi
  * FENÊTRE-AWARE : une étape mintée PENDANT l'application d'une autre (Critique, Assaut féroce `onHit`
  * → `resolveFreeAttacks` → `maybeOpenDefense`) naît dans la fenêtre d'insertion, dont le rang part de
  * `seqBase` — lire `pendingCascade.seq` y rendrait un rang PÉRIMÉ, donc un id déjà pris (collision).
- * `purpose` absent = « la séquence en place, quelle qu'elle soit » (sous-jeux à séquence unique).
+ * `purpose` absent = « la séquence en place, quelle qu'elle soit » (sous-jeux à séquence unique) : celle du store, à défaut celle
+ * que son pilote applique hors du store.
  */
 export function compteurDeSequence(s: Pick<Jeu, 'pendingCascade'>, purpose?: PendingCascade['purpose']): number {
   const cur = s.pendingCascade;
   const same = cur && (purpose === undefined || cur.purpose === purpose) ? cur : null;
-  const p = purpose ?? same?.purpose ?? cur?.purpose;
+  const p = purpose ?? cur?.purpose ?? fenetreInsertion?.purpose;
   const fenetre = p ? fenetrePour(same, p) : null;
   if (fenetre) return fenetre.seqBase + fenetre.inseres.length;
   return same ? same.seq : 0;

@@ -72,7 +72,7 @@ describe('Réserves d\'un héros 5e (CRB 116 l.35)', () => {
     expect(actorInfluenceView(h).resilience).toBe(3);
     expect(fermetureDeLaResilience(actorInfluenceView(h), { rolled: false, failed: false })).toBeNull();
     h.fortuneDeBase = 0;
-    expect(fermetureDeLaResilience(actorInfluenceView(h), { rolled: false, failed: false })).toBe('sansResilience');
+    expect(fermetureDeLaResilience(actorInfluenceView(h), { rolled: false, failed: false })).toBe('sansBaseDeChance');
   });
 
   it('« Je te renie ! » retire 1 à la Fortune maximale sans toucher au Destin', () => {

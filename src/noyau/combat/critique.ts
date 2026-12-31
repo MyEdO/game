@@ -73,7 +73,7 @@ import { estLieeAuMaitre, partageLaVie } from '../../engine/possession';
 import { detruireLaPossession } from '../possessionsFlow';
 import { garanti } from '../../lib/garanti';
 import { campOf, effectivelyHostile } from '../../engine/relations';
-import { recomputeLoadout } from '../../engine/items/armesDuPorteur';
+import { rederiverSesArmes } from '../../engine/items/lacher';
 import { weaponWithAmmo, loadedAmmo } from '../../engine/items/munitions';
 import { blessuresDeCritiqueEnMoins, damageArmour, deviatableArmourAt, casserLaPieceBaclee } from '../../engine/items/usure';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
@@ -1251,7 +1251,7 @@ export function croireLeCritique(get: Get, set: SetFn, porteur: Combatant, lieu:
   const avant = new Set(porteur.activeEffects);
   log.push(...poserDesSequellesPassageres(porteur, crit.traumas, durationFromCtx(ctx), crit.label, sourceDuCtx(ctx), cat));
   attribuerLesEffetsPoses(porteur, avant, ctx);
-  if (porteur.items?.length) recomputeLoadout(porteur, cat);
+  rederiverSesArmes(porteur, cat);
   if (auxDes.length) ouvrirLesDes(get, set, porteur, auxDes, ctx);
   if (crit.testFlow) routeTriggeredTest(get, set, porteur, porteur, reecrireLesOps(crit.testFlow, (o) => opsIllusoires([o], sauf, rounds)), ctx);
 }

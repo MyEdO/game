@@ -1,17 +1,15 @@
 import { chargeDuNavireDeCampagne } from '../carriers';
 import { noteEvent } from '../evenementDuJour';
 import { propulsionEnJeu, effetDuVentDuJour } from '../shipCrew';
-import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { hullShipSize, procedureDeLaVoie, voieEnVigueur } from '../../engine/coque';
+import { procedureDeLaVoie, voieEnVigueur } from '../../engine/coque';
 import { valeurLiee } from '../../engine/formule';
-import { entreeSansObjet } from '../../engine/ops/sansObjet';
 import type { Formula } from '../../engine/ops/formules';
 import { MINUTES_PER_DAY } from '../../engine/clock';
 import { windAdjustedM } from '../../engine/navigationAuVent';
-import { hasCondition, poserLEtat, sourceDeLEtat } from '../../engine/conditions';
-import { findSeaHazard, findWhirlpool, penaliteDEmpetrement } from '../../engine/seaPerils';
+import { poserLEtat } from '../../engine/conditions';
+import { findSeaHazard, findWhirlpool } from '../../engine/seaPerils';
 import type { SeaHazardDef } from '../../engine/seaPerils';
-import { cargoOverload, modificateursApresUnEvenement, evitementDuPeril } from '../../engine/seaVoyage';
+import { cargoOverload, modificateursApresUnEvenement } from '../../engine/seaVoyage';
 import { TABLES_DE_VOYAGE, type RangeeDeVoyage } from '../../engine/travelTables';
 import { ouvrirLaConsequence } from '../rangeesDeTable';
 import { navalMoveMod, contenanceDuNavire } from '../../engine/navalTraits';
@@ -40,6 +38,7 @@ import { CHANCE_D_EMPETREMENT, CHANCE_D_ECHOUAGE } from './tirages';
 import { blessuresDeCoqueARestaurer } from './croisiere';
 import { careneDuNavire, damageVesselHull, persistHullWounds } from './coque';
 import { detroitTraverse } from './detroit';
+import { ECHOUE, EMPETRE_NAVIRE, empetrementDuNavire } from './etatDePeril';
 
 /** Le M du jour de la propulsion en vigueur (`propulsionEnJeu`), au vent et aux modificateurs du navire ; `null` : elle ne
  *  meut pas sous ce vent, et rien ne remorque le navire. MDG 63 l.98-136, MDG 70 l.58-66, l.97-102 ; MDG 54 l.71-76, MDG 56 l.53-71, l.97 */
@@ -89,15 +88,10 @@ export function compterLUsure(get: Get, set: Set, avant: number): void {
   if (perte > 0) set({ vessel: { ...vessel, usure: (vessel.usure ?? 0) + perte } });
 }
 
-/** Le navire HEURTE le péril `hazardId` (op `perilDeMer`) : Dégâts = Indice de Collision du péril + M du
- *  navire, puis la chance d'empêtrement ou d'Échouage que la donnée du péril porte, au dé du monde ; un
- *  modificateur du navire qui l'évite (`navireMod.evite`) l'écarte. Rend les lignes. MDG 66 l.25, MDG 67 l.7-35 ;
- *  MDG 79 l.71, l.92 */
+/** Le navire HEURTE le péril `hazardId` : Dégâts = Indice de Collision du péril + M du navire, puis la chance
+ *  d'empêtrement ou d'Échouage que la donnée du péril porte, au dé du monde. Rend les lignes. MDG 66 l.25, MDG 67 l.7-35 */
 export function heurterLePeril(get: Get, set: Set, coque: Combatant, hazardId: string): EntreeDuJournal[] {
   const hazard = garanti(findSeaHazard(hazardId, get().catalogue), hazardId, 'péril en mer');
-  const evite = evitementDuPeril(get().vessel?.modificateurs, get().gameTime, hazard.id);
-  if (evite) return [entreeSansObjet(coque, { op: 'perilDeMer', peril: hazard.id, evitePar: dataLabel(evite.label) })];
-  garanti(get().travelPlan?.sea, hazardId, 'navire en mer');
   const eff = effectiveSeaM(get);
   // MDG 66 l.25, MDG 67 l.11-35
   const j = damageVesselHull(get, set, coque, hazard.ic + (eff.m ?? 1), { label: hazard.label });
@@ -123,27 +117,11 @@ export function subirLePeril(get: Get, set: Set, step: CascadeStep, id: typeof E
   return { applique };
 }
 
-export const ECHOUE = 'echoue';
-export const EMPETRE_NAVIRE = 'empetre-navire';
-
 /** Pose sur la coque de trajet `coque` l'État `id` du péril `peril`, qui en garde la source. MDG 67 l.9, l.21-27 */
 function poserLePerilSurLaCoque(get: Get, set: Set, coque: Combatant, id: typeof ECHOUE | typeof EMPETRE_NAVIRE, peril: SeaHazardDef): Applique {
   const a = poserLEtat<string>(coque, id, 1, get().catalogue, { auteur: peril.id, source: { libelle: dataLabel(peril.label) } });
   persistHullWounds(get, set);
   return a;
-}
-
-/** Le péril que l'État `id` de la coque `coque` désigne ; `undefined` sans cet État. MDG 67 l.9, l.21-27 */
-export function perilDeLEtat(coque: Combatant, id: typeof ECHOUE | typeof EMPETRE_NAVIRE, cat: Catalogue): SeaHazardDef | undefined {
-  const perilId = hasCondition(coque, id, cat) ? sourceDeLEtat(coque, id) : null;
-  return perilId === null ? undefined : garanti(findSeaHazard(perilId, cat), perilId, 'péril de l’État du navire');
-}
-
-/** Le péril où la coque `coque` est empêtrée et les pénalités de sa Taille ; `undefined` si elle ne l'est pas.
- *  MDG 67 l.23-25 */
-export function empetrementDuNavire(coque: Combatant, cat: Catalogue): { peril: SeaHazardDef; penalite: { manDR: number; mMod: number } } | undefined {
-  const peril = perilDeLEtat(coque, EMPETRE_NAVIRE, cat);
-  return peril && { peril, penalite: penaliteDEmpetrement(peril, garanti(hullShipSize(coque, cat), coque.creatureId, 'Taille du navire empêtré')) };
 }
 
 /** Un TOURBILLON aspire le navire à la périphérie de sa zone (op `perilDeMer`) : la crise d'évasion s'ouvre,

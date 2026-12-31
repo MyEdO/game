@@ -406,7 +406,7 @@ export function cloreLeCoup(get: Get, cible: Combatant, auteur: string | null, c
   const consequences: Applique = [];
   if (cible.wounds.current <= 0 && !cible.dead) applyZeroWounds(cible, auteur, consequences, get().catalogue);
   log.push(...consequences);
-  delierLeHorsDeCombat(get, cible);
+  log.push(...delierLeHorsDeCombat(get, cible));
 }
 
 /** Le souffle `s` éclate sur la case `land`, au bout de sa Dispersion ; le second n'a pas lieu quand la rangée `direction`
@@ -447,12 +447,13 @@ export function jouerLeSouffle(get: Get, set: SetFn, lanceur: Combatant, { passe
 /** Fin d'une reprise auto-contenue (Test opposé, Projectile) : cible neutralisée → on lève engagement +
  *  effets psy (parité avec la mêlée), le journal de la reprise, la fin de combat. */
 export function cloreLaReprise(get: Get, set: SetFn, target: Combatant, log: EntreeDuJournal[], attackerId: string): void {
+  const sorties: Applique = [];
   if (isOutOfAction(target, get().catalogue)) {
     clearEngagementOf(get().battle?.combatants ?? [], target.id);
-    clearPsychOf(get().battle?.combatants ?? [], target.id);
+    sorties.push(...clearPsychOf(get().battle?.combatants ?? [], target.id, get().catalogue));
     refreshAllDefendedPsych(get().battle?.combatants ?? []); // l’Amour ne se clôt pas à la chute d’UN aimé (l.75) : verdict re-mesuré
   }
-  journaliser(get, set, log, 'critique', { actorId: attackerId, targetId: target.id }); // acteur = attaquant, sujet = cible (parité mode melee)
+  journaliser(get, set, [...log, ...sorties], 'critique', { actorId: attackerId, targetId: target.id }); // acteur = attaquant, sujet = cible (parité mode melee)
   checkBattleOver(get, set);
 }
 

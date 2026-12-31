@@ -111,7 +111,6 @@ describe.each(COEURS)('cœur %s', (_coeur, catalogue, drPourTrois) => {
     expect(c.conditions[0].pionsLies?.[2].entrave).toEqual(c.conditions[0].pionsLies?.[0].entrave);
     expect(c.wounds.current).toBeLessThan(avant);
     tenter(c, [ours], 0);
-    tenter(c, [ours], 0);
     const { opposition, entrave, struggleDamage } = affronter(c, ours);
     expect([tenants(c), opposition?.jet.porteur, entrave, struggleDamage]).toEqual([['ours'], 'ours', { sourceId: 'ours' }, undefined]);
   });
