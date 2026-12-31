@@ -6,7 +6,7 @@ import { formatDice } from '../../engine/dice';
 import { reparationMaritime } from '../../engine/seaNavigation';
 import { toMoney } from '../../engine/money';
 import { faitsDuMouvement, payFromGroup, porteursDeLaCotisation } from '../bourseFlow';
-import { aRemplacer } from '../../engine/critiquesAuRegistre';
+import { heuresDeReparation } from '../../engine/critiquesAuRegistre';
 import type { CascadeStep } from '../pendings/cascade';
 import type { Get, Set } from '../flowTypes';
 import type { CampaignVessel } from '../etat';
@@ -49,8 +49,8 @@ export function reparerAuPort(get: Get, set: Set): void {
   const devis = devisDeChantier(vessel, refusDeGesteAQuai(get()), party, porteursDeLaCotisation(get()), cat);
   if (devis.refusReparation) { refuserGeste(get, set, devis.refusReparation); return; }
   if (devis.missing <= 0) {
-    const { applique, payee } = conclureLaReparationAuPort(get, set);
-    get().ecrireAuJournal([...applique, ...(payee ? [passerLesTravaux(get, 60)] : [])]);
+    const { applique, payee, minutes } = conclureLaReparationAuPort(get, set);
+    get().ecrireAuJournal([...applique, ...(payee ? [passerLesTravaux(get, minutes || 60)] : [])]);
     return;
   }
   ouvrirUneReparation(get, set, REPARATIONS_AU_PORT(), REPARATION_AU_PORT, constructeurDuPort(vessel, cat), enjeuDeLaReparationAuPort(vessel, cat));
@@ -97,18 +97,18 @@ export function poursuivreLaReparationAuPort(get: Get, set: Set, steps: readonly
   }), DUREE_DE_LA_REPARATION_AU_PORT, 'dé des heures de la réparation au port')] };
 }
 
-/** La réparation au port se conclut : elle se paie, la coque est pleine, les Critiques notés en voyage et la réparation
- *  temporaire partent ; `payee` dit si les bourses la couvrent. MDG 69 l.5-7 ; MDG 56 l.99 */
-export function conclureLaReparationAuPort(get: Get, set: Set): { applique: Applique; payee: boolean } {
+/** La réparation au port se conclut : elle se paie, la coque est pleine, les Critiques du devis et la réparation temporaire
+ *  partent ; `payee` dit si les bourses la couvrent, `minutes` le travail des Critiques. MDG 69 l.5-7, MDG 70 l.41 ; MDG 56 l.99 */
+export function conclureLaReparationAuPort(get: Get, set: Set): { applique: Applique; payee: boolean; minutes: number } {
   const vessel = garanti(get().vessel, 'navire', 'navire réparé au port');
   const source = { libelle: REPARATIONS_AU_PORT() };
-  const { missing, reparationGold } = devisDeChantier(vessel, null, get().party, porteursDeLaCotisation(get()), get().catalogue);
+  const { missing, critiques, reparationGold } = devisDeChantier(vessel, null, get().party, porteursDeLaCotisation(get()), get().catalogue);
   const prix = toMoney({ gold: reparationGold });
   const debits = reparationGold > 0 ? payFromGroup(get, set, prix, { motif: 'navire' }) : {};
-  if (!debits) return { applique: [entreeDeRefus({ motif: 'bourseInsuffisante', cout: prix })], payee: false };
+  if (!debits) return { applique: [entreeDeRefus({ motif: 'bourseInsuffisante', cout: prix })], payee: false, minutes: 0 };
   const soin = missing > 0 ? appliquerAuNavire(get, set, { type: 'ops', on: 'navire', ops: [{ op: 'heal', amount: missing }] }, {
     idNeuf: get().forgerUnId, auteurId: null, label: source.libelle,
   }) : [];
-  const levees = [...fixerLesCritiquesDuNavire(get, set, garanti(get().vessel, 'navire', 'navire réparé au port'), (vessel.criticals ?? []).filter((cle) => aRemplacer(cle, get().catalogue))), ...leverLaReparationTemporaire(get, set, source)];
-  return { applique: [...soin, ...levees, ...faitsDuMouvement(get(), debits, -1, source)], payee: true };
+  const levees = [...fixerLesCritiquesDuNavire(get, set, garanti(get().vessel, 'navire', 'navire réparé au port'), (vessel.criticals ?? []).filter((cle) => !critiques.includes(cle))), ...leverLaReparationTemporaire(get, set, source)];
+  return { applique: [...soin, ...levees, ...faitsDuMouvement(get(), debits, -1, source)], payee: true, minutes: 60 * critiques.reduce((n, cle) => n + heuresDeReparation(cle, get().catalogue), 0) };
 }

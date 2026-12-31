@@ -244,7 +244,7 @@ export function armedPoste(trappingId, side, coffre) {
 }
 
 /** Une coque armée : la fiche `ref` de `vehicles.json`, l'`equipage` exposé des personnages de la scène de ces ids, ses `postes` et ses
- *  `upgrades` (`NavalTraitRef[]`). Elle s'enrôle par `encounters[].members`. MDG 14 */
+ *  `upgrades` (`NavalTraitRef[]`). Elle s'enrôle par `encounters[].members`. MDG 71-77 */
 export function hull(id, ref, x, y, facing, label, equipage, postes, upgrades) {
   return { id, kind: 'personnage', vehicule: { id: ref }, pos: { x, y }, facing, label, equipage: equipage.map((entite) => ({ kind: 'entite', entityId: { id: entite } })), postes, ...(upgrades ? { upgrades } : {}) };
 }

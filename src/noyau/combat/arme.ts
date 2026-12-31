@@ -1,4 +1,5 @@
 import { traitsPortes } from '../../engine/talentsPossedes';
+import { voileDuLieu } from '../meteoDuLieu';
 import { nomDe } from '../../engine/nom';
 import type { Jeu, BattleState } from '../etat';
 import type { Get } from '../flowTypes';
@@ -62,7 +63,7 @@ import type { Catalogue, EntreeDuDataset } from '../../data/schemas/catalogue/ca
 import type { Scene } from '../monde/scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { pickAttackWeaponList } from '../mount';
-import { distanceDeCombat } from '../monde/lineOfSight';
+import { distanceDeCombat, SANS_VOILE, type VoileDeVue } from '../monde/lineOfSight';
 import { servingCrewPresent, posteDeLaBataille } from '../monde/shipPostes';
 import { survole } from '../shipManeuver';
 import { PIEDS_PAR_YARD } from '../../engine/airNavigation';
@@ -165,14 +166,14 @@ export function surprendreParLInvisible(get: Get, attacker: Combatant, target: C
  *
  * Arme d'une gratuite : `armeDeLaGratuite`. LDB 85 l.387 ; LDB 85 l.405
  */
-export function attackWeaponOf(resolveTrapping: TrappingResolver, scene: Scene | null, battle: BattleState | null, attacker: Combatant, target: Combatant, pa: AttaqueEnCours, cat: Catalogue = catalogueDuProcessus()): Weapon {
+export function attackWeaponOf(resolveTrapping: TrappingResolver, scene: Scene | null, battle: BattleState | null, attacker: Combatant, target: Combatant, pa: AttaqueEnCours, cat: Catalogue = catalogueDuProcessus(), voile: VoileDeVue = SANS_VOILE): Weapon {
   // L'attaque NATURELLE prime : son arme est SYNTHÉTISÉE (aucune arme tenue ne la porte), donc le
   // repli par uid ne peut pas la rendre. Le JET la reçoit d'ici (`jetDAttaque.fluxDAttaque`).
   const freeNatural = pa.freeManeuverId ? armeDeLaGratuite(attacker, pa.freeManeuverId, pa.weaponUid, cat) : null;
   // Sinon l'arme FIGÉE au jet (#1153) : `Combatant.weapons` ne porte que le loadout ACTIF, un uid seul
   // peut donc être introuvable et rendre la main à l'auto-choix. `firedWeapon` : pending pas encore
   // lancé (`openAttackCascade`, `frapperEnBalayage`) ou 2ᵉ frappe (`frapperDeLaSecondeArme`).
-  const arme = freeNatural ?? pa.weapon ?? firedWeapon(resolveTrapping, scene, attacker, target, pa.weaponUid, battle?.combatants, pa.harpoonRopeCut, pa.atoutChoisi, cat, !!pa.center);
+  const arme = freeNatural ?? pa.weapon ?? firedWeapon(resolveTrapping, scene, attacker, target, pa.weaponUid, battle?.combatants, pa.harpoonRopeCut, pa.atoutChoisi, cat, !!pa.center, voile);
   const auDe: Weapon = { ...arme, ...(pa.deImpose === undefined ? {} : { critiqueChoisi: true }), ...(pa.interrupt ? { horsDeLAction: 'tirRapide' } : {}) };
   const enMain: Weapon = pa.dualSecond ? enSecondeMain(auDe) : pa.dualMode ? { ...auDe, desDeuxArmes: true } : auDe;
   // DPG 21 l.203
@@ -190,7 +191,7 @@ function attaqueDeLAction(s: Jeu & Partial<CatalogueDeLaPartie>): { attaquant: C
   const cible = pa && battle ? inBattleId(battle, pa.targetId) : undefined;
   if (!pa || !battle || !attaquant || !cible || pa.freeManeuverId || pa.cleave || pa.dualSecond || pa.interrupt || pa.suite) return undefined;
   const cat = catalogueDu(s);
-  return { attaquant, cible, arme: attackWeaponOf(objetDuNarratif(s.campaignNarratif, cat), s.scene, battle, attaquant, cible, pa, cat), cat };
+  return { attaquant, cible, arme: attackWeaponOf(objetDuNarratif(s.campaignNarratif, cat), s.scene, battle, attaquant, cible, pa, cat, voileDuLieu(s, attaquant)), cat };
 }
 
 /** Le prix en Points de Chance du tourbillon que la Melee Attack en cours (`attaqueEnCours`) offre à son attaquant,
@@ -228,7 +229,7 @@ export function armeDeLaGratuite(attacker: Combatant, maneuverId: string, weapon
 /** Arme effectivement tirée : mêlée au contact, distance sinon (Atout Pistolet pour tirer en Combat
  *  rapproché — LDB Armes LDB 62 l.282), AUGMENTÉE de la munition pour un héros (Dégâts + Atouts combinés).
  *  Centralisé pour que résolution / Chance / application voient la MÊME arme (munition, Empaleuse, reload), à la bande de
- *  son tir (`armeALaBandeDuTir`), sauf `versUneCase`. AA 49 l.15, l.19 ; MDG 58 l.35 ; AA 78 l.35, l.37 */
+ *  son tir (`armeALaBandeDuTir`), sous le voile de sa vue `voile`, sauf `versUneCase`. AA 49 l.15, l.19 ; MDG 58 l.35 ; AA 78 l.35, l.37 */
 export function firedWeapon(
   resolveTrapping: TrappingResolver, scene: Scene | null, attacker: Combatant, target: Combatant,
   weaponUid: string | undefined = undefined,
@@ -237,6 +238,7 @@ export function firedWeapon(
   atoutChoisi: AttaqueDue['atoutChoisi'] = undefined,
   cat: Catalogue = catalogueDuProcessus(),
   versUneCase = false,
+  voile: VoileDeVue = SANS_VOILE,
 ): Weapon {
   // Choix explicite du joueur (uid) sinon auto-choix PAR-ARME (#BUG-A, poule-et-œuf) : chaque candidate de
   // mêlée est évaluée avec SA PROPRE géométrie (`pickAttackWeaponList`) — un cavalier au contact par sa
@@ -258,7 +260,7 @@ export function firedWeapon(
   const employee = effectiveWeapon(w, weaponContextOf(attacker, w, target, { harpoonRopeCut, sansEquipe: !!combatants && tireSansEquipe(scene, attacker, w, combatants, cat) }, cat), cat);
   if (versUneCase || employee.type !== 'distance') return employee;
   return armeALaBandeDuTir(employee, {
-    distanceTiles: distanceDeCombat(scene, attacker, target, cat), rangeM: porteeDeTir(resolveTrapping, attacker, employee, cat), metresPerTile: sceneMetresPerTile(scene), ignorees: reglesIgnorees(attacker, employee, cat), tireur: attacker, cible: target,
+    distanceTiles: distanceDeCombat(scene, attacker, target, cat, voile), rangeM: porteeDeTir(resolveTrapping, attacker, employee, cat), metresPerTile: sceneMetresPerTile(scene), ignorees: reglesIgnorees(attacker, employee, cat), tireur: attacker, cible: target,
   }, cat);
 }
 

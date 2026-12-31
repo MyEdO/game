@@ -174,6 +174,7 @@ const FERMETURES = Object.keys(fr).filter((cle) => cle.startsWith('refus.jetFerm
 const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'>, ...Omit<RefusDuMotif<M>, 'motif'>[]] } = {
   magieEndormie: [{ objet: MULE, raison: null }, { objet: MULE, raison: { category: 'qualities', id: 'mot-de-commande' } }],
   objetAuDelaDuPlafond: [{ cout: toMoney({ gold: 21 }), plafond: toMoney({ gold: 20 }) }],
+  armureInterditeLa: [{ qui: HILDA, lieux: ['tete', 'corps'], source: MULE }],
   attaqueInterdite: [{ qui: HILDA, portee: 'melee', source: MULE }],
   detourneDeLaCible: [{ qui: HILDA, cible: MULE }, { qui: HILDA, cible: MULE, averti: true }],
   nonTentable: [{ qui: HILDA, quoi: { skill: { id: 'savoir' } } }, { qui: HILDA, quoi: { skill: { id: 'savoir' } }, source: MULE }, { qui: null, quoi: { action: CALFATAGE } }],
@@ -718,14 +719,6 @@ describe('les verdicts d’offre du registre rendent leur raison typée', () => 
       { motif: 'focusBlocked', par: dataLabel(vue.label) },
       null,
     ]);
-  });
-
-  it('la gate `navire-action` dit l’Action déjà dépensée', () => {
-    const navire = combattantDeTest({ id: 'navire', label: 'Charrette' });
-    poserLeCombat(banc, [navire], navire.id);
-    const battle = { ...banc.getState().battle!, acted: true };
-    expect(ACTION_GATES['navire-action']({ active: navire, battle, scene: null, gameTime: 0 }))
-      .toEqual({ ok: false, reason: { motif: 'actionSpent' } });
   });
 
   it('la table rédige les raisons du registre, la clé de Focalisation choisie par le Vent du sort', () => {

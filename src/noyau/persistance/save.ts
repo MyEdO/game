@@ -384,11 +384,8 @@ const travailSchema = z.strictObject({
   semaine: z.int().nonnegative(), depuis: z.record(z.string(), z.int().nonnegative()),
 }).optional();
 
-/** Les ventes à cours d'une compagnie (`Compagnie.ventes`) à la frontière de la save. MyEdO/game#5215 */
+/** Les ventes à cours d'une compagnie, son billet en main et ses Marchandages de billet à la frontière de la save. MyEdO/game#5215 ; MyEdO/game#6406 */
 const ventesSchema = z.strictObject({ semaine: z.int().nonnegative(), nombres: z.record(z.string(), z.int().positive()) }).optional();
-
-/** Le billet en main d'une compagnie (`Compagnie.billet`) et l'issue de ses Marchandages (`Compagnie.marchandagesDeBillet`) à la
- *  frontière de la save. MyEdO/game#6406 */
 const billetSchema = z.strictObject({ routeId: z.string(), vehicule: z.string(), classeId: z.string(), routesRestantes: z.array(z.string()).min(1) }).optional();
 const marchandagesDeBilletSchema = z.record(z.string(), z.strictObject({ won: z.boolean(), drNet: z.number(), negotiator: z.boolean() })).optional();
 

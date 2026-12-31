@@ -5,7 +5,7 @@ import type { CascadeStep } from '../pendings/cascade';
 import type { ReactionDeBouclier } from '../pendings/test';
 import type { PendingCasseDArme, QueueDuCoup } from '../pendings/suiteDuCoup';
 import type { Combatant, HitLocation, Weapon } from '../../engine/types';
-import { hitLocationByShape } from '../../engine/localisationDuCoup';
+import { localisationTouchee } from '../../engine/localisationDuCoup';
 import { brasDeLaMain } from '../../engine/localisations';
 import { evDuGeste, journaliser } from '../combatLog';
 import { t as tr } from '../../i18n';
@@ -98,7 +98,8 @@ import type { Scene } from '../monde/scene';
 import { echelleDe, estContinue, sceneMetresPerTile } from '../../geometry/grid';
 import { bornesDeLaScene } from '../monde/espaceDeLaScene';
 import { corpsQuiRecule, mountOf, desengagerLeCouple, actionDeLaMonturePrise, prendreLesPertes } from '../mount';
-import { distanceDeCombat, trajetDuSouffle } from '../monde/lineOfSight';
+import { distanceDeCombat, SANS_VOILE, trajetDuSouffle, type VoileDeVue } from '../monde/lineOfSight';
+import { voileDuLieu, type EtatDeLaMeteo } from '../meteoDuLieu';
 import { posteDeLaBataille, bordQuiSepare } from '../monde/shipPostes';
 import { jouerLesVictimes } from '../problemeDeVehicule';
 import { equipeDeLaPiece } from '../../engine/warMachineCrew';
@@ -150,19 +151,19 @@ export function defenderFumbled(res: AttackResult, defender: Combatant, cat: Cat
 /** La cible est-elle dans une bande de tir/portée VALIDE de `weapon` pour `shooter` (LDB 14 l.54-84) ?
  *  Tir → bande de portée non nulle (munition + BF inclus) ; mêlée → Allonge (`reachTiles`). Position
  *  inconnue (tests) → vrai (aucun filtre géométrique). Source UNIQUE du test « à distance de frappe ». */
-export function inFiringBand(resolveTrapping: TrappingResolver, scene: Scene | null, shooter: Combatant, target: Combatant, weapon: Weapon, cat: Catalogue = catalogueDuProcessus()): boolean {
+export function inFiringBand(resolveTrapping: TrappingResolver, scene: Scene | null, shooter: Combatant, target: Combatant, weapon: Weapon, cat: Catalogue = catalogueDuProcessus(), voile: VoileDeVue = SANS_VOILE): boolean {
   if (!shooter.pos || !target.pos) return true;
   if (weapon.type === 'distance') {
     const rm = porteeDeTir(resolveTrapping, shooter, weapon, cat);
-    return rm != null && rangeBandId(distanceDeCombat(scene, shooter, target, cat), rm, sceneMetresPerTile(scene), shooter, target, cat, reglesIgnorees(shooter, weapon, cat)) != null;
+    return rm != null && rangeBandId(distanceDeCombat(scene, shooter, target, cat, voile), rm, sceneMetresPerTile(scene), shooter, target, cat, reglesIgnorees(shooter, weapon, cat)) != null;
   }
   return distanceDeContact(scene, shooter, target, cat) <= reachTiles(weapon, echelleDe(scene));
 }
 
 /** Alliés (même camp) encore actifs, hors `c`, et À PORTÉE de `weapon` (LDB 14 l.30 : « à distance »).
  *  Sans position connue (tests), on ne filtre pas. Hors bataille, aucun : #3892 (P2). */
-function alliesAtRange(resolveTrapping: TrappingResolver, scene: Scene | null, battle: BattleState | null, c: Combatant, weapon: Weapon, cat: Catalogue): Combatant[] {
-  return (battle?.combatants ?? []).filter((x) => x.id !== c.id && campOf(x) === campOf(c) && !isOutOfAction(x, cat) && inFiringBand(resolveTrapping, scene, c, x, weapon, cat));
+function alliesAtRange(s: EtatDeLaMeteo & Pick<Jeu, 'battle' | 'campaignNarratif'>, c: Combatant, weapon: Weapon, cat: Catalogue): Combatant[] {
+  return (s.battle?.combatants ?? []).filter((x) => x.id !== c.id && campOf(x) === campOf(c) && !isOutOfAction(x, cat) && inFiringBand(objetDuNarratif(s.campaignNarratif, cat), s.scene, c, x, weapon, cat, voileDuLieu(s, c)));
 }
 
 /** Le prix d'un Tir rapide, payé AVANT le coup : l'op `loseTurn` du talent sur `tireur`, dont le fait entre au journal
@@ -324,7 +325,7 @@ function autourDe({ battle, scene }: Jeu, c: Combatant, metres: number, cat: Cat
  *  (LRCC 21 l.189) ; aucun pour un autre Oups. Lu par l'application
  *  (`applyOups`) et la prévision (`faitsPrevusDeLOups`). */
 function exposesDeLOups(s: Jeu, c: Combatant, weapon: Weapon, r: OupsResolved, cat: Catalogue): Combatant[] {
-  if (r.kind === 'hitAlly') return alliesAtRange(objetDuNarratif(s.campaignNarratif, cat), s.scene, s.battle, c, weapon, cat);
+  if (r.kind === 'hitAlly') return alliesAtRange(s, c, weapon, cat);
   if (r.explosion?.radiusM !== undefined) return autourDe(s, c, r.explosion.radiusM, cat).filter((x) => x.id !== c.id); // LRCC 21 l.189
   if (!r.explosion || ![weapon, objetSourceDeLArme(aSaPiece(s, c, weapon), weapon)].some((w) => w && qualiteACapacite(w, 'crewedTeam', cat))) return [];
   return coServants(s, c, weapon, cat);
@@ -519,7 +520,7 @@ function jouerLeRate(get: Get, set: SetFn, c: Combatant, weapon: Weapon, r: Oups
   if (!cible || !vers || !c.pos) return [];
   if (toucheAffaiblie !== undefined) {
     const sansExplosion: Weapon = { ...weapon, qualities: weapon.qualities.filter((q) => !qualiteACapacite({ ...weapon, qualities: [q] }, 'explosion', cat)) };
-    const lieu = hitLocationByShape(reverseRoll(jetDuTest(r)), cible.bodyShape, cat);
+    const lieu = localisationTouchee(reverseRoll(jetDuTest(r)), cible, cat);
     return toucherDeLOups(c, sansExplosion, cible, lieu, toucheAffaiblie + (jetDuTest(r) % 10), jetDeLOups(r), cat, crochetsDeBlessure(get, set).onPerteHorsCoup);
   }
   if (!chute) return [];
@@ -591,13 +592,13 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, ma
       }
       c.criticalWounds = (c.criticalWounds ?? 0) + 1; // LDB 14 l.29
       const leg = lieuTire(TABLE_DE_LA_JAMBE, des.get(CLE_JAMBE), catalogue); // LDB 14 l.29
-      log.push(...poserLesSequelles(c, [traumaAvecConvalescence(dechirureFractureFicheId('dechirure', 'mineur', leg), bonus(effectiveChar(c, 'endurance', catalogue)), leg, catalogue)]));
+      log.push(...poserLesSequelles(c, [traumaAvecConvalescence(dechirureFractureFicheId('dechirure', 'mineur', leg), bonus(effectiveChar(c, 'endurance', catalogue)), leg, catalogue)], catalogue));
       break;
     }
     case 'hitAlly': {
       if (exposes.length) {
         const ally = exposes[(des.get(CLE_ALLIE) ?? 1) - 1];
-        const loc = hitLocationByShape(reverseRoll(jetDuTest(r)), ally.bodyShape, catalogue);
+        const loc = localisationTouchee(reverseRoll(jetDuTest(r)), ally, catalogue);
         log.push(...toucherDeLOups(c, weapon, ally, loc, degats, jetDeLOups(r), catalogue, perdre)); // LDB 13 l.159
       }
       break;

@@ -44,6 +44,7 @@ import {
   type CauseDuDeces,
   type EffectSource,
   type Entrave,
+  type HitLocation,
   type Weapon,
 } from './types';
 import {
@@ -182,6 +183,7 @@ import { cappedHealAmount } from './healing';
 // cycle runtime (structures→capabilities→disease→conditions) : appelés à la lecture d'un combattant, jamais à l'init
 import {
   isInanimate,
+  isEngin,
   isObjet,
 } from './structures';
 import { etatsSansEffetSurLAttaque, featureLevel } from './combatFeatures/dispatch';
@@ -1254,7 +1256,7 @@ export function isMagicallyAsleep(c: Combatant): boolean {
 }
 
 /** Ce qu'un `testMod` lit du Test pour sa portée (`porteeDuTestMod`). */
-export type PorteeDuTest = Pick<EtatTestCtx, 'skill' | 'contexte' | 'psych' | 'vsGroups' | 'psychGroups' | 'domaine' | 'menace'>;
+export type PorteeDuTest = Pick<EtatTestCtx, 'skill' | 'contexte' | 'psych' | 'vsGroups' | 'psychGroups' | 'domaine' | 'menace' | 'attaque'>;
 
 /** La portée d'un `testMod`, passif ou effet actif. */
 type PorteeDuModificateur = Pick<Extract<GameOp, { op: 'testMod' }>, 'contexte' | 'saufContexte' | 'menace' | 'siVise'> & { skills?: readonly { readonly id: string; readonly spec?: string }[]; psychTypes?: readonly string[]; groupes?: readonly string[]; domains?: readonly string[] };
@@ -1602,7 +1604,7 @@ function impliqueDeplacement(ctx: EtatTestCtx, cat: Catalogue): boolean {
 }
 
 /** La Caractéristique du Test `ctx` : celle qu'il nomme, sinon celle de sa Compétence. */
-const caracteristiqueDuTest = (ctx: PorteeDuTest & Pick<EtatTestCtx, 'characteristic'>, cat: Catalogue): CharKey | undefined => ctx.characteristic ?? entreeDe('skills', ctx.skill?.id, cat)?.characteristic;
+export const caracteristiqueDuTest = (ctx: PorteeDuTest & Pick<EtatTestCtx, 'characteristic'>, cat: Catalogue): CharKey | undefined => ctx.characteristic ?? entreeDe('skills', ctx.skill?.id, cat)?.characteristic;
 
 /** Une pénalité d'État RESTREINTE pèse-t-elle sur ce Test ? Sens (LDB 16 l.29, l.45) : la Compétence
  *  l'implique (`SkillData.senses`) et le Test, s'il nomme son sens, nomme celui-là. Déplacement (LDB 16 l.35, l.64). Contexte et Trait Psychologique
@@ -1781,13 +1783,15 @@ export function conditionGating(c: Combatant, cat: Catalogue, sauf?: (etat: Cond
   noAction: NomDeDonnee | undefined; cannotDefend: boolean | readonly RefDesignee[]; sansCouvertDeStructure: boolean; movement: MouvementDuStatut; rampe: boolean;
   interdit: ReadonlyMap<Exclude<PorteeDAssaut, 'all'>, NomDeDonnee>; competences: readonly { skill: RefDesignee; source: NomDeDonnee }[];
   augmentationsIgnorees: boolean; determination: NomDeDonnee | undefined; volInterdit: boolean; ambitions: ReadonlySet<string>;
-  elanIntransmissible: NomDeDonnee | undefined; gratuitesPerdues: boolean; armureInterdite: NomDeDonnee | undefined;
+  elanIntransmissible: NomDeDonnee | undefined; gratuitesPerdues: boolean; armuresInterdites: readonly { lieux?: readonly HitLocation[]; source: NomDeDonnee }[];
+  indesarmable: boolean;
 } {
   let noAction: NomDeDonnee | undefined; let rampe = false; let cannotDefend: boolean | readonly RefDesignee[] = false; let sansCouvertDeStructure = false; let movement: MouvementDuStatut = 'normal';
   const interdit = new Map<Exclude<PorteeDAssaut, 'all'>, NomDeDonnee>();
   const competences: { skill: RefDesignee; source: NomDeDonnee }[] = [];
   let augmentationsIgnorees = false; let determination: NomDeDonnee | undefined; let volInterdit = false;
-  const ambitions = new Set<string>(); let elanIntransmissible: NomDeDonnee | undefined; let gratuitesPerdues = false; let armureInterdite: NomDeDonnee | undefined;
+  const ambitions = new Set<string>(); let elanIntransmissible: NomDeDonnee | undefined; let gratuitesPerdues = false; let indesarmable = false;
+  const armuresInterdites: { lieux?: readonly HitLocation[]; source: NomDeDonnee }[] = [];
   const apply = (g: GatingDeStatut | undefined, nom: () => string): void => {
     if (!g) return;
     const source = dataLabel(nom());
@@ -1804,12 +1808,13 @@ export function conditionGating(c: Combatant, cat: Catalogue, sauf?: (etat: Cond
     for (const id of g.ambitions ?? []) ambitions.add(id);
     if (g.elan) elanIntransmissible ??= source;
     if (g.gratuites) gratuitesPerdues = true;
-    if (g.armure) armureInterdite ??= source;
+    if (g.armure) armuresInterdites.push({ ...(g.armure === 'interdite' ? {} : { lieux: g.armure }), source });
+    if (g.desarmement) indesarmable = true;
   };
   for (const cond of etatsQuiAgissent(c)) if (!sauf?.(cond)) apply(entreeDe('etats', cond.id, cat)?.gating, () => libelleDeRef('etats', { id: cond.id }, undefined, cat));
   for (const p of afflictionsDe(c, cat)) if (isPsychAfflictionActive(p, cat)) apply(entreeDe('psychologies', p.type, cat)?.gating, () => libelleDeRef('psychologies', { id: p.type }, undefined, cat));
   for (const m of passifsSubis(c, cat)) if (m.op.op === 'restriction') apply(m.op.gating, () => passivePartLine(m, 0, cat).label);
-  return { noAction, cannotDefend, sansCouvertDeStructure, movement, rampe, interdit, competences, augmentationsIgnorees, determination, volInterdit, ambitions, elanIntransmissible, gratuitesPerdues, armureInterdite };
+  return { noAction, cannotDefend, sansCouvertDeStructure, movement, rampe, interdit, competences, augmentationsIgnorees, determination, volInterdit, ambitions, elanIntransmissible, gratuitesPerdues, armuresInterdites, indesarmable };
 }
 
 /** Ce que les effets portés ou projetés imposent au tour de `c` (op `tourImpose`), chacun nommé, avec le lanceur et le Sort qui
@@ -2344,12 +2349,14 @@ export function horsDeCombatParMortSubite(c: Combatant, cat: Catalogue = catalog
 }
 
 /** Terrassé : mort, ou Inconscient, ou figurant sorti par la Mort Subite, ou COQUE coulée, ou objet noté BE et B brisé à 0
- *  Blessure (EDO 80 l.11-17), ou objet INERTE détruit, que nulle Blessure n'abat, ou
+ *  Blessure (EDO 80 l.11-17), ou engin de siège à 0 Blessure (#1595), ou autre objet INERTE détruit, que nulle Blessure n'abat, ou
  *  créature dont un Trait porte `horsDeCombatAZero` à 0 Blessure (LDB 85 l.98 ; CRB 115 l.88, l.362). Un héros à 0 PB reste actif (À Terre) — pas
  *  terrassé (LDB 18 l.15). Une Structure ou une coque à 0 reste en jeu (AA 77 l.22, MDG 70 l.5, MSRC 29 l.31). */
 export function estTerrasse(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  if (c.dead || c.inert) return c.dead === true;
+  if (c.dead) return true;
   if (isVehicle(c)) return ETATS_HORS_DE_COMBAT.vehicule.some((id) => porteEtat(c, id)); // MDG 70 l.23 ; EER 014 l.109
+  if (isEngin(c)) return c.wounds.current <= 0;
+  if (c.inert) return false;
   if (isObjet(c)) return c.wounds.current <= 0;
   return porteEtat(c, ETATS_HORS_DE_COMBAT.personne) || horsDeCombatParMortSubite(c, cat)
     || (c.wounds?.current <= 0 && traitCapability(c.traits, 'horsDeCombatAZero', cat)); // LDB 85 l.98 ; CRB 115 l.88, l.362

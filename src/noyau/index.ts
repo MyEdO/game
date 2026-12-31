@@ -251,7 +251,7 @@ export {
   leDieuReprouveLePort,
 } from '../engine/magic';
 export { dureJusquALaMort, formatDiseaseTime, sansEcheance } from '../engine/disease';
-export { corruptionThreshold } from '../engine/corruption';
+export { avecSesLocalisations, corruptionThreshold } from '../engine/corruption';
 export { HEAL_SKILL, actesDeSoin, libelleDeLActe, retraitParSoins, type HealMode } from '../engine/healing';
 export type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs/enums';
 export type { Prix, PrixSansTirage, SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
@@ -562,7 +562,8 @@ export { altitudeDeLaScene, type AltitudeDeLaScene } from './monde/altitude';
 export type { SolBati } from './monde/terrasses';
 export { lotsDuTerrain } from './monde/bati/ouvragesDeTerre';
 export { estUneVitre, type LotDeBati, type PointDeBati, type PorteeDeLot } from './monde/bati/atelier';
-export { atelierDuMorceau, reunirLeBati, sceneDuVolume, type BatiDUnMorceau } from './monde/bati/atelierDuMonde';
+export { porteeDe, trianglesDeLaFace } from './monde/bati/atelier';
+export { atelierDuMorceau, dehorsDuBati, reunirLeBati, sceneDuVolume, type BatiDUnMorceau } from './monde/bati/atelierDuMonde';
 export { morceauxDuBati, type MorceauDeBati } from './monde/bati/morceaux';
 export { empreinteDuBati, lireLeReleve, type ReleveServi } from './monde/bati/releve';
 export type { DessinDeMorceau } from './monde/bati/dessinsServis';
@@ -756,7 +757,6 @@ export { faitsDeLancement } from './codex/categories/magie';
 export { tokenizeLinks } from './codex/relations';
 export { buildingsMeta } from './monde/buildings';
 export { FACADE_APPEARANCE_IDS, apparencesDeLOuverture } from './monde/facades';
-export { ciblesDAncreDeBataille } from './massBattleFlow';
 export { allMusicDefs } from '../data/schemas/sons/musique';
 export { musiqueDeLaPartie } from './musiqueDeLaPartie';
 export { BORNES_D_OUVERTURE, DEFAUTS_D_OUVERTURE } from './sceneEdit/architecture';
@@ -788,6 +788,7 @@ export {
   secretAuteur,
   verrousAuteur,
   type Verrou,
+  type WallSeg,
   setDoorOpen,
   setStructureDown,
   startOf,

@@ -247,7 +247,7 @@ export function registreAvecLesFiches(registre: Jeu['fichesDesPnj'], sceneId: st
 }
 
 /** Pose sur `coque`, la fiche de l'entité `ent`, gardée ou non, les ids en jeu de son équipage et des servants de chacun de ses postes, les
- *  emplacements de `groupe` que nul ne tient laissés. Mute `coque`. MDG 14 ; #5403 */
+ *  emplacements de `groupe` que nul ne tient laissés. Mute `coque`. MDG 71-77 ; #5403 */
 function embarquer(coque: Combatant, ent: SceneEntity, groupe: readonly Combatant[]): Combatant {
   if (ent.equipage) coque.crewIds = idsDesActeurs(groupe, ent.equipage);
   ent.postes?.forEach(({ servants }, i) => { if (servants) coque.postes![i].crewIds = idsDesActeurs(groupe, servants); });

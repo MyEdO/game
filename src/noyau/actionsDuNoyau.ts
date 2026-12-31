@@ -277,7 +277,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  un Critique du véhicule `coqueId` dont il est l'équipage (MDG 67 l.27, MDG 68 l.24, MDG 70 l.25, l.41). `autrement` : par l'autre Test que l'État offre
    *  (`recover.autrement`, EDOC 043 l.47). */
   seRemettre: (porteurId: IdDeCombattant, affliction: IdDAffliction, coqueId?: IdDeCombattant | null, autrement?: boolean) => void;
-  /** `porteurId` joue le geste `gesteId` qu'un de ses effets lui offre (`gestesDesEffets`), sur l'adversaire en vue `cibleId` quand
+  /** `porteurId` joue le geste `gesteId` qu'il joue à son gré (`gestesAuGreDe`), sur l'adversaire en vue `cibleId` quand
    *  le geste en vise un : en combat pour sa part du tour, comme hors combat (MSRC 10 l.113 ; VDM 63 l.149). */
   jouerLeGesteOffert: (porteurId: IdDeCombattant, gesteId: IdDeGesteOffert, cibleId?: IdDeCombattant) => void;
   /** Dissipe le Sort permanent `spellId` que porte `porteurId`, pour l'Action de `lanceurId` (LDB 46 l.161-165). */

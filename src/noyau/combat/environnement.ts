@@ -69,7 +69,7 @@ import {
   motifDeSeparation,
 } from '../monde/shipPostes';
 import { capEnCombat } from '../planDeNavire';
-import { cielAlentour, meteoDuLieu, voileDuLieu } from '../meteoDuLieu';
+import { cielAlentour, meteoDuLieu, voileDuLieu, type EtatDeLaMeteo } from '../meteoDuLieu';
 import { seLargue } from '../../engine/weaponGroup';
 import { estUnEspaceClos } from '../monde/path';
 import { terrainEntree } from '../monde/terrain';
@@ -327,14 +327,13 @@ export function defenseEnv(s: JeuAvecCatalogue, defenseur: Combatant, attaquant:
 
 /** Distance en cases entre les corps qui portent l'attaque et sa cible (LDB 14 l.173-185). */
 export function distanceDeLAttaque(
-  { scene, battle }: Pick<Jeu, 'scene' | 'battle'>,
+  s: EtatDeLaMeteo & Pick<Jeu, 'battle'>,
   attacker: Combatant, target: Combatant, weapon: Weapon, cat: Catalogue = catalogueDuProcessus(),
 ): number {
+  const { scene, battle } = s;
   if (seLargue(weapon, cat)) return hauteurDeLargage(attacker) / sceneMetresPerTile(scene);
-  const mesurer = weapon.type === 'distance' ? distanceDeCombat : distanceDeContact;
-  return battle
-    ? mesurer(scene, attackGeomOf(battle, attacker, weapon), combatGeomOf(battle, target), cat)
-    : mesurer(scene, attacker, target, cat);
+  const [frappeur, vise] = battle ? [attackGeomOf(battle, attacker, weapon), combatGeomOf(battle, target)] : [attacker, target];
+  return weapon.type === 'distance' ? distanceDeCombat(scene, frappeur, vise, cat, voileDuLieu(s, attacker)) : distanceDeContact(scene, frappeur, vise, cat);
 }
 
 /** La feinte que la Melee Attack en cours (`attaqueEnCours`) offre à son attaquant (`feinteOfferte`), `undefined` hors
@@ -346,7 +345,7 @@ export function feinteDuCoupEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>): Re
   const cible = pa && battle ? inBattleId(battle, pa.targetId) : undefined;
   if (!pa || !battle || !attaquant || !cible) return undefined;
   const cat = catalogueDu(s);
-  const arme = attackWeaponOf(objetDuNarratif(s.campaignNarratif, cat), s.scene, battle, attaquant, cible, pa, cat);
+  const arme = attackWeaponOf(objetDuNarratif(s.campaignNarratif, cat), s.scene, battle, attaquant, cible, pa, cat, voileDuLieu(s, attaquant));
   return arme.type === 'melee' ? feinteOfferte(battle, attaquant, cible, cat) : undefined;
 }
 
@@ -358,7 +357,7 @@ export function tirImposeEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>): OpCha
   const cible = pa && battle ? inBattleId(battle, pa.targetId) : undefined;
   if (!pa || !battle || !attaquant || !cible) return undefined;
   const cat = catalogueDu(s);
-  const arme = attackWeaponOf(objetDuNarratif(s.campaignNarratif, cat), s.scene, battle, attaquant, cible, pa, cat);
+  const arme = attackWeaponOf(objetDuNarratif(s.campaignNarratif, cat), s.scene, battle, attaquant, cible, pa, cat, voileDuLieu(s, attaquant));
   const objet = arme.type === 'distance' ? objetSourceDeLArme(attaquant, arme) : undefined;
   return objet && opChargeeDesQualites(objet, resolveQualities(objet, cat), 'imposeLeDe', s.gameTime, (op) => op.test === 'tirCritique');
 }

@@ -462,10 +462,10 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
     const balisteEnt = emplWithCrew('crew-baliste');
     const baliste = b.combatants.find((c) => c.id === balisteEnt.id)!;
     expect(baliste.inert).toBe(true);
-    // RAW-pur (AA 78 l.3-59) : un engin de siège n'a AUCUNE Blessure → NON-destructible. Un coup ÉNORME (999)
-    // inflige 0 (immune via le garde `target.inert`) — on le neutralise en tuant l'équipage, pas en le frappant.
+    // AA 76 l.22-25 ; #1595
     const coup: Weapon = { label: 'Canon', type: 'distance', damage: { plusBF: false, flat: 0 }, qualities: [{ id: 'siege' }] };
-    expect(woundsFromHit(coup, baliste, 'corps', 999, 0, 1, undefined)).toBe(0);
+    expect(baliste.wounds.max).toBeGreaterThan(0);
+    expect(woundsFromHit(coup, baliste, 'corps', 999, 0, 1, undefined)).toBeGreaterThan(baliste.wounds.max);
     expect(b.order).not.toContain(balisteEnt.id); // affût inerte → aucun tour
     // La pièce est SERVIE d'office par son équipage PNJ (alliée-IA) qui TIRE la pièce (pas un arc).
     const crew = b.combatants.find((c) => c.id === 'crew-baliste')!;

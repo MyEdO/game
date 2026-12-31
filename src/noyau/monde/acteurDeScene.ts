@@ -2,6 +2,7 @@
 import { t } from '../../i18n';
 import type { PlayerText } from '../../i18n/playerText';
 import type { ActeurDeScene, EmplacementDuGroupe } from '../../data/schemas/defs-scenes/communs';
+import type { SceneEntity } from './scene';
 
 /** Les personnages de la scène `ids`, désignés. */
 export const personnagesDeScene = (...ids: readonly string[]): ActeurDeScene[] => ids.map((id) => ({ kind: 'entite', entityId: { id } }));
@@ -35,3 +36,13 @@ export const acteursOfferts = <E extends { id: string }, N>(personnages: readonl
   ...emplacementsDuGroupe(...Array.from({ length: Math.max(0, ...tenus.map((a) => (a.kind === 'groupe' ? a.rang : 0))) + 1 }, (_, i) => i + 1))
     .map((acteur) => ({ acteur, nom: labelEmplacement(acteur.rang) })),
 ];
+
+/** L'entité `e`, son équipage et ses servants sans les personnages que `absent` désigne. PURE. MyEdO/game#5403 */
+export function sansLesAbsents(e: SceneEntity, absent: (id: string) => boolean): SceneEntity {
+  const restent = (acteurs: readonly ActeurDeScene[]) => acteurs.filter((a) => a.kind === 'groupe' || !absent(a.entityId.id));
+  return e.equipage || e.postes ? {
+    ...e,
+    ...(e.equipage && { equipage: restent(e.equipage) }),
+    ...(e.postes && { postes: e.postes.map((p) => (p.servants ? { ...p, servants: restent(p.servants) } : p)) }),
+  } : e;
+}

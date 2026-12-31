@@ -65,7 +65,7 @@ export function coteSerre(c: { size?: SizeCategory; footprint?: number }, mpt: n
 }
 
 /** Le rayon (m) du corps d'un personnage de scène, celui de son combattant (`rayonDuCorps`). */
-export const rayonDeLEntite = (ent: SceneEntity, mpt: number, cat: Catalogue = catalogueDuProcessus()): number =>
+export const rayonDeLEntite = (ent: Partial<SceneEntity>, mpt: number, cat: Catalogue = catalogueDuProcessus()): number =>
   rayonDuCorps({ size: entitySize(ent, cat), footprint: empreinteDeLaFiche(ent, cat) }, mpt, cat);
 
 /** Tuiles occupées par une empreinte carrée de côté `n` ancrée en `pos` (coin NO). Renvoie n×n tuiles. */
@@ -134,12 +134,12 @@ function empreinteDeLaFiche(ent: Pick<SceneEntity, 'vehicule' | 'engin'>, cat: C
 }
 
 /** Le côté de l'empreinte d'un corps de scène (`footprintN`), celui de son combattant. */
-export const coteDeLEmpreinte = (ent: SceneEntity, cat: Catalogue = catalogueDuProcessus()): number =>
+export const coteDeLEmpreinte = (ent: Partial<SceneEntity>, cat: Catalogue = catalogueDuProcessus()): number =>
   footprintN({ size: entitySize(ent, cat), footprint: empreinteDeLaFiche(ent, cat) }, cat);
 
 /** Les cases d'une entité de scène : l'empreinte dérivée au cap pour un DÉCOR (`propFootTiles`, la
  *  couture unique de la marchabilité et de la ligne de vue), sinon le carré de `coteDeLEmpreinte`. */
-export function entiteFootTiles(ent: SceneEntity, mpt: number, cat: Catalogue = catalogueDuProcessus()): Pt[] {
+export function entiteFootTiles(ent: EntitePosee, mpt: number, cat: Catalogue = catalogueDuProcessus()): Pt[] {
   if (ent.kind === 'prop') return propFootTiles(ent.decor?.id, ent.pos, ent, mpt, cat);
   return footprintTiles(ent.pos, coteDeLEmpreinte(ent, cat));
 }
@@ -223,6 +223,29 @@ export function ecartDesCorps(scene: Scene, a: Corps, b: Corps, cat: Catalogue):
 export const distanceAuSol = (scene: Scene | null, a: Corps, b: Corps, cat: Catalogue = catalogueDuProcessus()): number =>
   scene?.deplacement === 'libre' ? ecartDesCorps(scene, { ...a, pos: { ...a.pos, h: 0 } }, { ...b, pos: { ...b.pos, h: 0 } }, cat)
     : footprintChebyshev(a.pos, footprintN(a, cat), b.pos, footprintN(b, cat));
+
+/** Le rectangle (centre, demi-côtés, dans l'unité du plan) du corps du décor `ent` au déplacement libre. */
+export function rectDuDecor(ent: Pick<SceneEntity, 'pos' | 'decor' | 'facing' | 'biaisDeg' | 'calage'>, mpt: number, cat: Catalogue): { x: number; y: number; demiW: number; demiH: number } {
+  const { w, h } = empreinteDuProp(entreeDe('props', ent.decor?.id, cat), ent, mpt);
+  return { ...ancreDuDecor(ent, mpt, cat), demiW: w / 2, demiH: h / 2 };
+}
+
+/** Une entité posée, de sa seule place à l'entité entière. */
+export type EntitePosee = Pick<SceneEntity, 'pos'> & Partial<SceneEntity>;
+
+/** La distance au sol de `pos` au corps de l'entité `ent`, dans l'unité du plan : à la plus proche de ses cases
+ *  (`entiteFootTiles`) ; au déplacement libre, au corps d'un personnage (`distanceAuSol`), à ce dont le rectangle d'un décor
+ *  (`rectDuDecor`) dépasse un homme. LDB 15 l.12 */
+export function distanceALEntite(scene: Scene | null, pos: Pt, ent: EntitePosee, cat: Catalogue = catalogueDuProcessus()): number {
+  const mpt = sceneMetresPerTile(scene);
+  if (scene?.deplacement === 'libre' && ent.kind === 'prop') {
+    const { x, y, demiW, demiH } = rectDuDecor(ent, mpt, cat), homme = porteeEnCases(rayonDuCorps({}, mpt, cat), echelleDe(scene));
+    const audela = (ecart: number, demi: number) => Math.max(0, Math.abs(ecart) - Math.max(0, demi - homme));
+    return Math.hypot(audela(pos.x - x, demiW), audela(pos.y - y, demiH));
+  }
+  if (ent.kind === 'prop') return Math.min(...propFootTiles(ent.decor?.id, ent.pos, ent, mpt, cat).map((t) => chebyshev(pos, t)));
+  return distanceAuSol(scene, { pos }, { pos: ent.pos, size: entitySize(ent, cat), footprint: empreinteDeLaFiche(ent, cat) }, cat);
+}
 
 /** La `pos` de `c` n'est-elle qu'une ancre, sa géométrie étant celle de la scène : une structure de siège (ses arêtes), un
  *  navire sur ses ponts (leurs cloisons) ? */

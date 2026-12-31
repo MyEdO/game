@@ -507,7 +507,12 @@ describe('la bataille entre deux joueurs', () => {
     expect(Math.min(...px(bandes[gagnante])), 'les PX de la victoire au vainqueur, ceux de la survie aux deux : CRB 076 l.129, l.137').toBeGreaterThan(Math.max(0, ...px(bandes[vaincue])));
     expect(rendues[vaincue].filter((h) => depouilles.includes(h.id)).flatMap((h) => h.sac), 'aux vaincus, ce que nul n’a pu porter').toEqual(restent);
 
-    const joue = new Set(rapport.journal.map(dit));
+    /** L'entrée vue du siège de rang `rang` : `groupe` pour les siens, `ennemis` pour ceux d'en face. */
+    const vueDe = (rang: number, e: EntreeDuJournal): EntreeDuJournal => (e.sorte === 'fait' && siens.flat().includes(e.fait.cible) ? { ...e, fait: { ...e.fait, camp: siens[rang].includes(e.fait.cible) ? 'groupe' : 'ennemis' } } : e);
+    // Chaque siège lit le camp d'une ligne à son point de vue : une ligne de la bataille se reconnaît sans lui.
+    const sansCamp = (e: EntreeDuJournal) => dit(e.sorte === 'fait' ? { ...e, fait: { ...e.fait, camp: 'neutre' } } : e);
+    const joue = new Set(rapport.journal.map(sansCamp));
+    const deLaBataille = (e: EntreeDuJournal) => joue.has(sansCamp(e));
     const transfert = (e: EntreeDuJournal) => (e.sorte === 'fait' && (e.fait.genre === 'possession' || e.fait.genre === 'argent') ? e.fait.cible : null);
     expect(JSON.stringify(rapport.journal), 'le journal dit chacun par son nom').not.toContain(JSON.stringify(t('vision.horsDeVue')));
     expect(new Set(rapport.journal.flatMap((e) => transfert(e) ?? [])).size, 'prémisse : le butin passe de l’un à l’autre').toBeGreaterThan(1);
@@ -515,16 +520,16 @@ describe('la bataille entre deux joueurs', () => {
     const lisibles = (siege: number, compagnie: string) => new Set((siege === MARC ? etat(o).journal : compagnieParId(etat(o), compagnie)!.memoire!.journal).filter((e) => !e.ailleurs).map(dit));
     for (const [rang, siege] of sieges.entries()) {
       const lues = lisibles(siege, bandes[rang]);
-      expect(rapport.journal.filter((e) => e.sorte !== 'narration' && transfert(e) === null).map(dit).filter((l) => !lues.has(l)), `les lignes de sa bataille, au siège ${siege}, la nuit passée`).toEqual([]);
+      expect(rapport.journal.filter((e) => e.sorte !== 'narration' && transfert(e) === null).map((e) => dit(vueDe(rang, e))).filter((l) => !lues.has(l)), `les lignes de sa bataille, au siège ${siege}, la nuit passée`).toEqual([]);
       expect(phrases.map((phrase) => [...lues].some((l) => l.includes(phrase))), `la phrase de son rôle, au siège ${siege}`).toEqual(phrases.map((phrase) => phrase === phrases[rang]));
       const memoire = siege === MARC ? { journal: ecrites, explored: etat(o).explored } : compagnieParId(etat(o), bandes[rang])!.memoire!;
-      const cibles = memoire.journal.filter((e) => !deja.has(dit(e)) && joue.has(dit(e))).flatMap((e) => transfert(e) ?? []);
+      const cibles = memoire.journal.filter((e) => !deja.has(dit(e)) && deLaBataille(e)).flatMap((e) => transfert(e) ?? []);
       expect(cibles.length, `le siège ${siege} a ses transferts`).toBeGreaterThan(0);
       expect(siens[rang], `le journal du siège ${siege} : ses seuls transferts`).toEqual(expect.arrayContaining(cibles));
       expect(Object.keys(memoire.explored), `ce que la bande du siège ${siege} a vu du terrain`).toContain(s.scene!.id);
     }
     if (!sieges.includes(MARC as never)) {
-      expect([ecrites.filter((e) => joue.has(dit(e)) && !deja.has(dit(e))), etat(o).explored], 'rien de la bataille des autres à Marc').toEqual([[], vuDeMarc]);
+      expect([ecrites.filter((e) => deLaBataille(e) && !deja.has(dit(e))), etat(o).explored], 'rien de la bataille des autres à Marc').toEqual([[], vuDeMarc]);
     }
   }, 240_000);
 
@@ -629,7 +634,7 @@ describe('la bataille entre deux joueurs', () => {
     }
     const graines = (v: unknown, cle = ''): string[] => (v && typeof v === 'object' ? Object.entries(v).flatMap(([k, x]) => graines(x, `${cle}.${k}`)) : /(graine|tirage|rng)[^.]*$/i.test(cle) && v ? [`${cle}=${String(v)}`] : []);
     expect(graines({ tour: s.tourDeCampagne, suite: s.suiteDesBrouillons }).length, 'prémisse : l’hôte a ses graines').toBeGreaterThan(0);
-    expect(graines(recu)).toEqual([]);
+    expect(graines({ ...recu, campaignDoc: null }), 'hors des scènes du paquet, dont les maisons portent celle de leur dessin').toEqual([]);
   }, 240_000);
 
   it.each([['victoire', ANNA, CARL], ['defaite', CARL, ANNA]] as const)('issue %s, son vainqueur coupé à cet instant : son écran et son butin l’attendent ; d’une bande de l’IA, ni butin ni id forgé', (issue, gagnant, perdant) => {

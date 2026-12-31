@@ -31,14 +31,14 @@ import type {
   Terrain,
 } from '../../data/schemas/defs-scenes/scene';
 import type { ParcoursDeCarriere } from '../../engine/pnjDeCarriere';
+import { sansLesAbsents } from './acteurDeScene';
 import type { TirageDuGenerateur } from '../../data/schemas/grammaire/generateur';
 import type { FicheDeHerosEcrite } from '../../data/schemas/grammaire/ficheDeHeros';
 import type {
   architectureBodySchema, architectureEdgeRefSchema, architecturePartSchema,
   architectureStoreySchema, buildingMassSchema, dialogueChoiceSchema, dialogueNodeSchema,
   dialogueSchema, encounterDefSchema, encounterMemberSchema, facadeFeatureSchema,
-  facadeSectionSchema, layerSchema, marchandDeSceneSchema, roofDefaultsSchema, sceneEffectZoneSchema, sceneSchema, sceneStationAnchorSchema, triggerSchema,
-  victoryConditionSchema, zoneAreaSchema, messageIntroductionSchema, PORTEURS_DU_TYPE,
+  facadeSectionSchema, layerSchema, marchandDeSceneSchema, roofDefaultsSchema, sceneEffectZoneSchema, sceneSchema, triggerSchema, victoryConditionSchema, zoneAreaSchema, messageIntroductionSchema, PORTEURS_DU_TYPE,
 } from '../../data/schemas/defs-scenes/scene';
 import type { ActeurDeScene, offreDeTaverneSchema } from '../../data/schemas/defs-scenes/communs';
 import { VERROUS_AU_PLUS, type verrouSchema } from '../../data/schemas/grammaire/arete';
@@ -475,12 +475,6 @@ export interface Scene {
   dialogues: Dialogue[];
   triggers: Trigger[];
   encounters: EncounterDef[];
-  /** Ancres AUTHORÉES des Scènes de bataille sur le plan (S2) — chaque `sceneId` de la pioche de
-   *  Puissance de Bataille (`MassBattleState.pool`) reçoit un emplacement sur la carte. La PUISSANCE
-   *  des armées reste une abstraction NON rendue ; seul l'emplacement de l'ACTION cinématique (la
-   *  Scène du moment que résout un PJ) est posé, pour que `battleScenesToStations` en fasse des
-   *  Stations spatiales. Non peuplé = repli déterministe (le consommateur étale les Scènes). */
-  stations?: SceneStationAnchor[];
   flags: Record<string, boolean>;
   /** Points d'arrivée nommés (pour les transitions depuis une autre scène). `z` = étage visé (défaut 0,
    *  cf. `normalizeScene`) — une transition vers un étage doit pouvoir NOMMER cet étage (#835 FU-5). */
@@ -540,7 +534,6 @@ export type SceneDesCouronnes = Pick<Scene, (typeof CHAMPS_DES_COURONNES)[number
 /** Les valeurs des `CHAMPS_DU_PLAN` de `scene`, dans leur ordre : une écriture qui n'en touche aucun les rend identiques. */
 export const champsDuPlan = (scene: Scene): readonly unknown[] => CHAMPS_DU_PLAN.map((c) => scene[c]);
 
-export type SceneStationAnchor = z.infer<typeof sceneStationAnchorSchema>;
 
 /** Offre de repos EFFECTIVE de la scène entière : absente, le groupe peut camper. Source UNIQUE de l'offre
  *  implicite — la lisent le repos (`noyau/restFlow.restPlacesHere`), l'éditeur et la zone de repos neuve
@@ -589,20 +582,9 @@ export function enrolledEntityIds(scene: Scene): Set<string> {
   return new Set(scene.encounters.flatMap((e) => (e.members ?? []).map((m) => m.entityId.id)));
 }
 
-/** L'entité `e`, son équipage et ses servants sans les personnages que `absent` désigne. PURE. MyEdO/game#5403 */
-export function sansLesAbsents(e: SceneEntity, absent: (id: string) => boolean): SceneEntity {
-  const restent = (acteurs: readonly ActeurDeScene[]) => acteurs.filter((a) => a.kind === 'groupe' || !absent(a.entityId.id));
-  return e.equipage || e.postes ? {
-    ...e,
-    ...(e.equipage && { equipage: restent(e.equipage) }),
-    ...(e.postes && { postes: e.postes.map((p) => (p.servants ? { ...p, servants: restent(p.servants) } : p)) }),
-  } : e;
-}
-
 /** La scène sans les entités `ids` ni les références de ses rencontres à leurs membres : chacune perd son membre, le
  *  membre qui la chevauchait sa monture (`ridesEntityId`), et la rencontre dont elle était la cible de l'objectif
- *  (`victoryCondition.targetId`) cet objectif ; une coque et un poste perdent les leurs à bord (`sansLesAbsents`).
- *  PURE. MyEdO/game#5632 */
+ *  (`victoryCondition.targetId`) cet objectif ; une coque et un poste, les leurs (`sansLesAbsents`). PURE. MyEdO/game#5632 */
 export function sansLesEntites<S extends Scene>(scene: S, ids: ReadonlySet<string>): S {
   const encounters = scene.encounters.map((e) => {
     const members = (e.members ?? []).filter((m) => !ids.has(m.entityId.id));
@@ -615,8 +597,7 @@ export function sansLesEntites<S extends Scene>(scene: S, ids: ReadonlySet<strin
       members: members.map((m) => (m.ridesEntityId && ids.has(m.ridesEntityId.id) ? { ...m, ridesEntityId: undefined } : m)),
     };
   });
-  const entities = scene.entities.filter((e) => !ids.has(e.id)).map((e) => sansLesAbsents(e, (id) => ids.has(id)));
-  return { ...scene, entities, encounters };
+  return { ...scene, entities: scene.entities.filter((e) => !ids.has(e.id)).map((e) => sansLesAbsents(e, (id) => ids.has(id))), encounters };
 }
 
 /** Position du `heroStart` de la scène (départ par défaut du groupe), ou `null` si absent. */
@@ -1156,6 +1137,18 @@ export function structureAt(scene: Pick<Scene, 'walls'>, x: number, y: number, s
 export function setStructureDown<S extends Pick<Scene, 'walls' | 'flags'>>(scene: S, x: number, y: number, side: WallSide, z: number, down: boolean): S {
   if (!aretesA(scene, x, y, side, z).length) return scene;
   return { ...scene, flags: { ...scene.flags, [structureDownKey(x, y, side, z)]: down } };
+}
+
+/** `scene` où chaque Structure de `releve` a perdu ses `perdues` Blessures ; 0 : elle est intacte. AA 77 l.38-41. PUR. */
+export function usurerLesStructures<S extends Pick<Scene, 'walls'>>(scene: S, releve: readonly { arete: Pick<WallSeg, 'x' | 'y' | 'side' | 'z'>; perdues: number }[]): S {
+  const usure = new Map(releve.flatMap(({ arete: { x, y, side, z = 0 }, perdues }) => {
+    const seg = structureAt(scene, x, y, side, z);
+    return seg && (seg.blessuresPerdues ?? 0) !== perdues ? [[seg, perdues] as const] : [];
+  }));
+  return usure.size ? { ...scene, walls: scene.walls?.map((w) => {
+    const perdues = usure.get(w), { blessuresPerdues: _avant, ...intacte } = w;
+    return perdues === undefined ? w : perdues > 0 ? { ...intacte, blessuresPerdues: perdues } : intacte;
+  }) } : scene;
 }
 
 export const PREFIXE_TUILE_EFFONDREE = '__tile_down_';

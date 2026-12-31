@@ -1,4 +1,4 @@
-/** L'acteur de scène désigné en donnée d'auteur : l'équipage d'une coque et les servants d'un poste. MDG 14 ; MyEdO/game#5403 */
+/** L'acteur de scène désigné en donnée d'auteur : l'équipage d'une coque et les servants d'un poste. MDG 71-77 ; MyEdO/game#5403 */
 import { describe, expect, it } from 'vitest';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { garanti } from '../../lib/garanti';

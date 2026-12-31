@@ -5,6 +5,7 @@ import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { IdDeCompagnie } from '../designations';
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { Combatant, EffectSource, ModLine } from '../../engine/types';
+import { CAMPS_ADVERSES } from '../../engine/relations';
 import { idDeRosterDuMembre } from '../persistance/roster';
 import { ecrireActeur } from '../monde/combatants';
 import { nomDe } from '../../engine/nom';
@@ -572,7 +573,7 @@ function bandesDuRapport(s: Jeu, rapport: RapportDeRencontre): { compagnie: IdDe
 }
 
 /** Le journal du rapport `rapport`, joué depuis le monde `s`, que garde la bande de compagnie `compagnie`, qui a vu `personnesVues` : sans ce qu'un membre
- *  d'un autre joueur y prend ou perd, ni le nom de ceux qu'elle n'a jamais vus (`sansLesNoms`), le camp des faits au sien (`vueParLaCompagnie`), l'introduction du scénario
+ *  d'un autre joueur y prend ou perd, ni le nom de ceux qu'elle n'a jamais vus (`sansLesNoms`), le camp des faits vu du sien (`vueParLaCompagnie`), l'introduction du scénario
  *  à son rôle. PUR. MyEdO/game#6358 */
 function journalDeLaBande(s: Jeu, rapport: RapportDeRencontre, compagnie: IdDeCompagnie, personnesVues: Jeu['personnesVues']): EntreeDuJournal[] {
   if (!('compagnies' in rapport)) return rapport.journal;
@@ -590,7 +591,10 @@ function journalDeLaBande(s: Jeu, rapport: RapportDeRencontre, compagnie: IdDeCo
   const { rencontres: [rencontre] } = garanti(s.tourDeCampagne, compagnie, 'tour de l’affaire');
   const rang = 'camps' in rencontre ? rencontre.camps.findIndex((camp) => camp.some((id) => participantDeLaCompagnie(s, id) === participant)) : 0;
   const { introductions = [] } = rapport;
-  const duSien = rapport.bande?.compagnieDuGroupe === compagnie ? rapport.journal : rapport.journal.map((e) => vueParLaCompagnie(s, e, compagnie));
+  // Le camp de rang 0 se bat sous le nom `groupe` : un autre lit son propre camp à sa place, et celui-là comme ennemi.
+  const deSonCote = (e: EntreeDuJournal): EntreeDuJournal => (rang > 0 && e.sorte === 'fait' && (e.fait.camp === 'groupe' || e.fait.camp === CAMPS_ADVERSES[rang])
+    ? { ...e, fait: { ...e.fait, camp: e.fait.camp === 'groupe' ? 'ennemis' : 'groupe' } } : e);
+  const duSien = rapport.bande?.compagnieDuGroupe === compagnie ? rapport.journal : rapport.journal.map((e) => vueParLaCompagnie(s, deSonCote(e), compagnie));
   return pourLeLecteur(duSien.filter((e) => !aUnAutre(e)), sansLesNoms(autres.filter((h) => inconnus.has(h.id)), connus, rang > 0 && introductions[rang] !== undefined ? [[introductions[0], introductions[rang]]] : []));
 }
 

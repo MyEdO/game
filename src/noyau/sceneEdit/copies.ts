@@ -1,5 +1,6 @@
 import type { Scene, SceneEntity } from '../monde/scene';
-import { isWalkable, isMerScene, sansLesAbsents, solPraticable } from '../monde/scene';
+import { isWalkable, isMerScene, solPraticable } from '../monde/scene';
+import { sansLesAbsents } from '../monde/acteurDeScene';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { ficheNommee } from '../monde/sceneNpc';
 import type { ResolveurDePreset } from '../monde/resolveursDuNarratif';

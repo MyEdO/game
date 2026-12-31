@@ -130,7 +130,7 @@ it('l’inspecteur offre un véhicule du catalogue de la session et le geste val
 it('le pinceau d’arête propose les murs du seul catalogue de la session', () => {
   const id = 'mur-prive-du-quai';
   const mur = {
-    id, type: 'structures', label: 'Mur du quai', kind: 'mur', char: { BE: 2, B: 8 }, traits: [], size: 'grande',
+    id, type: 'structures', label: 'Mur du quai', kind: 'mur', char: { BE: 2, B: 8 }, traits: [], metier: { id: 'metier', spec: 'charpentier' }, size: 'grande',
     source: { book: 'livre-de-base', page: 294 },
   } satisfies NonNullable<LivreDeTest['structures.json']>[number];
   const a = catalogueDeTest({ 'structures.json': [mur] });

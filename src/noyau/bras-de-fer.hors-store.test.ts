@@ -59,13 +59,13 @@ afterAll(() => remplacerLaBibliotheque(bibliotheque));
  *  une réussite à DR 0. */
 type DesDuBrasDeFer = { intimidation: number | 'cible'; calme: number | 'cible' };
 
-/** La partie lancée sur `carteDuTour` sous le jeu `jeuOuvert`, la cadence `cadence`, le cœur `coeur` et le groupe `party`,
+/** La partie lancée sur `carteDuTour`, sans péril du jour, sous le jeu `jeuOuvert`, la cadence `cadence`, le cœur `coeur` et le groupe `party`,
  *  le modulateur du jeu doublé de celui qui pose les dés `des` aux Tests d'Intimidation et de Calme, dont il relève
  *  chaque jet dans `jets`. */
 function partie(carteDuTour: WorldMap, des: DesDuBrasDeFer, options: { jeuOuvert?: JeuOuvert; cadence?: 'auto' | 'manuel'; coeur?: '4e' | '5e'; party?: Parameters<typeof lancementDuProjet>[1] } = {}) {
   const { jeuOuvert = JOUEES, cadence = 'manuel', coeur, party = [] } = options;
   const scenes = [...LIEUX, 'route'].map((l) => sceneDu(l));
-  const o = ouvrirLeLancement({ ...ENTREES, cadence, ...(coeur ? { coeur } : {}) }, jeuOuvert, () => lancementDuProjet({ scenes, worldMap: carteDuTour, narratif: emptyNarratif() }, party, scenes[0].id, null), () => {});
+  const o = ouvrirLeLancement({ ...ENTREES, cadence, ...(coeur ? { coeur } : {}) }, jeuOuvert, () => lancementDuProjet({ scenes, worldMap: { ...carteDuTour, params: { ...carteDuTour.params, perilDie: 0 } }, narratif: emptyNarratif() }, party, scenes[0].id, null), () => {});
   const jets: { competence: string; porteur: string | null }[] = [];
   const precedent: ModulateurDesJets | undefined = poserLeModulateurDesJets((jet, roll, cible, origine) => {
     const competence = 'skill' in jet.teste ? jet.teste.skill?.id : undefined;

@@ -76,7 +76,7 @@ const construireCatalogue = ({
   }],
   'trappings.json': objets,
   'siege-engines.json': [{
-    ...arme, type: 'siege-engines', id: 'engin-prive-dotation', label: 'Engin de test', subType: { id: 'armes-de-siege' },
+    ...arme, type: 'siege-engines', carcasse: { id: 'charrette' }, id: 'engin-prive-dotation', label: 'Engin de test', subType: { id: 'armes-de-siege' },
     availability: 'commune', price: { gold: 0, silver: 0, brass: 0 },
   }],
   'qualities.json': qualites ?? [
