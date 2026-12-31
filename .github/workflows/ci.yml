@@ -497,13 +497,13 @@ jobs:
           filter: blob:none
       - id: prologue
         uses: ./.github/actions/prologue
-      - if: ${{ !contains(steps.prologue.outputs.sautees, ' test ') && !cancelled() && steps.prologue.outcome == 'success' }}
+      - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         uses: ./.github/actions/caches-3d
       # La zone du push (#5037 L2) : sous elle, la tranche ne joue que les tests qui lisent ce projet
       # (`selectionDeLaZone`, scripts/test/selectionDeZone.mjs) ; une tranche vide rend vert.
       - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
-        run: printf "WFRP_TEST_ZONE=%s\nWFRP_TEST_ECARTES=%s\n" "${{ steps.prologue.outputs.zone }}" "${{ steps.prologue.outputs.ecartes }}" >> "$GITHUB_ENV"
-      - if: ${{ !contains(steps.prologue.outputs.sautees, ' test ') && !cancelled() && steps.prologue.outcome == 'success' }}
+        run: printf "WFRP_TEST_ZONE=%s\nWFRP_TEST_ECARTES=%s\n" "" "" >> "$GITHUB_ENV"
+      - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm test
       # Pas de step `test:map` : `scripts/map/**/*.test.ts` est dans le `test.include` de
       # `vitest.config.ts`, donc `npm test` joue déjà `scripts/map/check.test.ts`. Les gardes qui

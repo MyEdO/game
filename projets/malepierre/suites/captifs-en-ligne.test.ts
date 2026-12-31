@@ -8,6 +8,7 @@ import { bourseDeLaCompagnie } from '../../../src/noyau/bourseFlow';
 import { captifsEnVue } from '../../../src/noyau/captifsEnVue';
 import { estDetention } from '../../../src/noyau/compagnies';
 import { quitterLaPartie } from '../../../src/noyau/bandesDeJoueurs';
+import { neGarderQue } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import type { Jeu, LotDePrisonniers } from '../../../src/noyau/etat';
 import { bandesDesJoueurs } from '../../../src/noyau/sieges';
 import { refusDeDecider, refusDeSEvader } from '../../../src/noyau/sortDesCaptifs';
@@ -35,7 +36,7 @@ const membres = (s: Jeu, id: string) => effectifDeLaCompagnie(s, id).map((h) => 
 /** L'or de la compagnie `id` : son pot et les bourses de ses hommes. */
 const orDeLaBande = (s: Jeu, id: string) => effectifDeLaCompagnie(s, id).reduce((n, h) => n + toBrass(bourseOf(h)), 0);
 let fondees: SaveGame;
-beforeAll(() => { fondees = troisBandesFondees(QUAND); }, 240_000);
+beforeAll(() => { fondees = troisBandesFondees(QUAND, neGarderQue); }, 240_000);
 
 /** Le monde des trois bandes, où la compagnie `gardien` tient le dernier membre de `compagnie`, à rançon `amende`, ses gardiens passés par `changer`. */
 function mondeAuCaptif(prises: readonly { compagnie: string; gardien: string; amende?: number }[], changer: (h: Combatant) => Combatant = (h) => h): { o: PartieDeLHote; captifs: string[] } {
