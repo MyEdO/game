@@ -99,11 +99,11 @@ function ajuster(s: HTMLElement, k: number): void {
   });
 }
 
+const aLaTailleDeReference = () => ajusterLaScene(720);
 /** Tient la scène fixe de la page à son échelle : à chaque écran posé (`ECRAN_POSE`) et à chaque taille de la fenêtre. */
 export function tenirLaScene(): void {
-  const ajuster = () => ajusterLaScene(720);
-  document.addEventListener(ECRAN_POSE, ajuster);
-  window.addEventListener('resize', ajuster);
+  document.addEventListener(ECRAN_POSE, aLaTailleDeReference);
+  window.addEventListener('resize', aLaTailleDeReference);
 }
 
 /** Les places d'un écran à surface (`.ecran-a-surface`), où une carte prend tout l'écran sous ses pièces : à côté du

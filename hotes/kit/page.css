@@ -19,5 +19,6 @@ abbr[data-bulle] { text-decoration: underline dotted rgba(168,132,47,.7); text-u
 .echec-du-demarrage {
   position: fixed; inset: 0; display: grid; place-content: center; justify-items: center;
   gap: 12px; padding: 24px; text-align: center; color: var(--ivoire); background: var(--chene-nuit);
+}
 .echec-du-demarrage :is(h1, p) { margin: 0; }
 .echec-du-demarrage h1 { font: 28px "Fell", serif; color: var(--or); }

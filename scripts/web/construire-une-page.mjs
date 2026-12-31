@@ -323,8 +323,17 @@ const habillageDuKit = {
   },
 };
 
+/** Le texte de la feuille `f`. Une accolade non fermée y emboîterait toutes les feuilles collées après elle, sans erreur au navigateur.
+ * @param {string} f */
+function lireLaFeuille(f) {
+  const texte = readFileSync(f, 'utf8'), regles = texte.replace(/\/\*[\s\S]*?\*\//g, '');
+  if (regles.split('{').length !== regles.split('}').length) throw new Error(`Accolades mal fermées dans ${relative(DEPOT, f)}`);
+  return texte;
+}
+
 async function construire({ racine, sortie, facade, entree }, html, feuilleDePage, feuilles, greffons = []) {
   refuserLAncienKit(resolve(racine, entree), feuilles);
+  const styles = feuilles.map(lireLaFeuille).join('\n');
   mkdirSync(sortie, { recursive: true });
   // Un seul paquet aux deux entrées, dont la façade exporte de plus ce que la page tire du dépôt avec elle. #5547
   const [{ output }] = await build({
@@ -341,7 +350,7 @@ async function construire({ racine, sortie, facade, entree }, html, feuilleDePag
     },
   });
   peserLeDemarrage(output, sortie);
-  writeFileSync(join(sortie, feuilleDePage), feuilles.map((f) => readFileSync(f, 'utf8')).join('\n'));
+  writeFileSync(join(sortie, feuilleDePage), styles);
   writeFileSync(join(sortie, 'index.html'), enveloppe(html));
   for (const feuille of ['kit.css', ...importees(join(KIT, 'kit.css'))]) copyFileSync(join(KIT, feuille), join(sortie, feuille));
   cpSync(join(KIT, 'polices'), join(sortie, 'polices'), { recursive: true });

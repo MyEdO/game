@@ -33,7 +33,13 @@
   .gs-carte-vive .gs-lieu.seul > .gs-barre > * { flex: 0 0 25%; }
 }
 @media (max-height: 500px) and (orientation: landscape) {
-  .gs-carte-vive > :is(.panneau-de-la-carte, .panneau-a-gauche) { top: calc(14 * var(--u)); max-height: calc(100% - 230 * var(--u)); }
+  .gs-carte-vive > :is(.panneau-de-la-carte, .panneau-a-gauche) { top: calc(14 * var(--u)); max-height: calc(100% - 162px); }
+  /* la barre passe d'un bord à l'autre, sous le nom et l'appel */
+  .gs-carte-vive::before { background: linear-gradient(transparent 42%, rgba(var(--gs-fond), .85) 66%, rgba(var(--gs-fond), .95)); }
+  .gs-carte-vive .gs-lieu.seul { grid-template-columns: minmax(0, 1fr) auto; }
+  .gs-carte-vive .gs-lieu.seul > .gs-appel { grid-area: 1 / 2 / 3 / 3; }
+  .gs-carte-vive .gs-lieu.seul > .gs-barre { grid-area: 3 / 1 / 4 / 3; margin-top: calc(14 * var(--u)); }
+  .gs-carte-vive .gs-lieu.seul > .gs-barre > * { flex: 1 1 0; min-width: 0; }
   .gs-carte-vive > div > .gs-panneau { overflow: hidden auto; scrollbar-width: thin; }
   .gs-carte-vive > div > .gs-panneau > .gs-corps { flex: none; overflow: visible; }
 }
