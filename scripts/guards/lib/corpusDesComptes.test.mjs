@@ -12,6 +12,7 @@ import { setTimeout as pause } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import { envDeDepotForge, instanceDeDepot } from './depotGabarit.mjs'
 import { listerDossier } from './lister.mjs'
+import { NAISSANCE_ABSENTE, estPidVivantDepuis } from './pid.mjs'
 import { gitDe } from '../../test/gitDeBanc.mjs'
 
 const RACINE = fileURLToPath(new URL('../../..', import.meta.url))
@@ -125,7 +126,6 @@ test('#6282 une porte interrompue n’abandonne aucune mesure : les deux bornes,
     }, message: 'socle',
   })
   const pids = mkdtempSync(join(tmpdir(), 'comptes-pids-'))
-  const vivant = (pid) => { try { process.kill(pid, 0); return true } catch { return false } }
   const jusquA = async (vrai) => { for (let i = 0; i < 600 && !vrai(); i++) await pause(100); assert.ok(vrai(), 'échéance de 60 s') }
   try {
     writeFileSync(`${racine}/src/a.ts`, 'export const A = 1\n')
@@ -139,6 +139,6 @@ test('#6282 une porte interrompue n’abandonne aucune mesure : les deux bornes,
     porte.kill('SIGTERM')
     const [statut] = await sortie
     assert.notEqual(statut, 0)
-    await jusquA(() => !listerDossier(pids).some((pid) => vivant(Number(pid))))
+    await jusquA(() => !listerDossier(pids).some((pid) => estPidVivantDepuis(Number(pid), NAISSANCE_ABSENTE, { lireCreation: () => null, toleranceMs: 0 })))
   } finally { for (const d of [racine, pids]) rmSync(d, { recursive: true, force: true }) }
 })
