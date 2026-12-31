@@ -26,6 +26,7 @@ import {
   conditionDeSaut,
   conditionDeSautDe,
   DOSSIERS_HORS_DE_SRC,
+  gatesDejaJouees,
   gatesDeLaTete,
   gatesSautables,
   gatesSautees,
@@ -136,6 +137,14 @@ test('gatesDeLaTete — un job vert à l’essai y ajoute ses gates, et elles se
   const ajoutees = [...gatesDeLaTete({ cwd: RACINE }, new Set(['corpus']))].filter((nom) => !deLaTete.has(nom))
   assert.ok(ajoutees.length > 0)
   assert.deepEqual(ajoutees.filter((nom) => !gates.some((g) => g.nom === nom && g.job === 'corpus')), [])
+})
+
+test('gatesDejaJouees — l’essai laisse au push de sa tête les gates de branche, la file y ajoute celles de l’essai, une autre course joue tout', () => {
+  const jouees = (evenement, tete, ...jobs) => [...gatesDejaJouees({ evenement, tete, essayes: new Set(jobs) }, { cwd: RACINE })].sort()
+  const branche = [...deLaTete].sort()
+  assert.deepEqual(jouees('workflow_dispatch', null, 'corpus'), branche)
+  assert.deepEqual(jouees('merge_group', 'abc', 'corpus'), [...gatesDeLaTete({ cwd: RACINE }, new Set(['corpus']))].sort())
+  for (const evenement of ['push', 'pull_request', 'merge_group', undefined]) assert.deepEqual(jouees(evenement, null, 'corpus'), [])
 })
 
 test('teteDeMemeArbre — un commit de file à l’arbre de la tête de la PR, et lui seul (#5041)', () => {
