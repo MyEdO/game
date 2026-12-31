@@ -393,6 +393,7 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
     ...tableTotale(['porche-au-marteau', 'autel-au-marteau', 'banniere-des-cerfs', 'couchette-au-cerf', 'front-de-cellule'], () => ({ ns: [2, 1], eo: [1, 2] })),
     // #7949 — la forteresse Harataken et le domaine Karstadt, à Ubersreik.
     ...tableTotale(['siege-de-la-reine', 'livre-des-rancunes', 'vasque-de-braises', 'pateres-vides', 'banniere-des-harataki', 'gradins-des-reliques', 'pilastre-de-l-ancetre', 'chaise-de-banquet', 'fauteuil-de-hellin', 'grand-candelabre', 'portrait-de-famille', 'banniere-des-karstadt', 'coffre-fort-des-karstadt'], () => ({ ns: [1, 1], eo: [1, 1] })),
+    ...tableTotale(['candelabre-d-argent-eteint', 'echelle'], () => ({ ns: [1, 1], eo: [1, 1] })),
     ...tableTotale(['table-de-la-reine', 'vantaux-des-ancetres'], () => ({ ns: [2, 1], eo: [1, 2] })),
     ...tableTotale(['table-de-banquet'], () => ({ ns: [3, 1], eo: [1, 3] })),
     ...tableTotale(['table-sous-sa-nappe'], () => ({ ns: [2, 1], eo: [1, 2] })),

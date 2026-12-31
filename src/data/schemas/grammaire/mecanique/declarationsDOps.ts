@@ -747,6 +747,8 @@ export const DECLARATIONS_D_OPS = {
     op: z.literal('charMod'),
     characteristic: charKeySchema,
     mod: formulaSchema,
+    /** Ce que la pose ajoute à `mod`, calculé sur le porteur (`passifPose`). TT 11 l.292 */
+    plus: formulaSchema.optional(),
     min: reserve(z.number().optional()),
     max: reserve(z.number().optional()),
     durationRounds: formulaSchema.optional(),
@@ -754,7 +756,8 @@ export const DECLARATIONS_D_OPS = {
     durationHours: formulaSchema.optional(),
     pourLaProchaineAventure: champsDuModExecute.pourLaProchaineAventure,
     sansCumul: z.literal(true).optional(),
-  }, { sansCumul: { label: 'remplace celui de la même source' }, op: { label: "opération" }, characteristic: { label: "caractéristique" }, mod: { label: "modificateur", texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, min: { label: "minimum" }, max: { label: "maximum" }, durationRounds: { label: 'durée en Rounds' }, durationMinutes: { label: 'durée en minutes' }, durationHours: { label: 'durée en heures' }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
+  }, { sansCumul: { label: 'remplace celui de la même source' }, op: { label: "opération" }, characteristic: { label: "caractéristique" }, mod: { label: "modificateur", texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
+    plus: { label: "formule ajoutée au modificateur", texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, min: { label: "minimum" }, max: { label: "maximum" }, durationRounds: { label: 'durée en Rounds' }, durationMinutes: { label: 'durée en minutes' }, durationHours: { label: 'durée en heures' }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   corruptionExposure: nommerChamps(z.strictObject({
     op: z.literal('corruptionExposure'),
     niveau: exposureLevelSchema.optional(),
@@ -1823,8 +1826,8 @@ export const DECLARATIONS_D_OPS = {
   attaquesSubies: nommerChamps(z.strictObject({
     op: z.literal('attaquesSubies'),
     assaillant: nommerChamps(z.strictObject({ statblock: customStatblockSchema }), { statblock: { label: "profil personnalisé" } }),
-    count: tirageSchema,
-  }), { op: { label: "opération"  }, assaillant: { label: "assaillant" }, count: { label: "nombre d’attaques" , texte: { regime: "technique"} } }),
+    count: tirageSchema.optional(),
+  }), { op: { label: "opération"  }, assaillant: { label: "assaillant" }, count: { label: "nombre d’attaques", hint: "Absent : une seule", texte: { regime: "technique"} } }),
   /** `commission` — MDG 79 l.179 */
   commission: nommerChamps(z.strictObject({
     op: z.literal('commission'),
@@ -1887,10 +1890,12 @@ export const DECLARATIONS_D_OPS = {
   consacrerLeCorps: nommerChamps(z.strictObject({ op: z.literal('consacrerLeCorps'), domain: ref('domain').optional(), jours: z.number().int().positive().optional(), ame: z.literal(true).optional() })
     .refine((o) => !o.ame || (!o.domain && o.jours === undefined), { path: ['ame'], message: '`ame` ne touche pas au corps : sans `domain` ni `jours`.' })
     .refine((o) => !o.domain || o.jours === undefined, { path: ['jours'], message: '`jours` borne la perte du corps, sans `domain`.' }), { op: { label: "opération" }, domain: { label: "Domaine écarté", hint: 'Vide : le corps est perdu pour tout Sort' }, jours: { label: "jours" }, ame: { label: "âme partie", hint: 'Rien ne le reconstitue ; le corps reste' } }),
-  /** `survie` : ce que le Point de Destin laisse à la place de la mort, au lieu de sortir de la rencontre. LRCC 23 l.301 */
+  /** `survie` : ce que le Point de Destin laisse à la place de la mort, au lieu de sortir de la rencontre ; sans
+   *  Caractéristique, les seules Blessures. LRCC 23 l.301 ; EDO 51 l.52 */
   kill: nommerChamps(z.strictObject({
     op: z.literal('kill'),
-    survie: nommerChamps(z.strictObject({ characteristic: charKeySchema, value: z.number().int().positive(), blessures: z.number().int().min(0) }), {
+    survie: nommerChamps(z.strictObject({ characteristic: charKeySchema.optional(), value: z.number().int().positive().optional(), blessures: z.number().int().min(0) })
+      .refine((s) => (s.characteristic === undefined) === (s.value === undefined), { path: ['value'], message: 'La Caractéristique et sa valeur vont ensemble.' }), {
       characteristic: { label: 'Caractéristique' }, value: { label: 'valeur au profil' }, blessures: { label: 'Blessures restantes' },
     }).optional(),
   }), { op: { label: "opération"  }, survie: { label: 'sauvé par le Destin' } }),

@@ -45,5 +45,5 @@ export const MOTS_DU_COMBAT = {
     + (o.convalescence ? t('codex.op.incidentDeBete.convalescence') : ''),
   sequelleDeMonte: (o, cat) => t('codex.op.sequelleDeMonte', { incident: refLabel('incidentsMonture', o.incident, undefined, cat) }),
   delayed: (o, cat) => t('codex.op.differe', { ops: o.ops.map((op) => humanizeOp(op, cat)).join(' ; ') }) + (o.interruptible ? t(o.interruptible === 'priere' ? 'codex.op.differe.priere' : 'codex.op.differe.interruptible') : ''),
-  attaquesSubies: (o) => t('codex.op.attaquesSubies', { nombre: formatDice(o.count.dice), s: plural(o.count, '', 's'), assaillant: o.assaillant.statblock.label }),
+  attaquesSubies: ({ count, assaillant: { statblock: { label: assaillant } } }) => (count ? t('codex.op.attaquesSubies', { nombre: formatDice(count.dice), s: plural(count, '', 's'), assaillant }) : t('codex.op.attaquesSubies.une', { assaillant })),
 } satisfies Partial<MotsDesOps>;

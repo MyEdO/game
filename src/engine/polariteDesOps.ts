@@ -110,7 +110,7 @@ const POLARITE_DES_OPS: { readonly [K in NomDOpDuCombattant]: Polarite | ((op: E
   grantReverseToken: 'neutre', muerLaMaladie: 'neutre', summon: 'neutre', scheduleRespawn: 'neutre', polymorph: 'neutre', incomingAttackMod: 'neutre', incomingTestMod: 'neutre',
   incomingAdvantage: 'neutre', aggravateSymptom: 'neutre', attenuateSymptom: 'neutre', intoxicate: 'neutre', transform: 'neutre', rollTable: 'neutre', perRound: 'neutre', atExpiry: 'neutre',
   effetsDeclenches: 'neutre', aura: 'neutre', delayed: 'neutre', zone: 'neutre', effetDurable: 'neutre', rollThreshold: 'neutre',
-  charMod: (op, cat) => signe(montantSigne({ amount: op.mod }, cat)),
+  charMod: (op, cat) => signe(montantSigne({ amount: op.mod || (op.plus ?? 0) }, cat)),
   testMod: (op, cat) => signe(montantSigne({ amount: op.amount }, cat)),
   ap: (op, cat) => signe(montantSigne({ amount: op.amount }, cat)),
   skillDRBonus: (op, cat) => signe(montantSigne({ amount: op.bonus }, cat)),

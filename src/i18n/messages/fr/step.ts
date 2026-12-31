@@ -155,6 +155,7 @@ export const step = {
   'step.absorption': '{objet}, Blessures retirées du coup',
   'step.tirsDuChargeur': 'Tirs du chargeur : {weapon}',
   'step.nombreDAttaquesSubies': "Nombre d'attaques subies",
+  'step.attaqueSubie': 'Attaque : {assaillant}',
   'step.jetDeSecondeFrappe': 'Jet du second coup',
   'step.deDePiece': 'Tir de batterie ({piece})',
   'step.nombreDeLaVolee': 'Projectiles de la volée',

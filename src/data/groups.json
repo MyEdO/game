@@ -1990,6 +1990,16 @@
     }
   },
   {
+    "id": "plus-intelligents-qu-eux",
+    "type": "groups",
+    "label": "Les gens plus intelligents qu’eux",
+    "source": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 80,
+      "note": "EDO 54 l.71"
+    }
+  },
+  {
     "id": "ceux-qui-se-croient-meilleurs-que-lui",
     "type": "groups",
     "label": "Ceux qui se croient meilleurs que lui",

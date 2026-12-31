@@ -115,6 +115,17 @@ describe('la porte verrouillée', () => {
     jouerLeRound(banc, 5);
     expect([mis(g), testEtendu(g())]).toEqual([0, null]);
   });
+  it('le `crochetage` qu’écrit le livre passe avant la ligne de sa qualité ; une corde n’en a pas (EDO 51 l.25)', () => {
+    const deux = [undefined, { difficulty: 'difficile' as const, drCible: 4 }].map((crochetage) => {
+      const { g } = devant(piece([{ ...SERRURE, ...(crochetage ? { crochetage } : {}) }]), [heros([], true)]);
+      g().actionnerLaPorte(porteDe(g).id, 'crochetage');
+      const { drCible, target } = garanti(testEtendu(g()), 'crochetage', 'Test étendu');
+      return { drCible, target };
+    });
+    expect(deux[1]).toEqual({ drCible: 4, target: deux[0].target - 10 });
+    const juge = (v: unknown) => parserSousCatalogue(wallSegSchema, PORTE([v as Verrou]), catalogueDuProcessus()).success;
+    expect([juge({ genre: 'corde' }), juge({ genre: 'corde', crochetage: { difficulty: 'difficile', drCible: 4 } })]).toEqual([true, false]);
+  });
   it('les crochets improvisés ôtent 10 au Test', () => {
     const cible = (items: string[]) => {
       const { g } = devant(piece([SERRURE]), [heros(items, true)]);
