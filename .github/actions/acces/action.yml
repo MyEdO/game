@@ -1,0 +1,9 @@
+name: Acces
+outputs:
+  url:
+    description: url
+  jeton:
+    description: jeton
+runs:
+  using: node24
+  main: index.mjs
