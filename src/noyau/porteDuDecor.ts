@@ -3,8 +3,9 @@
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { EntreeDuJournal } from '../engine/journal';
 import { distanceEntre } from '../engine/grid';
-import { idDeLaStructure, structureFaceCells } from '../engine/structures';
+import { idDeLaStructure, isDoorEdgeStructure, structureFaceCells } from '../engine/structures';
 import type { Combatant } from '../engine/types';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { echelleDe } from '../geometry/grid';
 import type { OpsCtx } from '../engine/ops/contexte';
@@ -26,26 +27,23 @@ import { portesBatiesAuContact } from './monde/roomPortals';
 import { basculerLaPorteBatie, defaireLesVerrous, porteEnJeu, setDoorOpen, setStructureDown, structureIsDown, verrousMis, type Verrou } from './monde/scene';
 import { cederALaForce } from './verrous';
 
-/** La Structure d'une porte qui n'en déclare aucune. EDO 80 l.11-17 */
-const PORTE = 'porte';
-
-/** `cible` brise ce que nomme `op` de plus proche à sa portée : une porte ou un mur s'abat, une porte du bâti s'ouvre, un décor disparaît. Vide sans
+/** `cible` brise ce que nomme `op` de plus proche à sa portée : une porte ou un mur s'abat (sans Structure déclarée, dès que l'op brise une porte), une porte du bâti s'ouvre, un décor disparaît. Vide sans
  *  rien à briser. LSS 55 l.45 ; EDO 80 l.11-17 ; EW 18 l.35 */
 function briserAupres(get: Get, set: Set, { renverse = [], abat = [] }: Extract<GameOp, { op: 'porteDuDecor' }>, cible: Combatant): EntreeDuJournal[] {
   const { scene, battle, catalogue: cat } = get(), ici = caseDuCorps(get(), cible);
   if (!scene || !ici) return [];
   const tenues = footprintTiles(ici, footprintN(cible, cat)), z = ici.z ?? 0;
   const ecart = (cases: readonly { x: number; y: number }[]): number => Math.min(...cases.flatMap((a) => tenues.map((b) => distanceEntre(echelleDe(scene), a, b))));
-  const seBrise = (id: string | undefined): boolean => renverse.some((s) => s === id);
+  const brisePorte = renverse.some((id) => { const s = entreeDe('structures', id, cat); return !!s && isDoorEdgeStructure(s); });
   const proies = [
-    ...(scene.walls ?? []).filter((w) => (w.z ?? 0) === z && !structureIsDown(scene, w) && (seBrise(w.structure) || (w.structure === undefined && porteEnJeu(scene, w) && seBrise(PORTE)))).map((w) => {
+    ...(scene.walls ?? []).filter((w) => (w.z ?? 0) === z && !structureIsDown(scene, w) && (w.structure === undefined ? brisePorte && porteEnJeu(scene, w) : renverse.some((id) => id === w.structure))).map((w) => {
       const id = idDeLaStructure(w), corps = inBattleId(battle, id);
       return { d: ecart(structureFaceCells({ structureEdge: w })), nom: corpsDeLArete(scene, w, cat).label, briser: () => {
         if (corps) { corps.effondree = true; set(touchActors(get())); } else if (fermetureDe(scene, id, cat)) cederALaForce(get, set, id);
         else { set({ scene: setStructureDown(scene, w.x, w.y, w.side, z, true) }); bus.emit(EVT.SCENE_DIRTY); }
       } };
     }),
-    ...(seBrise(PORTE) ? portesBatiesAuContact(scene, ici, cat) : []).filter((p) => p.kind === 'door-closed').map(({ id }) => ({ d: 0, nom: t('decor.porte'), briser: () => cederALaForce(get, set, id) })),
+    ...(brisePorte ? portesBatiesAuContact(scene, ici, cat) : []).filter((p) => p.kind === 'door-closed').map(({ id }) => ({ d: 0, nom: t('decor.porte'), briser: () => cederALaForce(get, set, id) })),
     ...scene.entities.filter((e) => e.kind === 'prop' && (e.z ?? 0) === z && abat.some((id) => id === e.decor?.id)).map((e) => ({ d: ecart(casesDuDecor(scene, e, cat)), nom: decorVise(scene, e.id, cat)?.label ?? e.id, briser: () => removeEntities(get, set, [e.id]) })),
   ].filter(({ d }) => d <= porteeDuContact(scene)).sort((a, b) => a.d - b.d);
   const [proie] = proies;
