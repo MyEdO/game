@@ -143,7 +143,7 @@ export interface CascadeStepMeta {
     | IssueDeTest
     | JetSubi
     | import('../../engine/rest').JourneeVecue
-    | import('../../engine/types').Cuvee
+    | import('../../engine/brassage').Cuvee
     | import('./dialogue').ObjetEnJeu
     | LigneDeDR[]
     | ManeuverDefenseFreeze
@@ -509,7 +509,7 @@ export interface CascadeStepMeta {
   mondeCompagnie?: IdDeCompagnie;
   /** L'objet et la cuvée en jeu de cette op (`ContexteDuMonde.objet`, `cuvee`). VDM 75 l.280-282 */
   mondeObjet?: import('./dialogue').ObjetEnJeu;
-  mondeCuvee?: import('../../engine/types').Cuvee;
+  mondeCuvee?: import('../../engine/brassage').Cuvee;
   /** L'effet de scène que l'étape `effetDe` rejoue, son dé tombé (`effets/feuille.ouvrirLeDeDeLEffet`). MDG 79 l.65, l.84 ; LDB 25 l.22 */
   effetATirer?: [import('../effets/equipage').EffetATirer];
   /** L'op `attaquesSubies` dont l'étape `nombreDAttaquesSubies` tire le dé `nombre` (`combat/attaque.ouvrirLeNombreDAttaquesSubies`),

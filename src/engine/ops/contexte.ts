@@ -20,8 +20,8 @@ import {
   type Weapon,
   type WeaponEnchant,
   effectRef,
-  type Cuvee,
 } from '../types';
+import type { Cuvee } from '../brassage';
 import { type Applique, type FaitDObjet, type MitigationDesBlessures, nomDeSource } from '../faits';
 import type { EntreeDuJournal, SourceDuFait } from '../journal';
 import type { DerivationDeTouche } from '../combat';

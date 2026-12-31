@@ -180,9 +180,6 @@ export const AVAILABILITIES = ['commune', 'limitee', 'rare', 'exotique'] as cons
 export type Availability = (typeof AVAILABILITIES)[number];
 /** L'objet d'un ouvrage : un Équipement du catalogue, ou un engin de siège. LDB 23 l.74 ; DPG 33 l.29 */
 export interface ObjetOuvre { type: 'trapping' | 'engin'; id: string }
-/** La cuvée qu'un Test de brassage vient de trancher : la potion, ce qu'en gardent ses doses, celles que ses Talents y ajoutent, si
- *  sa voie se passe de laboratoire, et le Talent qui ne la fait durer qu'un interlude. VDM 75 l.280-282 ; CRB 021 l.149, l.482 */
-export interface Cuvee { potion: Id<'trapping'>; preparee: NonNullable<ItemInstance['preparee']>; dosesEnPlus?: number; sansAtelier?: true; concoction?: string }
 /** Un ouvrage qu'un héros mène d'un interlude à l'autre (`Combatant.ouvrages`) : l'Activité qui l'a engagé, ses DR réunis
  *  (`fait`) sur ceux à réunir (`cible`), et ce qu'il fait — un objet du catalogue (`objet`), une rune sur un objet possédé
  *  (`rune`), ou un travail à DR fixe aux `options` prises, par groupe. LDB 23 l.74-100 ; LSS 42 l.15-73 ; DPG 33 l.7 */

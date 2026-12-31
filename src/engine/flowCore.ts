@@ -67,12 +67,12 @@ import {
   type CharKey,
   type Combatant,
   type ContexteDeTest,
-  type Cuvee,
   type Difficulty,
   type EffectSource,
   type HitLocation,
 } from './types';
 import { relationBetween, type Camp, type CampDeLaRencontre } from './relations';
+import type { Cuvee } from './brassage';
 import { abattusVises, type Abattu } from './abattus';
 import { classesDeCarriere, groupMatch } from './groups';
 import { estOpAChoix } from './opAChoix';
