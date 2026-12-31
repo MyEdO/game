@@ -31653,5 +31653,114 @@
       "page": 37,
       "note": "ZI 18 l.25 ; sans illustration, d’après la description : villageois en loques couvert de mutations, l’écorce et les rameaux morts sous la peau"
     }
+  },
+  {
+    "id": "habit-de-recrue",
+    "type": "garde-robe",
+    "label": "Habit de recrue",
+    "kind": "tenue",
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-rouille"
+      },
+      "vet2": {
+        "id": "tissu-sable"
+      }
+    },
+    "variantesPieces": {
+      "chemise": {
+        "id": "chemise-retroussee"
+      },
+      "gilet": {
+        "id": "gilet-de-cuir"
+      },
+      "haut-de-chausses": {
+        "id": "culotte"
+      },
+      "ceinture": {
+        "id": "cordeliere"
+      },
+      "bottes": {
+        "id": "bottines"
+      },
+      "bonnet": {
+        "id": "coiffe-a-oreillettes"
+      }
+    }
+  },
+  {
+    "id": "tenue-habit-de-recrue",
+    "type": "garde-robe",
+    "label": "Habit de recrue",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-recrue",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "gilet",
+      "foulard",
+      "haut-de-chausses",
+      "ceinture",
+      "bottes",
+      "couverture-roulee",
+      "bonnet"
+    ]
+  },
+  {
+    "id": "habit-de-champion",
+    "type": "garde-robe",
+    "label": "Habit de champion",
+    "kind": "tenue",
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-cramoisi"
+      },
+      "vet2": {
+        "id": "tissu-ocre"
+      },
+      "fourrure": {
+        "id": "fourrure-grise"
+      }
+    },
+    "variantesPieces": {
+      "pourpoint": {
+        "id": "justaucorps-lace"
+      },
+      "haut-de-chausses": {
+        "id": "bouffants-au-genou"
+      },
+      "ceinture": {
+        "id": "ceinture-large"
+      },
+      "bottes": {
+        "id": "bottes-a-col-de-fourrure"
+      },
+      "cape": {
+        "id": "peau-de-loup"
+      }
+    }
+  },
+  {
+    "id": "tenue-habit-de-champion",
+    "type": "garde-robe",
+    "label": "Habit de champion",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-champion",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "pourpoint",
+      "haut-de-chausses",
+      "ceinture",
+      "bottes",
+      "gants",
+      "cape",
+      "collier-d-or",
+      "balafre"
+    ]
   }
 ]

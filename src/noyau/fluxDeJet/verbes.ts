@@ -148,7 +148,7 @@ export const lecturesDuFlux = <P extends PendingBase, Slot extends PendingBase>(
     const s = get(); const p = pendingOf(spec, s); const slot = p && slotLu(spec, get, p, pid);
     if (!slot) return false;
     const actor = spec.actor(s, slot, p);
-    return relanceVautApres(freeRerollAvailable(actor, jetARelancer(spec, s, slot, actor, p)), isFailed(spec, slot, s));
+    return relanceVautApres(freeRerollAvailable(actor, jetARelancer(spec, s, slot, actor, p), catalogueDu(s)), isFailed(spec, slot, s));
   },
   slotOf(get, pid) { return slotVise(spec, get, pid); },
   rangees(get) {

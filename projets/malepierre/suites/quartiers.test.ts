@@ -6,10 +6,14 @@ import { activityById, cibleAtteinte } from '../../../src/engine/activities';
 import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
 import { fromBrass } from '../../../src/engine/money';
 import { rationCount } from '../../../src/engine/provisions';
-import { testValue } from '../../../src/engine/skills';
-import { campEnVue, catalogueDu, entreeDe, exporterLaSauvegarde, flowFromEffects, lireSave, mondeEnVue, toBrass, type SaveGame } from '../../../src/noyau';
+import { augmentationsDe, testValue } from '../../../src/engine/skills';
+import { campEnVue, catalogueDu, entreeDe, exporterLaSauvegarde, flowFromEffects, lireSave, mondeEnVue, toBrass, totalDesBourses, type SaveGame } from '../../../src/noyau';
+import { changer, faireRapporter } from '../../../src/noyau/bandesDeJoueurs.testkit';
+import { prixDesExemplaires } from '../../../src/noyau/coursDesBiens';
 import { coutDeLaSemaine } from '../../../src/noyau/gages';
 import { porteursEnVue } from '../../../src/noyau/interactionsDExploration';
+import type { Jeu } from '../../../src/noyau/etat';
+import { fouilleAVenir } from '../../../src/noyau/sites';
 import type { GameOp } from '../../../src/data/schemas/grammaire/mecanique/typesDesOps';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
@@ -88,7 +92,9 @@ describe('l’avantage d’un quartier tenu (MyEdO/game#5215)', () => {
 
   it('la place des Exécutions vaut +20 en Perception à toute la bande, la même chose la semaine d’après, et plus rien une fois perdue', () => {
     const o = campagne();
-    const perceptions = () => o.partie.etat().party.map((h) => testValue(h, { skill: { id: 'perception' } } as never, undefined, catalogueDu(o.partie.etat())));
+    const cat = catalogueDu(o.partie.etat()), perception = { id: 'perception' } as never;
+    /** La valeur de Perception de chacun, ce que ses PX de la semaine lui ont acheté ôté. */
+    const perceptions = () => o.partie.etat().party.map((h) => testValue(h, { skill: perception }, undefined, cat) - augmentationsDe(h, perception, cat) - (h.charAdvances?.initiative ?? 0));
     const avant = perceptions();
     tenir(o, 'executions', BANDE);
     semaine(o);
@@ -101,15 +107,73 @@ describe('l’avantage d’un quartier tenu (MyEdO/game#5215)', () => {
     expect(perceptions(), 'perdue').toEqual(avant);
   }, 120_000);
 
-  it('l’arène entraîne chacun de 10 PX de plus que la semaine survécue', () => {
+  it('l’arène entraîne chacun de 20 PX de plus que la semaine survécue', () => {
     const o = campagne();
-    const px = () => o.partie.etat().party.map((h) => h.xp ?? 0);
+    const px = () => o.partie.etat().party.map((h) => h.xpGagnes ?? 0);
     const gagnes = () => { const avant = px(); semaine(o); return px().map((x, i) => x - avant[i]!); };
     const sans = gagnes();
-    expect(Math.max(...sans), 'une semaine survécue').toBe(50);
+    expect(Math.max(...sans), 'une semaine survécue').toBe(100);
     tenir(o, 'amphitheatre', BANDE);
-    expect(gagnes()).toEqual(sans.map((x) => x + (x === 50 ? 10 : 5)));
+    expect(gagnes()).toEqual(sans.map((x) => x + (x === 100 ? 20 : 10)));
   }, 120_000);
+
+  /** Le quartier `lieu` passe à la bande et lui rapporte ce qu'il vaut une semaine. */
+  const rapporter = (o: PartieDeLHote, lieu: string) => { tenir(o, lieu, BANDE); faireRapporter(o.partie, lieu); jouerLesGestesAttendus(o, [], { choisir: choisirSansJoueur }, () => null); };
+  const auLieu = (o: PartieDeLHote, id: string) => o.partie.etat().worldMap!.places.find((p) => p.id === id)!;
+  const des = (o: PartieDeLHote) => fouilleAVenir(o.partie.etat(), auLieu(o, 'fosse'), o.partie.etat().compagnieDuGroupe)!.des;
+  /** Le nombre de fois sur vingt campagnes où `lieu`, préparé par `avant`, laisse `apres` vrai. */
+  const surVingt = (lieu: string, avant: (o: PartieDeLHote) => void, apres: (o: PartieDeLHote) => boolean) => {
+    const o = campagne(), { party } = o.partie.etat();
+    return Array.from({ length: 20 }, () => {
+      changer(o.partie, { party: structuredClone(party) });
+      avant(o);
+      rapporter(o, lieu);
+      return apres(o);
+    }).filter(Boolean).length;
+  };
+
+  it('les Exécutions et le Quartier Pauvre donnent chacun un dé de fouille de plus, la bande entière n’en valant qu’un', () => {
+    const o = campagne(), avant = des(o);
+    rapporter(o, 'executions');
+    expect(des(o)).toBe(avant + 1);
+    rapporter(o, 'quartier-pauvre');
+    expect(des(o)).toBe(avant + 2);
+  });
+
+  it('le Roc fait payer un cinquième de plus chaque éclat vendu', () => {
+    const o = campagne(), prix = () => prixDesExemplaires(o.partie.etat(), o.partie.etat().compagnieDuGroupe, 'malepierre-brute' as never, 1)!;
+    const avant = prix();
+    rapporter(o, 'roc');
+    expect(prix()).toBe(Math.round(avant * 1.2));
+  });
+
+  it('le Temple de Sigmar guérit une séquelle, et le Temple de Morr relève un mort de la semaine, chacun une fois sur trois', () => {
+    const boite = (o: PartieDeLHote) => { chef(o).traumas = [{ id: 't', traumaId: 'fracture-jambe-mineure', localisation: 'jambeG', kind: 'fracture' }] as never; };
+    const gueris = surVingt('temple-de-sigmar', boite, (o) => !chef(o).traumas?.length);
+    const second = (o: PartieDeLHote) => o.partie.etat().party[1]!;
+    const releves = surVingt('temple-de-morr', (o) => Object.assign(second(o), { dead: true, mortNotifiee: true, deces: { a: o.partie.etat().gameTime - 60 } }), (o) => !second(o).dead);
+    for (const n of [gueris, releves]) { expect(n).toBeGreaterThan(1); expect(n).toBeLessThan(15); }
+    expect(surVingt('temple-de-morr', (o) => Object.assign(second(o), { dead: true, mortNotifiee: true, deces: { a: o.partie.etat().gameTime - 30_000 } }), (o) => !second(o).dead), 'mort d’il y a trois semaines').toBe(0);
+  });
+
+  it('les Geôles rendent à la bande les siens que l’on garde ailleurs', () => {
+    const o = campagne(), [, pris] = o.partie.etat().party, { compagnieDuGroupe: compagnie, gameTime: depuis } = o.partie.etat();
+    changer(o.partie, (s) => ({
+      party: s.party.filter((h) => h.id !== pris!.id),
+      detenus: [{ heros: pris!, compagnie, lieu: { lieu: 'fosse' }, geole: 'poste', gravite: 'mineur', depuis, captif: { gardien: compagnie } }] as never,
+    }));
+    rapporter(o, 'geoles');
+    expect([o.partie.etat().detenus, o.partie.etat().party.map((h) => h.id)]).toEqual([[], expect.arrayContaining([pris!.id])]);
+  });
+
+  it('le Quartier Riche donne à chaque trouvaille sa plus haute valeur', () => {
+    const o = campagne(), or = () => toBrass(totalDesBourses(o.partie.etat().party)), avant = or();
+    rapporter(o, 'quartier-riche');
+    const recu = or() - avant;
+    (o.partie.etat() as unknown as Jeu).entrerAuSite('maison-du-preteur' as never);
+    auSiege(o, 'fouillerLeSite', [chef(o).id, 'forcer-la-caisse-du-preteur']);
+    expect((or() - avant - recu) / 240).toBe(12);
+  });
 });
 
 describe('le matériel et la fouille (MyEdO/game#5215)', () => {
@@ -118,7 +182,7 @@ describe('le matériel et la fouille (MyEdO/game#5215)', () => {
   it.each([['lanterne', 'fouiller-la-demeure'], ['pendule-de-sourcier', 'fouiller-la-demeure'], ['corde-et-grappin', 'ouvrir-la-cave'], ['pied-de-biche', 'ouvrir-la-cave']])(
     '« %s » dans le sac d’un héros aide à « %s », un second n’y ajoute rien', (objet, activite) => {
       const o = campagne();
-      Object.assign(chef(o), { characteristics: { ...chef(o).characteristics, initiative: 38, force: 38 } });
+      Object.assign(chef(o), { characteristics: { ...chef(o).characteristics, initiative: 38, force: 38 }, items: chef(o).items!.filter((i) => i.trappingId !== objet) });
       const donner = () => jouerLesOps(o, [{ op: 'giveTrapping', objet: { id: objet } }], 'heros');
       const avant = cible(o, activite);
       donner();

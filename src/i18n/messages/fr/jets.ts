@@ -136,7 +136,6 @@ export const jets = {
   'valeur.activite.repos': 'Repos',
   'valeur.viser.aucun': 'Aucune visée',
   'valeur.destinataire.plusTard': 'À répartir ensuite',
-  'valeur.piece.autre': 'Une autre pièce',
   'valeur.payeur.groupe': 'Le groupe, par cotisation',
   'valeur.payeur.compagnie': 'La compagnie, par cotisation',
   'valeur.rabais.aucun': 'Sans rabais',

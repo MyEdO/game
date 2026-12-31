@@ -36,6 +36,7 @@ import { fenetreADessiner } from '../hote/gestes';
 import { projeter } from '../hote/projection';
 import { drFixe } from '../engine/tests.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { qualiteDeFixture } from '../engine/bouclierDuCrb.testkit';
 import { PASSE } from './laissezPasser.testkit';
 
@@ -47,9 +48,15 @@ const SORT = { id: 'sort-de-test', label: 'Sort de test', cn: 0, range: 'Toucher
 /** La Mort subite d'Aux Armes : un figurant à 0 Blessure est hors de combat. AA 42-46 */
 const MORT_SUBITE: Composition['regles'] = { 'combat-aa-blessures': 'aa' };
 
+/** Un Talent de banc : qui le porte ne pèse que la moitié d'un homme. MyEdO/game#5215 */
+const DEMI = 'demi-homme-de-banc';
+
 /** Le groupe `heros` contre les trois Mutants de la scène de banc, sous les règles `regles`, le combat ouvert. */
 function rencontre(regles: Composition['regles'] = {}, heros = ['b1', 'b2', 'b3', 'b4']): Banc {
-  const banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: true, catalogue: catalogueAvec({ 'qualities.json': [qualiteDeFixture(EXPLOSION, { explosion: 'radius' })] as never }, { regles }), etat: { tailleDuGroupe: heros.length } });
+  const banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: true, catalogue: catalogueAvec({
+    'qualities.json': [qualiteDeFixture(EXPLOSION, { explosion: 'radius' })] as never,
+    'talents.json': [{ id: DEMI, type: 'talents', label: 'Demi-homme', source: { book: 'core-rulebook-5e', page: 1 }, max: 1, test: null, combat: { demiPerte: true } }],
+  }, { regles }), etat: { tailleDuGroupe: heros.length } });
   banc.getState().lancerLaScene(testScene());
   naitreDOffice(banc.getState);
   for (const id of heros) banc.getState().recruterLeHeros(engage(id));
@@ -142,6 +149,16 @@ describe('la déroute d’une bande adverse (MSRC 43 l.72-74 ; AU1 24 l.74)', ()
     expect(retraits(banc), 'le retrait du fuyard, au kind fuite').toEqual([{ kind: 'fuite', fait: { genre: 'presence', cible: ids[2], camp: 'ennemis', raison: 'fuite', valeur: -1 } }]);
     draineCascade(banc.getState);
     expect(banc.getState().battle!.over?.groupe).toBe('victoire');
+  });
+
+  it('un demi-homme ne pèse que la moitié : perdu, il ne fait pas tester la bande que la même perte d’un homme entier ébranle (MyEdO/game#5215)', () => {
+    const banc = rencontre({}, ['b1', 'b2', 'b3']);
+    const ids = mutants(banc);
+    combattant(banc, ids[0]!).talents.push({ talentId: idDeFixtureSousCatalogue('talent', DEMI, undefined, banc.getState().catalogue), times: 1 });
+    abattre(banc, ids[0]!);
+    expect(etapeDeDeroute(banc), 'un demi sur deux et demi, sous le quart').toBeUndefined();
+    abattre(banc, ids[1]!);
+    expect(etapeDeDeroute(banc), 'un et demi sur deux et demi').toBeDefined();
   });
 
   it('le chef hors de combat est remplacé par le membre debout au meilleur Commandement', () => {

@@ -12,7 +12,7 @@ import { enLettres } from './enLettres';
 import { designe, joue, type DessinsDeLHote } from './elements';
 import { apercuDe, esc } from './kit';
 import {
-  appelDeScene, bourseDeScene, chargeDeScene, familleDeScene, jaugeDeScene, ligneDeScene, listeDeScene, mesureDeScene, modesDeScene, outilsDeScene, pageDeScene, panneauDeScene, piedDeScene, pucesDeScene, pxDeScene, scoresDeScene, vieDeScene,
+  appelDeScene, bourseDeScene, chargeDeScene, familleDeScene, jaugeDeScene, ligneDeScene, listeDeScene, mesureDeScene, modesDeScene, outilsDeScene, pageDeScene, panneauDeScene, piedDeScene, placesDeLieutenantDeScene, pucesDeScene, pxDeScene, scoresDeScene, vieDeScene,
   type OutilDeScene,
 } from './piecesDeScene';
 
@@ -35,6 +35,8 @@ export interface VueDeLaCompagnie {
   route: boolean;
   /** Ce qui se dit du groupe sous son titre. */
   faits: readonly string[];
+  /** Ses places de lieutenant ; `null` sans lieutenants, ou en route. */
+  lieutenants?: { tenues: number; max: number } | null;
   bourse: Parameters<typeof bourseDeScene>[0];
   /** Les gestes de la page. */
   outils: readonly OutilDeScene[];
@@ -63,8 +65,8 @@ const FAMILLES = [['marche', 'Aider le groupe'], ['vivres', 'Trouver à manger']
 /** Ce qui se lit sous le nom d'un membre : blessé, le rang qu'il tient, sinon son métier. */
 const sousLeNom = ({ rang, vie, qui }: Pick<MarcheurEnScene, 'rang' | 'qui'> & { vie: MarcheurEnScene['vie'] | null }): string | null => (!rang ? qui : vie && vie[0] < vie[1] ? MOTS.blesse : MOTS[rang]);
 /** Un membre du groupe en pied, son nom, ce qu'il est, ses PX à dépenser, ses Blessures (`null` hors d'une partie) et ses États. */
-export const compagnonDebout = ({ id, nom, qui, vie, etats, rang, px = 0 }: Pick<MarcheurEnScene, 'id' | 'nom' | 'qui' | 'etats' | 'rang'> & Partial<Pick<MarcheurEnScene, 'px'>> & { vie: MarcheurEnScene['vie'] | null }, d: DessinsDeLHote): string =>
-  `${piedDeScene(id, rang, d)}<b>${esc(nom)}${pxDeScene(px)}</b>${sousLeNom({ rang, vie, qui }) ? `<span>${esc(sousLeNom({ rang, vie, qui })!)}</span>` : ''}${vie ? vieDeScene(vie) : ''}${etats.map((e) => `<small class="gs-etat">${esc(e)}</small>`).join('')}`;
+export const compagnonDebout = ({ id, nom, qui, vie, etats, rang, nommable, px = 0 }: Pick<MarcheurEnScene, 'id' | 'nom' | 'qui' | 'etats' | 'rang'> & Partial<Pick<MarcheurEnScene, 'px' | 'nommable'>> & { vie: MarcheurEnScene['vie'] | null }, d: DessinsDeLHote): string =>
+  `${piedDeScene(id, rang ?? (nommable ? 'nommable' : undefined), d)}<b>${esc(nom)}${pxDeScene(px)}</b>${sousLeNom({ rang, vie, qui }) ? `<span>${esc(sousLeNom({ rang, vie, qui })!)}</span>` : ''}${vie ? vieDeScene(vie) : ''}${etats.map((e) => `<small class="gs-etat">${esc(e)}</small>`).join('')}`;
 
 const membre = (m: MarcheurEnScene, choisi: boolean, d: DessinsDeLHote): string =>
   `<button type="button" class="gs-compagnon" data-membre-en-scene="${esc(m.id)}" aria-pressed="${choisi}">${compagnonDebout(m, d)}${chargeDeScene({ ...m.charge, cout: null, bulle: m.charge.cout ?? m.charge.bulle })}</button>`;
@@ -163,7 +165,7 @@ export function compagnieDeScene(v: VueDeLaCompagnie, d: DessinsDeLHote): string
   const choisi = v.membres.find((m) => m.id === v.choisi);
   const debout = rangDeCompagnons(meneurs.map((m) => membre(m, !troupe && m.id === v.choisi, d)).join(''), meneurs.length, 6);
   return pageDeScene({
-    classe: 'gs-compagnie', titre: v.route ? MOTS.route : v.nom ?? MOTS.titre, sous: `<p>${v.faits.map(esc).join(' · ')}</p>${bourseDeScene(v.bourse, d)}`, outils: v.outils, refus: v.refus, dit: v.dit,
+    classe: 'gs-compagnie', titre: v.route ? MOTS.route : v.nom ?? MOTS.titre, sous: `<p>${v.faits.map(esc).join(' · ')}${v.lieutenants ? placesDeLieutenantDeScene(v.lieutenants, d) : ''}</p>${bourseDeScene(v.bourse, d)}`, outils: v.outils, refus: v.refus, dit: v.dit,
     corps: (troupes.length ? `<div class="gs-bande"><div class="gs-troupes">${troupes.map((t) => troupeDebout(t, t === troupe || (!troupe && t.some((m) => m.id === v.choisi)), d)).join('')}</div>${debout}</div>` : debout)
       + (troupe ? panneauDeLaTroupe(troupe, v, d) : choisi ? panneauDuMembre(choisi, v, d) : ''),
   });

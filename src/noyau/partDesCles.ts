@@ -185,11 +185,12 @@ const estUnDesSiens = (s: EtatDesPorteurs, participant: IdParticipantDeCampagne,
 /** La Destinée des héros que `sien` admet, écrite au participant `a`. LDB 19 */
 function destineeDe({ succession: { titulaireParHeros, droits, retires }, dossiersDeDestinee }: Destinee, sien: (heros: string) => boolean, a: IdParticipantDeCampagne): Destinee {
   const siens = <V>(par: Record<string, V>) => Object.entries(par).filter(([id]) => sien(id));
+  const sortis = siens(retires ?? {});
   return {
     succession: {
       titulaireParHeros: Object.fromEntries(siens(titulaireParHeros).map(([id]) => [id, a])),
       droits: droits.filter((d) => sien(d.sortantId)).map((d) => ({ ...d, participantId: a })),
-      ...(retires ? { retires: Object.fromEntries(siens(retires)) } : {}),
+      ...(sortis.length ? { retires: Object.fromEntries(sortis) } : {}),
     },
     dossiersDeDestinee: Object.fromEntries(siens(dossiersDeDestinee).map(([id, d]) => [id, d.participantId === undefined ? d : { ...d, participantId: a }])),
   };

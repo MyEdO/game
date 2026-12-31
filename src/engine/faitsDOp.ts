@@ -44,6 +44,7 @@ import { acquisAPerdre, acquisDesigne, desDesAcquis } from './acquisPerdus';
 import { tablesDuTirage } from './traitOctroye';
 import { tirerLeSort } from './lecture';
 import { tableDeMutationTiree, tablesDeCiblesDe } from './corruption';
+import { tableDeLaPlaie } from './regeneration';
 import { mutationById, mutationTablePlayerLabel, tirerLaMutation } from '../data/schemas/catalogue/mutations';
 import { garanti } from '../lib/garanti';
 import { deitySkills, priestCult } from './magic';
@@ -505,9 +506,10 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
   },
   // EDOC 103 l.15 ; EDOC 084 l.166, l.183 ; LDB 19 l.76-81
   rollMutation: (o, target, ctx, _avant, rang) => {
+    if (o.parmi) return [];
     const cat = catalogueDu(ctx);
     const des: DeDeclare[] = [];
-    const nommee = tableDeMutationTiree(target, o.table?.id, (table, spec) => {
+    const nommee = tableDeMutationTiree(target, tableDeLaPlaie(target, o), (table, spec) => {
       des.push({ champ: table, spec, libelle: t('step.dissolution'), table: { tableId: table, mod: 0, enjeu: combatStakeRef('mutation-nature', undefined, cat) } });
       return ctx.des?.get(cleDeDe(rang, table));
     }, cat);

@@ -19,12 +19,14 @@ import { zonesDeLaFiche } from './fiche';
 import { termeDuCodex } from './ficheDePnj';
 import { enCommun, ficheEnScene, ficheSansPartie } from './ficheEnScene';
 
-const RANGS = { ...REGLAGE, lieutenants: { max: 5, fondation: 2, batailles: 3 } } as EtatDeJeu['reglageDuTour'];
+const RANGS = { ...REGLAGE, lieutenants: { max: 5, niveau: 2 } } as EtatDeJeu['reglageDuTour'];
 
 /** Un groupe de `a`, qui l'a fondé, à `h` ; `d` et `g` sont d'une créature du bestiaire. */
 function groupe(reglageDuTour: EtatDeJeu['reglageDuTour']): Banc {
   const banc = ouvrirLeBanc({ etat: { tailleDuGroupe: 10, reglageDuTour, successionDuPatron: { characteristic: 'sociabilite' } } });
   for (const id of 'abcdefgh') banc.getState().recruterLeHeros(engage(id));
+  banc.setState((s) => ecrireActeur(s, ['b', 'c'], (h) => ({ ...h, careerLevel: 2 })));
+  for (const id of ['b', 'c']) banc.getState().designerLeLieutenant(id);
   banc.setState((s) => ecrireActeur(s, ['d', 'g'], (h) => ({ ...h, creatureId: 'rat-geant' })));
   return banc;
 }

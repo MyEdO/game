@@ -1,0 +1,13 @@
+import { campagneSansJoueur } from '/tmp/wt-r/projets/malepierre/suites/bandes.testkit';
+import { achatsEnVue, besoinsDeLaBande } from '/tmp/wt-r/src/noyau/achatsEnVue';
+import { effectifDeLaCompagnie } from '/tmp/wt-r/src/noyau';
+import { formatMoney } from '/tmp/wt-r/src/engine/money';
+const { o } = campagneSansJoueur(3, process.argv[2] ?? 'bande-de-mordheim');
+const s = o.partie.etat() as any; const cid = s.compagnies.find((c: any) => c.faction === (process.argv[2] ?? 'bande-de-mordheim') && !c.garde && c.pilotage).id;
+const v = (x: any) => `${x.nom}${x.camp ? '*' : ''}${x.ouverte ? '' : '(' + (x.tenuPar ?? 'libre') + ')'}${x.surCommande ? ' cmd' : ''} ${formatMoney(x.prix)}`;
+let t = performance.now(); const b = besoinsDeLaBande(s, cid); console.log('besoins', Math.round(performance.now() - t), 'ms');
+t = performance.now(); besoinsDeLaBande(s, cid); console.log('encore', Math.round(performance.now() - t), 'ms');
+for (const x of b) console.log(x.nom, x.qui.length, '|', x.ventes.slice(0, 4).map(v).join(' ; '));
+const h = (effectifDeLaCompagnie(s, cid) as any[])[0]; t = performance.now(); const a = achatsEnVue(s, h.id); console.log(h.label, Math.round(performance.now() - t), 'ms');
+for (const r of a) console.log(' rang', r.niveau, r.objets.map((x) => x.nom + ' : ' + x.ventes.slice(0, 3).map(v).join(' ; ')).join('\n    '));
+process.exit(0);

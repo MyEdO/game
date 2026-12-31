@@ -134,6 +134,7 @@ export function refusDeLActivite(s: EtatDInterlude, heroId: string, def: Activit
     return { motif: 'activiteFermee', activite: dataLabel(def.label) };
   }
   if (def.pasApresLaBanque && s.interlude?.perHero[heroId]?.aBanque) return { motif: 'apresLaBanque', activite: dataLabel(def.label) };
+  if (def.uneFois && s.interlude?.perHero[heroId]?.activitesPrises?.includes(def.id)) return { motif: 'activiteDejaPrise', activite: dataLabel(def.label) };
   if (def.flow) return refusDExpert(s, h, def, false) ?? refusDeLOffre(s, { ...def, price: def.price && prixDeLActivite(s, heroId, def.price) }, def.flow, h);
   const acces = refusDAccesDuPreneur(s, def, h);
   if (acces) return acces;

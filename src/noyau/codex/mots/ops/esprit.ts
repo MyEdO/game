@@ -46,7 +46,11 @@ export const MOTS_DE_L_ESPRIT = {
     : t('codex.op.ignorerLAnimosite'),
   penitenceAchevee: () => t('codex.op.penitenceAchevee'),
   gardeDesCommandements: (o, cat) => gardeDite(o.flow, null, cat),
-  rollMutation: (o) => o.table
+  rollMutation: (o, cat) => o.parmi
+    ? t('codex.op.jetDeMutation.auChoix', { mutations: o.parmi.map((m) => refLabel('mutations', { id: m }, undefined, cat)).join(t('codex.ou')) })
+    : o.selonLaPlaie
+    ? t('codex.op.jetDeMutation.selonLaPlaie')
+    : o.table
     ? t(o.duration === 'permanent' ? 'codex.op.jetDeMutation.permanente' : 'codex.op.jetDeMutation', { table: o.table.id })
     : t(o.duration === 'permanent' ? 'codex.op.jetDeMutation.espece.permanente' : 'codex.op.jetDeMutation.espece'),
   partagerLesTraitsPsy: () => t('codex.op.traits.commun'),

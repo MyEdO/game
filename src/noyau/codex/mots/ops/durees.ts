@@ -146,7 +146,8 @@ export const MOTS_DE_LA_DUREE = {
     : o.spell ? t(o.unSeul ? 'codex.op.leverLEffetDurable.seul' : 'codex.op.leverLEffetDurable.sort', { sort: refLabel('spells', o.spell, undefined, cat) })
     : t('codex.op.leverLEffetDurable', { effet: effetDesigne(o, cat) }) + contreLaCible(o),
   relanceTenue: (o, cat) => t(o.surReussiteSeulement ? 'codex.op.relanceTenue.surReussite' : 'codex.op.relanceTenue', { jets: listeEt(o.jets.map((j) => libelleDeValeur(jetRelanceSchema, j))) })
-    + (o.skills ? t('codex.op.relanceTenue.competences', { noms: listeEt(o.skills.map((id) => refLabel('skills', { id }, undefined, cat))) }) : ''),
+    + (o.skills ? t('codex.op.relanceTenue.competences', { noms: listeEt(o.skills.map((id) => refLabel('skills', { id }, undefined, cat))) }) : '')
+    + (o.enCharge ? t('codex.op.relanceTenue.enCharge') : ''),
   fouleComptee: (o, cat) => !o.groupe ? t('codex.op.fouleComptee.isole')
     : t('codex.op.fouleComptee', { n: humanizeFormula(o.count ?? 0, cat), groupe: refLabel('groups', o.groupe, undefined, cat) }) + (o.brutAuxImparfaites ? t('codex.op.fouleComptee.brut') : ''),
   drDeFocalisationDouble: (o, cat) => t('codex.op.drDeFocalisationDouble', { vents: listeEt(o.domains.map((id) => refLabel('domains', { id }, undefined, cat))) }),

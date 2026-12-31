@@ -10,18 +10,27 @@
  * Ordre du plan : par niveau croissant, les Talents, puis les sorts, puis les Compétences, puis les Caractéristiques,
  * chacun dans l'ordre de sa liste. Un niveau vise au moins un Talent, une Compétence ou une Caractéristique. Un niveau absent d'un record n'y vise rien.
  *
- * `titre` nomme qui s'est engagé sous le plan, à la place de sa carrière tant qu'il la suit (`planTitre`). `aLEngagement` : ce que
+ * `titre` nomme qui s'est engagé sous le plan, à la place de sa carrière tant qu'il la suit (`planTitre`). `prix` : ce que demande, une fois, qui
+ * s'engage sous lui, en plus de son équipement (`contratDe`, `engine/gages.ts`). `aLEngagement` : ce que
  * reçoit qui s'engage sous lui (`herosDuBrouillon`, `noyau/creation/engagement.ts`). `sansProtection` : ni armure ni bouclier tant qu'il porte ce titre
  * (`voieSansProtection`, `engine/advancement.ts`). MyEdO/game#5215
+ * `mutations` : celles qu'il propose à leur prix ; qui s'engage sous lui en porte une (`mutationsDuPlan`, `engine/gages.ts`). MyEdO/game#5215
+ * `commandement` : qui le suit peut être lieutenant dès son engagement, ou n'a jamais de rang (`horsDesRangs`, `noyau/lieutenants.ts`). MyEdO/game#5215
+ * `archetypeDe` : le plan dont celui-ci est un autre archétype, du même métier (`idDuMetier`) et de la même carrière ; qui s'engage sous ce
+ * plan prend l'un d'eux (`archetypesDe`). MyEdO/game#5215
  *
  * Chaque élément de `equipement` est UN objet du catalogue (`trappings.json`) ; le même id deux fois vaut deux objets.
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { affinerAvecCatalogues, ref, refOuSpec } from '../../grammaire/ref';
+import { entreeDe } from '../../catalogue/catalogue';
 import { levelsForCareer } from '../../catalogue/porteurs';
 import { executeesDe } from '../../grammaire/mecanique/opsRecursives';
+import { mutationOfferteSchema } from '../../grammaire/avancement';
 import { nommerNoeud } from '../../grammaire/meta';
+import { moneySchema } from '../../grammaire/valeurs/monnaie';
+import { enumNomme } from '../../grammaire/valeurs/enums';
 import { charKeySchema } from '../../grammaire/valeurs/profil';
 
 export const file = 'plans-de-carriere.json';
@@ -40,8 +49,12 @@ const doc = document(
     skills: parNiveau(refOuSpec('skill')),
     characteristics: parNiveau(charKeySchema),
     equipement: parNiveau(refOuSpec('trapping')),
+    archetypeDe: ref('planDeCarriere').optional(),
     titre: z.string().min(1).optional(),
+    prix: moneySchema.optional(),
     aLEngagement: executeesDe().optional(),
+    mutations: z.array(mutationOfferteSchema).min(1).optional(),
+    commandement: enumNomme({ engagement: 'Dès l’engagement', jamais: 'Jamais' }).optional(),
     sansProtection: z.literal(true).optional(),
   },
   {
@@ -51,8 +64,12 @@ const doc = document(
     skills: { label: 'Compétences', hint: 'Par niveau, +5 Augmentations par occurrence ; sans spécialisation : toute spécialisation offerte' },
     characteristics: { label: 'Caractéristiques', hint: 'Par niveau, +5 Augmentations par occurrence' },
     equipement: { label: 'Équipement', hint: 'Par niveau, dans l’ordre d’achat, un objet du catalogue par occurrence' },
+    archetypeDe: { label: 'Archétype de', hint: 'Le plan dont celui-ci est une autre façon, sous une autre arme ; vide : aucun' },
     titre: { label: 'Titre', hint: 'Le nom de qui s’engage sous ce plan ; absent : celui de sa carrière' },
+    prix: { label: 'Prix de l’engagement', hint: 'Payé une fois, en plus de l’équipement ; vide : rien' },
     aLEngagement: { label: 'À l’engagement', hint: 'Ce que reçoit qui s’engage sous ce plan' },
+    mutations: { label: 'Mutations', hint: 'Celles qu’il propose : la première à l’engagement, les autres au choix' },
+    commandement: { label: 'Commande', hint: 'Quand qui le suit peut être lieutenant ; vide : au rang demandé' },
     sansProtection: { label: 'Ni armure ni bouclier', hint: 'Qui porte ce titre n’en porte pas' },
   },
   {
@@ -64,10 +81,13 @@ const doc = document(
     provenanceExclusive: true,
     affinerEntree: (entree) =>
       affinerAvecCatalogues(entree, (lire) => {
-        const cat = lire.catalogueLu('careerLevel');
+        const cat = lire.catalogueLu('careerLevel', 'planDeCarriere');
         return (v, ctx) => {
-          const plan = v as { carriere: { id: string } } & Partial<Record<(typeof PAR_NIVEAU)[number], object>>;
+          const plan = v as { carriere: { id: string }; archetypeDe?: { id: string } } & Partial<Record<(typeof PAR_NIVEAU)[number], object>>;
           const declares = levelsForCareer(plan.carriere.id, cat()).map((n) => String(n.niveau));
+          const souche = entreeDe('plansDeCarriere', plan.archetypeDe?.id, cat());
+          if (souche && (souche.archetypeDe || souche.carriere.id !== plan.carriere.id))
+            ctx.addIssue({ code: 'custom', path: ['archetypeDe'], message: `« ${souche.id} » n’est pas un premier archétype de la carrière « ${plan.carriere.id} ».` });
           for (const champ of PAR_NIVEAU)
             for (const niveau of Object.keys(plan[champ] ?? {}))
               if (!declares.includes(niveau))

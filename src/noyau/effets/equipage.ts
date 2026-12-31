@@ -62,7 +62,7 @@ export const porteurDeLEnv = ({ porteurId, source, activite, objet, coque, ctx }
 export const CLE_DU_COMBATTANT = 'combattant';
 
 /** La cible de scène de la feuille `e` ; lève sur une cible que le marcheur de scène ne joue pas. */
-export function cibleJouable(e: EffectOp): 'groupe' | 'porteurs' | 'heros' | 'navire' | 'membreAuHasard' | 'combattants' | 'combattantAuHasard' | CibleDeRole {
+export function cibleJouable(e: EffectOp): 'groupe' | 'porteurs' | 'morts' | 'captifs' | 'heros' | 'navire' | 'membreAuHasard' | 'combattants' | 'combattantAuHasard' | CibleDeRole {
   const on = e.on ?? 'groupe';
   if (!estCibleDeScene(on)) throw new Error(messageCibleHorsScene(e, on));
   if (typeof on === 'object' && 'volontaires' in on) throw new Error(t('eff.volontairesHorsFlow', { question: on.volontaires }));

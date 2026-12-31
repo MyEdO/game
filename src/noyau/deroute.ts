@@ -24,6 +24,7 @@ import { flowStakeRef } from '../data';
 import { t } from '../i18n';
 import { blocDuCamp, deboutDeLaBande, enBataille, marinsEnReserve, membresDe } from './blocs';
 import { conditionCtxDe } from './bourseFlow';
+import { poidsDansLaBande } from '../engine/combatFeatures/dispatch';
 import { evalCondition } from '../engine/flowCore';
 import { avantLeCoupEnSuspens } from './combat/hitModifiers';
 import type { CombatHook } from './combatHooks';
@@ -103,7 +104,10 @@ function fuir(s: Jeu, membres: Combatant[], camp: Camp, cat: Catalogue): Appliqu
 /** Le membre que la pesée compte : tel qu'avant le coup que son Destin peut encore éviter. LDB 17 l.29-32 */
 const membrePese = (s: Jeu, c: Combatant): Combatant => avantLeCoupEnSuspens(s, c.id) ?? c;
 
-/** Pèse la bande `camp` : au-delà du seuil de fuite en tués ou hors de combat elle fuit, à partir du seuil du premier
+/** Ce que pèsent `membres` dans leur bande (`poidsDansLaBande`). MyEdO/game#5215 */
+const poidsDe = (membres: readonly Combatant[], cat: Catalogue): number => membres.reduce((somme, c) => somme + poidsDansLaBande(c, cat), 0);
+
+/** Pèse la bande `camp`, chacun à son poids (`poidsDansLaBande`) : au-delà du seuil de fuite en tués ou hors de combat elle fuit, à partir du seuil du premier
  *  Test en tués ou réduits à 0 Blessure son chef teste son Commandement, une seule étape à la fois ; une bande dont
  *  aucun membre debout et de son camp ne fuit (`neFuitPas`) ne fait ni l'un ni l'autre. Rend les faits de la fuite.
  *  MSRC 43 l.72-74 ; AU1 24 l.74 ; LDB 85 l.179 */
@@ -118,9 +122,9 @@ function peserLaBande(get: Get, set: Set, battle: BattleState, camp: Camp): Entr
   const abordage = bande.aLAbordage ? morale.abordage : undefined;
   const abordeurs = enBataille(battle, bande.abordeurs);
   if (abordage && abordeurs.filter((c) => estTue(c, cat)).length * 100 > abordeurs.length * abordage.fuiteDesAbordeurs) return fuir(get(), membres, camp, cat);
-  const effectif = bande.effectif.length + marinsEnReserve(battle, camp);
-  if (morale.fuite !== undefined && peses.filter((c) => isOutOfAction(c, cat) && !partiDebout(c)).length * 100 > effectif * morale.fuite) return fuir(get(), membres, camp, cat);
-  const pertes = peses.filter((c) => estUnePerte(c, cat)).length;
+  const effectif = poidsDe(membres, cat) + bande.effectif.length - membres.length + marinsEnReserve(battle, camp);
+  if (morale.fuite !== undefined && poidsDe(peses.filter((c) => isOutOfAction(c, cat) && !partiDebout(c)), cat) * 100 > effectif * morale.fuite) return fuir(get(), membres, camp, cat);
+  const pertes = poidsDe(peses.filter((c) => estUnePerte(c, cat)), cat);
   if (pertes * 100 < effectif * morale.premierTest || etapeEnAttente(get(), camp)) return [];
   const chef = chefDe(get(), camp, debout);
   if (!chef) return [];

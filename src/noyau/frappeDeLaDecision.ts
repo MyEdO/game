@@ -26,5 +26,5 @@ export function approcheDe(get: Get, battle: BattleState, input: EnemyTurnInput,
   const { enemy } = input;
   const echelle = echelleDe(scene);
   const budgets = budgetsDAllure(scene, battle, enemy, { charge: budgetDeCharge(battle, enemy, null, echelle, cat), course: budgetDeCourse(battle, enemy, echelle, cat) }, cat);
-  return aiApproachPlan(input, b, budgets, (cible) => budgetDeCharge(battle, enemy, cible, echelle, cat), cat);
+  return aiApproachPlan(input, b, budgets, (cible) => budgetDeCharge(battle, enemy, cible, echelle, cat), (h) => budgetDeCharge(battle, h, null, echelle, cat), cat);
 }

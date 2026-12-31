@@ -16,7 +16,9 @@ import { catalogueDu } from '../../engine/catalogueDu';
 import { bourseOf, withBourseMoney } from '../../engine/bourse';
 import { casesDuNiveau, couvre } from '../../engine/casesDeCarriere';
 import type { FabriqueDId } from '../../engine/fabriqueDId';
-import { equipConflicts } from '../../engine/items/armesDuPorteur';
+import { ensureDefaultLoadout, equipConflicts, objetDeSlot, panoplierChaqueArme, recomputeLoadout } from '../../engine/items/armesDuPorteur';
+import { isShieldItem } from '../../engine/items/arme';
+import { encombrementPorte, itemsEncumbrance, maxEncumbrance } from '../../engine/items/charge';
 import { gabaritDObjet } from '../../engine/items/gabarit';
 import { add, subtract, type Money } from '../../engine/money';
 import { refKey } from '../../engine/careerSlots';
@@ -334,6 +336,9 @@ export function equipementDuPlan(plan: PlanDeCarriere, jusquA = Infinity, cat: C
     }));
 }
 
+/** Le niveau `n`, puis chaque niveau suivant où `plan` attend un objet de plus. MyEdO/game#7875 */
+export const niveauxAEquiper = (plan: PlanDeCarriere, n: number): number[] => [n, ...Object.keys(plan.equipement).map(Number).filter((x) => x > n).sort((a, b) => a - b)];
+
 /** L'équipement que `plan` attend au niveau `n` : ses objets jusqu'à `n` (`equipementDuPlan`), moins chacun qu'un objet
  *  plus tardif du plan jusqu'à `n` remplace (`equipConflicts`). MyEdO/game#5601 */
 function equipementAttendu(plan: PlanDeCarriere, n: number, cat: Catalogue): ObjetDuPlan[] {
@@ -352,8 +357,18 @@ function couvreAuPlan(ref: ObjetDuPlan['ref'], id: string, cat: Catalogue): bool
   return !!armure?.remplace && !!bande && (bande.pa ?? 0) <= (armure.pa ?? 0);
 }
 
+/** `c`, qui n'emporterait que ce qu'il porte et ses possessions `tient` de son plan, serait-il surchargé une fois mis l'armure ou le bouclier `ref`, celle
+ *  qu'elle remplace (`equipConflicts`) ôtée ? LDB 61 l.5 ; CRB 085 l.38 ; MyEdO/game#5215 */
+function ploieraitSous(c: Combatant, tient: ReadonlySet<ItemInstance>, ref: ObjetDuPlan['ref'], cat: Catalogue): boolean {
+  const piece = { ...garanti(gabaritDObjet(ref.id, undefined, undefined, cat), ref.id, 'objet du plan'), uid: ref.id, equipped: true };
+  if (piece.kind !== 'armor' && !isShieldItem(piece)) return false;
+  const otes = equipConflicts(c, piece, cat);
+  const emportes = (c.items ?? []).filter((i) => (i.equipped || tient.has(i)) && !otes.includes(i));
+  return itemsEncumbrance([...emportes, piece], cat, c) > maxEncumbrance(c, cat);
+}
+
 /** L'équipement que le plan de `c` (`planDe`) attend à son niveau courant (`equipementAttendu`), hors l'objet que son dieu
- *  réprouve (`leDieuReprouveLePort`), devant ce que `c` possède : les objets du plan qu'il n'a pas (`manque`), et ses
+ *  réprouve (`leDieuReprouveLePort`) et l'armure ou le bouclier sous lesquels il ploierait (`ploieraitSous`), devant ce que `c` possède : les objets du plan qu'il n'a pas (`manque`), et ses
  *  possessions qui en couvrent un (`tient`) ; une possession qui sert encore ou se répare (`isRepairable`) compte pour un
  *  objet qu'elle couvre (`couvreAuPlan`), l'armure d'une pièce pour tous ceux qu'elle couvre.
  *  CRB 018 l.25 ; LDB 40 l.25-31 ; LDB 62 l.133 ; MyEdO/game#5601 ; MyEdO/game#5602 */
@@ -370,7 +385,7 @@ function planEtPossessions(c: Combatant, cat: Catalogue): { manque: ObjetDuPlan[
     if (!entreeDe('trappings', libres[i].trappingId, cat)?.remplace) libres.splice(i, 1);
     return false;
   });
-  return { manque, tient };
+  return { manque: manque.filter(({ ref }) => !ploieraitSous(c, tient, ref, cat)), tient };
 }
 
 /** Les objets du plan de `c` à son niveau courant qu'il ne possède pas (`planEtPossessions`). */
@@ -683,16 +698,49 @@ export function porterAuNiveau(c: Combatant, niveau: number, idNeuf: FabriqueDId
   return niveau > (premierNiveau(carriere, cat)?.niveau ?? 1) ? equiperDuPlan(porte, idNeuf, cat).heros : porte;
 }
 
-/** `c` crédité de `px` PX et de `argent` en Bourse, et porté par eux, hors partie : tour après tour, l'équipement de
+/** Les objets de `c` sans ceux qu'il ne porte pas et que son plan n'attend pas (`possessionsDuPlan`), un contenant plein gardé, le plus lourd d'abord, tant qu'il est
+ *  surchargé. MyEdO/game#5215 */
+function sansPoidsDeTrop(c: Combatant, cat: Catalogue): ItemInstance[] {
+  const duPlan = possessionsDuPlan(c, cat);
+  const pese = (i: ItemInstance) => encombrementPorte(i, c, cat);
+  let items = c.items ?? [];
+  const deTrop = (i: ItemInstance) => !i.equipped && !duPlan.has(i) && pese(i) > 0 && !items.some((x) => x.inside === i.uid);
+  for (const objet of items.filter(deTrop).sort((a, b) => pese(b) - pese(a))) {
+    if (itemsEncumbrance(items, cat, c) <= maxEncumbrance(c, cat)) break;
+    items = items.filter((i) => i !== objet);
+  }
+  return items;
+}
+
+/** `c` doté de l'équipement de son plan (`equiperDuPlan`) et armé de lui : ses armes hors de son sac, ses sets par défaut (`ensureDefaultLoadout`) des seules armes que ce plan porte, celui de la première
+ *  en main, puis un set pour chaque autre arme qu'il garde (`sansPoidsDeTrop`). MyEdO/game#5215 */
+function armerDuPlan(c: Combatant, idNeuf: FabriqueDId, cat: Catalogue): Combatant {
+  const arme = structuredClone(equiperDuPlan(c, idNeuf, cat).heros);
+  const plan = planDe(arme, cat);
+  if (!plan) return arme;
+  const portes = new Set<string>(equipementDuPlan(plan, arme.careerLevel ?? 1, cat).map(({ ref }) => ref.id));
+  arme.items = sansPoidsDeTrop({ ...arme, items: arme.items?.map((i) => (portes.has(i.trappingId ?? '') && (i.kind === 'melee' || i.kind === 'distance') ? { ...i, inside: undefined } : i)) }, cat);
+  const { uid } = [...portes].flatMap((id) => (arme.items ?? []).filter((i) => i.trappingId === id && (i.kind === 'melee' || i.kind === 'distance') && !isShieldItem(i)))[0] ?? {};
+  if (uid === undefined) return arme;
+  const duPlan: Combatant = { ...arme, loadouts: undefined, items: arme.items?.filter((i) => portes.has(i.trappingId ?? '') || !objetDeSlot(arme, i.uid, cat)) };
+  ensureDefaultLoadout(duPlan, cat);
+  arme.loadouts = duPlan.loadouts;
+  arme.activeLoadoutId = arme.loadouts?.find((set) => set.main === uid)?.id ?? duPlan.activeLoadoutId;
+  panoplierChaqueArme(arme, cat);
+  recomputeLoadout(arme, cat);
+  return arme;
+}
+
+/** `c` crédité de `px` PX et de `argent` en Bourse, et porté par eux, hors partie, d'abord porté au niveau `naissance` où il naît, s'il en naît, et armé (`porterAuNiveau`, `armerDuPlan`) : tour après tour, l'équipement de
  *  son plan qui lui manque (`objetsManquants`), objet par objet payé de sa Bourse au prix du catalogue (`prixDAchat`)
  *  jusqu'au premier trop cher, après lequel il n'achète plus d'objet ; puis les étapes de son plan conseillé
  *  (`planDuNiveau`), chacune entière (`simulerAchatsDeProgression`), le plan relu tant qu'un tour en achète une, jusqu'à la
- *  première dont le coût dépasse ses PX restants, ou jusqu'au plan vide ; le plan conseillé aux dés de `des`, sous `selection`. Lève si le noyau refuse
+ *  première dont le coût dépasse ses PX restants, qu'il passe, elle et ce qui l'attend, pour une autre du même niveau à sa portée s'il en naît, ou jusqu'au plan vide ; le plan conseillé aux dés de `des`, sous `selection`. Lève si le noyau refuse
  *  une étape payée. MyEdO/game#5600 ; MyEdO/game#5601 ; MyEdO/game#6622 */
 export function porterParLeBudget(
-  c: Combatant, { px, argent }: { px: number; argent: Money }, idNeuf: FabriqueDId, des: SourceDeDes, cat: Catalogue = catalogueDuProcessus(), selection: SelectionDuJeu = () => true,
+  c: Combatant, { px, argent, naissance }: { px: number; argent: Money; naissance?: number }, idNeuf: FabriqueDId, des: SourceDeDes, cat: Catalogue = catalogueDuProcessus(), selection: SelectionDuJeu = () => true,
 ): Combatant {
-  let porte: Combatant = { ...c, xp: (c.xp ?? 0) + px };
+  let porte: Combatant = { ...(naissance ? armerDuPlan(porterAuNiveau(c, naissance, idNeuf, des, cat, selection), idNeuf, cat) : c), xp: (c.xp ?? 0) + px };
   porte = withBourseMoney(porte, add(bourseOf(c), argent), idNeuf, cat);
   let argentTari = false;
   for (;;) {
@@ -704,10 +752,16 @@ export function porterParLeBudget(
       }
       porte = remettreEtPorter(withBourseMoney(porte, reste, idNeuf, cat), [{ ref }], idNeuf, cat);
     }
-    let achete = false;
+    let achete = false, passee = false;
     for (const etape of etapesDuNiveau(porte, des, selection, cat)) {
-      if (etape.cout > (porte.xp ?? 0)) return porte;
+      if (passee && etape.genre === 'niveau') return porte;
+      if (etape.cout > (porte.xp ?? 0)) {
+        if (!naissance) return porte;
+        passee = true;
+        continue;
+      }
       const r = simulerAchatsDeProgression({ ...HORS_COMBAT, catalogue: cat }, porte, gestesDuPlan([etape]));
+      if (r.refus !== null && passee) continue;
       if (r.refus !== null) throw new Error(`porterParLeBudget : ${porte.career} ${etape.label} refusé (${JSON.stringify(r.refus)})`);
       porte = r.heros;
       achete = true;

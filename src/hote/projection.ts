@@ -23,7 +23,7 @@ import { batisConnus, batisDeLaScene, type BatiEnVue } from './batisEnVue';
 import { aretesConnues } from './aretesConnues';
 import { texteDeLaRevelation } from './journalDesRevelations';
 import { iconeDeLaPersonne } from './objectif';
-import { banniereDe, banniereDuCombattant, campDuPersonnage, campEnVue, type Banniere, type CampEnVue } from './campDuCombattant';
+import { banniereDe, banniereDuCombattant, campDuPersonnage, campEnVue, chevronsDuCombattant, type Banniere, type CampEnVue } from './campDuCombattant';
 import { versionDeLaBibliotheque } from '../data/versionDataset';
 import { avecSigne } from '../lib/avecSigne';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
@@ -384,6 +384,8 @@ export interface CombattantProjete {
   camp: CampEnVue;
   /** Le camp nommé où il se bat, quand la bataille en oppose plus de deux (`banniereDe`) ; `null` sinon. */
   banniere: Banniere | null;
+  /** Son rang de carrière en chevrons (`chevronsDuCombattant`). */
+  chevrons: number | undefined;
   pb: [courant: number, max: number];
   avantage: number;
   /** L'unité de `avantage` (`uniteDElan`). */
@@ -863,11 +865,14 @@ export function apparenceDuCombattant(c: Combatant, cat: Catalogue = catalogueDu
   return { id: c.id, portee: porteeDuCombattant(c, cat, auPoing), forme: formeDuCombattant(c, cat) };
 }
 
-/** L'apparence de `c` dans l'état `etat` (`apparenceDuCombattant`) et, d'un véhicule, son dessin entier à son cap (`capEnCombat`). */
-export function apparenceEnVue(etat: Parameters<typeof capEnCombat>[0] & { battle?: unknown }, c: Combatant): Pick<CombattantProjete, 'id' | 'portee' | 'forme' | 'vue'> {
+/** Les armes sont au poing dans l'état `etat` : en combat, et partout hors d'une scène qui se parcourt en paix. */
+export const armesAuPoing = (etat: { battle?: unknown; scene?: unknown }): boolean => !!etat.battle || !etat.scene;
+
+/** L'apparence de `c` dans l'état `etat` (`apparenceDuCombattant`), ses armes au poing ou rangées (`armesAuPoing`), et, d'un véhicule, son dessin entier à son cap (`capEnCombat`). */
+export function apparenceEnVue(etat: Parameters<typeof capEnCombat>[0] & Parameters<typeof armesAuPoing>[0], c: Combatant): Pick<CombattantProjete, 'id' | 'portee' | 'forme' | 'vue'> {
   const cat = catalogueDu(etat);
   const vehicule = vehiculeDuCombattant(c, capEnCombat(etat, c.id), cat);
-  return { ...apparenceDuCombattant(c, cat, !!etat.battle), vue: vehicule && vueDuVehicule(vehicule, cat) };
+  return { ...apparenceDuCombattant(c, cat, armesAuPoing(etat)), vue: vehicule && vueDuVehicule(vehicule, cat) };
 }
 
 
@@ -893,6 +898,7 @@ function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant |
     nom,
     camp: campEnVue(etat, c),
     banniere: banniereDuCombattant(etat, c),
+    chevrons: chevronsDuCombattant(etat, corps),
     pb: [corps.wounds.current, corps.wounds.max],
     avantage: elanDe(c),
     uniteDElan: uniteDElan(cat),

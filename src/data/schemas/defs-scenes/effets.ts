@@ -649,6 +649,7 @@ export const engagerAGagesSchema = nommerChamps(z.strictObject({
   type: z.literal('engagerAGages'),
   personne: z.union([
     nommerNoeud(nommerChamps(z.strictObject({ ...executantSchema.shape, ...sansGages }), { ...metaDesChamps(executantSchema, { exigees: true }), ...SANS_GAGES }), { label: 'personne' }),
+    nommerNoeud(nommerChamps(z.strictObject({ profil: executantSchema.shape.profil, ...sansGages }), { profil: metaDesChamps(executantSchema, { exigees: true }).profil, ...SANS_GAGES }), { label: 'créature sans carrière' }),
     nommerNoeud(z.literal('expert'), { label: 'expert connu' }),
     nommerNoeud(nommerChamps(z.strictObject({ entite: ref(PERSONNAGES_DE_LA_SCENE), nom: z.string().min(1).optional(), ...sansGages }), { entite: { label: 'personnage', texte: { regime: 'technique' } }, nom: { label: 'nom', hint: 'Le nom sous lequel il s’engage, quand la scène le montre sans', texte: { regime: 'designation' } }, ...SANS_GAGES }), { label: 'personnage de la scène' }),
   ]),

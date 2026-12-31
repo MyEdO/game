@@ -1,6 +1,7 @@
 /** LDB 75 l.5 ; CRB 101 l.13 ; AA 74 l.186-206 ; MyEdO/game#5222 */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { Id } from '../data/schemas/grammaire/ref';
 import type { FrancTireur } from '../data/schemas/grammaire/reference';
 import { BOURSE_TRAPPING_ID } from './bourse';
 import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
@@ -54,18 +55,37 @@ export function francTireur(h: Pick<Combatant, 'creatureId'>, cat: Catalogue): F
   return embauche && 'refuse' in embauche ? embauche : undefined;
 }
 
-/** Ce que coûte l'engagé `h` au Statut `statut` : sa semaine, celle que fixe sa fiche de franc-tireur ou celle de son Statut
- *  et de ce qu'on lui a promis, `promis` sous de cuivre (`gagesConvenus`) ; sa prime, due une fois, à son engagement, absente
- *  s'il est déjà à gages : les semaines que fixe l'embauche de sa créature, sinon la part `gages-equipement-pct` de la valeur
- *  de son équipement, Bourse exclue (`valeurDeLEquipement`) ; et son avance, sa première semaine et cette prime. LDB 75 l.5 ;
- *  MyEdO/game#5215 ; MyEdO/game#7875 */
-export function contratDe(h: Pick<Combatant, 'creatureId' | 'conscience' | 'items' | 'gages'>, statut: Status, cat: Catalogue, promis?: number): { semaine: Money; prime?: Money; avance: Money } {
-  const semaine = francTireur(h, cat)?.weekly ?? gagesConvenus(statut, promis, cat, h.conscience);
+/** Ce que mange en une semaine `h` né d'une créature à prix fixe, que sa compagnie paie et que nul ne reçoit ; `undefined` : rien
+ *  de plus que les siens. MyEdO/game#5215 */
+export function rationDe(h: Pick<Combatant, 'creatureId'>, cat: Catalogue): Money | undefined {
   const embauche = entreeDe('creatures', h.creatureId, cat)?.embauche;
+  return embauche && 'prix' in embauche ? embauche.ration : undefined;
+}
+
+/** Chaque mutation que propose le plan de carrière de `h`, son prix en sous de cuivre, le double dès la deuxième qu'il en porte, et s'il la porte ; aucune d'un
+ *  plan qui n'en propose pas. MyEdO/game#5215 */
+export function mutationsDuPlan(h: Pick<Combatant, 'planDeCarriere' | 'mutations'>, cat: Catalogue): { id: Id<'mutation'>; prix: number; portee: boolean }[] {
+  const offertes = entreeDe('plansDeCarriere', h.planDeCarriere, cat)?.mutations ?? [];
+  const portees = (h.mutations ?? []).filter((m) => offertes.some((o) => o.mutation.id === m.id)).map((m) => m.id);
+  return offertes.map(({ mutation, prix }) => {
+    const rang = portees.indexOf(mutation.id);
+    return { id: mutation.id, prix: toBrass(prix) * ((rang < 0 ? portees.length : rang) > 0 ? 2 : 1), portee: rang >= 0 };
+  });
+}
+
+/** Ce que coûte l'engagé `h` au Statut `statut` : sa semaine, celle que fixe sa fiche de franc-tireur, ce qu'il mange (`rationDe`) ou celle de son Statut
+ *  et de ce qu'on lui a promis, `promis` sous de cuivre (`gagesConvenus`) ; sa prime, due une fois, à son engagement, absente
+ *  s'il est déjà à gages : les semaines que demande un franc-tireur, ou le prix de sa créature ou de son plan de carrière, celui de ses mutations (`mutationsDuPlan`), et la part
+ *  `gages-equipement-pct` de la valeur de son équipement, Bourse exclue (`valeurDeLEquipement`) ; et son avance, sa première semaine et cette prime. LDB 75 l.5 ;
+ *  MyEdO/game#5215 ; MyEdO/game#7875 */
+export function contratDe(h: Pick<Combatant, 'creatureId' | 'conscience' | 'items' | 'gages' | 'planDeCarriere' | 'mutations'>, statut: Status, cat: Catalogue, promis?: number): { semaine: Money; prime?: Money; avance: Money } {
+  const semaine = francTireur(h, cat)?.weekly ?? rationDe(h, cat) ?? gagesConvenus(statut, promis, cat, h.conscience);
+  const embauche = entreeDe('creatures', h.creatureId, cat)?.embauche;
+  const prix = embauche && 'prix' in embauche ? embauche.prix : entreeDe('plansDeCarriere', h.planDeCarriere, cat)?.prix;
   const equipement = { items: h.items?.filter((i) => i.trappingId !== BOURSE_TRAPPING_ID) };
   const prime = h.gages ? 0
-    : embauche && !('daily' in embauche) ? toBrass(semaine) * (embauche.semaines ?? 0)
-      : Math.round(valeurDeLEquipement(equipement, cat) * regle('gages-equipement-pct', cat) / 100);
+    : embauche && 'refuse' in embauche ? toBrass(semaine) * (embauche.semaines ?? 0)
+      : (prix ? toBrass(prix) : 0) + mutationsDuPlan(h, cat).reduce((somme, m) => somme + (m.portee ? m.prix : 0), 0) + Math.round(valeurDeLEquipement(equipement, cat) * regle('gages-equipement-pct', cat) / 100);
   return { semaine, ...(prime && { prime: fromBrass(prime) }), avance: fromBrass(toBrass(semaine) + prime) };
 }
 

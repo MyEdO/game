@@ -41,9 +41,14 @@ import {
   plaieDAmputation,
   poserDesSequellesPassageres,
   poserLesSequelles,
+  protheseAPoser,
   receiveMedicalAid,
+  removeSurgicalTrauma,
+  surgeryTraumas,
   traumaById,
 } from '../trauma';
+import { itemFromGive } from '../items/don';
+import { recevoirLObjet } from '../items/reception';
 import { loseWounds, releaseConditionLocks } from '../conditions';
 import { causeDuDecesDe, constaterDeces, fateSaveOrDie, minutesDuCorpsPerdu, releverDesMorts } from '../fortune';
 import { ouvrageAAmeliorer, ouvrageAmeliore } from '../activities';
@@ -193,12 +198,16 @@ export const OPS_DE_BLESSURES = {
   blessureCritique: (o, { target, ctx, sortie }) => {
     ctx.onBlessureCritique?.(target, o, sortie, sortDeLIllusion(ctx));
   },
-  cureCriticalWound: (o, { target, ctx, cat, absorber, lecteurDe }, rang) => {
+  cureCriticalWound: (o, { target, ctx, cat, source, absorber, lecteurDe }, rang) => {
     if (o.sequelle) { absorber(guerirLaSequelle(target, o.sequelle.id)); return; }
     const n = Math.max(0, (o.count ?? 1) + slBonus(ctx, o.countParDR));
     const de = lecteurDe(rang, desDeclaresDe(o, target, ctx));
     if (!o.regeneration) absorber(regagnerLesCaracteristiques(target, (regain, rang) => (regain.soinDeCritique ? de(`regain.${rang}`) : 0)));
-    absorber(o.regeneration ? regenererLesCritiques(target, n, cat) : cureCriticalWounds(target, n, cat));
+    const operees = o.chirurgie ? surgeryTraumas(target).slice(0, n) : [];
+    for (const plaie of operees) absorber([...removeSurgicalTrauma(target, plaie.uid, cat), ...releaseConditionLocks(target, 'surgery', cat, plaie.critiqueId ?? null)]);
+    absorber(o.regeneration ? regenererLesCritiques(target, n, cat) : cureCriticalWounds(target, n - operees.length, cat));
+    const prothese = o.prothese && protheseAPoser(target);
+    if (prothese) recevoirLObjet(target, { ...itemFromGive({ trappingId: prothese }, ctx.idNeuf, source, ctx.resolveTrapping, undefined, cat), equipped: true, prosthesisTrained: true }, cat);
   },
   poserLaSequelle: (o, { target, ctx, cat, sortie }) => {
     sortie.push(...poserLesSequelles(target, [traumaById(o.trauma.id, ctx.location, cat)]));

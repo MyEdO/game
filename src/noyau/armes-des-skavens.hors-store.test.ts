@@ -12,7 +12,8 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { porteeDeTir } from '../engine/items/munitions';
-import { montantDe, type Combatant, type ItemInstance } from '../engine/types';
+import { qualityArmourBypasses, reductionDArmure } from '../engine/qualities/dispatch';
+import { montantDe, type Combatant, type ItemInstance, type Weapon } from '../engine/types';
 import { aurasDuCombat } from './monde/auras';
 import { garanti } from '../lib/garanti';
 import { carteEcrite } from './worldMap';
@@ -89,6 +90,21 @@ describe('Les profils des trois livres', () => {
     };
     expect(tiree('balle-et-poudre')).toEqual([72, { plusBF: false, flat: 6 }]);
     expect(tiree('poudre-et-balles-en-malepierre')).toEqual([110, { plusBF: false, flat: 12 }]);
+  });
+  it('une arme maleforgée perce comme une Perforante, et la Perforante maleforgée ignore deux PA de métal (LRCC 21 l.77)', () => {
+    const cat = jeu('zi'), perce = (...ids: string[]) => {
+      const w = { qualities: ids.map((id) => ({ id })) } as Pick<Weapon, 'qualities'> as Weapon;
+      return [reductionDArmure(w, cat), qualityArmourBypasses(w, cat)];
+    };
+    expect([perce('maleforgee'), perce('perforante', 'maleforgee')]).toEqual([[1, ['nonMetal']], [2, ['nonMetal', 'nonMetal']]]);
+  });
+  it('la lame suintante pose deux États Empoisonné par DR à qui elle blesse, rien à qui le poison ne fait rien (LRCC 21 l.81)', () => {
+    const suintante = (prepare?: Tir['prepare']) => {
+      const monde = tirer('epee', { jet: 1, distance: 1, prepare: (m) => { m.H[0].items![0].qualities = [{ id: 'suintante' }]; prepare?.(m); recomputeLoadout(m.H[0], jeu('zi')); } });
+      return etats(monde.relu(monde.cible)).filter((x) => x.startsWith('empoisonne'));
+    };
+    expect(suintante()).toEqual([expect.stringMatching(/^empoisonne:\d*[02468]$/)]);
+    expect(suintante(({ E }) => { E[0].traits = [{ id: 'immunite', arg: 'poison' }] as never; })).toEqual([]);
   });
   it('le mortier ne tire pas à moins de 20 m (LRCC 21 l.255)', () => {
     const refus = (distance: number) => {

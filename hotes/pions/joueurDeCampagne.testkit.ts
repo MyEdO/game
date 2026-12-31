@@ -277,7 +277,7 @@ export function pageDeLaFaction({ demarrer, jeu, partie }: PageDUnJeu & { jeu: J
     /** Engage des recrues jusqu'à `n` membres de plus, ou `tout` ce que la bourse paie, les moins chères d'abord ou du seul métier `metier`,
      *  celle qui part avec son avance remplacée, sa fuite dite. AA 74 l.201 */
     engager(n: number | 'tout', metier = '') {
-      const membres = () => Number(/(\d+) sur \d+$/.exec($('.joueur-de-campagne .gs-fondation .gs-devise')!.textContent!)![1]);
+      const membres = () => Number(/(\d+) sur \d+/.exec($('.joueur-de-campagne .gs-fondation .gs-devise')!.textContent!)![1]);
       for (const but = n === 'tout' ? Infinity : membres() + n; membres() < but;) {
         const avant = membres();
         $(`.joueur-de-campagne .gs-fondation [data-regarde^="recrue/${metier}"]`)?.click();

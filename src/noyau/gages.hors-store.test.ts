@@ -485,9 +485,9 @@ describe('la prime de l’équipement (`gages-equipement-pct`, MyEdO/game#7875)'
     expect([compagnieDuMembre(banc, 'a2'), bourses(banc)]).toEqual([bande, avant]);
   });
 
-  it('la créature dont l’embauche fixe des semaines demande celles-ci, quoi qu’elle porte', () => {
+  it('le franc-tireur dont l’embauche fixe des semaines demande celles-ci, quoi qu’il porte', () => {
     const [creature, ...autres] = BIBLIOTHEQUE['creatures.json'] as readonly { id: string }[];
-    const cat = composer({ ...BIBLIOTHEQUE, 'creatures.json': [{ ...creature!, embauche: { semaines: 3 } }, ...autres] }, { regles: { 'gages-equipement-pct': 100 } });
+    const cat = composer({ ...BIBLIOTHEQUE, 'creatures.json': [{ ...creature!, embauche: { semaines: 3, refuse: [] } }, ...autres] }, { regles: { 'gages-equipement-pct': 100 } });
     const statut = { tier: 'argent', standing: 1 } as const;
     const semaine = toBrass(gagesHebdo(statut, cat));
     const { items } = heros(devantUnCandidat().banc, 'm');

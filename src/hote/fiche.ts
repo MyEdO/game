@@ -69,7 +69,8 @@ import {
   possessionsEnVue,
   rangeSpecLabel,
   rangsDeLaBande,
-  sansCommandement,
+  peutCommander,
+  horsDesRangs,
   refKey,
   refusDeDesignerLeMeneur,
   refusDeFixerLaProgression,
@@ -95,6 +96,7 @@ import {
   type Combatant,
   type RangDuMembre,
   type EntreeDeLaFiche,
+  type EtapeEnVue,
   type FicheDuPorteur,
   type FaitAccompli,
   type GesteAChoix,
@@ -393,6 +395,17 @@ export function etatsEnPuces(c: Pick<Combatant, 'conditions' | 'bodyShape' | 'al
   ];
 }
 
+/** L'id au volet de ce qu'achète l'étape `e` du plan : la Caractéristique, la Compétence, le Talent, le sort offert ou la carrière. MyEdO/game#5215 */
+export function choseDeLEtape({ sorts }: Pick<AchatsDuHeros, 'sorts'>, e: EtapeEnVue): string {
+  switch (e.genre) {
+    case 'carac': return `carac/${e.id}`;
+    case 'competence': return `competence/${refKey(e.ref.id, e.ref.spec)}`;
+    case 'talent': return idDuTalent(e.ref);
+    case 'sort': return `sort/offert/${sorts.find((o) => o.sort === e.id)?.id ?? e.id}`;
+    case 'niveau': return 'carriere';
+  }
+}
+
 /** Les réserves de Points de `c`, une puce par champ (`reserve/<champ>`, `RESERVES`), sans double, celles qu'il a : sur
  *  un Test (`test`), la Chance et les champs que son modèle lit pour la Résilience et la Détermination ; sur sa fiche, le
  *  Destin en tête ; `commune`, la Chance dont il dispose, réserve commune comprise (`chanceDisponible`), dite quand elle
@@ -595,19 +608,25 @@ function placeDansLaBande(etat: Jeu & Partial<CatalogueDeLaPartie>, id: string):
   ];
 }
 
-/** Le rang `rang` d'un membre et ce qu'il vaut, `homme` sans rang. MyEdO/game#7875 */
-export const puceDuRang = (rang: RangDuMembre | 'homme'): Puce => puce(`rang-de-bande/${rang}`, t(`ecran.bande.${rang}`), null, t(`ecran.bande.${rang}.detail`));
+/** `h` pourrait-il prendre une place de lieutenant (`peutCommander`) ; jamais sans lieutenants au jeu. PUR. MyEdO/game#7875 */
+export function nommable(etat: Pick<Jeu, 'reglageDuTour'>, h: Combatant, cat: Catalogue): boolean {
+  const regle = etat.reglageDuTour?.lieutenants;
+  return !!regle && peutCommander(h, regle, cat);
+}
+
+/** Le rang `rang` d'un membre et ce qu'il vaut ; sans rang, `nommable` à qui peut en prendre un (`nommable`), sinon `homme`. MyEdO/game#7875 */
+export const puceDuRang = (rang: RangDuMembre | 'nommable' | 'homme'): Puce => puce(`rang-de-bande/${rang}`, t(`ecran.bande.${rang}`), null, t(`ecran.bande.${rang}.detail`));
 
 /** Le rang du membre `id` dans la bande du groupe (`rangsDeLaBande`), et le geste qui le nomme lieutenant ou le lui retire ; vide sans
- *  lieutenants au jeu (`ReglageDuTour.lieutenants`), et à qui ne commande personne (`sansCommandement`). MyEdO/game#7875 */
+ *  lieutenants au jeu (`ReglageDuTour.lieutenants`), et à qui n'en a jamais (`horsDesRangs`). MyEdO/game#7875 */
 export function lieutenance(etat: Jeu & Partial<CatalogueDeLaPartie>, id: string): Element[] {
   if (!etat.reglageDuTour?.lieutenants) return [];
   const cat = catalogueDu(etat);
   const rang = rangsDeLaBande(etat, etat.compagnieDuGroupe)(id);
   const h = membreParId(etat, id);
-  if (!h || (!rang && sansCommandement(h, cat))) return [];
+  if (!h || (!rang && horsDesRangs(h, cat))) return [];
   return [
-    puceDuRang(rang ?? 'homme'),
+    puceDuRang(rang ?? (nommable(etat, h, cat) ? 'nommable' : 'homme')),
     ...(rang === 'chef' ? [] : [rang
       ? boutonDeGeste('lieutenant', t('ecran.bande.retirer'), { verbe: NOM_DE_VERBE.retirerLeLieutenant, args: [id] }, humanizeRefus(refusDeRevoquer(etat, id), cat))
       : boutonDeGeste('lieutenant', t('ecran.bande.nommer'), { verbe: NOM_DE_VERBE.designerLeLieutenant, args: [id] }, humanizeRefus(refusDeNommer(etat, id), cat))]),
@@ -694,12 +713,13 @@ function attaquesParValeur(f: FicheDuPorteur, cat: Catalogue): Entite[] {
   return pageDesAttaques({ ...f, armes }, cat, (p) => p).elements.flatMap((a, i) => (a.type === 'entite' ? [{ ...a, elements: [terme(puce('arme', a.nom, null), armes[i], cat), ...a.elements] }] : []));
 }
 
-/** La fiche de `f` hors de l'écran de la fiche, sous le catalogue `cat` : son profil (`profilDeLaFiche`), chacune de ses Attaques, la meilleure d'abord (`attaquesParValeur`), ses Compétences par nom, ses Talents puis ses Traits ; chaque terme montre au survol ce qu'en dit le livre (`terme`). */
+/** La fiche de `f` hors de l'écran de la fiche, sous le catalogue `cat` : son profil (`profilDeLaFiche`), chacune de ses Attaques, la meilleure d'abord (`attaquesParValeur`), ses Compétences par nom, ses Talents, ses Mutations puis ses Traits ; chaque terme montre au survol ce qu'en dit le livre (`terme`). */
 export const ficheEnBref = (f: FicheDuPorteur, cat: Catalogue): Element[] => [
   ...profilDeLaFiche(f, cat),
   ...attaquesParValeur(f, cat),
   ...[...f.competences].sort((a, b) => parLibelle(a.libelle, b.libelle)).map((x, i) => terme(puce(`competence/${i}`, x.libelle, String(x.valeur)), x, cat)),
   ...talentsDeLaFiche(f, cat),
+  ...f.mutations.map((x, i) => terme(puce(`mutation/${i}`, x.libelle, null), x, cat)),
   ...f.traits.map((x, i) => terme(puce(`trait/${i}`, x.libelle, null), x, cat)),
   ...[...f.sorts, ...f.prieres].map((x, i) => terme(puce(`sort/${i}`, x.libelle, null), x, cat)),
 ];

@@ -119,8 +119,16 @@ export function metierDe(c: { readonly career?: string; readonly planDeCarriere?
 }
 
 /** L'id de ce métier (`metierDe`) : son plan titré, sa Carrière, sinon sa créature. */
-export const idDuMetier = (c: PorteurDePlan & { readonly creatureId?: string }, cat: Catalogue): string | undefined =>
-  planTitre(c, cat)?.id ?? c.career ?? c.creatureId;
+export const idDuMetier = (c: PorteurDePlan & { readonly creatureId?: string }, cat: Catalogue): string | undefined => {
+  const plan = planTitre(c, cat);
+  return plan?.archetypeDe?.id ?? plan?.id ?? c.career ?? c.creatureId;
+};
+
+/** Les archétypes du plan `id` : lui d'abord, puis chaque plan qui en est un (`archetypeDe`), dans l'ordre du catalogue. MyEdO/game#5215 */
+export function archetypesDe(id: string, cat: Catalogue): EntreeDuDataset<'plansDeCarriere'>[] {
+  const souche = entreeDe('plansDeCarriere', id, cat);
+  return souche ? [souche, ...collectionDuCatalogue('plansDeCarriere', cat).filter((p) => p.archetypeDe?.id === id)] : [];
+}
 
 /** Le nom du métier d'id `id` (`idDuMetier`), quand la personne n'est pas là pour le dire (`metierDe`). */
 export const nomDuMetier = (id: string, cat: Catalogue): PlayerText => {

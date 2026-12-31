@@ -12,6 +12,7 @@ import {
   rayonDeGarde,
   sansDuree,
 } from './contexte';
+import { effetDeLaRelance } from '../activeFlags';
 import { MINUTES_PER_DAY, joursParSemaine } from '../clock';
 import { nomDeSource } from '../faits';
 import { ALL_MAGIC, type Combatant } from '../types';
@@ -102,14 +103,7 @@ export const OPS_DES_TESTS = {
     target.activeEffects.push({
       label: nomDeSource(ctx), bonus: 0,
       duration: duree,
-      ...(o.tables ? { regimeDeRelance: { tables: o.tables } } : { freeReroll: true }),
-      ...(o.skills ? { competencesDeRelance: [...o.skills] } : {}),
-      ...(o.surEchecSeulement ? { relanceSurEchecSeulement: true } : {}),
-      ...(o.psychTypes ? { psychologiesDeRelance: [...o.psychTypes] } : {}),
-      ...(o.trompeuse ? { relanceTrompeuse: true } : {}),
-      ...(o.attaque || o.cadence || o.cout || o.enVoyage || restantes !== undefined ? { regimeDeRelance: { attaque: o.attaque, cadence: o.cadence, cout: o.cout, enVoyage: o.enVoyage, restantes } } : {}),
-      ...(o.contreLui ? { relanceContreLui: o.contreLui } : {}),
-      ...(o.domains ? { domainesDeRelance: [...o.domains] } : {}),
+      ...effetDeLaRelance(o, restantes),
       ...(o.aPorteeDeBras && target.pos ? { aPorteeDeBras: { ...target.pos } } : {}),
       ...(max !== undefined && source ? { source } : {}),
     });

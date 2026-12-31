@@ -113,11 +113,13 @@ import {
   conditionCtxDe,
   type Cotisation,
 } from './bourseFlow';
-import { receveurDuLot, refusDEquiperLHomme, refusDePrendreALHomme, sansRaison, tientSaBourse } from './lieutenants';
+import { receveurDuLot, refusDEquiperLHomme, refusDePrendreALHomme, sansRaison, tientSaBourse, type LotAPrendre } from './lieutenants';
+import { changerLeCoffre, direLeCoffre, refusDeTirerDuCoffre } from './coffre';
 import { piloteIAAgit } from './netOwnership';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { Id } from '../data/schemas/grammaire/ref';
 import { combatStakeRef, derivedStake, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { idDObjet, trappingsEnVente } from '../data/schemas/catalogue/objets';
@@ -148,9 +150,7 @@ import { designeGaranti } from './ligneDeJet';
 import { tenuParUnHumain } from './sieges';
 import { ecrireActeur, porteurParId } from './monde/combatants';
 import { articleACommander, composantsACommander, orderBlockOf } from '../engine/activities';
-import { poserDansLeBrouillon, type CompositionDActivite } from './verdictsDInterlude/composition';
 import { prixDeLaCommande } from './verdictsDInterlude/inventions';
-import { commanderLaPiece, pieceEnCours } from './pieceAuComptoir';
 import { tenirSiMieux } from './affairesDesMorts';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
@@ -270,6 +270,11 @@ export function sousLOffre<F extends { price: Partial<Money> | 'ND' | null; avai
   return { ...f, ...(tarif ? { price: tarif.price, availability: tarif.availability } : {}), ...(qualites.length ? { qualities: [...(f.qualities ?? []), ...qualites] } : {}) };
 }
 
+/** Ce que la réserve de la bande donne pour l'article `cle` sous l'offre `offre` (`tarifSchema.coffre`) ; `undefined` : rien. MyEdO/game#5215 */
+export interface PrixAuCoffre { objet: { id: Id<'trapping'> }; count: number }
+export const prixAuCoffre = (cle: IdDArticle, offre: OffreDuMarchand | undefined): PrixAuCoffre | undefined =>
+  offre?.tarifs?.find((x) => x.objet.id === parseRefKey(cle).id)?.coffre as PrixAuCoffre | undefined;
+
 /** Une ligne du panier : ses unités, les destinataires `pour` des premières, et `commande` : elle se fabrique au lieu de se prendre à l'étal. */
 export interface ArticleDuPanier { id: IdDArticle; qty: number; pour?: IdDeMembre[]; commande?: true }
 
@@ -316,8 +321,6 @@ export interface MerchantState {
   bargainSellUsed?: boolean;
   /** Le Troc en composition (LDB 59 l.64-76), conclu par le choix `marchand.troquer`. */
   troc?: BrouillonDeTroc | null;
-  /** La pièce magique en composition (`pieceEnCours`), commandée par le choix `marchand.commanderLaPiece`. ADE II 21 l.79-85 */
-  piece?: CompositionDActivite;
 }
 
 /** Le côté d'un marché négocié : l'achat ou la vente (LDB 59 l.43). */
@@ -341,6 +344,10 @@ export interface PrixPaye { facteur: number; taille?: SizeCategory }
 /** Une ligne de la répartition des achats payés, désignée par son `uid` : un objet né sans propriétaire, fait à la Taille
  *  et au Domaine de qui le reçoit à la remise (`objetDuDestinataire`), ou une unité. */
 export type LigneDeRepartition = { uid: IdDeLigneDeRepartition; heroId: IdDeHeros } & ({ item: ItemInstance; prix: PrixPaye } | { unit: UniteVendue });
+
+/** Le lot que juge la remise de l'achat `d` (`refusDEquiperLHomme`) sous l'offre `offre` : la réserve de la bande l'a payé, ou non. MyEdO/game#5215 */
+export const lotDeLAchat = ({ item }: { item: ItemInstance }, offre: OffreDuMarchand | undefined): LotAPrendre =>
+  [{ kind: item.kind, ...(item.trappingId !== undefined && prixAuCoffre(item.trappingId, offre) ? { duCoffre: true as const } : {}) }];
 
 /** Le nom d'une ligne de la répartition : son objet, ou l'unité de son catalogue. */
 export const libelleDeLaRepartition = (d: LigneDeRepartition, cat: Catalogue = catalogueDuProcessus()): string => ('item' in d ? d.item.label : garanti(catalogEntryOf(cleDeLUnite(d.unit), cat), d.unit.id, 'unité répartie').label);
@@ -422,6 +429,10 @@ export interface ContexteDAchat {
   payeur: Combatant | null;
   /** Qui cotise à la visite (`cotisationDeLaCompagnie`). */
   cotisation: Cotisation | undefined;
+  /** La compagnie qui visite : sa réserve paie ce qui se vend contre elle (`tarifSchema.coffre`). MyEdO/game#5215 */
+  visiteuse: ReturnType<typeof compagnieParId>;
+  /** Ce qui empêche de remettre à `h` ce que l'argent paie (`refusDEquiperLHomme`). MyEdO/game#7875 */
+  refusDeRemettre: (h: Combatant) => RaisonDuRefus | null;
   /** Facteur de prix en vigueur pour cet article. */
   facteurRegional?: (articleId: string) => number;
   refusAliments?: RaisonDuRefus;
@@ -490,7 +501,7 @@ export function contexteDAchat(s: Jeu, m: MerchantState, cat: Catalogue = catalo
   const refusAliments = refusDuPrixDesAliments(s, position);
   const contrepartie = contrepartieDeLEtal(s, m);
   return {
-    ent, party, porteurs: porteursDeLaCotisation(s, cotisation), payeur, cotisation,
+    ent, party, porteurs: porteursDeLaCotisation(s, cotisation), payeur, cotisation, visiteuse: compagnieParId(s, m.compagnie), refusDeRemettre: (h) => refusDEquiperLHomme(s, h),
     receveurs: cotisation === undefined && s.tourDeCampagne ? effectifDeLaCompagnie(s, m.compagnie) : party,
     ...(facteurAliments === 1 && facteurDuMonde === 1 ? {} : { facteurRegional: (id: string) => facteurDuMonde * (ficheDeLArticle(id, cat)?.aliment ? facteurAliments : 1) }),
     ...(refusAliments ? { refusAliments } : {}),
@@ -499,10 +510,15 @@ export function contexteDAchat(s: Jeu, m: MerchantState, cat: Catalogue = catalo
   };
 }
 
-/** Les membres qu'un achat au marchand `m` peut nommer d'avance (`marchand.destinataire`) : ceux qui le reçoivent sans s'équiper seuls (`refusDEquiperLHomme`),
- *  hors qui est sans raison (`sansRaison`). MyEdO/game#7875 ; MyEdO/game#5215 */
-export const destinatairesDesAchats = (s: Jeu, m: MerchantState, cat: Catalogue): Combatant[] =>
-  contexteDAchat(s, m, cat).receveurs.filter((h) => !h.dead && !refusDEquiperLHomme(s, h) && !sansRaison(h, cat));
+/** Les membres de la visite `m` à qui peut aller ce que paie l'argent : ceux qui ne s'équipent pas seuls (`refusDEquiperLHomme`), hors qui est sans raison
+ *  (`sansRaison`). MyEdO/game#7875 ; MyEdO/game#5215 */
+export const destinatairesPayes = (s: Jeu, m: MerchantState, cat: Catalogue): Combatant[] => receveursEnVie(s, m, cat).filter((h) => !refusDEquiperLHomme(s, h));
+const receveursEnVie = (s: Jeu, m: MerchantState, cat: Catalogue): Combatant[] => contexteDAchat(s, m, cat).receveurs.filter((h) => !h.dead && !sansRaison(h, cat));
+
+/** Les membres qu'un achat au marchand `m` peut nommer d'avance (`marchand.destinataire`) : tous pour ce que paie la réserve de la bande (`prixAuCoffre`), l'article
+ *  `article` ou, sans lui, un de l'étal ; sinon ceux de l'argent (`destinatairesPayes`). MyEdO/game#7875 ; MyEdO/game#5215 */
+export const destinatairesDesAchats = (s: Jeu, m: MerchantState, cat: Catalogue, article?: IdDArticle): Combatant[] =>
+  ((article === undefined ? m.stock.map((l) => l.id) : [article]).some((id) => prixAuCoffre(id, m.offre)) ? receveursEnVie : destinatairesPayes)(s, m, cat);
 
 /** Refus du héros `hero` de payer seul le total `total` du panier : la raison affichée, ou `null`. Verdict UNIQUE du
  *  payeur, lu par le devis (`devisDuPanier`) et par les valeurs du choix `marchand.payeur`. */
@@ -597,10 +613,18 @@ function alimentPayant(id: string, prix: Money | null, cat: Catalogue): boolean 
 /** Le destinataire de l'unité `rang` de l'article `c` du panier, `undefined` tant que rien ne le nomme. */
 const destinataireDe = ({ receveurs }: ContexteDAchat, c: ArticleDuPanier, rang: number): Combatant | undefined => receveurs.find((h) => h.id === c.pour?.[rang]);
 
-export interface LigneDuPanier { id: string; qty: number; unitaire: Money | null; sousTotal: Money | null; uniteEnRabais?: Money }
-/** `rabaisApplique` désigne le rabais retenu dans un devis payable ; `auDessusDuStatut` compte, sous « Tenir les comptes », les unités
+export interface LigneDuPanier { id: string; qty: number; unitaire: Money | null; sousTotal: Money | null; uniteEnRabais?: Money; coffre?: PrixAuCoffre }
+/** `coffre` : ce que la réserve de la bande donne en tout, par objet ; `rabaisApplique` désigne le rabais retenu dans un devis payable ; `auDessusDuStatut` compte, sous « Tenir les comptes », les unités
  *  au-dessus du Statut de l'acheteur. LDB 59 l.11 */
-export interface DevisDuPanier { lignes: LigneDuPanier[]; total: Money; refus: RaisonDuRefus | null; rabaisApplique?: RabaisDIntermede; auDessusDuStatut?: number }
+export interface DevisDuPanier { lignes: LigneDuPanier[]; total: Money; coffre: PrixAuCoffre[]; refus: RaisonDuRefus | null; rabaisApplique?: RabaisDIntermede; auDessusDuStatut?: number }
+
+/** Ce que doit la réserve `dus`, plus `prix`, par objet. */
+const ajouterAuDu = (dus: readonly PrixAuCoffre[], prix: PrixAuCoffre | undefined): PrixAuCoffre[] =>
+  !prix ? [...dus] : [...dus.filter((d) => d.objet.id !== prix.objet.id), { ...prix, count: prix.count + (dus.find((d) => d.objet.id === prix.objet.id)?.count ?? 0) }];
+
+/** Ce qui empêche la réserve de la compagnie qui visite de donner `dus` ; `null` : elle le peut. */
+const refusDeLaReserve = ({ visiteuse }: ContexteDAchat, dus: readonly PrixAuCoffre[]): RaisonDuRefus | null =>
+  dus.map(({ objet, count }) => refusDeTirerDuCoffre(visiteuse, objet.id, count)).find((r) => r !== null) ?? null;
 
 /** Devis du panier d'achat contre la bourse qui paie (`ContexteDAchat`) — SOURCE UNIQUE du total payé par
  *  `payerLesAchats` et affiché par l'écran. */
@@ -619,8 +643,10 @@ export function devisDuPanier(m: MerchantState, contexte: ContexteDAchat, cat: C
     const tarifs = tarifsDuPanier[index];
     const [{ unitaire, uniteEnRabais }] = tarifs;
     const sousTotal = unitaire && fromBrass(tarifs.reduce((n, x) => n + toBrass(x.uniteEnRabais ?? x.unitaire ?? unitaire), 0));
-    return { id: c.id, qty: c.qty, unitaire, sousTotal, ...(uniteEnRabais ? { uniteEnRabais } : {}) };
+    const coffre = prixAuCoffre(c.id, m.offre);
+    return { id: c.id, qty: c.qty, unitaire, sousTotal, ...(uniteEnRabais ? { uniteEnRabais } : {}), ...(coffre ? { coffre: { ...coffre, count: coffre.count * c.qty } } : {}) };
   });
+  const coffre = lignes.reduce<PrixAuCoffre[]>((dus, l) => ajouterAuDu(dus, l.coffre), []);
   const total = fromBrass(lignes.reduce((s, l) => s + (l.sousTotal ? toBrass(l.sousTotal) : 0), 0));
   const refusDeLaBourse = refusDeLaBourseDAchat(contexte, total);
   const refusDuPrix = contexte.refusAliments && lignes.some(({ id, qty, unitaire }) => qty > 0 && alimentPayant(id, unitaire, cat))
@@ -628,9 +654,9 @@ export function devisDuPanier(m: MerchantState, contexte: ContexteDAchat, cat: C
   const auDessusDuStatut = marketRule(contexte.ent, 'tenirComptes', cat)
     ? panier.flatMap((c, i) => (c.commande ? [] : tarifsDuPanier[i])).filter(({ unitaire }) => unitaire && toBrass(unitaire) > 0).length : 0;
   const refusDesComptes = refusAuDessusDuStatut(acheteurDe(contexte, cat), auDessusDuStatut, !!m.bargainBuy?.won || sansMarchandage(contexte.ent, cat));
-  const refus: RaisonDuRefus | null = !lignes.length ? { motif: 'panierVide' } : refusDuPrix ?? refusDesComptes ?? refusDeLaBourse ?? refusDeLaContrepartie(contexte.contrepartie, total);
+  const refus: RaisonDuRefus | null = !lignes.length ? { motif: 'panierVide' } : refusDuPrix ?? refusDesComptes ?? refusDeLaBourse ?? refusDeLaReserve(contexte, coffre) ?? refusDeLaContrepartie(contexte.contrepartie, total);
   const rabaisApplique = !refus && lignes.some((l) => l.uniteEnRabais) ? rabaisDIntermede : undefined;
-  return { lignes, total, refus, ...(rabaisApplique ? { rabaisApplique } : {}), ...(auDessusDuStatut ? { auDessusDuStatut } : {}) };
+  return { lignes, total, coffre, refus, ...(rabaisApplique ? { rabaisApplique } : {}), ...(auDessusDuStatut ? { auDessusDuStatut } : {}) };
 }
 
 const MERCHANT_GUILD_CHOICE = 'marchand-contact-choix';
@@ -651,6 +677,8 @@ interface DemandeALaGuilde {
 export interface LigneDAchat extends LigneDeStock {
   nom: string;
   prix: Money | null;
+  /** Ce que la réserve de la bande donne pour un exemplaire. MyEdO/game#5215 */
+  coffre?: PrixAuCoffre;
   auPanier: number;
   refus: RaisonDuRefus | null;
   demandeALaGuilde?: DemandeALaGuilde;
@@ -671,29 +699,34 @@ function titulairesPourLeMarche(s: Jeu, m: MerchantState, cat: Catalogue): Comba
   return porteursDeLaVisite(s, m).filter((hero) => tenuParUnHumain(s, hero.id) && licencesIdentifiees.some(({ id }) => objetDuTrapping(hero, id)));
 }
 
-function ligneDAchat(m: MerchantState, contexte: ContexteDAchat, totalDuPanier: Money, ligne: LigneDeStock, cat: Catalogue, demandeALaGuilde?: DemandeALaGuilde): LigneDAchat {
+/** Ce que doit déjà le panier : son total, et ce qu'il prend à la réserve. */
+type DuDuPanier = Pick<DevisDuPanier, 'total' | 'coffre'>;
+
+function ligneDAchat(m: MerchantState, contexte: ContexteDAchat, { total: totalDuPanier, coffre: duDuPanier }: DuDuPanier, ligne: LigneDeStock, cat: Catalogue, demandeALaGuilde?: DemandeALaGuilde): LigneDAchat {
   const { id, qty } = ligne;
   const auPanier = m.cart.find((c) => c.id === id)?.qty ?? 0;
-  const { unitaire, uniteEnRabais } = tarifsDeLigne(m, id, contexte, auPanier === 0, cat, contexte.receveurs.find((h) => h.id === m.destinataire));
-  const prix = uniteEnRabais ?? unitaire;
+  const destinataire = contexte.receveurs.find((h) => h.id === m.destinataire);
+  const { unitaire, uniteEnRabais } = tarifsDeLigne(m, id, contexte, auPanier === 0, cat, destinataire);
+  const prix = uniteEnRabais ?? unitaire, coffre = prixAuCoffre(id, m.offre);
   const nom = garanti(catalogEntryOf(id, cat), id, 'article du rayon').label;
   const refusDuPrix = contexte.refusAliments && alimentPayant(id, prix, cat) ? contexte.refusAliments : null;
   const refus: RaisonDuRefus | null = m.bargainBuy != null ? { motif: 'panierFige' }
     : !demandeALaGuilde && auPanier >= qty ? { motif: 'stockEpuise', objet: dataLabel(nom) }
     : !prix ? { motif: 'sansPrix', objet: dataLabel(nom) }
-    : refusDuPrix ?? (demandeALaGuilde ? null : refusDeLaBourseDAchat(contexte, moneyAdd(totalDuPanier, prix)));
-  return { ...ligne, nom, prix, auPanier, refus, demandeALaGuilde };
+    : refusDuPrix ?? (demandeALaGuilde ? null : refusDeLaBourseDAchat(contexte, moneyAdd(totalDuPanier, prix)) ?? refusDeLaReserve(contexte, ajouterAuDu(duDuPanier, coffre)))
+      ?? (coffre || !destinataire ? null : contexte.refusDeRemettre(destinataire));
+  return { ...ligne, nom, prix, ...(coffre ? { coffre } : {}), auPanier, refus, demandeALaGuilde };
 }
 
 /** Les lignes qu'ouvre un recours de Guilde, parmi les articles absents de l'étal. LDB 68 l.46-48 */
-function lignesDeGuilde(s: Jeu, m: MerchantState, contexte: ContexteDAchat, totalDuPanier: Money, cat: Catalogue): LigneDAchat[] {
+function lignesDeGuilde(s: Jeu, m: MerchantState, contexte: ContexteDAchat, du: DuDuPanier, cat: Catalogue): LigneDAchat[] {
   const persiste = s.merchantStocks[m.entityId];
   if (!persiste?.echecs?.length || s.pendingCascade) return [];
   const hero = testeurPrevu({ membres: titulairesPourLeMarche(s, m, cat), sansSoutien: true }, RAGOT_AU_MARCHE, cat);
   if (!hero) return [];
   const dejaEnStock = new Set(m.stock.map(({ id }) => id));
   return persiste.echecs.filter((echec) => !dejaEnStock.has(echec.id) && catalogEntryOf(echec.id, cat))
-    .map((echec) => ligneDAchat(m, contexte, totalDuPanier, { id: echec.id, qty: 0 }, cat, { echec, rolledAt: persiste.rolledAt, heroId: hero.id }));
+    .map((echec) => ligneDAchat(m, contexte, du, { id: echec.id, qty: 0 }, cat, { echec, rolledAt: persiste.rolledAt, heroId: hero.id }));
 }
 
 /** Refus d'une commande de plus à l'échoppe `m`, au nom de `h` : personne de nommé, ou une commande que sa semaine doit encore solder. MyEdO/game#7875 */
@@ -721,7 +754,7 @@ export function vendALEtal(m: MerchantState, { ent }: Pick<ContexteDAchat, 'ent'
 }
 
 /** Les armes, armures et munitions qu'un étal de campagne fabrique au lieu de les tenir, chacune au nom du destinataire. LDB 23 l.176-182 ; CRB 048 l.78-84 ; MyEdO/game#7875 */
-function lignesSurCommande(s: Jeu, m: MerchantState, contexte: ContexteDAchat, totalDuPanier: Money, cat: Catalogue, seul?: IdDArticle): LigneDAchat[] {
+function lignesSurCommande(s: Jeu, m: MerchantState, contexte: ContexteDAchat, { total: totalDuPanier }: DuDuPanier, cat: Catalogue, seul?: IdDArticle): LigneDAchat[] {
   if (!regle('commande-au-comptoir', cat) || s.interlude) return [];
   const vend = vendALEtal(m, contexte, cat);
   const forgeron = contexte.contrepartie?.receveur ? groupesDe(contexte.contrepartie.receveur, cat) : [];
@@ -729,7 +762,7 @@ function lignesSurCommande(s: Jeu, m: MerchantState, contexte: ContexteDAchat, t
   const destinataire = contexte.receveurs.find((h) => h.id === m.destinataire);
   const [premier] = destinataire ? [destinataire] : contexte.receveurs;
   return premier === undefined ? [] : trappingsEnVente(cat)
-    .filter((t) => t.categorie !== 'trapping' && (seul === undefined || parseRefKey(seul).id === t.id) && !composantsACommander(t).length && vend(t) && saitForger(forgeron, t.qualities, cat))
+    .filter((t) => t.categorie !== 'trapping' && (seul === undefined || parseRefKey(seul).id === t.id) && !prixAuCoffre(t.id, m.offre) && !composantsACommander(t).length && vend(t) && saitForger(forgeron, t.qualities, cat))
     .flatMap((t) => clesDeLObjet(t, cat).flatMap((id): LigneDAchat[] => {
       const article = !enRayon.has(id) && articleACommander(id, cat);
       const bloc = article && orderBlockOf(article);
@@ -742,17 +775,24 @@ function lignesSurCommande(s: Jeu, m: MerchantState, contexte: ContexteDAchat, t
 }
 
 /** Les lignes que tient l'étal ; `seul` : la ligne de ce seul article. */
-const lignesDeLEtal = (m: MerchantState, contexte: ContexteDAchat, totalDuPanier: Money, cat: Catalogue, seul?: IdDArticle): LigneDAchat[] =>
-  m.stock.filter(({ id }) => seul === undefined || id === seul).map((ligne) => ligneDAchat(m, contexte, totalDuPanier, ligne, cat));
+const lignesDeLEtal = (m: MerchantState, contexte: ContexteDAchat, du: DuDuPanier, cat: Catalogue, seul?: IdDArticle): LigneDAchat[] =>
+  m.stock.filter(({ id }) => seul === undefined || id === seul).map((ligne) => ligneDAchat(m, contexte, du, ligne, cat));
 
-/** Lignes de l'étal ouvertes au geste d'achat, puis celles qu'il cherche à la Guilde ou fabrique ; `seul` : la ligne de ce seul article. */
+/** Les lignes `lignes` de l'étal `m`, sans ce que la faction de sa compagnie n'achète pas (`nAchetePas`). MyEdO/game#5215 */
+function sansLInterdit(s: Jeu, m: MerchantState, lignes: readonly LigneDAchat[], cat: Catalogue): LigneDAchat[] {
+  const interdits = new Set<string>(entreeDe('factions', compagnieParId(s, m.compagnie)?.faction, cat)?.nAchetePas);
+  return lignes.filter(({ id }) => !interdits.has(parseRefKey(id).id));
+}
+
+/** Lignes de l'étal ouvertes au geste d'achat, puis celles qu'il cherche à la Guilde ou fabrique, sans ce que la faction de la compagnie
+ *  n'achète pas (`nAchetePas`) ; `seul` : la ligne de ce seul article. */
 export function lignesDAchat(s: Jeu, m: MerchantState, cat: Catalogue = catalogueDuProcessus(), seul?: IdDArticle): LigneDAchat[] {
   const contexte = contexteDAchat(s, m, cat);
-  const totalDuPanier = devisDuPanier(m, contexte, cat).total;
-  const cherchees = lignesDeGuilde(s, m, contexte, totalDuPanier, cat);
-  const commandes = lignesSurCommande(s, m, contexte, totalDuPanier, cat, seul).filter(({ id }) => !cherchees.some((l) => l.id === id));
+  const du = devisDuPanier(m, contexte, cat);
+  const cherchees = lignesDeGuilde(s, m, contexte, du, cat);
+  const commandes = lignesSurCommande(s, m, contexte, du, cat, seul).filter(({ id }) => !cherchees.some((l) => l.id === id));
   const ailleurs = new Set(commandes.map(({ id }) => id));
-  return [...lignesDeLEtal(m, contexte, totalDuPanier, cat, seul).filter(({ id }) => !ailleurs.has(id)), ...cherchees, ...commandes];
+  return sansLInterdit(s, m, [...lignesDeLEtal(m, contexte, du, cat, seul).filter(({ id }) => !ailleurs.has(id)), ...cherchees, ...commandes], cat);
 }
 
 // LDB 68 l.48
@@ -871,13 +911,13 @@ export interface ReassortATirer extends Pick<MerchantState, 'entityId' | 'compag
 const graineDuReassort = ({ entityId, now, restockPeriod, gossipDay }: ReassortATirer): string =>
   `${entityId}:${restockPeriod === 0 ? now : Math.floor(now / restockPeriod)}:${gossipDay ? 'g' : ''}`;
 
-/** Les raretés qu'expose un réassort de l'archétype `arch` : à chaque tirage, des objets distincts, chacun à une seule de ses
+/** Les raretés qu'expose un réassort de l'archétype `arch`, `enPlus` de plus à chaque tirage : des objets distincts, chacun à une seule de ses
  *  spécialisations. MyEdO/game#5215 */
-function raretesTirees({ raretes = [] }: MerchantArchetypeDef, tirer: TirerAuLot, cat: Catalogue): IdDArticle[] {
+function raretesTirees({ raretes = [] }: MerchantArchetypeDef, enPlus: number, tirer: TirerAuLot, cat: Catalogue): IdDArticle[] {
   return raretes.flatMap(({ count, parmi }, n) => {
     const un = <T,>(liste: readonly T[], de: string): number => (liste.length === 1 ? 0 : tirer({ id: `rarete-${n}-${de}`, label: t('mf.de.rarete'), spec: { n: 1, sides: liste.length }, auMJ: true }) - 1);
     const restantes = [...parmi];
-    return Array.from({ length: count }, (_, rang) => {
+    return Array.from({ length: Math.min(count + enPlus, parmi.length) }, (_, rang) => {
       const [id] = restantes.splice(un(restantes, `${rang}`), 1);
       const cles = clesDeLObjet(garanti(entreeDe('trappings', id, cat), id, 'rareté du rayon'), cat);
       return cles[un(cles, `${rang}-sorte`)];
@@ -933,8 +973,10 @@ function tirerLeReassort(s: EtatDeLEtal, r: ReassortATirer, tirer: TirerAuLot): 
   const { stock, echecs } = marketMode === 'sans-disponibilite' || marketMode === 'simplifie'
     ? { stock: fullStock(fullCat, settlement, lancer, curated, cat), echecs: [] }
     : rollStock(fullCat, settlement, lancer, curated, dispoBonus, cat);
-  const raretes = raretesTirees(arch, tirer, cat).map((id): LigneDeStock => ({ id, qty: 1 }));
-  return { stock: [...stock.map(({ id, qty }) => ({ id, qty })), ...raretes], tested: stock.filter((l) => l.test), echecs };
+  const faction = compagnieParId(s, compagnie)?.faction;
+  const raretes = raretesTirees(arch, entreeDe('factions', faction, cat)?.raretesEnPlus ?? 0, tirer, cat).map((id): LigneDeStock => ({ id, qty: 1 }));
+  const betes = (arch.betes ?? []).map((id): LigneDeStock => ({ id, qty: 1 }));
+  return { stock: [...stock.map(({ id, qty }) => ({ id, qty })), ...raretes, ...betes], tested: stock.filter((l) => l.test), echecs };
 }
 
 /** Ce que le stock `apres` a en rayon et que `avant` n'y avait pas. PUR. */
@@ -1059,7 +1101,7 @@ export function lignesDuLieu(s: EtatDeLEtal, heroId: string): LigneDAchat[] {
 /** Les lignes d'achat de la visite `visite` que son étal porte encore. PUR. */
 function lignesEnStock(s: EtatDeLEtal, visite: MerchantState): LigneDAchat[] {
   const contexte = contexteDAchat(s, visite, s.catalogue);
-  return lignesDeLEtal(visite, contexte, devisDuPanier(visite, contexte, s.catalogue).total, s.catalogue).filter((l) => l.qty > 0);
+  return lignesDeLEtal(visite, contexte, devisDuPanier(visite, contexte, s.catalogue), s.catalogue).filter((l) => l.qty > 0);
 }
 
 /** Chaque échoppe ouverte et achetable (`echoppesAchetables`) du lieu où se tient la compagnie `compagnie`, et sa visite sans
@@ -1092,6 +1134,26 @@ function visiteDUneEchoppeDuLieu(s: EtatDeLEtal, ici: MapPlace, svc: Echoppe, co
   const reassort: ReassortATirer = { entityId, compagnie, archetype: svc.merchantArchetype, settlement, resaleRate, buyMarkup, now, restockPeriod, gossipDay: false, recherche: false };
   const stock = prev?.stock ?? tirerLeReassort(s, reassort, tirerALaGraine(graineDuReassort(reassort))).stock;
   return visiteDeLEchoppe(entityId, compagnie, svc.merchantArchetype, { settlement, resaleRate, buyMarkup, offre }, stock);
+}
+
+/** Une échoppe d'un lieu et ce qu'elle vend à une compagnie des articles demandés ; `ouverte` : la compagnie qui s'y tiendrait y entre. */
+export interface EtalDAilleurs { echoppe: Echoppe; ouverte: boolean; lignes: LigneDAchat[] }
+
+/** Ce que la compagnie `compagnie` trouverait des objets `ids` au lieu `lieu` si elle s'y tenait : à chaque échoppe qui vend, ouverte ou non
+ *  (`refusDuService`), les lignes de son étal en stock (`visiteDUneEchoppeDuLieu`), sinon celles qu'elle fabrique (`lignesSurCommande`), hors ce que
+ *  sa faction n'achète pas. PUR. MyEdO/game#5215 */
+export function etalsDAilleurs(s: EtatDeLEtal, compagnie: IdDeCompagnie, lieu: IdDeLieu, ids: ReadonlySet<string>): EtalDAilleurs[] {
+  const la = { ...s, ...avecLaPosition(s, { lieu }, compagnie) }, ici = lieuDuGroupe(la, compagnie);
+  const demandes = (id: string) => ids.has(parseRefKey(id).id);
+  return !ici ? [] : echoppesAchetables(la, compagnie).flatMap(({ echoppe }) => {
+    const visite = visiteDUneEchoppeDuLieu(la, ici, echoppe, compagnie);
+    if (!visite) return [];
+    const contexte = contexteDAchat(la, visite, s.catalogue), du = devisDuPanier(visite, contexte, s.catalogue);
+    const tenues = lignesDeLEtal({ ...visite, stock: visite.stock.filter((l) => l.qty > 0 && demandes(l.id)) }, contexte, du, s.catalogue);
+    const absents = [...ids].filter((id) => !tenues.some((l) => parseRefKey(l.id).id === id));
+    const lignes = sansLInterdit(la, visite, [...tenues, ...absents.flatMap((id) => lignesSurCommande(la, visite, contexte, du, s.catalogue, id as IdDArticle))], s.catalogue);
+    return lignes.length ? [{ echoppe, ouverte: refusDuService(la, echoppe, compagnie) === null, lignes }] : [];
+  });
 }
 
 /** L'étal du lieu `lieu` qui prend des prises que portent les membres de la compagnie `compagnie` (objets à
@@ -1255,6 +1317,10 @@ function payerLesAchats(get: Get, set: Set): void {
   const total = devis.total;
   const debits = devis.refus ? null : debiterLAchat(get, set, m, contexte, total);
   if (!debits) { refuserGeste(get, set, garanti(devis.refus, m.entityId, 'refus du panier impayé')); return; }
+  for (const { objet, count } of devis.coffre) {
+    changerLeCoffre(set, m.compagnie, objet.id, -count);
+    direLeCoffre(get, m.compagnie, objet.id, -count);
+  }
   // Crée les objets achetés (par UNITÉ) en attente de répartition + déplète le stock. Une ligne
   // UNITÉ (véhicule/créature-monture, #760) rejoint elle aussi `pendingDistribution` — le joueur
   // choisit le héros PROPRIÉTAIRE via le même écran de répartition que les objets de sac ;
@@ -1381,8 +1447,10 @@ function remettreAQuiPeut(get: Get, set: Set): boolean {
   for (const d of get().merchant?.pendingDistribution ?? []) {
     const s = get();
     const destinataire = membreParId(s, d.heroId);
-    if (!('item' in d) || !destinataire || !refusDEquiperLHomme(s, destinataire, [d.item])) continue;
-    const receveur = receveurDuLot(s, contexteDAchat(s, garanti(s.merchant, 'marchand', 'échoppe ouverte'), s.catalogue).receveurs, [d.item]);
+    if (!('item' in d) || !destinataire) continue;
+    const m = garanti(s.merchant, 'marchand', 'échoppe ouverte'), lot = lotDeLAchat(d, m.offre);
+    if (!refusDEquiperLHomme(s, destinataire, lot)) continue;
+    const receveur = receveurDuLot(s, contexteDAchat(s, m, s.catalogue).receveurs, lot);
     if (receveur && receveur.id !== d.heroId && !reaffecterLAchat(get, set, d.uid, receveur.id)) return false;
   }
   return true;
@@ -2266,13 +2334,13 @@ export const betesDuRayon = (m: MerchantState, cat: Catalogue): IdDArticle[] =>
   m.stock.filter((l) => l.qty > 0 && catalogEntryOf(l.id, cat)?.unit?.kind === 'bete').map((l) => l.id);
 
 /** La créature de l'article `id`, une bête du rayon. */
-const beteDeLArticle = (id: IdDArticle, cat: Catalogue) => {
+export const beteDeLArticle = (id: IdDArticle, cat: Catalogue) => {
   const bete = garanti(catalogEntryOf(id, cat)?.unit, id, 'bête du rayon');
   return garanti(entreeDe('creatures', bete.id, cat), id, 'fiche de la bête');
 };
 
 /** Les Traits Dressé de la bête `id` du rayon : ceux de sa fiche, et ceux que la vente lui a appris (`purchase.dresse`). AA 68 l.5 */
-function dressagesDe(id: IdDArticle, cat: Catalogue): { id: string }[] {
+export function dressagesDe(id: IdDArticle, cat: Catalogue): { id: string }[] {
   const { traits, purchase } = beteDeLArticle(id, cat);
   return traitsDeDressage([...new Set([...(traits ?? []).map((x) => x.id), ...(purchase?.dresse ?? [])])], cat).map((id) => ({ id }));
 }
@@ -2347,7 +2415,6 @@ export function choixDuMarchand(get: Get, set: Set) {
     const b = m.troc ?? BROUILLON_DE_TROC_VIDE;
     return { troc: { ...b, ...patch(b) } };
   });
-  const pieceDe = (m: MerchantState) => garanti(pieceEnCours(get(), m, get().catalogue), m.entityId, 'pièce magique en cours').composition;
   return {
     marchand: {
       ajouterAuPanier: (id) => ajouterAuPanier(get, set, id),
@@ -2380,14 +2447,6 @@ export function choixDuMarchand(get: Get, set: Set) {
       },
       trocRecevoir: (id) => troc(() => ({ recu: id, quantite: 1 })),
       trocQuantite: (n) => troc(() => ({ quantite: n })),
-      pieceOuvrage: (id) => ecrire((m) => ({ piece: id === null ? undefined : poserDansLeBrouillon(pieceDe(m), 'ouvrage', id, get().catalogue) })),
-      pieceCapacite: (id) => ecrire((m) => {
-        const c = pieceDe(m);
-        return { piece: { ...c, atouts: c.atouts.includes(id) ? c.atouts.filter((x) => x !== id) : [...c.atouts, id] } };
-      }),
-      pieceSort: (id) => ecrire((m) => ({ piece: poserDansLeBrouillon(pieceDe(m), 'sort', id, get().catalogue) })),
-      pieceGroupe: (id) => ecrire((m) => ({ piece: poserDansLeBrouillon(pieceDe(m), 'groupe', id, get().catalogue) })),
-      commanderLaPiece: () => commanderLaPiece(get, set),
       troquer: () => { if (!inspecterDAbord(get, set, 'troc')) troquerLesObjets(get, set); },
     },
   } satisfies Partial<CorpsDesChoix>;

@@ -49,7 +49,7 @@ const designeSaVoie = (t: TestFixe): t is TestDOption => (t.skill === undefined)
 /** Les champs propres à l'entrée d'offre. */
 const CHAMPS_D_OFFRE = ['flow', 'temps', 'price', 'armeAuChoix', 'enCommun'] as const;
 /** Les champs que l'entrée d'offre partage avec l'entrée à résolveur, hors enveloppe. */
-const CHAMPS_PARTAGES = ['contexts', 'gatedByRule', 'service', 'blocked', 'consultationLibre', 'expert', 'rule', 'stake', 'stakeForm', 'when', 'refus', 'enGeole', 'pasApresLaBanque', 'where', 'designe'] as const;
+const CHAMPS_PARTAGES = ['contexts', 'gatedByRule', 'service', 'blocked', 'consultationLibre', 'expert', 'rule', 'stake', 'stakeForm', 'when', 'refus', 'enGeole', 'pasApresLaBanque', 'uneFois', 'where', 'designe'] as const;
 const ADMIS_A_L_OFFRE: ReadonlySet<string> = new Set([...CLES_ENVELOPPE, 'variants', ...CHAMPS_PARTAGES, ...CHAMPS_D_OFFRE]);
 
 /** L'entrée à résolveur : ni Flow ni temps d'offre ; le refine refuse ses autres champs d'offre. */
@@ -200,6 +200,8 @@ const doc = document(
     enGeole: activiteEnGeoleSchema.optional(),
     /** Refusée à qui a fait une Opération bancaire pendant l'interlude. DSLF 040 l.17 */
     pasApresLaBanque: z.literal(true).optional(),
+    /** Un héros ne la prend qu'une fois par interlude. MyEdO/game#5215 */
+    uneFois: z.literal(true).optional(),
     evasion: evasionSchema.optional(),
     /** Le héros choisit une arme de son sac, l'objet en jeu du Flow de l'entrée d'offre (`OpsCtx.objet`). ADE II 21 l.289 */
     armeAuChoix: z.literal(true).optional(),
@@ -311,6 +313,7 @@ const doc = document(
       hint: 'Entité qui porte la règle derrière le jet ; absent, c’est l’Activité elle-même',
     },
     pasApresLaBanque: { label: 'Pas après la banque', hint: 'Présente : refusée à qui a fait une Opération bancaire pendant l’interlude' },
+    uneFois: { label: 'Une fois par interlude', hint: 'Présente : un même héros ne la reprend pas pendant l’interlude' },
     enGeole: { label: 'En prison', hint: 'Présente : un détenu peut entreprendre l’Activité' },
     evasion: { label: 'Évasion', hint: 'Le Test étendu qui sort un détenu de sa geôle, et ses issues' },
     armeAuChoix: { label: 'Arme au choix', hint: 'Présent : le héros choisit une arme de son sac, que vise l’enchaînement' },

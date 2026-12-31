@@ -85,7 +85,7 @@ export const actorRefSchema = enumNomme(LIBELLES_D_ACTEUR);
 
 /** Cible d'une feuille `ops` nommée par une chaîne (`EffectOp.on`, `engine/flowCore.ts`) : celles d'une scène
  *  (`CIBLES_D_EFFET_DE_SCENE`, `noyau/effets/cibles.ts`), puis l'acteur du déclenché. */
-export const cibleDeFeuilleSchema = enumNomme({ groupe: 'Tout le groupe', porteurs: 'Le groupe, sa compagnie et ses bêtes', heros: 'Un héros', navire: 'Le navire', membreAuHasard: 'Un membre du bord au hasard', combattants: 'Tous ceux qui se battent', combattantAuHasard: 'Un combattant au hasard, de tout camp', participants: 'Les héros qui ont participé au Test', compagnonsTemoins: 'Les compagnons qui en sont témoins', ciblesDuSort: 'La cible du Sort', target: LIBELLES_D_ACTEUR.target, caster: LIBELLES_D_ACTEUR.caster });
+export const cibleDeFeuilleSchema = enumNomme({ groupe: 'Tout le groupe', porteurs: 'Le groupe, sa compagnie et ses bêtes', morts: 'Les morts de la compagnie', captifs: 'Les siens que l’on retient captifs', heros: 'Un héros', navire: 'Le navire', membreAuHasard: 'Un membre du bord au hasard', combattants: 'Tous ceux qui se battent', combattantAuHasard: 'Un combattant au hasard, de tout camp', participants: 'Les héros qui ont participé au Test', compagnonsTemoins: 'Les compagnons qui en sont témoins', ciblesDuSort: 'La cible du Sort', target: LIBELLES_D_ACTEUR.target, caster: LIBELLES_D_ACTEUR.caster });
 
 /** Les zones d'effet de la scène, que désignent l'objectif d'une rencontre et la Condition `lieuTenu`. MyEdO/game#5215 */
 export const ZONES_DE_LA_SCENE = { collection: 'effectZones', catalogue: 'zones d’effet de la scène' } as const satisfies PorteeLocale;

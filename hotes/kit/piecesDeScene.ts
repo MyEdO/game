@@ -8,6 +8,7 @@
 import type { SemaineQuiPasse } from '../../src/hote/bilanDeLaSemaine';
 import type { ChargeDuMembre } from '../../src/hote/charge';
 import type { BourseDeLaBande, MarcheurEnScene } from '../../src/hote/enScene';
+import type { PrisALaReserve } from '../../src/hote/comptoirEnScene';
 import type { GainEnScene } from '../../src/hote/gainsEnScene';
 import type { Pastille } from '../../src/hote/pastille';
 import { argentEnPieces, type Argent } from './argent';
@@ -18,7 +19,8 @@ import { apercuDe, esc, picto } from './kit';
 import { reglette } from './marques';
 import { calque } from './paysage';
 
-type Rang = MarcheurEnScene['rang'];
+/** Le rang tenu, ou `nommable` à qui peut en prendre un. */
+export type Rang = MarcheurEnScene['rang'] | 'nommable';
 
 /** Ce qu'un joueur presse : son nom, sa touche, les attributs qui le désignent et ceux qui le jouent ; `fermee` : la raison qui le ferme. */
 export interface GesteDeScene { nom: string; touche?: string; designe?: string; attrs: string; fermee?: string | null }
@@ -43,9 +45,9 @@ export const outilDeScene = (g: GesteDeScene): string => `<button type="button" 
 /** La barre des outils `outils`. */
 export const outilsDeScene = (outils: readonly GesteDeScene[]): string => (outils.length ? `<nav class="gs-outils">${outils.map(outilDeScene).join('')}</nav>` : '');
 
-/** Le grand bouton ; sa `precision` sous son nom, ou la raison qui le ferme ; au bout, le `prix` qu'il paie ou rapporte. */
-export const appelDeScene = ({ precision, prix, ...g }: GesteDeScene & { precision?: string; prix?: Argent | null }): string =>
-  `<button type="button" class="gs-appel" ${presser(g)}>${touche(g.touche)}<span>${esc(g.nom)}${dessous(g.fermee ?? precision)}</span>${prix ? `<strong>${argentEnPieces(prix)}</strong>` : ''}</button>`;
+/** Le grand bouton ; sa `precision` sous son nom, ou la raison qui le ferme ; au bout, le `prix` qu'il paie ou rapporte, en somme ou en texte, ou ce que `prixDeScene` en dessine (`dessine`). */
+export const appelDeScene = ({ precision, prix, dessine, ...g }: GesteDeScene & { precision?: string; prix?: Argent | string | null; dessine?: string }): string =>
+  `<button type="button" class="gs-appel" ${presser(g)}>${touche(g.touche)}<span>${esc(g.nom)}${dessous(g.fermee ?? precision)}</span>${dessine || prix ? `<strong>${dessine || (typeof prix === 'string' ? esc(prix) : argentEnPieces(prix!))}</strong>` : ''}</button>`;
 
 /** Une carte : ce qu'elle fait se lit au survol (`dit`), sa `precision` sous son nom ; avec `gravure`, elle montre ce que fait son geste. */
 export interface CarteDeScene extends GesteDeScene { dit?: string; precision?: string; gravure?: string; ou?: string | null }
@@ -74,6 +76,11 @@ export function ligneDeScene({ tete = '', nom, precision, dit, marques, tenue, a
 
 /** L'icône `id` peinte (`DessinsDeLHote.objet`), au trait quand l'hôte ne la peint pas. */
 export const peinture = (id: string, d: DessinsDeLHote): string => d.objet?.(id) ?? picto(d.icone(id), 24);
+/** Un prix : ce que la réserve de la bande donne (`reserve`), chaque nombre à côté de son image, et l'argent, tu s'il est nul à côté d'elle. */
+export const prixDeScene = ({ prix, reserve = [] }: { prix?: Argent | null; reserve?: readonly PrisALaReserve[] }, d: DessinsDeLHote): string => [
+  ...reserve.map(({ icone, nom, n }) => `<span class="gs-reserve"${auSurvol(nom)}>${n}<i>${peinture(icone, d)}</i></span>`),
+  prix && (!reserve.length || prix.gold || prix.silver || prix.brass) ? argentEnPieces(prix) : '',
+].join('');
 const visageDuGeste = (icone: string | undefined, nom: string, d: DessinsDeLHote): string => `${icone ? `<i class="gs-medaillon">${peinture(icone, d)}</i>` : ''}<span>${esc(nom)}</span>`;
 const gesteDeBarre = ({ icone, ...g }: OutilDeScene, d: DessinsDeLHote): string =>
   `<button type="button" class="gs-icone" ${presser(g)}${auSurvol(g.fermee ?? (g.touche ? `${g.nom} (${g.touche})` : null))}>${visageDuGeste(icone, g.nom, d)}</button>`;
@@ -158,9 +165,9 @@ export const demandeDeScene = ({ question, oui, non }: { question: string; oui: 
 /** Des comptes, une ligne par montant : son nom, son signe, et son ton. */
 export const comptesDeScene = (lignes: readonly { nom: string; montant: Argent; signe?: string; ton?: 'depense' | 'recette' | 'reste' }[]): string => (lignes.length
   ? `<table class="gs-comptes">${lignes.map(({ nom, montant, signe, ton }) => `<tr${ton ? ` class="${ton}"` : ''}><th scope="row">${esc(nom)}</th><td>${argentEnPieces({ ...montant, signe })}</td></tr>`).join('')}</table>` : '');
-/** L'argent `argent` en grand à côté de sa pièce, en rouge quand il ne suffit pas (`manque`), et ce qu'on en dit au survol (`dit`) ; sa `fin` de semaine au survol, ses couronnes seules et la bourse en rouge si elle ne la tient pas. */
-export const bourseDeScene = ({ argent, dit, manque, fin }: Partial<BourseDeLaBande> & { argent: Argent; dit?: string | null; manque?: boolean }, d: DessinsDeLHote): string =>
-  `<div class="gs-bourse${manque || fin?.manque ? ' manque' : ''}"${apercuDe(fin?.comptes)}${auSurvol(dit)}><i>${peinture('ressource/bourse', d)}</i><b>${argentEnPieces(fin && argent.gold ? { gold: argent.gold } : argent)}</b></div>`;
+/** L'argent `argent` en grand à côté de sa pièce, en rouge quand il ne suffit pas (`manque`), et ce qu'on en dit au survol (`dit`) ; sa `fin` de semaine au survol, ses couronnes seules et la bourse en rouge si elle ne la tient pas ; à sa suite, ce que tient la réserve de la bande (`reserve`). */
+export const bourseDeScene = ({ argent, dit, manque, fin, reserve = [] }: Partial<BourseDeLaBande> & { argent: Argent; reserve?: readonly PrisALaReserve[]; dit?: string | null; manque?: boolean }, d: DessinsDeLHote): string =>
+  `<div class="gs-bourse${manque || fin?.manque ? ' manque' : ''}"${apercuDe(fin?.comptes)}${auSurvol(dit)}><i>${peinture('ressource/bourse', d)}</i><b>${argentEnPieces(fin && argent.gold ? { gold: argent.gold } : argent)}</b>${reserve.map(({ icone, nom, n }) => `<i${auSurvol(nom)}>${peinture(icone, d)}</i><b>${n}</b>`).join('')}</div>`;
 
 /** Ce qui vient d'être gagné : une grande image par chose, combien, et son nom. */
 export const gainsDeScene = (gains: readonly GainEnScene[], d: DessinsDeLHote): string => (gains.length ? `<ul class="gs-gains">${gains.map((g) =>
@@ -195,14 +202,24 @@ export const jaugeDeScene = (courant: number, max: number): string => `<span cla
 export const chargeDeScene = ({ porte, limite, cout, bulle: dit }: Omit<ChargeDuMembre, 'immobile'>): string =>
   mesureDeScene({ nom: 'Encombrement', valeur: `${porte} / ${limite}`, barre: jaugeDeScene(porte, limite), passee: porte > limite, cout, bulle: dit });
 
-const INSIGNES = { chef: 'objet/couronne', lieutenant: 'interface/etoile' } as const;
+const INSIGNES = { chef: 'objet/couronne', lieutenant: 'interface/etoile', nommable: 'interface/etoile' } as const;
 /** L'insigne du rang `rang` dans la bande, vide sans rang. */
 export const insigneDeScene = (rang: Rang, d: DessinsDeLHote): string => (rang ? `<i class="gs-insigne ${rang}">${picto(d.icone(INSIGNES[rang]))}</i>` : '');
 
-/** Le portrait rond du combattant `id`, à son insigne. */
-export const rondDeScene = (id: string, rang: Rang, d: DessinsDeLHote): string => `<span class="gs-rond">${d.portrait(id, 'grand')}${insigneDeScene(rang, d)}</span>`;
-/** La figurine en pied du combattant `id`, à son insigne. */
-export const piedDeScene = (id: string, rang: Rang, d: DessinsDeLHote): string => `<span class="gs-pied">${d.figurine?.(id) ?? ''}${insigneDeScene(rang, d)}</span>`;
+/** Les places de lieutenant `tenues` sur `max`, à leur insigne. */
+export const placesDeLieutenantDeScene = ({ tenues, max }: { tenues: number; max: number }, d: DessinsDeLHote): string =>
+  `<span class="gs-commandement" data-bulle="Vos lieutenants">${insigneDeScene('lieutenant', d)}<b>${tenues}/${max}</b></span>`;
+
+/** Les chevrons du combattant `id`, autant que son rang de carrière, à la teinte de ce rang ; rien de qui n'en a pas. */
+export function chevronsDeScene(id: string, d: DessinsDeLHote): string {
+  const n = d.chevrons?.(id);
+  return n ? `<i class="gs-chevrons" data-rang="${n}" data-bulle="Rang ${n} de sa carrière"><svg viewBox="0 0 20 ${8 + 6 * n}" aria-hidden="true">${Array.from({ length: n }, (_, k) => `<path d="M1 ${8 + 6 * k} 10 ${1 + 6 * k} 19 ${8 + 6 * k}v5l-9-7-9 7z"/>`).join('')}</svg></i>` : '';
+}
+
+/** Le portrait rond du combattant `id`, à son insigne et ses chevrons. */
+export const rondDeScene = (id: string, rang: Rang, d: DessinsDeLHote): string => `<span class="gs-rond">${d.portrait(id, 'grand')}${insigneDeScene(rang, d)}${chevronsDeScene(id, d)}</span>`;
+/** La figurine en pied du combattant `id`, à son insigne et ses chevrons. */
+export const piedDeScene = (id: string, rang: Rang, d: DessinsDeLHote): string => `<span class="gs-pied">${d.figurine?.(id) ?? ''}${insigneDeScene(rang, d)}${chevronsDeScene(id, d)}</span>`;
 
 /** La gravure `couche` en plein écran, derrière ce que la page en dit. */
 export const gravureDeScene = (couche: string, d: DessinsDeLHote): string => `<div class="gs-gravure" aria-hidden="true">${calque(d.paysage([couche]))}</div>`;

@@ -249,10 +249,10 @@ export function markMutationsAtSpawn(traits: TraitList | undefined, cat: Catalog
 /** CE QUI OFFRE une sauvegarde — un TRAIT du porteur (Démoniaque `LDB 85 l.98`,
  *  Protection `LDB 85 l.278`, celui qu'un Dôme octroie `LDB 47 l.408`), une QUALITÉ de l'objet
  *  (Solide `LDB 60 l.30`, contre la cassure instantanée ; Armure du farceur `ADE II 21 l.366`) ou un OBJET porté
- *  (`ADE II 21 l.477`), un TRAIT NAVAL de la coque (`SKC 23 l.33`). Id STABLE + son dataset : la LOGIQUE ne connaît que ceux-là, la graphie se rend ici.
+ *  (`ADE II 21 l.477`), un TALENT, un TRAIT NAVAL de la coque (`SKC 23 l.33`). Id STABLE + son dataset : la LOGIQUE ne connaît que ceux-là, la graphie se rend ici.
  *  JSON-sérialisable (il voyage sur l'étape). */
 export interface SourceDeSauvegarde {
-  kind: 'trait' | 'qualite' | 'objet' | 'naval';
+  kind: 'trait' | 'talent' | 'qualite' | 'objet' | 'naval';
   id: string;
   /** Le groupe ignore que c'est elle qui sauve (`CodexTarget.tue`). */
   tue?: true;
@@ -296,7 +296,7 @@ export const seuilAtteint = (seuil: Pick<SeuilDeSauvegarde, 'indice' | 'sens'>, 
 export const signeDuSeuil = (seuil: Pick<SeuilDeSauvegarde, 'indice' | 'sens'>, total: number): string =>
   (seuil.sens === 'auMoins' ? (seuilAtteint(seuil, total) ? '≥' : '<') : seuilAtteint(seuil, total) ? '≤' : '>');
 
-const NICHE_DE_LA_SOURCE = { objet: 'trappings', qualite: 'qualities', naval: 'navalTraits' } as const;
+const NICHE_DE_LA_SOURCE = { talent: 'talents', objet: 'trappings', qualite: 'qualities', naval: 'navalTraits' } as const;
 
 /** LDB 47 l.408 ; LDB 60 l.30-32 ; ADE II 21 l.393, l.477 */
 export function formatWardSave(

@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { auSiege } from '../../../src/hote/geste.testkit';
 import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
+import { comptoirEnScene, REGARD_NEUF } from '../../../src/hote/comptoirEnScene';
 import { reserveEnScene } from '../../../src/hote/reserveEnScene';
 import {
   auCoffre,
@@ -17,6 +18,8 @@ import {
   totalDesBourses,
   type Jeu,
 } from '../../../src/noyau';
+import { menerLesCoffres } from '../../../src/noyau/affairesDuCoffre';
+import { changer } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import { choisirSansJoueur } from '../../../src/hote/rencontre';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import { jouerLeTourDeCampagne } from '../../../src/hote/tour';
@@ -53,6 +56,23 @@ function geste(o: PartieDeLHote, verbe: string, ...args: unknown[]) {
 }
 
 describe('la réserve d’une bande', () => {
+  it('paie à la forge du terrier la lame suintante, sans une pièce, et la refuse quand il manque un éclat', () => {
+    const o = bandeAvec('clan-eshin', 3), LAME = 'lame-suintante';
+    const forge = () => comptoirEnScene(etat(o), { ...REGARD_NEUF, choisi: LAME })!;
+    o.partie.envoyer({ type: 'ouvrirLaBoutique', args: ['forge'] });
+    const prendre = () => o.partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'ajouterAuPanier', LAME] });
+    prendre();
+    expect([forge().suite!.refus, etat(o).merchant!.cart]).toEqual(['Il en faut 4 à la réserve, vous en avez 3 : Malepierre (brute).', []]);
+    changer(o.partie, (s) => ({ compagnies: s.compagnies.map((c) => (c.id === s.compagnieDuGroupe ? { ...c, coffre: { ...c.coffre, [ECLAT]: 5 } } : c)) }));
+    const avant = or(o), lames = objets(o, LAME);
+    prendre();
+    expect(forge().reserve).toEqual([expect.objectContaining({ n: 5 })]);
+    expect([forge().suite!.refus, forge().suite!.reserve]).toEqual([null, [expect.objectContaining({ n: 4 })]]);
+    o.partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'payer', true] });
+    o.partie.envoyer({ type: 'fenetreValider', args: ['marchand'] });
+    expect([reserve(o), or(o), objets(o, LAME)]).toEqual([1, avant, lames + 1]);
+  });
+
   it('se vend au cours, qui baisse d’un éclat au suivant, et refuse ce qu’elle n’a pas', () => {
     const o = bandeAvec('bande-de-mordheim', 4), avant = or(o);
     const [un, tout] = [1, 4].map((n) => reserveEnScene(etat(o), null)!.gestes.valeurs.find((b) => b.id === `vendre/${n}`)!);
@@ -81,6 +101,17 @@ describe('la réserve d’une bande', () => {
       expect([geste(o, 'utiliserLeCoffre', usage), reserve(o), membres(o).length - avant], faction).toEqual([null, 0, 1]);
     }
   });
+
+  it('chez une rivale, un éclat se vend par semaine, et un de plus par homme qui manque à son départ', () => {
+    const { o, bande } = campagneSansJoueur(1, 'clan-eshin');
+    ouvertes.push(o);
+    const { depart } = etat(o).profilsDeCompagnie[compagnieParId(etat(o), bande)!.pilotage!.profil], reste = (hommes: number) => {
+      changer(o.partie, ({ compagnies }) => ({ compagnies: compagnies.map((c) => (c.id === bande ? { ...c, coffre: { [ECLAT]: 10 }, ventes: undefined, reserve: c.reserve.slice(0, hommes) } : c)) }));
+      menerLesCoffres(o.partie.etat, (p) => changer(o.partie, (s) => (typeof p === 'function' ? p(s) : p)));
+      return reserve(o, bande);
+    };
+    expect([reste(depart!), reste(depart! - 3)]).toEqual([9, 6]);
+  }, 60_000);
 
   it('se garde à la sauvegarde et se lit à l’écran, sa bande en tête et ce qu’il lui faut pour l’emporter', () => {
     const o = bandeAvec('soeurs-de-sigmar', 7);
@@ -119,7 +150,7 @@ describe('la campagne qu’une réserve décide', () => {
     for (const [riche, attendue] of [['nous', 'reserve-pleine'], ['elle', 'reserve-adverse']] as const) {
       const { o, bande } = campagneSansJoueur(1, 'clan-eshin');
       ouvertes.push(o);
-      const n = seuil(o) + 5;
+      const n = 2 * seuil(o);
       const chez = riche === 'nous' ? etat(o).compagnieDuGroupe : etat(o).compagnies.find((c) => c.faction === RIVALE && c.id !== bande)!.id;
       const save = sauver(o, '2026-12-30T00:00:00.000Z');
       save.data.compagnies = (save.data.compagnies as Jeu['compagnies']).map((c) => (c.id === chez ? { ...c, coffre: { [ECLAT]: n } } : c)) as never;

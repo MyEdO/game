@@ -358,7 +358,7 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
       const bande = new Map(bandeEnScene(s).map((m) => [m.id, m]));
       const membres = v.heros.map((h): MembreEnSemaine => {
         const porteur = porteurParId(s, h.id) ?? porteurParId(apercu!.partie.etat(), h.id)!;
-        const membre = bande.get(h.id) ?? { rang: undefined, id: h.id, nom: h.nom, vie: [porteur.wounds.current, porteur.wounds.max] as [number, number], etats: [], bete: activitesDeLaBete(porteur, cat) !== undefined, troupe: null, charge: chargeDuMembre(porteur, cat), px: porteur.xp ?? 0 };
+        const membre = bande.get(h.id) ?? { rang: undefined, nommable: false, id: h.id, nom: h.nom, vie: [porteur.wounds.current, porteur.wounds.max] as [number, number], etats: [], bete: activitesDeLaBete(porteur, cat) !== undefined, troupe: null, charge: chargeDuMembre(porteur, cat), px: porteur.xp ?? 0 };
         return { ...membre, mission: missionDe(h) };
       }).sort((a, b) => [...bande.keys()].indexOf(a.id) - [...bande.keys()].indexOf(b.id));
       const [meneurs, hommes] = enTeteEtSuite(membres);

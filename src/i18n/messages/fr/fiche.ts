@@ -240,6 +240,7 @@ export const fiche = {
   // NATURE de la mutation était l'id interpolé (`physique`/`mentale`) : elle passe par ses deux clés.
   'cor.mutationDEntreeDeNiveau': '{name} accède au niveau {niveau} de {carriere} : mutation',
   'cor.revealTitle': 'Mutation — {label}',
+  'cor.choixDeLaMutation': 'La chair de {name} se refait',
   'cor.renounceTitle': 'Je te renie !',
   'cor.renier': 'Renier la mutation, 1 Point de Résilience',
   'cor.muter': 'Laisser la mutation se développer',

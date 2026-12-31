@@ -40097,7 +40097,7 @@
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 39,
-      "note": "LRCC 21 l.308"
+      "note": "LRCC 21 l.308-321"
     },
     "descRef": {
       "book": "rat-cornu-compagnon",
@@ -40116,7 +40116,446 @@
     "shape": {
       "id": "fiole"
     },
-    "liquide": true
+    "liquide": true,
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "rollTable",
+            "die": {
+              "n": 1,
+              "sides": 100
+            },
+            "entries": [
+              {
+                "min": 1,
+                "max": 29,
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "empoisonne"
+                    },
+                    "value": 2
+                  }
+                ]
+              },
+              {
+                "min": 30,
+                "max": 59,
+                "ops": [
+                  {
+                    "op": "grantTrait",
+                    "trait": {
+                      "id": "haine",
+                      "arg": "tout"
+                    },
+                    "durationRounds": {
+                      "minimum": 1,
+                      "of": {
+                        "sum": [
+                          {
+                            "dice": {
+                              "n": 2,
+                              "sides": 10
+                            }
+                          },
+                          {
+                            "times": {
+                              "of": {
+                                "bonusOf": "endurance"
+                              },
+                              "facteur": -1
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "op": "atExpiry",
+                    "durationRounds": {
+                      "minimum": 1,
+                      "of": {
+                        "sum": [
+                          {
+                            "dice": {
+                              "n": 2,
+                              "sides": 10
+                            }
+                          },
+                          {
+                            "times": {
+                              "of": {
+                                "bonusOf": "endurance"
+                              },
+                              "facteur": -1
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "flow": {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "resistance"
+                        },
+                        "difficulty": "intermediaire",
+                        "exceptGroups": [
+                          "skaven"
+                        ],
+                        "label": "Breuvage skaven"
+                      },
+                      "reussite": {
+                        "kind": "sequence",
+                        "etapes": []
+                      },
+                      "echec": {
+                        "kind": "sequence",
+                        "etapes": [
+                          {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "ops": [
+                                {
+                                  "op": "condition",
+                                  "id": {
+                                    "id": "empoisonne"
+                                  },
+                                  "value": 1
+                                },
+                                {
+                                  "op": "condition",
+                                  "id": {
+                                    "id": "hemorragique"
+                                  },
+                                  "value": 1
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "kind": "si",
+                            "condition": {
+                              "kind": "slThreshold",
+                              "op": "<=",
+                              "value": -6
+                            },
+                            "alors": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "ops": [
+                                  {
+                                    "op": "condition",
+                                    "id": {
+                                      "id": "en-flammes"
+                                    },
+                                    "value": 1
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "min": 60,
+                "max": 89,
+                "ops": [
+                  {
+                    "op": "grantTrait",
+                    "trait": {
+                      "id": "frenesie"
+                    },
+                    "durationRounds": {
+                      "minimum": 1,
+                      "of": {
+                        "sum": [
+                          {
+                            "dice": {
+                              "n": 2,
+                              "sides": 10
+                            }
+                          },
+                          {
+                            "times": {
+                              "of": {
+                                "bonusOf": "endurance"
+                              },
+                              "facteur": -1
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "op": "atExpiry",
+                    "durationRounds": {
+                      "minimum": 1,
+                      "of": {
+                        "sum": [
+                          {
+                            "dice": {
+                              "n": 2,
+                              "sides": 10
+                            }
+                          },
+                          {
+                            "times": {
+                              "of": {
+                                "bonusOf": "endurance"
+                              },
+                              "facteur": -1
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "flow": {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "resistance"
+                        },
+                        "difficulty": "intermediaire",
+                        "exceptGroups": [
+                          "skaven"
+                        ],
+                        "label": "Breuvage skaven"
+                      },
+                      "reussite": {
+                        "kind": "sequence",
+                        "etapes": []
+                      },
+                      "echec": {
+                        "kind": "sequence",
+                        "etapes": [
+                          {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "ops": [
+                                {
+                                  "op": "condition",
+                                  "id": {
+                                    "id": "empoisonne"
+                                  },
+                                  "value": 1
+                                },
+                                {
+                                  "op": "condition",
+                                  "id": {
+                                    "id": "hemorragique"
+                                  },
+                                  "value": 1
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "kind": "si",
+                            "condition": {
+                              "kind": "slThreshold",
+                              "op": "<=",
+                              "value": -6
+                            },
+                            "alors": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "ops": [
+                                  {
+                                    "op": "condition",
+                                    "id": {
+                                      "id": "en-flammes"
+                                    },
+                                    "value": 1
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "min": 90,
+                "max": 100,
+                "ops": [
+                  {
+                    "op": "effetDurable",
+                    "effet": "enrage",
+                    "durationRounds": {
+                      "minimum": 1,
+                      "of": {
+                        "sum": [
+                          {
+                            "dice": {
+                              "n": 2,
+                              "sides": 10
+                            }
+                          },
+                          {
+                            "times": {
+                              "of": {
+                                "bonusOf": "endurance"
+                              },
+                              "facteur": -1
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "passive": [
+                      {
+                        "op": "grantTalent",
+                        "talent": {
+                          "id": "frenesie"
+                        }
+                      },
+                      {
+                        "op": "weaponDamageMod",
+                        "flat": 2
+                      }
+                    ]
+                  },
+                  {
+                    "op": "effetsDeclenches",
+                    "commeLEffet": "enrage",
+                    "effects": [
+                      {
+                        "trigger": "onRoundEnd",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "wounds",
+                                "amount": 1,
+                                "ignoreTB": true,
+                                "ignoreAP": true
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "op": "atExpiry",
+                    "durationRounds": {
+                      "minimum": 1,
+                      "of": {
+                        "sum": [
+                          {
+                            "dice": {
+                              "n": 2,
+                              "sides": 10
+                            }
+                          },
+                          {
+                            "times": {
+                              "of": {
+                                "bonusOf": "endurance"
+                              },
+                              "facteur": -1
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "flow": {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "resistance"
+                        },
+                        "difficulty": "intermediaire",
+                        "exceptGroups": [
+                          "skaven"
+                        ],
+                        "label": "Breuvage skaven"
+                      },
+                      "reussite": {
+                        "kind": "sequence",
+                        "etapes": []
+                      },
+                      "echec": {
+                        "kind": "sequence",
+                        "etapes": [
+                          {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "ops": [
+                                {
+                                  "op": "condition",
+                                  "id": {
+                                    "id": "empoisonne"
+                                  },
+                                  "value": 1
+                                },
+                                {
+                                  "op": "condition",
+                                  "id": {
+                                    "id": "hemorragique"
+                                  },
+                                  "value": 1
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "kind": "si",
+                            "condition": {
+                              "kind": "slThreshold",
+                              "op": "<=",
+                              "value": -6
+                            },
+                            "alors": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "ops": [
+                                  {
+                                    "op": "condition",
+                                    "id": {
+                                      "id": "en-flammes"
+                                    },
+                                    "value": 1
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "maison": "Chez qui n’est pas skaven, le contrecoup tire sa propre durée."
   },
   {
     "id": "condensateur-d-energie",

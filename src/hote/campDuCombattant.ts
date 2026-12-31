@@ -1,5 +1,5 @@
 /** LE CAMP D'UN COMBATTANT À L'ÉCRAN : sa relation à qui regarde la bataille, et le nom qui le dit quand elle en oppose plus de deux. */
-import { bandeDe, blocDuGroupe, campDesigne, campOf, campsPresents, type Camp, type CampDeLaRencontre, type Jeu } from '../noyau';
+import { bandeDe, blocDuGroupe, campDesigne, campOf, campsPresents, type Camp, type CampDeLaRencontre, type Combatant, type Jeu } from '../noyau';
 import { nomDuCamp } from './nomDuCamp';
 
 /** Un camp par les yeux de qui la bataille se voit : le sien et ses alliés (`groupe`), tout camp qui s'y bat contre lui (`ennemis`), ou `neutre`. */
@@ -27,3 +27,8 @@ export function banniereDe({ battle }: Pick<Jeu, 'battle'>, camp: Camp): Bannier
 
 /** La bannière du camp nommé où compte le combattant `c` (`bandeDe`, `banniereDe`). MyEdO/game#5210 */
 export const banniereDuCombattant = (etat: Pick<Jeu, 'battle'>, c: Parameters<typeof bandeDe>[0]): Banniere | null => banniereDe(etat, bandeDe(c));
+
+/** Le rang de carrière où se tient `c`, en chevrons sous chacun de ses portraits, dans un jeu qui range ses bandes (`ReglageDuTour.lieutenants`) ; `undefined` d'un autre jeu et
+ *  de qui n'a pas de carrière. MyEdO/game#5215 */
+export const chevronsDuCombattant = (etat: Partial<Pick<Jeu, 'reglageDuTour'>>, c: Pick<Combatant, 'career' | 'careerLevel'>): number | undefined =>
+  (etat.reglageDuTour?.lieutenants && c.career ? c.careerLevel ?? 1 : undefined);

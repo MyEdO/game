@@ -4937,6 +4937,186 @@
     }
   },
   {
+    "id": "maleforgee",
+    "type": "qualities",
+    "label": "Maleforgée",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "armes-maleforgees",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "a66119d803366e85"
+        }
+      ]
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 33,
+      "note": "LRCC 21 l.77, l.9"
+    },
+    "agit": "sac",
+    "passive": [
+      {
+        "op": "armourPierce",
+        "amount": 1,
+        "bypass": "nonMetal"
+      }
+    ],
+    "effects": [
+      {
+        "trigger": "onHorloge",
+        "tousLes": {
+          "jours": 1
+        },
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "corruptionExposure",
+                "niveau": "mineure",
+                "nature": "physique"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "capabilities": {
+      "withheldOnRestraint": true,
+      "alliage": "malepierre"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "rat-cornu-compagnon",
+          "page": 33,
+          "note": "LRCC 21 l.77, l.9 ; CRB 086 l.248-250"
+        },
+        "passive": [
+          {
+            "op": "armourPierce",
+            "amount": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "suintante",
+    "type": "qualities",
+    "label": "Suintante",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "lames-suintantes-eshin-et-clans-allies-uniquement",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c03cd1b3bb75ce9a"
+        }
+      ]
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 33,
+      "note": "LRCC 21 l.81, l.9"
+    },
+    "agit": "sac",
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "woundsDealt",
+                "op": ">",
+                "value": 0
+              },
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "immunity",
+                  "ref": {
+                    "id": "poison"
+                  }
+                }
+              }
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "empoisonne"
+                  },
+                  "value": 0,
+                  "valueParDR": {
+                    "every": 1,
+                    "amount": 2
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "trigger": "onHorloge",
+        "tousLes": {
+          "jours": 1
+        },
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "corruptionExposure",
+                "niveau": "mineure",
+                "nature": "physique"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "capabilities": {
+      "alliage": "malepierre"
+    }
+  },
+  {
     "id": "retardement",
     "type": "qualities",
     "label": "Retardement",

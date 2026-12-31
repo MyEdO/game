@@ -20,7 +20,7 @@ const recrue = (id: string, refus: string | null = null): Entite => entite(`recr
   ligne('reste', '2 à recruter'), ligne('prix', '8 CO'), ligne('gages', 'puis 6 pistoles la semaine'), portraitDe(id), bouton(`engager/${id}`, 'Engager', RIEN, false, refus)]);
 const VUE: VueDeLaFondation = {
   zones: { 'fondation.monde': [], 'fondation.titre': [entite('compagnie', 'Les A', [ligne('etape', 'Qui la mène ?')])], 'fondation.chefs': [], 'fondation.membres': [], 'fondation.recrues': [] },
-  comptes: { argent: { gold: 100, silver: 0, brass: 0 }, gages: null, effectif: null }, regardee: undefined, refus: null,
+  comptes: { argent: { gold: 100, silver: 0, brass: 0 }, gages: null, lieutenants: null, effectif: null }, regardee: undefined, refus: null,
   geste: { id: 'commencer', libelle: 'Entrer', refus: null }, retour: { id: 'factions', libelle: 'Changer de faction', refus: null },
 };
 const lire = (zones: Partial<VueDeLaFondation['zones']>, v: Partial<VueDeLaFondation> = {}): HTMLElement =>
@@ -40,9 +40,9 @@ describe('la bande qui se fonde, en scène', () => {
 
   it('avec son chef : la bourse et ses gages en tête, les recrues debout à leur prix, celle qu’on peut prendre à droite, prise d’Entrée ; la bande part de E', () => {
     const page = lire({ 'fondation.membres': [membre('chef'), membre('second')], 'fondation.recrues': [recrue('r'), recrue('cher', 'Il vous manque 2 CO.')] }, {
-      comptes: { argent: { gold: 40, silver: 0, brass: 0 }, gages: { texte: fixtureText('6 pistoles de gages'), manque: false }, effectif: { membres: 2, max: 15 } }, geste: { ...VUE.geste!, refus: fixtureText('Il en faut trois.') },
+      comptes: { argent: { gold: 40, silver: 0, brass: 0 }, gages: { texte: fixtureText('6 pistoles de gages'), manque: false }, lieutenants: { tenues: 1, max: 5 }, effectif: { membres: 2, max: 15 } }, geste: { ...VUE.geste!, refus: fixtureText('Il en faut trois.') },
     });
-    expect([texte(page, '.gs-devise'), page.querySelector<HTMLElement>('.gs-bourse')!.dataset.bulle]).toEqual([['Les A · 2 sur 15'], '6 pistoles de gages']);
+    expect([[...page.querySelector('.gs-devise')!.childNodes].map((n) => n.textContent!.trim()), page.querySelector<HTMLElement>('.gs-bourse')!.dataset.bulle]).toEqual([['Les A · 2 sur 15', '1/5'], '6 pistoles de gages']);
     expect([...page.querySelectorAll('.gs-compagnon')].map((l) => [texte(l, 'b')[0], texte(l, ':scope > span:not(.gs-pied)')[0], l.getAttribute('aria-pressed')])).toEqual([['Le r', '8 CO', 'true'], ['Le cher', '8 CO', 'false']]);
     expect([texte(page, '.gs-panneau h2'), texte(page, '.gs-sous-titre'), gestes(page, '.gs-appel[data-touche="Entrée"]')]).toEqual([['Le r'], ['2 à recruter · 8 CO, puis 6 pistoles la semaine'], ['engager/r']]);
     const partir = page.querySelector<HTMLElement>('[data-id="commencer"]')!;
@@ -58,7 +58,7 @@ describe('la bande qui se fonde, en scène', () => {
     expect([renvoi.getAttribute('aria-disabled'), renvoi.dataset.bulle]).toEqual(['true', 'Il mène.']);
   });
 
-  it('le rang de chacun se lit sous son pied et s’explique au survol, à droite ; un lieutenant à nommer se dit à l’onglet', () => {
+  it('le rang de chacun se lit sous son pied et s’explique au survol, à droite', () => {
     const rang = (id: string, nom: string) => puce(`rang-de-bande/${id}`, nom, null, `Ce que vaut un ${nom}.`);
     const avec = (e: Entite, ...elements: Entite['elements']): Entite => ({ ...e, elements: [...e.elements, ...elements] });
     const zones = (refus: string | null) => ({
@@ -67,7 +67,6 @@ describe('la bande qui se fonde, en scène', () => {
     });
     const page = lire(zones(null), { regardee: 'membre/bas' });
     expect([texte(page, '.gs-compagnon > span:not(.gs-pied)'), texte(page, '.gs-corps .gs-ligne')[0], page.querySelector<HTMLElement>('.gs-corps .gs-ligne')!.dataset.bulle]).toEqual([['Chef', 'Voleur'], 'Homme de main', 'Ce que vaut un Homme de main.']);
-    expect([texte(page, '.gs-modes em'), texte(lire(zones('Au complet.')), '.gs-modes em')]).toEqual([['lieutenant à nommer'], []]);
   });
 
   it('au camp, la même page sans geste qui fasse partir la bande', () => {

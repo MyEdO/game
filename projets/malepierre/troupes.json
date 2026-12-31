@@ -222,6 +222,12 @@
    "carrieres": {
     "spadassin": 3
    }
+  },
+  {
+   "id": "tireur-au-jezail",
+   "carrieres": {
+    "ingenieur": 2
+   }
   }
  ],
  "bandes": [
@@ -242,7 +248,8 @@
      "carriere": "soldat",
      "plan": "capitaine-mercenaire",
      "chef": true,
-     "couronnes": 17,
+     "niveau": 2,
+     "px": 600,
      "apparence": {
       "apparencesObjets": {
        "arme-simple": {
@@ -253,18 +260,21 @@
     },
     {
      "carriere": "soldat",
-     "plan": "soldat",
+     "plan": "champion-mercenaire",
      "apparence": {
+      "tenue": "habit-de-champion",
       "apparencesObjets": {
        "arme-simple": {
-        "id": "hache"
+        "id": "epee"
        }
       }
-     }
+     },
+     "niveau": 2
     },
     {
      "carriere": "spadassin",
      "plan": "spadassin",
+     "px": 200,
      "apparence": {
       "apparencesObjets": {
        "arme-simple": {
@@ -276,6 +286,7 @@
     {
      "carriere": "arquebusier",
      "plan": "arquebusier",
+     "px": 200,
      "apparence": {
       "apparencesObjets": {
        "arme-simple": {
@@ -287,7 +298,7 @@
     {
      "carriere": "soldat",
      "plan": "soldat",
-     "espece": "nains",
+     "px": 200,
      "apparence": {
       "apparencesObjets": {
        "arme-simple": {
@@ -299,7 +310,7 @@
     {
      "carriere": "voleur",
      "plan": "voleur",
-     "espece": "halflings",
+     "px": 200,
      "apparence": {
       "apparencesObjets": {
        "arme-simple": {
@@ -311,7 +322,7 @@
     {
      "carriere": "eclaireur",
      "plan": "eclaireur",
-     "espece": "elfes-sylvains",
+     "px": 200,
      "apparence": {
       "apparencesObjets": {
        "arme-simple": {
@@ -323,6 +334,7 @@
     {
      "carriere": "soldat",
      "plan": "soldat",
+     "px": 200,
      "apparence": {
       "apparencesObjets": {
        "arme-simple": {
@@ -333,11 +345,12 @@
     },
     {
      "carriere": "soldat",
-     "plan": "soldat",
+     "plan": "recrue-mercenaire",
      "apparence": {
+      "tenue": "habit-de-recrue",
       "apparencesObjets": {
        "arme-simple": {
-        "id": "hache"
+        "id": "epee"
        }
       }
      }
@@ -345,6 +358,7 @@
     {
      "carriere": "spadassin",
      "plan": "spadassin",
+     "px": 200,
      "apparence": {
       "apparencesObjets": {
        "arme-simple": {
@@ -356,6 +370,7 @@
     {
      "carriere": "spadassin",
      "plan": "spadassin",
+     "px": 200,
      "apparence": {
       "apparencesObjets": {
        "arme-simple": {
@@ -367,6 +382,7 @@
     {
      "carriere": "arquebusier",
      "plan": "arquebusier",
+     "px": 200,
      "apparence": {
       "apparencesObjets": {
        "arme-simple": {
@@ -378,6 +394,7 @@
     {
      "carriere": "arquebusier",
      "plan": "arquebusier",
+     "px": 200,
      "apparence": {
       "apparencesObjets": {
        "arme-simple": {
@@ -389,6 +406,7 @@
     {
      "carriere": "voleur",
      "plan": "voleur",
+     "px": 200,
      "apparence": {
       "apparencesObjets": {
        "arme-simple": {
@@ -396,6 +414,47 @@
        }
       }
      }
+    }
+   ],
+   "places": [
+    {
+     "de": [
+      "champion-mercenaire"
+     ],
+     "max": 2
+    },
+    {
+     "de": [
+      "recrue-mercenaire"
+     ],
+     "max": 2
+    },
+    {
+     "de": [
+      "arquebusier",
+      "soldat-archer",
+      "soldat-arbaletrier",
+      "recrue-archer"
+     ],
+     "max": 7
+    },
+    {
+     "de": [
+      "spadassin"
+     ],
+     "max": 5
+    },
+    {
+     "de": [
+      "voleur"
+     ],
+     "max": 2
+    },
+    {
+     "de": [
+      "eclaireur"
+     ],
+     "max": 2
     }
    ]
   },
@@ -416,7 +475,8 @@
      "carriere": "soldat",
      "plan": "capitaine-mercenaire",
      "chef": true,
-     "couronnes": 24,
+     "niveau": 2,
+     "px": 600,
      "apparence": {
       "apparencesObjets": {
        "arme-simple": {
@@ -428,18 +488,21 @@
     {
      "count": 2,
      "carriere": "soldat",
-     "plan": "soldat",
+     "plan": "champion-mercenaire",
      "apparence": {
+      "tenue": "habit-de-champion",
       "apparencesObjets": {
        "arme-simple": {
-        "id": "demi_lance"
+        "id": "epee"
        }
       }
-     }
+     },
+     "niveau": 2
     },
     {
      "carriere": "duelliste",
      "plan": "duelliste",
+     "px": 200,
      "apparence": {
       "apparencesObjets": {
        "arme-simple": {
@@ -451,6 +514,7 @@
     {
      "carriere": "spadassin",
      "plan": "spadassin",
+     "px": 200,
      "apparence": {
       "apparencesObjets": {
        "arme-simple": {
@@ -462,6 +526,7 @@
     {
      "carriere": "spadassin",
      "plan": "spadassin",
+     "px": 200,
      "apparence": {
       "apparencesObjets": {
        "arme-simple": {
@@ -473,6 +538,7 @@
     {
      "carriere": "arquebusier",
      "plan": "arquebusier",
+     "px": 200,
      "apparence": {
       "apparencesObjets": {
        "arme-simple": {
@@ -484,6 +550,7 @@
     {
      "carriere": "soldat",
      "plan": "soldat",
+     "px": 200,
      "apparence": {
       "apparencesObjets": {
        "arme-simple": {
@@ -494,11 +561,12 @@
     },
     {
      "carriere": "soldat",
-     "plan": "soldat",
+     "plan": "recrue-mercenaire",
      "apparence": {
+      "tenue": "habit-de-recrue",
       "apparencesObjets": {
        "arme-simple": {
-        "id": "demi_lance"
+        "id": "epee"
        }
       }
      }
@@ -506,6 +574,7 @@
     {
      "carriere": "duelliste",
      "plan": "duelliste",
+     "px": 200,
      "apparence": {
       "apparencesObjets": {
        "arme-simple": {
@@ -517,6 +586,7 @@
     {
      "carriere": "spadassin",
      "plan": "spadassin",
+     "px": 200,
      "apparence": {
       "apparencesObjets": {
        "arme-simple": {
@@ -528,6 +598,7 @@
     {
      "carriere": "spadassin",
      "plan": "spadassin",
+     "px": 200,
      "apparence": {
       "apparencesObjets": {
        "arme-simple": {
@@ -540,6 +611,7 @@
      "count": 2,
      "carriere": "arquebusier",
      "plan": "arquebusier",
+     "px": 200,
      "apparence": {
       "apparencesObjets": {
        "arme-simple": {
@@ -547,6 +619,41 @@
        }
       }
      }
+    }
+   ],
+   "places": [
+    {
+     "de": [
+      "champion-mercenaire"
+     ],
+     "max": 2
+    },
+    {
+     "de": [
+      "recrue-mercenaire"
+     ],
+     "max": 2
+    },
+    {
+     "de": [
+      "arquebusier",
+      "soldat-archer",
+      "soldat-arbaletrier",
+      "recrue-archer"
+     ],
+     "max": 7
+    },
+    {
+     "de": [
+      "spadassin"
+     ],
+     "max": 5
+    },
+    {
+     "de": [
+      "duelliste"
+     ],
+     "max": 2
     }
    ]
   },
@@ -563,10 +670,11 @@
    ],
    "recrues": [
     {
-     "carriere": "pretre-guerrier",
+     "carriere": "soeur-superieure",
      "plan": "matriarche-des-soeurs-de-sigmar",
      "chef": true,
-     "couronnes": 15,
+     "niveau": 2,
+     "px": 600,
      "apparence": {
       "tenue": "habit-de-matriarche-de-sigmar",
       "apparencesObjets": {
@@ -577,8 +685,9 @@
      }
     },
     {
-     "carriere": "pretre-guerrier",
+     "carriere": "soeur-superieure",
      "plan": "superieure-des-soeurs-de-sigmar",
+     "niveau": 2,
      "apparence": {
       "apparencesObjets": {
        "arme-simple": {
@@ -588,8 +697,9 @@
      }
     },
     {
-     "carriere": "pretre-guerrier",
+     "carriere": "soeur-superieure",
      "plan": "superieure-des-soeurs-de-sigmar",
+     "niveau": 2,
      "apparence": {
       "apparencesObjets": {
        "arme-simple": {
@@ -599,8 +709,9 @@
      }
     },
     {
-     "carriere": "pretre-guerrier",
+     "carriere": "soeur-superieure",
      "plan": "superieure-des-soeurs-de-sigmar",
+     "niveau": 2,
      "apparence": {
       "tenue": "habit-de-soeur-de-sigmar-a-capuche",
       "apparencesObjets": {
@@ -611,8 +722,9 @@
      }
     },
     {
-     "carriere": "nonne",
+     "carriere": "soeur-de-sigmar",
      "plan": "nonne-de-sigmar",
+     "px": 200,
      "apparence": {
       "apparencesObjets": {
        "arme-simple": {
@@ -622,8 +734,9 @@
      }
     },
     {
-     "carriere": "nonne",
+     "carriere": "soeur-de-sigmar",
      "plan": "nonne-de-sigmar",
+     "px": 200,
      "apparence": {
       "apparencesObjets": {
        "arme-simple": {
@@ -633,8 +746,9 @@
      }
     },
     {
-     "carriere": "nonne",
+     "carriere": "soeur-de-sigmar",
      "plan": "augure-des-soeurs-de-sigmar",
+     "px": 200,
      "apparence": {
       "tenue": "habit-d-augure-de-sigmar",
       "apparencesObjets": {
@@ -645,8 +759,8 @@
      }
     },
     {
-     "carriere": "nonne",
-     "plan": "nonne-de-sigmar",
+     "carriere": "soeur-de-sigmar",
+     "plan": "novice-de-sigmar",
      "apparence": {
       "apparencesObjets": {
        "arme-simple": {
@@ -656,8 +770,8 @@
      }
     },
     {
-     "carriere": "nonne",
-     "plan": "nonne-de-sigmar",
+     "carriere": "soeur-de-sigmar",
+     "plan": "novice-de-sigmar",
      "apparence": {
       "apparencesObjets": {
        "arme-simple": {
@@ -667,8 +781,8 @@
      }
     },
     {
-     "carriere": "nonne",
-     "plan": "nonne-de-sigmar",
+     "carriere": "soeur-de-sigmar",
+     "plan": "novice-de-sigmar",
      "apparence": {
       "apparencesObjets": {
        "arme-simple": {
@@ -678,8 +792,8 @@
      }
     },
     {
-     "carriere": "nonne",
-     "plan": "nonne-de-sigmar",
+     "carriere": "soeur-de-sigmar",
+     "plan": "novice-de-sigmar",
      "apparence": {
       "apparencesObjets": {
        "arme-simple": {
@@ -689,8 +803,8 @@
      }
     },
     {
-     "carriere": "nonne",
-     "plan": "nonne-de-sigmar",
+     "carriere": "soeur-de-sigmar",
+     "plan": "novice-de-sigmar",
      "apparence": {
       "apparencesObjets": {
        "arme-simple": {
@@ -700,8 +814,8 @@
      }
     },
     {
-     "carriere": "nonne",
-     "plan": "nonne-de-sigmar",
+     "carriere": "soeur-de-sigmar",
+     "plan": "novice-de-sigmar",
      "apparence": {
       "apparencesObjets": {
        "arme-simple": {
@@ -711,8 +825,8 @@
      }
     },
     {
-     "carriere": "nonne",
-     "plan": "nonne-de-sigmar",
+     "carriere": "soeur-de-sigmar",
+     "plan": "novice-de-sigmar",
      "apparence": {
       "apparencesObjets": {
        "arme-simple": {
@@ -720,6 +834,26 @@
        }
       }
      }
+    }
+   ],
+   "places": [
+    {
+     "de": [
+      "superieure-des-soeurs-de-sigmar"
+     ],
+     "max": 3
+    },
+    {
+     "de": [
+      "augure-des-soeurs-de-sigmar"
+     ],
+     "max": 1
+    },
+    {
+     "de": [
+      "novice-de-sigmar"
+     ],
+     "max": 10
     }
    ]
   },
@@ -738,7 +872,8 @@
      "carriere": "repurgateur",
      "plan": "capitaine-repurgateur",
      "chef": true,
-     "couronnes": 15,
+     "niveau": 2,
+     "px": 600,
      "apparence": {
       "apparencesObjets": {
        "arme-simple": {
@@ -750,6 +885,7 @@
     {
      "carriere": "repurgateur",
      "plan": "repurgateur",
+     "niveau": 2,
      "apparence": {
       "apparencesObjets": {
        "arme-simple": {
@@ -761,6 +897,7 @@
     {
      "carriere": "pretre-guerrier",
      "plan": "pretre-guerrier-de-sigmar",
+     "niveau": 2,
      "apparence": {
       "apparencesObjets": {
        "arme-simple": {
@@ -772,6 +909,7 @@
     {
      "carriere": "flagellant",
      "plan": "flagellant",
+     "px": 200,
      "apparence": {
       "apparencesObjets": {
        "arme-simple": {
@@ -781,21 +919,18 @@
      }
     },
     {
-     "creature": "fanatique-religieux",
-     "carrieres": {
-      "fanatique-religieux": 1
-     }
+     "carriere": "fanatique-religieux",
+     "plan": "fanatique-religieux",
+     "px": 200
     },
     {
-     "count": 2,
-     "creature": "chien-de-chasse",
-     "carrieres": {
-      "chien-de-chasse": 1
-     }
+     "count": 3,
+     "creature": "chien-de-chasse"
     },
     {
      "carriere": "repurgateur",
      "plan": "repurgateur",
+     "niveau": 2,
      "apparence": {
       "apparencesObjets": {
        "arme-simple": {
@@ -807,6 +942,7 @@
     {
      "carriere": "flagellant",
      "plan": "flagellant",
+     "px": 200,
      "apparence": {
       "apparencesObjets": {
        "arme-simple": {
@@ -818,6 +954,7 @@
     {
      "carriere": "flagellant",
      "plan": "flagellant",
+     "px": 200,
      "apparence": {
       "apparencesObjets": {
        "arme-simple": {
@@ -827,12 +964,38 @@
      }
     },
     {
-     "creature": "fanatique-religieux",
-     "carrieres": {
-      "fanatique-religieux": 1
-     }
+     "carriere": "fanatique-religieux",
+     "plan": "fanatique-religieux",
+     "px": 200
     }
-   ]
+   ],
+   "places": [
+    {
+     "de": [
+      "pretre-guerrier-de-sigmar"
+     ],
+     "max": 1
+    },
+    {
+     "de": [
+      "repurgateur"
+     ],
+     "max": 3
+    },
+    {
+     "de": [
+      "flagellant"
+     ],
+     "max": 5
+    },
+    {
+     "de": [
+      "chien-de-chasse"
+     ],
+     "max": 5
+    }
+   ],
+   "enPlus": 1
   },
   {
    "id": "culte-des-possedes",
@@ -846,61 +1009,88 @@
    ],
    "recrues": [
     {
-     "creature": "sorcier-du-chaos",
-     "carrieres": {
-      "sorcier-du-chaos": 1
+     "chef": true,
+     "carriere": "sorcier-du-chaos",
+     "plan": "sorcier-du-chaos",
+     "niveau": 2,
+     "px": 600,
+     "apparence": {
+      "apparencesObjets": {
+       "baton-de-combat": {
+        "id": "baton_du_chaos"
+       }
+      }
      }
     },
     {
-     "creature": "possede",
-     "carrieres": {
-      "possede": 1
-     }
+     "carriere": "possede",
+     "plan": "possede",
+     "niveau": 2
     },
     {
-     "creature": "mutant",
-     "carrieres": {
-      "mutant": 1
-     }
+     "carriere": "mutant",
+     "plan": "mutant",
+     "px": 200
     },
     {
      "count": 2,
-     "creature": "ame-damnee",
-     "carrieres": {
-      "ame-damnee": 1
-     }
+     "carriere": "ame-damnee",
+     "plan": "ame-damnee",
+     "px": 200
     },
     {
-     "creature": "cultiste-du-chaos",
-     "carrieres": {
-      "cultiste-du-chaos": 1
-     }
+     "carriere": "cultiste-du-chaos",
+     "plan": "cultiste-du-chaos",
+     "px": 200
     },
     {
-     "creature": "mutant",
-     "carrieres": {
-      "mutant": 1
-     }
+     "carriere": "mutant",
+     "plan": "mutant",
+     "px": 200
     },
     {
      "count": 3,
-     "creature": "gor",
-     "carrieres": {
-      "gor": 1
-     }
+     "carriere": "gor",
+     "plan": "gor",
+     "espece": "gors",
+     "px": 200
     },
     {
-     "creature": "possede",
-     "carrieres": {
-      "possede": 1
-     }
+     "carriere": "possede",
+     "plan": "possede",
+     "niveau": 2
     },
     {
      "count": 3,
-     "creature": "cultiste-du-chaos",
-     "carrieres": {
-      "cultiste-du-chaos": 1
-     }
+     "carriere": "cultiste-du-chaos",
+     "plan": "cultiste-du-chaos",
+     "px": 200
+    }
+   ],
+   "places": [
+    {
+     "de": [
+      "possede"
+     ],
+     "max": 2
+    },
+    {
+     "de": [
+      "mutant"
+     ],
+     "max": 2
+    },
+    {
+     "de": [
+      "ame-damnee"
+     ],
+     "max": 5
+    },
+    {
+     "de": [
+      "gor"
+     ],
+     "max": 3
     }
    ]
   },
@@ -911,98 +1101,135 @@
     "explorer": 0.2
    },
    "francs": [
-    "mage-a-louer"
+    "tireur-au-jezail"
    ],
    "recrues": [
     {
-     "creature": "assassin",
      "chef": true,
-     "carrieres": {
-      "assassin": 1
-     }
+     "carriere": "assassin",
+     "plan": "assassin",
+     "espece": "skavens",
+     "niveau": 2,
+     "px": 600
     },
     {
-     "creature": "sorcier-eshin",
-     "carrieres": {
-      "sorcier-eshin": 1
-     }
+     "carriere": "sorcier-eshin",
+     "plan": "sorcier-eshin",
+     "espece": "skavens",
+     "niveau": 2
     },
     {
-     "creature": "coureur-nocturne",
-     "carrieres": {
-      "coureur-nocturne": 1
-     }
+     "carriere": "coureur-nocturne",
+     "plan": "coureur-nocturne",
+     "espece": "skavens",
+     "px": 200
     },
     {
-     "creature": "vermine-de-choc",
-     "carrieres": {
-      "vermine-de-choc": 1
-     }
+     "carriere": "vermine-de-choc",
+     "plan": "vermine-de-choc",
+     "espece": "skavens",
+     "niveau": 2
     },
     {
-     "creature": "skaven",
-     "carrieres": {
-      "skaven": 1
-     }
+     "carriere": "skaven",
+     "plan": "skaven",
+     "espece": "skavens",
+     "px": 200
     },
     {
-     "creature": "jeune-skaven",
-     "carrieres": {
-      "jeune-skaven": 1
-     }
+     "carriere": "jeune-skaven",
+     "plan": "jeune-skaven",
+     "espece": "skavens",
+     "px": 200
     },
     {
-     "creature": "rat-geant",
-     "carrieres": {
-      "rat-geant": 1
-     }
+     "creature": "rat-geant"
     },
     {
-     "creature": "coureur-d-egouts",
-     "carrieres": {
-      "coureur-d-egouts": 1
-     }
+     "carriere": "coureur-d-egouts",
+     "plan": "coureur-d-egouts",
+     "espece": "skavens",
+     "px": 200
     },
     {
-     "creature": "coureur-nocturne",
-     "carrieres": {
-      "coureur-nocturne": 1
-     }
+     "carriere": "coureur-nocturne",
+     "plan": "coureur-nocturne",
+     "espece": "skavens",
+     "px": 200
     },
     {
-     "creature": "vermine-de-choc",
-     "carrieres": {
-      "vermine-de-choc": 1
-     }
+     "carriere": "skaven",
+     "plan": "skaven",
+     "espece": "skavens",
+     "px": 200
     },
     {
-     "count": 3,
-     "creature": "skaven",
-     "carrieres": {
-      "skaven": 1
-     }
+     "carriere": "jeune-skaven",
+     "plan": "jeune-skaven",
+     "espece": "skavens",
+     "px": 200
     },
     {
-     "count": 3,
-     "creature": "jeune-skaven",
-     "carrieres": {
-      "jeune-skaven": 1
-     }
+     "carriere": "vermine-de-choc",
+     "plan": "vermine-de-choc",
+     "espece": "skavens",
+     "niveau": 2
     },
     {
      "count": 2,
-     "creature": "rat-geant",
-     "carrieres": {
-      "rat-geant": 1
-     }
+     "carriere": "skaven",
+     "plan": "skaven",
+     "espece": "skavens",
+     "px": 200
     },
     {
-     "creature": "rat-ogre",
-     "carrieres": {
-      "rat-ogre": 1
-     }
+     "count": 2,
+     "carriere": "jeune-skaven",
+     "plan": "jeune-skaven",
+     "espece": "skavens",
+     "px": 200
+    },
+    {
+     "count": 2,
+     "creature": "rat-geant"
+    },
+    {
+     "creature": "rat-ogre"
     }
-   ]
+   ],
+   "places": [
+    {
+     "de": [
+      "sorcier-eshin"
+     ],
+     "max": 1
+    },
+    {
+     "de": [
+      "vermine-de-choc"
+     ],
+     "max": 2
+    },
+    {
+     "de": [
+      "coureur-nocturne"
+     ],
+     "max": 2
+    },
+    {
+     "de": [
+      "coureur-d-egouts"
+     ],
+     "max": 1
+    },
+    {
+     "de": [
+      "rat-ogre"
+     ],
+     "max": 1
+    }
+   ],
+   "enPlus": 4
   },
   {
    "id": "morts-vivants",
@@ -1016,69 +1243,81 @@
    ],
    "recrues": [
     {
-     "creature": "vampire",
      "chef": true,
-     "carrieres": {
-      "vampire": 1
+     "carriere": "vampire",
+     "plan": "vampire",
+     "espece": "vampires",
+     "niveau": 2
+    },
+    {
+     "carriere": "necromancien",
+     "plan": "necromancien",
+     "niveau": 2,
+     "apparence": {
+      "apparencesObjets": {
+       "baton-de-combat": {
+        "id": "baton_au_crane"
+       }
+      }
      }
     },
     {
-     "creature": "necromancien",
-     "carrieres": {
-      "necromancien": 1
-     }
+     "carriere": "goule-de-crypte",
+     "plan": "goule-de-crypte",
+     "espece": "goules",
+     "px": 200
     },
     {
-     "creature": "goule-de-crypte",
-     "carrieres": {
-      "goule-de-crypte": 1
-     }
-    },
-    {
-     "creature": "rebut",
-     "carrieres": {
-      "rebut": 1
-     }
-    },
-    {
-     "count": 2,
-     "creature": "zombie",
-     "carrieres": {
-      "zombie": 1
-     }
-    },
-    {
-     "creature": "loup-funeste",
-     "carrieres": {
-      "loup-funeste": 1
-     }
-    },
-    {
-     "creature": "rebut",
-     "carrieres": {
-      "rebut": 1
-     }
+     "carriere": "rebut",
+     "plan": "rebut",
+     "px": 200
     },
     {
      "count": 2,
-     "creature": "goule-de-crypte",
-     "carrieres": {
-      "goule-de-crypte": 1
-     }
+     "creature": "zombie"
+    },
+    {
+     "carriere": "rebut",
+     "plan": "rebut",
+     "px": 200
+    },
+    {
+     "creature": "loup-funeste"
     },
     {
      "count": 2,
-     "creature": "zombie",
-     "carrieres": {
-      "zombie": 1
-     }
+     "carriere": "goule-de-crypte",
+     "plan": "goule-de-crypte",
+     "espece": "goules",
+     "px": 200
     },
     {
      "count": 2,
-     "creature": "loup-funeste",
-     "carrieres": {
-      "loup-funeste": 1
-     }
+     "creature": "zombie"
+    },
+    {
+     "count": 2,
+     "creature": "loup-funeste"
+    }
+   ],
+   "places": [
+    {
+     "de": [
+      "necromancien"
+     ],
+     "max": 1
+    },
+    {
+     "de": [
+      "rebut"
+     ],
+     "max": 3
+    },
+    {
+     "de": [
+      "loup-funeste"
+     ],
+     "max": 5
     }
    ]
   },
@@ -1094,78 +1333,118 @@
    ],
    "recrues": [
     {
-     "creature": "chef-orc-sauvage",
      "chef": true,
-     "carrieres": {
-      "chef-orc-sauvage": 1
-     }
+     "carriere": "chef-orc-sauvage",
+     "plan": "chef-orc-sauvage",
+     "espece": "orcs",
+     "niveau": 2,
+     "px": 600
     },
     {
-     "creature": "chamane-orc-sauvage",
-     "carrieres": {
-      "chamane-orc-sauvage": 1
-     }
+     "carriere": "chamane-orc-sauvage",
+     "plan": "chamane-orc-sauvage",
+     "espece": "orcs",
+     "niveau": 2
     },
     {
-     "creature": "costaud-orc",
-     "carrieres": {
-      "costaud-orc": 1
-     }
-    },
-    {
-     "count": 3,
-     "creature": "gobelin",
-     "carrieres": {
-      "gobelin": 1
-     }
-    },
-    {
-     "creature": "squig",
-     "carrieres": {
-      "squig": 1
-     }
-    },
-    {
-     "creature": "costaud-orc",
-     "carrieres": {
-      "costaud-orc": 1
-     }
+     "carriere": "costaud-orc",
+     "plan": "costaud-orc",
+     "espece": "orcs",
+     "niveau": 2
     },
     {
      "count": 3,
-     "creature": "guerrier-orc",
-     "carrieres": {
-      "guerrier-orc": 1
-     }
+     "carriere": "gobelin",
+     "plan": "gobelin",
+     "espece": "gobelins",
+     "px": 200
+    },
+    {
+     "creature": "squig"
+    },
+    {
+     "carriere": "costaud-orc",
+     "plan": "costaud-orc",
+     "espece": "orcs",
+     "niveau": 2
+    },
+    {
+     "count": 3,
+     "carriere": "guerrier-orc",
+     "plan": "guerrier-orc",
+     "espece": "orcs",
+     "px": 200
     },
     {
      "count": 2,
-     "creature": "archer-orc",
-     "carrieres": {
-      "archer-orc": 1
-     }
+     "carriere": "archer-orc",
+     "plan": "archer-orc",
+     "espece": "orcs",
+     "px": 200
     },
     {
      "count": 3,
-     "creature": "gobelin",
-     "carrieres": {
-      "gobelin": 1
-     }
+     "carriere": "gobelin",
+     "plan": "gobelin",
+     "espece": "gobelins",
+     "px": 200
     },
     {
      "count": 2,
-     "creature": "squig",
-     "carrieres": {
-      "squig": 1
+     "creature": "squig"
+    },
+    {
+     "creature": "troll"
+    }
+   ],
+   "places": [
+    {
+     "de": [
+      "chamane-orc-sauvage"
+     ],
+     "max": 1
+    },
+    {
+     "de": [
+      "costaud-orc"
+     ],
+     "max": 2
+    },
+    {
+     "de": [
+      "squig"
+     ],
+     "max": 5,
+     "parHomme": {
+      "nombre": 1,
+      "pour": [
+       "gobelin"
+      ]
      }
     },
     {
-     "creature": "troll",
-     "carrieres": {
-      "troll": 1
+     "de": [
+      "troll"
+     ],
+     "max": 1
+    },
+    {
+     "de": [
+      "gobelin"
+     ],
+     "parHomme": {
+      "nombre": 2,
+      "pour": [
+       "chef-orc-sauvage",
+       "chamane-orc-sauvage",
+       "costaud-orc",
+       "guerrier-orc",
+       "archer-orc"
+      ]
      }
     }
-   ]
+   ],
+   "enPlus": 2
   }
  ],
  "menaces": [
@@ -1179,6 +1458,9 @@
      "porte": [
       {
        "id": "egorgeuse"
+      },
+      {
+       "id": "arc-chercheur"
       }
      ]
     },
@@ -1215,6 +1497,9 @@
       {
        "id": "anneau-de-protection",
        "spec": "humain"
+      },
+      {
+       "id": "armure-d-att-la"
       }
      ]
     },
@@ -1254,6 +1539,9 @@
      "porte": [
       {
        "id": "couronne-de-commandement"
+      },
+      {
+       "id": "oeil-de-numas"
       }
      ]
     },
@@ -1273,13 +1561,17 @@
      "porte": [
       {
        "id": "anneau-de-coups"
+      },
+      {
+       "id": "misericorde-de-ventimiglia"
       }
      ]
     },
     {
      "count": 8,
      "carriere": "hors-la-loi",
-     "plan": "hors-la-loi"
+     "plan": "hors-la-loi",
+     "px": 200
     }
    ]
   },
@@ -1293,13 +1585,17 @@
      "porte": [
       {
        "id": "massue-brise-tibias"
+      },
+      {
+       "id": "cagoule-du-bourreau"
       }
      ]
     },
     {
      "count": 4,
      "carriere": "gladiateur",
-     "plan": "gladiateur"
+     "plan": "gladiateur",
+     "px": 200
     },
     {
      "count": 2,
@@ -1317,6 +1613,9 @@
      "porte": [
       {
        "id": "amulette-d-opale"
+      },
+      {
+       "id": "bottes-et-corde-de-pieter"
       }
      ]
     }
@@ -1330,32 +1629,38 @@
     {
      "carriere": "soldat",
      "plan": "soldat",
-     "espece": "humains-reiklander"
+     "espece": "humains-reiklander",
+     "px": 200
     },
     {
      "carriere": "chasseur",
      "plan": "chasseur",
-     "espece": "humains-reiklander"
+     "espece": "humains-reiklander",
+     "px": 200
     },
     {
      "carriere": "medecin",
      "plan": "medecin",
-     "espece": "humains-reiklander"
+     "espece": "humains-reiklander",
+     "px": 200
     },
     {
      "carriere": "voleur",
      "plan": "voleur",
-     "espece": "humains-reiklander"
+     "espece": "humains-reiklander",
+     "px": 200
     },
     {
      "carriere": "duelliste",
      "plan": "duelliste",
-     "espece": "humains-reiklander"
+     "espece": "humains-reiklander",
+     "px": 200
     },
     {
      "carriere": "eclaireur",
      "plan": "eclaireur",
-     "espece": "humains-reiklander"
+     "espece": "humains-reiklander",
+     "px": 200
     }
    ]
   },
@@ -1365,7 +1670,8 @@
     {
      "count": 2,
      "carriere": "mendiant",
-     "espece": "humains-reiklander"
+     "espece": "humains-reiklander",
+     "px": 200
     }
    ]
   },
@@ -1376,7 +1682,8 @@
      "count": 4,
      "carriere": "hors-la-loi",
      "plan": "hors-la-loi",
-     "espece": "humains-reiklander"
+     "espece": "humains-reiklander",
+     "px": 200
     }
    ]
   },
@@ -1387,7 +1694,8 @@
      "count": 4,
      "carriere": "hors-la-loi",
      "plan": "hors-la-loi",
-     "espece": "humains-reiklander"
+     "espece": "humains-reiklander",
+     "px": 200
     },
     {
      "franc": "geolier-a-louer"
@@ -1430,26 +1738,6 @@
    "id": "recrues-du-petit-moot",
    "recrues": [
     {
-     "carriere": "voleur",
-     "plan": "voleur",
-     "espece": "halflings"
-    },
-    {
-     "carriere": "eclaireur",
-     "plan": "eclaireur",
-     "espece": "halflings"
-    },
-    {
-     "carriere": "herboriste",
-     "plan": "herboriste",
-     "espece": "halflings"
-    },
-    {
-     "carriere": "milicien",
-     "plan": "milicien",
-     "espece": "halflings"
-    },
-    {
      "franc": "halfling-a-louer"
     }
    ]
@@ -1461,7 +1749,8 @@
      "count": 3,
      "carriere": "gladiateur",
      "plan": "gladiateur",
-     "espece": "humains-reiklander"
+     "espece": "humains-reiklander",
+     "px": 200
     },
     {
      "franc": "gladiateur-a-louer"
@@ -1475,13 +1764,15 @@
      "count": 2,
      "carriere": "soldat",
      "plan": "soldat",
-     "espece": "humains-reiklander"
+     "espece": "humains-reiklander",
+     "px": 200
     },
     {
      "count": 2,
      "carriere": "spadassin",
      "plan": "spadassin",
-     "espece": "humains-reiklander"
+     "espece": "humains-reiklander",
+     "px": 200
     }
    ]
   },
@@ -1608,6 +1899,191 @@
    "recrues": [
     {
      "franc": "comtesse-marianna"
+    }
+   ]
+  },
+  {
+   "id": "aguerris-bande-de-mordheim",
+   "recrues": [
+    {
+     "carriere": "soldat",
+     "plan": "soldat",
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "hache"
+       }
+      }
+     },
+     "count": 2,
+     "niveau": 2
+    },
+    {
+     "carriere": "arquebusier",
+     "plan": "arquebusier",
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "epee"
+       }
+      }
+     },
+     "count": 2,
+     "niveau": 2
+    }
+   ]
+  },
+  {
+   "id": "aguerris-mercenaires-de-marienburg",
+   "recrues": [
+    {
+     "carriere": "spadassin",
+     "plan": "spadassin",
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "masse"
+       }
+      }
+     },
+     "count": 2,
+     "niveau": 2
+    },
+    {
+     "carriere": "arquebusier",
+     "plan": "arquebusier",
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "epee"
+       }
+      }
+     },
+     "count": 2,
+     "niveau": 2
+    }
+   ]
+  },
+  {
+   "id": "aguerris-soeurs-de-sigmar",
+   "recrues": [
+    {
+     "carriere": "soeur-de-sigmar",
+     "plan": "nonne-de-sigmar",
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "marteau_guerre"
+       }
+      }
+     },
+     "count": 2,
+     "niveau": 2
+    }
+   ]
+  },
+  {
+   "id": "aguerris-repurgateurs",
+   "recrues": [
+    {
+     "carriere": "fanatique-religieux",
+     "plan": "fanatique-religieux",
+     "count": 2,
+     "niveau": 2
+    },
+    {
+     "carriere": "flagellant",
+     "plan": "flagellant",
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "epee"
+       }
+      }
+     },
+     "count": 2,
+     "niveau": 2
+    }
+   ]
+  },
+  {
+   "id": "aguerris-culte-des-possedes",
+   "recrues": [
+    {
+     "carriere": "cultiste-du-chaos",
+     "plan": "cultiste-du-chaos",
+     "count": 2,
+     "niveau": 2
+    },
+    {
+     "count": 2,
+     "carriere": "ame-damnee",
+     "plan": "ame-damnee",
+     "niveau": 2
+    }
+   ]
+  },
+  {
+   "id": "aguerris-clan-eshin",
+   "recrues": [
+    {
+     "carriere": "skaven",
+     "plan": "skaven",
+     "espece": "skavens",
+     "count": 2,
+     "niveau": 2
+    },
+    {
+     "carriere": "coureur-d-egouts",
+     "plan": "coureur-d-egouts",
+     "espece": "skavens",
+     "count": 2,
+     "niveau": 2
+    }
+   ]
+  },
+  {
+   "id": "aguerris-morts-vivants",
+   "recrues": [
+    {
+     "carriere": "goule-de-crypte",
+     "plan": "goule-de-crypte",
+     "espece": "goules",
+     "count": 2,
+     "niveau": 2
+    },
+    {
+     "carriere": "rebut",
+     "plan": "rebut",
+     "count": 2,
+     "niveau": 2
+    }
+   ]
+  },
+  {
+   "id": "aguerris-peaux-vertes",
+   "recrues": [
+    {
+     "count": 2,
+     "carriere": "guerrier-orc",
+     "plan": "guerrier-orc",
+     "espece": "orcs",
+     "niveau": 2
+    },
+    {
+     "count": 2,
+     "carriere": "archer-orc",
+     "plan": "archer-orc",
+     "espece": "orcs",
+     "niveau": 2
+    }
+   ]
+  },
+  {
+   "id": "tireur-au-jezail",
+   "recrues": [
+    {
+     "franc": "tireur-au-jezail"
     }
    ]
   }

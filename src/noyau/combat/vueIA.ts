@@ -2,7 +2,6 @@ import { placeAPrendre, stationsAPrendre } from '../stationABord';
 import { partsDuSort } from '../../engine/grimoire';
 import type { StationAPrendre } from '../stationABord';
 import { traitsPortes } from '../../engine/talentsPossedes';
-import { gestesDesEffets } from '../../engine/gesteOffert';
 import type { BattleState } from '../etat';
 import { tourEnCoursDe } from '../etat';
 import type { Get } from '../flowTypes';
@@ -95,6 +94,7 @@ import { moveEnv } from '../monde/combatGeometry';
 import { combatAdvanceBlocked } from '../combatGate';
 import { perceivedTiles } from '../visionState';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
+import { gestesAuGreDe } from '../visee';
 import { aiDriven } from '../netOwnership';
 import {
   gratuiteDeLaPrise,
@@ -304,7 +304,8 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
   const squad = battle.combatants.filter((c) => campOf(c) === campOf(enemy) && !isOutOfAction(c, get().catalogue) && c.pos && c.id !== enemy.id);
   const pulsion = ciblesDePulsion(enemy, battle.combatants, get().catalogue); // #3045
   // Sans manœuvre sur soi ni geste offert, rien à demander à la barre.
-  const ouvertes = selfManeuversOf(enemy, get().catalogue).length || gestesDesEffets(enemy).length
+  const gestes = gestesAuGreDe(get(), enemy, get().catalogue);
+  const ouvertes = selfManeuversOf(enemy, get().catalogue).length || gestes.length
     ? offresDeLActif({ active: enemy, battle, scene, netMode: get().net.mode, gameTime: get().gameTime, state: get() }).filter((o) => o.gate.ok)
     : [];
   const surSoi = ouvertes.flatMap(({ args: { maneuverId } }) => {
@@ -458,17 +459,17 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
     servablePostes: servablePostes(get().scene, enemy, battle.combatants, get().catalogue).filter(({ hull, poste }) => !poste.station && !equipeComplete(poste, battle.combatants, get().catalogue)
       && !enfreint(enemy, [portDe([poste.item])], get().gameTime, get().catalogue)
       && !(poste.item.kind === 'melee' && assiege(battle, enemy) && machineSansEmploi(battle, scene, hull.pos!, heroes, get().catalogue))).map(({ hull, poste }) => ({ hullId: hull.id, posteUid: poste.item.uid })),
-    // Les manœuvres sur soi et les gestes de ses effets que la barre du joueur lui offre ouverts, désignés par leur argument
+    // Les manœuvres sur soi et les gestes à son gré que la barre du joueur lui offre ouverts, désignés par leur argument
     // (`maneuverId`, `gesteOffertId`) (#5042).
     manoeuvresSurSoiOffertes: surSoi,
     arriveesDesManoeuvres: Object.fromEntries(selfManeuversOf(enemy, get().catalogue).filter((m) => surSoi.includes(m.id)).map((m) =>
       [m.id, arriveeEsperee(get, enemy, maneuverEffects(m).flatMap((e) => spellOps(e.flow, 'caster'))).arrivee])),
     gestesOfferts: ouvertes.flatMap(({ args: { gesteOffertId, targetId } }) => {
-      const geste = gesteOffertId && gestesDesEffets(enemy).find((g) => g.id === gesteOffertId);
+      const geste = gesteOffertId && gestes.find((g) => g.id === gesteOffertId);
       if (!geste) return [];
       const lancer = flowPorteUneOp(geste.effet.gesteOffert.flow, (o) => o.op === 'deplacerLaZone') ? lancerDe(geste.effet) : undefined;
       const zone = lancer && { couverts: meilleureZone(get, lancer)?.couverts.map((c) => c.id) ?? [], flow: zonesDuLancer(battle, lancer)[0]?.perRound };
-      return [{ gesteId: geste.id, ...(targetId ? { cibleId: targetId } : {}), ...(zone ? { zone } : {}) }];
+      return [{ gesteId: geste.id, geste: geste.effet.gesteOffert, ...(targetId ? { cibleId: targetId } : {}), ...(zone ? { zone } : {}) }];
     }),
     // Une attaque `surLeTrajet` que seul le trajet lui ferme se juge aussi d'où un Mouvement la mènerait. SWC 06 l.83
     attaquesDeZone: availableAttacks(scene, enemy, battle, get().catalogue).flatMap((o) => {

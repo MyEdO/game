@@ -104,11 +104,11 @@ describe('la cité vue du camp (MyEdO/game#7875)', () => {
     expect(cite(o, 'porte-sud').choisi).toMatchObject({ menaces: [], lignes: expect.arrayContaining([expect.objectContaining({ nom: expect.stringMatching(/^De passage : /), dit: expect.stringContaining('cette semaine') })]) });
   });
 
-  it('la bourse dit la fin de la semaine : la paie d’abord, en perte, puis ce que rapportent les quartiers ; elle manque quand la paie la dépasse', () => {
+  it('la bourse dit la fin de la semaine : les repas d’abord, en perte, nuls gages sans franc-tireur, puis ce que rapportent les quartiers ; elle manque quand les repas la dépassent', () => {
     const o = campagneDe('clan-eshin');
     prendre(o, 'porte-sud', 'clan-eshin');
     const lignes = () => bourseDeLaBande(o.partie.etat()).fin!.comptes.lignes!.map((l) => [l.nom, l.ton]);
-    const paie = [[t('ecran.bourse'), undefined], [t('ecran.gages'), 'perte'], [t('ecran.bourse.repas'), 'perte']];
+    const paie = [[t('ecran.bourse'), undefined], [t('ecran.bourse.repas'), 'perte']];
     expect([lignes(), bourseDeLaBande(o.partie.etat()).fin!.manque]).toEqual([[...paie, [t('ecran.bourse.quartiers'), undefined], [t('ecran.bourse.reste'), 'somme']], null]);
     const vider = <H extends { items?: { money?: unknown }[] }>(h: H): H => ({ ...h, items: h.items?.map((i) => (i.money ? { ...i, money: { gold: 0, silver: 0, brass: 0 } } : i)) });
     changer(o.partie, ({ party, compagnies }) => ({ party: party.map(vider), compagnies: compagnies.map((c) => ({ ...c, reserve: c.reserve.map((m) => ({ ...m, heros: vider(m.heros) })) })) }));

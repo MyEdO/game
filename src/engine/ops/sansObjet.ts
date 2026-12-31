@@ -50,7 +50,7 @@ import { porteurDIvresse } from '../drunkenness';
 import { peutEtreRanime } from '../fortune';
 import { infectionsActives, maladieSansRemede } from '../disease';
 import { occurrenceARegenerer } from '../regeneration';
-import { fractureAAbreger, guerieParUnSoinDeCritique, lesionAAbreger } from '../trauma';
+import { fractureAAbreger, guerieParUnSoinDeCritique, lesionAAbreger, protheseAPoser, surgeryTraumas } from '../trauma';
 import { ouvrageAAmeliorer } from '../activities';
 import { MINUTES_PER_DAY } from '../clock';
 import { campOf } from '../relations';
@@ -450,7 +450,7 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
     case 'muerLaMaladie': return maladiesAGuerir(c, o.disease.id, undefined, cat).length ? null : { op: 'cureDisease' };
     case 'cureCriticalWound':
       if (o.sequelle) return (c.traumas ?? []).some((tr) => tr.traumaId === o.sequelle!.id) ? null : { op: 'cureCriticalWound' };
-      return (o.regeneration ? occurrenceARegenerer(c) !== undefined : (c.caracteristiquesPerdues ?? []).some((p) => p.regain.soinDeCritique) || (c.traumas ?? []).some((tr) => guerieParUnSoinDeCritique(tr, cat))) && comptePositif(o.count ?? 1, o.countParDR, ctx) ? null : { op: 'cureCriticalWound' };
+      return (o.regeneration ? occurrenceARegenerer(c) !== undefined : (c.caracteristiquesPerdues ?? []).some((p) => p.regain.soinDeCritique) || (c.traumas ?? []).some((tr) => guerieParUnSoinDeCritique(tr, cat)) || (o.chirurgie && surgeryTraumas(c).length > 0) || (o.prothese && protheseAPoser(c) !== undefined)) && comptePositif(o.count ?? 1, o.countParDR, ctx) ? null : { op: 'cureCriticalWound' };
     case 'ouvrageEnCours': {
       const vise = ouvrageAAmeliorer(c, o, cat);
       return 'cause' in vise ? { op: 'ouvrageEnCours', cause: vise.cause } : null;

@@ -50,6 +50,7 @@ import { creerActionsDEntreeEnScene } from './entreeEnScene';
 import { creerActionsDInterlude } from './interlude/cloture';
 import { creerActionsDesFaveurs } from './favorFlow';
 import { creerActionsDuGroupe } from './partyFlow';
+import { creerActionsDeLOffre } from './offreDeRecrues';
 import { creerActionsDeLEchangeDePiece } from './echangeDePiece';
 import { creerActionsDuNavireDeCampagne } from './navireDeCampagne';
 import { creerActionsDesPossessions } from './possessionsFlow';
@@ -195,6 +196,7 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerActionsDeBatailleDeMasse(get, set),
     ...creerActionsDesFaveurs(get, set),
     ...creerActionsDuGroupe(get, set),
+    ...creerActionsDeLOffre(get, set),
     ...creerActionsDeLaCreation(get, set),
     ...creerSuiteDesBrouillons(get, set),
     ...creerLaLevee(get, set),

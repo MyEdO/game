@@ -7,13 +7,13 @@
  */
 import type { RaisonDuRefus } from '../engine/journal';
 import type { Combatant } from '../engine/types';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { IdDeMembre } from './designations';
-import { objetsManquants, offreDAchat, suivreLePlan, type AchatDObjet, type CanalDAchat, type RepriseDuPlan, type SelectionDuJeu } from './monde/planDuNiveau';
+import { niveauxAEquiper, objetsManquants, offreDAchat, planDe, suivreLePlan, type CanalDAchat, type RepriseDuPlan, type SelectionDuJeu } from './monde/planDuNiveau';
 import type { Cloture } from './pendings/cloture';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { gabaritDObjet } from '../engine/items/gabarit';
@@ -26,7 +26,7 @@ import { metaDesVoyageurs } from './voyageursDuTrajet';
 import { lignesDuLieu, selectionDuLieu, type LigneDAchat } from './merchantFlow';
 import { tenirSiMieux, porterSiPossible } from './affairesDesMorts';
 import { auxEtalsDuLieu, enStock, faireReparer, fermerLEtal, payerALEtal } from './achatsALEtal';
-import { compagnieDeLaPlace, membreParId, placeDuHeros } from './compagnies';
+import { compagnieDeLaPlace, compagnieParId, membreParId, placeDuHeros } from './compagnies';
 import {
   piloteIAAgit,
   withActingSeat,
@@ -37,6 +37,8 @@ import { refuserGeste } from './refusVisible';
 import { bourseBrass, bourseOf } from '../engine/bourse';
 import { joursParSemaine } from '../engine/clock';
 import { toBrass } from '../engine/money';
+import { catalogEntryOf } from '../engine/articles';
+import { heroCombatMount } from '../engine/mountTravel';
 import { coutDUnJour } from '../engine/trainDeVie';
 import { nomDe } from '../engine/nom';
 import { refKey } from '../engine/careerSlots';
@@ -51,10 +53,9 @@ function empreinteDAchat(s: Jeu, heroId: string): string {
   return JSON.stringify([c.xp ?? 0, c.spells ?? [], (c.items ?? []).map((i) => [i.uid, !!i.equipped]), bourseOf(c)]);
 }
 
-/** L'achat de l'objet `a` par le héros `heroId`, de sa bourse, au premier étal du lieu de sa compagnie qui le porte
+/** L'achat de l'article `article` par le héros `heroId`, de sa bourse, au premier étal du lieu de sa compagnie qui le porte
  *  (`auxEtalsDuLieu`). */
-function acheterLObjet(actions: ActionsDuNoyau, get: Get, heroId: string, a: AchatDObjet): RaisonDuRefus | null {
-  const article = refKey(a.ref.id, a.ref.spec);
+function acheterLArticle(actions: ActionsDuNoyau, get: Get, heroId: string, article: string): RaisonDuRefus | null {
   const compagnie = compagnieDeLaPlace(get(), garanti(placeDuHeros(get(), heroId), heroId, 'héros placé'));
   return auxEtalsDuLieu(actions, get, compagnie, () => {
     if (!enStock(get(), article)) return undefined;
@@ -63,7 +64,7 @@ function acheterLObjet(actions: ActionsDuNoyau, get: Get, heroId: string, a: Ach
 }
 
 /** Le canal d'achat du noyau (`CanalDAchat`) au héros `heroId` : l'achat de PX joue le geste de son offre (`offreDAchat`),
- *  l'objet la suite de l'étal du lieu (`acheterLObjet`), par les seuls verbes `actions`. Le refus de l'offre se rend ; un
+ *  l'objet la suite de l'étal du lieu (`acheterLArticle`), par les seuls verbes `actions`. Le refus de l'offre se rend ; un
  *  verbe joué qui ne change ni PX, ni objets, ni bourse au héros (`empreinteDAchat`) rend un refus, son propre refus allant
  *  au siège qui le capte (`refuserGeste`). L'étal ne reste jamais ouvert. MyEdO/game#5214 */
 export function canalDuNoyau(actions: ActionsDuNoyau, get: Get, heroId: string): CanalDAchat {
@@ -77,7 +78,7 @@ export function canalDuNoyau(actions: ActionsDuNoyau, get: Get, heroId: string):
       const avant = empreinteDAchat(get(), heroId);
       let refus: RaisonDuRefus | null = null;
       if (offre) (actions[offre.geste.verbe] as (...x: unknown[]) => void)(...offre.geste.args);
-      else if (a.genre === 'objet') refus = acheterLObjet(actions, get, heroId, a);
+      else if (a.genre === 'objet') refus = acheterLArticle(actions, get, heroId, refKey(a.ref.id, a.ref.spec));
       fermerLEtal(actions, get);
       if (refus) return refus;
       return empreinteDAchat(get(), heroId) === avant ? { motif: 'achatSansEffet', qui: nom } : null;
@@ -92,8 +93,8 @@ function sansLotEntame(c: Combatant, cat: Catalogue): Combatant {
 }
 
 /** Le membre `heroId`, qui tient sa bourse (`tientSaBourse`), porte et prend en main ce qu'il possède (`porterSiPossible`, `tenirSiMieux`), fait
- *  réparer ce qu'il a d'abîmé (`faireReparer`) puis achète aux étals du lieu chaque objet qui manque à son plan (`objetsManquants`), une munition sous son lot plein comprise (`sansLotEntame`), dans l'ordre du plan, porté ou tenu, tant que sa bourse
- *  garde une semaine de vie (`coutDUnJour`) ; un objet absent ou trop cher attend. LDB 57 l.36 ; MyEdO/game#7875 */
+ *  réparer ce qu'il a d'abîmé (`faireReparer`) puis achète aux étals du lieu chaque objet qui manque à son plan (`objetsManquants`), une munition sous son lot plein comprise (`sansLotEntame`), ceux de son niveau puis des suivants (`niveauxAEquiper`), porté ou tenu, tant que sa bourse
+ *  garde une semaine de vie (`coutDUnJour`) ; un objet absent ou trop cher attend, comme ce que paie la réserve de la bande (`LigneDAchat.coffre`), où seul le pilote puise. LDB 57 l.36 ; MyEdO/game#7875 */
 export function sEquiperDeSaBourse(actions: ActionsDuNoyau, get: Get, heroId: string): void {
   const membre = () => garanti(membreParId(get(), heroId), heroId, 'membre à gages');
   const { catalogue } = get();
@@ -102,17 +103,39 @@ export function sEquiperDeSaBourse(actions: ActionsDuNoyau, get: Get, heroId: st
     else tenirSiMieux(actions, get, heroId, uid);
   }
   const reserve = coutDUnJour(membre(), catalogue) * joursParSemaine(catalogue);
-  faireReparer(actions, get, compagnieDeLaPlace(get(), garanti(placeDuHeros(get(), heroId), heroId, 'héros placé')), reserve, heroId);
+  const compagnie = compagnieDeLaPlace(get(), garanti(placeDuHeros(get(), heroId), heroId, 'héros placé'));
+  faireReparer(actions, get, compagnie, reserve, heroId);
   const canal = canalDuNoyau(actions, get, heroId);
+  const puise = !!compagnieParId(get(), compagnie)?.pilotage;
   let lignes: LigneDAchat[] | undefined;
-  for (const ref of objetsManquants(() => sansLotEntame(membre(), catalogue), catalogue)) {
-    const prix = (lignes ??= lignesDuLieu(get(), heroId)).find((l) => l.id === refKey(ref.id, ref.spec) && l.refus === null)?.prix;
-    if (!prix || toBrass(prix) + reserve > bourseBrass(membre())) continue;
-    const avant = new Set(membre().items?.map((i) => i.uid));
-    if (canal.acheter({ genre: 'objet', ref })) return;
-    for (const { uid } of membre().items?.filter((i) => !avant.has(i.uid)) ?? []) tenirSiMieux(actions, get, heroId, uid);
-    lignes = undefined;
+  const plan = planDe(membre(), catalogue);
+  for (const careerLevel of plan ? niveauxAEquiper(plan, membre().careerLevel ?? 1) : []) {
+    for (const ref of objetsManquants(() => ({ ...sansLotEntame(membre(), catalogue), careerLevel }), catalogue)) {
+      const prix = (lignes ??= lignesDuLieu(get(), heroId)).find((l) => l.id === refKey(ref.id, ref.spec) && l.refus === null && (puise || !l.coffre))?.prix;
+      if (!prix || toBrass(prix) + reserve > bourseBrass(membre())) continue;
+      const avant = new Set(membre().items?.map((i) => i.uid));
+      if (canal.acheter({ genre: 'objet', ref })) return;
+      for (const { uid } of membre().items?.filter((i) => !avant.has(i.uid)) ?? []) tenirSiMieux(actions, get, heroId, uid);
+      lignes = undefined;
+    }
   }
+}
+
+/** Le héros `heroId`, à pied (`heroCombatMount`), achète de sa bourse la bête la plus chère que vende le lieu et qui le portera, une semaine de vie gardée.
+ *  MyEdO/game#5215 */
+export function prendreUneMonture(actions: ActionsDuNoyau, get: Get, heroId: string): void {
+  const s = get(), { catalogue: cat } = s, h = garanti(membreParId(s, heroId), heroId, 'cavalier');
+  if (heroCombatMount(h, s.possessions, cat)) return;
+  const reserve = coutDUnJour(h, cat) * joursParSemaine(cat);
+  const portera = (article: string) => {
+    const bete = catalogEntryOf(article, cat)?.unit;
+    if (bete?.kind !== 'bete') return false;
+    const { dresse } = garanti(entreeDe('creatures', bete.id, cat)?.purchase, article, 'bête en vente');
+    return heroCombatMount(h, [{ uid: article, nature: 'bete', ref: { id: bete.id }, ownerId: heroId, location: { kind: 'avec-son-proprietaire' }, items: [], learnedTraits: dresse }], cat) !== undefined;
+  };
+  const [ligne] = lignesDuLieu(s, heroId).flatMap(({ id, prix, refus }) => (refus === null && prix && portera(id) ? { id, prix: toBrass(prix) } : []))
+    .filter(({ prix }) => prix + reserve <= bourseBrass(h)).sort((a, b) => b.prix - a.prix);
+  if (ligne) acheterLArticle(actions, get, heroId, ligne.id);
 }
 
 /** Refus du verbe `suivreLePlanDuHeros` au membre `membreId` : membre inconnu, en combat, ou sous une fenêtre qui tient la

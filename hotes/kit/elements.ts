@@ -92,6 +92,7 @@ export interface DessinsDeLHote {
   paysage: (couches: readonly string[]) => string;
   portrait: (combattant: string, taille?: NonNullable<Parameters<typeof portraitDuKit>[2]>['taille'], choisi?: boolean) => string;
   figurine?: (combattant: string, versLaGauche?: boolean) => string;
+  chevrons?: (combattant: string) => number | undefined;
   objet?: (id: string) => string | undefined;
   arme?: (combattant: string) => string | undefined;
   pnj?: (role: RoleDuDecor, enPied?: boolean) => string;

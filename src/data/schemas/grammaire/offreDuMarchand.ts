@@ -33,9 +33,11 @@ export const tarifSchema = nommerChamps(z.strictObject({
   objet: ref('trapping', undefined, INSTANCIABLE_PAR_ID),
   price: moneySchema,
   availability: availabilitySchema,
+  /** Ce que la réserve de la bande donne pour un exemplaire, en plus de son prix (`noyau/coffre.ts`). MyEdO/game#5215 */
+  coffre: nommerChamps(z.strictObject({ objet: ref('trapping'), count: z.number().int().positive() }), { objet: { label: 'objet' }, count: { label: 'nombre' } }).optional(),
   /** ADE II 21 l.43-52 */
   nonIdentifie: z.literal(true).optional(),
-}), { objet: { label: 'objet' }, price: { label: 'prix' }, availability: { label: 'disponibilité' }, nonIdentifie: { label: 'vendu non identifié', hint: 'Le marchand annonce la magie de l’objet sans dire ce qu’elle fait' } });
+}), { objet: { label: 'objet' }, price: { label: 'prix' }, availability: { label: 'disponibilité' }, coffre: { label: 'pris à la réserve', hint: 'Ce que la bande qui achète tire de sa réserve pour chaque exemplaire' }, nonIdentifie: { label: 'vendu non identifié', hint: 'Le marchand annonce la magie de l’objet sans dire ce qu’elle fait' } });
 
 /** Les tarifs propres d'un marchand, un par objet. */
 export const tarifsSchema = listeCle(tarifSchema, { nom: 'objet', de: (x) => x.objet.id });

@@ -737,6 +737,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     // La compagnie de destination d'une recrue (2ᵉ argument) en est le sujet.
     ['recruterLeHeros', { ...TOUJOURS, sujets: (_s, args) => [idArg(args[1])] }],
     ['renvoyerLeHeros', COMPOSITION_PAR_ARG0],
+    ['changerLaMutation', TOUJOURS],
     ['remplacerLeHeros', COMPOSITION_PAR_ARG0],
     ['engagerLeHeros', COMPOSITION_PAR_ARG0],
     ['mettreEnReserve', COMPOSITION_PAR_ARG0],

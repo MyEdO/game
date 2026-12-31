@@ -14,6 +14,12 @@ import { lieuxParDistance, otherEnd, placeById, routesConnues, routesFrom, type 
 export const campDe = (s: Pick<Jeu, 'reglageDuTour'>, c: Pick<Compagnie, 'camp' | 'position'>): IdDeLieu | undefined =>
   (s.reglageDuTour?.depuisLeCamp ? c.camp ?? c.position?.lieu : undefined);
 
+/** La compagnie `c` passe-t-elle à son camp le tour en cours : elle s'y tient, sur un ordre qui n'est pas d'en sortir. PUR. MyEdO/game#5215 */
+export function passeLeTourAuCamp(s: Pick<Jeu, 'reglageDuTour' | 'tourDeCampagne'>, c: Compagnie): boolean {
+  const camp = campDe(s, c), ordre = s.tourDeCampagne?.ordres[c.id];
+  return camp !== undefined && camp === c.position?.lieu && ordre !== undefined && ordre.verbe !== 'sortir' && ordre.verbe !== 'camper';
+}
+
 /** Le lieu `p` est-il de ceux où l'on sort : il porte un site à fouiller. PUR. */
 export const seParcourt = (p: Pick<MapPlace, 'site'>): boolean => p.site !== undefined;
 

@@ -689,7 +689,7 @@ export const TABLES = {
       if (!ctx || !caster) return;
       const { catalogue } = get();
       const tenue = step.chosen === 'relancer' && !!relanceTenueDe(caster, 'imparfaite', undefined, catalogue);
-      const rune = step.chosen === 'relancer' && !tenue ? relanceGratuite(caster, undefined, true, { domaine: domaineDuContrecoup(caster, ctx, catalogue) }) : undefined;
+      const rune = step.chosen === 'relancer' && !tenue ? relanceGratuite(caster, undefined, true, { domaine: domaineDuContrecoup(caster, ctx, catalogue) }, catalogue) : undefined;
       const { jetImpose: _jet, tirageGarde: _garde, ...aNeuf } = ctx;
       const tirage = tableStep({ ...miscastTableSpec(caster, tenue ? { ...aNeuf, tirageGarde: true } : rune ? aNeuf : ctx, `${step.id}-table`, catalogue), meta: step.meta });
       return { ...(tirage ? { insert: [tirage], suite: [] } : {}), applique: rune && consommerLaRelance(caster, rune) ? [finDEffet(caster, rune)] : [] };

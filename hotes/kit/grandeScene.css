@@ -167,6 +167,11 @@
 /* la bande qui se fonde : l'écu de sa faction */
 .gs-devise { display: flex; align-items: center; gap: calc(10 * var(--u)); }
 .gs-devise > .ecu { flex: none; width: calc(30 * var(--u)); height: calc(35 * var(--u)); }
+.gs-fondation h3 > small { float: right; font: inherit; font-weight: 400; color: var(--gs-os-2); }
+.gs-choix-de-recrue { display: grid; gap: calc(3 * var(--u)); margin: 0 calc(32 * var(--u)); }
+.gs-chrome .gs-choix-de-recrue > .gs-ligne { min-height: max(34px, calc(40 * var(--u))); padding: calc(3 * var(--u)) calc(14 * var(--u)); }
+.gs-choix-de-recrue .gs-marques > em { color: var(--gs-os); }
+.gs-choix-de-recrue .gs-marques > em + span { display: inline-block; min-width: calc(150 * var(--u)); text-align: right; }
 /* la création d'un personnage : lui et ses étapes, ce qui se choisit, ce que le livre en dit */
 :is(.gs-fondation, .gs-creation) { --texte: max(16px, calc(22 * var(--u))); --mot: max(14px, calc(18 * var(--u))); }
 .gs-creation { grid-template-columns: calc(350 * var(--u)) minmax(0, 1fr) calc(440 * var(--u)); }
@@ -252,6 +257,8 @@
 .gs-compagnon > b { font: 500 max(16px, calc(min(28, 190 / var(--colonnes, 1)) * var(--u)))/1.05 "Grenze Gotisch", serif; overflow-wrap: break-word; }
 .gs-compagnon > span:not(.gs-pied, .gs-vie, .gs-mesure) { margin-top: calc(2 * var(--u)); font: max(14px, calc(18 * var(--u)))/1.2 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
 .gs-compagnon > .gs-vie { flex: none; margin-top: calc(8 * var(--u)); }
+.gs-compagnon > .gs-places { display: flex; align-items: center; justify-content: center; gap: calc(5 * var(--u)); font-weight: 700; }
+.gs-places > svg { width: 1em; height: 1em; color: var(--gs-or); }
 .grande-scene .gs-compagnon.gs-libre { border: 1px dashed var(--gs-rond); background: rgba(var(--gs-fond), .6); }
 .grande-scene .gs-compagnon.gs-libre > .gs-pied > svg.figurine { filter: brightness(0) !important; opacity: .5; }
 /* le carnet : ce que le groupe suit à gauche, ce qui est ouvert à côté, le lieu au-delà */
@@ -549,7 +556,8 @@ h3 + .gs-entrees { flex: none; max-height: none; }
   .gs-compagnie:not(.gs-fondation, .gs-domaine) > .gs-rang:has(> :nth-child(4)) { grid-auto-rows: minmax(calc(290 * var(--u)), 1fr); }
   .gs-compagnie:not(.gs-domaine) .gs-scores { --par-rang: 6 !important; }
   .gs-compagnie:not(.gs-domaine) .gs-scores:not(:has(> :nth-child(5))) { --par-rang: 4 !important; }
-  .gs-compagnie.gs-fondation { grid-template-rows: auto minmax(0, .5fr) minmax(0, 1fr); }
+  .gs-compagnie.gs-fondation { grid-template-rows: auto minmax(0, .62fr) minmax(0, 1fr); }
+  .gs-chrome.gs-fondation .gs-corps > .gs-ligne { min-height: 0; padding-block: 2px; }
   .gs-compagnie.gs-fondation > .gs-rang { grid-auto-rows: minmax(calc(250 * var(--u)), 1fr); }
   .gs-bande-en-semaine > .gs-rang { grid-auto-rows: calc(400 * var(--u)); margin-top: 0; padding-top: calc(10 * var(--u)); overflow: visible; }
   .gs-hommes > div { grid-template-columns: minmax(0, 1fr); max-height: none; }

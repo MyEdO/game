@@ -26,14 +26,13 @@ import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { combatParReprise, jouerLeCombat } from '../../../src/hote/combat';
 import { auSiege } from '../../../src/hote/geste.testkit';
 import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
-import { lierAuChef } from '../../../src/hote/joueurDeCampagne';
 import { rouvrirLaSauvegarde, type PartieAuGroupe } from '../../../src/hote/partie';
 import { choisirSansJoueur, jouerLesGestesAttendus } from '../../../src/hote/rencontre';
 import { jouerLeTourDeCampagne, ouvrirLaRencontre, rendreLeRapport } from '../../../src/hote/tour';
 import { REGLAGES } from '../contenu';
 import { COMPOSITION, type Bande } from '../livre';
 import { brouillonLeve, JEU, leverLaBande, leverLeMembre } from '../partie';
-import { IA_EN_LIGNE, ouvrirLaCampagne, recharger, sauver } from './bandes.testkit';
+import { fonder as fonderLaBande, IA_EN_LIGNE, ouvrirLaCampagne, recharger, sauver } from './bandes.testkit';
 import { attaquerAuCroisement, draineLeTour, resoudreAuSiege } from '../../../src/tourAuSiege.testkit';
 
 const QUAND = '2026-01-01T00:00:00.000Z';
@@ -52,18 +51,8 @@ const auRepos = (o: PartieDeLHote) => {
   draineLeTour(o);
   jouerLesGestesAttendus(o, [], { choisir: choisirSansJoueur }, () => null);
 };
-/** Fonde la bande de `o` : son chef, les recrues de son campement, quatre engagées que leur Conscience professionnelle garde. */
-const fonder = (o: PartieDeLHote) => {
-  leverLeMembre(o, brouillonLeve(o, o.partie.tirerUnBrouillon()));
-  if (!etat(o).lieuOuvert) auSiege(o, 'ouvrirLeLieu');
-  auSiege(o, 'prendreLOffre', ['campement', 'recruter']);
-  for (const c of candidatsOfferts(etat(o)).filter((x) => !x.refus)) {
-    if (membres(o, etat(o).compagnieDuGroupe).length === 5) break;
-    auSiege(o, c.engagement.type, [...c.engagement.args]);
-    if (membres(o, etat(o).compagnieDuGroupe).includes(c.id)) auSiege(o, 'engagerLeHeros', [c.id]);
-  }
-  lierAuChef(o, etat(o).compagnieDuGroupe, null);
-};
+/** Fonde la bande de `o`, cinq membres. */
+const fonder = (o: PartieDeLHote) => fonderLaBande(o, 5);
 const membres = (o: PartieAuGroupe, id: string) => effectifDeLaCompagnie(etat(o), id).map((h) => h.id).sort();
 
 describe('une bande de Malepierre chez son joueur', () => {
@@ -90,7 +79,7 @@ describe('une bande de Malepierre chez son joueur', () => {
     const deLHote = membres(o, etat(o).compagnieDuGroupe);
     expect(siens.every((id) => plusGrandRangPorte(id) >= debut && plusGrandRangPorte(id) < debut + PLAGE_D_IDS)).toBe(true);
     expect(o.partie.rendreLaBande(sauver(chez, QUAND)).refus).toBeUndefined();
-    expect([siens.length, membres(o, bande), bourseDeLaCompagnie(etat(o), bande), membres(o, etat(o).compagnieDuGroupe)]).toEqual([4, siens, bourse, deLHote]);
+    expect([siens.length, membres(o, bande), bourseDeLaCompagnie(etat(o), bande), membres(o, etat(o).compagnieDuGroupe)]).toEqual([5, siens, bourse, deLHote]);
     const ici = compagnieParId(etat(o), bande)!.position!.lieu;
     expect(etat(o).compagnies.filter((c) => c.candidats && c.position?.lieu === ici).flatMap((c) => membres(o, c.id)), 'ses candidats restants').toEqual(candidats);
     const tous = etat(o).compagnies.flatMap((c) => membres(o, c.id));

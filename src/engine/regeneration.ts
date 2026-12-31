@@ -16,6 +16,7 @@ import {
   traumaById,
   traumaFicheById,
 } from './trauma';
+import type { OpDe } from './ops/application';
 import { CHAR_KEYS, type Combatant, type Trauma } from './types';
 
 /** Les occurrences dont la séquelle `t` garde la trace : celles de ses parts, la sienne, ou elle seule pour une lésion de
@@ -33,6 +34,15 @@ export function occurrenceARegenerer(c: Combatant): string | undefined {
     ...c.conditions.flatMap((x) => (x.pionsLies ?? []).flatMap((p) => p.regenerable ?? [])),
     ...(c.activeEffects ?? []).flatMap((e) => e.regenerable ?? []),
   ][0];
+}
+
+/** La table que tire l'op `rollMutation` `o` sur `c` : la première de ses rangées qui tienne à la Blessure critique que la
+ *  Régénération va refermer, sinon la sienne. MyEdO/game#5215 */
+export function tableDeLaPlaie(c: Combatant, o: OpDe<'rollMutation'>): string | undefined {
+  const occurrence = o.selonLaPlaie && occurrenceARegenerer(c);
+  const atteintes = occurrence === undefined ? [] : (c.traumas ?? []).filter((t) => occurrencesDe(t).includes(occurrence));
+  return (o.selonLaPlaie?.find(({ sequelles, localisations }) => atteintes.some((t) =>
+    (!sequelles || sequelles.some((x) => x === t.traumaId)) && (!localisations || localisations.some((l) => l === t.location)))) ?? o).table?.id;
 }
 
 /** Régénère jusqu'à `n` Blessures critiques de `c` (muté) et rend ce que chacune ôte. */

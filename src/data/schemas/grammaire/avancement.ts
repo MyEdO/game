@@ -15,6 +15,7 @@
 import { z } from 'zod';
 import { nommerChamps, nommerNoeud } from './meta';
 import { chaosAlignSchema, mutationKindSchema } from './valeurs/enums';
+import { moneySchema } from './valeurs/monnaie';
 import {
   idDe,
   memeSpecialisation,
@@ -66,6 +67,12 @@ export function rangDeLEmplacement(emplacements: readonly object[], cible: RefAS
 export const mutationALEntreeDeNiveauSchema = nommerChamps(
   z.strictObject({ chance: z.number().int().min(1).max(100), colonnes: z.partialRecord(mutationKindSchema, chaosAlignSchema).optional() }),
   { chance: { label: 'Chance (%)' }, colonnes: { label: 'Colonne du Tableau des mutations, par nature' } },
+);
+
+/** Une mutation que propose un plan de carrière, à son prix. MyEdO/game#5215 */
+export const mutationOfferteSchema = nommerChamps(
+  z.strictObject({ mutation: ref('mutation'), prix: moneySchema }),
+  { mutation: { label: 'Mutation' }, prix: { label: 'Prix', hint: 'À l’engagement ; le double dès la deuxième' } },
 );
 
 /** Les seuls Sorts qu'une carrière laisse apprendre d'un Talent. CRB 071 l.289 */

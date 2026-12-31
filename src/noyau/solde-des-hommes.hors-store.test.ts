@@ -53,7 +53,7 @@ const [MARCHAND] = DECLARES['merchants.json'];
 const ETAL = { ...DECLARES, 'merchants.json': [{ ...MARCHAND, categorie: { categories: ['trapping', 'melee'] }, curated: [ARTICLE, 'dague'] }] };
 const SOUS_LA_REGLE = catalogueAvec(ETAL as never, { ...composition, regles: { ...composition.regles, 'solde-des-hommes-de-main': true } });
 const SANS_LA_REGLE = catalogueAvec(ETAL as never);
-const RANGS = { ...REGLAGE, lieutenants: { max: 5, fondation: 1, batailles: 3 } } as EtatDeJeu['reglageDuTour'];
+const RANGS = { ...REGLAGE, lieutenants: { max: 5, niveau: 2 } } as EtatDeJeu['reglageDuTour'];
 
 /** Le chef `a1`, et à ses gages son lieutenant `a2`, ses hommes de main `a3` et `a4`, au Bourg où l'échoppe vend l'article du plan ; chacun `sous` sous. */
 function bande(sous = 1000, catalogue = SOUS_LA_REGLE): BancDuPlan {
@@ -61,12 +61,19 @@ function bande(sous = 1000, catalogue = SOUS_LA_REGLE): BancDuPlan {
   const { getState: g, setState } = lu.banc;
   setState({ tailleDuGroupe: 10, reglageDuTour: RANGS } as never);
   for (const id of ['a2', 'a3', 'a4']) g().recruterLeHeros(engage(id), undefined, { aGages: true });
+  setState((s) => ecrireActeur(s, ['a2'], (h) => ({ ...h, careerLevel: 2 })));
+  g().designerLeLieutenant('a2');
   const { planDeCarriere } = lu.heros('a1');
   setState((s) => ecrireActeur(s, ['a1', 'a2', 'a3', 'a4'], (h) => withBourseMoney({ ...h, career: 'soldat', careerLevel: 1, planDeCarriere }, fromBrass(sous), idsDeTest)));
   for (const id of ['a3', 'a4']) g().affecterAuPatron(id, 'a1');
   return lu;
 }
 const TOUS = ['a1', 'a2', 'a3', 'a4'];
+/** Le membre `id` au rang où il se nomme (`RANGS`), et nommé. */
+function nommer(lu: BancDuPlan, id: string): void {
+  lu.banc.setState((s) => ecrireActeur(s, [id], (h) => ({ ...h, careerLevel: 2 })));
+  lu.banc.getState().designerLeLieutenant(id);
+}
 const bourses = (lu: BancDuPlan) => TOUS.map(lu.bourse);
 const donner = (lu: BancDuPlan, id: string, trapping: string): ItemInstance => {
   const objet = itemFromTrappingById(trapping, idsDeTest, undefined, undefined, lu.banc.getState().catalogue)!;
@@ -137,7 +144,7 @@ describe('la bourse d’un homme de main (MyEdO/game#7875)', () => {
     const { getState: g } = lu.banc;
     const etat = () => [g().compagnies.find((c) => c.id === g().compagnieDuGroupe)!.lieutenants ?? [], bourses(lu), toBrass(partyMoneyTotal(g))];
     g().retirerLeLieutenant('a2');
-    g().designerLeLieutenant('a3');
+    nommer(lu, 'a3');
     expect(etat()).toEqual([['a3'], [1000, 1000, 1000, 1000], 1000]);
     g().retirerLeLieutenant('a3');
     expect(etat()).toEqual([[], [1000, 1000, 1000, 1000], 1000]);
@@ -159,7 +166,7 @@ describe('la bourse d’un homme de main (MyEdO/game#7875)', () => {
   it('le chef tombé, son lieutenant hérite, même engagé après un homme de main', () => {
     const lu = bande();
     lu.banc.getState().retirerLeLieutenant('a2');
-    lu.banc.getState().designerLeLieutenant('a4');
+    nommer(lu, 'a4');
     lu.banc.setState((s) => ecrireActeur(s, ['a1'], (h) => ({ ...h, dead: true })));
     lu.banc.getState().renvoyerLeHeros('a1');
     expect(['a2', 'a3', 'a4'].map(lu.bourse)).toEqual([1000, 1000, 2000]);
@@ -377,6 +384,21 @@ describe('un membre à gages s’équipe seul', () => {
       sEquiper(lu, 'a3');
       expect([lu.unites('a3'), toBrass(bourseOf(lu.heros('a3')))]).toEqual([unites, unites ? semaine(lu, 'a3') : sous]);
     }
+  });
+
+  it('son équipement de niveau acheté, il prend celui des niveaux suivants que l’étal vend et que sa bourse permet', () => {
+    const [cuir, maille] = ['plastron-de-cuir', 'cotte-de-mailles'];
+    const catalogue = catalogueAvec({
+      ...ETAL,
+      'plans-de-carriere.json': DECLARES['plans-de-carriere.json'].map((p) => ({ ...p, equipement: { 1: [{ id: cuir }], 3: [{ id: maille }] } })),
+      'merchants.json': [{ ...MARCHAND, categorie: { categories: ['armor'] }, curated: [cuir, maille] }],
+    } as never, SOUS_LA_REGLE.composition);
+    const armures = (sous: number) => {
+      const lu = bande(sous, catalogue);
+      sEquiper(lu, 'a3');
+      return [cuir, maille].map((id) => lu.heros('a3').items!.some((i) => i.trappingId === id && i.equipped));
+    };
+    expect([armures(240 * 20), armures(240 * 2)]).toEqual([[true, true], [true, false]]);
   });
 
   it('hors d’un étal, rien', () => {

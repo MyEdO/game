@@ -437,6 +437,7 @@ interface PionDuPlateau extends Pick<CombattantProjete, 'portee' | 'forme' | 'vu
   label: string;
   camp: CombattantProjete['camp'];
   sien?: NonNullable<CombattantProjete['banniere']>['camp'];
+  chevrons: CombattantProjete['chevrons'];
   pv: number;
   max: number;
   x: number;
@@ -450,7 +451,7 @@ interface PionDuPlateau extends Pick<CombattantProjete, 'portee' | 'forme' | 'vu
 /** Les pions du plateau d'un pas, du camp des héros ou de leurs adversaires. */
 function pionsDuPlateau(p: Pas): PionDuPlateau[] {
   return pionsDu(p).map((c) => ({
-    id: c.id, label: c.nom, camp: c.camp, sien: c.banniere?.camp, pv: Math.max(0, c.pb[0]), max: c.pb[1],
+    id: c.id, label: c.nom, camp: c.camp, sien: c.banniere?.camp, chevrons: c.chevrons, pv: Math.max(0, c.pb[0]), max: c.pb[1],
     x: c.pos![0], y: c.pos![1], z: c.pos![2], hors: gisant(c), couche: seCouche(c, p.marques[c.id]), portee: c.portee, forme: c.forme, vue: c.vue,
   }));
 }
@@ -1591,7 +1592,7 @@ const offresDuDeroule = (): Choix[] => {
   return (!r.vivant || combatAutomatique()) && (r.vivant?.enTrain || r.i < r.pas.length - 1) ? [offreDePasser()] : [];
 };
 
-/** Les dessins du pas `p` : ceux de la page, les portraits tirés de ses pions. */
+/** Les dessins du pas `p` : ceux de la page, les portraits et leurs chevrons tirés de ses pions. */
 function dessinsDuPas(p: Pas): DessinsDeLHote {
   const pions = new Map(pionsDuPlateau(p).map((q) => [q.id, q]));
   return {
@@ -1600,6 +1601,7 @@ function dessinsDuPas(p: Pas): DessinsDeLHote {
       const q = pions.get(id);
       return q ? portrait(buste(q, q.camp), q.camp, { taille, choisi, sien: q.sien }) : '';
     },
+    chevrons: (id) => pions.get(id)?.chevrons,
   };
 }
 

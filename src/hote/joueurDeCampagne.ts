@@ -67,7 +67,7 @@ import {
   hebergementsDuLieu,
   originesDuGroupe,
   optionsDuMembre,
-  sansCommandement,
+  horsDesRangs,
   type CreatorDraft,
   AXES_DU_CIEL,
   libelleDuCiel,
@@ -187,7 +187,7 @@ interface ChefPret { engagement: HerosEngage; heros: Combatant }
 /** Combien de chefs prêts une compagnie sans membre se voit offrir. Valeur d'adaptation MyEdO/game#5215 */
 const CHEFS_PRETS = 3;
 
-/** Les chefs prêts de la compagnie du groupe de `o` : `CHEFS_PRETS` recrues de l'offre `recrues` de son lieu, qui commandent (`sansCommandement`), un de chaque
+/** Les chefs prêts de la compagnie du groupe de `o` : `CHEFS_PRETS` recrues de l'offre `recrues` de son lieu, qui peuvent avoir un rang (`horsDesRangs`), un de chaque
  *  métier avant un second du même, chacun de la graine de la partie et de son rang ; aucun hors du lieu qui la porte.
  *  MyEdO/game#5215 */
 function chefsPrets(o: PartieDeLHote, recrues: OffreDuRepaire): ChefPret[] {
@@ -203,7 +203,7 @@ function chefsPrets(o: PartieDeLHote, recrues: OffreDuRepaire): ChefPret[] {
     const graine = hashSeed(`chef/${s.suiteDesBrouillons.graine}/${liste.indexOf(r)}`);
     const engagement = o.partie.leverUneRecrue(() => engagementDeLaRecrue(o.partie, s, r, graine, compagnieParId(s, s.compagnieDuGroupe)?.faction));
     const heros = engagement && { ...apercuDeLEngagement(engagement, s, fabriqueLocale(`chef-${liste.indexOf(r)}`)), id: `chef-pret/${liste.indexOf(r)}` };
-    if (heros && !sansCommandement(heros, s.catalogue)) prets.push({ engagement, heros });
+    if (heros && !horsDesRangs(heros, s.catalogue)) prets.push({ engagement, heros });
   }
   return prets;
 }

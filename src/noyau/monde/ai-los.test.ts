@@ -39,6 +39,12 @@ describe('IA — respecte la Ligne de Vue au tir (LDB 13 l.114)', () => {
     const action = chooseEnemyAction({ enemy: enemy(), heroes: [hero(6)], scene: scene(8, { '3,0': 'mur' }), env: { blocked: new Set() }, movement: 4, manoeuvresSurSoiOffertes: [], spells: [] });
     expect(action.kind).not.toBe('tir');
   });
+  it('que personne ne voit, sa marche finie, il joue à son gré le geste qui le sert, sinon il s’arrête (CRB 027 l.31)', () => {
+    const geste = (op: object) => ({ gesteId: 'regles/se-cacher', geste: { flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [op] } } } }) as never;
+    const joue = (offerts: never[]) => chooseEnemyAction({ enemy: enemy(), heroes: [hero(6)], scene: scene(8, { '3,0': 'mur' }), env: { blocked: new Set() }, movement: 0, perceived: () => new Set(), manoeuvresSurSoiOffertes: [], spells: [], gestesOfferts: offerts });
+    expect(joue([geste({ op: 'effetDurable', effet: 'tapi', finDeRencontre: true, passive: [{ op: 'inapercu', forme: 'tapi' }] })])).toEqual({ kind: 'gesteOffert', gesteId: 'regles/se-cacher' });
+    expect([joue([]), joue([geste({ op: 'narrative', texte: 'Rien.' })])]).toEqual([{ kind: 'fin' }, { kind: 'fin' }]);
+  });
 });
 
 describe('IA — respecte la PORTÉE (tir : bande Extrême ×3 ; sort : portée du sort)', () => {

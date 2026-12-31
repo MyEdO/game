@@ -355,7 +355,7 @@ function jouerLeDeplacement(d: DecisionDuTour, action: ActionDe<'deplacement'>):
   if (action.fuite) lacherLeBouclierDuBinome(get, set, acteur); // ZI 44 l.55
   const echelle = echelleDe(scene);
   const budgets = budgetsDAllure(scene, battle, acteur, { charge: budgetDeCharge(battle, acteur, null, echelle, catalogue), course: budgetDeCourse(battle, acteur, echelle, catalogue) }, catalogue);
-  const { plan, allure, auContact } = aiApproachPlan(contourne ? { ...input, env: contourne, zonePosee: undefined } : input, action, budgets, (cible) => budgetDeCharge(battle, acteur, cible, echelle, catalogue), catalogue);
+  const { plan, allure, auContact } = aiApproachPlan(contourne ? { ...input, env: contourne, zonePosee: undefined } : input, action, budgets, (cible) => budgetDeCharge(battle, acteur, cible, echelle, catalogue), (h) => budgetDeCharge(battle, h, null, echelle, catalogue), catalogue);
   const marche = plan.kind === 'deplacement' ? plan : action;
   const cible = inBattleId(battle, marche.thenTargetId);
   const refusee = !!cible && !!tourEnCoursDe(battle, acteur.id)?.ciblesRefusees?.includes(cible.id);

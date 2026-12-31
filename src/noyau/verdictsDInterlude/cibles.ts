@@ -5,7 +5,7 @@ import { avecLaBenediction } from '../../engine/croissances';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue, EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';
-import { poserEnjeu, reecrireFlow, walkFlow } from '../../engine/flowCore';
+import { opsRetenues, poserEnjeu, reecrireFlow, walkFlow } from '../../engine/flowCore';
 import type { Condition } from '../../engine/flowCore';
 import type { Flow as FlowDeScene } from '../../data/schemas/defs-scenes/effets';
 import { activityStakeRef } from '../../data';
@@ -286,9 +286,11 @@ export function opsHorsDeLEchec(flow: FlowDeScene): GameOp[] {
   return ops;
 }
 
-/** Refus d'une Activité dont la RÉUSSITE, sous la cible choisie, n'aurait rien à changer au héros
- *  (`reussiteSansObjet`, jugée avant le jet). ACE 93 l.15, ADE II 34 l.11 */
+/** Refus d'une Activité dont la RÉUSSITE, sous la cible choisie, n'aurait rien à changer au héros, ou dont le soin de Blessure
+ *  critique, tiré ou non, n'en trouverait aucune (`reussiteSansObjet`, jugée avant le jet). ACE 93 l.15, ADE II 34 l.11 */
 export function refusDeReussiteSansObjet(h: Combatant, def: ActivityDef, opts: CiblesChoisies): RaisonDuRefus | null {
-  const raison = reussiteSansObjet(h, opsCiblees(opsDeReussite(def) ?? [], viseDuTrait(h, opts.traitPsy)), { avantLeJet: true, source: { kind: 'activite', id: def.id } });
+  const ctx = { avantLeJet: true, source: { kind: 'activite', id: def.id } } as const;
+  const raison = reussiteSansObjet(h, opsCiblees(opsDeReussite(def) ?? [], viseDuTrait(h, opts.traitPsy)), ctx)
+    ?? reussiteSansObjet(h, [...opsRetenues(def.flow, (n) => n.op === 'cureCriticalWound')] as unknown as GameOp[], ctx);
   return raison ? { motif: 'reussiteSansObjet', qui: nomDe(h), activite: dataLabel(def.label), sansObjet: raison } : null;
 }

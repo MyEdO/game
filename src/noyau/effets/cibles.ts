@@ -25,6 +25,8 @@ export function effectTargets(s: Jeu, target: 'groupe' | 'heros', heroId?: strin
 const CIBLES_DU_MARCHEUR_DE_SCENE = [
   { on: 'groupe', label: libelleDeValeur(cibleDeFeuilleSchema, 'groupe') },
   { on: 'porteurs', label: libelleDeValeur(cibleDeFeuilleSchema, 'porteurs') },
+  { on: 'morts', label: libelleDeValeur(cibleDeFeuilleSchema, 'morts') },
+  { on: 'captifs', label: libelleDeValeur(cibleDeFeuilleSchema, 'captifs') },
   { on: 'heros', label: libelleDeValeur(cibleDeFeuilleSchema, 'heros') },
   { on: 'navire', label: libelleDeValeur(cibleDeFeuilleSchema, 'navire') },
   { on: 'role', label: 'Un rôle d’équipage' },

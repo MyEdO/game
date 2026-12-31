@@ -11,8 +11,9 @@ import {
   combattantDeLEcran,
   dessinDuPaysage,
   apparenceEnVue,
+  armesAuPoing,
 } from '../../src/hote/projection';
-import { banniereDuCombattant, campEnVue, type Banniere, type CampEnVue } from '../../src/hote/campDuCombattant';
+import { banniereDuCombattant, campEnVue, chevronsDuCombattant, type Banniere, type CampEnVue } from '../../src/hote/campDuCombattant';
 import { motifsDesPlans } from '../../src/hote/elements';
 import { dessinDeLIcone } from '../../src/hote/icones';
 import { chargerLesPreferences } from '../../src/hote/preferences';
@@ -69,10 +70,11 @@ export const dessinsDeLaPage = (etat: () => Parameters<typeof combattantDeLEcran
     const c = garanti(horsPartie(id) ?? combattantDeLEcran(etat(), id), id, 'combattant d’une figurine');
     return figurine({ ...apparenceEnVue(etat(), c), deFace: versLaGauche !== undefined }, versLaGauche ?? campEnVue(etat(), c) !== 'groupe' ? 'ennemis' : 'groupe');
   },
+  chevrons: (id) => chevronsDuCombattant(etat(), garanti(horsPartie(id) ?? combattantDeLEcran(etat(), id), id, 'combattant aux chevrons')),
   objet: objetPeint,
   arme: (id) => {
     const c = combattantDeLEcran(etat(), id);
-    return c && armeEnMain(apparenceDuCombattant(c, undefined, !!etat().battle));
+    return c && armeEnMain(apparenceDuCombattant(c, undefined, armesAuPoing(etat())));
   },
   pnj: figurant,
   get motifs() { return motifsDesPlans(); },
@@ -92,6 +94,7 @@ export function dessinsAuxFigures(figures: readonly FigureDAtelier[], dessins: D
     ...dessins,
     portrait: (id, taille) => { const f = parId.get(id); return f ? portrait(buste(f, f.camp), f.camp, { taille, sien: f.sien }) : ''; },
     figurine: (id, versLaGauche) => { const f = parId.get(id); return f ? figurine(f, versLaGauche ? 'ennemis' : 'groupe') : ''; },
+    chevrons: () => undefined,
   };
 }
 

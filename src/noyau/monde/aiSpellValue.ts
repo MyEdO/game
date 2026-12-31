@@ -137,6 +137,7 @@ import { echelleDe } from '../../geometry/grid';
 import { distanceEntre, porteeEnCases } from '../../engine/grid';
 import { joueLObjetVise } from '../../engine/faitsDOp';
 import { mutationKindFor, mutationTableIdFor } from '../../engine/corruption';
+import { tableDeLaPlaie } from '../../engine/regeneration';
 import { mutationById, mutationSubTableFor, mutationTableDie, mutationTableRows, natureDeMutationDe } from '../../data/schemas/catalogue/mutations';
 import { autourDuVehicule, bordDe, vehiculeDeBord } from './shipPostes';
 import {
@@ -1083,9 +1084,11 @@ function mesurage(auteur: Combatant, sujet: Combatant, rounds: number, ctx: OpEv
       const deLaTable = (table: string): number => mutationTableRows(table, cat).reduce((n, r) => {
         const sousTable = mutationSubTableFor(table, garanti(mutationById(r.id, cat), r.id, 'mutation de la rangée'), cat);
         return n + partDesFaces(r, mutationTableDie(table, cat)) * (sousTable ? deLaTable(sousTable)
-          : devenu(cloneSousLesOps(sujet, [{ ...op, table: { id: table } } as GameOp], undefined, cat, { auteur, rounds }, (de) => Math.min(r.min, de.n * de.sides))));
+          : devenu(cloneSousLesOps(sujet, [{ ...op, selonLaPlaie: undefined, table: { id: table } } as GameOp], undefined, cat, { auteur, rounds }, (de) => Math.min(r.min, de.n * de.sides))));
       }, 0);
-      if (op.table) return deLaTable(op.table.id);
+      if (op.parmi) return Math.max(...op.parmi.map((m) => devenu(cloneSousLesOps(sujet, [{ op: 'rollMutation', parmi: [m] }], undefined, cat, { auteur, rounds }))));
+      const nommee = tableDeLaPlaie(sujet, op);
+      if (nommee) return deLaTable(nommee);
       const { entries, die } = natureDeMutationDe(sujet.species, cat);
       return entries.reduce((n, r) => n + partDesFaces(r, die) * deLaTable(mutationTableIdFor(mutationKindFor(sujet.species, r.min, cat), undefined, cat)), 0);
     }),

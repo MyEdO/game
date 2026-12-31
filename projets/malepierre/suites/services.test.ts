@@ -201,7 +201,7 @@ describe('les services des quartiers de Mordheim (MyEdO/game#5215)', () => {
   /** Chaque lieu qui recrute, le service qui l'offre, s'il l'offre sans que la bande le tienne, les métiers de ses recrues, et son franc-tireur. */
   const RECRUTEURS = [
     ['bourg', 'recruteur', true, ['chasseur', 'duelliste', 'eclaireur', 'medecin', 'soldat', 'voleur'], []], ['coupe-gorges', 'recruteur', true, Array(4).fill('hors-la-loi'), []],
-    ['geoles', 'recruteur', false, Array(4).fill('hors-la-loi'), ['geolier-a-louer']], ['petit-moot', 'recruteur', false, ['eclaireur', 'herboriste', 'milicien', 'voleur'], ['halfling-a-louer']],
+    ['geoles', 'recruteur', false, Array(4).fill('hors-la-loi'), ['geolier-a-louer']], ['petit-moot', 'recruteur', false, [], ['halfling-a-louer']],
     ['amphitheatre', 'recruteur', false, Array(3).fill('gladiateur'), ['gladiateur-a-louer']], ['porte-sud', 'recruteur', false, ['soldat', 'soldat', 'spadassin', 'spadassin'], []],
     ['palais', 'intendant', false, [], ['chevalier-solitaire']], ['quartier-nain', 'armurerie', false, [], ['tueur-de-trolls-a-louer']], ['baraquements', 'forge', false, [], ['ogre-a-louer']],
     ['bibliotheque', 'erudit', false, [], ['mage-a-louer']], ['marchands', 'magasin', false, [], ['eclaireur-elfe']],
@@ -231,7 +231,6 @@ describe('les services des quartiers de Mordheim (MyEdO/game#5215)', () => {
     const deMetier = venus.filter((c) => !estFranc(c));
     expect(deMetier.map((c) => fiche(c.id).career).sort()).toEqual(manquants);
     expect(venus.filter(estFranc).map((c) => fiche(c.id).creatureId)).toEqual(francs);
-    if (lieu === 'petit-moot') expect(deMetier.map((c) => fiche(c.id).species)).toEqual(Array(manquants.length).fill('halflings'));
     expect(refusDeRecruter(o, service)).toBe(refusDit(o, { motif: 'candidatsDejaLa' }));
     const [recrue] = venus;
     expect(recrue!.refus).toBeNull();
@@ -247,7 +246,7 @@ describe('les services des quartiers de Mordheim (MyEdO/game#5215)', () => {
       relever(noeud.effet);
     }));
     relever(paquetDuJeu(malepierre));
-    expect(profils, 'une offre par lieu qui recrute, une chez elle par bande, une par personnage célèbre, Ulli et Marquand ensemble').toHaveLength(RECRUTEURS.length + IDS_DES_BANDES.length + 8);
+    expect(profils, 'une offre par lieu qui recrute, une chez elle et une d’aguerris par bande, une par personnage célèbre, Ulli et Marquand ensemble').toHaveLength(RECRUTEURS.length + 2 * IDS_DES_BANDES.length + 8);
     expect(IDS_DES_BANDES.filter((id) => !profils.includes(`recrues-${id}`))).toEqual([]);
     expect(profils.filter((id) => !(id in PROFILS))).toEqual([]);
   });

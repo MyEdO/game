@@ -349,7 +349,8 @@ const rendreLHistoire = (seance: Seance, { s, disposition, monde, duJet, vue, ic
       seance.grandeScene.enFond({ compagnie: {
         nom, membres, choisi: choisi.id, troupe: hommes ? seance.troupe : null, renvoyer: seance.renvoyer, route: enRoute, refus: seance.refus, dit: enRoute ? null : dernierDit(seance), commun: enCommun(s, hommes?.map((m) => m.id) ?? [choisi.id]),
         rang: elementDe(placeDuChoisi, 'choix', 'rang'), rangDansLaBande: enRoute ? undefined : placeDuChoisi.find((e): e is Puce => e.type === 'puce' && e.id.startsWith('rang-de-bande/')),
-        faits: [...(membres.length > 1 ? [`${enLettres(membres.length, true)} membres${combattre}`] : []), ...(vivres === null ? [] : [joursDeVivres(vivres)]), ...(nominations?.libres && !enRoute ? [t(nominations.libres > 1 ? 'ecran.bande.places' : 'ecran.bande.unePlace', { n: nominations.libres })] : [])],
+        faits: [...(membres.length > 1 ? [`${enLettres(membres.length, true)} membres${combattre}`] : []), ...(vivres === null ? [] : [joursDeVivres(vivres)])],
+        lieutenants: enRoute ? null : nominations?.places ?? null,
         bourse: bourseDeLaBande(s),
         outils: enRoute ? [{ ...fermer, nom: 'Retour au départ' }] : [...(repartir ? [{ ...COMMANDES.repartir, attrs: joue(repartir.jeu), fermee: repartir.refus }] : []), ...(v.captif || !auJourLeJour(seance) ? [] : [nuit]), ...(auJourLeJour(seance) || seance.visite ? [] : [versLaCarte]), fermer],
         gestes: enRoute ? [] : [...rangs, { ...COMMANDES.donner, attrs: `data-donner="${esc(choisi.id)}"` }, { ...COMMANDES.renvoyer, attrs: 'data-renvoyer', fermee: choisi.renvoi.refus }],

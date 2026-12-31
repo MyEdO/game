@@ -1,7 +1,8 @@
-import { placeDuHeros, estDetenu, compagnieDeLaPlace } from '../compagnies';
+import { placeDuHeros, estDetenu, compagnieDeLaPlace, compagnieTenante } from '../compagnies';
 import { savoirsDuLieu } from '../worldMap';
 import { ligneDuHeros, niveauVise } from '../../data/schemas/catalogue/porteurs';
-import { niveauNeuf, passageOuvert } from '../../engine/advancement';
+import { niveauAcheve, niveauNeuf, passageOuvert } from '../../engine/advancement';
+import { campDe, passeLeTourAuCamp } from '../camps';
 import { entreeDe, regle } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { refusDAccesDuPreneur } from '../interactionsDExploration';
@@ -51,17 +52,29 @@ function refusDuNiveauReserve(s: Jeu & Partial<CatalogueDeLaPartie>, hero: Comba
 }
 
 /** Refus de changer de carrière (`refusDeChangerDeCarriere`), puis, en partie, de l'offrande d'une carrière d'ascension
- *  (`refusDOffrande`), de l'accès réservé du niveau (`refusDuNiveauReserve`), à un détenu d'une carrière qui ne se pratique pas en geôle (`enGeole`), du niveau que rien n'a ouvert en jeu (`passageOuvert`) sous la règle `avancement-reconnu-en-jeu`, sinon de l'Activité qui porte le changement (`activiteDuChangement`) : hors de l'interlude, ou faute
- *  d'Activité restante à son coût. Verdict UNIQUE du geste `changerDeCarriere` et de la vue d'avancement. CRB 045 l.66 ;
+ *  (`refusDOffrande`) et de l'accès réservé du niveau (`refusDuNiveauReserve`) : ce que ni le lieu ni le temps ne changent. */
+const refusDuNiveauVise = (s: EtatDeChangement, hero: Combatant, newCareer: string, newLevel: number, completed: boolean, alternatif?: string): RaisonDuRefus | null =>
+  refusDeChangerDeCarriere(s, hero, newCareer, newLevel, completed, alternatif) ?? (s.horsPartie ? null : refusDOffrande(s, hero, newCareer, newLevel) ?? refusDuNiveauReserve(s, hero, newCareer, newLevel, alternatif));
+
+/** `hero` n'attend-il plus que l'Activité de son passage au niveau suivant de sa carrière (`activiteDuChangement`) : le sien achevé, ses PX en main. PUR. CRB 048 l.45, l.72 */
+export function pretAPasserDeNiveau(s: Extract<EtatDeChangement, Jeu>, hero: Combatant): boolean {
+  const cat = catalogueDu(s), { career, careerLevel: niveau = 1 } = hero;
+  return !!career && !hero.dead && niveauAcheve(hero, career, niveau, cat) && activiteDuChangement(hero, career, niveau + 1, cat) !== undefined
+    && refusDuNiveauVise(s, hero, career, niveau + 1, true) === null;
+}
+
+/** Refus du niveau visé (`refusDuNiveauVise`), à un détenu d'une carrière qui ne se pratique pas en geôle (`enGeole`), du niveau que rien n'a ouvert en jeu (`passageOuvert`) sous la règle `avancement-reconnu-en-jeu`, sinon de l'Activité qui porte le changement (`activiteDuChangement`) : hors de l'interlude, ou faute
+ *  d'Activité restante à son coût ; une compagnie sans siège (`compagnieTenante`), qui n'a pas d'interlude, l'entreprend à son tour, d'un camp quand elle y passe le tour (`passeLeTourAuCamp`, MyEdO/game#5215). Verdict UNIQUE du geste `changerDeCarriere` et de la vue d'avancement. CRB 045 l.66 ;
  *  CRB 048 l.45, l.72 ; MSRC 61 l.177 ; DSLF 099 l.43 */
 export function refusDuChangementDeCarriere(s: EtatDeChangement, hero: Combatant, newCareer: string, newLevel: number, completed: boolean, alternatif?: string): RaisonDuRefus | null {
-  const refus = refusDeChangerDeCarriere(s, hero, newCareer, newLevel, completed, alternatif) ?? (s.horsPartie ? null : refusDOffrande(s, hero, newCareer, newLevel) ?? refusDuNiveauReserve(s, hero, newCareer, newLevel, alternatif));
+  const refus = refusDuNiveauVise(s, hero, newCareer, newLevel, completed, alternatif);
   if (refus || s.horsPartie) return refus;
   const reconnu = regle('avancement-reconnu-en-jeu', catalogueDu(s));
   const activite = reconnu ? undefined : activiteDuChangement(hero, newCareer, newLevel, catalogueDu(s));
   if (estDetenu(s, hero.id) && !entreeDe('careers', newCareer, catalogueDu(s))?.enGeole && (activite || newCareer !== hero.career)) return { motif: 'carriereHorsDeLaGeole', qui: nomDe(hero) };
   if (reconnu && !passageOuvert(hero, newCareer, newLevel)) return { motif: 'passageFerme', qui: nomDe(hero) };
-  if (!activite) return null;
+  const tenante = compagnieTenante(s, hero.id);
+  if (!activite || (tenante && (campDe(s, tenante) === undefined || passeLeTourAuCamp(s, tenante)))) return null;
   return s.interlude?.perHero[hero.id]
     ? refusDActivite(s, hero.id, activite.id, coutDeLActivite(s, hero.id, activite))
     : { motif: 'changementALIntermede', qui: nomDe(hero), activite: dataLabel(activite.label) };

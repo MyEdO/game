@@ -214,6 +214,8 @@ import {
   contratDe,
   estIncessible,
   francTireur,
+  mutationsDuPlan,
+  rationDe,
   semaineCourante,
   sansSesGages,
 } from '../engine/gages';
@@ -308,7 +310,7 @@ import {
   nommesPlaces,
   alliesDuHeros,
 } from './compagnies';
-import { nommerALaFondation, refusDEquiperLHomme, refusDePrendreALHomme, porteursDuPot, tientSaBourse, type EtatDesRangs } from './lieutenants';
+import { nommerALEngagement, refusDEquiperLHomme, refusDePrendreALHomme, porteursDuPot, tientSaBourse, type EtatDesRangs } from './lieutenants';
 import { refusDeLaCompagnie } from './besoinsDeCompagnie';
 import { installerLeMembre } from './lieuDeLaReserve';
 import { seedStartingPossessions } from './possessionsFlow';
@@ -767,21 +769,22 @@ export const recoitEnPropre = (c: Combatant): boolean => !c.dead && c.patron ===
 
 /** Ce que chaque porteur gagne quand les héros `ids` reçoivent `montant` PX, par porteur crédité : chaque héros `ids` vivant
  *  et sans patron, `montant` lu sur lui (arrondi) ; chacun de ses Hommes de main vivants, et chacune de ses bêtes nées en
- *  Personnage (`estNeeEnPersonnage`), vivantes et avec lui, la moitié arrondie à l'inférieur de chaque gain. LDB 75 l.11 ;
- *  CRB 101 l.17 */
+ *  Personnage (`estNeeEnPersonnage`), vivantes et avec lui, la moitié arrondie à l'inférieur de chaque gain ; sous `ReglageDuTour.progression`, qui
+ *  n'a pas de carrière ne gagne rien. LDB 75 l.11 ; CRB 101 l.17 ; MyEdO/game#5215 */
 function gainsDePx(s: Jeu, ids: readonly string[], montant: (patron: Combatant) => number): Map<string, { porteur: Combatant; n: number }> {
   const gains = new Map<string, { porteur: Combatant; n: number }>();
+  const apprend = (h: Combatant): boolean => s.reglageDuTour?.progression === undefined || h.career !== undefined;
   for (const id of ids) {
     const patron = membreParId(s, id);
     if (!patron || !recoitEnPropre(patron)) continue;
-    const n = Math.round(montant(patron));
+    const n = apprend(patron) ? Math.round(montant(patron)) : 0;
     if (n === 0) continue;
     gains.set(patron.id, { porteur: patron, n });
     const part = n > 0 ? Math.floor(n / 2) : 0;
     if (part === 0) continue;
     for (const lie of hommesDeMainDe(s, patron.id)) {
       const homme = membreParId(s, lie.id);
-      if (homme && !homme.dead) gains.set(homme.id, { porteur: homme, n: part });
+      if (homme && !homme.dead && apprend(homme)) gains.set(homme.id, { porteur: homme, n: part });
     }
     for (const p of s.possessions) {
       if (p.nature !== 'bete' || p.ownerId !== patron.id || p.destroyed || p.location.kind !== 'avec-son-proprietaire' || !estNeeEnPersonnage(p)) continue;
@@ -1616,7 +1619,7 @@ function resoudreChangementDeCarriere(s: EtatDAvancement, heros: Combatant, newC
 /** Couture de la composition du groupe (ajout, retrait, remplacement, intentions coop comprises) : en
  *  combat, le groupe est la file de combat, et `finalizeBattle` y reporte chaque combattant
  *  (`REPORT_DE_COMBATTANT`, #2312) — la composition ne change pas. Dit le refus, rend `true` s'il tombe. */
-function compositionRefusee(get: Get, set: Set, refus: RaisonDuRefus | null = refusComposition(get())): boolean {
+export function compositionRefusee(get: Get, set: Set, refus: RaisonDuRefus | null = refusComposition(get())): boolean {
   return refus !== null && refuserGesteDuSiege(get, set, refus);
 }
 
@@ -1720,8 +1723,8 @@ function recrutement(s: EtatDeLEntree, heros: HerosEngage | HerosABatir, compagn
   if ('refus' in entree) return { refus: entree.refus };
   if ('refus' in verdict) return verdict;
   const cat = catalogueDu(s);
-  const items = options.aGages && apercuDeLEngagement(heros, { catalogue: cat, prochainId: 0 }, fabriqueLocale('essai')).items;
-  const avance = avanceDesGages(s, { creatureId: creature, ...(items && { items }) }, statutTenu(carriereDeLEngagement(heros, cat), cat), compagnieDeLEntree(s, entree), options);
+  const { items, planDeCarriere, mutations }: Partial<Combatant> = options.aGages ? apercuDeLEngagement(heros, { catalogue: cat, prochainId: 0 }, fabriqueLocale('essai')) : {};
+  const avance = avanceDesGages(s, { creatureId: creature, items, planDeCarriere, mutations }, statutTenu(carriereDeLEngagement(heros, cat), cat), compagnieDeLEntree(s, entree), options);
   return avance?.refus ? { refus: avance.refus } : { entree, seat, avance };
 }
 
@@ -1815,7 +1818,7 @@ export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagni
       net: { ...s.net, ownership },
     });
   }
-  nommerALaFondation(get, set, recrute.id);
+  nommerALEngagement(get, set, recrute.id);
   poserLesBiensDuHeros(get, set, recrute);
   poserLesContactsDeDepart(get, set, recrute.id);
   poserLEntrepriseDeDepart(get, set, recrute);
@@ -1944,11 +1947,11 @@ export function poserLOffrande(get: Get, set: Set, heros: readonly Combatant[]):
 }
 
 /** Ouvre, pour le héros `heroId` né de la création, le dé de mutation de chaque Niveau qu'il a atteint dans chaque
- *  carrière qui la déclare (`ouvrirLaMutationDEntreeDeNiveau`). EDOC 095 l.13 ; MSRC 60 l.29 */
+ *  carrière qui la déclare (`ouvrirLaMutationDEntreeDeNiveau`), aucun quand il est né avec une de celles de son plan (`mutationsDuPlan`). EDOC 095 l.13 ; MSRC 60 l.29 */
 function ouvrirLesMutationsDeNaissance(get: Get, set: Set, heroId: string): void {
   const hero = membreParId(get(), heroId);
-  if (!hero) return;
   const cat = get().catalogue;
+  if (!hero || mutationsDuPlan(hero, cat).length) return;
   for (const [carriere, atteint] of Object.entries(carrieresAtteintes(hero))) {
     const risque = entreeDe('careers', carriere, cat)?.mutationALEntreeDeNiveau;
     if (risque) for (const { niveau: level } of levelsForCareer(carriere, cat)) if (level <= atteint) ouvrirLaMutationDEntreeDeNiveau(get, set, hero, carriere, level, risque);
@@ -1980,7 +1983,7 @@ function avanceDesGages(
   const { promis } = options;
   if (options.dejaPaye) return { montant: fromBrass(0), recu: fromBrass(0), ...(promis !== undefined && { promis }), compagnie, refus: null };
   const { semaine, avance: montant } = contratDe(heros, statut, catalogueDu(s), promis);
-  return { montant, recu: francTireur(heros, catalogueDu(s)) ? montant : semaine, ...(promis !== undefined && { promis }), compagnie, refus: refusDesGages(s, compagnie, heros.id, montant) };
+  return { montant, recu: francTireur(heros, catalogueDu(s)) ? montant : rationDe(heros, catalogueDu(s)) ? fromBrass(0) : semaine, ...(promis !== undefined && { promis }), compagnie, refus: refusDesGages(s, compagnie, heros.id, montant) };
 }
 
 /** Met `heros` à gages, sa semaine payée, puis lui paie l'avance `avance` par la compagnie qui le paie (`payerLesGagesDuHeros`), où il tient
@@ -2373,7 +2376,7 @@ export function transfererLeReserviste(get: Get, set: Set, heroId: string, compa
   const membre = resterAuLieu ? { ...place.membre, heros } : { heros, lieu: null };
   const sans = avecLaReserve(s.compagnies, place.compagnie, (r) => r.filter((m) => m.heros.id !== heroId));
   set({ compagnies: avecLaReserve(sans, compagnie, (r) => [...r, membre]) });
-  nommerALaFondation(get, set, heroId);
+  nommerALEngagement(get, set, heroId);
   const griefs = faitsDesGriefs(s, get());
   if (griefs.length) get().ecrireAuJournal(griefs);
   if (avance) payerLAvanceDesGages(get, set, heros, avance);
@@ -2480,9 +2483,7 @@ export function affecterAuPatron(get: Get, set: Set, heroId: string, patronId: s
 export function creerActionsDuGroupe(get: Get, set: Set) {
   return {
     recruterLeHeros: (heros, compagnie, options) => recruterLeHeros(get, set, heros, compagnie, options),
-    renvoyerLeHeros: (heroId) => renvoyerLeHeros(get, set, heroId),
     creerLaCompagnie: (label, profil, o) => creerLaCompagnie(get, set, label, profil, o),
-    changerDeCompagnie: (herosPlaceId, compagnie, options) => changerDeCompagnie(get, set, herosPlaceId, compagnie, options),
     affecterAuPatron: (herosPlaceId, patronId) => affecterAuPatron(get, set, herosPlaceId, patronId),
     engagerLeHeros: (heroId) => engagerLeHeros(get, set, heroId),
     mettreEnReserve: (heroId) => mettreEnReserve(get, set, heroId),

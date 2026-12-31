@@ -28,6 +28,7 @@ import { withBourseMoney } from '../../../src/engine/bourse';
 import { makeRNG } from '../../../src/engine/dice';
 import { attitudeEnvers, relationsDe } from '../../../src/engine/factions';
 import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
+import type { Combatant } from '../../../src/engine/types';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { auSiege } from '../../../src/hote/geste.testkit';
@@ -277,6 +278,25 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
     const equipes = faits(o, 'hommes-equipes');
     expect(equipes.length).toBeGreaterThan(0);
     expect(equipes.every((f) => f.hommes > 0 && f.depense > 0)).toBe(true);
+  }, 120_000);
+
+  it('une semaine sans bataille vaut à chaque rival les mêmes PX, la moitié à leurs hommes de main, rien aux bêtes et aux morts sans carrière ; qui a de quoi monter de rang y monte', () => {
+    const save = structuredClone(base);
+    const d = save.data as { compagnies: Donnees['compagnies'] };
+    const DEUX = ['clan-eshin', 'morts-vivants'];
+    const riches = d.compagnies.filter((c) => DEUX.includes(String(c.faction))).map((c) => c.reserve[0]!.heros.id);
+    d.compagnies = d.compagnies.map((c) => ({ ...c, reserve: c.reserve.map((m) => (riches.includes(m.heros.id) ? { ...m, heros: { ...m.heros, xp: 3000 } } : m)) }));
+    const o = monde({ 'clan-eshin': 'bourg', 'morts-vivants': 'havre' }, {}, { depuis: save });
+    const membres = () => new Map(DEUX.flatMap((f) => effectifDeLaCompagnie(o.partie.etat(), compagnie(o, f).id)).map((h) => [h.id, h] as const));
+    const avant = membres();
+    jouer(o);
+    const apres = membres();
+    const gagnes = (qui: (h: Combatant) => boolean) => new Set([...apres.values()].filter((h) => avant.has(h.id) && qui(h)).map((h) => (h.xpGagnes ?? 0) - (avant.get(h.id)!.xpGagnes ?? 0)));
+    const [plein, ...autres] = gagnes((h) => !!h.career && h.patron === undefined);
+    expect([plein! > 0, autres]).toEqual([true, []]);
+    expect(gagnes((h) => !!h.career && h.patron !== undefined)).toEqual(new Set([Math.floor(plein! / 2)]));
+    expect(gagnes((h) => !h.career)).toEqual(new Set([0]));
+    for (const id of riches) expect(apres.get(id)!.careerLevel, id).toBeGreaterThan(avant.get(id)!.careerLevel!);
   }, 120_000);
 
   it.each([

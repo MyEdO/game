@@ -70,7 +70,7 @@ import { AVAILABILITIES, DIFFICULTE_PAR_DEFAUT } from '../../engine/types';
 import { exposesALaPsychologie, openScriptedPsych } from '../encounterPsychFlow';
 import { ouvrirLesJeux, refusDOuvrirLaTaverne, tavernNpcOffers } from '../tavernFlow';
 import { ouvrirLeRepos, placesOfKind, refusDuReposClos, sceneLieu } from '../restFlow';
-import { offrirDesRecrues, refusDOffrirDesRecrues } from '../piloteDesCompagnies';
+import { offrirDesRecrues, refusDOffrirDesRecrues } from '../offreDeRecrues';
 import { ouvrirLeTravailPaye, refusDeConfier } from '../interlude/activiteConfiee';
 import { refusDeLInterlude } from '../interlude/ouverture';
 import { fautesDeLActiviteConfiee } from '../verdictsDInterlude/ouverture';

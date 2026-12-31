@@ -20,7 +20,7 @@ import { devisDeTroc } from '../../../src/noyau/merchantFlow';
 import { refKey } from '../../../src/engine/careerSlots';
 import { trappingsEnVente } from '../../../src/data/schemas/catalogue/objets';
 import { idDuMetier } from '../../../src/data/schemas/catalogue/libelles';
-import { combattantDeTest } from '../../../src/engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../../../src/engine/combattantDeTest.testkit';
 import { parseRefKey } from '../../../src/engine/careerSlots';
 import { itemFromTrappingById } from '../../../src/engine/items/gabarit';
 import { trappingDuCatalogue } from '../../../src/engine/items/naissance';
@@ -28,7 +28,11 @@ import { weaponFromItem } from '../../../src/engine/items/lots';
 import { effectivePsychTraits, isPsychImmune } from '../../../src/engine/psychology';
 import { effectiveWeapon } from '../../../src/engine/weaponDamage';
 import { chefDeGuerreDe } from '../../../src/noyau/monde/commandTeam';
-import { freeAttackSourcesOf } from '../../../src/noyau/triggeredEffects';
+import { applyTriggeredEffects, freeAttackSourcesOf } from '../../../src/noyau/triggeredEffects';
+import { ouvrirLeBanc } from '../../../src/noyau/banc.testkit';
+import { draineCascade } from '../../../src/noyau/cascade.testkit';
+import { heroFaceAUnEnnemi } from '../../../src/noyau/combatDeTest.testkit';
+import { testScene } from '../../../src/scenes/test-fixture';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { auSiege } from '../../../src/hote/geste.testkit';
@@ -41,14 +45,14 @@ import { malepierre, PROFILS } from '../contenu';
 import { auLieu, ouvrirLaCampagne } from './bandes.testkit';
 
 const CATALOGUE = composerLeJeu(COMPOSITION);
-/** Par bande : ce que nul autre établissement de la cité ne vend. */
+/** Par bande : ce que ne vend aucun établissement de la cité hors ceux des bandes qui l'ont aussi. */
 const EN_PROPRE: Partial<Record<Bande, readonly string[]>> = {
-  'soeurs-de-sigmar': ['marteau-de-sigmar', 'fouet-d-acier', 'livre-saint'],
-  repurgateurs: ['fer-a-braise', 'marteau-des-sorcieres'],
+  'soeurs-de-sigmar': ['marteau-de-sigmar', 'fouet-d-acier', 'livre-saint', 'eau-benite'],
+  repurgateurs: ['fer-a-braise', 'marteau-des-sorcieres', 'livre-saint', 'eau-benite'],
   'clan-eshin': ['griffes-de-poing', 'lame-suintante', 'etoile-de-malepierre', 'pistolet-a-malepierre', 'poudre-et-balles-en-malepierre', 'filet-eshin', 'sarbacane', 'flechette-de-sarbacane'],
-  'culte-des-possedes': ['epee-en-obsidienne', 'masse-en-obsidienne', 'plastron-du-chaos'],
+  'culte-des-possedes': ['epee-en-obsidienne', 'masse-en-obsidienne'],
   'morts-vivants': ['livre-des-morts'],
-  'peaux-vertes': ['boulet-et-chaine', 'champignons-de-folie'],
+  'peaux-vertes': ['boulet-et-chaine', 'champignons-de-folie', 'aiguillon-a-squigs'],
 };
 const AVEC_FORGE: readonly Bande[] = ['mercenaires-de-marienburg', 'soeurs-de-sigmar', 'repurgateurs', 'culte-des-possedes', 'clan-eshin', 'morts-vivants', 'peaux-vertes'];
 
@@ -84,7 +88,7 @@ describe('la forge de chaque bande', () => {
     for (const [id, objets] of Object.entries(EN_PROPRE)) for (const objet of objets) {
       expect(entreeDe('trappings', objet, CATALOGUE)!.horsCommerce, `${id} : ${objet}`).toBe(true);
       const vendeurs = collectionDuCatalogue('merchants', CATALOGUE).filter((m) => m.rayon?.some((x) => (x as string) === objet) || JSON.stringify(m.curated ?? []).includes(`"${objet}"`));
-      expect(vendeurs.map((m) => m.id), objet).toHaveLength(1);
+      expect(vendeurs.map((m) => m.id), objet).toHaveLength(Object.values(EN_PROPRE).filter((x) => x.includes(objet)).length);
     }
   });
 });
@@ -96,6 +100,19 @@ it('le marteau de Sigmar frappe plus fort les Possédés et les morts-vivants, e
   const marteau = arme('marteau-de-sigmar');
   const face = (groups: string[]) => (effectiveWeapon(marteau, { cible: combattantDeTest({ groups } as never) } as never, CATALOGUE).damage as { flat: number }).flat;
   expect([face(['possedes']) - face([]), face(['mort-vivant']) - face([])]).toEqual([1, 1]);
+});
+
+it('l’eau bénite brûle les morts-vivants, les démons et les Possédés, sous leur armure, et mouille les autres', () => {
+  const perd = (groups: string[]): number => {
+    const banc = ouvrirLeBanc({ catalogue: CATALOGUE, desFixes: true });
+    const { H: lanceur, E: cible } = heroFaceAUnEnnemi(banc, testScene());
+    Object.assign(cible, { groups, wounds: blessuresDeBase(50, 50, cible), armour: { tete: 5, brasG: 5, brasD: 5, corps: 5, jambeG: 5, jambeD: 5 } });
+    applyTriggeredEffects(banc.getState, lanceur, arme('eau-benite').onHitEffects!, 'onHit', { set: banc.setState, victim: cible });
+    draineCascade(banc.getState);
+    return 50 - banc.getState().battle!.combatants.find((c) => c.id === cible.id)!.wounds.current;
+  };
+  for (const groupe of ['mort-vivant', 'demon', 'possedes']) expect(perd([groupe]), groupe).toBeGreaterThan(0);
+  expect(perd([])).toBe(0);
 });
 
 it('le fouet d’acier frappe qui charge sa porteuse', () => {
@@ -146,7 +163,7 @@ it('Marienburg part avec un cinquième de couronnes de plus, dit avant le chef e
     ouverte = undefined;
     return argent.gold;
   };
-  expect([bourse('bande-de-mordheim'), bourse('mercenaires-de-marienburg')]).toEqual([JEU.richesseDeDepartDeCompagnie!.gold, 66]);
+  expect([bourse('bande-de-mordheim'), bourse('mercenaires-de-marienburg')]).toEqual([JEU.richesseDeDepartDeCompagnie!.gold, 120]);
 });
 
 describe('les raretés des marchands de quartier', () => {

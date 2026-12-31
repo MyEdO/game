@@ -29,7 +29,7 @@ import { premiereCompagnieTenante, refusDeLaTenue, sujetsDuTransfert } from './c
 import { installerLeReserviste, refusDInstallerLeReserviste } from './lieuDeLaReserve';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { envoyerLaBande, rendreLaBande } from './partieDeLaBande';
-import { rappelerLesPretes, type HommePrete } from './piloteDesCompagnies';
+import { rappelerLesPretes, type HommePrete } from './offreDeRecrues';
 import type { SaveGame } from './persistance/save';
 import { rendreLaRencontre } from './tourDeCampagne/rendu';
 import { type RapportDeRencontre } from './tourDeCampagne/rencontre';

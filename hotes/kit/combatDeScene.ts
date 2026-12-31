@@ -9,7 +9,7 @@ import type { Bouton, Choix, Entite, Jauge, Jeton, Ligne, Puce } from '../../src
 import { ecu } from './ecu';
 import { designe, gesteDuBouton, texteSurvole, type DessinsDeLHote } from './elements';
 import { apercuDe, bulle, croix, esc } from './kit';
-import { gesteDuBoutonDeScene, jaugeDeScene, ligneDeScene, panneauDeScene, peinture } from './piecesDeScene';
+import { chevronsDeScene, gesteDuBoutonDeScene, jaugeDeScene, ligneDeScene, panneauDeScene, peinture } from './piecesDeScene';
 import { apercuDeLaCible, etatEnSceau, MOTS_DU_COMBAT } from './tour';
 
 type Zones = Partial<ZonesDeLEcran & ZonesDeLaSuite>;
@@ -41,7 +41,7 @@ function rang(e: Entite, d: DessinsDeLHote, pressee: string | undefined): string
   const visage = visageDe(e), vie = vieDe(e);
   const etats = (e.etats ?? []).map((p) => etatEnSceau(p, d, pressee)).join('');
   const actif = e.ton === 'alerte';
-  return `<div ${designe('entite', e.id, e.ton)} data-entite data-bulle="${esc([e.nom, vie && comptee(vie)].filter(Boolean).join(' · '))}" class="rang${actif ? ' actif' : ''}">${visage ? d.portrait(visage.combattant, 'moyen', actif) : ''}${vie ? `${jaugeDeScene(vie.courant, vie.max)}${actif ? `<small>${esc(comptee(vie))}</small>` : ''}` : ''}${etats ? `<div class="gs-portes">${etats}</div>` : ''}</div>`;
+  return `<div ${designe('entite', e.id, e.ton)} data-entite data-bulle="${esc([e.nom, vie && comptee(vie)].filter(Boolean).join(' · '))}" class="rang${actif ? ' actif' : ''}">${visage ? `${d.portrait(visage.combattant, 'moyen', actif)}${chevronsDeScene(visage.combattant, d)}` : ''}${vie ? `${jaugeDeScene(vie.courant, vie.max)}${actif ? `<small>${esc(comptee(vie))}</small>` : ''}` : ''}${etats ? `<div class="gs-portes">${etats}</div>` : ''}</div>`;
 }
 
 /** La fin du tour, ou le geste qui en tient la place : pleine quand l'actif a joué, sous la bulle qui la demande encore (`combat.avis`). */

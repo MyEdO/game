@@ -3,8 +3,8 @@
  *  fin. Une campagne neuve par bande, dont chaque cas monte l'état sur la sauvegarde. */
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import {
-  apercuDeLEngagement, candidatsOfferts, compagnieParId, effectifDeLaCompagnie, engagementDeLaRecrue, entreeDe, exporterLaSauvegarde, fabriqueLocale, fenetreDuJeu, flowFromEffects, humanizeRefus, lieuEnVue, lireSave,
-  MINUTES_PER_DAY, newDraft, porteeDuCombattant, priestCult, withSpecies, type Catalogue, type Combatant, type Id, type RecrueDuProfil, type SaveGame,
+  apercuDeLEngagement, bourseDeLaCompagnie, candidatsOfferts, compagnieParId, effectifDeLaCompagnie, engagementDeLaRecrue, entreeDe, exporterLaSauvegarde, fabriqueLocale, fenetreDuJeu, flowFromEffects, humanizeRefus, lieuEnVue, lireSave, maxEncumbrance,
+  MINUTES_PER_DAY, newDraft, placeDuHeros, porteeDuCombattant, priestCult, toBrass, totalEncumbrance, withSpecies, type Catalogue, type Combatant, type Id, type RecrueDuProfil, type SaveGame,
 } from '../../../src/noyau';
 import type { GameOp } from '../../../src/data/schemas/grammaire/mecanique/typesDesOps';
 import type { Livre } from '../../../src/data/schemas/catalogue/composition';
@@ -24,7 +24,7 @@ import { carrieresOffertes, especesAdmises, withCareer, withIgnoreRestrictions }
 import { contexteDeChangement } from '../../../src/noyau/depenseDePx';
 import { termeDUneBande } from '../../../src/noyau/chapitreRecap';
 import { rangsDeLaBande } from '../../../src/noyau/lieutenants';
-import { planDe, porterAuNiveau } from '../../../src/noyau/monde/planDuNiveau';
+import { planDe, porterAuNiveau, possessionsDuPlan } from '../../../src/noyau/monde/planDuNiveau';
 import { refusDeLaRecrue } from '../../../src/noyau/profilsDeCompagnie';
 import { sourceDeLaGraine } from '../../../src/noyau/rollSeam';
 import { PARTICIPANT_LOCAL } from '../../../src/noyau/participantsDeCampagne';
@@ -72,14 +72,15 @@ describe('les relations et les troupes des huit bandes', () => {
     expect(BANDES.map((de) => BANDES.map((envers) => (de === envers ? '-' : faction(de).relations?.find((r) => r.faction.id === envers)?.attitude === 'hostile' ? 'H' : 'n')).join(''))).toEqual(MATRICE);
   });
 
-  it.each(BANDES)('« %s » : une liste d’un rang de moins que son effectif au plus, dont l’IA engage les sept premiers, puis ses francs-tireurs', (id) => {
+  it.each(BANDES)('« %s » : une liste d’un rang de moins que son effectif au plus, dont l’IA engage les sept premiers au départ, puis ses francs-tireurs, puis la suite jusqu’à onze', (id) => {
     const { recrues } = PROFILS[`recrues-${id}`]!;
     expect(recrues.length).toBeLessThanOrEqual(faction(id).effectifMax! - 1);
-    const engagees = PROFILS[id]!.recrues;
-    expect(engagees.slice(0, PROFILS[id]!.effectif)).toEqual(recrues.slice(0, 7));
-    const francs = engagees.slice(7);
+    const { recrues: engagees, depart, effectif } = PROFILS[id]!;
+    const estFranc = (r: (typeof engagees)[number]) => 'fiche' in r && francTireur({ creatureId: r.fiche.ref }, CATALOGUE) !== undefined;
+    const francs = engagees.filter(estFranc);
     expect(francs.length).toBeGreaterThan(0);
-    expect(francs.filter((r) => !('fiche' in r) || !francTireur({ creatureId: r.fiche.ref }, CATALOGUE))).toEqual([]);
+    expect([depart, effectif]).toEqual([7, 11]);
+    expect(engagees).toEqual([...recrues.slice(0, 7), ...francs, ...recrues.slice(7, 11)]);
   });
 
   it.each(BANDES)('« %s » : chaque membre et chaque recrue porte un nom propre, à lui seul dans sa bande', (id) => {
@@ -102,7 +103,7 @@ describe('les relations et les troupes des huit bandes', () => {
   /** Ce que `h` montre de lui : son sexe, l'emblème de sa bande, le crâne rasé et sa coiffe, sous le catalogue `cat`. */
   const allure = (h: Combatant, cat: Catalogue) => {
     const p = porteeDuCombattant(h, cat)!, porte = (id: string) => p.portees.some(({ cle }) => cle.id === id);
-    return { sexe: p.sex, embleme: p.embleme?.id, rase: porte('crane-rase'), coiffe: ['bandeau', 'capuche', 'hennin-au-long-voile'].filter(porte) };
+    return { sexe: p.sex, embleme: p.embleme?.id, rase: porte('crane-rase'), coiffe: ['bandeau', 'capuche'].filter(porte) };
   };
   const SOEUR = { sexe: 'F', embleme: 'marteau-de-sigmar', rase: false };
 
@@ -113,7 +114,7 @@ describe('les relations et les troupes des huit bandes', () => {
       leve(partie, r, graine, id as Id<'faction'>))));
     const soeurs = leves('soeurs-de-sigmar');
     for (const h of soeurs) expect(allure(h, catalogue)).toEqual({ ...SOEUR, coiffe: [expect.any(String)] });
-    expect(new Set(soeurs.flatMap((h) => allure(h, catalogue).coiffe))).toEqual(new Set(['bandeau', 'capuche', 'hennin-au-long-voile']));
+    expect(new Set(soeurs.flatMap((h) => allure(h, catalogue).coiffe))).toEqual(new Set(['bandeau', 'capuche']));
     const chezLIA = effectifDeLaCompagnie(s, s.compagnies.find(({ faction: f }) => f === ('soeurs-de-sigmar' as string))!.id);
     for (const h of chezLIA) expect(allure(h, catalogue)).toEqual({ ...SOEUR, coiffe: [expect.any(String)] });
     const prenoms = new Set(collectionDuCatalogue('races', catalogue).find((r) => r.id === 'humain')!.femaleFirstNames);
@@ -130,7 +131,7 @@ const CARRIERES: ReadonlySet<string> = new Set(LIVRE['careers.json'].map((c) => 
 /** Les carrières de la campagne que la création offre à chaque espèce de chaque bande ; les bêtes, les zombies et le troll
  *  n'en ont aucune. MyEdO/game#5215 */
 const A_LA_CREATION: Readonly<Record<Bande, Readonly<Record<string, readonly string[]>>>> = {
-  'bande-de-mordheim': {}, 'mercenaires-de-marienburg': {}, 'soeurs-de-sigmar': {},
+  'bande-de-mordheim': {}, 'mercenaires-de-marienburg': {}, 'soeurs-de-sigmar': { 'humains-reiklander': ['soeur-de-sigmar', 'soeur-superieure'] },
   repurgateurs: { 'humains-reiklander': ['fanatique-religieux'] },
   'culte-des-possedes': { 'humains-reiklander': ['ame-damnee', 'cultiste-du-chaos', 'mutant', 'possede', 'sorcier-du-chaos'], gors: ['gor'], ungors: ['gor'] },
   'clan-eshin': { skavens: ['assassin', 'coureur-d-egouts', 'coureur-nocturne', 'jeune-skaven', 'skaven', 'sorcier-eshin', 'vermine-de-choc'] },
@@ -157,7 +158,7 @@ describe.each(BANDES)('la création d’un héros de « %s »', (id) => {
       leverLeMembre(o, brouillonLeve(o, entrant(7, espece, carriere)));
       const [h] = o.partie.etat().party;
       expect([h?.species, h?.career, h?.careerLevel], carriere).toEqual([espece, carriere, 1]);
-      const dotations = LIVRE['careerLevels.json'].find((n) => n.id === `${carriere}-1`)!.trappings.map((x) => x.id);
+      const dotations = LIVRE['careerLevels.json'].find((n) => n.id === `${carriere}-1`)!.trappings.flatMap((x) => ('id' in x ? [x.id] : []));
       expect(dotations.length, carriere).toBeGreaterThan(0);
       expect(h!.items!.map((i): string | undefined => i.trappingId), carriere).toEqual(expect.arrayContaining(dotations));
     }
@@ -188,8 +189,8 @@ it('une bande sans faction se lève à toute graine, aucun de ses membres dans u
 
 /** Qui mène chaque bande et ses unités emblématiques, leurs métiers (`idDuMetier`). Histoire de Mordheim, MyEdO/game#5215 */
 const EMBLEMES: Readonly<Record<Bande, { meneur: string; unites: readonly string[] }>> = {
-  'bande-de-mordheim': { meneur: 'capitaine-mercenaire', unites: ['soldat-5e', 'spadassin-5e', 'arquebusier'] },
-  'mercenaires-de-marienburg': { meneur: 'capitaine-mercenaire', unites: ['duelliste-5e', 'spadassin-5e', 'arquebusier'] },
+  'bande-de-mordheim': { meneur: 'capitaine-mercenaire', unites: ['champion-mercenaire', 'recrue-mercenaire', 'soldat-5e', 'spadassin-5e', 'arquebusier'] },
+  'mercenaires-de-marienburg': { meneur: 'capitaine-mercenaire', unites: ['champion-mercenaire', 'recrue-mercenaire', 'duelliste-5e', 'spadassin-5e', 'arquebusier'] },
   'soeurs-de-sigmar': { meneur: 'matriarche-des-soeurs-de-sigmar', unites: ['augure-des-soeurs-de-sigmar', 'superieure-des-soeurs-de-sigmar', 'nonne-de-sigmar'] },
   repurgateurs: { meneur: 'capitaine-repurgateur', unites: ['repurgateur-5e', 'pretre-guerrier-5e', 'flagellant-5e', 'fanatique-religieux', 'chien-de-chasse'] },
   'culte-des-possedes': { meneur: 'sorcier-du-chaos', unites: ['possede', 'mutant', 'ame-damnee', 'cultiste-du-chaos', 'gor'] },
@@ -197,6 +198,9 @@ const EMBLEMES: Readonly<Record<Bande, { meneur: string; unites: readonly string
   'morts-vivants': { meneur: 'vampire', unites: ['necromancien', 'goule-de-crypte', 'rebut', 'zombie', 'loup-funeste'] },
   'peaux-vertes': { meneur: 'chef-orc-sauvage', unites: ['chamane-orc-sauvage', 'costaud-orc', 'guerrier-orc', 'archer-orc', 'gobelin', 'squig', 'troll'] },
 };
+
+/** Les bêtes et les morts qui n'apprennent rien. */
+const SANS_PROGRES = new Set(['zombie', 'loup-funeste', 'chien-de-chasse', 'rat-geant', 'rat-ogre', 'squig', 'troll']);
 
 describe.each(BANDES)('les unités emblématiques de « %s »', (id) => {
   it('son meneur est au premier rang, chez l’IA comme en tête des chefs prêts', () => {
@@ -215,13 +219,22 @@ describe.each(BANDES)('les unités emblématiques de « %s »', (id) => {
     const { catalogue } = partie.etat();
     const recrues = [...PROFILS[`recrues-${id}`]!.recrues, ...PROFILS[id]!.recrues];
     expect(recrues.map((r) => refusDeLaRecrue(r, catalogue, id as Id<'faction'>)).filter((r) => r !== null)).toEqual([]);
-    const parMetier = new Map(recrues.map((r) => leve(partie, r, 0, id as Id<'faction'>)).map((h) => [idDuMetier(h, catalogue)!, h]));
+    const levees = recrues.map((r) => leve(partie, r, 0, id as Id<'faction'>));
+    const surcharges = (hs: readonly Combatant[]) => hs.filter((h) => totalEncumbrance(h, catalogue) > maxEncumbrance(h, catalogue)).map((h) => [idDuMetier(h, catalogue), h.careerLevel]);
+    expect(surcharges(levees), 'aucune ne ploie sous son équipement').toEqual([]);
+    const parMetier = new Map(levees.map((h) => [idDuMetier(h, catalogue)!, h]));
     expect([...parMetier.keys()]).toEqual(expect.arrayContaining([EMBLEMES[id].meneur, ...EMBLEMES[id].unites]));
     for (const [metier, h] of parMetier) {
       const plan = planDe(h, catalogue);
+      if (SANS_PROGRES.has(metier)) {
+        expect([h.career, plan], metier).toEqual([undefined, undefined]);
+        continue;
+      }
       expect([h.career, plan && [plan.talents, plan.skills, plan.characteristics].map((x) => Object.keys(x))], metier).toEqual([expect.any(String), Array.from({ length: 3 }, () => ['1', '2', '3', '4'])]);
       const porte = porterAuNiveau(h, 4, fabriqueLocale('rang'), sourceDeLaGraine, catalogue);
       expect([porte.careerLevel, porte.species], metier).toEqual([4, h.species]);
+      const duPlan = possessionsDuPlan(porte, catalogue);
+      expect(surcharges([{ ...porte, items: porte.items?.filter((i) => duPlan.has(i)) }]), `${metier} ne ploie pas sous l’équipement de son plan`).toEqual([]);
       const appris = [1, 2, 3].flatMap((n) => plan!.spells?.[String(n) as '1'] ?? []).map((x) => x.id);
       expect(porte.spells ?? [], metier).toEqual(expect.arrayContaining(appris));
     }
@@ -231,7 +244,7 @@ describe.each(BANDES)('les unités emblématiques de « %s »', (id) => {
 it('le Possédé fait peur, n’a peur de rien et porte une mutation ; chacun la sienne', () => {
   const { partie } = ouvrirLaCampagne(1, ['culte-des-possedes']);
   const { catalogue } = partie.etat();
-  const recrue = PROFILS['recrues-culte-des-possedes']!.recrues.find((r) => 'fiche' in r && r.fiche.ref === 'possede')!;
+  const recrue = PROFILS['recrues-culte-des-possedes']!.recrues.find((r) => 'plan' in r && r.plan === 'possede')!;
   const possedes = [0, 1, 2, 3, 4, 5].map((graine) => leve(partie, recrue, graine, 'culte-des-possedes' as Id<'faction'>));
   for (const h of possedes) expect([h.traits?.some((x) => x.id === 'peur'), isPsychImmune(h, undefined, catalogue), h.mutations?.length]).toEqual([true, true, 1]);
   expect(new Set(possedes.map((h) => h.mutations![0]!.id)).size).toBeGreaterThan(1);
@@ -341,28 +354,35 @@ describe.each(BANDES)('la campagne sous « %s »', (F) => {
     expect(Object.fromEntries(bandes.map((c) => [c.faction, c.position?.lieu]))).toEqual(DEPARTS);
     expect(bandes).toHaveLength(BANDES.length);
     expect(bandes.filter((c) => !c.pilotage).map((c) => [c.faction, c.id])).toEqual([[F, s.compagnieDuGroupe]]);
+    for (const c of bandes.filter((x) => x.pilotage)) {
+      expect(effectifDeLaCompagnie(s, c.id), `${c.faction} au départ`).toHaveLength(7);
+      expect(toBrass(bourseDeLaCompagnie(s, c.id)), `${c.faction} a payé les siens`).toBeLessThan(toBrass(JEU.richesseDeDepartDeCompagnie!) / 2);
+    }
     expect(s.scene?.id).toBe(s.worldMap!.places.find((p) => p.id === DEPARTS[F])!.scene.id);
     expect(membresRefuses(o)).toEqual([]);
   });
 
-  it('se fonde chez elle : riche, elle engage sa liste entière, puis joue trois tours, sans jamais un membre que sa faction refuse', () => {
+  it('se fonde chez elle : riche, elle engage un homme de chaque métier, puis joue trois tours, sans jamais un membre que sa faction refuse', () => {
     const o = rouvrir(menee);
     const s = () => o.partie.etat();
     jouerLesOps(o, { op: 'money', montant: { brass: 720_000 } });
     auRepos(o);
     auSiege(o, 'ouvrirLeLieu');
     auSiege(o, 'prendreLOffre', ['campement', 'recruter']);
-    const presentes = s().compagnies.filter((c) => c.candidats).flatMap((c) => effectifDeLaCompagnie(s(), c.id).map((h) => h.id));
-    const venus = candidatsOfferts(s()).filter((c) => presentes.includes(c.id));
-    expect(venus.length).toBeGreaterThanOrEqual(PROFILS[`recrues-${F}`]!.recrues.length - 1);
-    expect(venus.filter((c) => c.refus !== null || !c.nom || !c.espece)).toEqual([]);
-    for (const c of venus) auSiege(o, c.engagement.type, [...c.engagement.args]);
-    const engages = effectifDeLaCompagnie(s(), s().compagnieDuGroupe).filter((h) => h.gages).map((h) => h.id);
-    const partis = s().journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'gages' && e.fait.depart && venus.some((c) => c.id === e.fait.cible)).length;
-    expect(engages.length + partis, 'chacun reste, ou sa Conscience professionnelle le fait partir').toBe(venus.length);
-    for (const id of engages) auSiege(o, 'engagerLeHeros', [id]);
+    const metierDe = (id: string) => idDuMetier(placeDuHeros(s(), id)!.heros, s().catalogue);
+    const [, ...attendues] = PROFILS[`recrues-${F}`]!.recrues.map((r) => idDuMetier(leve(o.partie, r, 0, F as Id<'faction'>), s().catalogue));
+    const venus: ReturnType<typeof candidatsOfferts> = [], pris = new Set<string | undefined>();
+    for (let c; (c = candidatsOfferts(s()).find((x) => !pris.has(metierDe(x.id)))) !== undefined;) {
+      const metier = metierDe(c.id);
+      expect([c.refus, !!c.nom, !!c.espece], metier).toEqual([null, true, true]);
+      venus.push(c);
+      pris.add(metier);
+      auSiege(o, c.engagement.type, [...c.engagement.args]);
+    }
+    expect(pris, 'chaque métier de la bande est à prendre').toEqual(new Set(attendues));
+    for (const { id } of venus) if (!s().party.some((h) => h.id === id)) auSiege(o, 'engagerLeHeros', [id]);
     expect(membresRefuses(o)).toEqual([]);
-    expect(s().party).toHaveLength(1 + engages.length);
+    expect(s().party).toHaveLength(1 + venus.length);
     auSiege(o, 'fenetreFermer', ['ecranDuLieu']);
     jouerLesOps(o, { op: 'giveTrapping', objet: { id: 'ration' }, count: 30 });
     jouerLeTour(o);
@@ -406,7 +426,8 @@ describe.each(BANDES)('la campagne sous « %s »', (F) => {
       if (lieu === 'bourg' || lieu === 'coupe-gorges') {
         const [lesGens, ...questions] = refusDesOffres(o, 'recruteur');
         expect(lesGens, lieu).toBe(REFUSES[F]?.includes(lieu) ? humanizeRefus({ motif: 'recruesNonAdmises' }) : null);
-        expect(questions.map((x) => x === null), `${lieu} : seul le clan Eshin y cherche Veskit`).toEqual(lieu === 'coupe-gorges' ? [F === 'clan-eshin'] : []);
+        expect(questions.map((x) => x === null), `${lieu} : seul le clan Eshin y cherche Veskit, ni les fidèles de Sigmar ni les morts n’y cherchent la comtesse`)
+          .toEqual(lieu === 'coupe-gorges' ? [F === 'clan-eshin', !['soeurs-de-sigmar', 'repurgateurs', 'morts-vivants'].includes(F)] : []);
       }
       if (lieu !== 'havre') auSiege(o, 'fenetreFermer', ['ecranDuLieu']);
     }

@@ -19,6 +19,7 @@ import { combattantsAPlacer } from './deploiement';
 import { FLOWS, fermetureDuReglage } from './rollFlowSpecs';
 import type { FermetureDuJet } from '../engine/journal';
 import type { VerdictDuJet } from '../engine/tests';
+import type { JeuLu } from './fluxDeJet/contrat';
 import type { FermeturesDuJet } from './fluxDeJet/fermetures';
 import { declarationDuReglageNomme, estFluxRegle, type ReglageDuJet } from './reglagesDuJet';
 
@@ -96,7 +97,7 @@ export function argumentsPosesDuGeste(fenetre: FenetreDuJeu, g: GesteDuJeu): { f
 }
 
 /** Une relance du jet que montre `fenetre` ne coûte-t-elle rien (`RollFlowHandlers.relanceGratuite`). LDB 41 l.64 ; TT 11 l.96 */
-export const relanceGratuiteDeLaFenetre = (s: Jeu, fenetre: FenetreDuJeu | null = fenetreDuJeu(s)): boolean =>
+export const relanceGratuiteDeLaFenetre = (s: JeuLu, fenetre: FenetreDuJeu | null = fenetreDuJeu(s)): boolean =>
   !!fenetre?.flux.some((flux) => FLOWS[flux].relanceGratuite(() => s, fenetre.pid));
 
 /** Ce qui ferme maintenant chaque geste de la fenêtre qui tient la main que l'un de ses flux joue, chacun de ses

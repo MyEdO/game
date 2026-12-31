@@ -19,11 +19,12 @@ import { syncDerivedConditions } from '../engine/conditions';
 import { altitudeDe, passiveMods } from '../engine/trauma';
 import { synchroniserLesTraitsConferes } from '../engine/traitsConferes';
 import { circonstancesDuGroupe } from './meteoDuLieu';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { releaseRecomposedRanks } from './monde/seating';
 import { computeStateVisible, exploreAvec } from './visionState';
 import { memoriserLesPersonnesVues } from './visionDuGroupe';
-import type { EtatDeJeu, EtatObserve, PorteurDObjectif } from './etat';
+import type { RefDesignee } from '../data/schemas/grammaire/ref';
+import type { Compagnie, EtatDeJeu, EtatObserve, PorteurDObjectif } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import {
@@ -48,7 +49,8 @@ import {
   placeDuHeros,
   possessionLaOuEstLeGroupe,
 } from './compagnies';
-import { chefDeBande, lieutenantsDe, sansCommandement } from './lieutenants';
+import { chefDeBande, horsDesRangs, lieutenantsDe, sansCommandement } from './lieutenants';
+import { idDuMetier } from '../data/schemas/catalogue/libelles';
 import { maxBy } from '../engine/pick';
 import { acquerirTalent } from '../engine/acquisitionTalents';
 import { sansSesGages } from '../engine/gages';
@@ -95,7 +97,7 @@ import type { Pt } from './monde/path';
  * (`blessuresSuivies`),
  * l'occupation des sièges (`chaisesLevees`), les zones d'un combat fini (`zonesDuCombatRendues`) et les sols qu'elles tiennent (`solsRendus`), le meneur désigné qui a quitté le groupe (`meneurParti`), le payeur désigné
  * du panier qui l'a quitté (`payeurParti`), le patron qui a quitté sa place ou qui est mort (`patronsTombes`, sur les
- * Blessures réconciliées), le Destin des gradés (`destinDesGrades`), le Talent du chef (`talentDuChef`), les Ambitions prises par un héros sorti (`prisesSansPorteur`), les passifs projetés (`passifsProjetesSuivis`) sur le combat et les héros que ces écritures rendent, puis les objets que ces passifs endorment (`objetsSuivis`, ADE3 47 l.67),
+ * Blessures réconciliées), le Destin et la Chance des gradés (`destinDesGrades`, `chanceDesGrades`), les Talents de chaque place (`talentsDeLaBande`), les Ambitions prises par un héros sorti (`prisesSansPorteur`), les passifs projetés (`passifsProjetesSuivis`) sur le combat et les héros que ces écritures rendent, puis les objets que ces passifs endorment (`objetsSuivis`, ADE3 47 l.67),
  * puis la mémoire de la vue (`memoireDeLaVue`), lue sur l'état que les neuf premières rendent : la vision qu'elles changent est celle que le
  * propriétaire va poser.
  */
@@ -106,7 +108,8 @@ export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogu
   const ecriture = { ...objets, ...blessuresSuivies(prev, { ...s, ...objets }), ...(scene !== s.scene ? { scene } : {}), ...meneurParti(prev, s), ...payeurParti(prev, s), ...prisesSansPorteur(prev, s) };
   Object.assign(ecriture, patronsTombes(prev, { ...s, ...ecriture }));
   Object.assign(ecriture, destinDesGrades(prev, { ...s, ...ecriture }));
-  Object.assign(ecriture, talentDuChef(prev, { ...s, ...ecriture }));
+  Object.assign(ecriture, chanceDesGrades(prev, { ...s, ...ecriture }));
+  Object.assign(ecriture, talentsDeLaBande(prev, { ...s, ...ecriture }));
   const projetes = passifsProjetesSuivis(prev, { ...s, ...ecriture });
   Object.assign(ecriture, projetes);
   if (Object.keys(projetes).length) Object.assign(ecriture, objetsSuivis(prev, { ...s, ...ecriture }));
@@ -410,16 +413,49 @@ function destinDesGrades(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> | nu
   return ids.length ? ecrireActeur(s, ids, (h) => (manque(h) ? { ...h, fate: garde } : h)) : null;
 }
 
-/** Le Talent que le jeu donne à qui mène une bande (`ReglageDesLieutenants.talentDuChef`), acquis par chaque chef vivant qui ne l'a pas.
- *  MyEdO/game#5215 */
-function talentDuChef(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPartie>): Partial<EtatDeJeu> | null {
-  const id = s.reglageDuTour?.lieutenants?.talentDuChef;
-  if (!id || (s.party === prev.party && s.compagnies === prev.compagnies)) return null;
-  const promus = new Map(s.compagnies.flatMap((c) => chefDeBande(s, c.id) ?? []).filter((h) => !h.talents?.some((x) => x.talentId === id)).flatMap((h) => {
-    const promu = { ...h };
-    return acquerirTalent(promu, { id }, catalogueDu(s)) ? [[h.id, promu.talents ?? []] as const] : [];
+/** Les Talents que vaut à `h` sa place dans la bande `c` : celui que le jeu donne à qui la mène (`ReglageDesLieutenants.talentDuChef`), et ceux de sa faction
+ *  (`FactionData.atouts`), à qui a une carrière. MyEdO/game#5215 */
+function atoutsDuMembre(s: EtatDeJeu, c: Compagnie, h: Combatant, meneur: boolean, cat: Catalogue): readonly RefDesignee[] {
+  const duJeu = s.reglageDuTour?.lieutenants?.talentDuChef;
+  const metier = idDuMetier(h, cat);
+  const deLaFaction = h.career ? entreeDe('factions', c.faction, cat)?.atouts ?? [] : [];
+  return [
+    ...(meneur && duJeu ? [{ id: duJeu }] : []),
+    ...deLaFaction.flatMap((a) => ((!a.chef || meneur) && (!a.plans || a.plans.some((p) => p === metier)) ? a.talents : [])),
+  ];
+}
+
+/** Les Talents que vaut à chacun sa place dans sa bande (`atoutsDuMembre`), acquis par chaque membre vivant qui ne les a pas. MyEdO/game#5215 */
+function talentsDeLaBande(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPartie>): Partial<EtatDeJeu> | null {
+  if (!s.reglageDuTour?.lieutenants || (s.party === prev.party && s.compagnies === prev.compagnies)) return null;
+  const cat = catalogueDu(s);
+  const promus = new Map(s.compagnies.flatMap((c) => {
+    const meneur = chefDeBande(s, c.id)?.id;
+    return effectifDeLaCompagnie(s, c.id).flatMap((h) => {
+      const manquent = h.dead ? [] : atoutsDuMembre(s, c, h, h.id === meneur, cat).filter((ref) => !h.talents?.some((x) => x.talentId === ref.id && x.spec === ref.spec));
+      const promu = { ...h };
+      return manquent.filter((ref) => acquerirTalent(promu, ref, cat)).length ? [[h.id, promu.talents ?? []] as const] : [];
+    });
   }));
   return promus.size ? ecrireActeur(s, [...promus.keys()], (h) => ({ ...h, talents: promus.get(h.id) ?? [] })) : null;
+}
+
+/** La Chance que le jeu donne au chef et aux lieutenants vivants de chaque bande (`ReglageDesLieutenants.chance`), pleine à qui en a moins de
+ *  base, et qu'un homme de main n'a pas. MyEdO/game#5215 */
+function chanceDesGrades(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> | null {
+  const chance = s.reglageDuTour?.lieutenants?.chance;
+  if (!chance || (s.party === prev.party && s.compagnies === prev.compagnies)) return null;
+  const bases = new Map(s.compagnies.flatMap(({ id }) => {
+    const grades = new Set([chefDeBande(s, id), ...lieutenantsDe(s, id)].flatMap((h) => h?.id ?? []));
+    return effectifDeLaCompagnie(s, id).flatMap((h) => {
+      const base = grades.has(h.id) ? Math.max(h.fortuneDeBase ?? 0, chance) : h.patron === undefined ? h.fortuneDeBase ?? 0 : 0;
+      return h.dead || base === (h.fortuneDeBase ?? 0) ? [] : [[h.id, base] as const];
+    });
+  }));
+  return bases.size ? ecrireActeur(s, [...bases.keys()], (h) => {
+    const base = bases.get(h.id) ?? 0;
+    return { ...h, fortuneDeBase: base, fortune: Math.max(0, (h.fortune ?? 0) + base - (h.fortuneDeBase ?? 0)) };
+  }) : null;
 }
 
 /** LES HOMMES DE MAIN D'UN PATRON TOMBÉ, par la même observation que `meneurParti`, sur les héros placés
@@ -427,7 +463,7 @@ function talentDuChef(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaParti
  *  - le patron qui a quitté sa place (renvoyé, remplacé sous un autre id) n'a plus d'Hommes de main : chacun reprend le
  *    siège que son patron tenait (`net.ownership` de `prev`) ;
  *  - sous la succession que le jeu déclare (`successionDuPatron`), le patron mort n'en a plus : son meilleur Homme de
- *    main vivant et capable de commander (`sansCommandement`) pour ce critère (`testValue`, l'ordre des héros placés départageant) lui succède à son siège, son contrat
+ *    main vivant et capable de commander (`sansCommandement`), qui peut avoir un rang d'abord (`horsDesRangs`), le meilleur pour ce critère (`testValue`, l'ordre des héros placés départageant) lui succède à son siège, son contrat
  *    fini (`sansSesGages`), et les autres le prennent pour patron. Sans déclaration, le patron mort garde ses Hommes de main.
  *  - la compagnie qui a des lieutenants (`Compagnie.lieutenants`) et plus de chef vivant, ni captif, passe d'abord au premier d'eux nommé, vivant et
  *    capable de commander, au siège de l'ancien (MyEdO/game#7875).
@@ -448,7 +484,7 @@ function patronsTombes(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPart
     const membres = lieutenants?.length ? effectifDeLaCompagnie(s, id) : [];
     const mene = (h: Combatant) => !h.dead && h.patron === undefined && !patrons.has(h.id) && !lieutenants!.includes(h.id);
     if (!membres.length || membres.some(mene) || s.detenus.some((d) => d.compagnie === id && !d.heros.dead && !lieutenants!.includes(d.heros.id) && d.heros.patron === undefined)) continue;
-    const successeur = lieutenantsDe(s, id).find((h) => !sansCommandement(h, catalogueDu(s)));
+    const successeur = lieutenantsDe(s, id).find((h) => !horsDesRangs(h, catalogueDu(s)));
     if (!successeur) continue;
     const chef = membres.flatMap((h) => h.patron ?? [])[0];
     const mort = chef === undefined ? undefined : placeDuHeros(s, chef)?.heros;
@@ -461,7 +497,8 @@ function patronsTombes(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPart
   const critere = s.successionDuPatron;
   for (const mort of critere === null ? [] : places.filter((p) => p.dead)) {
     const hommes = hommesDeMainDe(s, mort.id).filter((h) => !patrons.has(h.id));
-    const successeur = maxBy(hommes.filter((h) => !h.dead && !sansCommandement(h, catalogueDu(s))), (h) => testValue(h, critere!, undefined, catalogueDu(s)))?.item;
+    const commandent = hommes.filter((h) => !h.dead && !sansCommandement(h, catalogueDu(s))), gradables = commandent.filter((h) => !horsDesRangs(h, catalogueDu(s)));
+    const successeur = maxBy(gradables.length ? gradables : commandent, (h) => testValue(h, critere!, undefined, catalogueDu(s)))?.item;
     if (!successeur) continue;
     ownership[successeur.id] = siegeDuHeros(s.net, mort);
     for (const h of hommes) patrons.set(h.id, h === successeur ? undefined : successeur.id);

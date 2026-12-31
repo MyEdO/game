@@ -55,7 +55,7 @@ function bande({ n, offres }: { n: number; offres: number }) {
       ligne('metier', METIERS[i]!), ligne('gages', '1 CO 14/11 la semaine'), portraitDe(id), geste(`fiche/${i}`, 'Ouvrir la fiche'), geste(`renvoyer/${i}`, 'Renvoyer')])),
     'fondation.recrues': figures('bande-de-mordheim', offres).map((id, i) => entite(`recrue/${i}`, METIERS[i]!, [
       ligne('reste', '12 à recruter'), ligne('prix', '19 CO 14/11'), ligne('gages', 'puis 1 CO 14/11 la semaine'), portraitDe(id), geste(`engager/${i}`, 'Engager')])),
-  }, comptes: { argent: { gold: 199, silver: 18, brass: 11 }, gages: { texte: fixtureText('19 CO 18/11 de gages par semaine'), manque: false }, effectif: { membres: n, max: 20 } }, regardee: undefined, refus: null,
+  }, comptes: { argent: { gold: 199, silver: 18, brass: 11 }, gages: { texte: fixtureText('19 CO 18/11 de gages par semaine'), manque: false }, lieutenants: { tenues: 2, max: 5 }, effectif: { membres: n, max: 20 } }, regardee: undefined, refus: null,
     geste: { id: 'commencer', libelle: t('ecran.fondation.entrer'), refus: null }, retour: { id: 'titre', libelle: 'Revenir au titre', refus: null } }, dessins)}</div>`;
 }
 

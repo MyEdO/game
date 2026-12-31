@@ -71,6 +71,7 @@ const doc = document(
     rayon: refs('trapping', { sousListe: INSTANCIABLE_PAR_ID }).optional(),
     raretes: raretesSchema.optional(),
     unitKinds: z.array(uniteAchetableSchema).optional(),
+    betes: refs('creature', { min: 1 }).optional(),
   },
   {
     categorie: { label: 'Familles vendues', hint: 'Filtre le catalogue vendu par type/sous-type de possession' },
@@ -90,6 +91,7 @@ const doc = document(
       label: 'Catégories d’unités vendues',
       hint: 'Types d’unités (bêtes, véhicules terrestres, navires que le lieu reçoit, engins de siège) proposées à l’achat et reprises',
     },
+    betes: { label: 'Bêtes vendues', hint: 'Les seules bêtes proposées à l’achat, une de chacune à chaque réassort ; absent : toutes, tirées' },
   },
   {
     codex: {

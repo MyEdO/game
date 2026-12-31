@@ -2,6 +2,7 @@ import type { Get, Set } from '../flowTypes';
 import type { Compagnie, Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { IdDeCompagnie, IdDeProfil } from '../designations';
+import { regle } from '../../data/schemas/catalogue/catalogue';
 import type { RefDeLieu } from '../../data/schemas/grammaire/lieu';
 import type { IdDeLieu } from '../../lib/idDeLieu';
 import { valeurAuPoste } from '../besoinsDeCompagnie';
@@ -48,8 +49,8 @@ import { t } from '../../i18n';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { bandesVuesNotees } from '../vueDesBandes';
 import { eclaireurDeLIA } from '../eclaireurs';
-import { sEquiperDeSaBourse } from '../delegationDuPlan';
-import { tientSaBourse } from '../lieutenants';
+import { prendreUneMonture, sEquiperDeSaBourse } from '../delegationDuPlan';
+import { chefDeBande, tientSaBourse } from '../lieutenants';
 import { mettreLeSiege } from '../siegesDuTour';
 import type { OrdreDeCampagne } from './etat';
 import type { MarcheOrdonnee, MarcheDuTour } from './ordres';
@@ -210,7 +211,7 @@ export function materielDeLaRoute(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagni
 }
 
 /** Chaque membre de la compagnie `id` qui tient sa bourse (`tientSaBourse`) s'équipe de sa solde, par le pilote qui joue pour lui (`sEquiperDeSaBourse`) ; un fait du
- *  tour les groupe. MyEdO/game#7875 */
+ *  tour les groupe ; le chef d'une bande que mène l'ordinateur prend une monture (`prendreUneMonture`). MyEdO/game#7875 */
 function equiperLesHommes(get: Get, id: IdDeCompagnie): void {
   const s = get();
   if (compagnieParId(s, id)?.position == null) return;
@@ -218,6 +219,8 @@ function equiperLesHommes(get: Get, id: IdDeCompagnie): void {
     jouerPourLIA(get, h.id, (actions) => sEquiperDeSaBourse(actions, get, h.id));
     return Math.max(0, bourseBrass(h) - bourseBrass(membreParId(get(), h.id)!)) || [];
   });
+  const chef = compagnieParId(s, id)?.pilotage && regle('solde-des-hommes-de-main', s.catalogue) ? chefDeBande(get(), id) : undefined;
+  if (chef) jouerPourLIA(get, chef.id, (actions) => prendreUneMonture(actions, get, chef.id));
   if (depenses.length) journaliser(get, { genre: 'hommes-equipes', numero: s.tourDeCampagne!.numero, compagnie: designeLaCompagnie(s, id), hommes: depenses.length, depense: depenses.reduce((n, x) => n + x, 0) });
 }
 

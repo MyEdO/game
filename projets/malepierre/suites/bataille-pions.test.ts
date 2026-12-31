@@ -2,14 +2,17 @@
 /** La bataille des ruines rejouée dans `pions` (MyEdO/game#5203) : chaque pas posé jusqu'au dernier, chaque vaincu
  *  dessiné selon son état. */
 import { describe, expect, it } from 'vitest';
-import { pionsDu, poserLePas } from '../../../hotes/pions/ecranDeCombat';
+import { ouvrirLeCombat, pionsDu, poserLePas } from '../../../hotes/pions/ecranDeCombat';
 import { gisant } from '../../../hotes/pions/pionCouche';
+import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
+import { VIE_DE_LA_PAGE } from '../../../hotes/pions/page';
 import { livrerBataille } from '../bataille';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { deuxBandes } from './bandes.testkit';
 
 describe('la bataille des ruines posée pas à pas sur le plateau des pions', () => {
   sousLaCadence('auto');
+  poserLEcranDeJsdom();
 
   it('chaque pas montre exactement ses pions ; au dernier, chaque vaincu est dessiné gisant ou sorti selon son état', () => {
     const { o, adversaire } = deuxBandes(1, [3, 3]);
@@ -33,5 +36,14 @@ describe('la bataille des ruines posée pas à pas sur le plateau des pions', ()
       expect(c.horsCombat || gisant(c), `${c.id} reste dans la rencontre`).toBe(true);
       expect([dessin(c.id).contains('gisant'), dessin(c.id).contains('sorti')], c.id).toEqual([!c.sorti, c.sorti]);
     }
+    const ecran = document.createElement('div');
+    ecran.className = 'en-scene';
+    document.body.replaceChildren(ecran);
+    ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, issue, suite: '', fin: () => {} });
+    const rangs = new Map(issue.pas[0]!.plateau.map((c) => [c.id, c.chevrons]));
+    const montres = [...ecran.querySelectorAll<HTMLElement>('.gs-ordre > .rang')].map((r) => [r.dataset.id!.split('/').pop(), Number(r.querySelector<HTMLElement>('.gs-chevrons')?.dataset.rang)]);
+    expect(montres.length).toBeGreaterThan(0);
+    expect(montres.filter(([, rang]) => !rang)).toEqual([]);
+    expect(montres, 'l’ordre du tour montre le rang de chacun').toEqual(montres.map(([id]) => [id, rangs.get(String(id))]));
   }, 60_000);
 });

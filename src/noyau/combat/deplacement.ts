@@ -87,6 +87,7 @@ import { moveReachFor, enCourant, fleeReachable, nApprochePas, pathTo, tileKey, 
 import type { MoveEnv, Pt } from '../monde/path';
 import { casesDansLaPortee, distanceEntre, porteeEnCases } from '../../engine/grid';
 import { adversairesDe } from '../monde/ai/frappe';
+import { doctrineDe, pickDoctrine } from '../monde/aiDoctrine';
 import { chooseEnemyAction } from '../monde/ai';
 import { nouveauMemoDeLaDecision } from '../monde/ai/contrat';
 import type { EnemyAction, EnemyTurnInput } from '../monde/ai/contrat';
@@ -670,17 +671,29 @@ export function displayedReach(get: Get<JeuAvecCatalogue>): Map<string, number> 
   return battle.reachable.size > 0 ? battle.reachable : computeMoveReach(get);
 }
 
+/** Combien de cases séparent au plus un combattant de qui le soutient. */
+const CASES_DU_SOUTIEN = 3;
+/** Au bout de sa course en `to`, l'acteur d'`input` est-il à portée de charge (`chargeDe`) de plus d'adversaires qu'ils ne sont des siens, lui
+ *  compris, à le soutenir ? Jamais pour qui agit encore après sa course (`courseGratuite`), un frénétique ni une doctrine sans `cohesion`. Politique maison. Pure. */
+function offertAuBout(input: EnemyTurnInput, to: Pt, chargeDe: (c: Combatant) => number, cat: Catalogue): boolean {
+  const { enemy, squad = [], scene } = input, adversaires = adversairesDe(input);
+  if (courseGratuite(enemy, cat) || isFrenzied(enemy) || !doctrineDe(pickDoctrine(enemy, squad, [...adversaires], cat), cat).poids.cohesion) return false;
+  const loin = (c: Combatant): number => (c.pos ? distanceEntre(echelleDe(scene), to, c.pos) : Infinity);
+  return adversaires.filter((h) => loin(h) <= chargeDe(h)).length > 1 + squad.filter((c) => loin(c) <= CASES_DU_SOUTIEN).length;
+}
+
 /**
  * L'ALLURE de l'approche de l'IA (LDB 15 l.35-41), sa DÉCISION seule : la Marche si elle amène au contact ; sinon une
  * CHARGE dans la zone du joueur (`budgets.charge`) qui y amène ; sinon une COURSE dans sa zone nominale
- * (`budgets.course`), dont l'étape se joue au geste (`ouvrirLaCourse`), plus loin que la Marche. Un budget `null` :
+ * (`budgets.course`), dont l'étape se joue au geste (`ouvrirLaCourse`), plus loin que la Marche, sauf à s'y offrir (`offertAuBout`). Un budget `null` :
  * l'allure que la porte du joueur refuse (`budgetsDAllure`) ; `chargeVers`, celui de la Charge vers une cible élue. Une marche au but
  * (`versLeBut`) ne charge pas. `auContact` : le plan finit au contact de sa cible. Pure.
  */
 export function aiApproachPlan(
   input: EnemyTurnInput,
   action: EnemyAction,
-  budgets: { charge: number | null; course: number | null }, chargeVers: (cible: Combatant) => number, cat: Catalogue = catalogueDuProcessus(),
+  budgets: { charge: number | null; course: number | null }, chargeVers: (cible: Combatant) => number, chargeDe: (adversaire: Combatant) => number,
+  cat: Catalogue = catalogueDuProcessus(),
 ): { plan: EnemyAction; allure: AllureDeLIA; auContact: boolean } {
   const enemy = input.enemy;
   const adversaires = adversairesDe(input);
@@ -702,7 +715,8 @@ export function aiApproachPlan(
   if (elue && chargeVers(elue) < budgets.charge!) charge = chargeA(chargeVers(elue)); // DPG 34 l.325
   if (charge?.kind === 'deplacement' && !charge.versLeBut && atContact(charge)) return { plan: charge, allure: 'charge', auContact: true };
   const run = budgets.course != null && budgets.course > input.movement ? chooseEnemyAction({ ...vite, movement: budgets.course }) : action;
-  if (run.kind === 'deplacement' && tileKey(run.to.x, run.to.y, run.to.z ?? 0) !== tileKey(action.to.x, action.to.y, action.to.z ?? 0))
+  if (run.kind === 'deplacement' && tileKey(run.to.x, run.to.y, run.to.z ?? 0) !== tileKey(action.to.x, action.to.y, action.to.z ?? 0)
+    && (run.versLeBut || !offertAuBout(input, run.to, chargeDe, cat)))
     return { plan: run, allure: 'course', auContact: atContact(run) };
   // La Course ne porte pas plus loin que le plan de Marche : marcher normalement (pas d'Action gâchée).
   return none;

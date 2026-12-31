@@ -20,7 +20,7 @@ afterEach(() => {
 /** La semaine d'une bande de `faction`, et un membre que son profil dote du Trait `type` ; `trouble` : il a acquis une Phobie. */
 function semaineDe(faction: Bande, type: string, trouble: boolean) {
   const o = ouvrirLaCampagne(1, [faction]);
-  fonder(o);
+  fonder(o, 5);
   quitterLeLieu(o);
   jouerLesGestesAttendus(o, [], { choisir: choisirSansJoueur }, () => null);
   const atteint = o.partie.etat().party.find((h) => h.psychTraits?.some((p) => p.type === type))!;

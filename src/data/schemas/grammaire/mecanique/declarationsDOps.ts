@@ -380,7 +380,11 @@ export const DECLARATIONS_D_OPS = {
     regeneration: z.literal(true).optional(),
     /** Ses seules séquelles de cette fiche. PDTC 27 l.234 */
     sequelle: ref('trauma').optional(),
-  }), { op: { label: "opération" }, sequelle: { label: "la seule séquelle" }, count: { label: "nombre de Blessures critiques" }, countParDR: { label: "nombre par DR" }, regeneration: { label: "régénération", hint: 'Rend les membres perdus et ôte les États de la Blessure critique, sauf si le feu l’a causée' } }),
+    /** Opère d'abord les plaies qui attendent la Chirurgie. LDB 18 l.237 ; MyEdO/game#5215 */
+    chirurgie: z.literal(true).optional(),
+    /** Pose une prothèse, à laquelle il est rompu, au premier membre perdu qui en est privé. LDB 73 l.7-23 ; MyEdO/game#5215 */
+    prothese: z.literal(true).optional(),
+  }), { op: { label: "opération" }, chirurgie: { label: "chirurgie", hint: 'Opère d’abord les plaies qui attendent la Chirurgie' }, prothese: { label: "prothèse", hint: 'Pose une prothèse au premier membre perdu qui en est privé' }, sequelle: { label: "la seule séquelle" }, count: { label: "nombre de Blessures critiques" }, countParDR: { label: "nombre par DR" }, regeneration: { label: "régénération", hint: 'Rend les membres perdus et ôte les États de la Blessure critique, sauf si le feu l’a causée' } }),
   /** Ce qu'un Sort change à un ouvrage d'Artisanat en cours du porteur (`ouvrageAAmeliorer`), un ouvrage `sur` non magique ou
    *  magique, un Sort par ouvrage ; `rouvre` : un autre Sort s'y ajoute, à celui qui en a reçu un. HEPG 45 l.87-215 */
   ouvrageEnCours: marquerProduit(nommerChamps(z.strictObject({
@@ -1034,8 +1038,10 @@ export const DECLARATIONS_D_OPS = {
     /** LDB 22 l.95 */
     ...champDuDebutDAventure,
   }), { op: { label: "opération"  }, ...metaDuDebutDAventure, id: { label: "État" }, value: { label: "pions" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, valueParDR: { label: "pions par DR" }, all: { label: "tous les pions" }, devient: { label: "devient l’État" }, sauf: { label: 'États épargnés', texte: { regime: 'technique' } }, desSymptomes: { label: 'États de ces symptômes', texte: { regime: 'technique' } }, verrouCompris: { label: "verrou compris" }, grapple: { label: "lâche prise" } }),
-  /** Sans `table`, la nature se tire d'abord au tableau de l'espèce de la cible (`tableDeMutationTiree`). LDB 19 l.76-83 ; EDOC 104 l.39 */
-  rollMutation: nommerChamps(z.strictObject({ op: z.literal('rollMutation'), table: ref('mutationTable').optional(), duration: z.literal('permanent').optional(), horsCompte: z.literal(true).optional() }), { horsCompte: { label: 'hors compte', hint: 'Ses effets jouent, sans être une Mutation pour aucune règle' }, op: { label: "opération"  }, table: { label: "table de Corruption", hint: 'Absente : corps ou esprit, tiré selon l’espèce', texte: { regime: "technique"} }, duration: { label: "permanente" } }),
+  /** Sans `table`, la nature se tire d'abord au tableau de l'espèce de la cible (`tableDeMutationTiree`). LDB 19 l.76-83 ; EDOC 104 l.39.
+   *  `parmi` : le joueur choisit parmi celles-ci ; `selonLaPlaie` : la première rangée qui tient à la Blessure critique que la
+   *  Régénération va refermer donne la table, `table` sinon. MyEdO/game#5215 */
+  rollMutation: nommerChamps(z.strictObject({ op: z.literal('rollMutation'), parmi: refs('mutation', { min: 1 }).optional(), table: ref('mutationTable').optional(), selonLaPlaie: listeSansCle(z.array(nommerChamps(z.strictObject({ sequelles: refs('trauma', { min: 1 }).optional(), localisations: listeSansCle(z.array(hitLocationSchema).min(1)).optional(), table: ref('mutationTable') }), { sequelles: { label: 'séquelles' }, localisations: { label: 'localisations' }, table: { label: 'table de Corruption', texte: { regime: 'technique' } } })).min(1)).optional(), duration: z.literal('permanent').optional(), horsCompte: z.literal(true).optional() }).refine((o) => !o.parmi || Object.keys(o).length === 2, { path: ['parmi'], message: 'la mutation que choisit le joueur ne se tire pas et dure toujours.' }), { parmi: { label: 'au choix du joueur, parmi', hint: 'Permanente ; absent : tirée au sort' }, selonLaPlaie: { label: 'selon la plaie régénérée', hint: 'La première rangée qui y tient donne la table' }, horsCompte: { label: 'hors compte', hint: 'Ses effets jouent, sans être une Mutation pour aucune règle' }, op: { label: "opération"  }, table: { label: "table de Corruption", hint: 'Absente : corps ou esprit, tiré selon l’espèce', texte: { regime: "technique"} }, duration: { label: "permanente" } }),
   /** `money` — mouvement de la bourse PERSONNELLE de la cible. La charge porte son NOM (`montant`),
    *  comme toute autre action du vocabulaire (`px.amount`, `givePossession.possession`) : elle n'est jamais
    *  étalée parmi les clés de l'op (garde `src/data/monnaie-forme-unique.test.ts`, sonde A). La seule
@@ -2241,7 +2247,7 @@ export const DECLARATIONS_D_OPS = {
    *  VDM 69 l.40-41 */
   tourImpose: z.union([
     nommerNoeud(nommerChamps(z.strictObject({ ...nomDOpTourImpose, geste: z.literal('attaquer'), parmi: enumNomme({ adversaires: 'le plus proche de ses adversaires', tous: 'la plus proche des créatures, alliées comprises', allies: 'le plus proche de ses alliés', designee: 'celle que son invocateur désigne' }), connu: z.string().min(1).optional(), durationRounds: formulaSchema.optional() }).refine((o) => !o.connu || o.parmi === 'designee', { path: ['connu'], message: 'La personne connue se désigne à `designee`.' }), { connu: { label: 'personne connue désignée', hint: 'Vide : la cible du Sort', texte: { regime: 'technique' } }, op: { label: 'opération' }, geste: { label: 'geste' }, parmi: { label: 'cible' }, durationRounds: { label: 'durée en Rounds', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } } }), { label: 'attaquer' }),
-    nommerNoeud(nommerChamps(z.strictObject({ ...nomDOpTourImpose, geste: z.literal('errer') }), { op: { label: 'opération' }, geste: { label: 'geste' } }), { label: 'errer au hasard' }),
+    nommerNoeud(nommerChamps(z.strictObject({ ...nomDOpTourImpose, geste: z.literal('errer'), durationRounds: formulaSchema.optional() }), { op: { label: 'opération' }, geste: { label: 'geste' }, durationRounds: { label: 'durée en Rounds' } }), { label: 'errer au hasard' }),
     nommerNoeud(nommerChamps(z.strictObject({ ...nomDOpTourImpose, geste: z.literal('rejoindre'), who: enumNomme({ plusProche: 'la créature la plus proche', lanceur: 'le lanceur', objet: 'qui tient l’objet du Sort', point: 'le point où se tient le Sort' }), durationRounds: formulaSchema.optional() }), { op: { label: 'opération' }, geste: { label: 'geste' }, who: { label: 'qui' }, durationRounds: { label: 'durée en Rounds' } }), { label: 'rejoindre quelqu’un' }),
   ]),
   /** `detourneDeLAuteur` — passif : le porteur n'attaque plus l'auteur de l'op, la cible du Sort s'il en est l'auteur, ou la personne `connu` (`detourneDe`, `engine/engagement.ts`) ;
@@ -2282,6 +2288,11 @@ export const DECLARATIONS_D_OPS = {
   /** `decalageDeSite` — passif : ce que le porteur debout ajoute au dé de la table de sites qu'ouvre sa compagnie
    *  (`decalageDuDeDeSite`, `noyau/sites.ts`). Lustria 84 l.11 ; Salzenmund 65 l.44 */
   decalageDeSite: nommerChamps(z.strictObject({ op: z.literal('decalageDeSite'), mod: z.number().int().positive() }), { op: { label: "opération" }, mod: { label: "décalage du dé" } }),
+  /** `trouvaillesAuMaximum` — passif : les dés de ce que rend une fouille du site de sa compagnie valent leur face haute
+   *  (`trouvailleAuMaximum`, `noyau/sites.ts`). MyEdO/game#5215 */
+  trouvaillesAuMaximum: nommerChamps(z.strictObject({ op: z.literal('trouvaillesAuMaximum') }), { op: { label: "opération" } }),
+  /** `coursMajore` — passif : ce que le marché d'un bien à cours paie de plus à sa compagnie (`noyau/coursDesBiens.ts`). MyEdO/game#5215 */
+  coursMajore: nommerChamps(z.strictObject({ op: z.literal('coursMajore'), pct: z.number().int().positive() }), { op: { label: "opération" }, pct: { label: "payé de plus (%)" } }),
   /** `determinationAuTestEtendu` — passif : le porteur peut dépenser sa Détermination pour ignorer les pénalités de ses Blessures
    *  critiques à un Test étendu (`refusDeDepenserLaDetermination`, `noyau/determinationDuJet.ts`). HEPG 45 l.73 */
   determinationAuTestEtendu: nommerChamps(z.strictObject({ op: z.literal('determinationAuTestEtendu') }), { op: { label: "opération" } }),
@@ -2458,12 +2469,12 @@ export const DECLARATIONS_D_OPS = {
   penalitesDeStatutIgnorees: nommerChamps(z.strictObject({ op: z.literal('penalitesDeStatutIgnorees'), ...champsDuModExecute }), { op: { label: "opération" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   charDamage: perteDeCaracteristiqueSchema,
   /** Le porteur relance, sans rien dépenser, un jet de chacun de ces genres, une fois par jet ; le second résultat tient.
-   *  `skills` : le seul Test de ces Compétences. TT 11 l.96, l.100, l.104, l.294 */
+   *  `skills` : le seul Test de ces Compétences ; `enCharge` : au tour où il a Chargé (`chargedThisTurn`). TT 11 l.96, l.100, l.104, l.294 ; MyEdO/game#5215 */
   relanceTenue: nommerChamps(z.strictObject({
     op: z.literal('relanceTenue'), jets: z.array(jetRelanceSchema).min(1),
-    skills: refs('skill', { min: 1 }).optional(), surReussiteSeulement: z.literal(true).optional(),
+    skills: refs('skill', { min: 1 }).optional(), surReussiteSeulement: z.literal(true).optional(), enCharge: z.literal(true).optional(),
   }), {
-    op: { label: 'opération' }, jets: { label: 'jets relancés' }, skills: { label: 'Compétences relancées', texte: { regime: 'technique' } },
+    op: { label: 'opération' }, enCharge: { label: 'au tour de sa Charge seulement' }, jets: { label: 'jets relancés' }, skills: { label: 'Compétences relancées', texte: { regime: 'technique' } },
     surReussiteSeulement: { label: 'après une réussite seulement' },
   }),
   /** Le porteur compte pour sa magie des combattants que la scène n'a pas (`castBonus`, `contrecoup.imparfaites.foule`) : `nombre`

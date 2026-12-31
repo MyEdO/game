@@ -11,15 +11,21 @@ import {
   compagnieParId,
   contratDeLEngage,
   entreeDe,
+  formatMoney,
+  fromBrass,
   ficheDuCombattant,
   gagesDuGroupe,
   intentionDeRenvoi,
   lieutenantsDe,
   membresDeLaCompagnieDuGroupe,
+  metierOffert,
+  mutationsDuPlan,
   placeDuHeros,
+  refusDeLaMutation,
   refusDeRenvoyer,
+  renvoyable,
   richesseDeDepartDe,
-  sansCommandement,
+  horsDesRangs,
   toBrass,
   toDate,
   type Catalogue,
@@ -27,12 +33,14 @@ import {
   type Combatant,
   type Jeu as Partie, humanizeRefus,
 } from '../noyau/index';
-import { idDuMetier, metierDe } from '../data/schemas/catalogue/libelles';
+import { archetypesDe, idDuMetier, metierDe } from '../data/schemas/catalogue/libelles';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { blasonDeLaFaction, bouton, entite, ligne, portraitDe, type Bouton, type Element, type Entite, type Ligne } from './elements';
-import { boutonDeFiche, ficheEnBref, lieutenance, puceDuRang } from './fiche';
-import { gagesEnMots } from './enScene';
+import { blasonDeLaFaction, bouton, entite, ligne, portraitDe, puce, type Bouton, type Element, type Entite, type Ligne } from './elements';
+import { apercuDuRenvoyable } from './ficheDePnj';
+import { boutonDeFiche, ficheEnBref, lieutenance, nommable, puceDuRang } from './fiche';
+import { gagesEnMots, placesDeLieutenant } from './enScene';
 import { contratEnMots } from './groupe';
 
 /** Les zones de la compagnie qui se fonde. */
@@ -48,19 +56,20 @@ export interface ZonesDeLaFondation {
   /** ses membres, son chef en tête, puis ses lieutenants : ce que chacun y est, ses gages, son portrait, sa fiche (`ficheDe`), son rang et
    *  le geste qui l'y nomme ou le lui retire (`lieutenance`), celui qui ouvre sa fiche et celui qui le renvoie. */
   'fondation.membres': Entite[];
-  /** les recrues offertes à son chef, une entité par métier et par race : combien il en reste, son `prix` à l'engagement, ses
-   *  gages de la semaine, le portrait et la fiche de la première, le rang qu'elle aura et le geste qui l'engage. */
+  /** les recrues offertes à son chef : son métier et sa race (`metier-offert`), que partagent les archétypes d'une même personne, les places de ce métier, ses PX de départ, son `prix`, ses mutations au choix, l'arme de départ de
+   *  l'archétype et la valeur de son Test, son portrait et sa fiche, le rang qu'elle aura et le geste qui l'engage. */
   'fondation.recrues': Entite[];
 }
 
 type EtatDeLaFondation = Partie & Partial<CatalogueDeLaPartie>;
 
 /** Le métier de `h` au catalogue `cat` : `metierDe`, à défaut son nom ; sa race à la suite quand ce n'est pas
- *  celle qui domine dans la faction (`dominante`). */
+ *  celle qui domine dans la faction (`dominante`) et qu'il ne la dit pas déjà. */
 function metier(h: Combatant, dominante: string | undefined, cat: Catalogue): string {
   const race = entreeDe('species', h.species, cat)?.refChar.id;
-  const autre = race && race !== dominante ? entreeDe('races', race, cat)?.individu : undefined;
-  return [metierDe(h, cat) ?? h.label, autre?.toLowerCase()].filter(Boolean).join(' ');
+  const autre = race && race !== dominante ? entreeDe('races', race, cat)?.individu.toLowerCase() : undefined;
+  const nom = metierDe(h, cat) ?? h.label;
+  return autre === undefined || nom.toLowerCase().includes(autre) ? nom : `${nom} ${autre}`;
 }
 
 /** Les recrues offertes au groupe de `etat`, celles d'un même métier et d'une même espèce ensemble (`id`), qui l'a déjà servi (`gages`) à part, les moins chères d'abord, puis dans l'ordre de leur `nom` : ce `nom`,
@@ -78,14 +87,47 @@ export function recruesParMetier(etat: Parameters<typeof candidatsOfferts>[0] & 
   }).sort((a, b) => a.prix - b.prix || a.nom.localeCompare(b.nom, 'fr') || a.id.localeCompare(b.id));
 }
 
-const recrues = (etat: EtatDeLaFondation, dominante: string | undefined, cat: Catalogue): Entite[] => recruesParMetier(etat, dominante, cat).map(({ id, nom, h, offre, avance, parSemaine, offertes }) => entite(`recrue/${id}`, nom, [
-  ligne('reste', h.gages ? t('ecran.fondation.aServi') : t('ecran.fondation.aRecruter', { n: offertes.length })),
-  ligne('prix', avance),
-  ligne('gages', t('ecran.fondation.puis', { parSemaine })),
-  portraitDe(offre.id), ...ficheDe(h, cat),
-  ...(etat.reglageDuTour?.lieutenants && !sansCommandement(h, cat) ? [puceDuRang(arriveLieutenant(etat, etat.compagnieDuGroupe, h) ? 'lieutenant' : 'homme')] : []),
-  bouton(`engager/${offre.id}`, t('ecran.groupe.engager'), offre.engagement, false, humanizeRefus(offre.refus, cat)),
-]));
+/** Le profil de la bande libre où s'offre la recrue `id` (`Compagnie.offre`) ; `undefined` : elle s'offre dans une liste. */
+export const bandeLibreDe = (etat: Pick<Partie, 'compagnies'>, id: string) => etat.compagnies.find((c) => c.reserve.some((m) => m.heros.id === id))?.offre;
+
+/** Ce que la bande libre (`bandeLibreDe`) dit du métier de `h` : ses places, « 1/2 », « 0/∞ » sans limite, et ses PX de départ ; rien d'une autre offre, ni de qui l'a déjà servie. */
+function offreDuMetier(etat: EtatDeLaFondation, h: Combatant): Element[] {
+  const profil = bandeLibreDe(etat, h.id);
+  if (profil === undefined || h.gages) return [];
+  const { prises, max, px } = metierOffert(etat, profil, h);
+  return [puce('places', t('ecran.fondation.places'), `${prises}/${max ?? '∞'}`), ...(px ? [ligne('px', t('ecran.fondation.px', { px }))] : [])];
+}
+
+/** L'arme de l'archétype de `h` (`archetypesDe`), la première que porte son plan : son nom, la valeur de son Test, son dessin ; rien d'un métier à un seul archétype. */
+function armeDeDepart(h: Combatant, cat: Catalogue): Element[] {
+  const plan = entreeDe('plansDeCarriere', h.planDeCarriere, cat);
+  if (!plan || archetypesDe(plan.archetypeDe?.id ?? plan.id, cat).length < 2) return [];
+  const { armes } = garanti(ficheDuCombattant(h, () => undefined, cat), h.id, 'fiche de la recrue');
+  const [arme] = (plan.equipement['1'] ?? []).flatMap((o) => armes.filter((a) => h.items?.some((i) => i.uid === a.uid && i.trappingId === o.id)));
+  return arme ? [{ ...puce('arme-de-depart', arme.libelle, String(arme.valeur)), icone: arme.icone }] : [];
+}
+
+/** Les mutations que propose le plan de la recrue `h` (`mutationsDuPlan`), chacune à son prix, celles qu'elle porte pressées, sous le geste qui la donne ou la reprend. */
+function mutationsAuChoix(etat: EtatDeLaFondation, h: Combatant, cat: Catalogue): Element[] {
+  const offertes = h.gages ? [] : mutationsDuPlan(h, cat);
+  return offertes.length ? [entite('mutations', t('ecran.fondation.mutations'), [ligne('regle', t('ecran.fondation.mutations.regle')), ...offertes.map(({ id, prix, portee }): Bouton => {
+    const m = garanti(entreeDe('mutations', id, cat), id, 'mutation du plan'), nom = dataLabel(m.label);
+    return {
+      ...bouton(`mutation/${id}`, nom, { type: 'changerLaMutation', args: [h.id, id] }, portee, humanizeRefus(refusDeLaMutation(etat, h.id, id), cat)),
+      icone: m.icon, prix: formatMoney(fromBrass(prix)), apercu: apercuDuRenvoyable(renvoyable('mutations', id, nom, cat), cat),
+    };
+  })])] : [];
+}
+
+const recrues = (etat: EtatDeLaFondation, dominante: string | undefined, cat: Catalogue): Entite[] => recruesParMetier(etat, dominante, cat).flatMap(({ id, nom, offertes }) => offertes.map(({ h, offre }) => {
+  const { avance, cout } = contratEnMots(h, cat);
+  return entite(`recrue/${id}/${h.planDeCarriere ?? ''}`, nom, [
+    ligne('metier-offert', id), ...(h.gages ? [ligne('reste', t('ecran.fondation.aServi'))] : []), ...offreDuMetier(etat, h), ligne('prix', cout),
+    portraitDe(offre.id), ...mutationsAuChoix(etat, h, cat), ...armeDeDepart(h, cat), ...ficheDe(h, cat),
+    ...(etat.reglageDuTour?.lieutenants && !horsDesRangs(h, cat) ? [puceDuRang(arriveLieutenant(etat, etat.compagnieDuGroupe, h) ? 'lieutenant' : nommable(etat, h, cat) ? 'nommable' : 'homme')] : []),
+    { ...bouton(`engager/${offre.id}`, t('ecran.groupe.engager'), offre.engagement, false, humanizeRefus(offre.refus, cat)), prix: avance },
+  ]);
+}));
 
 /** Les zones de la compagnie qui se fonde dans la partie `etat`, sans autre chef à lui donner que celui que le joueur crée. */
 export function zonesDeLaFondation(etat: EtatDeLaFondation): ZonesDeLaFondation {
@@ -102,7 +144,7 @@ export function zonesDeLaFondation(etat: EtatDeLaFondation): ZonesDeLaFondation 
     'fondation.titre': faction ? [{ ...entite('compagnie', faction.label, [ligne('etape', t(chef ? 'ecran.fondation.quiLaRejoint' : 'ecran.fondation.quiLaMene'))]), blason: blasonDeLaFaction(faction, cat) }] : [],
     'fondation.chefs': chef ? [] : [entite('chef/creer', t('ecran.fondation.votreChef'), [ligne('metier', t('ecran.fondation.votreChef.detail')), creer])],
     'fondation.membres': [...(chef ? [chef] : []), ...lieutenants, ...membres.filter((h) => h !== chef && !lieutenants.includes(h))].map((h) => entite(`membre/${h.id}`, h.label, [
-      ligne('metier', metier(h, dominante, cat)), ...(h.gages ? [ligne('gages', contratEnMots(h, cat).cout)] : []),
+      ligne('metier', metier(h, dominante, cat)), ...(h.gages && toBrass(contratDeLEngage(h, cat).semaine) ? [ligne('gages', contratEnMots(h, cat).parSemaine)] : []),
       portraitDe(h.id), ...ficheDe(h, cat),
       ...lieutenance(etat, h.id), boutonDeFiche(`fiche/${h.id}`, t('ecran.fiche.ouvrir'), { porteur: h.id }, false),
       bouton(`renvoyer/${h.id}`, t('ecran.groupe.renvoyer'), intentionDeRenvoi(h.id), false, humanizeRefus(refusDeRenvoyer(etat, h.id), cat)),
@@ -112,14 +154,14 @@ export function zonesDeLaFondation(etat: EtatDeLaFondation): ZonesDeLaFondation 
 }
 
 /** Les comptes de la compagnie qui se fonde : son argent, sa richesse de départ avant son premier membre ; dès qu'elle a son chef,
- *  les gages de sa semaine et ses membres sur son effectif, `null` avant lui. MyEdO/game#7875 */
+ *  les gages de sa semaine, ses places de lieutenant (`placesDeLieutenant`) et ses membres sur son effectif, `null` avant lui. MyEdO/game#7875 */
 export function comptesDeLaFondation(etat: EtatDeLaFondation) {
   const cat = catalogueDu(etat), chef = chefDeBande(etat, etat.compagnieDuGroupe);
   const membres = membresDeLaCompagnieDuGroupe(etat).filter((h) => !h.dead).length, gages = gagesDuGroupe(etat);
   const { faction } = compagnieParId(etat, etat.compagnieDuGroupe) ?? {};
   const argent = (!chef && richesseDeDepartDe({ richesseDeDepartDeCompagnie: etat.richesseDeDepartDeCompagnie, catalogue: cat }, faction)) || bourseDeLaCompagnie(etat, etat.compagnieDuGroupe);
   return {
-    argent, gages: chef ? gagesEnMots(gages, argent) : null,
+    argent, gages: chef ? gagesEnMots(gages, argent) : null, lieutenants: chef ? placesDeLieutenant(etat) : null,
     effectif: chef ? { membres, max: entreeDe('factions', faction, cat)?.effectifMax ?? membres } : null,
   };
 }

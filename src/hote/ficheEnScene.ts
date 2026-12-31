@@ -5,6 +5,7 @@
  */
 import {
   catalogueDu,
+  entreeDe,
   etatInitialDuJeu,
   ficheDuPorteur,
   humanizeRefus,
@@ -20,6 +21,7 @@ import {
   type Renvoyable,
 } from '../noyau/index';
 import { testSkillLabel } from '../data/index';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { enPhrase, enTete, t } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
 import { valeurOuTiret } from '../lib/valeurOuTiret';
@@ -142,7 +144,11 @@ function ceQueMontre(f: FicheDuPorteur, cat: Catalogue): CommunDesMembres {
     scores: [
       ...meilleure(t('ecran.bande.melee'), f.armes.filter((a) => a.profil.portee === null)),
       ...meilleure(t('ecran.bande.tir'), f.armes.filter((a) => a.profil.portee !== null)),
-      ...ESQUIVE_ET_CALME.flatMap((id) => f.competences.filter((c) => c.id === id).map((c) => ({ nom: c.libelle, valeur: String(c.valeur) }))),
+      ...ESQUIVE_ET_CALME.map((id) => {
+        const { label, characteristic } = garanti(entreeDe('skills', id, cat), id, 'Compétence de base');
+        const sue = f.competences.find((c) => c.id === id) ?? garanti(f.caracteristiques.find((c) => c.cle === characteristic), characteristic, 'Caractéristique de la fiche');
+        return { nom: dataLabel(label), valeur: String(sue.valeur) };
+      }),
       { nom: t('ecran.jauge.blessures'), valeur: f.blessures.join('/') },
     ],
     porte: [

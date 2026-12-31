@@ -8,7 +8,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { placeDuHeros } from './compagnies';
 import { engage } from './creation/engagement.testkit';
 import type { EtatDeJeu } from './etat';
-import { chefDeBande, compterLaBataille, lieutenantsDe, rangerLesBandes, rangsDeLaBande } from './lieutenants';
+import { chefDeBande, lieutenantsDe, rangerLesBandes, rangsDeLaBande } from './lieutenants';
 import { refusDeNommer, refusDeRevoquer } from './lieutenantsFlow';
 import { interludeCatalog } from './interlude/catalogue';
 import { ecrireActeur } from './monde/combatants';
@@ -16,58 +16,52 @@ import { crediterLesPx } from './partyFlow';
 import { chargerLaSave, lireSave, snapshotSave, type SaveGame } from './persistance/save';
 import { REGLAGE } from './tourDeCampagne.testkit';
 
-const RANGS = { ...REGLAGE, lieutenants: { max: 5, fondation: 2, batailles: 3 } } as EtatDeJeu['reglageDuTour'];
+const RANGS = { ...REGLAGE, lieutenants: { max: 5, niveau: 2 } } as EtatDeJeu['reglageDuTour'];
 const TOUS = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
 
-/** Un banc où `a` engage `b` à `h`, ceux qui ne sont pas lieutenants ses Hommes de main ; au tour `tour`. */
-function bande(reglageDuTour: EtatDeJeu['reglageDuTour'] = RANGS, tour = 1): Banc {
+/** Un banc où `a` engage `b` à `h` et nomme `b` et `c`, au second niveau de leur carrière ; ceux qui ne sont pas lieutenants ses Hommes de main. */
+function bande(reglageDuTour: EtatDeJeu['reglageDuTour'] = RANGS): Banc {
   const banc = ouvrirLeBanc({ etat: { tailleDuGroupe: 10, reglageDuTour, successionDuPatron: { characteristic: 'sociabilite' } } });
   for (const id of TOUS) banc.getState().recruterLeHeros(engage(id));
+  monter(banc, ['b', 'c']);
+  for (const id of ['b', 'c']) banc.getState().designerLeLieutenant(id);
   const rang = rangsDeLaBande(banc.getState(), groupe(banc));
   for (const id of TOUS.slice(1)) if (!rang(id)) banc.getState().affecterAuPatron(id, 'a');
-  banc.setState({ tourDeCampagne: { numero: tour, debut: 0, graine: 1, ordres: {}, trajets: {}, rencontres: [] } } as never);
+  banc.setState({ tourDeCampagne: { numero: 1, debut: 0, graine: 1, ordres: {}, trajets: {}, rencontres: [] } } as never);
   return banc;
 }
 const groupe = (banc: Banc) => banc.getState().compagnieDuGroupe;
 const lieutenants = (banc: Banc) => lieutenantsDe(banc.getState(), groupe(banc)).map((h) => h.id);
 const heros = (banc: Banc, id: string) => placeDuHeros(banc.getState(), id)!.heros;
-const aguerrir = (banc: Banc, ids: readonly string[], batailles: number) => banc.setState((s) => ecrireActeur(s, ids, (h) => ({ ...h, batailles })));
+const monter = (banc: Banc, ids: readonly string[]) => banc.setState((s) => ecrireActeur(s, ids, (h) => ({ ...h, careerLevel: 2 })));
 const tuer = (banc: Banc, id: string) => banc.setState((s) => ecrireActeur(s, [id], (h) => ({ ...h, dead: true })));
 
 describe('les lieutenants d’une bande (MyEdO/game#7875)', () => {
-  it('à la fondation, les deux premiers engagés après le chef ; chacun dit son rang', () => {
+  it('nommés dans l’ordre après le chef ; chacun dit son rang', () => {
     const banc = bande();
     expect([chefDeBande(banc.getState(), groupe(banc))?.id, lieutenants(banc)]).toEqual(['a', ['b', 'c']]);
     expect(TOUS.map(rangsDeLaBande(banc.getState(), groupe(banc)))).toEqual(['chef', 'lieutenant', 'lieutenant', ...Array<undefined>(5).fill(undefined)]);
     expect(TOUS.map((id) => heros(banc, id).patron)).toEqual([undefined, undefined, undefined, 'a', 'a', 'a', 'a', 'a']);
   });
 
-  it('à la fondation, l’un se révoque et un autre se nomme sans bataille ; révoqué, il redevient Homme de main', () => {
+  it('révoqué, il redevient Homme de main ; un autre se nomme une fois au niveau demandé', () => {
     const banc = bande();
     expect([refusDeNommer(banc.getState(), 'd')?.motif, refusDeRevoquer(banc.getState(), 'd')?.motif, refusDeNommer(banc.getState(), 'a')?.motif, refusDeNommer(banc.getState(), 'b')?.motif])
-      .toEqual(['pasAssezDeBatailles', 'sansRang', 'dejaChef', 'dejaLieutenant']);
+      .toEqual(['niveauTropBas', 'sansRang', 'dejaChef', 'dejaLieutenant']);
     banc.getState().retirerLeLieutenant('b');
     expect([lieutenants(banc), heros(banc, 'b').patron]).toEqual([['c'], 'a']);
+    expect(refusDeNommer(banc.getState(), 'd')).toEqual({ motif: 'niveauTropBas', qui: heros(banc, 'd').label, niveau: 2 });
+    monter(banc, ['d']);
     banc.getState().designerLeLieutenant('d');
     expect([lieutenants(banc), heros(banc, 'd').patron]).toEqual([['c', 'd'], undefined]);
   });
 
-  it('ensuite, trois batailles survécues, cinq au plus : le sixième est refusé', () => {
-    const banc = bande(RANGS, 2);
-    banc.getState().retirerLeLieutenant('c');
-    aguerrir(banc, ['c', 'd', 'e', 'f', 'g'], 2);
-    expect(refusDeNommer(banc.getState(), 'c')).toEqual({ motif: 'pasAssezDeBatailles', qui: heros(banc, 'c').label, batailles: 3 });
-    compterLaBataille(banc.getState, banc.setState, ['c', 'd', 'e', 'f', 'g']);
-    for (const id of ['c', 'd', 'e', 'f', 'g']) banc.getState().designerLeLieutenant(id);
+  it('cinq au plus : le sixième est refusé', () => {
+    const banc = bande();
+    monter(banc, ['d', 'e', 'f', 'g']);
+    for (const id of ['d', 'e', 'f', 'g']) banc.getState().designerLeLieutenant(id);
     expect(lieutenants(banc)).toEqual(['b', 'c', 'd', 'e', 'f']);
     expect([banc.getState().refus?.raison, heros(banc, 'g').patron]).toEqual([{ motif: 'lieutenantsAuComplet', max: 5 }, 'a']);
-  });
-
-  it('un mort ne compte pas la bataille', () => {
-    const banc = bande();
-    tuer(banc, 'd');
-    compterLaBataille(banc.getState, banc.setState, ['d', 'e']);
-    expect([heros(banc, 'd').batailles, heros(banc, 'e').batailles]).toEqual([undefined, 1]);
   });
 
   it('chef et lieutenants reçoivent leurs PX entiers, un Homme de main la moitié', () => {
@@ -92,7 +86,7 @@ describe('les lieutenants d’une bande (MyEdO/game#7875)', () => {
   });
 
   it('qui mène la bande reçoit le Talent du chef, une fois ; son successeur aussi, à sa mort', () => {
-    const banc = bande({ ...REGLAGE, lieutenants: { max: 5, fondation: 2, batailles: 3, talentDuChef: 'seigneur-de-guerre' } } as EtatDeJeu['reglageDuTour']);
+    const banc = bande({ ...REGLAGE, lieutenants: { max: 5, niveau: 2, talentDuChef: 'seigneur-de-guerre' } } as EtatDeJeu['reglageDuTour']);
     const voix = (id: string) => heros(banc, id).talents?.filter((x) => x.talentId === 'seigneur-de-guerre').map((x) => x.times) ?? [];
     expect(TOUS.map(voix)).toEqual([[1], ...Array<number[]>(7).fill([])]);
     tuer(banc, 'a');
@@ -116,7 +110,7 @@ describe('les lieutenants d’une bande (MyEdO/game#7875)', () => {
     const id = banc.getState().compagnies[1].id;
     for (const h of ['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7']) banc.getState().recruterLeHeros(engage(h), id);
     banc.setState((s) => ({
-      ...ecrireActeur(s, ['r3', 'r4', 'r5', 'r6', 'r7'], (h) => ({ ...h, xpGagnes: 10 * Number(h.id[1]) })),
+      ...ecrireActeur(s, ['r3', 'r4', 'r5', 'r6', 'r7'], (h) => ({ ...h, careerLevel: 2, xpGagnes: 10 * Number(h.id[1]) })),
     }));
     banc.setState((s) => ({ compagnies: s.compagnies.map((c) => (c.id === id ? { ...c, pilotage: { profil: 'x', dernierTour: 0 } } : c)) }) as never);
     rangerLesBandes(banc.getState, banc.setState);
@@ -124,9 +118,10 @@ describe('les lieutenants d’une bande (MyEdO/game#7875)', () => {
     expect(lieutenants(banc), 'la bande du joueur garde les siens').toEqual(['b', 'c']);
   });
 
-  it('une bête ne commande pas : la fondation passe au suivant, et nul ne la nomme (LDB 85 l.59)', () => {
+  it('une bête ne commande pas, et nul ne la nomme (LDB 85 l.59)', () => {
     const banc = bande();
     banc.setState((s) => ecrireActeur(s, ['d'], (h) => ({ ...h, traits: [{ id: 'bestial' }] })));
+    monter(banc, ['d', 'e']);
     banc.getState().retirerLeLieutenant('b');
     expect([refusDeNommer(banc.getState(), 'd')?.motif, refusDeNommer(banc.getState(), 'e')?.motif]).toEqual(['sansRang', undefined]);
     const catalogue = (career?: string) => interludeCatalog(banc.getState(), { ...heros(banc, 'd'), career } as never).map((d) => d.id);
@@ -140,11 +135,10 @@ describe('les lieutenants d’une bande (MyEdO/game#7875)', () => {
     expect(lieutenantsDe(chargerLaSave(lue).etat, groupe(banc)).map((h) => h.id)).toEqual(['b', 'c']);
   });
 
-  it('sans le réglage, ni rang, ni verbe, ni bataille comptée', () => {
+  it('sans le réglage, ni rang, ni verbe', () => {
     const banc = bande(REGLAGE as EtatDeJeu['reglageDuTour']);
-    compterLaBataille(banc.getState, banc.setState, TOUS);
     rangerLesBandes(banc.getState, banc.setState);
     banc.getState().designerLeLieutenant('b');
-    expect([lieutenants(banc), rangsDeLaBande(banc.getState(), groupe(banc))('a'), heros(banc, 'b').batailles, heros(banc, 'b').patron, banc.getState().refus?.raison]).toEqual([[], undefined, undefined, 'a', { motif: 'aucunTour' }]);
+    expect([lieutenants(banc), rangsDeLaBande(banc.getState(), groupe(banc))('a'), heros(banc, 'b').patron, banc.getState().refus?.raison]).toEqual([[], undefined, 'a', { motif: 'aucunTour' }]);
   });
 });

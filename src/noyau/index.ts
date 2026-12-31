@@ -69,6 +69,7 @@ export {
   type Money,
   type Status,
 } from '../engine/money';
+export { mutationsDuPlan } from '../engine/gages';
 export { actorStatus } from '../engine/social';
 export { joursALaTable, rationCount, vivresAssuresParmi } from '../engine/provisions';
 export { isPrayerFamily } from '../engine/combatFeatures/types';
@@ -299,6 +300,7 @@ export { contexteDeNaissanceDObjet } from '../engine/items/naissance';
 export { qualitesSues } from '../engine/items/connaissance';
 export { passifsDeLaFiche } from '../engine/qualities/dispatch';
 export { COUCHES_D_ARMURE, isWearable, seMetEnUsage } from '../engine/items/port';
+export { itemCapability } from '../engine/capabilities';
 export { damageString, isShieldTrapping, reachRankOf } from '../engine/items/arme';
 export { emplacementDArmure, emplacementDeCape, wornArmourPoints } from '../engine/items/armure';
 export { equipConflicts, objetsDeLInventaire, recomputeLoadout } from '../engine/items/armesDuPorteur';
@@ -982,7 +984,7 @@ export { DECOR_DU_PLAN_VIDE, decorDuPlan, surligneDeLaRegion, surligneDuDecor, t
 export { ficheDeLInterlocuteur, visiteursEnVue, type VisiteurEnVue } from './accueil';
 export { accueilDeLArrivee, lieuEnVue, type EngagementDeLOffre, type GesteDuService } from './lieuEnVue';
 export { porteParoleAuLieu, type PorteParole } from './porteParole';
-export { marchandEnVue, renvoiDeLArticle, type MarchandEnVue } from './marchandEnVue';
+export { marchandEnVue, renvoiDeLArticle, type BeteEnVue, type MarchandEnVue } from './marchandEnVue';
 export {
   biensALaVente,
   chercheurAuComptoir,
@@ -992,19 +994,21 @@ export {
   marchandeurAuComptoir,
   groupeDeLObjet,
   objetAuComptoir,
+  objetDuCatalogue,
+  essaiDUnMembre,
   preferencesDuBien,
   type EssaiDeLArticle,
   type EssaiDUnMembre,
   type ObjetAuComptoir,
 } from './comptoirEnVue';
-export { ouvragesALEchoppe, pieceEnVue, type IssueDeLaPiece, type PieceEnVue } from './pieceAuComptoir';
 export { secoursDu } from './secours';
 export { candidatsDuDepart, departEnVue, type DepartEnVue, type ExpeditionEnVue, type PreparatifEnVue, type RecrutementEnVue } from './preparerLeDepart';
 export type { AfficheEnVue } from './recrutement';
 export { caractereDe } from './caractereDesCompagnons';
 export { recitDeLaRangee } from './recitDeRangee';
-export { coutDeReparation, objetsAReparer, prixDAchat } from './merchantFlow';
+export { coutDeReparation, objetsAReparer, prixAuCoffre, prixDAchat, type PrixAuCoffre } from './merchantFlow';
 export { acheteurDeLEtal } from './preneurDeLEtal';
+export { bourseOf } from '../engine/bourse';
 export { bourseDeLaCompagnie, orDeLaPartie, refusDuMontant, totalDesBourses } from './bourseFlow';
 export { marcheEnVue, marcheSousLaSequence, partsDuGroupe, type MarcheEnVue, type PartDuGroupe } from './marcheEnVue';
 export { marcheursEnVue, type MarcheurEnVue } from './travelPostes';
@@ -1029,11 +1033,12 @@ export { refusDuPort } from './portFlow';
 export { offresDuLot } from './etalLotFlow';
 export { refusDuMarche } from './landMarketFlow';
 export { activitesDeLaBete } from '../engine/traits/dispatch';
-export { arriveLieutenant, chefDeBande, lieutenantsDe, porteursDuPot, rangsDeLaBande, sansCommandement, type RangDuMembre } from './lieutenants';
+export { arriveLieutenant, chefDeBande, horsDesRangs, lieutenantsDe, peutCommander, porteursDuPot, rangsDeLaBande, sansCommandement, tientSaBourse, type RangDuMembre } from './lieutenants';
 export { bandesCroisees, litLaReponse, type PresenceAuCroisement } from './croisement';
 export { refusDeNommer, refusDeRevoquer } from './lieutenantsFlow';
 export { casesDuDeploiement, combattantsAPlacer } from './deploiement';
-export { planEnVue } from './planEnVue';
+export { planEnVue, type EtapeEnVue } from './planEnVue';
+export { achatsEnVue, besoinsDeLaBande, type AchatsDuRang, type BesoinDeLaBande, type VenteEnVue } from './achatsEnVue';
 export { refusDeFixerLaProgression, suitDOffice } from './progressionDOffice';
 export { objetQuiExpose } from './clockHooks';
 export {
@@ -1224,7 +1229,8 @@ export {
 export { refusDuProfil, type ProfilsDeCompagnie, type RecrueDuProfil } from './profilsDeCompagnie';
 export { contratDeLEngage, coutDeLaSemaine, fraisDeLaSemaine, gagesAVenir, gagesDuGroupe, repasPayes } from './gages';
 export { metierDeLaRecrue } from './besoinsDeCompagnie';
-export { engagementDeLaRecrue, type HommePrete } from './piloteDesCompagnies';
+export { engagementDeLaRecrue } from './piloteDesCompagnies';
+export { metierOffert, refusDeLaMutation, type HommePrete } from './offreDeRecrues';
 export type { Livre } from '../data/schemas/catalogue/composition';
 export { campDe } from './camps';
 export { estUnePersonneEnScene, etablissementTenu, metierEnVue } from './metiers';
