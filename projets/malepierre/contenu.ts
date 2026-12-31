@@ -41,8 +41,8 @@ const armees = (liste: Recrue[], ...formes: ('epee' | 'hache' | 'masse' | 'marte
 /** `n` recrues de la carrière `carriere`, sous le plan `plan`. */
 const sousLePlan = (n: number, carriere: 'pretre-guerrier' | 'nonne', plan: NonNullable<Metier['plan']>): Recrue[] => recrues(n, carriere).map((r) => ({ ...r, plan }));
 
-/** `n` Sœurs de Sigmar de la troupe. */
-const soeurs = (n: number): Recrue[] => sousLePlan(n, 'nonne', 'nonne-de-sigmar');
+/** `n` Sœurs de Sigmar de la troupe, une sur deux au voile clair. Valeur d'adaptation MyEdO/game#5215 */
+const soeurs = (n: number): Recrue[] => sousLePlan(n, 'nonne', 'nonne-de-sigmar').map((r, i) => (i % 2 ? { ...r, apparence: { tenue: 'habit-de-nonne-de-sigmar-au-voile-clair' } } : r));
 /** `n` Sœurs supérieures de Sigmar. */
 const superieures = (n: number): Recrue[] => sousLePlan(n, 'pretre-guerrier', 'superieure-des-soeurs-de-sigmar');
 
