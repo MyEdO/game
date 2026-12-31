@@ -11,7 +11,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { areneDuCombat } from '../../src/hote/combat';
 import { partiesRetenues, retenirLesGestes } from '../../src/hote/memoireDesGestes';
 import { ouvrirLeLancement } from '../../src/hote/partie';
-import { rejouerLeSignalement } from './signalement';
+import { rejouerLeSignalement } from './rejeuDuSignalement';
 import { corpsDuTexte, signaler, texteDuSignalement, type Signalement } from '../../src/hote/signalement';
 import { JEU_DE_TEST } from '../../src/noyau/banc.testkit';
 import { snapshotSave, type SaveGame } from '../../src/noyau/index';
@@ -43,18 +43,11 @@ function signalement(): { s: Signalement; arrivee: SaveGame } {
   return { s, arrivee };
 }
 
-/** Écrit `contenu` sous `nom`, et son chemin. */
-function ecrit(nom: string, contenu: Signalement | string): string {
-  const fichier = join(dossier, nom);
-  writeFileSync(fichier, typeof contenu === 'string' ? contenu : JSON.stringify(contenu));
-  return fichier;
-}
-
-/** Écrit `contenu` sous `nom` et le rejoue : le code de sortie et ce qui est dit. */
+/** Rejoue `contenu`, du fichier `nom` : le code de sortie et ce qui est dit. */
 async function rejouer(nom: string, contenu: Signalement | string, jeu?: string): Promise<{ fichier: string; code: 0 | 1; sortie: string }> {
-  const fichier = ecrit(nom, contenu);
+  const fichier = join(dossier, nom);
   const dits: string[] = [];
-  const code = await rejouerLeSignalement(fichier, jeu, (ligne) => dits.push(ligne));
+  const code = await rejouerLeSignalement(typeof contenu === 'string' ? contenu : JSON.stringify(contenu), fichier, jeu, (ligne) => dits.push(ligne));
   return { fichier, code, sortie: dits.join('\n') };
 }
 
@@ -64,7 +57,8 @@ const JEU = 'test';
 describe('MyEdO/game#7804 : rejouer un signalement', () => {
   it('dit le message et la pile de l’erreur, et écrit l’état, le document et l’image', () => {
     const { s, arrivee } = signalement();
-    const fichier = ecrit('fidele.txt', s);
+    const fichier = join(dossier, 'fidele.txt');
+    writeFileSync(fichier, JSON.stringify(s));
     const { status: code, stdout: sortie, stderr } = spawnSync(process.execPath, ['--import', 'tsx', 'scripts/recette/signalement.ts', fichier, JEU], { encoding: 'utf8' });
     expect(sortie).toContain(MESSAGE);
     expect(sortie).toContain('entrer');
