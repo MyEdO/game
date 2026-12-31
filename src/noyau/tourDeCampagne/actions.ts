@@ -155,7 +155,7 @@ export const TABLES = {
      *  du même lieu qui la précède, le Test opposé (`issueOpposee`), l'initiateur à l'attaque ; le camp perdant
      *  vaincu à son lieu et le vainqueur ne l'étant plus (`cederLaPlace`) ; puis le fait
      *  `bras-de-fer` au journal, et à DR égal, quand un joueur en est (`tenuParUnHumain`), nul ne cède : une rixe. LDB 12 l.160 ; CRB 024 l.83 ; MyEdO/game#7191 */
-    brasDeFer: (get, set, step, _hero, ctx) => {
+    brasDeFer: entrepris((get, set, step, _hero, ctx) => {
       const paire = ctx.steps[ctx.index - 1];
       if (paire?.kind !== 'brasDeFer' || paire.meta?.lieu !== step.meta?.lieu) return;
       const s = get();
@@ -176,7 +176,7 @@ export const TABLES = {
         poserLesRencontres(get, set, [{ lieu: { lieu: garanti(step.meta?.lieu, step.id, 'lieu de la rixe') }, rixe: true, camps: [[...camps[0]], [...camps[1]]] }]);
       }
       return undefined;
-    },
+    }),
     /** Le choix d'une bande à un croisement (`ouvrirLesCroisements`) : à la dernière étape de son lieu, tous connus, il se dénoue
      *  (`denouerLeCroisement`), une fois lue la réponse à chaque alliance proposée (`reponsesALAlliance`). MyEdO/game#7875 */
     croisement: (get, set, step, _hero, ctx) => {
@@ -193,7 +193,7 @@ export const TABLES = {
       return undefined;
     },
     /** Le Test qui retient la troupe impayée d'une compagnie (`retenirLaTroupe`), ou la garnison d'un lieu (`retenirLaGarnison`). ADE II 08 l.56 ; MyEdO/game#7672 */
-    solde: (get, set, step) => (step.meta?.lieu === undefined ? retenirLaTroupe(get, set, step) : retenirLaGarnison(get, set, step.meta.lieu, step)),
+    solde: entrepris((get, set, step) => (step.meta?.lieu === undefined ? retenirLaTroupe(get, set, step) : retenirLaGarnison(get, set, step.meta.lieu, step))),
     /** Un acte d'une chasse du tour (`chasserLeTour`), son fuyard à un lieu voisin (`fuirAuLieuVoisin`). MyEdO/game#7467 */
     traque: entrepris((get, set, step, _hero, ctx) => jugerLaChasse(get, set, step, ctx, (id) => fuirAuLieuVoisin(get, set, id))),
     /** Un acte d'une embuscade du tour (`tomberDansLEmbuscade`), son combat une rencontre sur sa route. MyEdO/game#7467 */

@@ -31,6 +31,7 @@ import { seuilAtteint } from '../../engine/traits/dispatch';
 import { resolveFormula } from '../../engine/formule';
 import { ouvrirLInvocation, purgeExpiredSummons } from '../summonFlow';
 import { payerLaCharge, payerLUsage } from '../consumableFlow';
+import { entrepris } from '../gardesDuTest';
 import { findArcaneTableById } from '../../data/schemas/catalogue/arcanePhenomena';
 import { deDesVents, documentDesVents } from '../../data/schemas/catalogue/vents-tourbillonnants';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
@@ -210,6 +211,7 @@ import { appliquerLeDeDeLaCasse, appliquerLIncidentEvite, appliquerLePiegeALame 
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
+  'incantation',
   'mouvementDeFuite', 'sauvegarde', 'absorption', 'amortiDuCoup', 'cibleDuRenvoi', 'casseDArme', 'jetDeMaladresse', 'toucheDeMaladresse', INCIDENT_EVITE_KIND, 'deDuSort', 'sortAuHasard', CIBLE_DU_SORT_DETOURNE_KIND, 'epreuveDOption', 'deviation', 'tableDIncantationImparfaite', 'ventsDuLancement', 'maladieDeFinDeCombat',
   'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat', 'nombreDAttaquesSubies', 'dispersionDe',
   'nombreDeLaVolee', 'tirsDuChargeur', 'cibleDeLaVolee', 'recuperationDeMunition', 'jetDeSecondeFrappe', 'deDePiece', 'critiqueDeStructure', 'debrisDeStructure',
@@ -219,22 +221,26 @@ export const GENRES_D_ETAPE = [
 export const PLIS = ['deviation'] as const satisfies readonly (typeof GENRES_D_ETAPE)[number][];
 /** Les genres d'étape dont le jet peut être critique que ce module déclare (table `critiques`). */
 export const CRITIQUES = [FOCALISATION_KIND] as const satisfies readonly (typeof GENRES_D_ETAPE)[number][];
-/** Les genres d'étape que ce module produit SANS applier : l'hôte ou le jet les traite (`GenreHote`). */
-export const GENRES_HOTES = ['incantation'] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
+    // Le jet jugé par ses gardes revient à l'incantation qui les attend. VDM 12 l.318
+    incantation: entrepris((_get, set, step) => {
+      if (step.committed) return undefined;
+      set(({ pendingCascade: pc }) => ({ pendingCascade: pc && { ...pc, participants: pc.participants.map((st) => (st.id === step.id ? step : st)) } }));
+      return { suite: [] };
+    }),
     [RECHARGE_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaRecharge(get, set, { ...step, result: step.result }) } : {}),
     // CRB 036 l.175
     [VISEE_KIND]: (get, set, step, tireur) => {
       const cible = tireur && step.chosen !== undefined ? inBattleId(get().battle, String(step.chosen)) : undefined;
       if (tireur && cible) viser(get, set, tireur, cible);
     },
-    [DISSIPATION_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaDissipation(get, set, { ...step, result: step.result }) } : {}),
+    [DISSIPATION_KIND]: entrepris((get, set, step) => (estJete(step.result) ? { applique: appliquerLaDissipation(get, set, { ...step, result: step.result }) } : {})),
     [FRENESIE_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaFrenesie(get, set, { ...step, result: step.result }) } : {}),
     [CHANSON_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaChanson(get, set, { ...step, result: step.result }) } : {}),
-    [FOCALISATION_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaFocalisation(get, set, { ...step, result: step.result }) } : {}),
+    [FOCALISATION_KIND]: entrepris((get, set, step) => (estJete(step.result) ? { applique: appliquerLaFocalisation(get, set, { ...step, result: step.result }) } : {})),
     [PERTE_DE_FOCALISATION_KIND]: (get, set, step) => (step.de?.result ? { applique: appliquerLaPerte(get, set, step, step.de.result.total) } : {}),
     [APPROCHE_KIND]: (get, set, step) => {
       if (estJete(step.result)) appliquerLApproche(get, set, { ...step, result: step.result });
@@ -285,13 +291,13 @@ export const TABLES = {
       const issue = arme ? jouerLeDesarmer(get, set, mover, foe, arme, marge) : { applique: [] };
       return { applique: [...elan, ...issue.applique, ...payerLesActions(get, set, [mover.id, ...participantsDuJet(step)], step.meta?.source)], ...(issue.insert ? { insert: issue.insert } : {}) };
     },
-    epreuveDOption: (_get, set, step) => {
+    epreuveDOption: entrepris((_get, set, step) => {
       const cle = step.meta?.optionDuSort;
       const { result } = step;
       if (!cle || !estJete(result)) return;
       reglerLIncantation(set, (pc) => ({ epreuvesDesOptions: { ...pc.epreuvesDesOptions, [cle]: result.success } }));
       return { applique: [] };
-    },
+    }),
     // Un dé d'un Sort (`pousserLeDeDuSort`) : l'incantation figée le retient, le lancer garanti reprend. VDM 05 l.315 ; HEPG 42 l.163
     deDuSort: (get, set, step) => {
       const de = step.de?.result?.total;

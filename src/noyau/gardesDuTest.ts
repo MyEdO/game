@@ -6,10 +6,14 @@
 import { aggregateBatchStep } from './agregatDeBande';
 import { deciderLEtape, jetDeLaRangee, jetDeLEtape, purposeDeLaCascadeEnCours, pushStep, type CascadeApplier } from './cascade';
 import { groupeDUnSeul, monoStep } from './rollSeam';
+import { jetNaturelDIncantation } from './combat/incantation';
+import { effectiveSpellOf, overcastReset } from './combat/surincantation';
+import { avecLIncantation, incantationDeLEtape } from './etapeDIncantation';
 import { porteurParId } from './monde/combatants';
 import { enjeuDAgirMalgre } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { issueDeTest } from '../engine/issueDeTest';
+import { castTestOf, lancementSansTest, testDuLancement } from '../engine/magic';
 import { effetsAgissants } from '../engine/suspension';
 import { DIFFICULTY_LADDER, estJete } from '../engine/tests';
 import { DIFFICULTE_PAR_DEFAUT } from '../engine/types';
@@ -28,18 +32,30 @@ const MANQUE = { issue: 'echec', sl: 0, de: null } as const;
 /** Le Test de l'étape se joue-t-il en Rounds, que la même étape rouvre ? LDB 12 l.170-185 ; EDO 11 l.89-95 */
 const enPlusieursRounds = ({ meta }: CascadeStep): boolean => !!(meta?.testEtendu ?? meta?.porte);
 
-/** Les Tests de l'étape `etape` : le sien, ou celui de chacune de ses rangées. */
-const testsDeLEtape = (etape: CascadeStep) => etape.participants?.map((r) => ({ ...r, contexte: r.contexte ?? etape.contexte, requireSL: etape.requireSL }))
-  ?? (etape.actorId ? [{ ...etape, id: etape.actorId }] : []);
+/** Les Tests de l'étape `etape` : le sien, celui de l'incantation qu'elle joue (aucun à un Sort sans Test), ou celui de chacune de
+ *  ses rangées. LDB 46 l.22-24 ; ADE II 04 l.459, l.465 */
+function testsDeLEtape(get: Get, etape: CascadeStep): (Pick<CascadeStep, 'result' | 'contexte' | 'difficulty' | 'requireSL' | 'meta'> & { id: string; teste?: CascadeTestStep['teste'] })[] {
+  const pc = incantationDeLEtape(etape);
+  if (pc) {
+    const { catalogue: cat } = get();
+    const lanceur = garanti(porteurParId(get(), pc.casterId), pc.casterId, 'lanceur');
+    const sort = garanti(effectiveSpellOf(pc, lanceur, cat), pc.spellId, 'sort');
+    if (!pc.result || pc.result.sansTest || pc.garanti) return [];
+    const { difficulty } = jetNaturelDIncantation(get(), pc, lanceur, garanti(porteurParId(get(), pc.targetId), pc.targetId, 'cible'), sort, cat);
+    return [{ ...testDuLancement(lanceur, sort, cat), id: lanceur.id, result: castTestOf(pc.result, cat), difficulty }];
+  }
+  return etape.participants?.map((r) => ({ ...r, contexte: r.contexte ?? etape.contexte, requireSL: etape.requireSL }))
+    ?? (etape.actorId ? [{ ...etape, id: etape.actorId }] : []);
+}
 
-/** Les gardes que les Tests jetés de `etape` rencontrent chez leurs porteurs, hors combat ; aucune devant un Test subi, ni
- *  devant un Test simple déjà manqué. VDM 12 l.189, l.318, l.498 */
-function gardesDe(get: Get, etape: CascadeStep): GardeDeTest[] {
+/** Les gardes que les Tests jetés de `etape` rencontrent chez leurs porteurs, hors combat ; aucune devant un Test subi, celui
+ *  de l'étape ou d'une rangée, ni devant un Test simple déjà manqué. VDM 12 l.189, l.318, l.498 */
+export function gardesDe(get: Get, etape: CascadeStep): GardeDeTest[] {
   if (etape.meta?.gardes || etape.meta?.subi || etape.meta?.testDeScene?.subi || get().battle) return [];
   const { catalogue } = get();
-  return testsDeLEtape(etape).flatMap(({ id, result, teste, difficulty: rangDuTest = DIFFICULTE_PAR_DEFAUT, contexte: cadre, requireSL }) => {
+  return testsDeLEtape(get, etape).flatMap(({ id, result, teste, difficulty: rangDuTest = DIFFICULTE_PAR_DEFAUT, contexte: cadre, requireSL, meta }) => {
     const c = porteurParId(get(), id);
-    if (!c || !estJete(result) || result.statuQuo) return [];
+    if (!c || meta?.subi || !estJete(result) || result.statuQuo) return [];
     if (!enPlusieursRounds(etape) && !issueDeTest(result, { requis: requireSL ?? 0 }, catalogue).reussi) return [];
     return effetsAgissants(c).flatMap(({ label, source, testDAgir }) => {
       const { sauf, difficulty, contexte } = testDAgir?.avantUnTest ?? {};
@@ -51,11 +67,11 @@ function gardesDe(get: Get, etape: CascadeStep): GardeDeTest[] {
 }
 
 /** Le Test de la première des `gardes` qui retiennent `etape`. */
-function etapeDeGarde(get: Get, { etape, gardes: [garde, ...gardes] }: TestRetenu): BuiltCascadeStep {
+export function etapeDeGarde(get: Get, { etape, gardes: [garde, ...gardes] }: TestRetenu): BuiltCascadeStep {
   const cat = get().catalogue;
   const { apresSuite, differeLaSuite, source, testDeScene } = etape.meta ?? {};
   return garanti(monoStep({
-    id: `${etape.id}-garde${gardes.length || ''}`, kind: etape.kind as GenreDEtape, icon: 'objet/consommable', label: t('turn.testDAgir', { label: garde.label }),
+    id: `${etape.id}-garde-${garde.porteur}${gardes.length || ''}`, kind: etape.kind as GenreDEtape, icon: 'objet/consommable', label: t('turn.testDAgir', { label: garde.label }),
     groupe: groupeDUnSeul(garanti(porteurParId(get(), garde.porteur), garde.porteur, 'porteur de la garde')), test: garde.tests.map(({ difficulty, ...voie }) => ({ test: voie, difficulty })),
     difficulty: garde.tests[0].difficulty, ligne: {}, stake: enjeuDAgirMalgre(garde.source, cat),
     meta: { ...(apresSuite ? { apresSuite } : {}), ...(differeLaSuite ? { differeLaSuite } : {}), ...(source ? { source } : {}), ...(testDeScene ? { testDeScene } : {}), retenu: { etape, gardes } },
@@ -66,6 +82,8 @@ function etapeDeGarde(get: Get, { etape, gardes: [garde, ...gardes] }: TestReten
  *  tant qu'une autre y reste. VDM 12 l.318 */
 function manqueePar(etape: CascadeStep, porteur: string, cat: Catalogue): CascadeStep {
   const meta = { ...etape.meta, gardes: 'manquees' as const };
+  const pc = incantationDeLEtape(etape);
+  if (pc) return avecLIncantation({ ...etape, meta }, { ...pc, ...overcastReset(), critChoice: undefined, result: { ...lancementSansTest(), cast: false } });
   if (!etape.participants) {
     const test = etape as CascadeTestStep;
     return { ...test, meta, decidee: MANQUE, result: deciderLEtape(jetDeLEtape(test), test, MANQUE) };
@@ -84,15 +102,16 @@ function apresLaGarde(step: CascadeStep, { etape, gardes }: TestRetenu, cat: Cat
   return { etape: manqueePar(etape, porteur, cat), gardes: gardes.filter((g) => g.porteur !== porteur) };
 }
 
-/** Les étapes `steps` sans leurs gardes : chacune rend le Test qu'elle retenait, à la place où il s'est jeté. */
+/** Les étapes `steps` sans leurs gardes : chacune rend le Test qu'elle retenait, à la place où il s'est jeté ; celle d'une incantation,
+ *  qui la suit, tombe. */
 export function sansLesGardes<C extends Parameters<CascadeApplier>[4]>({ steps, index }: C, cat: Catalogue): { steps: CascadeStep[]; index: number } {
   const rendues: CascadeStep[] = [];
   let rang = index;
   for (const [k, step] of steps.entries()) {
     const retenu = step.committed || k === index ? step.meta?.retenu : undefined;
-    if (retenu) rendues.pop();
-    rendues.push(retenu ? apresLaGarde(step, retenu, cat).etape : step);
-    if (k === index) rang = rendues.length - 1;
+    const place = retenu ? rendues.findIndex((s) => s.id === retenu.etape.id) : rendues.length;
+    if (place >= 0) rendues[place] = retenu ? apresLaGarde(step, retenu, cat).etape : step;
+    if (k === index) rang = place;
   }
   return { steps: rendues, index: rang };
 }

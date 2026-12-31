@@ -76,11 +76,12 @@ import {
 import { capaciteDeCibles, candidatesDeLIncantation, spellSightOf } from './ciblesDeSurincantation';
 import { effectiveSpellOf, epreuveDue, overcastReset } from './surincantation';
 import { domainesEnAttente, estCapDePoussee, formesEnAttente, optionsDeSurincantationEnAttente } from '../reglagesDIncantation';
+import { etapeDeGarde, gardesDe } from '../gardesDuTest';
 import { finirLIncantation, perdreDesBlessuresContreDR } from './jetDIncantation';
 import { optionsPrises } from '../../engine/optionsDuLancement';
 import { abandonSequence, pasVersLAbandon } from '../sequenceCore';
 import { terminerLaCascade, validerLEtape } from './clotureDeLaCascade';
-import { passerDevant, poserLaCourante, poserLaVoie, poserLesParticipants, setCascadeAmount, setCascadeChoice } from '../cascade';
+import { passerDevant, pushStep, poserLaCourante, poserLaVoie, poserLesParticipants, setCascadeAmount, setCascadeChoice } from '../cascade';
 import { chansonsDuChanteur, etapeDeLaChanson } from '../shipCrew';
 import { poserLaChanson } from './chansonDeMarin';
 import { reglerLaDistance, reglerLeVirage } from './manoeuvreDuNavire';
@@ -568,7 +569,7 @@ export function validationsDuCombat(get: Get, set: Set) {
 }
 
 /** Valide l'incantation de l'étape courante. Ce qu'elle doit d'abord passe devant elle, son jet figé (`counterspellRouted`,
- *  `passerDevant`) : le Contre-sort (LDB 46 l.156), puis le Test d'une option prise (HEPG 42 l.95, l.247), puis le dé d'un Sort qui
+ *  `passerDevant`) : les gardes de son Test (VDM 12 l.318), le Contre-sort (LDB 46 l.156), puis le Test d'une option prise (HEPG 42 l.95, l.247), puis le dé d'un Sort qui
  *  aboutit (VDM 05 l.317 ; HEPG 42 l.163), puis chaque adversaire que ce Sort acquis fait réagir (VDM 15 l.218). La zone à poser attend ensuite la carte, et le Sort part. */
 function cloreLIncantation(get: Get, set: Set): void {
   const pc = garanti(incantationCourante(get()), 'incantation', 'incantation validée');
@@ -577,13 +578,16 @@ function cloreLIncantation(get: Get, set: Set): void {
   const lanceur = garanti(actorIn(get(), pc.casterId), pc.casterId, 'lanceur');
   const joue = garanti(effectiveSpellOf(pc, lanceur, cat), pc.spellId, 'sort');
   const aboutit = castAfterCrit(lance, pc.critChoice);
+  const enCours = () => garanti(etapeDIncantationCourante(get()), pc.spellId, 'étape de l’incantation');
+  const gardes = gardesDe(get, enCours());
   const candidats = contreSortAttendu(get(), pc);
   const option = aboutit ? epreuveDue(pc, lanceur, cat) : undefined;
   const adversaire = aboutit ? adversaireDuSortAcquis(get(), pc, lanceur, joue) : undefined;
-  const du = candidats.length ? () => pousserLeContreSort(get, set, candidats)
-    : option ? () => pousserLEpreuve(set, lanceur, option, { id: pc.spellId }, cat)
-      : aboutit && !pc.occupant && deDuSortDu(joue, lanceur, cat, pc.garanti) ? () => pousserLeDeDuSort(set, lanceur, joue, cat, undefined, pc.garanti)
-        : adversaire ? () => eprouverLeSortAcquis(get, set, adversaire, lanceur, joue) : null;
+  const du = gardes.length ? () => pushStep(set, etapeDeGarde(get, { etape: enCours(), gardes }), 'combat')
+    : candidats.length ? () => pousserLeContreSort(get, set, candidats)
+      : option ? () => pousserLEpreuve(set, lanceur, option, { id: pc.spellId }, cat)
+        : aboutit && !pc.occupant && deDuSortDu(joue, lanceur, cat, pc.garanti) ? () => pousserLeDeDuSort(set, lanceur, joue, cat, undefined, pc.garanti)
+          : adversaire ? () => eprouverLeSortAcquis(get, set, adversaire, lanceur, joue) : null;
   if (du) {
     reglerLIncantation(set, { counterspellRouted: true });
     if (!passerDevant(get, set, du)) cloreLIncantation(get, set);

@@ -5,7 +5,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
-import { avanceEtapeCascade, soutienDe } from './cascade.testkit';
+import { avanceEtapeCascade, draineEtapes, soutienDe } from './cascade.testkit';
 import { garanti } from '../lib/garanti';
 
 let banc: Banc;
@@ -69,6 +69,18 @@ describe('Dissipation permanente — hors combat (#461)', () => {
     expect(roundDR(false)).toBe(1); // LDB 46 l.154-162
     expect(roundDR(true)).toBe(2); // VDM 02 l.186
   });
+
+  /** MUTATION : `[DISSIPATION_KIND]` rendu à son applier nu (`combat/registre.ts`), ou `subi` ôté de `etapeDeDissipation` : rouge. */
+  it.each([['cible', 5, ['calme', 'langue'], false], ['cible', 97, ['calme', 'langue'], true], ['mage', 97, ['langue'], false]] as const)(
+    'aux Vapeurs, le Sort que porte %s, Calme au dé %i : Tests %j, encore actif %s (VDM 12 l.318)', (porteur, calme, tests, actif) => {
+      const vapeurs = { label: 'Vapeurs', characteristic: 'agilite', bonus: 0, duration: { scale: 'rounds', left: 9 },
+        testDAgir: { tests: [{ skill: { id: 'calme' }, difficulty: 'accessible' }], avantUnTest: { sauf: ['calme'] } } } as unknown as NonNullable<Combatant['activeEffects']>[number];
+      const effets = (id: string) => (id === porteur ? malediction(1, 'ennemi') ?? [] : []);
+      banc.setState({ party: [mk('mage', { activeEffects: [vapeurs, ...effets('mage')] }), mk('cible', { talents: [], activeEffects: effets('cible') })] });
+      banc.getState().dissiperLeSort('mage', 'malefice', 'ennemi');
+      const jouees = draineEtapes(banc.getState, 6, (e) => (e.teste?.skill?.id === 'calme' ? calme : garanti(e.target, e.id, 'cible') - 10));
+      expect([jouees.map((e) => e.teste?.skill?.id).sort(), membre(porteur).activeEffects?.some((e) => e.spell?.spellId === 'malefice') ?? false]).toEqual([tests, actif]);
+    });
 
   it('sans la compétence Langue (Magick) : aucune étape', () => {
     banc.setState({ party: [mk('mage', { skills: [] }), mk('cible', { talents: [], activeEffects: malediction(1, 'ennemi') })] });

@@ -259,7 +259,6 @@ export type GenreDEtape =
 /** Les genres d'étape SANS applier, que l'hôte ou le jet traite : l'union des `GENRES_HOTES` des
  *  modules, et les genres de révélation (`RevealEntry['kind']`, minteur `revealToStep`). */
 export type GenreHote =
-  | (typeof registre.GENRES_HOTES)[number]
   | (typeof travelPostes.GENRES_HOTES)[number]
   | RevealEntry['kind'];
 

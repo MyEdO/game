@@ -9,6 +9,9 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { FacteurDePoursuite, VerdictDePoursuite } from '../engine/pursuit';
 import type { Combatant, LigneDeSource } from '../engine/types';
 import { garanti } from '../lib/garanti';
+import { applyOps } from '../engine/ops';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { deAuDR, draineEtapes } from './cascade.testkit';
 import { courseDObstaclesOf } from './poursuiteParObstacles';
@@ -23,12 +26,14 @@ const source = { book: 'core-rulebook-5e', page: 158 } as const;
 const competence = (id: string, characteristic: 'agilite' | 'force') => ({ type: 'skills' as const, id, label: id, acces: 'base' as const, characteristic, source });
 const enjeu = (id: string) => ({ type: 'stakes' as const, id, label: id, cascade: 'combat' as const, source });
 const coureurAPied = (id: string, poursuite: object, champs: object = {}) => ({ type: 'talents' as const, id, label: id, max: null, test: null, source, combat: { poursuite }, ...champs });
+/** Les Vapeurs. VDM 12 l.318 */
+const VAPEURS = { op: 'testDAgir', tests: [{ skill: { id: 'calme' }, difficulty: 'accessible' }], avantUnTest: { sauf: ['calme'] } } as unknown as GameOp;
 /** Rangée 1 : deux Tests au choix ; 2 : un Test par rôle ; 3 : celui de l'allure ; 4 : celui que sert la corde. */
 const catalogue = catalogueDeTest({
   ...LIVRE_DU_PERSONNAGE,
   coeur: '5e',
   'reglesOptionnelles.json': REGLES_DES_FLUX,
-  'skills.json': [...['athletisme', 'chevaucher', 'natation', 'escalade'].map((id) => competence(id, 'agilite')), ...['esquive', 'discretion', 'pistage'].map((id) => competence(id, 'force')), { ...competence('vol', 'agilite'), acces: 'avancee' as const }],
+  'skills.json': [...['athletisme', 'chevaucher', 'natation', 'escalade'].map((id) => competence(id, 'agilite')), ...['esquive', 'discretion', 'pistage', 'calme'].map((id) => competence(id, 'force')), { ...competence('vol', 'agilite'), acces: 'avancee' as const }],
   'talents.json': [
     coureurAPied('fuyard-ne', { role: 'fleeing', dr: 1 }), coureurAPied('traqueur-ne', { role: 'pursuing', dr: 1 }),
     coureurAPied('nageur-ne', { mouvementPar: { id: 'natation' }, dr: 2 }), coureurAPied('cavalier-ne', { mouvementPar: { id: 'chevaucher' }, movement: 1 }),
@@ -52,7 +57,7 @@ const catalogue = catalogueDeTest({
       { id: 'mur', min: 4, max: 4, label: 'Un mur', ops: [], obstacle: { voies: [{ skill: { id: 'escalade' }, objet: { id: 'corde' } }] } },
     ],
   }] as never,
-  'stakes.json': ['poursuite-oppose', 'poursuite-obstacle', 'poursuite-franchir'].map(enjeu),
+  'stakes.json': ['poursuite-oppose', 'poursuite-obstacle', 'poursuite-franchir', 'agir-malgre-effet'].map(enjeu),
 });
 
 /** Une carte d'un lieu, où se tient le groupe, dans une région au `milieu`. */
@@ -167,6 +172,17 @@ describe('le Test opposé et la vitesse (CRB 032 l.81-87)', () => {
       expect([j.issue, j.etapes]).toEqual([issue, []]);
     });
 });
+
+/** MUTATION : `entrepris` ôté de `poursuiteFranchir`, `subi` de son étape, ou `sansLesGardes` de `poursuiteObstacle`
+ *  (`poursuiteParObstacles.ts`) : rouge. */
+it.each([['pursuing', 2, 2, 3], ['pursuing', -2, 0, 3], ['fleeing', -2, 2, 0]] as const)(
+  'sous les Vapeurs, le groupe %s, ses Calmes à %i DR : %i Obstacles franchis, %i Calmes (VDM 12 l.318)', (role, calme, franchis, calmes) => {
+    const ivres = ['a', 'b'].map((id) => { const h = heros(id); applyOps(h, [VAPEURS], { idNeuf: idsDeTest, auteurId: null }); return h; });
+    const duCalme = (e: CascadeStep) => e.teste?.skill?.id === 'calme';
+    const j = courir(role, ivres, { dr: (e) => (duCalme(e) ? calme : 1) });
+    const enjeux = parGenre(j, 'poursuiteFranchir').filter((e) => !duCalme(e)).map((e) => (e.stake && 'values' in e.stake ? e.stake.values?.franchis : undefined));
+    expect([j.franchis, j.etapes.filter(duCalme).length, enjeux]).toEqual([franchis, calmes, [0, franchis / 2]]);
+  });
 
 describe('les Facteurs (CRB 032 l.89-106)', () => {
   it.each([

@@ -1,3 +1,6 @@
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import { applyOps } from '../engine/ops';
+import { poserLeModulateurDesJets } from '../engine/tests';
 /**
  * LES CHEFS DE POSTE, LA RELÈVE DES MORTS ET LA SOLDE (MyEdO/game#7672, MyEdO/game#5349) : le chef d'un poste mène ses hommes et peut
  * mourir ; un héros, ou un homme du rang une semaine plus tard, prend sa place ; un lieu remplace ses morts tant que sa milice y
@@ -196,6 +199,30 @@ describe('la solde des troupes (ADE II 08 l.55-56)', () => {
       }
     }
     expect([...vus].sort()).toEqual(['partis', 'retenus']);
+  });
+});
+
+describe('la solde sous les gardes (VDM 12 l.318)', () => {
+  /** MUTATION : `entrepris` ôté de `solde` (`tourDeCampagne/actions.ts`) : rouge. */
+  it.each([[5, 10], [98, 0]])('le commandant aux Vapeurs, son Commandement réussi, un Calme au dé %i : %i hommes restent', (calme, restent) => {
+    const o = partie({ [A]: garnison(20) }, { sous: deJours(1), regles: COUT, party: [riche(heros('meneur', 40, []), 0)] });
+    const vus: (string | undefined)[] = [];
+    const precedent = poserLeModulateurDesJets((jet, roll, cible, origine) => {
+      const id = jet.teste.skill?.id;
+      if (id !== 'commandement' && id !== 'calme') return precedent?.(jet, roll, cible, origine);
+      vus.push(id);
+      return { roll: id === 'calme' ? calme : 1, dr: 0, solde: 0 };
+    });
+    try {
+      mener(o, 10);
+      for (const h of o.partie.etat().party) applyOps(h, [{ op: 'testDAgir', tests: [{ skill: { id: 'calme' }, difficulty: 'accessible' }], avantUnTest: { sauf: ['calme'] } } as unknown as GameOp], { idNeuf: idsDeTest, auteurId: null });
+      tour(o, groupeDe(o));
+      tour(o, groupeDe(o));
+      expect([vus.slice(-2), nombreDHommes(compagnieParId(o.partie.etat(), groupeDe(o))!.effectif)]).toEqual([['commandement', 'calme'], restent]);
+    } finally {
+      poserLeModulateurDesJets(precedent);
+      o.partie.fermer();
+    }
   });
 });
 

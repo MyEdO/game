@@ -71,7 +71,7 @@ export const catalogueDeBataille = catalogueDeTest({
   }],
   'stakes.json': [
     ...['bataille-preparation', 'bataille-scene', 'bataille-tenue', 'bataille-rassemblement'].map((id) => ({ id, entryCategory: 'activities' })),
-    ...['bataille-ouverture', 'bataille-puissance', 'bataille-alea', 'initiative-test-dr', 'initiative-test-agilite'].map((id) => ({ id })),
+    ...['bataille-ouverture', 'bataille-puissance', 'bataille-alea', 'initiative-test-dr', 'initiative-test-agilite', 'agir-malgre-effet'].map((id) => ({ id })),
   ].map((e) => ({
     ...e, type: 'stakes' as const, label: e.id, cascade: 'combat' as const,
     template: 'Résoudre le Test de bataille du banc.', form: 'descripteur' as const, source,

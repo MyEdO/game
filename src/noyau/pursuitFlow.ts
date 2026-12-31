@@ -49,6 +49,7 @@ import { ouvrirLaPoursuiteComplexe, regleDeLaCourse, type DepartDuPlateau } from
 import { ouvrirLaCourseDObstacles } from './poursuiteParObstacles';
 import { nomDe } from '../engine/nom';
 import type { Get, Set } from './flowTypes';
+import { entrepris } from './gardesDuTest';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { ficheDuVivant } from './monde/spawn';
@@ -585,7 +586,7 @@ export const TABLES = {
   appliers: {
     /** Applier de la BANDE de manche : l'issue est GLOBALE, le réducteur de séquence compare tous les DR à la clôture ;
      *  chaque dé est dit par sa rangée. */
-    [PURSUIT_MOVE_KIND]: () => ({}),
+    [PURSUIT_MOVE_KIND]: entrepris(() => ({})),
     /** Applier de l'étape de DÉCISION (l.94) : il n'applique rien, la voie choisie est lue par le réducteur de clôture
      *  (`closeDecision`). */
     [PURSUIT_CHOICE_KIND]: () => ({}),

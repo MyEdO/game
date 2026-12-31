@@ -235,10 +235,10 @@ export function ouvrirLeChoixDuFlow(get: Get, set: SetFn, choix: Extract<Flow, {
  * `groupe` du Flow qu'admet le `when`, sous le contexte `cc` du Flow, chacune à la Difficulté que sa décision lui donne,
  * sur la voie que son joueur retient (`PorteurAVoies`) ; son applier `testDeChacun` joue la branche du verdict commun (`tous`,
  * `unSuffit`, ou `compter`, au DR du nombre de réussites) sous le `porteur` du Flow, ou celle de chacun sous lui (`pourSoi`), porteuse de la suite (`differeLaSuite`).
- * `subis` : ce que l'autre camp leur impose, et qui leur fait face (`enFace`), l'interlocuteur du dialogue par défaut, son jet figé quand il s'oppose au leur (`opposed`). `false` : personne ne peut tenter. EDOC 08 l.227 ;
+ * `subis` : ce que l'autre camp leur impose, et qui leur fait face (`enFace`), l'interlocuteur du dialogue par défaut, son jet figé quand il s'oppose au leur (`opposed`) ; `subi`, il répond à celui d'un autre. `false` : personne ne peut tenter. EDOC 08 l.227 ;
  * Lustria 83 l.114-127 ; MyEdO/game#7105
  */
-export function ouvrirLeTestDeChacun(get: Get, set: SetFn, node: Extract<Flow, { kind: 'test' }>, label: string, cc: ConditionCtx, groupe: readonly Combatant[], porteur?: PorteurDuFlow, { enFace, opposed, ...subis }: ModificateursDuTest & { enFace?: Combatant; opposed?: CascadeStepMeta['opposed'] } = { mods: [], modsDR: [], sources: [], enFace: ficheDeLInterlocuteur(get()) }): boolean {
+export function ouvrirLeTestDeChacun(get: Get, set: SetFn, node: Extract<Flow, { kind: 'test' }>, label: string, cc: ConditionCtx, groupe: readonly Combatant[], porteur?: PorteurDuFlow, { enFace, opposed, subi, ...subis }: ModificateursDuTest & { enFace?: Combatant } & Pick<CascadeStepMeta, 'opposed' | 'subi'> = { mods: [], modsDR: [], sources: [], enFace: ficheDeLInterlocuteur(get()) }): boolean {
   const cat = get().catalogue;
   const parmi = testeursAdmis(groupe, node.test, cc, cat);
   const s = get();
@@ -267,7 +267,7 @@ export function ouvrirLeTestDeChacun(get: Get, set: SetFn, node: Extract<Flow, {
     difficulty: resoudreFlowTest(node.test, { cc, catalogue: cat }).difficulty, porteurs,
     stake: enjeuDuTestDeScene(node.test, porteur, cat),
     ...(node.test.drRequis ? { requireSL: node.test.drRequis } : {}),
-    meta: { ...metaDeBranche(node, label, porteur), ...(opposed ? { opposed } : {}) },
+    meta: { ...metaDeBranche(node, label, porteur), ...(opposed ? { opposed } : {}), ...(subi ? { subi } : {}) },
     title: dataLabel(label), purpose: 'test',
   });
   return true;
@@ -301,7 +301,7 @@ export function ouvrirLeTestDeLInterlocuteur(get: Get, set: SetFn, node: Extract
     s, { porteur: pnj.id, teste: designeGaranti(test, 'Test de l’interlocuteur'), ...contexteDuSujet({ ...test, adversaire: enFace }, cat) },
     cibleDe(rollStep({ actor: pnj, test: { ...test, adversaire: enFace }, difficulty, surLaCible: mods, surLeDR: modsDR, sources }, cat)),
   );
-  return ouvrirLeTestDeChacun(get, set, node, label, cc, [pnj], porteur, maxBy(subis, (m) => -chances(m))?.item ?? { mods: [], modsDR: [], sources: [] });
+  return ouvrirLeTestDeChacun(get, set, node, label, cc, [pnj], porteur, { ...(maxBy(subis, (m) => -chances(m))?.item ?? { mods: [], modsDR: [], sources: [] }), subi: true });
 }
 
 /**

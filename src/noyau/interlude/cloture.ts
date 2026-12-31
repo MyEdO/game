@@ -407,7 +407,7 @@ export const TABLES = {
     bonusDeDressage: (...args) => appliquerLeBonusDeDressage(...args),
     deBancaire: (get, set, step) => ({ applique: appliquerLeDeBancaire(get, set, step) }),
     interetBancaire: (get, set, step) => ({ applique: appliquerLIndiceBancaire(get, set, step) }),
-    chargesDuPouvoir: (get, set, step, hero) => ({ applique: appliquerLesChargesDuPouvoir(get, set, step, hero) }),
+    chargesDuPouvoir: entrepris((get, set, step, hero) => ({ applique: appliquerLesChargesDuPouvoir(get, set, step, hero) })),
     expeditionFinancee: (get, set, step, hero) => {
       const applique = appliquerLExpedition(get, set, step, hero);
       return applique && { applique };

@@ -8,6 +8,9 @@
  * (`factionsDeTest.testkit.ts`) ; l'issue des Tests posée par le modulateur des jets, qui fixe le d100 de chaque Test
  * d'Intimidation et de Calme.
  */
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import { applyOps } from '../engine/ops';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ouvrirLeLancement, type JeuOuvert, type PartieAuGroupe } from '../hote/partie';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
@@ -84,11 +87,12 @@ const vaincue = (o: PartieAuGroupe, id: string) => o.partie.etat().compagnies.fi
 const morts = (o: PartieAuGroupe, ids: readonly string[]) => ids.flatMap((id) => effectifDeLaCompagnie(o.partie.etat(), id).filter((h) => h.dead).map((h) => h.id));
 
 /** Le camp qui tient D (la faction `tenante`) et celui de la faction `arrivante` qui y marche de C, d'un membre chacun,
- *  engagé sous le catalogue de la partie ; le tour résolu. */
-function arriveeAD(o: PartieAuGroupe, tenante: string, arrivante: string) {
+ *  engagé sous le catalogue de la partie, `ops` jouées sur chacun ; le tour résolu. */
+function arriveeAD(o: PartieAuGroupe, tenante: string, arrivante: string, ops: GameOp[] = []) {
   const sous = o.partie.etat().catalogue;
   const tient = poserSous(o, 'Tenante', ['t1'], D, tenante, undefined, sous);
   const arrive = poserSous(o, 'Arrivante', ['a1'], C, arrivante, undefined, sous);
+  for (const id of [tient, arrive]) for (const h of effectifDeLaCompagnie(o.partie.etat(), id)) applyOps(h, ops, { idNeuf: idsDeTest, auteurId: null });
   ordonner(o, tient, { verbe: 'tenir' });
   ordonner(o, arrive, vers(C, D));
   resoudreAuSiege(o);
@@ -115,6 +119,17 @@ describe('le bras de fer en ville (DSLF 060 l.49 ; LDB 09 l.273 ; MyEdO/game#719
       expect([genre(o, 'prise'), tenantDe(etat, { lieu: D })], 'aucune prise : D reste à la guilde').toEqual([[], { faction: { id: GUILDE } }]);
       const entree = etat.journal.find((e) => e.sorte === 'tour' && e.fait.genre === 'bras-de-fer')!;
       expect(redigerLEntree(entree), 'le journal dit le bras de fer').toMatch(/^À Lieu 3, Arrivante toise Tenante \(DR -?\d+ contre DR -?\d+\) : Tenante cède la place\.$/);
+    } finally {
+      fermer();
+    }
+  });
+
+  /** MUTATION : `entrepris` ôté de `brasDeFer` (`tourDeCampagne/actions.ts`), ou `subi` de l'étape du second camp (`deroule.ts`) : rouge. */
+  it('aux Vapeurs, l’arrivante passe un Calme avant son Intimidation, la tenante aucun avant sa réponse (VDM 12 l.318)', () => {
+    const { o, jets, fermer } = partie(enVilleSur(carte()), { intimidation: 5, calme: 5 });
+    try {
+      arriveeAD(o, GUILDE, LIGUE, [{ op: 'testDAgir', tests: [{ skill: { id: 'calme' }, difficulty: 'accessible' }], avantUnTest: {} } as unknown as GameOp]);
+      expect(jets.map((j) => [j.competence, j.porteur])).toEqual([['intimidation', 'a1'], ['calme', 'a1'], ['calme', 't1']]);
     } finally {
       fermer();
     }

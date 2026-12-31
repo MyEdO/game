@@ -135,14 +135,17 @@ export const alaCourse = (h: Combatant): Combatant => ({ ...h, outOfRencontre: f
 export const CONTEXTE_DE_LA_COURSE = { fleeing: 'fuite', pursuing: 'poursuite' } as const satisfies Record<RoleDansLaPoursuite, ContexteDeTest>;
 
 /** La rangée du Test de Mouvement de `h`, au choix parmi `voies`, sinon de sa Compétence de Mouvement, ses Talents comptés au
- *  DR, avec ce que la manche y ajoute (`enPlus`). Le coureur qu'un siège tient (`jetSurfaced`) la joue ; tout autre, et chacun en cadence automatique, naît avec son
- *  résultat. LDB 15 l.92 ; CRB 032 l.81 */
+ *  DR, avec ce que la manche y ajoute (`enPlus`) ; fuir le subit, poursuivre l'entreprend (`gardesDe`). Le coureur qu'un siège tient (`jetSurfaced`) la joue ; tout autre, et chacun en cadence automatique, naît avec son
+ *  résultat. LDB 15 l.92 ; CRB 032 l.81 ; VDM 12 l.318 */
 export function rangeeDeCourse(s: JeuLu, h: Combatant, role: RoleDansLaPoursuite, skill: string,
   { voies = [{ skill: { id: mouvementPar(s, h, skill) } }], difficulty = DIFFICULTE_DE_LA_COURSE, enPlus = [] }: { voies?: readonly TestDesigne[]; difficulty?: Difficulty; enPlus?: LigneDeDR[] } = {},
 ): BatchParticipant {
   const cat = catalogueDu(s);
   const surLeDR = [...drDePoursuite(s, h, role, skill), ...enPlus];
-  const row = garanti(rangeeDuPorteur({ actor: alaCourse(h), voies: voies.map((test) => ({ test })), ligne: { surLeDR: () => surLeDR, contexte: CONTEXTE_DE_LA_COURSE[role] } }, difficulty, cat), h.id, 'rangée du coureur');
+  const row: BatchParticipant = {
+    ...garanti(rangeeDuPorteur({ actor: alaCourse(h), voies: voies.map((test) => ({ test })), ligne: { surLeDR: () => surLeDR, contexte: CONTEXTE_DE_LA_COURSE[role] } }, difficulty, cat), h.id, 'rangée du coureur'),
+    ...(role === 'fleeing' ? { meta: { subi: true } } : {}),
+  };
   if (!cadenceAuto() && jetSurfaced(s, h)) return row;
   return { ...row, interactive: false, result: row.result ?? rangeeJetee(row, undefined, cat) };
 }
