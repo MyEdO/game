@@ -1,11 +1,11 @@
 import { INDICE_TEMPLATE, litLIndiceDeLInstance } from '../../../../engine/indiceDeLInstance';
-import { metaDesChamps, nommerChamps } from '../../grammaire/meta';
+import { libelleDeValeur, metaDesChamps, nommerChamps } from '../../grammaire/meta';
 /** LDB 85 */
 import { z } from 'zod';
 import { castingKindSchema } from '../../grammaire/valeurs/incantation';
 import { charKeySchema, valeurParIndiceSchema } from '../../grammaire/valeurs/profil';
 import { deDeTirageSchema } from '../../grammaire/valeurs/des';
-import { issueDEmpoignadeSchema, enumNomme, mutationKindSchema } from '../../grammaire/valeurs/enums';
+import { issueDEmpoignadeSchema, enumNomme, mutationKindSchema, natureSchema } from '../../grammaire/valeurs/enums';
 import { motCleDAttaqueSchema } from '../../grammaire/valeurs/durees';
 import { specsSourceSchema } from '../../grammaire/valeurs/sources';
 import { tableTotale } from '../../../../lib/tableTotale';
@@ -223,12 +223,12 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   grantGroups: { label: 'Groupes accordés' },
   activites: { label: 'Activités ouvertes', hint: 'Les seules qu’entreprend un porteur sans Carrière ; un porteur qui a une Carrière les garde toutes' },
   frenzyCapable: { label: 'Frénésie' },
-  mindless: { label: 'Sans esprit' },
+  mindless: { label: libelleDeValeur(natureSchema, 'mindless') },
   woundsUseForce: { label: 'Blessures calculées avec la Force' },
   freeTrample: { label: 'Manœuvre pour une Action de Mouvement', hint: 'Manœuvre que le porteur peut payer de son Action de Mouvement plutôt que de son Avantage' },
-  bestial: { label: 'Bestial' },
+  bestial: { label: libelleDeValeur(natureSchema, 'bestial') },
   coldBlooded: { label: 'À sang-froid' },
-  stupid: { label: 'Stupide' },
+  stupid: { label: libelleDeValeur(natureSchema, 'stupid') },
   territorial: { label: 'Territorial' },
   skittishMount: { label: 'Monture craintive' },
   monture: { label: 'Accepte un cavalier' },

@@ -57,7 +57,7 @@ export function situationDe(input: EnemyTurnInput): Situation {
   const squad = input.squad ?? [];
   const adversaires = adversairesDe(input);
   const combattants = combattantsDeLaDecision(input);
-  const { poids: Weff, retreatBelow } = doctrineDe(pickDoctrine(enemy, squad, input.heroes, cat), cat);
+  const { poids: Weff, retreatBelow } = doctrineDe(pickDoctrine(enemy, input.heroes, cat), cat);
   const tour: Tour = {
     input, cat, enemy, scene, voile, flying, facing, envDeMarche, squad, adversaires, combattants, Weff, retreatBelow, meleeDeStructure,
     resolveTrapping: input.resolveTrapping ?? findTrappingById,

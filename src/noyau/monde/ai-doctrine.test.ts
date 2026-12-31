@@ -13,6 +13,7 @@
 import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { pickDoctrine } from './aiDoctrine';
+import type { DoctrineData } from '../../data';
 import { chooseEnemyAction } from './ai';
 import type { EnemyTurnInput, CastableSpell } from './ai/contrat';
 import { poserLeDataset } from '../../data/datasetDeTest.testkit';
@@ -71,47 +72,47 @@ describe('pickDoctrine — classification par signaux DATA (pas de nom en dur)',
     const loup = mk('loup', 'ennemis', { x: 0, y: 0 }, {
       traits: [{ id: 'bestial' } as never], characteristics: { ...CHARS, intelligence: 14 }, weapons: [MELEE],
     });
-    expect(pickDoctrine(loup, [])).toBe('meute');
+    expect(pickDoctrine(loup)).toBe('meute');
   });
 
   it('un SOLDAT (groupe militaire, ni Bestial ni Stupide) → soldats', () => {
     const soldat = mk('soldat', 'ennemis', { x: 0, y: 0 }, { groups: ['soldat'], weapons: [MELEE] });
-    expect(pickDoctrine(soldat, [])).toBe('soldats');
+    expect(pickDoctrine(soldat)).toBe('soldats');
   });
 
   it('un MAGE (possède des sorts, Int vive) → artillerie', () => {
     const mage = mk('mage', 'ennemis', { x: 0, y: 0 }, { spells: ['carreau'], weapons: [], characteristics: { ...CHARS, intelligence: 40 } });
-    expect(pickDoctrine(mage, [])).toBe('artillerie');
+    expect(pickDoctrine(mage)).toBe('artillerie');
   });
 
   it('un ZOMBIE (Fabriqué → mindless) → horde', () => {
     const zombie = mk('zombie', 'ennemis', { x: 0, y: 0 }, { traits: [{ id: 'fabrique' } as never], weapons: [MELEE] });
-    expect(pickDoctrine(zombie, [])).toBe('horde');
+    expect(pickDoctrine(zombie)).toBe('horde');
   });
 
   it('une créature STUPIDE → horde (avance droit, immunité psy)', () => {
     const troll = mk('troll', 'ennemis', { x: 0, y: 0 }, { traits: [{ id: 'stupide' } as never], weapons: [MELEE] });
-    expect(pickDoctrine(troll, [])).toBe('horde');
+    expect(pickDoctrine(troll)).toBe('horde');
   });
 
   it('un TIRAILLEUR (arme à distance + Agilité haute) → tirailleurs', () => {
     const skirm = mk('skirm', 'ennemis', { x: 0, y: 0 }, { weapons: [RANGED], characteristics: { ...CHARS, agilite: 45 } });
-    expect(pickDoctrine(skirm, [])).toBe('tirailleurs');
+    expect(pickDoctrine(skirm)).toBe('tirailleurs');
   });
 
   it('une RACAILLE (groupe criminel, sans signal militaire/magique) → racaille', () => {
     const brigand = mk('brigand', 'ennemis', { x: 0, y: 0 }, { groups: ['criminel'], weapons: [MELEE] });
-    expect(pickDoctrine(brigand, [])).toBe('racaille');
+    expect(pickDoctrine(brigand)).toBe('racaille');
   });
 
   it('une fixture GÉNÉRIQUE (sans groups/trait/sort, Caractéristiques moyennes) → standard (défaut neutre)', () => {
     const plain = mk('plain', 'ennemis', { x: 0, y: 0 }, { weapons: [MELEE] });
-    expect(pickDoctrine(plain, [])).toBe('standard');
+    expect(pickDoctrine(plain)).toBe('standard');
   });
 
   it('Caractéristiques ABSENTES (combattant de test minimal) → standard (aucun signal chiffrable)', () => {
     const bare = blessuresSurLeProfil({ id: 'b', label: 'b', camp: 'ennemis', pos: { x: 0, y: 0 }, wounds: blessuresDeBase(10), weapons: [MELEE], characteristics: {} as never, conditions: [], advantage: elanFixe(0), armour: {} as never, skills: [], talents: [], movement: 4 }) as Combatant;
-    expect(pickDoctrine(bare, [])).toBe('standard');
+    expect(pickDoctrine(bare)).toBe('standard');
   });
 
   it('la doctrine POSÉE (`aiDoctrine`) prime sur la sélection auto', () => {
@@ -120,7 +121,7 @@ describe('pickDoctrine — classification par signaux DATA (pas de nom en dur)',
     const loup = mk('loup', 'ennemis', { x: 0, y: 0 }, {
       traits: [{ id: 'bestial' } as never], characteristics: { ...CHARS, intelligence: 14 }, weapons: [MELEE], aiDoctrine: posee,
     });
-    expect(pickDoctrine(loup, [])).toBe(posee);
+    expect(pickDoctrine(loup)).toBe(posee);
   });
 
   // #127 — signal RÉEL de charge d'embuscade : l'État Surpris (LDB 16 l.131-139), posé par `applySurprise`
@@ -129,19 +130,47 @@ describe('pickDoctrine — classification par signaux DATA (pas de nom en dur)',
   it('un ennemi qui ouvre le combat depuis l’embuscade (héros Surpris) → embuscade AUTO (sans override)', () => {
     const enemy = mk('e', 'ennemis', { x: 0, y: 0 }, { weapons: [MELEE] }); // fixture générique (→ standard SANS le signal)
     const surprisedHero = mk('h', 'groupe', { x: 1, y: 0 }, { conditions: [{ id: 'surpris', value: 1 } as never] });
-    expect(pickDoctrine(enemy, [], [surprisedHero])).toBe('embuscade');
+    expect(pickDoctrine(enemy, [surprisedHero])).toBe('embuscade');
   });
 
   it('un ennemi VISIBLE (aucun héros Surpris) → PAS d’embuscade auto (reste standard)', () => {
     const enemy = mk('e', 'ennemis', { x: 0, y: 0 }, { weapons: [MELEE] });
     const hero = mk('h', 'groupe', { x: 1, y: 0 });
-    expect(pickDoctrine(enemy, [], [hero])).toBe('standard');
+    expect(pickDoctrine(enemy, [hero])).toBe('standard');
   });
 
   it('un ennemi lui-même Surpris (victime, pas embusqueur) → PAS embuscade même si un héros l’est aussi', () => {
     const enemy = mk('e', 'ennemis', { x: 0, y: 0 }, { weapons: [MELEE], conditions: [{ id: 'surpris', value: 1 } as never] });
     const hero = mk('h', 'groupe', { x: 1, y: 0 });
-    expect(pickDoctrine(enemy, [], [hero])).not.toBe('embuscade');
+    expect(pickDoctrine(enemy, [hero])).not.toBe('embuscade');
+  });
+});
+
+describe('le choix d’une doctrine est de la donnée (MyEdO/game#5607)', () => {
+  const choisie = (nom: string, priorite: number, quand: NonNullable<DoctrineData['choix']>['quand']): DoctrineData => ({ ...doctrineDeTest(nom), choix: { priorite, quand } });
+  const TOUJOURS = choisie('toujours', 1, { kind: 'always' });
+  const avec = (...livre: DoctrineData[]) => catalogueDeTest({ ...livreDe(catalogueDuProcessus()), 'doctrines.json': livre });
+  const loup = (traits: string[]) => mk('loup', 'ennemis', { x: 0, y: 0 }, { traits: traits.map((id) => ({ id }) as never), characteristics: { ...CHARS, intelligence: 14 }, weapons: [MELEE] });
+
+  it('la plus haute priorité vraie gagne, quel que soit le rang au catalogue', () => {
+    const BASSE = choisie('basse', 5, { kind: 'nature', who: 'caster', est: 'bestial' }), HAUTE = choisie('haute', 9, { kind: 'nature', who: 'caster', est: 'bestial' });
+    expect([avec(TOUJOURS, BASSE, HAUTE), avec(HAUTE, BASSE, TOUJOURS)].map((cat) => pickDoctrine(loup(['bestial']), [], cat))).toEqual([HAUTE.id, HAUTE.id]);
+    expect(pickDoctrine(loup([]), [], avec(HAUTE, TOUJOURS))).toBe(TOUJOURS.id);
+  });
+
+  it('une doctrine sans choix ne se choisit jamais seule', () => {
+    expect(pickDoctrine(loup(['bestial']), [], avec(doctrineDeTest('posee-seule'), TOUJOURS))).toBe(TOUJOURS.id);
+  });
+
+  it('une bête Domptée n’est plus de nature Bestiale (LDB 85 l.106)', () => {
+    expect([loup(['bestial']), loup(['bestial', 'dresse-dompte'])].map((c) => pickDoctrine(c))).toEqual(['meute', 'standard']);
+  });
+
+  it('le catalogue refuse deux priorités égales, et une sélection qui peut ne rien rendre', () => {
+    const juger = (livre: DoctrineData[]) => validateDataset('doctrines.json', versDisque(livre), catalogueDuProcessus());
+    expect(juger([TOUJOURS])).toBeNull();
+    expect(juger([TOUJOURS, choisie('jumelle', 1, { kind: 'always' })])).toContain('deux doctrines ont la même priorité');
+    expect(juger([doctrineDeTest('posee-seule')])).toContain('aucune doctrine ne se choisit « Toujours »');
   });
 });
 
@@ -158,7 +187,7 @@ describe('l’IA lit les Traits et les doctrines du catalogue de la partie (MyEd
 
   it('sa classification', () => {
     const bete = { characteristics: { ...CHARS, intelligence: 10 } };
-    expect([porteur(['mindless']), porteur(['stupid']), porteur(['bestial'], bete)].map((c) => pickDoctrine(c, [], [], catalogue))).toEqual(['horde', 'horde', 'meute']);
+    expect([porteur(['mindless']), porteur(['stupid']), porteur(['bestial'], bete)].map((c) => pickDoctrine(c, [], catalogue))).toEqual(['horde', 'horde', 'meute']);
   });
 
   it('la fuite d’un Bestial entamé, que Territorial retient', () => {
@@ -304,16 +333,5 @@ describe('Doctrines — élagage d’une doctrine inconnue au chargement', () =>
     const porteur = mk('porteur', 'groupe', { x: 0, y: 0 }, { aiDoctrine: 'doctrine-hors-catalogue' as never, planDeCarriere: 'plan-hors-catalogue' });
     const { retraits } = elaguerLePersiste({ porteurs: [porteur] });
     expect(retraits.entrees).toEqual({ doctrines: ['doctrine-hors-catalogue'], plansDeCarriere: ['plan-hors-catalogue'] });
-  });
-});
-
-// ════════════════════════════════════════════════════════════════════════════════════════════════
-// (d) Le catalogue porte toute doctrine que `pickDoctrine` nomme
-// ════════════════════════════════════════════════════════════════════════════════════════════════
-describe('Doctrines — le catalogue porte la sélection du moteur', () => {
-  it('un catalogue privé des doctrines que la sélection nomme est refusé, chacune nommée', () => {
-    expect(validateDataset('doctrines.json', versDisque([doctrineDeTest('seule')]), catalogueDuProcessus())).toContain(
-      'la sélection du moteur nomme « standard », « meute », « racaille », « soldats », « tirailleurs », « artillerie », « horde », « embuscade », absente(s) du catalogue des doctrines.',
-    );
   });
 });

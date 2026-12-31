@@ -414,3 +414,6 @@ export const natureDInfluenceSchema = enumNomme(tableTotale(NATURES_D_INFLUENCE,
 export const campSchema = enumNomme({
   groupe: 'le groupe', ennemis: 'les ennemis', 'camp-3': 'troisième camp', 'camp-4': 'quatrième camp', 'camp-5': 'cinquième camp', 'camp-6': 'sixième camp',
 } satisfies Record<CampDeLaRencontre, string>);
+
+/** Les natures que donne un Trait (`traitCapability`), levée comprise : celle d'une bête Domptée. LDB 85 l.53-59, l.106, l.142, l.329-335 */
+export const natureSchema = enumNomme({ bestial: 'Bestial', stupid: 'Stupide', mindless: 'Sans esprit' });

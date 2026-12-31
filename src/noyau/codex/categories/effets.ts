@@ -486,6 +486,7 @@ export const CATEGORIES_EFFETS = {
       const meta = metaPourFichier(fichierDoctrines);
       return collectionDuCatalogue('doctrines', cat).map((d) => depuisEnveloppe(d, {
         meta: facts(
+          fact(libelleDuChamp('choix', { meta }, cat), d.choix && humanizeCondition(d.choix.quand, [], false, cat)),
           ...Object.entries(d.poids).map(([cle, v]) => fact(libelleDeValeur(grandeur, cle), v)),
           fact(libelleDuChamp('retreatBelow', { meta }, cat), d.retreatBelow === undefined ? undefined : `${Math.round(d.retreatBelow * 100)} %`),
         ),

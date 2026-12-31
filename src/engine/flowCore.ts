@@ -45,6 +45,7 @@ import type {
 } from '../data/schemas/grammaire/mecanique/tests';
 import type { effectTargetingSchema, effectTriggerSchema } from '../data/schemas/grammaire/mecanique/declencheurs';
 import { metalOuGemmeSchema, type MatiereDObjet } from '../data/schemas/grammaire/valeurs/armure';
+import type { natureSchema } from '../data/schemas/grammaire/valeurs/enums';
 import type { PeriodeDHorloge } from '../data/schemas/grammaire/valeurs/durees';
 import type { Offre } from '../data/schemas/grammaire/offre';
 import type { acteReconnuSchema } from '../data/schemas/grammaire/motivation';
@@ -214,7 +215,7 @@ export type ActorRef = 'target' | 'caster' | 'victime';
 /** Donnée numérique d'un acteur (`size` = ordinal de Taille SIZE_ORDER, lu contre un littéral ; `cranDeTaille` = cran
  *  de Taille sur l'échelle du cœur, lu contre le cran d'un autre acteur ; `advantage` = Avantage ; `blessuresRecues` =
  *  les Blessures qu'il reçoit de la touche courante, LDB 51 l.17). */
-export type ActorField = 'woundsCurrent' | 'woundsMax' | 'altitude' | 'size' | 'cranDeTaille' | 'advantage' | 'blessuresRecues' | 'armureDuCorps' | 'armureDeMetal' | 'enCourse' | 'meilleureArme' | 'armesAPoudre' | 'piecesEnEtat' | 'allonge' | 'joursSansManger' | 'initiativeDeCombat' | 'age' | 'blessuresCritiques' | 'destin' | 'mouvement' | 'altitudeEnPieds' | 'excesDeProfondeur' | 'mats' | 'chance' | 'focalisation' | 'minutesDepuisCorruption' | 'heuresDepuisLaMort' | 'corruption' | 'peche' | 'echelonDeStatut';
+export type ActorField = 'woundsCurrent' | 'woundsMax' | 'altitude' | 'size' | 'cranDeTaille' | 'advantage' | 'blessuresRecues' | 'armureDuCorps' | 'armureDeMetal' | 'enCourse' | 'meilleureArme' | 'armesAPoudre' | 'armesADistance' | 'sortsConnus' | 'piecesEnEtat' | 'allonge' | 'joursSansManger' | 'initiativeDeCombat' | 'age' | 'blessuresCritiques' | 'destin' | 'mouvement' | 'altitudeEnPieds' | 'excesDeProfondeur' | 'mats' | 'chance' | 'focalisation' | 'minutesDepuisCorruption' | 'heuresDepuisLaMort' | 'corruption' | 'peche' | 'echelonDeStatut';
 /** Référence à UNE Caractéristique EFFECTIVE d'un acteur (`bonus:true` → son Bonus). Toutes les
  *  Caractéristiques sont exposées (pas de champ ad hoc) — lues par les seuils relatifs, ex. Voie d'eau
  *  « coule à Endurance » ⇔ `{who:'target', characteristic:'endurance'}` (MDG 59-70). */
@@ -300,6 +301,12 @@ export interface ActorView {
   meilleureArme?: number;
   /** Nombre d'armes à poudre portées (`armeAPoudre`). LDB 14 l.34 */
   armesAPoudre?: number;
+  /** Le nombre de ses armes à distance, lu par `compare`. */
+  armesADistance?: number;
+  /** Le nombre de ses Sorts connus (`sorts`), lu par `compare`. */
+  sortsConnus?: number;
+  /** Les natures que ses Traits lui donnent (`traitCapability`), lues par la Condition `nature`. LDB 85 l.106 */
+  natures?: readonly z.output<typeof natureSchema>[];
   /** Pièces du véhicule qui ne sont ni hors service (`ShipPoste.horsService`) ni détruites, 0 sans pièce. EW 17 l.32 */
   piecesEnEtat?: number;
   /** LDB 62 l.156 */
@@ -498,6 +505,8 @@ export interface ConditionCtx {
   /** Les alliés au contact du porteur — lus par `allieAuContact`, dont `tel` s'évalue avec l'allié pour `target`.
    *  Précalculés sur la `battle` par l'appelant. */
   alliesAuContact?: ActorView[];
+  /** Les adversaires du porteur, lus par `unAdversaire`, dont `tel` s'évalue avec l'adversaire pour `target`. */
+  adversaires?: readonly ActorView[];
   actionDuTest?: string;
   /** L'objet dont on juge la magie et son porteur (`synchroniserLaMagieDesObjets`) : lu par `astreVisible`,
    *  `objetIdentifie` et `respectDesExigences`. */
@@ -874,6 +883,10 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       if (!ctx.alliesAuContact) throw new Error('Condition « allieAuContact » : aucun relevé des alliés au contact dans le contexte — seul le dispatcher de combat (`applyTriggeredEffects`) la résout.');
       return ctx.alliesAuContact.some((allie) => evalCondition(cond.tel, { ...ctx, target: allie }, cat));
     }
+    case 'unAdversaire': {
+      if (!ctx.adversaires) throw new Error('Condition « unAdversaire » : aucun adversaire dans le contexte — seul le choix d’une doctrine de l’IA (`pickDoctrine`) la résout.');
+      return ctx.adversaires.some((adversaire) => evalCondition(cond.tel, { ...ctx, target: adversaire }, cat));
+    }
     case 'testDAction': return ctx.actionDuTest === cond.action.id;
     case 'testDActivite': return ctx.activiteDuTest?.id === cond.activite.id
       && (cond.gibier === undefined || ctx.activiteDuTest.gibier === cond.gibier?.id)
@@ -923,6 +936,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'ouvrage': return cond.sortes.some((s) => s === ctx[cond.who]?.forme);
     case 'immunitePsychologique': return ctx[cond.who]?.immunitePsychologique === true;
     case 'profane': return ctx[cond.who]?.profane === true;
+    case 'nature': return ctx[cond.who]?.natures?.includes(cond.est) === true;
     case 'skill':
       return matchParty(ctx, cond.who ?? 'any', (m) => (m.skills ?? []).some((s) =>
         competenceCouverte({ id: cond.id, spec: cond.spec }, s, cat) && (s.advances ?? 0) >= (cond.advances ?? 0)));
@@ -985,7 +999,7 @@ export function cibleLue(cond: Condition): 'corps' | 'case' | undefined {
     case 'eclairage': case 'terrain': return cond.who === 'caster' ? undefined : 'case';
     case 'regarde': return cond.who ? undefined : 'corps';
     case 'compare': return luDuLanceurSeul(cond.subject) && (typeof cond.value === 'number' || luDuLanceurSeul(cond.value)) ? undefined : 'corps';
-    case 'capability': case 'has': case 'visiblePassive': case 'personnageJoueur': case 'navire': case 'ouvrage': case 'immunitePsychologique': case 'profane': return cond.who === 'caster' ? undefined : 'corps';
+    case 'capability': case 'has': case 'visiblePassive': case 'personnageJoueur': case 'navire': case 'ouvrage': case 'immunitePsychologique': case 'profane': case 'nature': return cond.who === 'caster' ? undefined : 'corps';
     default: return KINDS_SANS_CORPS.has(cond.kind) ? undefined : 'corps';
   }
 }

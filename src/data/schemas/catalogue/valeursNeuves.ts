@@ -122,6 +122,8 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'etapeEnSaisonFroide': return { kind: 'etapeEnSaisonFroide' };
     case 'issueDEtape': return cond.kind === kind ? cond : { kind, issue: 'suppressExposure' };
     case 'derniereEtape': return { kind: 'derniereEtape' };
+    case 'unAdversaire': return cond.kind === 'unAdversaire' ? cond : { kind: 'unAdversaire', tel: CONDITION_TOUJOURS };
+    case 'nature': return cond.kind === 'nature' ? cond : { kind: 'nature', who: ACTEUR, est: 'bestial' };
     case 'allieAuContact': return cond.kind === 'allieAuContact' ? cond : { kind: 'allieAuContact', tel: CONDITION_TOUJOURS };
     case 'testDAction': {
       if (cond.kind === kind) return cond;
