@@ -40,6 +40,9 @@
 //    terminé (`05 - Humains (Reiklanders).md:438`) — et que le bloc suivant n'ouvre pas un paragraphe logique
 //    (emphase `*`/`**`, puce, table). Une ligne à intitulé (`**Possessions :** …`) finit sans ponctuation : une
 //    majuscule après elle ouvre un paragraphe (`08 - Statut.md:841`).
+import type { z } from 'zod';
+import type { fragmentBlocsSchema } from '../grammaire/valeurs/source.ts';
+import type { DescRef, fragmentCelluleSchema } from '../grammaire/valeurs/prose.ts';
 import { normalize as normalizeCitation, sansBr, brEnSaut } from './normalize.ts';
 import { hash32 } from '../../../lib/hash.ts';
 import { ANCRE_FOLIO, FOLIO_ATTR, ancreVide, foliosRoulants } from './ancre-vide.ts';
@@ -66,33 +69,13 @@ export interface ChapitreParse { sections: Section[] }
 /** Fragment de BLOCS : l'INTERVALLE du fil (`filDuChapitre`) qui va du bloc `b0` de `sec#secOcc` au
  *  bloc `b1` de `finSec#finSecOcc` — par défaut la section de départ, et alors ABSENTE (forme
  *  canonique, `fragmentBlocs`) —, empreinte comprise. */
-export interface FragmentBlocs {
-  kind: 'blocs';
-  sec: string;
-  secOcc: number;
-  b0: number;
-  finSec?: string;
-  finSecOcc?: number;
-  b1: number;
-  sum: string;
-}
+export type FragmentBlocs = z.infer<typeof fragmentBlocsSchema>;
 
 /** Fragment de CELLULE : case d'une table, adressée par clé de ligne × en-tête de colonne. `table`
  *  (`TableDeSection.cle`) n'est posé que si la clé de ligne est ambiguë entre les tables de la section. */
-export interface FragmentCellule {
-  kind: 'cellule';
-  sec: string;
-  secOcc: number;
-  row: string;
-  col: string;
-  table?: string;
-  sum: string;
-}
+export type FragmentCellule = z.infer<typeof fragmentCelluleSchema>;
 
 export type Fragment = FragmentBlocs | FragmentCellule;
-
-/** Adresse complète d'une prose : jusqu'à `MAX_FRAGMENTS` fragments d'un même chapitre d'un même livre. */
-export interface DescRef { book: string; ch: string; parts: Fragment[] }
 
 /* ─── LE NUMÉRO DE CHAPITRE — sa maison UNIQUE (#1739) ───────────────────────────────────────
  * Le numéro est un ENTIER ; sa GRAPHIE (préfixe de fichier, `descRef.ch`, segment de route, libellé)

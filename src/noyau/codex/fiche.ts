@@ -41,6 +41,7 @@ import { isEchangeable } from '../../engine/cargo';
 import { avecSigne } from '../../lib/avecSigne';
 import { type PorteurDeDe, bandeAuDe, deDeLaTableTiree } from '../../engine/tables';
 import { formatDice } from '../../engine/dice';
+import { enTexte } from '../../lib/enTexte';
 
 
 /** Les états de campagne du Codex : aucun. Le Codex ne projette que `src/data`, jamais une couche de
@@ -183,7 +184,7 @@ export function depuisEnveloppe<E extends Partial<FicheDeSpec>>(
 }
 
 export const fact = (label: string, value: unknown): CodexFact | null =>
-  value == null || value === '' || value === '–' ? null : { label, value: String(value) };
+  value == null || value === '' || value === '–' ? null : { label, value: enTexte(value) };
 
 export const facts = (...xs: (CodexFact | null)[]): CodexFact[] => xs.filter((x): x is CodexFact => x != null);
 
@@ -198,7 +199,7 @@ export const valeurDeCharge = (v: unknown): string | null => {
   if (v == null) return null;
   if (typeof v === 'boolean') return v ? tr('codex.fiche.oui') : null;
   if (typeof v === 'object') return null;
-  return String(v);
+  return enTexte(v);
 };
 
 export const join = (...parts: (string | null | undefined)[]): string | undefined => {

@@ -11,6 +11,7 @@ import { estObjet } from '../../../src/lib/objet.mjs';
 import { SLOTS, type Slot } from '../../../src/lib/palette.ts';
 import { SEXES, type Sexe } from '../../../src/lib/sexe.ts';
 import type { ContenuGlb } from './glb.ts';
+import { enTexte } from '../../../src/lib/enTexte';
 
 export interface Surface {
   readonly nom: string;
@@ -61,14 +62,14 @@ export function lireSurfaces(brut: unknown, porteur: PorteurDeSurfaces): { reado
       refus('forme', ou, attendue);
       return [];
     }
-    if (s.blason !== undefined && s.blason !== true) refus('forme', `${ou}.blason`, `${String(s.blason)} : \`true\` ou absent attendu`);
-    if (s.matiere !== undefined && (typeof s.matiere !== 'string' || s.matiere === '')) refus('forme', `${ou}.matiere`, `${String(s.matiere)} : nom de matière ou absent attendu`);
+    if (s.blason !== undefined && s.blason !== true) refus('forme', `${ou}.blason`, `${enTexte(s.blason)} : \`true\` ou absent attendu`);
+    if (s.matiere !== undefined && (typeof s.matiere !== 'string' || s.matiere === '')) refus('forme', `${ou}.matiere`, `${enTexte(s.matiere)} : nom de matière ou absent attendu`);
     const parSexe = s.parSexe === undefined ? undefined : lireParSexe(s.parSexe);
     if (parSexe === null) refus('forme', `${ou}.parSexe`, `table d’un sexe (${SEXES.map((e) => `\`${e}\``).join(', ')}) au nom d’un matériau attendue`);
     if (noms.has(s.nom)) refus('forme', `${ou}.nom`, `${s.nom} nommée deux fois`);
     noms.add(s.nom);
     if (!estSlot(s.palette)) {
-      refus('palette-inconnue', `${ou}.palette`, `${String(s.palette)} : ${SLOTS.map((e) => `\`${e}\``).join(', ')} attendue`);
+      refus('palette-inconnue', `${ou}.palette`, `${enTexte(s.palette)} : ${SLOTS.map((e) => `\`${e}\``).join(', ')} attendue`);
       return [];
     }
     return [{ nom: s.nom, palette: s.palette, ...(s.blason === true && { blason: true as const }), ...(typeof s.matiere === 'string' && s.matiere !== '' && { matiere: s.matiere }), ...(parSexe ? { parSexe } : {}) }];

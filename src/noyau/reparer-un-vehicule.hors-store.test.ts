@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe, livreAugmente, type Composition } from '../data/schemas/catalogue/catalogue';
-import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { stacks } from '../engine/conditions';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -99,13 +99,13 @@ type Outil = 'charpentier' | 'ingenieur';
 const objet = (id: string) => garanti(itemFromTrappingById(id, idsDeTest, undefined, undefined, g().catalogue), id, 'objet');
 /** Le héros, maître des Métiers `sait`, les outils de `outils` au sac. */
 function hero({ sait = ['charpentier', 'ingenieur'], outils = [] }: { sait?: Outil[]; outils?: Outil[] }): Combatant {
-  return blessuresSurLeProfil({
+  return blessuresSurLeProfil(combattantDeTest({
     id: 'h', label: 'Anton', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], talents: [],
-    skills: [{ id: 'conduite-d-attelage', advances: 20 }, ...sait.map((spec) => ({ id: 'metier', spec, characteristic: 'dexterite', advances: 20 }))],
+    skills: [{ id: 'conduite-d-attelage', characteristic: 'agilite', advances: 20 }, ...sait.map((spec) => ({ id: 'metier', spec, characteristic: 'dexterite' as const, advances: 20 }))],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: outils.map((o) => objet(`outils-professionnels-${o}`)), movement: 4,
-  } as unknown as Combatant);
+  }));
 }
 
 interface Mise { ref?: string; ville?: boolean; services?: string[]; betes?: string[]; auberges?: boolean; km?: number; cargo?: object[]; enRoute?: () => void; critiques?: string[]; etats?: string[]; sait?: Outil[]; outils?: Outil[]; or?: number }

@@ -10,7 +10,7 @@ import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { AttackResult } from '../engine/combat';
-import { blessuresDeBase, blessuresSurLeProfil, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, FICHE_DE_TEST, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { elanDe, poserLElan } from '../engine/elan';
 import { elanFixe } from '../engine/elan.testkit';
 import { issueDuCoupDeTest } from '../engine/journal.testkit';
@@ -55,10 +55,10 @@ const arme = (uid: string, hand: Main, over: Partial<Weapon> = {}): Weapon =>
   ({ uid, label: uid, type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [], hand, hands: 1, ...over });
 const CHARS = { 'capacite-de-combat': 50, 'capacite-de-tir': 50, force: 35, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const ARMURE = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
-const combattant = (id: string, camp: Combatant['camp'], x: number, over: Partial<Combatant>): Combatant => (blessuresSurLeProfil({
-  id, name: id, camp, pos: { x, y: 0 }, size: 'moyenne', characteristics: CHARS, skills: [], talents: [], advantage: elanFixe(0),
+const combattant = (id: string, camp: Combatant['camp'], x: number, over: Partial<Combatant>): Combatant => (combattantDeTest({
+  id, label: id, camp, pos: { x, y: 0 }, size: 'moyenne', characteristics: CHARS, skills: [], talents: [], advantage: elanFixe(0),
   conditions: [], wounds: blessuresDeBase(30), armour: ARMURE, weapons: [], ...(camp === 'groupe' ? {} : { porteurDeFiche: FICHE_DE_TEST }), ...over,
-}) as unknown as Combatant);
+}));
 
 const touche = (over: Partial<AttackResult> = {}): AttackResult => ({
   hit: true, attackerRoll: 30, netSL: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false, woundsLost: 0, location: 'corps',

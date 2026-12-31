@@ -17,7 +17,7 @@ import { emptyScene } from './monde/scene';
 import { draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
 import type { CascadeStep } from './pendings/cascade';
 import { deDeCombat } from './ouvertureDuTour.testkit';
-import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { donneeDe } from '../engine/journal.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { zonesDeLEtat } from '../hote/ecran.testkit';
@@ -35,7 +35,7 @@ const proseDe = (crit: ReturnType<typeof resolveCritique>) => codexLookupById(cr
 const seq = (...vals: number[]): RNG => desEnSuite(vals, { boucle: true, borne: true });
 const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const mk = (over: Partial<Combatant>): Combatant =>
-  (blessuresSurLeProfil({ id: 't', label: 'Cible', camp: 'ennemis', characteristics: CHARS, wounds: blessuresDeBase(10), conditions: [], skills: [], talents: [], traits: [], activeEffects: [], bodyShape: 'humanoide', size: 'moyenne', weapons: [], items: [], advantage: ELAN_NUL, armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, ...over }) as unknown as Combatant);
+  (combattantDeTest({ id: 't', label: 'Cible', camp: 'ennemis', characteristics: CHARS, wounds: blessuresDeBase(10), conditions: [], skills: [], talents: [], traits: [], activeEffects: [], bodyShape: 'humanoide', size: 'moyenne', weapons: [], items: [], advantage: ELAN_NUL, armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, ...over }));
 
 // LDB 18 l.107
 describe('op disarm d’un Critique : ses lignes vont au journal (applyCriticalToTarget)', () => {

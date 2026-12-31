@@ -35,7 +35,7 @@ import { t as tr } from '../i18n';
 import { avecLesTables } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { LOCALISATIONS_DE_COUP } from '../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { critiquesDe, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
@@ -46,14 +46,14 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 40, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 30, sociabilite: 30 };
 
 const mk = (camp: Combatant['camp'], id: string, over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({
-    id, name: id, camp, important: true /* LDB 18 l.44 : hors Mort subite */, characteristics: { ...CHARS },
+  (combattantDeTest({
+    id, label: id, camp, important: true /* LDB 18 l.44 : hors Mort subite */, characteristics: { ...CHARS },
     wounds: blessuresDeBase(30), advantage: elanFixe(0), conditions: [], traumas: [], criticalWounds: 0,
     weapons: [], items: [], skills: [], talents: [], traits: [], movement: 4, bodyShape: 'humanoide',
     pos: { x: 0, y: 0 }, fate: 0, engagedWith: [], size: 'moyenne',
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     ...over,
-  }) as unknown as Combatant);
+  }));
 
 const uniformArmour = (pa: number) => ({ tete: pa, brasG: pa, brasD: pa, corps: pa, jambeG: pa, jambeD: pa });
 const armourSum = (c: Combatant) => Object.values(c.armour as Record<string, number>).reduce((a, b) => a + b, 0);

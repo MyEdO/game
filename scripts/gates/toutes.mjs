@@ -164,7 +164,7 @@ export const ECRIT_LU = {
     },
     lit: [
       '.claude/', '.codex/', '.github/workflows/', 'docs/', 'patches/', 'public/', 'scripts/', 'server/', ...DOSSIERS_DES_ZONES, 'Source/',
-      'CLAUDE.md', 'AGENTS.md', 'oxlint.config.mjs', 'oxlint.noms-par-ligne.config.mjs', 'knip.json', 'package.json', 'package-lock.json', 'tsconfig.json',
+      'CLAUDE.md', 'AGENTS.md', 'oxlint.config.mjs', 'oxlint.noms-par-ligne.config.mjs', 'oxlint.types.config.mjs', 'knip.json', 'package.json', 'package-lock.json', 'tsconfig.json',
       'vitest.config.ts', '.mcp.json',
     ],
     raison: RETRAIT_WORKTREE_FERME + ERE_HORS_ARBRE +
@@ -678,6 +678,13 @@ export const ECRIT_LU = {
       'de l’image de travail que `.gitignore` n’écarte pas (#4903 L3 : `murs/zone` juge chacun) : découverte native ' +
       '`oxlint . --config oxlint.config.mjs --debug files`, sonde 2026-11-24 (4 633 fichiers, l’image `TRAVAIL` filtrée sur ' +
       '`EXTENSIONS_DE_SCRIPT`) ; les configurations imbriquées sont désactivées.',
+  },
+  'lint:types': {
+    ecrit: [],
+    lit: [...DOSSIERS_DES_ZONES, 'scripts/', 'server/', 'tsconfig.json', 'oxlint.types.config.mjs', 'package.json'],
+    raison:
+      'Oxlint et `oxlint-tsgolint` sans `--fix` sur `src`, `hotes` et `projets` (#5174) : aucune sortie ; le programme de types ' +
+      'suit les imports vers scripts/ et server/',
   },
   test: {
     ecrit: [],

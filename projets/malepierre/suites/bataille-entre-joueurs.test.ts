@@ -86,6 +86,7 @@ import { idDeLIncantation, jeterLIncantation } from '../../../src/noyau/incantat
 import { incantationEnCours } from '../../../src/noyau/etapeDIncantation';
 import { fixtureText } from '../../../src/i18n/fixtureText';
 import { issueEnVue, pertesEnVue } from '../../../src/noyau/blocs';
+import { enTexte } from '../../../src/lib/enTexte';
 
 const QUAND = '2026-01-01T00:00:00.000Z';
 const CATALOGUE = composerLeJeu(COMPOSITION);
@@ -627,7 +628,7 @@ describe('la bataille entre deux joueurs', () => {
       expect(c.reserve).toEqual([]);
       expect(['id', 'label', 'position', 'reserve', 'faction', 'participant', 'pilotage', 'candidats']).toEqual(expect.arrayContaining(Object.keys(c)));
     }
-    const graines = (v: unknown, cle = ''): string[] => (v && typeof v === 'object' ? Object.entries(v).flatMap(([k, x]) => graines(x, `${cle}.${k}`)) : /(graine|tirage|rng)[^.]*$/i.test(cle) && v ? [`${cle}=${String(v)}`] : []);
+    const graines = (v: unknown, cle = ''): string[] => (v && typeof v === 'object' ? Object.entries(v).flatMap(([k, x]) => graines(x, `${cle}.${k}`)) : /(graine|tirage|rng)[^.]*$/i.test(cle) && v ? [`${cle}=${enTexte(v)}`] : []);
     expect(graines({ tour: s.tourDeCampagne, suite: s.suiteDesBrouillons }).length, 'prémisse : l’hôte a ses graines').toBeGreaterThan(0);
     expect(graines(recu)).toEqual([]);
   }, 240_000);

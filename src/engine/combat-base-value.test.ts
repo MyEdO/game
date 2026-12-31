@@ -6,7 +6,7 @@ import { traumaAuxDes } from './trauma.testkit';
 import { skillBaseValue } from './skills';
 import { COND } from './conditions';
 import type { Characteristics, Combatant, ItemInstance, Weapon } from './types';
-import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 
@@ -30,7 +30,7 @@ function hero(opts: {
 } = {}): Combatant {
   const enc = opts.enc ?? 0;
   const items: ItemInstance[] = enc > 0 ? [{ uid: 'x', label: 'charge', kind: 'misc', qualities: [], enc, equipped: false }] : [];
-  return blessuresSurLeProfil({
+  return combattantDeTest({
     id: 'h', label: 'Sujet', camp: 'groupe',
     characteristics: chars(),
     wounds: blessuresDeBase(12),
@@ -40,7 +40,7 @@ function hero(opts: {
     weapons: [epee],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     items, skills: opts.skills ?? [], talents: [], movement: 4, traumas: opts.traumas ?? [],
-  }) as unknown as Combatant;
+  });
 }
 
 const SKILLS_CC = [{ id: 'corps-a-corps', spec: 'epee', advances: 10 }] as unknown as Combatant['skills'];

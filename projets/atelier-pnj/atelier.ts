@@ -115,6 +115,7 @@ import {
   humanizeRefus,
   sourceDeLaGraine,
 } from '../../src/noyau';
+import { enTexte } from '../../src/lib/enTexte';
 
 export {
   CHAR_KEYS,
@@ -1112,11 +1113,11 @@ export interface TraitDAuteur { rang: number; id: string; libelle: string; arg?:
 
 /** Le libellé d'un Trait posé `t` : son nom, sa Précision, son Indice. */
 const libelleDuTrait = (t: { id: string; arg?: string; value?: unknown }): string =>
-  `${libelleDeDesignation('traits', { id: t.id, spec: t.arg })}${t.value !== undefined ? ` ${String(t.value)}` : ''}`;
+  `${libelleDeDesignation('traits', { id: t.id, spec: t.arg })}${t.value !== undefined ? ` ${enTexte(t.value)}` : ''}`;
 
 /** Les Traits que l'auteur pose sur `ent` (`combat.optionals`), hors notes du Bestiaire. MyEdO/game#5815 */
 export const traitsDAuteur = (ent: SceneEntity): TraitDAuteur[] => (ent.combat?.optionals ?? []).flatMap((o, rang) =>
-  ('note' in o ? [] : [{ rang, id: o.id, libelle: libelleDe('traits', o.id), ...(o.arg ? { arg: o.arg } : {}), ...(o.value !== undefined ? { value: String(o.value) } : {}), aIndice: o.value !== undefined || !!entreeDe('traits', o.id, catalogue())?.indice }]));
+  ('note' in o ? [] : [{ rang, id: o.id, libelle: libelleDe('traits', o.id), ...(o.arg ? { arg: o.arg } : {}), ...(o.value !== undefined ? { value: enTexte(o.value) } : {}), aIndice: o.value !== undefined || !!entreeDe('traits', o.id, catalogue())?.indice }]));
 
 /** `ent` aux options `optionals` (`combat.optionals`), retirées vides. */
 const auxOptions = (ent: SceneEntity, optionals: NonNullable<NonNullable<SceneEntity['combat']>['optionals']>): SceneEntity =>

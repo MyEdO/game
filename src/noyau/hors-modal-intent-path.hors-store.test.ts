@@ -26,7 +26,7 @@ import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { seedBattleRng } from './battleRng';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant, Weapon, Main } from '../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { reniementAPoser } from './corruptionDue.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
@@ -41,9 +41,9 @@ const W = (uid: string, hand: Main): Weapon =>
      damage: { plusBF: true, flat: 0, bare: true }, qualities: [], hand, hands: 1 } as unknown as Weapon);
 
 const mk = (id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number }): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, label: id, camp, characteristics: { ...CHARS }, conditions: [], engagedWith: [], skills: [], talents: [],
+  (combattantDeTest({ id, label: id, camp, characteristics: { ...CHARS }, conditions: [], engagedWith: [], skills: [], talents: [],
      weapons: [W('m', 'main'), W('o', 'secondaire')], advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(18),
-     resolve: 2, fortune: 2, armour: ARM(), movement: 4 }) as unknown as Combatant);
+     resolve: 2, fortune: 2, armour: ARM(), movement: 4 }));
 
 /** Arène coop : `h2` (siège 1) au contact de `e1`/`e2` et ACTIF ; `h3` (siège 2) est la VICTIME dont
  *  le `destin` s'ouvre par-dessus. `turn: -1` = pause de début de Round (combat/) : aucun

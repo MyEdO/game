@@ -10,7 +10,7 @@ import { seedBattleRng } from './battleRng';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import type { AttackResult } from '../engine/combat';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
 
@@ -28,17 +28,17 @@ const SHIELD: Weapon = { ...weaponFromItem(itemFromTrappingById('bouclier', idsD
 const SWORD: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] } as never;
 
 function setup(defenderTalents: { talentId: string; times: number }[]): { attacker: Combatant; defender: Combatant } {
-  const defender = blessuresSurLeProfil({
+  const defender = combattantDeTest({
     id: 'd1', label: 'Défenseur', camp: 'ennemis', characteristics: chars, wounds: blessuresDeBase(30),
     advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: defenderTalents, traits: [], engagedWith: [], pos: { x: 1, y: 0 },
     size: 'moyenne', weapons: [SHIELD], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [],
-  }) as unknown as Combatant;
-  const attacker = blessuresSurLeProfil({
+  });
+  const attacker = combattantDeTest({
     id: 'a1', label: 'Attaquant', camp: 'groupe', characteristics: chars, wounds: blessuresDeBase(20),
     advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [], traits: [], engagedWith: [], pos: { x: 0, y: 0 },
     size: 'moyenne', weapons: [SWORD], items: [], criticalWounds: 0, fate: 0,
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
-  }) as unknown as Combatant;
+  });
   const battle: BattleState = {
     combatants: [defender, attacker], order: [defender.id, attacker.id], baseOrder: [defender.id, attacker.id],
     turn: 1, round: 1, action: null, selectedSpellId: null, reachable: new Map(),

@@ -17,7 +17,7 @@ import { testScene } from '../scenes/test-fixture';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { chebyshev } from '../engine/grid';
 import type { Combatant, Weapon, Main } from '../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { attackModesFor } from '../engine/combatFeatures/dispatch';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { fixtureText } from '../i18n/fixtureText';
@@ -28,10 +28,10 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const chars = { 'capacite-de-combat': 60, 'capacite-de-tir': 50, force: 40, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const arme = (uid: string, hand: Main): Weapon => ({ uid, name: uid, label: uid, type: 'melee', damage: { plusBF: true, flat: 2, bare: true }, qualities: [], hand, hands: 1 } as unknown as Weapon);
 const mk = (id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number }, w: Weapon[]): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, label: id, camp, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [], traumas: [], items: [],
+  (combattantDeTest({ id, label: id, camp, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [], traumas: [], items: [],
      weapons: w, advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(12), resilience: 0, fortune: 0, fate: 1,
      species: 'humains-reiklander', bodyShape: 'humanoide',
-     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4 }) as unknown as Combatant);
+     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4 }));
 const g = () => banc.getState();
 /** Les `pending*` vivants, hors file de journal différée (`pendingLogQueue`, aucune fenêtre). */
 const ouverts = (): string[] => {

@@ -46,7 +46,7 @@ const estUnChoix = (e: Element): e is Choix => e.type === 'choix' || e.type === 
 const pressee = (c: Choix | undefined): Bouton | undefined => c?.valeurs.find((b) => b.presse);
 const lignesDe = (e: Entite | undefined): Ligne[] => (e?.elements ?? []).filter((x): x is Ligne => x.type === 'ligne');
 /** L'id que désigne la valeur `b` d'un choix : son dernier argument. */
-const idDe = (b: Bouton | undefined): unknown => (b && 'args' in b.jeu ? b.jeu.args[b.jeu.args.length - 1] : undefined);
+const idDe = (b: Bouton | undefined): string | undefined => (b && 'args' in b.jeu ? String(b.jeu.args[b.jeu.args.length - 1]) : undefined);
 
 /** Un acte de soin : son dessin, son nom, ce qu'il exige, son prix ; pressé, choisi ; refusé, pâli, sa raison au survol. */
 const acte = (b: Bouton, d: DessinsDeLHote): string => ligneDeListe({

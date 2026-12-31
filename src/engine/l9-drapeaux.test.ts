@@ -14,7 +14,7 @@ import { ciblePsy } from './psych/ciblage';
 import { contractDisease } from './disease';
 import { enJours, MALADIES_DE_TEST } from './maladie.testkit';
 import { effectivePsychTraits, isFrenzyCapable, sourceCombattant, targetedTrigger } from './psychology';
-import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { faitsDe } from './faits';
 import { campOf } from './relations';
 import { issueDeMarge } from './issueDeTest';
@@ -26,14 +26,14 @@ poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 const opsOf = (id: string) => spellOps(findSpellById(id)?.effects, 'target');
 
 function mk(over: Partial<Combatant> = {}): Combatant {
-  return blessuresSurLeProfil({
-    id: 'c', name: 'Cobaye', camp: 'groupe', size: 'moyenne', advantage: elanFixe(0),
+  return combattantDeTest({
+    id: 'c', label: 'Cobaye', camp: 'groupe', size: 'moyenne', advantage: elanFixe(0),
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 30 },
     conditions: [], skills: [], talents: [], traits: [], groups: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     movement: 4, wounds: blessuresDeBase(12),
     ...over,
-  }) as unknown as Combatant;
+  });
 }
 
 describe('activeFlags — drapeaux portés par un ActiveEffect (Jalon 2.6 L9)', () => {

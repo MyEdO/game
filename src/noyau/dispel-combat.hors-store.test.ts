@@ -5,7 +5,7 @@ import { faitsDe } from '../engine/faits';
 import type { BattleState } from './etat';
 import type { Combatant } from '../engine/types';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
 import { avanceEtapeCascade, soutienDe, retenirLesParticipants } from './cascade.testkit';
 import { participantsDuJet } from './rollSeam';
@@ -31,14 +31,14 @@ const jeterAuDR = (dr: number) => avanceEtapeCascade(banc.getState, (e) => garan
  *  participant dépense son Action (arbitrage du 2026-12-09 au ticket #6561). */
 describe('C6 — Dissipation permanente, un Test de groupe (LDB 46 l.161-165)', () => {
   const langue = { id: 'langue', spec: 'magick', characteristic: 'intelligence' as const, advances: 20 };
-  const mk = (id: string, int: number, extra: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
-    id, name: id, camp: 'groupe',
+  const mk = (id: string, int: number, extra: Partial<Combatant> = {}): Combatant => (combattantDeTest({
+    id, label: id, camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: int, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [langue], talents: [{ talentId: 'magie-des-arcanes', spec: 'bete', times: 1 }], pos: { x: 1, y: 1 },
     ...extra,
-  }) as unknown as Combatant);
+  }));
   const maudit = (ni: number, casterId = 'ennemi') => mk('cible', 30, {
     camp: 'ennemis', talents: [], pos: { x: 5, y: 5 },
     activeEffects: [{ label: 'Malédiction', characteristic: 'agilite', bonus: -10, duration: { scale: 'rounds', left: 9 },

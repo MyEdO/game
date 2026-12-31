@@ -16,6 +16,7 @@ import { ligneDe } from './modLine.testkit';
 import { refDeRegle } from './reglesChiffrees';
 import type { Combatant, Weapon } from './types';
 import { REGLES_DU_COMBAT } from './armesDeTest.testkit';
+import { combattantDeTest } from './combattantDeTest.testkit';
 
 const source = { book: 'archives-de-l-empire-2', page: 31 } as const;
 const vide = catalogueDeTest({});
@@ -59,7 +60,7 @@ const cat = catalogueDeTest({
 });
 
 const PAS_A_SA_TAILLE = refDeRegle('possession-pas-a-sa-taille');
-const attacker = (size?: Combatant['size']): Combatant => ({ advantage: elanFixe(0), conditions: [], skills: [], size } as unknown as Combatant);
+const attacker = (size?: Combatant['size']): Combatant => (combattantDeTest({ advantage: elanFixe(0), conditions: [], skills: [], size }));
 const weapon = (sizeFor?: Weapon['sizeFor']): Weapon => ({ name: 'Massue', type: 'melee', hands: 1, qualities: [], sizeFor }) as unknown as Weapon;
 const objet = (id: string) => itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)! as unknown as Weapon;
 const lignesDAttaque = (porteur: Combatant, w: Weapon) => attackModifiers(porteur, null, w, { kind: 'melee' }, cat).mods;

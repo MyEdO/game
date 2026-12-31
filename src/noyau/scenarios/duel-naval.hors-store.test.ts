@@ -26,6 +26,7 @@ import { faitsDuJournal } from '../combatLog.testkit';
 import { texteRedige } from '../../hote/journal.testkit';
 import { draineEtapes } from '../cascade.testkit';
 import { bordeeDeLIA } from '../equipageEnCombat.testkit';
+import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -238,7 +239,7 @@ describe('Bordée IA : le marin tenu dévie, la bordée et le tour du navire ne 
     sansExplosion(cogue);
     const tribord = cogue.postes!.find((p) => p.side === 'tribord')!;
     cogue.postes = [...cogue.postes!, structuredClone({ ...tribord, item: { ...tribord.item, uid: `${tribord.item.uid}-2` } })];
-    const pirate = { ...structuredClone(ship('soldat-de-test')), id: 'pirate', label: 'Pirate', pos: { x: 8, y: 5 }, traits: [{ id: 'demoniaque', value: 9 }] } as unknown as Combatant;
+    const pirate = combattantDeTest({ ...structuredClone(ship('soldat-de-test')), id: 'pirate', label: 'Pirate', pos: { x: 8, y: 5 }, traits: [{ id: 'demoniaque', value: 9 }] });
     banc.setState({ facing: { ...banc.getState().facing, 'cogue-duel': 'E' }, battle: { ...b, combatants: [...b.combatants, pirate], ...laCogueFermeLeRound(b) } });
     const enJeu = banc.getState().battle!;
     enJeu.tourEnCours = { cle: cleDeTour(enJeu, 'cogue-duel'), decide: true, armements: 0 }; // comme `runEnemyAI`

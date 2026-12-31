@@ -15,7 +15,7 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
 import type { BattleState } from './etat';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
@@ -36,14 +36,14 @@ const auTourDe = (id: string): void => {
 };
 
 const at = (camp: 'groupe' | 'ennemis', id: string, x: number, y: number, over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({
-    id, name: id, camp,
+  combattantDeTest({
+    id, label: id, camp,
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [],
-    weapons: [{ name: 'Patte', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] }],
+    weapons: [{ label: 'Patte', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] }],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [], talents: [], movement: 4, pos: { x, y }, ...over,
-  })) as unknown as Combatant;
+  });
 
 describe('cibleDEcartDeTaille — cible au contact plus petite d’au moins N catégories (pur)', () => {
   it('renvoie un adversaire adjacent PLUS PETIT et vivant ; pas un égal/lointain/mort', () => {

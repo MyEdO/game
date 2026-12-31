@@ -5,6 +5,7 @@ import type { Get } from './flowTypes';
 import type { Combatant, LigneDeModificateur, Weapon } from '../engine/types';
 import { ligneDeRegle, refDeRegle } from '../engine/reglesChiffrees';
 import { ligneDe } from '../engine/modLine.testkit';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 /**
  * MALUS « EN CONTREBAS DE LA CIBLE » (Difficultés de Combat) — en MÊLÉE, l'attaquant dont la surface
@@ -16,7 +17,7 @@ import { ligneDe } from '../engine/modLine.testkit';
 const melee = { name: 'Épée', type: 'melee' } as unknown as Weapon;
 
 const mk = (id: string, camp: 'groupe' | 'ennemis', h: number): Combatant =>
-  ({ id, name: id, camp, size: 'moyenne', pos: h ? { x: 5, y: 5, h } : { x: 5, y: 5 }, conditions: [] }) as unknown as Combatant;
+  combattantDeTest({ id, label: id, camp, size: 'moyenne', pos: h ? { x: 5, y: 5, h } : { x: 5, y: 5 }, conditions: [] });
 
 /** `get` stub : scène claire de jour + une bataille à deux combattants (aucun grapple/monture). */
 function envFor(attackerH: number, targetH: number) {

@@ -23,6 +23,7 @@ import { rangee } from '../../data/schemas/defs/personnages/carrieres-aleatoires
 import { jugerSousCatalogue } from '../../data/schemas/catalogue/references';
 import { verdictDEngagement } from './engagement';
 import { catalogueDuBanc, ouvrirLeBanc } from '../banc.testkit';
+import { enTexte } from '../../lib/enTexte';
 
 const livre = livreDe(catalogueDuBanc());
 const cat = catalogueDeTest(livre);
@@ -109,7 +110,7 @@ describe('le brouillon complété par les défauts s’engage, pour chaque carri
       const [espece] = especesQuiOffrent(d, c.id, cat);
       if (!espece) return [];
       const verdict = verdictDEngagement(s, { brouillon: brouillonAuxJets(withCareer(withSpecies(d, espece.id), c.id), 'presentation', cat) });
-      return 'refus' in verdict ? [`${c.id} (${espece.id}) : ${verdict.refus}`] : [];
+      return 'refus' in verdict ? [`${c.id} (${espece.id}) : ${enTexte(verdict.refus)}`] : [];
     });
     expect(refus).toEqual([]);
   });

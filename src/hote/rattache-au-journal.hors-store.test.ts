@@ -8,7 +8,7 @@ import type { EntreeDuJournal, LigneDuJournal } from '../noyau/index';
 import { resolveCritique } from '../engine/critical';
 import { lancerDuTableau } from '../engine/critical.testkit';
 import { desEnSuite } from '../engine/dice.testkit';
-import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import { lignesDuJournal } from './ecran/ensemble';
 import { redigerLEntree } from './journal';
@@ -17,11 +17,11 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
-const gobelin = (): Combatant => (blessuresSurLeProfil({
+const gobelin = (): Combatant => (combattantDeTest({
   id: 'g', label: 'Gobelin', camp: 'ennemis', pos: { x: 2, y: 1 }, characteristics: CHARS, wounds: blessuresDeBase(10), conditions: [], skills: [], talents: [], traits: [], activeEffects: [],
   bodyShape: 'humanoide', size: 'moyenne', items: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
   weapons: [{ uid: 's1', label: 'Hachoir', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }],
-}) as unknown as Combatant);
+}));
 
 // #4574 : `rattache` remplace le « ↳ » du noyau ; l'hôte en dérive la mise en page. LDB 18 l.107
 describe('une entrée rattachée par le noyau, du Critique à l’hôte', () => {

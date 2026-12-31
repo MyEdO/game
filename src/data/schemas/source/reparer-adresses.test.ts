@@ -18,8 +18,9 @@ import { readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   cellRefFor, estErreur, findCells, findRuns, normText, parseChapitre, resoudreAdresse,
-  type ChapitreParse, type DescRef,
+  type ChapitreParse,
 } from './decoupe.ts';
+import type { DescRef } from '../grammaire/valeurs/prose.ts';
 import { instanceDeDepot } from '../../../../scripts/guards/lib/depotGabarit.mjs';
 // @ts-expect-error - outil ESM JS (pas de types) — même convention que `vitest.config.ts`
 import { optionsDe, reparerAdresses } from '../../../../scripts/source/reparer-adresses.mjs';

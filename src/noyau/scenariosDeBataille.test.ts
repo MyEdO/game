@@ -3,6 +3,7 @@
  * se tire, et la copie de scène qui le porte.
  */
 import { describe, expect, it } from 'vitest';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { buildScene } from './mapSpec';
 import type { Combatant } from '../engine/types';
@@ -34,9 +35,10 @@ const scene = (lieux: string[] = []): Scene => {
 type Rencontre = Extract<RencontreDuTour, { camps: unknown }>;
 const AU_LIEU: Rencontre = { lieu: { lieu: LIEU }, camps: [[LA], [LB]], fait: 9 };
 const EN_CHEMIN: Rencontre = { route: 'r' as never, minute: 60, camps: [[LA], [LB]], fait: 9 };
-interface Monde { scenarios?: ScenarioDeBataille[]; tenant?: string | null; graine?: number; arrivees?: [string, number][]; reserves?: [Combatant[], Combatant[]] }
+type Membre = { heros: Combatant };
+interface Monde { scenarios?: ScenarioDeBataille[]; tenant?: string | null; graine?: number; arrivees?: [string, number][]; reserves?: [Membre[], Membre[]] }
 /** Les membres debout `ids` d'une compagnie. */
-const membres = (...ids: string[]) => ids.map((id) => ({ heros: { id, label: id, wounds: { current: 10, max: 10 }, conditions: [] } })) as unknown as Combatant[];
+const membres = (...ids: string[]) => ids.map((id) => ({ heros: combattantDeTest({ id, label: id }) }));
 /** Le monde d'une rencontre : ses deux compagnies, le tenant de son lieu, et par arrivée la minute de son départ. */
 const monde = ({ scenarios = [scenario('seul')], tenant = null, graine = 1, arrivees = [], reserves = [membres('a1', 'a2', 'a3', 'a4', 'a5'), membres('b1', 'b2', 'b3', 'b4')] }: Monde = {}): Jeu => ({
   tourDeCampagne: { numero: 3, debut: 0, graine, ordres: {}, trajets: {}, rencontres: [AU_LIEU] },
@@ -134,7 +136,7 @@ describe('les objets et la réserve du scénario tiré (MyEdO/game#5215)', () =>
     expect(tires.every((ids) => ids.length === 2 && ids.every((id) => id.startsWith('a')) && ids[0] !== ids[1])).toBe(true);
     expect(new Set(tires.flat()).size, 'tirés au sort').toBe(5);
     expect(poseDuScenario(tire(reserve, 1, { tenant: FB }))).toMatchObject({ label: 'Nom de x', annonce: { groupe: 'x, à l’attaque.', ennemis: 'x, en défense.' }, aFouiller: [], reserve: { camp: 'ennemis', auRound: 2 } });
-    const seul = { scenarios: [scenario('x', reserve)], reserves: [membres('a1'), membres('b1', 'b2')] as [Combatant[], Combatant[]] };
+    const seul = { scenarios: [scenario('x', reserve)], reserves: [membres('a1'), membres('b1', 'b2')] as [Membre[], Membre[]] };
     expect(scenarioDeLaRencontre(monde({ ...seul, tenant: FA }), AU_LIEU, scene())).toBeNull();
     expect(scenarioDeLaRencontre(monde({ ...seul, tenant: FB }), AU_LIEU, scene())).not.toBeNull();
   });

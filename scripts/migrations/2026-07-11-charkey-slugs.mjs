@@ -94,8 +94,7 @@ function walk(node, parentKey) {
   return node;
 }
 
-/** Sérialiseur des documents de scène — reflet de `scripts/{arene,barge-du-sel,loup-et-saumure}/
- *  generate.mjs` (`JSON.stringify(doc, null, 1) + '\n'`), DISTINCT de `serializeDataset` (2 espaces,
+/** Sérialiseur des documents de scène (`JSON.stringify(doc, null, 1) + '\n'`), DISTINCT de `serializeDataset` (2 espaces,
  *  sans newline) : les scènes ne sont PAS dans `src/data/` et suivent leur propre convention d'écriture. */
 function serializeScene(value) {
   return JSON.stringify(value, null, 1) + '\n';

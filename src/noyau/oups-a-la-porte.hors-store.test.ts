@@ -56,7 +56,7 @@ import type { OupsResolved } from '../engine/oups';
 import { EXPLOSION_DE_TEST, OUPS_DE_TEST, RATE_DE_TEST } from '../engine/oups.testkit';
 import { weaponLoaded } from '../engine/weaponLoad';
 import { bibliothequeDe, composer } from '../data/schemas/catalogue/catalogue';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { battleRng, seedBattleRng } from './battleRng';
 import { makeRNG } from '../engine/dice';
 import { applyOps } from '../engine/ops';
@@ -80,14 +80,14 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 40, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 
 const mk = (camp: Combatant['camp'], id: string, over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({
+  (combattantDeTest({
     id, label: id, camp, characteristics: { ...CHARS },
     wounds: blessuresDeBase(30), advantage: elanFixe(0), conditions: [], traumas: [], criticalWounds: 0,
     weapons: [], items: [], skills: [], talents: [], traits: [], movement: 4, bodyShape: 'humanoide',
     pos: { x: 0, y: 0 }, fate: 0, engagedWith: [], size: 'moyenne',
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     ...over,
-  }) as unknown as Combatant);
+  }));
 
 function setBattle(combatants: Combatant[], party: Combatant[] = []): void {
   const battle = {

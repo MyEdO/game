@@ -8,6 +8,7 @@ import { createHero } from './character';
 import { adresseDeCreation } from './adresseDeCreation';
 import { testValue } from './skills';
 import type { Combatant, SkillInstance } from './types';
+import { combattantDeTest } from './combattantDeTest.testkit';
 
 /**
  * #1342 L3 — CATALOGUE ⊇ POOL sur les `specs[]` inline. Une entrée `pool: false` est au catalogue
@@ -20,10 +21,10 @@ import type { Combatant, SkillInstance } from './types';
 const HORS_POOL = { skillId: 'savoir', specId: 'local', label: 'Local' };
 
 const hero = (skills: { id: string; advances: number; spec?: string }[]): Combatant =>
-  ({
+  combattantDeTest({
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 30, sociabilite: 30 },
     skills: skills.map((s) => ({ ...s, characteristic: 'intelligence' }) as SkillInstance),
-  }) as unknown as Combatant;
+  });
 
 describe('#1342 L3 — spécialisation hors pool : valide partout, jamais proposée', () => {
   const savoir = byId('skill', HORS_POOL.skillId)!;

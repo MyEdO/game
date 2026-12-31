@@ -17,7 +17,7 @@ import { consumableOps, consommableDe } from './consumables';
 import { MINUTES_PER_DAY } from './clock';
 import { testValue } from './skills';
 import type { Disease } from './disease';
-import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { opsAuxDes } from './opsAuxDes.testkit';
 import { desDuTest } from './dice.testkit';
 
@@ -70,8 +70,8 @@ const flowDe = (id: string): Flow => consommableDe(objet(id), resoudre)!;
 
 /** Combatant minimal suffisant pour applyOps (blessures, états, maladies). */
 const makeTarget = (over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({
-    name: 'X',
+  combattantDeTest({
+    label: 'X',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(20, 10),
     conditions: [],
@@ -84,7 +84,7 @@ const makeTarget = (over: Partial<Combatant> = {}): Combatant =>
     weapons: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     ...over,
-  })) as unknown as Combatant;
+  });
 
 /** Maladie active synthétique (phase active, durée N jours). */
 const activeDisease = (id: string, durationDays: number): Disease => ({

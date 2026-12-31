@@ -7,9 +7,10 @@ import { weaponFromItem } from '../engine/items/lots';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 const hero = (p: { weapons?: Partial<Weapon>[]; items?: Partial<ItemInstance>[] }): Combatant =>
-  ({ id: 'h', name: 'H', weapons: (p.weapons ?? []) as Weapon[], items: (p.items ?? []) as ItemInstance[] } as unknown as Combatant);
+  (combattantDeTest({ id: 'h', label: 'H', weapons: (p.weapons ?? []) as Weapon[], items: (p.items ?? []) as ItemInstance[] }));
 const it_ = (p: Partial<ItemInstance>): ItemInstance =>
   ({ uid: p.uid ?? 'n', label: 'X', kind: 'melee', qualities: [], enc: 0, equipped: false, ...p } as ItemInstance);
 

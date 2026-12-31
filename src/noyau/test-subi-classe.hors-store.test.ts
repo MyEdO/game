@@ -57,6 +57,7 @@ import { testDeSoinDe } from '../engine/healing';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { issueDeMarge } from '../engine/issueDeTest';
 import { testAvec, testOuvert } from './testDeScene.testkit';
+import { enTexte } from '../lib/enTexte';
 
 /** Le banc du balayage, ouvert à la collecte du `describe` (`surUnBancHorsTest`) : les tests ne lisent que ses relevés. */
 let banc: Banc;
@@ -137,7 +138,7 @@ function brancheInerteIci(n: Noeud, issue: boolean): boolean {
     else runCombatFlow({ get, set, target: sujet, caster: sujet, label: n.entryId, opsCtx: { ...opsCtx, issue: marge } }, branche);
     tomberLesDes(get, poseLeMaximum);
   } catch (e) { leve = e; }
-  if (leve !== undefined) throw new Error(`ORACLE — ${String(leve)}`);
+  if (leve !== undefined) throw new Error(`ORACLE — ${enTexte(leve)}`);
   return consequenceSurLeSujet() === avant
     && lignesDeJournal() + get().pendingLogQueue.length <= jAvant
     && !testOuvert(get());

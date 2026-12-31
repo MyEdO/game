@@ -353,7 +353,7 @@ describe('le sort qui arme son lanceur pèse une fois l’arme en main (LDB 31 l
 
   it.each([['shallya', 'arme-aethyrique', [undefined]], ['verena', 'carreau', [undefined]], ['verena', 'fauche-demon', []]])('inscrit sur un parchemin, il n’est pas lancé : ni avertissement ni Péché : %s, %s (VDM 74 l.27)', (dieu, spec, ecrits) => {
     const parchemin = itemFromTrappingById('parchemin-de-sort', idsDeTest, undefined, undefined, CAT)!;
-    const h = { ...mage(dieu, 'base'), spells: [spec], items: [{ ...parchemin, uid: 'p', spec, ebauche: true }], talents: [talent('beni', dieu), talent('magie-des-arcanes', 'feu'), talent('magie-des-arcanes', 'lumiere'), talent('lire-ecrire')] } as never as Combatant;
+    const h = { ...mage(dieu, 'base'), spells: [spec], items: [{ ...parchemin, uid: 'p', spec, ebauche: true as const }], talents: [talent('beni', dieu), talent('magie-des-arcanes', 'feu'), talent('magie-des-arcanes', 'lumiere'), talent('lire-ecrire')] };
     horsCombat(h);
     deDeCombat(5);
     g().incanterLeSort('h', spec, 'h', 'p');

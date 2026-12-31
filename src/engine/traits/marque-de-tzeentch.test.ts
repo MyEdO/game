@@ -13,17 +13,18 @@ import type { Combatant } from '../types';
 import { ciblePsy } from '../psych/ciblage';
 import { sourceDeLaGraine } from '../../noyau/rollSeam';
 import { mutationAuxDes } from '../mutationsDeTest.testkit';
+import { combattantDeTest } from '../combattantDeTest.testkit';
 
 /** Câblage du Trait « Marque de Tzeentch » (EDOC 104 l.131-133, #568) — chaque canal RAW prouvé isolément.
  *  PLUS LÉGER que Marque de Khorne (#516) : ni Frénésie ni blocage d'incantation (non RAW pour Tzeentch). */
 
 const bearer = (): Combatant => {
   const traits = [{ id: 'marque-de-tzeentch' }];
-  return {
-    id: 'bearer', name: 'Porteur', camp: 'ennemis',
+  return combattantDeTest({
+    id: 'bearer', label: 'Porteur', camp: 'ennemis',
     traits, talents: [],
     ...parsePsychTraits(traits),
-  } as unknown as Combatant;
+  });
 };
 
 describe('Marque de Tzeentch — câblage (#568)', () => {
@@ -42,7 +43,7 @@ describe('Marque de Tzeentch — câblage (#568)', () => {
   });
 
   it('Animosité (Nurgle) : se déclenche au contact d’un disciple de Nurgle visible (targetedTrigger)', () => {
-    const nurgleFollower = { id: 'foe', name: 'Disciple', camp: 'groupe', groups: ['nurgle'] } as unknown as Combatant;
+    const nurgleFollower = combattantDeTest({ id: 'foe', label: 'Disciple', camp: 'groupe', groups: ['nurgle'] });
     const trig = targetedTrigger(bearer(), [sourceCombattant(nurgleFollower)]);
     expect(trig).toEqual({ type: 'animosite', cible: ciblePsy.groupe('nurgle'), sourceId: 'foe', indice: undefined });
   });
@@ -52,32 +53,32 @@ describe('Marque de Tzeentch — câblage (#568)', () => {
   });
 
   it('Réciproque (EDOC 104 l.131-133) : un disciple de Nurgle éprouve Animosité envers le porteur VISIBLE', () => {
-    const nurgleFollower = {
-      id: 'nurgle-1', name: 'Porte-Peste', camp: 'ennemis', groups: [],
+    const nurgleFollower = combattantDeTest({
+      id: 'nurgle-1', label: 'Porte-Peste', camp: 'ennemis', groups: [],
       psychTraits: [{ type: 'animosite' as const, cible: ciblePsy.groupe('tzeentch') }],
-    } as unknown as Combatant;
-    const marked = { id: 'tzeentch-1', name: 'Porteur', camp: 'groupe', groups: [], traits: [{ id: 'marque-de-tzeentch' }] } as unknown as Combatant;
+    });
+    const marked = combattantDeTest({ id: 'tzeentch-1', label: 'Porteur', camp: 'groupe', groups: [], traits: [{ id: 'marque-de-tzeentch' }] });
     const trig = targetedTrigger(nurgleFollower, [sourceCombattant(marked)]);
     expect(trig).toEqual({ type: 'animosite', cible: ciblePsy.groupe('tzeentch'), sourceId: 'tzeentch-1', indice: undefined });
   });
 
   it('Réciproque : COUPÉE si la Marque est dissimulée (`hidden`, tant que la Marque de Tzeentch est visible)', () => {
-    const nurgleFollower = {
-      id: 'nurgle-1', name: 'Porte-Peste', camp: 'ennemis', groups: [],
+    const nurgleFollower = combattantDeTest({
+      id: 'nurgle-1', label: 'Porte-Peste', camp: 'ennemis', groups: [],
       psychTraits: [{ type: 'animosite' as const, cible: ciblePsy.groupe('tzeentch') }],
-    } as unknown as Combatant;
+    });
     const hiddenTraits = [{ id: 'marque-de-tzeentch', hidden: true }];
-    const marked = { id: 'tzeentch-1', name: 'Porteur', camp: 'groupe', groups: [], traits: hiddenTraits } as unknown as Combatant;
+    const marked = combattantDeTest({ id: 'tzeentch-1', label: 'Porteur', camp: 'groupe', groups: [], traits: hiddenTraits });
     expect(hiddenGroupsOf(marked)).toEqual(['tzeentch']);
     expect(targetedTrigger(nurgleFollower, [sourceCombattant(marked)])).toBeNull();
   });
 
   it('Réciproque : INERTE chez un disciple de Nurgle immunisé (`isPsychImmune` court-circuite `psychologieDeRencontre` avant `targetedTrigger`)', () => {
-    const immuneNurgleFollower = {
-      id: 'nurgle-1', name: 'Porte-Peste', camp: 'ennemis', groups: [], psychImmune: true,
+    const immuneNurgleFollower = combattantDeTest({
+      id: 'nurgle-1', label: 'Porte-Peste', camp: 'ennemis', groups: [], psychImmune: true,
       psychTraits: [{ type: 'animosite' as const, cible: ciblePsy.groupe('tzeentch') }],
-    } as unknown as Combatant;
-    const marked = { id: 'tzeentch-1', name: 'Porteur', camp: 'groupe', groups: [], traits: [{ id: 'marque-de-tzeentch' }] } as unknown as Combatant;
+    });
+    const marked = combattantDeTest({ id: 'tzeentch-1', label: 'Porteur', camp: 'groupe', groups: [], traits: [{ id: 'marque-de-tzeentch' }] });
     expect(isPsychImmune(immuneNurgleFollower)).toBe(true);
     expect(encounterPsych(immuneNurgleFollower, [sourceCombattant(marked)])).toBeNull(); // Animosité posée mais jamais testée
   });

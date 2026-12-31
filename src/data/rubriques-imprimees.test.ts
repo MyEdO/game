@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import type { LecteurDeLivres } from '../../scripts/source/lieux.mjs';
 import { violationsDuLecteur } from '../../scripts/source/porteDuSource.mjs';
-import type { DescRef } from './schemas/source/decoupe';
+import type { DescRef } from './schemas/grammaire/valeurs/prose';
 import { spells, talents } from './index';
 
 interface Rubrique {

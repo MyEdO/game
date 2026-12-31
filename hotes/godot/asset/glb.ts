@@ -7,6 +7,7 @@
  */
 
 import { estObjet } from '../../../src/lib/objet.mjs';
+import { enTexte } from '../../../src/lib/enTexte';
 
 /** Ce que le contrat d'asset lit d'un GLB. */
 export interface ContenuGlb {
@@ -178,8 +179,8 @@ function arborescence(json: JsonGltf): ReadonlyMap<number, number> {
     for (const enfant of tableau(n.children, `nœud ${i} : children`)) {
       hors(`nœud ${i} : enfant`, enfant, 'nœuds', noeuds.length);
       const parent = parents.get(enfant as number);
-      if (parent === i) throw new GlbIllisible(`nœud ${enfant} listé deux fois parmi les enfants du nœud ${i}`);
-      if (parent !== undefined) throw new GlbIllisible(`nœud ${enfant} enfant des nœuds ${parent} et ${i}`);
+      if (parent === i) throw new GlbIllisible(`nœud ${enTexte(enfant)} listé deux fois parmi les enfants du nœud ${i}`);
+      if (parent !== undefined) throw new GlbIllisible(`nœud ${enTexte(enfant)} enfant des nœuds ${parent} et ${i}`);
       parents.set(enfant as number, i);
     }
   });
@@ -196,7 +197,7 @@ function arborescence(json: JsonGltf): ReadonlyMap<number, number> {
   if (json.scene !== undefined) hors('scène par défaut', json.scene, 'scènes', scenes.length);
   scenes.forEach((s, k) => tableau(s.nodes, `scène ${k} : nodes`).forEach(r => {
     hors(`scène ${k} : racine`, r, 'nœuds', noeuds.length);
-    if (parents.has(r as number)) throw new GlbIllisible(`racine ${r} de la scène ${k} enfant du nœud ${parents.get(r as number)}`);
+    if (parents.has(r as number)) throw new GlbIllisible(`racine ${enTexte(r)} de la scène ${k} enfant du nœud ${parents.get(r as number)}`);
   }));
   return parents;
 }

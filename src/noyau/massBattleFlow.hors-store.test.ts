@@ -696,9 +696,9 @@ describe('Scène de COMBAT — touches ET kills (ADE II 29 l.30)', () => {
     auRound();
     const mb = mbState();
     banc.setState({ massBattle: { ...mb, combatScene: { sceneId: 'charge', hits: 0, hitters: [] } } });
-    const hero = { id: 'h1', camp: 'groupe', bodyShape: 'biped' } as unknown as Combatant;
-    const foe = { id: 'e1', camp: 'ennemis', bodyShape: 'biped' } as unknown as Combatant;
-    const other = { id: 'h2', camp: 'groupe', bodyShape: 'biped' } as unknown as Combatant;
+    const hero = combattantDeTest({ id: 'h1', camp: 'groupe', bodyShape: 'bipede' });
+    const foe = combattantDeTest({ id: 'e1', camp: 'ennemis', bodyShape: 'bipede' });
+    const other = combattantDeTest({ id: 'h2', camp: 'groupe', bodyShape: 'bipede' });
     const g = banc.getState; const s = banc.setState;
     massBattleTrackHit(g, s, hero, foe);
     massBattleTrackHit(g, s, hero, foe);

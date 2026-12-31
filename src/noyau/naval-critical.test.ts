@@ -29,7 +29,7 @@ import { makeRNG } from '../engine/dice';
 import { emptyScene } from './monde/scene';
 import { lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
 import { jete, drFixe, verdictFixe } from '../engine/tests.testkit';
-import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, FICHE_DE_TEST, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { critiquesDeNavireDe } from '../engine/journal.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { jeterLeD100 } from './battleRng.testkit';
@@ -43,11 +43,11 @@ import { manoeuvreEnCours, rangeeDe, totalDEquipage } from './equipageEnCombat.t
  */
 // Une coque alliée, tenue par un siège comme en jeu (`spawn.ficheDuCorps`, `combat/ouverture.ts`) : coque E45/B50, gréement « voile ».
 const ship = (): Combatant => ({ ...vehicleCombatant(findVehicleById('cogue')!)!, camp: 'groupe' });
-const sailor = (id: string): Combatant => (blessuresSurLeProfil({
+const sailor = (id: string): Combatant => combattantDeTest({
   id, label: fixtureText(id), camp: 'neutre', pos: { x: 5, y: 5 }, porteurDeFiche: FICHE_DE_TEST, characteristics: { 'capacite-de-combat': 31, 'capacite-de-tir': 31, force: 31, endurance: 31, initiative: 31, agilite: 36, dexterite: 36, intelligence: 31, 'force-mentale': 31, sociabilite: 36 },
   skills: [], talents: [], traits: [], conditions: [], activeEffects: [], liveTraits: [], weapons: [],
-  armour: { corps: 0 }, wounds: blessuresDeBase(13), advantage: elanFixe(0),
-})) as unknown as Combatant;
+ wounds: blessuresDeBase(13), advantage: elanFixe(0),
+});
 const hache = { label: 'Hache', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
 const jet = { label: 'CC', base: 60, modifier: 0, target: 60, roll: 44, success: verdictFixe(true), sl: drFixe(2), difficulty: 'intermediaire' as const };
 

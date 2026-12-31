@@ -19,6 +19,7 @@ import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { attackDRAdjust, dangerousNine, qualityDamageStep, resolveQualities } from '../engine/qualities/dispatch';
 import { resetRule, setRule } from '../engine/policy';
 import { sourceDeLaGraine } from '../noyau/rollSeam';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 const t = (o: TraitInstance): TraitInstance => o;
 
@@ -54,14 +55,14 @@ describe('PA du Trait Armure identifié par id stable', () => {
 describe('armement — la projection catalogue → arme est UNE, quel que soit le canal', () => {
   const chars = { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
   const porteur = (items: ItemInstance[], traits: TraitInstance[] = []): Combatant =>
-    ({ items, traits, weapons: [], armour: emptyArmour(), characteristics: chars }) as unknown as Combatant;
+    combattantDeTest({ items, traits, weapons: [], armour: emptyArmour(), characteristics: chars });
   /** Canal POSSESSION DE HÉROS : l'objet du catalogue équipé, projeté par `recomputeLoadout`. */
   const parPossession = (trappingId: string): Weapon | undefined => {
     const c = porteur([{ ...itemFromTrappingById(trappingId, idsDeTest, undefined, undefined, catalogueDuProcessus())!, equipped: true }]);
     recomputeLoadout(c, catalogueDuProcessus());
     return c.weapons.find((w) => w.trappingId === trappingId);
   };
-  const chef = { characteristics: chars, weapons: [] } as unknown as Combatant;
+  const chef = combattantDeTest({ characteristics: chars, weapons: [] });
 
   it('une Possession de tir : arme COMPLÈTE du catalogue (Dégâts, Portée, Groupe, identité, mains), la cible atteignable', () => {
     const w = parPossession('arc')!;

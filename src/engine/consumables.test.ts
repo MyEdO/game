@@ -7,14 +7,14 @@ import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/cat
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { itemFromTrappingById } from './items/gabarit';
 import { valeurAuxDes } from './formule';
-import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 
 const user = (over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({
-    name: 'X',
+  combattantDeTest({
+    label: 'X',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(20, 5), conditions: [], activeEffects: [], ...over,
-  })) as unknown as Combatant;
+  });
 
 const doFlow = (ops: import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', ops } });
 

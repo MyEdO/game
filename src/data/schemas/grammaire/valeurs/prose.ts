@@ -107,7 +107,7 @@ export function descRefSchemaDe(fragmentsAdmis: readonly GenreDeFragment[] = GEN
 /** L'adresse de prose qui admet tous les genres de fragment (`descRefSchemaDe`). */
 export const descRefSchema = descRefSchemaDe();
 
-/** Vue TS de `descRefSchema` — la MÊME forme que `DescRef` du parseur (`src/data/schemas/source/decoupe.ts`). */
+/** L'adresse d'une prose, telle que la lisent le parseur (`src/data/schemas/source/decoupe.ts`) et l'édition. */
 export type DescRef = z.infer<typeof descRefSchema>;
 
 /** Le nœud `noeud` est-il une adresse de prose (`descRefSchemaDe`), quels que soient les genres de fragment qu'il admet ? */

@@ -48,7 +48,7 @@ const A_A_TERRE = () => hero('a', 0);
 const B_DEBOUT = (talents?: { talentId: string; times: number }[]) => hero('b', 12, talents);
 /** INCONSCIENT à 8 Blessures : en jeu, mais ni meneur ni grimpeur. */
 const A_INCONSCIENT = (talents?: { talentId: string; times: number }[]) =>
-  ({ ...hero('a', 8, talents), conditions: [{ id: 'inconscient', value: 1 }] }) as unknown as Combatant;
+  combattantDeTest({ ...hero('a', 8, talents), conditions: [{ id: 'inconscient', value: 1 }] });
 
 function scèneDeTaverne(): Scene {
   const s = emptyScene('scene-test', 12, 12);
@@ -121,7 +121,7 @@ describe('un seul meneur — le premier du roster est à terre, c’est le suiva
   it('JETON et LAMPE : la lampe du groupe est PORTÉE par le meneur debout, même émise par le héros au sol', () => {
     const s = banc.getState();
     expect(meneurDuMonde(s)?.id).toBe('b');
-    const aLumineux = { ...s.party[0], activeEffects: [{ light: { radiusM: 6 } }] } as unknown as Combatant;
+    const aLumineux = combattantDeTest({ ...s.party[0], activeEffects: [{ label: 'Lumière', bonus: 0, duration: { scale: 'permanent' }, light: { radiusM: 6 } }] });
     const sources = sceneLightSources({ scene: s.scene, battle: null, party: [aLumineux, s.party[1]], meneurChoisi: null, partyPos: s.partyPos });
     const portees = sources.filter((src) => src.carried);
     expect(portees).toHaveLength(1);

@@ -48,6 +48,7 @@ import type { ContenuGlb } from './glb.ts';
 import type { ManifesteDeBase } from './manifesteDeBase.ts';
 import type { TableDeClips } from './clips.ts';
 import { COUCHES, type Couche } from './couches.ts';
+import { enTexte } from '../../../src/lib/enTexte';
 
 const VERSION_DU_SCHEMA_D_ELEMENT = 3;
 
@@ -278,7 +279,7 @@ export function validerElement(brut: unknown, base: BaseDUnElement | null, octet
   }
 
   if (regle.couches && brut.couche !== undefined) {
-    if (!regle.couches.includes(brut.couche as Couche)) refus('couche-hors-categorie', 'couche', `${String(brut.couche)} : ${liste(regle.couches)} attendue pour un élément \`${categorie}\``);
+    if (!regle.couches.includes(brut.couche as Couche)) refus('couche-hors-categorie', 'couche', `${enTexte(brut.couche)} : ${liste(regle.couches)} attendue pour un élément \`${categorie}\``);
   }
 
   const sousEnsemble = (champ: string, connus: readonly string[], code: CodeDEcartDElement, quoi: string) => {
@@ -379,7 +380,7 @@ export function validerElement(brut: unknown, base: BaseDUnElement | null, octet
   }
 
   if (regle.montage && brut.montage !== undefined) {
-    if (!(MONTAGES as readonly unknown[]).includes(brut.montage)) refus('forme', 'montage', `${String(brut.montage)} : ${liste(MONTAGES)} attendu`);
+    if (!(MONTAGES as readonly unknown[]).includes(brut.montage)) refus('forme', 'montage', `${enTexte(brut.montage)} : ${liste(MONTAGES)} attendu`);
     else if (brut.montage === 'postes') {
       const absents = Object.values(ETATS_AU_POSTE).filter((etat) => !glb.meshes.some((m) => m.nom === etat));
       if (absents.length) refus('etat-absent', 'montage', `une pièce montée aux postes porte un nœud à mesh par état, ${liste(Object.values(ETATS_AU_POSTE))} : ${liste(absents)} absent du GLB`);
@@ -397,7 +398,7 @@ export function validerElement(brut: unknown, base: BaseDUnElement | null, octet
       refus('forme', 'glb', '`sha256` hexadécimal de 64 caractères et `octets` entier positif attendus');
     } else {
       const somme = sha256(octets);
-      if (g.sha256 !== somme || g.octets !== octets.byteLength) refus('glb-different', 'glb', `GLB de ${octets.byteLength} octets, SHA-256 ${somme} ; déclaré ${g.octets} octets, ${g.sha256}`);
+      if (g.sha256 !== somme || g.octets !== octets.byteLength) refus('glb-different', 'glb', `GLB de ${octets.byteLength} octets, SHA-256 ${somme} ; déclaré ${enTexte(g.octets)} octets, ${g.sha256}`);
     }
   }
 

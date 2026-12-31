@@ -367,7 +367,7 @@ describe('encounterPsychFlow — Psychologie à la rencontre HORS COMBAT (bandes
 describe('Terreur réussie : la Peur qui en découle est due à PLEIN Indice (LDB 21)', () => {
   const SOURCE_ID = 'scripted:Un spectre hurlant';
   /** La source, telle que la voit `psychDRAdjust` (l'id est celui posé par `openScriptedPsych`). */
-  const spectre = { id: SOURCE_ID, label: 'Un spectre hurlant', groups: [] } as unknown as Combatant;
+  const spectre = combattantDeTest({ id: SOURCE_ID, label: 'Un spectre hurlant', groups: [] });
 
   /** Ouvre la bande de Terreur (Indice 3) sur `h`, y POSE le jet voulu, puis valide. */
   function terreurBand(h: Combatant, result: { success: boolean; sl: number }) {

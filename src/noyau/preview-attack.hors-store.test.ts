@@ -36,7 +36,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { ligneDe, renvoieA } from '../engine/modLine.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { RULE_REF } from '../engine/ruleRefs';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { jeterLeD100 } from './battleRng.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { attaquePosee, idDeLAttaque, lancerLAttaque } from './attaque.testkit';
@@ -55,7 +55,7 @@ const BENEDICTION_REF = { category: 'spells', id: BENEDICTION.source.id };
  * l'aperçu affiché AVANT « Lancer » ne doit jamais mentir (parité aperçu↔jet).
  */
 const combatant = (over: Partial<Combatant>): Combatant =>
-  (blessuresSurLeProfil({
+  combattantDeTest({
     id: 'A', label: 'A', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 50, 'capacite-de-tir': 50, force: 35, endurance: 35, initiative: 30, agilite: 35, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(14), advantage: elanFixe(0), conditions: [],
@@ -63,7 +63,7 @@ const combatant = (over: Partial<Combatant>): Combatant =>
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [], talents: [], movement: 4, bodyShape: 'humanoide', pos: { x: 0, y: 0 },
     ...over,
-  })) as unknown as Combatant;
+  });
 
 const scene = (): Scene =>
   ({ id: 's', name: 's', dimensions: { w: 8, h: 8 }, ambiance: 'jour', layers: [{ z: 0, tiles: new Array(64).fill('herbe') }], entities: [], dialogues: [], triggers: [], encounters: [] }) as unknown as Scene;

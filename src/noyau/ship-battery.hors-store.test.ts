@@ -3,6 +3,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { nomDe } from '../engine/nom';
 import type { Combatant, ShipPoste } from '../engine/types';
+import type { TraitInstance } from '../engine/statEntry';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { rangeBandName, jetDePiece, toucheAuJetPose } from '../engine/combat';
@@ -283,11 +284,11 @@ describe('Cumul de rôles d’équipage (Manque de bras, MDG 72 l.48)', () => {
 // ── Chaque coup de bordée par la couture du coup, selon sa CIBLE (MDG 73 l.73 « un ennemi », EDOC 047 l.23) ──
 describe('bordée — chaque coup passe par la couture du coup, quelle que soit la cible', () => {
   /** Créature ciblée : corps localisé, PA 2 partout. */
-  const pirate = (traits: unknown[] = []): Combatant =>
-    (blessuresSurLeProfil({ ...sailor('target'), label: 'Pirate', wounds: blessuresDeBase(30), armour: { tete: 2, brasG: 2, brasD: 2, corps: 2, jambeG: 2, jambeD: 2 },
-      characteristics: { ...sailor('x').characteristics, endurance: 30 }, traits })) as unknown as Combatant;
+  const pirate = (traits: TraitInstance[] = []): Combatant =>
+    combattantDeTest({ ...sailor('target'), label: 'Pirate', wounds: blessuresDeBase(30), armour: { tete: 2, brasG: 2, brasD: 2, corps: 2, jambeG: 2, jambeD: 2 },
+      characteristics: { ...sailor('x').characteristics, endurance: 30 }, traits });
   /** Coque SANS profil naval (EDOC 047 l.23-25). */
-  const chariot = (): Combatant => ({ ...enemyHull(), label: 'Chariot', creatureId: undefined } as unknown as Combatant);
+  const chariot = (): Combatant => (combattantDeTest({ ...enemyHull(), label: 'Chariot', creatureId: undefined }));
   const deuxPieces = (): ShipPoste[] => [battPoste(), { ...battPoste(), item: { ...battPoste().item, uid: 'canon2' } } as ShipPoste];
   const monter = (cible: Combatant, postes = [battPoste()]) => {
     seedBattleRng(7);

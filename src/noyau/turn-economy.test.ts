@@ -3,16 +3,16 @@ import { describe, it, expect } from 'vitest';
 import { canActFirst } from './turnEconomy';
 import type { Combatant } from '../engine/types';
 import type { BattleState } from './etat';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 const hero = (over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({
-    id: 'H', name: 'H', camp: 'groupe',
+  combattantDeTest({
+    id: 'H', label: 'H', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [],
-    weapons: [{ name: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] }],
-    armour: {}, skills: [], talents: [], movement: 4, pos: { x: 0, y: 0 }, ...over,
-  })) as unknown as Combatant;
+    weapons: [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] }],
+    skills: [], talents: [], movement: 4, pos: { x: 0, y: 0 }, ...over,
+  });
 
 describe('canActFirst — pré-emption d’initiative en début de Round (LDB 17 l.25)', () => {
   // Ordre par défaut [E, H] : l'ennemi est en tête, donc le héros peut se placer devant lui.

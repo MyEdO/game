@@ -9,15 +9,15 @@ import { vehicleCombatant } from './vehicle';
 import { findVehicleById } from '../data';
 import { stacks, usesSuddenDeath, isOutOfAction, applyZeroWounds, tickDeath, hasCondition, COND, poserLEtat } from './conditions';
 import type { Combatant } from './types';
-import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { faitsDe } from './faits';
 
 /** Marin minimal (Combattant de personnage) — assez pour les Éclats (`applyOps`). */
-const sailor = (id: string, over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
-  id, name: id, camp: 'neutre', characteristics: { 'capacite-de-combat': 31, 'capacite-de-tir': 31, force: 31, endurance: 31, initiative: 31, agilite: 36, dexterite: 36, intelligence: 31, 'force-mentale': 31, sociabilite: 36 },
+const sailor = (id: string, over: Partial<Combatant> = {}): Combatant => combattantDeTest({
+  id, label: id, camp: 'neutre', characteristics: { 'capacite-de-combat': 31, 'capacite-de-tir': 31, force: 31, endurance: 31, initiative: 31, agilite: 36, dexterite: 36, intelligence: 31, 'force-mentale': 31, sociabilite: 36 },
   skills: [], talents: [], traits: [], conditions: [], activeEffects: [], liveTraits: [], weapons: [],
-  armour: { corps: 0 }, wounds: blessuresDeBase(13), advantage: elanFixe(0), ...over,
-})) as unknown as Combatant;
+ wounds: blessuresDeBase(13), advantage: elanFixe(0), ...over,
+});
 
 const hull = () => vehicleCombatant(findVehicleById('cogue')!)!; // rig 'voile'
 

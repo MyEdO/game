@@ -39,7 +39,7 @@
     ".claude/skills/*/{hooks,types,tests}/**"
   ],
   "ignoreBinaries": ["compare", "convert", "ffmpeg", "lean-ctx"],
-  "ignoreDependencies": ["oxlint"],
+  "ignoreDependencies": ["oxlint", "oxlint-tsgolint"],
   "oxlint": { "config": ["oxlint.config.mjs"] },
   "ignoreExportsUsedInFile": true
 }

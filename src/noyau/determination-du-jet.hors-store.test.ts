@@ -15,7 +15,7 @@ import { intentAllowedFor } from './netOwnership';
 import { startCascade } from './cascade';
 import { fenetreDeDetermination } from './determinationDuJet';
 import { testScene } from '../scenes/test-fixture';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { isPsychImmune } from '../engine/psychology';
 import type { Combatant } from '../engine/types';
 import type { BatchParticipant, CascadeStep } from './pendings/cascade';
@@ -28,9 +28,9 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const mk = (id: string, pos: { x: number; y: number }, resolve = 2): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, label: id, camp: 'groupe', characteristics: { ...CHARS }, conditions: [], engagedWith: [], skills: [], talents: [],
+  (combattantDeTest({ id, label: id, camp: 'groupe', characteristics: { ...CHARS }, conditions: [], engagedWith: [], skills: [], talents: [],
      weapons: [], advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(12), resolve, fortune: 0,
-     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4 }) as unknown as Combatant);
+     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4 }));
 
 /** Combat coop : `h2` (siège 1) ACTIF, `h3` (siège 2). */
 function arene() {

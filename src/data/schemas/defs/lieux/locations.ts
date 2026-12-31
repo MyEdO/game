@@ -1,6 +1,5 @@
 /**
- * Schéma de `locations.json` — Lieux de la carte du monde, miroir strict de `LocationData`
- * (`src/data/index.ts`). `parent` désigne un autre Lieu (`ref('location')`), ou vaut `null` si racine.
+ * Schéma de `locations.json` — Lieux de la carte du monde. `parent` désigne un autre Lieu (`ref('location')`), ou vaut `null` si racine.
  *
  * `prefix`/`suffix` : AUCUN consommateur mesuré dans `src/**` hors ce def, et `prefix` vaut `null`
  * sur 100 % des entrées — leur libellé d'atelier reste donc DESCRIPTIF de la forme, pas de l'usage

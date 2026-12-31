@@ -158,6 +158,12 @@ const VERROU_CIBLE_TUE = [{
   message: 'Cible du Codex nommée brute (#7305) : une `CodexTarget` peut être tue au groupe ; son nom se lit par `libelleDeLaCible`, sa fiche par `cibleEnVue`.',
 }];
 
+const MSG_COMBATTANT_FORGE = 'Combattant de test (#4153) : un double transtypage cache au compilateur un champ que `Combatant` n’a pas ; la fixture naît de `combattantDeTest` (`src/engine/combattantDeTest.testkit.ts`), qui la complète et la type.';
+const VERROU_COMBATTANT_FORGE = [
+  'TSAsExpression[typeAnnotation.typeName.name="Combatant"] > TSAsExpression',
+  'TSAsExpression[typeAnnotation.elementType.typeName.name="Combatant"] > TSAsExpression',
+].map((selector) => ({ selector, message: MSG_COMBATTANT_FORGE }));
+
 const PROPRIETAIRE_DATALIST = 'src/ui/compendium/refField/**';
 const MSG_DATALIST = 'Datalist (#286, #2724) : le motif `<input list>`/`<datalist>` appartient à `RefField` (`src/ui/compendium/refField/`) — composer `RefField` (modes `freeText`, `vocab`) ou sa saisie libre à suggestions `SaisieSuggeree`.';
 const VERROU_DATALIST = [
@@ -639,6 +645,11 @@ const BLOCS_LINT = [
     files: ['src/**', 'projets/**', 'hotes/**'],
     excludeFiles: ['src/data/schemas/catalogue/libelles.ts', '**/*.test.*'],
     rules: { 'murs/cible-tue': ['error', ...VERROU_CIBLE_TUE] },
+  },
+  {
+    // #4153
+    files: ['src/**/*.test.*', 'hotes/**/*.test.*', 'projets/**/*.test.*'],
+    rules: { 'murs/combattant-forge': ['error', ...VERROU_COMBATTANT_FORGE] },
   },
   {
     // #286, #2724

@@ -11,7 +11,7 @@ import { fearSourceFor, sourceCombattant } from '../engine/psychology';
 import { riderFearSize } from './mount';
 import { retreatAdvantageCost, keptAdvantageOnDisengage, canDisengageWithLessAdvantage } from '../engine/combatFeatures/dispatch';
 import type { TestResult } from '../engine/tests';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { issue } from '../engine/tests.testkit';
 import { testValue } from '../engine/skills';
 
@@ -19,12 +19,12 @@ import { testValue } from '../engine/skills';
 const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 35, force: 40, endurance: 40, initiative: 30, agilite: 35, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 30 } as const;
 
 const mk = (id: string, camp: Combatant['camp'], over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({
+  combattantDeTest({
     id, label: id, camp, advantage: elanFixe(0), conditions: [], talents: [], activeEffects: [], skills: [],
     characteristics: { ...CHARS }, weapons: [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }],
     wounds: blessuresDeBase(10), size: 'moyenne', engagedWith: [],
     ...over,
-  })) as unknown as Combatant;
+  });
 
 interface FakeBattle { combatants: Combatant[]; advantagePools?: AdvantagePools; over?: boolean }
 const makeGet = (combatants: Combatant[], advantagePools?: AdvantagePools) => {

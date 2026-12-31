@@ -12,7 +12,7 @@ import type { ResolvedQuality } from '../engine/qualities/dispatch';
 import { poserLEtat } from '../engine/conditions';
 import type { SpellData } from '../data';
 import { drFixe } from '../engine/tests.testkit';
-import type { Combatant, Weapon } from '../engine/types';
+import type { Combatant, ShipPoste, Weapon } from '../engine/types';
 import { critiquesDeNavireDe } from '../engine/journal.testkit';
 import { faitsDe } from '../engine/faits';
 import { redigerLEntree } from '../hote/journal';
@@ -73,6 +73,7 @@ import { PASSE } from './laissezPasser.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 const BLESSE: SpellData['effects'] = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true }] } };
 const AIRE = { kind: 'area', span: 'diameter', metres: 12 } as SpellData['target'];
@@ -179,8 +180,8 @@ describe('la portée d’une cible en vol', () => {
 
   it('la bordée prend le même cran', () => {
     const hero = lancer(90);
-    const poste = { side: 'tribord', item: { uid: 'canon', label: 'Canon', kind: 'distance', range: 20, qualities: [] }, crewIds: [hero.id] };
-    const navire = { ...lu('ballon'), id: 'navire', camp: 'groupe', creatureId: 'cogue', altitude: undefined, crewIds: [hero.id], postes: [poste], pos: { x: 31, y: 5 } } as unknown as Combatant;
+    const poste: ShipPoste = { side: 'tribord', item: { uid: 'canon', label: 'Canon', kind: 'distance', range: 20, qualities: [], enc: 0, equipped: true }, crewIds: [hero.id] };
+    const navire = combattantDeTest({ ...lu('ballon'), id: 'navire', camp: 'groupe', creatureId: 'cogue', altitude: undefined, crewIds: [hero.id], postes: [poste], pos: { x: 31, y: 5 } });
     tous().push(navire);
     banc.setState({ battle: { ...g().battle! }, facing: { ...g().facing, navire: 'S' } });
     expect(batteryBlock(banc.getState, navire, lu('ballon'))).toMatchObject({ reason: 'range' });

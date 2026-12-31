@@ -43,6 +43,7 @@ import { appelEcrit, RENDRE_LA_VISITE } from './outils';
 import { t } from '../../src/i18n';
 import { jusquAuBout } from '../../src/lib/jusquAuBout';
 import { tableTotale } from '../../src/lib/tableTotale';
+import { enTexte } from '../../src/lib/enTexte';
 
 /** Les pistes de lecture de l'hôte texte : l'appel de `lire` qui montre la suite d'un refus. */
 export const PISTES_DU_TEXTE: PistesDeLecture = {
@@ -69,7 +70,7 @@ export function nouvelEnteteDuFichier(
   { scenario, campagne, ...options }: { scenario?: unknown; campagne?: unknown } & Parameters<typeof nouvellesEntrees>[0],
 ): EnteteDuFichier {
   valider((scenario === undefined) !== (campagne === undefined), 'en-tête : `scenario` ou `campagne`, exactement l’un des deux');
-  if (scenario !== undefined) return nouvelEntete(catalogue, String(scenario), options);
+  if (scenario !== undefined) return nouvelEntete(catalogue, enTexte(scenario), options);
   return { campagne: campagneDeLEntete(campagnes, String(campagne)).id, ...nouvellesEntrees(options) };
 }
 

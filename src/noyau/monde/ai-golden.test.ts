@@ -16,7 +16,7 @@ import { chebyshev } from '../../engine/grid';
 import type { Combatant, Weapon } from '../../engine/types';
 import type { SpellData } from '../../data';
 import { ciblePsy } from '../../engine/psych/ciblage';
-import { blessuresDeBase, blessuresSurLeProfil } from '../../engine/combattantDeTest.testkit';
+import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { idDeFixture } from '../../data/idDeFixture.testkit';
 
 const MELEE: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] };
@@ -229,8 +229,8 @@ describe('GOLDEN parité Lot 2 — cœur discrétionnaire (enumerate → score �
   });
 
   it('LdV : cible derrière un mur → ne tire pas (move)', () => {
-    const e = blessuresSurLeProfil({ id: 'E', name: 'T', camp: 'ennemis', characteristics: {} as never, wounds: blessuresDeBase(10), advantage: ELAN_NUL, conditions: [], weapons: [RANGED], armour: {} as never, skills: [], talents: [], movement: 4, pos: { x: 0, y: 0 } }) as unknown as Combatant;
-    const h = { id: 'H', name: 'H', camp: 'groupe', wounds: { current: 10, max: 10 }, conditions: [], pos: { x: 6, y: 0 } } as unknown as Combatant;
+    const e = combattantDeTest({ id: 'E', label: 'T', camp: 'ennemis', characteristics: {} as never, wounds: blessuresDeBase(10), advantage: ELAN_NUL, conditions: [], weapons: [RANGED], armour: {} as never, skills: [], talents: [], movement: 4, pos: { x: 0, y: 0 } });
+    const h = combattantDeTest({ id: 'H', label: 'H', camp: 'groupe', wounds: blessuresDeBase(10), conditions: [], pos: { x: 6, y: 0 } });
     const a = chooseEnemyAction({ enemy: e, heroes: [h], scene: walledScene(8, { '3,0': 'mur' }), env: { blocked: new Set() }, movement: 4, manoeuvresSurSoiOffertes: [], spells: [] });
     expect(a.kind).not.toBe('tir');
   });
@@ -265,8 +265,8 @@ describe('GOLDEN — extensions op-driven (attaquer prime / pas de move parasite
   });
 
   it('tireur SANS LdV (cible derrière un mur) → se REPOSITIONNE (move), seule attaque indisponible déclenche le repli', () => {
-    const e = blessuresSurLeProfil({ id: 'e', name: 'e', camp: 'ennemis', characteristics: {} as never, wounds: blessuresDeBase(10), advantage: ELAN_NUL, conditions: [], weapons: [RANGED], armour: {} as never, skills: [], talents: [], movement: 4, pos: { x: 0, y: 0 } }) as unknown as Combatant;
-    const h = { id: 'h', name: 'h', camp: 'groupe', wounds: { current: 10, max: 10 }, conditions: [], pos: { x: 6, y: 0 } } as unknown as Combatant;
+    const e = combattantDeTest({ id: 'e', label: 'e', camp: 'ennemis', characteristics: {} as never, wounds: blessuresDeBase(10), advantage: ELAN_NUL, conditions: [], weapons: [RANGED], armour: {} as never, skills: [], talents: [], movement: 4, pos: { x: 0, y: 0 } });
+    const h = combattantDeTest({ id: 'h', label: 'h', camp: 'groupe', wounds: blessuresDeBase(10), conditions: [], pos: { x: 6, y: 0 } });
     const a = chooseEnemyAction({ enemy: e, heroes: [h], scene: walledScene(8, { '3,0': 'mur' }), env: { blocked: new Set() }, movement: 4, manoeuvresSurSoiOffertes: [], spells: [] });
     expect(a.kind).not.toBe('tir'); // pas de LdV → ne tire pas
     expect(a.kind).toBe('deplacement'); // il bouge pour dégager la ligne / approcher

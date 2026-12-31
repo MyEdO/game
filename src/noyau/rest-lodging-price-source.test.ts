@@ -7,7 +7,7 @@ import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/cat
 import { fromBrass, toBrass } from '../engine/money';
 import type { Combatant } from '../engine/types';
 import { withBourseMoney } from '../engine/bourse';
-import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { partyMoneyTotal } from './bourseFlow';
@@ -19,7 +19,7 @@ import { etablissementDeTest, lieuDeTest, regionDeTest } from '../engine/lieuDeT
 import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
 
-const hero = (id: string): Combatant => ({ id, name: id, items: [], wounds: { current: 10, max: 10 }, conditions: [] } as unknown as Combatant);
+const hero = (id: string): Combatant => (combattantDeTest({ id, label: id, items: [], wounds: blessuresDeBase(10), conditions: [] }));
 
 const source = { book: 'livre-du-banc', page: 1 } as const;
 const commune = 'chambre-commune-nuit';

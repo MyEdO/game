@@ -46,6 +46,7 @@ import { DIR8_ORDER, estCardinal, type Dir4, type Dir8 } from '../../geometry/di
 import type { z } from 'zod';
 import type { EntreeDe } from './datasets';
 import type * as propsDef from './defs/scene/props';
+import { enTexte } from '../../lib/enTexte';
 
 /** Ce qui tourne un décor posé : son cap (absent = `CAP_IDENTITE_PROP`) et son biais, en degrés horaires au-delà de ce cap. */
 export interface OrientationDeDecor { facing?: Dir8; biaisDeg?: number }
@@ -624,7 +625,7 @@ function erreursDePrimitive({ id: propId, profondeurM = 0 }: Pick<PropData, 'id'
   if (!fini) errors.push(`${propId}: coordonnée non finie`);
   if (!positif) errors.push(`${propId}: dimension non positive`);
   if (!côtésAdmis) errors.push(`${propId}: cylindre à ${(primitive as { sides: number }).sides} côtés (admis : ${PROP_CYLINDER_SIDES.join(' ou ')})`);
-  if (!axeAdmis) errors.push(`${propId}: cylindre d’axe « ${(primitive as { axis: unknown }).axis} » (admis : ${PROP_CYLINDER_AXES.join(', ')})`);
+  if (!axeAdmis) errors.push(`${propId}: cylindre d’axe « ${enTexte((primitive as { axis: unknown }).axis)} » (admis : ${PROP_CYLINDER_AXES.join(', ')})`);
   if (!(fini && positif && côtésAdmis && axeAdmis)) return { errors, mesurable: false };
   const { bas } = empriseLocaleM(primitive);
   if (bas < -profondeurM - 1e-9)

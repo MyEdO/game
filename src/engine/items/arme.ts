@@ -1,9 +1,8 @@
 import { avecSigne } from '../../lib/avecSigne';
-import type { Weapon, WeaponDamageSpec, QualityInstance, EffectSource, ReachValue, WeaponRangeSpec, RangeBandId, FireArc, CharKey, Main } from '../types';
-import type { TriggeredEffect } from '../flowCore';
+import type { Weapon, WeaponDamageSpec, QualityInstance, EffectSource, ReachValue, WeaponRangeSpec, FireArc, CharKey, Main } from '../types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import type { ArmeDerivee, ConsequenceDeManiement, TrappingData, TrappingResolver } from '../../data/schemas/trappings.types';
+import type { ArmeDerivee, TrappingData, TrappingResolver } from '../../data/schemas/trappings.types';
 import { slugId } from '../../data/schemas/slug';
 import { trappingDuCatalogue } from './naissance';
 import { tuSi } from '../ruleRefs';
@@ -124,14 +123,6 @@ export interface WeaponSpec extends ProprietesIntrinsequesDArme {
   nomTu?: string;
   weaponGroup?: string;
   defaultAmmo?: string;
-  perteSansEquipe?: ConsequenceDeManiement;
-  indirect?: boolean;
-  bladed?: boolean;
-  formesALame?: string[];
-  typesDeDegats?: readonly string[];
-  organicProjectile?: boolean;
-  onHitEffects?: TriggeredEffect[];
-  minRangeBand?: RangeBandId;
   damageTaken?: number;
   hand?: Main;
   mountSide?: FireArc;
@@ -147,8 +138,6 @@ export interface WeaponSpec extends ProprietesIntrinsequesDArme {
   attackKind?: string;
   /** id de trapping source d'une arme built-in (Mains nues) — porté sur `Weapon.builtinId`. */
   builtinId?: string;
-  /** Taille PRÉVUE pour l'arme (ADE II 12 l.104-108) — propagée vers `Weapon.sizeFor`. */
-  sizeFor?: import('../size').SizeCategory;
   /** Propagé vers `Weapon.sizeless` (exemption du mismatch de Taille, ≠ `natural`/rendu). */
   sizeless?: boolean;
   /** Entité SOURCE de cette arme (sort, talent, trait, objet, maladie…) — propagée vers `Weapon.source`/

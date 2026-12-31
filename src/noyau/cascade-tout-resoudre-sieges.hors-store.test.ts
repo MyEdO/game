@@ -18,7 +18,7 @@ import { setCadence } from '../engine/cadence';
 import { cleDuGeste } from './modalArbiter';
 import { fermeturesDeLaFenetre, fermeturesDuFlux } from './verbesOuverts';
 import { testScene } from '../scenes/test-fixture';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import type { BatchParticipant, CascadeStep } from './pendings/cascade';
 import { fixtureText } from '../i18n/fixtureText';
@@ -30,9 +30,9 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const mk = (id: string, pos: { x: number; y: number }): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, label: id, camp: 'groupe', characteristics: { ...CHARS }, conditions: [], engagedWith: [], skills: [], talents: [],
+  (combattantDeTest({ id, label: id, camp: 'groupe', characteristics: { ...CHARS }, conditions: [], engagedWith: [], skills: [], talents: [],
      weapons: [], advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(12), resolve: 0, fortune: 0,
-     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4 }) as unknown as Combatant);
+     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4 }));
 
 /** Table coop : `h1` au siège 0 (l'hôte), `h2` au siège 1 (l'invité) ; `net` surcharge le réseau (solo). */
 function installerLaTable(net: Record<string, unknown> = { mode: 'hote', mySeat: 0, ownership: { h1: 0, h2: 1 }, slots: [0, 1, 0, 0] }) {

@@ -8,7 +8,7 @@ import { seedBattleRng } from './battleRng';
 import type { Combatant } from '../engine/types';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { critiquesDe } from '../engine/journal.testkit';
 import { texteRedige } from '../hote/journal.testkit';
@@ -21,13 +21,13 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /** LDB 17 l.68 ; LDB 18 l.53 ; #1595 c.6226467544. */
 const mk = (): Combatant =>
-  (blessuresSurLeProfil({
-    id: 'T', name: 'Cible', camp: 'ennemis',
+  combattantDeTest({
+    id: 'T', label: 'Cible', camp: 'ennemis',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], traumas: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [], talents: [], movement: 4, bodyShape: 'humanoide', pos: { x: 0, y: 0 },
-  })) as unknown as Combatant;
+  });
 
 describe('applyCriticalToTarget — la Localisation fournie est utilisée verbatim (résolue en amont)', () => {
   it('localisation fournie → le Critique est résolu à cette localisation', () => {

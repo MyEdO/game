@@ -11,6 +11,7 @@ import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { catalogueDeTest, livreDe } from './schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from './schemas/catalogue/catalogue';
 import { datasetObject, setObjectDataset } from './overrides';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 const RULE = 'magie-vdm-environnementale';
 
@@ -139,7 +140,7 @@ describe('lieux magiques sous les règles de base (EER 040 l.15 ; EER 084 l.7-42
   const CAT = catalogueDuProcessus();
   const VDM = catalogueDeTest({ ...livreDe(CAT), regles: { ...CAT.composition.regles, [RULE]: true } });
   const lanceur = (talentId?: string, spec?: string): Combatant =>
-    ({ id: 'c1', label: 'Lanceur', talents: talentId ? [{ talentId, spec, times: 1 }] : [] }) as unknown as Combatant;
+    combattantDeTest({ id: 'c1', label: 'Lanceur', talents: talentId ? [{ talentId, spec, times: 1 }] : [] });
   const sort = (id: string) => entreeDe('spells', id, CAT)!;
   const auDomaine = (id: string) => ({ domain: { id } });
   const dr = (id: string, s: Parameters<typeof lignesDuLieu>[0], test: PhenomenonTest, part: 'toujours' | 'reussite' = 'toujours', c = lanceur(), cat = CAT) =>

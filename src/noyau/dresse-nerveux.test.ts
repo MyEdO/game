@@ -7,7 +7,7 @@ import { traitCapability } from '../engine/traits/dispatch';
 import { creatureToCombatant } from './monde/spawn';
 import { findCreatureById } from '../data';
 import type { Combatant } from '../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase, profilDeTest } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, profilDeTest, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { sourceDeLaGraine } from './rollSeam';
 
 /**
@@ -18,12 +18,12 @@ import { sourceDeLaGraine } from './rollSeam';
  * DONNÉE (Condition Flow `startleCause` + `has trait dresse-…` dans l'effet onStartled de Nerveux) —
  * aucun code par-nom de discipline.
  */
-const mk = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
-  id: 'x', name: 'X', camp: 'ennemis', characteristics: profilDeTest({ 'capacite-de-combat': 30, endurance: 40 }), skills: [], talents: [], traits: [],
-  conditions: [], activeEffects: [], liveTraits: [], weapons: [], armour: { corps: 0 },
+const mk = (over: Partial<Combatant> = {}): Combatant => combattantDeTest({
+  id: 'x', label: 'X', camp: 'ennemis', characteristics: profilDeTest({ 'capacite-de-combat': 30, endurance: 40 }), skills: [], talents: [], traits: [],
+  conditions: [], activeEffects: [], liveTraits: [], weapons: [],
   wounds: blessuresDeBase(10), advantage: elanFixe(0),
   ...over,
-})) as unknown as Combatant;
+});
 
 const get = ((c: Combatant) => () => ({ battle: { combatants: [c] } })) as never;
 const startle = (c: Combatant, cause: 'noise' | 'magic') =>

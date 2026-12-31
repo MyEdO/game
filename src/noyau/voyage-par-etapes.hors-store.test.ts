@@ -474,7 +474,7 @@ describe('la Météo d’Étape se tire dans la saison du profil de voyage de la
     const { debut } = CALENDRIER_DE_FIXTURE.ete;
     poser({ ...enEtapes(1), km: 20, modes: ['pied', 'diligence'] });
     reglerLaPartie('voyage-heure-de-depart', false);
-    const cocher = { ...hilda(), skills: [{ id: 'conduite-d-attelage', advances: 40 }] } as Combatant;
+    const cocher: Combatant = { ...hilda(), skills: [{ id: 'conduite-d-attelage', characteristic: 'agilite', advances: 40 }] };
     banc.setState({ party: [cocher], gameTime: le(debut.mois, debut.jour) - 10 * 60 });
     creditBourse(get, banc.setState, 'h', { gold: 500, silver: 0, brass: 0 });
     get().partirEnVoyage('r1', 'diligence', { allure: 'galop', cadence: 'jourParJour' });

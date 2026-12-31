@@ -9,7 +9,7 @@ import { ligneDe } from '../engine/modLine.testkit';
 import { ligneDeValeur, refDeRegle } from '../engine/reglesChiffrees';
 import { lignesDeVisibilite, refDuDegre } from '../engine/ciel';
 import { catalogueSousLesTempsDeTest, voyageSous } from './meteoDuLieu.testkit';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 /**
  * L'environnement d'attaque sous la météo du lieu (`meteoDuLieu`) : la pénombre (LDB 14 l.75), le temps
@@ -18,9 +18,9 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 const bow = { name: 'Arc', type: 'distance' } as unknown as Weapon;
 const sword = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
 const mk = (id: string, camp: 'groupe' | 'ennemis', x: number): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, camp, size: 'moyenne', pos: { x, y: 5 }, conditions: [], talents: [], liveTraits: [], skills: [], weapons: [], movement: 4, loaded: true, advantage: elanFixe(0),
+  combattantDeTest({ id, label: id, camp, size: 'moyenne', pos: { x, y: 5 }, conditions: [], talents: [], liveTraits: [], skills: [], weapons: [], movement: 4, advantage: elanFixe(0),
      characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-     wounds: blessuresDeBase(12), armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 } })) as unknown as Combatant;
+     wounds: blessuresDeBase(12), armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 } });
 const scene = (over: Partial<Scene> = {}): Scene =>
   ({ id: 's', name: 's', dimensions: { w: 40, h: 40 }, ambiance: 'exterieur', metresPerTile: 2,
      layers: [{ z: 0, tiles: new Array(40 * 40).fill('herbe') }], entities: [], dialogues: [], triggers: [], encounters: [], ...over }) as unknown as Scene;

@@ -12,15 +12,15 @@ import { faitsDe, surUnePieceDArmure } from './faits';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { campOf } from './relations';
 import { deFixe } from './dice.testkit';
-import { combattantDeTest, blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { combattantDeTest, blessuresDeBase } from './combattantDeTest.testkit';
 import { opsAuxDes } from './opsAuxDes.testkit';
 
 /** Marin minimal — assez pour `testValue(c, { skill: { id: 'athletisme' } })` (Ag=36) + `applyOps` wounds (BE=3, PA=0). */
-const sailor = (id: string, over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
-  id, name: id, camp: 'neutre', characteristics: { 'capacite-de-combat': 31, 'capacite-de-tir': 31, force: 31, endurance: 31, initiative: 31, agilite: 36, dexterite: 36, intelligence: 31, 'force-mentale': 31, sociabilite: 36 },
+const sailor = (id: string, over: Partial<Combatant> = {}): Combatant => combattantDeTest({
+  id, label: id, camp: 'neutre', characteristics: { 'capacite-de-combat': 31, 'capacite-de-tir': 31, force: 31, endurance: 31, initiative: 31, agilite: 36, dexterite: 36, intelligence: 31, 'force-mentale': 31, sociabilite: 36 },
   skills: [], talents: [], traits: [], conditions: [], activeEffects: [], liveTraits: [], weapons: [],
-  armour: { corps: 0 }, wounds: blessuresDeBase(13), advantage: elanFixe(0), ...over,
-})) as unknown as Combatant;
+ wounds: blessuresDeBase(13), advantage: elanFixe(0), ...over,
+});
 
 /** Un engin de fixture par famille, et un sans famille. MDG 57 l.17, l.21, l.29 */
 const source = { book: 'livre-de-base', page: 1 } as const;
@@ -47,7 +47,7 @@ describe('op removeShipPoste — Canon perdu (MDG 70 l.111)', () => {
   const setup = () => {
     const p = poste('pierrier-de-fixture', 1, ['chef']);
     const hull = combattantDeTest({ id: 'hull', label: 'Cogue', postes: [p] });
-    const chef = { id: 'chef', name: 'Canonnier', mannedPoste: p, weapons: [{ uid: 'p1', name: 'Pierrier', type: 'distance' }] } as unknown as Combatant;
+    const chef = combattantDeTest({ id: 'chef', label: 'Canonnier', mannedPoste: p, weapons: [{ uid: 'p1', label: 'Pierrier', type: 'distance', damage: { plusBF: false, flat: 0 }, qualities: [] }] });
     return { hull, chef, poste: p };
   };
 
@@ -172,7 +172,7 @@ describe('applyCrewHit — Canon détaché (data-driven, MDG 70 l.109-110)', () 
 
   it('coup CERTAIN (`ops`, MSRC 29 l.39) : ses ops sont rendues pour le rameur ÉPINGLÉ, aucun nœud à ouvrir', () => {
     const m1 = sailor('m1', { station: 'avirons' });
-    const out = applyCrewHit({ id: 'hull', creatureId: 'barque-fluviale' } as unknown as Combatant, [m1], echardes, undefined);
+    const out = applyCrewHit(combattantDeTest({ id: 'hull', creatureId: 'barque-fluviale' }), [m1], echardes, undefined);
     expect(out.testFlow).toBeUndefined();
     expect(out.victims).toEqual(['m1']);
     expect(out.ops).toBe(echardes.ops);

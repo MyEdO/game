@@ -15,7 +15,7 @@ import { actionsDeRecharge } from '../engine/combatFeatures/dispatch';
 import { loadRegister, reloadProgressOf, weaponLoaded } from '../engine/weaponLoad';
 import { redigerLEntree } from '../hote/journal';
 import { emptyScene } from './monde/scene';
-import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import type { AttackResult } from '../engine/combat';
 import type { EntreeDuJournal } from '../engine/journal';
@@ -44,11 +44,11 @@ const arme = (indice: number, over: Partial<Weapon> = {}): Weapon => ({
 });
 
 function tireur(id: string, camp: 'groupe' | 'ennemis', weapons: Weapon[], over: Partial<Combatant> = {}): Combatant {
-  return blessuresSurLeProfil({
+  return combattantDeTest({
     id, label: id, camp, characteristics: CHARS, wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], movement: 4,
     skills: [], talents: [], traits: [], engagedWith: [], size: 'moyenne', weapons, items: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, ...over,
-  }) as unknown as Combatant;
+  });
 }
 
 const EPEE: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] };

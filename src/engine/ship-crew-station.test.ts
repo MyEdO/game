@@ -32,16 +32,16 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { stations } from '../data';
 import { hullNavalTraits } from './navalTraits';
 import type { Combatant } from './types';
-import { combattantDeTest, blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { combattantDeTest, blessuresDeBase } from './combattantDeTest.testkit';
 
 /** Marin minimal — `applyOps` (BE 3, PA 0) et `exposedCrew` (vivant, PB > 0) ont ce qu'il leur faut. */
 const marin = (id: string, over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({
-    id, name: id, label: id, camp: 'neutre',
+  combattantDeTest({
+    id, label: id, camp: 'neutre',
     characteristics: { 'capacite-de-combat': 31, 'capacite-de-tir': 31, force: 31, endurance: 31, initiative: 42, agilite: 36, dexterite: 36, intelligence: 31, 'force-mentale': 31, sociabilite: 36 },
     skills: [], talents: [], traits: [], conditions: [], activeEffects: [], liveTraits: [], weapons: [],
-    armour: { corps: 0 }, wounds: blessuresDeBase(20), advantage: elanFixe(0), ...over,
-  })) as unknown as Combatant;
+   wounds: blessuresDeBase(20), advantage: elanFixe(0), ...over,
+  });
 
 /** Coque d'un véhicule RÉEL : sa fiche et ses Traits navals décident des stations ouvertes. */
 const coque = (vehicleId: string): Combatant => combattantDeTest({ id: 'hull', creatureId: vehicleId });
@@ -111,7 +111,7 @@ describe('coup à l’équipage — la STATION est ÉPINGLÉE, jamais déduite (
   });
 
   it('5. coque SANS `creatureId` : aucune station n’est ouverte, et elle est NOMMÉE (jamais un silence)', () => {
-    const sansType = { id: 'hull-nu' } as unknown as Combatant;
+    const sansType = combattantDeTest({ id: 'hull-nu' });
     const out = victimes(sansType, [marin('soutier', { station: 'cale' })], 'superstructure', null, 'navire-fluvial');
     expect(out.victims).toEqual([]);
     expect(out.stationsFermees).toEqual(['cale']);

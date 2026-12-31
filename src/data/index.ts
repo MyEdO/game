@@ -707,7 +707,8 @@ export type { SpecsSource } from './schemas/grammaire/valeurs/sources';
 export type SkillData = EntreeDe<typeof skillsDef>;
 /** Talent (LDB 10), son id fermé sur l'union générée (`Id<'talent'>`). */
 export type TalentData = EntreeDe<typeof talentsDef>;
-export type { ItemCapabilities, TrappingData, TrappingTypeId } from './schemas/trappings.types';
+export type { TrappingData, TrappingTypeId } from './schemas/trappings.types';
+export type { ItemCapabilities } from './schemas/grammaire/valeurs/armes';
 /** Groupe d'objet (taxonomie `subType` id-ifiée) : Groupe d'ARME (Base, Escrime, Deux-mains, Armes
  *  d'hast…), famille de MUNITION (Arc, Arbalète, Poudre noire…), type d'ARMURE (Plate, Mailles, Cuir
  *  souple/bouilli) ou catégorie d'INVENTAIRE (Outils, Possessions diverses…). `id` = cible de

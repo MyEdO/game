@@ -10,6 +10,7 @@ import { etats, findMutationById, qualities, refLabel, skills, spells, talents, 
 import type { Combatant, CharKey, SkillInstance } from './types';
 import { refDeRegle } from './reglesChiffrees';
 import { t } from '../i18n';
+import { combattantDeTest } from './combattantDeTest.testkit';
 
 /**
  * GARDE DE CLÔTURE du décomposeur de `testValue` (#1153). L'écran n'a le droit d'annoncer une base NUE
@@ -25,13 +26,13 @@ import { t } from '../i18n';
 const CK: CharKey = 'sociabilite';
 
 function hero(over: Partial<Combatant> = {}): Combatant {
-  return {
-    id: 'h', label: 'Cobaye', camp: 'groupe', speciesId: 'humains-reiklander',
+  return combattantDeTest({
+    id: 'h', label: 'Cobaye', camp: 'groupe', 
     characteristics: { sociabilite: 40, agilite: 40, dexterite: 40, intelligence: 40 } as Combatant['characteristics'],
     skills: [{ id: 'marchandage', advances: 15 }] as SkillInstance[],
     talents: [], items: [], conditions: [], advantage: elanFixe(0),
     ...over,
-  } as unknown as Combatant;
+  });
 }
 
 /** Id STABLE d'un cas — clé des listes d'exception : un renommage du libellé FR ne doit pas dénouer

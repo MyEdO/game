@@ -16,7 +16,7 @@ import { cibleDuTest, evaluateTest } from '../engine/tests';
 
 import { testeurPrevu } from './rollSeam';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { entreeDeCompte } from '../engine/journal';
 
 /** Le marchand de la suite : un groupe d'objets de fixture, que seuls ses biens portent, limités ou rares pour que la Disponibilité se tire. */
@@ -40,12 +40,12 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuMarchand() }); })
 
 /** Héros doué en Ragot (Soc élevée) — le Test réussit tant que le d100 ≤ sa valeur. */
 const gossiper = (soc: number): Combatant =>
-  (blessuresSurLeProfil({
-    id: 'h', name: 'Colporteur', career: '', careerLevel: 1, items: [],
-    skills: [{ id: 'ragot', advances: 20 }], talents: [],
+  (combattantDeTest({
+    id: 'h', label: 'Colporteur', career: '', careerLevel: 1, items: [],
+    skills: [{ id: 'ragot', characteristic: 'sociabilite', advances: 20 }], talents: [],
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: soc },
-    wounds: blessuresDeBase(10), conditions: [], weapons: [], armour: {},
-  }) as unknown as Combatant);
+    wounds: blessuresDeBase(10), conditions: [], weapons: [], 
+  }));
 
 const merchantScene = () => {
   const sc = emptyScene('scene-test', 4, 4); sc.id = 'm';

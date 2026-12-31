@@ -13,9 +13,10 @@ import { resetRule, setRule } from './policy';
 import type { Combatant } from './types';
 import { itemFromTrappingById } from './items/gabarit';
 import { weaponFromItem } from './items/lots';
+import { combattantDeTest } from './combattantDeTest.testkit';
 
 const mk = (over: Partial<Combatant> = {}): Combatant =>
-  ({ camp: 'groupe', advantage: elanFixe(0), talents: [], activeEffects: [], ...over }) as unknown as Combatant;
+  combattantDeTest({ camp: 'groupe', advantage: elanFixe(0), talents: [], activeEffects: [], ...over });
 const withTalent = (id: string, camp: Combatant['camp'] = 'groupe') =>
   mk({ camp, talents: [{ talentId: id, times: 1 }] as never });
 

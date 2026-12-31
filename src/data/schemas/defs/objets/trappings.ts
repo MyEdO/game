@@ -1,10 +1,7 @@
 import { metaDesChamps, nommerChamps, nommerNoeud } from '../../grammaire/meta';
 /**
  * Schéma de `trappings.json` — vocabulaire UNIFIÉ des objets (armes/armures/munitions/possessions/
- * consommables/véhicules-marqueur). Dérivé de l'interface `TrappingData` EXISTANTE
- * (`schemas/trappings.types.ts`, + `QualityRef`/`ItemCapabilities`/`Weapon`/`WeaponDamageSpec`/
- * `WeaponRangeSpec`/`AmmoRangeMod`/`ConsumableDuration`/`Formula`/`Flow`/`EffectOp` co-localisées dans
- * engine) et d'un inventaire EXHAUSTIF par script (histogramme de TOUTES les entrées du dataset).
+ * consommables/véhicules-marqueur).
  */
 import { z } from 'zod';
 import { avantagesDuModeleSchema } from '../../grammaire/casque';
@@ -284,6 +281,10 @@ const doc = document(
   famille,
   {
     ...profilDArmeDeCatalogueSchema.shape,
+    /** Effets DÉCLENCHÉS « à la touche » portés en DONNÉE (`TriggeredEffect[]`, MÊME vocabulaire que les
+     *  enchantements d'arme et les traits) : Canon à flammes nain — « 2 + DR États En flammes à chaque cible
+     *  affectée » (ADE II 29 l.134). Propagé Trapping → ItemInstance → Weapon (`onHitEffects`), dispatché
+     *  par `fireTriggers('onHit')` sur la cible primaire ET les cibles de la zone d'Explosion. */
     onHitEffects: effetsAToucheDeCampagne.optional(),
     /** ADE I 41 l.80 */
     atoutsPayants: z.array(idDe('quality')).min(1).optional(),
@@ -291,11 +292,14 @@ const doc = document(
     qualitesHorsArme: listeSansCle(z.array(qualiteDObjetRefSchema).min(1)).optional(),
     /** EW 19 l.58 */
     traverse: z.literal(true).optional(),
+    /** Taille TYPÉE du paquet de munitions (« 12 flèches », LDB 290) — jamais lue dans le libellé. */
     packSize: z.number().optional(),
     /** CATÉGORIE de catalogue — vocabulaire FERMÉ de `trappingCategorieSchema`, obligatoire sur toute
      *  entrée. ≠ `Weapon.type` du moteur (`src/engine/types.ts`, `'melee' | 'distance'`, persisté) et
      *  ≠ `ItemInstance.kind` : le pont est `kindOf()` (`src/engine/items/gabarit.ts`), une TRADUCTION. */
     categorie: trappingCategorieSchema,
+    /** Groupe d'objet (`WeaponGroupData`) : Groupe d'arme (Base/Escrime…), famille de munition
+     *  (Arc/Poudre noire…), type d'armure (Plate/Mailles…) ou catégorie d'inventaire. */
     subType: ref('weaponGroup').nullable(),
     /** ZI 44 l.55 */
     bouclierDEquipe: ref('trapping').optional(),
@@ -321,6 +325,9 @@ const doc = document(
     ...apparenceDObjetSchema.shape,
     /** #3086 D6(c), #3116 */
     rangement: ref('gardeRobe', undefined, 'emplacement').optional(),
+    /** Arme INHABITUELLE (ACE 93 l.17 « Entraînement avec une arme inhabituelle ») : exige la
+     *  maîtrise (`Combatant.masteredWeapons`) pour être maniée avec la Compétence du Groupe. Flag
+     *  d'AUTEUR (artefacts uniques : « le couteau de lancer de Harald L'Infâme »). */
     requiresMastery: z.boolean().optional(),
     /** AA 53 l.9 ; AA 53 l.11 ; AA 57 l.46 ; AA 59 l.7 */
     manieAussi: manieAussiSchema.optional(),
@@ -341,6 +348,9 @@ const doc = document(
     groupes: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
     /** LDB 62 l.28 ; LDB 68 l.11 ; LDB 69 l.9 ; LDB 59 l.15 ; LDB 62 l.31 ; LDB 45 l.99-105 ; MDG 48 l.109 */
     availability: z.union([availabilitySchema, z.literal('ND')]).nullable(),
+    /** MUNITION : modificateur STRUCTURÉ de la Portée de l'arme de tir (`AmmoRangeMod` : `{facteur}` fraction /
+     *  `{add}` mètres ±). Appliqué en combat (`porteeDeTir`) à l'arme qui tire cette munition. « Comme
+     *  l'arme » = absent/null (Portée de l'arme inchangée). Sorti de `reach` (qui n'est qu'une Allonge mêlée). */
     ammoRangeMod: ammoRangeModSchema.nullable().optional(),
     /** DPG 30 l.151 */
     sousLaFlottaison: ref('localisationDeCoque').optional(),
@@ -351,7 +361,14 @@ const doc = document(
     localisation: z.string().nullable().optional(),
     pa: z.number().nullable().optional(),
     penalitesDePort: z.array(penaliteDePortSchema).optional(),
+    /** Effet d'un CONSOMMABLE (potion/drogue/bandage — LDB 71/72/67) en **Flow** (noyau `engine/flowCore`) :
+     *  feuilles `do` d'ops (MÊME vocabulaire que sorts/passifs), branches `if` (Fleur de lune par race),
+     *  nœuds `test` pour les Tests « au boire » (Brise-cœur/Belladone/Nécessaire antipoison), résolus
+     *  cadence-aware par le runner state (`runConsumable`). Édité au Codex via `FlowEditor` (comme les
+     *  effets d'un sort). Résolu par `consommableDe` (`engine/consumables.ts`). */
     consumable: effetDeConsommation.optional(),
+    /** Durée d'HORLOGE des effets durables du consommable (LDB 71/72 « Durée : … ») — résolue AU BOIRE
+     *  (dés tirés une fois), les ops durables du Flow expirent à l'échéance (`purgeClockEffects`). */
     consumableDuration: consumableDurationSchema.optional(),
     /** LDB 72 l.22-30 ; #4839 */
     dose: periodeDeDoseSchema.optional(),
@@ -373,6 +390,7 @@ const doc = document(
     enMainPrincipale: z.literal(true).optional(),
     /** LDB 67 l.13 ; CRB 091 l.9 */
     roundsDeTraitement: z.number().int().min(2).optional(),
+    /** Contenant (LDB 64) : capacité de rangement (« Contenu », en Enc). Sacs/sacoches/sac à dos. */
     container: contenantSchema.optional(),
     /** VDM 10 l.165 */
     niPerGram: z.number().optional(),
@@ -380,8 +398,14 @@ const doc = document(
     niConsumedPerDR: z.number().optional(),
     /** LDB 62 l.28 ; LDB 68 l.11 ; LDB 45 l.99-105 ; MDG 48 l.109 ; MDG 80 l.27 */
     price: z.union([moneySchema, nommerNoeud(z.literal('ND'), { label: 'non disponible' })]).nullable(),
+    /** Arme DÉRIVÉE conférée tant que l'objet est ÉQUIPÉ (prothèse-arme, LDB 73 : le Crochet « est
+     *  considéré comme une Dague » en mêlée). Lue par recomputeLoadout : ajouter une prothèse-arme =
+     *  remplir ce champ dans la donnée, jamais un name-match `i.name === 'Crochet'`. */
     derivedWeapon: weaponSchema.optional(),
     capabilities: itemCapabilitiesSchema.optional(),
+    /** Modificateurs PASSIFS continus de l'objet (OpPassive[], MÊME vocabulaire que traits/qualités/sorts) —
+     *  appliqués tant que l'objet est PORTÉ ou TENU (collecteur `passiveMods`). Ex. Bésicles → `skillMod`
+     *  +20 Langue/Perception (LDB 67). */
     passive: passifsDe(undefined, OBJETS_DU_PROJET).optional(),
     /** LDB 66 l.12-14 */
     service: z.boolean().optional(),

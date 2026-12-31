@@ -10,6 +10,7 @@ import { emptyScene, type Scene } from './monde/scene';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
 import type { BattleState } from './etat';
 import type { Combatant } from '../engine/types';
+import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -20,7 +21,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  * le relief de la scène à CHAQUE placement. DISCIPLINE : le sol reste byte-identique (z ET h OMIS à 0).
  */
 const mk = (id: string, x: number, y: number, z?: number): Combatant =>
-  ({ id, name: id, pos: z ? { x, y, z } : { x, y }, wounds: { current: 10, max: 10 }, conditions: [] }) as unknown as Combatant;
+  combattantDeTest({ id, label: id, pos: z ? { x, y, z } : { x, y }, wounds: blessuresDeBase(10), conditions: [] });
 const battle = (cs: Combatant[]): BattleState => ({ combatants: cs }) as unknown as BattleState;
 
 describe('occupied — un bloqueur n’occupe que SON étage (clé z-aware)', () => {

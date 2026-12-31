@@ -26,7 +26,7 @@ import { resolveRecoverTest } from './recover';
 import { rollBatchParticipant } from '../cascade';
 import { EMPTY_FLOW, type FlowTest } from '../../engine/flowCore';
 import type { Combatant, Weapon } from '../../engine/types';
-import { blessuresDeBase, blessuresSurLeProfil } from '../../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -50,7 +50,7 @@ const SANS_CONDITION = () => false;
 const BRANCHES = { onSuccess: EMPTY_FLOW, onFail: EMPTY_FLOW };
 
 function combatant(p: Partial<Combatant> & { id: string }): Combatant {
-  return blessuresSurLeProfil({
+  return combattantDeTest({
     label: p.id, camp: 'groupe',
     characteristics: {
       'capacite-de-combat': 35, 'capacite-de-tir': 40, force: 50, endurance: 40, initiative: 30,
@@ -60,7 +60,7 @@ function combatant(p: Partial<Combatant> & { id: string }): Combatant {
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [{ id: 'resistance', advances: 20, characteristic: 'endurance' }],
     talents: [], fortune: 0, resilience: 0, pos: { x: 1, y: 1 }, ...p,
-  }) as unknown as Combatant;
+  });
 }
 
 function setBattle(combatants: Combatant[], activeId: string) {

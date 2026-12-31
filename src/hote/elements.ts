@@ -56,6 +56,7 @@ import type { AnySlot, SaveSlot } from './sauvegardes';
 import { jsonCanonique } from '../lib/jsonCanonique.mjs';
 import { t } from '../i18n';
 import { NOM_DE_VERBE } from './verbes.generated';
+import { enTexte } from '../lib/enTexte';
 
 /** Les tons qu'une variation du thème de l'hôte dessine, chacun à son nom. */
 export const TONS_DU_THEME = ['reussite', 'echec', 'alerte'] as const;
@@ -715,8 +716,8 @@ function saisie(id: string, a: ArgumentDuGeste): Saisie {
       return { ...dite, type: 'saisieNombre', valeur: typeof a.valeur === 'number' ? a.valeur : Math.min(Math.max(0, bornes.min), bornes.max), ...bornes };
     }
     case 'objet': return { ...dite, type: 'saisieObjet', champs: (a.champs ?? []).map((c) => saisie(`${id}/${c.nom}`, c)) };
-    case 'texte': return { ...dite, type: 'saisieTexte', valeur: a.valeur == null ? '' : String(a.valeur) };
-    case 'multiligne': return { ...dite, type: 'saisieMultiligne', valeur: a.valeur == null ? '' : String(a.valeur) };
+    case 'texte': return { ...dite, type: 'saisieTexte', valeur: a.valeur == null ? '' : enTexte(a.valeur) };
+    case 'multiligne': return { ...dite, type: 'saisieMultiligne', valeur: a.valeur == null ? '' : enTexte(a.valeur) };
     case 'json': return { ...dite, type: 'saisieJson', valeur: a.valeur == null ? '' : JSON.stringify(a.valeur) };
   }
 }

@@ -9,7 +9,7 @@
  * ENTRÉES (lues et écrites, rien d'autre) :
  *   - `src/data/activities.json`, `src/data/trappings.json` (ops, `JSON.stringify(doc, null, 2)`) ;
  *   - `projets/jeu-de-role/campagnes/arene/arene-projet.json` (effet de scène, `JSON.stringify(doc, null, 1)` + saut de
- *     ligne final ; sa source d'authoring `projets/jeu-de-role/campagnes/arene/zones8-13.mjs` porte déjà `nature`).
+ *     ligne final).
  *
  * IDEMPOTENT : un `corruptionExposure` sans `skill` est migré ou n'a rien à migrer ; rejouée sur
  * l'état final, la migration n'écrit rien et sort 0.

@@ -8,7 +8,7 @@ import { loadoutCreate, loadoutSetSlot } from '../../engine/items/lots';
 import { recomputeLoadout } from '../../engine/items/armesDuPorteur';
 import { emptyNarratif } from '../../noyau/monde/campaignNarratif';
 import { objetDuNarratif } from '../../noyau/monde/resolveursDuNarratif';
-import type { DescRef } from '../../data/schemas/source/decoupe';
+import type { DescRef } from '../../data/schemas/grammaire/valeurs/prose';
 import { entree as trappingEntree } from '../../data/schemas/defs/objets/trappings';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';

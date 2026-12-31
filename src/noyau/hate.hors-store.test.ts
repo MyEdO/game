@@ -13,7 +13,7 @@ import type { CastResult } from '../engine/magic';
 import { findSpellById } from '../data';
 import { effectiveMovement } from '../engine/encumbrance';
 import type { Combatant } from '../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
 
@@ -21,13 +21,13 @@ import { PASSE } from './laissezPasser.testkit';
 const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 };
 
 const lanceur = (): Combatant =>
-  (blessuresSurLeProfil({
+  (combattantDeTest({
     id: 'mage', label: 'mage', camp: 'ennemis', characteristics: { ...CHARS },
     wounds: blessuresDeBase(40), advantage: elanFixe(0), conditions: [], traumas: [], criticalWounds: 0,
     weapons: [], items: [], skills: [], talents: [], traits: [], movement: 4, bodyShape: 'humanoide',
     pos: { x: 0, y: 0 }, fate: 0, resolve: 3, engagedWith: [], size: 'moyenne', activeEffects: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
-  }) as unknown as Combatant);
+  }));
 
 let banc: Banc;
 

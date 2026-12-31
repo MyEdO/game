@@ -22,6 +22,7 @@ import type { Combatant, ItemInstance } from '../engine/types';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { sourceDeLaGraine } from './rollSeam';
 import { attaqueEnCours } from './combat/attaqueEnCours';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -142,7 +143,7 @@ describe('set réellement DÉSARMÉ : les Mains nues reviennent', () => {
 
 describe('invariant « jamais sans arme » + statbloc', () => {
   it('sans objet NI loadout : `recomputeLoadout` rend Mains nues (aucun combattant sans arme)', () => {
-    const c = { id: 'x', label: 'X', camp: 'groupe', items: [], characteristics: { force: 30, endurance: 30 } } as unknown as Combatant;
+    const c = combattantDeTest({ id: 'x', label: 'X', camp: 'groupe', items: [], characteristics: { force: 30, endurance: 30 } });
     recomputeLoadout(c);
     expect(c.weapons.map((w) => w.label)).toEqual(['Mains nues']);
   });

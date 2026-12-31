@@ -58,6 +58,7 @@ import { bus, EVT } from './bus';
 import { surfaceTientLaMain } from './modalArbiter';
 import { refuserGeste } from './refusVisible';
 import { avecLeContexteDEtat, type FlowTest } from '../engine/flowCore';
+import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { hasAutoClimb, hasClimbFullSpeed } from '../engine/traits/dispatch';
 import { chuteSurEchecDEscalade, planClimb, type EscaladeEnAttente } from './monde/climbMove';
 import { barreAuGroupe, gesteDuPortail, poserLeGroupe, type GesteDuPortail } from './marcheDuGroupe';
@@ -298,10 +299,11 @@ function ouvrirLEscaladeDuGroupe(get: Get, set: Set, meneur: Combatant, test: Fl
   const { catalogue: cat } = get();
   const grimpeurs = tombantsDe(get, null, meneur).filter((c) => estDebout(c) && (!requiertGrimpeur || estGrimpeur(c, cat)));
   const label = dataLabel(garanti(test.label, meneur.id, 'libellé de l’escalade'));
+  const difficulteDe = (c: Combatant) => resoudreFlowTest(test, { cc: combatConditionCtx(c, {}, faitsDuLieu(get)), sujet: c, catalogue: cat }).difficulty;
   const etape = buildBand(get, {
     id: `${ESCALADE_DU_GROUPE_KIND}-${compteurDeSequence(get(), 'test')}`, kind: ESCALADE_DU_GROUPE_KIND, label,
-    difficulty: garanti(test.difficulty, meneur.id, 'Difficulté de la paroi'),
-    porteurs: grimpeurs.map((actor) => ({ actor, ligne: { test } })),
+    difficulty: difficulteDe(meneur),
+    porteurs: grimpeurs.map((actor) => ({ actor, difficulty: difficulteDe(actor), ligne: { test } })),
     stake: garanti(test.stake, meneur.id, 'enjeu de l’escalade'),
     meta: { escaladeDuGroupe: escalade },
   });

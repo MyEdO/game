@@ -16,7 +16,7 @@ import { deDeCombat } from './ouvertureDuTour.testkit';
 import { draineEtapes } from './cascade.testkit';
 import { reluDans } from './combatDeTest.testkit';
 import { etatDeTourNeuf } from './combat/tour';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { sourceDeLaGraine } from './rollSeam';
 import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
@@ -31,14 +31,14 @@ poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
  */
 // Caractéristiques COMPLÈTES (un vrai Combatant en a 10) : sans FM, le Test de Calme de récupération du
 // Brisé — joué au même `onRoundEnd` — calculait sur une carac absente (NaN) et corrompait l'État.
-const mk = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
-  id: 'x', name: 'X', camp: 'ennemis',
+const mk = (over: Partial<Combatant> = {}): Combatant => combattantDeTest({
+  id: 'x', label: 'X', camp: 'ennemis',
   characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
   skills: [], talents: [], traits: [],
-  conditions: [], activeEffects: [], liveTraits: [], weapons: [], armour: { corps: 0 },
+  conditions: [], activeEffects: [], liveTraits: [], weapons: [],
   wounds: blessuresDeBase(10), advantage: elanFixe(0),
   ...over,
-})) as unknown as Combatant;
+});
 
 const get = ((c: Combatant) => () => ({ battle: { combatants: [c] } })) as never;
 const fire = (c: Combatant) => fireTriggers((get as (c: Combatant) => unknown)(c) as never, c, 'onRoundEnd', {});

@@ -16,7 +16,7 @@ import type { Combatant, Weapon } from '../../engine/types';
 import type { AttackResult } from '../../engine/combat';
 import { emptyScene } from '../monde/scene';
 import { hasCondition } from '../../engine/conditions';
-import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from '../../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { donneeDe, faitDEtat, faitDePerte, TOUCHE_DE_TEST } from '../../engine/journal.testkit';
 import { faitsDe } from '../../engine/faits';
 import { critEntryCodexCategory } from '../../engine/critical';
@@ -37,12 +37,12 @@ const GRIFFES = { label: 'Griffes', type: 'melee', damage: { plusBF: true, flat:
 const PISTOLET = { uid: 'pist', label: 'Pistolet', type: 'distance', damage: { flat: 8 }, qualities: [{ id: 'poudre-noire' }] } as unknown as Weapon;
 
 const combattant = (p: Partial<Combatant>): Combatant =>
-  (blessuresSurLeProfil({
+  (combattantDeTest({
     characteristics: CHARS, wounds: blessuresDeBase(15), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
     engagedWith: [], pos: { x: 0, y: 0 }, size: 'moyenne', weapons: [GRIFFES], items: [], fate: 0, traumas: [], critEntriesSuffered: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, bodyShape: 'humanoide',
     ...p,
-  }) as unknown as Combatant);
+  }));
 
 /** « Hardi », héros sans État. */
 const hardi = (avantage = 0) => combattant({ id: 'h1', label: 'Hardi', camp: 'groupe', advantage: elanFixe(avantage)});

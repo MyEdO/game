@@ -5,11 +5,12 @@ import type { Combatant, ItemInstance, Weapon } from './types';
 import { REACH_LABELS } from './types';
 import { type GabaritDObjet } from './items/gabarit';
 import { unarmedWeapon } from './items/mainsNues';
+import { combattantDeTest } from './combattantDeTest.testkit';
 
 // « Actuellement équipé » = l'arme tenue dans le set actif (Weapon dérivés `c.weapons`) ; l'armure reste pilotée
 // par `items.equipped`. On modélise donc l'équipement courant via `weapons` (armes) et `items` (armure).
 const hero = (p: { weapons?: Partial<Weapon>[]; items?: Partial<ItemInstance>[] }): Combatant =>
-  ({ id: 'h', name: 'H', weapons: (p.weapons ?? []) as Weapon[], items: (p.items ?? []) as ItemInstance[] } as unknown as Combatant);
+  (combattantDeTest({ id: 'h', label: 'H', weapons: (p.weapons ?? []) as Weapon[], items: (p.items ?? []) as ItemInstance[] }));
 const it_ = (p: Partial<ItemInstance>): ItemInstance =>
   ({ uid: p.uid ?? 'n', label: 'X', kind: 'melee', qualities: [], enc: 0, equipped: false, ...p } as ItemInstance);
 

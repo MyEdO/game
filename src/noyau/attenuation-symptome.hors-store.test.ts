@@ -23,7 +23,7 @@ import { stacks, syncDerivedConditions, projeterLesEtats } from '../engine/condi
 import { purgeClockEffects } from './entretien/horloge';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import type { Combatant } from '../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 
 poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
@@ -33,13 +33,13 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /** Un fiévreux (Grave) : la Fièvre lui porte l'État Inconscient (LDB 20 l.164). */
 const fievreux = (): Combatant => {
-  const c = blessuresSurLeProfil({
+  const c = combattantDeTest({
     id: 'h', label: 'Fiévreux', camp: 'groupe', resolve: 2,
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     diseases: [contractDisease('pneumonie-de-test', { incubation: 'instant', duration: enJours(40) })!],
-  }) as unknown as Combatant;
+  });
   const dz = c.diseases![0];
   dz.symptoms = dz.symptoms.map((s) => (s.symptom === 'fievre' ? { ...s, gravite: 'grave' as const } : s));
   syncDerivedConditions(c);

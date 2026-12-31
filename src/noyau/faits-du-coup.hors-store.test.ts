@@ -21,7 +21,7 @@ import { reserveOuVerse } from '../engine/advantagePool';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { weaponFromItem } from '../engine/items/lots';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { blessuresSurLeProfil, blessuresDeBase, distraitDeTest } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, distraitDeTest, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { AttackResult } from '../engine/combat';
 import type { FaitApplique } from '../engine/faits';
 import type { Combatant, HitLocation, Weapon } from '../engine/types';
@@ -43,12 +43,12 @@ const HACHE: Weapon = { label: 'Hache', type: 'melee', damage: { plusBF: true, f
 const SHIELD: Weapon = { ...weaponFromItem(itemFromTrappingById('bouclier', idsDeTest)!), label: 'Bouclier', trappingId: 'bouclier', type: 'melee', qualities: [{ id: 'protectrice', value: 2 }] } as Weapon;
 
 const mk = (id: string, camp: Combatant['camp'], over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({
-    id, name: id, label: id, camp, important: true, characteristics: { ...CHARS }, wounds: blessuresDeBase(30),
+  (combattantDeTest({
+    id, label: id, camp, important: true, characteristics: { ...CHARS }, wounds: blessuresDeBase(30),
     advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [], traits: [], engagedWith: [], size: 'moyenne',
     weapons: [], items: [], criticalWounds: 0, fate: 0, armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     ...over,
-  }) as unknown as Combatant);
+  }));
 
 /** Hardi (héros, 1 Avantage, Hache) contre la Brute (ennemi, 2 Avantages, 2 PA de statbloc au Corps). */
 const hardi = (over: Partial<Combatant> = {}) => mk('h1', 'groupe', { weapons: [HACHE], advantage: elanFixe(1), pos: { x: 0, y: 0 }, ...over });

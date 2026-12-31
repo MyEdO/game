@@ -22,8 +22,9 @@ import { facingToward, secteurDe } from '../../geometry/dir8';
 import type { Combatant } from '../../engine/types';
 import type { SizeCategory } from '../../engine/size';
 import { LIVRE_DE_SCENE } from './sceneCatalogue.testkit';
+import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 
-const C = (x: number, y: number, size?: SizeCategory): Combatant => ({ pos: { x, y }, size }) as unknown as Combatant;
+const C = (x: number, y: number, size?: SizeCategory): Combatant => combattantDeTest({ pos: { x, y }, size });
 
 const cotes = { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 2, enorme: 3, monstrueuse: 4 };
 const catalogueDesEmpreintes = (footprintSide = cotes) => catalogueDeTest({

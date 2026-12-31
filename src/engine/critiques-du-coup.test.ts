@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { critiquesDuCoup, relanceLaLocalisation, estUnCoupCritique, porteurDeCritique, type CauseCoupCritique, type JeuDeCritique } from './critical';
 import { resetRule, setRule } from './policy';
 import type { Combatant } from './types';
-import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from './combattantDeTest.testkit';
+import { blessuresDeBase, FICHE_DE_TEST, combattantDeTest } from './combattantDeTest.testkit';
 import { tableDeLaCoque } from './shipBuild';
 import { vehicleCombatant } from './vehicle';
 import { findVehicleById } from '../data';
@@ -10,7 +10,7 @@ import { findVehicleById } from '../data';
 // #1595 c.6220635824, c.6221792068, c.6219992594 — le compte des Blessures critiques d'un coup.
 
 const porteur = (p: Partial<Combatant>): Combatant =>
-  (blessuresSurLeProfil({ id: 'c', label: 'Cible', camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, important: true, conditions: [], talents: [], skills: [], characteristics: { endurance: 30, force: 30, agilite: 30, initiative: 30, 'force-mentale': 30 }, wounds: blessuresDeBase(10), ...p }) as unknown as Combatant);
+  (combattantDeTest({ id: 'c', label: 'Cible', camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, important: true, conditions: [], talents: [], skills: [], characteristics: { endurance: 30, force: 30, agilite: 30, initiative: 30, 'force-mentale': 30 }, wounds: blessuresDeBase(10), ...p }));
 
 const personnage = porteur({});
 const figurant = porteur({ important: false });

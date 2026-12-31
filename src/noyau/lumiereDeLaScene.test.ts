@@ -8,9 +8,9 @@ import { emptyScene, type Scene } from './monde/scene';
 import { MISSING_TONE } from './monde/volume/missing';
 import { couleurDeMatiere } from './monde/volume/matieres';
 import { posesDesDecors } from './monde/volume/volume';
-import type { Combatant } from '../engine/types';
 import type { TravelPlan } from './travelFlow';
 import { AUCUN_VOYAGE, voyageSous } from './meteoDuLieu.testkit';
+import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
 const CAT = catalogueDeTest(LIVRE_D_AMBIANCE);
 const ambiance = CAT['ambiance.json'];
@@ -165,7 +165,7 @@ describe('lumiereDeLaScene', () => {
   });
 
   it('une source portée porte la clé de son porteur, `portee/<id>` (#3811)', () => {
-    const porteur = { id: 'mage', camp: 'groupe', pos: { x: 1, y: 1 }, wounds: { current: 10, max: 10 }, conditions: [], traits: [], talents: [], activeEffects: [{ light: { radiusM: 6 } }] } as unknown as Combatant;
+    const porteur = combattantDeTest({ id: 'mage', camp: 'groupe', pos: { x: 1, y: 1 }, wounds: blessuresDeBase(10), conditions: [], traits: [], talents: [], activeEffects: [{ label: 'Lumière', bonus: 0, duration: { scale: 'permanent' }, light: { radiusM: 6 } }] });
     const { sources } = lumiereDeLaScene({ ...etat(emptyScene('scene-test', 4, 4, CAT), MIDI), party: [porteur] }, 'tactique', CAT);
     expect(sources.map((source) => source.cle)).toEqual(['portee/mage']);
   });

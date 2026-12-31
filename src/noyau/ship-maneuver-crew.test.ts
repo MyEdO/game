@@ -1,9 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { deriveManeuverFromCrew } from './shipManeuver';
 import type { Combatant } from '../engine/types';
+import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
 const mkShip = (): Combatant =>
-  ({ id: 'ship', name: 'Navire', creatureId: 'bateau-de-patrouille', conditions: [], wounds: { current: 50, max: 50 } }) as unknown as Combatant;
+  combattantDeTest({ id: 'ship', label: 'Navire', creatureId: 'bateau-de-patrouille', conditions: [], wounds: blessuresDeBase(50) });
 
 describe('Manœuvre = Test d’équipage (MDG 73)', () => {
   it('deriveManeuverFromCrew : le total d’équipage est le DR de Navigation ; le virage réussit si DR final ≥ 1 (ch.14)', () => {

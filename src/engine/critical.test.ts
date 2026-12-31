@@ -28,7 +28,7 @@ import { tablesDeLocalisation } from '../data';
 import type { Combatant, HitLocation } from './types';
 import { desEnSuite, desDuTest } from './dice.testkit';
 import { LOCALISATIONS_DE_COUP } from './types';
-import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { entreeDeFait, faitsDe } from './faits';
 import { campOf } from './relations';
 import type { EntreeDuJournal } from './journal';
@@ -46,12 +46,12 @@ function seq(...values: number[]): RNG {
 }
 
 const cible = (E = 30): Combatant =>
-  (blessuresSurLeProfil({
-    id: 't', name: 'Cible', label: 'Cible', camp: 'ennemis',
+  combattantDeTest({
+    id: 't', label: 'Cible', camp: 'ennemis',
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: E, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12, 0),
     conditions: [], skills: [], traumas: [], critEntriesSuffered: [], bodyShape: 'humanoide',
-  })) as unknown as Combatant;
+  });
 
 const LOCS: readonly HitLocation[] = LOCALISATIONS_DE_COUP;
 const JEUX: JeuDeCritique[] = ['ldb', 'aa'];

@@ -3,8 +3,9 @@ import { estATirer, isFumble, incidentDeTir, lireLesOups, oupsTire, desDOups, CL
 import { EXPLOSION_DE_TEST, OUPS_DE_TEST, RATE_DE_TEST } from './oups.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { oupsTable, oupsMisfire } from '../data/schemas/catalogue/oups';
-import type { Combatant, Weapon } from './types';
+import type { Weapon } from './types';
 import { t } from '../i18n';
+import { combattantDeTest } from './combattantDeTest.testkit';
 
 const sword: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] };
 const pistol: Weapon = { label: 'Pistolet', type: 'distance', damage: { plusBF: false, flat: 9 }, qualities: [{ id: 'pistolet' }], subType: 'poudre-noire', range: 20 };
@@ -122,7 +123,7 @@ describe('incidentDeTir au cœur 5e (CRB 036 l.102-113)', () => {
 });
 
 describe('desDOups — la grappe d’une Maladresse, dans l’ordre', () => {
-  const porteur = { id: 'p', label: 'p', camp: 'groupe', items: [], weapons: [] } as unknown as Combatant;
+  const porteur = combattantDeTest({ id: 'p', label: 'p', camp: 'groupe', items: [], weapons: [] });
 
   it('la table se tire d’abord, seule ; tirée, la Maladresse est sa rangée', () => {
     const d = desDOups(porteur, sword, { tableau: 'oups', jetDuTest: 33 }, new Map(), CAT);

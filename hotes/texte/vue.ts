@@ -102,6 +102,7 @@ import type { IdDeLieu } from '../../src/lib/idDeLieu';
 import { avecSigne } from '../../src/lib/avecSigne';
 import { coupeAuMot } from '../../src/lib/coupeAuMot.mjs';
 import { appelEcrit, RENDRE_LA_VISITE } from './outils';
+import { enTexte } from '../../src/lib/enTexte';
 
 /** Les bornes de chaque sortie (#2898, M2) : toute ligne tient en `largeur` caractères ; chaque commande a son nombre
  *  de lignes au plus, donc ses caractères au plus (`caracteresAuPlus`) ;
@@ -193,7 +194,7 @@ export function projeter(etat: EtatPourLaProjection, pas: number, journal: numbe
     const choixNommes = interlude.heros.flatMap(({ id, composition, pratiquer }) => {
       const composes = composition.filter((c) => c.axe !== 'activite');
       const vues = [...composes.flatMap((c) => c.valeurs.map((v) => ({ ...v, libelle: `${c.libelle}, ${v.libelle}${v.choisie ? ' (choisi)' : ''}` }))), ...(composes.length && pratiquer ? [pratiquer] : [])];
-      return vues.map((v) => ({ key: `${id} · ${v.geste.args[1]} ${v.geste.args[2]}`, label: `${avecCout(v.libelle, v.cout)}${v.refus ? ` · fermé : ${humanizeRefus(v.refus, catalogueDu(etat))}` : ''}` }));
+      return vues.map((v) => ({ key: `${id} · ${enTexte(v.geste.args[1])} ${enTexte(v.geste.args[2])}`, label: `${avecCout(v.libelle, v.cout)}${v.refus ? ` · fermé : ${humanizeRefus(v.refus, catalogueDu(etat))}` : ''}` }));
     });
     return { ...projection, fenetre: { ...fenetre, choixNommes } };
   }

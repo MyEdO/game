@@ -61,6 +61,7 @@ import { conditionSchema } from './conditions';
 import { noeudDeTest } from './tests';
 import type { LienRecursif, Condition, cibleDeFeuilleSchema } from './conditions';
 import { effectTargetingSchema, effectTriggerSchema } from './declencheurs';
+import { enTexte } from '../../../../lib/enTexte';
 
 /** La feuille `noeud` d'un payload au dialecte du Péché : `formulaSchema` (facultative ou non) devient `formulaSinSchema`. */
 export const feuilleAuPeche = (noeud: z.ZodType): z.ZodType =>
@@ -237,7 +238,7 @@ export function unionDesOps<D extends Readonly<Record<string, z.ZodType>>, R ext
         : [issue]);
     const refus = diagnostics?.cleRefusee?.(v);
     for (const issue of refus ? issues.flatMap(i => nommerCleRefusee(i, refus)) : issues)
-      ctx.addIssue({ ...issue, message: `GameOp « ${op} » : ${issue.message}` });
+      ctx.addIssue({ ...issue, message: `GameOp « ${enTexte(op)} » : ${issue.message}` });
     return z.NEVER;
   };
   const union = marquerProduit(z.transform(lire), 'construire', 'gameOp');

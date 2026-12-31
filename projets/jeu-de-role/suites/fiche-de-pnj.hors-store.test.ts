@@ -12,6 +12,7 @@ import { campagneDuJeu, paquetDuJeu } from '../../../src/noyau/campagneLivree';
 import { ficheDuPorteur } from '../../../src/noyau';
 import { createHero, idsDeTest } from '../../../src/noyau/moteur.testkit';
 import { diligenceCampaign } from '../campagnes';
+import { enTexte } from '../../../src/lib/enTexte';
 
 const paquet = paquetDuJeu(diligenceCampaign);
 const preset = (id: string) => paquet.narratif!.presetsPnj!.find((p) => p.id === id)!;
@@ -38,7 +39,7 @@ const texteDe = (profil: object | undefined): unknown => (profil && 'desc' in pr
 describe('la description d’un personnage, à sa fiche', () => {
   it('un preset de la campagne dit le texte de son profil', () => {
     const desc = texteDe(preset('edo-gustav-fondleburger').profil);
-    expect(String(desc ?? '').length).toBeGreaterThan(40);
+    expect(enTexte(desc).length).toBeGreaterThan(40);
     expect(description(devant('la-diligence', 'gustav'), 'gustav')).toBe(desc);
   });
 

@@ -30,7 +30,7 @@ import { makeRNG, type RNG, d100 } from './dice';
 import { politiqueDIncantation } from './politiqueDIncantation';
 import { effectiveCastingNumber } from './castingNumber';
 import { CAT_DE_SORTS, sortDeTest } from './grimoireCatalogue.testkit';
-import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
 
@@ -115,7 +115,7 @@ const ON = catalogueDeTest({ ...LIVRE_D_INCANTATION, 'arcane-phenomena.json': TE
 
 const spell = (domainId: string | null) => (domainId === null ? {} : { domain: { id: domainId } });
 const sorcier = (talents: { talentId: string; spec?: string }[] = []): Combatant =>
-  ({ id: 'c1', label: 'Sorcier', talents } as unknown as Combatant);
+  (combattantDeTest({ id: 'c1', label: 'Sorcier', talents: talents.map((x) => ({ times: 1, ...x })) }));
 
 /** Le DR du lieu à un Test : la somme de ses lignes. */
 const environmentTestDR = (...lu: Parameters<typeof lignesDuLieu>): number => sommeDesModificateursDR(lignesDuLieu(...lu));
@@ -363,15 +363,15 @@ describe('sites arcaniques nommés (folios 200-204)', () => {
 describe('câblage — l’Incantation, son estimation et la Focalisation lisent le lieu', () => {
 
   const mk = (p: Partial<Combatant> = {}): Combatant =>
-    (blessuresSurLeProfil({
+    (combattantDeTest({
       id: 'c', label: 'Sujet', camp: 'groupe',
       characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 90, sociabilite: 30 },
       wounds: blessuresDeBase(14), advantage: elanFixe(0), conditions: [], movement: 4,
       weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
-      skills: [{ id: 'langue', spec: 'magick', advances: 5 }, { id: 'focalisation', advances: 5 }],
+      skills: [{ id: 'langue', characteristic: 'intelligence', spec: 'magick', advances: 5 }, { id: 'focalisation', characteristic: 'force-mentale', advances: 5 }],
       talents: [], spells: [], xp: 0,
       ...p,
-    }) as unknown as Combatant);
+    }));
 
   const feu = { id: 's', label: 'Flamme d’essai', domain: { id: 'feu' }, cn: 0, range: null, target: 1, duration: null, damage: 0, desc: '' };
   const lieu = { saturationLevelId: 'elevee', dominantWinds: ['feu'] };

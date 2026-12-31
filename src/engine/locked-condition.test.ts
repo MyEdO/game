@@ -22,7 +22,7 @@ import { tirerAuDe } from './miscast.testkit';
 import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { schema as etatsSchema } from '../data/schemas/defs/combat/etats';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { conditionLockCtx } from './actorView';
 import { evalCondition, flattenFlow } from './flowCore';
 import { itemFromTrappingById } from './items/gabarit';
@@ -45,11 +45,11 @@ function ajouter(c: Combatant, id: string, valeur = 1, verrou?: ConditionLocks, 
 const rangees = () => (cat['criticals.json'] ?? []).flatMap((d) => d.entries);
 
 function mk(): Combatant {
-  return blessuresSurLeProfil({
-    id: 'x', name: 'X', camp: 'groupe', characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-    conditions: [], activeEffects: [], skills: [], talents: [], traits: [], weapons: [], armour: [],
+  return combattantDeTest({
+    id: 'x', label: 'X', camp: 'groupe', characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
+    conditions: [], activeEffects: [], skills: [], talents: [], traits: [], weapons: [], 
     wounds: blessuresDeBase(10), advantage: elanFixe(0),
-  }) as unknown as Combatant;
+  });
 }
 
 const noHemo: Condition = { kind: 'compare', subject: { who: 'target', etat: 'hemorragique' }, op: '==', value: 0 };

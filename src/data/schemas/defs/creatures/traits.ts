@@ -25,6 +25,7 @@ import { champsDAura, psychParTailleSchema, reussiteDOfficeSchema, substitutionD
 import { exigerLeRenduDuGeste, type EntreeAGeste } from '../../grammaire/mecanique/usages';
 import { mecaniqueDe, passifsDe } from '../../grammaire/mecanique/opsRecursives';
 import { porteLaCondition, REGIMES_DES_EFFETS_DECLENCHES } from '../../grammaire/mecanique/regimes';
+import { enTexte } from '../../../../lib/enTexte';
 
 export const file = 'traits.json';
 export const famille = 'entite';
@@ -406,7 +407,7 @@ const doc = document(
         }
         // MyEdO/game#6968
         if (!v.indice && litLIndiceDeLInstance([v.effects, (v as { variants?: unknown }).variants]))
-          ctx.addIssue({ code: 'custom', path: ['indice'], message: `Trait « ${v.id} » : un effet lit l’Indice de l’instance (${INDICE_TEMPLATE}) ; le Trait déclare son « indice ».` });
+          ctx.addIssue({ code: 'custom', path: ['indice'], message: `Trait « ${enTexte(v.id)} » : un effet lit l’Indice de l’instance (${INDICE_TEMPLATE}) ; le Trait déclare son « indice ».` });
         for (const e of (v as { effects?: { trigger: string; flow: unknown }[] }).effects ?? []) {
           if (porteLaCondition(e.flow, 'allieAuContact') && e.trigger !== 'onRoundStart') {
             ctx.addIssue({ code: 'custom', message: `Condition « allieAuContact » sur le déclencheur « ${e.trigger} » : elle ne se lit qu'au début du Round (onRoundStart, LDB 85 l.335).` });

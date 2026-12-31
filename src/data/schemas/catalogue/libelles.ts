@@ -31,6 +31,7 @@ import { tablesDIncidentDeTir } from './oups';
 import { rangeesDeCritiqueDeCoque } from './shipCriticals';
 import { estDotationDArgent, estMention, type BrancheDeDotation, type ObjetMagiqueOffert } from './objets';
 import type { SkillRef, TalentDeProfil } from './refFormatLivre';
+import { enTexte } from '../../../lib/enTexte';
 
 /** Nature d'une entité dont l'ABSENCE est atteignable en jeu (#1906) : héros sorti du groupe, combattant
  *  sorti du combat, lieu effacé de la carte, navire retiré du catalogue, saison sans fiche météo. */
@@ -150,7 +151,7 @@ export function entryKey(e: Record<string, unknown>, cat: Catalogue): PlayerText
     return typeof carriere === 'string' && typeof n?.niveau === 'number' ? [`${libelleDe('careers', carriere, cat)} · N${n.niveau}`] : [];
   });
   if (places.length) return dataLabel([ouListe(places), e.label].join(' ').trim());
-  return dataLabel(String(e.label ?? e.id ?? ''));
+  return dataLabel(enTexte(e.label ?? e.id));
 }
 
 export type SpecEntry = NonNullable<EntreeDuDataset<'skills'>['specs']>[number];

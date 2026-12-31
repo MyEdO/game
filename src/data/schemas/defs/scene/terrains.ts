@@ -21,6 +21,7 @@ import { tuileDeMotifSchema } from '../../grammaire/valeurs/plages';
 import { ref, refs } from '../../grammaire/ref';
 import { kitDEscalierSchema } from './structureAppearance';
 import type { RangeeDe } from '../../../../engine/ruleRefs';
+import { enTexte } from '../../../../lib/enTexte';
 
 /** La face d'une case qu'une tuile de motif habille : le losange du dessus, chaque étage des flancs d'une case levée, ou
  *  l'étage du sommet de ces flancs, qui porte ce qui déborde du dessus (gazon, mousse, corniche de neige). */
@@ -61,7 +62,7 @@ const doc = document(
       .string()
       .length(1, {
         error: (iss) =>
-          `glyphe d’authoring « ${String(iss.input)} » : UN SEUL caractère — c'est le char qui pose ce terrain dans une carte ASCII`,
+          `glyphe d’authoring « ${enTexte(iss.input)} » : UN SEUL caractère — c'est le char qui pose ce terrain dans une carte ASCII`,
       })
       .optional(),
     swatch: couleurHexSchema,

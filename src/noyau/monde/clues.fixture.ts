@@ -8,7 +8,7 @@ import { emptyNarratif } from './campaignNarratif';
 import { emptyScene, type Scene } from './scene';
 import type { Indice, NarratifBlock } from '../../data/schemas/defs-scenes/narratif';
 import type { Combatant } from '../../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 
 export const IND: Indice = {
   id: 'ind-lettre',
@@ -42,13 +42,13 @@ export const narratif: NarratifBlock = {
 };
 
 export function hero(): Combatant {
-  return (blessuresSurLeProfil({
+  return combattantDeTest({
     id: 'a', label: 'A', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: ELAN_NUL, conditions: [], weapons: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     items: [], skills: [], talents: [], movement: 4,
-  })) as unknown as Combatant;
+  });
 }
 
 export function fixtureScene(id: string): Scene {

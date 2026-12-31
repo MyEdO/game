@@ -28,6 +28,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { PLAT_BORD, platBordDuLivreDeTest, vehiculeDuLivreDeTest } from '../noyau/navireDuLivreDeTest.testkit';
+import { combattantDeTest } from './combattantDeTest.testkit';
 
 /**
  * EFFETS des Traits & Améliorations de navire (MDG 54-58) — DATA-DRIVEN : les valeurs vivent dans le catalogue
@@ -276,7 +277,7 @@ describe('couvert de pont : la Pénalité de Couvert de la Structure que l’Am�
     'naval-traits.json': [amelioration('bordage-de-test', 'bordage-de-test'), amelioration('blindage-de-test', 'blindage-de-test'), amelioration('gouvernail-de-test')],
   });
   /** Coque portant les Améliorations `upgrades` (par instance, `hullNavalTraits`). */
-  const coque = (upgrades: { id: string }[]): Combatant => ({ id: 'h', upgrades }) as unknown as Combatant;
+  const coque = (upgrades: { id: string }[]): Combatant => combattantDeTest({ id: 'h', upgrades });
 
   it('Difficile (−20) → couverture moyenne (MSRC 39 l.107) ; Très Difficile (−30) → couverture totale (MSRC 39 l.83, MDG 56 l.170)', () => {
     expect(navalDeckCover([{ id: 'bordage-de-test' }], CAT)).toBe('moyenne');
@@ -308,7 +309,7 @@ describe('couvert de pont : la Pénalité de Couvert propre au type de coque (AA
     ],
   });
   /** La coque du type `type`, portant les Améliorations `upgrades`. */
-  const coque = (type: string, upgrades: { id: string }[] = []): Combatant => ({ id: 'h', creatureId: type, upgrades }) as unknown as Combatant;
+  const coque = (type: string, upgrades: { id: string }[] = []): Combatant => combattantDeTest({ id: 'h', creatureId: type, upgrades });
 
   it.each([
     ['coque-complexe', 'imparfaite'],

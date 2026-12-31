@@ -27,6 +27,7 @@ import type { PayloadDeclare, ChampAChoixDeclare, ChampReserveDeclare } from './
 import type { DeclarationsDOps } from './opsRecursives';
 import type { RegimeDuChamp } from './typesDesOps';
 import type { Condition } from './conditions';
+import { enTexte } from '../../../../lib/enTexte';
 
 type ChampsAChoixDe<K extends string, D> = D extends PayloadDeclare<infer F>
   ? { [C in keyof F & string]: F[C] extends ChampAChoixDeclare ? `${K}.${C}` : never }[keyof F & string]
@@ -214,7 +215,7 @@ export function refusSansDuree(op: unknown): string | undefined {
     : op.op === 'grantSymptom' && op.disease == null ? 'un symptôme octroyé sans maladie'
       : op.op === 'intoxicate' && op.ivre === true ? 'une Ivresse d’emblée (« ivre »)'
         : op.op === 'gesteOffert' && op.sansEcheance !== true ? 'un geste offert' : undefined;
-  return porte && `op « ${op.op} » : ${porte} exige une durée, de l’op ou de sa source.`;
+  return porte && `op « ${enTexte(op.op)} » : ${porte} exige une durée, de l’op ou de sa source.`;
 }
 
 /** Les refus (`refusSansDuree`) des ops de `noeud`, à toute profondeur : ceux d'un porteur sans durée, une

@@ -20,7 +20,7 @@ import { etapeDuGenre } from './cargaison.testkit';
 import { lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { emptyScene } from './monde/scene';
 import type { Combatant, Weapon, Main } from '../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, FICHE_DE_TEST, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { findTrappingById } from '../data';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
@@ -50,19 +50,19 @@ const W = (uid: string, hand: Main): Weapon =>
 const CHARS = (cc: number) => ({ 'capacite-de-combat': cc, 'capacite-de-tir': 30, force: 35, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 });
 const ARM = () => ({ tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 });
 
-const mkHero = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
+const mkHero = (over: Partial<Combatant> = {}): Combatant => (combattantDeTest({
   id: 'h', label: 'H', camp: 'groupe', pos: { x: 0, y: 0 }, size: 'moyenne',
   characteristics: CHARS(50), skills: [], talents: [], advantage: elanFixe(0), conditions: [],
   wounds: blessuresDeBase(12),
   weapons: [W('m', 'main'), W('o', 'secondaire')], armour: ARM(), ...over,
-}) as unknown as Combatant);
+}));
 
-const mkFoe = (id: string, x: number): Combatant => (blessuresSurLeProfil({
+const mkFoe = (id: string, x: number): Combatant => (combattantDeTest({
   id, label: id, camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, pos: { x, y: 0 }, size: 'moyenne',
   characteristics: CHARS(30), skills: [], talents: [], advantage: elanFixe(0), conditions: [],
   wounds: blessuresDeBase(10),
   weapons: [{ label: 'Griffe', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] }], armour: ARM(),
-}) as unknown as Combatant);
+}));
 
 function setupBattle(heroOver: Partial<Combatant> = {}) {
   seedBattleRng(1);
@@ -559,7 +559,8 @@ describe('Maniement de deux armes de la machine (LDB 10 l.763-769 ; LDB 14 l.136
         action: null, acted: false, movementUsed: 0, movedPreAction: false, loadoutSwapped: false, reachable: new Map(), over: null } as any,
     });
   }
-  const ennemiAuTalent = (): Combatant => { const e = mkFoe('e', 5); e.pos = { x: 5, y: 5 }; return e; };
+  /** Immobile : son tour finit sur ses frappes, sans dépenser l'Avantage gagné à se désengager. */
+  const ennemiAuTalent = (): Combatant => ({ ...mkFoe('e', 5), pos: { x: 5, y: 5 }, movement: 0 });
   const herosAuto = (id: string, pos: { x: number; y: number }): Combatant => mkHero({ id, pos, aiControlled: true, weapons: [W(`${id}-m`, 'main')] });
   const aLaMain = (id: string) => tientLeTour(g().battle, id);
   /** Poursuit le tour du porteur, étape par étape, jusqu'à ce qu'il rende la main ou qu'une fenêtre de défense la

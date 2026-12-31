@@ -71,7 +71,7 @@ function montage(chapitre, unites) {
  * l'ÉGALITÉ (`aligner`, `ajoute` vide) entre les unités de la desc et celles de l'adresse.
  * `undefined` si elle tient, la divergence sinon.
  * @param {import('../../src/data/schemas/source/decoupe.ts').ChapitreParse} chapitre
- * @param {import('../../src/data/schemas/source/decoupe.ts').DescRef} ref
+ * @param {import('../../src/data/schemas/grammaire/valeurs/prose.ts').DescRef} ref
  * @param {import('../../src/data/schemas/source/decoupe.ts').Unite[]} unites
  * @returns {string|undefined}
  */

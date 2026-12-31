@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { windsModFromRoll, hasSecondeVue, windsModLine } from './windsOfMagic';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import type { Combatant } from './types';
 import { deDesVents } from '../data/schemas/catalogue/vents-tourbillonnants';
+import { combattantDeTest } from './combattantDeTest.testkit';
 
 const catalogue = catalogueDeTest({
   'vents-tourbillonnants.json': {
@@ -48,9 +48,9 @@ describe('windsOfMagic — Tableau des Vents Tourbillonnants (LDB 46 l.186-192)'
   });
 
   it('hasSecondeVue : comparaison DIRECTE par id (talentId), pas hasTalent() littéral', () => {
-    const withTalent = { talents: [{ talentId: 'seconde-vue', times: 1 }] } as unknown as Combatant;
-    const without = { talents: [{ talentId: 'diction-instinctive', times: 1 }] } as unknown as Combatant;
-    const zeroTimes = { talents: [{ talentId: 'seconde-vue', times: 0 }] } as unknown as Combatant;
+    const withTalent = combattantDeTest({ talents: [{ talentId: 'seconde-vue', times: 1 }] });
+    const without = combattantDeTest({ talents: [{ talentId: 'diction-instinctive', times: 1 }] });
+    const zeroTimes = combattantDeTest({ talents: [{ talentId: 'seconde-vue', times: 0 }] });
     expect(hasSecondeVue(withTalent, catalogue)).toBe(true);
     expect(hasSecondeVue(without, catalogue)).toBe(false);
     expect(hasSecondeVue(zeroTimes, catalogue)).toBe(false);

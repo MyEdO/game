@@ -4,6 +4,7 @@ import { distanceDeCombat } from './lineOfSight';
 import { emptyScene } from './scene';
 import type { Combatant } from '../../engine/types';
 import type { SizeCategory } from '../../engine/size';
+import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 
 /**
  * DISTANCE DE COMBAT VERTICALE — `distanceDeCombat(scene, a, b)` = max(distance horizontale d'empreinte,
@@ -13,7 +14,7 @@ import type { SizeCategory } from '../../engine/size';
  */
 
 const mk = (x: number, y: number, h?: number, size?: SizeCategory): Combatant =>
-  ({ id: `${x},${y}`, name: 'c', pos: h ? { x, y, h } : { x, y }, size, conditions: [] }) as unknown as Combatant;
+  combattantDeTest({ id: `${x},${y}`, label: 'c', pos: h ? { x, y, h } : { x, y }, size, conditions: [] });
 
 describe('distanceDeCombat — terme vertical = Δhauteur ÷ mpt', () => {
   it('même (x,y), Δh = 4 m, mpt 2 → 2 cases (pas 0 : atteignable au tir, pas au contact)', () => {
@@ -39,7 +40,7 @@ describe('distanceDeCombat — terme vertical = Δhauteur ÷ mpt', () => {
   });
 
   it('un combattant non posé → Infinity (inchangé)', () => {
-    const ghost = { id: 'g', name: 'g', conditions: [] } as unknown as Combatant;
+    const ghost = combattantDeTest({ id: 'g', label: 'g', conditions: [] });
     expect(distanceDeCombat(null, mk(0, 0, 0), ghost)).toBe(Infinity);
   });
 });

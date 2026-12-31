@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { trappings, type TrappingData } from './index';
-import type { DescRef } from './schemas/source/decoupe';
+import type { DescRef } from './schemas/grammaire/valeurs/prose';
 
 /**
  * Objets maudits (VDM 78 l.15-139) — chacun porte un Bienfait, un Méfait et un Déclencheur.

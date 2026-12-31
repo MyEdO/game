@@ -26,7 +26,7 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { waterSprayCandidates } from '../engine/suffocation';
 import { battementFoes, distraireFoes } from './combatManeuvers';
 import type { Combatant } from '../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { BattleState } from './etat';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import type { GesteDuNoyau, VerbesDeLaBarre } from './actionsDuNoyau';
@@ -113,14 +113,14 @@ describe('#3610 — refusDuGeste : l’offre est la projection du refus de son g
 });
 
 describe('#3610 — Dissiper : le mode s’offre une fois, chaque Sort dissipable porte son geste (LDB 46 l.161-165)', () => {
-  const mk = (id: string, extra: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
-    id, name: id, camp: 'groupe',
+  const mk = (id: string, extra: Partial<Combatant> = {}): Combatant => (combattantDeTest({
+    id, label: id, camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 20 }], talents: [], spells: [], pos: { x: 1, y: 1 },
     ...extra,
-  }) as unknown as Combatant);
+  }));
 
   it('dissipation une fois, dissipation-sort par Sort, son geste admis par le corps qu’il déclare', () => {
     const banc = ouvrirLeBanc();

@@ -8,7 +8,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { triggeredEffectSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { createHero } from '../engine/character';
-import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { makeRNG } from '../engine/dice';
 import { elanFixe } from '../engine/elan.testkit';
 import type { TriggeredEffect } from '../engine/flowCore';
@@ -30,12 +30,12 @@ type Ciblage = TriggeredEffect['on'];
 const perte = (amount: number) => ({ kind: 'effet', effet: { type: 'ops', ops: [{ op: 'wounds', amount, ignoreTB: true, ignoreAP: true }] } }) as TriggeredEffect['flow'];
 const blesse = (on: Ciblage): TriggeredEffect => ({ trigger: 'onMiscast', on, flow: perte(1) });
 
-const creature = (id: string, x: number, traits: string[] = []): Combatant => (blessuresSurLeProfil({
+const creature = (id: string, x: number, traits: string[] = []): Combatant => (combattantDeTest({
   id, label: id, camp: 'ennemis', pos: { x, y: 0 }, porteurDeFiche: { ref: id }, traits: traits.map((t) => ({ id: t })),
   characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
   wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], skills: [], talents: [], weapons: [], items: [],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
-}) as unknown as Combatant);
+}));
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

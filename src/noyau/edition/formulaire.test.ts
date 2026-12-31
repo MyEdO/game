@@ -11,7 +11,8 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { cleDuChapitre, type SourceDeLEdition } from './adresseDeProse';
-import { empreinteDe, parseChapitre, type DescRef, type Fragment } from '../../data/schemas/source/decoupe';
+import { empreinteDe, parseChapitre, type Fragment } from '../../data/schemas/source/decoupe';
+import type { DescRef } from '../../data/schemas/grammaire/valeurs/prose';
 import type { PresetPnj } from '../../data/schemas/defs-scenes/narratif';
 import { emptyNarratif } from '../monde/campaignNarratif';
 import { objetDeCampagne } from '../../scenes/fixtures/objetDeCampagne.testkit';
@@ -103,6 +104,7 @@ import { etablissementDeTest, lieuDeTest, regionDeTest } from '../../engine/lieu
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
 import { idDeFixtureSousCatalogue } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { sourceDeLaGraine } from '../rollSeam';
+import { enTexte } from '../../lib/enTexte';
 
 /** Le catalogue sous lequel le formulaire juge chaque parse. */
 const CAT = catalogueDuProcessus();
@@ -586,7 +588,7 @@ describe('une union sans discriminant se lit Ã  la forme de ses branches : la rÃ
     for (const [actuelle, vers] of [[effet, '1'], [parStatbloc, '0']] as const) {
       const choisie = variantesAChoisir(noeud(actuelle), actuelle.possession)!.find((v) => v.cle === vers)!;
       const ecrite = avecLaValeur(givePossessionSchema, actuelle, ['possession'], choisie.valeur, () => undefined, CAT);
-      if (!ecrite.ok) throw new Error(`${vers} : ${ecrite.refus}`);
+      if (!ecrite.ok) throw new Error(`${vers} : ${enTexte(ecrite.refus)}`);
       expect([varianteCourante(u, ecrite.valeur.possession)?.cle, parserSousCatalogue(givePossessionSchema, ecrite.valeur, catalogueDuProcessus()).success], `${vers} : courante et admise par le parse`).toEqual([vers, true]);
     }
   });

@@ -20,6 +20,7 @@ import { inBattleId } from '../monde/combatants';
 import { COND, poserLEtat } from '../../engine/conditions';
 import { testScene } from '../../scenes/test-fixture';
 import type { Combatant } from '../../engine/types';
+import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 
 const BORD = { x: 0, y: 8 };
 const CENTRE = { x: 8, y: 8 };
@@ -159,7 +160,7 @@ describe('quitter le combat', () => {
 
   it('le cavalier emmène sa monture', () => {
     const banc = rencontre(['h1', 'h2']);
-    const monture = { ...structuredClone(ennemis(banc)[0]), id: 'monture', kind: 'allie', mountable: true, riderId: 'h1', pos: { ...BORD } } as unknown as Combatant;
+    const monture = combattantDeTest({ ...structuredClone(ennemis(banc)[0]), id: 'monture', mountable: true, riderId: 'h1', pos: { ...BORD } });
     banc.getState().battle!.combatants.push(monture);
     combattant(banc, 'h1').mountId = 'monture';
     aSonTour(banc, 'h1', BORD);

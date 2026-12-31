@@ -16,8 +16,7 @@
  * l'`ItemInstance`. Un élément en libellé produit un `{ id: 'Magique' }` absent du registre des
  * qualités : aucune mécanique ne s'applique, aucune erreur n'est levée.
  *
- * ENTRÉES (les trois strates de la MÊME donnée — l'artefact SEUL serait réécrit à la prochaine
- * passe d'auteur, `projets/jeu-de-role/campagnes/arene/generate.mjs` régénérant `arene-projet.json`) :
+ * ENTRÉES :
  *   - `src/data/**.json`               (racine de données)
  *   - `src/scenes/**.json`             (racine de scènes)
  *   - `<x>-projet.json` sous `projets/` (`cheminsDesProjetsLivres`)  (projets livrés — dont l'artefact `arene-projet.json`)

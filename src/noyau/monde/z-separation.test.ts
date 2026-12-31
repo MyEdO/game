@@ -21,7 +21,7 @@ import { makeRNG } from '../../engine/dice';
 import type { Combatant } from '../../engine/types';
 import type { Scene, SceneEntity, SceneEffectZone } from './scene';
 import type { Pt } from './path';
-import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import {
   surLOccupant,
@@ -32,12 +32,12 @@ import {
 const CAT = catalogueDeTest({});
 
 const mk = (id: string, x: number, y: number, z = 0, h = 0): Combatant =>
-  (blessuresSurLeProfil({
+  combattantDeTest({
     id, label: id, camp: 'ennemis', pos: { x, y, ...(z ? { z } : {}), ...(h ? { h } : {}) },
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], traits: [], talents: [], skills: [], weapons: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
-  })) as unknown as Combatant;
+  });
 
 /** Scène 2 étages (10×10) : rez `z:0` au sol (h=0), couche `z:1` un ÉTAGE au-dessus (h=4 m partout,
  *  `METRES_PER_LEVEL`) — même patron que `combat-z-sight.test.ts`/`combatManeuvers-zblind.hors-store.test.ts`. */

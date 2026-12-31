@@ -6,14 +6,14 @@ import { armeALaBandeDuTir, resolveMelee, resolveRanged } from './combat';
 import { cannotDefend, poserLEtat } from './conditions';
 import type { Combatant, Weapon } from './types';
 import { deFixe, desDe } from './dice.testkit';
-import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 
 const rngOf = deFixe;
 
 const mk = (_over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({
+  (combattantDeTest({
     id: 'c',
-    name: 'C',
+    label: 'C',
     camp: 'ennemis',
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 35, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12),
@@ -21,11 +21,11 @@ const mk = (_over: Partial<Combatant> = {}): Combatant =>
     conditions: [],
     skills: [],
     talents: [],
-    weapons: [{ name: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] }],
+    weapons: [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] }],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     movement: 4,
     size: 'moyenne',
-  }) as unknown as Combatant);
+  }));
 
 const sword: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] };
 const bow: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 60, qualities: [] };

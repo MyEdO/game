@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { listerDossier } from '../../scripts/guards/lib/lister.mjs';
 import { CIBLES_PAR_RACINE, genreDeCible, type RacineDeCatalogue } from '../noyau/effets/cibles';
 import type { EffectOp } from '../engine/flowCore';
+import { enTexte } from '../lib/enTexte';
 
 /**
  * CLIQUET de donnée (#1874 C0) : toute feuille `ops` d'une racine de CATALOGUE (`src/data`) porte un `on`
@@ -80,7 +81,7 @@ function feuillesDeCatalogue(fichier: string, json: unknown): Feuille[] {
     for (const [k, v] of Object.entries(o)) walk(v, id, `${chemin}.${k}`, sous);
   };
   for (const entree of Array.isArray(json) ? json : [json]) {
-    walk(entree, String((entree as { id?: unknown })?.id ?? '?'), '', []);
+    walk(entree, enTexte((entree as { id?: unknown })?.id ?? '?'), '', []);
   }
   return out;
 }

@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { appliquerLaRecuperation, resolveRecoverTest } from './recover';
 import type { Combatant } from '../../engine/types';
 import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
-import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { daterLesDurees, retirerLEtat } from '../../engine/conditions';
 import { faitsDe } from '../../engine/faits';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
@@ -10,8 +10,8 @@ import { ouvrirLeBanc } from '../banc.testkit';
 import type { Get } from '../flowTypes';
 
 const mk = (over: Partial<Combatant>): Combatant =>
-  (blessuresSurLeProfil({ id: 'c', name: 'C', camp: 'ennemis', conditions: [], skills: [], characteristics: { force: 40, agilite: 35 } as never,
-     wounds: blessuresDeBase(10), ...over }) as unknown as Combatant);
+  (combattantDeTest({ id: 'c', label: 'C', camp: 'ennemis', conditions: [], skills: [], characteristics: { force: 40, agilite: 35 } as never,
+     wounds: blessuresDeBase(10), ...over }));
 
 const source = { book: 'livre-de-base', page: 167 } as const;
 const etat = { type: 'etats', source, marqueCouleur: '#779966' } as const;

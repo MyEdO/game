@@ -9,7 +9,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { effectiveMovement } from '../../engine/encumbrance';
 import { createHero } from '../../engine/character';
 import type { Combatant } from '../../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 
 // MENEUR du groupe — définition UNIQUE (#1362, lot L1a) : UN id, celui que le plateau dessine, que
 // le regard de première personne porte, qui s'assoit, qui grimpe et qui reçoit le cap d'entrée de
@@ -21,7 +21,7 @@ function hero(
   id: string,
   opts: { dead?: boolean; wounds?: number; conditions?: { id: string; value: number }[]; outOfRencontre?: boolean } = {},
 ): Combatant {
-  return blessuresSurLeProfil({
+  return combattantDeTest({
     id,
     label: id,
     camp: 'groupe',
@@ -29,7 +29,7 @@ function hero(
     dead: opts.dead ?? false,
     conditions: opts.conditions ?? [],
     ...(opts.outOfRencontre ? { outOfRencontre: true } : {}),
-  }) as unknown as Combatant;
+  });
 }
 
 /** INCONSCIENT avec des Blessures restantes : le cas que `dead` seul laissait passer. */

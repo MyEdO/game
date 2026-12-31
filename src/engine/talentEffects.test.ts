@@ -11,7 +11,7 @@ import {
 } from './talentEffects';
 import { blessuresPosees, caracDeProfil } from './characteristics';
 import { passiveMods } from './trauma';
-import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 type Talent = NonNullable<LivreDeTest['talents.json']>[number];
@@ -35,9 +35,9 @@ const cat = catalogueDeTest({
 });
 
 const hero = (over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({
+  combattantDeTest({
     id: 'h',
-    name: 'H',
+    label: 'H',
     camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(13),
@@ -52,7 +52,7 @@ const hero = (over: Partial<Combatant> = {}): Combatant =>
     resilience: 1,
     charAdvances: {},
     ...over,
-  })) as unknown as Combatant;
+  });
 
 describe('« +5 à votre Caractéristique de départ » (LDB 10 — ne compte pas comme Augmentation)', () => {
   it('la Caractéristique du premier `charMod` du Talent ; sans `charMod`, null', () => {

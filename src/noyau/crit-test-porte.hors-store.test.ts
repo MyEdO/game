@@ -17,7 +17,7 @@ import { testScene } from '../scenes/test-fixture';
 import type { Combatant, HitLocation, Trauma, Weapon } from '../engine/types';
 import type { CascadeStep } from './pendings/cascade';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, refusDeSauvegarde, snapshotSave } from './persistance/save';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { avecSequelles } from '../engine/trauma';
 import { actorIn } from './monde/combatants';
 import { donneeDe, faitDEtat, faitDeSequelle, TOUCHE_DE_TEST } from '../engine/journal.testkit';
@@ -44,10 +44,10 @@ const chars = { 'capacite-de-combat': 45, 'capacite-de-tir': 40, force: 35, endu
 const POINGS = { label: 'Poings', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] } as unknown as Weapon;
 
 const mk = (id: string, camp: 'groupe' | 'ennemis'): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, label: id, camp, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
+  (combattantDeTest({ id, label: id, camp, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
      weapons: [], items: [], advantage: elanFixe(0), size: 'moyenne', pos: { x: 0, y: 0 }, wounds: blessuresDeBase(18),
      armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, bodyShape: 'humanoide',
-     traumas: [], critEntriesSuffered: [] }) as unknown as Combatant);
+     traumas: [], critEntriesSuffered: [] }));
 
 /** Combat MINIMAL avec un héros TENU par le siège local — la cadence manuelle est la condition de
  *  surfaçage (`surfaceOf`), rien d'autre. */

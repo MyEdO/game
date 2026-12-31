@@ -2,11 +2,11 @@ import { describe, it, expect } from 'vitest';
 import { crewRoleValue, undercrewPenalty, weeklyCrewWageBrass, soldeDuRole } from './crewMorale';
 import { toBrass, priceToMoney } from './money';
 import { crewRoles, crewTestTypes, findCreatureById, findCrewRoleById } from '../data';
-import { traumaById } from './trauma';
+import { avecSequelles, traumaById } from './trauma';
 import type { Combatant, SkillInstance } from './types';
 import { propulsionsDuNavire } from './shipBuild';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 
 /** Compétence de Navigation d'une Cogue (`propulsionsDuNavire`, MDG 60 l.8-9). */
 const NAVIGATION = propulsionsDuNavire('cogue', undefined, 'maritime', catalogueDuProcessus())[0].competence;
@@ -14,11 +14,11 @@ const NAVIGATION = propulsionsDuNavire('cogue', undefined, 'maritime', catalogue
 /** Combattant d'équipage minimal : caractéristiques + compétences possédées (carac d'instance = Dex pour
  *  un score prévisible : valeur = Dex + avances). Calqué sur le `mk` de skills.test.ts. */
 const mk = (chars: Partial<Record<string, number>>, skills: { id: string; advances: number; spec?: string }[] = []): Combatant =>
-  (blessuresSurLeProfil({
+  combattantDeTest({
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30, ...chars },
     skills: skills.map((s) => ({ ...s, characteristic: 'dexterite' }) as SkillInstance),
     camp: 'groupe', wounds: blessuresDeBase(10), conditions: [], talents: [],
-  })) as unknown as Combatant;
+  });
 
 describe('Catalogue des rôles d’équipage + types de Test (MDG 73) — données verbatim', () => {
   it('chaque rôle porte {id,label,skills≥1,desc}', () => {
@@ -98,7 +98,7 @@ describe('crewRoleValue — la Compétence de propulsion du rôle porte la Spéc
 
 describe('crewRoleValue — sens transmis au Test (Surdité, LDB 18 : « Tests de Perception basés sur l’ouïe » seulement)', () => {
   it('sense "vue" (voir la lumière d’un phare, MDG 64 l.33) : la Surdité NE pénalise PAS la Vigie', () => {
-    const deaf = { ...mk({ dexterite: 40 }, [{ id: 'perception', advances: 0 }]), traumas: [traumaById('surdite', 'tete')] } as Combatant;
+    const deaf = { ...mk({ dexterite: 40 }, [{ id: 'perception', advances: 0 }]), traumas: avecSequelles([], [traumaById('surdite', 'tete')]) };
     const vigie = findCrewRoleById('vigie')!;
     expect(crewRoleValue(deaf, vigie, NAVIGATION).value).toBe(20); // sans sens précisé : pénalité par défaut (conservateur)
     expect(crewRoleValue(deaf, vigie, NAVIGATION, 'ouie').value).toBe(20); // sens auditif explicite : pénalisé

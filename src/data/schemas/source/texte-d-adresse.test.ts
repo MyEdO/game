@@ -4,10 +4,11 @@
 // `Source/` par la porte (`violationsDesLivres`) ; les forges et les verdicts lisent une fixture ou le corpus forgé.
 import { describe, it, expect } from 'vitest';
 import {
-  type ChapitreParse, type DescRef, type Fragment, type Unite,
+  type ChapitreParse, type Fragment, type Unite,
   MIN_FRAGMENT, aligner, estErreur, fichierDuChapitre, fragmentBlocs, fragmentCellule, findAllRuns, findCells, joinNorm, memeTexte, normText, parseChapitre,
   resoudreAdresse, tablesOf, unitesDe, unitesDuBloc, unitesDuTexte,
 } from './decoupe.ts';
+import type { DescRef } from '../grammaire/valeurs/prose.ts';
 import { adressesDuDepot } from '../../../../scripts/source/adresses.mjs';
 import type { LecteurDeLivres } from '../../../../scripts/source/lieux.mjs';
 import { CHAPITRE as CHAPITRE_FORGE, LIVRE as LIVRE_FORGE, corpusForge } from './corpusForge.testkit';

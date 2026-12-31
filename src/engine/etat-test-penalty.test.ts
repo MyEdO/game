@@ -7,7 +7,7 @@ import { incomingAttackLines } from './ops/passifs';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
-import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 
@@ -18,11 +18,11 @@ function ajouter(c: Combatant, id: string, valeur = 1): void {
   poserLEtat(c, id, valeur, cat, { auteur: null });
 }
 
-const mk = (): Combatant => (blessuresSurLeProfil({
-  id: 'x', name: 'X', camp: 'groupe', characteristics: {}, skills: [], talents: [], traits: [],
-  conditions: [], activeEffects: [], liveTraits: [], weapons: [], armour: [],
+const mk = (): Combatant => combattantDeTest({
+  id: 'x', label: 'X', camp: 'groupe', characteristics: {}, skills: [], talents: [], traits: [],
+  conditions: [], activeEffects: [], liveTraits: [], weapons: [], 
   wounds: blessuresDeBase(10), advantage: elanFixe(0),
-})) as unknown as Combatant;
+});
 
 it('fait jouer restrictions et pénalités de déplacement sous le seul catalogue reçu', () => {
   const id: string = 'gel-du-temoin';

@@ -5,9 +5,11 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { contrecoupsDuSort, coutDuPasDeSurincantation, focusSkillFor, lignesDuTestDeMagie } from './magic';
 import type { Combatant } from './types';
+import { combattantDeTest } from './combattantDeTest.testkit';
 
 const cat = catalogueDuProcessus();
-const avec = (spec: string) => ({ skills: [{ id: 'focalisation', spec, characteristic: 'force-mentale', advances: 10 }] }) as Combatant;
+const avec = (spec: string, talents: Combatant['talents'] = []) =>
+  combattantDeTest({ skills: [{ id: 'focalisation', spec, characteristic: 'force-mentale', advances: 10 }], talents });
 const DOMAINES = collectionDuCatalogue('domains', cat).filter((d) => d.dark || d.composant?.prixAuNi);
 const sort = (domaine: string) => collectionDuCatalogue('spells', cat).find((s) => s.famille === 'arcane' && s.domain?.id === domaine && !s.isRitual);
 
@@ -22,7 +24,7 @@ it('un Sort du Feu ne se focalise pas par Dhar', () => {
 
 const CONTRECOUPS = (c: Combatant, s: Parameters<typeof contrecoupsDuSort>[1]) =>
   (['incantation', 'focalisation'] as const).map((test) => contrecoupsDuSort(c, s, test, cat).map((x) => x.source.id).filter((id) => id === 'dhar'));
-const LANCEUR = (talents: { talentId: string; spec?: string }[] = []) => ({ ...avec('dhar'), talents }) as Combatant;
+const LANCEUR = (talents: Combatant['talents'] = []) => avec('dhar', talents);
 
 it('tout Domaine que Dhar canalise en court le contrecoup, au lancer comme en Focalisation, et surincante à 1 DR', () => {
   const canalises = collectionDuCatalogue('domains', cat).filter((d) => d.focalisation?.includes('dhar') && sort(d.id));
@@ -36,12 +38,12 @@ it('tout Domaine que Dhar canalise en court le contrecoup, au lancer comme en Fo
 
 it('un Sort du Chaos sans Domaine le court par la famille de son Talent', () => {
   const sansDomaine = collectionDuCatalogue('spells', cat).find((s) => s.famille === 'chaos' && !s.domain && !s.isRitual)!;
-  expect(CONTRECOUPS(LANCEUR([{ talentId: 'magie-du-chaos', spec: 'tzeentch' }]), sansDomaine)).toEqual([['dhar'], ['dhar']]);
+  expect(CONTRECOUPS(LANCEUR([{ talentId: 'magie-du-chaos', spec: 'tzeentch', times: 1 }]), sansDomaine)).toEqual([['dhar'], ['dhar']]);
 });
 
 it('un Sort d’Arcane commun le court chez un nécromancien, pas chez un sorcier du Feu', () => {
   const commun = collectionDuCatalogue('spells', cat).find((s) => s.famille === 'arcane' && s.commun)!;
-  const mage = (spec: string, canal: string) => ({ ...avec(canal), talents: [{ talentId: 'magie-des-arcanes', spec }] }) as Combatant;
+  const mage = (spec: string, canal: string) => avec(canal, [{ talentId: 'magie-des-arcanes', spec, times: 1 }]);
   expect(CONTRECOUPS(mage('necromancie', 'dhar'), commun)).toEqual([['dhar'], ['dhar']]);
   expect(CONTRECOUPS(mage('feu', 'feu'), commun)).toEqual([[], []]);
 });

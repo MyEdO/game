@@ -604,6 +604,25 @@ test('murs/resolveur-par-libelle : un test ou un script ne nomme aucun résolveu
   }
 })
 
+test('murs/combattant-forge : un test ne fait pas un combattant par double transtypage', () => {
+  const REGLE='murs/combattant-forge'
+  const cas = [
+    ['src/noyau/parite-combattant-forge.test.ts',"export const c={id:'x',name:'x'} as unknown as Combatant;",1],
+    ['src/engine/parite-combattant-forge-never.test.ts',"export const c=f({id:'x'}) as never as Combatant;",1],
+    ['projets/chroniques/suites/parite-combattant-forge-liste.test.ts',"export const c=[{id:'x'}] as unknown as Combatant[];",1],
+    ['hotes/pions/parite-combattant-forge-variable.test.ts',"export const c=o as unknown as Combatant;",1],
+    ['src/noyau/parite-combattant-forge-champ.test.ts',"export const c=[{id:'x'}] as unknown as Combatant['traits'];",0],
+    ['src/noyau/parite-combattant-forge-simple.test.ts',"export const c={...h,fate:2} as Combatant;",0],
+    ['src/noyau/parite-combattant-forge-prod.ts',"export const c=o as unknown as Combatant;",0],
+  ]
+  const resultats=lintFixtures(cas.map(([filePath,code])=>({filePath,code})))
+  for(let i=0;i<cas.length;i++) {
+    const vus=selectionnerMessages(resultats[i],m=>m.ruleId===REGLE)
+    assert.equal(vus.length,cas[i][2],`${cas[i][0]}: ${JSON.stringify(resultats[i].messages)}`)
+    for(const m of vus) {assert.equal(m.severity,2);assert.equal(m.line,1)}
+  }
+})
+
 test('murs/sujet-char : sous src, le sujet d’un Test ne reprend pas la clé `char` à côté de `skill`/`skillId`/`difficulty`/`spec`, ni dans un littéral ni dans un type', () => {
   const REGLE='murs/sujet-char'
   const cas = [

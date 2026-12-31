@@ -8,7 +8,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Combatant } from '../../engine/types';
 import type { AttackResult } from '../../engine/combat';
 import { faitsDe, type Applique } from '../../engine/faits';
-import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 
 /** Le sommeil d'un Sort dont le dormeur sursaute, ou celui d'une drogue dont le livre ne le dit pas (LDB 72 l.18). */
 const sommeil = (sursaute: boolean): Partial<Combatant> => ({
@@ -22,12 +22,12 @@ const sommeil = (sursaute: boolean): Partial<Combatant> => ({
  * mais on la distingue d'un KO à 0 PB par la DURÉE de son Inconscient + des PB > 0 : la première se RÉVEILLE
  * quand on l'attaque (pas de coup de grâce) si son sommeil le dit, la seconde reste un Inconscient achevable (LDB 16 l.113).
  */
-const mk = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
-  id: 's', name: 'Dormeur', camp: 'groupe', conditions: [{ id: 'inconscient', value: 1, roundsLeft: 3 }],
-  wounds: blessuresDeBase(12), traits: [], weapons: [], armour: { corps: 0 }, advantage: elanFixe(0),
+const mk = (over: Partial<Combatant> = {}): Combatant => (combattantDeTest({
+  id: 's', label: 'Dormeur', camp: 'groupe', conditions: [{ id: 'inconscient', value: 1, roundsLeft: 3 }],
+  wounds: blessuresDeBase(12), traits: [], weapons: [], advantage: elanFixe(0),
   characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 }, skills: [], talents: [], ...sommeil(true),
   ...over,
-}) as unknown as Combatant);
+}));
 
 const wakeMod = () => hitModifiers().find((m) => m.id === 'wake-sleeper')!;
 let banc: ReturnType<typeof ouvrirLeBanc>;
@@ -56,7 +56,7 @@ describe('isMagicallyAsleep — dormeur ≠ KO', () => {
 });
 
 describe('wake-sleeper (modifier de touche)', () => {
-  const foe = (traits: { id: string }[] = []): Combatant => ({ id: 'a', name: 'Brute', camp: 'ennemis', traits } as unknown as Combatant);
+  const foe = (traits: { id: string }[] = []): Combatant => (combattantDeTest({ id: 'a', label: 'Brute', camp: 'ennemis', traits }));
 
   it('une attaque NORMALE réveille le dormeur et ANNULE le coup de grâce (il encaisse, ne meurt pas)', () => {
     const target = mk();

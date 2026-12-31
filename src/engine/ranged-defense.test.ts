@@ -6,7 +6,7 @@ import { makeRNG } from './dice';
 import { qualiteDeFixture } from './bouclierDuCrb.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { Combatant, Weapon } from './types';
-import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { desDe } from './dice.testkit';
 
 // Portée 20 m → Bout Portant si dist×2 ≤ 20/10 = 2, donc à ≤ 1 tuile (combat.ts rangeBandName).
@@ -18,9 +18,9 @@ const shield = (indice: number): Weapon =>
 // que la sélection de mode (`bestRangedDefense`) puisse scorer chaque mode — un défenseur creux n'existe pas.
 const chars = { 'capacite-de-combat': 35, 'capacite-de-tir': 35, force: 35, endurance: 35, initiative: 30, agilite: 45, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const combatant = (id: string, camp: 'groupe' | 'ennemis', over: Partial<Combatant>): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, camp, characteristics: chars, conditions: [], engagedWith: [], skills: [], talents: [],
+  (combattantDeTest({ id, label: id, camp, characteristics: chars, conditions: [], engagedWith: [], skills: [], talents: [],
      weapons: [], advantage: elanFixe(0), size: 'moyenne', wounds: blessuresDeBase(20),
-     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, ...over }) as unknown as Combatant);
+     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, ...over }));
 const atk = (over: Partial<Combatant> = {}): Combatant => combatant('a', 'groupe', over);
 const def = (over: Partial<Combatant> = {}): Combatant => combatant('d', 'ennemis', over);
 
@@ -84,9 +84,9 @@ describe('bestRangedDefense — meilleure défense AUTO contre un tir', () => {
 describe('resolveRanged — tir DÉFENDU = Test OPPOSÉ (cœur combineOpposed partagé avec la mêlée)', () => {
   const chars = { 'capacite-de-combat': 35, 'capacite-de-tir': 55, force: 35, endurance: 35, initiative: 30, agilite: 45, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
   const base = (id: string, camp: 'groupe' | 'ennemis', over: Partial<Combatant> = {}): Combatant =>
-    (blessuresSurLeProfil({ id, name: id, camp, characteristics: chars, conditions: [], engagedWith: [], skills: [], talents: [],
+    (combattantDeTest({ id, label: id, camp, characteristics: chars, conditions: [], engagedWith: [], skills: [], talents: [],
        weapons: [], advantage: elanFixe(0), size: 'moyenne', wounds: blessuresDeBase(20),
-       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, ...over }) as unknown as Combatant);
+       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, ...over }));
   const bw: Weapon = { name: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 60, qualities: [] } as unknown as Weapon;
 
   it('sans défense → résolution NON opposée (aucun defenderDetail)', () => {

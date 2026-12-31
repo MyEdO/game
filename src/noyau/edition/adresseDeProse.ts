@@ -12,8 +12,9 @@
 import type { ChapitreManifeste, Manifeste } from '../../data/schemas/source/chapitres';
 import {
   MAX_FRAGMENTS, MIN_FRAGMENT, estErreur, estGraphieDeChapitre, fragmentBlocs, fragmentCellule, memeTexte, parseChapitre, resoudreAdresse, scelle, stripSpans, tablesDeLaLigne, tablesOf,
-  type ChapitreParse, type CodeErreur, type DescRef, type ErreurResolution, type Fragment, type Section, type TableDeSection,
+  type ChapitreParse, type CodeErreur, type ErreurResolution, type Fragment, type Section, type TableDeSection,
 } from '../../data/schemas/source/decoupe';
+import type { DescRef } from '../../data/schemas/grammaire/valeurs/prose';
 import { estAdresseDeProse } from '../../data/schemas/grammaire/valeurs/prose';
 import { estConteneur, noeudsAuChemin, ouverts, pasDeDonnee, type PointDuChemin } from '../../data/schemas/grammaire/descente';
 import { coupeAuMot } from '../../lib/coupeAuMot.mjs';

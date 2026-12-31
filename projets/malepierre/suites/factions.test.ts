@@ -42,6 +42,7 @@ import { COMPOSITION, IDS_DES_BANDES, LIVRE, type Bande } from '../livre';
 import { brouillonLeve, JEU, leverLaBande, leverLeMembre, ouvrir, partie as PARTIE, RICHESSE_DU_BANC } from '../partie';
 import { ouvrirLaCampagne, ouvrirLaSession, sauver } from './bandes.testkit';
 import { draineLeTour, resoudreAuSiege } from '../../../src/tourAuSiege.testkit';
+import { combattantDeTest } from '../../../src/engine/combattantDeTest.testkit';
 
 const BANDES: readonly Bande[] = ['bande-de-mordheim', 'mercenaires-de-marienburg', 'soeurs-de-sigmar', 'repurgateurs', 'culte-des-possedes', 'clan-eshin', 'morts-vivants', 'peaux-vertes'];
 /** Le héros que `partie` bâtirait de la recrue `r` de la faction `id`, sous la graine `graine`. */
@@ -174,7 +175,7 @@ it('un membre d’une autre bande ne prend pas en jeu une carrière réservée',
 
 it.each([['rat-geant', 'clan-eshin', 'assassin'], ['zombie', 'morts-vivants', 'vampire'], ['squig-des-cavernes', 'peaux-vertes', 'chamane-orc-sauvage'], ['gor', 'culte-des-possedes', 'possede']] as const)(
   'une recrue « %s » ne prend pas en jeu la carrière d’une autre race de sa bande (« %s » : %s)', (race, faction, carriere) => {
-    const recrue = { faction, species: race, career: 'gobelin', careerLevel: 1 } as unknown as Combatant;
+    const recrue = combattantDeTest({ faction: faction as Id<'faction'>, species: race, career: 'gobelin', careerLevel: 1 });
     expect(contexteDeChangement(recrue, carriere, 1, true, CATALOGUE)).toMatchObject({ especeFermee: true, factionFermee: false });
   });
 

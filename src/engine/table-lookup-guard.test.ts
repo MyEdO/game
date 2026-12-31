@@ -1,10 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
+import { readCorpus, sitesHorsFoyer } from '../../scripts/guards/lib/sourceCorpus.mjs';
 import { scanTableLookup } from '../../scripts/guards/lib/tableLookup.mjs';
-import { estFichierVitest, estKitDeTest } from '../../scripts/guards/lib/fichierVitest.mjs';
 
 /**
  * Garde-fou « lookup [min,max] hors engine/tables.ts » (#302). `findTableEntry`/`findTableEntryIndex`
@@ -15,37 +11,20 @@ import { estFichierVitest, estKitDeTest } from '../../scripts/guards/lib/fichier
  * `engine/tables.ts` HORS SCAN : c'est le foyer de la primitive, son implémentation EST le motif.
  */
 
-const ROOT = fileURLToPath(new URL('../..', import.meta.url)); // src/engine/ → ../../ = racine du projet
-const SCAN_DIRS = ['src'];
-const EXCLUDED = (rel: string) => estFichierVitest(rel) || estKitDeTest(rel) || rel === 'src/engine/tables.ts';
-
-function countsByFile(): Record<string, number> {
-  const counts: Record<string, number> = {};
-  for (const { rel, text } of readCorpus(SCAN_DIRS, { tests: true })) {
-    if (EXCLUDED(rel)) continue;
-    const n = scanTableLookup(rel, text).length;
-    if (n > 0) counts[rel] = n;
-  }
-  return counts;
-}
+const GARDE = { foyer: 'src/engine/tables.ts' };
 
 describe('garde-fou « table.ts » — lookup [min,max] par fourchette (cliquet, #302)', () => {
   it('aucun fichier hors engine/tables.ts ne réinvente `.find((e) => roll >= e.min && roll <= e.max)`', () => {
-    const counts = countsByFile();
-    const offenders = Object.entries(counts).map(([rel, n]) => `${rel} : ${n} site(s)`);
+    const { fautes, foyersMuets } = sitesHorsFoyer(readCorpus(['src']), GARDE, scanTableLookup);
     expect(
-      offenders,
-      `Nouvelle réinvention du lookup de table — router par findTableEntry/findTableEntryIndex (src/engine/tables.ts) :\n${offenders.join('\n')}`,
+      fautes,
+      `Nouvelle réinvention du lookup de table — router par findTableEntry/findTableEntryIndex (src/engine/tables.ts) :\n${fautes.join('\n')}`,
     ).toEqual([]);
+    expect(foyersMuets, 'le foyer a bougé').toEqual([]);
   });
 
   it('fail-closed : le scanner détecte une écriture SYNTHÉTIQUE du motif', () => {
     const regressed = "const band = TABLE.find((e) => roll >= e.min && roll <= e.max)!;";
     expect(scanTableLookup('src/engine/x.ts', regressed).length).toBe(1);
-  });
-
-  it('la primitive canonique elle-même (tables.ts, hors scan) porte bien le motif — sinon le foyer a bougé', () => {
-    const src = readFileSync(join(ROOT, 'src/engine/tables.ts'), 'utf8');
-    expect(scanTableLookup('src/engine/tables.ts', src).length).toBeGreaterThan(0);
   });
 });

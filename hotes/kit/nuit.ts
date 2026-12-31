@@ -170,7 +170,7 @@ function nombre(s: Nombre, d: DessinsDeLHote, mise: boolean): string {
 }
 
 /** Le héros que joue le formulaire `f` : la valeur fixe de `heroId`. */
-const joueurDe = (f: Formulaire): string => String(f.champs.flatMap((c) => (c.type === 'fixe' && c.nom === 'heroId' ? [c.valeur] : []))[0] ?? '');
+const joueurDe = (f: Formulaire): string => f.champs.flatMap((c) => (c.type === 'fixe' && c.nom === 'heroId' ? [String(c.valeur)] : []))[0] ?? '';
 
 /** Le jeu ouvert à la salle : sa table, le formulaire de celui qui y joue. */
 function jeuOuvert(corps: readonly Element[], tenue: TenueDeLaNuit): { tables: Entite[]; table?: Entite; formulaires: Formulaire[]; f?: Formulaire } {

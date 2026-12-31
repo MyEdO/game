@@ -118,7 +118,7 @@ export const pursuitPolicySchema = nommerChamps(z.strictObject({
   /** LDB 15 l.94. */
   ecartM: z.number().optional(),
   arret: z.enum(['le-plus-lent', 'aucun']).optional(),
-  /** LDB 15 l.94. */
+  /** Des coureurs : un héros naît en partie, son id n'est à aucun catalogue. LDB 15 l.94 */
   prioritaires: z.array(z.string()).optional(),
 }), { sacrifice: { label: "sacrifice"  }, ecartM: { label: "écart de Mouvement" }, arret: { label: "arrêt"  }, prioritaires: { label: "cibles prioritaires" , texte: { regime: "technique"} } });
 /** ADE II 26-29. */

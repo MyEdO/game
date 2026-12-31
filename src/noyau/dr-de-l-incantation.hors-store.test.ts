@@ -182,7 +182,7 @@ describe.each(['4e', '5e'] as const)('DR du porteur à l’Incantation, cœur %s
 
   it('l’estimation de la Focalisation compte le DR du porteur, passif ou effet actif, comme celui d’une armure égale', () => {
     const rounds = (c: Combatant) => garanti(roundsDeFocalisationAttendus(c, sort(FEU), { env: {} }, cat), FEU, 'estimation');
-    const enArmure = { ...mage([]), items: [{ id: 'a1', kind: 'armor', label: 'Plastron', equipped: true, pa: AILLEURS, locs: ['corps'] }] } as unknown as Combatant;
+    const enArmure = combattantDeTest({ ...mage([]), items: [{ uid: 'a1', kind: 'armor', label: 'Plastron', equipped: true, pa: AILLEURS, locs: ['corps'] , qualities: [] , enc: 0 }] });
     const sousEffet = mage([]);
     applyOps(sousEffet, [{ ...horsIncantation, durationRounds: 3 } as GameOp], { auteurId: null, idNeuf: idsDeTest, label: 'Voile', catalogue: cat });
     expect(rounds(enArmure), 'prémisse : un DR de moins allonge la Focalisation').toBeGreaterThan(rounds(mage([])));

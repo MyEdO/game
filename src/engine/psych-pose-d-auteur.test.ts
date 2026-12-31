@@ -17,15 +17,15 @@ import { ciblePsy } from './psych/ciblage';
 import type { Combatant } from './types';
 import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { groups, psychologies } from '../data';
-import { blessuresSurLeProfil, blessuresDeBase, profilDeTest } from './combattantDeTest.testkit';
+import { blessuresDeBase, profilDeTest, combattantDeTest } from './combattantDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { issueDeMarge } from './issueDeTest';
 
-const porteur = (psychState: PsychAffliction[] = []): Combatant => (blessuresSurLeProfil({
+const porteur = (psychState: PsychAffliction[] = []): Combatant => (combattantDeTest({
   id: 'h1', label: 'h1', camp: 'groupe', advantage: elanFixe(0), conditions: [], characteristics: profilDeTest(), psychState, psychTraits: [],
   groups: [], weapons: [], armour: {} as never, skills: [], talents: [], movement: 4, wounds: blessuresDeBase(10),
-}) as unknown as Combatant);
+}));
 
 const devenant = psychologies.find((p) => !!p.becomes);
 const devenue = psychologies.find((p) => p.id === devenant?.becomes?.id);

@@ -24,7 +24,7 @@ import type { Combatant } from '../engine/types';
 import { deFixe } from '../engine/dice.testkit';
 import { applyOps } from '../engine/ops';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { garanti } from '../lib/garanti';
@@ -59,17 +59,17 @@ const SPELL_ID = 'flechette';
 /** RNG qui ne rend que le dé COMMUN — les voies naturelles se mesurent sur le même d100 que les deux autres. */
 const RNG_DE = deFixe(DE);
 
-const mk = (id: string, camp: Combatant['camp'] = 'groupe'): Combatant => (blessuresSurLeProfil({
-  id, name: id, label: id, camp,
+const mk = (id: string, camp: Combatant['camp'] = 'groupe'): Combatant => (combattantDeTest({
+  id, label: id, camp,
   characteristics: { force: 40, dexterite: 40, agilite: 40, endurance: 40, 'force-mentale': 40, 'capacite-de-combat': 45, 'capacite-de-tir': 45, initiative: 40, intelligence: 40, sociabilite: 40 },
   wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], traumas: [],
   resilience: 3, fortune: 2, weapons: [],
-  items: [{ id: 'a1', kind: 'armor', qualities: [], label: 'Plastron', equipped: true, pa: PA, locs: ['corps'] }],
+  items: [{ uid: 'a1', kind: 'armor', qualities: [], label: 'Plastron', equipped: true, pa: PA, locs: ['corps'] , enc: 0 }],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
   skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 1 }],
   talents: [{ talentId: 'diction-instinctive', times: TALENT }],
   movement: 4, bodyShape: 'humanoide', pos: { x: 0, y: 0 },
-}) as unknown as Combatant);
+}));
 
 const st = () => banc.getState() as unknown as Record<string, (...a: unknown[]) => void>;
 const castOf = () => incantationEnCours(banc.getState())!.result as { roll: number; sl: number };
@@ -141,7 +141,7 @@ describe('modificateurs d’un Test d’incantation — une source, trois voies 
  * silencieusement débranchée, ou branchée sur le mauvais `kind`, tombe ici.
  */
 const SORT = (domainId: string): SpellLike => ({ id: 's', label: 'S', famille: 'arcane', domain: { id: domainId }, cn: 0 });
-const mage = (over: Record<string, unknown>) => ({ ...(mk('M') as unknown as Record<string, unknown>), ...over } as unknown as Combatant);
+const mage = (over: Record<string, unknown>) => (combattantDeTest({ ...(mk('M') as unknown as Record<string, unknown>), ...over }));
 /** Aucun modificateur porté : isole la composante fournie par le CONTEXTE (mer, vent, lieu). */
 const NU = () => mage({ items: [], talents: [] });
 /** Armure seule (PA 2), aucun Talent. */
@@ -257,18 +257,18 @@ const PAS = [0, 2] as const;
 const FOCUS_SPELL = 'langue-bestiale';
 const FOCUS_TARGET = 41;
 
-const focalisateur = (pa: number) => ({
+const focalisateur = (pa: number) => (combattantDeTest({
   ...(mk('A') as unknown as Record<string, unknown>),
-  items: pa ? [{ id: 'a1', kind: 'armor', qualities: [], label: 'Plastron', equipped: true, pa, locs: ['corps'] }] : [],
+  items: pa ? [{ uid: 'a1', kind: 'armor', qualities: [], label: 'Plastron', equipped: true, pa, locs: ['corps'] , enc: 0 }] : [],
   skills: [{ id: 'focalisation', spec: 'bete', characteristic: 'force-mentale', advances: 1 }],
   talents: [{ talentId: 'harmonisation-aethyrique', times: 1 }],
   spells: [FOCUS_SPELL],
-} as unknown as Combatant);
+}));
 
-const lanceur = (pa: number) => ({
+const lanceur = (pa: number) => (combattantDeTest({
   ...(mk('A') as unknown as Record<string, unknown>),
-  items: pa ? [{ id: 'a1', kind: 'armor', qualities: [], label: 'Plastron', equipped: true, pa, locs: ['corps'] }] : [],
-} as unknown as Combatant);
+  items: pa ? [{ uid: 'a1', kind: 'armor', qualities: [], label: 'Plastron', equipped: true, pa, locs: ['corps'] , enc: 0 }] : [],
+}));
 
 const poser = (hero: Combatant, extra: Record<string, unknown> = {}) => banc.setState({
   party: [hero],
@@ -421,7 +421,7 @@ describe('cœur 5e — les voies rendent le même DR à dé égal (CRB 024 l.58-
   });
 
   it('Focalisation : naturel === saisi === Résilience', () => {
-    const hero = { ...(focalisateur(1) as unknown as Record<string, unknown>), talents: [{ talentId: AU_DR, times: 2 }] } as unknown as Combatant;
+    const hero = combattantDeTest({ ...(focalisateur(1) as unknown as Record<string, unknown>), talents: [{ talentId: AU_DR, times: 2 }] });
     expect(auDeNaturel({ ...hero, items: [] }, DE_FOC), 'prémisse : le dé réussit sans armure').toMatchObject({ roll: DE_FOC, success: true, dr: 2 });
     expect(auDeNaturel({ ...hero, talents: [] }, DE_FOC), 'prémisse : l’armure fait échouer le dé').toMatchObject({ success: false });
     expect(auDeNaturel(hero, DE_FOC), 'jet naturel : le Talent n’a pas jugé le dé').toMatchObject({ roll: DE_FOC, success: true, dr: 1 });

@@ -9,7 +9,7 @@ import { hasQuality, resolveQualities } from '../../engine/qualities/dispatch';
 import { combatValue } from '../../engine/combat';
 import { mannedPosteWeapon, hydratePoste } from '../../engine/items/postes';
 import type { Combatant, ShipPoste, SkillInstance, Weapon } from '../../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 
 /**
  * ARME D'ÉQUIPE — VALIDATION DE COMPÉTENCE D'ÉQUIPAGE & TIR EN SOLO (Aux Armes p.122-124).
@@ -31,22 +31,22 @@ const CHARS = (CT = 30) => ({ 'capacite-de-combat': 30, 'capacite-de-tir': CT, f
 const proj = (spec: string, advances = 0): SkillInstance => ({ id: 'projectiles', spec, characteristic: 'capacite-de-tir', advances });
 
 const mkGunner = (id: string, pos: { x: number; y: number }, skills: SkillInstance[] = [], CT = 30): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, camp: 'groupe', characteristics: CHARS(CT), wounds: blessuresDeBase(12), advantage: elanFixe(0),
+  combattantDeTest({ id, label: id, camp: 'groupe', characteristics: CHARS(CT), wounds: blessuresDeBase(12), advantage: elanFixe(0),
     conditions: [], skills, talents: [], weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
-    movement: 4, pos, loaded: true })) as unknown as Combatant;
+    movement: 4, pos });
 
 const mkCrew = (id: string, skills: SkillInstance[] = [], alive = true): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, camp: 'neutre', conditions: [], weapons: [], skills, talents: [], characteristics: CHARS(30) as never,
-    dead: !alive, wounds: blessuresDeBase(5, alive ? 5 : 0) })) as unknown as Combatant;
+  combattantDeTest({ id, label: id, camp: 'neutre', conditions: [], weapons: [], skills, talents: [], characteristics: CHARS(30) as never,
+    dead: !alive, wounds: blessuresDeBase(5, alive ? 5 : 0) });
 
 const mkEnemy = (id: string, x: number, y: number): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, camp: 'ennemis', pos: { x, y }, conditions: [], weapons: [], skills: [], talents: [],
+  combattantDeTest({ id, label: id, camp: 'ennemis', pos: { x, y }, conditions: [], weapons: [], skills: [], talents: [],
     characteristics: { ...CHARS(0), endurance: 30 }, wounds: blessuresDeBase(60), advantage: elanFixe(0),
-    armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 } })) as unknown as Combatant;
+    armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 } });
 
 const mkEmplacement = (poste: ShipPoste, pos = { x: 5, y: 5 }): Combatant =>
-  ({ id: 'emplacement', name: 'Affût', camp: 'ennemis', pos, conditions: [], weapons: [], wounds: { current: 30, max: 30 },
-    advantage: elanFixe(0), postes: [poste] }) as unknown as Combatant;
+  combattantDeTest({ id: 'emplacement', label: 'Affût', camp: 'ennemis', pos, conditions: [], weapons: [], wounds: blessuresDeBase(30),
+    advantage: elanFixe(0), postes: [poste] });
 
 const mkPoste = (engineId: string, crewIds: string[]): ShipPoste => hydratePoste({ engin: { id: engineId }, crewIds }, idsDeTest('it'));
 const engineWeapon = (engineId: string): Weapon => mannedPosteWeapon(mkGunner('x', { x: 0, y: 0 }), mkPoste(engineId, ['x']))!;

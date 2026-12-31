@@ -194,7 +194,7 @@ function situationsSous(cat: Catalogue) {
     enFile: (e) => [porteur(e), adversaire(1, 6, 5), adversaire(2, 7, 5)],
     seulContreTous: (e) => [porteur(e), ...[[6, 4], [6, 5], [6, 6], [7, 4], [7, 5], [7, 6]].map(([x, y], n) => adversaire(n + 1, x, y))],
     adversairePretre: (e) => [porteur(e), allie(2, 7), pretre(adversaire(1, 5, 5))],
-    allieMort: (e) => [porteur(e), { ...blesse(allie(3, 6), 0), dead: true, deces: {} } as Combatant, adversaire(1, 10, 5)],
+    allieMort: (e) => [porteur(e), { ...blesse(allie(3, 6), 0), dead: true, deces: { genre: 'hemorragie' } }, adversaire(1, 10, 5)],
     allieEffraye: (e) => { const a = allie(3, 6); a.psychState = [{ type: PSY.peur, sourceId: 'adversaire-1', indice: 1, active: true }, { type: PSY.animosite, active: true }]; return [porteur(e), a, adversaire(1, 10, 5)]; },
     beteAuContact: (e) => auContact(porteur(e), { ...nomme(e, adversaire(1, 4, 5, BETE)), size: 'petite' }, allie(1, 7)),
     animalAuContact: (e) => auContact(porteur(e), adversaire(1, 4, 5, { ...BETE, groups: ['animaux-domestiques'] }), allie(1, 7)),

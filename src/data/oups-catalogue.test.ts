@@ -9,6 +9,7 @@ import {
 import type { Combatant, Weapon } from '../engine/types';
 import { armeDePosteDeTest, armeDeTest } from '../engine/objetsDeTest.testkit';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 const sword: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] };
 
@@ -42,7 +43,7 @@ const solide = (n: number, ...autres: { id: string; value?: number }[]): Weapon 
 const canon = (...q: { id: string; value?: number }[]): Weapon =>
   ({ label: 'Pièce', type: 'distance', damage: { plusBF: false, flat: 12 }, qualities: q }) as Weapon;
 const porteur = (over: Partial<Combatant> = {}): Combatant =>
-  ({ id: 'p', label: 'p', camp: 'groupe', items: [], weapons: [], ...over }) as unknown as Combatant;
+  combattantDeTest({ id: 'p', label: 'p', camp: 'groupe', items: [], weapons: [], ...over });
 
 const MISFIRE: OupsResolved = { id: 'incident-de-tir-l-arme-explose-dans-votre-main-degats-au-bras-principal-arme-detruite', roll: 44, kind: 'misfire', label: 'Incident de Tir !', explosion: { dr: 4 } };
 const SONNE: OupsResolved = { id: 'vous-vous-blessez-en-attaquant-perdez-1-blessure-ignore-be-pa', roll: 33, kind: 'selfWound', label: 'Vous vous blessez' };

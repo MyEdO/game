@@ -24,9 +24,8 @@
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
-import type { Combatant } from './types';
 import { applyOps, JOUEURS } from './ops';
-import { blessuresSurLeProfil, blessuresDeBase, profilDeTest } from './combattantDeTest.testkit';
+import { blessuresDeBase, profilDeTest, combattantDeTest } from './combattantDeTest.testkit';
 
 /** Les seuls porteurs d'ancrage reconnus par la post-passe d'`applyOps` (`attribuerLesEffetsPoses`). `source` est l'ancrage
  *  GÉNÉRAL (toute entité) ; `sourceSpellId`/`effectId` restent les canaux spécifiques préexistants. */
@@ -122,7 +121,7 @@ describe('ancrage de règle des ActiveEffect posés', () => {
   });
 
   it('applyOps stampe l’ENTITÉ SOURCE du ctx sur les effets qu’il pose (ancrage général)', () => {
-    const target = blessuresSurLeProfil({ id: 'c', name: 'C', characteristics: profilDeTest(), conditions: [], activeEffects: [], wounds: blessuresDeBase(10) }) as unknown as Combatant;
+    const target = combattantDeTest({ id: 'c', label: 'C', characteristics: profilDeTest(), conditions: [], activeEffects: [], wounds: blessuresDeBase(10) });
     applyOps(target, [{ op: 'charMod', characteristic: 'force', mod: 10 }], { auteurId: null, idNeuf: idsDeTest, label: 'Force du taureau', source: { kind: 'sort', id: 'benediction-de-puissance' },
     });
     expect(target.activeEffects?.[0].source).toEqual({ kind: 'sort', id: 'benediction-de-puissance' });

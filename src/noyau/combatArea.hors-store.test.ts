@@ -25,7 +25,7 @@ import type { Combatant, Weapon } from '../engine/types';
 import { campOf } from '../engine/relations';
 import { nomDe } from '../engine/nom';
 import type { TriggeredEffect } from '../engine/flowCore';
-import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, FICHE_DE_TEST, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
 
 const EXPLOSION = 'explosion-de-test';
@@ -47,9 +47,9 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: cat4e }); });
 
 // ── Fabriques minimales ────────────────────────────────────────────────────────────────────────────────
 const foe = (id: string, x: number, y: number, wounds = 20, E = 30): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, camp: 'ennemis', pos: { x, y }, wounds: blessuresDeBase(wounds), advantage: elanFixe(0),
+  combattantDeTest({ id, label: id, camp: 'ennemis', pos: { x, y }, wounds: blessuresDeBase(wounds), advantage: elanFixe(0),
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: E, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-    armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, conditions: [], traits: [], talents: [], skills: [], weapons: [] })) as unknown as Combatant;
+    armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, conditions: [], traits: [], talents: [], skills: [], weapons: [] });
 
 const shooter = (id = 'tireur', x = 0, y = 0): Combatant =>
   ({ ...foe(id, x, y), camp: 'groupe' }) as Combatant;
@@ -257,9 +257,9 @@ describe('resolveWeaponArea — Explosion, z-blindness (#798)', () => {
 // ── Branche NAVALE : cible = navire → équipage exposé (composition MDG 59-70 × ch.12) ──────────────────────
 describe('resolveWeaponArea — cible NAVIRE → équipage exposé (Éclats-like)', () => {
   const ship = (id: string): Combatant =>
-    (blessuresSurLeProfil({ id, name: id, camp: 'ennemis', bodyShape: 'vehicule', pos: { x: 9, y: 5 }, crewIds: ['m1', 'm2', 'm3'],
+    combattantDeTest({ id, label: id, camp: 'ennemis', bodyShape: 'vehicule', pos: { x: 9, y: 5 }, crewIds: ['m1', 'm2', 'm3'],
       wounds: blessuresDeBase(50), advantage: elanFixe(0), characteristics: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 0, initiative: 0, agilite: 0, dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 },
-      armour: { corps: 0 }, conditions: [], traits: [], talents: [], skills: [], weapons: [] })) as unknown as Combatant;
+     conditions: [], traits: [], talents: [], skills: [], weapons: [] });
 
   it('Tir de zone → jusqu’à Indice marins exposés (pas le rayon métrique, dégénéré à 10 m/case)', () => {
     const atk = shooter('ship-tireur', 5, 5);

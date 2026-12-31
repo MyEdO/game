@@ -65,7 +65,6 @@ const RAW_KNOWN: Record<string, number> = {
   'src/engine/trauma.ts': 3, // LDB 18
   'src/engine/weaponDamage.ts': 1,
   'src/engine/windsOfMagic.ts': 1,
-  'src/noyau/effets/branches.ts': 1,
   'src/noyau/effets/refus.ts': 1,
   'src/noyau/combatManeuvers.ts': 1,
   'src/noyau/gesteDArete.ts': 1, // `talentId === 'grimpeur'` (LDB 15 l.57)
@@ -83,7 +82,6 @@ const RAW_KNOWN: Record<string, number> = {
   'projets/roguelite/balayage.ts': 1,
   'projets/roguelite/equilibrage.ts': 1,
   'projets/roguelite/src/jeu/boutiques.ts': 1,
-  'projets/roguelite/src/jeu/expedition.ts': 1,
 };
 
 /** Plafond BRUT global du jour (= somme de `RAW_KNOWN`). */

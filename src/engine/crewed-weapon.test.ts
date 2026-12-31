@@ -5,6 +5,7 @@ import { crewedPenalty, crewedFireWeapon } from './crewedWeapon';
 import { attackModifiers } from './combat';
 import { ligneDe } from './modLine.testkit';
 import type { Weapon, Combatant } from './types';
+import { combattantDeTest } from './combattantDeTest.testkit';
 
 /**
  * ARME D'ÉQUIPE — sous-effectif (MDG 58 l.13-25), GÉNÉRAL (sièges au sol comme naval). Pénalités
@@ -118,8 +119,8 @@ describe('crewedFireWeapon — Défauts de sous-effectif BAKÉS sur l’arme tir
 
 describe('attackModifiers — le −10 du Défaut redoublé apparaît sur le Test de tir (MDG 58 l.25)', () => {
   const shooter = (): Combatant =>
-    ({ id: 's', name: 'S', camp: 'groupe', advantage: elanFixe(0), conditions: [], skills: [], size: 3, weapons: [] }) as unknown as Combatant;
-  const mark = (): Combatant => ({ id: 't', name: 'T', camp: 'ennemis', advantage: elanFixe(0), conditions: [], size: 3 }) as unknown as Combatant;
+    combattantDeTest({ id: 's', label: 'S', camp: 'groupe', advantage: elanFixe(0), conditions: [], skills: [], size: 'moyenne', weapons: [] });
+  const mark = (): Combatant => combattantDeTest({ id: 't', label: 'T', camp: 'ennemis', advantage: elanFixe(0), conditions: [], size: 'moyenne' });
   const sousEffectif = { category: 'qualities', id: 'arme-d-equipe' };
 
   it('un canon Imprécise manié seul → ligne « Sous-effectif » à −10 dans les modificateurs de touche', () => {

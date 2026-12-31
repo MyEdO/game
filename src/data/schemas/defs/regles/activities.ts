@@ -4,9 +4,7 @@ import { natureDeCibleSchema, porteUneCibleADesigner } from '../../grammaire/cib
 import { nommerChamps, nommerNoeud } from '../../grammaire/meta';
 /**
  * Schéma de `activities.json` — catalogue UNIQUE des Activités (LDB 23, EDOC 053, MDG 15,
- * ADE II 28 Bataille de masse), miroir strict de `ActivityDef` (`src/engine/activities.ts`)
- * + `OutcomeBand`/`BattleOutcome`/`BattleCond`
- * : aucun champ de l'interface n'est ABSENT du JSON.
+ * ADE II 28 Bataille de masse).
  *
  * Une entrée est l'UNION d'une entrée À RÉSOLVEUR (Tests, bandes d'issues, résolveur) et d'une entrée D'OFFRE (`flow`,
  * `temps.activites`, `price` : la forme de l'offre, `grammaire/offre.ts`), qui ne partagent que l'identité,
@@ -154,10 +152,9 @@ const doc = document(
     /** Seul qui porte une arme à lame (`bladed`) peut la tenter. ADE II 29 l.209 */
     lame: z.literal(true).optional(),
     grantsFlag: z.string().optional(),
-    /** Réservoir de modificateur d'armée CONSOMMÉ par le Test de cette Activité (miroir de
-     *  `ActivityDef.testModFrom`) — Planification dépense `planningBonus` (ADE II 28 l.19/44). */
+    /** Réservoir de modificateur d'armée CONSOMMÉ par le Test de cette Activité — Planification dépense `planningBonus` (ADE II 28 l.19/44). */
     testModFrom: z.enum(['allyTestMod', 'firstRoundBonus', 'planningBonus']).optional(),
-    /** Difficulté DÉRIVÉE d'un écart de mesure d'armée (miroir de `ActivityDef.difficultyFrom`) —
+    /** Difficulté DÉRIVÉE d'un écart de mesure d'armée —
      *  Discours inspirant : écart de Puissance arrondi à la dizaine (ADE II 28 l.15). */
     difficultyFrom: nommerChamps(z.strictObject({
       gap: z.enum(['armyMight']),

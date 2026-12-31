@@ -10,7 +10,7 @@ import { catalogueDeTest, ENJEU_DU_TEST_SIMPLE, REGLES_DES_FLUX } from '../data/
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { LIVRE_DU_PERSONNAGE } from './monde/sceneCatalogue.testkit';
 import type { Combatant } from '../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 const source = { book: 'livre-de-base', page: 119 };
@@ -38,14 +38,14 @@ const CHARS = {
 };
 
 function hero(id: string, agilite: number, over: Partial<Combatant> = {}): Combatant {
-  return blessuresSurLeProfil({
-    id, name: id, label: id, camp: 'groupe',
+  return combattantDeTest({
+    id, label: id, camp: 'groupe',
     characteristics: { ...CHARS, agilite },
     wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4,
     skills: [{ id: 'athletisme', characteristic: 'agilite', advances: 5 }], talents: [], items: [], weapons: [], psychState: [], engagedWith: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     ...over,
-  }) as unknown as Combatant;
+  });
 }
 
 describe('openSkillTest — candidats', () => {

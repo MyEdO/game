@@ -402,10 +402,10 @@ describe('flux manoeuvreDuNavire (store) — bouton HUD → modale → confirm (
 
   /** Marin ÉPINGLÉ (`shipRole`) à la barre sans Voile — Compétence Avancée sans Augmentation (LDB 09 l.30) :
    *  la seule façon pour un rôle d'échoir à qui ne peut pas le tenter (`shipDefaultRoles` n'élit que des formés). */
-  const sansVoile = (): Combatant => ({ ...helm(), id: 'muet', label: 'Muet', skills: [], shipRole: 'timonier' }) as unknown as Combatant;
+  const sansVoile = (): Combatant => combattantDeTest({ ...helm(), id: 'muet', label: 'Muet', skills: [], shipRole: 'timonier' });
   const ouvreAvecSansVoile = (): void => {
     seedBattleRng(7);
-    const shipC = { ...ship(), crewIds: ['helm', 'muet'] } as unknown as Combatant;
+    const shipC = combattantDeTest({ ...ship(), crewIds: ['helm', 'muet'] });
     banc.setState({ battle: { combatants: [shipC, helm(), sansVoile()], order: ['helm'], turn: 0, acted: false, log: [] } as never, party: [helm(), sansVoile()], facing: { ship: 'N' }, scene: null as never });
     banc.getState().manoeuvrerLeNavire('helm');
   };

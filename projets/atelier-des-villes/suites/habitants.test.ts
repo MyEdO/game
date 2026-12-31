@@ -4,6 +4,7 @@ import { trace } from '../atelier';
 import { afterEach, expect, it, vi } from 'vitest';
 import { monterAtelierHabitants } from '../../../hotes/pions/atelierHabitants';
 import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
+import { enTexte } from '../../../src/lib/enTexte';
 
 const poste = { poste: true, x: 8, z: 7, lacet: 10, solM: 4, adresse: 'pont', assise: { sur: 'siege', hautM: 0.6 } };
 const original = {
@@ -27,7 +28,7 @@ async function monter(conflit = false) {
     }] });
     if (url !== 'villes/ville-test/habitants') throw new Error(url);
     if (init?.method !== 'PUT') return Response.json({ habitants: [habitant], empreinte });
-    const corps = JSON.parse(String(init.body));
+    const corps = JSON.parse(enTexte(init.body));
     recu(corps);
     if (conflit) return Response.json({ raison: 'Modifié ailleurs' }, { status: 409 });
     habitant = corps.habitant;

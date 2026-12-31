@@ -56,6 +56,7 @@ import { formatSpellDuration, formatSpellRange, formatSpellTarget } from '../../
 import { commandementsDe, penitencesDe } from '../../../engine/magic';
 import * as vents from '../../../data/schemas/defs/magie/vents-tourbillonnants';
 import type { CleCodex } from '../../../data/schemas/_cles-de-dataset.generated';
+import { enTexte } from '../../../lib/enTexte';
 
 
 /** Rubriques d'ANATOMIE D'UN RITUEL (`VDM 12 l.19-35`) portées par `ritual` : rendues
@@ -84,7 +85,7 @@ const ritualSection = (r: EntreeDuDataset<'spells'>['ritual']): CodexSection | n
  *  (25) », `VDM 12 l.42` : « **PX d'apprentissage :** 200 (100) ») — la rubrique **Type** du Rituel dit
  *  à qui elle s'ouvre, `ritualReduction` (`src/engine/grimoire.ts`) l'applique au lanceur. */
 const withReduced = (value: unknown, reduced: number | undefined): unknown =>
-  value == null || reduced == null ? value : `${value} (${reduced})`;
+  value == null || reduced == null ? value : `${enTexte(value)} (${reduced})`;
 
 /** Ce qu'il faut savoir du Sort `s` pour le lancer : les faits de sa fiche, dans son ordre. MyEdO/game#7945 */
 export const faitsDeLancement = (s: EntreeDuDataset<'spells'>, cat: Catalogue): Record<'ni' | 'portee' | 'cible' | 'duree', CodexFact | null> => ({

@@ -3,17 +3,18 @@ import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { shipUndercrew } from './shipCrew';
 import type { Combatant } from '../engine/types';
 import type { Get } from './flowTypes';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import type { CombattantDeRencontreOuTrajet } from './monde/coqueDeCampagne';
+import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 // Coque hors campagne (#2853 lecture 4) : réputée à sa Caractéristique Équipage (cogue 15, vehicles.json) moins ses
 // `crewIds` hors d'état (`exposedCrew`), contre le (É) de sa voile (8) ; Taille Moyenne, petit équipage (MDG 56 l.107).
 const crewman = (id: string): Combatant =>
-  ({ id, name: id, camp: 'ennemis', pos: { x: 0, y: 0 }, wounds: { current: 5, max: 5 } }) as unknown as Combatant;
+  combattantDeTest({ id, label: id, camp: 'ennemis', pos: { x: 0, y: 0 }, wounds: blessuresDeBase(5) });
 const crew = Array.from({ length: 15 }, (_, i) => crewman(`m${i}`));
-const cogue = {
-  id: 'ship', name: 'Cogue', camp: 'ennemis', bodyShape: 'vehicule', creatureId: 'cogue',
+const cogue = combattantDeTest({
+  id: 'ship', label: 'Cogue', camp: 'ennemis', bodyShape: 'vehicule', creatureId: 'cogue',
   pos: { x: 5, y: 5 }, crewIds: crew.map((c) => c.id),
-} as unknown as Combatant;
+});
 const combatants = [cogue, ...crew];
 const get = (() => ({})) as unknown as Get;
 /** Le Talent de qui vaut deux marins sur la voie `voie`, et `c` qui le porte. */
@@ -45,7 +46,7 @@ describe('shipUndercrew d’une coque hors campagne — son Équipage moins ses 
 // file (`battle.combatants`) ; le groupe (`party`) garde l'état d'avant la rencontre.
 describe('shipUndercrew du navire de campagne — ses héros aptes dans leur état en jeu et ses inscrits, contre son (É) (MDG 54 l.43 ; MDG 72 l.50)', () => {
   const heros = ['a', 'b', 'c', 'd'].map((id) => blessuresSurLeProfil({ ...crewman(id), camp: 'groupe', conditions: [], wounds: blessuresDeBase(10) }) as Combatant);
-  const coque = { ...cogue, camp: 'groupe', navireDeCampagneUid: 'navire-1', crewIds: heros.map((h) => h.id) } as unknown as Combatant;
+  const coque: CombattantDeRencontreOuTrajet = { ...cogue, camp: 'groupe', navireDeCampagneUid: 'navire-1', crewIds: heros.map((h) => h.id) };
   const vessel = { uid: 'navire-1', vehicleId: 'cogue', crew: [{ role: 'mousse', count: 4 }] };
   const enBataille = (tombe: boolean) => [coque, ...heros.map((h, i) => ({ ...structuredClone(h), ...(tombe && i === 0 ? { dead: true } : {}) }))];
   const getEnCombat = (combattants: Combatant[]) => (() => ({ vessel, party: heros, compagnies: [], battle: { combatants: combattants } })) as unknown as Get;

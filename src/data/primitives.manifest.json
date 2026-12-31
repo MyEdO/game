@@ -1082,7 +1082,7 @@
   {
     "id": "perimetreDUneDeclaration",
     "type": "primitives.manifest",
-    "label": "sAppliqueA/estRetenu",
+    "label": "sAppliqueA/sitesHorsFoyer/estRetenu",
     "fichier": "scripts/guards/lib/sourceCorpus.mjs",
     "concept": "périmètre d'une déclaration gardée (hors de son foyer, dans son domaine) ; fichier retenu par un corpus",
     "perimetre": "toute construction réservée, recopie d'un canon, famille d'un garde-fou ; readCorpus",

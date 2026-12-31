@@ -278,7 +278,7 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
     recomputeLoadout(auteur, cat);
     const arc = garanti(auteur.weapons.find((w) => w.type === 'distance'), 'arc', 'arme');
     const tir = (c: Combatant) => expectedDamage(c, adverse, arc, { kind: 'distance' }, cat);
-    const vise = { ...auteur, activeEffects: [{ label: 'visée', bonus: 0, duration: { scale: 'rounds', left: 3 }, passive: [{ op: 'testMod', amount: 2, unite: 'dr' }] }] } as unknown as Combatant;
+    const vise = combattantDeTest({ ...auteur, activeEffects: [{ label: 'visée', bonus: 0, duration: { scale: 'rounds', left: 3 }, passive: [{ op: 'testMod', amount: 2, unite: 'dr' }] }] });
     expect(tir(vise)).toBeGreaterThan(tir(auteur));
     // Qui ne manque jamais ne gagne à ce DR que des Dégâts.
     const infaillible = (c: Combatant): Combatant => ({ ...c, characteristics: { ...c.characteristics, 'capacite-de-tir': 400 } });
@@ -815,7 +815,7 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
   it('relever un mort des siens vaut ce que vaut son retour, et rien à qui vit', () => {
     const relever = (dead: boolean): number => {
       const { auteur, ctx } = face(coeur);
-      const allie = { ...structuredClone(auteur), id: 'allie', ...(dead ? { dead: true, deces: {}, wounds: { ...auteur.wounds, current: 0 } } : {}) } as Combatant;
+      const allie = { ...structuredClone(auteur), id: 'allie', ...(dead ? { dead: true, deces: { genre: 'hemorragie' as const }, wounds: { ...auteur.wounds, current: 0 } } : {}) };
       return spellActionValue(auteur, sortDe([{ op: 'ranimer', depuis: { minutes: 60 }, blessures: 5 }]), { kind: 'unit', subject: allie }, ctx());
     };
     expect(relever(true)).toBeGreaterThan(0);

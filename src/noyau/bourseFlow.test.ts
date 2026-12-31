@@ -24,7 +24,7 @@ import type { Combatant } from '../engine/types';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import type { Get, Set } from './flowTypes';
 import { subtract, type Money } from '../engine/money';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
 import { fixtureText } from '../i18n/fixtureText';
 
@@ -46,11 +46,11 @@ function makeHarness(party: Combatant[]): { get: Get; set: Set } {
 }
 
 function makeHero(id: string): Combatant {
-  return blessuresSurLeProfil({
+  return combattantDeTest({
     id, label: id, camp: 'groupe',
     characteristics: { force: 30, endurance: 30 } as Combatant['characteristics'],
     items: [], talents: [], skills: [], conditions: [], advantage: elanFixe(0), wounds: blessuresDeBase(10),
-  }) as unknown as Combatant;
+  });
 }
 
 const M = (gold: number, silver: number, brass: number): Money => ({ gold, silver, brass });

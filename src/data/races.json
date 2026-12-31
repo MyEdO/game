@@ -5503,7 +5503,8 @@
       {
         "book": "livre-de-base",
         "page": 38,
-        "note": "LDB 06 l.333-363, l.391"
+        "note": "LDB 06 l.333-363, l.391",
+        "quote": "Les elfes n'admettent généralement que des noms comprenant un prénom et une épithète lorsqu'ils arpentent le Reikland."
       }
     ],
     "adaptations": [
@@ -9584,7 +9585,7 @@
     "source": {
       "book": "nuits-agitees-et-dures-journees",
       "page": 88,
-      "note": "NADJ 51 l.63-72"
+      "note": "NADJ 51 l.57-72"
     },
     "maleFirstNames": [
       "Breward",
@@ -9852,12 +9853,6 @@
     "alsoIn": [
       {
         "book": "nuits-agitees-et-dures-journees",
-        "page": 88,
-        "note": "NADJ 51 l.57",
-        "quote": "Les gnomes ont généralement un prénom et un nom de clan, même si ceux qui sont intégrés dans d'autres cultures peuvent se conformer aux pratiques locales en la matière."
-      },
-      {
-        "book": "nuits-agitees-et-dures-journees",
         "page": 89,
         "note": "NADJ 51 l.80",
         "quote": "La durée de vie naturelle des gnomes est d'environ 500 ans, bien que peu atteignent cet âge."
@@ -9879,7 +9874,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 21,
-      "note": "ADE II 08 l.226-281"
+      "note": "ADE II 08 l.177-281"
     },
     "maleFirstNames": [],
     "femaleFirstNames": [],
@@ -10318,27 +10313,7 @@
       "nom": "De nombreux ogres impériaux portent des noms propres à l'Empire, qu'ils ont adoptés des noms typiques de l'Empire. N'hésitez pas à suivre les directives pour un nom humain (Reiklander) (**WFJDR** p. 37). Pour les Joueurs qui préfèrent opter pour un nom d'ogre traditionnel, reportez-vous aux deux tableaux suivants.\n\n### Générer des noms d'ogres\n\nTraditionnellement, les noms des ogres sont formés à partir d'un certain nombre de racines et de terminaisons communes. La première composante est inspirée de ce qui constitue le premier repas de l'enfant, tandis que la seconde varie selon la saison, le lieu de naissance, les actes notables des parents, etc.\n\n### Titres des ogres et noms de clan\n\nSi certains ogres accordent beaucoup d'importance à leur nom, pour la plupart, il s'agit simplement d'un son qui leur permet de se reconnaître. En revanche, les appellations et les titres obtenus au cours de leur vie sont bien plus importants.\n\nLes ogres adoptent souvent un titre ou se font appeler par le nom de leur tribu (à condition que ce nom puisse effrayer un ennemi et tant qu'ils y occupent une place d'importance). Les titres sont simples et grossiers, souvent autoproclamés pour refléter le passe-temps favori de l'ogre en question. Ainsi, plus d'un ogre se fera appeler « le désosseur » ou « le mangeur d'hommes ». Les noms de tribus sont un peu plus stables, bien qu'ils aient tendance à changer rapidement et à gagner des particules lorsqu'une tribu en consomme (littéralement) une autre.\n\n**Exemples :** Dents d'Or, Peaux de Fer, Ventres-Tonnerre, Gloutons Sanguinaires, Mordeurs d'Yeux, Défenseurs, Goinfres Costauds.\n\n### Grands Noms\n\nBien que la plupart des titres soient autoproclamés (à l'exception de certains sobriquets désobligeants accordés par un rival), certains actes notables peuvent valoir à un ogre un titre vraiment imposant, connu comme un Grand Nom.\n\nAucun rituel formel n'est impliqué dans son attribution, mais ce sujet est pris très au sérieux par les ogres. L'idée de revendiquer un Grand Nom sans l'avoir mérité est un véritable sacrilège : porter le nom, c'est avoir accompli l'acte qu'il prône.\n\nChaque fois qu'un ogre dépense ou gagne un Point de Destin, ou qu'il accomplit un véritable exploit, le MJ peut envisager de lui accorder un Grand Nom. Celui-ci est toujours octroyé par un autre ogre qui a été spectateur de l'acte ou en a entendu parler. En général, la nouvelle se répand rapidement. Il arrive que les mercenaires ogres rentrent chez eux après des années pour découvrir que leur tribu n'a jamais entendu parler de leurs exploits. Cependant, tous sont au courant qu'ils ont gagné un Grand Nom.\n\n### Exemples de Grands Noms\n\nBien qu'elle ne soit pas exhaustive, la liste ci-dessous détaille quelques Grands Noms connus et les exploits qu'il a fallu accomplir pour gagner le droit de les utiliser. Les MJ et les Joueurs peuvent choisir ensemble un Grand Nom approprié si un acte le justifie. Ces noms sont toujours directs et précis, à l'image des ogres eux-mêmes, et comportent rarement plus d'un mot.\n\nLes Grands Noms n'ont pas d'effet spécifique dans le jeu, mais ils fournissent généralement un bonus de +20 aux Tests d'Intimidation ou de Charme auprès des ogres.\n\n**Quêtegueule**\n\nVous avez voyagé loin à l'est et vu la Gueule de vos propres yeux. Elle vous a laissé une impression indélébile, si bien que vous arborez désormais un regard affamé qui ne disparaîtra jamais.\n\n**Démengorgé**\n\nVous avez en quelque sorte réussi à avaler un ennemi démoniaque avant qu'il ne soit banni dans les Royaumes du Chaos. Un fragment s'agite encore dans vos tripes, mais ses exigences sont faciles à ignorer.\n\n**Brisegéant**\n\nVous avez brisé les os d'un géant encore en vie (et probablement aspiré sa moelle dans la foulée).\n\n**Tournegoule**\n\nPar la force, la magie ou la chance, vous avez mis en pièces un fantôme ou un autre esprit, répandant les lambeaux de son essence dans les vents affamés.\n\n**Défilamort**\n\nVous avez survécu à un événement si périlleux et mortel que même la plupart des ogres s'accordent à dire que vous devriez être mort.\n\n**Longmarcheur**\n\nVous avez voyagé loin, même selon les normes des ogres les plus expérimentés dans le domaine.\n\n**Tulabête**\n\nVous avez tué à vous seul une bête d'une importance capitale, peut-être un dragon ou une autre créature terrifiante.\n\n**Pourfendeur**\n\nVous avez réalisé un incroyable tour de force, idéalement à mains nues ou en utilisant uniquement votre masse.",
       "age": "Bien que l'espérance de vie naturelle des ogres soit d'environ 120 ans, très peu d'entre eux meurent de vieillesse.",
       "taille": "En moyenne, les ogres mâles mesurent plus de 2,75 m et les femelles sont à peine plus petites. Il convient de préciser que culturellement, la taille ne signifie pas grand-chose pour un ogre. C'est le poids qui compte : plus il est lourd, mieux c'est."
-    },
-    "alsoIn": [
-      {
-        "book": "archives-de-l-empire-2",
-        "page": 21,
-        "note": "ADE II 08 l.177",
-        "quote": "Bien que l'espérance de vie naturelle des ogres soit d'environ 120 ans, très peu d'entre eux meurent de vieillesse."
-      },
-      {
-        "book": "archives-de-l-empire-2",
-        "page": 21,
-        "note": "ADE II 08 l.214",
-        "quote": "En moyenne, les ogres mâles mesurent plus de 2,75 m et les femelles sont à peine plus petites. Il convient de préciser que culturellement, la taille ne signifie pas grand-chose pour un ogre. C'est le poids qui compte : plus il est lourd, mieux c'est."
-      },
-      {
-        "book": "archives-de-l-empire-2",
-        "page": 21,
-        "note": "ADE II 08 l.226",
-        "quote": "De nombreux ogres impériaux portent des noms propres à l'Empire, qu'ils ont adoptés des noms typiques de l'Empire."
-      }
-    ]
+    }
   },
   {
     "id": "gobelin",

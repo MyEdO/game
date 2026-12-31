@@ -1,5 +1,6 @@
 /** Recensement de la monnaie dans des documents authorés (#1463) : la sonde du commun et celle de chaque projet. */
 import { estObjet } from '../lib/objet.mjs';
+import { enTexte } from '../lib/enTexte';
 
 type Compte = Record<string, number>;
 const inc = (c: Compte, k: string) => { c[k] = (c[k] ?? 0) + 1; };
@@ -44,7 +45,7 @@ export function recenserMonnaie(docs: readonly unknown[]) {
     if (den.length > 0) {
       if (cles.includes('bronze')) bronze++;
       if (cles.every((k) => DENOMINATIONS.includes(k))) montants++;
-      else inc(etales, String(o.type ?? o.op ?? '(objet sans type)'));
+      else inc(etales, enTexte(o.type ?? o.op ?? '(objet sans type)'));
     }
     if (Object.prototype.hasOwnProperty.call(o, 'price')) {
       inc(classes.price, classe(o.price));

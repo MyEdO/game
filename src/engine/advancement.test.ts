@@ -20,7 +20,7 @@ import {
 import { skillSlots, talentSlots, type EmplacementsDuNiveau } from './careerSlots';
 import type { AdvancementRef } from '../data';
 import type { NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
-import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -30,9 +30,9 @@ import { garanti } from '../lib/garanti';
 const A = (ids: string[]): AdvancementRef[] => ids.map((id) => ({ id }));
 
 const hero = (xp: number): Combatant =>
-  (blessuresSurLeProfil({
+  combattantDeTest({
     id: 'h',
-    name: 'H',
+    label: 'H',
     camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(10),
@@ -45,7 +45,7 @@ const hero = (xp: number): Combatant =>
     movement: 4,
     xp,
     charAdvances: {},
-  })) as unknown as Combatant;
+  });
 
 /** Coût de la prochaine Augmentation (`coutDeLAugmentation`) d'un héros 4e ayant déjà `n` Augmentations de `kind`. */
 function advanceCost(n: number, kind: 'caracteristique' | 'competence', inCareer = true): number {
@@ -227,14 +227,14 @@ describe('Compléter / Changer de Carrière (LDB 07 l.111-140, LDB 07 l.144)', (
   // 7 autres — LDB 07 l.124 : « toutes les Caractéristiques… disponibles à votre Niveau »),
   // 8 compétences du Niveau à 5, 1 talent du Niveau.
   const completedHero = (xp: number): Combatant =>
-    ({
+    combattantDeTest({
       ...hero(xp),
       career: 'Test',
       charAdvances: { 'capacite-de-combat': 5, force: 5, endurance: 5 },
       skills: ['s1', 's2', 's3', 's4', 's5', 's6', 's7', 's8'].map((id) => ({ id, characteristic: 'agilite', advances: 5 })),
       talents: [{ talentId: 't1', times: 1 }],
       careerLevel: 1,
-    }) as unknown as Combatant;
+    });
 
   it('careerCompletionAdvances = 5 × Niveau (l.127-132)', () => {
     expect(careerCompletionAdvances(1)).toBe(5);

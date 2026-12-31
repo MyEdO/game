@@ -30,7 +30,7 @@ import {
 import { hydrateTR } from './tests';
 import { COND } from './conditions';
 import type { Characteristics, Combatant, ItemInstance, Weapon } from './types';
-import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { desDe } from './dice.testkit';
@@ -55,7 +55,7 @@ const epee = { label: 'Épée', type: 'melee', subType: 'epee', damage: 4, quali
 function hero(opts: { conditions?: { id: string; value: number }[]; skills?: Combatant['skills']; enc?: number; chars?: Partial<Characteristics> } = {}): Combatant {
   const enc = opts.enc ?? 0;
   const items: ItemInstance[] = enc > 0 ? [{ uid: 'x', label: 'charge', kind: 'misc', qualities: [], enc, equipped: false }] : [];
-  return blessuresSurLeProfil({
+  return combattantDeTest({
     id: 'h', label: 'Sujet', camp: 'groupe',
     characteristics: chars(opts.chars),
     wounds: blessuresDeBase(12),
@@ -64,7 +64,7 @@ function hero(opts: { conditions?: { id: string; value: number }[]; skills?: Com
     weapons: [epee],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     items, skills: opts.skills ?? [], talents: [], movement: 4,
-  }) as unknown as Combatant;
+  });
 }
 
 const SKILLS_CC = [{ id: 'corps-a-corps', spec: 'epee', advances: 10 }] as unknown as Combatant['skills'];
@@ -147,10 +147,10 @@ describe('#1153 L6 — les producteurs de combat POSENT leur nue (accesseur cano
  */
 describe('#1153 L6 — la nue survit au RollBreakdown (fenêtre de défense, Chance)', () => {
   /** Attaquant sous un effet char-qualifié +20 (`testMod{capacite-de-combat}`) : fondue 70 ≠ nue 50. */
-  const boosted = (): Combatant => ({
+  const boosted = (): Combatant => (combattantDeTest({
     ...hero({ skills: SKILLS_CC }),
-    activeEffects: [{ label: 'Bénédiction de Bataille', testModChar: 'capacite-de-combat', testMod: 20 }],
-  } as unknown as Combatant);
+    activeEffects: [{ bonus: 0, duration: { scale: 'permanent' }, label: 'Bénédiction de Bataille', testModChar: 'capacite-de-combat', testMod: 20 }],
+  }));
 
   it('l’attaquant réhydraté de son détail garde sa NUE — pas de mixte contre le défenseur frais', () => {
     const A = boosted();
@@ -169,7 +169,7 @@ describe('#1153 L6 — la nue survit au RollBreakdown (fenêtre de défense, Cha
 
   it('la Chance ne change pas la GRANDEUR du départage : même nue avant et après re-hydratation', () => {
     const A = hero({ skills: SKILLS_CC });
-    const D = { ...hero({ skills: SKILLS_DODGE }), activeEffects: [{ label: 'Entrave', testModChar: 'agilite', testMod: -20 }] } as unknown as Combatant; // fondue 25 ≠ nue 45
+    const D = combattantDeTest({ ...hero({ skills: SKILLS_DODGE }), activeEffects: [{ bonus: 0, duration: { scale: 'permanent' }, label: 'Entrave', testModChar: 'agilite', testMod: -20 }] }); // fondue 25 ≠ nue 45
     const atk = hydrateTR(resolveMelee(A, D, epee, desDe(makeRNG(3)), undefined, cat).attackerDetail!);
     const def1 = rollMeleeDefender(D, 'esquive', d100(makeRNG(9)), undefined, undefined, undefined, undefined, cat);
     const detail = finishMelee(A, D, epee, atk, def1, 'esquive', { catalogue: cat }, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat).defenderDetail!;

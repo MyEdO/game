@@ -3,7 +3,6 @@
  * clic-case en mode incantation → toutes les cibles du rayon visées par le
  * même jet, garde-fou de portée, et cible hors de portée refusée avant le routage de zone (LDB 47 l.27).
  */
-import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -12,8 +11,7 @@ import { spawnEnemy } from './monde/spawn';
 import { zdeDiameterMeters, formeDeLaZdE, spellRangeTiles } from '../engine/magic';
 import { formeDuLancer } from './combat/incantation';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
-import type { Combatant } from '../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { currentTargetingMode } from './targetingModes';
 import { jouerLeClicDeCase } from './combatOrParty';
 import { sourceDeLaGraine } from './rollSeam';
@@ -38,7 +36,7 @@ function wiz() {
 }
 
 describe('parsing ZdE / portée (engine/magic)', () => {
-  const caster = blessuresSurLeProfil({ characteristics: { 'force-mentale': 42, initiative: 30, sociabilite: 30, 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 0, agilite: 0, dexterite: 0, intelligence: 0 }, skills: [], talents: [], conditions: [], wounds: blessuresDeBase(1), advantage: elanFixe(0), movement: 4, weapons: [], armour: {} }) as never as Combatant;
+  const caster = combattantDeTest({ characteristics: { 'force-mentale': 42, initiative: 30, sociabilite: 30, 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 0, agilite: 0, dexterite: 0, intelligence: 0 } });
   it('aire { diamètre (Bonus de FM) } → diamètre BFM, rayon en cases ⌊d/2/2⌋', () => {
     expect(zdeDiameterMeters({ target: { kind: 'area', span: 'diameter', metres: { bonusOf: 'force-mentale' } } }, caster, 0)).toBe(4);
     const forme = (target: Parameters<typeof formeDeLaZdE>[0]['target']) => formeDeLaZdE({ target }, caster, { zone: 0, range: 0 }, 2);

@@ -2,8 +2,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
-import type { Combatant } from '../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { attaquePosee } from './attaque.testkit';
 
@@ -20,16 +19,16 @@ const chars = { 'capacite-de-combat': 40, 'capacite-de-tir': 30, force: 40, endu
 const armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
 
 function setup(): void {
-  const hero = blessuresSurLeProfil({
-    id: 'h', name: 'H', camp: 'groupe', characteristics: chars, wounds: blessuresDeBase(20),
+  const hero = combattantDeTest({
+    id: 'h', label: 'H', camp: 'groupe', characteristics: chars, wounds: blessuresDeBase(20),
     advantage: elanFixe(1), conditions: [], movement: 4, skills: [], talents: [], traits: [], armour,
-    weapons: [{ name: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [] }],
+    weapons: [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [] }],
     pos: { x: 6, y: 5 }, chargedThisTurn: true, chargeAvecAvantage: true, gainedAdvThisRound: true, // état APRÈS la charge
-  }) as unknown as Combatant;
-  const enemy = blessuresSurLeProfil({
-    id: 'e', name: 'E', camp: 'ennemis', characteristics: chars, wounds: blessuresDeBase(20),
+  });
+  const enemy = combattantDeTest({
+    id: 'e', label: 'E', camp: 'ennemis', characteristics: chars, wounds: blessuresDeBase(20),
     advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [], traits: [], weapons: [], armour, pos: { x: 7, y: 5 },
-  }) as unknown as Combatant;
+  });
   const battle = {
     combatants: [hero, enemy], order: ['h', 'e'], baseOrder: ['h', 'e'], turn: 0, round: 1, action: null,
     selectedSpellId: null, reachable: new Map(), movementUsed: 4, movedPreAction: false, acted: false, log: [], over: null,

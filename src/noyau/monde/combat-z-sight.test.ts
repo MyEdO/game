@@ -13,6 +13,7 @@ import { scenario as siege } from '../../scenes/test-scenarios/siege-enceinte';
 import { scenario as opera } from '../../scenes/test-scenarios/opera';
 import { catalogueDuBanc } from '../banc.testkit';
 import { AUCUN_VOYAGE } from '../meteoDuLieu.testkit';
+import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -303,7 +304,7 @@ describe('computeStateVisible — brouillard PARTY-ONLY : un PNJ allié-IA ne d�
     entities: [], dialogues: [], triggers: [], encounters: [], flags: {},
   } as unknown as Scene;
   const mkHero = (id: string, x: number, extra: Partial<Combatant> = {}): Combatant =>
-    ({ id, camp: 'groupe', pos: { x, y: 0 }, conditions: [], traits: [], characteristics: {}, ...extra }) as unknown as Combatant;
+    combattantDeTest({ id, camp: 'groupe', pos: { x, y: 0 }, conditions: [], traits: [], characteristics: {}, ...extra });
   const visWith = (right: Combatant) =>
     computeStateVisible({ scene: sc, battle: { combatants: [mkHero('manual', 0), right] }, meneurChoisi: null, ...AUCUN_VOYAGE, partyPos: { x: 0, y: 0 }, gameTime: 12 * 60, lightLevel: null });
 
@@ -334,7 +335,7 @@ describe('computeStateVisible — INTÉGRATION : le viewer porte sa COUCHE (z-de
       layers: [{ z: 0, tiles: z0 }, { z: 1, tiles: z1, height: [4, 0, 0, 0, 0, 0] }],
       entities: [], dialogues: [], triggers: [], encounters: [], flags: {},
     } as unknown as Scene;
-    const hero = { id: 'h', camp: 'groupe', pos: { x: 0, y: 0, z: 1 }, conditions: [], traits: [], characteristics: {} } as unknown as Combatant;
+    const hero = combattantDeTest({ id: 'h', camp: 'groupe', pos: { x: 0, y: 0, z: 1 }, conditions: [], traits: [], characteristics: {} });
     const vis = computeStateVisible({ scene: sc, battle: { combatants: [hero] }, meneurChoisi: null, ...AUCUN_VOYAGE, partyPos: { x: 0, y: 0 }, gameTime: 12 * 60, lightLevel: null });
     expect(vis.has('0,0,1')).toBe(true); // sa propre couche (rempart)
     expect(vis.has('3,0,0')).toBe(true); // case au SOL en contrebas RÉVÉLÉE — le viewer porte z: c.pos.z

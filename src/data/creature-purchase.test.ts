@@ -5,6 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import { creatures, trappings, vehicles, findTraitById, findCreatureById } from './index';
 import monturesJson from './montures.json';
+import { enTexte } from '../lib/enTexte';
 
 const ACHETABLES = creatures.filter((c) => c.purchase);
 
@@ -61,7 +62,7 @@ describe('creatures achetables (T0-b, #611)', () => {
  *  `cheval` (LDB) / `cheval-de-guerre-leger` (EDOC). */
 describe('chien LDB vs chien de trait EDOC (#673)', () => {
   const traitsDe = (id: string) =>
-    findCreatureById(id)!.traits.map((t) => ('arg' in t && t.arg ? `${t.id}:${t.arg}` : 'value' in t && t.value !== undefined ? `${t.id}+${t.value}` : t.id));
+    findCreatureById(id)!.traits.map((t) => ('arg' in t && t.arg ? `${t.id}:${t.arg}` : 'value' in t && t.value !== undefined ? `${t.id}+${enTexte(t.value)}` : t.id));
 
   it('chien-de-trait porte le profil EDOC 041 l.9-14, champ par champ', () => {
     const c = findCreatureById('chien-de-trait')!;

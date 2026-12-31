@@ -43,9 +43,9 @@ import {
   tablesOf,
   type Bloc,
   type ChapitreParse,
-  type DescRef,
   type TableDeSection,
 } from './decoupe.ts';
+import type { DescRef } from '../grammaire/valeurs/prose.ts';
 import type { EntreeDeLivre } from './livre-extrait.ts';
 import type { SourceRef } from '../grammaire/valeurs/source.ts';
 

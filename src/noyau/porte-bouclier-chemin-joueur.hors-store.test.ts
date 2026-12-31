@@ -15,7 +15,7 @@ import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { avanceEtapeCascade, poseSurDeNonTombe } from './cascade.testkit';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 
@@ -35,16 +35,16 @@ const cur = (id: string): Combatant => G().battle!.combatants.find((c) => c.id =
 
 function ouvreParadeAuBouclier(seed: number, foi?: { dieu: string; groupe: string }): void {
   seedBattleRng(seed);
-  const hero = blessuresSurLeProfil({
-    id: 'd1', name: 'Héros', label: 'Héros', camp: 'groupe', important: true, characteristics: chars, wounds: blessuresDeBase(30),
+  const hero = combattantDeTest({
+    id: 'd1', label: 'Héros', camp: 'groupe', important: true, characteristics: chars, wounds: blessuresDeBase(30),
     advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [{ talentId: 'porte-bouclier', times: 1 }, ...(foi ? [{ talentId: 'beni', spec: foi.dieu, times: 1 }] : [])], traits: [], engagedWith: ['a1'], pos: { x: 5, y: 5 },
     size: 'moyenne', weapons: [SWORD, SHIELD], armour: ARM0, items: [], fate: 0, resilience: 2, criticalWounds: 0, traumas: [],
-  }) as unknown as Combatant;
-  const orque = blessuresSurLeProfil({
-    id: 'a1', name: 'Orque', label: 'Orque', camp: 'ennemis', important: true, characteristics: chars, wounds: blessuresDeBase(PB_ORQUE),
+  });
+  const orque = combattantDeTest({
+    id: 'a1', label: 'Orque', camp: 'ennemis', important: true, characteristics: chars, wounds: blessuresDeBase(PB_ORQUE),
     advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [], traits: [], engagedWith: ['d1'], pos: { x: 4, y: 5 },
     size: 'moyenne', weapons: [SWORD], items: [], criticalWounds: 0, traumas: [], armour: ARM0, ...(foi ? { groups: [foi.groupe] } : {}),
-  }) as unknown as Combatant;
+  });
   const battle = {
     combatants: [hero, orque], order: ['a1', 'd1'], baseOrder: ['a1', 'd1'], turn: 0, round: 1, action: null, selectedSpellId: null,
     reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null, advantagePools: { groupe: RESERVE, ennemis: 0 },
