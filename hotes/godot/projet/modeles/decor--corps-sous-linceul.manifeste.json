@@ -1,0 +1,51 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "corps-sous-linceul"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "brun",
+      "palette": "bois",
+      "matiere": "prop--noyer"
+    },
+    {
+      "nom": "ecru",
+      "palette": "vet2",
+      "matiere": "prop--toile-ecrue"
+    },
+    {
+      "nom": "pourpre",
+      "palette": "accent",
+      "matiere": "prop--toile-chaos"
+    },
+    {
+      "nom": "laiton",
+      "palette": "metal2",
+      "matiere": "prop--bronze-patine"
+    },
+    {
+      "nom": "cire",
+      "palette": "vet2",
+      "matiere": "prop--cire"
+    },
+    {
+      "nom": "flamme",
+      "palette": "accent",
+      "matiere": "prop--braises"
+    }
+  ],
+  "glb": {
+    "sha256": "eda3f29ef0e03689afcd5bddefab169c7a7024994082667fee93b1a94ba76dc6",
+    "octets": 72980
+  }
+}

@@ -1,6 +1,7 @@
 /** LES VITRES d'un bâti, à plat sur leur mur, et ce qui les bouche. PUR. MyEdO/game#7264 */
 import { normaleDehors, planAuNiveau, type Emprise3 } from './angles';
-import { estUneVitre, FENTE, PERCEE, type PieceDeBati } from './atelier';
+import { APPUI_DE_GALERIE_M } from '../../../data/schemas/grammaire/encombrementDesAjouts';
+import { estUneVitre, FENTE, JOUR_DE_GALERIE, PERCEE, type PieceDeBati } from './atelier';
 
 type Point = { x: number; y: number };
 /** Une vitre sur son mur, entre deux cotes, en mètres du relevé (y = z). */
@@ -8,17 +9,18 @@ export interface Vitre { a: Point; b: Point; bas: number; haut: number }
 /** Un corps droit : son contour convexe en mètres du relevé, entre deux cotes. */
 interface Corps { contour: readonly Point[]; bas: number; haut: number }
 
-/** Les vitres, les meurtrières et les trous de chaque emprise. */
+/** Les vitres, les meurtrières, les trous et les jours de galerie, au-dessus de leur garde-corps, de chaque emprise. */
 export function releverLesVitres(pieces: readonly PieceDeBati[], plans: Map<string, Emprise3>) {
   const vitres = new Map<string, Vitre[]>();
   for (const p of pieces) {
-    if (p.cote === null || !(estUneVitre(p.faces[0]?.mat) || p.faces[0]?.mat === FENTE || p.faces[0]?.mat === PERCEE)) continue;
+    const mat = p.faces[0]?.mat;
+    if (p.cote === null || !(estUneVitre(mat) || mat === FENTE || mat === PERCEE || mat === JOUR_DE_GALERIE)) continue;
     const reference = plans.get(p.emprise);
     if (!reference) continue;
     const liste = vitres.get(p.emprise) ?? [];
     for (const f of p.faces) {
       const ys = f.pts.map((q) => q[1]);
-      const bas = Math.min(...ys), haut = Math.max(...ys), y = (bas + haut) / 2;
+      const bas = Math.min(...ys) + (mat === JOUR_DE_GALERIE ? APPUI_DE_GALERIE_M : 0), haut = Math.max(...ys), y = (bas + haut) / 2;
       const niveau = reference.niveaux?.findIndex((n) => y >= n.bas && y < n.haut);
       const plan = niveau === undefined ? reference : planAuNiveau(reference, niveau);
       const [x, z] = plan.anneau[p.cote], [nx, , nz] = normaleDehors(plan, p.cote);

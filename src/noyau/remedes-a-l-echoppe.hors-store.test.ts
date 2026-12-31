@@ -92,8 +92,7 @@ describe('le remède du commerce à l’échoppe (CRB 097 l.15-17)', () => {
     const devis = devisDuPanier(m, contexteDAchat(banc.getState(), m, banc.getState().catalogue), banc.getState().catalogue);
     expect(devis.lignes.map((l) => [l.id, l.unitaire && toBrass(l.unitaire)])).toEqual([[A, 24], [B, 36]]);
     banc.getState().fenetreChoisir('marchand', 'payer', true);
-    const repartition = banc.getState().merchant!.pendingDistribution ?? [];
-    expect(repartition.map((d) => ('item' in d ? [d.item.trappingId, d.item.spec] : null))).toEqual([[REMEDE, MALAISE], [REMEDE, FIEVRE]]);
+    expect(banc.getState().party[0].items!.map((i) => [i.trappingId, i.spec]).filter(([id]) => id === REMEDE)).toEqual([[REMEDE, MALAISE], [REMEDE, FIEVRE]]);
   });
 
   it('le rabais d’intermède ne réduit que la ligne du symptôme qu’il désigne (CRB 047 l.41)', () => {

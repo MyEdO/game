@@ -8,8 +8,8 @@
  *   climat imposé         `visibilite` / `precipitations` / `temperature` / `vents` à plat
  *                         → `weather: { visibilite?, precipitations?, temperature?, vent? }`
  *                         (et `escalation.vents` de la Tempête → `escalation.weather.vent`)
- *   Calme plat            `weather: { vent: "calme-plat" }` (MDG 15 l.189, la valeur que le flux portait)
- *   Rafale de Ghyran      `specs: { focalisation: "vie" }` : la Focalisation (Ghyran) de MDG 15 l.212
+ *   Calme plat            `weather: { vent: "calme-plat" }` (MDG 79 l.95, la valeur que le flux portait)
+ *   Rafale de Ghyran      `specs: { focalisation: "vie" }` : la Focalisation (Ghyran) de MDG 79 l.158
  *
  * Entrées : src/data/sea-events.json (seul document lu et écrit).
  * IDEMPOTENT : un paramètre déjà à sa forme n'a aucun geste ; rejouée, rien ne s'écrit.
@@ -18,9 +18,10 @@
  * Aucun cardinal gelé : les tables sont éditables (#1812).
  * FORMATAGE : `serializeDataset`.
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
+import { documentOuVide } from './lib/documentOuVide.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const FICHIER = `${ROOT}src/data/sea-events.json`;
@@ -58,8 +59,8 @@ function climat(o, ou) {
   gestes++;
 }
 
-const doc = JSON.parse(readFileSync(FICHIER, 'utf8'));
-const brut = readFileSync(FICHIER, 'utf8');
+const doc = JSON.parse(documentOuVide(FICHIER));
+const brut = documentOuVide(FICHIER);
 if (brut !== serializeDataset(doc)) arrets.push('sea-events.json : forme non canonique');
 
 for (const table of ['boardEvents', 'portEvents']) {

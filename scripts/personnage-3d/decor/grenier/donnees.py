@@ -15,9 +15,9 @@ REFERENCES = ("BIU 14 l.47-53",)
 # Par décor : ses matériaux, puis son budget de triangles.
 DECORS = {
     "bac-a-grain": ("bois ble fer clair ardoise drap", 3600),
-    "crible-a-grain": ("bois ble fer clair jute", 3600),
+    "crible-a-grain": ("bois ble fer clair jute corde", 3600),
     "tremie-d-ensachage": ("bois farine fer jute corde clair", 3600),
-    "sacs-de-farine": ("bois jute corde noir farine", 5200),
+    "sacs-de-farine": ("bois jute corde noir farine", 15000),
     "treuil-a-sacs": ("bois fer corde jute clair", 4600),
     "panneau-du-decret": ("bois clair noir rouge ardoise fer laque", 3600),
     "lanterne-fermee": ("bois fer verre cire flamme eau", 3600),
@@ -25,7 +25,7 @@ DECORS = {
     "table-des-plaques": ("bois terre clair eau faience jute ecru", 6200),
     "tableau-des-plaques": ("bois terre fer drap", 4600),
     "enseigne-des-meuniers": ("granit or bois rouge fer", 4600),
-    "comptoir-a-farine": ("bois farine laiton fer terre jute clair", 5600),
+    "comptoir-a-farine": ("bois farine laiton fer terre jute corde clair", 5600),
     "pateres-aux-blouses": ("bois ecru drap jute cuir ble", 4600),
     "restes-de-la-fete": ("bois vert ambre laiton brun corde velours clair papier", 5600),
 }

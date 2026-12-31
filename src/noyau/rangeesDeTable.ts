@@ -1,7 +1,8 @@
 /**
  * Les tables d'effets tirées (`tables.json`) : l'enjeu du tirage (`enjeuDuTirage`), et le joueur UNIQUE d'une rangée, ses
  * ops du MONDE une fois (`jouerLesOpsDuMonde`), ses ops de feuille sur chaque héros visé ou, quand l'étape lie une bête,
- * sur elle, puis sa `consequence` sous le porteur que nomme le site qui tire (`PorteurDeLaRangee`). Composé par
+ * sur elle, puis sa `consequence` sous le porteur que nomme le site qui tire (`PorteurDeLaRangee`), que le voyage en mer
+ * ouvre seule (`ouvrirLaConsequence`). Composé par
  * l'intermède (`noyau/interlude/`), par les tables de la nuit (`noyau/restFlow.ts`) et par les rencontres de voyage
  * (`noyau/rencontresDeVoyage.ts`). LDB 22 l.5 ; LDB 66 l.26 ; CRB 046 l.5 ; CRB 047 l.5 ; AA 66 l.9 ; EDOC 054 l.3-54 ; LDB 51 l.208
  */
@@ -38,6 +39,12 @@ export function consequenceDeLaRangee(ev: { id?: string; consequence?: Flow }, c
   return reecrireFlow(ev.consequence, (n) => (n.kind === 'test' ? { ...n, test: poserEnjeu(n.test, enjeu) } : n));
 }
 
+/** Ouvre la conséquence de la rangée `ev` sous `porteur` et l'`issue` du Test qui l'a tirée, et rend le signal de sa marche ; `undefined` sans conséquence. */
+export const ouvrirLaConsequence = (get: Get, set: Set, ev: { id?: string; label?: string; consequence?: Flow }, porteur?: Parameters<typeof runFlow>[4], issue?: IssueDeTest): ReturnType<typeof runFlow> | undefined => {
+  const consequence = consequenceDeLaRangee(ev, get().catalogue);
+  return consequence && runFlow(get, set, consequence, ev.label, porteur, issue);
+};
+
 /** Une rangée de table d'effets : son id stable, son libellé, ses ops et sa conséquence. */
 type Rangee = Parameters<typeof consequenceDeLaRangee>[0] & { label?: string; ops: readonly GameOp[] };
 
@@ -63,11 +70,10 @@ export function jouerLaRangee(get: Get, set: Set, ev: Rangee, heros: readonly Co
     if (issue !== MAIN_RENDUE) sortie.push(...issue);
     set(touchActors(get()));
   }
-  const consequence = consequenceDeLaRangee(ev, get().catalogue);
   for (const h of heros) {
     if (bete === undefined && reste.length) jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: h.id, ops: [...reste], ...(ev.label ? { label: ev.label } : {}) }], undefined, undefined, { heroId: h.id, ...source }));
-    if (consequence && porteur === 'chaqueHeros') jouerFlowEntier(runFlow(get, set, consequence, ev.label, { heroId: h.id, ...source }));
+    if (porteur === 'chaqueHeros') jouerFlowEntier(ouvrirLaConsequence(get, set, ev, { heroId: h.id, ...source }));
   }
-  if (consequence && porteur !== 'chaqueHeros') jouerFlowEntier(runFlow(get, set, consequence, ev.label, { heroId: porteur.referent, ...source, pourSaCompagnie: true }, porteur.issue));
+  if (porteur !== 'chaqueHeros') jouerFlowEntier(ouvrirLaConsequence(get, set, ev, { heroId: porteur.referent, ...source, pourSaCompagnie: true }, porteur.issue));
   return sortie;
 }

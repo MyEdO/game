@@ -14,7 +14,6 @@ import { refusDuFigurant } from '../monde/spawn';
 import { perilDuJour, rencontresEnPleineNature, tableDuJourDuProfil } from '../rencontresDeVoyage';
 import {
   colonneDeDisponibiliteDuMarchand, estUnHebergement, nomDuPoi, placeServices, profilDeVoyageDeLaRoute, sceneAubergeOffer, type MapPlace, type WorldMap,
-  routeEnMer,
 } from '../worldMap';
 import type { ProjetValide } from './avis';
 import { signalerLeSchema } from './schema';
@@ -119,8 +118,7 @@ function validerLEmbuscade(p: ProjetValide, carte: WorldMap, r: Route, signaler:
   const rencontre = scene.encounters.find((e) => e.id === ambush.encounter);
   if (!rencontre) return dire(`rencontre d'embuscade inexistante « ${ambush.encounter} » dans « ${ambush.scene.id} »`);
   if (!placeDeLAdversaire(scene, rencontre)) return;
-  if (routeEnMer(r, p.cat)) dire(`la rencontre d'embuscade « ${ambush.encounter} » attend un adversaire, que la mer ne tire pas : nomme ses participants`);
-  else if (dangers && !dangers.candidats.length)
+  if (dangers && !dangers.candidats.length)
     dire(`aucun agresseur de ses milieux ne tient sous la valeur des rencontres de sa région (${dangers.valeur}) : l'embuscade « ${ambush.encounter} » serait vide`);
 }
 

@@ -10,7 +10,7 @@ const catalogue = catalogueDuProcessus();
 const LARGEUR = 1000;
 
 /** L'Atelier sur une ville vide de 100 cases, 10 pixels par case ; ses gestes se donnent en cases. */
-function monte(outil: 'courbe' | 'terrasse' | 'montee' | 'sol' | 'murs', secteurs: Etat['secteurs'] = []) {
+function monte(outil: 'courbe' | 'terrasse' | 'montee' | 'sol' | 'ponton' | 'murs', secteurs: Etat['secteurs'] = []) {
   document.body.innerHTML = '<main></main>';
   let vu = secteurs;
   monterAtelierEmprises(document.querySelector('main')!, {
@@ -117,6 +117,24 @@ describe('le terrain à l’Atelier des villes', () => {
     expect(atelier.secteurs()).toEqual([]);
   });
 
+  it('« Planter le sol choisi » garnit une allée tracée sur la pelouse, au secteur du sol, d’un seul geste qui s’annule', () => {
+    const atelier = monte('sol');
+    atelier.regler('terrain', 'herbe');
+    atelier.tracer([5, 5], [80, 5], [80, 60], [5, 60]);
+    atelier.regler('terrain', 'route');
+    atelier.tracer([10, 20], [60, 20], [60, 22], [10, 22]);
+    atelier.regler('decor-a-planter', 'tilleul');
+    atelier.regler('disposition', 'dehors');
+    atelier.regler('pas-des-pieds', '10');
+    atelier.cliquer('planter');
+    const decors = atelier.secteurs()[0].decors;
+    expect(decors.map((d) => d.decor?.id)).toEqual(Array(20).fill('tilleul'));
+    expect(decors[0].id).toBe('colline-sol-2-tilleul-1');
+    expect(atelier.message()).toBe('Pieds plantés sur « colline-sol-2 » : 20.');
+    atelier.cliquer('annuler');
+    expect(atelier.secteurs()[0].decors).toEqual([]);
+  });
+
   it.each([['sol', 'sols'], ['terrasse', 'terrasses']] as const)('un tracé en couvre un autre : %s', (genre, liste) => {
     const atelier = monte(genre);
     atelier.tracer(...PIED);
@@ -146,6 +164,38 @@ describe('le terrain à l’Atelier des villes', () => {
     atelier.cliquer('regler-montee');
     expect(atelier.secteurs()[0].montees?.[0].marches).toBeUndefined();
     atelier.cliquer('retirer-montee');
+    expect(atelier.secteurs()).toEqual([]);
+  });
+
+  it('un ponton devient une estacade, son escalier refusé où il ne tient pas', () => {
+    const atelier = monte('ponton');
+    for (const [champ, valeur] of [['hauteur-du-ponton', '2.2'], ['estacade-du-ponton', 'forte'], ['marches-du-ponton', 'depart']] as const) atelier.regler(champ, valeur);
+    atelier.poser([20, 20], [20, 14], [20, 14]);
+    const estacade = { id: 'colline-ponton-1', passerelle: [{ x: 40, z: 40 }, { x: 40, z: 28 }], largeurM: 2.4, hauteurM: 2.2, estacade: 'forte', marches: 'depart' };
+    expect(atelier.secteurs()[0].pontons).toEqual([estacade]);
+    atelier.regler('hauteur-du-ponton', '10');
+    atelier.cliquer('regler-ponton');
+    expect(atelier.secteurs()[0].pontons).toEqual([estacade]);
+  });
+
+  it('un ponton se trace par son axe, en mètres du relevé, puis s’abrite, se tire et se retire', () => {
+    const atelier = monte('ponton');
+    atelier.regler('largeur-du-ponton', '2');
+    atelier.poser([20, 20], [20, 14], [20, 14]);
+    const ponton = { id: 'colline-ponton-1', passerelle: [{ x: 40, z: 40 }, { x: 40, z: 28 }], largeurM: 2 };
+    expect(atelier.secteurs()).toEqual([{ id: 'colline', emprises: [], decors: [], pontons: [ponton] }]);
+    atelier.regler('abri-du-ponton', '6');
+    atelier.cliquer('regler-ponton');
+    expect(atelier.secteurs()[0].pontons).toEqual([{ ...ponton, abriM: 6 }]);
+    atelier.regler('abri-du-ponton', '0');
+    atelier.cliquer('regler-ponton');
+    atelier.tirer([20, 17], [24, 17]);
+    expect(atelier.secteurs()[0].pontons).toEqual([{ ...ponton, passerelle: [{ x: 40, z: 40 }, { x: 48, z: 34 }, { x: 40, z: 28 }] }]);
+    atelier.cliquer('sommet');
+    expect(atelier.secteurs()[0].pontons).toEqual([ponton]);
+    atelier.cliquer('sommet');
+    expect(atelier.secteurs()[0].pontons).toEqual([ponton]);
+    atelier.cliquer('retirer-ponton');
     expect(atelier.secteurs()).toEqual([]);
   });
 });

@@ -3,7 +3,7 @@
  * un nœud nommé `{ die, entries }` (`tableTiree`, `src/data/schemas/grammaire/document.ts`), la forme
  * des sous-tables du train (b) : le tableau de rangées passe sous `entries`, son dé imprimé sous `die`.
  *
- *   `sea-events.json`  `.boardEvents`  `d100`  MDG 15 l.134 (colonne « d100 »)
+ *   `sea-events.json`  `.boardEvents`  `d100`  MDG 79 l.56 (colonne « d100 »)
  *
  * Entrées : src/data/sea-events.json.
  *
@@ -13,7 +13,7 @@
  * canonique est un ARRÊT nominatif (exit 1), AUCUNE écriture. Rejouée sur l'arbre migré : no-op
  * byte-identique.
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
@@ -28,6 +28,10 @@ const DE = 'd100';
 const estNoeud = (v) => estObjet(v) && Object.keys(v).length === 2 && estUnDeDeTirage(v.die) && Array.isArray(v.entries);
 
 const chemin = join(ROOT, 'src/data', FICHIER);
+if (!existsSync(chemin)) {
+  console.log(`${FICHIER} : no-op (fichier absent)`);
+  process.exit(0);
+}
 const brut = readFileSync(chemin, 'utf8');
 const doc = JSON.parse(brut);
 const arret = (motif) => {

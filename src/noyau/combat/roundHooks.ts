@@ -22,7 +22,6 @@ import { stepInteraction } from '../interactionDEtape';
 import { type BuiltCascadeStep } from '../stepBrand';
 import { ev, journaliser } from '../combatLog';
 import { type TestDesigne } from '../../engine/skills';
-import type { Difficulty } from '../../engine/types';
 import { bonus, effectiveChar } from '../../engine/characteristics';
 import {
   poserLEtat,
@@ -32,9 +31,6 @@ import {
   tickDeath,
   hemorragieImmediate,
   endOfRound,
-  pendingPlusExtensions,
-  resolvePlusExtension,
-  type ProlongationEnAttente,
   removeActiveEffects,
   suffoquerDesLaPose,
 } from '../../engine/conditions';
@@ -64,7 +60,7 @@ import { jouerLesAttaquesDuDebutDeRound } from './gratuites';
 import type { CombatHookCtx } from '../combatHooks';
 import { inBattleId } from '../monde/combatants';
 import { runPureFlowLines } from './flowEval';
-import { routeTriggeredTest, ancreDuDeclencheur, collectRoundEndTestSteps, jouerLaPriseDeZone, jouerLesFinsDEffet } from './triggeredTest';
+import { routeTriggeredTest, collectRoundEndTestSteps, jouerLaPriseDeZone, jouerLesFinsDEffet } from './triggeredTest';
 import { jouerLesTourbillons } from './tourbillon';
 import { touchActors } from '../combatOrParty';
 import { surnombreSubi } from './surnombre';
@@ -76,7 +72,6 @@ import {
   collectionDuCatalogue,
   regle,
   type Catalogue,
-  entreeDe,
   regleActive,
 } from '../../data/schemas/catalogue/catalogue';
 import { fluxDuLieu, rollArcaneTable } from '../../engine/magicEnvironment';
@@ -89,28 +84,18 @@ import { deDesVents } from '../../data/schemas/catalogue/vents-tourbillonnants';
 import { groupAdvantage } from '../../engine/advantagePool';
 import { elanDe, partenaireDElan, perdreLElan, porteLaReserve } from '../../engine/elan';
 import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
-import { t, deElide } from '../../i18n';
+import { t } from '../../i18n';
 import { type Combatant } from '../../engine/types';
 import type { BattleState } from '../etat';
 import type { CascadeStep } from '../pendings/cascade';
 import type { Get, Set as SetFn } from '../flowTypes';
 import { dataLabel } from '../../data/schemas/dataLabel';
-import { testSkillLabel } from '../../data/schemas/catalogue/libelles';
-import { stepProlonger } from '../rollSeam';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { attirerLesSuspendus } from '../combatPlacement';
 import { type EntreeDuJournal } from '../../engine/journal';
 import { type Applique, entreeDeFait } from '../../engine/faits';
 import { tempsSuspendu } from '../../engine/suspension';
 
-/** Test de prolongation de l'offre, celui que la Durée de son Sort nomme (`duration.plus`) ou celui de Force Mentale : SOURCE
- *  UNIQUE du jet PNJ inline, de l'étape héros (`sortProlongeTest`) et du libellé de son choix (`opt.tenterProlonger`).
- *  LDB 47 l.309 ; ADE3 56 l.21 */
-function testDeProlongation({ sourceSpellId }: ProlongationEnAttente, cat: Catalogue): { test: TestDesigne; difficulty: Difficulty } {
-  const duree = entreeDe('spells', sourceSpellId, cat)?.duration;
-  const plus = duree?.kind === 'rounds' || duree?.kind === 'clock' ? duree.plus : undefined;
-  return typeof plus === 'object' ? { test: { skill: plus.skill }, difficulty: plus.difficulty } : { test: { characteristic: 'force-mentale' }, difficulty: 'intermediaire' };
-}
 const PERCEPTION: TestDesigne = { skill: { id: 'perception' } };
 
 // ============================================================================================
@@ -286,7 +271,6 @@ export function collectHeroRoundEndUpkeep(get: Get, c: Combatant): BuiltCascadeS
   // (Récupération du Brisé : en DONNÉES — son retrait « caché » + Exténué SANS-Test sont appliqués
   //  par le hook `end-of-round` (effet A), et son Test de Calme arrive ci-dessus via collectConditionRecoverySteps.)
   pousseSi(steps, etapeDeFatigue(get, c));
-  if (aSonPilote(get, c)) steps.push(...etapesDeProlongation(get, c, pendingPlusExtensions(c)));
   return siennes(steps);
 }
 
@@ -313,81 +297,6 @@ function etapeDeFatigue(get: Get, c: Combatant): BuiltCascadeStep | undefined {
   }, catalogue);
 }
 
-/** Le Test qui prolonge le Sort de `offre` sur `c`. LDB 47 l.309 */
-function etapeDuTestDeProlongation(c: Combatant, offre: ProlongationEnAttente, rang: number, catalogue: Catalogue): BuiltCascadeStep | undefined {
-  const { test, difficulty } = testDeProlongation(offre, catalogue);
-  const { sourceSpellId, casterId } = offre;
-  return monoStep({
-    id: `sortProlongeTest-${c.id}-${cleDuSort(offre)}-${rang}`, kind: 'sortProlongeTest',
-    actor: c, ligne: { test }, difficulty,
-    icon: 'navigation/des', label: stepProlonger(dataLabel(offre.label)),
-    meta: { sourceSpellId, casterId, differeLaSuite: true }, stake: combatStakeRef('combat-sort-prolonge', { entryId: sourceSpellId }, catalogue),
-  }, catalogue);
-}
-
-/** `c` garde (`tenue`) ou perd le Sort de `offre` ; rend le journal et les fins d'effet. LDB 47 l.309 */
-function trancherLaProlongation(get: Get, set: SetFn, c: Combatant, offre: ProlongationEnAttente, tenue: boolean): EntreeDuJournal[] {
-  const { journal, echus } = resolvePlusExtension(c, offre, tenue, get().catalogue);
-  const fins = jouerLesFinsDEffet(get, set, c, echus);
-  set(touchActors(get()));
-  return [...journal, ...fins];
-}
-
-/** Le porteur `c` tranche-t-il lui-même ses offres de fin de Round : son choix attend un siège (`surfaceDuChoix`) et il est en
- *  action. Sinon ses offres de prolongation se tranchent sans lui (`prolongerSansPilote`). LDB 16 l.113 */
-function aSonPilote(get: Get, c: Combatant): boolean {
-  return surfaceDuChoix(get, c.id) && !isOutOfAction(c, get().catalogue);
-}
-
-/** Les étapes de CHOIX « Durée + », une par Sort (sort, lanceur) de `offres` ; « Oui » pousse le Test de Force Mentale
- *  (`sortProlongeChoix`). LDB 47 l.309 */
-function etapesDeProlongation(get: Get, c: Combatant, offres: readonly ProlongationEnAttente[]): BuiltCascadeStep[] {
-  const { catalogue } = get();
-  const steps: BuiltCascadeStep[] = [];
-  for (const offre of offres) {
-    const { sourceSpellId, casterId, label } = offre;
-    pousseSi(steps, choiceStep({
-      id: `sortProlongeChoix-${c.id}-${cleDuSort(offre)}`, kind: 'sortProlongeChoix', actorId: c.id,
-      icon: 'interface/reflexion', label: stepProlonger(dataLabel(label), true),
-      options: [{ key: 'oui', label: t('opt.tenterProlonger', { de: deElide(testSkillLabel(testDeProlongation(offre, catalogue).test, catalogue)!), quoi: label }) }, { key: 'non', label: t('opt.renoncer') }],
-      defaultChoice: 'non',
-      meta: { sourceSpellId, casterId, differeLaSuite: true },
-    }));
-  }
-  return steps;
-}
-
-/** Les offres de `c` tranchées sans pilote : refusées s'il est hors d'action, sinon tentées. Rend les refus. LDB 47 l.309 ; LDB 16 l.113 */
-function prolongerSansPilote(get: Get, set: SetFn, c: Combatant, offres: readonly ProlongationEnAttente[]): EntreeDuJournal[] {
-  const { catalogue } = get();
-  if (isOutOfAction(c, catalogue)) return offres.flatMap((offre) => trancherLaProlongation(get, set, c, offre, false));
-  const steps = offres.flatMap((offre, rang) => etapeDuTestDeProlongation(c, offre, rang, catalogue) ?? []);
-  jouerLaSequence(get, set, { title: t('step.finDeRound'), icon: 'temps/heure', purpose: get().battle ? 'combat' : 'upkeep', steps });
-  return [];
-}
-
-/** Les offres de prolongation dues de `c` hors combat : poussées en étapes à son siège s'il a son pilote (`aSonPilote`),
- *  tranchées sans lui sinon ; rend le journal de ce qui s'est tranché. LDB 47 l.309 ; LRCC 23 l.107 */
-export function offrirLesProlongations(get: Get, set: SetFn, c: Combatant, offres: readonly ProlongationEnAttente[]): EntreeDuJournal[] {
-  if (!aSonPilote(get, c)) return prolongerSansPilote(get, set, c, offres);
-  for (const etape of etapesDeProlongation(get, c, offres)) pushStep(set, (i) => ({ ...etape, id: `${etape.id}-${i}` }), ancreDuDeclencheur);
-  return [];
-}
-
-/** Clé d'id d'étape d'UN Sort (sort, lanceur), au séparateur de `sortsActifs` (`engine/dispel`). */
-function cleDuSort(o: ProlongationEnAttente): string {
-  return o.casterId !== undefined ? `${o.sourceSpellId}@${o.casterId}` : o.sourceSpellId;
-}
-
-/** Retrouve l'offre de prolongation (effets GELÉS d'un Sort) visée par une étape « Durée + », par les ids STABLES
- *  du sort et de son lanceur (`sourceSpellId`, `casterId`, #142 — jamais le `label`, affichage). */
-function findAwaitingExtension(hero: Combatant, step: CascadeStep): ProlongationEnAttente | undefined {
-  const spellId = typeof step.meta?.sourceSpellId === 'string' ? step.meta.sourceSpellId : undefined;
-  if (!spellId) return undefined;
-  const casterId = typeof step.meta?.casterId === 'string' ? step.meta.casterId : undefined;
-  return pendingPlusExtensions(hero).find((o) => o.sourceSpellId === spellId && o.casterId === casterId);
-}
-
 /** CRB 038 l.92+144+252. L'épreuve d'amputation reste une conséquence de la plaie. */
 export function jouerLEscaladeDesTraumas(get: Get, set: SetFn, c: Combatant, phase: 'combat' | 'horsCombat' = 'combat'): EntreeDuJournal[] {
   const { catalogue, forgerUnId } = get();
@@ -403,7 +312,7 @@ export function jouerLEscaladeDesTraumas(get: Get, set: SetFn, c: Combatant, pha
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['forceDesVents', 'ventsReperes', 'fluxMagique', 'fluxControle', 'fluxChoisi', 'fatigue', 'sortProlongeChoix', 'sortProlongeTest'] as const;
+export const GENRES_D_ETAPE = ['forceDesVents', 'ventsReperes', 'fluxMagique', 'fluxControle', 'fluxChoisi', 'fatigue'] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
@@ -442,29 +351,6 @@ export const TABLES = {
       set(touchActors(get()));
       return { applique };
     },
-    /** Étape de CHOIX « Durée + » (LDB 47 l.309, #543) — « vous POUVEZ effectuer un Test de Force Mentale » :
-     *  sur Oui, pousse le Test dans la MÊME cascade (`sortProlongeTest`, réappendu = `liveMerge`) ; sur Renoncer
-     *  (défaut), les effets du sort expirent NORMALEMENT (`resolvePlusExtension(…, false)` — mêmes réversions que
-     *  `removeActiveEffects`). L'offre est retrouvée par l'id STABLE du sort (`sourceSpellId`, #142) parmi les
-     *  effets GELÉS (`awaitingExtension`) du héros, avec son lanceur (`casterId`) — jamais de closure sur l'`ActiveEffect` (coop). */
-    sortProlongeChoix: (get, set, step, hero) => {
-      if (!hero) return;
-      const offre = findAwaitingExtension(hero, step);
-      if (!offre) return;
-      if (step.chosen === 'oui') {
-        pushStep(set, (index) => etapeDuTestDeProlongation(hero, offre, index, get().catalogue), purposeDeLaCascadeEnCours);
-        return;
-      }
-      return { applique: trancherLaProlongation(get, set, hero, offre, false) };
-    },
-    /** Étape-JET « Durée + » (LDB 47 l.309, #543) — Test de Force Mentale poussé par `sortProlongeChoix` sur
-     *  « Oui », ou joué sans lui par qui n'a pas de pilote : succès → +1 Round (dégelé) ; échec → expiration NORMALE. */
-    sortProlongeTest: (get, set, step, hero) => {
-      if (!hero || !step.result) return;
-      const offre = findAwaitingExtension(hero, step);
-      if (!offre) return;
-      return { applique: trancherLaProlongation(get, set, hero, offre, step.result.success) };
-    },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   crochetsDeCombat: [
     {
@@ -483,8 +369,6 @@ export const TABLES = {
           [...fin.journal, ...jouerLesFinsDEffet(get, set, c, fin.echus)].forEach((e) => sink(e, c));
           effetsDuPorteurEnFinDeRound(get, set, c).forEach((e) => sink(e, c));
           for (const e of drainPendingLog(get, set)) sink(e.entree, inBattleId(battle, e.actorId ?? '') ?? c);
-          // LDB 47 l.309 : le porteur qui a son pilote tranche à la cascade de fin de Round (`collectHeroRoundEndUpkeep`).
-          if (!aSonPilote(get, c)) prolongerSansPilote(get, set, c, pendingPlusExtensions(c)).forEach((l) => sink(l, c));
         }
         // Après les fins d'effet et les effets de ce Round, avant ceux du Round qui s'ouvre (`fire-round-start-triggers`).
         for (const c of get().battle?.combatants ?? []) {

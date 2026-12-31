@@ -28,7 +28,7 @@ const contourDuReleveSchema = z.array(pointDuReleveSchema).min(3).superRefine((c
   else if (Math.abs(aireOrientee(plan)) < 0.01) ctx.addIssue({ code: 'custom', message: 'Le contour ne délimite aucune surface.' });
 });
 
-const cloison = { matiere: enumNomme({ mortar: 'Plâtre et colombage', worn: 'Planches', planchesClaires: 'Planches claires', stone: 'Pierre', ashlar: 'Pierre de taille', platre: 'Plâtre lisse', lambris: 'Plâtre lisse sur lambris de chêne' }), epaisseurM: z.number().min(0.06).max(1) };
+const cloison = { matiere: enumNomme({ mortar: 'Plâtre et colombage', worn: 'Planches', planchesClaires: 'Planches claires', stone: 'Pierre', ashlar: 'Pierre de taille', pierreNaine: 'Pierre des Nains', platre: 'Plâtre lisse', lambris: 'Plâtre lisse sur lambris de chêne' }), epaisseurM: z.number().min(0.06).max(1) };
 const libellesDeCloison = { matiere: { label: 'matière' }, epaisseurM: { label: 'épaisseur en mètres', neuve: 0.14 } };
 
 const localSchema = nommerChamps(z.strictObject({
@@ -72,6 +72,7 @@ const entre = refs(PIECES).min(1).max(2);
 const limiteSchema = z.discriminatedUnion('forme', [
   variante('Ouverte', nommerChamps(z.strictObject({ forme: z.literal('ouverte'), entre }), { forme: { label: 'forme' }, entre: { label: 'entre ces deux pièces, ou autour d’une seule' } })),
   variante('Garde-corps', nommerChamps(z.strictObject({ forme: z.literal('gardeCorps'), entre }), { forme: { label: 'forme' }, entre: { label: 'entre ces deux pièces, ou autour d’une seule' } })),
+  variante('Arcade', nommerChamps(z.strictObject({ forme: z.literal('arcade'), entre, traveeM: z.number().min(1.2).max(8), ...cloison }), { forme: { label: 'forme' }, entre: { label: 'entre ces deux pièces, ou autour d’une seule' }, traveeM: { label: 'écart des piliers en mètres', neuve: 3 }, ...libellesDeCloison })),
   variante('Mur', nommerChamps(z.strictObject({ forme: z.literal('cloison'), entre, ...cloison }), { forme: { label: 'forme' }, entre: { label: 'entre ces deux pièces, ou autour d’une seule' }, ...libellesDeCloison })),
 ]);
 

@@ -24,7 +24,7 @@ import { refKey } from '../../engine/careerSlots';
 import { ciblePsyLue, libelleDeCible } from '../../engine/psych/ciblage';
 import { ciblesDeRancune } from '../../engine/psychology';
 import { nomDIndividu } from '../monde/sceneNpc';
-import { findEffectTableById } from '../../data/schemas/catalogue/effectTables';
+import { findEffectTableById, rangeeNommee } from '../../data/schemas/catalogue/effectTables';
 import type { Combatant } from '../../engine/types';
 import { t } from '../../i18n';
 import type { Get, Set } from '../flowTypes';
@@ -42,7 +42,7 @@ export function appliquerLExpedition(get: Get, set: Set, step: CascadeStep, hero
   const tire = step.table?.result;
   if (!tire || !hero || !step.table) return undefined;
   const mise = garanti(step.table.mod, step.id, 'mise de l’expédition');
-  const rangee = garanti(findEffectTableById(step.table.tableId, get().catalogue).entries.find((r) => r.id === tire.id), tire.id, 'rangée d’expédition');
+  const rangee = garanti(rangeeNommee(step.table.tableId, tire.id, get().catalogue), tire.id, 'rangée d’expédition');
   const { ops } = lierLesTirages({ mise: { tire: 'mise', de: mise }, ops: rangee.ops }, () => mise);
   return jouerLaRangee(get, set, { ...rangee, ops }, [hero], 'chaqueHeros');
 }

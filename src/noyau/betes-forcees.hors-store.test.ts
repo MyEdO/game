@@ -62,6 +62,7 @@ beforeEach(() => { installer(200); });
 
 describe('les séquelles s’ajoutent (EDOC 043 l.22-39)', () => {
   it('deux séquelles prises en route coexistent, malus et allure composés, et l’arrivée lève chacune selon sa rangée', () => {
+    installer(80); // une nuit au plus : seule une bête Exténuée s’enfuit (AA 66 l.9)
     partir('pas');
     draineCascade(banc.getState);
     poser('sangle-cassee');
@@ -71,7 +72,7 @@ describe('les séquelles s’ajoutent (EDOC 043 l.22-39)', () => {
     expect(mountedSpeedKmh(partyMounts(st().party, st().possessions), 'trot')).toBe(10.5);
     poser('patte-brisee');
     allerAuBout();
-    expect(st().travelPlan, 'prémisse : arrivé').toBeNull();
+    expect([st().travelPlan, bete().destroyed], 'prémisse : arrivé, la bête encore au groupe').toEqual([null, undefined]);
     expect(bete().mountInjuries).toEqual(['patte-brisee']);
     const levees = st().journal.flatMap((e) => (e.sorte === 'donnee' && e.detail?.nature === 'sequelleDeMonte' && e.detail.levee ? [e.cible.id] : []));
     expect(levees).toEqual(['sangle-cassee', 'perte-d-un-fer']);

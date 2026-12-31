@@ -3,6 +3,7 @@
 import { jouerLeResultat, refusDesResultats, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { entreesDuJeu, ouvrirAuGroupe, rouvrirLaSauvegarde, type JeuOuvert, type PartieAuGroupe } from '../../src/hote/partie';
 import { AUTO_SLOT, ecrireLaSauvegarde, lireLaSauvegarde, type AnySlot, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
+import type { OptionsDUneNeuve } from '../../src/hote/partieDeCampagne';
 import type { Stockage } from '../../src/lib/stockage';
 import { flowFromEffects, lancementDuProjet, paquetDuJeu, snapshotSave, type ResultatDeLAppel } from '../../src/noyau';
 import { colons } from './colons';
@@ -52,11 +53,11 @@ function jouer(o: PartieDeLHote, resultat: ResultatDeLAppel): void {
   if (refus) throw new Error(refus);
 }
 
-/** La colonie neuve à la graine `graine`, sous le cœur de règles `coeur` que le joueur a choisi (absent : celui du jeu),
+/** La colonie neuve à la graine `graine`, sous le cœur de règles `coeur` (absent : celui du jeu) et les règles maison `regles` que le joueur a choisis,
  * MyEdO/game#7000. Valeurs d'adaptation du départ (#6497) : 30 CO, 200 Enc. de Bois, la cogue qui a amené les
  * colons avec vingt tonneaux d'eau et 735 rations de biscuits pour son équipage. MDG 76 l.9, l.16. */
-export function ouvrir(graine: number, coeur?: unknown): PartieDeLHote {
-  const o = tenue(ouvrirAuGroupe(entreesDuJeu(graine, JEU.composition.regles, coeur), JEU, sansPersistance));
+export function ouvrir(graine: number, { regles, coeur }: Pick<OptionsDUneNeuve, 'regles' | 'coeur'> = {}): PartieDeLHote {
+  const o = tenue(ouvrirAuGroupe(entreesDuJeu(graine, { ...JEU.composition.regles, ...regles }, coeur), JEU, sansPersistance));
   try {
     const { catalogue, forgerUnId } = o.partie.etat();
     const { worldMap, scenes } = paquetDuJeu(COTE);

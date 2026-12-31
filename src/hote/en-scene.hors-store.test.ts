@@ -47,7 +47,7 @@ import { fenetreADessiner } from './gestes';
 import type { Jeu } from '../noyau/index';
 
 const [PORT, VILLE_HAUTE, RUINE] = ['port-de-fixture', 'haut-de-fixture', 'ruine-de-fixture'].map((id) => lieuDeTest(id));
-const CITE = regionDeTest('cite-en-scene');
+const [CITE, BOURG] = [regionDeTest('cite-en-scene'), regionDeTest('bourg-en-scene')];
 const CARTE = {
   id: 'carte', label: 'Carte',
   regions: [{ id: CITE, label: 'Cité', milieux: ['ville' as never], provenanceDesMilieux: { maison: 'cité de la fixture' } }],
@@ -222,6 +222,19 @@ describe('la carte vue du lieu du groupe (MyEdO/game#7801)', () => {
     jouer(banc, { type: 'setObjective', id: 'y-aller', titre: 'Y aller', desc: 'Loin.', vers: { lieu: { id: RUINE } } } as Effect);
     expect(carte(banc).choisi.titre).toBe('La Ruine');
   });
+
+  it('une ville au loin s’offre par son symbole quand une route mène à l’un de ses lieux, et s’y rejoint sans ouvrir son plan', () => {
+    const banc = auPort(['h1'], undefined, undefined, {
+      ...CARTE,
+      regions: [...CARTE.regions!, { id: BOURG, label: 'Le Bourg', plan: { pos: { x: 50, y: 0 } } }],
+      places: CARTE.places.map((p) => (p.id === RUINE ? { ...p, region: { id: BOURG } } : p)),
+    } as unknown as WorldMap);
+    const bourg = carte(banc).lieux.find((l) => l.nom === 'Le Bourg')!;
+    expect([bourg.etat, bourg.dessous]).toEqual(['offert', t('ecran.carte.jours', { n: departVers(partie(banc), RUINE)!.jours, s: 's' })]);
+    expect(carte(banc, bourg.id).choisi.gestes).toMatchObject([{ partir: RUINE, nom: t('ecran.enScene.partir', { lieu: 'La Ruine' }) }, { id: 'ville' }]);
+    jouer(banc, { type: 'setObjective', id: 'y-aller', titre: 'Y aller', desc: 'Loin.', vers: { lieu: { id: RUINE } } } as Effect);
+    expect(carte(banc).choisi.titre).toBe('Le Bourg');
+  });
 });
 
 describe('où mène l’objectif', () => {
@@ -297,6 +310,24 @@ describe('la conversation', () => {
     repondre(banc, 'payer');
     expect(toBrass(bourseOf(banc.getState().party[0]))).toBe(2400 - 24);
     expect(enScene(partie(banc))!.conversation!.replique).toBe('Encore vous.');
+  });
+
+  it('la réponse qui mène au combat dit ce qu’il vaut, à la force des adversaires en vue ; un guetteur caché ne se compte pas (MyEdO/game#8041)', () => {
+    const avis = (heros: number, brutes: number, cachees = 0, note?: string) => {
+      const ids = Array.from({ length: brutes + cachees }, (_, i) => `brute${i}`);
+      const banc = enConversation(auPort(Array.from({ length: heros }, (_, i) => `h${i}`), (port) => {
+        const menacer = structuredClone(DIALOGUE);
+        menacer.nodes[0].choix = [{ id: 'frapper', label: 'Frapper.', ...(note ? { note } : {}), flow: effet({ type: 'startCombat', encounter: { id: 'rixe' } } as unknown as Effect) }] as never;
+        port.dialogues = [menacer] as unknown as Scene['dialogues'];
+        port.entities.push(...ids.map((id, i) => ({ id, kind: 'personnage', pos: { x: i, y: 6 }, creature: { id: 'humain' }, ...(i < brutes ? {} : { combat: { hiddenUntilCombat: true } }) }) as unknown as SceneEntity));
+        port.encounters = [{ id: 'rixe', members: ids.map((id) => ({ entityId: { id } })) }] as unknown as Scene['encounters'];
+      }));
+      const [reponse] = enScene(partie(banc))!.conversation!.reponses;
+      expect(reponse.marques.map((m) => m.genre)).toEqual(['combat']);
+      return reponse.note;
+    };
+    expect([avis(4, 1), avis(1, 4), avis(1, 0, 4)]).toEqual([t('prevision.largement'), t('prevision.perdu'), null]);
+    expect([avis(4, 1, 0, 'Une brute'), avis(1, 0, 4, 'Personne')]).toEqual([`Une brute. ${t('prevision.largement')}`, 'Personne']);
   });
 
   it.each(['4e', '5e'] as const)('annonce le seuil du dé qui tombera, sa Difficulté comptée (%s)', (coeur) => {

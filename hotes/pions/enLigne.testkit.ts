@@ -85,8 +85,8 @@ export function pagesEnLigne({ demarrer, partie, deMarc, dAnna, reduire }: {
     });
     beforeEach(() => {
       avant = ecoutes();
-      vi.spyOn(partie, 'ouvrir').mockImplementation((graine, coeur, factions) => {
-        const o = ouvrirLaPartie(graine, coeur, factions);
+      vi.spyOn(partie, 'ouvrir').mockImplementation((graine, options) => {
+        const o = ouvrirLaPartie(graine, options), factions = options?.humaines;
         if (factions && factions.length > 1) {
           monde = o;
           reduire(o.partie, factions);

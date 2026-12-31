@@ -1,6 +1,7 @@
 import type { Get, Set } from '../flowTypes';
 import type { Compagnie, Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
+import { amarrerLeBateau } from '../bateauDuVoyage';
 import type { IdDeCompagnie, IdDeProfil } from '../designations';
 import type { RefDeLieu } from '../../data/schemas/grammaire/lieu';
 import type { IdDeLieu } from '../../lib/idDeLieu';
@@ -30,7 +31,7 @@ import { travelModeLabels } from '../../engine/travel';
 import { garanti } from '../../lib/garanti';
 import { sequenceEnAttente } from '../effets/suites';
 import { jouerPourLIA } from '../cascade';
-import { acheteurDesPrises } from '../merchantFlow';
+import { acheteurDesPrises, debouchesDesPrises } from '../merchantFlow';
 import { refusDuMarche } from '../landMarketFlow';
 import { negocier } from '../negoceDesCompagnies';
 import { laisserLesSedentaires } from '../gages';
@@ -50,6 +51,7 @@ import { sEquiperDeSaBourse } from '../delegationDuPlan';
 import { tientSaBourse } from '../lieutenants';
 import { mettreLeSiege } from '../siegesDuTour';
 import type { OrdreDeCampagne } from './etat';
+import { butsDe } from '../profilsDeCompagnie';
 import type { MarcheOrdonnee, MarcheDuTour } from './ordres';
 import { avecLeTour, deplacer, journaliserLOrdre, journaliser } from './journal';
 import { sansLaCompagnie } from './deroule';
@@ -57,8 +59,8 @@ import { departDeLaFaction, departsDe } from './departs';
 import { ordreDeLIA, contratsRetenus } from './forces';
 import { TENIR } from './reglage';
 import { refusDOrdonner, faitMarcher, marcheTenable, marcheOrdonnee, marcheDuTour } from './ordres';
-import { recruter } from './intendance';
-import { objetsCherches, previsionsDeLIA, fraisDeRoute } from './conduite';
+import { partAFlot, recruter } from './intendance';
+import { objetsCherches, previsionsDeLIA, cheminDuNegoce } from './conduite';
 import { rejoindreLesHommes } from './compagnies';
 import { rencontreAuxDesDuMonde } from './rencontre';
 
@@ -101,8 +103,8 @@ const profilPrete = (s: Jeu, c: Compagnie): IdDeProfil | undefined =>
  *  à un lieu quitté. La bande d'un joueur absent donne le sien sous un profil prêté (`profilPrete`), sans que rien ne s'en écrive à la compagnie. Cède après chaque compagnie.
  *  MyEdO/game#5982, MyEdO/game#7024, MyEdO/game#7013, MyEdO/game#7014, MyEdO/game#6501, MyEdO/game#7224 */
 export function* donnerLesOrdresDeLIA(get: Get, set: Set): Generator<void, void> {
-  const { compagnies, profilsDeCompagnie } = get();
-  const guette = (c: Compagnie) => ((c.pilotage && profilsDeCompagnie[c.pilotage.profil]?.ordres?.buts.detrousser) ?? 0) > 0;
+  const s = get(), { compagnies } = s;
+  const guette = (c: Compagnie) => (butsDe(s, c)?.detrousser ?? 0) > 0;
   for (const { id } of [...compagnies.filter((c) => !guette(c)), ...compagnies.filter(guette)]) {
     const quittes: IdDeLieu[] = [];
     while (donnerLOrdreDeLIA(get, set, id, quittes));
@@ -112,15 +114,15 @@ export function* donnerLesOrdresDeLIA(get: Get, set: Set): Generator<void, void>
 
 /** À un lieu où elle recrute (`lieuDeRecrutement`), la compagnie `id` plus nombreuse que l'effectif de son profil, sans compter qui lui est détaché, se sépare de ses
  *  gens à gages (`Combatant.gages`), du dernier engagé au premier (`laisserPartirLeHeros`) : ceux dont le départ n'emporte rien de
- *  sa cargaison (`cargaisonDe`), n'ajoute aucun besoin à son convoi (`besoinsDuConvoi`) et ne la prive d'aucun poste de son profil
+ *  sa cargaison (`cargaisonDe`), n'ajoute aucun besoin à son convoi (`besoinsDuConvoi`), `aFlot` ou non, et ne la prive d'aucun poste de son profil
  *  (`ordres.postes`), hors de qui porte une prise à grief. Valeur maison du tour. LDB 75 l.5 ; MyEdO/game#7625 */
-function seSeparerDesBras(get: Get, set: Set, id: IdDeCompagnie, lieu: IdDeLieu): void {
+function seSeparerDesBras(get: Get, set: Set, id: IdDeCompagnie, lieu: IdDeLieu, aFlot: boolean): void {
   const { pilotage } = compagnieParId(get(), id)!;
   const { effectif, ordres } = garanti(get().profilsDeCompagnie[pilotage!.profil], id, 'profil de la compagnie');
   if (lieuDeRecrutement(get(), lieu) === undefined) return;
   const siens = () => effectifDeLaCompagnie(get(), id).filter((h) => !h.dead && h.gages?.detacheDe === undefined);
-  const charge = (s: Jeu & CatalogueDeLaPartie) => cargaisonDe(s, id)?.enc ?? 0;
-  const manquants = (s: Jeu & CatalogueDeLaPartie) => besoinsDuConvoi(s, id).reduce((n, { requis, qui }) => n + Math.max(0, requis - qui.length), 0);
+  const charge = (s: Jeu & CatalogueDeLaPartie) => cargaisonDe(s, id, true)?.enc ?? 0;
+  const manquants = (s: Jeu & CatalogueDeLaPartie) => besoinsDuConvoi(s, id, aFlot).reduce((n, { requis, qui }) => n + Math.max(0, requis - qui.length), 0);
   const tenus = (s: Jeu & CatalogueDeLaPartie) => (ordres?.postes ?? []).filter(({ poste, valeur }) =>
     membresDebout(s, id).some((h) => valeurAuPoste(h, { poste: { activite: poste }, valeur }, s.catalogue) !== null)).length;
   for (const { id: heros, gages, items } of siens().reverse()) {
@@ -145,7 +147,7 @@ function donnerLOrdreDeLIA(get: Get, set: Set, id: IdDeCompagnie, quittes: IdDeL
   const prevu = voulu.verbe === 'deplacer' && quittes.includes(voulu.vers.lieu) ? TENIR : voulu;
   if (refusDOrdonner(s, id, prevu) !== null) return false;
   const { lieu } = garanti(compagnie.position, id, 'lieu de la compagnie ordonnée');
-  if (!prete) seSeparerDesBras(get, set, id, lieu);
+  if (!prete) seSeparerDesBras(get, set, id, lieu, !!motif && partAFlot(s, id, lieu, motif));
   const marche = faitMarcher(prevu);
   const attend = !prete && motif?.but !== 'replier' && recruter(get, set, id, lieu, marche ? motif : undefined);
   const ordre = attend && marche ? TENIR : prevu;
@@ -161,15 +163,19 @@ function donnerLOrdreDeLIA(get: Get, set: Set, id: IdDeCompagnie, quittes: IdDeL
   return compagnieParId(get(), id)?.position?.lieu !== lieu;
 }
 
+/** Le motif `commercer` de la compagnie `c` la mène-t-il au lieu `lieu` ? */
+const leMotifYMene = (c: Compagnie, lieu: IdDeLieu): boolean => c.pilotage?.motif?.but === 'commercer' && c.pilotage.motif.cible.lieu === lieu;
+
 /** La compagnie `id`, pilotée et en lice (`enLice`), dont le profil pèse `commercer` (`ordres.buts`), vend à l'étal de son
- *  lieu qui en prend (`acheteurDesPrises`) les prises qu'il prend, quel que soit le motif de son ordre, sous un seul geste de l'IA (`jouerPourLIA`) et par les verbes du joueur : elle ouvre l'étal, y met chacune en vente, vend et ferme
+ *  lieu qui en prend (`acheteurDesPrises`) les prises qu'il prend, quel que soit le motif de son ordre si elle ne vendrait pas mieux ailleurs (`debouchesDesPrises`), sous un seul geste de l'IA (`jouerPourLIA`) et par les verbes du joueur : elle ouvre l'étal, y met chacune en vente, vend et ferme
  *  l'étal ; sans étal qui en prenne, rien. MyEdO/game#7016 ; MyEdO/game#7129 ; MyEdO/game#7346 */
 function vendreSesPrises(get: Get, id: IdDeCompagnie): void {
   const s = get();
   const compagnie = compagnieParId(s, id);
-  if (!compagnie?.pilotage || !compagnie.position || !enLice(s, compagnie) || !((s.profilsDeCompagnie[compagnie.pilotage.profil]?.ordres?.buts.commercer ?? 0) > 0)) return;
-  const vente = acheteurDesPrises(s, id, compagnie.position.lieu);
-  if (!vente) return;
+  if (!compagnie?.pilotage || !compagnie.position || !enLice(s, compagnie) || !((butsDe(s, compagnie)?.commercer ?? 0) > 0)) return;
+  const { lieu } = compagnie.position;
+  const vente = acheteurDesPrises(s, id, lieu);
+  if (!vente || !(leMotifYMene(compagnie, lieu) || debouchesDesPrises(s, id, s.worldMap!.places.map((p) => p.id)).includes(lieu))) return;
   jouerPourLIA(get, WORLD_STEP_OWNER, (actions) => {
     actions.ouvrirLaBoutique(vente.etal.id, id);
     for (const { uid } of vente.lots) actions.fenetreChoisir('marchand', 'ajouterALaVente', uid);
@@ -268,7 +274,7 @@ export function* revelerEtPartir(get: Get, set: Set, ids: readonly IdDeCompagnie
     if (!faitMarcher(ordre)) {
       const auLieuDuMotif = motif?.cible.lieu === compagnieParId(s, id)?.position?.lieu;
       if (auLieuDuMotif && motif?.but === 'servir') prendreUneOffre(get, id);
-      if (auLieuDuMotif && motif?.but === 'commercer' && refusDuMarche(get(), id) === null) negocier(get, id, s.worldMap!.places.map((p) => p.id), fraisDeRoute(s, compagnie!));
+      if (auLieuDuMotif && motif?.but === 'commercer' && refusDuMarche(get(), id) === null) negocier(get, id, s.worldMap!.places.map((p) => p.id), cheminDuNegoce(s, compagnie!));
       if (auLieuDuMotif && expedition && faitDeLOrdre !== undefined) {
         visiterOuAttendre(get, set, id, motif.cible, partirEnExpedition(get, set, id, motif.cible, faitDeLOrdre));
       }
@@ -290,12 +296,13 @@ export function* revelerEtPartir(get: Get, set: Set, ids: readonly IdDeCompagnie
  *  l'état de ses Étapes lu une fois partie : fait `depart` à l'origine `origine`. */
 export function prendreLaRoute(get: Get, set: Set, id: IdDeCompagnie, devis: DevisDeTrajet, marche: MarcheDuTour, origine: number): void {
   const { passage, peages } = devis;
-  const { mode, arrivee, route } = marche;
+  const { mode, arrivee, route, bateau } = marche;
   laisserLesSedentaires(get, set, { compagnie: id });
   prendreLePassage(get, set, { compagnie: id }, mode, passage);
   if (peages) payerLesPeages(get, set, peages, { compagnie: id });
   quitterLeLogement(get, set, id);
   deplacer(get, set, id, null);
+  if (bateau) amarrerLeBateau(set, bateau, { kind: 'avec-son-proprietaire' });
   const designeLeMode = { id: mode, nom: travelModeLabels(catalogueDu(get()))[mode] };
   const { worldMap, tourDeCampagne } = get();
   const faitDuDepart = journaliser(get, { genre: 'depart', numero: tourDeCampagne!.numero, compagnie: designeLaCompagnie(get(), id), vers: designeLeLieu(worldMap, marche.vers.lieu), mode: designeLeMode, arrivee, origine });

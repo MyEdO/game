@@ -125,6 +125,9 @@ export const partySelectorSchema = z.union([
   herosDeLEtatSchema,
 ]);
 
+/** Ce que le voyage a abîmé d'un bateau, testé par la Condition `bateau` : sa coque sous son maximum, ou une avarie. Lustria 83 l.96 */
+export const abimeDuBateauSchema = enumNomme({ coque: 'à la coque abîmée', avaries: 'avec une avarie' });
+
 /** Cause d'effarouchement testée par la Condition `startleCause` (Nerveux, `LDB 85 l.197`). */
 export const startleCauseSchema = enumNomme({ noise: 'Bruits forts', magic: 'Magie' });
 
@@ -515,6 +518,10 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Mouvement du groupe en route', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('mouvementDuGroupe'), op: compareOpSchema, value: z.number() }), { kind: { label: "type" }, op: { label: "opération" }, value: { label: "valeur" } }), 'conditionDe', 'condition.mouvementDuGroupe')),
     // EDOC 050 l.7 ; MyEdO/game#6498
     variante('Groupe en route tout en selle', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('groupeEnSelle') }), { kind: { label: "type" } }), 'conditionDe', 'condition.groupeEnSelle')),
+    // Lustria 83 l.15-16, l.96, l.131-146
+    variante('Bateau de la compagnie', marquerProduit(nommerChamps(z.strictObject({
+      kind: z.literal('bateau'), possede: z.literal(true).optional(), voile: z.literal(true).optional(), abime: abimeDuBateauSchema.optional(),
+    }), { kind: { label: "type" }, possede: { label: "à elle" }, voile: { label: "à voile" }, abime: { label: "abîmé" } }), 'conditionDe', 'condition.bateau')),
     // Lustria 83 l.56
     variante('Suivi d’une bête à un Trait', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('beteAuTrait'), trait: ref('trait') }), { kind: { label: "type" }, trait: { label: "Trait de la bête" } }), 'conditionDe', 'condition.beteAuTrait')),
     // DPG 22 l.53

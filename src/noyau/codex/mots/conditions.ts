@@ -14,7 +14,7 @@ import {
   type PartySelector,
   designeLArgument,
 } from '../../../engine/flowCore';
-import { type EcartDeStatut, capaciteDeCombatSchema, domaineDuChaosSchema } from '../../../data/schemas/grammaire/mecanique/conditions';
+import { type EcartDeStatut, abimeDuBateauSchema, capaciteDeCombatSchema, domaineDuChaosSchema } from '../../../data/schemas/grammaire/mecanique/conditions';
 import {
   effetDesigne,
   factionEcrite,
@@ -370,6 +370,9 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     case 'mecene': return t(neg ? 'codex.c.mecene.non' : 'codex.c.mecene', { lieu: lieuDeLaConditionEcrit(c.lieu) });
     case 'mouvementDuGroupe': return t('codex.c.mouvementDuGroupe', { op: opWord(c.op, neg), valeur: c.value });
     case 'groupeEnSelle': return t(neg ? 'codex.c.groupeEnSelle.non' : 'codex.c.groupeEnSelle');
+    case 'bateau': return t(neg ? 'codex.c.bateau.non' : 'codex.c.bateau', {
+      a: t(c.possede ? 'codex.c.bateau.sien' : 'codex.c.bateau.quelconque'), voile: c.voile ? t('codex.c.bateau.voile') : '', abime: c.abime ? ` ${libelleDeValeur(abimeDuBateauSchema, c.abime)}` : '',
+    });
     case 'beteAuTrait': return t(neg ? 'codex.c.beteAuTrait.non' : 'codex.c.beteAuTrait', { trait: refLabel('traits', c.trait, undefined, cat) });
     case 'abattu': return t(neg ? 'codex.c.abattu.non' : 'codex.c.abattu', { cible: `${c.min === undefined ? '' : `${c.min} × `}${libelleDeCible(cibleDeRef(c.target), undefined, cat)}` });
     case 'faveurDue': {

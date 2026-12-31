@@ -1,0 +1,13 @@
+{
+  "model": "decor--table-naine.glb",
+  "model_sha256": "1140ed62f3592f8b101df311e536db52c8955efdd1dfe539eaba9288ac0544dd",
+  "importe_le": "2026-12-31",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

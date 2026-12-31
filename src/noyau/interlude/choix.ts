@@ -10,7 +10,8 @@ import type { ValidationsDeFenetre } from '../validationDeFenetre';
 import type { CorpsDesChoix } from '../choixDesFenetres';
 import { composerLActivite } from './ouvrages';
 import { abandonnerLOuvrage, pratiquer } from './pratique';
-import { refuserLaDette, cloreLInterlude } from './cloture';
+import { refuserLaDette } from '../creances';
+import { cloreLInterlude } from './cloture';
 import { fixerLaPhaseDInterlude } from './evenement';
 
 /** Le corps des choix de l'interlude (`fenetreChoisir('interlude', …)`) : le héros `pid` compose son Activité — une autre
