@@ -1109,7 +1109,7 @@ test('stocks `.mjs` de garde à la forme NOMINATIVE — la porte voit CHAQUE ent
 // (`'apothicaire:tete:back#0'`), et `net 1` dès que l'entrée porte son def. Le cas ANCRE ses hunks :
 // il affirme d'abord où `entreesNominatives` pose les entrées de chaque image.
 test('stock `.mjs` nominatif — une entrée AJOUTÉE est vue par la porte de plage (net 1, exemple nommant)', () => {
-  const f = 'scripts/guards/lib/horsStrateStock.mjs'
+  const f = 'scripts/guards/lib/cssCouchesStock.mjs'
   const entree = (occ) => `  { fichier: 'src/data/creatures.json', ref: 'bailli', occurrence: ${occ} },`
   const image = (...lignes) => [
     "/** @type {import('./stock.mjs').EntreeDeSite[]} */",
