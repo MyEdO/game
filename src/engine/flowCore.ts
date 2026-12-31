@@ -51,7 +51,6 @@ import type { acteReconnuSchema } from '../data/schemas/grammaire/motivation';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';
-import { idDeLieuSchema } from '../data/schemas/grammaire/lieu';
 import { catalogueDu } from './catalogueDu';
 import type { RaisonDuRefus } from './journal';
 import {
@@ -125,7 +124,7 @@ import {
 import { faveursDe } from './favor';
 import { intrigueRepond } from './intrigues';
 import { etatDeLaJauge, jaugeDuCatalogue, palierDeLaJauge } from './jauges';
-import { cleDuNoeud, refDeLieuDe, type RefDeLieuEcrite } from '../data/schemas/grammaire/lieu';
+import { cleDuNoeud, idDeLieuSchema, refDeLieuDe, type RefDeLieuEcrite } from '../data/schemas/grammaire/lieu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { competenceCouverte } from '../data/schemas/catalogue/ids';
 import { porteLeMarqueur } from '../data/schemas/catalogue/marqueurs';
@@ -1145,9 +1144,6 @@ export const optionDOffice = <O>(options: readonly O[]): O => options[options.le
 /** Le même `choix`, le `flow` de chaque option réécrit par `f`. */
 export const parOption = <E, T, C, D>(noeud: Extract<ArbreDeFlow<E, T, C, D>, { kind: 'choix' }>, f: (flow: ArbreDeFlow<E, T, C, D>) => ArbreDeFlow<E, T, C, D>): ArbreDeFlow<E, T, C, D> =>
   ({ ...noeud, options: noeud.options.map((o) => (o.flow ? { ...o, flow: f(o.flow) } : o)) });
-
-/** `suite` jouée après `avant`, seule sans lui. PUR. */
-export const flowALaSuite = <E, T, C, D>(avant: Flow<E, T, C, D> | undefined, suite: Flow<E, T, C, D>): Flow<E, T, C, D> => (avant ? { kind: 'sequence', etapes: [avant, suite] } : suite);
 
 /** Flow vide (séquence sans étape) — neutre, sûr comme valeur par défaut d'un consommateur. Partagé
  *  par la donnée comme par l'état : gelé à sa définition (#2097). */
