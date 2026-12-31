@@ -73,7 +73,7 @@ import { offrirDesRecrues, refusDOffrirDesRecrues } from '../piloteDesCompagnies
 import { ouvrirLeTravailPaye, refusDeConfier } from '../interlude/activiteConfiee';
 import { refusDeLInterlude } from '../interlude/ouverture';
 import { fautesDeLActiviteConfiee } from '../verdictsDInterlude/ouverture';
-import { refusDeQuitterLaScene } from '../entreeEnScene';
+import { jouerLArrivee, refusDeQuitterLaScene } from '../entreeEnScene';
 import { refusDOuvrirLaCarte } from '../travelFlow';
 import { refusDAmorcerLaBataille } from '../massBattleFlow';
 import { refusDuMarchand } from '../merchantFlow';
@@ -1278,6 +1278,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const cur = env.get();
       if (cur.scene && !refusDeQuitterLaScene(e.scene.id)) env.set({ previousScene: { id: cur.scene.id, pos: { ...cur.partyPos } } });
       env.get().quitterLaScene(e.scene.id, e.entry);
+      if (e.arrivee) jouerLArrivee(env.get, env.set);
     },
     refs: (e, ctx) => ctx.sceneIds.has(e.scene.id) ? [] : [{ level: 'error', message: `Effet → scène inexistante « ${e.scene.id} »` }],
   },

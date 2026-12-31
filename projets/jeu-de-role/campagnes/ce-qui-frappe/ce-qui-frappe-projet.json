@@ -3978,19 +3978,8 @@
                "scene": {
                 "id": "cqf-hameau"
                },
-               "entry": "quai"
-              }
-             },
-             {
-              "kind": "effet",
-              "effet": {
-               "type": "fall",
-               "target": "groupe",
-               "metres": 0,
-               "to": {
-                "x": 10,
-                "y": 10
-               }
+               "entry": "quai",
+               "arrivee": true
               }
              }
             ]
@@ -8012,20 +8001,8 @@
              "scene": {
               "id": "cqf-saules"
              },
-             "entry": "barge"
-            }
-           },
-           {
-            "kind": "effet",
-            "effet": {
-             "type": "fall",
-             "target": "groupe",
-             "metres": 0,
-             "to": {
-              "x": 14,
-              "y": 11,
-              "z": 1
-             }
+             "entry": "barge",
+             "arrivee": true
             }
            }
           ]
@@ -8412,19 +8389,8 @@
                "scene": {
                 "id": "cqf-ile"
                },
-               "entry": "pied"
-              }
-             },
-             {
-              "kind": "effet",
-              "effet": {
-               "type": "fall",
-               "target": "groupe",
-               "metres": 0,
-               "to": {
-                "x": 33,
-                "y": 37
-               }
+               "entry": "pied",
+               "arrivee": true
               }
              }
             ]
@@ -14471,19 +14437,8 @@
                "scene": {
                 "id": "cqf-hameau"
                },
-               "entry": "quai"
-              }
-             },
-             {
-              "kind": "effet",
-              "effet": {
-               "type": "fall",
-               "target": "groupe",
-               "metres": 0,
-               "to": {
-                "x": 10,
-                "y": 10
-               }
+               "entry": "quai",
+               "arrivee": true
               }
              }
             ]
@@ -14574,19 +14529,8 @@
                "scene": {
                 "id": "cqf-hameau"
                },
-               "entry": "quai"
-              }
-             },
-             {
-              "kind": "effet",
-              "effet": {
-               "type": "fall",
-               "target": "groupe",
-               "metres": 0,
-               "to": {
-                "x": 10,
-                "y": 10
-               }
+               "entry": "quai",
+               "arrivee": true
               }
              }
             ]
@@ -15007,19 +14951,8 @@
                "scene": {
                 "id": "cqf-ile"
                },
-               "entry": "pied"
-              }
-             },
-             {
-              "kind": "effet",
-              "effet": {
-               "type": "fall",
-               "target": "groupe",
-               "metres": 0,
-               "to": {
-                "x": 33,
-                "y": 37
-               }
+               "entry": "pied",
+               "arrivee": true
               }
              }
             ]
@@ -15290,19 +15223,8 @@
                "scene": {
                 "id": "cqf-ile"
                },
-               "entry": "cachot"
-              }
-             },
-             {
-              "kind": "effet",
-              "effet": {
-               "type": "fall",
-               "target": "groupe",
-               "metres": 0,
-               "to": {
-                "x": 44,
-                "y": 12
-               }
+               "entry": "cachot",
+               "arrivee": true
               }
              }
             ]
@@ -18568,7 +18490,7 @@
       "id": "cierge-sur-socle"
      },
      "pos": {
-      "x": 32,
+      "x": 31,
       "y": 22
      }
     },
@@ -18601,7 +18523,7 @@
       "id": "tabouret"
      },
      "pos": {
-      "x": 31,
+      "x": 35,
       "y": 22
      }
     },
@@ -18621,7 +18543,7 @@
      "kind": "personnage",
      "pos": {
       "x": 25,
-      "y": 13
+      "y": 14
      },
      "facing": "S",
      "presetId": "cqf-meinard"
@@ -25367,7 +25289,7 @@
               "target": "groupe",
               "metres": 0,
               "to": {
-               "x": 33,
+               "x": 32,
                "y": 21
               }
              }
@@ -25546,7 +25468,7 @@
              "target": "groupe",
              "metres": 0,
              "to": {
-              "x": 33,
+              "x": 32,
               "y": 21
              }
             }
@@ -26001,7 +25923,7 @@
              "target": "groupe",
              "metres": 0,
              "to": {
-              "x": 33,
+              "x": 32,
               "y": 21
              }
             }
@@ -26171,7 +26093,7 @@
              "target": "groupe",
              "metres": 0,
              "to": {
-              "x": 33,
+              "x": 32,
               "y": 21
              }
             }
@@ -26220,7 +26142,7 @@
              "target": "groupe",
              "metres": 0,
              "to": {
-              "x": 33,
+              "x": 32,
               "y": 21
              }
             }
@@ -31481,6 +31403,7 @@
      "id": "cqf-hameau"
     },
     "motif": "lieu/village",
+    "taille": 1,
     "prose": "Un quai, une taverne et des gens qui savent tous une histoire.",
     "adapteDe": {
      "book": "ce-qui-frappe",
