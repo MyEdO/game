@@ -18,7 +18,7 @@ import {
 } from './jsdocUnion.mjs'
 import { fileExports } from './engineExports.mjs'
 import { fileURLToPath } from 'node:url'
-import { API } from 'typescript/sync'
+import { Snapshot } from 'typescript/sync'
 import { espionner } from '../../guards/lib/apiTypeScript.testkit.mjs'
 
 const RACINE = fileURLToPath(new URL('../../../', import.meta.url))
@@ -107,7 +107,7 @@ test('composition : union finale refusée explicitement, homonyme et masque de p
   const dossier = dossierTemporaire('jsdoc-opaque-')
   const chemin = join(dossier, 'schemas.ts')
   const imports = `import {z} from ${ZOD}; import {proseNommee} from '@/data/schemas/grammaire/prose.ts';`
-  const fermetures = espionner(API.prototype, 'close')
+  const fermetures = espionner(Snapshot.prototype, 'dispose')
   try {
     writeFileSync(chemin, `${imports}\nexport const membre=proseNommee(z.strictObject({kind:z.literal('x')}),'journal.desc').or(z.strictObject({autre:z.number()}));`)
     assert.throws(() => indexerConstantes([chemin]), /sortie composée en union non représentable/)

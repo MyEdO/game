@@ -1,6 +1,6 @@
 // Le tirage des packs sources de la Release (#3248) : `tirerSources`, sur des archives fabriquées.
-import { spawn, spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
@@ -13,14 +13,14 @@ afterAll(() => { for (const r of RACINES) rmSync(r, { recursive: true, force: tr
 
 const FICHIERS = { ual1: 'ual1.glb', ual2: 'ual2.glb', corps: 'corps.gltf', 'corps-feminin': 'feminin.gltf', mpfb: 'data' }
 
-/** Sous un `mkdtempSync` d'os.tmpdir(), retiré après la suite : une archive des cinq packs, dont `cibles` fichiers sous
- *  `data`, ses octets, l'index qui la décrit et la provenance de ses empreintes. */
-function fabriquer(cibles = 1) {
+/** Sous un `mkdtempSync` d'os.tmpdir(), retiré après la suite : une archive des cinq packs, ses octets,
+ *  l'index qui la décrit et la provenance de ses empreintes. */
+function fabriquer() {
   const racine = mkdtempSync(join(tmpdir(), 'sources-3d-')), contenu = join(racine, 'contenu')
   RACINES.push(racine)
   mkdirSync(join(contenu, 'data', 'cibles'), { recursive: true })
   for (const [pack, fichier] of Object.entries(FICHIERS)) if (pack !== 'mpfb') writeFileSync(join(contenu, fichier), `octets de ${pack}`)
-  for (let i = 0; i < cibles; i++) writeFileSync(join(contenu, 'data', 'cibles', `${i}.target`), `cible ${i}`)
+  writeFileSync(join(contenu, 'data', 'cibles', '0.target'), 'cible 0')
   writeFileSync(join(contenu, 'License.txt'), 'License: CC0')
   const archive = join(racine, 'archive.tar.gz')
   expect(spawnSync('tar', ['-czf', archive, '-C', contenu, '.']).status).toBe(0)
@@ -39,22 +39,10 @@ function telechargement(octets: Uint8Array) {
 
 const silence = () => {}
 
-/** Le code de sortie d'un processus Node qui charge `sources.ts` comme `sources.mjs` et lance `tirerSources` sur
- *  `options`, sans téléchargement. */
-function tirageDansUnProcessus(options: object): Promise<{ code: number | null; stderr: string }> {
-  const charger = new URL('../../../hotes/godot/asset/charger.mjs', import.meta.url).href
-  const code = `const { chargerEvaluateur } = await import(${JSON.stringify(charger)})
-const { tirerSources } = await chargerEvaluateur('../../../../scripts/personnage-3d/base/sources.ts')
-await tirerSources({ ...JSON.parse(process.argv[1]), telecharger: () => { throw new Error('téléchargement inattendu') }, journal: () => {} })`
-  return new Promise((fini) => {
-    const processus = spawn(process.execPath, ['--input-type=module', '-e', code, JSON.stringify(options)], { stdio: ['ignore', 'ignore', 'pipe'] })
-    let stderr = ''
-    processus.stderr.on('data', (d: Buffer) => { stderr += d.toString() })
-    processus.on('close', (code) => fini({ code, stderr }))
-  })
-}
+/** Extrait l'archive `archive` dans `dossier`. */
+const extraire = (archive: string, dossier: string) => { expect(spawnSync('tar', ['-xzf', archive, '-C', dossier]).status).toBe(0) }
 
-describe('tirerSources', { timeout: 120_000 }, () => {
+describe('tirerSources', () => {
   it('tire, vérifie et rend chaque pack ; un second tirage ne télécharge rien', async () => {
     const { racine, octets, archives, provenance } = fabriquer(), cache = join(racine, 'cache')
     const { appels, telecharger } = telechargement(octets)
@@ -65,16 +53,30 @@ describe('tirerSources', { timeout: 120_000 }, () => {
     expect(appels.length).toBe(1)
   })
 
-  it('des tirages menés de front par plusieurs processus sur un cache sans extraction réussissent tous', async () => {
-    const { racine, octets, archives, provenance } = fabriquer(10000), cache = join(racine, 'cache')
-    mkdirSync(cache)
+  it('l’extraction se fait à part : le dossier du cache n’existe qu’entier', async () => {
+    const { racine, octets, archives, provenance } = fabriquer(), cache = join(racine, 'cache')
     const [somme] = Object.keys(archives)
-    writeFileSync(join(cache, `${somme}.tar.gz`), octets)
-    const tirages = await Promise.all(Array.from({ length: 4 }, () => tirageDansUnProcessus({ archives, cache, provenance })))
-    expect(tirages.filter((t) => t.code !== 0).map((t) => t.stderr)).toEqual([])
-    const chemins = await tirerSources({ archives, cache, provenance, telecharger: telechargement(octets).telecharger, journal: silence })
-    expect(readFileSync(join(chemins.mpfb.source, 'cibles', '9999.target'), 'utf8')).toBe('cible 9999')
-  }, 120_000)
+    const vus: boolean[] = []
+    await tirerSources({ archives, cache, provenance, telecharger: telechargement(octets).telecharger, journal: silence,
+      extraire: (archive, dossier) => { vus.push(existsSync(join(cache, somme))); extraire(archive, dossier); vus.push(existsSync(join(cache, somme))) } })
+    expect(vus).toEqual([false, false])
+    expect(readdirSync(cache).sort()).toEqual([somme, `${somme}.tar.gz`])
+  })
+
+  it('un tirage concurrent qui pose le dossier pendant l’extraction garde le sien', async () => {
+    const { racine, octets, archives, provenance } = fabriquer(), cache = join(racine, 'cache')
+    const [somme] = Object.keys(archives)
+    const chemins = await tirerSources({ archives, cache, provenance, telecharger: telechargement(octets).telecharger, journal: silence,
+      extraire: (archive, dossier) => {
+        extraire(archive, dossier)
+        mkdirSync(join(cache, somme))
+        extraire(archive, join(cache, somme))
+        writeFileSync(join(cache, somme, 'concurrent'), '')
+      } })
+    expect(existsSync(join(cache, somme, 'concurrent'))).toBe(true)
+    expect(readFileSync(join(chemins.mpfb.source, 'cibles', '0.target'), 'utf8')).toBe('cible 0')
+    expect(readdirSync(cache).sort()).toEqual([somme, `${somme}.tar.gz`])
+  })
 
   it('ROUGE : une archive dont la somme diffère est refusée', async () => {
     const { racine, octets, archives, provenance } = fabriquer()

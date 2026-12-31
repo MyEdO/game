@@ -77,7 +77,7 @@ export function allumerLesFeux(scene: Scene, feux: readonly Feu[], autour?: () =
         l.lampe.position.copy(l.feu.place);
         l.lampe.color.set(l.feu.couleur);
         l.lampe.distance = l.feu.abrite ? l.feu.porteeM : Math.min(PORTEE_M, l.feu.porteeM);
-        ombre ||= castShadow;
+        if (castShadow) ombre = l.lampe.shadow.needsUpdate = true;
       }
       return ombre;
     },

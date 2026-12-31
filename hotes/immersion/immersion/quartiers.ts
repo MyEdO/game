@@ -1,5 +1,5 @@
 /** Les battants des portes, et les quartiers d'une ville relevée dessinés autour de l'œil. */
-import type { Immersion } from './vivante';
+import { type Immersion, vieillirLesOmbres } from './vivante';
 import { type EtatDesPortes, type Passant, poserLesPortes } from '../portes';
 import { type PorteDuBati, espaceDeLaScene, portesBatiesAuContact } from '../../../src/noyau/index';
 import { pied } from './marche';
@@ -17,7 +17,7 @@ const LECTURES = 6;
 const passant = (im: Immersion, zone: Parameters<Passant>[0]) => im.habitants?.occupe(zone) ?? false;
 /** Pose les battants des portes, que le visiteur ouvre et qu'un passant retient. */
 export const poserLesBattants = async (im: Immersion) => {
-  im.battants = await poserLesPortes(im.racine, im.camera, im.portes, { ...im.milieu, altitude: im.altitude }, im.matiere, im.scene3d, {
+  im.battants = await poserLesPortes(im.racine, im.camera, im.portes, im.mobiles, { ...im.milieu, altitude: im.altitude }, im.matiere, im.scene3d, {
     auContact: () => new Set(portesBatiesAuContact(im.jouee, pied(im), im.cat).map(({ id }) => id)),
     actionner: im.reglages.actionnerLaPorte && ((porte) => im.reglages.actionnerLaPorte!(porte, pied(im))),
     passant: (zone) => passant(im, zone),
@@ -39,11 +39,11 @@ export const ouvrirLesQuartiers = async (im: Immersion, dessins: NonNullable<Lie
     ebaucher: async (i) => im.dessinerLesLots((await lireLe(i, 'ebauche')).lots),
     async detailler(i) {
       const { lots, vantaux } = await lireLe(i, 'detail'), ouvrages = new Map(vantaux), dessin = await im.dessinerLesLots(lots);
-      const effacer = await im.battants?.monter(siennesDe[i].flatMap((e) => portesDe.get(e.id) ?? []).map((p) => ({ ...p, vantail: ouvrages.get(p.id) })), dessin.groupe);
+      const effacer = await im.battants?.monter(siennesDe[i].flatMap((e) => portesDe.get(e.id) ?? []).map((p) => ({ ...p, vantail: ouvrages.get(p.id) })));
       return { ...dessin, oublier() { effacer?.(); dessin.oublier(); } };
     },
     changer() {
-      im.rendu.shadowMap.needsUpdate = true;
+      vieillirLesOmbres(im);
       im.averses?.perimerLesAbris();
       im.aDessiner = true;
     },
@@ -53,12 +53,11 @@ export const ouvrirLesQuartiers = async (im: Immersion, dessins: NonNullable<Lie
 /** Meuble autour de l'œil les maisons que personne n'a décrites. */
 export function meublerLesMaisons(im: Immersion, servis: Servis) {
   const delabrees = new Set((im.scene3d.emprises ?? []).filter(({ batisseur: b }) => b?.type === 'maisonMarchande' && b.delabrement === 'forte').map((e) => e.id));
-  const mobilier = im.mobilier = meublerAutour(im.maisonsDOffice, im.monde, {
+  const mobilier = im.mobilier = meublerAutour(im.maisonsDOffice, im.mobiles, {
     origine: im.origine, altitudeDe: (emprise) => im.altitude?.deLEmprise(emprise) ?? 0, pauvre: (emprise) => delabrees.has(emprise),
     charger: (prop, vieilli) => meubleACharger(prop, vieilli, im.cat, im.saison, servis, im.lire, im.milieu.atmosphere),
     bruler: (foyers) => brulerLesFoyers(im.scene, foyers), changer() { im.aDessiner = true; },
   });
-  im.portees.add(mobilier.suivre);
   im.flammes.push(mobilier.flammes);
 }
 export function accorderLesPortes(im: Immersion, { flags }: EtatDesPortes) {

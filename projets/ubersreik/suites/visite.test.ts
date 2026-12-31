@@ -3,10 +3,14 @@
  *  (`ouvrirLaScene`) : seuls WebGL, la toile, les images et les fichiers servis sont doublés. #7142 */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ouvrirLaScene, type Visite } from '../../../hotes/pions/immersion';
 import { poserLaPageDeLImmersion } from '../../../hotes/pions/immersion.testkit';
-import { carreDeLaDistanceAuSegment, dansLeContour, type EmploiEnArmes } from '../../../src/noyau';
+import { preparerVilleDuCommun } from '../../../src/hote/partieDuCommun';
+import { carreDeLaDistanceAuSegment, dansLeContour, decorsDuBati, type EmploiEnArmes, empreinteDuBati } from '../../../src/noyau';
+import { releverLeBati } from '../../../src/noyau/monde/bati/atelierDuMonde';
+import { ecrireLeReleve } from '../../../src/noyau/monde/bati/releve';
 import adresses from '../adresses.json';
 import { visites } from '../visites';
 
@@ -299,22 +303,18 @@ describe('Val des Aulnes, une ville à relevé et sans rivière', () => {
 type Emprise = { id: string; contour: { x: number; y: number }[] };
 
 type Adresses = typeof adresses;
-/** Les adresses du nord au sud, en quatre visites : chacune ne bâtit que les abords des siennes. */
-const VISITES = 4;
-const PAR_VISITE = Math.ceil(adresses.length / VISITES);
-const duNordAuSud = [...adresses].sort((a, b) => a.arrivee.z - b.arrivee.z);
-const visitees = Array.from({ length: VISITES }, (_, i): Adresses => duNordAuSud.slice(i * PAR_VISITE, (i + 1) * PAR_VISITE));
-
 /** Le bâti gardé autour d'une arrivée, en mètres : tout ce qu'elle et ses premiers pas rencontrent, tant qu'ils restent à un mètre
  *  du bord. */
 const ABORDS_M = 8;
 const ORIGINE = JSON.parse(lire('src/scenes/villes/ubersreik.json')).scene.origineDuReleve;
 
+/** Où arrivent les `siennes`, en cases. */
+const arriveesDe = (siennes: Adresses) => siennes.map(({ arrivee: { x, z } }) => ({ x: (x - ORIGINE.x) / 2, y: (z - ORIGINE.z) / 2 }));
 /** La ville d'Ubersreik réduite au bâti des abords (`ABORDS_M`) de `siennes`, un bâtiment toujours entier, et aux décors posés à
  *  quatre mètres de plus. */
 function bordsDesArrivees(siennes: Adresses) {
   const ville = JSON.parse(lire('src/scenes/villes/ubersreik.json'));
-  const points = siennes.map(({ arrivee: { x, z } }) => ({ x: (x - ORIGINE.x) / 2, y: (z - ORIGINE.z) / 2 }));
+  const points = arriveesDe(siennes);
   for (const secteur of ville.secteurs) {
     secteur.decors = secteur.decors?.filter(({ pos }: { pos: { x: number; y: number } }) => points.some((p) => Math.hypot(p.x - pos.x, p.y - pos.y) < (ABORDS_M + 4) / 2));
     const pres = ({ contour }: Emprise) => points.some((p) =>
@@ -327,12 +327,21 @@ function bordsDesArrivees(siennes: Adresses) {
   return JSON.stringify(ville);
 }
 
+/** Le bâti de `ville` tel que sa page le sert, relevé sans dessin, et le dedans des seules maisons où arrive l'une des `siennes`, et des `visitees`. */
+function batiDe(ville: string, siennes: Adresses, visitees: readonly string[]) {
+  const { scene, catalogue } = preparerVilleDuCommun(JSON.parse(ville)).ouvrir().etat(), decors = decorsDuBati(scene!, catalogue), points = arriveesDe(siennes);
+  const entieres = new Set([...visitees, ...scene!.emprises!.filter(({ contour }) => points.some((p) => dansLeContour(p, contour))).map(({ id }) => id)]);
+  return gzipSync(`{"empreinte":${empreinteDuBati(scene!, decors)},"morceaux":[${ecrireLeReleve(releverLeBati(scene!, decors, entieres))}]}`, { level: 1 });
+}
+
 describe('Ubersreik', () => {
-  /** La visite des abords de `siennes`, depuis l'accueil aux Marchands. */
-  const visiterLesAbords = (siennes: Adresses) => {
+  /** La visite des abords de `siennes` et du dedans des maisons `visitees`, depuis l'accueil aux Marchands. */
+  const visiterLesAbords = (siennes: Adresses, visitees: readonly string[] = []) => {
+    const ville = bordsDesArrivees(siennes);
     const releve = (f: string) => [`ville/releve/${f}`, lire(`projets/ubersreik/releve/${f}`)] as const;
     return visiter({
-      'ville/ville.json': bordsDesArrivees(siennes),
+      'ville/ville.json': ville,
+      'ville/releve/bati.bin': batiDe(ville, siennes, visitees),
       'ville/adresses.json': JSON.stringify(siennes),
       'ville/panoramas.json': lire('projets/ubersreik/panoramas.json'),
       'vues/rue-du-48.json': lire('hotes/pions/immersion/vues/rue-du-48.json'),
@@ -344,12 +353,12 @@ describe('Ubersreik', () => {
     }, 'rue-du-48', 'face-48');
   };
 
-  it.each(visitees.map((siennes) => [siennes[0].id, siennes[siennes.length - 1].id, siennes] as const))('de %s à %s, chaque adresse pose le visiteur en un point libre d’où il avance', async (_premiere, _derniere, siennes) => {
-    const v = await visiterLesAbords(siennes);
+  it('chaque adresse pose le visiteur en un point libre d’où il avance', async () => {
+    const v = await visiterLesAbords(adresses);
     expect(v.marcher(), 'l’accueil aux Marchands').toBe(true);
     vi.mocked(console.warn).mockClear();
     const auBord: string[] = [];
-    const figees = siennes.filter(({ id, arrivee }) => {
+    const figees = adresses.filter(({ id, arrivee }) => {
       const ecart = () => Math.hypot(v.position.x + ORIGINE.x - arrivee.x, v.position.z + ORIGINE.z - arrivee.z);
       v.rejoindre(id);
       const arrive = ecart(), avance = v.marcher();
@@ -362,7 +371,7 @@ describe('Ubersreik', () => {
   }, 180_000);
 
   it('au pied de la Tour de Magnus, l’ascenseur se prend dès l’arrivée et mène à son troisième étage (MyEdO/game#7264)', async () => {
-    const v = await visiterLesAbords(adresses.filter(({ id }) => id === 'tour-de-magnus'));
+    const v = await visiterLesAbords(adresses.filter(({ id }) => id === 'tour-de-magnus'), ['lieu-63']);
     const bouton = () => [...document.querySelectorAll('button')].find((b) => !b.hidden && /ascenseur/.test(b.textContent!));
     v.rejoindre('tour-de-magnus');
     const rue = v.position.y;
