@@ -17,6 +17,7 @@ import {
   lancer,
   lire,
   offertes,
+  passerLaNuit,
   px,
   repondre,
   sous,
@@ -41,6 +42,18 @@ function a(scene: string, flags: Record<string, boolean> = {}): void {
   creditBourse(get, banc.setState, get().party[0].id, { gold: 30, silver: 0, brass: 0 });
   if (!get().dialogue) unPas();
 }
+const dormir = () => { passerLaNuit(); for (let i = 0; i < 4 && get().pendingRest; i++) get().fenetreFermer('repos'); };
+/** Les pages se suivent, nuits comprises, par la réponse `prefere` ou la première, jusqu'à la page `page` ou hors de la scène ; rend celles qu'on a lues. */
+function avancer(page?: string, prefere = ''): string[] {
+  const vues: string[] = [], depart = ou();
+  for (let i = 0; i < 40 && get().dialogue && dialogue() !== page && ou() === depart; i++) {
+    if (get().pendingRest) dormir();
+    vues.push(dialogue()!);
+    repondre(offertes().includes(prefere) ? prefere : offertes()[0], 1);
+  }
+  if (page) expect(dialogue(), vues.join(' ')).toBe(page);
+  return vues;
+}
 
 describe('la caisse de Blucher (PDT, pages 9 à 11)', () => {
   it('l’Employée paie d’avance, et la caisse donne des billets', () => {
@@ -63,31 +76,29 @@ describe('la caisse de Blucher (PDT, pages 9 à 11)', () => {
 
 describe('six jours de diligence (PDT, pages 12 à 14)', () => {
   it('les brigands attendent derrière l’arbre : la hache vue, le groupe frappe d’abord', () => {
-    a(DRAKWALD); for (let i = 0; i < 30 && dialogue() !== 'pdt-bois-l-arbre'; i++) repondre(offertes()[0], 1);
+    a(DRAKWALD); avancer('pdt-bois-l-arbre');
     repondre('voir', 1); expect(dialogue()).toBe('pdt-bois-hache'); repondre('premiers');
     vaincre(...get().battle!.combatants.filter((c) => c.camp !== 'allie' && !get().party.some((h) => h.id === c.id)).map((c) => c.id));
-    get().fenetreFermer('victoire'); expect(dialogue()).toBe('pdt-bois-depouilles');
-    for (let i = 0; i < 12 && dialogue() !== 'pdt-bois-silence'; i++) repondre(offertes()[0], 1);
-    expect(dialogue()).toBe('pdt-bois-silence');
+    get().fenetreFermer('victoire'); expect(dialogue()).toBe('pdt-bois-arbre-pousse');
+    avancer('pdt-bois-silence');
   });
 
   it('la défaite ne finit pas le voyage', () => {
-    a(DRAKWALD); for (let i = 0; i < 30 && dialogue() !== 'pdt-bois-l-arbre'; i++) repondre(offertes()[0], 1);
-    repondre('voir', RATE); repondre('se-battre'); tomber(); expect([dialogue(), get().party.every((h) => h.wounds.current > 0)]).toEqual(['pdt-bois-passes', true]);
+    a(DRAKWALD); avancer('pdt-bois-l-arbre');
+    repondre('voir', RATE); repondre('se-battre'); tomber(); expect([dialogue(), get().party.every((h) => h.wounds.current > 0)]).toEqual(['pdt-bois-depouilles', true]);
   });
 
   it('la pistole au fond de la chope : bue, elle mène en fuite ; rendue, elle vaut un point', () => {
     a(MI); lire(); voir('racoleur'); repondre('assis'); repondre('trinquer', 1); expect(dialogue()).toBe('pdt-mi-piece');
     const avant = px(); repondre('rendre'); expect(gagnes(avant)).toEqual([10, 10]);
     a(MI); lire(); voir('racoleur'); repondre('assis'); repondre('trinquer', RATE); expect(dialogue()).toBe('pdt-mi-bue');
-    repondre('fenetre', 1); expect(su('pistole-bue')).toBe(true); repondre('suite'); expect(ou()).toBe(COLLINES);
+    repondre('fenetre', 1); expect(su('pistole-bue')).toBe(true); repondre('suite'); dormir(); expect(ou()).toBe(COLLINES);
   });
 
   it('les collines : le barrage, le loup sur la couronne, les Fils d’Ulric, et le Fauschlag', () => {
-    a(COLLINES); const vues = new Set<string>();
-    for (let i = 0; i < 40 && ou() === COLLINES && get().dialogue; i++) { vues.add(dialogue()!); repondre(offertes().includes('hurler') ? 'hurler' : offertes()[0], 1); }
+    a(COLLINES); const vues = avancer(undefined, 'hurler');
     expect(ou()).toBe(PIED);
-    for (const id of ['barrage', 'delberz', 'malstedt', 'fils-d-ulric', 'freres', 'schoninghagen', 'refugies']) expect([...vues]).toContain(`pdt-lande-${id}`);
+    for (const id of ['barrage', 'delberz', 'malstedt', 'fils-d-ulric', 'freres', 'schoninghagen', 'refugies']) expect(vues).toContain(`pdt-lande-${id}`);
   });
 });
 
@@ -95,13 +106,12 @@ describe('la porte et l’auberge (PDT, pages 15 à 17)', () => {
   it('le droit, la question, la taxe, puis la ville', () => {
     a(PIED); lire(); voir('garde-du-viaduc'); suivre('viaduc', 'attendre'); lire();
     voir('sergente-de-porte'); const argent = sous(); repondre('payer'); expect(argent - sous()).toBe(2 * COURONNE);
-    repondre('non', 1); lire(); if (!su('arrives')) { voir('sergente-de-porte'); lire(); }
-    expect(su('arrives')).toBe(true); if (ou() === PIED) unPas(); expect(ou()).toBe(TEMPLIER);
+    repondre('non', 1); suivre('fin', 'monter', 'fin'); expect([ou(), su('arrives')]).toEqual([TEMPLIER, true]);
   });
 
   it('la chambre ouvre la veille du Carnaval ; la caisse trouve son adresse sur le plan', () => {
     a(TEMPLIER, { 'pdt-arrives': true, 'pdt-caisse': true }); lire(); voir('uli-breitner'); const argent = sous();
-    repondre('chambre'); expect([argent - sous(), su('veille'), dialogue()]).toEqual([COURONNE, true, 'pdt-templier-matin']); lire();
+    repondre('chambre'); expect([argent - sous(), su('veille'), dialogue()]).toEqual([COURONNE, true, 'pdt-templier-matin']); dormir(); lire();
     toucher('plan-de-middenheim', 'aller-hoffen'); expect(ou()).toBe(HOFFEN);
   });
 });
@@ -111,24 +121,23 @@ describe('la Hoffen Strasse (PDT, pages 18 et 19)', () => {
   function dansLaRuelle(): void {
     a(HOFFEN, { 'pdt-arrives': true, 'pdt-caisse': true, 'pdt-veille': true }); lire(); toucher('porte-des-cles', 'voir'); lire();
     voir('garcon-des-rues'); for (const id of ['oui', 'suivre', 'suivre']) repondre(id);
-    lireJusqua('pdt-hoffen-ruelle');
+    avancer('pdt-hoffen-ruelle');
   }
-  const lireJusqua = (page: string) => { for (let i = 0; i < 6 && get().dialogue && dialogue() !== page; i++) repondre(offertes()[0], 1); expect(dialogue()).toBe(page); };
 
   it('l’embuscade gagnée dit ce que valait le mot de passe', () => {
     dansLaRuelle(); repondre('battre'); vaincre(...get().battle!.combatants.filter((c) => !get().party.some((h) => h.id === c.id)).map((c) => c.id));
-    get().fenetreFermer('victoire'); lireJusqua('pdt-hoffen-la-verite'); repondre('fin'); expect([ou(), su('ch1-clos')]).toEqual([TEMPLIER, true]);
+    get().fenetreFermer('victoire'); avancer('pdt-hoffen-la-verite'); repondre('fin'); expect([ou(), su('ch1-clos')]).toEqual([TEMPLIER, true]);
   });
 
   it('perdue, elle mène à la cave ; se dire Kastor en ouvre la porte', () => {
     dansLaRuelle(); repondre('battre'); tomber(); for (let i = 0; i < 6 && ou() !== CAVE; i++) repondre(offertes()[0], 1);
-    expect(ou()).toBe(CAVE); if (!get().dialogue) unPas(); lire(); toucher('le-tas-de-pommes-de-terre', 'crier'); lireJusqua('pdt-cave-porte');
+    expect(ou()).toBe(CAVE); if (!get().dialogue) unPas(); lire(); toucher('le-tas-de-pommes-de-terre', 'crier'); avancer('pdt-cave-porte');
     const avant = px(); repondre('kastor', 1); expect(dialogue()).toBe('pdt-cave-magister'); repondre('sortir'); expect(gagnes(avant)).toEqual([25, 25]); lire();
-    toucher('les-affaires', 'prendre'); lire(); toucher('l-escalier', 'monter'); lire(); expect(su('ch1-clos')).toBe(true);
+    toucher('les-affaires', 'prendre'); get().fenetreFermer('butin'); lire(); toucher('l-escalier', 'monter'); lire(); expect(su('ch1-clos')).toBe(true);
   });
 
   it('la cave s’ouvre aussi à coups d’épaule', () => {
-    a(CAVE, { 'pdt-arrives': true, 'pdt-veille': true }); lire(); toucher('le-tas-de-pommes-de-terre', 'crier'); lireJusqua('pdt-cave-porte');
+    a(CAVE, { 'pdt-arrives': true, 'pdt-veille': true }); suivre('ecouter', 'fin'); toucher('le-tas-de-pommes-de-terre', 'crier'); avancer('pdt-cave-porte');
     repondre('manger', 1); repondre('sortir'); vaincre(...get().battle!.combatants.filter((c) => !get().party.some((h) => h.id === c.id)).map((c) => c.id));
     get().fenetreFermer('victoire'); lire(); expect([su('cave-libres'), entite('l-escalier') !== undefined]).toEqual([true, true]); aller(7, 9);
   });
