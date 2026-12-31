@@ -10,7 +10,7 @@ import { draineCascade, naitreDOffice } from '../../../src/noyau/cascade.testkit
 import { frapper } from '../../../src/noyau/coupHorsBataille.testkit';
 import { lancerLeRoundDu } from '../../../src/noyau/ouvertureDuTour.testkit';
 import { nuitDeSangCampaign } from '../campagnes';
-import { heros, MASSUE, ouvrirLAventure } from './aventure.testkit';
+import { heros, MASSUE, ouvrirLAventure } from '../../../src/noyau/aventureJouee.testkit';
 
 let p: ReturnType<typeof ouvrirLAventure>;
 const bourse = () => toBrass(partyMoneyTotal(p.get));

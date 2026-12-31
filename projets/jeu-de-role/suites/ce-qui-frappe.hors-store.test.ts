@@ -5,7 +5,19 @@ import { describe, expect, it } from 'vitest';
 import { hasCondition } from '../../../src/engine/conditions';
 import { toBrass } from '../../../src/engine/money';
 import { partyMoneyTotal } from '../../../src/noyau/bourseFlow';
-import { auBanc, auHameau, auxSaules, devantLeDoigt, p, scene, voitLesMorts } from './ceQuiFrappe.testkit';
+import { heros, ouvrirLAventure } from '../../../src/noyau/aventureJouee.testkit';
+import { ceQuiFrappeCampaign } from '../campagnes';
+import * as jusqu from './ceQuiFrappe.testkit';
+
+const { voitLesMorts } = jusqu;
+let p: ReturnType<typeof ouvrirLAventure>;
+/** Rouvre la partie, puis la marche par `etape`. */
+const rouvrir = (etape: (q: jusqu.Marcheur, yevgeni?: boolean) => void) => (yevgeni?: boolean): void => {
+  p = ouvrirLAventure(ceQuiFrappeCampaign, [heros('Un', 1, 'voleur'), heros('Deux', 2, 'soldat')]);
+  etape(p, yevgeni);
+};
+const [auBanc, auHameau, auxSaules, devantLeDoigt] = [jusqu.auBanc, jusqu.auHameau, jusqu.auxSaules, jusqu.devantLeDoigt].map(rouvrir);
+const scene = () => p.get().scene?.id;
 
 const bourse = () => toBrass(partyMoneyTotal(p.get));
 

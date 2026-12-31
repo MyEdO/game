@@ -1,22 +1,22 @@
 /** Une aventure du jeu de rôle jouée par ses parcours : le banc, ses gestes de joueur et ses lectures. */
 import { expect, vi } from 'vitest';
-import { blessuresPosees } from '../../../src/engine/characteristics';
-import { withBourseMoney } from '../../../src/engine/bourse';
-import type { Combatant, Weapon } from '../../../src/engine/types';
-import { garanti } from '../../../src/lib/garanti';
-import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
-import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
-import { campagneDuJeu, paquetDuJeu } from '../../../src/noyau/campagneLivree';
-import { avanceEtapeCascade, draineCascade, naitreDOffice } from '../../../src/noyau/cascade.testkit';
-import { MELEE } from '../../../src/noyau/combatDeTest.testkit';
-import { frapper } from '../../../src/noyau/coupHorsBataille.testkit';
-import { reponsesDuNoeud } from '../../../src/noyau/dialogue';
-import { applyEffects } from '../../../src/noyau/effets/effets';
-import type { BuiltinCampaign } from '../../../src/noyau/index';
-import { poserLeGroupe } from '../../../src/noyau/marcheDuGroupe';
-import { createHero, idsDeTest } from '../../../src/noyau/moteur.testkit';
-import { franchirLeRound, lancerLeRoundDu } from '../../../src/noyau/ouvertureDuTour.testkit';
-import { lieuDuGroupe } from '../../../src/noyau/worldMap';
+import { blessuresPosees } from '../engine/characteristics';
+import { withBourseMoney } from '../engine/bourse';
+import type { Combatant, Weapon } from '../engine/types';
+import { garanti } from '../lib/garanti';
+import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { poserLaCampagne } from './campagne.testkit';
+import { campagneDuJeu, paquetDuJeu } from './campagneLivree';
+import { avanceEtapeCascade, draineCascade, naitreDOffice } from './cascade.testkit';
+import { MELEE } from './combatDeTest.testkit';
+import { frapper } from './coupHorsBataille.testkit';
+import { reponsesDuNoeud } from './dialogue';
+import { applyEffects } from './effets/effets';
+import type { BuiltinCampaign } from './index';
+import { poserLeGroupe } from './marcheDuGroupe';
+import { createHero, idsDeTest } from './moteur.testkit';
+import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
+import { lieuDuGroupe } from './worldMap';
 
 export const MASSUE: Weapon = { ...MELEE, damage: { plusBF: false, flat: 60 } };
 

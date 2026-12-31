@@ -3,7 +3,18 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { imposerLesD100 } from '../../../src/noyau/battleRng.testkit';
-import { auxSaules, p, surLIle, voitLesMorts } from './ceQuiFrappe.testkit';
+import { heros, ouvrirLAventure } from '../../../src/noyau/aventureJouee.testkit';
+import { ceQuiFrappeCampaign } from '../campagnes';
+import * as jusqu from './ceQuiFrappe.testkit';
+
+const { voitLesMorts } = jusqu;
+let p: ReturnType<typeof ouvrirLAventure>;
+/** Rouvre la partie, puis la marche par `etape`. */
+const rouvrir = (etape: (q: jusqu.Marcheur, yevgeni?: boolean) => void) => (yevgeni?: boolean): void => {
+  p = ouvrirLAventure(ceQuiFrappeCampaign, [heros('Un', 1, 'voleur'), heros('Deux', 2, 'soldat')]);
+  etape(p, yevgeni);
+};
+const [auxSaules, surLIle] = [jusqu.auxSaules, jusqu.surLIle].map(rouvrir);
 
 /** Par la falaise, jusqu'à l'autel, sans un bruit. */
 function devantLeCrane(): void {

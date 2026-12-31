@@ -593,7 +593,7 @@ Les chapitres suivants du LDB listent les profils de créatures individuelles. I
 | **MSR/MSRC** | Mort sur le Reik | Créatures aquatiques, PNJ nommés statblockés |
 | **PDT** | Le Pouvoir derrière le Trône | Créatures de scénario |
 | **NADJ** | Nuits agitées | Créatures de scénario |
-| **NDS** | Nuit de Sang | La horde du Chaos (`NDS 04 l.15-32`), Hans et ses mutants (`NDS 06 l.31-51`), l'Horreur rose et les Horreurs bleues (`NDS 07 l.19-39`), les patrouilleurs routiers (`NDS 08 l.9-17`) |
+| **NDS** | Nuit de Sang | La horde du Chaos (`NDS 04 l.15-32`), Hans et ses mutants (`NDS 06 l.31-51`), l'Horreur rose et les Horreurs bleues (`NDS 07 l.19-36`), les patrouilleurs routiers (`NDS 08 l.9-17`) |
 | **CQF** | Ce qui frappe | Yevgeni Dostal (`CQF 07 l.59-70`), les morts du fleuve (`CQF 08 l.118-165`), Meinard Links et ses pirates (`CQF 09 l.78-125`) |
 | **ADE I/II** | Archives de l'Empire | Créatures supplémentaires, Ogres (ADE II) |
 
