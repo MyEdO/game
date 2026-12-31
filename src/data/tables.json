@@ -7963,6 +7963,11 @@
         "min": 97,
         "max": 98,
         "label": "Instabilité Modérée",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 156,
+          "note": "VDM 75 l.111-168"
+        },
         "ops": [
           {
             "op": "rollTable",
@@ -7977,6 +7982,11 @@
         "min": 99,
         "max": 100,
         "label": "Deux lancers",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 156,
+          "note": "VDM 75 l.111-168"
+        },
         "ops": [
           {
             "op": "rollTable",
@@ -10767,6 +10777,11 @@
         "min": 91,
         "max": 92,
         "label": "Instabilité Mineure",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 156,
+          "note": "VDM 75 l.111-168"
+        },
         "ops": [
           {
             "op": "rollTable",
@@ -10781,6 +10796,11 @@
         "min": 93,
         "max": 94,
         "label": "Instabilité Majeure",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 156,
+          "note": "VDM 75 l.111-168"
+        },
         "ops": [
           {
             "op": "rollTable",
@@ -10795,6 +10815,11 @@
         "min": 95,
         "max": 98,
         "label": "Deux lancers",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 156,
+          "note": "VDM 75 l.111-168"
+        },
         "ops": [
           {
             "op": "rollTable",
@@ -10815,6 +10840,11 @@
         "min": 99,
         "max": 100,
         "label": "Trois lancers",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 156,
+          "note": "VDM 75 l.111-168"
+        },
         "ops": [
           {
             "op": "rollTable",
@@ -12086,6 +12116,11 @@
         "min": 87,
         "max": 88,
         "label": "Instabilité Mineure",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 156,
+          "note": "VDM 75 l.111-168"
+        },
         "ops": [
           {
             "op": "rollTable",
@@ -12100,6 +12135,11 @@
         "min": 89,
         "max": 90,
         "label": "Instabilité Modérée",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 156,
+          "note": "VDM 75 l.111-168"
+        },
         "ops": [
           {
             "op": "rollTable",
@@ -12142,6 +12182,11 @@
         "min": 93,
         "max": 96,
         "label": "Deux lancers",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 156,
+          "note": "VDM 75 l.111-168"
+        },
         "ops": [
           {
             "op": "rollTable",
@@ -12162,6 +12207,11 @@
         "min": 97,
         "max": 98,
         "label": "Trois lancers",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 156,
+          "note": "VDM 75 l.111-168"
+        },
         "ops": [
           {
             "op": "rollTable",
@@ -14194,6 +14244,11 @@
         "min": 85,
         "max": 86,
         "label": "Instabilité Mineure",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 156,
+          "note": "VDM 75 l.111-168"
+        },
         "ops": [
           {
             "op": "rollTable",
@@ -14208,6 +14263,11 @@
         "min": 87,
         "max": 88,
         "label": "Instabilité Modérée",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 156,
+          "note": "VDM 75 l.111-168"
+        },
         "ops": [
           {
             "op": "rollTable",
@@ -14222,6 +14282,11 @@
         "min": 89,
         "max": 90,
         "label": "Instabilité Majeure",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 156,
+          "note": "VDM 75 l.111-168"
+        },
         "ops": [
           {
             "op": "rollTable",
@@ -14236,6 +14301,11 @@
         "min": 91,
         "max": 94,
         "label": "Deux lancers",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 156,
+          "note": "VDM 75 l.111-168"
+        },
         "ops": [
           {
             "op": "rollTable",
@@ -14256,6 +14326,11 @@
         "min": 95,
         "max": 96,
         "label": "Trois lancers",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 156,
+          "note": "VDM 75 l.111-168"
+        },
         "ops": [
           {
             "op": "rollTable",

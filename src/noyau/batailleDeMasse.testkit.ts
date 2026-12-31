@@ -88,6 +88,7 @@ export const catalogueDeBataille = catalogueDeTest({
   ],
   'skills.json': [
     ...LIVRE_DES_COMPETENCES['skills.json'],
+    competenceDeBataille('calme', 'force-mentale'),
     competenceDeBataille('commandement', 'sociabilite'),
     competenceDeBataille('chevaucher', 'agilite'),
     competenceDeBataille('divertissement', 'sociabilite'),
