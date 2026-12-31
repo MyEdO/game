@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // #2972, #2993. node scripts/personnage-3d/bestiaire.mjs [--modeles <dossier>]
+// Lecture du bilan, évaluation et vues du jeu dans bestiaire.md.
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'

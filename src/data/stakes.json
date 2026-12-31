@@ -6708,6 +6708,499 @@
     }
   },
   {
+    "id": "etape-rencontre-totem-d-hommes-betes",
+    "type": "stakes",
+    "label": "Totem d’hommes-bêtes — guetter leur retour",
+    "cascade": "voyage",
+    "template": "Réussi : le groupe repart avant leur retour, et l’exploit vaut +10 aux Tests de Sociabilité, trois jours dès l’arrivée. Échec : ils reviennent, et attaquent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 268,
+      "note": "CRB 076 l.168"
+    }
+  },
+  {
+    "id": "etape-rencontre-troupes-en-marche",
+    "type": "stakes",
+    "label": "Troupes en marche — aborder l’officier",
+    "cascade": "voyage",
+    "template": "Réussi : l’officier s’arrête et parle, une rumeur. Échec : ses hommes dégagent la route à coups de hampe, 1d10 Blessures.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 268,
+      "note": "CRB 076 l.169"
+    }
+  },
+  {
+    "id": "etape-rencontre-cadavre-sur-la-route",
+    "type": "stakes",
+    "label": "Cadavre — guetter les archers",
+    "cascade": "voyage",
+    "template": "Réussi : le groupe voit les archers à l’affût, et repart à temps. Échec : ils attaquent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 268,
+      "note": "CRB 076 l.170"
+    }
+  },
+  {
+    "id": "etape-rencontre-bucher-de-la-route",
+    "type": "stakes",
+    "label": "Bûcher — lire la marque",
+    "cascade": "voyage",
+    "template": "Réussi : la marque dit qui a brûlé, et pourquoi, une rumeur. Échec : le spectacle hante le Personnage, une Influence corruptrice Mineure.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 268,
+      "note": "CRB 076 l.171"
+    }
+  },
+  {
+    "id": "etape-rencontre-bac-de-la-riviere",
+    "type": "stakes",
+    "label": "Bac — faire payer la traversée",
+    "cascade": "voyage",
+    "template": "Réussi : les passagers paient 5 pistoles et parlent, une rumeur. Échec : ils débarquent sans un sou ni un mot.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 269,
+      "note": "CRB 076 l.190"
+    }
+  },
+  {
+    "id": "etape-rencontre-barque-du-mort",
+    "type": "stakes",
+    "label": "Barque du mort — remonter la corde",
+    "cascade": "voyage",
+    "template": "Réussi : le noyé rend sa bourse, 2d10 pistoles. Échec : la corde retombe, et ce visage ne s’oublie pas, une Influence corruptrice Mineure.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 269,
+      "note": "CRB 076 l.191"
+    }
+  },
+  {
+    "id": "etape-rencontre-prise-du-pecheur",
+    "type": "stakes",
+    "label": "Prise du pêcheur — le faire parler",
+    "cascade": "voyage",
+    "template": "Réussi : il dit ce qu’il a vu, une rumeur. Échec : il rame vers la rive sans répondre.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 269,
+      "note": "CRB 076 l.192"
+    }
+  },
+  {
+    "id": "etape-rencontre-fete-au-fil-de-l-eau",
+    "type": "stakes",
+    "label": "Fête au fil de l’eau — repêcher le tonneau",
+    "cascade": "voyage",
+    "template": "Réussi : un tonnelet de bière. Échec : le tonneau file au courant, et le nageur revient avec un État Exténué.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 269,
+      "note": "CRB 076 l.195"
+    }
+  },
+  {
+    "id": "etape-rencontre-camp-abandonne",
+    "type": "stakes",
+    "label": "Camp abandonné — rester aux aguets",
+    "cascade": "voyage",
+    "template": "Réussi : le groupe repart avant leur retour. Échec : les pillards surgissent des arbres et le surprennent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 269,
+      "note": "CRB 076 l.196"
+    }
+  },
+  {
+    "id": "etape-rencontre-tir-de-semonce",
+    "type": "stakes",
+    "label": "Tir de semonce — se mettre à couvert",
+    "cascade": "voyage",
+    "template": "Réussi : le groupe s’éloigne de la rive à temps. Échec : la flèche suivante touche, 1d10 Blessures.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 269,
+      "note": "CRB 076 l.197"
+    }
+  },
+  {
+    "id": "etape-rencontre-gibets-de-la-rive",
+    "type": "stakes",
+    "label": "Gibets de la rive — garder contenance",
+    "cascade": "voyage",
+    "template": "Réussi : nul ne se méfie du groupe, qui apprend une rumeur. Échec : son trouble le trahit, et la cargaison illicite est saisie.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 269,
+      "note": "CRB 076 l.198"
+    }
+  },
+  {
+    "id": "etape-rencontre-voyageurs-la-loi",
+    "type": "stakes",
+    "label": "La Loi — répondre à la patrouille",
+    "cascade": "voyage",
+    "template": "Réussi : la patrouille parle de la route, une rumeur. Échec : elle fouille le groupe, une heure de perdue, et saisit toute cargaison illicite.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 270,
+      "note": "CRB 076 l.206"
+    }
+  },
+  {
+    "id": "etape-rencontre-voyageurs-individus-louches",
+    "type": "stakes",
+    "label": "Individus louches — les aborder",
+    "cascade": "voyage",
+    "template": "Réussi : ils lâchent ce qu’ils savent, une rumeur. Échec : ils tirent l’épée.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 270,
+      "note": "CRB 076 l.207"
+    }
+  },
+  {
+    "id": "etape-rencontre-voyageurs-de-contrees-lointaines",
+    "type": "stakes",
+    "label": "Contrées lointaines — le duel du diestro",
+    "cascade": "voyage",
+    "template": "Réussi : 5 pistoles d’enjeu, et +10 aux Tests de Sociabilité, trois jours dès l’arrivée. Échec : l’Estalien touche, 1d10 Blessures.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 270,
+      "note": "CRB 076 l.213"
+    }
+  },
+  {
+    "id": "etape-rencontre-sylvanie-carcasse",
+    "type": "stakes",
+    "label": "Carcasse — suivre la piste",
+    "cascade": "voyage",
+    "template": "Réussi : la piste dit ce qui rôde ici, une rumeur. Échec : elle se perd, et la recherche coûte un État Exténué à chacun.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "sylvania",
+      "page": 20,
+      "note": "SYL 09 l.67"
+    }
+  },
+  {
+    "id": "etape-rencontre-sylvanie-carrosse",
+    "type": "stakes",
+    "label": "Carrosse — s’écarter à temps",
+    "cascade": "voyage",
+    "template": "Réussi : le carrosse passe dans un fracas de sabots. Échec : l’escorte renverse le Personnage, 1d10 Blessures.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "sylvania",
+      "page": 20,
+      "note": "SYL 09 l.72"
+    }
+  },
+  {
+    "id": "etape-rencontre-sylvanie-funerailles",
+    "type": "stakes",
+    "label": "Funérailles — comprendre le rite",
+    "cascade": "voyage",
+    "template": "Réussi par un seul Personnage : le groupe sait pourquoi ce mort part au fil de l’eau, et ce qu’on craint ici, une rumeur. Échec de tous : les villageois le regardent passer sans un mot.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "sylvania",
+      "page": 20,
+      "note": "SYL 09 l.73"
+    }
+  },
+  {
+    "id": "etape-rencontre-sylvanie-pelerins",
+    "type": "stakes",
+    "label": "Pèlerins — les rassurer",
+    "cascade": "voyage",
+    "template": "Réussi : ils disent ce qui les attire à Drakenhof, une rumeur. Échec : ils pressent le pas.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "sylvania",
+      "page": 20,
+      "note": "SYL 09 l.74"
+    }
+  },
+  {
+    "id": "etape-rencontre-sylvanie-la-charite",
+    "type": "stakes",
+    "label": "La charité, messire — écarter les affamés",
+    "cascade": "voyage",
+    "template": "Réussi : ils reculent dans les bois. Échec : la faim l’emporte, et ils attaquent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "sylvania",
+      "page": 20,
+      "note": "SYL 09 l.76"
+    }
+  },
+  {
+    "id": "etape-rencontre-sylvanie-querelle-de-bateliers",
+    "type": "stakes",
+    "label": "Querelle de bateliers — les calmer",
+    "cascade": "voyage",
+    "template": "Réussi : les équipages se dégagent et laissent passer le groupe. Échec : ils croient à une embuscade, et attaquent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "sylvania",
+      "page": 23,
+      "note": "SYL 09 l.142"
+    }
+  },
+  {
+    "id": "etape-rencontre-sylvanie-pierres-levees",
+    "type": "stakes",
+    "label": "Pierres levées — sentir ce qui y dort",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage comprend à quoi servait le cercle, une rumeur. Échec : la puissance du lieu le traverse, une Influence corruptrice Mineure.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "sylvania",
+      "page": 25,
+      "note": "SYL 10 l.32"
+    }
+  },
+  {
+    "id": "etape-rencontre-sylvanie-fortification-en-ruine",
+    "type": "stakes",
+    "label": "Fortification en ruine — la fouiller",
+    "cascade": "voyage",
+    "template": "Réussi : la nuit est sûre, un État Exténué de moins pour chacun. Échec : qui s’y cachait surprend le groupe.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "sylvania",
+      "page": 25,
+      "note": "SYL 10 l.33"
+    }
+  },
+  {
+    "id": "etape-rencontre-sylvanie-betes-sombres",
+    "type": "stakes",
+    "label": "Bêtes sombres — les tenir à distance",
+    "cascade": "voyage",
+    "template": "Réussi : elles suivent le groupe sans attaquer. Échec : elles attaquent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "sylvania",
+      "page": 25,
+      "note": "SYL 10 l.35"
+    }
+  },
+  {
+    "id": "etape-rencontre-sylvanie-perdu-dans-le-noir",
+    "type": "stakes",
+    "label": "Perdu dans le noir — se méfier de la voix",
+    "cascade": "voyage",
+    "template": "Réussi : le groupe renonce au bout d’une heure. Échec : la voix est celle d’une banshee, qui attaque.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "sylvania",
+      "page": 25,
+      "note": "SYL 10 l.37"
+    }
+  },
+  {
+    "id": "etape-rencontre-sylvanie-effigies-maudites",
+    "type": "stakes",
+    "label": "Effigies maudites — soutenir son propre visage",
+    "cascade": "voyage",
+    "template": "Réussi : ce n’est que du bois. Échec : une Influence corruptrice Mineure.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "sylvania",
+      "page": 25,
+      "note": "SYL 10 l.38"
+    }
+  },
+  {
+    "id": "etape-rencontre-sylvanie-source-souillee",
+    "type": "stakes",
+    "label": "Source souillée — supporter ses relents",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage passe en retenant son souffle. Échec : une Influence corruptrice Mineure.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "sylvania",
+      "page": 25,
+      "note": "SYL 10 l.39"
+    }
+  },
+  {
+    "id": "etape-rencontre-sylvanie-formes-dans-la-brume",
+    "type": "stakes",
+    "label": "Formes dans la brume — rester groupés",
+    "cascade": "voyage",
+    "template": "Réussi : nul ne s’écarte. Échec : le groupe se disperse, et se retrouver coûte deux heures et un État Exténué à chacun.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "sylvania",
+      "page": 25,
+      "note": "SYL 10 l.40"
+    }
+  },
+  {
+    "id": "etape-rencontre-sylvanie-les-morts-tombes",
+    "type": "stakes",
+    "label": "Les morts au combat — soutenir leur regard",
+    "cascade": "voyage",
+    "template": "Réussi : la forme en armure s’efface. Échec : une Influence corruptrice Mineure.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "sylvania",
+      "page": 27,
+      "note": "SYL 11 l.40"
+    }
+  },
+  {
+    "id": "etape-rencontre-sylvanie-tout-passe",
+    "type": "stakes",
+    "label": "Tout passe — lire la route de la statue",
+    "cascade": "voyage",
+    "template": "Réussi par un seul Personnage : un lieu habité est tout proche, un repas et un État Exténué de moins pour chacun. Échec de tous : la statue ne mène nulle part.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "sylvania",
+      "page": 27,
+      "note": "SYL 11 l.43"
+    }
+  },
+  {
     "id": "etape-activites",
     "type": "stakes",
     "label": "Activités de l’Étape",
@@ -6718,6 +7211,57 @@
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 34,
       "note": "EDOC 053 l.7"
+    },
+    "rule": {
+      "id": "activites-de-voyage",
+      "type": "regle"
+    }
+  },
+  {
+    "id": "etape-activites-en-pleine-nature",
+    "type": "stakes",
+    "label": "Activités de l’Étape",
+    "cascade": "voyage",
+    "template": "Chaque Activité dit ce que valent sa réussite et son échec.",
+    "form": "descripteur",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 125,
+      "note": "DSLF 118 l.3 ; DSLF 119 l.29"
+    },
+    "rule": {
+      "id": "activites-de-voyage",
+      "type": "regle"
+    }
+  },
+  {
+    "id": "etape-double-journee",
+    "type": "stakes",
+    "label": "Une Activité en route et une au camp",
+    "cascade": "voyage",
+    "template": "Réussi : la double journée ne coûte rien. Échec : le Personnage reçoit un État Exténué.",
+    "form": "descripteur",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 122,
+      "note": "DSLF 116 l.7"
+    },
+    "rule": {
+      "id": "activites-de-voyage",
+      "type": "regle"
+    }
+  },
+  {
+    "id": "etape-guet-extenue",
+    "type": "stakes",
+    "label": "Rester éveillé",
+    "cascade": "voyage",
+    "template": "Réussi : le guetteur reste éveillé. Échec : il s’endort, et le guet est raté.",
+    "form": "descripteur",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 127,
+      "note": "DSLF 119 l.55"
     },
     "rule": {
       "id": "activites-de-voyage",
@@ -6943,6 +7487,295 @@
       "book": "deft-steps-light-fingers",
       "page": 121,
       "note": "DSLF 114 l.63-75"
+    }
+  },
+  {
+    "id": "etape-rencontre-tumulus",
+    "type": "stakes",
+    "label": "Un tertre — le reconnaître",
+    "cascade": "voyage",
+    "template": "Réussi : c’est un tumulus, une ancienne sépulture. Échec : rien ne dit ce qu’il cache.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 116,
+      "note": "DSLF 113 l.19"
+    }
+  },
+  {
+    "id": "etape-rencontre-ruine-sorciere",
+    "type": "stakes",
+    "label": "Repaire d’une Sorcière — la rassurer",
+    "cascade": "voyage",
+    "template": "Réussi : elle laisse le groupe repartir. Échec : elle se défend.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 119,
+      "note": "DSLF 114 l.22"
+    }
+  },
+  {
+    "id": "etape-rencontre-ruine-comptoir",
+    "type": "stakes",
+    "label": "Comptoir abandonné — le fouiller",
+    "cascade": "voyage",
+    "template": "15 DR cumulés : 1d10 couronnes de pièces et de babioles.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 119,
+      "note": "DSLF 114 l.23"
+    }
+  },
+  {
+    "id": "etape-rencontre-tombe-enfouie",
+    "type": "stakes",
+    "label": "Entrée enfouie — la trouver",
+    "cascade": "voyage",
+    "template": "Un seul la trouve : le groupe entre. Échec : le tombeau reste caché.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 121,
+      "note": "DSLF 114 l.68"
+    }
+  },
+  {
+    "id": "etape-rencontre-tombe-chene",
+    "type": "stakes",
+    "label": "Porte de chêne — la crocheter",
+    "cascade": "voyage",
+    "template": "4 DR cumulés : la serrure cède et le groupe entre.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 121,
+      "note": "DSLF 114 l.69"
+    }
+  },
+  {
+    "id": "etape-rencontre-tombe-chene-serrure",
+    "type": "stakes",
+    "label": "Porte de chêne bien fermée — la crocheter",
+    "cascade": "voyage",
+    "template": "5 DR cumulés : la serrure cède et le groupe entre.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 121,
+      "note": "DSLF 114 l.70"
+    }
+  },
+  {
+    "id": "etape-rencontre-tombe-grille",
+    "type": "stakes",
+    "label": "Grille de fer — la crocheter",
+    "cascade": "voyage",
+    "template": "4 DR cumulés : la serrure cède et le groupe entre.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 121,
+      "note": "DSLF 114 l.71"
+    }
+  },
+  {
+    "id": "etape-rencontre-tombe-grille-serrure",
+    "type": "stakes",
+    "label": "Grille de fer bien fermée — la crocheter",
+    "cascade": "voyage",
+    "template": "5 DR cumulés : la serrure cède et le groupe entre.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 121,
+      "note": "DSLF 114 l.72"
+    }
+  },
+  {
+    "id": "etape-rencontre-tombe-dalle",
+    "type": "stakes",
+    "label": "Une dalle de pierre — la déplacer",
+    "cascade": "voyage",
+    "template": "10 DR cumulés : le groupe entre. Maladresse : 1 État Exténué.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 121,
+      "note": "DSLF 114 l.73-74"
+    }
+  },
+  {
+    "id": "etape-rencontre-tombe-dalle-lourde",
+    "type": "stakes",
+    "label": "Une lourde dalle de pierre — la déplacer",
+    "cascade": "voyage",
+    "template": "15 DR cumulés : le groupe entre. Maladresse : 1 État Exténué.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 121,
+      "note": "DSLF 114 l.75"
+    }
+  },
+  {
+    "id": "etape-rencontre-tombeau-moisissure-spores",
+    "type": "stakes",
+    "label": "Moisissure jaune — respirer ses spores",
+    "cascade": "voyage",
+    "template": "Chacun perd 1 Blessure. Échec : 1 État Aveuglé, et 1 de plus par DR d’échec.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 121,
+      "note": "DSLF 114 l.74"
+    }
+  },
+  {
+    "id": "etape-rencontre-tombeau-noye",
+    "type": "stakes",
+    "label": "Chambre noyée — y plonger",
+    "cascade": "voyage",
+    "template": "15 DR cumulés : le trésor est à portée.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 121,
+      "note": "DSLF 114 l.70"
+    }
+  },
+  {
+    "id": "etape-rencontre-tombeau-eboulement",
+    "type": "stakes",
+    "label": "Éboulement — voir la dalle piégée",
+    "cascade": "voyage",
+    "template": "Le premier qui échoue reçoit 1d10 Dégâts à la Tête, moins son Armure et son Endurance.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 121,
+      "note": "DSLF 114 l.73"
+    }
+  },
+  {
+    "id": "etape-rencontre-tombeau-moisissure",
+    "type": "stakes",
+    "label": "Moisissure jaune — la reconnaître",
+    "cascade": "voyage",
+    "template": "Un seul la reconnaît : le groupe peut la contourner. Échec : il la dérange.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 121,
+      "note": "DSLF 114 l.74"
+    }
+  },
+  {
+    "id": "etape-rencontre-tombeau-moisissure-contourner",
+    "type": "stakes",
+    "label": "Moisissure jaune — la contourner",
+    "cascade": "voyage",
+    "template": "Tous réussissent : elle reste au repos. Un échec : elle lâche ses spores.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 121,
+      "note": "DSLF 114 l.74"
+    }
+  },
+  {
+    "id": "etape-rencontre-tombeau-dedale",
+    "type": "stakes",
+    "label": "Dédale — trouver la chambre",
+    "cascade": "voyage",
+    "template": "20 DR cumulés : le groupe atteint la chambre. Maladresse : il revient à l’entrée et recommence.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 121,
+      "note": "DSLF 114 l.75"
+    }
+  },
+  {
+    "id": "etape-rencontre-cuisine-infect",
+    "type": "stakes",
+    "label": "Repas infect — l’avaler",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage mange. Échec : il gaspille une ration.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 126,
+      "note": "DSLF 119 l.16"
     }
   },
   {

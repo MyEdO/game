@@ -281,6 +281,18 @@ function afficherFiche(fiche) {
     console.log(`clip ${c.nom} : ${c.duree.toFixed(3)} s, ${c.echantillons} échantillon(s), sommet le plus bas ${c.plusBas.min.toFixed(4)} à ${c.plusBas.max.toFixed(4)} m`)
     if (c.appuis) {
       console.log(`  vitesse au sol : ${c.appuis.vitesseAuSol ?? 'indétectable'} m/s ; déclarée ${c.appuis.vitesseDeclaree} m/s ; direction XZ ${c.appuis.direction.join(', ')}`)
+      if (c.appuis.suspension) {
+        const { os, garde, course, derive, raccord } = c.appuis.suspension
+        console.log(`  suspension ${os}, garde au sol ${garde} m, course relative ${course} m, dérive ${derive} m, raccord ${raccord} m`)
+      }
+      if (c.appuis.ancrage) {
+        const { os, extremite, contactMax, derive, course, raccord } = c.appuis.ancrage
+        console.log(`  ancrage sur ${os}, écart au sol ${contactMax} m, dérive ${derive} m, course de ${extremite} ${course} m, écart au raccord ${raccord} m`)
+      }
+      if (c.appuis.reptation) {
+        const { vertebres, contactMax, derive, raccord, ondeOs, ondePeau } = c.appuis.reptation
+        console.log(`  reptation sur ${vertebres.join(', ')}, écart au sol ${contactMax} m, onde os/peau ${ondeOs}/${ondePeau} m, dérive ${derive} m, écart au raccord ${raccord} m`)
+      }
       if (c.appuis.nage) {
         const { os, battement, derive, raccord } = c.appuis.nage
         console.log(`  nage sur ${os}, battement bilatéral ${battement} m, dérive ${derive} m, écart au raccord ${raccord} m`)

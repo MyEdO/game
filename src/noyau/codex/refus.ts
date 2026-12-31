@@ -18,7 +18,7 @@ import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { reserveVarieeSchema } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import { acteDeDeverrouillageSchema } from '../../data/schemas/grammaire/valeurs/difficulte';
 import { availabilitySchema, porteeDAssautSchema, preparationSchema } from '../../data/schemas/grammaire/valeurs/enums';
-import { deElide, pluriel, t, type MsgKey, type Trous } from '../../i18n';
+import { deElide, listeEt, pluriel, t, type MsgKey, type Trous } from '../../i18n';
 import type { NomDeDonnee, PlayerText } from '../../i18n/playerText';
 import { distanceEnMots, humanizeCondition } from './mots/conditions';
 import { humanizeSansObjet } from './mots/sansObjet';
@@ -278,7 +278,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'carriereInconnue': case 'especeInconnue': case 'enginInconnu': case 'vehiculeInconnu':
       return { id: r.id };
     case 'equipeSansPoste': case 'leveeFactionInconnue': case 'leveeProfilInconnu': case 'leveeRythmeNonEntier': case 'leveePlafondNonEntier': case 'scenarioPoidsNonEntier':
-    case 'reponseActiviteInconnue': case 'reponseProfilInconnu': case 'routeSansPlateau': case 'billetASuite':
+    case 'reponseActiviteInconnue': case 'reponseProfilInconnu': case 'routeSansPlateau':
     case 'plateauDeRouteAbsent': case 'routeSansRencontre': case 'sceneDeLieuAbsente': case 'sceneSansRencontre': case 'enceinteSansAssaut':
     case 'departProfilInconnu': case 'ambitionInconnue': case 'ambitionPersonnelle': case 'ambitionSansOrdres':
       return r;
@@ -298,6 +298,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'reglesVerrouilleesEnCombat': case 'preparationRequise': return {};
     case 'doseDejaPrise': return { qui: r.qui, objet: r.objet };
     case 'consommableSansObjet': return { raison: humanizeSansObjet(r.sansObjet, r.qui, cat), objet: r.objet };
+    case 'combattantsSansPlace': return { qui: listeEt(r.qui) };
     case 'postedCannot': return { qui: r.qui.join(', '), action: r.action };
     case 'bourseDuHerosInsuffisante': return { qui: r.qui, cout: argentEnMots(r.cout) };
     default: { r.motif satisfies SansCase<typeof r.motif>; return r; }

@@ -355,8 +355,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  compagnie (#5303), à gages selon `options` (#5236). */
   creerLaCompagnie: (label: TexteLibre, profil?: IdDeProfil, o?: OptionsDeCreationDeCompagnie) => void;
   engagerLeHeros: (membreId: IdDeMembre) => void;
-  /** Place un héros dans la formation d'entrée, ou retire la consigne (#4990). */
-  affecterAuRang: (heroId: IdDeHeros, rang: 'devant' | 'derriere' | null) => void;
+  /** Place un membre vivant de la compagnie du groupe dans la formation d'entrée, ou retire la consigne (#4990). */
+  affecterAuRang: (membreId: IdDeMembre, rang: 'devant' | 'derriere' | null) => void;
   mettreEnReserve: (heroId: IdDeHeros) => void;
   changerDeCompagnie: (herosPlaceId: IdDeHerosPlace, compagnie: IdDeCompagnie, options?: OptionsDeRecrutement) => void;
   /** Lie un héros placé au patron dont il devient l'Homme de main, ou l'en délie (`null`) ; refusé et dit par
@@ -649,7 +649,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  l'écran du lieu et des achats d'interlude. #5477 */
   prendreLOffre: (etablissement: IdDeServiceDuLieu, offre: IdDOffreDuService, compagnie?: IdDeCompagnie) => void;
   /** « Marchander » le billet de `routeId` en `modeDeVoyage` depuis le lieu courant (`billetFlow`). */
-  marchanderLeBillet: (routeId: IdDeRoute, modeDeVoyage: IdDeModeDeVoyage) => void;
+  marchanderLeBillet: (routeId: IdDeRoute, modeDeVoyage: IdDeModeDeVoyage, compagnie?: IdDeCompagnie) => void;
   /** Démarre un voyage depuis le lieu courant le long d'une route (mode + classe + allure). */
   partirEnVoyage: (routeId: IdDeRoute, modeDeVoyage: IdDeModeDeVoyage, opts?: import('./travelFlow').OptionsDeDepart) => void;
   /** Reprend un voyage interrompu par une péripétie. */
@@ -657,9 +657,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Pose la CADENCE des ordres de la traversée en cours (couche `voyageCadence`), en valeur absolue :
    *  jour-par-jour ou commandée. */
   fixerLaCadence: (cadence: import('./voyageCadence').VoyageCadence) => void;
-  /** EDOC 053 l.5. Épingle le RÔLE de marche PERSISTANT d'un héros (`travelRole`, poste d'Activité de voyage),
+  /** EDOC 053 l.5. Épingle le RÔLE de marche PERSISTANT d'un héros (`travelRole`, poste d'Activité de voyage, et le `jumeau` mené de front, DSLF 116 l.13),
    *  ou le détache (`null` ⇒ rôle inféré). Réutilisé au départ de chaque trajet (0 ré-assignation/jour). */
-  affecterAuRoleDeMarche: (heroId: IdDeHeros, role: { activityId: IdDActivite; freeSkill?: RefDesignee<IdDeCompetence>; gibier?: IdDObjetDuCatalogue } | null) => void;
+  affecterAuRoleDeMarche: (heroId: IdDeHeros, role: { activityId: IdDActivite; freeSkill?: RefDesignee<IdDeCompetence>; gibier?: IdDObjetDuCatalogue; jumeau?: { activityId: IdDActivite; freeSkill?: RefDesignee<IdDeCompetence>; gibier?: IdDObjetDuCatalogue } } | null) => void;
   /** MDG 72 l.7. Épingle (`roleId`) ou détache (`null`) le rôle d'ÉQUIPAGE naval d'un marin (`shipRole`) —
    *  interface de gestion du navire. Patche `party` ET `battle.combatants` (l'équipage vit dans la bataille en mer). */
   affecterAuRoleABord: (crewId: IdDeCombattant, roleId: IdDeRoleABord | null) => void;

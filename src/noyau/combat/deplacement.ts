@@ -18,7 +18,7 @@ import { meleeReachTiles } from '../../engine/engagement';
 import type { IssueDEmpoignade } from '../../engine/grapple';
 import { elanDe } from '../../engine/elan';
 import { parUnBienDeLaCible } from '../../engine/magic';
-import { entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { entreeDe, regleActive } from '../../data/schemas/catalogue/catalogue';
 import { groupAdvantage } from '../../engine/advantagePool';
 import { campSpend } from './advantagePool';
 import { sizeGap } from '../../engine/size';
@@ -61,7 +61,7 @@ import { reglesDEmpoignade } from '../../data/schemas/catalogue/documentsDeComba
 import type { Scene } from '../monde/scene';
 import { echelleDe } from '../../geometry/grid';
 import type { Echelle } from '../../geometry/grid';
-import { positionPosee } from '../monde/spawn';
+import { poseEn } from '../monde/poseDuCorps';
 import {
   corpsQuiForce,
   mouvementDeMarche,
@@ -513,14 +513,14 @@ export function resolveGrappleWin(actor: Combatant, foe: Combatant, mode: IssueD
   return [entreeDeFait(foe, { genre: 'localisation', cible: foe.id, camp: campOf(foe), valeur: lieu }, { entite: GRAPPLE_SOURCE }), ...faits];
 }
 
-/** Case ATTEIGNABLE d'où `mover`, posé là (`positionPosee`), est au contact de `target` (`auContact`) sans la recouvrir et
+/** Case ATTEIGNABLE d'où `mover`, posé là (`poseEn`), est au contact de `target` (`auContact`) sans la recouvrir et
  *  qui coûte le moins de Mouvement (point d'arrivée d'une Charge). */
 export function bestAdjacentReachable(reach: Map<string, number>, scene: Scene | null, mover: Combatant, target: Combatant, cat: Catalogue = catalogueDuProcessus()): Pt | null {
   let best: Pt | null = null;
   let bestD = Infinity;
   for (const k of reach.keys()) {
     const t = tileFromKey(k);
-    const pose = { ...mover, pos: positionPosee(scene, t, cat) };
+    const pose = poseEn(scene, mover, t, cat);
     if (!auContact(scene, pose, target, cat) || distanceAuSol(scene, pose, { ...target, pos: target.pos! }, cat) === 0) continue;
     const d = reach.get(k)!;
     if (d < bestD) {
@@ -685,7 +685,7 @@ export function aiApproachPlan(
   const enemy = input.enemy;
   const adversaires = adversairesDe(input);
   const atContact = (a: EnemyAction): a is Extract<EnemyAction, { kind: 'deplacement' }> =>
-    a.kind === 'deplacement' && distanceDeContact(input.scene, { ...enemy, pos: positionPosee(input.scene, a.to) }, adversaires.find((h) => h.id === a.thenTargetId) ?? adversaires[0], cat) <= meleeReachTiles(enemy.weapons, echelleDe(input.scene));
+    a.kind === 'deplacement' && distanceDeContact(input.scene, poseEn(input.scene, enemy, a.to, cat), adversaires.find((h) => h.id === a.thenTargetId) ?? adversaires[0], cat) <= meleeReachTiles(enemy.weapons, echelleDe(input.scene));
   const none = { plan: action, allure: 'marche' as const, auContact: atContact(action) };
   if (action.kind !== 'deplacement' || input.movement <= 0) return none;
   if (!enemy.weapons.some((w) => w.type === 'melee')) return none;
@@ -739,7 +739,7 @@ export function refusDuPrudent(get: Get<JeuAvecCatalogue>, c: Combatant, ordre: 
   return perilleux ? { motif: 'ordreTropDangereux', qui: nomDe(c) } : null;
 }
 
-/** Le geste de `active` vers `dest` est-il retenu par sa Peur : refusé au `battle.fearGate` raté, ou différé derrière
+/** Le geste de `active` vers `dest` est-il retenu par sa Peur : refusé au `battle.fearGate` raté, sous la règle maison `peur-une-approche-par-tour`, ou différé derrière
  *  l'étape `etapeDApproche`, qui rejoue `intent` sur une réussite ? Lu par le clic-sol, la Charge et le
  *  déplacement-attaque. LDB 21 l.27 */
 export function retenuParLaPeur(
@@ -751,7 +751,7 @@ export function retenuParLaPeur(
   const craintes = fearedSourcesTowards(get, battle, active, dest);
   const [feared] = craintes;
   if (!feared) return false;
-  if (battle.fearGate === 'failed') return refuserGeste(get, set, { motif: 'fearNoApproach', qui: nomDe(active), source: feared.nom });
+  if (battle.fearGate === 'failed' && regleActive('peur-une-approche-par-tour', get().catalogue)) return refuserGeste(get, set, { motif: 'fearNoApproach', qui: nomDe(active), source: feared.nom });
   const { scene, campaignNarratif, catalogue: cat } = get();
   const test = testDeRegle('calme-d-approche', 'se-rapprocher', cat);
   const geste = intent.kind === 'tile' ? { x: intent.pt.x, y: intent.pt.y, ...(intent.pt.z != null ? { z: intent.pt.z } : {}) } : { adversaire: intent.id };

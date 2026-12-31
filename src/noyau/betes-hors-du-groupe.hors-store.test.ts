@@ -491,6 +491,19 @@ describe('rien ne se perd de ce qui arrive à la bête (#7726)', () => {
   });
 });
 
+describe('les suites de la négligence, chez une compagnie qu’aucun siège ne tient (AA 66 l.9 ; MyEdO/game#8014)', () => {
+  it.each(['4e', '5e'] as const)('en %s, la table se tire et se clôt seule : aucune étape montrée, aucune séquence en attente', (coeur) => {
+    const b = monter({
+      autre: { membres: [heros('maitre')], position: { lieu: DESERT } },
+      betes: [bete('chien', 'maitre', { corps: { conditions: [{ id: 'extenue', value: 1 }] } })],
+    }, coeur, { 'entretien-des-animaux-suites': true });
+    const montrees = passer(b, J);
+    expect(extenue(b, 'chien'), 'prémisse : la bête déjà Exténuée a raté son Test').toBeGreaterThan(1);
+    expect(montrees.map((e) => e.kind).filter((k) => k === 'tableDuRepos' || k === 'suiteDuRepos')).toEqual([]);
+    expect([b.getState().pendingCascade, b.getState().suspendedCascades]).toEqual([null, []]);
+  });
+});
+
 describe('minuit en rencontre (#6307)', () => {
   it.each(['4e', '5e'] as const)('en %s, la bête engagée teste sa négligence et sa maladie avance, sur sa copie', (coeur) => {
     const b = monter({ party: [heros('maitre')], betes: [bete('chien', 'maitre', { corps: { diseases: [active(LONGUE)] } })] }, coeur);

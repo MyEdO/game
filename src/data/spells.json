@@ -11893,7 +11893,8 @@
             "id": "esquive"
           },
           "difficulty": "intermediaire",
-          "menace": "magie"
+          "menace": "magie",
+          "contexte": "enFlammes"
         },
         "reussite": {
           "kind": "sequence",
@@ -22843,6 +22844,172 @@
     "variants": [
       {
         "when": {
+          "coeur": "4e",
+          "rule": "sorcellerie-de-village-ade3",
+          "equals": true
+        },
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "56",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "mirkride",
+              "secOcc": 1,
+              "b0": 3,
+              "b1": 6,
+              "sum": "6063801fef83c390"
+            }
+          ]
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 63,
+          "note": "ADE3 56 l.65-79"
+        },
+        "effects": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "summon",
+                "creature": {
+                  "id": "esprit-astral"
+                },
+                "count": 1,
+                "camp": "lanceur",
+                "conduite": "lanceur",
+                "acquis": true
+              },
+              {
+                "op": "condition",
+                "id": {
+                  "id": "a-terre"
+                }
+              },
+              {
+                "op": "restriction",
+                "gating": {
+                  "action": "none",
+                  "movement": "none",
+                  "cannotDefend": true
+                }
+              },
+              {
+                "op": "sansDefense"
+              },
+              {
+                "op": "regardDepuis",
+                "corps": "invocation",
+                "exclusif": true
+              },
+              {
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onCastResolved",
+                    "on": "invocation",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "inapercu",
+                            "forme": "invisible",
+                            "saufGroupes": [
+                              "demon",
+                              "morts-vivants-etheres"
+                            ],
+                            "saufTraits": [
+                              "ethere"
+                            ]
+                          },
+                          {
+                            "op": "percer",
+                            "quoi": [
+                              "invisible"
+                            ],
+                            "groupes": [
+                              "demon",
+                              "morts-vivants-etheres"
+                            ],
+                            "traits": [
+                              "ethere"
+                            ]
+                          },
+                          {
+                            "op": "traverserLesObstacles"
+                          },
+                          {
+                            "op": "restriction",
+                            "gating": {
+                              "interdit": [
+                                "all"
+                              ]
+                            },
+                            "sauf": {
+                              "groupes": [
+                                "demon",
+                                "morts-vivants-etheres"
+                              ],
+                              "traits": [
+                                "ethere"
+                              ],
+                              "invisible": true
+                            }
+                          },
+                          {
+                            "op": "gesteOffert",
+                            "sansEcheance": true,
+                            "flow": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "leverLEffetDurable",
+                                    "spell": {
+                                      "id": "chevaucher-l-obscurite"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "trigger": "onDeath",
+                    "on": "invocation",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "kill"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "maison": "L’esprit regagne son corps par une Action, d’où qu’il soit : le livre lui demande de le toucher (ADE3 56 l.79), et la durée du Sort lui en laisse le temps. « silent » (l.75) : nul ne l’entend ni ne le voit ; il incante pourtant, d’où l’absence du Trait Sans parole. Il garde les Blessures qu’a son corps, et un coup magique qui les épuise tue les deux."
+      },
+      {
+        "when": {
           "coeur": "5e"
         },
         "descRef": {
@@ -23128,6 +23295,39 @@
     "variants": [
       {
         "when": {
+          "coeur": "4e",
+          "rule": "sorcellerie-de-village-ade3",
+          "equals": true
+        },
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "56",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "nepenthe",
+              "secOcc": 1,
+              "b0": 3,
+              "b1": 3,
+              "sum": "af0293f633a65fb9"
+            }
+          ]
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 63,
+          "note": "ADE3 56 l.81-89"
+        },
+        "duration": {
+          "kind": "clock",
+          "value": {
+            "bonusOf": "force-mentale"
+          },
+          "unite": "hours"
+        }
+      },
+      {
+        "when": {
           "coeur": "5e"
         },
         "descRef": {
@@ -23304,6 +23504,39 @@
     "variants": [
       {
         "when": {
+          "coeur": "4e",
+          "rule": "sorcellerie-de-village-ade3",
+          "equals": true
+        },
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "56",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "nostrum",
+              "secOcc": 1,
+              "b0": 3,
+              "b1": 3,
+              "sum": "edc7cb698873f202"
+            }
+          ]
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 63,
+          "note": "ADE3 56 l.91-99"
+        },
+        "duration": {
+          "kind": "clock",
+          "value": {
+            "bonusOf": "force-mentale"
+          },
+          "unite": "hours"
+        }
+      },
+      {
+        "when": {
           "coeur": "5e"
         },
         "descRef": {
@@ -23457,6 +23690,14 @@
           },
           "unite": "minutes"
         }
+      }
+    ],
+    "alsoIn": [
+      {
+        "book": "archives-de-l-empire-3",
+        "page": 63,
+        "note": "ADE3 56 l.101-107",
+        "quote": "This allows you to perceive invisible creatures, spirits, and Daemons."
       }
     ]
   },
@@ -55696,22 +55937,69 @@
         }
       },
       "alors": {
-        "kind": "effet",
-        "effet": {
-          "type": "ops",
-          "on": "target",
-          "ops": [
+        "kind": "si",
+        "condition": {
+          "kind": "relation",
+          "who": "target",
+          "is": "soi"
+        },
+        "alors": {
+          "kind": "choix",
+          "invite": "Voler avec le groupe ?",
+          "options": [
             {
-              "op": "teleport",
-              "metres": {
-                "charOf": "force-mentale"
-              },
-              "auRoundSuivant": true,
-              "survolM": {
-                "charOf": "force-mentale"
+              "id": "voler",
+              "label": "Voler avec le groupe",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "teleport",
+                      "metres": {
+                        "charOf": "force-mentale"
+                      },
+                      "auRoundSuivant": true,
+                      "ensemble": true,
+                      "survolM": {
+                        "charOf": "force-mentale"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "rester",
+              "label": "Rester sur place",
+              "flow": {
+                "kind": "sequence",
+                "etapes": []
               }
             }
           ]
+        },
+        "sinon": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "teleport",
+                "metres": {
+                  "charOf": "force-mentale"
+                },
+                "auRoundSuivant": true,
+                "ensemble": true,
+                "survolM": {
+                  "charOf": "force-mentale"
+                }
+              }
+            ]
+          }
         }
       }
     },
@@ -55723,7 +56011,7 @@
       "id": "ombres"
     },
     "famille": "arcane",
-    "maison": "Cible volontaire = cible non adversaire du lanceur (Condition `relation`) : le lanceur et ses alliés consentent. Valeur maison révisable, design #6035."
+    "maison": "Cible volontaire = cible non adversaire du lanceur (Condition `relation`) : le lanceur et ses alliés consentent. Point de départ = centre de la Zone d’Effet, commun au groupe. Valeurs maison révisables, design #6035, #5726."
   },
   {
     "id": "puits-de-tarnus",
@@ -75397,7 +75685,16 @@
       "ref": {
         "id": "criminel"
       }
-    }
+    },
+    "alsoIn": [
+      {
+        "book": "deft-steps-light-fingers",
+        "page": 18,
+        "note": "DSLF 018 l.59-65",
+        "quote": "people are oddly disinterested in you"
+      }
+    ],
+    "maison": "DSLF 018 l.59-65 : le −3 DR à la présence du Guet n’a aucun moment où se jouer, tout Test du Guet suivant un nouveau crime, qui lève le miracle."
   },
   {
     "id": "crepitements-vengeurs",
@@ -76640,7 +76937,8 @@
                       "id": "resistance"
                     },
                     "difficulty": "intermediaire",
-                    "menace": "magie"
+                    "menace": "magie",
+                    "contexte": "enFlammes"
                   },
                   "reussite": {
                     "kind": "sequence",

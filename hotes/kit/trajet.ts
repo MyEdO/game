@@ -23,7 +23,7 @@ import { apercuDuTest } from './jet';
 import { cadre, esc, jauge, ouvrir, picto, plaque } from './kit';
 import { auxSeparateurs, separateur } from './listes';
 import { d10 } from './marques';
-import { defile } from './pages';
+import { defile, enLigne } from './pages';
 import { calque } from './paysage';
 import { recitDeLaScene } from './scene';
 import { glose, ligne, rubrique, sousTitre, titre } from './textes';
@@ -208,7 +208,7 @@ function cartonDeLArret(a: Arret, z: Zones, avis: string, enTest: boolean, d: De
   const solde = de(corps, 'puce').find((p) => p.id === 'conseil/solde');
   const paies = `<div class="choix${parts || valeurs.length > CARTES_DU_CARTON ? ' paies' : ''}">${valeurs.join('')}</div>`;
   const gestes = autres.map((e) => (e.type === 'bouton' ? bouton({ ...e, focus: e.focus || autres.length === 1 }, d) : dessinerLesElements([e], d))).join('');
-  const texte = `${avis}${a.texte ? `<p data-texte="texte du livre">${esc(a.texte)}</p>` : ''}${solde ? `<p data-texte="solde">${esc(`${solde.libelle} : ${solde.valeur}`)}</p>` : ''}${enTest ? '' : dessinerLesElements(suite, d)}`;
+  const texte = `${avis}${a.texte ? `<p data-texte="texte du livre">${enLigne(a.texte)}</p>` : ''}${solde ? `<p data-texte="solde">${esc(`${solde.libelle} : ${solde.valeur}`)}</p>` : ''}${enTest ? '' : dessinerLesElements(suite, d)}`;
   return cadre(`${auxPlaces('carton', {
     vignette: `<div class="vignette"><svg aria-hidden="true" viewBox="0 0 250 250">${a.vignette}</svg></div>`,
     tete: `<div class="tete">${titre({ texte: esc(a.titre), cle: "titre de l'événement" })}<span class="rubrique">${auxSeparateurs(a.ou)}</span></div>`,

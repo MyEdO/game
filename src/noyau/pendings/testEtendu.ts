@@ -1,3 +1,4 @@
+import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Difficulty } from '../../engine/types';
 import type { PlayerText } from '../../i18n/playerText';
@@ -18,6 +19,8 @@ export interface PorteAEnfoncer {
   flag?: string;
   /** Ce qui s'ouvre quand elle cède (`PorteurDeVerrous.cle`). */
   verrou?: string;
+  /** Ce que jouent les voyageurs du héros `referent` quand elle cède. DSLF 114 l.69-72 */
+  reussite?: { flow: Flow; label: string; referent: string };
   /** L'arme de chaque héros (`armesDEnfoncement`), par son id ; absente : à mains nues. */
   armes: Readonly<Record<string, string>>;
 }
@@ -46,8 +49,8 @@ export interface TestEtendu {
   flag?: string;
   /** L'issue de domaine (table `issuesDeTestEtendu`) jouée à la clôture du Test, réussi ou non ; ses paramètres sérialisables. */
   outcome?: { kind: IssueDeTestEtendu; meta?: CascadeStepMeta };
-  /** Ce que subit le meneur sur une Maladresse, qui remet son cumul à zéro ; il ne renonce pas. DSLF 113 l.54 */
-  maladresse?: readonly GameOp[];
+  /** Ce que subit le meneur sur une Maladresse, et si elle remet le cumul à zéro. DSLF 113 l.54 ; DSLF 114 l.72-75 */
+  maladresse?: { readonly ops: readonly GameOp[]; readonly remetAZero?: true };
   /** Le temps que prend chaque Round, en minutes, compté à la clôture ; l'arrêt en joue alors l'issue et le temps. ADE3 24 l.17 */
   minutesParRound?: number;
   /** Le DR de chaque jet raté des Rounds clos. DSLF 095 l.15-19 */

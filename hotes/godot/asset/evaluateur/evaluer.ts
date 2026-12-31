@@ -24,8 +24,8 @@ import { FACTEURS_NEUTRES, sontNeutres } from '../facteursDuGabarit.ts';
 import { PREFIXE_DES_CLES_DU_GABARIT, validerManifesteDeBase, type ManifesteDeBase } from '../manifesteDeBase.ts';
 import { gardePistesDeChaine, suivreLesChaines, type MesureDeChaine } from './gardes/chaines.ts';
 import { gardeBudget, PLAFOND_ASSEMBLE, trianglesDe } from './gardes/budget.ts';
-import { mesurerNage } from './gardes/nage.ts';
-import { mesurerAppuis, poserPieds, surfacesDesPieds, type AppuisDuClip, type PoseDuPied } from './gardes/appuis.ts';
+import { suivreLesAppuis } from './gardes/locomotion.ts';
+import type { AppuisDuClip } from './gardes/appuis.ts';
 import { gardeEchelleDuRigide, rigidesTenus } from './gardes/echelleDuRigide.ts';
 import { gardeEnroulement } from './gardes/enroulement.ts';
 import { gardeTranchantDuRigide } from './gardes/tranchantDuRigide.ts';
@@ -314,10 +314,7 @@ export async function evaluer(entree: EntreeDEvaluation): Promise<FicheDeMesures
   ecarts.push(...gardeEtirementAuRepos(aretes, libelle, sansCles, repos));
   const niveaux: NiveauDuCorps[] = [];
   const etirements: MesureDEtirement[] = [];
-  const chaineDeNage = manifeste?.appuis.chaineDeNage;
-  const nage = manifeste && chaineDeNage ? manifeste.chaines[chaineDeNage] : undefined;
-  const surfaces = manifeste ? surfacesDesPieds(corpsSkinne, nage ? nage.slice(-1) : manifeste.appuis.pieds) : [];
-  const posesDesPieds: PoseDuPied[] = [];
+  const suiviDesAppuis = suivreLesAppuis(manifeste, corpsSkinne, zone, base.scene, racine, pose?.echelleDeVitesse ?? 1, ecarts);
   const peaux = peau.map((c) => positionsDe(repos, c));
   const endroits = new Map<Mesh, Uint32Array>(declareesMontrees.flatMap((d) => d.meshes).map((m) => {
     const positions = positionsDe(repos, m);
@@ -363,10 +360,10 @@ export async function evaluer(entree: EntreeDEvaluation): Promise<FicheDeMesures
     suiviDesChaines.echantillon(e);
     amplitudes.echantillon(e);
     poignets.echantillon(e);
-    if (manifeste && !meshesDeLaPortee && e.clip === manifeste.clips.marche) posesDesPieds.push(...poserPieds(e, surfaces, racine));
+    if (!meshesDeLaPortee) suiviDesAppuis.echantillon(e);
   }
-  const appuis = nage && manifeste ? mesurerNage(posesDesPieds, manifeste.appuis.vitesseAuSol)
-    : mesurerAppuis(posesDesPieds, manifeste ? { [manifeste.clips.marche]: manifeste.appuis.vitesseAuSol * (pose?.echelleDeVitesse ?? 1) } : {});
+  const garde = niveaux.reduce((min, n) => n.clip === manifeste?.clips.marche ? Math.min(min, n.plusBas) : min, Infinity);
+  const appuis = suiviDesAppuis.mesurer(garde);
   ecarts.push(...appuis.ecarts);
   ecarts.push(...gardePiedsAuSol(niveaux, new Set(entree.clipsAuSol ?? [])), ...gardeEtirement(etirements, libelle), ...gardeTraversee(traversees, libelle), ...gardeMembreDansUnVetement(membresSousVetement, libelle, Object.fromEntries(clips.flatMap((c) => (entree.plafondsDesMembres?.[c.name] ? [[c.name, entree.plafondsDesMembres[c.name]]] : [])))), ...gardeMembres(membresDansLeTronc, libelle), ...amplitudes.ecarts(), ...poignets.ecarts());
   if (sontNeutres(facteurs) && Object.values(poids).every((p) => p === 0)) ecarts.push(...gardePercementAuRepos(couches.percements, libelle));

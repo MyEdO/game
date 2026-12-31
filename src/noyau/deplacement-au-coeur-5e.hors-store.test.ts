@@ -263,7 +263,7 @@ describe('Le tir en bougeant (LDB 14 l.70 ; CRB 036 l.161)', () => {
 
   it('pousser un engin est un déplacement d’avant le tir : -1 DR au 5e ; le Mouvement est clos par l’Action aux deux cœurs', () => {
     for (const coeur of COEURS) {
-      const poste = hydratePoste({ engin: { id: 'belier-ade2' }, crewIds: ['h', 's1', 's2'] }, idsDeTest('it'));
+      const poste = { ...hydratePoste({ engin: { id: 'belier-ade2' } }, idsDeTest('it')), crewIds: ['h', 's1', 's2'] };
       const c = champ(coeur, [
         C('groupe', 'h', 5, { mannedPoste: poste, weapons: [ARC] }),
         combattantDeTest({ id: 'engin', label: 'Bélier', camp: 'ennemis', pos: { x: 5, y: 9 }, conditions: [], weapons: [], inert: true, wounds: blessuresDeBase(0), advantage: elanFixe(0), postes: [poste] }),

@@ -193,9 +193,9 @@ describe('le refus d’ouverture de chaque effet à fenêtre, lu par l’offre e
   /** effet, état posé, raison attendue */
   const FERME = { type: 'extendedTest', characteristic: 'force', difficulty: 'intermediaire', label: 'Pousser', drCible: 5, flag: 'pousse', when: { kind: 'flag', expr: 'jamais' } } as const satisfies Effect;
   const CAS: [string, Effect, () => Partial<Jeu>, RaisonDuRefus][] = [
-    ['castSpell', { type: 'castSpell', casterId: 'absent', spell: { id: 'fleche-aethyrique' }, mode: 'jet' }, () => ({}), { motif: 'lanceurAbsent', id: 'absent' }],
-    ['castSpell (cible absente)', { type: 'castSpell', casterId: SOEUR, spell: { id: 'fleche-aethyrique' }, targetId: 'absent', mode: 'jet' }, () => ({}), { motif: 'cibleAbsente', id: 'absent' }],
-    ['castSpell (Projectile hors combat)', { type: 'castSpell', casterId: SOEUR, spell: { id: 'flechette' }, mode: 'jet' }, () => ({}), { motif: 'projectileSansCible', sort: { id: 'flechette' } }],
+    ['castSpell', { type: 'castSpell', caster: { kind: 'entite', entityId: { id: 'absent' } }, spell: { id: 'fleche-aethyrique' }, mode: 'jet' }, () => ({}), { motif: 'lanceurAbsent', id: 'absent' }],
+    ['castSpell (cible absente)', { type: 'castSpell', caster: { kind: 'entite', entityId: { id: SOEUR } }, spell: { id: 'fleche-aethyrique' }, target: { kind: 'entite', entityId: { id: 'absent' } }, mode: 'jet' }, () => ({}), { motif: 'cibleAbsente', id: 'absent' }],
+    ['castSpell (Projectile hors combat)', { type: 'castSpell', caster: { kind: 'entite', entityId: { id: SOEUR } }, spell: { id: 'flechette' }, mode: 'jet' }, () => ({}), { motif: 'projectileSansCible', sort: { id: 'flechette' } }],
     ['openWorldMap', { type: 'openWorldMap' }, () => ({ worldMap: null }), { motif: 'sansCarte' }],
     ['startCombat', { type: 'startCombat', encounter: { id: 'embuscade' } }, () => ({}), { motif: 'rencontreInconnue', id: 'embuscade' }],
     ['openPort', { type: 'openPort', lieu: { id: lieuDeTest('altdorf') } }, () => ({ worldMap: null }), { motif: 'lieuInconnu', id: lieuDeTest('altdorf') }],

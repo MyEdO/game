@@ -34,13 +34,36 @@ export interface AppuisDuClip {
   readonly vitesseAuSol: number | null;
   readonly direction: readonly [number, number];
   readonly pieds: readonly MesureDAppui[];
+  readonly suspension?: {
+    readonly os: string;
+    readonly garde: number;
+    readonly course: number;
+    readonly derive: number;
+    readonly raccord: number;
+  };
+  readonly ancrage?: {
+    readonly os: string;
+    readonly extremite: string;
+    readonly contactMax: number;
+    readonly derive: number;
+    readonly course: number;
+    readonly raccord: number;
+  };
+  readonly reptation?: {
+    readonly vertebres: readonly string[];
+    readonly contactMax: number;
+    readonly derive: number;
+    readonly raccord: number;
+    readonly ondeOs: number;
+    readonly ondePeau: number;
+  };
   readonly nage?: { readonly os: string; readonly battement: number; readonly derive: number; readonly raccord: number };
 }
 
-/** Les sommets dont la majorité du poids appartient au pied ou à ses descendants. */
-export function surfacesDesPieds(meshes: readonly SkinnedMesh[], pieds: readonly string[]): SurfaceDuPied[] {
+/** Les sommets dont la majorité du poids appartient au pied ou à ses descendants (sauf portée `os` pour séparer les vertèbres). */
+export function surfacesDesPieds(meshes: readonly SkinnedMesh[], pieds: readonly string[], portee: 'branche' | 'os' = 'branche'): SurfaceDuPied[] {
   return pieds.map((pied) => ({ pied, sommets: meshes.flatMap((m) => {
-    const appartient = (b: Bone): boolean => b.name === pied || ((b.parent as Bone | null)?.isBone === true && appartient(b.parent as Bone));
+    const appartient = (b: Bone): boolean => b.name === pied || (portee === 'branche' && (b.parent as Bone | null)?.isBone === true && appartient(b.parent as Bone));
     const joints = new Set(m.skeleton.bones.flatMap((b, i) => appartient(b) ? [i] : []));
     const indices = m.geometry.attributes.skinIndex;
     const poids = m.geometry.attributes.skinWeight;

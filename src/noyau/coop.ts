@@ -16,8 +16,8 @@ import { preparerPoussee } from './pousseeDeCombat';
 import { moveEnv } from './monde/combatGeometry';
 import { servantsALeurPiece } from './monde/shipPostes';
 import { fleeReachable, moveReachFor, PorteeLibre, type Pt } from './monde/path';
-import type { Scene } from './monde/scene';
 import { reposerPaquetDeCampagne } from './monde/registreDesScenes';
+import { reposerLaSceneDuBord } from './voyageEnMer/bord';
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -62,10 +62,11 @@ const porteeEnvoyee = (portee: BattleState['reachable']): PorteeEnvoyee =>
 
 /** La portée posée d'un invité, depuis celle qu'il reçoit : ses entrées ; au déplacement libre, celle de la
  *  téléportation ou de la poussée en cours, d'une Fuite ou d'une marche, relue à son état. */
-function porteeRecue(battle: BattleState, { entrees, range, fuiDevant }: PorteeEnvoyee, scene: Scene | null, cat: Catalogue): BattleState['reachable'] {
+function porteeRecue(etat: EtatDeJeu & { battle: BattleState }, { entrees, range, fuiDevant }: PorteeEnvoyee, cat: Catalogue): BattleState['reachable'] {
+  const { battle, scene } = etat;
   const actif = activeCombatant(battle);
   if (!entrees.length || !scene || scene.deplacement !== 'libre' || !actif?.pos) return new Map(entrees);
-  if (battle.action === 'teleportation') return teleportationEnTete(scene, battle, cat).reachable;
+  if (battle.action === 'teleportation') return teleportationEnTete({ ...etat, scene, catalogue: cat }, cat).reachable;
   if (battle.action === 'poussee') return preparerPoussee(battle, scene, actif, cat)?.reachable ?? new Map();
   if (range === undefined) return new Map(entrees);
   const corps = mountOf(battle, actif) ?? actif, env = moveEnv(scene, battle, corps, cat);
@@ -83,7 +84,7 @@ export interface InstantaneApplique {
 
 /** Applique l'instantané `data` à l'état `mien` d'un invité : l'état de jeu de l'hôte est posé sur l'état initial du
  *  jeu, sans ses règles maison ni son cœur de règles, que l'hôte de l'invité compose dans son catalogue (`unpackHouseRules`), le paquet de campagne
- *  re-dérivé (`reposerPaquetDeCampagne`), et l'invité garde son identité réseau (mode, siège, liaison),
+ *  re-dérivé (`reposerPaquetDeCampagne`), la scène de son navire (`reposerLaSceneDuBord`) avec lui, et l'invité garde son identité réseau (mode, siège, liaison),
  *  `LOCALES_AU_CLIENT`, et son écran « créateur » pendant la composition d'équipe de l'hôte. La cadence reçue décrit le pilotage décidé par l'hôte. La préférence du joueur conserve
  *  sa valeur. */
 export function appliquerLInstantane(data: Record<string, unknown>, mien: EtatDeJeu & Partial<CatalogueDeLaPartie>): InstantaneApplique {
@@ -91,10 +92,10 @@ export function appliquerLInstantane(data: Record<string, unknown>, mien: EtatDe
   const { cadenceHote, ...donnees } = game;
   const entrant = donnees as Partial<EtatDeJeu>;
   const locales = tableTotale(LOCALES_AU_CLIENT, (k) => mien[k]) as Pick<EtatDeJeu, (typeof LOCALES_AU_CLIENT)[number]>;
+  const recu: EtatDeJeu = { ...etatInitialDuJeu(entrant.gameTime ?? mien.gameTime), ...entrant };
   const etat: EtatDeJeu = {
-    ...etatInitialDuJeu(entrant.gameTime ?? mien.gameTime),
-    ...entrant,
-    battle: entrant.battle ? { ...servantsALeurPiece(entrant.battle), reachable: porteeRecue(entrant.battle, entrant.battle.reachable as unknown as PorteeEnvoyee, entrant.scene ?? null, catalogueDu(mien)) } : null,
+    ...recu,
+    battle: recu.battle ? { ...servantsALeurPiece(recu.battle), reachable: porteeRecue({ ...recu, battle: recu.battle }, recu.battle.reachable as unknown as PorteeEnvoyee, catalogueDu(mien)) } : null,
     cadenceHote: CADENCE_MODES.find((mode) => mode === cadenceHote) ?? CADENCE_DEFAULT,
     ...reposerPaquetDeCampagne(entrant.campaignDoc, catalogueDu(mien)),
     ...locales,
@@ -107,6 +108,7 @@ export function appliquerLInstantane(data: Record<string, unknown>, mien: EtatDe
       hoteAbsent: mien.net.hoteAbsent,
     },
   };
+  reposerLaSceneDuBord(etat, catalogueDu(mien));
   return {
     etat,
     neuve: (entrant.gameTime ?? mien.gameTime) < mien.gameTime,

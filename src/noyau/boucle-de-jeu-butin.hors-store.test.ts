@@ -415,7 +415,7 @@ describe('Fenêtre de loot (pendingLoot) — capture, attribution, révélation'
 
   it('en combat : applyEffectsLoot passe en direct (pas de fenêtre — Ramasser/victoire ont leurs flux)', () => {
     lootScene();
-    banc.setState({ battle: { combatants: [] } as unknown as BattleState });
+    banc.setState({ battle: { combatants: banc.getState().party } as unknown as BattleState });
     applyEffectsLoot(banc.getState, banc.setState, [{ type: 'giveTrapping', objet: { id: 'dague' } }], fixtureText('Test'));
     expect(banc.getState().pendingLoot).toBeNull();
     expect((banc.getState().party[0].items ?? []).map((i) => i.label)).toEqual(['Dague']);

@@ -2,6 +2,7 @@ import { groupeVitrineDeScenario } from './_heros';
 import { gabaritDeScenario, type TestScenario } from './_shared';
 import { buildScene } from '../../noyau/mapSpec';
 import type { Scene, SceneEntity } from '../../noyau/monde/scene';
+import { personnagesDeScene } from '../../noyau/monde/acteurDeScene';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /** Le pont principal et le château arrière du navire corbeau, au-dessus de sa cale. */
@@ -32,7 +33,7 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
   heroStart: { x: 5, y: 4, z: PONT },
   startMessage: { texte: 'Vous prenez pied à la proue du navire corbeau. L’équipage se retourne, lames tirées.' },
   entities: [
-    { id: 'navire-corbeau', kind: 'personnage', vehicule: { id: 'navire-corbeau' }, pos: { x: 12, y: 2 }, facing: 'O', label: 'Navire corbeau', crewIds: EQUIPAGE.map((m) => m.id) },
+    { id: 'navire-corbeau', kind: 'personnage', vehicule: { id: 'navire-corbeau' }, pos: { x: 12, y: 2 }, facing: 'O', label: 'Navire corbeau', equipage: personnagesDeScene(...EQUIPAGE.map((m) => m.id)) },
     ...EQUIPAGE.map((m): SceneEntity => ({
       id: m.id, kind: 'personnage', creature: { id: m.creature }, pos: { x: m.x, y: m.y }, z: m.z, facing: 'O',
       combat: { gabarits: [gabaritDeScenario(m.gabarit, m.creature, cat, 'options' in m ? m.options : [])] },

@@ -63,6 +63,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { groundTerrains } from './planDefects';
 import { estAbsent, terrainAbsent } from './monde/terrain';
 import { planStairFlight, applyStairFlight } from './stairFlight';
+import type { ActeurDeScene } from '../data/schemas/defs-scenes/communs';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import type { FireArc } from '../engine/types';
 import type { Dir8 } from '../geometry/dir8';
@@ -150,10 +151,10 @@ export type BindMember = { enc: string; camp?: EncounterMember['camp']; ai?: boo
 export type BindSpec =
   | 'heroStart'
   | { entry: string }
-  /** `emplacement` (id d'engin) posé au marqueur : `crew` = id d'équipage servant, `side` = arc de tir naval
+  /** `emplacement` (id d'engin) posé au marqueur : `servants` = son équipe, chef en tête, `side` = arc de tir naval
    *  (FireArc, absent = pivot libre), `facing` = orientation-monde de l'affût (Dir8), `z` HÉRITÉ de l'étage du
    *  marqueur (grille z1 → affût sur le chemin de ronde). `member` = enrôlement dans la rencontre. */
-  | { emplacement: string; crew?: string; side?: FireArc; facing?: Dir8; member?: BindMember }
+  | { emplacement: string; servants?: ActeurDeScene[]; side?: FireArc; facing?: Dir8; member?: BindMember }
   | { entity: Partial<SceneEntity>; member?: BindMember }
   | Partial<SceneEntity>;
 
@@ -853,7 +854,7 @@ function lierUnMarqueur(s: Scene, bind: BindSpec, pos: Pt, etage: number, enrole
     const pose = placeEmplacement(s, HORS_PROJET, bind.emplacement, pos, etage, bind.facing, cat);
     if (!pose) return s;
     if (bind.member) enroles.push(enroler(pose.id, bind.member));
-    const arme = bind.crew ? setPosteCrew(pose.scene, pose.id, [bind.crew], cat) : pose.scene;
+    const arme = bind.servants ? setPosteCrew(pose.scene, pose.id, bind.servants, cat) : pose.scene;
     return bind.side ? setPosteSide(arme, pose.id, bind.side, cat) : arme;
   }
   const { entity, member } = 'entity' in bind ? bind : { entity: bind, member: undefined };
@@ -1048,6 +1049,7 @@ export function arena(opts: {
   h?: number;
   terrain?: Terrain;
   heroStart?: { x: number; y: number };
+  ambientLight?: string;
 }, cat: Catalogue = catalogueDuProcessus()): Scene {
   const w = opts.w ?? 16;
   const h = opts.h ?? 10;
@@ -1058,6 +1060,7 @@ export function arena(opts: {
     desc: 'Arène de test.',
     size: [w, h],
     terrain: opts.terrain,
+    ambientLight: opts.ambientLight,
     heroStart: [hs.x, hs.y],
   }, cat);
 }

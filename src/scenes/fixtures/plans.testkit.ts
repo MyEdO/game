@@ -54,7 +54,7 @@ const CHAMBRE_EST: Rect = { x: 10, y: 2, w: 7, h: 6 };
 const GALERIE: Rect = { x: 3, y: 8, w: 14, h: 2 };
 /** Potager clos, sans aucune ouverture vers la cour, et la remise qui s'y ouvre. */
 const POTAGER: Rect = { x: 17, y: 0, w: 7, h: 8 };
-const REMISE: Rect = { x: 20, y: 1, w: 3, h: 3 };
+export const REMISE: Rect = { x: 20, y: 1, w: 3, h: 3 };
 
 /** Les deux volées du vestibule, du rez (bas) au plancher de la galerie (haut). */
 export const VOLEES_DU_RELAIS = [

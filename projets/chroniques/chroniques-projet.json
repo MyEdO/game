@@ -93613,10 +93613,25 @@
      },
      "facing": "E",
      "label": "Barge des pirates",
-     "crewIds": [
-      "marinier-adverse-1",
-      "marinier-adverse-2",
-      "marinier-adverse-3"
+     "equipage": [
+      {
+       "kind": "entite",
+       "entityId": {
+        "id": "marinier-adverse-1"
+       }
+      },
+      {
+       "kind": "entite",
+       "entityId": {
+        "id": "marinier-adverse-2"
+       }
+      },
+      {
+       "kind": "entite",
+       "entityId": {
+        "id": "marinier-adverse-3"
+       }
+      }
      ]
     },
     {
@@ -93631,9 +93646,19 @@
      },
      "facing": "E",
      "label": "Barge des aventuriers",
-     "crewIds": [
-      "batelier-1",
-      "batelier-2"
+     "equipage": [
+      {
+       "kind": "entite",
+       "entityId": {
+        "id": "batelier-1"
+       }
+      },
+      {
+       "kind": "entite",
+       "entityId": {
+        "id": "batelier-2"
+       }
+      }
      ]
     },
     {
@@ -99152,6 +99177,12 @@
   ],
   "enceinteBatie": {
    "id": "plateau-enceinte-de-palissade"
+  },
+  "params": {
+   "valeurDesRencontres": 3400,
+   "provenanceDeLaValeurDesRencontres": {
+    "maison": "3400 PX, valeur d’adaptation (MyEdO/game#7134) : celle du Reikland de L’Ennemi Intérieur (MyEdO/game#7502), environ sept dixièmes de ce que valent quatre Personnages neufs."
+   }
   },
   "routes": [
    {
