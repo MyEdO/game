@@ -229,7 +229,7 @@ const rendreLHistoire = (seance: Seance, { s, disposition, monde, commerce, depa
       personnages: [
         cree ? { nom: heros.label, sous: seance.joueur.quiEst(heros), attrs: seance.enComposition ? 'data-geste="composer"' : '', choisi: true }
           : { nom: 'Créer un personnage', sous: choisie.reserve ?? 'Son peuple, son métier, son nom', attrs: 'data-geste="creer"', choisi: false, ...(perd ? { perd } : {}) },
-        ...prets.map((p) => ({ nom: p.nom, sous: seance.joueur.quiEstPret(p), attrs: `data-pret="${esc(p.id)}"`, choisi: p === montre, ...ouvrant(seance.joueur.devantLOrigine(choisie.id, p)) })),
+        ...prets.map((p) => ({ nom: p.nom, sous: seance.joueur.quiEstPret(p), attrs: `data-heros-pret="${esc(p.id)}"`, choisi: p === montre, ...ouvrant(seance.joueur.devantLOrigine(choisie.id, p)) })),
       ],
       heros: heros ? { id: heros.id, nom: heros.label, qui: seance.joueur.quiEst(heros) } : null,
       recit: montre ? { titre: montre.nom, texte: montre.desc } : cree ? { titre: heros.label, texte: seance.joueur.quiEst(heros) } : { titre: choisie.titre, texte: choisie.desc },

@@ -340,7 +340,7 @@ const cliquerLOrigine = (seance: Seance, cible: Element): boolean => {
     rendre(seance);
     return true;
   }
-  const pris = cible.closest<HTMLElement>('[data-pret]')?.dataset.pret;
+  const pris = cible.closest<HTMLElement>('[data-heros-pret]')?.dataset.herosPret;
   if (pris) { prendreLePret(seance, pris); return true; }
   return false;
 };
