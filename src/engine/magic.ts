@@ -205,7 +205,7 @@ import { spellIsOffensive } from './polariteDesOps';
 import { campDuJet, entreeDEtapeDuSort, type EntreeDuJournal, type IssueDeLaFocalisation, type IssueDeLIncantation } from './journal';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
-import { armureOtee, effetsAgissants, passifsRecus } from './suspension';
+import { armureOtee, effetsAgissants, passifsRecus, sequellesAgissantes } from './suspension';
 import { sansVoix } from './voix';
 
 /** Sous-ensemble des champs de sort nécessaires au moteur (cf. src/data/spells.json). */
@@ -371,7 +371,7 @@ function passiveCastPenalties(c: Combatant, cat: Catalogue): CastPenalty[] {
       return { label: trait.label, ops: trait.passive ?? [] };
     }),
     ...(c.mutations ?? []).map((m) => ({ label: m.label, ops: m.passive ?? [] })),
-    ...(c.traumas ?? []).map((s) => ({ label: s.label, ops: s.ops ?? [] })),
+    ...sequellesAgissantes(c).map((s) => ({ label: s.label, ops: s.ops ?? [] })),
     ...effetsAgissants(c).map((e) => ({ label: e.label, ops: e.passive ?? [] })),
     ...passifsRecus(c).map((m) => ({ label: srcLabel(m.src, t('cond.natureAura'), cat), ops: [m.op] })), // DPG 34 l.301
   ];

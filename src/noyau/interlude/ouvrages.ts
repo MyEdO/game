@@ -151,10 +151,10 @@ export function commencerLeBrassage(get: Get, set: Set, h: Combatant, def: Activ
   const source = { entite: { kind: 'activite', id: def.id } } as const;
   const cat = get().catalogue;
   const id = garanti(idDObjet(c.ouvrage, cat), h.id, 'potion composée');
-  const { voie, siens } = brassageCompose(get(), h, def, c);
+  const { voie, origine } = brassageCompose(get(), h, def, c);
   const { parTalent } = c.cibles;
   const faits: Applique = [];
-  if (siens) {
+  if (origine === 'siens') {
     const verse = structuredClone(h);
     retirerLesUnites(verse, { [garanti(ingredientsUtilisables(verse, id, voie, get().gameTime, cat)[0], id, 'ingrédients de la potion').uid]: 1 }, faits, source, cat);
     set((s) => ecrireActeur(s, h.id, () => verse));

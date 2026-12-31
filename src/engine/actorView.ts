@@ -42,7 +42,7 @@ import { armeAPoudre } from './oups';
 import { weaponIdentity } from './items/arme';
 import { isHeld } from './weaponLoad';
 import { sortsConnus } from './sortsDuPnj';
-import { effetsAgissants } from './suspension';
+import { effetsAgissants, sequellesAgissantes } from './suspension';
 import { champParesseux } from '../lib/paresseux';
 import { effectiveMovement } from './encumbrance';
 import { meleeReachRank } from './engagement';
@@ -86,7 +86,7 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
   champParesseux(vue, 'sorts', () => sortsConnus(c, cat));
   champParesseux(vue, 'objetsAgissants', () => effetsAgissants(c).flatMap((e) => (e.source?.kind === 'objet' ? [e.source.id] : [])));
   champParesseux(vue, 'effetsDurables', () => effetsAgissants(c).flatMap((e) => (e.effectId ? [{ effet: e.effectId, surLeSort: e.surLeSort, localisation: e.localisation, groupe: e.groupe }] : [])));
-  champParesseux(vue, 'sequelles', () => (c.traumas ?? []).flatMap((x) => (x.traumaId ? [x.traumaId] : [])));
+  champParesseux(vue, 'sequelles', () => sequellesAgissantes(c).flatMap((x) => (x.traumaId ? [x.traumaId] : [])));
   champParesseux(vue, 'maladies', () => (c.diseases ?? []).flatMap((d) => (d.phase === 'sequelle' ? [] : [d.id])));
   // `aPassifVisible` rebalaie tout le collecteur `passiveMods` (séquelles, maladies, faim/soif, ivresse…).
   champParesseux(vue, 'visiblePassive', () => aPassifVisible(c, cat));

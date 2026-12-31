@@ -3,7 +3,7 @@
  * buveur subit. VDM 75 l.50-221
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { poserBattleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -40,6 +40,7 @@ import { doAttack } from './combat/porterLeCoup';
 import { PASSE } from './laissezPasser.testkit';
 import { deDeCombat, franchirLeRound, lancerLeRoundDu, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { groupesDe, groupesPercus } from '../engine/groups';
+import { buildActorView } from '../engine/actorView';
 import { effetsAgissants } from '../engine/suspension';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { fireTriggers } from './triggeredEffects';
@@ -417,31 +418,25 @@ describe('chaque potion du catalogue n’agit qu’après son temps de réaction
     expect(porte(banc)).not.toContain(mot);
   });
 
-  it('le Nectar de beauté efface les cicatrices le temps de son effet, et leurs modificateurs avec elles (VDM 75 l.379)', () => {
-    const drSociaux = (id: string) => {
-      const banc = boire('nectar-de-beaute', [100], { heros: { traumas: [{ uid: 'cicatrice', ...traumaById(id, 'tete') }] } });
-      draineCascade(banc.getState, 50, () => 5);
-      const dr = () => ['intimidation', 'charme'].map((skill) => skillDRBonus(lui(banc), { id: skill }));
-      const avant = dr();
-      passer(banc, H);
-      const pendant = dr();
-      passer(banc, 5 * H);
-      return [avant, pendant, dr()];
-    };
-    expect(drSociaux('cicatrice-spectaculaire')).toEqual([[1, 0], [0, 0], [1, 0]]);
-    expect(drSociaux('cicatrice-nez-casse')).toEqual([[1, -1], [0, 0], [1, -1]]);
+  it.each(['mineure-verrues', 'moderee-verrues', 'moderee-verrues-bis'])('le Nectar de beauté fait disparaître toutes les cicatrices et toutes les Verrues (%s), qui reviennent ensuite (VDM 75 l.225, l.379)', (id) => {
+    const [g, face] = ({ 'mineure-verrues': ['mineure', 89], 'moderee-verrues': ['moderee', 45], 'moderee-verrues-bis': ['moderee', 81] } as const)[id as 'mineure-verrues'];
+    const { activeEffects = [] } = lui(subir(g, face));
+    const traumas = ['cicatrice-spectaculaire', 'cicatrice-spectaculaire', 'cicatrice-nez-casse'].map((x, i) => ({ uid: `cicatrice-${i}`, ...traumaById(x, 'tete') }));
+    const banc = boire('nectar-de-beaute', [100], { heros: { activeEffects: [...activeEffects, ...structuredClone(activeEffects)], traumas } });
+    draineCascade(banc.getState, 50, () => 5);
+    const releve = () => [skillDRBonus(lui(banc), { id: 'intimidation' }), skillDRBonus(lui(banc), { id: 'charme' }), sommeDesModificateursDR(charDRBonusOf(lui(banc), 'dexterite')),
+      sommeDesModificateursDR(charDRBonusOf(lui(banc), 'sociabilite')), buildActorView(lui(banc))?.sequelles?.length];
+    const portees = [3, -1, -2, 0, 3];
+    expect(releve()).toEqual(portees);
+    passer(banc, H);
+    expect(releve()).toEqual([0, 0, 0, 1, 0]);
+    passer(banc, 5 * H);
+    expect(releve()).toEqual(portees);
   });
 
-  it.each([['mineure', 89], ['moderee', 45], ['moderee', 81]] as const)('le Nectar de beauté efface les Verrues, Instabilité %s, face %i (VDM 75 l.225, l.379)', (g, face) => {
-    const { activeEffects } = lui(subir(g, face));
-    const banc = boire('nectar-de-beaute', [100], { heros: { activeEffects } });
-    draineCascade(banc.getState, 50, () => 5);
-    const dexterite = () => sommeDesModificateursDR(charDRBonusOf(lui(banc), 'dexterite'));
-    const avant = dexterite();
-    passer(banc, H);
-    const pendant = dexterite();
-    passer(banc, 5 * H);
-    expect([avant, pendant, dexterite()]).toEqual([-1, 0, -1]);
+  it('deux potions gâtées donnent deux fois les Verrues (VDM 75 l.225)', () => {
+    const banc = subir('mineure', 89, { heros: { activeEffects: lui(subir('mineure', 89)).activeEffects } });
+    for (const cat of [catalogueDuProcessus(), catalogueDuJeu5e()]) expect(sommeDesModificateursDR(charDRBonusOf(lui(banc), 'dexterite', cat))).toBe(-2);
   });
 
   it('le Nectar de beauté tait toute cicatrice que laisse une Blessure critique (LDB 18 l.61, l.72 ; VDM 75 l.379)', () => {

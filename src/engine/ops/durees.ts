@@ -357,7 +357,7 @@ export const OPS_DE_LA_DUREE = {
   // MSRC 10 l.113
   suspendreLObjet: (o, { target, ctx, cat, sortie, appliquer, applyOps }) => {
     const duree = durationFromCtx(ctx);
-    if (o.armure || o.enMain) {
+    if (o.armure || o.enMain || o.effetsDurables || o.sequels) {
       poserUnPorteur(target, { passive: [o] }, ctx, duree);
       appliquer(o, duree);
       return;
