@@ -146,6 +146,18 @@ le lieu du massacre et l'auberge suivante, que joue la campagne « diligence » 
 | `EDO 45 l.3-12`, `EDO 46 l.5-160` | les récompenses et les profils du chapitre 6 |
 | `EDO 75 l.200-232` | l'appontement Haagen, la Dreieckeplatz et le Palais de Justice |
 
+### Le Pouvoir derrière le Trône et son Compagnon
+
+Ce que joue la campagne « diligence » au troisième tome (dossiers `PDT` et `PDTC` du projet du jeu de rôle).
+
+| Passage | Ce qu'il fonde |
+|---|---|
+| `PDT 24 l.46` | la Main Pourpre, spécialité du Talent Savoir-vivre |
+| `PDT 34 l.474` | le médaillon du champion de Middenheim |
+| `PDT 47 l.44` | l'or et les parures de la voleuse |
+| `PDT 50 l.25`, `PDT 50 l.124` | le sceau de Middenheim, les bijoux et l'amulette du sorcier |
+| `PDTC 11 l.114`, `PDTC 11 l.166` | l'invitation et le menu de la réception du Graf |
+
 ## EXCLU des règles
 
 **Boîte d'Initiation WFRP 4e** (`Warhammer v4 - Boite d'Initiation Personnages/`, fiche « À lire en premier » et six personnages
