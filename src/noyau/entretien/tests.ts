@@ -1,7 +1,8 @@
 /** Les Tests que doit l'entretien, montés au moment dû et remis à qui les ouvre. */
 import type { Ciel } from '../../engine/ciel';
 import { garanti } from '../../lib/garanti';
-import type { Combatant, ContexteDeTest, Difficulty, MetaDeLEntretien, TestIds, UpkeepDeferTest } from '../../engine/types';
+import type { Combatant, ContexteDeTest, Difficulty, TestIds, UpkeepDeferTest } from '../../engine/types';
+import type { MetaDeLEntretien } from '../../engine/metaDeLEntretien';
 import { type LigneMontee, openSequence, rollStep } from '../rollSeam';
 import type { Jeu } from '../etat';
 import { trajetDEtape, voyageursDuHeros } from '../voyageursDuTrajet';

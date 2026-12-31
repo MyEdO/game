@@ -34,30 +34,7 @@ import type { ParcoursDeCarriere } from '../../engine/pnjDeCarriere';
 import { sansLesAbsents } from './acteurDeScene';
 import type { TirageDuGenerateur } from '../../data/schemas/grammaire/generateur';
 import type { FicheDeHerosEcrite } from '../../data/schemas/grammaire/ficheDeHeros';
-import type {
-  architectureBodySchema,
-  architectureEdgeRefSchema,
-  architecturePartSchema,
-  architectureStoreySchema,
-  buildingMassSchema,
-  dialogueChoiceSchema,
-  dialogueNodeSchema,
-  dialogueSchema,
-  encounterDefSchema,
-  encounterMemberSchema,
-  facadeFeatureSchema,
-  facadeSectionSchema,
-  layerSchema,
-  marchandDeSceneSchema,
-  roofDefaultsSchema,
-  sceneEffectZoneSchema,
-  sceneSchema,
-  triggerSchema,
-  victoryConditionSchema,
-  zoneAreaSchema,
-  messageIntroductionSchema,
-  PORTEURS_DU_TYPE,
-} from '../../data/schemas/defs-scenes/scene';
+import type * as defDeScene from '../../data/schemas/defs-scenes/scene';
 import type { ActeurDeScene, offreDeTaverneSchema } from '../../data/schemas/defs-scenes/communs';
 import { VERROUS_AU_PLUS, type verrouSchema } from '../../data/schemas/grammaire/arete';
 import type { faceDAreteSchema, wallClimbSchema, wallSecretSchema, wallSegSchema, wallSideSchema } from '../../data/schemas/grammaire/arete';
@@ -200,7 +177,7 @@ export interface SceneEntity {
    *  OVERRIDES par-entité des 3 règles maison Marché (LDB 59/60, `marche-guildes`/`marche-mode`/
    *  `marche-tenir-comptes`). Chaque valeur surcharge la règle correspondante du catalogue de la partie.
    *  En son absence, `marketRule` (`noyau/merchantFlow`) lit la règle dans ce catalogue. */
-  merchant?: z.input<typeof marchandDeSceneSchema>;
+  merchant?: z.input<typeof defDeScene.marchandDeSceneSchema>;
   /** JOUEUR de taverne (#1279 S4) : présent = ce personnage PROPOSE une partie, et il la joue de SA
    *  fiche (`TavernOpponent` `nature: 'pnj'` — ses Caractéristiques et ses Compétences avec avances,
    *  jamais une valeur recopiée). RÔLE optionnel, au même titre que `dialogue`/`merchant`.
@@ -261,7 +238,7 @@ export interface SceneEntity {
 
 /** Un porteur de fiche d'entité PRÉSENT au moins — dérivé de `PORTEURS_DU_TYPE.personnage` (#1882),
  *  patron de `PorteurDeFiche` (`engine/statblock.ts`) : l'absence de tous est irreprésentable. */
-type PorteurDEntite = (typeof PORTEURS_DU_TYPE)['personnage']['porteurs'][number];
+type PorteurDEntite = (typeof defDeScene.PORTEURS_DU_TYPE)['personnage']['porteurs'][number];
 export type AuMoinsUnPorteurDeFiche = {
   [K in PorteurDEntite]: Required<Pick<SceneEntity, K>> & Partial<Pick<SceneEntity, Exclude<PorteurDEntite, K>>>;
 }[PorteurDEntite];
@@ -271,21 +248,21 @@ export type AuMoinsUnPorteurDeFiche = {
 export const idDuCorps = (ent: Pick<SceneEntity, 'decor' | 'creature' | 'vehicule' | 'engin'>): string | undefined =>
   (ent.decor ?? ent.creature ?? ent.vehicule ?? ent.engin)?.id;
 
-export type ArchitectureEdgeRef = z.infer<typeof architectureEdgeRefSchema>;
-export type ArchitecturePart = z.infer<typeof architecturePartSchema>;
-export type ArchitectureStorey = z.infer<typeof architectureStoreySchema>;
-export type FacadeFeature = z.infer<typeof facadeFeatureSchema>;
-export type FacadeSection = z.infer<typeof facadeSectionSchema>;
-export type BuildingMass = z.infer<typeof buildingMassSchema>;
-export type RoofDefaults = z.infer<typeof roofDefaultsSchema>;
-export type ArchitectureBody = z.infer<typeof architectureBodySchema>;
+export type ArchitectureEdgeRef = z.infer<typeof defDeScene.architectureEdgeRefSchema>;
+export type ArchitecturePart = z.infer<typeof defDeScene.architecturePartSchema>;
+export type ArchitectureStorey = z.infer<typeof defDeScene.architectureStoreySchema>;
+export type FacadeFeature = z.infer<typeof defDeScene.facadeFeatureSchema>;
+export type FacadeSection = z.infer<typeof defDeScene.facadeSectionSchema>;
+export type BuildingMass = z.infer<typeof defDeScene.buildingMassSchema>;
+export type RoofDefaults = z.infer<typeof defDeScene.roofDefaultsSchema>;
+export type ArchitectureBody = z.infer<typeof defDeScene.architectureBodySchema>;
 export type Emprise = z.infer<typeof empriseSchema>;
 
-export type DialogueChoice = z.infer<typeof dialogueChoiceSchema>;
+export type DialogueChoice = z.infer<typeof defDeScene.dialogueChoiceSchema>;
 
-export type DialogueNode = z.infer<typeof dialogueNodeSchema>;
+export type DialogueNode = z.infer<typeof defDeScene.dialogueNodeSchema>;
 
-export type Dialogue = z.infer<typeof dialogueSchema>;
+export type Dialogue = z.infer<typeof defDeScene.dialogueSchema>;
 
 /** Entité LOCUTRICE d'un nœud : override par nœud puis speaker de session, résolue dans la scène
  *  (jamais un nom en clair stocké, #669 ; son nom se lit par `nomDEntite`). `undefined` sans speaker. */
@@ -299,21 +276,21 @@ export function speakerEntity(
 }
 
 
-export type Trigger = z.infer<typeof triggerSchema>;
+export type Trigger = z.infer<typeof defDeScene.triggerSchema>;
 
 // Évaluation des conditions (flag/temporelle) : SOURCE UNIQUE `evalCondition` (`engine/flowCore.ts`).
 
-export type EncounterMember = z.infer<typeof encounterMemberSchema>;
+export type EncounterMember = z.infer<typeof defDeScene.encounterMemberSchema>;
 
-export type EncounterDef = z.infer<typeof encounterDefSchema>;
+export type EncounterDef = z.infer<typeof defDeScene.encounterDefSchema>;
 
 /** Une COUCHE. `tiles` est ÉLARGI à `Terrain` (= `string`) : `refs('terrain')` BRANDE les ids qu'il rend,
  *  et cette marque est un verdict de PARSE (une tuile hors de `terrains.json` est refusée nommément) —
  *  l'authoring TS (`asciiMap`, `legend`, `terrainRects`) n'est pas parsé et écrit des chaînes nues.
  *  Même patron d'élargissement que `EnveloppeDocument` (`grammaire/document.ts`). */
-export type Layer = Omit<z.infer<typeof layerSchema>, 'tiles'> & { tiles: Terrain[] };
+export type Layer = Omit<z.infer<typeof defDeScene.layerSchema>, 'tiles'> & { tiles: Terrain[] };
 
-export type ZoneArea = z.infer<typeof zoneAreaSchema>;
+export type ZoneArea = z.infer<typeof defDeScene.zoneAreaSchema>;
 
 /** ZONE D'EFFET authorée (piège/hasard/aura environnementale). Payload = `GameOp[]` partagé avec les
  *  zones de Sort (vocabulaire unique, appliqué par `applyOps`). `onCross` se déclenche à la TRAVERSÉE
@@ -335,16 +312,16 @@ export interface SceneEffectZone {
    *  l'inspecteur. */
   tiles?: Pt[];
   blocksLoS?: boolean;
-  onCross?: z.output<typeof sceneEffectZoneSchema.shape.onCross>;
-  perRound?: z.output<typeof sceneEffectZoneSchema.shape.perRound>;
+  onCross?: z.output<typeof defDeScene.sceneEffectZoneSchema.shape.onCross>;
+  perRound?: z.output<typeof defDeScene.sceneEffectZoneSchema.shape.perRound>;
   /** Le Test de traversée, dont l'échec joue `onCross` (`sceneZonesToBattle`). */
-  crossTest?: z.output<typeof sceneEffectZoneSchema.shape.crossTest>;
+  crossTest?: z.output<typeof defDeScene.sceneEffectZoneSchema.shape.crossTest>;
   /** Le seul sens où `onCross` prend (cf. `BattleZone.franchit`). LDB 49 l.31 */
-  franchit?: z.output<typeof sceneEffectZoneSchema.shape.franchit>;
+  franchit?: z.output<typeof defDeScene.sceneEffectZoneSchema.shape.franchit>;
   /** Son bord arrête qui veut entrer, et sortir sous `deuxSens` ; sous `test`, le Test franchit (cf. `BattleZone.barriere`). */
-  barriere?: z.output<typeof sceneEffectZoneSchema.shape.barriere>;
+  barriere?: z.output<typeof defDeScene.sceneEffectZoneSchema.shape.barriere>;
   /** Les seuls que la zone concerne (cf. `BattleZone.qui`). */
-  who?: z.output<typeof sceneEffectZoneSchema.shape.who>;
+  who?: z.output<typeof defDeScene.sceneEffectZoneSchema.shape.who>;
   /** Étage de la zone — défaut 0 (plan de combat). Les zones DESCRIPTIVES de pièce portent le z de leur
    *  étage pour l'affichage/atteignabilité par niveau ; le combat (2D) l'ignore. */
   z?: number;
@@ -427,16 +404,16 @@ export interface Scene {
    *  gagnent des ombres cohérentes entre elles. Posé par `setNorthDeg` (qui le ramène dans `[0,360[`). */
   northDeg?: number;
   /** Point du plan relevé, en mètres, sur lequel la case (0, 0) est centrée : le repère des emprises (`Emprise.repere`). */
-  origineDuReleve?: z.output<typeof sceneSchema.shape.origineDuReleve>;
+  origineDuReleve?: z.output<typeof defDeScene.sceneSchema.shape.origineDuReleve>;
   /** OFFRE DE REPOS de la scène (bouton de Repos en exploration → modale de Repos) : lieux disponibles
    *  (auberge/chez soi/camp, combinables) + qualité (`QUALITE_DU_REPOS`, LDB 66 l.5) + couchages d'auberge (`couchages`,
    *  pour toute auberge de la scène ; absents : ceux du catalogue, `reposDeLaScene`).
    *  Absent = camp seulement ; tout à false = repos interdit ici. La météo ci-dessus donne la
    *  sévérité d'Exposition d'une nuit dehors (engine/exposure). */
-  rest?: z.output<typeof sceneSchema.shape.rest>;
+  rest?: z.output<typeof defDeScene.sceneSchema.shape.rest>;
   /** Offre de repos PAR ZONE (prioritaire sur `rest` là où le groupe se tient) — « paramétrable
    *  sur la zone » : le quartier de l'auberge offre des chambres, la place du marché non. */
-  restZones?: z.output<typeof sceneSchema.shape.restZones>;
+  restZones?: z.output<typeof defDeScene.sceneSchema.shape.restZones>;
   /** ZONES D'EFFET posées sur la carte (éditeur) — PIÈGES / hasards / brasiers : tout combattant qui
    *  TRAVERSE (`onCross` : pic, flaque acide, glyphe) ou STATIONNE (`perRound` : nuage de poison,
    *  brasier) y subit l'effet (Dégâts/soin/États en `GameOp[]`). Converties en `BattleZone`
@@ -480,16 +457,16 @@ export interface Scene {
   /** Bâtiments habités : ce qui réunit des emprises et dit leur dedans, en mètres du relevé (`origineDuReleve`). */
   batiments?: Batiment[];
   /** Le lit du fleuve, au plan relevé (`origineDuReleve`). */
-  fleuve?: z.output<typeof sceneSchema.shape.fleuve>;
+  fleuve?: z.output<typeof defDeScene.sceneSchema.shape.fleuve>;
   /** Ce que lève `altitudeDeLaScene` : les courbes de niveau du terrain, ses terrasses et ses montées. */
-  courbesDeNiveau?: z.output<typeof sceneSchema.shape.courbesDeNiveau>;
-  terrasses?: z.output<typeof sceneSchema.shape.terrasses>;
-  montees?: z.output<typeof sceneSchema.shape.montees>;
+  courbesDeNiveau?: z.output<typeof defDeScene.sceneSchema.shape.courbesDeNiveau>;
+  terrasses?: z.output<typeof defDeScene.sceneSchema.shape.terrasses>;
+  montees?: z.output<typeof defDeScene.sceneSchema.shape.montees>;
   /** Les sols tracés entre les maisons, chacun couvrant ceux qui le précèdent. */
-  sols?: z.output<typeof sceneSchema.shape.sols>;
+  sols?: z.output<typeof defDeScene.sceneSchema.shape.sols>;
   /** Quais et pontons libres du fleuve, au plan relevé (`origineDuReleve`). */
-  quais?: z.output<typeof sceneSchema.shape.quais>;
-  pontons?: z.output<typeof sceneSchema.shape.pontons>;
+  quais?: z.output<typeof defDeScene.sceneSchema.shape.quais>;
+  pontons?: z.output<typeof defDeScene.sceneSchema.shape.pontons>;
   dialogues: Dialogue[];
   triggers: Trigger[];
   encounters: EncounterDef[];
@@ -498,7 +475,7 @@ export interface Scene {
    *  cf. `normalizeScene`) — une transition vers un étage doit pouvoir NOMMER cet étage (#835 FU-5). */
   entryPoints?: Record<string, { x: number; y: number; z?: number }>;
   /** Scène de départ pour la campagne enchaînée. */
-  startMessage?: z.infer<typeof messageIntroductionSchema>;
+  startMessage?: z.infer<typeof defDeScene.messageIntroductionSchema>;
   /** Entrées de fiche de dossier de chapitre couvertes (`couvreSchema`, #2290). */
   couvre?: string[];
   /** Groupes que porte le lieu (ids de `groups.json`), source psychologique de la scène (`etiquetteDeScene`). #3045 */
@@ -1143,7 +1120,7 @@ export function perdreDuCouvert<S extends Pick<Scene, 'flags'>>(scene: S, a: Pic
   return { ...scene, flags: { ...scene.flags, ...Object.fromEntries(Array.from({ length: perdus }, (_, rang) => [couvertPerduKey(x, y, side, z, rang), true])) } };
 }
 
-export type VictoryCondition = z.infer<typeof victoryConditionSchema>;
+export type VictoryCondition = z.infer<typeof defDeScene.victoryConditionSchema>;
 
 /** Le segment portant une STRUCTURE sur l'arête (x,y,side,z), ou undefined. */
 export function structureAt(scene: Pick<Scene, 'walls'>, x: number, y: number, side: WallSide, z = 0): WallSeg | undefined {

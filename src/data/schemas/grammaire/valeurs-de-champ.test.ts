@@ -354,7 +354,7 @@ const NOMMES = [
   // `charKeySchema` (#3606) : les 10 Caractéristiques, nommées par `CHAR_LABELS`.
   'capacite-de-combat|capacite-de-tir|force|endurance|initiative|agilite|dexterite|intelligence|force-mentale|sociabilite',
   'circonstance|jet',
-  'epee|dague|grande-epee|hache|marteau|pioche|massue|couperet|fleau|lance|hallebarde|baton|arc|arbalete|fronde|fouet|griffes|bombe|pistolet|fusil|rond|grand',
+  'epee|dague|grande-epee|hache|marteau|pioche|massue|couperet|fleau|lance|hallebarde|baton|arc|arbalete|fronde|fouet|griffes|bombe|pistolet|fusil|rond|targe|grand',
   'esquive|parade|init|resist|auto',
   'fermes|berceau',
   'favorable|hostile',

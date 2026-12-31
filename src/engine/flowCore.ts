@@ -34,7 +34,7 @@ import type { z } from 'zod';
 import type { ArbreDeFlow, FormesDeFlow, NoeudsCommuns } from '../data/schemas/grammaire/mecanique/fabrique';
 import type { CoutDuChoix } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import type { EffetDeclencheMoteur, GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
-import type { EcartDeStatut, Condition, partyWhoSchema } from '../data/schemas/grammaire/mecanique/conditions';
+import type { EcartDeStatut, Condition } from '../data/schemas/grammaire/mecanique/conditions';
 import type {
   JetDecidable,
   Opposition,
@@ -51,6 +51,8 @@ import type { Offre } from '../data/schemas/grammaire/offre';
 import type { acteReconnuSchema } from '../data/schemas/grammaire/motivation';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
+import { auQuantificateur, type Quantificateur } from './quantificateurDuGroupe';
+import { termesDuDrapeau } from './termesDuDrapeau';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { catalogueDu } from './catalogueDu';
 import type { RaisonDuRefus } from './journal';
@@ -352,9 +354,6 @@ export interface ActorView {
   statut?: (devant: readonly string[]) => Status;
 }
 
-/** Le quantificateur d'une liste de membres (`partyWhoSchema`). */
-export type Quantificateur = z.output<typeof partyWhoSchema>;
-
 /** SÉLECTEUR de héros d'une Condition de groupe : le quantificateur du groupe (`auQuantificateur`), ou
  *  le héros que DÉSIGNE l'état de campagne `etat` (forme `heros`, `GameState.etats`) — EDO 16 l.17.
  *  Référence non désignée → le prédicat sélectionné est faux. */
@@ -537,14 +536,6 @@ function membreDesigne(ctx: ConditionCtx, etat: string): MembreDuGroupe | undefi
   return id === undefined ? undefined : (ctx.party ?? []).find((m) => m.id === id);
 }
 
-/** Les `membres` satisfont-ils `pred` au quantificateur `who` : l'un d'eux (`any`), plus de la moitié (`majorite`), ou tous
- *  (`all`) ; faux sans membre. DPG 22 l.7, l.59 */
-export function auQuantificateur<T>(who: Quantificateur, membres: readonly T[], pred: (m: T) => boolean): boolean {
-  if (who === 'any') return membres.some(pred);
-  if (who === 'all') return membres.length > 0 && membres.every(pred);
-  return 2 * membres.filter(pred).length > membres.length;
-}
-
 /** Les membres VIVANTS du groupe, à son quantificateur (`auQuantificateur`), ou le héros VIVANT
  *  que désigne l'état `{etat}` satisfont `pred` — helper commun des Conditions party-level (#711 :
  *  `skill`/`career`/`species`/`status`). Un héros TOMBÉ ne prête pas sa compétence/carrière/espèce/statut
@@ -555,13 +546,6 @@ function matchParty(ctx: ConditionCtx, who: PartySelector, pred: (m: MembreDuGro
     return !!m && !m.dead && pred(m);
   }
   return auQuantificateur(who, (ctx.party ?? []).filter((m) => !m.dead && (who !== 'majorite' || m.patron === undefined)), pred);
-}
-
-/** Termes d'une Condition `flag` — « v1,!v2 », espaces tolérés : chaque drapeau NOMMÉ et sa négation.
- *  SOURCE UNIQUE du parse de `expr`, lue par `evalCondition` et par tout lecteur des drapeaux d'un paquet. */
-export function flagTerms(expr: string): { flag: string; negated: boolean }[] {
-  return expr.split(',').map((c) => c.trim()).filter(Boolean)
-    .map((c) => (c.startsWith('!') ? { flag: c.slice(1), negated: true } : { flag: c, negated: false }));
 }
 
 /** Le lieu de la carte de l'état que désigne une Condition de lieu : son `lieu`, sinon le lieu évalué du monde
@@ -641,7 +625,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
   switch (cond.kind) {
     case 'always': return true;
     case 'flag':
-      return flagTerms(cond.expr).every((t) => (t.negated ? !ctx.flags[t.flag] : !!ctx.flags[t.flag]));
+      return termesDuDrapeau(cond.expr).every((t) => (t.negated ? !ctx.flags[t.flag] : !!ctx.flags[t.flag]));
     case 'time': return dansLeCreneau(ctx.gameTime, cond.window);
     case 'hasItem': {
       const need = Math.max(1, cond.count ?? 1);

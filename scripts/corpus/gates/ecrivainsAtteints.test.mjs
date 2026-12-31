@@ -634,9 +634,6 @@ const ATTENDU = {
     'scripts/docs/check-plans-anchors.test.mjs',
     // #1964
     'scripts/docs/build-passifs.test.mjs',
-    // `canauxMecaniques.test.mjs` forge ses sources (`mkdtempSync` +
-    // `writeFileSync`) sous `os.tmpdir()` ; l'arbre n'est jamais écrit.
-    'scripts/docs/lib/canauxMecaniques.test.mjs',
     // +1 le 2026-09-26 (#1973) : le banc de `canoniser` pose deux dossiers (`mkdtempSync`,
     // `mkdirSync`) et une jonction (`symlinkSync`) sous `os.tmpdir()`, `rmSync` en finally ; l'arbre
     // n'est jamais écrit.
