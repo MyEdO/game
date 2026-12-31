@@ -55,7 +55,7 @@ describe('la compagnie du tour navigue hors des routes', () => {
 
   it.each([
     ['le dé du terrain est le seul tirage de rencontre du jour', true, ['route-peripetie-0-table']],
-    ['une route tracée tire toujours celle de l’Étape', false, ['etape-rencontre']],
+    ['une route tracée tire celle de l’Étape, puis celle du jour, comme le groupe', false, ['etape-rencontre', 'route-peripetie-0-table']],
   ])('%s', (_, horsPiste, tirages) => {
     const c = enMarche(horsPiste ? ['naviguer', A_L_EAU] : [], { ecoute: true, horsPiste });
     jouerLeTour(c, { ga: 90, gb: 90 });
