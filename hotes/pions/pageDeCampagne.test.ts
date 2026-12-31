@@ -5,6 +5,7 @@
  *  réunis dans une ville à plan, le groupe au lieu A, hors d'elle, chaque lieu et chaque route à une rencontre de sa scène B, sous un tour d'un jour. Sans `Worker` (jsdom), la partie se sert sur-le-champ. */
 import { describe, expect, it, vi } from 'vitest';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
+import { entreeDeLAccueil } from './accueil.testkit';
 import { explorer, pageDeCampagne } from './pageDeCampagne';
 import { partieDeCampagne } from '../../src/hote/partieDeCampagne';
 import { stockageEnMemoire } from '../../src/lib/stockage.testkit';
@@ -99,6 +100,32 @@ describe('la carte d’une campagne se garde et se reprend (#7160)', () => {
 });
 
 describe('une visite de la ville en 3D (MyEdO/game#7254)', () => {
+  poserLEcranDeJsdom();
+  it('« Visiter en 3D », seule à l’écran titre, ouvre la visite ; son retour rend l’écran titre, et `?jeu` ses autres entrées', () => {
+    const accueil = { scenario: 'ville', vue: '' };
+    const ouvrirLaPage = () => {
+      const page = document.createElement('main');
+      document.body.replaceChildren(page);
+      pageDeCampagne({ partie, joueur, titre: 'Test', depart: 'lieu-a', adresse: import.meta.url, survol: { accueil, vues: ['pont'] }, seuleEntree: 'visiter' })(page, null, () => 1);
+      return page;
+    };
+    const entrees = (page: HTMLElement) => [...page.querySelectorAll<HTMLElement>('.accueil-de-campagne [data-id]')].map((b) => b.dataset.id);
+    const page = ouvrirLaPage();
+    expect([entrees(page), entreeDeLAccueil(page, 'visiter')!.textContent]).toEqual([['visiter'], 'Visiter en 3D']);
+    entreeDeLAccueil(page, 'visiter')!.click();
+    const retour = page.querySelector<HTMLElement>('.visite-de-campagne [data-retour-carte]')!;
+    expect([retour.textContent, page.querySelector<HTMLElement>('.accueil-de-campagne')!.hidden]).toEqual(['Retour au titre', true]);
+    retour.click();
+    expect([page.querySelector('.visite-de-campagne'), page.querySelector<HTMLElement>('.accueil-de-campagne')!.hidden, entrees(page)]).toEqual([null, false, ['visiter']]);
+    expect(document.activeElement, 'le bouton reprend la main').toBe(entreeDeLAccueil(page, 'visiter'));
+
+    history.replaceState(null, '', '?jeu');
+    try {
+      expect(entrees(ouvrirLaPage())).toEqual(['jouer', 'observer', 'visiter', 'reglages']);
+    } finally {
+      history.replaceState(null, '', location.pathname);
+    }
+  }, 60_000);
   it('l’Échap qui referme la fenêtre ouverte devant elle ne la quitte pas ; le suivant la quitte', () => {
     const page = document.createElement('main'), retour = vi.fn(), vie = new AbortController();
     document.body.replaceChildren(page);

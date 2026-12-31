@@ -9,6 +9,7 @@ export const demarrer = pageDeCampagne({
   partie, joueur: contenu, titre: 'Ubersreik', depart: 'marktplatz', adresse: import.meta.url, enScene: { barre: ['carte', 'lieu', 'interlude'] },
   visites,
   survol: { accueil, vues: panoramas.map((vue) => vue.id) },
+  seuleEntree: 'visiter',
 });
 
 if (import.meta.main) demarrer();

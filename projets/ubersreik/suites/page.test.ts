@@ -68,6 +68,7 @@ describe('la page du projet ubersreik, sa partie jouée dans un fil de fond (MyE
     page.dataset.theme = 'campagne';
     document.body.replaceChildren(page);
     expect(FilDeTest.lance, 'aucun fil au simple import de la page').toBeNull();
+    history.replaceState(null, '', '?jeu');
     demarrer(undefined, undefined, () => 1);
     expect(FilDeTest.lance, 'aucun fil à l’écran titre').toBeNull();
     $('[data-id="observer"]')!.click();
