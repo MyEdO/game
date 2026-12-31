@@ -48,7 +48,7 @@ import { overloadMaxEnc, offerPricePct } from '../engine/seaVoyage';
 import { minCargoEnc, partialSurchargePct, rollMerchantSkill, rollWineQuality } from '../engine/landCargo';
 import { rollAvailability, barterRatio, colonneDeLaTaille } from '../engine/disponibilite';
 import { dawnMinute, duskMinute, isTravelDaylight, daysPerYear } from '../engine/clock';
-import { SEA_BOARD_EVENT_TABLE } from './voyageEnMer/tirages';
+import { TABLES_DE_VOYAGE } from '../engine/travelTables';
 import { STAKES, flowStakeRef, combatStakeRef, resolveStake, seaShanties, maladies } from '../data/index';
 import { traitLabelById } from '../engine/traits/dispatch';
 import { versionDuDataset } from '../data/versionDataset';
@@ -67,9 +67,9 @@ const TABLES_MUTATION_LIVREES = [...datasetArray('mutationTables')];
 const IMPARFAITES_LIVREES = [...datasetArray('imparfaites')];
 /** Les datasets des vues dérivées migrées (#1692) : restaurés par le seam, comme les autres. */
 const LISTES_LIVREES = tableTotale(
-  ['cargoes', 'cargaisonsAleatoires', 'vents', 'advancementCosts', 'shipHullSizes', 'calendarPhases', 'calendarMonths', 'calendarIntercalary', 'stakes', 'seaBoardEvents'] as const,
+  ['cargoes', 'cargaisonsAleatoires', 'vents', 'advancementCosts', 'shipHullSizes', 'calendarPhases', 'calendarMonths', 'calendarIntercalary', 'stakes', 'effectTables'] as const,
   (k) => structuredClone(datasetArray(k)),
-) as { [K in 'cargoes' | 'cargaisonsAleatoires' | 'vents' | 'advancementCosts' | 'shipHullSizes' | 'calendarPhases' | 'calendarMonths' | 'calendarIntercalary' | 'stakes' | 'seaBoardEvents']: ReturnType<typeof datasetArray<K>> };
+) as { [K in 'cargoes' | 'cargaisonsAleatoires' | 'vents' | 'advancementCosts' | 'shipHullSizes' | 'calendarPhases' | 'calendarMonths' | 'calendarIntercalary' | 'stakes' | 'effectTables']: ReturnType<typeof datasetArray<K>> };
 const OBJETS_LIVRES = tableTotale(
   ['riverNavigation', 'seaNavigation', 'disponibilite', 'seaCargo', 'landCargo'] as const, (k) => structuredClone(datasetObject(k)),
 ) as { [K in 'riverNavigation' | 'seaNavigation' | 'disponibilite' | 'seaCargo' | 'landCargo']: ReturnType<typeof datasetObject<K>> };
@@ -415,12 +415,12 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
   });
 
   it('un Événement de bord ÉDITÉ : la table tirable `evenements-de-bord` sert les NOUVELLES bornes', () => {
-    const evts = datasetArray('seaBoardEvents');
-    const premier = evts[0];
-    expect(tableStepDef(SEA_BOARD_EVENT_TABLE)!.rows[0].max).toBe(premier.max);
-    setDataset('seaBoardEvents', evts.map((e, i) => (i === 0 ? { ...e, max: premier.max! - 1 } : e)));
+    const tables = datasetArray('effectTables');
+    const premier = tables.find((t) => t.id === TABLES_DE_VOYAGE.bord)!.entries[0];
+    expect(tableStepDef(TABLES_DE_VOYAGE.bord)!.rows[0].max).toBe(premier.max);
+    setDataset('effectTables', tables.map((t) => (t.id === TABLES_DE_VOYAGE.bord ? { ...t, entries: t.entries.map((e) => (e === premier ? { ...e, max: premier.max! - 1 } : e)) } : t)));
     banc.recomposerSurLaBase();
-    expect(tableStepDef(SEA_BOARD_EVENT_TABLE)!.rows[0].max).toBe(premier.max! - 1);
+    expect(tableStepDef(TABLES_DE_VOYAGE.bord)!.rows[0].max).toBe(premier.max! - 1);
   });
 
   it('le prix par point d’Enc des cargaisons terrestres suit l’unité éditée, y compris pour le vin', () => {

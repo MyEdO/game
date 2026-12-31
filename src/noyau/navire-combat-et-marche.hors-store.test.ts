@@ -1,3 +1,4 @@
+import { rangeeAuTotal } from '../engine/travelTables.testkit';
 import { auContact } from './monde/footprint';
 import { nomDe } from '../engine/nom';
 /** Les nœuds hors combat, le combat en mer à issue et le marché du port. */
@@ -20,7 +21,6 @@ import { quitterLeLieu } from './lieuFlow';
 import { navireVise } from './navireOps';
 import { reparationMaritime } from '../engine/seaNavigation';
 import { attendreLEvenementDePort, tirerLEvenementDePort, vivreLEscale } from './evenementDePort.testkit';
-import { findTableEntry } from '../engine/tables';
 import { WORLD_STEP_OWNER } from './pendings/cascade';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
@@ -32,7 +32,7 @@ import { applierDe } from './cascade';
 import { partyMoneyTotal } from './bourseFlow';
 import { verserEnBourse } from './bourse.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
-import { evenementsDePort, modDeLEvenementDePort, scoreDHumeur } from '../engine/seaVoyage';
+import { scoreDHumeur, modDeLaJauge } from '../engine/seaVoyage';
 import type { Jeu } from './etat';
 import { fixtureText } from '../i18n/fixtureText';
 import { type Flow } from '../engine/flowCore';
@@ -74,7 +74,7 @@ import {
   poserLeBanc,
   poserLesEvenements,
   PRESERVEE,
-  seaEvents,
+  DE_BORD, D_ESCALE,
   set,
   vivres,
 } from '../navireFlow.testkit';
@@ -88,7 +88,7 @@ describe('Nœuds hors combat (#1652 lot 7 — MDG 79 l.65, l.69, l.75-77, l.93)'
   afterEach(() => { vi.restoreAllMocks(); });
 
   const sansMarins = () => set({ vessel: { ...get().vessel!, crew: [] } });
-  const consequence = (id: string): Flow => seaEvents.boardEvents.entries.find((e) => e.id === id)!.consequence!;
+  const consequence = (id: string): Flow => DE_BORD.find((e) => e.id === id)!.consequence!;
   const bandeDeContraction = () => get().pendingCascade?.participants.find((s) => s.kind === 'maladieDeFinDeCombat');
   const jour = (evenement: string): void => {
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carte.routes[0], { cadence: 'jourParJour' })!;
@@ -314,7 +314,7 @@ describe('Nœuds hors combat (#1652 lot 7 — MDG 79 l.65, l.69, l.75-77, l.93)'
 describe('Combat en mer à issue (#1652 lot 8 — MDG 79 l.56, l.58, l.66)', () => {
   beforeEach(etatFrais);
 
-  const consequence = (id: string) => seaEvents.boardEvents.entries.find((e) => e.id === id)?.consequence;
+  const consequence = (id: string) => DE_BORD.find((e) => e.id === id)?.consequence;
   const surLeNavire = (ops: unknown[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'navire', ops } as never });
   const d = (n: number, sides: number) => ({ dice: { n, sides } });
   /** En mer, sur la route `r1` : la coque de campagne porte le pont. */
@@ -475,12 +475,12 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 79
       { ...carte.places[1], port: { taille: 3, richesse: 3, production: ['bois-mer', 'commerce-mer'], surplus: { vin: 1 } } },
     ],
   };
-  const deBord = (id: string) => seaEvents.boardEvents.entries.find((e) => e.id === id)!;
-  const dEscale = (id: string) => seaEvents.portEvents.entries.find((e) => e.id === id)!;
+  const deBord = (id: string) => DE_BORD.find((e) => e.id === id)!;
+  const dEscale = (id: string) => D_ESCALE.find((e) => e.id === id)!;
   /** La table de port du livre, chaque rangée sous la conséquence de l'évènement `id` (aucune sous `null`). */
   const poserLaTableDePort = (id: string | null) => {
     const c = id ? dEscale(id).consequence : undefined;
-    poserLesEvenements('portEvents', seaEvents.portEvents.entries.map(({ min, max, id: rangee, label, desc, source }) => ({ min, max, id: rangee, label, desc, source, ...(c ? { consequence: c } : {}) })));
+    poserLesEvenements('escale', D_ESCALE.map(({ min, max, id: rangee, label, desc }) => ({ min, max, id: rangee, label, desc, ...(c ? { consequence: c } : {}) })));
   };
   /** Accoste à Erengrad, le groupe parti de son lieu (`quitterLeLieu`), avec la seule rangée `id` à l'escale. */
   const escale = (id: string | null) => {
@@ -503,8 +503,8 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 79
   beforeEach(() => set({ worldMap: deuxPorts }));
 
   it('aucune rangée ne porte plus de genre ni de paramètres', () => {
-    for (const e of [...seaEvents.boardEvents.entries, ...seaEvents.portEvents.entries]) expect(Object.keys(e), e.id).not.toContain('kind');
-    for (const e of [...seaEvents.boardEvents.entries, ...seaEvents.portEvents.entries]) expect(Object.keys(e), e.id).not.toContain('params');
+    for (const e of [...DE_BORD, ...D_ESCALE]) expect(Object.keys(e), e.id).not.toContain('kind');
+    for (const e of [...DE_BORD, ...D_ESCALE]) expect(Object.keys(e), e.id).not.toContain('params');
   });
 
   it('Culte de la personnalité : l’allégeance du zélote se tire au d10 et se raconte (MDG 79 l.75-79)', () => {
@@ -531,22 +531,22 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 79
     }
   });
 
-  it.each([['la-tache-noire', seaEvents.portEvents.entries]] as const)(
+  it.each([['la-tache-noire', D_ESCALE]] as const)(
     '%s se raconte sans conséquence (omission dite au raw.manifest)', (id, table) => {
       expect(table.find((e) => e.id === id)!.consequence).toBeUndefined();
     });
 
   /** C3 (#7079) — MUTATIONS : rétablir la ligne du tirage avant la fiche, désigner l'évènement sous une autre catégorie que
-   *  `seaPortEvents`, ou sous un autre évènement que celui tiré (voyageEnMer/escale.ts, `jouerLEvenementDePort`). */
+   *  `effectTableRows`, ou sous un autre évènement que celui tiré (voyageEnMer/escale.ts, `jouerLEvenementDePort`). */
   it.each([1, 9])('l’évènement de port tiré (d10 à %i) ouvre l’escale par sa fiche, sa prose lue au Codex (#4574)', (d10) => {
     poserLaTableDePort(null);
     const { catalogue, vessel } = get();
-    const tire = findTableEntry(evenementsDePort(catalogue), 2 * d10 + modDeLEvenementDePort(scoreDHumeur(vessel?.jauges, catalogue), catalogue)).id;
+    const tire = rangeeAuTotal('escale', 2 * d10 + modDeLaJauge('escale', vessel?.jauges, catalogue), catalogue);
     finalizePortArrivalTo(get, set, deuxPorts.places[1], true);
     tirerLEvenementDePort(get, 2 * d10);
     const n = get().journal.length;
     attendreLEvenementDePort(get);
-    expect(get().journal.slice(n)[0], 'l’escale s’ouvre sur la fiche de l’évènement tiré').toEqual({ sorte: 'donnee', cible: { category: 'seaPortEvents', id: tire }, detail: { nature: 'prose' } });
+    expect(get().journal.slice(n)[0], 'l’escale s’ouvre sur la fiche de l’évènement tiré').toEqual({ sorte: 'donnee', cible: { category: 'effectTableRows', id: tire }, detail: { nature: 'prose' } });
   });
 
   it('Offre de mission : accepter le colis le destine à un autre port, et 200 CO tombent à la bourse du groupe à l’accostage là-bas, pas ailleurs (MDG 79 l.179)', () => {

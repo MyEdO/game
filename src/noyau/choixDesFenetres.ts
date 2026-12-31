@@ -63,6 +63,7 @@ import type {
   IdDAffiche,
   IdDeRumeurACeder,
   IdDeCandidat,
+  IdDeModeDuDepart,
   IdDePreparatif,
   IdDeSorteDeContact,
   CleDeCible,
@@ -70,9 +71,9 @@ import type {
   IdDeTalent,
 } from './designations';
 import type { SensDuStatut } from '../engine/social';
-import type { RefusDeLaDette } from './entreprises';
 import type { RestFood } from './chambresDuRepos';
 import type { ModeDeMarche } from './etalDuMarchand';
+import type { RefusDeLaDette } from '../engine/dettes';
 import type { FlowKey } from './flowVerbs';
 import type { CleDeRegistre } from './modalArbiter';
 import type { EffetDuChoix, PorteeDuReglage } from './reglagesDuJet';
@@ -272,7 +273,7 @@ export interface ChoixDesFenetres {
     creancier: IdDeCreancier;
     /** ADE3 11 l.19 : la Compétence que sert l'atelier de l'Entreprise fondée. */
     competence: IdDeCompetenceDAtelier;
-    /** ADE3 07 l.23, l.29 : les investisseurs de l'Entreprise paient l'intérêt à la clôture (`aucun`), le refusent
+    /** ADE3 07 l.23, l.29 : les investisseurs de l'Entreprise, ou le héros qui a un prêt, paient l'intérêt à la clôture (`aucun`), le refusent
      *  (`interet`) ou renient la dette (`dette`). */
     refus: RefusDeLaDette | 'aucun';
     /** ADE3 06 l.40, l.46 : la Source de revenu de l'Entreprise par laquelle le héros prend ses Revenus (`null` : sa
@@ -298,6 +299,8 @@ export interface ChoixDesFenetres {
   preparatifs: {
     /** Ce qui manque d'un préparatif, ou de tous, acheté aux étals du lieu. MyEdO/game#5602 */
     acheter: IdDePreparatif;
+    /** Comment le groupe prend la route : à pied, un passage à payer, son bateau. MyEdO/game#6516 */
+    mode: IdDeModeDuDepart;
     /** L'argent gardé au cas où, en sous de cuivre. MyEdO/game#5602 */
     epargne: number;
     /** Le poste de la route que nul ne tient, à pourvoir, ou `null` : le matériel. MyEdO/game#5602 */
@@ -431,7 +434,7 @@ export const CHOIX_DES_FENETRES = {
   // La bourse, la cale et les porteurs du groupe sont au siège du monde.
   port: marche,
   marcheDeTerre: marche,
-  preparatifs: { acheter: figeParLeMonde, epargne: reprenableParLeMonde, poste: reprenableParLeMonde, engager: figeParLeMonde, paie: reprenableParLeMonde, epingler: reprenableParLeMonde },
+  preparatifs: { acheter: figeParLeMonde, mode: reprenableParLeMonde, epargne: reprenableParLeMonde, poste: reprenableParLeMonde, engager: figeParLeMonde, paie: reprenableParLeMonde, epingler: reprenableParLeMonde },
   ecranDuLieu: { entrer: clotParLeMonde, jouer: reprenableParLeMonde, rejoindre: reprenableParLeMonde, engager: reprenableParLeMonde, refuser: reprenableParLeMonde, offrir: reprenableParLeMonde, quitter: reprenableParLeMonde, acheterLaRumeur: figeParLeMonde, payerDUneFaveur: figeDuHeros, cederLaRumeur: figeParLeMonde },
   creation: { jouer: reprenable, renommer: reprenable },
 } as const satisfies { [F in FenetreAChoix]: { [A in AxeDe<F>]: DeclarationDuChoix } };

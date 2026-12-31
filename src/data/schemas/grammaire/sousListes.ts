@@ -23,6 +23,10 @@ export const DECLARABLE_PAR_UN_PORTEUR = { horsMarqueurs: ['matchesAll', 'relati
  *  que rapportés à ce porteur. #3045 */
 export const CIBLE_D_APPARTENANCE = { horsMarqueurs: ['relatif'] } as const;
 
+/** Tables d'effets lues par une valeur ou tirées hors de leur moment (op `rangeeDeTable`) : l'espace `tables.json` privé des
+ *  tables de voyage, dont `moment` joue seul les rangées. #6599 */
+export const HORS_DU_VOYAGE = { horsMarqueurs: ['moment'] } as const;
+
 /** Séquelles que le moteur pose SANS convalescence (`traumaById`, `engine/evolutionDesTraumas.ts`) : l'espace `traumas.json` privé des
  *  fiches à `kind`, déchirures et fractures, que pose `traumaAvecConvalescence`. LDB 18 l.200, l.220 */
 export const SANS_CONVALESCENCE = { horsMarqueurs: ['kind'] } as const;

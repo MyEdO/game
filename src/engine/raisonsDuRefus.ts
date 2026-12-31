@@ -23,9 +23,9 @@ import type { RefDesignee, RefTypee } from '../data/schemas/grammaire/ref';
 import type { PreparationId } from '../data/schemas/grammaire/valeurs/enums';
 import type { Coeur } from './modeleDeProgression';
 
-/** Ce qui arrive à des prisonniers de guerre : pris ; leur rançon demandée ; rachetés ; échangés ; enrôlés ; fidèles aux leurs ; relâchés ; évadés, faute de gardes ou de pain ;
+/** Ce qui arrive à des prisonniers de guerre : pris ; leur rançon demandée ; rachetés ; échangés ; enrôlés ; fidèles aux leurs ; vendus ; relâchés ; évadés, faute de gardes ou de pain ;
  *  repris par les leurs ; livrés à la justice. MyEdO/game#7707 */
-export const SORTS_DES_PRISONNIERS = ['pris', 'rancon', 'rachetes', 'echanges', 'enroles', 'fideles', 'relaches', 'evades', 'affames', 'delivres', 'livres'] as const;
+export const SORTS_DES_PRISONNIERS = ['pris', 'rancon', 'rachetes', 'echanges', 'enroles', 'fideles', 'vendus', 'relaches', 'evades', 'affames', 'delivres', 'livres'] as const;
 /** Ce qu'un vainqueur fait de ses prisonniers, parmi `SORTS_DES_PRISONNIERS`. */
 export type SortDesPrisonniers = (typeof SORTS_DES_PRISONNIERS)[number];
 
@@ -65,6 +65,10 @@ type RefusPourLAuteur =
   | { motif: 'choixInconnu'; cle: string; etape: PlayerText; voies: readonly string[] }
   | { motif: 'leveeFactionInconnue'; faction: string }
   | { motif: 'leveeProfilInconnu'; faction: string; profil: string }
+  | { motif: 'politiqueInconnue'; faction: string; valeur: string }
+  | { motif: 'politiqueSansRepli'; faction: string }
+  | { motif: 'politiqueCondition'; faction: string; valeur: string }
+  | { motif: 'politiqueButs'; faction: string; valeur: string; raison: RaisonDuRefus }
   | { motif: 'leveeRecrueRefusee'; faction: string; raison: RaisonDuRefus }
   | { motif: 'equipeSansPoste'; sorte: string; poste: string }
   | { motif: 'leveeRythmeNonEntier'; faction: string; rythme: number }

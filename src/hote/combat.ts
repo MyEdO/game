@@ -42,7 +42,7 @@ import { type CombattantProjete, type TerrainEnVue } from './formesDeLaProjectio
 import { lignesDuJournal, type ZonesDeLaSuite } from './ecran/ensemble';
 import { zonesDuTour } from './ecran/tour';
 import { type ZonesDeLEcran } from './ecran/zones';
-import { bouton, choix, type Choix } from './elements';
+import { bouton, choix, type Bouton, type Choix } from './elements';
 import { titre, type ZonesDuRecit } from './recit';
 import { jusquAuBout } from '../lib/jusquAuBout';
 import { choisirSansJoueur, rencontreParReprise, type EcouteDeLaRencontre, type IssueDeRencontre, type LotAuSol, type RencontreClose } from './rencontre';
@@ -304,6 +304,9 @@ export function recitDeLIssue(issue: IssueDuCombat, suite: string | null): Zones
 export const offreDePasser = (): Choix => choix('deroule', t('ecran.combat.passer'), [
   { ...bouton('passer', t('ecran.combat.passer'), { finDuCombat: true }), detail: t('ecran.combat.passer.detail'), icone: 'interface/suivant', place: 'fin' },
 ]);
+
+/** Le geste qui rejoue un combat fini : son écran se ferme, et le jeu revient avant lui, à d'autres dés. PUR. MyEdO/game#8041 */
+export const offreDeRejouer = (): Bouton => ({ ...bouton('rejouer', t('ecran.combat.rejouer'), { rejouerLeCombat: true }), detail: t('ecran.combat.rejouer.detail') });
 
 /** Ce qu'un camp a perdu sur N combats : ses combattants engagés, créatures invoquées à part, ceux mis hors de combat vivants
  *  (`isOutOfAction`), ses morts, ceux qui ont fui. */

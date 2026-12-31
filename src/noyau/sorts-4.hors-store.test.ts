@@ -99,7 +99,7 @@ const dites = (b: Banc): string => {
 const finDuRound = (b: Banc): void => {
   b.setState((s) => ({ battle: { ...s.battle!, turn: s.battle!.order.length - 1 } }));
   advanceTurn(b.getState, b.setState);
-  draineCascade(b.getState, 40);
+  draineCascade(b.getState, 40, undefined, (e) => (e.kind === 'sortProlongeChoix' ? 'non' : undefined));
   if (b.getState().pendingRoundStart) b.getState().fenetreValider('debutDuRound');
 };
 /** Le geste que `id` offre au mage, son Test au dé 1. */
@@ -182,7 +182,7 @@ describe('la Magie mineure', () => {
     const b = ouvrir(c, [mage(), pion('e', 'ennemis', 20)], { entities: [prop('contact', 'brasero', 6), prop('loin', 'brasero', 9)] });
     for (const d of ['contact', 'loin']) lancer(b, 'coup-de-vent', { decor: d });
     lancer(b, 'flamme-magique');
-    expect(lu(b, 'mage').activeEffects!.flatMap((e) => (e.light ? [[e.light.radiusM, e.light.feu]] : []))).toEqual([[10, true]]);
+    expect(lu(b, 'mage').activeEffects!.flatMap((e) => (e.light ? [[e.light.radiusM, e.light.feu]] : []))).toEqual([[c === '5e' ? 2 : 10, true]]);
     jouerLeGeste(b, 'flamme-magique');
     expect(['contact', 'loin'].map((id) => leFeuBrule(b.getState().scene!, id))).toEqual([true, false]);
   });

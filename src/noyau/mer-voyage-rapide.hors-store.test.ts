@@ -690,12 +690,12 @@ describe('Traversée rapide × embuscade ANCRÉE (#212) : interruption puis repr
     expect(get().travelPlan!.interrupted).toBe(true);
     expect(get().travelPlan!.sea!.fast!.pendingFinalize).toBe(true); // le palier reste à appliquer
     // Timing (docs/plans/…) : à l'interruption, seule la narration d'embuscade part — le texte du palier
-    // (la fiche `seaFastVoyage`) ne doit PAS précéder son application (l'écran de combat le démentirait).
+    // (la fiche `effectTableRows`) ne doit PAS précéder son application (l'écran de combat le démentirait).
     expect(get().journal.filter((e) => e.sorte === 'jalon'), 'C10b (#7051)').toEqual([
       entreeDeJalon({ flux: 'voyage', moment: 'depart', vers: { id: lieuDeTest('B'), nom: 'Erengrad' }, distance: { valeur: 550, unite: 'milles' }, moyen: { navire: { id: 'navire-1', nom: 'Cogue' }, eaux: 'mer', jours: 7 } }),
       entreeDeJalon({ flux: 'voyage', moment: 'interruption', vers: { id: lieuDeTest('B'), nom: 'Erengrad' }, rapide: true }),
     ]);
-    expect(get().journal.some((e) => e.sorte === 'donnee' && e.cible.category === 'seaFastVoyage')).toBe(false);
+    expect(get().journal.some((e) => e.sorte === 'donnee' && e.cible.category === 'effectTableRows')).toBe(false);
     // Combat gagné → reprise : la traversée s’achève en rapide (arrivée), sans rejouer l’embuscade.
     set({ battle: null, pendingRoundStart: null });
     get().reprendreLeVoyage();
@@ -704,7 +704,7 @@ describe('Traversée rapide × embuscade ANCRÉE (#212) : interruption puis repr
     draineEtapes(get);
     expect(get().travelPlan).toBeNull();
     expect(get().pendingShoreLeave).toBeTruthy();
-    expect(get().journal.filter((e) => e.sorte === 'donnee' && e.cible.category === 'seaFastVoyage')).toHaveLength(1);
+    expect(get().journal.filter((e) => e.sorte === 'donnee' && e.cible.category === 'effectTableRows')).toHaveLength(1);
   });
 
   it.each([0, 23])('rapide interrompu : les 121 min contagieuses commencent à H+%i, après l’abordage', (heuresAvantSymptomes) => {

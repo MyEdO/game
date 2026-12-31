@@ -69,7 +69,7 @@ function aLEchoppe(objets: ItemInstance[] = [], portee?: 'compagnie') {
 }
 
 describe('à l’échoppe, un membre en réserve (MyEdO/game#5251)', () => {
-  it('il paie le panier, payeur désigné', () => {
+  it('il paie le panier, payeur désigné, et l’achat va au seul membre qui le reçoit', () => {
     const { banc, bourse } = aLEchoppe();
     const choisir = banc.getState().fenetreChoisir;
     choisir('marchand', 'payeur', 'r');
@@ -78,14 +78,10 @@ describe('à l’échoppe, un membre en réserve (MyEdO/game#5251)', () => {
     choisir('marchand', 'ajouterAuPanier', article);
     const [r, g] = [bourse('r'), bourse('g')];
     choisir('marchand', 'payer', true);
-    expect(banc.getState().merchant?.pendingDistribution?.length, 'le panier est payé').toBe(1);
+    expect(banc.getState().merchant?.pendingDistribution, 'aucune répartition').toBeNull();
+    expect((placeDuHeros(banc.getState(), 'g')!.heros.items ?? []).some((i) => i.trappingId === article)).toBe(true);
     expect(bourse('r')).toBeLessThan(r);
     expect(bourse('g')).toBe(g);
-    const reglage = reglagesDesChoix(banc.getState(), [{ verbe: 'fenetreChoisir', fenetre: 'marchand', axe: 'repartition' }]);
-    expect(reglage.find((r) => r.parametre === 'pid')?.valeurs?.map((v) => v.valeur)).toEqual(['g']);
-    const achat = reglage.find((r) => r.valeurs?.some((v) => v.valeur === banc.getState().merchant!.pendingDistribution![0].uid))!;
-    expect(achat.libelle).toBe(t('valeur.repartition.achat'));
-    expect(achat.valeurs!.map((v) => v.libelle), 'l’achat dit à qui il va').toEqual([expect.stringMatching(/, pour /)]);
   });
 
   it('la cotisation annoncée peut payer avec la réserve et lui livrer l’achat', () => {
@@ -101,6 +97,9 @@ describe('à l’échoppe, un membre en réserve (MyEdO/game#5251)', () => {
     const reglage = reglagesDesChoix(banc.getState(), [{ verbe: 'fenetreChoisir', fenetre: 'marchand', axe: 'repartition' }]);
     expect(reglage.find((r) => r.parametre === 'pid')?.valeurs?.map((v) => v.valeur)).toEqual(['g', 'r']);
     const achat = banc.getState().merchant!.pendingDistribution![0];
+    const lignes = reglage.find((r) => r.valeurs?.some((v) => v.valeur === achat.uid))!;
+    expect(lignes.libelle).toBe(t('valeur.repartition.achat'));
+    expect(lignes.valeurs!.map((v) => v.libelle), 'l’achat dit à qui il va').toEqual([expect.stringMatching(/, pour /)]);
     const avantObjets = enReserve().items!.map((i) => i.uid);
     choisir('marchand', 'repartition', achat.uid, 'r');
     banc.getState().fenetreValider('marchand');

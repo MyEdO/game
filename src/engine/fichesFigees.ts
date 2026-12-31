@@ -11,6 +11,14 @@ export function surFichesFigees<T>(fiches: readonly object[], lire: () => T): T 
   try { return lire(); } finally { for (const c of neuves) figees.delete(c); }
 }
 
+/** La fiche `c` vient d'être écrite : les lectures en cours ne tiennent plus rien d'elle. */
+export function relireLaFiche(c: object): void {
+  const ecrite = figees.get(c);
+  if (!ecrite) return;
+  ecrite.collectes.clear();
+  for (const { mesures } of figees.values()) if (mesures === ecrite.mesures) mesures.clear(); else mesures.delete(ecrite);
+}
+
 /** Ce que les lectures en cours tiennent de la fiche `c` sous `cat` ; `undefined` si elle n'est pas figée. */
 function figeeSous(c: object, cat: Catalogue): FicheFigee | undefined {
   const figee = figees.get(c);

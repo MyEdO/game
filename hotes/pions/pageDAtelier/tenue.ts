@@ -54,7 +54,7 @@ export interface ProjetDAtelier extends Pick<Gestes, 'saisir' | 'fiche'> {
     saisir: Gestes['saisir'];
     /** Joue un combat de la mesure en cours, ou sa part que `rendre` interrompt : s'il en `reste`, et s'il s'en est fini un. */
     avancerLaMesure: (rendre?: () => boolean) => { reste: boolean; neuf: boolean };
-    jouer: () => Required<Omit<SourceVivante, 'dessins' | 'aLaTable' | 'enScene'>>;
+    jouer: () => Required<Omit<SourceVivante, 'dessins' | 'aLaTable' | 'enScene' | 'rejouer'>>;
     poserSurLeTerrain: (scene: Scene) => void;
     exporter: () => { nom: string; contenu: string };
     /** Le journal du combat gardé de ce rang, ou de tous sans lui. */

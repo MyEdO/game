@@ -24,7 +24,7 @@ import {
 import { acheterALaHalle, devisDAchatDeCargaison } from './marcheTerrestre/achat';
 import { devisDeVenteALaHalle, jeterALaHalle, refusDeBradageALaHalle, refusDeVenteALaHalle, vendreALaHalle } from './marcheTerrestre/vente';
 import { type LandOffer } from './marcheTerrestre/etat';
-import { bulkCarriers, primaryCargoCarrier, vueDuMarche } from './carriers';
+import { bulkCarriers, naviresAuPort, primaryCargoCarrier, vueDuMarche } from './carriers';
 import { prixDeCargaisonLocale } from './negoceDeCargaison';
 import { partialSurchargePct } from '../engine/landCargo';
 import { buySellerDR } from '../engine/seaVoyage';
@@ -85,15 +85,18 @@ const avecLAchat = <E extends { achat?: BrouillonDAchat }>(etat: E, achat: Broui
   return (achat ? { ...reste, achat } : reste) as E;
 };
 
+/** Le porteur `id` commerce-t-il au port ? */
+const auPort = (s: Jeu, id: string): boolean => naviresAuPort(s).some((n) => n.uid === id);
+
 /** MDG 81 l.13, l.19 */
 const PORT: FormuleDeMarche = {
   offres: (s) => (s.port?.offers ?? []).map((o) => ({ ...o, id: o.cargoId })),
-  porteurs: (s, cat) => bulkCarriers(s, cat).filter((c) => c.id === s.vessel?.uid),
+  porteurs: (s, cat) => bulkCarriers(s, cat).filter((c) => auPort(s, c.id)),
   devis: (s, porteurId, cargoId, enc, cat) => {
     const { offre, ...d } = devisDAchatEnPort(s, porteurId, cargoId, enc);
     return { ...d, drDuVendeur: offre ? buySellerDR(d.enc < offre.enc, offre.surplus, cat) : 0, variations: variationsDe([['region', pourcentRegional(s, s.port?.placeId, cargoId, cat)], ['remise', -(offre?.remisePct ?? 0)], ['consigne', offre?.marchandage?.pct]]) };
   },
-  refusDuPorteur: (s, porteurId) => (porteurId === s.vessel?.uid ? null : { motif: 'horsDuNavire' }),
+  refusDuPorteur: (s, porteurId) => (auPort(s, porteurId) ? null : { motif: 'horsDuNavire' }),
   devisDeVente: devisDeVenteAuPort,
   refusDeVente: refusDeVenteAuPort,
   refusDeBradage: refusDeBradageEnPort,

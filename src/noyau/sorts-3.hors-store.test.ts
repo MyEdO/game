@@ -134,7 +134,7 @@ describe('Shyish, le Domaine de la Mort', () => {
     lancer(b, 'parent-sauvage-de-zandox');
     const chiens = invoques(b);
     expect(chiens).toHaveLength(2);
-    expect(chiens.map((x) => [effectiveChar(x, 'capacite-de-combat', cat(b)), inattaquable(x, cat(b)), apercoit(lu(b, 'e'), x, cat(b), 'adversaire'), x.traits!.find((t) => t.id === 'arme')?.value])).toEqual([[50, true, false, 8], [50, true, false, 8]]);
+    expect(chiens.map((x) => [effectiveChar(x, 'capacite-de-combat', cat(b)), inattaquable(x, lu(b, 'e'), cat(b)), apercoit(lu(b, 'e'), x, cat(b), 'adversaire'), x.traits!.find((t) => t.id === 'arme')?.value])).toEqual([[50, true, false, 8], [50, true, false, 8]]);
   });
   it('Shyish à découvert : les morts du mois à la moitié du Bonus de Force Mentale, sans leur nom (VDM 57 l.228)', () => {
     const MOIS = 40 * 24 * 60;

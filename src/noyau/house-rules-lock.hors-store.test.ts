@@ -13,7 +13,7 @@ import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { reglesMaisonMutables } from './reglesMaison';
-import { reglerUneRegleMaison, remettreUneRegleMaison } from '../hote/reglesMaison';
+import { reglerUneRegleDeLaPartie } from '../hote/reglesMaison';
 import { resetRule, OPTIONAL_RULES } from '../engine/policy';
 import { resolveRoundBoundary } from './combat/passageDuTour';
 import { createHero } from '../engine/character';
@@ -79,7 +79,7 @@ describe('Règles optionnelles — verrouillées tant qu’un combat est en cour
     const foe = battle.combatants.find((c) => c.camp === 'ennemis')!;
     poserLElan(hero, 4);
     poserLElan(foe, 2);
-    expect(reglerUneRegleMaison(null, {}, partieDuBanc(banc), 'combat-aa-avantage-groupe', true)).toBeNull(); // le joueur bascule au menu système, en plein combat
+    expect(reglerUneRegleDeLaPartie(partieDuBanc(banc), 'combat-aa-avantage-groupe', true)).toEqual({ motif: 'reglesVerrouilleesEnCombat' }); // le joueur bascule au menu système, en plein combat
     resolveRoundBoundary(banc.getState, banc.setState);
     const after = banc.getState().battle!;
     expect(after.advantagePools).toBeUndefined(); // aucune réserve née à zéro
@@ -147,8 +147,8 @@ describe('L’armement du groupe suit l’option Aux Armes', () => {
     expect(tir().qualities.filter((q) => q.id === ajout.id)).toEqual([ajout, ajout]);
     expect(weaponWithAmmo(arc, fleche).qualities).toContainEqual({ id: 'precise' });
 
-    const reglees = reglerUneRegleMaison(null, {}, partieDuBanc(banc), ARMEMENT_AA, true);
-    expect(reglees).toEqual({ [ARMEMENT_AA]: true });
+    reglerUneRegleDeLaPartie(partieDuBanc(banc), ARMEMENT_AA, true);
+    expect(banc.getState().catalogue.composition.regles).toEqual({ [ARMEMENT_AA]: true });
     expect(porteur().items).toBe(hero.items);
     expect(loadedAmmo(findTrappingById, porteur(), porteur().weapons[0])).toBe(poudre);
     expect(tir().qualities).toEqual(expect.arrayContaining([{ id: 'tir-de-zone', value: 3 }, { id: 'a-explosion', value: 1 }, { id: 'precise' }]));
@@ -158,7 +158,7 @@ describe('L’armement du groupe suit l’option Aux Armes', () => {
     expect(itemFromTrappingById('fleche-elfique', idsDeTest, findTrappingById)!.qualities).toContainEqual({ id: 'precise' });
     expect(fleche.qualities).toContainEqual({ id: 'precise' });
 
-    expect(remettreUneRegleMaison(null, reglees!, partieDuBanc(banc), ARMEMENT_AA)).toEqual({});
+    reglerUneRegleDeLaPartie(partieDuBanc(banc), ARMEMENT_AA);
     expect(tir().qualities).toContainEqual({ id: 'a-explosion', value: 4 });
     expect(tir().qualities.filter((q) => q.id === ajout.id)).toEqual([ajout, ajout]);
     expect(weaponWithAmmo(arc, fleche).qualities).toContainEqual({ id: 'precise' });

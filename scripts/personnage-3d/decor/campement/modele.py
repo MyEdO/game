@@ -11,12 +11,13 @@ import math
 from mathutils import Vector
 
 import geometrie
+from gestes import chou
 from geometrie import (AXES, COTES, FRONT, CYLINDRE, HAUT, MAT, POTEAU, ROUE, X, Y, anneau, bordage, bosselee, bossue, cap,
                        cheville, coque, courbee, decoupee, lisse, normales, onde, pave, planche, profilee, rampant, rond, roue,
                        sous_le_rampant, tournee, train)
 from maille import lineaire, tore
 
-DECORS = ("charrette", "charrette-chargee", "charrette-de-choux", "epave-carrosse", "barque", "etal-marche", "tente", "tas-foin", "cargaison-bachee", "hamac",
+DECORS = ("charrette", "charrette-chargee", "charrette-de-choux", "epave-carrosse", "barque", "etal-marche", "tente", "cargaison-bachee", "hamac",
           "barricade-de-fortune", "etal-effondre")
 
 
@@ -121,16 +122,9 @@ def charrette_de_choux(D, G, pieces, a):
     """La charrette sous son tas de choux, d'après `CHOUX`."""
     charrette(D, G, pieces, a)
     C = D["CHOUX"]
-    for i, (x, y, z, r) in enumerate(C["pommes"]):
+    for x, y, z, r in C["pommes"]:
         c = X * x + FRONT * y + HAUT * z
-        axe = (HAUT + geometrie.autour(X, FRONT, 2.4 * i) * C["penche"]).normalized()
-        u = axe.cross(X).normalized()
-        tournee(pieces["chou"], c - axe * r, c + axe * r, u, axe.cross(u), r, C["profil"], 9, "chou")
-        for k in range(C["feuilles"]):
-            vers = geometrie.autour(u, axe.cross(u), 2 * math.pi * k / C["feuilles"] + i)
-            geometrie.fuselee(pieces["feuille"], [c - axe * (r * 0.8) + vers * (r * 0.5), c - axe * (r * 0.15) + vers * (r * 1.08),
-                                                  c + axe * (r * 0.5) + vers * (r * 1.12)],
-                              [(r * 0.3, r * 0.06), (r * 0.62, r * 0.07), (r * 0.4, r * 0.05)], 5, "feuille", None)
+        chou(pieces, a, c, r * 0.92, a.uniform(0.1, 0.7), C["feuilles"])
 
 
 def carrosse(D, G, pieces, a):
@@ -412,7 +406,7 @@ def etal(D, G, pieces, a):
 def tente(D, G, pieces, a):
     """Une tente d'après `TENTE` : une faîtière sur deux mâts, une toile d'un seul tenant passée sur la faîtière,
     qui fléchit, se creuse entre les arêtes tendues vers ses points de piquet et se relève au sol entre eux ; deux
-    pignons de toile, l'un ouvert de la baie d'ombre de la recette, son pan roulé au-dessus ; deux piquets et leurs
+    pignons de toile, l'un ouvert sur le dedans à la baie de la recette, son pan roulé au-dessus ; deux piquets et leurs
     haubans de corde."""
     T, bois, toile, corde = D["TENTE"], pieces[MAT], pieces["toile"], pieces["corde"]
     faite = G.primitives[T["faitiere"]]
@@ -449,8 +443,6 @@ def tente(D, G, pieces, a):
     co, (ox, oy, oz) = pave(G.primitives[T["entree"]])
     en_travers = HAUT.cross(file)
     baie = abs(en_travers.dot(Vector((ox, oy, 0))))
-    planche(pieces["ombre"], co - HAUT * (oz / 2), co + HAUT * (oz / 2), en_travers, file, baie / 2,
-            abs(file.dot(Vector((ox, oy, 0)))) / 2, epais * D["ARETE"], "ombre")
     for s in COTES:
         bout = cf + file * (s * large / 2 * Pi["place"])
         mat = bout - file * (s * perche * Pi["mat"])
@@ -483,45 +475,6 @@ def tente(D, G, pieces, a):
         prise = cf + file * (math.copysign(lf / 2, (cq - cf).dot(file)) * Ha["prise"])
         encoche = pied + HAUT * (hq * Ha["encoche"])
         geometrie.fil(corde, prise, encoche, rq * Ha["brin"], Ha["cotes"], "corde")
-
-
-def foin(D, G, pieces, a):
-    """Un tas de foin d'après `FOIN` : une meule bosselée en pointe, coiffée d'un chapeau qui retombe en frange
-    épaisse et dentelée, et une couronne de gerbes liées jointives dressées contre elle, le pied évasé, les épis
-    hérissés."""
-    F, paille = D["FOIN"], pieces["paille"]
-    assises = []
-    for rang in F["assises"]:
-        assise = G.primitives[rang]
-        c, _, h = rond(assise)
-        assises.append((c - HAUT * (h / 2), geometrie.apotheme(assise), h))
-
-    def place(niveau):
-        """Le centre du tas à `niveau` (rang d'une assise, part de sa hauteur), l'apothème et la hauteur de cette
-        assise."""
-        rang, part = niveau
-        pied, apotheme, h = assises[rang]
-        return pied + HAUT * (h * part), apotheme, h
-
-    M, Ge = F["meule"], F["gerbes"]
-    section = geometrie.bosselee(a, X, Y, M["cotes"], M["bosse"])
-    anneaux = []
-    for niveau, part, dent in M["profil"]:
-        centre, apotheme, h = place(niveau)
-        anneaux.append([p - HAUT * (h * dent * a.uniform(*M["dentelure"])) for p in section(centre, apotheme * part)])
-    pointe, _, _ = place(M["pointe"])
-    coque(paille, anneaux, "paille", pointe - HAUT * D["RETRAIT"])
-
-    (pied_c, lim_p, _), (tete_c, lim_t, _) = place(Ge["pied"][0]), place(Ge["tete"][0])
-    for k in range(Ge["nombre"]):
-        dehors = cap(360 * (k + a.uniform(*Ge["ecart"])) / Ge["nombre"])
-        pied, tete = pied_c + dehors * (lim_p * Ge["pied"][1]), tete_c + dehors * (lim_t * Ge["tete"][1])
-        u = HAUT.cross(dehors)
-        v = (tete - pied).normalized().cross(u)
-        epis = [a.uniform(*Ge["epi"]) for _ in range(Ge["brins"])]
-        coque(paille, [[q.lerp(pied.lerp(tete, t), herisse * epi) for q, epi in
-                        zip(anneau(pied.lerp(tete, t), u, v if t else -dehors, lim_p * Ge["grosseur"] * part,
-                                   Ge["brins"]), epis)] for t, part, herisse in Ge["profil"]], "paille")
 
 
 def cargaison(D, G, pieces, a):
@@ -747,7 +700,7 @@ def etal_effondre(D, G, pieces, a):
 
 BATIR = {"charrette": charrette, "charrette-chargee": charrette_chargee, "charrette-de-choux": charrette_de_choux,
          "epave-carrosse": carrosse, "barque": barque, "etal-marche": etal, "tente": tente,
-         "tas-foin": foin, "cargaison-bachee": cargaison, "hamac": hamac,
+         "cargaison-bachee": cargaison, "hamac": hamac,
          "barricade-de-fortune": barricade, "etal-effondre": etal_effondre}
 
 

@@ -46,7 +46,7 @@ describe('la carte de Skeggi et Pahuax', () => {
     const x = ouvrirAuDepartRetenu(partie)(1);
     try {
       const s = x.partie.etat();
-      const compagnie = s.compagnies.find((c) => c.pilotage)!.id;
+      const compagnie = s.compagnies.find((c) => c.faction === 'maisonnee-du-negociant')!.id;
       const passage = (depuis: typeof LAC.a.id) => LAC.modes.map((mode) => {
         const { kmh, passage: p } = devisDeTrajet(s, { compagnie }, LAC, depuis, mode);
         return { mode, avance: kmh > 0, sous: p?.cost ? toBrass(p.cost) : p && 0 };

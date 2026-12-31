@@ -16,7 +16,7 @@ import { bourseOf, withBourseMoney } from '../engine/bourse';
 import type { ItemInstance } from '../engine/types';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { choixDuTroc } from './marchand.testkit';
-import { reglerUneRegleMaison, remettreUneRegleMaison } from '../hote/reglesMaison';
+import { reglerUneRegleDeLaPartie } from '../hote/reglesMaison';
 import { catalogEntryOf } from '../engine/articles';
 import { contexteDAchat, devisDuPanier, prixDeLigne } from './etalDuMarchand';
 import { coutDeReparation, objetsAReparer } from './inspectionDeLEtal';
@@ -84,7 +84,7 @@ describe('#3059 — prix d’achat : une seule fonction pour l’écran et le d�
       expect(toBrass(devis.total)).toBe(0);
       expect(devis.refus).toBeNull();
       expect(debit).toBe(0);
-      expect(partie.etat().merchant!.pendingDistribution?.length, 'le paiement a eu lieu').toBe(1);
+      expect(partie.etat().party[0].items!.some((i) => i.trappingId === id), 'le paiement a eu lieu').toBe(true);
     } finally {
       partie.fermer();
     }
@@ -243,7 +243,7 @@ describe('#3059 — réparation et Troc : le geste lit la fonction de l’écran
       const cout = toBrass(coutDeReparation(partie.etat(), ligne().item, findTrappingById));
       expect(cout).toBeGreaterThan(0);
 
-      reglerUneRegleMaison(null, {}, partie, 'combat-aa-armement', true);
+      reglerUneRegleDeLaPartie(partie, 'combat-aa-armement', true);
       expect(ligne().refus).toEqual({ motif: 'irreparable', objet: briseEpee.label });
       expect(toBrass(coutDeReparation(partie.etat(), ligne().item, findTrappingById))).toBe(0);
       const avant = bourseDuGroupe(partie);
@@ -251,7 +251,7 @@ describe('#3059 — réparation et Troc : le geste lit la fonction de l’écran
       expect(bourseDuGroupe(partie)).toBe(avant);
       expect(ligne().item.damageTaken).toBe(1);
 
-      remettreUneRegleMaison(null, {}, partie, 'combat-aa-armement');
+      reglerUneRegleDeLaPartie(partie, 'combat-aa-armement');
       expect(ligne().refus).toBeNull();
       partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'reparer', briseEpee.uid] });
       expect(avant - bourseDuGroupe(partie)).toBe(cout);

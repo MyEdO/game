@@ -17,6 +17,7 @@ export { campagneDuJeu, campagneDuPaquet, campagneEnPartie, paquetDisqueDuJeu, p
 export { initialNet, objectifEnTete, type EtatDeJeu, type Jeu } from './etat';
 export { objectifsDeLaPartie } from './etatDeBataille';
 export {
+  avecLaPosition,
   compagnieParId,
   compagniesQuiTiennent,
   effectifDeLaCompagnie,
@@ -248,7 +249,7 @@ export {
 } from './monde/bati/escaliersDuBati';
 export { arretsDeLAscenseur, equipageDeLAscenseur } from './monde/batiment/ascenseur';
 export { pleinDe } from './monde/batiment/espaceLibre';
-export type { PlanDuBatiment } from './monde/batiment/plan';
+export { convexesDe, estUneFosse, type PlanDuBatiment } from './monde/batiment/plan';
 export { carreDeLaDistanceAuSegment, dansLeContour } from '../geometry/contour';
 export type { PorteDuBati } from './monde/bati/portesDuBati';
 export { cotesDeMarchesDeLaCouche } from './monde/cotesDeMarches';
@@ -304,7 +305,7 @@ export {
   type PatchDeScene,
   type SessionDEdition,
 } from './edition/session';
-export { editer } from './edition/gestes';
+export { copiesDeLaSelection, editer } from './edition/gestes';
 export { projetDuDepot, essaiDeLaScene, texteAEnregistrer } from './edition/enregistrement';
 export { refusDuPatch } from './edition/gestes';
 export { refusDeLaValeur, refusDeRetrait, refusDuRenommage, refusDuTirage, tirageOffert } from './edition/tirages';
@@ -379,8 +380,14 @@ export {
   retirerLeMeuble,
   surelevationMaximale,
 } from './edition/meublesDuTrace';
-export { meublerLesNiveauxVides, TRAINS_DE_VIE } from './edition/mobilierDuTrace';
+export { meublerLesNiveauxVides } from './edition/mobilierDuTrace';
+export { TRAINS_DE_VIE } from './monde/batiment/trainsDeVie';
+export { mobilierDOffice } from './monde/batiment/mobilierDOffice';
+export type { MaisonDOffice, MeubleDOffice } from './monde/batiment/mobilierDOffice';
+export { habillerLesMaisons, refaireLeDevant } from './edition/habillageDesMaisons';
+export { DISPOSITIONS, planterLeSol } from './edition/plantationDesSols';
 export { cloisonnerLesNiveaux } from './edition/piecesDuTrace';
+export { rangerLesMeubles } from './edition/rangementDuTrace';
 export { vignetteDuTrace } from './edition/vignetteDuTrace';
 export {
   atelierIdentifiable,
@@ -473,6 +480,7 @@ export {
   horsCarteVuDeHaut,
   lumiereDeLaScene,
   sourceDuBati,
+  sourceDuDecor,
   sourcesPoseesDeLaScene,
   terrainDuPourtour,
   type SourceDeLumiere,
@@ -516,6 +524,7 @@ export {
   estEquipee,
   ficheDuCombattant,
   ficheDuPorteur,
+  paDeLaFiche,
   iconeDeLObjet,
   foiDe,
   mauxDe,
@@ -630,9 +639,11 @@ export {
   groupeDeLObjet,
   objetAuComptoir,
   preferencesDuBien,
+  uniteAuComptoir,
   type EssaiDeLArticle,
   type EssaiDUnMembre,
   type ObjetAuComptoir,
+  type UniteAuComptoir,
 } from './comptoirEnVue';
 export { ouvragesALEchoppe, pieceEnVue, type IssueDeLaPiece, type PieceEnVue } from './pieceAuComptoir';
 export { secoursDu } from './secours';
@@ -831,6 +842,7 @@ export { campDe } from './camps';
 export { estUnePersonneEnScene, etablissementTenu, metierEnVue } from './metiers';
 export { campEnVue, eclaireursEnVue, ouverturesAuGroupe, type CampEnVue, type EclaireurAuLieu, type LieuVuDuCamp } from './campEnVue';
 export { departVers } from './tourDeCampagne/gestes';
+export { prendLeTour } from './tourDeCampagne/ordres';
 export { gesteDeResoudreLeTour, ordresDuSiege, siegesEnAttente, tourADerouler } from './tourDeCampagne/sieges';
 export { joursDuTour, premierTour } from './tourDeCampagne/reglage';
 export { nomDuLieuDe } from './tourDeCampagne/croisements';
@@ -898,6 +910,7 @@ export {
   dansLaRegion,
   enVille,
   lieuDuGroupe,
+  noeudsDuCadre,
   nomDeLaRoute,
   nomDuLieu,
   nomDuPoi,
@@ -924,6 +937,7 @@ export { semainesDuConseil } from './conseilDeBord';
 export { taverneEnVue } from './tavernFlow';
 export { enCourse, roleDansLaPoursuite } from './coureurs';
 export { pursuitOf } from './pursuitFlow';
+export { poursuiteEnVue } from './embuscade';
 export type { CourseEnPoints } from './courseEnPoints';
 export { courseEnPointsOf, ecartAuPlusProche } from './etapesDeLaPoursuite';
 export { presencesRevelees, type PresenceRevelee } from './revelation';

@@ -1,6 +1,6 @@
 /**
  * Montures en VOYAGE (EDOC 040-047) : profils, allures, endurance et séquelles, sur `src/data/montures.json` et
- * `incidents-monture.json`. Une monture du groupe est une Possession `nature: 'bete'` d'un héros dont le `creatureId`
+ * la table des Incidents de monte. Une monture du groupe est une Possession `nature: 'bete'` d'un héros dont le `creatureId`
  * figure dans `montures.json` ; la journée en selle se joue dans `src/noyau/journeeEnSelle.ts`. #617 ; #618 ; #6408
  */
 import type { Combatant, LigneDeModificateur } from './types';
@@ -219,7 +219,7 @@ export function lignesDesSequelles(p: Extract<Possession, { nature: 'bete' }>, c
   return sequellesDeLaBete(p, cat).flatMap(({ id, label, mount }) => {
     const malus = mount?.ridingPenalty;
     if (!malus) return [];
-    const nom = { label, famille: 'circonstance', ref: { category: 'incidentsMonture', id } } as const;
+    const nom = { label, famille: 'circonstance', ref: { category: 'effectTableRows', id } } as const;
     return [POLITIQUES_DU_COEUR[coeurDeLaPartie(cat)].echelle === 'dr' ? { ...nom, dr: drDuPourcentage(malus) } : { ...nom, value: malus }];
   });
 }

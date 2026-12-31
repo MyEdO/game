@@ -228,7 +228,6 @@ import type * as raceAppearanceDef from './schemas/defs/apparence/raceAppearance
 import axesJson from './axes.json';
 import seaNavigationJson from './sea-navigation.json';
 import seaPerilsJson from './sea-perils.json';
-import seaEventsJson from './sea-events.json';
 import shipConstructionJson from './ship-construction.json';
 import riverNavigationJson from './river-navigation.json';
 import airNavigationJson from './air-navigation.json';
@@ -244,7 +243,6 @@ import type * as propsDef from './schemas/defs/scene/props';
 import type * as reglesDef from './schemas/defs/regles/regles';
 import type * as seaPerilsDef from './schemas/defs/mer/sea-perils';
 import type * as seaShantiesDef from './schemas/defs/mer/sea-shanties';
-import type * as seaEventsDef from './schemas/defs/mer/sea-events';
 import type * as landCargoDef from './schemas/defs/commerce/land-cargo';
 import type * as contrebandeDef from './schemas/defs/commerce/contrebande';
 import { indexParChamp, indexParId } from './versionDataset';
@@ -527,9 +525,7 @@ export const seaNavigation = datasetDe<typeof seaNavigationDef>(seaNavigationJso
 /** MDG 66 l.3-43, MDG 67 l.3-104 */
 export const seaPerils = datasetDe<typeof seaPerilsDef>(seaPerilsJson);
 export const shipConstruction = datasetDe<typeof shipConstructionDef>(shipConstructionJson);
-/** Événements de bord et d'escale, Voyage rapide (MDG 78 l.32-77, MDG 79 l.3-181), lus par `engine/seaVoyage.ts`. */
-export type SeaEventsData = DatasetDe<typeof seaEventsDef>;
-export const seaEvents = datasetDe<typeof seaEventsDef>(seaEventsJson);
+
 
 /** MSRC 26-32 */
 export const riverNavigation = datasetDe<typeof riverNavigationDef>(riverNavigationJson);

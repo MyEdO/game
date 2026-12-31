@@ -1,9 +1,9 @@
 
 import type { OptionsAtelier } from './atelierEmprises/contrat';
 import { gabarit } from './atelierEmprises/gabarit';
-import { type Atelier, atelierOuvert, secteurDuBatiment, tenter } from './atelierEmprises/atelier';
-import { estDInterieur, monterLInterieur } from './atelierInterieur';
-import { SANS_SECTEUR, batimentsDe, emprisesDe } from './atelierEmprises/ville';
+import { type Atelier, atelierOuvert, tenter } from './atelierEmprises/atelier';
+import { estDInterieur, monterLInterieur, optionsDesDecors } from './atelierInterieur';
+import { batimentsDe, emprisesDe, idDeDecorLibre, secteurOuvertPar } from './atelierEmprises/ville';
 import { ecrireLeBatiment, ecrireLesDecors } from './atelierEmprises/ecriture';
 import { basculer, lister, menu } from './atelierEmprises/menu';
 import { tenirLOuvrage } from './signalement';
@@ -30,12 +30,14 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     interieur: monterLInterieur({
       cadre, repere: options.repere, catalogue: options.catalogue, trace: options.trace, formulaire: options.formulaire, dessins: ouvert.dessinsDuFormulaire,
       emprises: () => emprisesDe(ouvert.etat), batiments: () => batimentsDe(ouvert.etat), ecrire: (b, suite) => ecrireLeBatiment(atelier, b, suite), tenter: (action) => tenter(atelier, action),
-      secteur: (b) => secteurDuBatiment(atelier, b) ?? SANS_SECTEUR, ecrireLesDecors: (b, decors) => ecrireLesDecors(atelier, b, decors),
-      estUnDecor: (id) => ouvert.etat.secteurs.some((s) => s.decors.some((d) => d.id === id)),
+      secteur: (b) => secteurOuvertPar(ouvert.etat, b), ecrireLesDecors: (b, decors) => ecrireLesDecors(atelier, b, decors),
+      idDeDecorLibre: (maison, prop, pris) => idDeDecorLibre(ouvert.etat, maison, prop, pris),
       rafraichir: () => basculer(atelier, estDInterieur(atelier.mode) && !atelier.interieur.actif() ? 'choisir' : atelier.mode),
     }),
   });
   tenirLOuvrage(() => options.ouvrage(atelier.etat));
+  atelier.decorAPlanter.innerHTML = optionsDesDecors(options.catalogue);
+  atelier.disposition.innerHTML = Object.entries(options.trace.DISPOSITIONS).map(([id, nom]) => `<option value="${id}">${nom}</option>`).join('');
   atelier.terrain.innerHTML = atelier.terrains.map((t) => `<option value="${esc(t.id)}">${esc(t.label)}</option>`).join('');
   atelier.bouton('original').hidden = !options.fond.url;
   for (const brancher of [

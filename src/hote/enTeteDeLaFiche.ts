@@ -82,6 +82,7 @@ import {
   type FicheOuverte,
   type Icone,
   type Puce,
+  puceDuPret,
 } from './elements';
 
 /** Le bouton d'un geste de la fiche : il montre `fiche` (`null` : la ferme), pressé quand il la montre déjà. */
@@ -364,6 +365,7 @@ export function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: Fiche
       jauge('blessures', t('ecran.jauge.blessures'), f.blessures),
       ...reservesDuPorteur(f.reserves, 'fiche', porteur ? chanceDisponible(porteur, acteursEnJeu(etat)) : undefined),
       ...(du ? [{ ...puceDeBourse(f.bourse), valeur: argentEnMots(f.bourse) }] : []),
+      ...(du && f.pret ? [puceDuPret(f.pret)] : []),
       ...(achats ? [puce('experience', t('ecran.experience'), String(achats.vue.xp))] : []),
       ...etatsEnPuces(porteurDeLaFiche(etat, f.id)!, cat).map((p, i) => (i < f.etats.length ? ouvrir(p, () => voletDuTerme(p.id, renvoyable('etats', f.etats[i].id, p.libelle, cat), ICONE_DE_REGLE, cat)) : p)),
       ...(du ? mauxDe(du, cat).map(([id, x]) => ouvrir(terme(puce(id, x.libelle, null, null, 'alerte'), x, cat), () => voletDuTerme(id, x, ICONE_DE_REGLE, cat))) : []),

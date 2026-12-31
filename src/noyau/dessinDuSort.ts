@@ -44,7 +44,7 @@ const MOTIFS: readonly (readonly [string, (o: GameOp) => boolean])[] = [
 /** La couleur de la magie de `s` dans les mains de `lanceur` : celle du Domaine où `lanceur` le lance, sinon du dieu que `lanceur` y prie ou qui l'accorde. */
 function couleurDuSort(s: SpellData, lanceur: Combatant, cat: Catalogue): string {
   const prie = s.famille === 'beni' || s.famille === 'invocation' ? diviniteDeLaPriere(lanceur, s.id, cat) : undefined;
-  const dieu = prie ? entreeDe('gods', prie, cat) : collectionDuCatalogue('gods', cat).find((g) => g.miracles.includes(s.id) || g.chaosSpells?.includes(s.id));
+  const dieu = prie ? entreeDe('gods', prie, cat) : collectionDuCatalogue('gods', cat).find((g) => g.miracles.includes(s.id) || g.miraclesFacultatifs?.includes(s.id) || g.chaosSpells?.includes(s.id));
   const domaine = domaineDuLancement(lanceur, s, cat);
   return (domaine && entreeDe('domains', domaine, cat)?.couleur) ?? dieu?.couleur ?? (dieu?.aspectDe && entreeDe('gods', dieu.aspectDe.id, cat)?.couleur) ?? COULEUR_DE_LA_FAMILLE[s.famille];
 }

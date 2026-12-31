@@ -15,7 +15,7 @@ import { ecrireActeur } from './monde/combatants';
 import { withBourseMoney } from '../engine/bourse';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { jouerPourLIA } from './piloteDeCascade';
-import { canalDuNoyau } from './delegationDuPlan';
+import { acheterLesObjetsDuPlan, canalDuNoyau } from './delegationDuPlan';
 import { echoppesDInterlude } from './interlude/evenement';
 import { nomDe } from '../engine/nom';
 import { toMoney } from '../engine/money';
@@ -212,6 +212,12 @@ describe('le pilote IA suit le plan d’un héros de compagnie hors du groupe (M
     expect(unites('b1')).toBe(1);
     expect(enStock()).toBe(stock - 1);
     expect(heros('b1').xp).toBeLessThan(1000);
+  });
+
+  it('un héros sans PX achète les seuls objets de son plan, sans refus', () => {
+    ouvrir(0, true);
+    const refus = jouerPourLIA(g, 'b1', () => acheterLesObjetsDuPlan(g, banc.setState, 'b1'));
+    expect([refus, unites('b1'), g().merchant]).toEqual([null, 1, null]);
   });
 
   it('le refus qui arrête le plan revient au pilote, rien d’acheté', () => {

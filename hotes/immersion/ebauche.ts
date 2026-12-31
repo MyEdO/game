@@ -1,6 +1,7 @@
 /** L'ÉBAUCHE d'un modèle : le même, réduit à quelques triangles, que l'œil voit au loin. MyEdO/game#7264 */
-import { BufferAttribute, BufferGeometry, type InterleavedBufferAttribute } from 'three';
+import { type BufferAttribute, BufferGeometry, type InterleavedBufferAttribute } from 'three';
 import { MeshoptSimplifier } from 'meshoptimizer/simplifier';
+import { indexSerre } from './filDuDecor';
 
 /** Un modèle garde cette part de ses triangles, et pas moins de `plancher`, sans que sa surface s'écarte de plus de `ecart` fois sa
  *  taille ; en deçà du double, il se dessine tel quel. */
@@ -18,6 +19,6 @@ export async function ebaucheDe(geometrie: BufferGeometry, ecart = EBAUCHE.ecart
   if (!reduit.length) return null;
   const ebauche = new BufferGeometry();
   for (const [nom, attribut] of Object.entries(geometrie.attributes)) ebauche.setAttribute(nom, attribut);
-  ebauche.setIndex(new BufferAttribute(reduit, 1));
+  ebauche.setIndex(indexSerre(reduit, position.count));
   return ebauche;
 }

@@ -140,6 +140,38 @@ describe('l’oubli d’une compagnie de l’IA qui ne tient plus rien (MyEdO/ga
     }
   }, 120_000);
 
+  it('un équipage qui n’a plus le navire de son profil, ou l’a laissé à un autre port, est oublié à la clôture du tour ; qui l’a à quai, ou l’attend à terre, non (MyEdO/game#8024)', () => {
+    const jeuDesEquipages = { ...jeuDeLOubli(99), profilsDeCompagnie: { equipage: { ...SEDENTAIRES, vehicules: ['cogue'] } } } as JeuOuvert;
+    const terre = carte();
+    const cote = { ...terre, places: terre.places.map((p) => (p.id === MARCHE ? { ...p, port: { taille: 3, richesse: 3, production: [] } } : p)) } as WorldMap;
+    const o = lancer(cote, jeuDesEquipages, {});
+    const [naufrages, aQuai, sansQuai, aTerre] = ([['Naufragés', 'n1', LANDE], ['À quai', 'q1', MARCHE], ['Sans quai', 's1', MARCHE], ['À terre', 't1', LANDE]] as const)
+      .map(([label, membre, lieu]) => poserSous(o, label, [membre], lieu, null, 'equipage'));
+    const cogue = (ownerId: string, lieu: string) => ({ uid: `cogue-${ownerId}`, nature: 'navire', vehicleId: 'cogue', ownerId, location: { kind: 'au-lieu', ref: { lieu } }, items: [], jauges: {} });
+    const r = rouverteChangee(o, (data) => ({ ...data, possessions: [...(data.possessions ?? []), cogue('q1', MARCHE), cogue('s1', FORT), cogue('t1', MARCHE)] as never }), jeuDesEquipages);
+    try {
+      resoudreLeTour(r);
+      expect([naufrages, aQuai, sansQuai, aTerre].map((id) => compagnie(r, id) !== undefined)).toEqual([false, true, false, true]);
+      expect(oublis(r)).toEqual(['Naufragés', 'Sans quai'].map((nom) => expect.objectContaining({ compagnie: expect.objectContaining({ nom }) })));
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
+  it('un équipage sans navire qui emploie un héros détaché n’est pas oublié, et le héros reste en jeu (MyEdO/game#8024)', () => {
+    const base = jeuDeLOubli(99);
+    const employeurs = { ...base.profilsDeCompagnie!.employeurs, vehicules: ['cogue'] };
+    const o = lancer(carte(), { ...base, profilsDeCompagnie: { ...base.profilsDeCompagnie, employeurs } } as JeuOuvert, {}, { ambitions: [] });
+    try {
+      const c = poserSous(o, 'Commanditaires', ['c1'], MARCHE, GUILDE, 'employeurs');
+      detacher(o);
+      resoudreLeTour(o);
+      expect(effectifDeLaCompagnie(o.partie.etat(), c).map((h) => h.id)).toEqual(['c1', 'r1']);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
   it('elle n’est pas oubliée tant qu’elle tient : une place de sa faction, un poste, un objectif qu’elle porte, un objectif qu’elle pose, puis, son contrat soldé, un héros détaché qu’elle emploie', () => {
     const o = lancerLOubli(carte(), 2, [AMBITION]);
     const ids = {

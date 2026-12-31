@@ -11,16 +11,26 @@
     {
       "nom": "plume",
       "palette": "corps",
-      "matiere": "prop--plume"
+      "matiere": "prop--pelage-blanc"
     },
     {
       "nom": "corne",
-      "palette": "accent",
+      "palette": "vet1",
       "matiere": "prop--corne"
+    },
+    {
+      "nom": "crete",
+      "palette": "vet2",
+      "matiere": "prop--toile-ecarlate"
+    },
+    {
+      "nom": "truffe",
+      "palette": "accent",
+      "matiere": "prop--ombre"
     }
   ],
   "glb": {
-    "sha256": "d3468db3665b721db3713690d72d47634e22057c347689eb9fccd4e8d9f8c331",
-    "octets": 10388
+    "sha256": "fc8c6cdd88b35e115d60fb1f1884b6b554528402606d668adf1c3a17b4063aef",
+    "octets": 151228
   }
 }

@@ -1,4 +1,7 @@
 /** L’avancée d’un trajet : pas de course, retard, reprise et tables de ses étapes. */
+import { enjeuDuTirage } from './rangeesDeTable';
+import { TABLES_DE_VOYAGE } from '../engine/travelTables';
+import { reprendreLePilote } from './piloteDeCascade';
 import { etapesDuJour } from './etapesDuJour';
 import { reserveEpuisee } from './clockHooks';
 import { checkPartyWiped } from './partyWipe';
@@ -38,9 +41,9 @@ import type { CascadeStep } from './pendings/cascade';
 import { type Cloture } from './pendings/cloture';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { Get, Set } from './flowTypes';
-import { DEFAULT_VOYAGE_ORDERS } from './voyageCadence';
+import { traverseeCommandee } from './voyageCadence';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
-import { CONDUITE_D_ATTELAGE, DIFFICULTE_DE_REPRISE, PROBLEMES_DE_VEHICULE, suiteDuProbleme } from './problemeDeVehicule';
+import { CONDUITE_D_ATTELAGE, DIFFICULTE_DE_REPRISE, suiteDuProbleme } from './problemeDeVehicule';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
@@ -132,6 +135,15 @@ export function refusDOuvrirLaCarte(s: Pick<Jeu, 'battle' | 'worldMap' | 'travel
   return !s.worldMap ? { motif: 'sansCarte' } : positionDuGroupe(s) || s.travelPlan ? null : { motif: 'niLieuNiRoute' };
 }
 
+/** La journée de route ouverte à la fenêtre suit les ordres que le trajet vient de prendre : commandée, son pilote la reprend
+ *  à l'étape de son curseur, la première du premier jour comprise. #4173 */
+function suivreLesOrdres(get: Get, set: Set): void {
+  const p = get().pendingCascade;
+  if (p?.piloteImmediat?.arret !== 'ordres' || !traverseeCommandee(get())) return;
+  set({ pendingCascade: null });
+  reprendreLePilote(get, set, { ...p, piloteImmediat: p.piloteImmediat });
+}
+
 export function creerActionsDuVoyage(get: Get, set: Set) {
   return {
     ouvrirLaCarte: () => { if (!refusDOuvrirLaCarte(get())) set({ worldMapOpen: true }); },
@@ -142,7 +154,12 @@ export function creerActionsDuVoyage(get: Get, set: Set) {
     },
     partirEnVoyage: (routeId, modeDeVoyage, opts) => partirEnVoyage(get, set, routeId, modeDeVoyage, opts),
     reprendreLeVoyage: () => reprendreLeVoyage(get, set),
-    fixerLaCadence: (cadence) => { const p = get().travelPlan; if (p) set({ travelPlan: { ...p, orders: { ...(p.orders ?? DEFAULT_VOYAGE_ORDERS), cadence } } }); },
+    fixerLaCadence: (cadence) => {
+      const p = get().travelPlan;
+      if (!p) return;
+      set({ cadenceDeVoyage: cadence, travelPlan: { ...p, orders: { ...p.orders, cadence } } });
+      suivreLesOrdres(get, set);
+    },
   } satisfies FabriqueDuNoyau;
 }
 
@@ -243,8 +260,8 @@ export const TABLES = {
       const finalKm = Math.min(kmLeft, km + restHours * walkKmh), finalHours = hours + restHours;
       const probleme = stupefiant && plan.vehicle && tableStep({
         id: `${step.id}-probleme`, kind: 'rythmeForceATerreVehicule', actorId: step.actorId, icon: 'voyage/charrette',
-        label: t('step.problemeDeVehicule'), table: { tableId: PROBLEMES_DE_VEHICULE },
-        stake: stakeRef('voyage', 'route-probleme-vehicule', undefined, get().catalogue),
+        label: t('step.problemeDeVehicule'), table: { tableId: TABLES_DE_VOYAGE.vehicule },
+        stake: enjeuDuTirage(TABLES_DE_VOYAGE.vehicule, get().catalogue),
         meta: { km: finalKm, hours: finalHours },
       });
       if (probleme) return { applique: j, insert: [...betes, probleme] };

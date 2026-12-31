@@ -7,6 +7,7 @@ import {
   catalogueDu,
   etatInitialDuJeu,
   ficheDuPorteur,
+  paDeLaFiche,
   humanizeRefus,
   LOCALISATIONS_DE_COUP,
   membreParId,
@@ -138,7 +139,7 @@ function ceQueMontre(f: FicheDuPorteur, cat: Catalogue): CommunDesMembres {
   const lu = (x: Renvoyable) => ({ apercu: apercuDuRenvoyable(x, cat) });
   const meilleure = (nom: string, armes: readonly Arme[]): PartDuCalcul[] => (armes.length ? [{ nom, valeur: String(Math.max(...armes.map((a) => a.valeur))) }] : []);
   const [tete, ...reste] = f.armure;
-  const armure: Pastille[] = f.armure.length === LOCALISATIONS_DE_COUP.length && reste.every((l) => l.pa === tete.pa) ? [{ nom: t('ecran.bande.partout'), valeur: String(tete.pa) }] : f.armure.map((l) => ({ nom: l.localisation.nom, valeur: String(l.pa) }));
+  const armure: Pastille[] = f.armure.length === LOCALISATIONS_DE_COUP.length && reste.every((l) => paDeLaFiche(l) === paDeLaFiche(tete)) ? [{ nom: t('ecran.bande.partout'), valeur: paDeLaFiche(tete) }] : f.armure.map((l) => ({ nom: l.localisation.nom, valeur: paDeLaFiche(l) }));
   const portees = f.possessions.filter((p) => p.etat?.sorte === 'portee').map((p) => p.libelle);
   const nombre = (p: FicheDuPorteur['possessions'][number]) => (p.nombre > 1 ? `${p.libelle} ×${p.nombre}` : p.libelle);
   return {

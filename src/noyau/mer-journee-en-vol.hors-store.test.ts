@@ -1,4 +1,5 @@
 /** La journée de mer suspendue sur une bande ou une décision, puis reprise. */
+import { rangeeDeVoyage } from '../engine/travelTables';
 import { enJours } from '../engine/maladie.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach, vi, onTestFinished } from 'vitest';
@@ -32,7 +33,7 @@ import { buildBand } from './bandes';
 import { entreeDeJalon } from '../engine/journal';
 import { t } from '../i18n';
 import { checkBattleOver } from './combat/finDeCombat';
-import { seaBoardEventById, scoreDHumeur } from '../engine/seaVoyage';
+import { scoreDHumeur } from '../engine/seaVoyage';
 import { modalOwnerOf } from './modalArbiter';
 import { contractDisease } from '../engine/disease';
 import { applierQuiOuvre, avecLesTables, cleDeFixture } from './noyau.testkit';
@@ -196,7 +197,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
   /** Le jour du montage dont la table tire l'événement `id` : son dé tombe, à la face qui le désigne sous l'Humeur de Manann. */
   const jourOuLaTableTire = (id: string, cadence: (typeof CADENCES)[number], graine = 1) => {
     monterLeJour(graine, cadence);
-    const face = garanti(seaBoardEventById(id, get().catalogue)!.max, id, 'borne haute de la rangée') - scoreDHumeur(get().vessel!.jauges, get().catalogue);
+    const face = garanti(rangeeDeVoyage('bord', id, get().catalogue)!.max, id, 'borne haute de la rangée') - scoreDHumeur(get().vessel!.jauges, get().catalogue);
     const rng = battleRng();
     const tirer = rng.int.bind(rng);
     const des = vi.spyOn(rng, 'int').mockImplementationOnce((min, max) => { tirer(min, max); return face; });
@@ -389,7 +390,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
 
   it('Présage NOMMÉ d’avance (albatros, feu bleu ; réussi, raté) : le Test de Prière s’ouvre sous le jour en vol, puis le jour reprend, une seule Météo du jour, compteur retiré', () => {
     const prierManann = (x: CascadeStep) => !!x.stake && 'key' in x.stake && x.stake.key?.kind === 'mer-priere-manann';
-    // Signe de l'écart d'Humeur de Manann selon l'issue (`sea-events.json`, MDG 79 l.77, l.93).
+    // Signe de l'écart d'Humeur de Manann selon l'issue (`tables.json`, MDG 79 l.77, l.93).
     const signes = { 'presage-divin-albatros': { reussi: 0, rate: -1 }, 'presage-divin-feu-bleu': { reussi: 1, rate: 0 } } as const;
     for (const cadence of CADENCES) for (const [presage, signe] of Object.entries(signes)) for (const issue of ['reussi', 'rate'] as const) {
       const cas = `${cadence}, ${presage}, ${issue}`;
@@ -538,7 +539,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
         const etape = jour!.participants[rang]!;
         const releve = {
           rang, etape, slot: etapeAuSlot(), pile: pile(), curseur: jour!.cursor,
-          lignes: get().journal.filter((l) => l.sorte === 'donnee' && l.cible.category === 'seaBoardEvents' && l.cible.id === EV),
+          lignes: get().journal.filter((l) => l.sorte === 'donnee' && l.cible.category === 'effectTableRows' && l.cible.id === EV),
           events: (get().travelPlan!.evenements ?? []).map((e) => ({ id: e.source.id, jet: e.jet })),
           forcedEventId: get().travelPlan!.sea!.forcedEventId,
           tirages: [battleRng().int(1, 1000), battleRng().int(1, 1000), battleRng().int(1, 1000)],
@@ -571,7 +572,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
   });
 
   it('un événement nommé pendant qu’une étape tirée attend son commit : la rangée tirée se joue, l’événement nommé reste posé et se joue au jour suivant', () => {
-    const NOMME = 'presage-divin-feu-bleu'; // sans Prêtre de Manann à bord : aucune conséquence (`sea-events.json`)
+    const NOMME = 'presage-divin-feu-bleu'; // sans Prêtre de Manann à bord : aucune conséquence (`tables.json`)
     const perilMap: WorldMap = {
       ...carteDeMer,
       routes: [{ ...carteDeMer.routes[0], perils: [{ label: 'Froid mordant', chance: 100, effects: [{ type: 'exposureNight', kind: 'froid', count: 1, target: 'groupe' }] }] }],

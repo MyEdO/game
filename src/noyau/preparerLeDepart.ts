@@ -4,6 +4,8 @@
  * et d'où il achète ce qui manque aux étals de son lieu (`emplettesDesPreparatifs`), puis part. Elle se lit et se joue
  * comme les compagnies de l'IA s'équipent (`tourDeCampagne/`).
  */
+import { modesDeLaRoute } from './carteEnVue';
+import type { ModeDuTrajet } from './carteEnVue';
 import { activityById } from '../engine/activities';
 import { refusCandidatActivite, type ActivityDef } from '../engine/equipageDEtape';
 import { activitesDeVoyage, activitesDuPoste } from '../engine/postesDEtape';
@@ -64,7 +66,7 @@ import { cheminVers, routesDepuis } from './tourDeCampagne/conduite';
 import { joursDuTour } from './tourDeCampagne/reglage';
 import { refusDOrdonner } from './tourDeCampagne/ordres';
 import { type OrdreDeCampagne } from './tourDeCampagne/etat';
-import { devisDeTrajet, type OptionsDeDepart } from './devisDeTrajet';
+import { devisDeTrajet, type ConduiteDuDepart } from './devisDeTrajet';
 import { refusDeDepart } from './travelFlow';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import { marcheursDe, postesDeLaRoute, profilDuTrajet } from './voyageursDuTrajet';
@@ -74,11 +76,8 @@ import { saisonDeLaRoute } from './meteoDeLaRoute';
 
 /** Le départ que le groupe prépare : sa première route, son mode de voyage, et le lieu où il mène au-delà d'elle ; absent :
  *  l'autre bout de la route ; `poste` : le poste à pourvoir qu'il y cherche, `gages` : ce que son affiche en offre, en sous de
- *  cuivre par semaine ; `conduite` : comment il mène son véhicule. */
-export interface DepartEnPreparation { route: IdDeRoute; mode: IdDeModeDeVoyage; vers?: IdDeLieu; poste?: IdDActivite; gages?: number; conduite?: Conduite }
-
-/** L'allure de l'attelage ou le rythme forcé de la machine que le groupe mène. */
-type Conduite = Pick<OptionsDeDepart, 'allure' | 'rythme'>;
+ *  cuivre par semaine ; `conduite` : comment il mène son véhicule, ou le bateau qu'il prend. */
+export interface DepartEnPreparation { route: IdDeRoute; mode: IdDeModeDeVoyage; vers?: IdDeLieu; poste?: IdDActivite; gages?: number; conduite?: ConduiteDuDepart }
 
 type EtatDuDepart = Jeu & CatalogueDeLaPartie;
 
@@ -97,10 +96,23 @@ const ICONE_DE_LA_SORTE: Record<SorteDePreparatif, IconId> = {
 const quiPart = (s: Jeu): VoyageursDuTrajet => (s.tourDeCampagne ? { compagnie: s.compagnieDuGroupe } : 'groupe');
 
 /** Le tronçon de la route `route` depuis `depuis` en `mode`, à son devis (`devisDeTrajet`) ; aucun sans plan. */
-function tronconDe(s: EtatDuDepart, route: MapRoute, depuis: IdDeLieu, mode: TravelMode, opts: Conduite = {}): TronconPaye[] {
+function tronconDe(s: EtatDuDepart, route: MapRoute, depuis: IdDeLieu, mode: TravelMode, opts: ConduiteDuDepart = {}): TronconPaye[] {
   const { plan, passage, peages, etapes, contourne } = devisDeTrajet(s, quiPart(s), route, depuis, mode, opts);
   return plan ? [{ route, mode, vers: otherEnd(route, depuis), jours: plan.days, passage: passage?.cost ? toBrass(passage.cost) : 0, billet: passage?.billet, peages, etapes, contourne }] : [];
 }
+
+/** Chaque façon de prendre la première route du départ en préparation (`modesDeLaRoute`) ; aucune sans lui. PUR. MyEdO/game#6516 */
+export function modesDuDepart(s: EtatDuDepart): ModeDuTrajet[] {
+  const ici = lieuDuGroupe(s);
+  const route = s.worldMap?.routes.find((r) => r.id === s.preparation?.route);
+  return ici && route ? modesDeLaRoute(s, route, ici.id) : [];
+}
+
+/** Celle que le groupe a choisie. PUR. */
+export const modeChoisi = (s: EtatDuDepart, modes = modesDuDepart(s)): ModeDuTrajet | undefined => {
+  const { mode, conduite } = s.preparation ?? {};
+  return modes.find((m) => m.mode.id === mode && (['bateau', 'allure', 'rythme'] as const).every((cle) => m.conduite?.[cle] === conduite?.[cle]));
+};
 
 /** Le départ en préparation, lu sur la carte : sa première route, le lieu qu'elle quitte, celui où le départ mène, par le
  *  chemin de sa compagnie au-delà d'elle (`cheminVers`), et ses prévisions, le retour compris quand il se reprend du bout ; `null` sans préparation, ou quand le groupe n'en tient plus le
@@ -134,9 +146,9 @@ export function expeditionsDepuis(s: EtatDuDepart, ici: IdDeLieu): ExpeditionEnV
   if (!s.tourDeCampagne) return [];
   const { distance, precedent, premierPas, cheminVers: cheminDIci } = routesDepuis(s, id, ici);
   const refus = new Map<string, RaisonDuRefus | null>();
-  const refusDuPas = ({ route, mode }: TronconPaye): RaisonDuRefus | null => {
-    const pas = `${route.id}/${mode}`;
-    if (!refus.has(pas)) refus.set(pas, refusDePartir({ ...s, preparation: { route: route.id, mode } }));
+  const refusDuPas = ({ route, mode, bateau }: TronconPaye): RaisonDuRefus | null => {
+    const pas = `${route.id}/${mode}/${bateau ?? ''}`;
+    if (!refus.has(pas)) refus.set(pas, refusDePartir({ ...s, preparation: { route: route.id, mode, ...(bateau ? { conduite: { bateau } } : {}) } }));
     return refus.get(pas) ?? null;
   };
   return [...precedent].flatMap(([lieu, route]): ExpeditionEnVue[] => {
@@ -148,7 +160,7 @@ export function expeditionsDepuis(s: EtatDuDepart, ici: IdDeLieu): ExpeditionEnV
     return [{
       lieu, vers: garanti(placeById(s.worldMap!, lieu), lieu, 'destination de l’expédition').label,
       distance: distanceDeRoute(garanti(distance.get(lieu), lieu, 'distance du lieu atteint'), false), jours: chemin.reduce((n, t) => n + t.jours, 0),
-      geste: { verbe: 'ouvrirLesPreparatifs', args: [premier.route.id, premier.mode, lieu] },
+      geste: { verbe: 'ouvrirLesPreparatifs', args: premier.bateau ? [premier.route.id, premier.mode, lieu, { bateau: premier.bateau }] : [premier.route.id, premier.mode, lieu] },
       refus: refusDuPas(premier),
     }];
   });
@@ -219,6 +231,8 @@ export interface RecrutementEnVue {
 /** Le départ en préparation, tel qu'un hôte le montre. */
 export interface DepartEnVue {
   vers: string;
+  /** Les façons de prendre la première route, chacune au geste qui la choisit, celle du groupe, et le lieu où elle s'arrête quand le départ va plus loin (`null` : au bout). */
+  voyage: { modes: ModeDuTrajet[]; choisi: ModeDuTrajet | undefined; jusqua: string | null };
   profil: string;
   saison: string;
   /** Les jours de l'aller, et ceux de tout le trajet, le séjour et le retour compris quand il se reprend du bout. */
@@ -347,6 +361,7 @@ export function departEnVue(s: EtatDuDepart): DepartEnVue | null {
   const lu = departLu(s);
   if (!lu) return null;
   const { route, vers, mode, voyageurs, previsions } = lu;
+  const [modes, bout] = [modesDuDepart(s).map((m) => ({ ...m, geste: choix('mode', m.id) })), otherEnd(route, lu.depuis)];
   const cat = catalogueDu(s);
   const aFlot = vaSurLEau(mode, cat);
   const etals = etalsDuLieu(s, s.compagnieDuGroupe);
@@ -373,6 +388,7 @@ export function departEnVue(s: EtatDuDepart): DepartEnVue | null {
   const { min, max, pas } = bornesDeLEpargne(s);
   return {
     vers: garanti(placeById(s.worldMap!, vers), vers, 'destination du départ').label,
+    voyage: { modes, choisi: modeChoisi(s, modes), jusqua: bout === vers ? null : garanti(placeById(s.worldMap!, bout), bout, 'bout de la première route').label },
     profil: profilDeVoyageDeLaRoute(s.worldMap, route.id, cat).label, saison: saisonDeLaRoute(s, route.id, cat).label,
     aller: lu.aller, jours: previsions.jours, allerRetour: previsions.allerRetour, bouches,
     preparatifs: previsions.preparatifs.map(enVue),
@@ -408,10 +424,10 @@ function refusDePartir(s: Jeu): RaisonDuRefus | null {
 }
 
 /** L'ordre de marche du départ `route` en `mode`, sous un tour de campagne ; `null` hors du tour. */
-function marcheDuDepart(s: Jeu, { route: id, mode }: DepartEnPreparation): Extract<OrdreDeCampagne, { verbe: 'deplacer' }> | null {
+function marcheDuDepart(s: Jeu, { route: id, mode, conduite }: DepartEnPreparation): Extract<OrdreDeCampagne, { verbe: 'deplacer' }> | null {
   const ici = lieuDuGroupe(s);
   const route = s.worldMap?.routes.find((r) => r.id === id);
-  return s.tourDeCampagne && ici && route ? { verbe: 'deplacer', route: id, vers: { lieu: otherEnd(route, ici.id) }, mode } : null;
+  return s.tourDeCampagne && ici && route ? { verbe: 'deplacer', route: id, vers: { lieu: otherEnd(route, ici.id) }, mode, ...(conduite?.bateau === undefined ? {} : { bateau: conduite.bateau }) } : null;
 }
 
 export function creerActionsDesPreparatifs(get: Get, set: Set) {
@@ -426,7 +442,7 @@ export function creerActionsDesPreparatifs(get: Get, set: Set) {
   } satisfies FabriqueDuNoyau;
 }
 
-/** Le corps des choix du départ en préparation : acheter ce qui manque d'un préparatif, ou de tous, l'argent gardé au
+/** Le corps des choix du départ en préparation : comment prendre la route, acheter ce qui manque d'un préparatif, ou de tous, l'argent gardé au
  *  cas où, et le recrutement au poste que nul ne tient. */
 export function choixDesPreparatifs(get: Get, set: Set) {
   return {
@@ -440,6 +456,11 @@ export function choixDesPreparatifs(get: Get, set: Set) {
         set({ preparation: null });
         faireLesEmplettes(get(), get, compagnieDuGroupe, emplettes);
         set({ preparation });
+      },
+      mode: (id) => {
+        const s = get();
+        const { mode, conduite } = garanti(modesDuDepart(s).find((m) => m.id === id), id, 'mode du départ');
+        set({ preparation: { ...garanti(s.preparation, 'preparatifs', 'départ en préparation'), mode: mode.id, conduite: conduite ?? undefined } });
       },
       poste: (poste) => {
         if (poste !== null) sonderLeLieu(get, set, garanti(recrutementDuGroupe(get()), 'preparatifs', 'lieu de recrutement'), { activite: poste });

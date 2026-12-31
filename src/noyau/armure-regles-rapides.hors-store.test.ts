@@ -21,7 +21,7 @@ import { ouvrirLaPoursuite } from './pursuitFlow';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { composerLeJeu } from '../hote/catalogue';
-import { reglerUneRegleMaison, remettreUneRegleMaison } from '../hote/reglesMaison';
+import { reglerUneRegleDeLaPartie } from '../hote/reglesMaison';
 import { sourceDeLaGraine } from './rollSeam';
 
 const REGLE = 'armure-regles-rapides';
@@ -84,12 +84,14 @@ describe('les possessions se convertissent aux coutures du noyau', () => {
   it('la bascule convertit le groupe et les possessions, et désactiver ne rend pas les pièces (`patchDeLEquipement`)', () => {
     const banc = ouvrirLeBanc();
     banc.setState({ party: [heros('a', [objet('heaume'), objet('plastron')])], possessions: [mule([objet('cotte-de-mailles', false)])] });
-    const reglees = reglerUneRegleMaison(null, {}, partieDuBanc(banc), REGLE, true);
-    expect(reglees).toEqual({ [REGLE]: true });
+    const regles = () => banc.getState().catalogue.composition.regles;
+    reglerUneRegleDeLaPartie(partieDuBanc(banc), REGLE, true);
+    expect(regles()).toEqual({ [REGLE]: true });
     expect(armures(herosDe(banc, 'a').items)).toEqual(['armure-lourde']);
     expect(herosDe(banc, 'a').armour.tete).toBe(3);
     expect(armures(banc.getState().possessions[0].items)).toEqual(['armure-moyenne']);
-    expect(remettreUneRegleMaison(null, reglees!, partieDuBanc(banc), REGLE)).toEqual({});
+    reglerUneRegleDeLaPartie(partieDuBanc(banc), REGLE);
+    expect(regles()).toEqual({});
     expect(armures(herosDe(banc, 'a').items)).toEqual(['armure-lourde']);
   });
 
@@ -97,7 +99,7 @@ describe('les possessions se convertissent aux coutures du noyau', () => {
     const banc = ouvrirLeBanc();
     banc.setState({ party: [heros('a')] });
     ouvrirLaPoursuite(banc.getState, banc.setState, { fuyards: [{ id: 'a' }], poursuivants: [{ id: 'x' }], fiches: [heros('x', [objet('heaume'), objet('plastron')])], distance: 5 });
-    reglerUneRegleMaison(null, {}, partieDuBanc(banc), REGLE, true);
+    reglerUneRegleDeLaPartie(partieDuBanc(banc), REGLE, true);
     expect(fichesDeLaCourse(banc.getState()).map((f) => armures(f.items))).toEqual([['armure-lourde']]);
   });
 

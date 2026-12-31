@@ -1,4 +1,5 @@
 /** Les Entreprises des essais, livre et catalogue. */
+import { TABLE_DES_IMPAYES } from './creances';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -16,7 +17,7 @@ import { draineEtapes, type ChoisitCle, type PoseDe, jetSansEffet, tomberLesDes 
 import type { CascadeStep } from './pendings/cascade';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { activiteDuVerbe } from './verdictsDInterlude/accueil';
-import { entrepriseDe, entrepriseDuHeros, sourcesDeLEntreprise, TABLE_DES_IMPAYES } from './entreprises';
+import { entrepriseDe, entrepriseDuHeros, sourcesDeLEntreprise } from './entreprises';
 import { payerLeTravail } from './travailDesCompagnies';
 import { semaineCourante } from '../engine/gages';
 import { garanti } from '../lib/garanti';

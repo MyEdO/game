@@ -19,6 +19,7 @@ import { cotisationDeLaCompagnie, creditBourse, payFromGroup, refusDuMontant } f
 import { compagnieParId, detachesDeLaCompagnie, employeurDuGroupe, enLice, membresDebout } from './compagnies';
 import type { IdDeCompagnie, IdDeHeros, IdDeRumeurACeder } from './designations';
 import type { Compagnie, Jeu } from './etat';
+import { butsDe } from './profilsDeCompagnie';
 import { grantFavor } from './favorFlow';
 import type { Get, Set } from './flowTypes';
 import { griefsDuMonde } from './griefs';
@@ -70,13 +71,10 @@ const aApprendre = (s: Jeu, de: IdDeCompagnie, vers: IdDeCompagnie, lieu: IdDeLi
 const duMemeBord = (s: Jeu, a: Compagnie, b: Compagnie): boolean => (a.faction !== undefined && a.faction === b.faction)
   || [[a, b], [b, a]].some(([maitre, autre]) => detachesDeLaCompagnie(s, maitre.id).some((h) => h.gages?.detacheDe === autre.id));
 
-/** Les ordres du profil de la compagnie `c`, `undefined` à qui n'en suit pas. PUR. */
-const ordresDe = (s: Jeu, c: Compagnie) => (c.pilotage ? s.profilsDeCompagnie[c.pilotage.profil]?.ordres : undefined);
-
 /** La compagnie `c` saurait-elle se servir de la rumeur `r` : tenue par un siège, de toute rumeur ; de l'IA, de celle d'un
  *  site, quand son profil explore, et de celle d'une garnison, quand il conquiert. PUR. */
 const saitSenServir = (s: Jeu, c: Compagnie, r: RumeurQuiVoyage): boolean =>
-  estTenueParUnSiege(s, c.id) || (r.genre !== 'detenteur' && (ordresDe(s, c)?.buts[r.genre === 'site' ? 'explorer' : 'conquerir'] ?? 0) > 0);
+  estTenueParUnSiege(s, c.id) || (r.genre !== 'detenteur' && (butsDe(s, c)?.[r.genre === 'site' ? 'explorer' : 'conquerir'] ?? 0) > 0);
 
 /** Ce que la compagnie `vers` paie à la compagnie `de` la rumeur `r`, en sous de cuivre (règle `rumeur-prix`) ; `null` : elle se
  *  donne, entre gens du même bord (`duMemeBord`), à qui ne saurait s'en servir, ou règle éteinte. Valeur maison. PUR.
@@ -86,7 +84,7 @@ const prixDeLaRumeur = (s: EtatDuPassage, de: Compagnie, vers: Compagnie, r: Rum
 
 /** Pourquoi la compagnie de l'IA `c` ne paie pas `prix`, la réserve de son profil gardée (`ordres.reserve`). PUR. */
 const refusDeLAcheteuse = (s: EtatDuPassage, c: Compagnie, prix: number): RaisonDuRefus | null =>
-  (refusDuMontant(s, fromBrass(prix + (ordresDe(s, c)?.reserve ?? 0)), { compagnie: c.id }) ? { motif: 'contrepartieInsolvable', compagnie: dataLabel(c.label), montant: fromBrass(prix) } : null);
+  (refusDuMontant(s, fromBrass(prix + ((c.pilotage && s.profilsDeCompagnie[c.pilotage.profil]?.ordres?.reserve) ?? 0)), { compagnie: c.id }) ? { motif: 'contrepartieInsolvable', compagnie: dataLabel(c.label), montant: fromBrass(prix) } : null);
 
 /** Personne de la compagnie `c` n'est debout pour toucher `prix` ; `null` : quelqu'un l'est. PUR. */
 const refusDuReceveur = (s: EtatDuPassage, c: Compagnie, prix: number): RaisonDuRefus | null =>

@@ -13,7 +13,7 @@ import type { EtatDeJeu } from './etat';
 import type { Get } from './flowTypes';
 import type { Jeton, Plateforme } from './plateforme';
 import type { ProprietaireDuJeu } from './proprietaireDuJeu';
-import { appliquerLIntentionDUnSiege, intentionAuJeu, refusDeLIntention } from './intentionsDeSiege';
+import { appliquerLIntentionDUnSiege, intentionAuJeu, refusDeLIntention, refusSousUneAutreFenetre } from './intentionsDeSiege';
 import { refuserGeste } from './refusVisible';
 import { entrerDansLaSceneConstruite, lancerLeScenario, type EntreeEnScene, type LancementDeScenario } from './lancementDeScenario';
 import { bus, EVT } from './bus';
@@ -38,6 +38,9 @@ import type { StepId } from './creation/choixDuBrouillon';
 import type { GesteDuBrouillon } from './creation/pagesDeLaCreation';
 import type { JeuDeLHote, MachinerieDuNoyau } from './machinerieDuNoyau';
 import { appeler, brancheePour, brancher, demander, fermer, ouvrirLesAppels, poserLInstantane, suspendre, type ResultatDeLAppel } from './partie/appels';
+import { refusDOuvrirLeFlow } from './effets/effets';
+import { jouerLArrivee } from './entreeEnScene';
+import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { jouerLeFlowDeScene, refusDeGererUnLieuDeReserve, remettreLesDotations, sousLAutorite, type DemandeDeDotation, type FlowFourni } from './partie/gestes';
 
 /** Une intention : l'appel d'une action du noyau, au nom du siège `siege` s'il est posé. */
@@ -79,7 +82,8 @@ export interface Partie {
    *  l'état (`get()[type]`), celle qu'un invité a enrobée pour la demander à l'hôte (`transmettreLesIntentions`).
    *  Une intention que son siège ne joue pas (`refusDeLIntention` : un verbe `monde` hors du siège du monde, chez l'hôte
    *  un verbe `invité` ou de jet que sa route refuse au siège local, et chez un invité une intention qui porte un siège
-   *  ou un verbe `hôte`) se refuse (`refuserGeste`), l'issue reste `'appliquee'`. */
+   *  ou un verbe `hôte`), ou qui joue une fenêtre sous celle que l'arbitre montre (`refusSousUneAutreFenetre`), se refuse
+   *  (`refuserGeste`), l'issue reste `'appliquee'`. */
   envoyer: (intention: Intention) => ResultatDeLAppel;
   /** Lance un scénario construit par l'hôte (`lancerLeScenario`), comme tout appel : ce que le lancement émet
    *  et écrit revient dans SON résultat. */
@@ -89,6 +93,9 @@ export interface Partie {
   entrer: (entree: EntreeEnScene) => ResultatDeLAppel;
   /** Pose le groupe là où l'hôte le mène hors du pas à pas (`poserLeGroupe`) : le visiteur d'une ville. */
   poserLeGroupe: (lieu: Pt) => ResultatDeLAppel;
+  /** Joue l'arrivée du groupe dans sa scène (`jouerLArrivee`) : le Flow `flow` qu'elle lui vaut, puis les déclencheurs de sa
+   *  case, à la clôture de l'accueil. */
+  jouerLArrivee: (flow: FlowDeScene) => ResultatDeLAppel;
   /** Joue un Flow fourni par l'hôte dans la scène d'exploration courante ; son `prix` s'encaisse avant lui, refusé quand les
    *  bourses ne le couvrent pas (`refusDuMontant`) ; `commun`, ce qu'il pose l'est à toute la partie (`donnerAuxAutresBandes`). */
   jouerLeFlowDeScene: (fourni: FlowFourni) => ResultatDeLAppel;
@@ -179,7 +186,8 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
       let refusDuSiege: RaisonDuRefus | undefined;
       const resultat = appeler(appels, 'envoyer', () => {
         if (get().recapAjourne) set({ recapAjourne: false });
-        const refus = refusDeLIntention(get(), intention);
+        const refus = refusDeLIntention(get(), intention)
+          ?? (intention.siege === undefined && get().net.mode !== 'invite' ? refusSousUneAutreFenetre(get(), intention.type, intention.args) : null);
         if (refus) {
           refuserGeste(get, set, refus);
           return 'appliquee';
@@ -198,13 +206,18 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
       return 'appliquee';
     }),
     entrer: (entree) => appeler(appels, 'entrer', () => {
-      entrerDansLaSceneConstruite(get, entree);
+      entrerDansLaSceneConstruite(get, set, entree);
       return 'appliquee';
     }),
     poserLeGroupe: (lieu) => appeler(appels, 'poserLeGroupe', () => {
       poserLeGroupe(get, set, lieu);
       return 'appliquee';
     }),
+    jouerLArrivee: (flow) => demander(appels, 'jouerLArrivee', () => sousLAutorite(get, () => {
+      const refus = refusDOuvrirLeFlow(get(), flow);
+      if (!refus) jouerLArrivee(get, set, flow);
+      return refus;
+    })),
     jouerLeFlowDeScene: (fourni) => demander(appels, 'jouerLeFlowDeScene', () => jouerLeFlowDeScene(get, set, fourni)),
     installerLeReserviste: (id, logement) => demander(appels, 'installerLeReserviste', () => {
       const s = get();

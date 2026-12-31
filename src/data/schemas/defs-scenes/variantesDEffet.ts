@@ -45,7 +45,6 @@ import { LIEUX_DU_PROJET } from '../grammaire/route';
 import {
   customStatblockSchema,
   DIALOGUES_DE_LA_SCENE,
-  ENTITES_DE_LA_SCENE,
   MARCHANDS_DE_LA_SCENE,
   offreDeTaverneSchema,
   PERSONNAGES_DE_LA_SCENE,
@@ -514,15 +513,6 @@ export const setDoorSchema = nommerChamps(z.strictObject({
   }
 }), { type: { label: "type"  }, x: { label: "abscisse" }, y: { label: "ordonnée" }, side: { label: "côté"  }, z: { label: "étage" }, open: { label: "ouvert" }, revealed: { label: "révélé" }, attempted: { label: "tentative effectuée" } });
 
-/** Repositionne (ANIMÉ) ou RETIRE une entité de scène posée — mise en scène scriptée (#701 : fuite,
- *  entrée, disparition d'un figurant). `to` = case cible (repositionnement) ; `remove` = l'entité
- *  quitte la scène (après `to` si fourni = fuite-puis-disparition). Entité introuvable = no-op. */
-export const moveEntitySchema = nommerChamps(z.strictObject({
-  type: z.literal('moveEntity'),
-  id: ref(ENTITES_DE_LA_SCENE),
-  to: ptSchema.optional(),
-  remove: z.boolean().optional(),
-}), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, to: { label: "destination" }, remove: { label: "retirer" } });
 
 /** Le son joué, au registre audio : FORME DE SORTIE déclarée nue (patron `sortSchema`). */
 const sonJoueSchema: z.ZodType<string, string> = idDe('son');

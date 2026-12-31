@@ -2,6 +2,7 @@
 import { emplacementsDuGroupe, personnagesDeScene } from './monde/acteurDeScene';
 import { beforeEach, expect } from 'vitest';
 import { poserLEtat } from '../engine/poseDesEtats';
+import { TABLES_DE_VOYAGE } from '../engine/travelTables';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import { lesDesA } from './battleRng.testkit';
@@ -39,9 +40,9 @@ function poserLesFixtures(): void {
       effects: [{ trigger: 'onVehiculeBrise', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'subirUnProbleme', id: { id: 'patinage-de-test' } }] } } }] },
     { id: 'bete-de-joug-de-test', type: 'traits', label: 'Bête de joug', source: SOURCE, effects: [{ trigger: 'onSlain', on: { station: { id: 'nacelle-de-test' }, enMarche: true }, flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'subirUnProbleme', id: { id: 'glissade-de-test' } }] } } }] }] as never);
   poserLeDataset('etats', (l) => [...l, { id: 'patine-de-test', type: 'etats', label: 'Patine', source: SOURCE, nonCumulable: true, aLEcheance: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'subirUnProbleme', id: { id: 'glissade-de-test' } }] } } }] as never);
-  poserLeDataset('problemesVehicule', (l) => [...l,
-    { id: 'patinage-de-test', label: 'Patinage', source: SOURCE, vehicleOps: [{ op: 'condition', id: { id: 'patine-de-test' }, durationRounds: 1 }] },
-    { id: 'glissade-de-test', label: 'Glissade', source: SOURCE, victimes: [{ crewTarget: { stations: ['nacelle-de-test'] }, ops: [{ op: 'wounds', amount: 4, ignoreTB: true, ignoreAP: true }] }] }] as never);
+  poserLeDataset('effectTables', (l) => l.map((table) => (table.id !== TABLES_DE_VOYAGE.vehicule ? table : { ...table, entries: [...table.entries,
+    { id: 'patinage-de-test', label: 'Patinage', min: null, max: null, desc: 'Fixture.', ops: [{ op: 'condition', id: { id: 'patine-de-test' }, durationRounds: 1 }] },
+    { id: 'glissade-de-test', label: 'Glissade', min: null, max: null, desc: 'Fixture.', ops: [], victimes: [{ crewTarget: { stations: ['nacelle-de-test'] }, ops: [{ op: 'wounds', amount: 4, ignoreTB: true, ignoreAP: true }] }] }] })) as never);
   poserLeDataset('stations', (l) => [...l,
     { id: 'nacelle-de-test', type: 'stations', label: 'Nacelle', desc: 'Fixture.', source: SOURCE, passive: [{ op: 'grantTrait', trait: { id: 'menage-de-test' } }] },
     { id: 'banc-de-test', type: 'stations', label: 'Banc', desc: 'Fixture.', source: SOURCE },

@@ -178,7 +178,6 @@ describe('un enjeu porte sa RÈGLE (#1117)', () => {
       lieuxServices,
       methodesDIntrigue,
       navalTraits: NAVAL_TRAITS,
-      incidentsMonture: collectionDuCatalogue('incidentsMonture', catalogueDuProcessus()),
     };
     const muettes: string[] = [];
     for (const e of STAKES) {

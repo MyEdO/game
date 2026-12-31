@@ -13,7 +13,7 @@
  * (`remplacerAncre`), les nœuds de même prose et de même cible d'un seul geste ; le compte TEXTUEL est confronté au
  * compte STRUCTUREL.
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sigleDe } from '../../raw/_lib.mjs';
@@ -142,11 +142,11 @@ function prouverLaLecture(entree, cible, lecteur) {
  * JOUE une migration dont chaque cible rend la desc entière (`prouverLaLecture`) : `tables` porte, par document, ses
  * cibles `id → cible`. Chaque entrée d'une racine liste se migre seule (`migrerParAdressesFigees`), l'ancre d'une prose
  * que deux entrées portent restant unique dans la sienne ; une racine objet est une seule entrée. Une preuve qui
- * échoue : aucun document n'est écrit, sortie 1 nominative.
+ * échoue : aucun document n'est écrit, sortie 1 nominative. Un document parti dans un autre n'a plus de cible.
  * @param {...Readonly<Record<string, Readonly<Record<string, object>>>>} tables
  */
 export function jouerParLecture(...tables) {
-  const bilans = [...new Set(tables.flatMap(Object.keys))].map((fichier) => {
+  const bilans = [...new Set(tables.flatMap(Object.keys))].filter((fichier) => existsSync(path.join(ROOT, fichier))).map((fichier) => {
     const cibles = Object.assign({}, ...tables.map((table) => table[fichier]));
     const chemin = path.join(ROOT, fichier);
     const brut = readFileSync(chemin, 'utf8');

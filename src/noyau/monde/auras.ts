@@ -15,7 +15,7 @@ import { groupesDe, groupMatch } from '../../engine/groups';
 import type { OpPassive } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { PassiveMod } from '../../engine/ops/passifs';
 import { cleDuDonDeQualite } from '../../engine/passifsDObjet';
-import { donsRetenus, qualitesQuiServent } from '../../engine/pieceDArmure';
+import { donsRetenus, lecteurDePassifsDeQualite, qualitesQuiServent } from '../../engine/pieceDArmure';
 import { estLieeAuMaitre, type Possession } from '../../engine/possession';
 import { itemFromTrappingById } from '../../engine/items/gabarit';
 import { passifsDeLaFiche, resolveQualities, sourceDeLaQualite, type ResolvedQuality } from '../../engine/qualities/dispatch';
@@ -97,6 +97,9 @@ const aurasDeLObjet = (it: ItemInstance, qualites: readonly ResolvedQuality[], p
     rangeM: op.rayonRunique ? op.rayonRunique * rayonDuGenre(q, it, cat) : porteur ? PORTEE_D_UN_ACTEUR(porteur, op, cat) : 0,
   }])));
 
+/** L'objet a-t-il une Qualité qui émet une aura ? */
+const emetUneAura = lecteurDePassifsDeQualite((op) => op.op === 'aura');
+
 /** Les auras que la fiche de l'objet posé `it` émet à son rayon (`rangeM`). DPG 26 l.43 */
 const aurasDeLaFiche = (it: ItemInstance): (AuraEmise & { cle: unknown })[] =>
   passifsDeLaFiche(it).flatMap((op) => (op.op === 'aura' && typeof op.rangeM === 'number' && it.trappingId
@@ -126,7 +129,7 @@ export function sourcesDesAuras(combatants: readonly Combatant[], poses: readonl
       return [
         {
           de: c, porteur: c, auras: auras.filter(({ aura }) => aura.objet === undefined),
-          objets: [...(c.items ?? []).filter((it) => !it.destroyed).map((it) => aurasDeLObjet(it, qualitesQuiServent(c, it, cat), c, cat)), ...aurasDeLaPiece(c, cat)],
+          objets: [...(c.items ?? []).filter((it) => !it.destroyed && emetUneAura(it, cat)).map((it) => aurasDeLObjet(it, qualitesQuiServent(c, it, cat), c, cat)), ...aurasDeLaPiece(c, cat)],
         },
         ...auras.flatMap((a) => {
           const pos = a.aura.objet === undefined ? undefined : caseDeLObjet(a.aura.objet, combatants, poses);

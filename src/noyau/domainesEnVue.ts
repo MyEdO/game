@@ -26,7 +26,17 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { libelleDAction } from './monde/usable';
 import { estLeMJ } from './sieges';
 import { nomEnVue } from './visionDuGroupe';
-import { commerceDuLieu, lieuDuGroupe, placeServices, richesseDuLieu, serviceIcon, tailleDuLieu, type PlaceService } from './worldMap';
+import type { IdDeLieu } from '../lib/idDeLieu';
+import {
+  commerceDuLieu,
+  lieuDuGroupe,
+  placeServices,
+  richesseDuLieu,
+  serviceIcon,
+  tailleDuLieu,
+  type PlaceService,
+  lieuxDeLaVille,
+} from './worldMap';
 import { visiblePlaces } from './routesDuPlan';
 
 type Etat = Jeu & Partial<CatalogueDeLaPartie>;
@@ -78,7 +88,7 @@ export function domainesEnVue(s: Etat) {
   const contexte = condCtx(() => s);
   const cat = catalogueDu(s);
   const duGroupe = new Set(biensDesHeros(s).map(({ ref }) => cleDuNoeud(ref)));
-  const vue = { cat, ravitaillementEchange: s.ravitaillementEchange, niveauxEffectifs: niveauxEffectifs(s) };
+  const vue = { cat, colonie: (lieu: IdDeLieu) => lieuxDeLaVille(s.worldMap, lieu), ravitaillementEchange: s.ravitaillementEchange, niveauxEffectifs: niveauxEffectifs(s) };
   return visiblePlaces(s.worldMap, contexte).map((lieu) => {
     const { id } = lieu;
     const auLieu = contexte.monde ? { ...contexte, monde: { ...contexte.monde, lieuEvalue: id } } : contexte;

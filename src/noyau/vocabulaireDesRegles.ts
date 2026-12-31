@@ -302,7 +302,7 @@ export { type Sexe } from '../data/schemas/grammaire/valeurs/apparence';
 export {
   bonusDe,
   charModLines,
-  effectiveArmourAt,
+
   effectiveChar,
   effectiveMaxWounds,
   forceDuPorteur,

@@ -1,0 +1,66 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "console-de-l-accueil"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "brun",
+      "palette": "bois",
+      "matiere": "prop--noyer"
+    },
+    {
+      "nom": "jade",
+      "palette": "vegetal",
+      "matiere": "prop--toile-bleu-vert"
+    },
+    {
+      "nom": "cuivre",
+      "palette": "metal2",
+      "matiere": "prop--cuivre"
+    },
+    {
+      "nom": "papier",
+      "palette": "vet2",
+      "matiere": "prop--papier"
+    },
+    {
+      "nom": "cuir",
+      "palette": "cuir",
+      "matiere": "prop--cuir-tanne"
+    },
+    {
+      "nom": "cire",
+      "palette": "vet2",
+      "matiere": "prop--cire"
+    },
+    {
+      "nom": "or",
+      "palette": "metal2",
+      "matiere": "prop--or-fin"
+    },
+    {
+      "nom": "noir",
+      "palette": "corne",
+      "matiere": "prop--encre-noire"
+    },
+    {
+      "nom": "flamme",
+      "palette": "accent",
+      "matiere": "prop--braises"
+    }
+  ],
+  "glb": {
+    "sha256": "b373deea6f8a82c55d3f2c06ffc67ec3814e985c267af16857fec8e9e5704979",
+    "octets": 141656
+  }
+}

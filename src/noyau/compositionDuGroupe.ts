@@ -1,4 +1,5 @@
 /** La composition du groupe : engager, renvoyer, échanger. */
+import { gardienDuBateau } from './bateauDuVoyage';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { type EntreeDuJournal } from '../engine/journal';
 import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
@@ -650,13 +651,16 @@ function patchDuRetrait(s: Jeu, places: readonly PlaceDuHeros[], apres: Pick<Jeu
   };
 }
 
-/** Le héros `heroId` quitte la partie sans succession ni refus de siège, avec sa bourse et ses possessions. LDB 75 l.5 ;
+/** Le héros `heroId` quitte la partie sans succession ni refus de siège, avec sa bourse et ses possessions, hors le bateau qui porte
+ *  les siens (`gardienDuBateau`). LDB 75 l.5 ;
  *  LDB 06 l.482 ; MyEdO/game#5222 */
 export function laisserPartirLeHeros(get: Get, set: Set, heroId: string): void {
   remettreLesBiens(get, set, [heroId]);
   const s = get();
   const place = placeDuHeros(s, heroId);
-  if (place) set({ ...patchDuRetrait(s, [place], s), possessions: s.possessions.filter((p) => p.ownerId !== heroId) });
+  const garde = gardienDuBateau(s, heroId);
+  const possessions = s.possessions.flatMap((p) => (p.ownerId !== heroId ? [p] : p.uid === garde?.uid ? [{ ...p, ownerId: garde.ownerId }] : []));
+  if (place) set({ ...patchDuRetrait(s, [place], s), possessions });
 }
 
 /** Un allié du héros `heroId` (`alliesDuHeros`) quitte la partie avec sa bourse et ses biens (`laisserPartirLeHeros`) : son seul, ou

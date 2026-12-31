@@ -11,14 +11,6 @@ import { deDeLaTableTiree, findTableEntry } from '../../engine/tables';
 import { directionOpposee, sectionDuVent, VENT_DOMINANT, windForces } from '../../engine/navigationAuVent';
 import type { WindDirection } from '../../engine/navigationAuVent';
 import { deDuChangementDeCap, rangeesDuChangementDeCap, zoneDeLaTraversee } from '../../engine/seaNavigation';
-import {
-  evenementsDeBord,
-  deDesEvenementsDeBord,
-  evenementsDePort,
-  deDesEvenementsDePort,
-  paliersDeVoyageRapide,
-  deDuVoyageRapide,
-} from '../../engine/seaVoyage';
 import { meteosDuJourDeMer } from '../meteoDuLieu';
 import { faitDuDeplacement } from '../../engine/faitsDeJauge';
 import { decompterLeFacteur, dejaCompte, etatDeLaJauge, jaugesDuPorteur } from '../../engine/jauges';
@@ -46,9 +38,6 @@ import {
   METEO_QUI_EMPIRE,
   DIRECTION_DU_VENT,
   FACTEUR_DU_BORD,
-  SEA_BOARD_EVENT_TABLE,
-  EVENEMENT_DE_PORT,
-  PALIER_RAPIDE,
   CHANGEMENT_DE_CAP,
 } from './tirages';
 import { noteSeaLine } from './journal';
@@ -166,32 +155,9 @@ export function zoneDuTrajet(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, depar
   return zoneDeLaTraversee(port(depart), port(arrivee), milles, catalogueDu(get()));
 }
 
-/** Les tables du voyage en mer. MDG 64 l.20-27 ; MDG 78 l.30-37, MDG 79 l.11, l.50, l.52-181 */
+/** Les tables du vent et du cap en mer. MDG 64 l.20-27 */
 export const tablesDuVoyageEnMer = memoParIdentite((cat: Catalogue) => {
   const tables = new Map<string, TableStepDef>();
-  if (cat['sea-events.json']) {
-    const bord = evenementsDeBord(cat);
-    tables.set(SEA_BOARD_EVENT_TABLE, {
-      label: t('step.seaBoardEvent'),
-      die: deDesEvenementsDeBord(cat),
-      rows: bord.map(({ id, min, max }) => ({ id, min, max })),
-      lines: (die) => [t('sv.boardEventLine', { label: findTableEntry(bord, die).label })],
-    });
-    const port = evenementsDePort(cat);
-    tables.set(EVENEMENT_DE_PORT, {
-      label: t('step.seaPortEvent'),
-      die: deDesEvenementsDePort(cat),
-      rows: port.map(({ id, min, max }) => ({ id, min, max })),
-      lines: (die) => [dataLabel(findTableEntry(port, die).label)],
-    });
-    const rapide = paliersDeVoyageRapide(cat);
-    tables.set(PALIER_RAPIDE, {
-      label: t('step.seaFastPalier'),
-      die: deDuVoyageRapide(cat),
-      rows: rapide.map(({ id, min, max }) => ({ id, min, max })),
-      lines: (die) => [dataLabel(findTableEntry(rapide, die).label)],
-    });
-  }
   if (cat['sea-navigation.json']) {
     const { roseDesVents } = sectionDuVent(cat);
     tables.set(DIRECTION_DU_VENT, {

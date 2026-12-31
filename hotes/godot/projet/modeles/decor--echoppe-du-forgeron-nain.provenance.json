@@ -1,0 +1,13 @@
+{
+  "model": "decor--echoppe-du-forgeron-nain.glb",
+  "model_sha256": "739eb6bb5cb7bd5882c2f29f14390a2c9e261d60f0c7ad37e5b3850134e1f89a",
+  "importe_le": "2026-12-29",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

@@ -1,0 +1,21 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "grande-tete-d-ancetre"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "granit",
+      "palette": "corps",
+      "matiere": "prop--granit-taille"
+    }
+  ],
+  "glb": {
+    "sha256": "5ff4fe21062c5184b7bc4336af65c60870d80a53def31c29ef2af32eed230946",
+    "octets": 34688
+  }
+}

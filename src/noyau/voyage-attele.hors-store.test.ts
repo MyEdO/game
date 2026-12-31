@@ -423,7 +423,7 @@ describe('Montures & attelages (EDOC 040-047, règle optionnelle voyage-allures)
       });
       const st = banc.getState();
       expect(etapes.some((e) => e.kind === 'rythmeForceATerre'), 'le km d’allure forcée pose son Test de Conduite d’attelage').toBe(true);
-      if (st.journal.some((l) => l.sorte === 'donnee' && l.cible.category === 'problemesVehicule')) problem = true;
+      if (st.journal.some((l) => l.sorte === 'donnee' && l.cible.category === 'effectTableRows')) problem = true;
       // Fin de trajet propre : arrivé, ou dégradé à pied (véhicule hors d'usage), ou halte de nuit.
       while (banc.getState().pendingRest && banc.getState().travelPlan) sleepThroughHalt();
     }

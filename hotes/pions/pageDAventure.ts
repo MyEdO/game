@@ -3,7 +3,6 @@ import { dessin, rendre as renduDe, type Configuration, type Piece } from './ren
 import { ErreurDeGeste } from '../../src/hote/partie';
 import type { PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { jouerUnReglage } from '../../src/hote/reglages';
-import { reglesDuStockage } from '../../src/hote/reglesMaison';
 import { t } from '../../src/i18n';
 import { ajusterLaScene } from '../kit/ecran';
 import { brancherLesElements } from '../kit/elements';
@@ -90,7 +89,7 @@ export function monterLAventure<const C extends Catalogue>({ taille: preference,
     if ('reglages' in choix) return tenirLaPause(choix.reglages ? { rangs: [0] } : null);
     if (!('type' in choix)) return;
     try {
-      jouerUnReglage(STOCKAGE_DE_LA_PAGE, reglesDuStockage(STOCKAGE_DE_LA_PAGE), choix, null);
+      jouerUnReglage(STOCKAGE_DE_LA_PAGE, null, choix, null);
     } catch (e) {
       if (!(e instanceof ErreurDeGeste)) throw e;
     }

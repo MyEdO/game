@@ -20,6 +20,7 @@
 import { CHAR_LABELS, type CharKey, type Combatant } from './types';
 import { bonus, caracDeProfil } from './characteristics';
 import { advancementLabel, refLabel, type AdvancementRef } from '../data/schemas/catalogue/libelles';
+import { memoParIdentite } from '../lib/memoParIdentite';
 import { entreesDeNiveau, niveauDuPorteur, niveauxProlonges, premierNiveau, type NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
 import { rangDeLEmplacement } from '../data/schemas/grammaire/avancement';
@@ -137,14 +138,22 @@ export const parcoursDonne = (careerId: string, talentId: string, cat: Catalogue
 /** Ce que les emplacements d'un Niveau de Carrière lisent : son rang, ses Compétences, ses Talents, et l'id d'un alternatif. */
 export type EmplacementsDuNiveau = Pick<NiveauDeCarriere, 'niveau' | 'skills' | 'talents'> & Partial<Pick<NiveauDeCarriere, 'id' | 'alternatifA'>>;
 
+/** Ce que la référence `ref` d'une liste de carrière donne à son emplacement, lue une fois par catalogue. */
+const lecteurDEmplacement = (category: 'skills' | 'talents') => memoParIdentite((cat: Catalogue) => memoParIdentite((ref: AdvancementRef) => lireLEmplacement(category, ref, cat)));
+const EMPLACEMENTS = { skills: lecteurDEmplacement('skills'), talents: lecteurDEmplacement('talents') };
+
+function lireLEmplacement(category: 'skills' | 'talents', ref: AdvancementRef, cat: Catalogue, maitre?: Pick<Combatant, 'skills'>) {
+  const options = slotOptionsFromRef(category, ref, cat, maitre); // DIRECT depuis la structure (zéro re-parse)
+  const entry = advancementLabel(category, ref, cat); // libellé d'AFFICHAGE seulement (formateur)
+  return { entry, options, needsChoice: options.length > 1 || options.some((o) => o.wildcard && !o.toutes) };
+}
+
 function slotsOfLevel(level: EmplacementsDuNiveau, kind: 'skill' | 'talent', cat: Catalogue, maitre?: Pick<Combatant, 'skills'>): CareerSlot[] {
   const refs = kind === 'skill' ? level.skills : level.talents;
   const category = kind === 'skill' ? 'skills' : 'talents';
   return refs.map((ref, i) => {
-    const options = slotOptionsFromRef(category, ref, cat, maitre); // DIRECT depuis la structure (zéro re-parse)
-    const entry = advancementLabel(category, ref, cat); // libellé d'AFFICHAGE seulement (formateur)
-    const needsChoice = options.length > 1 || options.some((o) => o.wildcard && !o.toutes);
-    return { key: `${positionDeSlot(level, kind, i)}:${resumeDesOptions(options)}`, niveau: level.niveau, kind, entry, options, needsChoice };
+    const lu = maitre ? lireLEmplacement(category, ref, cat, maitre) : EMPLACEMENTS[category](cat)(ref);
+    return { key: `${positionDeSlot(level, kind, i)}:${resumeDesOptions(lu.options)}`, niveau: level.niveau, kind, ...lu };
   });
 }
 

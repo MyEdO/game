@@ -187,11 +187,17 @@ export const hommesDebout = (s: EtatDesCompagnies & { readonly catalogue?: Catal
  *  MyEdO/game#7467 */
 export const enLice = (s: Jeu, c: Compagnie): boolean => !c.vaincue && !c.cachee && hommesDebout(s, c.id) > 0;
 
-/** La faction `faction` compte-t-elle déjà toutes les compagnies que sa levée du réglage admet
+/** Le jeu compte-t-il déjà toutes les compagnies pilotées que son réglage admet (`ReglageDuTour.compagniesAuPlus`) :
+ *  nulle autre ne se lève. PUR. MyEdO/game#8005 */
+export const compagniesAuComplet = (s: Jeu): boolean =>
+  s.compagnies.filter((c) => c.pilotage).length >= (s.reglageDuTour?.compagniesAuPlus ?? Infinity);
+
+/** La faction `faction`, qui a une levée au réglage, ne lève-t-elle plus personne : le jeu est au complet
+ *  (`compagniesAuComplet`), ou elle compte déjà toutes les compagnies que sa levée admet
  *  (`LeveeDeFaction.plafond`), hors des compagnies franches qu'elle paie. MyEdO/game#5959 */
 export function leveeAuPlafond(s: Jeu, faction: Id<'faction'>): boolean {
   const levee = s.reglageDuTour?.levees?.[faction];
-  return levee !== undefined && s.compagnies.filter((c) => c.faction === faction && !c.franche).length >= levee.plafond;
+  return levee !== undefined && (compagniesAuComplet(s) || s.compagnies.filter((c) => c.faction === faction && !c.franche).length >= levee.plafond);
 }
 
 /** Les membres à refaire de la compagnie `id` : son effectif vivant (`effectifDeLaCompagnie`) hors de combat

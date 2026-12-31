@@ -108,6 +108,9 @@ export const drContreLeSortQuiVise = (c: Combatant, cat: Catalogue): LigneDeDR[]
   }),
 ];
 
+/** Les passifs projetés sur `c` que leur source empêche de cumuler avec ses pareils (`poolDeNonCumul`) : les auras des Sorts. LDB 46 l.122 */
+const projetesHorsCumul = (c: Combatant, cat: Catalogue): PassiveMod[] => (c.passifsProjetes ?? []).filter((m) => !m.kind && poolDeNonCumul(m.src, cat) !== undefined);
+
 /** L'effet `e` vaut-il à la Caractéristique du Test `ctx`, et, s'il ne joue qu'en mouvement, à un Test de déplacement ? */
 const viseLaCaracDuTest = (e: ActiveEffect, ctx: EtatTestCtx, cat: Catalogue): boolean =>
   (e.testModChar == null || e.testModChar === caracteristiqueDuTest(ctx, cat)) && (!e.testModMovementOnly || impliqueDeplacement(ctx, cat));
@@ -120,7 +123,7 @@ function drRetenus(c: Combatant, ctx: EtatTestCtx, cat: Catalogue, milieux: () =
   const retenus = retenirParPool([
     ...effetsAgissants(c).flatMap((e) => (!surReussite && e.testModDR && e.testModHand == null && viseLaCaracDuTest(e, ctx, cat) && effetDuTest(e, ctx, cat)
       ? [{ voie: 'effets' as const, label: e.label, value: e.testModDR, ref: cibleEnVue(effectRef(e)), pool: effectPool(e, cat) }] : [])),
-    ...drDeCesPassifs(c, passifsAvecLesTraits(c, cat), ctx, milieux, cat, surReussite).map((m) => {
+    ...drDeCesPassifs(c, [...passifsAvecLesTraits(c, cat), ...projetesHorsCumul(c, cat)], ctx, milieux, cat, surReussite).map((m) => {
       const { label, value, ref } = passivePartLine(m, montantDuTestMod(m), cat);
       const pool = poolDeNonCumul(m.src, cat);
       return { voie: pool !== undefined || (m.op.op === 'testMod' && m.op.usage !== undefined) ? 'effets' as const : 'passifs' as const, label, value, ref, pool };
@@ -147,13 +150,16 @@ function effectGlobalTestMod(e: ActiveEffect): number {
 
 /** Lignes des `testMod` GLOBAUX d'effets actifs, et de ceux du corps, de l'équipement, des maladies et des passifs d'effet
  *  (`passiveGlobalTestParts`), chacun borné à ses Tests (`effetDuTest`, `etatScopeApplies`) et au nom de son émetteur : les Sorts entre eux (LDB 46 l.122) et une même
- *  Prière (LDB 40 l.19) gardent meilleur bonus et pire pénalité (`retenirParPool`) ; le reste se somme (LDB 14 l.93).
+ *  Prière (LDB 40 l.19) gardent meilleur bonus et pire pénalité, leurs auras comprises (`projetesHorsCumul`, `retenirParPool`) ; le reste se somme (LDB 14 l.93).
  *  Hors du pool des États (LDB 16 l.13) et du gate `ignoreStatePenalties`. LDB 09 l.126 ; MSRC 56 l.9 ; ADE II 12 l.108 ; ADE II 21 l.481 */
 function lignesGlobalesDeTest(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): ModLine[] {
   const lignes: (ModLine & { pool?: string; lancement?: string })[] = effetsAgissants(c).filter((e) => effetDuTest(e, ctx, cat))
     .map((e) => ({ label: e.label, value: effectGlobalTestMod(e), famille: 'jet', ref: cibleEnVue(effectRef(e)), pool: effectPool(e, cat), lancement: e.lancement }));
   for (const m of passiveGlobalTestParts(c, cat)) {
     if (m.op.op === 'testMod' && etatScopeApplies(c, m.op, ctx, cat)) lignes.push({ ...passivePartLine(m, m.op.amount, cat), pool: poolDeNonCumul(m.src, cat) });
+  }
+  for (const m of projetesHorsCumul(c, cat)) {
+    if (m.op.op === 'testMod' && !m.op.unite && m.op.characteristic == null && etatScopeApplies(c, m.op, ctx, cat)) lignes.push({ ...passivePartLine(m, m.op.amount, cat), pool: poolDeNonCumul(m.src, cat) });
   }
   return retenirParPool(lignes.filter((l) => !malusTu(c, caracteristiqueDuTest(ctx, cat), l.value))).map(({ pool: _pool, lancement: _lancement, ...ligne }) => ligne);
 }
@@ -262,7 +268,7 @@ function dansSonTerrain(op: PassiveMod['op'], milieux: () => readonly string[], 
  *  les Sorts (`drRetenus`) et les auras de Trait (`lignesDAura`). LDB 46 l.122 ; CRB 071 l.507 ; CRB 074 l.39 ; CRB 087 l.15, l.79, l.85 ; CRB 084 l.47 ;
  *  CRB 115 l.11, l.96, l.292 ; `surReussite` : ceux de la seule réussite, Sorts compris. ADE3 34 l.55 */
 export function drPassifs(c: Combatant, ctx: EtatTestCtx, cat: Catalogue, milieux: () => readonly string[] = () => [], surReussite = false): LigneDeDR[] {
-  const projetes = drDeCesPassifs(c, c.passifsProjetes ?? [], ctx, milieux, cat, surReussite).filter((m) => !m.kind && !estAuraDeTrait(m)).map((m) => {
+  const projetes = drDeCesPassifs(c, c.passifsProjetes ?? [], ctx, milieux, cat, surReussite).filter((m) => !m.kind && !estAuraDeTrait(m) && poolDeNonCumul(m.src, cat) === undefined).map((m) => {
     const { label, value, ref } = passivePartLine(m, montantDuTestMod(m), cat);
     return { label, dr: value, famille: 'jet' as const, ref };
   });
@@ -273,12 +279,12 @@ export function drPassifs(c: Combatant, ctx: EtatTestCtx, cat: Catalogue, milieu
 /** Le passif projeté `m` vient-il d'une aura de Trait, qui ne se cumule pas ? LDB 85 l.262 ; CRB 115 l.96 */
 const estAuraDeTrait = (m: PassiveMod): boolean => m.src?.category === 'traits';
 
-/** Les modificateurs que projettent sur `c` les auras subies (`passifsProjetes`) au Test `ctx`, toutes en pourcentage, celles
- *  des Traits en DR (`estAuraDeTrait`) : la pire pénalité et le meilleur bonus (`retenirParPool`).
+/** Les modificateurs que projettent sur `c` les auras subies (`passifsProjetes`) au Test `ctx`, toutes en pourcentage hors celles des
+ *  Sorts (`projetesHorsCumul`), celles des Traits en DR (`estAuraDeTrait`) : la pire pénalité et le meilleur bonus (`retenirParPool`).
  *  LDB 85 l.262 ; CRB 115 l.96 */
 function lignesDAura(c: Combatant, unite: 'dr' | undefined, ctx: EtatTestCtx, cat: Catalogue): Extract<ModLine, { value: number }>[] {
   return retenirParPool((c.passifsProjetes ?? []).flatMap((m) =>
-    (!m.kind && m.op.op === 'testMod' && m.op.unite === unite && m.op.characteristic == null && (!unite || estAuraDeTrait(m)) && etatScopeApplies(c, m.op, ctx, cat)
+    (!m.kind && m.op.op === 'testMod' && m.op.unite === unite && m.op.characteristic == null && (unite ? estAuraDeTrait(m) : poolDeNonCumul(m.src, cat) === undefined) && etatScopeApplies(c, m.op, ctx, cat)
       ? [{ label: srcLabel(m.src, t('cond.natureAura'), cat), value: m.op.amount, famille: 'jet' as const, ref: cibleEnVue(m.src), pool: 'aura' }] : [])))
     .map(({ pool: _pool, ...ligne }) => ligne);
 }

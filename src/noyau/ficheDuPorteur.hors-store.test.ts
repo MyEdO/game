@@ -6,7 +6,7 @@
  */
 import { isEngin } from '../engine/structures';
 import { describe, it, expect } from 'vitest';
-import { enTeteDuPorteur, ficheDuCombattant, ficheDuPorteur } from './index';
+import { enTeteDuPorteur, ficheDuCombattant, ficheDuPorteur, paDeLaFiche } from './index';
 import { isVehicle } from '../engine/coque';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { itemLabel } from '../engine/items/don';
@@ -173,7 +173,21 @@ describe('la fiche en données (#4574)', () => {
 
   it('l’armure par localisation : son id et son nom', () => {
     auLancement('dome', (etat) => {
-      expect(ficheDuPorteur(etat, 'enemy-enc-dome-1')?.armure[0]).toEqual({ localisation: { id: 'tete', nom: 'Tête' }, pa: 3 });
+      expect(ficheDuPorteur(etat, 'enemy-enc-dome-1')?.armure[0]).toEqual({ localisation: { id: 'tete', nom: 'Tête' }, pa: 3, contre: [] });
+    });
+  });
+
+  it('les PA qu’un effet réserve à un type ou une matière d’attaque se lisent à part (LDB 48 l.134 ; #6157)', () => {
+    auLancement('dome', (etat) => {
+      const h = structuredClone(etat.party[0]);
+      const tete = () => ficheDuCombattant(h, () => undefined, etat.catalogue)!.armure.find((a) => a.localisation.id === 'tete');
+      const nue = tete()?.pa ?? 0;
+      const ctx = { auteurId: null, idNeuf: idsDeTest, catalogue: etat.catalogue, now: 0 };
+      applyOps(h, [{ op: 'ap', amount: 3, attackType: 'melee', durationRounds: 3 }], ctx);
+      expect(tete()).toMatchObject({ pa: nue, contre: [{ attaque: { type: 'melee' }, pa: nue + 3 }] });
+      expect(paDeLaFiche(tete()!)).toBe(`${nue} (${nue + 3} contre le corps à corps)`);
+      applyOps(h, [{ op: 'ap', amount: 2, attackType: 'melee', matiere: 'metal', durationRounds: 3 }], ctx);
+      expect(paDeLaFiche(tete()!)).toBe(`${nue} (${nue + 3} contre le corps à corps, ${nue + 5} contre le corps à corps en métal)`);
     });
   });
 });

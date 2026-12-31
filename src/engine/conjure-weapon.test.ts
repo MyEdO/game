@@ -49,6 +49,15 @@ describe('grantWeapon — objet temporaire (Arme aethyrique, Dégâts = BFM)', (
     expect(effectiveWeaponDamage(c.weapons[0], { bf: bonus(c.characteristics.force), passif: 0 })).toBe(4);
   });
 
+  it('désarmée, elle ne tombe ni ne se saisit : son Sort finit (MyEdO/game#5459)', () => {
+    for (const saisie of [false, true]) {
+      const c = mage(), voleur = { ...mage(), id: 'voleur' }, tombes: string[] = [];
+      applyOps(c, [{ op: 'grantWeapon', label: 'Arme conjurée', damage: 5 }], { auteurId: c.id, idNeuf: idsDeTest, defaultDurationRounds: 4 });
+      applyOps(c, [{ op: 'disarm', ...(saisie ? { saisie: true } : {}) }], { auteurId: voleur.id, caster: voleur, idNeuf: idsDeTest, armeVisee: c.weapons[0], onLacher: (_c, o) => tombes.push(o.uid) });
+      expect({ tombes, objets: c.items, effets: c.activeEffects ?? [], prise: voleur.items }).toEqual({ tombes: [], objets: [], effets: [], prise: [] });
+    }
+  });
+
   it('formes proposées : toutes les armes réelles des Spé connues, « Arme simple » incluse (≠ junk)', () => {
     const c = mage({ skills: [{ id: 'corps-a-corps', spec: 'base', advances: 10 }] as Combatant['skills'] });
     const ids = conjureFormOptions(c).map((f) => f.weapon); // f.weapon = id de trapping

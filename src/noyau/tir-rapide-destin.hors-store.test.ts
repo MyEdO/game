@@ -29,6 +29,7 @@ import { idDeLaDefense } from './defenseReactive.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
 import { COND } from '../engine/etatsNommes';
 import { emptyScene } from './monde/sceneNeuve';
+import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); seedBattleRng(3); });
@@ -105,35 +106,20 @@ describe('#4860 — le Destin ouvert par un Tir rapide de l’IA suspend la bouc
     });
   }
 
-  for (const mode of ['local', 'hote'] as const) for (const tireurs of [2, 1] as const) {
-    it(`${mode}, ${tireurs} tireur(s), séquence du coup close avant le Destin : la boucle reprend au choix, le Round s’ouvre une fois`, () => {
-      tirRapideSurUnHerosADestin(mode, tireurs);
-      expect(defenseEnCours(g()), 'chemin : E1 tire le premier sur H1').toMatchObject({ attackerId: 'e1', defenderId: 'h1' });
-      defenseRatee(Array(60).fill(100));
-      expect(avanceEtapeCascade(g)).toBe('deviation');
-      for (let n = 0; g().pendingCascade && n < 5; n++) avanceEtapeCascade(g);
-      expect(g().pendingCascade, 'chemin : la séquence du coup close').toBeNull();
-      expect(g().pendingFateSave, 'chemin : le Destin encore ouvert').toMatchObject({ heroId: 'h1', source: 'hit' });
-      expect(g().pendingFateSave, 'chemin : l’après-coup attend le choix').toMatchObject({ effets: expect.arrayContaining([expect.objectContaining({ genre: 'apresCoup' })]) });
-      expect(tirsDe('e2'), 'la boucle attend le Destin').toBe(0);
-      g().fenetreChoisir('destin', 'issue', 'survivre');
-      if (tireurs === 2) {
-        expect(defenseEnCours(g()), 'la boucle reprend : E2 tire sur H2').toMatchObject({ attackerId: 'e2', defenderId: 'h2' });
-        defenseRatee(Array(60).fill(50));
-        draineCascade(g);
-      }
-      expect(defenseEnCours(g())).toBeNull();
-      expect(g().pendingFateSave).toBeNull();
-      expect([tirsDe('e1'), tirsDe('e2')], 'chaque tireur, une fois').toEqual([1, tireurs === 2 ? 1 : 0]);
-      const b = g().battle!;
-      expect(b.over).toBeNull();
-      expect(b.round).toBe(2);
-      expect(b.tirsRapides).toBeUndefined();
-      expect(b.turn, 'le tour quitte E1').toBe(1);
-      expect(activeCombatant(b)?.id, 'le Round ouvert sur le premier combattant en action').toBe('h2');
-      expect([de('h2').loseNextMovement, b.movementUsed > 0], 'le Round s’ouvre une fois : son dû pris, jamais remis à zéro').toEqual([undefined, true]);
-    });
-  }
+  it.each(['local', 'hote'] as const)('%s : la séquence du coup ne se valide pas sous le Destin ; le choix pris, la boucle reprend une fois (MyEdO/game#4887)', (mode) => {
+    tirRapideSurUnHerosADestin(mode, 2);
+    defenseRatee(Array(60).fill(100));
+    expect(avanceEtapeCascade(g)).toBe('deviation');
+    expect(g().pendingFateSave, 'chemin : le Destin ouvert sur la séquence').toMatchObject({ heroId: 'h1', source: 'hit' });
+    const sequence = g().pendingCascade;
+    const refus: unknown[] = [];
+    appliquerLIntentionDUnSiege(g, 0, 'jetValider', ['cascade'], (r) => refus.push(r));
+    expect([refus, g().pendingCascade === sequence]).toEqual([[{ motif: 'mainTenue' }], true]);
+    appliquerLIntentionDUnSiege(g, 0, 'fenetreChoisir', ['destin', 'issue', 'survivre'], (r) => refus.push(r));
+    expect([refus.length, g().pendingFateSave]).toEqual([1, null]);
+    draineCascade(g);
+    expect([tirsDe('e1'), tirsDe('e2')], 'chaque tireur, une fois').toEqual([1, 1]);
+  });
 
   it('le Destin d’un autre que la cible du tir parque la boucle, qui reprend au choix', () => {
     tirRapideSurUnHerosADestin('local', 2);

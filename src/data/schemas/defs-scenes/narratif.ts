@@ -125,9 +125,10 @@ export const etatNarratifSchema = nommerChamps(z.strictObject({
   label: z.string().min(1, 'libellé vide.'),
   source: sourceRefSchema.optional(),
   maison: maisonSchema.optional(),
+  politiqueDe: ref('faction').optional(),
   forme: formeDEtatSchema,
 })
-  .superRefine((etat, ctx) => refuserSansProvenance(etat, ctx, 'de l’état')), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, source: { label: "source" }, maison: { label: "maison" , texte: { regime: "technique"} }, forme: { label: "forme" } });
+  .superRefine((etat, ctx) => refuserSansProvenance(etat, ctx, 'de l’état')), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, source: { label: "source" }, politiqueDe: { label: "politique de la faction", hint: "Absent : l’état d’un choix ou d’une issue du récit" }, maison: { label: "maison" , texte: { regime: "technique"} }, forme: { label: "forme" } });
 
 /** Une entrée de fiche de dossier de chapitre ÉCARTÉE par l'adaptation (#2290), avec son motif. */
 export const ecartSchema = nommerChamps(z.strictObject({

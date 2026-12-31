@@ -824,6 +824,8 @@ export interface EtatDeJeu {
   /** Voyage en cours/interrompu (progression km — « Reprendre le voyage » après une embuscade). */
   travelPlan: import('./devisDeTrajet').TravelPlan | null;
 
+  /** La cadence choisie en dernier (`fixerLaCadence`), que prend chaque départ qui n'en nomme pas une. MyEdO/game#4173 */
+  cadenceDeVoyage: import('./voyageCadence').VoyageCadence;
   /** Récapitulatif du dernier segment de voyage (audit M4) — modale à l'arrivée/interruption. */
   travelRecap: import('./devisDeTrajet').TravelRecap | null;
   /** Dernier jour (index d'horloge) traité par l'entretien quotidien (rations/faim) — anti-double-comptage. */

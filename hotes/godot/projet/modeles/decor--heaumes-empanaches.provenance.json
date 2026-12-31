@@ -1,0 +1,13 @@
+{
+  "model": "decor--heaumes-empanaches.glb",
+  "model_sha256": "bdd38110d8a10affba53206fcd5810b6719cbef8347c4e6966a685342b8c2a2c",
+  "importe_le": "2026-12-30",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

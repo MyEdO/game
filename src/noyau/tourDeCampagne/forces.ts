@@ -21,7 +21,7 @@ import { garanti } from '../../lib/garanti';
 import { surFichesFigees } from '../../engine/fichesFigees';
 import { tableTotale } from '../../lib/tableTotale';
 import { montantAuSoldeDeLObjectif } from '../effets/objectifs';
-import { acheteurDesPrises } from '../merchantFlow';
+import { debouchesDesPrises } from '../merchantFlow';
 import { lieuxDuNegoce } from '../negoceDesCompagnies';
 import { contratsOuverts, lieuxDeLObjet, lieuxDesContrats, offresDesObjets } from '../lieuFlow';
 import { lieuDeRecrutement } from '../recrutement';
@@ -51,9 +51,9 @@ import {
 } from './presence';
 import {
   lieuxDesChasses,
-  fraisDeRoute,
+  cheminDuNegoce,
   objetsCherches,
-  modeDeLIA,
+  faconDeLIA,
   lieuxDuGrief,
   conduiteDuQuand,
   BUTS_DU_CAMP,
@@ -61,6 +61,7 @@ import {
   VALEURS,
 } from './conduite';
 import type { OrdreDeCampagne, MotifDeLIA } from './etat';
+import { butsDe } from '../profilsDeCompagnie';
 import { TENIR, TRAVAILLER, ASSAILLIR, REJOINDRE } from './reglage';
 import { refusDOrdonner } from './ordres';
 import { routesOuvertes } from './marche';
@@ -145,7 +146,7 @@ function contratAPrendre(s: Jeu & CatalogueDeLaPartie, lieu: IdDeLieu, c: Compag
  *  places (`aSaPlaceAuLieu`) où se trouve, ou vers lesquels marche, une compagnie hostile, et, en dernier `recours`,
  *  toutes ses places ; `chasser`, ceux où se trouve, ou vers lesquels marche, une
  *  compagnie hostile, ceux d'un recherché qu'elle chasse (`lieuxDesChasses`), et, pour une faction de justice, ceux d'un délit récent (`lieuxAPatrouiller`) ; `explorer`, ceux dont le site offre encore une fouille (`siteAFouiller`) ; quand
- *  la fouille suit la bataille (`ReglageDuTour.fouille`), ceux où nulle force hostile ne se voit et que fouille qui sort de son camp (`fouillerSansCombat`), aucun sans camp ; `commercer`, ceux où elle négocierait (`lieuxDuNegoce`) ou dont un étal prend de ses prises (`acheteurDesPrises`), hors de son camp, où elle les vend quel que soit son ordre (`vendreSesPrises`) ; `servir`, ceux où un contrat l'attend (`lieuxDesContrats`, `contratAPrendre`), ou une
+ *  la fouille suit la bataille (`ReglageDuTour.fouille`), ceux où nulle force hostile ne se voit et que fouille qui sort de son camp (`fouillerSansCombat`), aucun sans camp ; `commercer`, ceux où elle négocierait (`lieuxDuNegoce`) ou vendrait ses prises (`debouchesDesPrises`), hors de son camp, où elle les vend quel que soit son ordre (`vendreSesPrises`) ; `servir`, ceux où un contrat l'attend (`lieuxDesContrats`, `contratAPrendre`), ou une
  *  offre qui donne un objet qu'elle cherche (`objetsCherches`, `offresDesObjets`) ;
  *  `sevir`, pour une faction à délits (`factions.delits`), ceux où le Guet veille (`presenceDuGuet`) ; `detrousser`, son lieu, quand elle y a un guet à tenir (`guetATenir`) ;
  *  `patrouiller`, des autres lieux de sa faction (`estUnLieuDeSaFaction`), la cible de sa patrouille en cours, sinon ceux où elle n'est jamais arrivée, sinon celui où elle est arrivée il y a le plus longtemps
@@ -174,8 +175,9 @@ const CANDIDATS: Record<ButDeCampagne, (s: Jeu & CatalogueDeLaPartie, c: Compagn
   explorer: (s, c, lieux, forces) => (s.reglageDuTour?.fouille ? (campDe(s, c) === undefined ? [] : lieux.filter((l) => l !== c.position?.lieu && !forces.compagnies.has(l) && !forces.gardes.has(l) && seFouilleALaBataille(s, l)))
     : lieux.filter((l) => siteAFouiller(s, garanti(placeById(s.worldMap!, l), l, 'lieu candidat')))),
   commercer: (s, c, lieux) => {
-    const negoce = c.position ? lieuxDuNegoce(s, c.id, c.position.lieu, lieux, fraisDeRoute(s, c)) : [];
-    return lieux.filter((l) => negoce.includes(l) || (campDe(s, c) !== l && acheteurDesPrises(s, c.id, l) !== undefined));
+    const negoce = c.position ? lieuxDuNegoce(s, c.id, c.position.lieu, lieux, cheminDuNegoce(s, c)) : [];
+    const debouches = debouchesDesPrises(s, c.id, lieux.filter((l) => l !== campDe(s, c)));
+    return lieux.filter((l) => negoce.includes(l) || debouches.includes(l));
   },
   servir: (s, c, lieux) => {
     const aContrats = lieuxDesContrats(s);
@@ -209,7 +211,7 @@ const CANDIDATS: Record<ButDeCampagne, (s: Jeu & CatalogueDeLaPartie, c: Compagn
  *  positive, égalité par l'ordre des buts (`BUTS_DE_CAMPAGNE`) puis par id du lieu, est son motif : marcher par la
  *  route du premier pas vers son lieu, à l'allure du profil (`ordres.heuresParJour`), ou, sur ce lieu même, guetter (`guetATenir`) au motif `detrousser` et tenir à tout autre ; sans
  *  utilité positive, tenir, sans motif. Ses membres debout sous `⌈effectif × ordres.seuilDeRepli⌉`, ou à membres à
- *  refaire (`aRefaire`, `membresARefaire`), les poids sont `{ replier: 1 }`, et ses buts (`ordres.buts`) seulement sans
+ *  refaire (`aRefaire`, `membresARefaire`), les poids sont `{ replier: 1 }`, et ses buts (`butsDe`) seulement sans
  *  refuge atteint ; d'un camp, la première, sans membre à refaire, sort d'abord fouiller à son poids d'`explorer` là où nul hostile ne se voit (MyEdO/game#7875). Vaincue à son lieu (`Compagnie.vaincue`), valeur maison du tour, plan § 3.13 étendu au lieu : son lieu
  *  sort de ses candidats, et elle se replie vers un refuge (`replier`), sinon vers l'abri le plus proche que ne tient pas
  *  un hostile (`tenuParUnHostile`), égalité par id, motif `replier`, sinon selon ses buts. Hors repli, elle n'entre dans aucun lieu dont la garde la surpasse sous
@@ -218,9 +220,9 @@ const CANDIDATS: Record<ButDeCampagne, (s: Jeu & CatalogueDeLaPartie, c: Compagn
  *  (`conduiteDuQuand`), au poids 1 chacun, les candidats d'un but restreints aux lieux que visent ses objectifs de ce but,
  *  si chacun en vise, ceux que visent ses objectifs au but `defendre` candidats de ce but sans place ni menace
  *  (`CANDIDATS`) ; sans motif de leur part, ceux de son profil
- *  (`ordres.buts`) ; sans motif d'eux non plus, le dernier `recours` de `defendre` à son poids de profil, ses places sans
+ *  (`butsDe`) ; sans motif d'eux non plus, le dernier `recours` de `defendre` à son poids de profil, ses places sans
  *  menace comprises (`CANDIDATS`). Un repli n'entre dans aucun lieu
- *  à compagnie hostile (`forcesHostiles`), de compagnie ou de garde, ni en chemin ni au bout ; le mode du premier pas est celui de `modeDeLIA`. Le
+ *  à compagnie hostile (`forcesHostiles`), de compagnie ou de garde, ni en chemin ni au bout ; le mode du premier pas est celui de `faconDeLIA`. Le
  *  motif gardé de la compagnie (`Compagnie.pilotage.motif`) entre au choix comme le candidat déjà choisi : à poids positif,
  *  sa cible encore candidate de son but et autre que son lieu, il est son motif, hors de `patrouiller`, qui cède à tout but plus utile (MyEdO/game#6335). Son expédition visitée
  *  (`Compagnie.pilotage.expedition`) la replie comme une vaincue, son site sorti de ses candidats. L'équipe attachée à une ville (`attacheDeLEquipe`) n'a de candidats que là. Levée pour un grief au
@@ -243,7 +245,7 @@ function choisirLOrdre(monde: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, quit
   const s = mondeVuPar(monde, id);
   const c = compagnieParId(s, id);
   const profil = c?.pilotage ? s.profilsDeCompagnie[c.pilotage.profil] : undefined;
-  const ordres = profil?.ordres;
+  const ordres = profil?.ordres, siens = butsDe(s, c) ?? {};
   const depart = c?.position?.lieu;
   if (depart === undefined || c!.cachee || !aUnMembreDebout(s, id)) return { ordre: TENIR };
   /** Travailler, si l'ordre est recevable (`refusDOrdonner`) ; sinon tenir. */
@@ -277,7 +279,7 @@ function choisirLOrdre(monde: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, quit
   };
   type Chemins = ReturnType<typeof chemins>;
   const marcher = (pas: MapRoute, vers: IdDeLieu): OrdreDeCampagne => (portee ? { verbe: 'sortir', lieu: vers }
-    : { verbe: 'deplacer', route: pas.id, vers: { lieu: otherEnd(pas, depart) }, mode: modeDeLIA(s, id, pas, depart, ordres.heuresParJour, aPied), ...(ordres.heuresParJour === undefined ? {} : { heuresParJour: ordres.heuresParJour }) });
+    : { verbe: 'deplacer', route: pas.id, vers: { lieu: otherEnd(pas, depart) }, ...faconDeLIA(s, id, pas, depart, ordres.heuresParJour, aPied), ...(ordres.heuresParJour === undefined ? {} : { heuresParJour: ordres.heuresParJour }) });
   if (c!.sert !== undefined && suit) {
     const ou = monde.tourDeCampagne?.trajets[c!.sert]?.vers.lieu ?? compagnieParId(monde, c!.sert)?.position?.lieu;
     const sien = ou === depart ? monde.tourDeCampagne?.ordres[c!.sert] : undefined;
@@ -334,14 +336,14 @@ function choisirLOrdre(monde: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, quit
   const aRefaire = membresARefaire(s, id).length > 0;
   const aLAbri = chemins(new Set([...forces.compagnies.keys(), ...forces.gardes.keys()]));
   const partout = chemins(new Set([...forces.gardes.keys()].filter((l) => rapportDeForces(s, c!, forces, l) < (ordres.rapportMin ?? 0) && !affamable(l))));
-  const glane = sousLeSeuil && portee && !part && !aRefaire && !visitee && !rentre ? choisir(aLAbri, { explorer: ordres.buts.explorer }) : undefined;
+  const glane = sousLeSeuil && portee && !part && !aRefaire && !visitee && !rentre ? choisir(aLAbri, { explorer: siens.explorer }) : undefined;
   const repli = glane ?? (sousLeSeuil || part || aRefaire || visitee || rentre ? choisir(aLAbri, { replier: 1 }) : undefined) ?? (part || rentre ? abri(aLAbri) : undefined);
   if (!repli && rentre) return tenir();
   const [meilleur, par] = repli ? [repli, aLAbri]
-    : [choisir(partout, butsDesObjectifs, visesDesObjectifs) ?? choisir(partout, ordres.buts) ?? choisir(partout, { defendre: ordres.buts.defendre }, undefined, true), partout];
+    : [choisir(partout, butsDesObjectifs, visesDesObjectifs) ?? choisir(partout, siens) ?? choisir(partout, { defendre: siens.defendre }, undefined, true), partout];
   if (!meilleur && comblerait(s, c!)) return { ordre: REJOINDRE };
   if (!meilleur) {
-    const trop = (ordres.buts.chasser ?? 0) + (ordres.buts.conquerir ?? 0) > 0 && !c!.travail && !sansLeSou(s, id) ? [...new Set(ouvertes(depart).map((r) => otherEnd(r, depart)))]
+    const trop = (siens.chasser ?? 0) + (siens.conquerir ?? 0) > 0 && !c!.travail && !sansLeSou(s, id) ? [...new Set(ouvertes(depart).map((r) => otherEnd(r, depart)))]
       .filter((l) => forces.gardes.has(l) && refusDOrdonner(s, id, { verbe: 'reperer', lieu: l }) === null) : [];
     const [visee] = trop.sort((a, b) => rapportDeForces(s, c!, forces, b) - rapportDeForces(s, c!, forces, a));
     return visee === undefined ? tenir() : { ordre: { verbe: 'reperer', lieu: visee } };

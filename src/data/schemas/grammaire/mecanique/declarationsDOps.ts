@@ -392,7 +392,7 @@ export const DECLARATIONS_D_OPS = {
     ecart: z.literal(true).optional(),
   }).refine((o) => o.virage !== undefined || o.allure !== undefined || !!o.arret || !!o.ecart, 'conduire : au moins un changement (« virage », « allure », « arret » ou « ecart »)'),
   { op: { label: "opération" }, virage: { label: "virage (degrés au plus)" }, allure: { label: "allure" }, arret: { label: "arrêt" }, ecart: { label: "écart" } }),
-  /** Le véhicule de l'auteur, ou la coque elle-même, subit avec ceux qu'il porte une rangée de `problemes-vehicule.json`,
+  /** Le véhicule de l'auteur, ou la coque elle-même, subit avec ceux qu'il porte une rangée des Problèmes de véhicule,
    *  nommée ou tirée (`subirUnProbleme`, `noyau/problemeDeVehicule.ts`). SWC 05 l.95, l.171-174 ; EDOC 044 l.72-83 */
   subirUnProbleme: nommerChamps(z.strictObject({
     op: z.literal('subirUnProbleme'),

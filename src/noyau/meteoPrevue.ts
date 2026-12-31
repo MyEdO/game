@@ -1,6 +1,7 @@
 /**
  * La MÉTÉO PRÉVUE : le temps des Étapes à venir, tombé d'avance pour qui l'a cherché. ISS 12 l.33-35 ; EDOC 052 l.5
  */
+import { suffixeDEtape } from './etapesDuTrajet';
 import { vitesseDuTrajet } from './meteoDuTrajet';
 import { pousseSi } from './bandes';
 import { tableStep, type TableSpec } from './etapesATable';
@@ -11,7 +12,6 @@ import { saisonDeLaRoute } from './meteoDeLaRoute';
 import { jetDuCiel } from './tirageDuCiel';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { MINUTES_PER_DAY } from '../engine/clock';
-import { suffixeDEtape } from './travelPostes';
 import { jouerLaSequence } from './rollSeam';
 import { t } from '../i18n';
 import { seuilDEtape } from './voyageursDuTrajet';

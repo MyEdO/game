@@ -20,6 +20,7 @@ import {
 import { regle } from '../../data/schemas/catalogue/catalogue';
 import type { FicheDePnjGardee } from '../etatDesCompagnies';
 import type { Jeu } from '../etat';
+import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { incubationPendantLeVoyage } from '../expositionAMaladie';
 import { crochetsDeBlessure } from '../combat/perteHorsCoup';
 import { avecLesDus } from '../maladiesALaPorte';
@@ -150,6 +151,11 @@ export function vivreLesMaladiesDuPas(get: Get, set: Set, depuis: number): void 
   });
 }
 
+/** Ceux dont l'entretien joue les Rounds et l'horloge hors combat : le groupe, la réserve suivie, les détenus, les bêtes et
+ *  serviteurs suivis. MyEdO/game#5302 ; #6159 ; #6536 */
+export const suivisDeLEntretien = (s: Jeu & CatalogueDeLaPartie): Combatant[] =>
+  [...s.party, ...reserveSoumiseALEntretien(s).map((m) => m.heros), ...s.detenus.map((d) => d.heros), ...betesEntretenues(s).map((b) => b.heros)];
+
 /** Joue `geste` sur chaque porteur que l'horloge suit : le groupe, les réservistes suivis (MyEdO/game#5302), les détenus,
  *  les bêtes et serviteurs suivis (`betesEntretenues`, #6159, #6536, #7726), la coque du trajet et celle du navire de campagne, les combattants
  *  d'une bataille en cours, les fiches de PNJ gardées et, hors d'une bataille, la coque du trajet. `geste` reçoit si l'entretien suit aussi ce porteur (un adversaire n'en
@@ -161,15 +167,15 @@ function surLesPorteursDHorloge(get: Get, set: Set, geste: (h: Combatant, place:
   // Chaque porteur une fois, sur sa copie vivante : un héros ou un PNJ de scène en bataille l'est par sa copie, que la
   // sortie de rencontre reporte sur sa fiche (`REPORT_DE_COMBATTANT`).
   const coques = coquesHorsBataille(get());
-  const suivis = [...get().party, ...reserve, ...detenus, ...betesEntretenues(get()).map((b) => b.heros), ...coques, ...gardees.map((g) => g.fiche)];
+  const suivis = [...suivisDeLEntretien(get()), ...coques, ...gardees.map((g) => g.fiche)];
   const idsSuivis = new Set(suivis.map((h) => h.id));
-  let touche = false;
+  const touches = new Set<string>();
   for (const h of avecLaBataille(get(), suivis)) {
-    touche = geste(h, { suivi: idsSuivis.has(h.id), sceneId: gardees.find((g) => g.fiche.id === h.id)?.sceneId }) || touche;
+    if (geste(h, { suivi: idsSuivis.has(h.id), sceneId: gardees.find((g) => g.fiche.id === h.id)?.sceneId })) touches.add(h.id);
   }
-  if (touche) {
+  if (touches.size) {
     const { travelPlan } = get();
-    const { compagnies, detenus: gardes } = ecrireActeur(get(), [...reserve, ...detenus].map((h) => h.id), (h) => h);
+    const { compagnies, detenus: gardes } = ecrireActeur(get(), [...reserve, ...detenus].map((h) => h.id).filter((id) => touches.has(id)), (h) => h);
     set({ party: [...get().party], compagnies, detenus: gardes, possessions: possessionsDesBetesTouchees(get()), ...(travelPlan?.vehicle && coques.includes(travelPlan.vehicle) ? { travelPlan: { ...travelPlan } } : {}) });
     garderSousLeursScenes(get, set, gardees);
     for (const coque of coques) persistHullWounds(get, set, coque);

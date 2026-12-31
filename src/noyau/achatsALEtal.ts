@@ -17,7 +17,7 @@ import type { IdDeCompagnie } from './designations';
 import { coutDeReparation, objetsAReparer } from './inspectionDeLEtal';
 import { etalsDuLieu, type EtalDuLieu } from './merchantFlow';
 import { cotisationDeLaCompagnie, refusDuMontant } from './bourseFlow';
-import { effectifDeLaCompagnie } from './compagnies';
+import { effectifDeLaCompagnie, membreParId } from './compagnies';
 import { tientSaBourse } from './lieutenants';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { echoppesAchetables, refusDeLOffreDuService } from './lieuFlow';
@@ -58,16 +58,15 @@ export function payerALEtal(actions: ActionsDuNoyau, get: Get, achats: readonly 
   }
   const impayable = refusDuChoixNomme(get(), 'marchand', 'payer', true);
   if (impayable) return impayable;
+  const objetsDe = (heroId: string) => (membreParId(get(), heroId)?.items ?? []).map((i) => i.uid);
+  const destinataires = [...new Set(pris.map((p) => p.heroId))].map((heroId) => ({ heroId, avant: new Set(objetsDe(heroId)) }));
   actions.fenetreChoisir('marchand', 'payer', true);
   const lignes = get().merchant?.pendingDistribution ?? [];
   const parArticle = [...new Set(pris.map((p) => p.article))].flatMap((article) => pris.filter((p) => p.article === article));
-  const rangees = lignes.map((ligne, i) => ({ ligne, heroId: parArticle[i].heroId }));
-  for (const { ligne, heroId } of rangees) actions.fenetreChoisir('marchand', 'repartition', ligne.uid, heroId);
+  for (const [i, { uid }] of lignes.entries()) actions.fenetreChoisir('marchand', 'repartition', uid, parArticle[i].heroId);
   fermerLEtal(actions, get);
-  for (const { ligne, heroId } of rangees) {
-    if (!('item' in ligne)) continue;
-    porterSiPossible(actions, get, heroId, ligne.item.uid);
-  }
+  for (const { heroId, avant } of destinataires)
+    for (const uid of objetsDe(heroId)) if (!avant.has(uid)) porterSiPossible(actions, get, heroId, uid);
   return null;
 }
 

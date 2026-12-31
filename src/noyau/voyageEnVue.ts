@@ -22,7 +22,6 @@ import { distanceDeRoute, type Distance } from '../engine/travel';
 import { type Weather } from '../engine/travelStages';
 import type { DeDeTable } from '../engine/tables';
 import type { CodexTarget } from '../engine/ruleRefs';
-import { SEA_BOARD_EVENT_TABLE } from './voyageEnMer/tirages';
 import { garanti } from '../lib/garanti';
 import { tableSpec } from './tableDEtape';
 import { modeEnVue, type ModeEnVue } from './carteEnVue';
@@ -40,7 +39,7 @@ export interface EvenementEnVue extends Pick<RecapEvent, 'jet' | 'tone'> { range
 
 /** L'événement raconté `e`, sa rangée désignée. PUR. */
 function evenementEnVue({ source, ...e }: RecapEvent, cat: Catalogue): EvenementEnVue {
-  return { ...e, rangee: { category: source.table === SEA_BOARD_EVENT_TABLE ? 'seaBoardEvents' : 'effectTableRows', id: source.id }, de: tableSpec({ tableId: source.table }, cat) };
+  return { ...e, rangee: { category: 'effectTableRows', id: source.id }, de: tableSpec({ tableId: source.table }, cat) };
 }
 
 /** Une journée close en route : `depuis` et `jusqua`, ses bornes exactes dans l'unité du trajet ; `heures`, sa durée de

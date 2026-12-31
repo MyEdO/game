@@ -11,7 +11,7 @@ import { fluxDerive, hashSeed, makeRNG, plageNaturelle, type RNG } from '../engi
 import { montantAuPct } from '../engine/money';
 import { garanti } from '../lib/garanti';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { effectTableDie, findEffectTableById, issueDeTable } from '../data/schemas/catalogue/effectTables';
+import { effectTableDie, findEffectTableById, issueDeTable, rangeeNommee } from '../data/schemas/catalogue/effectTables';
 import { deDeLaTableTiree } from '../engine/tables';
 import { carriereSousLEdition, tableDeCarrieres } from '../data/schemas/catalogue/carrieresAleatoires';
 import { CLES_DU_CORPS, PROFILS_D_AUTEUR, refusDeLEntite, type FauteDEntite } from '../data/schemas/defs-scenes/scene';
@@ -196,7 +196,7 @@ export function etablissementTire(service: PlaceService, gen: GenerateurDEtablis
     return offre.price && typeof brass === 'number' ? { ...offre, price: { ...offre.price, montant: { brass: montantAuPct(brass, prixPct) } } } : offre;
   });
   const { tableId } = tirageDeLEtape(garanti(gen.etapes.find((e) => e.id === nom.id), nom.id, 'étape du nom'), rangees, cat);
-  const enseigne = findEffectTableById(tableId, cat).entries.find((r) => r.id === rangees[nom.id]);
+  const enseigne = rangeeNommee(tableId, rangees[nom.id], cat);
   return {
     service: {
       ...sansLesCles(service, (cle) => cle === 'rest' || cle === 'offres')!,

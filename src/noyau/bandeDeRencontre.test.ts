@@ -73,8 +73,8 @@ describe('la validation d’une région qui dit la valeur de ses rencontres', ()
     expect(fautes(carte(valeur(1), {}, embuscade))).toEqual(['error']);
     expect(fautes(carte(valeur(3000), {}, embuscade))).toEqual([]);
   });
-  it('refuse en mer une rencontre qui attend un adversaire ; une rencontre qui nomme ses participants n’en attend aucun', () => {
-    expect(fautes(carte({}, {}, { ...embuscade, voie: { id: 'maritime' } }))).toEqual(['error']);
+  it('admet en mer une rencontre qui attend un adversaire (MyEdO/game#8024) ; une rencontre qui nomme ses participants n’en attend aucun', () => {
+    expect(fautes(carte({}, {}, { ...embuscade, voie: { id: 'maritime' } }))).toEqual([]);
     const nommee = { adversaire: { id: 'adverse' }, members: [{ entityId: { id: 'pnj' } }] };
     expect(placeDeLAdversaire(plateau, nommee)).toBeUndefined();
   });

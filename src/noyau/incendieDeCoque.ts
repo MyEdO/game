@@ -6,7 +6,7 @@
  */
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { coeurDeLaPartie, entreeDe } from '../data/schemas/catalogue/catalogue';
-import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
+import { rangeeNommee } from '../data/schemas/catalogue/effectTables';
 import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { critiquesDeLaTable } from '../data/schemas/catalogue/shipCriticals';
 import { isOutOfAction, poserLEtat, retirerLesPions, retirerLEtat } from '../engine/poseDesEtats';
@@ -73,7 +73,7 @@ export interface Incendie {
 const contexte = (get: Get): OpsCtx => ({ idNeuf: get().forgerUnId, auteurId: null, source: { kind: 'etat', id: FEU }, catalogue: get().catalogue });
 const foyerDe = (get: Get, coque: Combatant, lieu: string) => particularitesDuFoyer(coque, lieu, get().catalogue);
 const nomDuLieu = (get: Get, lieu: string) => refLabel('localisationsDeCoque', { id: lieu }, undefined, get().catalogue);
-const rangeeDuFeu = (get: Get, id: string) => garanti(findEffectTableById(INTENSITE, get().catalogue).entries.find((r) => r.id === id), id, 'rangée de l’intensité du feu');
+const rangeeDuFeu = (get: Get, id: string) => garanti(rangeeNommee(INTENSITE, id, get().catalogue), id, 'rangée de l’intensité du feu');
 
 /** LE COUP QUI ENFLAMME met le feu à la partie touchée de `coque`, `n` États ou autant que de Blessures infligées selon sa
  *  table (`feu.intensiteDuCoup`) ; rien sur ce qui ne brûle pas. MDG 68 l.24 ; EER 014 l.68, l.95, l.99, l.105 */

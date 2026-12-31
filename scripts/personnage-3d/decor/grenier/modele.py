@@ -4,7 +4,7 @@ import math
 
 import geometrie
 from geometrie import coque
-from gestes import Gestes, P
+from gestes import Gestes, P, sac_plein
 
 TOUR = 2 * math.pi
 
@@ -28,19 +28,9 @@ def poudre(g, x, f, r, h=.034, n=18):
     g.m["farine"].ajouter([tuple(p) for p in points], faces, "farine")
 
 
-def sac_couche(g, mat, x, f, z, l, r, lacet=0.):
-    """Un sac plein couché sur le flanc, sa gueule liée au bout `lacet`."""
-    c, s = math.cos(lacet), math.sin(lacet)
-    q = lambda t, dz=0.: (x + t * c, f + t * s, z + r * .72 + dz)
-    g.fus(mat, [q(-l / 2), q(-l * .42), q(-l * .1), q(l * .24), q(l * .4), q(l * .45)], [(r * .55, r * .4), (r * .98, r * .68), (r, r * .72), (r * .94, r * .68), (r * .4, r * .32), (r * .18, r * .16)], 9)
-    g.fus(mat, [q(l * .45), q(l * .52, .015)], [(r * .18, r * .16), (r * .36, r * .24)], 7)
-    a, b = q(l * .435), q(l * .465)
-    g.fil("corde", a, b, r * .26, 7)
-
-
-def sac_debout(g, mat, x, f, z, r, h, lien="corde"):
-    g.t(mat, x, f, z, [(0, r * .78), (h * .06, r), (h * .4, r * 1.02), (h * .68, r * .8), (h * .8, r * .32), (h * .84, r * .28), (h * .94, r * .5), (h, r * .56)], 10)
-    g.tore(lien, "z", x, f, z + h * .82, r * .31, .012, (10, 4))
+def sac_debout(g, mat, x, f, z, r, h):
+    """Un sac debout, sa corde nouée au col."""
+    g.sac(mat, x, f, z, r, h); g.tore("corde", "z", x, f, z + h * .8, r * .33, .012, (12, 5))
 
 
 def meule(g, mat, x, f, z, r, e, axe="f"):
@@ -99,7 +89,7 @@ def crible_a_grain(g):
     for x, t in ((-.3, .2), (.1, .32), (.28, .55), (-.12, .7), (-.34, .84)):
         g.t("ble", *pente(x, t, .02), [(0, .05), (.018, .02)], 6)
     g.t("ble", 0, .7, 0, [(0, .27), (.04, .25), (.13, .15), (.19, .04)], 14)
-    sac_debout(g, "jute", .72, -.1, 0, .2, .72, "jute")
+    sac_debout(g, "jute", .72, -.1, 0, .2, .72)
 
 
 def tremie_d_ensachage(g):
@@ -134,12 +124,10 @@ def sacs_de_farine(g):
     for k in range(8):
         g.b("bois", -.77 + .22 * k, 0, .07, .17, .94, .025, .004)
     pose = [(-.5, .0, 1.57), (.0, .02, 1.6), (.5, -.01, 1.53)]
-    n = 0
-    for rang, z in enumerate((.095, .375, .655)):
+    for rang, z in enumerate((.095, .36, .625)):
         for k, (x, f, t) in enumerate(pose if rang < 2 else pose[:2]):
-            x += (.05 if rang % 2 else -.04) + .02 * g.a.random(); sac_couche(g, "jute", x, f - .04, z, .9, .235, t + (math.pi if (n + rang) % 2 else 0))
-            n += 1
-            dos = z + .235 * 1.42
+            x += (.05 if rang % 2 else -.04) + .02 * g.a.random(); sac_plein(g, (x, f - .04, z), t + .05 * math.sin(3 * k + rang), .92, .48, .3)
+            dos = z + .3
             if rang == 2 or (rang == 1 and k == 2):
                 for j in range(8):
                     a = TOUR * j / 8
@@ -360,7 +348,7 @@ def comptoir_a_farine(g):
     g.b("clair", .62, -.09, z, .34, .16, .02, .004)
     for k in range(5):
         g.t("laiton", .52 + .045 * k, -.09 + .02 * (k % 2), z + .02, [(0, .015), (.004 + .004 * (k % 3), .015)], 8)
-    sac_debout(g, "jute", -.5, -.04, .445, .15, .42, "jute"); sac_debout(g, "jute", -.12, -.02, .445, .14, .38, "jute"); sac_debout(g, "jute", .5, -.05, 0, .17, .4, "jute")
+    sac_debout(g, "jute", -.5, -.04, .445, .15, .42); sac_debout(g, "jute", -.12, -.02, .445, .14, .38); sac_debout(g, "jute", .5, -.05, 0, .17, .4)
     g.b("bois", .5, -.02, .445, .5, .3, .2, .01)
 
 

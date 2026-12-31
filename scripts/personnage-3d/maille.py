@@ -29,10 +29,11 @@ def tirage(graine):
 
 class Maille:
     """Sommets, faces, index de matériau et UV des coins d'un objet, en coordonnées du monde ; `None` pour les UV d'une
-    face que la brique ne donne pas."""
+    face que la brique ne donne pas ; `teintes`, la couleur linéaire (r, v, b) de chaque sommet, qui multiplie sa
+    matière, vide si la matière va seule."""
 
     def __init__(self, materiaux):
-        self.v, self.f, self.m, self.uv = [], [], [], []
+        self.v, self.f, self.m, self.uv, self.teintes = [], [], [], [], []
         self.materiaux = materiaux
 
     def ajouter(self, sommets, faces, mat, uvs=None):
@@ -285,6 +286,10 @@ def objet(nom, maille, origine, angle_lisse):
         for boucle, uv in zip(poly.loop_indices, coins or ()):
             couche.data[boucle].uv = uv
     donnees.attributes.new(UV_DE_LA_BRIQUE, "BOOLEAN", "FACE").data.foreach_set("value", [c is not None for c in maille.uv])
+    if maille.teintes:
+        couleurs = donnees.color_attributes.new(name="teinte", type="FLOAT_COLOR", domain="POINT")
+        couleurs.data.foreach_set("color", [e for teinte in maille.teintes for e in (*teinte, 1.0)])
+        donnees.color_attributes.active_color = couleurs
     bm = bmesh.new()
     bm.from_mesh(donnees)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)

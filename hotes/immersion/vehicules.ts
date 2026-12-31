@@ -4,9 +4,8 @@ import { noeudsCachesSelon } from '../../src/lib/variantesDeModele';
 import { definitionDeVehicule, type JeuDuNoyau, type RoleDAnimation } from '../../src/noyau/index';
 import type { GroupeDePoses } from './immersion/poses';
 import type { Servis } from './immersion/contrat';
-import { lireLeReleve } from './releve';
 
-interface VehiculePose {
+export interface VehiculePose {
   id: string;
   definition: string;
   position: { x: number; y: number; z: number };
@@ -25,8 +24,7 @@ export async function poseDUneCoque(definition: string, cat: JeuDuNoyau['catalog
 }
 
 /** Les poses restent dans le repère du relevé. Chaque instance conserve sa clé de véhicule. */
-export async function posesDesVehicules(base: string, signal: AbortSignal, cat: JeuDuNoyau['catalogue'], servis: Servis) {
-  const poses = await lireLeReleve<VehiculePose[]>(`${base}/vehicules.json`, signal);
+export async function posesDesVehicules(poses: readonly VehiculePose[], signal: AbortSignal | undefined, cat: JeuDuNoyau['catalogue'], servis: Servis) {
   const chargeur = new GLTFLoader();
   const groupes = new Map<string, GroupeDePoses>();
   const modeles = new Map<string, ReturnType<GLTFLoader['loadAsync']>>();
@@ -43,7 +41,7 @@ export async function posesDesVehicules(base: string, signal: AbortSignal, cat: 
       const { fichier } = modele;
       const chargement = modeles.get(fichier) ?? modeles.set(fichier, chargeur.loadAsync(fichier)).get(fichier)!;
       const { scene, animations } = await chargement;
-      signal.throwIfAborted();
+      signal?.throwIfAborted();
       let racine = scene;
       if (pose !== undefined) {
         const nom = modele.clips?.[pose];

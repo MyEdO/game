@@ -63,7 +63,7 @@ describe('Marchand — ouvrirLeMarchand / achat et vente au panier (#2)', () => 
   });
 
   it('panier : ajouterAuPanier → payer débite le total + met en attente de répartition → confirm distribue', () => {
-    banc.setState({ party: [hero()], scene: merchantScene() }); seedBourse({ gold: 50, silver: 0, brass: 0 });
+    banc.setState({ party: [hero(), combattantDeTest({ id: 'autre', label: 'Autre', camp: 'groupe', items: [] })], scene: merchantScene() }); seedBourse({ gold: 50, silver: 0, brass: 0 });
     banc.getState().ouvrirLeMarchand('pnj');
     const id = banc.getState().merchant!.stock.find((l) => l.qty > 0)!.id;
     banc.getState().fenetreChoisir('marchand', 'ajouterAuPanier', id);

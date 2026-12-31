@@ -5,6 +5,7 @@ import { compteEnLettres, deElide, t } from '../../i18n';
 import type { Projection } from '../formesDeLaProjection';
 import { ligne, puce, boutonDeGeste, entite } from '../elements';
 import type { Element, Entite } from '../elements';
+import { libelleDuMode } from './carte';
 import { recrutement } from './taverne';
 
 /** Le nom du préparatif `p` : celui de ses vivres, sinon ses trois premiers objets, l'un ou l'autre. */
@@ -29,7 +30,7 @@ function usageDuPreparatif({ sorte, activite, aide, requis }: PreparatifEnVue, {
   return t(`ecran.preparatifs.${sorte}`);
 }
 
-/** Le départ que le groupe prépare (`Projection.depart`) : la date (`depart/date`), où il mène, son profil, sa saison et ses jours ; chaque
+/** Le départ que le groupe prépare (`Projection.depart`) : la date (`depart/date`), où il mène, son profil, sa saison et ses jours ; les façons de prendre la route quand il y en a plusieurs (`voyage`) ; chaque
  *  préparatif en entité (`necessaire/<id>`, `utile/<id>`), au ton de ce qu'il en porte, son usage, son compte et son achat,
  *  fermé de sa raison ; chaque poste de la route, qui le tient et le recrutement de qui le tiendrait (`poste/<id>`, `recrutement`) ; les vivres trop courts ; l'argent gardé
  *  pour la route et au cas où, que deux boutons règlent ; puis l'achat du tout. MyEdO/game#5602 */
@@ -43,6 +44,10 @@ export function depart(p: Projection, cat: Catalogue): Element[] {
     ligne('depart/date', jourImperial(p.temps.date)),
     ligne('depart/vers', t('ecran.preparatifs.vers', { lieu: d.vers })),
     ligne('depart/sous', [d.profil, d.saison.charAt(0).toLowerCase() + d.saison.slice(1), t(d.allerRetour ? 'ecran.preparatifs.allerRetour' : 'ecran.preparatifs.aller', { jours: d.jours })].join(t('ecran.separateur'))),
+    ...(d.voyage.modes.length > 1 ? [entite('voyage', t('ecran.preparatifs.voyage'), [
+      ...(d.voyage.jusqua ? [ligne('jusqua', t('ecran.depart.voyage.jusqua', { lieu: d.voyage.jusqua }))] : []),
+      ...d.voyage.modes.map((m) => boutonDeGeste(`mode/${m.id}`, libelleDuMode(m, cat), m.geste, humanizeRefus(m.refus, cat), m === d.voyage.choisi)),
+    ])] : []),
     ...d.preparatifs.map((x): Entite => ({
       ...entite(`${x.necessaire ? 'necessaire' : 'utile'}/${x.id}`, nomDuPreparatif(x), [
         ligne('usage', usageDuPreparatif(x, d)),

@@ -191,11 +191,12 @@ export function apparenceDuCombattant(c: Combatant, cat: Catalogue = catalogueDu
   return { id: c.id, portee: porteeDuCombattant(corps, cat, auPoing), forme: formeDuCombattant(corps, cat) };
 }
 
-/** L'apparence de `c` dans l'état `etat` (`apparenceDuCombattant`) et, d'un véhicule, son dessin entier à son cap (`capEnCombat`). */
-export function apparenceEnVue(etat: Parameters<typeof capEnCombat>[0] & { battle?: unknown }, c: Combatant): Pick<CombattantProjete, 'id' | 'portee' | 'forme' | 'vue'> {
+/** L'apparence de `c` dans l'état `etat` (`apparenceDuCombattant`) ; d'un cavalier, la forme de sa monture ; d'un véhicule, son dessin entier à son cap (`capEnCombat`). */
+export function apparenceEnVue(etat: Parameters<typeof capEnCombat>[0] & Parameters<typeof actorIn>[0], c: Combatant): Pick<CombattantProjete, 'id' | 'portee' | 'forme' | 'monture' | 'vue'> {
   const cat = catalogueDu(etat);
   const vehicule = vehiculeDuCombattant(c, capEnCombat(etat, c.id), cat);
-  return { ...apparenceDuCombattant(c, cat, !!etat.battle), vue: vehicule && vueDuVehicule(vehicule, cat) };
+  const bete = c.mountId && actorIn(etat, c.mountId), monture = bete && formeDuCombattant(bete, cat);
+  return { ...apparenceDuCombattant(c, cat, !!etat.battle), ...(monture && { monture }), vue: vehicule && vueDuVehicule(vehicule, cat) };
 }
 
 /** Le combattant `c` de la file, projeté : sa place et ses engagements y sont lus, son corps (Blessures, États, apparence) sur

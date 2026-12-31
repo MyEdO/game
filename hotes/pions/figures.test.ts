@@ -399,6 +399,11 @@ describe('figurines depuis l’apparence de l’hôte', () => {
       expect(dessus.map((t) => svg.indexOf(t) > epaule), 'l’arme et le bouclier sur l’épaulière').toEqual(dessus.map(() => true));
     });
 
+    it.each(['rond', 'grand', 'pavois'])('un bouclier rangé au dos se peint derrière le corps, et nulle part sans lui : %s (#6425)', (id) => {
+      const [vide, svg] = [[], [{ cle: { champ: 'apparence', id }, label: id, point: 'dos' } satisfies Element]].map((portees) => figurine({ ...humain([{ cle: { champ: 'tete', id: race('debout') }, label: 'Tête' }, ...portees]), deFace: true }, 'groupe'));
+      const dos = (d: string) => d.slice(d.indexOf('data-piece="dos"'), d.indexOf('data-piece="buste"'));
+      expect([dos(vide!).includes('rotate(-24 '), dos(svg!).includes('rotate(-24 '), svg!.includes('data-piece="bouclier"')]).toEqual([false, true, false]);
+    });
     it.each(['rond', 'targe', 'grand', 'pavois'])('un bouclier porté se voit, peint d’une étoffe que la figurine définit : %s (#6425)', (id) => {
       const [vide, svg] = [[], [tenue(id, 'secondaire')]].map((portees) => figurine({ ...humain([{ cle: { champ: 'tete', id: race('debout') }, label: 'Tête' }, ...portees]), deFace: true }, 'groupe'));
       expect([vide, svg].map((d) => d!.includes('data-piece="bouclier"')), 'sans lui, puis avec lui').toEqual([false, true]);

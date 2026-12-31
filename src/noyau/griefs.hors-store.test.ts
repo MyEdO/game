@@ -221,6 +221,22 @@ describe('les griefs (MyEdO/game#6501)', () => {
     }
   }, 60_000);
 
+  it('au complet du jeu (`compagniesAuPlus`), la réponse attend : son grief n’en compte aucune, et elle se lève la place faite (MyEdO/game#8005)', () => {
+    const auPlus = (compagniesAuPlus: number) => ({ ...JEU, reglageDuTour: { ...REGLAGE, compagniesAuPlus } }) as JeuOuvert;
+    let o = lancer({}, CARTE, auPlus(1));
+    try {
+      poserSous(o, 'Défricheurs', ['d1'], COMPTOIR, CONFRERIE, 'explorateurs');
+      for (let i = 0; i < 2; i++) resoudreLeTour(o);
+      expect(levees(o), 'les défricheurs seuls font le complet').toEqual([]);
+      expect(griefs(o).map((g) => g[5]), 'aucun grief ne compte de réponse').toEqual([undefined, undefined, undefined]);
+      o = rouverteChangee(o, (data) => data, auPlus(2));
+      resoudreLeTour(o);
+      expect(levees(o), 'une place de plus, une réponse : la stèle, premier grief dû').toEqual([[OBJETS.stele, RUINES]]);
+    } finally {
+      o.partie.fermer();
+    }
+  }, 60_000);
+
   it('la Condition `grief` (MyEdO/game#7115) : fausse sans grief ; un objet grevé détenu la rend vraie à tout contexte, `detenu` à celui de la seule compagnie qui le détient, de l’IA comprise', () => {
     const o = lancer();
     try {

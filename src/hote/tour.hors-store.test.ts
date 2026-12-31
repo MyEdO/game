@@ -693,6 +693,40 @@ describe('la rencontre du groupe, jouée par l’hôte (MyEdO/game#5221, plan du
     }
   });
 
+  it('« rejouer » rouvre la rencontre du groupe telle qu’à son ouverture, à d’autres dés, sans rien rendre au monde ; l’issue de la dernière clôt le tour (MyEdO/game#8041)', () => {
+    const { o } = partieDuGroupe();
+    const save = snapshotSave(o.partie.etat(), '2026-12-30T00:00:00.000Z');
+    o.partie.fermer();
+    const campagne = { contenu: JEU_DU_GROUPE, recharger: (s) => rouvrirLaSauvegarde(s, JEU_DU_GROUPE, () => {}) } satisfies Partial<PartieDeCampagne> as Partial<PartieDeCampagne> as PartieDeCampagne;
+    const joueur = ouvrirLaPartieJoueur(campagne, { depart: A, reprise: save });
+    const etat = () => joueur.o.partie.etat();
+    try {
+      const { numero } = etat().tourDeCampagne!;
+      if (!etat().lieuOuvert) etat().ouvrirLeLieu();
+      jusquAuBout(joueur.tourSuivant(null));
+      const r = joueur.affaire(null);
+      if (!r || 'siege' in r || 'sansJoueur' in r || r.visite !== null) throw new Error('le groupe tenu par son siège se bat à l’écran');
+      const corps = ({ derivee }: typeof r) => structuredClone(derivee.partie.etat().battle!.combatants.map((c) => [c.id, c.wounds.current, c.conditions, c.pos]));
+      const [avant, monde, tirage] = [corps(r), structuredClone(etat().party), snapshotSave(r.derivee.partie.etat(), '').tirage];
+      const finir = ({ derivee, recus }: typeof r) => {
+        preferenceDef('combat-cadence')!.set('auto');
+        const { issue } = jouerLeCombat(derivee, recus);
+        preferenceDef('combat-cadence')!.set('manuel');
+        if (issue === 'impasse') throw new Error('le combat finit');
+        return issue;
+      };
+      finir(r);
+      const seconde = r.rejouer();
+      expect([corps(seconde), seconde.joueurs, etat().party, etat().tourDeCampagne!.numero], 'le même combat, le monde intact').toEqual([avant, r.joueurs, monde, numero]);
+      expect(snapshotSave(seconde.derivee.partie.etat(), '').tirage, 'd’autres dés').not.toEqual(tirage);
+      expect(seconde.rendre(finir(seconde), null).resultats.map((x) => x.issue)).not.toContain('refusee');
+      draineCascade(etat);
+      expect([joueur.affaire(null), etat().tourDeCampagne!.numero]).toEqual([null, numero + 1]);
+    } finally {
+      joueur.o.partie.fermer();
+    }
+  });
+
   it('un membre du groupe engagé mort à la rencontre du groupe a son fait `mort` au journal du tour, à la compagnie du groupe', () => {
     const { o } = partieDuGroupe();
     try {

@@ -1,4 +1,5 @@
 import {
+  copiesDeLaSelection,
   fautesDeLEntite,
   areteDessinee,
   sceneEditee,
@@ -167,6 +168,8 @@ function refusDuGeste(s: SessionDEdition, g: GesteDEdition): string | null {
     case 'identifier': return refusDuRenommage(s, g);
     case 'tirer':
     case 'relancer': return refusDuTirageDit(s, g);
+    case 'dupliquer':
+    case 'troupe': return copiesDeLaSelection(s, g) ? null : t('ecran.editeur.copies.refus');
     default: return null;
   }
 }
@@ -212,7 +215,7 @@ function estUnGesteDuPointeur(g: unknown): g is Extract<GesteDEdition, { point: 
  *  première faute (`fautesDeLEntite`, dite par `refusDeValeurDit`), ou le geste d'un bouton des zones
  *  (`boutonDeLEdition`), refusé en `validation` sans lui, en `regle` de son refus. Une valeur que la session n'écrit pas
  *  (`refusDeLaValeurDit`), un patch d'entité ou de poste qu'elle refuse (`refusDuPatchDit`), un nom, un identifiant qu'elle ne donne pas (`refusDuRenommage`), un tirage qu'elle ne joue pas
- *  (`refusDuTirageDit`), ou, au placement, une case où le personnage glissé ne tient pas (`tientALaCase`) se refuse en `regle`. Les
+ *  (`refusDuTirageDit`), une copie sans case où tenir (`copiesDeLaSelection`, #6653), ou, au placement, une case où le personnage glissé ne tient pas (`tientALaCase`) se refuse en `regle`. Les
  *  effets d'`enregistrer` et de `tester` restent à l'hôte qui les porte. #6548 */
 export function gesteDuJeuDeLEdition(s: SessionDEdition, jeu: object): GesteDEdition {
   let geste: GesteDEdition;

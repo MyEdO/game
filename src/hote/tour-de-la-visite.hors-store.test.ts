@@ -11,13 +11,14 @@ import { engage } from '../noyau/creation/engagement.testkit';
 import { flowFromEffects } from '../noyau';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { draineCascade } from '../noyau/cascade.testkit';
-import { snapshotSave } from '../noyau/persistance/save';
+import { lireSave, snapshotSave } from '../noyau/persistance/save';
 import { effectifDeLaCompagnie } from '../noyau/compagnies';
 import { initialNet } from '../noyau/etat';
 import { partieDeLaBande } from './bandesEnLigne';
 import { ouvrirLaPartieJoueur } from './joueurDeCampagne';
 import { rouvrirLaSauvegarde } from './partie';
 import type { PartieDeCampagne } from './partieDeCampagne';
+import { aDesDesNeufs } from './sauvegardes';
 import { jouerLeTourDeCampagne, ouvrirLaRencontre, rendreLaRencontreJouee } from './tour';
 
 poserLeBancDeLExpedition();
@@ -36,12 +37,16 @@ describe('l’hôte du tour devant une visite (MyEdO/game#7015)', () => {
       try {
         const e = derivee.partie.etat();
         expect({ scene: e.scene?.id, combat: e.battle, groupe: e.compagnieDuGroupe }, 'la scène du lieu, sans combat').toEqual({ scene: `scene-${RUINES}`, combat: null, groupe: c });
+        const cheval = e.ajouterLaPossession({ ownerId: e.party[0].id, nature: 'bete', ref: { id: 'cheval' }, location: { kind: 'avec-son-proprietaire' }, items: [] });
+        e.cederLaPossession(cheval);
+        expect(derivee.partie.etat().reperesDuJournal.length, 'prémisse : la visite écrit au journal').toBeGreaterThan(0);
       } catch (erreur) {
         derivee.partie.fermer();
         throw erreur;
       }
       const { rapport } = rendreLaRencontreJouee(o, derivee);
       expect(['issue' in rapport, 'site' in rapport, o.partie.etat().tourDeCampagne!.rencontres], 'un rapport de visite, sans issue ; la file vide').toEqual([false, true, []]);
+      expect(lireSave(JSON.stringify(snapshotSave(o.partie.etat(), '2026-12-29T00:00:00.000Z')), null), 'la save se relit').toBeTypeOf('object');
     } finally {
       o.partie.fermer();
     }
@@ -65,6 +70,36 @@ describe('l’hôte du tour devant une visite (MyEdO/game#7015)', () => {
       derivee().entrerAuSite();
       derivee().quitterLeSite();
       expect(visite.rendre(null).resultats.map((r) => r.issue)).not.toContain('refusee');
+      expect([etat().tourDeCampagne!.rencontres, joueur.affaire(null)]).toEqual([[], null]);
+    } finally {
+      joueur.o.partie.fermer();
+    }
+  }, 120_000);
+
+  it('la visite se reprend d’une sauvegarde prise pendant elle : le site tel qu’alors, et elle se rend au monde comme la première (MyEdO/game#8041)', () => {
+    const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), JEU);
+    defricheurs(o);
+    const save = snapshotSave(o.partie.etat(), '2026-12-30T00:00:00.000Z');
+    o.partie.fermer();
+    const campagne = { contenu: JEU, recharger: (x) => rouvrirLaSauvegarde(x, JEU, () => {}) } satisfies Partial<PartieDeCampagne> as Partial<PartieDeCampagne> as PartieDeCampagne;
+    const joueur = ouvrirLaPartieJoueur(campagne, { depart: COMPTOIR, reprise: save });
+    const etat = () => joueur.o.partie.etat();
+    try {
+      jusquAuBout(joueur.tourSuivant(null));
+      draineCascade(etat);
+      const visite = joueur.affaire(null);
+      if (!visite || 'siege' in visite || 'sansJoueur' in visite || visite.visite === null) throw new Error('la visite des employeurs du groupe s’ouvre à l’écran');
+      const derivee = visite.derivee.partie.etat;
+      derivee().entrerAuSite();
+      const avant = snapshotSave(derivee(), '2026-12-30T00:00:00.000Z');
+      derivee().fouillerLeSite(derivee().party[0].id, FOUILLES.sansTest as never);
+      draineCascade(derivee);
+      expect(derivee().sitesVisites, 'témoin : la fouille a laissé sa trace').not.toEqual(avant.data.sitesVisites);
+      const reprise = visite.reprendre(aDesDesNeufs(avant));
+      const relue = reprise.derivee.partie.etat;
+      expect([reprise.visite, relue().site, relue().sitesVisites, relue().party.map((h) => h.items)]).toEqual([RUINES, avant.data.site, avant.data.sitesVisites, avant.data.party.map((h) => h.items)]);
+      relue().quitterLeSite();
+      expect(reprise.rendre(null).resultats.map((r) => r.issue)).not.toContain('refusee');
       expect([etat().tourDeCampagne!.rencontres, joueur.affaire(null)]).toEqual([[], null]);
     } finally {
       joueur.o.partie.fermer();

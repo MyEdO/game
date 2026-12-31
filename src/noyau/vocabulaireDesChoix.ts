@@ -1,4 +1,5 @@
 /** Les mots d’un choix de fenêtre : ce qu’une valeur nomme, coûte et borne. */
+import { creanceDuHeros } from './creances';
 import { coutDesMateriaux } from './opsDIntermede';
 import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { t, type MsgKey } from '../i18n';
@@ -46,7 +47,7 @@ import { type Combatant, type ItemInstance } from '../engine/types';
 import type { Camp } from '../engine/relations';
 import { VERBE_DE_CHOIX, type AxeDe, type AxeDuChoix, type FenetreAChoix } from './choixDesFenetres';
 import { bourseOf } from '../engine/bourse';
-import { entrepriseDe, entrepriseDuHeros, sourcesARelever, sourcesDeLEntreprise } from './entreprises';
+import { entrepriseDuHeros, sourcesARelever, sourcesDeLEntreprise } from './entreprises';
 import { activiteDeLEdition } from './verdictsDInterlude/accueil';
 import { sortesABatir } from './verdictsDInterlude/contacts';
 import { developpeLEntreprise, niveauAFinancer } from './verdictsDInterlude/entreprises';
@@ -340,9 +341,5 @@ export function sourcesDeLaComposition(s: Jeu, pid: IdDeHeros | undefined, cat: 
   return aRelever ? { ...lu, sources: aRelever.sources, carriere: false } : null;
 }
 
-/** L'Entreprise endettée dont le héros `pid` de l'interlude est investisseur (`entrepriseDuHeros`). ADE3 07 l.23 */
-export function entrepriseEndettee(s: Jeu, pid: IdDeHeros | undefined) {
-  const ref = pid === undefined || !s.interlude?.perHero[pid] ? undefined : entrepriseDuHeros(s, pid);
-  const e = ref && entrepriseDe(s, ref);
-  return e?.dette ? e : undefined;
-}
+/** Ce que doit le héros `pid` de l'interlude (`creanceDuHeros`). ADE3 07 l.23 */
+export const creanceAReglerPar = (s: Jeu, pid: IdDeHeros | undefined) => (pid === undefined || !s.interlude?.perHero[pid] ? undefined : creanceDuHeros(s, pid));

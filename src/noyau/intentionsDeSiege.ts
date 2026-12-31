@@ -18,6 +18,11 @@ import { worldSeat } from './sieges';
 import { refusDeLaTenue } from './compagnies';
 import { VERBE_DE_SORTIE } from './sortieDeFenetre';
 import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
+import { VERBE_DE_VALIDATION } from './validationDeFenetre';
+import { VERBE_DE_CHOIX } from './choixDesFenetres';
+import { VERBE_DE_REGLAGE } from './reglagesDuJet';
+import { HORS_MODAL, modaleActive } from './modalArbiter';
+import { targetingHolder } from './targetingHolder';
 
 export type Majuscule = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H' | 'I' | 'J' | 'K' | 'L' | 'M' | 'N' | 'O' | 'P' | 'Q'
   | 'R' | 'S' | 'T' | 'U' | 'V' | 'W' | 'X' | 'Y' | 'Z';
@@ -65,6 +70,24 @@ export function refusDeLIntention(s: Jeu, intention: { type: string; args?: read
   return { motif: 'hoteSeul' };
 }
 
+/** Les verbes dont le premier argument nomme la fenêtre qu'ils jouent. */
+const VERBES_DE_LA_FENETRE: ReadonlySet<string> = new Set([VERBE_DE_CHOIX, VERBE_DE_VALIDATION, VERBE_DE_SORTIE]);
+
+/** La fenêtre que joue le verbe `type` : celle que son premier argument nomme, la cascade pour un verbe de jet, dont chaque flux
+ *  joue une étape (`FLOWS`) ; `undefined` : aucune. */
+const fenetreJouee = (type: string, args: readonly unknown[]): unknown =>
+  (VERBES_DE_LA_FENETRE.has(type) ? args[0] : VERBES_DE_JET_COOP.has(type) || type === VERBE_DE_REGLAGE ? 'cascade' : undefined);
+
+/** Le refus d'un geste venu d'une frontière sur une fenêtre que l'arbitre ne montre pas, une autre modale étant élue
+ *  (`modaleActive`) ; `null` : aucune ne passe devant elle, ou le joueur la joue sur la carte, dont elle tient le ciblage
+ *  (`targetingHolder`). MyEdO/game#4887, #1016 */
+export function refusSousUneAutreFenetre(s: Jeu, type: string, args: readonly unknown[]): RaisonDuRefus | null {
+  const jouee = fenetreJouee(type, args), elue = modaleActive(s);
+  if (jouee === undefined || !elue || elue.key === jouee) return null;
+  const tenue = targetingHolder(s);
+  return tenue && HORS_MODAL.some((d) => d.key === jouee && d.pendingKey === tenue) ? null : { motif: 'mainTenue' };
+}
+
 /** L'intention `intention` telle que la joue la partie de `s` : la sortie de l'écran d'une bataille perdue contre un joueur
  *  (`partieVueDuSiege`) ferme, pour son siège, la fenêtre de la victoire, que chacun ferme pour soi. PUR. MyEdO/game#6358 */
 export const intentionAuJeu = <I extends { type: string; args?: readonly unknown[] }>(s: Pick<Jeu, 'pendingVictory'>, intention: I): I =>
@@ -81,7 +104,8 @@ export type IssueDIntention = 'hors-allowlist' | 'refusee' | 'appliquee';
  * Intention d'un SIÈGE appliquée dans l'état du propriétaire (spec coop §4bis, #1017). Ordre :
  *  1. allowlist `GUEST_INTENTS` : hors liste, rien, ni effet ni journal ;
  *  2. possession `intentAllowedFor` : refus rendu au siège qui l'émet, local ou distant ;
- *  3. l'action AU NOM du siège (`withActingSeat`), seul canal du siège (`decidingSeat`) : les gardes « ce siège possède-t-il ce combattant ? »
+ *  3. la fenêtre qu'elle joue, si aucune autre ne passe devant (`refusSousUneAutreFenetre`) ;
+ *  4. l'action AU NOM du siège (`withActingSeat`), seul canal du siège (`decidingSeat`) : les gardes « ce siège possède-t-il ce combattant ? »
  *     (`controlsCombatant`) jugent l'émetteur, et l'intention armée du propriétaire ne s'y lit pas
  *     (`localIntent.intentionDuProprietaire`) : seule compte l'intention jointe aux args, jugée chez le propriétaire ;
  *     le premier refus dit pendant cet appel est rendu au siège distant.
@@ -94,6 +118,11 @@ export function appliquerLIntentionDUnSiege(
   if (!intentAllowedFor(etat, siege, action, [...args])) {
     rendreLeRefus?.({ motif: 'jetFerme', fermeture: 'horsSiege' });
     return 'refusee';
+  }
+  const sousUneAutre = refusSousUneAutreFenetre(etat, action, args);
+  if (sousUneAutre) {
+    rendreLeRefus?.(sousUneAutre);
+    return 'appliquee';
   }
   const fn = (etat as unknown as Record<string, unknown>)[action];
   if (typeof fn === 'function') {

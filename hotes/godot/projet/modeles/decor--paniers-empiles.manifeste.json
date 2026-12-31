@@ -1,0 +1,26 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "paniers-empiles"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "osier",
+      "palette": "cuir",
+      "matiere": "prop--osier"
+    },
+    {
+      "nom": "ble",
+      "palette": "cuir",
+      "matiere": "prop--paille"
+    }
+  ],
+  "glb": {
+    "sha256": "61824ca6d5660f1e2e7da6eac221aad9806e97f4b45374546b1cbe8914e48745",
+    "octets": 172712
+  }
+}

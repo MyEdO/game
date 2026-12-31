@@ -266,6 +266,15 @@ describe('Le sol réservé à certains', () => {
     expect([surLePont, aLEau()]).toEqual([[], ['e']]);
     expect(narrees('illusion-grandiose')).toBe(0);
   });
+  it('Crue Mortelle : le noyé meurt, et à 4 DR l’eau descend d’assez pour qu’on y ait pied, pas à 3 (HCVM p.503)', () => {
+    const passe = (sl: number) => {
+      const c = auCombat(E('noye', 3, { conditions: [{ id: 'inconscient', stacks: 1 }] } as never), E('e', 28));
+      sol(c, 'eau', (x) => x >= 3 && x <= 5);
+      lancer(c, 'crue-mortelle', { cible: 'noye', choix: 'descendre', sl });
+      return [!!c.qui('noye').dead, atteint(c, 'l', 6)];
+    };
+    expect([passe(4), passe(3)]).toEqual([[true, true], [true, false]]);
+  });
   it.each([['un ruisseau de 4 m', 2, false], ['un fleuve de 12 m', 6, true]] as const)('Marcher sur les eaux : %s (LDB 42 l.33)', (_, large, porte) => {
     const c = auCombat(E('e', 28));
     sol(c, 'eau', (x) => x >= 4 && x < 4 + large);

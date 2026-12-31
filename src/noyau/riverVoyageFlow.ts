@@ -85,13 +85,12 @@ import { monoStep, idDansLaSequence } from './rollSeam';
 import { dieStep, coutureStep, displayStep, worldStep } from './etapesSansTest';
 import { pousseSi } from './bandes';
 import { tableStep } from './etapesATable';
-import { rencontresDuJour } from './rencontresDeVoyage';
+import { rencontresDeDescente } from './rencontresDeVoyage';
 import type { BuiltCascadeStep } from './stepBrand';
 import { equipageApte } from './monde/combatants';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
-import { traverseeCommandee } from './voyageCadence';
 import type { CascadeStep, PendingCascade } from './pendings/cascade';
 import type { CascadeStepMeta } from './pendings/etape';
 import type { Get, Set } from './flowTypes';
@@ -195,8 +194,8 @@ function resolveRiverDay(get: Get, set: Set, route: MapRoute): void {
     if (!checkPartyWiped(get, set)) continueRiverDayAfterCascade(get, set);
     return;
   }
-  // Traversée sous ordres (`voyageCadence.traverseeCommandee`, #91, #2545) : aucun arrêt.
-  jouerLaJournee(get, set, steps, { title: t('fleuve.titreDeLaJournee'), purpose: 'travelDay' }, traverseeCommandee(get()));
+  // Sous les ordres du trajet (`voyageCadence.traverseeCommandee`, #91, #2545), aucun arrêt.
+  jouerLaJournee(get, set, steps, { title: t('fleuve.titreDeLaJournee'), purpose: 'travelDay' }, true);
 }
 const FORCE_DU_VENT = 'fleuve-vent-force';
 const DIRECTION_DU_VENT = 'fleuve-vent-direction';
@@ -371,7 +370,7 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
   // MSRC 29 l.55 ; MDG 67 l.9
   if (hasCondition(coque, ECHOUE, catalogue)) {
     pousseSi(steps, etapeDeRenflouage(get, `fleuve-jour-${river.daysAfloat}`));
-    steps.push(...rencontresDuFleuve(get, route));
+    steps.push(...rencontresDuFleuve(get, set, route, plan.kmDone));
     return { steps, log: logs };
   }
 
@@ -429,14 +428,14 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
     steps.push(approcheDeLEcluse(get, `fleuve-ecluse-${rang}`, { rang }));
   }
 
-  steps.push(...rencontresDuFleuve(get, route));
+  steps.push(...rencontresDuFleuve(get, set, route, plan.kmDone + kmDuJour(get, get().travelPlan!.river!.day)));
 
   return { steps, log: logs };
 }
 
-/** Les péripéties d'auteur de la route, puis les rencontres du jour, comme à terre. LDB 51 l.208 ; CRB 076 l.183 */
-const rencontresDuFleuve = (get: Get, route: MapRoute): BuiltCascadeStep[] =>
-  [...buildAuthorPerilSteps(get, route, PERIL_DIFFERE), ...rencontresDuJour(get, 'groupe', route, 'fleuve-rencontre')];
+/** Les péripéties d'auteur de `route`, puis les rencontres du jour de descente, `kmFin` km parcourus au soir (`rencontresDeDescente`). */
+const rencontresDuFleuve = (get: Get, set: Set, route: MapRoute, kmFin: number): BuiltCascadeStep[] =>
+  [...buildAuthorPerilSteps(get, route, PERIL_DIFFERE), ...rencontresDeDescente(get, set, route, kmFin, 'fleuve-rencontre')];
 
 /** Les rangs des écluses de `route` que le trajet `plan` atteint `km` plus loin sans les avoir franchies : elles
  *  jalonnent la route à intervalles égaux. Valeur maison, le livre laisse leur place libre. MSRC 23 l.9 */
@@ -532,7 +531,7 @@ function ouvrirLExpositionDuJour(get: Get, set: Set, route: MapRoute, sunk: bool
     cible: Math.max(0, Math.min(100, ex.chance)),
     verdict: { reussite: t('seuil.expose'), echec: t('seuil.nonExpose') },
     meta: { exposureMode: ex.mode, exposureSource: ex.source },
-  })], { title: actionLabel, purpose: 'riverExposure' }, traverseeCommandee(get()));
+  })], { title: actionLabel, purpose: 'riverExposure' }, true);
   return true;
 }
 

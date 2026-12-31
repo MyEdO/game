@@ -3,7 +3,7 @@
  * clic : l'aiguilleur `targetingModes.currentTargetingMode` (quel mode rendre/commiter) et la
  * possession réseau `netOwnership.intentAllowedFor` (quel siège a le droit de cliquer).
  *
- * Module VOLONTAIREMENT LÉGER (le type de l'état, `etapeDAttaque` et `etapeDIncantation`, deux feuilles) : `netOwnership`
+ * Module VOLONTAIREMENT LÉGER (le type de l'état, `etapeDAttaque` et `etapeDIncantation`, deux feuilles, et les registres de fenêtres) : `netOwnership`
  * est importé par `combat/`, et `targetingModes` se déclare module FEUILLE du moteur de combat —
  * router le clic en important l'aiguilleur depuis `netOwnership` créerait le cycle
  * `netOwnership → targetingModes → combat/ → netOwnership`. La dépendance va donc du LOURD vers
@@ -12,7 +12,7 @@
  * projections, et un genre de détenteur non projeté casse la compilation.
  */
 import type { Jeu } from './etat';
-import type { HorsModalCoveredKey } from './modalArbiter';
+import { HORS_MODAL, modaleActive, pendingOuvert, surfaceTientLaMain, type HorsModalCoveredKey, type HorsModalDef } from './modalArbiter';
 import type { CascadeStep } from './pendings/cascade';
 import { enchainementOuvert } from './etapeDAttaque';
 import { incantationEnCours, type Sequences } from './etapeDIncantation';
@@ -117,9 +117,10 @@ export function coupFerme(s: Partial<Jeu>): boolean {
   return (!cur || !!cur.committed) && seq.participants.slice(seq.cursor + 1).every((p) => p.committed);
 }
 
-/** Le champ de combat attend-il sa fenêtre ? Vrai quand le coup est ouvert (`coupFerme`) et qu'aucune
- *  zone n'est en pose (`zoneEnPose`) ni adversaire à désigner (`designationOuverte`) : ces gestes de carte SONT ceux de la fenêtre. Lu par
- *  `cliquerLaCaseDuCombat`, `cliquerLeCombattant` et `combatantClickActs`. */
-export function champAttendSaFenetre(s: Partial<Jeu>): boolean {
-  return !coupFerme(s) && !designationOuverte(s) && !zoneEnPose(s);
+/** Une fenêtre retient-elle le clic du champ ? Vrai tant qu'une surface partagée tient la main (`surfaceTientLaMain`), sauf si ce clic
+ *  est le geste qu'elle attend : un ciblage de carte (`detenteurDuCiblage`), ou, sans modale, la fenêtre qui le nomme (`HorsModalDef.verbes`).
+ *  Lu par `cliquerLaCase` et par `combatantClickActs`. MyEdO/game#5142 */
+export function champTenu(s: Jeu): boolean {
+  if (!surfaceTientLaMain(s) || detenteurDuCiblage(s)) return false;
+  return !!modaleActive(s) || !(HORS_MODAL as readonly HorsModalDef[]).some((d) => d.verbes?.includes('cliquerLaCase') && pendingOuvert(s[d.pendingKey]));
 }

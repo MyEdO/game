@@ -131,13 +131,13 @@ export function completeFlee(get: Get, set: SetFn, moverId: string, foeId: strin
 
 /** Joue à l'ouverture de son tour le déplacement que son tour impose à `c` (`mouvementImpose`) : tout son Mouvement y passe.
  *  `errer` le mène dans une direction de la Dispersion, tirée à la porte des dés (`ouvrirLaDispersion`, `faireErrer`) ;
- *  `rejoindre`, à la case de sa Course (`reserveDeCourse`) la plus proche du contact de sa cible, ou du milieu du Sort (`milieuDuSort`). Engagé, il ne bouge pas.
- *  LDB 15 l.43-49, l.68 ; VDM 51 l.107 ; VDM 69 l.40 ; PDTC 27 l.192 */
+ *  `rejoindre`, à la case de sa Course (`reserveDeCourse`) la plus proche du contact de sa cible, ou du milieu du Sort (`milieuDuSort`) ;
+ *  `fuir`, à celle qui l'est le moins du lanceur. Engagé, il ne bouge pas. LDB 15 l.43-49, l.68 ; VDM 51 l.107 ; VDM 69 l.40 ; PDTC 27 l.192 ; MSR 54 l.183 */
 export function jouerLeMouvementImpose(get: Get, set: SetFn, c: Combatant): void {
   const { battle, scene, catalogue: cat } = get();
   const impose = battle && !isOutOfAction(c, cat) ? mouvementImpose(battle, c, cat) : undefined;
   if (!battle || !scene || !c.pos || !impose || refusDeLaMontureEmportee(battle, c, cat)) return;
-  const allure = impose.op.geste === 'rejoindre' ? { runBudget: reserveDeCourse(battle, c, 0, echelleDe(scene), cat).total } : {};
+  const allure = impose.op.geste !== 'errer' ? { runBudget: reserveDeCourse(battle, c, 0, echelleDe(scene), cat).total } : {};
   const cases = casesDuMouvement(scene, { ...battle, ...allure }, c, cat);
   const metres = movementRemaining(battle, c, echelleDe(scene), cat) * sceneMetresPerTile(scene);
   set({ battle: { ...battle, ...mouvementDonne(scene, battle, c, cat), moveSnapshot: null } });
@@ -149,6 +149,13 @@ export function jouerLeMouvementImpose(get: Get, set: SetFn, c: Combatant): void
   }
   const couple = corpsDuCouple(battle, c);
   const lanceur = inBattleId(battle, impose.lanceurId);
+  if (impose.op.geste === 'fuir') {
+    const loin = (pos: Pt) => (lanceur?.pos ? distanceDeCombat(scene, { ...c, pos }, lanceur, cat) : 0);
+    const but = [...cases.keys()].map(tileFromKey).reduce((mieux: Pt, p) => (loin(p) > loin(mieux) ? p : mieux), c.pos);
+    const fuite = but === c.pos ? null : cheminDuDeplacement(scene, battle, c, c.pos, but, cat);
+    if (fuite) acheverLeMouvementImpose(get, set, c, fuite);
+    return;
+  }
   const cible = impose.op.geste === 'rejoindre' && impose.op.who === 'lanceur' ? lanceur && !isOutOfAction(lanceur, cat) ? lanceur : undefined
     : impose.op.geste === 'rejoindre' && impose.op.who === 'objet' ? tenantDeLObjetDuSort(battle, impose)
     : battle.combatants.filter((k) => k.pos && !couple.includes(k) && !isInanimate(k) && !isOutOfAction(k, cat))
@@ -364,8 +371,9 @@ export function cloreLaReprise(get: Get, set: SetFn, target: Combatant, log: Ent
  * `selectedSpellId:null` est neutre pour une action non-incantation (déjà null).
  * `geste` nomme l'auteur des lignes (`null` : un auteur hors des combattants, le chirurgien PNJ de l'infirmerie) et
  * l'action jouée, que la première ligne porte. `gratuite` : le geste ne prend pas l'Action, et rend le déplacement irrévocable.
+ * `touches` : ceux que le geste a pu muter hors combat (`touchActors`), tous sans elle.
  */
-export function finishPlayerAction(get: Get, set: SetFn, geste: { auteur: string; action?: ActionId } | { auteur: null }, lines: EntreeDuJournal[], kind: CombatEventKind = 'information', gratuite = false): void {
+export function finishPlayerAction(get: Get, set: SetFn, geste: { auteur: string; action?: ActionId } | { auteur: null }, lines: EntreeDuJournal[], kind: CombatEventKind = 'information', gratuite = false, touches?: readonly string[]): void {
   const qui: AuteurDuGeste = geste.auteur === null ? {} : { actorId: geste.auteur, entite: 'action' in geste ? entiteDAction(geste.action) : undefined };
   const battle = get().battle;
   if (battle) {
@@ -380,7 +388,7 @@ export function finishPlayerAction(get: Get, set: SetFn, geste: { auteur: string
     bus.emit(EVT.SCENE_DIRTY);
     checkBattleOver(get, set);
   } else {
-    set(touchActors(get()));
+    set(touchActors(get(), touches));
     journaliser(get, set, lines, kind, qui);
     bus.emit(EVT.SCENE_DIRTY);
   }

@@ -322,7 +322,7 @@ describe('un jet relancé ne garde rien de l’ancien porteur (CRB 024 l.58-63)'
     const pose = jeterLeDe(jet, 11, ['a', 'b'].reduce((c, s) => avecSource(c, source(s)), cibleDuTest(60)), undefined, undefined, cat);
     expect(pose.drDAvantage).toBe(1);
     imposerLesD100(11);
-    expect(rejeter(jet, pose, cat)).toEqual(pose);
+    expect(rejeter(jet, pose, cat)).toEqual({ ...pose, relance: true });
   });
 
   it('l’effet qui finit entre le jet et sa relance quitte la cible rangée du Test de scène', () => {

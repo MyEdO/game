@@ -5,6 +5,8 @@ import type { Combatant } from './types';
 import { maxBy } from './pick';
 import { isOutOfAction } from './poseDesEtats';
 import { sourcesDAvantage } from './porteeDUnTest';
+import { memoParIdentite } from '../lib/memoParIdentite';
+import { surFichesFigees } from './fichesFigees';
 import { soldeDuTest } from './reverseToken';
 import { getTestPolicy } from './testPolicy';
 import { avecSource, cibleDuTest } from './tests';
@@ -45,16 +47,17 @@ export function candidatsDuGroupe<V extends VoieDuTest = VoieDuTest>(
   opts: OptionsDuGroupe = {},
   cat: Catalogue = catalogueDuProcessus(),
 ): { propose: CandidatDuGroupe<V>; candidats: CandidatDuGroupe<V>[] } | null {
-  const listeDe = (actor: Combatant): readonly V[] => {
+  const listeDe = memoParIdentite((actor: Combatant): readonly V[] => {
     const v = typeof voies === 'function' ? voies(actor) : voies;
     return sontDesVoies(v) ? v : [{ test: v } as V];
-  };
-  const valeurSeule = (c: Combatant, { test, valeur }: V): number => (c === opts.impose ? valeur : undefined) ?? testValue(c, { ...test, contexte: opts.contexte, menace: opts.menace }, opts.sense, cat) + (opts.extraMod?.(c) ?? 0);
+  });
+  const valeursDe = memoParIdentite((c: Combatant) => memoParIdentite(({ test, valeur }: V): number => (c === opts.impose ? valeur : undefined) ?? testValue(c, { ...test, contexte: opts.contexte, menace: opts.menace }, opts.sense, cat) + (opts.extraMod?.(c) ?? 0)));
+  const valeurSeule = (c: Combatant, v: V): number => valeursDe(c)(v);
   const chance = (c: Combatant, v: V): number => {
     const valeur = valeurSeule(c, v) + (v.surLaCible ?? []).reduce((n, l) => n + l.value, 0);
     return valeur + gainDuSolde(c, v, valeur, opts, cat);
   };
-  const candidats = (opts.impose ? [opts.impose] : membres).flatMap((actor): CandidatDuGroupe<V>[] => {
+  const candidats = surFichesFigees(membres, () => (opts.impose ? [opts.impose] : membres).flatMap((actor): CandidatDuGroupe<V>[] => {
     const liste = listeDe(actor);
     const voie = maxBy(liste.filter((v) => actor === opts.impose || (opts.tenter ? !isOutOfAction(actor, cat) && opts.tenter(actor) : peutTenter(actor, { ...v.test, contexte: opts.contexte }, cat))), (v) => chance(actor, v))?.item;
     if (!voie) return [];
@@ -73,7 +76,7 @@ export function candidatsDuGroupe<V extends VoieDuTest = VoieDuTest>(
     // LDB 12 l.189
     const support = opts.sansSoutien ? undefined : soutienDe(actor, voie.test, eligibles.filter((a) => a.valeur <= valeur).map((a) => a.id).slice(0, opts.aidantsMax), cat);
     return [{ actor, voie, valeur, chance: chance(actor, voie), eligibles, soutenue: valeur + (support?.bonus ?? 0), support }];
-  });
+  }));
   const propose = maxBy(candidats, (c) => c.chance)?.item;
   return propose ? { propose, candidats } : null;
 }

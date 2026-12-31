@@ -52,6 +52,9 @@ export function engagerLExpert(get: Get, set: SetFn, heroId: string, compagnie: 
   if (recruterLeHeros(get, set, engagementDeLExpert(expert, s.catalogue), compagnie, A_GAGES)) set(ecrireActeur(get(), heroId, (h) => ({ ...h, expertConnu: expert })));
 }
 
+export const gabaritSeme = (cat: Catalogue) =>
+  premierOffert(collectionDuCatalogue('creatureTemplates', cat), 'Gabarit de créature semé par un effet neuf');
+
 export const sequelleSemee = (cat: Catalogue) =>
   premierOffert(collectionDuCatalogue('traumas', cat), 'Séquelle semée par un effet neuf');
 

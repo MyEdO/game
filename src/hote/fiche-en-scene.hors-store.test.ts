@@ -50,6 +50,13 @@ it('la fiche d’un héros dit ses séquelles, hors des seules marques, et ses m
   expect(porteur.elements.map((e) => e.id).filter((id) => /^(sequelle|maladie)\//.test(id))).toEqual(['sequelle/s1', 'maladie/blessure-purulente']);
 });
 
+it('les PA qu’un sort réserve au corps à corps se lisent à la fiche et à la bande (LDB 48 l.134 ; #6157)', () => {
+  const banc = groupe(REGLAGE);
+  banc.setState((s) => ecrireActeur(s, ['a'], (h) => ({ ...h, activeEffects: [{ id: 'bouclier', label: 'Bouclier céruléen', bonus: 0, duration: { kind: 'rounds', left: 3 }, apAll: 4, apContre: { type: 'melee' } } as never] })));
+  const lus = JSON.stringify([zonesDeLaFiche(banc.getState(), { porteur: 'a' }), enCommun(banc.getState(), ['a'])]);
+  expect(lus.match(/\d+ \(\d+ contre le corps à corps\)/g)?.length).toBeGreaterThan(1);
+});
+
 describe('l’arme ouverte à la fiche en scène', () => {
   /** Chaque arme du groupe d'un scénario, Exténué, et la fiche en scène ouverte à elle. */
   function armesDuGroupe() {

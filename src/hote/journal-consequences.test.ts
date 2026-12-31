@@ -1,4 +1,5 @@
 /** Le journal rédige les ops, les conséquences d’une bataille et les rapports. */
+import { rangeesDeVoyage } from '../engine/travelTables.testkit';
 import { libelleDuCiel } from '../engine/ciel';
 import { describe, it, expect } from 'vitest';
 import { entreeSansObjet, type RaisonSansObjet } from '../engine/ops/sansObjet';
@@ -16,7 +17,6 @@ import { refLabel } from '../data';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
 import { libelleDeLEntite, riverForceLabel } from '../noyau/index';
-import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import type { EntreeDuJournal, JalonDeFlux } from '../engine/journal';
 import { redigerLEntree, texteDeLaPiste, texteDuCompte } from './journal';
 import { texteDuJalon } from './recitDuJalon';
@@ -250,17 +250,17 @@ describe('le journal dit la prose d’une donnée désignée, lue au Codex (#457
   /** MUTATION : rendre `libelle` au lieu de la `desc` de la fiche pour la nature `prose` (`texteDeDonnee`). */
   it('chaque entrée des collections désignées se dit par sa `desc`, celle que le noyau écrivait, en ton neutre', () => {
     const cat = catalogueDuProcessus();
-    for (const category of ['seaFastVoyage', 'seaPortEvents'] as const) {
-      for (const { id, desc } of collectionDuCatalogue(category, cat)) {
-        const e = entreeDeDonnee({ category, id }, { nature: 'prose' });
-        expect(redigerLEntree(e), `${category}/${id}`).toBe(desc);
+    for (const moment of ['rapide', 'escale'] as const) {
+      for (const { id, desc } of rangeesDeVoyage(moment, cat)) {
+        const e = entreeDeDonnee({ category: 'effectTableRows', id }, { nature: 'prose' });
+        expect(redigerLEntree(e), `${moment}/${id}`).toBe(desc);
         expect(tonDeLEntree(e)).toBe('neutre');
       }
     }
   });
 
   it('une donnée que le Codex ne connaît pas lève en la nommant (#3065)', () => {
-    expect(() => redigerLEntree(entreeDeDonnee({ category: 'seaPortEvents', id: 'evenement-supprime' }, { nature: 'prose' }))).toThrow('evenement-supprime');
+    expect(() => redigerLEntree(entreeDeDonnee({ category: 'effectTableRows', id: 'evenement-supprime' }, { nature: 'prose' }))).toThrow('evenement-supprime');
   });
 
   it('la prédiction d’un défunt se lit à sa rangée, ou se cite telle que la table l’a convenue', () => {
@@ -539,8 +539,8 @@ describe('C15 — l’hôte rédige chaque rapport de calcul ou de tirage, natur
     ['dans les branches, au combat (EER 014 l.109)', { nature: 'perche', nom: fixtureText('Anna'), hauteur: 7, redescend: false }, { category: 'etats', id: 'ecrase' }, 'Anna est dans les branches, à 7 mètres du sol, sans une blessure, jusqu’à la fin du combat.'],
     ['dans les branches, en route (EER 014 l.109)', { nature: 'perche', nom: fixtureText('Anna'), hauteur: 7, redescend: true }, { category: 'etats', id: 'ecrase' }, 'Anna finit dans les branches, à 7 mètres du sol, sans une blessure, puis redescend.'],
     ['ensevelis dégagés (LSS 38 l.104)', { nature: 'degagement', dr: 11, cible: 10, reussi: true }, { category: 'regles', id: 'souterrain' }, 'Les ensevelis se dégagent (DR 11 sur 10).'],
-    ['Problème de véhicule (EDOC 044 l.78-83)', { nature: 'problemeDeVehicule', vehicule: fixtureText('Coche') }, { category: 'problemesVehicule', id: 'accident' },
-      `Problème de véhicule (Coche) : ${refLabel('problemesVehicule', { id: 'accident' })}.`],
+    ['Problème de véhicule (EDOC 044 l.78-83)', { nature: 'problemeDeVehicule', vehicule: fixtureText('Coche') }, { category: 'effectTableRows', id: 'accident' },
+      `Problème de véhicule (Coche) : ${refLabel('effectTableRows', { id: 'accident' })}.`],
     ['ouvrage commandé (ADE II 21 l.83)', { nature: 'ouvrageAuTravail', etat: 'commande', nom: fixtureText('Brawn'), semaines: 8 }, { category: 'trappings', id: 'epee' },
       `Brawn commande ${refLabel('trappings', { id: 'epee' })} : 8 semaines de travail.`],
     ['ouvrage recommencé (ADE II 21 l.114-115)', { nature: 'ouvrageAuTravail', etat: 'recommence', nom: fixtureText('Brawn'), semaines: 8 }, { category: 'trappings', id: 'epee' },

@@ -40,8 +40,8 @@ on:
 # Un lot s'y prouve pendant que sa suite tourne, au lieu de se faire éjecter de la file. Sa course a son propre groupe :
 # elle n'annule pas celle du push.
 #
-# LE MÊME ARBRE NE SE REJOUE PAS (#5041) : quand le commit de file a l'arbre de la tête de la PR (`arbreDeLaTete`,
-# scripts/gates/classerPush.mjs), les gates que cette tête a déjà jouées pour entrer en file (`gatesDeLaTete`)
+# LE MÊME ARBRE NE SE REJOUE PAS (#5041) : quand le commit de file a l'arbre de la tête de la PR (`teteDeMemeArbre`,
+# scripts/gates/classerPush.mjs), les gates que cette tête a déjà jouées, pour entrer en file ou à son essai (`gatesDeLaTete`),
 # y sont SAUTÉES par le prologue, comme celles d'un push qu'elles ne lisent pas.
 # Un rouge hors de ce sous-ensemble se découvre en file, qui éjecte la PR (`causeDEjection`,
 # scripts/ops/etapesDuTrain.mjs).
@@ -167,9 +167,9 @@ jobs:
           fetch-depth: 0
       - id: prologue
         uses: ./.github/actions/prologue
-      - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' docs:build ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run docs:build
-      - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' agents:check ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run agents:check
       - if: ${{ !contains(steps.prologue.outputs.sautees, ' raw:check-refs ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run raw:check-refs
@@ -216,15 +216,15 @@ jobs:
           fetch-depth: 0
       - id: prologue
         uses: ./.github/actions/prologue
-      - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' test:docs ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run test:docs
       - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         uses: ./.github/actions/memos-perimetre
-      - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' test:corpus-isole ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run test:corpus-isole
-      - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' test:ops ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run test:ops
-      - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' test:runner ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run test:runner
       - name: Arbre inchangé
         if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
@@ -237,6 +237,7 @@ jobs:
     if: ${{ github.event_name != 'push' }}
     timeout-minutes: 30
     permissions:
+      actions: read
       contents: read
       issues: read
     steps:
@@ -257,7 +258,7 @@ jobs:
         run: node scripts/guards/ouvertures-des-projets.mjs
         env:
           GH_TOKEN: ${{ github.token }}
-      - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' test:agents ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run test:agents
       - if: ${{ !contains(steps.prologue.outputs.sautees, ' deps:unused ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run deps:unused
@@ -270,7 +271,7 @@ jobs:
       # cycle d'import par chacun de ses membres ; un échec s'y rejuge dans un graphe neuf. Le canari joue `--tous`.
       - if: ${{ !contains(steps.prologue.outputs.sautees, ' noyau:chargement ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run noyau:chargement
-      - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' lint ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run lint
       - if: ${{ !contains(steps.prologue.outputs.sautees, ' server:typecheck ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm --prefix server ci
@@ -414,7 +415,7 @@ jobs:
           fetch-depth: 0
       - id: prologue
         uses: ./.github/actions/prologue
-      - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' test:hooks ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run test:hooks
       - if: ${{ !contains(steps.prologue.outputs.sautees, ' livraison:plage ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run livraison:plage
@@ -453,7 +454,7 @@ jobs:
         run: npm run test:corpus
       - if: ${{ !contains(steps.prologue.outputs.sautees, ' comptes:plage ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run comptes:plage
-      - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' mods:check ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run mods:check
       - name: Arbre inchangé
         if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}

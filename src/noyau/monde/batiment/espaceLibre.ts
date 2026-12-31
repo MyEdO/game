@@ -51,6 +51,9 @@ export interface MilieuDesBatiments {
 
 const pente = ({ a, b, bas, haut }: Troncon, p: Point) => bas + (haut - bas) * abscisseSurLeSegment(p, a, b);
 
+/** La cote où commence le plein d'une montée. */
+const piedDe = ({ bas, massif }: Troncon) => massif ?? bas;
+
 /** Un corps prêt à prendre la montée par le bout qui est à sa cote. */
 const auPied = ({ a, b, bas, haut, contour: [g, , , d] }: Troncon, p: Point, y: number, rayonM: number) => {
   const l = Math.hypot(b.x - a.x, b.y - a.y), u = { x: (b.x - a.x) / l, y: (b.y - a.y) / l }, demi = Math.hypot(g.x - d.x, g.y - d.y) / 2;
@@ -110,7 +113,7 @@ export function espaceLibre(plans: readonly PlanDuBatiment[], { ouverte, obstacl
   /** Le sol où un pied quitté à la cote `y` se pose en `p` ; `null` s'il n'y tient pas debout. */
   function sol(p: Point, y: number): number | null {
     let ici: number | null = null;
-    const surfaces: number[] = [];
+    const surfaces: number[] = [], massifs: number[] = [];
     const comptePour = (h: number) => h >= y - ENJAMBEE_M && h < y + ENJAMBEE_M + HAUTEUR_DE_TETE_M;
     for (const lieu of autour(p)) {
       const { unPlancher, unTroncon } = lieu.pres();
@@ -120,15 +123,15 @@ export function espaceLibre(plans: readonly PlanDuBatiment[], { ouverte, obstacl
         if (!toit || toit.hauteurLibre(p.x, p.y) >= HAUTEUR_DE_TETE_M) surfaces.push(c.sol);
         return false;
       });
-      unTroncon(p, p, (t) => { if (t.haut >= y - ENJAMBEE_M && t.bas < y + ENJAMBEE_M + HAUTEUR_DE_TETE_M && dansLeContour(p, t.contour)) surfaces.push(pente(t, p)); return false; });
+      unTroncon(p, p, (t) => { if (t.haut >= y - ENJAMBEE_M && piedDe(t) < y + ENJAMBEE_M + HAUTEUR_DE_TETE_M && dansLeContour(p, t.contour)) (t.massif === undefined ? surfaces : massifs).push(pente(t, p)); return false; });
     }
     const [auDessus, enPlein] = [tablier?.(p, y) ?? null, dehors?.(p, y) ?? null];
     const h = auDessus !== enPlein && auRezDUnPlan(p) ? auDessus : enPlein;
     if (h !== null) surfaces.push(h);
-    for (const h of surfaces) if (Math.abs(h - y) <= ENJAMBEE_M && (ici === null || h > ici)) ici = h;
+    for (const h of [...surfaces, ...massifs]) if (Math.abs(h - y) <= ENJAMBEE_M && (ici === null || h > ici)) ici = h;
     if (ici === null) return null;
     const pied = ici;
-    return surfaces.some((h) => h > pied + ENJAMBEE_M && h < pied + HAUTEUR_DE_TETE_M - 0.05) ? null : ici;
+    return massifs.some((h) => h > pied + ENJAMBEE_M) || surfaces.some((h) => h > pied + ENJAMBEE_M && h < pied + HAUTEUR_DE_TETE_M - 0.05) ? null : ici;
   }
 
   /** Le corps au pied `y` va-t-il de `de` à `vers` sans toucher un mur, un garde-corps ni une volée ? */
@@ -145,9 +148,9 @@ export function espaceLibre(plans: readonly PlanDuBatiment[], { ouverte, obstacl
         && pleinsDe(paroi, y).some((plein) => toucheLeBati(plein, r2, de, vers))))
       || unTroncon(de, vers, (t) => {
         const basse = y + ENJAMBEE_M;
-        if (t.haut <= basse || t.bas >= tete || dansLeContour(vers, t.contour) || auPied(t, vers, y, rayonM)) return false;
+        if (t.haut <= basse || piedDe(t) >= tete || dansLeContour(vers, t.contour) || auPied(t, vers, y, rayonM)) return false;
         const denivele = t.haut - t.bas, part = (h: number) => denivele ? Math.min(1, Math.max(0, (h - t.bas) / denivele)) : +(h > t.bas);
-        const [debut, fin] = [denivele ? part(basse) : 0, denivele ? part(tete) : 1];
+        const [debut, fin] = [denivele ? part(basse) : 0, denivele && t.massif === undefined ? part(tete) : 1];
         const largeur = Math.hypot(t.contour[0].x - t.contour[3].x, t.contour[0].y - t.contour[3].y);
         return fin - debut >= 1e-6 && toucheLeBati(bande(entrePoints(t.a, t.b, debut), entrePoints(t.a, t.b, fin), largeur / 2), r2, de, vers);
       }));

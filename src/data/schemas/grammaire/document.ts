@@ -416,6 +416,9 @@ export interface OptionsDocument {
    * (`ChargeDiscriminee`).
    */
   readonly espace?: EspaceDeNoms;
+  /** L'ESPACE DE NOMS des rangées de CHAQUE entrée d'un document `entite` (`<fichier>#[<id>].entries`), qu'une référence
+   *  désigne (`incidentDeMonte`, `grammaire/ref.ts`). */
+  readonly espaceDesRangees?: EspaceDeNoms;
 }
 
 /** Handle FERMÉ d'un document : ce que le registre, l'éditeur et les gardes consomment. */
@@ -682,6 +685,9 @@ export function document<T extends string, F extends FamilleDocument, C extends 
   if (famille === 'config' && espace.marqueurs) {
     throw new Error(`document('${type}') : l'espace des rangées d'un document « config » n'a pas de \`marqueurs\`.`);
   }
+  if (opts.espaceDesRangees && (famille !== 'entite' || !rangee)) {
+    throw new Error(`document('${type}') : \`espaceDesRangees\` n'a de sens que pour un document « entite » à \`rangee\`.`);
+  }
   if (deDeTirage && !rangee) {
     throw new Error(`document('${type}') : \`deDeTirage\` exige \`rangee\` — un dé de tirage tire une RANGÉE.`);
   }
@@ -691,7 +697,7 @@ export function document<T extends string, F extends FamilleDocument, C extends 
   const clesPosees = clesCharge.filter((k) => k !== 'die' || deDeTirage);
   // L'ESPACE DE NOMS est celui de la liste du document (`entite`), de sa carte (`record`), ou celui de
   // ses RANGÉES (`config`), dont la charge par discriminant se borne alors au parse de chaque rangée.
-  const espaceDesRangees = famille === 'config' ? opts.espace : undefined;
+  const espaceDesRangees = famille === 'config' ? opts.espace : opts.espaceDesRangees;
   const espaceDuDocument = famille === 'config' ? {} : espace;
   /** Le dé est une clé de CHARGE par discriminant dès qu'un cas de `espace.chargeParDiscriminant` le nomme :
    *  la fabrique le pose alors optionnel, et `refusDeCharge` l'exige des cas qui le déclarent, le refuse aux autres. */

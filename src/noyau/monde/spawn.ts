@@ -77,7 +77,7 @@ import { itemCapability } from '../../engine/capabilities';
 import { estUnTraitDArmure } from '../../engine/armourBypass';
 import { lierLesComposants } from '../../engine/canauxDeMagie';
 import { ecrireLesGrimoires } from '../../engine/grimoire';
-import { sortsDuPnj } from '../../engine/sortsDuPnj';
+import { sortsSousSesGabarits } from '../../engine/sortsDuPnj';
 import { blessuresReconciliees, blessuresPosees, blessuresDUneCreatureType, poserLesBlessures } from '../../engine/characteristics';
 import { indiceSurLeProfil } from '../../engine/formule';
 import { sizeFromTraits } from '../../engine/size';
@@ -113,7 +113,7 @@ import { weaponFromTrait, weaponsFromTraits, ajusterTraitsDuProfil } from '../..
 import { planDeLEspece } from '../../data/schemas/catalogue/planDeBestiaire';
 import { garanti } from '../../lib/garanti';
 import { estPoseParSesPonts } from '../planDeNavire';
-import { completerLaPose, memePose, deplierLesDotations, quotasDesGabarits, sortsConnusDesGabarits } from '../../engine/gabaritsDeCreature';
+import { completerLaPose, memePose, deplierLesDotations, faimDesGabarits } from '../../engine/gabaritsDeCreature';
 import {
   ajoute,
   aLaValeurFixee,
@@ -671,9 +671,10 @@ export function spawnEnemy(
     : ficheDuCorps(porteur, cat, id, des, pos, extras);
   c.porteurDeFiche = porteur;
   if (opts?.mutations?.length) porterLesMutationsChoisies(c, opts.mutations, des, cat);
-  const desGabarits = sortsConnusDesGabarits(gabarits, cat); // TT 10 l.227 ; MyEdO/game#6016
-  const sorts = desGabarits.length ? [...new Set([...c.spells ?? [], ...desGabarits])] : sortsDuPnj(c, opts?.spells ?? [], des, cat, quotasDesGabarits(gabarits, cat));
+  const sorts = sortsSousSesGabarits(c, opts?.spells ?? [], des, cat, gabarits);
   if (sorts.length) c.spells = sorts;
+  const faim = faimDesGabarits(gabarits, cat);
+  if (faim) c.hunger = faim;
 
   const vehicule = porteur.vehicule === undefined ? undefined : fichePossedee({ vehicleId: porteur.vehicule, upgrades: opts?.upgrades }, cat);
   const pieces = postesDeLaCoque(opts?.postes, vehicule);

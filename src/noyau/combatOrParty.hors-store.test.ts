@@ -76,10 +76,12 @@ describe('combatOrParty — base des actions joueur combat ⇄ hors combat', () 
       expect(patch.party).toEqual(party);
       expect(patch.battle).toBeUndefined();
     });
-    it('bornée à un porteur → sa compagnie est neuve, une autre garde son objet (MyEdO/game#7689)', () => {
+    it('bornée à un porteur → lui seul est neuf dans sa compagnie, une autre garde son objet (MyEdO/game#7689 ; MyEdO/game#8005)', () => {
       const [sienne, autre] = ['a', 'b'].map((id) => ({ ...compagnies[0], id: `de-${id}`, reserve: [{ heros: c(id), lieu: null }, { heros: c(`${id}-2`), lieu: null }] }));
       const patch = touchActors(state({ compagnies: [sienne, autre] }), ['a']);
-      expect(patch.compagnies?.[0].reserve.every((m, i) => m !== sienne.reserve[i] && m.heros === sienne.reserve[i].heros)).toBe(true);
+      expect(patch.compagnies?.[0]).not.toBe(sienne);
+      expect(patch.compagnies?.[0].reserve.map((m, i) => m === sienne.reserve[i])).toEqual([false, true]);
+      expect(patch.compagnies?.[0].reserve.every((m, i) => m.heros === sienne.reserve[i].heros)).toBe(true);
       expect(patch.compagnies?.[1]).toBe(autre);
       expect(touchActors(state({ compagnies: [sienne, autre] })).compagnies?.[1], 'sans borne, toutes').not.toBe(autre);
     });

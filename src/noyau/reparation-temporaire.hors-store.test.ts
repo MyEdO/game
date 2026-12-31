@@ -204,7 +204,7 @@ describe('mer — réparation temporaire de l’Entretien du soir (MDG 69 l.15, 
     reparerAuSoir();
     const noeud = {
       kind: 'test', reussite: EMPTY_FLOW, echec: EMPTY_FLOW,
-      test: { crewTestType: 'manoeuvre', difficulty: 'difficile', stake: { key: { dataset: 'voyage', kind: 'equipage-affaler-ouragan', entryId: 'ouragan', entryCategory: 'seaBoardEvents' } } },
+      test: { crewTestType: 'manoeuvre', difficulty: 'difficile', stake: { key: { dataset: 'voyage', kind: 'equipage-affaler-ouragan', entryId: 'ouragan', entryCategory: 'effectTableRows' } } },
     } as unknown as Extract<Flow, { kind: 'test' }>;
     expect(ouvrirLeTestDEquipage(get, set, noeud, 'Manœuvre')).toBe(true);
     expect(get().pendingCascade!.participants.map((s) => s.kind)).toEqual(['testDEquipage', 'mer-reparation-temporaire']);

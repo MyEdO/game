@@ -32,7 +32,7 @@
  *    parcourue = mètres ÷ 10 (min 1) ±1/−2 selon la bande de DR ; M 3/2/1 → −1/−2/−3 DR.
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, entreeDeLaCollection, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, entreeDeLaCollection, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { deDeLaTableTiree, findTableEntry, tableOuverte, type DeDeTable } from './tables';
@@ -214,6 +214,11 @@ export function seaMilesPerDay(m: number, nightSailing: boolean, progressionDR =
   return Math.max(0, centiemes / (100 * (nightSailing ? 1 : sansVoguerDeNuitDiviseur)));
 }
 
+/** `presents` paires de bras font-elles voguer de nuit un navire qu'en meuvent `minimum` : ses installations (`mer-voguer-de-nuit`), et de
+ *  quoi relayer ce minimum (`bordeesDeNuit`), au plus sa Caractéristique Équipage `equipage`. MDG 54 l.21, l.41-43 ; MDG 78 l.75. PUR. */
+export const relaieSesBordees = (minimum: number, presents: number, equipage: number | undefined, cat: Catalogue): boolean =>
+  regle('mer-voguer-de-nuit', cat) && presents >= Math.min(minimum * navigationMaritime(cat).longsVoyages.bordeesDeNuit, equipage ?? minimum);
+
 // ── Course-poursuite (MDG 65 l.3-68) ─────────────────────────────────────────────────────────────────
 
 /** Voile du Test de Navigation d'un Poursuivant dont aucun profil du bord ne porte Voile (donnée maison). MDG 65 l.25 */
@@ -234,4 +239,14 @@ export function pursuitDistanceGain(baseM: number, dr: number, metresParPoint: n
   const metres = progressionMovement(baseM, dr) * metresParPoint;
   const base = Math.max(1, Math.floor(metres / seaNavigation.poursuite.distanceUnitM));
   return base + findTableEntry(tables(seaNavigation).drDeltas, dr).delta;
+}
+
+/** Un bord d'une Poursuite à une manche : le Mouvement de son navire, le DR net de son Test de Navigation ; `arrete`, il n'avance pas. */
+export interface BordEnPoursuite { m: number; dr: number; arrete?: boolean }
+
+/** Ce qu'une manche change à la Distance qui sépare la `cible` du `poursuivant` : ce que l'une avance, moins ce qu'avance l'autre. PUR.
+ *  MDG 65 l.25-50 */
+export function ecartDeLaManche(cible: BordEnPoursuite, poursuivant: BordEnPoursuite, metresParPoint: number, cat: Catalogue = catalogueDuProcessus()): number {
+  const avance = ({ m, dr, arrete }: BordEnPoursuite) => (arrete ? 0 : pursuitDistanceGain(m, dr + pursuitLowMPenalty(m, cat), metresParPoint, cat));
+  return avance(cible) - avance(poursuivant);
 }

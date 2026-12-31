@@ -39,7 +39,7 @@ describe('la sauvegarde automatique de la colonie', () => {
     temoin.partie.fermer();
     pageDeColonie({
       titre: 'Lustrie', jeu: JEU, accueil: { sur: '', nom: '', campagne: '' }, introduction: '', garder, reprendre, apres,
-      ouvrir: (graine, coeur) => { o = ouvrir(graine, coeur); pilote(o).passer(); return o; },
+      ouvrir: (...entrees) => { o = ouvrir(...entrees); pilote(o).passer(); return o; },
       cycle: (p) => ({ ...cycle(p), commandes: [{ id: 'rats', titre: 'Rats', refus: null, jouer: () => rats(p) }] }),
     })(document.querySelector<HTMLElement>('#jeu')!, stockage, graine);
     quitterLAccueil(document);

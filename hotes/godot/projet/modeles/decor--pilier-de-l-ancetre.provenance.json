@@ -1,0 +1,13 @@
+{
+  "model": "decor--pilier-de-l-ancetre.glb",
+  "model_sha256": "c9de3a90bf8a253645f6ca924904001d956a25c36c7682a37c3c3fb56da396be",
+  "importe_le": "2026-12-29",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

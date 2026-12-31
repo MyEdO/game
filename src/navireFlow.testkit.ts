@@ -5,9 +5,8 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './noyau/banc.testkit';
 import { tousLesHerosDeScenario } from './scenes/test-scenarios/_heros';
 import { seedBattleRng } from './noyau/battleRng';
 import type { WorldMap } from './noyau/worldMap';
-import { catalogueDeTest, livreDe } from './data/schemas/catalogue/catalogueDeTest.testkit';
-import type { SeaEventDef } from './engine/seaVoyage';
-import { type Flow } from './engine/flowCore';
+import { catalogueDeTest } from './data/schemas/catalogue/catalogueDeTest.testkit';
+import { livreALaTable, rangeesDeVoyage } from './engine/travelTables.testkit';
 import { mecaniqueDe } from './data/schemas/grammaire/mecanique/declarationsRecursives';
 import { REGIMES_DE_SCENE } from './data/schemas/grammaire/mecanique/regimes';
 import { lotsDeCale } from './engine/caleDeTest.testkit';
@@ -19,23 +18,15 @@ import { emptyScene } from './noyau/monde/sceneNeuve';
 /** Une op de navire ne s'exprime que dans la famille mécanique de scène. #5663 */
 export const opDeScene = mecaniqueDe(REGIMES_DE_SCENE).gameOp;
 
-export const seaEvents = catalogueDuBanc()['sea-events.json'];
+export const DE_BORD = rangeesDeVoyage('bord', catalogueDuBanc());
+export const D_ESCALE = rangeesDeVoyage('escale', catalogueDuBanc());
 
 export let banc: Banc;
 export const get = () => banc.getState();
 export const set: Banc['setState'] = (e) => banc.setState(e);
 
-export function poserLesEvenements(
-  table: 'boardEvents' | 'portEvents',
-  entrees: (Omit<SeaEventDef, 'consequence'> & { consequence?: Flow })[],
-): void {
-  const cat = get().catalogue;
-  const doc = cat['sea-events.json'];
-  banc.recomposer(catalogueDeTest({
-    ...livreDe(cat),
-    'sea-events.json': { ...doc, [table]: { ...doc[table], entries: entrees as SeaEventDef[] } },
-  }));
-}
+export const poserLesEvenements = (table: 'bord' | 'escale', entries: NonNullable<Parameters<typeof livreALaTable>[2]['entries']>): void =>
+  banc.recomposer(catalogueDeTest(livreALaTable(get().catalogue, table, { entries })));
 
 export const carte: WorldMap = {
   id: 'm', label: 'Mer des Griffes',

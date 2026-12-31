@@ -1,4 +1,5 @@
 /** Les périls, les navires hostiles, le voyage rapide et la bourse du bord. */
+import { livreALaTable, rangeesDeVoyage } from '../engine/travelTables.testkit';
 import { nombreDInscrits, shipboardSouls } from './registresDuBord';
 import { sortirDeLaRencontre } from '../engine/conditions';
 import { critiqueLu } from '../engine/shipCritical.testkit';
@@ -17,8 +18,7 @@ import { partyMoneyTotal } from './bourseFlow';
 import { verserEnBourse } from './bourse.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { scoreDHumeur } from '../engine/seaVoyage';
-import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import type { SeaEventDef } from '../engine/seaVoyage';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { lierLesTirages, tiragesDuFlow } from '../engine/marcheDuFlux';
 import { type Flow } from '../engine/flowCore';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
@@ -40,7 +40,7 @@ import { texteRedige } from '../hote/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { planEnMer } from './aubeDeVoyage.testkit';
 import { idDuTest, testAvec } from './testDeScene.testkit';
-import { banc, carte, etatFrais, get, poserLeBanc, poserLesEvenements, seaEvents, set } from '../navireFlow.testkit';
+import { banc, carte, etatFrais, get, poserLeBanc, poserLesEvenements, DE_BORD, set } from '../navireFlow.testkit';
 
 poserLeBanc();
 
@@ -53,7 +53,7 @@ describe('Périls et navires hostiles en grammaire (#1652 lot 4 — MDG 78-81, v
     set({ pendingCascade: null, travelPlan: { ...plan, sea: { ...plan.sea!, forcedEventId: evenement } } });
     runSeaDay(get, set);
   }
-  const consequence = (id: string) => seaEvents.boardEvents.entries.find((e) => e.id === id)?.consequence;
+  const consequence = (id: string) => DE_BORD.find((e) => e.id === id)?.consequence;
   const surLeNavire = (ops: unknown[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'navire', ops } as never });
   const hail = () => get().pendingCascade?.participants.find((s) => s.kind === 'merPiratesSommation');
   const journal = () => get().journal.map((e) => texteRedige(e)).join('\n');
@@ -107,7 +107,7 @@ describe('Périls et navires hostiles en grammaire (#1652 lot 4 — MDG 78-81, v
 
   it('Marsouin amical : un péril qu’il ne nomme pas (Iceberg) n’est pas évité', () => {
     jour('marsouin-amical');
-    poserLesEvenements('boardEvents', seaEvents.boardEvents.entries.map((e) => (e.id === 'collision-soudaine' ? { ...e, consequence: surLeNavire([{ op: 'perilDeMer', collision: { id: 'iceberg' } }]) } : e)));
+    poserLesEvenements('bord', DE_BORD.map((e) => (e.id === 'collision-soudaine' ? { ...e, consequence: surLeNavire([{ op: 'perilDeMer', collision: { id: 'iceberg' } }]) } : e)));
     jour('collision-soudaine');
     expect(journal()).not.toContain('évité');
     expect(get().journal.some((e) => e.sorte === 'fait' && e.fait.genre === 'blessures' && e.fait.valeur < 0
@@ -132,15 +132,14 @@ describe('Périls et navires hostiles en grammaire (#1652 lot 4 — MDG 78-81, v
 
   it('C17 — navire hostile moins nombreux et moins armé : il passe son chemin, une entrée sans objet à son nom (seuil `cible-vulnerable-pct`, maison ; #7051)', () => {
     const cat = get().catalogue;
-    const doc = cat['sea-events.json'];
     const hostile = { op: 'navireHostile', navire: { id: NAVIRE_A_PORTE }, crew: { id: BETE_DE_FIXTURE, count: 1 } };
     const langskip = { min: -200, max: -199, id: 'langskip-de-fixture', label: 'Langskip (fixture)', desc: 'Fixture.', consequence: surLeNavire([hostile]), source: { book: 'livre-de-base', page: 1 } };
     banc.recomposer(catalogueDeTest({
-      ...livreDe(cat),
+      ...livreALaTable(cat, 'bord', { entries: [...rangeesDeVoyage('bord', cat), langskip] }),
       'vehicles.json': [...cat['vehicles.json'], navireAPorteDuLivreDeTest()],
       'creatures.json': [...cat['creatures.json'], ...(LIVRE_DE_LA_BETE['creatures.json'] ?? [])],
       'planDeBestiaire.json': [...cat['planDeBestiaire.json'], ...(LIVRE_DE_LA_BETE['planDeBestiaire.json'] ?? [])],
-      'sea-events.json': { ...doc, boardEvents: { ...doc.boardEvents, entries: [...doc.boardEvents.entries, langskip] as SeaEventDef[] } },
+
     }));
     const j0 = get().journal.length;
     jour(langskip.id);
@@ -184,14 +183,14 @@ describe('Périls et navires hostiles en grammaire (#1652 lot 4 — MDG 78-81, v
   it('abordage d’un navire à ponts : chaque vague monte sur les cases libres de ses ponts (#6523)', () => {
     banc.recomposer(catalogueDuBanc({ 'abordage-taille-de-vague': 2, 'cible-vulnerable-pct': 300 }));
     const cat = get().catalogue;
-    const doc = cat['sea-events.json'];
+
     const hostile = { op: 'navireHostile', navire: { id: NAVIRE_A_PORTE }, crew: { id: BETE_DE_FIXTURE, count: 5 }, grandsCanons: 6, exigence: 'fouille' };
     const pirate = { min: -200, max: -199, id: 'pirate-a-ponts-de-fixture', label: 'Pirate à ponts de fixture', desc: 'Fixture.', consequence: surLeNavire([hostile]), source: { book: 'livre-de-base', page: 1 } };
     banc.recomposer(catalogueDeTest({
-      ...livreDe(cat),
+      ...livreALaTable(cat, 'bord', { entries: [...rangeesDeVoyage('bord', cat), pirate] }),
       'vehicles.json': [...cat['vehicles.json'], navireAPorteDuLivreDeTest()],
       ...livreAugmente(cat, LIVRE_DE_LA_BETE),
-      'sea-events.json': { ...doc, boardEvents: { ...doc.boardEvents, entries: [...doc.boardEvents.entries, pirate] as SeaEventDef[] } },
+
     }));
     jour(pirate.id);
     get().jetRegler('cascade', 'choix', 'combattre', 'merPiratesSommation');
@@ -214,7 +213,7 @@ describe('Voyage rapide en grammaire (#1652 lot 5 — MDG 78 l.33-37, l.48-50)',
 
   const surLeNavire = (ops: unknown[]): Effect => ({ type: 'ops', on: 'navire', ops } as never);
   const opsDu = (id: string): GameOp[] => {
-    const c = seaEvents.fastVoyage.entries.find((p) => p.id === id)!.consequence;
+    const c = rangeesDeVoyage('rapide', catalogueDuBanc()).find((p) => p.id === id)!.consequence;
     return c ? (c as Extract<Flow, { kind: 'effet' }>).effet.ops as GameOp[] : [];
   };
   const partDesBlessures = (tranche: number, num: number) => ({ parTranche: tranche, of: num === 1 ? { blessuresMax: true } : { times: { of: { blessuresMax: true }, facteur: num } } });
@@ -230,7 +229,7 @@ describe('Voyage rapide en grammaire (#1652 lot 5 — MDG 78 l.33-37, l.48-50)',
     expect(opsDu('ereintant')).toEqual(pertes(20, 50, partDesBlessures(2, 1), 2));
     expect(opsDu('difficile')).toEqual(pertes(10, 25, partDesBlessures(4, 1), 1));
     expect(opsDu('sans-encombre')).toEqual([{ op: 'cargaison', perduePct: 10 }]);
-    expect(seaEvents.fastVoyage.entries.find((p) => p.id === 'parfait')!.consequence).toBeUndefined();
+    expect(rangeesDeVoyage('rapide', catalogueDuBanc()).find((p) => p.id === 'parfait')!.consequence).toBeUndefined();
   });
 
   it('`equipage.perdusPct` : la part des PNJ à bord, arrondie', () => {
@@ -292,7 +291,7 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6, MyEdO/game#5489 — M
   const CONTROLE: Flow = test('subornation', 'difficile', { kind: 'choix', invite: 'Verser le pot-de-vin', options: [{ id: 'oui', label: 'Oui', price: prixAuGroupe({ tire: 'potDeVin', de: { times: { of: { dice: { n: 2, sides: 10 } }, facteur: 240 } } }), flow: RIEN }, { id: 'non', label: 'Non', flow: DROITS }] }, DROITS);
   /** Accoste avec la seule rangée d'escale `consequence`, liée aux marins `liaisonEquipage`. */
   const escale = (consequence: Flow, liaisonEquipage?: string) => {
-    poserLesEvenements('portEvents', [{ min: 1, max: 21, id: 'escale', label: 'Escale', desc: 'Escale.', source: { book: 'mer-des-griffes', page: 133 }, consequence, ...(liaisonEquipage ? { liaisonEquipage } : {}) }]);
+    poserLesEvenements('escale', [{ min: 1, max: 21, id: 'escale', label: 'Escale', desc: 'Escale.', source: { book: 'mer-des-griffes', page: 133 }, consequence, ...(liaisonEquipage ? { liaisonEquipage } : {}) }]);
     vivreLEscale(get, set, carte.places[1]);
   };
   const choixOuvert = () => get().pendingCascade?.participants.find((s) => s.kind === 'choixDeFlux' && s.chosen == null);

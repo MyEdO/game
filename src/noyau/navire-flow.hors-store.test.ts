@@ -25,7 +25,7 @@ import { planEnMer } from './aubeDeVoyage.testkit';
 import { moralDe } from '../engine/moralDeTest.testkit';
 import { issueDeTest } from '../engine/issueDeTest';
 import { cibleBrute, evaluateTest } from '../engine/tests';
-import { carte, etatFrais, get, poserLeBanc, poserLesEvenements, seaEvents, set } from '../navireFlow.testkit';
+import { carte, etatFrais, get, poserLeBanc, poserLesEvenements, DE_BORD, D_ESCALE, set } from '../navireFlow.testkit';
 
 poserLeBanc();
 
@@ -157,7 +157,7 @@ describe('Présages divins : seul un Prêtre ou une Nonne de Manann prie (MDG 79
   });
 
   it('la donnée porte la RAW : albatros −2d10 / −1d10, feu bleu +2d10 / +1d10, Prière Complexe', () => {
-    const ops = (id: string) => JSON.stringify(seaEvents.boardEvents.entries.find((e) => e.id === id)?.consequence);
+    const ops = (id: string) => JSON.stringify(DE_BORD.find((e) => e.id === id)?.consequence);
     expect(ops('presage-divin-albatros')).toContain('"difficulty":"complexe"');
     expect(ops('presage-divin-albatros')).toContain('{"op":"jauge","jauge":{"id":"humeur-de-manann"},"delta":{"sign":-1,"dice":{"n":2,"sides":10}}}');
     expect(ops('presage-divin-albatros')).toContain('{"op":"jauge","jauge":{"id":"moral-d-equipage"},"delta":{"sign":-1,"dice":{"n":1,"sides":10}}}');
@@ -172,7 +172,7 @@ describe('Escale : l’événement de port se tire à l’accostage et survient 
   /** Chaque rangée de port ouvre le même choix. */
   const accoster = () => {
     const choix: Flow = { kind: 'choix', invite: 'Payer', options: [{ id: 'oui', label: 'Oui', flow: drapeau('paye') }, { id: 'non', label: 'Non' }] };
-    poserLesEvenements('portEvents', seaEvents.portEvents.entries.map(({ min, max, id, label, desc, source }) => ({ min, max, id, label, desc, source, consequence: choix })));
+    poserLesEvenements('escale', D_ESCALE.map(({ min, max, id, label, desc }) => ({ min, max, id, label, desc, consequence: choix })));
     finalizePortArrivalTo(get, set, carte.places[1], true);
   };
 
@@ -214,7 +214,7 @@ describe('Navire et climat en grammaire (#1652 lot 2 — MDG 78-81)', () => {
   const ilYA = (jours: number) => get().gameTime + jours * MINUTES_PER_DAY;
   /** Remplace la `consequence` de la rangée de bord `id` (une durée constante rend l'échéance lisible). */
   const consequenceDeBord = (id: string, consequence: Flow) =>
-    poserLesEvenements('boardEvents', seaEvents.boardEvents.entries.map((e) => (e.id === id ? { ...e, consequence } : e)));
+    poserLesEvenements('bord', DE_BORD.map((e) => (e.id === id ? { ...e, consequence } : e)));
   const surLeNavire = (ops: unknown[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'navire', ops } as never });
   /** Échéances d'horloge des effets actifs du héros. */
   const echeances = (h: Combatant): number[] => (h.activeEffects ?? []).flatMap((e) => (e.duration.scale === 'clock' ? [e.duration.until] : []));
@@ -230,7 +230,7 @@ describe('Navire et climat en grammaire (#1652 lot 2 — MDG 78-81)', () => {
   });
 
   it('Ouragan : chaque membre jette son Test individuel Difficile (–20), aucun DR plat sur le total (MDG 79 l.65 ; MDG 72 l.9)', () => {
-    const ouragan = seaEvents.boardEvents.entries.find((e) => e.id === 'ouragan')!.consequence as Extract<Flow, { kind: 'test' }>;
+    const ouragan = DE_BORD.find((e) => e.id === 'ouragan')!.consequence as Extract<Flow, { kind: 'test' }>;
     expect(ouragan.test).toMatchObject({ crewTestType: 'affaler', difficulty: 'difficile' });
     const testDEquipage = (difficulty: Difficulty) => {
       etatFrais();
@@ -267,7 +267,7 @@ describe('Navire et climat en grammaire (#1652 lot 2 — MDG 78-81)', () => {
     function sousUnParentMaladroit(de: number, echec: Flow = lit('echec')): string[] {
       const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carte.routes[0], { cadence: 'jourParJour' })!;
       set({ travelPlan: plan });
-      const { test } = seaEvents.boardEvents.entries.find((e) => e.id === 'ouragan')!.consequence as Extract<Flow, { kind: 'test' }>;
+      const { test } = DE_BORD.find((e) => e.id === 'ouragan')!.consequence as Extract<Flow, { kind: 'test' }>;
       const parent = issueDeTest(evaluateTest(66, cibleBrute({ roll: 66, target: 20 })), { requis: 0 }, get().catalogue);
       runFlow(get, set, { kind: 'sequence', etapes: [{ kind: 'test', test, reussite: lit('reussite'), echec }, lit('suite')] }, 'Parent', undefined, parent);
       while (get().pendingCascade) avanceEtapeCascade(get, () => de, () => 'oui');

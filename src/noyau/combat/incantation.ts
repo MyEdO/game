@@ -284,7 +284,7 @@ export function castTargetBlock(get: Get<JeuAvecCatalogue>, caster: Combatant, s
     && (!s.battle || !target.pos || isOutOfAction(target, cat) || campOf(target) === 'neutre' || !effectivelyHostile(caster, target))) {
     return { reason: 'cible-invalide', refus: { motif: 'projectileSansCible', sort: { id: spell.id } } };
   }
-  if (spellIsOffensive(spell, cat) && (tempsSuspendu(target) || campOf(target) !== campOf(caster)) && (inattaquable(target, cat) || !apercoit(caster, target, cat, 'adversaire'))) {
+  if (spellIsOffensive(spell, cat) && (tempsSuspendu(target) || campOf(target) !== campOf(caster)) && (inattaquable(target, caster, cat) || !apercoit(caster, target, cat, 'adversaire'))) {
     return { reason: 'cible-invalide', refus: { motif: 'cibleInattaquable', qui: nomDe(target), sort: { id: spell.id } } };
   }
   if (spell.unSeulParCible && sortsActifs([target], [], cat).some((a) => a.spellId === spell.id && a.casterId === caster.id)) {

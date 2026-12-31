@@ -190,7 +190,7 @@ describe('l’intérêt à la clôture de l’interlude (ADE3 07 l.19, l.23 ; AD
     const banc = monter({ meneur: 2400 });
     fonder(banc, [[MENEUR, N1.minimum]]);
     banc.actions.fenetreChoisir('interlude', 'refus', 'interet', MENEUR);
-    expect([entreprise(banc)?.refus, devisDeCloture({ ...banc.getState(), interlude: banc.getState().interlude! }).interets[0].debits]).toEqual(['interet', null]);
+    expect([entreprise(banc)?.dette?.refus, devisDeCloture({ ...banc.getState(), interlude: banc.getState().interlude! }).interets[0].debits]).toEqual(['interet', null]);
     clore(banc, auPalier('oui'));
     expect(entreprise(banc)).toEqual({ investi: { [MENEUR]: N1.minimum }, dette: { montant: N1.cout - N1.minimum, creancier: PRETEUR, impayes: 1, majoration: 3 } });
   });

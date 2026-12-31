@@ -18,6 +18,7 @@ function sensPourLaCible(f: FaitApplique): 'gain' | 'perte' | null {
   if (f.genre === 'objet') return f.valeur < 0 || f.issue === 'lachee' ? 'perte' : f.valeur > 0 ? 'gain' : null;
   if (f.genre === 'corruption' && 'contre' in f) return 'gain';
   if (f.genre === 'effet' || f.genre === 'psychologie') return null;
+  if (f.genre === 'pret') return f.geste === 'interetManque' || f.geste === 'interetMajore' ? 'perte' : null;
   if (f.valeur === 0) return null;
   const gain = HAUSSE_EN_PERTE.has(f.genre) || (f.genre === 'jauge' && f.jauge === 'salissures') || (f.genre === 'prix' && f.sens === 'achat') ? f.valeur < 0 : f.valeur > 0;
   return gain ? 'gain' : 'perte';

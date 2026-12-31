@@ -48,6 +48,7 @@ import {
   type CibleMesuree,
   verdictNaturel,
   type CadreDuTest,
+  origineDuTest,
 } from '../engine/tests';
 import { type OpposedResult } from '../engine/testOppose';
 import { palierDuJet } from '../engine/paliersDeTest';
@@ -232,7 +233,7 @@ function ligne(qui: string | null | undefined, test: string, r: JetLu, annonce: 
       ...(r.sansDe ? { sansDe: true } : {}),
       ...(critique ? { critique: true } : {}),
     } : null,
-    ...(r && masque === 'roll' ? { masque: true, ...(reference ? { jete: { porteur: qui ?? null, reference, issue: { roll: r.roll, cible: seuilDuDe, dr: r.sl ?? 0, reussi }, ...(forcee ? { forcee: true as const } : {}) } } : {}) } : {}),
+    ...(r && masque === 'roll' ? { masque: true, ...(reference ? { jete: { porteur: qui ?? null, reference, issue: { roll: r.roll, cible: seuilDuDe, dr: r.sl ?? 0, reussi }, ...origineDuTest(r) } } : {}) } : {}),
     ...(!masque && composition ? { composition } : {}),
     ...(!masque && seuil ? { seuil } : {}),
     ...(!masque && mods?.length ? { mods } : {}),

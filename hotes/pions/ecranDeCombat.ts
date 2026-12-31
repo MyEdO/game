@@ -17,7 +17,7 @@
  * stockage de ses préférences et sa fin. Aucune règle n'y entre.
  */
 import { combatOuvert } from './combatALEcran';
-import { offreDePasser, recitDeLIssue, releveDuCombat, type Pas } from '../../src/hote/combat';
+import { offreDePasser, recitDeLIssue, releveDuCombat, type Pas, offreDeRejouer } from '../../src/hote/combat';
 import { bouton, choix, type Appel, type Choix, type Entite } from '../../src/hote/elements';
 import { jouerLAppel } from '../../src/hote/geste';
 import { jouerLeJeu, resultatParReprise, type CoupJoue } from '../../src/hote/jouerLeJeu';
@@ -51,7 +51,6 @@ import { dessinsDeLaPage, gloserLeLivre, STOCKAGE_DE_LA_PAGE } from './page';
 import { vitesseDuCombat } from '../../src/hote/preferences';
 import { ErreurDeGeste } from '../../src/hote/partie';
 import { jouerUnReglage } from '../../src/hote/reglages';
-import { reglesDuStockage } from '../../src/hote/reglesMaison';
 import { type Son } from '../kit/sons';
 import { musique } from './musique';
 import { clicAuxOptions, menuDeLaPage, poserLeMenu, poserLesOptions, refermeLeMenu, repriseDuMenu } from './pause';
@@ -194,6 +193,10 @@ function brancherLesClics(ecran: HTMLElement, vie: AbortSignal) {
     if (enCours.pause !== null) return 'type' in jeu ? regler(jeu) : undefined;
     if ('finDuCombat' in jeu) return fermerLeCombat();
     const v = enCours.vivant;
+    if ('rejouerLeCombat' in jeu) {
+      retirerLEcran();
+      return v?.rejouer?.();
+    }
     if ('table' in jeu) return v?.aLaTable?.(jeu);
     if (v?.aRetenir.has(cleDuJeu(jeu)) && v.retenue !== cleDuJeu(jeu)) {
       v.retenue = cleDuJeu(jeu);
@@ -432,14 +435,14 @@ function demanderDeQuitter(ouverte: boolean) {
   } : undefined, $('.pause'));
 }
 
-/** Joue le réglage `reglage` pressé dans les options de la pause, persisté au stockage de l'écran (`jouerUnReglage`), un
+/** Joue le réglage `reglage` pressé dans les options de la pause, une préférence persistée au stockage de l'écran (`jouerUnReglage`), un
  *  geste refusé restant sans effet : la cadence changée reprend la rencontre de la source vivante, sa reprise jouée dans
  *  la partie ; le mixage et la vitesse du calque suivent, les options se redessinent. */
 function regler(reglage: Appel) {
   const r = enCours!;
   const v = r.vivant;
   try {
-    const reprise = jouerUnReglage(r.stockage, reglesDuStockage(r.stockage), reglage, v?.partie.partie ?? null).reprise;
+    const reprise = jouerUnReglage(r.stockage, null, reglage, v?.partie.partie ?? null);
     if (v && reprise) jouerDansLaPartie(() => suivreLeResultat(v, reprise));
   } catch (e) {
     if (!(e instanceof ErreurDeGeste)) throw e;
@@ -621,7 +624,7 @@ function rattraper() {
     const actif = r.pas[r.i]?.actif ?? null;
     if (v.barre.actif !== actif) v.barre = { actif, onglet: null, liste: null, garnie: null };
     if (!$('.main').querySelector('[data-jeu]')) r.mainPosee = performance.now();
-    const { jeteurs, aRetenir } = poserLaMain($('.plateau'), $('.chrome-du-combat'), $('.main'), v.partie, v.panneau, v.refus, v.dessins, v.retenue, v.barre.liste ?? v.barre.onglet ?? undefined, v.barre.garnie, v.page);
+    const { jeteurs, aRetenir } = poserLaMain($('.plateau'), $('.chrome-du-combat'), $('.main'), v.partie, v.panneau, v.refus, v.dessins, v.retenue, v.barre.liste ?? v.barre.onglet ?? undefined, v.barre.garnie, v.page, v.rejouer ? [offreDeRejouer()] : []);
     v.aRetenir = aRetenir;
     offrirLesPortes($('.pions'), plateau!, v.partie.partie.etat());
     offrirLesAretes($('.pions'), plateau!, v.partie.partie.etat(), v.dessins);

@@ -492,7 +492,7 @@ export const CONCEPTS: readonly Concept[] = [
     // Non-recouvrement MESURÉ sur `src/data/*.json` (2026-08-31) : 23 objets portent `min,max` avec
     // `default`/`step` — tous dans `reglesOptionnelles.json` —, 1413 portent `min,max` sans ; l'
     // intersection est VIDE. `kind` seul ne discrimine pas (88 objets, `oups.json` et
-    // `sea-events.json` le portent aussi) : la co-présence retenue est `default`/`step`.
+    // `tables.json` le portent aussi) : la co-présence retenue est `default`/`step`.
     id: 'bornes',
     label: 'bornes du domaine d’un réglage (min,max)',
     strate: 'Valeur',

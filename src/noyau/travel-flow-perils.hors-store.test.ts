@@ -1,4 +1,5 @@
 /** Le trajet à terre, son allure et ses périls d’auteur. */
+import { TABLES_DE_VOYAGE } from '../engine/travelTables';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { catalogueDuJeu5e } from './banc.testkit';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
@@ -241,7 +242,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
     const tiree = problemeTire(id);
     return applierDe('rythmeForceATerreVehicule')!(get, set, tiree, get().party[0], { steps: [tiree], index: 0 });
   };
-  const probleme = (id: string) => entreeDeDonnee({ category: 'problemesVehicule', id }, { nature: 'problemeDeVehicule', vehicule: nomDe(get().travelPlan!.vehicle!) });
+  const probleme = (id: string) => entreeDeDonnee({ category: 'effectTableRows', id }, { nature: 'problemeDeVehicule', vehicule: nomDe(get().travelPlan!.vehicle!) });
   const coque = () => get().travelPlan!.vehicle!;
   const D2D10 = { n: 2, sides: 10 };
   const desOuverts = () => (get().pendingCascade?.participants ?? []).filter((e) => e.kind === 'operationsDe' && !e.de!.result).map((e) => [e.actorId, e.de!.spec]);
@@ -303,7 +304,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
   });
 
   describe('« Cassé » sans l’Accident de la course (EDOC 044 l.87)', () => {
-    poserLeDataset('problemesVehicule', (l) => l.map((r) => (r.id === 'casse' ? { ...r, plusViteQueLaMarche: undefined } : r)) as never);
+    poserLeDataset('effectTables', (l) => l.map((table) => (table.id !== TABLES_DE_VOYAGE.vehicule ? table : { ...table, entries: table.entries.map((r) => (r.id === 'casse' ? { ...r, plusViteQueLaMarche: undefined } : r)) })) as never);
     it.each([[95, true], [1, false]])('qui mène l’attelage, seul, tâche de ne pas tomber de 2 mètres : au dé %i, chute %s', (d100, chute) => {
       raterLeKm(80);
       const [avant, roulante] = [get().party.map((h) => h.wounds.current), coque()];

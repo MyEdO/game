@@ -30,7 +30,7 @@ import {
   type GesteDEdition,
   type SessionDEdition,
 } from './session';
-import { editer } from './gestes';
+import { editer, copiesDeLaSelection } from './gestes';
 import { validateScene } from '../validateScene';
 import { bumperDataset } from '../../data/versionDataset';
 import { addArchitectureBody, addFacadeFeature, addFacadeSection } from '../sceneEdit/architecture';
@@ -239,6 +239,7 @@ describe('session d’édition', () => {
     expect(entiteDeLaSelection(sceneEditee(copie), copie.sel)?.pos).toEqual({ x: 0, y: 0 });
     const pleine = poser(emptyScene('pleine', 1, 1), 0, 0);
     expect(editer(pleine, { geste: 'dupliquer' })).toBe(pleine);
+    expect([copiesDeLaSelection(bord, { geste: 'dupliquer' }), copiesDeLaSelection(pleine, { geste: 'dupliquer' })], 'la session dit qu’aucune case ne tient').toEqual([expect.anything(), null]);
     expect(sceneEditee(pleine).entities).toHaveLength(1);
     expect(pleine.historique.passe).toHaveLength(1);
   });

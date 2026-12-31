@@ -33,6 +33,7 @@ import {
 import { ecrireAuLieu, lieuAffame } from './etatsDesLieux';
 import type { IdDeCompagnie } from './designations';
 import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
+import { laisserLesBateauxAQuai } from './bateauDuVoyage';
 import { eprouverLaRegion, retenirLaRegion } from './maladiesDeRegion';
 import { controlerALEntree } from './controleDeCargaison';
 import { avecLeSiteVu } from './rumeurs';
@@ -167,13 +168,14 @@ function apresLeDeplacement(o: OpDeDeplacement, s: EtatDuDeplacement): Pick<Jeu,
 }
 
 /** Joue l'op `o` sur l'état de la partie, la région que la compagnie quitte puis celle où elle se pose relevées
- *  (`eprouverLaRegion`) ; le groupe emmené loin du site qu'il visite en sort ; qui gagne un lieu garde en mémoire le site qui s'y cache (`avecLeSiteVu`) ; le groupe qui y gagne
+ *  (`eprouverLaRegion`), ses bateaux laissés à quai (`laisserLesBateauxAQuai`) ; le groupe emmené loin du site qu'il visite en sort ; qui gagne un lieu garde en mémoire le site qui s'y cache (`avecLeSiteVu`) ; le groupe qui y gagne
  *  un lieu, par elle ou emmené par sa compagnie employeur, y entre avec sa cargaison (`controlerALEntree`). */
 export function jouerLeDeplacement(get: Get, set: Set, o: OpDeDeplacement): [] {
   if (refusDuDeplacement(o, get()) !== null) return [];
   const compagnie = compagnieDeLOp(o, get());
   quitterLeTravail(get, set, compagnie);
   eprouverLaRegion(get, set, compagnie);
+  laisserLesBateauxAQuai(get, set, compagnie);
   set(apresLeDeplacement(o, get()));
   const { site } = get();
   if (site?.lieu && positionDuGroupe(get())?.lieu !== site.lieu) set({ site: null });

@@ -7,6 +7,8 @@
  * terrestre en cours (`GESTES_DU_TRAJET`, `noyau/opsDuTrajet.ts`) se jouent sans référent.
  * MDG 79 l.164-166, l.171, l.174, l.177, l.181 ; LDB 22 ; LDB 75 l.11
  */
+import { miraclesDuDieu } from '../engine/grimoire';
+import { estOpDuPret, jouerSurLePret } from './creances';
 import { gesteDuTrajet, porteurDuTrajet } from './opsDuTrajet';
 import { porteurDuFlow } from './compagnies';
 import { renseignerSurLaCible } from './cibleDesignee';
@@ -114,6 +116,7 @@ import {
   avecLEntreprise, competencesDeLAtelier, coutDeReference, dernierCout, ecrireLesEntreprises, entrepriseAuModDeGain, entrepriseAvecReleve, entrepriseAvecSuite, entrepriseCedee,
   entrepriseDe, entrepriseDesendettee, entrepriseDuHeros, entrepriseInnovante, entrepriseMajoree, entrepriseMultipliee, entrepriseSansSuites,
   entrepriseSuspendue, sorteDeLEntreprise, sourcesDeLEntreprise, sourcesDuNiveauSuivant, type BorneDeLaPeriode, type Entreprise,
+  entrepriseRemboursee,
 } from './entreprises';
 import { rabaisserLaFaveur } from './favorFlow';
 import { refDeLieuDe, type RefDeLieu } from '../data/schemas/grammaire/lieu';
@@ -296,15 +299,16 @@ function jouerLOpDuBien(get: Get, set: Set, o: OpDuBien, heroId: string, bien: R
   }
 }
 
-/** L'op `o` sur l'Entreprise du héros `heroId` (`entrepriseDuHeros`) : sa dette (intérêt majoré ou multiplié, Faveur due à
+/** L'op `o` sur l'Entreprise du héros `heroId` (`entrepriseDuHeros`) : sa dette (remboursée, intérêt majoré ou multiplié, Faveur due à
  *  son créancier, saisie, réduction, vente à un autre créancier), son niveau perdu ou suspendu, son rachat, l'Événement de sa
  *  sorte, le Statut de ses Sources, une Source inventée, le modificateur de ses Tests de gain, les suites de ses
  *  Événements, une Faveur rabaissée ; ses gens, ses biens (`biensDEntreprise.ts`) ; un geste envers son concurrent (`rivaux.ts`) ; un établissement mis au
  *  travail ; son adhésion à un établissement (`adhesions.ts`) ; une autre op à `sorte` nommée vise son Entreprise quand elle en est, sinon l'établissement qu'il en tient (`bienDuHeros`,
- *  `jouerLOpDuBien`) ; rend les entrées du journal qui le disent, aucune sans Entreprise, ou sans dette pour
+ *  `jouerLOpDuBien`) ; `pret`, son prêt (`jouerSurLePret`) ; rend les entrées du journal qui le disent, aucune sans Entreprise, ou sans dette pour
  *  une op de la dette. ADE3 07 l.27-29 ; ADE3 09 ; ADE3 10-19 ; DSLF 059 l.25 */
 function jouerLOpDeLEntreprise(get: Get, set: Set, o: OpDeLEntreprise, heroId: string, ctx: ContexteDuMonde): EntreeDuJournal[] {
   if (o.op === 'adherer') return adherer(get, set, heroId, o.sorte.id, refDeLieuDe(garanti(o.etablissement, o.op, 'établissement posé par la composition (`flowDeLActivite`)')));
+  if (estOpDuPret(o)) return jouerSurLePret(get, set, o, heroId);
   if (o.op === 'quotaAcquitte') return acquitterLeQuota(get, set, heroId, o.sorte.id);
   if (o.op === 'mettreAuTravail') {
     ecrireLEtablissement(get, set, refDeLieuDe(o.etablissement), (service) => ({ ...service, ordre: true }));
@@ -324,6 +328,11 @@ function jouerLOpDeLEntreprise(get: Get, set: Set, o: OpDeLEntreprise, heroId: s
   const entree = (detail: Parameters<typeof entreeDeDonnee>[1]) => [entreeDeDonnee({ category: 'lieuxServices', id: sorte }, detail)];
   const ecrire = (f: (x: Entreprise) => Entreprise) => ecrireLesEntreprises(get, set, (es) => avecLEntreprise(es, ref, f));
   switch (o.op) {
+    case 'rembourser': {
+      const montant = garanti(o.montant, o.op, 'montant posé par la composition (`flowDeLActivite`)');
+      ecrire((x) => entrepriseRemboursee(x, heroId, montant));
+      return entree({ nature: 'detteRemboursee', nom: nomOuAbsence(membreParId(get(), heroId), 'heros', heroId), montant, reste: entrepriseDe(get(), ref)?.dette?.montant ?? 0 });
+    }
     case 'interetMajore':
       if (!dette) return [];
       ecrire((x) => entrepriseMajoree(x, o.facteur));
@@ -467,7 +476,7 @@ function recevoirLaGrace(get: Get, set: Set, ref: RefDeLieu, o: Extract<OpDeLEnt
     ]);
   }
   if (!siens.some((x) => x.spec === dieu.id)) return [];
-  const options = (entreeDe('gods', dieu.id, cat)?.miracles ?? []).map((id) => ({ key: id, label: dataLabel(refLabel('spells', { id }, undefined, cat)) }));
+  const options = miraclesDuDieu(dieu.id, cat).map((id) => ({ key: id, label: dataLabel(refLabel('spells', { id }, undefined, cat)) }));
   return pousserLeChoixDeLEntreprise(set, heroId, t('entreprise.choisirUnMiracle'), options, { miracle: true });
 }
 
@@ -494,7 +503,7 @@ export function appliquerLeChoixDeLEntreprise(get: Get, set: Set, step: Pick<Cas
   if (!ref) return [];
   if (step.meta?.miracle) {
     const dieu = garanti(etablissementDe(get().worldMap, ref)?.dieu, ref.lieu, 'dieu du temple');
-    const id = garanti(entreeDe('gods', dieu.id, catalogueDu(get()))?.miracles.find((x) => x === chosen), chosen, 'Miracle du dieu');
+    const id = garanti(miraclesDuDieu(dieu.id, catalogueDu(get())).find((x) => x === chosen), chosen, 'Miracle du dieu');
     return accorderPourLAventure(get, set, heroId, sorteDeLEntreprise(get(), ref), [{ op: 'sortOuvert', spell: { id }, dieu, pourLaProchaineAventure: 'pendant' }]);
   }
   const effet = effetDurableSchema.options.find((x) => x === step.meta?.effet);

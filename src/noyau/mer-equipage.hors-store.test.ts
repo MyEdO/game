@@ -7,6 +7,7 @@ import { buildOverspeedSteps } from './voyageEnMer/allure';
 import { etapeDEquipage, buildVoyageCrewStep } from './voyageEnMer/equipage';
 import { jouerLaFile } from './critiqueDeNavire.testkit';
 import { seedBattleRng, battleRng } from './battleRng';
+import { rangeeAuTotal } from '../engine/travelTables.testkit';
 import { modificateurDeDifficulte } from '../engine/types';
 import { effectiveChar, poserLesBlessures } from '../engine/characteristics';
 import { skillBaseValue, testValue } from '../engine/skills';
@@ -21,9 +22,8 @@ import { estCompetenceDePropulsion } from '../engine/crewMorale';
 import { applierDe } from './cascade';
 import { rollBatchParticipant } from './jetDeLEtape';
 import { inexplique, soutienDe, appliquerEnChaine, avanceEtapeCascade, avanceJusquAuGenre, draineCascade } from './cascade.testkit';
-import { findTableEntry } from '../engine/tables';
 import { rollLine } from './ligneDeJet';
-import { modDuVoyageRapide, paliersDeVoyageRapide, scoreDHumeur } from '../engine/seaVoyage';
+import { modDuVoyageRapide } from '../engine/seaVoyage';
 import { makeRNG } from '../engine/dice';
 import { cibleDe, ECHEC_SANS_JET, estJete, evaluateTest } from '../engine/tests';
 import { jete, drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -321,14 +321,14 @@ describe('table appliers — les 10 Tests d’équipage de VOYAGE (#275 Ronde 2 
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0])!;
     set({ travelPlan: { ...plan, sea: { ...plan.sea!, fast: { days: 3, weeks: 0 } } } });
     const n = get().journal.length;
-    const humeur = scoreDHumeur(get().vessel?.jauges, get().catalogue);
+    const { jauges } = get().vessel!;
     enChaine('equipage-voyage-rapide', 2, face);
     // `finalizeFastVoyage` a tourné : `pendingFinalize` retombe à false (ou le plan a été purgé à l'accostage).
     expect(get().travelPlan?.sea?.fast?.pendingFinalize).toBeFalsy();
     // C2 (#7079) — MUTATIONS : rétablir la ligne du calcul avant la fiche, désigner le palier sous une autre catégorie que
-    // `seaFastVoyage`, ou sous un autre palier que celui atteint (voyageEnMer/traversee.ts, `finalizeFastVoyage`).
-    const atteint = findTableEntry(paliersDeVoyageRapide(get().catalogue), face + modDuVoyageRapide(2, humeur, 0)).id;
-    expect(get().journal.slice(n)[0], 'le palier atteint ouvre son récit par sa fiche, sa prose lue au Codex (#4574)').toEqual({ sorte: 'donnee', cible: { category: 'seaFastVoyage', id: atteint }, detail: { nature: 'prose' } });
+    // `effectTableRows`, ou sous un autre palier que celui atteint (voyageEnMer/traversee.ts, `finalizeFastVoyage`).
+    const atteint = rangeeAuTotal('rapide', face + modDuVoyageRapide(2, jauges, 0, get().catalogue), get().catalogue);
+    expect(get().journal.slice(n)[0], 'le palier atteint ouvre son récit par sa fiche, sa prose lue au Codex (#4574)').toEqual({ sorte: 'donnee', cible: { category: 'effectTableRows', id: atteint }, detail: { nature: 'prose' } });
   });
 
   it.each(['equipage-voyage-rapide', 'testDEquipage'] as const)('%s : un total de Rude épreuve à −2 DR retire 2 points de Moral au navire, un total positif aucun (MDG 73 l.55, MDG 78 l.27)', (kind) => {

@@ -37,6 +37,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import type { EtatDialogue } from './pendings/dialogue';
 import { condCtx, conditionCtxDe, prixHorsChoix, refusDuPrix, type EtatDesConditions, type PrixResolu } from './bourseFlow';
 import { refusDOuvrirLeFlow } from './effets/effets';
+import { avisDeLaRencontreDeScene, type AvisDeCombat } from './prevision';
 import { voiesDuTestDeFlux } from './effets/testDuFlux';
 import { engagementDuPersonnage, gagesDeLEngagement } from './creation/engagement';
 import { facteurDuPrixDesAliments, refusDuPrixDesAliments } from './opsDIntermede';
@@ -140,8 +141,8 @@ export interface ReponseDeDialogue {
   /** Motif de refus affiché et appliqué par `dialogue.reponse`. */
   refus?: RaisonDuRefus;
   test?: TestAnnonce;
-  /** Elle ouvre un combat sur-le-champ. */
-  combat?: true;
+  /** Elle ouvre un combat sur-le-champ : ce qu'il vaut (`avisDeLaRencontreDeScene`), `null` sans adversaire en vue. */
+  combat?: { avis: AvisDeCombat | null };
   /** Les gages d'une semaine de qui elle engage. */
   gages?: Money;
   /** Ce que le personnage sait d'avance de la réponse (`DialogueChoice.note`). */
@@ -168,12 +169,12 @@ function titreDeLaCondition(when: Condition, ctx: ConditionCtx, cat: Catalogue):
   return nom === undefined ? undefined : dataLabel(nom);
 }
 
-/** Le Flow `flow` ouvre-t-il un combat avant tout Test ou choix, par les branches que ses Conditions prennent ? PUR. */
-function ouvreUnCombat(flow: Flow, ctx: ConditionCtx, cat: Catalogue): boolean {
-  if (flow.kind === 'effet') return flow.effet.type === 'startCombat';
-  if (flow.kind === 'sequence') return flow.etapes.some((e) => ouvreUnCombat(e, ctx, cat));
+/** La rencontre du combat que le Flow `flow` ouvre avant tout Test ou choix, par les branches que ses Conditions prennent ; `undefined` : aucun. PUR. */
+function combatOuvert(flow: Flow, ctx: ConditionCtx, cat: Catalogue): string | undefined {
+  if (flow.kind === 'effet') return flow.effet.type === 'startCombat' ? flow.effet.encounter.id : undefined;
+  if (flow.kind === 'sequence') return flow.etapes.reduce<string | undefined>((trouve, e) => trouve ?? combatOuvert(e, ctx, cat), undefined);
   const branche = flow.kind === 'si' ? (evalCondition(flow.condition, ctx, cat) ? flow.alors : flow.sinon) : undefined;
-  return !!branche && ouvreUnCombat(branche, ctx, cat);
+  return branche && combatOuvert(branche, ctx, cat);
 }
 
 /** Les gages d'une semaine du personnage de la scène que le Flow `flow` engage (`engagerAGages`) ; `undefined` sans lui, ou venu pour sa part du butin. PUR. */
@@ -229,6 +230,7 @@ export function reponsesDuNoeud(s: Jeu & Partial<CatalogueDeLaPartie>): ReponseD
     const titre = c.when && titreDeLaCondition(c.when, cc, cat);
     const flow = c.flow ?? offreDeLaReponse(s, c)?.flow;
     const test = testAnnonce(flow, { cc, groupe: s.party, catalogue: cat });
+    const combat = flow && combatOuvert(flow, cc, cat);
     const gages = c.flow && gagesDeQuiEstEngage(s, c.flow, cat);
     const refus = devis.refus ?? (c.flow ? refusDOuvrirLeFlow(s, c.flow) : null) ?? test?.refus ?? null;
     out.push({
@@ -239,7 +241,7 @@ export function reponsesDuNoeud(s: Jeu & Partial<CatalogueDeLaPartie>): ReponseD
       ...(devis.prix ? { prix: devis.prix.montant } : {}),
       ...(refus ? { refus } : {}),
       ...(test ? { test } : {}),
-      ...(flow && ouvreUnCombat(flow, cc, cat) ? { combat: true } : {}),
+      ...(combat === undefined ? {} : { combat: { avis: avisDeLaRencontreDeScene(s, combat) } }),
       ...(gages ? { gages } : {}),
       ...(c.note === undefined ? {} : { note: c.note }),
       ...(titre ? { titre } : {}),

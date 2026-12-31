@@ -40,6 +40,7 @@ import type * as gesteDArete from './gesteDArete';
 import type * as compositionDuGroupe from './compositionDuGroupe';
 import type * as usureDArmure from './usureDArmure';
 import type * as authorPerils from './authorPerils';
+import type * as prolongations from './combat/prolongations';
 import type * as roundHooks from './combat/roundHooks';
 import type * as initiativeDeCombat from './combat/initiativeDeCombat';
 import type * as testsSubis from './combat/testsSubis';
@@ -173,6 +174,7 @@ export type GenreDEtape =
   | (typeof engendrer.GENRES_D_ETAPE)[number]
   | (typeof intrigueFlow.GENRES_D_ETAPE)[number]
   | (typeof authorPerils.GENRES_D_ETAPE)[number]
+  | (typeof prolongations.GENRES_D_ETAPE)[number]
   | (typeof roundHooks.GENRES_D_ETAPE)[number]
   | (typeof initiativeDeCombat.GENRES_D_ETAPE)[number]
   | (typeof testsSubis.GENRES_D_ETAPE)[number]

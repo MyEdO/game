@@ -42,8 +42,8 @@ describe('#619 Lot A — maquignon : achat d\'unité → possession', () => {
     expect(line!.qty).toBeGreaterThan(0);
   });
 
-  it('acheter une mule (panier) ouvre la répartition avec une entrée unité — aucune possession avant confirmation (#760)', () => {
-    banc.setState({ party: [hero('h', 'H')], scene: maquignonScene() });
+  it('acheter une mule (panier) à deux ouvre la répartition avec une entrée unité — aucune possession avant confirmation (#760)', () => {
+    banc.setState({ party: [hero('h', 'H'), hero('h2', 'H2')], scene: maquignonScene() });
     verserEnBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 50, silver: 0, brass: 0 });
     banc.getState().ouvrirLeMarchand('pnj');
     const before = toBrass(partyMoneyTotal(banc.getState));
@@ -76,7 +76,7 @@ describe('#619 Lot A — maquignon : achat d\'unité → possession', () => {
     expect(st.merchant!.pendingDistribution).toBeFalsy();
   });
 
-  it('acheter un trapping ordinaire (harnachement) chez le maquignon reste inchangé (aucune casse)', () => {
+  it('un seul membre reçoit d’emblée ce qu’il paie : la mule est à lui, aucune répartition (MyEdO/game#8024)', () => {
     banc.setState({ party: [hero('h', 'H')], scene: maquignonScene() });
     verserEnBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 50, silver: 0, brass: 0 });
     banc.getState().ouvrirLeMarchand('pnj');

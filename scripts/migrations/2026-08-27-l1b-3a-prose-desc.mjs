@@ -73,6 +73,7 @@ const docs = new Map();
 for (const [rel] of DATA_CIBLES) {
   if (docs.has(rel)) continue;
   const fichier = path.join(ROOT, rel);
+  if (!fs.existsSync(fichier)) continue;
   const brut = fs.readFileSync(fichier, 'utf8');
   const doc = JSON.parse(brut);
   if (JSON.stringify(doc, null, 2) !== brut) { echecs.push(`${rel} : FORME NON CANONIQUE (pas \`JSON.stringify(doc, null, 2)\`)`); continue; }

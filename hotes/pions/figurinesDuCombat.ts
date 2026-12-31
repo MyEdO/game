@@ -1,4 +1,5 @@
 /** Les figurines, le sol et les calques du combat. */
+import { glisserLesNavires } from './glisseDesNavires';
 import { type FaitDuCombat, type IssueDuCombat, type Pas } from '../../src/hote/combat';
 import { type Bouton, type Jeu } from '../../src/hote/elements';
 import { type CoupJoue, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
@@ -29,7 +30,7 @@ export const pionsDu = (p: Pick<Pas, 'plateau'>): CombattantProjete[] => p.plate
 
 /** Pose sur le pion `el` la figurine de `c`, ou son jeton si le monde le porte, redessinée quand change ce dont elle se dessine. */
 export function poserLaFigurine(el: HTMLElement, c: CombattantProjete, parLeMonde: boolean): void {
-  const source = parLeMonde ? jeton(c) : JSON.stringify([c.camp, c.portee, c.forme, c.vue]);
+  const source = parLeMonde ? jeton(c) : JSON.stringify([c.camp, c.portee, c.forme, c.monture, c.vue]);
   if (sourcesDesFigurines.get(el) === source) return;
   const dessin = parLeMonde ? source : figurine(c, c.camp);
   const svg = el.querySelector(':scope > svg.figurine');
@@ -65,30 +66,7 @@ function reconcilier(parent: Element, neufs: readonly Element[]): void {
   for (const e of gardes) {
     if (e === curseur) curseur = curseur.nextElementSibling;
     else parent.insertBefore(e, curseur);
-  }
-}
 
-/** Chaque navire du plateau `apres` du conteneur `conteneur` que le plateau `avant` dessinait ailleurs au même dessin
- *  (`TerrainEnVue.coques`, son `centre`) : chacun de ses éléments (`data-navire`) reposé d'un coup à son ancienne
- *  place, puis glissé à la nouvelle (`.glisse`, `pions.css`), comme les pions ; un navire qui a viré change de dessin et
- *  se pose à son arrivée. Rien ne glisse sous `prefers-reduced-motion`. */
-function glisserLesNavires(conteneur: HTMLElement, avant: SolDuCombat, apres: SolDuCombat): void {
-  if (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-  for (const coque of apres.terrain.coques) {
-    const ancienne = avant.terrain.coques.find((c) => c.id === coque.id);
-    if (!ancienne || ancienne.dessin.svg !== coque.dessin.svg || ancienne.dessin.miroir !== coque.dessin.miroir) continue;
-    const [[ax, ay], [bx, by]] = [apres.pied(...ancienne.centre, 1), apres.pied(...coque.centre, 1)];
-    if (ax === bx && ay === by) continue;
-    const elements = conteneur.querySelectorAll<SVGGElement>(`:scope > .plateau-sol [data-navire="${CSS.escape(coque.id)}"]`);
-    for (const g of elements) g.style.transform = `translate(${+(ax - bx).toFixed(2)}px, ${+(ay - by).toFixed(2)}px)`;
-    void conteneur.getBoundingClientRect();
-    requestAnimationFrame(() => {
-      for (const g of elements) {
-        g.classList.add('glisse');
-        g.style.transform = '';
-        g.addEventListener('transitionend', () => g.classList.remove('glisse'), { once: true });
-      }
-    });
   }
 }
 
@@ -160,6 +138,8 @@ export interface SourceVivante {
   dessins: DessinsDeLHote;
   fin: (issue: IssueDuCombat & RencontreClose) => void;
   quitter?: (faits: FaitDuCombat[]) => void;
+  /** Rejoue le combat fini, l'écran retiré ; absent, il ne se rejoue pas. MyEdO/game#8041 */
+  rejouer?: () => void;
   /** Les règles que règle un jeu qui se joue en scène : la pause du combat est celle de la scène (`ouvrirLaPauseDeScene`). */
   enScene?: PartieEnPause['reglesDuJeu'];
   /** Joue un geste à la table en ligne d'où vient la partie. */

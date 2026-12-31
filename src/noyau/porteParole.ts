@@ -56,6 +56,7 @@ import { spawnEnemy } from './monde/spawn';
 import { nomDuLieu } from './worldMap';
 import { aUnComplice, seRenseigne } from './renseignement';
 import { commandantDeLaGarnison, hommesDeLaPlace, hommesDuCamp, placeAssiegee, REGLE_DU_SIEGE } from './placeAssiegee';
+import { previsionDuTour } from './prevision';
 import { sourceDeLaGraine } from './rollSeam';
 import { assiegeantDuLieu, chancesDeSommer, refusDeRendre, refusDeSommer, yConsent } from './siegesDuTour';
 import { semaineDesEpees } from './soldeDesTroupes';
@@ -178,15 +179,16 @@ function sommations(s: EnJeu, lieu: IdDeLieu): GesteDuService[] {
         note: [t(consent ? 'porteParole.consent' : 'porteParole.siElleCede'), t(`porteParole.vainqueur.${condition}`)].join(' '), ...(consent ? {} : { test: { skill, difficulty, chances } }),
       }) : [];
     }),
-    ...(assiegeantDuLieu(s, lieu) === groupe ? siPropose({ id: 'assaillir', libelle: t('porteParole.assaillir'), geste: { verbe: 'ordonner', args: [groupe, ASSAILLIR] }, refus: refusDOrdonner(s, groupe, ASSAILLIR), note: [t('porteParole.aLaCloture', forcesDuSiege(s, lieu)), ...(aUnComplice(s, lieu, [groupe]) ? [t('porteParole.complice')] : [])].join(' ') }) : []),
+    ...(assiegeantDuLieu(s, lieu) === groupe ? siPropose({ id: 'assaillir', libelle: t('porteParole.assaillir'), geste: { verbe: 'ordonner', args: [groupe, ASSAILLIR] }, refus: refusDOrdonner(s, groupe, ASSAILLIR), note: [forcesDuSiege(s, lieu), ...(aUnComplice(s, lieu, [groupe]) ? [t('porteParole.complice')] : [])].join(' ') }) : []),
     ...(assiegeantDuLieu(s, lieu) === groupe && seRenseigne(s) && !aUnComplice(s, lieu, [groupe]) ? siPropose({ id: 'infiltrer', libelle: t('porteParole.infiltrer'), geste: { verbe: 'ordonner', args: [groupe, { verbe: 'infiltrer', lieu }] }, refus: refusDOrdonner(s, groupe, { verbe: 'infiltrer', lieu }), note: t('porteParole.infiltrer.note') }) : []),
   ];
 }
 
-/** Les hommes du camp du groupe devant la place `lieu`, et ceux qui la défendent. */
-function forcesDuSiege(s: EnJeu, lieu: IdDeLieu): { siens: number; autres: number } {
+/** Ce que lit d'avance le camp du groupe, devant la place `lieu`, de l'assaut : les hommes de chacun, puis sa prévision (`previsionDuTour`). */
+function forcesDuSiege(s: EnJeu, lieu: IdDeLieu): string {
   const p = garanti(placeAssiegee(s, lieu), lieu, 'place assiégée');
-  return { siens: hommesDuCamp(s, p.camps.find((camp) => camp.some((c) => c.id === s.compagnieDuGroupe)) ?? []), autres: hommesDeLaPlace(s, p) };
+  const siens = garanti(p.camps.find((camp) => camp.some((c) => c.id === s.compagnieDuGroupe)), s.compagnieDuGroupe, 'camp du groupe');
+  return `${t('porteParole.aLaCloture', { siens: hommesDuCamp(s, siens), autres: hommesDeLaPlace(s, p) })} ${previsionDuTour(s, { lieu: { lieu } }, siens, [...p.defenseurs, p.garde])}`;
 }
 
 /** Celles des compagnies du lieu où se tient le groupe qui parlent pour leur faction : la première de chacune que mène l'ordinateur, hors des compagnies franches. */

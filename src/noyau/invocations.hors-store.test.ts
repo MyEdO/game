@@ -472,13 +472,16 @@ describe('l’invocation de la scène au combat et retour (LDB 46 l.96, l.163)',
 });
 
 describe('les capacités de la créature (VDM 57 l.197)', () => {
-  it('l’inattaquable l’est par son Trait ou par le temps suspendu, par rien d’autre', () => {
+  it('l’inattaquable l’est par son Trait, par le temps suspendu ou, devant ceux d’un Groupe, par un passif', () => {
     const c = combattantDeTest({ id: 'c', camp: 'ennemis' });
-    expect(inattaquable(c, CAT)).toBe(false);
-    expect(inattaquable({ ...c, traits: [{ id: 'hors-d-atteinte-du-banc' }] as never }, CAT)).toBe(true);
-    expect(inattaquable({ ...c, traits: [{ id: 'sans-elan-du-banc' }] as never }, CAT)).toBe(false);
+    const par = combattantDeTest({ id: 'par', camp: 'groupe' });
+    expect(inattaquable(c, par, CAT)).toBe(false);
+    expect(inattaquable({ ...c, traits: [{ id: 'hors-d-atteinte-du-banc' }] as never }, par, CAT)).toBe(true);
+    expect(inattaquable({ ...c, traits: [{ id: 'sans-elan-du-banc' }] as never }, par, CAT)).toBe(false);
+    const garde = { ...c, passifsProjetes: [{ op: { op: 'inattaquable', groupes: ['mort-vivant'] } }] } as never as typeof c;
+    expect([inattaquable(garde, par, CAT), inattaquable(garde, { ...par, groups: ['mort-vivant'] }, CAT)]).toEqual([false, true]);
     applyOps(c, [{ op: 'tempsSuspendu' }], { idNeuf: g().forgerUnId, auteurId: null, catalogue: CAT, defaultDurationRounds: 2 });
-    expect(inattaquable(c, CAT)).toBe(true);
+    expect(inattaquable(c, par, CAT)).toBe(true);
   });
 
 

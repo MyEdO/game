@@ -1,3 +1,4 @@
+import { moveEntitySchema, retirerGabaritSchema } from './entites';
 import { nommerChamps, nommerNoeud, nomDeNoeud } from '../grammaire/meta';
 /**
  * EFFETS DE SCÈNE — les variantes de l'union `Effect` en zod, plus le `Flow` de scène (`Flow<Effect>`).
@@ -70,7 +71,6 @@ import {
   leverLaRuineSchema,
   leverLeBlocusSchema,
   medicalAidSchema,
-  moveEntitySchema,
   offrirDesRecruesSchema,
   openCharacterCreatorSchema,
   openMerchantSchema,
@@ -256,6 +256,7 @@ export type Effect =
   | z.infer<typeof setLightSchema>
   | z.infer<typeof setDoorSchema>
   | z.infer<typeof moveEntitySchema>
+  | z.infer<typeof retirerGabaritSchema>
   | z.infer<typeof playSfxSchema>
   | z.infer<typeof giveSinSchema>
   | z.infer<typeof corruptionExposureSchema>
@@ -341,6 +342,7 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
     setLightSchema,
     setDoorSchema,
     moveEntitySchema,
+    retirerGabaritSchema,
     playSfxSchema,
     giveSinSchema,
     corruptionExposureSchema,
@@ -438,6 +440,7 @@ nommerEffet(poserAmbitionSchema, "Poser une Ambition");
 nommerEffet(setLightSchema, "Lumière de scène");
 nommerEffet(setDoorSchema, "Porte");
 nommerEffet(moveEntitySchema, "Déplacer une entité");
+nommerEffet(retirerGabaritSchema, "Retirer un gabarit de créature");
 nommerEffet(playSfxSchema, "Son ponctuel");
 nommerEffet(giveTrappingSchema, "Donner un objet");
 nommerEffet(givePossessionSchema, "Donner une possession");

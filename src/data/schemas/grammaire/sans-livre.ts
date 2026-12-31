@@ -68,7 +68,6 @@ export const SANS_LIVRE_DEFINITIF: Readonly<Record<string, string>> = {
  * constantes.
  */
 export const SOURCE_EN_PROFONDEUR: Readonly<Record<string, string>> = {
-  'sea-events': 'racine nue, citations par sous-entrée — une source racine rendrait le dataset aveugle',
   'sea-perils': 'racine nue, citations par sous-entrée — une source racine rendrait le dataset aveugle',
   'land-cargo': 'racine nue, citations par sous-entrée — une source racine rendrait le dataset aveugle',
   'river-perils': 'racine nue, citations par sous-entrée — une source racine rendrait le dataset aveugle',

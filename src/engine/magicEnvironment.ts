@@ -15,7 +15,7 @@ import type { z } from 'zod';
 import type { Combatant, Difficulty, LigneDeDR } from './types';
 import type { etatMagiqueSchema } from '../data/schemas/grammaire/etatMagique';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { ouvertParSaRegle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, ouvertParSaRegle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { estMagieDuChaos } from './combatFeatures/dispatch';
 import { isPrayerFamily } from './combatFeatures/types';
 import { auDomaineDuLancement } from './grimoire';
@@ -33,6 +33,7 @@ import type {
   SaturationLevel,
 } from '../data/schemas/catalogue/arcanePhenomena';
 import { findTableEntry } from './tables';
+import { daysPerYear, MINUTES_PER_DAY } from './clock';
 import { t } from '../i18n';
 
 export type { PhenomenonTest };
@@ -52,6 +53,23 @@ export type MagicEnvironment = z.input<typeof etatMagiqueSchema> & {
   /** Nul ne choisit le Flux depuis un appui arcanique. HEPG 42 l.71 */
   fluxSansMaitre?: true;
 };
+
+/** Le palier de Saturation d'une région à la minute `minute`, déclarée `depart` à la minute 0 : un niveau de plus par an, puis l'effet de chacun
+ *  de ses `phenomenes` ouverts que nul autre ne retient (`saufAvec`), entre le plus bas palier et le plus haut qui ne corrompt pas ; un
+ *  palier corrompu demeure. VDM 85 l.3-12, l.37, l.101 ; VDM 86 l.22 ; VDM 87 l.9 */
+export function saturationDeLaRegion(depart: string, phenomenes: ReadonlySet<string>, minute: number, cat: Catalogue): string {
+  const paliers = [...cat['arcane-phenomena.json'].saturationLevels].filter((p) => !p.corrupts).sort((a, b) => a.ordre - b.ordre);
+  const rang = paliers.findIndex((p) => p.id === depart);
+  if (rang < 0) return depart;
+  const effets = [...phenomenes].flatMap((id) => {
+    const phenomene = findArcanePhenomenonById(id, cat);
+    return phenomene?.saturation && ouvertParSaRegle(phenomene, cat) && !phenomene.saturation.saufAvec?.some((x) => phenomenes.has(x)) ? [phenomene.saturation] : [];
+  });
+  const mois = collectionDuCatalogue('calendarMonths', cat).length;
+  const parAn = effets.reduce((n, e) => n + (e.levelsPerYear ?? 0) + (e.levelsPerMonth ?? 0) * mois, 1);
+  const ecart = Math.trunc(parAn * minute / (daysPerYear(cat) * MINUTES_PER_DAY)) + effets.reduce((n, e) => n + (e.niveaux ?? 0), 0);
+  return paliers[Math.min(Math.max(rang + ecart, 0), paliers.length - 1)].id;
+}
 
 /** Une OCCURRENCE de phénomène dans le lieu courant : l'id du phénomène au registre + les paramètres
  *  que le RAW laisse au site (Vents réfractés, DR choisi dans la fourchette imprimée). */

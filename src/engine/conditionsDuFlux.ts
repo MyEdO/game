@@ -21,7 +21,7 @@ import { drLu, valeurNonLiee, type DrsDuCtx } from './formule';
 import { trouveDans } from './milieux';
 import type { IssueDeTest } from './issueDeTest';
 import type { CibleEnVue } from './psychology';
-import type { GroupeEnRoute, SaisonDeMeteo } from './travelStages';
+import type { GroupeEnRoute, SaisonDeMeteo, BateauDesVoyageurs } from './travelStages';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { actorStatus, ecartDeStatuts, statusMeets, statutTenu } from './social';
 import { unitesDuTrapping, deLaNatureVisee } from './items/inventaire';
@@ -308,6 +308,9 @@ export interface ConditionCtx {
    *  ouvertes, lues par `issueDEtape`, les Activités qu'on y a tentées, lues par `activiteDEtape`, et `derniere`, l'Étape qui finit le trajet, lue par `derniereEtape`. Absents → elles sont fausses. EDOC 050 l.7, EDOC 052 l.5, l.45, EDOC 053 l.31 ; Lustria 83 l.72 ;
    *  LSS 36 l.21 ; MyEdO/game#6498 */
   enRoute?: { groupe?: GroupeEnRoute; etape?: { saison: SaisonDeMeteo['id']; issues: readonly StageOutcome[]; activites: readonly string[]; derniere: boolean }; betes?: Readonly<Record<string, readonly string[]>> };
+  /** Le bateau du groupe en route (`stageCount`), ou de la compagnie, en route ou à quai (`conditionCtxDe`) ; lu par la Condition
+   *  `bateau`, fausse sans lui. Lustria 83 l.15-16, l.96, l.131-146 */
+  bateau?: BateauDesVoyageurs;
   /** Acteurs du Flow lus par la Condition `compare` (`conditions` = stacks par nom d'État, 0 si absent).
    *  `target` = l'unité affectée (la « cible » du sous-Flow) ; `caster` = le lanceur/porteur. */
   target?: ActorView;
@@ -605,6 +608,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     }
     case 'mouvementDuGroupe': return !!ctx.enRoute?.groupe && applyCompareOp(ctx.enRoute.groupe.mouvementMin, cond.op, cond.value);
     case 'groupeEnSelle': return ctx.enRoute?.groupe?.enSelle === true;
+    case 'bateau': return !!ctx.bateau && (!cond.possede || ctx.bateau.possede) && (!cond.voile || ctx.bateau.voile) && (!cond.abime || ctx.bateau[cond.abime]);
     case 'beteAuTrait': return (ctx.party ?? []).some((m) => m.id !== undefined && !m.dead && ctx.enRoute?.betes?.[m.id]?.includes(cond.trait.id));
     case 'abattu': return (ctx.abattus ?? []).some((combat) => abattusVises(combat, cibleDeRef(cond.target), cat).length >= (cond.min ?? 1));
     case 'faveurDue': {

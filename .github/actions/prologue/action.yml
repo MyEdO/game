@@ -13,8 +13,8 @@ outputs:
   sautees:
     description: >-
       Gates sautées du push (scripts/gates/sauteesDuPush.mjs), sous la forme ` <nom> <nom> … ` : celles qui ne lisent
-      rien du diff, et, sur un commit de file dont l'arbre est celui de la tête de la PR, celles que cette tête a
-      jouées (#5041) ; un output vide ne saute rien (fail-closed).
+      rien du diff, et, sur un commit de file dont l'arbre est celui de la tête de la PR, celles que cette tête et son
+      essai ont jouées (#5041) ; un output vide ne saute rien (fail-closed).
     value: ${{ steps.sautees.outputs.sautees }}
   zone:
     description: >-
@@ -54,4 +54,5 @@ runs:
       env:
         BASE: ${{ github.event.merge_group.base_sha }}
         SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        GH_TOKEN: ${{ github.token }}
       run: node scripts/gates/sauteesDuPush.mjs >> "$GITHUB_OUTPUT"

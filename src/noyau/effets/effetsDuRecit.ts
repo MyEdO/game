@@ -1,4 +1,5 @@
 /** Les Effets du récit, du décor et des biens. */
+import { retirerLeGabarit } from '../gabaritRetire';
 import { cleDeLaCible } from '../../engine/cibleDesignee';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
@@ -64,11 +65,11 @@ import {
   poserLesEtapes,
   revelerLesObjectifs,
 } from './objectifs';
-import { personneSemee, auxConditionsDe, A_GAGES, engagerLExpert, creatureSemee, apprentiDuSort, gardeSemee } from './semis';
+import { personneSemee, auxConditionsDe, A_GAGES, engagerLExpert, creatureSemee, apprentiDuSort, gardeSemee, gabaritSeme } from './semis';
 import { porteurDeLEnv } from './equipage';
 
 /** Les Effets du récit, du décor et des biens. */
-export const EFFETS_DU_RECIT: Pick<EffectHandlerMap, 'journal' | 'document' | 'revealClue' | 'discreditClue' | 'startDialogue' | 'endDialogue' | 'setFlag' | 'poserEtat' | 'designerHeros' | 'setObjective' | 'poserAmbition' | 'revelerLesObjectifs' | 'setLight' | 'setDoor' | 'moveEntity' | 'engagerAGages' | 'engendrer' | 'intriguer' | 'playSfx' | 'giveTrapping' | 'givePossession' | 'learnSpell' | 'sessionEnd' | 'openCharacterCreator' | 'restoreFortune' | 'grantFavor' | 'leverLaRuine' | 'leverLeBlocus' | 'franchirLaGarde'> = {
+export const EFFETS_DU_RECIT: Pick<EffectHandlerMap, 'journal' | 'document' | 'revealClue' | 'discreditClue' | 'startDialogue' | 'endDialogue' | 'setFlag' | 'poserEtat' | 'designerHeros' | 'setObjective' | 'poserAmbition' | 'revelerLesObjectifs' | 'setLight' | 'setDoor' | 'moveEntity' | 'retirerGabarit' | 'engagerAGages' | 'engendrer' | 'intriguer' | 'playSfx' | 'giveTrapping' | 'givePossession' | 'learnSpell' | 'sessionEnd' | 'openCharacterCreator' | 'restoreFortune' | 'grantFavor' | 'leverLaRuine' | 'leverLeBlocus' | 'franchirLaGarde'> = {
   // ── Narration ──────────────────────────────────────────────────────────
   journal: {
     group: 'Narration', label: libelleEffet('journal'), icon: 'journal/detail',
@@ -254,6 +255,12 @@ export const EFFETS_DU_RECIT: Pick<EffectHandlerMap, 'journal' | 'document' | 'r
       }
       if (e.remove) removeEntity(env.get, env.set, e.id.id); // APRÈS le repositionnement (fuite-puis-disparition)
     },
+  },
+  retirerGabarit: {
+    group: 'Narration', label: libelleEffet('retirerGabarit'), icon: 'interface/retirer',
+    make: (cat) => ({ type: 'retirerGabarit', entite: { id: '' }, gabarit: { id: gabaritSeme(cat) } }),
+    refusDOuverture: (e, s) => (s.scene?.entities.some((x) => x.id === e.entite.id) ? null : { motif: 'entiteAbsente', id: e.entite.id }),
+    apply: (e, env) => retirerLeGabarit(env.get, env.set, e.entite.id, e.gabarit.id),
   },
   engagerAGages: {
     group: 'Récompenses', label: libelleEffet('engagerAGages'), icon: 'interface/ajouter',

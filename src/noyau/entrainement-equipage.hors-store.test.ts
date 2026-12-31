@@ -7,7 +7,7 @@ import { propulsionsDuNavire } from '../engine/shipBuild';
 import { refKey } from '../engine/careerSlots';
 import type { Combatant, SkillInstance } from '../engine/types';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { reglerUneRegleMaison, remettreUneRegleMaison } from '../hote/reglesMaison';
+import { reglerUneRegleDeLaPartie } from '../hote/reglesMaison';
 import { partieDuBanc } from './banc.testkit';
 import { banc, freshState, get, poserLeBancDeMer, set } from '../voyageEnMer.testkit';
 import { planEnMer } from './aubeDeVoyage.testkit';
@@ -131,10 +131,10 @@ describe('Entraînement d’équipage (MDG 80 l.31-37)', () => {
 
 describe('Les inscrits aux rôles que les héros laissent libres (MDG 72 l.11, l.34-38)', () => {
   const SEUIL = 'mer-inscrits-aux-roles-libres';
-  const regler = (seuil: number) => reglerUneRegleMaison(null, {}, partieDuBanc(banc), SEUIL, seuil);
+  const regler = (seuil: number) => reglerUneRegleDeLaPartie(partieDuBanc(banc), SEUIL, seuil);
   const roles = () => titulairesDuTest(get, 'progression').map((a) => a.roleId);
   beforeEach(freshState);
-  afterEach(() => { set({ vessel: null }); remettreUneRegleMaison(null, {}, partieDuBanc(banc), SEUIL); });
+  afterEach(() => { set({ vessel: null }); reglerUneRegleDeLaPartie(partieDuBanc(banc), SEUIL); });
 
   it('un inscrit au rôle libre tient sa rangée, au siège du monde, dès que sa Compétence atteint le seuil', () => {
     semaine([voile(9)], 0);

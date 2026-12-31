@@ -208,6 +208,7 @@ describe('#4804 — la route passe à pied en tête de la journée où un héros
     expect(get().pendingRest, 'prémisse : la halte du premier soir').toBeTruthy();
     expect(get().travelPlan?.mode).toBe('monture');
     get().quitterLaSelle('m1');
+    get().fixerLaCadence('jourParJour');
     get().fenetreValider('repos');
   }
 

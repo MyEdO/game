@@ -260,7 +260,7 @@ export type JetFixe<K extends 'skill' | 'difficulty' = never> = z.output<typeof 
  *  - `repartition` : l'auteur du Flow désigne une cible, `count` + `parDR` fois, et `effects` se joue sur elle, ou, sans
  *    eux, les effets du sort sur sa Zone d'Effet autour d'elle ; seul un sort en porte, joué une fois par lancer. VDM 39 l.186 ; VDM 45 l.230 ;
  *  - `pourChaque` : un sous-Flow contre chaque adversaire Engagé, d'une manœuvre (`parAdversaireEngage`) ;
- *  - `repeter`  : `faire` joué `fois` fois, en passages ordinaires (`passagesDuFlow`), d'un Sort (`repetitions`).
+ *  - `repeter`  : `faire` joué `fois` fois, en passages ordinaires (`passagesDuFlow`), d'un Sort ou d'une rencontre (`repetitions`).
  */
 export type Flow<E = EffectOp, T = FlowTest, C = CoutDuChoix, D = Condition> = ArbreDeFlow<E, T, C, D>;
 
@@ -713,7 +713,7 @@ export interface HoteDeFlow<E, R> {
   pourChaque?(noeud: Extract<Flow<E>, { kind: 'pourChaque' }>, reste: ResteDuFlow<E>): PasDeFlow<E, R>;
   /** La quantité que choisit l'auteur : le seul combat la joue ; ailleurs, le nœud lève. #7491 */
   quantite?(noeud: Extract<Flow<E>, { kind: 'quantite' }>, reste: ResteDuFlow<E>): PasDeFlow<E, R>;
-  /** Les passages d'un corps répété : le seul walker de combat les compte ; ailleurs, le nœud lève. #6231 */
+  /** Les passages d'un corps répété : les walkers de combat et de scène les comptent ; ailleurs, le nœud lève. #6231 */
   repeter?(noeud: Extract<Flow<E>, { kind: 'repeter' }>, reste: ResteDuFlow<E>): PasDeFlow<E, R>;
   /** Avant chaque DÉCISION (`si`, `test`, `choix`, `repartition`) ; le nœud, non consommé, n'est pas dans `reste()`. */
   avantDecision?(noeud: Flow<E>, reste: ResteDuFlow<E>): ArretDeFlow<R> | undefined;
@@ -742,16 +742,13 @@ export function executerFlow<E, R>(flow: Flow<E>, hote: HoteDeFlow<E, R>, cat: C
       case 'repartition': pas = hote.avantDecision?.(noeud, reste) ?? hote.repartition(noeud, reste); break;
       case 'pourChaque':
         if (!hote.pourChaque) throw new Error('executerFlow : « pourChaque » ne se joue qu’en combat.');
-        pas = hote.pourChaque(noeud, reste);
-        break;
+        pas = hote.pourChaque(noeud, reste); break;
       case 'quantite':
         if (!hote.quantite) throw new Error('executerFlow : « quantite » ne se joue qu’en combat.');
-        pas = hote.quantite(noeud, reste);
-        break;
+        pas = hote.quantite(noeud, reste); break;
       case 'repeter':
-        if (!hote.repeter) throw new Error('executerFlow : « repeter » ne se joue qu’au walker de combat.');
-        pas = hote.repeter(noeud, reste);
-        break;
+        if (!hote.repeter) throw new Error('executerFlow : « repeter » ne se joue qu’aux walkers de combat et de scène.');
+        pas = hote.repeter(noeud, reste); break;
       default: return noeud satisfies never;
     }
     if (pas && 'arret' in pas) return pas.arret;

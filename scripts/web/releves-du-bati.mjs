@@ -1,5 +1,5 @@
-// Le relevé du bâti des villes d'une page construite (`src/noyau/monde/bati/releve.ts`), déposé, compressé, en `releve/bati.json.gz` à côté de
-// chacune, et ses dessins de loin et de près (`dessinsServis.ts`), compressés sous `releve/dessins/` au nom de leur contenu : la
+// Le relevé du bâti des villes d'une page construite (`src/noyau/monde/bati/releve.ts`), déposé en `releve/bati.bin` à côté de
+// chacune, et ses dessins de loin et de près (`dessinsServis.ts`) sous `releve/dessins/` au nom de leur contenu, tous compressés : la
 // page les lit au lieu de calculer la ville. Chaque morceau garde les siens sous `node_modules/.cache/releves-du-bati/`, au nom de
 // ce dont il dépend : l'atelier du bâti et lui-même. MyEdO/game#7374
 // Usage : node scripts/web/releves-du-bati.mjs dist/<page> [projets/<projet>], sans projet pour toutes les villes
@@ -9,11 +9,11 @@ import { availableParallelism, totalmem } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { gzipSync } from 'node:zlib'
-import { Worker } from 'node:worker_threads'
 import { build } from 'vite'
 import { chargerAssets } from '../../hotes/godot/asset/charger.mjs'
 import { tableTotale } from '../../src/lib/tableTotale.ts'
 import { villesDImmersion } from './construire-une-page.mjs'
+import { repartir } from './fils.mjs'
 import { optionsDeVite, SORTIE_DE_VITE } from './options-de-vite.mjs'
 
 const DEPOT = fileURLToPath(new URL('../..', import.meta.url))
@@ -48,28 +48,19 @@ async function relever(morceaux) {
     .update(JSON.stringify(morceau, (_, v) => (v instanceof Set ? [...v] : v))).digest('hex')}`))
   const aFaire = morceaux.map((_, i) => i).filter((i) => !existsSync(`${ranges[i]}.releve`))
     .sort((i, j) => (morceaux[j][0].emprises?.length ?? 0) - (morceaux[i][0].emprises?.length ?? 0))
-  const nombre = Math.min(aFaire.length, availableParallelism(), Math.max(1, Math.floor(totalmem() / MEMOIRE_D_UN_FIL)))
-  const fils = Array.from({ length: nombre }, () => new Worker(FIL, { workerData: pathToFileURL(paquet).href, resourceLimits: { maxOldGenerationSizeMb: TAS_D_UN_FIL_MO } }))
+  const nombre = Math.min(availableParallelism(), Math.max(1, Math.floor(totalmem() / MEMOIRE_D_UN_FIL)))
   try {
-    await Promise.all(fils.map((fil) => new Promise((finir, refuser) => {
-      let i
-      const suivant = () => {
-        i = aFaire.shift()
-        if (i === undefined) finir()
-        else fil.postMessage(morceaux[i])
-      }
-      fil.on('error', refuser)
-      fil.on('message', (parts) => {
+    await repartir({
+      module: FIL, nombre, options: { workerData: pathToFileURL(paquet).href, resourceLimits: { maxOldGenerationSizeMb: TAS_D_UN_FIL_MO } },
+      taches: aFaire.map((i) => ({ i, morceau: morceaux[i] })),
+      recevoir: ({ i }, parts) => {
         for (const part of PARTS) {
           writeFileSync(`${ranges[i]}.${process.pid}`, parts[part])
           renameSync(`${ranges[i]}.${process.pid}`, `${ranges[i]}.${part}`)
         }
-        suivant()
-      })
-      suivant()
-    })))
+      },
+    })
   } finally {
-    await Promise.all(fils.map((fil) => fil.terminate()))
     rmSync(atelier, { recursive: true, force: true })
   }
   return ranges.map((range) => tableTotale(PARTS, (part) => `${range}.${part}`))
@@ -94,7 +85,7 @@ async function deposerLesRelevesDuBati(sortie, villes) {
       return nom
     }
     const noms = morceaux.map(({ ebauche, detail }) => ({ ebauche: deposer(ebauche), detail: deposer(detail) }))
-    writeFileSync(join(releve, 'bati.json.gz'), gzipSync(`{"empreinte":${empreinteDuBati(scene, decors)},"dessins":${JSON.stringify(noms)},"morceaux":[${morceaux.map((m) => readFileSync(m.releve, 'utf8')).join(',')}]}`, { level: 9 }))
+    writeFileSync(join(releve, 'bati.bin'), gzipSync(`{"empreinte":${empreinteDuBati(scene, decors)},"dessins":${JSON.stringify(noms)},"morceaux":[${morceaux.map((m) => readFileSync(m.releve, 'utf8')).join(',')}]}`, { level: 9 }))
   }
 }
 

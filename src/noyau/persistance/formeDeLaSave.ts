@@ -16,7 +16,7 @@ import { compagnieDeDepartSchema, tenantDeFactionSchema } from '../../data/schem
 import { idDe, refCouvre, refOuSpec, refs, ref, recordDIds } from '../../data/schemas/grammaire/ref';
 import { gouvernementSchema } from '../../data/schemas/grammaire/gouvernement';
 import { chefsDuLieuSchema, effectifDuLieuSchema, guetDuLieuSchema, posteDuLieuSchema } from '../../data/schemas/grammaire/effectif';
-import { etatPoseAuLieuSchema } from '../../data/schemas/grammaire/valeurs/enums';
+import { etatPoseAuLieuSchema, refusDeLaDetteSchema } from '../../data/schemas/grammaire/valeurs/enums';
 import { essaiDArmureSchema } from '../../data/schemas/grammaire/valeurs/armure';
 import { sizeCategorySchema } from '../../data/schemas/grammaire/valeurs/profil';
 import { statutSchema } from '../../data/schemas/grammaire/valeurs/recolte';
@@ -317,7 +317,7 @@ export const meceneDuLieuSchema = z.strictObject({ faveur: z.string().min(1) });
 export const etatsPosesDuLieuSchema = z.partialRecord(etatPoseAuLieuSchema, z.int().nonnegative());
 
 /** Une Entreprise (`EtatDeJeu.entreprises`) à la frontière de la save : ce que chaque héros y a investi, sa dette (sa
- *  majoration, son facteur, son niveau suspendu), le refus de l'intérêt ou de la dette, la Source que relève au choix
+ *  majoration, ce que refuse son débiteur, la minute d'où elle court, son facteur, son niveau suspendu), la Source que relève au choix
  *  chaque niveau (clé : le niveau), ce que ses Événements posent pour la période et sur le Statut de ses Sources, les
  *  Sources prises à l'interlude précédent, ses Sources inventées (leur nom, leur borne, le héros à qui elles sont
  *  ouvertes), le modificateur de ses Tests de gain, les suites de ses Événements, la Compétence de son atelier et le compte de ses biens.
@@ -327,9 +327,9 @@ const entrepriseSchema = z.strictObject({
   investi: z.record(z.string().min(1), z.int().nonnegative()),
   dette: z.strictObject({
     montant: z.int().positive(), creancier: z.string().min(1), impayes: z.int().nonnegative(), majoration: z.int().min(2).optional(),
-    facteur: z.int().min(2).optional(), niveauSuspendu: z.literal(true).optional(),
+    refus: refusDeLaDetteSchema.optional(), depuis: z.int().nonnegative().optional(), facteur: z.int().min(2).optional(), niveauSuspendu: z.literal(true).optional(),
   }).optional(),
-  refus: z.enum(['interet', 'dette']).optional(),
+
   relevesChoisis: z.record(z.string().regex(/^[1-9]\d*$/), z.string().min(1)).optional(),
   periode: z.array(z.strictObject({ op: z.looseObject({ op: z.string().min(1) }), jusqua: z.enum(['cloture', 'aventure', 'epuisement']) })).min(1).optional(),
   relevesDeStatut: z.array(z.strictObject({ source: z.string().min(1).optional(), standing: z.int().refine((n) => n !== 0), jusqua: z.enum(['cloture', 'aventure', 'durable']) })).min(1).optional(),

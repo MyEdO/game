@@ -224,6 +224,8 @@ export interface CombattantProjete {
   portee: PorteeDeComposition | null;
   /** La forme de son corps (`formeDuCombattant`) ; `null` : son espèce n'a aucun plan de bestiaire, ou y est omise. */
   forme: FormeDuCombattant | null;
+  /** La forme de la bête qu'il chevauche (`mountId`), que son pion dessine sous lui ; absente : aucune. */
+  monture?: FormeDuCombattant;
   /** Le véhicule ou l'engin qu'il est (`vehiculeDuCombattant`) ; `null` : ni l'un ni l'autre. */
   vehicule: VehiculeDuCombattant | null;
   /** Le dessin du véhicule entier qu'il est, à son cap, et son sommet (`vueDuVehicule`) ; `null` : ni véhicule, ni

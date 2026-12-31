@@ -115,7 +115,7 @@ export function routeAvecFranchissements(scene: Scene, buts: readonly Pt[], env:
  *  d'une cible de l'IA part de là. #3045 ; LDB 09 l.219 ; RM 48 l.257-259 ; VDM 57 l.197 */
 export function adversairesDe(input: Pick<EnemyTurnInput, 'enemy' | 'heroes' | 'ciblesDePulsion' | 'combatants' | 'catalogue'>): Combatant[] {
   return [...input.heroes, ...(input.ciblesDePulsion ?? []).filter((c) => c.pos && !input.heroes.some((h) => h.id === c.id))]
-    .filter((c) => !detourneDe(input.enemy, c, input.combatants ?? input.heroes, input.catalogue) && !inattaquable(c, input.catalogue) && apercoit(input.enemy, c, input.catalogue, 'adversaire'));
+    .filter((c) => !detourneDe(input.enemy, c, input.combatants ?? input.heroes, input.catalogue) && !inattaquable(c, input.enemy, input.catalogue) && apercoit(input.enemy, c, input.catalogue, 'adversaire'));
 }
 /** Les combattants que lit le Surnombre d'une décision (LDB 14 l.108) : ceux de la bataille, à défaut l'escouade et
  *  les adversaires. */

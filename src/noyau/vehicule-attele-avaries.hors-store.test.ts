@@ -1,4 +1,6 @@
 /** Le véhicule attelé renversé, brisé, endommagé ou incontrôlable, ses bêtes mortes et son harnais rompu. */
+import { TABLES_DE_VOYAGE } from '../engine/travelTables';
+import { tableStepDef } from './tableDEtape';
 import { describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { drFixe } from '../engine/tests.testkit';
@@ -22,7 +24,6 @@ import { checkBattleOver } from './combat/finDeCombat';
 import { ouvrirLesCritiques } from './critiqueDeNavire';
 import { franchirLeRound, jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import { tableDesProblemes } from './problemeDeVehicule';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
@@ -220,7 +221,7 @@ describe('un second véhicule, son propre problème et son propre attelage, sans
   });
 
   it('une rangée sans fourchette se nomme et ne se tire pas', () => {
-    expect(tableDesProblemes(cat()).get('problemes-vehicule')!.rows.map((r) => r.id)).toEqual(['incontrolable', 'endommage', 'casse', 'accident']);
+    expect(tableStepDef(TABLES_DE_VOYAGE.vehicule, cat())!.rows.map((r) => r.id)).toEqual(['incontrolable', 'endommage', 'casse', 'accident']);
   });
 
   it.each([[4, 85, 1, 5], [8, 85, 5, 8], [8, 60, 0, 0]])('un problème tiré à l’allure %i, au dé %i', (allure, d100, heros, coque) => {

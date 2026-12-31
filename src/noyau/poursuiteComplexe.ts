@@ -5,7 +5,7 @@
  * `engine/courseComplexe.ts`. AA 83 l.3-48, AA 83 l.50-123 ; MyEdO/game#451
  */
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { ObstacleDeCourse } from '../data/schemas/grammaire/poursuite';
@@ -36,6 +36,7 @@ import { membreAuTest, peutTenter, testValue } from '../engine/skills';
 import { reprendreSonSouffle, suffocationTick } from '../engine/suffocation';
 import { getTestPolicy } from '../engine/testPolicy';
 import { estJete, type JetPose } from '../engine/tests';
+import { TABLES_DE_VOYAGE } from '../engine/travelTables';
 import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
@@ -60,7 +61,6 @@ import {
   CONDUITE_D_ATTELAGE,
   DIFFICULTE_DE_REPRISE,
   infligerLeProbleme,
-  PROBLEMES_DE_VEHICULE,
   suiteDuProbleme,
   finirAPied,
   userLesDelais,
@@ -69,6 +69,7 @@ import {
   vehiculeHorsDUsage,
 } from './problemeDeVehicule';
 import { bandStep } from './bandes';
+import { enjeuDuTirage } from './rangeesDeTable';
 import { choiceStep, monoStep, sourceSansDe } from './rollSeam';
 import { dieStep, displayStep } from './etapesSansTest';
 import { stepPrecision } from './libellesDeJet';
@@ -531,7 +532,7 @@ function tomber(get: Get, set: Set, step: CascadeStep, id: string, r: JetPose): 
   if (c.allure === 'aPied') return { lignes: infliger(get, set, c.h, [A_TERRE]) };
   const lignes = infliger(get, set, c.h, chute(regleLue(s).chuteDeSelle));
   if (c.allure === 'attele' && laCourse(get).attelage?.cocher === id && s.travelPlan?.vehicle && stupefiant(r, cat)) {
-    return { lignes, suite: tableStep({ ...carte(get, 'courseVehicule', id), id: `${step.id}-probleme-${id}`, label: t('step.problemeDeVehicule'), actorId: id, table: { tableId: PROBLEMES_DE_VEHICULE }, stake: stakeRef('voyage', 'route-probleme-vehicule', undefined, cat) }) };
+    return { lignes, suite: tableStep({ ...carte(get, 'courseVehicule', id), id: `${step.id}-probleme-${id}`, label: t('step.problemeDeVehicule'), actorId: id, table: { tableId: TABLES_DE_VOYAGE.vehicule }, stake: enjeuDuTirage(TABLES_DE_VOYAGE.vehicule, cat) }) };
   }
   if (c.allure === 'enSelle') risquerLEtrier(get, set, c.h, c.corps, { reussi: r.success, sl: r.sl }, auPas(s, laCourse(get), id));
   return { lignes };

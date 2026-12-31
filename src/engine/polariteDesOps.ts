@@ -65,7 +65,7 @@ const toutes = (qualites: readonly { id: string }[] | undefined, polarite: 'atou
  *  polarité ne compile pas. #6023 ; #6035 ; #5042 */
 const POLARITE_DES_OPS: { readonly [K in NomDOpDuCombattant]: Polarite | ((op: Extract<GameOp, { op: K }>, cat: Catalogue) => Polarite) } = {
   wounds: 'degats', reduceToZero: 'degats', banish: 'degats',
-  arrowWard: 'benefique', attackWardFM: 'benefique', remiseEnPx: 'benefique', avantageCompte: 'benefique', actionSupplementaire: 'benefique', critTwice: 'benefique', martyr: 'benefique',
+  arrowWard: 'benefique', inattaquable: 'benefique', attackWardFM: 'benefique', remiseEnPx: 'benefique', avantageCompte: 'benefique', actionSupplementaire: 'benefique', critTwice: 'benefique', martyr: 'benefique',
   suppressPsych: 'benefique', weatherWard: 'benefique', assiseFerme: 'benefique', deathWard: 'benefique', disponibiliteAuTroc: 'benefique', reportDesBlessures: 'benefique',
   conditionWard: 'benefique', sequelleRefusee: 'benefique', ignoreStatePenalties: 'benefique', cureCriticalWound: 'benefique', abregerLaFracture: 'benefique', cureDisease: 'benefique', grantFreeAttack: 'benefique',
   echecDuSortHostile: 'benefique', briseALaPlaceDeLArmure: 'benefique', sentinelle: 'benefique', immunitePsy: 'benefique', peurInspiree: 'benefique', premierEvite: 'benefique', inapercu: 'benefique',

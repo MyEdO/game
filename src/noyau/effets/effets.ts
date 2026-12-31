@@ -1,5 +1,4 @@
 import type { PlayerText } from '../../i18n/playerText';
-import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { libelleEffet } from '../../data/schemas/defs-scenes/effets';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { memeCleDObjectif, relireLaTenue } from '../etatDeBataille';
@@ -28,8 +27,6 @@ import { acquisitionPsychoActive } from '../../engine/psych/ciblesAcquises';
 import { testerLeTrauma } from '../cibleAcquise';
 import type { IdDeCompagnie } from '../designations';
 import { ambitionsDeLaPartie, objetDuNarratif } from '../monde/resolveursDuNarratif';
-import { harvestSizeOf, harvestYield, testsDeConservation, testsDeRecolte } from '../../engine/harvest';
-import { harvestProfileFor } from '../recolteDeLaCreature';
 import { applySummon, attendLeGroupe } from '../summonFlow';
 import { bourseOf } from '../../engine/bourse';
 import { toBrass, fromBrass } from '../../engine/money';
@@ -47,10 +44,8 @@ import { flowFromEffects } from '../monde/flow';
 import type { FlowTest, ArretDeFlow, ResteDuFlow } from '../../engine/flowCore';
 import type { ConditionCtx } from '../../engine/conditionsDuFlux';
 import { evalCondition } from '../../engine/conditionsDuFlux';
-import { executerFlow, repartitionHorsDuLancer, EMPTY_FLOW, optionDOffice, testFlow } from '../../engine/flowCore';
+import { executerFlow, repartitionHorsDuLancer, EMPTY_FLOW, optionDOffice } from '../../engine/flowCore';
 import { denouerLesReponsesEchues } from '../intrigueFlow';
-import { stepDetail } from '../libellesDeJet';
-import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { designeGaranti } from '../ligneDeJet';
 import { ouvrirLeTestDEquipage } from '../navireOps';
 import { garanti } from '../../lib/garanti';
@@ -76,7 +71,7 @@ import type { EffectEnv } from './environnement';
 import { priantDeLaPetitePriere } from './soinPayant';
 import { seuilDeLaPetitePriere, ouvrirLeDeDeLEffet } from './feuille';
 import { ouvrirEtConfier, voiesDuTestDeFlux, jouerLeTestSecret } from './testDuFlux';
-import { ccDuPorteurDuFlow, demanderLesVolontaires, dispenseDuFlow } from './flux';
+import { ccDuPorteurDuFlow, demanderLesVolontaires, dispenseDuFlow, passagesDuNoeud } from './flux';
 import { makeEffectEnv } from './environnement';
 import {
   metaDeBranche,
@@ -141,49 +136,7 @@ export function applyEffectsLoot(get: Get, set: SetFn, effects: Effect[], title:
     };
   });
   return undefined;
-}
 
-/** Récolte « Précieuses Entrailles » (ZI) d'une créature vaincue (écran de victoire) : un nœud Flow
- *  `test` de Savoir (Bêtes) → `giveTrapping` — la réussite donne les pièces fraîches à pleine quantité,
- *  l'échec une quantité réduite (un cran de Taille en moins). Les pièces, une unité par point d'Encombrement, gardent leur
- *  créature (`ItemInstance.spec`) et la minute de leur récolte, et portent la valeur de marché de leur lot, conservées
- *  (`giveTrapping.price`). */
-export function harvestVictoryCreature(get: Get, set: SetFn, creatureId: string) {
-  const cat = get().catalogue;
-  const pv = garanti(get().pendingVictory, creatureId, 'écran de victoire (`refusDuChoix`)');
-  const c = garanti(entreeDe('creatures', creatureId, cat), creatureId, 'créature à dépecer');
-  const p = garanti(harvestProfileFor(creatureId, cat), creatureId, 'profil de récolte');
-  const name = c.label; // affichage depuis le record (résolu par id)
-  const size = harvestSizeOf(c, cat);
-  const [{ difficulty, ...conserver }, ...autrement] = testsDeConservation(c, cat);
-  /** Les pièces prélevées au DR `dr` du jet, à conserver aussitôt si le groupe en a le matériel et le veut ; aucune quand la
-   *  quantité tombe à 0. ZI 46 l.64, l.127-129 */
-  const pieces = (dr: number): Flow => {
-    const { enc, total } = harvestYield(p, size, dr, 'conserve', cat);
-    const lot = (recolte: 'fraiche' | 'conservee'): Flow =>
-      flowFromEffects([{ type: 'giveTrapping', objet: { id: cat['recolte.json'].piece.id, spec: creatureId }, count: enc, price: total, recolte }]);
-    const [oui, non] = ouiOuNon(testFlow<Effect>({ ...conserver, difficulty, ...(autrement.length ? { ou: autrement } : {}), label: t('eff.conservation') }, lot('conservee'), EMPTY_FLOW), lot('fraiche'));
-    return enc > 0 ? {
-      kind: 'choix', invite: t('eff.conserver', { objet: name }), icon: 'objet/divers',
-      options: [
-        { ...oui, price: { montant: { brass: 0 }, objets: cat['recolte.json'].conservation.materiel.map((id) => ({ objet: { id }, count: enc })), payeur: 'groupe' } },
-        non,
-      ],
-    } : EMPTY_FLOW;
-  };
-  /** L'échec, Degré par Degré, jusqu'à la quantité nulle : un cran de moins par DR sous 0. ZI 46 l.64 */
-  const parDegre = (dr: number): Flow => (harvestYield(p, size, dr, 'conserve', cat).enc === 0
-    ? EMPTY_FLOW
-    : { kind: 'si', condition: { kind: 'slThreshold', op: '>=', value: dr }, alors: pieces(dr), sinon: parDegre(dr - 1) });
-  const titre = stepDetail(t('eff.recolte'), dataLabel(name));
-  // ZI 46 l.64
-  const [{ skill }, ...ou] = testsDeRecolte(c, cat);
-  set({ pendingVictory: { ...pv, harvested: [...(pv.harvested ?? []), creatureId] } }); // grise le bouton
-  jouerFlowEntier(runFlow(get, set, testFlow<Effect>(
-    { skill, ...(ou.length ? { ou } : {}), difficulty: 'intermediaire', label: titre, stake: combatStakeRef('recolte-creature', { values: { encPlein: harvestYield(p, size, 0, 'conserve', cat).enc } }, cat) },
-    pieces(0),
-    parDegre(0),
-  ), titre));
 }
 
 /** Lot 0 — déclenche les effets PROGRAMMÉS (file `scheduledEffects`, et `reconstitutions` de la rencontre) dont l'échéance est atteinte.
@@ -285,14 +238,15 @@ export function jouerLaPetitePriere(env: EffectEnv, e: Extract<Effect, { type: '
  * reste à consommer et repart en tête de la continuation (il branchera quand le porteur sera clos, sur
  * l'état que sa conséquence aura produit).
  */
-export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff.titreDeFlux'), porteur?: PorteurDuFlow, issue?: IssueDeTest): SignalDeSuite {
+export function runFlow(get: Get, set: SetFn, flow: Flow, titre?: string, porteur?: PorteurDuFlow, issue?: IssueDeTest): SignalDeSuite {
+  const label = titre ?? t('eff.titreDeFlux');
   const batch: Effect[] = [];
   const flush = (): SignalDeSuite => {
     return batch.length ? applyEffectsLoot(get, set, batch.splice(0), dataLabel(label), issue, porteur) : undefined;
   };
   const suiteDuTest = { ...(porteur !== undefined ? { porteur } : {}), ...(issue !== undefined ? { issue } : {}) };
   const confier = (flow: Flow): ArretDeFlow<SignalDeSuite> => {
-    confierLaSuite(set, [{ verbe: 'reprendreFlow', flow, label, ...suiteDuTest }]);
+    confierLaSuite(set, [{ verbe: 'reprendreFlow', flow, label: titre, ...suiteDuTest }]);
     return { arret: MAIN_RENDUE };
   };
   /** Le lot vient de rendre la main : `node` (non consommé) et le reste de la pile deviennent la suite du porteur. */
@@ -301,7 +255,7 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
   /** `sinon` : la pile quand la décision n'a pas été ouverte (rien à décider), `after` quand elle s'est résolue aussitôt. */
   const ouvrir = (ouvre: () => boolean, after: Flow, sinon: Flow): ArretDeFlow<SignalDeSuite> | Flow => {
     let ouverte = false;
-    if (ouvrirEtConfier(get, set, () => { ouverte = ouvre(); }, after, label, porteur, issue)) return { arret: MAIN_RENDUE };
+    if (ouvrirEtConfier(get, set, () => { ouverte = ouvre(); }, after, titre, porteur, issue)) return { arret: MAIN_RENDUE };
     return ouverte ? after : sinon;
   };
   const ccDuFlow = (): ConditionCtx => ccDuPorteurDuFlow(get, porteur);
@@ -310,7 +264,7 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
   // Un `si` de tête se branche avant de lier : seules se tirent les valeurs de la branche tenue.
   let tenu = flow;
   while (tenu.kind === 'si') tenu = (evalCondition(tenu.condition, conditions(), get().catalogue) ? tenu.alors : tenu.sinon) ?? EMPTY_FLOW;
-  const lie = lierLaSuite(get, set, { verbe: 'reprendreFlow', flow: structuredClone(tenu), label, ...suiteDuTest }); // #2097
+  const lie = lierLaSuite(get, set, { verbe: 'reprendreFlow', flow: structuredClone(tenu), label: titre, ...suiteDuTest }); // #2097
   if (lie === MAIN_RENDUE) return MAIN_RENDUE;
   /** `heros` a-t-il la Compétence d'une voie du Test, ou en est-il une sans Compétence ? LDB 09 l.30 ; CRB 020 l.17 */
   const saitTenter = (heros: Combatant, test: FlowTest, cc: ConditionCtx): boolean =>
@@ -378,13 +332,19 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
         const reussi = jouerLeTestSecret(get, node.test, cc, { ...qui, ...(porteur !== undefined ? { porteur } : {}) });
         return reussi === undefined ? after : { kind: 'sequence', etapes: [reussi ? node.reussite : node.echec, after] };
       }
-      return ouvrir(() => ouvrirLeTestDuFlow(get, set, node, cc, qui, label, porteur), after, after);
+      return ouvrir(() => ouvrirLeTestDuFlow(get, set, node, cc, qui, titre, porteur), after, after);
     },
     choix: (node, reste) => {
       const after = reste();
       return ouvrir(() => ouvrirLeChoixDuFlow(get, set, node, label, conditions(), porteur, issue), after, { kind: 'sequence', etapes: [optionDOffice(node.options).flow ?? EMPTY_FLOW, after] });
     },
     repartition: repartitionHorsDuLancer,
+    // Lustria 83 l.145
+    repeter: (node, reste) => {
+      const { passages, tires } = passagesDuNoeud(node, garanti(groupeDuFlow()[0], node.kind, 'porteur du Flow'), get().catalogue);
+      if (!tires) return passages;
+      return vidange(passages, reste) ?? { arret: runFlow(get, set, { kind: 'sequence', etapes: [passages, ...reste().etapes] }, label, porteur, issue) };
+    },
     // Vidange FINALE : la pile est vide, il n'y a plus de suite à confier — le signal est rendu tel quel
     // à l'appelant, à qui de décider (c'est lui qui sait s'il enchaîne quelque chose).
     fin: flush,
@@ -576,7 +536,7 @@ export function solderLesObjectifs(get: Get, set: SetFn, soldes: readonly Object
     }
     if (o.secret) continue;
     const tour = s.tourDeCampagne;
-    const objectif = { id: o.id, nom: o.titre ?? o.texte };
+    const objectif = { id: o.id, nom: o.titre ?? o.texte.replace(/\.$/, '') };
     const porteur = o.porteur ? { porteur: designeLePorteur(s, o.porteur) } : {};
     if (!tour) get().ecrireAuJournal(entreeDePiste({ genre: 'objectif', issue: echoue ? 'echoue' : 'accompli', objectif, ...porteur }), idDuPorteur(o.porteur));
     else get().ecrireAuJournal({ sorte: 'tour', fait: echoue ? { genre: 'objectif-echoue', numero: tour.numero, objectif, ...porteur }

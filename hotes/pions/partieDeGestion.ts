@@ -19,6 +19,7 @@ import type { TitreDuJeu } from '../../src/hote/accueil';
 import type { AnySlot, JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
 import type { Stockage } from '../../src/lib/stockage';
 import { dansLaCarte } from '../kit/elements';
+import type { OptionsDUneNeuve } from '../../src/hote/partieDeCampagne';
 import { racineDeLaPage, STOCKAGE_DE_LA_PAGE } from './page';
 import { demarrerLaColonie, type Colonie } from './colonie';
 
@@ -27,7 +28,7 @@ type Etat = ReturnType<Partie['partie']['etat']>;
 
 /** Ce qu'une page de gestion attend du projet qu'elle joue : sa partie, neuve ou reprise, sa garde, et ce qu'il refuse. */
 export interface GestionDeCompagnie {
-  ouvrir: (graine: number, coeur?: Extract<Jeu, { coeur: unknown }>['coeur']) => Partie;
+  ouvrir: (graine: number, options?: Pick<OptionsDUneNeuve, 'regles' | 'coeur'>) => Partie;
   reprendre: (stockage: Stockage | null, slot?: AnySlot) => Partie | null;
   garder: (o: Partie, stockage: Stockage | null, date: string, slot?: AnySlot) => boolean;
   jeu: JeuQuiRelitSesSauvegardes;

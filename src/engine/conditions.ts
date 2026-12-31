@@ -2,6 +2,7 @@
  * États (conditions) — Livre de base, chapitre « États ».
  * Gestion minimale pour le combat tactique : ajout, empilement, retrait.
  */
+import { groupMatch, groupesDe } from './groups';
 import { solderLesCritiques } from './suiviDesCritiques';
 import { elanDe, perdreLElan } from './elan';
 import { traitCapability } from './traits/dispatch';
@@ -32,7 +33,7 @@ import { groupAdvantage } from './advantagePool';
 import { blessuresDeFeu, blessuresReconciliees, poserLesBlessures } from './characteristics';
 import { estDeFeu, typesDeLArme } from './typesDeDegats';
 import { DE_CENT, DE_DIX, type DiceSpec } from './dice';
-import { annulateurDeSequelles, causeDure, passiveMods, leverLesSequellesPassageres } from './trauma';
+import { annulateurDeSequelles, causeDure, passiveMods, leverLesSequellesPassageres, passifsSubis } from './trauma';
 import { incomingDamageNullified } from './mitigation';
 import { effetsAgissants, memeSource, quiSEcoule, suiviDeLaSuspension, suspendLeTemps, tempsSuspendu } from './suspension';
 import { apercoit } from './perception';
@@ -553,10 +554,10 @@ export function poseDeterminationCanceller(c: Combatant, a: Applique, cat: Catal
 
 /** Le SORT source d'un effet actif porte-t-il le marqueur « + » de fin de Durée (LDB 47 l.309) ? Lookup
  *  PUR par `spell.spellId`/`sourceSpellId` (posés à l'incantation, cf. `OpsCtx.sourceSpell`/`sourceSpellId`).
- *  Sans sort source (effet non-magique) ou sort introuvable/sans marqueur → false. */
+ *  Sans sort source (effet non-magique), sort introuvable/sans marqueur ou durée propre à l'op (`dureePropre`) → false. */
 export function spellDurationPlusSource(e: ActiveEffect, cat: Catalogue = catalogueDuProcessus()): boolean {
   const spellId = e.spell?.spellId ?? e.sourceSpellId;
-  if (!spellId) return false;
+  if (!spellId || e.dureePropre) return false;
   const d = entreeDe('spells', spellId, cat)?.duration;
   return (d?.kind === 'rounds' || d?.kind === 'clock') && d.plus !== undefined;
 }
@@ -582,8 +583,7 @@ export function prolongationDue(o: ProlongationEnAttente, a: number): boolean {
   return o.effets.some((e) => e.duration.scale !== 'clock' || echuAHorloge(a)(e));
 }
 
-/** Offres de prolongation en attente d'un combattant, UNE PAR SORT (sort, lanceur ; LDB 47 l.309) — requête PURE
- *  pour le state layer (collecte de cascade héros / résolution PNJ). */
+/** Offres de prolongation en attente d'un combattant, UNE PAR SORT (sort, lanceur ; LDB 47 l.309). */
 export function pendingPlusExtensions(c: Combatant): ProlongationEnAttente[] {
   const offres: { sourceSpellId: string; casterId?: string; label: string; effets: ActiveEffect[] }[] = [];
   for (const e of c.activeEffects ?? []) {
@@ -616,8 +616,7 @@ export function finDEffet(c: Combatant, e: Pick<ActiveEffect, 'label' | 'source'
 
 /** Résout l'offre de prolongation (LDB 47 l.309) d'UN Sort, pour TOUS ses effets GELÉS : succès (Test
  *  réussi) → +1 Round, effets dégelés ; refus/échec → expiration NORMALE (mêmes réversions
- *  que `removeActiveEffects` — traits/armes/ressources accordés repris). Fonction PARTAGÉE par la
- *  résolution PNJ (inline, hook `end-of-round`) et l'applier de cascade héros (`sortProlongeTest`). */
+ *  que `removeActiveEffects` — traits/armes/ressources accordés repris). */
 export function resolvePlusExtension(
   c: Combatant, offre: ProlongationEnAttente, extended: boolean, cat: Catalogue = catalogueDuProcessus(),
 ): RetraitDEffets {
@@ -772,13 +771,15 @@ export function lireLeDeDAgonie(c: Combatant, de: number, seuil: number, cat: Ca
   };
 }
 
-/** Nulle attaque ne peut prendre `c` pour cible : un Trait le dit, ou son temps est suspendu. VDM 57 l.197 ; ADE3 47 l.57 */
-export const inattaquable = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean => traitCapability(c.traits, 'inattaquable', cat) || tempsSuspendu(c);
+/** Nulle attaque de `par` ne peut prendre `c` pour cible : un Trait le dit, son temps est suspendu, ou un passif l'en garde (op
+ *  `inattaquable`). VDM 57 l.197 ; ADE3 47 l.57 ; MSR 54 l.183 */
+export const inattaquable = (c: Combatant, par: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean => traitCapability(c.traits, 'inattaquable', cat) || tempsSuspendu(c)
+  || passifsSubis(c, cat).some(({ op }) => op.op === 'inattaquable' && op.groupes.some((g) => groupMatch(g, groupesDe(par, cat), cat)));
 
 /** `x` peut-il prendre `cible` pour cible d'une attaque : un adversaire en jeu (`campOf`), ou un combattant que vise sa pulsion
  *  (`pulsion` : `ciblesDePulsion`), qu'aucune capacité ne rend inattaquable et qu'il aperçoit (`apercoit`). LDB 21 l.21 ; VDM 57 l.197 */
 export function peutPrendrePourCible(x: Combatant, cible: Combatant, cat: Catalogue = catalogueDuProcessus(), pulsion: readonly Pick<Combatant, 'id'>[] = []): boolean {
-  return (campOf(cible) !== campOf(x) || pulsion.some((c) => c.id === cible.id)) && !isOutOfAction(cible, cat) && !inattaquable(cible, cat)
+  return (campOf(cible) !== campOf(x) || pulsion.some((c) => c.id === cible.id)) && !isOutOfAction(cible, cat) && !inattaquable(cible, x, cat)
     && apercoit(x, cible, cat, 'adversaire');
 }
 

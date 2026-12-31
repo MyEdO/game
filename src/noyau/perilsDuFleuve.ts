@@ -45,7 +45,6 @@ import { testeurPrevu } from './jetDeGroupe';
 import { etapeDeRencontre, tablesNommees } from './rencontresDeVoyage';
 import type { BuiltCascadeStep } from './stepBrand';
 import { garanti } from '../lib/garanti';
-import { traverseeCommandee } from './voyageCadence';
 import type { CascadeStep, PendingCascade } from './pendings/cascade';
 import type { CascadeStepMeta } from './pendings/etape';
 import type { Get, Set } from './flowTypes';
@@ -367,7 +366,7 @@ function finishRiverDay(get: Get, set: Set, jour: TravelRecapDay): void {
   if (aCoule(get())) {
     const steps = avancerLeTrajet(get, MINUTES_PER_DAY, 'naufrage');
     set({ travelPlan: { ...get().travelPlan!, river: { ...river, pendingFinish: { etape: 'contagion', jour } } } });
-    jouerLaJournee(get, set, steps, { title: t('fleuve.titreDeLaJournee'), purpose: 'riverExposure' }, traverseeCommandee(get()));
+    jouerLaJournee(get, set, steps, { title: t('fleuve.titreDeLaJournee'), purpose: 'riverExposure' }, true);
     return;
   }
 
@@ -388,7 +387,7 @@ function finishRiverDay(get: Get, set: Set, jour: TravelRecapDay): void {
   });
 
   if (steps.length) {
-    jouerLaJournee(get, set, steps, { title: t('fleuve.titreDeLaJournee'), purpose: 'riverExposure' }, traverseeCommandee(get()));
+    jouerLaJournee(get, set, steps, { title: t('fleuve.titreDeLaJournee'), purpose: 'riverExposure' }, true);
   } else {
     continueRiverDayAfterExposure(get, set);
   }

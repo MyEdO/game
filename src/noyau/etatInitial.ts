@@ -1,3 +1,4 @@
+import { DEFAULT_VOYAGE_ORDERS } from './voyageCadence';
 import { campaignStart, dayIndex, jourDeLaDerniereAube } from '../engine/clock';
 import { t } from '../i18n/index';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
@@ -45,6 +46,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     candidats: [],
     cadreDeLaCarte: null,
     lieuOuvert: false,
+    cadenceDeVoyage: DEFAULT_VOYAGE_ORDERS.cadence,
     enSceneDepuis: null,
     travelPlan: null,
 

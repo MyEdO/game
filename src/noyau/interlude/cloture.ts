@@ -1,3 +1,4 @@
+import { reglerLesInterets, refuserLaDette, offrirLeMois, palierDeLImpaye } from '../creances';
 import { herosDeLInterlude, membreParId } from '../compagnies';
 import { touchActors } from '../combatOrParty';
 import { ecrireActeur } from '../monde/combatants';
@@ -17,24 +18,15 @@ import { appliquerLeChoixDeBete, appliquerLeTestDeBete } from '../incidentsDeBet
 import { jouerLaRangee } from '../rangeesDeTable';
 import { appliquerLeChoixDUnObjet, cumulerLOuvrage, ecrireLOuvrage, garderLesArtisans } from '../opsDIntermede';
 import type { CascadeStep } from '../pendings/cascade';
-import { fromBrass, fromBrassParCle } from '../../engine/money';
-import { payWithAllocation, creditBourse, debitBourse } from '../bourseFlow';
+import { fromBrass } from '../../engine/money';
+import { creditBourse, debitBourse } from '../bourseFlow';
 import { villeDuLieu } from '../worldMap';
 import {
-  avecLEntreprise,
   ecrireLesEntreprises,
-  entrepriseApresLInteret,
-  entrepriseDe,
-  entrepriseDuHeros,
-  entrepriseQuiRefuse,
   entreprisesALaCloture,
   etablissementsDEntreprise,
   entreprisesPurgees,
-  porteurDuPalier,
-  sorteDeLEntreprise,
-  TABLE_DES_IMPAYES,
 } from '../entreprises';
-import type { RefusDeLaDette } from '../entreprises';
 import { cleDuNoeud } from '../../data/schemas/grammaire/lieu';
 import { compteDeLaMarque, marquesActives } from '../../engine/croissances';
 import { recomputeLoadout } from '../../engine/items/armesDuPorteur';
@@ -48,7 +40,7 @@ import { memeVille } from '../../engine/factions';
 import { testDeGain } from '../verdictsDInterlude/voiesDuTest';
 import { devisDeCloture } from '../verdictsDInterlude/cloture';
 import { inversionOfferte } from '../verdictsDInterlude/tirage';
-import type { DevisDeCloture, InteretDeCloture } from '../verdictsDInterlude/cloture';
+import type { DevisDeCloture } from '../verdictsDInterlude/cloture';
 import { oublierLInterlude } from '../intrigueFlow';
 import { resetInterruptedFavorProgress } from '../favorFlow';
 import { engagerLaBataille } from '../massBattleFlow';
@@ -75,7 +67,7 @@ import { monoStep, openSequence } from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from '../machinerieDuNoyau';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
-import { entreeDeDonnee, entreeDeSansObjet } from '../../engine/journal';
+import { entreeDeSansObjet } from '../../engine/journal';
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { SuiteDuReposDInterlude } from './etat';
 import { acheverLOuvrageFixe, appliquerLeProduitFini } from './ouvrages';
@@ -117,40 +109,6 @@ function appliquerLesChargesDuPouvoir(get: Get, set: Set, step: CascadeStep, her
     : entreeDeFait(lu, { genre: 'niveauDeCarriere', cible: lu.id, camp: campOf(lu), valeur: -1, niveau, raison: 'chargesDuPouvoir' })];
 }
 
-/** Les investisseurs de l'Entreprise du héros `heroId` (`entrepriseDuHeros`) refusent son intérêt ou renient sa dette
- *  (`refus`), ou paient (`undefined`) à la clôture (`interetsDeCloture`) ; sans Entreprise, rien. ADE3 07 l.23, l.29 */
-export function refuserLaDette(get: Get, set: Set, heroId: string, refus: RefusDeLaDette | undefined): void {
-  const ref = entrepriseDuHeros(get(), heroId);
-  if (ref) ecrireLesEntreprises(get, set, (es) => avecLEntreprise(es, ref, (e) => entrepriseQuiRefuse(e, refus)));
-}
-
-/** Les intérêts du devis (`interetsDeCloture`) : chacun payé, débité de ses investisseurs et investi, ou manqué, un impayé
- *  de plus ; le refus levé sur l'Entreprise de chaque héros du groupe (`entrepriseDuHeros`). Rend les entrées du journal qui
- *  les disent, et le porteur du palier de chaque intérêt manqué (`porteurDuPalier`). ADE3 07 l.19, l.23, l.27-29 ;
- *  ADE3 12 l.19 */
-function reglerLesInterets(get: Get, set: Set, interets: readonly InteretDeCloture[]): { lignes: EntreeDuJournal[]; impayes: SuiteDuReposDInterlude['impayes'] } {
-  const regles = interets.map((i) => {
-    const sorte = sorteDeLEntreprise(get(), i.entreprise);
-    const source = { libelle: dataLabel(garanti(entreeDe('lieuxServices', sorte, get().catalogue), sorte, 'sorte de l’Entreprise').label) };
-    const paye = i.debits ? payWithAllocation(get, set, { debits: fromBrassParCle(i.debits), motif: 'interlude', source }) : null;
-    return { ...i, debits: paye ? i.debits : null, paye: paye ?? [] };
-  });
-  const siennes = herosDeLInterlude(get()).flatMap((h) => entrepriseDuHeros(get(), h.id) ?? []);
-  const leves = (es: Jeu['entreprises']) => siennes.reduce((acc, ref) => avecLEntreprise(acc, ref, (e) => entrepriseQuiRefuse(e, undefined)), es);
-  ecrireLesEntreprises(get, set, (es) => leves(regles.reduce((acc, i) => avecLEntreprise(acc, i.entreprise, (e) => entrepriseApresLInteret(e, i.debits)), es)));
-  const lignes = regles.flatMap((i) => [
-    entreeDeDonnee({ category: 'lieuxServices', id: sorteDeLEntreprise(get(), i.entreprise) }, i.debits
-      ? { nature: 'interetPaye', montant: i.montant, creancier: i.creancier }
-      : { nature: 'interetManque', montant: i.montant, creancier: i.creancier, impayes: entrepriseDe(get(), i.entreprise)?.dette?.impayes ?? 0 }),
-    ...i.paye,
-  ]);
-  const impayes = regles.flatMap((i) => {
-    const heroId = i.debits ? undefined : porteurDuPalier(get(), i.entreprise, herosDeLInterlude(get()));
-    return heroId === undefined ? [] : [{ heroId, entreprise: cleDuNoeud(i.entreprise) }];
-  });
-  return { lignes, impayes };
-}
-
 /** Chaque Entreprise garde les Sources que ses investisseurs ont prises cet interlude (`entreprisesALaCloture`), puis ce
  *  que ses Événements ont posé jusqu'à la clôture meurt (`entreprisesPurgees`), et les marques des établissements s'usent
  *  (`userLesMarques`), ses aménagements accordés au niveau qui lui reste (`amenager`) et ses biens comptés (`compterLesBiens`). ADE3 06 l.42 ; ADE3 09 l.15, l.35 ; ADE3 18 l.27 ; ADE3 19 l.25 ; DSLF 060 */
@@ -163,8 +121,8 @@ function cloreLesEntreprises(get: Get, set: Set): void {
 }
 
 /** Applique au groupe le devis `devis` de la clôture de son interlude : les rétrogradations, à chaque copie du héros
- *  (`ecrireActeur`), le niveau perdu des établissements sans entretien (`dechoir`), les gens qui manquent aux autres engagés pour l'interlude suivant (`remplacer`), les intérêts de ses Entreprises et les quotas de ses
- *  membres (`reglerLesInterets`, `reglerLesQuotas`) avant le gaspillage, le gaspillage, puis les
+ *  (`ecrireActeur`), le niveau perdu des établissements sans entretien (`dechoir`), les gens qui manquent aux autres engagés pour l'interlude suivant (`remplacer`), les intérêts de ses Entreprises, leur refus levé hors d'un tour de campagne, et les quotas de ses
+ *  membres (`reglerLesInterets`, `refuserLaDette`, `reglerLesQuotas`) avant le gaspillage, le gaspillage, puis les
  *  sommes remises. Rend les entrées du journal qui le disent et les impayés des intérêts manqués. LDB 23 l.15, l.33,
  *  l.189 ; CRB 044 l.25 ; CRB 048 l.53, l.176 ; ADE3 07 l.19 ; DSLF 058 l.7 */
 function appliquerLeDevis(get: Get, set: Set, devis: DevisDeCloture): { lignes: EntreeDuJournal[]; impayes: SuiteDuReposDInterlude['impayes'] } {
@@ -179,7 +137,8 @@ function appliquerLeDevis(get: Get, set: Set, devis: DevisDeCloture): { lignes: 
   for (const { ref, service } of biensDesHeros(get())) {
     if (entreeDe('lieuxServices', service.kind.id, get().catalogue)?.entretien && !delaisses.has(cleDuNoeud(ref))) lines.push(...remplacer(get, set, ref, true));
   }
-  const interets = reglerLesInterets(get, set, devis.interets);
+  const interets = reglerLesInterets(get, set, devis.interets, herosDeLInterlude(get()));
+  if (!get().tourDeCampagne) for (const h of herosDeLInterlude(get())) refuserLaDette(get, set, h.id, undefined);
   lines.push(...interets.lignes, ...reglerLesQuotas(get, set, devis.quotas));
   for (const g of devis.gaspillages) lines.push(...debitBourse(get, set, g.heroId, fromBrass(g.brass), { motif: 'gaspillage', source: { libelle: msg('if.gaspillage') } }) ?? []);
   for (const r of devis.revenus) lines.push(...creditBourse(get, set, r.heroId, fromBrass(r.brass), { entite: { kind: 'activite', id: 'revenus' } }));
@@ -232,6 +191,7 @@ export function cloreLInterlude(get: Get, set: Set): void {
   if (!itl) return;
   const devis = devisDeCloture({ ...get(), interlude: itl });
   const { lignes: lines, impayes } = appliquerLeDevis(get, set, devis);
+  if (get().tourDeCampagne) offrirLeMois(get, set, herosDeLInterlude(get()));
   cloreLesEntreprises(get, set);
   aiderLesOuvrages(get, set);
   oublierLInterlude(set);
@@ -244,15 +204,15 @@ export function cloreLInterlude(get: Get, set: Set): void {
 }
 
 /** Les suites de la clôture de l'interlude, sur ses héros vivants (`membreParId`) : le palier de la table des impayés
- *  (`TABLE_DES_IMPAYES`) de chaque intérêt manqué, le personnel parti remplacé (`remplacerLePersonnel`), puis les Tests de gain
+ *  (`palierDeLImpaye`) de chaque intérêt manqué, le personnel parti remplacé (`remplacerLePersonnel`), puis les Tests de gain
  *  des devoirs du rang (`etapeDesChargesDuPouvoir`) par la porte des jets (`openSequence`). ADE3 07 l.27-29 ; ADE3 09 l.59 ;
  *  CRB 048 l.19 */
 function jouerLesSuitesDeCloture(get: Get, set: Set, suites: Pick<SuiteDuReposDInterlude, 'impayes' | 'testsDeGain'>): void {
-  for (const { heroId, entreprise } of suites.impayes) {
-    const h = membreParId(get(), heroId);
-    const impayes = get().entreprises[entreprise]?.dette?.impayes;
-    if (!h || h.dead || impayes === undefined) continue;
-    const rangee = findTableEntry(findEffectTableById(TABLE_DES_IMPAYES, get().catalogue).entries, impayes);
+  for (const i of suites.impayes) {
+    const h = membreParId(get(), i.heroId);
+    const palier = h && !h.dead ? palierDeLImpaye(get(), i, h) : undefined;
+    if (!h || !palier) continue;
+    const rangee = findTableEntry(findEffectTableById(palier.table, get().catalogue).entries, palier.impayes);
     for (const l of jouerLaRangee(get, set, rangee, [h], 'chaqueHeros')) get().ecrireAuJournal(l);
   }
   remplacerLePersonnel(get, set);

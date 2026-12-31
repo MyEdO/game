@@ -11,7 +11,7 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import { prixDesPassages, type BilletEnMain } from './billetFlow';
 import { avecLaPosition, effectifDesVoyageurs, type VoyageursDuTrajet } from './compagnies';
 import { cargaisonDe } from './convoi';
-import type { IdDeCompagnie } from './designations';
+import type { IdDeCompagnie, IdDePossession } from './designations';
 import type { Jeu } from './etat';
 import { logementDuLieu, noteDuJour } from './lieuDeLaReserve';
 import { echoppesAchetables, refusDeLOffreDuService } from './lieuFlow';
@@ -21,9 +21,9 @@ import { preparatifsDuTrajet, type Preparatif, type Troncon } from './preparatif
 import { joursANourrir, marcheursDe } from './voyageursDuTrajet';
 import { placeById, type MapRoute } from './worldMap';
 
-/** Un tronçon du chemin d'une compagnie : son mode de voyage, le lieu où il mène, et le prix de son passage et de ses péages, en
+/** Un tronçon du chemin d'une compagnie : son mode de voyage, son bateau quand il l'y porte, le lieu où il mène, et le prix de son passage et de ses péages, en
  *  sous de cuivre, et le billet qui lui en reste en main (`DevisDeTrajet.passage`). */
-export interface TronconPaye extends Troncon { mode: TravelMode; vers: IdDeLieu; passage: number; peages: number; billet?: BilletEnMain }
+export interface TronconPaye extends Troncon { mode: TravelMode; bateau?: IdDePossession; vers: IdDeLieu; passage: number; peages: number; billet?: BilletEnMain }
 
 /** Une échoppe du lieu `lieu` vend-elle des vivres à la compagnie `id` ? */
 export const ravitaille = (s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, lieu: IdDeLieu): boolean => {

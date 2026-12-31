@@ -1,4 +1,5 @@
 /** La journée en mer : le plan de traversée, sa cascade, sa clôture et sa chronique. */
+import { TABLES_DE_VOYAGE } from '../engine/travelTables';
 import { garanti } from '../lib/garanti';
 import type { CielEcrit } from '../data/schemas/grammaire/valeurs/meteo';
 import type { CielDeMer } from '../engine/ciel';
@@ -10,7 +11,6 @@ import { buildSeaPlan } from './voyageEnMer/traversee';
 import { runSeaDay, continueSeaDayAfterCascade, continueSeaDayAfterExhaustion } from './voyageEnMer/journee';
 import { damageVesselHull, healVesselHull } from './voyageEnMer/coque';
 import type { SeaVoyageState } from './voyageEnMer/etat';
-import { SEA_BOARD_EVENT_TABLE } from './voyageEnMer/tirages';
 import type { MapRoute } from './worldMap';
 import { battleRng, seedBattleRng } from './battleRng';
 import { lotsDeCale } from '../engine/caleDeTest.testkit';
@@ -286,7 +286,7 @@ describe('Clôture du jour de mer — le récap porte les events, `travelPlan.ev
 
   it('`continueSeaDayAfterCascade` : le `TravelRecapDay` (`travelPlan.log`) porte les events du jour ; le trajet n’en sert plus (pas de fuite au lendemain)', () => {
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0])!;
-    const carried: RecapEvent = { source: { table: SEA_BOARD_EVENT_TABLE, id: 'calme-plat' }, jet: { naturel: 21, effectif: 21 } };
+    const carried: RecapEvent = { source: { table: TABLES_DE_VOYAGE.bord, id: 'calme-plat' }, jet: { naturel: 21, effectif: 21 } };
     set({ travelPlan: { ...plan, sea: { ...plan.sea!, milesToday: 5 } } });
     const meteoDuJour = get().travelPlan!.sea!.weather;
     noteEvent(get, set, carried);

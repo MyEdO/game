@@ -1,5 +1,10 @@
 /** L’éditeur de carte au poste : archives, scènes, essai et contenu. */
+import { t } from '../i18n/index';
+import { sourceDeLaGraine } from '../noyau/rollSeam';
+import { statblockDeLaCreature } from '../noyau/monde/spawn';
+import { emptyScene } from '../noyau/monde/sceneNeuve';
 import { describe, expect, it } from 'vitest';
+import paquetDeTest from '../scenes/fixtures/paquet-de-test.json';
 import { auPoste, refusDe, type Edition } from './auPoste.testkit';
 import type { Bouton, Choix, Formulaire, Ligne } from './elements';
 import { fabricationAtouts, findCreatureById, traits } from '../data';
@@ -506,6 +511,17 @@ describe('l’éditeur de carte au poste, le combat et l’ameublement', () => {
     expect([(tirees?.jeu as { args: unknown[] } | undefined)?.args[2], boutonDe(copie, `${enc}/enrole`).presse], 'ses Caractéristiques tirées, enrôlée dans la rencontre de l’original').toEqual([true, true]);
     const annulee = presser(boutonDe(copie, 'annuler'));
     expect(annulee.surcouche.reperes.map((r) => r.id), 'un seul cran : l’annulation retire les quatre').toEqual(avant.map((r) => r.id));
+  });
+
+  it('une copie ou une troupe sans case où tenir se refuse, et dit pourquoi (#6653)', () => {
+    const { editer } = auPoste();
+    const scene = { ...emptyScene('serree', 1, 1), entities: [{ id: 'garde', kind: 'personnage', pos: { x: 0, y: 0 }, statblock: statblockDeLaCreature(findCreatureById('l-ombre-du-fleuve')!, 'garde', sourceDeLaGraine) }] };
+    editer({ ouvrir: paquetDeTest.id, projet: { ...paquetDeTest, scenes: [scene, ...paquetDeTest.scenes] } });
+    editer({ edition: { geste: 'appui', point: point(0, 0) } });
+    const choisi = editer({ edition: { geste: 'relache', point: point(0, 0) } });
+    const refus = { categorie: 'regle', message: t('ecran.editeur.copies.refus') };
+    expect(refusDe(() => editer(boutonDe(choisi, 'dupliquer').jeu))).toMatchObject(refus);
+    expect(refusDe(() => editer({ type: 'troupe', args: [2] }))).toMatchObject(refus);
   });
 
   it('un personnage de carrière : un Talent qu’ajoute un Talent choisi est offert aux Niveaux suivants (LDB 10 l.465 ; #773)', () => {

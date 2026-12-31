@@ -50,7 +50,7 @@ Le lieu doit offrir le recul que ce cadre demande : la place se règle avant les
 - La variété : deux maisons voisines ne partagent ni leurs hauteurs d'étage, ni leurs tailles de fenêtre, ni leurs réparations.
 
 ## 6. Le juge
-Quand la liste n'a plus d'écart à tes yeux, un agent `juge` neuf reçoit l'illustration, le texte et la photo, rien d'autre : ni la liste, ni ton avis.
+Quand la liste n'a plus d'écart à tes yeux, un agent `juge` neuf reçoit l'illustration, le texte, la photo et `grille-du-juge.md`, rien d'autre : ni la liste, ni ton avis. Aucune image ne part à Clément avant que la grille passe.
 Question : ce qui manque, ce qui est de trop, ce qui diffère, par ordre d'importance. Corriger, un second passage, puis s'arrêter là.
 
 ## 7. L'envoi

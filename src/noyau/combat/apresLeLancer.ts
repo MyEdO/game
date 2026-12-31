@@ -125,7 +125,7 @@ export function poserLaZoneDuSort(
 ): void {
   const { spell, duree } = opts.lancer;
   const { battle, catalogue: cat } = get();
-  const zones = zonesDuSort(spell, caster, cat).filter((z) => !z.vortex || battle || !spellOps(spell.effects, 'target').length);
+  const zones = zonesDuSort(spell, caster, cat, opts.drs).filter((z) => !z.vortex || battle || !spellOps(spell.effects, 'target').length);
   if (!zones.length) return;
   const pose = opts.pose ?? poseDirecte(get, caster, spell, centreDirect, opts.paliers);
   if (!pose && (!ancre || (ancreDeLaZdE(spell) === 'point' && battle))) return;

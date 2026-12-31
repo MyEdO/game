@@ -23,7 +23,7 @@ import { moneyPartialSchema } from '../../grammaire/valeurs/monnaie';
 import { statutDesGainsSchema } from '../../grammaire/valeurs/recolte';
 import { prixDActiviteSchema, stageOutcomeSchema, quantiteDuTestSchema } from '../../grammaire/mecanique/valeursDOp';
 import { testFixeSchema } from '../../grammaire/mecanique/tests';
-import { conditionAuxKinds } from '../../grammaire/mecanique/conditions';
+import { abimeDuBateauSchema, conditionAuxKinds } from '../../grammaire/mecanique/conditions';
 import { activiteEnGeoleSchema, evasionSchema } from '../../grammaire/geole';
 import { refuserLAccesMuet } from '../../grammaire/acces';
 import { champsDuPrixEtDeLAcces, tempsDActiviteSchema } from '../../grammaire/offre';
@@ -128,6 +128,8 @@ const doc = document(
     resolver: activityResolverSchema.optional(),
     /** LDB 09 l.560-562 */
     fourrage: methodeDeFourrageSchema.optional(),
+    /** Ce que ses effets réparent, joués sur le bateau de la compagnie. Lustria 83 l.96 */
+    repare: abimeDuBateauSchema.optional(),
     /** Les personnes que nourrit l'Activité, à la place de sa méthode à la règle (`rendementDuFourrage`). DSLF 118 l.7, l.15 */
     rendement: quantiteDuTestSchema.optional(),
     /** L'Activité à la place de laquelle elle se joue : ce qui vise l'une, une Condition, vaut pour elle (`evalCondition`). DSLF 116 l.5 */
@@ -265,6 +267,7 @@ const doc = document(
     weatherMod: { label: 'Modificateur météo', hint: 'Modificateur au Test, par météo' },
     resolver: { label: 'Résolveur dédié', hint: 'Logique de résolution dédiée, réutilisée plutôt que dupliquée' },
     fourrage: { label: 'Méthode de fourrage', hint: 'La méthode dont la règle donne le rendement ; exigée par le résolveur de fourrage' },
+    repare: { label: 'Répare le bateau', hint: 'Ses effets vont au bateau de la compagnie ; l’Activité ne s’offre que si le voyage l’a abîmé ainsi' },
     rendement: { label: 'Rendement propre', hint: 'Les personnes que nourrit le Test réussi ; absent, le rendement de la méthode à la règle' },
     tientLieuDe: { label: 'Tient lieu de', hint: 'L’Activité à la place de laquelle elle se joue : ce qui aide ou gêne l’une vaut pour elle' },
     facteurAuCritique: { label: 'Rendement à la réussite critique', hint: 'Combien de fois le rendement ; absent, une fois' },
@@ -373,6 +376,9 @@ const doc = document(
         }
         if ((a.resolver === 'forage') !== (a.fourrage !== undefined)) {
           ctx.addIssue({ code: 'custom', path: ['fourrage'], message: `${a.id} : la méthode de fourrage est requise par le résolveur « forage » et lui est réservée.` });
+        }
+        if ((v as { repare?: string }).repare && (a.contexts.length !== 1 || !a.contexts.includes('voyage'))) {
+          ctx.addIssue({ code: 'custom', path: ['repare'], message: `${a.id} : la réparation du bateau est une Activité de voyage.` });
         }
         if (a.facteurAuCritique !== undefined && !a.fourrage) ctx.addIssue({ code: 'custom', path: ['facteurAuCritique'], message: `${a.id} : la réussite critique multiplie un fourrage.` });
         if (a.rendement && !a.fourrage) ctx.addIssue({ code: 'custom', path: ['rendement'], message: `${a.id} : un rendement propre est celui d’une méthode de fourrage.` });

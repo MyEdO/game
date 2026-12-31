@@ -631,7 +631,7 @@ pousse **LIBREMENT**, aussi souvent qu'on veut — c'est le push qui déclenche 
 un sous-ensemble des gates (le job \`${JOB_DE_BRANCHE}\`). La suite entière (\`${JOB_DE_LA_SUITE}\`) se joue quand la PR sort du BROUILLON, puis à
 chaque push (#5041, \`.github/workflows/suite.yml\`) : la PR reste en brouillon tant que \`${JOB_DE_BRANCHE}\` n'est pas vert, et n'entre pas en
 file sans elle. La course de FILE joue toutes les gates (#3412, en tête de \`.github/workflows/ci.yml\`), sauf celles que la tête de la PR
-a déjà jouées quand le commit de file a son arbre (\`arbreDeLaTete\`, #5041). Avant d'entrer en file, un lot joue ces gates sur sa tête, pendant que sa suite
+a déjà jouées, son essai compris, quand le commit de file a son arbre (\`teteDeMemeArbre\`, #5041). Avant d'entrer en file, un lot joue ces gates sur sa tête, pendant que sa suite
 tourne : \`gh api -X POST repos/${DEPOT}/actions/workflows/ci.yml/dispatches -f ref=<branche>\` (l'essai, en tête de \`ci.yml\`). \`main\` n'avance que par la **FILE DE FUSION**, et c'est le SERVEUR qui la
 tient et la SÉRIALISE : le ruleset \`main\` (\`${script('ops:ruleset')}\`, mode \`active\`) exige une PR,
 la file (méthode MERGE) et les checks requis sur chaque commit de file, refuse le non-fast-forward et la

@@ -12,7 +12,7 @@ import { atelierDeBati, patine, type AtelierDeBati, type PieceDeBati, type Point
 import { combleHabitable } from './combleHabitable';
 import type { EscalierDuBati } from './escaliersDuBati';
 import { boutsDeVolee, type PlanDuBatiment } from '../batiment/plan';
-import { accesAuxVolees } from '../batiment/volees';
+import { accesAuxPassages } from '../batiment/volees';
 import { contourDuFoyer, type DedansDeMaison, dimensionsDeGaine, implantationCheminee, passageDuConduit, type FoyerDuBati } from './implantationCheminee';
 import type { PorteDuBati } from './portesDuBati';
 import type { MaisonMarchande } from './comble';
@@ -58,6 +58,7 @@ function atre(a: AtelierDeBati, f: FoyerDuBati, hauteur: number) {
     rod([-w * 0.235, y, s * d * 0.117], [w * 0.19, y, s * d * 0.09], ep, ep, 0x553623, 'oak');
   }
   rod([-w * 0.17, socle + 1.5 * ep, d * 0.14], [w * 0.216, socle + 1.5 * ep, -d * 0.125], ep, ep, 0x724629, 'oak');
+  a.feu(0, socle + 1.5 * ep, 0, 'flamme');
   for (const s of [-1, 1]) {
     const [x, , z] = a.pt(s * w * 0.357, 0, 0.015 * d), jambage = contourDuFoyer(x, z, f.a, w * 0.165, d * 0.59);
     monterDesMoellons(a, socle, jambage, linteau, jambage, PIERRE_D_ATRE);
@@ -261,8 +262,9 @@ function redresserConduit(initial: ReturnType<typeof trajet>, plan: Emprise3,
 export function poserLesCheminees(scene: Scene, decors: DecorsDuBati, souches: Souche[], pieces: PieceDeBati[],
   portes: readonly PorteDuBati[], escaliers: readonly EscalierDuBati[], interieurs: readonly PlanDuBatiment[]) {
   const conduits: Conduit[] = [], cheminees: { emprise: string; bouche: PointDeBati }[] = [];
-  if (!souches.length && !decors.foyers.length) return { conduits, cheminees };
-  const plans = emprisesDuBati(scene), atelier = atelierDeBati();
+  const atelier = atelierDeBati();
+  if (!souches.length && !decors.foyers.length) return { conduits, cheminees, feux: atelier.feux };
+  const plans = emprisesDuBati(scene);
   const vitres = releverLesVitres(pieces, plans);
   const origine = scene.origineDuReleve ?? { x: 0, z: 0 }, m = sceneMetresPerTile(scene);
   const auReleve = (contour: readonly Point[]) => contour.map((p) => ({ x: origine.x + p.x * m, y: origine.z + p.y * m }));
@@ -271,7 +273,7 @@ export function poserLesCheminees(scene: Scene, decors: DecorsDuBati, souches: S
   const parMaison = new Map(escaliers.filter((e) => e.baseM === undefined).map((e) => [e.emprise, e]));
   const planDe = new Map(interieurs.flatMap((plan) => plan.planchers.flatMap((c) => c.emprise ? [[c.emprise, plan] as const] : [])));
   const emprises = new Map(scene.emprises?.map((e) => [e.id, e])), reliees = new Set<string>();
-  const acces = new Map(interieurs.map((plan) => [plan, accesAuxVolees(plan, portes)]));
+  const acces = new Map(interieurs.map((plan) => [plan, accesAuxPassages(plan, portes)]));
   const ajoutees: Souche[] = [];
   /** Pose la souche `s`, et dit à ses pièces et aux raccords bâtis `depuis` le pied qui les porte. */
   const poser = ({ emprise, x, z, low }: Souche, { pieces: dessinees, fumee }: ReturnType<Souche['dessiner']>, depuis: number) => {
@@ -350,10 +352,10 @@ export function poserLesCheminees(scene: Scene, decors: DecorsDuBati, souches: S
   }
   souches.push(...ajoutees);
   for (const { id, batisseur } of scene.emprises ?? []) {
-    if (batisseur?.type !== 'maisonMarchande' || appareilDe(batisseur.genre) !== 'stone' || reliees.has(id)) continue;
+    if (batisseur?.type !== 'maisonMarchande' || !appareilDe(batisseur.genre) || batisseur.genre === 'villas' || reliees.has(id)) continue;
     const plan = plans.get(id)!;
     for (const { contour, departM } of foyers) conduits.push(...hotteAuMur(atelier, plan, foyerDeDecor(id, contour, departM), batisseur, vitres.get(id) ?? []));
   }
   for (const p of atelier.pieces) pieces.push(p);
-  return { conduits, cheminees };
+  return { conduits, cheminees, feux: atelier.feux };
 }
