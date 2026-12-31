@@ -2,8 +2,13 @@ import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { seedBattleRng, battleRng } from '../battleRng';
 import {
-  simpleTriggeredTestStep, simpleBatchTestStep, frozenOpposedBatchStep, rollFrozenOpposedAttacker, withDerivedStake, type TestAEnjeu,
-} from './triggeredTest';
+  simpleTriggeredTestStep,
+  simpleBatchTestStep,
+  frozenOpposedBatchStep,
+  rollFrozenOpposedAttacker,
+  withDerivedStake,
+  type TestAEnjeu,
+} from './jetDuTestDeclenche';
 import { combatConditionCtx } from './flowEval';
 import { inexplique } from '../cascade.testkit';
 import { EMPTY_FLOW } from '../../engine/flowCore';

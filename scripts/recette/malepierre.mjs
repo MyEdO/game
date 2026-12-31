@@ -464,17 +464,16 @@ async function menerJusquAuCombat(combattant, ...autres) {
   return true
 }
 
-/** Répond au tour chez chacun des `joueurs` jusqu'à la bataille qui les réunit ; celle qu'un seul a sous les yeux, un quartier qu'il défend,
- *  se joue d'abord chez lui. */
+/** Répond au tour chez chacun des `joueurs` jusqu'à la bataille qui les réunit ; celle qu'un seul a sous les yeux, contre l’ordinateur, se
+ *  joue d'abord chez lui. */
 async function menerAuDuel(joueurs) {
-  const enBataille = () => Promise.all(joueurs.map((j) => j.page.locator(`${JOUEUR} .combat:visible`).count()))
-  for (const limite = Date.now() + 600_000; Date.now() < limite;) {
-    // La bataille d'un duel s'ouvre chez l'un, puis chez l'autre.
-    if ((await enBataille()).some(Boolean)) await joueurs[0].page.waitForTimeout(3_000)
-    if ((await enBataille()).every(Boolean)) return
-    for (const j of joueurs) {
-      const seul = j.page.locator(`${JOUEUR} .combat:visible`)
-      if (await seul.count()) await seBattreJusqua([j], async () => !await seul.count())
+  const tours = joueurs.map(() => ({ cle: '', n: 0 }))
+  const enBataille = (j) => j.page.locator(`${JOUEUR} .combat:visible`).count()
+  for (const limite = Date.now() + 900_000; Date.now() < limite;) {
+    if ((await Promise.all(joueurs.map(enBataille))).every(Boolean)) return
+    assert.ok(!(await Promise.all(joueurs.map((j) => j.page.locator(ORDRES).count()))).every(Boolean), 'la semaine s’achève sans leur bataille')
+    for (const [i, j] of joueurs.entries()) {
+      if (await enBataille(j)) tours[i] = await seBattre(j.page, tours[i])
       else await avancer(j.page)
     }
     await joueurs[0].page.waitForTimeout(250)
@@ -647,15 +646,19 @@ async function duel() {
     await anna.salon()
     await anna.rejoindre(code)
     await marc.presser('Choisir ma faction')
-    await marc.choisir('soeurs-de-sigmar')
-    await anna.choisir(FACTION)
+    // La porte Sud, voisine du clan Eshin, est aux mercenaires de Mordheim : Marc y attaque Anna, que défendre son quartier retient.
+    await marc.choisir(FACTION)
+    await anna.choisir('bande-de-mordheim')
     await marc.page.locator(`${JOUEUR} .gs-sieges > [data-ton="reussite"]`).nth(1).waitFor()
     await marc.presser('Fonder les bandes')
     await Promise.all(joueurs.map((j) => j.fonder(9)))
     for (const j of [marc, anna]) await j.clic(`${JOUEUR} [data-geste="commencer"]:enabled`)
     await marc.page.locator(`${JOUEUR} .gs-sieges > [data-ton="reussite"]`).nth(1).waitFor()
     await marc.presser('Entrer dans la cité')
-    for (const j of joueurs) await j.partir('La porte Sud')
+    await menerALaScene(anna.page)
+    await anna.clic(ORDRES)
+    await anna.clic(`${CITE} [data-interlude]`)
+    await marc.partir('La porte Sud')
     await menerAuDuel(joueurs)
     // Au même instant, chacun a les siens et un ennemi sous les yeux.
     await seBattreJusqua(joueurs, (page) => page.evaluate(() => {

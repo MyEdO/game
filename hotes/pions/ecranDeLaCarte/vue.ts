@@ -1,5 +1,5 @@
 /** La vue sur la carte du monde : son dessin au cran, son glisser et son zoom. */
-import { piedsDesPions } from '../../../src/hote/projection';
+import { piedsDesPions } from '../../../src/hote/pionsDeLaCarte';
 import { bornerLaVue, dessinerLaCarte, dessinerLeSol, viewBoxDeLaVue, type VueDeLaCarte } from '../carte';
 import { dessinerLesCompagnies } from '../compagnies';
 import { compagnieChoisie, poserLesCrans } from './hud';

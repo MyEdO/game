@@ -125,7 +125,6 @@ import { parseRefKey, refKey } from '../engine/careerSlots';
 import { catalogEntryOf, cleDeLUnite, clesDeLObjet, unitIdsOfKind, type UniteVendue } from '../engine/articles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { TrappingData } from '../data/schemas/trappings.types';
-import type { QualityRef } from '../data/schemas/grammaire/reference';
 import type { MerchantArchetypeDef } from '../data/schemas/merchants.types';
 import { oppositionDeLEtape, startCascade } from './cascade';
 import {
@@ -234,41 +233,10 @@ import {
   type RaisonDuRefus,
   type SourceDuFait,
 } from '../engine/journal';
+import { offreDuMarchand, qualitesDeLOffre, sousLOffre, type OffreDuMarchand } from './offreDuMarchand';
 
 /** Une ligne du stock : la clé de son article (`IdDArticle`) et sa quantité. */
 type LigneDeStock = { id: IdDArticle; qty: number };
-
-/** Ce qu'un marchand change à la fiche des objets qu'il vend. HEPG 09 l.5, l.103-120 */
-export type OffreDuMarchand = Pick<NonNullable<SceneEntity['merchant']>, 'qualitesMinimales' | 'tarifs'>;
-
-/** Les conditions de vente en vigueur : la surcharge de l'entité `ent`, sinon l'archétype `arch`. */
-const offreDuMarchand = (ent: SceneEntity | undefined, arch: MerchantArchetypeDef): OffreDuMarchand => ({
-  qualitesMinimales: structuredClone(ent?.merchant?.qualitesMinimales ?? arch.qualitesMinimales),
-  tarifs: structuredClone(ent?.merchant?.tarifs ?? arch.tarifs),
-});
-
-/** Les qualités que l'objet `t` prend de l'offre `offre` : celles qu'il ne porte pas. HEPG 09 l.5 */
-const qualitesDeLOffre = (t: TrappingData | undefined, offre: OffreDuMarchand | undefined, cat: Catalogue): QualityRef[] => {
-  const q = offre?.qualitesMinimales;
-  if (!t || !q || t.service) return [];
-  if (q.saufCategories?.includes(t.categorie) || q.saufSubTypes?.some((id) => id === t.subType?.id) || q.saufObjets?.some((id) => id === t.id)) return [];
-  return q.qualities.flatMap((m) => {
-    const id = entreeDe('qualities', m.id, cat)?.id;
-    return id === undefined || t.qualities?.some((x) => x.id === id) ? [] : [{ ...m, id }];
-  });
-};
-
-/** La fiche ou l'entrée de catalogue `f` de l'article `cle` sous l'offre `offre` : son tarif propre et ses qualités
- *  minimales. HEPG 09 l.5, l.103-120 */
-export function sousLOffre<F extends { price: Partial<Money> | 'ND' | null; availability: Availability | 'ND' | null; qualities?: QualityRef[] }>(
-  cle: IdDArticle, f: F, offre: OffreDuMarchand | undefined, cat: Catalogue,
-): F {
-  if (!offre) return f;
-  const { id } = parseRefKey(cle);
-  const tarif = offre.tarifs?.find((x) => x.objet.id === id);
-  const qualites = qualitesDeLOffre(ficheDeLArticle(id, cat), offre, cat);
-  return { ...f, ...(tarif ? { price: tarif.price, availability: tarif.availability } : {}), ...(qualites.length ? { qualities: [...(f.qualities ?? []), ...qualites] } : {}) };
-}
 
 /** Une ligne du panier : ses unités, les destinataires `pour` des premières, et `commande` : elle se fabrique au lieu de se prendre à l'étal. */
 export interface ArticleDuPanier { id: IdDArticle; qty: number; pour?: IdDeMembre[]; commande?: true }

@@ -32,7 +32,7 @@ import { ecrireLesPorteurs } from './monde/carrier';
 import { membreParId, porteurDuFlow, possessionLaOuEstLeGroupe } from './compagnies';
 import { flowFromEffects, reecrireLesOps, tiragesDuFlow, type EffectOp } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
-import { surLeDRDuJeteur } from './combat/triggeredTest';
+import { surLeDRDuJeteur } from './combat/jetDuTestDeclenche';
 import { caracDuCombattant, type Referent, resolveFormula } from '../engine/formule';
 import { hasCondition, retirerLEtat } from '../engine/conditions';
 import { estNavire, profilNavalDe } from '../engine/coque';

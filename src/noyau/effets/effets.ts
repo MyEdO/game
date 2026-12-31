@@ -5,12 +5,12 @@ import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/ca
 import { libelleEffet } from '../../data/schemas/defs-scenes/effets';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { memeCleDObjectif, relireLaTenue } from '../etat';
-import type { Jeu, Objective, PorteurDObjectif } from '../etat';
+import type { Jeu, Objective } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { emporterHorsDuBord } from '../stationABord';
 import type { Get, Set as SetFn } from '../flowTypes';
 import { armChapterRecapIfDue } from '../chapitreRecap';
-import { ambitionsDuPorteur, sorteDe, recruterLeHeros, refusDeRecruter } from '../partyFlow';
+import { sorteDe, recruterLeHeros, refusDeRecruter } from '../partyFlow';
 import { consignerLeSolde, franchirLesEtapes, terminerLaSeance, proposerLesReprises, transmettreDesDefunts } from '../paieDesAmbitions';
 import { engagementDeLaPersonne, engagementDeLExpert, engagementDuPersonnage, refusDeLaFiche } from '../creation/engagement';
 import { avecLeDepart } from '../generateur';
@@ -26,7 +26,7 @@ import { haisDeLInterlocuteur, refusDInteragir } from '../accueil';
 import type { Combatant } from '../../engine/types';
 import { DE_CENT } from '../../engine/dice';
 import { applyOps } from '../../engine/ops';
-import { estOpDAttaquesSubies, type OpDesAmbitions } from '../../engine/famillesDOps';
+import { estOpDAttaquesSubies } from '../../engine/famillesDOps';
 import { entreeDeFait, faitDAcquis, faitDeChargement, faitDeJauge, faitDEquipage, faitDePossession, sourceDuLot } from '../../engine/faits';
 import type { Applique } from '../../engine/faits';
 import { catalogueDu } from '../../engine/catalogueDu';
@@ -190,7 +190,6 @@ import {
   poserLesEtapes,
   revelerLesObjectifs,
   titrePublic,
-  placeAAccorder,
   herosVivantDuPorteur,
   designeLePorteur,
   idDuPorteur,
@@ -222,6 +221,7 @@ import { infligerLeTrauma } from './chute';
 import { openWaterExposure } from './exposition';
 import { ouvrirLaRecolte, openMedicalAidEffect } from './appliquer';
 import { candidatsDuTestEtendu, ouvrirLeTestEtenduDuGroupe, enfonceursDeLaPorte } from './testEtendu';
+import { perdreLAmbition } from './ambitions';
 
 /** applyEffects + fenêtre de loot : hors combat, l'équipement trouvé (giveTrapping sans heroId)
  *  devient ATTRIBUABLE dans `pendingLoot` au lieu d'aller en silence au 1er héros ; l'argent
@@ -1653,45 +1653,6 @@ export function applyEffects(get: Get, set: SetFn, effects: Effect[], issue?: Is
     }
   }
   return differe;
-}
-
-/** Solde en échec les étapes en cours de l'Ambition `ambitionId`, au porteur qu'en fait sa sorte pour le héros `heroId`
- *  (`porteurDeLaSorte`) ; `false` s'il n'en a aucune en cours. ADE II 33 l.7 */
-function perdreLAmbition(get: Get, set: SetFn, ambitionId: string, heroId: string): boolean {
-  const s = get();
-  const ambition = garanti(ambitionsDeLaPartie(s.campaignNarratif, s.catalogue).get(ambitionId), ambitionId, 'Ambition de la partie');
-  const porteur = porteurDeLaSorte(s, sorteDe(ambition, s), heroId);
-  const enCours = s.objectives.filter((o) => ambition.etapes.some((e) => memeCleDObjectif(o, { id: e.id, porteur })));
-  solderLesObjectifs(get, set, enCours, true);
-  return enCours.length > 0;
-}
-
-/** Joue l'op d'Ambition `o` sur les héros `heros` : une place par porteur distinct, la plus ancienne accomplie de chacun, ou celles d'une sorte perdues. */
-export function jouerLOpDesAmbitions(get: Get, set: SetFn, o: OpDesAmbitions, heros: readonly string[]): [] {
-  if (o.op === 'accomplirUneAmbition') heros.forEach((id) => accomplirLaPlusAncienne(get, set, o.sortes, id, !!o.partout));
-  else if (o.op === 'abandonnerLAmbition') heros.forEach((id) => abandonnerLaSorte(get, set, o.sorte.id, id));
-  else {
-    const places = heros.flatMap((id) => placeAAccorder(get(), o.sortes, id) ?? []);
-    const memePorteur = (a: PorteurDObjectif | undefined, b: PorteurDObjectif | undefined) => memeCleDObjectif({ id: '', porteur: a }, { id: '', porteur: b });
-    set((s) => ({ placesDAmbition: [...s.placesDAmbition, ...places.filter((x, i) => places.findIndex((y) => memePorteur(x.porteur, y.porteur)) === i)] }));
-  }
-  return [];
-}
-
-/** Perd chaque Ambition en cours du héros `heroId` qu'il porte sous la sorte `sorteId` (Effet `ambitionLost`). HEPG 17 l.46 */
-function abandonnerLaSorte(get: Get, set: SetFn, sorteId: string, heroId: string): void {
-  for (const { ambition } of ambitionsDuPorteur(get(), { heros: heroId }).filter(({ sorte, enPile }) => sorte.id === sorteId && enPile.length > 0)) perdreLAmbition(get, set, ambition.id, heroId);
-}
-
-/** Accomplit la plus ancienne Ambition en cours du héros `heroId` parmi les sortes `sortes` : ses étapes en cours se soldent,
- *  atteintes ; `partout`, chez tous ceux qui la portent. LSS 41 l.105, l.133 */
-function accomplirLaPlusAncienne(get: Get, set: SetFn, sortes: readonly string[], heroId: string, partout: boolean): void {
-  const s = get();
-  const siennes = [...ambitionsDeLaPartie(s.campaignNarratif, s.catalogue).values()].map((ambition) => ({ ambition, porteur: porteurDeLaSorte(s, sorteDe(ambition, s), heroId) }))
-    .filter(({ ambition, porteur }) => sortes.includes(sorteDe(ambition, s, porteur).id));
-  const ancienne = s.objectives.flatMap((o) => siennes.find(({ ambition, porteur }) => ambition.etapes.some((e) => memeCleDObjectif(o, { id: e.id, porteur }))) ?? [])[0];
-  if (!ancienne) return;
-  solderLesObjectifs(get, set, s.objectives.filter((o) => ancienne.ambition.etapes.some((e) => (partout ? o.id === e.id : memeCleDObjectif(o, { id: e.id, porteur: ancienne.porteur })))));
 }
 
 /** Solde `soldes`, atteints, ou échoués sous `echoue` : les retire de la pile et les ARCHIVE (`objectifsSoldes`, #717), une

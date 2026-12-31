@@ -23,7 +23,7 @@ import { previewAttack } from './apercu';
 import { chooseEnemyAction } from '../monde/ai';
 import { jouerLeTourDeLIA } from '../ouvertureDuTour.testkit';
 import { combatConditionCtx } from './flowEval';
-import { lignesDuJeteur } from './triggeredTest';
+import { lignesDuJeteur } from './jetDuTestDeclenche';
 
 const source = { book: 'LDB', page: 0 };
 const REVENANT = { id: 'revenant-de-test', type: 'traits', label: 'Revenant de test', source, effects: [{ trigger: 'onDeath', on: 'soi', flow: { kind: 'effet', effet: {

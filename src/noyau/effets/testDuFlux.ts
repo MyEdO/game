@@ -25,7 +25,7 @@ import { cielSubiPar } from '../meteoDuLieu';
 import { ouSeTient } from '../worldMap';
 import { betesDeChasse } from '../recolte';
 import { activityById, chasseAvecDesBetes } from '../../engine/activities';
-import { lignesDuJeteur, withDerivedStake } from '../combat/triggeredTest';
+import { lignesDuJeteur, withDerivedStake } from '../combat/jetDuTestDeclenche';
 import { ccDuTesteur } from '../bourseFlow';
 import { caseDuRegard, eclairagePourLePorteur } from '../visionState';
 import { ligneDeRegle } from '../../engine/reglesChiffrees';

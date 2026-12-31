@@ -11,7 +11,7 @@ import type { StakeRef } from '../data';
  *  - le PRODUCTEUR moteur nomme son dataset au moment où il fabrique le nœud — un nœud venu d'un
  *    `.json` porte ses branches mais ignore la rangée à laquelle il appartient (`miscast.ts` `mkTest`) ;
  *  - la couche `state` le DÉRIVE du porteur qui exige le jet (`withDerivedStake`,
- *    `src/noyau/combat/triggeredTest.ts`).
+ *    `src/noyau/combat/jetDuTestDeclenche.ts`).
  * PUR. Les six porteurs de nœud `test` du moteur passent par ici pour nommer ce qui se joue :
  * rangée d'Imparfaite (`miscast.json`), rangée de Critique (`criticals.json`), coup à l'équipage
  * (`critiques-de-coque.json`), cycle de maladie (`symptoms.json`,

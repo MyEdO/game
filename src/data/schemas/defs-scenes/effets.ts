@@ -49,13 +49,11 @@ import { conditionSchema } from '../grammaire/mecanique/conditions';
 import {
   controleDesMethodesDIntrigue,
   rangeeDeMethodeSchema,
-  controleDuVivreDeCale,
   coutChiffreSchema,
   executantSchema,
   compagnieDeLaPartieSchema,
   montantSansTirageSchema,
   porteeDeCotisationSchema,
-  refuserLeVivreDuNavire,
 } from '../grammaire/mecanique/valeursDOp';
 import { effectOpDeSceneSchema, executeesDe, extendedTestSchema } from '../grammaire/mecanique/opsRecursives';
 import { testDeSceneSchema, PARTICIPANTS_HORS_DU_TEST } from '../grammaire/mecanique/tests';
@@ -98,6 +96,7 @@ import type { ScheduleSpec } from '../../../engine/clock';
 import type { ActeDuCorps } from '../../../engine/healing';
 import { dataLabel } from '../dataLabel';
 import type { PlayerText } from '../../../i18n/playerText';
+import { adjustVesselSchema, setVesselSchema } from './effets-du-navire';
 
 // ── Vocabulaire des effets ──────────────────────────────────────────────────────────────────────
 
@@ -110,8 +109,6 @@ export const livingRefSchema: z.ZodType<{ id: string } | z.infer<typeof statbloc
 /** `WaterExposureMode` (`src/data/index.ts`) — `MSRC 53-56` : boire, ou être immergé. MÊME vocabulaire
  *  que `waterExposure.modificateurs[].appliesTo` : la const NOMMÉE du def de règle est partagée (#1694). */
 export const waterExposureModeSchema = waterAppliesToSchema;
-/** `CrewHire` (`engine/crewMorale.ts`) — un rôle d'équipage salarié et son effectif. */
-export const crewHireSchema = nommerChamps(z.strictObject({ role: idDe('crewRole', undefined, { nue: true }), count: z.number() }), { role: { label: "rôle" , texte: { regime: "technique"} }, count: { label: "nombre" } });
 /** LDB 15 l.94. */
 export const pursuitPolicySchema = nommerChamps(z.strictObject({
   sacrifice: z.enum(['jamais', 'toujours', 'si-ecart']).optional(),
@@ -756,42 +753,6 @@ export const openTavernGamesSchema = nommerChamps(z.strictObject({ type: z.liter
 /** Ouvre la CARTE DU MONDE (#T2) — à poser sur la porte/route d'un lieu (« partir en voyage »).
  *  Sans effet si le projet n'a pas de carte ou en combat. */
 export const openWorldMapSchema = nommerChamps(z.strictObject({ type: z.literal('openWorldMap') }), { type: { label: "type"  } });
-
-/** Dote le groupe d'un NAVIRE DE CAMPAGNE (`state.vessel`, `MDG 59-81`) — à poser quand le groupe
- *  reçoit/achète un bateau (don d'un patron, chantier). `navire` désigne une entrée de `vehicles.json`
- *  (facette `ship`) ; Moral et Blessures de coque INITIAUX authorés (coque neuve = pas de `blessures`).
- *  Le navire survit aux jours et aux combats (le voyage maritime et le Port en repartent). */
-export const setVesselSchema = nommerChamps(z.strictObject({
-  type: z.literal('setVessel'),
-  navire: ref(idDe('navire', undefined, { nue: true })),
-  label: z.string().optional(),
-  morale: z.number().optional(),
-  hullCurrent: z.number().optional(),
-  hullMax: z.number().optional(),
-  saboteurDR: z.number().optional(),
-  waterLitres: z.number().optional(),
-  vivre: ref('trapping').optional(),
-  provisions: z.number().int().min(0).optional(),
-  crew: z.array(crewHireSchema).optional(),
-}).superRefine(refuserLeVivreDuNavire).check(controleDuVivreDeCale), { type: { label: "type"  }, navire: { label: "navire" }, label: { label: "libellé" , texte: { regime: "designation"} }, morale: { label: "moral" }, hullCurrent: { label: "coque actuelle" }, hullMax: { label: "coque maximale" }, saboteurDR: { label: "DR de sabotage" }, waterLitres: { label: "eau en litres" }, vivre: { label: "vivre de la cale", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, provisions: { label: "rations (jours-homme)" }, crew: { label: "équipage" } });
-
-/** AJUSTE le navire de campagne EXISTANT (#233) — patch des SEULS champs fournis, contrairement à
- *  `setVessel` (remplacement total : effacerait Humeur de Manann/dégâts/Moral accumulés). À poser
- *  sur un événement narratif qui touche PARTIELLEMENT le navire (ex. démasquage d'un saboteur qui
- *  remet `saboteurDR` à 0 sans réinitialiser le reste). Sans navire de campagne → no-op journalisé. */
-export const adjustVesselSchema = nommerChamps(z.strictObject({
-  type: z.literal('adjustVessel'),
-  label: z.string().optional(),
-  morale: z.number().optional(),
-  hullCurrent: z.number().optional(),
-  hullMax: z.number().optional(),
-  saboteurDR: z.number().optional(),
-  waterLitres: z.number().optional(),
-  vivre: ref('trapping').optional(),
-  provisions: z.number().int().min(0).optional(),
-  crew: z.array(crewHireSchema).optional(),
-}).refine(({ type: _type, label, crew, ...valeurs }) => !!label?.trim() || !!crew?.length || Object.values(valeurs).some((v) => v !== undefined),
-  { message: 'Un ajustement du navire porte au moins un champ à ajuster.' }).superRefine(refuserLeVivreDuNavire).check(controleDuVivreDeCale), { type: { label: "type"  }, label: { label: "libellé" , texte: { regime: "designation"} }, morale: { label: "moral" }, hullCurrent: { label: "coque actuelle" }, hullMax: { label: "coque maximale" }, saboteurDR: { label: "DR de sabotage" }, waterLitres: { label: "eau en litres" }, vivre: { label: "vivre de la cale", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, provisions: { label: "rations (jours-homme)" }, crew: { label: "équipage" } });
 
 export const endDialogueSchema = nommerChamps(z.strictObject({ type: z.literal('endDialogue') }), { type: { label: "type"  } });
 

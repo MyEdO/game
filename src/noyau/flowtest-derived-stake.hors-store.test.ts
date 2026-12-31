@@ -30,7 +30,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { simpleTriggeredTestStep, withDerivedStake } from './combat/triggeredTest';
+import { simpleTriggeredTestStep, withDerivedStake } from './combat/jetDuTestDeclenche';
 import { combatConditionCtx } from './combat/flowEval';
 import { effectSourcesOf } from './triggeredEffects';
 import type { Flow } from '../data/schemas/defs-scenes/effets';

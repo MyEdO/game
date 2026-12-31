@@ -102,7 +102,7 @@ export function suivreLeGuide(guide: Guide, { stockage, dessins, vie, tu = () =>
   /** Sans bulle, la semaine 0 garde de quoi la passer, sauf devant ce que le joueur a ouvert pour lire. */
   const seule = () => {
     montree = null;
-    racine.hidden = !semaineZero() || [...document.querySelectorAll('.gs-pause, .gs-fiche, .gs-chronique')].some((e) => e.getClientRects().length);
+    racine.hidden = !semaineZero() || [...document.querySelectorAll('.gs-pause, .gs-fiche, .gs-combat > :is(.gs-liste, .gs-chronique)')].some((e) => e.getClientRects().length);
     if (!racine.hidden) poserLeGuide(String(aConfirmer), { gestes: gestesPourPasser() });
   };
   const suivre = () => {

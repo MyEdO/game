@@ -1,5 +1,5 @@
 /** Ce qui se pose par-dessus la carte du monde : ses deux panneaux, et au pied le groupe, où l'on est et ce qui s'y fait. */
-import { teintesDesFactions } from '../../../src/hote/projection';
+import { teintesDesFactions } from '../../../src/hote/pionsDeLaCarte';
 import { membresAuPied } from '../../kit/grandeScene';
 import { esc } from '../../kit/kit';
 import {
